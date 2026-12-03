@@ -92,10 +92,10 @@
 "plan.header.asking" = "Listed for %1$@ on %2$@";
 "plan.header.estimate" = "Rough guide: about %@";
 "plan.s1.title" = "Set the price";
-"plan.s1.detail" = "Choose platform and speed. The number shown is only an estimate, you set the price yourself.";
+"plan.s1.detail" = "Platform and speed as a rough guide. You set the price on the item.";
 "plan.s1.action" = "List for %@";
 "plan.s2.title" = "Post the listing";
-"plan.s2.detail" = "Copy the texts and paste them on %@.";
+"plan.s2.detail" = "Share from the item and publish on %@.";
 "plan.s2.action" = "It is posted";
 "plan.s3.title" = "Sell";
 "plan.s3.detail" = "Answer questions and find a buyer.";
@@ -615,3 +615,16 @@
 "cap.reached.trial" = "%d items analysed in the trial week. With the subscription you can continue after the trial week. Until then: set prices and share items.";
 "cap.stillWorks" = "Your stack, sell plan, sharing and export keep working as usual. Counting happens only on this iPhone.";
 "cap.toStack" = "Go to stack";
+
+/* Agent P: gap report 3 Dec (hint after switching platform, photo not saved, collapsible calculation, one home for price and sharing) */
+"result.open.hint.switched" = "Platform changed: the text for %@ has not been copied yet. Share the listing again or copy title and text in the listing above.";
+"result.open.hint.photoOnly" = "This saves the photo to Photos and opens %@.";
+"result.photo.missing" = "The photo was not saved, so %1$@ has not been opened. Allow Wiederwert to add photos in Settings and tap again. Or open %1$@ without the photo and choose it there yourself.";
+"result.open.withoutPhoto" = "Open %@ without photo";
+"result.calc.more" = "Calculation, postage and other platforms";
+"plan.ref.price" = "You set the price on the item, in the “Price” card: your own amount, the middle of the rough guide, or deliberately no price.";
+"plan.ref.price.go" = "Set it on the item";
+"plan.ref.share" = "You share title, text and photo from the item. There you also confirm that your listing is online on %@. After that, things continue here.";
+"plan.ref.share.go" = "Share from the item";
+"plan.header.priced" = "Your price %1$@ · %2$@";
+"stack.plan.purpose" = "In the plan after going online: lower the price, record the sale, tick off shipping.";

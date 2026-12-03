@@ -6,7 +6,9 @@
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 4-ergebnis-angaben -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo facts -shotFactsOpen YES
 4-ergebnis-inserat -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listing -shotOwnPrice 30
+# Rechnung, Porto-Quelle und andere Plattformen sind eingeklappt (Ruhe); -shotCalcOpen YES zeigt sie aufgeklappt.
 4-ergebnis-versand -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo price -shotOwnPrice 30 -shotParcel medium -shotShipIncluded YES -shotPlatform kleinanzeigen
+4-ergebnis-versand-rechnung -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo price -shotOwnPrice 30 -shotParcel medium -shotShipIncluded YES -shotCalcOpen YES -shotPlatform kleinanzeigen
 4-ergebnis-versand-vorschlag -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo price -shotOwnPrice 30
 4-ergebnis-orientierung -shotStage 2 -seedDemo YES -shotScan YES -shotOrientation YES -shotScrollTo price
 4-ergebnis-nach-ebay -shotStage 2 -seedDemo YES -shotScan YES -shotSoldReturn YES
@@ -48,3 +50,38 @@ dark
 # Faire Obergrenze (FairCap): Satz an der Tagesgrenze statt Kamera und Hinweis „Heute noch 5 Auswertungen“ im Stapel.
 8-grenze-erreicht -shotStage 2 -seedDemo YES -startTab home -shotCapReached YES
 8-grenze-hinweis -shotStage 2 -seedDemo YES -startTab home -shotCapHint YES
+light
+# Bildfolgen echter Aufgaben (Lücken-Bericht 3.12.2026, Pflicht Nr. 3): je Aufgabe a–e eine ganze Folge mit demselben
+# Datenbestand (Sources/TaskScreenshots.swift, -taskShot; Drehbuch: docs/qualitaet/wiederwert-bildfolgen.md).
+# „-taskShot start“ = unveränderter Beispielbestand. Abruf nur dieser Folgen: [fotos:10,11,12,13,14].
+# a) Teil fotografieren, mit eigenem Preis teilen, im Stapel wiederfinden.
+10a-stapel-vorher -shotStage 2 -seedDemo YES -startTab home -taskShot start
+10b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -taskShot start
+10c-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -taskShot start
+10d-ergebnis-preis-gewaehlt -shotStage 2 -seedDemo YES -shotScan YES -shotSize M -shotOwnPrice 30 -shotScrollTo price -taskShot start
+10e-ergebnis-geteilt -shotStage 2 -seedDemo YES -shotScan YES -shotSize M -shotOwnPrice 30 -taskShot a-shared
+10f-stapel-danach -shotStage 2 -seedDemo YES -startTab home -taskShot a-stack
+10g-teil-im-stapel -shotStage 2 -seedDemo YES -startTab home -taskShot a-item
+# b) Ohne Preis teilen, Preis bei der Plattform ergänzen, „Ja, ist online“.
+11a-ergebnis-preis-offen -shotStage 2 -seedDemo YES -shotScan YES -shotSize M -shotHandoverAsk YES -taskShot start
+11b-ergebnis-ohne-preis-geteilt -shotStage 2 -seedDemo YES -shotScan YES -shotSize M -taskShot b-shared
+11c-stapel-bei-plattform -shotStage 2 -seedDemo YES -startTab home -taskShot b-stack
+11d-teil-bei-plattform -shotStage 2 -seedDemo YES -startTab home -taskShot b-item
+11e-stapel-online -shotStage 2 -seedDemo YES -startTab home -taskShot b-online
+11f-teil-online -shotStage 2 -seedDemo YES -startTab home -taskShot b-online-item
+# c) Verkauf eintragen und in den Einnahmen wiederfinden (Teil: der Pullover, im Beispielbestand online).
+12a-teil-online -shotStage 2 -seedDemo YES -startTab home -taskShot c-item
+12b-fahrplan-warten -shotStage 2 -seedDemo YES -startTab home -taskShot c-plan
+12c-verkauf-eintragen -shotStage 2 -seedDemo YES -startTab home -taskShot c-sheet
+12d-fahrplan-verkauft -shotStage 2 -seedDemo YES -startTab home -taskShot c-sold
+12e-einnahmen-danach -shotStage 2 -seedDemo YES -startTab earnings -taskShot c-earnings
+12f-stapel-danach -shotStage 2 -seedDemo YES -startTab home -taskShot c-earnings
+# d) Angebot prüfen und unter „Zuletzt geprüft“ wiederfinden.
+13a-angebot-vorher -shotStage 2 -seedDemo YES -startTab bargain -taskShot start
+13b-angebot-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotBargain YES -shotAsking 45 -shotCompare 38 -taskShot start
+13c-zuletzt-geprueft -shotStage 2 -seedDemo YES -startTab bargain -taskShot d-saved
+# e) Ohne Abo: Bezahlseite, schließen, Bestand lesen. („Mehr › Als Tabelle teilen“ lässt sich nicht per Startschalter öffnen:
+# Schritt für den Rundgang-Roboter oder die Hand, siehe Drehbuch.)
+14a-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -taskShot start
+14b-stapel-lesen -shotStage 2 -seedDemo YES -startTab home -taskShot start
+14c-profil-gratis-teile -shotStage 2 -seedDemo YES -startTab profile -taskShot start

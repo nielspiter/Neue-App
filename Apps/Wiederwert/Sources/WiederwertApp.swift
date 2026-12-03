@@ -8,6 +8,8 @@ struct WiederwertApp: App {
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
 
     init() {
+        // Nur für die Bildfolgen echter Aufgaben (`-seedDemo YES -taskShot …`); sonst ohne Wirkung.
+        TaskShots.prepareStart()
         let demo = Bundle.main.url(forResource: "DemoItem", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
     }

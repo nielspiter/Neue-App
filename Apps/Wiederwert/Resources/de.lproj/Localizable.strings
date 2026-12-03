@@ -92,10 +92,10 @@
 "plan.header.asking" = "Inseriert für %1$@ bei %2$@";
 "plan.header.estimate" = "Grobe Orientierung: etwa %@";
 "plan.s1.title" = "Preis festlegen";
-"plan.s1.detail" = "Wähle Plattform und Tempo. Die Zahl dazu ist nur geschätzt, den Preis legst du selbst fest.";
+"plan.s1.detail" = "Plattform und Tempo als grobe Orientierung. Den Preis legst du am Teil fest.";
 "plan.s1.action" = "Für %@ inserieren";
 "plan.s2.title" = "Inserat einstellen";
-"plan.s2.detail" = "Texte kopieren und bei %@ einfügen.";
+"plan.s2.detail" = "Am Teil teilen und bei %@ veröffentlichen.";
 "plan.s2.action" = "Ist eingestellt";
 "plan.s3.title" = "Verkaufen";
 "plan.s3.detail" = "Auf Anfragen antworten und einen Käufer finden.";
@@ -615,3 +615,16 @@
 "cap.reached.trial" = "In der Testwoche sind %d Teile ausgewertet. Mit dem Abo geht es nach der Testwoche weiter. Bis dahin: Preise festlegen und Teile teilen.";
 "cap.stillWorks" = "Stapel, Fahrplan, Teilen und Export gehen weiter wie immer. Gezählt wird nur auf diesem iPhone.";
 "cap.toStack" = "Zum Stapel";
+
+/* Agent P: Lücken-Bericht 3.12. (Hinweis nach Plattformwechsel, Foto nicht gesichert, Rechnung aufklappbar, ein Stammplatz für Preis und Teilen) */
+"result.open.hint.switched" = "Plattform gewechselt: Der Text für %@ ist noch nicht kopiert. Teile das Inserat neu oder kopiere Titel und Text oben im Inserat.";
+"result.open.hint.photoOnly" = "Der Tipp sichert das Foto in Fotos und öffnet %@.";
+"result.photo.missing" = "Das Foto wurde nicht gesichert, deshalb ist %1$@ noch zu. Erlaube Wiederwert in den Einstellungen, Fotos hinzuzufügen, und tippe noch einmal. Oder öffne %1$@ ohne Foto und wähle es dort selbst aus.";
+"result.open.withoutPhoto" = "%@ ohne Foto öffnen";
+"result.calc.more" = "Rechnung, Porto und andere Plattformen";
+"plan.ref.price" = "Den Preis legst du am Teil fest, in der Karte „Preis“: eigener Betrag, Mitte der Orientierung oder bewusst ohne Preis.";
+"plan.ref.price.go" = "Am Teil festlegen";
+"plan.ref.share" = "Titel, Text und Foto teilst du am Teil. Dort bestätigst du auch, dass dein Inserat bei %@ online ist. Danach geht es hier weiter.";
+"plan.ref.share.go" = "Am Teil teilen";
+"plan.header.priced" = "Dein Preis %1$@ · %2$@";
+"stack.plan.purpose" = "Im Fahrplan nach dem Online-Stellen: Preis senken, Verkauf eintragen, Versand abhaken.";

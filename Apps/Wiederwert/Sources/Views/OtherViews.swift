@@ -94,7 +94,10 @@ struct EarningsView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(T("earn.earned")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
                                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                                    CountUp(summary.earned, font: .system(size: 40, weight: .heavy, design: theme.fontDesign))
+                                    // Bewegungsregel B-4: Die Zahl steht sofort, nur der Ring läuft zu seinem Wert.
+                                    Text(summary.earned.formatted(.number.precision(.fractionLength(0))))
+                                        .font(.system(size: 40, weight: .heavy, design: theme.fontDesign))
+                                        .monospacedDigit()
                                     Text("€").font(theme.font(.title3, weight: .bold))
                                 }
                                 // Der Ring trägt das Violett; die Zahl selbst bleibt ruhig (Leitfaden Stufe B).

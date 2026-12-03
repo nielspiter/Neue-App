@@ -8,6 +8,9 @@ struct ShippingSection: View {
     /// Vorschlag aus der Art des Teils (`.unset` = keiner).
     let suggestion: ParcelSize
     let platform: ListingPlatform
+    /// Erklärzeilen zum Porto (Tarif, Quelle, Vergleich) gleich mit zeigen. `false`: Sie stehen an anderer Stelle
+    /// aufklappbar (`ShippingNotes`), hier bleiben nur die Wahl und der Schalter.
+    var showsNotes: Bool = true
 
     var body: some View {
         let plan = Selling.shippingPlan(selection, platform: platform)
@@ -64,6 +67,21 @@ struct ShippingSection: View {
                     .font(theme.font(.footnote))
                     .tint(theme.accent)
             }
+            if showsNotes { ShippingNotes(selection: selection, platform: platform) }
+        }
+    }
+}
+
+/// Erklärzeilen zum Porto: wer es zahlt, Tarif mit Maßen, Quelle und Stand, dazu der Vergleich mit Hermes.
+/// Eigene Ansicht, damit das Ergebnis sie zusammen mit der Rechnung aufklappbar zeigen kann.
+struct ShippingNotes: View {
+    @Environment(\.theme) private var theme
+    let selection: ShippingSelection
+    let platform: ListingPlatform
+
+    var body: some View {
+        let plan = Selling.shippingPlan(selection, platform: platform)
+        VStack(alignment: .leading, spacing: 8) {
             if let note = Selling.shippingNote(plan, platform: platform) {
                 Text(note).font(theme.font(.caption)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

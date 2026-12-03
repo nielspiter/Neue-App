@@ -38,6 +38,13 @@ struct ItemResultView: View {
     @State private var confirmed: Set<String> = []
     @State private var platform: ListingPlatform = .vinted
     @State private var handedOver = false
+    /// Für welches Teil und welche Plattform zuletzt geteilt oder kopiert wurde (`Selling.clipboardOwner`). Nach einem
+    /// Plattformwechsel ist die Zwischenablage geleert: Dann spricht die Karte nicht mehr vom „kopierten Text“.
+    @State private var sharedOwner: String?
+    /// Das Foto ließ sich nicht in Fotos sichern: Die Plattform wurde nicht geöffnet, die Karte sagt das.
+    @State private var photoMissing = false
+    /// Rechnung, Porto-Quelle und die anderen Plattformen aufgeklappt; für Belegbilder mit `-shotCalcOpen YES` von Anfang an.
+    @State private var showCalculation = UserDefaults.standard.bool(forKey: "shotCalcOpen")
     /// Nach der Übergabe die App verlassen (z. B. zu Vinted): bei der Rückkehr fragen, ob das Inserat online ist.
     @State private var leftAfterHandover = false
     @State private var askOnline = false
@@ -156,6 +163,7 @@ struct ItemResultView: View {
                             // Die Karte hat gerade den Text dieses Teils kopiert: ablegen, dann merken, wem er gehört.
                             markCopied()
                             HandoverClipboard.noteCopied(owner: clipboardOwner)
+                            sharedOwner = clipboardOwner
                         }
                     )
                 }
@@ -269,6 +277,13 @@ struct ItemResultView: View {
             default:
                 break
             }
+            // Nur für die Bildfolgen echter Aufgaben (`-taskShot a-shared | b-shared`): Stand direkt nach dem Teilen,
+            // das Teilen-Menü des iPhones ist schon wieder zu.
+            if TaskShots.showsShared, !handedOver {
+                handOver()
+                shareItems = nil
+                badges.justUnlocked = nil
+            }
         }
         }
         .safeAreaInset(edge: .bottom) {
@@ -315,6 +330,7 @@ struct ItemResultView: View {
             if UserDefaults.standard.string(forKey: "shotPlatform") == nil { lastPlatform = new.rawValue }
             // W-12: Andere Plattform heißt anderer Text. Ein offener Teilen-Inhalt und ein kopierter Text der alten Plattform gelten nicht mehr.
             shareItems = nil
+            photoMissing = false
             HandoverClipboard.enter(owner: clipboardOwner)
         }
         .onChange(of: shipping) { _, _ in applyShipping() }
@@ -401,10 +417,35 @@ struct ItemResultView: View {
                 Label(T("result.handedOver.done"), systemImage: "checkmark.circle")
                     .font(theme.font(.subheadline, weight: .semibold))
                     .fixedSize(horizontal: false, vertical: true)
+                // Nach einem Plattformwechsel ist der kopierte Text der alten Plattform weg (W-12): Das steht hier,
+                // mit dem Weg, den Text für die neue Plattform zu bekommen.
+                let textCopied = AfterShare.textStillCopied(copiedFor: sharedOwner, current: clipboardOwner)
+                if !textCopied {
+                    Text(T("result.open.hint.switched", platform.name))
+                        .font(theme.font(.caption, weight: .semibold)).foregroundStyle(Color.openText)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button {
+                        handOver()
+                    } label: {
+                        Label(T("result.handover", platform.name), systemImage: "square.and.arrow.up")
+                            .font(theme.font(.subheadline, weight: .semibold))
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .tint(theme.accent)
+                }
                 Button {
                     Task {
-                        _ = await Handover.saveToPhotos([listingImage])
-                        await UIApplication.shared.open(platform.sellURL)
+                        // Die Plattform öffnet sich nur, wenn das Foto wirklich gesichert ist; sonst sagt die Karte, dass es fehlt.
+                        let saved = await Handover.saveToPhotos([listingImage])
+                        switch AfterShare.afterSave(saved: saved) {
+                        case .openPlatform:
+                            photoMissing = false
+                            await UIApplication.shared.open(platform.sellURL)
+                        case .reportMissing:
+                            Haptics.warning()
+                            photoMissing = true
+                        }
                     }
                 } label: {
                     Label(T("result.open.platform", platform.name), systemImage: "arrow.up.forward.app")
@@ -413,8 +454,23 @@ struct ItemResultView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .tint(theme.accent)
-                Text(T("result.open.hint", platform.name)).font(theme.font(.caption)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                if photoMissing {
+                    Text(T("result.photo.missing", platform.name))
+                        .font(theme.font(.caption, weight: .semibold)).foregroundStyle(Color.openText)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button {
+                        Task { await UIApplication.shared.open(platform.sellURL) }
+                    } label: {
+                        Label(T("result.open.withoutPhoto", platform.name), systemImage: "arrow.up.forward.app")
+                            .font(theme.font(.subheadline, weight: .semibold))
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .tint(theme.accent)
+                } else {
+                    Text(T(AfterShare.hintKey(textCopied: textCopied), platform.name)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 // W-13: In Wiederwert fertig, aber der Plattform fehlt noch eine Pflichtangabe. Online ist damit nichts.
                 if !gaps.isEmpty {
                     Text(T("stackitem.atPlatform.body", platform.name, Selling.gapText(gaps)))
@@ -506,6 +562,8 @@ struct ItemResultView: View {
             parcelLine: Selling.parcelListingLine(Selling.shippingPlan(shipping, platform: platform), choice: Selling.shipping)), platform: platform)
         // W-12: Teilen-Inhalt und Zwischenablage jedes Mal neu aus diesem Teil, mit Vermerk, wem der Text gehört.
         shareItems = ListingHandover.items(title: text.title, text: text.text, photo: listingImage, owner: clipboardOwner)
+        sharedOwner = clipboardOwner
+        photoMissing = false
         handedOver = true
     }
 
@@ -771,9 +829,26 @@ struct ItemResultView: View {
                 Text(haggle).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            KeepLinesView(decision: decision, platform: platform, selection: shipping, currency: currency)
-            Divider()
-            ShippingSection(selection: $shipping, suggestion: parcelSuggestion, platform: platform)
+            // Ruhe (Lücken-Bericht 3.12.): sichtbar bleibt eine Zeile „Dir bleiben“ für die gewählte Plattform und die Paketgröße.
+            // Rechnung, Porto mit Quelle und die anderen Plattformen stehen eine Ebene tiefer, mit angekündigtem Inhalt.
+            if let keep = PriceStep.keepLine(decision, platform: platform, selection: shipping, currency: currency) {
+                Text(platform.name + ": " + keep.text)
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            ShippingSection(selection: $shipping, suggestion: parcelSuggestion, platform: platform, showsNotes: false)
+            DisclosureGroup(isExpanded: $showCalculation) {
+                VStack(alignment: .leading, spacing: 6) {
+                    KeepLinesView(decision: decision, platform: platform, selection: shipping, currency: currency)
+                    ShippingNotes(selection: shipping, platform: platform)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 8)
+            } label: {
+                Text(T("result.calc.more")).font(theme.font(.footnote, weight: .semibold))
+                    .multilineTextAlignment(.leading)
+            }
+            .tint(theme.accent)
         }
     }
 
@@ -853,7 +928,8 @@ struct ShareCard: View {
             // Die Karte wird geteilt: Marke und Name folgen der Belegregel.
             let brand = Selling.safeBrand(analysis, confirmed: confirmed)
             if !brand.isEmpty {
-                Text(brand.uppercased()).font(.caption.weight(.bold)).tracking(1.4).foregroundStyle(theme.accent)
+                // Leitfaden Abschnitt 7: keine Großbuchstaben als Schmuck, Akzentfarbe nicht an gewöhnlichen Angaben.
+                Text(brand).font(.subheadline.weight(.semibold)).foregroundStyle(.black.opacity(0.6))
             }
             Text(Selling.safeTitle(analysis, confirmed: confirmed)).font(.title2.weight(.bold)).foregroundStyle(.black).lineLimit(2)
             // W-A8: Der Mangel bleibt auch auf der Karte, die geteilt wird.

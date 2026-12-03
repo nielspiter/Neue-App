@@ -38,6 +38,8 @@ struct StackView: View {
     private var needing: [ClosetItem] { Selling.needingYou(items, showPrice: showPrice) }
     /// Geöffnetes Teil: über die Kopfzeile „… brauchen dich“ oder für Belegbilder.
     @State private var opened: ClosetItem?
+    /// Nur für die Bildfolgen echter Aufgaben (`-taskShot c-plan | c-sheet | c-sold`): Fahrplan dieses Teils direkt öffnen.
+    @State private var openedPlan: ClosetItem?
 
     /// „Inserat fertig“ zählt nur vollständige Übergaben; was noch auf die Plattform wartet, steht in einer eigenen Zeile darunter.
     private func count(_ status: StackStatus) -> Int {
@@ -97,6 +99,12 @@ struct StackView: View {
             .screenBackground()
             .navigationTitle(T("stack.title"))
             .navigationDestination(item: $opened) { StackItemView(item: $0).id($0.id) }
+            .navigationDestination(item: $openedPlan) { SellPlanView(item: $0) }
+            // Bildfolgen echter Aufgaben: Der Bestand wird beim Start neu angelegt; sobald er da ist, das Teil der Szene öffnen.
+            .onChange(of: items.map(\.id), initial: true) { _, _ in
+                guard opened == nil, openedPlan == nil, let target = TaskShots.target(in: items) else { return }
+                if TaskShots.opensPlan { openedPlan = target } else { opened = target }
+            }
             .onAppear {
                 // Nur für Belegbilder (`-shotStackItem YES`): das erste Teil mit offenem Preis öffnen;
                 // mit `-shotStackAtPlatform YES` ist es schon ohne Preis übergeben („In Wiederwert fertig, Preis … ergänzen“).
@@ -135,7 +143,8 @@ struct StackView: View {
     private func seasonCard(_ hint: SeasonHint) -> some View {
         Button {
             Haptics.tick()
-            withAnimation(.spring(response: 0.3)) { seasonOnly.toggle() }
+            // Leitfaden Stufe C: Auswahl und Wertwechsel 0,18 Sekunden, ohne Nachfedern.
+            withAnimation(.easeInOut(duration: 0.18)) { seasonOnly.toggle() }
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: hint.season.systemImage).font(.title3).foregroundStyle(theme.accent).frame(width: 28)
@@ -416,6 +425,9 @@ struct StackItemView: View {
                     Label(T("stack.plan"), systemImage: "list.bullet.clipboard")
                 }
                 .buttonStyle(.secondary)
+                // Kaskaden-Prinzip (Messlatte Nr. 41c): Die Tiefe kündigt ihren Inhalt an.
+                Text(T("stack.plan.purpose")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 20)
             // Luft am Ende, damit der letzte Knopf frei über der Menüleiste steht (Design-Prüfung Punkt 2).
@@ -426,6 +438,9 @@ struct StackItemView: View {
             // Nur für Belegbilder (`-shotStackItem YES`): zur Preiswahl scrollen, mit `-shotStackScroll handover` zur Übergabe.
             if UserDefaults.standard.bool(forKey: "shotStackItem") {
                 let target = UserDefaults.standard.string(forKey: "shotStackScroll") ?? "price"
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo(target, anchor: .center) }
+            } else if let target = TaskShots.itemScroll {
+                // Bildfolgen echter Aufgaben: zur Übergabe mit „Ist das Inserat online?“.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo(target, anchor: .center) }
             }
         }
@@ -753,7 +768,8 @@ struct HandoverSteps: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
-            .frame(minHeight: 40)
+            // Leitfaden Stufe B: jede Tippfläche mindestens 44 hoch.
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

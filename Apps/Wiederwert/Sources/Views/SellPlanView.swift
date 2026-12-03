@@ -3,11 +3,13 @@ import SwiftData
 import PhotoCore
 
 /// Verkaufs-Fahrplan für ein Teil: Preis festlegen → Inserat einstellen → verkauft → verschickt.
+/// Kaskaden-Prinzip (Messlatte Nr. 41, ein Stammplatz je Funktion): Preis festlegen und Teilen gehören an das Teil im
+/// Stapel. Solange das Inserat nicht online ist, zeigt der Fahrplan dafür nur einen Verweis zurück zum Teil. Sein eigener
+/// Platz beginnt danach: warten, Preis senken, Verkauf eintragen, verschicken.
 struct SellPlanView: View {
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
-    @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
@@ -40,7 +42,14 @@ struct SellPlanView: View {
         }
         .screenBackground()
         // W-12: Liegt noch ein kopierter Text eines anderen Teils in der Zwischenablage, wird sie beim Öffnen geleert.
-        .onAppear { HandoverClipboard.enter(owner: clipboardOwner) }
+        .onAppear {
+            HandoverClipboard.enter(owner: clipboardOwner)
+            // Nur für die Bildfolgen echter Aufgaben (`-taskShot c-sheet`): Blatt „Für wie viel hast du verkauft?“ mit Betrag.
+            if TaskShots.showsSoldSheet, item.stage == .listed, !showSoldSheet {
+                soldPriceText = TaskShots.soldPriceText
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showSoldSheet = true }
+            }
+        }
         .navigationTitle(T("plan.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -83,7 +92,8 @@ struct SellPlanView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(.spring(response: 0.4, dampingFraction: 0.8), value: copied)
+        // Leitfaden Stufe C: eigener räumlicher Übergang 0,28 Sekunden, ohne Nachfedern.
+        .animation(.easeInOut(duration: 0.28), value: copied)
     }
 
     // MARK: Kopf
@@ -110,7 +120,8 @@ struct SellPlanView: View {
             return T("plan.header.sold", Money.format(item.soldPrice, currency: currency))
         }
         if showPrice, let entry = Selling.stackPrice(of: item) {
-            return T("plan.header.asking", Money.format(entry.price, currency: currency), marketName)
+            // „Inseriert“ steht erst da, wenn der Verkäufer das Inserat als online bestätigt hat.
+            return T(item.stage >= .listed ? "plan.header.asking" : "plan.header.priced", Money.format(entry.price, currency: currency), marketName)
         }
         // Ohne bestätigten Preis: nur die grobe Spanne mit „etwa“, und nur bei eingeschalteter Preisanzeige.
         guard showPrice, analysis.price.normalized.high > 0 else { return marketName }
@@ -150,7 +161,7 @@ struct SellPlanView: View {
     // MARK: Schritt 1: Preis und Marktplatz
 
     /// Alle Zahlen dieses Schritts stammen aus der groben Orientierung: Sie stehen nur mit „etwa“ und mit ihrer Herkunft
-    /// („nur geschätzt“) da (Nr. 38, W-A1). Zum eigenen Preis wird eine davon erst durch den Tipp auf den Knopf.
+    /// („nur geschätzt“) da (Nr. 38, W-A1). Festgelegt wird der Preis nicht hier, sondern am Teil im Stapel (Verweis am Ende).
     private func priceStep(_ analysis: ResaleAnalysis) -> some View {
         let estimate = Selling.estimate(for: analysis, marketplace: item.marketplace)
         let listing = estimate.listingPrice(for: item.strategy)
@@ -163,7 +174,7 @@ struct SellPlanView: View {
                     let isSelected = quote.marketplace == item.marketplace
                     Button {
                         Haptics.tick()
-                        withAnimation(.spring(response: 0.3)) { item.marketplace = quote.marketplace }
+                        withAnimation(Self.valueChange) { item.marketplace = quote.marketplace }
                     } label: {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text(Marketplaces.find(quote.marketplace)?.name ?? quote.marketplace.capitalized)
@@ -216,26 +227,31 @@ struct SellPlanView: View {
                         .accessibilityElement(children: .combine)
                     }
                 }
-                Button {
-                    Haptics.success()
-                    withAnimation(.spring) {
-                        item.askingPrice = listing
-                        // Bewusst mit einem Tipp gewählt: zählt als eigener Preis, die Herkunft bleibt sichtbar.
-                        item.priceOrigin = PriceOrigin.chosen.rawValue
-                        item.stage = .priced
-                    }
-                    save()
-                } label: {
-                    Text(T("price.step.useMid", Money.format(listing, currency: estimate.currency)))
-                        .multilineTextAlignment(.center)
-                }
-                .buttonStyle(.primary)
             }
-            // Eigener Preis oder bewusst ohne Preis: am Teil selbst, dort steht die ganze Preiswahl.
-            Text(T("plan.s1.own")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            // Ein Stammplatz: Der Preis wird am Teil im Stapel festgelegt (Karte „Preis“), nicht hier ein zweites Mal.
+            referenceCard(T("plan.ref.price"), action: T("plan.ref.price.go"))
         }
     }
+
+    /// Verweis zurück zum Teil im Stapel: Der Fahrplan wird nur von dort geöffnet, „zurück“ führt also genau dorthin.
+    private func referenceCard(_ text: String, action: String) -> some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(text).font(theme.font(.subheadline))
+                    .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    dismiss()
+                } label: {
+                    Label(action, systemImage: "arrow.uturn.backward")
+                }
+                .buttonStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// Wertwechsel ohne Nachfedern (Leitfaden Stufe C: Auswahl und Wertwechsel 0,18 Sekunden).
+    private static let valueChange: Animation = .easeInOut(duration: 0.18)
 
     // MARK: Schritt 2: Inserat
 
@@ -244,115 +260,22 @@ struct SellPlanView: View {
     /// Wem ein hier kopierter Text gehört: diesem Teil und seiner Plattform (W-12).
     private var clipboardOwner: String { Selling.clipboardOwner(itemID: item.id, platform: platform) }
 
+    /// Schritt 2 ist nur noch ein Verweis: Titel und Text kopieren, Foto sichern, Plattform öffnen und „Ja, ist online“
+    /// stehen am Teil im Stapel (ein Stammplatz je Funktion). Der Fahrplan rückt weiter, sobald das Inserat dort als
+    /// online bestätigt ist.
     private func listingStep(_ analysis: ResaleAnalysis) -> some View {
-        // Dieselbe Belegregel wie im Stapel: Titel und Text nur aus belegten oder am Teil bestätigten Angaben,
-        // Preis nur, wenn er bestätigt ist und die Preisanzeige an ist.
-        let draft = Selling.listing(analysis, for: platform, price: Selling.inseratPrice(of: item, showPrice: showPrice),
-                                    shipping: Selling.shipping, confirmed: item.confirmedFacts,
-                                    parcelLine: Selling.parcelListingLine(Selling.shippingPlan(item.shippingSelection, platform: platform), choice: Selling.shipping))
+        // W-13: Was der Plattform im Inserat fehlt, wird benannt und nicht erfunden; der Verkäufer ergänzt es dort.
+        let gaps = Selling.platformGaps(of: item, platform: platform, showPrice: showPrice)
         return VStack(alignment: .leading, spacing: 14) {
             SectionHeader(T("plan.listing"))
-            copyCard(label: T("plan.listing.title"), text: draft.title)
-            copyCard(label: T("plan.listing.text"), text: draft.text)
-            if showPrice, let entry = Selling.stackPrice(of: item) {
-                copyCard(label: T("plan.listing.price"), text: Money.format(entry.price, currency: analysis.price.normalized.currency))
-                // W-A2: Einstellpreis und Spielraum zum Handeln, nur aus dem eigenen Preis.
-                if let haggle = Selling.haggleText(ownPrice: entry.price, currency: analysis.price.normalized.currency) {
-                    Text(haggle).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            } else if showPrice, Selling.priceUnconfirmed(item) {
-                // Nr. 37/38: übernommene Orientierung erst mit einem bewussten Tipp zum eigenen Preis machen, bis dahin nur die Spanne.
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(T("plan.listing.price")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                    Text([T("stack.task.setPrice"), Selling.orientationRangeText(of: item).map { T("price.estimated", $0) }].compactMap { $0 }.joined(separator: " · "))
-                        .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(Color.openText)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Button(T("stackitem.price.choose", Money.format(item.askingPrice, currency: analysis.price.normalized.currency))) {
-                        Haptics.tick()
-                        item.priceOrigin = PriceOrigin.chosen.rawValue
-                        save()
-                    }
-                    .font(theme.font(.subheadline, weight: .semibold)).tint(theme.accent)
-                    Button(T("stackitem.price.none")) {
-                        Haptics.tick()
-                        Selling.handOverWithoutPrice(item)
-                        save()
-                    }
-                    .font(theme.font(.subheadline, weight: .semibold)).tint(theme.accent)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            // W-13: Was der Plattform im Inserat fehlt, wird benannt und nicht erfunden; der Verkäufer ergänzt es dort.
-            let gaps = Selling.platformGaps(of: item, platform: platform, showPrice: showPrice)
             if !gaps.isEmpty {
                 Label(T("stackitem.gap.before", platform.name, Selling.gapText(gaps)), systemImage: "exclamationmark.circle")
                     .font(theme.font(.caption)).foregroundStyle(Color.openText)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            // W-A9: das Foto, das der Verkäufer für die Übergabe gewählt hat (Standard: das Original).
-            if let photo = item.handoverPhoto.flatMap(UIImage.init(data:)), Handover.canSaveToPhotos {
-                Button {
-                    Task {
-                        let saved = await Handover.saveToPhotos([photo])
-                        if saved { Haptics.success() } else { Haptics.warning() }
-                        showToast(T(saved ? "steps.photoSaved" : "steps.photoFailed"))
-                    }
-                } label: {
-                    Label(T("steps.savePhoto"), systemImage: "square.and.arrow.down")
-                }
-                .buttonStyle(.secondary)
-            }
-            Button {
-                openURL(platform.sellURL)
-            } label: {
-                Label(T("plan.open", platform.name), systemImage: "arrow.up.right.square")
-            }
-            .buttonStyle(.secondary)
-            // „Ist eingestellt“ setzt nur der Verkäufer selbst.
-            Button {
-                Haptics.success()
-                withAnimation(.spring) {
-                    item.stage = .listed
-                    item.listedAt = .now
-                    if item.listingReadyAt == nil { item.listingReadyAt = .now }
-                }
-                save()
-            } label: {
-                Label(T("plan.s2.action"), systemImage: "checkmark")
-            }
-            .buttonStyle(.primary)
+            referenceCard(T("plan.ref.share", platform.name), action: T("plan.ref.share.go"))
             Text(T("plan.listing.photos")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private func copyCard(label: String, text: String) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text(label).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                    Spacer()
-                    Button {
-                        HandoverClipboard.copy(text, owner: clipboardOwner)
-                        Haptics.tick()
-                        copied = T("plan.copied", label)
-                        Task {
-                            try? await Task.sleep(nanoseconds: 1_800_000_000)
-                            copied = nil
-                        }
-                    } label: {
-                        Label(T("plan.copy"), systemImage: "doc.on.doc")
-                            .font(theme.font(.caption, weight: .semibold))
-                    }
-                    .tint(theme.accent)
-                    .accessibilityLabel(T("plan.copy.a11y", label))
-                }
-                Text(text)
-                    .font(theme.font(.body))
-                    .textSelection(.enabled)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
     }
 
@@ -532,7 +455,7 @@ struct SellPlanView: View {
         guard let price = parsedSoldPrice else { return }
         showSoldSheet = false
         Haptics.success()
-        withAnimation(.spring) {
+        withAnimation(Self.valueChange) {
             item.soldPrice = price
             item.soldAt = .now
             item.stage = .sold
@@ -560,7 +483,7 @@ struct SellPlanView: View {
             }
             Button {
                 Haptics.success()
-                withAnimation(.spring) {
+                withAnimation(Self.valueChange) {
                     item.shippedAt = .now
                     item.stage = .done
                 }
@@ -592,7 +515,7 @@ struct SellPlanView: View {
 
     private func stepBack() {
         guard let previous = SaleStage(rawValue: item.stage.rawValue - 1) else { return }
-        withAnimation(.spring) {
+        withAnimation(Self.valueChange) {
             item.stage = previous
             if previous < .sold { item.soldPrice = 0; item.soldAt = nil }
             if previous < .listed { item.listedAt = nil }
