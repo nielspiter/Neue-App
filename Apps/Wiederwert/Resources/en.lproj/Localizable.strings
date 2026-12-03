@@ -628,3 +628,7 @@
 "plan.ref.share.go" = "Share from the item";
 "plan.header.priced" = "Your price %1$@ · %2$@";
 "stack.plan.purpose" = "In the plan after going online: lower the price, record the sale, tick off shipping.";
+"result.close.title" = "Keep this item in your pile?";
+"result.close.body" = "This check already counts. Keep it to find the listing and price in your pile later.";
+"result.close.keep" = "Keep in pile";
+"result.close.discard" = "Discard";

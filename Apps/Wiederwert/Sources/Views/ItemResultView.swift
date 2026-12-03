@@ -32,6 +32,8 @@ struct ItemResultView: View {
     @State private var savedItem: ClosetItem?
     @State private var showPlan = false
     @State private var showCorrection = false
+    /// Schließen vor dem Ablegen: nachfragen, statt eine schon gezählte Bewertung stillschweigend zu verwerfen.
+    @State private var confirmClose = false
     /// Grobe Preis-Orientierung zeigen (abschaltbar: dann nur das geprüfte Inserat, Übergabe ohne Preis).
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @AppStorage(Selling.lastPlatformKey) private var lastPlatform = ""
@@ -95,7 +97,14 @@ struct ItemResultView: View {
             .solidTopEdge()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { onDone(savedItem != nil) }
+                    Button(T("common.close")) {
+                        if ResultClose.shouldAsk(usable: analysis.isUsable, isDemo: isDemo, saved: savedItem != nil,
+                                                 storable: Selling.mayStore(current)) {
+                            confirmClose = true
+                        } else {
+                            onDone(savedItem != nil)
+                        }
+                    }
                 }
                 ToolbarItem(placement: .keyboard) {
                     Button(T("common.done")) {
@@ -117,6 +126,16 @@ struct ItemResultView: View {
             }
             .navigationDestination(isPresented: $showPlan) {
                 if let savedItem { SellPlanView(item: savedItem) }
+            }
+            .confirmationDialog(T("result.close.title"), isPresented: $confirmClose, titleVisibility: .visible) {
+                Button(T("result.close.keep")) {
+                    saveOnly()
+                    onDone(savedItem != nil)
+                }
+                Button(T("result.close.discard"), role: .destructive) { onDone(false) }
+                Button(T("common.cancel"), role: .cancel) {}
+            } message: {
+                Text(T("result.close.body"))
             }
             .sheet(isPresented: $showCorrection) {
                 CorrectionSheet(title: T("correct.title"), fields: correctionFields) { changes in
@@ -1087,4 +1106,11 @@ struct SafariView: UIViewControllerRepresentable {
     let url: URL
     func makeUIViewController(context: Context) -> SFSafariViewController { SFSafariViewController(url: url) }
     func updateUIViewController(_ controller: SFSafariViewController, context: Context) {}
+}
+
+/// Wann „Schließen“ nachfragt: nur bei einer brauchbaren, echten, noch nicht abgelegten Bewertung.
+enum ResultClose {
+    static func shouldAsk(usable: Bool, isDemo: Bool, saved: Bool, storable: Bool) -> Bool {
+        usable && !isDemo && !saved && storable
+    }
 }

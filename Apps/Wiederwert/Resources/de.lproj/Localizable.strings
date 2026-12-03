@@ -628,3 +628,7 @@
 "plan.ref.share.go" = "Am Teil teilen";
 "plan.header.priced" = "Dein Preis %1$@ · %2$@";
 "stack.plan.purpose" = "Im Fahrplan nach dem Online-Stellen: Preis senken, Verkauf eintragen, Versand abhaken.";
+"result.close.title" = "Teil im Stapel ablegen?";
+"result.close.body" = "Diese Bewertung zählt schon. Abgelegt findest du Inserat und Preis später im Stapel wieder.";
+"result.close.keep" = "Im Stapel ablegen";
+"result.close.discard" = "Verwerfen";
