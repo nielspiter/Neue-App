@@ -3369,3 +3369,9 @@
 "ing.hummus" = "Hummus";
 "dislike.header" = "Einzelne Zutaten, die du nicht magst";
 "dislike.footer" = "Der Wochenplan meidet Gerichte mit diesen Zutaten, solange noch ein anderes passt. Eine Mahlzeit fällt deswegen nie weg, und ein selbst getauschtes Gericht bleibt.";
+"rest6.button" = "Rest fotografieren";
+"rest6.footer" = "Nach dem Essen den Rest auf dem Teller fotografieren: GainPlate schätzt den Rest und stellt den gegessenen Anteil ein. Zählt als eine Foto-Schätzung.";
+"rest6.premium" = "Rest fotografieren gehört zu Premium, wie jede Foto-Schätzung. Den Anteil kannst du oben jederzeit selbst wählen.";
+"rest6.cap" = "Für heute sind die Foto-Schätzungen aufgebraucht. Den Anteil kannst du oben selbst wählen.";
+"rest6.failed" = "Der Rest ließ sich nicht schätzen. Wähle den Anteil oben selbst.";
+"rest6.done" = "Rest %@ kcal. Eingestellt: %@. Du kannst den Anteil oben ändern.";
