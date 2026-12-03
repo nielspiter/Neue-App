@@ -2008,7 +2008,7 @@
 "g27.move.timeHint" = "Eaten food never lands in the future. Plan later days ahead in the diary.";
 "g29.title" = "Phase and lock";
 "g29.row" = "Keep building, hold your weight or define briefly, and whether the check-in may change your targets.";
-"g29.purpose" = "Choose whether you keep building, hold your weight or define for a short time, and whether the weekly check-in may change your targets.";
+"g29.purpose" = "Choose your phase and whether the weekly check-in may change your targets.";
 "g29.phase.title" = "Your phase";
 "g29.phase.now.gain" = "Now: building, with a surplus for your pace.";
 "g29.phase.now.maintain" = "Now: maintaining. Your targets sit at your estimated expenditure, no surplus.";
