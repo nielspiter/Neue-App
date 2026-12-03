@@ -48,9 +48,11 @@ struct DoctorReport: Equatable {
         }
         var logged = 0, low = 0, incomplete = 0, notLogged = 0
         var kcal = 0.0, protein = 0.0, target = 0.0
+        // Einmal nach Tag gruppieren statt je Tag alle Mahlzeiten zu durchsuchen (90 Tage × viele Einträge).
+        let byDay: [Date: [Meal]] = Dictionary(grouping: meals.filter { $0.date >= start }) { calendar.startOfDay(for: $0.date) }
         for offset in 0..<days {
             guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { continue }
-            let dayMeals = meals.filter { calendar.isDate($0.date, inSameDayAs: day) }
+            let dayMeals = byDay[calendar.startOfDay(for: day)] ?? []
             guard !dayMeals.isEmpty else {
                 notLogged += 1
                 continue

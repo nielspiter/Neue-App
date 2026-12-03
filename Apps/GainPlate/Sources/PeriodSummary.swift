@@ -30,9 +30,11 @@ struct PeriodSummary: Equatable {
         var logged = 0, reached = 0, likely = 0
         var kcal = 0.0, protein = 0.0, target = 0.0
         var estimates = false
+        // Einmal nach Tag gruppieren statt je Tag alle Mahlzeiten zu durchsuchen.
+        let byDay: [Date: [Meal]] = Dictionary(grouping: meals) { calendar.startOfDay(for: $0.date) }
         for offset in 0..<days {
             guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { continue }
-            let dayMeals = meals.filter { calendar.isDate($0.date, inSameDayAs: day) }
+            let dayMeals = byDay[calendar.startOfDay(for: day)] ?? []
             guard !dayMeals.isEmpty else { continue }
             let dayTarget = plan?.kcalTarget(on: day, calendar: calendar) ?? 0
             let low = dayMeals.kcalSpan.low
