@@ -7,7 +7,8 @@ an den neuen Bildern. Swift wurde hier nicht übersetzt; der Umbau ist ungebaut 
 
 ## Kurzfassung
 
-1. Am Code-Stand sind **18 von 30 Fragen mit Ja** beantwortet (vorher 10), **5 mit Nein** (vorher 13), **7 sind erst nach dem Bau oder am Gerät prüfbar**. Bestanden ist der Leitfaden mit 30 Ja; unter 26 gilt er als nicht erfüllt.
+0. Nachtrag 3.12. abends: Der Kern-Schub (vw10q6 115c5cb3, ruhiger Fahrplan, Textrollen der Kern-Bausteine, Bewegung reduzieren im Analyse-Ablauf, Startschalter für Fehlerseite und ohne Netz) ist eingemischt und gebaut (e4wcma effd9850, CI grün). Damit wechseln 14, 15, 24 und 25 von Nein auf Ja (25 mit Bildern 15a–15e, die anderen „Ja, Bild fehlt“ bis zur nächsten vollen Fotorunde). Neuer Stand: **22 Ja, 1 Nein (27, Kontrast nicht neu gemessen), 7 offen.** Für 26 fehlen noch vier: Kontrast messen (27) und drei der offenen Punkte belegen (6, 20, 26 lassen sich am Simulator zeigen).
+1. Vorher (Code-Stand): **18 von 30 Fragen mit Ja** beantwortet (vorher 10), **5 mit Nein** (vorher 13), **7 sind erst nach dem Bau oder am Gerät prüfbar**. Bestanden ist der Leitfaden mit 30 Ja; unter 26 gilt er als nicht erfüllt.
 2. Von den 18 Ja haben 12 noch kein Bild (3, 7, 9, 18 wie bisher; neu 2, 5, 8, 10, 16, 17, 19, 23). Sie gelten erst, wenn der Bau grün ist und die Bilder es zeigen.
 3. Von den fünf Sperrpunkten (4, 6, 7, 8, 29) sind jetzt drei Ja (4, 7, 8; die 8 nur am Code), zwei sind offen (6, 29).
 4. Von den fünf verbleibenden Nein liegen drei nur noch im Kern (14, 15, 24), eines braucht einen Startschalter im Kern (25), eines eine neue Messung (27).
