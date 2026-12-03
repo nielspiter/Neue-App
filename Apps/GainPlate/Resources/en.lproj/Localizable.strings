@@ -3369,3 +3369,9 @@
 "ing.hummus" = "Hummus";
 "dislike.header" = "Single ingredients you dislike";
 "dislike.footer" = "The week plan avoids dishes with these ingredients as long as another one fits. No meal is ever dropped because of this, and a dish you swapped in yourself stays.";
+"rest6.button" = "Photograph the leftovers";
+"rest6.footer" = "After eating, photograph what is left on the plate: GainPlate estimates the leftovers and sets the eaten share. Counts as one photo estimate.";
+"rest6.premium" = "Photographing leftovers is part of Premium, like every photo estimate. You can always pick the share above yourself.";
+"rest6.cap" = "Today’s photo estimates are used up. You can pick the share above yourself.";
+"rest6.failed" = "The leftovers could not be estimated. Please pick the share above yourself.";
+"rest6.done" = "Leftovers %@ kcal. Set to: %@. You can change the share above.";

@@ -962,6 +962,10 @@ struct MealDetailView: View {
                 }
                 .id("share")
             }
+            // „Rest fotografieren“ (G-A1): nur bei Foto-Schätzungen.
+            if !meal.isDaySummary && meal.origin == .photo && meal.photo != nil {
+                LeftoverPhotoSection(meal: meal)
+            }
             // Tag und Uhrzeit (G-26, G-27); die Menge in Gramm steht unter „Andere Menge“.
             MealWhenAmountSection(meal: meal, showsAmount: false)
             // Persönliche Appetit-Zeiten (G-A21): freiwillig, nur auf dem Weg „wenig Appetit“, nie im Schutzfall.
