@@ -579,3 +579,18 @@ Eigene Antworten: Aufwand späterer Änderungen an Symbol, Name, Store-Bildern; 
 - Lehre: Eine Frage, die nach der Abgabe entsteht, kommt in einen neuen Durchlauf (zum zweiten Mal bestätigt): vor
   jedem Ändern des Bogens zuerst die Abgabe lesen.
 - Kosten: keine neuen Ausgaben.
+
+### 3.12. 18:10 UTC · Gegenlesen Lauf 29 (Astra, 0,24 $)
+
+Frage: Ziele (Körperumbau), neun Zusatz-Funktionen, USA. Ergebnis `docs/qualitaet/gegenlesen/frage-ziele-usa-1.md`.
+
+- Übernommen: kein vierter Regel-Algorithmus; „Körperumbau“ rechnet wie Halten mit Schwerpunkt Eiweiß, Maße,
+  Krafttraining, ohne Versprechen zu Fett oder Muskeln; Schutz richtet sich nach der Wirkung, nicht nach dem Namen;
+  auch Halten braucht eine Bremse bei anhaltendem Gewichtsverlust; Daten-Satz genau („Tagebuch lokal, Foto geht zur
+  Schätzung an den Anbieter“); USA erst nach Versicherungs-Zusage, Rechtsprüfung und Zahlen aus DACH.
+- Teilweise übernommen: Zusatz-Funktionen. Astra rät zu keiner vor dem Start; Empfehlung an den Inhaber jetzt drei ohne
+  Schutz-Risiko (Rezept-Link mit Korrektur, iCloud-Sicherung, Kalender-Ansicht), Fasten-Uhr und verbrannte Kalorien
+  nicht empfohlen. Entscheidung beim Inhaber (Durchlauf 6).
+- Nicht übernommen: „Umfang kürzen“ (Inhaber hat am 3.12. vollen Umfang bis zum Start entschieden) und Umbenennen
+  von „aufbauen“ in „zunehmen“ (bleibt offen, kommt in die Text-Durchsicht).
+- Kosten-Buch: 8,35 € + 0,23 € = rund 8,60 € von 15 €.

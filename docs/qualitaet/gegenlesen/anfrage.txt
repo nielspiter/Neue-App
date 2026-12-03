@@ -30,4 +30,4 @@
 # Lauf 28: Grundausrichtung GainPlate (nur Zunehmen oder Kalorienzähler für alle Ziele), Auftrag des Inhabers 3.12., nur Text
 # erledigt: frage-ausrichtung-1: docs/qualitaet/gegenlesen/eingabe/frage-ausrichtung-auftrag.md
 # Lauf 29: Ziele (Körperumbau), neun Zusatz-Funktionen, Vorbereitung USA, Auftrag des Inhabers 3.12. (Durchlauf 5), nur Text
-frage-ziele-usa-1: docs/qualitaet/gegenlesen/eingabe/frage-ziele-usa-auftrag.md
+# erledigt: frage-ziele-usa-1: docs/qualitaet/gegenlesen/eingabe/frage-ziele-usa-auftrag.md
