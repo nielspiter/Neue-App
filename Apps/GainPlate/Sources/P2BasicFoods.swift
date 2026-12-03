@@ -34,6 +34,11 @@ struct BasicFood: Decodable, Identifiable, Hashable {
     let alcohol: Double?
     /// Weitere Suchwörter (z. B. „Erdapfel“, „Semmel“), klein geschrieben, mit Leerzeichen getrennt.
     let keywords: String?
+    /// Herkunft aus der USDA-Quelldatei (`tools/basic_foods.py`): FDC-Nummer und Datentyp („sr_legacy_food“,
+    /// „foundation_food“). Fehlen in der alten, von Hand übertragenen Tabelle; `P2FoodDataTests` prüft, dass sie in der
+    /// erzeugten Datei bei jedem Eintrag stehen.
+    let fdcId: Int?
+    let dataType: String?
 
     /// Name in der Sprache der App.
     func name(language: String = BasicFoods.appLanguage) -> String { language == "en" ? en : de }
@@ -96,6 +101,11 @@ enum BasicFoods {
 
     static func decode(_ data: Data) -> [BasicFood] {
         (try? JSONDecoder().decode(File.self, from: data))?.foods ?? []
+    }
+
+    /// Quellenangabe im Kopf der Datei („USDA FoodData Central, SR Legacy 2018-04“), nil wenn nicht lesbar.
+    static func source(_ data: Data) -> String? {
+        (try? JSONDecoder().decode(File.self, from: data))?.source
     }
 
     static func load(bundle: Bundle = .main) -> [BasicFood] {
