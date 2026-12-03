@@ -2,6 +2,77 @@
 
 Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.2 · Punktzahl: **87 von 100** nach Code (vorher 57,9); 4 Sperrpunkte noch nicht voll belegt (A3, A4, A12, A19), deshalb nicht bereit zum Einreichen
 
+## Fassung 4 (2026-12-03): Kalorienzähler für alle Ziele
+
+Entscheidung des Inhabers vom 3.12. (10:26 und 17:03 UTC): keine reine Zunehm-App mehr, sondern ein allgemeiner
+Kalorienzähler mit Foto-Erkennung, im Umfang ähnlich wie Cal AI, günstiger, für große Märkte. **Dieser Abschnitt geht
+den Abschnitten 1 bis 5 weiter unten vor, wo sie sich widersprechen.** Was gebaut ist, bleibt. Der Arbeitsname
+„GainPlate“ wird ersetzt (Auswahl des Inhabers: Macrorama, Kalorama, Macrowise, Macrosight, Nutriscope; ohne „Plate“).
+
+### 4.1 Für wen und wofür (ein Satz)
+
+Für Erwachsene, die ihr Gewicht steuern wollen (Muskeln aufbauen, halten oder abnehmen): Essen fotografieren, sofort
+eine ehrliche „ca.“-Zahl für Kalorien und Eiweiß sehen und wissen, was heute noch passt.
+
+### 4.2 Die stärksten Konkurrenten (Stand der Quellen: `docs/branche/01-essen-ziele.md`, Gutachten-Auftrag vom 3.12.)
+
+| App | Größte Stärke | Größte Schwäche | Was wir daraus machen |
+| --- | --- | --- | --- |
+| Cal AI | Foto in Sekunden, ruhige Oberfläche, sehr viel Reichweite | Foto nur bezahlt, Bezahlschranke nach dem Fragebogen, Ärger mit Abo und Genauigkeit, Konto und Tracking | Gleiche Ruhe und Schnelligkeit, aber Preis vor dem Fragebogen, Tagebuch gratis, kein Konto |
+| Yazio | Marktführer im deutschen Sprachraum, große Datenbank, Rezepte | Werbung im Gratis-Teil, viele Preisstufen, Tracking | Günstiger, ohne Werbung, ohne Tracking |
+| MyFitnessPal | Größte Datenbank | Strichcode bezahlt, Werbung, Ärger über Umbau | Strichcode und Suche bleiben gratis |
+| MacroFactor | Ziel passt sich an echtes Gewicht an, für ernsthafte Sportler | Teuer, keine Gratis-Stufe, wirkt anspruchsvoll | Gleiche Anpassung, aber einfach erklärt und in der Gratis-Stufe nutzbar |
+| Lifesum, Fddb, Foodvisor | Je eigene Stärken (Pläne, deutsche Produkte, Foto) | Teils teuer, Werbung, Tracking | Kein eigener Schwerpunkt, nur Mindestniveau halten |
+
+Anspruch laut Inhaber: Platz 4 bis 5 in großen Märkten als günstigere, faire Alternative reicht. Kein Versprechen,
+genauer zu sein als die Großen (Messlatte Nr. 38, keine Scheinzahlen).
+
+### 4.3 Pflicht (ohne das wirkt ein allgemeiner Zähler unfertig)
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| K1 | Ziel beim Einstieg wählbar: aufbauen, halten, abnehmen | Fragebogen-Foto mit drei Zielen, jedes führt zu einem stimmigen Plan | **gebaut**, Abnehmen ausgeschaltet bis zur Antwort des Inhabers (Durchlauf 5) |
+| K2 | Texte, Farben und Bilder passen zu jedem Ziel (kein „mehr essen“ beim Abnehmen, kein Rot über dem Ziel, kein Lob unter der Untergrenze) | Bildschirmfotos je Ziel, Messlatte Nr. 42 G-A8 | **gebaut und vom Prüfer belegt** |
+| K3 | Schutz beim Abnehmen: Messlatte Nr. 42, G-A1 bis G-A8 | Tests und Bilder 24j bis 24n | **erfüllt laut Prüfer** (3.12.) |
+| K4 | Foto ergibt in Sekunden eine „ca.“-Zahl, Lebensmittel und Gramm korrigierbar, Rückfrage bei Öl und Soße | Messung G-15, Ergebnis-Foto | Kalorien und Eiweiß bestehen mit Terra; kleine Portionen unter 300 kcal noch zu hoch |
+| K5 | Auswege ohne Foto: Strichcode, Suche, Text, „wie gestern“, Favoriten | Rundgang | **gebaut** |
+| K6 | Ziel passt sich jede Woche an das echte Gewicht an, in beide Richtungen | Test mit Gewichtsreihe für jedes Ziel | **gebaut** für Aufbau, Halten, Abnehmen |
+| K7 | Verlauf, Gewichtstrend, Maße, Fortschrittsfotos | Fotos Fortschritt | **gebaut** |
+| K8 | Wochenplan passt zum Ziel (Summe gleich Tagesziel) | Test über alle zulässigen Ziele, Bild 24n | **gebaut** (12 leichtere Gerichte fürs Abnehmen) |
+| K9 | Store-Auftritt neutral: Name, Symbol, Texte, Bildschirmfotos, Altersangabe, Gesundheits-Hinweise für alle Ziele | Store-Entwurf, Prüfung gegen Apple-Regeln 1.4.1 und 5.1.3 | **offen** |
+| K10 | Erster Wert vor der Bezahlseite, Preis vor dem Fragebogen-Ende | Rundgang | **gebaut**, mit neuem Namen neu zu belegen |
+
+### 4.4 Eigene Merkmale (statt „Zunehm-Spezialist“)
+
+1. **Privat und fair.** Kein Konto, keine Werbung, kein Tracking. Tagebuch, Suche, Strichcode, Gewicht und Verlauf
+   bleiben für immer gratis. Der Preis steht vor dem Fragebogen-Ende. Wortlaut der Daten-Aussage genau halten: Fotos
+   verlassen das iPhone zur Schätzung, gespeichert wird nur auf dem iPhone (Hinweis aus dem Astra-Urteil vom 3.12.).
+2. **Körper statt nur Waage.** Eiweiß je Kilo, Maße, Fortschrittsfotos, und als mögliches viertes Ziel „Fett
+   verlieren, Muskeln halten“ (Frage im Durchlauf 5, Empfehlung ja, mit denselben Schutz-Regeln wie Abnehmen).
+3. **Ehrliches Foto.** Eine „ca.“-Zahl mit einer änderbaren Annahme, Tiefensensor wo vorhanden, und die Hilfe
+   „Was passt heute noch?“ (für Abnehmer das Gegenstück zu den Auffüll-Vorschlägen).
+
+Die Zunehm-Stärken (Auffüll-Vorschläge, Weg „wenig Appetit“, kaloriendichte Ideen, Bericht fürs Arztgespräch)
+bleiben als Teil des Ziels „aufbauen“ erhalten und werden nicht mehr als Kern der App beworben.
+
+### 4.5 Vermeiden
+
+- Erfolgsversprechen beim Abnehmen in App oder Store („X Kilo in Y Wochen“), Vorher-Nachher-Bilder, Scham-Sprache.
+- Store-Werbung mit Abnehm-Plan oder Rezepten, solange der Wochenplan fürs Abnehmen nur 12 eigene Gerichte hat.
+- Genauigkeits-Versprechen für das Foto. Erfundene Nutzerzahlen oder Bewertungen.
+- Aufbau, der wie Cal AI aussieht (zum Beispiel Wochenansicht mit Tagesbalken): Mittelweg aus mehreren Zählern,
+  siehe `docs/design/VORBILDER.md`.
+- Jahres-Abo, das bei 8 Fotos am Tag Verlust macht: Kosten je Abo-Nutzer und Monat vor dem Start mit dem gewählten
+  Modell nachrechnen (Hinweis aus dem Astra-Urteil).
+
+### 4.6 Offen bis zum Start (Reihenfolge)
+
+1. Antworten des Inhabers aus Durchlauf 5 (Zeitpunkt Abnehmen, Umfang, viertes Ziel, Länder, Name, Rechtsprüfung).
+2. K9 Store-Auftritt für alle Ziele, sobald der Name feststeht.
+3. Hilfe „Was passt heute noch?“ und kleine Portionen beim Foto (Messung mit dem Google-Modell, sobald der Schlüssel da ist).
+4. Marktbericht und Funktionsvergleich um die Sicht „allgemeiner Zähler“ ergänzen (`docs/branche/funktionen/GainPlate.md`).
+5. Auswertung des Cal-AI-Videos, sobald es im Drive-Ordner liegt, und Design-Mittelweg.
+
 ## Geprüft (unabhängige Gegenprüfung)
 
 Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-29 · **Fassung 3.2** · Code-Stand: Sammelzweig mit `fdbd788` (App-Code `4c9302f`, 28.11. 23:23 UTC) · 10 Bildschirmfotos, 7 neuer als der Code (23:53 UTC); Fragebogen, Tagebuch und Profil sind von 19:40 UTC und belegen diese Runde nicht
