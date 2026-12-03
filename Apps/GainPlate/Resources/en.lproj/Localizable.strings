@@ -3410,9 +3410,9 @@
 "all1.q.health.none" = "None of this";
 "all1.q.health.applies" = "Something applies";
 "all1.lose.doctor" = "Losing weight doesn't replace medical advice. If you have symptoms, conditions or questions, talk to your doctor.";
-"all1.lose.health.flagged" = "Because of your answer, GainPlate offers losing weight only with medical support. Holding works any time.";
+"all1.lose.health.flagged" = "Because of your answer, GainPlate doesn't offer weight loss here. Talk to your doctor. You can hold your weight at any time.";
 "all1.lose.health.change" = "Change answer";
-"all1.lose.age" = "From 65, GainPlate offers losing weight only with medical support. Holding works any time.";
+"all1.lose.age" = "From 65, GainPlate doesn't offer weight loss here. Talk to your doctor. You can hold your weight at any time.";
 "all1.under.title" = "Very little on several days";
 "all1.under.d" = "On some days this week your entries were below your floor. That can have many reasons. If eating is hard right now, holding can take the pressure off, and help is close.";
 "all1.under.help" = "Help and support";
@@ -3430,3 +3430,11 @@
 "all1.plan.path.lose" = "Your chosen pace: about %@ kg less per week";
 "all1.plan.subtitle.lose" = "If your weight drops as planned, you would be at %1$@ kg around %2$@. This is a calculation, not a promise: bodies don't follow plans.";
 "all1.plan.subtitle.hold" = "Your goal: hold about %@ kg. Your daily target sits at your estimated expenditure.";
+
+/* Alle drei Ziele (3.12.2026) */
+"all1.g29.purpose" = "Choose whether you build, hold your weight, define for a short time or lose weight, and whether the weekly check-in may change your targets.";
+"all1.ended.title" = "Weight loss ended";
+"all1.ended.goal" = "Your weight trend has reached your goal weight. From now on your goal is “Hold weight”, with no deficit.";
+"all1.ended.floor" = "Your weight trend is at the lower limit GainPlate sets for weight loss. From now on your goal is “Hold weight”, with no deficit. If you have questions, talk to your doctor.";
+"all1.ended.change" = "You can view and change your goal, pace and daily target in Plan at any time.";
+"all1.ended.ok" = "Got it";

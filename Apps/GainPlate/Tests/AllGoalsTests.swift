@@ -250,8 +250,34 @@ final class AllGoalsTests: XCTestCase {
                     "all1.lose.start", "all1.lose.hold", "all1.phase.now.lose", "all1.status.lose", "all1.badge.lose",
                     "all1.plan.words.lose", "all1.goal.target.range", "all1.goal.kcal.d", "all1.goal.capped",
                     "all1.head.state.build", "all1.history.loseLine", "all1.weekly.fastLoss", "all1.q.health.title",
-                    "all1.lose.doctor", "all1.under.title", "all1.under.d", "all1.dash.full", "all1.lose.age"] {
+                    "all1.lose.doctor", "all1.under.title", "all1.under.d", "all1.dash.full", "all1.lose.age",
+                    "all1.g29.purpose", "all1.ended.title", "all1.ended.goal", "all1.ended.floor", "all1.ended.change",
+                    "all1.ended.ok"] {
             XCTAssertNotEqual(T(key), key, key)
+        }
+    }
+
+    func testAutomaticEndNamesItsReasonCalmly() {
+        let plan = GainPlan.make(from: answers("lose", weight: 90, target: 80))
+        XCTAssertEqual(LoseRules.endReason(plan, trendKg: 80), .goal)
+        XCTAssertEqual(LoseRules.endReason(plan, trendKg: 55), .floor, "Untergrenze geht vor dem Zielgewicht")
+        XCTAssertNil(LoseRules.endReason(plan, trendKg: 85))
+        let defaults = UserDefaults(suiteName: "lose-ended-\(UUID().uuidString)")!
+        LoseEndedNotice.save(.goal, defaults: defaults)
+        XCTAssertEqual(LoseEndedNotice.current(defaults: defaults), .goal)
+        // Ruhig, ohne Feier und Lob (Prüfer 3.12.2026, Punkt d).
+        for reason in [LoseRules.EndReason.goal, .floor] {
+            let text = T(LoseEndedNotice.textKey(reason)).lowercased()
+            for word in ["glückwunsch", "geschafft", "super", "toll", "stolz", "congrat", "well done", "great", "proud", "🎉"] {
+                XCTAssertFalse(text.contains(word), "\(reason): \(word)")
+            }
+        }
+    }
+
+    func testRefusalTextsSayNotHereInsteadOfWithDoctor() {
+        for key in ["all1.lose.health.flagged", "all1.lose.age"] {
+            XCTAssertFalse(T(key).contains("Begleitung"), key)
+            XCTAssertFalse(T(key).contains("medical support"), key)
         }
     }
 }

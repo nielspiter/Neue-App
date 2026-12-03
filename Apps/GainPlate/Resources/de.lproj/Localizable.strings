@@ -3410,9 +3410,9 @@
 "all1.q.health.none" = "Nichts davon";
 "all1.q.health.applies" = "Etwas davon trifft zu";
 "all1.lose.doctor" = "Abnehmen ersetzt keine ärztliche Beratung. Bei Beschwerden, Vorerkrankungen oder Fragen sprich mit deiner Ärztin oder deinem Arzt.";
-"all1.lose.health.flagged" = "Wegen deiner Angabe bietet GainPlate Abnehmen nur mit ärztlicher Begleitung an. Halten geht jederzeit.";
+"all1.lose.health.flagged" = "Wegen deiner Angabe bietet GainPlate Abnehmen hier nicht an. Sprich mit deiner Ärztin oder deinem Arzt. Halten geht jederzeit.";
 "all1.lose.health.change" = "Angabe ändern";
-"all1.lose.age" = "Ab 65 bietet GainPlate Abnehmen nur mit ärztlicher Begleitung an. Halten geht jederzeit.";
+"all1.lose.age" = "Ab 65 bietet GainPlate Abnehmen hier nicht an. Sprich mit deiner Ärztin oder deinem Arzt. Halten geht jederzeit.";
 "all1.under.title" = "An mehreren Tagen sehr wenig";
 "all1.under.d" = "An einigen Tagen dieser Woche lag dein Eintrag unter deiner Untergrenze. Das kann viele Gründe haben. Wenn dir das Essen gerade schwerfällt, kann Halten entlasten, und Hilfe ist nah.";
 "all1.under.help" = "Hilfe und Unterstützung";
@@ -3430,3 +3430,11 @@
 "all1.plan.path.lose" = "Dein gewähltes Tempo: etwa %@ kg weniger pro Woche";
 "all1.plan.subtitle.lose" = "Wenn dein Gewicht so sinkt wie geplant, wärst du etwa im %2$@ bei %1$@ kg. Das ist eine Rechnung, keine Zusage: Körper halten sich nicht an Pläne.";
 "all1.plan.subtitle.hold" = "Dein Ziel: etwa %@ kg halten. Dein Tagesziel liegt bei deinem geschätzten Verbrauch.";
+
+/* Alle drei Ziele (3.12.2026) */
+"all1.g29.purpose" = "Hier legst du fest, ob du aufbaust, dein Gewicht hältst, für kurze Zeit definierst oder abnimmst, und ob der Wochen-Abgleich deine Ziele ändern darf.";
+"all1.ended.title" = "Abnehmen beendet";
+"all1.ended.goal" = "Dein Gewichtstrend ist an deinem Zielgewicht angekommen. Ab jetzt ist dein Ziel „Gewicht halten“, ohne Minus beim Essen.";
+"all1.ended.floor" = "Dein Gewichtstrend liegt an der Untergrenze, die GainPlate fürs Abnehmen setzt. Ab jetzt ist dein Ziel „Gewicht halten“, ohne Minus beim Essen. Bei Fragen sprich mit deiner Ärztin oder deinem Arzt.";
+"all1.ended.change" = "Ziel, Tempo und Tagesziel kannst du jederzeit im Plan ansehen und ändern.";
+"all1.ended.ok" = "Verstanden";

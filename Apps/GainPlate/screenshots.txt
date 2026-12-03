@@ -225,3 +225,7 @@ light
 24g-abnehmen-ziel-seite -shotStage 2 -seedDemo YES -seedLose on -startTab profile -showGoalMode YES
 24h-abnehmen-plan -shotStage 2 -seedDemo YES -seedLose on -startTab profile
 24i-abnehmen-foto-ergebnis -shotStage 2 -seedDemo YES -seedLose on -shotScan YES
+24j-abnehmen-abfrage-vor-start -shotStage 2 -seedDemo YES -seedLose maintain -shotLoseOffer YES -startTab profile -showGoalMode YES
+24k-abnehmen-sehr-wenig -shotStage 2 -seedDemo YES -seedLose underdays
+24l-abnehmen-ende-am-ziel -shotStage 2 -seedDemo YES -seedLose goal
+24m-abnehmen-zu-schnell -shotStage 2 -seedDemo YES -seedLose fast -startTab progress -scrollTo weekly

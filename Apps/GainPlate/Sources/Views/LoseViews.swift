@@ -40,6 +40,7 @@ struct LoseAutoAdjust: ViewModifier {
             guard let plan = planStore.plan, plan.isLosing,
                   let trend = WeightTrend.smooth(weights.map { (date: $0.date, kg: $0.kg) }).last?.kg,
                   let adjusted = LoseRules.adjusted(plan, trendKg: trend) else { return }
+            if let reason = LoseRules.endReason(plan, trendKg: trend) { LoseEndedNotice.save(reason) }
             planStore.plan = adjusted
         }
     }
@@ -79,6 +80,47 @@ struct UnderFloorHintCard: View {
         }
         .sheet(isPresented: $showHelp) {
             NavigationStack { HelpResourcesView(onClose: { showHelp = false }) }
+        }
+    }
+}
+
+/// Ruhige Meldung, wenn das Abnehmen von selbst endet (Prüfer 3.12.2026, Punkt d): keine Feier, kein Lob, nur was sich
+/// ändert. Liegt bis „Verstanden“ auf diesem iPhone.
+enum LoseEndedNotice {
+    static let storageKey = "gain.lose.ended"
+
+    static func save(_ reason: LoseRules.EndReason, defaults: UserDefaults = .standard) {
+        defaults.set(reason.rawValue, forKey: storageKey)
+    }
+
+    static func current(defaults: UserDefaults = .standard) -> LoseRules.EndReason? {
+        LoseRules.EndReason(rawValue: defaults.string(forKey: storageKey) ?? "")
+    }
+
+    static func textKey(_ reason: LoseRules.EndReason) -> String {
+        reason == .goal ? "all1.ended.goal" : "all1.ended.floor"
+    }
+}
+
+struct LoseEndedCard: View {
+    @Environment(\.theme) private var theme
+    @AppStorage(LoseEndedNotice.storageKey) private var reason: String = ""
+
+    var body: some View {
+        if let ended = LoseRules.EndReason(rawValue: reason) {
+            Card(padding: GPSpace.outer) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label(T("all1.ended.title"), systemImage: "equal.circle")
+                        .font(theme.font(.headline, weight: .semibold))
+                    Text(T(LoseEndedNotice.textKey(ended))).font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(T("all1.ended.change")).font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(T("all1.ended.ok")) { reason = "" }
+                        .buttonStyle(.bordered)
+                        .tint(Color.primary)
+                }
+            }
         }
     }
 }

@@ -69,8 +69,11 @@ enum ScreenshotSupport {
         // 12c, 12f und 12h („zahlenarm“) den Schutzfall, und die Bildpaare waren gleich (Urteil Aufgaben-1).
         let staleProtection: Bool = !withED && Protection(plan: planStore.plan).isActive
         // Ebenso einen Abnehm-Plan früherer Bilder (`-seedLose`) nicht in andere Bilder mitnehmen.
-        let staleLose: Bool = loseSituation == nil && (planStore.plan?.isLosing ?? false)
+        let staleLose: Bool = loseSituation == nil
+            && ((planStore.plan?.isLosing ?? false) || UserDefaults.standard.bool(forKey: loseSeededKey))
         guard existing == 0 || withED || freshWeights || programStyle != nil || staleProtection || staleLose else { return }
+        UserDefaults.standard.removeObject(forKey: loseSeededKey)
+        UserDefaults.standard.removeObject(forKey: LoseEndedNotice.storageKey)
         let year = Calendar.current.component(.year, from: .now) - 27
         let plan = GainPlan.make(
             from: OnboardingAnswers(values: [
@@ -165,23 +168,42 @@ enum ScreenshotSupport {
 
     /// Die drei Beispiel-Mahlzeiten von heute, falls heute noch nichts eingetragen ist (gleiche Werte wie beim ersten
     /// Füllen, Tag 0).
-    /// `-seedLose on|over|under`: Plan „Abnehmen“ (90 auf 80 kg, seit 30 Tagen), Wiegungen mit ruhigem Abwärtstrend und
-    /// heute gegessen etwa im Ziel, deutlich darüber oder deutlich darunter.
+    /// `-seedLose on|over|under|underdays|fast|goal|maintain`: Plan „Abnehmen“ (90 auf 80 kg, seit 30 Tagen), Wiegungen
+    /// mit ruhigem Abwärtstrend und heute gegessen etwa im Ziel, deutlich darüber oder deutlich darunter.
+    /// `underdays`: drei Tage zuvor deutlich unter der Untergrenze (Karte „sehr wenig“). `fast`: 5 kg in 30 Tagen (Satz
+    /// zu schneller Abnahme im Abgleich). `goal`: Ziel 88 kg, Trend schon darunter (Abnehmen endet von selbst).
+    /// `maintain`: Plan „Halten“ ohne Gesundheits-Antwort (Abfrage vor dem Start, mit `-shotLoseOffer YES`).
     static var loseSituation: String? { UserDefaults.standard.string(forKey: "seedLose") }
+    /// Merker, dass ein Plan aus `-seedLose` stammt (auch wenn er inzwischen auf Halten steht).
+    static let loseSeededKey = "shot.loseSeeded"
 
     static func seedLoseIfRequested(context: ModelContext, planStore: PlanStore) {
         guard let situation = loseSituation else { return }
         let calendar = Calendar.current
         let year = calendar.component(.year, from: .now) - 34
         let start: Date = calendar.date(byAdding: .day, value: -30, to: .now) ?? .now
-        let plan = GainPlan.make(from: OnboardingAnswers(values: [
-            "goal": "lose", "sex": "male", "birthYear": String(year), "height": "180", "weight": "90", "target": "80",
-            "activity": "medium", "trainingDays": "2", "edHistory": "no", "loseHealth": LoseHealthCheck.none
-        ]), now: start)
+        let maintain: Bool = situation == "maintain"
+        let target: String = situation == "goal" ? "88" : "80"
+        var answers: [String: String] = [
+            "goal": maintain ? "maintain" : "lose", "sex": "male", "birthYear": String(year), "height": "180",
+            "weight": "90", "target": maintain ? "90" : target, "activity": "medium", "trainingDays": "2", "edHistory": "no"
+        ]
+        if !maintain { answers["loseHealth"] = LoseHealthCheck.none }
+        let plan = GainPlan.make(from: OnboardingAnswers(values: answers), now: start)
         planStore.plan = plan
+        let defaults = UserDefaults.standard
+        defaults.set(true, forKey: loseSeededKey)
+        defaults.removeObject(forKey: LoseEndedNotice.storageKey)
+        if maintain {
+            defaults.removeObject(forKey: LoseHealthCheck.storageKey)
+        } else {
+            defaults.set(LoseHealthCheck.none, forKey: LoseHealthCheck.storageKey)
+        }
+        // Abnahme in 30 Tagen: ruhig 0,4 kg je Woche, „fast“ 5 kg, „goal“ 3,4 kg (Trend unter dem Ziel 88 kg), Halten flach.
+        let totalLoss: Double = maintain ? 0 : situation == "fast" ? 5 : situation == "goal" ? 3.4 : 0.4 * 30 / 7
         try? context.delete(model: WeightEntry.self)
         for offset in stride(from: 30, through: 0, by: -2) {
-            let kg: Double = ((90 - 0.4 * Double(30 - offset) / 7) * 10).rounded() / 10
+            let kg: Double = ((90 - totalLoss * Double(30 - offset) / 30) * 10).rounded() / 10
             context.insert(WeightEntry(date: calendar.date(byAdding: .day, value: -offset, to: .now) ?? .now, kg: kg))
         }
         let today: Date = calendar.startOfDay(for: .now)
@@ -196,8 +218,9 @@ enum ScreenshotSupport {
         ]
         for offset in 0...27 {
             guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { continue }
-            let share: Double = offset > 0 ? [0.96, 1.03, 0.99, 0.94, 1.05, 0.98, 1.0][(offset - 1) % 7]
+            var share: Double = offset > 0 ? [0.96, 1.03, 0.99, 0.94, 1.05, 0.98, 1.0][(offset - 1) % 7]
                 : situation == "over" ? 1.2 : situation == "under" ? 0.55 : 0.97
+            if situation == "underdays", (1...3).contains(offset) { share = 0.45 }
             let total: Double = plan.kcalTarget * share
             for part in parts {
                 let date: Date = calendar.date(bySettingHour: part.0, minute: 10, second: 0, of: day) ?? day

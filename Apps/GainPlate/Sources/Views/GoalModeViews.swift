@@ -88,7 +88,7 @@ struct GoalModeView: View {
         ScrollView {
             if let plan = planStore.plan {
                 VStack(alignment: .leading, spacing: 16) {
-                    PurposeHeader(text: T("g29.purpose"))
+                    PurposeHeader(text: T(LoseRules.offered || plan.isLosing ? "all1.g29.purpose" : "g29.purpose"))
                     if Protection.showsSafetyNote(plan: plan) { GoalSafetyCard(plan: plan) }
                     phaseCard(plan)
                     // Definieren (Punkt 9): im Schutzfall weder sichtbar noch auslösbar (V3).
@@ -257,16 +257,6 @@ struct GoalModeView: View {
                 Text(T("all1.lose.title")).font(theme.font(.headline, weight: .semibold))
                 Text(T("all1.lose.d")).font(.footnote).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                if numbers && GoalModes.adjustsKcal(plan) {
-                    LabeledContent(T("dec5.define.preview"),
-                                   value: T("dec5.define.previewValue", target.whole, maintenance.whole))
-                        .monospacedDigit()
-                }
-                Text(T("all1.lose.limits")).font(.footnote).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Label(T("all1.lose.doctor"), systemImage: "stethoscope")
-                    .font(.footnote).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
                 if loseHealth == LoseHealthCheck.applies {
                     Text(T("all1.lose.health.flagged")).font(.footnote).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -291,6 +281,16 @@ struct GoalModeView: View {
                         .font(.footnote).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                if numbers && GoalModes.adjustsKcal(plan) {
+                    LabeledContent(T("dec5.define.preview"),
+                                   value: T("dec5.define.previewValue", target.whole, maintenance.whole))
+                        .monospacedDigit()
+                }
+                Text(T("all1.lose.limits")).font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Label(T("all1.lose.doctor"), systemImage: "stethoscope")
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Button(T("all1.lose.start")) {
                     guard let current = planStore.plan, ProtectionGate.mayTrigger(.startDefine, gate) else { return }
                     planStore.plan = GoalModes.startLosing(current, maintenanceKcal: maintenance, currentKg: kg)
