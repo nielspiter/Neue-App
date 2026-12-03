@@ -3,6 +3,18 @@
 Stand 2026-11-28 · gepflegt vom Strang „Apps zum Branchenführer optimieren“. Andere Listen (Wellen, Varianten, alte
 Ranglisten) sind Geschichte. Beschlüsse trifft der Inhaber; alles andere hier ist **Vorschlag** und so markiert.
 
+## Stand der Arbeit (Inhaber, 3.12.2026, 18:04 UTC): drei Apps bis Monatsende
+
+Dieser Abschnitt geht älteren Reihenfolgen weiter unten vor.
+
+- **GainPlate** (neuer Name folgt): Kalorienzähler für alle Ziele, voller Umfang, Start Anfang Januar.
+- **Wiederwert**: zweite App, marktreif bis 31.12.
+- **Zutatenklar**: dritte App, Vorschlag des Anforderungs-Strangs vom 3.12. (Alternative Habgut), marktreif bis 31.12.
+  Ohne Allergie-Aussagen, „unklar“ statt Grün.
+- Alle übrigen Apps ruhen weiter. Rotstift bleibt ausgenommen (Entscheidung 30.11., Rechtsfrage Kinderarbeiten).
+- In der CI wird gebaut, was in `scripts/aktive_apps.txt` steht; neue Apps trägt der Anforderungs-Strang ein, sobald
+  ihr Strang einen baufähigen Stand meldet.
+
 ## Beschlossen (Inhaber, 28.11.2026)
 
 - Aus 30 Konzepten werden 27 Apps. Wiederwert + Verkaufsklar + Kaufradar = ein Produkt. Fundwert + Möbelwert = ein
