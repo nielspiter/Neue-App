@@ -170,7 +170,11 @@ struct PlanScreen: View {
 
     private func headSection(_ plan: GainPlan) -> some View {
         let state: String = GoalModeText.short(plan) ?? T(plan.goal.buildsMuscle ? "all1.head.state.build" : "plan3.head.state.gain")
-        let pace: String = plan.displayPace.formatted(.number.precision(.fractionLength(0...2)))
+        let pace: String = plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))
+        // Richtung im Text: „+0,3“ beim Aufbau, „−0,4“ beim Abnehmen, „±0“ beim Halten.
+        let paceKey: String = plan.isLosing || plan.isDefining ? "all1.head.paceValue.lose"
+            : plan.isMaintaining ? "all1.head.paceValue.hold" : "plan3.head.paceValue"
+        let shownPace: String = plan.isDefining ? abs(plan.checkedPacePerWeek).formatted(.number.precision(.fractionLength(0...2))) : pace
         // Kein Fälligkeitsgefühl im Schutzfall: dort ohne Datum; zahlenarm ohne Datum (V3, Prognose).
         let showsDate: Bool = ProtectionGate.showsNumbers(.forecast, gate) && (plan.currentPhase == .gain || plan.isLosing) && plan.weeksToGoal > 0
         let numbers: Bool = PlanPreviewRows.headShowsNumbers(gate)
@@ -187,7 +191,7 @@ struct PlanScreen: View {
                 if numbers {
                     HStack(alignment: .top, spacing: 12) {
                         headValue(T("plan3.head.target"), Units.massText(plan.targetWeight))
-                        headValue(T("plan3.head.pace"), T("plan3.head.paceValue", pace))
+                        headValue(T("plan3.head.pace"), T(paceKey, shownPace))
                         if showsDate { headValue(T("plan3.head.date"), date) }
                     }
                 } else {

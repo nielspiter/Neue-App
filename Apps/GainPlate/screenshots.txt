@@ -216,3 +216,12 @@ light
 22b-vorschau-ohne-ersetzen -shotStage 0 -shotWelcome YES -shotRestore preview -taskShot e-empty
 22c-heute-eingelesen -shotStage 2 -taskShot e-today
 22d-frueherer-eintrag -shotStage 2 -startTab diary -taskShot e-diary
+24a-abnehmen-heute-im-ziel -shotStage 2 -seedDemo YES -seedLose on
+24b-abnehmen-heute-darueber -shotStage 2 -seedDemo YES -seedLose over
+24c-abnehmen-heute-darunter -shotStage 2 -seedDemo YES -seedLose under
+24d-abnehmen-tagebuch -shotStage 2 -seedDemo YES -seedLose on -startTab diary
+24e-abnehmen-fortschritt -shotStage 2 -seedDemo YES -seedLose on -startTab progress
+24f-abnehmen-abgleich -shotStage 2 -seedDemo YES -seedLose on -startTab progress -scrollTo weekly
+24g-abnehmen-ziel-seite -shotStage 2 -seedDemo YES -seedLose on -startTab profile -showGoalMode YES
+24h-abnehmen-plan -shotStage 2 -seedDemo YES -seedLose on -startTab profile
+24i-abnehmen-foto-ergebnis -shotStage 2 -seedDemo YES -seedLose on -shotScan YES

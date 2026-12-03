@@ -159,11 +159,98 @@ final class AllGoalsTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(check.newTarget, KcalFloor.kcal(plan: plan, currentKg: 90))
     }
 
+    // MARK: Auflagen des Prüfers (3.12.2026)
+
+    func testStartOnlyFromBMI20AgeAndHealthCheck() {
+        XCTAssertTrue(GainPlan.make(from: answers("lose", weight: 63, height: 180)).isMaintaining, "BMI 19,4")
+        var old = answers("lose", weight: 90, target: 80)
+        old.values["birthYear"] = String(Calendar.current.component(.year, from: .now) - 70)
+        XCTAssertTrue(GainPlan.make(from: old).isMaintaining, "über 65")
+        var health = answers("lose", weight: 90, target: 80)
+        health.values["loseHealth"] = LoseHealthCheck.applies
+        XCTAssertTrue(GainPlan.make(from: health).isMaintaining, "Gesundheits-Abfrage trifft zu")
+        health.values["loseHealth"] = LoseHealthCheck.none
+        XCTAssertTrue(GainPlan.make(from: health).isLosing)
+    }
+
+    func testSlowPaceBelowBMI22() {
+        let plan = GainPlan.make(from: answers("lose", weight: 70, target: 65))
+        XCTAssertTrue(plan.isLosing)
+        XCTAssertEqual(plan.weeklyGainKg, LoseRules.slowMaxPace, accuracy: 0.001)
+    }
+
+    func testLosingEndsAtTheGoalOrBelowBMI185AndSlowsDownBelowBMI22() throws {
+        let plan = GainPlan.make(from: answers("lose", weight: 90, target: 80))
+        let atGoal = try XCTUnwrap(LoseRules.adjusted(plan, trendKg: 80))
+        XCTAssertTrue(atGoal.isMaintaining)
+        XCTAssertGreaterThanOrEqual(atGoal.kcalTarget, plan.kcalTarget)
+        let under = try XCTUnwrap(LoseRules.adjusted(plan, trendKg: 55))
+        XCTAssertTrue(under.isMaintaining)
+        XCTAssertTrue(under.lowBMI, "unter BMI 17,5 kommt der Schutzfall dazu")
+        var low = plan
+        low.targetWeight = 62
+        let slower = try XCTUnwrap(LoseRules.adjusted(low, trendKg: 70))
+        XCTAssertEqual(slower.weeklyGainKg, LoseRules.slowMaxPace, accuracy: 0.001)
+        XCTAssertGreaterThan(slower.kcalTarget, low.kcalTarget)
+        XCTAssertNil(LoseRules.adjusted(plan, trendKg: 88))
+    }
+
+    func testTooFastLossRaisesAndNamesMedicalAdvice() throws {
+        let plan = GainPlan.make(from: answers("lose", weight: 90, target: 80))
+        let now = Date()
+        let entries = stride(from: 21, through: 0, by: -3).map { d -> (date: Date, kg: Double) in
+            (date: now.addingTimeInterval(Double(-d) * 86_400), kg: 90 - 1.2 * Double(21 - d) / 7)
+        }
+        let mealDates = (0..<22).compactMap { Calendar.current.date(byAdding: .day, value: -$0, to: now) }
+        let check = try XCTUnwrap(WeeklyCheck.evaluate(plan: plan, weights: entries, mealDates: mealDates, now: now))
+        XCTAssertTrue(check.fastLoss)
+        XCTAssertGreaterThan(check.newTarget, plan.kcalTarget)
+        XCTAssertEqual(check.kind, .raise)
+    }
+
+    func testFixedFloorPerSex() {
+        var plan = GainPlan.make(from: answers("lose", weight: 90, target: 80))
+        plan.sex = .female
+        plan.heightCm = 150
+        plan.age = 60
+        XCTAssertGreaterThanOrEqual(KcalFloor.kcal(plan: plan, currentKg: 45), 1200)
+        plan.sex = .male
+        XCTAssertGreaterThanOrEqual(KcalFloor.kcal(plan: plan, currentKg: 45), 1500)
+    }
+
+    func testCalmHintAfterThreeDaysUnderTheFloor() {
+        let plan = GainPlan.make(from: answers("lose", weight: 90, target: 80))
+        let now = Date()
+        let calendar = Calendar.current
+        let days = (1...3).map { calendar.date(byAdding: .day, value: -$0, to: calendar.startOfDay(for: now))!.addingTimeInterval(12 * 3600) }
+        let meals = days.map { Meal(date: $0, name: "x", kcal: 600, protein: 30) }
+        XCTAssertTrue(LoseRules.showsUnderFloorHint(plan: plan, meals: meals, marks: [:], currentKg: 90, now: now))
+        let marks = [DayCompleteness.dayKey(days[0]): false]
+        XCTAssertFalse(LoseRules.showsUnderFloorHint(plan: plan, meals: meals, marks: marks, currentKg: 90, now: now),
+                       "unvollständig markierte Tage zählen nicht")
+    }
+
+    func testProtectionPlusWishToLoseShowsTheCalmViewWithoutTargets() {
+        for ed in ["yes", "skip"] {
+            let plan = GainPlan.make(from: answers("lose", weight: 90, target: 80, ed: ed))
+            XCTAssertFalse(plan.isLosing)
+            XCTAssertGreaterThanOrEqual(plan.kcalTarget, (maintenance(plan) / 10).rounded() * 10 - 10, "kein Defizit")
+            let gate = GateState(status: CareStatus.current(plan: plan), fewNumbersChosen: false)
+            XCTAssertTrue(gate.protection)
+            XCTAssertFalse(ProtectionGate.showsNumbers(.planHeader, gate))
+        }
+        let thin = GainPlan.make(from: answers("lose", weight: 55, height: 180))
+        XCTAssertFalse(thin.isLosing)
+        XCTAssertFalse(ProtectionGate.showsNumbers(.planHeader, GateState(status: CareStatus.current(plan: thin),
+                                                                          fewNumbersChosen: false)))
+    }
+
     func testTextsExistInBothLanguages() {
         for key in ["all1.q.goal.maintain", "all1.q.goal.lose", "all1.lose.title", "all1.lose.d", "all1.lose.limits",
                     "all1.lose.start", "all1.lose.hold", "all1.phase.now.lose", "all1.status.lose", "all1.badge.lose",
                     "all1.plan.words.lose", "all1.goal.target.range", "all1.goal.kcal.d", "all1.goal.capped",
-                    "all1.head.state.build", "all1.history.loseLine"] {
+                    "all1.head.state.build", "all1.history.loseLine", "all1.weekly.fastLoss", "all1.q.health.title",
+                    "all1.lose.doctor", "all1.under.title", "all1.under.d", "all1.dash.full", "all1.lose.age"] {
             XCTAssertNotEqual(T(key), key, key)
         }
     }

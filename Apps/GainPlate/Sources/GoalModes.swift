@@ -56,10 +56,26 @@ extension Protection {
     static func allowsDefinePhase(plan: GainPlan?) -> Bool { plan != nil && !Protection(plan: plan).isActive }
 
     /// Abnehmen: gleiche Sperre wie Definieren (in keinem Schutzfall), dazu muss das Ziel über BMI 18,5 bleiben können.
-    static func allowsLosePhase(plan: GainPlan?, currentKg: Double? = nil) -> Bool {
+    static func allowsLosePhase(plan: GainPlan?, currentKg: Double? = nil, healthFlag: Bool = LoseHealthCheck.flagged()) -> Bool {
         guard let plan, !Protection(plan: plan).isActive else { return false }
         return LoseRules.allowed(weight: currentKg ?? plan.startWeight, heightCm: plan.heightCm,
-                                 lowBMI: plan.lowBMI, edCaution: plan.edCaution)
+                                 lowBMI: plan.lowBMI, edCaution: plan.edCaution, age: plan.age, healthFlag: healthFlag)
+    }
+}
+
+/// Einmalige Abfrage vor dem Abnehmen (Prüfer 3.12.2026, Auflage 5): Schwangerschaft, Stillzeit, Diabetes mit
+/// Medikamenten, Herz- oder Nierenerkrankung, nach einer Operation. „Trifft zu“ heißt: Halten mit Hinweis auf ärztliche
+/// Begleitung. Gespeichert nur auf dem iPhone (Schlüssel unter „gain.“, kommt mit der Sicherung, „Alles löschen“ entfernt ihn).
+enum LoseHealthCheck {
+    static let storageKey = "gain.lose.health"
+    static let none = "none"
+    static let applies = "applies"
+
+    static func answer(_ defaults: UserDefaults = .standard) -> String? { defaults.string(forKey: storageKey) }
+    static func flagged(_ defaults: UserDefaults = .standard) -> Bool { answer(defaults) == applies }
+    static func save(_ value: String?, _ defaults: UserDefaults = .standard) {
+        guard let value, value == none || value == applies else { return }
+        defaults.set(value, forKey: storageKey)
     }
 }
 
@@ -75,6 +91,15 @@ enum LoseRules {
     /// Ansichten sind gebaut und getestet, bestehende Pläne bleiben unberührt.
     static let offered = false
     static let minBMI = 18.5
+    /// Beginnen erst ab diesem BMI (Prüfer 3.12.2026, Auflage 4); darunter wird Halten angeboten.
+    static let startMinBMI = 20.0
+    /// Unter diesem BMI höchstens `slowMaxPace` (Auflage 3).
+    static let slowBelowBMI = 22.0
+    static let slowMaxPace = 0.25
+    /// Ab diesem Alter nicht ohne ärztliche Begleitung (Auflage 5): Halten mit Hinweis.
+    static let maxAge = 65
+    /// Gemessene Abnahme über diesem Anteil des Körpergewichts je Woche gilt als zu schnell (Auflage 2).
+    static let maxLossShare = 0.01
     static let minDistance = 1.0
     static let defaultPace = 0.4
     static let paceRange: ClosedRange<Double> = 0.1...0.5
@@ -82,6 +107,20 @@ enum LoseRules {
 
     /// Tempo in den Grenzen (kg je Woche, positiv).
     static func pace(_ wanted: Double) -> Double { min(max(wanted, paceRange.lowerBound), maxPace) }
+
+    /// Höchstes Tempo bei diesem Gewicht: unter BMI 22 höchstens 0,25 kg je Woche.
+    static func maxPace(weight: Double, heightCm: Double) -> Double {
+        GainPlan.bmi(weight: weight, heightCm: heightCm) < slowBelowBMI ? slowMaxPace : maxPace
+    }
+
+    /// Feste Untergrenze je Geschlecht (Prüfer-Empfehlung 3.12.2026); „divers“ in der Mitte.
+    static func absoluteFloor(_ sex: GainPlan.Sex) -> Double {
+        switch sex {
+        case .female: return 1200
+        case .male: return 1500
+        case .other: return 1350
+        }
+    }
 
     /// Abstand unter dem Erhalt in kcal am Tag für ein Tempo (7.700 kcal je kg), auf 10 gerundet.
     static func deficit(pace: Double) -> Double {
@@ -94,9 +133,34 @@ enum LoseRules {
     }
 
     /// Abnehmen erlaubt: kein Schutzfall und genug Abstand zum niedrigsten Zielgewicht.
-    static func allowed(weight: Double, heightCm: Double, lowBMI: Bool, edCaution: Bool) -> Bool {
-        guard !lowBMI, !edCaution, weight > 0, heightCm > 0 else { return false }
+    static func allowed(weight: Double, heightCm: Double, lowBMI: Bool, edCaution: Bool, age: Int = 30,
+                        healthFlag: Bool = false) -> Bool {
+        guard !lowBMI, !edCaution, !healthFlag, age <= maxAge, weight > 0, heightCm > 0 else { return false }
+        guard GainPlan.bmi(weight: weight, heightCm: heightCm) >= startMinBMI else { return false }
         return weight - minTarget(heightCm: heightCm) >= minDistance
+    }
+
+    /// Auflage 1: Abnehmen endet von selbst, wenn der Trend am Ziel ist oder der BMI aus den Wiegungen unter 18,5 fällt
+    /// (zu Halten, ohne Feier). Unter BMI 17,5 kommt der Schutzfall dazu. Fällt der BMI unter 22, wird das Tempo
+    /// auf 0,25 kg gedrosselt (Auflage 3). `nil`, wenn sich nichts ändert.
+    static func adjusted(_ plan: GainPlan, trendKg: Double, now: Date = .now) -> GainPlan? {
+        guard plan.isLosing, trendKg > 0 else { return nil }
+        let bmi: Double = GainPlan.bmi(weight: trendKg, heightCm: plan.heightCm)
+        if bmi < 17.5 || bmi < minBMI || trendKg <= plan.targetWeight + 0.05 {
+            var p: GainPlan = GoalModes.endLosing(plan, now: now)
+            if bmi < 17.5 { p.lowBMI = true }
+            return p
+        }
+        let cap: Double = maxPace(weight: trendKg, heightCm: plan.heightCm)
+        guard plan.weeklyGainKg > cap + 0.001 else { return nil }
+        var p: GainPlan = plan
+        if plan.style != .manual {
+            let more: Double = deficit(pace: plan.weeklyGainKg) - deficit(pace: cap)
+            p.kcalTarget = min(plan.kcalTarget + more, ProgramRules.kcalRange.upperBound)
+            p.carbsTarget = GoalModes.carbs(kcal: p.kcalTarget, plan: plan)
+        }
+        p.weeklyGainKg = cap
+        return p
     }
 
     /// Zielgewicht zum Abnehmen: unter dem aktuellen Gewicht (mindestens 1 kg), nie unter BMI 18,5.
@@ -135,7 +199,8 @@ enum KcalFloor: String, CaseIterable, Identifiable {
     static func kcal(plan: GainPlan, currentKg: Double) -> Double {
         let kg: Double = currentKg > 0 ? currentKg : plan.startWeight
         let bmr: Double = GainPlan.bmr(sex: plan.sex, weight: kg, heightCm: plan.heightCm, age: plan.age)
-        return (bmr * level(plan).factor / 10).rounded() * 10
+        // Dazu eine feste Untergrenze je Geschlecht (Prüfer 3.12.2026): 1.200 kcal Frauen, 1.500 kcal Männer.
+        return max((bmr * level(plan).factor / 10).rounded() * 10, LoseRules.absoluteFloor(plan.sex))
     }
 }
 
@@ -341,7 +406,7 @@ enum GoalModes {
         p.currentPhase = .lose
         p.phaseSince = now
         p.maintainStartKcal = nil
-        p.weeklyGainKg = LoseRules.pace(pace)
+        p.weeklyGainKg = min(LoseRules.pace(pace), LoseRules.maxPace(weight: currentKg, heightCm: plan.heightCm))
         p.startWeight = currentKg
         p.startDate = now
         p.targetWeight = LoseRules.clampTarget(targetKg ?? currentKg - 3, weight: currentKg, heightCm: plan.heightCm)

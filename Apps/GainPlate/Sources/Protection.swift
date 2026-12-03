@@ -115,7 +115,7 @@ enum Protection: Equatable {
     static func showsSafetyNote(plan: GainPlan?) -> Bool { Protection(plan: plan).isActive }
 
     /// Wie die Phase oben auf „Heute“ heißt: sonst „Aufbau · Woche 3“, in jedem Schutzfall neutral „Dein Plan · Woche 3“
-    /// (kein Druck-Wort wie Aufbau oder Bulk). Ein Halten-Ziel gibt es in GainPlate nicht; jeder Plan ist ein Aufbau-Plan.
+    /// (kein Druck-Wort wie Aufbau oder Bulk). Seit 3.12.2026 je Phase: Aufbau, Halten, Definieren, Abnehmen.
     enum PhaseWording: Equatable { case bulk, neutral }
 
     static func phaseWording(plan: GainPlan?) -> PhaseWording {
@@ -126,7 +126,14 @@ enum Protection: Equatable {
     static func phaseLabel(plan: GainPlan?, on date: Date, calendar: Calendar = .current) -> String? {
         guard let plan, let week = plan.week(on: date, calendar: calendar) else { return nil }
         switch phaseWording(plan: plan) {
-        case .bulk: return T("phase.bulk", week)
+        // Seit 3.12.2026 (alle Ziele): je Phase eigenes Wort, nie „Aufbau“ beim Halten oder Abnehmen.
+        case .bulk:
+            switch plan.currentPhase {
+            case .gain: return T("phase.bulk", week)
+            case .maintain: return T("all1.phase.maintain", week)
+            case .define: return T("all1.phase.define", week)
+            case .lose: return T("all1.phase.lose", week)
+            }
         // Schutzfall ohne Programmzähler (Gegenlesen Aufgaben-2, Abschnitt 3): nur „Dein Plan“.
         case .neutral: return T("astra2.phase.plan")
         }

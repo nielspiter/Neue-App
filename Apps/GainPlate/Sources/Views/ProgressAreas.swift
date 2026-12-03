@@ -823,6 +823,12 @@ struct WeeklyCheckCard: View {
     }
 
     @ViewBuilder private func weeklyDecision(_ check: WeeklyCheck) -> some View {
+        // Abnehmen deutlich schneller als geplant (Auflage 2): ruhig, mit ärztlichem Rat, ohne Lob.
+        if check.fastLoss {
+            Label(T("all1.weekly.fastLoss"), systemImage: "stethoscope")
+                .font(GPText.body.font)
+                .fixedSize(horizontal: false, vertical: true)
+        }
         switch check.kind {
         case .protected:
             EmptyView()

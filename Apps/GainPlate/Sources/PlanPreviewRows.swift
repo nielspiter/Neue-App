@@ -9,7 +9,9 @@ enum PlanPreviewRows {
     /// Stand rechts in der Zeile „Ziel und Tempo“, z. B. „74 kg · 0,3 kg/Woche“; `nil`, wenn keine Zahlen erlaubt sind.
     static func goalValue(targetKg: Double, weeklyGainKg: Double, state: GateState) -> String? {
         guard ProtectionGate.showsNumbers(.planHeader, state) else { return nil }
-        let pace: String = weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))
+        // Beim Abnehmen kommt ein negatives Tempo: mit echtem Minuszeichen.
+        let magnitude: String = abs(weeklyGainKg).formatted(.number.precision(.fractionLength(0...2)))
+        let pace: String = weeklyGainKg < 0 ? "−" + magnitude : magnitude
         let target: String = targetKg.oneDecimal
         return T("gx.goal.rowValue", target, pace)
     }

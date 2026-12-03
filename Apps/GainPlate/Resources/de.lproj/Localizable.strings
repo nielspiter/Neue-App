@@ -2006,10 +2006,10 @@
 "g27.move.purpose" = "Legt die ausgewählten Einträge auf einen anderen Tag. Werte und Herkunft bleiben; gezählt wird danach am neuen Tag. Tagessummen bleiben an ihrem Tag.";
 "g27.move.day" = "Auf diesen Tag";
 "g27.move.timeHint" = "Gegessenes landet nie in der Zukunft. Spätere Tage planst du im Tagebuch vor.";
-"g29.title" = "Aufbauen, halten, definieren";
+"g29.title" = "Phase und Sperre";
 "g29.row" = "Weiter aufbauen, Gewicht halten oder kurz definieren, und ob der Abgleich deine Ziele ändern darf.";
 "g29.purpose" = "Hier legst du fest, ob du weiter aufbaust, dein Gewicht hältst oder für kurze Zeit definierst, und ob der Wochen-Abgleich deine Ziele ändern darf.";
-"g29.phase.title" = "Aufbauen, halten oder definieren";
+"g29.phase.title" = "Deine Phase";
 "g29.phase.now.gain" = "Gerade: aufbauen, mit Überschuss für dein Tempo.";
 "g29.phase.now.maintain" = "Gerade: halten. Deine Ziele liegen beim geschätzten Verbrauch, ohne Überschuss.";
 "g29.phase.preview" = "Tagesziel";
@@ -3389,7 +3389,7 @@
 "all1.lose.hold" = "Gewicht halten";
 "all1.lose.title" = "Abnehmen";
 "all1.lose.d" = "Tagesziel unter deinem geschätzten Verbrauch, in kleinen Schritten. Zählt ab heute neu, mit einem Zielgewicht unter dem jetzigen.";
-"all1.lose.limits" = "Höchstens etwa 0,5 kg pro Woche. Das Kalorienziel geht nie unter deine Untergrenze und das Zielgewicht nie unter ein normales Körpergewicht (BMI 18,5).";
+"all1.lose.limits" = "Höchstens etwa 0,5 kg pro Woche, unter BMI 22 höchstens 0,25 kg. Beginnen geht ab BMI 20. Das Kalorienziel geht nie unter deine Untergrenze (mindestens 1.200 kcal, Männer 1.500 kcal), das Zielgewicht nie unter BMI 18,5. Am Ziel endet das Abnehmen von selbst.";
 "all1.lose.notPossible" = "Mit deinem jetzigen Gewicht ist Abnehmen hier nicht vorgesehen. Halten geht jederzeit.";
 "all1.lose.start" = "Abnehmen beginnen";
 "all1.q.goal.maintain" = "Gewicht halten";
@@ -3402,3 +3402,31 @@
 "all1.goal.pace.fast" = "Schneller als empfohlen: Mehr als etwa 0,5 kg pro Woche geht hier nicht, damit du genug isst und Muskeln behältst.";
 "all1.goal.kcal.d" = "Faustwert: 0,1 kg mehr Abnahme je Woche sind etwa 110 kcal weniger am Tag, nie unter deiner Untergrenze. Eiweiß und Fett bleiben, der Unterschied geht in die Kohlenhydrate. Der Wochen-Abgleich prüft später, ob es passt.";
 "all1.goal.capped" = "Das Zielgewicht wurde auf BMI 18,5 begrenzt, damit Abnehmen gesund bleibt.";
+
+/* Alle drei Ziele (3.12.2026) */
+"all1.weekly.fastLoss" = "Du nimmst gerade schneller ab als 1 % deines Gewichts pro Woche. Darum schlägt GainPlate mehr vor. Sprich bitte mit deiner Ärztin oder deinem Arzt, wenn das so bleibt.";
+"all1.q.health.title" = "Trifft etwas davon auf dich zu?";
+"all1.q.health.sub" = "Schwangerschaft oder Stillzeit, Diabetes mit Medikamenten, eine Herz- oder Nierenerkrankung, eine Operation in den letzten Wochen.";
+"all1.q.health.none" = "Nichts davon";
+"all1.q.health.applies" = "Etwas davon trifft zu";
+"all1.lose.doctor" = "Abnehmen ersetzt keine ärztliche Beratung. Bei Beschwerden, Vorerkrankungen oder Fragen sprich mit deiner Ärztin oder deinem Arzt.";
+"all1.lose.health.flagged" = "Wegen deiner Angabe bietet GainPlate Abnehmen nur mit ärztlicher Begleitung an. Halten geht jederzeit.";
+"all1.lose.health.change" = "Angabe ändern";
+"all1.lose.age" = "Ab 65 bietet GainPlate Abnehmen nur mit ärztlicher Begleitung an. Halten geht jederzeit.";
+"all1.under.title" = "An mehreren Tagen sehr wenig";
+"all1.under.d" = "An einigen Tagen dieser Woche lag dein Eintrag unter deiner Untergrenze. Das kann viele Gründe haben. Wenn dir das Essen gerade schwerfällt, kann Halten entlasten, und Hilfe ist nah.";
+"all1.under.help" = "Hilfe und Unterstützung";
+"all1.dash.full" = "Tagesziel ausgeschöpft";
+"all1.dash.likelyFull" = "Etwa ausgeschöpft";
+
+/* Alle drei Ziele (3.12.2026) */
+"all1.phase.maintain" = "Halten · Woche %d";
+"all1.phase.define" = "Definieren · Woche %d";
+"all1.phase.lose" = "Abnehmen · Woche %d";
+
+/* Alle drei Ziele (3.12.2026) */
+"all1.head.paceValue.lose" = "−%@ kg/Woche";
+"all1.head.paceValue.hold" = "±0 kg/Woche";
+"all1.plan.path.lose" = "Dein gewähltes Tempo: etwa %@ kg weniger pro Woche";
+"all1.plan.subtitle.lose" = "Wenn dein Gewicht so sinkt wie geplant, wärst du etwa im %2$@ bei %1$@ kg. Das ist eine Rechnung, keine Zusage: Körper halten sich nicht an Pläne.";
+"all1.plan.subtitle.hold" = "Dein Ziel: etwa %@ kg halten. Dein Tagesziel liegt bei deinem geschätzten Verbrauch.";

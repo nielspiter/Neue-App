@@ -108,6 +108,13 @@ struct TodayView: View {
                         }
                         PurposeHeader(text: T("casc3.today.purpose"))
                     }
+                    // Abnehmen: mehrere Tage unter der Untergrenze, ruhig und mit Hilfe (Auflage 6).
+                    if let plan = planStore.plan,
+                       LoseRules.showsUnderFloorHint(plan: plan, meals: meals, marks: DayCompleteness.load(),
+                                                     currentKg: weights.first?.kg ?? plan.startWeight) {
+                        UnderFloorHintCard(maintenanceKcal: GoalModes.maintenanceKcal(
+                            plan: plan, currentKg: weights.first?.kg ?? plan.startWeight))
+                    }
                     if router.showsNeutralNotice {
                         DeepLinkNoticeRow { router.showsNeutralNotice = false }
                     }

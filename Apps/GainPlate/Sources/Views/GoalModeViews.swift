@@ -63,6 +63,8 @@ struct GoalModeView: View {
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
     @Query(sort: \Meal.date) private var meals: [Meal]
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    /// Gesundheits-Abfrage vor dem Abnehmen (Auflage 5), einmalig.
+    @AppStorage(LoseHealthCheck.storageKey) private var loseHealth: String = ""
     /// Gewählte Dauer für Definieren (Wochen).
     @State private var defineWeeks: Int = DefineRules.defaultWeeks
 
@@ -131,6 +133,10 @@ struct GoalModeView: View {
                 if plan.isLosing {
                     // Abnehmen: jederzeit zurück zum Halten oder zum Aufbau, auch im Schutzfall.
                     Text(T("all1.lose.back.d")).font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    // Ärztlicher Rat, dauerhaft sichtbar (Auflage 5).
+                    Label(T("all1.lose.doctor"), systemImage: "stethoscope")
+                        .font(.footnote).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(T("all1.lose.hold")) {
                         planStore.plan = GoalModes.endLosing(plan, maintenanceKcal: maintenance)
@@ -243,7 +249,8 @@ struct GoalModeView: View {
         let target: Double = LoseRules.targetKcal(plan: plan, maintenanceKcal: maintenance, pace: LoseRules.defaultPace,
                                                   currentKg: kg)
         let allowed: Bool = ProtectionGate.mayTrigger(.startDefine, gate) && !plan.isGoalLocked
-            && Protection.allowsLosePhase(plan: plan, currentKg: kg)
+            && loseHealth == LoseHealthCheck.none
+            && Protection.allowsLosePhase(plan: plan, currentKg: kg, healthFlag: false)
         let numbers: Bool = ProtectionGate.showsNumbers(.planHeader, gate)
         return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
@@ -257,8 +264,31 @@ struct GoalModeView: View {
                 }
                 Text(T("all1.lose.limits")).font(.footnote).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                if !Protection.allowsLosePhase(plan: plan, currentKg: kg) {
-                    Text(T("all1.lose.notPossible")).font(.footnote).foregroundStyle(.secondary)
+                Label(T("all1.lose.doctor"), systemImage: "stethoscope")
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if loseHealth == LoseHealthCheck.applies {
+                    Text(T("all1.lose.health.flagged")).font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(T("all1.lose.health.change")) { loseHealth = "" }
+                        .font(.footnote)
+                        .buttonStyle(.borderless)
+                        .tint(Color.primary)
+                } else if loseHealth != LoseHealthCheck.none {
+                    // Einmalige Abfrage vor dem Start (Auflage 5).
+                    Text(T("all1.q.health.title")).font(.subheadline.weight(.semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(T("all1.q.health.sub")).font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack {
+                        Button(T("all1.q.health.none")) { loseHealth = LoseHealthCheck.none }
+                        Button(T("all1.q.health.applies")) { loseHealth = LoseHealthCheck.applies }
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(Color.primary)
+                } else if !Protection.allowsLosePhase(plan: plan, currentKg: kg) {
+                    Text(T(plan.age > LoseRules.maxAge ? "all1.lose.age" : "all1.lose.notPossible"))
+                        .font(.footnote).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Button(T("all1.lose.start")) {
