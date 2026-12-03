@@ -101,7 +101,7 @@ light
 8g-hilfe -shotStage 2 -seedDemo YES -startTab profile -showHelpCenter YES
 9h-tagebuch-suchen-strichcode -shotStage 2 -seedDemo YES -startTab diary
 9i-tagebuch-verschieben -shotStage 2 -seedDemo YES -startTab diary -diarySelect YES -diaryMove YES
-9j-halten-sperre -shotStage 2 -seedDemo YES -startTab profile -showGoalMode YES
+9j-halten-sperre -shotStage 2 -seedDemo YES -seedLose maintain -startTab profile -showGoalMode YES
 9f-sicherung -shotStage 2 -seedDemo YES -startTab profile -showBackup YES
 9g-datenwege-vor-dem-foto -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 10a-plan -shotStage 2 -seedDemo YES -startTab profile
@@ -268,3 +268,10 @@ p8-health-angebot -shotStage 1 -seedDemo YES -shotP8 health
 p8-vorlagen -shotStage 2 -seedDemo YES -startTab profile -showProgram YES -programStyle cooperative
 p8-hilfe-suche -shotStage 2 -seedDemo YES -startTab profile -showHelpCenter YES -p8HelpQuery Protein
 # Paket P8 Ende
+# Paket Halten Anfang (Store-Fotos für das Ziel Halten)
+25a-halten-heute -shotStage 2 -seedDemo YES -seedLose maintain
+25b-halten-plan -shotStage 2 -seedDemo YES -seedLose maintain -startTab profile
+25c-halten-abgleich -shotStage 2 -seedDemo YES -seedLose maintain -startTab progress -scrollTo weekly
+25d-halten-fortschritt -shotStage 2 -seedDemo YES -seedLose maintain -startTab progress
+25e-halten-wochenplan -shotStage 2 -seedDemo YES -seedLose maintain -startTab profile -showWeekPlan YES
+# Paket Halten Ende
