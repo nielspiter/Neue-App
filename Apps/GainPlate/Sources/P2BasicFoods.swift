@@ -120,8 +120,8 @@ enum BasicFoods {
     }
 
     /// Suche ohne Netz in deutschen und englischen Namen und Suchwörtern. Jedes Wort der Suche muss vorkommen.
-    /// Reihenfolge: genauer Name, Name beginnt so, ein Wort des Namens beginnt so, irgendwo im Namen, nur Suchwort;
-    /// bei Gleichstand der kürzere Name zuerst. Ab 2 Zeichen.
+    /// Reihenfolge: genauer Name, Name beginnt mit dem Suchwort, ein Wort des Namens heißt so, ein Wort beginnt so,
+    /// irgendwo im Namen, nur in den Suchwörtern; bei Gleichstand der kürzere Name zuerst. Ab 2 Zeichen.
     static func search(_ query: String, in foods: [BasicFood]? = nil, language: String = appLanguage,
                        limit: Int = 8) -> [BasicFood] {
         let terms = words(query)
@@ -140,14 +140,16 @@ enum BasicFoods {
             let score: Int
             if shown == whole || other == whole {
                 score = 0
-            } else if shown.hasPrefix(whole) || other.hasPrefix(whole) {
+            } else if startsWithWord(shown, whole) || startsWithWord(other, whole) {
                 score = 1
-            } else if shownWords.contains(where: { $0.hasPrefix(first) }) || otherWords.contains(where: { $0.hasPrefix(first) }) {
+            } else if shownWords.contains(where: { $0 == first }) || otherWords.contains(where: { $0 == first }) {
                 score = 2
-            } else if shown.contains(first) || other.contains(first) {
+            } else if shownWords.contains(where: { $0.hasPrefix(first) }) || otherWords.contains(where: { $0.hasPrefix(first) }) {
                 score = 3
-            } else {
+            } else if shown.contains(first) || other.contains(first) {
                 score = 4
+            } else {
+                score = 5
             }
             scored.append((score, shown.count, shown, entry.food))
         }
@@ -157,6 +159,13 @@ enum BasicFoods {
             return a.name < b.name
         }
         return scored.prefix(max(limit, 0)).map { $0.food }
+    }
+
+    /// Beginnt der Name mit der Suche als ganzem Wort („reis, weiss“ ja, „reisnudeln“ nein)?
+    static func startsWithWord(_ name: String, _ query: String) -> Bool {
+        guard name.hasPrefix(query) else { return false }
+        guard let next = name.dropFirst(query.count).first else { return true }
+        return !next.isLetter && !next.isNumber
     }
 
     /// Grundlebensmittel zu einer Produkt-Kennung („basic-apple“), sonst nil.
