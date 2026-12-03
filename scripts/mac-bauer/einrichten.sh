@@ -10,6 +10,11 @@ if [ "${1:-}" != "--ohne-schluessel" ]; then
   [ -n "$t" ] && security add-generic-password -U -s neue-app-mac-bauer -a github -w "$t"
   unset t
 fi
+# Festes Simulator-Gerät für die Bauten anlegen, falls es fehlt (neueste iOS-Laufzeit).
+if ! xcrun simctl list devices available | grep -q "iPhone 18 Pro ("; then
+  RT=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS" and x["isAvailable"]]; print(r[-1]["identifier"] if r else "")')
+  [ -n "$RT" ] && xcrun simctl create "iPhone 18 Pro" com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro "$RT" >/dev/null && echo "Simulator iPhone 18 Pro angelegt."
+fi
 PLIST="$HOME/Library/LaunchAgents/de.neue-app.mac-bauer.plist"
 mkdir -p "$HOME/Library/LaunchAgents"
 cat > "$PLIST" <<PL
