@@ -194,7 +194,7 @@ struct GoalEditorView: View {
                         Text("kg").font(.title3).foregroundStyle(.secondary)
                     }
                 }
-                Text(T("gx.goal.target.range", range.lowerBound.oneDecimal, range.upperBound.oneDecimal, current.oneDecimal))
+                Text(T(plan.isLosing ? "all1.goal.target.range" : "gx.goal.target.range", range.lowerBound.oneDecimal, range.upperBound.oneDecimal, current.oneDecimal))
                     .font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -203,7 +203,7 @@ struct GoalEditorView: View {
 
     private func paceCard(_ plan: GainPlan, preview: GoalChange.Preview) -> some View {
         let range = GoalLimits.paceRange(plan: plan)
-        let recommended = GoalLimits.recommendedPace(plan.goal)
+        let recommended = GoalLimits.recommendedPace(plan: plan)
         let value = preview.pace.formatted(.number.precision(.fractionLength(2)))
         return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
@@ -221,7 +221,8 @@ struct GoalEditorView: View {
                     .font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if !preview.paceRecommended {
-                    Label(preview.pace > recommended.upperBound ? T("gx.goal.pace.fast") : T("gx.goal.pace.slow"),
+                    Label(preview.pace > recommended.upperBound
+                          ? T(plan.isLosing ? "all1.goal.pace.fast" : "gx.goal.pace.fast") : T("gx.goal.pace.slow"),
                           systemImage: "info.circle")
                         .font(GPText.caption.font)
                         .fixedSize(horizontal: false, vertical: true)
@@ -251,11 +252,11 @@ struct GoalEditorView: View {
                     LabeledContent(T("gx.goal.kcal"),
                                    value: T("gx.goal.kcal.value", plan.kcalTarget.whole, preview.kcalTarget.whole))
                         .monospacedDigit()
-                    Text(T("gx.goal.kcal.d")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    Text(T(plan.isLosing ? "all1.goal.kcal.d" : "gx.goal.kcal.d")).font(GPText.caption.font).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if preview.targetCapped {
-                    Text(T("gx.goal.capped")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    Text(T(plan.isLosing ? "all1.goal.capped" : "gx.goal.capped")).font(GPText.caption.font).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // „Gilt ab …“ vor dem Speichern (G-33): ab heute, frühere Tage und Einträge bleiben, wie sie waren.
@@ -501,6 +502,7 @@ struct GoalHistoryView: View {
             case .maintain: return T("g29.history.maintainLine")
             case .define: return T("dec5.history.defineLine")
             case .gain: return T("g29.history.gainLine")
+            case .lose: return T("all1.history.loseLine")
             }
         case .lock:
             return r.locked == true ? T("g29.history.lockedLine") : T("g29.history.unlockedLine")

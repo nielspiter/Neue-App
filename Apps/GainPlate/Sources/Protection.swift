@@ -46,10 +46,16 @@ enum Protection: Equatable {
 
     /// Nach Foto oder Text: „Teller aufwerten“ und der Tipp zum Zunehmen. Bei Essstörung nicht (kein „iss mehr“).
     /// Bei niedrigem BMI allein bleiben sie, weil Zunehmen dort ärztlich begleitet gewollt ist.
-    static func allowsEatMoreNudges(plan: GainPlan?) -> Bool { !Protection(plan: plan).hasEDCaution }
+    /// Seit 3.12.2026 (alle Ziele): nur beim Aufbau, nie beim Halten, Definieren oder Abnehmen.
+    static func allowsEatMoreNudges(plan: GainPlan?) -> Bool {
+        !Protection(plan: plan).hasEDCaution && (plan?.currentPhase ?? .gain) == .gain
+    }
 
     /// Feier „Ziel erreicht“ nach dem Eintragen. Bei Essstörung nicht: kein Lob für erreichte Kalorien.
-    static func allowsGoalCelebration(plan: GainPlan?) -> Bool { !Protection(plan: plan).hasEDCaution }
+    /// Beim Abnehmen nie (keine Belohnung rund ums Wenig-Essen, 3.12.2026).
+    static func allowsGoalCelebration(plan: GainPlan?) -> Bool {
+        !Protection(plan: plan).hasEDCaution && !(plan?.isLosing ?? false)
+    }
 
     /// „Serie: N Tage“ unter der ersten Karte auf „Heute“. In jedem Schutzfall nicht: kein Zähl-Druck (Prüfung 30.11.).
     /// Seit G-31 auch in der Pause nicht (gleiche Regel wie Abzeichen, `CareRules.showsStreak`).

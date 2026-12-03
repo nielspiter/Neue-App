@@ -21,9 +21,10 @@ enum PlanPreviewRows {
 
     /// Satz im Kopf, wenn keine Zahlen erlaubt sind. Schutzfall: neutral, ohne Trend und ohne Ziel-Wertung.
     /// Zahlenarm: das gewählte Ziel in Worten (was du willst, nicht wie es läuft).
-    static func headWordsKey(state: GateState, maintaining: Bool, defining: Bool) -> String {
+    static func headWordsKey(state: GateState, maintaining: Bool, defining: Bool, losing: Bool = false) -> String {
         if state.protection { return "astra1.plan.words.protected" }
         if defining { return "dec5.plan.words.define" }
+        if losing { return "all1.plan.words.lose" }
         return maintaining ? "prot4.plan.words.hold" : "prot4.plan.words.gain"
     }
 }

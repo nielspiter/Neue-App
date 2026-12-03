@@ -12,6 +12,8 @@ enum GoalModeText {
         case .maintainingLocked: return T("g29.status.both")
         case .defining: return T("dec5.status.define")
         case .definingLocked: return T("dec5.status.defineLocked")
+        case .losing: return T("all1.status.lose")
+        case .losingLocked: return T("all1.status.loseLocked")
         }
     }
 }
@@ -38,6 +40,8 @@ struct GoalModeBadge: View {
         case .locked: return T("g29.badge.locked")
         case .defining: return T("dec5.badge.define")
         case .definingLocked: return T("dec5.badge.defineLocked")
+        case .losing: return T("all1.badge.lose")
+        case .losingLocked: return T("all1.badge.loseLocked")
         default: return T("g29.badge.both")
         }
     }
@@ -45,7 +49,7 @@ struct GoalModeBadge: View {
     private func badgeSymbol(_ status: GoalModes.Status) -> String {
         switch status {
         case .maintaining: return "equal.circle"
-        case .defining: return "arrow.down.right.circle"
+        case .defining, .losing: return "arrow.down.right.circle"
         default: return "lock.fill"
         }
     }
@@ -89,6 +93,11 @@ struct GoalModeView: View {
                     if plan.currentPhase == .gain && ProtectionGate.shows(.defineMode, gate) {
                         defineCard(plan)
                     }
+                    // Abnehmen (3.12.2026): gleiche Sperre wie Definieren, dazu Ziel nie unter BMI 18,5.
+                    if LoseRules.offered, plan.currentPhase == .gain || plan.isMaintaining,
+                       ProtectionGate.shows(.defineMode, gate) {
+                        loseCard(plan)
+                    }
                     lockCard(plan)
                     Card(padding: GPSpace.outer) {
                         VStack(alignment: .leading, spacing: 8) {
@@ -119,7 +128,17 @@ struct GoalModeView: View {
                 Text(phaseNowText(plan))
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
-                if plan.isDefining {
+                if plan.isLosing {
+                    // Abnehmen: jederzeit zurück zum Halten oder zum Aufbau, auch im Schutzfall.
+                    Text(T("all1.lose.back.d")).font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(T("all1.lose.hold")) {
+                        planStore.plan = GoalModes.endLosing(plan, maintenanceKcal: maintenance)
+                        Haptics.success()
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(Color.primary)
+                } else if plan.isDefining {
                     // Klarer Weg zurück zum Aufbau, jederzeit (auch vor dem Ende).
                     Text(DefineRules.isOver(plan) ? T("dec5.define.over") : T("dec5.define.back.d"))
                         .font(.footnote).foregroundStyle(.secondary)
@@ -169,6 +188,7 @@ struct GoalModeView: View {
         case .define:
             let days: Int = DefineRules.daysLeft(plan)
             return days > 0 ? T("dec5.define.now", days) : T("dec5.define.nowLast")
+        case .lose: return T("all1.phase.now.lose")
         }
     }
 
@@ -207,6 +227,43 @@ struct GoalModeView: View {
                     guard let current = planStore.plan, ProtectionGate.mayTrigger(.startDefine, gate) else { return }
                     planStore.plan = GoalModes.startDefining(current, maintenanceKcal: maintenance, weeks: defineWeeks,
                                                              currentKg: kg)
+                    Haptics.success()
+                }
+                .buttonStyle(.bordered)
+                .tint(Color.primary)
+                .disabled(!allowed)
+            }
+        }
+    }
+
+    /// Abnehmen als eigene Phase: neutral beschrieben, Tempo gedeckelt, Untergrenzen sichtbar.
+    private func loseCard(_ plan: GainPlan) -> some View {
+        let kg: Double = currentKg(plan)
+        let maintenance: Double = GoalModes.maintenanceKcal(plan: plan, currentKg: kg, expenditureMid: expenditureMid(plan))
+        let target: Double = LoseRules.targetKcal(plan: plan, maintenanceKcal: maintenance, pace: LoseRules.defaultPace,
+                                                  currentKg: kg)
+        let allowed: Bool = ProtectionGate.mayTrigger(.startDefine, gate) && !plan.isGoalLocked
+            && Protection.allowsLosePhase(plan: plan, currentKg: kg)
+        let numbers: Bool = ProtectionGate.showsNumbers(.planHeader, gate)
+        return Card(padding: GPSpace.outer) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("all1.lose.title")).font(theme.font(.headline, weight: .semibold))
+                Text(T("all1.lose.d")).font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if numbers && GoalModes.adjustsKcal(plan) {
+                    LabeledContent(T("dec5.define.preview"),
+                                   value: T("dec5.define.previewValue", target.whole, maintenance.whole))
+                        .monospacedDigit()
+                }
+                Text(T("all1.lose.limits")).font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !Protection.allowsLosePhase(plan: plan, currentKg: kg) {
+                    Text(T("all1.lose.notPossible")).font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Button(T("all1.lose.start")) {
+                    guard let current = planStore.plan, ProtectionGate.mayTrigger(.startDefine, gate) else { return }
+                    planStore.plan = GoalModes.startLosing(current, maintenanceKcal: maintenance, currentKg: kg)
                     Haptics.success()
                 }
                 .buttonStyle(.bordered)

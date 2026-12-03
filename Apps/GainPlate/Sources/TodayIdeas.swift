@@ -68,7 +68,10 @@ enum TodayIdeas {
     /// Höchstens `limit` Ideen: eigene Speisen zuerst (in ihrer Reihenfolge), wenn sie in die Lücke passen,
     /// danach die feste Liste (schon nach Appetit und Ausschlüssen sortiert, `FillUpFood.ranked`).
     /// Gleiche Namen erscheinen nur einmal. Ohne offene Lücke keine Idee.
-    static func pick(own: [Own], list: [FillUpFood], remainingKcal: Double, limit: Int = TodayIdeas.limit) -> [Idea] {
+    /// `withinBudget` (Halten, Definieren, Abnehmen): nur, was noch ganz ins Tagesziel passt, eiweißreiche zuerst.
+    /// Dann ist es „Was passt heute noch?“ als Budget, nie eine Aufforderung, mehr zu essen.
+    static func pick(own: [Own], list: [FillUpFood], remainingKcal: Double, limit: Int = TodayIdeas.limit,
+                     withinBudget: Bool = false) -> [Idea] {
         guard remainingKcal >= 80, limit > 0 else { return [] }
         var picked: [Idea] = []
         var names: Set<String> = []
@@ -78,10 +81,18 @@ enum TodayIdeas {
             names.insert(key)
             picked.append(idea)
         }
-        for item in own where item.kcal >= 50 && item.kcal <= remainingKcal + 150 {
+        let tolerance: Double = withinBudget ? 0 : 150
+        for item in own where item.kcal >= 50 && item.kcal <= remainingKcal + tolerance {
             add(Idea(source: .own(item.id), name: item.name, kcal: item.kcal, protein: item.protein, drinkable: false))
         }
-        for food in list {
+        let foods: [FillUpFood] = withinBudget
+            ? list.filter { $0.kcal <= remainingKcal && $0.protein / max($0.kcal, 1) >= 0.05 }
+                .sorted { a, b in
+                    let da = a.protein / max(a.kcal, 1), db = b.protein / max(b.kcal, 1)
+                    return da == db ? a.id < b.id : da > db
+                }
+            : list
+        for food in foods {
             add(Idea(source: .list(food.id), name: food.name, kcal: food.kcal, protein: food.protein, drinkable: food.drinkable))
         }
         return picked
