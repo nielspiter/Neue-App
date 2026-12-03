@@ -135,10 +135,13 @@ struct EarningsView: View {
                         }
                         .accessibilityElement(children: .combine)
                     }
+                    // Leitfaden 12: Ohne Verkauf gibt es nichts zu zählen; keine Kacheln mit „0 €“.
+                    if summary.soldCount > 0 {
                     HStack(spacing: 8) {
                         StatTile(value: "\(summary.soldCount)", label: T("earn.sold"), systemImage: "checkmark.circle.fill")
                         StatTile(value: Money.format(summary.averageSale), label: T("earn.average"), systemImage: "divide.circle.fill")
                         StatTile(value: Selling.sumText(items.filter { !$0.stage.isSold }.compactMap { Selling.stackPrice(of: $0) }) ?? Money.format(0), label: T("earn.open"), systemImage: "hanger")
+                    }
                     }
                     if summary.openCount == 0 {
                         Card(padding: 16) {

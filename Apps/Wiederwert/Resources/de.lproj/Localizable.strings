@@ -136,7 +136,7 @@
 "earn.goal.left" = "Noch %1$@ bis zu deinem Ziel von %2$@";
 "earn.sold" = "Verkauft";
 "earn.average" = "Ø pro Teil";
-"earn.open" = "Bestätigte Inseratspreise";
+"earn.open" = "Inseratspreise";
 "earn.more.title" = "Da geht noch mehr";
 "earn.more.body" = "Liegt noch etwas im Schrank? Fotografiere das nächste Teil.";
 "earn.badges" = "Abzeichen";
@@ -144,8 +144,8 @@
 "profile.goal" = "Sparziel";
 "profile.redo" = "Begrüßung neu starten";
 "profile.independent" = "Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Die grobe Preisorientierung ist keine Vorhersage.";
-"paywall.headline" = "Schneller zum fertigen Inserat";
-"paywall.sub" = "Ohne Abo erfasst du 3 Teile gratis, ohne Testzeit und ohne Ablaufdatum. Mit Abo erfasst du bis zu %d Teile am Tag.";
+"paywall.headline" = "Mehr Teile fotografieren und inserieren";
+"paywall.sub" = "Ohne Abo erfasst du 3 Teile gratis, ohne Testzeit und ohne Ablaufdatum. Mit Abo erfasst du bis zu %d Teile am Tag und %d im Monat.";
 "paywall.b.scans" = "Teile erfassen";
 "paywall.b.markets" = "Weg zu echten Verkaufspreisen";
 "paywall.b.listing" = "Fertiger Inseratstext";

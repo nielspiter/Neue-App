@@ -136,7 +136,7 @@
 "earn.goal.left" = "%1$@ to go to your goal of %2$@";
 "earn.sold" = "Sold";
 "earn.average" = "Avg per item";
-"earn.open" = "Confirmed listing prices";
+"earn.open" = "Listing prices";
 "earn.more.title" = "There is more to earn";
 "earn.more.body" = "Anything left in the wardrobe? Photograph the next item.";
 "earn.badges" = "Badges";
@@ -144,8 +144,8 @@
 "profile.goal" = "Savings goal";
 "profile.redo" = "Restart the introduction";
 "profile.independent" = "Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay. The rough price guide is not a prediction.";
-"paywall.headline" = "Get to a ready listing faster";
-"paywall.sub" = "Without a subscription you add 3 items for free, with no trial period and no expiry. With a subscription you add up to %d items a day.";
+"paywall.headline" = "Photograph and list more items";
+"paywall.sub" = "Without a subscription you add 3 items for free, with no trial period and no expiry. With a subscription you add up to %d items a day and %d a month.";
 "paywall.b.scans" = "Items added";
 "paywall.b.markets" = "A way to real sold prices";
 "paywall.b.listing" = "Ready-made listing text";

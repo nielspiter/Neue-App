@@ -53,6 +53,9 @@ struct SellPlanView: View {
         }
         .navigationTitle(T("plan.title"))
         .navigationBarTitleDisplayMode(.inline)
+        // Unter der Zurück-Taste darf kein Inhalt durchschimmern (Bild 10g, 3.12.).
+        .toolbarBackground(.visible, for: .navigationBar)
+        .solidTopEdge()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
