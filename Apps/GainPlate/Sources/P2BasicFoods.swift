@@ -72,6 +72,18 @@ enum BasicFoods {
     /// Kennung eines Grundlebensmittels als Produkt: „basic-apple“. Nie eine Strichcode-Nummer.
     static let idPrefix = "basic-"
 
+    /// Schalter (Anforderung 3.12.2026, Messlatte Nr. 38): Die Werte sind noch nicht aus der USDA-Quelldatei erzeugt,
+    /// deshalb bleibt die Liste in jedem TestFlight- und Store-Stand aus. Nur im Entwicklungsbau mit
+    /// `-p2BasicFoods YES` (Bildschirmfoto) sichtbar. Einschalten erst, wenn `tools/basic_foods.py` die Tabelle aus
+    /// FoodData Central erzeugt hat (FDC-Nummer und Datenstand je Eintrag).
+    static let sourceVerified = false
+    static var isEnabled: Bool {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "p2BasicFoods") { return true }
+        #endif
+        return sourceVerified
+    }
+
     private struct File: Decodable {
         let source: String
         let foods: [BasicFood]
