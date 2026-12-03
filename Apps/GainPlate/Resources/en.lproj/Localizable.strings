@@ -3389,7 +3389,7 @@
 "all1.lose.hold" = "Hold weight";
 "all1.lose.title" = "Lose weight";
 "all1.lose.d" = "Daily target below your estimated expenditure, in small steps. Starts counting today, with a goal weight below your current one.";
-"all1.lose.limits" = "At most about 0.5 kg per week. The calorie target never goes below your floor, and the goal weight never below a normal body weight (BMI 18.5).";
+"all1.lose.limits" = "At most about 0.5 kg per week, below BMI 22 at most 0.25 kg. Starting is possible from BMI 20. The calorie target never goes below your floor (at least 1,200 kcal, men 1,500 kcal), and the goal weight never below BMI 18.5. Losing ends on its own at your goal.";
 "all1.lose.notPossible" = "At your current weight, losing isn't offered here. Holding works any time.";
 "all1.lose.start" = "Start losing";
 "all1.q.goal.maintain" = "Maintain weight";
@@ -3402,3 +3402,19 @@
 "all1.goal.pace.fast" = "Faster than recommended: more than about 0.5 kg per week isn't possible here, so you eat enough and keep your muscle.";
 "all1.goal.kcal.d" = "Rule of thumb: losing 0.1 kg more per week is about 110 kcal less per day, never below your floor. Protein and fat stay; the difference goes into carbs. The weekly check-in tests later whether it fits.";
 "all1.goal.capped" = "The goal weight was limited to BMI 18.5 so that losing weight stays healthy.";
+
+/* Alle drei Ziele (3.12.2026) */
+"all1.weekly.fastLoss" = "You're currently losing faster than 1% of your weight per week. That's why GainPlate suggests more. Please talk to your doctor if this continues.";
+"all1.q.health.title" = "Does any of this apply to you?";
+"all1.q.health.sub" = "Pregnancy or breastfeeding, diabetes with medication, a heart or kidney condition, surgery in the last few weeks.";
+"all1.q.health.none" = "None of this";
+"all1.q.health.applies" = "Something applies";
+"all1.lose.doctor" = "Losing weight doesn't replace medical advice. If you have symptoms, conditions or questions, talk to your doctor.";
+"all1.lose.health.flagged" = "Because of your answer, GainPlate offers losing weight only with medical support. Holding works any time.";
+"all1.lose.health.change" = "Change answer";
+"all1.lose.age" = "From 65, GainPlate offers losing weight only with medical support. Holding works any time.";
+"all1.under.title" = "Very little on several days";
+"all1.under.d" = "On some days this week your entries were below your floor. That can have many reasons. If eating is hard right now, holding can take the pressure off, and help is close.";
+"all1.under.help" = "Help and support";
+"all1.dash.full" = "Daily target used";
+"all1.dash.likelyFull" = "About used";

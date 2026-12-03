@@ -139,7 +139,8 @@ struct GainPlan: Codable, Equatable {
         let ed = answers["edHistory"] == "yes" || answers["edHistory"] == "skip"
         // Abnehmen nur ohne Schutzfall und nur, wenn das Ziel über BMI 18,5 bleiben kann; sonst halten (V3).
         var goal: Goal = chosen
-        if goal == .lose, !LoseRules.allowed(weight: weight, heightCm: height, lowBMI: bmi < 17.5, edCaution: ed) {
+        if goal == .lose, !LoseRules.allowed(weight: weight, heightCm: height, lowBMI: bmi < 17.5, edCaution: ed, age: age,
+                                             healthFlag: answers["loseHealth"] == LoseHealthCheck.applies) {
             goal = .maintain
         }
         var target: Double
@@ -175,7 +176,9 @@ struct GainPlan: Codable, Equatable {
         // Halten: kein Überschuss; das Tempo bleibt für einen späteren Aufbau gespeichert.
         case .maintain: baseSurplus = 0; baseWeekly = 0.25
         // Abnehmen: Abstand unter dem Erhalt fürs Tempo (gedeckelt), Untergrenze unten.
-        case .lose: baseSurplus = -LoseRules.deficit(pace: LoseRules.defaultPace); baseWeekly = LoseRules.defaultPace
+        case .lose:
+            let pace: Double = min(LoseRules.defaultPace, LoseRules.maxPace(weight: weight, heightCm: height))
+            baseSurplus = -LoseRules.deficit(pace: pace); baseWeekly = pace
         }
         // Trainingserfahrung (Nr. 7): ändert sichtbar Eiweiß je kg und, beim Muskelaufbau, Überschuss und Tempo.
         let experience: TrainingExperience? = TrainingExperience(rawValue: answers["trainingExperience"] ?? "")
@@ -187,7 +190,7 @@ struct GainPlan: Codable, Equatable {
         if goal == .lose {
             // Nie unter Grundumsatz × 1,2 (Standard-Untergrenze) und nie unter dem Programm-Minimum.
             let floor: Double = (bmr(sex: sex, weight: weight, heightCm: height, age: age) * KcalFloor.standard.factor / 10).rounded() * 10
-            kcal = max(kcal, floor, ProgramRules.kcalRange.lowerBound)
+            kcal = max(kcal, floor, LoseRules.absoluteFloor(sex), ProgramRules.kcalRange.lowerBound)
         }
         // Beim Abnehmen zählt Eiweiß je kg höchstens bis zum Gewicht bei BMI 25 (sonst unrealistisch hoch bei viel Gewicht).
         let proteinKg: Double = goal == .lose ? min(weight, 25 * pow(height / 100, 2)) : weight

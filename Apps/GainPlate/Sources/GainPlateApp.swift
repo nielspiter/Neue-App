@@ -24,6 +24,7 @@ struct GainPlateApp: App {
             CoreRoot(
                 questions: Recipe.questions,
                 onAnswers: { answers in
+                    LoseHealthCheck.save(answers["loseHealth"])
                     planStore.plan = GainPlan.make(from: answers)
                 },
                 plan: { _, next in

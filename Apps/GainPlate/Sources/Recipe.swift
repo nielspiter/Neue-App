@@ -171,6 +171,15 @@ enum Recipe {
                 // Prüfer und Inhaber (`LoseRules.offered`).
                 kind: .choice(goalOptions)
             ),
+            // Auflage 5 (Prüfer 3.12.2026): einmalige Abfrage vor dem Abnehmen; „trifft zu“ heißt Halten mit Hinweis.
+            OnboardingQuestion(
+                id: "loseHealth", title: T("all1.q.health.title"), subtitle: T("all1.q.health.sub"),
+                kind: .choice([
+                    OnboardingOption(LoseHealthCheck.none, title: T("all1.q.health.none")),
+                    OnboardingOption(LoseHealthCheck.applies, title: T("all1.q.health.applies"))
+                ]),
+                isVisible: { answers in answers["goal"] == "lose" }
+            ),
             OnboardingQuestion(
                 id: "sex", title: T("q.sex.title"), subtitle: T("q.sex.sub"),
                 kind: .choice([

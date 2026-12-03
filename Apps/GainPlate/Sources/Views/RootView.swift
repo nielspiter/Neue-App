@@ -199,6 +199,8 @@ struct RootView: View {
         // löscht sie und setzt die Schnellaktionen (ohne „Gewicht eintragen“ bei Essstörung). Ersetzt die zwei
         // früheren Aufgaben für Schnellaktionen und Erinnerungen.
         .protectionRefresh()
+        // Abnehmen: Ende am Ziel oder unter BMI 18,5, Tempo unter BMI 22 gedrosselt (Prüfer 3.12.2026).
+        .loseAutoAdjust()
         // Apple Health (nur was im Profil eingeschaltet ist): beim Öffnen und beim Verlassen der App abgleichen,
         // damit Nachträge im Tagebuch und neue Wiegungen ankommen. Ohne Einschalten passiert nichts.
         .onChange(of: scenePhase, initial: true) { _, phase in
