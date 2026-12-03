@@ -519,3 +519,10 @@ Eigene Antworten: Aufwand späterer Änderungen an Symbol, Name, Store-Bildern; 
 - Fotos (20 Teller): Keines schlägt Gemini 3 Flash Preview. DeepSeek V4.1 Flash knapp dahinter, aber 60 % Rückfragen. Kimi K3.1 Pro (6 Cent je Foto, 77 s) und DeepSeek Vision (11 von 20 ohne Antwort) durchgefallen. Amazon Ergo kann nur Text, Amazon Nova liefert kein festes JSON.
 - Gegenleser (Ergo, DeepSeek Pro, Kimi, nur Text): nichts Stichhaltiges; die Aufgabe war ohne Bilder nicht beurteilbar. Fairer Test braucht eine reine Textaufgabe.
 - Kosten: ca. 1,48 € statt zugesagter „unter 1 €“ (Kimi dachte etwa 5.600 Token je Foto, allein 1,22 €). Kostenliste neu: etwa 6,80 € von 15 €. Vom OpenRouter-Guthaben (5 $) sind etwa 2,10 € verbraucht.
+
+### 3.12. 00:25 UTC · Runde: Durchlauf 4 ausgewertet
+
+- Zeit und Kosten zuerst: Bau 5 bis 8 Minuten, Bildschirmfotos getrennt 9 bis 22 Minuten (vorher 48 im Bau-Lauf). Kein großer Zeitfresser mehr; am Abend des 2.12. bekamen Mac-Jobs zeitweise keinen Rechner (GitHub). Kostenliste: Gegenleser-Vergleich Kimi 0,11 $, Ergo dreimal leer (nahe 0); Stand etwa 6,95 € von 15 €.
+- Durchlauf 4 (Inhaber, 2.12. 18:37 UTC): Google-Konto ja, Test-Fassungen von selbst zu TestFlight (höchstens eine am Tag), Symbol Entwurf 2. Verteilt an Koordinator, Bau-Strang und GainPlate-Strang.
+- Gegenleser: Kimi taugt als günstige zweite Meinung, ersetzt Astra nicht. Ergo antwortet auf lange Aufgaben leer und bleibt bis zur Modell-Prüfung am 15.12. unbeurteilt. Mitleser im Gegenlese-Werkzeug übernommen (ab Werk aus).
+- Kein neuer Durchlauf in der Nacht; Durchlauf 5 frühestens am Abend des 3.12.
