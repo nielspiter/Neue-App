@@ -3519,6 +3519,31 @@
 /* Paket P4 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* Paket P4 Ende */
 /* Paket P5 Anfang (neue Texte nur zwischen diesen Zeilen) */
+"p5.export.title" = "Complete table, any date range";
+"p5.export.from" = "From";
+"p5.export.to" = "To";
+"p5.export.kind.daily" = "One day per row, everything";
+"p5.export.kind.detailed" = "Every meal and weigh-in";
+"p5.export.part.food" = "Food (kcal and macros)";
+"p5.export.part.weight" = "Weight and trend";
+"p5.export.part.expenditure" = "Expenditure (from scale and diary)";
+"p5.export.part.targets" = "Daily targets";
+"p5.export.part.bodyFat" = "Body fat";
+"p5.export.part.measures" = "Body measurements";
+"p5.export.part.nutrients" = "Other nutrients";
+"p5.export.build" = "Create table";
+"p5.export.building" = "Creating …";
+"p5.export.share" = "Share table";
+"p5.export.footer" = "One row per day with entries. Empty cells mean: not known, never 0. Expenditure only when scale and diary have enough data, as a range. Targets: the kcal target that applied at the time. Cycle days never go into the table.";
+"p5.export.col.weight" = "Weight";
+"p5.export.col.trend" = "Trend";
+"p5.export.col.expLow" = "Expenditure from";
+"p5.export.col.expHigh" = "Expenditure to";
+"p5.export.col.kcalTarget" = "Target";
+"p5.export.col.proteinTarget" = "Protein target";
+"p5.export.col.bodyFat" = "Body fat";
+"p5.export.col.nutrientBasis" = "Nutrients known from";
+"p5.export.basis" = "%d of %d entries";
 /* Paket P5 Ende */
 /* Paket P6 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* Paket P6 Ende */

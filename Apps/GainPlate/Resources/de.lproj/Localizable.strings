@@ -3519,6 +3519,31 @@
 /* Paket P4 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* Paket P4 Ende */
 /* Paket P5 Anfang (neue Texte nur zwischen diesen Zeilen) */
+"p5.export.title" = "Komplette Tabelle, freier Zeitraum";
+"p5.export.from" = "Von";
+"p5.export.to" = "Bis";
+"p5.export.kind.daily" = "Ein Tag je Zeile, alles";
+"p5.export.kind.detailed" = "Jede Mahlzeit und Wiegung";
+"p5.export.part.food" = "Essen (kcal und Nährwerte)";
+"p5.export.part.weight" = "Gewicht und Trend";
+"p5.export.part.expenditure" = "Verbrauch (aus Waage und Tagebuch)";
+"p5.export.part.targets" = "Tagesziele";
+"p5.export.part.bodyFat" = "Körperfett";
+"p5.export.part.measures" = "Körpermaße";
+"p5.export.part.nutrients" = "Weitere Nährwerte";
+"p5.export.build" = "Tabelle erstellen";
+"p5.export.building" = "Wird erstellt …";
+"p5.export.share" = "Tabelle teilen";
+"p5.export.footer" = "Eine Zeile je Tag mit Einträgen. Leere Felder heißen: nicht bekannt, nie 0. Verbrauch nur, wenn Waage und Tagebuch genug Daten haben, als Spanne. Ziele: bis zu einer Änderung das damalige kcal-Ziel. Zyklus-Tage kommen nie in die Tabelle.";
+"p5.export.col.weight" = "Gewicht";
+"p5.export.col.trend" = "Trend";
+"p5.export.col.expLow" = "Verbrauch von";
+"p5.export.col.expHigh" = "Verbrauch bis";
+"p5.export.col.kcalTarget" = "Ziel";
+"p5.export.col.proteinTarget" = "Eiweiß-Ziel";
+"p5.export.col.bodyFat" = "Körperfett";
+"p5.export.col.nutrientBasis" = "Nährwerte bekannt aus";
+"p5.export.basis" = "%d von %d Einträgen";
 /* Paket P5 Ende */
 /* Paket P6 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* Paket P6 Ende */

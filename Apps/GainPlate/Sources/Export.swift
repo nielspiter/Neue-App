@@ -166,6 +166,8 @@ struct ExportOptions: View {
                 Label(T("export.button"), systemImage: "square.and.arrow.up")
             }
             .disabled(meals.isEmpty && weights.isEmpty)
+            // Paket P5 (Nr. 29): komplette Tabelle mit freiem Zeitraum, hinter derselben Zustimmung.
+            FullExportControls(meals: meals, weights: weights)
         }
     }
 }
