@@ -6,7 +6,8 @@ Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.2 · Punktzahl: **87 von 100
 
 Entscheidung des Inhabers vom 3.12. (10:26 und 17:03 UTC): keine reine Zunehm-App mehr, sondern ein allgemeiner
 Kalorienzähler mit Foto-Erkennung, im Umfang ähnlich wie Cal AI, günstiger, für große Märkte. **Dieser Abschnitt geht
-den Abschnitten 1 bis 5 weiter unten vor, wo sie sich widersprechen.** Was gebaut ist, bleibt. Der Arbeitsname
+den Abschnitten 1 bis 5 weiter unten vor, wo sie sich widersprechen.** Was gebaut ist, bleibt. Umfang (Inhaber 3.12.
+17:26 UTC): voller Umfang bis zum Start Anfang Januar, nichts ruht; der Maßstab vom 30.11. gilt für alle drei Ziele. Der Arbeitsname
 „GainPlate“ wird ersetzt (Auswahl des Inhabers: Macrorama, Kalorama, Macrowise, Macrosight, Nutriscope; ohne „Plate“).
 
 ### 4.1 Für wen und wofür (ein Satz)
