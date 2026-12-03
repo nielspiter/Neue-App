@@ -51,7 +51,9 @@ for zweig in $ZWEIGE; do
   apps=$(GITHUB_REF_NAME="$zweig" GITHUB_EVENT_NAME=push scripts/changed_apps.sh "" 2>>"$log" | python3 -c 'import json,sys; print(" ".join(json.load(sys.stdin)))' 2>>"$log")
   kern=$(git diff --name-only "origin/claude/project-thread-hebc7k...$sha" 2>/dev/null | grep -qE '^Packages/' && echo ja || true)
   ok=1; fehler=""
-  SIM=$(scripts/pick_simulator.sh 2>>"$log") || { ok=0; fehler="Kein iPhone-Simulator auf dem Mac"; }
+  # Bevorzugt das feste Gerät „iPhone 18 Pro“ (auf dem Mac angelegt), sonst irgendein iPhone-Simulator.
+  SIM=$(xcrun simctl list devices available 2>/dev/null | grep -m1 "${MAC_BAUER_GERAET:-iPhone 18 Pro} (" | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}' || true)
+  [ -n "$SIM" ] || SIM=$(scripts/pick_simulator.sh 2>>"$log") || { ok=0; fehler="Kein iPhone-Simulator auf dem Mac"; }
   if [ "$ok" = 1 ] && [ -n "$kern" ]; then
     ( cd Packages/PhotoCore && xcodebuild test -scheme PhotoCore-Package -destination "id=$SIM" -skipPackagePluginValidation ) >>"$log" 2>&1 \
       || { ok=0; fehler="Kern-Tests rot"; }
