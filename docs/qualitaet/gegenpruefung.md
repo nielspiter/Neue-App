@@ -462,3 +462,29 @@ Weitere Punkte:
 - Messlatte: neue Pflichtpunkte für das Ziel Abnehmen nötig (Ende am Ziel, zu schnelle Abnahme, Start-Abfrage, Warnzeichen, Schutz-Matrix über alle Ausgaben). G-14 um diese Fälle erweitern. Der Vergleich mit den Marktführern muss für Abnehmen neu gemacht werden, das ist ein anderer und dichterer Markt.
 - Apple: Abnehm-Apps sind zulässig. Berührt sind die Angaben zur Altersfreigabe (Gesundheitsthemen), die Regel gegen Gesundheitsschäden und ungenaue Gesundheitswerte (keine Heil- und Erfolgsversprechen, keine „X kg in Y Wochen“ im Store), und die Health-Freigaben. Store-Texte und Bilder brauchen dieselbe Prüfung wie die App-Texte.
 - Recht: Mit Abnehmen steigt das Haftungsrisiko. Die vom Inhaber auf später gelegte Rechtsprüfung sollte für diesen Teil vor dem Einschalten stattfinden. Das ist seine Entscheidung und gehört in die Entscheidungs-Liste.
+
+### Abnehmen: Nachprüfung der Auflagen (3.12.2026, rszyxa `7e9fc00a`, Bau grün an `78d3a984`, noch nicht im Sammelzweig)
+
+**Urteil: Auflagen 1 bis 8 erfüllt. Aus Sicht des Prüfers darf Abnehmen eingeschaltet werden, sobald der Inhaber zu Zeitpunkt und Rechtsprüfung geantwortet hat und die vier kleinen Punkte unten erledigt sind.**
+
+| Auflage | Beleg | Stand |
+|---|---|---|
+| 1 Ende am Ziel, BMI unter 18,5, unter 17,5 Schutzfall | `testLosingEndsAtTheGoalOrBelowBMI185AndSlowsDownBelowBMI22` (nach jeder Wiegung) | erfüllt |
+| 2 Zu schnelle Abnahme | `testTooFastLossRaisesAndNamesMedicalAdvice`, Text `all1.weekly.fastLoss` | erfüllt |
+| 3 Unter BMI 22 höchstens 0,25 kg | `testSlowPaceBelowBMI22` | erfüllt |
+| 4 Start ab BMI 20 | `testStartOnlyFromBMI20AgeAndHealthCheck` | erfüllt |
+| 5 Abfrage vor dem Start, über 65, ärztlicher Rat | derselbe Test, Texte `all1.q.health.*`, Rat auf der Ziel-Seite (Bild 24g) | erfüllt |
+| 6 Warnzeichen ohne Lob | `testCalmHintAfterThreeDaysUnderTheFloor`, `testTargetDaysMeanCloseToTheTargetWhenLosing`, Text `all1.under.*` ruhig; Bilder 24a bis 24c ohne Rot und ohne Lob | erfüllt |
+| 7 Schutzfall und Wunsch abzunehmen | `testProtectionPlusWishToLoseShowsTheCalmViewWithoutTargets` | erfüllt |
+| 8 Bilder des Abnehm-Modus | 24a bis 24i | erfüllt |
+| Feste Untergrenze 1.200 und 1.500 kcal | `testFixedFloorPerSex` | erfüllt |
+
+Kleine Punkte vor dem Einschalten:
+a) Text `all1.lose.health.flagged` und `all1.lose.age`: „bietet Abnehmen nur mit ärztlicher Begleitung an“ klingt, als gäbe es das in der App. Richtig: „bietet Abnehmen hier nicht an. Sprich mit deiner Ärztin oder deinem Arzt. Halten geht jederzeit.“
+b) Seite „Phase und Sperre“ (24g) nennt im Einleitungssatz Aufbauen, Halten und Definieren, aber nicht Abnehmen.
+c) Bilder fehlen von: Abfrage vor dem Start, Karte „An mehreren Tagen sehr wenig“, Meldung beim selbsttätigen Ende am Ziel, Satz bei zu schneller Abnahme. Die Texte habe ich gelesen, die Ansichten nicht gesehen.
+d) Die Meldung beim Ende am Ziel habe ich als Text nicht gefunden. Sie muss ruhig sein und ohne Feier.
+
+Wochenplan beim Abnehmen (dieselben Gerichte wie beim Aufbau mit kleineren Portionen, zum Beispiel Hähnchen in Sahnesoße, Pfannkuchen mit Honig): keine Auflage für die Sicherheit, die Tagesziele und Untergrenzen gelten. Es ist eine Schwäche im Nutzen, weil kleine Portionen dichter Gerichte schlecht sättigen. Folge: Abzug im eigenen Soll, bis die Auswahl zum Ziel passt, und bis dahin keine Werbung im Store mit einem Abnehm-Plan oder Abnehm-Rezepten. Portionen dürfen nicht unsinnig klein werden (kein halber Pfannkuchen).
+
+Offen bleibt wie zuvor: Messlatte und Marktvergleich für das Ziel Abnehmen, Apple-Angaben, Rechtsprüfung (Entscheidung des Inhabers).
