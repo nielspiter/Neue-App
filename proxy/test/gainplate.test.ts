@@ -319,3 +319,33 @@ test("8h: Gemini bekommt Zusatzregeln, Terra und andere @8 wortgleich", () => {
   assert.equal(recipe.versionFor(terra), undefined);
   assert.equal(recipe.version, "8");
 });
+
+test("gainplate: Paket P2 eigenes Lebensmittel aus Fotos (scan_kind own_food)", () => {
+  const text = recipe.userText({ scan_kind: "own_food" }, "de");
+  assert.match(text, /Scan kind: own food/);
+  assert.match(text, /exactly one item/);
+  assert.match(text, /grams is 100/);
+  assert.match(text, /per 100 g/);
+  assert.match(text, /household_measure is the serving size printed/);
+  // Kein Tiefen-Text bei dieser Art.
+  assert.doesNotMatch(recipe.userText({ scan_kind: "own_food", scene_size: "38 x 29" }, "de"), /depth sensor/);
+  assert.match(recipe.system("de"), /recipe or own food\), follow the rules for that scan kind/);
+  const two = finalizeMeal({
+    is_food: true,
+    confidence: "high",
+    size_anchor: "label",
+    main_uncertainty: "portion",
+    items: [
+      { name: "Proteinriegel Schoko", grams: 100, household_measure: "1 Riegel (45 g)", kcal: 0, protein_g: 33, carbs_g: 35, fat_g: 14 },
+      { name: "Proteinriegel Schoko", grams: 100, household_measure: "", kcal: 0, protein_g: 33, carbs_g: 35, fat_g: 14 },
+    ],
+    total: {},
+  }, { scan_kind: "own_food" }) as any;
+  assert.equal(two.items.length, 1);
+  assert.equal(two.items[0].grams, 100);
+  assert.equal(two.items[0].household_measure, "1 Riegel (45 g)");
+  assert.equal(two.main_uncertainty, "none");
+  assert.equal(two.confidence, "high");
+  assert.equal(two.total.kcal, two.items[0].kcal);
+  assert.equal(two.servings, 1);
+});
