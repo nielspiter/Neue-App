@@ -194,3 +194,49 @@ sind Schätzungen.
 5. **Wochenplan mit Einkaufsliste**, Rezepte nach „viel Energie in kleiner Portion“.
 6. **Körpermaße, Fortschrittsfotos, Widget, Erinnerungen, Health.**
 7. Eigenes obendrauf: Hilfe für Wenig-Esser (flüssige Kalorien, Essen nach der Uhr), Schutz-Bausteine, Daten nur auf dem Gerät.
+
+## Nachtrag 2026-12-03: Sicht „Kalorienzähler für alle Ziele“
+
+Anlass: Entscheidung des Inhabers vom 3.12. (`Apps/GainPlate/SOLL.md`, Fassung 4). Der direkte Vergleich ist jetzt
+nicht mehr BULKR, sondern Cal AI, Yazio, MyFitnessPal und MacroFactor. Dieser Nachtrag wertet die Tabellen oben neu
+und nennt offen, was noch nicht frisch nachgesehen wurde. Zahlen und Belege stammen aus dem Stand vom 28.11. und dem
+Gutachten-Auftrag vom 3.12., es wurde keine fremde App installiert. Das Cal-AI-Video des Inhabers ist noch nicht
+ausgewertet (lag am 3.12. nicht im Drive-Ordner).
+
+### Was sich an den Urteilen ändert
+
+| Nr. oben | Funktion | Urteil alt | Urteil neu | Stand bei uns (3.12.) |
+| --- | --- | --- | --- | --- |
+| 8 | Tagesziel in der Sprache des Ziels | nur Überschuss, Zunehm-Sprache | **Muss für drei Ziele:** aufbauen, halten, abnehmen, je eigene Wortwahl und Farben | gebaut, Abnehmen ausgeschaltet bis zur Antwort des Inhabers |
+| 9 | Ziel passt sich wöchentlich an das echte Gewicht an | wichtigste Lücke | **bleibt Muss**, in beide Richtungen; beim Abnehmen mit Bremse (zu schnelle Abnahme hebt das Ziel selbsttätig an) | gebaut, vom Prüfer belegt |
+| 11 | Wochenplan mit Einkaufsliste | klein halten | **Kür:** vorhanden, aber fürs Abnehmen nur 12 eigene Gerichte, deshalb keine Store-Werbung damit | gebaut |
+| 14 | Fasten, Abnehm-Lektionen | weglassen, falsche Richtung | **weiter weglassen**, aber aus anderem Grund: Fasten-Uhr und Lektionen erhöhen das Risiko bei Essstörungen und sind kein Kern. Erst nach Nutzerwunsch neu prüfen | nein |
+| 19 | Fortschrittsfotos, Körpermaße | weglassen (Formwerk) | **Muss:** Teil des eigenen Merkmals „Körper statt nur Waage“ | gebaut |
+| 22 | Schutz | Vorsprung | **Pflicht mit höherem Gewicht:** Messlatte Nr. 42, G-A1 bis G-A8 | erfüllt laut Prüfer |
+| „nicht bauen“ | Große Lebensmittel-Datenbank | nicht einholbar | **Mindestniveau nötig:** Suche und Strichcode über Open Food Facts sind da; Lücken bei deutschen Marken messen (Stichprobe 50 Produkte) | gebaut, Abdeckung nicht gemessen |
+| neu | „Was passt heute noch?“ (Vorschläge, die ins Rest-Budget passen) | – | **Vorsprung** als Gegenstück zu den Auffüll-Vorschlägen | offen, beauftragt |
+| neu | Viertes Ziel „Fett verlieren, Muskeln halten“ | – | **Vorsprung**, wenn der Inhaber zustimmt (Durchlauf 5) | offen |
+
+### Wo wir gegen die Großen stehen (ehrlich)
+
+| Feld | Stand | Begründung |
+| --- | --- | --- |
+| Foto-Schätzung | gleichauf, nicht besser | Kalorien und Eiweiß bestehen die eigene Messung; kleine Portionen unter 300 kcal noch zu hoch. Kein Genauigkeits-Versprechen |
+| Datenbank | schwächer als Yazio, MyFitnessPal, Fddb | Open Food Facts statt eigener, gepflegter Datenbank |
+| Anpassung des Ziels | gleichauf mit MacroFactor, besser als Cal AI und Yazio | rechnet aus Waage und Einträgen, auf dem Gerät |
+| Preis | günstiger | 5,99 € im Monat, 30,99 € im Jahr; Tagebuch, Suche, Strichcode, Gewicht für immer gratis. Cal AI 34,99 € im Jahr mit Foto nur im Abo, Yazio bis 83,90 €, MacroFactor 73,99 € |
+| Privatsphäre | besser | kein Konto, keine Werbung, kein Tracking; alle sechs geprüften Großen melden Tracking oder verknüpfte Daten |
+| Schutz | besser | Alter, Untergrenzen, Bremse, Hilfe-Hinweise; bei den Großen im Store-Text nicht genannt |
+| Reichweite, Bekanntheit, Bewertungen | weit zurück | kein Werbebudget; Ziel des Inhabers ist Platz 4 bis 5 als günstige Alternative |
+| Gemeinschaft, Rezepte in Menge, Wearables, Web-Fassung | fehlt | bewusst nicht vor dem Start |
+
+### Noch nachzusehen (frische Recherche, kostet nichts)
+
+1. Cal-AI-Video des Inhabers: Ablauf Einstieg, Ergebnis-Seite, Wochenansicht, Bezahlseite; daraus der Design-Mittelweg.
+2. Store-Seiten vom Dezember für Cal AI, Yazio, MyFitnessPal, Lifesum, Fddb, Lose It: Was nennen sie als erste drei
+   Funktionen fürs Abnehmen (Schritte und Aktivitäts-Kalorien, Wasser, Rezepte, KI-Begleiter)? Was davon ist Muss?
+3. Geschriebene Bewertungen der letzten 60 Tage zu „abnehmen“ in DE, UK, US: häufigste Klagen als neue Klage-Liste.
+4. Preise in UK, Kanada, Australien, USA für die Frage „günstigere Alternative“.
+5. Abdeckung deutscher Produkte beim Strichcode (Stichprobe).
+
+Die Kennzahl N5 wird nach Punkt 2 neu gezählt; bis dahin gilt die alte Zahl nicht mehr als Aussage über die neue Richtung.
