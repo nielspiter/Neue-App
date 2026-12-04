@@ -41,6 +41,31 @@ for v in auftrag["videos"]:
         if not bilder:
             print(r.stderr[-2000:]); sys.exit(1)
         (out / "zeiten.txt").write_text("\n".join(zeiten))
+    if v.get("ton"):
+        # Abschrift des gesprochenen Kommentars mit Zeitmarken (OpenAI whisper-1, etwa 0,006 $ je Minute).
+        # Liegt nur verschlüsselt im Paket (ton.txt), nie offen im Repo.
+        mp3 = tmp / "ton.mp3"
+        subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(mp4), "-vn", "-ac", "1", "-ar", "16000",
+                        "-b:a", "32k", str(mp3)], check=True)
+        dauer = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(mp3)],
+                                     capture_output=True, text=True, check=True).stdout.strip() or 0)
+        print("Ton Minuten", round(dauer / 60, 1), "MB", round(mp3.stat().st_size / 1e6, 1), "Kosten ca. $", round(dauer / 60 * 0.006, 3))
+        if dauer > 20 * 60 or mp3.stat().st_size > 24_000_000:
+            print("Ton zu lang für einen Aufruf, übersprungen")
+        else:
+            r = subprocess.run(["curl", "-sS", "--fail-with-body", "https://api.openai.com/v1/audio/transcriptions",
+                                "-H", f"Authorization: Bearer {os.environ['OPENAI_API_KEY']}",
+                                "-F", f"file=@{mp3}", "-F", "model=whisper-1", "-F", "language=de",
+                                "-F", "response_format=verbose_json", "-F", "timestamp_granularities[]=segment"],
+                               capture_output=True, text=True)
+            if r.returncode != 0:
+                print("Abschrift gescheitert", r.stdout[-500:]); sys.exit(1)
+            seg = json.loads(r.stdout).get("segments", [])
+            zeilen = [f"[{int(x['start'])//60:02d}:{int(x['start'])%60:02d}-{int(x['end'])//60:02d}:{int(x['end'])%60:02d}] {x['text'].strip()}" for x in seg]
+            (out / "ton.txt").write_text("\n".join(zeilen) + "\n")
+            print("Abschnitte", len(zeilen))
+            with open("docs/qualitaet/kosten.md", "a", encoding="utf-8") as f:
+                f.write(f"| Ton-Abschrift {v['name']} | whisper-1 | {round(dauer/60,1)} Min | ca. {round(dauer/60*0.006,3)} $ |\n")
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w") as t:
         for b in sorted(out.iterdir()):
