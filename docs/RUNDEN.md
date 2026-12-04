@@ -684,3 +684,12 @@ Anlass: Inhaber am 3.12. 19:50 UTC: viel mehr Apps viel schneller, um das Gesch�
 - Durchlauf 7 (Datenstand 43, 26 Karten): 6 nur er, 12 Mithelfen (KI je App, Test-Weg, 4 Preise mit abweichender
   Astra-Stimme, GitHub für Studierende, Filmen), 8 entschieden. Kopie `/mnt/project-files/entscheidungen/bogen-runde-7.json`.
 
+
+### 4.12.2026 12:04 UTC: Gemini-Lauf mit Denk-Grenze (letzter Modellvergleich „Menge schätzen“)
+
+- Erster Lauf 47328628966 brach nach 7 Fotos an der Kostenbremse ab (0,08 €; ohne Denk-Grenze 1,36 Cent je Foto).
+- Neu gestartet mit denken=low (3eas0q c640992e): teller, einstellen, 3 Wiederholungen, gemini-3-flash-preview,
+  rezept_stand 9b5f6492. Wozu: kleine Portionen werden zu hoch geschätzt (G-15). Erwartet etwa 0,5 Cent je Foto,
+  zusammen etwa 0,60 €; über 1 Cent je Foto bricht der Lauf ab.
+- Wiederwert-Strang: Gemini 3.1 Flash-Lite auf 24 resale-Fällen, 2 Wiederholungen, erwartet 0,10 €; Gegenlauf nur
+  bei gutem Ergebnis (0,35 €). Aus den 10 €, die der Inhaber um 11:37 UTC freigegeben hat.
