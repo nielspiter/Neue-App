@@ -20,6 +20,8 @@ MODELS = ""
 # Zweite Meinung (JSON wie MODELS): Rezepte mit eigener Bedingung fragen dann zusätzlich dieses Modell.
 # Leer = aus. Kostet einen zweiten Aufruf, nur nach Entscheidung des Inhabers eintragen.
 SECOND_OPINION = ""
+# Denk-Grenze je Rezept, z. B. {"gainplate":"low"}. Leer = wie im Rezept.
+THINKING = ""
 # Standard-Modell bei Google (nur nötig, wenn "google:" ohne Modell eingetragen wird). Schlüssel: Secret GOOGLE_API_KEY.
 GOOGLE_MODEL = ""
 # "on" lässt den Zufall der KI wieder zu (nur für Vergleichsmessungen).

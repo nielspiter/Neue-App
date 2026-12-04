@@ -1,4 +1,4 @@
-import { ProviderError, rejectsTemperature, type VisionProvider, type VisionRequest } from "./types.ts";
+import { ProviderError, rejectsTemperature, type Thinking, type VisionProvider, type VisionRequest } from "./types.ts";
 
 const BASE = "https://generativelanguage.googleapis.com/v1beta/models/";
 
@@ -10,6 +10,8 @@ const BASE = "https://generativelanguage.googleapis.com/v1beta/models/";
  * inlineData, generationConfig.responseJsonSchema) sind noch nicht gegen die aktuelle Anleitung von Google geprüft
  * (die Seite war aus der Arbeitsumgebung nicht lesbar). Google führt generateContent inzwischen als „Legacy" neben
  * einer neueren Schnittstelle (Interactions). Vor dem ersten echten Einsatz: Anleitung lesen, einen Probe-Aufruf machen.
+ * NACHTRAG 4.12.2026: Der Test-Strang hat echte Aufrufe gemacht. Die Denk-Grenze (`thinkingConfig`) ist gegen die
+ * Anleitung „Gemini thinking" (ai.google.dev, Stand 4.12.2026) geprüft.
  */
 export class GoogleProvider implements VisionProvider {
   readonly name = "google";
@@ -28,19 +30,26 @@ export class GoogleProvider implements VisionProvider {
     const key = `google:${this.model}`;
     // Bei Antwort 400 schrittweise einfacher werden und für später merken, was das Modell annimmt:
     // erst das Schema in Googles älterer Schreibweise, dann zusätzlich ohne `temperature`.
-    const attempts: [boolean, boolean][] = [];
+    // Zuletzt ohne Denk-Grenze, falls das Modell die Angabe nicht kennt (dann teurer, aber die Auswertung klappt).
+    const attempts: [boolean, boolean, boolean][] = [];
     const fixed = req.deterministic === true && !rejectsTemperature.has(key);
-    if (!needsPlainSchema.has(key)) attempts.push([fixed, false]);
-    attempts.push([fixed, true]);
-    if (fixed) attempts.push([false, true]);
+    const limited = req.thinking !== undefined && !rejectsThinking.has(key);
+    if (!needsPlainSchema.has(key)) attempts.push([fixed, false, limited]);
+    attempts.push([fixed, true, limited]);
+    if (fixed) attempts.push([false, true, limited]);
+    if (limited) attempts.push([false, true, false]);
     let last: unknown;
-    for (const [withTemperature, plain] of attempts) {
+    for (const [withTemperature, plain, withThinking] of attempts) {
       try {
-        const text = await this.call(req, withTemperature, plain);
+        const text = await this.call({ ...req, thinking: withThinking ? req.thinking : undefined }, withTemperature, plain);
         if (plain) needsPlainSchema.add(key);
         if (fixed && !withTemperature) {
           rejectsTemperature.add(key);
           console.warn("temperature abgelehnt: " + key);
+        }
+        if (limited && !withThinking) {
+          rejectsThinking.add(key);
+          console.warn("Denk-Grenze abgelehnt: " + key);
         }
         return text;
       } catch (err) {
@@ -55,7 +64,8 @@ export class GoogleProvider implements VisionProvider {
    * Der Anfrage-Körper, getrennt, damit Tests ihn ohne Netz prüfen können. Reihenfolge wie in der Messung des
    * Test-Strangs: erst der Text, dann die Fotos. `plain` = Schema in Googles älterer Schreibweise (`responseSchema`).
    */
-  static body(req: VisionRequest, fixed: boolean, plain = false): Record<string, unknown> {
+  static body(req: VisionRequest, fixed: boolean, plain = false, model = ""): Record<string, unknown> {
+    const thinking = thinkingConfig(model, req.thinking);
     return {
       systemInstruction: { parts: [{ text: req.system }] },
       contents: [
@@ -71,6 +81,7 @@ export class GoogleProvider implements VisionProvider {
         responseMimeType: "application/json",
         ...(plain ? { responseSchema: plainSchema(req.schema) } : { responseJsonSchema: req.schema }),
         ...(fixed ? { temperature: 0 } : {}),
+        ...(thinking ? { thinkingConfig: thinking } : {}),
       },
     };
   }
@@ -81,7 +92,7 @@ export class GoogleProvider implements VisionProvider {
       response = await this.fetcher(`${BASE}${this.model}:generateContent`, {
         method: "POST",
         headers: { "content-type": "application/json", "x-goog-api-key": this.apiKey },
-        body: JSON.stringify(GoogleProvider.body(req, fixed, plain)),
+        body: JSON.stringify(GoogleProvider.body(req, fixed, plain, this.model)),
         signal: AbortSignal.timeout(45_000),
       });
     } catch {
@@ -111,6 +122,30 @@ export class GoogleProvider implements VisionProvider {
     if (/SAFETY|BLOCKLIST|PROHIBITED_CONTENT|SPII|RECITATION/.test(reason)) throw new ProviderError("refused", false);
     throw new ProviderError("empty_response", true);
   }
+}
+
+/** Modelle, die die Denk-Grenze ablehnen. Gemerkt, damit nicht jede Anfrage erst scheitert. */
+export const rejectsThinking = new Set<string>();
+
+/**
+ * Denk-Grenze in Googles Schreibweise (generationConfig.thinkingConfig, Stand Anleitung 4.12.2026):
+ * Gemini 2.5 kennt nur `thinkingBudget` (Token; 2.5 Pro mindestens 128, Flash-Lite mindestens 512 oder 0 = aus),
+ * ab Gemini 3 gilt `thinkingLevel` (minimal/low/medium/high; nicht jedes Modell kennt jede Stufe). Beides zusammen
+ * lehnt Google ab, darum steht immer nur eines drin. Fehlt die Angabe, bleibt alles beim Standard des Modells.
+ */
+export function thinkingConfig(model: string, thinking: Thinking | undefined): Record<string, unknown> | undefined {
+  if (!thinking || (thinking.level === undefined && thinking.budget === undefined)) return undefined;
+  const name = model.toLowerCase();
+  if (/gemini-2\./.test(name)) {
+    const steps = { minimal: 0, low: 1024, medium: 4096, high: 8192 } as const;
+    let budget = Math.round(thinking.budget ?? steps[thinking.level ?? "low"]);
+    if (name.includes("pro")) budget = Math.max(budget, 128);
+    else if (name.includes("lite") && budget > 0) budget = Math.max(budget, 512);
+    return { thinkingBudget: Math.min(Math.max(budget, 0), 24576) };
+  }
+  if (thinking.level) return { thinkingLevel: thinking.level };
+  const budget = thinking.budget ?? 0;
+  return { thinkingLevel: budget <= 0 ? "minimal" : budget <= 2048 ? "low" : budget <= 8192 ? "medium" : "high" };
 }
 
 /** Modelle, die das Schema nur in Googles älterer Schreibweise annehmen. Gemerkt, damit nicht jede Anfrage erst scheitert. */
