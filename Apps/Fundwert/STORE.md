@@ -14,7 +14,7 @@ Regeln für diesen Text:
 - Datenschutz wie im Datenblatt (`APP.md`, A17): Die Sammlung bleibt auf dem iPhone; zur Auswertung gehen Fotos und bestimmte
   Angaben über den Vermittler an OpenAI; bei „Verkaufte Stücke ansehen“ und „Ähnliche Bilder suchen“ geht nur ein Suchbegriff
   an eBay beziehungsweise Google. Nie pauschal „alles bleibt auf dem iPhone“.
-- Keine festen Euro-Beträge im Text, solange der Preis nicht entschieden und in App Store Connect bestätigt ist.
+- Keine festen Euro-Beträge im Text, solange der Preis nicht in App Store Connect angelegt und abgeglichen ist.
 - Nur zeigen und beschreiben, was gebaut und auf Bildschirmfotos belegt ist. Stand 4.12.: Regale, Suche, PDF, Tabelle und
   Leitfäden sind geschrieben; ob sie gebaut und fotografiert sind, steht unter „Offene Punkte“.
 
@@ -154,9 +154,9 @@ PREMIUM
 
 ## Offene Punkte (vor dem Einreichen)
 
-- Preis: `APP.md` nennt den Vorschlag 34,99 € im Jahr und 7,99 € im Monat; Entscheidung des Inhabers im Fragebogen, dann App Store Connect.
-- Faire Grenze (4.12. gebaut, `Sources/FairUse.swift`, Bauhandbuch Schritt 4): mit Abo 10 am Tag und 100 im Monat, vorläufig bis
-  zur Bestätigung des Inhabers. Rechnung: etwa 1 Cent je Auswertung mit bis zu vier Fotos (Annahme nach Wiederwert, dort 0,57 Cent
+- Preis: 34,99 € im Jahr (7 Tage gratis) und 7,99 € im Monat, entschieden am 4.12.2026 (umkehrbar). Vor dem Einreichen in App Store Connect abgleichen.
+- Faire Grenze (4.12. gebaut, `Sources/FairUse.swift`, Bauhandbuch Schritt 4): mit Abo 10 am Tag und 100 im Monat, entschieden am
+  4.12.2026 (umkehrbar). Rechnung: etwa 1 Cent je Auswertung mit bis zu vier Fotos (Annahme nach Wiederwert, dort 0,57 Cent
   bei einem Foto) mal 100 = etwa 1 € im Monat gegen etwa 2,08 € Netto-Erlös je Monat beim Jahresvorschlag 34,99 € (nach 19 % USt.
   und 15 % Apple). Kosten je Auswertung vor dem Einreichen ablesen, nicht schätzen. Bezahlseite sagt jetzt „Mehr Stücke einschätzen“
   statt „Unbegrenzt“.

@@ -5,7 +5,7 @@ import PhotoCore
 /// Gezählt werden nur gelungene KI-Auswertungen mit Abo oder Test: Einschätzen, Marke zeigen, Flohmarkt, Möbel,
 /// Neu einschätzen und Fragen zum Stück. Ohne Abo gelten die 3 Gratis-Einschätzungen des Kerns.
 /// Gezählt wird nur auf diesem iPhone; der Vermittler kennt keine Nutzer.
-/// Zahlen vorläufig bis zur Bestätigung des Inhabers: 10 am Tag, 100 im Monat.
+/// 10 am Tag, 100 im Monat: von Claude entschieden am 4.12.2026 (umkehrbar, Regel des Inhabers vom 4.12., Einspruch im Durchlauf).
 enum FairUse {
     static let dailyCap = 10
     static let monthlyCap = 100
