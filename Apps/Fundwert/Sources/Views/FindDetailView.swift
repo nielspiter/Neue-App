@@ -20,6 +20,12 @@ struct FindDetailView: View {
     @State private var showAsk = false
     @State private var showPaid = false
     @State private var paidText = ""
+    @State private var showShelf = false
+    @State private var showNewShelf = false
+    @State private var newShelf = ""
+    @State private var exportItem: BackupItem?
+    @State private var exportFailed = false
+    @Query(filter: #Predicate<Find> { $0.inCollection == true }) private var collection: [Find]
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -73,6 +79,10 @@ struct FindDetailView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button { showCatalog = true } label: { Label(T("detail.catalog"), systemImage: "doc.text.magnifyingglass") }
+                    Button {
+                        if let url = PDFReport.piece(find) { exportItem = BackupItem(url: url) } else { exportFailed = true }
+                    } label: { Label(T("export.pdf"), systemImage: "doc.richtext") }
+                    Button { showShelf = true } label: { Label(T("shelf.move"), systemImage: "books.vertical") }
                     if !find.inCollection {
                         Button { find.inCollection = true; save() } label: { Label(T("detail.addToCollection"), systemImage: "building.columns") }
                     }
@@ -90,6 +100,27 @@ struct FindDetailView: View {
                         .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { showCatalog = false } } }
                 }
             }
+        }
+        .sheet(item: $exportItem) { item in ShareSheet(items: [item.url]) }
+        .alert(T("export.failed"), isPresented: $exportFailed) { Button(T("common.ok")) {} }
+        .confirmationDialog(T("shelf.move"), isPresented: $showShelf, titleVisibility: .visible) {
+            ForEach(Valuation.shelves(of: collection).filter { $0 != find.shelf }, id: \.self) { name in
+                Button(name) { find.shelf = name; save() }
+            }
+            Button(T("shelf.new")) { newShelf = ""; showNewShelf = true }
+            if !find.shelf.isEmpty {
+                Button(T("shelf.remove"), role: .destructive) { find.shelf = ""; save() }
+            }
+        }
+        .alert(T("shelf.new.title"), isPresented: $showNewShelf) {
+            TextField(T("shelf.new.field"), text: $newShelf)
+            Button(T("common.save")) {
+                let name = newShelf.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !name.isEmpty { find.shelf = String(name.prefix(40)); save() }
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("shelf.new.message"))
         }
         .sheet(isPresented: $showRefine) {
             RefineSheet(find: find) { save() }
@@ -202,6 +233,10 @@ struct FindDetailView: View {
                     }
                 }
                 StageLabel(find: find)
+                if !find.shelf.isEmpty {
+                    Label(T("shelf.label", find.shelf), systemImage: "books.vertical")
+                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
             }
         }
         .padding(.top, 8)

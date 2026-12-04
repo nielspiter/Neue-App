@@ -109,7 +109,9 @@ den KI-Dienst (derzeit OpenAI). Der Vermittler speichert nichts.
 
 Nie gesendet: selbst nachgesehener Wert, Maße, Kaufpreis der Möbel, Notizen, gespeicherte Fragen und Antworten, Kaufpreis, Gutachten-Werte, Entscheidung, Sammlung, Belegfotos außer bei „Neu einschätzen“.
 „Verkaufte Stücke ansehen“ öffnet eBay in der App (Safari-Ansicht) mit dem Suchbegriff der Einschätzung; eBay sieht
-dabei nur diesen Suchbegriff wie bei jeder Suche im Browser, Fundwert schickt eBay nichts weiter.
+dabei nur diesen Suchbegriff wie bei jeder Suche im Browser, Fundwert schickt eBay nichts weiter. „Ähnliche Bilder suchen“
+öffnet ebenso die Google-Bildersuche mit demselben Suchbegriff als Text; das Foto wird dabei nicht gesendet.
+Bericht (PDF), Tabelle (CSV), Regale und Suche entstehen nur auf dem iPhone; weitergegeben wird nur, was der Besitzer selbst teilt.
 Offen (Kern/Test-Strang): Prüfung am gebauten Stand, dass vor der Zustimmung und nach Ablehnung kein Aufruf erfolgt.
 
 ## Bedarfsblatt (Messlatte 3.0)

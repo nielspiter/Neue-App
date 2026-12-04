@@ -1,5 +1,2 @@
-# Pause des Inhabers (30.11.2026): nur diese Apps werden in der CI gebaut, auch bei Kern-Änderungen.
-# Datei leeren oder löschen hebt die Pause auf.
-GainPlate
-Wiederwert
-Zutatenklar
+# Zweig claude/project-thread-cyklnn (Fundwert): nur Fundwert bauen. Beim Einmischen in den Sammelzweig gilt dessen Liste.
+Fundwert

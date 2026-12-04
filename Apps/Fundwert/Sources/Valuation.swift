@@ -366,6 +366,26 @@ enum Valuation {
         }
     }
 
+    // MARK: Suchen und Regale
+
+    /// Alle Regalnamen der Sammlung, alphabetisch.
+    static func shelves(of finds: [Find]) -> [String] {
+        Array(Set(finds.map(\.shelf).filter { !$0.isEmpty })).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
+    /// Filter nach Regal (leer = alle) und Suchtext (Titel, Material, Stil, Hersteller, Notizen, Regal).
+    static func filtered(_ finds: [Find], shelf: String, search: String) -> [Find] {
+        let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
+        return finds.filter { find in
+            if !shelf.isEmpty && find.shelf != shelf { return false }
+            guard !query.isEmpty else { return true }
+            let object = find.analysis?.object
+            let haystack = [find.title, object?.material ?? "", object?.style ?? "", object?.maker ?? "",
+                            find.notes, find.shelf, find.analysis?.period.label ?? ""].joined(separator: " ")
+            return haystack.localizedStandardContains(query)
+        }
+    }
+
     // MARK: Sortieren
 
     enum SortOrder: String, CaseIterable, Identifiable {
