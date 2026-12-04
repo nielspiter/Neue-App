@@ -3,11 +3,14 @@
 # {APPNAME} (Arbeitsname GainPlate): Store-Angaben für alle Ziele (Entwurf, Stand 3.12.2026)
 
 Alles, was App Store Connect beim Einreichen abfragt, fertig zum Einfügen. Die App ist seit 3.12.2026 ein Kalorienzähler
-mit Foto-KI für drei Ziele: **aufbauen**, **halten** und **abnehmen**. Abnehmen ist gebaut, bleibt aber aus, bis die
-Rechtsprüfung durch ist (`LoseRules.released = false` in `Sources/GoalModes.swift`). Darum:
+mit Foto-KI für vier Ziele: **aufbauen**, **halten**, **Körperumbau** und **abnehmen**.
 
-- **Standard-Eintrag** (Abschnitte „Deutsch“ und „English“): beschreibt nur Aufbauen und Halten. Gilt, solange Abnehmen aus ist.
-- **Variante Abnehmen** (eigener Abschnitt unten): erst nach Freischaltung (Rechtsprüfung) verwenden.
+**Entscheidung des Inhabers 4.12.2026:** Start ohne Rechtsprüfung und ohne „Abnehmen“ als Werbewort. Abnehmen ist in der
+App als Ziel wählbar (mit allen Schutzregeln, `LoseRules`), aber Store-Texte, Bildschirmfotos, Bezahlseite und Werbung
+versprechen kein Abnehmen und machen keine Gesundheitsaussagen. Darum:
+
+- **Standard-Eintrag** (Abschnitte „Deutsch“ und „English“): beschreibt Aufbauen und Halten. Gilt für den Start.
+- **Variante Abnehmen** (eigener Abschnitt unten): zum Start NICHT verwenden. Nur, falls der Inhaber später anders entscheidet.
 
 Regeln für diesen Text:
 - keine Erfolgs-Versprechen: kein „X kg weniger“, kein „garantiert“, kein „am schnellsten“, keine Vorher-nachher-Bilder, keine Bestwerte
@@ -112,10 +115,10 @@ GOOD TO KNOW
 
 **Keywords (92 bytes):** calories,protein,macros,gain weight,muscle,maintain weight,nutrition,food diary,barcode,bulk
 
-## Variante Abnehmen: erst nach Freischaltung (Rechtsprüfung)
+## Variante Abnehmen: zum Start nicht verwenden (Entscheidung 4.12.2026)
 
-**Nicht verwenden, solange `LoseRules.released = false` ist.** Erst wenn Rechtsprüfung und Inhaber zugestimmt haben und
-die App mit `released = true` eingereicht wird, ersetzen diese Bausteine die passenden Stellen im Standard-Eintrag.
+**Zum Start nicht verwenden:** Abnehmen ist in der App wählbar, wird aber nicht beworben. Nur falls der Inhaber später
+Abnehmen bewerben will, ersetzen diese Bausteine die passenden Stellen im Standard-Eintrag.
 Name und Untertitel bleiben gleich. Die Bildschirmfotos wechseln auf den Satz „Abnehmen“ (siehe unten).
 Die Zahlen in den Texten stammen aus `LoseRules` und den Texten `all1.lose.limits` und `all1.q.goal.lose.sub`; ändert
 sich dort etwas, muss es hier mit.
@@ -172,14 +175,14 @@ Achtung: Diese Seite sagt heute noch „liest nur das Gewicht, schreibt nichts i
 ## Altersfreigabe: Prüfliste für den Inhaber
 
 Nichts davon ist hier ausgefüllt. Der Inhaber beantwortet den Fragebogen in App Store Connect selbst (App-Informationen ›
-Altersfreigabe), die Rechtsprüfung entscheidet über die Grenze. Die Bezeichnungen der Fragen können in App Store Connect
+Altersfreigabe), Empfehlung 18+ (keine Rechtsprüfung, Entscheidung 4.12.). Die Bezeichnungen der Fragen können in App Store Connect
 leicht anders lauten. Neben jeder Frage steht, was in der App dazu gebaut ist.
 
 - [ ] **Medizinische oder Behandlungsinformationen:** Die App rechnet Kalorienziele aus, nennt BMI-Grenzen, verweist bei
   Untergewicht, Essstörung oder Vorerkrankungen auf Ärztin oder Arzt, zeigt Hilfe-Adressen und erstellt einen PDF-Bericht
   fürs Arztgespräch. Sie stellt keine Diagnose und behandelt nichts. Antwort: ______
 - [ ] **Gesundheits- oder Wellness-Themen** (Frage im neuen Fragebogen, falls angezeigt): Kalorien zählen, Körpergewicht,
-  Körpermaße, Körperfett, Zyklus-Tage (ab Werk aus), Essverhalten. Nach Freischaltung kommt Abnehmen dazu. Antwort: ______
+  Körpermaße, Körperfett, Zyklus-Tage (ab Werk aus), Essverhalten, Abnehmen mit Untergrenzen. Antwort: ______
 - [ ] **Von Nutzern erstellte Inhalte, Nachrichten, Chat:** keine. Kein Konto, kein Austausch zwischen Nutzern; Teilen nur
   über das Teilen-Menü des iPhones. Antwort: ______
 - [ ] **Werbung:** keine. Antwort: ______
@@ -190,7 +193,7 @@ leicht anders lauten. Neben jeder Frage steht, was in der App dazu gebaut ist.
   Hinweis: Alkohol kommt nur als Nährwert vor, der beim Eintragen mitgezählt werden kann (Bild `15e-eintragen-alkohol`);
   keine Werbung, keine Aufforderung. Der Inhaber sollte es bei der Frage nach Alkohol im Blick haben. Antwort: ______
 - [ ] **Altersgrenze gesamt:** bisheriger Entwurf 18+, weil die App Essverhalten und Körpergewicht berührt und nur für
-  Erwachsene gebaut ist. Endgültig nach Rechtsprüfung, vor allem für die Variante Abnehmen. Entscheidung: ______
+  Erwachsene gebaut ist. Ohne Rechtsprüfung (Entscheidung 4.12.): Empfehlung 18+ beibehalten. Entscheidung: ______
 
 ## Gesundheit: Prüfliste für den Inhaber
 
@@ -206,8 +209,8 @@ leicht anders lauten. Neben jeder Frage steht, was in der App dazu gebaut ist.
 - [ ] **Keine Mess-Versprechen** (Richtlinie 1.4.1): Der Text nennt Foto-Werte nur als Schätzung mit „ca.“. Prüfen, ob die
   Rechtsprüfung zusätzlich „kein Medizinprodukt“ im Text haben möchte (heute nicht drin).
 - [ ] **Kategorie:** Vorschlag „Gesundheit und Fitness“ als Hauptkategorie, „Essen und Trinken“ als zweite. Entscheidung: ______
-- [ ] **Variante Abnehmen:** Erst nach der Rechtsprüfung. Die Zahlen im Text (0,5 kg, 0,25 kg, 1.200/1.500 kcal, BMI 18,5,
-  BMI 20, 65 Jahre) mit der Rechtsprüfung abstimmen; sie müssen zu `LoseRules` passen.
+- [ ] **Variante Abnehmen:** zum Start nicht verwenden (4.12.). Abnehmen ist in der App wählbar; die Altersfreigabe und die
+  Gesundheits-Fragen in App Store Connect trotzdem so beantworten, als wäre Abnehmen drin (Apple prüft die App, nicht nur den Text).
 
 ## Hinweise für Apples Prüfer (App Review Information → Notes)
 
@@ -308,6 +311,6 @@ Lauf 46198174444). In TestFlight verlängert Apple stark beschleunigt, das Ende 
 - Store-Bildschirmfotos: Reihenfolge bestätigen, fehlende Bilder für „Halten“ aufnehmen, nach der Namenswahl alle neu.
 - Datenschutzseite veröffentlichen mit Name und Anschrift des Inhabers und dem heutigen Stand zu Apple Health.
 - „Kurz definieren“ ist in der App schon da (begrenzte Zeit leicht unter dem Erhalt, nie im Schutzfall) und steht bewusst
-  nicht im Store-Text. Klären, ob die Rechtsprüfung es wie Abnehmen behandelt.
-- Variante Abnehmen erst nach Rechtsprüfung und Ja des Inhabers.
+  nicht im Store-Text (wie Abnehmen: in der App, nicht beworben).
+- Variante Abnehmen zum Start nicht verwenden (4.12.); nur bei späterer Entscheidung des Inhabers.
 - Freigabetest mit dem Veröffentlichungs-Modell (braucht OpenAI-Guthaben und das Ja des Inhabers zur Modellwahl).
