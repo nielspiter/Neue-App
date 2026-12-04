@@ -6,6 +6,19 @@ Nr. 12). Einreichen ist kein Zeitdruck. Punktzahl und Freigabe sind getrennt: Es
 `docs/MESSLATTE.md`, Fassung 3.1 Nr. 11. Welche Apps es gibt und in welchem Zustand, steht in `docs/PORTFOLIO.md`. Diese Datei gilt für jeden
 Arbeitsstrang, der an einer App, am Kern oder an den Tests arbeitet.
 
+
+## Handbuch-Regel (Inhaber, 4.12.2026, dauerhaft)
+
+`docs/BAUHANDBUCH.md` ist das laufend erneuerte Handbuch für jede Art von App. Für jeden Strang gilt in jeder Runde:
+
+1. Jede neue App und jeder neue Strang liest zuerst das Handbuch (Lesereihenfolge dort in Teil A3).
+2. Jede Entscheidung des Inhabers, die mehr als eine App betrifft, und jeder Befund aus Anwendung, Test oder Vergleich,
+   bei dem sich ein Weg als überlegen durchsetzt (Modell, Werkzeug, Ablauf, Gestaltung), wird **in derselben Runde**
+   gemeldet: mit Datum, Zahlen und Quelle an den Strang „Apps zum Branchenführer optimieren“, der das Handbuch als
+   einziger schreibt (Register in Teil D, Schritt in Teil C, Regel in Teil E).
+3. Ebenso jeder Fehler, der eine Runde oder Geld gekostet hat, als Falle im betroffenen Schritt.
+4. Ohne Quelle wird ein Befund nur als „vorläufig“ eingetragen. Zahlen aus dem Gedächtnis gelten nicht.
+
 ## Reihenfolge
 
 **Oberste Priorität (Inhaber, 28.11. spät, Messlatte 3.2):** Gearbeitet wird nach der Methode „beste Vorlage“

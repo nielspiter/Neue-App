@@ -24,6 +24,10 @@ Der Inhaber (Niels) ist kein Entwickler: mit ihm Deutsch, einfach, ohne Fachbegr
 Regeln: Nutzerdaten werden nur lokal gespeichert (zur Auswertung übertragen wird nur, was im Datenblatt der App steht). Texte DE + EN (`scripts/check_strings.py`). Ehrliche Bezahlseite.
 Jede App braucht echten eigenen Nutzen (Apple-Regel 4.3) und eine eigene Aufbau-Variante.
 
+Handbuch-Regel (Inhaber, 4.12.2026): `docs/BAUHANDBUCH.md` zuerst lesen. Entscheidungen des Inhabers für mehr als eine App, überlegene Befunde aus
+Tests und Vergleichen (mit Zahlen und Quelle) und teure Fehler noch in derselben Runde an den Strang „Apps zum Branchenführer optimieren“
+melden, der sie dort einträgt (Einzelheiten `docs/SCHLEIFE.md`, Abschnitt „Handbuch-Regel“).
+
 Optimierung: Jede Arbeit an Apps, Kern und Tests folgt der Schleife in `docs/SCHLEIFE.md` (Markt lesen, Soll-Konzept,
 bauen, testen, übertragen, Messlatte anheben). Marktberichte: `docs/branche/`, Soll-Konzept je App: `Apps/<Name>/SOLL.md`
 (Vorlage `docs/SOLL_VORLAGE.md`), gemeinsame Messlatte: `docs/MESSLATTE.md`. Punktzahl und Freigabe sind getrennt: Einreichen nur nach der
