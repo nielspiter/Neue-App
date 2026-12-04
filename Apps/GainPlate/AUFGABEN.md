@@ -22,6 +22,7 @@ Reihenfolge: P0–P2 zuerst (Tag 1–3), danach laufen die Pakete beider Zugäng
 - **Stufe 1 „nahe Fassung“** (Ziel 7.–9.12.): Aufbau, Anordnung, Kachel- und Knopfstil bewusst nah an Cal AI, nur zur Kontrolle für Niels über interne TestFlight-Tester.
 - **Stufe 2 „Verfremdung“** (einreichbar 13.–17.12.): schrittweise eigene Farben, Knopfformen, Kacheln, Anordnungen; Bedienbarkeit hat Vorrang.
 - Harte Regeln Stufe 1: keine Cal-AI-Bilder, Logos, Symbole, Illustrationen, keine wörtlichen Texte (eigene Texte); alles Aussehen über zentrale Design-Werte der App (`Sources/Design/`, Kern bleibt unverändert: Farben, Eckenradius, Knopfform, Kartenstil, Abstände, Anordnungsvariante als Schalter), damit Stufe 2 überwiegend Umstellen ist; nahe Fassung nie an externe Tester; keine Bildschirmfotos mit `-newSurface` in `screenshots.txt` (öffentliches Repo).
+- Ergänzung Niels 20:02 UTC: Stufe 1 fertig und vom Prüfer-Strang durchgeklickt → Commit als „Fassung 2: nahe Fassung“ in docs/gainplate-fassungen.md sichern, Niels präsentieren (TestFlight intern + Liste „Das bitte ansehen“). **Stufe 2 erst nach seiner ausdrücklichen Freigabe**, bis dahin nur Vorschlagsliste. Stufe 2 ist kreativ: angenehme eigene Farben, bessere Abläufe, Cal-AI-Schwächen ausmerzen (englische Reste, US-Datenbank, Bezahlschranke, Tracking), ausgewählte Zusatzfunktionen aus Fassung 1 zurückholen, je mit benanntem Nutzen.
 - **P2 neu:** Design-Werte zentral anlegen, Stufe-1-Werte setzen.
 
 ## Parallel möglich (Z2, eigene Dateien)
