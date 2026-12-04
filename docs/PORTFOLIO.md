@@ -23,15 +23,15 @@ Status, nur ein Vorschlag des Gegenlesers (Tabelle weiter unten). Zugang: welche
 
 | App | Status | Seit, Quelle | Zugang | Bemerkung |
 |---|---|---|---|---|
-| GainPlate (Kalorienzähler) | aktiv, **Vorrang**, Neuaufbau | 4.12. abends (Inhaber) | 1 und 2 (Weg B) | Neuaufbau nach Leitbild Cal AI, Aufgabenliste `Apps/GainPlate/AUFGABEN.md`, Fassung 1 = 454eb830 |
-| Wiederwert (mit Verkaufsklar, Kaufradar) | pausiert bis ca. 9.12., **Pilot** (erste Einreichung) | 4.12. abends (Inhaber) | danach 2 | danach Neuaufbau nach Leitbild-Methode durch Zugang 2; marktreif bis 31.12.; Auftrag A-2026-12-04-1 an Zugang 2 offen (nur neue Datei, `docs/UEBERGABE.md` Abschnitt 2) |
+| GainPlate (Kalorienzähler) | aktiv, **Vorrang**, Neuaufbau | 4.12. abends (Inhaber) | 1 (Zugang 2 nur Pakete, Weg B) | Neuaufbau nach Leitbild Cal AI, Aufgabenliste `Apps/GainPlate/AUFGABEN.md`, Fassung 1 = 454eb830 |
+| Wiederwert (mit Verkaufsklar, Kaufradar) | pausiert bis ca. 9.12., **Pilot** (erste Einreichung) | 4.12. abends (Inhaber) | 2 ab ca. 9.12. | danach Neuaufbau nach Leitbild-Methode durch Zugang 2; marktreif bis 31.12.; Auftrag A-2026-12-04-1 an Zugang 2 offen (nur neue Datei, `docs/UEBERGABE.md` Abschnitt 2) |
 | Zutatenklar | pausiert bis ca. 9.12. | 4.12. abends (Inhaber) | 1 | marktreif bis 31.12.; Auftrag A-2026-12-04-2 an Zugang 2 offen (nur neue Datei) |
 | Fundwert (mit Möbelwert) | wartet | 4.12. | 1 | gebaut, nicht im Fokus |
 | Fangbuch | wartet | 4.12. | 1 | gebaut, nicht im Fokus |
 | Kartenwert | pausiert | 30.11. (Inhaber) | 1 | bis GainPlate und Wiederwert fertig sind |
 | Fahrtenbuch (Art N) | vorbereitet | 4.12. | 1 | Konzept liegt vor, Steuerberater-Prüfung nötig, noch nicht gebaut (kein Ordner unter `Apps/`) |
 | Rotstift | ausgenommen | 30.11. (Inhaber) | 1 | von der Schleife ausgenommen, Rechtsfrage Kinderarbeiten |
-| Habgut | ruht | 3.12.; 4.12. abends (Inhaber) | offen | folgt gestaffelt nach Wiederwert |
+| Habgut | ruht | 3.12.; 4.12. abends (Inhaber) | der zuerst freie | folgt gestaffelt nach Wiederwert |
 | Briefklar, Wandklar, Bauchgefühl, Rasenrat, Handfest, Stilfaden, Farbsaison, Haarbild, Spurenfrei, Ketoblick, Menüwahl | ruht | 3.12. | 1 | Gegenleser: verkleinern oder zusammenlegen (Vorschlag) |
 | Grünteller, Restlos, Formwerk, Pfotencheck, Haltungscheck, Entdeckerfuchs, Leichtraum, Lächelcheck | ruht | 3.12. | 1 | Gegenleser: zurückstellen (Vorschlag, nicht beschlossen) |
 | Verkaufsklar, Kaufradar | aufgegangen in Wiederwert | 28.11. (Inhaber) | keiner | keine eigene Store-Seite; Ordner `Apps/Verkaufsklar` bleibt als Quelle |

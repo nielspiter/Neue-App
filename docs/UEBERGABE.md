@@ -59,6 +59,15 @@ Ausnahme (4.12.2026): Aufträge an Zugang 2 zu einer App von Zugang 1 sind erlau
 (Abgleich mit dem Marktführer, Berichte, zum Beispiel unter `docs/branche/zugang2/`). Dateien der App selbst
 (`Apps/<Name>/`, `SOLL.md`, Rezept) ändert dabei weiter nur Zugang 1.
 
+**Ein Zugang je App von Anfang bis Ende (Inhaber 4.12.2026 abends, gemeldet vom Koordinator; ersetzt den Wechsel
+bei der Test-Fassung).** Jede App hat einen hauptverantwortlichen Zugang, der sie beginnt oder neu aufbaut und bis zur
+Einreichung und danach weiter führt. Grund: Kontext und Feinheiten gehen bei einer Übergabe verloren. Der andere Zugang
+übernimmt nur abgegrenzte Pakete (Weg B) oder Aufträge mit neuen Dateien. Ein Wechsel kommt nur vor, wenn der
+verantwortliche Zugang sein Kontingent-Limit erreicht hat, und nur vorübergehend: Der Vertreter arbeitet dann nach der
+Aufgabenliste der App und gibt danach zurück. Stand 4.12.: GainPlate = Zugang 1 (Zugang 2 nur Pakete); Wiederwert ab
+etwa 9.12. = Zugang 2; Habgut = der Zugang, der zuerst frei ist. Die Spalte „Zugang“ in `docs/PORTFOLIO.md` nennt den
+verantwortlichen Zugang. Wo oben „mit der Test-Fassung wechselt eine App“ steht, gilt diese Regel.
+
 ### Weg B: beide Zugänge an derselben großen App (Inhaber 4.12.2026 17:01 UTC)
 
 Nur für große Apps mit vielen unabhängigen Paketen (zum Beispiel GainPlate). Der erste Zugang entscheidet, wann Weg B
