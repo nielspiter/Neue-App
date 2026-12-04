@@ -18,7 +18,7 @@ enum AppRecipe {
     private static let baseTheme = Theme(
         accent: Color(hex: 0x5B3DF5),
         accentSecondary: Color(hex: 0x7B63F7),
-        onAccent: .white,
+        onAccent: Color.onAccentText,
         fontDesign: .default,
         cornerRadius: 16,
         scanSymbol: "camera.fill",

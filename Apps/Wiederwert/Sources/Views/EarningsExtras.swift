@@ -16,10 +16,10 @@ struct AccuracyCard: View {
                     .font(theme.font(.body, weight: .semibold))
                     .fixedSize(horizontal: false, vertical: true)
                 Text(text.detail)
-                    .font(theme.font(.body)).foregroundStyle(.secondary)
+                    .font(theme.font(.body)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(T("accuracy.source"))
-                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
             }
@@ -39,7 +39,7 @@ struct EarningsCurveCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(T("curve.title")).font(theme.font(.body, weight: .semibold))
-                    Text(T("curve.subtitle")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    Text(T("curve.subtitle")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 }
                 Chart(points) { point in
                     AreaMark(x: .value(T("curve.axis.date"), point.date), y: .value(T("curve.axis.sum"), point.total))
@@ -58,7 +58,7 @@ struct EarningsCurveCard: View {
                         AxisGridLine().foregroundStyle(Color.secondary.opacity(0.15))
                         AxisValueLabel {
                             if let amount = value.as(Double.self) {
-                                Text(Money.format(amount)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                                Text(Money.format(amount)).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             }
                         }
                     }

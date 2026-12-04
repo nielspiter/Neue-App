@@ -139,7 +139,7 @@ struct CapReachedSheet: View {
             VStack(alignment: .leading, spacing: 16) {
                 Image(systemName: "checkmark.circle")
                     .font(.largeTitle)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.quietText)
                     .accessibilityHidden(true)
                 Text(T("cap.title"))
                     .font(theme.heading(.largeTitle))
@@ -149,7 +149,7 @@ struct CapReachedSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text(T("cap.stillWorks"))
                     .font(theme.font(.footnote))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
                 Button(action: onStack) {
                     Label(T("cap.toStack"), systemImage: "square.stack.3d.up.fill")

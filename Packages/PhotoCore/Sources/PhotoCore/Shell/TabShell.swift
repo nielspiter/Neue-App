@@ -18,6 +18,7 @@ public struct ShellTab: Identifiable {
 /// Das Aussehen kommt aus `theme.layout.shell` (Leiste mit Mittelknopf, schwebende Pille oder klassisch).
 public struct TabShell: View {
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let tabs: [ShellTab]
     let scanLabel: String
     let onScan: () -> Void
@@ -76,7 +77,7 @@ public struct TabShell: View {
             }
         }
         .environment(pageState)
-        .animation(.spring(response: 0.3), value: pageState.hiders)
+        .animation(reduceMotion ? Motion.selectAnimation : .spring(response: 0.3), value: pageState.hiders)
         .onPreferenceChange(BarHeightKey.self) { barHeight = $0 }
         .ignoresSafeArea(.keyboard, edges: .bottom)
     }
@@ -219,6 +220,12 @@ public struct TabShell: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
+    /// Reiterwechsel: bei „Bewegung reduzieren" nur kurz überblenden, streng ohne Nachfedern.
+    private var switchAnimation: Animation {
+        if reduceMotion || theme.system == .premium { return Motion.selectAnimation }
+        return .spring(response: 0.35, dampingFraction: 0.8)
+    }
+
     // MARK: Schwebende Pille
 
     private var floatingBar: some View {
@@ -227,7 +234,7 @@ public struct TabShell: View {
                 ForEach(tabs) { tab in
                     let isSelected = selection == tab.id
                     Button {
-                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { select(tab) }
+                        withAnimation(switchAnimation) { select(tab) }
                     } label: {
                         if labelsAllTabs {
                             VStack(spacing: 2) {
@@ -387,10 +394,13 @@ public struct TabShell: View {
 }
 
 struct ScaleButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.92 : 1)
-            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.92 : 1)
+            .opacity(configuration.isPressed && reduceMotion ? 0.8 : 1)
+            .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
     }
 }
 

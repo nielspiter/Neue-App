@@ -1,4 +1,5 @@
 import XCTest
+import SwiftData
 import PhotoCore
 @testable import Wiederwert
 
@@ -118,5 +119,43 @@ final class ResultFlowTests: XCTestCase {
         XCTAssertEqual(start.offsetX, 0)
         XCTAssertEqual(start.offsetY, 0)
         XCTAssertEqual(start.opacity, 0)
+    }
+
+    // MARK: Frage 6: Doppeltipp erzeugt genau ein Teil
+
+    private func demoAnalysis() throws -> ResaleAnalysis {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoItem", withExtension: "json"))
+        return try JSONDecoder().decode(ResaleAnalysis.self, from: Data(contentsOf: url))
+    }
+
+    /// Zwei Aufrufe nacheinander wie bei einem Doppeltipp (die Ansicht reicht das schon gespeicherte Teil als `existing` weiter):
+    /// Es gibt genau ein Teil, und nach einem Neustart (neuer Zugriff auf denselben Speicher) ist es genau einmal da.
+    @MainActor
+    func testDoubleTapStoresExactlyOneItem() throws {
+        let container = try ModelContainer(for: ClosetItem.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        let analysis = try demoAnalysis()
+        let first = ResultSave.store(existing: nil, analysis: analysis, photo: Data([1]), strategy: .fair,
+                                     studioPhoto: nil, useStudio: false, confirmed: ["kind"], in: context)
+        let second = ResultSave.store(existing: first, analysis: analysis, photo: Data([1]), strategy: .fair,
+                                      studioPhoto: nil, useStudio: false, confirmed: ["kind"], in: context)
+        XCTAssertNotNil(first)
+        XCTAssertTrue(first === second)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<ClosetItem>()), 1)
+        // „Neustart“: ein frischer Zugriff auf den gespeicherten Bestand.
+        let reopened = ModelContext(container)
+        let stored: [ClosetItem] = try reopened.fetch(FetchDescriptor<ClosetItem>())
+        XCTAssertEqual(stored.count, 1)
+        XCTAssertEqual(stored.first?.confirmedFacts, ["kind"])
+    }
+
+    @MainActor
+    func testStudioPhotoIsOnlyChosenWhenThereIsOne() throws {
+        let container = try ModelContainer(for: ClosetItem.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        let item = ResultSave.store(existing: nil, analysis: try demoAnalysis(), photo: Data([1]), strategy: .fair,
+                                    studioPhoto: nil, useStudio: true, confirmed: [], in: context)
+        XCTAssertEqual(item?.useStudioPhoto, false)
+        XCTAssertEqual(item?.photo, Data([1]))
     }
 }

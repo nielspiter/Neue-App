@@ -275,6 +275,8 @@ final class Find {
     var appraisedValue: Double = 0
     /// Selbst nachgesehener Wert (z. B. bei verkauften Stücken auf eBay), ersetzt die Schätzung (0 = keiner).
     var checkedValue: Double = 0
+    /// Eigenes Regal (Ort oder Thema), leer = kein Regal.
+    var shelf: String = ""
     var notes: String = ""
     /// Eigene Angaben des Besitzers (Marke, Material, Maße …), mit denen neu eingeschätzt wurde.
     var ownerFacts: String = ""

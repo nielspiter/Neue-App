@@ -750,3 +750,85 @@ final class BackgroundResumeTests: XCTestCase {
         }
     }
 }
+
+final class SealedChainTests: XCTestCase {
+    private func data(_ text: String) -> Data { Data(text.utf8) }
+
+    func testAppendAndVerify() throws {
+        var chain = SealedChain()
+        XCTAssertEqual(chain.headHash, SealedChain.genesis)
+        try chain.append(data("a"), at: Date(timeIntervalSince1970: 1))
+        try chain.append(data("b"), at: Date(timeIntervalSince1970: 2))
+        XCTAssertNil(chain.verify())
+        XCTAssertEqual(chain.entries[1].previousHash, chain.entries[0].hash)
+        XCTAssertEqual(chain.headHash, chain.entries[1].hash)
+    }
+
+    func testTamperingIsFound() throws {
+        var chain = SealedChain()
+        try chain.append(data("a"))
+        try chain.append(data("b"))
+        try chain.append(data("c"))
+        var entries = chain.entries
+        let old = entries[1]
+        entries[1] = SealedEntry(index: old.index, date: old.date, kind: old.kind, payload: data("B"), corrects: nil,
+                                 reason: nil, previousHash: old.previousHash, hash: old.hash)
+        XCTAssertEqual(SealedChain(entries: entries).verify(), .broken(at: 1))
+        // Gelöschte Zeile fällt ebenfalls auf.
+        entries = chain.entries
+        entries.remove(at: 1)
+        XCTAssertEqual(SealedChain(entries: entries).verify(), .broken(at: 1))
+    }
+
+    func testRefusesAppendOnBrokenChain() throws {
+        var chain = SealedChain()
+        try chain.append(data("a"))
+        var entries = chain.entries
+        let old = entries[0]
+        entries[0] = SealedEntry(index: 0, date: old.date, kind: .entry, payload: data("x"), corrects: nil, reason: nil,
+                                 previousHash: old.previousHash, hash: old.hash)
+        var broken = SealedChain(entries: entries)
+        XCTAssertThrowsError(try broken.append(data("b")))
+    }
+
+    func testCorrectionsKeepHistory() throws {
+        var chain = SealedChain()
+        try chain.append(data("Fahrt 1"))
+        try chain.append(data("Fahrt 2"))
+        XCTAssertThrowsError(try chain.correct(0, with: data("x"), reason: "  ")) { error in
+            XCTAssertEqual(error as? SealedChain.Problem, .reasonMissing)
+        }
+        XCTAssertThrowsError(try chain.correct(9, with: data("x"), reason: "Tippfehler"))
+        try chain.correct(0, with: data("Fahrt 1 neu"), reason: "Ziel falsch")
+        try chain.correct(2, with: data("Fahrt 1 neuer"), reason: "Kilometer")
+        XCTAssertNil(chain.verify())
+        XCTAssertEqual(chain.entries.count, 4)
+        XCTAssertEqual(chain.entries[0].payload, data("Fahrt 1"))
+        XCTAssertEqual(chain.current()[0], data("Fahrt 1 neuer"))
+        XCTAssertEqual(chain.current()[1], data("Fahrt 2"))
+        XCTAssertEqual(chain.current().count, 2)
+        XCTAssertEqual(chain.corrections(of: 0).map(\.reason), ["Ziel falsch", "Kilometer"])
+    }
+
+    func testRoundTripThroughJSON() throws {
+        var chain = SealedChain()
+        try chain.append(data("a"), at: Date(timeIntervalSince1970: 1_700_000_000.1234))
+        let decoded = try JSONDecoder().decode(SealedChain.self, from: JSONEncoder().encode(chain))
+        XCTAssertNil(decoded.verify())
+        XCTAssertEqual(decoded.headHash, chain.headHash)
+    }
+
+    @MainActor
+    func testBookStoresLocally() throws {
+        struct Trip: Codable, Equatable { let km: Int }
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let book = SealedBook(name: "test", directory: folder)
+        try book.append(Trip(km: 12))
+        try book.correct(0, with: Trip(km: 21), reason: "Zahlendreher")
+        let reopened = SealedBook(name: "test", directory: folder)
+        XCTAssertNil(reopened.verify())
+        XCTAssertEqual(reopened.headHash, book.headHash)
+        XCTAssertEqual(reopened.current(Trip.self), [0: Trip(km: 21)])
+    }
+}
