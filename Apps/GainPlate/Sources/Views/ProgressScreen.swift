@@ -26,6 +26,8 @@ struct ProgressScreen: View {
                     VStack(alignment: .leading, spacing: GPSpace.section) {
                         PurposeHeader(text: T("casc3.prog.purpose"))
                         WeightHeaderCard()
+                        // Körperumbau: Maße und Fotos gleich unter dem Gewicht (nie im Schutzfall).
+                        if RecompGoal.isActive(planStore.plan) { RecompProgressCard().id("recomp") }
                         WeeklyCheckCard()
                         if ProtectionGate.showsNumbers(.foodHistory, gate) {
                             InsightsSection(metrics: [.kcal, .protein, .carbs, .fat], title: T("casc3.prog.food"),

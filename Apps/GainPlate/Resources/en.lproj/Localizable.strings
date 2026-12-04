@@ -790,6 +790,7 @@
 "sources.goal.body" = "Resting energy use by the Mifflin-St Jeor formula (weight, height, age, sex), times an activity factor of 1.35 to 1.85 (plus 0.05 with 4 or more training days a week), plus a surplus per goal: 300 kcal (muscle), 375 kcal (both) or 450 kcal (weight). That plans 0.25 to 0.4 kg per week. GainPlate plans your target weight up to BMI 27 at most.";
 "sources.protein.title" = "Protein, fat, carbs";
 "sources.protein.body" = "Protein: 1.8 g per kg of starting weight. Fat: 28% of calories. Carbs: the rest of the daily goal.";
+"sources.protein.recomp" = "Body recomposition and more than 2 years of training: 2.0 g protein per kg. That is the upper end of the range 1.4 to 2.0 g per kg per day in the position stand of the International Society of Sports Nutrition (Jäger and others, 2017) and lies within 1.03 to 2.20 g per kg (break point 1.62) from an analysis of many studies (Morton and others, 2018). For body recomposition only without a protection case, when nothing applies in the question about pregnancy and medical conditions, and below BMI 30 (from 30 the WHO speaks of obesity; the studies do not adjust for a high body weight).";
 "sources.weekly.title" = "Weekly check-in";
 "sources.weekly.body" = "From your weigh-ins of the last 4 weeks GainPlate calculates a calm trend (at least 2 weigh-ins, 10 days apart). If it differs from the plan by 0.1 kg per week or more, the app suggests a new goal using the rule of thumb 1 kg ≈ 7,700 kcal: at most 250 kcal more or 200 kcal less per day, and never below 1.2 times your resting energy use. This only happens when meals are logged on at least every second day. You decide whether to take the suggestion.";
 "sources.weekly.protected" = "GainPlate shows what your scale showed over the last 4 weeks and on how many days meals were logged. GainPlate does not change your goal by itself.";
@@ -4150,3 +4151,26 @@
 /* Paket USDA Anfang (neue Texte nur zwischen diesen Zeilen) */
 "usda.p2.sourceLine" = "Source: %@";
 /* Paket USDA Ende */
+/* Paket Körperumbau */
+"recomp.q.title" = "Body recomposition";
+"recomp.q.sub" = "Keep your weight, focus on strength training and protein";
+"recomp.line" = "Body recomposition: keep your weight, focus on strength training and protein";
+"recomp.fact" = "This goal keeps your weight. Whether your body changes shows in measurements and photos, not on the scale.";
+"recomp.phase" = "Recomposition · week %d";
+"recomp.status" = "Recomposition";
+"recomp.status.locked" = "Recomposition · locked";
+"recomp.badge" = "Recomposition: aiming for a stable weight";
+"recomp.now" = "Now: body recomposition. Your targets sit at your estimated expenditure, no surplus, just like maintaining.";
+"recomp.card.title" = "Body recomposition";
+"recomp.card.d" = "Calculates the same way as maintaining: daily target at your estimated expenditure, no surplus, no deficit. Protein and measurements move to the front.";
+"recomp.start" = "Start body recomposition";
+"recomp.switch" = "Switch to body recomposition";
+"recomp.end" = "Just maintain";
+"recomp.end.d" = "Your targets stay as they are. Protein and measurements just won’t be up front anymore.";
+"recomp.protein" = "Protein moves to the higher level GainPlate also uses for more than 2 years of training (2.0 g per kg). You can change it any time under “Daily targets”.";
+"recomp.protein.kept" = "Protein stays as for maintaining. If something applies in the question about pregnancy and medical conditions, the question is still open, or your BMI is 30 or higher, GainPlate does not raise it on its own. You can change it any time under “Daily targets”.";
+"recomp.history" = "Body recomposition from here";
+"recomp.progress.title" = "Measurements and photos";
+"recomp.progress.open" = "View body";
+"recomp.plan.subtitle" = "Your daily target sits at your estimated expenditure, just like maintaining. Whether your body changes shows in measurements and photos, not on the scale.";
+/* Paket Körperumbau Ende */

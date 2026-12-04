@@ -505,7 +505,7 @@ struct GoalHistoryView: View {
             return T("gx.history.trainingLine")
         case .phase:
             switch GoalPhase(rawValue: r.phase ?? "") ?? .gain {
-            case .maintain: return T("g29.history.maintainLine")
+            case .maintain: return r.focus == RecompGoal.raw ? T("recomp.history") : T("g29.history.maintainLine")
             case .define: return T("dec5.history.defineLine")
             case .gain: return T("g29.history.gainLine")
             case .lose: return T("all1.history.loseLine")

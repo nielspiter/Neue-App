@@ -790,6 +790,7 @@
 "sources.goal.body" = "Grundumsatz nach der Mifflin-St-Jeor-Formel (Gewicht, Größe, Alter, Geschlecht), mal Aktivitätsfaktor 1,35 bis 1,85 (plus 0,05 ab 4 Trainingstagen pro Woche), plus ein Überschuss je Ziel: 300 kcal (Muskeln), 375 kcal (beides) oder 450 kcal (Gewicht). Geplant sind damit 0,25 bis 0,4 kg pro Woche. Das Zielgewicht plant GainPlate höchstens bis BMI 27.";
 "sources.protein.title" = "Eiweiß, Fett, Kohlenhydrate";
 "sources.protein.body" = "Eiweiß: 1,8 g je kg Startgewicht. Fett: 28 % der Kalorien. Kohlenhydrate: der Rest des Tagesziels.";
+"sources.protein.recomp" = "Körperumbau und mehr als 2 Jahre Training: 2,0 g Eiweiß je kg. Das ist das obere Ende der Spanne 1,4 bis 2,0 g je kg und Tag aus dem Positionspapier der International Society of Sports Nutrition (Jäger und andere, 2017) und liegt im Bereich 1,03 bis 2,20 g je kg (Knickpunkt 1,62) einer Auswertung vieler Studien (Morton und andere, 2018). Beim Körperumbau nur ohne Schutzfall, wenn bei der Frage zu Schwangerschaft und Erkrankungen nichts zutrifft, und unter BMI 30 (ab 30 spricht die WHO von Adipositas; die Studien rechnen nicht auf ein hohes Körpergewicht um).";
 "sources.weekly.title" = "Wochen-Abgleich";
 "sources.weekly.body" = "Aus deinen Wiegungen der letzten 4 Wochen rechnet GainPlate einen ruhigen Trend (mindestens 2 Wiegungen, 10 Tage auseinander). Weicht er um 0,1 kg pro Woche oder mehr vom Plan ab, schlägt die App ein neues Ziel vor, mit dem Faustwert 1 kg ≈ 7.700 kcal: höchstens 250 kcal mehr oder 200 kcal weniger am Tag und nie unter das 1,2-Fache deines Grundumsatzes. Das geht nur, wenn an mindestens jedem zweiten Tag Mahlzeiten erfasst sind. Du entscheidest, ob du den Vorschlag übernimmst.";
 "sources.weekly.protected" = "GainPlate zeigt, was deine Waage in den letzten 4 Wochen anzeigt und an wie vielen Tagen Mahlzeiten erfasst sind. Dein Ziel ändert GainPlate nicht selbst.";
@@ -4150,3 +4151,26 @@
 /* Paket USDA Anfang (neue Texte nur zwischen diesen Zeilen) */
 "usda.p2.sourceLine" = "Quelle: %@";
 /* Paket USDA Ende */
+/* Paket Körperumbau */
+"recomp.q.title" = "Körperumbau";
+"recomp.q.sub" = "Gewicht halten, Fokus auf Krafttraining und Eiweiß";
+"recomp.line" = "Körperumbau: Gewicht halten, Fokus auf Krafttraining und Eiweiß";
+"recomp.fact" = "Das Ziel hält dein Gewicht. Ob sich dein Körper verändert, zeigen Maße und Fotos, nicht die Waage.";
+"recomp.phase" = "Körperumbau · Woche %d";
+"recomp.status" = "Körperumbau";
+"recomp.status.locked" = "Körperumbau · gesperrt";
+"recomp.badge" = "Körperumbau: Ziel ist ein stabiles Gewicht";
+"recomp.now" = "Gerade: Körperumbau. Deine Ziele liegen beim geschätzten Verbrauch, ohne Überschuss, wie beim Halten.";
+"recomp.card.title" = "Körperumbau";
+"recomp.card.d" = "Rechnet wie Halten: Tagesziel beim geschätzten Verbrauch, kein Überschuss, kein Minus. Eiweiß und Maße stehen weiter vorne.";
+"recomp.start" = "Körperumbau beginnen";
+"recomp.switch" = "Zu Körperumbau wechseln";
+"recomp.end" = "Nur halten";
+"recomp.end.d" = "Deine Ziele bleiben, wie sie sind. Eiweiß und Maße stehen dann nur nicht mehr vorne.";
+"recomp.protein" = "Eiweiß geht auf die höhere Stufe, die GainPlate auch bei mehr als 2 Jahren Training nutzt (2,0 g je kg). Ändern kannst du es jederzeit unter „Tagesziele“.";
+"recomp.protein.kept" = "Eiweiß bleibt wie beim Halten. Wenn bei der Frage zu Schwangerschaft und Erkrankungen etwas zutrifft, sie offen ist oder dein BMI bei 30 oder höher liegt, erhöht GainPlate es nicht von selbst. Ändern kannst du es jederzeit unter „Tagesziele“.";
+"recomp.history" = "Ab hier Körperumbau";
+"recomp.progress.title" = "Maße und Fotos";
+"recomp.progress.open" = "Körper ansehen";
+"recomp.plan.subtitle" = "Dein Tagesziel liegt bei deinem geschätzten Verbrauch, wie beim Halten. Ob sich dein Körper verändert, zeigen Maße und Fotos, nicht die Waage.";
+/* Paket Körperumbau Ende */

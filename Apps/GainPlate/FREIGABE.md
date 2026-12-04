@@ -131,6 +131,19 @@ Betrag, den OpenAI erlaubt; für Astra mit zweitem Lauf etwa 15 $.
 4. Direktvergleich Nr. 24 (10 Fotos) mit dem gewählten Modell; dafür gibt es für GainPlate noch keine Fall-Datei.
 5. Danach: Technik-Rundgang und Datenblatt-Prüfung am selben Stand, iPhone-Test, Rechtsfrage 18+, Ja von Niels.
 
+## 4a. Stand 4.12. (Test-Strang, 3eas0q f227961f)
+
+- Verdeckter Satz liegt in `qa/testfotos/freigabe.enc` auf 3eas0q (nicht hebc7k). Alle GainPlate-Fälle haben seit 30.11. feste
+  Fotos: 45 Fälle (24 Speise- und Fehlfotos, 16 Teller mit bekanntem Wert, 5 Texteingaben). Abschnitt 5, Punkt 1 ist überholt.
+- Sperrfehler 3 ist prüfbar: 16 verdeckte Teller mit bekanntem Wert, davon 10 unter 300 kcal; `scripts/qa_ki_eval.py` gleicht
+  gegen den echten Wert ab (G-15 Fassung d je Teil). Jeder Teller wird nur einmal geschätzt, die Streuung wird nicht gemessen.
+  Abschnitt 5, Punkt 2 ist damit erledigt.
+- Direktvergleich Nr. 24: `qa/modellvergleich/faelle-gainplate.json`, 10 öffentliche Teller (4 klein, 3 mittel, 3 groß), keiner
+  aus dem verdeckten Satz, ca. 0,65 $. Vorher Variante A auf das Modell der Veröffentlichung stellen (bei Gemini fehlt noch der
+  Google-Weg im Vergleichswerkzeug).
+- Offen bleiben: Modellwahl von Niels, bezahlter Freigabe-Lauf (startet der Anforderungs-Strang über `qa/freigabe-anfrage.txt`),
+  danach Technik-Rundgang, iPhone-Test, Rechtsfrage, Ja von Niels.
+
 ## 5. Hindernisse
 
 1. **Wahrscheinlich laufen die GainPlate-Fälle heute ins Leere.** Seit 29.11. 01:59 UTC überspringt das Prüfskript im
