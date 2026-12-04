@@ -173,6 +173,26 @@ Hinweis für den Kern: Der Rahmen `none` passt zum Tacho (Querformat-Ausschnitt)
 | --- | --- | --- | --- | --- |
 | 0 | 2026-12-04 | 3.2 | nicht bewertet | Soll aus Konkurrenz-Erfassung, Menü und Aufbau festgelegt, Steuerberater-Frage und Kern-Wünsche vorbereitet, noch nichts gebaut |
 
+## Abgleich mit dem Bauhandbuch (Fassung 0.2, 4.12.2026; Art **N** „neu, anderer Kern-Typ“)
+
+Gelesen: `/mnt/project-files/handbuch/BAUHANDBUCH.md`. Stand je Schritt für Fahrtenbuch:
+
+| Schritt | Handbuch verlangt (Art N) | Stand in diesem Soll |
+| --- | --- | --- |
+| 1 Nische | Fachregeln/Pflichten prüfen (Finanzamt); Rückwärtsrechnung für das Umsatzziel; Gratis-Angebote nicht übersehen | Pflichten: `docs/fahrtenbuch/steuerberater-frage.md`. Gratis-Angebot: Papierbuch/Excel und die kostenlose Stufe von Driversnote (Web: 15 Fahrten/Monat) sind genannt. **Rückwärtsrechnung fehlt**: Das Umsatzziel legt der Plan-Strang fest, ich rechne damit nach (bei 44,99 €/Jahr brutto ca. 38 € netto bei 15 % Apple-Abzug, ca. 31 € bei 30 %; der Small-Business-Status des Inhabers ist offen). Keine Zahlerzahl ohne Ziel. |
+| 2 Konkurrenz | jede Seite, jeder Ablauf, mehr Filmzeit | Filmliste liegt in der Erfassung (ca. 5 Minuten); Ablauf Tacho-Foto bei Driversnote öffentlich nicht zu sehen (offen) |
+| 3 / 3a Konzeptfragen | Zielgruppe, passt ein Abo, geht „nur lokal“, Pflichtregeln als Karten mit Empfehlung | Karten vorbereitet (Steuerberater, Preis/Modell, Name, Gratisgrenze). **Zweitmodell-Gegenlesen** des Solls (`docs/qualitaet/gegenlesen/`) steht noch aus; das veranlasst der führende Strang. Schmaler erster Stand (offen im Handbuch): Kernfunktion zuerst = Fahrt erfassen, einordnen, Buch, PDF mit Protokoll (P1 bis P4, P8, P9, V1); Tacho-Foto, Vergleichsrechner, Österreich und Watch folgen als Updates |
+| 4 Bezahlmodell | Abo passt es? Tagesgrenze rechnen; Wege ohne KI | Gratis kostet nichts (Buch von Hand). Tacho-Foto ist der einzige KI-Weg. **Tagesgrenze (vorläufig, Annahme):** Kosten je Foto höchstens die in GainPlate gemessenen 0,64 Cent (`gainplate/kosten-je-foto.md`; der Tacho-Aufruf hat eine kürzere Antwort, ist also eher billiger, aber nicht gemessen). 4 Fotos am Tag im Abo mal 30 Tage = ca. 0,77 € im Monat gegen ca. 2,6 bis 3,2 € Netto-Erlös des Jahresabos je Monat (siehe oben), also ca. 24 bis 29 %. Test (7 Tage): 2 Fotos am Tag. Vor dem Festlegen am Tacho-Rezept ablesen. Ein Einmalkauf passt wegen der KI-Kosten nur ohne Tacho-Foto; Abo bleibt die Empfehlung |
+| 5 / 5a Kern | Kern erweitern, vorher beim Kern-Strang anmelden | Wünsche W1 bis W10 liegen vor, Anmeldung über den Koordinator erfolgt. Fahrterkennung im Hintergrund bleibt in der App (nicht für andere Apps nötig) |
+| 6 Design | 30 Fragen (Schwelle 26 Ja), Signatur-Moment | Signatur-Moment: die Wischkarte, die beim Einordnen einrastet und den Frist-Zähler am Reiter herunterzählt. Abnahme an Bildfolge „eine Woche Fahrten“ |
+| 7 KI-Messung | Art N ohne Foto-KI: Alltags-Test der Kernfunktion (eine echte Fahrt, die Karte draußen) | Zusätzlich zum Tacho-Foto-Satz: **Alltagstest** für Auto-Erkennung am echten iPhone im Auto (Schritt für den Inhaber, siehe Kern-Wünsche „Offen“). Bezahlte Tests höchstens 3 bis 5 € mit festem Ende |
+| 8 Prüfer | Kriterien vorab einfrieren, verdeckter Fotosatz | Sperrfehler und Zielwerte stehen in Abschnitt 3; verdeckte Tacho-Fotos beschafft der Test-Strang, nicht der App-Strang |
+| 9 Store | Datenschutzseite Satz für Satz gegen den Code; Namen prüfen | Datenblatt Abschnitt 8 inkl. Apples Adresssuche; Name erst nach Wahl, Fotos danach |
+| 10 iPhone | Gerätetests früh einplanen | Hintergrund-Standort, Akku, Kauf, Auto-Erkennung, Mitteilungen: Prüfliste für den Inhaber vor TestFlight |
+| 11 Freigabe | getrennte Punktzahl und Freigabe; Modellwahl mit Zahlen | Nr. 11; zusätzlich Steuerberater-Antwort als Bedingung für jede Steuer-Aussage im Store (X1) |
+
+**Konsequenz für den Bau:** Weil das Handbuch „Nur lokal geht“ prüft (Getrennte Eltern scheiterte daran): Fahrtenbuch geht lokal, ist also Art N mit vollständiger Regelkonformität; die einzige Ausnahme ist die Adresssuche über Apple (Datenblatt).
+
 ## Lehren aus GainPlate, die von Anfang an gelten (`lehren-aus-gainplate.md`)
 
 - Erst messen, was die Zeit kostet: getrennte CI-Läufe (bauen/testen schnell, Fotos auf Abruf) von Anfang an.
