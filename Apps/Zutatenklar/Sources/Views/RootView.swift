@@ -111,6 +111,12 @@ enum ScreenshotSupport {
 
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         let defaults = UserDefaults.standard
+        // `-shotEmpty YES`: leere Zustände fotografieren. Der Simulator behält Daten zwischen den Bildern, darum leeren.
+        if defaults.bool(forKey: "shotEmpty") {
+            try? context.delete(model: Check.self)
+            try? context.save()
+            return
+        }
         guard defaults.bool(forKey: "seedDemo"),
               ((try? context.fetchCount(FetchDescriptor<Check>())) ?? 0) == 0,
               let demo = DemoData.reading() else { return }
