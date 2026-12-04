@@ -127,7 +127,7 @@ final class DataSheetTests: XCTestCase {
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         XCTAssertEqual(Set(items.map(\.name)), ["_nkw", "LH_Sold", "LH_Complete"])
         XCTAssertEqual(items.first { $0.name == "_nkw" }?.value, "Deckelvase Porzellan")
-        // „Ähnliche Bilder suchen“: nur der Suchbegriff als Text, kein Foto.
+        // „Bilder zum Suchbegriff“: nur der Suchbegriff als Text, kein Foto.
         let similar = try XCTUnwrap(SoldItems.similarImagesURL(for: analysis))
         XCTAssertEqual(similar.host, "www.google.com")
         let similarItems = URLComponents(url: similar, resolvingAgainstBaseURL: false)?.queryItems ?? []

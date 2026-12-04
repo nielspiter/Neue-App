@@ -851,7 +851,8 @@
 "shelf.label" = "Shelf: %@";
 "search.prompt" = "Search object, material or note";
 "search.none" = "Nothing found for “%@”.";
-"similar.button" = "Search similar images";
+"similar.button" = "Images for the search term";
+"core.settings.getPremium.card" = "Assess more pieces";
 "paywall.premium.fair" = "%d a day";
 "fair.title" = "Enough assessments for today";
 "fair.ok" = "OK";

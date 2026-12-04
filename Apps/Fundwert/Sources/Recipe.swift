@@ -64,6 +64,8 @@ enum AppRecipe {
         showsEatingDisorderHelp: false,
         showsMedicalDisclaimer: false,
         texts: [
+            // Ehrlich: das Abo hat eine faire Grenze (`FairUse`), darum nicht „Unbegrenzt auswerten“ wie im Kern.
+            "settings.getPremium.card": T("core.settings.getPremium.card"),
             "consent.title": T("core.consent.title"),
             "consent.send.title": T("core.consent.send.title"),
             "consent.send.detail": T("core.consent.send.detail"),

@@ -42,7 +42,8 @@ struct CollectionView: View {
                 } else {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 18) {
-                            summary
+                            // Im Reiter Möbel steht oben nur deren eigene Summe, nicht die der Fundstücke.
+                            if mode != "furniture" { summary }
                             Picker("", selection: $mode) {
                                 Text(T("collection.timeline")).tag("timeline")
                                 Text(T("collection.byCategory")).tag("category")

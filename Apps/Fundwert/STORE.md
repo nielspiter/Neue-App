@@ -12,7 +12,7 @@ Regeln für diesen Text:
 - Keine fremden App- oder Markennamen in Stichwörtern und Bildern (Richtlinie 2.3.7). eBay und Google werden nur in der
   Beschreibung genannt, weil die App dorthin verlinkt, mit dem Satz zur Unabhängigkeit.
 - Datenschutz wie im Datenblatt (`APP.md`, A17): Die Sammlung bleibt auf dem iPhone; zur Auswertung gehen Fotos und bestimmte
-  Angaben über den Vermittler an OpenAI; bei „Verkaufte Stücke ansehen“ und „Ähnliche Bilder suchen“ geht nur ein Suchbegriff
+  Angaben über den Vermittler an OpenAI; bei „Verkaufte Stücke ansehen“ und „Bilder zum Suchbegriff“ geht nur ein Suchbegriff
   an eBay beziehungsweise Google. Nie pauschal „alles bleibt auf dem iPhone“.
 - Keine festen Euro-Beträge im Text, solange der Preis nicht in App Store Connect angelegt und abgeglichen ist.
 - Nur zeigen und beschreiben, was gebaut und auf Bildschirmfotos belegt ist. Stand 4.12.: Regale, Suche, PDF, Tabelle und
@@ -46,7 +46,7 @@ SO GEHT'S
 • Foto machen, bis zu vier Bilder: das ganze Stück, die Marke, die Signatur, ein Detail. Die App sagt dir, welches Foto am meisten hilft.
 • Fundwert nennt Art, Zeit, Herkunft und Material und zeigt, woran es das erkannt hat.
 • Wert als grobe Spanne, nach Zustand, und getrennt, was Händler dafür verlangen. Ist das Stück nicht sicher bestimmt, zeigt Fundwert bewusst keinen Wert und sagt dir, welches Foto fehlt.
-• Mit einem Tipp verkaufte Stücke ansehen oder ähnliche Bilder suchen. Findest du einen echten Verkaufspreis, trägst du ihn ein; er ersetzt dann die Schätzung überall.
+• Mit einem Tipp verkaufte Stücke ansehen oder Bilder zum Suchbegriff ansehen. Findest du einen echten Verkaufspreis, trägst du ihn ein; er ersetzt dann die Schätzung überall.
 • Du weißt mehr über das Stück? Ergänze es und lass neu einschätzen, oder stell eine Frage zum Stück.
 
 AM FLOHMARKT
@@ -69,7 +69,7 @@ Bei hohen Werten, bedeutenden Herstellern oder unklarer Echtheit sagt Fundwert d
 GUT ZU WISSEN
 • Kein Konto. Deine Sammlung, Belegfotos, Notizen und eingetragenen Werte speichert Fundwert nur auf diesem iPhone. Sichern kannst du sie als Datei.
 • Vor der ersten Auswertung zeigt die App, was an wen geht: die Fotos und bestimmte Angaben (Sprache, Land, deine Antwort zur Lage, ein freiwillig eingetippter Text) über unseren Vermittler an OpenAI; von uns nicht gespeichert und nicht zum Training verwendet, der KI-Dienst kann Anfragen kurz vorhalten. Stimmst du nicht zu, wird nichts gesendet.
-• Getrennt davon: Nur wenn du „Verkaufte Stücke ansehen“ oder „Ähnliche Bilder suchen“ antippst, geht ein Suchbegriff an eBay beziehungsweise Google. Kein Foto.
+• Getrennt davon: Nur wenn du „Verkaufte Stücke ansehen“ oder „Bilder zum Suchbegriff“ antippst, geht ein Suchbegriff an eBay beziehungsweise Google. Kein Foto.
 • Die Einschätzung macht eine KI. Sie kann sich irren.
 • Fundwert ist unabhängig und nicht mit eBay, Google oder einem Auktionshaus verbunden.
 
@@ -99,7 +99,7 @@ HOW IT WORKS
 • Take up to four photos: the whole piece, the mark, the signature, a detail. The app tells you which photo helps most.
 • Fundwert names type, period, origin and material and shows what it based them on.
 • Value as a rough range, by condition, and separately what dealers ask. If the piece is not clearly identified, Fundwert deliberately shows no value and tells you which photo is missing.
-• With one tap, look at sold items or search for similar images. If you find a real sale price, enter it; it then replaces the estimate everywhere.
+• With one tap, look at sold items or look at images for the search term. If you find a real sale price, enter it; it then replaces the estimate everywhere.
 • Know more about the piece? Add it and get a new estimate, or ask a question about the piece.
 
 AT THE FLEA MARKET
@@ -122,7 +122,7 @@ For high values, important makers or unclear authenticity, Fundwert tells you so
 GOOD TO KNOW
 • No account. Fundwert stores your collection, evidence photos, notes and entered values only on this iPhone. You can back them up as a file.
 • Before the first analysis the app shows what goes to whom: the photos and certain details (language, country, your answer on the situation, optional typed text) go through our relay to OpenAI; we do not store them or use them for training, the AI service may keep requests for a short time. If you decline, nothing is sent.
-• Separately: only when you tap "See sold items" or "Search similar images" does a search term go to eBay or Google. No photo.
+• Separately: only when you tap "See sold items" or "Images for the search term" does a search term go to eBay or Google. No photo.
 • The estimate is made by an AI. It can be wrong.
 • Fundwert is independent and not affiliated with eBay, Google or any auction house.
 

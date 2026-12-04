@@ -851,7 +851,8 @@
 "shelf.label" = "Regal: %@";
 "search.prompt" = "Stück, Material oder Notiz suchen";
 "search.none" = "Nichts gefunden für „%@“.";
-"similar.button" = "Ähnliche Bilder suchen";
+"similar.button" = "Bilder zum Suchbegriff";
+"core.settings.getPremium.card" = "Mehr Stücke einschätzen";
 "paywall.premium.fair" = "%d am Tag";
 "fair.title" = "Für heute genug geschätzt";
 "fair.ok" = "OK";
