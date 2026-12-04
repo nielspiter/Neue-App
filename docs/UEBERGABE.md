@@ -41,12 +41,34 @@ Geteilt wird nur dieses Repo. Deshalb gilt:
 | Kern `Packages/PhotoCore`, `proxy/` (außer dem Rezept der eigenen App, siehe Abschnitt 3), CI | führt und ändert | ändert nichts, meldet Wünsche |
 | Handbuch, Messlatte, Schleife, Portfolio, Lehren | schreibt | liest, meldet Befunde |
 | Fragebogen und Plan für den Inhaber | führt | liefert Fragen als Datei zu |
-| Apps | Pilot-App und laufende Apps | ganze eigene Apps laut `docs/PORTFOLIO.md`, Spalte „Zugang“ |
+| Apps (Weg A, Regelfall) | baut neue Apps bis zur Test-Fassung | verbessert fertige Apps: Branchenvergleich, Nachbessern, Updates; laut `docs/PORTFOLIO.md`, Spalte „Zugang“ |
 | Freigabe-Prüfung (Gegenprüfer, zweites Modell) | führt aus, auch für Apps des zweiten Zugangs | bereitet vor |
 | Einreichen, Konten, Geld | nur mit Ja des Inhabers | nur mit Ja des Inhabers |
 
-Grund: Eine App gehört immer genau einem Zugang. So gibt es keine zwei Schreiber an derselben Datei, und die Prüfung
-bleibt an einer Stelle, damit dieselbe Messlatte gilt.
+Grund für Weg A (Inhaber 4.12.2026 17:01 UTC): Eine App gehört zu jedem Zeitpunkt genau einem Zugang. So gibt es
+keine zwei Schreiber an derselben Datei, und die Prüfung bleibt an einer Stelle, damit dieselbe Messlatte gilt. Mit
+der Test-Fassung wechselt eine App vom ersten zum zweiten Zugang; der Wechsel steht in der Spalte „Zugang“.
+
+### Weg B: beide Zugänge an derselben großen App (Inhaber 4.12.2026 17:01 UTC)
+
+Nur für große Apps mit vielen unabhängigen Paketen (zum Beispiel GainPlate). Der erste Zugang entscheidet, wann Weg B
+gilt, und trägt es in `docs/PORTFOLIO.md` ein.
+
+1. **Gemeinsame Aufgabenliste im Code:** `Apps/<Name>/AUFGABEN.md`, eine Zeile je Paket:
+   `- [ ] P3 Wochenbilanz | frei` oder `| belegt: Zugang 2, seit 2026-12-08`. Ein Paket wird belegt, indem genau diese
+   Zeile auf dem Sammelzweig geändert und hochgeladen wird; wer zuerst hochlädt, hat es. Ein belegtes Paket fasst der
+   andere Zugang nicht an.
+2. **Pakete schneiden:** Pakete berühren möglichst verschiedene Dateien. Gemeinsame Dateien der App
+   (`Sources/Recipe.swift`, Texte, `project.yml`) ändert nur der erste Zugang; der zweite meldet Bedarf in
+   `docs/abstimmung/an-ersten-zugang.md`. Der Kern bleibt beim ersten Zugang.
+3. **Eigene Arbeitskopie je Zugang:** jeder auf seinem eigenen Zweig je Paket
+   (`claude/<zugang>-<app>-<paket>`), nie direkt auf dem Sammelzweig.
+4. **Zusammenführen:** Der erste Zugang führt fertige Pakete in den Sammelzweig, eines nach dem anderen, und lässt
+   danach den Bau laufen. Bei einem Konflikt entscheidet der erste Zugang.
+5. **Gemeinsam prüfen:** gebündelt nach Handbuch Teil E „Prüfschleifen bündeln“; die Endprüfung vor der
+   Test-Fassung macht der Prüfer-Strang des ersten Zugangs für die ganze App.
+6. **Erledigt:** `- [x] P3 … | fertig, zusammengeführt 2026-12-10`. Ein Paket, das länger als 3 Tage belegt ist ohne
+   Hochladen, gilt als frei, nachdem der andere Zugang in `docs/abstimmung/` nachgefragt hat.
 
 ## 3 Absprache nur über Dateien
 
