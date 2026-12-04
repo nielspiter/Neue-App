@@ -8,12 +8,12 @@
  "antwort": {
   "is_fashion_item": false,
   "item": {
-   "title": "Steinskulptur",
+   "title": "Steinskulptur Hund",
    "brand": "",
-   "category": "Skulptur",
-   "size": "",
+   "category": "Gartendekoration",
+   "size": "Groß",
    "color": "Grau",
-   "material": "vermutlich Stein",
+   "material": "Stein",
    "audience": "unknown"
   },
   "brand_confidence": "low",
@@ -24,28 +24,27 @@
   "tags_attached": false,
   "close_up": false,
   "luxury_suspected": false,
+  "known_model": "",
   "new_price": 0,
-  "notable": "",
+  "notable": "Es handelt sich um eine schwere Steinskulptur, die im öffentlichen Raum steht und nicht für den privaten Wiederverkauf geeignet ist.",
   "asking_price_seen": 0,
-  "price_reason": "Eine dekorative Steinskulptur ohne erkennbare Signatur oder Künstlerangabe hat privat meist nur lokalen Sammler- oder Deko-Wert; das Gewicht drückt den Preis beim Verkauf zusätzlich.",
+  "price_reason": "Dies ist ein öffentliches Kunstwerk oder eine Parkskulptur, kein privater Verkaufsgegenstand.",
   "evidence": {
-   "kind": "Form und Material des Objekts",
-   "brand": "",
-   "size": "",
-   "material": "optisch"
+   "kind": "Skulptur im öffentlichen Park",
+   "brand": "Nicht erkennbar",
+   "size": "Groß",
+   "material": "Stein",
+   "model": "Nicht zutreffend"
   },
   "condition": {
    "grade": "good",
-   "flaws": [
-    "leichte Verschmutzung/Verwitterung",
-    "mögliche Witterungsspuren an der Oberfläche"
-   ],
-   "summary": "Gebraucht mit sichtbarer Witterung und etwas Schmutz, sonst stabil wirkend."
+   "flaws": [],
+   "summary": "Das Objekt ist ein öffentliches Denkmal oder eine Parkskulptur und steht nicht zum Verkauf."
   },
   "price": {
-   "low": 40,
-   "typical": 90,
-   "high": 180,
+   "low": 0,
+   "typical": 0,
+   "high": 0,
    "currency": "EUR"
   },
   "markets": [
@@ -55,44 +54,34 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Für schwere Deko-/Gartenobjekte kaum geeignet."
+    "note": "Nicht für diesen Marktplatz geeignet."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 40,
-    "typical": 90,
-    "high": 180,
-    "sell_days": 30,
-    "note": "Am besten lokal wegen Gewicht und Abholung."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht für diesen Marktplatz geeignet."
    },
    {
     "marketplace": "ebay",
-    "low": 30,
-    "typical": 80,
-    "high": 160,
-    "sell_days": 45,
-    "note": "Nur sinnvoll, wenn Abholung oder sehr gute Verpackung möglich ist."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht für diesen Marktplatz geeignet."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Steinskulptur Gartenfigur",
-   "description": "Dekorative Steinskulptur für Garten oder Außenbereich. Der Zustand ist gebraucht mit sichtbarer Witterung und etwas Verschmutzung. Die Oberfläche zeigt alters- bzw. wetterbedingte Spuren. Privatverkauf.",
-   "hashtags": [
-    "Steinskulptur",
-    "Gartenfigur",
-    "Deko",
-    "Stein",
-    "Außenbereich"
-   ]
+   "title": "",
+   "description": "",
+   "hashtags": []
   },
-  "tips": [
-   "Mit Maßangaben und Gewicht einstellen, damit Käufer die Abholung besser planen können.",
-   "Die Skulptur vor dem Fotografieren reinigen und mehrere Detailfotos der Oberfläche zeigen.",
-   "Nur lokal anbieten oder Lieferung gegen Aufpreis erwähnen, da das Objekt schwer ist."
-  ],
-  "search_query": "Steinskulptur Gartenfigur",
-  "note": "Ohne Künstler- oder Signaturhinweis ist der Wert nur lokal und dekorativ einschätzbar.",
+  "tips": [],
+  "search_query": "",
+  "note": "Das Foto zeigt eine Skulptur in einem öffentlichen Park. Solche Objekte sind keine privaten Verkaufsgegenstände.",
   "price_source": "unclear"
  }
 }

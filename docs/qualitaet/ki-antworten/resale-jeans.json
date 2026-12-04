@@ -8,93 +8,97 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Jeans",
-   "brand": "",
+   "title": "Levi's Jeans",
+   "brand": "Levi's",
    "category": "Jeans",
    "size": "",
-   "color": "Blau",
-   "material": "vermutlich Baumwolle-Denim",
-   "audience": "unisex"
+   "color": "blau",
+   "material": "vermutlich Baumwollmischung",
+   "audience": "women"
   },
-  "brand_confidence": "low",
+  "brand_confidence": "medium",
   "item_group": "jeans_trousers",
-  "price_class": "no_name",
-  "brand_clues": [],
+  "price_class": "mid",
+  "brand_clues": [
+   "typische Taschenform",
+   "Nieten-Design",
+   "Schnittführung"
+  ],
   "material_basis": "visual",
   "tags_attached": false,
   "close_up": false,
   "luxury_suspected": false,
-  "new_price": 0,
-  "notable": "",
+  "known_model": "",
+  "new_price": 100,
+  "notable": "Klassische Jeans im Bootcut- oder Straight-Leg-Schnitt, die sich gut kombinieren lässt.",
   "asking_price_seen": 0,
-  "price_reason": "No-Name-Jeans in deutlich getragener Optik; die starke Waschung und Abnutzung drücken den Wiederverkaufswert.",
+  "price_reason": "Levi's Jeans sind wertstabil, aber der Preis hängt stark vom Zustand und dem spezifischen Modell ab; da das Modell nicht genau identifizierbar ist, ist der Preis konservativ angesetzt.",
   "evidence": {
-   "kind": "Form und 5-Pocket-Schnitt",
-   "brand": "",
-   "size": "",
-   "material": "Optik von Denim"
+   "kind": "Jeans",
+   "brand": "Typische Taschen- und Nietenoptik",
+   "size": "nicht lesbar",
+   "material": "nicht lesbar",
+   "model": "nicht lesbar"
   },
   "condition": {
    "grade": "good",
    "flaws": [
-    "starke Waschung",
-    "sichtbare Abriebspuren an den Oberschenkeln und Knien",
-    "ausgebleichte Stellen",
-    "leichte Kantenabnutzung am Saum"
+    "übliche Tragespuren",
+    "leichte Waschspuren"
    ],
-   "summary": "Gebraucht mit deutlichen Wasch- und Tragespuren, aber ohne klar erkennbare Löcher oder Risse."
+   "summary": "Die Jeans befindet sich in einem guten getragenen Zustand ohne offensichtliche grobe Mängel."
   },
   "price": {
-   "low": 6,
-   "typical": 8,
-   "high": 10,
+   "low": 22,
+   "typical": 30,
+   "high": 40,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 6,
-    "typical": 8,
-    "high": 10,
+    "low": 22,
+    "typical": 30,
+    "high": 40,
     "sell_days": 14,
-    "note": "Passt gut zu günstiger Mode und erreicht viele Käuferinnen und Käufer."
+    "note": "Vinted ist ideal für Markenjeans wie Levi's."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 5,
-    "typical": 7,
-    "high": 9,
+    "low": 19,
+    "typical": 25,
+    "high": 35,
     "sell_days": 21,
-    "note": "Lokal oft nur mit kleinem Preis interessant, besonders ohne Marke."
+    "note": "Hier wird oft gehandelt, daher etwas niedrigerer Preis."
    },
    {
     "marketplace": "ebay",
-    "low": 6,
-    "typical": 8,
-    "high": 10,
-    "sell_days": 30,
-    "note": "Möglich, aber No-Name-Jeans verkaufen sich dort meist langsamer."
+    "low": 21,
+    "typical": 28,
+    "high": 35,
+    "sell_days": 14,
+    "note": "Gut für Markenkleidung, besonders wenn das Modell bekannt ist."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Jeans blau, 5-Pocket, Gr. ",
-   "description": "Blaue Jeans im klassischen 5-Pocket-Stil. Gebraucht mit deutlicher Waschung und sichtbaren Tragespuren. Keine erkennbaren Löcher oder Risse auf dem Foto. Privatverkauf.",
+   "title": "Levi's Jeans Blau Damen",
+   "description": "Verkaufe diese klassische blaue Jeans von Levi's. Sie ist in einem guten getragenen Zustand und hat eine schöne Waschung. Der Schnitt ist zeitlos und bequem. Privatverkauf, daher keine Garantie oder Rücknahme. Mängel: übliche Tragespuren, leichte Waschspuren.",
    "hashtags": [
-    "Jeans",
-    "blau",
-    "5Pocket",
-    "Denim",
-    "gebraucht"
+    "levis",
+    "jeans",
+    "denim",
+    "blauejeans",
+    "vintage"
    ]
   },
   "tips": [
-   "Sauber und gebügelt fotografieren, das verbessert den Eindruck deutlich.",
-   "Nahaufnahme von Bund, Innenetikett und Saum ergänzen.",
-   "Als günstige Basic-Jeans einstellen, um schneller zu verkaufen."
+   "Fotografiere das Etikett im Inneren, um die genaue Modellbezeichnung (z.B. 501, 511) zu zeigen.",
+   "Miss die Bundweite und Innenbeinlänge aus und schreibe sie in die Beschreibung, das erhöht die Verkaufschancen enorm.",
+   "Zeige ein Foto vom Zustand des Saums und der Kniepartie."
   ],
-  "search_query": "Jeans blau 5-Pocket",
-  "note": "Marke und Größe sind auf dem Foto nicht lesbar.",
+  "search_query": "Levi's Jeans Damen blau",
+  "note": "Da das Etikett nicht fotografiert wurde, ist das Modell nicht sicher bestimmbar; der Preis ist eine Schätzung für eine Standard-Levi's.",
   "price_source": "table"
  }
 }

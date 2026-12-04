@@ -8,91 +8,95 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Fahrrad",
-   "brand": "",
+   "title": "Fahrrad Batavus Cityrad",
+   "brand": "Batavus",
    "category": "Fahrrad",
    "size": "",
-   "color": "silber/schwarz",
-   "material": "vermutlich Metall",
+   "color": "grau",
+   "material": "Aluminium",
    "audience": "unisex"
   },
-  "brand_confidence": "low",
+  "brand_confidence": "high",
   "item_group": "other",
-  "price_class": "no_name",
-  "brand_clues": [],
+  "price_class": "mid",
+  "brand_clues": [
+   "Schriftzug am Rahmen sichtbar"
+  ],
   "material_basis": "visual",
   "tags_attached": false,
   "close_up": false,
   "luxury_suspected": false,
-  "new_price": 0,
-  "notable": "",
+  "known_model": "",
+  "new_price": 600,
+  "notable": "Batavus ist eine bekannte niederländische Marke für robuste Cityräder.",
   "asking_price_seen": 0,
-  "price_reason": "Ein gebrauchtes Fahrrad ohne erkennbare Marke oder Modellangabe erzielt privat meist nur einen mittleren zweistelligen Betrag; der sichtbare Zustand wirkt gebraucht, aber fahrbereit nicht beurteilbar.",
+  "price_reason": "Batavus-Räder sind solide Alltagsräder, der Preis hängt stark vom technischen Zustand (Schaltung, Bremsen, Reifen) ab, der hier nicht im Detail beurteilbar ist.",
   "evidence": {
-   "kind": "Form und Lenker eines Fahrrads",
-   "brand": "",
-   "size": "",
-   "material": "Rahmen und Komponenten optisch"
+   "kind": "Fahrradrahmen",
+   "brand": "Schriftzug am Rahmen",
+   "size": "nicht lesbar",
+   "material": "typische Optik für Aluminiumrahmen",
+   "model": "nicht erkennbar"
   },
   "condition": {
    "grade": "good",
    "flaws": [
-    "sichtbare Gebrauchsspuren",
-    "mögliche Verschmutzung/Abnutzung an Rahmen und Anbauteilen"
+    "allgemeine Gebrauchsspuren durch Nutzung",
+    "technischer Zustand nicht geprüft"
    ],
-   "summary": "Der Zustand wirkt gebraucht; die Funktion wurde auf dem Foto nicht getestet."
+   "summary": "Das Fahrrad wirkt gepflegt, aber gebraucht. Der technische Zustand (Bremsen, Schaltung, Reifen) wurde nicht geprüft und sollte vor dem Verkauf getestet werden."
   },
   "price": {
-   "low": 60,
-   "typical": 110,
-   "high": 160,
+   "low": 80,
+   "typical": 130,
+   "high": 180,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 50,
-    "typical": 100,
-    "high": 140,
-    "sell_days": 30,
-    "note": "Für Fahrräder eher weniger passend, aber bei Abholung und günstigen Preisen möglich."
+    "low": 70,
+    "typical": 110,
+    "high": 150,
+    "sell_days": 21,
+    "note": "Eher unüblich für Fahrräder, Kleinanzeigen ist besser."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 60,
-    "typical": 110,
-    "high": 160,
+    "low": 90,
+    "typical": 140,
+    "high": 200,
     "sell_days": 14,
-    "note": "Lokale Abholung passt hier am besten, besonders für sperrige Artikel wie Fahrräder."
+    "note": "Der beste Ort für lokale Fahrradverkäufe."
    },
    {
     "marketplace": "ebay",
-    "low": 55,
-    "typical": 100,
-    "high": 150,
-    "sell_days": 21,
-    "note": "Gut für Reichweite, aber Versand ist bei Fahrrädern unpraktisch."
+    "low": 80,
+    "typical": 120,
+    "high": 170,
+    "sell_days": 30,
+    "note": "Gut für Auktionen, wenn das Rad technisch einwandfrei ist."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Fahrrad silber/schwarz",
-   "description": "Verkaufe ein gebrauchtes Fahrrad in silber/schwarz. Der Zustand ist gebraucht mit sichtbaren Gebrauchsspuren. Die Funktion wurde auf dem Foto nicht getestet. Privatverkauf.",
+   "title": "Batavus Cityrad Fahrrad",
+   "description": "Verkaufe mein zuverlässiges Batavus Cityrad. Es ist ein solides Fahrrad für den Alltag. Der Zustand ist gebraucht, aber gepflegt. Bitte bei Interesse für eine Probefahrt melden. Privatverkauf, daher keine Garantie oder Rücknahme. Mängel: allgemeine Gebrauchsspuren durch Nutzung, technischer Zustand nicht geprüft.",
    "hashtags": [
+    "Batavus",
     "Fahrrad",
-    "gebraucht",
-    "Abholung",
-    "Citybike",
-    "Zweirad"
+    "Cityrad",
+    "Rad",
+    "Hollandrad"
    ]
   },
   "tips": [
-   "Rahmen, Antrieb und Reifen sauber fotografieren.",
-   "Marke, Rahmengröße und Schaltung in der Anzeige angeben, falls bekannt.",
-   "Am besten mit Abholung anbieten, das erhöht die Verkaufschancen."
+   "Reinigen Sie das Fahrrad gründlich vor den Fotos.",
+   "Machen Sie Detailfotos von Schaltung, Bremsen und Reifenprofil.",
+   "Geben Sie die Rahmengröße oder Körpergröße an, für die das Rad passt."
   ],
-  "search_query": "gebrauchtes Fahrrad",
-  "note": "Marke, Modell und technische Funktion sind auf dem Foto nicht erkennbar.",
+  "search_query": "Batavus Fahrrad Cityrad",
+  "note": "Der Preis ist eine Schätzung basierend auf dem Marktwert gebrauchter Batavus-Räder; der tatsächliche Wert hängt stark vom technischen Zustand ab.",
   "price_source": "model"
  }
 }

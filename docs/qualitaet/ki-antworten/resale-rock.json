@@ -8,90 +8,90 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Hose",
+   "title": "Oberteil Stoffrest oder Bekleidungsdetail",
    "brand": "",
-   "category": "Hose",
+   "category": "Oberteil",
    "size": "",
-   "color": "Dunkelblau",
-   "material": "vermutlich Baumwolle",
+   "color": "blau, braun",
+   "material": "vermutlich Wolle oder Wollmischgewebe",
    "audience": "unknown"
   },
   "brand_confidence": "low",
-  "item_group": "jeans_trousers",
+  "item_group": "other",
   "price_class": "no_name",
   "brand_clues": [],
   "material_basis": "visual",
   "tags_attached": false,
   "close_up": true,
   "luxury_suspected": false,
+  "known_model": "",
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Eine einfache dunkelblaue Hose ohne erkennbare Marke oder Etikett hat gebraucht nur einen geringen Marktwert; der sichtbare Zustand wirkt ordentlich, aber ohne Markenbonus.",
+  "price_reason": "Da das Kleidungsstück nicht vollständig erkennbar ist und deutliche Abdrücke von entfernten Applikationen aufweist, ist der Wert als Stoffrest oder defektes Teil sehr gering.",
   "evidence": {
-   "kind": "Form und Bundpartie",
-   "brand": "",
-   "size": "",
-   "material": "Optik des Stoffes"
+   "kind": "Stoffstruktur und Naht sichtbar, aber kein ganzes Kleidungsstück erkennbar",
+   "brand": "keine Marke erkennbar",
+   "size": "keine Größe erkennbar",
+   "material": "Struktur deutet auf gewebten Stoff hin",
+   "model": "kein Modell erkennbar"
   },
   "condition": {
-   "grade": "good",
+   "grade": "fair",
    "flaws": [
-    "leichte Falten",
-    "mögliche leichte Gebrauchsspuren"
+    "deutliche Abdrücke von entfernten Applikationen oder Etiketten",
+    "kein vollständiges Kleidungsstück erkennbar"
    ],
-   "summary": "Der Zustand wirkt insgesamt ordentlich; nur die sichtbaren Falten und mögliche leichte Tragespuren sind erkennbar."
+   "summary": "Der Stoff zeigt deutliche rechteckige Abdrücke, vermutlich von entfernten Patches oder Etiketten. Da das Kleidungsstück nicht als Ganzes zu sehen ist, kann der Zustand nur eingeschränkt beurteilt werden."
   },
   "price": {
-   "low": 6,
-   "typical": 8,
-   "high": 10,
+   "low": 1,
+   "typical": 3,
+   "high": 5,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 6,
-    "typical": 8,
-    "high": 10,
-    "sell_days": 14,
-    "note": "Für einfache Kleidung gut geeignet, aber ohne Marke meist nur günstig verkäuflich."
+    "low": 1,
+    "typical": 3,
+    "high": 5,
+    "sell_days": 30,
+    "note": "Für Stoffreste oder unvollständige Teile kaum Nachfrage."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 5,
-    "typical": 7,
-    "high": 9,
-    "sell_days": 10,
-    "note": "Lokal und für Abholung interessant, bei No-Name-Hosen oft mit Verhandlung."
+    "low": 1,
+    "typical": 2,
+    "high": 5,
+    "sell_days": 60,
+    "note": "Nur als Teil eines Pakets oder für Bastler sinnvoll."
    },
    {
     "marketplace": "ebay",
-    "low": 6,
-    "typical": 8,
-    "high": 10,
-    "sell_days": 21,
-    "note": "Weniger stark als Vinted für Standardkleidung, aber bundesweit sichtbar."
+    "low": 1,
+    "typical": 3,
+    "high": 5,
+    "sell_days": 30,
+    "note": "Kaum Markt für unbestimmte Stoffteile."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Hose dunkelblau",
-   "description": "Verkaufe eine dunkelblaue Hose in ordentlichem Zustand. Der Stoff wirkt wie Baumwolle. Sichtbar sind leichte Falten und mögliche leichte Gebrauchsspuren. Privatverkauf.",
+   "title": "Oberteil Stoffrest blau mit braunem Streifen",
+   "description": "Ich verkaufe diesen Stoffrest. Er ist blau mit einem braunen Streifen in der Mitte. Wie auf den Fotos zu sehen, gibt es zwei rechteckige Abdrücke auf dem Stoff. Privatverkauf, keine Garantie oder Rücknahme. Mängel: deutliche Abdrücke von entfernten Applikationen oder Etiketten, kein vollständiges Kleidungsstück erkennbar.",
    "hashtags": [
-    "Hose",
-    "dunkelblau",
-    "Baumwolle",
-    "Secondhand"
+    "stoff",
+    "basteln",
+    "nähbedarf"
    ]
   },
   "tips": [
-   "Vor dem Fotografieren glatt bügeln oder dämpfen.",
-   "Ein Foto vom Etikett erhöht die Chance auf einen besseren Preis.",
-   "Mit ähnlichen Kleidungsstücken zusammen einstellen, wenn du mehrere Teile hast."
+   "Fotografieren Sie das gesamte Kleidungsstück, falls vorhanden, um den Wert zu steigern.",
+   "Geben Sie an, ob es sich um ein größeres Stück Stoff handelt, das zum Nähen verwendet werden kann."
   ],
-  "search_query": "dunkelblaue Hose",
-  "note": "Die Marke ist auf dem Foto nicht erkennbar, daher nur eine vorsichtige Schätzung.",
-  "price_source": "table"
+  "search_query": "Stoffrest blau braun",
+  "note": "Da auf dem Foto kein vollständiges Kleidungsstück erkennbar ist, kann keine fundierte Einschätzung als Modeartikel erfolgen.",
+  "price_source": "model"
  }
 }

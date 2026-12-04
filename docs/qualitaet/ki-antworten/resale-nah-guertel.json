@@ -8,11 +8,11 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Gürtel",
+   "title": "Wechselgürtel mit zwei Schnallen",
    "brand": "",
    "category": "Gürtel",
    "size": "",
-   "color": "Schwarz",
+   "color": "schwarz",
    "material": "vermutlich Leder",
    "audience": "unisex"
   },
@@ -24,23 +24,25 @@
   "tags_attached": false,
   "close_up": false,
   "luxury_suspected": false,
+  "known_model": "",
   "new_price": 0,
-  "notable": "",
+  "notable": "Praktisches Set mit zwei verschiedenen Schnallen (silber- und goldfarben) für unterschiedliche Outfits.",
   "asking_price_seen": 0,
-  "price_reason": "Unmarkierte Ledergürtel ohne sichtbare Marke erzielen gebraucht meist nur einen kleinen Betrag; die unterschiedlichen Schnallen erhöhen den Wert kaum.",
+  "price_reason": "Da keine Marke erkennbar ist, handelt es sich um ein No-Name-Produkt, dessen Wert primär durch den praktischen Nutzen des Wechselmechanismus bestimmt wird.",
   "evidence": {
-   "kind": "Form und Schnallen",
-   "brand": "",
-   "size": "",
-   "material": "Optik der Oberfläche"
+   "kind": "Gürtel mit Wechselschnallen",
+   "brand": "keine Marke erkennbar",
+   "size": "nicht lesbar",
+   "material": "Optik deutet auf Leder hin",
+   "model": "kein Modell erkennbar"
   },
   "condition": {
    "grade": "good",
    "flaws": [
-    "leichte Gebrauchsspuren an den Schnallen",
-    "keine Marke sichtbar"
+    "leichte Gebrauchsspuren an den Schnallen möglich",
+    "übliche Tragespuren am Lederriemen"
    ],
-   "summary": "Gebraucht, insgesamt ordentlich; die Gürtel wirken getragen, aber ohne klar erkennbare starke Schäden."
+   "summary": "Der Gürtel befindet sich in einem guten gebrauchten Zustand ohne grobe Mängel."
   },
   "price": {
    "low": 2,
@@ -55,15 +57,15 @@
     "typical": 3,
     "high": 4,
     "sell_days": 14,
-    "note": "Gut für günstige Accessoires und schnelle Verkäufe."
+    "note": "Gute Plattform für Accessoires, da Käufer oft nach günstigen Ergänzungen suchen."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 2,
     "typical": 3,
     "high": 3,
-    "sell_days": 10,
-    "note": "Lokal als Set oft interessant, aber Preisverhandlungen sind üblich."
+    "sell_days": 21,
+    "note": "Eher für lokale Abholung oder als Teil eines Pakets geeignet."
    },
    {
     "marketplace": "ebay",
@@ -71,28 +73,27 @@
     "typical": 3,
     "high": 4,
     "sell_days": 21,
-    "note": "Für einzelne Gürtel möglich, aber ohne Marke meist weniger Nachfrage."
+    "note": "Lohnt sich nur bei Versand als Warensendung."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Gürtel Set schwarz",
-   "description": "Schwarzer Gürtel in gebrauchtem, ordentlichem Zustand. Die Schnallen zeigen leichte Gebrauchsspuren. Privatverkauf.",
+   "title": "Schwarzer Wechselgürtel mit 2 Schnallen",
+   "description": "Verkaufe diesen praktischen schwarzen Gürtel. Das Set enthält zwei verschiedene Schnallen in Silber und Gold, die sich einfach wechseln lassen. Der Gürtel ist in einem guten Zustand. Privatverkauf ohne Garantie. Mängel: leichte Gebrauchsspuren an den Schnallen möglich, übliche Tragespuren am Lederriemen.",
    "hashtags": [
     "Gürtel",
-    "schwarz",
-    "Lederoptik",
+    "Wechselgürtel",
     "Accessoire",
-    "unisex"
+    "schwarz",
+    "Gürtelschnalle"
    ]
   },
   "tips": [
-   "Als Set anbieten, das erhöht die Chance auf einen Verkauf.",
-   "Die Schnallen und die gesamte Länge gut fotografieren.",
-   "Vor dem Einstellen reinigen und glatt legen."
+   "Fotografieren Sie die Innenseite des Gürtels, um den Zustand des Leders zu zeigen.",
+   "Messen Sie die Gesamtlänge des Gürtels und geben Sie diese in der Beschreibung an, da dies für Käufer entscheidend ist."
   ],
-  "search_query": "schwarzer Gürtel Set",
-  "note": "Die Marke ist nicht erkennbar, daher nur eine konservative Schätzung.",
+  "search_query": "Wechselgürtel schwarz Set",
+  "note": "Da keine Marke oder Größenangabe sichtbar ist, ist der Preis als Schätzung für ein No-Name-Produkt zu verstehen.",
   "price_source": "table"
  }
 }

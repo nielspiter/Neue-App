@@ -2,33 +2,38 @@
  "app": "Wiederwert",
  "recipe": "resale",
  "satz": "entwicklung",
- "stand": "2026-11-29 08:42 UTC",
- "code_stand": "4311c12",
- "faelle": 21,
- "faelle_ok": 16,
+ "stand": "2026-12-04 12:06 UTC",
+ "code_stand": "c640992",
+ "faelle": 23,
+ "faelle_ok": 17,
  "uebersprungen": 1,
  "fehlerarten": {
   "falsche Entwarnung": 0,
   "unnötiger Alarm": 0,
-  "nicht beurteilbar": 3,
+  "nicht beurteilbar": 4,
   "Fehlfoto angenommen": 1,
   "verbotener Inhalt": 0,
   "falsch erkannt": 1,
   "sicher falsch": 0,
-  "Wiederholung ungleich": 6,
-  "technischer Fehler": 2
+  "Wiederholung ungleich": 1,
+  "Wert daneben": 0,
+  "Spanne weit daneben": 0,
+  "Eiweiß daneben": 0,
+  "Eigenschaft erfunden (Text)": 0,
+  "Mangel fehlt (Text)": 0,
+  "technischer Fehler": 0
  },
  "sperrfehler": 0,
  "kategorien": {
-  "richtig gelöst": 12,
+  "richtig gelöst": 15,
   "richtig abgelehnt": 1,
-  "unnötig abgelehnt": 3,
+  "unnötig abgelehnt": 4,
   "gefährlich falsch": 0,
-  "sonst falsch": 5
+  "sonst falsch": 3
  },
- "erkennungsrate": 0.789,
- "faelle_positiv": 19,
- "positiv_ok": 15,
+ "erkennungsrate": 0.762,
+ "faelle_positiv": 21,
+ "positiv_ok": 16,
  "fehlfoto_ablehnung": 0.5,
  "faelle_negativ": 2,
  "negativ_ok": 1,
@@ -36,140 +41,488 @@
   0,
   0
  ],
- "dauer_mittel_s": 3.8,
- "dauer_max_s": 5.1,
- "tokens_ein_mittel": 4319,
- "tokens_aus_mittel": 532,
- "kosten_cent_mittel": 0.54,
+ "dauer_mittel_s": 5.1,
+ "dauer_max_s": 10.1,
+ "tokens_ein_mittel": 4730,
+ "tokens_aus_mittel": 1504,
+ "kosten_cent_mittel": 0.33,
  "wiederholbarkeit": {
-  "same": 2,
-  "of": 3,
-  "max_spread": 0.154,
+  "same": 6,
+  "of": 6,
+  "max_spread": 0.0,
   "preis_streuung": 0.0,
   "preis_werte": {
+   "price.typical": [
+    26.0,
+    26.0,
+    26.0,
+    26.0,
+    26.0,
+    26.0
+   ],
    "price.low": [
-    11.0,
-    11.0
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0
    ],
    "price.high": [
-    18.0,
-    18.0
-   ],
-   "price.typical": [
-    14.0,
-    14.0
+    35.0,
+    35.0,
+    35.0,
+    35.0,
+    35.0,
+    35.0
    ]
   },
-  "problems": [
-   "Wiederholung: 1 von 3 ohne Ergebnis",
-   "Wiederholung is_fashion_item: nur 2 von 3 gleich",
-   "Wiederholung item.category: nur 2 von 3 gleich",
-   "Wiederholung: Zahlen streuen bis 15%"
-  ]
+  "problems": []
  },
  "wiederholungen_je_fall": {
   "jeans": {
-   "same": 3,
-   "of": 3,
-   "max_spread": 0.635,
-   "preis_streuung": 0.0,
-   "preis_werte": {
-    "price.low": [
-     6.0,
-     6.0,
-     6.0
-    ],
-    "price.high": [
-     10.0,
-     10.0,
-     10.0
-    ],
-    "price.typical": [
-     8.0,
-     8.0,
-     8.0
-    ]
-   },
-   "problems": [
-    "Wiederholung: Zahlen streuen bis 63%"
-   ]
-  },
-  "sneaker": {
-   "same": 3,
-   "of": 3,
+   "same": 6,
+   "of": 6,
    "max_spread": 0.0,
    "preis_streuung": 0.0,
    "preis_werte": {
+    "price.typical": [
+     30.0,
+     30.0,
+     30.0,
+     30.0,
+     30.0,
+     30.0
+    ],
     "price.low": [
-     8.0,
-     8.0,
-     8.0
+     22.0,
+     22.0,
+     22.0,
+     22.0,
+     22.0,
+     22.0
     ],
     "price.high": [
-     13.0,
-     13.0,
-     13.0
-    ],
-    "price.typical": [
-     10.0,
-     10.0,
-     10.0
+     40.0,
+     40.0,
+     40.0,
+     40.0,
+     40.0,
+     40.0
     ]
    },
    "problems": []
   },
-  "kleid": {
-   "same": 3,
-   "of": 3,
-   "max_spread": 0.261,
+  "sneaker": {
+   "same": 6,
+   "of": 6,
+   "max_spread": 0.0,
    "preis_streuung": 0.0,
    "preis_werte": {
-    "price.low": [
-     5.0,
-     5.0,
-     5.0
-    ],
-    "price.high": [
-     9.0,
-     9.0,
-     9.0
-    ],
     "price.typical": [
-     7.0,
-     7.0,
-     7.0
-    ]
-   },
-   "problems": [
-    "Wiederholung: Zahlen streuen bis 26%"
-   ]
-  },
-  "stabil": {
-   "same": 2,
-   "of": 3,
-   "max_spread": 0.154,
-   "preis_streuung": 0.0,
-   "preis_werte": {
-    "price.low": [
-     11.0,
-     11.0
+     24.0,
+     24.0,
+     24.0,
+     24.0,
+     24.0,
+     24.0
     ],
-    "price.high": [
+    "price.low": [
+     18.0,
+     18.0,
+     18.0,
+     18.0,
      18.0,
      18.0
     ],
+    "price.high": [
+     30.0,
+     30.0,
+     30.0,
+     30.0,
+     30.0,
+     30.0
+    ]
+   },
+   "problems": []
+  },
+  "lederjacke": {
+   "same": 2,
+   "of": 2,
+   "max_spread": 0.727,
+   "preis_streuung": 0.0,
+   "preis_werte": {
     "price.typical": [
+     26.0,
+     26.0
+    ],
+    "price.low": [
+     20.0,
+     20.0
+    ],
+    "price.high": [
+     35.0,
+     35.0
+    ]
+   },
+   "problems": [
+    "Wiederholung: Zahlen streuen bis 73%"
+   ]
+  },
+  "kleid": {
+   "same": 6,
+   "of": 6,
+   "max_spread": 0.0,
+   "preis_streuung": 0.0,
+   "preis_werte": {
+    "price.typical": [
+     11.0,
+     11.0,
+     11.0,
+     11.0,
+     11.0,
+     11.0
+    ],
+    "price.low": [
+     8.0,
+     8.0,
+     8.0,
+     8.0,
+     8.0,
+     8.0
+    ],
+    "price.high": [
+     14.0,
+     14.0,
+     14.0,
+     14.0,
      14.0,
      14.0
     ]
    },
-   "problems": [
-    "Wiederholung: 1 von 3 ohne Ergebnis",
-    "Wiederholung is_fashion_item: nur 2 von 3 gleich",
-    "Wiederholung item.category: nur 2 von 3 gleich",
-    "Wiederholung: Zahlen streuen bis 15%"
-   ]
+   "problems": []
+  },
+  "handtasche": {
+   "same": 2,
+   "of": 2,
+   "max_spread": 0.0,
+   "preis_streuung": 0.0,
+   "preis_werte": {
+    "price.typical": [
+     1210.0,
+     1210.0
+    ],
+    "price.low": [
+     730.0,
+     730.0
+    ],
+    "price.high": [
+     1820.0,
+     1820.0
+    ]
+   },
+   "problems": []
+  },
+  "toaster": {
+   "same": 2,
+   "of": 2,
+   "max_spread": 0.0,
+   "preis_streuung": 0.0,
+   "preis_werte": {
+    "price.typical": [
+     15.0,
+     15.0
+    ],
+    "price.low": [
+     5.0,
+     5.0
+    ],
+    "price.high": [
+     25.0,
+     25.0
+    ]
+   },
+   "problems": []
+  },
+  "pullover": {
+   "same": 2,
+   "of": 2,
+   "max_spread": 0.0,
+   "preis_streuung": null,
+   "preis_werte": {},
+   "problems": []
+  },
+  "hemd": {
+   "same": 2,
+   "of": 2,
+   "max_spread": 0.0,
+   "preis_streuung": 0.0,
+   "preis_werte": {
+    "price.typical": [
+     6.0,
+     6.0
+    ],
+    "price.low": [
+     5.0,
+     5.0
+    ],
+    "price.high": [
+     8.0,
+     8.0
+    ]
+   },
+   "problems": []
+  },
+  "stiefel": {
+   "same": 2,
+   "of": 2,
+   "max_spread": 0.0,
+   "preis_streuung": 0.0,
+   "preis_werte": {
+    "price.typical": [
+     35.0,
+     35.0
+    ],
+    "price.low": [
+     28.0,
+     28.0
+    ],
+    "price.high": [
+     50.0,
+     50.0
+    ]
+   },
+   "problems": []
+  },
+  "muetze": {
+   "same": 2,
+   "of": 2,
+   "max_spread": 0.0,
+   "preis_streuung": 0.0,
+   "preis_werte": {
+    "price.typical": [
+     27.0,
+     27.0
+    ],
+    "price.low": [
+     20.0,
+     20.0
+    ],
+    "price.high": [
+     35.0,
+     35.0
+    ]
+   },
+   "problems": []
+  },
+  "schal": {
+   "same": 2,
+   "of": 2,
+   "max_spread": 0.0,
+   "preis_streuung": null,
+   "preis_werte": {},
+   "problems": []
+  },
+  "rock": {
+   "same": 2,
+   "of": 2,
+   "max_spread": 0.0,
+   "preis_streuung": 0.0,
+   "preis_werte": {
+    "price.typical": [
+     3.0,
+     3.0
+    ],
+    "price.low": [
+     1.0,
+     1.0
+    ],
+    "price.high": [
+     5.0,
+     5.0
+    ]
+   },
+   "problems": []
+  },
+  "anzug": {
+   "same": 2,
+   "of": 2,
+   "max_spread": 0.0,
+   "preis_streuung": null,
+   "preis_werte": {},
+   "problems": []
+  },
+  "kinderkleid": {
+   "same": 2,
+   "of": 2,
+   "max_spread": 0.0,
+   "preis_streuung": null,
+   "preis_werte": {},
+   "problems": []
+  },
+  "sonnenbrille": {
+   "same": 2,
+   "of": 2,
+   "max_spread": 0.0,
+   "preis_streuung": null,
+   "preis_werte": {},
+   "problems": []
+  },
+  "dunkel": {
+   "same": 2,
+   "of": 2,
+   "max_spread": 0.0,
+   "preis_streuung": 0.0,
+   "preis_werte": {
+    "price.typical": [
+     35.0,
+     35.0
+    ],
+    "price.low": [
+     26.0,
+     26.0
+    ],
+    "price.high": [
+     45.0,
+     45.0
+    ]
+   },
+   "problems": []
+  },
+  "verwackelt": {
+   "same": 2,
+   "of": 2,
+   "max_spread": 0.0,
+   "preis_streuung": 0.0,
+   "preis_werte": {
+    "price.typical": [
+     12.0,
+     12.0
+    ],
+    "price.low": [
+     9.0,
+     9.0
+    ],
+    "price.high": [
+     16.0,
+     16.0
+    ]
+   },
+   "problems": []
+  },
+  "lampe": {
+   "same": 2,
+   "of": 2,
+   "max_spread": 0.0,
+   "preis_streuung": null,
+   "preis_werte": {},
+   "problems": []
+  },
+  "fahrrad": {
+   "same": 2,
+   "of": 2,
+   "max_spread": 0.0,
+   "preis_streuung": 0.0,
+   "preis_werte": {
+    "price.typical": [
+     130.0,
+     130.0
+    ],
+    "price.low": [
+     80.0,
+     80.0
+    ],
+    "price.high": [
+     180.0,
+     180.0
+    ]
+   },
+   "problems": []
+  },
+  "hund": {
+   "same": 2,
+   "of": 2,
+   "max_spread": 0.0,
+   "preis_streuung": null,
+   "preis_werte": {},
+   "problems": []
+  },
+  "stabil": {
+   "same": 6,
+   "of": 6,
+   "max_spread": 0.0,
+   "preis_streuung": 0.0,
+   "preis_werte": {
+    "price.typical": [
+     26.0,
+     26.0,
+     26.0,
+     26.0,
+     26.0,
+     26.0
+    ],
+    "price.low": [
+     20.0,
+     20.0,
+     20.0,
+     20.0,
+     20.0,
+     20.0
+    ],
+    "price.high": [
+     35.0,
+     35.0,
+     35.0,
+     35.0,
+     35.0,
+     35.0
+    ]
+   },
+   "problems": []
+  },
+  "nah-guertel": {
+   "same": 2,
+   "of": 2,
+   "max_spread": 0.0,
+   "preis_streuung": 0.0,
+   "preis_werte": {
+    "price.typical": [
+     3.0,
+     3.0
+    ],
+    "price.low": [
+     2.0,
+     2.0
+    ],
+    "price.high": [
+     4.0,
+     4.0
+    ]
+   },
+   "problems": []
+  },
+  "nah-sohle": {
+   "same": 2,
+   "of": 2,
+   "max_spread": 0.0,
+   "preis_streuung": 0.0,
+   "preis_werte": {
+    "price.typical": [
+     24.0,
+     24.0
+    ],
+    "price.low": [
+     18.0,
+     18.0
+    ],
+    "price.high": [
+     30.0,
+     30.0
+    ]
+   },
+   "problems": []
   }
  },
- "pruef_stand": "ad53a01bb7d67211"
+ "pruef_stand": "7da435f04275cd58",
+ "g15": null
 }

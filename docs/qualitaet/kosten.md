@@ -91,3 +91,4 @@
 | 2026-12-03 08:42 UTC | Konzept-Gegenlesen | 1 | 0.08 $ |
 | 2026-12-03 08:44 UTC | Konzept-Gegenlesen | 1 | 0.09 $ |
 | 2026-12-04 11:51 | Teller gainplate gainplate@8h, google-gemini-3-flash-preview (claude/project-thread-3eas0q) | 7 | 0.08 € |
+| 2026-12-04 12:06 | Testfotos entwicklung (claude/project-thread-3eas0q) | 62 | 0.20 € |

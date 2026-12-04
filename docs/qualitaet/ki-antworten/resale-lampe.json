@@ -8,12 +8,12 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Deckenleuchte",
+   "title": "Lampe Defekte Deckenleuchte",
    "brand": "",
-   "category": "Deckenleuchte",
+   "category": "Lampe",
    "size": "",
    "color": "weiß",
-   "material": "vermutlich Glas und Metall",
+   "material": "Glas, Metall",
    "audience": "unknown"
   },
   "brand_confidence": "low",
@@ -24,29 +24,31 @@
   "tags_attached": false,
   "close_up": false,
   "luxury_suspected": false,
+  "known_model": "",
   "new_price": 0,
-  "notable": "",
+  "notable": "Der Artikel ist vollständig zerstört und nicht mehr funktionsfähig.",
   "asking_price_seen": 0,
-  "price_reason": "Die Deckenleuchte ist stark beschädigt; der Schirm ist zerbrochen und damit nur noch als Ersatzteil interessant.",
+  "price_reason": "Da die Lampe komplett zerbrochen ist, hat sie keinen Marktwert mehr und ist nicht verkäuflich.",
   "evidence": {
-   "kind": "Form und Lampenfassung",
-   "brand": "",
-   "size": "",
-   "material": "Optik der Scherben und Fassung"
+   "kind": "Scherben einer Lampe",
+   "brand": "nicht erkennbar",
+   "size": "nicht bestimmbar",
+   "material": "Glas und Metall sichtbar",
+   "model": "nicht erkennbar"
   },
   "condition": {
    "grade": "poor",
    "flaws": [
-    "Glasschirm komplett zerbrochen",
-    "viele Scherben",
-    "Gehäuse/Fassung sichtbar beschädigt"
+    "komplett zerbrochen",
+    "Glasbruch",
+    "nicht funktionsfähig"
    ],
-   "summary": "Stark beschädigt; Funktion wurde vom Foto nicht getestet und sollte nicht als funktionsfähig angeboten werden."
+   "summary": "Der Artikel ist ein Totalschaden und nicht mehr zu verwenden."
   },
   "price": {
    "low": 0,
    "typical": 0,
-   "high": 5,
+   "high": 0,
    "currency": "EUR"
   },
   "markets": [
@@ -55,45 +57,42 @@
     "low": 0,
     "typical": 0,
     "high": 0,
-    "sell_days": 999,
-    "note": "Für Modeartikel ungeeignet; als Deko-/Ersatzteil kaum Nachfrage."
+    "sell_days": 0,
+    "note": "Nicht verkäuflich."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 0,
     "typical": 0,
-    "high": 5,
-    "sell_days": 30,
-    "note": "Am ehesten lokal als defekt oder für Ersatzteile."
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht verkäuflich."
    },
    {
     "marketplace": "ebay",
     "low": 0,
-    "typical": 5,
-    "high": 10,
-    "sell_days": 45,
-    "note": "Nur als defekt/Ersatzteil interessant, Versand wegen Bruchgefahr schwierig."
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht verkäuflich."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Deckenleuchte defekt, Glas zerbrochen",
-   "description": "Deckenleuchte mit stark beschädigtem Glasschirm. Viele Scherben und sichtbare Bruchstellen, daher nur als defekt oder für Ersatzteile geeignet. Funktion wurde vom Foto nicht getestet. Privatverkauf.",
+   "title": "Defekte Lampe (Scherben)",
+   "description": "Dies ist eine defekte Lampe, die beim Herunterfallen zerbrochen ist. Sie ist nicht mehr funktionsfähig und wird als defekt abgegeben. Privatverkauf. Mängel: Glasbruch.",
    "hashtags": [
-    "deckenleuchte",
-    "lampe",
     "defekt",
-    "ersatzteile",
-    "glasbruch"
+    "schrott",
+    "entsorgung"
    ]
   },
   "tips": [
-   "Scherben sicher entfernen und nur die verwertbaren Teile separat fotografieren.",
-   "Falls vorhanden, Hersteller- oder Typenschild zeigen.",
-   "Als Ersatzteilspender statt als komplette Lampe einstellen."
+   "Entsorgen Sie den Artikel fachgerecht im Glas- und Elektroschrott.",
+   "Versuchen Sie nicht, diesen Artikel zu verkaufen."
   ],
-  "search_query": "Deckenleuchte defekt",
-  "note": "Nur als defektes Ersatzteilobjekt sinnvoll; Funktion nicht geprüft.",
-  "price_source": "model"
+  "search_query": "",
+  "note": "Der Artikel ist zerstört und hat keinen Wiederverkaufswert.",
+  "price_source": "unclear"
  }
 }

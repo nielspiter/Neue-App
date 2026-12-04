@@ -8,91 +8,93 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Lederschuhe",
-   "brand": "",
-   "category": "Stiefelette",
+   "title": "Steve Madden Stiefel Schnürstiefel",
+   "brand": "Steve Madden",
+   "category": "Stiefel",
    "size": "",
-   "color": "Schwarz",
+   "color": "dunkelbraun",
    "material": "vermutlich Leder",
    "audience": "men"
   },
-  "brand_confidence": "low",
+  "brand_confidence": "high",
   "item_group": "boots",
-  "price_class": "no_name",
-  "brand_clues": [],
+  "price_class": "mid",
+  "brand_clues": [
+   "Prägung auf den Ösen"
+  ],
   "material_basis": "visual",
   "tags_attached": false,
   "close_up": false,
   "luxury_suspected": false,
-  "new_price": 0,
+  "known_model": "",
+  "new_price": 130,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Unmarkierte schwarze Schnür-Stiefeletten aus vermutlich Leder; der sichtbare Zustand ist gut, aber ohne Marke bleibt der Wiederverkaufswert begrenzt.",
+  "price_reason": "Steve Madden Stiefel sind solide Mid-Range-Schuhe; der Zustand sieht gut aus, was einen fairen Wiederverkaufspreis ermöglicht.",
   "evidence": {
-   "kind": "Form und Schnürung",
-   "brand": "",
-   "size": "",
-   "material": "Oberfläche und Glanz"
+   "kind": "Form und Design der Stiefel",
+   "brand": "Prägung auf den Ösen",
+   "size": "nicht sichtbar",
+   "material": "Optik deutet auf Leder hin",
+   "model": "nicht erkennbar"
   },
   "condition": {
    "grade": "good",
    "flaws": [
-    "leichte Knickfalten im Vorderfußbereich",
-    "leichte Gebrauchsspuren an der Oberfläche"
+    "leichte Tragespuren am Leder",
+    "übliche Abnutzung an der Sohle"
    ],
-   "summary": "In gutem gebrauchten Zustand mit sichtbaren Knickfalten und leichten Tragespuren."
+   "summary": "Die Stiefel befinden sich in einem guten getragenen Zustand mit normalen Gebrauchsspuren am Obermaterial und an der Sohle."
   },
   "price": {
-   "low": 9,
-   "typical": 12,
-   "high": 16,
+   "low": 28,
+   "typical": 35,
+   "high": 50,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 9,
-    "typical": 12,
-    "high": 16,
+    "low": 28,
+    "typical": 35,
+    "high": 50,
     "sell_days": 21,
-    "note": "Gut für Modeartikel, aber ohne Marke eher mittleres Preisniveau."
+    "note": "Gute Plattform für modische Markenschuhe."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 8,
-    "typical": 10,
-    "high": 13,
-    "sell_days": 14,
-    "note": "Lokale Abholung und Verhandlung drücken den Preis oft etwas."
+    "low": 24,
+    "typical": 30,
+    "high": 40,
+    "sell_days": 30,
+    "note": "Lokale Käufer suchen oft nach robusten Stiefeln."
    },
    {
     "marketplace": "ebay",
-    "low": 9,
-    "typical": 11,
-    "high": 15,
+    "low": 26,
+    "typical": 35,
+    "high": 45,
     "sell_days": 28,
-    "note": "Für unmarkierte Stiefeletten okay, aber die Reichweite ist geringer als bei Markenware."
+    "note": "Geeignet, wenn die Stiefel gut gepflegt sind."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Schwarze Schnür-Stiefeletten 42",
-   "description": "Schwarze Schnür-Stiefeletten in gutem gebrauchten Zustand. Die Schuhe zeigen leichte Knickfalten und normale Tragespuren an der Oberfläche. Privatverkauf.",
+   "title": "Steve Madden Stiefel Schnürstiefel Herren",
+   "description": "Verkaufe diese schicken Schnürstiefel von Steve Madden. Der Zustand ist gut mit normalen Tragespuren. Ein toller Begleiter für den Alltag. Privatverkauf. Mängel: leichte Tragespuren am Leder, übliche Abnutzung an der Sohle.",
    "hashtags": [
-    "Stiefeletten",
-    "Schuhe",
-    "schwarz",
-    "Lederoptik",
-    "Herren"
+    "stevemadden",
+    "stiefel",
+    "herrenschuhe",
+    "boots"
    ]
   },
   "tips": [
-   "Sohle und Innenfutter zusätzlich fotografieren.",
-   "Die Schuhe gründlich reinigen und die Schnürsenkel ordentlich binden.",
-   "Mit genauer Größe und mehr Detailfotos verkaufen."
+   "Reinigen Sie das Leder und tragen Sie eine passende Schuhcreme auf, um den Glanz zu verbessern.",
+   "Fotografieren Sie die Sohle und das Innenetikett mit der Größenangabe, um Käuferfragen zu vermeiden."
   ],
-  "search_query": "schwarze Schnür Stiefeletten",
-  "note": "Marke und Größe sind auf dem Foto nicht erkennbar.",
+  "search_query": "Steve Madden Stiefel Herren",
+  "note": "Die Materialangabe basiert auf der Optik, da kein Etikett sichtbar ist.",
   "price_source": "table"
  }
 }

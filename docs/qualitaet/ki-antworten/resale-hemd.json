@@ -8,12 +8,12 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Hemdbluse",
+   "title": "Vintage Frackhemd antik",
    "brand": "",
-   "category": "Hemdbluse",
+   "category": "Hemd",
    "size": "",
-   "color": "Creme",
-   "material": "vermutlich Baumwolle",
+   "color": "Weiß",
+   "material": "vermutlich Baumwolle oder Leinen",
    "audience": "men"
   },
   "brand_confidence": "low",
@@ -24,76 +24,77 @@
   "tags_attached": false,
   "close_up": false,
   "luxury_suspected": false,
+  "known_model": "",
   "new_price": 0,
-  "notable": "",
+  "notable": "Historisches Frackhemd, vermutlich aus dem frühen 20. Jahrhundert oder älter.",
   "asking_price_seen": 0,
-  "price_reason": "Eine schlichte Hemdbluse ohne erkennbare Marke hat gebraucht nur einen geringen Wert; die sichtbaren Knitter und leichten Flecken drücken den Preis zusätzlich.",
+  "price_reason": "Antike Kleidungsstücke sind Nischenprodukte; der Zustand mit Flecken mindert den Wert für Sammler, macht es aber interessant für Kostümbildner.",
   "evidence": {
-   "kind": "Form und Knopfleiste",
-   "brand": "",
-   "size": "",
-   "material": "Optik des Stoffes"
+   "kind": "Schnitt und Design (Brustlatz, Stehkragen) typisch für historische Herrenhemden.",
+   "brand": "Kein Markenhinweis sichtbar.",
+   "size": "Keine Größenangabe sichtbar.",
+   "material": "Optik deutet auf Naturfaser hin.",
+   "model": ""
   },
   "condition": {
    "grade": "fair",
    "flaws": [
-    "starke Knitterfalten",
-    "sichtbare Flecken/Verfärbungen vorne",
-    "leichte Gebrauchsspuren an den Ärmeln"
+    "Vergilbungen",
+    "Flecken",
+    "Altersspuren"
    ],
-   "summary": "Gebrauchtzustand mit deutlichen Knitterfalten und sichtbaren Flecken; keine Etiketten erkennbar."
+   "summary": "Das Hemd weist deutliche altersbedingte Vergilbungen und Flecken auf."
   },
   "price": {
-   "low": 3,
-   "typical": 4,
-   "high": 5,
+   "low": 5,
+   "typical": 6,
+   "high": 8,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 3,
-    "typical": 4,
-    "high": 5,
-    "sell_days": 21,
-    "note": "Für günstige Kleidung gut geeignet, wenn die Flecken ehrlich gezeigt werden."
+    "low": 5,
+    "typical": 6,
+    "high": 8,
+    "sell_days": 30,
+    "note": "Eher ungeeignet für antike Stücke, eher für moderne Mode."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 2,
-    "typical": 3,
-    "high": 4,
-    "sell_days": 14,
-    "note": "Lokal eher als günstiges Einzelteil oder im Paket verkäuflich."
+    "low": 4,
+    "typical": 5,
+    "high": 7,
+    "sell_days": 21,
+    "note": "Gut für lokale Abholung oder Kostümkäufer."
    },
    {
     "marketplace": "ebay",
-    "low": 3,
-    "typical": 4,
-    "high": 5,
-    "sell_days": 30,
-    "note": "Ohne Marke und mit Flecken meist nur mit Geduld verkäuflich."
+    "low": 4,
+    "typical": 6,
+    "high": 7,
+    "sell_days": 14,
+    "note": "Bester Markt für Vintage- und Sammlerstücke."
    }
   ],
-  "best_market": "vinted",
+  "best_market": "ebay",
   "listing": {
-   "title": "Hemdbluse creme, langarm",
-   "description": "Schlichte Hemdbluse in Creme mit langen Ärmeln. Der Zustand ist gebraucht mit deutlichen Knitterfalten und sichtbaren Flecken/Verfärbungen vorne. Privatverkauf.",
+   "title": "Vintage Frackhemd antik weißes Hemd historisch",
+   "description": "Verkaufe dieses antike oder sehr alte Vintage-Frackhemd. Es hat einen klassischen Stehkragen und einen Brustlatz. Das Hemd weist altersbedingte Vergilbungen und Flecken auf, was den historischen Charme unterstreicht. Ideal für Sammler, Theater oder Kostüme. Privatverkauf. Mängel: Altersspuren.",
    "hashtags": [
-    "Hemdbluse",
-    "Langarm",
-    "Creme",
-    "Vintage",
-    "gebraucht"
+    "vintagehemd",
+    "frackhemd",
+    "antik",
+    "historisch",
+    "kostüm"
    ]
   },
   "tips": [
-   "Vor dem Einstellen waschen und gut bügeln.",
-   "Flecken in Nahaufnahme ehrlich zeigen.",
-   "Als günstiges Einzelteil oder im Paket anbieten."
+   "Genaue Maße (Schulterbreite, Ärmellänge) angeben.",
+   "Als Kostüm- oder Sammlerstück bewerben."
   ],
-  "search_query": "Hemdbluse creme",
-  "note": "Marke und Größe sind auf dem Foto nicht erkennbar.",
+  "search_query": "Vintage frackhemd antik",
+  "note": "Der Wert ist schwer zu bestimmen, da es sich um ein antikes Stück handelt; der Zustand ist für Sammler entscheidend.",
   "price_source": "table"
  }
 }

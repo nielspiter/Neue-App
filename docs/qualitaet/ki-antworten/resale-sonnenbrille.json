@@ -8,90 +8,80 @@
  "antwort": {
   "is_fashion_item": false,
   "item": {
-   "title": "Arbeitsoverall",
+   "title": "",
    "brand": "",
-   "category": "Arbeitskleidung",
+   "category": "",
    "size": "",
-   "color": "dunkelgrau",
-   "material": "vermutlich Mischgewebe",
+   "color": "",
+   "material": "",
    "audience": "unknown"
   },
   "brand_confidence": "low",
   "item_group": "other",
   "price_class": "no_name",
   "brand_clues": [],
-  "material_basis": "visual",
+  "material_basis": "unknown",
   "tags_attached": false,
   "close_up": false,
   "luxury_suspected": false,
+  "known_model": "",
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Ein gebrauchter Arbeitsoverall ohne erkennbare Marke erzielt meist nur einen niedrigen Second-Hand-Preis; sichtbare Gebrauchsspuren drücken den Wert zusätzlich.",
+  "price_reason": "",
   "evidence": {
-   "kind": "Form und Einsatz als Schutzkleidung",
+   "kind": "",
    "brand": "",
    "size": "",
-   "material": "Optik des Stoffes"
+   "material": "",
+   "model": ""
   },
   "condition": {
    "grade": "good",
-   "flaws": [
-    "sichtbare Gebrauchsspuren",
-    "verschmutzt/abgenutzt"
-   ],
-   "summary": "Gebraucht mit deutlichen Gebrauchsspuren; die Funktion wurde aus dem Foto nicht getestet."
+   "flaws": [],
+   "summary": "Das Foto zeigt eine Person bei der Arbeit, keinen verkaufbaren Gegenstand."
   },
   "price": {
-   "low": 10,
-   "typical": 18,
-   "high": 25,
+   "low": 0,
+   "typical": 0,
+   "high": 0,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 10,
-    "typical": 15,
-    "high": 20,
-    "sell_days": 30,
-    "note": "Für Arbeitskleidung eher weniger passend, aber mit guter Beschreibung noch möglich."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein verkaufbarer Artikel."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 10,
-    "typical": 18,
-    "high": 25,
-    "sell_days": 14,
-    "note": "Lokale Abholung und günstige Arbeitskleidung passen hier am besten."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein verkaufbarer Artikel."
    },
    {
     "marketplace": "ebay",
-    "low": 12,
-    "typical": 20,
-    "high": 28,
-    "sell_days": 25,
-    "note": "Bundesweite Reichweite hilft, wenn jemand gezielt Arbeitskleidung sucht."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein verkaufbarer Artikel."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Arbeitsoverall dunkelgrau",
-   "description": "Gebrauchter Arbeitsoverall in dunkler Farbe. Der Zustand ist gebraucht mit sichtbaren Gebrauchsspuren und Verschmutzungen. Funktion wurde nicht getestet. Privatverkauf.",
-   "hashtags": [
-    "Arbeitsoverall",
-    "Arbeitskleidung",
-    "Overall",
-    "Schutzkleidung"
-   ]
+   "title": "",
+   "description": "",
+   "hashtags": []
   },
-  "tips": [
-   "Vor dem Fotografieren reinigen und gut auslüften.",
-   "Etikett und Größenangabe separat fotografieren.",
-   "Als günstige Arbeitskleidung auf Kleinanzeigen einstellen."
-  ],
-  "search_query": "Arbeitsoverall gebraucht",
-  "note": "",
+  "tips": [],
+  "search_query": "",
+  "note": "Das Foto zeigt eine Person bei der Arbeit in einer Werkstatt. Es ist kein spezifischer, verkaufbarer Gegenstand als Hauptmotiv erkennbar.",
   "price_source": "unclear"
  }
 }

@@ -8,12 +8,12 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Weiße Sneaker",
+   "title": "Weiße Sneaker mit schwarzem Detail",
    "brand": "",
    "category": "Sneaker",
    "size": "",
-   "color": "weiß",
-   "material": "vermutlich Synthetik",
+   "color": "Weiß/Schwarz",
+   "material": "vermutlich Kunstleder",
    "audience": "unisex"
   },
   "brand_confidence": "low",
@@ -24,74 +24,76 @@
   "tags_attached": false,
   "close_up": false,
   "luxury_suspected": false,
+  "known_model": "",
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "No-Name-Sneaker in gutem, aber nicht neuwertigem Zustand; solche Modelle erzielen gebraucht meist nur einen niedrigen zweistelligen Betrag.",
+  "price_reason": "Es handelt sich um ein No-Name-Modell ohne erkennbare Marke, was den Wiederverkaufswert stark begrenzt.",
   "evidence": {
-   "kind": "Form und Schnürung",
-   "brand": "",
-   "size": "",
-   "material": "optischer Eindruck"
+   "kind": "Form und Design der Schuhe",
+   "brand": "Kein Logo oder Markenhinweis sichtbar",
+   "size": "Nicht erkennbar",
+   "material": "Optik deutet auf Kunstleder hin",
+   "model": "Kein Modellname erkennbar"
   },
   "condition": {
    "grade": "good",
    "flaws": [
-    "leichte Gebrauchsspuren an den Sohlen",
-    "leichte Verschmutzungen am Obermaterial"
+    "leichte Gehfalten im Vorderfußbereich",
+    "Schnürsenkel wirken leicht abgenutzt",
+    "allgemeine Tragespuren"
    ],
-   "summary": "Gebrauchter Zustand mit sichtbaren, aber eher leichten Tragespuren."
+   "summary": "Die Schuhe sind in einem guten getragenen Zustand mit den üblichen Gebrauchsspuren."
   },
   "price": {
-   "low": 8,
-   "typical": 10,
-   "high": 13,
+   "low": 18,
+   "typical": 24,
+   "high": 30,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 8,
-    "typical": 10,
-    "high": 13,
-    "sell_days": 14,
-    "note": "Passt gut zu günstigen Sneakern und erreicht dort viele Käufer."
+    "low": 18,
+    "typical": 24,
+    "high": 30,
+    "sell_days": 21,
+    "note": "Vinted ist gut für günstige No-Name-Schuhe."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 6,
-    "typical": 9,
-    "high": 11,
-    "sell_days": 10,
-    "note": "Lokal oft schneller verkäuflich, aber meist mit etwas mehr Verhandlung."
+    "low": 15,
+    "typical": 20,
+    "high": 27,
+    "sell_days": 30,
+    "note": "Hier eher für Selbstabholer oder als Teil eines Pakets."
    },
    {
     "marketplace": "ebay",
-    "low": 7,
-    "typical": 10,
-    "high": 12,
-    "sell_days": 21,
-    "note": "Funktioniert, ist aber bei No-Name-Sneakern meist weniger stark als Vinted."
+    "low": 17,
+    "typical": 23,
+    "high": 30,
+    "sell_days": 30,
+    "note": "Eher geringe Nachfrage für No-Name-Schuhe."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Weiße Sneaker Gr. ",
-   "description": "Weiße Sneaker in gebrauchtem Zustand. Das Obermaterial zeigt leichte Verschmutzungen und die Sohlen normale Gebrauchsspuren. Privatverkauf.",
+   "title": "Weiße Sneaker mit schwarzem Detail",
+   "description": "Verkaufe diese schlichten weißen Sneaker mit schwarzem Detail an der Ferse. Die Schuhe wurden getragen und weisen die üblichen Gebrauchsspuren wie Gehfalten auf. Sie sind bequem und vielseitig kombinierbar. Privatverkauf ohne Garantie oder Rücknahme. Mängel: leichte Gehfalten im Vorderfußbereich, Schnürsenkel wirken leicht abgenutzt, allgemeine Tragespuren.",
    "hashtags": [
-    "Sneaker",
-    "weiß",
-    "Schuhe",
-    "unisex"
+    "sneaker",
+    "weißesneaker",
+    "schuhe",
+    "minimalistisch"
    ]
   },
   "tips": [
-   "Vor dem Einstellen gründlich reinigen und die Schnürsenkel glätten.",
-   "Ein Foto von der Sohle und dem Innenfutter ergänzt den Zustand ehrlich.",
-   "Als günstiges Paar einstellen, damit sie schneller verkauft werden."
+   "Schuhe gründlich reinigen, besonders die Sohlenränder.",
+   "Schnürsenkel waschen oder ersetzen, das wirkt Wunder."
   ],
-  "search_query": "weiße Sneaker",
-  "note": "Marke und Größe sind auf dem Foto nicht erkennbar.",
+  "search_query": "Weiße sneaker schlicht",
+  "note": "Da keine Marke erkennbar ist, ist der Wert sehr niedrig angesetzt.",
   "price_source": "table"
  }
 }

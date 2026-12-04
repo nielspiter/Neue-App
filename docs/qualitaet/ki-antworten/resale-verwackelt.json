@@ -12,83 +12,86 @@
    "brand": "",
    "category": "Jeans",
    "size": "",
-   "color": "Blau",
-   "material": "",
+   "color": "blau",
+   "material": "vermutlich Baumwollmischung",
    "audience": "unknown"
   },
   "brand_confidence": "low",
   "item_group": "jeans_trousers",
   "price_class": "no_name",
   "brand_clues": [],
-  "material_basis": "unknown",
+  "material_basis": "visual",
   "tags_attached": false,
   "close_up": false,
   "luxury_suspected": false,
+  "known_model": "",
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Unmarkierte Jeans ohne erkennbare Marke; der starke Unschärfegrad lässt nur eine grobe Einordnung zu, daher eher niedriger Gebrauchtpreis.",
+  "price_reason": "Da die Marke und das Modell aufgrund der Unschärfe nicht erkennbar sind, ist der Wert als No-Name-Jeans einzustufen.",
   "evidence": {
-   "kind": "Form und Schnitt",
-   "brand": "",
-   "size": "",
-   "material": ""
+   "kind": "Jeans",
+   "brand": "nicht erkennbar",
+   "size": "nicht erkennbar",
+   "material": "nicht erkennbar",
+   "model": "nicht erkennbar"
   },
   "condition": {
    "grade": "good",
-   "flaws": [],
-   "summary": "Der Zustand wirkt insgesamt gebraucht, aber ohne klar erkennbare Schäden; wegen der Unschärfe nur eingeschränkt beurteilbar."
+   "flaws": [
+    "allgemeine Gebrauchsspuren möglich"
+   ],
+   "summary": "Der Zustand ist aufgrund der Bildqualität schwer zu beurteilen, daher wird von einem guten, getragenen Zustand ausgegangen."
   },
   "price": {
-   "low": 6,
-   "typical": 8,
-   "high": 10,
+   "low": 9,
+   "typical": 12,
+   "high": 16,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 6,
-    "typical": 8,
-    "high": 10,
-    "sell_days": 14,
-    "note": "Gut für günstige Jeans und schnelle Verkäufe an Privatkäufer."
+    "low": 9,
+    "typical": 12,
+    "high": 16,
+    "sell_days": 30,
+    "note": "Vinted ist gut für günstige Jeans geeignet."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 5,
-    "typical": 7,
-    "high": 9,
-    "sell_days": 10,
-    "note": "Lokal oft nur mit Verhandlung, dafür schnell abholbar."
+    "low": 8,
+    "typical": 10,
+    "high": 13,
+    "sell_days": 45,
+    "note": "Hier eher für Selbstabholer oder als Teil eines Pakets."
    },
    {
     "marketplace": "ebay",
-    "low": 6,
-    "typical": 8,
-    "high": 10,
-    "sell_days": 21,
-    "note": "Ohne Marke meist weniger stark, aber bundesweit sichtbar."
+    "low": 9,
+    "typical": 11,
+    "high": 15,
+    "sell_days": 30,
+    "note": "Eher für Markenware geeignet, hier weniger Erfolgsaussichten."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Jeans blau Gr. ",
-   "description": "Blaue Jeans in gebrauchtem Zustand. Die genaue Größe ist auf dem Foto nicht lesbar. Keine klar erkennbaren Schäden, der Zustand ist aber wegen der Bildunschärfe nur eingeschränkt beurteilbar. Privatverkauf.",
+   "title": "Blaue Jeans",
+   "description": "Verkaufe diese blaue Jeans. Sie ist in einem guten getragenen Zustand. Privatverkauf, daher keine Garantie oder Rücknahme. Mängel: allgemeine Gebrauchsspuren möglich.",
    "hashtags": [
-    "Jeans",
-    "blau",
-    "Denim",
-    "gebraucht"
+    "jeans",
+    "blauejeans",
+    "denim"
    ]
   },
   "tips": [
-   "Ein scharfes Foto vom Etikett erhöht die Chancen deutlich.",
-   "Die Jeans gewaschen und glatt fotografiert einstellen.",
-   "Maße ergänzen, wenn du sie nachmessen kannst."
+   "Mache scharfe Fotos von der Vorder- und Rückseite.",
+   "Fotografiere das Etikett mit der Größenangabe und dem Material.",
+   "Miss die Bundweite und die Innenbeinlänge aus, das hilft Käufern sehr."
   ],
-  "search_query": "blaue Jeans",
-  "note": "Das Foto ist stark unscharf, daher sind Marke, Größe und Material nicht sicher erkennbar.",
+  "search_query": "Blaue Jeans",
+  "note": "Das Foto ist zu unscharf, um Marke, Größe oder Details zu erkennen; der Wert ist daher nur eine grobe Schätzung für eine Standard-Jeans.",
   "price_source": "table"
  }
 }

@@ -9,13 +9,13 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Lederjacke",
+   "title": "Schwarze Jacke",
    "brand": "",
-   "category": "Lederjacke",
+   "category": "Jacke",
    "size": "",
-   "color": "Schwarz",
+   "color": "schwarz",
    "material": "vermutlich Leder",
-   "audience": "unknown"
+   "audience": "unisex"
   },
   "brand_confidence": "low",
   "item_group": "jacket_coat",
@@ -23,76 +23,79 @@
   "brand_clues": [],
   "material_basis": "visual",
   "tags_attached": false,
+  "close_up": false,
   "luxury_suspected": false,
+  "known_model": "",
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Eine schwarze Lederjacke ohne erkennbaren Brand erzielt gebraucht meist nur einen mittleren Preis; der sichtbare Zustand wirkt ordentlich, aber ohne Markenbonus.",
+  "price_reason": "Die Lederjacke zeigt deutliche Tragespuren und Abnutzungen, was den Wert mindert; da keine Marke erkennbar ist, ist der Preis niedrig angesetzt.",
   "evidence": {
-   "kind": "Form und Reißverschlüsse",
-   "brand": "",
-   "size": "",
-   "material": "Oberfläche und Narbung im Bild"
+   "kind": "Optik der Oberfläche und Reißverschlüsse",
+   "brand": "Kein Markenlogo oder Etikett sichtbar",
+   "size": "Kein Etikett sichtbar",
+   "material": "Struktur deutet auf Leder hin",
+   "model": ""
   },
   "condition": {
-   "grade": "good",
+   "grade": "fair",
    "flaws": [
-    "leichte Gebrauchsspuren an den Kanten",
-    "mögliche Knitter- und Tragespuren"
+    "deutliche Tragespuren",
+    "Abrieb an den Kanten",
+    "Leder ist stark geknickt"
    ],
-   "summary": "Insgesamt guter gebrauchter Zustand; keine großen Schäden erkennbar, aber sichtbare Tragespuren."
+   "summary": "Die Jacke ist stark getragen und weist deutliche Gebrauchsspuren auf, insbesondere Abrieb und Knicke im Leder."
   },
   "price": {
-   "low": 7,
-   "typical": 12,
-   "high": 18,
+   "low": 20,
+   "typical": 26,
+   "high": 35,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 7,
-    "typical": 12,
-    "high": 18,
-    "sell_days": 14,
-    "note": "Passt gut zu Modekäufern, die Lederjacken gezielt suchen."
+    "low": 20,
+    "typical": 26,
+    "high": 35,
+    "sell_days": 21,
+    "note": "Gut für gebrauchte Kleidung, aber ohne Marke eher schwierig."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 6,
-    "typical": 10,
-    "high": 15,
-    "sell_days": 21,
-    "note": "Lokal gut verkäuflich, oft mit etwas Verhandlungsspielraum."
+    "low": 17,
+    "typical": 22,
+    "high": 29,
+    "sell_days": 14,
+    "note": "Lokale Abholung ist hier oft einfacher für schwere Lederjacken."
    },
    {
     "marketplace": "ebay",
-    "low": 7,
-    "typical": 11,
-    "high": 17,
-    "sell_days": 28,
-    "note": "Bundesweit sinnvoll, wenn die Jacke sauber fotografiert und gut beschrieben ist."
+    "low": 19,
+    "typical": 25,
+    "high": 30,
+    "sell_days": 30,
+    "note": "Eher für Vintage-Liebhaber, wenn der Schnitt besonders ist."
    }
   ],
-  "best_market": "vinted",
+  "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Lederjacke schwarz",
-   "description": "Schwarze Lederjacke in gebrauchtem, gutem Zustand. Die Jacke zeigt normale Tragespuren und leichte Gebrauchsspuren an den Kanten. Keine großen Schäden erkennbar. Privatverkauf.",
+   "title": "Schwarze Jacke, Vintage Look",
+   "description": "Verkaufe diese schwarze Jacke. Sie hat einen schönen, getragenen Vintage-Look mit deutlichen Gebrauchsspuren, wie auf den Fotos zu sehen. Privatverkauf, keine Garantie oder Rücknahme. Mängel: Abrieb an den Kanten, Leder ist stark geknickt.",
    "hashtags": [
-    "lederjacke",
-    "schwarz",
-    "jacke",
     "vintage",
-    "gebraucht"
+    "schwarzejacke",
+    "secondhand"
    ]
   },
   "tips": [
-   "Die Jacke gründlich reinigen und glatt aufhängen.",
-   "Nahaufnahmen von Reißverschlüssen, Nähten und eventuellen Makeln ergänzen.",
-   "Im Herbst/Winter einstellen, dann ist die Nachfrage höher."
+   "Fotos vom gesamten Kleidungsstück machen",
+   "Maße (Schulterbreite, Länge) angeben",
+   "Innenfutter auf Risse prüfen"
   ],
-  "search_query": "Lederjacke schwarz",
-  "note": "Marke und Größe sind auf dem Foto nicht erkennbar."
+  "search_query": "Schwarze Jacke vintage",
+  "note": "Da keine Marke und Größe erkennbar sind, ist die Preisschätzung konservativ.",
+  "price_source": "table"
  },
  "fehler": null
 }

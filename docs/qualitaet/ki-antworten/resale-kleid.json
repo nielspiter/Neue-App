@@ -8,12 +8,12 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Ärmelloses Kleid",
+   "title": "Gelbes ärmelloses Kleid",
    "brand": "",
    "category": "Kleid",
    "size": "",
-   "color": "gelb",
-   "material": "vermutlich Baumwolle",
+   "color": "Gelb",
+   "material": "vermutlich Baumwoll- oder Leinenmischung",
    "audience": "women"
   },
   "brand_confidence": "low",
@@ -24,71 +24,73 @@
   "tags_attached": false,
   "close_up": false,
   "luxury_suspected": false,
+  "known_model": "",
   "new_price": 0,
-  "notable": "",
+  "notable": "Klassischer A-Linien-Schnitt im Retro-Stil.",
   "asking_price_seen": 0,
-  "price_reason": "Ein schlichtes ärmelloses Kleid ohne erkennbare Marke erzielt gebraucht meist nur einen kleinen Betrag; die gute Optik stützt den Preis etwas.",
+  "price_reason": "Da keine Marke erkennbar ist, orientiert sich der Preis am zeitlosen Schnitt und dem guten Zustand.",
   "evidence": {
-   "kind": "Form und Schnitt",
-   "brand": "",
-   "size": "",
-   "material": "Optik des Stoffes"
+   "kind": "Schnitt und Form des Kleides auf dem Foto.",
+   "brand": "Kein Etikett oder Logo sichtbar.",
+   "size": "Keine Größenangabe sichtbar.",
+   "material": "Struktur des Stoffes auf dem Foto.",
+   "model": "Kein Modellname erkennbar."
   },
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Guter gebrauchter Zustand, keine klar erkennbaren Mängel auf dem Foto."
+   "summary": "Guter Zustand, keine offensichtlichen Mängel auf dem Foto erkennbar."
   },
   "price": {
-   "low": 5,
-   "typical": 7,
-   "high": 9,
+   "low": 8,
+   "typical": 11,
+   "high": 14,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 5,
-    "typical": 7,
-    "high": 9,
+    "low": 8,
+    "typical": 11,
+    "high": 14,
     "sell_days": 14,
-    "note": "Passt gut zu Vinted, weil einfache Damenmode dort häufig gekauft wird."
+    "note": "Vinted ist ideal für solche unmarkierten Vintage-Stücke."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 4,
-    "typical": 6,
-    "high": 8,
+    "low": 7,
+    "typical": 9,
+    "high": 12,
     "sell_days": 21,
-    "note": "Eher lokal und mit Verhandlung, daher meist etwas niedriger."
+    "note": "Gut für lokale Abholung."
    },
    {
     "marketplace": "ebay",
-    "low": 5,
-    "typical": 7,
-    "high": 9,
-    "sell_days": 28,
-    "note": "Verkauf möglich, aber bei No-Name-Kleidung oft langsamer."
+    "low": 8,
+    "typical": 10,
+    "high": 14,
+    "sell_days": 30,
+    "note": "Eher für Liebhaber von Vintage-Stilen."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Ärmelloses Kleid gelb",
-   "description": "Ärmelloses Kleid in gelb mit lockerem Schnitt. Der Zustand ist gebraucht und insgesamt gut. Keine klar erkennbaren Mängel auf dem Foto. Privatverkauf.",
+   "title": "Gelbes ärmelloses Kleid A-Linie Vintage Look",
+   "description": "Schönes, schlichtes Kleid in Gelb mit A-Linien-Schnitt und Stehkragen. Es ist ärmellos und eignet sich perfekt für den Sommer. Das Kleid befindet sich in einem guten Zustand. Privatverkauf, daher keine Garantie oder Rücknahme.",
    "hashtags": [
-    "Kleid",
-    "ärmellos",
-    "gelb",
-    "Sommerkleid"
+    "kleid",
+    "gelbeskleid",
+    "vintage",
+    "sommerkleid",
+    "alinie"
    ]
   },
   "tips": [
-   "Ein Foto vom Etikett würde Größe und Material klarer machen.",
-   "Frisch gewaschen und glatt aufgehängt wirkt das Kleid attraktiver.",
-   "Im Frühling und Sommer lässt es sich meist schneller verkaufen."
+   "Fotos vom Etikett und der Innenseite machen, um Material und Größe zu zeigen.",
+   "Maße (Länge, Brustweite) in der Beschreibung angeben, da keine Größe im Etikett steht."
   ],
-  "search_query": "ärmelloses Kleid gelb",
-  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar.",
+  "search_query": "Gelbes kleid ärmellos a-linie",
+  "note": "Da keine Marke und kein Etikett sichtbar sind, ist die Wertermittlung schwierig; der Preis basiert auf dem allgemeinen Stil.",
   "price_source": "table"
  }
 }

@@ -1,6 +1,6 @@
 # Kennzahlen Stilfaden
 
-Stand: 2026-12-04 11:51 UTC. 9 von 18 gemessen, 3 unter der Schwelle.
+Stand: 2026-12-04 12:06 UTC. 9 von 18 gemessen, 3 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
