@@ -145,7 +145,7 @@
 "profile.redo" = "Begrüßung neu starten";
 "profile.independent" = "Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Die grobe Preisorientierung ist keine Vorhersage.";
 "paywall.headline" = "Mehr Teile fotografieren und inserieren";
-"paywall.sub" = "Ohne Abo erfasst du 3 Teile gratis, ohne Testzeit und ohne Ablaufdatum. Mit Abo erfasst du bis zu %d Teile am Tag und %d im Monat.";
+"paywall.sub" = "Ohne Abo erfasst du 3 Teile gratis, ohne Testzeit und ohne Ablaufdatum. In der Testzeit sind es bis zu %d am Tag, mit Abo bis zu %d am Tag und %d im Monat.";
 "paywall.b.scans" = "Teile erfassen";
 "paywall.b.markets" = "Weg zu echten Verkaufspreisen";
 "paywall.b.listing" = "Fertiger Inseratstext";

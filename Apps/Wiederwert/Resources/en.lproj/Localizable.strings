@@ -145,7 +145,7 @@
 "profile.redo" = "Restart the introduction";
 "profile.independent" = "Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay. The rough price guide is not a prediction.";
 "paywall.headline" = "Photograph and list more items";
-"paywall.sub" = "Without a subscription you add 3 items for free, with no trial period and no expiry. With a subscription you add up to %d items a day and %d a month.";
+"paywall.sub" = "Without a subscription you add 3 items for free, with no trial period and no expiry. During the trial it is up to %d a day, with a subscription up to %d a day and %d a month.";
 "paywall.b.scans" = "Items added";
 "paywall.b.markets" = "A way to real sold prices";
 "paywall.b.listing" = "Ready-made listing text";

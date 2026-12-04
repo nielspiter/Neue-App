@@ -119,7 +119,7 @@ final class FairCapTests: XCTestCase {
         XCTAssertFalse(text.isEmpty)
         XCTAssertNotEqual(text, "cap.reached.day")
         XCTAssertTrue(text.contains("25"))
-        let sub = T("paywall.sub", FairCap.subscriptionDaily, FairCap.subscriptionMonthly)
-        XCTAssertTrue(sub.contains("25") && sub.contains("150"))
+        let sub = T("paywall.sub", FairCap.trialDaily, FairCap.subscriptionDaily, FairCap.subscriptionMonthly)
+        XCTAssertTrue(sub.contains("10") && sub.contains("25") && sub.contains("150"))
     }
 }

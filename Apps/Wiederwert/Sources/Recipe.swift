@@ -51,7 +51,7 @@ enum AppRecipe {
             trialDays: 7,
             // Nur Beispielpreise für Bildschirmfotos aus dem Simulator (eine Preisquelle: STORE.md „Abo-Angaben“, Annahme bis
             // App Store Connect). Käufer sehen immer Preis, Testzeit und Abbuchung aus dem geladenen Apple-Angebot.
-            sampleYearlyPrice: 30.99,
+            sampleYearlyPrice: 39.99,
             sampleMonthlyPrice: 4.99
         ),
         legal: LegalLinks(
@@ -95,7 +95,7 @@ enum AppRecipe {
     static let paywall = PaywallContent(
         headline: T("paywall.headline"),
         // Ehrlich (faire Obergrenze, `FairCap`): mit Abo bis zu 25 Teile am Tag, nicht „beliebig viele“.
-        subheadline: T("paywall.sub", FairCap.subscriptionDaily, FairCap.subscriptionMonthly),
+        subheadline: T("paywall.sub", FairCap.trialDaily, FairCap.subscriptionDaily, FairCap.subscriptionMonthly),
         benefits: [
             PaywallBenefit(systemImage: "tag.fill", text: T("paywall.b.scans"), freeValue: "3×",
                            premiumValue: T("paywall.b.scans.cap", FairCap.subscriptionDaily)),

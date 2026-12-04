@@ -170,12 +170,15 @@ Jahr; zwei weitere Apps verlangen im deutschen Store ebenfalls 44,99 € im Jahr
   Monatsabo 2,35 € beziehungsweise 1,71 €. Ein Test-Nutzer, der nie zahlt, kostet höchstens 17 Cent.
 - Die 15 % gelten nur mit Apples Programm für kleine Entwickler. Mit 30 % bleiben vom Jahresabo 1,96 € im Monat; auch das trägt.
 - Alternative: Monat bei 4,99 € lassen (gleichauf mit dem Konkurrenten statt darunter).
-- **Bis zur Entscheidung gilt in App, Rezept und App Store Connect weiter die bisherige Annahme** (30,99 € und 4,99 €). Nach der
+- **Entschieden 4.12.2026 (Autonomie-Regel, Einspruch des Inhabers bis 8.12.): Jahr 39,99 € mit 7 Tagen Test, Monat 4,99 €**
+  (Monat also die Alternative „gleichauf“). Grenze: Abo 25 am Tag und 150 im Monat, Test 10 am Tag; alle drei stehen ehrlich auf
+  der Bezahlseite. Umgesetzt in `Recipe.swift` und `APP.md`; App Store Connect steht noch auf 30,99 € und ist auf 39,99 € umzustellen (Apple-Einrichtung).
+- Vorher galt die bisherige Annahme (30,99 € und 4,99 €). Nach der
   Entscheidung: zuerst diese Tabelle, dann App Store Connect, `APP.md`, die Beispielpreise in `Recipe.swift`
   (`sampleYearlyPrice`, `sampleMonthlyPrice`), die Prüfhinweise und die Prüfliste unten. Der Store-Text nennt bewusst keinen Betrag.
 - Ob 39,99 € und 4,49 € als Preisstufe für Deutschland wählbar sind, in App Store Connect nachsehen.
 
-### Stand in der App (bisherige Annahme)
+### Stand bis 4.12. (bisherige Annahme, überholt)
 
 **Einzige Preisquelle für Wiederwert** (APP.md, Store-Text und die Beispielpreise in `Recipe.swift` richten sich nach dieser Tabelle).
 So in App Store Connect angelegt laut Angabe des Inhaber-Strangs vom 30.11.2026 (beide in 175 Ländern). Gilt als **Annahme, bis
