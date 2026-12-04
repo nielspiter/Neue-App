@@ -466,6 +466,18 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
   nur über den freigegebenen Ordner. Kein dauerhafter Bau-Läufer, solange der Bauplan bei GitHub öffentlich ist.
   Ist der Mac aus, gilt der Rückfall auf die GitHub-Rechner. Bei GitHub wird nichts Kostenpflichtiges eingeschaltet;
   das Budget für Bau-Minuten soll 0 $ mit Stopp sein (stellt nur der Inhaber ein).
+- **Kontingent- und Modell-Regel (Inhaber 4.12.2026 14:16 UTC; Anlass: 50 % des Wochenkontingents nach 2 Tagen, weil
+  Stränge dauerhaft auf dem teuersten Modell liefen).** Kein zweites Abo und keine Zusatznutzung als Ausweg.
+  1. Modell: Alltag Opus 5.5. Mengen- und Standardarbeit (Suchen, Abgleichen, Texte übertragen, Übersetzen,
+     Prüfläufe) an Helfer mit Sonnet 5.5. Fable 5.2 nur für ausdrücklich benannte Kernfragen: Konzept einer App,
+     Freigabe-Prüfung, Apple-Ablehnung. Jeder Strang prüft sein Modell zu Beginn jeder Runde und stellt selbst zurück.
+  2. Sparen: automatische Runden so selten wie möglich; fertige Stränge ruhen; keine Doppelarbeit (ein Strang je
+     Aufgabe); kurze Antworten; große Dateien nicht ohne Grund neu lesen; keine Bilder in Menge sichten, wenn eine
+     Stichprobe reicht.
+  3. Bremse: Steht das Wochenkontingent vor der Wochenmitte bei 50 % oder mehr, läuft bis zur Erneuerung nur noch
+     Pflichtarbeit an den Prioritäts-Apps (`docs/PORTFOLIO.md`) und das, was der Inhaber selbst anstößt. Ab 80 %
+     nur noch, was er anstößt. Den Stand kann nur der Inhaber ablesen (Einstellungen, „Nutzung“); nennt er eine
+     Zahl, gilt sie sofort für alle Stränge.
 
 
 ## Teil F: Was der Inhaber je App tut
