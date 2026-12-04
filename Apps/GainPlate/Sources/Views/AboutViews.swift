@@ -25,6 +25,9 @@ struct SourcesMethodsView: View {
             entry(T("sources.goal.title"), "target", T("sources.goal.body"),
                   SourceNote(.calculated, source: T("plan.source")))
             entry(T("sources.protein.title"), "bolt.heart", T("sources.protein.body"), SourceNote(.calculated))
+            // Messlatte Nr. 38: Quelle für 2,0 g/kg (Trainingserfahrung „mehr als 2 Jahre“ und Körperumbau).
+            entry(T("recomp.q.title"), "figure.strengthtraining.traditional", T("sources.protein.recomp"),
+                  SourceNote(.calculated, source: RecompGoal.proteinSources))
             entry(T("nutrx.sources.methods.title"), "leaf", T("nutrx.sources.methods.body"),
                   SourceNote(.calculated, source: "DGE (D-A-CH) · EFSA · Open Food Facts (ODbL)"))
             // Schutzfall (G-14): nur neutral, dass die Waage gezeigt wird; kein Wort von Vorschlägen für ein neues Ziel.

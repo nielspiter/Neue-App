@@ -41,6 +41,11 @@ enum TrainingExperience: String, CaseIterable, Identifiable {
         case .beginner:
             return Effect(proteinPerKg: 1.8, surplusDelta: builds ? 50 : 0, paceDelta: builds ? 0.05 : 0)
         case .experienced:
+            // 2,0 g/kg: oberes Ende der Spanne 1,4–2,0 g/kg/Tag in Jäger R, Kerksick CM, Campbell BI et al. International
+            // Society of Sports Nutrition Position Stand: protein and exercise. J Int Soc Sports Nutr. 2017;14:20.
+            // doi:10.1186/s12970-017-0177-8 (PMC5477153), Position 2. Liegt im 95-%-Konfidenzintervall 1,03–2,20
+            // (Knickpunkt 1,62 g/kg/Tag) aus Morton RW, Murphy KT, McKellar SR et al. Br J Sports Med.
+            // 2018;52(6):376–384. doi:10.1136/bjsports-2017-097608 (PMC5867436).
             return Effect(proteinPerKg: 2.0, surplusDelta: builds ? -75 : 0, paceDelta: builds ? -0.05 : 0)
         case .intermediate:
             return baseline

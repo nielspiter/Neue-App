@@ -96,8 +96,10 @@ enum LoseRules {
         #endif
         return released
     }
-    /// Freigabe für alle: erst nach Zustimmung von Prüfer und Inhaber auf `true`.
-    static let released = false
+    /// Freigabe für alle. Der einzige Schalter für Abnehmen (Prüfer-Auflage e): `false` dreht alles zurück.
+    /// Seit 4.12.2026 an für Bau und Test (Inhaber 4.12. 10:59/11:01 UTC, Prüfer 4.12. 11:03 UTC): wählbar, nicht beworben,
+    /// ab 18. Vor dem Einreichen braucht es das ausdrückliche Ja des Inhabers (Fragebogen, Durchlauf 6).
+    static let released = true
     static let minBMI = 18.5
     /// Beginnen erst ab diesem BMI (Prüfer 3.12.2026, Auflage 4); darunter wird Halten angeboten.
     static let startMinBMI = 20.0
@@ -310,6 +312,8 @@ enum GoalModes {
         var p = plan
         p.currentPhase = .maintain
         p.phaseSince = now
+        // Einfach halten, ohne Fokus; Körperumbau setzt den Merker danach selbst (`RecompGoal.start`).
+        p.goalFocus = nil
         p.gainKcalTarget = plan.kcalTarget
         p.gainCarbsTarget = plan.carbsTarget
         if adjustsKcal(plan) {
@@ -326,6 +330,7 @@ enum GoalModes {
         var p = plan
         p.currentPhase = .gain
         p.phaseSince = now
+        p.goalFocus = nil
         if adjustsKcal(plan) {
             let kcal: Double
             if let gain = plan.gainKcalTarget, let start = plan.maintainStartKcal, abs(plan.kcalTarget - start) >= 1 {
@@ -422,6 +427,7 @@ enum GoalModes {
         }
         p.currentPhase = .lose
         p.phaseSince = now
+        p.goalFocus = nil
         p.maintainStartKcal = nil
         p.weeklyGainKg = min(LoseRules.pace(pace), LoseRules.maxPace(weight: currentKg, heightCm: plan.heightCm))
         p.startWeight = currentKg
@@ -443,6 +449,7 @@ enum GoalModes {
         var p = plan
         p.currentPhase = .maintain
         p.phaseSince = now
+        p.goalFocus = nil
         if adjustsKcal(plan) || Protection(plan: plan).isActive, plan.style != .manual {
             let back: Double = maintenanceKcal ?? plan.kcalTarget + LoseRules.deficit(pace: plan.weeklyGainKg)
             let bounded: Double = min(max((back / 10).rounded() * 10, ProgramRules.kcalRange.lowerBound),

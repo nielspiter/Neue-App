@@ -2,6 +2,14 @@
 
 Steckbrief: Ziel, Zielgruppe, Varianten und Stand stehen in `SOLL.md` und `docs/VARIANTEN.md`.
 
+## Restrisiko ohne Rechtsprüfung (Regel „Standard-Rechtstexte statt Anwalt“, Bauhandbuch Teil E, 4.12.2026)
+
+Abnehmen ist wählbar, wird aber nirgends beworben (Store, Stichwörter, Bildschirmfotos, Bezahlseite, Begrüßung,
+Mitteilungen; Test `NoLoseAdvertisingTests`), ab 18, mit festen Schutzregeln (`LoseRules`, P9,
+`gainplate/schutzkonzept-abnehmen.md`) und hinter einem einzigen Schalter (`LoseRules.released` in `Sources/GoalModes.swift`).
+Offen bleibt, dass niemand vom Fach die Abgrenzung zum Medizinprodukt und die Gesundheitshinweise bestätigt hat; deshalb
+macht die App keine Abnehm-, Tempo- oder Gesundheitsversprechen. Vor dem Einreichen: ausdrückliches Ja des Inhabers.
+
 ## Anzeige der Schätzung
 
 - Entscheidung Niels 2.12.2026: eine Zahl mit Circa-Hinweis. Foto- und Text-Schätzungen stehen überall als eine Zahl mit „ca.“ (`Shared/ApproxDisplay.swift`, `Sources/ApproxText.swift`), ohne Spanne und ohne Stufe; der Hinweis „aus dem Foto geschätzt, nicht gewogen, etwa ein Viertel bis ein Drittel“ steht auf dem Ergebnis. Gespeichert bleibt die Spanne.
@@ -168,3 +176,9 @@ Regeln in `LoseRules`). Abnehmen: nie in einem Schutzfall, Zielgewicht nie unter
 Kalorienziel nie unter der Untergrenze (`KcalFloor`), keine Feier und kein „Iss mehr“ außerhalb des Aufbaus, „im Ziel“ heißt
 dort ±10 % ums Tagesziel, Ideen auf „Heute“ nur, was noch ins Budget passt. Im Fragebogen erst sichtbar, wenn Prüfer und
 Inhaber zugestimmt haben (`LoseRules.offered`). Tests: `AllGoalsTests`.
+
+**Körperumbau als viertes Ziel (4.12.2026, Entscheidung des Inhabers):** im Fragebogen und unter „Phase“ wählbar, unabhängig von
+`LoseRules.released`. Rechnet genau wie Halten (Phase `maintain`, Tempo 0, Tagesziel beim Erhalt, Schutzregeln wie Halten);
+gespeichert ist nur der Merker `GainPlan.goalFocus = "recomp"`. Eiweiß auf der vorhandenen höheren Stufe (2,0 g je kg aus
+`TrainingExperience.experienced`, änderbar), Eiweiß und Maße stehen vorne, keine Zusage zu Fett oder Muskeln. Im Schutzfall sieht
+alles wie Halten aus. Code `Sources/RecompGoal.swift`, Tests `RecompGoalTests`. Nichts davon wird gesendet.
