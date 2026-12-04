@@ -322,3 +322,22 @@ struct AskIngredientSheet: View {
         }
     }
 }
+
+/// Tagesgrenze erreicht: ruhig, ohne Kaufhinweis, mit den freien Wegen.
+struct DailyCapSheet: View {
+    @Environment(\.theme) private var theme
+    let onLexicon: () -> Void
+    let onShelf: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(T("cap.title", CheckGate.dailyCap)).font(theme.heading(.title3))
+            Text(T("cap.body")).font(theme.font(.body)).foregroundStyle(.secondary)
+            Button(action: onLexicon) { Label(T("cap.lexicon"), systemImage: "books.vertical").frame(maxWidth: .infinity) }
+                .buttonStyle(.primary)
+            Button(action: onShelf) { Label(T("cap.shelf"), systemImage: "square.grid.3x2").frame(maxWidth: .infinity) }
+                .buttonStyle(.secondary)
+        }
+        .padding(24)
+    }
+}

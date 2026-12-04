@@ -41,8 +41,10 @@ enum AppRecipe {
         )
     )
 
-    /// Großzügig, weil Bezahlschranken diese Zielgruppe besonders ärgern; das Lexikon bleibt ganz frei.
-    static let freeScans = 10
+    /// Keine Gratis-Foto-Prüfungen außerhalb des Tests (Regel des Inhabers, `CheckGate`). Großzügig bleibt die App über
+    /// die freien Wege: Lexikon, Regal, Einkaufsliste, Herstellerfrage, Text berichtigen.
+    static let freeScans = 0
+    static let trialDays = 7
 
     static let config = AppConfig(
         id: appID,
@@ -54,7 +56,7 @@ enum AppRecipe {
             yearlyID: "zutatenklar.premium.yearly",
             monthlyID: "zutatenklar.premium.monthly",
             weeklyID: nil,
-            trialDays: 7,
+            trialDays: trialDays,
             sampleYearlyPrice: 19.99,
             sampleMonthlyPrice: 2.99
         ),
@@ -70,9 +72,9 @@ enum AppRecipe {
 
     static let paywall = PaywallContent(
         headline: T("paywall.headline"),
-        subheadline: T("paywall.sub", freeScans),
+        subheadline: T("paywall.sub", trialDays, CheckGate.dailyCap),
         benefits: [
-            PaywallBenefit(systemImage: "text.viewfinder", text: T("paywall.b.scans"), freeValue: "\(freeScans)×", premiumValue: "∞"),
+            PaywallBenefit(systemImage: "text.viewfinder", text: T("paywall.b.scans"), freeValue: "–", premiumValue: T("paywall.perDay", CheckGate.dailyCap)),
             PaywallBenefit(systemImage: "gift", text: T("paywall.b.free"), freeValue: "✓", premiumValue: "✓")
         ],
         symbol: "text.viewfinder"

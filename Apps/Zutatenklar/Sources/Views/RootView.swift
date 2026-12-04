@@ -8,6 +8,7 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @State private var tab = "check"
     @State private var showScan = false
+    @State private var showCap = false
     @State private var shotCheck: Check?
     @State private var shotCard: Check?
     @State private var shotList = false
@@ -17,7 +18,7 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "check", title: T("tab.check"), systemImage: "text.viewfinder") {
-                    HomeView(onScan: { showScan = true }, onLookup: { query in
+                    HomeView(onScan: startScan, onLookup: { query in
                         lexiconQuery = query
                         tab = "lexicon"
                     }, onShowShelf: { tab = "shelf" }, onShowProfile: { tab = "profile" })
@@ -26,7 +27,7 @@ struct RootView: View {
                     LexiconView(query: $lexiconQuery)
                 },
                 ShellTab(id: "shelf", title: T("tab.shelf"), systemImage: "square.grid.3x2") {
-                    ShelfView(onScan: { showScan = true })
+                    ShelfView(onScan: startScan)
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
                     ProfileScreen()
@@ -36,7 +37,7 @@ struct RootView: View {
             scanLabel: T("scan.button"),
             // Auf "Prüfen" steht schon die große Karte "Zutaten prüfen": kein doppelter Knopf.
             hidesScanButtonOn: ["check", "shelf"],
-            onScan: { showScan = true }
+            onScan: startScan
         )
         .badgeCelebration(store: badges)
         .onAppear {
@@ -45,8 +46,13 @@ struct RootView: View {
             shotCheck = ScreenshotSupport.checkToOpen(context: context)
             shotCard = ScreenshotSupport.checkToOpen(context: context, key: "shotCard")
             shotList = UserDefaults.standard.bool(forKey: "shotList")
+            showCap = CheckGate.shotDailyCap
         }
         .sheet(isPresented: $shotList) { ShoppingListView() }
+        .sheet(isPresented: $showCap) {
+            DailyCapSheet(onLexicon: { showCap = false; tab = "lexicon" }, onShelf: { showCap = false; tab = "shelf" })
+                .presentationDetents([.medium])
+        }
         .fullScreenCover(item: $shotCard) { check in
             // Bildschirmfoto der Teilen-Karte, genau so, wie sie als Bild verschickt wird.
             ZStack {
@@ -84,6 +90,15 @@ struct RootView: View {
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
+            startScan()
+        }
+    }
+
+    /// Faire Tagesgrenze vor der Kamera prüfen. Ohne Test und Abo sperrt der Kern die Kamera selbst (`freeScans: 0`).
+    private func startScan() {
+        if core.purchases.hasAccess, CheckGate.start(usedToday: CheckQuota.standard.usedToday()) == .dailyCapReached {
+            showCap = true
+        } else {
             showScan = true
         }
     }

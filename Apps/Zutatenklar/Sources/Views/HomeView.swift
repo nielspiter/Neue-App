@@ -75,7 +75,10 @@ struct HomeView: View {
             }
             .buttonStyle(.primary)
             if !core.purchases.hasAccess {
-                Text(T("home.free", core.gate.freeScansLeft))
+                Text(T("home.free", AppRecipe.trialDays))
+                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+            } else if CheckGate.showsCapHint(usedToday: CheckQuota.standard.usedToday()) {
+                Text(T("cap.hint", CheckGate.dailyCap - CheckQuota.standard.usedToday()))
                     .font(theme.font(.footnote)).foregroundStyle(.secondary)
             }
         }

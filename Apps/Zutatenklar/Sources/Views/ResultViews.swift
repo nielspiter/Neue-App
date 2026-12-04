@@ -72,6 +72,7 @@ struct ScanResultScreen: View {
         check = new
         Achievements.evaluate(context: context, badges: badges)
         core.notePositiveMoment()
+        if !isDemo { CheckQuota.standard.record() }
     }
 
     /// Schon geprüft? Gleicher Name (und Marke, wenn gelesen), ohne Groß-/Kleinschreibung und Akzente.

@@ -42,7 +42,7 @@ struct PlanView: View {
                         Text(T("privacy.profile"))
                     }
                     Divider()
-                    ShortFact(systemImage: "creditcard", line: T("plan.price.line", AppRecipe.freeScans)) {
+                    ShortFact(systemImage: "creditcard", line: T("plan.price.line", AppRecipe.trialDays)) {
                         Text(priceText)
                     }
                 }
@@ -66,11 +66,11 @@ struct PlanView: View {
     private var priceText: String {
         if let yearly = core.purchases.yearly {
             if let monthly = core.purchases.monthly {
-                return T("plan.price.both", AppRecipe.freeScans, yearly.displayPrice, monthly.displayPrice)
+                return T("plan.price.both", AppRecipe.trialDays, yearly.displayPrice, monthly.displayPrice)
             }
-            return T("plan.price.yearly", AppRecipe.freeScans, yearly.displayPrice)
+            return T("plan.price.yearly", AppRecipe.trialDays, yearly.displayPrice)
         }
-        return T("plan.price.none", AppRecipe.freeScans)
+        return T("plan.price.none", AppRecipe.trialDays)
     }
 }
 
