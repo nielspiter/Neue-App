@@ -1,6 +1,6 @@
 # Kennzahlen Haarbild
 
-Stand: 2026-12-02 20:16 UTC. 8 von 18 gemessen, 1 unter der Schwelle.
+Stand: 2026-12-04 11:51 UTC. 8 von 18 gemessen, 1 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
