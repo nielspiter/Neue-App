@@ -2,6 +2,16 @@
 
 Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
 
+## 4.12. 10:50 UTC · Gegenlesen Lauf 33 (Astra, 0,03 $) und Grundsatz-Karten
+
+Zwei Grundsatz-Karten oben im Durchlauf: r-budget (Monatsdeckel für bezahlte Test-Läufe aus aufgeladenem Guthaben,
+Empfehlung und Astra: 100 €) und r-tester (Testpersonen statt eigener iPhone-Tests, beide: ja, mit Stichprobe beim
+Kalorienzähler). Aus dem Entwurf des Plan-Strangs nicht übernommen: Einreichen nach Regel, kostenlose Konten selbst
+anlegen, Käufe über eine hinterlegte Karte. Grund: Einreichen, Konten anlegen und Kaufen brauchen jedes Mal das
+eigene Ja des Inhabers zum Zeitpunkt der Handlung; eine Pauschal-Freigabe ersetzt das nicht. Diese Schritte werden
+fertig vorbereitet und sind für ihn ein Tipp. In Teil 3 neu: Fundwert, Fangbuch, Fahrtenbuch (Preis, Grenze, Name)
+auf Vorschlag der Stränge, Einspruch bis 11.12. OpenAI heute zusammen 0,24 $.
+
 ## 4.12. 10:45 UTC · Selbst entschieden nach der Autonomie-Regel (Einspruch bis 8.12.)
 
 Vorgabe des Inhabers 4.12. 10:37 UTC. Neun Karten aus Durchlauf 6 entschieden, im Fragebogen Teil 3 sichtbar:

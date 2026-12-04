@@ -38,4 +38,4 @@
 # Lauf 32: zweite Vorauswahl zu 6 Plan-Punkten und 2 Karten-Entwürfen für Durchlauf 7 (Vorgabe des Inhabers 4.12. 10:08 UTC), nur Text
 # erledigt: frage-plan-punkte-1: docs/qualitaet/gegenlesen/eingabe/frage-plan-punkte-1-auftrag.md
 # Lauf 33: zweite Vorauswahl zu zwei Grundsatz-Karten (Autonomie-Vorgabe des Inhabers 4.12. 10:37 UTC), nur Text
-frage-grundsatz-1: docs/qualitaet/gegenlesen/eingabe/frage-grundsatz-1-auftrag.md
+# erledigt: frage-grundsatz-1: docs/qualitaet/gegenlesen/eingabe/frage-grundsatz-1-auftrag.md
