@@ -24,6 +24,11 @@ MAX_ZEICHEN_VIDEO = 400000
 MODELLE = [os.environ.get("GEGENLESE_MODELL", "gpt-6.2-astra")]
 STUFE = os.environ.get("GEGENLESE_STUFE", "high")
 PREISE = {"gpt-6.2-astra": (8.0, 40.0), "gpt-6.2-sol": (2.0, 10.0)}
+# Gutachter-Versuch (Niels 2.12.2026, einmalig, kein Dauerbetrieb): weitere Modelle über OpenRouter neben Astra.
+# GEGENLESE_ANBIETER=openrouter, GEGENLESE_MODELL=<Kennung>, GEGENLESE_ZEILE=<eine Anfrage-Zeile>,
+# GEGENLESE_OHNE_BILDER=1 wenn das Modell keine Bilder liest, GEGENLESE_PREIS_IN/OUT = Listenpreis je 1 Mio. Token.
+# Nur eigene Bildschirmfotos gehen an neue Anbieter, keine fremden App-Bilder (*.enc, macrofactor-*, bulkr-*).
+OPENROUTER = os.environ.get("GEGENLESE_ANBIETER") == "openrouter"
 
 AUFTRAG = """Du bist ein unabhängiger, sehr kritischer Gutachter. Ein kleines Team baut rund 30 iPhone-Apps nach dem
 Muster "Foto rein, KI-Einschätzung raus" (Abo-Apps, ein gemeinsamer technischer Kern, deutscher Markt zuerst,
@@ -400,6 +405,22 @@ def sauber(t):
     return re.sub(r"\bNiels\b", "der Inhaber", t)
 
 
+def probe_openrouter(modell):
+    """Winziger Probe-Aufruf (wenige Token, unter 0,1 Cent): Ist das Modell erreichbar und rechnet ab?"""
+    daten = {"model": modell, "messages": [{"role": "user", "content": "Antworte nur mit OK."}], "max_tokens": 16,
+             "usage": {"include": True}}
+    req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", data=json.dumps(daten).encode(),
+                                 headers={"Authorization": "Bearer " + os.environ["OPENROUTER_API_KEY"],
+                                          "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            d = json.loads(r.read())
+        return bool(d.get("choices")), d.get("usage") or {}
+    except (OSError, ValueError, urllib.error.HTTPError) as e:
+        print("Probe gescheitert:", modell, e, file=sys.stderr)
+        return False, {}
+
+
 def frage(text, bilder=()):
     """Fragt das Modell im Strom-Modus (hält die Verbindung bei langem Nachdenken offen), mit Wiederholung bei
     Netzfehlern. Erst mit Denkstufe, dann ohne (falls die Schnittstelle die Angabe ablehnt)."""
@@ -419,8 +440,35 @@ def frage(text, bilder=()):
                  "stream": True, "stream_options": {"include_usage": True}}
         if stufe:
             daten["reasoning_effort"] = stufe
-        req = urllib.request.Request("https://api.openai.com/v1/chat/completions", data=json.dumps(daten).encode(),
-                                     headers={"Authorization": "Bearer " + os.environ["OPENAI_API_KEY"],
+        if OPENROUTER:
+            daten.pop("reasoning_effort", None)
+            if stufe:
+                daten["reasoning"] = {"effort": stufe}
+            daten["usage"] = {"include": True}
+            # Kostengrenze je Aufruf (Niels 2.12. 21:53, Vorschlag Anforderungs-Strang: 10 Cent): Die Ausgabe wird so
+            # begrenzt, dass Eingabe + Ausgabe + Nachdenken höchstens GEGENLESE_MAX_USD kosten können.
+            grenze_usd = float(os.environ.get("GEGENLESE_MAX_USD") or 0.08)
+            pin = float(os.environ.get("GEGENLESE_PREIS_IN") or 0)
+            pout = float(os.environ.get("GEGENLESE_PREIS_OUT") or 0)
+            if pin <= 0 or pout <= 0:
+                raise RuntimeError("Preis fehlt (GEGENLESE_PREIS_IN/OUT), ohne Preis keine Kostengrenze")
+            ein_token = len(json.dumps(inhalt)) // 3  # vorsichtig geschätzt (eher zu viel)
+            rest_usd = grenze_usd - ein_token * pin / 1e6
+            if rest_usd < grenze_usd * 0.4:
+                raise RuntimeError(f"Eingabe allein kostet schon ca. {ein_token * pin / 1e6:.3f} $, Grenze {grenze_usd} $")
+            max_aus = int(rest_usd / pout * 1e6)
+            daten.pop("max_completion_tokens", None)
+            daten["max_tokens"] = max_aus
+            # Nachdenken höchstens 60 % der erlaubten Ausgabe, damit Platz für die Antwort bleibt.
+            # Nachdenken zählt bei OpenRouter in max_tokens mit, die Kostengrenze hält also auch so. Denkstufe wie
+            # früher über reasoning.effort (Amazon Ergo lieferte am 2.12. mit reasoning.max_tokens und mit max_tokens
+            # über 30.000 leere Antworten); höchstens 30.000 Token wie beim Astra-Weg.
+            daten["max_tokens"] = min(max_aus, 30000)
+            url, schluessel = "https://openrouter.ai/api/v1/chat/completions", os.environ["OPENROUTER_API_KEY"]
+        else:
+            url, schluessel = "https://api.openai.com/v1/chat/completions", os.environ["OPENAI_API_KEY"]
+        req = urllib.request.Request(url, data=json.dumps(daten).encode(),
+                                     headers={"Authorization": "Bearer " + schluessel,
                                               "Content-Type": "application/json"})
         try:
             teile, usage = [], {}
@@ -433,6 +481,8 @@ def frage(text, bilder=()):
                     if nutz == "[DONE]":
                         break
                     d = json.loads(nutz)
+                    if d.get("error"):  # Fehler mitten im Strom (OpenRouter), sonst sähe man nur „leere Antwort“
+                        print("Fehler im Strom:", str(d["error"])[:300], file=sys.stderr)
                     if d.get("usage"):
                         usage = d["usage"]
                     for c in d.get("choices") or []:
@@ -458,9 +508,26 @@ def frage(text, bilder=()):
 
 def main():
     heute = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
-    zeilen = [z.strip() for z in open("docs/qualitaet/gegenlesen/anfrage.txt", encoding="utf-8")
-              if z.strip() and not z.startswith("#")][:MAX_AUFTRAEGE]
+    if os.environ.get("GEGENLESE_ZEILE"):  # Gutachter-Versuch: genau eine Anfrage, nicht anfrage.txt
+        zeilen = [os.environ["GEGENLESE_ZEILE"].strip()]
+    else:
+        zeilen = [z.strip() for z in open("docs/qualitaet/gegenlesen/anfrage.txt", encoding="utf-8")
+                  if z.strip() and not z.startswith("#")][:MAX_AUFTRAEGE]
     summe, n, fehler = 0.0, 0, 0
+    # Mitleser (ab Werk aus): GEGENLESE_MITLESER=1 nur mit GEGENLESE_ANBIETER=openrouter. Dann nur reine Textaufgaben
+    # (keine Bilder, keine Videos, keine fremden App-Unterlagen) und vorher ein Probe-Aufruf.
+    mitleser = OPENROUTER and os.environ.get("GEGENLESE_MITLESER") == "1"
+    if mitleser:
+        zeilen = [z for z in zeilen if not z.partition(":")[0].strip().startswith("video")
+                  and not re.search(r"(?i)\.(jpe?g|png|enc)\b|macrofactor|bulkr|cal-?ai", z.partition(":")[2])]
+        if not zeilen:
+            print("Mitleser: keine reine Textaufgabe in diesem Lauf, nichts gesendet.")
+            return
+        ok, pu = probe_openrouter(MODELLE[0])
+        if not ok:
+            raise SystemExit(f"Mitleser {MODELLE[0]}: Probe-Aufruf gescheitert, nichts weiter gesendet")
+        if isinstance(pu.get("cost"), (int, float)):
+            summe += pu["cost"]
     for z in zeilen:
         name, _, rest = z.partition(":")
         # Liegt eine frühere Kritik oder Stellungnahme bei, ist es eine Erwiderungs-Runde.
@@ -493,6 +560,11 @@ def main():
                 print("fehlt:", pfad, file=sys.stderr)
                 continue
             grenze = MAX_BILDER_VORLAGE if name.startswith(("vorlage", "funktion", "leitfaden", "frage")) else MAX_BILDER
+            if OPENROUTER and (pfad.lower().endswith(".enc") or re.search(r"(?i)(macrofactor|bulkr|cal-?ai)", pfad)):
+                print("an neue Anbieter nicht gesendet (fremde App):", pfad, file=sys.stderr)
+                continue
+            if OPENROUTER and os.environ.get("GEGENLESE_OHNE_BILDER") and pfad.lower().endswith((".jpg", ".jpeg", ".png")):
+                continue
             if pfad.lower().endswith(".enc"):
                 bilder += bilder_aus_enc(pfad)[:max(0, grenze - len(bilder))]
                 continue
@@ -512,10 +584,21 @@ def main():
             fehler += 1
             continue
         ein, aus = PREISE.get(modell.split(" ")[0], (8.0, 40.0))
+        if OPENROUTER:
+            ein = float(os.environ.get("GEGENLESE_PREIS_IN") or ein)
+            aus = float(os.environ.get("GEGENLESE_PREIS_OUT") or aus)
         kosten = usage.get("prompt_tokens", 0) / 1e6 * ein + usage.get("completion_tokens", 0) / 1e6 * aus
+        if OPENROUTER and isinstance(usage.get("cost"), (int, float)):
+            kosten = usage["cost"]  # von OpenRouter abgerechnet
         summe += kosten
         n += 1
-        with open(f"docs/qualitaet/gegenlesen/{name}.md", "w", encoding="utf-8") as f:
+        ziel = f"docs/qualitaet/gegenlesen/{name}.md"
+        if OPENROUTER:
+            os.makedirs("docs/qualitaet/gegenlesen/versuch", exist_ok=True)
+            ziel = f"docs/qualitaet/gegenlesen/versuch/{name}-{re.sub(r'[^A-Za-z0-9]+', '-', modell.split(' ')[0])}.md"
+            if os.environ.get("GEGENLESE_OHNE_BILDER"):
+                antwort = "Hinweis: Dieses Modell liest keine Bilder; es bekam nur den Textteil.\n\n" + antwort
+        with open(ziel, "w", encoding="utf-8") as f:
             f.write(f"# Gegenlesen: {name}\n\nStand: {heute} · Modell: {modell} · Dateien: {rest.strip()} · "
                     f"geschätzte Kosten: {kosten:.2f} $\n\nKritik eines zweiten KI-Modells, noch nicht geprüft. "
                     f"Was übernommen und was verworfen wurde, steht in docs/RUNDEN.md.\n\n{antwort}\n")

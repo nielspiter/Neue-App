@@ -1,2 +1,2 @@
-# Lauf 28 (Zweig fgjdtx): Namensvorschläge GainPlate, nur Text
-frage-namen-gainplate-1: docs/qualitaet/gegenlesen/eingabe/frage-namen-gainplate-auftrag.md
+# Lauf 29 (Zweig fgjdtx): Namen GainPlate Runde 2, leicht aussprechbar, nur Text. Astra plus Mitleser (Gemini, Grok, Mistral).
+frage-namen-gainplate-2: docs/qualitaet/gegenlesen/eingabe/frage-namen-gainplate-2-auftrag.md
