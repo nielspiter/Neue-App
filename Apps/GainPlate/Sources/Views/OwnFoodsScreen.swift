@@ -200,11 +200,10 @@ struct OwnFoodsScreen: View {
                 // Ordnen nur ohne Suche: sonst wäre die Reihenfolge der Treffer nicht die gespeicherte.
                 guard !searching else { return }
                 FavoriteOrder.move(favorites, from: from, to: to)
-                try? context.save()
+                EntryService(context: context).save()
             }
             .onDelete { offsets in
-                for index in offsets where index < list.count { context.delete(list[index]) }
-                try? context.save()
+                EntryService(context: context).removeAllAndSave(offsets.filter { $0 < list.count }.map { list[$0] })
             }
         } header: {
             HStack {
@@ -260,7 +259,7 @@ struct OwnFoodsScreen: View {
     private func tolerableButton(_ on: Bool, toggle: @escaping () -> Void) -> some View {
         Button {
             toggle()
-            try? context.save()
+            EntryService(context: context).save()
             Haptics.tick()
         } label: {
             Label(on ? T("own4.eig.tolerable.off") : T("own4.eig.tolerable.on"), systemImage: on ? "leaf.fill" : "leaf")
@@ -283,34 +282,25 @@ struct OwnFoodsScreen: View {
     // MARK: Aktionen
 
     private func duplicate(_ food: OwnFood) {
-        let d = food.draft
-        let copy = OwnFood(name: T("lib7.copyName", food.name), brand: d.brand, per100: d.per100,
-                           servingGrams: d.servingGrams, servingName: d.servingName, isLiquid: d.isLiquid, source: d.source)
-        copy.tolerable = food.tolerable
-        context.insert(copy)
-        try? context.save()
+        EntryService(context: context).duplicateOwnFood(food, copyName: T("lib7.copyName", food.name))
         Haptics.success()
     }
 
     private func duplicate(_ dish: OwnDish) {
-        context.insert(dish.duplicate(name: T("lib7.copyName", dish.name)))
-        try? context.save()
+        EntryService(context: context).duplicateOwnDish(dish, copyName: T("lib7.copyName", dish.name))
         Haptics.success()
     }
 
     private func delete(_ food: OwnFood) {
-        context.delete(food)
-        try? context.save()
+        EntryService(context: context).removeAndSave(food)
     }
 
     private func delete(_ dish: OwnDish) {
-        context.delete(dish)
-        try? context.save()
+        EntryService(context: context).removeAndSave(dish)
     }
 
     private func delete(_ favorite: FavoriteMeal) {
-        context.delete(favorite)
-        try? context.save()
+        EntryService(context: context).removeAndSave(favorite)
     }
 }
 

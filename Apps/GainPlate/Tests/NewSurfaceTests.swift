@@ -1,0 +1,25 @@
+import XCTest
+@testable import GainPlate
+
+/// Paket P0 des Neuaufbaus: Schalter für die neue Oberfläche, alte Bereiche abschalten statt löschen.
+final class NewSurfaceTests: XCTestCase {
+    func testOffByDefaultUntilMainFlowIsChecked() {
+        XCTAssertFalse(NewSurface.released)
+        let defaults = UserDefaults(suiteName: "new-surface-\(UUID().uuidString)")!
+        XCTAssertFalse(NewSurface.isOn(defaults: defaults))
+        defaults.set(true, forKey: NewSurface.defaultsKey)
+        XCTAssertTrue(NewSurface.isOn(defaults: defaults))
+    }
+
+    func testNewSurfaceHasThreeTabsAndLegacyKeepsAllFour() {
+        XCTAssertEqual(NewSurface.visibleTabs(on: true), ["today", "progress", "profile"])
+        XCTAssertEqual(NewSurface.visibleTabs(on: false), ["today", "diary", "progress", "profile"])
+        XCTAssertTrue(Set(NewSurface.tabs).isSubset(of: Set(NewSurface.legacyTabs)))
+    }
+
+    func testJumpToSwitchedOffTabLandsOnToday() {
+        XCTAssertEqual(NewSurface.resolvedTab("diary", on: true), "today")
+        XCTAssertEqual(NewSurface.resolvedTab("diary", on: false), "diary")
+        XCTAssertEqual(NewSurface.resolvedTab("progress", on: true), "progress")
+    }
+}

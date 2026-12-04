@@ -26,8 +26,7 @@ struct P1FavoriteAmountButton: View {
                         .foregroundStyle(.secondary)
                 } else if FavoriteAmounts.canAdd(meal, factor: factor, favoriteKeys: keys) {
                     Button {
-                        context.insert(FavoriteMeal(from: meal))
-                        try? context.save()
+                        EntryService(context: context).addFavorite(from: meal)
                         savedKey = Favorites.key(meal.name)
                         Haptics.success()
                     } label: {
