@@ -60,7 +60,7 @@ struct GoalFineTuneView: View {
                     groupHeader(T("dec5.floor.title"), T("dec5.floor.purpose"))
                         .id(Focus.floor.rawValue)
                 } footer: {
-                    Text(T("dec5.floor.d"))
+                    Text(T(LoseRules.visibleKey("dec5.floor.d")))
                 }
                 Section {
                     Button(T("profile.redo")) {

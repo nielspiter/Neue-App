@@ -2936,12 +2936,15 @@
 "dec5.ahead.title" = "Ziel vorausdenken";
 "dec5.ahead.toggle" = "Ziel vorausdenken";
 "dec5.ahead.d" = "Ab Werk aus. Beim Zunehmen steigt dein Verbrauch mit dem Gewicht. Wenn an: Schlägt der Wochen-Abgleich mehr vor, plant er diesen Anstieg für die nächsten vier Wochen schon mit ein, meist 10 bis 40 kcal. Du siehst den Anteil im Vorschlag. Nie beim Halten oder Definieren.";
+"dec5.ahead.d.off" = "Ab Werk aus. Beim Zunehmen steigt dein Verbrauch mit dem Gewicht. Wenn an: Schlägt der Wochen-Abgleich mehr vor, plant er diesen Anstieg für die nächsten vier Wochen schon mit ein, meist 10 bis 40 kcal. Du siehst den Anteil im Vorschlag. Nie beim Halten.";
 "dec5.ahead.now" = "Bei deinem Tempo sind das etwa %@ kcal mehr in einem Vorschlag zum Erhöhen.";
 "dec5.ahead.inactive" = "Gerade ohne Wirkung: Beim Halten und Definieren denkt GainPlate nicht voraus.";
+"dec5.ahead.inactive.off" = "Gerade ohne Wirkung: Beim Halten denkt GainPlate nicht voraus.";
 "dec5.weekly.ahead" = "Darin enthalten: %@ kcal vorausgedacht für die nächsten vier Wochen.";
 "dec5.floor.title" = "Untergrenze";
 "dec5.floor.purpose" = "Wozu: Dein Ziel geht nie unter diese Grenze, egal was ein Vorschlag sagt.";
 "dec5.floor.d" = "Die Untergrenze bleibt immer an. Du wählst nur, wie viel Abstand sie zu deinem Grundumsatz hält. Gilt für den Wochen-Abgleich, „Ziel und Tempo“ und Definieren.";
+"dec5.floor.d.off" = "Die Untergrenze bleibt immer an. Du wählst nur, wie viel Abstand sie zu deinem Grundumsatz hält. Gilt für den Wochen-Abgleich und „Ziel und Tempo“.";
 "dec5.floor.standard" = "Standard";
 "dec5.floor.standard.d" = "Nie unter 1,2 × deinem Grundumsatz.";
 "dec5.floor.higher" = "Höher";
