@@ -81,6 +81,23 @@ Teil A 34 von 42, Teil B 7 von 8, eigenes Soll 32 von 36. Getrennt: Produkt 30 v
 2. Die Begrüßung nennt weiter keinen Preis (A2 teilweise).
 3. Klein: Im Reiter „Möbel“ steht oben weiter die Karte „Geschätzter Wert der Sammlung, 3 Stücke“. Dort wäre die Möbel-Summe als Erstes passender.
 
+**Nachtrag 4.12.2026, Runde 7 (Sammelzweig `4f3a437a`, Bilder aus `bf12578b`): 83,9**
+
+Teil A 35 von 42, Teil B 6 von 8, eigenes Soll 32 von 36. Getrennt: Produkt 31 von 34, Genauigkeit 4 von 8. Vorher 85,4.
+
+- **A2 jetzt erfüllt:** Die Begrüßung fragt „Was ist dein Fundstück wert?“ und nennt „Grobe Wertspanne“ (Bild `1-begruessung`).
+- **Abzug Teil B (ehrliche Bezahlseite):** Im Profil steht der Kaufknopf „Unbegrenzt auswerten“ (Bild `6-profil`, Kern-Text `settings.getPremium.card`, englisch „Analyse without limits“), obwohl das Abo auf 10 am Tag und 100 im Monat begrenzt ist (`Sources/FairUse.swift`). Die Bezahlseite selbst ist ehrlich („bis zu 10 Einschätzungen am Tag und 100 im Monat“, Bild `7-bezahlseite`). Behebung: den Text in der App überschreiben, zum Beispiel „Mehr Stücke einschätzen“.
+- Neu und belegt, ohne zusätzliche Punkte (liegt über dem bisherigen Soll): Regale und Suche (Bild `5-sammlung`, `testShelvesAndSearchFilter`), Bericht als PDF und Tabelle (`testCSVAndValueLineKeepUncertainty`, `testPDFReportsAreWritten`; unklare Stücke bleiben in der Tabelle ohne Spanne, Fußzeile „kein Gutachten und kein Echtheitsnachweis“, Nr. 37 gehalten), sieben Leitfäden (Bild `6-leitfaeden`), faire Grenze mit Test (`testFairUseCountsDayAndMonth`).
+- „Ähnliche Bilder suchen“ sendet nur den Suchbegriff an Google, kein Foto (`Sources/Views/SoldItems.swift:18`); im Store-Entwurf richtig beschrieben. Der Name verspricht etwas mehr, als geschieht (es ist eine Bildersuche nach dem Titel, nicht nach dem Foto). Kein Abzug, besser „Bilder zum Suchbegriff“.
+- `STORE.md` geprüft: keine Genauigkeits- oder Echtheitsversprechen, Datenweg wie im Datenblatt, Grenze genannt.
+
+**Offen**
+1. „Unbegrenzt auswerten“ im Profil (siehe oben). Mit der Behebung und einem Bild wäre der Stand 86,4.
+2. Genauigkeit unverändert: kein gültiger Lauf, Möbel nie gegen Testfotos. Einreichbar ist Fundwert unabhängig von der Zahl nicht, solange Lauf mit dem Modell der Veröffentlichung, iPhone-Test, rechtliche Prüfung und das Ja des Inhabers fehlen.
+3. Ohne Bild: PDF-Bericht, Tabelle, Meldung bei erreichter Grenze, Suche mit Treffer. PDF ist nur auf „Datei größer als 500 Byte“ getestet, nicht auf Inhalt.
+4. Klein, wie bisher: Im Reiter „Möbel“ steht oben weiter die Sammlungs-Summe der Fundstücke.
+5. Die Grenze wird nur auf dem iPhone gezählt (Neuinstallation setzt sie zurück). Für den Kostenschutz reicht das nicht ganz; als Geschäftsrisiko vermerkt, kein Abzug.
+
 Quelle der Marktdaten: `docs/branche/05-besitz-zuhause.md`, Abschnitt „Fundwert“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 15. Gruppe der Messlatte: B5. Übernommen aus der Bauvorgabe `docs/soll/Fundwert.md`
 (Abschnitte 1 bis 9 unverändert bis auf die Spalte „Stand“).
