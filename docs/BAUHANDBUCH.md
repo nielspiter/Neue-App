@@ -468,9 +468,11 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
   das Budget für Bau-Minuten soll 0 $ mit Stopp sein (stellt nur der Inhaber ein).
 - **Kontingent- und Modell-Regel (Inhaber 4.12.2026 14:16 UTC; Anlass: 50 % des Wochenkontingents nach 2 Tagen, weil
   Stränge dauerhaft auf dem teuersten Modell liefen).** Kein zweites Abo und keine Zusatznutzung als Ausweg.
-  1. Modell: Alltag Opus 5.5. Mengen- und Standardarbeit (Suchen, Abgleichen, Texte übertragen, Übersetzen,
-     Prüfläufe) an Helfer mit Sonnet 5.5. Fable 5.2 nur für ausdrücklich benannte Kernfragen: Konzept einer App,
-     Freigabe-Prüfung, Apple-Ablehnung. Jeder Strang prüft sein Modell zu Beginn jeder Runde und stellt selbst zurück.
+  1. Modell (Claude wählt selbst, Inhaber 4.12. 14:17 UTC): laufende Pflege Opus 5.5; Mengenarbeit (Suchen,
+     Abgleichen, Texte übertragen, Übersetzen, Prüfläufe) an Helfer mit Sonnet 5.5. Fable 5.2 nur, wo ein Fehler
+     lange nachwirkt: großer Mehr-App-Plan, Konzept einer neuen App, Freigabe-Prüfung vor dem Einreichen,
+     Apple-Ablehnung. Dann als eigener kurzer Strang mit klarer Frage, der nach dem Ergebnis endet; die Umsetzung
+     macht wieder Opus. Jeder Strang prüft sein Modell zu Beginn jeder Runde und stellt selbst zurück.
   2. Sparen: automatische Runden so selten wie möglich; fertige Stränge ruhen; keine Doppelarbeit (ein Strang je
      Aufgabe); kurze Antworten; große Dateien nicht ohne Grund neu lesen; keine Bilder in Menge sichten, wenn eine
      Stichprobe reicht.
