@@ -39,6 +39,8 @@ nichts überschrieben wird). Ein Befund ohne Quelle wird als **vorläufig** eing
 
 ### A3 Lesereihenfolge für einen neuen Strang oder einen zweiten Zugang
 
+Für einen zweiten Zugang gilt die ausführlichere Reihenfolge in `docs/UEBERGABE.md` Abschnitt 4.
+
 1. `CLAUDE.md` 2. diese Seite 3. `docs/LEHREN.md` 4. `docs/SCHLEIFE.md`, `docs/MESSLATTE.md`
 5. `docs/design/PREMIUM_LEITFADEN.md`, `docs/design/VORBILDER.md` 6. `docs/NEUE_APP_HINZUFUEGEN.md`,
 `docs/VARIANTEN.md`, `docs/PORTFOLIO.md` 7. `Apps/<Name>/APP.md`, `Apps/<Name>/SOLL.md`
@@ -303,6 +305,23 @@ Jede Zeile: was verglichen wurde, was sich durchgesetzt hat, Quelle. Neue Zeilen
 
 ## Teil E: Regeln, die für jede App gelten
 
+### Vorrang bei Widersprüchen (nach der Probe-Übergabe vom 4.12.2026)
+
+Es gilt immer die jüngste Entscheidung des Inhabers in diesem Teil, auch gegen ältere Stellen in `docs/MESSLATTE.md`,
+`docs/SCHLEIFE.md`, `docs/PORTFOLIO.md`, `docs/VARIANTEN.md` und gegen ältere Absätze hier. Bekannte Fälle:
+
+| Thema | Es gilt | Überholt |
+|---|---|---|
+| KI-Kosten je zahlendem Kunden | Ziel höchstens 5 % der Einnahmen im Durchschnitt; bis 7 % wird geduldet, darüber wird neu getestet oder begrenzt | einzelne Stellen mit nur „5 %“ oder nur „5 bis 7 %“ |
+| Geld für Tests | Kein Monatsbetrag für Mess-Läufe; je Lauf vorher Zweck und Kosten in `docs/RUNDEN.md`. Der Deckel von 50 € im Monat gilt nur für das Gegenlesen durch das zweite Modell (OpenAI-Konto) | „50 € alle Zwecke zusammen“ (Messlatte Nr. 19, Schleife), „3 bis 5 € je App“ (Schritt 7) |
+| Heikle Funktionen | Im Zweifel startet die App ohne die Funktion | „bauen, hinter Schalter, nicht bewerben“ (älterer Absatz unten) |
+| Testdauer | 7 Tage als Regel; Kalorienzähler 14 Tage (Entscheidung des Inhabers 30.11.) | „7 oder 14 Tage“ ohne Zuordnung |
+| Design-Voreinstellung | Ruhige Grundhaltung für alle (`theme.system = .premium`, Systemschrift als Regel); die Zuteilung in `docs/VARIANTEN.md` bestimmt, worin sich die App sichtbar unterscheidet, und geht bei Fläche und Schrift vor | Schritt 6, soweit er `surface` und Schrift für alle gleich festlegt |
+| Einreichen | Freigaberegel der Messlatte Fassung 3.1 Nr. 11 und Ja des Inhabers | „ab 85 Punkten“ in der Schleife |
+| Aktive Apps | `docs/PORTFOLIO.md`, Abschnitt mit dem jüngsten Datum | Kopf vom 28.11., `scripts/aktive_apps.txt` als Aussage über das Portfolio (die Datei steuert nur die CI) |
+
+Begriffe (Stränge, Modellnamen, Zweig-Kürzel): `docs/UEBERGABE.md`, Abschnitt „Begriffe“.
+
 ### Geltende Entscheidungen (jede Runde zuerst lesen)
 
 Kurze Liste der jüngsten Entscheidungen für alle Apps, neueste oben. Einzelheiten stehen weiter unten in diesem Teil.
@@ -314,7 +333,7 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
 | 4.12.2026 | Die Grenze „KI-Kosten höchstens 5 % der Einnahmen“ gilt für den Durchschnitt der zahlenden Kunden. Monatsgrenzen bleiben als Notbremse, bis 12.12. nicht ändern. | Projekt | 11.12. |
 | 4.12.2026 | Modellwahl: zwei Aufgabentypen („Menge schätzen“, „Erkennen und Einordnen“), je ein Modell und eine Reserve, geschlossen am 12.12. Keine eigenen Modellvergleiche je App. | Inhaber | – |
 | 4.12.2026 | Preise: bis zu 10 % unter dem Marktführer. Kalorienzähler 31,99/8,99 €, Wiederwert 39,99/7,99 €. Zutatenklar, Fundwert, Fangbuch, Fahrtenbuch: Karte beim Inhaber, bis dahin nichts in Store-Texten oder bei Apple ändern. | Inhaber (Regel), Projekt (Zahlen) | 11.12. |
-| 4.12.2026 | Rechtstexte: nur Standard (Apples Nutzungsbedingungen, Datenschutz und Impressum je App an die echten Datenflüsse angepasst). Abo nur, wenn nötig, kurz vor Veröffentlichung. Keine Anwälte als Standard. Fremde Texte nicht kopieren. | Inhaber | – |
+| 4.12.2026 | Rechtstexte: nur Standard (Apples Nutzungsbedingungen, Datenschutz und Impressum je App an die echten Datenflüsse angepasst). Ein Abo bei einem Rechtstext-Dienst nur, wenn nötig, kurz vor Veröffentlichung. Keine Anwälte als Standard. Fremde Texte nicht kopieren. | Inhaber | – |
 | 4.12.2026 | Heikle Funktionen ohne Fachprüfung bleiben aus (Kalorienzähler: Abnehmen aus). | Inhaber | – |
 | 4.12.2026 | Bezahlte Messungen: Wiederwert und Zutatenklar zusammen bis 10 €, nur wo es die Qualität verbessert; vorher Zweck und Kosten in `docs/RUNDEN.md`. | Inhaber | – |
 | 4.12.2026 | Autonomie: Leicht Umkehrbares entscheidet jeder Strang selbst (eigene Empfehlung plus Astra), mit Grund und Einspruchsfrist. | Inhaber | – |
@@ -336,7 +355,7 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
   einem seriösen Generator oder Abo, je App an die echten Datenflüsse aus dem Datenblatt angepasst. Ein Abo kostet
   Geld und braucht das Ja des Inhabers (Karte im Durchlauf). Texte anderer Apps werden nicht kopiert: Sie gehören
   anderen und beschreiben fremde Datenflüsse; fremde Texte dienen nur als Liste, welche Punkte vorkommen müssen.
-  Heikle Funktionen dürfen gebaut und wählbar sein, werden aber nicht beworben (kein Wort dazu in Store, Stichwörtern,
+  (Überholt seit 11:48 UTC, siehe „Vorrang bei Widersprüchen“: im Zweifel ohne die Funktion starten.) Heikle Funktionen dürfen gebaut und wählbar sein, werden aber nicht beworben (kein Wort dazu in Store, Stichwörtern,
   Bildern, Bezahlseite, Begrüßung, Mitteilungen), bleiben hinter einem Schalter und brauchen vor dem Einreichen das
   ausdrückliche Ja des Inhabers. Das ist seine Risiko-Entscheidung; das Projekt gibt keine Rechtsberatung. Jeder
   Steckbrief (`APP.md`) nennt in ein bis zwei Sätzen, welches Restrisiko ohne Prüfung bleibt und welche Aussage
@@ -377,7 +396,7 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
   welches Modell eine App nutzt, wird einmal durch wenige gezielte Tests an ein bis zwei Apps festgelegt und auf
   ähnliche Apps übertragen; nachgeprüft wird in Abständen, nicht je App neu. Günstige und kostenlose Modelle zuerst.
   Bei gleicher oder fast gleicher Güte gilt das billigere; mehr Geld nur bei sichtbar besserer Erkennung. Die
-  KI-Kosten je zahlendem Kunden liegen bei höchstens 5 bis 7 % der Einnahmen (11:57 UTC), lieber darunter. Testkunden werden über
+  KI-Kosten je zahlendem Kunden: Ziel höchstens 5 % der Einnahmen, bis 7 % geduldet (11:57 UTC). Testkunden werden über
   Fotozahl und Testdauer begrenzt. Jeder Vorschlag an den Inhaber, der Geld kostet, sagt zuerst: Was bringt es, geht
   es billiger, geht es anders.
 - **Schluss mit Modellvergleichen (Inhaber, 4.12.2026 12:01 UTC):** Die Modellwahl für die Fotoerkennung wird an ein
@@ -394,6 +413,27 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
 - Modelle: stärkstes Modell für Kern, KI-Anweisungen, Urteile und Gewinner-Politur; günstigeres für Alltag und Menge.
   Was andere KIs gleich gut können (Videos ansehen, Sammeln, Vorsortieren), wird abgegeben; geführt und geprüft wird
   hier.
+
+### Befunde und Regeln vom 4.12.2026 (Quelle: `docs/RUNDEN.md`)
+
+- Die billigste Stufe (Gemini Flash-Lite) reicht nur für leichte Erkennung. Bei „Ist das Kleidung und welche?“ fiel sie durch (4 von 20 nicht erkannt, Streuung bis 73 %, Lauf 47330053924).
+- Vorschau-Modelle nie als Hauptmodell: Gemini 3 Flash (Vorschau) wies 105 von 120 Anfragen mit „Dienst überlastet“ ab (Lauf 47330662361). Nur mit fester Reserve einsetzen.
+- Bildschirmaufnahmen des Inhabers immer im Original in den Drive-Ordner (Freigabe „Jeder mit dem Link“), dann über `qa/video/auftrag.enc` zerlegen. Nie über iMovie verkleinern: Der Export macht Querformat, schneidet oben und unten ab und die Schrift wird unlesbar (4.12., 1.255 Bilder 500×282 unbrauchbar für Kopf- und Menüleisten). Verbrauch hängt an der Zahl der Bildschirme, nicht an der Dateigröße.
+- Anleitungen für den Inhaber: jeder Schritt mit antippbarem Link zur genauen Zielseite und Minutenangabe; nie nur den Namen einer Seite nennen (Inhaber 4.12.).
+- Durchlauf: nur zeigen, was der Inhaber noch selbst tun oder entscheiden muss; alles Abgeleitete als Zeile unter „Schon erledigt“ (Inhaber 4.12. 12:34 UTC).
+- Anleitungen für den Inhaber, vollständige Form (er ist Einsteiger und verliert sonst Zeit mit Suchen): zuerst der
+  Startpunkt als direkter Link und woran er erkennt, dass er richtig ist (Überschrift, ausgewählter Reiter); bei jedem
+  Klick die Stelle auf dem Bildschirm (oben, unten, links, rechts, in welcher Leiste, Farbe und Form des Knopfes, was
+  daneben steht); sagen, ob gescrollt werden muss; nach jedem Klick, was er danach sieht; Beschriftungen wörtlich,
+  deutsch und englisch; dazusagen, ob iPhone oder Mac gemeint ist; am Ende eine Erfolgskontrolle („Geschafft, wenn
+  …“) und was er tut, wenn etwas anders aussieht (Bildschirmfoto schicken). Minuten je Schritt. Wer eine Oberfläche
+  nicht sicher kennt, sagt das und rät nicht. Schlüssel und Passwörter trägt nur er selbst auf der Zielseite ein.
+- Erledigungs-Karten brauchen immer die Wahl „Noch offen, bleibt stehen“. Ein „Erledigt“ des Inhabers wird
+  nachgeprüft, wo das möglich ist (4.12.: Video stand trotz „Erledigt“ noch auf privat).
+- Die Aufgabenliste des Inhabers ist vollständig: auch spätere Aufgaben mit Datum und alle Tempo-Hebel, bei denen er
+  entscheidet. Reihenfolge: zuerst, was am meisten Tempo bei den geringsten Kosten bringt (Inhaber 4.12. 13:18 UTC).
+  Jedes Häkchen hat ein eigenes Antwortfeld.
+
 
 ## Teil F: Was der Inhaber je App tut
 
@@ -415,11 +455,3 @@ Projekts (Schätzung); gemessene Zeiten werden hier nachgetragen, sobald drei Ap
 | 2026-12-04 | Meldung Zutatenklar | Schritte 4, 5, 6: Weg ohne KI, „Herkunft unbekannt“, Rezept-Voreinstellungen fürs Design, drei Fallen |
 | 2026-12-04 | Dauer-Vorgabe des Inhabers | Fassung 0.2: Eintragsregel, App-Arten, Schritte im Detail, Register der Befunde |
 | 2026-12-04 | GainPlate im Bau | Fassung 0.1 aus `docs/LEHREN.md`, `docs/SCHLEIFE.md` und dem Portfolio-Plan |
-
-### Befunde Modellwahl vom 4.12.2026 (Quelle: docs/RUNDEN.md)
-
-- Die billigste Stufe (Gemini Flash-Lite) reicht nur für leichte Erkennung. Bei „Ist das Kleidung und welche?“ fiel sie durch (4 von 20 nicht erkannt, Streuung bis 73 %, Lauf 47330053924).
-- Vorschau-Modelle nie als Hauptmodell: Gemini 3 Flash (Vorschau) wies 105 von 120 Anfragen mit „Dienst überlastet“ ab (Lauf 47330662361). Nur mit fester Reserve einsetzen.
-- Bildschirmaufnahmen des Inhabers immer im Original in den Drive-Ordner (Freigabe „Jeder mit dem Link“), dann über `qa/video/auftrag.enc` zerlegen. Nie über iMovie verkleinern: Der Export macht Querformat, schneidet oben und unten ab und die Schrift wird unlesbar (4.12., 1.255 Bilder 500×282 unbrauchbar für Kopf- und Menüleisten). Verbrauch hängt an der Zahl der Bildschirme, nicht an der Dateigröße.
-- Anleitungen für den Inhaber: jeder Schritt mit antippbarem Link zur genauen Zielseite und Minutenangabe; nie nur den Namen einer Seite nennen (Inhaber 4.12.).
-- Durchlauf: nur zeigen, was der Inhaber noch selbst tun oder entscheiden muss; alles Abgeleitete als Zeile unter „Schon erledigt“ (Inhaber 4.12. 12:34 UTC).

@@ -4,8 +4,23 @@ Auftrag des Inhabers (4.12.2026): Wenn ein zweites Abo dazukommt, muss es die ge
 gut wie ohne Qualitätsverlust übernehmen. Diese Seite ist der Einstieg dafür. Geführt wird sie vom Strang, der auch
 `docs/BAUHANDBUCH.md` führt (ein Schreiber).
 
-Stand: Entwurf 1 vom 4.12.2026. Ein zweiter Zugang besteht noch nicht. Alles hier ist Vorbereitung und noch an keiner
+Stand: Entwurf 2 vom 4.12.2026, nach Probe-Übergabe 1. Ein zweiter Zugang besteht noch nicht. Alles hier ist Vorbereitung und noch an keiner
 echten Übergabe gemessen.
+
+## 0 Wo steht was (zuerst lesen)
+
+Das Repo hat keinen gepflegten Hauptzweig. Der Standard-Zweig zeigt einen alten Stand vom 27.11.2026 und ist nicht
+maßgeblich. Es gilt:
+
+| Was | Zweig |
+|---|---|
+| Regelwerke (diese Seite, Handbuch, Messlatte, Schleife, Portfolio, Lehren, Runden) | `claude/project-thread-cznay1` |
+| Kern und alle Apps, gesammelt | `claude/project-thread-hebc7k` (Sammelzweig) |
+| Start einer neuen App | eigener Zweig vom Sammelzweig; vor jedem Bau-Lauf den Sammelzweig einmischen, nie zurücksetzen |
+| Regeln holen | vor jeder Runde `docs/` von `cznay1` einmischen |
+
+Die Angabe „Basis-Zweig `t4magn`“ in älteren Dateien ist überholt. Offen (Abschnitt 8): einen Hauptzweig anlegen und
+als Standard setzen, damit ein frischer Zugang ohne diese Tabelle richtig landet.
 
 ## 1 Was getrennt ist und was geteilt wird
 
@@ -47,6 +62,41 @@ Die beiden Zugänge können sich nicht schreiben. Die Absprache läuft über den
 Zweige: Der zweite Zugang arbeitet auf eigenen Zweigen und mischt den Kern-Sammelzweig nur ein (nie zurücksetzen, siehe
 `docs/SAMMELZWEIG_NEU.md`). In die Dateien des ersten Zugangs schreibt er nur über einen Pull Request, den der erste
 Zugang einmischt. Ausnahme: `docs/abstimmung/an-ersten-zugang.md`.
+
+### Eigene Entscheidungen, zweites Modell, Rezepte, Warten
+
+- **Eigene Entscheidungen** (leicht Umkehrbares an der eigenen App) trifft der zweite Zugang selbst und hängt sie als
+  Art „Entscheidung mit Frist“ an `an-ersten-zugang.md` an (Grund, Einspruch bis Datum, sieben Tage). Der erste
+  Zugang zeigt sie dem Inhaber gesammelt.
+- **Zweites Modell (Gegenlesen):** Der zweite Zugang ruft es nicht selbst auf. Er hängt eine Bitte an; der erste
+  Zugang bündelt die Anfragen, weil das Konto einen gemeinsamen Deckel von 50 € im Monat hat.
+- **KI-Rezepte:** Die Datei `proxy/src/recipes/<id>.ts` gehört zur App und darf vom zweiten Zugang angelegt werden.
+  Alles andere unter `proxy/` und die Veröffentlichung des Proxys bleiben beim ersten Zugang.
+- **Fragen an den Inhaber** brauchen über den Fragebogen ein bis drei Tage. Bis zur Antwort arbeitet der zweite
+  Zugang mit der eigenen, umkehrbaren Empfehlung weiter. Bei Geld, Recht und Einreichen wartet nur dieser eine Schritt.
+- **Bau-Rechner:** Die Mac-Plätze der CI werden geteilt. Regel für den Anfang: höchstens zwei Bau-Läufe gleichzeitig
+  je Zugang; bei Stau hat die App Vorrang, die näher an der Freigabe ist.
+- **Bildschirmaufnahmen und Konkurrenz-Erfassung:** Der zweite Zugang zerlegt keine Videos selbst. Er bekommt die
+  fertige Auswertung als Datei unter `docs/branche/` (kein Bildmaterial fremder Apps offen im Repo).
+- **Anleitungen für den Inhaber** schreibt der zweite Zugang nicht direkt. Er liefert den Entwurf als Datei; die Form
+  steht im Handbuch Teil E.
+
+## Begriffe
+
+| Begriff | Bedeutung |
+|---|---|
+| Strang | ein Arbeitsfaden im Projekt mit eigener Aufgabe; alle unten genannten gehören zum ersten Zugang |
+| Führender Strang, Schleifen-Strang, Fragebogen-Strang, „Apps zum Branchenführer optimieren“ | derselbe Strang: führt Handbuch, Messlatte, Fragebogen, Kostenbuch |
+| Kern-Strang | ändert `Packages/PhotoCore` |
+| Test-Strang, Anforderungs-Strang | bauen und starten Mess-Läufe mit Testfotos |
+| Prüfer, Gegenprüfer | Strang, der eine App bewertet, die er nicht gebaut hat |
+| Plan-Strang | führt den Zeitplan des Inhabers |
+| Astra | das zweite Modell zum Gegenlesen (`gpt-6.2-astra`, über `docs/qualitaet/gegenlesen/anfrage.txt`) |
+| Terra | das Modell für die Fotoauswertung im Kalorienzähler (`gpt-6.1-terra`); welches Modell eine App nutzt, steht im Handbuch Teil D |
+| Durchlauf n | n-te Fassung des Fragebogens für den Inhaber |
+| Lauf n | n-ter Aufruf des zweiten Modells oder eine CI-Lauf-Nummer |
+| Kürzel wie `cznay1`, `hebc7k`, `3eas0q` | Endungen von Zweignamen `claude/project-thread-…`; maßgeblich sind nur die in Abschnitt 0 |
+| `/mnt/project-files/…` | Ablage des ersten Projekts, für den zweiten Zugang nicht lesbar; was er braucht, muss ins Repo |
 
 ## 4 Lesereihenfolge am ersten Tag
 
@@ -112,6 +162,14 @@ Die Antworten müssen sich allein aus dem Repo ergeben. Hinter jeder Frage steht
 
 ## 8 Offene Punkte
 
-- Probe-Übergabe noch nicht durchgeführt.
+- Probe-Übergabe 1 (4.12.2026): 10 von 15 Fragen voll, 5 teilweise. Daraufhin ergänzt: Abschnitt 0, Begriffe, eigene
+  Entscheidungen, Rezepte, Warten; im Handbuch „Vorrang bei Widersprüchen“ und die vollständige Form der Anleitungen.
+  Probe 2 folgt nach diesen Änderungen.
+- Hauptzweig fehlt (siehe Abschnitt 0).
+- Einfache Liste aller Apps mit Status und Spalte „Zugang“ in `docs/PORTFOLIO.md`; alte Namen in `docs/VARIANTEN.md`
+  auf die heutigen App-Namen umstellen; überholte Abschnitte in `docs/SCHLEIFE.md` und `docs/PORTFOLIO.md` markieren.
+- Modellwahl „Erkennen und Einordnen“ nach dem 12.12. als Tabelle in Handbuch Teil D.
+- Konkurrenz-Erfassungen der Apps des zweiten Zugangs von der Projekt-Ablage nach `docs/branche/` übertragen.
+
 - Spalte „Zugang“ in `docs/PORTFOLIO.md` fehlt noch; sie wird angelegt, sobald der Inhaber das zweite Abo beschließt.
 - Ob zwei Zugänge am selben Repo ohne Reibung bauen (CI-Minuten, gleichzeitige Pushes), ist noch nicht gemessen.
