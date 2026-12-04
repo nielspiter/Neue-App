@@ -442,7 +442,9 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
   Jedes Häkchen hat ein eigenes Antwortfeld.
 - **Fertigungsstraße und tägliche Überplanung (Inhaber 4.12.2026 13:55 UTC, dauerhaft).** Claude ist „Chefoptimierer“
   einer Fertigungsstraße für Apps: beste Qualität, effizient, vernünftige Kosten, möglichst wenig Zeit des Inhabers.
-  Der führende Strang überplant vorerst einmal täglich (kurz vor dem Tagesbericht um 19 Uhr Wien) selbstständig:
+  Der führende Strang prüft täglich kurz (18:37 Wien, vor dem Tagesbericht: größter Zeitfresser des Tages und eine
+  Gegenmaßnahme) und überplant alle drei Tage groß (ab 7.12.2026) mit diesen fünf Punkten; die Marktliste erneuert der
+  Branchenreport-Strang wöchentlich am Sonntag:
   1. **Synergien:** Welche gleiche Arbeit fällt bei mehreren Apps an (Übersetzungen, Store-Texte, Rechtstexte,
      Prüfläufe, Klick-Anleitungen, Formulare des Inhabers)? Einmal machen und übertragen, Aufgaben des Inhabers zu
      einem Termin bündeln.
