@@ -14,6 +14,7 @@ struct DiaryView: View {
     @Query(sort: \PlannedMeal.date) private var planned: [PlannedMeal]
     @Query private var favorites: [FavoriteMeal]
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage(DiaryPrefs.viewKey) private var viewMode = DiaryPrefs.meals
     @AppStorage(DayNotes.storageKey) private var notesRaw = ""
     @AppStorage(DiaryPrefs.showThumbsKey) private var showThumbs = true
@@ -27,6 +28,8 @@ struct DiaryView: View {
     let onScan: () -> Void
 
     @State private var selectedDay = Calendar.current.startOfDay(for: .now)
+    /// Der Tag, auf dem das Tagebuch zuletzt „heute“ war: ändert sich der Kalendertag (App blieb offen), springt es auf heute.
+    @State private var openedToday = Calendar.current.startOfDay(for: .now)
     @State private var showCalendar = false
     @State private var showSettings = false
     @State private var summaryDay: SheetDay?
@@ -182,6 +185,14 @@ struct DiaryView: View {
                             }
                         }
                 }
+            }
+            .onChange(of: scenePhase) { _, phase in
+                guard phase == .active else { return }
+                let today = Calendar.current.startOfDay(for: .now)
+                if DiaryDayRollover.shouldJump(openedToday: openedToday, now: .now) {
+                    selectedDay = today
+                }
+                openedToday = today
             }
             .onChange(of: meals.isEmpty, initial: true) { _, empty in
                 if !empty { applyScreenshotState() }

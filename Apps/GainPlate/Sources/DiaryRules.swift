@@ -2,6 +2,15 @@ import Foundation
 
 /// Einstellungen des Tagebuchs (Zahnrad oben rechts). Liegen nur auf dem iPhone (`UserDefaults` über `@AppStorage`).
 /// Vorlage: MacroFactor „Ernährungstagebuch“ (Zeitleistenoptionen, „Keine Überschreitungen“).
+/// Das Tagebuch öffnet auf heute, auch wenn die App über Mitternacht offen blieb (Durchklick 4.12.: Heute zeigte den 4.12.,
+/// das Tagebuch noch den 27.11.). Nur wenn sich der Kalendertag geändert hat, springt es auf heute; wer am selben Tag
+/// in einem früheren Tag blättert, bleibt dort.
+enum DiaryDayRollover {
+    static func shouldJump(openedToday: Date, now: Date, calendar: Calendar = .current) -> Bool {
+        !calendar.isDate(openedToday, inSameDayAs: now)
+    }
+}
+
 enum DiaryPrefs {
     static let viewKey = "gain.diary.view"
     static let startHourKey = "gain.diary.startHour"

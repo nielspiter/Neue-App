@@ -72,18 +72,23 @@ enum USDATables {
     private final class BundleToken {}
 }
 
-/// „Häufige Extras“ in Schnell eintragen (`QuickAddView`): kcal und Eiweiß aus `Resources/Ingredients.json`
-/// (Vorschläge mit `list` „QuickAddView.presets“). Fehlt ein Vorschlag in der Datei, fehlt der Knopf (nie geschätzt).
+/// „Häufige Extras“ in Schnell eintragen (`QuickAddView`). Die Zahlen sind dieselben wie bei den Ideen auf „Heute“
+/// (`FillUpFood.all`): ein Shake ist überall 600 kcal, nicht einmal 600 und einmal 591 (Durchklick 4.12.).
+/// Nur was dort fehlt, kommt aus `Resources/Ingredients.json` (Vorschläge mit `list` „QuickAddView.presets“).
+/// Fehlt beides, fehlt der Knopf (nie geschätzt).
 enum QuickPresets {
-    /// Kennung in Ingredients.json und Text-Schlüssel des Namens.
-    static let ids: [(id: String, textKey: String)] = [
-        ("quick.shake", "quick.preset.shake"), ("quick.milk", "quick.preset.milk"),
-        ("quick.nuts", "quick.preset.nuts"), ("quick.pbtoast", "quick.preset.pbtoast")
+    /// Kennung in Ingredients.json, Text-Schlüssel des Namens und Kennung in `FillUpFood.all`.
+    static let ids: [(id: String, textKey: String, fillID: String)] = [
+        ("quick.shake", "quick.preset.shake", "shake"), ("quick.milk", "quick.preset.milk", "milk"),
+        ("quick.nuts", "quick.preset.nuts", "nuts"), ("quick.pbtoast", "quick.preset.pbtoast", "pbtoast")
     ]
 
     /// Name, kcal, Eiweiß in g.
     static var all: [(String, Double, Double)] {
         ids.compactMap { (entry) -> (String, Double, Double)? in
+            if let food = FillUpFood.all.first(where: { $0.id == entry.fillID }) {
+                return (T(entry.textKey), food.kcal, food.protein)
+            }
             guard let usda = USDATables.suggestion(entry.id) else { return nil }
             return (T(entry.textKey), usda.kcal, usda.protein)
         }
