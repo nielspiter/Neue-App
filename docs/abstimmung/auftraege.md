@@ -1,6 +1,6 @@
 # Aufträge an den zweiten Zugang
 
-Nur der erste Zugang legt Aufträge an. Form und Ablauf: `docs/UEBERGABE.md`, Abschnitt 3 „Steuerung des zweiten Zugangs“.
+Nur der erste Zugang legt Aufträge an. Jeder Auftrag nennt sein Modell (Regel: `docs/UEBERGABE.md`, „Modell-Regel für beide Zugänge“). Form und Ablauf: `docs/UEBERGABE.md`, Abschnitt 3 „Steuerung des zweiten Zugangs“.
 Ort: Diese Datei und der ganze Ordner `docs/abstimmung/` liegen auf `claude/project-thread-cznay1` (Regelwerke), nicht
 auf dem Sammelzweig. Status und Bericht schreibt der zweite Zugang direkt hier hinein und lädt auf `cznay1` hoch.
 
@@ -41,9 +41,7 @@ was der Marktführer hat und Wiederwert laut SOLL nicht, je Punkt Nutzen für Nu
 Ergebnis: neue Datei `docs/branche/zugang2/Wiederwert-abgleich-2026-12.md` auf eigener Arbeitskopie
 `claude/zugang2-wiederwert-a1`, dann per Pull Request nach `cznay1` (nicht selbst einmischen).
 Reihenfolge: 1
-Fertig, wenn: Datei mit mindestens 10 belegten Punkten, Quellen verlinkt, Pull Request offen, Bericht hier angehängt.
-Modell: Opus 5.5, Recherche-Helfer Sonnet 5.5
-
+Fertig, wenn: Datei mit mindestens 10 belegten Punkten, Quellen verlinkt, @@@
 ## A-2026-12-04-2 | Zutatenklar | wartet (Pause bis ca. 9.12., Beschluss Inhaber 4.12. abends)
 Aufgabe: wie A-2026-12-04-1, für Zutatenklar. Quellen: `Apps/Zutatenklar/SOLL.md`, `APP.md` (Sammelzweig),
 `docs/branche/02-etiketten-familie.md` (cznay1). Zusätzlich: Welche Allergene und Zusatzstoff-Kennzeichnungen nach
@@ -72,7 +70,7 @@ Arbeitskopie: `claude/zugang2-gainplate-p9` von `claude/project-thread-rszyxa` a
 Bau: CI auf dem eigenen Zweig (nur GainPlate wird gebaut).
 Reihenfolge: 3
 Fertig, wenn: Skript, Swift-Datei und Tests im Pull Request, CI grün, Bericht hier angehängt.
-Modell: Opus 5.5
+Modell: Opus 5.5 (Bauen), Helfer Sonnet 5.5 für Spaltennamen und Beispieldaten
 
 ## A-2026-12-05-4 | GainPlate | offen
 Weg B, Paket **P15 Tests (erster Teil)**, Aufgabenliste wie oben.
@@ -86,7 +84,7 @@ Arbeitskopie: `claude/zugang2-gainplate-p15` von `claude/project-thread-rszyxa`;
 `claude/project-thread-rszyxa`. Nur eigene neue Dateien.
 Reihenfolge: 4
 Fertig, wenn: Prüfliste und Test-Gerüst im Pull Request, CI grün, Bericht hier angehängt.
-Modell: Opus 5.5
+Modell: Sonnet 5.5 für die Prüfliste, Opus 5.5 für das Test-Gerüst
 
 ## A-2026-12-05-5 | Wiederwert | offen (nur bei Leerlauf, GainPlate-Pakete A-…-3 und -4 gehen vor)
 Vorarbeit für Wiederwert nach der neuen Leitbild-Methode (Inhaber 4.12. abends: je App EIN Leitbild, Bildschirm-Inventar,
@@ -103,5 +101,4 @@ Leitbilds). Keine fremden Bilder ins Repo, nur Text und Links.
 Ergebnis: `docs/branche/zugang2/Wiederwert-leitbild-inventar.md`, Arbeitskopie `claude/zugang2-wiederwert-a5` von
 `cznay1`, Pull Request nach `cznay1`.
 Reihenfolge: 5
-Fertig, wenn: Leitbild begründet, mindestens 15 Bildschirme erfasst, Hauptablauf vollständig, Quellen verlinkt, Pull Request offen, Bericht hier angehängt.
-Modell: Opus 5.5, Recherche-Helfer Sonnet 5.5
+Fertig, wenn: Leitbild begründet, mindestens 15 Bildschirme erfasst, Hauptablauf vollständig, Quellen verlinkt, @@@

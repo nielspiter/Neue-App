@@ -107,6 +107,22 @@ Zugang einmischt. Auf den Sammelzweig lädt er nie direkt hoch. Ausnahmen, die e
 `docs/abstimmung/an-ersten-zugang.md` (anhängen) und in `docs/abstimmung/auftraege.md` nur Status und Bericht seines
 Auftrags. Eine Ergebnis-Datei direkt auf `cznay1` nur, wenn der Auftrag das ausdrücklich sagt (Beispiel A-2026-12-04-0).
 
+### Modell-Regel für beide Zugänge (Inhaber 4.12.2026 20:07 UTC, verbindlich)
+
+Beide Zugänge wählen das Modell nach der Arbeit, nicht aus Gewohnheit, und zwar ohne den Inhaber zu fragen:
+
+| Arbeit | Modell |
+|---|---|
+| Verwaltung, Routine, Mengenarbeit: Auftragsdatei lesen, Status setzen, Berichte abschreiben, Suchen, Abgleichen, Übertragen, Übersetzen, Prüflisten, Recherche-Sammlung | Sonnet 5.5 |
+| Steuern, Abwägen, Bauen: Code, Pakete schneiden, Leitbild wählen, Befunde bewerten, Handbuch pflegen | Opus 5.5 |
+| Schwierigste Entscheidungen mit langer Wirkung: großer Mehr-App-Plan, Konzept einer neuen App, Freigabe-Prüfung vor dem Einreichen, Apple-Ablehnung | Fable 5.2, als kurzer eigener Lauf, danach zurück |
+
+Umsetzung: Jeder Auftrag in `docs/abstimmung/auftraege.md` hat eine Zeile „Modell: …“; der Hauptteil läuft auf dem
+dort genannten Modell, Teilarbeit geht an Helfer mit dem kleineren Modell. Die geplante Runde selbst (Datei lesen,
+Auftrag wählen, Status setzen) ist Verwaltung: Ist kein Auftrag offen, endet sie sofort. Jeder Bericht nennt in einer
+Zeile, auf welchem Modell die Runde lief und welche Helfer-Modelle benutzt wurden, damit Zugang 1 es prüfen kann.
+Weicht das Modell der geplanten Runde ab, meldet Zugang 1 das dem Inhaber gebündelt mit einer Klick-Anleitung.
+
 ### Eigene Entscheidungen, zweites Modell, Rezepte, Warten
 
 - **Eigene Entscheidungen** (leicht Umkehrbares an der eigenen App) trifft der zweite Zugang selbst, ohne Gegenstimme des zweiten Modells (die Gegenstimme holt der erste Zugang beim wöchentlichen Abgleich nach), und hängt sie als
