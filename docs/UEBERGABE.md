@@ -21,10 +21,9 @@ Inhabers umgestellt, per `gh api` geprüft). Einen eigenen Hauptzweig gibt es ni
 | Start einer neuen App | eigener Zweig vom Sammelzweig; vor jedem Bau-Lauf den Sammelzweig einmischen, nie zurücksetzen |
 | Regeln holen | vor jeder Runde nur lesen, nicht einmischen: `git fetch origin claude/project-thread-cznay1` und dann `git show FETCH_HEAD:docs/BAUHANDBUCH.md` (ebenso die anderen Regelwerke). Der Code auf `cznay1` ist alt und darf nicht in App-Zweige gelangen |
 
-Die frühere Angabe „Basis-Zweig `t4magn`“ ist überholt. Auf `cznay1` nennen `CLAUDE.md` und
-`docs/NEUE_APP_HINZUFUEGEN.md` seit 4.12. den Sammelzweig `hebc7k`. Auf dem Sammelzweig selbst stehen beide Dateien bis
-zum Einmischen der angeglichenen Fassung noch mit `t4magn` und ohne Verweis auf Handbuch und Übergabe: dann gilt diese
-Tabelle. Gleichnamige Regelwerke auf dem Sammelzweig (`PORTFOLIO`, `MESSLATTE`, `SCHLEIFE`, `VARIANTEN`, `RUNDEN`) sind
+Die frühere Angabe „Basis-Zweig `t4magn`“ ist überholt. `CLAUDE.md` und `docs/NEUE_APP_HINZUFUEGEN.md` nennen seit
+4.12. auf beiden Zweigen den Sammelzweig `hebc7k` (auf dem Sammelzweig eingemischt mit Commit 1f066794).
+Gleichnamige Regelwerke auf dem Sammelzweig (`PORTFOLIO`, `MESSLATTE`, `SCHLEIFE`, `VARIANTEN`, `RUNDEN`) sind
 ältere Fassungen; maßgeblich ist immer `cznay1`.
 
 ## 1 Was getrennt ist und was geteilt wird
@@ -143,7 +142,10 @@ miteinander.
    holt `cznay1`, nimmt den offenen Auftrag mit der kleinsten Reihenfolge, setzt ihn auf
    `in Arbeit (Zugang 2, Datum)` und lädt das sofort hoch. Gibt es keinen offenen Auftrag, endet die Runde ohne
    Arbeit (spart Kontingent).
-3. **Abarbeiten:** auf eigenem Zweig `claude/zugang2-<app>-<auftrag>`, nach Handbuch und dieser Seite.
+3. **Abarbeiten:** auf eigenem Zweig `claude/zugang2-<app>-<auftrag>`, nach Handbuch und dieser Seite. Abzweigen:
+   Liefert der Auftrag nur Text (Bericht, Abgleich, Prüfung unter `docs/`), zweigt der Zweig von `cznay1` ab und der
+   Pull Request geht nach `cznay1`. Ändert der Auftrag Code oder `Apps/`, zweigt er vom Sammelzweig `hebc7k` ab und
+   der Pull Request geht nach `hebc7k`. Nie Code vom Sammelzweig nach `cznay1` bringen und umgekehrt.
 4. **Abliefern:** Ergebnis hochladen, Status auf `geliefert` setzen und unten im Block den Bericht anhängen (was
    gemacht, Bau-Lauf, offene Punkte, Verbrauch geschätzt). Fragen an den Inhaber oder Befunde zusätzlich in
    `an-ersten-zugang.md`.
@@ -157,6 +159,9 @@ miteinander.
    Stand selbst im Chrome-Profil „Apps“ ab; der zweite Zugang schreibt seinen Stand aus get_session in jeden Bericht.
    get_session liefert die Sitzungsdaten. Steht dort kein Wert für das Kontingent, schreibt Zugang 2 „kein Wert“;
    dann liest Konto 1 den Stand für beide ab (Konto 1 im Chrome, Konto 2 liest der Inhaber in Firefox).
+   Bremse an Zugang 2 melden: Konto 1 schreibt oben in `auftraege.md` die Zeile „Bremse Zugang 2: aus | 50 % | 80 %“
+   (mit Datum). Zugang 2 liest sie zu Beginn jeder Runde: bei 50 % nur Aufträge an Prioritäts-Apps, bei 80 % nur
+   Aufträge mit Vermerk „Inhaber“. Fehlt die Zeile, gilt „aus“.
 
 ### Einmalige Einrichtung des zweiten Kontos durch den Inhaber (etwa 20 Minuten)
 
@@ -201,15 +206,16 @@ Schritte:
 Gleiche Reihenfolge wie Handbuch A3, ergänzt um diese Seite und die Rundenliste.
 
 1. `CLAUDE.md`
-2. diese Seite
-3. `docs/BAUHANDBUCH.md`, zuerst Teil E „Geltende Entscheidungen“, dann Teil C
-4. `docs/ERFAHRUNG.md` (Erfahrungswissen, Teil G)
-5. `docs/LEHREN.md`
-6. `docs/SCHLEIFE.md`, `docs/MESSLATTE.md`
-7. `docs/design/PREMIUM_LEITFADEN.md`, `docs/design/VORBILDER.md`
-8. `docs/NEUE_APP_HINZUFUEGEN.md`, `docs/VARIANTEN.md`, `docs/PORTFOLIO.md`
-9. die zugeteilte App: `Apps/<Name>/APP.md`, `Apps/<Name>/SOLL.md`, `docs/branche/funktionen/<Name>.md`
-10. `docs/RUNDEN.md`, nur die letzten zwei Wochen
+2. `docs/ERSTER_TAG.md`
+3. diese Seite
+4. `docs/BAUHANDBUCH.md`, zuerst Teil E „Geltende Entscheidungen“, dann Teil C
+5. `docs/ERFAHRUNG.md` (Erfahrungswissen, Teil G)
+6. `docs/LEHREN.md`
+7. `docs/SCHLEIFE.md`, `docs/MESSLATTE.md`
+8. `docs/design/PREMIUM_LEITFADEN.md`, `docs/design/VORBILDER.md`
+9. `docs/NEUE_APP_HINZUFUEGEN.md`, `docs/VARIANTEN.md`, `docs/PORTFOLIO.md`
+10. die zugeteilte App: `Apps/<Name>/APP.md`, `Apps/<Name>/SOLL.md`, `docs/branche/funktionen/<Name>.md`
+11. `docs/RUNDEN.md`, nur die letzten zwei Wochen
 
 ## 5 Sicherungen gegen Qualitätsverlust
 
