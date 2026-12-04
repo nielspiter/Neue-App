@@ -1,9 +1,10 @@
 # Zutatenklar: Store-Paket (Entwurf, Stand 4.12.2026)
 
 Nichts hiervon ist eingereicht. Eingereicht wird nur nach der Freigaberegel (Messlatte Nr. 11) und mit dem Ja des Inhabers.
-Offene Entscheidungen, die diesen Text noch ändern: A (Strichcode in Fassung 1), B (Rechtsschulen), C (Preis), alle im
-Fragebogen Durchlauf 6, Frist 8.12.2026. Bis dahin gilt die Empfehlung; die betroffenen Stellen sind mit **[A]**, **[B]**,
-**[C]** markiert.
+Entschieden nach der Autonomie-Regel (Fragebogen-Strang 4.12., Einspruch des Inhabers bis 8.12.): A schmal starten,
+Fassung 1 mit Foto und Eintippen, Strichcode ist das erste Update; B keine Rechtsschulen mit Namen, Einzelfragen zu
+strittigen Punkten; C 19,99 € im Jahr, 2,99 € im Monat, 7 Tage Test, kein Einmalkauf. Der Text nennt trotzdem keinen
+Betrag (Preis kommt in der App von Apple).
 
 ## Regeln für diesen Text
 - Nie „ist halal“, „ist koscher“, „zertifiziert“, „garantiert“. Es heißt „nichts Fragliches gefunden“, „fraglich“, „passt
@@ -35,7 +36,7 @@ SO GEHT'S
 • Foto der Zutatenliste machen. Die KI liest nur den Text: Zutaten, E-Nummern, Herkunftsangaben, Alkohol, Hinweise wie „kann Spuren enthalten“.
 • Das Urteil rechnet Zutatenklar selbst auf deinem iPhone, mit einer eingebauten Zutaten-Tabelle und deinem Profil. Gleicher Text, gleiches Ergebnis.
 • Je Zutat siehst du die Stufe, den Grund („weil …“) und woher die Einstufung stammt: Tabelle, Packung, deine eigene Angabe oder Vermutung der KI.
-• Strittige Zutaten sind als „wird unterschiedlich gesehen“ markiert. Die Strenge stellst du selbst ein. [B]
+• Strittige Zutaten sind als „wird unterschiedlich gesehen“ markiert. Die Strenge stellst du selbst ein.
 • Ist eine Liste nicht ganz lesbar, sagt Zutatenklar das und bittet um ein neues Foto, statt zu raten.
 
 WENN ETWAS UNKLAR BLEIBT
@@ -58,7 +59,7 @@ DEIN PROFIL BLEIBT BEI DIR
 • Zur Auswertung geht nur das Foto der Zutatenliste (ohne Ortsangaben) mit Sprache und Land über unseren Vermittler an OpenAI. Nur wenn du bei einer Zutat nachfragst, geht deine Frage mit einer Zusammenfassung dieser Zutat mit, ohne Foto. Wir speichern nichts; der KI-Dienst nutzt die Daten nicht zum Training.
 • Keine Werbung, kein Tracking.
 
-PREMIUM [C]
+PREMIUM
 • 7 Tage gratis testen, mit Foto-Prüfungen.
 • Mit Abo prüfst du bis zu 5 Zutatenlisten am Tag per Foto. Kurz vor der Grenze sagt dir die App Bescheid. Lexikon, Regal, Einkaufsliste und Hersteller-Fragen bleiben ohne Grenze und ohne Abo.
 • Jährlich (für neue Abonnenten mit 7 Tagen gratis) oder monatlich. Kein Wochenabo, keine Zusatzkäufe. Den Preis in deinem Land und den Tag der ersten Abbuchung siehst du vor dem Kauf.
@@ -86,7 +87,7 @@ HOW IT WORKS
 • Take a photo of the ingredient list. The AI only reads the text: ingredients, E numbers, origin notes, alcohol, “may contain traces”.
 • Zutatenklar works out the verdict itself on your iPhone, using a built-in ingredient table and your profile. Same text, same result.
 • For each ingredient you see the level, the reason (“because …”) and where the rating comes from: table, pack, your own note or the AI's guess.
-• Disputed ingredients are marked “views differ”. You choose how strict you want it. [B]
+• Disputed ingredients are marked “views differ”. You choose how strict you want it.
 • If a list is not fully readable, Zutatenklar says so and asks for a new photo instead of guessing.
 
 WHEN SOMETHING STAYS UNCLEAR
@@ -109,7 +110,7 @@ YOUR PROFILE STAYS WITH YOU
 • For the analysis only the photo of the ingredient list (without location data) with language and country goes via our relay to OpenAI. Only if you ask about an ingredient, your question goes along with a summary of that ingredient, without a photo. We store nothing; the AI service does not use the data for training.
 • No ads, no tracking.
 
-PREMIUM [C]
+PREMIUM
 • Try 7 days free, with photo checks.
 • With a subscription you can check up to 5 ingredient lists a day by photo. The app lets you know shortly before the limit. Lexicon, shelf, shopping list and manufacturer questions stay unlimited and free.
 • Yearly (with a 7-day free trial for new subscribers) or monthly. No weekly plan, no add-on purchases. The app shows the price for your country and the date of the first charge before you buy.
@@ -119,11 +120,11 @@ PREMIUM [C]
 
 **Keywords (98):** ingredients,e numbers,label,food,vegetarian,gelatin,alcohol,groceries,scanner,additives,haram,diet
 
-## Abo-Angaben [C]
+## Abo-Angaben
 
-| Produkt | Kennung | Vorschlag (APP.md) | Gratiszeit |
+| Produkt | Kennung | Preis | Gratiszeit |
 | --- | --- | --- | --- |
-| Jahresabo | `zutatenklar.premium.yearly` | 19,99 € pro Jahr | 7 Tage, nur neue Abonnenten |
+| Jahresabo | `zutatenklar.premium.yearly` | 19,99 € pro Jahr (entschieden 4.12.) | 7 Tage, nur neue Abonnenten |
 | Monatsabo | `zutatenklar.premium.monthly` | 2,99 € pro Monat | keine |
 
 Kosten an der Grenze (Annahme 0,8 Cent je Prüfung, SOLL.md M3): 5 × 30 × 0,8 Cent ≈ 1,20 € im Monat gegen netto rund
