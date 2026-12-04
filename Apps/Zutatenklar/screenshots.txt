@@ -19,6 +19,7 @@
 6-tagesgrenze -shotStage 2 -seedDemo YES -shotDailyCap YES
 6-ohne-netz -shotStage 2 -seedDemo YES -shotScan YES -shotOffline YES
 6-fehler -shotStage 2 -seedDemo YES -shotScan YES -shotError YES
+6-kamera-verweigert -shotStage 2 -seedDemo YES -shotCamera denied
 7-profil -shotStage 2 -seedDemo YES -startTab profile
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark
