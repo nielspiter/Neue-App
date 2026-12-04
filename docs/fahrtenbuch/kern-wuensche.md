@@ -23,6 +23,6 @@ Stand 2026-12-04. Für den Strang „Alle 30 Apps fertigstellen und Fortschritt 
 
 - **W1 erledigt im Kern** (`hebc7k`, Stand `1b8ffb69`): `SealedChain` (anhängen, korrigieren mit Grund, prüfen, Kopf-Prüfsumme) und `SealedBook` (lokale Datei).
 - **W2 erledigt im Kern** (derselbe Stand): `ReportPDF` (Überschriften, Absätze, Tabellen über mehrere Seiten, Fuß „Seite x von y“, Änderungsanhang mit Prüfergebnis).
-- **W3** prüft der Kern-Strang als Nächstes. W4 bis W10 offen.
+- **W3 erledigt im Kern** (`hebc7k`, Stand `db5d4263`): `DueReminders.schedule(items, group:, title:, leadDays:, hour:)`; mehrere Fristen am selben Tag als eine Mitteilung, höchstens 40 Tage im Voraus; die App fragt die Erlaubnis selbst im passenden Moment. W4 bis W8 bündelt der Kern-Strang zum Start des Baus; W9, W10 offen.
 - KI-Kosten-Grenze gilt im Durchschnitt der zahlenden Kunden (Ziel unter 5 %, Obergrenze 5 bis 7 %); Tagesgrenzen bleiben als Notbremse.
 - Bau wartet auf Niels' Antwort zur Preis- und Steuer-Karte (Durchlauf 7).
