@@ -1,0 +1,276 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Schlankes „Heute“ der neuen Oberfläche (Paket P3): Kopf mit Datum, eine Karte mit Kalorien (Zahl, gegessen, Ziel, Ring),
+/// drei Nährwert-Kacheln, darunter „Heute eingetragen“. Aussehen nur über `SurfaceStyle.current`.
+/// Schutzfall und zahlenarme Ansicht: wie auf der alten Tageskarte keine Zahlen (`ProtectionGate`).
+struct NewTodayView: View {
+    @Environment(\.modelContext) private var context
+    @Environment(PlanStore.self) private var planStore
+    @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+
+    private var style: SurfaceStyle { SurfaceStyle.current }
+    private var day: Date { Calendar.current.startOfDay(for: .now) }
+    private var todayMeals: [Meal] { meals.on(day) }
+    private var summary: NewTodaySummary { NewTodaySummary.make(plan: planStore.plan, meals: meals, day: day) }
+    private var gate: GateState {
+        GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
+    }
+    private var showsNumbers: Bool { ProtectionGate.display(.todayDayCard, gate).showsNumbers }
+    private var rowsShowNumbers: Bool { EntryNumbers.inRows(gate) }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                header
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                kcalCard
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                if showsNumbers {
+                    macroTiles
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
+                Text(T("nt3.list.title"))
+                    .font(.headline)
+                    .foregroundColor(style.primaryText.color)
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                if todayMeals.isEmpty {
+                    Text(T("nt3.empty"))
+                        .font(.subheadline)
+                        .foregroundColor(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                } else {
+                    ForEach(todayMeals) { meal in
+                        NavigationLink {
+                            MealDetailView(meal: meal)
+                        } label: {
+                            mealRow(meal)
+                        }
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                            Button(role: .destructive) {
+                                EntryService(context: context).removeAndSave(meal)
+                            } label: {
+                                Text(T("common.delete"))
+                            }
+                        }
+                    }
+                }
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .background(style.background.color)
+            .toolbar(.hidden, for: .navigationBar)
+        }
+    }
+
+    private var rowInsets: EdgeInsets {
+        EdgeInsets(top: style.spacing.s, leading: style.spacing.m, bottom: style.spacing.s, trailing: style.spacing.m)
+    }
+
+    // MARK: Kopf
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: style.spacing.xs) {
+            Text(T("today.today"))
+                .font(.largeTitle.weight(.bold))
+                .foregroundColor(style.primaryText.color)
+            Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                .font(.subheadline)
+                .foregroundColor(style.secondaryText.color)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Kalorien-Karte
+
+    @ViewBuilder
+    private var kcalCard: some View {
+        if showsNumbers {
+            kcalContent
+        } else {
+            calmCard
+        }
+    }
+
+    /// Ohne Zahlen: nur die Anzahl der Einträge, wie `TodayDayCard.calmContent`.
+    private var calmCard: some View {
+        let count: Int = todayMeals.count
+        let title: String = count == 0 ? T("prot4.today.none") : (count == 1 ? T("prot4.today.one") : T("prot4.today.meals", count))
+        return VStack(alignment: .leading, spacing: style.spacing.xs) {
+            Text(title)
+                .font(.title3.weight(.semibold))
+                .foregroundColor(style.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(gate.protection ? T("prot4.today.calm.d") : T("astra1.today.fewNumbers"))
+                .font(.footnote)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
+    }
+
+    private var kcalContent: some View {
+        let s: NewTodaySummary = summary
+        return VStack(alignment: .leading, spacing: style.spacing.s) {
+            HStack(spacing: style.spacing.m) {
+                VStack(alignment: .leading, spacing: style.spacing.xs) {
+                    leftText(s)
+                    Text(T("nt3.eaten", kcalString(s.eaten.kcal, estimate: s.hasEstimates)))
+                        .font(.subheadline)
+                        .foregroundColor(style.secondaryText.color)
+                    Text(T("nt3.goal", s.targets.kcal.whole))
+                        .font(.subheadline)
+                        .foregroundColor(style.secondaryText.color)
+                }
+                Spacer(minLength: style.spacing.s)
+                ring(progress: s.kcalProgress)
+            }
+            if s.hasEstimates {
+                Text(T("one.today.note"))
+                    .font(.footnote)
+                    .foregroundColor(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Große Zahl mit Beschriftung. Bei Halten und Körperumbau „übrig“ (Budget), beim Aufbau „noch bis zum Ziel“.
+    @ViewBuilder
+    private func leftText(_ s: NewTodaySummary) -> some View {
+        switch s.left {
+        case .open(let value):
+            VStack(alignment: .leading, spacing: 0) {
+                Text(value.whole)
+                    .font(.system(size: 44, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .foregroundColor(style.primaryText.color)
+                Text(s.isBudget ? T("nt3.left.budget") : T("nt3.left.gain"))
+                    .font(.subheadline)
+                    .foregroundColor(style.secondaryText.color)
+            }
+        case .likely:
+            Text(s.isBudget ? T("all1.dash.likelyFull") : T("dash.likely"))
+                .font(.title2.weight(.bold))
+                .foregroundColor(style.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        case .reached:
+            Text(s.isBudget ? T("all1.dash.full") : T("dash.reached"))
+                .font(.title2.weight(.bold))
+                .foregroundColor(style.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func ring(progress: Double) -> some View {
+        ZStack {
+            Circle().stroke(style.cardBorder.color, lineWidth: 10)
+            Circle()
+                .trim(from: 0, to: CGFloat(progress))
+                .stroke(style.kcalAccent.color, style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+        }
+        .frame(width: 84, height: 84)
+        .accessibilityHidden(true)
+    }
+
+    /// Schätzungen gerundet wie auf der alten Tageskarte, feste Werte unverändert.
+    private func kcalString(_ value: Double, estimate: Bool) -> String {
+        let shown: Double = estimate ? ApproxDisplay.kcal(value) : value
+        return shown.whole
+    }
+
+    // MARK: Nährwert-Kacheln
+
+    @ViewBuilder
+    private var macroTiles: some View {
+        let s: NewTodaySummary = summary
+        switch style.tileArrangement {
+        case .horizontal:
+            HStack(spacing: style.spacing.s) {
+                ForEach(style.macroOrder, id: \.self) { macro in tile(macro, s) }
+            }
+        case .vertical:
+            VStack(spacing: style.spacing.s) {
+                ForEach(style.macroOrder, id: \.self) { macro in tile(macro, s) }
+            }
+        case .grid:
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: style.spacing.s),
+                                GridItem(.flexible(), spacing: style.spacing.s)],
+                      spacing: style.spacing.s) {
+                ForEach(style.macroOrder, id: \.self) { macro in tile(macro, s) }
+            }
+        }
+    }
+
+    private func macroName(_ macro: SurfaceMacro) -> String {
+        switch macro {
+        case .protein: return T("macro.protein")
+        case .carbs: return T("macro.carbs")
+        case .fat: return T("macro.fat")
+        }
+    }
+
+    private func tile(_ macro: SurfaceMacro, _ s: NewTodaySummary) -> some View {
+        let eaten: String = s.eatenAmount(macro).whole
+        let line: String
+        if let target = s.targetAmount(macro) {
+            line = T("nt3.tile.of", eaten, target.whole)
+        } else {
+            line = T("nt3.tile.only", eaten)
+        }
+        return VStack(alignment: .leading, spacing: style.spacing.xs) {
+            Circle().fill(style.accent(for: macro).color).frame(width: 10, height: 10)
+            Text(line)
+                .font(.subheadline.weight(.semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundColor(style.primaryText.color)
+            Text(macroName(macro))
+                .font(.caption)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundColor(style.secondaryText.color)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Liste
+
+    private func mealRow(_ meal: Meal) -> some View {
+        HStack(spacing: style.spacing.s) {
+            VStack(alignment: .leading, spacing: style.spacing.xs) {
+                Text(meal.name)
+                    .font(.body.weight(.semibold))
+                    .foregroundColor(style.primaryText.color)
+                    .lineLimit(2)
+                Text(meal.date.formatted(date: .omitted, time: .shortened))
+                    .font(.caption)
+                    .foregroundColor(style.secondaryText.color)
+            }
+            Spacer(minLength: style.spacing.s)
+            if rowsShowNumbers {
+                Text(T("nt3.row.kcal", kcalString(meal.kcal, estimate: meal.isEstimate)))
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundColor(style.primaryText.color)
+            }
+        }
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
+    }
+}

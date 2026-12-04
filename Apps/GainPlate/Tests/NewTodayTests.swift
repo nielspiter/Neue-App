@@ -1,0 +1,128 @@
+import XCTest
+import SwiftData
+import PhotoCore
+@testable import GainPlate
+
+/// Paket P3 (Durchstich): Foto-Ergebnis mit Korrektur → Speichern → Tageswert → Neustart.
+/// Geprüft wird die Rechnung hinter der schlanken „Heute“-Seite (`NewTodaySummary`), nicht das Aussehen.
+@MainActor
+final class NewTodayTests: XCTestCase {
+    private var containers: [ModelContainer] = []
+    private var tempFolders: [URL] = []
+
+    override func tearDown() {
+        containers.removeAll()
+        for folder in tempFolders { try? FileManager.default.removeItem(at: folder) }
+        tempFolders.removeAll()
+        super.tearDown()
+    }
+
+    private var today: Date { Calendar.current.startOfDay(for: .now) }
+
+    private func memoryContext() throws -> ModelContext {
+        let schema = Schema(GainPlateStore.modelTypes)
+        let made = try ModelContainer(for: schema, configurations: [ModelConfiguration(UUID().uuidString, isStoredInMemoryOnly: true)])
+        containers.append(made)
+        return made.mainContext
+    }
+
+    private func diskContainer(at url: URL) throws -> ModelContainer {
+        let schema = Schema(GainPlateStore.modelTypes)
+        return try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none)])
+    }
+
+    /// Eine Mahlzeit mit 200 g, bei der ein Posten mit denselben Werten steht (wie nach dem Foto-Ergebnis).
+    private func meal(name: String = "Reisgericht") -> Meal {
+        let item = MealItem(name: name, grams: 200, kcal: 400, protein: 20, carbs: 60, fat: 8)
+        return Meal(date: Date(), name: name, kcal: 400, protein: 20, carbs: 60, fat: 8, confidence: "high",
+                    items: [item], origin: .own)
+    }
+
+    private func summary(_ ctx: ModelContext) throws -> NewTodaySummary {
+        let meals = try ctx.fetch(FetchDescriptor<Meal>())
+        return NewTodaySummary.make(plan: nil, meals: meals, day: today)
+    }
+
+    // MARK: (a) Korrektur wirkt auf Gegessen und Rest
+
+    func testEmptyDayShowsFullTarget() throws {
+        let s = try summary(try memoryContext())
+        XCTAssertEqual(s.eaten, Nutrients.zero)
+        XCTAssertEqual(s.mealCount, 0)
+        XCTAssertEqual(s.left, RemainingValue.open(DayTargets.fallbackKcal))
+    }
+
+    func testCorrectedPortionScalesEatenAndLeft() throws {
+        let ctx = try memoryContext()
+        let m = meal()
+        // 300 g statt 200 g: Faktor 1,5 (wie die Berichtigung im Ergebnis, `Meal.scaleAmount`).
+        m.scaleAmount(by: 1.5)
+        EntryService(context: ctx).logMeal(m)
+
+        let s = try summary(ctx)
+        XCTAssertEqual(s.mealCount, 1)
+        XCTAssertEqual(s.eaten.kcal, 600, accuracy: 0.001)
+        XCTAssertEqual(s.eaten.protein, 30, accuracy: 0.001)
+        XCTAssertEqual(s.eaten.carbs, 90, accuracy: 0.001)
+        XCTAssertEqual(s.eaten.fat, 12, accuracy: 0.001)
+        XCTAssertEqual(s.left, RemainingValue.open(DayTargets.fallbackKcal - 600))
+        XCTAssertEqual(s.eatenAmount(.protein), 30, accuracy: 0.001)
+    }
+
+    func testOverTargetNeverShowsNegativeLeft() throws {
+        let ctx = try memoryContext()
+        let big = Meal(date: Date(), name: "Großes Essen", kcal: 3000, protein: 100, carbs: 300, fat: 100, origin: .own)
+        EntryService(context: ctx).logMeal(big)
+        XCTAssertEqual(try summary(ctx).left, RemainingValue.reached)
+    }
+
+    func testOtherDaysDoNotCount() throws {
+        let ctx = try memoryContext()
+        let old = Meal(date: Date().addingTimeInterval(-3 * 86_400), name: "Vorgestern", kcal: 500, protein: 10, origin: .own)
+        EntryService(context: ctx).logMeal(old)
+        XCTAssertEqual(try summary(ctx).eaten.kcal, 0, accuracy: 0.001)
+    }
+
+    // MARK: (b) Neustart: zweiter Behälter auf derselben Datei
+
+    func testSummaryIsIdenticalAfterRestart() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("newtoday-" + UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        tempFolders.append(folder)
+        let url = folder.appendingPathComponent("store.sqlite")
+
+        let before: NewTodaySummary
+        do {
+            let first = try diskContainer(at: url)
+            let m = meal()
+            m.scaleAmount(by: 1.5)
+            EntryService(context: first.mainContext).logMeal(m)
+            before = try summary(first.mainContext)
+            XCTAssertEqual(before.eaten.kcal, 600, accuracy: 0.001)
+        }
+
+        let second = try diskContainer(at: url)
+        containers.append(second)
+        let after = try summary(second.mainContext)
+        XCTAssertEqual(after, before)
+        XCTAssertEqual(after.mealCount, 1)
+    }
+
+    // MARK: (c) Löschen senkt „gegessen“
+
+    func testDeleteLowersEaten() throws {
+        let ctx = try memoryContext()
+        let service = EntryService(context: ctx)
+        let a = meal(name: "Frühstück")
+        let b = meal(name: "Mittag")
+        service.logMeal(a)
+        service.logMeal(b)
+        XCTAssertEqual(try summary(ctx).eaten.kcal, 800, accuracy: 0.001)
+
+        service.removeAndSave(a)
+        let s = try summary(ctx)
+        XCTAssertEqual(s.eaten.kcal, 400, accuracy: 0.001)
+        XCTAssertEqual(s.mealCount, 1)
+        XCTAssertEqual(s.left, RemainingValue.open(DayTargets.fallbackKcal - 400))
+    }
+}
