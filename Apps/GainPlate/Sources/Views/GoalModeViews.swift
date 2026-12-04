@@ -230,17 +230,37 @@ struct GoalModeView: View {
                 } else {
                     Text(T("recomp.card.d")).font(.footnote).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    if plan.style == .guided {
-                        Text(T("recomp.protein")).font(.footnote).foregroundStyle(.secondary)
+                    // Gesundheitsfrage vor dem Start (gleiche Antwort wie beim Abnehmen, `LoseHealthCheck`). Nur im
+                    // geführten Programm, denn nur dort ändert Körperumbau das Eiweiß.
+                    let asks: Bool = plan.style == .guided
+                        && loseHealth != LoseHealthCheck.none && loseHealth != LoseHealthCheck.applies
+                    if asks {
+                        Text(T("all1.q.health.title")).font(.subheadline.weight(.semibold))
                             .fixedSize(horizontal: false, vertical: true)
+                        Text(T("all1.q.health.sub")).font(.footnote).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        HStack {
+                            Button(T("all1.q.health.none")) { loseHealth = LoseHealthCheck.none }
+                            Button(T("all1.q.health.applies")) { loseHealth = LoseHealthCheck.applies }
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(Color.primary)
+                    } else {
+                        if plan.style == .guided {
+                            let raises: Bool = RecompGoal.raisesProtein(plan: plan, healthAnswer: loseHealth)
+                            Text(T(raises ? "recomp.protein" : "recomp.protein.kept"))
+                                .font(.footnote).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Button(plan.isMaintaining ? T("recomp.switch") : T("recomp.start")) {
+                            guard let current = planStore.plan else { return }
+                            planStore.plan = RecompGoal.start(current, maintenanceKcal: maintenance,
+                                                              healthAnswer: loseHealth)
+                            Haptics.success()
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(Color.primary)
                     }
-                    Button(plan.isMaintaining ? T("recomp.switch") : T("recomp.start")) {
-                        guard let current = planStore.plan else { return }
-                        planStore.plan = RecompGoal.start(current, maintenanceKcal: maintenance)
-                        Haptics.success()
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(Color.primary)
                 }
             }
         }

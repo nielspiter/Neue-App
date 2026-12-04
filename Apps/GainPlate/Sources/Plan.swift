@@ -202,8 +202,11 @@ struct GainPlan: Codable, Equatable {
         }
         // Beim Abnehmen zählt Eiweiß je kg höchstens bis zum Gewicht bei BMI 25 (sonst unrealistisch hoch bei viel Gewicht).
         let proteinKg: Double = goal == .lose ? min(weight, 25 * pow(height / 100, 2)) : weight
-        // Körperumbau ohne Schutzfall: Eiweiß je kg auf der vorhandenen höheren Stufe; kcal und Fett wie beim Halten.
-        let recompProtein: Bool = recomp && goal == .maintain && bmi >= 17.5 && !ed
+        // Körperumbau: Eiweiß je kg auf der vorhandenen höheren Stufe nur ohne Schutzfall, mit „Nichts davon“ bei der
+        // Gesundheitsfrage und unter BMI 30 (`RecompGoal.raisesProtein`); sonst wie Halten. kcal und Fett wie beim Halten.
+        let recompProtein: Bool = recomp && goal == .maintain
+            && RecompGoal.raisesProtein(weightKg: weight, heightCm: height, protected: bmi < 17.5 || ed,
+                                        healthAnswer: answers["loseHealth"])
         let perKg: Double = recompProtein ? max(effect.proteinPerKg, RecompGoal.proteinPerKg) : effect.proteinPerKg
         let protein = (proteinKg * perKg).rounded()
         let fat = (kcal * 0.28 / 9).rounded()
