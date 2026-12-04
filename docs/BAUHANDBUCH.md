@@ -476,6 +476,9 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
   Ruhezustand geht, und lässt ihn am Ladekabel und aufgeklappt. Jede Bau- oder Test-Runde über die Gerätesitzung startet
   zusätzlich selbst `caffeinate -i` für die Dauer der Runde (ohne Admin-Rechte, kein dauerhafter Dienst) und beendet es danach.
   Gebaut wird nie im iCloud-Ordner, sondern in `~/Claude/neue-app` (flacher Klon des Sammelzweigs), Zwischenstände in `~/Claude/dd`.
+  Stand 4.12.2026 (Probe-Bau GainPlate: 50 s, fehlerfrei): macOS 27.2.1, Xcode 27.2, Simulatoren iOS 27.2, XcodeGen
+  unter `~/Claude/bin/xcodegen/bin/xcodegen` (nicht im PATH), am Netzteil schläft der Mac nie (pmset sleep 0), im Akku
+  nach 1 Minute; Stromsparmodus am Netzteil an. Freier Speicher 190 GB.
   Anleitungen für den Inhaber nur mit Klicks, ohne Tastenkürzel.
 - **Kontingent- und Modell-Regel (Inhaber 4.12.2026 14:16 UTC; Anlass: 50 % des Wochenkontingents nach 2 Tagen, weil
   Stränge dauerhaft auf dem teuersten Modell liefen).** Zusatznutzung ist kein Ausweg. Das zweite Abo (gebucht 4.12.2026 17:06 UTC, eigenes Konto, `docs/UEBERGABE.md`) hat ein eigenes Kontingent; die Bremse gilt je Konto.
