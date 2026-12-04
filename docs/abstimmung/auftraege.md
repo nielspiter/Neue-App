@@ -4,7 +4,7 @@ Nur der erste Zugang legt Aufträge an. Form und Ablauf: `docs/UEBERGABE.md`, Ab
 Ort: Diese Datei und der ganze Ordner `docs/abstimmung/` liegen auf `claude/project-thread-cznay1` (Regelwerke), nicht
 auf dem Sammelzweig. Status und Bericht schreibt der zweite Zugang direkt hier hinein und lädt auf `cznay1` hoch.
 
-Bremse Zugang 2: aus (Stand 2026-12-04, gesetzt von Zugang 1; Bedeutung: `docs/UEBERGABE.md` Abschnitt 3 Nr. 6)
+Bremse Zugang 2: aus (Stand 2026-12-04 abends, gesetzt von Zugang 1; Bedeutung: `docs/UEBERGABE.md` Abschnitt 3 Nr. 6)
 
 Status „wartet“ heißt: noch nicht abholen. Erste Runde = Probelauf der Steuerung: nur neue Dateien, kein Code, damit nichts mit den laufenden Strängen von
 Zugang 1 kollidiert (die Wiederwert- und Zutatenklar-Stränge ändern `Apps/<Name>/` und `SOLL.md` weiter selbst).
@@ -53,3 +53,37 @@ Pull Request nach `cznay1`.
 Reihenfolge: 2
 Fertig, wenn: wie bei A-2026-12-04-1.
 Modell: Opus 5.5, Recherche-Helfer Sonnet 5.5
+
+## A-2026-12-05-3 | GainPlate | offen
+Weg B (`docs/UEBERGABE.md` Abschnitt 2), Paket **P9 Deutsche Lebensmittel-Datenbank**, Aufgabenliste
+`Apps/GainPlate/AUFGABEN.md` auf `claude/project-thread-rszyxa` (GainPlate-Zweig von Zugang 1).
+Aufgabe: Suchlogik und Datenformat für den Bundeslebensmittelschlüssel BLS 4.0 vorbereiten, **ohne die BLS-Daten
+selbst ins Repo zu legen** (ob die Mitgabe in der App erlaubt ist, klärt eine Anfrage beim Max Rubner-Institut, die nur
+mit dem Ja des Inhabers rausgeht). Konkret: (1) ein kompaktes JSON-Format für die Kernwerte (kcal, Eiweiß, Fett,
+Kohlenhydrate, Ballaststoffe, Zucker, Salz; „unbekannt“ ≠ 0) plus Umwandlungs-Skript `scripts/bls_umwandeln.py`
+(liest die Excel-Datei `BLS_4_0_Daten_2025_DE.xlsx`, wenn sie lokal vorliegt; Spaltennamen aus der Dokumentation des
+MRI, sonst als offen markieren); (2) Suchlogik als eigene Swift-Datei in `Apps/GainPlate/Sources/` mit deutscher
+Treffer-Reihenfolge (genauer Treffer, Wortanfang, häufige Grundlebensmittel zuerst, englische Treffer raus) und Tests mit
+etwa 30 erfundenen Beispiel-Einträgen; (3) Quellenangabe „Nährwerte: Max Rubner-Institut, Bundeslebensmittelschlüssel 4.0“
+als Text DE/EN vorbereiten. Nur eigene neue Dateien, keine gemeinsamen Dateien und keinen Kern ändern; Einbindung in
+die Oberfläche macht Zugang 1 (P10).
+Arbeitskopie: `claude/zugang2-gainplate-p9` von `claude/project-thread-rszyxa` abzweigen; Pull Request nach
+`claude/project-thread-rszyxa`. Belegung: Vorschlag „P9 belegt Z2“ in `an-ersten-zugang.md`, Zugang 1 trägt ein.
+Bau: CI auf dem eigenen Zweig (nur GainPlate wird gebaut).
+Reihenfolge: 3
+Fertig, wenn: Skript, Swift-Datei und Tests im Pull Request, CI grün, Bericht hier angehängt.
+Modell: Opus 5.5
+
+## A-2026-12-05-4 | GainPlate | offen
+Weg B, Paket **P15 Tests (erster Teil)**, Aufgabenliste wie oben.
+Aufgabe: (1) Prüfliste aus den 17 Punkten des Inhabers vom 4.12. als Datei `Apps/GainPlate/PRUEFLISTE.md` (je Punkt:
+was auf dem iPhone zu sehen sein muss, woran man „erfüllt“ erkennt). Die 17 Punkte stehen in der Aufgabenliste bzw.
+im verlinkten Plan; fehlen sie im Repo, die Datei mit den Punkten aus `AUFGABEN.md` beginnen und die Lücke im Bericht
+nennen. (2) Gerüst für einen UI-Rundgang des neuen Hauptablaufs (Startargument `-newSurface YES`, Seiten Heute,
+Fortschritt, Profil laut `Sources/NewSurface.swift`) als eigene Test-Datei, so weit die Seiten schon existieren; Schritte
+für noch fehlende Seiten als übersprungene Tests mit Kommentar „wartet auf P3/P4/P5“.
+Arbeitskopie: `claude/zugang2-gainplate-p15` von `claude/project-thread-rszyxa`; Pull Request nach
+`claude/project-thread-rszyxa`. Nur eigene neue Dateien.
+Reihenfolge: 4
+Fertig, wenn: Prüfliste und Test-Gerüst im Pull Request, CI grün, Bericht hier angehängt.
+Modell: Opus 5.5
