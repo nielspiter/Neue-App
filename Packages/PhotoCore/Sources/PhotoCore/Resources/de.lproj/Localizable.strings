@@ -187,7 +187,7 @@
 "capture.switch" = "Kamera wechseln";
 "paywall.fine.sample" = "Beispielpreise, nur für Bildschirmfotos.";
 "settings.freeLeft.card" = "von %d Gratis-Auswertungen frei";
-"settings.getPremium.card" = "Unbegrenzt auswerten";
+"settings.getPremium.card" = "Mehr auswerten mit Premium";
 "settings.getPremium.banner" = "Alle Funktionen freischalten";
 "settings.freeLeft.banner" = "Noch %d Auswertungen gratis";
 "error.paused" = "Die Auswertung macht gerade eine kurze Pause, weil wir etwas verbessern. Versuche es später noch einmal. Dieser Versuch zählt nicht.";
