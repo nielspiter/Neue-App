@@ -116,6 +116,9 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
   30 gegen den Netto-Erlös des Jahresabos je Monat (GainPlate: Test 5, Abo 8 Fotos am Tag).
 - **fest** Wege ohne KI (Strichcode, Suche, Verlauf, eintippen) sind der größte Kostenhebel und der schnellste Weg für
   den Nutzer. Jede App braucht ihre Entsprechung.
+- **fest** Ein Weg ohne KI, in dem der Nutzer tippt, braucht zwei Dinge: Der Entwurf bleibt beim Wegwischen erhalten,
+  und ein Doppeltipp löst nichts doppelt aus. Sonst fallen Sperrpunkte 6 und 8 des Design-Leitfadens durch
+  (Zutatenklar, „Zutaten eintippen“, 0b40b9ca).
 - **vorläufig** Preis etwa 10 % unter dem wichtigsten Mitbewerber, Test 7 oder 14 Tage (`docs/PREISE.md`).
 - **Abnahme:** Preis und Grenze bestätigt der Inhaber im Durchlauf.
 - **Art N:** prüfen, ob ein Abo überhaupt passt (Einmalkauf, Saison, Paket).
@@ -131,11 +134,19 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
 - **fest** Jede Tabelle mit Zahlen wird von einem Werkzeug aus einer benannten Quelldatei erzeugt (Quelle, Kennnummer,
   Datenstand je Zeile), nie getippt. Bis dahin bleibt die Funktion hinter einem Schalter aus. Jeder Agent wird bei der
   Rückgabe gefragt: „Welche Zahlen stammen nicht aus einer Datei?“ (GainPlate, 3.12.)
+- **fest** Stammt eine Angabe aus keiner Quelle (eingetippt, die KI hat nichts gesagt), heißt die Grundlage „Herkunft
+  unbekannt“, nie „laut KI vermutet“. Sonst behauptet die App eine Vermutung, die es nicht gab (Messlatte Nr. 38,
+  Zutatenklar 0b40b9ca).
 - **fest** Gleichbleibender Teil der KI-Anweisung wortgleich nach vorne, Wechselndes hinter das Bild (Zwischenspeicher).
 - **fest** Jede Aktion nennt ihr Ziel, bestätigt mit dem konkreten Ergebnis und bietet den nächsten Schritt an.
 - **fest** Schutz nach Wirkung, nicht nach Namen. Schutz-Ansichten filtern auch Vorschau, Widget, Export, Sicherung.
 - **Fallen:** Name eines Geheimnisses in einer Anleitung weicht vom Namen im Ablauf ab (4.12.: `GEMINI_API_KEY` statt
   `GOOGLE_API_KEY`). Vor jeder Anleitung gegen die Workflow-Datei prüfen.
+- **Fallen:** Der Schalter für Bildschirmfotos in der Commit-Nachricht filtert nach dem Anfang des Bild-Namens, nicht
+  nach der App: „[fotos]“ oder „[fotos:6-,9-]“, nie „[fotos:<App-Name>]“; sonst passt kein Bild und ein Mac-Lauf ist
+  verloren (Zutatenklar, 676da739). Ein Bau wird nur mit einer echten Änderung angestoßen; Leer-Commits und das
+  Starten von Hand lehnt die Sicherheitsprüfung ab (3.12.). In Swift gilt bei `case ",", ";" where x:` das `where` nur
+  für das letzte Muster.
 - **Art U:** Bausteine der Träger-App wiederverwenden; was zwei Apps brauchen, gehört in den Kern.
 - **Art N, Schritt 5a Kern erweitern:** neue Bausteine (Standort, Karte, Teilen) so in den Kern, dass spätere Apps sie
   mitnutzen. Vorher beim Kern-Strang anmelden.
@@ -144,6 +155,11 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
 
 - **Tun:** `docs/design/PREMIUM_LEITFADEN.md`, Abnahme mit den 30 Fragen (Schwelle 26 Ja), eigener Farbakzent, eigener
   Aufbau, ein Signatur-Moment, Bewegungsregeln B-1 bis B-10.
+- **fest** Jedes Rezept setzt von Anfang an `theme.system = .premium`, `surface: .filled`, Systemschrift, und benutzt
+  nur `textRole` statt `theme.font`. Ohne das fällt die Abnahme durch: Zutatenklar am Code 10 Ja, 14 Nein, 6 offen
+  (`docs/qualitaet/zutatenklar-leitfaden-30-fragen.md`, Zweig 0mjr95; 91 Stellen mit `theme.font`).
+- **fest** Akzent- und Stufenfarben als Text je Ansicht (hell, dunkel) getrennt wählen; `onAccent` im Dunkeln dunkel,
+  wenn der Akzent dort hell ist (Zutatenklar vorher etwa 2,7:1 und 2,9:1).
 - **fest** Ruhig, Systemschrift, Farbe nur mit Bedeutung. Mittelweg aus drei bis fünf Vorbildern, nichts wirkt kopiert.
 - **fest** Abgenommen wird an lückenlosen Bildfolgen echter Aufgaben mit demselben Datenbestand, nicht an einer
   Navigationskarte auf Papier.
@@ -247,5 +263,6 @@ Projekts (Schätzung); gemessene Zeiten werden hier nachgetragen, sobald drei Ap
 
 | Datum | Anlass | Änderung |
 |---|---|---|
+| 2026-12-04 | Meldung Zutatenklar | Schritte 4, 5, 6: Weg ohne KI, „Herkunft unbekannt“, Rezept-Voreinstellungen fürs Design, drei Fallen |
 | 2026-12-04 | Dauer-Vorgabe des Inhabers | Fassung 0.2: Eintragsregel, App-Arten, Schritte im Detail, Register der Befunde |
 | 2026-12-04 | GainPlate im Bau | Fassung 0.1 aus `docs/LEHREN.md`, `docs/SCHLEIFE.md` und dem Portfolio-Plan |
