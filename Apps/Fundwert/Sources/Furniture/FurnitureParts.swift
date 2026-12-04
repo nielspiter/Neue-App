@@ -253,7 +253,7 @@ struct DecisionCard: View {
                 .font(.footnote.weight(.bold))
                 .foregroundStyle(isRecommended ? theme.onAccent : theme.accent)
                 .frame(width: 30, height: 30)
-                .background(isRecommended ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(theme.accent.opacity(0.12)), in: Circle())
+                .background(isRecommended ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.12)), in: Circle())
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(outcome.plan.title).font(theme.font(.subheadline, weight: .bold))
