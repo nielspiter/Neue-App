@@ -152,7 +152,18 @@ enum ScreenshotSupport {
             item.weatherTempC = pick.0
             item.pressureHPa = pick.1
             item.skyRaw = pick.2.rawValue
+            // Ungefährer Ort (auf etwa 1 km gerundet) für die Gewässer-Übersicht; Vereinsweiher ohne Ort.
+            let places: [String: (Double, Double)] = ["Ammersee": (47.99, 11.12), "Isar": (48.13, 11.58)]
+            if let place = places[sample.4] {
+                item.latitude = place.0
+                item.longitude = place.1
+            }
             context.insert(item)
+        }
+        // Beispiel-Tage ohne Fang (für Erfolgsquote und Gewässer).
+        for (water, daysBack) in [("Isar", 7), ("Ammersee", 11), ("Vereinsweiher", 24)] {
+            let day = Calendar.current.date(byAdding: .day, value: -daysBack, to: .now) ?? .now
+            context.insert(BlankDay(date: day, water: water))
         }
         try? context.save()
         Achievements.evaluate(context: context, badges: badges, newRecord: true)

@@ -7,6 +7,7 @@ struct LogView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
+    @Query(sort: \BlankDay.date, order: .reverse) private var blanks: [BlankDay]
     @State private var speciesFilter: String?
     @State private var showManual = false
     let onScan: () -> Void
@@ -20,11 +21,21 @@ struct LogView: View {
     private struct Day: Identifiable {
         let id: Date
         let items: [Catch]
+        let blanks: [BlankDay]
     }
 
+    /// Angeltage mit Fängen und (ohne Artfilter) Tage ohne Fang.
     private var days: [Day] {
-        let groups = Dictionary(grouping: filtered) { Calendar.current.startOfDay(for: $0.date) }
-        return groups.keys.sorted(by: >).map { Day(id: $0, items: groups[$0] ?? []) }
+        let calendar = Calendar.current
+        let groups = Dictionary(grouping: filtered) { calendar.startOfDay(for: $0.date) }
+        let blankGroups = speciesFilter == nil ? Dictionary(grouping: blanks) { calendar.startOfDay(for: $0.date) } : [:]
+        let keys = Set(groups.keys).union(blankGroups.keys)
+        return keys.sorted(by: >).map { Day(id: $0, items: groups[$0] ?? [], blanks: blankGroups[$0] ?? []) }
+    }
+
+    private var yearStats: FishingLog.DayStats {
+        FishingLog.dayStats(catches: CatchInsights.thisYear(catches),
+                            blanks: blanks.filter { Calendar.current.component(.year, from: $0.date) == year })
     }
 
     private var year: Int { Calendar.current.component(.year, from: .now) }
@@ -32,7 +43,7 @@ struct LogView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if catches.isEmpty {
+                if catches.isEmpty && blanks.isEmpty {
                     EmptyStateView(systemImage: "book.closed", title: T("log.empty.title"), message: T("log.empty.body"),
                                    actionTitle: T("scan.button"), action: onScan)
                 } else {
@@ -64,7 +75,7 @@ struct LogView: View {
             Section {
                 HStack(spacing: 10) {
                     StatTile(value: "\(CatchInsights.thisYear(catches).count)", label: T("log.stat.year"), systemImage: "fish.fill")
-                    StatTile(value: "\(CatchInsights.fishingDays(CatchInsights.thisYear(catches)))", label: T("log.stat.days"), systemImage: "calendar")
+                    StatTile(value: "\(yearStats.total)", label: T("log.stat.days"), systemImage: "calendar")
                     StatTile(value: "\(Int((CatchInsights.releaseShare(catches) * 100).rounded())) %", label: T("log.stat.released"), systemImage: "arrow.uturn.backward")
                 }
                 .listRowInsets(EdgeInsets())
@@ -77,11 +88,13 @@ struct LogView: View {
                         NavigationLink { CatchDetailView(item: item) } label: { LogRow(item: item) }
                     }
                     .onDelete { offsets in delete(offsets.map { items[$0] }) }
+                    ForEach(group.blanks) { blank in BlankRow(day: blank) }
+                        .onDelete { offsets in deleteBlanks(offsets.map { group.blanks[$0] }) }
                 } header: {
                     HStack {
                         Text(group.id.formatted(.dateTime.weekday(.wide).day().month(.wide)))
                         Spacer()
-                        Text(waters(items)).lineLimit(1)
+                        Text(waters(items, group.blanks)).lineLimit(1)
                     }
                 }
             }
@@ -128,13 +141,43 @@ struct LogView: View {
         }
     }
 
-    private func waters(_ items: [Catch]) -> String {
-        CatchInsights.waters(items).joined(separator: ", ")
+    private func waters(_ items: [Catch], _ blankDays: [BlankDay]) -> String {
+        var names = CatchInsights.waters(items)
+        for blank in blankDays where !blank.water.isEmpty && !names.contains(blank.water) { names.append(blank.water) }
+        return names.joined(separator: ", ")
+    }
+
+    private func deleteBlanks(_ items: [BlankDay]) {
+        for item in items { context.delete(item) }
+        try? context.save()
     }
 
     private func delete(_ items: [Catch]) {
         for item in items { context.delete(item) }
         try? context.save()
+    }
+}
+
+/// Zeile für einen Angeltag ohne Fang.
+struct BlankRow: View {
+    @Environment(\.theme) private var theme
+    let day: BlankDay
+
+    var body: some View {
+        HStack(spacing: 12) {
+            ZStack {
+                Color.secondary.opacity(0.1)
+                Image(systemName: "moon.zzz").foregroundStyle(.secondary)
+            }
+            .frame(width: 48, height: 48)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("log.blank")).font(theme.font(.body, weight: .semibold))
+                Text(day.displayWater).font(theme.font(.caption)).foregroundStyle(.secondary)
+            }
+            Spacer()
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

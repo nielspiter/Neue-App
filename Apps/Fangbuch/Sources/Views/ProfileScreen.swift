@@ -2,13 +2,15 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil: Bundesland, Zielfische, Schonzeit-Erinnerungen und Lieblingsköder, dazu die gemeinsamen Einstellungen.
+/// Profil: Bundesland, Zielfische, Schonzeit-Erinnerungen, Lieblingsköder, Fangbuch als Tabelle, dazu die gemeinsamen Einstellungen.
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @AppStorage(SeasonReminders.enabledKey) private var remindersOn = false
     @State private var profile = AnglerProfile(answers: OnboardingStore.load())
     @State private var remindersDenied = false
+    @Query(sort: \Catch.date) private var catches: [Catch]
+    @Query(sort: \BlankDay.date) private var blanks: [BlankDay]
 
     var body: some View {
         NavigationStack {
@@ -46,6 +48,17 @@ struct ProfileScreen: View {
                 } footer: {
                     Text(T("profile.baits.footer"))
                 }
+                Section {
+                    ShareLink(item: FangbuchTable(catches: catches, blanks: blanks),
+                              preview: SharePreview(T("profile.export.title"))) {
+                        Label(T("profile.export.title"), systemImage: "tablecells")
+                    }
+                    .disabled(catches.isEmpty && blanks.isEmpty)
+                } header: {
+                    Text(T("profile.section.data"))
+                } footer: {
+                    Text(T("profile.export.footer", catches.count, blanks.count))
+                }
             }
             .navigationTitle(T("tab.profile"))
             .onChange(of: profile) { _, new in
@@ -80,8 +93,7 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
-        try? context.delete(model: Catch.self)
-        try? context.save()
+        FangbuchStore.deleteAll(in: context)
         badges.reset()
         SeasonReminders.cancelAll()
         UserDefaults.standard.removeObject(forKey: WaterView.waterKey)

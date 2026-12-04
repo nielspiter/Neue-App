@@ -16,6 +16,7 @@
 10-messwert-bestaetigen -shotStage 2 -seedDemo YES -startTab log -shotOpen confirm
 10-schonzeiten -shotStage 2 -seedDemo YES -shotOpen calendar
 10-beisszeit -shotStage 2 -seedDemo YES -startTab records -shotFocus bite
+10-gewaesser -shotStage 2 -seedDemo YES -startTab records -shotFocus days
 dark
 9-fangkarte-dunkel -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg
 9-fangbuch-dunkel -shotStage 2 -seedDemo YES -startTab log

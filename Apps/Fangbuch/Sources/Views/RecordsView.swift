@@ -7,6 +7,7 @@ struct RecordsView: View {
     @Environment(\.theme) private var theme
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
+    @Query(sort: \BlankDay.date, order: .reverse) private var blanks: [BlankDay]
     let onScan: () -> Void
 
     private var records: [SpeciesRecord] { CatchInsights.records(catches) }
@@ -23,6 +24,8 @@ struct RecordsView: View {
                             .padding(.top, 40)
                     } else {
                         recordSection
+                        daysSection.id("days")
+                        if !waterList.isEmpty { watersSection }
                         baitSection
                         biteSection.id("bite")
                     }
@@ -35,7 +38,7 @@ struct RecordsView: View {
                 .padding(.bottom, 24)
             }
             .onAppear {
-                if ScreenshotSupport.shotFocus == "bite" { proxy.scrollTo("bite", anchor: .top) }
+                if let focus = ScreenshotSupport.shotFocus, ["bite", "days"].contains(focus) { proxy.scrollTo(focus, anchor: .top) }
             }
             }
             .screenBackground()
@@ -115,6 +118,67 @@ struct RecordsView: View {
         .accessibilityElement(children: .combine)
     }
 
+    // MARK: Angeltage und Gewässer
+
+    private var dayStats: FishingLog.DayStats { FishingLog.dayStats(catches: catches, blanks: blanks) }
+    private var waterList: [FishingLog.WaterSummary] { FishingLog.waters(catches: catches, blanks: blanks) }
+
+    /// Erfolgsquote wie im Angler-Tagebuch: Tage mit Fang gegen alle Angeltage (Tage ohne Fang trägt man in „Am Wasser“ ein).
+    private var daysSection: some View {
+        let stats = dayStats
+        return VStack(alignment: .leading, spacing: 10) {
+            SectionHeader(T("records.days"))
+            HStack(spacing: 10) {
+                StatTile(value: "\(stats.total)", label: T("records.days.total"), systemImage: "calendar")
+                StatTile(value: "\(stats.withCatch)", label: T("records.days.withCatch"), systemImage: "fish.fill")
+                StatTile(value: stats.successRate.map { "\(Int(($0 * 100).rounded())) %" } ?? "–",
+                         label: T("records.days.rate"), systemImage: "target")
+            }
+            Text(blanks.isEmpty ? T("records.days.hint") : T("records.days.blanks", blanks.count))
+                .font(theme.font(.caption))
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var watersSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHeader(T("records.waters"), trailing: "\(waterList.count)")
+            Card(padding: 4) {
+                VStack(spacing: 0) {
+                    ForEach(Array(waterList.prefix(8).enumerated()), id: \.element.id) { index, water in
+                        if index > 0 { Divider().padding(.leading, 14) }
+                        waterRow(water)
+                    }
+                }
+            }
+        }
+    }
+
+    private func waterRow(_ water: FishingLog.WaterSummary) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(water.name).font(theme.font(.body, weight: .semibold)).lineLimit(1)
+                Text(T("records.water.detail", water.catches, water.days, water.lastVisit.formatted(date: .abbreviated, time: .omitted)))
+                    .font(theme.font(.caption))
+                    .foregroundStyle(.secondary)
+                if let top = water.topSpecies {
+                    Text(T("records.water.top", top)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
+            if let url = FishingLog.mapsURL(for: water) {
+                Link(destination: url) {
+                    Image(systemName: "map").font(.body.weight(.semibold)).foregroundStyle(theme.accent)
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(T("records.water.map", water.name))
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .accessibilityElement(children: .contain)
+    }
+
     // MARK: Köder
 
     private var baitSection: some View {
@@ -139,7 +203,8 @@ struct RecordsView: View {
                             }
                             .frame(height: 8)
                             if let species = stat.topSpecies {
-                                Text(T("records.bait.top", species, CatchInsights.cm(stat.averageCm)))
+                                Text(stat.averageCm > 0 ? T("records.bait.top", species, CatchInsights.cm(stat.averageCm))
+                                                        : T("records.bait.topOnly", species))
                                     .font(theme.font(.caption))
                                     .foregroundStyle(.secondary)
                             }

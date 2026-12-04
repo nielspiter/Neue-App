@@ -108,7 +108,7 @@ einem Schritt, verlässlich für alle 16 Bundesländer mit Schonmaß **und** Sch
 | P3 | Art-Erkennung mit Verwechslungshinweis und der Möglichkeit, die Art selbst zu berichtigen | Testfotos Döbel/Aland und Rotauge/Rotfeder: Ergebnis nennt die ähnliche Art und das Unterscheidungsmerkmal; Art von Hand wählbar, Regel passt sich sofort an | erfüllt (laut Code): Verwechslungsarten mit Unterscheidungsmerkmal als Knöpfe, „Andere Art wählen“, Ampel rechnet sofort neu. Testfotos stehen aus |
 | P4 | Fangeintrag in wenigen Tipps, auch ohne Netz | Flugmodus: Eintrag von Hand mit Art, Länge, Datum, Gewässer speichern; Regel-Tabelle funktioniert ohne Netz; Foto-Erkennung wird nachgeholt | teilweise: Eintrag von Hand ohne Netz mit Live-Ampel aus der Tabelle; Foto-Erkennung wird nicht nachgeholt |
 | P5 | Jahresstatistik: Arten, Größen, Angeltage, Rekorde | Foto Statistik; Zahlen stimmen mit den Einträgen überein | erfüllt: Rekorde, Angeltage, Arten, Köder-Statistik (`RecordsView`, Test) |
-| P6 | Eigenes Gewässer frei anlegen (kein Wählen aus Vorgaben) | Rundgang: Gewässer mit eigenem Namen anlegen und wiederverwenden | teilweise: Gewässer frei eintippen; Wiederverwenden nur über die Gewässer-Liste, keine Auswahl beim Eintrag |
+| P6 | Eigenes Gewässer frei anlegen (kein Wählen aus Vorgaben) | Rundgang: Gewässer mit eigenem Namen anlegen und wiederverwenden | teilweise: Gewässer frei eintippen, „Deine Gewässer“ in Rekorde (Fänge, Angeltage, häufigste Art, Karte bei bekanntem Ort); keine Auswahl beim Eintrag |
 | P7 | Fangbuch führen ist ohne Abo möglich; erste Foto-Auswertung gratis, danach täglich eine frei | Rundgang ohne Kauf: Eintrag von Hand unbegrenzt, Foto bis zum Ergebnis | teilweise: Eintrag von Hand unbegrenzt ohne Abo, 3 Gratis-Fotos; tägliche Gratis-Auswertung fehlt im Kern (Wunsch in `APP.md`) |
 
 ## 4. Vorsprung (sichtbar besser als die Konkurrenz)
@@ -118,7 +118,7 @@ einem Schritt, verlässlich für alle 16 Bundesländer mit Schonmaß **und** Sch
 | V1 | Sofort-Ampel am Wasser: „maßig und keine Schonzeit“, „zurücksetzen“ oder „knapp, bitte nachmessen“, mit Grund | Ergebnis-Foto: eine klare Zeile oben, darunter Maß, Schonzeit, Stand; die Ampel rechnet das Gerät | erfüllt: Ampel oben mit Grund und Handlung, darunter Schonmaß, Schonzeit, Quelle, Stand; gerechnet in `RuleCheck` (Tests) |
 | V2 | Privat: kein Konto, keine Gemeinschaft, kein Tracking; Fangstellen verlassen das iPhone nicht | Kein Anmelde-Bildschirm; Store-Angabe „keine Daten erfasst“ soweit zutreffend; Ortsangaben des Fotos werden vor dem Senden entfernt (Test) | teilweise: kein Konto, kein Tracking, Fangstellen nur lokal; Entfernen der Ortsangaben aus dem Foto ist Kern-Wunsch, nicht getestet |
 | V3 | Ehrliche Länge: Messen mit Bezugsgegenstand, Ergebnis als Bereich; Länge von Hand eintragbar und dann maßgeblich | Ergebnis-Foto: „etwa 41 bis 46 cm“; ohne Bezugsgegenstand keine Länge, sondern die Bitte um Maßband | erfüllt: Länge nur mit Bezugsgegenstand, als Bereich; ohne Bezug „bitte nachmessen“; gemessene Länge ist maßgeblich |
-| V4 | Export als Fangstatistik für Verein oder Fangkarte (PDF oder Tabelle), frei auch ohne Abo | Rundgang ohne Kauf: Jahresliste über den Teilen-Knopf | teilweise: Jahresliste als Text über den Teilen-Knopf, frei; kein PDF und keine Tabelle |
+| V4 | Export als Fangstatistik für Verein oder Fangkarte (PDF oder Tabelle), frei auch ohne Abo | Rundgang ohne Kauf: Jahresliste über den Teilen-Knopf | erfüllt: Jahresliste als Text (Fangbuch) und ganze Tabelle (CSV, Profil → Deine Daten), frei, ohne Ort; unsichere Art und geschätzte Länge bleiben markiert (Test) |
 
 ## 5. Vermeiden (bekannte Fehler der Nische)
 
@@ -326,6 +326,9 @@ Stand 28.11.2026. Vorlagen sind die drei besten gleichen Apps aus `docs/branche/
 | Erinnerung vor Schonzeit-Ende | Fangzeit | gebaut | Saison-Plan mit Erinnerungen |
 | Foto, Art und Regel in einem Schritt | FishVerify | gebaut | Ampel am Wasser |
 | Alle 16 Bundesländer | Fangzeit | **fehlt teilweise** | geprüft: BY, BW, HE, NI, NW; die anderen zeigen „nicht geprüft“ |
+| Angeltage ohne Fang und Erfolgsquote | LogIT | gebaut | „Heute ohne Fang eintragen“ in Am Wasser; Fangbuch-Liste; Rekorde → Angeltage |
+| Plätze mit Fanghistorie, in Apple Karten öffnen | LogIT | gebaut | Rekorde → Deine Gewässer (Ort nur ungefähr, nur auf Tipp) |
+| Daten als Tabelle mitnehmen | LogIT (Sicherung), ALLE ANGELN (Statistik) | gebaut | Profil → Fangbuch als Tabelle teilen (CSV); verschlüsselte Sicherung wie GainPlate noch offen |
 | Beispiel-Einträge mit echten Fotos | Wiederwert-Prüfung | gebaut | Hecht, Barsch, Bachforelle mit gemeinfreien Fotos (`Resources/DemoPhotos/LIZENZEN.md`), nur im Demo-Modus |
 
 ### Bewusst weggelassene Schwächen
@@ -365,3 +368,4 @@ Wetter nur lokal, im Datenblatt (APP.md) eingetragen. Die App-ID hat die Fähigk
 | Prüfer 3.2 | 2026-11-30 | 83,8 (Fassung 3.2) | Nr. 37, 38, A17 voll; nachgezogen: Aal „je nach Gewässer“, Begrüßungssatz nach Datenblatt, Listenende frei, Messwert nur nach Bestätigung |
 | Prüfer 3.2 b | 2026-11-30 | 85,7 (Fassung 3.2), Produkt 34 von 34 | Nachgezogen: Aal im Kalender „je nach Gewässer“, Bestätigung vor Messwert mit Test und Bild. Danach Pause bis Guthaben (Freigabe-Lauf) |
 | Kalender-Fix | 2026-11-30 | 85,7 | Kalender prüft laufende Gewässer-Schonzeit unabhängig von „nachmessen“ (Aal ab Herbst „je nach Gewässer“), mit Test und Bild 10-schonzeiten |
+| Vorziehen 1 | 2026-12-04 | offen | Abgleich mit `konkurrenz-erfassen/apps/05-fangbuch.md`: Angeltage ohne Fang mit Erfolgsquote, Deine Gewässer mit Karte, Tabelle (CSV) zum Teilen; Nr. 37 nachgezogen in „Zuletzt“ und „Heute längster“ (geschätzt nur mit „ca.“) |

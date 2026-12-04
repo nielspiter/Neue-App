@@ -9,7 +9,9 @@ struct WaterView: View {
 
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
+    @Environment(\.modelContext) private var context
     @Query(sort: \Catch.date, order: .reverse) private var catches: [Catch]
+    @Query(sort: \BlankDay.date, order: .reverse) private var blanks: [BlankDay]
     @AppStorage(WaterView.waterKey) private var water = ""
     @AppStorage(Bait.storageKey) private var baitRaw = Bait.other.rawValue
     @State private var showManual = false
@@ -68,6 +70,7 @@ struct WaterView: View {
                     .buttonStyle(.primary)
                 Button { showManual = true } label: { Label(T("manual.button"), systemImage: "square.and.pencil") }
                     .buttonStyle(.secondary)
+                blankDayRow
                 if !core.purchases.hasAccess {
                     InfoPill(T("water.free", core.gate.freeScansLeft), systemImage: "camera", tint: theme.accent)
                 }
@@ -75,15 +78,51 @@ struct WaterView: View {
         }
     }
 
+    // MARK: Angeltag ohne Fang
+
+    private var todayBlank: BlankDay? { blanks.first { Calendar.current.isDateInToday($0.date) } }
+
+    /// Tage ohne Fang zählen für die Erfolgsquote (Rekorde, Gewässer). Nur sichtbar, solange heute nichts gefangen ist.
+    @ViewBuilder
+    private var blankDayRow: some View {
+        if let todayBlank {
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.accent)
+                Text(T("water.blank.saved", todayBlank.displayWater)).font(theme.font(.footnote))
+                Spacer()
+                Button(T("water.blank.undo")) {
+                    context.delete(todayBlank)
+                    try? context.save()
+                }
+                .font(theme.font(.footnote, weight: .semibold))
+            }
+        } else if today.isEmpty {
+            Button {
+                context.insert(BlankDay(water: water))
+                try? context.save()
+            } label: {
+                Label(T("water.blank"), systemImage: "moon.zzz")
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(theme.accent)
+            .padding(.top, 2)
+        }
+    }
+
     // MARK: Heute
 
     private var todayCard: some View {
-        let longest = today.max { $0.lengthCm < $1.lengthCm }
+        // Längster heute nur aus gemessenen Fängen; sonst die längste Schätzung mit „ca.“ (Messlatte Nr. 37).
+        let measured = today.filter(\.lengthMeasured).max { $0.lengthCm < $1.lengthCm }
+        let estimated = today.filter { $0.lengthCm > 0 }.max { $0.lengthCm < $1.lengthCm }
+        let longestText = measured.map { CatchInsights.cm($0.lengthCm) } ?? estimated.map { $0.displayLength } ?? "–"
         return VStack(alignment: .leading, spacing: 10) {
             SectionHeader(T("water.today"))
             HStack(spacing: 10) {
                 StatTile(value: "\(today.count)", label: T("water.today.count"), systemImage: "fish.fill")
-                StatTile(value: longest.map { CatchInsights.cm($0.lengthCm) } ?? "–", label: T("water.today.longest"), systemImage: "ruler.fill")
+                StatTile(value: longestText, label: T("water.today.longest"), systemImage: "ruler.fill")
                 StatTile(value: "\(today.filter(\.released).count)", label: T("water.today.released"), systemImage: "arrow.uturn.backward")
             }
         }
@@ -157,7 +196,7 @@ enum SeasonGoals {
         [
             Goal(id: "first", target: 1, value: catches.count),
             Goal(id: "measured", target: 1, value: catches.filter(\.measured).count),
-            Goal(id: "species", target: 5, value: CatchInsights.records(catches).count),
+            Goal(id: "species", target: 5, value: CatchInsights.records(catches).filter { $0.key != CatchInsights.unconfirmedKey }.count),
             Goal(id: "waters", target: 3, value: CatchInsights.waters(catches).count),
             Goal(id: "catches", target: 25, value: catches.count)
         ]
@@ -199,7 +238,7 @@ struct CatchRow: View {
                 .frame(width: 54, height: 54)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(item.species).font(theme.font(.headline, weight: .semibold)).lineLimit(1)
+                    Text(item.displaySpecies).font(theme.font(.headline, weight: .semibold)).lineLimit(1)
                     HStack(spacing: 6) {
                         Image(systemName: item.bait.symbol)
                         Text(item.bait.title)
@@ -213,8 +252,8 @@ struct CatchRow: View {
                 Spacer()
                 VStack(alignment: .trailing, spacing: 4) {
                     HStack(spacing: 3) {
-                        if item.measured { Image(systemName: "ruler").font(.caption2) }
-                        Text(CatchInsights.cm(item.lengthCm)).font(theme.font(.headline, weight: .bold)).monospacedDigit()
+                        if item.lengthMeasured { Image(systemName: "ruler").font(.caption2) }
+                        Text(item.displayLength).font(theme.font(.headline, weight: .bold)).monospacedDigit()
                     }
                     .foregroundStyle(theme.accent)
                     Image(systemName: item.released ? "arrow.uturn.backward.circle" : "bag")

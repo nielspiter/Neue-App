@@ -27,7 +27,7 @@ struct FangbuchApp: App {
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
         }
-        .modelContainer(for: Catch.self)
+        .modelContainer(for: [Catch.self, BlankDay.self])
     }
 }
 
