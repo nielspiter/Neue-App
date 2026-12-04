@@ -103,7 +103,7 @@ struct PieceDetailView: View {
                                 .font(theme.font(.subheadline, weight: .semibold))
                                 .padding(.horizontal, 12).padding(.vertical, 8)
                                 .foregroundStyle(piece.decision == option ? theme.onAccent : theme.accent)
-                                .background(piece.decision == option ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(theme.accent.opacity(0.1)),
+                                .background(piece.decision == option ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.1)),
                                             in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                         }
                         .buttonStyle(.plain)

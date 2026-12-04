@@ -187,7 +187,7 @@
 "capture.switch" = "Switch camera";
 "paywall.fine.sample" = "Sample prices, for screenshots only.";
 "settings.freeLeft.card" = "of %d free analyses left";
-"settings.getPremium.card" = "Analyse without limits";
+"settings.getPremium.card" = "More analyses with Premium";
 "settings.getPremium.banner" = "Unlock everything";
 "settings.freeLeft.banner" = "%d free analyses left";
 "error.paused" = "Analysis is paused for a short while because we are improving something. Please try again later. This attempt does not count.";

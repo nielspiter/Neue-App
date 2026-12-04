@@ -12,6 +12,7 @@ struct DiscoverView: View {
     let onCollection: () -> Void
     var onFurniture: () -> Void = {}
     var onMark: () -> Void = {}
+    @State private var showGuides = false
 
     private var totals: Valuation.Totals { Valuation.totals(of: finds) }
 
@@ -28,6 +29,14 @@ struct DiscoverView: View {
                         Label(T("scan.button"), systemImage: "camera.fill")
                     }
                     .buttonStyle(.primary)
+                    // Gratis-Rest als ruhige Zeile unter der Taste (ein Symbol oben rechts sah wie eine Suche aus).
+                    if !core.purchases.hasAccess {
+                        Text(T("home.free.line", core.gate.freeScansLeft))
+                            .font(theme.font(.footnote))
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, -8)
+                    }
                     cabinet
                     nextCheck
                     HStack(spacing: 12) {
@@ -35,6 +44,21 @@ struct DiscoverView: View {
                         ModeTile(title: T("collection.furniture"), detail: T("home.mode.furniture.short"), symbol: "chair.lounge.fill", action: onFurniture)
                     }
                     ModeTile(title: T("home.mode.mark"), detail: T("home.mode.mark.d"), symbol: "seal.fill", action: onMark)
+                    NavigationLink { AntiqueGuidesView() } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "book.closed").foregroundStyle(theme.accent).frame(width: 28)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(T("guide.row")).font(theme.font(.body, weight: .semibold)).foregroundStyle(.primary)
+                                Text(T("guide.row.d")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 4)
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                        }
+                        .padding(16)
+                        .frame(minHeight: 44)
+                        .cardSurface()
+                    }
+                    .buttonStyle(.plain)
                     if !finds.isEmpty { recent }
                 }
                 .padding(.horizontal, 20)
@@ -43,12 +67,10 @@ struct DiscoverView: View {
             .screenBackground()
             .navigationTitle("Fundwert")
             .solidHeader()
-            .toolbar {
-                if !core.purchases.hasAccess {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        InfoPill(T("home.free", core.gate.freeScansLeft), systemImage: "magnifyingglass", tint: theme.accent)
-                    }
-                }
+            .navigationDestination(isPresented: $showGuides) { AntiqueGuidesView() }
+            .onAppear {
+                // Nur für automatische Bildschirmfotos: `-shotGuides YES` öffnet die Leitfäden.
+                if UserDefaults.standard.bool(forKey: "shotGuides") { showGuides = true }
             }
         }
     }
@@ -63,28 +85,26 @@ struct DiscoverView: View {
                     Spacer()
                     Image(systemName: "chevron.right").font(.footnote.weight(.bold))
                 }
-                .foregroundStyle(theme.onAccent.opacity(0.85))
+                .foregroundStyle(.secondary)
                 Text(totals.count == 0 ? T("home.cabinet.empty") : T("home.cabinet.pieces", totals.count))
-                    .font(.system(size: 30, weight: .heavy, design: .serif))
-                    .minimumScaleFactor(0.6)
+                    .font(.system(.title2, design: .serif, weight: .bold))
+                    .minimumScaleFactor(0.7)
                     .lineLimit(2)
-                    .foregroundStyle(Color(hex: 0xF3D9A4))
+                    .foregroundStyle(.primary)
                 if totals.count > 0 {
                     Text(T("home.cabinet.range", Money.range(totals.estimate)))
                         .font(theme.font(.subheadline))
                         .monospacedDigit()
-                        .foregroundStyle(theme.onAccent.opacity(0.85))
+                        .foregroundStyle(.secondary)
                 }
             }
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                LinearGradient(colors: [theme.accent, Color(hex: 0x3A1420)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                in: RoundedRectangle(cornerRadius: theme.cornerRadius + 4, style: .continuous)
-            )
+            // Ruhige Vitrine: neutrale Fläche mit feinem Messing-Rahmen (Leitfaden: eine Akzentfarbe nur für die Hauptaktion).
+            .cardSurface()
             .overlay(
-                RoundedRectangle(cornerRadius: theme.cornerRadius + 4, style: .continuous)
-                    .strokeBorder(AppRecipe.brass.opacity(0.7), lineWidth: 1.5)
+                RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
+                    .strokeBorder(AppRecipe.brass.opacity(0.55), lineWidth: 1)
                     .padding(5)
             )
         }
@@ -162,9 +182,8 @@ private struct ModeTile: View {
             VStack(alignment: .leading, spacing: 8) {
                 Image(systemName: symbol)
                     .font(.title2)
-                    .foregroundStyle(theme.onAccent)
-                    .frame(width: 44, height: 44)
-                    .background(theme.accent, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .foregroundStyle(theme.accent)
+                    .frame(width: 44, height: 44, alignment: .leading)
                 Text(title).font(theme.heading(.headline)).multilineTextAlignment(.leading)
                 Text(detail).font(theme.font(.footnote)).foregroundStyle(.secondary).multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
