@@ -153,7 +153,7 @@
 "home.mode.flea.d" = "Preis eingeben, ein Foto, sofort ein Urteil.";
 "home.recent" = "Zuletzt entdeckt";
 "home.free" = "%d gratis";
-"next.label" = "ALS NÄCHSTES";
+"next.label" = "Als Nächstes";
 "next.check" = "Prüfen: %@";
 "next.checkAll" = "Merkmale am Stück prüfen";
 "next.document" = "Belegfotos für die Mappe machen";
@@ -380,7 +380,7 @@
 "mw.bench.empty.title" = "Fotografiere dein erstes Stück";
 "mw.bench.free" = "%d gratis";
 "mw.bench.kept" = "Behalten";
-"mw.bench.next" = "DEIN NÄCHSTER SCHRITT";
+"mw.bench.next" = "Dein nächster Schritt";
 "mw.bench.next.decide" = "Entscheide, was mit „%@“ passiert";
 "mw.bench.next.measure" = "Miss „%@“ aus, dann ist die Anzeige fertig";
 "mw.bench.recent" = "Zuletzt geprüft";
@@ -418,7 +418,7 @@
 "mw.decision.finish.warning" = "Die alte Oberfläche ist Teil des Werts. Nicht abschleifen, erst eine Fachwerkstatt fragen.";
 "mw.decision.footnote" = "Kosten grob geschätzt, ohne Gewähr. Für Werkstatt-Arbeiten bitte ein Angebot einholen. Die Rechnung macht dein iPhone.";
 "mw.decision.keep" = "Behalten";
-"mw.decision.kicker" = "DIE ENTSCHEIDUNG";
+"mw.decision.kicker" = "Die Entscheidung";
 "mw.decision.open" = "Offen";
 "mw.decision.rec.asIs" = "So lassen, wie es ist";
 "mw.decision.rec.asIs.restore" = "Herrichten lohnt sich hier eher nicht";
@@ -440,7 +440,7 @@
 "mw.detail.broken.body" = "Lösche das Stück und prüfe es neu.";
 "mw.detail.copied" = "Kopiert";
 "mw.detail.copy" = "Kopieren";
-"mw.detail.decision" = "DEINE ENTSCHEIDUNG";
+"mw.detail.decision" = "Deine Entscheidung";
 "mw.detail.delete" = "Stück löschen";
 "mw.detail.delete.confirm" = "Dieses Stück wirklich löschen?";
 "mw.detail.listing" = "Deine Anzeige";
@@ -609,12 +609,12 @@
 "mw.result.because" = "Woran erkannt: %@";
 "mw.result.channels" = "Wo es sich verkauft";
 "mw.result.clues" = "Spurensuche";
-"mw.result.condition" = "ZUSTAND";
+"mw.result.condition" = "Zustand";
 "mw.result.copyOf" = "Nachbau nach %@";
 "mw.result.dealer" = "Händler verlangen für Vergleichbares etwa %@. Das ist ein Angebotspreis von Profis, privat bekommt man meist deutlich weniger.";
 "mw.result.disclaimer" = "Einschätzung nach Foto, kein Gutachten. Für Versicherung, Erbe oder wertvolle Stücke bitte einen Sachverständigen fragen.";
 "mw.result.era" = "Epoche";
-"mw.result.ident" = "BESTIMMUNG";
+"mw.result.ident" = "Bestimmung";
 "mw.result.knowMore" = "Ich weiß mehr dazu";
 "mw.result.material" = "Material";
 "mw.result.missing" = "Für mehr Sicherheit";
@@ -857,6 +857,9 @@
 "fair.ok" = "OK";
 "fair.reached.day" = "Mit Abo sind %d Einschätzungen am Tag möglich, und die sind für heute erreicht. Morgen geht es weiter. Sammlung, Leitfäden und alles ohne KI kannst du weiter nutzen.";
 "fair.reached.month" = "Mit Abo sind %d Einschätzungen im Monat möglich, und die sind für diesen Monat erreicht. Am Monatsersten geht es weiter. Sammlung, Leitfäden und alles ohne KI kannst du weiter nutzen.";
+"home.free.line" = "Noch %d Einschätzungen gratis, ohne Testzeit.";
+"sample.shelf.living" = "Wohnzimmer";
+"sample.shelf.attic" = "Dachboden";
 "verdict.worth" = "Lohnt sich";
 "verdict.worth.d" = "Der Preis liegt im Rahmen, und am Foto spricht alles für ein echtes Stück: Marke gut erkennbar, Nachbau-Risiko gering.";
 "verdict.worthIfGenuine" = "Lohnt sich, wenn echt";

@@ -49,7 +49,11 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "fundwert.premium.yearly",
             monthlyID: "fundwert.premium.monthly",
-            trialDays: 7
+            trialDays: 7,
+            // Nur Beispielpreise für Bildschirmfotos (Vorschlag in APP.md bis zur Entscheidung des Inhabers). Käufer sehen
+            // immer Preis, Testzeit und Abbuchung aus dem geladenen Apple-Angebot.
+            sampleYearlyPrice: 34.99,
+            sampleMonthlyPrice: 7.99
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/fundwert/privacy.html")!,

@@ -212,6 +212,8 @@ enum ScreenshotSupport {
             if index == 0 && defaults.bool(forKey: "shotAsk") {
                 find.questions = [PieceQuestion(question: T("ask.s.clean"), answer: T("sample.answer"), date: .now)]
             }
+            // Zwei Regale, damit die Auswahl über der Sammlung auf den Bildschirmfotos zu sehen ist.
+            if index < 3 { find.shelf = index == 1 ? T("sample.shelf.attic") : T("sample.shelf.living") }
             find.decision = sample.decision
             if sample.decision != nil { find.stage = .decided }
             context.insert(find)

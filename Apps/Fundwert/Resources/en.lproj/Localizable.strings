@@ -153,7 +153,7 @@
 "home.mode.flea.d" = "Enter the price, one photo, instant verdict.";
 "home.recent" = "Recently discovered";
 "home.free" = "%d free";
-"next.label" = "NEXT UP";
+"next.label" = "Next up";
 "next.check" = "Check: %@";
 "next.checkAll" = "Check the details on the object";
 "next.document" = "Take evidence photos for the file";
@@ -380,7 +380,7 @@
 "mw.bench.empty.title" = "Photograph your first piece";
 "mw.bench.free" = "%d free";
 "mw.bench.kept" = "Keep";
-"mw.bench.next" = "YOUR NEXT STEP";
+"mw.bench.next" = "Your next step";
 "mw.bench.next.decide" = "Decide what happens to “%@”";
 "mw.bench.next.measure" = "Measure “%@” and the listing is ready";
 "mw.bench.recent" = "Recently checked";
@@ -418,7 +418,7 @@
 "mw.decision.finish.warning" = "The old finish is part of the value. Do not sand it; ask a specialist workshop first.";
 "mw.decision.footnote" = "Costs are rough estimates without guarantee. Please get a quote for workshop jobs. Your iPhone does the calculation.";
 "mw.decision.keep" = "Keep";
-"mw.decision.kicker" = "THE DECISION";
+"mw.decision.kicker" = "The decision";
 "mw.decision.open" = "Open";
 "mw.decision.rec.asIs" = "Leave it as it is";
 "mw.decision.rec.asIs.restore" = "Fixing it up is hardly worth it here";
@@ -440,7 +440,7 @@
 "mw.detail.broken.body" = "Delete the piece and check it again.";
 "mw.detail.copied" = "Copied";
 "mw.detail.copy" = "Copy";
-"mw.detail.decision" = "YOUR DECISION";
+"mw.detail.decision" = "Your decision";
 "mw.detail.delete" = "Delete piece";
 "mw.detail.delete.confirm" = "Really delete this piece?";
 "mw.detail.listing" = "Your listing";
@@ -609,12 +609,12 @@
 "mw.result.because" = "Recognised by: %@";
 "mw.result.channels" = "Where it sells";
 "mw.result.clues" = "Clues";
-"mw.result.condition" = "CONDITION";
+"mw.result.condition" = "Condition";
 "mw.result.copyOf" = "Reproduction after %@";
 "mw.result.dealer" = "Dealers ask about %@ for comparable pieces. That is a professional asking price; private sellers usually get clearly less.";
 "mw.result.disclaimer" = "Assessment from photos, not an appraisal. For insurance, inheritance or valuable pieces, please ask a qualified appraiser.";
 "mw.result.era" = "Period";
-"mw.result.ident" = "IDENTIFICATION";
+"mw.result.ident" = "Identification";
 "mw.result.knowMore" = "I know more about it";
 "mw.result.material" = "Material";
 "mw.result.missing" = "For more certainty";
@@ -857,6 +857,9 @@
 "fair.ok" = "OK";
 "fair.reached.day" = "With a subscription you can make %d assessments a day, and today's are used up. You can continue tomorrow. Collection, guides and everything without AI keep working.";
 "fair.reached.month" = "With a subscription you can make %d assessments a month, and this month's are used up. You can continue on the first of next month. Collection, guides and everything without AI keep working.";
+"home.free.line" = "%d free assessments left, no trial period.";
+"sample.shelf.living" = "Living room";
+"sample.shelf.attic" = "Attic";
 "verdict.worth" = "Worth it";
 "verdict.worth.d" = "The price is fair and everything in the photo points to a genuine piece: mark clearly visible, low reproduction risk.";
 "verdict.worthIfGenuine" = "Worth it if genuine";

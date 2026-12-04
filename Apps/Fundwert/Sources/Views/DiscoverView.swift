@@ -29,6 +29,14 @@ struct DiscoverView: View {
                         Label(T("scan.button"), systemImage: "camera.fill")
                     }
                     .buttonStyle(.primary)
+                    // Gratis-Rest als ruhige Zeile unter der Taste (ein Symbol oben rechts sah wie eine Suche aus).
+                    if !core.purchases.hasAccess {
+                        Text(T("home.free.line", core.gate.freeScansLeft))
+                            .font(theme.font(.footnote))
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, -8)
+                    }
                     cabinet
                     nextCheck
                     HStack(spacing: 12) {
@@ -63,13 +71,6 @@ struct DiscoverView: View {
             .onAppear {
                 // Nur für automatische Bildschirmfotos: `-shotGuides YES` öffnet die Leitfäden.
                 if UserDefaults.standard.bool(forKey: "shotGuides") { showGuides = true }
-            }
-            .toolbar {
-                if !core.purchases.hasAccess {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        InfoPill(T("home.free", core.gate.freeScansLeft), systemImage: "magnifyingglass", tint: theme.accent)
-                    }
-                }
             }
         }
     }
