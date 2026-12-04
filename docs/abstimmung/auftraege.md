@@ -7,7 +7,7 @@ auf dem Sammelzweig. Status und Bericht schreibt der zweite Zugang direkt hier h
 Status „wartet“ heißt: noch nicht abholen. Erste Runde = Probelauf der Steuerung: nur neue Dateien, kein Code, damit nichts mit den laufenden Strängen von
 Zugang 1 kollidiert (die Wiederwert- und Zutatenklar-Stränge ändern `Apps/<Name>/` und `SOLL.md` weiter selbst).
 
-## A-2026-12-04-0 | alle Apps | in Arbeit (Zugang 2, 2026-12-04)
+## A-2026-12-04-0 | alle Apps | geliefert (Zugang 2, 2026-12-04)
 Aufgabe: Schlussprüfung des Handbuchs als Neuer. Lies nur, was im Bauplan steht: `docs/BAUHANDBUCH.md`,
 `docs/ERFAHRUNG.md`, `docs/UEBERGABE.md`, `docs/LEHREN.md`, `docs/MESSLATTE.md`, `docs/PORTFOLIO.md` (alle auf cznay1)
 und den Sammelzweig. Beantworte schriftlich: (1) Was würde ein Neuer an seinem ersten Tag falsch machen? (2) Welche
@@ -19,6 +19,16 @@ und der Status hier).
 Reihenfolge: 0
 Fertig, wenn: alle 5 Fragen beantwortet, je Befund Datei und Abschnitt genannt.
 Modell: Fable 5.2 (ausdrücklich, nur für diesen Auftrag; danach zurück auf Opus 5.5). Kurz halten.
+Bericht (Zugang 2, 4.12.2026): Ergebnis in `docs/abstimmung/pruefung-handbuch-2026-12-04.md` (94 Zeilen). Prüfung
+mit Fable 5.2 als eigener Helfer, Steuerung und Hochladen mit Opus 5.5. Gelesen: cznay1 `e6699259`, Sammelzweig `ba12e584`.
+Kern: (1) Ein Neuer startet vom Sammelzweig und findet dort alte `CLAUDE.md` und `NEUE_APP_HINZUFUEGEN.md` (Basis
+`t4magn`) und keine Regelwerke; die Kopiervorlage Restlos verstößt gegen Handbuch Schritt 6. (2) 17 Widersprüche, davon
+7 nicht aufgelöst und alltagsrelevant. (3) 20 Fragen nicht aus den Dateien beantwortbar. (4) Doppelt belegte Kürzel und
+Begriffe. (5) Schätzung etwa 75 % (70 bis 80 %), nur aus dem Lesen geschätzt. Am Ende drei Vorschläge für Zugang 1.
+Bau-Lauf: keiner (nur Text). Nichts sonst geändert.
+Verbrauch (Schätzung): get_session zeigt kein Wochenkontingent, nur „5-Stunden-Grenze: erlaubt, keine Zusatznutzung“;
+diese Sitzung rund 5 $ Rechenwert, der Fable-Helfer rund 250 000 Textbausteine. Genauer Stand nur beim Inhaber unter „Nutzung“.
+Offene Punkte: Aufträge A-2026-12-04-1 und -2 stehen auf „wartet“; Zugang 2 holt sie, sobald Zugang 1 sie auf „offen“ setzt.
 
 ## A-2026-12-04-1 | Wiederwert | wartet (erst nach A-2026-12-04-0)
 Aufgabe: Abgleich mit dem Marktführer. Lies `Apps/Wiederwert/SOLL.md`, `APP.md`, `STORE.md` (Sammelzweig) und
