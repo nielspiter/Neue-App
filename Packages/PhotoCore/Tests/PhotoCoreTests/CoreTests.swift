@@ -861,3 +861,46 @@ final class ReportPDFTests: XCTestCase {
         XCTAssertEqual(ReportPDF.changeLog(for: SealedChain()).count, 3)
     }
 }
+
+final class DueRemindersTests: XCTestCase {
+    private var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Vienna")!
+        return calendar
+    }
+
+    private func date(_ day: Int, _ hour: Int = 12) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour))!
+    }
+
+    func testSameDayIsOneNotification() {
+        let items = [
+            DueItem(id: "a", date: date(10), text: "A"),
+            DueItem(id: "b", date: date(10, 18), text: "B"),
+            DueItem(id: "c", date: date(12), text: "C"),
+        ]
+        let batches = DueReminders.plan(items, group: "t", leadDays: 1, hour: 9, now: date(1), calendar: calendar)
+        XCTAssertEqual(batches.count, 2)
+        XCTAssertEqual(batches[0].items.map(\.id), ["a", "b"])
+        XCTAssertEqual(batches[0].date, date(9, 9))
+        XCTAssertTrue(DueReminders.body(for: batches[0]).hasSuffix("A · B"))
+        XCTAssertEqual(DueReminders.body(for: batches[1]), "C")
+        XCTAssertTrue(batches.allSatisfy { $0.id.hasPrefix("t.due.") })
+    }
+
+    func testPastAndLateDeadlines() {
+        let items = [
+            DueItem(id: "past", date: date(3), text: "vorbei"),
+            DueItem(id: "soon", date: date(5, 20), text: "bald"),
+        ]
+        // Erinnerungstag (4.12. 9 Uhr) ist vorbei, die Frist noch nicht: heute zur nächsten vollen Stunde.
+        let batches = DueReminders.plan(items, group: "t", leadDays: 1, hour: 9, now: date(5, 10).addingTimeInterval(600), calendar: calendar)
+        XCTAssertEqual(batches.map { $0.items.map(\.id) }, [["soon"]])
+        XCTAssertEqual(batches.first?.date, date(5, 11))
+    }
+
+    func testLimit() {
+        let items = (1...100).map { DueItem(id: "\($0)", date: date(1).addingTimeInterval(Double($0) * 86_400), text: "\($0)") }
+        XCTAssertEqual(DueReminders.plan(items, group: "t", now: date(1), calendar: calendar).count, DueReminders.maxBatches)
+    }
+}

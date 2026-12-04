@@ -287,3 +287,4 @@
 "report.col.reason" = "Reason";
 "report.chain.ok" = "Checksum chain verified: unchanged. Head checksum %@";
 "report.chain.broken" = "Checksum chain verified: changed or damaged from line %d.";
+"due.many" = "%d deadlines";
