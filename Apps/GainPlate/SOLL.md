@@ -843,3 +843,18 @@ Nummern nach Fassung 2 der Stellungnahme (in Klammern die Nummer aus Fassung 1).
 ## Pause 01.12.2026 00:26 UTC bis Mi 02.12. 10:00 UTC (Niels)
 Stand rszyxa: Navigationskarte 4.1 F1–F9, Bezahlmodell (14 Tage Test, Foto nur Test/Premium, ~15/Tag), Entscheidungen 30.11. (Trainingstag-Zuschlag, Datenschutz-Satz, Streich-Kandidaten, Kurz definieren), gainplate@6 (eine Rückfrage, Eiweiß-Stufe). Letzter grüner Übersetzungsstand dd9f2aa6 (Tests liefen), danach gp-est6 gemischt, noch nicht gebaut.
 Offen nach der Pause: G-15 Lauf c auswerten (Rückfrage nur wo sie hilft, „Menge bitte bestätigen“, Wege zur Genauigkeit sichtbar), freeScans 0 sobald Kern-Stand 24c0a9bf in hebc7k, Bildschirmfotos der fünf Aufgaben an den Prüfer, F10 (Wasser, Schritte, Widgets, Siri), Etappe 2 Design.
+
+## Abgleich mit der Cal-AI-Aufnahme (4.12.2026, Stichprobe, kein Messwert)
+Quelle: /mnt/project-files/gainplate/calai-video-auswertung.md, Abschnitt 7 (15 von 53 Bögen, nur Bildmitte sichtbar).
+
+| Vorschlag | Stand bei GainPlate | Entscheidung |
+|---|---|---|
+| Tempo-Schieber zeigt sofort Zieldatum und kcal | Plan zeigt Tagesziel mit „ca.“, Zieldatum nur als Monat | bleibt so; kein Datum als Versprechen |
+| Eigene Vorschau vor der Mitteilungs-Frage | Erinnerungen fragen erst beim Einschalten | nach dem Start prüfen (Kern-Baustein, nicht in diesem Strang) |
+| Ladeseite mit abgehakter Liste | Analyse-Moment aus dem Kern, ohne künstliches Warten | bleibt so |
+| Englische Reste in der deutschen App | GainPlate durchgehend DE/EN, Prüfung `check_strings.py` | Vorteil, schon erledigt |
+| 3 Tage Probe, 34,99 € im Jahr | 14 Tage Test, 31,99 € im Jahr (Einspruchsfrist 11.12.) | nicht anfassen vor 11.12.; 31,99 € liegt ca. 8,6 % unter 34,99 € und damit innerhalb der Preisregel |
+| Tracking und Werbepartner | Daten nur auf dem iPhone, kein Tracking (PrivacyInfo) | Satz „Kein Tracking, keine Werbung“ auf der Bezahlseite erst nach 11.12. (Bezahlseite bis dahin unverändert) |
+| Tagesscore, Serien, Abzeichen | Serien und Abzeichen aus dem Kern, im Schutzfall aus | kein Tagesscore (wertet Essen, passt nicht zu „ohne Druck“) |
+| Quellen-Seite | Über › Quellen mit Nachweis je Zahl (Nr. 38) | schon erledigt |
+| Wochen-Energiebilanz | Wochen-Abgleich vorhanden; Energiebilanz-Ansicht fehlt (Zeile „Einblicke“ oben) | erstes Update, mit Kalender-Ansicht |
