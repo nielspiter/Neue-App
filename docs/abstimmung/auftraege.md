@@ -7,6 +7,19 @@ auf dem Sammelzweig. Status und Bericht schreibt der zweite Zugang direkt hier h
 Status „wartet“ heißt: noch nicht abholen. Erste Runde = Probelauf der Steuerung: nur neue Dateien, kein Code, damit nichts mit den laufenden Strängen von
 Zugang 1 kollidiert (die Wiederwert- und Zutatenklar-Stränge ändern `Apps/<Name>/` und `SOLL.md` weiter selbst).
 
+## A-2026-12-04-0 | alle Apps | offen
+Aufgabe: Schlussprüfung des Handbuchs als Neuer. Lies nur, was im Bauplan steht: `docs/BAUHANDBUCH.md`,
+`docs/ERFAHRUNG.md`, `docs/UEBERGABE.md`, `docs/LEHREN.md`, `docs/MESSLATTE.md`, `docs/PORTFOLIO.md` (alle auf cznay1)
+und den Sammelzweig. Beantworte schriftlich: (1) Was würde ein Neuer an seinem ersten Tag falsch machen? (2) Welche
+Regel widerspricht einer anderen? (3) Welche Frage kannst du aus den Dateien NICHT beantworten (Liste)? (4) Welche
+Begriffe sind unklar? (5) Prozent-Schätzung: Wie viel der nötigen Arbeitsweise lässt sich allein aus den Dateien
+übernehmen, mit Begründung. Nichts ändern, nur berichten.
+Ergebnis: neue Datei `docs/abstimmung/pruefung-handbuch-2026-12-04.md`, direkt auf cznay1 hochladen (nur diese Datei
+und der Status hier).
+Reihenfolge: 0
+Fertig, wenn: alle 5 Fragen beantwortet, je Befund Datei und Abschnitt genannt.
+Modell: Fable 5.2 (ausdrücklich, nur für diesen Auftrag; danach zurück auf Opus 5.5). Kurz halten.
+
 ## A-2026-12-04-1 | Wiederwert | wartet (erst nach A-2026-12-04-0)
 Aufgabe: Abgleich mit dem Marktführer. Lies `Apps/Wiederwert/SOLL.md`, `APP.md`, `STORE.md` (Sammelzweig) und
 `docs/branche/04-verkaufen-preise.md` (cznay1). Prüfe frisch im Netz die 3 stärksten Konkurrenz-Apps in Deutschland

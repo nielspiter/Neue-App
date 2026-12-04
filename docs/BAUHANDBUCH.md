@@ -47,6 +47,12 @@ Für einen zweiten Zugang gilt die ausführlichere Reihenfolge in `docs/UEBERGAB
 
 Alles, was eine App braucht, steht im Repo. Das Gedächtnis eines Projekts ist Abkürzung, nie einzige Quelle.
 
+### A5 Erfahrungswissen
+
+Alles, was bisher nur in Gesprächen und im Projektgedächtnis stand (Wünsche des Inhabers mit Datum, Lehren aus Fehlern,
+Begründungen, Zahlen), steht in `docs/ERFAHRUNG.md` (Teil G). Pflicht-Lektüre direkt nach diesem Handbuch. Neue Lehren
+und Vorgaben trägt der führende Strang dort oder hier noch am selben Tag ein.
+
 ### A4 Zweiter Zugang (Inhaber, 4.12.2026)
 
 Kommt ein zweites Abo dazu, übernimmt es die Erfahrung über das Repo, so gut wie ohne Qualitätsverlust. Einstieg,
@@ -260,13 +266,13 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
 
 - **fest** Was nur am echten Gerät prüfbar ist (Kauf, Widget, Kamera, Tiefensensor), früh als Schritt für den Inhaber
   einplanen. Prüfliste mitgeben. TestFlight und Proxy-Veröffentlichung je App nur mit seinem Ja.
-- **vorläufig** Der Inhaber prüft jede Testfassung binnen 48 Stunden (Filmwoche, Durchlauf 6).
+- **vorläufig** Der Inhaber prüft jede Testfassung binnen 48 Stunden, etwa 20 Minuten am iPhone. Eine „Filmwoche“ hat er am 4.12.2026 abgelehnt; Filmen nur als kurze Liste nach Google-Auswertung.
 
 ### Schritt 11: Freigabe und Einreichen
 
 - **fest** Punktzahl und Freigabe sind getrennt. Eingereicht wird nur nach der Freigaberegel der Messlatte (Fassung 3.1
   Nr. 11) und mit dem Ja des Inhabers, je App (`docs/EINREICHEN.md`).
-- **fest** Höchstens zwei Einreichungen je Woche, damit Apple keine Serie ähnlicher Apps sieht.
+- **fest** Höchstens 1 neue App je Woche und höchstens 1 Foto-KI-App je Monat; ähnliche Apps mindestens 3 Wochen auseinander (Plan 6.5, 4.12.2026; vorher „zwei je Woche“). Bei der ersten Ablehnung nach Apple-Regel 4.3: Stopp aller Einreichungen.
 - **fest** Vor dem Einreichen Modellwahl mit Zahlen an den Inhaber. Kein Modellwechsel im Betrieb außer nach seiner
   Regel (mindestens gleich genau und höchstens halb so teuer, danach berichten).
 
@@ -467,7 +473,7 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
   Ist der Mac aus, gilt der Rückfall auf die GitHub-Rechner. Bei GitHub wird nichts Kostenpflichtiges eingeschaltet;
   das Budget für Bau-Minuten soll 0 $ mit Stopp sein (stellt nur der Inhaber ein).
 - **Kontingent- und Modell-Regel (Inhaber 4.12.2026 14:16 UTC; Anlass: 50 % des Wochenkontingents nach 2 Tagen, weil
-  Stränge dauerhaft auf dem teuersten Modell liefen).** Kein zweites Abo und keine Zusatznutzung als Ausweg.
+  Stränge dauerhaft auf dem teuersten Modell liefen).** Zusatznutzung ist kein Ausweg. Das zweite Abo (gebucht 4.12.2026 17:06 UTC, eigenes Konto, `docs/UEBERGABE.md`) hat ein eigenes Kontingent; die Bremse gilt je Konto.
   1. Modell (Claude wählt selbst, Inhaber 4.12. 14:17 UTC): laufende Pflege Opus 5.5; Mengenarbeit (Suchen,
      Abgleichen, Texte übertragen, Übersetzen, Prüfläufe) an Helfer mit Sonnet 5.5. Fable 5.2 nur, wo ein Fehler
      lange nachwirkt: großer Mehr-App-Plan, Konzept einer neuen App, Freigabe-Prüfung vor dem Einreichen,

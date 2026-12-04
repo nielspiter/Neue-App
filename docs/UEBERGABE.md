@@ -170,6 +170,8 @@ Schritte:
 
 ## 4 Lesereihenfolge am ersten Tag
 
+Nach `docs/BAUHANDBUCH.md` sofort `docs/ERFAHRUNG.md` lesen (Erfahrungswissen, Teil G).
+
 1. `CLAUDE.md`
 2. diese Seite
 3. `docs/BAUHANDBUCH.md`, zuerst Teil E „Geltende Entscheidungen“, dann Teil C
