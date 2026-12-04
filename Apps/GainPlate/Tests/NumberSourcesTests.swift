@@ -39,8 +39,40 @@ final class NumberSourcesTests: XCTestCase {
         let de: Bundle = try table("de")
         let en: Bundle = try table("en")
         for key in ["sources.n38.training.body", "sources.n38.fat.body"] {
-            XCTAssertTrue(de.localizedString(forKey: key, value: "", table: nil).contains("eigene Festlegung"), key)
-            XCTAssertTrue(en.localizedString(forKey: key, value: "", table: nil).contains("own choice"), key)
+            XCTAssertTrue(de.localizedString(forKey: key, value: "", table: nil).contains("eigene Festlegung innerhalb"), key)
+            XCTAssertTrue(en.localizedString(forKey: key, value: "", table: nil).contains("own choice within"), key)
+        }
+        let deTraining: String = de.localizedString(forKey: "sources.n38.training.body", value: "", table: nil)
+        XCTAssertTrue(deTraining.contains("eigene Festlegung innerhalb der Richtung aus Iraki u. a. 2019"))
+        let deFat: String = de.localizedString(forKey: "sources.n38.fat.body", value: "", table: nil)
+        XCTAssertTrue(deFat.contains("eigene Festlegung innerhalb von 20–35 % (EFSA 2010), knapp unter dem DGE-Richtwert 30 %"))
+    }
+
+    func testMaintainShowsACalmDoctorHintBelowBMI185() throws {
+        let year = Calendar.current.component(.year, from: .now) - 30
+        let maintaining: GainPlan = GainPlan.make(from: OnboardingAnswers(values: [
+            "goal": "maintain", "sex": "male", "birthYear": String(year), "height": "180",
+            "weight": "58", "edHistory": "no"]))   // BMI 17,9
+        XCTAssertTrue(maintaining.isMaintaining)
+        XCTAssertNotNil(GoalModeText.maintainUnderweightHint(plan: maintaining, currentKg: 58))
+        XCTAssertNil(GoalModeText.maintainUnderweightHint(plan: maintaining, currentKg: 70))
+        for lang in ["de", "en"] {
+            let value: String = try table(lang).localizedString(forKey: "g29.phase.maintain.underweight",
+                                                                 value: "__fehlt__", table: nil)
+            XCTAssertNotEqual(value, "__fehlt__", lang)
+            for number in Self.thresholds { XCTAssertFalse(value.contains(number), "\(lang): \(number)") }
+        }
+    }
+
+    func testProteinSourcesDoNotUseTheEFSAProteinArgument() throws {
+        for lang in ["de", "en"] {
+            let strings: Bundle = try table(lang)
+            for key in ["sources.protein.body", "sources.n38.protein.body"] {
+                let value: String = strings.localizedString(forKey: key, value: "", table: nil)
+                XCTAssertFalse(value.contains("2557"), "\(lang): \(key)")
+                XCTAssertFalse(value.contains("1,66") || value.contains("1.66"), "\(lang): \(key)")
+                XCTAssertFalse(value.contains("0,83") || value.contains("0.83"), "\(lang): \(key)")
+            }
         }
     }
 
@@ -50,13 +82,12 @@ final class NumberSourcesTests: XCTestCase {
         XCTAssertEqual(TrainingExperience.effect(.noLifting, goal: .muscle).proteinPerKg, 1.6)
         XCTAssertEqual(TrainingExperience.effect(.experienced, goal: .muscle).proteinPerKg, 2.0)
         XCTAssertEqual(ProgramRules.defaultProteinPerKg, TrainingExperience.baseline.proteinPerKg)
-        // ISSN 2017: 1,4–2,0 g/kg/Tag; EFSA 2012: doppelte PRI (2 × 0,83) für Erwachsene sicher.
+        // ISSN 2017 (Jäger et al.): 1,4–2,0 g/kg/Tag.
         for experience in TrainingExperience.allCases {
             let perKg: Double = TrainingExperience.effect(experience, goal: .muscle).proteinPerKg
             XCTAssertGreaterThanOrEqual(perKg, 1.4, experience.rawValue)
             XCTAssertLessThanOrEqual(perKg, 2.0, experience.rawValue)
         }
-        XCTAssertLessThanOrEqual(TrainingExperience.effect(.noLifting, goal: .muscle).proteinPerKg, 2 * 0.83)
         // Überschuss und Tempo: Richtung nach Iraki 2019 (Erfahrene vorsichtiger), Größe eigene Festlegung.
         let beginner = TrainingExperience.effect(.beginner, goal: .muscle)
         let experienced = TrainingExperience.effect(.experienced, goal: .muscle)
@@ -83,6 +114,15 @@ final class NumberSourcesTests: XCTestCase {
         XCTAssertFalse(deProtein.contains("1,8 g je kg Startgewicht."), "alte Regel ohne Trainingserfahrung")
         XCTAssertTrue(de.localizedString(forKey: "sources.n38.bmi.body", value: "", table: nil).contains("17,5"))
         XCTAssertTrue(en.localizedString(forKey: "sources.n38.bmi.body", value: "", table: nil).contains("17.5"))
+        // ICD-10 17,5, ICD-11 18,5, WHO Untergewicht unter 18,5 und der Grund für 17,5 im Schutzfall.
+        let deBMI: String = de.localizedString(forKey: "sources.n38.bmi.body", value: "", table: nil)
+        let enBMI: String = en.localizedString(forKey: "sources.n38.bmi.body", value: "", table: nil)
+        for part in ["ICD-10", "F50.0", "ICD-11", "18,5", "Untergewicht", "zwischen 17,5 und 18,5"] {
+            XCTAssertTrue(deBMI.contains(part), part)
+        }
+        for part in ["ICD-10", "F50.0", "ICD-11", "18.5", "underweight", "between 17.5 and 18.5"] {
+            XCTAssertTrue(enBMI.contains(part), part)
+        }
     }
 
     private static let thresholds: [String] = ["17,5", "17.5", "18,5", "18.5", "BMI"]
@@ -98,7 +138,7 @@ final class NumberSourcesTests: XCTestCase {
     func testShortSourcesCarryTheDOIs() {
         XCTAssertTrue(NumberSources.protein.contains("10.1186/s12970-017-0177-8"))
         XCTAssertTrue(NumberSources.protein.contains("10.1136/bjsports-2017-097608"))
-        XCTAssertTrue(NumberSources.protein.contains("10.2903/j.efsa.2012.2557"))
+        XCTAssertFalse(NumberSources.protein.contains("efsa"))
         XCTAssertTrue(NumberSources.training.contains("10.3390/sports7070154"))
         XCTAssertTrue(NumberSources.fat.contains("10.2903/j.efsa.2010.1461"))
         XCTAssertTrue(NumberSources.bmi.contains("10.1016/j.wpsyc.2012.05.005"))
