@@ -4,11 +4,11 @@ Steckbrief: Ziel, Zielgruppe, Varianten und Stand stehen in `SOLL.md` und `docs/
 
 ## Restrisiko ohne Rechtsprüfung (Regel „Standard-Rechtstexte statt Anwalt“, Bauhandbuch Teil E, 4.12.2026)
 
-Abnehmen ist wählbar, wird aber nirgends beworben (Store, Stichwörter, Bildschirmfotos, Bezahlseite, Begrüßung,
-Mitteilungen; Test `NoLoseAdvertisingTests`), ab 18, mit festen Schutzregeln (`LoseRules`, P9,
-`gainplate/schutzkonzept-abnehmen.md`) und hinter einem einzigen Schalter (`LoseRules.released` in `Sources/GoalModes.swift`).
-Offen bleibt, dass niemand vom Fach die Abgrenzung zum Medizinprodukt und die Gesundheitshinweise bestätigt hat; deshalb
-macht die App keine Abnehm-, Tempo- oder Gesundheitsversprechen. Vor dem Einreichen: ausdrückliches Ja des Inhabers.
+Abnehmen ist gebaut, aber AUS (`LoseRules.released = false` in `Sources/GoalModes.swift`, einziger Schalter): Der Inhaber
+will keine Strafen riskieren, Abnehmen bleibt aus, bis jemand vom Fach es angesehen hat (Fragebogen 4.12. 11:48 UTC).
+Start mit Aufbauen, Halten und Körperumbau, ab 18. Kein Wort zum Abnehmen in Store, Stichwörtern, Bildern, Bezahlseite,
+Begrüßung, Mitteilungen (Test `NoLoseAdvertisingTests`). Offen bleibt, dass niemand vom Fach die Abgrenzung zum
+Medizinprodukt und die Gesundheitshinweise bestätigt hat; deshalb keine Tempo-, Ergebnis- oder Gesundheitsversprechen.
 
 ## Anzeige der Schätzung
 
