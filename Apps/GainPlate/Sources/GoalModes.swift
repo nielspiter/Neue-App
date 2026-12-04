@@ -158,6 +158,7 @@ enum LoseRules {
         let bmi: Double = GainPlan.bmi(weight: trendKg, heightCm: plan.heightCm)
         if endReason(plan, trendKg: trendKg) != nil {
             var p: GainPlan = GoalModes.endLosing(plan, now: now)
+            // BMI 17,5 = `EffectProtection.protectionBelowBMI` (Quelle dort, Messlatte Nr. 38: ICD-10 F50.0).
             if bmi < 17.5 { p.lowBMI = true }
             return p
         }
