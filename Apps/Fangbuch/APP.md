@@ -11,7 +11,7 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 | Ordner / Anzeigename | `Apps/Fangbuch` / „Fangbuch“ |
 | Bundle-ID | `com.nielspiter.fangbuch` |
 | Proxy-ID | `fishing` (`proxy/src/recipes/fishing.ts`) |
-| Abos | `fangbuch.premium.yearly` (Annahme 24,99 €, 7 Tage gratis wie `trialDays` im Rezept; Preis offen, siehe `STORE.md`), `fangbuch.premium.monthly` (4,99 €); bewusst **kein Wochenabo** |
+| Abos | `fangbuch.premium.yearly` (29,99 €, 7 Tage gratis), `fangbuch.premium.monthly` (3,99 €); von Claude entschieden am 4.12.2026 nach Regel des Inhabers, umkehrbar, siehe `STORE.md`; bewusst **kein Wochenabo** |
 | Gratis | 3 Fänge bestimmen; Fangbuch, Rekorde, Köder-Statistik und Fangliste bleiben ohne Abo nutzbar |
 | Aufbau | Menü klassisch, Fragebogen mit Zähler, Zeilen, Titel mittig, Fragen → Plan → App (Bezahlseite erst nach den Gratis-Fängen, Messlatte A1), Bezahlseite „Vergleich“, Analyse mit kreisendem Ring, Rahmen mit Ecken, Fahrplan als Zeitleiste, Karten mit Rand, Knöpfe eckig mit Verlauf, Hintergrund gruppiert, Schrift normal/halbfett |
 | Farben | Schilfoliv `#4D6A1F`, Blinker-Gold `#E0A21B` |

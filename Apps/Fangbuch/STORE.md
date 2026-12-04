@@ -143,7 +143,7 @@ PREMIUM
 
 Die Zeilen werden erst nach dem Freigabe-Lauf auf die Bilder gesetzt; gezeigt wird nur, was der gebaute Stand wirklich hat.
 
-## Preis: Vorschlag für den Fragebogen
+## Preis: entschieden (umkehrbar)
 
 | Konkurrent (DE) | Monat | Jahr |
 | --- | --- | --- |
@@ -151,11 +151,11 @@ Die Zeilen werden erst nach dem Freigabe-Lauf auf die Bilder gesetzt; gezeigt wi
 | deutscher Marktführer (Gemeinschaft) | 4,99 € | 34,99 € |
 | privates Fangbuch ohne Erkennung | 1,99 € | 9,99 € (oder einmalig 29,99 €) |
 
-- **Vorschlag:** 29,99 € im Jahr (7 Tage gratis), 3,99 € im Monat. Begründung: Regel des Inhabers „Preis des wichtigsten
+- **Entschieden am 4.12.2026** (Regel des Inhabers vom 4.12.: Umkehrbares entscheidet Claude, Einspruch im Durchlauf möglich): 29,99 € im Jahr (7 Tage gratis), 3,99 € im Monat. Begründung: Regel des Inhabers „Preis des wichtigsten
   Konkurrenten minus rund 10 %“ auf den deutschen Marktführer (34,99 €) angewandt, gerundet; deutlich unter der nächsten
   Konkurrenz.
 - Alternativen: bei der Annahme 24,99 € / 4,99 € bleiben; oder 39,99 € / 4,99 € (an der nächsten Konkurrenz).
-- Bis zur Entscheidung gilt die Annahme in `APP.md`. Der Store-Text nennt bewusst keinen Betrag.
+- Ebenso entschieden: faire Obergrenze 20 Fänge am Tag und 150 im Monat. In App Store Connect noch anzulegen (Preisstufe prüfen). Der Store-Text nennt bewusst keinen Betrag.
 
 ## Offene Punkte vor dem Einreichen
 
