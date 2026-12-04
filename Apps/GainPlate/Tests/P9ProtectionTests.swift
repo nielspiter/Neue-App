@@ -106,6 +106,12 @@ final class P9ProtectionTests: XCTestCase {
         XCTAssertFalse(EffectProtection.brakes(plan: defining, perWeek: -0.2, spanDays: 21, currentKg: 70))
     }
 
+    /// Inhaber 4.12.2026 11:48 UTC: Abnehmen bleibt aus, bis jemand vom Fach es angesehen hat (Prüfer-Auflage).
+    /// Wer den Schalter umlegt, muss diesen Test bewusst ändern.
+    func testLoseStaysOffUntilExpertReview() {
+        XCTAssertFalse(LoseRules.released)
+    }
+
     /// Abnehmen: dieselben Regeln nach Wirkung, egal ob `LoseRules.released` an oder aus ist.
     func testLoseGoalProtectedByEffect() throws {
         let plan = GainPlan.make(from: answers("lose", weight: 90, target: 80))
