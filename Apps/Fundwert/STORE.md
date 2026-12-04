@@ -154,7 +154,8 @@ PREMIUM
 
 ## Offene Punkte (vor dem Einreichen)
 
-- Preis: 34,99 € im Jahr (7 Tage gratis) und 7,99 € im Monat, entschieden am 4.12.2026 (umkehrbar). Vor dem Einreichen in App Store Connect abgleichen.
+- Preis: Karte beim Inhaber, 39,99 € im Jahr (7 Tage gratis) und 7,99 € im Monat (Regel 4.12.: bis zu 10 % unter dem Marktführer), Einspruchsfrist 11.12.2026. Bis dahin gilt die bisherige Annahme 34,99 € und 7,99 €. Der Text nennt keinen Betrag. App Store Connect ändert nur der Inhaber.
+- KI-Kosten: Regel des Inhabers 4.12.: höchstens 5 bis 7 % der Einnahmen je Kunde, Ziel unter 5 %. Die Grenze von 100 im Monat liegt im ungünstigsten Fall weit darüber (siehe Meldung an den Optimierungs-Strang); der Durchschnitt muss gemessen werden.
 - Faire Grenze (4.12. gebaut, `Sources/FairUse.swift`, Bauhandbuch Schritt 4): mit Abo 10 am Tag und 100 im Monat, entschieden am
   4.12.2026 (umkehrbar). Rechnung: etwa 1 Cent je Auswertung mit bis zu vier Fotos (Annahme nach Wiederwert, dort 0,57 Cent
   bei einem Foto) mal 100 = etwa 1 € im Monat gegen etwa 2,08 € Netto-Erlös je Monat beim Jahresvorschlag 34,99 € (nach 19 % USt.

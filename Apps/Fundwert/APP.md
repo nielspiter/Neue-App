@@ -12,7 +12,7 @@ Merkmale man prüfen sollte und was es grob wert ist.
 |---|---|
 | Bundle-ID | `com.nielspiter.fundwert` |
 | Proxy-ID | `antique` (`proxy/src/recipes/antique.ts`) |
-| Abos | `fundwert.premium.yearly` (34,99 €, 7 Tage gratis), `fundwert.premium.monthly` (7,99 €), entschieden am 4.12.2026 (umkehrbar, Einspruch im Durchlauf). Bewusst **kein Wochenabo**: in dieser Nische der häufigste Grund für Ärger (`docs/branche/05-besitz-zuhause.md`). Faire Grenze mit Abo: 10 Auswertungen am Tag, 100 im Monat, nur auf dem iPhone gezählt (`Sources/FairUse.swift`, entschieden am 4.12.2026, umkehrbar) |
+| Abos | `fundwert.premium.yearly` (bisher 34,99 €, 7 Tage gratis), `fundwert.premium.monthly` (7,99 €). Preiskarte beim Inhaber (Regel 4.12.: bis zu 10 % unter dem Marktführer): 39,99 € im Jahr, 7,99 € im Monat, Einspruchsfrist 11.12.2026; bis dahin nichts umstellen. Bewusst **kein Wochenabo**: in dieser Nische der häufigste Grund für Ärger (`docs/branche/05-besitz-zuhause.md`). Faire Grenze mit Abo: 10 Auswertungen am Tag, 100 im Monat, nur auf dem iPhone gezählt (`Sources/FairUse.swift`, entschieden am 4.12.2026, umkehrbar) |
 | Gratis | 3 Einschätzungen (unbrauchbare Fotos zählen nicht) |
 | Aufbau (Zeile „Welle 2“ in `docs/VARIANTEN.md`) | Menü klassisch, Fragebogen mit Balken und Kacheln, linksbündig, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse mit Scan-Strahl, Ecken-Rahmen, Fahrplan als Stufen, gefüllte Karten, abgerundete einfarbige Knöpfe, getönter Hintergrund, Serifenschrift sehr fett |
 | Farben | Ochsenblut `#7A2836`, Messing `#B8862E` |
