@@ -56,7 +56,10 @@ struct PlanRevealView: View {
     /// Satz unter den Tageszielen: was die Trainingserfahrung geändert hat; beim Körperumbau (geführt, ohne Schutzfall)
     /// stattdessen, woher das Eiweiß kommt.
     private func planNoteKey(_ plan: GainPlan) -> String? {
-        if RecompGoal.isActive(plan) && plan.style == .guided { return "recomp.protein" }
+        if RecompGoal.isActive(plan) && plan.style == .guided {
+            return RecompGoal.raisesProtein(plan: plan, healthAnswer: LoseHealthCheck.answer())
+                ? "recomp.protein" : "recomp.protein.kept"
+        }
         return TrainingExperience.planNoteKey(plan.trainingExperience, goal: plan.goal)
     }
 

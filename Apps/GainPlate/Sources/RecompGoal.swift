@@ -21,7 +21,39 @@ enum RecompGoal {
 
     /// Eiweiß je kg beim Körperumbau: die höhere Stufe, die GainPlate schon hat (Trainingserfahrung „mehr als zwei
     /// Jahre“, `TrainingExperience.experienced`). Keine neue Zahl; im Profil frei änderbar („Ziele anpassen“).
+    /// Quelle für 2,0 g/kg (Messlatte Nr. 38), siehe auch `TrainingExperience.effect`:
+    /// - Jäger R, Kerksick CM, Campbell BI et al. International Society of Sports Nutrition Position Stand: protein and
+    ///   exercise. J Int Soc Sports Nutr. 2017;14:20. doi:10.1186/s12970-017-0177-8 (PMC5477153), Position 2:
+    ///   „1.4–2.0 g protein/kg body weight/day … sufficient for most exercising individuals“. 2,0 = oberes Ende.
+    /// - Morton RW, Murphy KT, McKellar SR et al. Br J Sports Med. 2018;52(6):376–384. doi:10.1136/bjsports-2017-097608
+    ///   (PMC5867436): Knickpunkt 1,62 g/kg/Tag, 95-%-Konfidenzintervall 1,03–2,20. 2,0 liegt in diesem Intervall.
     static var proteinPerKg: Double { TrainingExperience.effect(.experienced, goal: .maintain).proteinPerKg }
+
+    /// Kurzangabe der Quellen für „Quellen und Methoden“ (in beiden Sprachen gleich, wie „DGE (D-A-CH) · EFSA“).
+    static let proteinSources: String =
+        "Jäger et al., J Int Soc Sports Nutr 2017;14:20, doi:10.1186/s12970-017-0177-8 · "
+        + "Morton et al., Br J Sports Med 2018;52:376–384, doi:10.1136/bjsports-2017-097608 · "
+        + "WHO, Obesity and overweight (BMI ≥ 30)"
+
+    /// Ab diesem BMI erhöht Körperumbau das Eiweiß nicht von selbst. Quelle: WHO, „Obesity and overweight“, fact sheet:
+    /// BMI ≥ 30 = Adipositas (obesity). Grund: Die Quellen oben (ISSN 2017, Morton 2018) nennen g je kg Körpergewicht
+    /// für Menschen, die trainieren, und rechnen nicht auf ein hohes Körpergewicht um; darum erhöht GainPlate ab
+    /// BMI 30 nicht.
+    static let raiseBelowBMI = 30.0
+
+    /// Erhöht Körperumbau das Eiweiß? Nur wenn alles zutrifft: kein Schutzfall, Gesundheitsfrage mit „Nichts davon“
+    /// beantwortet (`LoseHealthCheck.none`; ohne Antwort oder bei „trifft zu“ nicht) und BMI unter `raiseBelowBMI`.
+    /// Sonst bleibt das Eiweiß wie beim Halten (Hinweis `recomp.protein.kept`).
+    static func raisesProtein(weightKg: Double, heightCm: Double, protected: Bool, healthAnswer: String?) -> Bool {
+        guard !protected, healthAnswer == LoseHealthCheck.none else { return false }
+        let bmi: Double = GainPlan.bmi(weight: weightKg, heightCm: heightCm)
+        return bmi > 0 && bmi < raiseBelowBMI
+    }
+
+    static func raisesProtein(plan: GainPlan, healthAnswer: String?) -> Bool {
+        raisesProtein(weightKg: plan.referenceWeightKg, heightCm: plan.heightCm,
+                      protected: Protection(plan: plan).isActive, healthAnswer: healthAnswer)
+    }
 
     /// Wird Körperumbau als eigenes Ziel angezeigt? Nur beim Halten und ohne Schutzfall; im Schutzfall sieht und rechnet
     /// alles wie Halten (keine Betonung von Maßen oder Körper-Veränderungen).
@@ -44,16 +76,17 @@ enum RecompGoal {
     }
 
     /// Körperumbau beginnen. Aus Aufbauen genau wie `GoalModes.startMaintaining` (Tagesziel beim Erhalt), aus Halten
-    /// ändert sich am Tagesziel nichts. Im geführten Programm ohne Schutzfall geht Eiweiß auf die höhere Stufe; die kcal
-    /// bleiben, die Kohlenhydrate rechnen sich nach. Im Schutzfall unverändert (wie Halten).
-    static func start(_ plan: GainPlan, maintenanceKcal: Double, now: Date = .now) -> GainPlan {
+    /// ändert sich am Tagesziel nichts. Im geführten Programm geht Eiweiß nur auf die höhere Stufe, wenn
+    /// `raisesProtein` zutrifft; die kcal bleiben, die Kohlenhydrate rechnen sich nach. Sonst Eiweiß wie Halten.
+    static func start(_ plan: GainPlan, maintenanceKcal: Double, now: Date = .now,
+                      healthAnswer: String? = LoseHealthCheck.answer()) -> GainPlan {
         guard offered(plan: plan) else { return plan }
         var p: GainPlan = plan.currentPhase == .gain
             ? GoalModes.startMaintaining(plan, maintenanceKcal: maintenanceKcal, now: now)
             : plan
         guard p.isMaintaining else { return plan }
         p.goalFocus = raw
-        if p.style == .guided, GoalModes.adjustsKcal(p) {
+        if p.style == .guided, GoalModes.adjustsKcal(p), raisesProtein(plan: p, healthAnswer: healthAnswer) {
             p.proteinTarget = protein(current: p.proteinTarget, weightKg: p.referenceWeightKg)
             p.carbsTarget = GoalModes.carbs(kcal: p.kcalTarget, plan: p)
         }
@@ -79,7 +112,7 @@ enum RecompGoal {
     static let textKeys: [String] = [
         "recomp.q.title", "recomp.q.sub", "recomp.line", "recomp.fact", "recomp.phase", "recomp.status",
         "recomp.status.locked", "recomp.badge", "recomp.now", "recomp.card.title", "recomp.card.d", "recomp.start",
-        "recomp.switch", "recomp.end", "recomp.end.d", "recomp.protein", "recomp.history", "recomp.progress.title",
+        "recomp.switch", "recomp.end", "recomp.end.d", "recomp.protein", "recomp.protein.kept", "recomp.history", "recomp.progress.title",
         "recomp.progress.open", "recomp.plan.subtitle"
     ]
 }

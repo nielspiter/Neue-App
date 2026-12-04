@@ -6,13 +6,14 @@ import PhotoCore
 /// beim Erhalt, kein verstecktes Minus), Schutz wie beim Halten, immer angeboten (kein Abnehmen), Texte ohne Versprechen.
 final class RecompGoalTests: XCTestCase {
     private func answers(_ goal: String, weight: Double = 90, height: Double = 180, ed: String = "no",
-                         experience: String? = nil) -> OnboardingAnswers {
+                         experience: String? = nil, health: String? = nil) -> OnboardingAnswers {
         let year = Calendar.current.component(.year, from: .now) - 30
         var values: [String: String] = [
             "goal": goal, "sex": "male", "birthYear": String(year), "height": String(height),
             "weight": String(weight), "edHistory": ed, "activity": "medium", "trainingDays": "4"
         ]
         if let experience { values["trainingExperience"] = experience }
+        if let health { values["loseHealth"] = health }
         return OnboardingAnswers(values: values)
     }
 
@@ -56,13 +57,14 @@ final class RecompGoalTests: XCTestCase {
         // Keine neue Zahl: die höhere Stufe kommt aus der Trainingserfahrung.
         XCTAssertEqual(RecompGoal.proteinPerKg, TrainingExperience.effect(.experienced, goal: .maintain).proteinPerKg)
         let hold = GainPlan.make(from: answers("maintain"), now: start)
-        let recomp = GainPlan.make(from: answers(RecompGoal.raw), now: start)
+        let recomp = GainPlan.make(from: answers(RecompGoal.raw, health: LoseHealthCheck.none), now: start)
         XCTAssertEqual(recomp.proteinTarget, (90 * RecompGoal.proteinPerKg).rounded())
         XCTAssertGreaterThanOrEqual(recomp.proteinTarget, hold.proteinTarget)
         XCTAssertGreaterThanOrEqual(recomp.carbsTarget, 0)
         // Schon die höhere Stufe gewählt: nichts ändert sich am Eiweiß.
         let experienced = GainPlan.make(from: answers("maintain", experience: "experienced"), now: start)
-        let recompExperienced = GainPlan.make(from: answers(RecompGoal.raw, experience: "experienced"), now: start)
+        let recompExperienced = GainPlan.make(from: answers(RecompGoal.raw, experience: "experienced",
+                                                            health: LoseHealthCheck.none), now: start)
         XCTAssertEqual(recompExperienced.proteinTarget, experienced.proteinTarget)
     }
 
@@ -88,6 +90,85 @@ final class RecompGoalTests: XCTestCase {
         XCTAssertEqual(resumed.currentPhase, .gain)
         XCTAssertNil(resumed.goalFocus)
         XCTAssertFalse(GoalModes.startMaintaining(resumed, maintenanceKcal: maintenance, now: start).isRecomp)
+    }
+
+    // MARK: Eiweiß nur unter Bedingungen (Prüfer, Messlatte Nr. 38)
+
+    func testProteinValueIsTheCitedUpperEndOfTheRange() {
+        // ISSN 2017 (Jäger et al.): 1,4–2,0 g/kg/Tag; Morton 2018: 95-%-KI 1,03–2,20 g/kg/Tag.
+        XCTAssertEqual(RecompGoal.proteinPerKg, 2.0)
+        XCTAssertEqual(TrainingExperience.effect(.experienced, goal: .maintain).proteinPerKg, 2.0)
+        XCTAssertGreaterThanOrEqual(RecompGoal.proteinPerKg, 1.03)
+        XCTAssertLessThanOrEqual(RecompGoal.proteinPerKg, 2.20)
+        XCTAssertEqual(RecompGoal.raiseBelowBMI, 30, "WHO: BMI ≥ 30 = Adipositas")
+        XCTAssertTrue(RecompGoal.proteinSources.contains("10.1186/s12970-017-0177-8"))
+        XCTAssertTrue(RecompGoal.proteinSources.contains("10.1136/bjsports-2017-097608"))
+    }
+
+    func testRaisesOnlyWithHealthNoneBelowBMI30AndWithoutProtection() {
+        // 90 kg bei 180 cm: BMI 27,8.
+        XCTAssertTrue(RecompGoal.raisesProtein(weightKg: 90, heightCm: 180, protected: false,
+                                               healthAnswer: LoseHealthCheck.none))
+        XCTAssertFalse(RecompGoal.raisesProtein(weightKg: 90, heightCm: 180, protected: false,
+                                                healthAnswer: LoseHealthCheck.applies))
+        XCTAssertFalse(RecompGoal.raisesProtein(weightKg: 90, heightCm: 180, protected: false, healthAnswer: nil))
+        XCTAssertFalse(RecompGoal.raisesProtein(weightKg: 90, heightCm: 180, protected: false, healthAnswer: ""))
+        XCTAssertFalse(RecompGoal.raisesProtein(weightKg: 90, heightCm: 180, protected: true,
+                                                healthAnswer: LoseHealthCheck.none))
+        // Ab BMI 30 nicht (98 kg: BMI 30,2); knapp darunter ja (97 kg: BMI 29,9).
+        XCTAssertFalse(RecompGoal.raisesProtein(weightKg: 98, heightCm: 180, protected: false,
+                                                healthAnswer: LoseHealthCheck.none))
+        XCTAssertFalse(RecompGoal.raisesProtein(weightKg: 110, heightCm: 180, protected: false,
+                                                healthAnswer: LoseHealthCheck.none))
+        XCTAssertTrue(RecompGoal.raisesProtein(weightKg: 97, heightCm: 180, protected: false,
+                                               healthAnswer: LoseHealthCheck.none))
+    }
+
+    func testQuestionnaireRaisesProteinOnlyUnderAllConditions() {
+        let raised = GainPlan.make(from: answers(RecompGoal.raw, health: LoseHealthCheck.none), now: start)
+        XCTAssertEqual(raised.proteinTarget, (90 * 2.0).rounded(), "genau 2,0 g/kg × Gewicht, gerundet")
+        let hold = GainPlan.make(from: answers("maintain"), now: start)
+        for health in [LoseHealthCheck.applies, nil] as [String?] {
+            let plan = GainPlan.make(from: answers(RecompGoal.raw, health: health), now: start)
+            XCTAssertEqual(plan.proteinTarget, hold.proteinTarget, "ohne „Nichts davon“ wie Halten (\(health ?? "-"))")
+            XCTAssertEqual(plan.carbsTarget, hold.carbsTarget)
+        }
+        // BMI 30 und mehr: wie Halten (110 kg bei 180 cm: BMI 34).
+        let heavyHold = GainPlan.make(from: answers("maintain", weight: 110), now: start)
+        let heavy = GainPlan.make(from: answers(RecompGoal.raw, weight: 110, health: LoseHealthCheck.none), now: start)
+        XCTAssertEqual(heavy.proteinTarget, heavyHold.proteinTarget)
+        // Schutzfall: wie Halten.
+        let edHold = GainPlan.make(from: answers("maintain", ed: "yes"), now: start)
+        let ed = GainPlan.make(from: answers(RecompGoal.raw, ed: "yes", health: LoseHealthCheck.none), now: start)
+        XCTAssertEqual(ed.proteinTarget, edHold.proteinTarget)
+        // Die Gesundheitsfrage steht im Fragebogen auch beim Körperumbau.
+        let question: OnboardingQuestion? = Recipe.questions.first { $0.id == "loseHealth" }
+        XCTAssertNotNil(question)
+        XCTAssertEqual(question?.isVisible(OnboardingAnswers(values: ["goal": RecompGoal.raw])), true)
+        XCTAssertEqual(question?.isVisible(OnboardingAnswers(values: ["goal": "maintain"])), false)
+        XCTAssertEqual(question?.isVisible(OnboardingAnswers(values: ["goal": "both"])), false)
+    }
+
+    func testAppStartRaisesProteinOnlyUnderAllConditions() {
+        let gain = GainPlan.make(from: answers("both"), now: start)
+        let maintenance = 2800.0
+        let hold = GoalModes.startMaintaining(gain, maintenanceKcal: maintenance, now: start)
+        let raised = RecompGoal.start(gain, maintenanceKcal: maintenance, now: start, healthAnswer: LoseHealthCheck.none)
+        XCTAssertEqual(raised.proteinTarget,
+                       max(hold.proteinTarget, (hold.referenceWeightKg * 2.0).rounded()))
+        XCTAssertGreaterThan(raised.proteinTarget, hold.proteinTarget)
+        for health in [LoseHealthCheck.applies, nil] as [String?] {
+            let kept = RecompGoal.start(gain, maintenanceKcal: maintenance, now: start, healthAnswer: health)
+            XCTAssertEqual(kept.proteinTarget, hold.proteinTarget)
+            XCTAssertEqual(kept.carbsTarget, hold.carbsTarget)
+            XCTAssertTrue(kept.isRecomp)
+        }
+        let heavyGain = GainPlan.make(from: answers("both", weight: 110), now: start)
+        let heavyHold = GoalModes.startMaintaining(heavyGain, maintenanceKcal: maintenance, now: start)
+        let heavy = RecompGoal.start(heavyGain, maintenanceKcal: maintenance, now: start,
+                                     healthAnswer: LoseHealthCheck.none)
+        XCTAssertEqual(heavy.proteinTarget, heavyHold.proteinTarget, "ab BMI 30 nicht erhöht")
+        XCTAssertFalse(RecompGoal.raisesProtein(plan: heavyHold, healthAnswer: LoseHealthCheck.none))
     }
 
     // MARK: Schutz wie Halten

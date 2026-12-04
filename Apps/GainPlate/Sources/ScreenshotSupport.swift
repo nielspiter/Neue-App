@@ -199,7 +199,8 @@ enum ScreenshotSupport {
             "goal": goal, "sex": "male", "birthYear": String(year), "height": "180",
             "weight": "90", "target": maintain ? "90" : target, "activity": "medium", "trainingDays": "2", "edHistory": "no"
         ]
-        if !maintain { answers["loseHealth"] = LoseHealthCheck.none }
+        // Körperumbau: Gesundheitsfrage wie im Fragebogen mit „Nichts davon“ beantwortet (Eiweiß auf der höheren Stufe).
+        if !maintain || recomp { answers["loseHealth"] = LoseHealthCheck.none }
         let plan = GainPlan.make(from: OnboardingAnswers(values: answers), now: start)
         planStore.plan = plan
         let defaults = UserDefaults.standard
@@ -208,7 +209,7 @@ enum ScreenshotSupport {
         defaults.removeObject(forKey: FastLossRaiseNote.storageKey)
         defaults.removeObject(forKey: SafetyNotice.storageKey)
         defaults.removeObject(forKey: SafetyNotice.belowCurrentShownKey)
-        if maintain {
+        if maintain && !recomp {
             defaults.removeObject(forKey: LoseHealthCheck.storageKey)
         } else {
             defaults.set(LoseHealthCheck.none, forKey: LoseHealthCheck.storageKey)
