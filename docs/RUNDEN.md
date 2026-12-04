@@ -665,3 +665,13 @@ Anlass: Inhaber am 3.12. 19:50 UTC: viel mehr Apps viel schneller, um das Gesch�
   übernommen als Auflage ohne Kosten: an Testfahrten prüfen, dass spätere Änderungen im Export sichtbar bleiben.
   Karte Fahrtenbuch folgt in Durchlauf 7. Astra heute zusammen 0,27 $.
 
+### 4.12.2026 11:55 UTC: Antworten des Inhabers in den Karten von Durchlauf 6 (11:12 bis 11:48 UTC)
+
+- Abnehmen bleibt aus bis zur Fachprüfung (kein Strafrisiko). KI-Kosten: kein Monatsdeckel, einmalige Modellwahl,
+  höchstens 5 % des Monatspreises je zahlendem Kunden, billigeres Modell bei fast gleicher Güte. 10 € für Messungen
+  Wiederwert und Zutatenklar freigegeben, nur wo nötig. Regeln in `docs/BAUHANDBUCH.md` Teil E.
+- GOOGLE_API_KEY eingetragen. Gemini-Lauf gestartet: Lauf 47328628966, Zweig 3eas0q, teller, einstellen, 3 Wiederholungen,
+  gemini-3-flash-preview, rezept_stand 9b5f6492. Erwartete Kosten etwa 0,40 € (Google, sein Schlüssel).
+- Offen aus den Karten: Vorschlag „welche KI für welche App“ mit Astra; Vergleich Einzelgewerbe gegen UG; bequemer
+  Rückmelde-Weg für Testpersonen.
+

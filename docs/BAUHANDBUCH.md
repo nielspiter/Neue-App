@@ -317,9 +317,8 @@ Jede Zeile: was verglichen wurde, was sich durchgesetzt hat, Quelle. Neue Zeilen
   Bildern, Bezahlseite, Begrüßung, Mitteilungen), bleiben hinter einem Schalter und brauchen vor dem Einreichen das
   ausdrückliche Ja des Inhabers. Das ist seine Risiko-Entscheidung; das Projekt gibt keine Rechtsberatung. Jeder
   Steckbrief (`APP.md`) nennt in ein bis zwei Sätzen, welches Restrisiko ohne Prüfung bleibt und welche Aussage
-  deshalb nicht gemacht wird. Stand 4.12.: Kalorienzähler: Abnehmen wählbar, nicht beworben, ab 18, Schutzregeln
-  (`gainplate/schutzkonzept-abnehmen.md`); offen bleibt, dass niemand vom Fach die Abgrenzung zum Medizinprodukt und
-  die Hinweise bestätigt hat. Fahrtenbuch: keine Aussage „vom Finanzamt anerkannt“; offen bleibt, ob jede Regel der
+  deshalb nicht gemacht wird. Stand 4.12.: Kalorienzähler: Abnehmen bleibt aus (Entscheidung des Inhabers 11:48 UTC, siehe unten), Start mit
+  Aufbauen, Halten, Körperumbau. Fahrtenbuch: keine Aussage „vom Finanzamt anerkannt“; offen bleibt, ob jede Regel der
   Finanzverwaltung getroffen ist. Zutatenklar: keine Aussage „zertifiziert“ oder „garantiert halal“; Fehler im
   Lexikon bleiben möglich. Fangbuch: Schonzeiten und Mindestmaße nur als unverbindliche Angabe mit Quelle.
   Wiederwert und Fundwert: Preise nur als grobe Orientierung, geringes Restrisiko.
@@ -343,6 +342,16 @@ Jede Zeile: was verglichen wurde, was sich durchgesetzt hat, Quelle. Neue Zeilen
   Inhaber oft deutsch erscheinen (4.12.: „API-Schlüssel erstellen“ statt „Create API key“). Höchstens ein neuer Durchlauf am Tag; nach einer Abgabe kommt Neues in den nächsten.
   Nach der Frist gilt die Empfehlung, außer bei Geld, Recht und Sicherheit.
 - Kosten als Gesamtsumme bis zur Marktreife mit festem Ende oder je Nutzer und Monat, nie „je Test“.
+- **KI-Kosten und Modellwahl (Inhaber, 4.12.2026 11:12 bis 11:37 UTC):** Kein Monatsbetrag für Tests. Welche KI und
+  welches Modell eine App nutzt, wird einmal durch wenige gezielte Tests an ein bis zwei Apps festgelegt und auf
+  ähnliche Apps übertragen; nachgeprüft wird in Abständen, nicht je App neu. Günstige und kostenlose Modelle zuerst.
+  Bei gleicher oder fast gleicher Güte gilt das billigere; mehr Geld nur bei sichtbar besserer Erkennung. Die
+  KI-Kosten je zahlendem Kunden liegen bei höchstens 5 % des Monatspreises, lieber darunter. Testkunden werden über
+  Fotozahl und Testdauer begrenzt. Jeder Vorschlag an den Inhaber, der Geld kostet, sagt zuerst: Was bringt es, geht
+  es billiger, geht es anders.
+- Heikle Funktionen ohne Fachprüfung (Inhaber, 4.12.2026 11:48 UTC): Er will kein Risiko von Strafen. Abnehmen im
+  Kalorienzähler bleibt ausgeschaltet, bis jemand vom Fach es angesehen hat. Für andere Apps heißt das: Im Zweifel
+  startet die App ohne die heikle Funktion, statt sie unbeworben mitzuliefern.
 - Zeit und Kosten zuerst messen: je Runde den größten Zeitfresser beseitigen (`docs/SCHLEIFE.md`).
 - Modelle: stärkstes Modell für Kern, KI-Anweisungen, Urteile und Gewinner-Politur; günstigeres für Alltag und Menge.
   Was andere KIs gleich gut können (Videos ansehen, Sammeln, Vorsortieren), wird abgegeben; geführt und geprüft wird
