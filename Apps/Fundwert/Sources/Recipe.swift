@@ -49,7 +49,11 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "fundwert.premium.yearly",
             monthlyID: "fundwert.premium.monthly",
-            trialDays: 7
+            trialDays: 7,
+            // Nur Beispielpreise für Bildschirmfotos (Vorschlag in APP.md bis zur Entscheidung des Inhabers). Käufer sehen
+            // immer Preis, Testzeit und Abbuchung aus dem geladenen Apple-Angebot.
+            sampleYearlyPrice: 34.99,
+            sampleMonthlyPrice: 7.99
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/fundwert/privacy.html")!,
@@ -77,10 +81,12 @@ enum AppRecipe {
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
-            // Ehrlich: begrenzt ist nur die Zahl der Einschätzungen. Sammlung, Checkliste, Sicherung bleiben gratis.
-            PaywallBenefit(systemImage: "magnifyingglass", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
+            // Ehrlich: begrenzt ist nur die Zahl der Einschätzungen, mit Abo die faire Grenze (`FairUse`).
+            // Sammlung, Checkliste, Leitfäden, Sicherung bleiben gratis.
+            PaywallBenefit(systemImage: "magnifyingglass", text: T("paywall.b.scans"), freeValue: "3×",
+                           premiumValue: T("paywall.premium.fair", FairUse.dailyCap)),
             PaywallBenefit(systemImage: "bubble.left.and.text.bubble.right.fill", text: T("paywall.b.ask"),
-                           freeValue: T("paywall.free.whileScans"), premiumValue: "∞")
+                           freeValue: T("paywall.free.whileScans"), premiumValue: T("paywall.premium.fair", FairUse.dailyCap))
         ],
         symbol: "building.columns.fill"
     )

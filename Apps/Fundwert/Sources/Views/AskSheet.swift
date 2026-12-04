@@ -85,6 +85,10 @@ struct AskSheet: View {
             core.isPaywallPresented = true
             return
         }
+        if let message = FairUse.blockedMessage(core) {
+            errorText = message
+            return
+        }
         guard let photo = find.photo else { return }
         let text = question.trimmingCharacters(in: .whitespacesAndNewlines)
         isWorking = true
@@ -99,6 +103,7 @@ struct AskSheet: View {
                 errorText = result.note.isEmpty ? T("ask.empty") : result.note
                 return
             }
+            FairUse.recordIfSubscribed(core)
             find.questions.append(PieceQuestion(question: text, answer: answer, date: .now))
             question = ""
             Haptics.success()

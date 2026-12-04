@@ -341,6 +341,42 @@ ohne sichtbares Etikett oder Stempel. (3) Kein Hinweis auf einen Sachverständig
 (4) Händlerpreise als erzielbarer Privatpreis ausgegeben. (5) Spanplatte oder Massenware über 100 € bewertet.
 Zielwerte wie bei Antiquitäten; geprüft mit den Möbel-Fällen in `qa/testfotos/faelle.json`.
 
+## 13. Abgleich mit der Konkurrenz-Erfassung (4.12.2026)
+
+Grundlage: `/mnt/project-files/konkurrenz-erfassen/apps/03-fundwert.md` (Curio, AntiqSnap, „Antiquitäten erkennen per Foto“,
+dazu Google Lens und WorthPoint am Rand). Maßstab nach den Lehren aus GainPlate: voller Funktionsumfang des Marktführers plus
+die besten Einzelideen der Nische plus eigene Alleinstellung; Darstellung, Namen und Abläufe eigenständig.
+
+| Funktion beim Vorbild | Wer | Fundwert | Stand 4.12. |
+| --- | --- | --- | --- |
+| Foto, Galerie, Foto-Tipps, bis zu vier Fotos | alle | Kern-Kamera mit Tipps und Zusatzfotos (Marke, Signatur, Detail) | vorhanden |
+| Art, Zeit, Herkunft, Material, Wertspanne | alle | Katalog-Ergebnis, Spanne auf festen Stufen, „Erkannt an“, „Datiert nach“ | vorhanden |
+| Sicherheit mit Gründen, „könnte auch sein“ | Demir | zwei Sicherheitsstufen, „Könnte auch sein“, „Noch nicht bestimmt“ ohne Spanne | vorhanden, strenger als Vorbild |
+| Wert nach Zustand, Schnellverkauf/Auktion | Demir | Wert nach Zustand (drei Stufen), Händler- und Auktionspreise getrennt | vorhanden |
+| Echt oder Kopie mit Merkmalen | Demir, Curio (Werbung) | Nachbau-Risiko mit Beobachtungen, Merkmal-Checkliste mit Belegfotos | vorhanden, ohne Echtheitsversprechen |
+| Ähnliche Angebote mit Foto (Visual Matches) | Curio, AntiqSnap | „Verkaufte Stücke ansehen“ (eBay, verkaufte Angebote) und neu „Ähnliche Bilder suchen“ (Bildersuche mit Suchbegriff, ohne Foto-Upload) | neu 4.12. |
+| Angaben ergänzen, Ergebnis verfeinern | Curio, Demir, Zophi | „Du weißt mehr?“ mit Neu-Einschätzung | vorhanden |
+| KI-Chat zum Stück | AntiqSnap | „Frage zum Stück“ mit Verlauf | vorhanden |
+| Sammlung mit Gesamtwert, Sortieren | AntiqSnap, Demir | Summe als Spanne, unklare Stücke getrennt, Sortieren | vorhanden |
+| Mehrere benannte Sammlungen / Regale | Curio, Demir | neu „Regale“ (Ort oder Thema), Auswahl über der Liste, im Stück „Ins Regal legen“ | neu 4.12. |
+| Suche in der Sammlung | AntiqSnap, Demir | neu: Suche nach Stück, Material, Stil, Notiz, Regal | neu 4.12. |
+| PDF je Stück und Sammlung | Curio, Demir | neu „Bericht als PDF“ (Stück) und „Sammlung als PDF“ mit Herkunft jedes Werts | neu 4.12. |
+| CSV-Export | Demir | neu „Als Tabelle (CSV)“ mit Spalte „Herkunft des Werts“ | neu 4.12. |
+| Leitfäden offline | Demir (8), AntiqSnap (Basics) | neu 7 Leitfäden ohne KI (Fotos, Marken, Porzellan, Silber, Kopien, Pflege, Verkaufen), dazu Möbel-Fibel | neu 4.12. |
+| Konto mit Sicherung | Curio | Sicherungsdatei ohne Konto (lokal, A6) | vorhanden, bewusst ohne Konto |
+| Seltenheits-Regler | AntiqSnap | nicht übernommen: wäre eine Scheinzahl (Nr. 38) | bewusst nicht |
+| Geschichte als eigener Block, Vorlesen | Curio, Zophi | „Datiert nach“ und „Frage zum Stück“; kein eigener Block | offen, niedrig |
+| Zuschneiden vor der Auswertung | Demir, Zophi | Kern-Kamera | Kern-Wunsch |
+| Währung, Sprache, App-Symbol wählen | AntiqSnap | Kern (Sprache, Land) | Kern |
+
+Eigene Alleinstellung (keins der Vorbilder hat sie): ehrliches Flohmarkt-Urteil am Stand mit Gegenangebot, selbst
+nachgesehener Wert ersetzt die Schätzung überall, Merkmal-Checkliste mit Belegfotos und Mappe für Gutachter, fertige
+Anfrage ans Auktionshaus, „Marke zeigen“ mit „ähnelt“, Bereich Möbel mit Herrichten-Rechnung, keine Paywall vor dem ersten
+Ergebnis, kein Wochenabo.
+
+Offen, nur mit Niels oder Geld: echte Testfotos mit bekanntem Wert (Konkurrenz-Erfassung Nr. 6), Filmliste der Vorbilder,
+OpenAI-Testlauf der Rezept-Änderungen („Marke zeigen“, Preisstufen).
+
 ## 12. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
@@ -353,3 +389,4 @@ Zielwerte wie bei Antiquitäten; geprüft mit den Möbel-Fällen in `qa/testfoto
 | 4 | 2026-11-28 | (Gegenprüfung steht aus) | Frage zum Stück, Möbel in der Sicherung, „Einschätzung“ statt „Gutachten“ bei Möbeln, Datenblatt vollständig, vorsichtiges Flohmarkt-Urteil, ehrliche Bezahlseite, Möbel- und Fallen-Testfälle, Vorlagen-Blatt, Tipper-Zählung |
 | 5 | 2026-11-30 | (Bau und Gegenprüfung stehen aus) | Urteil „Fundwert 1“ umgesetzt: ehrliches Flohmarkt-Urteil in drei Stufen, „Verkaufte Stücke ansehen“ mit eigenem Wert, „noch nicht bestimmt“ ohne Spanne, echte freie Fotos statt Farbflächen und ohne „Demo:“, Verkaufsdaten-Hinweis nur einmal, ein Aufnahme-Knopf je Seite und fester Kopfbereich, „Meine Möbel“ statt „Werkbank“, kurzer Weg „Marke zeigen“ (Ergebnis als „ähnelt“), nächster Schritt als fertige Anfrage ans Auktionshaus oder Anzeigentext, Kachel „offene Prüfungen“ statt „Jahrhunderte“ |
 | 6 | 2026-11-30 | 82,4 gegengeprüft (Runde 5); Runde 6 im Bau | Kein schwebender Knopf mehr über Inhalt (Aufnahme oben im Start und in der Sammlungsleiste), Begrüßung verspricht keinen Hersteller mehr, Abfang-Test DataSheetTests (A17), Möbel mit eigener Summe und Hinweis, Vorschau der Anfrage ans Auktionshaus mit Bild |
+| 7 | 2026-12-04 | (Prüfung steht aus) | Abgleich mit der Konkurrenz-Erfassung: Regale, Suche, Bericht als PDF, Tabelle (CSV), 7 Leitfäden, „Ähnliche Bilder suchen“; Design nach Premium-Leitfaden (keine Großbuchstaben als Schmuck, kein Verlauf, Vitrine neutral, eine Akzent-Taste auf dem Start); Store-Entwurf `STORE.md`, Design-Abnahme `docs/fundwert/DESIGN_ABNAHME.md` |

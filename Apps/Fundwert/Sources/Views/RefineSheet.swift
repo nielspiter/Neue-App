@@ -81,6 +81,10 @@ struct RefineSheet: View {
             core.isPaywallPresented = true
             return
         }
+        if let message = FairUse.blockedMessage(core) {
+            errorText = message
+            return
+        }
         guard let photo = find.photo else { return }
         isWorking = true
         errorText = nil
@@ -93,6 +97,7 @@ struct RefineSheet: View {
                 errorText = result.note.isEmpty ? T("refine.unusable") : result.note
                 return
             }
+            FairUse.recordIfSubscribed(core)
             find.apply(Valuation.stabilized(result))
             find.ownerFacts = facts
             Haptics.success()
