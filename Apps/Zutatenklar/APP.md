@@ -13,8 +13,8 @@ Hersteller, wenn die Herkunft unklar ist.
 | Bundle-ID | `com.nielspiter.zutatenklar` |
 | Proxy-ID | `halal` (`proxy/src/recipes/halal.ts`) |
 | Abos | `zutatenklar.premium.yearly` (Vorschlag 19,99 €, 7 Tage gratis), `zutatenklar.premium.monthly` (2,99 €). **Kein Wochenabo.** |
-| Gratis | 10 Prüfungen; Lexikon, Hersteller-Fragen und Regal immer frei |
-| Aufbau | Menü klassisch, Fragebogen mit Abschnitten, Kacheln, Titel links, Fragen → Prüfprofil → App, Bezahlseite „Zeitleiste“, Analyse als Liste zum Abhaken, kein Kamerarahmen, Fahrplan als Punkte-Leiste, Karten mit Schatten, Knöpfe abgerundet mit Verlauf, Hintergrund schlicht, Schrift mit Serifen/halbfett |
+| Gratis | Foto-Prüfungen nur im 7-Tage-Test und mit Abo (bis 5 am Tag, Hinweis ab der 4.); Lexikon, Regal, Einkaufsliste, Hersteller-Fragen immer frei (Regel des Inhabers, `Sources/CheckGate.swift`) |
+| Aufbau | Menü klassisch, Fragebogen mit Abschnitten, Kacheln, Titel links, Fragen → Prüfprofil → App, Bezahlseite „Zeitleiste“, Analyse als Liste zum Abhaken, kein Kamerarahmen, Fahrplan als Punkte-Leiste, Karten mit Schatten, Knöpfe abgerundet, einfarbig (Leitfaden 2), Hintergrund schlicht, Schrift mit Serifen/halbfett |
 | Farben | Tintenblau `#243B5A`, Bernstein `#D99A2B` |
 
 ## So funktioniert es
@@ -76,8 +76,8 @@ keine Ortsangaben im übertragenen Foto. Bis dahin gilt A17 als „teilweise“.
 - **Heutige Alternative und Kosten:** selbst lesen plus kostenlose E-Nummern-Liste (0 €, aber langsam und ohne
   Herkunftsfrage), ChatGPT mit Foto (0 bis 23 €/Monat, ohne festen Maßstab), Strichcode-Apps wie Scan Halal (kostenlos
   mit Werbung oder Abo, nur mit Datenbank-Treffer).
-- **Form:** Abo (Jahr 19,99 € mit 7 Tagen gratis, Monat 2,99 €), weil der Anlass dauerhaft wiederkehrt. 10 Prüfungen
-  gratis vor jeder Bezahlseite. Kein Wochenabo.
+- **Form:** Abo (Jahr 19,99 € mit 7 Tagen gratis, Monat 2,99 €), weil der Anlass dauerhaft wiederkehrt. 7 Tage gratis testen,
+  danach bis 5 Foto-Prüfungen am Tag; Lexikon und Regal ohne Abo. Kein Wochenabo.
 - **Zurückstellen, wenn:** der Freigabetest einen Sperrfehler zeigt, der sich nicht durch „fraglich“ beheben lässt;
   oder Testnutzer die App nach dem ersten Ergebnis nicht wieder öffnen; oder eine fachkundige Prüfung der Tabelle
   grundlegende Fehler findet. Die Entscheidung trifft Niels. Fremde Kaufquoten sind nur Annahmen.
