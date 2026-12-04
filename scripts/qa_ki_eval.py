@@ -869,6 +869,11 @@ def app_names(repo):
     return names
 
 
+def wdh_faktor(freigabe):
+    """QA_WIEDERHOLUNGEN (Workflow-Eingabe wiederholungen): jeder Fall N-mal, nur im öffentlichen Satz."""
+    return 1 if freigabe else max(1, min(int(os.environ.get("QA_WIEDERHOLUNGEN") or 1), 5))
+
+
 def evaluate(app_id, app, case, freigabe):
     """Wertet einen Fall aus. Gibt (Fehlerliste, Foto, Antworten, Kosten-Liste) zurück oder None (übersprungen)."""
     photos = []
@@ -885,13 +890,13 @@ def evaluate(app_id, app, case, freigabe):
             return None, "kein freies Foto gefunden"
         photos.append(photo)
     context = {**app.get("context", {}), **case.get("context", {})}
-    times = int(case.get("repeat", 1))
+    times = int(case.get("repeat", 1)) * wdh_faktor(freigabe)
     if case.get("text"):
         context = {**context, "input": "text", "description": case["text"]}
         images = [None]
     elif case.get("tints"):  # Licht-Paar: dasselbe Foto in mehreren Farbstichen, Vergleich wie bei Wiederholungen
         tints = case["tints"]
-        if times != len(tints) or case.get("pair"):
+        if int(case.get("repeat", 1)) != len(tints) or case.get("pair"):
             return None, "tints braucht repeat = Anzahl Farbstiche und kein pair"
         images = [jpeg_base64(photos[0]["thumb"], case.get("darken"), case.get("blur"), t) for t in tints]
         times = 1
@@ -1050,7 +1055,7 @@ def main():
             metrics["faelle"] += 1
             if not problems:
                 metrics[kind][0] += 1
-            times = int(case.get("repeat", 1))
+            times = int(case.get("repeat", 1)) * wdh_faktor(freigabe)
             if times > 1:
                 rep = repeat_metrics(app, case, replies[:times])
                 metrics.setdefault("wiederholungen", {})[case["id"]] = rep

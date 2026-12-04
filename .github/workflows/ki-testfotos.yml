@@ -33,6 +33,10 @@ on:
         description: "Nur mit recipes=gutachter: Name einer erledigten Gegenlese-Anfrage (z. B. frage-aufgaben-2)"
         required: false
         default: ""
+      kosten_grenze_cent:
+        description: "Abbruch über so viel Cent je Foto (Listenpreis, Standard 1.0). Höher nur, wenn der Anforderungs-Strang es so angemeldet hat."
+        required: false
+        default: "1.0"
       anbieter:
         description: "openai (Standard), google (direkt, Modell z. B. gemini-3-flash-preview) oder openrouter (Modellvergleich; Secret OPENROUTER_API_KEY; model = eine oder mehrere Kennungen mit Leerzeichen, z. B. google/gemini-2.5-flash-lite qwen/qwen3-vl-30b-a3b-instruct)"
         required: false
@@ -101,7 +105,9 @@ jobs:
           # in US-Dollar für die Kostenbremse (Quelle: scripts/qa_modellvergleich.py).
           if [ "$ANBIETER" = google ]; then
             # Direkter Google-Weg (Niels' Ja und Schlüssel nötig): nur Teller, ein Modell, Preis aus dieser Liste.
-            [ "$INPUT" = teller ] || { echo "::error::google nur mit recipes=teller"; exit 1; }
+            # Teller (GainPlate) oder genau EIN anderes Rezept aus faelle.json (z. B. resale, Wiederwert 4.12.).
+            echo "$INPUT" | grep -Eq '^[a-z_]+$' || { echo "::error::google nur mit genau einem Rezept (teller oder z. B. resale)"; exit 1; }
+            rid=$INPUT; [ "$INPUT" = teller ] && rid=gainplate
             [ -n "$GOOGLE_API_KEY" ] || { echo "::error::Secret GOOGLE_API_KEY fehlt"; exit 1; }
             [ -f src/providers/google.ts ] || { echo "::error::Google-Anbieter fehlt im Proxy dieses Zweigs (Kern vw10q6 einmischen)"; exit 1; }
             case "$MODEL" in
@@ -109,7 +115,7 @@ jobs:
               gemini-3.1-flash-lite) pin=0.25; pout=1.50 ;;
               *) echo "::error::Kein Preis für $MODEL hinterlegt"; exit 1 ;;
             esac
-            export MODELS="{\"gainplate\":\"google:$MODEL\"}"
+            export MODELS="{\"$rid\":\"google:$MODEL\"}"
             { echo "QA_MODELL=google-$MODEL"; echo "QA_PRICE_IN_PER_M=$pin"; echo "QA_PRICE_OUT_PER_M=$pout"; echo "QA_SERVICES=google"; } >> "$GITHUB_ENV"
             echo "Modell für diesen Lauf: $MODEL direkt bei Google (Preise $pin / $pout USD je 1 Mio. Tokens)" | tee -a "$GITHUB_STEP_SUMMARY"
           elif [ "$ANBIETER" = openrouter ]; then
@@ -166,6 +172,8 @@ jobs:
           BEFORE: ${{ github.event.before }}
           INPUT: ${{ github.event.inputs.recipes }}
           QA_FORCE: ${{ github.event.inputs.recipes }}
+          # Jeder Fall N-mal (Streuung), nur im öffentlichen Satz; „Wiederholung ungleich“ zeigt dann Schwankungen.
+          QA_WIEDERHOLUNGEN: ${{ github.event.inputs.wiederholungen || '1' }}
       - name: Verdeckten Freigabesatz prüfen
         id: freigabe
         if: always() && steps.proxy.outcome == 'success'
@@ -174,6 +182,7 @@ jobs:
           QA_FREIGABE_SEED: ${{ secrets.OPENAI_API_KEY }}
           EVENT: ${{ github.event_name }}
           INPUT: ${{ github.event.inputs.recipes }}
+          ANBIETER: ${{ github.event.inputs.anbieter || 'openai' }}
         run: |
           pip install --quiet pillow cryptography
           if [ ! -f qa/testfotos/freigabe.ci.pub ]; then
@@ -186,6 +195,8 @@ jobs:
           elif [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qE '^0+$' && git diff --name-only "$BEFORE" HEAD | grep -qx 'qa/freigabe-anfrage.txt'; then want=yes; fi
           # Nur auf dem Test-Zweig, damit das Einmischen in den Sammelzweig keinen zweiten (doppelt bezahlten) Lauf startet.
           if [ "$EVENT" != workflow_dispatch ] && [ "$GITHUB_REF_NAME" != claude/project-thread-3eas0q ]; then want=no; fi
+          # Mess-Läufe mit anderem Anbieter (google, openrouter) prüfen nie den verdeckten Satz.
+          if [ "$ANBIETER" != openai ]; then want=no; fi
           if [ "$want" != yes ]; then echo "Freigabesatz nicht angefragt."; exit 0; fi
           if [ ! -f qa/testfotos/freigabe.enc ]; then echo "::warning::Freigabesatz fehlt (qa/testfotos/freigabe.enc)."; exit 0; fi
           plain="$RUNNER_TEMP/freigabe.json"
@@ -211,6 +222,7 @@ jobs:
         if: github.event.inputs.recipes == 'teller' && steps.proxy.outcome == 'success'
         env:
           QA_WIEDERHOLUNGEN: ${{ github.event.inputs.wiederholungen || '1' }}
+          QA_MAX_CENT_FOTO: ${{ github.event.inputs.kosten_grenze_cent || '1.0' }}
           TELLER_SATZ: ${{ github.event.inputs.teller_satz || 'einstellen' }}
         run: |
           pip install --quiet pillow
