@@ -177,6 +177,7 @@
 "basis.table" = "Aus der Zutatenklar-Tabelle";
 "basis.label" = "Herkunft steht auf der Packung";
 "basis.user" = "Deine Angabe";
+"basis.unknown" = "Nicht in der Tabelle, Herkunft unbekannt";
 "basis.ai.short" = "laut KI vermutet";
 "basis.ai" = "Nicht in der Tabelle, von der KI vermutet";
 "why.alcohol_carrier" = "Laut Packung mit Alkohol, zum Beispiel als Trägerstoff im Aroma.";
@@ -234,6 +235,14 @@
 "override.footer" = "Zum Beispiel aus der Antwort des Herstellers. Deine Angabe gilt nur für dieses Produkt und bleibt auf dem iPhone.";
 "override.alcoholfree" = "Ohne Alkohol (laut Hersteller)";
 "override.remove" = "Meine Angabe entfernen";
+"type.button" = "Zutaten eintippen";
+"type.button.d" = "Ohne Foto und ohne KI, immer frei";
+"type.title" = "Zutaten eintippen";
+"type.name" = "Produkt";
+"type.name.placeholder" = "Name (freiwillig)";
+"type.list" = "Zutaten";
+"type.hint" = "Abtippen oder einfügen, getrennt durch Komma oder Zeile. Der Abgleich läuft nur auf deinem iPhone, es wird nichts gesendet.";
+"type.check" = "Prüfen";
 "edit.title" = "Zutaten berichtigen";
 "edit.hint" = "Eine Zutat pro Zeile, so wie auf der Packung. Neue oder geänderte Zeilen prüft Zutatenklar mit seiner Tabelle; was sie nicht kennt, gilt als fraglich.";
 "edit.recheck" = "Neu prüfen";

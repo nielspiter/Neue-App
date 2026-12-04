@@ -195,7 +195,11 @@ final class ZutatenklarTests: XCTestCase {
     func testUnknownIngredientNotInTableIsUnclear() {
         let odd = item("Zutat X", source: .unknown)
         XCTAssertEqual(verdict(odd, .halal), .unclear)
-        XCTAssertEqual(Rules.evaluate(odd, override: nil, diet: .halal, strictness: .normal).basis, .ai)
+        XCTAssertEqual(Rules.evaluate(odd, override: nil, diet: .halal, strictness: .normal).basis, .unknown)
+        // Eingetippt, nicht in der Tabelle: fraglich, aber nie als KI-Vermutung ausgegeben.
+        let typed = Rules.evaluate(ReadIngredient.typed("Zutat X"), override: nil, diet: .halal, strictness: .normal)
+        XCTAssertEqual(typed.verdict, .unclear)
+        XCTAssertFalse(typed.reason.contains(T("basis.ai.short")))
     }
 
     /// Messlatte Nr. 38: Eine KI-Einordnung erscheint als Vermutung, nie als Tatsache (Ergebnis, Export, Karte).
@@ -370,5 +374,15 @@ final class ZutatenklarTests: XCTestCase {
         XCTAssertTrue(text.contains("Waldbeer-Fruchtgummi"))
         XCTAssertTrue(text.contains("★"))
         XCTAssertTrue(text.contains("E471"))
+    }
+
+    func testTypedPathSplitsAndChecksWithoutAI() {
+        XCTAssertEqual(TypedCheck.split("Zucker, Gelatine (Rind); E471\nAroma."), ["Zucker", "Gelatine (Rind)", "E471", "Aroma"])
+        XCTAssertEqual(TypedCheck.split("Emulgator (E471, E322), Salz"), ["Emulgator (E471, E322)", "Salz"])
+        let r = TypedCheck.reading(name: " Gummis ", text: "Zucker, Gelatine")
+        XCTAssertTrue(r.isUsable)
+        XCTAssertEqual(r.product.name, "Gummis")
+        XCTAssertEqual(r.ingredients.count, 2)
+        XCTAssertFalse(TypedCheck.reading(name: "", text: " , ").isUsable)
     }
 }

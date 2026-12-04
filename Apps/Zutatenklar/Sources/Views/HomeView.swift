@@ -14,6 +14,8 @@ struct HomeView: View {
 
     @State private var lookup = ""
     @State private var opened: Check?
+    @State private var typing = false
+    @Environment(\.modelContext) private var context
 
     @AppStorage(DietProfile.dietsKey) private var dietsRaw = ""
     @AppStorage(DietProfile.strictKey) private var strictRaw = ""
@@ -41,6 +43,14 @@ struct HomeView: View {
             .navigationTitle(T("tab.check"))
             .navigationDestination(item: $opened) { check in
                 CheckDetailView(check: check)
+            }
+            .sheet(isPresented: $typing) {
+                TypeIngredientsSheet { reading in
+                    let check = Check(reading: reading, photo: nil)
+                    context.insert(check)
+                    try? context.save()
+                    opened = check
+                }
             }
         }
     }
@@ -74,6 +84,14 @@ struct HomeView: View {
                 Label(T("scan.button"), systemImage: "text.viewfinder")
             }
             .buttonStyle(.primary)
+            Button { typing = true } label: {
+                VStack(spacing: 2) {
+                    Label(T("type.button"), systemImage: "keyboard")
+                    Text(T("type.button.d")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.secondary)
             if !core.purchases.hasAccess {
                 Text(T("home.free", AppRecipe.trialDays))
                     .font(theme.font(.footnote)).foregroundStyle(.secondary)

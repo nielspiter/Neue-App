@@ -341,3 +341,66 @@ struct DailyCapSheet: View {
         .padding(24)
     }
 }
+
+/// Weg ohne KI (SOLL M2): Zutaten selbst eintippen oder einfügen. Abgleich nur auf dem iPhone, kein Senden, kein Abo nötig.
+struct TypeIngredientsSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.theme) private var theme
+    let onCheck: (LabelReading) -> Void
+
+    @State private var name = ""
+    @State private var text = ""
+
+    private var reading: LabelReading { TypedCheck.reading(name: name, text: text) }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section { TextField(T("type.name.placeholder"), text: $name) } header: { Text(T("type.name")) }
+                Section {
+                    TextEditor(text: $text)
+                        .frame(minHeight: 160)
+                        .accessibilityLabel(T("type.list"))
+                } header: { Text(T("type.list")) } footer: { Text(T("type.hint")) }
+            }
+            .navigationTitle(T("type.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("type.check")) { onCheck(reading); dismiss() }
+                        .disabled(!reading.isUsable)
+                }
+            }
+        }
+    }
+}
+
+/// Reine Logik für den Weg ohne KI (getestet): Kommas, Semikolons und Zeilen trennen, Klammern bleiben zusammen.
+enum TypedCheck {
+    static func split(_ text: String) -> [String] {
+        var parts: [String] = []
+        var current = ""
+        var depth = 0
+        for ch in text {
+            switch ch {
+            case "(", "[": depth += 1; current.append(ch)
+            case ")", "]": depth = max(0, depth - 1); current.append(ch)
+            case ",", ";", "\n", "\r\n":
+                if depth == 0 { parts.append(current); current = "" } else { current.append(ch) }
+            default: current.append(ch)
+            }
+        }
+        parts.append(current)
+        return parts.map { $0.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "."))) }
+            .filter { !$0.isEmpty }
+    }
+
+    static func reading(name: String, text: String) -> LabelReading {
+        let items = split(text)
+        return LabelReading(isIngredientList: !items.isEmpty, readable: .full,
+                            product: ProductInfo(name: name.trimmingCharacters(in: .whitespaces), brand: "", labelLanguage: ""),
+                            rawText: items.joined(separator: ", "), ingredients: items.map(ReadIngredient.typed),
+                            seals: [], mayContain: [], photoTip: "").cleaned
+    }
+}

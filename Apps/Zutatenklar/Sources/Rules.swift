@@ -34,6 +34,8 @@ enum Basis: String {
     case user
     /// Nicht in der Tabelle; Herkunft von der KI vermutet.
     case ai
+    /// Nicht in der Tabelle und Herkunft unbekannt (z. B. selbst eingetippt): keine Vermutung, darum fraglich.
+    case unknown
 
     var title: String { T("basis.\(rawValue)") }
 }
@@ -147,6 +149,10 @@ enum Rules {
         } else if let entry {
             let rule = entry.rule(diet)
             result = DietVerdict(verdict: rule.verdict(strictness), reason: entry.why, basis: .table, disputed: rule.isDisputed)
+        } else if source == .unknown {
+            let rule = sourceRule(source, diet)
+            result = DietVerdict(verdict: rule.verdict(strictness), reason: T("why.unknown"), basis: .unknown,
+                                 disputed: rule.isDisputed)
         } else {
             let rule = sourceRule(source, diet)
             // Nr. 38: Eine KI-Einordnung ist eine Vermutung und wird überall so formuliert.

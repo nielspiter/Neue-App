@@ -177,6 +177,7 @@
 "basis.table" = "From the Zutatenklar table";
 "basis.label" = "Origin stated on the pack";
 "basis.user" = "Your information";
+"basis.unknown" = "Not in the table, origin unknown";
 "basis.ai.short" = "AI guess";
 "basis.ai" = "Not in the table, guessed by the AI";
 "why.alcohol_carrier" = "The pack says it contains alcohol, for example as a carrier in flavouring.";
@@ -234,6 +235,14 @@
 "override.footer" = "For example from the manufacturer's answer. Your information applies to this product only and stays on your iPhone.";
 "override.alcoholfree" = "Without alcohol (according to the maker)";
 "override.remove" = "Remove my information";
+"type.button" = "Type ingredients";
+"type.button.d" = "No photo, no AI, always free";
+"type.title" = "Type ingredients";
+"type.name" = "Product";
+"type.name.placeholder" = "Name (optional)";
+"type.list" = "Ingredients";
+"type.hint" = "Type or paste, separated by commas or lines. Matching runs only on your iPhone, nothing is sent.";
+"type.check" = "Check";
 "edit.title" = "Correct ingredients";
 "edit.hint" = "One ingredient per line, as on the pack. New or changed lines are checked with the Zutatenklar table; anything it does not know counts as unclear.";
 "edit.recheck" = "Recheck";
