@@ -49,8 +49,8 @@ Spalten: Beginn (UTC) · zusammengeführt (Commit, UTC) · Nacharbeit ja/nein ·
 | Paket | Zugang | Beginn | Zusammengeführt | Nacharbeit | Konflikte | Rückfragen |
 |---|---|---|---|---|---|---|
 | Fehler aus Durchklick (5 Punkte) | Z1 | 4.12. 19:38 | 5b930d63, 19:41 (grün) | nein | keine | keine |
-| P0 Schalter neue Oberfläche | Z1 | 4.12. 19:52 | (dieser Commit) | offen (CI) | keine | keine |
-| P1 Speicher-Dienst | Z1 | 4.12. 19:52 | f9f7f249, 19:55 | offen (Mac-Bau) | keine | keine |
+| P0 Schalter neue Oberfläche | Z1 | 4.12. 19:52 | 1241f5b7, grün mit 82f7f7f2 | nein | keine | keine |
+| P1 Speicher-Dienst | Z1 | 4.12. 19:52 | f9f7f249, grün mit 82f7f7f2 | ja (Test-Kompilierfehler @MainActor, 1 Zeile) | keine | keine |
 | P9 Datenbank-Format | Z2 | 5.12. | | | | |
 | P15 Prüfliste, Gerüst | Z2 | 5.12. | | | | |
 
