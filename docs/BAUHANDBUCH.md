@@ -492,6 +492,18 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
   Prüfer-Strang). Astra-Prüfungen bleiben nur an den wichtigen Stellen (Konzept, Freigabe). Die Qualität darf nicht
   sinken: Ein Fehler, der erst in der Endprüfung auffällt und mehr als einen Tag kostet, kommt in Teil D, und die
   betroffene Zwischenprüfung wird wieder eingeführt.
+- **Verwaltung macht Claude selbst am Rechner des Inhabers (Inhaber 4.12.2026 17:53 bis 17:54 UTC, dauerhaft).**
+  Einstellungen bei GitHub und ähnlichen Diensten, Konten einrichten, Formulare und andere Verwaltung erledigt Claude
+  selbst über Claude in Chrome bzw. die Bildschirmsteuerung seines Macs, nicht als Anleitung für ihn („echter
+  Zeitfresser“). Was die Arbeitsumgebung über die Schnittstelle sperrt (z. B. Repo-Einstellungen), geht über seinen
+  angemeldeten Browser. Tabu: private Fotos, Dokumente und Daten. Passwörter sieht und tippt Claude nie; er bleibt
+  angemeldet, Chrome oder die Passwörter-App füllen aus; Touch ID, Handy-Codes, Geld und neue Konten bleiben bei ihm.
+  Im Fragebogen steht nur noch, was wirklich nur er kann.
+  Erstes Beispiel 4.12. 17:57 UTC: Standard-Zweig auf `hebc7k` umgestellt und GitHub-Budget geprüft (alles schon 0 $
+  mit Sperre), beides über seinen Chrome, nachgeprüft mit `gh api`.
+- **Anleitungen stehen vollständig in der Karte selbst (Inhaber 4.12.2026 17:53 UTC).** Nie auf ein anderes Dokument
+  verweisen („siehe Plan 5.2“): Er landete dort und wusste nicht, was zu tun ist. Jede Karte enthält Startpunkt,
+  genaue Stelle je Klick, Minuten je Schritt und Erfolgskontrolle (Form oben, Skill „genaue-klick-anleitung“).
 
 
 ## Teil F: Was der Inhaber je App tut
