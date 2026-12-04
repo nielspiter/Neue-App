@@ -143,7 +143,7 @@ PREMIUM
 
 Die Zeilen werden erst nach dem Freigabe-Lauf auf die Bilder gesetzt; gezeigt wird nur, was der gebaute Stand wirklich hat.
 
-## Preis: entschieden (umkehrbar)
+## Preis: Karte beim Inhaber (Einspruchsfrist 11.12.2026)
 
 | Konkurrent (DE) | Monat | Jahr |
 | --- | --- | --- |
@@ -151,17 +151,19 @@ Die Zeilen werden erst nach dem Freigabe-Lauf auf die Bilder gesetzt; gezeigt wi
 | deutscher Marktführer (Gemeinschaft) | 4,99 € | 34,99 € |
 | privates Fangbuch ohne Erkennung | 1,99 € | 9,99 € (oder einmalig 29,99 €) |
 
-- **Entschieden am 4.12.2026** (Regel des Inhabers vom 4.12.: Umkehrbares entscheidet Claude, Einspruch im Durchlauf möglich): 29,99 € im Jahr (7 Tage gratis), 3,99 € im Monat. Begründung: Regel des Inhabers „Preis des wichtigsten
-  Konkurrenten minus rund 10 %“ auf den deutschen Marktführer (34,99 €) angewandt, gerundet; deutlich unter der nächsten
-  Konkurrenz.
-- Alternativen: bei der Annahme 24,99 € / 4,99 € bleiben; oder 39,99 € / 4,99 € (an der nächsten Konkurrenz).
-- Ebenso entschieden: faire Obergrenze 20 Fänge am Tag und 150 im Monat. In App Store Connect noch anzulegen (Preisstufe prüfen). Der Store-Text nennt bewusst keinen Betrag.
+- **Stand 4.12.2026 mittags:** Neue Preis-Regel des Inhabers: Vorauswahl nur nach Branchenpreisen, bis zu 10 % unter dem
+  Marktführer. Karte beim Inhaber: **24,99 € im Jahr (7 Tage gratis), 3,49 € im Monat** (Gegenvorschlag zweites Modell:
+  17,99 € / 2,49 €). Bis zu seiner Antwort oder bis zum Ablauf der Frist am 11.12. wird nichts umgestellt. Änderungen in
+  App Store Connect bleiben sein Ein-Tipp-Ja. Frühere eigene Wahl (29,99 € / 3,99 €) ist damit hinfällig.
+- Faire Obergrenze vorläufig 20 Fänge am Tag und 150 im Monat (siehe offene Punkte, Kostenregel 5–7 %). Der Store-Text nennt bewusst keinen Betrag.
 
 ## Offene Punkte vor dem Einreichen
 
 1. Faire Obergrenze gebaut (4.12.2026, `CatchQuota`): 20 am Tag, 150 im Monat, nur auf dem iPhone gezählt. Rechnung: bei etwa
-   0,6 Cent je Auswertung kostet die Monatsgrenze rund 0,90 €; vom Jahresabo zu 29,99 € bleiben nach Steuer und 15 % Apple
-   etwa 1,78 € im Monat. Wert nach dem Freigabe-Lauf mit echten Kosten je Aufruf prüfen.
+   0,6 Cent je Auswertung kostet die Monatsgrenze rund 0,90 €; vom Jahresabo zu 24,99 € bleiben nach Steuer und 15 % Apple
+   etwa 1,49 € im Monat. Kostenregel des Inhabers (4.12.): KI-Kosten höchstens 5 bis 7 % der Einnahmen je Kunde, Ziel unter 5 %,
+   also etwa 7 bis 10 Cent im Monat oder 12 bis 17 Fotos. Die Grenze von 150 im Monat ist nur eine Notbremse; ob die Regel den
+   Schnitt oder den Vielnutzer meint, ist beim Strang „Apps zum Branchenführer optimieren“ angefragt. Wert nach dem Freigabe-Lauf mit echten Kosten je Aufruf prüfen.
 2. Freigabe-Lauf mit Fotos (wartet auf OpenAI-Guthaben), Test am iPhone (Kauf, Kamera, Wetter-Erlaubnis, Tabelle teilen).
 3. Name, Anschrift und Support-Adresse in `docs/fangbuch/privacy.html` und `support.html` (Inhaber).
 4. Name im Store und Marke prüfen (Inhaber).
