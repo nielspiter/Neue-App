@@ -97,8 +97,12 @@ Zugang einmischt. Ausnahme: `docs/abstimmung/an-ersten-zugang.md`.
 - **Entscheidungen des Inhabers** nie als Karte im Chat. Immer als Datei-Eintrag an den ersten Zugang, mit Klartext, Grund, Vor- und Nachteilen und Empfehlung (Form: Handbuch Teil E).
 - **Fragen an den Inhaber** brauchen über den Fragebogen ein bis drei Tage. Bis zur Antwort arbeitet der zweite
   Zugang mit der eigenen, umkehrbaren Empfehlung weiter. Bei Geld, Recht und Einreichen wartet nur dieser eine Schritt.
-- **Bau-Rechner:** Die Mac-Plätze der CI werden geteilt. Regel für den Anfang: höchstens zwei Bau-Läufe gleichzeitig
-  je Zugang; bei Stau hat die App Vorrang, die näher an der Freigabe ist.
+- **Bau-Rechner (Inhaber 4.12.2026 17:07 UTC):** Der erste Zugang baut auf den Mac-Rechnern von GitHub. Der zweite
+  Zugang baut bevorzugt auf dem MacBook des Inhabers, wenn es an ist, und weicht sonst auf GitHub aus. GitHub lässt
+  höchstens 5 Macs gleichzeitig laufen: Bauläufe bündeln, nur Geändertes bauen, höchstens zwei Läufe gleichzeitig je
+  Zugang; bei Stau hat die App Vorrang, die näher an der Freigabe ist. Häufen sich Warteschlangen, bekommt der
+  Inhaber eine Fragebogen-Karte zum Mac mini. Offen: ob das zweite Konto das MacBook erreicht, während die
+  Claude-App dort mit Konto 1 angemeldet ist; wird bei der Einrichtung geprüft.
 - **Bildschirmaufnahmen und Konkurrenz-Erfassung:** Der zweite Zugang zerlegt keine Videos selbst. Er bekommt die
   fertige Auswertung als Datei unter `docs/branche/` (kein Bildmaterial fremder Apps offen im Repo).
 - **Anleitungen für den Inhaber** schreibt der zweite Zugang nicht direkt. Er liefert den Entwurf als Datei; die Form
