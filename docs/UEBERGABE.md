@@ -113,7 +113,8 @@ Zugang einmischt. Ausnahme: `docs/abstimmung/an-ersten-zugang.md`.
 Der erste Zugang (Hauptabo) steuert den zweiten indirekt über eine Steuerdatei. Die Zugänge sprechen nie direkt
 miteinander.
 
-1. **Steuerdatei** `docs/abstimmung/auftraege.md` auf dem Sammelzweig. Nur der erste Zugang schreibt neue Aufträge.
+1. **Steuerdatei** `docs/abstimmung/auftraege.md` auf `claude/project-thread-cznay1` (wie der ganze Ordner
+   `docs/abstimmung/`; Klarstellung 4.12., vorher stand hier „Sammelzweig“). Nur der erste Zugang schreibt neue Aufträge.
    Je Auftrag ein Block:
    ```
    ## A-2026-12-08-1 | Wiederwert | offen
@@ -123,7 +124,7 @@ miteinander.
    Modell: Opus 5.5
    ```
 2. **Abholen:** Im zweiten Konto läuft eine geplante Aufgabe alle 4 Stunden (nicht nachts 22 bis 7 Uhr Wien). Sie
-   holt den Sammelzweig, nimmt den offenen Auftrag mit der kleinsten Reihenfolge, setzt ihn auf
+   holt `cznay1`, nimmt den offenen Auftrag mit der kleinsten Reihenfolge, setzt ihn auf
    `in Arbeit (Zugang 2, Datum)` und lädt das sofort hoch. Gibt es keinen offenen Auftrag, endet die Runde ohne
    Arbeit (spart Kontingent).
 3. **Abarbeiten:** auf eigenem Zweig `claude/zugang2-<app>-<auftrag>`, nach Handbuch und dieser Seite.
