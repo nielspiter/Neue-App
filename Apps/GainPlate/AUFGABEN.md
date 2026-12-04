@@ -9,7 +9,7 @@ Reihenfolge: P0–P2 zuerst (Tag 1–3), danach laufen die Pakete beider Zugäng
 
 ## Kritischer Pfad (Z1)
 - [x] P0 Fassung 1 sichern (Zweig), Schalter „neue Oberfläche“ im Rezept, alte Bereiche abschalten statt löschen | Z1
-- [ ] P1 Speicher-Dienst: die 21 selbst speichernden Ansichten auf einen Eintrags-Dienst umstellen (Voraussetzung für alles) | Z1
+- [x] P1 Speicher-Dienst: die 21 selbst speichernden Ansichten auf einen Eintrags-Dienst umstellen (Voraussetzung für alles) | Z1
 - [ ] P2 Gestaltung festlegen: eigene Farben (Makros üblich, aber nicht Cal-AI-Rot/Orange/Blau), eigene Symbole, Kartenform; im Kern-Theme | Z1
 - [ ] P3 Durchstich Foto → Ergebnis mit Korrektur (Gramm/Portion) → Speichern → Tageswert → Neustart | Z1
 - [ ] P4 Heute-Seite neu (Kalorien übrig/gegessen, 3 Makros, Wochenleiste, Eintragsliste, Hintergrund-Schätzung) | Z1
@@ -19,13 +19,13 @@ Reihenfolge: P0–P2 zuerst (Tag 1–3), danach laufen die Pakete beider Zugäng
 - [ ] P8 Texte für alle drei Ziele, DE/EN, „ca.“ nur einmal, Zunehm-Reste raus | Z1 (gemeinsame Texte)
 
 ## Parallel möglich (Z2, eigene Dateien)
-- [ ] P9 Deutsche Lebensmittel-Datenbank: BLS 4.0 (7.140 Lebensmittel, kostenlos, laut FAQ für Apps freigegeben, siehe bls-pruefung.md; Quellenangabe; Mitgabe im App-Paket per Anfrage beim MRI klären, nur mit Niels' Ja) aufbereiten, deutsche Reihenfolge der Treffer, englische Treffer raus; als Daten + Suchlogik mit Tests | Z2
+- [ ] P9 (belegt Z2, ab 5.12. 7:23 Wien: Format, Skript, Suchlogik mit Tests, keine BLS-Daten) Deutsche Lebensmittel-Datenbank: BLS 4.0 (7.140 Lebensmittel, kostenlos, laut FAQ für Apps freigegeben, siehe bls-pruefung.md; Quellenangabe; Mitgabe im App-Paket per Anfrage beim MRI klären, nur mit Niels' Ja) aufbereiten, deutsche Reihenfolge der Treffer, englische Treffer raus; als Daten + Suchlogik mit Tests | Z2
 - [ ] P10 Suchen-Blatt: Suche, „Gespeichert“ (Lesezeichen), „Zuletzt“, Text beschreiben → KI; ersetzt Favoriten/Meine Gerichte/Bibliothek/Verwalten | Z2
 - [ ] P11 Strichcode-Ablauf neu (ein Weg, Ergebnis wie P3) | Z2
 - [ ] P12 Fortschritt-Seite: Gewichtskurve mit Zieldatum, Wochen-Kalorien, Serie; Wochen-Vorschlag des lernenden Verbrauchs | Z2
 - [ ] P13 Profil schlank: Angaben, Ziele, Erinnerungen, Apple Health, Abo, Export/Sicherung, Hilfe, Rechtliches | Z2
 - [ ] P14 Training- und Gewicht-Blätter | Z2
-- [ ] P15 Tests: UI-Rundgang Hauptablauf in der CI, Bildschirmfotos aller neuen Seiten, Prüfliste Niels' 17 Punkte | Z2
+- [ ] P15 (erster Teil belegt Z2 ab 5.12.: PRUEFLISTE.md aus docs/durchklick-2026-12-04.md, UI-Rundgang-Gerüst) Tests: UI-Rundgang Hauptablauf in der CI, Bildschirmfotos aller neuen Seiten, Prüfliste Niels' 17 Punkte | Z2
 
 ## Schluss (Z1)
 - [ ] P16 Zusammenführen, Gesamtprüfung (Prüfer-Strang), Abgleich Cal-AI-„nicht übernehmen“-Liste, TestFlight | Z1
@@ -43,6 +43,8 @@ Spalten: Beginn (UTC) · zusammengeführt (Commit, UTC) · Nacharbeit ja/nein ·
 |---|---|---|---|---|---|---|
 | Fehler aus Durchklick (5 Punkte) | Z1 | 4.12. 19:38 | 5b930d63, 19:41 (grün) | nein | keine | keine |
 | P0 Schalter neue Oberfläche | Z1 | 4.12. 19:52 | (dieser Commit) | offen (CI) | keine | keine |
-| P1 Speicher-Dienst | Z1 | 4.12. 19:52 | | | | |
+| P1 Speicher-Dienst | Z1 | 4.12. 19:52 | f9f7f249, 19:55 | offen (Mac-Bau) | keine | keine |
+| P9 Datenbank-Format | Z2 | 5.12. | | | | |
+| P15 Prüfliste, Gerüst | Z2 | 5.12. | | | | |
 
 P0-Stand: `Sources/NewSurface.swift`, ab Werk aus; Ansehen mit Startargument `-newSurface YES`. Neue Oberfläche zeigt Heute, Fortschritt, Profil; Tagebuch abgeschaltet (nicht gelöscht), Sprünge dorthin landen auf Heute. Test `NewSurfaceTests`.
