@@ -162,8 +162,8 @@ Die Zeilen werden erst nach dem Freigabe-Lauf auf die Bilder gesetzt; gezeigt wi
 1. Faire Obergrenze gebaut (4.12.2026, `CatchQuota`): 20 am Tag, 150 im Monat, nur auf dem iPhone gezählt. Rechnung: bei etwa
    0,6 Cent je Auswertung kostet die Monatsgrenze rund 0,90 €; vom Jahresabo zu 24,99 € bleiben nach Steuer und 15 % Apple
    etwa 1,49 € im Monat. Kostenregel des Inhabers (4.12.): KI-Kosten höchstens 5 bis 7 % der Einnahmen je Kunde, Ziel unter 5 %,
-   also etwa 7 bis 10 Cent im Monat oder 12 bis 17 Fotos. Die Grenze von 150 im Monat ist nur eine Notbremse; ob die Regel den
-   Schnitt oder den Vielnutzer meint, ist beim Strang „Apps zum Branchenführer optimieren“ angefragt. Wert nach dem Freigabe-Lauf mit echten Kosten je Aufruf prüfen.
+   also etwa 7 bis 10 Cent im Monat oder im Schnitt 12 bis 17 Fotos. Die Regel gilt für den Durchschnitt der zahlenden Kunden (Klärung 4.12.,
+   Einspruch bis 11.12.); 20 am Tag und 150 im Monat bleiben als Notbremse, bis zur Modellwahl am 12.12. unverändert. Wert nach dem Freigabe-Lauf mit echten Kosten je Aufruf prüfen.
 2. Freigabe-Lauf mit Fotos (wartet auf OpenAI-Guthaben), Test am iPhone (Kauf, Kamera, Wetter-Erlaubnis, Tabelle teilen).
 3. Name, Anschrift und Support-Adresse in `docs/fangbuch/privacy.html` und `support.html` (Inhaber).
 4. Name im Store und Marke prüfen (Inhaber).
