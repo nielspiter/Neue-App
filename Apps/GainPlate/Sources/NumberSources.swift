@@ -15,8 +15,6 @@ import Foundation
 //   protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults.
 //   Br J Sports Med. 2018;52(6):376–384. doi:10.1136/bjsports-2017-097608, https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436
 //   „beyond total protein intakes of 1.62 g/kg/day … no further“ gains; 95-%-KI 1,03–2,20.
-// - EFSA NDA Panel. Scientific Opinion on Dietary Reference Values for protein. EFSA Journal 2012;10(2):2557.
-//   doi:10.2903/j.efsa.2012.2557: PRI Erwachsene 0,83 g/kg/Tag; „In adults an intake of twice the PRI is considered safe.“
 // - Iraki J, Fitschen P, Espinar S, Helms E. Nutrition Recommendations for Bodybuilders in the Off-Season: A Narrative
 //   Review. Sports (Basel). 2019;7(7):154. doi:10.3390/sports7070154, https://pmc.ncbi.nlm.nih.gov/articles/PMC6680710
 //   „Advanced bodybuilders should be more conservative with the caloric surplus and weekly weight gain.“
@@ -43,8 +41,7 @@ enum NumberSources {
     /// Eiweiß je kg nach Trainingserfahrung (1,6 / 1,8 / 2,0 g/kg).
     static let protein: String =
         "Jäger et al., J Int Soc Sports Nutr 2017;14:20, doi:10.1186/s12970-017-0177-8 · "
-        + "Morton et al., Br J Sports Med 2018;52:376–384, doi:10.1136/bjsports-2017-097608 · "
-        + "EFSA Journal 2012;10(2):2557, doi:10.2903/j.efsa.2012.2557"
+        + "Morton et al., Br J Sports Med 2018;52:376–384, doi:10.1136/bjsports-2017-097608"
 
     /// Überschuss und Tempo nach Trainingserfahrung (Richtung belegt, Größe eigene Festlegung).
     static let training: String = "Iraki et al., Sports (Basel) 2019;7(7):154, doi:10.3390/sports7070154"

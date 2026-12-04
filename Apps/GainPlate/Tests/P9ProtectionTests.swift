@@ -446,6 +446,28 @@ final class P9ProtectionTests: XCTestCase {
     // MARK: Nachtrag 4: von Hand gesetztes Tagesziel unter dem Verbrauch wirkt wie Abnehmen
 
     /// Manuelles Programm mit derselben kcal-Zahl an jedem Wochentag.
+
+    /// Prüfer 4.12.2026: unter BMI 18,5 in keinem Ziel ein Defizit: kein Spielraum beim Regler, kein Definieren.
+    func testNoDeficitBelowBMI185() throws {
+        // 58 kg bei 180 cm: BMI 17,9, also kein Schutzfall (ab 17,5), aber Untergewicht nach WHO.
+        let gain = GainPlan.make(from: answers("gain", weight: 58, target: 66))
+        XCTAssertFalse(Protection(plan: gain).isActive)
+        let erhalt = GoalModes.maintenanceKcal(plan: gain, currentKg: 58)
+        let plan = manual(gain, kcal: erhalt)
+        for answer in [nil, LoseHealthCheck.none, LoseHealthCheck.applies] as [String?] {
+            for released in [false, true] {
+                let low = EffectProtection.manualKcalRange(plan: plan, dayKcal: erhalt, currentKg: 58,
+                                                           healthAnswer: answer, released: released).lowerBound
+                XCTAssertGreaterThanOrEqual(low, erhalt - 0.5, "kein Spielraum unter BMI 18,5")
+            }
+        }
+        XCTAssertFalse(Protection.allowsDefinePhase(plan: gain, currentKg: 58))
+        let defining = GoalModes.startDefining(gain, maintenanceKcal: erhalt, currentKg: 58)
+        XCTAssertFalse(defining.isDefining)
+        // Über 18,5 bleibt Definieren möglich.
+        XCTAssertTrue(Protection.allowsDefinePhase(plan: gain, currentKg: 70))
+    }
+
     private func manual(_ plan: GainPlan, kcal: Double) -> GainPlan {
         let base: GainPlan = plan
         var p: GainPlan = plan

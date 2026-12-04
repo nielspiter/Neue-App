@@ -42,11 +42,8 @@ enum TrainingExperience: String, CaseIterable, Identifiable {
         guard let experience else { return baseline }
         switch experience {
         case .noLifting:
-            // 1,6 g/kg (Messlatte Nr. 38): unterer Teil der Spanne 1,4–2,0 g/kg/Tag (Jäger et al. 2017, oben) und nicht
-            // über dem, was die EFSA für Erwachsene als sicher einstuft: EFSA NDA Panel. Scientific Opinion on Dietary
-            // Reference Values for protein. EFSA Journal 2012;10(2):2557. doi:10.2903/j.efsa.2012.2557, PRI 0,83 g/kg/Tag,
-            // „In adults an intake of twice the PRI is considered safe.“ (2 × 0,83 ≈ 1,66). Ohne Krafttraining fehlt der
-            // Reiz, für den die höheren Werte gelten; darum die vorsichtigere Stufe.
+            // 1,6 g/kg (Messlatte Nr. 38): unterer Teil der Spanne 1,4–2,0 g/kg/Tag (Jäger et al. 2017, oben). Ohne
+            // Krafttraining fehlt der Reiz, für den die höheren Werte gelten; darum die vorsichtigere Stufe.
             return Effect(proteinPerKg: 1.6, surplusDelta: 0, paceDelta: 0)
         case .beginner:
             // +50 kcal und +0,05 kg/Woche (Messlatte Nr. 38): Richtung aus Iraki J, Fitschen P, Espinar S, Helms E.

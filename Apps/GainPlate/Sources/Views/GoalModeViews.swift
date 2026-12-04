@@ -22,6 +22,16 @@ enum GoalModeText {
     }
 }
 
+extension GoalModeText {
+    /// Ruhiger Hinweis zum Halten bei Untergewicht (BMI unter `LoseRules.minBMI`): ärztlichen Rat suchen, ohne Zahlen.
+    /// `nil`, wenn das Gewicht nicht im Bereich Untergewicht liegt oder Halten nicht zur Wahl steht.
+    static func maintainUnderweightHint(plan: GainPlan, currentKg: Double) -> String? {
+        guard plan.currentPhase == .gain || plan.isMaintaining else { return nil }
+        let bmi: Double = GainPlan.bmi(weight: currentKg, heightCm: plan.heightCm)
+        return bmi > 0 && bmi < LoseRules.minBMI ? T("g29.phase.maintain.underweight") : nil
+    }
+}
+
 /// Im Wochen-Abgleich ganz oben, solange gesperrt oder beim Halten: deutlich sichtbar, ohne Farbe als Alarm.
 struct GoalModeBadge: View {
     let plan: GainPlan?
@@ -99,7 +109,9 @@ struct GoalModeView: View {
                     // Körperumbau (4.12.2026): wo Halten angeboten wird, unabhängig von der Abnehm-Freigabe.
                     if RecompGoal.offered(plan: plan) { recompCard(plan) }
                     // Definieren (Punkt 9): im Schutzfall weder sichtbar noch auslösbar (V3).
-                    if plan.currentPhase == .gain && ProtectionGate.shows(.defineMode, gate) {
+                    // Prüfer 4.12.2026: unter BMI 18,5 kein Defizit, also auch keine Karte.
+                    if plan.currentPhase == .gain && ProtectionGate.shows(.defineMode, gate)
+                        && Protection.allowsDefinePhase(plan: plan, currentKg: currentKg(plan)) {
                         defineCard(plan)
                     }
                     // Abnehmen (3.12.2026): gleiche Sperre wie Definieren, dazu Ziel nie unter BMI 18,5.
@@ -166,6 +178,11 @@ struct GoalModeView: View {
                     Text(T("g29.phase.protected")).font(.footnote).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if plan.isMaintaining {
+                    if let hint = GoalModeText.maintainUnderweightHint(plan: plan, currentKg: currentKg(plan)) {
+                        Label(hint, systemImage: "stethoscope")
+                            .font(.footnote).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     Text(T("g29.phase.resume.d")).font(.footnote).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(T("g29.phase.resume")) {
@@ -175,6 +192,11 @@ struct GoalModeView: View {
                     .buttonStyle(.bordered)
                     .tint(Color.primary)
                 } else {
+                    if let hint = GoalModeText.maintainUnderweightHint(plan: plan, currentKg: currentKg(plan)) {
+                        Label(hint, systemImage: "stethoscope")
+                            .font(.footnote).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if GoalModes.adjustsKcal(plan) && !calm {
                         LabeledContent(T("g29.phase.preview"),
                                        value: T("gx.goal.kcal.value", plan.kcalTarget.whole, maintenance.whole))
