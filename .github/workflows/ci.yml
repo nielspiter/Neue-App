@@ -3,6 +3,11 @@ name: CI
 
 on:
   push:
+    paths-ignore:
+      - "qa/**"
+      - ".github/workflows/ton.yml"
+      - ".github/workflows/ci.yml"
+      - "scripts/qa_geheim.py"
   pull_request:
   workflow_dispatch:
 
