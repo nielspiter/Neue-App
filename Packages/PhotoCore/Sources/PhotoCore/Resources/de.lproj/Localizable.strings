@@ -278,3 +278,12 @@
 "onboarding.price.nofree.trial" = "Auswertungen gehören zu Premium: %3$d Tage gratis testen, danach %1$@ pro %2$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
 "onboarding.price.nofree.unknown" = "Auswertungen gehören zu Premium. Den Preis siehst du, bevor irgendetwas abgebucht wird.";
 "settings.noFree" = "Auswertungen gehören zu Premium";
+"report.page" = "Seite %1$d von %2$d";
+"report.changelog" = "Änderungsprotokoll";
+"report.changelog.empty" = "Keine Korrekturen.";
+"report.col.number" = "Nr.";
+"report.col.time" = "Zeitpunkt";
+"report.col.corrects" = "Korrigiert Nr.";
+"report.col.reason" = "Grund";
+"report.chain.ok" = "Prüfsummen-Kette geprüft: unverändert. Kopf-Prüfsumme %@";
+"report.chain.broken" = "Prüfsummen-Kette geprüft: ab Zeile %d verändert oder beschädigt.";

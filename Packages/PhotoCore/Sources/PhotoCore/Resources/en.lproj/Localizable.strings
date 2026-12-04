@@ -278,3 +278,12 @@
 "onboarding.price.nofree.trial" = "Analyses are part of Premium: %3$d days free, then %1$@ per %2$@, cancel anytime. Nothing is charged before that.";
 "onboarding.price.nofree.unknown" = "Analyses are part of Premium. You will see the price before anything is charged.";
 "settings.noFree" = "Analyses are part of Premium";
+"report.page" = "Page %1$d of %2$d";
+"report.changelog" = "Change log";
+"report.changelog.empty" = "No corrections.";
+"report.col.number" = "No.";
+"report.col.time" = "Time";
+"report.col.corrects" = "Corrects no.";
+"report.col.reason" = "Reason";
+"report.chain.ok" = "Checksum chain verified: unchanged. Head checksum %@";
+"report.chain.broken" = "Checksum chain verified: changed or damaged from line %d.";
