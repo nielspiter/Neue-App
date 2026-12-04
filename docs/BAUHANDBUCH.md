@@ -472,6 +472,11 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
   nur über den freigegebenen Ordner. Kein dauerhafter Bau-Läufer, solange der Bauplan bei GitHub öffentlich ist.
   Ist der Mac aus, gilt der Rückfall auf die GitHub-Rechner. Bei GitHub wird nichts Kostenpflichtiges eingeschaltet;
   das Budget für Bau-Minuten soll 0 $ mit Stopp sein (stellt nur der Inhaber ein).
+  Wachbleiben (Inhaber 4.12.2026 18:44 UTC): Der Inhaber stellt einmal ein, dass der Mac am Netzteil nicht in den
+  Ruhezustand geht, und lässt ihn am Ladekabel und aufgeklappt. Jede Bau- oder Test-Runde über die Gerätesitzung startet
+  zusätzlich selbst `caffeinate -i` für die Dauer der Runde (ohne Admin-Rechte, kein dauerhafter Dienst) und beendet es danach.
+  Gebaut wird nie im iCloud-Ordner, sondern in `~/Claude/neue-app` (flacher Klon des Sammelzweigs), Zwischenstände in `~/Claude/dd`.
+  Anleitungen für den Inhaber nur mit Klicks, ohne Tastenkürzel.
 - **Kontingent- und Modell-Regel (Inhaber 4.12.2026 14:16 UTC; Anlass: 50 % des Wochenkontingents nach 2 Tagen, weil
   Stränge dauerhaft auf dem teuersten Modell liefen).** Zusatznutzung ist kein Ausweg. Das zweite Abo (gebucht 4.12.2026 17:06 UTC, eigenes Konto, `docs/UEBERGABE.md`) hat ein eigenes Kontingent; die Bremse gilt je Konto.
   1. Modell (Claude wählt selbst, Inhaber 4.12. 14:17 UTC): laufende Pflege Opus 5.5; Mengenarbeit (Suchen,
