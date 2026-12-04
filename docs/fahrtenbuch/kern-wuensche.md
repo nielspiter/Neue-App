@@ -18,3 +18,11 @@ Stand 2026-12-04. Für den Strang „Alle 30 Apps fertigstellen und Fortschritt 
 **Bewusst nicht im Kern (bleibt in der App):** Hintergrund-Fahrterkennung (CoreLocation, Bewegungsart), Fahrten-Datenmodell, Orte, Kilometerrechner, Vergleichsrechner. Diese sind der eigene Nutzen der App (Apple-Regel 4.3) und für andere Apps nicht gebraucht.
 
 **Offen, bevor gebaut wird (nur am Gerät prüfbar, Schritt für Niels, später gebündelt):** Hintergrund-Standort und Akku am echten iPhone; Erkennung am echten Auto; CarPlay/Watch nicht in Phase 1 (CarPlay braucht eine eigene Freigabe bei Apple, Aufwand ungeklärt, bitte nicht annehmen).
+
+## Stand der Wünsche (Vermerk 4.12.2026, Koordinator)
+
+- **W1 erledigt im Kern** (`hebc7k`, Stand `1b8ffb69`): `SealedChain` (anhängen, korrigieren mit Grund, prüfen, Kopf-Prüfsumme) und `SealedBook` (lokale Datei).
+- **W2 erledigt im Kern** (derselbe Stand): `ReportPDF` (Überschriften, Absätze, Tabellen über mehrere Seiten, Fuß „Seite x von y“, Änderungsanhang mit Prüfergebnis).
+- **W3** prüft der Kern-Strang als Nächstes. W4 bis W10 offen.
+- KI-Kosten-Grenze gilt im Durchschnitt der zahlenden Kunden (Ziel unter 5 %, Obergrenze 5 bis 7 %); Tagesgrenzen bleiben als Notbremse.
+- Bau wartet auf Niels' Antwort zur Preis- und Steuer-Karte (Durchlauf 7).
