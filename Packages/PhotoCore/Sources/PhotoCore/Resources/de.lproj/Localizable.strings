@@ -287,3 +287,4 @@
 "report.col.reason" = "Grund";
 "report.chain.ok" = "Prüfsummen-Kette geprüft: unverändert. Kopf-Prüfsumme %@";
 "report.chain.broken" = "Prüfsummen-Kette geprüft: ab Zeile %d verändert oder beschädigt.";
+"due.many" = "%d Fristen";
