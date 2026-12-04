@@ -355,7 +355,7 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
   Antwort, Ergänzung oder Frage, mit Mikrofon-Symbol, Bildschirmfoto und „Senden“; die Antwort kommt sofort in der
   Karte, so oft wie nötig, und die Unterhaltung wird im Projekt gelesen (Vorgabe 4.12.: kein eigener Hilfe-Bereich,
   keine Option „Ich brauche Hilfe“). Klick-Anleitungen nennen Knöpfe auf Deutsch und Englisch, weil Seiten beim
-  Inhaber oft deutsch erscheinen (4.12.: „API-Schlüssel erstellen“ statt „Create API key“). Höchstens ein neuer Durchlauf am Tag; nach einer Abgabe kommt Neues in den nächsten.
+  Inhaber oft deutsch erscheinen (4.12.: „API-Schlüssel erstellen“ statt „Create API key“). Nach jeder Abgabe werden die Antworten ausgewertet, nicht wieder gezeigt (Inhaber, 4.12.2026 12:08 bis 12:11 UTC): Gelöstes verschwindet; aus einer Frage oder Ergänzung des Inhabers wird nur dann eine neue Karte, wenn nach dem Einarbeiten etwas offen bleibt oder die Deutung unsicher ist; alte Fragen und alte Kommentare erscheinen nie wieder. So wird die Liste Runde für Runde kürzer, bis sie leer ist. Eine gespeicherte Karte verschwindet sofort.
   Nach der Frist gilt die Empfehlung, außer bei Geld, Recht und Sicherheit.
 - Kosten als Gesamtsumme bis zur Marktreife mit festem Ende oder je Nutzer und Monat, nie „je Test“.
 - **Preis-Regel (Inhaber, 4.12.2026 11:56 UTC):** Jede Preis-Vorauswahl richtet sich nur nach den Branchenpreisen:
