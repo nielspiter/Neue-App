@@ -186,6 +186,10 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
   einem roten Test erst prüfen, ob die Erwartung stimmt: Ein Helfer schrieb einen falschen Test, der Code war richtig
   (277e07b1, behoben ffe246a1). Plausibilitäts-Grenzen aus echten Daten ableiten, nicht schätzen (Schmalz hat 902 kcal
   je 100 g, die Grenze 900 machte ca8dac94 rot).
+- **Fallen:** Geschätzte Werte rutschen in Nebenansichten als feste Zahl durch, obwohl die Hauptansichten sauber
+  sind (Fangbuch 4.12.: Liste „Zuletzt“ zeigte Art und Länge ohne „ca.“, die Kachel „längster heute“ rechnete mit
+  geschätzten Längen; Messlatte Nr. 37). Abhilfe: in allen Ansichten nach den rohen Feldern suchen und nur die
+  Anzeige-Hilfen zulassen (dort `displayLength`, `displaySpecies` statt `lengthCm`, `species`).
 - **Art U:** Bausteine der Träger-App wiederverwenden; was zwei Apps brauchen, gehört in den Kern.
 - **Art N, Schritt 5a Kern erweitern:** neue Bausteine (Standort, Karte, Teilen) so in den Kern, dass spätere Apps sie
   mitnutzen. Vorher beim Kern-Strang anmelden.
@@ -313,6 +317,7 @@ Projekts (Schätzung); gemessene Zeiten werden hier nachgetragen, sobald drei Ap
 
 | Datum | Anlass | Änderung |
 |---|---|---|
+| 2026-12-04 | Meldung Fangbuch | Schritt 5: Falle „Schätzwert als feste Zahl in Nebenansichten“ |
 | 2026-12-04 | Meldungen Wiederwert, GainPlate, Fahrtenbuch | Schritte 1, 4, 5, 6, 9: Netto-Erlös klargestellt, Preis als Orientierung, Sicherheitsnetz im Code, Auswertung geht nie verloren, Kontrast-Zahlen, Fallen bei Mac-Rechnern, Fotos und Helfern; fünf neue Zeilen im Register |
 | 2026-12-04 | Meldung Zutatenklar | Schritte 4, 5, 6: Weg ohne KI, „Herkunft unbekannt“, Rezept-Voreinstellungen fürs Design, drei Fallen |
 | 2026-12-04 | Dauer-Vorgabe des Inhabers | Fassung 0.2: Eintragsregel, App-Arten, Schritte im Detail, Register der Befunde |
