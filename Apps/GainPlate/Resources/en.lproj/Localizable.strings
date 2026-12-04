@@ -2375,8 +2375,8 @@
 "plan3.idx.program.k" = "program guided together manual weekday";
 "plan3.idx.training" = "Training days and extra";
 "plan3.idx.training.k" = "training sport training day extra eat more on top";
-"plan3.idx.goalMode" = "Maintain, define, pause and lock goal";
-"plan3.idx.goalMode.k" = "maintain define mini cut pause lock holiday lose fat";
+"plan3.idx.goalMode" = "Maintain, pause and lock goal";
+"plan3.idx.goalMode.k" = "maintain pause lock holiday recomposition";
 "plan3.idx.goalHistory" = "Goal history";
 "plan3.idx.goalHistory.k" = "history earlier goals changes";
 "plan3.idx.budget" = "Week budget: move calories between days";
@@ -4155,6 +4155,7 @@
 "p9.notice.handProtected" = "The daily target you set yourself was below your estimated expenditure. Because of what you told us at the start, it is now at your expenditure. Please discuss changes with your doctor or your care team.";
 "p9.notice.handHealth" = "The daily target you set yourself was more than 10 percent below your estimated expenditure. That counts as losing weight, and for that the short health question is missing, or your answer or your age does not allow it. That is why it is now at that limit.";
 "p9.notice.handLeeway" = "The daily target you set yourself was more than 10 percent below your estimated expenditure. That would be losing weight, which GainPlate does not offer yet. That is why GainPlate raised it once to that limit.";
+"p9.notice.defineOff" = "Defining is switched off for now. Your plan is back to building with your earlier daily target.";
 "p9.program.leeway" = "Your daily target can be up to 10 percent below your estimated expenditure. Further below would be losing weight, which GainPlate does not offer yet.";
 "p9.program.protected" = "Because of what you told us at the start, your daily target stays at or above your estimated expenditure.";
 "p9.program.healthIntro" = "Your daily target can be up to 10 percent below your estimated expenditure. Further below would be losing weight, so first one short question.";

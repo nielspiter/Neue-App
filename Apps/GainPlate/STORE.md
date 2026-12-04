@@ -293,7 +293,7 @@ Fehlen (mit Halten-Plan neu aufnehmen; die Beispieldaten `-seedDemo` sind ein Au
 - Heute im Halten („Halten · Woche n“, Tagesziel beim Verbrauch)
 - Plan-Seite mit „Dein Ziel: etwa … kg halten“
 - Wochen-Abgleich im Halten (misst gegen ±0 kg je Woche)
-- Ziel-Seite „Halten und Sperre“ mit heutigem Text: `9j-halten-sperre` gibt es, zeigt aber noch den alten Text
+- Ziel-Seite „Halten und Sperre“: `9j-halten-sperre` neu aufnehmen; seit 4.12. ohne Definieren-Karte (Definieren aus hinter dem Abnehm-Schalter)
   „Zunehmen, halten, definieren“ und den Knopf „Definieren beginnen“; neu aufnehmen, bevor es in den Store geht
 
 ### Satz „Abnehmen“ (erst nach Freischaltung, 10)

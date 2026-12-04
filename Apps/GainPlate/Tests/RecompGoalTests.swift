@@ -181,7 +181,8 @@ final class RecompGoalTests: XCTestCase {
                 XCTAssertEqual(Protection(plan: recomp), Protection(plan: hold))
                 XCTAssertEqual(Protection.allowsGoalSuggestion(plan: recomp), Protection.allowsGoalSuggestion(plan: hold))
                 XCTAssertEqual(Protection.allowsMaintainPhase(plan: recomp), Protection.allowsMaintainPhase(plan: hold))
-                XCTAssertEqual(Protection.allowsDefinePhase(plan: recomp), Protection.allowsDefinePhase(plan: hold))
+                XCTAssertEqual(Protection.allowsDefinePhase(plan: recomp, released: true),
+                               Protection.allowsDefinePhase(plan: hold, released: true))
                 XCTAssertEqual(Protection.allowsLosePhase(plan: recomp, healthFlag: false),
                                Protection.allowsLosePhase(plan: hold, healthFlag: false))
                 XCTAssertEqual(Protection.allowsEatMoreNudges(plan: recomp), Protection.allowsEatMoreNudges(plan: hold))

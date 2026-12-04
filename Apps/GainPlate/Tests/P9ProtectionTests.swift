@@ -88,19 +88,19 @@ final class P9ProtectionTests: XCTestCase {
 
     func testDefineGoalProtectedByEffect() throws {
         let gain = GainPlan.make(from: answers("gain", weight: 70, target: 76))
-        let defining = GoalModes.startDefining(gain, maintenanceKcal: maintenance(gain))
+        let defining = GoalModes.startDefining(gain, maintenanceKcal: maintenance(gain), released: true)
         XCTAssertTrue(defining.isDefining)
         XCTAssertTrue(EffectProtection.actsLikeLosing(plan: defining, maintenanceKcal: nil), "Definieren will weniger Gewicht")
         assertSameRulesByEffect(defining)
         // Ende nach Wirkung: unter BMI 18,5 endet das Definieren wie das Abnehmen, unter 17,5 kommt der Schutzfall dazu.
-        let ended = try XCTUnwrap(EffectProtection.adjusted(defining, trendKg: 59))
+        let ended = try XCTUnwrap(EffectProtection.adjusted(defining, trendKg: 59, released: true))
         XCTAssertFalse(ended.isDefining)
         XCTAssertFalse(ended.lowBMI)
-        XCTAssertEqual(EffectProtection.adjustNotice(old: defining, new: ended), .defineEnded)
-        let protected = try XCTUnwrap(EffectProtection.adjusted(defining, trendKg: 55))
+        XCTAssertEqual(EffectProtection.adjustNotice(old: defining, new: ended, released: true), .defineEnded)
+        let protected = try XCTUnwrap(EffectProtection.adjusted(defining, trendKg: 55, released: true))
         XCTAssertTrue(protected.lowBMI)
         XCTAssertFalse(protected.isDefining)
-        XCTAssertNil(EffectProtection.adjusted(defining, trendKg: 69))
+        XCTAssertNil(EffectProtection.adjusted(defining, trendKg: 69, released: true))
         // Tempo nach Wirkung: dieselbe Bremse wie beim Halten (0,5 % je Woche).
         XCTAssertTrue(EffectProtection.brakes(plan: defining, perWeek: -0.5, spanDays: 21, currentKg: 70))
         XCTAssertFalse(EffectProtection.brakes(plan: defining, perWeek: -0.2, spanDays: 21, currentKg: 70))
@@ -110,6 +110,54 @@ final class P9ProtectionTests: XCTestCase {
     /// Wer den Schalter umlegt, muss diesen Test bewusst ändern.
     func testLoseStaysOffUntilExpertReview() {
         XCTAssertFalse(LoseRules.released)
+    }
+
+    /// Prüfer 4.12.2026: Definieren hängt am selben Schalter wie Abnehmen. Aus: nicht erlaubt, nicht startbar, ein
+    /// laufendes Definieren endet (zurück zum Aufbau mit dem gespeicherten Tagesziel) und nennt den Grund ruhig.
+    func testDefineFollowsLoseSwitch() throws {
+        let gain = GainPlan.make(from: answers("gain", weight: 70, target: 76))
+        let erhalt = maintenance(gain)
+        // Aus: keine Freigabe, kein Start, Plan unverändert.
+        XCTAssertFalse(Protection.allowsDefinePhase(plan: gain, currentKg: 70, released: false))
+        XCTAssertEqual(GoalModes.startDefining(gain, maintenanceKcal: erhalt, currentKg: 70, released: false), gain)
+        // An und BMI ab 18,5 (70 kg bei 180 cm: BMI 21,6): erlaubt.
+        XCTAssertGreaterThanOrEqual(GainPlan.bmi(weight: 70, heightCm: gain.heightCm), LoseRules.minBMI)
+        XCTAssertTrue(Protection.allowsDefinePhase(plan: gain, currentKg: 70, released: true))
+        // Ein laufendes Definieren endet beim Laden, wenn der Schalter aus ist; das frühere Tagesziel kommt zurück.
+        let defining = GoalModes.startDefining(gain, maintenanceKcal: erhalt, currentKg: 70, released: true)
+        XCTAssertTrue(defining.isDefining)
+        XCTAssertNotEqual(defining.kcalTarget, gain.kcalTarget)
+        let left = try XCTUnwrap(GoalModes.leavingDefineIfProtected(defining, released: false))
+        XCTAssertEqual(left.currentPhase, .gain)
+        XCTAssertEqual(left.kcalTarget, gain.kcalTarget)
+        XCTAssertEqual(left.carbsTarget, gain.carbsTarget)
+        XCTAssertNil(left.defineUntil)
+        XCTAssertNil(left.gainKcalTarget)
+        XCTAssertEqual(GoalModes.leavingDefineIfProtected(defining, released: true), defining)
+        // Ruhige Meldung nur, wenn der Schalter der Grund war; nicht bei eingeschaltetem Schalter oder im Schutzfall.
+        XCTAssertEqual(GoalModes.defineOffNotice(old: defining, new: left, released: false), .defineOff)
+        XCTAssertNil(GoalModes.defineOffNotice(old: defining, new: left, released: true))
+        XCTAssertNil(GoalModes.defineOffNotice(old: gain, new: gain, released: false))
+        var protected = defining
+        protected.edCaution = true
+        XCTAssertNil(GoalModes.defineOffNotice(old: protected, new: GoalModes.leavingDefineIfProtected(protected, released: false),
+                                               released: false))
+        // Auch der Weg über die Waage (`P9SafetyAdjust`) beendet es mit demselben Grund.
+        let adjusted = try XCTUnwrap(EffectProtection.adjusted(defining, trendKg: 69, released: false))
+        XCTAssertFalse(adjusted.isDefining)
+        XCTAssertEqual(EffectProtection.adjustNotice(old: defining, new: adjusted, released: false), .defineOff)
+        // Text DE und EN, ohne Zahlen.
+        let app = Bundle(for: PlanStore.self)
+        var texts: [String] = []
+        for lang in ["de", "en"] {
+            let path = try XCTUnwrap(app.path(forResource: lang, ofType: "lproj"), lang)
+            let bundle = try XCTUnwrap(Bundle(path: path), lang)
+            let text = bundle.localizedString(forKey: SafetyNotice.textKey(.defineOff), value: nil, table: nil)
+            XCTAssertNotEqual(text, SafetyNotice.textKey(.defineOff), lang)
+            XCTAssertNil(text.rangeOfCharacter(from: .decimalDigits), lang)
+            texts.append(text)
+        }
+        XCTAssertNotEqual(texts[0], texts[1])
     }
 
     /// Abnehmen: dieselben Regeln nach Wirkung, egal ob `LoseRules.released` an oder aus ist.
@@ -461,11 +509,11 @@ final class P9ProtectionTests: XCTestCase {
                 XCTAssertGreaterThanOrEqual(low, erhalt - 0.5, "kein Spielraum unter BMI 18,5")
             }
         }
-        XCTAssertFalse(Protection.allowsDefinePhase(plan: gain, currentKg: 58))
-        let defining = GoalModes.startDefining(gain, maintenanceKcal: erhalt, currentKg: 58)
+        XCTAssertFalse(Protection.allowsDefinePhase(plan: gain, currentKg: 58, released: true))
+        let defining = GoalModes.startDefining(gain, maintenanceKcal: erhalt, currentKg: 58, released: true)
         XCTAssertFalse(defining.isDefining)
         // Über 18,5 bleibt Definieren möglich.
-        XCTAssertTrue(Protection.allowsDefinePhase(plan: gain, currentKg: 70))
+        XCTAssertTrue(Protection.allowsDefinePhase(plan: gain, currentKg: 70, released: true))
     }
 
     private func manual(_ plan: GainPlan, kcal: Double) -> GainPlan {
@@ -544,7 +592,7 @@ final class P9ProtectionTests: XCTestCase {
     /// Definieren bleibt bei seinen eigenen Grenzen: Die Regeln für von Hand gesetzte Ziele gelten nur beim Aufbau und Halten.
     func testHandSetTargetWhileDefiningIsUntouched() throws {
         let gain = GainPlan.make(from: answers("gain", weight: 70, target: 76))
-        let defining = GoalModes.startDefining(gain, maintenanceKcal: maintenance(gain))
+        let defining = GoalModes.startDefining(gain, maintenanceKcal: maintenance(gain), released: true)
         XCTAssertTrue(defining.isDefining)
         let erhalt = GoalModes.maintenanceKcal(plan: defining, currentKg: 70)
         let plan = manual(defining, kcal: erhalt - 600)

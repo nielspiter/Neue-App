@@ -263,19 +263,21 @@ enum EffectProtection {
     /// Ende an der Untergrenze für jedes Ziel, das wie Abnehmen wirkt: Unter BMI 18,5 endet ein Definieren (zurück zum
     /// Aufbau), unter BMI 17,5 kommt bei jedem Ziel der Schutzfall dazu (dann gelten alle Schutzregeln, ein Definieren
     /// endet sofort). Abnehmen regelt `LoseRules.adjusted`. nil, wenn sich nichts ändert.
-    static func adjusted(_ plan: GainPlan, trendKg: Double, now: Date = .now) -> GainPlan? {
+    static func adjusted(_ plan: GainPlan, trendKg: Double, now: Date = .now,
+                         released: Bool = LoseRules.offered) -> GainPlan? {
         guard !plan.isLosing, trendKg > 0, plan.heightCm > 0 else { return nil }
         let bmi: Double = GainPlan.bmi(weight: trendKg, heightCm: plan.heightCm)
         var p: GainPlan = plan
         if bmi < LoseRules.minBMI, p.checkedPacePerWeek < 0 { p = GoalModes.endDefining(p, now: now) }
         if bmi < protectionBelowBMI, !p.lowBMI { p.lowBMI = true }
-        if let left = GoalModes.leavingDefineIfProtected(p) { p = left }
+        if let left = GoalModes.leavingDefineIfProtected(p, released: released) { p = left }
         return p == plan ? nil : p
     }
 
-    /// Warum `adjusted` etwas geändert hat (für die ruhige Meldung).
-    static func adjustNotice(old: GainPlan, new: GainPlan) -> SafetyNotice.Reason? {
-        if old.isDefining && !new.isDefining { return .defineEnded }
+    /// Warum `adjusted` etwas geändert hat (für die ruhige Meldung). Ist der Schalter aus, endet Definieren deswegen
+    /// (`defineOff`), auch wenn der BMI dazu käme.
+    static func adjustNotice(old: GainPlan, new: GainPlan, released: Bool = LoseRules.offered) -> SafetyNotice.Reason? {
+        if old.isDefining && !new.isDefining { return released ? .defineEnded : .defineOff }
         if !old.lowBMI && new.lowBMI { return .lowBMI }
         return nil
     }
@@ -372,6 +374,9 @@ enum SafetyNotice {
         /// Abnehmen noch nicht freigegeben: Ein von Hand gesetztes Ziel weiter als 10 % unter dem Verbrauch wurde einmal
         /// auf diese Grenze angehoben.
         case handLeeway
+        /// Definieren ist ausgeschaltet (gleicher Schalter wie Abnehmen): Ein laufendes Definieren endete, der Plan ist
+        /// zurück beim Aufbau mit dem früheren Tagesziel.
+        case defineOff
     }
 
     /// Wann die Meldung „Zielgewicht nicht unter dem aktuellen Gewicht“ (Schutzfall) zuletzt gezeigt wurde.
@@ -412,6 +417,7 @@ enum SafetyNotice {
         case .handProtected: return "p9.notice.handProtected"
         case .handHealth: return "p9.notice.handHealth"
         case .handLeeway: return "p9.notice.handLeeway"
+        case .defineOff: return "p9.notice.defineOff"
         }
     }
 }

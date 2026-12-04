@@ -19,6 +19,9 @@ import PhotoCore
 ///   „Traumgewicht“, „Wunschgewicht“, „Fett weg“, „fettverbrenn…“.
 /// - English: „deficit“, „fat burn…“, „shred…“ (Wortanfang), „cutting“ als ganzes Wort (ein Kochtext dürfte es tragen,
 ///   geprüft werden aber nur Werbeflächen, Widget und Abo-Namen), „lose <Zahl> kg/lb/lbs/pounds“, „drop pounds“, „get lean“.
+/// Erweiterung (Prüfer, 4.12.2026, Definieren am selben Schalter wie Abnehmen):
+/// - Deutsch: „definier…“ (Wortanfang: Definieren, definierst; nicht „undefiniert“ und nicht „Definition“), „Definitionsphase“.
+/// - English: „defining phase“ („cutting“ steht schon oben).
 /// Geprüft werden außerdem die Widget-Texte (alle Werte) und Name und Beschreibung der Abos in `Config/Store.storekit`.
 final class NoLoseAdvertisingTests: XCTestCase {
     static let loseWords: NSRegularExpression = {
@@ -29,7 +32,9 @@ final class NoLoseAdvertisingTests: XCTestCase {
             "defizit", "\\bkilos?\\s+(runter|weniger|verlieren)", "pfunde", "\\bfigur\\b", "traumfigur", "bikini",
             "traumgewicht", "wunschgewicht", "fett\\s+weg", "fettverbrenn",
             "deficit", "fat\\s+burn", "\\bshred", "\\bcutting\\b", "\\blose\\s+\\d+(\\.\\d+)?\\s*(kg|lbs?|pounds)\\b",
-            "drop\\s+pounds", "get\\s+lean"
+            "drop\\s+pounds", "get\\s+lean",
+            // Erweiterung 4.12.2026: Definieren
+            "\\bdefinier", "definitionsphase", "defining\\s+phase"
         ].joined(separator: "|")
         // swiftlint:disable:next force_try
         return try! NSRegularExpression(pattern: pattern, options: [.caseInsensitive])
@@ -57,12 +62,14 @@ final class NoLoseAdvertisingTests: XCTestCase {
                      "Diets", "Defizit", "Kaloriendefizit", "5 Kilo runter", "Kilos weniger", "Kilo verlieren", "Pfunde",
                      "Deine Figur", "Traumfigur", "Bikini", "Traumgewicht", "Wunschgewicht", "Fett weg", "Fettverbrennung",
                      "calorie deficit", "Fat burn", "fat burning", "Shred", "shredded", "Cutting", "lose 5 kg",
-                     "Lose 2.5 lbs", "lose 10 pounds", "drop pounds", "Get lean"] {
+                     "Lose 2.5 lbs", "lose 10 pounds", "drop pounds", "Get lean",
+                     "Definieren", "kurz definieren", "Definitionsphase", "defining phase", "Defining Phase"] {
             XCTAssertFalse(Self.loseHits(text).isEmpty, text)
         }
         for text in ["dietary fiber", "food diary", "Gewicht halten", "keep your weight", "Tagebuch", "Ernährung",
                      "Figuren", "Konfiguration", "configure", "Kilogramm", "Kilo Haferflocken", "lose track",
-                     "lose 5 minutes", "cuttings", "deficiency", "Eiweiß: noch 40 g"] {
+                     "lose 5 minutes", "cuttings", "deficiency", "Eiweiß: noch 40 g",
+                     "Definition", "undefiniert", "defined", "define your goal"] {
             XCTAssertTrue(Self.loseHits(text).isEmpty, text)
         }
     }

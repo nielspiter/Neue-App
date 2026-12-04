@@ -41,7 +41,7 @@ final class OwnerDecisionTests: XCTestCase {
         let p = plan()
         let now = Date()
         let defining: GainPlan = GoalModes.startDefining(p, maintenanceKcal: 2600, weeks: 4, deficit: 250,
-                                                         currentKg: 66, now: now)
+                                                         currentKg: 66, now: now, released: true)
         XCTAssertTrue(defining.isDefining)
         XCTAssertEqual(defining.kcalTarget, 2350)
         XCTAssertLessThan(defining.kcalTarget, 2600, "unter dem Erhalt")
@@ -63,16 +63,16 @@ final class OwnerDecisionTests: XCTestCase {
 
     func testDefiningNeverInProtection() {
         let protected = plan(ed: "yes")
-        XCTAssertFalse(Protection.allowsDefinePhase(plan: protected))
-        XCTAssertEqual(GoalModes.startDefining(protected, maintenanceKcal: 2600), protected)
+        XCTAssertFalse(Protection.allowsDefinePhase(plan: protected, released: true))
+        XCTAssertEqual(GoalModes.startDefining(protected, maintenanceKcal: 2600, released: true), protected)
         // Früher begonnen, jetzt Schutzfall: endet beim Laden.
-        var old = GoalModes.startDefining(plan(), maintenanceKcal: 2600)
+        var old = GoalModes.startDefining(plan(), maintenanceKcal: 2600, released: true)
         old.edCaution = true
-        let loaded = GoalModes.leavingDefineIfProtected(old)
+        let loaded = GoalModes.leavingDefineIfProtected(old, released: true)
         XCTAssertEqual(loaded?.currentPhase, .gain)
         // Ohne Schutz bleibt es.
-        let normal = GoalModes.startDefining(plan(), maintenanceKcal: 2600)
-        XCTAssertEqual(GoalModes.leavingDefineIfProtected(normal), normal)
+        let normal = GoalModes.startDefining(plan(), maintenanceKcal: 2600, released: true)
+        XCTAssertEqual(GoalModes.leavingDefineIfProtected(normal, released: true), normal)
         let gateNormal = GateState(status: CareStatus.current(plan: plan()), fewNumbersChosen: false)
         XCTAssertTrue(ProtectionGate.mayTrigger(.startDefine, gateNormal))
         XCTAssertTrue(ProtectionGate.shows(.defineMode, gateNormal))
@@ -83,7 +83,7 @@ final class OwnerDecisionTests: XCTestCase {
 
     func testWeeklyCheckWhileDefiningNeverLowersAndEnds() throws {
         let now = Date()
-        let defining = GoalModes.startDefining(plan(), maintenanceKcal: 2600, now: now)
+        let defining = GoalModes.startDefining(plan(), maintenanceKcal: 2600, now: now, released: true)
         // Gewicht bleibt gleich statt leicht zu sinken: trotzdem kein „weniger“ (der Abstand ist fest gedeckelt).
         let stable = try XCTUnwrap(check(defining, now: now))
         XCTAssertLessThan(stable.plannedPerWeek, 0)
@@ -158,7 +158,7 @@ final class OwnerDecisionTests: XCTestCase {
         let p = plan()
         XCTAssertGreaterThan(GoalAnticipation.kcal(plan: p), 0)
         XCTAssertEqual(GoalAnticipation.kcal(plan: GoalModes.startMaintaining(p, maintenanceKcal: 2600)), 0)
-        XCTAssertEqual(GoalAnticipation.kcal(plan: GoalModes.startDefining(p, maintenanceKcal: 2600)), 0)
+        XCTAssertEqual(GoalAnticipation.kcal(plan: GoalModes.startDefining(p, maintenanceKcal: 2600, released: true)), 0)
         // Gewicht steht still: Vorschlag „mehr“; mit Schalter etwas mehr, sichtbar ausgewiesen.
         let plain = try XCTUnwrap(check(p, anticipates: false))
         let ahead = try XCTUnwrap(check(p, anticipates: true))
