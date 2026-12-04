@@ -109,7 +109,9 @@ struct GoalModeView: View {
                     // Körperumbau (4.12.2026): wo Halten angeboten wird, unabhängig von der Abnehm-Freigabe.
                     if RecompGoal.offered(plan: plan) { recompCard(plan) }
                     // Definieren (Punkt 9): im Schutzfall weder sichtbar noch auslösbar (V3).
-                    if plan.currentPhase == .gain && ProtectionGate.shows(.defineMode, gate) {
+                    // Prüfer 4.12.2026: unter BMI 18,5 kein Defizit, also auch keine Karte.
+                    if plan.currentPhase == .gain && ProtectionGate.shows(.defineMode, gate)
+                        && Protection.allowsDefinePhase(plan: plan, currentKg: currentKg(plan)) {
                         defineCard(plan)
                     }
                     // Abnehmen (3.12.2026): gleiche Sperre wie Definieren, dazu Ziel nie unter BMI 18,5.

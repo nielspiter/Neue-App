@@ -53,7 +53,13 @@ extension Protection {
 
     /// Definieren gibt es in keinem Schutzfall: weder angezeigt noch auslösbar (V3, `ProtectionGate` `.defineMode` und
     /// `.startDefine`). Ein früher begonnenes Definieren endet beim Laden (`GoalModes.leavingDefineIfProtected`).
-    static func allowsDefinePhase(plan: GainPlan?) -> Bool { plan != nil && !Protection(plan: plan).isActive }
+    /// Prüfer 4.12.2026: unter BMI 18,5 (WHO Untergewicht, `LoseRules.minBMI`) in keinem Ziel ein Defizit, also auch kein
+    /// Definieren. Gewicht: `currentKg`, sonst das Startgewicht des Plans.
+    static func allowsDefinePhase(plan: GainPlan?, currentKg: Double? = nil) -> Bool {
+        guard let plan, !Protection(plan: plan).isActive else { return false }
+        let kg: Double = (currentKg ?? 0) > 0 ? currentKg! : plan.startWeight
+        return GainPlan.bmi(weight: kg, heightCm: plan.heightCm) >= LoseRules.minBMI
+    }
 
     /// Abnehmen: gleiche Sperre wie Definieren (in keinem Schutzfall), dazu muss das Ziel über BMI 18,5 bleiben können.
     static func allowsLosePhase(plan: GainPlan?, currentKg: Double? = nil, healthFlag: Bool = LoseHealthCheck.flagged()) -> Bool {
@@ -362,7 +368,7 @@ enum GoalModes {
     static func startDefining(_ plan: GainPlan, maintenanceKcal: Double, weeks: Int = DefineRules.defaultWeeks,
                               deficit: Double = DefineRules.defaultDeficit, currentKg: Double = 0,
                               now: Date = .now, calendar: Calendar = .current) -> GainPlan {
-        guard plan.currentPhase == .gain, Protection.allowsDefinePhase(plan: plan) else { return plan }
+        guard plan.currentPhase == .gain, Protection.allowsDefinePhase(plan: plan, currentKg: currentKg) else { return plan }
         var p = plan
         p.currentPhase = .define
         p.phaseSince = now

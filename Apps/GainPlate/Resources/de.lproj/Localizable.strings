@@ -4149,7 +4149,7 @@
 "p9.measure.empty" = "Noch keine Maße eingetragen.";
 "p9.fat.purpose" = "Hier steht dein Körperfett, wenn du es selbst einträgst.";
 "p9.fat.empty" = "Noch kein Wert eingetragen.";
-"p9.notice.handEnded" = "Dein Gewichtstrend liegt unter einem BMI von 18,5. Darum liegt dein selbst gesetztes Tagesziel jetzt höchstens 10 Prozent unter deinem geschätzten Verbrauch. Bei Fragen sprich mit deiner Ärztin oder deinem Arzt.";
+"p9.notice.handEnded" = "Dein Gewichtstrend liegt unter einem BMI von 18,5. Darum liegt dein selbst gesetztes Tagesziel jetzt nicht mehr unter deinem geschätzten Verbrauch. Bei Fragen sprich mit deiner Ärztin oder deinem Arzt.";
 "p9.notice.handNotAllowed" = "Dein selbst gesetztes Tagesziel lag mehr als 10 Prozent unter deinem geschätzten Verbrauch. Unter einem BMI von 20 setzt GainPlate kein größeres Minus beim Essen, darum liegt es jetzt an dieser Grenze.";
 "p9.notice.handCapped" = "Dein selbst gesetztes Tagesziel lag weiter unter deinem geschätzten Verbrauch, als GainPlate beim Abnehmen erlaubt. Darum hat GainPlate es auf diese Grenze angehoben.";
 "p9.notice.handProtected" = "Dein selbst gesetztes Tagesziel lag unter deinem geschätzten Verbrauch. Wegen deiner Angaben beim Start liegt es jetzt bei deinem Verbrauch. Besprich Änderungen bitte mit deiner Ärztin, deinem Arzt oder deinem Behandlungsteam.";

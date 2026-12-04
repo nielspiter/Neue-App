@@ -206,6 +206,8 @@ enum EffectProtection {
         let kg: Double = currentKg > 0 ? currentKg : plan.startWeight
         let floor: Double = lowestKcal(plan: plan, currentKg: kg)
         if Protection(plan: plan).isActive { return max(maintenanceKcal, floor) }
+        // Prüfer 4.12.2026: unter BMI 18,5 (WHO Untergewicht) kein Defizit in keinem Ziel, also auch kein Spielraum.
+        if GainPlan.bmi(weight: kg, heightCm: plan.heightCm) < LoseRules.minBMI { return max(maintenanceKcal, floor) }
         var wanted: Double = leewayKcal(maintenanceKcal: maintenanceKcal)
         if allowsHandDeficit(plan: plan, currentKg: kg, healthAnswer: healthAnswer, released: released) {
             let pace: Double = LoseRules.maxPace(weight: kg, heightCm: plan.heightCm)
@@ -242,10 +244,10 @@ enum EffectProtection {
         let reason: SafetyNotice.Reason
         if Protection(plan: plan).isActive {
             reason = .handProtected
-        } else if !released {
-            reason = .handLeeway
         } else if bmi < LoseRules.minBMI {
             reason = .handEnded
+        } else if !released {
+            reason = .handLeeway
         } else if bmi < LoseRules.startMinBMI {
             reason = .handNotAllowed
         } else if !allowsHandDeficit(plan: plan, currentKg: currentKg, healthAnswer: healthAnswer, released: released) {
