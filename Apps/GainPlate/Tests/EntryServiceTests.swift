@@ -4,6 +4,7 @@ import PhotoCore
 @testable import GainPlate
 
 /// Schreibzugriffe über `EntryService`: Eintragen, Löschen und die Abläufe, die vorher in den Ansichten standen.
+@MainActor
 final class EntryServiceTests: XCTestCase {
     private var containers: [ModelContainer] = []
 
