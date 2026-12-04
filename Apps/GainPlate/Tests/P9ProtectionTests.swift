@@ -106,9 +106,8 @@ final class P9ProtectionTests: XCTestCase {
         XCTAssertFalse(EffectProtection.brakes(plan: defining, perWeek: -0.2, spanDays: 21, currentKg: 70))
     }
 
-    /// Abnehmen ist nur im DEBUG-Weg wählbar (`LoseRules.released` bleibt aus); die Regeln gelten trotzdem gleich.
+    /// Abnehmen: dieselben Regeln nach Wirkung, egal ob `LoseRules.released` an oder aus ist.
     func testLoseGoalProtectedByEffect() throws {
-        XCTAssertFalse(LoseRules.released)
         let plan = GainPlan.make(from: answers("lose", weight: 90, target: 80))
         XCTAssertTrue(plan.isLosing)
         assertSameRulesByEffect(plan)
@@ -692,7 +691,6 @@ final class P9ProtectionTests: XCTestCase {
     /// 2) Abnehmen nicht freigegeben: Der Regler geht nie tiefer als Verbrauch × 0,9 (und nie unter die Untergrenze),
     /// ohne Gesundheitsfrage; ein ruhiger Satz nennt den Grund.
     func testStepperStopsAt10PercentWhileLosingIsNotReleased() throws {
-        XCTAssertFalse(LoseRules.released)
         for (goal, kg) in [("gain", 80.0), ("maintain", 80.0), ("maintain", 64.0)] {
             let base = GainPlan.make(from: answers(goal, weight: kg, target: goal == "gain" ? kg + 8 : nil))
             let erhalt = GoalModes.maintenanceKcal(plan: base, currentKg: kg)

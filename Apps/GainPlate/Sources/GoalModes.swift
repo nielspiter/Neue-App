@@ -96,8 +96,10 @@ enum LoseRules {
         #endif
         return released
     }
-    /// Freigabe für alle: erst nach Zustimmung von Prüfer und Inhaber auf `true`.
-    static let released = false
+    /// Freigabe für alle. Der einzige Schalter für Abnehmen (Prüfer-Auflage e): `false` dreht alles zurück.
+    /// Seit 4.12.2026 an für Bau und Test (Inhaber 4.12. 10:59/11:01 UTC, Prüfer 4.12. 11:03 UTC): wählbar, nicht beworben,
+    /// ab 18. Vor dem Einreichen braucht es das ausdrückliche Ja des Inhabers (Fragebogen, Durchlauf 6).
+    static let released = true
     static let minBMI = 18.5
     /// Beginnen erst ab diesem BMI (Prüfer 3.12.2026, Auflage 4); darunter wird Halten angeboten.
     static let startMinBMI = 20.0
