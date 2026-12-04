@@ -203,9 +203,8 @@ struct ProgressPhotosCard: View {
             return
         }
         saveFailed = false
-        context.insert(ProgressPhoto(date: .now, fileName: name, angle: angle))
         chosenAngle = angle
-        try? context.save()
+        EntryService(context: context).addProgressPhoto(fileName: name, angle: angle)
         Haptics.success()
     }
 }
@@ -227,7 +226,7 @@ private struct PhotoDetail: View {
                 }
                 Picker(T("p6.photos.angle"), selection: Binding(get: { photo.photoAngle }, set: { value in
                     photo.photoAngle = value
-                    try? context.save()
+                    EntryService(context: context).save()
                 })) {
                     ForEach(ProgressPhotoAngle.allCases) { option in
                         Text(option.title).tag(option)
@@ -249,8 +248,7 @@ private struct PhotoDetail: View {
             .confirmationDialog(T("photos.delete.ask"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("photos.delete"), role: .destructive) {
                     files.remove(photo.fileName)
-                    context.delete(photo)
-                    try? context.save()
+                    EntryService(context: context).removeAndSave(photo)
                     dismiss()
                 }
             }

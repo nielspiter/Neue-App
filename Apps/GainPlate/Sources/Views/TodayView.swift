@@ -485,7 +485,7 @@ struct TodayView: View {
                         }
                         favoriteButton(for: meal, favorites: favorites, in: context)
                         Button(role: .destructive) {
-                            context.delete(meal)
+                            EntryService(context: context).removeMealWithoutSave(meal)
                         } label: {
                             Label(T("common.delete"), systemImage: "trash")
                         }
@@ -554,8 +554,7 @@ extension View {
     @MainActor
     func repeatMeal(_ meal: Meal, in context: ModelContext) {
         // Herkunft, Spanne und Bestätigung wandern mit (`Meal.repeated`): eine wiederholte Schätzung bleibt eine Schätzung.
-        context.insert(meal.repeated())
-        try? context.save()
+        EntryService(context: context).repeatMeal(meal)
         Haptics.success()
     }
 }

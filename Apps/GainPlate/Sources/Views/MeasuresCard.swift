@@ -185,14 +185,12 @@ struct MeasureDetailView: View {
     /// Wischen löscht den Wert dieser Stelle an dem Tag (die übrigen Stellen der Messung bleiben).
     private func delete(_ offsets: IndexSet) {
         let reversed = Array(series.reversed())
+        let service = EntryService(context: context)
         for index in offsets {
             let date = reversed[index].date
-            for measure in measures where measure.date == date {
-                measure.set(part, 0)
-                if measure.allValues.isEmpty { context.delete(measure) }
-            }
+            service.clearMeasure(part: part, on: date, in: measures)
         }
-        try? context.save()
+        service.save()
     }
 }
 
@@ -309,8 +307,7 @@ struct MeasureEntrySheet: View {
         for part in visible {
             entry.set(part, clean(values[part]))
         }
-        context.insert(entry)
-        try? context.save()
+        EntryService(context: context).addMeasure(entry)
         Haptics.success()
         dismiss()
     }

@@ -193,8 +193,7 @@ struct WeightEntrySheet: View {
         guard shot != "c-edit" else { return }
         let all: [WeightEntry] = (try? context.fetch(FetchDescriptor<WeightEntry>())) ?? []
         if !all.contains(where: { abs($0.date.timeIntervalSince(target)) < 1 }) {
-            context.insert(WeightEntry(date: target, kg: TaskShots.weighKg))
-            try? context.save()
+            EntryService(context: context).addWeight(date: target, kg: TaskShots.weighKg)
         }
         savedDate = target
         if shot == "c-basis" || shot == "c-outside" { showBasis = true }
@@ -259,13 +258,7 @@ struct WeightEntrySheet: View {
                 Button(T("common.save")) {
                     let value = (kg * 10).rounded() / 10
                     let stored: Date = date
-                    if let entry {
-                        entry.kg = value
-                        entry.date = stored
-                    } else {
-                        context.insert(WeightEntry(date: stored, kg: value))
-                    }
-                    try? context.save()
+                    EntryService(context: context).saveWeight(existing: entry, date: stored, kg: value)
                     Haptics.success()
                     Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
                     withAnimation(.snappy) { savedDate = stored }
@@ -273,8 +266,7 @@ struct WeightEntrySheet: View {
                 .buttonStyle(.primary)
                 if let entry {
                     Button(T("common.delete"), role: .destructive) {
-                        context.delete(entry)
-                        try? context.save()
+                        EntryService(context: context).removeAndSave(entry)
                         Haptics.success()
                         dismiss()
                     }
