@@ -7,7 +7,7 @@ auf dem Sammelzweig. Status und Bericht schreibt der zweite Zugang direkt hier h
 Status „wartet“ heißt: noch nicht abholen. Erste Runde = Probelauf der Steuerung: nur neue Dateien, kein Code, damit nichts mit den laufenden Strängen von
 Zugang 1 kollidiert (die Wiederwert- und Zutatenklar-Stränge ändern `Apps/<Name>/` und `SOLL.md` weiter selbst).
 
-## A-2026-12-04-0 | alle Apps | offen
+## A-2026-12-04-0 | alle Apps | in Arbeit (Zugang 2, 2026-12-04)
 Aufgabe: Schlussprüfung des Handbuchs als Neuer. Lies nur, was im Bauplan steht: `docs/BAUHANDBUCH.md`,
 `docs/ERFAHRUNG.md`, `docs/UEBERGABE.md`, `docs/LEHREN.md`, `docs/MESSLATTE.md`, `docs/PORTFOLIO.md` (alle auf cznay1)
 und den Sammelzweig. Beantworte schriftlich: (1) Was würde ein Neuer an seinem ersten Tag falsch machen? (2) Welche
