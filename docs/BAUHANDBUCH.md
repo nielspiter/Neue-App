@@ -408,3 +408,10 @@ Projekts (Schätzung); gemessene Zeiten werden hier nachgetragen, sobald drei Ap
 | 2026-12-04 | Meldung Zutatenklar | Schritte 4, 5, 6: Weg ohne KI, „Herkunft unbekannt“, Rezept-Voreinstellungen fürs Design, drei Fallen |
 | 2026-12-04 | Dauer-Vorgabe des Inhabers | Fassung 0.2: Eintragsregel, App-Arten, Schritte im Detail, Register der Befunde |
 | 2026-12-04 | GainPlate im Bau | Fassung 0.1 aus `docs/LEHREN.md`, `docs/SCHLEIFE.md` und dem Portfolio-Plan |
+
+### Befunde Modellwahl vom 4.12.2026 (Quelle: docs/RUNDEN.md)
+
+- Die billigste Stufe (Gemini Flash-Lite) reicht nur für leichte Erkennung. Bei „Ist das Kleidung und welche?“ fiel sie durch (4 von 20 nicht erkannt, Streuung bis 73 %, Lauf 47330053924).
+- Vorschau-Modelle nie als Hauptmodell: Gemini 3 Flash (Vorschau) wies 105 von 120 Anfragen mit „Dienst überlastet“ ab (Lauf 47330662361). Nur mit fester Reserve einsetzen.
+- Anleitungen für den Inhaber: jeder Schritt mit antippbarem Link zur genauen Zielseite und Minutenangabe; nie nur den Namen einer Seite nennen (Inhaber 4.12.).
+- Durchlauf: nur zeigen, was der Inhaber noch selbst tun oder entscheiden muss; alles Abgeleitete als Zeile unter „Schon erledigt“ (Inhaber 4.12. 12:34 UTC).

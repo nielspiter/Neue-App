@@ -702,3 +702,9 @@ Anlass: Inhaber am 3.12. 19:50 UTC: viel mehr Apps viel schneller, um das Gesch�
 - Zeit: CI auf rszyxa 8 bis 9 Minuten je Lauf, Bildschirmfotos 17 Minuten, zwei Läufe durch Folge-Push abgebrochen,
   kein Engpass. Kosten: Gemini-Lauf 47330662361 läuft noch; Astra heute 0,33 $ (Läufe 31 bis 36).
 - Stände der App-Stränge kamen heute laufend über den Koordinator; keine eigene Abfrage in dieser Runde.
+
+### 4.12.2026 12:50 UTC: Gemini-Lauf ohne Ergebnis, Durchlauf 8
+
+- Gemini 3 Flash (Vorschau), Lauf 47330662361, Teller 40×3, Denk-Grenze niedrig: 105 von 120 Antworten fehlen (Google meldet HTTP 503, Dienst überlastet), 15 Antworten, 55,7 s je Foto, 0,06 €. Kein gültiger Vergleich. Entscheidung nach der Regel „Schluss mit Modellvergleichen“: Aufgabentyp „Menge schätzen“ bleibt beim heutigen Modell (Terra), kein weiterer bezahlter Lauf ohne Anlass. Lehre: Vorschau-Modelle sind als Hauptmodell ungeeignet, weil der Dienst Anfragen abweist.
+- Wiederwert, Lauf 47330053924 (ca. 0,10 €): Gemini Flash-Lite zu schwach (4 Kleidungsstücke nicht erkannt, 1 falsch, Lampe als Mode, Streuung bis 73 %). Typ „Erkennen und Einordnen“ bleibt beim heutigen Modell.
+- Durchlauf 8 (bogen/aktuell v49, Seite Fassung 14): nur noch 4 Erledigungen des Inhabers (GitHub für Studierende, ELSTER, 100 € Reserve, Cal-AI-Video). Preise nach Inhaber-Regel, Filmwoche, MacBook, Tester-Weg, Modellwahl als eigene Entscheidungen in „Schon erledigt“, Einspruch bis 11.12. Sofort-Antworten in den Karten bekommen jetzt die echten Adressen, Links sind antippbar, Minuten je Schritt.
