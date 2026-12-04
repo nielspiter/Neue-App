@@ -1,0 +1,77 @@
+# Verordnung zur Ausführung des Bayerischen Fischereigesetzes (AVBayFiG), Anlage (zu den §§ 11, 14, 22, 27 und 32): Schonzeiten, Schonmaße und räumlicher Geltungsbereich
+# URL: https://www.gesetze-bayern.de/Content/Document/BayAVFiG-ANL_1
+# Abrufdatum: 04.12.2026
+# Fassung laut Seite: Fassung der Bekanntmachung vom 10.05.2004 (GVBl. S. 177, 270), BayRS 793-3-L; Text gilt ab 01.06.2025
+# Legende Gebiet: D = Donau, E = Elbe, R = Rhein, W = Weser
+# HINWEIS ZUR GENAUIGKEIT: Die Seite wurde über den Abruf-Dienst der Arbeitsumgebung (WebFetch) gelesen, der Zitate begrenzt und Tabellen in eigenen Worten neu aufbaut. Der Auszug ist daher eine Zeile-für-Zeile-Wiedergabe des amtlichen Textes (Zahlen und Daten wie im Text), aber NICHT zeichengenau. Vor der Freigabe einmal von Hand gegen die amtliche Seite (URL oben) gegenlesen.
+# Spalten: Art | Schonzeit | Schonmaß (cm) | Geltungsbereich
+Bachneunauge, Lampetra planeri | ganzjährig | – | D/E/R/W
+Donau-Neunauge, Eudontomyzon vladykovi | ganzjährig | – | D
+Flussneunauge, Lampetra fluviatilis | ganzjährig | – | E/R/W
+Meerneunauge, Petromyzon marinus | ganzjährig | – | E/R/W
+Ammersee-Kaulbarsch, Gymnocephalus ambriaelacus | ganzjährig | – | D
+Ammersee-Kilch, Coregonus bavaricus | ganzjährig | – | D
+Atlantischer Lachs, Salmo salar | ganzjährig | – | E/R/W
+Atlantischer Stör, Acipenser sturio | ganzjährig | – | D/E/R/W
+Balkan-Goldsteinbeißer, Sabanejewia balcanica | ganzjährig | – | D
+Bitterling, Rhodeus amarus | ganzjährig | – | D/E/R/W
+Bodensee-Kilch, Coregonus gutturosus | ganzjährig | – | R
+Donau-Kaulbarsch, Gymnocephalus baloni | ganzjährig | – | D
+Donau-Steinbeißer, Cobitis elongatoides | ganzjährig | – | D
+Donau-Stromgründling, Romanogobio vladykovi | ganzjährig | – | D
+Europäischer Schlammpeitzger, Misgurnus fossilis | ganzjährig | – | D/E/R/W
+Frauennerfling, Rutilus virgo | ganzjährig | – | D
+Karausche, Carassius carassius | ganzjährig | – | D/E/R/W
+Maifisch, Alosa alosa | ganzjährig | – | E/R/W
+Meerforelle, Salmo trutta forma trutta | ganzjährig | – | E/R/W
+Neunstachliger Stichling, Pungitius pungitius | ganzjährig | – | E/R/W
+Nordseeschnäpel, Coregonus oxyrinchus | ganzjährig | – | E/R/W
+Perlfisch, Rutilus meidingeri | ganzjährig | – | D
+Schneider, Alburnoides bipunctatus | ganzjährig | – | D/E/R/W
+Schrätzer, Gymnocephalus schraetser | ganzjährig | – | D
+Steinbeißer, Cobitis taenia | ganzjährig | – | D/E/R/W
+Steingressling, Romanogobio uranoscopus | ganzjährig | – | D
+Sterlet, Acipenser ruthenus | ganzjährig | – | D
+Streber, Zingel streber | ganzjährig | – | D
+Strömer, Telestes souffia | ganzjährig | – | D/R
+Ziege, Pelecus cultratus | ganzjährig | – | D
+Zingel, Zingel zingel | ganzjährig | – | D
+Zobel, Ballerus sapa | ganzjährig | – | D
+Zope, Ballerus ballerus | ganzjährig | – | D
+Aal, Anguilla anguilla | 1. Oktober bis 31. Dezember | 50 | E/R/W
+Äsche, Thymallus thymallus | 1. Januar bis 30. April | 35 | D/E/R/W
+Bachforelle, Salmo trutta forma fario | 1. Oktober bis 15. März | 26 | D/E/R/W
+Barbe, Barbus barbus | 1. Mai bis 30. Juni | 40 | D/E/R/W
+Elritze, Phoxinus phoxinus | 1. Mai bis 30. Juni | – | D/E/R/W
+Hasel, Leuciscus leuciscus | 1. März bis 30. April | – | D/E/R/W
+Hecht, Esox lucius | 15. Februar bis 30. April | 50 | D/E/R/W
+Huchen, Hucho hucho | 15. Februar bis 30. Juni | 90 | D
+Karpfen, Cyprinus carpio | – | 35 | D/E/R/W
+Koppe, Cottus gobio | 1. Februar bis 30. April | – | D/E/R/W
+Mairenke, Alburnus mento | 1. Mai bis 30. Juni | – | D
+Nase, Chondrostoma nasus | 1. März bis 30. April | 30 | D/E/R/W
+Nerfling, Leuciscus idus | 1. März bis 30. April | 30 | D/E/R/W
+Regenbogenforelle, Oncorhynchus mykiss | 15. Dezember bis 15. März | 26 | D/E/R/W
+Renken/Felchen, Coregonus spp. | 15. Oktober bis 31. Dezember | 30 | D/E/R/W
+Rutte/Quappe/Trüsche, Lota lota | – | 40 | D/E/R/W
+Schied/Rapfen, Leuciscus aspius | 1. März bis 30. April | 40 | D/E/R/W
+Schleie, Tinca tinca | 1. Mai bis 30. Juni | 26 | D/E/R/W
+Seeforelle, Salmo trutta forma lacustris | 1. Oktober bis 15. März | 60 | D/R
+Seesaiblinge, Salvelinus spp. | 1. Oktober bis 31. Dezember | 30 | D
+Zander, Sander lucioperca | 15. Februar bis 30. April | 50 | D/E/R/W
+Aitel/Döbel, Squalius cephalus | – | – | D/E/R/W
+Bachsaibling, Salvelinus fontinalis | – | – | D/E/R/W
+Bachschmerle, Barbatula barbatula | – | – | D/E/R/W
+Brachse, Abramis brama | – | – | D/E/R/W
+Dreistachliger Stichling, Gasterosteus aculeatus | – | – | E/R/W
+Flussbarsch, Perca fluviatilis | – | – | D/E/R/W
+Giebel, Carassius gibelio | – | – | D/E/R/W
+Gründling, Gobio gobio | – | – | D/E/R/W
+Güster, Blicca bjoerkna | – | – | D/E/R/W
+Kaulbarsch, Gymnocephalus cernua | – | – | D/E/R/W
+Laube, Alburnus alburnus | – | – | D/E/R/W
+Moderlieschen, Leucaspius delineatus | – | – | E/R/W
+Rotauge, Rutilus rutilus | – | – | D/E/R/W
+Rotfeder, Scardinius erythrophthalmus | – | – | D/E/R/W
+Wels, Silurus glanis | – | – | D/E/R/W
+Zährte/Seerüssling, Vimba vimba | – | – | D/E/R/W

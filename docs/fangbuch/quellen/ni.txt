@@ -1,0 +1,49 @@
+# Verordnung über die Fischerei in Binnengewässern (Binnenfischereiordnung, BiFischO,NI), §§ 2, 3 und 4
+# URLs: § 2 https://voris.wolterskluwer-online.de/browse/document/8be21ce0-c8d3-32de-8d94-59fc21d75802
+#       § 3 https://voris.wolterskluwer-online.de/browse/document/db693e01-4da5-38ff-9458-2cba54901305
+#       § 4 https://voris.wolterskluwer-online.de/browse/document/39883974-d4e3-3345-a1b0-a5ed6251d87b
+#       Inhaltsseite (in Rules.swift als sourceURL): https://voris.wolterskluwer-online.de/browse/document/751daf31-eede-3fb0-a0fe-25e309897a50
+# Abrufdatum: 04.12.2026
+# Fassung laut Seite: Fassung ab 01.08.1989 (aktuelle Fassung) bzw. ab 01.01.2006; Verordnung vom 06.07.1989, zuletzt geändert durch Artikel 5 der Verordnung vom 22.12.2005 (Nds. GVBl. S. 475)
+# HINWEIS ZUR GENAUIGKEIT: Die Seite wurde über den Abruf-Dienst der Arbeitsumgebung (WebFetch) gelesen, der Zitate begrenzt und Tabellen in eigenen Worten neu aufbaut. Der Auszug ist daher eine Zeile-für-Zeile-Wiedergabe des amtlichen Textes (Zahlen und Daten wie im Text), aber NICHT zeichengenau. Vor der Freigabe einmal von Hand gegen die amtliche Seite (URL oben) gegenlesen.
+# § 2 Abs. 1: Fangverbot (ganzjährig) für die folgenden Arten. Abs. 2: Fang von Lachs, Meerforelle, Nase, Rapfen und Stör ist in Gewässern zulässig, in die die Art als Besatz eingebracht wurde (Anzeige beim Fischereikundlichen Dienst).
+# Spalten § 2: Art | Fangverbot (ganzjährig) | Ausnahme
+§ 2 Bachneunauge | Fangverbot ganzjährig | keine
+§ 2 Bachschmerle | Fangverbot ganzjährig | keine
+§ 2 Bitterling | Fangverbot ganzjährig | keine
+§ 2 Elritze | Fangverbot ganzjährig | keine
+§ 2 Flussneunauge | Fangverbot ganzjährig | keine
+§ 2 Groppe (Koppe, Mühlkoppe) | Fangverbot ganzjährig | keine
+§ 2 Lachs | Fangverbot ganzjährig | Besatzgewässer (Abs. 2)
+§ 2 Meerforelle | Fangverbot ganzjährig | Besatzgewässer (Abs. 2)
+§ 2 Meerneunauge | Fangverbot ganzjährig | keine
+§ 2 Nase | Fangverbot ganzjährig | Besatzgewässer (Abs. 2)
+§ 2 Rapfen | Fangverbot ganzjährig | Besatzgewässer (Abs. 2)
+§ 2 Schlammpeitzger | Fangverbot ganzjährig | keine
+§ 2 Steinbeißer | Fangverbot ganzjährig | keine
+§ 2 Stör | Fangverbot ganzjährig | Besatzgewässer (Abs. 2)
+# § 3 Mindestmaße. Spalten: Art | Mindestmaß (cm) | Hinweis. Messung (Abs. 3): Kopfspitze bis äußerstes Ende der Schwanzflosse.
+§ 3 Aal | 35 | In den Landkreisen Leer, Aurich, Friesland, Wittmund, Ammerland, Wesermarsch, Cuxhaven und Stade sowie in Emden und Wilhelmshaven 28 (Abs. 2)
+§ 3 Äsche | 30 | –
+§ 3 Bachforelle | 25 | –
+§ 3 Barbe | 35 | –
+§ 3 Hecht | 40 | –
+§ 3 Lachs | 50 | nur soweit der Fang nach § 2 Abs. 2 zulässig ist
+§ 3 Meerforelle | 40 | nur soweit der Fang nach § 2 Abs. 2 zulässig ist
+§ 3 Nase | 25 | nur soweit der Fang nach § 2 Abs. 2 zulässig ist
+§ 3 Quappe | 35 | –
+§ 3 Rapfen | 40 | nur soweit der Fang nach § 2 Abs. 2 zulässig ist
+§ 3 Stör | 100 | nur soweit der Fang nach § 2 Abs. 2 zulässig ist
+§ 3 Regenbogenforelle | 25 | –
+§ 3 Wels | 50 | –
+§ 3 Zander | 35 | –
+§ 3 Flusskrebs (Edelkrebs) | 11 | –
+# § 4 Schonzeiten (Abs. 1). Spalten: Art | Schonzeit
+§ 4 Äsche | 1. März bis 15. Mai
+§ 4 Bachforelle | 15. Oktober bis 15. Februar
+§ 4 Hecht | 1. Februar bis 15. April
+§ 4 Lachs | 15. Oktober bis 15. März
+§ 4 Meerforelle | 15. Oktober bis 15. Februar
+§ 4 Stör | 1. Januar bis 31. Juli
+§ 4 Zander | 15. März bis 30. April
+§ 4 Flusskrebs (Edelkrebs) | 1. November bis 30. Juni

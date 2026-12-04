@@ -1,0 +1,60 @@
+{
+  "_hinweis": "Je Region: App-Art-ID (FishSpecies) -> Suchbegriffe, die in der ersten Spalte der Auszugszeile stehen (Wortanfang, Groß/Klein egal). Arten ohne Eintrag werden vom Werkzeug als NICHT ZUGEORDNET gemeldet.",
+  "by": {
+    "file": "by.txt",
+    "species": {
+      "eel": ["Aal"], "grayling": ["Äsche"], "brown_trout": ["Bachforelle"], "barbel": ["Barbe"],
+      "minnow": ["Elritze"], "dace": ["Hasel"], "pike": ["Hecht"], "huchen": ["Huchen"], "carp": ["Karpfen"],
+      "bullhead": ["Koppe"], "nase": ["Nase"], "ide": ["Nerfling"], "rainbow_trout": ["Regenbogenforelle"],
+      "whitefish": ["Renken"], "burbot": ["Rutte"], "asp": ["Rapfen"], "tench": ["Schleie"],
+      "lake_trout": ["Seeforelle"], "char": ["Seesaibling"], "zander": ["Zander"],
+      "salmon": ["Atlantischer Lachs"], "sea_trout": ["Meerforelle"], "sturgeon": ["Atlantischer Stör"],
+      "bitterling": ["Bitterling"], "crucian_carp": ["Karausche"],
+      "chub": ["Aitel"], "brook_trout": ["Bachsaibling"], "bream": ["Brachse"], "perch": ["Flussbarsch"],
+      "prussian_carp": ["Giebel"], "gudgeon": ["Gründling"], "white_bream": ["Güster"], "ruffe": ["Kaulbarsch"],
+      "bleak": ["Laube"], "roach": ["Rotauge"], "rudd": ["Rotfeder"], "catfish": ["Wels"], "vimba": ["Zährte"]
+    }
+  },
+  "bw": {
+    "file": "bw.txt",
+    "species": {
+      "sturgeon": ["Neunaugen"], "salmon": ["Neunaugen"], "sea_trout": ["Neunaugen"], "vimba": ["Neunaugen"],
+      "bitterling": ["Neunaugen"], "bullhead": ["Neunaugen"],
+      "lake_trout": ["Seeforelle"], "brown_trout": ["Bach-/Flussforelle"], "rainbow_trout": ["Regenbogenforelle"],
+      "huchen": ["Huchen"], "char": ["Seesaibling"], "brook_trout": ["Bachsaibling"], "grayling": ["Äsche"],
+      "whitefish": ["Felchen"], "pike": ["Hecht"], "zander": ["Zander"], "eel": ["Aal"], "burbot": ["Quappe"],
+      "carp": ["Karpfen"], "tench": ["Schleie"], "barbel": ["Barbe"], "asp": ["Rapfen"], "nase": ["Nase"], "ide": ["Aland"]
+    },
+    "wortsuche": ["sturgeon", "salmon", "sea_trout", "vimba", "bitterling", "bullhead"],
+    "wortsuche_hinweis": "Ganzjährig geschonte Arten stehen in BW in einer einzigen Sammelzeile; hier wird der Artname im ganzen Zeilentext gesucht (Stör, Lachs, Meerforelle, Zährte, Bitterling, Groppe)."
+  },
+  "he": {
+    "file": "he.txt",
+    "species": {
+      "salmon": ["Atlantischer Lachs"], "sturgeon": ["Atlantischer Stör"], "bitterling": ["Bitterling"], "minnow": ["Elritze"],
+      "crucian_carp": ["Karausche"], "bullhead": ["Koppe"], "burbot": ["Quappe"], "whitefish": ["Rheinfelchen"], "vimba": ["Zährte"],
+      "eel": ["Aal"], "grayling": ["Äsche"], "brown_trout": ["Atlantische Forelle"], "sea_trout": ["Atlantische Forelle"],
+      "lake_trout": ["Atlantische Forelle"], "barbel": ["Barbe"], "pike": ["Hecht"], "carp": ["Karpfen"], "nase": ["Nase"],
+      "rudd": ["Rotfeder"], "tench": ["Schleie"], "zander": ["Zander"]
+    }
+  },
+  "ni": {
+    "file": "ni.txt",
+    "ignoriere_praefix": "§ \\d+ ",
+    "species": {
+      "salmon": ["Lachs"], "sea_trout": ["Meerforelle"], "nase": ["Nase"], "asp": ["Rapfen"], "sturgeon": ["Stör"],
+      "bullhead": ["Groppe"], "minnow": ["Elritze"], "bitterling": ["Bitterling"], "pike": ["Hecht"], "zander": ["Zander"],
+      "eel": ["Aal"], "brown_trout": ["Bachforelle"], "rainbow_trout": ["Regenbogenforelle"], "grayling": ["Äsche"],
+      "barbel": ["Barbe"], "burbot": ["Quappe"], "catfish": ["Wels"]
+    }
+  },
+  "nw": {
+    "file": "nw.txt",
+    "species": {
+      "sturgeon": ["Stör"], "bullhead": ["Groppe"], "burbot": ["Quappe"], "minnow": ["Elritze"], "bitterling": ["Bitterling"],
+      "salmon": ["Lachs"], "sea_trout": ["Meerforelle"], "brown_trout": ["Bachforelle"], "lake_trout": ["Seeforelle"],
+      "char": ["Seesaibling"], "eel": ["Aal"], "grayling": ["Äsche"], "nase": ["Nase"], "zander": ["Zander"], "barbel": ["Barbe"],
+      "pike": ["Hecht"], "carp": ["Karpfen"], "ide": ["Aland"], "tench": ["Schleie"]
+    }
+  }
+}

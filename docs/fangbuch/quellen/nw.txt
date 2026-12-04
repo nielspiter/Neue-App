@@ -1,0 +1,35 @@
+# Verordnung zum Landesfischereigesetz (Landesfischereiverordnung - LFischVO), §§ 1 bis 3 (NRW)
+# URL: https://recht.nrw.de/lrgv/rechtsverordnung/03072026-landesfischereiverordnung-lfischvo/
+# Abrufdatum: 04.12.2026
+# Fassung laut Seite: vom 03.07.2026, gültig ab 03.07.2026
+# HINWEIS ZUR GENAUIGKEIT: Die Seite wurde über den Abruf-Dienst der Arbeitsumgebung (WebFetch) gelesen, der Zitate begrenzt und Tabellen in eigenen Worten neu aufbaut. Der Auszug ist daher eine Zeile-für-Zeile-Wiedergabe des amtlichen Textes (Zahlen und Daten wie im Text), aber NICHT zeichengenau. Vor der Freigabe einmal von Hand gegen die amtliche Seite (URL oben) gegenlesen.
+# § 3: Das Mindestmaß wird von der Kopfspitze bis zum Ende des längsten Teiles der Schwanzflosse gemessen.
+# Spalten: Art | Schonzeit | Mindestmaß (cm) | Hinweis
+Stör | ganzjährig | – | ganzjährig geschont (§ 1)
+Schneider | ganzjährig | – | ganzjährig geschont (§ 1)
+Maifisch | ganzjährig | – | ganzjährig geschont (§ 1)
+Finte | ganzjährig | – | ganzjährig geschont (§ 1)
+Steinbeißer | ganzjährig | – | ganzjährig geschont (§ 1)
+Nordseeschnäpel, Wandermaräne | ganzjährig | – | ganzjährig geschont (§ 1)
+Groppe, Koppe | ganzjährig | – | ganzjährig geschont (§ 1)
+Moderlieschen | ganzjährig | – | ganzjährig geschont (§ 1)
+Quappe | ganzjährig | – | ganzjährig geschont (§ 1)
+Schlammpeitzger | ganzjährig | – | ganzjährig geschont (§ 1)
+Schmerle | ganzjährig | – | ganzjährig geschont (§ 1)
+Elritze | ganzjährig | – | ganzjährig geschont (§ 1)
+Zwergstichling | ganzjährig | – | ganzjährig geschont (§ 1)
+Bitterling | ganzjährig | – | ganzjährig geschont (§ 1)
+Lachs | ganzjährig | – | ganzjährig geschont (§ 1)
+Meerforelle | ganzjährig | – | ganzjährig geschont (§ 1)
+Aal | 1. Oktober bis 1. März | 50 | Schonzeit nur im Rheinhauptstrom (ohne Nebengewässer)
+Äsche | 1. März bis 30. April | 30 | ganzjährig geschont nur in den per Verwaltungsvorschrift festgelegten Gewässerabschnitten (§ 1a)
+Barbe | 15. Mai bis 15. Juni | 35 | –
+Nase | 1. März bis 30. April | 30 | –
+Karpfen | – | 35 | –
+Hecht | 15. Februar bis 30. April | 45 | –
+Aland | – | 25 | –
+Bachforelle | 20. Oktober bis 15. März | 25 | –
+Seeforelle | 20. Oktober bis 15. März | 50 | –
+Seesaibling | 20. Oktober bis 15. März | 30 | –
+Zander | 1. April bis 31. Mai | 40 | –
+Schleie | – | 25 | –

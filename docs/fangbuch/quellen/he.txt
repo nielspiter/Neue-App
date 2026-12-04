@@ -1,0 +1,39 @@
+# Hessische Fischereiverordnung (HFischV) vom 14. April 2023, § 1 (ganzjährige Fang- und Entnahmeverbote) und § 2 (Schonzeiten und Entnahmemaße)
+# URL (abgerufen): https://rp-kassel.hessen.de/sites/rp-kassel.hessen.de/files/2023-04/HFischV_14.04.2023.pdf  (GVBl. Nr. 15 vom 28.04.2023, S. 317 ff.; die in Rules.swift genannte Seite rv.hessenrecht.hessen.de war für den Abruf gesperrt)
+# Abrufdatum: 04.12.2026
+# Fassung laut Seite: vom 14.04.2023, ausgegeben 28.04.2023; tritt am Tag nach der Verkündung in Kraft (29.04.2023) und mit Ablauf des 31.12.2030 außer Kraft
+# HINWEIS ZUR GENAUIGKEIT: Die Seite wurde über den Abruf-Dienst der Arbeitsumgebung (WebFetch) gelesen, der Zitate begrenzt und Tabellen in eigenen Worten neu aufbaut. Der Auszug ist daher eine Zeile-für-Zeile-Wiedergabe des amtlichen Textes (Zahlen und Daten wie im Text), aber NICHT zeichengenau. Vor der Freigabe einmal von Hand gegen die amtliche Seite (URL oben) gegenlesen.
+# § 2 Abs. 1: Entnahmemaß von der Kopfspitze bis zum Ende der Schwanzflosse. Spalten: Art | Schonzeit | Untere Grenze (cm) | Obere Grenze (cm) | Fangverbot
+Aal | 15.9.–1.3. | 50 | 70 | Nein
+Äsche | 1.3.–15.5. | 30 | 45 | Nein
+Atlantische Forelle (Bach-, Meer-, Seeforellen) | 1.10.–31.3. | 25 | 60 | Nein
+Barbe | 1.5.–30.6. | 40 | 60 | Nein
+Hecht | 1.2.–15.4. | 50 | 90 | Nein
+Karpfen (Wildform) | 15.3.–31.5. | 45 | 60 | Nein
+Moderlieschen | 1.5.–30.6. | – | – | Nein
+Nase | 15.3.–30.4. | 25 | 40 | Nein
+Rotfeder | 15.3.–31.5. | 20 | 30 | Nein
+Schleie | 1.5.–30.6. | 25 | 45 | Nein
+Zander | – | 50 | – | Nein
+# § 1: ganzjähriger Fang- und Entnahmeverbot (keine Schonzeit, kein Maß). Spalten wie oben
+Atlantischer Lachs | – | – | – | Ja, ganzjährig
+Atlantischer Stör | – | – | – | Ja, ganzjährig
+Bitterling | – | – | – | Ja, ganzjährig
+Elritze | – | – | – | Ja, ganzjährig
+Flunder | – | – | – | Ja, ganzjährig
+Karausche | – | – | – | Ja, ganzjährig
+Koppe (Groppe), alle heimischen Arten | – | – | – | Ja, ganzjährig
+Maifisch | – | – | – | Ja, ganzjährig
+Quappe | – | – | – | Ja, ganzjährig
+Rheinfelchen | – | – | – | Ja, ganzjährig
+Schlammpeitzger | – | – | – | Ja, ganzjährig
+Schneider | – | – | – | Ja, ganzjährig
+Steinbeißer (einschl. natürlicher Hybriden) | – | – | – | Ja, ganzjährig
+Strömer | – | – | – | Ja, ganzjährig
+Zährte | – | – | – | Ja, ganzjährig
+Zwergstichling | – | – | – | Ja, ganzjährig
+Bachneunauge | – | – | – | Ja, ganzjährig
+Flussneunauge | – | – | – | Ja, ganzjährig
+Meerneunauge | – | – | – | Ja, ganzjährig
+Edelkrebs | – | – | – | Ja, ganzjährig
+Steinkrebs | – | – | – | Ja, ganzjährig

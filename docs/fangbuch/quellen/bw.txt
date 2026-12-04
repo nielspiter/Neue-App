@@ -1,0 +1,31 @@
+# Verordnung des Ministeriums Ländlicher Raum zur Durchführung des Fischereigesetzes für Baden-Württemberg (Landesfischereiverordnung - LFischVO), § 1 Schonzeiten und Mindestmaße
+# URL (abgerufen): https://rp.baden-wuerttemberg.de/fileadmin/RP-Internet/Themenportal/Landwirtschaft_und_Fischerei/Fischerei/Documents/LFischVO_Stand_2022.pdf  (Regierungspräsidium; die in Rules.swift genannte Seite landesrecht-bw.de war für den Abruf gesperrt, robots.txt)
+# Abrufdatum: 04.12.2026
+# Fassung laut Seite: ausgefertigt 03.04.1998, GBl. 1998, 252; Gesamtfassung zum 18.02.2022; letzte Änderung §§ 1, 3, 15, 16 und Anlage durch Verordnung vom 18.01.2022 (GBl. S. 50); gültig ab 04.02.2022 (laut Kopf der Landesrecht-Fassung)
+# HINWEIS ZUR GENAUIGKEIT: Die Seite wurde über den Abruf-Dienst der Arbeitsumgebung (WebFetch) gelesen, der Zitate begrenzt und Tabellen in eigenen Worten neu aufbaut. Der Auszug ist daher eine Zeile-für-Zeile-Wiedergabe des amtlichen Textes (Zahlen und Daten wie im Text), aber NICHT zeichengenau. Vor der Freigabe einmal von Hand gegen die amtliche Seite (URL oben) gegenlesen.
+# Spalten: Art | Schonzeit | Mindestmaß (cm) | Gewässer
+Seeforelle | 1.10.–28.2. | 50 | –
+Bach-/Flussforelle | 1.10.–28.2. | 35 | Hochrhein
+Bach-/Flussforelle | 1.10.–28.2. | 20 | Fließgewässer oberhalb 800 m ü. NN
+Bach-/Flussforelle | 1.10.–28.2. | 25 | im Übrigen
+Regenbogenforelle | 1.10.–28.2. | kein | –
+Huchen | 1.2.–31.5. | 70 | nur Donau und ihr Gewässersystem
+Seesaibling | 1.10.–28.2. | 25 | –
+Bachsaibling | 1.10.–28.2. | kein | –
+Äsche | 1.2.–30.4. | 30 | –
+Felchen (Coregonus) | 15.10.–10.1. | 30 | –
+Hecht | 15.2.–15.5. | 50 | –
+Zander | 1.4.–15.5. | 45 | –
+Hecht und Zander | 1.2.–30.4. | 50 | Main
+Aal | 15.9.–1.3. | 50 | nur Rhein und sein Gewässersystem
+Quappe/Trüsche | 1.11.–28.2. | 30 | –
+Karpfen | keine | 35 | –
+Schleie | 15.5.–30.6. | 25 | –
+Barbe | 1.5.–15.6. | 40 | –
+Rapfen | 1.3.–31.5. | 40 | nur Donau und ihr Gewässersystem
+Nase | 15.3.–31.5. | 35 | –
+Aland | 1.4.–31.5. | 25 | –
+Edelkrebs, Weibchen | 1.10.–10.7. | 12 | –
+Edelkrebs, Männchen | 1.10.–31.12. | 12 | –
+# § 1 Abs. 2: ganzjährig geschont
+Neunaugen, Atlantischer Stör, Lachs, Meerforelle, Wandermaräne (Nordseeschnäpel), Maifisch, Finte, Frauennerfling, Strömer, Schneider, Zährte, Bitterling, Schlammpeitzger, Steinbeißer, Schrätzer, Streber, Zingel, Groppe, Dohlenkrebs, Steinkrebs, Flussperl-, Fluss- und Teichmuscheln | ganzjährig | – | –
