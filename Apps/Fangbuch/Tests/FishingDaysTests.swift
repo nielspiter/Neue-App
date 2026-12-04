@@ -26,7 +26,9 @@ final class FishingDaysTests: XCTestCase {
     }
 
     func testSuccessRateCountsBlankDaysAndEachDayOnce() throws {
-        let context = try container().mainContext
+        // Behälter festhalten: sonst wird er sofort freigegeben und der Kontext stürzt ab.
+        let store = try container()
+        let context = store.mainContext
         let base = try demo()
         let catches = [
             Catch(analysis: base, species: .pike, name: "Hecht", region: .by, lengthCm: 60, measured: true, bait: .wobbler,
@@ -101,7 +103,9 @@ final class FishingDaysTests: XCTestCase {
     }
 
     func testDeleteAllRemovesEveryStoredKind() throws {
-        let context = try container().mainContext
+        // Behälter festhalten: sonst wird er sofort freigegeben und der Kontext stürzt ab.
+        let store = try container()
+        let context = store.mainContext
         let base = try demo()
         context.insert(Catch(analysis: base, species: .pike, name: "Hecht", region: .by, lengthCm: 60, measured: true, bait: .wobbler,
                              water: "Ammersee", released: true, photo: nil))
