@@ -48,7 +48,7 @@ struct ShippingSection: View {
                 if suggestion != .unset {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(T("parcel.suggestion", suggestion.title))
-                            .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
                         TextButton(T("parcel.suggestion.take"), strong: false) {
@@ -57,7 +57,7 @@ struct ShippingSection: View {
                         }
                     }
                 } else {
-                    Text(T("parcel.unset.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    Text(T("parcel.unset.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -82,11 +82,11 @@ struct ShippingNotes: View {
         let plan = Selling.shippingPlan(selection, platform: platform)
         VStack(alignment: .leading, spacing: 8) {
             if let note = Selling.shippingNote(plan, platform: platform) {
-                Text(note).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(note).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if plan.postage != nil, let hermes = Selling.hermesNote(for: selection.size) {
-                Text(hermes).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(hermes).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

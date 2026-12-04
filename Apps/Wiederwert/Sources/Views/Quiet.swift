@@ -69,7 +69,7 @@ struct QuietRowLabel: View {
             Spacer(minLength: 0)
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.quietText)
                 .accessibilityHidden(true)
         }
         .foregroundStyle(theme.accent)

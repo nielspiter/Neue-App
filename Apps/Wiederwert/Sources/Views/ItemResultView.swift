@@ -165,8 +165,8 @@ struct ItemResultView: View {
                 .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
             Text(T("result.none.title")).font(theme.heading(.largeTitle)).multilineTextAlignment(.center)
             Text(analysis.note.isEmpty ? T("result.none.body") : analysis.note)
-                .font(theme.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Text(T("result.none.free")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                .font(theme.font(.body)).foregroundStyle(Color.quietText).multilineTextAlignment(.center)
+            Text(T("result.none.free")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 .multilineTextAlignment(.center)
             Spacer()
             Button(T("result.none.retake"), action: onRetake).buttonStyle(.primary)
@@ -182,7 +182,7 @@ struct ItemResultView: View {
                 header
                 if let template {
                     Label(template.note, systemImage: "plus.square.on.square")
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if handedOver { openPlatformCard }
@@ -229,14 +229,14 @@ struct ItemResultView: View {
                 if analysis.closeUp == true {
                     Button(action: onRetake) {
                         HStack(spacing: 12) {
-                            Image(systemName: "viewfinder").font(.title3).foregroundStyle(.orange)
+                            Image(systemName: "viewfinder").font(.title3).foregroundStyle(.orange).accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(T("result.closeUp.title")).font(theme.font(.body, weight: .semibold))
-                                Text(T("result.closeUp.body")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                                Text(T("result.closeUp.body")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer(minLength: 0)
-                            Image(systemName: "camera.fill").font(.footnote.weight(.bold)).foregroundStyle(theme.accent)
+                            Image(systemName: "camera.fill").font(.footnote.weight(.bold)).foregroundStyle(theme.accent).accessibilityHidden(true)
                         }
                         .padding(16)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -248,10 +248,10 @@ struct ItemResultView: View {
                 if !analysis.tips.isEmpty { TipsCard(tips: analysis.tips) }
                 if !analysis.note.isEmpty {
                     Label(analysis.note, systemImage: "info.circle")
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 }
                 if isDemo { DemoPill() }
-                Text(T("result.disclaimer")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(T("result.disclaimer")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
                 // Bei sehr großer Schrift stehen die Hinweise zum Knopf hier ungekürzt, damit die feste Leiste klein bleibt (W-A17).
                 if !handedOver, dynamicTypeSize.isAccessibilitySize { handoverNotes(compact: false) }
@@ -461,7 +461,7 @@ struct ItemResultView: View {
         }
         if !requiredConfirmed {
             Text(T("result.handover.summary", handoverSummary))
-                .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 .lineLimit(compact ? 3 : nil)
                 .multilineTextAlignment(compact ? .center : .leading)
                 .fixedSize(horizontal: false, vertical: !compact)
@@ -519,7 +519,7 @@ struct ItemResultView: View {
                         Task { await UIApplication.shared.open(platform.sellURL) }
                     }
                 } else {
-                    Text(T(AfterShare.hintKey(textCopied: textCopied), platform.name)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    Text(T(AfterShare.hintKey(textCopied: textCopied), platform.name)).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // W-13: In Wiederwert fertig, aber der Plattform fehlt noch eine Pflichtangabe. Online ist damit nichts.
@@ -532,7 +532,7 @@ struct ItemResultView: View {
                 let flaws = Selling.flawsText(current)
                 if !flaws.isEmpty {
                     Text(T("handover.flawPhoto", flaws, platform.name))
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -652,13 +652,13 @@ struct ItemResultView: View {
 
     private var undoneNote: some View {
         Label(isDemo ? T("result.undo.done") : T("result.undo.done") + " " + T("result.undo.counted"), systemImage: "arrow.uturn.backward")
-            .font(theme.font(.footnote)).foregroundStyle(.secondary)
+            .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
             .fixedSize(horizontal: false, vertical: true)
     }
 
     private var autoSavedNote: some View {
         Label(T("result.autosaved"), systemImage: "square.stack.3d.up")
-            .font(theme.font(.footnote)).foregroundStyle(.secondary)
+            .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -728,9 +728,9 @@ struct ItemResultView: View {
                         // Leitfaden Abschnitt 7: keine Großbuchstaben als Schmuck, Akzentfarbe nur für die Hauptaktion.
                         Text(analysis.item.brand)
                             .font(theme.font(.body, weight: .semibold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.quietText)
                         if analysis.brandConfidence == "low" {
-                            Image(systemName: "questionmark.circle").font(.caption).foregroundStyle(.secondary)
+                            Image(systemName: "questionmark.circle").font(.caption).foregroundStyle(Color.quietText)
                                 .accessibilityLabel(T("result.brandUnsure"))
                         }
                     }
@@ -765,7 +765,7 @@ struct ItemResultView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Label(T("result.labelHint.size"), systemImage: "ruler")
                     .font(theme.font(.body, weight: .semibold))
-                Text(T("check.missing.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(T("check.missing.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
                     TextField("M, 38, W32/L34", text: $sizeText)
@@ -819,7 +819,7 @@ struct ItemResultView: View {
         Label(T(legacy ? "price.step.open" : "price.step.title"), systemImage: legacy ? "exclamationmark.circle" : "tag")
             .font(theme.font(.body, weight: .semibold))
             .foregroundStyle(legacy ? Color.openText : Color.primary)
-        Text(PriceStep.helperLine(current)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+        Text(PriceStep.helperLine(current)).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
             .fixedSize(horizontal: false, vertical: true)
         if let choice = PriceStep.chooseOrientation(current) {
             Button {
@@ -865,7 +865,7 @@ struct ItemResultView: View {
             .buttonStyle(.plain)
         }
         if let lastSearch {
-            Text(T("result.soldProof.query", lastSearch)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+            Text(T("result.soldProof.query", lastSearch)).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 .fixedSize(horizontal: false, vertical: true)
         }
         Button {
@@ -876,7 +876,7 @@ struct ItemResultView: View {
         .buttonStyle(.plain)
         if !own.isEmpty {
             Text(T("result.own", own.map { Money.format($0, currency: currency) }.joined(separator: ", ")))
-                .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -911,7 +911,7 @@ struct ItemResultView: View {
     private func chosenPrice(_ decision: PriceDecision, currency: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(decision.origin.label).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(decision.origin.label).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
                 if decision.hasPrice {
                     Text(Money.format(decision.askingPrice, currency: currency))
@@ -933,7 +933,7 @@ struct ItemResultView: View {
         if decision.hasPrice {
             // W-A2: Einstellpreis und Spielraum zum Handeln, nur aus dem eigenen Preis gerechnet.
             if let haggle = Selling.haggleText(ownPrice: decision.askingPrice, currency: currency) {
-                Text(haggle).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(haggle).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             // Ruhe (Lücken-Bericht 3.12.): sichtbar bleibt eine Zeile „Dir bleiben“ für die gewählte Plattform und die Paketgröße.
@@ -963,10 +963,10 @@ struct ItemResultView: View {
     private var reliabilitySection: some View {
         DisclosureGroup(isExpanded: $showReliability) {
             VStack(alignment: .leading, spacing: 8) {
-                Text(T("result.reliable.body")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(T("result.reliable.body")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
                 ReasonRow(T("reason.price"), because: Selling.priceReason(of: analysis), systemImage: "text.magnifyingglass")
-                Text(Selling.priceSourceNote(of: analysis)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(Selling.priceSourceNote(of: analysis)).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.top, 8)
@@ -1000,16 +1000,12 @@ struct ItemResultView: View {
     private func saveOnly() {
         Haptics.tap()
         guard savedItem == nil else { return }
-        // W-14: Aus einer unbrauchbaren Auswertung wird kein Teil im Stapel.
-        guard Selling.mayStore(current) else { return }
-        // W-A9: Gespeichert wird immer das Original; das freigestellte Bild nur zusätzlich.
-        let item = ClosetItem(analysis: current, photo: ImagePrep.thumbnailJPEG(image), strategy: strategy)
-        item.studioPhoto = studioImage.flatMap { ImagePrep.thumbnailJPEG($0) }
-        item.useStudioPhoto = useStudio && studioImage != nil
-        // Einzeln bestätigte Angaben (z. B. das Material) am Teil merken: Nur damit stehen sie später im Namen.
-        item.confirmedFacts = confirmed
-        context.insert(item)
-        try? context.save()
+        // W-A9: Gespeichert wird immer das Original; das freigestellte Bild nur zusätzlich (Logik in `ResultSave`).
+        guard let item = ResultSave.store(
+            existing: savedItem, analysis: current, photo: ImagePrep.thumbnailJPEG(image), strategy: strategy,
+            studioPhoto: studioImage.flatMap { ImagePrep.thumbnailJPEG($0) }, useStudio: useStudio,
+            confirmed: confirmed, in: context
+        ) else { return }
         savedItem = item
         undone = false
         applyDecision()
@@ -1085,7 +1081,7 @@ struct FakeChecklist: View {
                             .font(theme.font(.footnote))
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text(T("fakes.check.note")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    Text(T("fakes.check.note")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 8)
@@ -1108,7 +1104,7 @@ struct ConditionCard: View {
         Card(padding: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text(T("result.condition")).font(theme.font(.body, weight: .semibold)).foregroundStyle(.secondary)
+                    Text(T("result.condition")).font(theme.font(.body, weight: .semibold)).foregroundStyle(Color.quietText)
                     Spacer()
                     HStack(spacing: 4) {
                         ForEach(1...5, id: \.self) { index in
@@ -1121,7 +1117,7 @@ struct ConditionCard: View {
                 }
                 Text(condition.title).font(theme.font(.body, weight: .semibold))
                 if !condition.summary.isEmpty {
-                    Text(condition.summary).font(theme.font(.body)).foregroundStyle(.secondary)
+                    Text(condition.summary).font(theme.font(.body)).foregroundStyle(Color.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 ForEach(condition.flaws, id: \.self) { flaw in
@@ -1146,7 +1142,7 @@ struct TipsCard: View {
                     .foregroundStyle(theme.accent)
                 ForEach(tips, id: \.self) { tip in
                     HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: "plus.circle.fill").foregroundStyle(theme.accent).font(.subheadline)
+                        Image(systemName: "plus.circle.fill").foregroundStyle(theme.accent).font(.subheadline).accessibilityHidden(true)
                         Text(tip).font(theme.font(.body)).fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -1164,7 +1160,7 @@ struct VerdictCard: View {
         switch verdict {
         // Grobe Einschätzung (Nr. 37): keine grüne „sicher“-Farbe über einer unsicheren Zahl.
         case .worthIt: return theme.accent
-        case .bundle: return .orange
+        case .bundle: return .openText
         case .donate: return .pink
         }
     }
@@ -1176,9 +1172,9 @@ struct VerdictCard: View {
                 .foregroundStyle(tint)
                 .frame(width: 32)
             VStack(alignment: .leading, spacing: 4) {
-                Text(T("verdict.question")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(T("verdict.question")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 Text(verdict.title).font(theme.font(.body, weight: .semibold))
-                Text(verdict.detail).font(theme.font(.body)).foregroundStyle(.secondary)
+                Text(verdict.detail).font(theme.font(.body)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)

@@ -1,9 +1,32 @@
 import Foundation
 import CoreGraphics
+import SwiftData
 import PhotoCore
 
 // Reine Regeln rund um das Ablegen eines Ergebnisses (Leitfaden Fragen 5, 8, 10 und 23). Ohne Oberfläche, damit sie
 // testbar sind. Alles hier bleibt auf dem iPhone und nur im Arbeitsspeicher.
+
+/// Das Teil im Stapel anlegen (Leitfaden Frage 6: Doppeltipp erzeugt genau ein Teil). Aus `ItemResultView.saveOnly`
+/// herausgezogen, damit ein Test es mit einem Speicher nur im Arbeitsspeicher zweimal aufrufen kann; das Verhalten ist gleich.
+enum ResultSave {
+    /// Gibt es schon ein Teil zu diesem Ergebnis (`existing`), wird nichts angelegt und dieses zurückgegeben.
+    /// Aus einer unbrauchbaren Auswertung wird kein Teil (`nil`). Sonst wird genau ein Teil eingefügt und gesichert.
+    @MainActor
+    static func store(existing: ClosetItem?, analysis: ResaleAnalysis, photo: Data?, strategy: PriceStrategy,
+                      studioPhoto: Data?, useStudio: Bool, confirmed: Set<String>, in context: ModelContext) -> ClosetItem? {
+        if let existing { return existing }
+        // W-14: Aus einer unbrauchbaren Auswertung wird kein Teil im Stapel.
+        guard Selling.mayStore(analysis) else { return nil }
+        let item = ClosetItem(analysis: analysis, photo: photo, strategy: strategy)
+        item.studioPhoto = studioPhoto
+        item.useStudioPhoto = useStudio && studioPhoto != nil
+        // Einzeln bestätigte Angaben (z. B. das Material) am Teil merken: Nur damit stehen sie später im Namen.
+        item.confirmedFacts = confirmed
+        context.insert(item)
+        try? context.save()
+        return item
+    }
+}
 
 /// „Rückgängig“ an der Bestätigung „Im Stapel abgelegt“ (Leitfaden Frage 5).
 enum ResultUndo {

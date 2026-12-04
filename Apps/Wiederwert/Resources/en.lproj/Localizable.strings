@@ -644,3 +644,6 @@
 "repeat.hint" = "Opens the camera. Platform, shipping and selling pace of this item are preset for the next photo.";
 "repeat.applied" = "Taken over from “%1$@”: %2$@, %3$@. You can change everything.";
 "repeat.applied.noParcel" = "Taken over from “%1$@”: %2$@. You can change everything.";
+
+/* Agent R: guide question 20 (month without a sale in the earnings bars, read aloud) */
+"months.none" = "No sale";

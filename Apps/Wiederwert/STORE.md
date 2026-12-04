@@ -263,9 +263,12 @@ Was vor dem Verwenden noch fehlt (ehrlich):
   vorher ansehen: Stimmt die Überschrift noch mit dem, was zu sehen ist?
 - Bild 4 heißt „zum Einfügen“ und nicht mehr, solange der Gerätetest (W-12) leer ist.
 - Bild 6: am neuen Foto prüfen, dass der Abschnitt ohne Scrollen sichtbar ist; sonst `3-stapel-teil-bei-plattform` nehmen.
-- Für die englischen Bilder gibt es bisher nur zwei englische Zeilen (`9-start-englisch`, `9-ergebnis-orientierung-englisch`).
-  Die übrigen fünf brauchen je eine englische Zeile in `screenshots.txt` (gleiche Schalter plus `-AppleLanguages (en) -AppleLocale en_US`).
-  Nicht in diesem Auftrag angelegt.
+- Englische Bilder: Jede der sieben Zeilen hat jetzt eine englische Zeile in `screenshots.txt` (gleiche Schalter plus
+  `-AppleLanguages (en) -AppleLocale en_US`): Bild 1 `17a-ergebnis-englisch`, Bild 2 `17b-ergebnis-angaben-englisch`, Bild 3
+  `9-ergebnis-orientierung-englisch`, Bild 4 `17c-ergebnis-inserat-englisch`, Bild 5 `9-start-englisch`, Bild 6
+  `17d-stapel-bei-plattform-englisch`, Bild 7 `17e-einnahmen-englisch` (Abruf: `[fotos:17,9]`). Das Ersatzbild
+  (`4-angebot-vergleich`) hat keine englische Zeile. Aufgenommen sind die Bilder noch nicht; vor dem Verwenden ansehen, ob die
+  englischen Texte nicht abgeschnitten sind (Überschriften EN sind länger als DE).
 
 Regeln für die Bilder:
 - Keine Überschrift nennt einen Betrag, einen Gewinn oder eine fremde Marke oder Plattform.
@@ -287,7 +290,7 @@ Werkzeug: Das Repo hat kein Werkzeug, das Store-Bilder mit Rahmen und Überschri
   verkleinerte Fassungen (414 × 900 Punkte, JPG), die für den Store zu klein sind.
 - Was noch fehlt: (1) Apple verlangt für das große iPhone 1320 × 2868 oder 1290 × 2796 Pixel. `scripts/pick_simulator.sh` nimmt
   das erste verfügbare iPhone; welche Größe dabei herauskommt, ist am Download zu prüfen. (2) `screenshots.sh` startet die App
-  nur auf Deutsch, englische Fotos gibt es noch nicht. (3) Überschrift und Hintergrund müssen noch auf die Fotos gesetzt werden.
+  zuerst auf Deutsch; die englischen Zeilen in `screenshots.txt` überstimmen die Sprache mit eigenen Startargumenten (noch nicht aufgenommen). (3) Überschrift und Hintergrund müssen noch auf die Fotos gesetzt werden.
   Vorschlag: ein kleines Werkzeug im Test-Strang, das aus dem Download und der Tabelle oben die sieben Bilder je Sprache baut
   (Hintergrund Violett `#5B3DF5`, Überschrift weiß, Foto mit runden Ecken darunter). Nicht in diesem Auftrag gebaut, weil
   `scripts/` hier nicht geändert wird.
@@ -397,7 +400,7 @@ den A17-Satz und die Prüfhinweise oben anpassen. Portopreise nur mit „etwa“
 
 1. Markenname im Beispiel: „Lindholm Strick“ ist eine echte Marke und stünde in drei Store-Bildern. Sicherer ist ein Beispiel ohne
    Markennamen (wie die anderen Beispiel-Teile). Das ändert die Begrüßung und das Beispiel-Ergebnis, darum Entscheidung offen.
-2. Englische Store-Bilder gibt es erst, wenn die Bildschirmfotos auch auf Englisch gemacht werden können.
+2. Englische Store-Bilder: Die Zeilen stehen in `screenshots.txt` (`9-…` und `17a` bis `17e`); es fehlt die Aufnahme, das Ansehen und das Setzen der englischen Überschriften.
 3. Zählt „Angebot prüfen“ oder „neu bewerten“ eine der 3 Gratis-Auswertungen? Der Store-Text sagt „3 Teile gratis“. Nach dem
    Code (Stand 30.11.2026, W-14): „Angebot prüfen“ zählt wie ein erfasstes Teil; „neu bewerten“, ein schon gespeichertes
    Ergebnis, ein Beispiel-Ergebnis, ein Fehler (Netz, Guthaben, Dienst) und eine unbrauchbare Antwort zählen nicht. Am iPhone
