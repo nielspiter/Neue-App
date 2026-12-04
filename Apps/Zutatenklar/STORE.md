@@ -3,7 +3,7 @@
 Nichts hiervon ist eingereicht. Eingereicht wird nur nach der Freigaberegel (Messlatte Nr. 11) und mit dem Ja des Inhabers.
 Entschieden nach der Autonomie-Regel (Fragebogen-Strang 4.12., Einspruch des Inhabers bis 8.12.): A schmal starten,
 Fassung 1 mit Foto und Eintippen, Strichcode ist das erste Update; B keine Rechtsschulen mit Namen, Einzelfragen zu
-strittigen Punkten; C 19,99 € im Jahr, 2,99 € im Monat, 7 Tage Test, kein Einmalkauf. Der Text nennt trotzdem keinen
+strittigen Punkten; C Preis offen: Nach der neuen Preis-Regel des Inhabers (bis zu 10 % unter dem Marktführer) liegt die Karte bei ihm (44,99 € / 4,49 € gegen 29,99 € / 3,49 €), Einspruchsfrist 11.12.; bis dahin in Bezahlseite und App Store Connect nichts umstellen. 7 Tage Test, kein Einmalkauf. Der Text nennt trotzdem keinen
 Betrag (Preis kommt in der App von Apple).
 
 ## Regeln für diesen Text
@@ -124,7 +124,7 @@ PREMIUM
 
 | Produkt | Kennung | Preis | Gratiszeit |
 | --- | --- | --- | --- |
-| Jahresabo | `zutatenklar.premium.yearly` | 19,99 € pro Jahr (entschieden 4.12.) | 7 Tage, nur neue Abonnenten |
+| Jahresabo | `zutatenklar.premium.yearly` | 19,99 € pro Jahr (vorläufig, Karte beim Inhaber) | 7 Tage, nur neue Abonnenten |
 | Monatsabo | `zutatenklar.premium.monthly` | 2,99 € pro Monat | keine |
 
 Kosten an der Grenze (Annahme 0,8 Cent je Prüfung, SOLL.md M3): 5 × 30 × 0,8 Cent ≈ 1,20 € im Monat gegen netto rund
