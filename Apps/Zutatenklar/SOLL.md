@@ -175,8 +175,10 @@ als Aktion an beiden Orten, Stammplatz ist das Ergebnis.
      Netz).
   2. **Günstigstes Modell zuerst** (Google, Schlüssel vorhanden): ein Aufruf je Modell, Kosten ablesen; bei fast
      gleicher Güte das billigere.
-  3. Grenze danach so festlegen, dass Vielnutzer im Mittel unter 8 Cent bleiben (gezählt werden nur KI-Aufrufe, nicht
-     Prüfungen auf dem iPhone). Bis dahin bleibt 5 am Tag vorläufig.
+  3. Präzisiert 4.12. 12:04 UTC (Einspruch bis 11.12.): Die 5 % gelten für den Durchschnitt der zahlenden Kunden
+     (Obergrenze 5–7 %), nicht je Vielnutzer. Tages- und Monatsgrenze bleiben Notbremse; bis zur Modellwahl am 12.12.
+     bleibt 5 am Tag unverändert, danach rechnet der Branchenführer-Strang neu. Der Weg ohne KI senkt den Durchschnitt
+     trotzdem und bleibt Hauptweg-Kandidat.
 
 ### M4. Prüfsätze für die Foto-Messung (Lehre 2, festgelegt vor der Messung, danach eingefroren)
 Je Satz etwa 15 Zutatenlisten mit bekannter Antwort (Wahrheit = Zutatenliste von Hand abgeschrieben und gegen die
