@@ -357,6 +357,13 @@ Jede Zeile: was verglichen wurde, was sich durchgesetzt hat, Quelle. Neue Zeilen
   KI-Kosten je zahlendem Kunden liegen bei höchstens 5 bis 7 % der Einnahmen (11:57 UTC), lieber darunter. Testkunden werden über
   Fotozahl und Testdauer begrenzt. Jeder Vorschlag an den Inhaber, der Geld kostet, sagt zuerst: Was bringt es, geht
   es billiger, geht es anders.
+- **Schluss mit Modellvergleichen (Inhaber, 4.12.2026 12:01 UTC):** Die Modellwahl für die Fotoerkennung wird an ein
+  bis zwei Apps einmal entschieden und dann übernommen. Zwei Aufgabentypen: „Menge schätzen“ (Kalorienzähler) und
+  „Erkennen und Einordnen“ (Wiederwert; gilt auch für Fundwert, Fangbuch, Zutatenklar). Je Typ ein Modell und eine
+  Reserve; geschlossen am 12.12.2026. Neu getestet wird nur, wenn eine App ihre Qualitätsprüfung nicht besteht oder
+  die KI-Kosten 5 % der Einnahmen je Kunde übersteigen. Jeder Test, der dem Inhaber gemeldet wird, nennt in einem
+  Satz, wozu er dient und was sich für den Nutzer ändert. Google darf als zusätzlicher Arbeiter mitlaufen
+  (Auswerten, Testen, Zuarbeit).
 - Heikle Funktionen ohne Fachprüfung (Inhaber, 4.12.2026 11:48 UTC): Er will kein Risiko von Strafen. Abnehmen im
   Kalorienzähler bleibt ausgeschaltet, bis jemand vom Fach es angesehen hat. Für andere Apps heißt das: Im Zweifel
   startet die App ohne die heikle Funktion, statt sie unbeworben mitzuliefern.
