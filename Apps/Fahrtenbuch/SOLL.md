@@ -157,7 +157,7 @@ Wer die App neben GainPlate (Dock mit Kamera) öffnet, sieht sofort eine **Liste
 
 Hinweis für den Kern: Der Rahmen `none` passt zum Tacho (Querformat-Ausschnitt); falls der Kern einen eigenen Tacho-Rahmen einführt (Wunsch W4), wird er hier gesetzt.
 
-**Farbakzent:** **Asphalt-Blaugrau** `#33414E` (hell) / `#9FB3C4` (dunkel), Zweitfarbe **Signalgelb** `#F4B400` nur für Fristen und Warnungen (Bedeutung statt Dekoration, Premium-Leitfaden). Abstand zu den vergebenen Akzenten (Teal `#0FA3A3`, `#0E8A7D`, Blau `#1D7FD8`, `#2348D6`, Marine `#2B4C7E`, Orange `#E2570F`/`#E2622B`): ruhiger, gedeckter, ohne Verlauf. Symbol: Tacho mit Haken statt Auto-Silhouette (kein Markenmotiv). **Schrift:** Systemschrift mit tabellarischen Ziffern (Kilometerstände müssen untereinander stehen). **Name:** „Fahrtenbuch“ allein ist als App-Name vergeben (Meyer-Solutions) und kaum zu finden; Vorschläge zur Umfrage: „Tachoklar“, „Wegbuch“, „Kilometerklar“; Namen vor der Wahl im Store prüfen (Niels). Texte mit `{APPNAME}`.
+**Farbakzent:** **Asphalt-Blaugrau** `#33414E` (hell) / `#9FB3C4` (dunkel), Zweitfarbe **Signalgelb** `#F4B400` nur für Fristen und Warnungen (Bedeutung statt Dekoration, Premium-Leitfaden). Abstand zu den vergebenen Akzenten (Teal `#0FA3A3`, `#0E8A7D`, Blau `#1D7FD8`, `#2348D6`, Marine `#2B4C7E`, Orange `#E2570F`/`#E2622B`): ruhiger, gedeckter, ohne Verlauf. Symbol: Tacho mit Haken statt Auto-Silhouette (kein Markenmotiv). **Schrift:** Systemschrift mit tabellarischen Ziffern (Kilometerstände müssen untereinander stehen). **Name (entschieden: Wegbuch, siehe unten):** „Fahrtenbuch“ allein ist als App-Name vergeben (Meyer-Solutions) und kaum zu finden; Vorschläge zur Umfrage: „Tachoklar“, „Wegbuch“, „Kilometerklar“; Namen vor der Wahl im Store prüfen (Niels). Texte mit `{APPNAME}`.
 
 ## 9. Punktzahl
 
@@ -192,6 +192,20 @@ Gelesen: `/mnt/project-files/handbuch/BAUHANDBUCH.md`. Stand je Schritt für Fah
 | 11 Freigabe | getrennte Punktzahl und Freigabe; Modellwahl mit Zahlen | Nr. 11; zusätzlich Steuerberater-Antwort als Bedingung für jede Steuer-Aussage im Store (X1) |
 
 **Konsequenz für den Bau:** Weil das Handbuch „Nur lokal geht“ prüft (Getrennte Eltern scheiterte daran): Fahrtenbuch geht lokal, ist also Art N mit vollständiger Regelkonformität; die einzige Ausnahme ist die Adresssuche über Apple (Datenblatt).
+
+## Entscheidungen von Claude („Habe ich entschieden“, 4.12.2026, umkehrbar, Einspruchsfrist beim Durchlauf)
+
+Nach der Vorgabe des Inhabers vom 4.12. 10:37 UTC (Unkritisches selbst entscheiden). Geld, Recht und Steuerberater-Prüfung bleiben bei ihm.
+
+| Punkt | Entscheidung | Grund in einem Satz |
+| --- | --- | --- |
+| Name | **Wegbuch** (Untertitel im Store mit dem Suchwort „Fahrtenbuch“). Vor den Bildschirmfotos im Store auf Verwechslung prüfen; Ersatz: Kilometerklar. Texte mit `{APPNAME}` | „Tachoklar“ verspricht nur das Foto, der Wert ist aber das Buch; „Fahrtenbuch“ allein ist vergeben und kaum auffindbar. |
+| Preis | Jahr 44,99 €, Monat 5,99 €, 7 Tage gratis, kein Wochenabo (Preisstufen prüft der Preis-Strang vor dem Anlegen bei Apple) | Etwa 10 % unter dem günstigsten Cloud-Mitbewerber mit Jahreszahlung (KFZ-Fahrtenbuch ca. 50 €/Jahr), weit unter Driversnote (150 €/Jahr). |
+| Gratis-Grenze | Buch von Hand bis 15 Fahrten im Monat, ohne Tacho-Foto und ohne Auto-Erkennung | Kostet nichts, entspricht der kostenlosen Stufe von Driversnote; ein lückenloses Steuer-Buch braucht ohnehin das Abo, das sagt die Bezahlseite ehrlich. |
+| Tagesgrenze Tacho-Foto | 1 im Test, 2 im Abo | Hält die KI-Kosten bei höchstens ca. 17 % des Netto-Erlöses (Annahme, am Tacho-Rezept nachzumessen). |
+| Umfang erster Stand | Fahrt erfassen, einordnen, Frist-Stapel, Buch mit Kette, PDF mit Protokoll; Tacho-Foto, Vergleichsrechner, Österreich danach | Die Kernfunktion zuerst einreichfähig, solange das Handbuch den schmalen Start noch offen führt. |
+
+Weiterhin **nicht** entschieden (Niels): Steuerberater-Prüfung (Geld), Einmalkauf zusätzlich zum Abo, Einreichen, TestFlight.
 
 ## Lehren aus GainPlate, die von Anfang an gelten (`lehren-aus-gainplate.md`)
 
