@@ -37,8 +37,7 @@ struct FrequentMealsRow: View {
                             }
                             .contextMenu {
                                 Button(role: .destructive) {
-                                    context.delete(favorite)
-                                    try? context.save()
+                                    EntryService(context: context).removeAndSave(favorite)
                                 } label: {
                                     Label(T("fav.remove"), systemImage: "star.slash")
                                 }
@@ -119,8 +118,7 @@ struct FrequentMealsRow: View {
     }
 
     private func book(_ meal: Meal) {
-        context.insert(meal)
-        try? context.save()
+        EntryService(context: context).logMeal(meal)
         Haptics.success()
         let entry = BookedEntry(meal)
         withAnimation(.snappy) { booked = entry }

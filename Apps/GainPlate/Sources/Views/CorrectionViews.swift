@@ -85,11 +85,11 @@ struct MealWhenAmountSection: View {
         Section {
             DatePicker(T("g27.detail.day"), selection: Binding(
                 get: { meal.date },
-                set: { meal.date = MealTimeEdit.setting(day: $0, keepingTimeOf: meal.date); try? context.save() }
+                set: { meal.date = MealTimeEdit.setting(day: $0, keepingTimeOf: meal.date); EntryService(context: context).save() }
             ), in: ...Date.now, displayedComponents: .date)
             DatePicker(T("detail.time"), selection: Binding(
                 get: { meal.date },
-                set: { meal.date = MealTimeEdit.setting(time: $0, keepingDayOf: meal.date); try? context.save() }
+                set: { meal.date = MealTimeEdit.setting(time: $0, keepingDayOf: meal.date); EntryService(context: context).save() }
             ), displayedComponents: .hourAndMinute)
             if showsAmount, !meal.isDaySummary, let current = meal.amountGrams {
                 // Foto- oder Text-Schätzung: Menge auf 10 g gerundet und mit „ca.“ (Prüfer 2.12.2026, Punkt 4).
@@ -138,7 +138,7 @@ struct MealWhenAmountSection: View {
         guard let grams, grams > 0 else { return }
         guard let current = meal.amountGrams, canApply(current: current) else { return }
         withAnimation(.snappy) { meal.setAmount(grams: grams) }
-        try? context.save()
+        EntryService(context: context).save()
         Haptics.success()
     }
 }
@@ -206,7 +206,7 @@ struct OtherAmountSection: View {
                 Button {
                     Haptics.tick()
                     withAnimation(.snappy) { meal.scaleAmount(by: factor) }
-                    try? context.save()
+                    EntryService(context: context).save()
                 } label: {
                     Text(PortionScale.label(factor))
                         .font(.subheadline.weight(.semibold).monospacedDigit())
@@ -232,7 +232,7 @@ struct OtherAmountSection: View {
         guard ApproxDisplay.amountChanged(entered: grams, current: current, estimate: meal.isEstimate) else { return }
         guard AmountChange.factor(from: current, to: grams) != nil else { return }
         withAnimation(.snappy) { meal.setAmount(grams: grams) }
-        try? context.save()
+        EntryService(context: context).save()
     }
 }
 

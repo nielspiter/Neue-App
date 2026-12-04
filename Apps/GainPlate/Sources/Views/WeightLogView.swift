@@ -40,8 +40,7 @@ struct WeightLogView: View {
                         .accessibilityHint(T("weight.edit"))
                     }
                     .onDelete { offsets in
-                        for index in offsets { context.delete(weights[index]) }
-                        try? context.save()
+                        EntryService(context: context).removeAllAndSave(offsets.map { weights[$0] })
                     }
                 } footer: {
                     Text(T("weight.list.footer"))

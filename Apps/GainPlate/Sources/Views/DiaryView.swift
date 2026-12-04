@@ -747,14 +747,14 @@ struct DiaryView: View {
 
     private func moveToYesterday(_ meal: Meal) {
         withAnimation(.snappy) { meal.date = DiaryMove.toYesterday(meal.date) }
-        try? context.save()
+        EntryService(context: context).save()
         Haptics.success()
     }
 
     /// Anteil vom servierten Teller aus dem Menü der Zeile: gleiche Rechnung wie in der Einzelansicht (`ServedShare`).
     private func setShare(_ share: Double, of meal: Meal) {
         withAnimation(.snappy) { ServedShare.apply(share, to: meal) }
-        try? context.save()
+        EntryService(context: context).save()
         Haptics.success()
     }
 
@@ -1005,7 +1005,7 @@ struct MealDetailView: View {
                         get: { ServedShare.nearest(meal.servedShare) },
                         set: { share in
                             ServedShare.apply(share, to: meal)
-                            try? context.save()
+                            EntryService(context: context).save()
                         }
                     )) {
                         ForEach(ServedShare.choices, id: \.self) { value in
@@ -1078,7 +1078,7 @@ struct MealDetailView: View {
             if let share = ScreenshotSupport.shareShot, abs(meal.servedShare - share) > 0.001 {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                     ServedShare.apply(share, to: meal)
-                    try? context.save()
+                    EntryService(context: context).save()
                 }
             }
         }

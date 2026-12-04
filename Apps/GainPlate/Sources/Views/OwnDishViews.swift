@@ -241,8 +241,7 @@ struct OwnDishEditor: View {
             if let dish {
                 Section {
                     Button {
-                        context.insert(dish.duplicate(name: T("lib7.copyName", dish.name)))
-                        try? context.save()
+                        EntryService(context: context).duplicateOwnDish(dish, copyName: T("lib7.copyName", dish.name))
                         Haptics.success()
                         dismiss()
                     } label: {
@@ -287,8 +286,9 @@ struct OwnDishEditor: View {
         }
         .confirmationDialog(T("lib7.dish.deleteAsk"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("common.delete"), role: .destructive) {
-                if let dish { context.delete(dish) }
-                try? context.save()
+                let service = EntryService(context: context)
+                if let dish { service.remove(dish) }
+                service.save()
                 dismiss()
             }
         }
@@ -350,22 +350,13 @@ struct OwnDishEditor: View {
     private func save() {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let finalName = trimmed.isEmpty ? T("dish.defaultName") : trimmed
-        let target: OwnDish
-        if let dish {
-            dish.name = finalName
-            dish.portions = max(portions, 1)
-            dish.items = items
-            target = dish
-        } else {
-            target = OwnDish(name: finalName, portions: portions, items: items)
-            context.insert(target)
+        EntryService(context: context).saveOwnDish(existing: dish, name: finalName, portions: portions, items: items) { target in
+            target.cookedGrams = max(cookedGrams ?? 0, 0)
+            target.symbol = symbol
+            target.link = link.trimmingCharacters(in: .whitespacesAndNewlines)
+            target.tolerable = tolerable
+            target.steps = steps.map(\.text)
         }
-        target.cookedGrams = max(cookedGrams ?? 0, 0)
-        target.symbol = symbol
-        target.link = link.trimmingCharacters(in: .whitespacesAndNewlines)
-        target.tolerable = tolerable
-        target.steps = steps.map(\.text)
-        try? context.save()
         Haptics.success()
         dismiss()
     }

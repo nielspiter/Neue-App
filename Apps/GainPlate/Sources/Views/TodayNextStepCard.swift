@@ -389,8 +389,7 @@ struct TodayNextStepCard: View {
 
     private func eat(_ idea: TodayIdeas.Idea) {
         guard let meal = booking(for: idea) else { return }
-        context.insert(meal)
-        try? context.save()
+        EntryService(context: context).logMeal(meal)
         Haptics.success()
         let entry = BookedEntry(meal)
         withAnimation(.snappy) {

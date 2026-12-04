@@ -372,8 +372,9 @@ struct OwnFoodEditor: View {
         }
         .confirmationDialog(T("lib7.food.deleteAsk"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("common.delete"), role: .destructive) {
-                if let food { context.delete(food) }
-                try? context.save()
+                let service = EntryService(context: context)
+                if let food { service.remove(food) }
+                service.save()
                 dismiss()
             }
         }
@@ -450,28 +451,14 @@ struct OwnFoodEditor: View {
 
     private func save() {
         let d = currentDraft
-        let saved: OwnFood
-        if let food {
-            food.apply(d)
-            saved = food
-        } else {
-            saved = OwnFood(name: d.name, brand: d.brand, per100: d.per100, servingGrams: d.servingGrams,
-                            servingName: d.servingName, isLiquid: d.isLiquid, source: d.source, barcode: d.barcode)
-            context.insert(saved)
-        }
-        saved.tolerable = tolerable
-        try? context.save()
+        let saved = EntryService(context: context).saveOwnFood(existing: food, draft: d, tolerable: tolerable)
         Haptics.success()
         onSaved?(saved)
         dismiss()
     }
 
     private func duplicate(_ food: OwnFood) {
-        var d = food.draft
-        d.name = T("lib7.copyName", food.name)
-        context.insert(OwnFood(name: d.name, brand: d.brand, per100: d.per100, servingGrams: d.servingGrams,
-                               servingName: d.servingName, isLiquid: d.isLiquid, source: d.source))
-        try? context.save()
+        EntryService(context: context).duplicateOwnFoodFromEditor(food, copyName: T("lib7.copyName", food.name))
         Haptics.success()
         dismiss()
     }
