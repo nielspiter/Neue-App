@@ -12,11 +12,24 @@ import PhotoCore
 /// - English: „lose weight“, „losing weight“, „weight loss“, „fat loss“, „slim…“ (Wortanfang), „diet“/„diets“ als
 ///   ganzes Wort. Bewusst nicht „dietary“ (etwa „dietary fiber“ ist eine sachliche Nährwert-Angabe, keine Abnehm-Werbung)
 ///   und nicht „diary“ (food diary).
+///
+/// Erweiterung (Prüfer, 4.12.2026), weitere Abnehm- und Körperziel-Werbung:
+/// - Deutsch: „Defizit“ (auch Kaloriendefizit), „Kilo(s) runter/weniger/verlieren“, „Pfunde“, „Figur“ nur als ganzes Wort
+///   (`\bfigur\b`, also nicht „Figuren“ und nicht „Konfiguration“; „Traumfigur“ steht extra), „Bikini“,
+///   „Traumgewicht“, „Wunschgewicht“, „Fett weg“, „fettverbrenn…“.
+/// - English: „deficit“, „fat burn…“, „shred…“ (Wortanfang), „cutting“ als ganzes Wort (ein Kochtext dürfte es tragen,
+///   geprüft werden aber nur Werbeflächen, Widget und Abo-Namen), „lose <Zahl> kg/lb/lbs/pounds“, „drop pounds“, „get lean“.
+/// Geprüft werden außerdem die Widget-Texte (alle Werte) und Name und Beschreibung der Abos in `Config/Store.storekit`.
 final class NoLoseAdvertisingTests: XCTestCase {
     static let loseWords: NSRegularExpression = {
         let pattern: String = [
             "abnehm", "gewichtsverlust", "gewicht\\s+verlier", "fett\\s+verlier", "schlank", "diät",
-            "lose\\s+weight", "losing\\s+weight", "weight\\s+loss", "fat\\s+loss", "\\bslim", "\\bdiets?\\b"
+            "lose\\s+weight", "losing\\s+weight", "weight\\s+loss", "fat\\s+loss", "\\bslim", "\\bdiets?\\b",
+            // Erweiterung 4.12.2026
+            "defizit", "\\bkilos?\\s+(runter|weniger|verlieren)", "pfunde", "\\bfigur\\b", "traumfigur", "bikini",
+            "traumgewicht", "wunschgewicht", "fett\\s+weg", "fettverbrenn",
+            "deficit", "fat\\s+burn", "\\bshred", "\\bcutting\\b", "\\blose\\s+\\d+(\\.\\d+)?\\s*(kg|lbs?|pounds)\\b",
+            "drop\\s+pounds", "get\\s+lean"
         ].joined(separator: "|")
         // swiftlint:disable:next force_try
         return try! NSRegularExpression(pattern: pattern, options: [.caseInsensitive])
@@ -41,10 +54,15 @@ final class NoLoseAdvertisingTests: XCTestCase {
     func testPatternFindsLoseWordsButNotNeutralOnes() {
         for text in ["Abnehmen", "jetzt abnehmen", "Gewichtsverlust", "Gewicht verlieren", "Fett verlieren", "schlank",
                      "Diät", "Lose weight", "losing weight", "Weight loss", "fat loss", "slim", "Slimming", "diet",
-                     "Diets"] {
+                     "Diets", "Defizit", "Kaloriendefizit", "5 Kilo runter", "Kilos weniger", "Kilo verlieren", "Pfunde",
+                     "Deine Figur", "Traumfigur", "Bikini", "Traumgewicht", "Wunschgewicht", "Fett weg", "Fettverbrennung",
+                     "calorie deficit", "Fat burn", "fat burning", "Shred", "shredded", "Cutting", "lose 5 kg",
+                     "Lose 2.5 lbs", "lose 10 pounds", "drop pounds", "Get lean"] {
             XCTAssertFalse(Self.loseHits(text).isEmpty, text)
         }
-        for text in ["dietary fiber", "food diary", "Gewicht halten", "keep your weight", "Tagebuch", "Ernährung"] {
+        for text in ["dietary fiber", "food diary", "Gewicht halten", "keep your weight", "Tagebuch", "Ernährung",
+                     "Figuren", "Konfiguration", "configure", "Kilogramm", "Kilo Haferflocken", "lose track",
+                     "lose 5 minutes", "cuttings", "deficiency", "Eiweiß: noch 40 g"] {
             XCTAssertTrue(Self.loseHits(text).isEmpty, text)
         }
     }
@@ -81,6 +99,48 @@ final class NoLoseAdvertisingTests: XCTestCase {
                     XCTAssertEqual(Self.loseHits(value), [], "\(language): \(key)")
                 }
             }
+        }
+    }
+
+    /// Widget-Texte (alle Werte), Deutsch und English. Die Dateien liegen unter `Widget/<Sprache>.lproj` neben `Tests`.
+    func testWidgetTextsHaveNoLoseWords() throws {
+        let appFolder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        for language in ["de", "en"] {
+            let url = appFolder.appendingPathComponent("Widget").appendingPathComponent("\(language).lproj")
+                .appendingPathComponent("Localizable.strings")
+            let strings = try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: String], language)
+            XCTAssertGreaterThan(strings.count, 20, language)
+            for (key, value) in strings {
+                XCTAssertEqual(Self.loseHits(value), [], "\(language): \(key)")
+            }
+        }
+    }
+
+    /// Namen und Beschreibungen der Abos (Anzeigename, Beschreibung, Gruppenname) aus der StoreKit-Datei.
+    func testSubscriptionNamesAndDescriptionsHaveNoLoseWords() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Config").appendingPathComponent("Store.storekit")
+        let data = try Data(contentsOf: url)
+        let root = try JSONSerialization.jsonObject(with: data)
+        var texts: [String] = []
+        func collect(_ node: Any) {
+            if let dict = node as? [String: Any] {
+                for (key, value) in dict {
+                    if let text = value as? String, ["name", "displayName", "description"].contains(key) {
+                        texts.append(text)
+                    } else {
+                        collect(value)
+                    }
+                }
+            } else if let list = node as? [Any] {
+                for item in list { collect(item) }
+            }
+        }
+        collect(root)
+        // Gruppe, zwei Abos je zwei Sprachen mit Name und Beschreibung.
+        XCTAssertGreaterThanOrEqual(texts.count, 8)
+        for text in texts {
+            XCTAssertEqual(Self.loseHits(text), [], text)
         }
     }
 }

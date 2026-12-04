@@ -117,6 +117,8 @@ GOOD TO KNOW
 
 ## Variante Abnehmen: zum Start nicht verwenden (Entscheidung 4.12.2026)
 
+**GESPERRT – NICHT EINREICHEN: Abnehmen wird zum Start nicht beworben. Nur nach ausdrücklichem Ja des Inhabers zur Werbung (nicht nur zur Funktion) verwenden.**
+
 **Zum Start nicht verwenden:** Abnehmen ist in der App wählbar, wird aber nicht beworben. Nur falls der Inhaber später
 Abnehmen bewerben will, ersetzen diese Bausteine die passenden Stellen im Standard-Eintrag.
 Name und Untertitel bleiben gleich. Die Bildschirmfotos wechseln auf den Satz „Abnehmen“ (siehe unten).
@@ -236,6 +238,25 @@ Mit Abnehmen (erst nach Freischaltung) zusätzlich:
 > health conditions. The pace is capped at 0.5 kg a week (0.25 kg below BMI 22), the calorie goal never goes below
 > 1,200 kcal (men 1,500 kcal), and the target weight never below BMI 18.5. Losing ends automatically at the target.
 
+## Store-Bildschirmfotos: erlaubt und ausgeschlossen
+
+Der Prüfer vergleicht diese Liste vor dem Einreichen mit den hochgeladenen Bildern. Namen wie in `screenshots.txt`.
+
+**Erlaubt** (Standard-Pläne „Aufbauen“ und „Halten“, siehe unten):
+- Aufbauen: `4-ergebnis`, `11a-heute`, `2-plan`, `15d-training-oben-drauf`, `3n-blatt-scannen`, `3e-wochenplan`,
+  `5f-abgleich-zaehler`, `11f-gewicht-detail`, `16d-bezahlseite-14-tage`.
+- Halten (zusätzlich): `3o-blatt-suchen`, `5d-woche-monat`.
+- Der Einstieg mit Zielwahl (`1-fragebogen`) ist ausgeschlossen. Ersatz: ein neues Bild der ersten Seite ohne die
+  Zielwahl aufnehmen, bis dahin Platz leer lassen. Keine anderen Bilder ohne Rücksprache.
+
+**Ausgeschlossen:**
+- `1-fragebogen`: zeigt Abnehmen als Auswahl.
+- Jede Datei mit `24` am Anfang des Namens (`24a-abnehmen-…` bis `24n-abnehmen-…` und die Dateien `24a-methodenleiste-…`
+  bis `24k-plan-schutz-kopf`: Abnehmen- und Schutz-Fälle, nur für Prüfer und Tests).
+- Jedes mit `-seedLose lose` oder `-shotLoseOffer YES` aufgenommene Bild. In `screenshots.txt` tragen `-shotLoseOffer YES`
+  nur `24j-abnehmen-abfrage-vor-start`; `-seedLose lose` kommt heute nicht vor. Die Abnehm-Bilder nutzen `-seedLose on`,
+  `over`, `under`, `underdays`, `goal` und `fast` und sind alle Dateien `24a` bis `24n-abnehmen-…`.
+
 ## Bildschirmfotos: ein Satz je Ziel
 
 Namen aus `screenshots.txt`, Bilder unter `docs/screenshots/GainPlate-<Name>.jpg`. Apple nimmt bis zu 10 je Satz.
@@ -276,6 +297,8 @@ Fehlen (mit Halten-Plan neu aufnehmen; die Beispieldaten `-seedDemo` sind ein Au
   „Zunehmen, halten, definieren“ und den Knopf „Definieren beginnen“; neu aufnehmen, bevor es in den Store geht
 
 ### Satz „Abnehmen“ (erst nach Freischaltung, 10)
+
+**GESPERRT – NICHT EINREICHEN: Abnehmen wird zum Start nicht beworben. Nur nach ausdrücklichem Ja des Inhabers zur Werbung (nicht nur zur Funktion) verwenden.**
 
 1. `1-fragebogen`
 2. `24i-abnehmen-foto-ergebnis`: Foto-Ergebnis beim Abnehmen
