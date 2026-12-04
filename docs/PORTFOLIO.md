@@ -6,7 +6,9 @@ Es gilt die Tabelle „Alle Apps heute“; ältere Abschnitte weiter unten sind 
 
 ## Alle Apps heute (Stand 4.12.2026)
 
-Fokus bis Monatsende: GainPlate, Wiederwert, Zutatenklar. Neue Apps erst nach dem Plan der großen Überplanung am 7.12.2026 (Handbuch Teil E, Zeile „Neue Apps und Takt“). Das sind die **Prioritäts-Apps** im Sinn der
+**Beschluss des Inhabers 4.12.2026 abends:** Bis etwa 9.12. sind alle Apps außer GainPlate pausiert. GainPlate wird neu aufgebaut mit Cal AI als Leitbild (Weg B, beide Zugänge, Aufgabenliste `Apps/GainPlate/AUFGABEN.md` auf dem Sammelzweig, Fassung 1 = Commit 454eb830, vermerkt in `docs/gainplate-fassungen.md` auf dem Sammelzweig). Danach startet Zugang 2 mit Wiederwert nach derselben Leitbild-Methode, Habgut folgt gestaffelt. Die CI baut bis dahin nur GainPlate (`scripts/aktive_apps.txt` auf dem Sammelzweig, 78d5a94e); der tägliche Wiederwert-TestFlight ist ausgesetzt.
+
+Fokus bis Monatsende (gilt nach der Pause weiter): GainPlate, Wiederwert, Zutatenklar. Neue Apps erst nach dem Plan der großen Überplanung am 7.12.2026 (Handbuch Teil E, Zeile „Neue Apps und Takt“). Das sind die **Prioritäts-Apps** im Sinn der
 Kontingent-Bremse (Handbuch Teil E). Zwei Rollen sind getrennt:
 
 - **Vorrang:** GainPlate. Haupt-App; bei Engpässen (Bau-Rechner, Kontingent, Zeit des Inhabers) geht sie vor.
@@ -21,15 +23,15 @@ Status, nur ein Vorschlag des Gegenlesers (Tabelle weiter unten). Zugang: welche
 
 | App | Status | Seit, Quelle | Zugang | Bemerkung |
 |---|---|---|---|---|
-| GainPlate (Kalorienzähler) | aktiv, **Vorrang** | 3.12. (Inhaber) | 1 | voller Umfang, Start Anfang Januar |
-| Wiederwert (mit Verkaufsklar, Kaufradar) | aktiv, **Pilot** (erste Einreichung) | 3.12. (Inhaber); Pilot laut Abschnitt „Pilot“ | 1 | marktreif bis 31.12.; Auftrag A-2026-12-04-1 an Zugang 2 offen (nur neue Datei, `docs/UEBERGABE.md` Abschnitt 2) |
-| Zutatenklar | aktiv | 3.12. 18:07 (Inhaber) | 1 | marktreif bis 31.12.; Auftrag A-2026-12-04-2 an Zugang 2 offen (nur neue Datei) |
+| GainPlate (Kalorienzähler) | aktiv, **Vorrang**, Neuaufbau | 4.12. abends (Inhaber) | 1 und 2 (Weg B) | Neuaufbau nach Leitbild Cal AI, Aufgabenliste `Apps/GainPlate/AUFGABEN.md`, Fassung 1 = 454eb830 |
+| Wiederwert (mit Verkaufsklar, Kaufradar) | pausiert bis ca. 9.12., **Pilot** (erste Einreichung) | 4.12. abends (Inhaber) | danach 2 | danach Neuaufbau nach Leitbild-Methode durch Zugang 2; marktreif bis 31.12.; Auftrag A-2026-12-04-1 an Zugang 2 offen (nur neue Datei, `docs/UEBERGABE.md` Abschnitt 2) |
+| Zutatenklar | pausiert bis ca. 9.12. | 4.12. abends (Inhaber) | 1 | marktreif bis 31.12.; Auftrag A-2026-12-04-2 an Zugang 2 offen (nur neue Datei) |
 | Fundwert (mit Möbelwert) | wartet | 4.12. | 1 | gebaut, nicht im Fokus |
 | Fangbuch | wartet | 4.12. | 1 | gebaut, nicht im Fokus |
 | Kartenwert | pausiert | 30.11. (Inhaber) | 1 | bis GainPlate und Wiederwert fertig sind |
 | Fahrtenbuch (Art N) | vorbereitet | 4.12. | 1 | Konzept liegt vor, Steuerberater-Prüfung nötig, noch nicht gebaut (kein Ordner unter `Apps/`) |
 | Rotstift | ausgenommen | 30.11. (Inhaber) | 1 | von der Schleife ausgenommen, Rechtsfrage Kinderarbeiten |
-| Habgut | ruht | 3.12. | 1 | Vorschlag `docs/KOMPROMISS.md`: Startliste |
+| Habgut | ruht | 3.12.; 4.12. abends (Inhaber) | offen | folgt gestaffelt nach Wiederwert |
 | Briefklar, Wandklar, Bauchgefühl, Rasenrat, Handfest, Stilfaden, Farbsaison, Haarbild, Spurenfrei, Ketoblick, Menüwahl | ruht | 3.12. | 1 | Gegenleser: verkleinern oder zusammenlegen (Vorschlag) |
 | Grünteller, Restlos, Formwerk, Pfotencheck, Haltungscheck, Entdeckerfuchs, Leichtraum, Lächelcheck | ruht | 3.12. | 1 | Gegenleser: zurückstellen (Vorschlag, nicht beschlossen) |
 | Verkaufsklar, Kaufradar | aufgegangen in Wiederwert | 28.11. (Inhaber) | keiner | keine eigene Store-Seite; Ordner `Apps/Verkaufsklar` bleibt als Quelle |
@@ -41,7 +43,7 @@ Fragebogen. Neue Kandidaten aus dem Branchenreport (Blutdruck-Tagebuch, Getrennt
 Trainings-Tagebuch, Familie orten, Jagd, Schlaf) sind nicht beschlossen: Status offen.
 
 Bau in der CI: `scripts/aktive_apps.txt` steuert nur, was die CI baut, und ist keine Aussage über diese Liste. Auf dem
-Sammelzweig trägt sie der Anforderungs-Strang (aktuell GainPlate, Wiederwert, Zutatenklar); auf einem App-Zweig nennt
+Sammelzweig trägt sie der Anforderungs-Strang (seit 4.12. abends nur GainPlate); auf einem App-Zweig nennt
 sie nur die eigene App (Handbuch Schritt 5).
 
 ## Stand der Arbeit (Inhaber, 3.12.2026, 18:04 UTC): drei Apps bis Monatsende
