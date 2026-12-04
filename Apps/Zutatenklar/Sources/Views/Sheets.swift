@@ -348,8 +348,10 @@ struct TypeIngredientsSheet: View {
     @Environment(\.theme) private var theme
     let onCheck: (LabelReading) -> Void
 
-    @State private var name = ""
-    @State private var text = ""
+    // Entwurf bleibt erhalten, wenn das Blatt weggewischt oder die App verlassen wird (Leitfaden Nr. 8).
+    @AppStorage("typed.draft.name") private var name = ""
+    @AppStorage("typed.draft.text") private var text = ""
+    @State private var sent = false
 
     private var reading: LabelReading { TypedCheck.reading(name: name, text: text) }
 
@@ -368,8 +370,15 @@ struct TypeIngredientsSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(T("type.check")) { onCheck(reading); dismiss() }
-                        .disabled(!reading.isUsable)
+                    Button(T("type.check")) {
+                        // Doppeltipp legt genau einen Eintrag an (Leitfaden Nr. 6).
+                        guard !sent else { return }
+                        sent = true
+                        onCheck(reading)
+                        name = ""; text = ""
+                        dismiss()
+                    }
+                    .disabled(!reading.isUsable || sent)
                 }
             }
         }

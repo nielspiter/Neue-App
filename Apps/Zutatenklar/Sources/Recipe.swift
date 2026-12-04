@@ -16,17 +16,26 @@ enum AppRecipe {
             : UIColor(red: 0x24 / 255, green: 0x3B / 255, blue: 0x5A / 255, alpha: 1)
     })
 
-    static let theme = Theme(
+    /// Strenge Gestaltung des Leitfadens (`system = .premium`, Fassung 2): eine einfarbige Haupttaste je Ansicht, neutrale
+    /// Nebentasten, gefüllte Karten ohne Schatten, drei Radien (16, 12, 8), SF-Systemschrift (Design-Maßstab des Inhabers).
+    /// Eigener Akzent bleibt Tintenblau mit Bernstein.
+    static let theme: Theme = {
+        var theme = baseTheme
+        theme.system = .premium
+        return theme
+    }()
+
+    private static let baseTheme = Theme(
         accent: ink,
-        accentSecondary: Color(hex: 0xD99A2B),
-        onAccent: .white,
-        fontDesign: .serif,
-        cornerRadius: 14,
+        accentSecondary: .zkDynamic(light: 0x8F5D00, dark: 0xE8A93A),  // Bernstein, als Text lesbar (Nr. 27)
+        onAccent: .zkDynamic(light: 0xFFFFFF, dark: 0x10233D),  // dunkle Schrift auf hellem Tintenblau im Dunkeln (Nr. 27)
+        fontDesign: .default,
+        cornerRadius: 16,
         scanSymbol: "text.viewfinder",
-        surface: .elevated,
+        surface: .filled,
         buttonShape: .rounded,
         buttonFill: .solid,  // Leitfaden Fassung 2: keine Verläufe
-        backdrop: .plain,
+        backdrop: .grouped,
         headingWeight: .semibold,
         layout: LayoutVariants(
             shell: .classic,

@@ -2,13 +2,24 @@ import SwiftUI
 import PhotoCore
 
 extension Verdict {
-    /// Ampelfarben, in hell und dunkel gut lesbar; immer zusammen mit Zeichen und Wort (nie nur Farbe).
+    /// Ampelfarben, je Ansicht eigens gewählt, damit sie auch als Text mindestens 4,5:1 erreichen (Leitfaden Nr. 27);
+    /// immer zusammen mit Zeichen und Wort (nie nur Farbe).
     var color: Color {
         switch self {
-        case .fits: return Color(red: 0.18, green: 0.52, blue: 0.33)
-        case .unclear: return Color(red: 0.80, green: 0.55, blue: 0.07)
-        case .conflicts: return Color(red: 0.75, green: 0.18, blue: 0.15)
+        case .fits: return .zkDynamic(light: 0x1E7A45, dark: 0x5CC98A)
+        case .unclear: return .zkDynamic(light: 0x8F5D00, dark: 0xF0B43C)
+        case .conflicts: return .zkDynamic(light: 0xB3261E, dark: 0xFF7A6E)
         }
+    }
+}
+
+extension Color {
+    static func zkDynamic(light: UInt32, dark: UInt32) -> Color {
+        func ui(_ hex: UInt32) -> UIColor {
+            UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+                    blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+        }
+        return Color(UIColor { $0.userInterfaceStyle == .dark ? ui(dark) : ui(light) })
     }
 }
 

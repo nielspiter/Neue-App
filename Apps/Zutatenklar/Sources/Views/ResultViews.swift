@@ -34,7 +34,7 @@ struct ScanResultScreen: View {
                             Button { onRetake() } label: {
                                 Label(T("result.nextProduct"), systemImage: "camera.fill").frame(maxWidth: .infinity)
                             }
-                            .buttonStyle(.primary)
+                            .buttonStyle(.secondary)
                             .padding(.horizontal, 20)
                             .padding(.vertical, 10)
                             .background(.bar)
@@ -117,7 +117,7 @@ struct CheckDetailView: View {
                     }
                 }
             }
-            .task(id: "\(dietsRaw)|\(strictRaw)") { card = ShareCard.render(check, profile: profile, theme: theme) }
+            .task(id: "\(dietsRaw)|\(strictRaw)|\(check.readingData?.hashValue ?? 0)|\(check.overridesData?.hashValue ?? 0)|\(check.productName)") { card = ShareCard.render(check, profile: profile, theme: theme) }
     }
 }
 
