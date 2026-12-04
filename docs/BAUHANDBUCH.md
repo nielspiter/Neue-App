@@ -507,8 +507,10 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
   Ab 4.12. 18:02 UTC (Inhaber): Alle Browser-Arbeit läuft nur im Profil „Apps“. Jeder Strang prüft bei jeder Aufgabe
   des Inhabers zuerst, ob Claude sie dort selbst erledigen kann, und nimmt sie dann aus Fragebogen und Plan. Beim
   Inhaber bleiben nur Passwort, Handy-Code/Touch ID, Geld, Verträge, Behörden und sein Ja zum Einreichen; bei jeder
-  verbleibenden Karte steht, was Claude davon übernimmt. Bauen: Sein Mac baut mit, wenn er an ist (Mac-Bauer,
-  `scripts/mac-bauer/`), GitHub-Macs sonst; verteilt wird nach „was ist zuerst fertig“.
+  verbleibenden Karte steht, was Claude davon übernimmt. Bauen: Sein Mac baut mit, wenn er an ist, aber nur bei
+  Bedarf über die Gerätesitzung (freigegebener Ordner, Bau auf Anstoß eines Strangs). Kein dauerhafter Dienst und kein
+  GitHub-Läufer, solange das Repo öffentlich ist (Regel 14:08 UTC: sonst könnte fremder Code auf seinem Mac laufen);
+  der Mac-Bauer in `scripts/mac-bauer/` bleibt aus. Sonst GitHub-Macs; verteilt wird nach „was ist zuerst fertig“.
   Gebündelt (Inhaber 4.12. 17:56 UTC): nie wegen Kleinigkeiten um Fingerabdruck oder Anmeldung bitten. Er bleibt in
   Chrome angemeldet. Abgelaufene Anmeldungen und Schritte mit Touch ID sammelt Claude und zeigt sie höchstens einmal je
   Woche (oder bei echtem Bedarf) als eine Karte „Anmelde-Runde“ im Fragebogen, mit Liste der Seiten und je Seite der
