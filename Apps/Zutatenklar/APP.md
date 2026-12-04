@@ -108,6 +108,13 @@ dass Spurenfrei oder Bauchgefühl Zutatenklar-Inhalte übernehmen:
 Vorgehen: Erst nach Wiederwert, Rotstift und GainPlate; dann die Teile ohne App-Texte und ohne App-Tabelle schneiden
 und als Vorschlag an den Kern-Strang geben (Kern ändern nur dort).
 
+## Restrisiko (Regel des Inhabers 4.12.)
+- Die App sagt nie „halal“, „koscher“, „zertifiziert“ oder „garantiert“. Ihre Stufen sind „nichts Fragliches gefunden“,
+  „fraglich“, „passt nicht“; ist die Herkunft einer Zutat nicht erkennbar, bleibt sie „fraglich“.
+- Restrisiko: Die KI oder das iPhone kann sich verlesen, die Tabelle kann eine Zutat falsch einordnen, und Hersteller
+  ändern Rezepturen. Darum zeigt jedes Ergebnis den gelesenen Text zum Vergleich, den Satz „kein religiöses Urteil“ und
+  den Weg zur Herstellerfrage. Rechtstexte sind Standardtexte; kein Anwalt als Standard.
+
 ## Offene Punkte
 - Name im App Store und Marke prüfen (Niels).
 - Name und Anschrift in `docs/zutatenklar/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).

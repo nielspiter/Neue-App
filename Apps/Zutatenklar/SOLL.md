@@ -164,6 +164,20 @@ als Aktion an beiden Orten, Stammplatz ist das Ergebnis.
   Heute: 10 Gratis-Prüfungen dauerhaft. Das widerspricht Lehre 3 und wird mit Entscheidung D ersetzt
   (Empfehlung: 7 Tage Test mit KI, danach nur die freien Wege; großzügig bleibt die App über die freien Wege).
 
+- **Neu 4.12. (Regel des Inhabers 11:37 UTC): KI-Kosten je zahlendem Kunden höchstens 5 % des Monatspreises.** Beim
+  Jahresabo 19,99 € sind das etwa 8 Cent im Monat (beim Monatsabo 2,99 € etwa 15 Cent). Mit 0,8 Cent je Prüfung reicht
+  das für rund 10 Prüfungen im Monat, die Tagesgrenze 5 (bis 150 im Monat) bräche die Regel um das 15-Fache. Folgen,
+  in dieser Reihenfolge:
+  1. **Text auf dem iPhone lesen (Apple Vision, kostet nichts) als erster Weg.** Zutatenklar braucht von der KI fast nur
+     den gelesenen Text; das Urteil rechnet die App schon selbst. Gelesener Text geht in den gebauten Eintipp-Abgleich.
+     Die KI wird nur gefragt, wenn das iPhone die Liste nicht sauber liest oder die Herkunft einer Zutat eingeordnet
+     werden soll. Messen: Anteil der Listen, die ohne KI vollständig gelesen werden (Satz „Einstellen“, kostenlos, kein
+     Netz).
+  2. **Günstigstes Modell zuerst** (Google, Schlüssel vorhanden): ein Aufruf je Modell, Kosten ablesen; bei fast
+     gleicher Güte das billigere.
+  3. Grenze danach so festlegen, dass Vielnutzer im Mittel unter 8 Cent bleiben (gezählt werden nur KI-Aufrufe, nicht
+     Prüfungen auf dem iPhone). Bis dahin bleibt 5 am Tag vorläufig.
+
 ### M4. Prüfsätze für die Foto-Messung (Lehre 2, festgelegt vor der Messung, danach eingefroren)
 Je Satz etwa 15 Zutatenlisten mit bekannter Antwort (Wahrheit = Zutatenliste von Hand abgeschrieben und gegen die
 Tabelle geprüft). Fotos selbst erstellt oder frei lizenziert, keine fremden Markenfotos im Repo.
