@@ -9,6 +9,11 @@ enum NutritionLabel {
         var protein: Double?
         var carbs: Double?
         var fat: Double?
+        /// Paket P1 (`LabelReader`): Ballaststoffe, Zucker und Salz je 100 g, Portion laut Etikett in g bzw. ml.
+        var fiber: Double? = nil
+        var sugar: Double? = nil
+        var salt: Double? = nil
+        var servingGrams: Double? = nil
     }
 
     static func parse(_ lines: [String]) -> Values? {

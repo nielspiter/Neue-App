@@ -14,7 +14,9 @@ import UniformTypeIdentifiers
 enum GainPlateStore {
     static let modelTypes: [any PersistentModel.Type] = [
         Meal.self, WeightEntry.self, BodyMeasure.self, ProgressPhoto.self, OwnDish.self, FavoriteMeal.self,
-        BodyFatEntry.self, CycleDay.self, OwnFood.self, PlannedMeal.self, ReplacedMeal.self
+        BodyFatEntry.self, CycleDay.self, OwnFood.self, PlannedMeal.self, ReplacedMeal.self, ProductCorrection.self,
+        // Paket P4: Bewegung (`Exercise.swift`).
+        ExerciseEntry.self
     ]
 
     /// „Alle Daten löschen“: jede gespeicherte Art aus `modelTypes`, damit keine neue Art vergessen wird.
@@ -143,6 +145,10 @@ struct BackupPayload: Codable {
     var plannedMeals: [PlannedMealRecord] = []
     /// Von einer Tagessumme ersetzte Einträge (Navigationskarte 4.1, V2): zählen nicht, bleiben aber erhalten.
     var replacedMeals: [ReplacedMealRecord] = []
+    /// Eigene Berichtigungen von Strichcode-Werten (Entscheidung 2.12.2026): nur lokal, kommen mit der Sicherung mit.
+    var productCorrections: [ProductCorrectionRecord] = []
+    /// Paket P4: Bewegung (selbst eingetragen und aus Apple Health übernommen).
+    var exercises: [ExerciseRecord] = []
     /// Einstellungen, Plan, Zielverlauf, Notizen … (Eigenschaftsliste aus `UserDefaults`, siehe `BackupSettings`).
     var settings: Data = Data()
 
@@ -150,7 +156,7 @@ struct BackupPayload: Codable {
 
     private enum CodingKeys: String, CodingKey {
         case format, created, appVersion, meals, weights, measures, progressPhotos, ownDishes, favorites, bodyFat,
-             cycleDays, ownFoods, plannedMeals, replacedMeals, settings
+             cycleDays, ownFoods, plannedMeals, replacedMeals, productCorrections, exercises, settings
     }
 
     init(from decoder: Decoder) throws {
@@ -170,6 +176,8 @@ struct BackupPayload: Codable {
         ownFoods = try c.decodeIfPresent([OwnFoodRecord].self, forKey: .ownFoods) ?? []
         plannedMeals = try c.decodeIfPresent([PlannedMealRecord].self, forKey: .plannedMeals) ?? []
         replacedMeals = try c.decodeIfPresent([ReplacedMealRecord].self, forKey: .replacedMeals) ?? []
+        productCorrections = try c.decodeIfPresent([ProductCorrectionRecord].self, forKey: .productCorrections) ?? []
+        exercises = try c.decodeIfPresent([ExerciseRecord].self, forKey: .exercises) ?? []
         settings = try c.decodeIfPresent(Data.self, forKey: .settings) ?? Data()
     }
 
@@ -178,7 +186,8 @@ struct BackupPayload: Codable {
         ["Meal": meals.count, "WeightEntry": weights.count, "BodyMeasure": measures.count,
          "ProgressPhoto": progressPhotos.count, "OwnDish": ownDishes.count, "FavoriteMeal": favorites.count,
          "BodyFatEntry": bodyFat.count, "CycleDay": cycleDays.count, "OwnFood": ownFoods.count,
-         "PlannedMeal": plannedMeals.count, "ReplacedMeal": replacedMeals.count]
+         "PlannedMeal": plannedMeals.count, "ReplacedMeal": replacedMeals.count,
+         "ProductCorrection": productCorrections.count, "ExerciseEntry": exercises.count]
     }
 }
 
@@ -284,6 +293,14 @@ struct BodyMeasureRecord: Codable {
     var thighRight: Double?
     var calfLeft: Double?
     var calfRight: Double?
+    // Paket P6 (Nr. 32): weitere Stellen; fehlen in älteren Sicherungen und gelten dann als „nicht gemessen“.
+    var underChest: Double?
+    var upperArmLeftFlexed: Double?
+    var upperArmRightFlexed: Double?
+    var upperAbdomen: Double?
+    var lowerAbdomen: Double?
+    var ankleLeft: Double?
+    var ankleRight: Double?
 
     init() {}
 
@@ -293,6 +310,8 @@ struct BodyMeasureRecord: Codable {
         abdomen = m.abdomen; hips = m.hips; upperArmLeft = m.upperArmLeft; upperArmRight = m.upperArmRight
         forearmLeft = m.forearmLeft; forearmRight = m.forearmRight; wrist = m.wrist; thighLeft = m.thighLeft
         thighRight = m.thighRight; calfLeft = m.calfLeft; calfRight = m.calfRight
+        underChest = m.underChest; upperArmLeftFlexed = m.upperArmLeftFlexed; upperArmRightFlexed = m.upperArmRightFlexed
+        upperAbdomen = m.upperAbdomen; lowerAbdomen = m.lowerAbdomen; ankleLeft = m.ankleLeft; ankleRight = m.ankleRight
     }
 
     func model() -> BodyMeasure {
@@ -302,6 +321,9 @@ struct BodyMeasureRecord: Codable {
         m.upperArmLeft = upperArmLeft ?? 0; m.upperArmRight = upperArmRight ?? 0
         m.forearmLeft = forearmLeft ?? 0; m.forearmRight = forearmRight ?? 0; m.wrist = wrist ?? 0
         m.thighLeft = thighLeft ?? 0; m.thighRight = thighRight ?? 0; m.calfLeft = calfLeft ?? 0; m.calfRight = calfRight ?? 0
+        m.underChest = underChest ?? 0; m.upperArmLeftFlexed = upperArmLeftFlexed ?? 0
+        m.upperArmRightFlexed = upperArmRightFlexed ?? 0; m.upperAbdomen = upperAbdomen ?? 0
+        m.lowerAbdomen = lowerAbdomen ?? 0; m.ankleLeft = ankleLeft ?? 0; m.ankleRight = ankleRight ?? 0
         return m
     }
 }
@@ -311,11 +333,17 @@ struct ProgressPhotoRecord: Codable {
     var date: Date?
     var fileName: String?
     var fileData: Data?
+    /// Paket P6 (Nr. 31): Winkel; fehlt in älteren Sicherungen und gilt dann als vorne.
+    var angle: String?
 
     init() {}
-    init(_ p: ProgressPhoto, files: ProgressPhotoFiles) { date = p.date; fileName = p.fileName; fileData = files.load(p.fileName) }
+    init(_ p: ProgressPhoto, files: ProgressPhotoFiles) {
+        date = p.date; fileName = p.fileName; fileData = files.load(p.fileName); angle = p.angle
+    }
 
-    func model() -> ProgressPhoto { ProgressPhoto(date: date ?? Date(), fileName: fileName ?? "") }
+    func model() -> ProgressPhoto {
+        ProgressPhoto(date: date ?? Date(), fileName: fileName ?? "", angle: ProgressPhotoAngle(stored: angle))
+    }
 }
 
 struct OwnDishRecord: Codable {
@@ -327,12 +355,14 @@ struct OwnDishRecord: Codable {
     var symbol: String?
     var link: String?
     var tolerable: Bool?
+    /// Zubereitungsschritte (P3 Nr. 16); fehlt in älteren Sicherungen.
+    var stepsData: Data?
 
     init() {}
 
     init(_ d: OwnDish) {
         name = d.name; portions = d.portions; created = d.created; itemsData = d.itemsData; cookedGrams = d.cookedGrams
-        symbol = d.symbol; link = d.link; tolerable = d.tolerable
+        symbol = d.symbol; link = d.link; tolerable = d.tolerable; stepsData = d.stepsData
     }
 
     func model() -> OwnDish {
@@ -342,6 +372,7 @@ struct OwnDishRecord: Codable {
         d.symbol = symbol ?? ""
         d.link = link ?? ""
         d.tolerable = tolerable ?? false
+        d.stepsData = stepsData ?? Data()
         return d
     }
 }
@@ -457,6 +488,27 @@ struct OwnFoodRecord: Codable {
         food.barcode = barcode ?? ""
         food.tolerable = tolerable ?? false
         return food
+    }
+}
+
+struct ProductCorrectionRecord: Codable {
+    var barcode: String?
+    var kcal100: Double?
+    var protein100: Double?
+    var carbs100: Double?
+    var fat100: Double?
+    var updated: Date?
+
+    init() {}
+
+    init(_ c: ProductCorrection) {
+        barcode = c.barcode; kcal100 = c.kcal100; protein100 = c.protein100; carbs100 = c.carbs100; fat100 = c.fat100
+        updated = c.updated
+    }
+
+    func model() -> ProductCorrection {
+        let values = Nutrients(kcal: kcal100 ?? 0, protein: protein100 ?? 0, carbs: carbs100 ?? 0, fat: fat100 ?? 0)
+        return ProductCorrection(barcode: barcode ?? "", per100: values, updated: updated ?? Date())
     }
 }
 
@@ -642,7 +694,8 @@ enum BackupArchive {
                 "ProgressPhoto": labels(ProgressPhotoRecord()), "OwnDish": labels(OwnDishRecord()),
                 "FavoriteMeal": labels(FavoriteRecord()), "BodyFatEntry": labels(BodyFatRecord()),
                 "CycleDay": labels(CycleDayRecord()), "OwnFood": labels(OwnFoodRecord()),
-                "PlannedMeal": labels(PlannedMealRecord()), "ReplacedMeal": labels(ReplacedMealRecord())]
+                "PlannedMeal": labels(PlannedMealRecord()), "ReplacedMeal": labels(ReplacedMealRecord()),
+                "ProductCorrection": labels(ProductCorrectionRecord()), "ExerciseEntry": labels(ExerciseRecord())]
     }
 
     static func collect(context: ModelContext, photos: ProgressPhotoFiles = .standard,
@@ -662,6 +715,8 @@ enum BackupArchive {
         p.ownFoods = all(OwnFood.self).map { OwnFoodRecord($0) }
         p.plannedMeals = all(PlannedMeal.self).map { PlannedMealRecord($0) }
         p.replacedMeals = all(ReplacedMeal.self).map { ReplacedMealRecord($0) }
+        p.productCorrections = all(ProductCorrection.self).map { ProductCorrectionRecord($0) }
+        p.exercises = all(ExerciseEntry.self).map { ExerciseRecord($0) }
         p.settings = BackupSettings.collect(defaults)
         return p
     }
@@ -702,6 +757,8 @@ enum BackupArchive {
             try context.delete(model: OwnFood.self)
             try context.delete(model: PlannedMeal.self)
             try context.delete(model: ReplacedMeal.self)
+            try context.delete(model: ProductCorrection.self)
+            try context.delete(model: ExerciseEntry.self)
             p.meals.forEach { context.insert($0.model()) }
             p.weights.forEach { context.insert($0.model()) }
             p.measures.forEach { context.insert($0.model()) }
@@ -713,6 +770,8 @@ enum BackupArchive {
             p.ownFoods.forEach { context.insert($0.model()) }
             p.plannedMeals.forEach { context.insert($0.model()) }
             p.replacedMeals.forEach { context.insert($0.model()) }
+            p.productCorrections.filter { !($0.barcode ?? "").isEmpty }.forEach { context.insert($0.model()) }
+            p.exercises.forEach { context.insert($0.model()) }
             try context.save()
         } catch {
             context.rollback()
@@ -730,6 +789,6 @@ enum BackupArchive {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyy-MM-dd"
-        return "GainPlate-\(f.string(from: now)).gainplate-backup"
+        return "\(AppName.display)-\(f.string(from: now)).gainplate-backup"
     }
 }

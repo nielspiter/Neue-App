@@ -33,7 +33,7 @@ struct FrequentMealsRow: View {
                             chip(name: favorite.name,
                                  detail: "\(favorite.kcalText) · \(favorite.proteinCompact) \(T("macro.proteinShort"))",
                                  starred: true) {
-                                draft = PortionDraft(meal: favorite.booking())
+                                draft = FavoriteTap.portion(for: favorite, date: .now)
                             }
                             .contextMenu {
                                 Button(role: .destructive) {
@@ -75,7 +75,7 @@ struct FrequentMealsRow: View {
 
     private var header: some View {
         HStack(spacing: 6) {
-            SectionHeader(T("frequent.title"))
+            GPSectionTitle(T("frequent.title"))
             Button { showInfo.toggle() } label: {
                 Image(systemName: "info.circle").font(.subheadline).foregroundStyle(.secondary)
                     .frame(width: 44, height: 44)
@@ -86,7 +86,7 @@ struct FrequentMealsRow: View {
                     Text(T("frequent.footer"))
                     Text(T("fav.footer"))
                 }
-                .font(.footnote).padding()
+                .font(GPText.caption.font).padding()
                 .frame(idealWidth: 280).fixedSize(horizontal: false, vertical: true)
                 .presentationCompactAdaptation(.popover)
             }
@@ -99,20 +99,20 @@ struct FrequentMealsRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     if starred {
-                        Image(systemName: "star.fill").font(.caption).foregroundStyle(.yellow)
+                        Image(systemName: "star.fill").font(.caption).foregroundStyle(.secondary)
                             .accessibilityLabel(T("fav.badge"))
                     }
-                    Text(name).font(.subheadline.weight(.semibold))
+                    Text(name).font(GPText.section.font)
                         .lineLimit(3).fixedSize(horizontal: false, vertical: true)
                 }
                 if showsNumbers {
                     Text(detail)
-                        .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        .font(GPText.caption.font.monospacedDigit()).foregroundStyle(.secondary)
                 }
             }
             .frame(width: 200, alignment: .topLeading)
-            .padding(12)
-            .background(theme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .padding(GPSpace.row)
+            .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: GPRadius.control, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityHint(T("frequent.add", name))

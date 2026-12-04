@@ -2,41 +2,70 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Haupteinstieg: der Stapel. Teile nacheinander fotografieren, je Teil die Angaben bestätigen,
-/// Inserate als Liste mit Stand (Pilot, docs/KOMPROMISS.md).
+/// Haupteinstieg: der Stapel als Arbeitsliste. Teile nacheinander fotografieren, je Teil genau eine nächste Aufgabe,
+/// Inserate als Liste mit Stand (Pilot, docs/KOMPROMISS.md; Astra 4, E9).
 struct StackView: View {
+    @Environment(\.dynamicTypeSize) private var stackTypeSize
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
+    @Environment(\.modelContext) private var context
     @Query(sort: \ClosetItem.createdAt, order: .reverse) private var items: [ClosetItem]
     let onScan: () -> Void
     @State private var search = ""
+    /// Langer Druck auf eine Zeile › „Teil löschen“: erst nach Rückfrage (Leitfaden Frage 5, Löschen am Ort des Eintrags).
+    @State private var deleteCandidate: ClosetItem?
+
+    /// Saison-Hinweis angetippt: nur die passenden Teile zeigen.
+    @State private var seasonOnly = false
+    private var seasonHint: SeasonHint? { Selling.seasonHint(items) }
 
     private var filtered: [ClosetItem] {
+        var base = items
+        if seasonOnly, let hint = seasonHint {
+            let ids = Set(hint.items.map(\.id))
+            base = items.filter { ids.contains($0.id) }
+        }
         let query = search.trimmingCharacters(in: .whitespaces)
-        guard !query.isEmpty else { return items }
-        return items.filter { $0.title.localizedCaseInsensitiveContains(query) || $0.brand.localizedCaseInsensitiveContains(query) }
+        guard !query.isEmpty else { return base }
+        // Gesucht wird in dem, was die Liste zeigt: Name und Marke nach der Belegregel.
+        return base.filter {
+            Selling.safeTitle(of: $0).localizedCaseInsensitiveContains(query) || Selling.safeBrand(of: $0).localizedCaseInsensitiveContains(query)
+        }
     }
-    private var groups: [StackGroup] { Selling.stack(filtered) }
+    /// Abschnitte der Liste; „Inserat fertig“ ist geteilt: erst die Teile, die noch auf eine Angabe bei der Plattform warten (W-13).
+    private var sections: [StackSection] { Selling.stackSections(filtered, showPrice: showPrice) }
+    /// Teile, die in Wiederwert fertig sind, deren Übergabe aber noch nicht vollständig ist.
+    private var atPlatform: Int { items.filter { Selling.awaitsPlatform($0, showPrice: showPrice) }.count }
     private var stale: [ClosetItem] { items.filter { Selling.staleSuggestion(of: $0) != nil } }
-    @State private var shotItem: ClosetItem?
+    /// Teile, bei denen jetzt etwas zu tun ist, in der Reihenfolge der Liste.
+    private var needing: [ClosetItem] { Selling.needingYou(items, showPrice: showPrice) }
+    /// Geöffnetes Teil: über die Kopfzeile „… brauchen dich“ oder für Belegbilder.
+    @State private var opened: ClosetItem?
+    /// Nur für die Bildfolgen echter Aufgaben (`-taskShot c-plan | c-sheet | c-sold`): Fahrplan dieses Teils direkt öffnen.
+    @State private var openedPlan: ClosetItem?
 
-    private func count(_ status: StackStatus) -> Int { items.filter { Selling.stackStatus(of: $0) == status }.count }
+    /// „Inserat fertig“ zählt nur vollständige Übergaben; was noch auf die Plattform wartet, steht in einer eigenen Zeile darunter.
+    private func count(_ status: StackStatus) -> Int {
+        let all = items.filter { Selling.stackStatus(of: $0, showPrice: showPrice) == status }.count
+        return status == .ready ? all - atPlatform : all
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 16) {
                     hero
+                    if let hint = seasonHint { seasonCard(hint) }
                     if showPrice, let item = stale.first, let lower = Selling.staleSuggestion(of: item) {
-                        NavigationLink { StackItemView(item: item) } label: {
-                            Card(padding: 14) {
+                        NavigationLink { StackItemView(item: item).id(item.id) } label: {
+                            Card(padding: 16) {
                                 HStack(spacing: 12) {
                                     ItemThumb(data: item.photo, size: 44)
-                                    VStack(alignment: .leading, spacing: 3) {
-                                        Text(T("stale.title")).font(theme.font(.caption, weight: .bold)).foregroundStyle(.orange)
-                                        Text(T("stale.body", item.title, Money.format(lower, currency: item.analysis?.price.normalized.currency ?? "EUR")))
-                                            .font(theme.font(.subheadline)).multilineTextAlignment(.leading)
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(T("stale.title")).font(theme.font(.footnote)).foregroundStyle(Color.openText)
+                                        Text(T("stale.body", Selling.safeTitle(of: item), Money.format(lower, currency: item.analysis?.price.normalized.currency ?? "EUR")))
+                                            .font(theme.font(.body)).multilineTextAlignment(.leading)
                                             .fixedSize(horizontal: false, vertical: true)
                                     }
                                     Spacer(minLength: 0)
@@ -46,112 +75,237 @@ struct StackView: View {
                         .buttonStyle(.plain)
                     }
                     if items.isEmpty {
-                        Card {
+                        Card(padding: 16) {
                             VStack(alignment: .leading, spacing: 8) {
-                                Text(T("stack.empty.title")).font(theme.heading(.headline))
-                                Text(T("stack.empty.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                                Text(T("stack.empty.title")).font(theme.font(.body, weight: .semibold))
+                                Text(T("stack.empty.body")).font(theme.font(.body)).foregroundStyle(Color.quietText)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
                     }
-                    ForEach(groups) { group in
-                        VStack(alignment: .leading, spacing: 10) {
-                            Label("\(group.status.title) · \(group.items.count)", systemImage: group.status.systemImage)
-                                .font(theme.font(.subheadline, weight: .bold))
-                                .foregroundStyle(group.status == .toCheck ? Color.orange : theme.accent)
-                            ForEach(group.items) { item in
-                                NavigationLink { StackItemView(item: item) } label: { StackRow(item: item, showPrice: showPrice) }
+                    ForEach(sections) { section in
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label("\(section.title) · \(section.items.count)", systemImage: section.status.systemImage)
+                                .font(theme.font(.body, weight: .semibold))
+                                // Farbe nur mit Bedeutung: Orange heißt „offen“, alles andere steht in ruhigem Schwarz.
+                                .foregroundStyle(section.status == .toCheck || section.atPlatform ? Color.openText : Color.primary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            ForEach(section.items) { item in
+                                NavigationLink { StackItemView(item: item).id(item.id) } label: { StackRow(item: item, showPrice: showPrice) }
                                     .buttonStyle(.plain)
+                                    .contextMenu {
+                                        Button(role: .destructive) {
+                                            deleteCandidate = item
+                                        } label: {
+                                            Label(T("plan.delete"), systemImage: "trash")
+                                        }
+                                    }
                             }
                         }
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 16)
                 .padding(.bottom, 110)
             }
             .screenBackground()
             .navigationTitle(T("stack.title"))
-            // Nur für Belegbilder (`-shotStackItem YES`): das erste Teil mit Orientierungspreis öffnen.
-            .navigationDestination(item: $shotItem) { StackItemView(item: $0) }
+            .navigationDestination(item: $opened) { StackItemView(item: $0).id($0.id) }
+            .navigationDestination(item: $openedPlan) { SellPlanView(item: $0) }
+            // Bildfolgen echter Aufgaben: Der Bestand wird beim Start neu angelegt; sobald er da ist, das Teil der Szene öffnen.
+            .onChange(of: items.map(\.id), initial: true) { _, _ in
+                guard opened == nil, openedPlan == nil, let target = TaskShots.target(in: items) else { return }
+                if TaskShots.opensPlan { openedPlan = target } else { opened = target }
+            }
             .onAppear {
-                if UserDefaults.standard.bool(forKey: "shotStackItem"), shotItem == nil {
-                    shotItem = items.first { PriceOrigin(rawValue: $0.priceOrigin) == .orientation }
+                // Nur für Belegbilder (`-shotStackItem YES`): das erste Teil mit offenem Preis öffnen;
+                // mit `-shotStackAtPlatform YES` ist es schon ohne Preis übergeben („In Wiederwert fertig, Preis … ergänzen“).
+                let defaults = UserDefaults.standard
+                if defaults.bool(forKey: "shotStackAtPlatform"),
+                   let item = items.first(where: { PriceOrigin(rawValue: $0.priceOrigin) == .orientation }) {
+                    Selling.handOverWithoutPrice(item)
+                }
+                if defaults.bool(forKey: "shotStackItem"), opened == nil {
+                    opened = items.first { PriceOrigin(rawValue: $0.priceOrigin) == .orientation }
+                        ?? items.first { Selling.awaitsPlatform($0, showPrice: showPrice) }
                 }
             }
             .searchable(text: $search, prompt: T("stack.search"))
-            .toolbar {
-                if !items.isEmpty {
-                    ToolbarItem(placement: .topBarLeading) {
-                        ShareLink(item: Selling.csv(items), preview: SharePreview(T("csv.share"))) {
-                            Label(T("csv.export"), systemImage: "square.and.arrow.up")
-                        }
+            .confirmationDialog(T("plan.delete.confirm"), isPresented: Binding(get: { deleteCandidate != nil }, set: { if !$0 { deleteCandidate = nil } }),
+                                titleVisibility: .visible) {
+                Button(T("plan.delete"), role: .destructive) {
+                    if let item = deleteCandidate {
+                        ResultDrafts.forget(item: item.id)
+                        context.delete(item)
+                        try? context.save()
                     }
+                    deleteCandidate = nil
                 }
-                if !core.purchases.hasAccess {
+            }
+            .toolbar {
+                // Design-Prüfung Punkt 9, Astra 4: kein Symbol ohne Wort. Das Menü heißt sichtbar „Mehr“.
+                if !items.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
-                        InfoPill(T("home.free", core.gate.freeScansLeft), systemImage: "tag", tint: theme.accent)
+                        Menu {
+                            ShareLink(item: Selling.csv(items), preview: SharePreview(T("csv.share"))) {
+                                Label(T("csv.export"), systemImage: "square.and.arrow.up")
+                            }
+                        } label: {
+                            Label(T("stack.more"), systemImage: "ellipsis.circle")
+                                .labelStyle(.titleAndIcon)
+                        }
+                        .accessibilityLabel(T("stack.more"))
+                        .accessibilityHint(T("csv.export"))
                     }
                 }
             }
         }
     }
 
-    /// Summe der Inseratspreise aller noch nicht verkauften Teile (Sammlung mit Gesamtwert, Vorlage Flippr).
-    private var openValue: String? {
-        let open = items.filter { !$0.stage.isSold }
-        let currency = open.first?.analysis?.price.normalized.currency ?? "EUR"
-        return Selling.sumText(open.compactMap { Selling.stackPrice(of: $0) }, currency: currency)
+    /// Ruhiger Hinweis zur Saison. Antippen zeigt nur die passenden Teile, noch einmal antippen wieder alle.
+    private func seasonCard(_ hint: SeasonHint) -> some View {
+        Button {
+            Haptics.tick()
+            // Leitfaden Stufe C: Auswahl und Wertwechsel 0,18 Sekunden, ohne Nachfedern.
+            withAnimation(.easeInOut(duration: 0.18)) { seasonOnly.toggle() }
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: hint.season.systemImage).font(.title3).foregroundStyle(theme.accent).frame(width: 28)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(hint.season.title).font(theme.font(.body, weight: .semibold))
+                    Text(seasonOnly ? T("season.showAll") : Selling.seasonText(hint))
+                        .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: seasonOnly ? "xmark.circle.fill" : "line.3.horizontal.decrease.circle")
+                    .foregroundStyle(seasonOnly ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
+                    .accessibilityHidden(true)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardSurface(selected: seasonOnly)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(seasonOnly ? .isSelected : [])
     }
 
-    private var nextStep: String {
-        if count(.toCheck) > 0 { return T("stack.next.check", count(.toCheck)) }
-        if count(.ready) > 0 { return T("stack.next.list", count(.ready)) }
-        if count(.online) > 0 { return T("stack.next.sold") }
-        return T("stack.next.scan")
+    /// „Bestätigte Inseratspreise“: nur Preise, die der Verkäufer gesetzt hat. Kein Marktwert, keine erwarteten Einnahmen.
+    private var confirmedTotal: String? {
+        let total = Selling.confirmedListingSum(items)
+        guard total > 0 else { return nil }
+        let currency = items.first(where: { !$0.stage.isSold })?.analysis?.price.normalized.currency ?? "EUR"
+        return Money.format(total, currency: currency)
+    }
+
+    /// „Heute noch 5 Auswertungen“: nur mit Abo oder Testwoche und nur kurz vor der Grenze (`FairCap.showsHint`).
+    private var capHint: String? {
+        if FairCap.shotHint { return FairCap.hintText(left: 5) }
+        let inTrial: Bool = WiederwertTrial.isInTrial
+        let usage: AnalysisUsage = AnalysisQuota.standard.usage()
+        guard FairCap.showsHint(hasAccess: core.purchases.hasAccess, inTrial: inTrial, usage: usage) else { return nil }
+        return FairCap.hintText(left: FairCap.left(inTrial: inTrial, usage: usage))
+    }
+
+    /// Zeile, wenn gerade nichts zu tun ist.
+    private var idleLine: String {
+        count(.online) > 0 ? T("stack.next.sold") : T("stack.next.scan")
     }
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 16) {
-            // Urteil 3, Punkt 10: die Zeile nennt den nächsten Schritt.
-            Text(items.isEmpty ? T("stack.hero.empty") : nextStep)
-                .font(theme.font(.subheadline, weight: .medium))
-                .foregroundStyle(.secondary)
+            // Astra 4, E9: eine Zeile, die sagt, wie viele Teile jetzt jemanden brauchen. Antippen öffnet das erste davon.
+            if items.isEmpty {
+                Text(T("stack.hero.empty"))
+                    .font(theme.font(.body))
+                    .foregroundStyle(Color.quietText)
+            } else if let first = needing.first {
+                Button {
+                    Haptics.tick()
+                    opened = first
+                } label: {
+                    HStack(spacing: 8) {
+                        Text(needing.count == 1 ? T("stack.needs.one") : T("stack.needs.many", needing.count))
+                            .font(theme.font(.body, weight: .semibold))
+                            .foregroundStyle(Color.openText)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Color.quietText)
+                            .accessibilityHidden(true)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(T("stack.needs.hint"))
+            } else {
+                Text(idleLine)
+                    .font(theme.font(.body))
+                    .foregroundStyle(Color.quietText)
+            }
             if !items.isEmpty {
-                HStack(spacing: 0) {
+                // Bei sehr großer Schrift untereinander, sonst brechen die Wörter mitten im Wort um (Bild 16d, 4.12.).
+                let large = stackTypeSize.isAccessibilitySize
+                let rows = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 0))
+                rows {
                     ForEach([StackStatus.toCheck, .ready, .online], id: \.self) { status in
-                        VStack(alignment: .leading, spacing: 2) {
+                        let cell = large ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+                                         : AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                        cell {
                             Text("\(count(status))")
-                                .font(.system(size: 30, weight: .semibold, design: theme.fontDesign)).monospacedDigit()
-                                .foregroundStyle(status == .toCheck && count(status) > 0 ? Color.orange : Color.primary)
-                            Text(status.title).font(theme.font(.caption)).foregroundStyle(.secondary)
+                                .textRole(.figure)
+                                .foregroundStyle(status == .toCheck && count(status) > 0 ? Color.openText : Color.primary)
+                            Text(status.title).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityElement(children: .combine)
                     }
                 }
             }
-            if showPrice, let total = openValue {
+            // W-13: eigener Zustand, bleibt offen, bis der Verkäufer „Ist online“ bestätigt (Messlatte Nr. 37).
+            if atPlatform > 0 {
+                Text(atPlatform == 1 ? T("stack.atPlatform.one") : T("stack.atPlatform.many", atPlatform))
+                    .font(theme.font(.footnote)).foregroundStyle(Color.openText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if showPrice, let total = confirmedTotal {
                 Divider()
                 HStack(alignment: .firstTextBaseline) {
-                    Text(T("stack.total")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    Text(T("stack.total")).font(theme.font(.body)).foregroundStyle(Color.quietText)
                     Spacer()
-                    Text(total).font(theme.font(.headline, weight: .semibold)).monospacedDigit()
+                    Text(total).font(theme.font(.body, weight: .semibold)).monospacedDigit()
                 }
-                let openPrices = items.filter { !$0.stage.isSold && Selling.stackPrice(of: $0) == nil }.count
+                .accessibilityElement(children: .combine)
+                // Nur Teile, deren Preis wirklich noch offen ist; „bewusst ohne Preis“ ist nicht offen.
+                let openPrices = items.filter { !$0.stage.isSold && Selling.priceUnconfirmed($0) }.count
                 if openPrices > 0 {
-                    Text(T("stack.total.open", openPrices)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    Text(T("stack.total.open", openPrices)).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 }
             }
+            if !core.purchases.hasAccess {
+                Label(T("stack.free", core.gate.freeScansLeft), systemImage: "tag")
+                    .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            // Faire Obergrenze (`FairCap`): erst kurz vor der Grenze ein kleiner, ruhiger Satz.
+            if let capHint {
+                Label(capHint, systemImage: "camera")
+                    .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             // Ein einziger Weg zur Kamera: der Mittelknopf der Menüleiste. Nur der leere Stapel zeigt zusätzlich einen großen Knopf.
+            // Er ist neutral (Leitfaden Fragen 2 und 14): Die eine Akzent-Taste der Ansicht bleibt die Kamera in der Menüleiste.
             if items.isEmpty {
                 Button(action: onScan) {
-                    Label(T("stack.scan.first"), systemImage: "camera.fill")
+                    Label(T("stack.scan.first"), systemImage: "camera")
                 }
-                .buttonStyle(.primary)
-                Text(T("stack.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                .buttonStyle(.secondary)
+                Text(T("stack.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(20)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface()
     }
@@ -162,125 +316,408 @@ private struct StackRow: View {
     let item: ClosetItem
     let showPrice: Bool
 
+    private var nextTask: StackTask? { Selling.nextTask(of: item, showPrice: showPrice) }
+
     var body: some View {
         Card(padding: 12) {
-            HStack(spacing: 14) {
+            HStack(spacing: 12) {
                 ItemThumb(data: item.photo, size: 48)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(item.title).font(theme.font(.headline, weight: .semibold)).lineLimit(1)
-                    Text(subtitle).font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
+                    // Nichts mit „…“ abschneiden (Checkliste Punkt 1): lieber eine zweite Zeile.
+                    Text(Selling.safeTitle(of: item)).font(theme.font(.body, weight: .semibold)).lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                    // Genau eine nächste Aufgabe je Zeile; der Preis steht nur als Zusatz dahinter.
+                    Text(subtitle).font(theme.font(.footnote))
+                        .foregroundStyle(isOpen ? AnyShapeStyle(Color.openText) : AnyShapeStyle(.secondary))
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 4)
-                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
+                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Color.quietText)
+                    .accessibilityHidden(true)
             }
         }
         .accessibilityElement(children: .combine)
     }
 
+    /// Offen (orange) sind Teile im Stand „zu prüfen“ und Teile, deren Übergabe noch nicht vollständig ist (W-13).
+    private var isOpen: Bool { Selling.isOpenInStack(item, showPrice: showPrice) }
+
     private var subtitle: String {
-        let status = Selling.stackStatus(of: item)
-        if Selling.priceUnconfirmed(item) {
-            let range = showPrice ? Selling.orientationRangeText(of: item) : nil
-            return [Selling.stackTitle(of: item), range].compactMap { $0 }.joined(separator: " · ")
+        let currency = item.analysis?.price.normalized.currency ?? "EUR"
+        guard let task = nextTask else {
+            // Abgeschlossen: kein Auftrag mehr, nur der erzielte Erlös.
+            return item.soldPrice > 0 ? "\(StackStatus.sold.title) · \(Money.format(item.soldPrice, currency: currency))" : StackStatus.sold.title
         }
-        if status == .toCheck { return T("stack.row.check") }
-        guard showPrice, let entry = Selling.stackPrice(of: item),
-              let text = Selling.priceText(entry.price, confirmed: entry.confirmed, currency: item.analysis?.price.normalized.currency ?? "EUR")
-        else { return Selling.stackTitle(of: item) }
-        return "\(Selling.stackTitle(of: item)) · \(text)"
+        // W-13: Die fehlende Angabe und die Plattform beim Namen nennen; dahinter steht keine Zahl.
+        if task == .completeAtPlatform { return Selling.taskTitle(of: item, showPrice: showPrice) ?? task.title }
+        guard showPrice else { return task.title }
+        if task == .setPrice {
+            // Nr. 38: offene Orientierung nur als Spanne mit „etwa“.
+            // W-A1: Die Zahl trägt ihre Herkunft („nur geschätzt“).
+            return [task.title, Selling.orientationRangeText(of: item).map { T("price.estimated", $0) }].compactMap { $0 }.joined(separator: " · ")
+        }
+        if task == .ship, item.soldPrice > 0 { return "\(task.title) · \(Money.format(item.soldPrice, currency: currency))" }
+        if let entry = Selling.stackPrice(of: item) { return "\(task.title) · \(Money.format(entry.price, currency: currency))" }
+        return task.title
     }
 }
 
-/// Ein Teil aus dem Stapel: Angaben bestätigen, Inserat kopieren, als online markieren.
+/// Ein Teil aus dem Stapel: Angaben bestätigen, Preis festlegen oder bewusst weglassen, an die Plattform übergeben,
+/// als online bestätigen (Astra 4, E1 und E9).
 struct StackItemView: View {
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @Environment(CoreServices.self) private var core
     @AppStorage(Selling.lastPlatformKey) private var lastPlatform = ""
     @Bindable var item: ClosetItem
     @State private var confirmed: Set<String> = []
     @State private var platform: ListingPlatform = .vinted
     @State private var shareItems: [Any]?
     @State private var edits: [String: String] = [:]
+    @State private var priceText = ""
+    @State private var editingPrice = false
+    @FocusState private var priceFocused: Bool
+    /// Zu welchem Teil die Eingaben dieser Ansicht gehören (W-12): Wechselt das Teil, wird alles verworfen.
+    @State private var stateOwner: UUID?
 
-    private var price: Double? {
-        guard showPrice else { return nil }
-        // Ins Inserat nur ein selbst festgelegter Preis (die Tabelle ist nur grobe Orientierung).
-        return item.askingPrice > 0 ? item.askingPrice : nil
+    /// Ins Inserat nur ein selbst festgelegter Preis (die Tabelle ist nur grobe Orientierung), und nur bei eingeschalteter Preisanzeige.
+    private var price: Double? { Selling.inseratPrice(of: item, showPrice: showPrice) }
+    private var nextTask: StackTask? { Selling.nextTask(of: item, showPrice: showPrice) }
+
+    private func requiredConfirmed(_ analysis: ResaleAnalysis) -> Bool {
+        Selling.requiredFacts(analysis).allSatisfy { confirmed.contains($0.id) }
+    }
+
+    /// Alles, was bei der Übergabe das Gerät verlässt: gebaut nur aus diesem Teil, mit den eigenen Änderungen des
+    /// Verkäufers an genau diesem Teil (W-12, `Selling.handoverPayload`).
+    private func payload(confirmed: Set<String>) -> HandoverPayload? {
+        Selling.handoverPayload(for: item, platform: platform, showPrice: showPrice, confirmed: confirmed, edits: edits, editsOwner: stateOwner)
+    }
+
+    private var clipboardOwner: String { Selling.clipboardOwner(itemID: item.id, platform: platform) }
+
+    /// Eingaben eines anderen Teils verwerfen (eigene Textänderungen, Preisfeld, Teilen-Inhalt).
+    private func resetIfOtherItem() {
+        guard stateOwner != item.id else { return }
+        edits = [:]
+        shareItems = nil
+        priceText = ""
+        editingPrice = false
+        stateOwner = item.id
     }
 
     var body: some View {
+        ScrollViewReader { reader in
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: 12) {
                     ItemThumb(data: item.photo, size: 72)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(item.title).font(theme.heading(.title3)).fixedSize(horizontal: false, vertical: true)
-                        Text(Selling.stackTitle(of: item)).font(theme.font(.subheadline))
-                            .foregroundStyle(Selling.priceUnconfirmed(item) ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+                        Text(Selling.safeTitle(of: item)).font(theme.font(.body, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
+                        // Die eine nächste Aufgabe dieses Teils, wie in der Stapelzeile; beim Zustand „In Wiederwert fertig“
+                        // mit der Angabe, die bei der Plattform noch fehlt (W-13).
+                        Text(Selling.platformStateText(of: item, showPrice: showPrice) ?? nextTask?.title ?? Selling.stackTitle(of: item, showPrice: showPrice))
+                            .font(theme.font(.body))
+                            .foregroundStyle(Selling.isOpenInStack(item, showPrice: showPrice) ? AnyShapeStyle(Color.openText) : AnyShapeStyle(.secondary))
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 if let analysis = item.analysis {
                     ListingCheckCard(
                         analysis: analysis,
                         price: price,
-                        priceHint: showPrice,
+                        priceHint: false,
                         canCorrect: false,
                         confirmed: $confirmed,
                         platform: $platform,
                         edits: $edits,
                         onChange: {},
-                        priceIsOrientation: Selling.priceUnconfirmed(item),
-                        onConfirmPrice: {
-                            Haptics.tick()
-                            item.priceOrigin = PriceOrigin.own.rawValue
-                        },
-                        onCopied: markReady
+                        shipping: $item.shippingSelection,
+                        parcelSuggestion: Selling.suggestedParcel(for: analysis, profile: Selling.shipping),
+                        onCopied: {
+                            // Die Karte hat gerade den Text dieses Teils kopiert: merken, wem er gehört.
+                            HandoverClipboard.noteCopied(owner: clipboardOwner)
+                            markReady()
+                        }
                     )
-                    Button {
-                        Haptics.success()
-                        confirmed = Selling.bulkConfirm(analysis, alreadyConfirmed: confirmed)
-                        lastPlatform = platform.rawValue
-                        item.marketplace = platform.rawValue
-                        markReady()
-                        let text = Selling.applying(edits, to: Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping, confirmed: confirmed), platform: platform)
-                        shareItems = ListingHandover.items(title: text.title, text: text.text, photo: item.photo.flatMap(UIImage.init(data:)))
-                    } label: {
-                        Label(T("result.handover", platform.name), systemImage: "square.and.arrow.up")
+                    .id("listing")
+                    if item.stage < .listed {
+                        if showPrice { priceCard(analysis) }
+                        handoverSection(analysis)
                     }
-                    .buttonStyle(.primary)
                 }
-                if item.stage < .listed {
-                    Button {
-                        markOnline(item, context: context)
-                    } label: {
-                        Label(T("stack.online"), systemImage: "megaphone.fill")
+                // Leitfaden Frage 14: eine Haupttaste (Teilen) und darunter eine ruhige Gruppe „Als Nächstes“ statt heller Tasten.
+                Card(padding: 16) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(T("stack.nextUp")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                            .accessibilityAddTraits(.isHeader)
+                        // Nach Speichern oder Übergabe: gleich weiter zum nächsten offenen Teil oder zur Kamera.
+                        if item.listingReadyAt != nil { NextUpCard(current: item, framed: false) }
+                        // Leitfaden Frage 10: Plattform, Versand und Tempo dieses Teils für das nächste Foto übernehmen.
+                        Button {
+                            Haptics.tick()
+                            RepeatStore.pending = RepeatTemplate.make(title: Selling.safeTitle(of: item), marketplace: platform.rawValue,
+                                                                     shipping: item.shippingSelection, strategy: item.strategy)
+                            core.wantsImmediateScan = true
+                        } label: {
+                            QuietRowLabel(title: T("repeat.button"), systemImage: "plus.square.on.square")
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(T("repeat.hint"))
+                        NavigationLink { SellPlanView(item: item) } label: {
+                            QuietRowLabel(title: T("stack.plan"), systemImage: "list.bullet.clipboard")
+                        }
+                        .buttonStyle(.plain)
+                        // Kaskaden-Prinzip (Messlatte Nr. 41c): Die Tiefe kündigt ihren Inhalt an.
+                        Text(T("stack.plan.purpose")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .buttonStyle(.secondary)
                 }
-                NavigationLink { SellPlanView(item: item) } label: {
-                    Label(T("stack.plan"), systemImage: "list.bullet.clipboard")
-                }
-                .buttonStyle(.secondary)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 16)
+            // Luft am Ende, damit der letzte Knopf frei über der Menüleiste steht (Design-Prüfung Punkt 2).
             .padding(.bottom, 24)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .onAppear {
+            // Nur für Belegbilder (`-shotStackItem YES`): zur Preiswahl scrollen, mit `-shotStackScroll handover` zur Übergabe.
+            if UserDefaults.standard.bool(forKey: "shotStackItem") {
+                let target = UserDefaults.standard.string(forKey: "shotStackScroll") ?? "price"
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo(target, anchor: .center) }
+            } else if let target = TaskShots.itemScroll {
+                // Bildfolgen echter Aufgaben: zur Übergabe mit „Ist das Inserat online?“.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo(target, anchor: .center) }
+            }
+        }
         }
         .screenBackground()
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.visible, for: .navigationBar)
         .solidTopEdge()
         .onAppear {
+            resetIfOtherItem()
             platform = Selling.preselectedPlatform(lastUsed: lastPlatform, recommended: item.marketplace)
+            // W-12: Liegt noch ein Text des vorigen Teils in der Zwischenablage, wird sie geleert.
+            HandoverClipboard.enter(owner: clipboardOwner)
+            // Was der Verkäufer an diesem Teil schon bestätigt hat, bleibt bestätigt (auch einzeln angetippte unsichere Angaben).
+            var known = item.confirmedFacts
             if item.listingReadyAt != nil, let analysis = item.analysis {
-                confirmed = Selling.bulkConfirm(analysis, alreadyConfirmed: confirmed)
+                known = Selling.bulkConfirm(analysis, alreadyConfirmed: known)
             }
+            confirmed = known
+        }
+        .onChange(of: confirmed) { _, now in
+            guard item.confirmedFacts != now else { return }
+            item.confirmedFacts = now
+            try? context.save()
+        }
+        // W-12: Andere Plattform heißt anderer Text. Ein offener Teilen-Inhalt und ein kopierter Text der alten Plattform gelten nicht mehr.
+        .onChange(of: platform) { _, _ in
+            shareItems = nil
+            HandoverClipboard.enter(owner: clipboardOwner)
+        }
+        .onChange(of: item.id) { _, _ in
+            resetIfOtherItem()
+            HandoverClipboard.enter(owner: clipboardOwner)
         }
         .sheet(isPresented: Binding(get: { shareItems != nil }, set: { if !$0 { shareItems = nil } })) {
             if let shareItems {
                 ShareSheet(items: shareItems).presentationDetents([.medium, .large])
             }
         }
+    }
+
+    // MARK: Preis: eine bewusste Wahl (Astra 4, E5)
+
+    private func priceCard(_ analysis: ResaleAnalysis) -> some View {
+        let currency = analysis.price.normalized.currency
+        let own = Selling.stackPrice(of: item)
+        return Card(padding: 16) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(T("plan.listing.price")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                if let own, !editingPrice {
+                    HStack(alignment: .firstTextBaseline) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(Money.format(own.price, currency: currency))
+                                .textRole(.figure)
+                            Text(item.origin.label).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 8)
+                        TextButton(T("stackitem.price.change")) {
+                            priceText = ""
+                            editingPrice = true
+                        }
+                        .accessibilityLabel(T("plan.listing.price") + ": " + T("stackitem.price.change"))
+                    }
+                    // W-A2: Einstellpreis und Spielraum zum Handeln, nur aus dem eigenen Preis.
+                    if let haggle = Selling.haggleText(ownPrice: own.price, currency: currency) {
+                        Text(haggle).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                } else {
+                    // Vor der Wahl keine einzelne Zahl: die Orientierung nur als Spanne mit „etwa“ und Herkunft (Nr. 38).
+                    Text(openPriceLine(analysis))
+                        .font(theme.font(.body, weight: .semibold))
+                        .foregroundStyle(Selling.priceUnconfirmed(item) ? AnyShapeStyle(Color.openText) : AnyShapeStyle(.primary))
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let middle = Selling.orientationPrice(analysis) {
+                        Button {
+                            setPrice(middle, origin: .chosen)
+                        } label: {
+                            Text(T("stackitem.price.choose", Money.format(middle, currency: currency)))
+                                .font(theme.font(.body, weight: .semibold))
+                                .multilineTextAlignment(.center)
+                                .frame(maxWidth: .infinity, minHeight: 32)
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(theme.accent)
+                    }
+                    HStack(spacing: 8) {
+                        TextField(T("stackitem.price.own"), text: $priceText)
+                            .keyboardType(.decimalPad)
+                            .font(theme.font(.body, weight: .semibold))
+                            .focused($priceFocused)
+                            // Dasselbe ruhige Feld wie im Ergebnis, ohne Rahmen.
+                            .padding(.horizontal, 12).padding(.vertical, 12)
+                            .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .accessibilityLabel(T("stackitem.price.own"))
+                        Text(Selling.symbol(for: currency)).font(theme.font(.body)).foregroundStyle(Color.quietText)
+                        TextButton(T("stackitem.price.apply")) {
+                            if let value = Selling.parsePrice(priceText) { setPrice(value, origin: .own) }
+                        }
+                        .disabled(Selling.parsePrice(priceText) == nil)
+                    }
+                    Text(T("stackitem.price.optional", platform.name)).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .id("price")
+    }
+
+    private func openPriceLine(_ analysis: ResaleAnalysis) -> String {
+        if item.priceOrigin == PriceOrigin.none.rawValue { return PriceOrigin.none.label }
+        let range = Selling.orientationRangeText(analysis).map { T("stackitem.price.orientation", $0) }
+        return [T("stackitem.price.open"), range].compactMap { $0 }.joined(separator: " ")
+    }
+
+    /// Eigener Preis oder bewusst gewählte Mitte der Orientierung: ab jetzt bestätigt, zählt in Inserat, „Dir bleiben“ und Summe.
+    private func setPrice(_ value: Double, origin: PriceOrigin) {
+        Haptics.tick()
+        item.askingPrice = value
+        item.priceOrigin = origin.rawValue
+        if item.stage < .priced { item.stage = .priced }
+        editingPrice = false
+        priceFocused = false
+        priceText = ""
+        try? context.save()
+    }
+
+    // MARK: Übergabe je Plattform am Teil (Astra 4, E1)
+
+    @ViewBuilder
+    private func handoverSection(_ analysis: ResaleAnalysis) -> some View {
+        let ready = requiredConfirmed(analysis)
+        let withoutPrice = showPrice && price == nil
+        let current = payload(confirmed: confirmed)
+        let gaps = current?.gaps ?? []
+        // W-13: übergeben, Preis nicht mehr offen, aber der gewählten Plattform fehlt noch eine Pflichtangabe.
+        let waiting = item.listingReadyAt != nil && !(showPrice && Selling.priceUnconfirmed(item)) && !gaps.isEmpty
+        VStack(alignment: .leading, spacing: 8) {
+            // W-13: Was der Plattform fehlt, wird vor der Übergabe benannt und nicht erfunden.
+            if !gaps.isEmpty, !waiting {
+                Label(T("stackitem.gap.before", platform.name, Selling.gapText(gaps)), systemImage: "exclamationmark.circle")
+                    .font(theme.font(.footnote)).foregroundStyle(Color.openText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            // W-A9: Gibt es ein freigestelltes Bild, wählt der Verkäufer, welches Foto übergeben wird. Das Original bleibt immer.
+            if item.studioPhoto != nil {
+                Picker(T("photo.choice"), selection: Binding(get: { item.useStudioPhoto }, set: { value in
+                    item.useStudioPhoto = value
+                    try? context.save()
+                })) {
+                    Text(T("photo.choice.original")).tag(false)
+                    Text(T("photo.choice.studio")).tag(true)
+                }
+                .pickerStyle(.segmented)
+            }
+            // W-A8: Der Mangel steht im Text; das Foto davon lädt der Verkäufer bei der Plattform selbst hoch.
+            let flaws = Selling.flawsText(analysis)
+            if !flaws.isEmpty {
+                Text(T("handover.flawPhoto", flaws, platform.name))
+                    .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            // Der Knopf direkt darunter bestätigt genau das, was hier steht (sichere Angaben, Zustand mit Mängeln).
+            if !ready {
+                Text(T("result.handover.summary", Selling.bulkSummary(analysis)))
+                    .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Button {
+                handOver(analysis)
+            } label: {
+                Label(handoverLabel(ready: ready, withoutPrice: withoutPrice), systemImage: "square.and.arrow.up")
+                    .lineLimit(3).minimumScaleFactor(0.8).multilineTextAlignment(.center)
+            }
+            .buttonStyle(.primary)
+            HandoverSteps(platform: platform, title: current?.title ?? "", text: current?.text ?? "",
+                          photo: current?.photo.flatMap(UIImage.init(data:)), enabled: ready && current != nil,
+                          owner: clipboardOwner, onCopied: markReady)
+                .id("handover")
+            // „Ist online“ setzt nur der Verkäufer selbst, nie die App nach dem Teilen.
+            if item.listingReadyAt != nil {
+                Card(padding: 16) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        if !waiting {
+                            Text(T("online.title")).font(theme.font(.body, weight: .semibold))
+                            Text(T("stackitem.online.body", platform.name)).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                                .fixedSize(horizontal: false, vertical: true)
+                        } else {
+                            // W-13: In Wiederwert fertig, die Übergabe aber noch nicht vollständig.
+                            Text(T("stackitem.atPlatform.title")).font(theme.font(.body, weight: .semibold))
+                            Text(T("stackitem.atPlatform.body", platform.name, Selling.gapText(gaps)))
+                                .font(theme.font(.footnote)).foregroundStyle(Color.openText)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(T("stackitem.online.body", platform.name)).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        // Schlichter Textknopf: Die eine Akzent-Taste dieser Ansicht bleibt „Inserat teilen“.
+                        TextButton(T("online.yes"), systemImage: "megaphone") {
+                            item.marketplace = platform.rawValue
+                            markOnline(item, context: context)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func handoverLabel(ready: Bool, withoutPrice: Bool) -> String {
+        if withoutPrice { return T(ready ? "stackitem.handover.noPrice" : "stackitem.handover.noPrice.confirm", platform.name) }
+        return T(ready ? "result.handover" : "result.handover.confirm", platform.name)
+    }
+
+    /// „Angaben stimmen, Inserat für … teilen“: zählt als Bestätigung aller sicheren Angaben (der Knopf nennt sie darüber).
+    private func handOver(_ analysis: ResaleAnalysis) {
+        Haptics.success()
+        let all = Selling.bulkConfirm(analysis, alreadyConfirmed: confirmed)
+        confirmed = all
+        lastPlatform = platform.rawValue
+        item.marketplace = platform.rawValue
+        // Ohne eigenen Preis übergeben ist eine bewusste Wahl. Bei ausgeschalteter Preisanzeige bleibt der Preis unberührt.
+        if showPrice { Selling.handOverWithoutPrice(item) }
+        if item.listingReadyAt == nil { item.listingReadyAt = .now }
+        try? context.save()
+        // W-12: Teilen-Inhalt und Zwischenablage jedes Mal neu aus diesem Teil; nichts wird wiederverwendet.
+        guard let handover = payload(confirmed: all) else { return }
+        HandoverClipboard.copy(handover.shareText, owner: handover.owner)
+        var share: [Any] = [handover.shareText]
+        if let photo = handover.photo.flatMap(UIImage.init(data:)) { share.insert(photo, at: 0) }
+        shareItems = share
     }
 
     private func markReady() {
@@ -290,8 +727,174 @@ struct StackItemView: View {
     }
 }
 
+/// Übergabe Schritt für Schritt am Teil, falls das Teilen-Menü nicht alles in die Ziel-App bringt:
+/// Titel kopieren, Text kopieren, Foto sichern, Plattform öffnen (Astra 4, E1).
+struct HandoverSteps: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.openURL) private var openURL
+    let platform: ListingPlatform
+    let title: String
+    let text: String
+    let photo: UIImage?
+    /// Kopieren und Sichern erst, wenn die Angaben bestätigt sind. Öffnen geht immer.
+    let enabled: Bool
+    /// Zu welchem Teil und welcher Plattform Titel und Text gehören (`Selling.clipboardOwner`). Wechselt das,
+    /// gelten die Haken „kopiert“ nicht mehr (W-12).
+    var owner: String = ""
+    /// Wird beim Kopieren von Titel oder Text aufgerufen (Zeitpunkt „Inserat fertig“ merken).
+    var onCopied: () -> Void = {}
 
-/// Teil als online markieren und nach 14 Tagen an den Ladenhüter-Vorschlag erinnern.
+    @State private var done: Set<String> = []
+    @State private var photoFailed = false
+
+    var body: some View {
+        Card(padding: 16) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(T("steps.title", platform.name)).font(theme.font(.body, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T(enabled ? "steps.body" : "steps.locked")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
+                step("title", label: T("steps.copyTitle"), systemImage: "textformat") {
+                    HandoverClipboard.copy(title, owner: owner)
+                    // Kopiert ist immer nur eines: Der Haken am Text gilt nicht mehr.
+                    done.remove("text")
+                    onCopied()
+                }
+                step("text", label: T("steps.copyText"), systemImage: "doc.on.doc") {
+                    HandoverClipboard.copy(text, owner: owner)
+                    done.remove("title")
+                    onCopied()
+                }
+                if let photo, Handover.canSaveToPhotos {
+                    step("photo", label: T(photoFailed ? "steps.photoFailed" : "steps.savePhoto"), systemImage: "square.and.arrow.down", marksDone: false) {
+                        Task {
+                            let saved = await Handover.saveToPhotos([photo])
+                            if saved {
+                                Haptics.success()
+                                photoFailed = false
+                                done.insert("photo")
+                            } else {
+                                Haptics.warning()
+                                photoFailed = true
+                            }
+                        }
+                    }
+                }
+                step("open", label: T("plan.open", platform.name), systemImage: "arrow.up.forward.app", locked: false) {
+                    openURL(platform.sellURL)
+                }
+            }
+        }
+        // W-12: Anderes Teil, andere Plattform oder geänderter Text: Die Haken zeigen nie einen alten Stand.
+        .onChange(of: owner) { _, _ in
+            done = []
+            photoFailed = false
+        }
+        .onChange(of: title) { _, _ in done.remove("title") }
+        .onChange(of: text) { _, _ in done.remove("text") }
+    }
+
+    private func step(_ id: String, label: String, systemImage: String, marksDone: Bool = true, locked: Bool = true,
+                      action: @escaping () -> Void) -> some View {
+        let isDone = done.contains(id)
+        return Button {
+            Haptics.tick()
+            action()
+            if marksDone { done.insert(id) }
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: isDone ? "checkmark.circle.fill" : systemImage)
+                    .foregroundStyle(isDone ? Color.goodText : theme.accent)
+                    .frame(width: 26)
+                    .accessibilityHidden(true)
+                Text(label).font(theme.font(.body)).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            // Leitfaden Stufe B: jede Tippfläche mindestens 44 hoch.
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(locked && !enabled)
+        .opacity(locked && !enabled ? 0.45 : 1)
+        .accessibilityValue(isDone ? T("steps.done") : "")
+    }
+}
+
+/// Nach Speichern oder Übergabe: „Nächstes offenes Teil“ und „Weiter fotografieren“ (Astra 4, E9).
+struct NextUpCard: View {
+    @AppStorage(Selling.showPriceKey) private var showPrice = true
+    @Environment(CoreServices.self) private var core
+    @Query(sort: \ClosetItem.createdAt, order: .reverse) private var items: [ClosetItem]
+    let current: ClosetItem
+    /// Eigene Karte mit der Überschrift „Als Nächstes“. `false`: nur die Zeilen, für eine Gruppe des Aufrufers.
+    var framed = true
+
+    var body: some View {
+        if framed {
+            Card(padding: 16) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T("stack.nextUp")).font(.system(.footnote)).foregroundStyle(Color.quietText)
+                        .accessibilityAddTraits(.isHeader)
+                    rows
+                }
+            }
+        } else {
+            rows
+        }
+    }
+
+    /// Ruhige Zeilen statt heller Tasten (Leitfaden Frage 14).
+    @ViewBuilder
+    private var rows: some View {
+        if let next = Selling.nextOpen(items, after: current, showPrice: showPrice) {
+            NavigationLink { StackItemView(item: next).id(next.id) } label: {
+                QuietRowLabel(title: T("stack.nextOpen"), systemImage: "arrow.right.circle")
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Selling.safeTitle(of: next))
+        }
+        Button {
+            // Derselbe Weg wie der Mittelknopf der Menüleiste: Die Kamera öffnet sich über der aktuellen Ansicht.
+            core.wantsImmediateScan = true
+        } label: {
+            QuietRowLabel(title: T("stack.keepScanning"), systemImage: "camera")
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+
+/// Zwischenablage bei der Übergabe (W-12). Wiederwert merkt sich nur im Arbeitsspeicher, für welches Teil und welche
+/// Plattform es zuletzt selbst etwas kopiert hat. Öffnet der Verkäufer ein anderes Teil oder wechselt die Plattform und
+/// liegt noch dieser alte Text darin, wird die Zwischenablage geleert: So landet kein Titel des vorigen Teils im neuen
+/// Entwurf. Die Zwischenablage wird dafür nie gelesen (kein Einfüge-Hinweis des iPhones), nur ihr Zählerstand verglichen;
+/// was der Verkäufer inzwischen anderswo kopiert hat, bleibt unberührt.
+enum HandoverClipboard {
+    private static var note: ClipboardNote?
+
+    /// Text dieses Teils kopieren und merken, wem er gehört.
+    static func copy(_ text: String, owner: String) {
+        UIPasteboard.general.string = text
+        noteCopied(owner: owner)
+    }
+
+    /// Gerade wurde an anderer Stelle der App etwas für `owner` kopiert.
+    static func noteCopied(owner: String) {
+        note = ClipboardNote(owner: owner, changeCount: UIPasteboard.general.changeCount)
+    }
+
+    /// Ein Teil oder eine Plattform wird geöffnet: Alten eigenen Text eines anderen Teils entfernen.
+    static func enter(owner: String) {
+        guard Selling.clipboardIsStale(note: note, currentOwner: owner, changeCount: UIPasteboard.general.changeCount) else { return }
+        UIPasteboard.general.items = []
+        note = nil
+    }
+}
+
+/// Teil als online markieren. An den Ladenhüter erinnert die App nur auf Wunsch (Schalter im Profil), nie von selbst:
+/// Ohne den Schalter wird keine Mitteilung geplant und auch nicht nach der Erlaubnis für Mitteilungen gefragt.
 @MainActor
 func markOnline(_ item: ClosetItem, context: ModelContext) {
     Haptics.success()
@@ -301,8 +904,9 @@ func markOnline(_ item: ClosetItem, context: ModelContext) {
         item.listedAt = .now
     }
     try? context.save()
-    let title = item.title
-    let id = "stale-\(item.id.uuidString)"
+    guard Selling.staleReminderWanted() else { return }
+    let title = Selling.safeTitle(of: item)
+    let id = Selling.staleReminderID(for: item.id)
     Task {
         guard await Reminders.requestPermission() else { return }
         await Reminders.scheduleOnce(id: id, afterDays: Selling.staleDays,

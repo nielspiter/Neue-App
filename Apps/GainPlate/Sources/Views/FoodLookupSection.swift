@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import VisionKit
 import AVFoundation
 import PhotoCore
@@ -41,7 +42,7 @@ struct FoodLookupSection: View {
                     showScanner = true
                 } label: {
                     Label(T("food.scan"), systemImage: "barcode.viewfinder")
-                        .font(.body.weight(.semibold))
+                        .font(GPText.section.font)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
@@ -55,7 +56,7 @@ struct FoodLookupSection: View {
                         .frame(maxWidth: .infinity, minHeight: 36)
                 }
                 .buttonStyle(.bordered)
-                .tint(theme.accent)
+                .tint(Color.primary)
             }
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
@@ -72,22 +73,25 @@ struct FoodLookupSection: View {
             case .offline: hint(T("food.offline"))
             case .idle, .loading: EmptyView()
             }
+            // Paket P2: Grundlebensmittel ohne Netz, beim Tippen, vor den Treffern aus Open Food Facts.
+            BasicFoodRows(query: query) { selected = $0 }
             ForEach(results.prefix(8)) { product in
                 Button {
                     selected = product
                 } label: {
                     HStack(alignment: .firstTextBaseline) {
+                        FoodIconView(symbol: FoodIcons.symbol(for: product), label: FoodIcons.label(for: product))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(product.name).foregroundStyle(.primary).lineLimit(2)
                             if !product.brand.isEmpty {
-                                Text(product.brand).font(.caption).foregroundStyle(.secondary)
+                                Text(product.brand).font(GPText.caption.font).foregroundStyle(.secondary)
                             }
                         }
                         Spacer()
                         Text(product.unit == .milliliters
                              ? T("food.per100ml", Int(product.kcal100), Int(product.protein100.rounded()))
                              : T("food.per100", Int(product.kcal100), Int(product.protein100.rounded())))
-                            .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                            .font(GPText.caption.font.monospacedDigit()).foregroundStyle(.secondary)
                             .multilineTextAlignment(.trailing)
                     }
                     .contentShape(Rectangle())
@@ -118,7 +122,7 @@ struct FoodLookupSection: View {
                     ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { showLabelScanner = false } }
                 }
                 .safeAreaInset(edge: .bottom) {
-                    Text(T("label.hint")).font(.footnote).padding(12)
+                    Text(T("label.hint")).font(GPText.caption.font).padding(12)
                         .frame(maxWidth: .infinity)
                         .background(.regularMaterial)
                 }
@@ -149,7 +153,7 @@ struct FoodLookupSection: View {
     }
 
     private func hint(_ text: String) -> some View {
-        Text(text).font(.footnote).foregroundStyle(.secondary)
+        Text(text).font(GPText.caption.font).foregroundStyle(.secondary)
     }
 
     private func search() async {
@@ -191,15 +195,31 @@ struct PortionSheet: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(BookingDraft.self) private var booking: BookingDraft?
-    let product: FoodProduct
+    @Environment(\.modelContext) private var context
+    /// Angezeigtes Produkt; nach „Werte berichtigen“ mit den eigenen Werten.
+    @State private var product: FoodProduct
     let onAdd: (Double) -> Void
+    /// Nur nach einem Scan: Eintragen mit dem angezeigten (ggf. berichtigten) Produkt; zeigt „Werte berichtigen“.
+    private let onAddScanned: ((FoodProduct, Double) -> Void)?
     @State private var grams: Double?
+    @State private var editingValues = false
 
     init(product: FoodProduct, onAdd: @escaping (Double) -> Void) {
-        self.product = product
+        _product = State(initialValue: product)
         self.onAdd = onAdd
+        self.onAddScanned = nil
         _grams = State(initialValue: product.defaultGrams)
     }
+
+    /// Nach einem Strichcode-Scan: Werte lassen sich auf diesem iPhone berichtigen (Entscheidung 2.12.2026).
+    init(scanned product: FoodProduct, onAdd: @escaping (FoodProduct, Double) -> Void) {
+        _product = State(initialValue: product)
+        self.onAdd = { _ in }
+        self.onAddScanned = onAdd
+        _grams = State(initialValue: product.defaultGrams)
+    }
+
+    private var showsCorrection: Bool { onAddScanned != nil && ProductCorrections.canCorrect(product) }
 
     private var amount: FoodProduct.Amount { product.amount(grams: grams ?? 0) }
 
@@ -210,7 +230,7 @@ struct PortionSheet: View {
                     Section { BookingHeader() }
                 }
                 Section {
-                    Text(product.displayName).font(theme.font(.headline, weight: .semibold))
+                    Text(product.displayName).font(GPText.section.font)
                     HStack {
                         Text(T("food.amount"))
                         Spacer()
@@ -231,20 +251,28 @@ struct PortionSheet: View {
                     // Was gebucht wird, in einer Zeile: Menge und Werte stimmen mit dem Tagebuch überein.
                     if let grams, grams > 0 {
                         Text(T("food.books", product.amountText(grams), Int(amount.kcal), Int(amount.protein)))
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(GPText.caption.font).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } footer: {
-                    Text(T("food.source"))
+                    Text(product.isBasicFood ? T("p2.basic.source") : T("food.source"))
                 }
+                // Paket P1: Haushaltsmaße und „nach Makros“ setzen die Menge darüber.
+                P1AmountTools(itemID: product.id, servingGrams: product.servingGrams, unitSymbol: product.unit.symbol,
+                              per100: Nutrients(kcal: product.kcal100, protein: product.protein100,
+                                                carbs: product.carbs100, fat: product.fat100),
+                              grams: $grams)
                 Section {
                     HStack(spacing: 10) {
-                        StatTile(value: "\(Int(amount.kcal))", label: "kcal", systemImage: "flame.fill")
-                        StatTile(value: "\(Int(amount.protein)) g", label: T("macro.protein"), systemImage: "bolt.fill")
+                        GPMacroTile(nutrient: .kcal, value: "\(Int(amount.kcal)) kcal")
+                        GPMacroTile(nutrient: .protein, value: "\(Int(amount.protein)) g")
                     }
                     .listRowBackground(Color.clear)
                 }
                 nutrientSection
+                // Paket P2: Herkunft (USDA) bzw. Nutri-Score und „Bei Open Food Facts ergänzen oder Fehler melden“.
+                P2ProductInfoSection(product: product)
+                if showsCorrection { correctionSection }
                 if !product.nutrients(in: .micro).isEmpty {
                     Section(T("nutr.micro")) {
                         ForEach(product.nutrients(in: .micro)) { n in row(n.label, n.text(amount: grams ?? 0), sub: false) }
@@ -267,7 +295,12 @@ struct PortionSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(BookingLabel.confirm(booking, fallback: T("quick.add"))) {
-                        onAdd(grams ?? 0)
+                        let amount: Double = grams ?? 0
+                        if let onAddScanned {
+                            onAddScanned(product, amount)
+                        } else {
+                            onAdd(amount)
+                        }
                         dismiss()
                     }
                     .disabled((grams ?? 0) <= 0)
@@ -277,6 +310,37 @@ struct PortionSheet: View {
         .presentationDetents([.medium, .large])
         // Deckend: Menge und Buchung auf ruhiger Fläche, nichts scheint durch (Urteil Aufgaben-1, Bild 13b).
         .presentationBackground(Color(uiColor: .systemGroupedBackground))
+        .sheet(isPresented: $editingValues) {
+            ProductCorrectionEditor(product: product) { values in
+                ProductCorrections.save(values, code: product.id, context: context)
+                product = ProductCorrections.apply(values, to: product)
+                Haptics.success()
+            }
+        }
+    }
+
+    /// Falsche Werte der Datenbank berichtigen, nur auf diesem iPhone (nichts wird gesendet).
+    private var correctionSection: some View {
+        Section {
+            if product.isUserCorrected {
+                Label(T("pcorr.mark"), systemImage: "pencil.circle")
+                    .font(GPText.body.font)
+                    .foregroundStyle(.secondary)
+            }
+            Button {
+                editingValues = true
+            } label: {
+                Label(T("pcorr.edit"), systemImage: "square.and.pencil")
+            }
+            if product.isUserCorrected {
+                Button(T("pcorr.reset")) {
+                    ProductCorrections.reset(code: product.id, context: context)
+                    product = ProductCorrections.restored(product)
+                }
+            }
+        } footer: {
+            Text(T("pcorr.footer"))
+        }
     }
 
     /// Alle Nährwerte für die gewählte Menge (Vorlage MacroFactor „Lebensmittel-Detail“). Nur Werte aus der Datenbank
@@ -299,7 +363,8 @@ struct PortionSheet: View {
         } header: {
             Text(T("nutr.title", product.amountText(g)))
         } footer: {
-            Text(fromLabel ? T("nutr.sourceLabel") : (product.extras.isEmpty ? T("nutr.sourceNone") : T("nutr.source")))
+            Text(product.isBasicFood ? T("p2.basic.nutrSource")
+                 : (fromLabel ? T("nutr.sourceLabel") : (product.extras.isEmpty ? T("nutr.sourceNone") : T("nutr.source"))))
         }
     }
 
@@ -321,7 +386,7 @@ struct PortionSheet: View {
         Button(title) { grams = value }
             .buttonStyle(.bordered)
             .tint(grams == value ? theme.accent : .secondary)
-            .font(.subheadline)
+            .font(GPText.body.font)
     }
 }
 
@@ -357,7 +422,7 @@ struct TorchButton: View {
             } label: {
                 Label(on ? T("plan3.fix.torch.off") : T("plan3.fix.torch.on"),
                       systemImage: on ? "flashlight.on.fill" : "flashlight.off.fill")
-                    .font(.subheadline.weight(.semibold))
+                    .font(GPText.section.font)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
                     .background(.regularMaterial, in: Capsule())
@@ -464,7 +529,8 @@ struct LabelScanner: UIViewControllerRepresentable {
             }
             .sorted { abs($0.0 - $1.0) < 8 ? $0.1 < $1.1 : $0.0 < $1.0 }
             .flatMap { $0.2.components(separatedBy: .newlines) }
-            guard let values = NutritionLabel.parse(lines), values.protein != nil else { return }
+            // Paket P1: auch Werte je Portion und US-Etiketten, dazu Ballaststoffe, Zucker, Salz (`LabelReader`).
+            guard let values = LabelReader.read(lines), values.protein != nil else { return }
             done = true
             dataScanner.stopScanning()
             Haptics.success()
@@ -483,6 +549,7 @@ extension FoodProduct {
 
     static func fromLabel(_ v: NutritionLabel.Values) -> FoodProduct {
         FoodProduct(id: "label-\(UUID().uuidString)", name: T("label.product"), brand: "", kcal100: v.kcal,
-                    protein100: v.protein ?? 0, carbs100: v.carbs ?? 0, fat100: v.fat ?? 0, servingGrams: nil)
+                    protein100: v.protein ?? 0, carbs100: v.carbs ?? 0, fat100: v.fat ?? 0, servingGrams: v.servingGrams,
+                    extras: LabelReader.extras(v))
     }
 }

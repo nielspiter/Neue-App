@@ -21,7 +21,7 @@ struct SourcesMethodsView: View {
                   SourceNote(.verified, source: T("sources.label.source")))
             entry(T("sources.own.title"), "pencil", T("sources.own.body"), nil)
             entry(T("sources.week.title"), "calendar", T("sources.week.body"),
-                  SourceNote(.calculated, source: "BLS / USDA"))
+                  SourceNote(.calculated, source: USDATables.source ?? "USDA FoodData Central"))
             entry(T("sources.goal.title"), "target", T("sources.goal.body"),
                   SourceNote(.calculated, source: T("plan.source")))
             entry(T("sources.protein.title"), "bolt.heart", T("sources.protein.body"), SourceNote(.calculated))
@@ -109,7 +109,7 @@ struct WidgetShowcase: View {
         let restShown: String = ApproxDisplay.kcalNumber(sample.remaining)
         let proteinShown: Double = ApproxDisplay.protein(sample.proteinRemaining)
         return VStack(alignment: .leading, spacing: 4) {
-            Label("GainPlate", systemImage: "fork.knife")
+            Label(AppName.display, systemImage: "fork.knife")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(theme.accent)
             Spacer(minLength: 0)
@@ -135,7 +135,7 @@ struct WidgetShowcase: View {
     /// Wie `DayWidgetView.rectangular` auf dem Sperrbildschirm.
     private var rectangularPreview: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Label("GainPlate", systemImage: "fork.knife").font(.caption2.weight(.semibold))
+            Label(AppName.display, systemImage: "fork.knife").font(.caption2.weight(.semibold))
             Text(T("widgets.preview.inline", ApproxDisplay.kcalNumber(sample.remaining)))
                 .font(.subheadline.weight(.semibold))
                 .lineLimit(1)

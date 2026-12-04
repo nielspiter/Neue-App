@@ -192,7 +192,6 @@ test("gainplate: Eiweiß-Sicherheit nie höher als die Kalorien", () => {
 });
 
 test("gainplate: Fassung 7 (kleine Portionen: erst Gramm, Stückgewichte, Selbstprüfung, gezielte Rückfrage)", () => {
-  assert.equal(recipe.version, "7");
   const text = recipe.system("de");
   assert.match(text, /Grams first, kcal last/);
   assert.match(text, /Size of the plate or bowl/);
@@ -202,8 +201,6 @@ test("gainplate: Fassung 7 (kleine Portionen: erst Gramm, Stückgewichte, Selbst
   assert.match(text, /Standard servings only for full servings/);
   assert.match(text, /Check small plates before you answer/);
   assert.match(text, /add cooking oil only for food that looks fried/);
-  assert.match(text, /at most about one plate in four/);
-  assert.match(text, /a small plate that is not "high" gets "portion"/);
   assert.match(text, /Unknown cooking oil on an ordinary plate is not a reason to ask/);
   assert.match(text, /is not a reason for "low"/);
   // Keine Korrekturzahl: die Regel für volle Teller bleibt.
@@ -231,4 +228,124 @@ test("gainplate: gemessene Bildgröße (scene_size) als Maßstab, nur beim Telle
   assert.equal(lowMeasured.main_uncertainty, "portion");
   const plain = finalizeMeal({ is_food: true, confidence: "medium", amount_visible: true, main_uncertainty: "plate", items: [{ ...item }], total: {} }, {}) as any;
   assert.equal(plain.main_uncertainty, "plate");
+});
+
+test("gainplate: Gericht aus Link (recipe_link) schätzt eine Portion aus der Adresse, ohne die Seite zu öffnen", () => {
+  const ctx = { scan_kind: "recipe_link", input: "text", description: "https://example.org/rezepte/spaghetti-carbonara" };
+  const text = recipe.userText(ctx, "de");
+  assert.match(text, /Scan kind: recipe link/);
+  assert.match(text, /cannot open the link/);
+  assert.match(text, /ONE typical serving/);
+  assert.match(text, /No photo is attached/);
+  assert.match(text, /spaghetti-carbonara/);
+  // Kein Tiefensensor-Maßstab beim Link.
+  assert.equal(sceneSizeText({ ...ctx, scene_size: "38 x 29 cm" }), "");
+  const item = { name: "Spaghetti", grams: 250, kcal: 0, protein_g: 14, carbs_g: 75, fat_g: 3 };
+  const out = finalizeMeal({ is_food: true, confidence: "high", size_anchor: "Link", main_uncertainty: "portion",
+    items: [{ ...item }], total: {}, servings: 4 }, ctx) as any;
+  assert.equal(out.confidence, "medium");
+  assert.equal(out.main_uncertainty, "none");
+  assert.equal(out.servings, 1);
+  const low = finalizeMeal({ is_food: true, confidence: "low", main_uncertainty: "none", items: [{ ...item }], total: {} }, ctx) as any;
+  assert.equal(low.confidence, "low");
+  assert.equal(low.main_uncertainty, "none");
+});
+
+test("gainplate: Fassung 8 (Gewichtsprobe, Eiweiß nach Stückgröße, Portionsfrage nur bei unsichtbarer Menge)", () => {
+  assert.equal(recipe.version, "8");
+  const text = recipe.system("de");
+  // Gewichtsprobe in beide Richtungen, keine Korrekturzahl.
+  assert.match(text, /Weight check: add up the grams/);
+  assert.match(text, /about 480 g, over half of it about 240 g, over a quarter about 120 g/);
+  assert.match(text, /more than about 1\.3 times/);
+  assert.match(text, /less than about 0\.75 times/);
+  assert.match(text, /5\. Only then the nutrients/);
+  assert.match(text, /about 1 g per cubic centimetre/);
+  assert.match(text, /pork 27 g/);
+  assert.match(text, /List every visible protein source as its own item/);
+  assert.match(text, /hash browns, rösti or fried potato patties have about 200 kcal per 100 g/);
+  // Portionsfrage nur, wenn die Menge nicht zu sehen ist; kleine Teller fragt die App selbst.
+  assert.match(text, /"portion" only when the amount itself cannot be seen/);
+  assert.match(text, /is NOT a reason for "portion"/);
+  assert.match(text, /at most about one plate in five/);
+  assert.match(text, /also when it is a small plate/);
+  assert.doesNotMatch(text, /a small plate that is not "high" gets "portion"/);
+});
+
+test("gainplate: Fassung 8 streicht die Portionsfrage bei „mittel“ und sichtbarer Menge", () => {
+  const item = { name: "Rührei", grams: 100, protein_g: 10, carbs_g: 1, fat_g: 11 };
+  const base = { is_food: true, size_anchor: "Tellerrand", items: [{ ...item }], total: {} };
+  const visible = finalizeMeal({ ...base, items: [{ ...item }], confidence: "medium", amount_visible: true, main_uncertainty: "portion" }) as any;
+  assert.equal(visible.main_uncertainty, "none");
+  assert.equal(visible.confidence, "medium");
+  // Menge nicht zu sehen: Frage bleibt, Stufe „niedrig“.
+  const hidden = finalizeMeal({ ...base, items: [{ ...item }], confidence: "medium", amount_visible: false, main_uncertainty: "portion" }) as any;
+  assert.equal(hidden.main_uncertainty, "portion");
+  assert.equal(hidden.confidence, "low");
+  // „niedrig“ der KI behält die Frage.
+  const low = finalizeMeal({ ...base, items: [{ ...item }], confidence: "low", amount_visible: true, main_uncertainty: "portion" }) as any;
+  assert.equal(low.main_uncertainty, "portion");
+  // Fett- und Tellerfrage bleiben unberührt.
+  const fat = finalizeMeal({ ...base, items: [{ ...item }], confidence: "medium", amount_visible: true, main_uncertainty: "fat" }) as any;
+  assert.equal(fat.main_uncertainty, "fat");
+  const plate = finalizeMeal({ ...base, items: [{ ...item }], confidence: "medium", amount_visible: true, main_uncertainty: "plate" }) as any;
+  assert.equal(plate.main_uncertainty, "plate");
+  // „hoch“ ohne Größenbezug wird „mittel“ und verliert die Portionsfrage ebenfalls.
+  const noAnchor = finalizeMeal({ ...base, size_anchor: "", items: [{ ...item }], confidence: "high", amount_visible: true, main_uncertainty: "portion" }) as any;
+  assert.equal(noAnchor.confidence, "medium");
+  assert.equal(noAnchor.main_uncertainty, "none");
+  // Ältere Antworten ohne amount_visible und Text-Einträge: unverändert.
+  const older = finalizeMeal({ ...base, items: [{ ...item }], confidence: "medium", main_uncertainty: "portion" }) as any;
+  assert.equal(older.main_uncertainty, "portion");
+  const text = finalizeMeal({ ...base, items: [{ ...item }], confidence: "medium", amount_visible: true, main_uncertainty: "portion" }, { input: "text" }) as any;
+  assert.equal(text.main_uncertainty, "portion");
+});
+
+test("8h: Gemini bekommt Zusatzregeln, Terra und andere @8 wortgleich", () => {
+  const terra = { provider: "openai", model: "gpt-terra" };
+  const gemini = { provider: "google", model: "gemini-3-flash-preview" };
+  for (const language of ["de", "en"]) {
+    assert.equal(recipe.system(language, terra), recipe.system(language));
+    assert.equal(recipe.system(language, { provider: "anthropic", model: "x" }), recipe.system(language));
+    const g = recipe.system(language, gemini);
+    assert.ok(g.startsWith(recipe.system(language)));
+    assert.match(g, /Protein sources are always their own items/);
+    assert.match(g, /take the larger one/);
+    assert.match(g, /Fat counted once/);
+    assert.match(g, /Same photo, same answer/);
+  }
+  assert.equal(recipe.versionFor(gemini), "8h");
+  assert.equal(recipe.versionFor({ provider: "openai", model: "google/gemini-3-flash-preview" }), "8h");
+  assert.equal(recipe.versionFor(terra), undefined);
+  assert.equal(recipe.version, "8");
+});
+
+test("gainplate: Paket P2 eigenes Lebensmittel aus Fotos (scan_kind own_food)", () => {
+  const text = recipe.userText({ scan_kind: "own_food" }, "de");
+  assert.match(text, /Scan kind: own food/);
+  assert.match(text, /exactly one item/);
+  assert.match(text, /grams is 100/);
+  assert.match(text, /per 100 g/);
+  assert.match(text, /household_measure is the serving size printed/);
+  // Kein Tiefen-Text bei dieser Art.
+  assert.doesNotMatch(recipe.userText({ scan_kind: "own_food", scene_size: "38 x 29" }, "de"), /depth sensor/);
+  assert.match(recipe.system("de"), /recipe or own food\), follow the rules for that scan kind/);
+  const two = finalizeMeal({
+    is_food: true,
+    confidence: "high",
+    size_anchor: "label",
+    main_uncertainty: "portion",
+    items: [
+      { name: "Proteinriegel Schoko", grams: 100, household_measure: "1 Riegel (45 g)", kcal: 0, protein_g: 33, carbs_g: 35, fat_g: 14 },
+      { name: "Proteinriegel Schoko", grams: 100, household_measure: "", kcal: 0, protein_g: 33, carbs_g: 35, fat_g: 14 },
+    ],
+    total: {},
+  }, { scan_kind: "own_food" }) as any;
+  assert.equal(two.items.length, 1);
+  assert.equal(two.items[0].grams, 100);
+  assert.equal(two.items[0].household_measure, "1 Riegel (45 g)");
+  assert.equal(two.main_uncertainty, "none");
+  assert.equal(two.confidence, "high");
+  assert.equal(two.total.kcal, two.items[0].kcal);
+  assert.equal(two.servings, 1);
 });

@@ -29,11 +29,11 @@ final class PremiumGateTests: XCTestCase {
         }
     }
 
-    func testPremiumHasAFairDailyCapOfFifteen() {
-        XCTAssertEqual(PremiumGate.dailyCap, 15)
+    func testPremiumHasAFairDailyCapOfEight() {
+        XCTAssertEqual(PremiumGate.dailyCap, 8)
         XCTAssertEqual(PremiumGate.estimateStart(hasAccess: true, usedToday: 0), .allowed)
-        XCTAssertEqual(PremiumGate.estimateStart(hasAccess: true, usedToday: 14), .allowed)
-        XCTAssertEqual(PremiumGate.estimateStart(hasAccess: true, usedToday: 15), .dailyCapReached)
+        XCTAssertEqual(PremiumGate.estimateStart(hasAccess: true, usedToday: 7), .allowed)
+        XCTAssertEqual(PremiumGate.estimateStart(hasAccess: true, usedToday: 8), .dailyCapReached)
     }
 
     func testQuotaCountsPerDayAndStartsAgainTomorrow() {
@@ -49,6 +49,19 @@ final class PremiumGateTests: XCTestCase {
         XCTAssertEqual(quota.usedToday(now: tomorrow), 0)
         quota.record(now: tomorrow)
         XCTAssertEqual(quota.usedToday(now: tomorrow), 1)
+    }
+
+    func testCapsTrialFiveSubscriptionEightHintShortlyBefore() {
+        XCTAssertEqual(PremiumGate.cap(inTrial: true), 5)
+        XCTAssertEqual(PremiumGate.cap(inTrial: false), 8)
+        XCTAssertEqual(PremiumGate.estimateStart(hasAccess: true, usedToday: 4, inTrial: true), .allowed)
+        XCTAssertEqual(PremiumGate.estimateStart(hasAccess: true, usedToday: 5, inTrial: true), .dailyCapReached)
+        XCTAssertEqual(PremiumGate.estimateStart(hasAccess: true, usedToday: 7, inTrial: false), .allowed)
+        XCTAssertEqual(PremiumGate.estimateStart(hasAccess: true, usedToday: 8, inTrial: false), .dailyCapReached)
+        XCTAssertFalse(PremiumGate.showsCapHint(usedToday: 3, inTrial: true))
+        XCTAssertTrue(PremiumGate.showsCapHint(usedToday: 4, inTrial: true))
+        XCTAssertFalse(PremiumGate.showsCapHint(usedToday: 5, inTrial: false))
+        XCTAssertTrue(PremiumGate.showsCapHint(usedToday: 6, inTrial: false))
     }
 
     func testCapTextIsNeutralWithoutPurchaseHint() {

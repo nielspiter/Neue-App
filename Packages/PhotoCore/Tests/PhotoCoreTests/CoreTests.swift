@@ -244,6 +244,10 @@ final class ConsentAndConfigTests: XCTestCase {
         )
         XCTAssertEqual(config.freeScans, 0)
         XCTAssertEqual(config.aiService, .openAI)
+        // Kennungen, an denen der Proxy die zugestimmten Dienste erkennt.
+        XCTAssertEqual(AIService.openAI.id, "openai")
+        XCTAssertEqual(AIService.anthropic.id, "anthropic")
+        XCTAssertEqual(AIService.google.id, "google")
         let negative = AppConfig(
             id: "x", displayName: "X", theme: .default, freeScans: -2,
             subscriptions: SubscriptionConfig(yearlyID: "y"),
@@ -729,5 +733,20 @@ final class DepthReadingTests: XCTestCase {
         XCTAssertEqual(DepthReading.fieldOfView(base: 60, zoom: 1), 60, accuracy: 0.001)
         XCTAssertEqual(DepthReading.fieldOfView(base: 60, zoom: 2), 32.2, accuracy: 0.1)
         XCTAssertEqual(DepthReading.fieldOfView(base: 60, zoom: 0), 60)
+    }
+}
+
+final class BackgroundResumeTests: XCTestCase {
+    func testRetriesOnlyConnectionLossAfterBackground() {
+        XCTAssertTrue(BackgroundResume.retries(.offline, wasInBackground: true, alreadyRetried: false))
+        XCTAssertTrue(BackgroundResume.retries(.server(retryable: true), wasInBackground: true, alreadyRetried: false))
+        XCTAssertFalse(BackgroundResume.retries(.offline, wasInBackground: false, alreadyRetried: false))
+        XCTAssertFalse(BackgroundResume.retries(.offline, wasInBackground: true, alreadyRetried: true))
+    }
+
+    func testOtherErrorsShowTheErrorPage() {
+        for error in [AnalysisError.rateLimited, .server(retryable: false), .unreadable, .paused, .consentMissing, .notConfigured] {
+            XCTAssertFalse(BackgroundResume.retries(error, wasInBackground: true, alreadyRetried: false))
+        }
     }
 }

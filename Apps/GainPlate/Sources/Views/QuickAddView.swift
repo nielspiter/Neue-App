@@ -22,8 +22,19 @@ enum LogTab: String, CaseIterable, Identifiable {
         case .scan: return "barcode.viewfinder"
         case .search: return "magnifyingglass"
         case .ai: return "sparkles"
-        case .quick: return "bolt.fill"
+        case .quick: return "number"
         case .library: return "books.vertical"
+        }
+    }
+
+    /// Eine Zeile „wozu“ unter der Methodenleiste.
+    var purpose: String {
+        switch self {
+        case .scan: return T("astra2.tab.scan.d")
+        case .search: return T("astra2.tab.search.d")
+        case .ai: return T("astra2.tab.ai.d")
+        case .quick: return T("astra2.tab.quick.d")
+        case .library: return T("astra2.tab.library.d")
         }
     }
 
@@ -32,6 +43,8 @@ enum LogTab: String, CaseIterable, Identifiable {
     static func initial(for start: QuickAddView.Start) -> LogTab {
         if let raw = UserDefaults.standard.string(forKey: "logTab"), let tab = LogTab(rawValue: raw) { return tab }
         if UserDefaults.standard.string(forKey: "scrollTo") == "dishes" { return .library }
+        // „Von Hand eintragen“ aus Tagesgrenze, Premium-Erklärung oder Fehler: gleich die eigenen Zahlen.
+        if start == .manual { return .quick }
         return start == .barcode ? .scan : .search
     }
 }
@@ -42,9 +55,10 @@ enum LogTab: String, CaseIterable, Identifiable {
 /// Gebucht wird nur über `Booking.commit` (Buchungsvertrag V1). Im Modus „für Planung auswählen“ bucht nichts:
 /// „Auswählen“ gibt die Wahl an den Planungs-Editor zurück.
 struct QuickAddView: View {
-    /// Womit das Blatt startet: alles, Suche mit Tastatur oder gleich die Strichcode-Kamera (Eingabefeld auf „Heute“).
+    /// Womit das Blatt startet: alles, Suche mit Tastatur, gleich die Strichcode-Kamera (Eingabefeld auf „Heute“) oder
+    /// die eigenen Zahlen (`manual`, Weg ohne KI nach Tagesgrenze, fehlendem Zugang oder Fehler, `NoEstimateWay`).
     enum Start: String, Identifiable {
-        case all, search, barcode
+        case all, search, barcode, manual
         var id: String { rawValue }
     }
 
@@ -60,6 +74,7 @@ struct QuickAddView: View {
     @Environment(\.theme) private var theme
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
 
     private let start: Start
@@ -93,8 +108,11 @@ struct QuickAddView: View {
         self.rescueDate = rescueDate
         self.onPick = onPick
         self.initialPortion = initialPortion
-        _tab = State(initialValue: rescueDate == nil ? LogTab.initial(for: start) : .search)
-        let chosenTime: Date? = rescueDate ?? time
+        // Paket P7: Diktat von der Uhr wartet → gleich „Foto · Text“, Uhrzeit des Diktats (nur beim freien Eintragen).
+        let voice: WatchVoiceNote? = (mode == .log && rescueDate == nil && day == nil && slotID == nil && time == nil
+                                      && planItemID == nil && initialPortion == nil) ? WatchVoiceInbox.peek() : nil
+        _tab = State(initialValue: rescueDate == nil ? (voice == nil ? LogTab.initial(for: start) : .ai) : .search)
+        let chosenTime: Date? = rescueDate ?? time ?? voice?.date
         let booking = BookingDraft(day: day, slotID: slotID, time: chosenTime, mode: mode, planItemID: planItemID, planDay: planDay)
         _draft = State(initialValue: booking)
     }
@@ -145,8 +163,8 @@ struct QuickAddView: View {
                 DaySummarySheet(day: target.day)
             }
             .sheet(isPresented: $planningFuture) {
-                PlanMealEditor(day: Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: .now)) ?? .now,
-                               slotID: draft.slotID)
+                // Derselbe Planungs-Editor wie im Tagebuch und unter „Feste Mahlzeiten“ (G-44).
+                PlanMealEditor(route: .new(from: .logSheet, day: PlanEditorRoute.tomorrow(), slotID: draft.slotID))
             }
             .bookingConflictDialog($conflict, onBook: { resolution in
                 guard let waiting = pending else { return }
@@ -169,6 +187,8 @@ struct QuickAddView: View {
                     plate.openRequested = false
                     showPlate = !plate.items.isEmpty
                 }
+                // Paket P1 Nr. 7: Einstellung „Erst auf den Teller sammeln“.
+                if EntryPrefs.plateFirst(), !isPicking, plate.items.isEmpty { plate.collecting = true }
                 if let initialPortion, !didOpenPortion {
                     didOpenPortion = true
                     portion = initialPortion
@@ -189,7 +209,12 @@ struct QuickAddView: View {
                     .accessibilityLabel(T("common.close"))
                 }
                 ToolbarItem(placement: .principal) {
-                    if isPicking { planningBadge } else { counter }
+                    // Zahlenarm und Schutzfall: kein Zähler (keine Summe, kein Ziel; Schutzmatrix V3).
+                    if isPicking {
+                        planningBadge
+                    } else if EntryNumbers.inRows(plan: planStore.plan, fewNumbers: fewNumbers) {
+                        counter
+                    }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     // Zeit-Knopf: Uhrzeit des Eintrags am gewählten Tag (heute nie später als jetzt).
@@ -204,7 +229,7 @@ struct QuickAddView: View {
             .overlay(alignment: .bottom) {
                 if let toast {
                     Label(toast, systemImage: "checkmark.circle.fill")
-                        .font(.subheadline.weight(.semibold))
+                        .font(GPText.section.font)
                         .lineLimit(2)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
@@ -227,20 +252,20 @@ struct QuickAddView: View {
     private var rescueNote: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(T("rescue.title"), systemImage: "wifi.exclamationmark")
-                .font(.subheadline.weight(.semibold))
+                .font(GPText.section.font)
             Text(T("rescue.body", date.formatted(date: .omitted, time: .shortened)))
-                .font(.footnote)
+                .font(GPText.caption.font)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
                 withAnimation(.easeInOut(duration: 0.2)) { tab = .quick }
                 Haptics.tick()
             } label: {
-                Label(T("rescue.quick"), systemImage: "bolt.fill")
-                    .font(.subheadline.weight(.semibold))
+                Label(T("rescue.quick"), systemImage: "bolt")
+                    .font(GPText.section.font)
                     .frame(minHeight: 44)
             }
-            .foregroundStyle(theme.accent)
+            .foregroundStyle(.primary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
@@ -250,7 +275,7 @@ struct QuickAddView: View {
     /// Für Planung auswählen: statt Zähler nur ein Hinweis. Geplantes zählt nicht, also auch kein „x / Ziel“.
     private var planningBadge: some View {
         Label(T("book4.pick.badge"), systemImage: "calendar.badge.clock")
-            .font(.subheadline.weight(.semibold))
+            .font(GPText.section.font)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .padding(.horizontal, 12)
@@ -258,45 +283,63 @@ struct QuickAddView: View {
             .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
     }
 
-    /// „640 / 2.870 kcal“ für den Tag des Eintrags; zählt nach jedem „+“ sofort mit.
+    /// „640 / 2.870 kcal“ für den Tag des Eintrags; zählt nach jedem „+“ sofort mit. Mit Schätzungen im Tag
+    /// „ca. 1.600 / 3.210 kcal“, gerundet wie im Tagebuch (Prüfer 2.12.2026, Punkt 2).
     private var counter: some View {
-        Text(T("log.counter", dayMeals.totals.kcal.whole, target.whole))
-            .font(.subheadline.weight(.semibold).monospacedDigit())
+        let eaten: Double = dayMeals.totals.kcal
+        let estimate: Bool = dayMeals.hasEstimates
+        return Text(ApproxDisplay.counterText(eaten: eaten, target: target, estimate: estimate))
+            .font(GPText.section.font.monospacedDigit())
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
-            .overlay { Capsule().strokeBorder(theme.accent.opacity(0.35), lineWidth: 1) }
-            .accessibilityLabel(T("log.counter.a11y", dayMeals.totals.kcal.whole, target.whole))
+            .overlay { Capsule().strokeBorder(GPNutrient.kcal.color.opacity(0.35), lineWidth: 1) }
+            .accessibilityLabel(ApproxDisplay.counterA11y(eaten: eaten, target: target, estimate: estimate))
     }
 
+    /// Methodenleiste (G-44, Gegenlesen Aufgaben-2): alle fünf Wege auf einen Blick, ohne seitliches Rollen, jeder mit
+    /// Namen statt nur Symbol; darunter in einer Zeile, wozu der gewählte Weg da ist („Foto · Text“ = KI-Schätzung aus
+    /// Foto, Beschreibung oder Link; „Zahlen“ = eigene Zahlen und feste Extras, früher nur ein Blitz).
     private var tabBar: some View {
-        ScrollViewReader { reader in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(LogTab.allCases) { item in
-                        Button {
-                            withAnimation(.easeInOut(duration: 0.2)) { tab = item }
-                            Haptics.tick()
-                        } label: {
-                            Label(item.title, systemImage: item.symbol)
-                                .font(.subheadline.weight(.semibold))
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 9)
-                                .foregroundStyle(tab == item ? theme.onAccent : Color.primary)
-                                .background(tab == item ? theme.accent : Color(uiColor: .secondarySystemBackground), in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                        .id(item)
-                        .accessibilityAddTraits(tab == item ? .isSelected : [])
-                    }
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                ForEach(LogTab.allCases) { item in
+                    tabButton(item)
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
             }
-            .onAppear { reader.scrollTo(tab, anchor: .center) }
+            Text(tab.purpose)
+                .font(GPText.caption.font)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+    }
+
+    private func tabButton(_ item: LogTab) -> some View {
+        let on: Bool = tab == item
+        return Button {
+            withAnimation(.easeInOut(duration: 0.2)) { tab = item }
+            Haptics.tick()
+        } label: {
+            VStack(spacing: 3) {
+                Image(systemName: item.symbol)
+                    .font(.body.weight(.semibold))
+                Text(item.title)
+                    .font(GPText.caption.font)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .gpChoice(on)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(item.title)
+        .accessibilityHint(item.purpose)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     @ViewBuilder
@@ -309,12 +352,19 @@ struct QuickAddView: View {
         case .ai:
             LogAITab(date: date, remainingKcal: remainingKcal, remainingProtein: remainingProtein,
                      showsModes: !isPicking, onPhoto: startPhoto,
-                     onBook: { list, asPlate in insertConfirmed(list, asPlate: asPlate) }) { meal in insert(meal, close: true) }
+                     onBook: { list, asPlate in insertConfirmed(list, asPlate: asPlate) },
+                     onWay: { way in showWay(way) }) { meal in insert(meal, close: true) }
         case .quick:
             LogQuickTab(date: date) { meal in insert(meal, close: true) }
         case .library:
             LogLibraryTab(date: date) { meal, close in insert(meal, close: close) }
         }
+    }
+
+    /// Weg ohne KI (Tagesgrenze, kein Zugang, Fehler bei „Beschreiben“): im selben Blatt zum passenden Reiter.
+    private func showWay(_ way: NoEstimateWay) {
+        withAnimation(.easeInOut(duration: 0.2)) { tab = way.tab }
+        Haptics.tick()
     }
 
     /// Foto-Ablauf des Kerns: Blatt schließen, `RootView` öffnet danach die Kamera mit Tag und Platz dieses Entwurfs.
@@ -434,7 +484,7 @@ struct MacroLine: View {
 
     var body: some View {
         Text(T("log.macros", kcal.whole, protein.whole, fat.whole, carbs.whole))
-            .font(.caption.monospacedDigit())
+            .font(GPText.caption.font.monospacedDigit())
             .foregroundStyle(.secondary)
     }
 }
@@ -449,9 +499,9 @@ struct QuickPlusButton: View {
         Button(action: action) {
             Image(systemName: "plus")
                 .font(.subheadline.weight(.bold))
-                .foregroundStyle(theme.onAccent)
+                .foregroundStyle(.primary)
                 .frame(width: 32, height: 32)
-                .background(theme.accent, in: Circle())
+                .background(Color(uiColor: .tertiarySystemFill), in: Circle())
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
@@ -472,7 +522,7 @@ struct LoggedMealRow: View {
                 if meal.isEstimate {
                     // Eine Schätzung bleibt eine Spanne, auch im Verlauf.
                     Text("\(meal.kcalText) · \(meal.proteinCompact) \(T("macro.proteinShort"))")
-                        .font(.caption.monospacedDigit())
+                        .font(GPText.caption.font.monospacedDigit())
                         .foregroundStyle(.secondary)
                 } else {
                     MacroLine(kcal: meal.kcal, protein: meal.protein, fat: meal.fat, carbs: meal.carbs)
@@ -542,7 +592,7 @@ struct LogSearchTab: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             ForEach(FavoriteOrder.sorted(favorites)) { favorite in
-                                FavoriteChip(favorite: favorite) { portion = PortionDraft(meal: favorite.booking(date: date)) }
+                                FavoriteChip(favorite: favorite) { portion = FavoriteTap.portion(for: favorite, date: date) }
                             }
                         }
                         .padding(.vertical, 2)
@@ -648,6 +698,8 @@ struct LogSearchTab: View {
                     }
                 }
             }
+            // Paket P2: Grundlebensmittel ohne Netz (USDA), beim Tippen, vor Open Food Facts.
+            BasicFoodSection(query: query) { selected = $0 }
             if !results.isEmpty {
                 Section {
                     ForEach(results.prefix(20)) { product in
@@ -665,7 +717,7 @@ struct LogSearchTab: View {
     }
 
     private func hint(_ text: String) -> some View {
-        Text(text).font(.footnote).foregroundStyle(.secondary)
+        Text(text).font(GPText.caption.font).foregroundStyle(.secondary)
     }
 
     private func search() async {
@@ -703,12 +755,19 @@ struct ProductRow: View {
         let a = product.amount(grams: grams)
         HStack(spacing: 8) {
             Button(action: onOpen) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(product.name).foregroundStyle(.primary).lineLimit(2)
-                    MacroLine(kcal: a.kcal, protein: a.protein, fat: a.fat, carbs: a.carbs)
-                    Text(product.brand.isEmpty ? product.amountText(grams) : "\(product.brand) · \(product.amountText(grams))")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                // Paket P2: Symbol je Lebensmittel und Nutri-Score (neutral, ohne Farbe).
+                HStack(spacing: 10) {
+                    FoodIconView(symbol: FoodIcons.symbol(for: product), label: FoodIcons.label(for: product))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(product.name).foregroundStyle(.primary).lineLimit(2)
+                        MacroLine(kcal: a.kcal, protein: a.protein, fat: a.fat, carbs: a.carbs)
+                        HStack(spacing: 6) {
+                            Text(product.brand.isEmpty ? product.amountText(grams) : "\(product.brand) · \(product.amountText(grams))")
+                                .font(GPText.caption.font)
+                                .foregroundStyle(.secondary)
+                            NutriScoreBadge(grade: product.nutriScore)
+                        }
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
@@ -733,6 +792,8 @@ struct LogScanTab: View {
     @Environment(\.theme) private var theme
     @Environment(\.openURL) private var openURL
     @Query(sort: \OwnFood.name) private var ownFoods: [OwnFood]
+    /// Eigene Berichtigungen von Strichcode-Werten (nur auf diesem iPhone, Entscheidung 2.12.2026).
+    @Query private var corrections: [ProductCorrection]
     let date: Date
     let onAdd: (Meal) -> Void
     /// Kamera abgelehnt (V1): eigener Zustand, Nummer eintippen bleibt.
@@ -768,7 +829,7 @@ struct LogScanTab: View {
                 .pickerStyle(.segmented)
                 camera
                 Text(mode == .barcode ? T("log.scan.barcodeHint") : T("label.hint"))
-                    .font(.footnote)
+                    .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -803,7 +864,7 @@ struct LogScanTab: View {
             if let unknownCode { createSection(unknownCode) }
         }
         .sheet(item: $selected, onDismiss: { scannerToken = UUID() }) { product in
-            PortionSheet(product: product) { grams in onAdd(product.diaryMeal(amount: grams, date: date)) }
+            PortionSheet(scanned: product) { shown, grams in onAdd(shown.diaryMeal(amount: grams, date: date)) }
         }
         .sheet(item: $ownFood, onDismiss: { scannerToken = UUID() }) { food in
             AmountSheet.food(food) { grams in onAdd(food.meal(grams: grams, date: date)) }
@@ -868,9 +929,9 @@ struct LogScanTab: View {
             // Kamera ist aus (V1, auch für den Scanner): erlauben oder die Nummer eintippen.
             VStack(alignment: .leading, spacing: 10) {
                 Label(T("book4.cam.title"), systemImage: "camera.badge.ellipsis")
-                    .font(.subheadline.weight(.semibold))
+                    .font(GPText.section.font)
                 Text(T("book4.cam.scanner.body"))
-                    .font(.footnote)
+                    .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
@@ -880,9 +941,9 @@ struct LogScanTab: View {
                     Button(T("book4.cam.settings")) {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.bordered).tint(Color.primary)
                 }
-                .font(.subheadline)
+                .font(GPText.body.font)
             }
             .padding(.vertical, 6)
         } else if BarcodeScanner.isAvailable {
@@ -914,10 +975,10 @@ struct LogScanTab: View {
             // Simulator oder ältere Geräte: keine Live-Kamera, die Nummer lässt sich unten eintippen.
             VStack(spacing: 10) {
                 Image(systemName: mode == .barcode ? "barcode.viewfinder" : "text.viewfinder")
-                    .font(.system(size: 44))
-                    .foregroundStyle(theme.accent)
+                    .font(.largeTitle)
+                    .foregroundStyle(.secondary)
                 Text(T("log.scan.unavailable"))
-                    .font(.footnote)
+                    .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
@@ -926,7 +987,7 @@ struct LogScanTab: View {
     }
 
     private func hint(_ text: String) -> some View {
-        Text(text).font(.footnote).foregroundStyle(.secondary)
+        Text(text).font(GPText.caption.font).foregroundStyle(.secondary)
     }
 
     private func lookup(_ raw: String) async {
@@ -947,10 +1008,11 @@ struct LogScanTab: View {
         }
         state = .loading
         do {
-            let product = try await OpenFoodFacts.product(code: value, language: language)
+            let found = try await OpenFoodFacts.product(code: value, language: language)
             state = .idle
             unknownCode = nil
-            selected = product
+            // Eigene Berichtigung zu diesem Code gilt vor den Werten der Datenbank („von dir berichtigt“).
+            selected = ProductCorrections.apply(stored: corrections, to: found)
             Haptics.success()
         } catch OpenFoodFacts.LookupError.notFound {
             state = .notFound
@@ -976,6 +1038,8 @@ struct LogAITab: View {
     let onPhoto: () -> Void
     /// Bestätigte Treffer und ob sie eine Mahlzeit bilden.
     let onBook: ([Meal], Bool) -> Void
+    /// Wege ohne KI (von Hand, Strichcode, Suche), wenn keine Schätzung möglich ist.
+    var onWay: ((NoEstimateWay) -> Void)? = nil
     let onAdd: (Meal) -> Void
 
     var body: some View {
@@ -983,7 +1047,7 @@ struct LogAITab: View {
             Section {
                 Button(action: onPhoto) {
                     Label(T("log.ai.photo"), systemImage: "camera.fill")
-                        .font(.body.weight(.semibold))
+                        .font(GPText.section.font)
                         .frame(maxWidth: .infinity, minHeight: 48)
                 }
                 .buttonStyle(.borderedProminent)
@@ -999,26 +1063,37 @@ struct LogAITab: View {
                 Text(T("log.ai.photoTitle"))
             }
             if showsModes {
-                PhotoModeSection(date: date, onBook: onBook)
+                PhotoModeSection(date: date, onBook: onBook, onWay: onWay)
             }
-            TextEntrySection(remainingKcal: remainingKcal, remainingProtein: remainingProtein) { analysis, text in
-                let t = analysis.total
-                let span: PlateSpan = MealEstimate.plateSpan(for: analysis)
-                let meal = Meal(date: date, name: analysis.mealName.isEmpty ? text : analysis.mealName, kcal: MealEstimate.rounded(t.kcal),
-                                protein: t.protein, carbs: t.carbs, fat: t.fat, confidence: span.shown.rawValue, items: analysis.items,
-                                origin: .text, kcalLow: span.low, kcalHigh: span.high, proteinLow: span.proteinLow, proteinHigh: span.proteinHigh)
-                // Eigene Eiweiß-Stufe wie in der Anzeige (Tagebuch-Einzelansicht).
-                meal.proteinConfidence = span.proteinShown.rawValue
-                onAdd(meal)
+            TextEntrySection(remainingKcal: remainingKcal, remainingProtein: remainingProtein, onWay: onWay) { analysis, text in
+                addEstimate(analysis, text: text)
+            }
+            // Gericht aus Link (Entscheidung 2.12.2026): eine Portion, geschätzt aus dem Namen des Links, mit „ca.“.
+            TextEntrySection(remainingKcal: remainingKcal, remainingProtein: remainingProtein, link: true,
+                             onWay: onWay) { analysis, text in
+                addEstimate(analysis, text: text)
             }
         }
     }
 
+    /// Text- oder Link-Schätzung als Eintrag mit Spanne (angezeigt eine Zahl mit „ca.“).
+    private func addEstimate(_ analysis: MealAnalysis, text: String) {
+        let t = analysis.total
+        let span: PlateSpan = MealEstimate.plateSpan(for: analysis)
+        let name: String = analysis.mealName.isEmpty ? text : analysis.mealName
+        let meal = Meal(date: date, name: name, kcal: MealEstimate.rounded(t.kcal),
+                        protein: t.protein, carbs: t.carbs, fat: t.fat, confidence: span.shown.rawValue, items: analysis.items,
+                        origin: .text, kcalLow: span.low, kcalHigh: span.high, proteinLow: span.proteinLow, proteinHigh: span.proteinHigh)
+        // Eigene Eiweiß-Stufe wie in der Anzeige (Tagebuch-Einzelansicht).
+        meal.proteinConfidence = span.proteinShown.rawValue
+        onAdd(meal)
+    }
+
     private func tip(_ symbol: String, _ text: String) -> some View {
         Label {
-            Text(text).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(text).font(GPText.caption.font).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         } icon: {
-            Image(systemName: symbol).font(.footnote).foregroundStyle(theme.accent)
+            Image(systemName: symbol).font(.footnote).foregroundStyle(.secondary)
         }
     }
 }
@@ -1046,12 +1121,8 @@ struct LogQuickTab: View {
         NutrientPrefs.kcal(protein: protein ?? 0, carbs: carbs ?? 0, fat: fat ?? 0, alcohol: tracksAlcohol ? (alcohol ?? 0) : 0)
     }
 
-    private let presets: [(String, Double, Double)] = [
-        (T("quick.preset.shake"), 600, 35),
-        (T("quick.preset.milk"), 130, 7),
-        (T("quick.preset.nuts"), 180, 6),
-        (T("quick.preset.pbtoast"), 290, 11)
-    ]
+    /// Häufige Extras: kcal und Eiweiß aus `Resources/Ingredients.json` (USDA, Messlatte Nr. 38), siehe `QuickPresets`.
+    private let presets: [(String, Double, Double)] = QuickPresets.all
 
     var body: some View {
         Form {
@@ -1066,7 +1137,7 @@ struct LogQuickTab: View {
                 }
                 if kcal == nil, computedKcal > 0 {
                     Button(T("nutrx.quick.fromMacros", computedKcal.whole)) { kcal = computedKcal }
-                        .font(.subheadline)
+                        .font(GPText.body.font)
                 }
                 Button(BookingLabel.confirm(booking, fallback: T("quick.add"))) {
                     let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1091,7 +1162,7 @@ struct LogQuickTab: View {
                         HStack {
                             Text(preset.0)
                             Spacer()
-                            Text(Units.energyText(preset.1) + " · \(preset.2.whole) g").foregroundStyle(.secondary).font(.subheadline)
+                            Text(Units.energyText(preset.1) + " · \(preset.2.whole) g").foregroundStyle(.secondary).font(GPText.body.font)
                         }
                     }
                     .foregroundStyle(.primary)
@@ -1123,9 +1194,9 @@ struct FavoriteChip: View {
     var body: some View {
         Button(action: onAdd) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(favorite.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(favorite.name).font(GPText.section.font).lineLimit(1)
                 Text("\(favorite.kcalText) · \(favorite.proteinCompact) \(T("macro.proteinShort"))")
-                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
+                    .font(GPText.caption.font.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
             }
             .frame(maxWidth: 200, alignment: .leading)
             .padding(.horizontal, 12)
@@ -1271,7 +1342,7 @@ struct LogLibraryTab: View {
     private var favoritesSection: some View {
         Section {
             if favorites.isEmpty {
-                Text(T("log.lib.favorites.empty")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("log.lib.favorites.empty")).font(GPText.caption.font).foregroundStyle(.secondary)
             }
             ForEach(ordered) { favorite in
                 favoriteRow(favorite)
@@ -1288,11 +1359,11 @@ struct LogLibraryTab: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(favorite.name).lineLimit(2)
                 Text("\(favorite.kcalText) · \(favorite.proteinCompact) \(T("macro.proteinShort"))")
-                    .font(.caption.monospacedDigit())
+                    .font(GPText.caption.font.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 4)
-            QuickPlusButton(label: favorite.name) { portion = PortionDraft(meal: favorite.booking(date: date)) }
+            QuickPlusButton(label: favorite.name) { portion = FavoriteTap.portion(for: favorite, date: date) }
         }
     }
 
@@ -1302,7 +1373,7 @@ struct LogLibraryTab: View {
     private var foodsSections: some View {
         Section {
             if foods.isEmpty {
-                Text(T("lib7.foods.empty")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("lib7.foods.empty")).font(GPText.caption.font).foregroundStyle(.secondary)
             }
             ForEach(foods) { food in foodRow(food) }
         } header: {
@@ -1312,7 +1383,7 @@ struct LogLibraryTab: View {
         }
         Section {
             if loggedFoods.isEmpty {
-                Text(T("log.lib.foods.empty")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("log.lib.foods.empty")).font(GPText.caption.font).foregroundStyle(.secondary)
             }
             ForEach(loggedFoods) { meal in loggedRow(meal) }
         } header: {
@@ -1365,7 +1436,7 @@ struct LogLibraryTab: View {
     private var dishesSection: some View {
         Section {
             if dishes.isEmpty {
-                Text(T("dish.empty")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("dish.empty")).font(GPText.caption.font).foregroundStyle(.secondary)
             }
             ForEach(dishes) { dish in dishRow(dish) }
         } header: {
@@ -1410,7 +1481,7 @@ struct LogLibraryTab: View {
         let logged = loggedFoods
         if favs.isEmpty && ownFoods.isEmpty && ownDishes.isEmpty && logged.isEmpty {
             Section {
-                Text(T("lib7.search.none")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("lib7.search.none")).font(GPText.caption.font).foregroundStyle(.secondary)
             }
         }
         if !favs.isEmpty {

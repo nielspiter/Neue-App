@@ -621,7 +621,7 @@ final class GainPlanTests: XCTestCase {
         // Tabelle: Eiweiß von/bis neben dem gezählten Wert.
         let csv = DiaryExport.make(meals: [photo], weights: []).csv
         let row = csv.split(separator: "\n")[1].split(separator: ";", omittingEmptySubsequences: false).map(String.init)
-        XCTAssertEqual(Array(row[7...9]), [T("one.ca", "52"), "39", "65"])
+        XCTAssertEqual(Array(row[7...9]), [T("one.ca", "50"), "39", "65"], "Eiweiß gerundet wie in der App (52 → ca. 50)")
 
         // Eigene Eiweißzahl gilt ohne Spanne; bestätigte Kalorien machen die ganze Mahlzeit fest.
         photo.protein = 60; photo.proteinLow = 60; photo.proteinHigh = 60
@@ -995,9 +995,15 @@ final class GainPlanTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(PlanDish.all.filter { $0.slot == slot }.count, 12, "12 je Mahlzeit")
         }
         for dish in PlanDish.all {
-            // 4 kcal je g Eiweiß und Kohlenhydrate, 9 kcal je g Fett: höchstens 10 % neben den kcal.
+            // 4 kcal je g Eiweiß und Kohlenhydrate, 9 kcal je g Fett: höchstens 10 % neben den kcal. Die kcal kommen aus
+            // USDA (`Ingredients.json`), und USDA rechnet mit eigenen Faktoren je Lebensmittel. Bekannte Ausnahme:
+            // Kakaopulver (Zutat „cocoa“, 37 g Ballaststoff je 100 g: 228 kcal, Atwater 433, `tools/usda-report.md`).
+            // Gerichte mit Kakao sind deshalb hier ausgenommen; ihre Werte prüft
+            // `LeanWeekPlanTests.testEveryDishRecomputesFromTheUSDAIngredientFile` gegen die Zutaten.
             let atwater = 4 * dish.protein + 4 * dish.carbs + 9 * dish.fat
-            XCTAssertEqual(atwater, dish.kcal, accuracy: dish.kcal * 0.1, dish.id)
+            if !dish.ingredients.contains(where: { $0.id == "cocoa" }) {
+                XCTAssertEqual(atwater, dish.kcal, accuracy: dish.kcal * 0.1, dish.id)
+            }
             XCTAssertGreaterThan(dish.carbs, 0, dish.id)
             XCTAssertGreaterThan(dish.fat, 0, dish.id)
             XCTAssertNotNil(PlanDish.minutesByID[dish.id], dish.id)
@@ -1013,7 +1019,10 @@ final class GainPlanTests: XCTestCase {
         let pesto = PlanDish.all.first { $0.id == "pestochicken" }!
         XCTAssertTrue(pesto.isExcluded(by: [.nuts]))
         XCTAssertTrue(pesto.isExcluded(by: [.dairy]))
-        XCTAssertTrue(PlanDish.all.first { $0.id == "gnocchitomato" }!.tags.contains(.gluten))
+        // Gnocchi haben keinen USDA-Eintrag; das Gericht nimmt jetzt Kartoffeln (Bratkartoffeln) und ist ohne Gluten.
+        XCTAssertFalse(PlanDish.all.first { $0.id == "gnocchitomato" }!.tags.contains(.gluten))
+        XCTAssertFalse(PlanDish.all.contains { $0.ingredients.contains { ["gnocchi", "soyyoghurt"].contains($0.id) } },
+                       "nur Zutaten mit USDA-Werten")
     }
 
     func testStepsAndNamesExistInGermanAndEnglish() throws {
@@ -1076,7 +1085,7 @@ final class GainPlanTests: XCTestCase {
         XCTAssertTrue(RecipeFilter().apply(excluding: [.meat]).allSatisfy { !$0.isExcluded(by: [.meat]) })
         // „Passt zu mir“ filtert nicht, rechnet nur die Portion um.
         XCTAssertEqual(RecipeFilter(fitsMe: true).apply().count, PlanDish.all.count)
-        let chicken = PlanDish.all.first { $0.id == "chickenrice" }!  // 735 kcal, Mittag 30 %
+        let chicken = PlanDish.all.first { $0.id == "chickenrice" }!  // 765 kcal (USDA), Mittag 30 %
         XCTAssertEqual(RecipeFilter.goalFactor(for: chicken, kcalTarget: 2450), 1.0)
         XCTAssertEqual(RecipeFilter.goalFactor(for: chicken, kcalTarget: 5000), 1.5)
         XCTAssertEqual(RecipeFilter.goalFactor(for: chicken, kcalTarget: 1000), 0.8)

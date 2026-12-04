@@ -9,18 +9,20 @@ struct RootView: View {
     @State private var tab = "home"
     @State private var showScan = false
     @State private var showBargain = false
+    /// Faire Obergrenze erreicht (`FairCap`): ruhiger Satz statt Kamera.
+    @State private var capReached: AnalysisStart?
 
     var body: some View {
         TabShell(
             tabs: [
                 ShellTab(id: "home", title: T("tab.stack"), systemImage: "square.stack.3d.up.fill") {
-                    StackView(onScan: { showScan = true })
+                    StackView(onScan: { openScan() })
                 },
                 ShellTab(id: "bargain", title: T("tab.bargain"), systemImage: "magnifyingglass") {
-                    BargainView(onCheck: { showBargain = true })
+                    BargainView(onCheck: { openScan(bargain: true) })
                 },
                 ShellTab(id: "earnings", title: T("tab.earnings"), systemImage: "banknote") {
-                    EarningsView(onScan: { showScan = true })
+                    EarningsView(onScan: { openScan() })
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
                     ProfileScreen()
@@ -29,27 +31,42 @@ struct RootView: View {
             selection: $tab,
             scanLabel: T("scan.button"),
             scanTitle: T("scan.button"),
-            onScan: { showScan = true }
+            onScan: { openScan() }
         )
         .badgeCelebration(store: badges)
         .onAppear {
             if let start = ScreenshotSupport.startTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
+            // Bildfolgen echter Aufgaben (`-taskShot`): Der Bestand ist beim Start geleert und eben neu angelegt; jetzt die Szene.
+            TaskShots.apply(context: context)
+            if FairCap.shotReached { capReached = .dayCapReached }
+        }
+        // Testwoche oder Abo: für die faire Obergrenze (`FairCap`), nur aus StoreKit auf diesem iPhone.
+        .task(id: core.purchases.hasAccess) { await WiederwertTrial.refresh() }
+        .sheet(isPresented: Binding(get: { capReached != nil }, set: { if !$0 { capReached = nil } })) {
+            CapReachedSheet(start: capReached ?? .dayCapReached, onStack: {
+                capReached = nil
+                tab = "home"
+            })
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<ResaleAnalysis, ItemResultView>(
                 config: AppRecipe.scanConfig(answers: OnboardingStore.load()),
-                countsAsScan: { $0.isUsable },
-                rejection: { output in
-                    output.isUsable ? nil : ScanRejection(title: T("result.none.title"), tip: output.note.isEmpty ? T("result.none.body") : output.note)
-                },
+                // W-14: Als Gratis-Teil zählt nur ein brauchbares, echtes Ergebnis. Bei Netz-, Guthaben- oder Dienstfehlern
+                // zeigt der Kern die Fehlerseite mit „Noch einmal“ und zählt nichts; diese Stelle wird dann nie erreicht.
+                // Faire Obergrenze: Dieselbe Stelle zählt jede gelungene Auswertung für dieses iPhone (`FairCap.noteResult`).
+                // Der Kern ruft sie auch nach einer Neubewertung mit Ergänzungen auf (zählt dann kein Gratis-Teil).
+                countsAsScan: { FairCap.noteResult($0, isDemo: core.analysis.isDemo, inTrial: WiederwertTrial.isInTrial) },
+                rejection: { ScanFailure.rejection($0, noItemBody: T("result.none.body")) },
                 onClose: { showScan = false }
             ) { scan in
                 ItemResultView(
                     image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
-                    onRetake: scan.retake,
-                    canReanalyze: scan.canReanalyze,
+                    onRetake: { retake(scan.retake, close: scan.close) },
+                    // An der Grenze keine Neubewertung mehr (sie ist eine weitere Auswertung).
+                    canReanalyze: scan.canReanalyze && FairCap.start(core) == .allowed,
                     onCorrect: scan.reanalyze,
+                    captureID: scan.captureID,
                     onDone: { saved in
                         if saved { tab = "home" }
                         scan.close()
@@ -60,25 +77,105 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showBargain) {
             ScanFlowView<ResaleAnalysis, BargainResultView>(
                 config: AppRecipe.scanConfig(answers: OnboardingStore.load(), checkingOffer: true),
-                countsAsScan: { $0.isUsable },
-                rejection: { output in
-                    output.isUsable ? nil : ScanRejection(title: T("result.none.title"), tip: output.note.isEmpty ? T("bargain.none.body") : output.note)
-                },
+                countsAsScan: { FairCap.noteResult($0, isDemo: core.analysis.isDemo, inTrial: WiederwertTrial.isInTrial) },
+                rejection: { ScanFailure.rejection($0, noItemBody: T("bargain.none.body")) },
                 onClose: { showBargain = false }
             ) { scan in
                 BargainResultView(
                     image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
-                    onRetake: scan.retake,
+                    onRetake: { retake(scan.retake, close: scan.close) },
                     onDone: { scan.close() }
                 )
             }
+        }
+        // „Noch einmal so ein Teil“ gilt für eine Runde: Mit dem Schließen der Kamera endet die Vorlage.
+        .onChange(of: showScan) { _, open in
+            if !open { RepeatStore.pending = nil }
         }
         .reviewPrompt(core: core, isBusy: showScan || showBargain)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
             // Bildschirmfoto der Angebots-Prüfung (`-shotBargain YES`).
-            if UserDefaults.standard.bool(forKey: "shotBargain") { showBargain = true } else { showScan = true }
+            if UserDefaults.standard.bool(forKey: "shotBargain") { showBargain = true } else { openScan() }
+        }
+    }
+
+    /// Jeder Weg zur Kamera: zuerst die faire Obergrenze (`FairCap`), danach der Ablauf des Kerns wie bisher
+    /// (Zustimmung, Gratis-Teile, Bezahlseite).
+    private func openScan(bargain: Bool = false) {
+        let start: AnalysisStart = FairCap.start(core)
+        guard start == .allowed else {
+            RepeatStore.pending = nil
+            capReached = start
+            return
+        }
+        if bargain { showBargain = true } else { showScan = true }
+    }
+
+    /// „Neues Foto“ aus einem offenen Ergebnis: an der Grenze statt der Kamera erst den Ablauf schließen, dann den ruhigen
+    /// Satz zeigen (zwei Blätter gleichzeitig gehen verloren, darum kurz warten).
+    private func retake(_ retake: @escaping () -> Void, close: @escaping () -> Void) {
+        let start: AnalysisStart = FairCap.start(core)
+        guard start != .allowed else {
+            retake()
+            return
+        }
+        close()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { capReached = start }
+    }
+}
+
+/// Faire Obergrenze erreicht: Ergebnis und nächster Schritt, ruhig, ohne Zähler und ohne Kaufhinweis.
+/// Stapel, Fahrplan, Teilen und Export bleiben nutzbar.
+struct CapReachedSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.theme) private var theme
+    let start: AnalysisStart
+    let onStack: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 16) {
+                Image(systemName: "checkmark.circle")
+                    .font(.largeTitle)
+                    .foregroundStyle(Color.quietText)
+                    .accessibilityHidden(true)
+                Text(T("cap.title"))
+                    .font(theme.heading(.largeTitle))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(FairCap.reachedText(start))
+                    .font(theme.font(.body))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("cap.stillWorks"))
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(Color.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(action: onStack) {
+                    Label(T("cap.toStack"), systemImage: "square.stack.3d.up.fill")
+                }
+                .buttonStyle(.primary)
+                Spacer(minLength: 0)
+            }
+            .padding(16)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.close")) { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+}
+
+/// W-14: Was die App zeigt, wenn eine Auswertung ankam, aber kein brauchbares Ergebnis enthält. Dann gibt es keine
+/// Ergebnisseite, also keinen Entwurf, kein „Ablegen“ und kein gezähltes Gratis-Teil; der Hinweis sagt das.
+enum ScanFailure {
+    static func rejection(_ output: ResaleAnalysis, noItemBody: String) -> ScanRejection? {
+        switch Selling.scanVerdict(output) {
+        case .usable: return nil
+        case .notSellable: return ScanRejection(title: T("result.none.title"), tip: output.note.isEmpty ? noItemBody : output.note)
+        case .incomplete: return ScanRejection(title: T("scan.incomplete.title"), tip: T("scan.incomplete.body"))
         }
     }
 }
@@ -96,19 +193,21 @@ enum ScreenshotSupport {
               let data = try? Data(contentsOf: url),
               let demo = try? JSONDecoder().decode(ResaleAnalysis.self, from: data) else { return }
         // Passend zu den freien Beispielfotos sample-1 … sample-5 (Resources/Samples/LIZENZEN.md), ohne Markennamen.
+        // Belegregel (Astra 4, E2): Bei keinem Beispiel ist ein Material belegt, also nennt auch kein Name eins.
+        // Die Ledersohle der Schuhe ist als Fundstelle belegt, nicht das Obermaterial: „Schnürschuhe“, nicht „Lederschuhe“.
         let samples: [(String, String, Double, SaleStage, Double)] = [
-            ("Wollpullover mit Zopfmuster", "Pullover", 28, .listed, 0),
-            ("Braune Lederschuhe", "Halbschuhe", 40, .priced, 0),
+            ("Pullover mit Zopfmuster", "Pullover", 28, .listed, 0),
+            ("Braune Schnürschuhe", "Halbschuhe", 40, .priced, 0),
             ("Schwarze Sneaker", "Sneaker", 30, .done, 28),
-            ("Lederstiefel mit Kroko-Prägung", "Stiefel", 60, .done, 55),
-            ("Sakko aus Wollstoff", "Sakko", 18, .valued, 0)
+            ("Stiefel mit Kroko-Prägung", "Stiefel", 60, .done, 55),
+            ("Dunkles Sakko", "Sakko", 18, .valued, 0)
         ]
         // Woran erkannt und Zustand je Beispiel, damit kein Teil die Angaben des Pullovers zeigt.
         let details: [(String, [String], String)] = [
             ("Form und Zopfmuster", ["Leichte Knötchen an den Ärmeln"], "Gepflegt, keine Löcher oder Flecken."),
-            ("Form, Schnürung und Ledersohle", ["Leichte Gehspuren an der Sohle"], "Gepflegtes Leder, Absätze kaum abgelaufen."),
+            ("Form, Schnürung und Ledersohle", ["Leichte Gehspuren an der Sohle"], "Gepflegt, Absätze kaum abgelaufen."),
             ("Form und Profilsohle", ["Sohle leicht vergilbt"], "Sauber, keine Risse."),
-            ("Schaft und Prägung", ["Kleine Kratzer an der Spitze"], "Leder gepflegt, Reißverschluss läuft."),
+            ("Schaft und Prägung", ["Kleine Kratzer an der Spitze"], "Gepflegt, Reißverschluss läuft."),
             ("Revers und Knopfleiste", [], "Gepflegt, keine Flecken.")
         ]
         for (index, sample) in samples.enumerated() {
@@ -140,7 +239,7 @@ enum ScreenshotSupport {
             item.createdAt = Calendar.current.date(byAdding: .day, value: -index * 2, to: .now) ?? .now
             item.stage = sample.3
             if sample.3 >= .priced { item.askingPrice = Money.roundedToFriendly(sample.2 * 1.1) }
-            // Beispiel für Nr. 37: die Lederschuhe haben den Preis aus der Orientierung übernommen, noch nicht bestätigt.
+            // Beispiel für Nr. 37: die Schnürschuhe haben den Preis aus der Orientierung übernommen, noch nicht bestätigt.
             if index == 1 {
                 item.priceOrigin = PriceOrigin.orientation.rawValue
                 item.askingPrice = Selling.orientationPrice(analysis) ?? item.askingPrice
@@ -155,11 +254,13 @@ enum ScreenshotSupport {
             context.insert(item)
         }
         try? context.save()
+        // Beispiel-Sparziel 150 €, damit Ring (Prozent) und Betrag nicht wie dieselbe Zahl aussehen (Design-Prüfung Punkt 18).
+        if defaults.object(forKey: Achievements.goalKey) == nil { defaults.set(150.0, forKey: Achievements.goalKey) }
         if Selling.loadBargains().isEmpty {
             // Beispiel-Verlauf: zwei Prüfungen mit nachgesehenem Vergleichspreis, eine ohne (dann kein Urteil).
             let checks: [(String, Double, PriceEstimate, Double?)] = [
-                ("Wollmantel, Kamel", 35, PriceEstimate(low: 40, typical: 55, high: 70), 52),
-                ("Ledergürtel, braun", 15, PriceEstimate(low: 8, typical: 12, high: 16), nil),
+                ("Mantel, Kamel", 35, PriceEstimate(low: 40, typical: 55, high: 70), 52),
+                ("Gürtel, braun", 15, PriceEstimate(low: 8, typical: 12, high: 16), nil),
                 ("Sneaker, weiß", 60, PriceEstimate(low: 25, typical: 35, high: 45), 38)
             ]
             for (offset, check) in checks.enumerated().reversed() {

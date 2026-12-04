@@ -30,7 +30,8 @@ targets:
       - WatchShared
     dependencies:
       - package: PhotoCore
-      # Kleine Ablage für das Widget (App-Gruppe) und Apple Health (HealthSync.swift: Schritte, Gewicht, Körperfett lesen;
+      # Kleine Ablage für das Widget (App-Gruppe) und Apple Health (HealthSync.swift: Schritte, Gewicht, Körperfett lesen,
+      # dazu Trainings und Ernährung aus anderen Apps (HealthImport.swift, Paket P4);
       # Ernährung und eigene Wiegungen schreiben, jede Art einzeln im Profil eingeschaltet).
       - package: PhotoCore
         product: PhotoCoreShared
@@ -63,10 +64,21 @@ targets:
             UTTypeConformsTo: [public.data]
             UTTypeTagSpecification:
               public.filename-extension: [gainplate-backup]
+        # Paket P7 (Nr. 37): iPhone bleibt im Hochformat (Kamera, Wasserwaage und Foto-Ablauf des Kerns sind für
+        # Hochformat gebaut). Auf dem iPad alle vier Lagen: Pflicht für Split View und Stage Manager, ohne
+        # `UIRequiresFullScreen` (unter iPadOS 26 ohnehin veraltet) lehnt App Store Connect sonst den Upload ab.
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
         NSCameraUsageDescription: "GainPlate fotografiert dein Essen, um Kalorien und Eiweiß zu schätzen, und liest Strichcodes von Verpackungen."
-        NSHealthShareUsageDescription: "GainPlate liest nur die Arten, die du im Profil unter Apple Health einschaltest: Schritte, Gewicht und Körperfett. Die Werte landen im Verlauf auf diesem iPhone und gehen nie an die KI."
+        NSHealthShareUsageDescription: "GainPlate liest nur die Arten, die du im Profil unter Apple Health einschaltest: Schritte, Gewicht, Körperfett, Trainings und Ernährung aus anderen Apps. Die Werte landen im Verlauf auf diesem iPhone und gehen nie an die KI."
         NSHealthUpdateUsageDescription: "GainPlate schreibt nur, was du im Profil unter Apple Health einschaltest: Tagessummen von Kalorien, Eiweiß, Kohlenhydraten und Fett sowie deine eigenen Wiegungen."
+        # Paket P1: Mikrofon-Knopf beim Beschreiben; Erkennung nur auf dem iPhone (`requiresOnDeviceRecognition`).
+        NSMicrophoneUsageDescription: "GainPlate hört nur zu, nachdem du beim Beschreiben einer Mahlzeit den Mikrofon-Knopf antippst, bis du ihn wieder antippst, und macht daraus Text."
+        NSSpeechRecognitionUsageDescription: "GainPlate wandelt deine gesprochene Beschreibung einer Mahlzeit mit der Spracherkennung auf dem iPhone in Text um. Der Ton wird nicht gespeichert und nicht gesendet."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
@@ -75,6 +87,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.gainplate
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        # Paket P7 (Nr. 37): iPad ist vorbereitet (lesbare Breite, Raster, Blätter, Ausrichtungen), bleibt aber aus,
+        # bis Kamera, Fragebogen, Bezahlseite und Menüleiste im Kern auf dem iPad passen. Dann hier "1,2".
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
@@ -107,6 +121,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.gainplate.widget
+        # Paket P7 (Nr. 37): dieselben Geräte wie die App; mit ihr auf "1,2" stellen.
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)

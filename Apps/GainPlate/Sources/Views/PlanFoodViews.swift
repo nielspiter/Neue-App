@@ -7,6 +7,13 @@ import PhotoCore
 struct FoodExclusionView: View {
     @Environment(\.theme) private var theme
     @AppStorage(FoodExclusion.storageKey) private var exclusionsRaw = ""
+    @AppStorage(FoodDislikes.storageKey) private var dislikesRaw = ""
+
+    /// Einzelne Zutaten nach Namen sortiert.
+    private var dislikeChoices: [(id: String, name: String)] {
+        FoodDislikes.choices.map { (id: $0, name: PlanText.ingredientName($0)) }
+            .sorted { $0.name.localizedCompare($1.name) == .orderedAscending }
+    }
 
     var body: some View {
         List {
@@ -28,6 +35,22 @@ struct FoodExclusionView: View {
                 }
             } footer: {
                 Text(T("exclude.footer"))
+            }
+            Section {
+                ForEach(dislikeChoices, id: \.id) { choice in
+                    Toggle(choice.name, isOn: Binding(
+                        get: { FoodDislikes.decode(dislikesRaw).contains(choice.id) },
+                        set: { on in
+                            var chosen = FoodDislikes.decode(dislikesRaw)
+                            if on { chosen.insert(choice.id) } else { chosen.remove(choice.id) }
+                            dislikesRaw = FoodDislikes.encode(chosen)
+                        }
+                    ))
+                }
+            } header: {
+                Text(T("dislike.header"))
+            } footer: {
+                Text(T("dislike.footer"))
             }
         }
         .tint(theme.accent)

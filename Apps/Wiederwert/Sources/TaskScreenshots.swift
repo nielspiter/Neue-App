@@ -1,0 +1,217 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+// Bildfolgen echter Aufgaben (Lücken-Bericht 3.12.2026, Pflicht Nr. 3; Vorbild: GainPlate `TaskScreenshots.swift`).
+// Je Aufgabe eine Folge mit demselben Datenbestand, vom Einstieg bis zum Rücksprung. Die Szenen heißen 10a–14c
+// (`screenshots.txt`), gewählt mit `-taskShot <Szene>`; Drehbuch: `docs/qualitaet/wiederwert-bildfolgen.md`.
+// Jede Szene setzt den Bestand zuerst auf den Beispielstand zurück (`start` = nur das) und bringt ihn dann in den Zustand „nach dem Tipp“,
+// damit die Folge auch bei wiederholten Aufnahmen auf demselben Simulator gleich bleibt. Ohne `-seedDemo YES` und im
+// normalen Betrieb ohne Wirkung.
+
+/// Was eine Szene braucht. Reine Beschreibung ohne Oberfläche, damit sie testbar ist.
+struct TaskScene: Equatable {
+    enum Opens: Equatable { case nothing, item, plan }
+
+    /// Das Teil aus dem Beispielfoto liegt zusätzlich im Stapel, schon geteilt („Im Stapel abgelegt. Noch nicht online.“).
+    var addsSharedItem = false
+    /// Eigener Preis dieses Teils; `nil` = bewusst ohne Preis geteilt.
+    var sharedPrice: Double?
+    /// Dieses Teil ist vom Verkäufer als online bestätigt.
+    var sharedOnline = false
+    /// Das Teil, das im Beispielbestand online ist, ist als verkauft eingetragen.
+    var sellsListed = false
+    /// Die Prüfung des Beispielfotos steht unter „Zuletzt geprüft“.
+    var savesBargain = false
+    /// Was der Stapel beim Start öffnet.
+    var opens: Opens = .nothing
+    /// Ergebnis-Ansicht im Stand direkt nach dem Teilen.
+    var showsShared = false
+    /// Im Fahrplan liegt das Blatt „Für wie viel hast du verkauft?“ offen.
+    var showsSoldSheet = false
+
+    /// Preis des Beispiel-Teils in Aufgabe a und Erlös in Aufgabe c, Angebot und Vergleich in Aufgabe d.
+    static let ownPrice: Double = 30
+    /// Größe, die der Verkäufer im Ergebnis eingetippt hat (`-shotSize M`); damit fehlt der Plattform nur noch, was die Folge zeigt.
+    static let typedSize = "M"
+    static let soldPrice: Double = 26
+    static let bargainAsking: Double = 45
+    static let bargainComparison: Double = 38
+
+    static let names: [String] = [
+        "start",
+        "a-shared", "a-stack", "a-item",
+        "b-shared", "b-stack", "b-item", "b-online", "b-online-item",
+        "c-item", "c-plan", "c-sheet", "c-sold", "c-earnings",
+        "d-saved"
+    ]
+
+    static func named(_ name: String?) -> TaskScene? {
+        guard let name else { return nil }
+        switch name {
+        // Ausgangsstand jeder Folge: der unveränderte Beispielbestand.
+        case "start": return TaskScene()
+        // a) Teil fotografieren, mit Preis teilen, zurück im Stapel.
+        case "a-shared": return TaskScene(showsShared: true)
+        case "a-stack": return TaskScene(addsSharedItem: true, sharedPrice: ownPrice)
+        case "a-item": return TaskScene(addsSharedItem: true, sharedPrice: ownPrice, opens: .item)
+        // b) Ohne Preis teilen, Preis bei der Plattform ergänzen, „Ja, ist online“.
+        case "b-shared": return TaskScene(showsShared: true)
+        case "b-stack": return TaskScene(addsSharedItem: true)
+        case "b-item": return TaskScene(addsSharedItem: true, opens: .item)
+        case "b-online": return TaskScene(addsSharedItem: true, sharedOnline: true)
+        case "b-online-item": return TaskScene(addsSharedItem: true, sharedOnline: true, opens: .item)
+        // c) Verkauf eintragen und in den Einnahmen wiederfinden.
+        case "c-item": return TaskScene(opens: .item)
+        case "c-plan": return TaskScene(opens: .plan)
+        case "c-sheet": return TaskScene(opens: .plan, showsSoldSheet: true)
+        case "c-sold": return TaskScene(sellsListed: true, opens: .plan)
+        case "c-earnings": return TaskScene(sellsListed: true)
+        // d) Angebot prüfen und unter „Zuletzt geprüft“ wiederfinden.
+        case "d-saved": return TaskScene(savesBargain: true)
+        default: return nil
+        }
+    }
+}
+
+/// Merker (bleibt über Starts): Die letzte Aufnahme hat den Bestand verändert, der nächste Start räumt auf.
+private let taskShotDirtyKey = "wiederwert.taskShotDirty"
+
+@MainActor
+enum TaskShots {
+    /// `-taskShot <Szene>`; Namen in `TaskScene.names`.
+    nonisolated static var sceneName: String? { UserDefaults.standard.string(forKey: "taskShot") }
+    nonisolated static var scene: TaskScene? {
+        guard UserDefaults.standard.bool(forKey: "seedDemo") else { return nil }
+        return TaskScene.named(sceneName)
+    }
+
+    nonisolated static var showsShared: Bool { scene?.showsShared == true }
+    nonisolated static var showsSoldSheet: Bool { scene?.showsSoldSheet == true }
+    nonisolated static var opensPlan: Bool { scene?.opens == .plan }
+    /// Betrag im Blatt „Für wie viel hast du verkauft?“.
+    nonisolated static var soldPriceText: String { String(Int(TaskScene.soldPrice)) }
+    /// Am geöffneten Teil zur Übergabe scrollen (dort steht „Ist das Inserat online?“).
+    nonisolated static var itemScroll: String? { scene?.opens == .item ? "handover" : nil }
+
+    private static var didApply = false
+    private static var targetID: UUID?
+
+    private nonisolated static func demoAnalysis() -> ResaleAnalysis? {
+        guard let url = Bundle.main.url(forResource: "DemoItem", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(ResaleAnalysis.self, from: data)
+    }
+
+    /// Beim App-Start, vor der ersten Ansicht (`WiederwertApp.init`): Ist eine Szene gewählt oder war die letzte Aufnahme
+    /// eine, wird der Bestand geleert; `ScreenshotSupport.seedIfRequested` legt danach den Beispielbestand neu an.
+    /// So früh, damit keine Ansicht ein Teil öffnet, das gleich darauf gelöscht wird.
+    nonisolated static func prepareStart() {
+        let defaults = UserDefaults.standard
+        // Belegbilder der leeren Zustände (`-shotEmpty YES`, ohne `-seedDemo`; Leitfaden Frage 25): Bestand und gemerkte
+        // Prüfungen leeren, damit Stapel, „Angebot prüfen“ und Einnahmen so aussehen wie beim ersten Start.
+        // Der Merker sorgt dafür, dass die nächste Aufnahme mit Beispielbestand wieder sauber beginnt.
+        if defaults.bool(forKey: "shotEmpty"), !defaults.bool(forKey: "seedDemo") {
+            if let container = try? ModelContainer(for: ClosetItem.self) {
+                let context = ModelContext(container)
+                let all: [ClosetItem] = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
+                for item in all { context.delete(item) }
+                try? context.save()
+            }
+            defaults.removeObject(forKey: Selling.bargainHistoryKey)
+            defaults.set(true, forKey: taskShotDirtyKey)
+            return
+        }
+        guard defaults.bool(forKey: "seedDemo") else { return }
+        let wanted: TaskScene? = TaskScene.named(sceneName)
+        guard wanted != nil || defaults.bool(forKey: taskShotDirtyKey) else { return }
+        defaults.set(wanted != nil, forKey: taskShotDirtyKey)
+        // Derselbe Speicher wie `.modelContainer(for: ClosetItem.self)`; dieser Zugriff endet, bevor die App ihren öffnet.
+        if let container = try? ModelContainer(for: ClosetItem.self) {
+            let context = ModelContext(container)
+            let all: [ClosetItem] = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
+            for item in all { context.delete(item) }
+            try? context.save()
+        }
+        // Die gemerkte Prüfung aus Aufgabe d steht nur in Szene `d-saved` unter „Zuletzt geprüft“.
+        guard let demo = demoAnalysis() else { return }
+        let title: String = Selling.safeTitle(demo)
+        let kept: [BargainCheck] = Selling.loadBargains().filter { !($0.title == title && $0.asking == TaskScene.bargainAsking) }
+        if let data = try? JSONEncoder().encode(kept) { defaults.set(data, forKey: Selling.bargainHistoryKey) }
+        guard wanted?.savesBargain == true else { return }
+        Selling.saveBargain(BargainCheck(
+            title: title, asking: TaskScene.bargainAsking, estimate: demo.price.normalized,
+            verdict: Selling.bargainVerdict(asking: TaskScene.bargainAsking, comparison: TaskScene.bargainComparison),
+            offer: Selling.counterOffer(asking: TaskScene.bargainAsking, comparison: TaskScene.bargainComparison),
+            date: .now, comparison: TaskScene.bargainComparison
+        ))
+    }
+
+    /// `-shotMonths YES` (mit `-seedDemo YES`, Leitfaden Frage 20): Verkäufe über mehrere Monate mit Monaten ohne Verkauf,
+    /// für die Monatsbalken der Einnahmen. Die beiden verkauften Teile rücken vier und zwei Monate zurück, der Pullover
+    /// wird jetzt verkauft: Verkäufe vor 4, 2 und 0 Monaten, Lücken vor 5, 3 und 1 Monat. Der Merker sorgt dafür, dass
+    /// der nächste Start den Beispielbestand wieder sauber anlegt.
+    private static func spreadSalesIfRequested(context: ModelContext) {
+        let defaults = UserDefaults.standard
+        guard defaults.bool(forKey: "seedDemo"), defaults.bool(forKey: "shotMonths") else { return }
+        defaults.set(true, forKey: taskShotDirtyKey)
+        let all: [ClosetItem] = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
+        let sold: [ClosetItem] = all.filter { $0.stage.isSold }.sorted { ($0.soldAt ?? .distantPast) < ($1.soldAt ?? .distantPast) }
+        for (index, item) in sold.enumerated() {
+            let back: Int = index == 0 ? -4 : -2
+            item.soldAt = Calendar.current.date(byAdding: .month, value: back, to: .now) ?? .now
+        }
+        if let listed = all.first(where: { $0.stage == .listed }) {
+            listed.soldPrice = TaskScene.soldPrice
+            listed.soldAt = .now
+            listed.stage = .sold
+        }
+        try? context.save()
+    }
+
+    /// Nach dem Beispielbestand: den Zustand der Szene herstellen.
+    static func apply(context: ModelContext) {
+        guard !didApply else { return }
+        didApply = true
+        spreadSalesIfRequested(context: context)
+        guard let scene = Self.scene else { return }
+        let all: [ClosetItem] = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
+        // Das eine Teil, das im Beispielbestand online ist (der Pullover): Ziel der Aufgabe c.
+        let listed: ClosetItem? = all.first { $0.stage == .listed }
+        if scene.sellsListed, let listed {
+            listed.soldPrice = TaskScene.soldPrice
+            listed.soldAt = .now
+            listed.stage = .sold
+        }
+        if scene.addsSharedItem, let scanned = demoAnalysis() {
+            let demo: ResaleAnalysis = PriceStep.withSize(scanned, size: TaskScene.typedSize)
+            // Dasselbe Foto und dieselbe Auswertung wie in den Ergebnis-Bildern (`-shotScan YES`).
+            let photo: Data? = Bundle.main.url(forResource: "demo-photo", withExtension: "jpg")
+                .flatMap { try? Data(contentsOf: $0) }.flatMap(UIImage.init(data:)).flatMap { ImagePrep.thumbnailJPEG($0) }
+            let item = ClosetItem(analysis: demo, photo: photo, strategy: .fair)
+            item.confirmedFacts = Selling.bulkConfirm(demo, alreadyConfirmed: [])
+            item.marketplace = ListingPlatform.vinted.rawValue
+            item.listingReadyAt = .now
+            if let price = scene.sharedPrice {
+                PriceStep.apply(PriceDecision(askingPrice: price, origin: .own), to: item)
+            } else {
+                PriceStep.apply(PriceStep.withoutPrice(), to: item)
+            }
+            if scene.sharedOnline {
+                item.stage = .listed
+                item.listedAt = .now
+            }
+            context.insert(item)
+            targetID = item.id
+        } else {
+            targetID = listed?.id
+        }
+        try? context.save()
+    }
+
+    /// Das Teil, das der Stapel für diese Szene öffnet; `nil`, wenn die Szene nichts öffnet oder der Bestand noch nicht steht.
+    static func target(in items: [ClosetItem]) -> ClosetItem? {
+        guard let scene = Self.scene, scene.opens != .nothing, let wanted = Self.targetID else { return nil }
+        return items.first { $0.id == wanted }
+    }
+}

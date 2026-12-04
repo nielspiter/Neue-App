@@ -108,7 +108,7 @@ public struct TabShell: View {
                             .foregroundStyle(theme.onAccent)
                             .frame(width: 54, height: 54)
                             .background(theme.actionFill, in: Circle())
-                            .shadow(color: theme.accent.opacity(0.35), radius: 10, y: 4)
+                            .accentGlow(theme, opacity: 0.35, radius: 10, y: 4)
                         Text(scanTitle)
                             .font(.system(size: 10.5, weight: .semibold, design: theme.fontDesign))
                             .foregroundStyle(theme.accent)
@@ -122,7 +122,7 @@ public struct TabShell: View {
                     .foregroundStyle(theme.onAccent)
                     .frame(width: 64, height: 64)
                     .background(theme.actionFill, in: Circle())
-                    .shadow(color: theme.accent.opacity(0.4), radius: 12, y: 5)
+                    .accentGlow(theme, opacity: 0.4, radius: 12, y: 5)
                     .offset(y: -14)
                 }
             }
@@ -164,6 +164,8 @@ public struct TabShell: View {
         }
         .padding(.horizontal, 8)
         .padding(.top, 6)
+        // iPad: Die Reiter bleiben in der Mitte beisammen, der Hintergrund reicht weiter über die ganze Breite.
+        .readableWidth(ReadableLayout.bar)
         .background {
             Rectangle()
                 .fill(.bar)
@@ -280,7 +282,7 @@ public struct TabShell: View {
                     .foregroundStyle(theme.onAccent)
                     .frame(width: 56, height: 56)
                     .background(theme.actionFill, in: Circle())
-                    .shadow(color: theme.accent.opacity(0.4), radius: 10, y: 5)
+                    .accentGlow(theme, opacity: 0.4, radius: 10, y: 5)
             }
             .buttonStyle(ScaleButtonStyle())
             .accessibilityLabel(scanLabel)
@@ -326,7 +328,7 @@ public struct TabShell: View {
                 .padding(.horizontal, 18)
                 .frame(height: 50)
                 .background(theme.actionFill, in: theme.actionShape)
-                .shadow(color: theme.accent.opacity(0.35), radius: 10, y: 5)
+                .accentGlow(theme, opacity: 0.35, radius: 10, y: 5)
             }
             .buttonStyle(ScaleButtonStyle())
             .padding(.trailing, 16)

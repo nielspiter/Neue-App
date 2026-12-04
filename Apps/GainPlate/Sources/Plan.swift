@@ -4,7 +4,15 @@ import PhotoCore
 
 /// Persönlicher Plan aus dem Fragebogen. Wird nur auf dem iPhone gespeichert.
 struct GainPlan: Codable, Equatable {
-    enum Goal: String, Codable { case muscle, gain, both }
+    /// Ziel aus dem Fragebogen. Seit 3.12.2026 für alle drei Wege (Entscheidung des Inhabers): Muskeln aufbauen
+    /// (`muscle`, `gain`, `both`), Gewicht halten (`maintain`) und abnehmen (`lose`).
+    enum Goal: String, Codable {
+        case muscle, gain, both, maintain, lose
+        /// Muskeln sind Teil des Ziels (Trainingserfahrung ändert dann Überschuss und Tempo).
+        var buildsMuscle: Bool { self == .muscle || self == .both }
+        /// Ziel mit Überschuss (Aufbau).
+        var isGain: Bool { self == .muscle || self == .gain || self == .both }
+    }
     enum Sex: String, Codable { case male, female, other }
 
     var goal: Goal
@@ -99,7 +107,8 @@ struct GainPlan: Codable, Equatable {
         return max(days, 0) / 7 + 1
     }
 
-    var totalGain: Double { max(targetWeight - startWeight, 0) }
+    /// Abstand vom Start zum Zielgewicht in Richtung der Phase (beim Abnehmen nach unten), nie negativ.
+    var totalGain: Double { isLosing ? max(startWeight - targetWeight, 0) : max(targetWeight - startWeight, 0) }
     var weeksToGoal: Int { weeklyGainKg > 0 ? Int((totalGain / weeklyGainKg).rounded(.up)) : 0 }
     var goalDate: Date { Calendar.current.date(byAdding: .weekOfYear, value: weeksToGoal, to: startDate) ?? startDate }
     var startBMI: Double { GainPlan.bmi(weight: startWeight, heightCm: heightCm) }
@@ -120,17 +129,36 @@ struct GainPlan: Codable, Equatable {
     }
 
     static func make(from answers: OnboardingAnswers, now: Date = .now) -> GainPlan {
-        let goal = Goal(rawValue: answers["goal"] ?? "") ?? .both
+        let chosen = Goal(rawValue: answers["goal"] ?? "") ?? .both
         let sex = Sex(rawValue: answers["sex"] ?? "") ?? .other
         let year = answers.int("birthYear") ?? Calendar.current.component(.year, from: now) - 25
         let age = max(18, AgeGate.age(birthYear: year, now: now))
         let height = answers.double("height") ?? 175
         let weight = answers.double("weight") ?? 70
-        var target = answers.double("target") ?? weight + 5
-        if target <= weight { target = weight + 3 }
-        // Ziel nicht über BMI 27 hinaus planen: Zunehmen soll gesund bleiben.
-        let maxTarget = 27 * pow(height / 100, 2)
-        target = min(target, max(maxTarget, weight + 1))
+        let bmi = GainPlan.bmi(weight: weight, heightCm: height)
+        let ed = answers["edHistory"] == "yes" || answers["edHistory"] == "skip"
+        // Abnehmen nur ohne Schutzfall und nur, wenn das Ziel über BMI 18,5 bleiben kann; sonst halten (V3).
+        var goal: Goal = chosen
+        if goal == .lose, !LoseRules.allowed(weight: weight, heightCm: height, lowBMI: bmi < 17.5, edCaution: ed, age: age,
+                                             healthFlag: answers["loseHealth"] == LoseHealthCheck.applies) {
+            goal = .maintain
+        }
+        var target: Double
+        switch goal {
+        case .maintain:
+            target = weight
+        case .lose:
+            target = LoseRules.clampTarget(answers.double("target") ?? weight - 5, weight: weight, heightCm: height)
+        default:
+            target = answers.double("target") ?? weight + 5
+            if target <= weight { target = weight + 3 }
+            // Ziel nicht über BMI 27 hinaus planen: Zunehmen soll gesund bleiben.
+            let maxTarget = 27 * pow(height / 100, 2)
+            target = min(target, max(maxTarget, weight + 1))
+        }
+        // Paket P9 (G-A12): Eingabe zentral prüfen (nie unter BMI 18,5, im Schutzfall nie unter dem aktuellen Gewicht).
+        target = TargetWeightGuard.check(target, heightCm: height, currentKg: weight,
+                                         protected: bmi < EffectProtection.protectionBelowBMI || ed).kg
 
         let activity: Double
         switch answers["activity"] {
@@ -148,6 +176,12 @@ struct GainPlan: Codable, Equatable {
         case .muscle: baseSurplus = 300; baseWeekly = 0.25
         case .gain: baseSurplus = 450; baseWeekly = 0.4
         case .both: baseSurplus = 375; baseWeekly = 0.3
+        // Halten: kein Überschuss; das Tempo bleibt für einen späteren Aufbau gespeichert.
+        case .maintain: baseSurplus = 0; baseWeekly = 0.25
+        // Abnehmen: Abstand unter dem Erhalt fürs Tempo (gedeckelt), Untergrenze unten.
+        case .lose:
+            let pace: Double = min(LoseRules.defaultPace, LoseRules.maxPace(weight: weight, heightCm: height))
+            baseSurplus = -LoseRules.deficit(pace: pace); baseWeekly = pace
         }
         // Trainingserfahrung (Nr. 7): ändert sichtbar Eiweiß je kg und, beim Muskelaufbau, Überschuss und Tempo.
         let experience: TrainingExperience? = TrainingExperience(rawValue: answers["trainingExperience"] ?? "")
@@ -155,12 +189,17 @@ struct GainPlan: Codable, Equatable {
         let surplus: Double = baseSurplus + effect.surplusDelta
         let weekly: Double = ((baseWeekly + effect.paceDelta) * 100).rounded() / 100
         let maintenance = bmr(sex: sex, weight: weight, heightCm: height, age: age) * factor
-        let kcal = ((maintenance + surplus) / 10).rounded() * 10
-        let protein = (weight * effect.proteinPerKg).rounded()
+        var kcal = ((maintenance + surplus) / 10).rounded() * 10
+        if goal == .lose {
+            // Nie unter Grundumsatz × 1,2 (Standard-Untergrenze) und nie unter dem Programm-Minimum.
+            let floor: Double = (bmr(sex: sex, weight: weight, heightCm: height, age: age) * KcalFloor.standard.factor / 10).rounded() * 10
+            kcal = max(kcal, floor, LoseRules.absoluteFloor(sex), ProgramRules.kcalRange.lowerBound)
+        }
+        // Beim Abnehmen zählt Eiweiß je kg höchstens bis zum Gewicht bei BMI 25 (sonst unrealistisch hoch bei viel Gewicht).
+        let proteinKg: Double = goal == .lose ? min(weight, 25 * pow(height / 100, 2)) : weight
+        let protein = (proteinKg * effect.proteinPerKg).rounded()
         let fat = (kcal * 0.28 / 9).rounded()
         let carbs = max(((kcal - protein * 4 - fat * 9) / 4).rounded(), 0)
-        let bmi = GainPlan.bmi(weight: weight, heightCm: height)
-        let ed = answers["edHistory"] == "yes" || answers["edHistory"] == "skip"
 
         var plan = GainPlan(
             goal: goal, sex: sex, age: age, heightCm: height, startWeight: weight, targetWeight: target,
@@ -169,6 +208,17 @@ struct GainPlan: Codable, Equatable {
             appetite: answers["appetite"]
         )
         plan.trainingExperience = experience?.rawValue
+        switch goal {
+        case .maintain:
+            plan.currentPhase = .maintain
+            plan.phaseSince = now
+            plan.maintainStartKcal = kcal
+        case .lose:
+            plan.currentPhase = .lose
+            plan.phaseSince = now
+        default:
+            break
+        }
         return plan
     }
 }
@@ -205,11 +255,19 @@ final class PlanStore {
 
     /// Nach dem Einlesen einer Sicherung (G-28): Plan neu aus der Ablage lesen. Kein Eintrag im Zielverlauf, der
     /// Verlauf kommt mit der Sicherung.
-    func reloadFromStorage() {
+    /// Paket P9 (G-A12): Das Zielgewicht aus der Sicherung wird zentral geprüft (`currentKg`: letzte eingelesene Wiegung,
+    /// sonst das Startgewicht).
+    func reloadFromStorage(currentKg: Double? = nil) {
         ready = false
         let loaded: GainPlan? = UserDefaults.standard.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(GainPlan.self, from: $0) }
         // Auch eingelesene Einstellungen: im Schutzfall kein Definieren (V3).
-        plan = GoalModes.leavingDefineIfProtected(loaded)
+        var next: GainPlan? = GoalModes.leavingDefineIfProtected(loaded)
+        if let restored = next {
+            let checked = TargetWeightGuard.validated(restored, currentKg: currentKg)
+            if let reason = checked.reason { SafetyNotice.note(reason) }
+            next = checked.plan
+        }
+        plan = next
         previous = plan
         ready = true
     }
@@ -224,11 +282,23 @@ final class PlanStore {
 
     /// Wochen-Etappen auf dem Weg zum Zielgewicht.
     func milestones(currentWeight: Double) -> [(weight: Double, reached: Bool)] {
-        guard let plan, plan.totalGain > 0 else { return [] }
+        guard let plan else { return [] }
+        return plan.milestones(currentWeight: currentWeight)
+    }
+}
+
+extension GainPlan {
+    /// Etappen vom Start zum Zielgewicht (beim Abnehmen nach unten).
+    func milestones(currentWeight: Double) -> [(weight: Double, reached: Bool)] {
+        let plan: GainPlan = self
+        guard plan.totalGain > 0 else { return [] }
         let count = plan.totalGain >= 6 ? 4 : plan.totalGain >= 3 ? 3 : 2
+        // Beim Abnehmen führen die Etappen nach unten.
+        let sign: Double = plan.isLosing ? -1 : 1
         return (1...count).map { index in
-            let weight = plan.startWeight + plan.totalGain * Double(index) / Double(count)
-            return (weight: (weight * 10).rounded() / 10, reached: currentWeight >= weight - 0.05)
+            let weight = plan.startWeight + sign * plan.totalGain * Double(index) / Double(count)
+            let reached: Bool = plan.isLosing ? currentWeight <= weight + 0.05 : currentWeight >= weight - 0.05
+            return (weight: (weight * 10).rounded() / 10, reached: reached)
         }
     }
 }

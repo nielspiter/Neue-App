@@ -7,10 +7,18 @@ enum AppRecipe {
 
     /// Ruhig im Apple-Stil (Messlatte 3.2 Nr. 31): grauer Grund wie in den iOS-Einstellungen, gefüllte Karten ohne Schatten,
     /// eine einzige Akzentfarbe (Violett als Wiedererkennung), kein lauter Verlauf.
-    static let theme = Theme(
+    /// Strenge Gestaltung des Leitfadens (`system = .premium`, docs/design/PREMIUM_LEITFADEN.md): Haupttaste vollflächig
+    /// mit Radius 12 und ohne Federn, Nebentasten neutral statt hell-violett. Damit bleiben drei Radien (16, 12, 8).
+    static let theme: Theme = {
+        var theme = baseTheme
+        theme.system = .premium
+        return theme
+    }()
+
+    private static let baseTheme = Theme(
         accent: Color(hex: 0x5B3DF5),
         accentSecondary: Color(hex: 0x7B63F7),
-        onAccent: .white,
+        onAccent: Color.onAccentText,
         fontDesign: .default,
         cornerRadius: 16,
         scanSymbol: "camera.fill",
@@ -40,7 +48,11 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "wiederwert.premium.yearly",
             monthlyID: "wiederwert.premium.monthly",
-            trialDays: 7
+            trialDays: 7,
+            // Nur Beispielpreise für Bildschirmfotos aus dem Simulator (eine Preisquelle: STORE.md „Abo-Angaben“, Annahme bis
+            // App Store Connect). Käufer sehen immer Preis, Testzeit und Abbuchung aus dem geladenen Apple-Angebot.
+            sampleYearlyPrice: 30.99,
+            sampleMonthlyPrice: 4.99
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/wiederwert/privacy.html")!,
@@ -49,14 +61,44 @@ enum AppRecipe {
         ),
         minimumAge: nil,
         showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: false
+        showsMedicalDisclaimer: false,
+        // Eigene Wortlaute für Kern-Texte (Astra 4, Nr. 8 und 9): Wiederwert zählt Teile, nicht „Analysen“, und trennt
+        // die drei Gratis-Teile ohne Abo klar von den Testtagen mit Abo. Platzhalter wie im Kern.
+        texts: [
+            "settings.freeLeft": T("core.settings.freeLeft"),
+            "settings.freeLeft.banner": T("core.settings.freeLeft.banner"),
+            "capture.freeLeft": T("core.capture.freeLeft"),
+            "paywall.calm.charge": T("core.paywall.calm.charge"),
+            "paywall.calm.free": T("core.paywall.calm.free"),
+            "onboarding.price": T("core.onboarding.price"),
+            "onboarding.price.trial": T("core.onboarding.price.trial"),
+            "onboarding.price.free": T("core.onboarding.price.free"),
+            // Datenzusage (B-3): vor der Auswertung steht, was an wen geht; der Bestand bleibt auf dem iPhone.
+            // Platzhalter wie im Kern (%@ = Name des KI-Dienstes).
+            "consent.title": T("core.consent.title"),
+            "consent.what.title": T("core.consent.what.title"),
+            "consent.what.lead": T("core.consent.what.lead"),
+            "consent.who.title": T("core.consent.who.title"),
+            "consent.who.lead": T("core.consent.who.lead"),
+            "consent.stays.title": T("core.consent.stays.title"),
+            "consent.stays.lead": T("core.consent.stays.lead"),
+            "consent.details.text": T("core.consent.details.text"),
+            "consent.fine": T("core.consent.fine"),
+            "settings.privacy.title": T("core.settings.privacy.title"),
+            "settings.privacy.body": T("core.settings.privacy.body"),
+            // W-14: Scheitert die Auswertung, sagt die Fehlerseite in den Worten der App, dass nichts zählt und nichts abgelegt ist.
+            "failure.notCounted": T("core.failure.notCounted"),
+            "common.retry": T("core.common.retry")
+        ]
     )
 
     static let paywall = PaywallContent(
         headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
+        // Ehrlich (faire Obergrenze, `FairCap`): mit Abo bis zu 25 Teile am Tag, nicht „beliebig viele“.
+        subheadline: T("paywall.sub", FairCap.subscriptionDaily, FairCap.subscriptionMonthly),
         benefits: [
-            PaywallBenefit(systemImage: "tag.fill", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
+            PaywallBenefit(systemImage: "tag.fill", text: T("paywall.b.scans"), freeValue: "3×",
+                           premiumValue: T("paywall.b.scans.cap", FairCap.subscriptionDaily)),
             PaywallBenefit(systemImage: "chart.bar.fill", text: T("paywall.b.markets"), freeValue: "✓"),
             PaywallBenefit(systemImage: "text.badge.checkmark", text: T("paywall.b.listing"), freeValue: "✓"),
             PaywallBenefit(systemImage: "shippingbox.fill", text: T("paywall.b.plan"), freeValue: "✓")
@@ -75,6 +117,8 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.label"), hint: T("scan.extra.label.hint")),
                 ExtraShot(title: T("scan.extra.flaw"), hint: T("scan.extra.flaw.hint"))
             ],
+            // Datenzusage (B-3): Die eBay-Suche ist ein eigener Vorgang und steht getrennt auf der Zustimmungs-Seite.
+            consentNote: T("consent.note.ebay"),
             // Ein Fingertipp weniger: gleich nach dem Foto auswerten (Zusatzfotos bleiben vor dem Auslösen möglich).
             autoAnalyzeAfterFirstShot: true,
             context: {
@@ -113,19 +157,19 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                // Echtes Beispiel statt Symbol und Häkchenliste (Astra-Urteil 2): ein Teil, was die App daraus macht.
+                // Echter Mustertext statt erklärender Zeilen (Astra 4, Nr. 8): Titel und erster Satz des Inserats, das die App
+                // aus dem Beispielfoto macht (Resources/DemoItem.json), darunter „Für Vinted vorbereitet“.
                 kind: .showcase(imageName: "demo-photo", lines: [
-                    ShowcaseLine(T("q.welcome.ex1"), detail: T("q.welcome.ex1.d"), systemImage: "tag.fill"),
-                    ShowcaseLine(T("q.welcome.ex2"), detail: T("q.welcome.ex2.d"), systemImage: "eurosign.circle.fill"),
-                    ShowcaseLine(T("q.welcome.ex3"), detail: T("q.welcome.ex3.d"), systemImage: "square.and.arrow.up.fill")
+                    ShowcaseLine(T("q.welcome.ex1"), detail: T("q.welcome.ex1.d"), systemImage: "text.alignleft"),
+                    ShowcaseLine(T("q.welcome.ex2"), detail: T("q.welcome.ex2.d"), systemImage: "square.and.arrow.up.fill")
                 ], footnote: T("q.welcome.b3"))
             ),
             OnboardingQuestion(
                 id: "markets", title: T("q.markets.title"), subtitle: T("q.markets.sub"),
                 kind: .multiChoice([
                     OnboardingOption("vinted", title: "Vinted", systemImage: "tshirt.fill"),
-                    OnboardingOption("kleinanzeigen", title: "Kleinanzeigen", systemImage: "mappin.and.ellipse"),
-                    OnboardingOption("ebay", title: "eBay", systemImage: "hammer.fill"),
+                    OnboardingOption("kleinanzeigen", title: "Kleinanzeigen", systemImage: "bubble.left.and.bubble.right.fill"),
+                    OnboardingOption("ebay", title: "eBay", systemImage: "shippingbox.fill"),
                     OnboardingOption("none", title: T("q.markets.none"), systemImage: "sparkles", isExclusive: true)
                 ]),
                 isSkippable: true

@@ -13,15 +13,19 @@ struct MeasuresCard: View {
     @State private var showSheet = false
 
     private var tracked: [MeasureChange.Part] { BodyMath.decodeTracked(trackedRaw) }
-    private var showsChanges: Bool { Protection.showsBodyChanges(plan: planStore.plan) }
+    // Paket P9 (G-A13): in jedem Schutzfall keine Veränderung, keine Kurve, kein Vergleich als Erfolg.
+    private var showsChanges: Bool { Protection.showsMeasureProgress(plan: planStore.plan) }
 
     var body: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 12) {
-                BodyCardHeader(title: T("measure.title"), systemImage: "ruler", purpose: T("bodyx.measure.purpose"),
+                // Paket P9 (G-A13): im Schutzfall keine Aufforderung zum Messen, nur ein neutraler Satz.
+                BodyCardHeader(title: T("measure.title"), systemImage: "ruler",
+                               purpose: Protection.promptsMeasuring(plan: planStore.plan) ? T("bodyx.measure.purpose") : T("p9.measure.purpose"),
                                trailing: measures.last?.date.formatted(date: .abbreviated, time: .omitted))
                 if measures.isEmpty {
-                    Text(T("measure.empty")).font(.subheadline).foregroundStyle(.secondary)
+                    Text(Protection.promptsMeasuring(plan: planStore.plan) ? T("measure.empty") : T("p9.measure.empty"))
+                        .font(.subheadline).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
@@ -56,7 +60,7 @@ struct MeasuresCard: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
-                .tint(theme.accent)
+                .tint(Color.primary)
             }
         }
         .sheet(isPresented: $showSheet) {
@@ -102,7 +106,8 @@ struct MeasureDetailView: View {
     @State private var toDay: Date?
 
     private var series: [(date: Date, cm: Double)] { BodyMath.series(measures.map { (date: $0.date, cm: $0.value(part)) }) }
-    private var showsChanges: Bool { Protection.showsBodyChanges(plan: planStore.plan) }
+    // Paket P9 (G-A13): in jedem Schutzfall keine Veränderung, keine Kurve, kein Vergleich als Erfolg.
+    private var showsChanges: Bool { Protection.showsMeasureProgress(plan: planStore.plan) }
 
     var body: some View {
         let points = series
@@ -119,14 +124,16 @@ struct MeasureDetailView: View {
                         Chart {
                             ForEach(Array(points.enumerated()), id: \.offset) { _, p in
                                 LineMark(x: .value("Tag", p.date), y: .value(Units.lengthSymbol, Units.displayLength(p.cm)))
-                                    .foregroundStyle(theme.accent)
+                                    .foregroundStyle(GPData.weight)
                                     .interpolationMethod(.monotone)
                                 PointMark(x: .value("Tag", p.date), y: .value(Units.lengthSymbol, Units.displayLength(p.cm)))
-                                    .foregroundStyle(theme.accent)
+                                    .foregroundStyle(GPData.weight)
                                     .symbolSize(24)
                             }
                         }
                         .chartYScale(domain: .automatic(includesZero: false))
+                        // Paket P5 (Nr. 28): verschieben und zoomen.
+                        .chartZoomPan(start: points.first?.date ?? .now, end: points.last?.date ?? .now)
                         .frame(height: 180)
                         .padding(.vertical, 6)
                     } header: {
@@ -196,30 +203,41 @@ struct TrackedMeasuresView: View {
     var body: some View {
         let chosen = Set(BodyMath.decodeTracked(trackedRaw))
         List {
-            Section {
-                ForEach(MeasureChange.Part.allCases) { part in
-                    Toggle(isOn: Binding(
-                        get: { chosen.contains(part) },
-                        set: { on in
-                            var next = chosen
-                            if on { next.insert(part) } else { next.remove(part) }
-                            // Mindestens eine Stelle bleibt gewählt.
-                            if !next.isEmpty { trackedRaw = BodyMath.encodeTracked(next) }
-                        }
-                    )) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(part.title)
-                            Text(part.howTo).font(.caption).foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+            // Paket P6 (Nr. 32): 24 Stellen, nach Gruppe von oben nach unten.
+            ForEach(MeasureGroup.allCases) { group in
+                Section {
+                    ForEach(group.parts) { part in
+                        toggle(part, chosen: chosen)
+                    }
+                } header: {
+                    Text(group.title)
+                } footer: {
+                    if group == MeasureGroup.allCases.last {
+                        Text(T("bodyx.measure.choose.footer"))
                     }
                 }
-            } footer: {
-                Text(T("bodyx.measure.choose.footer"))
             }
         }
         .navigationTitle(T("bodyx.measure.choose"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func toggle(_ part: MeasureChange.Part, chosen: Set<MeasureChange.Part>) -> some View {
+        Toggle(isOn: Binding(
+            get: { chosen.contains(part) },
+            set: { on in
+                var next = chosen
+                if on { next.insert(part) } else { next.remove(part) }
+                // Mindestens eine Stelle bleibt gewählt.
+                if !next.isEmpty { trackedRaw = BodyMath.encodeTracked(next) }
+            }
+        )) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(part.title)
+                Text(part.howTo).font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 }
 
@@ -258,7 +276,17 @@ struct MeasureEntrySheet: View {
                 }
                 Section {
                     Toggle(T("bodyx.measure.showAll"), isOn: $showAll.animation())
-                    if showAll { ForEach(others) { row($0) } }
+                }
+                // Paket P6 (Nr. 32): weitere Stellen nach Gruppe.
+                if showAll {
+                    ForEach(MeasureGroup.allCases) { group in
+                        let parts: [MeasureChange.Part] = others.filter { $0.group == group }
+                        if !parts.isEmpty {
+                            Section(group.title) {
+                                ForEach(parts) { row($0) }
+                            }
+                        }
+                    }
                 }
             }
             .navigationTitle(T("measure.add"))

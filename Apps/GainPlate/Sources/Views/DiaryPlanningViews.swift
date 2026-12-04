@@ -13,7 +13,7 @@ struct SelectionMark: View {
     var body: some View {
         Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
             .font(.title3)
-            .foregroundStyle(isOn ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.6)))
+            .foregroundStyle(isOn ? AnyShapeStyle(Color.primary) : AnyShapeStyle(Color.secondary.opacity(0.6)))
             .frame(width: 28, height: 36)
             .accessibilityHidden(true)
     }
@@ -35,7 +35,7 @@ struct PlannedBlock: View {
                 if item.id != items.last?.id { Divider() }
             }
             Text(T("plan3.block.hint"))
-                .font(.caption)
+                .font(GPText.caption.font)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -62,7 +62,7 @@ struct PlannedEntryRow: View {
             if showThumbs { MealThumb(data: item.photo, size: 36).opacity(0.7) }
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.name)
-                    .font(.subheadline)
+                    .font(GPText.body.font)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
@@ -73,10 +73,10 @@ struct PlannedEntryRow: View {
                         .padding(.vertical, 1)
                         .overlay(Capsule().strokeBorder(Color.secondary.opacity(0.4), lineWidth: 0.5))
                 }
-                .font(.caption)
+                .font(GPText.caption.font)
                 .foregroundStyle(.secondary)
                 Text(preview.kcalText)
-                    .font(.caption.monospacedDigit())
+                    .font(GPText.caption.font.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -85,10 +85,10 @@ struct PlannedEntryRow: View {
                     onConfirm(item)
                 } label: {
                     Label(T("plan3.confirm"), systemImage: "checkmark")
-                        .font(.caption.weight(.semibold))
+                        .font(GPText.caption.font)
                 }
                 .buttonStyle(.bordered)
-                .tint(theme.accent)
+                .tint(Color.primary)
                 .controlSize(.small)
                 .accessibilityLabel(T("plan3.confirm.a11y", item.name))
             }
@@ -130,7 +130,7 @@ struct DiarySelectionBar: View {
     var body: some View {
         HStack(spacing: 10) {
             Text(T("plan3.selected", count))
-                .font(.subheadline.weight(.semibold))
+                .font(GPText.section.font)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -143,23 +143,23 @@ struct DiarySelectionBar: View {
             if let onMove {
                 Button(action: onMove) {
                     Label(T("g27.move.short"), systemImage: "calendar.badge.clock")
-                        .font(.subheadline.weight(.semibold))
+                        .font(GPText.section.font)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.bordered).tint(Color.primary)
                 .disabled(count == 0)
                 .accessibilityLabel(T("g27.move.many"))
             }
             Button(action: onCopy) {
                 Label(T("plan3.copy"), systemImage: "doc.on.doc")
-                    .font(.subheadline.weight(.semibold))
+                    .font(GPText.section.font)
             }
             .buttonStyle(.borderedProminent)
             .tint(theme.accent)
             .disabled(count == 0)
             Button(T("plan3.done"), action: onDone)
-                .font(.subheadline)
+                .font(GPText.body.font)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
@@ -179,16 +179,16 @@ struct DiaryClipboardBar: View {
                 .foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 1) {
                 Text(T("plan3.clip.title"))
-                    .font(.caption)
+                    .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                 Text(label)
-                    .font(.subheadline.weight(.semibold))
+                    .font(GPText.section.font)
                     .lineLimit(1)
             }
             Spacer()
             Button(T("plan3.paste"), action: onPaste)
-                .buttonStyle(.bordered)
-                .font(.subheadline.weight(.semibold))
+                .buttonStyle(.bordered).tint(Color.primary)
+                .font(GPText.section.font)
             Button(action: onClear) {
                 Image(systemName: "xmark").frame(width: 36, height: 36)
             }
@@ -296,9 +296,9 @@ struct RepeatTodaySheet: View {
                     HStack(spacing: 12) {
                         MealThumb(data: meal.photo, size: 44)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(meal.name).font(.headline)
+                            Text(meal.name).font(GPText.section.font)
                             Text(T("plan3.repeat.last", meal.date.formatted(.dateTime.weekday(.abbreviated).day().month().hour().minute())))
-                                .font(.caption)
+                                .font(GPText.caption.font)
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -313,12 +313,9 @@ struct RepeatTodaySheet: View {
                                 withAnimation(.snappy) { factor = value }
                             } label: {
                                 Text(PortionScale.label(value))
-                                    .font(.subheadline.weight(.semibold).monospacedDigit())
+                                    .font(GPText.section.font.monospacedDigit())
                                     .frame(maxWidth: .infinity, minHeight: 44)
-                                    .background(
-                                        Capsule().fill(factor == value ? theme.accent.opacity(0.18) : Color.secondary.opacity(0.1))
-                                    )
-                                    .overlay(Capsule().strokeBorder(factor == value ? theme.accent : Color.clear, lineWidth: 1))
+                                    .gpChoice(factor == value)
                             }
                             .buttonStyle(.plain)
                             .accessibilityAddTraits(factor == value ? .isSelected : [])
@@ -426,7 +423,7 @@ struct DayNoteLine: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
-            .font(.footnote)
+            .font(GPText.caption.font)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("plan3.note.a11y", text))
@@ -445,19 +442,19 @@ struct FutureDayBar: View {
                 Image(systemName: "calendar.badge.clock")
                     .foregroundStyle(.secondary)
                 Text(T("plan3.future.title"))
-                    .font(.subheadline.weight(.semibold))
+                    .font(GPText.section.font)
                 Spacer()
                 Button(action: onPlan) {
                     Label(T("plan3.future.add"), systemImage: "plus")
-                        .font(.subheadline.weight(.semibold))
+                        .font(GPText.section.font)
                 }
                 .buttonStyle(.bordered)
-                .tint(theme.accent)
+                .tint(Color.primary)
             }
             if !tipSeen {
                 HStack(alignment: .top, spacing: 8) {
                     Text(T("plan3.future.tip"))
-                        .font(.caption)
+                        .font(GPText.caption.font)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
@@ -488,7 +485,7 @@ struct DiaryTipCard: View {
                     Text(T("plan3.tip.title"))
                         .font(.footnote.weight(.semibold))
                     Text(T("plan3.tip.body"))
-                        .font(.caption)
+                        .font(GPText.caption.font)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -548,20 +545,20 @@ struct DiaryLayoutSettings: View {
                     .overlay(Image(systemName: "fork.knife").font(.caption).foregroundStyle(.secondary))
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(T("plan3.layout.sample")).font(.subheadline.weight(.semibold))
-                Text(T("plan3.layout.sampleTime")).font(.caption).foregroundStyle(.secondary)
+                Text(T("plan3.layout.sample")).font(GPText.section.font)
+                Text(T("plan3.layout.sampleTime")).font(GPText.caption.font).foregroundStyle(.secondary)
                 if showOrigin {
                     Label(T("origin.short.package"), systemImage: "barcode")
-                        .font(.caption)
+                        .font(GPText.caption.font)
                         .foregroundStyle(.secondary)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 2) {
-                Text(Units.energyText(260)).font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
+                Text(Units.energyText(260)).font(GPText.body.font).foregroundStyle(.secondary).monospacedDigit()
                 if showProtein {
                     Text("24 g \(T("macro.proteinShort"))")
-                        .font(.caption.weight(.semibold))
+                        .font(GPText.caption.font)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
                 }

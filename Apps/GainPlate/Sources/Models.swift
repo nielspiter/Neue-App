@@ -155,8 +155,13 @@ extension Meal {
     var originText: String {
         if confirmed { return T("origin.confirmed") }
         switch origin {
-        case .photo: return T("origin.photo", Confidence(confidence).title)
-        case .text: return T("origin.text", Confidence(confidence).title)
+        // Ohne Sicherheitsstufe (Prüfer 2.12.2026): nur „Sehr grobe Schätzung“ steht dabei, wenn sie zutrifft.
+        case .photo:
+            if let note = estimateLevelNote { return T("origin.photo", note) }
+            return T("gp2.origin.photo")
+        case .text:
+            if let note = estimateLevelNote { return T("origin.text", note) }
+            return T("gp2.origin.text")
         case .package: return T("origin.package")
         case .list: return T("origin.list")
         case .own: return T("origin.own")
@@ -203,8 +208,21 @@ extension Meal {
         let kcal = kcalOrigin
         let protein = proteinOrigin
         guard kcal == protein else { return T("origin.short.split", kcal.short, protein.short) }
-        if isEstimate { return T("origin.short.withLevel", kcal.short, Confidence(confidence).title) }
+        if isEstimate, let note = estimateLevelNote { return T("origin.short.withLevel", kcal.short, note) }
         return kcal.short
+    }
+
+    /// Zusatz zur Herkunft einer Schätzung: nur „Sehr grobe Schätzung“ bei niedriger Stufe, sonst nichts. „Recht
+    /// sicher“ und „Mittel sicher“ stehen an reinen Schätzungen nicht mehr (Prüfer 2.12.2026, Punkt 1).
+    var estimateLevelNote: String? {
+        guard isEstimate else { return nil }
+        return ApproxDisplay.levelNote(Confidence(confidence))
+    }
+
+    /// Eiweiß einer Schätzung ist sehr grob, die Kalorien aber nicht: eigene Zeile in der Einzelansicht.
+    var proteinVeryRoughAlone: Bool {
+        guard isEstimate, proteinIsEstimate else { return false }
+        return ApproxDisplay.isVeryRough(proteinLevel) && !ApproxDisplay.isVeryRough(Confidence(confidence))
     }
 
     var originSymbol: String {
@@ -451,6 +469,14 @@ final class BodyMeasure {
     var thighRight: Double = 0
     var calfLeft: Double = 0
     var calfRight: Double = 0
+    // Paket P6 (Nr. 32): sieben weitere Stellen (zusammen 24, wie MacroFactor), mit 0 vorbelegt wie oben.
+    var underChest: Double = 0
+    var upperArmLeftFlexed: Double = 0
+    var upperArmRightFlexed: Double = 0
+    var upperAbdomen: Double = 0
+    var lowerAbdomen: Double = 0
+    var ankleLeft: Double = 0
+    var ankleRight: Double = 0
 
     init(date: Date = .now, arm: Double = 0, chest: Double = 0, waist: Double = 0, thigh: Double = 0) {
         self.date = date
@@ -480,6 +506,13 @@ final class BodyMeasure {
         case .thighRight: return thighRight
         case .calfLeft: return calfLeft
         case .calfRight: return calfRight
+        case .underChest: return underChest
+        case .upperArmLeftFlexed: return upperArmLeftFlexed
+        case .upperArmRightFlexed: return upperArmRightFlexed
+        case .upperAbdomen: return upperAbdomen
+        case .lowerAbdomen: return lowerAbdomen
+        case .ankleLeft: return ankleLeft
+        case .ankleRight: return ankleRight
         }
     }
 
@@ -502,16 +535,26 @@ final class BodyMeasure {
         case .thighRight: thighRight = cm
         case .calfLeft: calfLeft = cm
         case .calfRight: calfRight = cm
+        case .underChest: underChest = cm
+        case .upperArmLeftFlexed: upperArmLeftFlexed = cm
+        case .upperArmRightFlexed: upperArmRightFlexed = cm
+        case .upperAbdomen: upperAbdomen = cm
+        case .lowerAbdomen: lowerAbdomen = cm
+        case .ankleLeft: ankleLeft = cm
+        case .ankleRight: ankleRight = cm
         }
     }
 }
 
 /// Veränderung eines Maßes zwischen zwei Messungen, auf 0,5 cm gerundet. Nil, wenn eines fehlt.
 enum MeasureChange {
-    /// Alle Messstellen, von oben nach unten. Rohwerte sind fest (gespeichert in der Auswahl „verfolgte Maße“).
+    /// Alle Messstellen, von oben nach unten und nach Gruppe (`BodyData.swift`). Rohwerte sind fest (gespeichert in der
+    /// Auswahl „verfolgte Maße“); Paket P6 (Nr. 32) hat sieben Stellen eingereiht, zusammen 24.
     enum Part: String, CaseIterable, Identifiable {
-        case neck, shoulders, chest, arm, upperArmLeft, upperArmRight, forearmLeft, forearmRight, wrist,
-             waist, abdomen, hips, thigh, thighLeft, thighRight, calfLeft, calfRight
+        case neck, shoulders, chest, underChest,
+             arm, upperArmLeft, upperArmLeftFlexed, upperArmRight, upperArmRightFlexed, forearmLeft, forearmRight, wrist,
+             upperAbdomen, waist, abdomen, lowerAbdomen, hips,
+             thigh, thighLeft, thighRight, calfLeft, calfRight, ankleLeft, ankleRight
 
         var id: String { rawValue }
     }

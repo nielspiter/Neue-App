@@ -24,6 +24,14 @@ struct FoodProduct: Identifiable, Equatable, Hashable {
     /// Weitere Nährwerte, die Open Food Facts für genau dieses Produkt hat (Ballaststoffe, Zucker, Salz, Vitamine …),
     /// je 100 g. Nur Werte aus der Datenbank; was fehlt, fehlt und wird nie geschätzt.
     var extras: [FoodNutrient] = []
+    /// Werte der Datenbank [kcal, Eiweiß, Kohlenhydrate, Fett] je 100, wenn der Nutzer sie auf diesem iPhone berichtigt
+    /// hat (`ProductCorrections`); sonst nil.
+    var databaseValues: [Double]? = nil
+    /// Paket P2: Nutri-Score laut Open Food Facts („A“ bis „E“), nur wenn die Datenbank ihn nennt; sonst nil.
+    var nutriScore: String? = nil
+
+    /// Werte „von dir berichtigt“ (nur auf diesem iPhone gespeichert).
+    var isUserCorrected: Bool { databaseValues != nil }
 
     struct Amount: Equatable {
         let kcal: Double
@@ -69,7 +77,7 @@ struct FoodProduct: Identifiable, Equatable, Hashable {
         let a = self.amount(grams: amount)
         let meal = Meal(date: date, name: "\(name) (\(amountText(amount)))", kcal: a.kcal, protein: a.protein,
                         carbs: a.carbs, fat: a.fat, confidence: "high", items: [item(amount: amount)],
-                        origin: isFromLabel ? .label : .package)
+                        origin: isFromLabel ? .label : (isBasicFood ? .list : .package))
         // Weitere Nährwerte aus der Datenbank, auf die gegessene Menge umgerechnet (Nährstoff-Übersicht).
         meal.micros = micros(amount: amount)
         return meal
@@ -77,7 +85,7 @@ struct FoodProduct: Identifiable, Equatable, Hashable {
 }
 
 enum OpenFoodFacts {
-    static let fields = "code,product_name,product_name_de,product_name_en,brands,nutriments,serving_size,serving_quantity,quantity"
+    static let fields = "code,product_name,product_name_de,product_name_en,brands,nutriments,serving_size,serving_quantity,quantity,nutriscore_grade"
     /// Open Food Facts bittet um eine eigene Kennung je App (ohne persönliche Angaben).
     static let userAgent = "GainPlate/1.0 (iOS)"
 
@@ -194,7 +202,8 @@ enum OpenFoodFacts {
             carbs100: num("carbohydrates_100g") ?? 0, fat100: num("fat_100g") ?? 0,
             servingGrams: servingGrams(p["serving_size"] as? String, quantity: quantity),
             unit: unit(servingSize: p["serving_size"] as? String, quantity: p["quantity"] as? String),
-            extras: extraNutrients(n)
+            extras: extraNutrients(n),
+            nutriScore: nutriScore(p["nutriscore_grade"])
         )
     }
 

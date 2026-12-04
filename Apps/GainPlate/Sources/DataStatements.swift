@@ -15,6 +15,21 @@ enum GainPrivacy {
     static let keysWithSentence = ["kern.capture.private", "q.welcome.foot", "text.consent.short", "priv9.full"]
     /// Texte, die die lange Fassung und die eigenen Vorgänge wörtlich enthalten müssen.
     static let keysWithFull = ["help3.data.body"]
+    /// Gericht aus Link (Entscheidung 2.12.2026): Diese Texte nennen den Link als Weg nach außen (nur die Adresse).
+    static let keysNamingLink = ["own4.data.photo.d", "kern.consent.details", "rlink.footer"]
+    /// Berichtigte Strichcode-Werte (2.12.2026): Diese Texte sagen, dass die Berichtigung nur lokal gespeichert wird.
+    static let keysLocalCorrection = ["own4.data.search.d", "pcorr.footer"]
+    /// Tiefensensor (Test, 2.12.2026): Diese Texte sagen, dass nur ein kurzer Text zu Größe und Entfernung mitgeht und
+    /// die Tiefendaten auf dem iPhone bleiben.
+    static let keysNamingDepth = ["own4.data.photo.d", "kern.consent.details", "depth6.footer"]
+    /// KI-Dienste, die als Empfänger genannt werden (Datenblatt in APP.md). Kommt ein zweiter Dienst dazu (geplant:
+    /// Google Gemini für kleine Portionen, Entscheidung 2.12.2026), wird er hier und in den Texten unten ergänzt;
+    /// `AIRecipientTests` prüft, dass beide Sprachen genau diese Dienste nennen.
+    static let aiServices: [String] = ["OpenAI"]
+    /// Texte, die den KI-Dienst beim Namen nennen.
+    static let keysNamingAIService = ["text.consent.short"]
+    /// Namen, die nur stehen dürfen, wenn sie in `aiServices` stehen.
+    static let knownAIServices: [String] = ["OpenAI", "Google", "Gemini", "Anthropic", "Claude", "Mistral"]
 }
 
 extension NutrientTotal {

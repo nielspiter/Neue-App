@@ -226,9 +226,11 @@ final class ProtectionTests: XCTestCase {
         XCTAssertEqual(Protection.phaseWording(plan: both), .neutral)
 
         let after14Days = Calendar.current.date(byAdding: .day, value: 14, to: ed.startDate) ?? ed.startDate
-        XCTAssertEqual(Protection.phaseLabel(plan: ed, on: after14Days), T("phase.plan", 3))
+        // Schutzfall ohne Programmzähler (Gegenlesen Aufgaben-2): nur „Dein Plan“, keine Woche.
+        XCTAssertEqual(Protection.phaseLabel(plan: ed, on: after14Days), T("astra2.phase.plan"))
+        XCTAssertFalse(T("astra2.phase.plan").contains("3"))
         XCTAssertEqual(Protection.phaseLabel(plan: none, on: none.startDate), T("phase.bulk", 1))
-        XCTAssertNotEqual(T("phase.plan", 3), T("phase.bulk", 3))
+        XCTAssertNotEqual(T("astra2.phase.plan"), T("phase.bulk", 3))
         XCTAssertNil(Protection.phaseLabel(plan: nil, on: .now))
         let before = Calendar.current.date(byAdding: .day, value: -1, to: ed.startDate) ?? ed.startDate
         XCTAssertNil(Protection.phaseLabel(plan: ed, on: before))

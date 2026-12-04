@@ -1,0 +1,41 @@
+import SwiftUI
+import UIKit
+
+extension Color {
+    /// Dunkleres Orange nur für Text „noch offen“ (Design-Prüfung Punkt 7): Das System-Orange ist als kleine Schrift
+    /// auf Weiß zu schwach. Hell etwa 5,5:1 auf Weiß, dunkel ein helles Orange auf dunklem Grund. Symbole dürfen hell bleiben.
+    static let openText = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 1.0, green: 0.70, blue: 0.25, alpha: 1)
+            : UIColor(red: 0.66, green: 0.29, blue: 0.0, alpha: 1)
+    })
+
+    /// Zweittext (Leitfaden Frage 27): Das System-Grau `.secondary` hat hell nur etwa 3,4:1 auf Weiß und 3,3:1 auf dem grauen
+    /// Seitengrund. Hell ein dunkleres Grau (mindestens 4,5:1 auf Weiß und auf dem Seitengrund), dunkel das System-Grau,
+    /// das dort schon über 4,5:1 hat. Gerechnet in `docs/qualitaet/wiederwert-leitfaden-30-fragen.md`.
+    static let quietText = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor.secondaryLabel.resolvedColor(with: traits)
+            : UIColor(red: 0.40, green: 0.40, blue: 0.42, alpha: 1)
+    })
+
+    /// Grün als Text oder Zeichen („geschafft“, „günstig“): Das System-Grün hat hell nur 2,2:1 auf Weiß.
+    static let goodText = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.19, green: 0.82, blue: 0.35, alpha: 1)
+            : UIColor(red: 0.10, green: 0.41, blue: 0.18, alpha: 1)
+    })
+
+    /// Rot als Text („zu teuer“): Das System-Rot hat hell nur 3,6:1 auf Weiß.
+    static let badText = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 1.0, green: 0.42, blue: 0.38, alpha: 1)
+            : UIColor(red: 0.70, green: 0.15, blue: 0.12, alpha: 1)
+    })
+
+    /// Schrift auf der Akzentfarbe (Haupttaste). Hell Weiß; dunkel hellt der Kern den Akzent auf, dann ist Schwarz lesbar
+    /// (Weiß hätte dort nur etwa 3,1:1).
+    static let onAccentText = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark ? UIColor.black : UIColor.white
+    })
+}

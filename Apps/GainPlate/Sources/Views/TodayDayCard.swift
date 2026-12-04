@@ -28,8 +28,8 @@ struct TodayDayCard: View {
     private var remainingMode: Bool { allowsRemaining && showRemaining }
 
     var body: some View {
-        Card(padding: 16) {
-            VStack(alignment: .leading, spacing: 12) {
+        Card(padding: GPSpace.outer) {
+            VStack(alignment: .leading, spacing: GPSpace.row) {
                 headerRow
                 if display.showsNumbers {
                     dayContent
@@ -64,12 +64,11 @@ struct TodayDayCard: View {
 
     private var dayLabel: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("today.today").uppercased())
-                .font(.system(.footnote, weight: .heavy))
-                .tracking(0.8)
-                .foregroundStyle(.secondary)
+            // Keine Großbuchstaben als Schmuck (Leitfaden, Verbotsliste): Abschnitt und Datum als Zusatz.
+            Text(T("today.today"))
+                .font(GPText.section.font)
             Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                .font(.caption)
+                .font(GPText.caption.font)
                 .foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)
@@ -80,11 +79,11 @@ struct TodayDayCard: View {
     private var pills: some View {
         // Phase mit Woche seit Planstart; in Schutzfällen neutral „Dein Plan“ (Protection.phaseLabel).
         if let phase = Protection.phaseLabel(plan: plan, on: day) {
-            InfoPill(phase, systemImage: "calendar.badge.clock", tint: .secondary)
+            GPTag(text: phase, systemImage: "calendar.badge.clock")
                 .fixedSize()
         }
         if plan?.isTrainingDay(day) == true {
-            InfoPill(T("today.trainingDay"), systemImage: "dumbbell.fill", tint: .secondary)
+            GPTag(text: T("today.trainingDay"), systemImage: "dumbbell")
                 .fixedSize()
         }
     }
@@ -97,11 +96,11 @@ struct TodayDayCard: View {
         let title: String = count == 0 ? T("prot4.today.none") : (count == 1 ? T("prot4.today.one") : T("prot4.today.meals", count))
         return VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(theme.font(.title3, weight: .semibold))
+                .font(GPText.title.font)
                 .fixedSize(horizontal: false, vertical: true)
             // Schutzfall und „zahlenarm“ sichtbar getrennt (Urteil Aufgaben-1): zahlenarm sagt, wo man es ändert.
             Text(protection ? T("prot4.today.calm.d") : T("astra1.today.fewNumbers"))
-                .font(.caption)
+                .font(GPText.caption.font)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -117,29 +116,32 @@ struct TodayDayCard: View {
         let proteinEstimates = dayMeals.hasProteinEstimates
         let kcalSpan: (low: Double, high: Double)? = estimates ? dayMeals.kcalSpan : nil
         let proteinSpan: (low: Double, high: Double)? = proteinEstimates ? dayMeals.proteinSpan : nil
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 20) {
+        return VStack(alignment: .leading, spacing: GPSpace.row) {
+            HStack(spacing: GPSpace.section) {
                 ZStack {
-                    ProgressRing(progress: totals.kcal / max(targets.kcal, 1), lineWidth: 15)
+                    // Feste Nährwert-Farben (GPNutrient): außen kcal, innen Eiweiß; nie Orange.
+                    ProgressRing(progress: totals.kcal / max(targets.kcal, 1), lineWidth: 14,
+                                 color: GPNutrient.kcal.color)
                     ProgressRing(progress: totals.protein / max(targets.protein, 1), lineWidth: 8,
-                                 color: theme.accentSecondary.opacity(0.9))
+                                 color: GPNutrient.protein.color)
                         .padding(22)
+                    // Nur der freie Innenraum des Eiweiß-Rings (132 − 2 × (22 + 8) = 72 pt): nichts läuft über die Ringe.
                     ringCenter(totals: totals, estimates: estimates)
-                        .padding(.horizontal, 20)
-                        .minimumScaleFactor(0.6)
+                        .frame(width: 66, height: 66)
+                        .minimumScaleFactor(0.5)
                 }
                 .frame(width: 132, height: 132)
 
                 VStack(alignment: .leading, spacing: 10) {
-                    macroRow(T("macro.kcal"), value: totals.kcal, target: targets.kcal, unit: "", color: theme.accent,
+                    macroRow(T("macro.kcal"), value: totals.kcal, target: targets.kcal, unit: "", nutrient: .kcal,
                              approx: estimates, approxStep: 50, span: kcalSpan, remainingStep: estimates ? 100 : 50)
-                    macroRow(T("macro.protein"), value: totals.protein, target: targets.protein, unit: "g", color: theme.accentSecondary,
+                    macroRow(T("macro.protein"), value: totals.protein, target: targets.protein, unit: "g", nutrient: .protein,
                              approx: proteinEstimates, approxStep: 5, span: proteinSpan, remainingStep: proteinEstimates ? 5 : 1)
                     if let carbs = targets.carbs, let fat = targets.fat {
                         // Kohlenhydrate und Fett der Schätzungen: mit „≈“ und auf 5 g gerundet.
-                        macroRow(T("macro.carbs"), value: totals.carbs, target: carbs, unit: "g", color: .blue.opacity(0.7),
+                        macroRow(T("macro.carbs"), value: totals.carbs, target: carbs, unit: "g", nutrient: .carbs,
                                  approx: estimates, approxStep: 5, remainingStep: estimates ? 5 : 1)
-                        macroRow(T("macro.fat"), value: totals.fat, target: fat, unit: "g", color: .purple.opacity(0.7),
+                        macroRow(T("macro.fat"), value: totals.fat, target: fat, unit: "g", nutrient: .fat,
                                  approx: estimates, approxStep: 5, remainingStep: estimates ? 5 : 1)
                     }
                 }
@@ -148,12 +150,15 @@ struct TodayDayCard: View {
             // Solange Schätzungen drin sind, ein ruhiger Circa-Hinweis statt einer Spanne (Entscheidung Niels 2.12.2026).
             if estimates || proteinEstimates {
                 Label(T("one.today.note"), systemImage: "info.circle")
-                    .font(.caption)
+                    .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
+
+    /// Außerhalb des Aufbaus ist das Tagesziel ein Budget: „ausgeschöpft“ statt „erreicht“.
+    private var budgetMode: Bool { (plan?.currentPhase ?? .gain) != .gain }
 
     @ViewBuilder
     private func ringCenter(totals: Nutrients, estimates: Bool) -> some View {
@@ -163,36 +168,44 @@ struct TodayDayCard: View {
                                            step: estimates ? 100 : 50)
             switch rest {
             case .open(let value):
-                VStack(spacing: 0) {
-                    Text(estimates ? ApproxDisplay.kcalNumber(value) : value.whole)
-                        .font(theme.font(.title2, weight: .bold))
-                        .monospacedDigit()
-                        .contentTransition(.numericText())
-                    Text(T("dash.kcalOpen")).font(.caption).foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                }
+                ringNumber(value, estimates: estimates, caption: T("dash.kcalOpen"))
             case .likely:
-                doneCenter(icon: "checkmark.seal", text: T("dash.likely"))
+                // Halten, Definieren, Abnehmen: sachlich „ausgeschöpft“, kein Siegel, kein Lob, kein Vorwurf (Auflage 8).
+                budgetMode ? doneCenter(icon: "equal.circle", text: T("all1.dash.likelyFull"))
+                           : doneCenter(icon: "checkmark.seal", text: T("dash.likely"))
             case .reached:
-                doneCenter(icon: "checkmark.seal.fill", text: T("dash.reached"))
+                budgetMode ? doneCenter(icon: "equal.circle", text: T("all1.dash.full"))
+                           : doneCenter(icon: "checkmark.seal.fill", text: T("dash.reached"))
             }
         } else {
-            VStack(spacing: 0) {
-                // Ring zeigt, was gegessen ist; Schätzungen mit „ca.“, gerundet.
-                Text(estimates ? ApproxDisplay.kcalNumber(totals.kcal) : totals.kcal.whole)
-                    .font(theme.font(.title2, weight: .bold))
-                    .monospacedDigit()
-                    .contentTransition(.numericText())
-                Text(T("today.kcalOf", targets.kcal.whole)).font(.caption).foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+            // Ring zeigt, was gegessen ist; Schätzungen mit „ca.“, gerundet. Das Ziel steht in der Zeile daneben.
+            ringNumber(totals.kcal, estimates: estimates, caption: T("today.kcalEaten"))
+                .accessibilityLabel(T("today.kcalOf", targets.kcal.whole))
+        }
+    }
+
+    /// Zahl im Ring: „ca.“ klein darüber, die Zahl einzeilig, darunter ein kurzes Wort. Passt in den Innenraum.
+    private func ringNumber(_ value: Double, estimates: Bool, caption: String) -> some View {
+        let number: String = estimates ? ApproxDisplay.kcal(value).whole : value.whole
+        return VStack(spacing: 0) {
+            if estimates {
+                Text(T("one.ca.word")).font(GPText.caption.font).foregroundStyle(.secondary)
             }
+            Text(number)
+                .font(GPText.title.font)
+                .monospacedDigit()
+                .lineLimit(1)
+                .contentTransition(.numericText())
+            Text(caption).font(GPText.caption.font).foregroundStyle(.secondary)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
         }
     }
 
     private func doneCenter(icon: String, text: String) -> some View {
         VStack(spacing: 4) {
             Image(systemName: icon).font(.title2.weight(.semibold)).foregroundStyle(.secondary)
-            Text(text).font(.caption.weight(.semibold)).multilineTextAlignment(.center)
+            Text(text).font(GPText.caption.font).multilineTextAlignment(.center)
         }
     }
 
@@ -203,7 +216,7 @@ struct TodayDayCard: View {
 
     /// `approxStep`: Bei einer Schätzung auf so viele Einheiten gerundet (1 = nicht runden).
     /// `span`: Spanne der Schätzung; „erreicht“ erst, wenn auch das untere Ende reicht.
-    private func macroRow(_ title: String, value: Double, target: Double, unit: String, color: Color, approx: Bool = false,
+    private func macroRow(_ title: String, value: Double, target: Double, unit: String, nutrient: GPNutrient, approx: Bool = false,
                           approxStep: Double = 1, span: (low: Double, high: Double)? = nil, remainingStep: Double = 1) -> some View {
         let shown = approx && approxStep > 1 ? (value / approxStep).rounded() * approxStep : value
         let detail: String
@@ -221,16 +234,24 @@ struct TodayDayCard: View {
         return VStack(alignment: .leading, spacing: 4) {
             ViewThatFits(in: .horizontal) {
                 HStack {
-                    Text(title).font(.caption.weight(.semibold))
+                    macroTitle(title, nutrient: nutrient)
                     Spacer()
-                    Text(detail).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    Text(detail).font(GPText.caption.font.monospacedDigit()).foregroundStyle(.secondary)
                 }
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(title).font(.caption.weight(.semibold))
-                    Text(detail).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    macroTitle(title, nutrient: nutrient)
+                    Text(detail).font(GPText.caption.font.monospacedDigit()).foregroundStyle(.secondary)
                 }
             }
-            ProgressView(value: fraction).tint(color)
+            GPNutrientBar(nutrient: nutrient, fraction: fraction)
+        }
+    }
+
+    /// Name des Nährwerts mit seinem Farbpunkt (dieselbe Farbe wie Ring und Balken).
+    private func macroTitle(_ title: String, nutrient: GPNutrient) -> some View {
+        HStack(spacing: 6) {
+            GPNutrientDot(nutrient: nutrient, size: 7)
+            Text(title).font(GPText.caption.font)
         }
     }
 
@@ -239,25 +260,7 @@ struct TodayDayCard: View {
     /// Zeile mit Zweck statt eines versteckten Wischens (Kaskaden-Prinzip: Tiefe wird angekündigt).
     private var weekLink: some View {
         Button(action: onOpenWeek) {
-            HStack(spacing: 12) {
-                Image(systemName: "chart.bar.xaxis")
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 26)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("casc3.week.title")).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-                    Text(T("casc3.week.purpose")).font(.caption).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-                    .accessibilityHidden(true)
-            }
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
+            GPLinkRow(systemImage: "chart.bar.xaxis", title: T("casc3.week.title"), detail: T("casc3.week.purpose"))
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)

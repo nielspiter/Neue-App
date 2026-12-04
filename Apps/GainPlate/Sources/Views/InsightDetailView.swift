@@ -35,7 +35,7 @@ struct InsightDetailView: View {
                     explainer
                 } else {
                     // Schutzfall: diese Seite gibt es nicht (keine Bilanz, kein Zielfortschritt).
-                    Card {
+                    Card(padding: GPSpace.outer) {
                         Text(T("weekly.protected")).font(.subheadline)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -102,7 +102,7 @@ struct InsightDetailView: View {
 
     /// Diagramm-Karte. Darüber steht der angetippte Wert oder, solange nichts gewählt ist, wie man ihn liest.
     private func chartCard<C: View>(readout: String? = nil, selectable: Bool = false, @ViewBuilder _ chart: () -> C) -> some View {
-        Card(padding: 14) {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 8) {
                 if selectable {
                     HStack(spacing: 6) {
@@ -195,9 +195,9 @@ struct InsightDetailView: View {
                 .font(.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(16)
+        .padding(GPSpace.outer)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+        .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: GPRadius.card, style: .continuous))
     }
 
     private func basisLine(_ days: Int) -> String {
@@ -273,6 +273,8 @@ struct InsightDetailView: View {
                 }
                 .chartXScale(domain: start...data.axisEnd)
                 .chartXSelection(value: $selectedDate)
+                // Paket P5 (Nr. 28): verschieben und zoomen.
+                .chartZoomPan(start: start, end: data.axisEnd)
             }
         }
         rangeBar
@@ -328,17 +330,17 @@ struct InsightDetailView: View {
                             .foregroundStyle(Color.secondary.opacity(0.35))
                             .lineStyle(StrokeStyle(lineWidth: 1))
                         PointMark(x: .value("Tag", pickedTrend.date), y: .value(T("insight.legend.trend"), pickedTrend.kg))
-                            .foregroundStyle(theme.accent)
+                            .foregroundStyle(GPData.weight)
                             .symbolSize(70)
                     }
                     ForEach(Array(dots.enumerated()), id: \.offset) { _, w in
                         PointMark(x: .value("Tag", w.date), y: .value(T("insight.legend.scale"), w.kg))
-                            .foregroundStyle(theme.accent.opacity(0.4))
+                            .foregroundStyle(GPData.weight.opacity(0.4))
                             .symbolSize(30)
                     }
                     ForEach(Array(trend.enumerated()), id: \.offset) { _, p in
                         LineMark(x: .value("Tag", p.date), y: .value(T("insight.legend.trend"), p.kg), series: .value("s", "trend"))
-                            .foregroundStyle(theme.accent)
+                            .foregroundStyle(GPData.weight)
                             .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
                             .interpolationMethod(.catmullRom)
                     }
@@ -346,11 +348,13 @@ struct InsightDetailView: View {
                 .chartXScale(domain: start...data.axisEnd)
                 .chartYScale(domain: .automatic(includesZero: false))
                 .chartXSelection(value: $selectedDate)
+                // Paket P5 (Nr. 28): verschieben und zoomen.
+                .chartZoomPan(start: start, end: data.axisEnd)
             }
         }
         rangeBar
-        legend([(T("insight.legend.scale"), LegendSwatch(kind: .dot, color: theme.accent.opacity(0.5))),
-                (T("insight.legend.trend"), LegendSwatch(kind: .line, color: theme.accent))])
+        legend([(T("insight.legend.scale"), LegendSwatch(kind: .dot, color: GPData.weight.opacity(0.5))),
+                (T("insight.legend.trend"), LegendSwatch(kind: .line, color: GPData.weight))])
         if let since = data.settings.dataSince {
             Text(T("gx.exp.basisNote", since.formatted(.dateTime.day().month(.abbreviated).year())))
                 .font(.caption).foregroundStyle(.secondary)
@@ -365,8 +369,8 @@ struct InsightDetailView: View {
             Label(T("weight.list.open"), systemImage: "list.bullet")
                 .frame(minHeight: 44)
         }
-        .font(.system(.subheadline, weight: .semibold))
-        .foregroundStyle(theme.accent)
+        .font(GPText.section.font)
+        .foregroundStyle(.primary)
         settingsLink
     }
 
@@ -388,12 +392,13 @@ struct InsightDetailView: View {
             let current = data.trend.last?.kg
             let progress = InsightMath.goalProgress(plan: plan, trendKg: current)
             let gained = (current ?? plan.startWeight) - plan.startWeight
+            // Beim Abnehmen steht der Weg nach unten als Minus (−2,5 von 6 kg).
             header(T("insight.goal.label"), progress.map { "≈ " + ($0 * 100).insightStep(5).whole } ?? InsightFormat.dash(),
                    unit: progress == nil ? "" : "%",
                    lines: [T("insight.goal.kg", (gained >= 0 ? "+" : "") + gained.oneDecimal, plan.totalGain.oneDecimal),
                            T("insight.goal.basis")])
             if let progress {
-                ProgressView(value: progress).tint(theme.accent)
+                ProgressView(value: progress).tint(GPData.weight)
             }
             let pickedGoal = nearest(trend) { $0.date }
             let goalReadout: String? = pickedGoal.map { t in T("gx.sel.weight", dayLabel(t.date), t.kg.oneDecimal) }
@@ -408,14 +413,14 @@ struct InsightDetailView: View {
                                 .lineStyle(StrokeStyle(lineWidth: 1))
                         }
                         RuleMark(y: .value(T("insight.legend.goal"), plan.targetWeight))
-                            .foregroundStyle(theme.accentSecondary)
+                            .foregroundStyle(GPData.reference)
                             .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                         RuleMark(y: .value(T("insight.legend.start"), plan.startWeight))
                             .foregroundStyle(Color.secondary.opacity(0.6))
                             .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
                         ForEach(Array(trend.enumerated()), id: \.offset) { _, p in
                             LineMark(x: .value("Tag", p.date), y: .value(T("insight.legend.trend"), p.kg), series: .value("s", "trend"))
-                                .foregroundStyle(theme.accent)
+                                .foregroundStyle(GPData.weight)
                                 .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
                                 .interpolationMethod(.catmullRom)
                         }
@@ -423,13 +428,68 @@ struct InsightDetailView: View {
                     .chartXScale(domain: start...data.axisEnd)
                     .chartYScale(domain: .automatic(includesZero: false))
                     .chartXSelection(value: $selectedDate)
+                    // Paket P5 (Nr. 28): verschieben und zoomen.
+                    .chartZoomPan(start: start, end: data.axisEnd)
                 }
             }
             rangeBar
-            legend([(T("insight.legend.trend"), LegendSwatch(kind: .line, color: theme.accent)),
-                    (T("insight.legend.goal"), LegendSwatch(kind: .dashed, color: theme.accentSecondary)),
+            legend([(T("insight.legend.trend"), LegendSwatch(kind: .line, color: GPData.weight)),
+                    (T("insight.legend.goal"), LegendSwatch(kind: .dashed, color: GPData.reference)),
                     (T("insight.legend.start"), LegendSwatch(kind: .dashed, color: .secondary))])
+            // Paket P5 (Nr. 27): Zielfortschritt je Woche.
+            goalWeekCard(plan: plan, trend: data.trend, start: start, end: data.axisEnd, now: data.now)
         }
+    }
+
+    // MARK: Zielfortschritt je Woche (Paket P5, Nr. 27)
+
+    @ViewBuilder private func goalWeekCard(plan: GainPlan, trend: [(date: Date, kg: Double)], start: Date, end: Date,
+                                           now: Date) -> some View {
+        let weeks: [GoalWeekPoint] = GoalWeekly.points(plan: plan, trend: trend, from: start, now: now)
+        if let latest = weeks.last {
+            let first: Date = min(weeks.first?.weekStart ?? start, start)
+            Card(padding: GPSpace.outer) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(T("p5.goalWeeks.title"))
+                        .font(theme.font(.headline, weight: .semibold))
+                    Text(goalWeekLine(latest))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Chart {
+                        RuleMark(y: .value(T("insight.legend.goal"), 100.0))
+                            .foregroundStyle(GPData.reference)
+                            .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                        ForEach(weeks, id: \.weekStart) { w in
+                            BarMark(x: .value("Woche", w.weekStart, unit: .weekOfYear), y: .value("%", w.progress * 100))
+                                .foregroundStyle(GPData.weight.opacity(0.8))
+                                .cornerRadius(3)
+                        }
+                    }
+                    .chartYScale(domain: 0.0...100.0)
+                    .chartXScale(domain: first...end)
+                    .chartZoomPan(start: first, end: end)
+                    .frame(height: 190)
+                    .accessibilityLabel(T("p5.goalWeeks.title"))
+                    .accessibilityValue(goalWeekLine(latest))
+                    Text(T("p5.goalWeeks.note"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    /// „Woche ab 23. Nov.: ≈ 40 % des Weges (+5 Punkte zur Woche davor)“.
+    private func goalWeekLine(_ p: GoalWeekPoint) -> String {
+        let percent: String = (p.progress * 100).insightStep(5).whole
+        var text: String = T("p5.goalWeeks.last", p.weekStart.formatted(.dateTime.day().month(.abbreviated)), percent)
+        if let change = p.change {
+            let points: Double = (change * 100).rounded()
+            text += " " + T("p5.goalWeeks.change", (points > 0 ? "+" : "") + points.whole)
+        }
+        return text
     }
 
     // MARK: Energieverbrauch
@@ -462,20 +522,22 @@ struct InsightDetailView: View {
                     }
                     ForEach(history, id: \.date) { p in
                         AreaMark(x: .value("Tag", p.date), yStart: .value("von", p.low), yEnd: .value("bis", p.high))
-                            .foregroundStyle(theme.accent.opacity(0.2))
+                            .foregroundStyle(GPNutrient.kcal.color.opacity(0.2))
                         LineMark(x: .value("Tag", p.date), y: .value("kcal", (p.low + p.high) / 2), series: .value("s", "mid"))
-                            .foregroundStyle(theme.accent)
+                            .foregroundStyle(GPNutrient.kcal.color)
                             .lineStyle(StrokeStyle(lineWidth: 2))
                     }
                 }
                 .chartXScale(domain: start...data.axisEnd)
                 .chartYScale(domain: .automatic(includesZero: false))
                 .chartXSelection(value: $selectedDate)
+                // Paket P5 (Nr. 28): verschieben und zoomen.
+                .chartZoomPan(start: start, end: data.axisEnd)
             }
         }
         rangeBar
-        legend([(T("insight.legend.expRange"), LegendSwatch(kind: .band, color: theme.accent)),
-                (T("insight.legend.expMid"), LegendSwatch(kind: .line, color: theme.accent))])
+        legend([(T("insight.legend.expRange"), LegendSwatch(kind: .band, color: GPNutrient.kcal.color)),
+                (T("insight.legend.expMid"), LegendSwatch(kind: .line, color: GPNutrient.kcal.color))])
         Label(T("insight.exp.how"), systemImage: "function")
             .font(.caption).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
@@ -487,7 +549,7 @@ struct InsightDetailView: View {
         NavigationLink {
             GoalFineTuneView(focus: .expenditure)
         } label: {
-            Card(padding: 14) {
+            Card(padding: GPSpace.outer) {
                 HStack {
                     PurposeRow(title: T("gx.exp.title"), purpose: T("gx.exp.row"), systemImage: "slider.horizontal.3")
                     Image(systemName: "chevron.right")
@@ -549,7 +611,7 @@ struct InsightDetailView: View {
                     }
                     ForEach(points, id: \.date) { p in
                         BarMark(x: .value("Tag", p.date, unit: barUnit), y: .value("kcal", p.value))
-                            .foregroundStyle(theme.accent.opacity(0.8))
+                            .foregroundStyle(GPNutrient.kcal.color.opacity(0.8))
                             .cornerRadius(3)
                     }
                     if versusGoals {
@@ -562,24 +624,26 @@ struct InsightDetailView: View {
                     } else if history.count >= 2 {
                         ForEach(history, id: \.date) { h in
                             LineMark(x: .value("Tag", h.date), y: .value("kcal", (h.low + h.high) / 2), series: .value("s", "exp"))
-                                .foregroundStyle(theme.accentSecondary)
+                                .foregroundStyle(GPData.reference)
                                 .lineStyle(StrokeStyle(lineWidth: 2))
                         }
                     } else if let e {
                         RuleMark(y: .value("kcal", e.mid))
-                            .foregroundStyle(theme.accentSecondary)
+                            .foregroundStyle(GPData.reference)
                             .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                     }
                 }
                 .chartXScale(domain: start...data.axisEnd)
                 .chartXSelection(value: $selectedDate)
+                // Paket P5 (Nr. 28): verschieben und zoomen.
+                .chartZoomPan(start: start, end: data.axisEnd)
             }
         }
         rangeBar
-        legend([(T("insight.legend.intake"), LegendSwatch(kind: .bar, color: theme.accent)),
+        legend([(T("insight.legend.intake"), LegendSwatch(kind: .bar, color: GPNutrient.kcal.color)),
                 versusGoals ? (T("insight.legend.target"), LegendSwatch(kind: .dashed, color: .secondary))
-                            : (T("insight.exp.label"), LegendSwatch(kind: .line, color: theme.accentSecondary))])
-        Card {
+                            : (T("insight.exp.label"), LegendSwatch(kind: .line, color: GPData.reference))])
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 Text(versusGoals ? T("insight.balance.table.goals") : T("insight.balance.table.exp"))
                     .font(theme.font(.headline, weight: .semibold))
@@ -650,8 +714,7 @@ struct InsightRangeBar: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity, minHeight: 36)
-                        .background(selected ? theme.accent : Color.secondary.opacity(0.12), in: Capsule())
-                        .foregroundStyle(selected ? theme.onAccent : Color.primary)
+                        .gpChoice(selected)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected ? .isSelected : [])

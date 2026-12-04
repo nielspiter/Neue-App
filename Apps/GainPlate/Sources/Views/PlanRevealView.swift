@@ -58,22 +58,24 @@ struct PlanRevealView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Text(T("plan.title")).font(theme.font(.largeTitle, weight: .bold)).padding(.top, 24)
-                Text(T("plan.subtitle", plan.targetWeight.oneDecimal, plan.goalDate.formatted(.dateTime.month(.wide).year())))
+                // Halten: kein Zieldatum, das Ziel ist das jetzige Gewicht.
+                Text(plan.isMaintaining ? T("all1.plan.subtitle.hold", plan.targetWeight.oneDecimal)
+                     : T(plan.isLosing ? "all1.plan.subtitle.lose" : "plan.subtitle", plan.targetWeight.oneDecimal, plan.goalDate.formatted(.dateTime.month(.wide).year())))
                     .font(theme.font(.title3))
                     .foregroundStyle(.secondary)
 
-                Card(padding: 20) {
+                Card(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(T("plan.daily")).font(.system(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            CountUp(plan.kcalTarget, font: .system(size: 56, weight: .heavy, design: theme.fontDesign))
-                                .foregroundStyle(theme.gradient)
+                            CountUp(plan.kcalTarget, font: .system(size: 56, weight: .bold))
+                                .foregroundStyle(.primary)
                             Text("kcal").font(theme.font(.title3, weight: .semibold)).foregroundStyle(.secondary)
                         }
                         HStack(spacing: 10) {
-                            StatTile(value: "\(plan.proteinTarget.whole) g", label: T("macro.protein"), systemImage: "bolt.fill")
-                            StatTile(value: "\(plan.carbsTarget.whole) g", label: T("macro.carbs"), systemImage: "leaf.fill")
-                            StatTile(value: "\(plan.fatTarget.whole) g", label: T("macro.fat"), systemImage: "drop.fill")
+                            GPMacroTile(nutrient: .protein, value: "\(plan.proteinTarget.whole) g")
+                            GPMacroTile(nutrient: .carbs, value: "\(plan.carbsTarget.whole) g")
+                            GPMacroTile(nutrient: .fat, value: "\(plan.fatTarget.whole) g")
                         }
                         SourceNote(.calculated, source: T("plan.source"))
                             .padding(.top, 4)
@@ -88,9 +90,10 @@ struct PlanRevealView: View {
                     }
                 }
 
-                Card {
+                if !plan.isMaintaining {
+                Card(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(T("plan.path", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))))
+                        Text(T(plan.isLosing ? "all1.plan.path.lose" : "plan.path", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))))
                             .font(.system(.subheadline, weight: .semibold))
                         Chart {
                             // Gerade Rechenlinie, kein erwarteter Körperverlauf: beschriftet als „Plan“ (Urteil Astra 2).
@@ -105,11 +108,12 @@ struct PlanRevealView: View {
                                     Text("\(plan.targetWeight.oneDecimal) kg").font(.caption.weight(.bold))
                                 }
                         }
-                        .foregroundStyle(theme.gradient)
+                        .foregroundStyle(GPData.weight)
                         .chartYScale(domain: .automatic(includesZero: false))
                         .frame(height: 140)
                         Text(T("plan.weeks", plan.weeksToGoal)).font(.footnote).foregroundStyle(.secondary)
                     }
+                }
                 }
 
                 // Erster Start und jeder neue Plan („Plan neu erstellen“): Hinweis in jedem Schutzfall (G-14).
@@ -123,6 +127,8 @@ struct PlanRevealView: View {
             }
             .padding(.horizontal, 22)
             .padding(.bottom, 32)
+            // Paket P7 (Nr. 37): auf dem iPad eine lesbare Spalte statt der ganzen Breite.
+            .gpReadableWidth()
             .opacity(appeared ? 1 : 0)
         }
         .onAppear {
@@ -139,6 +145,7 @@ struct PlanRevealView: View {
                 .padding(.vertical, 10)
                 // Fester Fuß wächst bei großer Schrift nur begrenzt mit, damit er den Inhalt nicht verdeckt.
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .gpReadableWidth()
                 .background(.bar)
         }
     }
@@ -152,7 +159,7 @@ struct SafetyCard: View {
     @State private var showHelp = false
 
     var body: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 Label(T("safety.title"), systemImage: "heart.fill")
                     .font(theme.font(.headline, weight: .bold))

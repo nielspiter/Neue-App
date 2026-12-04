@@ -55,9 +55,12 @@ enum ScreenshotSupport {
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
         seedBody(context: context)
+        seedP6Body(context: context)
         seedDiaryPlanning(context: context)
         // Bilder 7i–7k: Wochenbudget, Zielverlauf, Rückblick (läuft auch, wenn unten früh zurückgegeben wird).
         defer { seedGoalExtras(context: context, planStore: planStore) }
+        // Bilder des Abnehm-Modus (Prüfer 3.12.2026, Auflage 8): `-seedLose on|over|under`.
+        defer { seedLoseIfRequested(context: context, planStore: planStore) }
         let existing = (try? context.fetchCount(FetchDescriptor<Meal>())) ?? 0
         let withED = UserDefaults.standard.bool(forKey: "seedED")
         // Läuft die Aufnahme über Mitternacht, liegen die Beispiel-Mahlzeiten von „heute“ schon gestern: Heute wieder
@@ -66,7 +69,15 @@ enum ScreenshotSupport {
         // Schutz-Plan eines früheren Bilds (`-seedED YES`) nicht in Bilder ohne Schutzfall mitnehmen: sonst zeigten
         // 12c, 12f und 12h („zahlenarm“) den Schutzfall, und die Bildpaare waren gleich (Urteil Aufgaben-1).
         let staleProtection: Bool = !withED && Protection(plan: planStore.plan).isActive
-        guard existing == 0 || withED || freshWeights || programStyle != nil || staleProtection else { return }
+        // Ebenso einen Abnehm-Plan früherer Bilder (`-seedLose`) nicht in andere Bilder mitnehmen.
+        let staleLose: Bool = loseSituation == nil
+            && ((planStore.plan?.isLosing ?? false) || UserDefaults.standard.bool(forKey: loseSeededKey))
+        guard existing == 0 || withED || freshWeights || programStyle != nil || staleProtection || staleLose else { return }
+        UserDefaults.standard.removeObject(forKey: loseSeededKey)
+        UserDefaults.standard.removeObject(forKey: LoseEndedNotice.storageKey)
+        UserDefaults.standard.removeObject(forKey: FastLossRaiseNote.storageKey)
+        UserDefaults.standard.removeObject(forKey: SafetyNotice.storageKey)
+        UserDefaults.standard.removeObject(forKey: SafetyNotice.belowCurrentShownKey)
         let year = Calendar.current.component(.year, from: .now) - 27
         let plan = GainPlan.make(
             from: OnboardingAnswers(values: [
@@ -141,11 +152,14 @@ enum ScreenshotSupport {
         context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: -28, to: .now) ?? .now, arm: 31.5, chest: 92, waist: 76, thigh: 51))
         context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: -1, to: .now) ?? .now, arm: 33, chest: 95, waist: 77, thigh: 53.5))
         // Ein eigenes Gericht für „Meine Gerichte“ im Blatt „Schnell eintragen“.
-        context.insert(OwnDish(name: T("shot.dish"), portions: 4, items: [
+        let shotDish = OwnDish(name: T("shot.dish"), portions: 4, items: [
             OwnDishMath.item(name: T("shot.dish.rice"), grams: 300, kcal100: 350, protein100: 7),
             MealItem(name: T("shot.dish.mince"), grams: 500, kcal: 1250, protein: 100, carbs: 0, fat: 95),
             OwnDishMath.item(name: T("shot.dish.beans"), grams: 400, kcal100: 90, protein100: 6)
-        ]))
+        ])
+        // Zubereitung (P3 Nr. 16) für das Bild `p3-gericht-schritte`.
+        shotDish.steps = [T("p3.shot.step1"), T("p3.shot.step2"), T("p3.shot.step3")]
+        context.insert(shotDish)
         seedOwnFoods(context: context)
         // Fortschrittsfotos für den Vergleich: neutrale Beispielbilder ohne Person (Gegenprüfung 29.11.), deutlich beschriftet.
         for (offset, shade) in [(-28, 0.55), (-1, 0.75)] {
@@ -161,6 +175,71 @@ enum ScreenshotSupport {
 
     /// Die drei Beispiel-Mahlzeiten von heute, falls heute noch nichts eingetragen ist (gleiche Werte wie beim ersten
     /// Füllen, Tag 0).
+    /// `-seedLose on|over|under|underdays|fast|goal|maintain`: Plan „Abnehmen“ (90 auf 80 kg, seit 30 Tagen), Wiegungen
+    /// mit ruhigem Abwärtstrend und heute gegessen etwa im Ziel, deutlich darüber oder deutlich darunter.
+    /// `underdays`: drei Tage zuvor deutlich unter der Untergrenze (Karte „sehr wenig“). `fast`: 5 kg in 30 Tagen (Satz
+    /// zu schneller Abnahme im Abgleich). `goal`: Ziel 88 kg, Trend schon darunter (Abnehmen endet von selbst).
+    /// `maintain`: Plan „Halten“ ohne Gesundheits-Antwort (Abfrage vor dem Start, mit `-shotLoseOffer YES`).
+    static var loseSituation: String? { UserDefaults.standard.string(forKey: "seedLose") }
+    /// Merker, dass ein Plan aus `-seedLose` stammt (auch wenn er inzwischen auf Halten steht).
+    static let loseSeededKey = "shot.loseSeeded"
+
+    static func seedLoseIfRequested(context: ModelContext, planStore: PlanStore) {
+        guard let situation = loseSituation else { return }
+        let calendar = Calendar.current
+        let year = calendar.component(.year, from: .now) - 34
+        let start: Date = calendar.date(byAdding: .day, value: -30, to: .now) ?? .now
+        let maintain: Bool = situation == "maintain"
+        let target: String = situation == "goal" ? "88" : "80"
+        var answers: [String: String] = [
+            "goal": maintain ? "maintain" : "lose", "sex": "male", "birthYear": String(year), "height": "180",
+            "weight": "90", "target": maintain ? "90" : target, "activity": "medium", "trainingDays": "2", "edHistory": "no"
+        ]
+        if !maintain { answers["loseHealth"] = LoseHealthCheck.none }
+        let plan = GainPlan.make(from: OnboardingAnswers(values: answers), now: start)
+        planStore.plan = plan
+        let defaults = UserDefaults.standard
+        defaults.set(true, forKey: loseSeededKey)
+        defaults.removeObject(forKey: LoseEndedNotice.storageKey)
+        defaults.removeObject(forKey: FastLossRaiseNote.storageKey)
+        defaults.removeObject(forKey: SafetyNotice.storageKey)
+        defaults.removeObject(forKey: SafetyNotice.belowCurrentShownKey)
+        if maintain {
+            defaults.removeObject(forKey: LoseHealthCheck.storageKey)
+        } else {
+            defaults.set(LoseHealthCheck.none, forKey: LoseHealthCheck.storageKey)
+        }
+        // Abnahme in 30 Tagen: ruhig 0,4 kg je Woche, „fast“ 5 kg, „goal“ 3,4 kg (Trend unter dem Ziel 88 kg), Halten flach.
+        let totalLoss: Double = maintain ? 0 : situation == "fast" ? 5 : situation == "goal" ? 3.4 : 0.4 * 30 / 7
+        try? context.delete(model: WeightEntry.self)
+        for offset in stride(from: 30, through: 0, by: -2) {
+            let kg: Double = ((90 - totalLoss * Double(30 - offset) / 30) * 10).rounded() / 10
+            context.insert(WeightEntry(date: calendar.date(byAdding: .day, value: -offset, to: .now) ?? .now, kg: kg))
+        }
+        let today: Date = calendar.startOfDay(for: .now)
+        let end: Date = calendar.date(byAdding: .day, value: 1, to: today) ?? .now
+        // Die letzten vier Wochen und heute neu: frühere Tage etwa im Ziel (sonst stünde der Hinweis „sehr wenig“ da).
+        let from: Date = calendar.date(byAdding: .day, value: -27, to: today) ?? today
+        let old = (try? context.fetch(FetchDescriptor<Meal>(predicate: #Predicate<Meal> { $0.date >= from && $0.date < end }))) ?? []
+        old.forEach { context.delete($0) }
+        let parts: [(Int, String, Double, Double)] = [
+            (8, "Haferflocken mit Beeren", 0.25, 30), (13, "Hähnchen mit Reis und Gemüse", 0.4, 55),
+            (19, "Linsensuppe mit Brot", 0.35, 40)
+        ]
+        for offset in 0...27 {
+            guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { continue }
+            var share: Double = offset > 0 ? [0.96, 1.03, 0.99, 0.94, 1.05, 0.98, 1.0][(offset - 1) % 7]
+                : situation == "over" ? 1.2 : situation == "under" ? 0.55 : 0.97
+            if situation == "underdays", (1...3).contains(offset) { share = 0.45 }
+            let total: Double = plan.kcalTarget * share
+            for part in parts {
+                let date: Date = calendar.date(bySettingHour: part.0, minute: 10, second: 0, of: day) ?? day
+                context.insert(Meal(date: date, name: part.1, kcal: (total * part.2 / 10).rounded() * 10, protein: part.3))
+            }
+        }
+        try? context.save()
+    }
+
     static func seedTodayIfEmpty(context: ModelContext) {
         let calendar = Calendar.current
         let start: Date = calendar.startOfDay(for: .now)
@@ -231,6 +310,38 @@ enum ScreenshotSupport {
         try? context.save()
     }
 
+    /// Paket P6 (Bilder `p6-…`): `-p6PhotoAngle side|back` legt Beispielbilder von der Seite und von hinten an,
+    /// `-p6Measures YES` füllt die neuen Messstellen an den beiden Beispiel-Messungen. Ohne die Schalter ändert sich nichts.
+    private static func seedP6Body(context: ModelContext) {
+        let calendar = Calendar.current
+        func daysAgo(_ n: Int) -> Date { calendar.date(byAdding: .day, value: -n, to: .now) ?? .now }
+        if p6PhotoAngle != nil {
+            let photos: [ProgressPhoto] = (try? context.fetch(FetchDescriptor<ProgressPhoto>())) ?? []
+            for angle in [ProgressPhotoAngle.side, ProgressPhotoAngle.back] where !photos.contains(where: { $0.photoAngle == angle }) {
+                for (offset, shade) in [(28, 0.5), (1, 0.7)] {
+                    let label: String = T("photos.sample") + " · " + angle.title
+                    if let jpeg = neutralSample(shade: shade, label: label), let name = ProgressPhotoFiles.standard.save(jpeg) {
+                        context.insert(ProgressPhoto(date: daysAgo(offset), fileName: name, angle: angle))
+                    }
+                }
+            }
+        }
+        if UserDefaults.standard.bool(forKey: "p6Measures") {
+            let measures = (try? context.fetch(FetchDescriptor<BodyMeasure>(sortBy: [SortDescriptor(\.date)]))) ?? []
+            if measures.count >= 2, measures.allSatisfy({ $0.upperArmLeftFlexed == 0 }) {
+                let extra: [(MeasureChange.Part, Double, Double)] = [
+                    (.underChest, 88, 90), (.upperArmLeftFlexed, 34.5, 36), (.upperArmRightFlexed, 35, 36.5),
+                    (.upperAbdomen, 78, 79), (.lowerAbdomen, 80, 81.5), (.ankleLeft, 22, 22), (.ankleRight, 22, 22.5)
+                ]
+                for (part, first, last) in extra {
+                    measures[0].set(part, first)
+                    measures[measures.count - 1].set(part, last)
+                }
+            }
+        }
+        try? context.save()
+    }
+
     private static func calendar30DaysAgo() -> Date {
         Calendar.current.date(byAdding: .day, value: -30, to: .now) ?? .now
     }
@@ -272,4 +383,8 @@ extension ScreenshotSupport {
     nonisolated static var showsWeighSaved: Bool { UserDefaults.standard.bool(forKey: "weighSaved") }
     /// `-weighBasis YES`: danach gleich „Im Wochen-Abgleich ansehen“ (Bild 12k).
     nonisolated static var opensWeighSavedBasis: Bool { UserDefaults.standard.bool(forKey: "weighBasis") }
+    /// Paket P6: `-p6PhotoAngle side|back|front` zeigt die Fortschrittsfotos dieses Winkels (Bild `p6-fotos-winkel`).
+    nonisolated static var p6PhotoAngle: ProgressPhotoAngle? {
+        ProgressPhotoAngle(rawValue: UserDefaults.standard.string(forKey: "p6PhotoAngle") ?? "")
+    }
 }

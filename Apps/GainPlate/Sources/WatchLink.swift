@@ -90,6 +90,13 @@ final class WatchLink: NSObject {
             case .weight(let weight):
                 context.insert(weight)
                 saved += 1
+            case .water:
+                // Paket P7: Gläser zählen schon beim Empfang (`WatchWaterLog`); hier nur, falls eines in der Schlange lag.
+                if WatchWaterLog.count(entry, defaults: defaults) { saved += 1 }
+            case .voice(let note):
+                // Paket P7: Diktat wartet aufs Blatt „Eintragen“; geschätzt wird erst dort, wie getippter Text.
+                WatchVoiceInbox.add(note, defaults: defaults)
+                saved += 1
             case .skip:
                 break
             }
@@ -104,6 +111,9 @@ final class WatchLink: NSObject {
     static func clear(_ defaults: UserDefaults = .standard) {
         defaults.removeObject(forKey: queueKey)
         defaults.removeObject(forKey: handledKey)
+        // Paket P7: wartende Diktate und gezählte Uhr-Gläser.
+        WatchVoiceInbox.clear(defaults)
+        WatchWaterLog.clear(defaults)
     }
 }
 
@@ -132,6 +142,12 @@ extension WatchLink: WCSessionDelegate {
     func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
         guard let entry = WatchEntry.from(userInfo: userInfo) else { return }
         DispatchQueue.main.async {
+            // Paket P7: ein Glas Wasser gleich zählen (nur App-Einstellungen, kein Tagebuch), auch im Hintergrund.
+            if entry.kind == .water {
+                WatchWaterLog.count(entry)
+                NotificationCenter.default.post(name: WatchLink.didReceive, object: nil)
+                return
+            }
             self.enqueue(entry)
             NotificationCenter.default.post(name: WatchLink.didReceive, object: nil)
         }
@@ -144,6 +160,10 @@ enum WatchEntryApplier {
     enum Result {
         case meal(Meal)
         case weight(WeightEntry)
+        /// Paket P7: ein Glas Wasser (gezählt über `WatchWaterLog`).
+        case water
+        /// Paket P7: diktierte Beschreibung für das Feld „Beschreiben“.
+        case voice(WatchVoiceNote)
         case skip
     }
 
@@ -161,6 +181,12 @@ enum WatchEntryApplier {
         case .repeatMeal:
             guard let meal = todayMeals.first(where: { $0.id.uuidString == entry.refID }) else { return .skip }
             return .meal(meal.repeated(at: entry.date).scaled(by: entry.factor))
+        case .water:
+            return .water
+        case .voiceText:
+            let text: String = WatchEntry.cleanedText(entry.text ?? "")
+            guard !text.isEmpty else { return .skip }
+            return .voice(WatchVoiceNote(id: entry.id, text: text, date: entry.date))
         }
     }
 }

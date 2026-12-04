@@ -1,0 +1,79 @@
+import SwiftUI
+import PhotoCore
+
+// Schlichte Bausteine nach dem Leitfaden (docs/design/PREMIUM_LEITFADEN.md): je Ansicht höchstens eine vollflächige
+// Akzent-Taste, alles andere sind ruhige Zeilen oder Textknöpfe. Jede Tippfläche ist mindestens 44 × 44 groß.
+
+extension View {
+    /// Leitfaden Stufe B: Tippfläche mindestens 44 × 44. Gehört an das Etikett eines schlichten Knopfs
+    /// (die Fläche des Etiketts ist die Tippfläche).
+    func tapTarget(alignment: Alignment = .center) -> some View {
+        self
+            .frame(minWidth: PremiumMetrics.tapTarget, minHeight: PremiumMetrics.tapTarget, alignment: alignment)
+            .contentShape(Rectangle())
+    }
+}
+
+/// Schlichter Textknopf in Akzentfarbe, ohne gefüllte Fläche, mit voller Tippfläche.
+/// `strong`: 17 halbfett (Rolle „betont“); sonst 13 normal (Rolle „Zusatz“).
+struct TextButton: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.isEnabled) private var isEnabled
+    let title: String
+    var systemImage: String?
+    var strong: Bool
+    let action: () -> Void
+
+    init(_ title: String, systemImage: String? = nil, strong: Bool = true, action: @escaping () -> Void) {
+        self.title = title
+        self.systemImage = systemImage
+        self.strong = strong
+        self.action = action
+    }
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                if let systemImage {
+                    Image(systemName: systemImage).accessibilityHidden(true)
+                }
+                Text(title)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .font(strong ? theme.font(.body, weight: .semibold) : theme.font(.footnote))
+            .foregroundStyle(theme.accent)
+            .opacity(isEnabled ? 1 : 0.4)
+            .tapTarget(alignment: .leading)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Ruhige Zeile für einen Nebenweg („Nächstes offenes Teil“, „Verkauf weiter begleiten“): Symbol, Wort und Pfeil in
+/// einer Zeile, keine gefüllte Fläche. Etikett für `Button` oder `NavigationLink` mit `.buttonStyle(.plain)`.
+struct QuietRowLabel: View {
+    @Environment(\.theme) private var theme
+    let title: String
+    let systemImage: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: systemImage)
+                .frame(width: 24)
+                .accessibilityHidden(true)
+            Text(title)
+                .font(theme.font(.body, weight: .semibold))
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Color.quietText)
+                .accessibilityHidden(true)
+        }
+        .foregroundStyle(theme.accent)
+        .frame(maxWidth: .infinity, minHeight: PremiumMetrics.tapTarget, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+}

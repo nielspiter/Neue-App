@@ -39,8 +39,12 @@ struct WeekPlanView: View {
     }
 
     private var basePlan: WeekPlan {
-        WeekPlan.make(kcalTarget: planStore.plan?.kcalTarget ?? 2500, appetite: planStore.plan?.appetite, setup: setup)
+        WeekPlan.make(kcalTarget: planStore.plan?.kcalTarget ?? 2500, appetite: planStore.plan?.appetite, setup: setup,
+                      losing: losing)
     }
+
+    /// Abnehmen: leichtere Gerichte, Summe nie über dem Tagesziel.
+    private var losing: Bool { planStore.plan?.isLosing == true }
 
     private var swaps: [String: String] {
         WeekPlan.swaps(from: swapsRaw, weekKey: basePlan.key)
@@ -49,14 +53,15 @@ struct WeekPlanView: View {
     private var plan: WeekPlan {
         WeekPlan.make(kcalTarget: planStore.plan?.kcalTarget ?? 2500, appetite: planStore.plan?.appetite, swaps: swaps,
                       targetOn: planStore.plan.map { p in { (date: Date) -> Double in p.kcalTarget(on: date) } },
-                      setup: setup)
+                      setup: setup, losing: losing)
     }
 
     /// Eintragen ist ein Essens-Vorschlag: in Schutzfällen nie (G-14).
     private var canLog: Bool { Protection.allowsFoodSuggestions(plan: planStore.plan) }
 
     private func swap(_ dish: PlanDish, dayIndex: Int, plan: WeekPlan) {
-        guard let next = WeekPlan.alternative(to: dish.id, slot: dish.slot, appetite: planStore.plan?.appetite, setup: setup) else { return }
+        guard let next = WeekPlan.alternative(to: dish.id, slot: dish.slot, appetite: planStore.plan?.appetite, setup: setup,
+                                                losing: losing) else { return }
         var s = swaps
         s[WeekPlan.swapKey(day: dayIndex, slot: dish.slot)] = next.id
         swapsRaw = plan.key + "|" + s.map { "\($0.key)=\($0.value)" }.sorted().joined(separator: ";")
@@ -99,6 +104,8 @@ struct WeekPlanView: View {
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
+            // Paket P7 (Nr. 37): auf dem iPad eine lesbare Spalte statt der ganzen Breite.
+            .gpReadableWidth()
         }
         .screenBackground()
         .onAppear {
@@ -154,7 +161,7 @@ struct WeekPlanView: View {
         let day = plan.days[index]
         let isToday = index == todayIndex
         daySelector(plan, selected: index, today: todayIndex)
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(day.date.formatted(.dateTime.weekday(.wide).day().month()))
@@ -178,7 +185,7 @@ struct WeekPlanView: View {
             }
         }
         missingSlotsCard
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(day.dishes) { dish in
                     dishRow(dish, day: day, dayIndex: index, isToday: isToday, plan: plan)
@@ -201,7 +208,7 @@ struct WeekPlanView: View {
         }
         .font(.subheadline.weight(.semibold))
         .buttonStyle(.bordered)
-        .tint(theme.accent)
+        .tint(Color.primary)
         Text(setupSummary).font(.caption).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
         Text(T("week.intro")).font(.footnote).foregroundStyle(.secondary)
@@ -217,7 +224,7 @@ struct WeekPlanView: View {
             let slots: String = missing.map { PlanText.slotTitle($0) }.joined(separator: ", ")
             let saved: Set<FoodExclusion> = FoodExclusion.saved
             let reasons: String = FoodExclusion.allCases.filter { saved.contains($0) }.map(\.title).joined(separator: ", ")
-            Card {
+            Card(padding: GPSpace.outer) {
                 VStack(alignment: .leading, spacing: 10) {
                     Label(T("plan3.fix.noDish.title", slots), systemImage: "info.circle")
                         .font(.subheadline.weight(.semibold))
@@ -242,7 +249,7 @@ struct WeekPlanView: View {
                     }
                     .font(.subheadline.weight(.semibold))
                     .buttonStyle(.bordered)
-                    .tint(theme.accent)
+                    .tint(Color.primary)
                 }
             }
         }
@@ -274,25 +281,26 @@ struct WeekPlanView: View {
                     }
                     Haptics.tick()
                 } label: {
+                    // Auswahl dunkel statt orange (Design Etappe 2, Regel 6).
                     VStack(spacing: 3) {
                         Text(day.date.formatted(.dateTime.weekday(.short)))
                             .font(.caption2.weight(.semibold))
                         Text(day.date.formatted(.dateTime.day()))
                             .font(.callout.weight(.semibold).monospacedDigit())
                         Circle()
-                            .fill(isToday ? (isSelected ? theme.onAccent : theme.accent) : Color.clear)
+                            .fill(isToday ? (isSelected ? Color(uiColor: .systemBackground) : Color.primary) : Color.clear)
                             .frame(width: 5, height: 5)
                     }
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .foregroundStyle(isSelected ? theme.onAccent : (isPast ? Color.secondary : Color.primary))
+                    .foregroundStyle(isSelected ? Color(uiColor: .systemBackground) : (isPast ? Color.secondary : Color.primary))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
-                    .background(isSelected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.08)),
+                    .background(isSelected ? AnyShapeStyle(Color.primary) : AnyShapeStyle(Color.secondary.opacity(0.08)),
                                 in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay {
                         if isToday && !isSelected {
-                            RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(theme.accent, lineWidth: 1.5)
+                            RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.primary.opacity(0.35), lineWidth: 1.5)
                         }
                     }
                     .contentShape(Rectangle())
@@ -346,7 +354,7 @@ struct WeekPlanView: View {
                         logged = dish.id
                     } label: {
                         Image(systemName: logged == dish.id ? "checkmark.circle.fill" : "plus.circle.fill")
-                            .font(.title3).foregroundStyle(theme.accent)
+                            .font(.title3).foregroundStyle(Color.primary)
                             .frame(width: 44, height: 44)
                     }
                     .accessibilityLabel(T("week.log"))
@@ -367,7 +375,7 @@ struct WeekPlanView: View {
                     } label: {
                         Label(T("recipe.show"), systemImage: "list.number").font(.footnote.weight(.semibold))
                     }
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(Color.primary)
                     .padding(.top, 4)
                 }
                 .padding(10)
@@ -400,7 +408,7 @@ struct WeekPlanView: View {
     }
 
     private func shoppingCard(_ items: [WeekPlan.ShoppingItem], checked: Set<String>, plan: WeekPlan) -> some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(spacing: 0) {
                 ForEach(items) { item in
                     Button {

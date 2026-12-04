@@ -8,9 +8,9 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Schwarze Lederjacke",
+   "title": "Schwarze Jacke",
    "brand": "",
-   "category": "Lederjacke",
+   "category": "Jacke",
    "size": "",
    "color": "Schwarz",
    "material": "vermutlich Leder",
@@ -24,75 +24,77 @@
   "tags_attached": false,
   "close_up": true,
   "luxury_suspected": false,
+  "known_model": "",
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Eine schwarze Lederjacke ohne erkennbare Marke ist gebraucht gefragt, aber die dunkle Nahaufnahme zeigt nur Material und Reißverschlüsse; der Zustand wirkt gebraucht und schwer genauer zu bewerten.",
+  "price_reason": "Die Jacke wirkt wie eine schwarze Lederjacke ohne erkennbare Marke; der sichtbare Zustand mit Falten und Gebrauchsspuren drückt den Preis.",
   "evidence": {
    "kind": "Form und Reißverschlüsse",
    "brand": "",
    "size": "",
-   "material": "Oberfläche und Narbung im Close-up"
+   "material": "optisch wie Leder",
+   "model": ""
   },
   "condition": {
    "grade": "good",
    "flaws": [
-    "sichtbare Falten",
-    "gebrauchsspuren am Leder",
-    "mögliche leichte Abriebspuren"
+    "sichtbare Falten/Knitter",
+    "Gebrauchsspuren am Material"
    ],
-   "summary": "Nur eine Nahaufnahme; die Jacke wirkt gebraucht, aber ohne klar erkennbare starke Schäden."
+   "summary": "Der Zustand wirkt gebraucht; die Funktion wurde nicht geprüft und es ist nur ein Detailfoto zu sehen."
   },
   "price": {
-   "low": 11,
-   "typical": 14,
-   "high": 18,
+   "low": 26,
+   "typical": 35,
+   "high": 45,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 11,
-    "typical": 14,
-    "high": 18,
+    "low": 26,
+    "typical": 35,
+    "high": 45,
     "sell_days": 14,
-    "note": "Passt gut für Modekäufer, wenn die Jacke sauber und gut fotografiert ist."
+    "note": "Gut für Modeartikel, wenn die Jacke sauber und gut fotografiert ist."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 9,
-    "typical": 12,
-    "high": 15,
-    "sell_days": 18,
-    "note": "Lokal gut verkäuflich, besonders wenn Abholung möglich ist."
+    "low": 22,
+    "typical": 30,
+    "high": 40,
+    "sell_days": 21,
+    "note": "Lokale Abholung kann bei Jacken funktionieren, meist mit etwas Verhandlung."
    },
    {
     "marketplace": "ebay",
-    "low": 10,
-    "typical": 13,
-    "high": 17,
-    "sell_days": 25,
-    "note": "Sinnvoll für mehr Reichweite, aber ohne Marke meist etwas langsamer."
+    "low": 25,
+    "typical": 35,
+    "high": 45,
+    "sell_days": 18,
+    "note": "Okay für markenlose Jacken, aber ohne Marke oft weniger Nachfrage."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Schwarze Lederjacke",
-   "description": "Schwarze Lederjacke im gebrauchten Zustand. Die Jacke zeigt sichtbare Falten und leichte Gebrauchsspuren am Material. Weitere Details wie Marke, Größe und genaue Materialangabe sind auf dem Foto nicht erkennbar. Privatverkauf.",
+   "title": "Schwarze Jacke Lederoptik",
+   "description": "Schwarze Jacke in gebrauchtem Zustand. Das Material wirkt wie Leder, die genaue Marke ist nicht erkennbar. Sichtbar sind Falten und normale Gebrauchsspuren. Privatverkauf.",
    "hashtags": [
-    "lederjacke",
+    "Jacke",
     "schwarz",
-    "jacke",
-    "gebraucht"
+    "Lederoptik",
+    "gebraucht",
+    "Mode"
    ]
   },
   "tips": [
-   "Ein Foto der kompletten Jacke bei gutem Licht ergänzt die Nahaufnahme.",
-   "Reißverschlüsse und Innenetikett separat fotografieren, falls vorhanden.",
-   "Vor dem Einstellen leicht reinigen und glatt aufhängen."
+   "Die Jacke einmal reinigen und glatt aufhängen, das verbessert den Eindruck deutlich.",
+   "Ein Foto vom gesamten Teil und von Reißverschlüssen/Etikett ergänzt die Anzeige.",
+   "Bei echtem Leder die Materialangabe im Etikett fotografieren, das erhöht das Vertrauen."
   ],
-  "search_query": "Lederjacke schwarz",
-  "note": "Nur eine Nahaufnahme vorhanden, daher ist die genaue Marke und der Gesamtzustand nur eingeschränkt beurteilbar.",
+  "search_query": "schwarze Jacke Leder",
+  "note": "Nur ein Nah-/Detailfoto vorhanden, daher ist die genaue Art der Jacke unsicher.",
   "price_source": "table"
  }
 }

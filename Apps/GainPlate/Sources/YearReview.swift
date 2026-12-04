@@ -103,7 +103,8 @@ enum PeriodReviewMath {
         let today = calendar.startOfDay(for: now)
         // Heute zählt nicht (der Tag läuft noch); Ende ist der frühere Wert aus Zeitraum-Ende und heute.
         let end = min(interval.end, today)
-        let days = intake.filter { $0.day >= interval.start && $0.day < end }
+        // Paket P9 (G-A11): als „nicht alles eingetragen“ markierte Tage zählen im Rückblick nicht (Schnitt und Basis).
+        let days = intake.filter { !$0.markedIncomplete && $0.day >= interval.start && $0.day < end }
         let valid = weights.filter { $0.kg > 0 && $0.date <= now }
         let inPeriod = valid.filter { $0.date >= interval.start && $0.date < interval.end }
         // Trend aus allen Wiegungen bis zum Ende, damit der Anfang des Zeitraums schon ruhig ist.
@@ -154,7 +155,9 @@ enum PeriodReviewMath {
         return a.name < b.name
     }
 
-    static func averages(_ days: [IntakeDay]) -> (kcal: Double, low: Double, high: Double, protein: Double) {
+    /// Paket P9 (G-A11): Tage, die als „nicht alles eingetragen“ markiert sind, zählen im Schnitt nicht.
+    static func averages(_ all: [IntakeDay]) -> (kcal: Double, low: Double, high: Double, protein: Double) {
+        let days: [IntakeDay] = all.filter { !$0.markedIncomplete }
         guard !days.isEmpty else { return (0, 0, 0, 0) }
         let n = Double(days.count)
         var kcalSum: Double = 0

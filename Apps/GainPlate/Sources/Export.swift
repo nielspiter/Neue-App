@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 /// Tagebuch und Gewicht als Tabelle (CSV) zum Mitnehmen, immer frei, auch ohne Abo (Messlatte A17).
 struct DiaryExport: Transferable {
     let csv: String
-    var fileName = "GainPlate.csv"
+    var fileName = "\(AppName.display).csv"
 
     /// Zeitraum der Tabelle (Vorlage MacroFactor „Datenexport“): letzte 7 oder 30 Tage oder alles.
     enum Period: String, CaseIterable, Identifiable {
@@ -47,7 +47,7 @@ struct DiaryExport: Transferable {
         let m = from.map { f in meals.filter { $0.date >= f } } ?? meals
         let w = from.map { f in weights.filter { $0.date >= f } } ?? weights
         var export = style == .quick ? daily(meals: m, weights: w, calendar: calendar) : make(meals: m, weights: w)
-        export.fileName = "GainPlate-\(style.rawValue)-\(period.rawValue).csv"
+        export.fileName = "\(AppName.display)-\(style.rawValue)-\(period.rawValue).csv"
         return export
     }
 
@@ -61,16 +61,23 @@ struct DiaryExport: Transferable {
         formatter.timeZone = calendar.timeZone
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd"
+        // Einmal nach Tag gruppieren: sonst durchsucht jeder Tag die ganze Geschichte (ein Jahr = viele Sekunden).
+        let mealsByDay: [Date: [Meal]] = Dictionary(grouping: meals) { calendar.startOfDay(for: $0.date) }
+        let weightsByDay: [Date: [WeightEntry]] = Dictionary(grouping: weights) { calendar.startOfDay(for: $0.date) }
         for day in days.sorted() {
-            let dayMeals = meals.filter { calendar.isDate($0.date, inSameDayAs: day) }
+            let dayMeals = mealsByDay[day] ?? []
             let total = dayMeals.totals
             let kcal = dayMeals.kcalSpan
             let protein = dayMeals.proteinSpan
-            let weight = weights.filter { calendar.isDate($0.date, inSameDayAs: day) }.max { $0.date < $1.date }
-            let kcalCell: String = approx(num(total.kcal), dayMeals.hasEstimates)
-            let proteinCell: String = approx(num(total.protein), dayMeals.hasProteinEstimates)
+            let weight = (weightsByDay[day] ?? []).max { $0.date < $1.date }
+            // Gerundet wie in der App, mit „ca.“ (Prüfer 2.12.2026, Punkt 6); von/bis bleiben als Daten.
+            let estimate: Bool = dayMeals.hasEstimates
+            let kcalCell: String = ApproxDisplay.exportCell(total.kcal, estimate: estimate, isKcal: true)
+            let proteinCell: String = ApproxDisplay.exportCell(total.protein, estimate: dayMeals.hasProteinEstimates, isKcal: false)
+            let carbsCell: String = ApproxDisplay.exportCell(total.carbs, estimate: estimate, isKcal: false)
+            let fatCell: String = ApproxDisplay.exportCell(total.fat, estimate: estimate, isKcal: false)
             lines.append([formatter.string(from: day), kcalCell, num(kcal.low), num(kcal.high),
-                          proteinCell, num(protein.low), num(protein.high), num(total.carbs), num(total.fat),
+                          proteinCell, num(protein.low), num(protein.high), carbsCell, fatCell,
                           String(dayMeals.filter { !$0.isDaySummary }.count), weight.map { String(format: "%.1f", $0.kg) } ?? ""].joined(separator: ";"))
         }
         return DiaryExport(csv: lines.joined(separator: "\n") + "\n")
@@ -84,10 +91,14 @@ struct DiaryExport: Transferable {
             // Gleiche Spanne und Herkunft wie in der App: eine Schätzung wird in der Tabelle nicht zur festen Zahl.
             let span = meal.kcalSpan
             let protein = meal.proteinSpan
-            let kcalCell: String = approx(num(meal.kcal), meal.isEstimate)
-            let proteinCell: String = approx(num(meal.protein), meal.proteinIsEstimate)
+            // Gerundet wie in der App, mit „ca.“, auch Kohlenhydrate und Fett einer Schätzung (Prüfer 2.12.2026, Punkt 6).
+            let estimate: Bool = meal.isEstimate
+            let kcalCell: String = ApproxDisplay.exportCell(meal.kcal, estimate: estimate, isKcal: true)
+            let proteinCell: String = ApproxDisplay.exportCell(meal.protein, estimate: meal.proteinIsEstimate, isKcal: false)
+            let carbsCell: String = ApproxDisplay.exportCell(meal.carbs, estimate: estimate, isKcal: false)
+            let fatCell: String = ApproxDisplay.exportCell(meal.fat, estimate: estimate, isKcal: false)
             lines.append([T("export.meal"), iso.string(from: meal.date), clean(meal.name), kcalCell, num(span.low), num(span.high),
-                          clean(meal.originText), proteinCell, num(protein.low), num(protein.high), num(meal.carbs), num(meal.fat), ""].joined(separator: ";"))
+                          clean(meal.originText), proteinCell, num(protein.low), num(protein.high), carbsCell, fatCell, ""].joined(separator: ";"))
         }
         for entry in weights.sorted(by: { $0.date < $1.date }) {
             lines.append([T("export.weight"), iso.string(from: entry.date), "", "", "", "", "", "", "", "", "", "", String(format: "%.1f", entry.kg)].joined(separator: ";"))
@@ -155,6 +166,8 @@ struct ExportOptions: View {
                 Label(T("export.button"), systemImage: "square.and.arrow.up")
             }
             .disabled(meals.isEmpty && weights.isEmpty)
+            // Paket P5 (Nr. 29): komplette Tabelle mit freiem Zeitraum, hinter derselben Zustimmung.
+            FullExportControls(meals: meals, weights: weights)
         }
     }
 }

@@ -33,7 +33,7 @@
 "error.notConfigured" = "Analysis is not set up yet.";
 "error.offline" = "No internet connection. Check Wi-Fi or mobile data and try again.";
 "error.rateLimited" = "Lots of requests right now. Wait a minute and try again.";
-"error.server" = "The analysis didn't work. It's not your fault, please try again in a moment.";
+"error.server" = "The service is having trouble right now. It's not your fault, please try again in a moment.";
 "error.unreadable" = "The result couldn't be read. Try again or take a new photo.";
 "failure.title" = "That didn't work";
 "failure.notCounted" = "This attempt doesn't count as an analysis.";

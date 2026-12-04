@@ -13,8 +13,14 @@ struct TodayQuickEntryBar: View {
     /// In einer Liste mit eigenem Rand (Heute) statt fest über der Menüleiste (Tagebuch).
     var inline: Bool = false
     @State private var start: QuickAddView.Start?
+    /// Paket P1 Nr. 9: Stil der Leiste (`EntryBarStyle`), unter Plan › App und Daten › Eintragen.
+    @AppStorage(EntryPrefs.barStyleKey) private var barStyleRaw = EntryBarStyle.full.rawValue
 
     var body: some View {
+        Group {
+        if EntryBarStyle(rawValue: barStyleRaw) == .compact {
+            P1CompactEntryBar(showsOther: showsOther) { start = $0 }
+        } else {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
                 searchButton
@@ -26,26 +32,28 @@ struct TodayQuickEntryBar: View {
                 }
             }
             .padding(.trailing, 4)
-            .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
+            .background(Color.cardBackground, in: Capsule())
             .overlay { Capsule().strokeBorder(Color.secondary.opacity(0.2), lineWidth: 1) }
 
             // Große Schrift oder schmales iPhone: Suche oben, die anderen Wege darunter.
             VStack(spacing: 8) {
                 searchButton
-                    .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
+                    .background(Color.cardBackground, in: Capsule())
                     .overlay { Capsule().strokeBorder(Color.secondary.opacity(0.2), lineWidth: 1) }
                 HStack(spacing: 8) {
                     barcodeButton
-                        .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
+                        .background(Color.cardBackground, in: Capsule())
                     if showsOther {
                         otherButton
-                            .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
+                            .background(Color.cardBackground, in: Capsule())
                     }
                     Spacer(minLength: 0)
                 }
             }
         }
-        .padding(.horizontal, inline ? 0 : 20)
+        }
+        }
+        .padding(.horizontal, inline ? 0 : GPSpace.outer)
         .padding(.vertical, inline ? 0 : 8)
         .sheet(item: $start) { start in
             QuickAddView(start: start, day: day)
@@ -79,7 +87,7 @@ struct TodayQuickEntryBar: View {
         } label: {
             // Mit Wort, nicht nur Symbol: sichtbar, wofür der Knopf da ist.
             Label(T("g25.barcode"), systemImage: "barcode.viewfinder")
-                .font(.subheadline.weight(.semibold))
+                .font(GPText.section.font)
                 .foregroundStyle(.primary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -96,7 +104,7 @@ struct TodayQuickEntryBar: View {
             start = .all
         } label: {
             Label(T("casc3.entry.other"), systemImage: "square.and.pencil")
-                .font(.subheadline.weight(.semibold))
+                .font(GPText.section.font)
                 .foregroundStyle(.primary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)

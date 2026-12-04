@@ -6,7 +6,9 @@ import PhotoCore
 // - Für immer gratis ist nur, was nichts kostet: Tagebuch, Eintragen von Hand, Suche, Strichcode, Gewicht, Verlauf
 //   und alles andere ohne KI-Aufruf (außer den unten genannten Planungs-Teilen von Premium).
 // - Schätzungen per Foto und per Text nur im 14-Tage-Test und mit Premium. Keine Gratis-Fotos außerhalb des Tests.
-// - Premium: faire Obergrenze von etwa 15 Schätzungen am Tag, nur auf diesem iPhone gezählt. Der Vermittler (proxy)
+// - Faire Tagesgrenze (Festlegung 2.12.2026, Auftrag des Inhabers „sinnvolle Annahmen zur Begrenzung der Kosten“):
+//   im 14-Tage-Test höchstens 5, im Abo höchstens 8 Schätzungen am Tag, nur auf diesem iPhone gezählt.
+//   Hinweis erst kurz vorher (Test ab der 4., Abo ab der 6.), freundlich, mit den kostenlosen Wegen daneben. Der Vermittler (proxy)
 //   kennt keine Nutzer und speichert nichts.
 // - Premium-Funktionen stehen sichtbar an ihrem Platz mit einem kleinen Zeichen. Keine Fenster, die von selbst
 //   aufgehen, kein Zähler, kein „nur noch heute“. Im Schutzfall gar keine Kaufhinweise (`ProtectionGate.purchaseHints`),
@@ -16,7 +18,8 @@ import PhotoCore
 /// Alles, was Premium freischaltet: die zwei Versprechen „Bequemer erfassen“ und „Besser planen“.
 enum PremiumFeature: String, CaseIterable, Identifiable {
     case photoEstimate, textEstimate, menuPhoto, recipeFromPhoto
-    case weekPlan, weeklyAdjust, deepInsights, extraWidgets
+    // Widgets sind gratis (Entscheidung des Inhabers 2.12.2026): kein Premium-Fall „Alle Widgets“ mehr.
+    case weekPlan, weeklyAdjust, deepInsights
 
     var id: String { rawValue }
 
@@ -25,7 +28,7 @@ enum PremiumFeature: String, CaseIterable, Identifiable {
     var promise: Promise {
         switch self {
         case .photoEstimate, .textEstimate, .menuPhoto, .recipeFromPhoto: return .capture
-        case .weekPlan, .weeklyAdjust, .deepInsights, .extraWidgets: return .plan
+        case .weekPlan, .weeklyAdjust, .deepInsights: return .plan
         }
     }
 
@@ -41,7 +44,6 @@ enum PremiumFeature: String, CaseIterable, Identifiable {
         case .weekPlan: return T("pay5.f.weekPlan")
         case .weeklyAdjust: return T("pay5.f.weeklyAdjust")
         case .deepInsights: return T("pay5.f.deepInsights")
-        case .extraWidgets: return T("pay5.f.extraWidgets")
         }
     }
 
@@ -55,7 +57,6 @@ enum PremiumFeature: String, CaseIterable, Identifiable {
         case .weekPlan: return T("pay5.f.weekPlan.d")
         case .weeklyAdjust: return T("pay5.f.weeklyAdjust.d")
         case .deepInsights: return T("pay5.f.deepInsights.d")
-        case .extraWidgets: return T("pay5.f.extraWidgets.d")
         }
     }
 
@@ -69,7 +70,6 @@ enum PremiumFeature: String, CaseIterable, Identifiable {
         case .weekPlan: return T("pay5.f.weekPlan.ex")
         case .weeklyAdjust: return T("pay5.f.weeklyAdjust.ex")
         case .deepInsights: return T("pay5.f.deepInsights.ex")
-        case .extraWidgets: return T("pay5.f.extraWidgets.ex")
         }
     }
 
@@ -82,7 +82,6 @@ enum PremiumFeature: String, CaseIterable, Identifiable {
         case .weekPlan: return "calendar"
         case .weeklyAdjust: return "arrow.triangle.2.circlepath"
         case .deepInsights: return "chart.xyaxis.line"
-        case .extraWidgets: return "square.grid.2x2"
         }
     }
 }
@@ -98,8 +97,20 @@ enum EstimateStart: Equatable {
 
 /// Die eine Stelle, die über Premium entscheidet. Liest den Zugang aus dem Kern (`Purchases`), ändert ihn nie.
 enum PremiumGate {
-    /// Faire Obergrenze für Premium: Schätzungen per Foto oder Text je Kalendertag.
-    static let dailyCap = 15
+    /// Faire Obergrenze im Abo: Schätzungen per Foto oder Text je Kalendertag.
+    static let dailyCap = 8
+    /// Faire Obergrenze im 14-Tage-Test.
+    static let trialDailyCap = 5
+    /// Ab so vielen schon gemachten Schätzungen erscheint der Hinweis auf die Grenze.
+    static let capHintFrom = 6
+    static let trialCapHintFrom = 4
+
+    static func cap(inTrial: Bool) -> Int { inTrial ? trialDailyCap : dailyCap }
+
+    /// Hinweis auf die Tagesgrenze nur kurz vorher, nie vorher.
+    static func showsCapHint(usedToday: Int, inTrial: Bool) -> Bool {
+        usedToday >= (inTrial ? trialCapHintFrom : capHintFrom)
+    }
     /// Gratis-Schätzungen außerhalb des Tests. Der Kern braucht dafür `AppConfig(freeScans: 0)`.
     static let freeEstimates = 0
 
@@ -107,9 +118,9 @@ enum PremiumGate {
         hasAccess
     }
 
-    static func estimateStart(hasAccess: Bool, usedToday: Int) -> EstimateStart {
+    static func estimateStart(hasAccess: Bool, usedToday: Int, inTrial: Bool = false) -> EstimateStart {
         guard hasAccess else { return .premiumNeeded }
-        return usedToday >= dailyCap ? .dailyCapReached : .allowed
+        return usedToday >= cap(inTrial: inTrial) ? .dailyCapReached : .allowed
     }
 
     /// Kaufhinweise (Zeichen, „Premium ansehen“, Gutschein) nur ohne Schutzfall.
@@ -138,8 +149,11 @@ enum PremiumGate {
     /// Start einer Schätzung mit dem Zähler dieses iPhones.
     @MainActor
     static func estimateStart(_ core: CoreServices, quota: EstimateQuota = .standard, now: Date = .now) -> EstimateStart {
-        estimateStart(hasAccess: hasAccess(core), usedToday: quota.usedToday(now: now))
+        estimateStart(hasAccess: hasAccess(core), usedToday: quota.usedToday(now: now), inTrial: TrialStatus.isInTrial)
     }
+
+    /// Grenze, die heute für dieses iPhone gilt.
+    static var currentCap: Int { cap(inTrial: TrialStatus.isInTrial) }
 
     // MARK: Nur für Bildschirmfotos
 
@@ -155,6 +169,32 @@ enum PremiumGate {
 
     /// `-shotDailyCap YES`: Satz zur Tagesgrenze zeigen.
     static var shotDailyCap: Bool { UserDefaults.standard.bool(forKey: "shotDailyCap") }
+}
+
+/// Ob das laufende Abo gerade im kostenlosen Test ist (Einführungsangebot von Apple). Liest nur StoreKit auf diesem
+/// iPhone und merkt sich das Ergebnis; ohne Antwort gilt „kein Test“ (die höhere Grenze, nie strenger als nötig).
+enum TrialStatus {
+    static let key = "gain.premium.inTrial"
+
+    static var isInTrial: Bool { UserDefaults.standard.bool(forKey: key) }
+
+    @MainActor
+    static func refresh() async {
+        var trial = false
+        for await result in StoreKit.Transaction.currentEntitlements {
+            guard case .verified(let transaction) = result else { continue }
+            guard transaction.productID.hasPrefix("gainplate.premium") else { continue }
+            if isIntroductory(transaction) { trial = true }
+        }
+        UserDefaults.standard.set(trial, forKey: key)
+    }
+
+    private static func isIntroductory(_ transaction: StoreKit.Transaction) -> Bool {
+        if #available(iOS 17.2, *) {
+            return transaction.offer?.type == .introductory
+        }
+        return transaction.offerType == .introductory
+    }
 }
 
 /// Zählt Schätzungen per Foto und Text je Kalendertag, nur auf diesem iPhone. Kein Server, keine Kennung.
@@ -190,11 +230,11 @@ struct PremiumMark: View {
 
     var body: some View {
         Text(T("pay5.mark"))
-            .font(.caption2.weight(.semibold))
-            .foregroundStyle(theme.accent)
+            .font(GPText.caption.font)
+            .foregroundStyle(.secondary)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .overlay(Capsule().stroke(theme.accent.opacity(0.5), lineWidth: 1))
+            .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: GPRadius.tag, style: .continuous))
             .accessibilityLabel(T("pay5.mark.a11y"))
     }
 }
@@ -213,7 +253,7 @@ struct GiftCodeButton: View {
             VStack(alignment: .leading, spacing: 2) {
                 Label(T("pay5.code"), systemImage: "giftcard")
                 Text(T("pay5.code.d"))
-                    .font(.caption)
+                    .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -232,6 +272,8 @@ struct PremiumExplainView: View {
     let feature: PremiumFeature
     /// „Von Hand eintragen“ (bei Foto und Text).
     var onManual: (() -> Void)? = nil
+    /// Weitere Wege ohne KI (Strichcode, Suche), gleich unter „Von Hand eintragen“.
+    var onWay: ((NoEstimateWay) -> Void)? = nil
 
     @State private var showPaywall = false
 
@@ -253,20 +295,20 @@ struct PremiumExplainView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
                 Image(systemName: feature.symbol)
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
                 Text(feature.title)
-                    .font(theme.font(.title3, weight: .semibold))
+                    .font(GPText.title.font)
                 if hints { PremiumMark() }
             }
             if hints {
                 Text(feature.purpose)
-                    .font(.subheadline)
+                    .font(GPText.body.font)
                     .fixedSize(horizontal: false, vertical: true)
                 exampleBox
                 if let trialLine {
                     Text(trialLine)
-                        .font(.footnote)
+                        .font(GPText.caption.font)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -274,37 +316,41 @@ struct PremiumExplainView: View {
                     showPaywall = true
                 } label: {
                     Text(T("pay5.open"))
-                        .font(.body.weight(.semibold))
+                        .font(GPText.section.font)
                         .frame(maxWidth: .infinity, minHeight: 48)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(theme.accent)
+                .buttonStyle(.primary)
                 if let onManual {
                     Button(action: onManual) {
                         Text(T("pay5.manual")).frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.bordered).tint(Color.primary)
+                }
+                if let onWay {
+                    NoEstimateWaysView(ways: [.barcode, .search], onWay: onWay)
                 }
                 GiftCodeButton()
                     .font(.footnote.weight(.semibold))
                 Text(T("pay5.free.short"))
-                    .font(.caption)
+                    .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 // Schutzfall: kein Kaufhinweis, nur der Weg ohne KI.
                 Text(T("pay5.calm"))
-                    .font(.subheadline)
+                    .font(GPText.body.font)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let onManual {
                     Button(action: onManual) {
                         Text(T("pay5.manual"))
-                            .font(.body.weight(.semibold))
+                            .font(GPText.section.font)
                             .frame(maxWidth: .infinity, minHeight: 48)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(theme.accent)
+                    .buttonStyle(.primary)
+                }
+                if let onWay {
+                    NoEstimateWaysView(ways: [.barcode, .search], onWay: onWay)
                 }
             }
         }
@@ -317,7 +363,7 @@ struct PremiumExplainView: View {
     private var exampleBox: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(T("pay5.example"))
-                .font(.caption.weight(.semibold))
+                .font(GPText.caption.font)
                 .foregroundStyle(.secondary)
             HStack(alignment: .top, spacing: 12) {
                 if let image = exampleImage {
@@ -325,17 +371,17 @@ struct PremiumExplainView: View {
                         .resizable()
                         .scaledToFill()
                         .frame(width: 72, height: 72)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: GPRadius.control, style: .continuous))
                         .accessibilityHidden(true)
                 }
                 Text(feature.example)
-                    .font(.subheadline)
+                    .font(GPText.body.font)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(12)
+        .padding(GPSpace.outer)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: GPRadius.card, style: .continuous))
     }
 }
 
@@ -344,12 +390,14 @@ struct PremiumExplainSheet: View {
     @Environment(\.dismiss) private var dismiss
     let feature: PremiumFeature
     var onManual: (() -> Void)? = nil
+    /// Strichcode und Suche als weitere Wege ohne KI (`NoEstimateWay`).
+    var onWay: ((NoEstimateWay) -> Void)? = nil
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                PremiumExplainView(feature: feature, onManual: manual)
-                    .padding(20)
+                PremiumExplainView(feature: feature, onManual: manual, onWay: way)
+                    .padding(GPSpace.outer)
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -367,6 +415,15 @@ struct PremiumExplainSheet: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { onManual() }
         }
     }
+
+    /// Erst das Blatt schließen, dann den Weg öffnen (sonst geht das zweite Blatt verloren).
+    private var way: ((NoEstimateWay) -> Void)? {
+        guard let onWay else { return nil }
+        return { (chosen: NoEstimateWay) in
+            dismiss()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { onWay(chosen) }
+        }
+    }
 }
 
 /// Faire Tagesgrenze erreicht: neutral, kein Zähler, kein Kaufhinweis.
@@ -374,39 +431,53 @@ struct DailyCapSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.theme) private var theme
     var onManual: (() -> Void)? = nil
+    /// Alle Wege ohne KI (von Hand, Strichcode, Suche) direkt auf dem Blatt; ersetzt dann die einzelne Taste.
+    var onWay: ((NoEstimateWay) -> Void)? = nil
 
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 16) {
                 Image(systemName: "moon.stars")
-                    .font(.system(size: 40))
+                    .font(.largeTitle)
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
                 Text(T("pay5.cap"))
-                    .font(.body)
+                    .font(GPText.body.font)
                     .fixedSize(horizontal: false, vertical: true)
-                if let onManual {
+                if let onWay {
+                    NoEstimateWaysView { (chosen: NoEstimateWay) in
+                        dismiss()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { onWay(chosen) }
+                    }
+                } else if let onManual {
                     Button {
                         dismiss()
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { onManual() }
                     } label: {
                         Text(T("pay5.manual"))
-                            .font(.body.weight(.semibold))
+                            .font(GPText.section.font)
                             .frame(maxWidth: .infinity, minHeight: 48)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(theme.accent)
+                    .buttonStyle(.primary)
                 }
                 Spacer(minLength: 0)
             }
-            .padding(20)
+            .padding(GPSpace.outer)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { dismiss() }
                 }
             }
         }
-        .presentationDetents([.medium])
+        // Mit drei Wegen braucht das Blatt etwas mehr Höhe.
+        .presentationDetents(detents)
+        // Paket P7 (Nr. 37): auf dem iPad ein kompaktes Formular in der Mitte statt einer großen Seite.
+        .gpFormSheet()
+    }
+
+    private var detents: Set<PresentationDetent> {
+        if onWay == nil { return [.medium] }
+        return [.medium, .large]
     }
 }
 
@@ -422,7 +493,7 @@ struct PremiumLocked<Content: View>: View {
         } else {
             ScrollView {
                 PremiumExplainView(feature: feature)
-                    .padding(20)
+                    .padding(GPSpace.outer)
             }
             .navigationTitle(feature.title)
             .navigationBarTitleDisplayMode(.inline)
@@ -451,7 +522,7 @@ struct PremiumSubscriptionSection: View {
         } header: {
             Text(T("pay5.section"))
         } footer: {
-            Text(access ? T("pay5.section.footer.access", PremiumGate.dailyCap) : T("pay5.free.short"))
+            Text(access ? T("pay5.section.footer.access", PremiumGate.currentCap) : T("pay5.free.short"))
         }
     }
 }
@@ -482,12 +553,12 @@ struct PremiumOverviewView: View {
             }
             Section {
                 Text(T("pay5.free.long"))
-                    .font(.subheadline)
+                    .font(GPText.body.font)
                     .fixedSize(horizontal: false, vertical: true)
             } header: {
                 Text(T("pay5.free.title"))
             } footer: {
-                Text(T("pay5.cap.note", PremiumGate.dailyCap))
+                Text(T("pay5.cap.note", PremiumGate.trialDailyCap, PremiumGate.dailyCap))
             }
             if !access && hints {
                 Section {
@@ -508,13 +579,13 @@ struct PremiumOverviewView: View {
     private func featureRow(_ feature: PremiumFeature) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Label(feature.title, systemImage: feature.symbol)
-                .font(.body.weight(.semibold))
+                .font(GPText.section.font)
             Text(feature.purpose)
-                .font(.footnote)
+                .font(GPText.caption.font)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Text(feature.example)
-                .font(.footnote)
+                .font(GPText.caption.font)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 2)

@@ -72,7 +72,7 @@ struct GuideDetail: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Image(systemName: entry.symbol).font(.system(size: 44)).foregroundStyle(theme.gradient)
+                Image(systemName: entry.symbol).font(.system(size: 44)).foregroundStyle(theme.accent)
                 Text(entry.title).font(theme.heading(.title))
                 Text(entry.body).font(theme.font(.body)).fixedSize(horizontal: false, vertical: true)
                 Card {

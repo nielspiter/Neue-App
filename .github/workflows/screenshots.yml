@@ -1,11 +1,33 @@
-# Macht Bildschirmfotos im Simulator (zum Ansehen ohne iPhone), nur noch per Hand ("Run workflow").
-# Bei jedem Push macht die CI (ci.yml, Job "App bauen") die Fotos der geänderten Apps gleich mit,
-# damit nicht für jeden Push ein zweiter Mac-Server belegt wird.
-# Ergebnis: unter dem Lauf als Download "screenshots" und verkleinert in docs/screenshots/.
+# Macht Bildschirmfotos im Simulator (zum Ansehen ohne iPhone und als Bildfolgen für Prüfer und Gegenlesen).
+# Start: per Hand ("Run workflow"), per API, oder von der CI, wenn die Commit-Nachricht „[fotos]“ oder
+# „[fotos:3s,4-]“ (nur Fotos, deren Name so beginnt) enthält. Der normale CI-Lauf macht selbst keine Fotos.
+# Schneller (2.12.2026): Fotos werden auf mehrere Macs gleichzeitig verteilt (Eingabe „teile“), ein neuer Lauf
+# auf demselben Zweig bricht den alten ab. Ergebnis: Download „screenshots-…“ und verkleinert in docs/screenshots/.
 name: Bildschirmfotos
 
 on:
   workflow_dispatch:
+    inputs:
+      auswahl:
+        description: "Nur Fotos, deren Name so beginnt (durch Komma getrennt, z. B. 3s,4-). Leer = alle"
+        required: false
+        default: ""
+      teile:
+        description: "Auf wie viele Macs gleichzeitig verteilen (1–5). 2 = guter Mittelweg aus Zeit und Mac-Minuten"
+        required: false
+        default: "2"
+      apps:
+        description: "Welche Apps (Name oder JSON-Liste). Leer = aktive Apps"
+        required: false
+        default: ""
+      nur_teile:
+        description: "Nur diese Teile machen (JSON-Liste, z. B. [2]); setzt der automatische zweite Versuch. Leer = alle"
+        required: false
+        default: ""
+      wiederholung:
+        description: "1 = dies ist schon der automatische zweite Versuch (dann kein weiterer)"
+        required: false
+        default: "0"
 
 concurrency:
   group: shots-${{ github.ref }}
@@ -15,37 +37,202 @@ permissions:
   contents: write
 
 jobs:
-  shots:
-    runs-on: macos-26
+  plan:
+    name: Fotos planen
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.p.outputs.apps }}
+      teile: ${{ steps.p.outputs.teile }}
+      anzahl: ${{ steps.p.outputs.anzahl }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - run: brew install xcodegen
-      - name: Geänderte Apps fotografieren (alle bei Kern-Änderung)
+      - id: p
         env:
-          BEFORE: ${{ github.event.before }}
+          APPS_IN: ${{ inputs.apps }}
+          TEILE_IN: ${{ inputs.teile }}
+          AUSWAHL: ${{ inputs.auswahl }}
+          NUR_TEILE: ${{ inputs.nur_teile }}
         run: |
-          scripts/changed_apps.sh "$BEFORE" | jq -r '.[]' > apps.txt
-          echo "Fotografiere: $(tr '\n' ' ' < apps.txt)"
-          while read -r app; do
-            scripts/screenshots.sh "$app" shots || echo "::warning::Bildschirmfotos für $app fehlgeschlagen"
-          done < apps.txt
+          if [ -z "$APPS_IN" ]; then apps=$(scripts/changed_apps.sh "")
+          elif [[ "$APPS_IN" == \[* ]]; then apps=$(echo "$APPS_IN" | jq -c .)
+          else apps=$(echo "$APPS_IN" | tr ', ' '\n\n' | grep -v '^$' | jq -R . | jq -cs .); fi
+          n=${TEILE_IN:-2}; [[ "$n" =~ ^[1-5]$ ]] || n=2
+          # Wenige ausgewählte Fotos lohnen keinen zweiten Mac (jeder Mac startet erst den Simulator).
+          [ -n "$AUSWAHL" ] && [ "$AUSWAHL" != "alle" ] && n=1
+          echo "Apps: $apps, Teile: $n, Auswahl: ${AUSWAHL:-alle}"
+          echo "apps=$apps" >> "$GITHUB_OUTPUT"
+          echo "anzahl=$n" >> "$GITHUB_OUTPUT"
+          teile=$(seq 1 "$n" | jq -R "tonumber" | jq -cs .)
+          # Zweiter Versuch: nur die Teile, die beim ersten Mal keinen Mac bekamen (Aufteilung bleibt gleich).
+          if [ -n "$NUR_TEILE" ]; then
+            teile=$(jq -cn --argjson a "$teile" --argjson b "$NUR_TEILE" '[$a[] | select(. as $x | $b | index($x))]')
+            [ "$teile" = "[]" ] && teile=$(seq 1 "$n" | jq -R "tonumber" | jq -cs .)
+          fi
+          echo "teile=$teile" >> "$GITHUB_OUTPUT"
+
+  vorrang:
+    name: Vorrang GainPlate abwarten
+    needs: plan
+    if: needs.plan.outputs.apps != '[]' && !contains(needs.plan.outputs.apps, 'GainPlate') && github.ref_name != 'claude/project-thread-rszyxa'
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/warte_auf_vorrang.sh
+
+  bauen:
+    name: App für Fotos bauen
+    needs: [plan, vorrang]
+    if: always() && needs.plan.result == 'success' && needs.vorrang.result != 'failure' && needs.vorrang.result != 'cancelled' && needs.plan.outputs.apps != '[]'
+    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.plan.outputs.apps) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Für den Simulator bauen
+        working-directory: Apps/${{ matrix.app }}
+        run: |
+          xcodegen generate >/dev/null
+          SIM=$(../../scripts/pick_simulator.sh)
+          set -o pipefail
+          xcodebuild build -project ${{ matrix.app }}.xcodeproj -scheme ${{ matrix.app }} \
+            -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO -quiet
+          tar -C "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator" -czf "$RUNNER_TEMP/app.tgz" "${{ matrix.app }}.app"
       - uses: actions/upload-artifact@v4
         with:
-          name: screenshots
-          path: shots/
-      - name: Verkleinert ins Repo legen (zum Ansehen im Browser)
+          name: app-${{ matrix.app }}
+          path: ${{ runner.temp }}/app.tgz
+          retention-days: 1
+
+  shots:
+    name: Fotos
+    needs: [plan, bauen]
+    if: always() && needs.bauen.result == 'success' && needs.plan.outputs.apps != '[]'
+    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.plan.outputs.apps) }}
+        teil: ${{ fromJSON(needs.plan.outputs.teile) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-${{ matrix.app }}
+          path: ${{ runner.temp }}/app
+      - name: Bildschirmfotos (Teil ${{ matrix.teil }})
+        env:
+          SHOT_FILTER: ${{ inputs.auswahl }}
+          ANZAHL: ${{ needs.plan.outputs.anzahl }}
         run: |
+          export SHOT_PART="${{ matrix.teil }}/$ANZAHL"
+          tar -C "$RUNNER_TEMP/app" -xzf "$RUNNER_TEMP/app/app.tgz"
+          export SHOT_APP="$RUNNER_TEMP/app/${{ matrix.app }}.app"
+          echo "Teil $SHOT_PART, Auswahl: ${SHOT_FILTER:-alle}"
+          scripts/screenshots.sh "${{ matrix.app }}" shots
+          # Eigener Dateiname je Teil, damit beim Zusammenlegen keine Liste die andere überschreibt.
+          [ -f shots/ergebnis-fehlt.txt ] && mv shots/ergebnis-fehlt.txt "shots/ergebnis-fehlt-${{ matrix.app }}-${{ matrix.teil }}.txt" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          if-no-files-found: ignore
+          name: screenshots-${{ matrix.app }}-${{ matrix.teil }}
+          path: shots/
+
+  sammeln:
+    name: Fotos ins Repo legen
+    needs: [plan, shots]
+    if: always() && needs.plan.outputs.apps != '[]' && needs.shots.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: screenshots-*
+          path: shots
+          merge-multiple: true
+      - name: Verkleinert ins Repo legen (zum Ansehen im Browser)
+        env:
+          APPS: ${{ needs.plan.outputs.apps }}
+          AUSWAHL: ${{ inputs.auswahl }}
+          TEILE_OK: ${{ needs.shots.result }}
+          NUR_TEILE: ${{ inputs.nur_teile }}
+        run: |
+          ls shots/*.png >/dev/null 2>&1 || { echo "::warning::Keine Fotos entstanden."; exit 0; }
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q pillow
           mkdir -p docs/screenshots
-          while read -r app; do rm -f "docs/screenshots/$app-"*.jpg; done < apps.txt
-          [ -s apps.txt ] || { echo "Keine App geändert."; exit 0; }
-          ls shots/*.png >/dev/null 2>&1 || { echo "Keine Fotos entstanden."; exit 1; }
-          for f in shots/*.png; do
-            sips -s format jpeg -s formatOptions 60 -Z 900 "$f" --out "docs/screenshots/$(basename "${f%.png}").jpg" >/dev/null
-          done
+          # Alle Fotos neu: alte Bilder der App entfernen (falls Fotos weggefallen sind). Bei Auswahl nur ersetzen.
+          # Nur wenn alle Teile durchliefen; sonst nur ersetzen, damit keine Bilder verloren gehen.
+          if { [ -z "$AUSWAHL" ] || [ "$AUSWAHL" = "alle" ]; } && [ "$TEILE_OK" = "success" ] && [ -z "$NUR_TEILE" ]; then
+            for app in $(echo "$APPS" | jq -r '.[]'); do rm -f "docs/screenshots/$app-"*.jpg; done
+          fi
+          "$RUNNER_TEMP/v/bin/python" - <<'PY'
+          import glob, os
+          from PIL import Image
+          for f in sorted(glob.glob("shots/*.png")):
+              im = Image.open(f).convert("RGB")
+              im.thumbnail((900, 900))
+              im.save("docs/screenshots/" + os.path.basename(f)[:-4] + ".jpg", "JPEG", quality=60)
+          PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/screenshots
-          git diff --cached --quiet || git commit -m "Bildschirmfotos aktualisiert [skip ci]"
-          git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"
+          git add -A docs/screenshots
+          git diff --cached --quiet && exit 0
+          git commit -m "Bildschirmfotos aktualisiert [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i * 5))
+          done
+          echo "::warning::Bildschirmfotos konnten nicht hochgeladen werden (sie liegen als Download am Lauf)."
+      - name: Wächter Ergebnis-Fotos
+        run: |
+          # Ein Foto namens „ergebnis" zeigte noch den Analyse-Moment (siehe scripts/screenshots.sh).
+          fehlt=$(cat shots/ergebnis-fehlt*.txt 2>/dev/null | tr '\n' ' ' || true)
+          if [ -n "${fehlt// /}" ]; then echo "::error::Ergebnis-Foto ohne Ergebnis: $fehlt"; exit 1; fi
+          [ "${{ needs.shots.result }}" = "success" ] || { echo "::error::Mindestens ein Foto-Teil ist fehlgeschlagen."; exit 1; }
+
+  # GitHub bricht Mac-Jobs ab, die 15 Min keinen Mac bekommen (seit 2.12.2026 beobachtet, „cancelled“ ohne Mac).
+  # Dann einmal automatisch neu starten, nur mit den betroffenen Teilen. Bei echten Fehlern (failure) nicht,
+  # ebenso nicht, wenn ein neuerer Lauf diesen abgelöst hat (dann ist der ganze Lauf „cancelled“).
+  nochmal:
+    name: Abgebrochene Teile einmal neu versuchen
+    needs: [plan, bauen, shots, sammeln]
+    if: ${{ !cancelled() && inputs.wiederholung != '1' && needs.plan.outputs.apps != '[]' && (needs.bauen.result == 'cancelled' || needs.shots.result == 'cancelled') }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_id }}
+          AUSWAHL: ${{ inputs.auswahl }}
+          ANZAHL: ${{ needs.plan.outputs.anzahl }}
+          BAU_OK: ${{ needs.bauen.result }}
+        run: |
+          jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs?per_page=100" --jq '.jobs')
+          if [ "$BAU_OK" = "cancelled" ]; then
+            # Bauen bekam keinen Mac: betroffene Apps komplett neu.
+            apps=$(echo "$jobs" | jq -c '[.[] | select(.name|startswith("App für Fotos bauen (")) | select(.conclusion=="cancelled") | .name | capture("\\((?<a>[^)]+)\\)").a] | unique')
+            nur=""
+          else
+            # Namen wie „Fotos (GainPlate, 2)“: App und Teil der abgebrochenen Jobs.
+            sel=$(echo "$jobs" | jq -c '[.[] | select(.name|startswith("Fotos (")) | select(.conclusion=="cancelled") | .name | capture("\\((?<a>[^,]+), (?<t>[0-9]+)\\)")]')
+            apps=$(echo "$sel" | jq -c '[.[].a] | unique')
+            nur=$(echo "$sel" | jq -c '[.[].t | tonumber] | unique')
+          fi
+          [ "$apps" = "[]" ] && { echo "Nichts neu zu versuchen."; exit 0; }
+          echo "Zweiter Versuch: Apps $apps, Teile ${nur:-alle}"
+          gh workflow run screenshots.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+            -f auswahl="$AUSWAHL" -f teile="$ANZAHL" -f apps="$apps" -f nur_teile="$nur" -f wiederholung=1

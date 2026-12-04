@@ -27,3 +27,15 @@
 /* Protection and defaults (navigation map 4.1, F5): watch without numbers */
 "prot4.watch.meals" = "%d meals logged today";
 "prot4.watch.calm" = "Without numbers, as set on your iPhone.";
+
+/* Paket P7 */
+"p7.watch.voice.title" = "Speak";
+"p7.watch.voice.why" = "Describe a meal, your iPhone estimates it";
+"p7.watch.voice.hint" = "Tap the field and say what you are eating, e.g. “Two slices of bread with cheese and an apple”.";
+"p7.watch.voice.placeholder" = "What are you eating?";
+"p7.watch.voice.send" = "To iPhone";
+"p7.watch.voice.sent" = "Open GainPlate on your iPhone: your text is waiting there, gets estimated and you log it.";
+"p7.watch.voice.privacy" = "The watch only sends the text to your iPhone. It goes out for the estimate only from there, like a typed description.";
+"p7.watch.notReady" = "The connection to your iPhone is still starting. Try again in a moment.";
+"p7.watch.water.add" = "+1 glass of water";
+"p7.watch.water.today" = "%d glasses today";

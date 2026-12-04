@@ -115,13 +115,9 @@ enum InsightFormat {
 }
 
 extension InsightNutrient {
+    /// Die feste Farbe des Nährwerts (`GPNutrient`), gleich wie auf „Heute“ und in „Meine Woche“.
     func color(_ theme: Theme) -> Color {
-        switch self {
-        case .kcal: return theme.accent
-        case .protein: return .pink
-        case .carbs: return .teal
-        case .fat: return .indigo
-        }
+        GPNutrient(self).color
     }
 }
 
@@ -139,6 +135,7 @@ extension ScreenshotSupport {
 struct InsightsSection: View {
     @Environment(\.theme) private var theme
     @Environment(PlanStore.self) private var planStore
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @Query(sort: \Meal.date) private var meals: [Meal]
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
 
@@ -164,9 +161,11 @@ struct InsightsSection: View {
                                   settings: ExpenditureSettings.decode(expSettingsData))
         VStack(alignment: .leading, spacing: 10) {
             if let title {
-                SectionHeader(title)
+                GPSectionTitle(title)
             }
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+            // Paket P7 (Nr. 37): auf dem iPad (reguläre Breite) vier Kacheln nebeneinander, auf dem iPhone wie bisher zwei.
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: GPSpace.row),
+                                     count: GPReadable.columns(phone: 2, sizeClass: sizeClass)), spacing: GPSpace.row) {
                 ForEach(shownMetrics) { metric in
                     NavigationLink(value: metric) {
                         tile(metric, data)
@@ -184,7 +183,7 @@ struct InsightsSection: View {
             if showsReviewLink {
                 // Rückblick (Nr. 146, 150, 151): Monate und Wochen im Ganzen, mit Zweck-Zeile.
                 NavigationLink(value: ProgressPage.yearReview) {
-                    Card(padding: 14) {
+                    Card(padding: GPSpace.outer) {
                         HStack {
                             PurposeRow(title: T("gx.review.title"), purpose: T("gx.review.row"), systemImage: "calendar.badge.clock")
                             Image(systemName: "chevron.right")
@@ -249,13 +248,13 @@ struct InsightsSection: View {
                 Chart {
                     ForEach(history, id: \.date) { point in
                         AreaMark(x: .value("Tag", point.date), yStart: .value("von", point.low), yEnd: .value("bis", point.high))
-                            .foregroundStyle(theme.accent.opacity(0.25))
+                            .foregroundStyle(GPNutrient.kcal.color.opacity(0.25))
                     }
                 }
                 .chartYScale(domain: .automatic(includesZero: false))
                 .insightSparkline()
             } else {
-                Text(T("insight.notEnough")).font(.caption2).foregroundStyle(.secondary)
+                Text(T("insight.notEnough")).font(GPText.caption.font).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             }
         }
@@ -268,18 +267,18 @@ struct InsightsSection: View {
         return InsightTile(title: InsightMetric.weightTrend.title, period: T("insight.period.month"),
                            value: data.trend.last.map { $0.kg.oneDecimal } ?? InsightFormat.dash(), unit: "kg") {
             if dots.isEmpty {
-                Text(T("insight.notEnough")).font(.caption2).foregroundStyle(.secondary)
+                Text(T("insight.notEnough")).font(GPText.caption.font).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             } else {
                 Chart {
                     ForEach(Array(dots.enumerated()), id: \.offset) { _, w in
                         PointMark(x: .value("Tag", w.date), y: .value("kg", Units.displayMass(w.kg)))
-                            .foregroundStyle(theme.accent.opacity(0.4))
+                            .foregroundStyle(GPData.weight.opacity(0.4))
                             .symbolSize(10)
                     }
                     ForEach(Array(trend.enumerated()), id: \.offset) { _, p in
                         LineMark(x: .value("Tag", p.date), y: .value("kg", Units.displayMass(p.kg)), series: .value("s", "trend"))
-                            .foregroundStyle(theme.accent)
+                            .foregroundStyle(GPData.weight)
                             .interpolationMethod(.catmullRom)
                     }
                 }
@@ -303,7 +302,7 @@ struct InsightsSection: View {
                 if let e {
                     ForEach(bars, id: \.date) { p in
                         BarMark(x: .value("Tag", p.date, unit: .day), y: .value("kcal", p.value - e.mid))
-                            .foregroundStyle(theme.accent.opacity(0.7))
+                            .foregroundStyle(GPNutrient.kcal.color.opacity(0.7))
                     }
                 }
                 RuleMark(y: .value("0", 0.0))
@@ -323,7 +322,7 @@ struct InsightsSection: View {
             VStack {
                 Spacer(minLength: 0)
                 ProgressView(value: progress ?? 0)
-                    .tint(theme.accent)
+                    .tint(GPData.weight)
                 Spacer(minLength: 0)
             }
         }
@@ -350,14 +349,14 @@ struct InsightTile<Spark: View>: View {
     }
 
     var body: some View {
-        Card(padding: 14) {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(title)
-                    .font(theme.font(.subheadline, weight: .semibold))
+                    .font(GPText.section.font)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                 Text(period)
-                    .font(.caption)
+                    .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
@@ -367,12 +366,12 @@ struct InsightTile<Spark: View>: View {
                 Divider()
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
                     Text(value)
-                        .font(theme.font(.headline, weight: .bold))
+                        .font(GPText.section.font)
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.55)
                     if !unit.isEmpty {
-                        Text(unit).font(.caption).foregroundStyle(.secondary)
+                        Text(unit).font(GPText.caption.font).foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right")

@@ -172,11 +172,14 @@ public struct PaywallView: View {
                 .padding(.horizontal, 22)
                 .padding(.top, theme.layout.paywall == .spotlight ? 0 : 56)
                 .padding(.bottom, 24)
+                // iPad: Tarife und Text in einer lesbaren Spalte, nicht über die ganze Breite.
+                .readableWidth()
                 // Bei sehr großer Schrift scrollt der Kaufbereich mit, statt die halbe Seite zu verdecken.
                 if scrollsPurchaseArea {
                     VStack(spacing: 12) { finePrintAndLinks }
                         .padding(.horizontal, 22)
                         .padding(.bottom, 16)
+                        .readableWidth()
                 }
             }
             .safeAreaInset(edge: .bottom) {
@@ -538,6 +541,7 @@ public struct PaywallView: View {
         .padding(.horizontal, 22)
         .padding(.top, 12)
         .padding(.bottom, 8)
+        .readableWidth()
         .background(.bar)
     }
 
@@ -549,6 +553,7 @@ public struct PaywallView: View {
             .padding(.horizontal, 22)
             .padding(.top, 10)
             .padding(.bottom, 8)
+            .readableWidth()
             .background(.bar)
     }
 

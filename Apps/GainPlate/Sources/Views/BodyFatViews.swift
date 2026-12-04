@@ -37,12 +37,14 @@ struct BodyFatCard: View {
     @Query(sort: \BodyFatEntry.date) private var entries: [BodyFatEntry]
     @State private var showSheet = false
 
-    private var showsChanges: Bool { Protection.showsBodyChanges(plan: planStore.plan) }
+    // Paket P9 (G-A13): in jedem Schutzfall keine Veränderung und keine Kurve als Erfolg.
+    private var showsChanges: Bool { Protection.showsMeasureProgress(plan: planStore.plan) }
 
     var body: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 12) {
-                BodyCardHeader(title: T("bodyx.fat.title"), systemImage: "percent", purpose: T("bodyx.fat.purpose"),
+                BodyCardHeader(title: T("bodyx.fat.title"), systemImage: "percent",
+                               purpose: Protection.promptsMeasuring(plan: planStore.plan) ? T("bodyx.fat.purpose") : T("p9.fat.purpose"),
                                trailing: entries.last?.date.formatted(date: .abbreviated, time: .omitted))
                 if let last = entries.last {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -66,7 +68,8 @@ struct BodyFatCard: View {
                     }
                     .tint(theme.accent)
                 } else {
-                    Text(T("bodyx.fat.empty")).font(.subheadline).foregroundStyle(.secondary)
+                    Text(Protection.promptsMeasuring(plan: planStore.plan) ? T("bodyx.fat.empty") : T("p9.fat.empty"))
+                        .font(.subheadline).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Button {
@@ -75,7 +78,7 @@ struct BodyFatCard: View {
                     Label(T("bodyx.fat.add"), systemImage: "plus").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
-                .tint(theme.accent)
+                .tint(Color.primary)
             }
         }
         .sheet(isPresented: $showSheet) {
@@ -91,14 +94,16 @@ struct BodyFatCard: View {
         Chart {
             ForEach(entries) { entry in
                 LineMark(x: .value("Tag", entry.date), y: .value("%", entry.percent))
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(GPData.weight)
                     .interpolationMethod(.monotone)
                 PointMark(x: .value("Tag", entry.date), y: .value("%", entry.percent))
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(GPData.weight)
                     .symbolSize(24)
             }
         }
         .chartYScale(domain: .automatic(includesZero: false))
+        // Paket P5 (Nr. 28): verschieben und zoomen.
+        .chartZoomPan(start: entries.first?.date ?? .now, end: entries.last?.date ?? .now)
         .frame(height: 140)
         .accessibilityLabel(T("bodyx.fat.title"))
     }

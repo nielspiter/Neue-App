@@ -15,6 +15,11 @@ struct WeeklyCheck: Equatable {
     /// `defineEnded`: Die begrenzte Zeit „Definieren“ ist um. Kein Vorschlag, nur „Zurück zum Aufbau“ (Punkt 9).
     enum Kind: Equatable {
         case raise, lower, keep, tooFewLoggedDays, protected, manualProgram, locked, paused, adjustmentOff, defineEnded
+        /// Entscheidung des Inhabers 2.12.2026 (Fragebogen 3): Erhöhen nur mit genug Wiegungen …
+        case tooFewWeighIns
+        /// … und nie bei ungeklärtem Gewichtsverlust (Ziel zunehmen oder halten, Waage zeigt deutlich weniger):
+        /// dann kein höheres Ziel, sondern ein Hinweis, das abklären zu lassen.
+        case unclearLoss
     }
 
     let kind: Kind
@@ -42,6 +47,18 @@ struct WeeklyCheck: Equatable {
     var anticipatedKcal: Double = 0
 
     /// Gibt es einen Vorschlag zum Übernehmen?
+    /// Abnehmen (Prüfer 3.12.2026, Auflage 2): gemessene Abnahme schneller als 1 % des Körpergewichts je Woche über
+    /// mindestens zwei Wochen. Der Abgleich schlägt dann nie „weniger“ vor und nennt ärztlichen Rat.
+    var fastLoss: Bool = false
+    /// Schutzregel (Prüfer 3.12.2026): bei zu schneller Abnahme hebt GainPlate das Ziel um so viel selbst an, ohne Knopf
+    /// (`LoseRules.fastLossRaised`). 0, wenn nicht zu schnell oder im Schutzfall.
+    var safetyRaiseKcal: Double = 0
+    /// Bremse bei jedem Ziel außer Abnehmen (Paket P9, G-A10): Der Plan will nicht zunehmen (Halten, Definieren) und das
+    /// Gewicht fällt über mindestens 14 Tage schneller als 0,5 % des Körpergewichts je Woche (unter BMI 18,5 schon bei
+    /// einem spürbaren Abwärtstrend). Dann hebt GainPlate das Ziel um `safetyRaiseKcal` selbst an
+    /// (`EffectProtection.brakeRaised`), auch bei Sperre, Pause und manuellem Programm, nie im Schutzfall.
+    var fallingBrake: Bool = false
+
     var suggestsChange: Bool { kind == .raise || kind == .lower }
 
     /// Faustwert: 1 kg Körpergewicht entspricht etwa 7.700 kcal (Hall, Int J Obes 2008: grobe Näherung).
@@ -54,6 +71,10 @@ struct WeeklyCheck: Equatable {
     static let minSpanDays = 10.0
     /// Mindestens jeder zweite Tag im Zeitraum und mindestens 5 Tage müssen im Tagebuch stehen.
     static let minLoggedDays = 5
+    /// So viele Wiegungen im Fenster braucht ein Vorschlag (zwei geben nur eine Linie, keinen Trend).
+    static let minWeighIns = 3
+    /// Ab so viel Abnahme je Woche gilt sie als ungeklärt, wenn der Plan zunehmen oder halten will.
+    static let unclearLossPerWeek = 0.3
     static let minLoggedShare = 0.5
 
     static func neededLoggedDays(periodDays: Int) -> Int {
@@ -97,6 +118,13 @@ struct WeeklyCheck: Equatable {
         if delta < 0, plan.edCaution { delta = 0 }
         // Definieren (Punkt 9): der Abstand ist fest gedeckelt; der Abgleich schlägt dort nie „weniger“ vor (kein Druck).
         if delta < 0, plan.isDefining { delta = 0 }
+        // Abnehmen zu schnell (Auflage 2): nie weniger, sondern mindestens so viel mehr, dass das Tempo zum Plan passt.
+        // Paket P9 (G-A9): dieselbe Bremse für jedes Ziel nach Wirkung (Plan will nicht zunehmen, Gewicht fällt);
+        // beim Abnehmen ab 1 %, sonst ab 0,5 % des Körpergewichts je Woche (`EffectProtection.brakes`).
+        let braking: Bool = EffectProtection.brakes(plan: plan, perWeek: perWeek, spanDays: span, currentKg: last.kg)
+        let fastLoss: Bool = plan.isLosing && braking
+        let fallingBrake: Bool = !plan.isLosing && braking
+        if braking { delta = max(delta, 50) }
         // „Ziel vorausdenken“ (122, Schalter, ab Werk aus): ein Vorschlag zum Erhöhen plant den Anstieg des Verbrauchs
         // durch das geplante Zunehmen der nächsten vier Wochen schon mit ein. Nie beim Halten oder Definieren.
         var anticipated = 0.0
@@ -109,6 +137,7 @@ struct WeeklyCheck: Equatable {
         let floor = KcalFloor.kcal(plan: plan, currentKg: last.kg)
         let target = max(plan.kcalTarget + delta, floor)
         delta = target - plan.kcalTarget
+        let safetyRaise: Double = braking && Protection.allowsGoalSuggestion(plan: plan) ? max(delta - anticipated, 0) : 0
         var kind: Kind = delta > 0 ? .raise : delta < 0 ? .lower : .keep
 
         // Tagebuch im selben Zeitraum: Ohne genug eingetragene Tage weiß die App nicht, was gegessen wurde.
@@ -139,6 +168,14 @@ struct WeeklyCheck: Equatable {
         } else if !settings.adjustsTarget {
             kind = .adjustmentOff
             delta = 0
+        } else if kind == .raise && planned >= 0 && perWeek <= -unclearLossPerWeek && !fallingBrake {
+            // Ungeklärter Gewichtsverlust: nicht einfach mehr Kalorien, sondern ein Hinweis (vor den anderen Gründen,
+            // weil er auch bei Lücken im Tagebuch gilt).
+            kind = .unclearLoss
+            delta = 0
+        } else if recent.count < minWeighIns {
+            kind = .tooFewWeighIns
+            delta = 0
         } else if loggedDays < needed {
             kind = .tooFewLoggedDays
             delta = 0
@@ -148,7 +185,8 @@ struct WeeklyCheck: Equatable {
                            newTarget: plan.kcalTarget + delta, oldTarget: plan.kcalTarget,
                            periodStart: first.date, periodEnd: now, periodDays: periodDays,
                            weighIns: recent.count, loggedDays: loggedDays, neededLoggedDays: needed,
-                           anticipatedKcal: shownAnticipation)
+                           anticipatedKcal: shownAnticipation, fastLoss: fastLoss, safetyRaiseKcal: safetyRaise,
+                           fallingBrake: fallingBrake)
     }
 
     /// Kalendertage mit mindestens einem Eintrag zwischen `start` und `end`, ohne die Tage in `excluding`

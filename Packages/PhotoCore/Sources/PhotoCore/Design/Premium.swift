@@ -85,6 +85,34 @@ public extension View {
     }
 }
 
+/// Für Bausteine des Kerns: bei strenger Gestaltung eine der vier Textrollen, sonst die bisherige Schrift.
+private struct RoleOrFont: ViewModifier {
+    @Environment(\.theme) private var theme
+    let classic: Font
+    let role: TextRole
+
+    func body(content: Content) -> some View {
+        if theme.system == .premium {
+            content.textRole(role)
+        } else {
+            content.font(classic)
+        }
+    }
+}
+
+extension View {
+    /// Bisherige Schrift; bei strenger Gestaltung stattdessen die Textrolle.
+    func font(_ classic: Font, premium role: TextRole) -> some View {
+        modifier(RoleOrFont(classic: classic, role: role))
+    }
+
+    /// Farbiger Schatten unter Tasten; bei strenger Gestaltung entfällt er.
+    func accentGlow(_ theme: Theme, opacity: Double, radius: CGFloat, y: CGFloat = 0) -> some View {
+        shadow(color: theme.system == .premium ? .clear : theme.accent.opacity(opacity),
+               radius: theme.system == .premium ? 0 : radius, y: theme.system == .premium ? 0 : y)
+    }
+}
+
 /// Zahl mit Einheit: Die Einheit ist kleiner und leiser als die Zahl. Als Kennzahl (groß) oder im Fließtext.
 public struct FigureText: View {
     let value: String

@@ -13,11 +13,15 @@ enum PlanText {
         }
     }
 
-    /// Einkaufsübliche Einheiten: Milch in Litern, Eier in Stück (55 g), sonst g/kg.
+    /// Ein Ei in Gramm: USDA food_portion „1 large“ = 50 g (`Ingredients.json`, „egg.large“; Messlatte Nr. 38). Die
+    /// Zahl hinter `??` gilt nur, wenn die Datei nicht lesbar ist, und ist derselbe USDA-Wert.
+    static let eggGrams: Double = USDATables.portionGrams("egg.large") ?? 50
+
+    /// Einkaufsübliche Einheiten: Milch in Litern, Eier in Stück (`eggGrams`, 50 g), sonst g/kg.
     static func amountText(_ id: String, _ grams: Double, exact: Bool = false) -> String {
         switch id {
         case "milk": return exact ? "\(((grams / 10).rounded() * 10).whole) ml" : "\((grams / 1000).formatted(.number.precision(.fractionLength(0...1)))) l"
-        case "eggs": return T("week.eggs", max(Int((grams / 55).rounded(exact ? .toNearestOrAwayFromZero : .up)), 1))
+        case "eggs": return T("week.eggs", max(Int((grams / eggGrams).rounded(exact ? .toNearestOrAwayFromZero : .up)), 1))
         default: return exact ? "\(((grams / 5).rounded() * 5).whole) g" : amountText(grams)
         }
     }
@@ -58,6 +62,22 @@ enum PlanText {
         case "fishmash": return T("dish.fishmash")
         case "spinachpotato": return T("dish.spinachpotato")
         case "chickpeacurry": return T("dish.chickpeacurry")
+        case "milletbowl": return T("dish.milletbowl")
+        case "tofuscramble": return T("dish.tofuscramble")
+        case "soyyoghurtbowl": return T("dish.soyyoghurtbowl")
+        case "ricepuddingsoy": return T("dish.ricepuddingsoy")
+        case "lentilcurry": return T("dish.lentilcurry")
+        case "tofuricebowl": return T("dish.tofuricebowl")
+        case "beanchili": return T("dish.beanchili")
+        case "peanutrice": return T("dish.peanutrice")
+        case "chickpeapotato": return T("dish.chickpeapotato")
+        case "tofucurry": return T("dish.tofucurry")
+        case "lentilshepherd": return T("dish.lentilshepherd")
+        case "beanavocadorice": return T("dish.beanavocadorice")
+        case "soyshake": return T("dish.soyshake")
+        case "hummusveg": return T("dish.hummusveg")
+        case "berrysoyyoghurt": return T("dish.berrysoyyoghurt")
+        case "bananaricecakes": return T("dish.bananaricecakes")
         case "creamchicken": return T("dish.creamchicken")
         case "ricepudding": return T("dish.ricepudding")
         case "cocoashake": return T("dish.cocoashake")
@@ -83,6 +103,50 @@ enum PlanText {
         case "hamroll": return T("dish.hamroll")
         case "berryquark": return T("dish.berryquark")
         case "eggwrap": return T("dish.eggwrap")
+        case "leanskyr": return T("dish.leanskyr")
+        case "leaneggtoast": return T("dish.leaneggtoast")
+        case "leantofutoast": return T("dish.leantofutoast")
+        case "leanchickenrice": return T("dish.leanchickenrice")
+        case "leantunasalad": return T("dish.leantunasalad")
+        case "leanlentilsoup": return T("dish.leanlentilsoup")
+        case "leansalmon": return T("dish.leansalmon")
+        case "leanchickenpan": return T("dish.leanchickenpan")
+        case "leanchickpea": return T("dish.leanchickpea")
+        case "leanquark": return T("dish.leanquark")
+        case "leanwrap": return T("dish.leanwrap")
+        case "leansoyoat": return T("dish.leansoyoat")
+        case "leanporridge": return T("dish.leanporridge")
+        case "leancottagebread": return T("dish.leancottagebread")
+        case "leanturkeybread": return T("dish.leanturkeybread")
+        case "leanomelette": return T("dish.leanomelette")
+        case "leanquarkbanana": return T("dish.leanquarkbanana")
+        case "leantofuscramble": return T("dish.leantofuscramble")
+        case "leansalmonbread": return T("dish.leansalmonbread")
+        case "leaneggwrap": return T("dish.leaneggwrap")
+        case "leanturkeypasta": return T("dish.leanturkeypasta")
+        case "leanbeanchili": return T("dish.leanbeanchili")
+        case "leancodpotato": return T("dish.leancodpotato")
+        case "leanlentilsalad": return T("dish.leanlentilsalad")
+        case "leanchickenwraps": return T("dish.leanchickenwraps")
+        case "leanpotatosalad": return T("dish.leanpotatosalad")
+        case "leantofuveg": return T("dish.leantofuveg")
+        case "leanturkeycurry": return T("dish.leanturkeycurry")
+        case "leanturkeypan": return T("dish.leanturkeypan")
+        case "leanmushroompasta": return T("dish.leanmushroompasta")
+        case "leanfishcurry": return T("dish.leanfishcurry")
+        case "leanlentilbolo": return T("dish.leanlentilbolo")
+        case "leanchickensalad": return T("dish.leanchickensalad")
+        case "leanbakedpotato": return T("dish.leanbakedpotato")
+        case "leantofuzucchini": return T("dish.leantofuzucchini")
+        case "leanshakshuka": return T("dish.leanshakshuka")
+        case "leancottageveg": return T("dish.leancottageveg")
+        case "leanskyrshake": return T("dish.leanskyrshake")
+        case "leansoyshake": return T("dish.leansoyshake")
+        case "leaneggsbread": return T("dish.leaneggsbread")
+        case "leantunabread": return T("dish.leantunabread")
+        case "leanchickpeasnack": return T("dish.leanchickpeasnack")
+        case "leanbeansalad": return T("dish.leanbeansalad")
+        case "leanturkeysandwich": return T("dish.leanturkeysandwich")
         default: return id
         }
     }
@@ -140,6 +204,20 @@ enum PlanText {
         case "mozzarella": return T("ing.mozzarella")
         case "peppers": return T("ing.peppers")
         case "raisins": return T("ing.raisins")
+        case "soydrink": return T("ing.soydrink")
+        case "tofu": return T("ing.tofu")
+        case "soyyoghurt": return T("ing.soyyoghurt")
+        case "milletflakes": return T("ing.milletflakes")
+        case "ricecakes": return T("ing.ricecakes")
+        case "hummus": return T("ing.hummus")
+        case "tomatoes": return T("ing.tomatoes")
+        case "cucumber": return T("ing.cucumber")
+        case "zucchini": return T("ing.zucchini")
+        case "mushrooms": return T("ing.mushrooms")
+        case "onions": return T("ing.onions")
+        case "turkey": return T("ing.turkey")
+        case "cod": return T("ing.cod")
+        case "cottagecheese": return T("ing.cottagecheese")
         default: return id
         }
     }
@@ -163,12 +241,13 @@ struct PlanMacroTile: View {
     var body: some View {
         VStack(spacing: 2) {
             Text(value)
-                .font(.headline.monospacedDigit())
-                .foregroundStyle(highlighted ? theme.accent : Color.primary)
+                .font(GPText.section.font.monospacedDigit())
+                .foregroundStyle(Color.primary)
+                .fontWeight(highlighted ? .bold : nil)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(label)
-                .font(.caption2)
+                .font(GPText.caption.font)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -208,10 +287,9 @@ struct PlanChip: View {
         Button(action: action) {
             Text(title)
                 .font(.subheadline.weight(selected ? .semibold : .regular))
-                .foregroundStyle(selected ? theme.onAccent : Color.primary)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
-                .background(selected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.12)), in: Capsule())
+                .gpChoice(selected)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])

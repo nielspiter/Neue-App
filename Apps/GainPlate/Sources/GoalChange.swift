@@ -20,12 +20,20 @@ enum GoalLimits {
         case .muscle: return 0.15...0.3
         case .both: return 0.2...0.4
         case .gain: return 0.3...0.5
+        case .maintain: return 0.15...0.3
+        case .lose: return 0.25...0.5
         }
+    }
+
+    /// Empfohlener Bereich für den Plan: beim Abnehmen der Bereich fürs Abnehmen, sonst je Ziel.
+    static func recommendedPace(plan: GainPlan) -> ClosedRange<Double> {
+        plan.isLosing ? recommendedPace(.lose) : recommendedPace(plan.goal)
     }
 
     /// Tempo-Regler für diesen Plan (im Schutzfall gekappt).
     static func paceRange(plan: GainPlan) -> ClosedRange<Double> {
-        paceRange.lowerBound...max(Protection.maxPace(plan: plan), paceRange.lowerBound)
+        if plan.isLosing { return LoseRules.paceRange }
+        return paceRange.lowerBound...max(Protection.maxPace(plan: plan), paceRange.lowerBound)
     }
 
     /// Höchstes Zielgewicht bei dieser Größe (BMI 27), mindestens 1 kg über dem aktuellen Gewicht wie in `make`.
@@ -36,6 +44,12 @@ enum GoalLimits {
 
     /// Erlaubtes Zielgewicht: über dem höheren Wert aus Start und aktuellem Gewicht, bis BMI 27.
     static func targetRange(plan: GainPlan, currentKg: Double) -> ClosedRange<Double> {
+        if plan.isLosing {
+            // Abnehmen: unter dem aktuellen Gewicht, nie unter BMI 18,5.
+            let low: Double = LoseRules.minTarget(heightCm: plan.heightCm)
+            let high: Double = max(((currentKg - LoseRules.minDistance) / targetStep).rounded(.down) * targetStep, low)
+            return low...high
+        }
         let floor = ((max(plan.startWeight, currentKg) + targetStep) / targetStep).rounded(.up) * targetStep
         let ceiling = maxTarget(heightCm: plan.heightCm, currentKg: currentKg)
         return min(floor, ceiling)...max(floor, ceiling)
@@ -64,6 +78,9 @@ enum GoalChange {
         var paceRecommended: Bool
         /// Ziel wurde an BMI 27 gekappt.
         var targetCapped: Bool
+        /// Paket P9 (G-A12): Das gewünschte Zielgewicht lag unter BMI 18,5 oder im Schutzfall unter dem aktuellen Gewicht
+        /// und wurde angehoben (ruhiger Satz unter dem Zielgewicht).
+        var guardReason: SafetyNotice.Reason? = nil
     }
 
     /// kcal-Unterschied am Tag für einen Tempo-Unterschied in kg je Woche (auf 10 gerundet).
@@ -73,27 +90,35 @@ enum GoalChange {
 
     static func preview(plan: GainPlan, targetWeight: Double, pace: Double, currentKg: Double,
                         now: Date = .now, calendar: Calendar = .current) -> Preview {
-        let targets = GoalLimits.targetRange(plan: plan, currentKg: currentKg)
+        // Paket P9 (G-A12): Bereich nach der zentralen Prüfung (nie unter BMI 18,5, im Schutzfall nie unter dem Gewicht).
+        let targets = GoalLimits.guardedTargetRange(plan: plan, currentKg: currentKg)
         let target = GoalLimits.clamp(targetWeight, to: targets)
+        let guardReason: SafetyNotice.Reason? = TargetWeightGuard.check(
+            targetWeight, heightCm: plan.heightCm, currentKg: currentKg, protected: Protection(plan: plan).isActive).reason
         let steppedPace = (pace / GoalLimits.paceStep).rounded() * GoalLimits.paceStep
         let newPace = GoalLimits.clamp((steppedPace * 100).rounded() / 100, to: GoalLimits.paceRange(plan: plan))
         var delta = 0.0
         // Beim Halten (G-29) und beim Definieren bleibt das kcal-Ziel; das neue Tempo gilt ab der Rückkehr zum Aufbau.
-        if Protection.goalChangeAdjustsKcal(plan: plan), plan.style != .manual, plan.currentPhase == .gain {
-            delta = kcalDelta(fromPace: plan.weeklyGainKg, toPace: newPace)
+        if Protection.goalChangeAdjustsKcal(plan: plan), plan.style != .manual,
+           plan.currentPhase == .gain || plan.isLosing {
+            // Beim Abnehmen zeigt das Tempo nach unten: schneller heißt weniger kcal.
+            let sign: Double = plan.isLosing ? -1 : 1
+            delta = kcalDelta(fromPace: sign * plan.weeklyGainKg, toPace: sign * newPace)
             // Untergrenze wie im Wochen-Abgleich (Stufe wählbar): nie unter Grundumsatz × Faktor beim aktuellen Gewicht.
             let floor = KcalFloor.kcal(plan: plan, currentKg: currentKg)
             let newKcal = GoalLimits.clamp(max(plan.kcalTarget + delta, floor), to: ProgramRules.kcalRange)
             delta = newKcal - plan.kcalTarget
         }
-        let gain = max(target - currentKg, 0)
+        let gain = plan.isLosing ? max(currentKg - target, 0) : max(target - currentKg, 0)
         // Kleiner Abzug gegen Rundungsfehler (6 / 0,4 soll 15 Wochen ergeben, nicht 16).
         let weeks = newPace > 0 ? Int((gain / newPace - 1e-9).rounded(.up)) : 0
         let date = calendar.date(byAdding: .weekOfYear, value: weeks, to: now) ?? now
         return Preview(targetWeight: target, pace: newPace, kcalTarget: plan.kcalTarget + delta, deltaKcal: delta,
                        weeks: weeks, goalDate: date,
-                       paceRecommended: GoalLimits.recommendedPace(plan.goal).contains(newPace),
-                       targetCapped: targetWeight > targets.upperBound + 0.01)
+                       paceRecommended: GoalLimits.recommendedPace(plan: plan).contains(newPace),
+                       targetCapped: plan.isLosing ? targetWeight < targets.lowerBound - 0.01
+                                                   : targetWeight > targets.upperBound + 0.01,
+                       guardReason: guardReason)
     }
 
     /// Plan mit neuem Ziel und Tempo. `restart`: ab heute neu zählen (Startgewicht = aktuelles Gewicht, Woche 1).
@@ -111,8 +136,13 @@ enum GoalChange {
             p.startDate = now
             p.lowBMI = plan.lowBMI || GainPlan.bmi(weight: currentKg, heightCm: plan.heightCm) < 17.5
             // Neues Ziel muss über dem neuen Start liegen.
-            if p.targetWeight <= currentKg { p.targetWeight = GoalLimits.targetRange(plan: p, currentKg: currentKg).lowerBound }
+            if p.isLosing {
+                if p.targetWeight >= currentKg { p.targetWeight = GoalLimits.targetRange(plan: p, currentKg: currentKg).upperBound }
+            } else if p.targetWeight <= currentKg {
+                p.targetWeight = GoalLimits.targetRange(plan: p, currentKg: currentKg).lowerBound
+            }
         }
-        return p
+        // Paket P9 (G-A12): bei jeder Zieländerung dieselbe zentrale Prüfung.
+        return TargetWeightGuard.validated(p, currentKg: currentKg).plan
     }
 }

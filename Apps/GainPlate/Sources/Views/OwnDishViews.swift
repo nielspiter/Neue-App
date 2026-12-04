@@ -49,6 +49,13 @@ struct OwnDishEditor: View {
     @State private var tolerable: Bool
     @State private var showsLinkField: Bool
     @State private var sharing = false
+    /// Zubereitungsschritte (P3 Nr. 16), mit eigener Kennung je Zeile, damit Ziehen und Löschen die richtige trifft.
+    @State private var steps: [StepDraft]
+
+    struct StepDraft: Identifiable, Equatable {
+        let id = UUID()
+        var text: String
+    }
 
     init(dish: OwnDish? = nil, prefill: [MealItem] = [], prefillName: String = "") {
         self.dish = dish
@@ -60,6 +67,7 @@ struct OwnDishEditor: View {
         _link = State(initialValue: dish?.link ?? "")
         _tolerable = State(initialValue: dish?.tolerable ?? false)
         _showsLinkField = State(initialValue: !(dish?.link ?? "").isEmpty)
+        _steps = State(initialValue: (dish?.steps ?? []).map { StepDraft(text: $0) })
     }
 
     private var total: Nutrients { OwnDishMath.total(items) }
@@ -68,6 +76,7 @@ struct OwnDishEditor: View {
     private var finalGrams: Double { (cookedGrams ?? 0) > 0 ? (cookedGrams ?? 0) : rawGrams }
 
     var body: some View {
+        ScrollViewReader { proxy in
         Form {
             Section {
                 TextField(T("dish.name"), text: $name)
@@ -201,6 +210,7 @@ struct OwnDishEditor: View {
                 }
                 .monospacedDigit()
             }
+            stepsSection
             // `PL-GER#Quelle`: „Quelle hinzufügen (Link)“ merkt nur den Link (79); Zutaten liest GainPlate nicht daraus.
             Section {
                 if showsLinkField {
@@ -246,6 +256,12 @@ struct OwnDishEditor: View {
                 }
             }
         }
+        .onAppear {
+            // Nur Bildschirmfotos (`-scrollTo steps`): gleich bei der Zubereitung.
+            guard ScreenshotSupport.scrollTarget == "steps" else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { proxy.scrollTo("steps", anchor: .top) }
+        }
+        }
         .navigationTitle(dish == nil ? T("dish.new") : T("lib7.dish.edit"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -278,6 +294,48 @@ struct OwnDishEditor: View {
         }
     }
 
+    /// Zubereitung (P3 Nr. 16): Schritte frei schreiben, gedrückt halten und ziehen zum Sortieren, wischen zum Löschen.
+    /// Für VoiceOver und alle ohne Ziehen gibt es je Schritt „nach oben“ und „nach unten“ als Aktion.
+    private var stepsSection: some View {
+        Section {
+            ForEach($steps) { $step in
+                let number: Int = (steps.firstIndex { $0.id == step.id } ?? 0) + 1
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("\(number).")
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                    TextField(T("p3.steps.placeholder"), text: $step.text, axis: .vertical)
+                        .lineLimit(1...6)
+                }
+                .accessibilityElement(children: .contain)
+                .accessibilityAction(named: T("p3.steps.up")) { moveStep(step.id, by: -1) }
+                .accessibilityAction(named: T("p3.steps.down")) { moveStep(step.id, by: 1) }
+            }
+            .onDelete { steps.remove(atOffsets: $0) }
+            .onMove { steps = FavoriteOrder.reordered(steps, from: $0, to: $1) }
+            if steps.count < OwnDishSteps.maxCount {
+                Button {
+                    steps.append(StepDraft(text: ""))
+                    Haptics.tick()
+                } label: {
+                    Label(T("p3.steps.add"), systemImage: "plus")
+                }
+            }
+        } header: {
+            Text(T("p3.steps.title"))
+        } footer: {
+            Text(steps.count > 1 ? T("p3.steps.reorder") : T("p3.steps.footer"))
+        }
+        .id("steps")
+    }
+
+    private func moveStep(_ id: UUID, by offset: Int) {
+        guard let index = steps.firstIndex(where: { $0.id == id }) else { return }
+        let target: Int = index + offset
+        guard steps.indices.contains(target) else { return }
+        steps.swapAt(index, target)
+    }
+
     /// Menge einer Zutat ändern: Werte gehen anteilig mit (0 oder leer wird ignoriert).
     private func gramsBinding(_ index: Int) -> Binding<Double?> {
         Binding(
@@ -306,6 +364,7 @@ struct OwnDishEditor: View {
         target.symbol = symbol
         target.link = link.trimmingCharacters(in: .whitespacesAndNewlines)
         target.tolerable = tolerable
+        target.steps = steps.map(\.text)
         try? context.save()
         Haptics.success()
         dismiss()

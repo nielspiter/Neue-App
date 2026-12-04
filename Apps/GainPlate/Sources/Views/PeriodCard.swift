@@ -9,10 +9,13 @@ struct PeriodCard: View {
     @Query(sort: \Meal.date) private var meals: [Meal]
     @State private var days = 7
 
-    private var summary: PeriodSummary { PeriodSummary.make(meals: meals, plan: planStore.plan, days: days) }
+    private var summary: PeriodSummary {
+        PeriodSummary.make(meals: meals, plan: planStore.plan, days: days,
+                           incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()))
+    }
 
     var body: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Label(T("period.title"), systemImage: "calendar")

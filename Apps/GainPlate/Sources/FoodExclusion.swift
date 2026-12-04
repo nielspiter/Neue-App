@@ -76,3 +76,28 @@ extension PlateBoost {
         !(Self.exclusionsByID[id] ?? []).isDisjoint(with: excluded)
     }
 }
+
+/// Abneigungen gegen einzelne Zutaten (Soll G-A19, „Abneigungen gegen einzelne Lebensmittel“): z. B. „keine Linsen“.
+/// Anders als die Ausschlüsse oben ein Wunsch, keine Unverträglichkeit: Der Wochenplan meidet Gerichte damit, solange
+/// danach noch ein Gericht für den Platz bleibt; nie fällt deswegen eine Mahlzeit weg. Ein selbst getauschtes Gericht
+/// bleibt. Nur auf dem iPhone gespeichert (unter „gain.“, kommt mit der Sicherung mit).
+enum FoodDislikes {
+    static let storageKey = "gain.food.dislikes"
+
+    static func decode(_ raw: String) -> Set<String> {
+        Set(raw.split(separator: ",").map { String($0) }.filter { choices.contains($0) })
+    }
+
+    static func encode(_ set: Set<String>) -> String { set.sorted().joined(separator: ",") }
+
+    static var saved: Set<String> { decode(UserDefaults.standard.string(forKey: storageKey) ?? "") }
+
+    /// Alle Zutaten der festen Gerichte außer Öl (steckt fast überall drin und ist kein „Geschmack“).
+    static let choices: Set<String> = Set(PlanDish.all.flatMap(\.ingredients).map(\.id)).subtracting(["oil"])
+}
+
+extension PlanDish {
+    func containsDisliked(_ disliked: Set<String>) -> Bool {
+        !disliked.isEmpty && ingredients.contains { disliked.contains($0.id) }
+    }
+}

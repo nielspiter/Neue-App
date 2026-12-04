@@ -237,7 +237,7 @@ struct OwnFoodsScreen: View {
                 if tolerable {
                     Label(T("own4.eig.tolerable.badge"), systemImage: "leaf")
                         .font(.caption2)
-                        .foregroundStyle(theme.accent)
+                        .foregroundStyle(.secondary)
                 }
             }
             Spacer(minLength: 4)

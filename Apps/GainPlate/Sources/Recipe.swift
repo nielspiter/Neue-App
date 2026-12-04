@@ -5,25 +5,22 @@ import PhotoCore
 enum Recipe {
     static let appID = "gainplate"
 
-    static let theme = Theme(
-        accent: Color(hex: 0xFF5A1F),
-        accentSecondary: Color(hex: 0xFFA41B),
+    /// Strenge Gestaltung (Etappe 2, `docs/design/PREMIUM_LEITFADEN.md`): Systemschrift, eine Akzentfarbe ohne Verlauf
+    /// und ohne Leuchten, Karten 16 ohne Schatten, Tasten 12, ruhige Menüleiste (aktiver Reiter dunkel, Foto-Knopf als
+    /// ruhige Taste in der Mitte), ruhiger Analyse-Moment und ruhige Bezahlseite (Preis, Abbuchungstag, was gratis bleibt).
+    /// Das Orange ist dunkler als früher (0xFF5A1F), damit weiße Schrift darauf 4,5:1 Kontrast hat. Weitere Regeln der
+    /// App (Nährwert-Farben, vier Textrollen, Raster): `Sources/Design/GPStyle.swift`.
+    static let theme = Theme.premium(
+        accent: Color(hex: GPColor.accentHex),
         onAccent: .white,
-        fontDesign: .rounded,
-        cornerRadius: 24,
         scanSymbol: "camera.fill",
-        surface: .filled,
-        buttonShape: .capsule,
-        buttonFill: .gradient,
-        backdrop: .grouped,
-        headingWeight: .bold,
         layout: LayoutVariants(
-            shell: .dock,
+            shell: .quiet,
             onboardingProgress: .bar,
             onboardingOptions: .rows,
             entry: .planThenMain,
-            paywall: .timeline,
-            discovery: .beam,
+            paywall: .calm,
+            discovery: .calm,
             captureFrame: .corners,
             roadmap: .timeline,
             consent: .cards,
@@ -33,7 +30,7 @@ enum Recipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "GainPlate",
+        displayName: AppName.display,
         theme: theme,
         // Bezahlmodell 30.11.2026: keine Gratis-Schätzungen außerhalb des Tests (`PremiumGate.freeEstimates`). Ältere
         // Kern-Stände heben 0 auf 1; GainPlate prüft Foto und Text deshalb selbst über `PremiumGate`.
@@ -96,13 +93,26 @@ enum Recipe {
         )
     }
 
-    static func scanConfig(remainingKcal: Double, remainingProtein: Double) -> ScanFlowConfig {
-        ScanFlowConfig(
+    /// Teller-Foto. `measuresDepth` folgt dem Schalter „Tiefensensor (Test)“ (`DepthSetting`, ab Werk aus); dann geht
+    /// zusätzlich nur der kurze Größen-Text `scene_size` mit, die Tiefenkarte bleibt auf dem iPhone.
+    static func scanConfig(remainingKcal: Double, remainingProtein: Double,
+                           measuresDepth: Bool = DepthSetting.isEnabled() || DepthTestLog.isRecording()) -> ScanFlowConfig {
+        let depthContext: (DepthReading) -> [String: String] = { (reading: DepthReading) -> [String: String] in
+            measuresDepth ? DepthSetting.context(for: reading) : [:]
+        }
+        return ScanFlowConfig(
             title: T("scan.title"),
             // Ein fester Hinweis statt drei wechselnder: Größenbezug im Bild (G-15-Hebel 2), die KI nennt ihn als `size_anchor`.
             tips: [T("scan.tip.anchor")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
+            // Paket P1 Nr. 1: bis zu drei weitere Fotos derselben Mahlzeit (Packung, Soße, andere Seite), nur mit der
+            // Einstellung unter Plan › App und Daten › Eintragen (ab Werk aus, `EntryPrefs.extraPhotos`).
+            extraShots: EntryPrefs.extraPhotos()
+                ? MealExtraPhotos.textKeys.map { ExtraShot(title: T($0.title), hint: T($0.hint)) }
+                : [],
+            measuresDepth: measuresDepth,
+            depthContext: depthContext,
             context: { analysisContext(remainingKcal: remainingKcal, remainingProtein: remainingProtein) }
         )
     }
@@ -132,24 +142,48 @@ enum Recipe {
         Badge(id: "goal_reached", title: T("badge.goal_reached"), detail: T("badge.goal_reached.d"), systemImage: "star.circle.fill")
     ]
 
+    /// Ziele im Fragebogen: Muskeln aufbauen, zunehmen, beides, Gewicht halten und (nach Zustimmung) abnehmen.
+    static var goalOptions: [OnboardingOption] {
+        var options: [OnboardingOption] = [
+            OnboardingOption("muscle", title: T("q.goal.muscle"), subtitle: T("q.goal.muscle.sub"), systemImage: "dumbbell.fill"),
+            OnboardingOption("gain", title: T("q.goal.gain"), subtitle: T("q.goal.gain.sub"), systemImage: "arrow.up.right"),
+            OnboardingOption("both", title: T("q.goal.both"), subtitle: T("q.goal.both.sub"), systemImage: "sparkles"),
+            OnboardingOption("maintain", title: T("all1.q.goal.maintain"), subtitle: T("all1.q.goal.maintain.sub"),
+                             systemImage: "equal")
+        ]
+        if LoseRules.offered {
+            options.append(OnboardingOption("lose", title: T("all1.q.goal.lose"), subtitle: T("all1.q.goal.lose.sub"),
+                                            systemImage: "arrow.down.right"))
+        }
+        return options
+    }
+
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
                 // Echtes Beispiel statt Symbol und Häkchenliste (Lehre 3): Foto, Spanne mit Grund, nächster Schritt.
                 kind: .showcase(imageName: "demo-scan", lines: [
-                    ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.d"), systemImage: "flame.fill"),
+                    // Eine Zahl mit „ca.“, gerundet wie überall, ohne Sicherheitsstufe (Prüfer 2.12.2026, Punkte 1 und 7).
+                    ShowcaseLine(WelcomeExample.line, detail: WelcomeExample.detail, systemImage: "flame.fill"),
                     ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.d"), systemImage: "target"),
                     ShowcaseLine(T("q.welcome.l3"), detail: T("q.welcome.l3.d"), systemImage: "barcode.viewfinder")
                 ], footnote: T("q.welcome.foot"))
             ),
             OnboardingQuestion(
                 id: "goal", title: T("q.goal.title"),
+                // Alle drei Wege (Entscheidung 3.12.2026): aufbauen, halten, abnehmen. „Abnehmen“ erst nach Zustimmung von
+                // Prüfer und Inhaber (`LoseRules.offered`).
+                kind: .choice(goalOptions)
+            ),
+            // Auflage 5 (Prüfer 3.12.2026): einmalige Abfrage vor dem Abnehmen; „trifft zu“ heißt Halten mit Hinweis.
+            OnboardingQuestion(
+                id: "loseHealth", title: T("all1.q.health.title"), subtitle: T("all1.q.health.sub"),
                 kind: .choice([
-                    OnboardingOption("muscle", title: T("q.goal.muscle"), subtitle: T("q.goal.muscle.sub"), systemImage: "dumbbell.fill"),
-                    OnboardingOption("gain", title: T("q.goal.gain"), subtitle: T("q.goal.gain.sub"), systemImage: "arrow.up.right"),
-                    OnboardingOption("both", title: T("q.goal.both"), subtitle: T("q.goal.both.sub"), systemImage: "sparkles")
-                ])
+                    OnboardingOption(LoseHealthCheck.none, title: T("all1.q.health.none")),
+                    OnboardingOption(LoseHealthCheck.applies, title: T("all1.q.health.applies"))
+                ]),
+                isVisible: { answers in answers["goal"] == "lose" }
             ),
             OnboardingQuestion(
                 id: "sex", title: T("q.sex.title"), subtitle: T("q.sex.sub"),
@@ -175,16 +209,21 @@ enum Recipe {
             OnboardingQuestion(
                 id: "target", title: T("q.target.title"), subtitle: T("q.target.sub"),
                 kind: .number(unit: "kg", range: 36...200, step: 0.5, defaultValue: { answers in
-                    (answers.double("weight") ?? 65) + 5
-                })
+                    let weight: Double = answers.double("weight") ?? 65
+                    guard answers["goal"] == "lose" else { return weight + 5 }
+                    return LoseRules.clampTarget(weight - 5, weight: weight, heightCm: answers.double("height") ?? 175)
+                }),
+                // Beim Halten ist das Wunschgewicht das jetzige.
+                isVisible: { answers in answers["goal"] != "maintain" }
             ),
+            // Paket P8 (Nr. 43): Schrittzahlen als grobe Hilfe in den Untertiteln; die Faktoren bleiben (`P8Questionnaire`).
             OnboardingQuestion(
-                id: "activity", title: T("q.activity.title"),
+                id: "activity", title: T("q.activity.title"), subtitle: T("p8.q.activity.sub"),
                 kind: .choice([
-                    OnboardingOption("low", title: T("q.activity.low"), subtitle: T("q.activity.low.sub"), systemImage: "sofa.fill"),
-                    OnboardingOption("medium", title: T("q.activity.medium"), subtitle: T("q.activity.medium.sub"), systemImage: "figure.walk"),
-                    OnboardingOption("high", title: T("q.activity.high"), subtitle: T("q.activity.high.sub"), systemImage: "figure.run"),
-                    OnboardingOption("veryHigh", title: T("q.activity.veryHigh"), subtitle: T("q.activity.veryHigh.sub"), systemImage: "figure.strengthtraining.traditional")
+                    OnboardingOption("low", title: T("q.activity.low"), subtitle: T("p8.q.activity.low.sub"), systemImage: "sofa.fill"),
+                    OnboardingOption("medium", title: T("q.activity.medium"), subtitle: T("p8.q.activity.medium.sub"), systemImage: "figure.walk"),
+                    OnboardingOption("high", title: T("q.activity.high"), subtitle: T("p8.q.activity.high.sub"), systemImage: "figure.run"),
+                    OnboardingOption("veryHigh", title: T("q.activity.veryHigh"), subtitle: T("p8.q.activity.veryHigh.sub"), systemImage: "figure.strengthtraining.traditional")
                 ])
             ),
             OnboardingQuestion(
@@ -195,6 +234,20 @@ enum Recipe {
                     OnboardingOption("4", title: T("q.training.4")),
                     OnboardingOption("6", title: T("q.training.6"))
                 ])
+            ),
+            // Paket P8 (Nr. 43): Kraft oder Ausdauer, nur wenn trainiert wird; überspringbar (`P8Questionnaire`).
+            OnboardingQuestion(
+                id: P8Questionnaire.trainingTypeID, title: T("p8.q.type.title"), subtitle: T("p8.q.type.sub"),
+                kind: .choice([
+                    OnboardingOption(P8Questionnaire.TrainingType.strength.rawValue, title: T("p8.q.type.strength"),
+                                     subtitle: T("p8.q.type.strength.sub"), systemImage: "dumbbell.fill"),
+                    OnboardingOption(P8Questionnaire.TrainingType.endurance.rawValue, title: T("p8.q.type.endurance"),
+                                     subtitle: T("p8.q.type.endurance.sub"), systemImage: "figure.run"),
+                    OnboardingOption(P8Questionnaire.TrainingType.mixed.rawValue, title: T("p8.q.type.mixed"),
+                                     subtitle: T("p8.q.type.mixed.sub"), systemImage: "figure.mixed.cardio")
+                ]),
+                isSkippable: true,
+                isVisible: { answers in (answers["trainingDays"] ?? "0") != "0" }
             ),
             // Trainingserfahrung (Nr. 7, entschieden 30.11.2026): gefragt, weil die Antwort den Plan sichtbar ändert
             // (Eiweiß je kg, beim Muskelaufbau Überschuss und Tempo; `TrainingExperience`). Der Plan nennt die Wirkung.
@@ -207,6 +260,19 @@ enum Recipe {
                     OnboardingOption("experienced", title: T("dec5.q.exp.experienced"),
                                      subtitle: T("dec5.q.exp.experienced.sub"))
                 ])
+            ),
+            // Paket P8 (Nr. 43): Eiweiß-Vorliebe, ±0,2 g je kg bei gleichen Kalorien; überspringbar (`P8Questionnaire`).
+            OnboardingQuestion(
+                id: P8Questionnaire.proteinPreferenceID, title: T("p8.q.protein.title"), subtitle: T("p8.q.protein.sub"),
+                kind: .choice([
+                    OnboardingOption(P8Questionnaire.ProteinPreference.standard.rawValue, title: T("p8.q.protein.standard"),
+                                     subtitle: T("p8.q.protein.standard.sub")),
+                    OnboardingOption(P8Questionnaire.ProteinPreference.more.rawValue, title: T("p8.q.protein.more"),
+                                     subtitle: T("p8.q.protein.more.sub")),
+                    OnboardingOption(P8Questionnaire.ProteinPreference.less.rawValue, title: T("p8.q.protein.less"),
+                                     subtitle: T("p8.q.protein.less.sub"))
+                ]),
+                isSkippable: true
             ),
             OnboardingQuestion(
                 id: "appetite", title: T("q.appetite.title"),

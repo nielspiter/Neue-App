@@ -2,13 +2,12 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Farben je Nährwert im Programm (Vorbild MacroFactor: kcal blau, Eiweiß rot, Fett gelb, Kohlenhydrate grün).
-/// An einer Stelle, damit das neue Design-System sie später zentral tauschen kann.
+/// Farben je Nährwert im Programm: dieselben wie überall in der App (`GPNutrient`, Etappe 2).
 enum ProgramColors {
-    static let kcal = Color.blue
-    static let protein = Color.red
-    static let fat = Color.orange
-    static let carbs = Color.green
+    static var kcal: Color { GPNutrient.kcal.color }
+    static var protein: Color { GPNutrient.protein.color }
+    static var fat: Color { GPNutrient.fat.color }
+    static var carbs: Color { GPNutrient.carbs.color }
 }
 
 /// Ein Tag der Wochenansicht.
@@ -27,6 +26,8 @@ struct ProgramScreen: View {
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
     @State private var selectedWeekday = Calendar.current.component(.weekday, from: .now)
     @State private var showHelp = false
+    /// Paket P9: Gesundheitsfrage am Regler (erst nach Freigabe des Abnehmens, `EffectProtection.handLossReleased`).
+    @AppStorage(LoseHealthCheck.storageKey) private var loseHealth: String = ""
 
     /// Kalender-Wochentage (1 = Sonntag), Montag zuerst.
     private let order = [2, 3, 4, 5, 6, 7, 1]
@@ -60,6 +61,8 @@ struct ProgramScreen: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
+                // Paket P7 (Nr. 37): auf dem iPad eine lesbare Spalte statt der ganzen Breite.
+                .gpReadableWidth()
             }
         }
         .background(Color(uiColor: .systemGroupedBackground))
@@ -73,7 +76,7 @@ struct ProgramScreen: View {
 
     /// Im Schutzfall darf der Nutzer seine Ziele ändern, der Hinweis mit Hilfe-Adressen steht aber immer darüber (G-14).
     private func safetyCard(_ plan: GainPlan) -> some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(Protection(plan: plan).safetyTexts, id: \.self) { text in
                     Text(text).font(.footnote)
@@ -97,7 +100,7 @@ struct ProgramScreen: View {
         let selectable = plan.style.userSetsMacros && !plan.usesSameTargetsEveryDay
         let since = (plan.style == .guided ? plan.startDate : (plan.programSince ?? plan.startDate))
             .formatted(.dateTime.day().month(.abbreviated))
-        return Card {
+        return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(programName(plan.style)).font(theme.font(.headline, weight: .bold))
@@ -195,7 +198,7 @@ struct ProgramScreen: View {
     // MARK: Programmstil
 
     private func styleCard(_ plan: GainPlan) -> some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("program.style.title")).font(theme.font(.headline, weight: .bold))
                 ForEach(ProgramStyle.allCases) { style in
@@ -216,7 +219,7 @@ struct ProgramScreen: View {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: style.symbol)
                     .font(.title3)
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(.secondary)
                     .frame(width: 28)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(style.title).font(.body.weight(.semibold))
@@ -226,13 +229,13 @@ struct ProgramScreen: View {
                 Spacer(minLength: 8)
                 Image(systemName: chosen ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(chosen ? theme.accent : Color.secondary)
+                    .foregroundStyle(chosen ? Color.primary : Color.secondary)
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(chosen ? theme.accent : Color.secondary.opacity(0.25), lineWidth: chosen ? 2 : 1)
+                    .strokeBorder(chosen ? Color.primary : Color.secondary.opacity(0.25), lineWidth: chosen ? 2 : 1)
             )
             .contentShape(Rectangle())
         }
@@ -244,7 +247,7 @@ struct ProgramScreen: View {
 
     private func guidedCard(_ plan: GainPlan) -> some View {
         let today = plan.targets(on: .now)
-        return Card {
+        return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("program.guided.title")).font(theme.font(.headline, weight: .bold))
                 LabeledContent(T("macro.kcal"), value: "\(today.kcal.whole) kcal")
@@ -269,7 +272,7 @@ struct ProgramScreen: View {
         let locked = !same && day.locked
         let maxShare = ProgramRules.maxCarbShare(kcal: macros.kcal, proteinPerKg: day.proteinPerKg, weightKg: weight)
         let share = min(day.carbShare, maxShare)
-        return Card {
+        return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 14) {
                 Picker(T("program.days"), selection: Binding(
                     get: { same },
@@ -289,7 +292,7 @@ struct ProgramScreen: View {
                         edit { plan in plan.resetAllDays() }
                         Haptics.tick()
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.bordered).tint(Color.primary)
                     .controlSize(.small)
                     if !same {
                         Button {
@@ -298,7 +301,7 @@ struct ProgramScreen: View {
                         } label: {
                             Image(systemName: day.locked ? "lock.fill" : "lock.open")
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.bordered).tint(Color.primary)
                         .controlSize(.small)
                         .accessibilityLabel(day.locked ? T("program.unlock") : T("program.lock"))
                     }
@@ -315,6 +318,16 @@ struct ProgramScreen: View {
                     proteinRow(day: day, macros: macros)
                     Divider()
                     ratioRow(share: share, maxShare: maxShare, macros: macros, weight: weight)
+                    // Paket P8 (Nr. 45): Vorlagen setzen nur den Regler „Kohlenhydrate zu Fett“; nie im Schutzfall.
+                    // Beim Abnehmen unter BMI 22 ohne „Sehr wenig Kohlenhydrate“ (`DietPreset.offered`).
+                    let presets: [DietPreset] = DietPreset.offered(plan: plan, currentKg: currentWeight)
+                    if !presets.isEmpty {
+                        Divider()
+                        DietPresetRow(share: share, maxShare: maxShare, presets: presets) { preset in
+                            editDay { target in target.carbShare = preset.share(limitedTo: maxShare) }
+                            Haptics.tick()
+                        }
+                    }
                 }
                 .disabled(locked)
                 .opacity(locked ? 0.5 : 1)
@@ -325,11 +338,22 @@ struct ProgramScreen: View {
     @ViewBuilder
     private func kcalRow(_ plan: GainPlan, day: DayTarget, macros: DayMacros) -> some View {
         if plan.style.userSetsKcal {
-            Stepper(value: Binding(
-                get: { day.kcal },
-                set: { value in editDay { target in target.kcal = value } }
-            ), in: ProgramRules.kcalRange, step: ProgramRules.kcalStep) {
-                LabeledContent(T("macro.kcal"), value: "\(day.kcal.whole) kcal")
+            // Paket P9 (G-A9): Untergrenze, Sperre im Schutzfall und Spielraum (höchstens 10 Prozent unter dem Verbrauch,
+            // `EffectProtection.handLeeway`) gelten auch im manuellen Programm.
+            let released: Bool = EffectProtection.handLossReleased
+            let health: String? = loseHealth.isEmpty ? nil : loseHealth
+            VStack(alignment: .leading, spacing: 6) {
+                Stepper(value: Binding(
+                    get: { day.kcal },
+                    set: { value in editDay { target in target.kcal = value } }
+                ), in: EffectProtection.manualKcalRange(plan: plan, dayKcal: day.kcal, currentKg: plan.referenceWeightKg,
+                                                         healthAnswer: health, released: released),
+                   step: ProgramRules.kcalStep) {
+                    LabeledContent(T("macro.kcal"), value: "\(day.kcal.whole) kcal")
+                }
+                if EffectProtection.setsKcalByHand(plan) {
+                    handLimitNote(plan, released: released)
+                }
             }
         } else {
             VStack(alignment: .leading, spacing: 4) {
@@ -338,6 +362,41 @@ struct ProgramScreen: View {
                     .font(.footnote).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+        }
+    }
+
+    /// Paket P9: ein ruhiger Satz am Regler, warum er nicht tiefer geht. Erst wenn Abnehmen freigegeben ist, einmal die
+    /// Gesundheitsfrage; danach gelten die Grenzen des Abnehmens.
+    @ViewBuilder
+    private func handLimitNote(_ plan: GainPlan, released: Bool) -> some View {
+        if Protection(plan: plan).isActive {
+            Text(T("p9.program.protected"))
+                .font(.footnote).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        } else if !released {
+            Text(T("p9.program.leeway"))
+                .font(.footnote).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        } else if loseHealth != LoseHealthCheck.none && loseHealth != LoseHealthCheck.applies {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(T("p9.program.healthIntro"))
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("all1.q.health.title")).font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("all1.q.health.sub")).font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Button(T("all1.q.health.none")) { loseHealth = LoseHealthCheck.none }
+                    Button(T("all1.q.health.applies")) { loseHealth = LoseHealthCheck.applies }
+                }
+                .buttonStyle(.bordered)
+                .tint(Color.primary)
+            }
+        } else {
+            Text(T("p9.program.released"))
+                .font(.footnote).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

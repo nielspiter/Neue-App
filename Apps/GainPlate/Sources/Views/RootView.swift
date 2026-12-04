@@ -13,6 +13,8 @@ struct RootView: View {
     @State private var tab = "today"
     @State private var showScan = false
     @State private var showQuickAdd = false
+    /// Womit „Eintragen“ startet: ab Werk wie bisher, nach einem Weg ohne KI am passenden Reiter (`NoEstimateWay`).
+    @State private var quickAddStart: QuickAddView.Start = .all
     /// Zustimmung zur KI abgelehnt: Nach dem Schließen gleich „Schnell eintragen“ öffnen (Suche, Strichcode,
     /// eigene Zahlen), damit Ablehnen direkt zu den Wegen ohne KI führt (Urteil Astra 2, Punkt 5).
     @State private var quickAddAfterScan = false
@@ -25,7 +27,7 @@ struct RootView: View {
     @State private var showCameraOff = false
     @State private var showPhotoLimit = false
     /// Bezahlmodell 30.11.2026 (`PremiumGate`): ohne Test und Premium die Erklärung statt der Kamera; mit Premium
-    /// nach etwa 15 Schätzungen am Tag ein neutraler Satz.
+    /// nach 5 (Test) oder 8 (Abo) Schätzungen am Tag ein neutraler Satz.
     @State private var premiumInfo: PremiumFeature?
     @State private var showDailyCap = false
     /// „Zum Teller“ im Foto-Ergebnis: danach das Blatt „Eintragen“ mit dem offenen Teller.
@@ -95,6 +97,9 @@ struct RootView: View {
                     return counts
                 },
                 rejection: { $0.isFood ? nil : ScanRejection(title: T("result.notFood.title"), tip: T("result.notFood.body")) },
+                // Kein Netz, Zeitüberschreitung oder unbrauchbares Foto: „Von Hand eintragen“ direkt auf dem Fehler-Bildschirm.
+                // Nichts ist gebucht und nichts gezählt; der Ersatzweg bucht unter dem Schlüssel desselben Entwurfs (G-24).
+                fallback: ScanFallback(title: T("pay5.manual"), action: { _ in manualAfterFailure() }),
                 onClose: {
                     // Ohne Zustimmung geschlossen heißt: abgelehnt (der Kern schließt den Ablauf beim Ablehnen).
                     if !core.hasAIConsent && !UserDefaults.standard.bool(forKey: "shotScan") { quickAddAfterScan = true }
@@ -102,9 +107,9 @@ struct RootView: View {
                     // unbrauchbares Foto): gleich „Ohne Foto eintragen“ mit der Uhrzeit des Versuchs anbieten (G-16).
                     // Der Ersatzweg gehört zum selben Entwurf und bucht unter seinem Schlüssel (G-24).
                     let rescue = ScanRescue.shared.draft.closedRescue()
-                    if !quickAddAfterScan, !UserDefaults.standard.bool(forKey: "shotScan") {
-                        rescueDate = rescue?.date
-                        ScanRescue.shared.rescueKey = rescue?.key
+                    if !quickAddAfterScan, !UserDefaults.standard.bool(forKey: "shotScan"), let rescue {
+                        rescueDate = rescue.date
+                        ScanRescue.shared.rescueKey = rescue.key
                     }
                     showScan = false
                 }
@@ -157,8 +162,11 @@ struct RootView: View {
         .sheet(isPresented: $showWeightFromAction) {
             WeightEntrySheet(initial: latestWeight)
         }
-        .sheet(isPresented: $showQuickAdd, onDismiss: { openPhotoFromLogSheet() }) {
-            QuickAddView()
+        .sheet(isPresented: $showQuickAdd, onDismiss: {
+            quickAddStart = .all
+            openPhotoFromLogSheet()
+        }) {
+            QuickAddView(start: quickAddStart)
         }
         .sheet(isPresented: $showPlateAdd, onDismiss: {
             PlateDraft.shared.openRequested = false
@@ -177,10 +185,10 @@ struct RootView: View {
                             onPurchase: { core.isPaywallPresented = true })
         }
         .sheet(item: $premiumInfo) { feature in
-            PremiumExplainSheet(feature: feature, onManual: { showQuickAdd = true })
+            PremiumExplainSheet(feature: feature, onManual: { openLog(.manual) }, onWay: { way in openLog(way) })
         }
         .sheet(isPresented: $showDailyCap) {
-            DailyCapSheet(onManual: { showQuickAdd = true })
+            DailyCapSheet(onWay: { way in openLog(way) })
         }
         // „Foto/KI“ im Blatt „Eintragen“: erst Blatt zu, dann Kamera (auch wenn das Blatt von „Heute“ geöffnet wurde).
         .onChange(of: LogSheetRouter.shared.wantsPhoto) { _, wants in
@@ -191,14 +199,32 @@ struct RootView: View {
         // löscht sie und setzt die Schnellaktionen (ohne „Gewicht eintragen“ bei Essstörung). Ersetzt die zwei
         // früheren Aufgaben für Schnellaktionen und Erinnerungen.
         .protectionRefresh()
+        // Abnehmen: Ende am Ziel oder unter BMI 18,5, Tempo unter BMI 22 gedrosselt (Prüfer 3.12.2026).
+        .loseAutoAdjust()
+        // Paket P9: Schutz für alle Ziele (Zielgewicht prüfen, Ende nach Wirkung, Bremse beim Halten).
+        .p9SafetyAdjust()
         // Apple Health (nur was im Profil eingeschaltet ist): beim Öffnen und beim Verlassen der App abgleichen,
         // damit Nachträge im Tagebuch und neue Wiegungen ankommen. Ohne Einschalten passiert nichts.
         .onChange(of: scenePhase, initial: true) { _, phase in
             guard phase != .inactive, HealthSettings.anyOn else { return }
             Task { await HealthSync.run(context: context) }
         }
+        // Paket P4: Übertrag nicht gegessener kcal für heute (nur wenn eingeschaltet; `Rollover.swift`).
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            guard phase == .active else { return }
+            Rollover.refresh(context: context, plan: planStore.plan)
+        }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            // Faire Tagesgrenze: Test (5) oder Abo (8), aus StoreKit auf diesem iPhone.
+            guard phase == .active else { return }
+            Task { await TrialStatus.refresh() }
+        }
         .onAppear {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
+            // Paket P4: Beispiel-Bewegung für Bildschirmfotos (`-p4SeedExercise YES`).
+            ExerciseDiarySection.seedForScreenshot(context: context)
+            // Reste früherer Aufnahmen (Band „Eingelesen“, Restaurant von heute) nur dort, wo sie hingehören.
+            TaskShots.clearLeftovers(context: context)
             // Folgen zu den fünf Aufgaben (`-taskShot`, TaskScreenshots.swift): Daten in den Zustand der Szene bringen.
             TaskShots.prepare(context: context, planStore: planStore)
             // `-shotSlot lunch`: der Foto-Ablauf trägt heute in diesen Platz ein (wie aus „+“ an Mittag).
@@ -260,6 +286,27 @@ struct RootView: View {
             default: tab = "today"
             }
         }
+    }
+
+    /// Weg ohne KI (Tagesgrenze, kein Zugang): „Eintragen“ gleich am passenden Reiter.
+    private func openLog(_ way: NoEstimateWay) {
+        quickAddStart = way.start
+        showQuickAdd = true
+    }
+
+    /// „Von Hand eintragen“ auf dem Fehler-Bildschirm des Foto-Ablaufs (G-16): Ablauf schließen, danach „Ohne Foto
+    /// eintragen“ mit der Uhrzeit des Versuchs. War schon etwas gespeichert, gibt es keinen Rettungsweg (kein
+    /// Doppeleintrag); dann öffnet nur das Blatt „Eintragen“ bei den eigenen Zahlen.
+    private func manualAfterFailure() {
+        let rescue = ScanRescue.shared.draft.closedRescue()
+        if let rescue {
+            rescueDate = rescue.date
+            ScanRescue.shared.rescueKey = rescue.key
+        } else {
+            quickAddStart = .manual
+            quickAddAfterScan = true
+        }
+        showScan = false
     }
 
     private func openPhotoFromLogSheet() {

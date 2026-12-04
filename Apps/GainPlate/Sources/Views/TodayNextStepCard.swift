@@ -25,6 +25,8 @@ struct TodayNextStepCard: View {
     var onScan: (() -> Void)? = nil
     /// Schutzfall aus dem Plan; `.none` zeigt die normale Karte.
     var protection: Protection = .none
+    /// Halten, Definieren, Abnehmen: Ideen nur, was noch ganz ins Tagesziel passt (Budget), statt aufzufüllen.
+    var withinBudget: Bool = false
 
     /// „Das esse ich nicht“ aus dem Profil: nie als Idee vorschlagen (G-A19).
     @AppStorage(FoodExclusion.storageKey) private var exclusionsRaw = ""
@@ -47,7 +49,7 @@ struct TodayNextStepCard: View {
         let span = meals.kcalSpan
         let state = NextStepState.make(total: totals.kcal, low: span.low, high: span.high, target: kcalTarget)
         VStack(alignment: .leading, spacing: 8) {
-            Card {
+            Card(padding: GPSpace.outer) {
                 VStack(alignment: .leading, spacing: 12) {
                     if protection.isActive {
                         protectedContent
@@ -90,18 +92,23 @@ struct TodayNextStepCard: View {
     private func openContent(totals: Nutrients, span: (low: Double, high: Double)) -> some View {
         // Eine Zeile statt Zahl plus Spanne darunter (Prüfung 30.11.): gerundet, nie genauer als die Schätzung.
         heading(icon: "fork.knife", title: remainingTitle(totals: totals, span: span))
-        let list = FillUpFood.ranked(remainingKcal: kcalTarget - totals.kcal,
-                                     remainingProtein: proteinTarget - totals.protein,
-                                     appetite: appetite,
-                                     excluding: FoodExclusion.decode(exclusionsRaw))
+        // Halten, Definieren, Abnehmen: „Was passt heute noch?“ aus leichten Ideen statt Auffüll-Ideen.
+        let list = withinBudget
+            ? FillUpFood.budgetRanked(remainingKcal: kcalTarget - totals.kcal,
+                                      excluding: FoodExclusion.decode(exclusionsRaw))
+            : FillUpFood.ranked(remainingKcal: kcalTarget - totals.kcal,
+                                remainingProtein: proteinTarget - totals.protein,
+                                appetite: appetite,
+                                excluding: FoodExclusion.decode(exclusionsRaw))
         let ideas = TodayIdeas.shows(paused: ideasPaused, skippedDay: skippedDay, protection: protection)
-            ? TodayIdeas.pick(own: ownCandidates, list: list, remainingKcal: kcalTarget - totals.kcal)
+            ? TodayIdeas.pick(own: ownCandidates, list: list, remainingKcal: kcalTarget - totals.kcal,
+                              withinBudget: withinBudget)
             : []
         if let food = TodayIdeas.current(ideas, index: ideaIndex) {
             Divider()
             HStack {
-                Text(food.isOwn ? T("ideas.own") : T("nextcard.idea"))
-                    .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Text(food.isOwn ? T("ideas.own") : T(withinBudget ? "all1.ideas.fits" : "nextcard.idea"))
+                    .font(GPText.caption.font).foregroundStyle(.secondary)
                 Spacer(minLength: 8)
                 // Pause jederzeit erreichbar, ohne Umweg ins Profil (G-19).
                 Menu {
@@ -118,21 +125,21 @@ struct TodayNextStepCard: View {
             HStack(spacing: 12) {
                 Image(systemName: food.drinkable ? "cup.and.saucer.fill" : (food.isOwn ? "star" : "fork.knife"))
                     .font(.headline)
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(.secondary)
                     .frame(width: 40, height: 40)
-                    .background(theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: GPRadius.control, style: .continuous))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(food.name).font(theme.font(.headline, weight: .semibold))
+                    Text(food.name).font(GPText.section.font)
                         .fixedSize(horizontal: false, vertical: true)
                     Text("+\(food.kcal.whole) kcal · +\(food.protein.whole) g \(T("macro.proteinShort"))")
-                        .font(.subheadline.monospacedDigit())
+                        .font(GPText.body.font.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
             }
             .accessibilityElement(children: .combine)
             if appetite == "hard", food.drinkable {
-                Text(T("nextcard.drinkHint")).font(.caption).foregroundStyle(.secondary)
+                Text(T("nextcard.drinkHint")).font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             // Gleich gewichtet nebeneinander: eintragen oder heute nichts vorschlagen (G-19, Gegenlesen Rang 3).
@@ -163,7 +170,7 @@ struct TodayNextStepCard: View {
                         Label(T("nextcard.other"), systemImage: "arrow.triangle.2.circlepath")
                             .frame(minHeight: 44)
                     }
-                    .font(.subheadline.weight(.semibold))
+                    .font(GPText.section.font)
                     .foregroundStyle(.primary)
                 }
                 Spacer(minLength: 8)
@@ -174,7 +181,7 @@ struct TodayNextStepCard: View {
             // Ruhig sagen, warum keine Idee kommt, und wie sie zurückkommt.
             HStack(spacing: 8) {
                 Text(ideasPaused ? T("ideas.paused") : T("ideas.skipped"))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 if !ideasPaused {
@@ -246,7 +253,7 @@ struct TodayNextStepCard: View {
             let uuid = String(id.dropFirst(5))
             return allMeals.first { $0.id.uuidString == uuid }?.repeated()
         case .list(let id):
-            guard let food = FillUpFood.all.first(where: { $0.id == id }) else { return nil }
+            guard let food = FillUpFood.find(id) else { return nil }
             return Meal(name: food.name, kcal: food.kcal, protein: food.protein, origin: .list)
         }
     }
@@ -284,16 +291,16 @@ struct TodayNextStepCard: View {
     @ViewBuilder
     private var protectedContent: some View {
         heading(icon: "heart", title: T("protect.today.title"))
-        Text(T("protect.today.d")).font(.subheadline).foregroundStyle(.secondary)
+        Text(T("protect.today.d")).font(GPText.body.font).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
         ForEach(protection.safetyTexts, id: \.self) { text in
-            Text(text).font(.subheadline)
+            Text(text).font(GPText.body.font)
                 .fixedSize(horizontal: false, vertical: true)
         }
         HStack(spacing: 8) {
             Button(T("safety.help")) { showHelp = true }
                 .buttonStyle(.bordered)
-                .tint(theme.accent)
+                .tint(Color.primary)
             Spacer(minLength: 8)
             photoLink
         }
@@ -304,7 +311,7 @@ struct TodayNextStepCard: View {
     @ViewBuilder
     private func doneContent(icon: String, title: String, detail: String) -> some View {
         heading(icon: icon, title: title)
-        Text(detail).font(.subheadline).foregroundStyle(.secondary)
+        Text(detail).font(GPText.body.font).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -312,13 +319,13 @@ struct TodayNextStepCard: View {
         HStack(spacing: 12) {
             Image(systemName: icon)
                 .font(.title3.weight(.semibold))
-                .foregroundStyle(theme.onAccent)
+                .foregroundStyle(.secondary)
                 .frame(width: 44, height: 44)
-                .background(theme.gradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: GPRadius.control, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(T("nextcard.label")).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
-                Text(title).font(theme.font(.headline, weight: .bold))
+                Text(T("nextcard.label")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(title).font(GPText.section.font)
                     .fixedSize(horizontal: false, vertical: true)
                     .contentTransition(.numericText())
             }
@@ -341,7 +348,7 @@ struct TodayNextStepCard: View {
                 }
                 .frame(minHeight: 44)
             }
-            .font(.subheadline)
+            .font(GPText.body.font)
             .foregroundStyle(.secondary)
         }
     }
@@ -353,6 +360,18 @@ struct TodayNextStepCard: View {
         // Ohne Gratis-Fotos (freeScans 0 oder aufgebraucht) keine Zeile „0 Gratis-Fotos“.
         let hasFree: Bool = core.gate.freeScans > 0 && core.gate.freeScansLeft > 0
         let showsFree: Bool = PremiumGate.freeEstimates > 0 && hasFree && !core.purchases.hasAccess
+        // Faire Tagesgrenze (2.12.2026): erst kurz vorher ein freundlicher Satz mit den kostenlosen Wegen daneben.
+        let inTrial: Bool = TrialStatus.isInTrial
+        let used: Int = EstimateQuota.standard.usedToday()
+        let showsCap: Bool = PremiumGate.hasAccess(core) && PremiumGate.showsCapHint(usedToday: used, inTrial: inTrial)
+        let left: Int = max(0, PremiumGate.cap(inTrial: inTrial) - used)
+        if showsCap {
+            Label(left > 0 ? T("nextcard.cap", left) : T("pay5.cap"), systemImage: "camera")
+                .font(GPText.caption.font)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 4)
+        }
         if streak > 0 || showsFree {
             HStack(spacing: 16) {
                 if streak > 0 {
@@ -362,7 +381,7 @@ struct TodayNextStepCard: View {
                     Label(T("nextcard.free", core.gate.freeScansLeft), systemImage: "camera")
                 }
             }
-            .font(.caption)
+            .font(GPText.caption.font)
             .foregroundStyle(.secondary)
             .padding(.horizontal, 4)
         }
@@ -389,19 +408,19 @@ struct UndoBanner: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.accent)
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(.primary)
                 .accessibilityHidden(true)
             Text(text).font(.footnote.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             Button(action: onUndo) {
-                Text(T("nextcard.undo")).font(.footnote.weight(.bold))
+                Text(T("nextcard.undo")).font(GPText.section.font)
                     .frame(minHeight: 44)
             }
-            .foregroundStyle(theme.accent)
+            .foregroundStyle(.primary)
         }
-        .padding(.horizontal, 14)
-        .background(theme.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(.horizontal, GPSpace.outer)
+        .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: GPRadius.control, style: .continuous))
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 }

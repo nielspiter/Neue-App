@@ -38,7 +38,7 @@ struct YearReviewView: View {
                     table(review)
                     highlights(review)
                 } else {
-                    Card {
+                    Card(padding: GPSpace.outer) {
                         Text(T("gx.review.empty")).font(.subheadline).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -76,7 +76,7 @@ struct YearReviewView: View {
         // Zielweg mit Bezug (Startgewicht, Planstart), damit er nicht der Gewichtsänderung des Zeitraums widerspricht.
         let goalLine: ReviewGoal.Line? = Protection.reviewShowsGoal(plan: plan)
             ? plan.flatMap { ReviewGoal.line(plan: $0, trendKg: r.trendEndKg, periodStart: r.interval.start) } : nil
-        return Card {
+        return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .top, spacing: 12) {
                     tile(T("gx.review.weight"),
@@ -142,7 +142,7 @@ struct YearReviewView: View {
 
     private func foodChart(_ r: PeriodReview) -> some View {
         let groups = r.groups.filter { $0.loggedDays > 0 }
-        return Card(padding: 14) {
+        return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(T("gx.review.chart.food")).font(theme.font(.headline, weight: .semibold))
                 if groups.isEmpty {
@@ -152,9 +152,9 @@ struct YearReviewView: View {
                         ForEach(groups) { g in
                             BarMark(x: .value("Zeit", g.start, unit: unit),
                                     yStart: .value("von", g.avgKcalLow), yEnd: .value("bis", g.avgKcalHigh))
-                                .foregroundStyle(theme.accent.opacity(0.2))
+                                .foregroundStyle(GPNutrient.kcal.color.opacity(0.2))
                             BarMark(x: .value("Zeit", g.start, unit: unit), y: .value("kcal", g.avgKcal), width: .ratio(0.35))
-                                .foregroundStyle(theme.accent.opacity(0.8))
+                                .foregroundStyle(GPNutrient.kcal.color.opacity(0.8))
                                 .cornerRadius(3)
                         }
                     }
@@ -169,17 +169,17 @@ struct YearReviewView: View {
     @ViewBuilder private func weightChart(_ r: PeriodReview) -> some View {
         let points: [(date: Date, kg: Double)] = r.groups.compactMap { g in g.trendKg.map { (date: g.start, kg: $0) } }
         if points.count >= 2 {
-            Card(padding: 14) {
+            Card(padding: GPSpace.outer) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(T("gx.review.chart.weight")).font(theme.font(.headline, weight: .semibold))
                     Chart {
                         ForEach(Array(points.enumerated()), id: \.offset) { _, p in
                             LineMark(x: .value("Zeit", p.date, unit: unit), y: .value("kg", p.kg))
-                                .foregroundStyle(theme.accent)
+                                .foregroundStyle(GPData.weight)
                                 .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
                                 .interpolationMethod(.catmullRom)
                             PointMark(x: .value("Zeit", p.date, unit: unit), y: .value("kg", p.kg))
-                                .foregroundStyle(theme.accent)
+                                .foregroundStyle(GPData.weight)
                                 .symbolSize(20)
                         }
                     }
@@ -193,7 +193,7 @@ struct YearReviewView: View {
     // MARK: Tabelle
 
     private func table(_ r: PeriodReview) -> some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(span.grouping == .month ? T("gx.review.table.months") : T("gx.review.table.weeks"))
                     .font(theme.font(.headline, weight: .semibold))
@@ -237,7 +237,7 @@ struct YearReviewView: View {
     @ViewBuilder private func highlights(_ r: PeriodReview) -> some View {
         let showsRun = Protection.reviewShowsRun(plan: planStore.plan) && r.longestRun > 1
         if showsRun || r.topWeekday != nil || !r.topMeals.isEmpty {
-            Card {
+            Card(padding: GPSpace.outer) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(T("gx.review.highlights")).font(theme.font(.headline, weight: .semibold))
                     if showsRun {
