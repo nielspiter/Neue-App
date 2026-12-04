@@ -6,7 +6,7 @@ Es gilt die Tabelle „Alle Apps heute“; ältere Abschnitte weiter unten sind 
 
 ## Alle Apps heute (Stand 4.12.2026)
 
-Fokus bis Monatsende: GainPlate, Wiederwert, Zutatenklar. Das sind die **Prioritäts-Apps** im Sinn der
+Fokus bis Monatsende: GainPlate, Wiederwert, Zutatenklar. Neue Apps erst nach dem Plan der großen Überplanung am 7.12.2026 (Handbuch Teil E, Zeile „Neue Apps und Takt“). Das sind die **Prioritäts-Apps** im Sinn der
 Kontingent-Bremse (Handbuch Teil E). Zwei Rollen sind getrennt:
 
 - **Vorrang:** GainPlate. Haupt-App; bei Engpässen (Bau-Rechner, Kontingent, Zeit des Inhabers) geht sie vor.
@@ -22,8 +22,8 @@ Status, nur ein Vorschlag des Gegenlesers (Tabelle weiter unten). Zugang: welche
 | App | Status | Seit, Quelle | Zugang | Bemerkung |
 |---|---|---|---|---|
 | GainPlate (Kalorienzähler) | aktiv, **Vorrang** | 3.12. (Inhaber) | 1 | voller Umfang, Start Anfang Januar |
-| Wiederwert (mit Verkaufsklar, Kaufradar) | aktiv, **Pilot** (erste Einreichung) | 3.12. (Inhaber); Pilot laut Abschnitt „Pilot“ | 1 | marktreif bis 31.12.; Auftrag A-2026-12-04-1 an Zugang 2 wartet |
-| Zutatenklar | aktiv | 3.12. 18:07 (Inhaber) | 1 | marktreif bis 31.12. |
+| Wiederwert (mit Verkaufsklar, Kaufradar) | aktiv, **Pilot** (erste Einreichung) | 3.12. (Inhaber); Pilot laut Abschnitt „Pilot“ | 1 | marktreif bis 31.12.; Auftrag A-2026-12-04-1 an Zugang 2 offen (nur neue Datei, `docs/UEBERGABE.md` Abschnitt 2) |
+| Zutatenklar | aktiv | 3.12. 18:07 (Inhaber) | 1 | marktreif bis 31.12.; Auftrag A-2026-12-04-2 an Zugang 2 offen (nur neue Datei) |
 | Fundwert (mit Möbelwert) | wartet | 4.12. | 1 | gebaut, nicht im Fokus |
 | Fangbuch | wartet | 4.12. | 1 | gebaut, nicht im Fokus |
 | Kartenwert | pausiert | 30.11. (Inhaber) | 1 | bis GainPlate und Wiederwert fertig sind |

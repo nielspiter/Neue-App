@@ -48,7 +48,7 @@ größten Lücken, nächster Schritt. Die Übersicht je App steht in `docs/PORTF
 
 Der Dauerauftrag bleibt, die Reihenfolge ändert sich: **Zuerst wird eine App nach allen Vorgaben des Inhabers so weit
 wie möglich zur Perfektion gebracht, dann zwei bis drei weitere, erst danach die übrigen.** Erste App: Wiederwert
-(Pilot), danach Rotstift und GainPlate; der Inhaber kann die Wahl ändern. Kern, Prüfer, Test und die Mac-Rechner
+(Pilot), danach Rotstift und GainPlate; der Inhaber kann die Wahl ändern. *Überholt:* Es gilt `docs/PORTFOLIO.md` (Vorrang GainPlate, Rotstift ausgenommen). Kern, Prüfer, Test und die Mac-Rechner
 arbeiten zuerst für die erste App. Die anderen App-Stränge laufen nachrangig weiter, sammeln ihre Änderungen und
 starten höchstens einen Bau-Lauf je Runde, damit die Bau-Schlange frei bleibt.
 
@@ -246,7 +246,7 @@ ein- bis zweimal am Tag kurz informiert, was neu dazugekommen ist.
 - Nachschub neuer Ideen: `docs/NACHSCHUB.md`, Stufenplan: `docs/PRODUKTIONSSTRASSE.md` (Strang „Ideen-Nachschub“).
   Eine Idee wird nur gezogen, wenn sie Anspruch, Bedarfsblatt, skizzierten Freigabetest und Datenblatt hat, und darf
   auch als Funktion in einer bestehenden App landen. Bau-Tempo ist nicht Einreich-Tempo (`docs/EINREICHEN.md`).
-- Tagesbericht an den Inhaber (morgens und abends, kurz): was neu ist, Stand des Piloten, Zustand je App aus
+- Tagesbericht an den Inhaber (einmal abends, 19 Uhr Wien, höchstens 5 Zeilen; *überholt:* „morgens und abends“, `docs/ERFAHRUNG.md` G1): was neu ist, Stand des Piloten, Zustand je App aus
   `docs/PORTFOLIO.md`, offene Entscheidungen, Verbrauch.
 - Feste Kennzahlen zum Verbrauch: OpenAI-Kosten im laufenden Monat (aus `kosten.md`, Grenze 50 €), Mac-Bauminuten der
   CI je Tag, Zahl der laufenden Arbeitsstränge. Steigt eine davon ohne sichtbaren Fortschritt, wird zuerst dort gespart.

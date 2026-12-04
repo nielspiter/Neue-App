@@ -4,6 +4,8 @@ Stand 2026-11-28 · gepflegt vom Strang „Ideen-Nachschub für neue Apps aufbau
 („Apps zum Branchenführer optimieren“). Ideen-Vorrat: `docs/NACHSCHUB.md`. Gültige App-Liste: `docs/PORTFOLIO.md`.
 Überwachung und Kennzahlen: `docs/SCHLEIFE.md`, Abschnitt „Produktionsstraße und Überwachung“.
 
+Stand 4.12.2026: Fokus bis 31.12. auf GainPlate, Wiederwert, Zutatenklar; neue Apps erst nach dem Plan der großen Überplanung am 7.12.2026. Die Zieh-Regel unten gilt bis 7.12.; ob und in welchem Takt danach neue Apps kommen, wird am 7.12. entschieden (Handbuch Teil E, Vorrang-Tabelle, Zeile „Neue Apps und Takt“).
+
 ## Ziel und Grundgedanke
 
 Der Inhaber will nicht hinter jeder App stehen. Die Straße läuft von selbst: Ideen finden, bewerten, Soll schreiben,

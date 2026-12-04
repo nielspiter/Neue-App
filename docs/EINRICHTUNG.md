@@ -52,20 +52,20 @@ Laufende Kosten: Apple 99 € im Jahr, KI etwa 0,1 bis 1 Cent pro Foto, Cloudfla
    https://developer.apple.com/app-store/small-business-program/
 
 ### 1f. Abos anlegen (pro App)
-In der App → **Monetarisierung → Abonnements** → Abo-Gruppe anlegen, z. B. „Premium“. Darin drei Abos:
+In der App → **Monetarisierung → Abonnements** → Abo-Gruppe anlegen, z. B. „Premium“. Darin zwei Abos (Jahr und Monat, kein Wochenabo, Messlatte Nr. 23):
 
 | Produkt-ID | Laufzeit | Startpreis (Vorschlag) |
 |---|---|---|
 | `gainplate.premium.yearly` | 1 Jahr | 39,99 € |
 | `gainplate.premium.monthly` | 1 Monat | 9,99 € |
-| `gainplate.premium.weekly` | 1 Woche | 4,99 € |
 
-Für Restlos genauso mit `restlos.premium.yearly`, `restlos.premium.monthly`, `restlos.premium.weekly`
-(Vorschlag: 29,99 € / 6,99 € / 2,99 €).
+Für Restlos genauso mit `restlos.premium.yearly` und `restlos.premium.monthly`.
 Für Wiederwert genauso mit `wiederwert.premium.yearly` und `wiederwert.premium.monthly` (kein Wochenabo)
-(Vorschlag: 29,99 € / 6,99 € / 2,99 €). Für jede weitere App stehen die Kennungen in `Apps/<Name>/APP.md`.
+Für jede weitere App stehen die Kennungen in `Apps/<Name>/APP.md`.
+Preise: Die Vorschläge oben sind vom 28.11. und überholt. Es gilt die Preis-Regel im Handbuch Teil E (bis zu 10 % unter
+dem Marktführer; Stand 4.12.: Kalorienzähler 31,99/8,99 €, Wiederwert 39,99/7,99 €).
 
-Beim **Jahresabo**: **Einführungsangebot** → „Kostenlos“ → **3 Tage** (passt zur Zeitleiste in der App).
+Beim **Jahresabo**: **Einführungsangebot** → „Kostenlos“ → **7 Tage** (Kalorienzähler 14 Tage; Handbuch Teil E, Zeile „Testdauer“; früher hier 3 Tage).
 Für jedes Abo einen Anzeigenamen und eine kurze Beschreibung eintragen (DE und EN).
 
 ### 1g. Schlüssel für den automatischen Upload

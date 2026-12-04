@@ -4,13 +4,15 @@ Auftrag des Inhabers (4.12.2026): Wenn ein zweites Abo dazukommt, muss es die ge
 gut wie ohne Qualitätsverlust übernehmen. Diese Seite ist der Einstieg dafür. Geführt wird sie vom Strang, der auch
 `docs/BAUHANDBUCH.md` führt (ein Schreiber).
 
-Stand: Entwurf 3 vom 4.12.2026, nach Probe-Übergabe 2. Der zweite Zugang ist seit 4.12. eingerichtet
+Stand: Entwurf 4 vom 4.12.2026, nach Probe-Übergabe 3 und Schlussprüfung durch Zugang 2. Der zweite Zugang ist seit 4.12. eingerichtet
 (`docs/abstimmung/an-ersten-zugang.md`); an einer echten App-Übergabe ist noch nichts gemessen.
 
 ## 0 Wo steht was (zuerst lesen)
 
-Das Repo hat keinen gepflegten Hauptzweig. Der Standard-Zweig zeigt einen alten Stand vom 27.11.2026 und ist nicht
-maßgeblich. Es gilt:
+Kurzfassung für den ersten Tag (Start-Zweig, Fallen als Checkliste, Form der Fragen, Begriffe): `docs/ERSTER_TAG.md`.
+
+Standard-Zweig bei GitHub ist seit 4.12.2026 17:57 UTC der Sammelzweig `claude/project-thread-hebc7k` (auf Wunsch des
+Inhabers umgestellt, per `gh api` geprüft). Einen eigenen Hauptzweig gibt es nicht. Es gilt:
 
 | Was | Zweig |
 |---|---|
@@ -19,9 +21,11 @@ maßgeblich. Es gilt:
 | Start einer neuen App | eigener Zweig vom Sammelzweig; vor jedem Bau-Lauf den Sammelzweig einmischen, nie zurücksetzen |
 | Regeln holen | vor jeder Runde nur lesen, nicht einmischen: `git fetch origin claude/project-thread-cznay1` und dann `git show FETCH_HEAD:docs/BAUHANDBUCH.md` (ebenso die anderen Regelwerke). Der Code auf `cznay1` ist alt und darf nicht in App-Zweige gelangen |
 
-Die frühere Angabe „Basis-Zweig `t4magn`“ ist überholt; `CLAUDE.md` und `docs/NEUE_APP_HINZUFUEGEN.md` nennen seit 4.12.
-den Sammelzweig `hebc7k`. Offen (Abschnitt 8): einen Hauptzweig anlegen und
-als Standard setzen, damit ein frischer Zugang ohne diese Tabelle richtig landet.
+Die frühere Angabe „Basis-Zweig `t4magn`“ ist überholt. Auf `cznay1` nennen `CLAUDE.md` und
+`docs/NEUE_APP_HINZUFUEGEN.md` seit 4.12. den Sammelzweig `hebc7k`. Auf dem Sammelzweig selbst stehen beide Dateien bis
+zum Einmischen der angeglichenen Fassung noch mit `t4magn` und ohne Verweis auf Handbuch und Übergabe: dann gilt diese
+Tabelle. Gleichnamige Regelwerke auf dem Sammelzweig (`PORTFOLIO`, `MESSLATTE`, `SCHLEIFE`, `VARIANTEN`, `RUNDEN`) sind
+ältere Fassungen; maßgeblich ist immer `cznay1`.
 
 ## 1 Was getrennt ist und was geteilt wird
 
@@ -50,6 +54,11 @@ Grund für Weg A (Inhaber 4.12.2026 17:01 UTC): Eine App gehört zu jedem Zeitpu
 keine zwei Schreiber an derselben Datei, und die Prüfung bleibt an einer Stelle, damit dieselbe Messlatte gilt. Mit
 der Test-Fassung wechselt eine App vom ersten zum zweiten Zugang; der Wechsel steht in der Spalte „Zugang“ der
 Tabelle „Alle Apps heute“ in `docs/PORTFOLIO.md`. Der zweite Zugang baut also keine neuen Apps; er verbessert fertige.
+Stand 4.12.: Zugang 2 ist noch keine App zugeteilt (Spalte „Zugang“ überall 1); er arbeitet nur über Aufträge.
+
+Ausnahme (4.12.2026): Aufträge an Zugang 2 zu einer App von Zugang 1 sind erlaubt, wenn sie nur neue Dateien erzeugen
+(Abgleich mit dem Marktführer, Berichte, zum Beispiel unter `docs/branche/zugang2/`). Dateien der App selbst
+(`Apps/<Name>/`, `SOLL.md`, Rezept) ändert dabei weiter nur Zugang 1.
 
 ### Weg B: beide Zugänge an derselben großen App (Inhaber 4.12.2026 17:01 UTC)
 
@@ -58,9 +67,9 @@ gilt, und trägt es in `docs/PORTFOLIO.md` ein.
 
 1. **Gemeinsame Aufgabenliste im Code:** `Apps/<Name>/AUFGABEN.md` liegt beim Code der App auf dem Sammelzweig (anders
    als die Abstimmung, die auf `cznay1` liegt), eine Zeile je Paket:
-   `- [ ] P3 Wochenbilanz | frei` oder `| belegt: Zugang 2, seit 2026-12-08`. Ein Paket wird belegt, indem genau diese
-   Zeile auf dem Sammelzweig geändert und hochgeladen wird; wer zuerst hochlädt, hat es. Ein belegtes Paket fasst der
-   andere Zugang nicht an.
+   `- [ ] P3 Wochenbilanz | frei` oder `| belegt: Zugang 2, seit 2026-12-08`. Zugang 2 lädt nie direkt auf den
+   Sammelzweig: Er schlägt die Belegung als Eintrag in `docs/abstimmung/an-ersten-zugang.md` vor, Zugang 1 trägt sie
+   in `AUFGABEN.md` ein. Erst mit diesem Eintrag ist das Paket belegt. Ein belegtes Paket fasst der andere Zugang nicht an.
 2. **Pakete schneiden:** Pakete berühren möglichst verschiedene Dateien. Gemeinsame Dateien der App
    (`Sources/Recipe.swift`, Texte, `project.yml`) ändert nur der erste Zugang; der zweite meldet Bedarf in
    `docs/abstimmung/an-ersten-zugang.md`. Der Kern bleibt beim ersten Zugang.
@@ -71,7 +80,7 @@ gilt, und trägt es in `docs/PORTFOLIO.md` ein.
 5. **Gemeinsam prüfen:** gebündelt nach Handbuch Teil E „Prüfschleifen bündeln“; die Endprüfung vor der
    Test-Fassung macht der Prüfer-Strang des ersten Zugangs für die ganze App.
 6. **Erledigt:** `- [x] P3 … | fertig, zusammengeführt 2026-12-10`. Ein Paket, das länger als 3 Tage belegt ist ohne
-   Hochladen, gilt als frei, nachdem der andere Zugang in `docs/abstimmung/` nachgefragt hat.
+   Hochladen, gilt als frei, nachdem der andere Zugang in `docs/abstimmung/` nachgefragt hat. „Erledigt“ setzt Zugang 1.
 
 ## 3 Absprache nur über Dateien
 
@@ -86,7 +95,7 @@ Die beiden Zugänge können sich nicht schreiben. Die Absprache läuft über den
 
 Zweige: Der zweite Zugang arbeitet auf eigenen Zweigen und mischt den Kern-Sammelzweig nur ein (nie zurücksetzen, siehe
 `docs/SAMMELZWEIG_NEU.md`). In die Dateien des ersten Zugangs schreibt er nur über einen Pull Request, den der erste
-Zugang einmischt. Ausnahmen, die er direkt auf `claude/project-thread-cznay1` schreibt und hochlädt:
+Zugang einmischt. Auf den Sammelzweig lädt er nie direkt hoch. Ausnahmen, die er direkt auf `claude/project-thread-cznay1` schreibt und hochlädt (das geht, am 4.12. erprobt):
 `docs/abstimmung/an-ersten-zugang.md` (anhängen) und in `docs/abstimmung/auftraege.md` nur Status und Bericht seines
 Auftrags. Eine Ergebnis-Datei direkt auf `cznay1` nur, wenn der Auftrag das ausdrücklich sagt (Beispiel A-2026-12-04-0).
 
@@ -94,7 +103,9 @@ Auftrags. Eine Ergebnis-Datei direkt auf `cznay1` nur, wenn der Auftrag das ausd
 
 - **Eigene Entscheidungen** (leicht Umkehrbares an der eigenen App) trifft der zweite Zugang selbst, ohne Gegenstimme des zweiten Modells (die Gegenstimme holt der erste Zugang beim wöchentlichen Abgleich nach), und hängt sie als
   Art „Entscheidung mit Frist“ an `an-ersten-zugang.md` an (Grund, Einspruch bis Datum, sieben Tage). Der erste
-  Zugang zeigt sie dem Inhaber gesammelt.
+  Zugang zeigt sie dem Inhaber gesammelt. Drei Fristen sind zu unterscheiden: sieben Tage Einspruch gegen eine
+  Entscheidung von Zugang 2; ein bis drei Tage, bis eine Frage über den Fragebogen beantwortet ist; die Frist einer
+  Karte, nach der die Empfehlung gilt (außer Geld, Recht, Sicherheit). Form aller Einträge: `docs/ERSTER_TAG.md` Abschnitt 3.
 - **Zweites Modell (Gegenlesen):** Der zweite Zugang ruft es nicht selbst auf. Er hängt eine Bitte an; der erste
   Zugang bündelt die Anfragen, weil das Konto einen gemeinsamen Deckel von 50 € im Monat hat.
 - **KI-Rezepte:** Die Datei `proxy/src/recipes/<id>.ts` gehört zur App und darf vom zweiten Zugang angelegt werden.
@@ -138,9 +149,14 @@ miteinander.
    `an-ersten-zugang.md`.
 5. **Prüfen und Zusammenführen:** Der erste Zugang liest die Steuerdatei in seiner täglichen Runde, prüft
    (gebündelt, Handbuch Teil E), führt zusammen, setzt `erledigt` oder `zurück: Grund` und plant die nächsten
-   Aufträge. Höchstens 5 offene Aufträge gleichzeitig, damit der zweite Zugang nie Veraltetes abarbeitet.
+   Aufträge. Höchstens 5 offene Aufträge gleichzeitig, damit der zweite Zugang nie Veraltetes abarbeitet. Den Status
+   „wartet“ auf „offen“ setzt nur Zugang 1. Ein Auftrag mit dem Vermerk „Inhaber“ gilt als vom Inhaber angestoßen
+   (wichtig für die Kontingent-Bremse). Prüfung und Freigabetest fordert Zugang 2 nicht eigens an: Status „geliefert“
+   oder eine Fertigmeldung in `an-ersten-zugang.md` reicht.
 6. **Kontingent-Bremse** (Handbuch Teil E, Kontingent-Regel) gilt für jedes Konto getrennt. Konto 1 liest seinen
    Stand selbst im Chrome-Profil „Apps“ ab; der zweite Zugang schreibt seinen Stand aus get_session in jeden Bericht.
+   get_session liefert die Sitzungsdaten. Steht dort kein Wert für das Kontingent, schreibt Zugang 2 „kein Wert“;
+   dann liest Konto 1 den Stand für beide ab (Konto 1 im Chrome, Konto 2 liest der Inhaber in Firefox).
 
 ### Einmalige Einrichtung des zweiten Kontos durch den Inhaber (etwa 20 Minuten)
 
@@ -170,6 +186,13 @@ Schritte:
 | Terra | `gpt-6.1-terra`: das für den Kalorienzähler gemessene und für den Start vorgesehene Modell. Im Proxy (`proxy/wrangler.toml`) steht während der Testphase noch das günstige Testmodell; `MODELS` bleibt leer, bis der Inhaber die Modellwahl vor dem Einreichen bestätigt hat. Eine neue App ändert daran nichts |
 | Durchlauf n | n-te Fassung des Fragebogens für den Inhaber |
 | Lauf n | n-ter Aufruf des zweiten Modells oder eine CI-Lauf-Nummer |
+| Sol, Kimi, Ergo | weitere Modelle: Sol wird nie benutzt; Kimi taugt als günstige Ergänzung zum Gegenlesen, nicht als Ersatz für Astra; Ergo (Amazon) ist unbeurteilt (`docs/ERFAHRUNG.md` G3) |
+| Kalorienzähler | dieselbe App wie GainPlate (Arbeitsname) |
+| Gerätesitzung | Arbeit von Zugang 1 am Mac des Inhabers über den freigegebenen Ordner, nur bei Bedarf (Handbuch Teil E „Mac des Inhabers“) |
+| Wochenmitte | Hälfte der Zeit bis zur Erneuerung des Wochenkontingents (Handbuch Teil E, Kontingent-Regel) |
+| Steckbrief, Datenblatt | Steckbrief ist `Apps/<Name>/APP.md`; das Datenblatt (was das Gerät verlässt) steht darin |
+| N2, F1, G4 und ähnliche Kürzel der Messlatte | Erlebnis-Kennzahlen, erklärt in `docs/ERLEBNIS_KENNZAHLEN.md` |
+| Erster Tag | Kurzfassung für Neue: `docs/ERSTER_TAG.md` |
 | Kürzel wie `cznay1`, `hebc7k`, `3eas0q` | Endungen von Zweignamen `claude/project-thread-…`; maßgeblich sind nur die in Abschnitt 0 |
 | `/mnt/project-files/…` | Ablage des ersten Projekts, für den zweiten Zugang nicht lesbar; was er braucht, muss ins Repo |
 
@@ -192,7 +215,9 @@ Gleiche Reihenfolge wie Handbuch A3, ergänzt um diese Seite und die Rundenliste
 
 1. **Probe-Übergabe vor dem Start.** Ein frischer Strang, der nur das Repo kennt, beantwortet die Kontrollfragen aus
    Abschnitt 7. Jede falsche oder fehlende Antwort ist eine Lücke im Handbuch und wird dort geschlossen, nicht im
-   Gedächtnis. Erst bei 100 % startet der zweite Zugang.
+   Gedächtnis. Erst bei 100 % startet der zweite Zugang. Ausnahme (Inhaber, 4.12.2026): Zugang 2 läuft auf seinen
+   Wunsch schon vor 100 %, mit kleinen Aufträgen über `docs/abstimmung/auftraege.md`. Eine App übernimmt er erst nach
+   dieser Regel.
 2. **Erste App als Probe (Weg A).** Der zweite Zugang übernimmt zuerst eine einzige fertige App (Test-Fassung,
    Abschnitt 2) und verbessert sie bis „bereit zum Einreichen“. Der erste Zugang prüft sie mit derselben Messlatte und
    demselben Gegenprüfer. Erst wenn sie die Freigaberegel besteht, übernimmt der zweite Zugang mehrere Apps
@@ -252,8 +277,10 @@ Die Antworten müssen sich allein aus dem Repo ergeben. Hinter jeder Frage steht
   Entscheidungen, Rezepte, Warten; im Handbuch „Vorrang bei Widersprüchen“ und die vollständige Form der Anleitungen.
   Probe 2 (4.12.2026): 11 voll, 7 teilweise von 18 (81 %). Daraufhin am selben Tag geschlossen: Portfolio-Tabelle mit
   Status und Zugang, eine Regel je für KI-Kosten, Bildschirmaufnahmen und unsichere Zahlen, Preise, Kontingent-Stand,
-  `NEUE_APP_HINZUFUEGEN.md`, `VARIANTEN.md`, Fundorte in Abschnitt 7. Probe 3 folgt.
-- Hauptzweig fehlt (siehe Abschnitt 0).
+  `NEUE_APP_HINZUFUEGEN.md`, `VARIANTEN.md`, Fundorte in Abschnitt 7. Probe 3 (4.12.2026): 17 von 18 (94 %).
+- Schlussprüfung Zugang 2 (Fable) 4.12.: Schätzung 75 %, Befunde eingearbeitet.
+- Standard-Zweig ist seit 4.12. der Sammelzweig `hebc7k` (Abschnitt 0). `CLAUDE.md` und
+  `docs/NEUE_APP_HINZUFUEGEN.md` auf dem Sammelzweig warten auf das Einmischen der angeglichenen Fassung.
 - Modellwahl „Erkennen und Einordnen“ nach dem 12.12. als Tabelle in Handbuch Teil D.
 - Konkurrenz-Erfassungen der Apps des zweiten Zugangs von der Projekt-Ablage nach `docs/branche/` übertragen.
 

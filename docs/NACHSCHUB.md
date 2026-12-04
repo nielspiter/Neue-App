@@ -7,6 +7,8 @@ Wozu: Der Inhaber soll App-Ideen nicht mehr einzeln besprechen müssen. Diese Li
 sortiert. Neue Apps werden von oben gezogen, sobald die Zieh-Regel erfüllt ist. **Bis dahin wird nichts davon gebaut:**
 die 27 Apps haben Vorrang.
 
+Stand 4.12.2026: Fokus bis 31.12. auf GainPlate, Wiederwert, Zutatenklar; neue Apps erst nach dem Plan der großen Überplanung am 7.12.2026. Die Zieh-Regel unten gilt bis 7.12.; ob und in welchem Takt danach neue Apps kommen, wird am 7.12. entschieden (Handbuch Teil E, Vorrang-Tabelle, Zeile „Neue Apps und Takt“).
+
 ## Kurzfassung
 
 1. Grundidee des Inhabers: bewusst in Märkte gehen, in denen Menschen schon nachweislich Geld ausgeben, und die Idee

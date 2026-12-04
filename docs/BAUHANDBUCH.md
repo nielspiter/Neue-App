@@ -1,13 +1,18 @@
 # Bauhandbuch: so wird jede App gebaut
 
-Fassung 0.3 vom 4.12.2026 · geführt vom Strang „Apps zum Branchenführer optimieren“.
+Fassung 0.4 vom 4.12.2026 · geführt vom Strang „Apps zum Branchenführer optimieren“.
 
 Auftrag des Inhabers (4.12.2026, dauerhaft): Jeder Schritt, der von ihm kommt, und jedes Ergebnis aus Anwendung, Test
 oder Vergleich, bei dem sich eine Lösung als überlegen durchsetzt, kommt laufend in dieses Handbuch. Es deckt jede Art
 von App ab, unterscheidet nach App-Art und ist in der Abfolge der Schritte wie in der Breite je App-Art genau.
 
 Das Handbuch ist die Einstiegsseite. Einzelheiten stehen in den verlinkten Regelwerken und werden hier nicht
-wiederholt. Bei Widerspruch gilt: Wort des Inhabers, dann `docs/MESSLATTE.md`, dann dieses Handbuch, dann der Rest.
+wiederholt. Wer neu ist (auch Zugang 2): zuerst `docs/ERSTER_TAG.md` (Start-Zweig, Fallen, Form der Fragen).
+
+**Rangfolge bei Widerspruch (4.12.2026):** 1. Wort des Inhabers im Moment. 2. Datierte Einträge in Teil E dieses
+Handbuchs; ein neuerer Eintrag geht einem älteren vor. 3. `docs/MESSLATTE.md`. 4. Alle übrigen Dateien. Ein Eintrag
+„Von: Projekt“ in Teil E geht der Messlatte nur vor, wenn er datiert und neuer als die betroffene Messlatten-Stelle ist;
+sonst gilt die Messlatte. Gleiche Regel in Teil E „Vorrang bei Widersprüchen“.
 
 Kennzeichen an jedem Punkt: **fest** (an einer App gemessen oder vom Inhaber entschieden), **vorläufig** (Annahme, noch
 nicht bewiesen), **offen** (wartet auf Entscheidung oder Messung). Zahlen stehen nur mit Quelle.
@@ -247,8 +252,9 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
 - **fest** Eine Messung zählt nur über den Weg, den die App später nimmt (Vermittler oder direkt).
 - **fest** Schwachstellen liegen an den Rändern. Was kein Modell kann, bekommt in der App einen klaren Hinweis und einen
   schnellen Weg zur eigenen Eingabe, keine Rechen-Korrektur.
-- **fest** Bezahlte Tests nur nach Gesamtplan mit festem Ende (GainPlate 15 €, weitere Apps 3 bis 5 €), Buch in
-  `docs/RUNDEN.md`. An kostenlose Anbieter gehen nie Fotos echter Nutzer.
+- **fest** Bezahlte Tests nur mit Zweck und Kosten vorher in `docs/RUNDEN.md` (Teil E „Geltende Entscheidungen“:
+  kein Monatsbetrag; Wiederwert und Zutatenklar zusammen bis 10 €). An kostenlose Anbieter gehen nie Fotos echter
+  Nutzer. *Überholt 4.12.:* „GainPlate 15 €, weitere Apps 3 bis 5 €“ (Vorrang-Tabelle, Zeile „Geld für Tests“).
 - **Art N ohne Foto-KI:** stattdessen Alltags-Test der Kernfunktion (eine echte Fahrt, die Karte draußen).
 
 ### Schritt 8: Prüfer und Gegenlesen
@@ -271,14 +277,18 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
 ### Schritt 10: Test am iPhone
 
 - **fest** Was nur am echten Gerät prüfbar ist (Kauf, Widget, Kamera, Tiefensensor), früh als Schritt für den Inhaber
-  einplanen. Prüfliste mitgeben. TestFlight und Proxy-Veröffentlichung je App nur mit seinem Ja.
+  einplanen. Prüfliste mitgeben.
+- **fest** TestFlight (Inhaber, Durchlauf 4, 2.12.2026 18:37 UTC): Jeder Strang lädt seine Test-Fassung von selbst zu
+  TestFlight hoch, höchstens einmal am Tag je App. Einreichen bei Apple bleibt nur mit dem Ja des Inhabers je App.
+  Die Veröffentlichung des Proxys macht nur der erste Zugang vom Sammelzweig (`docs/ERFAHRUNG.md` G3).
 - **vorläufig** Der Inhaber prüft jede Testfassung binnen 48 Stunden, etwa 20 Minuten am iPhone. Eine „Filmwoche“ hat er am 4.12.2026 abgelehnt; Filmen nur als kurze Liste, nachdem öffentliche Videos ausgewertet sind (auch mit dem Google-Modell); für Aufnahmen des Inhabers gilt Teil E „Bildschirmaufnahmen des Inhabers“.
 
 ### Schritt 11: Freigabe und Einreichen
 
 - **fest** Punktzahl und Freigabe sind getrennt. Eingereicht wird nur nach der Freigaberegel der Messlatte (Fassung 3.1
   Nr. 11) und mit dem Ja des Inhabers, je App (`docs/EINREICHEN.md`).
-- **fest** Höchstens 1 neue App je Woche und höchstens 1 Foto-KI-App je Monat; ähnliche Apps mindestens 3 Wochen auseinander (Plan 6.5, 4.12.2026; vorher „zwei je Woche“). Bei der ersten Ablehnung nach Apple-Regel 4.3: Stopp aller Einreichungen.
+- **vorläufig** Höchstens 1 neue App je Woche und höchstens 1 Foto-KI-App je Monat; ähnliche Apps mindestens 3 Wochen auseinander (Plan 6.5, 4.12.2026; vorher „zwei je Woche“). Wie das zu den Terminen der drei Fokus-Apps und von Fangbuch passt, wird bei der großen Überplanung am 7.12.2026 entschieden (Teil E, Vorrang-Tabelle, Zeile „Neue Apps und Takt“).
+- **fest** Bei der ersten Ablehnung nach Apple-Regel 4.3: Stopp aller Einreichungen.
 - **fest** Vor dem Einreichen Modellwahl mit Zahlen an den Inhaber. Kein Modellwechsel im Betrieb außer nach seiner
   Regel (mindestens gleich genau und höchstens halb so teuer, danach berichten).
 
@@ -312,7 +322,7 @@ Jede Zeile: was verglichen wurde, was sich durchgesetzt hat, Quelle. Neue Zeilen
 | 2026-12-01 | Text-Recherche gegen vollständiges Video des Marktführers | Video, ergänzt um öffentliche Quellen | Art V | Auswertung MacroFactor | fest |
 | offen | Google-Modell direkt für kleine Portionen | Lauf wartet auf den Schlüssel des Inhabers | Foto-Apps | Ablauf `ki-testfotos.yml` | offen |
 | offen | Tiefensensor ab Werk an oder aus | wartet auf Messung am Gerät | iPhone Pro | Testmodus Tiefe | offen |
-| offen | Bau auf eigenem Mac gegen GitHub-Rechner | vorbereitet, wartet auf das Ja des Inhabers | alle | `scripts/mac-bauer/` | offen |
+| 2026-12-04 | Bau auf eigenem Mac als Dienst (Mac-Bauer) gegen GitHub-Rechner | Mac-Bauer bleibt aus, solange das Repo öffentlich ist; der Mac des Inhabers baut nur bei Bedarf über die Gerätesitzung (Probe-Bau GainPlate 50 s) | alle | Teil E „Mac des Inhabers“ und „Verwaltung macht Claude selbst“; Skripte nur auf Zweig `4szrjx` (`scripts/mac-bauer/`) | fest |
 
 ---
 
@@ -320,8 +330,10 @@ Jede Zeile: was verglichen wurde, was sich durchgesetzt hat, Quelle. Neue Zeilen
 
 ### Vorrang bei Widersprüchen (nach der Probe-Übergabe vom 4.12.2026)
 
-Es gilt immer die jüngste Entscheidung des Inhabers in diesem Teil, auch gegen ältere Stellen in `docs/MESSLATTE.md`,
-`docs/SCHLEIFE.md`, `docs/PORTFOLIO.md`, `docs/VARIANTEN.md` und gegen ältere Absätze hier. Bekannte Fälle:
+Rangfolge (4.12.2026, gilt für alle Dateien): 1. Wort des Inhabers im Moment. 2. Datierte Einträge in diesem Teil E;
+ein neuerer geht einem älteren vor. 3. `docs/MESSLATTE.md`. 4. Alle übrigen Dateien (`SCHLEIFE`, `PORTFOLIO`,
+`VARIANTEN`, `ERFAHRUNG`, `LEHREN`, `UEBERGABE` und andere). Ein Eintrag „Von: Projekt“ geht der Messlatte nur vor,
+wenn er datiert und neuer als die betroffene Messlatten-Stelle ist; sonst gilt die Messlatte. Bekannte Fälle:
 
 | Thema | Es gilt | Überholt |
 |---|---|---|
@@ -331,13 +343,21 @@ Es gilt immer die jüngste Entscheidung des Inhabers in diesem Teil, auch gegen 
 | Testdauer | 7 Tage als Regel; Kalorienzähler 14 Tage (Entscheidung des Inhabers 30.11.) | „7 oder 14 Tage“ ohne Zuordnung |
 | Design-Voreinstellung | Ruhige Grundhaltung für alle (`theme.system = .premium`; Systemschrift nur, wo `docs/VARIANTEN.md` keine andere zuteilt); die Zuteilung in `docs/VARIANTEN.md` bestimmt, worin sich die App sichtbar unterscheidet, und geht bei Fläche und Schrift vor | Schritt 6, soweit er `surface` und Schrift für alle gleich festlegt |
 | Einreichen | Freigaberegel der Messlatte Fassung 3.1 Nr. 11 und Ja des Inhabers | „ab 85 Punkten“ in der Schleife |
-| Basis-Zweig | Neue Apps starten vom Sammelzweig `hebc7k`; Regelwerke liegen auf `cznay1` (siehe `docs/UEBERGABE.md` Abschnitt 0) | „Basis-Zweig `t4magn`“ (in `CLAUDE.md` und `docs/NEUE_APP_HINZUFUEGEN.md` am 4.12. berichtigt) |
+| Basis-Zweig | Neue Apps starten vom Sammelzweig `hebc7k`; Regelwerke liegen auf `cznay1` (siehe `docs/UEBERGABE.md` Abschnitt 0, `docs/ERSTER_TAG.md`) | „Basis-Zweig `t4magn`“: auf `cznay1` am 4.12. berichtigt; auf dem Sammelzweig stehen `CLAUDE.md` und `docs/NEUE_APP_HINZUFUEGEN.md` bis zum Einmischen der angeglichenen Fassung noch mit `t4magn`, dann gilt diese Zeile |
+| Standard-Zweig | Seit 4.12.2026 17:57 UTC ist `hebc7k` der Standard-Zweig bei GitHub (auf Wunsch des Inhabers über seinen Chrome umgestellt, per `gh api` geprüft) | „Standard-Zweig zeigt einen alten Stand vom 27.11.“, „stellt nur der Inhaber um“ (`docs/ERFAHRUNG.md` G2) |
+| TestFlight | Jeder Strang lädt von selbst hoch, höchstens einmal am Tag je App (Inhaber, Durchlauf 4, 2.12.); Einreichen nur mit Ja | „TestFlight nur mit seinem Ja“ (Schritt 10 alt), „TestFlight starten“ ohne Takt (`docs/NEUE_APP_HINZUFUEGEN.md` alt) |
+| Neue Apps und Takt | Stand 4.12.: Fokus bis 31.12. auf GainPlate, Wiederwert, Zutatenklar. Neue Apps erst nach dem Plan der großen Überplanung am 7.12.2026. Bis 7.12. gilt die Zieh-Regel (`docs/NACHSCHUB.md`, `docs/PRODUKTIONSSTRASSE.md`): keine neue App. Der Einreich-Takt (Schritt 11) und der Termin von Fangbuch werden am 7.12. entschieden | „viel mehr Apps viel schneller“ (`docs/ERFAHRUNG.md` G1) als Erlaubnis für neue Apps vor dem 7.12. |
+| Hochladen auf den Sammelzweig | Zugang 2 lädt nie direkt auf den Sammelzweig. Weg B: Zugang 2 schlägt die Belegung eines Pakets in `docs/abstimmung/an-ersten-zugang.md` vor, Zugang 1 trägt sie in `Apps/<Name>/AUFGABEN.md` ein | „Paket belegen, indem die Zeile auf dem Sammelzweig geändert wird“ (UEBERGABE Weg B alt) |
+| Mac-Bauer | Bleibt aus; der Mac des Inhabers baut nur bei Bedarf über die Gerätesitzung | „wartet auf das Ja des Inhabers“ (Teil D alt, `docs/ERFAHRUNG.md` G3) |
+| Modellvergleiche je App | „Schluss mit Modellvergleichen“ unten (4.12.): keine Vergleiche je App; die bezahlten Messungen Wiederwert und Zutatenklar (bis 10 €) dienen der Qualität, nicht der Modellwahl | Messlatte Nr. 25 „je App wird gemessen, mit welchem Modell“, soweit sie einen eigenen Vergleich je App verlangt |
+| Kaufart | Abo Jahr und Monat, 7 Tage Test (Kalorienzähler 14), kein Wochenabo; Einmalkauf oder Paket: offen, entscheidet der Inhaber (Messlatte Nr. 23) | „kein Einmalkauf“ als feste Regel (`docs/ERFAHRUNG.md` G2) |
+| Tagesbericht | Einmal abends, 19 Uhr Wien, höchstens 5 Zeilen (`docs/ERFAHRUNG.md` G1) | „morgens und abends“ (`docs/SCHLEIFE.md`, Produktionsstraße) |
 | Preise | Der Strang wählt den Preis selbst nach der Preis-Regel; der Inhaber sieht ihn als „Schon erledigt“ mit Einspruch | „Preis und Grenze bestätigt der Inhaber“ (Schritt 4 alt), „Karte beim Inhaber“ (4.12.) |
-| Zahl bei unsicherer Schätzung | Regel „Zahl bei unsicherer Schätzung“ unten (drei Fälle) | Register-Zeile 2.12., soweit sie „Schätz-Apps“ allgemein nannte |
+| Zahl bei unsicherer Schätzung | Regel „Zahl bei unsicherer Schätzung“ unten (drei Fälle) | Register-Zeile 2.12., soweit sie „Schätz-Apps“ allgemein nannte; Messlatte A7 und Fehlerliste „eine einzelne Zahl“, soweit sie die Kalorien in GainPlate betreffen (dort gilt Nr. 38a) |
 | Bildschirmaufnahmen des Inhabers | Regel „Bildschirmaufnahmen des Inhabers“ unten | „nie Aufnahmen des Inhabers an Modell-Anbieter“ (Schritt 2 alt) |
 | Stand des Kontingents | Konto 1 liest ihn selbst ab, Zugang 2 meldet ihn aus get_session (Kontingent-Regel unten) | „den Stand kann nur der Inhaber ablesen“ |
 | Ablage von Ergebnissen | Was eine App braucht, liegt im Repo (Konkurrenz-Erfassung unter `docs/branche/`) | Verweise auf `/mnt/project-files/…` in Schritt 2 und in `docs/RUNDEN.md` (nur Arbeitsablage des ersten Projekts) |
-| Aktive Apps | `docs/PORTFOLIO.md`, Tabelle „Alle Apps heute“ (Vorrang GainPlate, Pilot der ersten Einreichung Wiederwert) | Kopf vom 28.11., `scripts/aktive_apps.txt` als Aussage über das Portfolio (die Datei steuert nur die CI) |
+| Aktive Apps | `docs/PORTFOLIO.md`, Tabelle „Alle Apps heute“ (Vorrang GainPlate, Pilot der ersten Einreichung Wiederwert) | Kopf vom 28.11., `scripts/aktive_apps.txt` als Aussage über das Portfolio (die Datei steuert nur die CI); „alle 30 Apps“ (`docs/EINREICHEN.md`, `docs/KONZEPT.md`) und „danach Rotstift und GainPlate“ (`docs/SCHLEIFE.md`, 28.11.) |
 
 Begriffe (Stränge, Modellnamen, Zweig-Kürzel): `docs/UEBERGABE.md`, Abschnitt „Begriffe“.
 
@@ -360,7 +380,7 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
 - **Autonomie-Regel (Inhaber, 4.12.2026 10:37 UTC, dauerhaft):** Der Inhaber soll nicht der Engpass sein; etwa 95 %
   erledigt und entscheidet das Projekt selbst. Jeder Strang entscheidet selbst, was sich später leicht ändern lässt
   (Vorlieben, Namen, Preise, Reihenfolgen, Umfang einer ersten Fassung): mit der eigenen Empfehlung und Astra als
-  Gegenstimme. Wählen beide gleich, gilt es. Wählen sie verschieden, gilt die günstigere und leichter umkehrbare
+  Gegenstimme (Ausnahme: Zugang 2 entscheidet ohne Gegenstimme, `docs/UEBERGABE.md` Abschnitt 3). Wählen beide gleich, gilt es. Wählen sie verschieden, gilt die günstigere und leichter umkehrbare
   Möglichkeit, außer der Inhaber hat sich zu dem Punkt schon geäußert, dann gilt sein Wunsch. Jede solche
   Entscheidung steht mit Grund und Einspruchsfrist im Durchlauf (Teil „Habe ich entschieden“) und im Wochenbericht;
   die Arbeit läuft sofort weiter. Beim Inhaber bleiben: Geld, Verträge und Rechtliches, Geheimnisse, alles in seinem
@@ -529,7 +549,11 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
      nur noch, was er anstößt. Prioritäts-Apps: `docs/PORTFOLIO.md`, Tabelle „Alle Apps heute“. Den Stand liest
      Konto 1 selbst im Chrome-Profil „Apps“ ab (Einstellungen, „Nutzung“; dort steht auch, wann die Woche neu
      beginnt, die Wochenmitte ist die Hälfte bis dahin); der zweite Zugang schreibt seinen Stand aus get_session in
-     jeden Bericht (`docs/UEBERGABE.md` Abschnitt 3). Nennt der Inhaber eine Zahl, gilt sie sofort für alle Stränge.
+     jeden Bericht (`docs/UEBERGABE.md` Abschnitt 3). get_session liefert die Sitzungsdaten; steht dort kein Wert für
+     das Kontingent, meldet Zugang 2 „kein Wert“, und Konto 1 liest den Stand für beide Konten ab (Konto 1 im
+     Chrome-Profil „Apps“, Konto 2 liest der Inhaber in Firefox). „Was der Inhaber anstößt“ heißt für Zugang 2: ein
+     Auftrag mit dem Vermerk „Inhaber“ in `docs/abstimmung/auftraege.md`. Nennt der Inhaber eine Zahl, gilt sie sofort
+     für alle Stränge.
 - **Prüfschleifen bündeln (Inhaber 4.12.2026 17:00 UTC, Hebel 4 zur kürzeren Bauzeit).** Kleine Zwischenprüfungen
   nach jedem Teilschritt entfallen; geprüft wird gebündelt an festen Punkten: einmal nach dem Bau eines ganzen
   Pakets (Bau grün, Bildschirmfotos, Texte DE und EN) und gründlich am Ende vor der Test-Fassung (Messlatte,
@@ -554,7 +578,8 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
   verbleibenden Karte steht, was Claude davon übernimmt. Bauen: Sein Mac baut mit, wenn er an ist, aber nur bei
   Bedarf über die Gerätesitzung (freigegebener Ordner, Bau auf Anstoß eines Strangs). Kein dauerhafter Dienst und kein
   GitHub-Läufer, solange das Repo öffentlich ist (Regel 14:08 UTC: sonst könnte fremder Code auf seinem Mac laufen);
-  der Mac-Bauer in `scripts/mac-bauer/` bleibt aus. Sonst GitHub-Macs; verteilt wird nach „was ist zuerst fertig“.
+  der Mac-Bauer bleibt aus, der Mac baut nur bei Bedarf über die Gerätesitzung (die Skripte `scripts/mac-bauer/`
+  liegen nur auf Zweig `claude/project-thread-4szrjx`). Sonst GitHub-Macs; verteilt wird nach „was ist zuerst fertig“.
   Gebündelt (Inhaber 4.12. 17:56 UTC): nie wegen Kleinigkeiten um Fingerabdruck oder Anmeldung bitten. Er bleibt in
   Chrome angemeldet. Abgelaufene Anmeldungen und Schritte mit Touch ID sammelt Claude und zeigt sie höchstens einmal je
   Woche (oder bei echtem Bedarf) als eine Karte „Anmelde-Runde“ im Fragebogen, mit Liste der Seiten und je Seite der
@@ -577,6 +602,7 @@ Projekts (Schätzung); gemessene Zeiten werden hier nachgetragen, sobald drei Ap
 
 | Datum | Anlass | Änderung |
 |---|---|---|
+| 2026-12-04 | Schlussprüfung durch Zugang 2 (Schätzung 75 %) und Probe 3 (17 von 18) | Fassung 0.4: Rangfolge im Kopf und in Teil E; Vorrang-Tabelle um Standard-Zweig, TestFlight, Neue Apps und Takt, Hochladen auf den Sammelzweig, Mac-Bauer, Modellvergleiche, Kaufart, Tagesbericht ergänzt; Schritte 7, 10, 11 angeglichen; Kontingent für Zugang 2; neue Seite `docs/ERSTER_TAG.md` |
 | 2026-12-04 | Probe-Übergabe 2 (14,5 von 18) | Fassung 0.3: eine Regel je für KI-Kosten, Bildschirmaufnahmen, Zahl bei unsicherer Schätzung; Preis wählt der Strang; Kontingent liest Konto 1 selbst ab; Durchlauf in drei Teilen im Regeltext; Lesereihenfolge mit `ERFAHRUNG.md`; Teil D und Schritte 2, 4, 6, 10 angeglichen |
 | 2026-12-04 | Vorgabe des Inhabers 10:37 UTC | Teil E: Autonomie-Regel; Durchlauf in drei Teilen (nur du, deine Hilfe bringt Gewinn, habe ich entschieden) |
 | 2026-12-04 | Rückmeldung des Inhabers 10:13 und 10:23 UTC | Teil E: ein Feld je Karte mit Sofort-Antwort, Knopfnamen zweisprachig |
