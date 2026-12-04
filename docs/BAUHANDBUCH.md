@@ -132,6 +132,10 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
 - **vorläufig** Art N ohne starke Foto-KI: Ein kleiner Foto-Aufruf (Fahrtenbuch: Tacho) hält die Tagesgrenze klein.
   Annahme höchstens 0,64 Cent je Foto aus `gainplate/kosten-je-foto.md`, am Tacho-Rezept noch nicht gemessen;
   Vorschlag 2 Fotos am Tag im Abo, 1 im Test (Fahrtenbuch, 4.12.).
+- **vorläufig** Eine faire Grenze je App lässt sich ohne Änderung am Kern zählen, über den Rückruf `countsAsScan` von
+  `ScanFlowView` (Fundwert `Sources/FairUse.swift`, noch ohne Messung). Lücke, auf die jede App prüfen muss: Auch
+  „Neu einschätzen“ und Nachfragen zum Stück lösen KI-Aufrufe aus und müssen mitgezählt werden; geprüft wurde bisher
+  nur `canScan`.
 - **vorläufig** Preis etwa 10 % unter dem wichtigsten Mitbewerber, Test 7 oder 14 Tage (`docs/PREISE.md`).
 - **Abnahme:** Preis und Grenze bestätigt der Inhaber im Durchlauf.
 - **Art N:** prüfen, ob ein Abo überhaupt passt (Einmalkauf, Saison, Paket).
@@ -317,6 +321,7 @@ Projekts (Schätzung); gemessene Zeiten werden hier nachgetragen, sobald drei Ap
 
 | Datum | Anlass | Änderung |
 |---|---|---|
+| 2026-12-04 | Meldung Fundwert | Schritt 4: faire Grenze ohne Kernänderung zählen, Lücke bei Nachfragen |
 | 2026-12-04 | Meldung Fangbuch | Schritt 5: Falle „Schätzwert als feste Zahl in Nebenansichten“ |
 | 2026-12-04 | Meldungen Wiederwert, GainPlate, Fahrtenbuch | Schritte 1, 4, 5, 6, 9: Netto-Erlös klargestellt, Preis als Orientierung, Sicherheitsnetz im Code, Auswertung geht nie verloren, Kontrast-Zahlen, Fallen bei Mac-Rechnern, Fotos und Helfern; fünf neue Zeilen im Register |
 | 2026-12-04 | Meldung Zutatenklar | Schritte 4, 5, 6: Weg ohne KI, „Herkunft unbekannt“, Rezept-Voreinstellungen fürs Design, drei Fallen |
