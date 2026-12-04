@@ -33,3 +33,5 @@
 # erledigt: frage-ziele-usa-1: docs/qualitaet/gegenlesen/eingabe/frage-ziele-usa-auftrag.md
 # Lauf 30: Methode des Branchenreports (Strang „Erfolgreiche US-Apps für Europa finden“), Auftrag des Inhabers 3.12. 18:57 UTC laut Strang, nur Text
 # erledigt: branchenreport-methode-1: docs/qualitaet/gegenlesen/eingabe/branchenreport-methode.md
+# Lauf 31: zweite Vorauswahl zu den 18 Karten von Durchlauf 6 (Vorgabe des Inhabers 4.12. 10:08 UTC), nur Text
+frage-durchlauf-6: docs/qualitaet/gegenlesen/eingabe/frage-durchlauf-6-auftrag.md
