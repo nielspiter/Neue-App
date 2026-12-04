@@ -10,7 +10,7 @@ Reihenfolge: P0–P2 zuerst (Tag 1–3), danach laufen die Pakete beider Zugäng
 ## Kritischer Pfad (Z1)
 - [x] P0 Fassung 1 sichern (Zweig), Schalter „neue Oberfläche“ im Rezept, alte Bereiche abschalten statt löschen | Z1
 - [x] P1 Speicher-Dienst: die 21 selbst speichernden Ansichten auf einen Eintrags-Dienst umstellen (Voraussetzung für alles) | Z1
-- [ ] P2 Gestaltung festlegen: eigene Farben (Makros üblich, aber nicht Cal-AI-Rot/Orange/Blau), eigene Symbole, Kartenform; im Kern-Theme | Z1
+- [ ] P2 Gestaltung festlegen: eigene Farben (Makros üblich, aber nicht Cal-AI-Rot/Orange/Blau), eigene Symbole, Kartenform; im Kern-Theme. Zusatz Niels 4.12. 19:56 UTC: bewusst eigene kleine Abweichungen, wo die Bedienbarkeit kaum leidet (Knopfform rund/eckig, Anordnung waagerecht/senkrecht, Kachelform und -reihenfolge); Bedienbarkeit hat Vorrang, zeigen Tests die Cal-AI-Art klar besser, wird sie übernommen. Tests ohne Tracking in der App (kein Google Analytics, Zusage „keine Daten erfasst“) | Z1
 - [ ] P3 Durchstich Foto → Ergebnis mit Korrektur (Gramm/Portion) → Speichern → Tageswert → Neustart | Z1
 - [ ] P4 Heute-Seite neu (Kalorien übrig/gegessen, 3 Makros, Wochenleiste, Eintragsliste, Hintergrund-Schätzung) | Z1
 - [ ] P5 Plus-Knopf mit Foto · Strichcode · Suchen · Training · Gewicht; drei Reiter Heute/Fortschritt/Profil | Z1
