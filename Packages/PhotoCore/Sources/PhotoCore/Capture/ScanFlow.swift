@@ -318,7 +318,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
 
     private var needsConsent: Bool {
         guard case .capture = phase else { return false }
-        return !core.hasAIConsent && !isShotScan
+        return !core.hasAIConsent && !isShotScan && UserDefaults.standard.string(forKey: "shotCamera") != "denied"
     }
 
     public var body: some View {

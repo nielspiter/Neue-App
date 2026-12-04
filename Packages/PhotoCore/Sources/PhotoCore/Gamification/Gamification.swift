@@ -113,6 +113,7 @@ public struct BadgeGrid: View {
 /// Feier-Banner für ein neues Abzeichen. Über `.badgeCelebration(store:)` einbinden.
 struct BadgeCelebration: ViewModifier {
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Bindable var store: BadgeStore
 
     func body(content: Content) -> some View {
@@ -135,15 +136,15 @@ struct BadgeCelebration: ViewModifier {
                 .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .shadow(color: .black.opacity(0.15), radius: 16, y: 6)
                 .padding(.horizontal, 16)
-                .transition(.move(edge: .top).combined(with: .opacity))
+                .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
                 .onTapGesture { store.justUnlocked = nil }
                 .task(id: badge.id) {
                     try? await Task.sleep(nanoseconds: 3_500_000_000)
-                    withAnimation(.spring) { store.justUnlocked = nil }
+                    withAnimation(reduceMotion ? Motion.selectAnimation : .spring) { store.justUnlocked = nil }
                 }
             }
         }
-        .animation(.spring(response: 0.45, dampingFraction: 0.8), value: store.justUnlocked)
+        .animation(reduceMotion ? Motion.selectAnimation : .spring(response: 0.45, dampingFraction: 0.8), value: store.justUnlocked)
     }
 }
 

@@ -74,6 +74,11 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
     }
 
     func start() {
+        // Nur für Bildschirmfotos: `-shotCamera denied` zeigt den Hinweis „Kamera verweigert", ohne iOS zu fragen.
+        if UserDefaults.standard.string(forKey: "shotCamera") == "denied" {
+            status = .denied
+            return
+        }
         // Bei automatischen Bildschirmfotos keine Kamera-Abfrage auslösen (sie bliebe über allen Fotos stehen).
         if UserDefaults.standard.bool(forKey: "shotScan") { return }
         #if DEBUG
