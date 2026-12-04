@@ -519,3 +519,9 @@ Teil A 35 von 42 (A2 erfüllt), Teil B 6 von 8, eigenes Soll 32 von 36; Produkt 
 Abzug: Kaufknopf „Unbegrenzt auswerten“ im Profil trotz Grenze 10 am Tag und 100 im Monat (Kern-Text `settings.getPremium.card`).
 **Gilt für jede App mit fairer Grenze:** Dieser Kern-Text wird heute von keiner App überschrieben; wer eine Grenze hat, muss ihn ersetzen (auch GainPlate prüfen).
 Neu und belegt: Regale, Suche, PDF und Tabelle (Nr. 37 gehalten), Leitfäden, faire Grenze. Einzelheiten in `Apps/Fundwert/SOLL.md`.
+
+## GainPlate: Abnehmen einschalten (4.12.2026)
+
+Niels am 4.12. (10:59 und 11:01 UTC, eigener Wortlaut liegt vor): keine Anwälte als Standard, GainPlate soll ohne das Wort Abnehmen in der Werbung starten, Nutzer sehen das Ziel in der App. Als Vorschlag formuliert.
+Urteil: Einschalten im Bau und für den Test erlaubt (umkehrbar, ein Schalter). Auflagen: kein Abnehm-Wort in Store-Text, Stichwörtern, Bildern, Bezahlseite, Begrüßung, Mitteilungen, mit Test in DE und EN; keine Versprechen zu Tempo oder Ergebnis; 18+; Schutz-Bilder neu aus dem eingeschalteten Stand. Sein ausdrückliches Ja (Fragebogen) ist Bedingung fürs Einreichen.
+Körperumbau: Eiweiß 2,0 g je kg ohne Quelle ist Sperrpunkt nach Nr. 38, bis die Quelle am Wert und in der Quellenliste steht; dazu Deckel bei hohem Gewicht und kein erhöhter Wert im Schutzfall.
