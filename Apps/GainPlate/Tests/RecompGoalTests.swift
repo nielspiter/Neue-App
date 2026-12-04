@@ -197,8 +197,8 @@ final class RecompGoalTests: XCTestCase {
                 XCTAssertFalse(value.isEmpty, "\(lang): \(key)")
                 let range = NSRange(value.startIndex..., in: value)
                 XCTAssertNil(promise.firstMatch(in: value, range: range), "\(lang): \(key) verspricht etwas: \(value)")
-                XCTAssertTrue(EstimateHonestyTests.promiseHits(value).isEmpty, "\(lang): \(key)")
-                XCTAssertTrue(EstimateHonestyTests.hits(value).isEmpty, "\(lang): \(key)")
+                XCTAssertTrue(EstimateWordingTests.promiseHits(value).isEmpty, "\(lang): \(key)")
+                XCTAssertTrue(EstimateWordingTests.hits(value).isEmpty, "\(lang): \(key)")
             }
         }
         // Die Zeile zum Ziel wie vom Inhaber festgelegt.
