@@ -461,6 +461,11 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
   bringen drei Tage in Folge nichts Neues, wird auf alle zwei bis drei Tage gestreckt, und das steht im Bericht.
   Verbrauch: Genau messen kann Claude das Wochenkontingent nicht; die genaue Anzeige sieht nur der Inhaber in
   seinen Einstellungen unter „Nutzung“. Gemeldet wird deshalb eine Schätzung, als solche gekennzeichnet.
+- **Mac des Inhabers als zusätzlicher Bau- und Testrechner (Inhaber 4.12.2026 14:08 UTC, gemeldet vom Koordinator,
+  Umsetzung: Übersicht-Strang).** Ist sein Mac an, wird er zusätzlich zum Bauen und Testen genutzt: nur bei Bedarf und
+  nur über den freigegebenen Ordner. Kein dauerhafter Bau-Läufer, solange der Bauplan bei GitHub öffentlich ist.
+  Ist der Mac aus, gilt der Rückfall auf die GitHub-Rechner. Bei GitHub wird nichts Kostenpflichtiges eingeschaltet;
+  das Budget für Bau-Minuten soll 0 $ mit Stopp sein (stellt nur der Inhaber ein).
 
 
 ## Teil F: Was der Inhaber je App tut
