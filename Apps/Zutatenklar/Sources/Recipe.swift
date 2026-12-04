@@ -25,7 +25,7 @@ enum AppRecipe {
         scanSymbol: "text.viewfinder",
         surface: .elevated,
         buttonShape: .rounded,
-        buttonFill: .gradient,
+        buttonFill: .solid,  // Leitfaden Fassung 2: keine Verläufe
         backdrop: .plain,
         headingWeight: .semibold,
         layout: LayoutVariants(
