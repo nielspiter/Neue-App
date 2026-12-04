@@ -35,7 +35,7 @@ struct VerdictMark: View {
         } icon: {
             Image(systemName: verdict.symbol)
         }
-        .font(theme.font(compact ? .caption : .subheadline, weight: .semibold))
+        .textRole(.note)
         .foregroundStyle(verdict.color)
         .padding(.horizontal, compact ? 8 : 10)
         .padding(.vertical, compact ? 3 : 5)
@@ -55,7 +55,7 @@ struct StatusMark: View {
 
     var body: some View {
         Label { Text(status.word) } icon: { Image(systemName: status.symbol) }
-            .font(theme.font(.caption, weight: .semibold))
+            .textRole(.note)
             .foregroundStyle(status.color)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
@@ -77,7 +77,7 @@ struct DietDot: View {
         } icon: {
             Image(systemName: verdict.symbol)
         }
-        .font(theme.font(.caption, weight: .semibold))
+        .textRole(.note)
         .foregroundStyle(verdict.color)
         .padding(.horizontal, 7)
         .padding(.vertical, 2)
@@ -96,8 +96,8 @@ struct SealRow: View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "seal").foregroundStyle(theme.accentSecondary)
             VStack(alignment: .leading, spacing: 2) {
-                Text(T("seal.seen", seal.label)).font(theme.font(.subheadline, weight: .semibold))
-                Text(T("seal.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                Text(T("seal.seen", seal.label)).textRole(.bodyStrong)
+                Text(T("seal.hint")).textRole(.note).foregroundStyle(.secondary)
             }
         }
     }
@@ -136,7 +136,7 @@ struct ProductThumb: View {
                 }
             }
             .frame(width: size, height: size)
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             Image(systemName: status.symbol)
                 .font(.footnote)
                 .foregroundStyle(.white, status.color)

@@ -19,8 +19,8 @@ struct OverrideSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    Text(result.displayName).font(theme.font(.headline, weight: .semibold))
-                    if let entry = result.entry { Text(entry.why).font(theme.font(.footnote)).foregroundStyle(.secondary) }
+                    Text(result.displayName).textRole(.bodyStrong)
+                    if let entry = result.entry { Text(entry.why).textRole(.note).foregroundStyle(.secondary) }
                 }
                 Section {
                     Picker(T("override.source"), selection: $source) {
@@ -79,9 +79,9 @@ struct EditTextSheet: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 10) {
-                Text(T("edit.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(T("edit.hint")).textRole(.note).foregroundStyle(.secondary)
                 TextEditor(text: $text)
-                    .font(theme.font(.body))
+                    .textRole(.body)
                     .padding(8)
                     .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: 12))
                     .accessibilityLabel(T("edit.title"))
@@ -137,10 +137,10 @@ struct AskMakerSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(T("ask.intro.hint")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    Text(T("ask.intro.hint")).textRole(.note).foregroundStyle(.secondary)
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(subject).font(theme.font(.headline, weight: .semibold))
-                        Text(body_).font(theme.font(.body)).textSelection(.enabled)
+                        Text(subject).textRole(.bodyStrong)
+                        Text(body_).textRole(.body).textSelection(.enabled)
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -159,9 +159,9 @@ struct AskMakerSheet: View {
                     }
                     .buttonStyle(.secondary)
                     .simultaneousGesture(TapGesture().onEnded { markAsked() })
-                    Text(T("ask.where")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    Text(T("ask.where")).textRole(.note).foregroundStyle(.secondary)
                 }
-                .padding(20)
+                .padding(16)
             }
             .screenBackground()
             .navigationTitle(T("ask.title"))
@@ -216,7 +216,7 @@ struct ReportSheet: View {
                 } footer: { Text(T("report.send.d")) }
                 Section {
                     Text(T("report.authority"))
-                        .font(theme.font(.footnote))
+                        .textRole(.note)
                 }
             }
             .navigationTitle(T("report.button"))
@@ -248,7 +248,7 @@ struct AskIngredientSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    Text(result.displayName).font(theme.font(.headline, weight: .semibold))
+                    Text(result.displayName).textRole(.bodyStrong)
                     ForEach(IngredientQuestion.suggestions(for: result.ingredient), id: \.self) { suggestion in
                         Button {
                             Task { await ask(suggestion) }
@@ -276,12 +276,12 @@ struct AskIngredientSheet: View {
                 }
                 if let answer {
                     Section {
-                        Text(asked).font(theme.font(.subheadline, weight: .semibold))
-                        Text(answer.answer).font(theme.font(.body)).textSelection(.enabled)
+                        Text(asked).textRole(.bodyStrong)
+                        Text(answer.answer).textRole(.body).textSelection(.enabled)
                         if answer.needs == .maker {
-                            Label(T("followup.needs.maker"), systemImage: "envelope").font(theme.font(.footnote))
+                            Label(T("followup.needs.maker"), systemImage: "envelope").textRole(.note)
                         } else if answer.needs == .photo {
-                            Label(T("followup.needs.photo"), systemImage: "camera").font(theme.font(.footnote))
+                            Label(T("followup.needs.photo"), systemImage: "camera").textRole(.note)
                         }
                         Button(T("result.knowmore")) {
                             dismiss()
@@ -331,8 +331,8 @@ struct DailyCapSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(T("cap.title", CheckGate.dailyCap)).font(theme.heading(.title3))
-            Text(T("cap.body")).font(theme.font(.body)).foregroundStyle(.secondary)
+            Text(T("cap.title", CheckGate.dailyCap)).textRole(.bodyStrong)
+            Text(T("cap.body")).textRole(.body).foregroundStyle(.secondary)
             Button(action: onLexicon) { Label(T("cap.lexicon"), systemImage: "books.vertical").frame(maxWidth: .infinity) }
                 .buttonStyle(.primary)
             Button(action: onShelf) { Label(T("cap.shelf"), systemImage: "square.grid.3x2").frame(maxWidth: .infinity) }

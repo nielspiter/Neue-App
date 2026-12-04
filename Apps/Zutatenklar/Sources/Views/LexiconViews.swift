@@ -84,15 +84,15 @@ struct LexiconRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Text(entry.isAdditive ? entry.e : "Aa")
-                .font(theme.font(.caption, weight: .semibold))
+                .textRole(.note)
                 .monospacedDigit()
                 .foregroundStyle(entry.isAdditive ? theme.onAccent : theme.accent)
-                .frame(width: 54, height: 30)
+                .padding(.horizontal, 6).frame(minWidth: 54, minHeight: 30)
                 .background(entry.isAdditive ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.12)),
-                            in: RoundedRectangle(cornerRadius: 7))
+                            in: RoundedRectangle(cornerRadius: 8))
                 .accessibilityHidden(!entry.isAdditive)
             VStack(alignment: .leading, spacing: 4) {
-                Text(entry.name).font(theme.font(.subheadline, weight: .semibold)).lineLimit(2)
+                Text(entry.name).textRole(.bodyStrong).lineLimit(2)
                 FlowLayout(spacing: 6) {
                     ForEach(profile.diets) { diet in
                         DietDot(diet: diet, verdict: Rules.verdict(entry, diet: diet, profile: profile), showsDiet: profile.diets.count > 1)
@@ -118,10 +118,10 @@ struct LexiconDetailView: View {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
                     if entry.isAdditive {
-                        Text(entry.e).font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.accentSecondary)
+                        Text(entry.e).textRole(.note).foregroundStyle(theme.accentSecondary)
                     }
-                    Text(entry.name).font(theme.heading(.title2))
-                    Text(entry.why).font(theme.font(.body))
+                    Text(entry.name).textRole(.bodyStrong)
+                    Text(entry.why).textRole(.body)
                     FlowLayout(spacing: 6) {
                         ForEach(entry.origins, id: \.self) { Chip($0.title) }
                     }
@@ -135,13 +135,13 @@ struct LexiconDetailView: View {
                 ForEach(Diet.allCases) { diet in
                     let rule = entry.rule(diet)
                     HStack {
-                        Text(diet.title).font(theme.font(.subheadline, weight: profile.diets.contains(diet) ? .semibold : .regular))
+                        Text(diet.title).textRole(profile.diets.contains(diet) ? .bodyStrong : .body)
                         Spacer()
                         VStack(alignment: .trailing, spacing: 2) {
                             VerdictMark(verdict: Rules.verdict(entry, diet: diet, profile: profile), compact: true)
                             if rule.isDisputed {
                                 Text(T("lex.disputed", rule.verdict(.normal).word, rule.verdict(.strict).word))
-                                    .font(theme.font(.caption2)).foregroundStyle(.secondary)
+                                    .textRole(.note).foregroundStyle(.secondary)
                             }
                         }
                     }
@@ -153,7 +153,7 @@ struct LexiconDetailView: View {
             }
             if !entry.ask.isEmpty {
                 Section {
-                    Text(entry.ask).font(theme.font(.subheadline)).textSelection(.enabled)
+                    Text(entry.ask).textRole(.note).textSelection(.enabled)
                     Button {
                         UIPasteboard.general.string = entry.ask
                         copied = true
@@ -164,7 +164,7 @@ struct LexiconDetailView: View {
                 }
             }
             Section {
-                Text(T("lex.source", Lexicon.shared.version)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                Text(T("lex.source", Lexicon.shared.version)).textRole(.note).foregroundStyle(.secondary)
             }
         }
         .navigationTitle(entry.isAdditive ? entry.e : entry.name)

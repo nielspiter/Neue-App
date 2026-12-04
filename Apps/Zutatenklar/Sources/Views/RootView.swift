@@ -58,7 +58,7 @@ struct RootView: View {
             ZStack {
                 Color(uiColor: .systemGroupedBackground).ignoresSafeArea()
                 ShareCard(check: check, profile: DietProfile.load(), theme: AppRecipe.theme)
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .shadow(color: .black.opacity(0.12), radius: 16, y: 6)
             }
         }

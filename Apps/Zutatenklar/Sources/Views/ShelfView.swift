@@ -129,12 +129,12 @@ struct ShelfRow: View {
             ProductThumb(data: check.photo, status: status, size: 56)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(check.displayName).font(theme.font(.subheadline, weight: .semibold))
+                    Text(check.displayName).textRole(.bodyStrong)
                         .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                     if check.onShelf { Image(systemName: "bookmark.fill").font(.caption2).foregroundStyle(theme.accentSecondary) }
                     if check.onList { Image(systemName: "cart.fill").font(.caption2).foregroundStyle(theme.accent) }
                 }
-                Text(subtitle).font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
+                Text(subtitle).textRole(.note).foregroundStyle(.secondary).lineLimit(1)
                 StatusMark(status: status)
             }
             Spacer(minLength: 0)
@@ -226,7 +226,7 @@ struct ShoppingListView: View {
         NavigationStack {
             List {
                 if items.isEmpty {
-                    Text(T("list.empty")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    Text(T("list.empty")).textRole(.note).foregroundStyle(.secondary)
                 } else {
                     Section {
                         ForEach(items.sorted { !$0.listDone && $1.listDone }) { check in
@@ -239,7 +239,7 @@ struct ShoppingListView: View {
                                         .font(.title3).foregroundStyle(check.listDone ? Verdict.fits.color : .secondary)
                                     ProductThumb(data: check.photo, status: Rules.status(check, profile: profile), size: 40)
                                     VStack(alignment: .leading, spacing: 3) {
-                                        Text(check.displayName).font(theme.font(.subheadline, weight: .semibold))
+                                        Text(check.displayName).textRole(.bodyStrong)
                                             .strikethrough(check.listDone).lineLimit(2)
                                         StatusMark(status: Rules.status(check, profile: profile))
                                     }

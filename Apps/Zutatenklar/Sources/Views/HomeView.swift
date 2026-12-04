@@ -25,7 +25,7 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 16) {
                     profileCard
                     scanCard
                     lookupCard
@@ -36,7 +36,7 @@ struct HomeView: View {
                         recent
                     }
                 }
-                .padding(20)
+                .padding(16)
                 .padding(.bottom, 80)
             }
             .screenBackground()
@@ -44,6 +44,7 @@ struct HomeView: View {
             .navigationDestination(item: $opened) { check in
                 CheckDetailView(check: check)
             }
+            .onAppear { if UserDefaults.standard.bool(forKey: "shotTyping") { typing = true } }
             .sheet(isPresented: $typing) {
                 TypeIngredientsSheet { reading in
                     let check = Check(reading: reading, photo: nil)
@@ -59,7 +60,7 @@ struct HomeView: View {
         Button(action: onShowProfile) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(T("home.profile")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                    Text(T("home.profile")).textRole(.note).foregroundStyle(.secondary)
                     FlowLayout(spacing: 6) {
                         ForEach(profile.diets) { Chip($0.title, systemImage: $0.symbol) }
                         Chip(profile.strictness.title, systemImage: profile.strictness.symbol)
@@ -78,8 +79,8 @@ struct HomeView: View {
 
     private var scanCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(T("home.scan.title")).font(theme.heading(.title2))
-            Text(T("home.scan.sub")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+            Text(T("home.scan.title")).textRole(.bodyStrong)
+            Text(T("home.scan.sub")).textRole(.note).foregroundStyle(.secondary)
             Button(action: onScan) {
                 Label(T("scan.button"), systemImage: "text.viewfinder")
             }
@@ -87,40 +88,40 @@ struct HomeView: View {
             Button { typing = true } label: {
                 VStack(spacing: 2) {
                     Label(T("type.button"), systemImage: "keyboard")
-                    Text(T("type.button.d")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    Text(T("type.button.d")).textRole(.note).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(.secondary)
             if !core.purchases.hasAccess {
                 Text(T("home.free", AppRecipe.trialDays))
-                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .textRole(.note).foregroundStyle(.secondary)
             } else if CheckGate.showsCapHint(usedToday: CheckQuota.standard.usedToday()) {
                 Text(T("cap.hint", CheckGate.dailyCap - CheckQuota.standard.usedToday()))
-                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .textRole(.note).foregroundStyle(.secondary)
             }
         }
-        .padding(18)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface()
     }
 
     private var lookupCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label(T("home.lookup"), systemImage: "books.vertical").font(theme.font(.headline, weight: .semibold))
+            Label(T("home.lookup"), systemImage: "books.vertical").textRole(.bodyStrong)
             HStack {
                 TextField(T("home.lookup.placeholder"), text: $lookup)
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
                     .submitLabel(.search)
                     .onSubmit(submitLookup)
-                    .padding(10)
-                    .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: 10))
+                    .padding(12)
+                    .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: 12))
                 Button(T("home.lookup.go"), action: submitLookup)
                     .buttonStyle(.bordered)
                     .disabled(lookup.trimmingCharacters(in: .whitespaces).isEmpty)
             }
-            Text(T("home.lookup.free")).font(theme.font(.caption)).foregroundStyle(.secondary)
+            Text(T("home.lookup.free")).textRole(.note).foregroundStyle(.secondary)
         }
         .padding(16)
         .cardSurface()
@@ -129,20 +130,20 @@ struct HomeView: View {
     private var questionsCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(openQuestions.count == 1 ? T("home.questions.one") : T("home.questions", openQuestions.count), systemImage: "envelope.badge")
-                .font(theme.font(.headline, weight: .semibold))
+                .textRole(.bodyStrong)
             ForEach(openQuestions.prefix(3)) { check in
                 Button { opened = check } label: {
                     HStack {
-                        Text(check.displayName).font(theme.font(.subheadline)).lineLimit(1)
+                        Text(check.displayName).textRole(.note).lineLimit(1)
                         Spacer()
                         if let asked = check.askedMakerAt {
-                            Text(asked, format: .dateTime.day().month()).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            Text(asked, format: .dateTime.day().month()).textRole(.note).foregroundStyle(.secondary)
                         }
                     }
                 }
                 .buttonStyle(.plain)
             }
-            Text(T("home.questions.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
+            Text(T("home.questions.hint")).textRole(.note).foregroundStyle(.secondary)
         }
         .padding(16)
         .cardSurface()
@@ -167,7 +168,7 @@ struct HomeView: View {
                 Button { opened = check } label: { CheckRow(check: check, profile: profile) }
                     .buttonStyle(.plain)
             }
-            Button(T("home.all"), action: onShowShelf).font(theme.font(.subheadline, weight: .semibold))
+            Button(T("home.all"), action: onShowShelf).textRole(.bodyStrong)
         }
     }
 
@@ -191,14 +192,14 @@ struct CheckRow: View {
         HStack(spacing: 12) {
             ProductThumb(data: check.photo, status: status)
             VStack(alignment: .leading, spacing: 3) {
-                Text(check.displayName).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1)
+                Text(check.displayName).textRole(.bodyStrong).lineLimit(1)
                 HStack(spacing: 6) {
                     Text(check.date, format: .dateTime.day().month().year()).foregroundStyle(.secondary)
                     if check.askedMakerAt != nil && !check.makerAnswered {
                         Label(T("shelf.asked"), systemImage: "envelope").labelStyle(.titleAndIcon).foregroundStyle(theme.accentSecondary)
                     }
                 }
-                .font(theme.font(.caption))
+                .textRole(.note)
             }
             Spacer(minLength: 6)
             StatusMark(status: status)

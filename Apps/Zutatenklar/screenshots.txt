@@ -13,6 +13,12 @@
 6-regal -shotStage 2 -seedDemo YES -startTab shelf
 6-einkaufsliste -shotStage 2 -seedDemo YES -startTab shelf -shotList YES
 6-teilen-karte -shotStage 2 -seedDemo YES -shotCard fruchtgummi
+6-leer -shotStage 2
+6-leer-regal -shotStage 2 -startTab shelf
+6-eintippen -shotStage 2 -seedDemo YES -shotTyping YES
+6-tagesgrenze -shotStage 2 -seedDemo YES -shotDailyCap YES
+6-ohne-netz -shotStage 2 -seedDemo YES -shotScan YES -shotOffline YES
+6-fehler -shotStage 2 -seedDemo YES -shotScan YES -shotError YES
 7-profil -shotStage 2 -seedDemo YES -startTab profile
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark

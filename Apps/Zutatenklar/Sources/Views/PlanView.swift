@@ -12,14 +12,14 @@ struct PlanView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(T("plan.title")).font(theme.heading(.largeTitle))
-                    Text(T("plan.sub")).font(theme.font(.body)).foregroundStyle(.secondary)
+                    Text(T("plan.title")).textRole(.title)
+                    Text(T("plan.sub")).textRole(.body).foregroundStyle(.secondary)
                 }
                 Card {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(T("plan.profile")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                        Text(T("plan.profile")).textRole(.note).foregroundStyle(.secondary)
                         FlowLayout(spacing: 8) {
                             ForEach(profile.diets) { diet in Chip(diet.title, systemImage: diet.symbol) }
                             Chip(profile.strictness.title, systemImage: profile.strictness.symbol)
@@ -33,7 +33,7 @@ struct PlanView: View {
                 ])
                 if profile.diets.contains(.kosher) {
                     Label(T("plan.kosher"), systemImage: "info.circle")
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .textRole(.note).foregroundStyle(.secondary)
                 }
                 // Kurz: Daten und Kosten je eine Zeile, Einzelheiten unter „Genauer“.
                 VStack(alignment: .leading, spacing: 12) {
@@ -49,7 +49,7 @@ struct PlanView: View {
                 .padding(16)
                 .cardSurface()
             }
-            .padding(20)
+            .padding(16)
         }
         .safeAreaInset(edge: .bottom) {
             Button(T("plan.start"), action: onContinue)
@@ -86,13 +86,13 @@ private struct ShortFact<Detail: View>: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Image(systemName: systemImage).foregroundStyle(theme.accent)
-                Text(line).font(theme.font(.subheadline)).frame(maxWidth: .infinity, alignment: .leading)
+                Text(line).textRole(.note).frame(maxWidth: .infinity, alignment: .leading)
                 Button(open ? T("plan.less") : T("plan.more")) { withAnimation { open.toggle() } }
-                    .font(theme.font(.subheadline, weight: .semibold))
+                    .textRole(.bodyStrong)
             }
             if open {
                 VStack(alignment: .leading, spacing: 6) { detail() }
-                    .font(theme.font(.footnote))
+                    .textRole(.note)
                     .foregroundStyle(.secondary)
                     .padding(.leading, 30)
             }

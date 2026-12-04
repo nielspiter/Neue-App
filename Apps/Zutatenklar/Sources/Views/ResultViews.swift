@@ -153,14 +153,14 @@ struct CheckResultContent: View {
         let results = self.results
         let products = self.products
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 16) {
                 header
                 ForEach(products, id: \.diet) { product in DietVerdictCard(product: product) }
                 if !reading.seals.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
                         ForEach(reading.seals, id: \.self) { SealRow(seal: $0) }
                     }
-                    .padding(14)
+                    .padding(16)
                     .cardSurface()
                 }
                 nextStep(products: products)
@@ -176,12 +176,12 @@ struct CheckResultContent: View {
                 readText(results: results)
                 if !reading.mayContain.isEmpty {
                     Label(T("result.traces", reading.mayContain.joined(separator: ", ")), systemImage: "info.circle")
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .textRole(.note).foregroundStyle(.secondary)
                 }
                 footer
                 if isDemo { DemoPill() }
             }
-            .padding(20)
+            .padding(16)
         }
         .sheet(item: $questioning) { item in
             AskIngredientSheet(result: item, reading: reading, onKnowMore: { editing = item })
@@ -220,15 +220,15 @@ struct CheckResultContent: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(check.productName.isEmpty ? T("product.unknown") : check.productName).font(theme.heading(.title))
+            Text(check.productName.isEmpty ? T("product.unknown") : check.productName).textRole(.title)
             if !check.brand.isEmpty {
-                Text(check.brand).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                Text(check.brand).textRole(.note).foregroundStyle(.secondary)
             }
             if let previous {
                 let status = Rules.status(previous, profile: profile)
                 Label(T("result.previous", previous.date.formatted(.dateTime.day().month().year()), status.word),
                       systemImage: "clock.arrow.circlepath")
-                    .font(theme.font(.footnote, weight: .semibold))
+                    .textRole(.note)
                     .foregroundStyle(status.color)
             }
             FlowLayout(spacing: 8) {
@@ -243,31 +243,31 @@ struct CheckResultContent: View {
     @ViewBuilder private func nextStep(products: [ProductResult]) -> some View {
         let worst = products.map(\.verdict).max() ?? .unclear
         VStack(alignment: .leading, spacing: 10) {
-            Text(T("result.next")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+            Text(T("result.next")).textRole(.note).foregroundStyle(.secondary)
             if reading.readable != .full, worst != .conflicts {
                 // Nr. 37: auch im Regal nie „keine fragliche Zutat“, solange die Liste nicht ganz gelesen ist.
-                Text(T("result.next.partial")).font(theme.font(.headline, weight: .semibold))
-                Text(T("result.next.partial.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                Text(T("result.next.partial")).textRole(.bodyStrong)
+                Text(T("result.next.partial.d")).textRole(.note).foregroundStyle(.secondary)
                 if let onRetake {
                     Button { onRetake() } label: { Label(T("result.next.partial.button"), systemImage: "camera.viewfinder") }
                         .buttonStyle(.primary)
                 } else {
-                    Toggle(T("result.shelf"), isOn: $check.onShelf).font(theme.font(.subheadline))
+                    Toggle(T("result.shelf"), isOn: $check.onShelf).textRole(.note)
                 }
             } else if worst == .unclear, !questions.isEmpty {
-                Text(T("result.next.ask", questions.count)).font(theme.font(.headline, weight: .semibold))
+                Text(T("result.next.ask", questions.count)).textRole(.bodyStrong)
                 Button { asking = true } label: { Label(T("ask.button"), systemImage: "envelope") }
                     .buttonStyle(.primary)
                 if check.askedMakerAt != nil {
-                    Text(T("ask.done.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    Text(T("ask.done.hint")).textRole(.note).foregroundStyle(.secondary)
                 }
             } else if worst == .conflicts {
-                Text(T("result.next.conflicts")).font(theme.font(.headline, weight: .semibold))
-                Text(T("result.next.conflicts.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                Text(T("result.next.conflicts")).textRole(.bodyStrong)
+                Text(T("result.next.conflicts.d")).textRole(.note).foregroundStyle(.secondary)
             } else {
-                Text(T("result.next.fits")).font(theme.font(.headline, weight: .semibold))
+                Text(T("result.next.fits")).textRole(.bodyStrong)
                 Toggle(T("result.shelf"), isOn: $check.onShelf)
-                    .font(theme.font(.subheadline))
+                    .textRole(.note)
             }
         }
         .padding(16)
@@ -284,7 +284,7 @@ struct CheckResultContent: View {
                     Button { editing = item } label: {
                         HStack(spacing: 4) {
                             Image(systemName: item.worst.symbol).font(.caption2)
-                            Text(item.ingredient.printed).font(theme.font(.footnote))
+                            Text(item.ingredient.printed).textRole(.note)
                         }
                         .padding(.horizontal, 9)
                         .padding(.vertical, 5)
@@ -296,11 +296,11 @@ struct CheckResultContent: View {
                 }
             }
             DisclosureGroup(isExpanded: $showAll) {
-                Text(reading.rawText).font(theme.font(.footnote)).textSelection(.enabled)
+                Text(reading.rawText).textRole(.note).textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 6)
             } label: {
-                Text(T("result.raw")).font(theme.font(.subheadline))
+                Text(T("result.raw")).textRole(.note)
             }
             Button { editText = true } label: { Label(T("result.edit"), systemImage: "pencil") }
                 .buttonStyle(.secondary)
@@ -311,10 +311,10 @@ struct CheckResultContent: View {
 
     private var footer: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(T("result.disclaimer")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-            Text(T("result.source", Lexicon.shared.version, Lexicon.shared.validUntil ?? "–")).font(theme.font(.caption)).foregroundStyle(.secondary)
+            Text(T("result.disclaimer")).textRole(.note).foregroundStyle(.secondary)
+            Text(T("result.source", Lexicon.shared.version, Lexicon.shared.validUntil ?? "–")).textRole(.note).foregroundStyle(.secondary)
             Button { reporting = true } label: { Label(T("report.button"), systemImage: "exclamationmark.bubble") }
-                .font(theme.font(.subheadline, weight: .semibold))
+                .textRole(.bodyStrong)
         }
     }
 }
@@ -331,19 +331,19 @@ struct DietVerdictCard: View {
     let product: ProductResult
 
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
+        HStack(alignment: .top, spacing: 12) {
             Image(systemName: product.incomplete && product.verdict != .conflicts ? "text.badge.xmark" : product.verdict.symbol)
                 .font(.title)
                 .foregroundStyle(product.verdict.color)
                 .frame(width: 34)
             VStack(alignment: .leading, spacing: 4) {
-                Text(product.diet.title.uppercased()).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                Text(product.headline).font(theme.font(.headline, weight: .semibold))
+                Text(product.diet.title).textRole(.note).foregroundStyle(.secondary)
+                Text(product.headline).textRole(.bodyStrong)
                 ForEach(product.notes, id: \.self) { note in
-                    Text(note).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    Text(note).textRole(.note).foregroundStyle(.secondary)
                 }
                 if product.diet == .kosher {
-                    Text(T("note.kosher")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    Text(T("note.kosher")).textRole(.note).foregroundStyle(.secondary)
                 }
             }
             Spacer(minLength: 0)
@@ -388,7 +388,7 @@ struct IngredientCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text(result.displayName).font(theme.font(.headline, weight: .semibold))
+                Text(result.displayName).textRole(.bodyStrong)
                 Spacer(minLength: 8)
                 VerdictMark(verdict: result.worst, compact: true)
             }
@@ -401,26 +401,26 @@ struct IngredientCard: View {
             }
             ForEach(reasons, id: \.self) { line in
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(T("result.because", line.text)).font(theme.font(.subheadline))
+                    Text(T("result.because", line.text)).textRole(.note)
                     HStack(spacing: 8) {
                         Text(line.basis)
                         if line.disputed { Text("· " + T("rule.disputed")) }
                     }
-                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .textRole(.note).foregroundStyle(.secondary)
                 }
             }
             if !result.ingredient.note.isEmpty {
-                Text(result.ingredient.note).font(theme.font(.caption)).foregroundStyle(.secondary)
+                Text(result.ingredient.note).textRole(.note).foregroundStyle(.secondary)
             }
             if result.overridden {
-                Label(T("result.overridden"), systemImage: "person.fill.checkmark").font(theme.font(.caption)).foregroundStyle(theme.accent)
+                Label(T("result.overridden"), systemImage: "person.fill.checkmark").textRole(.note).foregroundStyle(theme.accent)
             }
             HStack(spacing: 16) {
                 Button(T("result.knowmore"), action: onKnowMore)
                 if let onLexicon { Button(T("result.lexicon"), action: onLexicon) }
                 if let onAsk { Button(T("result.ask"), action: onAsk) }
             }
-            .font(theme.font(.subheadline, weight: .semibold))
+            .textRole(.bodyStrong)
         }
         .padding(16)
         .cardSurface()
@@ -444,11 +444,11 @@ struct ShareCard: View {
         let reading = check.reading
         let results = reading.map { Rules.results(for: $0, overrides: check.overrides, profile: profile) } ?? []
         let status = Rules.status(check, profile: profile)
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
                 ProductThumb(data: check.photo, status: status, size: 64)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(check.displayName).font(theme.font(.headline, weight: .bold)).lineLimit(2)
+                    Text(check.displayName).textRole(.bodyStrong).lineLimit(2)
                     StatusMark(status: status)
                 }
                 Spacer(minLength: 0)
@@ -460,7 +460,7 @@ struct ShareCard: View {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Image(systemName: product.incomplete && product.verdict != .conflicts ? CheckStatus.incomplete.symbol : product.verdict.symbol)
                                 .foregroundStyle(product.incomplete && product.verdict != .conflicts ? CheckStatus.incomplete.color : product.verdict.color)
-                            Text("\(diet.title): \(product.headline)").font(theme.font(.subheadline, weight: .semibold))
+                            Text("\(diet.title): \(product.headline)").textRole(.bodyStrong)
                         }
                     }
                 }
@@ -469,16 +469,16 @@ struct ShareCard: View {
             if !flagged.isEmpty {
                 VStack(alignment: .leading, spacing: 3) {
                     ForEach(Array(flagged)) { item in
-                        Text("• \(item.listLabel)").font(theme.font(.footnote))
+                        Text("• \(item.listLabel)").textRole(.note)
                     }
                 }
             }
             Divider()
             Text(T("share.card.meta", check.date.formatted(.dateTime.day().month().year()), Lexicon.shared.version))
-                .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-            Text(T("shelf.export.foot")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                .textRole(.note).foregroundStyle(.secondary)
+            Text(T("shelf.export.foot")).textRole(.note).foregroundStyle(.secondary)
         }
-        .padding(20)
+        .padding(16)
         .frame(width: 360, alignment: .leading)
         .background(Color(uiColor: .systemBackground))
         .environment(\.colorScheme, .light)
