@@ -5,6 +5,7 @@ import PhotoCore
 /// Haupteinstieg: der Stapel als Arbeitsliste. Teile nacheinander fotografieren, je Teil genau eine nächste Aufgabe,
 /// Inserate als Liste mit Stand (Pilot, docs/KOMPROMISS.md; Astra 4, E9).
 struct StackView: View {
+    @Environment(\.dynamicTypeSize) private var stackTypeSize
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
@@ -244,9 +245,14 @@ struct StackView: View {
                     .foregroundStyle(Color.quietText)
             }
             if !items.isEmpty {
-                HStack(spacing: 0) {
+                // Bei sehr großer Schrift untereinander, sonst brechen die Wörter mitten im Wort um (Bild 16d, 4.12.).
+                let large = stackTypeSize.isAccessibilitySize
+                let rows = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 0))
+                rows {
                     ForEach([StackStatus.toCheck, .ready, .online], id: \.self) { status in
-                        VStack(alignment: .leading, spacing: 4) {
+                        let cell = large ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+                                         : AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                        cell {
                             Text("\(count(status))")
                                 .textRole(.figure)
                                 .foregroundStyle(status == .toCheck && count(status) > 0 ? Color.openText : Color.primary)

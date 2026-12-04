@@ -164,6 +164,9 @@ struct EarningsView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.earnings"))
+            // Beim Scrollen darf unter dem Titel kein Inhalt durchschimmern (Bild 16a, 4.12.).
+            .toolbarBackground(.visible, for: .navigationBar)
+            .solidTopEdge()
             .onAppear {
                 // Nur für Belegbilder (`-shotScrollTo accuracy`): direkt zur Karte „Orientierung und Erlös“ mit der Kurve darunter.
                 // `-shotScrollTo months`: zu den Monatsbalken (Leitfaden Frage 20, mit `-shotMonths YES`).
