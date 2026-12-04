@@ -19,6 +19,8 @@ const env = {
   // Direkter Google-Weg (Kern vw10q6 b2331b72): Modell je Rezept über MODELS, z. B. {"gainplate":"google:gemini-3-flash-preview"}.
   ...(process.env.GOOGLE_API_KEY ? { GOOGLE_API_KEY: process.env.GOOGLE_API_KEY } : {}),
   ...(process.env.MODELS ? { MODELS: process.env.MODELS } : {}),
+  // Denk-Grenze je Rezept (Kern vw10q6 729a6102), z. B. {"gainplate":"low"} oder {"gainplate":1024}.
+  ...(process.env.THINKING ? { THINKING: process.env.THINKING } : {}),
 } as Env;
 
 // Token-Zählung für die Kennzahl „Kosten je Auswertung“: Antworten des KI-Dienstes mitlesen (nur Zahlen, keine Inhalte).

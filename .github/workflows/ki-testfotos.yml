@@ -33,6 +33,10 @@ on:
         description: "Nur mit recipes=gutachter: Name einer erledigten Gegenlese-Anfrage (z. B. frage-aufgaben-2)"
         required: false
         default: ""
+      denken:
+        description: "Nur anbieter=google: Denk-Grenze (low, medium, high, minimal oder Token-Zahl wie 1024). Leer = ohne Grenze."
+        required: false
+        default: ""
       kosten_grenze_cent:
         description: "Abbruch über so viel Cent je Foto (Listenpreis, Standard 1.0). Höher nur, wenn der Anforderungs-Strang es so angemeldet hat."
         required: false
@@ -89,6 +93,7 @@ jobs:
           STAND: ${{ github.event.inputs.rezept_stand }}
           ANBIETER: ${{ github.event.inputs.anbieter || 'openai' }}
           INPUT: ${{ github.event.inputs.recipes }}
+          DENKEN: ${{ github.event.inputs.denken }}
         run: |
           [ "$ANBIETER" != openai ] || [ -n "$OPENAI_API_KEY" ] || { echo "::error::Secret OPENAI_API_KEY fehlt"; exit 1; }
           case "$ANBIETER" in openai|openrouter|google) ;; *) echo "::error::anbieter muss openai, openrouter oder google sein"; exit 1 ;; esac
@@ -116,6 +121,14 @@ jobs:
               *) echo "::error::Kein Preis für $MODEL hinterlegt"; exit 1 ;;
             esac
             export MODELS="{\"$rid\":\"google:$MODEL\"}"
+            # Denk-Grenze (Eingabe denken: minimal|low|medium|high oder Token-Zahl), braucht den Kern-Stand vw10q6 729a6102.
+            if [ -n "$DENKEN" ]; then
+              echo "$DENKEN" | grep -Eq '^(minimal|low|medium|high|[0-9]{1,5})$' || { echo "::error::denken ungültig"; exit 1; }
+              grep -q THINKING src/index.ts || { echo "::error::Denk-Grenze fehlt im Proxy dieses Zweigs (Kern vw10q6 729a6102 noch nicht eingemischt)"; exit 1; }
+              case "$DENKEN" in [0-9]*) wert=$DENKEN ;; *) wert="\"$DENKEN\"" ;; esac
+              export THINKING="{\"$rid\":$wert}"
+              echo "Denk-Grenze: $THINKING" | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
             { echo "QA_MODELL=google-$MODEL"; echo "QA_PRICE_IN_PER_M=$pin"; echo "QA_PRICE_OUT_PER_M=$pout"; echo "QA_SERVICES=google"; } >> "$GITHUB_ENV"
             echo "Modell für diesen Lauf: $MODEL direkt bei Google (Preise $pin / $pout USD je 1 Mio. Tokens)" | tee -a "$GITHUB_STEP_SUMMARY"
           elif [ "$ANBIETER" = openrouter ]; then
@@ -300,6 +313,13 @@ jobs:
               p = x.get("pricing") or {}
               print(f"| {m} | ja | {'ja' if bild else 'nein'} | {'ja' if js else 'nein'} | {float(p.get('prompt', 0))*1e6:.3f} / {float(p.get('completion', 0))*1e6:.3f} |")
           PY
+      - name: Denk-Grenze prüfen (Google)
+        if: always() && github.event.inputs.anbieter == 'google' && github.event.inputs.denken != ''
+        run: |
+          if grep -q "Denk-Grenze abgelehnt" proxy.log 2>/dev/null; then
+            echo "::error::Denk-Grenze vom Modell abgelehnt, gemessen wurde OHNE Grenze" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1
+          fi
+          echo "Denk-Grenze angenommen (kein „abgelehnt“ im Proxy-Protokoll)." | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Kennzahlen zusammenführen
         if: always()
         run: |
