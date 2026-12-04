@@ -1,11 +1,52 @@
 # Portfolio: die einzige gültige Liste der Apps
 
-Stand 2026-11-28 · gepflegt vom Strang „Apps zum Branchenführer optimieren“. Andere Listen (Wellen, Varianten, alte
+Stand 2026-12-04 · gepflegt vom Strang „Apps zum Branchenführer optimieren“. Andere Listen (Wellen, Varianten, alte
 Ranglisten) sind Geschichte. Beschlüsse trifft der Inhaber; alles andere hier ist **Vorschlag** und so markiert.
+Es gilt die Tabelle „Alle Apps heute“; ältere Abschnitte weiter unten sind Begründung und Geschichte.
+
+## Alle Apps heute (Stand 4.12.2026)
+
+Fokus bis Monatsende: GainPlate, Wiederwert, Zutatenklar. Das sind die **Prioritäts-Apps** im Sinn der
+Kontingent-Bremse (Handbuch Teil E). Zwei Rollen sind getrennt:
+
+- **Vorrang:** GainPlate. Haupt-App; bei Engpässen (Bau-Rechner, Kontingent, Zeit des Inhabers) geht sie vor.
+- **Erste Einreichung (Pilot, Messlatte Nr. 22):** Wiederwert. Sie wird als erste App vollständig vom Soll bis zur
+  belegten Freigabe geführt und zuerst eingereicht (Freigaberegel Messlatte Fassung 3.1 Nr. 11 und Ja des Inhabers).
+
+Status: **aktiv** (wird gebaut), **wartet** (gebaut, nicht im Fokus), **pausiert** (auf Wunsch des Inhabers mit
+Bedingung), **ausgenommen** (von der Schleife ausgenommen), **vorbereitet** (Konzept, noch nicht gebaut),
+**ruht** (seit 3.12. keine Arbeit), **aufgegangen** (Teil einer anderen App). „Zurückgestellt“ ist kein beschlossener
+Status, nur ein Vorschlag des Gegenlesers (Tabelle weiter unten). Zugang: welcher Zugang die App führt
+(`docs/UEBERGABE.md` Abschnitt 2, Weg A); ein Wechsel zu Zugang 2 wird hier eingetragen.
+
+| App | Status | Seit, Quelle | Zugang | Bemerkung |
+|---|---|---|---|---|
+| GainPlate (Kalorienzähler) | aktiv, **Vorrang** | 3.12. (Inhaber) | 1 | voller Umfang, Start Anfang Januar |
+| Wiederwert (mit Verkaufsklar, Kaufradar) | aktiv, **Pilot** (erste Einreichung) | 3.12. (Inhaber); Pilot laut Abschnitt „Pilot“ | 1 | marktreif bis 31.12.; Auftrag A-2026-12-04-1 an Zugang 2 wartet |
+| Zutatenklar | aktiv | 3.12. 18:07 (Inhaber) | 1 | marktreif bis 31.12. |
+| Fundwert (mit Möbelwert) | wartet | 4.12. | 1 | gebaut, nicht im Fokus |
+| Fangbuch | wartet | 4.12. | 1 | gebaut, nicht im Fokus |
+| Kartenwert | pausiert | 30.11. (Inhaber) | 1 | bis GainPlate und Wiederwert fertig sind |
+| Fahrtenbuch (Art N) | vorbereitet | 4.12. | 1 | Konzept liegt vor, Steuerberater-Prüfung nötig, noch nicht gebaut (kein Ordner unter `Apps/`) |
+| Rotstift | ausgenommen | 30.11. (Inhaber) | 1 | von der Schleife ausgenommen, Rechtsfrage Kinderarbeiten |
+| Habgut | ruht | 3.12. | 1 | Vorschlag `docs/KOMPROMISS.md`: Startliste |
+| Briefklar, Wandklar, Bauchgefühl, Rasenrat, Handfest, Stilfaden, Farbsaison, Haarbild, Spurenfrei, Ketoblick, Menüwahl | ruht | 3.12. | 1 | Gegenleser: verkleinern oder zusammenlegen (Vorschlag) |
+| Grünteller, Restlos, Formwerk, Pfotencheck, Haltungscheck, Entdeckerfuchs, Leichtraum, Lächelcheck | ruht | 3.12. | 1 | Gegenleser: zurückstellen (Vorschlag, nicht beschlossen) |
+| Verkaufsklar, Kaufradar | aufgegangen in Wiederwert | 28.11. (Inhaber) | keiner | keine eigene Store-Seite; Ordner `Apps/Verkaufsklar` bleibt als Quelle |
+| Möbelwert | aufgegangen in Fundwert | 28.11. (Inhaber) | keiner | keine eigene Store-Seite |
+
+Noch ohne Status: Die Rangliste vom 4.12. 13:50 (`docs/ERFAHRUNG.md` G4: 9 Plan oder fertig, 5 nur Funktion, 4 Backup,
+9 raus) nennt im Repo nicht, welche App in welche Gruppe fällt: Status offen, entscheidet der Inhaber über den
+Fragebogen. Neue Kandidaten aus dem Branchenreport (Blutdruck-Tagebuch, Getrennte Eltern, Mitschrift lokal, Partyspiel,
+Trainings-Tagebuch, Familie orten, Jagd, Schlaf) sind nicht beschlossen: Status offen.
+
+Bau in der CI: `scripts/aktive_apps.txt` steuert nur, was die CI baut, und ist keine Aussage über diese Liste. Auf dem
+Sammelzweig trägt sie der Anforderungs-Strang (aktuell GainPlate, Wiederwert, Zutatenklar); auf einem App-Zweig nennt
+sie nur die eigene App (Handbuch Schritt 5).
 
 ## Stand der Arbeit (Inhaber, 3.12.2026, 18:04 UTC): drei Apps bis Monatsende
 
-Dieser Abschnitt geht älteren Reihenfolgen weiter unten vor.
+Dieser Abschnitt geht älteren Reihenfolgen weiter unten vor. Jüngerer Stand: Tabelle „Alle Apps heute“ oben.
 
 - **GainPlate** (neuer Name folgt): Kalorienzähler für alle Ziele, voller Umfang, Start Anfang Januar.
 - **Wiederwert**: zweite App, marktreif bis 31.12.
@@ -80,6 +121,9 @@ davon umgesetzt. Die gesonderte Prüfung zu weiteren Zusammenlegungen und einem 
 
 ## Pilot (Messlatte Nr. 22)
 
+Gilt weiter für die erste Einreichung. Vorrang bei der Arbeit hat seit 3.12. GainPlate (Tabelle oben); das ändert
+den Piloten nicht.
+
 Geeinigt mit dem Gegenleser: **Wiederwert** als erste App (ohne Euro-Schätzung im Pilot), die vollständig vom Soll bis zur belegten Freigabe geführt wird (keine
 Gesundheits- oder Rechtsfrage, Fehler kosten wenig, Nutzen in Minuten und Euro messbar). Ersatz: Habgut. GainPlate
 hat den stärksten Markt, braucht aber vorher die Klärung von Alters- und Essstörungs-Schutz. Kartenwert rückt erst
@@ -93,6 +137,8 @@ Personen. Kandidaten mit fertiger Prüffrage: GainPlate (3,99 € Monat), Wieder
 Fundwert (4,99 € Tagespass), Stilfaden (2,99 € Monat), Fangbuch (9,99 € Jahr), Rasenrat (6,99 € Saison).
 
 ## Reihenfolge der Arbeit (Inhaber, 28.11. 23:05 Wien)
+
+**Überholt** durch „Stand der Arbeit (3.12.)“ und die Tabelle „Alle Apps heute“; bleibt als Geschichte stehen.
 
 Erst eine App ganz fertig, dann zwei bis drei weitere, dann die übrigen: **1. Wiederwert, 2. Rotstift, 3. GainPlate.**
 Was „fertig“ heißt, steht in `docs/SCHLEIFE.md` („Reihenfolge: erst eine App ganz fertig“).

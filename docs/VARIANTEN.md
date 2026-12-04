@@ -20,8 +20,8 @@ dass auch die gemeinsamen Teile (Fragebogen, Kamera, Bezahlseite, Menü) zum The
 | Zustimmung vor dem ersten Foto | `layout.consent` | `.rows` Liste · `.cards` einzelne Karten · `.panel` eine Karte mit Trennlinien (ohne Angabe passend zur Bezahlseite) |
 | Datenschutz-Satz an der Kamera | `layout.privacyLine` | `.belowShutter` unter dem Auslöser · `.belowTitle` oben unter dem Titel |
 | Einstieg | `layout.entry` | `.planThenPaywall` Fragen → Plan → erstes Foto → Ergebnis, danach einmal die Bezahlseite (nie vor dem ersten Ergebnis) · `.planThenMain` Fragen → Plan → App (Bezahlseite erst nach den Gratis-Analysen) · `.straightToScan` kurze Begrüßung → sofort erstes Foto |
-| Bezahlseite | `layout.paywall` | `.timeline` Liste + Test-Zeitleiste · `.comparison` Tabelle Gratis/Premium · `.spotlight` farbiger Kopf, Kacheln, Abos nebeneinander |
-| Analyse-Moment | `layout.discovery` | `.beam` Scan-Strahl · `.rings` kreisender Ring · `.checklist` Liste zum Abhaken |
+| Bezahlseite | `layout.paywall` | `.timeline` Liste + Test-Zeitleiste · `.comparison` Tabelle Gratis/Premium · `.spotlight` farbiger Kopf, Kacheln, Abos nebeneinander · `.calm` ruhig, ohne Farbverlauf, mit Abbuchungstag und „was gratis bleibt“ |
+| Analyse-Moment | `layout.discovery` | `.beam` Scan-Strahl · `.rings` kreisender Ring · `.checklist` Liste zum Abhaken · `.calm` Foto, ein Satz, schmaler Balken |
 | Kamerarahmen | `layout.captureFrame` | `.corners` · `.rounded` · `.portrait` (hochkant) · `.none` |
 | Fahrplan | `layout.roadmap` | `.timeline` Paketverfolgung · `.cards` nummerierte Karten · `.stepper` Punkte-Leiste mit großem aktuellen Schritt |
 | Karten | `surface` | `.filled` · `.outlined` · `.elevated` |
@@ -37,6 +37,18 @@ Dazu kommen pro App: Farben, App-Symbol, Texte, Reihenfolge und Art der Fragen, 
 
 Jede App nimmt genau ihre Zeile. Wer abweichen will, tauscht nur gegen eine Kombination, die noch keine
 andere App hat, und trägt die Änderung hier ein.
+
+**Neue App bekommt ihre Zeile (Regel ab 4.12.2026):** vor Schritt 5 (Bauen) des Handbuchs. Der App-Strang schlägt eine
+Kombination vor, die sich von jeder vergebenen Zeile beider Tabellen (durchgestrichene ausgenommen) in mindestens 7 der
+15 Einstellungen unterscheidet (Maßstab Welle 2; Knöpfe und Schrift zählen je zwei Einstellungen). Einstieg nie
+`planThenPaywall` (Messlatte A1: erst ein echtes Gratis-Ergebnis). Eingetragen wird sie vom führenden Strang (ein
+Schreiber, Handbuch A1); der zweite Zugang meldet seinen Vorschlag in `docs/abstimmung/an-ersten-zugang.md`. Noch ohne
+Zeile: Fahrtenbuch (vorbereitet, Art N).
+
+**Alte Namen in der ersten Tabelle** (zugeordnet nach `Apps/<Name>/Sources/Recipe.swift`, deren Einstellungen der
+Zeile entsprechen): Physique = Formwerk, Sammelkarten-Wert = Kartenwert, Haustier-Gesundheit = Pfotencheck,
+Handwerker-Kosten = Handfest, Inserat-Generator = Verkaufsklar (seit 28.11. in Wiederwert aufgegangen, Zeile nicht
+mehr vergeben).
 
 | App | Menü | Fortschritt | Antworten | Titel | Einstieg | Bezahlseite | Analyse | Rahmen | Fahrplan | Karten | Knöpfe | Hintergrund | Schrift |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -65,7 +77,7 @@ andere App hat, und trägt die Änderung hier ein.
 | Leichtraum (Ausmisten-Coach) | floating | segments | rows | mittig | planThenMain | spotlight | checklist | none | stepper | filled | block, solid | plain | rounded, bold |
 | Haltungscheck (Übungs-Technik) | classic (seit 29.11., Urteil Runde 1: Leiste mit Wörtern, kein schwebender Knopf) | segments | tiles | links | planThenMain | spotlight | rings | corners | timeline | elevated | capsule, solid | grouped | default, bold |
 | Ketoblick (Keto & Low-Carb) | dock | segments | rows | mittig | planThenMain | timeline | checklist | corners | stepper | filled | capsule, gradient | tinted | default, heavy |
-| Spurenfrei (Allergie-Check) | floating | counter | rows | links | planThenPaywall | spotlight | checklist | none | timeline | filled | capsule, gradient | grouped | default, semibold |
+| Spurenfrei (Allergie-Check) | floating | counter | rows | links | planThenMain (Code hat noch `planThenPaywall`; umstellen, sobald Spurenfrei wieder aufgenommen wird) | spotlight | checklist | none | timeline | filled | capsule, gradient | grouped | default, semibold |
 | ~~Kaufradar (Schnäppchen-Käufer)~~ (seit 28.11. Bereich in Wiederwert, Zeile nicht mehr vergeben) | floating | bar | rows | mittig | straightToScan | spotlight | rings | corners | cards | outlined | rounded, solid | tinted | rounded, bold |
 | Farbsaison (Farbtyp) | dock | bar | tiles | links | planThenMain | spotlight | checklist | rounded | stepper | outlined | capsule, gradient | plain | default, bold |
 | Fangbuch (Angeln) | classic | counter | rows | mittig | planThenMain | comparison | rings | corners | timeline | outlined | block, gradient | grouped | default, semibold |

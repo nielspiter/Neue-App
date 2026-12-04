@@ -7,21 +7,24 @@ Jede App besteht aus einem **Rezept** (Name, Aussehen, Aufbau, Fragebogen, Bezah
 
 ## Für parallele Arbeit (mehrere Apps gleichzeitig)
 
-- **Basis:** Zweig `claude/project-thread-t4magn`. Den eigenen Arbeitszweig davon ableiten
-  (`git fetch origin claude/project-thread-t4magn && git merge FETCH_HEAD` bzw. davon starten).
+- **Basis:** Sammelzweig `claude/project-thread-hebc7k` (Stand 4.12.2026, `docs/UEBERGABE.md` Abschnitt 0). Den eigenen
+  Arbeitszweig davon starten und vor jedem Bau-Lauf einmischen
+  (`git fetch origin claude/project-thread-hebc7k && git merge --no-edit FETCH_HEAD`), nie zurücksetzen. Die Regelwerke
+  liegen auf `claude/project-thread-cznay1` und werden nur gelesen, nicht eingemischt.
 - **Nur eigene Dateien anlegen**, damit sich die Arbeiten nicht in die Quere kommen:
   `Apps/<Name>/…`, `proxy/src/recipes/<id>.ts`, `docs/<name>/…`. Es muss keine gemeinsame Datei geändert werden:
   CI, Bildschirmfotos, Übersetzungs-Prüfung und Proxy finden neue Apps von selbst.
-- **Kern nicht ändern.** Fehlt etwas im Kern: in der eigenen App lösen und in `Apps/<Name>/APP.md` unter
-  "Wünsche an den Kern" notieren. Nur echte Fehler im Kern beheben, dann klein, ohne Umbenennungen, und im
-  Abschlussbericht nennen.
+- **Kern nicht ändern, ohne Ausnahme.** Fehlt etwas im Kern oder ist dort ein Fehler: in der eigenen App lösen und in
+  `Apps/<Name>/APP.md` unter "Wünsche an den Kern" notieren. Der Kern-Strang spielt die Wünsche gesammelt ein
+  (Handbuch Schritt 5). Neue Bausteine für Apps der Art N meldet der App-Strang vorher beim Kern-Strang an (Schritt 5a).
 - **Aufbau-Variante:** die eigene Zeile aus `docs/VARIANTEN.md` nehmen.
 - Die CI baut auf App-Zweigen und dem Sammelzweig nur die Apps, deren Ordner sich geändert hat (alle bei
   Änderungen an `Packages/`, `scripts/` oder den Abläufen und auf dem Basis-Zweig), siehe `scripts/changed_apps.sh`.
   Das hält die Mac-Bauserver frei, wenn viele Apps gleichzeitig entstehen.
 - Es gibt keinen Mac in der Arbeitsumgebung. Swift wird nur in der CI gebaut: nach jedem Hochladen den
   Lauf "CI" prüfen und Fehler beheben. Der Lauf "Bildschirmfotos" legt Bilder nach `docs/screenshots/`
-  (vor jedem Hochladen `git pull --rebase`, weil der Lauf selbst etwas einträgt).
+  (vor jedem Hochladen `git fetch` und `git merge --no-edit` des eigenen Zweigs, weil der Lauf selbst etwas einträgt;
+  kein `git pull --rebase`, das hat Konflikte gemacht, `docs/ERFAHRUNG.md` G3).
 
 ## Checkliste
 
@@ -35,7 +38,7 @@ Jede App besteht aus einem **Rezept** (Name, Aussehen, Aufbau, Fragebogen, Bezah
 3. **App-Ordner kopieren:** `cp -R Apps/Restlos Apps/<Name>`, dann:
    - `project.yml`: Name, `PRODUCT_BUNDLE_IDENTIFIER` (`com.nielspiter.<name>`), Kamera-Text.
    - `Sources/Recipe.swift`: `appID` (= Proxy-ID), `Theme` mit `LayoutVariants` (Zeile aus `docs/VARIANTEN.md`),
-     `AppConfig` (Name, Abo-IDs `<name>.premium.yearly/monthly/weekly`, Datenschutz-Links, Mindestalter,
+     `AppConfig` (Name, Abo-IDs `<name>.premium.yearly/monthly`, kein Wochenabo (Messlatte Nr. 23), Datenschutz-Links, Mindestalter,
      Gesundheits-Hinweise), Fragebogen, Bezahlseite, Abzeichen, Analyse-Texte, Zusatzfotos.
    - `Sources/Models.swift`: `Codable`-Typ passend zum Proxy-Schema (snake_case über `CodingKeys`), SwiftData-Modelle.
    - `Sources/Views/*`: eigene Ergebnis-Ansicht und Bereiche.

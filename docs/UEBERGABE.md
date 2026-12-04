@@ -4,8 +4,8 @@ Auftrag des Inhabers (4.12.2026): Wenn ein zweites Abo dazukommt, muss es die ge
 gut wie ohne Qualitätsverlust übernehmen. Diese Seite ist der Einstieg dafür. Geführt wird sie vom Strang, der auch
 `docs/BAUHANDBUCH.md` führt (ein Schreiber).
 
-Stand: Entwurf 2 vom 4.12.2026, nach Probe-Übergabe 1. Ein zweiter Zugang besteht noch nicht. Alles hier ist Vorbereitung und noch an keiner
-echten Übergabe gemessen.
+Stand: Entwurf 3 vom 4.12.2026, nach Probe-Übergabe 2. Der zweite Zugang ist seit 4.12. eingerichtet
+(`docs/abstimmung/an-ersten-zugang.md`); an einer echten App-Übergabe ist noch nichts gemessen.
 
 ## 0 Wo steht was (zuerst lesen)
 
@@ -19,7 +19,8 @@ maßgeblich. Es gilt:
 | Start einer neuen App | eigener Zweig vom Sammelzweig; vor jedem Bau-Lauf den Sammelzweig einmischen, nie zurücksetzen |
 | Regeln holen | vor jeder Runde nur lesen, nicht einmischen: `git fetch origin claude/project-thread-cznay1` und dann `git show FETCH_HEAD:docs/BAUHANDBUCH.md` (ebenso die anderen Regelwerke). Der Code auf `cznay1` ist alt und darf nicht in App-Zweige gelangen |
 
-Die Angabe „Basis-Zweig `t4magn`“ in `CLAUDE.md` und `docs/NEUE_APP_HINZUFUEGEN.md` ist überholt. Offen (Abschnitt 8): einen Hauptzweig anlegen und
+Die frühere Angabe „Basis-Zweig `t4magn`“ ist überholt; `CLAUDE.md` und `docs/NEUE_APP_HINZUFUEGEN.md` nennen seit 4.12.
+den Sammelzweig `hebc7k`. Offen (Abschnitt 8): einen Hauptzweig anlegen und
 als Standard setzen, damit ein frischer Zugang ohne diese Tabelle richtig landet.
 
 ## 1 Was getrennt ist und was geteilt wird
@@ -47,14 +48,16 @@ Geteilt wird nur dieses Repo. Deshalb gilt:
 
 Grund für Weg A (Inhaber 4.12.2026 17:01 UTC): Eine App gehört zu jedem Zeitpunkt genau einem Zugang. So gibt es
 keine zwei Schreiber an derselben Datei, und die Prüfung bleibt an einer Stelle, damit dieselbe Messlatte gilt. Mit
-der Test-Fassung wechselt eine App vom ersten zum zweiten Zugang; der Wechsel steht in der Spalte „Zugang“.
+der Test-Fassung wechselt eine App vom ersten zum zweiten Zugang; der Wechsel steht in der Spalte „Zugang“ der
+Tabelle „Alle Apps heute“ in `docs/PORTFOLIO.md`. Der zweite Zugang baut also keine neuen Apps; er verbessert fertige.
 
 ### Weg B: beide Zugänge an derselben großen App (Inhaber 4.12.2026 17:01 UTC)
 
 Nur für große Apps mit vielen unabhängigen Paketen (zum Beispiel GainPlate). Der erste Zugang entscheidet, wann Weg B
 gilt, und trägt es in `docs/PORTFOLIO.md` ein.
 
-1. **Gemeinsame Aufgabenliste im Code:** `Apps/<Name>/AUFGABEN.md`, eine Zeile je Paket:
+1. **Gemeinsame Aufgabenliste im Code:** `Apps/<Name>/AUFGABEN.md` liegt beim Code der App auf dem Sammelzweig (anders
+   als die Abstimmung, die auf `cznay1` liegt), eine Zeile je Paket:
    `- [ ] P3 Wochenbilanz | frei` oder `| belegt: Zugang 2, seit 2026-12-08`. Ein Paket wird belegt, indem genau diese
    Zeile auf dem Sammelzweig geändert und hochgeladen wird; wer zuerst hochlädt, hat es. Ein belegtes Paket fasst der
    andere Zugang nicht an.
@@ -83,7 +86,9 @@ Die beiden Zugänge können sich nicht schreiben. Die Absprache läuft über den
 
 Zweige: Der zweite Zugang arbeitet auf eigenen Zweigen und mischt den Kern-Sammelzweig nur ein (nie zurücksetzen, siehe
 `docs/SAMMELZWEIG_NEU.md`). In die Dateien des ersten Zugangs schreibt er nur über einen Pull Request, den der erste
-Zugang einmischt. Ausnahme: `docs/abstimmung/an-ersten-zugang.md`.
+Zugang einmischt. Ausnahmen, die er direkt auf `claude/project-thread-cznay1` schreibt und hochlädt:
+`docs/abstimmung/an-ersten-zugang.md` (anhängen) und in `docs/abstimmung/auftraege.md` nur Status und Bericht seines
+Auftrags. Eine Ergebnis-Datei direkt auf `cznay1` nur, wenn der Auftrag das ausdrücklich sagt (Beispiel A-2026-12-04-0).
 
 ### Eigene Entscheidungen, zweites Modell, Rezepte, Warten
 
@@ -134,8 +139,8 @@ miteinander.
 5. **Prüfen und Zusammenführen:** Der erste Zugang liest die Steuerdatei in seiner täglichen Runde, prüft
    (gebündelt, Handbuch Teil E), führt zusammen, setzt `erledigt` oder `zurück: Grund` und plant die nächsten
    Aufträge. Höchstens 5 offene Aufträge gleichzeitig, damit der zweite Zugang nie Veraltetes abarbeitet.
-6. **Kontingent-Bremse** (Handbuch Teil E) gilt für jedes Konto getrennt; der zweite Zugang schreibt seinen
-   Stand aus get_session in jeden Bericht.
+6. **Kontingent-Bremse** (Handbuch Teil E, Kontingent-Regel) gilt für jedes Konto getrennt. Konto 1 liest seinen
+   Stand selbst im Chrome-Profil „Apps“ ab; der zweite Zugang schreibt seinen Stand aus get_session in jeden Bericht.
 
 ### Einmalige Einrichtung des zweiten Kontos durch den Inhaber (etwa 20 Minuten)
 
@@ -170,26 +175,29 @@ Schritte:
 
 ## 4 Lesereihenfolge am ersten Tag
 
-Nach `docs/BAUHANDBUCH.md` sofort `docs/ERFAHRUNG.md` lesen (Erfahrungswissen, Teil G).
+Gleiche Reihenfolge wie Handbuch A3, ergänzt um diese Seite und die Rundenliste.
 
 1. `CLAUDE.md`
 2. diese Seite
 3. `docs/BAUHANDBUCH.md`, zuerst Teil E „Geltende Entscheidungen“, dann Teil C
-4. `docs/LEHREN.md`
-5. `docs/SCHLEIFE.md`, `docs/MESSLATTE.md`
-6. `docs/design/PREMIUM_LEITFADEN.md`, `docs/design/VORBILDER.md`
-7. `docs/NEUE_APP_HINZUFUEGEN.md`, `docs/VARIANTEN.md`, `docs/PORTFOLIO.md`
-8. die zugeteilte App: `Apps/<Name>/APP.md`, `Apps/<Name>/SOLL.md`, `docs/branche/funktionen/<Name>.md`
-9. `docs/RUNDEN.md`, nur die letzten zwei Wochen
+4. `docs/ERFAHRUNG.md` (Erfahrungswissen, Teil G)
+5. `docs/LEHREN.md`
+6. `docs/SCHLEIFE.md`, `docs/MESSLATTE.md`
+7. `docs/design/PREMIUM_LEITFADEN.md`, `docs/design/VORBILDER.md`
+8. `docs/NEUE_APP_HINZUFUEGEN.md`, `docs/VARIANTEN.md`, `docs/PORTFOLIO.md`
+9. die zugeteilte App: `Apps/<Name>/APP.md`, `Apps/<Name>/SOLL.md`, `docs/branche/funktionen/<Name>.md`
+10. `docs/RUNDEN.md`, nur die letzten zwei Wochen
 
 ## 5 Sicherungen gegen Qualitätsverlust
 
 1. **Probe-Übergabe vor dem Start.** Ein frischer Strang, der nur das Repo kennt, beantwortet die Kontrollfragen aus
    Abschnitt 7. Jede falsche oder fehlende Antwort ist eine Lücke im Handbuch und wird dort geschlossen, nicht im
    Gedächtnis. Erst bei 100 % startet der zweite Zugang.
-2. **Erste App als Pilot.** Der zweite Zugang baut zuerst eine einzige App bis „bereit zum Einreichen“. Der erste
-   Zugang prüft sie mit derselben Messlatte und demselben Gegenprüfer. Erst wenn sie die Freigaberegel besteht, baut
-   der zweite Zugang mehrere Apps nebeneinander.
+2. **Erste App als Probe (Weg A).** Der zweite Zugang übernimmt zuerst eine einzige fertige App (Test-Fassung,
+   Abschnitt 2) und verbessert sie bis „bereit zum Einreichen“. Der erste Zugang prüft sie mit derselben Messlatte und
+   demselben Gegenprüfer. Erst wenn sie die Freigaberegel besteht, übernimmt der zweite Zugang mehrere Apps
+   nebeneinander. Neue Apps baut er nicht. (Nicht zu verwechseln mit dem Piloten der ersten Einreichung, Wiederwert,
+   `docs/PORTFOLIO.md`.)
 3. **Eine Messlatte, ein Prüfer.** Punktzahl und Freigabe vergibt nur der unabhängige Gegenprüfer des ersten Zugangs.
    Der zweite Zugang bewertet seine Apps nicht selbst.
 4. **Keine eigenen Regeln.** Der zweite Zugang entscheidet nichts, was mehr als seine App betrifft. Er meldet es.
@@ -216,32 +224,37 @@ Schlüssel und Passwörter trägt nur der Inhaber selbst ein, nie in einen Chat 
 
 Die Antworten müssen sich allein aus dem Repo ergeben. Hinter jeder Frage steht, wo die Antwort stehen muss.
 
-1. Wo dürfen Nutzerdaten gespeichert werden, und was darf zur Auswertung übertragen werden? (`CLAUDE.md`)
-2. Was darf eine neue App am Kern ändern? (`CLAUDE.md`)
-3. Wie wird der Preis einer App vorausgewählt? (Handbuch Teil E)
-4. Wie hoch dürfen die KI-Kosten je zahlendem Kunden sein, und wann wird ein Modell neu getestet? (Handbuch Teil E)
+1. Wo dürfen Nutzerdaten gespeichert werden, und was darf zur Auswertung übertragen werden? (`CLAUDE.md`, Handbuch
+   Teil E, `docs/MESSLATTE.md` Nr. 17)
+2. Was darf eine neue App am Kern ändern? (`CLAUDE.md`, Handbuch Schritt 5, `docs/NEUE_APP_HINZUFUEGEN.md`)
+3. Wie wird der Preis einer App vorausgewählt? (Handbuch Teil E „Preis-Regel“, Schritt 4)
+4. Wie hoch dürfen die KI-Kosten je zahlendem Kunden sein, und wann wird ein Modell neu getestet? (Handbuch Teil E
+   „KI-Kosten und Modellwahl“)
 5. Welche Rechtstexte bekommt eine App, und was geschieht mit heiklen Funktionen? (Handbuch Teil E)
 6. Was entscheidet ein Strang selbst, was bleibt beim Inhaber? (Handbuch Teil E)
-7. Wann darf eine App eingereicht werden? (`docs/MESSLATTE.md`, Freigaberegel)
-8. Wer vergibt die Punktzahl? (`docs/SCHLEIFE.md`)
-9. Wie unterscheidet sich jede App von den anderen, damit Apple sie nicht als Serie ablehnt? (`docs/VARIANTEN.md`)
-10. Wie wird eine Zahl am Ergebnis gezeigt, wenn die Schätzung unsicher ist? (Handbuch Teil D und E)
-11. Wie gehen Bildschirmaufnahmen des Inhabers in die Auswertung, und was ist dabei verboten? (Handbuch Teil D)
+7. Wann darf eine App eingereicht werden? (`docs/MESSLATTE.md` Fassung 3.1 Nr. 11, Handbuch Schritt 11)
+8. Wer vergibt die Punktzahl? (`docs/SCHLEIFE.md` „Das gilt ab sofort“ Nr. 1, `docs/MESSLATTE.md` „Punktzahl“)
+9. Wie unterscheidet sich jede App von den anderen, damit Apple sie nicht als Serie ablehnt? (`docs/VARIANTEN.md`,
+   `docs/MESSLATTE.md` Nr. 28)
+10. Wie wird eine Zahl am Ergebnis gezeigt, wenn die Schätzung unsicher ist? (Handbuch Teil E „Zahl bei unsicherer
+    Schätzung“, `docs/MESSLATTE.md` Nr. 38 und 38a)
+11. Wie gehen Bildschirmaufnahmen des Inhabers in die Auswertung, und was ist dabei verboten? (Handbuch Teil E
+    „Bildschirmaufnahmen des Inhabers“)
 12. Wie sieht eine Anleitung für den Inhaber aus? (Handbuch Teil E)
-13. Was zeigt der Fragebogen dem Inhaber und was nicht? (Handbuch Teil E)
-14. Wohin meldet ein Strang einen Befund oder einen teuren Fehler? (Handbuch Teil A)
-15. Welche Apps gibt es, und welche ist zurückgestellt? (`docs/PORTFOLIO.md`)
+13. Was zeigt der Fragebogen dem Inhaber und was nicht? (Handbuch Teil E, Absatz „Fragen und Erledigungen“ mit den drei
+    Teilen)
+14. Wohin meldet ein Strang einen Befund oder einen teuren Fehler? (Handbuch Teil A1, `docs/SCHLEIFE.md` „Handbuch-Regel“)
+15. Welche Apps gibt es, und welche ist zurückgestellt? (`docs/PORTFOLIO.md`, Tabelle „Alle Apps heute“)
 
 ## 8 Offene Punkte
 
 - Probe-Übergabe 1 (4.12.2026): 10 von 15 Fragen voll, 5 teilweise. Daraufhin ergänzt: Abschnitt 0, Begriffe, eigene
   Entscheidungen, Rezepte, Warten; im Handbuch „Vorrang bei Widersprüchen“ und die vollständige Form der Anleitungen.
-  Probe 2 folgt nach diesen Änderungen.
+  Probe 2 (4.12.2026): 11 voll, 7 teilweise von 18 (81 %). Daraufhin am selben Tag geschlossen: Portfolio-Tabelle mit
+  Status und Zugang, eine Regel je für KI-Kosten, Bildschirmaufnahmen und unsichere Zahlen, Preise, Kontingent-Stand,
+  `NEUE_APP_HINZUFUEGEN.md`, `VARIANTEN.md`, Fundorte in Abschnitt 7. Probe 3 folgt.
 - Hauptzweig fehlt (siehe Abschnitt 0).
-- Einfache Liste aller Apps mit Status und Spalte „Zugang“ in `docs/PORTFOLIO.md`; alte Namen in `docs/VARIANTEN.md`
-  auf die heutigen App-Namen umstellen; überholte Abschnitte in `docs/SCHLEIFE.md` und `docs/PORTFOLIO.md` markieren.
 - Modellwahl „Erkennen und Einordnen“ nach dem 12.12. als Tabelle in Handbuch Teil D.
 - Konkurrenz-Erfassungen der Apps des zweiten Zugangs von der Projekt-Ablage nach `docs/branche/` übertragen.
 
-- Spalte „Zugang“ in `docs/PORTFOLIO.md` fehlt noch; sie wird angelegt, sobald der Inhaber das zweite Abo beschließt.
 - Ob zwei Zugänge am selben Repo ohne Reibung bauen (CI-Minuten, gleichzeitige Pushes), ist noch nicht gemessen.

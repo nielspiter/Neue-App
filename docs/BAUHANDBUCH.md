@@ -1,6 +1,6 @@
 # Bauhandbuch: so wird jede App gebaut
 
-Fassung 0.2 vom 4.12.2026 · geführt vom Strang „Apps zum Branchenführer optimieren“.
+Fassung 0.3 vom 4.12.2026 · geführt vom Strang „Apps zum Branchenführer optimieren“.
 
 Auftrag des Inhabers (4.12.2026, dauerhaft): Jeder Schritt, der von ihm kommt, und jedes Ergebnis aus Anwendung, Test
 oder Vergleich, bei dem sich eine Lösung als überlegen durchsetzt, kommt laufend in dieses Handbuch. Es deckt jede Art
@@ -41,19 +41,19 @@ nichts überschrieben wird). Ein Befund ohne Quelle wird als **vorläufig** eing
 
 Für einen zweiten Zugang gilt die ausführlichere Reihenfolge in `docs/UEBERGABE.md` Abschnitt 4.
 
-1. `CLAUDE.md` 2. diese Seite 3. `docs/LEHREN.md` 4. `docs/SCHLEIFE.md`, `docs/MESSLATTE.md`
-5. `docs/design/PREMIUM_LEITFADEN.md`, `docs/design/VORBILDER.md` 6. `docs/NEUE_APP_HINZUFUEGEN.md`,
-`docs/VARIANTEN.md`, `docs/PORTFOLIO.md` 7. `Apps/<Name>/APP.md`, `Apps/<Name>/SOLL.md`
+1. `CLAUDE.md` 2. diese Seite 3. `docs/ERFAHRUNG.md` (A4) 4. `docs/LEHREN.md` 5. `docs/SCHLEIFE.md`,
+`docs/MESSLATTE.md` 6. `docs/design/PREMIUM_LEITFADEN.md`, `docs/design/VORBILDER.md` 7. `docs/NEUE_APP_HINZUFUEGEN.md`,
+`docs/VARIANTEN.md`, `docs/PORTFOLIO.md` 8. `Apps/<Name>/APP.md`, `Apps/<Name>/SOLL.md`
 
 Alles, was eine App braucht, steht im Repo. Das Gedächtnis eines Projekts ist Abkürzung, nie einzige Quelle.
 
-### A5 Erfahrungswissen
+### A4 Erfahrungswissen
 
 Alles, was bisher nur in Gesprächen und im Projektgedächtnis stand (Wünsche des Inhabers mit Datum, Lehren aus Fehlern,
 Begründungen, Zahlen), steht in `docs/ERFAHRUNG.md` (Teil G). Pflicht-Lektüre direkt nach diesem Handbuch. Neue Lehren
 und Vorgaben trägt der führende Strang dort oder hier noch am selben Tag ein.
 
-### A4 Zweiter Zugang (Inhaber, 4.12.2026)
+### A5 Zweiter Zugang (Inhaber, 4.12.2026)
 
 Kommt ein zweites Abo dazu, übernimmt es die Erfahrung über das Repo, so gut wie ohne Qualitätsverlust. Einstieg,
 Arbeitsteilung, Absprache über `docs/abstimmung/` und die Kontrollfragen der Probe-Übergabe stehen in
@@ -106,12 +106,15 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
 - **Tun:** Marktführer und zwei Mitbewerber aus öffentlichen Quellen: Store-Seite, Hilfeseiten, Bewertungen,
   Videos mit Mitschrift. Daraus Funktionskarte, Menükarte, Preise, Ärgernisse der Nutzer. Dann Abgleich: Was fehlt
   öffentlich? Nur das kommt auf die Filmliste für den Inhaber.
-- **Ergebnis:** `/mnt/project-files/konkurrenz-erfassen/apps/<nr>-<app>.md`, Filmliste, `docs/branche/funktionen/<App>.md`.
+- **Ergebnis:** Erfassung und Filmliste unter `docs/branche/` (für beide Zugänge lesbar), Funktionskarte in
+  `docs/branche/funktionen/<App>.md`. Ältere Erfassungen liegen noch unter `/mnt/project-files/konkurrenz-erfassen/`
+  (nur Arbeitsablage des ersten Zugangs) und werden bei Bedarf übertragen.
 - **fest** Ein vollständiges Video des Marktführers bringt mehr als jede Textrecherche (GainPlate, MacroFactor).
 - **vorläufig** Öffentliche Quellen decken die Funktionen fast ganz, die Bildschirme etwa zur Hälfte; der Inhaber
   filmt nur die Lücken, etwa 5 statt 20 Minuten (Gegenprobe MacroFactor; an weiteren Apps noch zu bestätigen).
-- **fest** Fremde Bildschirmfotos nur verschlüsselt im Repo und nicht an neue Anbieter. An Modell-Anbieter gehen nur
-  öffentliche Videos, nie Aufnahmen des Inhabers.
+- **fest** Fremde Bildschirmfotos nur verschlüsselt im Repo und nicht an neue Anbieter. Für Bildschirmaufnahmen des
+  Inhabers gilt allein die Regel „Bildschirmaufnahmen des Inhabers“ in Teil E: ungeschwärzte Aufnahmen nie an einen
+  Anbieter, überdeckte und verschlüsselte Bildfolgen dürfen an das Prüfmodell.
 - **Art U:** nur die Unterschiede zur Träger-App erfassen. **Art N:** jede Seite und jeden Ablauf, mehr Filmzeit.
 
 ### Schritt 3: Soll-Konzept
@@ -151,8 +154,10 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
   `ScanFlowView` (Fundwert `Sources/FairUse.swift`, noch ohne Messung). Lücke, auf die jede App prüfen muss: Auch
   „Neu einschätzen“ und Nachfragen zum Stück lösen KI-Aufrufe aus und müssen mitgezählt werden; geprüft wurde bisher
   nur `canScan`.
-- **vorläufig** Preis etwa 10 % unter dem wichtigsten Mitbewerber, Test 7 oder 14 Tage (`docs/PREISE.md`).
-- **Abnahme:** Preis und Grenze bestätigt der Inhaber im Durchlauf.
+- **fest** Preis nach der Preis-Regel (Teil E): Jahr und Monat bis zu 10 % unter dem Marktführer. Test 7 Tage,
+  Kalorienzähler 14 Tage (Vorrang-Tabelle, Teil E).
+- **Abnahme:** Den Preis wählt der Strang selbst nach der Preis-Regel; der Inhaber sieht ihn im Durchlauf als Zeile
+  „Schon erledigt“ und kann widersprechen. Die Tagesgrenze ist Geld je Nutzer: Sie steht mit Rechnung im Durchlauf.
 - **Art N:** prüfen, ob ein Abo überhaupt passt (Einmalkauf, Saison, Paket).
 
 ### Schritt 5: Bauen
@@ -217,8 +222,9 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
 
 - **Tun:** `docs/design/PREMIUM_LEITFADEN.md`, Abnahme mit den 30 Fragen (Schwelle 26 Ja), eigener Farbakzent, eigener
   Aufbau, ein Signatur-Moment, Bewegungsregeln B-1 bis B-10.
-- **fest** Jedes Rezept setzt von Anfang an `theme.system = .premium`, `surface: .filled`, Systemschrift, und benutzt
-  nur `textRole` statt `theme.font`. Ohne das fällt die Abnahme durch: Zutatenklar am Code 10 Ja, 14 Nein, 6 offen
+- **fest** Jedes Rezept setzt von Anfang an `theme.system = .premium` und benutzt nur `textRole` statt `theme.font`.
+  Fläche (`surface`) und Schrift kommen aus der eigenen Zeile in `docs/VARIANTEN.md`; Systemschrift nur, wo die Zeile
+  keine andere zuteilt (Vorrang-Tabelle, Teil E). Ohne das fällt die Abnahme durch: Zutatenklar am Code 10 Ja, 14 Nein, 6 offen
   (`docs/qualitaet/zutatenklar-leitfaden-30-fragen.md`, Zweig 0mjr95; 91 Stellen mit `theme.font`).
 - **fest** Akzent- und Stufenfarben als Text je Ansicht (hell, dunkel) getrennt wählen; `onAccent` im Dunkeln dunkel,
   wenn der Akzent dort hell ist (Zutatenklar vorher etwa 2,7:1 und 2,9:1).
@@ -266,7 +272,7 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
 
 - **fest** Was nur am echten Gerät prüfbar ist (Kauf, Widget, Kamera, Tiefensensor), früh als Schritt für den Inhaber
   einplanen. Prüfliste mitgeben. TestFlight und Proxy-Veröffentlichung je App nur mit seinem Ja.
-- **vorläufig** Der Inhaber prüft jede Testfassung binnen 48 Stunden, etwa 20 Minuten am iPhone. Eine „Filmwoche“ hat er am 4.12.2026 abgelehnt; Filmen nur als kurze Liste nach Google-Auswertung.
+- **vorläufig** Der Inhaber prüft jede Testfassung binnen 48 Stunden, etwa 20 Minuten am iPhone. Eine „Filmwoche“ hat er am 4.12.2026 abgelehnt; Filmen nur als kurze Liste, nachdem öffentliche Videos ausgewertet sind (auch mit dem Google-Modell); für Aufnahmen des Inhabers gilt Teil E „Bildschirmaufnahmen des Inhabers“.
 
 ### Schritt 11: Freigabe und Einreichen
 
@@ -292,7 +298,8 @@ Jede Zeile: was verglichen wurde, was sich durchgesetzt hat, Quelle. Neue Zeilen
 | 2026-12-04 | Neun Bau-Pakete nacheinander gegen 3 bis 5 Helfer gleichzeitig | gleichzeitig: etwa 1,5 Tage statt geplanter 10,5 Arbeitstage; je Paket 1 bis 3 Stunden Bau plus 20 bis 40 Minuten Zusammenmischen und Prüfung | alle | GainPlate-Strang, Pakete P1 bis P9, 3.12. | fest |
 | 2026-12-04 | Pflicht-Angaben nur über die KI-Anweisung gegen Sicherheitsnetz im Code danach | Sicherheitsnetz im Code: beide Sperrfehler der verdeckten Läufe 1 und 2 behoben | alle Foto-Apps | Wiederwert `proxy/src/recipes/resale.ts`, 67 Tests | fest |
 | 2026-12-04 | Dateien aus Linux-Läufen: gesperrter Download gegen Ausgabe im Protokoll | gepackt und als Text zwischen BEGIN- und END-Zeilen ins Protokoll, von dort auslesen (465 Lebensmittel, 63 Zutaten, 40 Vorschläge) | alle Stränge ohne Download-Zugriff | Lauf 47184051124, `tools/usda-basic-foods.workflow.yml.example` | fest |
-| 2026-12-04 | Gemessene Laufzeiten | Bau mit Tests 4 bis 18 Minuten (meist 12 bis 16); Bildschirmfotos gezielt 15 bis 17, voller Satz 16 bis 27 Minuten | Zeitplanung jeder App | Läufe rszyxa 2. bis 4.12. | fest |
+| 2026-12-04 | Bildschirmaufnahme des Inhabers über iMovie verkleinert gegen Original | Original; der iMovie-Export (540p) machte 1.255 Bilder 500×282 im Querformat, oben und unten abgeschnitten, Schrift unlesbar. Regel: Teil E „Bildschirmaufnahmen des Inhabers“ | alle Apps mit Aufnahmen | `docs/ERFAHRUNG.md` G5 (4.12.) | fest |
+| 2026-12-04 | Gemessene Laufzeiten | Bau mit Tests 4 bis 18 Minuten (meist 12 bis 16); Bildschirmfotos gezielt 15 bis 17, voller Satz 16 bis 27 Minuten (gilt vor der älteren Messung „10 bis 12“ vom 2.12. in `docs/ERFAHRUNG.md` G3) | Zeitplanung jeder App | Läufe rszyxa 2. bis 4.12. | fest |
 | 2026-12-04 | Systemfarben als Text gegen eigene Textfarben | eigene Textfarben; Systemgrau, Grün und Rot liegen auf heller Karte unter 4,5:1 | alle | `docs/qualitaet/wiederwert-kontrast.py`, 84765a74 | fest |
 | 2026-12-04 | Eine Vorauswahl gegen zwei unabhängige (Claude und Astra) | zwei: Astra wählte bei 8 von 18 Karten anders, vor allem bei Geld und Zusatz-Funktionen (vorsichtiger) | Durchlauf, alle Apps | `docs/qualitaet/gegenlesen/frage-durchlauf-6.md`, Vorgabe des Inhabers 4.12. | fest |
 | 2026-12-04 | Durchlauf mit Listen gegen Karten mit allem in der Karte | Karten mit Kurzgrund, Link, Klick-Anleitung, Erledigungen im selben Durchlauf, Geld ohne Vorauswahl | alle | Vorgabe des Inhabers 4.12. | fest |
@@ -301,7 +308,7 @@ Jede Zeile: was verglichen wurde, was sich durchgesetzt hat, Quelle. Neue Zeilen
 | 2026-12-03 | Bau und Bildschirmfotos in einem Lauf gegen getrennt | getrennt: Bau 5 bis 18 Minuten statt 40 bis 55 | alle | Laufzeiten rszyxa 2. und 3.12. | fest |
 | 2026-12-02 | Teures Modell (Astra) gegen Standard (Terra) für die Foto-Schätzung | Astra nicht genauer und etwa sechsmal so teuer; Terra bleibt | Foto-Apps | Modellvergleich 1.12., `gainplate/g15-fassung-c-lauf1.md` | fest |
 | 2026-12-02 | Sieben Modelle auf denselben 20 Tellern | kein Modell schätzt kleine Portionen sauber; günstiges Google-Modell bei Kalorien gleich, bei Eiweiß schlechter | Foto-Apps mit Mengen | `docs/LEHREN.md` | fest |
-| 2026-12-02 | Spanne gegen eine Zahl mit „ca.“ am Ergebnis | eine Zahl mit „ca.“ und Hinweis; Lebensmittel und Gramm berichtigbar | Schätz-Apps | Entscheidung des Inhabers 2.12. | fest |
+| 2026-12-02 | Spanne gegen eine Zahl mit „ca.“ am Ergebnis | eine Zahl mit „ca.“ und Hinweis; Lebensmittel und Gramm berichtigbar | nur GainPlate (Kalorien, Messlatte Nr. 38a); alle anderen Apps: Teil E „Zahl bei unsicherer Schätzung“ | Entscheidung des Inhabers 2.12. | fest |
 | 2026-12-01 | Text-Recherche gegen vollständiges Video des Marktführers | Video, ergänzt um öffentliche Quellen | Art V | Auswertung MacroFactor | fest |
 | offen | Google-Modell direkt für kleine Portionen | Lauf wartet auf den Schlüssel des Inhabers | Foto-Apps | Ablauf `ki-testfotos.yml` | offen |
 | offen | Tiefensensor ab Werk an oder aus | wartet auf Messung am Gerät | iPhone Pro | Testmodus Tiefe | offen |
@@ -318,15 +325,19 @@ Es gilt immer die jüngste Entscheidung des Inhabers in diesem Teil, auch gegen 
 
 | Thema | Es gilt | Überholt |
 |---|---|---|
-| KI-Kosten je zahlendem Kunden | Ziel höchstens 5 % der Einnahmen im Durchschnitt; bis 7 % wird geduldet, darüber wird neu getestet oder begrenzt | einzelne Stellen mit nur „5 %“ oder nur „5 bis 7 %“ |
+| KI-Kosten je zahlendem Kunden | Regel „KI-Kosten und Modellwahl“ unten: Ziel 5 % der Einnahmen im Durchschnitt der Zahler, bis 7 % geduldet; ein neuer Modelltest erst über 7 % oder bei einem deutlich günstigeren neuen Modell | einzelne Stellen mit nur „5 %“, „5 bis 7 %“ oder „Test ab 5 %“ |
 | Geld für Tests | Kein Monatsbetrag für Mess-Läufe; je Lauf vorher Zweck und Kosten in `docs/RUNDEN.md`. Der Deckel von 50 € im Monat gilt für das ganze OpenAI-Konto (Gegenlesen und Mess-Läufe mit OpenAI-Modellen zusammen); er ist eine Obergrenze, kein Budget | „50 € alle Zwecke zusammen“ (Messlatte Nr. 19, Schleife), „3 bis 5 € je App“ (Schritt 7) |
 | Heikle Funktionen | Im Zweifel startet die App ohne die Funktion | „bauen, hinter Schalter, nicht bewerben“ (älterer Absatz unten) |
 | Testdauer | 7 Tage als Regel; Kalorienzähler 14 Tage (Entscheidung des Inhabers 30.11.) | „7 oder 14 Tage“ ohne Zuordnung |
 | Design-Voreinstellung | Ruhige Grundhaltung für alle (`theme.system = .premium`; Systemschrift nur, wo `docs/VARIANTEN.md` keine andere zuteilt); die Zuteilung in `docs/VARIANTEN.md` bestimmt, worin sich die App sichtbar unterscheidet, und geht bei Fläche und Schrift vor | Schritt 6, soweit er `surface` und Schrift für alle gleich festlegt |
 | Einreichen | Freigaberegel der Messlatte Fassung 3.1 Nr. 11 und Ja des Inhabers | „ab 85 Punkten“ in der Schleife |
-| Basis-Zweig | Neue Apps starten vom Sammelzweig `hebc7k`; Regelwerke liegen auf `cznay1` (siehe `docs/UEBERGABE.md` Abschnitt 0) | „Basis-Zweig `t4magn`“ in `CLAUDE.md` und `docs/NEUE_APP_HINZUFUEGEN.md` |
+| Basis-Zweig | Neue Apps starten vom Sammelzweig `hebc7k`; Regelwerke liegen auf `cznay1` (siehe `docs/UEBERGABE.md` Abschnitt 0) | „Basis-Zweig `t4magn`“ (in `CLAUDE.md` und `docs/NEUE_APP_HINZUFUEGEN.md` am 4.12. berichtigt) |
+| Preise | Der Strang wählt den Preis selbst nach der Preis-Regel; der Inhaber sieht ihn als „Schon erledigt“ mit Einspruch | „Preis und Grenze bestätigt der Inhaber“ (Schritt 4 alt), „Karte beim Inhaber“ (4.12.) |
+| Zahl bei unsicherer Schätzung | Regel „Zahl bei unsicherer Schätzung“ unten (drei Fälle) | Register-Zeile 2.12., soweit sie „Schätz-Apps“ allgemein nannte |
+| Bildschirmaufnahmen des Inhabers | Regel „Bildschirmaufnahmen des Inhabers“ unten | „nie Aufnahmen des Inhabers an Modell-Anbieter“ (Schritt 2 alt) |
+| Stand des Kontingents | Konto 1 liest ihn selbst ab, Zugang 2 meldet ihn aus get_session (Kontingent-Regel unten) | „den Stand kann nur der Inhaber ablesen“ |
 | Ablage von Ergebnissen | Was eine App braucht, liegt im Repo (Konkurrenz-Erfassung unter `docs/branche/`) | Verweise auf `/mnt/project-files/…` in Schritt 2 und in `docs/RUNDEN.md` (nur Arbeitsablage des ersten Projekts) |
-| Aktive Apps | `docs/PORTFOLIO.md`, Abschnitt mit dem jüngsten Datum | Kopf vom 28.11., `scripts/aktive_apps.txt` als Aussage über das Portfolio (die Datei steuert nur die CI) |
+| Aktive Apps | `docs/PORTFOLIO.md`, Tabelle „Alle Apps heute“ (Vorrang GainPlate, Pilot der ersten Einreichung Wiederwert) | Kopf vom 28.11., `scripts/aktive_apps.txt` als Aussage über das Portfolio (die Datei steuert nur die CI) |
 
 Begriffe (Stränge, Modellnamen, Zweig-Kürzel): `docs/UEBERGABE.md`, Abschnitt „Begriffe“.
 
@@ -338,9 +349,9 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
 | Datum | Entscheidung | Von | Einspruch bis |
 |---|---|---|---|
 | 4.12.2026 | Rechtsform: Start mit Einzelgewerbe (Anmeldung ab 16./17.12.), erste Tests beobachten, bei höherer Nachfrage zügig auf eine UG umbauen. Vorschlag des Projekts für die Schwelle: zwei Monate hintereinander über 500 € Einnahmen aller Apps. Verkäufer im Store ist bis dahin der Name des Inhabers. | Inhaber | – |
-| 4.12.2026 | Die Grenze „KI-Kosten höchstens 5 % der Einnahmen“ gilt für den Durchschnitt der zahlenden Kunden. Monatsgrenzen bleiben als Notbremse, bis 12.12. nicht ändern. | Projekt | 11.12. |
+| 4.12.2026 | Die Grenze „KI-Kosten: Ziel 5 %, bis 7 % geduldet“ gilt für den Durchschnitt der zahlenden Kunden; ein neuer Modelltest erst über 7 % oder bei einem deutlich günstigeren neuen Modell. Monatsgrenzen bleiben als Notbremse, bis 12.12. nicht ändern. | Projekt | 11.12. |
 | 4.12.2026 | Modellwahl: zwei Aufgabentypen („Menge schätzen“, „Erkennen und Einordnen“), je ein Modell und eine Reserve, geschlossen am 12.12. Keine eigenen Modellvergleiche je App. | Inhaber | – |
-| 4.12.2026 | Preise: bis zu 10 % unter dem Marktführer. Kalorienzähler 31,99/8,99 €, Wiederwert 39,99/7,99 €. Zutatenklar, Fundwert, Fangbuch, Fahrtenbuch: Karte beim Inhaber, bis dahin nichts in Store-Texten oder bei Apple ändern. | Inhaber (Regel), Projekt (Zahlen) | 11.12. |
+| 4.12.2026 | Preise: bis zu 10 % unter dem Marktführer. Kalorienzähler 31,99/8,99 €, Wiederwert 39,99/7,99 €. Für Zutatenklar, Fundwert, Fangbuch, Fahrtenbuch wählt der Strang den Preis selbst nach der Preis-Regel (statt Karte beim Inhaber); der Inhaber sieht ihn als „Schon erledigt“ und kann widersprechen. | Inhaber (Regel), Projekt (Zahlen) | 11.12. |
 | 4.12.2026 | Rechtstexte: nur Standard (Apples Nutzungsbedingungen, Datenschutz und Impressum je App an die echten Datenflüsse angepasst). Ein Abo bei einem Rechtstext-Dienst nur, wenn nötig, kurz vor Veröffentlichung. Keine Anwälte als Standard. Fremde Texte nicht kopieren. | Inhaber | – |
 | 4.12.2026 | Heikle Funktionen ohne Fachprüfung bleiben aus (Kalorienzähler: Abnehmen aus). | Inhaber | – |
 | 4.12.2026 | Bezahlte Messungen: Wiederwert und Zutatenklar zusammen bis 10 €, nur wo es die Qualität verbessert; vorher Zweck und Kosten in `docs/RUNDEN.md`. | Inhaber | – |
@@ -363,9 +374,9 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
   einem seriösen Generator oder Abo, je App an die echten Datenflüsse aus dem Datenblatt angepasst. Ein Abo kostet
   Geld und braucht das Ja des Inhabers (Karte im Durchlauf). Texte anderer Apps werden nicht kopiert: Sie gehören
   anderen und beschreiben fremde Datenflüsse; fremde Texte dienen nur als Liste, welche Punkte vorkommen müssen.
-  (Überholt seit 11:48 UTC, siehe „Vorrang bei Widersprüchen“: im Zweifel ohne die Funktion starten.) Heikle Funktionen dürfen gebaut und wählbar sein, werden aber nicht beworben (kein Wort dazu in Store, Stichwörtern,
-  Bildern, Bezahlseite, Begrüßung, Mitteilungen), bleiben hinter einem Schalter und brauchen vor dem Einreichen das
-  ausdrückliche Ja des Inhabers. Das ist seine Risiko-Entscheidung; das Projekt gibt keine Rechtsberatung. Jeder
+  Heikle Funktionen ohne Fachprüfung: Es gilt die Regel „Heikle Funktionen ohne Fachprüfung“ weiter unten (11:48 UTC):
+  Im Zweifel startet die App ohne die Funktion. Die frühere Fassung von 11:01 UTC („gebaut, wählbar, nicht beworben,
+  hinter einem Schalter“) gilt nicht mehr. Das Projekt gibt keine Rechtsberatung. Jeder
   Steckbrief (`APP.md`) nennt in ein bis zwei Sätzen, welches Restrisiko ohne Prüfung bleibt und welche Aussage
   deshalb nicht gemacht wird. Stand 4.12.: Kalorienzähler: Abnehmen bleibt aus (Entscheidung des Inhabers 11:48 UTC, siehe unten), Start mit
   Aufbauen, Halten, Körperumbau. Fahrtenbuch: keine Aussage „vom Finanzamt anerkannt“; offen bleibt, ob jede Regel der
@@ -378,8 +389,10 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
 - Jede App hat eigenen Nutzen und eigene Aufbau-Variante (Apple 4.3). Keine zweite fast gleiche App unter anderem Namen.
 - Geld, Verträge, Recht, Geheimnisse und das Einreichen bleiben beim Inhaber. Schlüssel trägt nur er bei GitHub ein,
   nie in den Chat, nie ins Repo.
-- Fragen und Erledigungen für den Inhaber laufen gebündelt über den Durchlauf: je Karte Kurzgrund, Empfehlung, Link zur
-  genauen Seite, Klick-Anleitung. Seit 4.12. trägt jede Entscheidungs-Karte zwei unabhängige Vorauswahlen: die
+- Fragen und Erledigungen für den Inhaber laufen gebündelt über den Durchlauf. Der Durchlauf hat drei Teile
+  (Inhaber 4.12. 10:37 UTC): „Nur du“ (was nur er tun oder entscheiden kann), „Deine Hilfe bringt Gewinn“ (wo seine
+  Mithilfe Tempo oder Gewinn bringt) und „Habe ich entschieden“ bzw. „Schon erledigt“ (je eine Zeile mit Grund und
+  Einspruchsfrist). Je Karte Kurzgrund, Empfehlung, Link zur genauen Seite, Klick-Anleitung. Seit 4.12. trägt jede Entscheidungs-Karte zwei unabhängige Vorauswahlen: die
   eigene Empfehlung und die eines zweiten starken Modells (Astra) mit Grund, alle Karten eines Durchlaufs in einem
   einzigen Aufruf (Lauf 31: 18 Karten, 0,17 $). Jede Karte sagt, ob sie nebenbei geht oder Zeit braucht. „Hält den
   Plan auf“ steht nur dort, wo ohne den Inhaber wirklich ein Termin kippt (Geld, Recht, Schlüssel, Angaben bei Apple),
@@ -395,23 +408,27 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
 - **Preis-Regel (Inhaber, 4.12.2026 11:56 UTC):** Jede Preis-Vorauswahl richtet sich nur nach den Branchenpreisen:
   Preise des Marktführers und seines Umfelds im deutschen Store sammeln (mit Datum), dann Jahr und Monat bis zu 10 %
   unter dem Marktführer ansetzen. Marktführer ist der größte direkte Mitbewerber mit derselben Kernleistung. Die Karte
-  nennt Marktführer, dessen Preise und das Umfeld. Weicht Astra ab, weil ein anderer Vergleich näher liegt, entscheidet
-  der Inhaber (Lauf 35: einig bei Kalorienzähler 31,99/8,99 € und Wiederwert 39,99/7,99 €; uneinig bei Zutatenklar,
-  Fundwert, Fangbuch, Fahrtenbuch). Kein Preis mehr mit der Begründung „kleine Aufgabe, kleiner Preis“.
+  nennt Marktführer, dessen Preise und das Umfeld. Den Preis wählt der Strang selbst nach dieser Regel; weicht Astra
+  ab, weil ein anderer Vergleich näher liegt, gilt die Autonomie-Regel. Der Inhaber sieht den Preis nur als Zeile
+  „Schon erledigt“ mit Grund und kann widersprechen (Lauf 35: einig bei Kalorienzähler 31,99/8,99 € und Wiederwert
+  39,99/7,99 €; uneinig bei Zutatenklar, Fundwert, Fangbuch, Fahrtenbuch). Kein Preis mehr mit der Begründung „kleine
+  Aufgabe, kleiner Preis“.
 - Rechtstexte, Nachtrag (Inhaber, 4.12.2026 11:50 UTC): Was Standard ist, wird übernommen. Ein Abo nur, wenn eine App
   ohne weitere Texte nicht fertig wird, und dann erst kurz vor der Veröffentlichung.
 - **KI-Kosten und Modellwahl (Inhaber, 4.12.2026 11:12 bis 11:37 UTC):** Kein Monatsbetrag für Tests. Welche KI und
   welches Modell eine App nutzt, wird einmal durch wenige gezielte Tests an ein bis zwei Apps festgelegt und auf
   ähnliche Apps übertragen; nachgeprüft wird in Abständen, nicht je App neu. Günstige und kostenlose Modelle zuerst.
-  Bei gleicher oder fast gleicher Güte gilt das billigere; mehr Geld nur bei sichtbar besserer Erkennung. Die
-  KI-Kosten je zahlendem Kunden: Ziel höchstens 5 % der Einnahmen, bis 7 % geduldet (11:57 UTC). Testkunden werden über
+  Bei gleicher oder fast gleicher Güte gilt das billigere; mehr Geld nur bei sichtbar besserer Erkennung.
+  **KI-Kosten je zahlendem Kunden (eine Regel für dieses Handbuch):** Ziel 5 % der Einnahmen im Durchschnitt der
+  zahlenden Kunden, bis 7 % geduldet (11:57 UTC). Ein neuer Modelltest kommt erst, wenn der Durchschnitt über 7 %
+  steigt oder ein neues Modell deutlich günstiger ist. Testkunden werden über
   Fotozahl und Testdauer begrenzt. Jeder Vorschlag an den Inhaber, der Geld kostet, sagt zuerst: Was bringt es, geht
   es billiger, geht es anders.
 - **Schluss mit Modellvergleichen (Inhaber, 4.12.2026 12:01 UTC):** Die Modellwahl für die Fotoerkennung wird an ein
   bis zwei Apps einmal entschieden und dann übernommen. Zwei Aufgabentypen: „Menge schätzen“ (Kalorienzähler) und
   „Erkennen und Einordnen“ (Wiederwert; gilt auch für Fundwert, Fangbuch, Zutatenklar). Je Typ ein Modell und eine
   Reserve; geschlossen am 12.12.2026. Neu getestet wird nur, wenn eine App ihre Qualitätsprüfung nicht besteht oder
-  die KI-Kosten 5 % der Einnahmen je Kunde übersteigen. Jeder Test, der dem Inhaber gemeldet wird, nennt in einem
+  wenn die Kostenregel oben es auslöst (Durchschnitt über 7 % oder ein deutlich günstigeres neues Modell). Jeder Test, der dem Inhaber gemeldet wird, nennt in einem
   Satz, wozu er dient und was sich für den Nutzer ändert. Google darf als zusätzlicher Arbeiter mitlaufen
   (Auswerten, Testen, Zuarbeit).
 - Heikle Funktionen ohne Fachprüfung (Inhaber, 4.12.2026 11:48 UTC): Er will kein Risiko von Strafen. Abnehmen im
@@ -426,7 +443,23 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
 
 - Die billigste Stufe (Gemini Flash-Lite) reicht nur für leichte Erkennung. Bei „Ist das Kleidung und welche?“ fiel sie durch (4 von 20 nicht erkannt, Streuung bis 73 %, Lauf 47330053924).
 - Vorschau-Modelle nie als Hauptmodell: Gemini 3 Flash (Vorschau) wies 105 von 120 Anfragen mit „Dienst überlastet“ ab (Lauf 47330662361). Nur mit fester Reserve einsetzen.
-- Bildschirmaufnahmen des Inhabers immer im Original in den Drive-Ordner (Freigabe „Jeder mit dem Link“), dann über `qa/video/auftrag.enc` zerlegen. Nie über iMovie verkleinern: Der Export macht Querformat, schneidet oben und unten ab und die Schrift wird unlesbar (4.12., 1.255 Bilder 500×282 unbrauchbar für Kopf- und Menüleisten). Verbrauch hängt an der Zahl der Bildschirme, nicht an der Dateigröße.
+- **Bildschirmaufnahmen des Inhabers (eine Regel; Schritt 2 und Teil D verweisen hierher):** Das Original liegt in
+  seinem Drive (Freigabe „Jeder mit dem Link“, weil nur die CI es herunterladen darf), nie über iMovie verkleinert
+  (der Export macht Querformat, schneidet oben und unten ab, die Schrift wird unlesbar; Teil D, 4.12.). Zerlegt wird
+  es in der CI in Einzelbilder (Auftrag verschlüsselt in `qa/video/auftrag.enc`, Ablauf `.github/workflows/video-bilder.yml`).
+  An das Prüfmodell (Astra) dürfen nur Bildfolgen gehen, die verschlüsselt sind und deren persönliche Angaben überdeckt
+  sind (App-Umschalter, Fotomediathek, Konto-Seite, Nutzername; `docs/ERFAHRUNG.md` G3). Ungeschwärzte Aufnahmen und
+  persönliche Angaben gehen nie an einen Anbieter und nie ins öffentliche Repo. Der Verbrauch hängt an der Zahl der
+  Bildschirme, nicht an der Dateigröße. Der Drive-Link steht nicht im öffentlichen Repo; der zweite Zugang zerlegt
+  nichts selbst (`docs/UEBERGABE.md` Abschnitt 3).
+- **Zahl bei unsicherer Schätzung (Messlatte Nr. 38 und 38a; Teil D verweist hierher).** Drei Fälle:
+  1. Kalorien in GainPlate (nur dort, Nr. 38a): eine gerundete Zahl mit „ca.“ und sichtbarem Hinweis am Ergebnis,
+     keine Spanne, keine Sicherheitsstufe; Summen mit unbestätigten Foto-Schätzungen tragen „ca.“; Menge berichtigbar.
+  2. Preise (Wiederverkauf, Fundstücke, Karten; Schritt 4, Inhaber 29.11.): grobe Spanne als „Orientierung“ plus Link
+     zu echten verkauften Artikeln; der Nutzer setzt den Preis selbst, nur selbst gesetzte Preise zählen in Summen.
+  3. Alle anderen geschätzten Zahlen (Nr. 38): in Worten, als grobe Klasse oder als ehrlich breite Spanne mit „etwa“
+     und der Herkunft daneben; eine Spanne zählt nur, wenn ihre Breite gemessen ist oder als Annahme dasteht. Ohne
+     Quelle heißt die Grundlage „Herkunft unbekannt“ (Schritt 5). Das gilt auch in Nebenansichten (Falle Fangbuch).
 - Anleitungen für den Inhaber: jeder Schritt mit antippbarem Link zur genauen Zielseite und Minutenangabe; nie nur den Namen einer Seite nennen (Inhaber 4.12.).
 - Durchlauf: nur zeigen, was der Inhaber noch selbst tun oder entscheiden muss; alles Abgeleitete als Zeile unter „Schon erledigt“ (Inhaber 4.12. 12:34 UTC).
 - Anleitungen für den Inhaber, vollständige Form (er ist Einsteiger und verliert sonst Zeit mit Suchen): zuerst der
@@ -465,8 +498,9 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
   gehen an den Plan-Strang, neue Regeln ins Handbuch. Umkehrbares entscheidet Claude selbst (mit Grund und
   Einspruchsfrist), Geld, Recht, Geheimnisse und Einreichen bleiben beim Inhaber. Der Takt wird selbst überprüft:
   bringen drei Tage in Folge nichts Neues, wird auf alle zwei bis drei Tage gestreckt, und das steht im Bericht.
-  Verbrauch: Genau messen kann Claude das Wochenkontingent nicht; die genaue Anzeige sieht nur der Inhaber in
-  seinen Einstellungen unter „Nutzung“. Gemeldet wird deshalb eine Schätzung, als solche gekennzeichnet.
+  Verbrauch: Konto 1 liest den Stand selbst im Chrome-Profil „Apps“ ab (Einstellungen, „Nutzung“); der zweite
+  Zugang meldet seinen Stand aus get_session. Geht das Ablesen nicht, wird eine Schätzung gemeldet und als solche
+  gekennzeichnet.
 - **Mac des Inhabers als zusätzlicher Bau- und Testrechner (Inhaber 4.12.2026 14:08 UTC, gemeldet vom Koordinator,
   Umsetzung: Übersicht-Strang).** Ist sein Mac an, wird er zusätzlich zum Bauen und Testen genutzt: nur bei Bedarf und
   nur über den freigegebenen Ordner. Kein dauerhafter Bau-Läufer, solange der Bauplan bei GitHub öffentlich ist.
@@ -492,8 +526,10 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
      Stichprobe reicht.
   3. Bremse: Steht das Wochenkontingent vor der Wochenmitte bei 50 % oder mehr, läuft bis zur Erneuerung nur noch
      Pflichtarbeit an den Prioritäts-Apps (`docs/PORTFOLIO.md`) und das, was der Inhaber selbst anstößt. Ab 80 %
-     nur noch, was er anstößt. Den Stand kann nur der Inhaber ablesen (Einstellungen, „Nutzung“); nennt er eine
-     Zahl, gilt sie sofort für alle Stränge.
+     nur noch, was er anstößt. Prioritäts-Apps: `docs/PORTFOLIO.md`, Tabelle „Alle Apps heute“. Den Stand liest
+     Konto 1 selbst im Chrome-Profil „Apps“ ab (Einstellungen, „Nutzung“; dort steht auch, wann die Woche neu
+     beginnt, die Wochenmitte ist die Hälfte bis dahin); der zweite Zugang schreibt seinen Stand aus get_session in
+     jeden Bericht (`docs/UEBERGABE.md` Abschnitt 3). Nennt der Inhaber eine Zahl, gilt sie sofort für alle Stränge.
 - **Prüfschleifen bündeln (Inhaber 4.12.2026 17:00 UTC, Hebel 4 zur kürzeren Bauzeit).** Kleine Zwischenprüfungen
   nach jedem Teilschritt entfallen; geprüft wird gebündelt an festen Punkten: einmal nach dem Bau eines ganzen
   Pakets (Bau grün, Bildschirmfotos, Texte DE und EN) und gründlich am Ende vor der Test-Fassung (Messlatte,
@@ -532,8 +568,8 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
 
 ## Teil F: Was der Inhaber je App tut
 
-Auftakt (Vorlage, Name, Preis, Länder), gezielt filmen nach Filmliste, Richtung ankreuzen, Testfassung am iPhone prüfen,
-Rechtliches und Preise bestätigen, Ja zum Einreichen und zum Veröffentlichen. Art N zusätzlich: Konzeptfragen, Fach-
+Auftakt (Vorlage, Name, Länder), gezielt filmen nach Filmliste, Richtung ankreuzen, Testfassung am iPhone prüfen,
+Rechtliches bestätigen, bei Preisen nur Einspruch, wenn er will (der Strang wählt sie nach der Preis-Regel), Ja zum Einreichen und zum Veröffentlichen. Art N zusätzlich: Konzeptfragen, Fach-
 oder Rechtsprüfung, Konto und Vertrag bei Daten-Anbietern, Test im Alltag. Zeiten stehen im Portfolio-Plan des
 Projekts (Schätzung); gemessene Zeiten werden hier nachgetragen, sobald drei Apps durch sind.
 
@@ -541,6 +577,7 @@ Projekts (Schätzung); gemessene Zeiten werden hier nachgetragen, sobald drei Ap
 
 | Datum | Anlass | Änderung |
 |---|---|---|
+| 2026-12-04 | Probe-Übergabe 2 (14,5 von 18) | Fassung 0.3: eine Regel je für KI-Kosten, Bildschirmaufnahmen, Zahl bei unsicherer Schätzung; Preis wählt der Strang; Kontingent liest Konto 1 selbst ab; Durchlauf in drei Teilen im Regeltext; Lesereihenfolge mit `ERFAHRUNG.md`; Teil D und Schritte 2, 4, 6, 10 angeglichen |
 | 2026-12-04 | Vorgabe des Inhabers 10:37 UTC | Teil E: Autonomie-Regel; Durchlauf in drei Teilen (nur du, deine Hilfe bringt Gewinn, habe ich entschieden) |
 | 2026-12-04 | Rückmeldung des Inhabers 10:13 und 10:23 UTC | Teil E: ein Feld je Karte mit Sofort-Antwort, Knopfnamen zweisprachig |
 | 2026-12-04 | Vorgabe des Inhabers 10:08 UTC | Teil E: zwei Vorauswahlen je Karte, „nebenbei“ oder „braucht Zeit“, echte kritische Punkte, Bündeln gleicher Erledigungen |

@@ -31,7 +31,8 @@ Apps haben (Nr. 27, 27a), drittens sichtbar eigen aufgebaut sein (Nr. 28). Polit
 2. Alle Apps schnell auf ein gutes Grundniveau (70 Punkte), Feinschliff danach in Runden. Vorgabe des Inhabers: alle
    30 werden gebaut. Für die Fokus-Gruppe (5 bis 8 Apps) wird zuerst die Zahlungsfrage geklärt (Bedarfsblatt).
    „Zurückstellen“ oder „zusammenlegen“ ist ein erlaubtes Ergebnis einer Runde; es entscheidet der Inhaber.
-3. Einreichen erst ab 85 Punkten und ohne offenen Pflichtpunkt (siehe `docs/MESSLATTE.md`).
+3. ~~Einreichen erst ab 85 Punkten und ohne offenen Pflichtpunkt.~~ **Überholt:** Eingereicht wird nur nach der
+   Freigaberegel der Messlatte Fassung 3.1 Nr. 11 und mit dem Ja des Inhabers (Punktzahl und Freigabe sind getrennt).
 
 ## Dauerauftrag und Ende (Inhaber, 28.11.2026 spät)
 
@@ -72,7 +73,7 @@ Reihenfolge: Ablage und Stapel-Aufnahme aus Wiederwert, dann Dokument, dann Tage
    der Auswertung (Nr. 24).
 5. Unabhängiger Prüfer nach Messlatte 3.2.
 6. Astra beurteilt den fertigen Stand nach genau diesen Vorgaben und im Vergleich zu den Vorlage-Apps (eine Runde,
-   Kosten in `docs/qualitaet/kosten.md`). Was Astra bemängelt, wird behoben, bevor die nächste App drankommt.
+   Kosten in `docs/qualitaet/kosten.md`, siehe „Zweite KI als Prüfer“ zu den zwei Kostenbüchern). Was Astra bemängelt, wird behoben, bevor die nächste App drankommt.
 7. Der Inhaber testet auf dem iPhone über TestFlight.
 
 ## Zeit und Kosten messen (Inhaber, 2.12.2026, gilt für jede Runde)
@@ -126,7 +127,8 @@ Jede Erkenntnis gilt für die App, aus der sie stammt, und wird für alle andere
 
 ## Über 85 hinaus: klüger statt teurer
 
-85 ist die Schwelle zum Einreichen, nicht das Ziel. Höhere Stufen gibt es nur gegen Beleg (`docs/MESSLATTE.md`).
+85 ist nicht das Ziel. (Überholt ist „85 als Schwelle zum Einreichen“: Es gilt die Freigaberegel der Messlatte
+Fassung 3.1 Nr. 11 und das Ja des Inhabers.) Höhere Stufen gibt es nur gegen Beleg (`docs/MESSLATTE.md`).
 Die Hebel, nach Wirkung je Aufwand geordnet:
 
 1. **Kern zuerst.** Jeder allgemeine Punkt wird einmal gelöst und hebt alle Apps.
@@ -231,8 +233,10 @@ Grenzwerte: bei Dauer, Kosten, Abstürzen, Tipps und Ähnlichkeit ist weniger be
 - Vorgabe des Inhabers (28.11. abends): zurückfahren. Die zweite KI läuft nur noch an drei Stellen: Konzept-Runden an
   den Vorgaben (höchstens drei je Thema), Soll-Konzept einer App vor dem Bau oder Umbau, Freigabe-Prüfung eines
   Standes vor dem Einreichen. Keine Routine-Läufe, keine Wiederholung ohne neuen Anlass (Messlatte Nr. 19).
-- 50 € im Monat sind Obergrenze für alle OpenAI-Zwecke zusammen, kein Ziel. Jeder Lauf steht mit Kosten in
-  `docs/qualitaet/kosten.md`. Droht die Grenze, früh melden, nie still auf ein schwächeres Modell wechseln.
+- 50 € im Monat sind Obergrenze für das ganze OpenAI-Konto (Gegenlesen und Mess-Läufe zusammen), kein Ziel und kein
+  Budget (Handbuch Teil E, Vorrang-Tabelle „Geld für Tests“). Zwei Bücher mit getrennter Aufgabe: Zweck und erwartete
+  Kosten stehen vor jedem bezahlten Lauf in `docs/RUNDEN.md`; die tatsächlichen Kosten je Aufruf schreiben die Abläufe
+  selbst in `docs/qualitaet/kosten.md`. Droht die Grenze, früh melden, nie still auf ein schwächeres Modell wechseln.
 - Auslöser: `docs/qualitaet/gegenlesen/anfrage.txt` auf dem Zweig des Schleifen-Strangs.
 
 ## Produktionsstraße und Überwachung
@@ -260,7 +264,9 @@ ein- bis zweimal am Tag kurz informiert, was neu dazugekommen ist.
   Auswertung an wen übertragen wird und wie lange dort eine Kopie bleibt, steht im Datenblatt der App (Messlatte Nr. 17).
 - Jede Runde endet mit einem kurzen Bericht: was besser wurde, Punktzahl vorher und nachher, was offen ist.
 
-## Zuständigkeiten (Stand 2026-11-28)
+## Zuständigkeiten (Stand 2026-11-28, überholt)
+
+**Überholt.** Heutige Stränge und ihre Aufgaben: `docs/UEBERGABE.md` „Begriffe“ und `docs/ERFAHRUNG.md` „Verweise“.
 
 | Aufgabe | Strang |
 | --- | --- |
@@ -271,6 +277,9 @@ ein- bis zweimal am Tag kurz informiert, was neu dazugekommen ist.
 
 ## Selbstlauf: die nächste Runde startet von allein
 
+**Takt überholt:** Die Schleife läuft nicht mehr alle zwei Stunden, sondern um 7:21 und 13:21 Wien, dazu die tägliche
+Prüfung um 18:37 Wien (`docs/ERFAHRUNG.md` „Verweise“, Handbuch Teil E „Fertigungsstraße“).
+
 - Eine wiederkehrende Aufgabe weckt den Strang „Apps zum Branchenführer optimieren“ alle zwei Stunden. Er holt den
   Stand, liest den Markt nach, schreibt die Messlatte fort, bewertet geänderte Apps neu, verteilt Aufträge und
   trägt die Runde in `docs/RUNDEN.md` ein. Der Inhaber muss nichts anstoßen.
@@ -278,6 +287,7 @@ ein- bis zweimal am Tag kurz informiert, was neu dazugekommen ist.
   aktualisiert und die offenen Punkte unter „Nächste Runde“ neu geordnet hat. Danach beginnt er ohne Rückfrage mit
   dem obersten offenen Punkt.
 - Für Apps, die noch gebaut werden, liegt die Bauvorgabe unter `docs/soll/<Name>.md`. Der App-Strang übernimmt sie
-  als `Apps/<Name>/SOLL.md` und bewertet sich selbst streng nach `docs/MESSLATTE.md`.
+  als `Apps/<Name>/SOLL.md` und bewertet sich selbst streng nach `docs/MESSLATTE.md`. Diese Selbstnote ist nur
+  vorläufig; die Punktzahl vergibt allein der unabhängige Prüfer („Das gilt ab sofort“ Nr. 1).
 - Eine neue Fassung der Messlatte gilt für Bewertungen, die danach beginnen; laufende Prüfungen enden nach ihrer
   Fassung. Sofort gelten nur Schutzregeln. Punktzahlen dürfen dadurch sinken.
