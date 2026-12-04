@@ -7,7 +7,7 @@ struct EarningsView: View {
     private func weekStat(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(value).font(.system(.body, weight: .semibold)).monospacedDigit()
-            Text(label).font(.footnote).foregroundStyle(.secondary)
+            Text(label).font(.footnote).foregroundStyle(Color.quietText)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -36,20 +36,20 @@ struct EarningsView: View {
                             }
                             .frame(width: 92, height: 92)
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(T("earn.earned")).font(theme.font(.body, weight: .semibold)).foregroundStyle(.secondary)
+                                Text(T("earn.earned")).font(theme.font(.body, weight: .semibold)).foregroundStyle(Color.quietText)
                                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                                     // Bewegungsregel B-4: Die Zahl steht sofort, nur der Ring läuft zu seinem Wert.
                                     Text(summary.earned.formatted(.number.precision(.fractionLength(0))))
                                         .textRole(.figure)
                                         .monospacedDigit()
-                                    Text("€").font(theme.font(.body)).foregroundStyle(.secondary)
+                                    Text("€").font(theme.font(.body)).foregroundStyle(Color.quietText)
                                 }
                                 // Der Ring trägt das Violett; die Zahl selbst bleibt ruhig (Leitfaden Stufe B).
                                 .foregroundStyle(.primary)
                                 Text(summary.earned >= goal
                                      ? T("earn.goal.done", Money.format(goal))
                                      : T("earn.goal.left", Money.format(goal - summary.earned), Money.format(goal)))
-                                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                                    .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
@@ -85,14 +85,14 @@ struct EarningsView: View {
                                                 .fixedSize(horizontal: false, vertical: true)
                                             if showPrice, let analysis = item.analysis {
                                                 Text(T("recent.orientation", Money.range(analysis.price)))
-                                                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                                                    .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                                     .fixedSize(horizontal: false, vertical: true)
                                             }
                                         }
                                         Spacer(minLength: 0)
                                         if let date = item.soldAt {
                                             Text(date.formatted(.dateTime.day().month(.abbreviated)))
-                                                .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                                                .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                         }
                                     }
                                 }
@@ -119,20 +119,25 @@ struct EarningsView: View {
                                     ForEach(months) { month in
                                         VStack(spacing: 8) {
                                             Text(month.earned > 0 ? Money.format(month.earned) : " ")
-                                                .font(theme.font(.footnote)).monospacedDigit().foregroundStyle(.secondary)
+                                                .font(theme.font(.footnote)).monospacedDigit().foregroundStyle(Color.quietText)
                                                 .lineLimit(1).minimumScaleFactor(0.7)
                                             RoundedRectangle(cornerRadius: 8, style: .continuous)
                                                 .fill(month.earned > 0 ? theme.accent : Color.secondary.opacity(0.15))
                                                 .frame(height: max(6, 90 * month.earned / top))
                                             Text(month.month.formatted(.dateTime.month(.abbreviated)))
-                                                .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                                                .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                         }
                                         .frame(maxWidth: .infinity)
+                                        // Leitfaden 20: Ein Monat ohne Verkauf ist eine Lücke mit Monatsnamen, auch für VoiceOver.
+                                        .accessibilityElement(children: .ignore)
+                                        .accessibilityLabel(month.month.formatted(.dateTime.month(.wide)))
+                                        .accessibilityValue(month.earned > 0 ? Money.format(month.earned) : T("months.none"))
                                     }
                                 }
                                 .frame(height: 130, alignment: .bottom)
                             }
                         }
+                        .id("months")
                         .accessibilityElement(children: .combine)
                     }
                     // Leitfaden 12: Ohne Verkauf gibt es nichts zu zählen; keine Kacheln mit „0 €“.
@@ -147,7 +152,7 @@ struct EarningsView: View {
                         Card(padding: 16) {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(T("earn.more.title")).font(theme.font(.body, weight: .semibold))
-                                Text(T("earn.more.body")).font(theme.font(.body)).foregroundStyle(.secondary)
+                                Text(T("earn.more.body")).font(theme.font(.body)).foregroundStyle(Color.quietText)
                                 Button(action: onScan) { Label(T("scan.button"), systemImage: "tag.fill") }
                                     .buttonStyle(.secondary)
                             }
@@ -161,8 +166,10 @@ struct EarningsView: View {
             .navigationTitle(T("tab.earnings"))
             .onAppear {
                 // Nur für Belegbilder (`-shotScrollTo accuracy`): direkt zur Karte „Orientierung und Erlös“ mit der Kurve darunter.
-                if UserDefaults.standard.string(forKey: "shotScrollTo") == "accuracy" {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("accuracy", anchor: .top) }
+                // `-shotScrollTo months`: zu den Monatsbalken (Leitfaden Frage 20, mit `-shotMonths YES`).
+                let target = UserDefaults.standard.string(forKey: "shotScrollTo")
+                if target == "accuracy" || target == "months" {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo(target ?? "accuracy", anchor: .top) }
                 }
             }
             }
@@ -189,7 +196,7 @@ struct ProfileScreen: View {
                     Toggle(isOn: $showPrice) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(T("profile.showPrice"))
-                            Text(T("profile.showPrice.note")).font(.footnote).foregroundStyle(.secondary)
+                            Text(T("profile.showPrice.note")).font(.footnote).foregroundStyle(Color.quietText)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -211,7 +218,7 @@ struct ProfileScreen: View {
                     Toggle(isOn: $staleReminder) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(T("profile.stale"))
-                            Text(T("profile.stale.note")).font(.footnote).foregroundStyle(.secondary)
+                            Text(T("profile.stale.note")).font(.footnote).foregroundStyle(Color.quietText)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -231,7 +238,7 @@ struct ProfileScreen: View {
                         HStack {
                             Text(T("profile.goal"))
                             Spacer()
-                            Text(Money.format(goalStored > 0 ? goalStored : 100)).foregroundStyle(.secondary).monospacedDigit()
+                            Text(Money.format(goalStored > 0 ? goalStored : 100)).foregroundStyle(Color.quietText).monospacedDigit()
                         }
                     }
                     Button(T("profile.redo")) { OnboardingStore.reset() }

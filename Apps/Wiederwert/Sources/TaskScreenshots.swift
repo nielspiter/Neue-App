@@ -147,10 +147,33 @@ enum TaskShots {
         ))
     }
 
+    /// `-shotMonths YES` (mit `-seedDemo YES`, Leitfaden Frage 20): Verkäufe über mehrere Monate mit Monaten ohne Verkauf,
+    /// für die Monatsbalken der Einnahmen. Die beiden verkauften Teile rücken vier und zwei Monate zurück, der Pullover
+    /// wird jetzt verkauft: Verkäufe vor 4, 2 und 0 Monaten, Lücken vor 5, 3 und 1 Monat. Der Merker sorgt dafür, dass
+    /// der nächste Start den Beispielbestand wieder sauber anlegt.
+    private static func spreadSalesIfRequested(context: ModelContext) {
+        let defaults = UserDefaults.standard
+        guard defaults.bool(forKey: "seedDemo"), defaults.bool(forKey: "shotMonths") else { return }
+        defaults.set(true, forKey: taskShotDirtyKey)
+        let all: [ClosetItem] = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
+        let sold: [ClosetItem] = all.filter { $0.stage.isSold }.sorted { ($0.soldAt ?? .distantPast) < ($1.soldAt ?? .distantPast) }
+        for (index, item) in sold.enumerated() {
+            let back: Int = index == 0 ? -4 : -2
+            item.soldAt = Calendar.current.date(byAdding: .month, value: back, to: .now) ?? .now
+        }
+        if let listed = all.first(where: { $0.stage == .listed }) {
+            listed.soldPrice = TaskScene.soldPrice
+            listed.soldAt = .now
+            listed.stage = .sold
+        }
+        try? context.save()
+    }
+
     /// Nach dem Beispielbestand: den Zustand der Szene herstellen.
     static func apply(context: ModelContext) {
         guard !didApply else { return }
         didApply = true
+        spreadSalesIfRequested(context: context)
         guard let scene = Self.scene else { return }
         let all: [ClosetItem] = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
         // Das eine Teil, das im Beispielbestand online ist (der Pullover): Ziel der Aufgabe c.

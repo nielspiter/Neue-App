@@ -75,7 +75,7 @@ struct ListingCheckCard: View {
                     }
                 } else if priceHint {
                     Label(T("check.priceHint"), systemImage: "eurosign.circle")
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let shipping {
@@ -107,7 +107,7 @@ struct KeepLinesView: View {
                 }
                 if let calculation = PriceStep.calculation(decision, platform: platform, selection: selection, currency: currency) {
                     Text(calculation)
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -158,7 +158,7 @@ struct ListingDraftSection: View {
         let isEditing = editing == key
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 12) {
-                Text(label).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(label).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 Spacer()
                 Button {
                     Haptics.tick()
@@ -259,9 +259,9 @@ struct FactsCheckSection: View {
                     HStack(alignment: .top, spacing: 8) {
                         Image(systemName: proofs.allSatisfy { confirmed.contains($0.id) } ? "checkmark.circle.fill" : "circle")
                             .font(.title3)
-                            .foregroundStyle(proofs.allSatisfy { confirmed.contains($0.id) } ? Color.green : Color.secondary)
+                            .foregroundStyle(proofs.allSatisfy { confirmed.contains($0.id) } ? Color.goodText : Color.secondary)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(T("check.proofs")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            Text(T("check.proofs")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             Text(proofs.map(\.value).joined(separator: " · "))
                                 .font(theme.font(.body)).foregroundStyle(Color.primary)
                                 .multilineTextAlignment(.leading)
@@ -274,15 +274,15 @@ struct FactsCheckSection: View {
             if !infos.isEmpty {
                 // Fehlendes (z. B. Material) als kurze Nebenzeile: nichts zu bestätigen, kommt nicht ins Inserat.
                 Text(infos.map(\.value).joined(separator: " · "))
-                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let missingTitle {
                 Button(action: onChange) {
                     HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: "plus.circle").font(.title3).foregroundStyle(theme.accent)
+                        Image(systemName: "plus.circle").font(.title3).foregroundStyle(theme.accent).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(missingTitle).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            Text(missingTitle).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             Text(T("check.missing.tap")).font(theme.font(.body)).foregroundStyle(theme.accent)
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -305,7 +305,7 @@ struct FactsCheckSection: View {
                 }
                 .tint(theme.accent)
             }
-            Text(T("check.body.short")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+            Text(T("check.body.short")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -319,13 +319,13 @@ struct FactsCheckSection: View {
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(isOn ? Color.green : Color.secondary)
+                    .foregroundStyle(isOn ? Color.goodText : Color.secondary)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(fact.label).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    Text(fact.label).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     Text(fact.value).font(theme.font(.body)).multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                     if let hint = fact.hint {
-                        Text(hint).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        Text(hint).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }

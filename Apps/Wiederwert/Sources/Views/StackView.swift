@@ -77,7 +77,7 @@ struct StackView: View {
                         Card(padding: 16) {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(T("stack.empty.title")).font(theme.font(.body, weight: .semibold))
-                                Text(T("stack.empty.body")).font(theme.font(.body)).foregroundStyle(.secondary)
+                                Text(T("stack.empty.body")).font(theme.font(.body)).foregroundStyle(Color.quietText)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
@@ -173,7 +173,7 @@ struct StackView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(hint.season.title).font(theme.font(.body, weight: .semibold))
                     Text(seasonOnly ? T("season.showAll") : Selling.seasonText(hint))
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -218,7 +218,7 @@ struct StackView: View {
             if items.isEmpty {
                 Text(T("stack.hero.empty"))
                     .font(theme.font(.body))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.quietText)
             } else if let first = needing.first {
                 Button {
                     Haptics.tick()
@@ -231,7 +231,7 @@ struct StackView: View {
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Color.quietText)
                             .accessibilityHidden(true)
                     }
                     .contentShape(Rectangle())
@@ -241,7 +241,7 @@ struct StackView: View {
             } else {
                 Text(idleLine)
                     .font(theme.font(.body))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.quietText)
             }
             if !items.isEmpty {
                 HStack(spacing: 0) {
@@ -250,7 +250,7 @@ struct StackView: View {
                             Text("\(count(status))")
                                 .textRole(.figure)
                                 .foregroundStyle(status == .toCheck && count(status) > 0 ? Color.openText : Color.primary)
-                            Text(status.title).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            Text(status.title).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityElement(children: .combine)
@@ -266,7 +266,7 @@ struct StackView: View {
             if showPrice, let total = confirmedTotal {
                 Divider()
                 HStack(alignment: .firstTextBaseline) {
-                    Text(T("stack.total")).font(theme.font(.body)).foregroundStyle(.secondary)
+                    Text(T("stack.total")).font(theme.font(.body)).foregroundStyle(Color.quietText)
                     Spacer()
                     Text(total).font(theme.font(.body, weight: .semibold)).monospacedDigit()
                 }
@@ -274,18 +274,18 @@ struct StackView: View {
                 // Nur Teile, deren Preis wirklich noch offen ist; „bewusst ohne Preis“ ist nicht offen.
                 let openPrices = items.filter { !$0.stage.isSold && Selling.priceUnconfirmed($0) }.count
                 if openPrices > 0 {
-                    Text(T("stack.total.open", openPrices)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    Text(T("stack.total.open", openPrices)).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 }
             }
             if !core.purchases.hasAccess {
                 Label(T("stack.free", core.gate.freeScansLeft), systemImage: "tag")
-                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             // Faire Obergrenze (`FairCap`): erst kurz vor der Grenze ein kleiner, ruhiger Satz.
             if let capHint {
                 Label(capHint, systemImage: "camera")
-                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             // Ein einziger Weg zur Kamera: der Mittelknopf der Menüleiste. Nur der leere Stapel zeigt zusätzlich einen großen Knopf.
@@ -295,7 +295,7 @@ struct StackView: View {
                     Label(T("stack.scan.first"), systemImage: "camera")
                 }
                 .buttonStyle(.secondary)
-                Text(T("stack.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(T("stack.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -327,7 +327,7 @@ private struct StackRow: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 4)
-                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
+                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Color.quietText)
                     .accessibilityHidden(true)
             }
         }
@@ -445,7 +445,7 @@ struct StackItemView: View {
                 // Leitfaden Frage 14: eine Haupttaste (Teilen) und darunter eine ruhige Gruppe „Als Nächstes“ statt heller Tasten.
                 Card(padding: 16) {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(T("stack.nextUp")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        Text(T("stack.nextUp")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             .accessibilityAddTraits(.isHeader)
                         // Nach Speichern oder Übergabe: gleich weiter zum nächsten offenen Teil oder zur Kamera.
                         if item.listingReadyAt != nil { NextUpCard(current: item, framed: false) }
@@ -465,7 +465,7 @@ struct StackItemView: View {
                         }
                         .buttonStyle(.plain)
                         // Kaskaden-Prinzip (Messlatte Nr. 41c): Die Tiefe kündigt ihren Inhalt an.
-                        Text(T("stack.plan.purpose")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        Text(T("stack.plan.purpose")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -530,13 +530,13 @@ struct StackItemView: View {
         let own = Selling.stackPrice(of: item)
         return Card(padding: 16) {
             VStack(alignment: .leading, spacing: 8) {
-                Text(T("plan.listing.price")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(T("plan.listing.price")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 if let own, !editingPrice {
                     HStack(alignment: .firstTextBaseline) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(Money.format(own.price, currency: currency))
                                 .textRole(.figure)
-                            Text(item.origin.label).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            Text(item.origin.label).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 8)
@@ -548,7 +548,7 @@ struct StackItemView: View {
                     }
                     // W-A2: Einstellpreis und Spielraum zum Handeln, nur aus dem eigenen Preis.
                     if let haggle = Selling.haggleText(ownPrice: own.price, currency: currency) {
-                        Text(haggle).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        Text(haggle).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
@@ -578,13 +578,13 @@ struct StackItemView: View {
                             .padding(.horizontal, 12).padding(.vertical, 12)
                             .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                             .accessibilityLabel(T("stackitem.price.own"))
-                        Text(Selling.symbol(for: currency)).font(theme.font(.body)).foregroundStyle(.secondary)
+                        Text(Selling.symbol(for: currency)).font(theme.font(.body)).foregroundStyle(Color.quietText)
                         TextButton(T("stackitem.price.apply")) {
                             if let value = Selling.parsePrice(priceText) { setPrice(value, origin: .own) }
                         }
                         .disabled(Selling.parsePrice(priceText) == nil)
                     }
-                    Text(T("stackitem.price.optional", platform.name)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    Text(T("stackitem.price.optional", platform.name)).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -642,13 +642,13 @@ struct StackItemView: View {
             let flaws = Selling.flawsText(analysis)
             if !flaws.isEmpty {
                 Text(T("handover.flawPhoto", flaws, platform.name))
-                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             // Der Knopf direkt darunter bestätigt genau das, was hier steht (sichere Angaben, Zustand mit Mängeln).
             if !ready {
                 Text(T("result.handover.summary", Selling.bulkSummary(analysis)))
-                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Button {
@@ -668,7 +668,7 @@ struct StackItemView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         if !waiting {
                             Text(T("online.title")).font(theme.font(.body, weight: .semibold))
-                            Text(T("stackitem.online.body", platform.name)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            Text(T("stackitem.online.body", platform.name)).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                 .fixedSize(horizontal: false, vertical: true)
                         } else {
                             // W-13: In Wiederwert fertig, die Übergabe aber noch nicht vollständig.
@@ -676,7 +676,7 @@ struct StackItemView: View {
                             Text(T("stackitem.atPlatform.body", platform.name, Selling.gapText(gaps)))
                                 .font(theme.font(.footnote)).foregroundStyle(Color.openText)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text(T("stackitem.online.body", platform.name)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            Text(T("stackitem.online.body", platform.name)).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         // Schlichter Textknopf: Die eine Akzent-Taste dieser Ansicht bleibt „Inserat teilen“.
@@ -746,7 +746,7 @@ struct HandoverSteps: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(T("steps.title", platform.name)).font(theme.font(.body, weight: .semibold))
                     .fixedSize(horizontal: false, vertical: true)
-                Text(T(enabled ? "steps.body" : "steps.locked")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(T(enabled ? "steps.body" : "steps.locked")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
                 step("title", label: T("steps.copyTitle"), systemImage: "textformat") {
                     HandoverClipboard.copy(title, owner: owner)
@@ -798,7 +798,7 @@ struct HandoverSteps: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: isDone ? "checkmark.circle.fill" : systemImage)
-                    .foregroundStyle(isDone ? Color.green : theme.accent)
+                    .foregroundStyle(isDone ? Color.goodText : theme.accent)
                     .frame(width: 26)
                     .accessibilityHidden(true)
                 Text(label).font(theme.font(.body)).multilineTextAlignment(.leading)
@@ -829,7 +829,7 @@ struct NextUpCard: View {
         if framed {
             Card(padding: 16) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(T("stack.nextUp")).font(.system(.footnote)).foregroundStyle(.secondary)
+                    Text(T("stack.nextUp")).font(.system(.footnote)).foregroundStyle(Color.quietText)
                         .accessibilityAddTraits(.isHeader)
                     rows
                 }
