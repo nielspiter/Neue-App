@@ -499,6 +499,11 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
   angemeldeten Browser. Tabu: private Fotos, Dokumente und Daten. Passwörter sieht und tippt Claude nie; er bleibt
   angemeldet, Chrome oder die Passwörter-App füllen aus; Touch ID, Handy-Codes, Geld und neue Konten bleiben bei ihm.
   Im Fragebogen steht nur noch, was wirklich nur er kann.
+  Ort (4.12. 17:59 UTC): kein eigener Mac-Benutzer, weil der Inhaber Claude auch privat nutzt und die
+  Bildschirmsteuerung nur im Benutzer geht, der gerade vorne ist. Stattdessen ein Chrome-Profil „Apps“ in seinem
+  normalen Mac-Benutzer, mit der Claude-Erweiterung (Konto 1) und allen Arbeits-Anmeldungen (GitHub, Apple Developer
+  und App Store Connect, Google, OpenAI, OpenRouter, Cloudflare, Firmen-Postfach). Claude arbeitet nur in diesem
+  Profil; privates Chrome und privates Claude bleiben unberührt. Konto 2 nur in Firefox.
   Gebündelt (Inhaber 4.12. 17:56 UTC): nie wegen Kleinigkeiten um Fingerabdruck oder Anmeldung bitten. Er bleibt in
   Chrome angemeldet. Abgelaufene Anmeldungen und Schritte mit Touch ID sammelt Claude und zeigt sie höchstens einmal je
   Woche (oder bei echtem Bedarf) als eine Karte „Anmelde-Runde“ im Fragebogen, mit Liste der Seiten und je Seite der
