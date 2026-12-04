@@ -17,9 +17,9 @@ maßgeblich. Es gilt:
 | Regelwerke (diese Seite, Handbuch, Messlatte, Schleife, Portfolio, Lehren, Runden) | `claude/project-thread-cznay1` |
 | Kern und alle Apps, gesammelt | `claude/project-thread-hebc7k` (Sammelzweig) |
 | Start einer neuen App | eigener Zweig vom Sammelzweig; vor jedem Bau-Lauf den Sammelzweig einmischen, nie zurücksetzen |
-| Regeln holen | vor jeder Runde `docs/` von `cznay1` einmischen |
+| Regeln holen | vor jeder Runde nur lesen, nicht einmischen: `git fetch origin claude/project-thread-cznay1` und dann `git show FETCH_HEAD:docs/BAUHANDBUCH.md` (ebenso die anderen Regelwerke). Der Code auf `cznay1` ist alt und darf nicht in App-Zweige gelangen |
 
-Die Angabe „Basis-Zweig `t4magn`“ in älteren Dateien ist überholt. Offen (Abschnitt 8): einen Hauptzweig anlegen und
+Die Angabe „Basis-Zweig `t4magn`“ in `CLAUDE.md` und `docs/NEUE_APP_HINZUFUEGEN.md` ist überholt. Offen (Abschnitt 8): einen Hauptzweig anlegen und
 als Standard setzen, damit ein frischer Zugang ohne diese Tabelle richtig landet.
 
 ## 1 Was getrennt ist und was geteilt wird
@@ -38,7 +38,7 @@ Geteilt wird nur dieses Repo. Deshalb gilt:
 
 | | Erster Zugang | Zweiter Zugang |
 |---|---|---|
-| Kern `Packages/PhotoCore`, `proxy/`, CI | führt und ändert | ändert nichts, meldet Wünsche |
+| Kern `Packages/PhotoCore`, `proxy/` (außer dem Rezept der eigenen App, siehe Abschnitt 3), CI | führt und ändert | ändert nichts, meldet Wünsche |
 | Handbuch, Messlatte, Schleife, Portfolio, Lehren | schreibt | liest, meldet Befunde |
 | Fragebogen und Plan für den Inhaber | führt | liefert Fragen als Datei zu |
 | Apps | Pilot-App und laufende Apps | ganze eigene Apps laut `docs/PORTFOLIO.md`, Spalte „Zugang“ |
@@ -65,7 +65,7 @@ Zugang einmischt. Ausnahme: `docs/abstimmung/an-ersten-zugang.md`.
 
 ### Eigene Entscheidungen, zweites Modell, Rezepte, Warten
 
-- **Eigene Entscheidungen** (leicht Umkehrbares an der eigenen App) trifft der zweite Zugang selbst und hängt sie als
+- **Eigene Entscheidungen** (leicht Umkehrbares an der eigenen App) trifft der zweite Zugang selbst, ohne Gegenstimme des zweiten Modells (die Gegenstimme holt der erste Zugang beim wöchentlichen Abgleich nach), und hängt sie als
   Art „Entscheidung mit Frist“ an `an-ersten-zugang.md` an (Grund, Einspruch bis Datum, sieben Tage). Der erste
   Zugang zeigt sie dem Inhaber gesammelt.
 - **Zweites Modell (Gegenlesen):** Der zweite Zugang ruft es nicht selbst auf. Er hängt eine Bitte an; der erste
@@ -92,7 +92,7 @@ Zugang einmischt. Ausnahme: `docs/abstimmung/an-ersten-zugang.md`.
 | Prüfer, Gegenprüfer | Strang, der eine App bewertet, die er nicht gebaut hat |
 | Plan-Strang | führt den Zeitplan des Inhabers |
 | Astra | das zweite Modell zum Gegenlesen (`gpt-6.2-astra`, über `docs/qualitaet/gegenlesen/anfrage.txt`) |
-| Terra | das Modell für die Fotoauswertung im Kalorienzähler (`gpt-6.1-terra`); welches Modell eine App nutzt, steht im Handbuch Teil D |
+| Terra | `gpt-6.1-terra`: das für den Kalorienzähler gemessene und für den Start vorgesehene Modell. Im Proxy (`proxy/wrangler.toml`) steht während der Testphase noch das günstige Testmodell; `MODELS` bleibt leer, bis der Inhaber die Modellwahl vor dem Einreichen bestätigt hat. Eine neue App ändert daran nichts |
 | Durchlauf n | n-te Fassung des Fragebogens für den Inhaber |
 | Lauf n | n-ter Aufruf des zweiten Modells oder eine CI-Lauf-Nummer |
 | Kürzel wie `cznay1`, `hebc7k`, `3eas0q` | Endungen von Zweignamen `claude/project-thread-…`; maßgeblich sind nur die in Abschnitt 0 |
@@ -135,7 +135,7 @@ Zugang legt ihm diesen Text fertig vor (nicht im Repo, weil er Persönliches ent
 
 - Sprache und Ton gegenüber dem Inhaber, keine Zwischenfragen, Fragen nur über die Abstimmungs-Datei
 - die Grenzen: Geld, Verträge und Recht, Geheimnisse, alles im Namen des Inhabers und Einreichen nur mit seinem Ja
-- den Verweis auf diese Seite und die Lesereihenfolge
+- den Zweig `claude/project-thread-cznay1` als Ort der Regelwerke (bis es einen Hauptzweig gibt), den Verweis auf diese Seite und die Lesereihenfolge
 - die zugeteilten Apps
 
 Schlüssel und Passwörter trägt nur der Inhaber selbst ein, nie in einen Chat und nie ins Repo.

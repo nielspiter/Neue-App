@@ -313,11 +313,13 @@ Es gilt immer die jüngste Entscheidung des Inhabers in diesem Teil, auch gegen 
 | Thema | Es gilt | Überholt |
 |---|---|---|
 | KI-Kosten je zahlendem Kunden | Ziel höchstens 5 % der Einnahmen im Durchschnitt; bis 7 % wird geduldet, darüber wird neu getestet oder begrenzt | einzelne Stellen mit nur „5 %“ oder nur „5 bis 7 %“ |
-| Geld für Tests | Kein Monatsbetrag für Mess-Läufe; je Lauf vorher Zweck und Kosten in `docs/RUNDEN.md`. Der Deckel von 50 € im Monat gilt nur für das Gegenlesen durch das zweite Modell (OpenAI-Konto) | „50 € alle Zwecke zusammen“ (Messlatte Nr. 19, Schleife), „3 bis 5 € je App“ (Schritt 7) |
+| Geld für Tests | Kein Monatsbetrag für Mess-Läufe; je Lauf vorher Zweck und Kosten in `docs/RUNDEN.md`. Der Deckel von 50 € im Monat gilt für das ganze OpenAI-Konto (Gegenlesen und Mess-Läufe mit OpenAI-Modellen zusammen); er ist eine Obergrenze, kein Budget | „50 € alle Zwecke zusammen“ (Messlatte Nr. 19, Schleife), „3 bis 5 € je App“ (Schritt 7) |
 | Heikle Funktionen | Im Zweifel startet die App ohne die Funktion | „bauen, hinter Schalter, nicht bewerben“ (älterer Absatz unten) |
 | Testdauer | 7 Tage als Regel; Kalorienzähler 14 Tage (Entscheidung des Inhabers 30.11.) | „7 oder 14 Tage“ ohne Zuordnung |
-| Design-Voreinstellung | Ruhige Grundhaltung für alle (`theme.system = .premium`, Systemschrift als Regel); die Zuteilung in `docs/VARIANTEN.md` bestimmt, worin sich die App sichtbar unterscheidet, und geht bei Fläche und Schrift vor | Schritt 6, soweit er `surface` und Schrift für alle gleich festlegt |
+| Design-Voreinstellung | Ruhige Grundhaltung für alle (`theme.system = .premium`; Systemschrift nur, wo `docs/VARIANTEN.md` keine andere zuteilt); die Zuteilung in `docs/VARIANTEN.md` bestimmt, worin sich die App sichtbar unterscheidet, und geht bei Fläche und Schrift vor | Schritt 6, soweit er `surface` und Schrift für alle gleich festlegt |
 | Einreichen | Freigaberegel der Messlatte Fassung 3.1 Nr. 11 und Ja des Inhabers | „ab 85 Punkten“ in der Schleife |
+| Basis-Zweig | Neue Apps starten vom Sammelzweig `hebc7k`; Regelwerke liegen auf `cznay1` (siehe `docs/UEBERGABE.md` Abschnitt 0) | „Basis-Zweig `t4magn`“ in `CLAUDE.md` und `docs/NEUE_APP_HINZUFUEGEN.md` |
+| Ablage von Ergebnissen | Was eine App braucht, liegt im Repo (Konkurrenz-Erfassung unter `docs/branche/`) | Verweise auf `/mnt/project-files/…` in Schritt 2 und in `docs/RUNDEN.md` (nur Arbeitsablage des ersten Projekts) |
 | Aktive Apps | `docs/PORTFOLIO.md`, Abschnitt mit dem jüngsten Datum | Kopf vom 28.11., `scripts/aktive_apps.txt` als Aussage über das Portfolio (die Datei steuert nur die CI) |
 
 Begriffe (Stränge, Modellnamen, Zweig-Kürzel): `docs/UEBERGABE.md`, Abschnitt „Begriffe“.

@@ -18,7 +18,7 @@ spezialisierte Apps darauf (`Apps/<Name>`). Prinzip: Foto rein, KI-Auswertung ra
 - Es gibt keinen Mac in der Arbeitsumgebung: Swift wird nur in der CI kompiliert. Nach jedem Push die CI prüfen.
 
 Neue App: zuerst `docs/BAUHANDBUCH.md` (Einstieg und Reihenfolge aller Regelwerke), dann `docs/NEUE_APP_HINZUFUEGEN.md`, Aufbau-Zuteilung je App: `docs/VARIANTEN.md`, Steckbrief je App: `Apps/<Name>/APP.md`.
-Basis-Zweig für neue Apps: `claude/project-thread-t4magn`. Neue Apps legen nur eigene Dateien an und ändern den Kern nicht. Einrichtung durch den Inhaber: `docs/EINRICHTUNG.md`.
+Basis für neue Apps: Sammelzweig `claude/project-thread-hebc7k` (Regelwerke: `claude/project-thread-cznay1`, siehe `docs/UEBERGABE.md` Abschnitt 0). Neue Apps legen nur eigene Dateien an und ändern den Kern nicht. Einrichtung durch den Inhaber: `docs/EINRICHTUNG.md`.
 Der Inhaber (Niels) ist kein Entwickler: mit ihm Deutsch, einfach, ohne Fachbegriffe.
 
 Regeln: Nutzerdaten werden nur lokal gespeichert (zur Auswertung übertragen wird nur, was im Datenblatt der App steht). Texte DE + EN (`scripts/check_strings.py`). Ehrliche Bezahlseite.
