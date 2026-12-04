@@ -23,6 +23,8 @@ struct FoodLookupSection: View {
     @State private var query = ScreenshotSupport.foodSearch ?? ""
     @State private var results: [FoodProduct] = []
     @State private var state: LookupState = .idle
+    /// Suchwort der letzten Suche: die Meldung „Nichts gefunden“ nennt es.
+    @State private var searchedQuery = ""
     @State private var selected: FoodProduct?
     @State private var showScanner = false
     @State private var showLabelScanner = false
@@ -68,7 +70,7 @@ struct FoodLookupSection: View {
                 if state == .loading { ProgressView() }
             }
             switch state {
-            case .empty: hint(T("food.empty"))
+            case .empty: hint(T("food.empty.query", searchedQuery))
             case .notFound: hint(T("food.notFound"))
             case .offline: hint(T("food.offline"))
             case .idle, .loading: EmptyView()
@@ -161,6 +163,7 @@ struct FoodLookupSection: View {
         guard q.count >= 2 else { return }
         // Eine Strichcode-Nummer im Suchfeld wird direkt nachgeschlagen.
         if OpenFoodFacts.isValidBarcode(q) { await lookup(q); return }
+        searchedQuery = q
         state = .loading
         do {
             results = try await OpenFoodFacts.search(q, language: language, region: Locale.current.region?.identifier)

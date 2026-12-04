@@ -364,6 +364,7 @@
 "food.placeholder" = "Lebensmittel suchen, z. B. Skyr";
 "food.scan" = "Strichcode scannen";
 "food.empty" = "Nichts gefunden. Versuch einen anderen Begriff oder trag es per Text ein.";
+"food.empty.query" = "Nichts gefunden für „%@“. Prüfe die Schreibweise oder trag es von Hand ein.";
 "food.notFound" = "Dieser Strichcode ist bei Open Food Facts noch nicht eingetragen. Trag es per Text oder mit eigenen Zahlen ein.";
 "food.offline" = "Keine Verbindung zu Open Food Facts. Versuch es gleich noch einmal.";
 "food.per100" = "%d kcal · %d g\nje 100 g";
@@ -2217,7 +2218,7 @@
 "plan3.goal.group" = "Mein Ziel";
 "plan3.goal.group.d" = "Wohin du willst, wie schnell und mit welchen Tageszielen.";
 "plan3.goal.targets" = "Tagesziele";
-"plan3.goal.targets.row" = "Kalorien, Eiweiß, Fett und Kohlenhydrate für jeden Tag.";
+"plan3.goal.targets.row" = "Kalorien und Eiweiß für jeden Tag.";
 "plan3.goal.targets.base" = "Grundziel";
 "plan3.goal.targets.inProgram" = "In deinem Programm stehen die Ziele je Wochentag. Du änderst sie unten unter „Wer die Zahlen festlegt“.";
 "plan3.goal.who" = "Wer die Zahlen festlegt";
@@ -2292,7 +2293,7 @@
 "plan3.page.goalEditor" = "Ziel und Tempo";
 "plan3.page.goalEditor.d" = "Wohin und wie schnell, ohne den Fragebogen neu zu beginnen.";
 "plan3.page.dailyTargets" = "Tagesziele";
-"plan3.page.dailyTargets.d" = "Kalorien, Eiweiß, Fett und Kohlenhydrate für jeden Tag.";
+"plan3.page.dailyTargets.d" = "Kalorien und Eiweiß für jeden Tag.";
 "plan3.page.program" = "Programm";
 "plan3.page.program.d" = "Wer die Zahlen festlegt: geführt, gemeinsam oder selbst.";
 "plan3.page.training" = "Trainingstage";
@@ -3154,7 +3155,7 @@
 "alltag.water.purpose" = "Wie viel du heute getrunken hast, mit einem Tipp eingetragen.";
 "alltag.water.today" = "Heute";
 "alltag.water.glasses" = "%d Gläser";
-"alltag.water.ml" = "ca. %d ml";
+"alltag.water.ml" = "%d ml";
 "alltag.water.goal" = "Ziel: %d Gläser";
 "alltag.water.ofGoal" = "%d von %d Gläsern";
 "alltag.water.add" = "+1 Glas";

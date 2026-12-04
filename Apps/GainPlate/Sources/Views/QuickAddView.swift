@@ -45,7 +45,23 @@ enum LogTab: String, CaseIterable, Identifiable {
         if UserDefaults.standard.string(forKey: "scrollTo") == "dishes" { return .library }
         // „Von Hand eintragen“ aus Tagesgrenze, Premium-Erklärung oder Fehler: gleich die eigenen Zahlen.
         if start == .manual { return .quick }
-        return start == .barcode ? .scan : .search
+        if start == .barcode { return .scan }
+        // „+“ im Tagebuch (Start „all“): der zuletzt benutzte Weg, sonst Suchen. Suche mit Tastatur bleibt Suchen.
+        if start == .all { return lastUsed() ?? .search }
+        return .search
+    }
+
+    /// Schlüssel für den zuletzt benutzten Reiter (nur auf diesem Gerät).
+    static let lastKey = "gain.log.lastTab"
+
+    /// Zuletzt benutzter Reiter, nil wenn noch keiner gewählt wurde.
+    static func lastUsed(_ defaults: UserDefaults = .standard) -> LogTab? {
+        defaults.string(forKey: lastKey).flatMap { LogTab(rawValue: $0) }
+    }
+
+    /// Merkt sich den gewählten Reiter für das nächste Öffnen.
+    static func remember(_ tab: LogTab, _ defaults: UserDefaults = .standard) {
+        defaults.set(tab.rawValue, forKey: lastKey)
     }
 }
 
@@ -142,6 +158,7 @@ struct QuickAddView: View {
                 Divider()
                 content
             }
+            .onChange(of: tab) { _, new in LogTab.remember(new) }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 // Teller nur beim Eintragen; beim Planen wird genau eine Sache ausgewählt.
                 if !isPicking {
@@ -374,6 +391,7 @@ struct QuickAddView: View {
             showToast(T("plan3.noPhoto"))
             return
         }
+        LogTab.remember(.ai)
         PhotoTarget.set(day: draft.day, slotID: draft.slotID)
         LogSheetRouter.shared.wantsPhoto = true
         dismiss()
@@ -551,6 +569,8 @@ struct LogSearchTab: View {
     @State private var query = ScreenshotSupport.foodSearch ?? ""
     @State private var results: [FoodProduct] = []
     @State private var state: FoodLookupSection.LookupState = .idle
+    /// Suchwort der letzten Suche: die Meldung „Nichts gefunden“ nennt es.
+    @State private var searchedQuery = ""
     @State private var selected: FoodProduct?
     @State private var didStart = false
     @State private var hiddenSuggestions = TimeSuggestions.hidden()
@@ -679,7 +699,7 @@ struct LogSearchTab: View {
                     if state == .loading { ProgressView() }
                 }
                 switch state {
-                case .empty: hint(T("food.empty"))
+                case .empty: hint(T("food.empty.query", searchedQuery))
                 case .notFound: hint(T("food.notFound"))
                 case .offline: hint(T("food.offline"))
                 case .idle, .loading: EmptyView()
@@ -723,6 +743,7 @@ struct LogSearchTab: View {
     private func search() async {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard q.count >= 2 else { return }
+        searchedQuery = q
         state = .loading
         do {
             // Eine Strichcode-Nummer im Suchfeld wird direkt nachgeschlagen.

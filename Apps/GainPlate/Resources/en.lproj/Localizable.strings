@@ -364,6 +364,7 @@
 "food.placeholder" = "Search foods, e.g. skyr";
 "food.scan" = "Scan barcode";
 "food.empty" = "Nothing found. Try another word or describe it as text.";
+"food.empty.query" = "Nothing found for “%@”. Check the spelling or enter it by hand.";
 "food.notFound" = "This barcode is not in Open Food Facts yet. Describe it as text or enter your own numbers.";
 "food.offline" = "No connection to Open Food Facts. Please try again in a moment.";
 "food.per100" = "%d kcal · %d g\nper 100 g";
@@ -2217,7 +2218,7 @@
 "plan3.goal.group" = "My goal";
 "plan3.goal.group.d" = "Where you want to go, how fast and with which daily targets.";
 "plan3.goal.targets" = "Daily targets";
-"plan3.goal.targets.row" = "Calories, protein, fat and carbs for every day.";
+"plan3.goal.targets.row" = "Calories and protein for every day.";
 "plan3.goal.targets.base" = "Base target";
 "plan3.goal.targets.inProgram" = "In your program the targets are set per weekday. Change them below under “Who sets the numbers”.";
 "plan3.goal.who" = "Who sets the numbers";
@@ -2292,7 +2293,7 @@
 "plan3.page.goalEditor" = "Goal and pace";
 "plan3.page.goalEditor.d" = "Where and how fast, without starting the questionnaire again.";
 "plan3.page.dailyTargets" = "Daily targets";
-"plan3.page.dailyTargets.d" = "Calories, protein, fat and carbs for every day.";
+"plan3.page.dailyTargets.d" = "Calories and protein for every day.";
 "plan3.page.program" = "Program";
 "plan3.page.program.d" = "Who sets the numbers: guided, together or yourself.";
 "plan3.page.training" = "Training days";
@@ -3154,7 +3155,7 @@
 "alltag.water.purpose" = "How much you drank today, logged with one tap.";
 "alltag.water.today" = "Today";
 "alltag.water.glasses" = "%d glasses";
-"alltag.water.ml" = "about %d ml";
+"alltag.water.ml" = "%d ml";
 "alltag.water.goal" = "Goal: %d glasses";
 "alltag.water.ofGoal" = "%d of %d glasses";
 "alltag.water.add" = "+1 glass";
