@@ -72,6 +72,7 @@ Zugang einmischt. Ausnahme: `docs/abstimmung/an-ersten-zugang.md`.
   Zugang bündelt die Anfragen, weil das Konto einen gemeinsamen Deckel von 50 € im Monat hat.
 - **KI-Rezepte:** Die Datei `proxy/src/recipes/<id>.ts` gehört zur App und darf vom zweiten Zugang angelegt werden.
   Alles andere unter `proxy/` und die Veröffentlichung des Proxys bleiben beim ersten Zugang.
+- **Entscheidungen des Inhabers** nie als Karte im Chat. Immer als Datei-Eintrag an den ersten Zugang, mit Klartext, Grund, Vor- und Nachteilen und Empfehlung (Form: Handbuch Teil E).
 - **Fragen an den Inhaber** brauchen über den Fragebogen ein bis drei Tage. Bis zur Antwort arbeitet der zweite
   Zugang mit der eigenen, umkehrbaren Empfehlung weiter. Bei Geld, Recht und Einreichen wartet nur dieser eine Schritt.
 - **Bau-Rechner:** Die Mac-Plätze der CI werden geteilt. Regel für den Anfang: höchstens zwei Bau-Läufe gleichzeitig

@@ -430,6 +430,11 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
   deutsch und englisch; dazusagen, ob iPhone oder Mac gemeint ist; am Ende eine Erfolgskontrolle („Geschafft, wenn
   …“) und was er tut, wenn etwas anders aussieht (Bildschirmfoto schicken). Minuten je Schritt. Wer eine Oberfläche
   nicht sicher kennt, sagt das und rät nicht. Schlüssel und Passwörter trägt nur er selbst auf der Zielseite ein.
+- **Entscheidungen an den Inhaber nie als nackte Chat-Karte (Inhaber 4.12.2026 13:34 UTC, „ein für alle Mal“).** Jede
+  Entscheidung kommt als Karte im Fragebogen mit: worum es geht, in einfachen Worten ohne Fachwörter (statt „Repo“ und
+  „Zweig“: „Bauplan bei GitHub“, „Arbeitskopie“); warum sie jetzt ansteht; Vor- und Nachteile; Empfehlung; eigenes
+  Kommentarfeld (Text, Diktat, Bildschirmfoto). Ohne das kann er nicht entscheiden. Gilt für jeden Strang und jeden
+  Zugang; andere Stränge geben ihre Frage an den führenden Strang, statt selbst eine Karte in den Chat zu stellen.
 - Erledigungs-Karten brauchen immer die Wahl „Noch offen, bleibt stehen“. Ein „Erledigt“ des Inhabers wird
   nachgeprüft, wo das möglich ist (4.12.: Video stand trotz „Erledigt“ noch auf privat).
 - Die Aufgabenliste des Inhabers ist vollständig: auch spätere Aufgaben mit Datum und alle Tempo-Hebel, bei denen er
