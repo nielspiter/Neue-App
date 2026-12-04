@@ -62,7 +62,8 @@ struct RootView: View {
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "scope") {
                     PlanScreen()
                 }
-            ],
+            ].filter { NewSurface.visibleTabs(on: NewSurface.isOn).contains($0.id) },
+            // Neue Oberfläche (P0): Tagebuch abgeschaltet, nicht gelöscht (`NewSurface`).
             selection: $tab,
             scanLabel: showsPremiumMark ? T("pay5.scan.a11y") : T("scan.title"),
             scanTitle: showsPremiumMark ? T("pay5.scan.short") : T("scan.short"),
@@ -75,7 +76,7 @@ struct RootView: View {
         .onChange(of: TabRouter.shared.requestedTab) { _, requested in
             guard let requested else { return }
             TabRouter.shared.requestedTab = nil
-            tab = requested
+            tab = NewSurface.resolvedTab(requested, on: NewSurface.isOn)
         }
         .fullScreenCover(isPresented: $showScan, onDismiss: {
             // Erst wenn die Kamera ganz zu ist, das Blatt öffnen (sonst geht das zweite Blatt verloren).
