@@ -144,6 +144,7 @@ struct GainPlan: Codable, Equatable {
         let ed = answers["edHistory"] == "yes" || answers["edHistory"] == "skip"
         // Abnehmen nur ohne Schutzfall und nur, wenn das Ziel über BMI 18,5 bleiben kann; sonst halten (V3).
         var goal: Goal = chosen
+        // BMI 17,5 = `EffectProtection.protectionBelowBMI` (Quelle dort, Messlatte Nr. 38: ICD-10 F50.0).
         if goal == .lose, !LoseRules.allowed(weight: weight, heightCm: height, lowBMI: bmi < 17.5, edCaution: ed, age: age,
                                              healthFlag: answers["loseHealth"] == LoseHealthCheck.applies) {
             goal = .maintain
@@ -204,14 +205,18 @@ struct GainPlan: Codable, Equatable {
         let proteinKg: Double = goal == .lose ? min(weight, 25 * pow(height / 100, 2)) : weight
         // Körperumbau: Eiweiß je kg auf der vorhandenen höheren Stufe nur ohne Schutzfall, mit „Nichts davon“ bei der
         // Gesundheitsfrage und unter BMI 30 (`RecompGoal.raisesProtein`); sonst wie Halten. kcal und Fett wie beim Halten.
+        // BMI 17,5 unten = `EffectProtection.protectionBelowBMI` (Quelle dort, Messlatte Nr. 38: ICD-10 F50.0).
         let recompProtein: Bool = recomp && goal == .maintain
             && RecompGoal.raisesProtein(weightKg: weight, heightCm: height, protected: bmi < 17.5 || ed,
                                         healthAnswer: answers["loseHealth"])
         let perKg: Double = recompProtein ? max(effect.proteinPerKg, RecompGoal.proteinPerKg) : effect.proteinPerKg
         let protein = (proteinKg * perKg).rounded()
+        // 28 % Fett = `P8Questionnaire.defaultFatShare` (Quelle dort, Messlatte Nr. 38: EFSA 2010 20–35 %,
+        // doi:10.2903/j.efsa.2010.1461; DGE 2011 Richtwert 30 %; genauer Wert eigene Festlegung).
         let fat = (kcal * 0.28 / 9).rounded()
         let carbs = max(((kcal - protein * 4 - fat * 9) / 4).rounded(), 0)
 
+        // BMI 17,5 unten = `EffectProtection.protectionBelowBMI` (Quelle dort, Messlatte Nr. 38: ICD-10 F50.0).
         var plan = GainPlan(
             goal: goal, sex: sex, age: age, heightCm: height, startWeight: weight, targetWeight: target,
             activityFactor: factor, kcalTarget: kcal, proteinTarget: protein, carbsTarget: carbs, fatTarget: fat,

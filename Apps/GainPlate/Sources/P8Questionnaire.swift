@@ -32,6 +32,11 @@ enum P8Questionnaire {
     }
 
     /// Fettanteil an den Kalorien ab Werk (wie `GainPlan.make`) und bei vor allem Ausdauer.
+    /// Quelle (Messlatte Nr. 38, `NumberSources.fat`): EFSA NDA Panel. Scientific Opinion on Dietary Reference Values for
+    /// fats. EFSA Journal 2010;8(3):1461. doi:10.2903/j.efsa.2010.1461: „fats should range between 20 to 35% of the total
+    /// energy intake“. DGE-Position: Richtwerte für die Energiezufuhr aus Kohlenhydraten und Fett (2011): „30 EN %, bei
+    /// körperlich aktiven Personen 35 EN %“. 28 % und 25 % liegen im EFSA-Bereich, knapp unter dem DGE-Richtwert; der
+    /// genaue Wert ist eine eigene Festlegung (mehr Raum für Kohlenhydrate rund ums Training).
     static let defaultFatShare = 0.28
     static let enduranceFatShare = 0.25
     static let proteinStepPerKg = 0.2

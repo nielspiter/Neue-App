@@ -82,6 +82,8 @@ enum ProgramRules {
     /// Eiweiß-Regler in g je kg Körpergewicht.
     static let proteinRange: ClosedRange<Double> = 1.2...2.5
     static let proteinStep = 0.05
+    /// Gleicher Wert wie `TrainingExperience.baseline` (Quelle dort, Messlatte Nr. 38: Jäger et al. 2017,
+    /// doi:10.1186/s12970-017-0177-8; Morton et al. 2018, doi:10.1136/bjsports-2017-097608).
     static let defaultProteinPerKg = 1.8
     /// Fett nie unter 0,6 g je kg Körpergewicht.
     static let minFatPerKg = 0.6

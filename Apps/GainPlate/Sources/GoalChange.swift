@@ -134,6 +134,7 @@ enum GoalChange {
         if restart {
             p.startWeight = currentKg
             p.startDate = now
+            // BMI 17,5 = `EffectProtection.protectionBelowBMI` (Quelle dort, Messlatte Nr. 38: ICD-10 F50.0).
             p.lowBMI = plan.lowBMI || GainPlan.bmi(weight: currentKg, heightCm: plan.heightCm) < 17.5
             // Neues Ziel muss über dem neuen Start liegen.
             if p.isLosing {
