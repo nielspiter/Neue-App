@@ -2,6 +2,16 @@
 
 Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
 
+## 4.12. 10:20 UTC · Gegenlesen Lauf 31 (Astra, 0,17 $)
+
+Zweite Vorauswahl zu den 18 Entscheidungs-Karten von Durchlauf 6, ein Aufruf (Vorgabe des Inhabers 4.12. 10:08 UTC).
+Astra wählt bei 8 Karten anders: kapazitaet-2 (nichts freigeben), mac-mini (erst MacBook), zusatz (keine vor dem
+Start), koerperumbau (kein viertes Ziel), mac-bauer (ohne GitHub-Schlüssel), wiederwert-preis (Monat 4,99 €),
+zk-strichcode (später), test-budget-2 (20 €). Übernommen: alle Wahlen mit Grund wörtlich in die Karten. Gekürzt: bei
+test-budget-2 der Satz zur „lokalen Auswertung“, weil die Auswertung nicht auf dem iPhone läuft. Nichts verworfen,
+die eigene Empfehlung bleibt daneben stehen; der Inhaber entscheidet. Kosten zählen zum OpenAI-Deckel 50 € im Monat,
+nicht zum GainPlate-Testbudget.
+
 ## Runde 4 · 2026-11-28 abends: Gegenlesen und Messlatte 3.0 / 3.1
 
 - **Gegenleser:** stärkstes OpenAI-Modell, drei Läufe (0,65 $ + 2,51 $ + Einreich-Plan). Runde 1: 27 Einwände, 22

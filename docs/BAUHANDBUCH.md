@@ -279,6 +279,7 @@ Jede Zeile: was verglichen wurde, was sich durchgesetzt hat, Quelle. Neue Zeilen
 | 2026-12-04 | Dateien aus Linux-Läufen: gesperrter Download gegen Ausgabe im Protokoll | gepackt und als Text zwischen BEGIN- und END-Zeilen ins Protokoll, von dort auslesen (465 Lebensmittel, 63 Zutaten, 40 Vorschläge) | alle Stränge ohne Download-Zugriff | Lauf 47184051124, `tools/usda-basic-foods.workflow.yml.example` | fest |
 | 2026-12-04 | Gemessene Laufzeiten | Bau mit Tests 4 bis 18 Minuten (meist 12 bis 16); Bildschirmfotos gezielt 15 bis 17, voller Satz 16 bis 27 Minuten | Zeitplanung jeder App | Läufe rszyxa 2. bis 4.12. | fest |
 | 2026-12-04 | Systemfarben als Text gegen eigene Textfarben | eigene Textfarben; Systemgrau, Grün und Rot liegen auf heller Karte unter 4,5:1 | alle | `docs/qualitaet/wiederwert-kontrast.py`, 84765a74 | fest |
+| 2026-12-04 | Eine Vorauswahl gegen zwei unabhängige (Claude und Astra) | zwei: Astra wählte bei 8 von 18 Karten anders, vor allem bei Geld und Zusatz-Funktionen (vorsichtiger) | Durchlauf, alle Apps | `docs/qualitaet/gegenlesen/frage-durchlauf-6.md`, Vorgabe des Inhabers 4.12. | fest |
 | 2026-12-04 | Durchlauf mit Listen gegen Karten mit allem in der Karte | Karten mit Kurzgrund, Link, Klick-Anleitung, Erledigungen im selben Durchlauf, Geld ohne Vorauswahl | alle | Vorgabe des Inhabers 4.12. | fest |
 | 2026-12-03 | Nährwerte von Agenten getippt gegen erzeugt aus amtlicher Datenbank | erzeugt aus USDA mit Kennnummer je Zeile; getippte Werte wichen bei 10 von 28 Einträgen um mehr als 10 % ab | alle Apps mit Zahlentabellen | `/mnt/project-files/gainplate/quellen-pruefung-zahlen.md`, Bau-Strang 3.12. | fest |
 | 2026-12-03 | Auswahl neuer Apps nach Dollar-Prognose gegen Ranglisten mit Stresstest | Ranglisten mit Stresstest; Prognosen nicht für die Auswahl | Schritt 1 | `docs/qualitaet/gegenlesen/branchenreport-methode-1.md` | fest |
@@ -302,7 +303,13 @@ Jede Zeile: was verglichen wurde, was sich durchgesetzt hat, Quelle. Neue Zeilen
 - Geld, Verträge, Recht, Geheimnisse und das Einreichen bleiben beim Inhaber. Schlüssel trägt nur er bei GitHub ein,
   nie in den Chat, nie ins Repo.
 - Fragen und Erledigungen für den Inhaber laufen gebündelt über den Durchlauf: je Karte Kurzgrund, Empfehlung, Link zur
-  genauen Seite, Klick-Anleitung. Höchstens ein neuer Durchlauf am Tag; nach einer Abgabe kommt Neues in den nächsten.
+  genauen Seite, Klick-Anleitung. Seit 4.12. trägt jede Entscheidungs-Karte zwei unabhängige Vorauswahlen: die
+  eigene Empfehlung und die eines zweiten starken Modells (Astra) mit Grund, alle Karten eines Durchlaufs in einem
+  einzigen Aufruf (Lauf 31: 18 Karten, 0,17 $). Jede Karte sagt, ob sie nebenbei geht oder Zeit braucht. „Hält den
+  Plan auf“ steht nur dort, wo ohne den Inhaber wirklich ein Termin kippt (Geld, Recht, Schlüssel, Angaben bei Apple),
+  mit Grund und Frist; ein Name oder Preis, der sich später ändern lässt, ist nicht kritisch. Ergeben sich
+  Alternativen erst später, werden sie nachgetragen. Erledigungen gleicher Art werden zu einem Block gebündelt
+  (lieber eine halbe Stunde filmen für mehrere Apps als mehrmals fünf Minuten). Höchstens ein neuer Durchlauf am Tag; nach einer Abgabe kommt Neues in den nächsten.
   Nach der Frist gilt die Empfehlung, außer bei Geld, Recht und Sicherheit.
 - Kosten als Gesamtsumme bis zur Marktreife mit festem Ende oder je Nutzer und Monat, nie „je Test“.
 - Zeit und Kosten zuerst messen: je Runde den größten Zeitfresser beseitigen (`docs/SCHLEIFE.md`).
@@ -321,6 +328,7 @@ Projekts (Schätzung); gemessene Zeiten werden hier nachgetragen, sobald drei Ap
 
 | Datum | Anlass | Änderung |
 |---|---|---|
+| 2026-12-04 | Vorgabe des Inhabers 10:08 UTC | Teil E: zwei Vorauswahlen je Karte, „nebenbei“ oder „braucht Zeit“, echte kritische Punkte, Bündeln gleicher Erledigungen |
 | 2026-12-04 | Meldung Fundwert | Schritt 4: faire Grenze ohne Kernänderung zählen, Lücke bei Nachfragen |
 | 2026-12-04 | Meldung Fangbuch | Schritt 5: Falle „Schätzwert als feste Zahl in Nebenansichten“ |
 | 2026-12-04 | Meldungen Wiederwert, GainPlate, Fahrtenbuch | Schritte 1, 4, 5, 6, 9: Netto-Erlös klargestellt, Preis als Orientierung, Sicherheitsnetz im Code, Auswertung geht nie verloren, Kontrast-Zahlen, Fallen bei Mac-Rechnern, Fotos und Helfern; fünf neue Zeilen im Register |
