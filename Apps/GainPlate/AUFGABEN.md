@@ -18,6 +18,12 @@ Reihenfolge: P0–P2 zuerst (Tag 1–3), danach laufen die Pakete beider Zugäng
 - [ ] P7 Bezahlseite: PremiumGate entflechten (Regeln von Ansichten trennen), Gratis-Teil unverändert | Z1
 - [ ] P8 Texte für alle drei Ziele, DE/EN, „ca.“ nur einmal, Zunehm-Reste raus | Z1 (gemeinsame Texte)
 
+## Planänderung 4.12. 20:00 UTC (Niels): zwei Stufen
+- **Stufe 1 „nahe Fassung“** (Ziel 7.–9.12.): Aufbau, Anordnung, Kachel- und Knopfstil bewusst nah an Cal AI, nur zur Kontrolle für Niels über interne TestFlight-Tester.
+- **Stufe 2 „Verfremdung“** (einreichbar 13.–17.12.): schrittweise eigene Farben, Knopfformen, Kacheln, Anordnungen; Bedienbarkeit hat Vorrang.
+- Harte Regeln Stufe 1: keine Cal-AI-Bilder, Logos, Symbole, Illustrationen, keine wörtlichen Texte (eigene Texte); alles Aussehen über zentrale Design-Werte der App (`Sources/Design/`, Kern bleibt unverändert: Farben, Eckenradius, Knopfform, Kartenstil, Abstände, Anordnungsvariante als Schalter), damit Stufe 2 überwiegend Umstellen ist; nahe Fassung nie an externe Tester; keine Bildschirmfotos mit `-newSurface` in `screenshots.txt` (öffentliches Repo).
+- **P2 neu:** Design-Werte zentral anlegen, Stufe-1-Werte setzen.
+
 ## Parallel möglich (Z2, eigene Dateien)
 - [ ] P9 (belegt Z2, ab 5.12. 7:23 Wien: Format, Skript, Suchlogik mit Tests, keine BLS-Daten) Deutsche Lebensmittel-Datenbank: BLS 4.0 (7.140 Lebensmittel, kostenlos, laut FAQ für Apps freigegeben, siehe bls-pruefung.md; Quellenangabe; Mitgabe im App-Paket per Anfrage beim MRI klären, nur mit Niels' Ja) aufbereiten, deutsche Reihenfolge der Treffer, englische Treffer raus; als Daten + Suchlogik mit Tests | Z2
 - [ ] P10 Suchen-Blatt: Suche, „Gespeichert“ (Lesezeichen), „Zuletzt“, Text beschreiben → KI; ersetzt Favoriten/Meine Gerichte/Bibliothek/Verwalten | Z2
