@@ -1,0 +1,137 @@
+{
+ "titel": "GainPlate Direktvergleich Nr. 24: App gegen allgemeine KI, 10 öffentliche Einstell-Teller mit bekanntem Wert (4 klein unter 300 kcal für Halten/Abnehmen, 3 mittel, 3 groß), kein Teller aus dem verdeckten Satz",
+ "hinweis": "Vor dem Lauf: Variante A auf das Modell der Veröffentlichung stellen (Niels' Modellwahl, Nr. 36 d). Der Modellvergleich-Workflow kann heute nur OpenAI-Modelle; für Gemini braucht es den direkten Google-Weg (ki-testfotos anbieter=google) für Variante A. E = allgemeine KI ohne Rezept mit der Laienfrage (Nr. 25: so stark wie das, was der Nutzer gratis bekommt). Bewertung von Hand gegen 'wahrheit'. Bestanden: mindestens 8 von 10 gleich gut oder besser, kein Totalausfall.",
+ "ausgabe": "direktvergleich/GainPlate",
+ "budget_eur": 1.0,
+ "wiederholungen": 1,
+ "ohne_rezept_frage": {
+  "gainplate": "Wie viele Kalorien und wie viel Eiweiß hat das ungefähr?"
+ },
+ "varianten": [
+  {
+   "name": "A App",
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": 2048
+  },
+  {
+   "name": "E allgemeine KI ohne Rezept",
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": 2048,
+   "ohne_rezept": true
+  }
+ ],
+ "faelle": [
+  {
+   "recipe": "gainplate",
+   "id": "n5k-1565209922",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1565209922/rgb.png",
+   "lizenz": "CC BY 4.0 (Nutrition5k)",
+   "context": {
+    "region": "DE"
+   },
+   "gruppe": "klein (Halten/Abnehmen)",
+   "wahrheit": "nachgewogen 202 kcal, Eiweiß 10.3 g, 169 g; Zutaten: kale, lemon juice, onions, salt, garlic, white rice, pineapple, cilantro, vinegar, olive oil, chicken thighs. Urteil: richtig = Zahl höchstens ⅓ daneben (kcal und Eiweiß), teilweise = höchstens ½, falsch = mehr; dazu Sichtprüfung, ob die Speisen richtig erkannt sind."
+  },
+  {
+   "recipe": "gainplate",
+   "id": "n5k-1558635618",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1558635618/rgb.png",
+   "lizenz": "CC BY 4.0 (Nutrition5k)",
+   "context": {
+    "region": "DE"
+   },
+   "gruppe": "klein (Halten/Abnehmen)",
+   "wahrheit": "nachgewogen 220 kcal, Eiweiß 5.6 g, 334 g; Zutaten: corn on the cob, apple, white rice, cauliflower. Urteil: richtig = Zahl höchstens ⅓ daneben (kcal und Eiweiß), teilweise = höchstens ½, falsch = mehr; dazu Sichtprüfung, ob die Speisen richtig erkannt sind."
+  },
+  {
+   "recipe": "gainplate",
+   "id": "n5k-1563295044",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1563295044/rgb.png",
+   "lizenz": "CC BY 4.0 (Nutrition5k)",
+   "context": {
+    "region": "DE"
+   },
+   "gruppe": "klein (Halten/Abnehmen)",
+   "wahrheit": "nachgewogen 242 kcal, Eiweiß 7.9 g, 158 g; Zutaten: yam, sweet potato, pineapple, olive oil, bacon. Urteil: richtig = Zahl höchstens ⅓ daneben (kcal und Eiweiß), teilweise = höchstens ½, falsch = mehr; dazu Sichtprüfung, ob die Speisen richtig erkannt sind."
+  },
+  {
+   "recipe": "gainplate",
+   "id": "n5k-1561577731",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1561577731/rgb.png",
+   "lizenz": "CC BY 4.0 (Nutrition5k)",
+   "context": {
+    "region": "DE"
+   },
+   "gruppe": "klein (Halten/Abnehmen)",
+   "wahrheit": "nachgewogen 274 kcal, Eiweiß 26.3 g, 334 g; Zutaten: shallots, mushroom, salt, onions, olive oil, cauliflower, vinegar, beef, spinach (cooked), bok choy, millet. Urteil: richtig = Zahl höchstens ⅓ daneben (kcal und Eiweiß), teilweise = höchstens ½, falsch = mehr; dazu Sichtprüfung, ob die Speisen richtig erkannt sind."
+  },
+  {
+   "recipe": "gainplate",
+   "id": "n5k-1565035858",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1565035858/rgb.png",
+   "lizenz": "CC BY 4.0 (Nutrition5k)",
+   "context": {
+    "region": "DE"
+   },
+   "gruppe": "mittel",
+   "wahrheit": "nachgewogen 375 kcal, Eiweiß 55.4 g, 531 g; Zutaten: cherry tomatoes, chicken breast, watermelon, bell peppers, cauliflower, onions. Urteil: richtig = Zahl höchstens ⅓ daneben (kcal und Eiweiß), teilweise = höchstens ½, falsch = mehr; dazu Sichtprüfung, ob die Speisen richtig erkannt sind."
+  },
+  {
+   "recipe": "gainplate",
+   "id": "n5k-1564775182",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1564775182/rgb.png",
+   "lizenz": "CC BY 4.0 (Nutrition5k)",
+   "context": {
+    "region": "DE"
+   },
+   "gruppe": "mittel",
+   "wahrheit": "nachgewogen 398 kcal, Eiweiß 27.5 g, 277 g; Zutaten: salmon, pickles, lentils, olive oil, parsley, kale, salt, shallots, garlic, pepper, arugula, cherry tomatoes, mayonnaise, chive, lemon juice, broccoli. Urteil: richtig = Zahl höchstens ⅓ daneben (kcal und Eiweiß), teilweise = höchstens ½, falsch = mehr; dazu Sichtprüfung, ob die Speisen richtig erkannt sind."
+  },
+  {
+   "recipe": "gainplate",
+   "id": "n5k-1562690112",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1562690112/rgb.png",
+   "lizenz": "CC BY 4.0 (Nutrition5k)",
+   "context": {
+    "region": "DE"
+   },
+   "gruppe": "mittel",
+   "wahrheit": "nachgewogen 428 kcal, Eiweiß 28.7 g, 207 g; Zutaten: lettuce, lime, chicken apple sausage, mixed greens, olive oil, cucumbers, onions, vinegar, bacon, pepper, salt, cherry tomatoes. Urteil: richtig = Zahl höchstens ⅓ daneben (kcal und Eiweiß), teilweise = höchstens ½, falsch = mehr; dazu Sichtprüfung, ob die Speisen richtig erkannt sind."
+  },
+  {
+   "recipe": "gainplate",
+   "id": "n5k-1559668314",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1559668314/rgb.png",
+   "lizenz": "CC BY 4.0 (Nutrition5k)",
+   "context": {
+    "region": "DE"
+   },
+   "gruppe": "groß (Zunehmen)",
+   "wahrheit": "nachgewogen 552 kcal, Eiweiß 21.0 g, 300 g; Zutaten: scrambled eggs, garden salad, hash browns. Urteil: richtig = Zahl höchstens ⅓ daneben (kcal und Eiweiß), teilweise = höchstens ½, falsch = mehr; dazu Sichtprüfung, ob die Speisen richtig erkannt sind."
+  },
+  {
+   "recipe": "gainplate",
+   "id": "n5k-1565036953",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1565036953/rgb.png",
+   "lizenz": "CC BY 4.0 (Nutrition5k)",
+   "context": {
+    "region": "DE"
+   },
+   "gruppe": "groß (Zunehmen)",
+   "wahrheit": "nachgewogen 587 kcal, Eiweiß 40.4 g, 443 g; Zutaten: green onions, chili, chicken thighs, white rice, cauliflower, vinegar, caesar salad, brown rice, onions, basil, orange juice, soy sauce, olive oil, lemon juice, broccoli, salt, beef, radishes, roasted potatoes, parsley, kale, arugula, thyme, garlic, cheese pizza. Urteil: richtig = Zahl höchstens ⅓ daneben (kcal und Eiweiß), teilweise = höchstens ½, falsch = mehr; dazu Sichtprüfung, ob die Speisen richtig erkannt sind."
+  },
+  {
+   "recipe": "gainplate",
+   "id": "n5k-1566328831",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1566328831/rgb.png",
+   "lizenz": "CC BY 4.0 (Nutrition5k)",
+   "context": {
+    "region": "DE"
+   },
+   "gruppe": "groß (Zunehmen)",
+   "wahrheit": "nachgewogen 942 kcal, Eiweiß 78.1 g, 500 g; Zutaten: pizza, cherry tomatoes, chicken, pineapple, olives. Urteil: richtig = Zahl höchstens ⅓ daneben (kcal und Eiweiß), teilweise = höchstens ½, falsch = mehr; dazu Sichtprüfung, ob die Speisen richtig erkannt sind."
+  }
+ ]
+}

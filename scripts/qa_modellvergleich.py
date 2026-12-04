@@ -40,6 +40,10 @@ def eur(model, usage):
 def original(case, synth_dir):
     if case.get("synth"):
         return (synth_dir / f"{case['synth']}.jpg").read_bytes(), ""
+    if case.get("url"):  # festes Foto außerhalb von Commons (z. B. Nutrition5k-Teller mit bekanntem Wert, GainPlate)
+        req = urllib.request.Request(case["url"], headers={"User-Agent": q.UA})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.read(), case["url"]
     photo = q.find_file(case["file"])
     if not photo:
         raise RuntimeError("Foto nicht gefunden")
