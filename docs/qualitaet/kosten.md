@@ -83,3 +83,4 @@
 | 2026-12-04 11:04 UTC | Konzept-Gegenlesen | 1 | 0.04 $ |
 | 2026-12-04 11:58 UTC | Konzept-Gegenlesen | 1 | 0.07 $ |
 | 2026-12-04 12:01 UTC | Konzept-Gegenlesen | 1 | 0.07 $ |
+| Ton-Abschrift gp-kommentar | whisper-1 | 10.7 Min | ca. 0.064 $ |
