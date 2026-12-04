@@ -385,4 +385,11 @@ final class ZutatenklarTests: XCTestCase {
         XCTAssertEqual(r.ingredients.count, 2)
         XCTAssertFalse(TypedCheck.reading(name: "", text: " , ").isUsable)
     }
+
+    func testLiveTextCleanup() {
+        XCTAssertEqual(LiveTextCleanup.ingredients(from: "Zutaten: Zucker,\nGelatine"), "Zucker, Gelatine")
+        XCTAssertEqual(LiveTextCleanup.ingredients(from: "INGREDIENTS: sugar"), "sugar")
+        XCTAssertEqual(TypedCheck.split(LiveTextCleanup.ingredients(from: "Zutaten: Zucker, Emulgator (E471,\nE322)")),
+                       ["Zucker", "Emulgator (E471, E322)"])
+    }
 }

@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import PhotoCore
+import VisionKit
 
 /// "Ich weiß mehr": eigene Angabe zur Herkunft (z. B. Antwort des Herstellers). Wird sofort neu abgeglichen (A11).
 struct OverrideSheet: View {
@@ -352,6 +353,7 @@ struct TypeIngredientsSheet: View {
     @AppStorage("typed.draft.name") private var name = ""
     @AppStorage("typed.draft.text") private var text = ""
     @State private var sent = false
+    @State private var scanning = false
 
     private var reading: LabelReading { TypedCheck.reading(name: name, text: text) }
 
@@ -359,11 +361,30 @@ struct TypeIngredientsSheet: View {
         NavigationStack {
             Form {
                 Section { TextField(T("type.name.placeholder"), text: $name) } header: { Text(T("type.name")) }
+                if LiveTextScanner.isAvailable {
+                    Section {
+                        Button { scanning = true } label: { Label(T("type.scan"), systemImage: "text.viewfinder") }
+                    } footer: { Text(T("type.scan.d")) }
+                }
                 Section {
                     TextEditor(text: $text)
                         .frame(minHeight: 160)
                         .accessibilityLabel(T("type.list"))
                 } header: { Text(T("type.list")) } footer: { Text(T("type.hint")) }
+            }
+            .sheet(isPresented: $scanning) {
+                NavigationStack {
+                    LiveTextScanner { transcript in
+                        let piece = LiveTextCleanup.ingredients(from: transcript)
+                        guard !piece.isEmpty else { return }
+                        text = text.isEmpty ? piece : text + ", " + piece
+                        scanning = false
+                    }
+                    .ignoresSafeArea()
+                    .navigationTitle(T("type.scan.title"))
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { scanning = false } } }
+                }
             }
             .navigationTitle(T("type.title"))
             .navigationBarTitleDisplayMode(.inline)
@@ -411,5 +432,50 @@ enum TypedCheck {
                             product: ProductInfo(name: name.trimmingCharacters(in: .whitespaces), brand: "", labelLanguage: ""),
                             rawText: items.joined(separator: ", "), ingredients: items.map(ReadIngredient.typed),
                             seals: [], mayContain: [], photoTip: "").cleaned
+    }
+}
+
+/// Liste mit der Kamera auf dem iPhone lesen (Apple Live Text, ohne KI, ohne Senden). Antippen eines erkannten
+/// Textblocks übernimmt ihn. Kostenregel des Inhabers (4.12.): KI nur, wo das iPhone nicht reicht.
+struct LiveTextScanner: UIViewControllerRepresentable {
+    let onText: (String) -> Void
+
+    static var isAvailable: Bool { DataScannerViewController.isSupported && DataScannerViewController.isAvailable }
+
+    func makeUIViewController(context: Context) -> DataScannerViewController {
+        let scanner = DataScannerViewController(recognizedDataTypes: [.text()], qualityLevel: .accurate,
+                                                recognizesMultipleItems: true, isHighlightingEnabled: true)
+        scanner.delegate = context.coordinator
+        try? scanner.startScanning()
+        return scanner
+    }
+
+    func updateUIViewController(_ controller: DataScannerViewController, context: Context) {}
+
+    static func dismantleUIViewController(_ controller: DataScannerViewController, coordinator: Coordinator) {
+        controller.stopScanning()
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(onText: onText) }
+
+    final class Coordinator: NSObject, DataScannerViewControllerDelegate {
+        let onText: (String) -> Void
+        init(onText: @escaping (String) -> Void) { self.onText = onText }
+
+        func dataScanner(_ dataScanner: DataScannerViewController, didTapOn item: RecognizedItem) {
+            if case .text(let text) = item { onText(text.transcript) }
+        }
+    }
+}
+
+/// Gelesenen Text aufbereiten: Überschrift „Zutaten:“ entfernen, Zeilenumbrüche innerhalb einer Zutat zusammenfügen.
+enum LiveTextCleanup {
+    static func ingredients(from transcript: String) -> String {
+        var text = transcript.replacingOccurrences(of: "\n", with: " ")
+        if let range = text.range(of: #"^\s*(zutaten|ingredients|ingrédients|ingredienti)\s*:"#,
+                                  options: [.regularExpression, .caseInsensitive]) {
+            text.removeSubrange(range)
+        }
+        return text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
