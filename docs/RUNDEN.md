@@ -2,6 +2,15 @@
 
 Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
 
+## 4.12. 10:25 UTC · Gegenlesen Lauf 32 (Astra, 0,04 $)
+
+Zweite Vorauswahl zu 6 Plan-Punkten (Portfolio-Plan) und 2 Karten-Entwürfen für Durchlauf 7 (Gewerbeform, Anschrift).
+Astra anders als die eigene Empfehlung bei: geraetetest-ohne-niels (je App sofort statt gebündelt), repo-privat (jetzt
+statt kurz vor dem Start), gp-modell (Gemini, falls die Messung es trägt). Gleich bei film-buendel, zk-lexikon,
+ust-form, e-gewerbe-form, e-anschrift. Gekürzt: bei gp-modell der Schlusssatz zu „Nutzerdaten vom iPhone“ (Fotos gehen
+zur Auswertung an den Anbieter, das steht im Datenblatt). Ergebnis in
+`/mnt/project-files/zeitaufwand/seed/astra-empfehlungen.json`. OpenAI heute zusammen 0,21 $.
+
 ## 4.12. 10:20 UTC · Gegenlesen Lauf 31 (Astra, 0,17 $)
 
 Zweite Vorauswahl zu den 18 Entscheidungs-Karten von Durchlauf 6, ein Aufruf (Vorgabe des Inhabers 4.12. 10:08 UTC).

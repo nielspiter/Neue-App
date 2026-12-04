@@ -36,4 +36,4 @@
 # Lauf 31: zweite Vorauswahl zu den 18 Karten von Durchlauf 6 (Vorgabe des Inhabers 4.12. 10:08 UTC), nur Text
 # erledigt: frage-durchlauf-6: docs/qualitaet/gegenlesen/eingabe/frage-durchlauf-6-auftrag.md
 # Lauf 32: zweite Vorauswahl zu 6 Plan-Punkten und 2 Karten-Entwürfen für Durchlauf 7 (Vorgabe des Inhabers 4.12. 10:08 UTC), nur Text
-frage-plan-punkte-1: docs/qualitaet/gegenlesen/eingabe/frage-plan-punkte-1-auftrag.md
+# erledigt: frage-plan-punkte-1: docs/qualitaet/gegenlesen/eingabe/frage-plan-punkte-1-auftrag.md
