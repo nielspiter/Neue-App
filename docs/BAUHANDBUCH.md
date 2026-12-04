@@ -309,7 +309,11 @@ Jede Zeile: was verglichen wurde, was sich durchgesetzt hat, Quelle. Neue Zeilen
   Plan auf“ steht nur dort, wo ohne den Inhaber wirklich ein Termin kippt (Geld, Recht, Schlüssel, Angaben bei Apple),
   mit Grund und Frist; ein Name oder Preis, der sich später ändern lässt, ist nicht kritisch. Ergeben sich
   Alternativen erst später, werden sie nachgetragen. Erledigungen gleicher Art werden zu einem Block gebündelt
-  (lieber eine halbe Stunde filmen für mehrere Apps als mehrmals fünf Minuten). Höchstens ein neuer Durchlauf am Tag; nach einer Abgabe kommt Neues in den nächsten.
+  (lieber eine halbe Stunde filmen für mehrere Apps als mehrmals fünf Minuten). Jede Karte hat genau ein Feld für eigene
+  Antwort, Ergänzung oder Frage, mit Mikrofon-Symbol, Bildschirmfoto und „Senden“; die Antwort kommt sofort in der
+  Karte, so oft wie nötig, und die Unterhaltung wird im Projekt gelesen (Vorgabe 4.12.: kein eigener Hilfe-Bereich,
+  keine Option „Ich brauche Hilfe“). Klick-Anleitungen nennen Knöpfe auf Deutsch und Englisch, weil Seiten beim
+  Inhaber oft deutsch erscheinen (4.12.: „API-Schlüssel erstellen“ statt „Create API key“). Höchstens ein neuer Durchlauf am Tag; nach einer Abgabe kommt Neues in den nächsten.
   Nach der Frist gilt die Empfehlung, außer bei Geld, Recht und Sicherheit.
 - Kosten als Gesamtsumme bis zur Marktreife mit festem Ende oder je Nutzer und Monat, nie „je Test“.
 - Zeit und Kosten zuerst messen: je Runde den größten Zeitfresser beseitigen (`docs/SCHLEIFE.md`).
@@ -328,6 +332,7 @@ Projekts (Schätzung); gemessene Zeiten werden hier nachgetragen, sobald drei Ap
 
 | Datum | Anlass | Änderung |
 |---|---|---|
+| 2026-12-04 | Rückmeldung des Inhabers 10:13 und 10:23 UTC | Teil E: ein Feld je Karte mit Sofort-Antwort, Knopfnamen zweisprachig |
 | 2026-12-04 | Vorgabe des Inhabers 10:08 UTC | Teil E: zwei Vorauswahlen je Karte, „nebenbei“ oder „braucht Zeit“, echte kritische Punkte, Bündeln gleicher Erledigungen |
 | 2026-12-04 | Meldung Fundwert | Schritt 4: faire Grenze ohne Kernänderung zählen, Lücke bei Nachfragen |
 | 2026-12-04 | Meldung Fangbuch | Schritt 5: Falle „Schätzwert als feste Zahl in Nebenansichten“ |
