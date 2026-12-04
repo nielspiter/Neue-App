@@ -708,3 +708,9 @@ Anlass: Inhaber am 3.12. 19:50 UTC: viel mehr Apps viel schneller, um das Gesch�
 - Gemini 3 Flash (Vorschau), Lauf 47330662361, Teller 40×3, Denk-Grenze niedrig: 105 von 120 Antworten fehlen (Google meldet HTTP 503, Dienst überlastet), 15 Antworten, 55,7 s je Foto, 0,06 €. Kein gültiger Vergleich. Entscheidung nach der Regel „Schluss mit Modellvergleichen“: Aufgabentyp „Menge schätzen“ bleibt beim heutigen Modell (Terra), kein weiterer bezahlter Lauf ohne Anlass. Lehre: Vorschau-Modelle sind als Hauptmodell ungeeignet, weil der Dienst Anfragen abweist.
 - Wiederwert, Lauf 47330053924 (ca. 0,10 €): Gemini Flash-Lite zu schwach (4 Kleidungsstücke nicht erkannt, 1 falsch, Lampe als Mode, Streuung bis 73 %). Typ „Erkennen und Einordnen“ bleibt beim heutigen Modell.
 - Durchlauf 8 (bogen/aktuell v49, Seite Fassung 14): nur noch 4 Erledigungen des Inhabers (GitHub für Studierende, ELSTER, 100 € Reserve, Cal-AI-Video). Preise nach Inhaber-Regel, Filmwoche, MacBook, Tester-Weg, Modellwahl als eigene Entscheidungen in „Schon erledigt“, Einspruch bis 11.12. Sofort-Antworten in den Karten bekommen jetzt die echten Adressen, Links sind antippbar, Minuten je Schritt.
+
+### 4.12.2026 13:30 UTC: Übergabe an zweiten Zugang vorbereitet
+
+- Inhaber 13:22 UTC: rechnet mit zweitem Abo; die Übernahme der Erfahrung muss reibungslos und so gut wie ohne Qualitätsverlust klappen, über das Handbuch. Neu: `docs/UEBERGABE.md` (Arbeitsteilung, Absprache über `docs/abstimmung/`, 7 Sicherungen, 15 Kontrollfragen), Handbuch A4, Verweis in `CLAUDE.md`. Probe-Übergabe steht aus.
+- Cal-AI-Video: iMovie-Export unbrauchbar (Querformat, abgeschnitten). Falle im Handbuch Teil D. Original angefragt.
+- Fragebogen Durchlauf 10: 1 Punkt jetzt, 8 spätere Aufgaben mit Datum.

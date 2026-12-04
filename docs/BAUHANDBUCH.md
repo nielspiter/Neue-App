@@ -45,6 +45,13 @@ nichts überschrieben wird). Ein Befund ohne Quelle wird als **vorläufig** eing
 
 Alles, was eine App braucht, steht im Repo. Das Gedächtnis eines Projekts ist Abkürzung, nie einzige Quelle.
 
+### A4 Zweiter Zugang (Inhaber, 4.12.2026)
+
+Kommt ein zweites Abo dazu, übernimmt es die Erfahrung über das Repo, so gut wie ohne Qualitätsverlust. Einstieg,
+Arbeitsteilung, Absprache über `docs/abstimmung/` und die Kontrollfragen der Probe-Übergabe stehen in
+`docs/UEBERGABE.md`. Folge für jeden Strang schon heute: Jede Regel und jeder Befund muss so im Repo stehen, dass ein
+Strang ohne Gedächtnis danach richtig handelt.
+
 ---
 
 ## Teil B: App-Arten
@@ -413,5 +420,6 @@ Projekts (Schätzung); gemessene Zeiten werden hier nachgetragen, sobald drei Ap
 
 - Die billigste Stufe (Gemini Flash-Lite) reicht nur für leichte Erkennung. Bei „Ist das Kleidung und welche?“ fiel sie durch (4 von 20 nicht erkannt, Streuung bis 73 %, Lauf 47330053924).
 - Vorschau-Modelle nie als Hauptmodell: Gemini 3 Flash (Vorschau) wies 105 von 120 Anfragen mit „Dienst überlastet“ ab (Lauf 47330662361). Nur mit fester Reserve einsetzen.
+- Bildschirmaufnahmen des Inhabers immer im Original in den Drive-Ordner (Freigabe „Jeder mit dem Link“), dann über `qa/video/auftrag.enc` zerlegen. Nie über iMovie verkleinern: Der Export macht Querformat, schneidet oben und unten ab und die Schrift wird unlesbar (4.12., 1.255 Bilder 500×282 unbrauchbar für Kopf- und Menüleisten). Verbrauch hängt an der Zahl der Bildschirme, nicht an der Dateigröße.
 - Anleitungen für den Inhaber: jeder Schritt mit antippbarem Link zur genauen Zielseite und Minutenangabe; nie nur den Namen einer Seite nennen (Inhaber 4.12.).
 - Durchlauf: nur zeigen, was der Inhaber noch selbst tun oder entscheiden muss; alles Abgeleitete als Zeile unter „Schon erledigt“ (Inhaber 4.12. 12:34 UTC).

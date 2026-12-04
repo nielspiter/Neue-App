@@ -33,3 +33,5 @@ bauen, testen, übertragen, Messlatte anheben). Marktberichte: `docs/branche/`, 
 (Vorlage `docs/SOLL_VORLAGE.md`), gemeinsame Messlatte: `docs/MESSLATTE.md`. Punktzahl und Freigabe sind getrennt: Einreichen nur nach der
 Freigaberegel der Messlatte (Fassung 3.1 Nr. 11) und mit dem Ja des Inhabers, kein Zeitdruck. Welche Apps es gibt, welche
 zusammengelegt oder zurückgestellt sind und welche die Pilot-App ist: `docs/PORTFOLIO.md` (einzige gültige Liste).
+
+Zweiter Zugang (zweites Abo, eigenes Projekt am selben Repo): zuerst `docs/UEBERGABE.md`. Absprache zwischen den Zugängen nur über `docs/abstimmung/`.
