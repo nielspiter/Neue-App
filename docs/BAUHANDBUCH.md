@@ -303,6 +303,7 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
 
 | Datum | Entscheidung | Von | Einspruch bis |
 |---|---|---|---|
+| 4.12.2026 | Rechtsform: Start mit Einzelgewerbe (Anmeldung ab 16./17.12.), erste Tests beobachten, bei höherer Nachfrage zügig auf eine UG umbauen. Vorschlag des Projekts für die Schwelle: zwei Monate hintereinander über 500 € Einnahmen aller Apps. Verkäufer im Store ist bis dahin der Name des Inhabers. | Inhaber | – |
 | 4.12.2026 | Die Grenze „KI-Kosten höchstens 5 % der Einnahmen“ gilt für den Durchschnitt der zahlenden Kunden. Monatsgrenzen bleiben als Notbremse, bis 12.12. nicht ändern. | Projekt | 11.12. |
 | 4.12.2026 | Modellwahl: zwei Aufgabentypen („Menge schätzen“, „Erkennen und Einordnen“), je ein Modell und eine Reserve, geschlossen am 12.12. Keine eigenen Modellvergleiche je App. | Inhaber | – |
 | 4.12.2026 | Preise: bis zu 10 % unter dem Marktführer. Kalorienzähler 31,99/8,99 €, Wiederwert 39,99/7,99 €. Zutatenklar, Fundwert, Fangbuch, Fahrtenbuch: Karte beim Inhaber, bis dahin nichts in Store-Texten oder bei Apple ändern. | Inhaber (Regel), Projekt (Zahlen) | 11.12. |
