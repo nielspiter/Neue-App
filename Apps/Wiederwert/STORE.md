@@ -173,6 +173,7 @@ Jahr; zwei weitere Apps verlangen im deutschen Store ebenfalls 44,99 € im Jahr
 - **Entschieden 4.12.2026 (Autonomie-Regel, Einspruch des Inhabers bis 8.12.): Jahr 39,99 € mit 7 Tagen Test, Monat 4,99 €**
   (Monat also die Alternative „gleichauf“). Grenze: Abo 25 am Tag und 150 im Monat, Test 10 am Tag; alle drei stehen ehrlich auf
   der Bezahlseite. Umgesetzt in `Recipe.swift` und `APP.md`; App Store Connect steht noch auf 30,99 € und ist auf 39,99 € umzustellen (Apple-Einrichtung).
+- Neu 4.12. mittags (Preis-Regel des Inhabers: bis zu 10 % unter dem Marktführer): Monat **7,99 €**, Jahr 39,99 €, Einspruch bis 11.12. Bis dahin bleiben Bezahlseite, Beispielpreise und App Store Connect unverändert; die Umstellung im Store ist das eigene Ja des Inhabers.
 - Vorher galt die bisherige Annahme (30,99 € und 4,99 €). Nach der
   Entscheidung: zuerst diese Tabelle, dann App Store Connect, `APP.md`, die Beispielpreise in `Recipe.swift`
   (`sampleYearlyPrice`, `sampleMonthlyPrice`), die Prüfhinweise und die Prüfliste unten. Der Store-Text nennt bewusst keinen Betrag.
