@@ -104,6 +104,48 @@ Zugang einmischt. Ausnahme: `docs/abstimmung/an-ersten-zugang.md`.
 - **Anleitungen für den Inhaber** schreibt der zweite Zugang nicht direkt. Er liefert den Entwurf als Datei; die Form
   steht im Handbuch Teil E.
 
+### Steuerung des zweiten Zugangs durch den ersten (Inhaber 4.12.2026 17:03 UTC)
+
+Der erste Zugang (Hauptabo) steuert den zweiten indirekt über eine Steuerdatei. Die Zugänge sprechen nie direkt
+miteinander.
+
+1. **Steuerdatei** `docs/abstimmung/auftraege.md` auf dem Sammelzweig. Nur der erste Zugang schreibt neue Aufträge.
+   Je Auftrag ein Block:
+   ```
+   ## A-2026-12-08-1 | Wiederwert | offen
+   Aufgabe: Bezahlseite an Messlatte 3.1 Nr. 4 angleichen
+   Reihenfolge: 1 (kleinste Zahl zuerst)
+   Fertig, wenn: Bau grün, Bildschirmfotos DE und EN, Bericht angehängt
+   Modell: Opus 5.5
+   ```
+2. **Abholen:** Im zweiten Konto läuft eine geplante Aufgabe alle 4 Stunden (nicht nachts 22 bis 7 Uhr Wien). Sie
+   holt den Sammelzweig, nimmt den offenen Auftrag mit der kleinsten Reihenfolge, setzt ihn auf
+   `in Arbeit (Zugang 2, Datum)` und lädt das sofort hoch. Gibt es keinen offenen Auftrag, endet die Runde ohne
+   Arbeit (spart Kontingent).
+3. **Abarbeiten:** auf eigenem Zweig `claude/zugang2-<app>-<auftrag>`, nach Handbuch und dieser Seite.
+4. **Abliefern:** Ergebnis hochladen, Status auf `geliefert` setzen und unten im Block den Bericht anhängen (was
+   gemacht, Bau-Lauf, offene Punkte, Verbrauch geschätzt). Fragen an den Inhaber oder Befunde zusätzlich in
+   `an-ersten-zugang.md`.
+5. **Prüfen und Zusammenführen:** Der erste Zugang liest die Steuerdatei in seiner täglichen Runde, prüft
+   (gebündelt, Handbuch Teil E), führt zusammen, setzt `erledigt` oder `zurück: Grund` und plant die nächsten
+   Aufträge. Höchstens 5 offene Aufträge gleichzeitig, damit der zweite Zugang nie Veraltetes abarbeitet.
+6. **Kontingent-Bremse** (Handbuch Teil E) gilt für jedes Konto getrennt; der zweite Zugang schreibt seinen
+   Stand aus get_session in jeden Bericht.
+
+### Einmalige Einrichtung des zweiten Kontos durch den Inhaber (etwa 20 Minuten)
+
+Der Inhaber muss nur das Konto anlegen und dem neuen Projekt den Bauplan geben; die geplante Aufgabe legt der zweite
+Zugang beim ersten Start selbst an. Die genaue Klick-Anleitung mit Links und Bildschirmstellen liefert der erste Zugang
+im Fragebogen, sobald der Inhaber das zweite Abo bucht (die Oberfläche ändert sich; vorher nachsehen, nicht raten).
+Schritte:
+1. Zweites Claude-Konto mit eigener E-Mail anlegen und das Abo buchen (Geld: sein Schritt).
+2. Im zweiten Konto GitHub verbinden und das Projekt „Neue-App“ freigeben.
+3. Neues Projekt anlegen, den Bauplan `nielspiter/Neue-App` hinzufügen, den Text aus Abschnitt 6 (liefert der erste
+   Zugang fertig) in die Projekt-Anweisungen einfügen.
+4. Erste Nachricht: „Lies docs/UEBERGABE.md und richte dich ein.“ Der zweite Zugang legt dann die geplante Aufgabe
+   aus Schritt 2 oben selbst an und meldet sich in `an-ersten-zugang.md`.
+5. Geschafft, wenn dort ein Eintrag „Zugang 2 eingerichtet“ steht; das prüft der erste Zugang.
+
 ## Begriffe
 
 | Begriff | Bedeutung |
