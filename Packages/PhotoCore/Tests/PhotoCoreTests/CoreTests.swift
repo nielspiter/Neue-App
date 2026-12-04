@@ -832,3 +832,32 @@ final class SealedChainTests: XCTestCase {
         XCTAssertEqual(reopened.current(Trip.self), [0: Trip(km: 21)])
     }
 }
+
+final class ReportPDFTests: XCTestCase {
+    func testLongTableSpansPages() {
+        let rows = (1...120).map { ["\($0)", "Fahrt \($0)", "12,4 km"] }
+        let report = ReportPDF(title: "Bericht", blocks: [
+            .paragraph("Einleitung"),
+            .table(ReportTable(columns: [.init("Nr.", share: 0.5), .init("Zweck", share: 3), .init("Strecke", alignment: .right)], rows: rows)),
+        ], footerNote: "Test 1.0")
+        XCTAssertGreaterThan(report.pageCount, 1)
+        let data = report.data()
+        XCTAssertEqual(String(decoding: data.prefix(4), as: UTF8.self), "%PDF")
+    }
+
+    func testShortReportIsOnePage() {
+        XCTAssertEqual(ReportPDF(title: "Kurz", blocks: [.keyValues([("Name", "Wert")])]).pageCount, 1)
+    }
+
+    func testChangeLogListsCorrections() throws {
+        var chain = SealedChain()
+        try chain.append(Data("a".utf8))
+        try chain.correct(0, with: Data("b".utf8), reason: "Tippfehler")
+        let blocks = ReportPDF.changeLog(for: chain)
+        XCTAssertEqual(blocks.count, 3)
+        guard case .table(let table) = blocks[2] else { return XCTFail("Tabelle fehlt") }
+        XCTAssertEqual(table.rows.first?[2], "1")
+        XCTAssertEqual(table.rows.first?[3], "Tippfehler")
+        XCTAssertEqual(ReportPDF.changeLog(for: SealedChain()).count, 3)
+    }
+}
