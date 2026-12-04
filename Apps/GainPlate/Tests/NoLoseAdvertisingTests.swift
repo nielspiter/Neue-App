@@ -109,6 +109,36 @@ final class NoLoseAdvertisingTests: XCTestCase {
         }
     }
 
+    /// Prüfer 4.12.2026: Bei ausgeschaltetem Schalter nennen die immer sichtbaren Texte der Einstellungen und alle
+    /// Texte der Plan-Suche weder Definieren noch Abnehmen. Eingeschaltet bleiben die Fassungen mit Definieren.
+    func testSettingsAndSearchTextsHideDefineWhenSwitchIsOff() throws {
+        let hidden = try NSRegularExpression(pattern: "definier|defining|abnehm|\\blos(e|ing)\\b|weight\\s+loss",
+                                             options: [.caseInsensitive])
+        func hits(_ text: String) -> Int {
+            hidden.numberOfMatches(in: text, range: NSRange(text.startIndex..., in: text))
+        }
+        for language in ["de", "en"] {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: "Localizable", withExtension: "strings",
+                                                    subdirectory: nil, localization: language), language)
+            let strings = try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: String], language)
+            for key in LoseRules.defineMentioningKeys {
+                XCTAssertEqual(LoseRules.visibleKey(key, released: true), key)
+                let offKey = LoseRules.visibleKey(key, released: false)
+                XCTAssertNotEqual(offKey, key)
+                let value = try XCTUnwrap(strings[offKey], "\(language): \(offKey)")
+                XCTAssertEqual(hits(value), 0, "\(language): \(offKey)")
+            }
+            var searched = 0
+            for (key, value) in strings where key.hasPrefix("plan3.idx.") || key.hasPrefix("own4.idx.") {
+                searched += 1
+                XCTAssertEqual(hits(value), 0, "\(language): \(key)")
+            }
+            XCTAssertGreaterThan(searched, 10, language)
+        }
+        // Andere Schlüssel bleiben unverändert.
+        XCTAssertEqual(LoseRules.visibleKey("dec5.floor.title", released: false), "dec5.floor.title")
+    }
+
     /// Widget-Texte (alle Werte), Deutsch und English. Die Dateien liegen unter `Widget/<Sprache>.lproj` neben `Tests`.
     func testWidgetTextsHaveNoLoseWords() throws {
         let appFolder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()

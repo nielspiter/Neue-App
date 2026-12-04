@@ -109,6 +109,12 @@ enum LoseRules {
     /// Aus (Inhaber 4.12.2026 11:48 UTC im Fragebogen): Abnehmen bleibt aus, bis jemand vom Fach es angesehen hat;
     /// Start mit Aufbauen, Halten, Körperumbau. Regeln und Ansichten bleiben gebaut und getestet.
     static let released = false
+    /// Texte, die Definieren nennen und auch bei ausgeschaltetem Schalter sichtbar sind (Prüfer 4.12.2026).
+    /// Ist der Schalter aus, zeigt die App die Fassung `<Schlüssel>.off` ohne Definieren.
+    static let defineMentioningKeys = ["dec5.ahead.d", "dec5.ahead.inactive", "dec5.floor.d"]
+    static func visibleKey(_ key: String, released: Bool = offered) -> String {
+        released || !defineMentioningKeys.contains(key) ? key : key + ".off"
+    }
     static let minBMI = 18.5
     /// Beginnen erst ab diesem BMI (Prüfer 3.12.2026, Auflage 4); darunter wird Halten angeboten.
     static let startMinBMI = 20.0

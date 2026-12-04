@@ -2936,12 +2936,15 @@
 "dec5.ahead.title" = "Think ahead to your goal";
 "dec5.ahead.toggle" = "Think ahead to your goal";
 "dec5.ahead.d" = "Off by default. When you gain, your energy use rises with your weight. When on: if the weekly check suggests more, it already plans this rise for the next four weeks, usually 10 to 40 kcal. You see this part in the suggestion. Never while maintaining or defining.";
+"dec5.ahead.d.off" = "Off by default. When you gain, your energy use rises with your weight. When on: if the weekly check suggests more, it already plans this rise for the next four weeks, usually 10 to 40 kcal. You see this part in the suggestion. Never while maintaining.";
 "dec5.ahead.now" = "At your pace, that's about %@ kcal more in a suggestion to raise.";
 "dec5.ahead.inactive" = "No effect right now: while maintaining or defining, GainPlate does not think ahead.";
+"dec5.ahead.inactive.off" = "No effect right now: while maintaining, GainPlate does not think ahead.";
 "dec5.weekly.ahead" = "Included: %@ kcal planned ahead for the next four weeks.";
 "dec5.floor.title" = "Lower limit";
 "dec5.floor.purpose" = "What for: your target never goes below this limit, whatever a suggestion says.";
 "dec5.floor.d" = "The lower limit is always on. You only choose how much distance it keeps from your resting energy use. Applies to the weekly check, \"Goal and pace\" and defining.";
+"dec5.floor.d.off" = "The lower limit is always on. You only choose how much distance it keeps from your resting energy use. Applies to the weekly check and \"Goal and pace\".";
 "dec5.floor.standard" = "Standard";
 "dec5.floor.standard.d" = "Never below 1.2 × your resting energy use.";
 "dec5.floor.higher" = "Higher";
