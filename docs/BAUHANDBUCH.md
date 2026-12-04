@@ -79,7 +79,10 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
   für die Auswahl benutzt (Gegenprüfung `docs/qualitaet/gegenlesen/branchenreport-methode-1.md`, 3.12.).
 - **fest** Für die eigene App rückwärts rechnen: Wie viele Zahler braucht das Umsatzziel beim geplanten Preis, wie
   viele Neukunden im Monat bei erwarteter Kündigung?
-- **Fallen:** Gratis-Angebot übersehen, das fast alles abdeckt (Jagd-Karte: Waidly, 4.12.). Regel des Inhabers
+- **Fallen:** Gratis-Angebot übersehen, das fast alles abdeckt (Jagd-Karte: Waidly, 4.12.). Auch große Plattformen
+  bauen die Kernleistung gratis ein: Kleinanzeigen hat eine eigene Gratis-KI angekündigt (Foto zu Wert, Preis und
+  Inserat; `docs/branche/wiederwert-marktrunde-2026-12.md`). Die Alleinstellung muss dann im Drumherum liegen
+  (mehrere Plattformen zugleich, Stapel, Einnahmen). Regel des Inhabers
   verletzt, ohne es zu merken (Getrennte Eltern: Teilen geht nicht mit „nur lokal“).
 - **Art N:** zusätzlich prüfen, ob Fachregeln oder Pflichten gelten (Fahrtenbuch: Finanzamt).
 
@@ -113,12 +116,22 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
 
 - **fest** Wer nicht zahlt, verursacht nach dem Test keine KI-Kosten. Gratis bleibt nur, was nichts kostet.
 - **fest** Tagesgrenze so, dass auch ein Vielnutzer im Jahresabo kein Minus macht: Kosten je Auswertung mal Grenze mal
-  30 gegen den Netto-Erlös des Jahresabos je Monat (GainPlate: Test 5, Abo 8 Fotos am Tag).
+  30 gegen den Netto-Erlös des Jahresabos je Monat (GainPlate: Test 5, Abo 8 Fotos am Tag). Netto-Erlös heißt: Preis
+  ohne Umsatzsteuer und ohne Apples Anteil. Beispiel Jahresabo 44,99 €: etwa 32 € bei 15 % Apple-Anteil, etwa 26,50 €
+  bei 30 % (Rechnung Fahrtenbuch, 4.12.). Gerechnet wird mit 30 %, solange das Programm für kleine Anbieter nicht
+  bestätigt ist.
 - **fest** Wege ohne KI (Strichcode, Suche, Verlauf, eintippen) sind der größte Kostenhebel und der schnellste Weg für
   den Nutzer. Jede App braucht ihre Entsprechung.
 - **fest** Ein Weg ohne KI, in dem der Nutzer tippt, braucht zwei Dinge: Der Entwurf bleibt beim Wegwischen erhalten,
   und ein Doppeltipp löst nichts doppelt aus. Sonst fallen Sperrpunkte 6 und 8 des Design-Leitfadens durch
   (Zutatenklar, „Zutaten eintippen“, 0b40b9ca).
+- **fest** Preis-Apps (Wiederverkauf, Fundstücke, Karten): grobe Spanne als „Orientierung“ plus Link zu echten
+  verkauften Artikeln, den Einzelpreis setzt der Nutzer selbst, und nur selbst gesetzte Preise zählen in Summen
+  (Inhaber 29.11., Messlatte Nr. 38; Wiederwert `Selling.swift`). Bewusst anders als bei Kalorien („eine Zahl mit
+  ca.“): Beim Preis entscheidet der Nutzer.
+- **vorläufig** Art N ohne starke Foto-KI: Ein kleiner Foto-Aufruf (Fahrtenbuch: Tacho) hält die Tagesgrenze klein.
+  Annahme höchstens 0,64 Cent je Foto aus `gainplate/kosten-je-foto.md`, am Tacho-Rezept noch nicht gemessen;
+  Vorschlag 2 Fotos am Tag im Abo, 1 im Test (Fahrtenbuch, 4.12.).
 - **vorläufig** Preis etwa 10 % unter dem wichtigsten Mitbewerber, Test 7 oder 14 Tage (`docs/PREISE.md`).
 - **Abnahme:** Preis und Grenze bestätigt der Inhaber im Durchlauf.
 - **Art N:** prüfen, ob ein Abo überhaupt passt (Einmalkauf, Saison, Paket).
@@ -140,6 +153,22 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
 - **fest** Gleichbleibender Teil der KI-Anweisung wortgleich nach vorne, Wechselndes hinter das Bild (Zwischenspeicher).
 - **fest** Jede Aktion nennt ihr Ziel, bestätigt mit dem konkreten Ergebnis und bietet den nächsten Schritt an.
 - **fest** Schutz nach Wirkung, nicht nach Namen. Schutz-Ansichten filtern auch Vorschau, Widget, Export, Sicherung.
+- **fest** Was im Ergebnis nie fehlen darf, erzwingt der Code nach der KI, nicht nur die KI-Anweisung. Wiederwert:
+  Artikelart immer im Titel und fester Echtheits-Hinweis bei oft gefälschten Marken haben beide Sperrfehler der
+  verdeckten Freigabeläufe 1 und 2 behoben (`proxy/src/recipes/resale.ts`, 67 Tests).
+- **fest** Eine bezahlte Auswertung geht nie verloren: Schließen fragt „ablegen oder verwerfen“, der Wechsel in den
+  Hintergrund legt von selbst ab, danach gibt es „Rückgängig“ (Wiederwert `ResultFlow.swift`).
+- **fest** Abläufe mit mehreren Teilen („ein Teil pro Foto“): fester Knopf legt ab, jeder Stand trägt Wort und Symbol,
+  ein offener Stand bleibt offen, bis der Nutzer ihn bestätigt (Messlatte Nr. 37, Bildfolgen 10 bis 15 auf e4wcma).
+- **fest** Foto-Lauf erst nach grüner Bau-Prüfung als eigener Commit, mit gezielter Auswahl „[fotos:xy]“. Danach
+  prüfen, dass der Job „Fotos“ wirklich lief und ein Commit „Bildschirmfotos aktualisiert“ kam; der Lauf kann grün
+  sein, ohne ein Bild gemacht zu haben (55f52c75, 7aaccb13; behoben hebc7k 7a0f1e1f).
+- **fest** Bauen mit mehreren Helfern: jeder in eigener Arbeitskopie, aus dem Repo-Ordner gestartet, Commit ohne Push,
+  einer mischt zusammen. In gemeinsamen Dateien (Texte, Bildliste, Daten-Seite) bekommt jedes Paket einen eigenen
+  markierten Block; Konflikte lösen mit „beide Seiten behalten“. Neun Pakete liefen so in etwa 1,5 Tagen.
+- **fest** Schalter „erst nach Abgleich“ oder „geprüfte Quelle“ schaltet nie der Bau-Strang selbst ein, sondern erst,
+  wenn die Bedingung des Prüfers erfüllt ist (dc2185c1 an, 5509f045 wieder aus).
+- **fest** Sichtbarer App-Name per Befehl tauschbar halten (Vorlage `Apps/GainPlate/tools/anzeigename.py`).
 - **Fallen:** Name eines Geheimnisses in einer Anleitung weicht vom Namen im Ablauf ab (4.12.: `GEMINI_API_KEY` statt
   `GOOGLE_API_KEY`). Vor jeder Anleitung gegen die Workflow-Datei prüfen.
 - **Fallen:** Der Schalter für Bildschirmfotos in der Commit-Nachricht filtert nach dem Anfang des Bild-Namens, nicht
@@ -147,6 +176,16 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
   verloren (Zutatenklar, 676da739). Ein Bau wird nur mit einer echten Änderung angestoßen; Leer-Commits und das
   Starten von Hand lehnt die Sicherheitsprüfung ab (3.12.). In Swift gilt bei `case ",", ";" where x:` das `where` nur
   für das letzte Muster.
+- **Fallen:** Mac-Rechner. GitHub bricht wartende Mac-Jobs nach 15 Minuten ab, wenn alle Plätze belegt sind (Lauf
+  47189759259; kostete vier Foto-Runden zu je 15 bis 27 Minuten, der Neustart fehlgeschlagener Jobs eine Stunde).
+  Workflow-Dateien kommen immer vom gestarteten Zweig: vor jedem Lauf hebc7k einmischen, sonst fehlt der Vorrang für
+  die Haupt-App (3.12. abends). Nie von Hand über „workflow_dispatch“ bauen, das baut alle Apps; ein Push baut nur
+  Geändertes. Ein Push während der eigenen Prüfung bricht sie ab; Text-Stände bündeln und mit `[skip ci]` schicken.
+  Ein „[fotos]“-Commit mit nur Text-Änderungen startet keine Fotos.
+- **Fallen:** Ein einzelnes leeres Bildschirmfoto erst gezielt wiederholen, nicht den Code umbauen (59d5793b). Bei
+  einem roten Test erst prüfen, ob die Erwartung stimmt: Ein Helfer schrieb einen falschen Test, der Code war richtig
+  (277e07b1, behoben ffe246a1). Plausibilitäts-Grenzen aus echten Daten ableiten, nicht schätzen (Schmalz hat 902 kcal
+  je 100 g, die Grenze 900 machte ca8dac94 rot).
 - **Art U:** Bausteine der Träger-App wiederverwenden; was zwei Apps brauchen, gehört in den Kern.
 - **Art N, Schritt 5a Kern erweitern:** neue Bausteine (Standort, Karte, Teilen) so in den Kern, dass spätere Apps sie
   mitnutzen. Vorher beim Kern-Strang anmelden.
@@ -160,6 +199,11 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
   (`docs/qualitaet/zutatenklar-leitfaden-30-fragen.md`, Zweig 0mjr95; 91 Stellen mit `theme.font`).
 - **fest** Akzent- und Stufenfarben als Text je Ansicht (hell, dunkel) getrennt wählen; `onAccent` im Dunkeln dunkel,
   wenn der Akzent dort hell ist (Zutatenklar vorher etwa 2,7:1 und 2,9:1).
+- **fest** Kontrast messen statt schätzen, Schwelle 4,5:1. Auf heller Karte fallen durch: Systemgrau 3,3 bis 3,4:1,
+  Grün 2,2:1, Rot 3,6:1, Weiß auf aufgehelltem Akzent 3,1:1. Eigene Textfarben lösen es
+  (`docs/qualitaet/wiederwert-kontrast.py`, 84765a74). Vermutlich ist jede App betroffen.
+- **fest** Bei den größten Schriften Zahlen-Kacheln untereinander setzen; nebeneinander trennen sie Wörter mitten im
+  Wort (Wiederwert c61c83a2).
 - **fest** Ruhig, Systemschrift, Farbe nur mit Bedeutung. Mittelweg aus drei bis fünf Vorbildern, nichts wirkt kopiert.
 - **fest** Abgenommen wird an lückenlosen Bildfolgen echter Aufgaben mit demselben Datenbestand, nicht an einer
   Navigationskarte auf Papier.
@@ -191,7 +235,8 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
 - **fest** Die Datenschutzseite wird vor jedem Einreichen Satz für Satz gegen den Code geprüft, mit Datei und Zeile vom
   Bau-Strang (4.12.: Seite sagte „schreibt nichts in Health“, die App schrieb längst).
 - **fest** Bildschirmfotos erst nach der endgültigen Namenswahl. Namen vor der Wahl im Store und auf Verwechslung
-  prüfen (3.12.: Nutriscope verworfen).
+  prüfen (3.12.: Nutriscope verworfen; eine Websuche plus Store-Seite fand zwei Apps gleicher Art und die Nähe zur
+  Marke Nutri-Score, Dauer etwa 5 Minuten).
 - **offen** Angaben des Anbieters (Anschrift, Kontakt), EU-Händlerstatus: einmal für alle Apps durch den Inhaber.
 
 ### Schritt 10: Test am iPhone
@@ -221,6 +266,11 @@ Jede Zeile: was verglichen wurde, was sich durchgesetzt hat, Quelle. Neue Zeilen
 
 | Datum | Vergleich | Ergebnis | Gilt für | Quelle | Stand |
 |---|---|---|---|---|---|
+| 2026-12-04 | Neun Bau-Pakete nacheinander gegen 3 bis 5 Helfer gleichzeitig | gleichzeitig: etwa 1,5 Tage statt geplanter 10,5 Arbeitstage; je Paket 1 bis 3 Stunden Bau plus 20 bis 40 Minuten Zusammenmischen und Prüfung | alle | GainPlate-Strang, Pakete P1 bis P9, 3.12. | fest |
+| 2026-12-04 | Pflicht-Angaben nur über die KI-Anweisung gegen Sicherheitsnetz im Code danach | Sicherheitsnetz im Code: beide Sperrfehler der verdeckten Läufe 1 und 2 behoben | alle Foto-Apps | Wiederwert `proxy/src/recipes/resale.ts`, 67 Tests | fest |
+| 2026-12-04 | Dateien aus Linux-Läufen: gesperrter Download gegen Ausgabe im Protokoll | gepackt und als Text zwischen BEGIN- und END-Zeilen ins Protokoll, von dort auslesen (465 Lebensmittel, 63 Zutaten, 40 Vorschläge) | alle Stränge ohne Download-Zugriff | Lauf 47184051124, `tools/usda-basic-foods.workflow.yml.example` | fest |
+| 2026-12-04 | Gemessene Laufzeiten | Bau mit Tests 4 bis 18 Minuten (meist 12 bis 16); Bildschirmfotos gezielt 15 bis 17, voller Satz 16 bis 27 Minuten | Zeitplanung jeder App | Läufe rszyxa 2. bis 4.12. | fest |
+| 2026-12-04 | Systemfarben als Text gegen eigene Textfarben | eigene Textfarben; Systemgrau, Grün und Rot liegen auf heller Karte unter 4,5:1 | alle | `docs/qualitaet/wiederwert-kontrast.py`, 84765a74 | fest |
 | 2026-12-04 | Durchlauf mit Listen gegen Karten mit allem in der Karte | Karten mit Kurzgrund, Link, Klick-Anleitung, Erledigungen im selben Durchlauf, Geld ohne Vorauswahl | alle | Vorgabe des Inhabers 4.12. | fest |
 | 2026-12-03 | Nährwerte von Agenten getippt gegen erzeugt aus amtlicher Datenbank | erzeugt aus USDA mit Kennnummer je Zeile; getippte Werte wichen bei 10 von 28 Einträgen um mehr als 10 % ab | alle Apps mit Zahlentabellen | `/mnt/project-files/gainplate/quellen-pruefung-zahlen.md`, Bau-Strang 3.12. | fest |
 | 2026-12-03 | Auswahl neuer Apps nach Dollar-Prognose gegen Ranglisten mit Stresstest | Ranglisten mit Stresstest; Prognosen nicht für die Auswahl | Schritt 1 | `docs/qualitaet/gegenlesen/branchenreport-methode-1.md` | fest |
@@ -263,6 +313,7 @@ Projekts (Schätzung); gemessene Zeiten werden hier nachgetragen, sobald drei Ap
 
 | Datum | Anlass | Änderung |
 |---|---|---|
+| 2026-12-04 | Meldungen Wiederwert, GainPlate, Fahrtenbuch | Schritte 1, 4, 5, 6, 9: Netto-Erlös klargestellt, Preis als Orientierung, Sicherheitsnetz im Code, Auswertung geht nie verloren, Kontrast-Zahlen, Fallen bei Mac-Rechnern, Fotos und Helfern; fünf neue Zeilen im Register |
 | 2026-12-04 | Meldung Zutatenklar | Schritte 4, 5, 6: Weg ohne KI, „Herkunft unbekannt“, Rezept-Voreinstellungen fürs Design, drei Fallen |
 | 2026-12-04 | Dauer-Vorgabe des Inhabers | Fassung 0.2: Eintragsregel, App-Arten, Schritte im Detail, Register der Befunde |
 | 2026-12-04 | GainPlate im Bau | Fassung 0.1 aus `docs/LEHREN.md`, `docs/SCHLEIFE.md` und dem Portfolio-Plan |
