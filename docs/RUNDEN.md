@@ -675,3 +675,12 @@ Anlass: Inhaber am 3.12. 19:50 UTC: viel mehr Apps viel schneller, um das Gesch�
 - Offen aus den Karten: Vorschlag „welche KI für welche App“ mit Astra; Vergleich Einzelgewerbe gegen UG; bequemer
   Rückmelde-Weg für Testpersonen.
 
+### 4.12.2026 12:20 UTC: Durchlauf 6 abgegeben (11:57 UTC), Durchlauf 7 gestellt
+
+- Abgabe vollständig gelesen (abgaben/runde-6 plus 29 Unterhaltungen in den Karten). Erledigt: Google-Schlüssel, Small
+  Business Program. Neu von ihm: Preis-Regel (bis zu 10 % unter dem Marktführer), KI-Kosten höchstens 5 bis 7 % der
+  Einnahmen, Rechtstexte nur Standard, Videos über Google, Testen erst mit Bekannten, Neigung zur UG.
+- Astra Lauf 35 (Preise, `frage-preise-1.md`) und Lauf 36 (vier neue Karten, `frage-durchlauf-7.md`).
+- Durchlauf 7 (Datenstand 43, 26 Karten): 6 nur er, 12 Mithelfen (KI je App, Test-Weg, 4 Preise mit abweichender
+  Astra-Stimme, GitHub für Studierende, Filmen), 8 entschieden. Kopie `/mnt/project-files/entscheidungen/bogen-runde-7.json`.
+
