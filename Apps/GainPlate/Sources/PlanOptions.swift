@@ -29,6 +29,11 @@ enum TrainingExperience: String, CaseIterable, Identifiable {
     }
 
     /// Bisheriger Standard (ohne Frage): 1,8 g Eiweiß je kg, keine Änderung an Überschuss und Tempo.
+    /// Quelle für 1,8 g/kg (Messlatte Nr. 38, `NumberSources`): Mitte der Spanne 1,4–2,0 g/kg/Tag in Jäger R, Kerksick CM,
+    /// Campbell BI et al. ISSN Position Stand: protein and exercise. J Int Soc Sports Nutr. 2017;14:20.
+    /// doi:10.1186/s12970-017-0177-8 (PMC5477153), Position 2: „1.4–2.0 g protein/kg body weight/day“. Knapp über dem
+    /// Knickpunkt 1,62 g/kg/Tag (95-%-KI 1,03–2,20) in Morton RW et al. Br J Sports Med. 2018;52(6):376–384.
+    /// doi:10.1136/bjsports-2017-097608 (PMC5867436).
     static let baseline = Effect(proteinPerKg: 1.8, surplusDelta: 0, paceDelta: 0)
 
     static func effect(_ experience: TrainingExperience?, goal: GainPlan.Goal) -> Effect {
@@ -37,10 +42,24 @@ enum TrainingExperience: String, CaseIterable, Identifiable {
         guard let experience else { return baseline }
         switch experience {
         case .noLifting:
+            // 1,6 g/kg (Messlatte Nr. 38): unterer Teil der Spanne 1,4–2,0 g/kg/Tag (Jäger et al. 2017, oben) und nicht
+            // über dem, was die EFSA für Erwachsene als sicher einstuft: EFSA NDA Panel. Scientific Opinion on Dietary
+            // Reference Values for protein. EFSA Journal 2012;10(2):2557. doi:10.2903/j.efsa.2012.2557, PRI 0,83 g/kg/Tag,
+            // „In adults an intake of twice the PRI is considered safe.“ (2 × 0,83 ≈ 1,66). Ohne Krafttraining fehlt der
+            // Reiz, für den die höheren Werte gelten; darum die vorsichtigere Stufe.
             return Effect(proteinPerKg: 1.6, surplusDelta: 0, paceDelta: 0)
         case .beginner:
+            // +50 kcal und +0,05 kg/Woche (Messlatte Nr. 38): Richtung aus Iraki J, Fitschen P, Espinar S, Helms E.
+            // Nutrition Recommendations for Bodybuilders in the Off-Season: A Narrative Review. Sports (Basel).
+            // 2019;7(7):154. doi:10.3390/sports7070154 (PMC6680710): Einsteiger/Fortgeschrittene ~10–20 % über dem Erhalt
+            // und ~0,25–0,5 % Körpergewicht je Woche, Erfahrene ~5–10 %. Die Größe der Schritte ist eine eigene
+            // Festlegung: bewusst klein (zusammen mit −75 kcal 125 kcal Abstand, bei 2.500 kcal Erhalt der kleinste
+            // Unterschied dort), damit der Plan nur leicht verschoben wird.
             return Effect(proteinPerKg: 1.8, surplusDelta: builds ? 50 : 0, paceDelta: builds ? 0.05 : 0)
         case .experienced:
+            // −75 kcal und −0,05 kg/Woche (Messlatte Nr. 38): Iraki et al. 2019 (siehe `.beginner`): „Advanced
+            // bodybuilders should be more conservative with the caloric surplus and weekly weight gain.“ Größe: eigene
+            // Festlegung, vorsichtig klein (siehe `.beginner`).
             // 2,0 g/kg: oberes Ende der Spanne 1,4–2,0 g/kg/Tag in Jäger R, Kerksick CM, Campbell BI et al. International
             // Society of Sports Nutrition Position Stand: protein and exercise. J Int Soc Sports Nutr. 2017;14:20.
             // doi:10.1186/s12970-017-0177-8 (PMC5477153), Position 2. Liegt im 95-%-Konfidenzintervall 1,03–2,20

@@ -96,10 +96,10 @@ enum LoseRules {
         #endif
         return released
     }
-    /// Freigabe für alle. Der einzige Schalter für Abnehmen (Prüfer-Auflage e): `false` dreht alles zurück.
-    /// Seit 4.12.2026 an für Bau und Test (Inhaber 4.12. 10:59/11:01 UTC, Prüfer 4.12. 11:03 UTC): wählbar, nicht beworben,
-    /// ab 18. Vor dem Einreichen braucht es das ausdrückliche Ja des Inhabers (Fragebogen, Durchlauf 6).
-    static let released = true
+    /// Freigabe für alle. Der einzige Schalter für Abnehmen (Prüfer-Auflage e): `true` schaltet es ein.
+    /// Aus (Inhaber 4.12.2026 11:48 UTC im Fragebogen): Abnehmen bleibt aus, bis jemand vom Fach es angesehen hat;
+    /// Start mit Aufbauen, Halten, Körperumbau. Regeln und Ansichten bleiben gebaut und getestet.
+    static let released = false
     static let minBMI = 18.5
     /// Beginnen erst ab diesem BMI (Prüfer 3.12.2026, Auflage 4); darunter wird Halten angeboten.
     static let startMinBMI = 20.0
@@ -158,6 +158,7 @@ enum LoseRules {
         let bmi: Double = GainPlan.bmi(weight: trendKg, heightCm: plan.heightCm)
         if endReason(plan, trendKg: trendKg) != nil {
             var p: GainPlan = GoalModes.endLosing(plan, now: now)
+            // BMI 17,5 = `EffectProtection.protectionBelowBMI` (Quelle dort, Messlatte Nr. 38: ICD-10 F50.0).
             if bmi < 17.5 { p.lowBMI = true }
             return p
         }

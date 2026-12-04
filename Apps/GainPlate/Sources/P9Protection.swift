@@ -20,6 +20,15 @@ enum EffectProtection {
     /// So viele Tage muss der Gewichtstrend mindestens umfassen, bevor gebremst wird.
     static let brakeMinDays = 14.0
     /// Unter diesem BMI kommt der Schutzfall dazu (wie beim Abnehmen, `LoseRules.adjusted`).
+    /// Quelle (Messlatte Nr. 38, `NumberSources.bmi`): Gewichtskriterium für Anorexia nervosa (F50.0) in WHO, The ICD-10
+    /// Classification of Mental and Behavioural Disorders: Diagnostic criteria for research (1993),
+    /// https://www.who.int/publications/i/item/9241544554 — „Quetelet's body-mass index is 17.5 or less“ (gelesen in
+    /// NICE CG9, 2004, https://www.ncbi.nlm.nih.gov/books/NBK49317, und Uher R, Rutter M. World Psychiatry.
+    /// 2012;11(2):80–92, doi:10.1016/j.wpsyc.2012.05.005). Untergewicht nach WHO beginnt schon unter 18,5
+    /// (https://www.who.int/data/nutrition/nlis/info/malnutrition-in-women, „BMI <18.5: underweight“); diese Grenze gilt
+    /// hier für Zielgewichte (`TargetWeightGuard`, `LoseRules.minBMI`), Ende des Definierens und die Bremse.
+    /// Hinweis für den Prüfer: ICD-11 nennt für Anorexia nervosa meist BMI < 18,5 (Claudino AM et al. BMC Med.
+    /// 2019;17:93, doi:10.1186/s12916-019-1327-4). Wert bewusst nicht geändert; Entscheidung beim Prüfer.
     static let protectionBelowBMI = 17.5
 
     /// Tagesziel liegt unter dem Verbrauch.
