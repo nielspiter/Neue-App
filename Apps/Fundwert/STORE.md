@@ -74,7 +74,8 @@ GUT ZU WISSEN
 • Fundwert ist unabhängig und nicht mit eBay, Google oder einem Auktionshaus verbunden.
 
 PREMIUM
-• Ohne Abo: 3 Einschätzungen gratis, ohne Testzeit und ohne Ablaufdatum. Sammlung, Merkmal-Checkliste, Bestandsliste und Sicherung bleiben immer gratis.
+• Ohne Abo: 3 Einschätzungen gratis, ohne Testzeit und ohne Ablaufdatum. Sammlung, Merkmal-Checkliste, Bestandsliste, Leitfäden und Sicherung bleiben immer gratis.
+• Mit Abo bis zu 10 Einschätzungen am Tag und 100 im Monat, Fragen zum Stück eingeschlossen. Gezählt werden nur gelungene Auswertungen.
 • Zwei Preise: jährlich (für neue Abonnenten mit 7 Tagen gratis) oder monatlich. Kein Wochenabo. Den Preis in deinem Land und den Tag der ersten Abbuchung siehst du vor dem Kauf in der App.
 • Das Abo verlängert sich automatisch, wenn du es nicht mindestens 24 Stunden vor Ablauf kündigst. Kündigen: iPhone-Einstellungen, dein Name, Abonnements. Die Zahlung läuft über dein Apple-Konto.
 • Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -126,7 +127,8 @@ GOOD TO KNOW
 • Fundwert is independent and not affiliated with eBay, Google or any auction house.
 
 PREMIUM
-• Without a subscription: 3 appraisals free, no trial period, no expiry. Collection, checklist, inventory and backup always stay free.
+• Without a subscription: 3 appraisals free, no trial period, no expiry. Collection, checklist, inventory, guides and backup always stay free.
+• With a subscription up to 10 appraisals a day and 100 a month, questions about a piece included. Only successful analyses count.
 • Two prices: yearly (with a 7-day free trial for new subscribers) or monthly. No weekly plan. The app shows the price for your country and the date of the first charge before you buy.
 • The subscription renews automatically unless you cancel at least 24 hours before the end of the period. Cancel: iPhone Settings, your name, Subscriptions. Payment is charged to your Apple account.
 • Terms of use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -153,8 +155,11 @@ PREMIUM
 ## Offene Punkte (vor dem Einreichen)
 
 - Preis: `APP.md` nennt den Vorschlag 34,99 € im Jahr und 7,99 € im Monat; Entscheidung des Inhabers im Fragebogen, dann App Store Connect.
-- Bezahlseite sagt „Unbegrenzt einschätzen“. Das stimmt heute (keine Tagesgrenze), ist aber teuer im Grenzfall. Vorschlag: faire Grenze
-  wie bei Wiederwert und GainPlate, dann hier und auf der Bezahlseite nennen. Frage geht in den Fragebogen.
+- Faire Grenze (4.12. gebaut, `Sources/FairUse.swift`, Bauhandbuch Schritt 4): mit Abo 10 am Tag und 100 im Monat, vorläufig bis
+  zur Bestätigung des Inhabers. Rechnung: etwa 1 Cent je Auswertung mit bis zu vier Fotos (Annahme nach Wiederwert, dort 0,57 Cent
+  bei einem Foto) mal 100 = etwa 1 € im Monat gegen etwa 2,08 € Netto-Erlös je Monat beim Jahresvorschlag 34,99 € (nach 19 % USt.
+  und 15 % Apple). Kosten je Auswertung vor dem Einreichen ablesen, nicht schätzen. Bezahlseite sagt jetzt „Mehr Stücke einschätzen“
+  statt „Unbegrenzt“.
 - Regale, Suche, PDF, Tabelle, Leitfäden und „Ähnliche Bilder“: erst nach grünem Bau und Bildschirmfotos bewerben.
 - Name und Anschrift auf der Datenschutzseite (Schritt des Inhabers).
 - Echte Testfotos mit bekanntem Wert und ein Lauf mit der echten KI stehen aus (nur mit Ja des Inhabers).

@@ -231,8 +231,8 @@
 "dossier.notes" = "Notizen";
 "dossier.estimate" = "Grobe Schätzung nach Fotos: %@";
 "dossier.footer" = "Erstellt mit Fundwert. Einschätzung nach Foto, keine Echtheitsprüfung, bitte am Original prüfen.";
-"paywall.headline" = "Unbegrenzt einschätzen";
-"paywall.sub" = "Begrenzt ist nur die Zahl der Einschätzungen. Sammlung, Merkmal-Checkliste, Bestandsliste und Sicherung bleiben immer gratis.";
+"paywall.headline" = "Mehr Stücke einschätzen";
+"paywall.sub" = "Mit Abo bis zu 10 Einschätzungen am Tag und 100 im Monat, Fragen zum Stück eingeschlossen. Sammlung, Merkmal-Checkliste, Bestandsliste, Leitfäden und Sicherung bleiben immer gratis.";
 "paywall.b.scans" = "Einschätzungen von Antiquitäten, Kunst und Möbeln, auch am Flohmarkt";
 "paywall.b.checklist" = "Merkmal-Checkliste mit Belegfotos";
 "paywall.b.flea" = "Flohmarkt-Modus mit Handelsvorschlag";
@@ -852,6 +852,11 @@
 "search.prompt" = "Stück, Material oder Notiz suchen";
 "search.none" = "Nichts gefunden für „%@“.";
 "similar.button" = "Ähnliche Bilder suchen";
+"paywall.premium.fair" = "%d am Tag";
+"fair.title" = "Für heute genug geschätzt";
+"fair.ok" = "OK";
+"fair.reached.day" = "Mit Abo sind %d Einschätzungen am Tag möglich, und die sind für heute erreicht. Morgen geht es weiter. Sammlung, Leitfäden und alles ohne KI kannst du weiter nutzen.";
+"fair.reached.month" = "Mit Abo sind %d Einschätzungen im Monat möglich, und die sind für diesen Monat erreicht. Am Monatsersten geht es weiter. Sammlung, Leitfäden und alles ohne KI kannst du weiter nutzen.";
 "verdict.worth" = "Lohnt sich";
 "verdict.worth.d" = "Der Preis liegt im Rahmen, und am Foto spricht alles für ein echtes Stück: Marke gut erkennbar, Nachbau-Risiko gering.";
 "verdict.worthIfGenuine" = "Lohnt sich, wenn echt";

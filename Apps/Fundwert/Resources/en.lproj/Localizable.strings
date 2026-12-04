@@ -231,8 +231,8 @@
 "dossier.notes" = "Notes";
 "dossier.estimate" = "Rough estimate from photos: %@";
 "dossier.footer" = "Made with Fundwert. Assessment from photos, no authenticity check, please examine the original.";
-"paywall.headline" = "Unlimited assessments";
-"paywall.sub" = "Only the number of assessments is limited. Collection, details checklist, inventory and backup always stay free.";
+"paywall.headline" = "Assess more pieces";
+"paywall.sub" = "With a subscription up to 10 assessments a day and 100 a month, questions about a piece included. Collection, details checklist, inventory, guides and backup always stay free.";
 "paywall.b.scans" = "Assessments of antiques, art and furniture, also at the flea market";
 "paywall.b.checklist" = "Details checklist with evidence photos";
 "paywall.b.flea" = "Flea market mode with haggling tip";
@@ -852,6 +852,11 @@
 "search.prompt" = "Search object, material or note";
 "search.none" = "Nothing found for “%@”.";
 "similar.button" = "Search similar images";
+"paywall.premium.fair" = "%d a day";
+"fair.title" = "Enough assessments for today";
+"fair.ok" = "OK";
+"fair.reached.day" = "With a subscription you can make %d assessments a day, and today's are used up. You can continue tomorrow. Collection, guides and everything without AI keep working.";
+"fair.reached.month" = "With a subscription you can make %d assessments a month, and this month's are used up. You can continue on the first of next month. Collection, guides and everything without AI keep working.";
 "verdict.worth" = "Worth it";
 "verdict.worth.d" = "The price is fair and everything in the photo points to a genuine piece: mark clearly visible, low reproduction risk.";
 "verdict.worthIfGenuine" = "Worth it if genuine";

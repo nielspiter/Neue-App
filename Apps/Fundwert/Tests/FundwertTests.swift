@@ -459,4 +459,22 @@ final class FundwertTests: XCTestCase {
             }
         }
     }
+
+    /// Faire Grenze im Abo: Tag und Monat zählen getrennt, ein neuer Tag beginnt bei null.
+    func testFairUseCountsDayAndMonth() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "fundwert.fair.test"))
+        defaults.removePersistentDomain(forName: "fundwert.fair.test")
+        let calendar = Calendar.current
+        let day1 = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 3, hour: 10)))
+        let day2 = try XCTUnwrap(calendar.date(byAdding: .day, value: 1, to: day1))
+        XCTAssertEqual(FairUse.limit(now: day1, defaults: defaults), .none)
+        for _ in 0..<FairUse.dailyCap { FairUse.record(now: day1, defaults: defaults) }
+        XCTAssertEqual(FairUse.limit(now: day1, defaults: defaults), .day)
+        XCTAssertEqual(FairUse.used(now: day2, defaults: defaults).day, 0)
+        XCTAssertEqual(FairUse.used(now: day2, defaults: defaults).month, FairUse.dailyCap)
+        XCTAssertEqual(FairUse.limit(now: day2, defaults: defaults), .none)
+        // Auch ein Vielnutzer im Jahresabo macht kein Minus: höchstens 100 im Monat.
+        XCTAssertLessThanOrEqual(FairUse.monthlyCap, 100)
+        defaults.removePersistentDomain(forName: "fundwert.fair.test")
+    }
 }

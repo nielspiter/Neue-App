@@ -16,6 +16,8 @@ struct RootView: View {
     @State private var furnitureCore: CoreServices?
     @State private var showFurniture = false
     @State private var furnitureRequest = ScanRequest()
+    /// Faire Grenze im Abo erreicht: Satz dazu (`FairUse`).
+    @State private var fairUseMessage: String?
 
     var body: some View {
         TabShell(
@@ -28,6 +30,7 @@ struct RootView: View {
                 },
                 ShellTab(id: "flea", title: T("tab.flea"), systemImage: "cart") {
                     FleaMarketView(onCheck: { price in
+                        guard allowsAI() else { return }
                         askingPrice = price
                         showScan = true
                     })
@@ -44,6 +47,11 @@ struct RootView: View {
             onScan: startScan
         )
         .badgeCelebration(store: badges)
+        .alert(T("fair.title"), isPresented: Binding(get: { fairUseMessage != nil }, set: { if !$0 { fairUseMessage = nil } })) {
+            Button(T("fair.ok"), role: .cancel) {}
+        } message: {
+            Text(fairUseMessage ?? "")
+        }
         .onAppear {
             if let start = ScreenshotSupport.startTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
@@ -52,7 +60,11 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showScan, onDismiss: { askingPrice = 0; markLookup = false }) {
             ScanFlowView<AntiqueAnalysis, FindResultView>(
                 config: AppRecipe.scanConfig(answers: OnboardingStore.load(), askingPrice: askingPrice, markLookup: markLookup),
-                countsAsScan: { $0.isUsable },
+                countsAsScan: { output in
+                    let usable = output.isUsable
+                    if usable { FairUse.recordIfSubscribed(core) }
+                    return usable
+                },
                 onClose: { showScan = false }
             ) { scan in
                 FindResultView(
@@ -71,7 +83,11 @@ struct RootView: View {
             if let furnitureCore {
                 ScanFlowView<FurnitureAppraisal, AppraisalResultView>(
                     config: FurnitureRecipe.scanConfig(answers: OnboardingStore.load(), knownFacts: furnitureRequest.knownFacts),
-                    countsAsScan: { $0.isUsable },
+                    countsAsScan: { output in
+                    let usable = output.isUsable
+                    if usable { FairUse.recordIfSubscribed(core) }
+                    return usable
+                },
                     onClose: { showFurniture = false }
                 ) { scan in
                     AppraisalResultView(
@@ -99,6 +115,7 @@ struct RootView: View {
 
     /// Möbel-Bereich öffnen. Ohne Gratis-Einschätzung und ohne Abo zuerst die Bezahlseite der App.
     private func startFurniture(knownFacts: String = "") {
+        guard allowsAI() else { return }
         guard core.gate.canScan else {
             core.isPaywallPresented = true
             return
@@ -112,13 +129,24 @@ struct RootView: View {
         }
     }
 
+    /// Faire Grenze im Abo: bei Erreichen ein ruhiger Satz statt Kamera, kein Kaufhinweis.
+    private func allowsAI() -> Bool {
+        if let message = FairUse.blockedMessage(core) {
+            fairUseMessage = message
+            return false
+        }
+        return true
+    }
+
     private func startScan() {
+        guard allowsAI() else { return }
         askingPrice = 0
         markLookup = false
         showScan = true
     }
 
     private func startMark() {
+        guard allowsAI() else { return }
         askingPrice = 0
         markLookup = true
         showScan = true

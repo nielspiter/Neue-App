@@ -77,10 +77,12 @@ enum AppRecipe {
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
-            // Ehrlich: begrenzt ist nur die Zahl der Einschätzungen. Sammlung, Checkliste, Sicherung bleiben gratis.
-            PaywallBenefit(systemImage: "magnifyingglass", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
+            // Ehrlich: begrenzt ist nur die Zahl der Einschätzungen, mit Abo die faire Grenze (`FairUse`).
+            // Sammlung, Checkliste, Leitfäden, Sicherung bleiben gratis.
+            PaywallBenefit(systemImage: "magnifyingglass", text: T("paywall.b.scans"), freeValue: "3×",
+                           premiumValue: T("paywall.premium.fair", FairUse.dailyCap)),
             PaywallBenefit(systemImage: "bubble.left.and.text.bubble.right.fill", text: T("paywall.b.ask"),
-                           freeValue: T("paywall.free.whileScans"), premiumValue: "∞")
+                           freeValue: T("paywall.free.whileScans"), premiumValue: T("paywall.premium.fair", FairUse.dailyCap))
         ],
         symbol: "building.columns.fill"
     )
