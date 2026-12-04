@@ -296,6 +296,21 @@ Jede Zeile: was verglichen wurde, was sich durchgesetzt hat, Quelle. Neue Zeilen
 
 ## Teil E: Regeln, die für jede App gelten
 
+### Geltende Entscheidungen (jede Runde zuerst lesen)
+
+Kurze Liste der jüngsten Entscheidungen für alle Apps, neueste oben. Einzelheiten stehen weiter unten in diesem Teil.
+Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber kann bis dahin widersprechen.
+
+| Datum | Entscheidung | Von | Einspruch bis |
+|---|---|---|---|
+| 4.12.2026 | Die Grenze „KI-Kosten höchstens 5 % der Einnahmen“ gilt für den Durchschnitt der zahlenden Kunden. Monatsgrenzen bleiben als Notbremse, bis 12.12. nicht ändern. | Projekt | 11.12. |
+| 4.12.2026 | Modellwahl: zwei Aufgabentypen („Menge schätzen“, „Erkennen und Einordnen“), je ein Modell und eine Reserve, geschlossen am 12.12. Keine eigenen Modellvergleiche je App. | Inhaber | – |
+| 4.12.2026 | Preise: bis zu 10 % unter dem Marktführer. Kalorienzähler 31,99/8,99 €, Wiederwert 39,99/7,99 €. Zutatenklar, Fundwert, Fangbuch, Fahrtenbuch: Karte beim Inhaber, bis dahin nichts in Store-Texten oder bei Apple ändern. | Inhaber (Regel), Projekt (Zahlen) | 11.12. |
+| 4.12.2026 | Rechtstexte: nur Standard (Apples Nutzungsbedingungen, Datenschutz und Impressum je App an die echten Datenflüsse angepasst). Abo nur, wenn nötig, kurz vor Veröffentlichung. Keine Anwälte als Standard. Fremde Texte nicht kopieren. | Inhaber | – |
+| 4.12.2026 | Heikle Funktionen ohne Fachprüfung bleiben aus (Kalorienzähler: Abnehmen aus). | Inhaber | – |
+| 4.12.2026 | Bezahlte Messungen: Wiederwert und Zutatenklar zusammen bis 10 €, nur wo es die Qualität verbessert; vorher Zweck und Kosten in `docs/RUNDEN.md`. | Inhaber | – |
+| 4.12.2026 | Autonomie: Leicht Umkehrbares entscheidet jeder Strang selbst (eigene Empfehlung plus Astra), mit Grund und Einspruchsfrist. | Inhaber | – |
+
 - **Autonomie-Regel (Inhaber, 4.12.2026 10:37 UTC, dauerhaft):** Der Inhaber soll nicht der Engpass sein; etwa 95 %
   erledigt und entscheidet das Projekt selbst. Jeder Strang entscheidet selbst, was sich später leicht ändern lässt
   (Vorlieben, Namen, Preise, Reihenfolgen, Umfang einer ersten Fassung): mit der eigenen Empfehlung und Astra als
