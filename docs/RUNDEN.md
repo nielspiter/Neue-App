@@ -716,3 +716,9 @@ Anlass: Inhaber am 3.12. 19:50 UTC: viel mehr Apps viel schneller, um das Gesch�
 - Fragebogen Durchlauf 10: 1 Punkt jetzt, 8 spätere Aufgaben mit Datum.
 - 13:45 UTC Probe-Übergabe 1 (frischer Strang, nur Repo, Stand 94505a06): 10 von 15 Kontrollfragen voll, 5 teilweise, größte Lücke: Standard-Zweig ist ein alter Stand, Regelwerke nur auf `cznay1`. Geschlossen: `docs/UEBERGABE.md` Abschnitt 0 (Zweige), Begriffe, eigene Entscheidungen, Rezepte, Warten; Handbuch Teil E „Vorrang bei Widersprüchen“ (7 Fälle), vollständige Form der Anleitungen, Befunde vom 4.12. von hinter „Stand“ nach Teil E. Offen: Hauptzweig, App-Liste mit Status, alte Namen in VARIANTEN, Probe 2.
 - 13:50 UTC Probe-Übergabe 2 (Stand 8f2d2656): 13 von 15 Fragen voll, 6 von 11 Lücken geschlossen. Nachgezogen: Terra ist das gemessene Start-Modell, im Proxy steht in der Testphase das Testmodell; Regelwerke nur lesen statt einmischen; Basis-Zweig in `CLAUDE.md` berichtigt; 50-€-Deckel gilt fürs ganze OpenAI-Konto; zweiter Zugang entscheidet ohne Gegenstimme, die wird nachgeholt. Offen: Hauptzweig, App-Liste, Ergebnisse aus der Projekt-Ablage ins Repo.
+
+### 4.12.2026 14:00 UTC: Fertigungsstraße, tägliche Überplanung
+
+- Inhaber 13:55 UTC (im Branchenreport-Strang): Claude als „Chefoptimierer“; vorerst täglich überplanen auf Effizienz, Synergien, Kosten und Zusammenspiel; Arbeitsschritte laufend fortschreiben; alles ins Handbuch; Verbrauch melden. Regel in Handbuch Teil E, geplante Aufgabe täglich 18:37 Wien.
+- Cal-AI-Aufnahme als Stichprobe ausgewertet (nur Seitenmitte, 15 von 53 Bögen): `/mnt/project-files/gainplate/calai-video-auswertung.md`. Lesbar: 3 Tage Probe, 34,99 € im Jahr; viele englische Reste in der deutschen Fassung. Original im Drive noch privat.
+- GitHub für Studierende: Antrag vom Inhaber abgeschlossen (seine Antwort im Plan), Zusage von GitHub offen. Karte im Fragebogen in „Schon erledigt“ verschoben.

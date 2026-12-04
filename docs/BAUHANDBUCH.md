@@ -440,6 +440,25 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
 - Die Aufgabenliste des Inhabers ist vollständig: auch spätere Aufgaben mit Datum und alle Tempo-Hebel, bei denen er
   entscheidet. Reihenfolge: zuerst, was am meisten Tempo bei den geringsten Kosten bringt (Inhaber 4.12. 13:18 UTC).
   Jedes Häkchen hat ein eigenes Antwortfeld.
+- **Fertigungsstraße und tägliche Überplanung (Inhaber 4.12.2026 13:55 UTC, dauerhaft).** Claude ist „Chefoptimierer“
+  einer Fertigungsstraße für Apps: beste Qualität, effizient, vernünftige Kosten, möglichst wenig Zeit des Inhabers.
+  Der führende Strang überplant vorerst einmal täglich (kurz vor dem Tagesbericht um 19 Uhr Wien) selbstständig:
+  1. **Synergien:** Welche gleiche Arbeit fällt bei mehreren Apps an (Übersetzungen, Store-Texte, Rechtstexte,
+     Prüfläufe, Klick-Anleitungen, Formulare des Inhabers)? Einmal machen und übertragen, Aufgaben des Inhabers zu
+     einem Termin bündeln.
+  2. **Effizienz:** größter Zeitfresser des Tages (Wartezeit auf Bau-Rechner, doppelte Arbeit zwischen Strängen,
+     Rückfragen an den Inhaber) und eine Gegenmaßnahme.
+  3. **Arbeitsschritte fortschreiben:** Was Tests und Runden gelehrt haben, geht noch am selben Tag in Teil C
+     (Schritte) oder Teil D (Befunde), damit jede nächste App und jeder zweite Zugang es fertig vorfindet.
+  4. **Kosten:** gleich gute, günstigere Verfahren und Modelle suchen (nur mit Messung, Regeln in Schritt 7;
+     bezahlte Läufe nur mit Anlass). Verbrauch des Abos als Schätzung melden.
+  5. **Zusammenspiel:** Was hat den Inhaber heute Zeit gekostet, was davon kann Claude übernehmen oder vereinfachen?
+  Ergebnis: höchstens eine Zeile „Optimierung heute“ plus eine Zeile Verbrauch im Tagesbericht; Änderungen am Plan
+  gehen an den Plan-Strang, neue Regeln ins Handbuch. Umkehrbares entscheidet Claude selbst (mit Grund und
+  Einspruchsfrist), Geld, Recht, Geheimnisse und Einreichen bleiben beim Inhaber. Der Takt wird selbst überprüft:
+  bringen drei Tage in Folge nichts Neues, wird auf alle zwei bis drei Tage gestreckt, und das steht im Bericht.
+  Verbrauch: Genau messen kann Claude das Wochenkontingent nicht; die genaue Anzeige sieht nur der Inhaber in
+  seinen Einstellungen unter „Nutzung“. Gemeldet wird deshalb eine Schätzung, als solche gekennzeichnet.
 
 
 ## Teil F: Was der Inhaber je App tut
