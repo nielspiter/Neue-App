@@ -4150,3 +4150,25 @@
 /* Paket USDA Anfang (neue Texte nur zwischen diesen Zeilen) */
 "usda.p2.sourceLine" = "Source: %@";
 /* Paket USDA Ende */
+/* Paket Körperumbau */
+"recomp.q.title" = "Body recomposition";
+"recomp.q.sub" = "Keep your weight, focus on strength training and protein";
+"recomp.line" = "Body recomposition: keep your weight, focus on strength training and protein";
+"recomp.fact" = "This goal keeps your weight. Whether your body changes shows in measurements and photos, not on the scale.";
+"recomp.phase" = "Recomposition · week %d";
+"recomp.status" = "Recomposition";
+"recomp.status.locked" = "Recomposition · locked";
+"recomp.badge" = "Recomposition: aiming for a stable weight";
+"recomp.now" = "Now: body recomposition. Your targets sit at your estimated expenditure, no surplus, just like maintaining.";
+"recomp.card.title" = "Body recomposition";
+"recomp.card.d" = "Calculates the same way as maintaining: daily target at your estimated expenditure, no surplus, no deficit. Protein and measurements move to the front.";
+"recomp.start" = "Start body recomposition";
+"recomp.switch" = "Switch to body recomposition";
+"recomp.end" = "Just maintain";
+"recomp.end.d" = "Your targets stay as they are. Protein and measurements just won’t be up front anymore.";
+"recomp.protein" = "Protein moves to the higher level GainPlate also uses for more than 2 years of training (2.0 g per kg). You can change it any time under “Daily targets”.";
+"recomp.history" = "Body recomposition from here";
+"recomp.progress.title" = "Measurements and photos";
+"recomp.progress.open" = "View body";
+"recomp.plan.subtitle" = "Your daily target sits at your estimated expenditure, just like maintaining. Whether your body changes shows in measurements and photos, not on the scale.";
+/* Paket Körperumbau Ende */

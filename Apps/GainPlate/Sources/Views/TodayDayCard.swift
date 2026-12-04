@@ -78,7 +78,8 @@ struct TodayDayCard: View {
     @ViewBuilder
     private var pills: some View {
         // Phase mit Woche seit Planstart; in Schutzfällen neutral „Dein Plan“ (Protection.phaseLabel).
-        if let phase = Protection.phaseLabel(plan: plan, on: day) {
+        // Körperumbau: eigenes Wort, sonst wie bisher (im Schutzfall neutral, `RecompGoal.isActive`).
+        if let phase = RecompGoal.phaseLabel(plan: plan, on: day) ?? Protection.phaseLabel(plan: plan, on: day) {
             GPTag(text: phase, systemImage: "calendar.badge.clock")
                 .fixedSize()
         }
@@ -133,10 +134,17 @@ struct TodayDayCard: View {
                 .frame(width: 132, height: 132)
 
                 VStack(alignment: .leading, spacing: 10) {
+                    // Körperumbau: Eiweiß zuerst (Paket Körperumbau); sonst kcal zuerst wie bisher.
+                    if proteinFirst {
+                        macroRow(T("macro.protein"), value: totals.protein, target: targets.protein, unit: "g", nutrient: .protein,
+                                 approx: proteinEstimates, approxStep: 5, span: proteinSpan, remainingStep: proteinEstimates ? 5 : 1)
+                    }
                     macroRow(T("macro.kcal"), value: totals.kcal, target: targets.kcal, unit: "", nutrient: .kcal,
                              approx: estimates, approxStep: 50, span: kcalSpan, remainingStep: estimates ? 100 : 50)
-                    macroRow(T("macro.protein"), value: totals.protein, target: targets.protein, unit: "g", nutrient: .protein,
-                             approx: proteinEstimates, approxStep: 5, span: proteinSpan, remainingStep: proteinEstimates ? 5 : 1)
+                    if !proteinFirst {
+                        macroRow(T("macro.protein"), value: totals.protein, target: targets.protein, unit: "g", nutrient: .protein,
+                                 approx: proteinEstimates, approxStep: 5, span: proteinSpan, remainingStep: proteinEstimates ? 5 : 1)
+                    }
                     if let carbs = targets.carbs, let fat = targets.fat {
                         // Kohlenhydrate und Fett der Schätzungen: mit „≈“ und auf 5 g gerundet.
                         macroRow(T("macro.carbs"), value: totals.carbs, target: carbs, unit: "g", nutrient: .carbs,
@@ -156,6 +164,9 @@ struct TodayDayCard: View {
             }
         }
     }
+
+    /// Körperumbau (ohne Schutzfall): Eiweiß steht in der Tageskarte vor den kcal.
+    private var proteinFirst: Bool { RecompGoal.isActive(plan) }
 
     /// Außerhalb des Aufbaus ist das Tagesziel ein Budget: „ausgeschöpft“ statt „erreicht“.
     private var budgetMode: Bool { (plan?.currentPhase ?? .gain) != .gain }

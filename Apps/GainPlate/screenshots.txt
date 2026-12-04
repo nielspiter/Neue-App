@@ -279,3 +279,8 @@ p8-hilfe-suche -shotStage 2 -seedDemo YES -startTab profile -showHelpCenter YES 
 26a-fehler-ohne-netz -shotStage 2 -seedDemo YES -shotScan YES -shotOffline YES
 26b-fehler-dienst -shotStage 2 -seedDemo YES -shotScan YES -shotError YES
 # Paket Fehlerseiten Ende
+# Paket Körperumbau (Store-Fotos für das Ziel Körperumbau, rechnet wie Halten)
+27a-koerperumbau-heute -shotStage 2 -seedDemo YES -seedLose recomp
+27b-koerperumbau-plan -shotStage 2 -seedDemo YES -seedLose recomp -startTab profile
+27c-koerperumbau-fortschritt -shotStage 2 -seedDemo YES -seedLose recomp -startTab progress
+# Paket Körperumbau Ende

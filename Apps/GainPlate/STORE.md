@@ -30,13 +30,14 @@ Beschreibung 4000 Zeichen. Die Zahlen in Klammern sind nachgezählt (Zeichen; be
 
 **Werbetext (147):** Essen fotografieren, eine Circa-Zahl sehen und mit einem Tipp berichtigen. Für alle, die Muskeln aufbauen, zunehmen oder ihr Gewicht halten wollen.
 
-**Beschreibung (3349):**
+**Beschreibung (3472):**
 
 {APPNAME} ist ein Kalorienzähler für Erwachsene, die Muskeln aufbauen, zunehmen oder ihr Gewicht halten wollen. Du fotografierst dein Essen, {APPNAME} schätzt die Nährwerte, und du siehst, wo du heute stehst. Ohne Konto: Dein Tagebuch wird auf deinem iPhone geführt.
 
 DEIN ZIEL
 • Aufbauen: ein Tagesziel mit kleinem Überschuss aus wenigen Fragen, mit der Formel dahinter. Trainingstage bekommen auf Wunsch einen Zuschlag obendrauf. Nach einer Foto-Schätzung schlägt „Teller aufwerten“ zwei passende Zugaben mit festen Werten vor, etwa einen Löffel Olivenöl zur Pasta.
 • Halten: ein Tagesziel bei deinem geschätzten Verbrauch, ohne Überschuss. Das Ziel lässt sich jederzeit wechseln oder sperren.
+• Körperumbau: ein Tagesziel wie beim Halten, Eiweiß und Maße stehen vorne. Keine Zusage, dass sich dein Körper verändert.
 
 ESSEN EINTRAGEN
 • Foto: {APPNAME} schätzt Kalorien, Eiweiß, Kohlenhydrate und Fett und zeigt eine Circa-Zahl, zum Beispiel „ca. 650 kcal“. Das ist geschätzt, nicht gewogen, und kann um etwa ein Viertel bis ein Drittel abweichen. Lebensmittel und Gramm passt du mit einem Tipp an.
@@ -74,13 +75,14 @@ GUT ZU WISSEN
 
 **Promotional text (142):** Snap your food, see an approximate number and correct it with one tap. For anyone who wants to build muscle, gain weight or keep their weight.
 
-**Description (3140):**
+**Description (3268):**
 
 {APPNAME} is a calorie counter for adults who want to build muscle, gain weight or keep their weight steady. Snap your food, {APPNAME} estimates the nutrition values, and you see where you stand today. No account: your diary is kept on your iPhone.
 
 YOUR GOAL
 • Build up: a daily goal with a small surplus from a few questions, with the formula behind it. Training days can get an extra on top. After a photo estimate, "Upgrade this plate" suggests two fitting add-ons with fixed values, such as a spoon of olive oil on your pasta.
 • Maintain: a daily goal at your estimated energy use, without a surplus. Switch or lock your goal at any time.
+• Body recomposition: a daily goal like maintaining, with protein and measurements up front. No promise that your body changes.
 
 LOG YOUR FOOD
 • Photo: {APPNAME} estimates calories, protein, carbs and fat and shows an approximate number, for example "approx. 650 kcal". It is estimated, not weighed, and can be off by about a quarter to a third. Adjust foods and grams with one tap.
@@ -131,7 +133,7 @@ sich dort etwas, muss es hier mit.
 
 **Stichwörter (94 Bytes, ersetzen den Standard):** kalorien,eiweiß,makros,abnehmen,zunehmen,muskelaufbau,gewicht halten,ernährung,tagebuch,bulk
 
-Länge der ganzen Beschreibung mit diesen Bausteinen: 3870 Zeichen (Grenze 4000).
+Länge der ganzen Beschreibung mit diesen Bausteinen: 3993 Zeichen (Grenze 4000).
 
 ### Variante EN
 
@@ -146,7 +148,7 @@ Länge der ganzen Beschreibung mit diesen Bausteinen: 3870 Zeichen (Grenze 4000)
 
 **Keywords (99 bytes, replace the default):** calories,protein,macros,lose weight,gain weight,muscle,maintain weight,nutrition,food diary,barcode
 
-Length of the whole description with these parts: 3676 characters (limit 4000).
+Length of the whole description with these parts: 3804 characters (limit 4000).
 
 ## Datenschutz-Angaben in App Store Connect („App-Datenschutz“)
 

@@ -4150,3 +4150,25 @@
 /* Paket USDA Anfang (neue Texte nur zwischen diesen Zeilen) */
 "usda.p2.sourceLine" = "Quelle: %@";
 /* Paket USDA Ende */
+/* Paket Körperumbau */
+"recomp.q.title" = "Körperumbau";
+"recomp.q.sub" = "Gewicht halten, Fokus auf Krafttraining und Eiweiß";
+"recomp.line" = "Körperumbau: Gewicht halten, Fokus auf Krafttraining und Eiweiß";
+"recomp.fact" = "Das Ziel hält dein Gewicht. Ob sich dein Körper verändert, zeigen Maße und Fotos, nicht die Waage.";
+"recomp.phase" = "Körperumbau · Woche %d";
+"recomp.status" = "Körperumbau";
+"recomp.status.locked" = "Körperumbau · gesperrt";
+"recomp.badge" = "Körperumbau: Ziel ist ein stabiles Gewicht";
+"recomp.now" = "Gerade: Körperumbau. Deine Ziele liegen beim geschätzten Verbrauch, ohne Überschuss, wie beim Halten.";
+"recomp.card.title" = "Körperumbau";
+"recomp.card.d" = "Rechnet wie Halten: Tagesziel beim geschätzten Verbrauch, kein Überschuss, kein Minus. Eiweiß und Maße stehen weiter vorne.";
+"recomp.start" = "Körperumbau beginnen";
+"recomp.switch" = "Zu Körperumbau wechseln";
+"recomp.end" = "Nur halten";
+"recomp.end.d" = "Deine Ziele bleiben, wie sie sind. Eiweiß und Maße stehen dann nur nicht mehr vorne.";
+"recomp.protein" = "Eiweiß geht auf die höhere Stufe, die GainPlate auch bei mehr als 2 Jahren Training nutzt (2,0 g je kg). Ändern kannst du es jederzeit unter „Tagesziele“.";
+"recomp.history" = "Ab hier Körperumbau";
+"recomp.progress.title" = "Maße und Fotos";
+"recomp.progress.open" = "Körper ansehen";
+"recomp.plan.subtitle" = "Dein Tagesziel liegt bei deinem geschätzten Verbrauch, wie beim Halten. Ob sich dein Körper verändert, zeigen Maße und Fotos, nicht die Waage.";
+/* Paket Körperumbau Ende */

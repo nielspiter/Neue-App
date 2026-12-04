@@ -149,7 +149,10 @@ enum Recipe {
             OnboardingOption("gain", title: T("q.goal.gain"), subtitle: T("q.goal.gain.sub"), systemImage: "arrow.up.right"),
             OnboardingOption("both", title: T("q.goal.both"), subtitle: T("q.goal.both.sub"), systemImage: "sparkles"),
             OnboardingOption("maintain", title: T("all1.q.goal.maintain"), subtitle: T("all1.q.goal.maintain.sub"),
-                             systemImage: "equal")
+                             systemImage: "equal"),
+            // Paket Körperumbau (4.12.2026): rechnet wie Halten, immer angeboten (kein Abnehmen, `RecompGoal`).
+            OnboardingOption(RecompGoal.raw, title: T("recomp.q.title"), subtitle: T("recomp.q.sub"),
+                             systemImage: "figure.strengthtraining.traditional")
         ]
         if LoseRules.offered {
             options.append(OnboardingOption("lose", title: T("all1.q.goal.lose"), subtitle: T("all1.q.goal.lose.sub"),
@@ -214,7 +217,7 @@ enum Recipe {
                     return LoseRules.clampTarget(weight - 5, weight: weight, heightCm: answers.double("height") ?? 175)
                 }),
                 // Beim Halten ist das Wunschgewicht das jetzige.
-                isVisible: { answers in answers["goal"] != "maintain" }
+                isVisible: { answers in answers["goal"] != "maintain" && answers["goal"] != RecompGoal.raw }
             ),
             // Paket P8 (Nr. 43): Schrittzahlen als grobe Hilfe in den Untertiteln; die Faktoren bleiben (`P8Questionnaire`).
             OnboardingQuestion(

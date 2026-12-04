@@ -183,6 +183,7 @@ struct PlanScreen: View {
         let wordsKey: String = PlanPreviewRows.headWordsKey(state: gate, maintaining: plan.isMaintaining,
                                                             defining: plan.isDefining, losing: plan.isLosing)
         let date: String = plan.goalDate.formatted(.dateTime.month(.wide).year())
+        let recomp: Bool = RecompGoal.isActive(plan)
         return Section {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .firstTextBaseline) {
@@ -190,8 +191,14 @@ struct PlanScreen: View {
                     Spacer(minLength: 8)
                     GPTag(text: state)
                 }
+                // Körperumbau (ohne Schutzfall): die Zeile zum Ziel, Eiweiß zuerst.
+                if recomp {
+                    Text(T("recomp.line")).font(GPText.caption.font).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if numbers {
                     HStack(alignment: .top, spacing: 12) {
+                        if recomp { headValue(T("macro.protein"), "\(plan.proteinTarget(on: .now).whole) g") }
                         headValue(T("plan3.head.target"), Units.massText(plan.targetWeight))
                         headValue(T("plan3.head.pace"), T(paceKey, shownPace))
                         if showsDate { headValue(T("plan3.head.date"), date) }

@@ -53,6 +53,13 @@ struct PlanRevealView: View {
         .onAppear { appeared = true }
     }
 
+    /// Satz unter den Tageszielen: was die Trainingserfahrung geändert hat; beim Körperumbau (geführt, ohne Schutzfall)
+    /// stattdessen, woher das Eiweiß kommt.
+    private func planNoteKey(_ plan: GainPlan) -> String? {
+        if RecompGoal.isActive(plan) && plan.style == .guided { return "recomp.protein" }
+        return TrainingExperience.planNoteKey(plan.trainingExperience, goal: plan.goal)
+    }
+
     private func reveal(_ plan: GainPlan) -> some View {
         ScrollViewReader { proxy in
         ScrollView {
@@ -63,6 +70,15 @@ struct PlanRevealView: View {
                      : T(plan.isLosing ? "all1.plan.subtitle.lose" : "plan.subtitle", plan.targetWeight.oneDecimal, plan.goalDate.formatted(.dateTime.month(.wide).year())))
                     .font(theme.font(.title3))
                     .foregroundStyle(.secondary)
+                // Körperumbau: die Zeile zum Ziel und ein sachlicher Satz (kein Versprechen), nie im Schutzfall.
+                if RecompGoal.isActive(plan) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(T("recomp.line")).font(.system(.subheadline, weight: .semibold))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(T("recomp.plan.subtitle")).font(.footnote).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
 
                 Card(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 6) {
@@ -80,7 +96,8 @@ struct PlanRevealView: View {
                         SourceNote(.calculated, source: T("plan.source"))
                             .padding(.top, 4)
                         // Trainingserfahrung (Nr. 7): sagen, was die Antwort am Plan geändert hat.
-                        if let noteKey = TrainingExperience.planNoteKey(plan.trainingExperience, goal: plan.goal) {
+                        // Körperumbau: Eiweiß kommt von der höheren Stufe, nicht aus der Erfahrung; das steht dann da.
+                        if let noteKey = planNoteKey(plan) {
                             Label(T(noteKey), systemImage: "dumbbell")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)

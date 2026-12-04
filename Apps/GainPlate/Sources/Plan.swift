@@ -79,6 +79,9 @@ struct GainPlan: Codable, Equatable {
     var kcalFloorLevel: String? = nil
     /// Trainingserfahrung aus dem Fragebogen (Nr. 7, `TrainingExperience`); `nil` bei älteren Plänen.
     var trainingExperience: String? = nil
+    /// Fokus innerhalb der Phase Halten (Paket Körperumbau, 4.12.2026): „recomp“ = Körperumbau, `nil` = einfach halten.
+    /// Rechnet immer wie Halten (`RecompGoal`); fehlt bei älteren Plänen und Sicherungen.
+    var goalFocus: String? = nil
 
     /// Tagesziel für ein Datum: je nach Programmstil, im geführten Stil Grundziel plus Trainingstag-Zuschlag.
     func kcalTarget(on date: Date, calendar: Calendar = .current) -> Double {
@@ -129,7 +132,9 @@ struct GainPlan: Codable, Equatable {
     }
 
     static func make(from answers: OnboardingAnswers, now: Date = .now) -> GainPlan {
-        let chosen = Goal(rawValue: answers["goal"] ?? "") ?? .both
+        // Körperumbau (Paket Körperumbau): rechnet wie Halten, dazu Eiweiß auf der höheren Stufe (`RecompGoal`).
+        let recomp: Bool = answers["goal"] == RecompGoal.raw
+        let chosen = recomp ? Goal.maintain : Goal(rawValue: answers["goal"] ?? "") ?? .both
         let sex = Sex(rawValue: answers["sex"] ?? "") ?? .other
         let year = answers.int("birthYear") ?? Calendar.current.component(.year, from: now) - 25
         let age = max(18, AgeGate.age(birthYear: year, now: now))
@@ -197,7 +202,10 @@ struct GainPlan: Codable, Equatable {
         }
         // Beim Abnehmen zählt Eiweiß je kg höchstens bis zum Gewicht bei BMI 25 (sonst unrealistisch hoch bei viel Gewicht).
         let proteinKg: Double = goal == .lose ? min(weight, 25 * pow(height / 100, 2)) : weight
-        let protein = (proteinKg * effect.proteinPerKg).rounded()
+        // Körperumbau ohne Schutzfall: Eiweiß je kg auf der vorhandenen höheren Stufe; kcal und Fett wie beim Halten.
+        let recompProtein: Bool = recomp && goal == .maintain && bmi >= 17.5 && !ed
+        let perKg: Double = recompProtein ? max(effect.proteinPerKg, RecompGoal.proteinPerKg) : effect.proteinPerKg
+        let protein = (proteinKg * perKg).rounded()
         let fat = (kcal * 0.28 / 9).rounded()
         let carbs = max(((kcal - protein * 4 - fat * 9) / 4).rounded(), 0)
 
@@ -213,6 +221,7 @@ struct GainPlan: Codable, Equatable {
             plan.currentPhase = .maintain
             plan.phaseSince = now
             plan.maintainStartKcal = kcal
+            if recomp { plan.goalFocus = RecompGoal.raw }
         case .lose:
             plan.currentPhase = .lose
             plan.phaseSince = now

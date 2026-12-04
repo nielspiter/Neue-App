@@ -5,6 +5,10 @@ import PhotoCore
 /// Kurzer Stand von Phase und Sperre für Zeilen („Halten · gesperrt“).
 enum GoalModeText {
     static func short(_ plan: GainPlan?) -> String? {
+        // Körperumbau rechnet wie Halten (gleicher Stand), heißt aber so, wie es gewählt wurde.
+        if RecompGoal.isActive(plan) {
+            return plan?.isGoalLocked == true ? T("recomp.status.locked") : T("recomp.status")
+        }
         switch GoalModes.status(plan) {
         case .none: return nil
         case .locked: return T("g29.status.locked")
@@ -35,6 +39,7 @@ struct GoalModeBadge: View {
     }
 
     private func badgeText(_ status: GoalModes.Status) -> String {
+        if status == .maintaining && RecompGoal.isActive(plan) { return T("recomp.badge") }
         switch status {
         case .maintaining: return T("g29.badge.maintain")
         case .locked: return T("g29.badge.locked")
@@ -91,6 +96,8 @@ struct GoalModeView: View {
                     PurposeHeader(text: T(LoseRules.offered || plan.isLosing ? "all1.g29.purpose" : "g29.purpose"))
                     if Protection.showsSafetyNote(plan: plan) { GoalSafetyCard(plan: plan) }
                     phaseCard(plan)
+                    // Körperumbau (4.12.2026): wo Halten angeboten wird, unabhängig von der Abnehm-Freigabe.
+                    if RecompGoal.offered(plan: plan) { recompCard(plan) }
                     // Definieren (Punkt 9): im Schutzfall weder sichtbar noch auslösbar (V3).
                     if plan.currentPhase == .gain && ProtectionGate.shows(.defineMode, gate) {
                         defineCard(plan)
@@ -190,11 +197,52 @@ struct GoalModeView: View {
     private func phaseNowText(_ plan: GainPlan) -> String {
         switch plan.currentPhase {
         case .gain: return T("g29.phase.now.gain")
-        case .maintain: return T("g29.phase.now.maintain")
+        case .maintain: return RecompGoal.isActive(plan) ? T("recomp.now") : T("g29.phase.now.maintain")
         case .define:
             let days: Int = DefineRules.daysLeft(plan)
             return days > 0 ? T("dec5.define.now", days) : T("dec5.define.nowLast")
         case .lose: return T("all1.phase.now.lose")
+        }
+    }
+
+    /// Körperumbau als viertes Ziel: rechnet wie Halten, Eiweiß auf der höheren Stufe, sachlich ohne Versprechen.
+    private func recompCard(_ plan: GainPlan) -> some View {
+        let maintenance: Double = GoalModes.maintenanceKcal(plan: plan, currentKg: currentKg(plan),
+                                                            expenditureMid: expenditureMid(plan))
+        let active: Bool = plan.isRecomp
+        return Card(padding: GPSpace.outer) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("recomp.card.title")).font(theme.font(.headline, weight: .semibold))
+                Text(T("recomp.line")).font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("recomp.fact")).font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if active {
+                    Text(T("recomp.end.d")).font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(T("recomp.end")) {
+                        guard let current = planStore.plan else { return }
+                        planStore.plan = RecompGoal.end(current)
+                        Haptics.success()
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(Color.primary)
+                } else {
+                    Text(T("recomp.card.d")).font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if plan.style == .guided {
+                        Text(T("recomp.protein")).font(.footnote).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Button(plan.isMaintaining ? T("recomp.switch") : T("recomp.start")) {
+                        guard let current = planStore.plan else { return }
+                        planStore.plan = RecompGoal.start(current, maintenanceKcal: maintenance)
+                        Haptics.success()
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(Color.primary)
+                }
+            }
         }
     }
 

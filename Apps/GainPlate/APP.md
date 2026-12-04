@@ -168,3 +168,9 @@ Regeln in `LoseRules`). Abnehmen: nie in einem Schutzfall, Zielgewicht nie unter
 Kalorienziel nie unter der Untergrenze (`KcalFloor`), keine Feier und kein „Iss mehr“ außerhalb des Aufbaus, „im Ziel“ heißt
 dort ±10 % ums Tagesziel, Ideen auf „Heute“ nur, was noch ins Budget passt. Im Fragebogen erst sichtbar, wenn Prüfer und
 Inhaber zugestimmt haben (`LoseRules.offered`). Tests: `AllGoalsTests`.
+
+**Körperumbau als viertes Ziel (4.12.2026, Entscheidung des Inhabers):** im Fragebogen und unter „Phase“ wählbar, unabhängig von
+`LoseRules.released`. Rechnet genau wie Halten (Phase `maintain`, Tempo 0, Tagesziel beim Erhalt, Schutzregeln wie Halten);
+gespeichert ist nur der Merker `GainPlan.goalFocus = "recomp"`. Eiweiß auf der vorhandenen höheren Stufe (2,0 g je kg aus
+`TrainingExperience.experienced`, änderbar), Eiweiß und Maße stehen vorne, keine Zusage zu Fett oder Muskeln. Im Schutzfall sieht
+alles wie Halten aus. Code `Sources/RecompGoal.swift`, Tests `RecompGoalTests`. Nichts davon wird gesendet.
