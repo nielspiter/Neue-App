@@ -480,6 +480,12 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
      Pflichtarbeit an den Prioritäts-Apps (`docs/PORTFOLIO.md`) und das, was der Inhaber selbst anstößt. Ab 80 %
      nur noch, was er anstößt. Den Stand kann nur der Inhaber ablesen (Einstellungen, „Nutzung“); nennt er eine
      Zahl, gilt sie sofort für alle Stränge.
+- **Prüfschleifen bündeln (Inhaber 4.12.2026 17:00 UTC, Hebel 4 zur kürzeren Bauzeit).** Kleine Zwischenprüfungen
+  nach jedem Teilschritt entfallen; geprüft wird gebündelt an festen Punkten: einmal nach dem Bau eines ganzen
+  Pakets (Bau grün, Bildschirmfotos, Texte DE und EN) und gründlich am Ende vor der Test-Fassung (Messlatte,
+  Prüfer-Strang). Astra-Prüfungen bleiben nur an den wichtigen Stellen (Konzept, Freigabe). Die Qualität darf nicht
+  sinken: Ein Fehler, der erst in der Endprüfung auffällt und mehr als einen Tag kostet, kommt in Teil D, und die
+  betroffene Zwischenprüfung wird wieder eingeführt.
 
 
 ## Teil F: Was der Inhaber je App tut
