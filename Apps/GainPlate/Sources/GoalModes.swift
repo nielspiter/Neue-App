@@ -55,7 +55,10 @@ extension Protection {
     /// `.startDefine`). Ein früher begonnenes Definieren endet beim Laden (`GoalModes.leavingDefineIfProtected`).
     /// Prüfer 4.12.2026: unter BMI 18,5 (WHO Untergewicht, `LoseRules.minBMI`) in keinem Ziel ein Defizit, also auch kein
     /// Definieren. Gewicht: `currentKg`, sonst das Startgewicht des Plans.
-    static func allowsDefinePhase(plan: GainPlan?, currentKg: Double? = nil) -> Bool {
+    /// Prüfer 4.12.2026: Definieren hängt am selben Schalter wie Abnehmen (`LoseRules.offered`). Ist er aus, gibt es
+    /// Definieren nicht (keine Karte, kein Start, ein laufendes endet ruhig). Die Regeln bleiben gebaut und getestet.
+    static func allowsDefinePhase(plan: GainPlan?, currentKg: Double? = nil, released: Bool = LoseRules.offered) -> Bool {
+        guard released else { return false }
         guard let plan, !Protection(plan: plan).isActive else { return false }
         let kg: Double = (currentKg ?? 0) > 0 ? currentKg! : plan.startWeight
         return GainPlan.bmi(weight: kg, heightCm: plan.heightCm) >= LoseRules.minBMI
@@ -367,8 +370,10 @@ enum GoalModes {
     /// des Aufbaus bleibt gespeichert, damit „Zurück zum Aufbau“ genau dorthin führt.
     static func startDefining(_ plan: GainPlan, maintenanceKcal: Double, weeks: Int = DefineRules.defaultWeeks,
                               deficit: Double = DefineRules.defaultDeficit, currentKg: Double = 0,
-                              now: Date = .now, calendar: Calendar = .current) -> GainPlan {
-        guard plan.currentPhase == .gain, Protection.allowsDefinePhase(plan: plan, currentKg: currentKg) else { return plan }
+                              now: Date = .now, calendar: Calendar = .current,
+                              released: Bool = LoseRules.offered) -> GainPlan {
+        guard plan.currentPhase == .gain,
+              Protection.allowsDefinePhase(plan: plan, currentKg: currentKg, released: released) else { return plan }
         var p = plan
         p.currentPhase = .define
         p.phaseSince = now
@@ -412,12 +417,21 @@ enum GoalModes {
     }
 
     /// Schutz schlägt frühere Einstellungen (V3), auch eingelesene: Ist ein Schutzfall aktiv, endet Definieren sofort,
-    /// und Abnehmen wird zu Halten.
-    static func leavingDefineIfProtected(_ plan: GainPlan?) -> GainPlan? {
+    /// und Abnehmen wird zu Halten. Ist der Schalter aus (`released`, Prüfer 4.12.2026), endet ein laufendes Definieren
+    /// ebenso: zurück zum Aufbau mit dem gespeicherten Tagesziel von vorher.
+    static func leavingDefineIfProtected(_ plan: GainPlan?, released: Bool = LoseRules.offered) -> GainPlan? {
         guard let plan else { return nil }
         if plan.isLosing, Protection(plan: plan).isActive { return endLosing(plan) }
-        guard plan.isDefining, !Protection.allowsDefinePhase(plan: plan) else { return plan }
+        guard plan.isDefining, !Protection.allowsDefinePhase(plan: plan, released: released) else { return plan }
         return endDefining(plan)
+    }
+
+    /// Ruhige Meldung, wenn ein Definieren nur wegen des Schalters endete (`SafetyNotice.Reason.defineOff`). Endete es
+    /// wegen eines Schutzfalls oder des BMI, bleibt es bei den bisherigen Wegen (beim Laden still, sonst `defineEnded`).
+    static func defineOffNotice(old: GainPlan?, new: GainPlan?, released: Bool = LoseRules.offered) -> SafetyNotice.Reason? {
+        guard !released, let old, old.isDefining, new?.isDefining != true,
+              Protection.allowsDefinePhase(plan: old, released: true) else { return nil }
+        return .defineOff
     }
 
     /// Abnehmen beginnen (aus Zunehmen oder Halten; beim Definieren erst zurück). Nie in einem Schutzfall und nur, wenn

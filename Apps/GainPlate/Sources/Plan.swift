@@ -264,7 +264,10 @@ final class PlanStore {
     init() {
         if let data = UserDefaults.standard.data(forKey: Self.key) {
             // Schutz schlägt frühere Einstellungen (V3): im Schutzfall endet ein Definieren schon beim Laden.
-            plan = GoalModes.leavingDefineIfProtected(try? JSONDecoder().decode(GainPlan.self, from: data))
+            let decoded: GainPlan? = try? JSONDecoder().decode(GainPlan.self, from: data)
+            plan = GoalModes.leavingDefineIfProtected(decoded)
+            // Definieren ausgeschaltet (Prüfer 4.12.2026): einmal ruhig sagen, dass der Plan zurück beim Aufbau ist.
+            if let reason = GoalModes.defineOffNotice(old: decoded, new: plan) { SafetyNotice.save(reason) }
         }
         previous = plan
         ready = true
@@ -279,6 +282,7 @@ final class PlanStore {
         let loaded: GainPlan? = UserDefaults.standard.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(GainPlan.self, from: $0) }
         // Auch eingelesene Einstellungen: im Schutzfall kein Definieren (V3).
         var next: GainPlan? = GoalModes.leavingDefineIfProtected(loaded)
+        if let reason = GoalModes.defineOffNotice(old: loaded, new: next) { SafetyNotice.save(reason) }
         if let restored = next {
             let checked = TargetWeightGuard.validated(restored, currentKg: currentKg)
             if let reason = checked.reason { SafetyNotice.note(reason) }
