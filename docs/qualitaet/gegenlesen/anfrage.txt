@@ -1,2 +1,2 @@
-# Lauf (Zweig 7tbwlw): Firmenname Runde 1, Astra plus Mitleser, nur Text.
-frage-firmenname-1: docs/qualitaet/gegenlesen/eingabe/frage-firmenname-1-auftrag.md
+# Lauf (Zweig 7tbwlw): Firmenname Runde 2, Austausch mit Astra, nur Text.
+frage-firmenname-2: docs/qualitaet/gegenlesen/eingabe/frage-firmenname-1-auftrag.md docs/qualitaet/gegenlesen/frage-firmenname-1.md docs/qualitaet/gegenlesen/eingabe/frage-firmenname-2-auftrag.md
