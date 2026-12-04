@@ -13,8 +13,6 @@ struct RootView: View {
     @State private var shotClub = false
     @State private var quotaNotice: CatchQuota.Start?
     @State private var showManual = false
-    /// Zuletzt gezähltes Foto (eine Auswertung zählt einmal, auch wenn die Ansicht neu erscheint).
-    @State private var countedImage: ObjectIdentifier?
 
     /// Alle Foto-Knöpfe laufen hier durch: mit Abo zuerst die faire Obergrenze, sonst entscheidet der Kern.
     private func startScan() {
@@ -76,7 +74,12 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<CatchAnalysis, CatchResultView>(
                 config: AppRecipe.scanConfig(profile: AnglerProfile(answers: OnboardingStore.load())),
-                countsAsScan: { $0.isUsable },
+                // Der Kern ruft das einmal je gelungener Auswertung auf (nicht beim Neu-Auswerten): dort zählt die faire Obergrenze.
+                countsAsScan: { output in
+                    guard output.isUsable else { return false }
+                    CatchQuota.standard.record()
+                    return true
+                },
                 onClose: { showScan = false }
             ) { scan in
                 CatchResultView(
@@ -87,12 +90,6 @@ struct RootView: View {
                         scan.close()
                     }
                 )
-                .onAppear {
-                    let id = ObjectIdentifier(scan.image)
-                    guard !scan.isDemo, scan.output.isUsable, countedImage != id else { return }
-                    countedImage = id
-                    CatchQuota.standard.record()
-                }
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)
