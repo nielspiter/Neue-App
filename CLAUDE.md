@@ -17,7 +17,7 @@ spezialisierte Apps darauf (`Apps/<Name>`). Prinzip: Foto rein, KI-Auswertung ra
   `testflight.yml` lädt eine App hoch, `proxy.yml` veröffentlicht den Proxy.
 - Es gibt keinen Mac in der Arbeitsumgebung: Swift wird nur in der CI kompiliert. Nach jedem Push die CI prüfen.
 
-Neue App: `docs/NEUE_APP_HINZUFUEGEN.md`, Aufbau-Zuteilung je App: `docs/VARIANTEN.md`, Steckbrief je App: `Apps/<Name>/APP.md`.
+Neue App: zuerst `docs/BAUHANDBUCH.md` (Einstieg und Reihenfolge aller Regelwerke), dann `docs/NEUE_APP_HINZUFUEGEN.md`, Aufbau-Zuteilung je App: `docs/VARIANTEN.md`, Steckbrief je App: `Apps/<Name>/APP.md`.
 Basis-Zweig für neue Apps: `claude/project-thread-t4magn`. Neue Apps legen nur eigene Dateien an und ändern den Kern nicht. Einrichtung durch den Inhaber: `docs/EINRICHTUNG.md`.
 Der Inhaber (Niels) ist kein Entwickler: mit ihm Deutsch, einfach, ohne Fachbegriffe.
 
