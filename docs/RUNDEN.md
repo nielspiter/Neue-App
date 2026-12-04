@@ -693,3 +693,12 @@ Anlass: Inhaber am 3.12. 19:50 UTC: viel mehr Apps viel schneller, um das Gesch�
   zusammen etwa 0,60 €; über 1 Cent je Foto bricht der Lauf ab.
 - Wiederwert-Strang: Gemini 3.1 Flash-Lite auf 24 resale-Fällen, 2 Wiederholungen, erwartet 0,10 €; Gegenlauf nur
   bei gutem Ergebnis (0,35 €). Aus den 10 €, die der Inhaber um 11:37 UTC freigegeben hat.
+
+### 4.12.2026 12:22 UTC: Schleifen-Runde
+
+- Fragebogen: Durchlauf 7 nach der neuen Regel umgebaut (auswerten statt wieder zeigen): 12 offene Karten, 6 abgeleitete
+  Entscheidungen eingeklappt, Datenstand 48, Seite Version 13. abgaben/runde-7 von 12:08 UTC enthielt nur
+  Vorbelegungen eines früheren Standes, keine neue Antwort.
+- Zeit: CI auf rszyxa 8 bis 9 Minuten je Lauf, Bildschirmfotos 17 Minuten, zwei Läufe durch Folge-Push abgebrochen,
+  kein Engpass. Kosten: Gemini-Lauf 47330662361 läuft noch; Astra heute 0,33 $ (Läufe 31 bis 36).
+- Stände der App-Stränge kamen heute laufend über den Koordinator; keine eigene Abfrage in dieser Runde.
