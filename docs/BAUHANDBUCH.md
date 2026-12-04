@@ -307,6 +307,22 @@ Jede Zeile: was verglichen wurde, was sich durchgesetzt hat, Quelle. Neue Zeilen
   Wahl dauerhaft viel Geld kostet. Zusätzlich zeigt der Durchlauf laufend, wo seine Mithilfe Tempo oder Gewinn
   bringt (auswählen, bewerten, filmen, etwas anfassen, das nur ein Mensch kann), vor allem vor einem Engpass.
 
+- **Rechtstexte und Prüfungen ohne Anwalt als Standard (Inhaber, 4.12.2026 10:59 und 11:01 UTC):** Keine Kanzlei
+  und kein Steuerberater als fester Schritt. Jede App startet mit dem Umfang und den Aussagen, die keine teure Prüfung
+  brauchen. Nutzungsbedingungen: Apples Standard für alle Apps. Datenschutzerklärung und Impressum: Standard-Texte aus
+  einem seriösen Generator oder Abo, je App an die echten Datenflüsse aus dem Datenblatt angepasst. Ein Abo kostet
+  Geld und braucht das Ja des Inhabers (Karte im Durchlauf). Texte anderer Apps werden nicht kopiert: Sie gehören
+  anderen und beschreiben fremde Datenflüsse; fremde Texte dienen nur als Liste, welche Punkte vorkommen müssen.
+  Heikle Funktionen dürfen gebaut und wählbar sein, werden aber nicht beworben (kein Wort dazu in Store, Stichwörtern,
+  Bildern, Bezahlseite, Begrüßung, Mitteilungen), bleiben hinter einem Schalter und brauchen vor dem Einreichen das
+  ausdrückliche Ja des Inhabers. Das ist seine Risiko-Entscheidung; das Projekt gibt keine Rechtsberatung. Jeder
+  Steckbrief (`APP.md`) nennt in ein bis zwei Sätzen, welches Restrisiko ohne Prüfung bleibt und welche Aussage
+  deshalb nicht gemacht wird. Stand 4.12.: Kalorienzähler: Abnehmen wählbar, nicht beworben, ab 18, Schutzregeln
+  (`gainplate/schutzkonzept-abnehmen.md`); offen bleibt, dass niemand vom Fach die Abgrenzung zum Medizinprodukt und
+  die Hinweise bestätigt hat. Fahrtenbuch: keine Aussage „vom Finanzamt anerkannt“; offen bleibt, ob jede Regel der
+  Finanzverwaltung getroffen ist. Zutatenklar: keine Aussage „zertifiziert“ oder „garantiert halal“; Fehler im
+  Lexikon bleiben möglich. Fangbuch: Schonzeiten und Mindestmaße nur als unverbindliche Angabe mit Quelle.
+  Wiederwert und Fundwert: Preise nur als grobe Orientierung, geringes Restrisiko.
 - Nutzerdaten nur auf dem iPhone. Übertragen wird nur, was im Datenblatt der App steht. Ausnahmen entscheidet nur der
   Inhaber.
 - Ehrliche Bezahlseite, kein Genauigkeits-Versprechen, keine gekauften oder erfundenen Bewertungen.

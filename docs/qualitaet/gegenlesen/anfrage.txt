@@ -40,4 +40,4 @@
 # Lauf 33: zweite Vorauswahl zu zwei Grundsatz-Karten (Autonomie-Vorgabe des Inhabers 4.12. 10:37 UTC), nur Text
 # erledigt: frage-grundsatz-1: docs/qualitaet/gegenlesen/eingabe/frage-grundsatz-1-auftrag.md
 # Lauf 34: zweite Vorauswahl zu drei Karten „ohne Anwalt starten“ (Richtung des Inhabers 4.12. 10:59/11:01 UTC), nur Text
-frage-recht-1: docs/qualitaet/gegenlesen/eingabe/frage-recht-1-auftrag.md
+# erledigt: frage-recht-1: docs/qualitaet/gegenlesen/eingabe/frage-recht-1-auftrag.md

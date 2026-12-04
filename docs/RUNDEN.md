@@ -652,3 +652,16 @@ Anlass: Inhaber am 3.12. 19:50 UTC: viel mehr Apps viel schneller, um das Gesch�
 - Datenschutzseite GainPlate berichtigt (Apple Health: Lesen und Schreiben nur nach eigenem Schalter), a3934962.
 - Name: Nutriscope verworfen (Verwechslung), vorerst bleibt GainPlate.
 - Kosten-Buch unverändert rund 8,60 € von 15 €.
+
+### 4.12.2026 11:10 UTC: Lauf 34, „ohne Anwalt starten“ (Richtung des Inhabers 10:59 und 11:01 UTC)
+
+- Inhaber: keine Anwälte als Standard, Standard-Rechtstexte und Abo gut, Kalorienzähler ohne Werbewort „Abnehmen“
+  starten, mit dem beginnen, was keine teure Prüfung braucht. Regel in `docs/BAUHANDBUCH.md` Teil E.
+- Durchlauf 6: Karte „Anfrage zur Rechtsprüfung“ entfernt; neu „Abnehmen wählbar ohne Kanzlei-Prüfung?“ (Wunsch des
+  Prüfers: ausdrückliches Ja vor dem Einreichen) und „Rechtstexte: Standard und Abo“ (Geld, sein Ja).
+- Astra Lauf 34 (0,03 $, `docs/qualitaet/gegenlesen/frage-recht-1.md`): Abnehmen: erst ohne starten, Prüfung aus
+  Einnahmen (weicht ab; beide Vorauswahlen stehen in der Karte, eigene Empfehlung folgt dem Wunsch des Inhabers).
+  Rechtstexte: Abo (gleich). Fahrtenbuch: Durchsicht vor dem Start (weicht ab von „nach ersten zahlenden Nutzern“);
+  übernommen als Auflage ohne Kosten: an Testfahrten prüfen, dass spätere Änderungen im Export sichtbar bleiben.
+  Karte Fahrtenbuch folgt in Durchlauf 7. Astra heute zusammen 0,27 $.
+
