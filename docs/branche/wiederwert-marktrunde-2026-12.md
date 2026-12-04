@@ -173,3 +173,11 @@ Alle gelesen am 3.12.2026.
 - Kleinanzeigen: [mobiflip, 17.11.2026](https://www.mobiflip.de/?p=495467), [mobiflip, 18.11.2025](https://www.mobiflip.de/?p=471571), [GIGA, 28.11.2026](https://www.giga.de/tech/neue-funktion-bei-kleinanzeigen-nimmt-euch-die-laestigste-arbeit-ab--01M896WYYQGVVDZ1CCPPF7WMKB)
 - eBay: [TECHBOOK, 12.11.2026](https://www.techbook.de/shop-pay/shops-marktplaetze/ebay-angebot-ki-foto), eBay-Forum [„KI-Text-Assistent schadet mehr als er nützt“](https://community.ebay.de/t5/Vorschl%C3%A4ge-und-R%C3%BCckmeldungen-zur/KI-Text-Assistent-schadet-mehr-als-er-n%C3%BCtzt/m-p/4983752) und [„Die KI von Ebay braucht ganz dringend eine Überarbeitung“](https://community.ebay.de/t5/Vorschl%C3%A4ge-und-R%C3%BCckmeldungen-zur/Die-KI-von-Ebay-braucht-ganz-dringend-eine-%C3%BCberarbeitung/m-p/4831192)
 - Vinted: [mobiflip, 5.8.2025](https://www.mobiflip.de/ki-auswertung-bei-vinted-nutzerinhalte-werden-trainingsmaterial/), [Crosslist, Stand 20.10.2026](https://crosslist.com/blog/does-vinted-allow-resellers), [Nova Analytics, 19.8.2026](https://novadata.io/resources/news/vinted-seller-bans-automated-enforcement-august-2026)
+
+## Nachtrag 4.12.: Gratis-KI bei Kleinanzeigen (ungeprüft)
+Laut mobiflip (17.11.2026) kündigt Kleinanzeigen eine eigene kostenlose KI an: aus einem Foto Wert, Nachfrage, Preisvorschlag und
+Inserat. Das wäre der direkteste Gratis-Gegner, beschränkt auf eine Plattform. Folge für Wiederwert: Der Wert liegt nicht im
+Inserat allein, sondern im Drumherum, das eine Plattform-KI nicht hat: ein Foto für Vinted, Kleinanzeigen und eBay zugleich,
+Stapel über alle Plattformen, Angebot prüfen, Einnahmen und ehrliche Preis-Orientierung mit Link zu echten Verkäufen. Store-Text
+und erste Bilder müssen das plattformübergreifend zeigen (STORE.md). Neu gefunden: „AI Listing Assistant“ (Stände Entwurf,
+Eingestellt, Verkauft). Quelle der vollen Karte: /mnt/project-files/konkurrenz-erfassen/apps/01-wiederwert.md
