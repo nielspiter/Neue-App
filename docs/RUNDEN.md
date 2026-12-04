@@ -601,3 +601,15 @@ Methode des Branchenreports (Strang „Erfolgreiche US-Apps für Europa finden�
 Ergebnis `docs/qualitaet/gegenlesen/branchenreport-methode-1.md`, Kopie für den Strang unter
 `/mnt/project-files/branchenreport/astra-urteil.md`. Auswertung liegt beim Strang. Läuft über den OpenAI-Deckel
 (50 € im Monat), nicht über das GainPlate-Kosten-Buch.
+
+### 4.12. 00:40 UTC · Schleifen-Runde: Fragebogen auf „mehr Apps, schneller“ gestellt
+
+Anlass: Inhaber am 3.12. 19:50 UTC: viel mehr Apps viel schneller, um das Geschäft zu testen.
+- Durchlauf 6 war noch nicht abgegeben. Acht neue Fragen oben angefügt (jetzt 18): schmaler erster Stand, Zusatznutzung
+  (100 oder 300 € im Monat, ersetzt die Kapazitäts-Frage vom 3.12.), Mac mini, Filmwoche 7.–13.12., Videos für günstige KIs,
+  App-Datendienst, Auffüll-Werte aus USDA (Ausnahme für Estimate.swift darf nur der Inhaber geben), Abgleich-Lauf der Tabellen.
+  Frist 8.12. Bei Geld gilt nichts von selbst.
+- Zeit: Bau-Läufe auf rszyxa seit 3.12. 19:54 UTC alle grün, 5 bis 18 Minuten, kein Abbruch mehr. Kein Zeitfresser.
+- Datenschutzseite GainPlate berichtigt (Apple Health: Lesen und Schreiben nur nach eigenem Schalter), a3934962.
+- Name: Nutriscope verworfen (Verwechslung), vorerst bleibt GainPlate.
+- Kosten-Buch unverändert rund 8,60 € von 15 €.
