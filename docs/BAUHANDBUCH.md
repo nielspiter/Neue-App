@@ -499,6 +499,10 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
   angemeldeten Browser. Tabu: private Fotos, Dokumente und Daten. Passwörter sieht und tippt Claude nie; er bleibt
   angemeldet, Chrome oder die Passwörter-App füllen aus; Touch ID, Handy-Codes, Geld und neue Konten bleiben bei ihm.
   Im Fragebogen steht nur noch, was wirklich nur er kann.
+  Gebündelt (Inhaber 4.12. 17:56 UTC): nie wegen Kleinigkeiten um Fingerabdruck oder Anmeldung bitten. Er bleibt in
+  Chrome angemeldet. Abgelaufene Anmeldungen und Schritte mit Touch ID sammelt Claude und zeigt sie höchstens einmal je
+  Woche (oder bei echtem Bedarf) als eine Karte „Anmelde-Runde“ im Fragebogen, mit Liste der Seiten und je Seite der
+  Stelle, an der er bestätigt. Passwörter ohne Fingerabdruck ausfüllen lassen wird nicht eingerichtet (Sicherheit).
   Erstes Beispiel 4.12. 17:57 UTC: Standard-Zweig auf `hebc7k` umgestellt und GitHub-Budget geprüft (alles schon 0 $
   mit Sperre), beides über seinen Chrome, nachgeprüft mit `gh api`.
 - **Anleitungen stehen vollständig in der Karte selbst (Inhaber 4.12.2026 17:53 UTC).** Nie auf ein anderes Dokument
