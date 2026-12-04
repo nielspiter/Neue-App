@@ -2375,8 +2375,8 @@
 "plan3.idx.program.k" = "Programm geführt gemeinsam manuell selbst Wochentag";
 "plan3.idx.training" = "Trainingstage und Zuschlag";
 "plan3.idx.training.k" = "Training Sport Trainingstag Zuschlag mehr essen oben drauf";
-"plan3.idx.goalMode" = "Halten, Definieren, Pause und Ziel sperren";
-"plan3.idx.goalMode.k" = "Halten Definieren Mini-Cut Pause sperren Sperre Urlaub erhalten Fett abbauen";
+"plan3.idx.goalMode" = "Halten, Pause und Ziel sperren";
+"plan3.idx.goalMode.k" = "Halten Pause sperren Sperre Urlaub erhalten Körperumbau";
 "plan3.idx.goalHistory" = "Zielverlauf";
 "plan3.idx.goalHistory.k" = "Verlauf frühere Ziele Änderungen";
 "plan3.idx.budget" = "Wochenbudget: Kalorien zwischen Tagen verschieben";

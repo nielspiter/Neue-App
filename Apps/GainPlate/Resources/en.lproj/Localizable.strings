@@ -2375,8 +2375,8 @@
 "plan3.idx.program.k" = "program guided together manual weekday";
 "plan3.idx.training" = "Training days and extra";
 "plan3.idx.training.k" = "training sport training day extra eat more on top";
-"plan3.idx.goalMode" = "Maintain, define, pause and lock goal";
-"plan3.idx.goalMode.k" = "maintain define mini cut pause lock holiday lose fat";
+"plan3.idx.goalMode" = "Maintain, pause and lock goal";
+"plan3.idx.goalMode.k" = "maintain pause lock holiday recomposition";
 "plan3.idx.goalHistory" = "Goal history";
 "plan3.idx.goalHistory.k" = "history earlier goals changes";
 "plan3.idx.budget" = "Week budget: move calories between days";
