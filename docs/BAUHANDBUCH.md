@@ -296,6 +296,17 @@ Jede Zeile: was verglichen wurde, was sich durchgesetzt hat, Quelle. Neue Zeilen
 
 ## Teil E: Regeln, die für jede App gelten
 
+- **Autonomie-Regel (Inhaber, 4.12.2026 10:37 UTC, dauerhaft):** Der Inhaber soll nicht der Engpass sein; etwa 95 %
+  erledigt und entscheidet das Projekt selbst. Jeder Strang entscheidet selbst, was sich später leicht ändern lässt
+  (Vorlieben, Namen, Preise, Reihenfolgen, Umfang einer ersten Fassung): mit der eigenen Empfehlung und Astra als
+  Gegenstimme. Wählen beide gleich, gilt es. Wählen sie verschieden, gilt die günstigere und leichter umkehrbare
+  Möglichkeit, außer der Inhaber hat sich zu dem Punkt schon geäußert, dann gilt sein Wunsch. Jede solche
+  Entscheidung steht mit Grund und Einspruchsfrist im Durchlauf (Teil „Habe ich entschieden“) und im Wochenbericht;
+  die Arbeit läuft sofort weiter. Beim Inhaber bleiben: Geld, Verträge und Rechtliches, Geheimnisse, alles in seinem
+  Namen, das Einreichen bei Apple, Ausnahmen von seinen eigenen Regeln, und Entscheidungen, bei denen eine schlechte
+  Wahl dauerhaft viel Geld kostet. Zusätzlich zeigt der Durchlauf laufend, wo seine Mithilfe Tempo oder Gewinn
+  bringt (auswählen, bewerten, filmen, etwas anfassen, das nur ein Mensch kann), vor allem vor einem Engpass.
+
 - Nutzerdaten nur auf dem iPhone. Übertragen wird nur, was im Datenblatt der App steht. Ausnahmen entscheidet nur der
   Inhaber.
 - Ehrliche Bezahlseite, kein Genauigkeits-Versprechen, keine gekauften oder erfundenen Bewertungen.
@@ -332,6 +343,7 @@ Projekts (Schätzung); gemessene Zeiten werden hier nachgetragen, sobald drei Ap
 
 | Datum | Anlass | Änderung |
 |---|---|---|
+| 2026-12-04 | Vorgabe des Inhabers 10:37 UTC | Teil E: Autonomie-Regel; Durchlauf in drei Teilen (nur du, deine Hilfe bringt Gewinn, habe ich entschieden) |
 | 2026-12-04 | Rückmeldung des Inhabers 10:13 und 10:23 UTC | Teil E: ein Feld je Karte mit Sofort-Antwort, Knopfnamen zweisprachig |
 | 2026-12-04 | Vorgabe des Inhabers 10:08 UTC | Teil E: zwei Vorauswahlen je Karte, „nebenbei“ oder „braucht Zeit“, echte kritische Punkte, Bündeln gleicher Erledigungen |
 | 2026-12-04 | Meldung Fundwert | Schritt 4: faire Grenze ohne Kernänderung zählen, Lücke bei Nachfragen |

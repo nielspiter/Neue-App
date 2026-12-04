@@ -2,6 +2,16 @@
 
 Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
 
+## 4.12. 10:45 UTC · Selbst entschieden nach der Autonomie-Regel (Einspruch bis 8.12.)
+
+Vorgabe des Inhabers 4.12. 10:37 UTC. Neun Karten aus Durchlauf 6 entschieden, im Fragebogen Teil 3 sichtbar:
+tempo-schmal (neue Apps starten schmal, Kalorienzähler ausgenommen), datendienst (nichts buchen), zusatz (keine
+Zusatz-Funktion vor dem Start, Astra; iCloud-Sicherung nur mit eigenem Ja), koerperumbau (viertes Ziel sichtbar,
+gerechnet wie Halten; Wunsch des Inhabers vom 3.12.), wiederwert-grenze (Abo 25 am Tag und 150 im Monat, Test 10),
+wiederwert-preis (Jahr 39,99 €, Monat 4,99 €, 7 Tage Test, Astra), zk-strichcode (als erstes Update, Astra),
+zk-schulen (einzelne Fragen, keine Schulen mit Namen), zk-preis (19,99 € im Jahr, 2,99 € im Monat, 7 Tage Test).
+Beim Inhaber bleiben 18 Karten (Geld, Recht, Schlüssel, Ausnahmen, Mithilfe).
+
 ## 4.12. 10:25 UTC · Gegenlesen Lauf 32 (Astra, 0,04 $)
 
 Zweite Vorauswahl zu 6 Plan-Punkten (Portfolio-Plan) und 2 Karten-Entwürfen für Durchlauf 7 (Gewerbeform, Anschrift).
