@@ -41,7 +41,9 @@ was der Marktführer hat und Wiederwert laut SOLL nicht, je Punkt Nutzen für Nu
 Ergebnis: neue Datei `docs/branche/zugang2/Wiederwert-abgleich-2026-12.md` auf eigener Arbeitskopie
 `claude/zugang2-wiederwert-a1`, dann per Pull Request nach `cznay1` (nicht selbst einmischen).
 Reihenfolge: 1
-Fertig, wenn: Datei mit mindestens 10 belegten Punkten, Quellen verlinkt, @@@
+Fertig, wenn: Datei mit mindestens 10 belegten Punkten, Quellen verlinkt, Pull Request offen, Bericht hier angehängt.
+Modell: Opus 5.5, Recherche-Helfer Sonnet 5.5
+
 ## A-2026-12-04-2 | Zutatenklar | wartet (Pause bis ca. 9.12., Beschluss Inhaber 4.12. abends)
 Aufgabe: wie A-2026-12-04-1, für Zutatenklar. Quellen: `Apps/Zutatenklar/SOLL.md`, `APP.md` (Sammelzweig),
 `docs/branche/02-etiketten-familie.md` (cznay1). Zusätzlich: Welche Allergene und Zusatzstoff-Kennzeichnungen nach
@@ -101,4 +103,5 @@ Leitbilds). Keine fremden Bilder ins Repo, nur Text und Links.
 Ergebnis: `docs/branche/zugang2/Wiederwert-leitbild-inventar.md`, Arbeitskopie `claude/zugang2-wiederwert-a5` von
 `cznay1`, Pull Request nach `cznay1`.
 Reihenfolge: 5
-Fertig, wenn: Leitbild begründet, mindestens 15 Bildschirme erfasst, Hauptablauf vollständig, Quellen verlinkt, @@@
+Fertig, wenn: Leitbild begründet, mindestens 15 Bildschirme erfasst, Hauptablauf vollständig, Quellen verlinkt, Pull Request offen, Bericht hier angehängt.
+Modell: Sonnet 5.5 für Recherche und Bildschirmliste, Opus 5.5 nur für die Wahl des Leitbilds und „jetzt / später / nie“
