@@ -11,7 +11,7 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 | Ordner / Anzeigename | `Apps/Fangbuch` / „Fangbuch“ |
 | Bundle-ID | `com.nielspiter.fangbuch` |
 | Proxy-ID | `fishing` (`proxy/src/recipes/fishing.ts`) |
-| Abos | `fangbuch.premium.yearly` (Vorschlag 24,99 €, 3 Tage gratis), `fangbuch.premium.monthly` (4,99 €); bewusst **kein Wochenabo** |
+| Abos | `fangbuch.premium.yearly` (Annahme 24,99 €, 7 Tage gratis wie `trialDays` im Rezept; Preis offen, siehe `STORE.md`), `fangbuch.premium.monthly` (4,99 €); bewusst **kein Wochenabo** |
 | Gratis | 3 Fänge bestimmen; Fangbuch, Rekorde, Köder-Statistik und Fangliste bleiben ohne Abo nutzbar |
 | Aufbau | Menü klassisch, Fragebogen mit Zähler, Zeilen, Titel mittig, Fragen → Plan → App (Bezahlseite erst nach den Gratis-Fängen, Messlatte A1), Bezahlseite „Vergleich“, Analyse mit kreisendem Ring, Rahmen mit Ecken, Fahrplan als Zeitleiste, Karten mit Rand, Knöpfe eckig mit Verlauf, Hintergrund gruppiert, Schrift normal/halbfett |
 | Farben | Schilfoliv `#4D6A1F`, Blinker-Gold `#E0A21B` |
@@ -27,6 +27,8 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 - **Zusatzfotos:** Foto auf dem Maßband (genauere Länge) und Detailfoto (sicherere Art).
 - **Fangbuch** nach Angeltagen mit Gewässer, Köder, zurückgesetzt/entnommen, Filter nach Art, nachträglich änderbar.
 - **Fangliste teilen:** Jahr je Gewässer und Art zusammengefasst (Anzahl, entnommen, Längen), z. B. für die Fangmeldung.
+- **Angeltage ohne Fang** („Heute ohne Fang eintragen“) und **Erfolgsquote**; **Deine Gewässer** mit Fängen, Angeltagen, häufigster Art und (nur bei bekanntem Ort, nur auf Tipp) Apple Karten.
+- **Fangbuch als Tabelle** (CSV, Profil → Deine Daten), ohne Ort und Fotos; unsichere Art und geschätzte Länge bleiben markiert.
 - **Rekorde je Art** mit Konfetti beim neuen persönlichen Rekord, **Köder-Statistik** (welcher Köder fängt welche Art).
 - „Am Wasser“: Gewässer und Köder für heute einmal einstellen, jeder Fang übernimmt sie; Saisonziele als Zeitleiste.
 
@@ -34,7 +36,7 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 - Schonmaß und Schonzeit immer als Hinweis „ohne Gewähr, bitte selbst prüfen“; Gewässerordnung geht vor.
 - Umgang mit dem Fisch: schonend zurücksetzen oder nach Tierschutz versorgen (sachlich, kurz).
 - Länge, Gewicht und Art als Schätzung gekennzeichnet. Kein Mindestalter, kein Gesundheitsthema.
-- Kein Standort-Zugriff: das Gewässer wird als Name eingetragen (weniger Berechtigungen, alles lokal).
+- Standort nur „beim Verwenden“ und nur für das Wetter zu einem frischen Fang: ungefährer Ort (auf etwa 1 km gerundet) an Apples Wetterdienst. Das Gewässer wird als Name eingetragen. Ohne Erlaubnis: Wetter von Hand.
 
 ## Offene Punkte
 - Name im App Store und Marke prüfen (Niels).

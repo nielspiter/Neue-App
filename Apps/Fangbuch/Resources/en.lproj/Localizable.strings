@@ -56,9 +56,9 @@
 "plan.how.3" = "Release or keep, then log water and bait.";
 "plan.cta" = "Open my logbook";
 "paywall.headline" = "Every catch identified and measured";
-"paywall.sub" = "Unlimited species checks, size estimates and minimum size checks.";
+"paywall.sub" = "Identify fish, estimate length and check the size limit: up to 20 catches a day and 150 a month. Manual entry always works.";
 "paywall.b.scans" = "Identify species";
-"paywall.b.rules" = "Verdict from the official table";
+"paywall.b.rules" = "Traffic light from the official table (manual too)";
 "paywall.b.log" = "Logbook with water and bait";
 "paywall.b.records" = "Records and bait stats";
 "paywall.b.export" = "Shareable catch list";
@@ -405,3 +405,9 @@
 "csv.note" = "Note";
 "csv.yes" = "yes";
 "csv.no" = "no";
+
+"paywall.cap.value" = "%d/day";
+"quota.title" = "Enough identified for today";
+"quota.day" = "You have already identified %d catches by photo today. That is the fair limit in the subscription, so it stays affordable for everyone. Add more catches by hand, with traffic light and all. Photos work again tomorrow.";
+"quota.month" = "You have already identified %d catches by photo this month. That is the fair limit in the subscription. Add more catches by hand, with traffic light and all. Photos work again from the 1st of next month.";
+"quota.close" = "Close";

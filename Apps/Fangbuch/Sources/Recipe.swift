@@ -62,8 +62,8 @@ enum AppRecipe {
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
-            PaywallBenefit(systemImage: "fish.fill", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "ruler.fill", text: T("paywall.b.rules"), freeValue: "3×", premiumValue: "∞"),
+            PaywallBenefit(systemImage: "fish.fill", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: T("paywall.cap.value", CatchQuota.dailyCap)),
+            PaywallBenefit(systemImage: "ruler.fill", text: T("paywall.b.rules"), freeValue: "✓", premiumValue: "✓"),
             PaywallBenefit(systemImage: "book.closed.fill", text: T("paywall.b.log"), freeValue: "✓"),
             PaywallBenefit(systemImage: "trophy.fill", text: T("paywall.b.records"), freeValue: "✓"),
             PaywallBenefit(systemImage: "square.and.arrow.up", text: T("paywall.b.export"), freeValue: "✓")

@@ -111,4 +111,24 @@ final class FishingDaysTests: XCTestCase {
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Catch>()), 0)
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<BlankDay>()), 0)
     }
+
+    /// Faire Obergrenze: nur mit Zugang, je Tag und Monat, neuer Tag beginnt bei null.
+    func testQuotaLimitsPhotosPerDayAndMonth() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "fangbuch.quota.test"))
+        defaults.removePersistentDomain(forName: "fangbuch.quota.test")
+        let quota = CatchQuota(defaults: defaults, calendar: calendar)
+        XCTAssertEqual(quota.start(hasAccess: true, now: day(1, 6)), .allowed)
+        for _ in 0..<CatchQuota.dailyCap { quota.record(now: day(1, 6)) }
+        XCTAssertEqual(quota.start(hasAccess: true, now: day(1, 6, hour: 20)), .dailyCapReached)
+        XCTAssertEqual(quota.start(hasAccess: false, now: day(1, 6, hour: 20)), .allowed)
+        XCTAssertEqual(quota.start(hasAccess: true, now: day(2, 6)), .allowed)
+        var date = day(2, 6)
+        while quota.usedThisMonth(now: date) < CatchQuota.monthlyCap {
+            if quota.usedToday(now: date) >= CatchQuota.dailyCap { date = calendar.date(byAdding: .day, value: 1, to: date)! }
+            quota.record(now: date)
+        }
+        XCTAssertEqual(quota.start(hasAccess: true, now: calendar.date(byAdding: .day, value: 1, to: date)!), .monthlyCapReached)
+        XCTAssertEqual(quota.start(hasAccess: true, now: day(1, 7)), .allowed)
+        defaults.removePersistentDomain(forName: "fangbuch.quota.test")
+    }
 }

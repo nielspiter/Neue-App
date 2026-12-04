@@ -56,9 +56,9 @@
 "plan.how.3" = "Zurücksetzen oder entnehmen, Gewässer und Köder ins Fangbuch.";
 "plan.cta" = "Zum Fangbuch";
 "paywall.headline" = "Jeder Fang bestimmt und gemessen";
-"paywall.sub" = "Unbegrenzt Fische bestimmen, Länge schätzen und Schonmaß prüfen.";
+"paywall.sub" = "Fische bestimmen, Länge schätzen und Schonmaß prüfen: bis zu 20 Fänge am Tag und 150 im Monat. Eintragen von Hand geht immer.";
 "paywall.b.scans" = "Fischart bestimmen";
-"paywall.b.rules" = "Ampel mit amtlicher Tabelle";
+"paywall.b.rules" = "Ampel mit amtlicher Tabelle (auch von Hand)";
 "paywall.b.log" = "Fangbuch mit Gewässer und Köder";
 "paywall.b.records" = "Rekorde und Köder-Statistik";
 "paywall.b.export" = "Fangliste zum Teilen";
@@ -405,3 +405,9 @@
 "csv.note" = "Notiz";
 "csv.yes" = "ja";
 "csv.no" = "nein";
+
+"paywall.cap.value" = "%d/Tag";
+"quota.title" = "Für heute genug bestimmt";
+"quota.day" = "Du hast heute schon %d Fänge per Foto bestimmt. Das ist die faire Obergrenze im Abo, damit es für alle bezahlbar bleibt. Weitere Fänge trägst du von Hand ein, mit Ampel und allem. Morgen geht es per Foto weiter.";
+"quota.month" = "Du hast diesen Monat schon %d Fänge per Foto bestimmt. Das ist die faire Obergrenze im Abo. Weitere Fänge trägst du von Hand ein, mit Ampel und allem. Ab dem 1. des nächsten Monats geht es per Foto weiter.";
+"quota.close" = "Schließen";

@@ -11,18 +11,28 @@ struct RootView: View {
     @State private var shotCatch: Catch?
     @State private var shotCalendar = false
     @State private var shotClub = false
+    @State private var quotaNotice: CatchQuota.Start?
+    @State private var showManual = false
+    /// Zuletzt gezähltes Foto (eine Auswertung zählt einmal, auch wenn die Ansicht neu erscheint).
+    @State private var countedImage: ObjectIdentifier?
+
+    /// Alle Foto-Knöpfe laufen hier durch: mit Abo zuerst die faire Obergrenze, sonst entscheidet der Kern.
+    private func startScan() {
+        let start = CatchQuota.standard.start(hasAccess: core.purchases.hasAccess)
+        if start == .allowed { showScan = true } else { quotaNotice = start }
+    }
 
     var body: some View {
         TabShell(
             tabs: [
                 ShellTab(id: "water", title: T("tab.water"), systemImage: "water.waves") {
-                    WaterView(onScan: { showScan = true }, onShowLog: { tab = "log" })
+                    WaterView(onScan: startScan, onShowLog: { tab = "log" })
                 },
                 ShellTab(id: "log", title: T("tab.log"), systemImage: "book.closed") {
-                    LogView(onScan: { showScan = true })
+                    LogView(onScan: startScan)
                 },
                 ShellTab(id: "records", title: T("tab.records"), systemImage: "trophy") {
-                    RecordsView(onScan: { showScan = true })
+                    RecordsView(onScan: startScan)
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
                     ProfileScreen()
@@ -32,7 +42,7 @@ struct RootView: View {
             scanLabel: T("scan.button"),
             // Schwebender Knopf nur im Fangbuch; „Am Wasser“ hat den Foto-Knopf in der Karte, Rekorde und Profil brauchen keinen.
             hidesScanButtonOn: ["water", "records", "profile"],
-            onScan: { showScan = true }
+            onScan: startScan
         )
         .badgeCelebration(store: badges)
         .onAppear {
@@ -51,6 +61,14 @@ struct RootView: View {
         .sheet(item: $shotCatch) { item in
             NavigationStack { CatchDetailView(item: item) }
         }
+        .sheet(item: $quotaNotice) { notice in
+            QuotaNoticeView(notice: notice) {
+                quotaNotice = nil
+                showManual = true
+            }
+            .presentationDetents([.medium])
+        }
+        .sheet(isPresented: $showManual) { ManualEntryView() }
         .sheet(isPresented: $shotClub) { ClubRuleEditor(species: .pike) }
         .sheet(isPresented: $shotCalendar) {
             NavigationStack { SeasonCalendarView(region: AnglerProfile(answers: OnboardingStore.load()).region) }
@@ -69,13 +87,19 @@ struct RootView: View {
                         scan.close()
                     }
                 )
+                .onAppear {
+                    let id = ObjectIdentifier(scan.image)
+                    guard !scan.isDemo, scan.output.isUsable, countedImage != id else { return }
+                    countedImage = id
+                    CatchQuota.standard.record()
+                }
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
-            showScan = true
+            startScan()
         }
     }
 }
@@ -181,5 +205,33 @@ enum ScreenshotSupport {
         }
         guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
         return try? Data(contentsOf: url)
+    }
+}
+
+extension CatchQuota.Start: Identifiable {
+    var id: String { "\(self)" }
+}
+
+/// Ruhiger Hinweis, wenn die faire Obergrenze erreicht ist: kein Kaufhinweis, der Weg von Hand daneben.
+struct QuotaNoticeView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    let notice: CatchQuota.Start
+    let onManual: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Image(systemName: "hourglass").font(.largeTitle).foregroundStyle(theme.accent)
+            Text(T("quota.title")).font(theme.heading(.title2))
+            Text(notice == .monthlyCapReached ? T("quota.month", CatchQuota.monthlyCap) : T("quota.day", CatchQuota.dailyCap))
+                .font(theme.font(.body))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(action: onManual) { Label(T("manual.button"), systemImage: "square.and.pencil") }
+                .buttonStyle(.primary)
+            Button(T("quota.close")) { dismiss() }
+                .buttonStyle(.secondary)
+        }
+        .padding(24)
     }
 }
