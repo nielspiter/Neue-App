@@ -220,9 +220,19 @@ struct CheckResultContent: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(check.productName.isEmpty ? T("product.unknown") : check.productName).textRole(.title)
-            if !check.brand.isEmpty {
-                Text(check.brand).textRole(.note).foregroundStyle(.secondary)
+            // Gleicher Bildausschnitt wie im Regal und auf dem Start (Leitfaden Nr. 19): dasselbe Produkt wiedererkennen.
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(check.productName.isEmpty ? T("product.unknown") : check.productName).textRole(.title)
+                    if !check.brand.isEmpty {
+                        Text(check.brand).textRole(.note).foregroundStyle(.secondary)
+                    }
+                }
+                Spacer(minLength: 0)
+                if check.photo != nil {
+                    ProductThumb(data: check.photo, status: Rules.status(check, profile: profile), size: 72)
+                        .accessibilityHidden(true)
+                }
             }
             if let previous {
                 let status = Rules.status(previous, profile: profile)
