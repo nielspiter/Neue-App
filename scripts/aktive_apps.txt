@@ -1,5 +1,2 @@
-# Pause des Inhabers (30.11.2026): nur diese Apps werden in der CI gebaut, auch bei Kern-Änderungen.
-# Datei leeren oder löschen hebt die Pause auf.
-GainPlate
-Wiederwert
-Zutatenklar
+# Eigener Zweig Fangbuch (4jj6gj): nur Fangbuch wird in der CI gebaut. Beim Einmischen in den Sammelzweig nicht übernehmen.
+Fangbuch
