@@ -83,5 +83,7 @@ geht **einmal** der ungefähre Ort (auf etwa 1 km gerundet, Freigabe „beim Ben
 Zurück kommen Temperatur, Luftdruck, Luftdruck-Verlauf und Himmel. Ort und Wetter werden nur im Fang auf dem iPhone
 gespeichert. Ohne Freigabe oder ohne Netz trägt der Nutzer das Wetter selbst ein; dann verlässt nichts das iPhone.
 
+Apple Karten: Nur wenn du in „Deine Gewässer“ auf das Karten-Zeichen tippst, öffnet Apple Karten mit dem Gewässernamen und dem ungefähren Ort (Mittel der gespeicherten Fangorte, auf etwa 1 km gerundet; Test `testWaterMapUsesRoundedPlaceOnlyWhenKnown`). Ohne Tipp geht nichts an Apple Karten. Die Tabelle zum Teilen enthält keinen Ort (Test `testTableKeepsUncertaintyAndNoLocation`).
+
 Nicht gesendet: Gewässername, Standort an den KI-Dienst, Fangbuch, Länge von Hand, Köder, Regeln. Die Ampel rechnet das iPhone.
 Bundesland und Zielfische färben nur die Wahrscheinlichkeit der Art, nicht das Urteil; die Regel kommt aus der Tabelle.
