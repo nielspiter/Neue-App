@@ -77,9 +77,9 @@ Modell: Opus 5.5
 ## A-2026-12-05-4 | GainPlate | offen
 Weg B, Paket **P15 Tests (erster Teil)**, Aufgabenliste wie oben.
 Aufgabe: (1) Prüfliste aus den 17 Punkten des Inhabers vom 4.12. als Datei `Apps/GainPlate/PRUEFLISTE.md` (je Punkt:
-was auf dem iPhone zu sehen sein muss, woran man „erfüllt“ erkennt). Die 17 Punkte stehen in der Aufgabenliste bzw.
-im verlinkten Plan; fehlen sie im Repo, die Datei mit den Punkten aus `AUFGABEN.md` beginnen und die Lücke im Bericht
-nennen. (2) Gerüst für einen UI-Rundgang des neuen Hauptablaufs (Startargument `-newSurface YES`, Seiten Heute,
+was auf dem iPhone zu sehen sein muss, woran man „erfüllt“ erkennt). Die 17 Punkte stehen in
+`Apps/GainPlate/docs/durchklick-2026-12-04.md` auf `claude/project-thread-rszyxa`; fehlt die Datei noch, mit den Punkten
+aus `AUFGABEN.md` beginnen und die Lücke im Bericht nennen. (2) Gerüst für einen UI-Rundgang des neuen Hauptablaufs (Startargument `-newSurface YES`, Seiten Heute,
 Fortschritt, Profil laut `Sources/NewSurface.swift`) als eigene Test-Datei, so weit die Seiten schon existieren; Schritte
 für noch fehlende Seiten als übersprungene Tests mit Kommentar „wartet auf P3/P4/P5“.
 Arbeitskopie: `claude/zugang2-gainplate-p15` von `claude/project-thread-rszyxa`; Pull Request nach
