@@ -375,7 +375,7 @@ struct RemindersSettingsView: View {
             if NewSurface.isOn {
                 // D89: Vorschau wie im Foto-Ergebnis (D48), damit klar ist, was ankommt.
                 Section {
-                    ReminderPreviewCard()
+                    ReminderPreviewCard(weighOnly: weightReminder && !mealReminders)
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets())
                 }
