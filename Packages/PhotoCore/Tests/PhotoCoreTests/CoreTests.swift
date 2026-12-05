@@ -935,3 +935,20 @@ final class PendingScanTests: XCTestCase {
         XCTAssertTrue(scan.isRunning)
     }
 }
+
+@MainActor
+final class PendingScanRestoreTests: XCTestCase {
+    func testRestoredIsDoneWithoutWork() async {
+        let id = UUID()
+        let started = Date(timeIntervalSince1970: 1_000)
+        let scan = PendingScan<Int>.restored(id: id, images: [], started: started, output: 7)
+        XCTAssertFalse(scan.isRunning)
+        XCTAssertEqual(scan.id, id)
+        XCTAssertEqual(scan.started, started)
+        XCTAssertNil(scan.depth)
+        guard case .done(7) = scan.state else { return XCTFail("fertig erwartet") }
+        scan.retry()
+        await scan.finished()
+        guard case .done(7) = scan.state else { return XCTFail("bleibt fertig") }
+    }
+}
