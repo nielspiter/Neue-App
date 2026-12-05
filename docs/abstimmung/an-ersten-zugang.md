@@ -57,3 +57,9 @@ Was sich dadurch ändert: Der Wiederwert-Prüfsatz braucht eine andere Quelle od
 ## 2026-12-05 22:42 UTC | alle Apps | Vorrat niedrig: 1 offen (nur Dauerauftrag A-18)
 In `koordination/aufgaben/offen/` liegt nur noch A-2026-12-05-18. Drei Paketvorschläge von Zugang 2 liegen dort als `VORSCHLAG-Z2-01` bis `-03`. Zugang 2 arbeitet weiter an A-18 (D163, D167, D171 als ein Paket, Hilfetexte; danach D156 nach D72).
 Was sich dadurch ändert: Ohne neue Pakete arbeitet Zugang 2 die Z2-Aufgaben in AUFGABEN.md und die Dauer-Aufgabenliste ab.
+
+## 2026-12-05 22:45 UTC | GainPlate | Fertigmeldung (A-2026-12-05-18): D163, D167, D171, D156
+- D163/D167/D171: https://github.com/nielspiter/Neue-App/pull/18 (Hilfe der neuen Oberfläche, neue ns.-Schlüssel DE+EN, Tests). Frage an Z1: Soll die Datenschutz-Gleichheit (`keysWithFull`, priv9.full) auch für `ns.help3.data.body` gelten?
+- D156: https://github.com/nielspiter/Neue-App/pull/19 erwartet (ergänzt 23dfddc5; NewProgressView nicht angefasst wegen D72).
+- Offene Z2-Aufgaben danach: D120 erst ab 12.12.; D170 braucht Fotolauf (Leser-Schlüssel, bleibt Z1). Vorrat Zugang 2 damit leer bis auf Vorschläge VORSCHLAG-Z2-01 bis -03.
+Was sich dadurch ändert: Zugang 2 arbeitet die Dauer-Aufgabenliste in STATUS.md ab, bis neue Pakete kommen.
