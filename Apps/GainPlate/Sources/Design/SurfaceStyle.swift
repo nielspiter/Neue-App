@@ -224,3 +224,21 @@ struct SurfaceOrCard<Content: View>: View {
         }
     }
 }
+
+/// D70: Formular-Seiten der alten Oberfläche bekommen auf der neuen Oberfläche den Seitenhintergrund der neuen Seiten.
+private struct SurfaceFormBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        if NewSurface.isOn {
+            content
+                .scrollContentBackground(.hidden)
+                .background(SurfaceStyle.current.background.color)
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// Seitenhintergrund der neuen Oberfläche für Form und List; ohne neue Oberfläche unverändert.
+    func surfaceFormBackground() -> some View { modifier(SurfaceFormBackground()) }
+}

@@ -1100,6 +1100,7 @@ struct MealDetailView: View {
                 }
             }
         }
+        .surfaceFormBackground()
         }
         .navigationTitle(meal.name)
         .navigationBarTitleDisplayMode(.inline)
