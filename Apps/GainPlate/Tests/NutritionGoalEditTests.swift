@@ -74,9 +74,12 @@ final class NutritionGoalEditTests: XCTestCase {
         let plan = GainPlan.make(from: OnboardingAnswers(values: [
             "goal": "gain", "sex": "male", "birthYear": String(year), "height": "180", "weight": "65", "target": "75"
         ]))
-        let before = NewTodaySummary.make(plan: plan, meals: [], day: .now)
-        let next = NutritionGoalEdit.applying(.protein, plan.proteinTarget + 20, to: NutritionGoalEdit.values(plan))
-        let after = NewTodaySummary.make(plan: NutritionGoalEdit.apply(next, to: plan), meals: [], day: .now)
+        // Ausgangswerte erst einmal ausgeglichen speichern (der Plan selbst muss nicht genau 4/4/9 aufgehen).
+        let start = NutritionGoalEdit.apply(NutritionGoalEdit.applying(.kcal, plan.kcalTarget, to: NutritionGoalEdit.values(plan)),
+                                            to: plan)
+        let before = NewTodaySummary.make(plan: start, meals: [], day: .now)
+        let next = NutritionGoalEdit.applying(.protein, start.proteinTarget + 20, to: NutritionGoalEdit.values(start))
+        let after = NewTodaySummary.make(plan: NutritionGoalEdit.apply(next, to: start), meals: [], day: .now)
         XCTAssertEqual(after.targets.kcal, before.targets.kcal, accuracy: 0.5)
         XCTAssertEqual((after.targetAmount(.protein) ?? 0) - (before.targetAmount(.protein) ?? 0), 20, accuracy: 0.5)
         XCTAssertEqual((after.targetAmount(.carbs) ?? 0) - (before.targetAmount(.carbs) ?? 0), -20, accuracy: 0.5)

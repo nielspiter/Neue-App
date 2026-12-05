@@ -142,11 +142,19 @@ final class DataSheetTests: XCTestCase {
         XCTAssertFalse(Recorder.requests.isEmpty, "keine Anfrage abgefangen")
         let allowedQuery: Set<String> = ["search_terms", "search_simple", "action", "json", "sort_by", "page_size", "fields",
                                          "tagtype_0", "tag_contains_0", "tag_0"]
+        // Neue Suche (D19): nur Suchwort (mit Land), Sprachen, Anzahl und Felder.
+        let allowedFast: Set<String> = ["q", "langs", "page_size", "fields"]
         for recorded in Recorder.requests {
-            XCTAssertEqual(recorded.request.url?.host, "world.openfoodfacts.org")
+            let host: String? = recorded.request.url?.host
+            XCTAssertTrue(host == "world.openfoodfacts.org" || host == "search.openfoodfacts.org", "\(host ?? "")")
             let items = URLComponents(url: recorded.request.url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
-            XCTAssertTrue(Set(items.map(\.name)).isSubset(of: allowedQuery))
-            XCTAssertEqual(items.first { $0.name == "search_terms" }?.value, "Skyr")
+            if host == "search.openfoodfacts.org" {
+                XCTAssertTrue(Set(items.map(\.name)).isSubset(of: allowedFast))
+                XCTAssertTrue(items.first { $0.name == "q" }?.value?.hasPrefix("Skyr") ?? false)
+            } else {
+                XCTAssertTrue(Set(items.map(\.name)).isSubset(of: allowedQuery))
+                XCTAssertEqual(items.first { $0.name == "search_terms" }?.value, "Skyr")
+            }
             let headers = recorded.request.allHTTPHeaderFields ?? [:]
             XCTAssertEqual(headers["User-Agent"], "GainPlate/1.0 (iOS)")
             XCTAssertNil(headers["X-Device-Id"])
