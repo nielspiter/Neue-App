@@ -10,12 +10,15 @@ struct NewMealSummaryHeader: View {
     let carbs: Double
     let fat: Double
     let isEstimate: Bool
+    /// D56: Änderung gegenüber der Ausgangsmenge („−38“), nur im Mengen-Blatt.
+    var kcalDelta: Double? = nil
 
     init(meal: Meal) {
         self.init(kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat, isEstimate: meal.isEstimate)
     }
 
-    init(kcal: Double, protein: Double, carbs: Double, fat: Double, isEstimate: Bool) {
+    init(kcal: Double, protein: Double, carbs: Double, fat: Double, isEstimate: Bool, kcalDelta: Double? = nil) {
+        self.kcalDelta = kcalDelta
         self.kcal = kcal
         self.protein = protein
         self.carbs = carbs
@@ -34,6 +37,15 @@ struct NewMealSummaryHeader: View {
                 Text("kcal")
                     .font(.headline)
                     .foregroundColor(style.secondaryText.color)
+                if let label = NewMealSummaryHeader.deltaLabel(kcalDelta) {
+                    Text(label)
+                        .font(.caption.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundColor(style.secondaryText.color)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(style.cardBorder.color))
+                }
             }
             HStack(spacing: style.spacing.s) {
                 part(.protein, protein, T("macro.protein"))
@@ -60,5 +72,12 @@ struct NewMealSummaryHeader: View {
                 .foregroundColor(style.primaryText.color)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// „+38“ oder „−38“; nichts bei weniger als 1 kcal Unterschied.
+    static func deltaLabel(_ delta: Double?) -> String? {
+        guard let delta, abs(delta) >= 1 else { return nil }
+        let whole: Int = Int(delta.rounded())
+        return whole > 0 ? "+\(whole)" : "\u{2212}\(abs(whole))"
     }
 }

@@ -137,4 +137,7 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D53 (5.12.: Knöpfe ½ / 1 / 1½ / 2 bei jeder Einheit, Gramm bleibt) Mengen-Blatt: Anzahl Portionen mit ½-Schritten, wenn eine Portion bekannt ist (Leitbild Nr. 62), Gramm bleibt daneben
 - [ ] D54 Kurzanleitung beim ersten Foto (3 kurze Seiten, eigene Texte und SF-Symbole, „Verstanden“), danach nie wieder (Leitbild Nr. 68)
 - [ ] D55 Mahlzeit-Detail: kcal-Zahl im Kopf antippen öffnet das Werte-Feld, mit „Zurücksetzen“ auf den Ursprungswert (Leitbild Nr. 63)
-- [ ] D56 Mengen-Blatt: kleine Plakette mit der Änderung gegenüber der Ausgangsmenge („−38 kcal“) an der großen Zahl (Leitbild Nr. 62)
+- [x] D56 (5.12.: Plakette „+38“ / „−38“ neben der großen Zahl, Test) Mengen-Blatt: kleine Plakette mit der Änderung gegenüber der Ausgangsmenge („−38 kcal“) an der großen Zahl (Leitbild Nr. 62)
+- [ ] D57 Heute: leere Karte am ersten Tag mit einem Satz und einem Knopf („Erste Mahlzeit eintragen“), Stufe-2-Punkt 12, nur neue Oberfläche
+- [ ] D58 Mahlzeit bekommt immer einen Namen nach Tageszeit, wenn keiner da ist (Stufe-2-Punkt 11), Test
+- [ ] D59 Wiederwert: Stand lesen (Zweig, APP.md, SOLL.md) und Dauer-Vorrat für den Strang ab 9.12. als Liste in Apps/Wiederwert/AUFGABEN.md vorbereiten, nur Datei, kein Bau

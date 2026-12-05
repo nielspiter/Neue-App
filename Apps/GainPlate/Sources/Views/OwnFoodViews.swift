@@ -22,6 +22,8 @@ struct AmountSheet: View {
     let values: (Double) -> Nutrients
     let onAdd: (Double) -> Void
     @State private var amount: Double?
+    /// D56: Ausgangsmenge für die Plakette am Kopf.
+    private let initialAmount: Double
 
     init(title: String, unit: String, initial: Double, presets: [AmountPreset], footer: String,
          confirmTitle: String = T("quick.add"), values: @escaping (Double) -> Nutrients, onAdd: @escaping (Double) -> Void) {
@@ -33,6 +35,7 @@ struct AmountSheet: View {
         self.values = values
         self.onAdd = onAdd
         _amount = State(initialValue: initial)
+        initialAmount = initial
     }
 
     private var current: Nutrients { values(amount ?? 0) }
@@ -50,7 +53,8 @@ struct AmountSheet: View {
                 if NewSurface.isOn {
                     Section {
                         NewMealSummaryHeader(kcal: current.kcal, protein: current.protein, carbs: current.carbs,
-                                             fat: current.fat, isEstimate: false)
+                                             fat: current.fat, isEstimate: false,
+                                             kcalDelta: current.kcal - values(initialAmount).kcal)
                             .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
                     }
                 }
