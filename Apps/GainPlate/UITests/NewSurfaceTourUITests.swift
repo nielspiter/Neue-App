@@ -60,7 +60,7 @@ final class NewSurfaceTourUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Tagebuch"].exists, "Reiter „Tagebuch“ darf in der neuen Oberfläche nicht stehen")
     }
 
-    /// Plus-Knopf in der Mitte öffnet das Blatt „Eintragen“ mit fünf Wegen.
+    /// Plus-Knopf in der Mitte öffnet das Blatt „Eintragen“ mit sechs Wegen (Name des Tests bleibt).
     func testEintragenBlattHatFuenfWege() throws {
         let app = launchNewSurface()
         XCTAssertTrue(element(app, tabToday).waitForExistence(timeout: 20))
