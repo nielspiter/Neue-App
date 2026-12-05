@@ -137,6 +137,8 @@ Diese Punkte gelten ohne Änderung an der App für alle Apps:
   beim Namen nennt (`AppConfig.aiService`, Standard OpenAI; muss zu `PROVIDER` im Proxy passen). Zurücknehmen im Profil.
   Extra-Satz für heikle Fotos: `ScanFlowConfig(consentNote:)`. Bildschirmfoto: `-shotScan YES -shotConsent YES`.
   Fehlerseite fotografieren: `-shotScan YES -shotError YES` (Dienst-Fehler) oder `-shotScan YES -shotOffline YES` (ohne Netz).
+  Auswertung im Hintergrund (wie Cal AI): `ScanFlowView(…, handOff: { pending in … })` schließt den Ablauf nach dem
+  Foto; die App zeigt `PendingScan.state` (running, done, rejected, failed mit `retry()`) z. B. als Karte auf „Heute“.
   Kamera verweigert fotografieren: `-shotCamera denied` (ohne `-shotScan`; braucht Zugang zur Kamera wie die übrigen Kamera-Fotos der App, sonst erscheint die Bezahlseite).
 - **Bezahlen (A1 bis A4, A6):** in der Regel mindestens eine Gratis-Auswertung (`freeScans: 0` nur nach Entscheidung des Inhabers je App, z. B. GainPlate: Auswertungen nur im Gratis-Test oder mit Premium; Fragebogen, Kamera und Einstellungen zeigen dann keinen Gratis-Zähler, der Foto-Knopf führt zur Bezahlseite); bei `.planThenPaywall` kommt die Bezahlseite
   einmal nach dem ersten Ergebnis, kein zweites Angebot. Preis auf dem Kauf-Knopf, Abbuchungstag als Datum,
