@@ -67,6 +67,8 @@ Spalten: Beginn (UTC) · zusammengeführt (Commit, UTC) · Nacharbeit ja/nein ·
 | P4+P5 Heute fertig, Plus-Knopf | Z1 | 5.12. 03:00 | 3380205a, grün mit 0f327e59 | nein | 1 (Strings-Ende) | keine |
 | P6 Fragebogen | Z1 | 5.12. 03:05 | 7c43b6c2, grün mit 0f327e59 | ja (Test verglich ganzen Plan) | 1 (Strings-Ende) | keine |
 | P7 Teil 1 Bezahl-Regeln | Z1 | 5.12. 03:00 | d830c1c2, grün mit 0f327e59 | nein | keine | keine |
-| P8 Texte | Z1 | 5.12. 03:46 | 6e15e701 | offen (CI) | keine | keine |
+| P8 Texte | Z1 | 5.12. 03:46 | 6e15e701, grün mit fad67726 | nein | keine | keine |
+| P12 Fortschritt | Z1 | 5.12. 04:00 | d59d2608 + cea4e7de (Serie aus wie Fassung 4.1) | offen (CI) | keine | keine |
+| P13 Profil | Z1 | 5.12. 04:00 | b3aa1b63 | offen (CI) | 1 (Strings-Ende) | später an Niels: eigene Angaben-Seite (Größe, Geburtsjahr, Geschlecht) gibt es nicht |
 
 P0-Stand: `Sources/NewSurface.swift`, ab Werk aus; Ansehen mit Startargument `-newSurface YES`. Neue Oberfläche zeigt Heute, Fortschritt, Profil; Tagebuch abgeschaltet (nicht gelöscht), Sprünge dorthin landen auf Heute. Test `NewSurfaceTests`.
