@@ -35,3 +35,4 @@ CI-Fehler, Steuerung); alles andere an Zugang 2.
 
 ## Vermerke
 - (hier: Lebenszeichen älter als 4 Std., Blocker)
+- 2026-12-05T21:14Z: Zugang 2 ohne Lebenszeichen seit 16:08 UTC (über 5 Std.). Ursache bekannt: wartet auf den einmaligen Einfüge-Text von Niels (an ihn 20:20 UTC). Keine weitere Meldung an ihn.
