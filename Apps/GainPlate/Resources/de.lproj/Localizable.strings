@@ -4478,3 +4478,6 @@
 "ns.changes.days" = "%d Tage";
 "ns.changes.all" = "Gesamt";
 "ns.changes.note" = "Am geglätteten Verlauf gemessen, nicht an einzelnen Wiegungen.";
+"ns.weigh.today" = "Heute ist dein Wiegetag.";
+"ns.weigh.next" = "Nächstes Wiegen: %@, in %d Tagen.";
+"ns.weigh.tomorrow" = "Nächstes Wiegen: morgen, %@.";

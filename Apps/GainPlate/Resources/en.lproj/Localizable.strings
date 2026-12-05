@@ -4478,3 +4478,6 @@
 "ns.changes.days" = "%d days";
 "ns.changes.all" = "All time";
 "ns.changes.note" = "Measured on your smoothed trend, not single weigh-ins.";
+"ns.weigh.today" = "Today is your weigh-in day.";
+"ns.weigh.next" = "Next weigh-in: %@, in %d days.";
+"ns.weigh.tomorrow" = "Next weigh-in: tomorrow, %@.";

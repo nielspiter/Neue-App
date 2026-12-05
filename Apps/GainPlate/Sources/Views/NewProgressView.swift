@@ -119,6 +119,7 @@ struct NewProgressView: View {
                 Label(T("weight.add"), systemImage: "scalemass")
             }
             .buttonStyle(SurfacePrimaryButtonStyle())
+            nextWeighLine
             if !weights.isEmpty {
                 // D32: alle Wiegungen (berichtigen, löschen, nachtragen) wie die Gewichtsverlauf-Seite im Leitbild.
                 Button { showWeightLog = true } label: {
@@ -164,6 +165,17 @@ struct NewProgressView: View {
                 .foregroundColor(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// D51: Wiegetag aus den Erinnerungen (ab Werk Montag), ohne Druck formuliert.
+    private var nextWeighLine: some View {
+        let weekday: Int = ReminderTimes.weighDay()
+        let days: Int = ReminderTimes.daysUntilWeighDay(from: .now, weekday: weekday)
+        let name: String = Calendar.current.weekdaySymbols[(weekday - 1) % 7]
+        return Text(days == 0 ? T("ns.weigh.today") : days == 1 ? T("ns.weigh.tomorrow", name) : T("ns.weigh.next", name, days))
+            .font(.footnote)
+            .foregroundColor(style.secondaryText.color)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Gewichtsveränderungen (D50)

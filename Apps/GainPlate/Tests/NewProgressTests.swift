@@ -257,4 +257,15 @@ final class NewProgressTests: XCTestCase {
         XCTAssertTrue(days.contains(nil))
         XCTAssertTrue(summary(plan: plan(), weights: entries, gate: .protectionCase).changes().isEmpty)
     }
+
+    /// D51: Tage bis zum Wiegetag, 0 am Wiegetag selbst.
+    func testDaysUntilWeighDay() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC")!
+        let saturday = Date(timeIntervalSince1970: 1_796_428_800) // 5.12.2026, Samstag
+        XCTAssertEqual(cal.component(.weekday, from: saturday), 7)
+        XCTAssertEqual(ReminderTimes.daysUntilWeighDay(from: saturday, weekday: 2, calendar: cal), 2)
+        XCTAssertEqual(ReminderTimes.daysUntilWeighDay(from: saturday, weekday: 7, calendar: cal), 0)
+        XCTAssertEqual(ReminderTimes.daysUntilWeighDay(from: saturday, weekday: 1, calendar: cal), 1)
+    }
 }

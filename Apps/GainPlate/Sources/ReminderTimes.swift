@@ -34,6 +34,12 @@ enum ReminderTimes {
         return (0...23).contains(hour) ? hour : defaultWeighHour
     }
 
+    /// D51 (Leitbild Nr. 75): Tage bis zum nächsten Wiegetag (0 = heute).
+    static func daysUntilWeighDay(from date: Date, weekday: Int, calendar: Calendar = .current) -> Int {
+        let today: Int = calendar.component(.weekday, from: date)
+        return (weekday - today + 7) % 7
+    }
+
     private static func minutes(_ key: String, _ fallback: Int, _ defaults: UserDefaults) -> Int {
         guard defaults.object(forKey: key) != nil else { return fallback }
         let value = defaults.integer(forKey: key)
