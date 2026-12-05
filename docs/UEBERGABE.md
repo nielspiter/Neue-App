@@ -210,6 +210,11 @@ Schritte:
 4. Meldungen an den Inhaber sind nur Information (Tagesbericht). Keine Meldung darf auf seine Antwort warten oder Arbeit anhalten. Nur der einzelne Schritt mit Geld, Recht, Geheimnissen, Einreichen oder Handeln in seinem Namen wartet; alles andere läuft weiter.
 5. Zugang 2: Fehlt ein Recht, das nur der Inhaber geben kann (z. B. fester Stundenplan in der Hauptsitzung), arbeitet Zugang 2 mit dem, was geht (eigene Weiter-Kette), und vermerkt die Lücke in `docs/abstimmung/an-ersten-zugang.md`, ohne den Inhaber zu drängen.
 
+**Auffangnetz und Kontingent-Ausgleich (Inhaber 5.12.2026 19:06–19:09 UTC):**
+- Auffangnetz: Der Wächter `.github/workflows/waechter.yml` auf `hebc7k` läuft alle 5 Min (GitHub verspätet bis ca. 15 Min), ohne KI. Jeder Zugang hält einen Puls-Zweig (`claude/puls-z1`, `claude/puls-z2`, Commit mit `[skip ci]`) und hat eine Weckruf-PR (6 für Zugang 1, 7 für Zugang 2; nie zusammenführen). Ist der Puls älter als 5 bzw. 8 Min, kommentiert github-actions in der PR und weckt so die abonnierte Sitzung. Nur Bot-Kommentare wecken, Kommentare unter dem Konto des Inhabers nicht. Den Wecker immer am ANFANG einer Runde setzen. Vor dem Privat-Schalten des Repos den Wächter auf */15 stellen (Freiminuten).
+- Kontingent-Ausgleich: Konto 1 wird mittwochs 11:00 Wien zurückgesetzt, Konto 2 samstags 09:00 Wien. Ziel: beide Kontingente gleichmäßig bis zum jeweiligen Zurücksetzen aufbrauchen, durch mehr Arbeit, nicht durch teurere Modelle. Ist ein Konto fast leer, macht es nur noch, was nur es kann (Zugang 1: Zusammenführen, Kern, gemeinsame Dateien, CI-Fehler, knapper Koordinator); alle anderen Pakete, auch von GainPlate (Vertretungsregel Abschnitt 2), gehen als Aufträge an das andere Konto, Vorrat dort mindestens 5, eher 8. Danach Arbeit nach der verbleibenden Zeit bis zum jeweiligen Zurücksetzen verteilen. Claude kann Kontingente nicht ablesen; Anzeichen „Grenze erreicht“: Sitzungen enden mit Limit-Fehler, dann wechselt alle Arbeit zum anderen Konto.
+- Stand 5.12. abends: Konto 1 fast leer (bis Mi 9.12. 11:00 Wien nur Zugang-1-Eigenes), Konto 2 trägt die übrige Arbeit.
+
 ## Begriffe
 
 | Begriff | Bedeutung |
