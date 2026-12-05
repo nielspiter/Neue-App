@@ -387,7 +387,21 @@ struct NewTodayView: View {
             line = T("nt3.tile.only", eaten)
         }
         return VStack(alignment: .leading, spacing: style.spacing.xs) {
-            Circle().fill(style.accent(for: macro).color).frame(width: 10, height: 10)
+            if let target = s.targetAmount(macro), target > 0 {
+                // Kleiner Ring je Nährwert (Branchenstandard): Anteil gegessen am Tagesziel, höchstens voll.
+                let share: Double = min(max(s.eatenAmount(macro) / target, 0), 1)
+                ZStack {
+                    Circle().stroke(style.accent(for: macro).color.opacity(0.2), lineWidth: 4)
+                    Circle()
+                        .trim(from: 0, to: CGFloat(share))
+                        .stroke(style.accent(for: macro).color, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                }
+                .frame(width: 28, height: 28)
+                .accessibilityHidden(true)
+            } else {
+                Circle().fill(style.accent(for: macro).color).frame(width: 10, height: 10)
+            }
             Text(line)
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
