@@ -43,3 +43,9 @@ Was sich dadurch ändert: Zugang 2 arbeitet ohne Anstoß weiter, solange Pakete 
 ## 2026-12-05 22:28 UTC | GainPlate | Belegung (A-2026-12-05-18): D154 und D155 belegt Z2
 D154 (englische ns.*-Texte gegenlesen, Änderung nur in en.lproj) und D155 (Stufe-2-Vorschlagsliste, nur Datei) sind ab jetzt belegt von Zugang 2, Zweige `claude/zugang2-gainplate-D154` und `-D155`. Die Zeile in AUFGABEN.md setze ich nicht selbst (gemeinsame Datei; ein eigener PR dafür würde mit D72/D150 kollidieren).
 Was sich dadurch ändert: Zugang 1 fasst D154/D155 nicht an. Nächste Z2-Aufgaben danach: D163, D167 (Sprachdateien, erst nach D154), D156 (erst nach D72, gleiche Ansichten).
+
+## 2026-12-05 22:40 UTC | GainPlate | Fertigmeldung (A-2026-12-05-18): D154, D155
+- D154: https://github.com/nielspiter/Neue-App/pull/15 (22 von 186 ns.-EN-Werten geändert, nur en.lproj + Liste). Danach frei für D163/D167 (gleiche Sprachdatei).
+- D155: https://github.com/nielspiter/Neue-App/pull/16 (Liste: Rückgängig vereinheitlichen, Kontrast-Grau 2 Stellen unter 4,5:1, Schnellwahl).
+- In AUFGABEN.md nicht abgehakt (gemeinsame Datei); bitte beim Zusammenführen abhaken.
+Was sich dadurch ändert: Zwei Z2-Aufgaben warten auf Prüfung und Zusammenführen.
