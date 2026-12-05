@@ -262,6 +262,27 @@ final class NewProgressTests: XCTestCase {
                           NewProgressSummary.energyA11yLine(period: "7", kcal: -50))
     }
 
+    /// D72: Beispieltage für den Fotolauf füllen nur leere Tage 6 bis 40; mit den Wiegungen der Beispieldaten
+    /// (alle 7 Tage, ab vor 30 Tagen) entstehen damit Zeilen der Energie-Karte.
+    func testEnergySampleIntake() {
+        let now = Date(timeIntervalSince1970: 1_796_428_800)
+        var utc = Calendar(identifier: .gregorian); utc.timeZone = TimeZone(identifier: "UTC")!
+        let ownDay = utc.startOfDay(for: utc.date(byAdding: .day, value: -10, to: now)!)
+        let own = IntakeDay(day: ownDay, kcal: 1800, kcalLow: 1800, kcalHigh: 1800,
+                            protein: 90, carbs: 200, fat: 60, hasEstimates: false)
+        let filled = NewProgressSummary.energySampleIntake([own], now: now, calendar: utc)
+        XCTAssertEqual(filled.count, 35)
+        XCTAssertEqual(filled.first(where: { $0.day == ownDay })?.kcal, 1800)
+        XCTAssertEqual(filled.map(\.day), filled.map(\.day).sorted())
+        let weights: [(date: Date, kg: Double)] = (0..<5).map { week in
+            (date: utc.date(byAdding: .day, value: -30 + week * 7, to: now)!, kg: 66 + Double(week) * 0.45)
+        }
+        let list = NewProgressSummary.energyChanges(now: now, calendar: utc) { date in
+            Expenditure.fromData(intake: filled, weights: weights, now: date, calendar: utc).estimate?.mid
+        }
+        XCTAssertFalse(list.isEmpty)
+    }
+
     /// D88: Veränderung zur vorherigen Wiegung, auf 0,1 gerundet; die älteste hat keine.
     func testWeightLogDelta() {
         let list: [Double] = [70.46, 70.1, 69.5]

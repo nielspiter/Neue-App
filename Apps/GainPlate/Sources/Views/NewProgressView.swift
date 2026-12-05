@@ -40,6 +40,7 @@ struct NewProgressView: View {
     var body: some View {
         let data: NewProgressSummary = summary
         NavigationStack {
+            ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: style.spacing.m) {
                     Text(T("tab.progress"))
@@ -50,7 +51,7 @@ struct NewProgressView: View {
                         let changes = data.changes()
                         if !changes.isEmpty { changesCard(changes) }
                         let energy = energyChanges()
-                        if !energy.isEmpty { energyCard(energy) }
+                        if !energy.isEmpty { energyCard(energy).id("energy") }
                     } else {
                         // Schutzfall und zahlenarm: die ruhige Karte der alten Seite, ohne Zahl und ohne Kurve.
                         WeightHeaderCard()
@@ -69,6 +70,13 @@ struct NewProgressView: View {
             .background(style.background.color)
             .toolbar(.hidden, for: .navigationBar)
             .progressDestinations()
+            .onAppear {
+                // D72: nur Bildschirmfotos (`-scrollTo energy`): Karte „Änderungen im Energieverbrauch“ ins Bild holen.
+                if ScreenshotSupport.scrollTarget == "energy" {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("energy", anchor: .top) }
+                }
+            }
+            }
         }
         .sheet(isPresented: $showWeight) {
             WeightEntrySheet(initial: weights.last?.kg ?? planStore.plan?.startWeight ?? 70)
@@ -226,7 +234,9 @@ struct NewProgressView: View {
 
     /// Stände des gerechneten Verbrauchs heute und vor 3 bis 90 Tagen (nur aus Waage und Tagebuch, nie aus der Formel).
     private func energyChanges() -> [(days: Int, kcal: Double)] {
-        let intake = IntakeDay.make(meals: meals, incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()))
+        let logged = IntakeDay.make(meals: meals, incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()))
+        // D72: nur Bildschirmfotos (`-shotEnergy YES`): Beispieltage nur im Speicher, damit die Karte im Fotolauf erscheint.
+        let intake = NewProgressSummary.showsEnergySample ? NewProgressSummary.energySampleIntake(logged) : logged
         let basis = ExpenditureSettings.decode(expSettingsData)
             .filter(intake: intake, weights: weights.map { (date: $0.date, kg: $0.kg) })
         return NewProgressSummary.energyChanges { date in
@@ -305,6 +315,12 @@ struct NewProgressView: View {
                 .font(.headline)
                 .foregroundColor(style.primaryText.color)
             if data.showsWeekNumbers {
+                // D72: Erklärsatz unter den Titel, Umschalter direkt über das Diagramm, wie der Zeitraum-Umschalter der
+                // Gewichtskarte (gleicher Abstand `spacing.s` zum Diagramm).
+                Text(T("np12.week.sub"))
+                    .font(.footnote)
+                    .foregroundColor(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
                 Picker(T("np12.week.title"), selection: $weeksBack) {
                     Text(T("ns.week.this")).tag(0)
                     Text(T("ns.week.last")).tag(1)
@@ -313,10 +329,6 @@ struct NewProgressView: View {
                 }
                 .pickerStyle(.segmented)
                 .accessibilityLabel(T("ns.week.pickerA11y"))
-                Text(T("np12.week.sub"))
-                    .font(.footnote)
-                    .foregroundColor(style.secondaryText.color)
-                    .fixedSize(horizontal: false, vertical: true)
                 if data.week.contains(where: { $0.hasEntries }) {
                     weekChart(data)
                 } else {
