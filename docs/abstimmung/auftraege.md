@@ -4,6 +4,7 @@ Nur der erste Zugang legt Aufträge an. Jeder Auftrag nennt sein Modell (Regel: 
 Ort: Diese Datei und der ganze Ordner `docs/abstimmung/` liegen auf `claude/project-thread-cznay1` (Regelwerke), nicht
 auf dem Sammelzweig. Status und Bericht schreibt der zweite Zugang direkt hier hinein und lädt auf `cznay1` hoch.
 
+Hinweis 5.12.: Konnte eine Runde nicht arbeiten (zum Beispiel weil das Hochladen auf einen neuen Zweig abgelehnt wurde), trotzdem kurz in `an-ersten-zugang.md` auf diesem Zweig melden, was fehlte.
 Bremse Zugang 2: aus (Stand 2026-12-04 abends, gesetzt von Zugang 1; Bedeutung: `docs/UEBERGABE.md` Abschnitt 3 Nr. 6)
 
 Status „wartet“ heißt: noch nicht abholen. Erste Runde = Probelauf der Steuerung: nur neue Dateien, kein Code, damit nichts mit den laufenden Strängen von
@@ -54,7 +55,7 @@ Reihenfolge: 2
 Fertig, wenn: wie bei A-2026-12-04-1.
 Modell: Opus 5.5, Recherche-Helfer Sonnet 5.5
 
-## A-2026-12-05-3 | GainPlate | offen
+## A-2026-12-05-3 | GainPlate | zurückgezogen (5.12. 11:40 UTC: Zugang 1 übernimmt, weil die Runden 7:23 und 11:23 nichts geliefert haben; nicht mehr anfangen)
 Weg B (`docs/UEBERGABE.md` Abschnitt 2), Paket **P9 Deutsche Lebensmittel-Datenbank**, Aufgabenliste
 `Apps/GainPlate/AUFGABEN.md` auf `claude/project-thread-rszyxa` (GainPlate-Zweig von Zugang 1).
 Aufgabe: Suchlogik und Datenformat für den Bundeslebensmittelschlüssel BLS 4.0 vorbereiten, **ohne die BLS-Daten
@@ -74,7 +75,7 @@ Reihenfolge: 3
 Fertig, wenn: Skript, Swift-Datei und Tests im Pull Request, CI grün, Bericht hier angehängt.
 Modell: Opus 5.5 (Bauen), Helfer Sonnet 5.5 für Spaltennamen und Beispieldaten
 
-## A-2026-12-05-4 | GainPlate | offen
+## A-2026-12-05-4 | GainPlate | zurückgezogen (5.12. 11:40 UTC: Zugang 1 übernimmt, weil die Runden 7:23 und 11:23 nichts geliefert haben; nicht mehr anfangen)
 Weg B, Paket **P15 Tests (erster Teil)**, Aufgabenliste wie oben.
 Aufgabe: (1) Prüfliste aus den 17 Punkten des Inhabers vom 4.12. als Datei `Apps/GainPlate/PRUEFLISTE.md` (je Punkt:
 was auf dem iPhone zu sehen sein muss, woran man „erfüllt“ erkennt). Die 17 Punkte stehen in
@@ -88,7 +89,7 @@ Reihenfolge: 4
 Fertig, wenn: Prüfliste und Test-Gerüst im Pull Request, CI grün, Bericht hier angehängt.
 Modell: Sonnet 5.5 für die Prüfliste, Opus 5.5 für das Test-Gerüst
 
-## A-2026-12-05-6 | GainPlate | offen
+## A-2026-12-05-6 | GainPlate | zurückgezogen (5.12. 11:40 UTC: Zugang 1 übernimmt, weil die Runden 7:23 und 11:23 nichts geliefert haben; nicht mehr anfangen)
 Weg B, Paket **P10 Suchen-Blatt**, Aufgabenliste wie oben (dort „| Z2“). Stand 5.12. früh: Stufe 1 (P0–P8, P11–P14) ist
 auf `claude/project-thread-rszyxa` grün (0728af13), Zugang 1 hat P11–P14 nachts übernommen; für Zugang 2 bleiben P9, P10, P15.
 Aufgabe: Blatt „Suchen“ der neuen Oberfläche (nur hinter `-newSurface YES`): Suchfeld, Bereiche „Gespeichert“
@@ -102,7 +103,7 @@ Reihenfolge: nach A-2026-12-05-3 (P9), vor A-2026-12-05-4 (P15)
 Fertig, wenn: Blatt, Texte und Tests im Pull Request, CI grün, Bericht hier angehängt.
 Modell: Opus 5.5 (Bauen)
 
-## A-2026-12-05-5 | Wiederwert | offen (nur bei Leerlauf, GainPlate-Pakete A-…-3 und -4 gehen vor)
+## A-2026-12-05-5 | Wiederwert | offen (jetzt erster Auftrag für Zugang 2)
 Vorarbeit für Wiederwert nach der neuen Leitbild-Methode (Inhaber 4.12. abends: je App EIN Leitbild, Bildschirm-Inventar,
 Bauplan „jetzt / später / nie“). **Keine Oberfläche und keinen Code für Wiederwert bauen**, bis der Inhaber die nahe
 GainPlate-Fassung freigegeben hat (etwa 8.12.).
