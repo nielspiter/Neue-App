@@ -3,8 +3,25 @@ import PhotoCore
 
 /// Kopf der Mahlzeit-Ansicht auf der neuen Oberfläche (D27, Leitbild): große Kalorienzahl und drei Nährwerte
 /// mit ihren Farben. Schätzungen gerundet, ohne „ca.“ (das eine „ca.“ steht unter „Herkunft“, Prüfliste P3).
+/// Auch im Mengen-Blatt (D34) mit festen Werten.
 struct NewMealSummaryHeader: View {
-    let meal: Meal
+    let kcal: Double
+    let protein: Double
+    let carbs: Double
+    let fat: Double
+    let isEstimate: Bool
+
+    init(meal: Meal) {
+        self.init(kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat, isEstimate: meal.isEstimate)
+    }
+
+    init(kcal: Double, protein: Double, carbs: Double, fat: Double, isEstimate: Bool) {
+        self.kcal = kcal
+        self.protein = protein
+        self.carbs = carbs
+        self.fat = fat
+        self.isEstimate = isEstimate
+    }
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
@@ -19,9 +36,9 @@ struct NewMealSummaryHeader: View {
                     .foregroundColor(style.secondaryText.color)
             }
             HStack(spacing: style.spacing.s) {
-                part(.protein, meal.protein, T("macro.protein"))
-                part(.carbs, meal.carbs, T("macro.carbs"))
-                part(.fat, meal.fat, T("macro.fat"))
+                part(.protein, protein, T("macro.protein"))
+                part(.carbs, carbs, T("macro.carbs"))
+                part(.fat, fat, T("macro.fat"))
             }
         }
         .accessibilityElement(children: .combine)
@@ -29,7 +46,7 @@ struct NewMealSummaryHeader: View {
 
     private var kcalText: String {
         // Gerundet ohne „ca.“: das eine „ca.“ dieser Seite steht unter „Herkunft“ (Prüfliste P3).
-        meal.isEstimate ? ApproxDisplay.kcal(meal.kcal).whole : meal.kcal.whole
+        isEstimate ? ApproxDisplay.kcal(kcal).whole : kcal.whole
     }
 
     private func part(_ macro: SurfaceMacro, _ grams: Double, _ title: String) -> some View {
@@ -38,7 +55,7 @@ struct NewMealSummaryHeader: View {
                 Circle().fill(style.accent(for: macro).color).frame(width: 8, height: 8)
                 Text(title).font(.caption).foregroundColor(style.secondaryText.color).lineLimit(1)
             }
-            Text(meal.isEstimate ? ApproxDisplay.tileGramsText(grams) : "\(grams.whole) g")
+            Text(isEstimate ? ApproxDisplay.tileGramsText(grams) : "\(grams.whole) g")
                 .font(.headline).monospacedDigit()
                 .foregroundColor(style.primaryText.color)
         }
