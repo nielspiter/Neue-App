@@ -7,7 +7,7 @@
 | Eingaben | `Apps/GainPlate/Sources/` Fortschritt- und Foto-Schnellblatt-Dateien der neuen Oberfläche (Präfix `New`), Zweig `rszyxa`. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2 (Bearbeitung Sonnet-Helfer, Prüfung Opus), seit 5.12.2026 23:20 UTC |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 5.12.2026 23:20 UTC. Eigener Zweig `claude/zugang2-gp-0004`, Pull Request in den genannten Zweig; Zusammenführen macht Zugang 1.

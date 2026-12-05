@@ -7,7 +7,7 @@
 | Eingaben | D155-Liste (PR 16), Design-Werte in `Apps/GainPlate/Sources/Design/` (rszyxa). |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2 (Bearbeitung Sonnet-Helfer, Prüfung Opus), seit 5.12.2026 23:20 UTC |
 | Ergebnis | |
 
 Vorgeschlagen von Zugang 2 am 5.12.2026. Kann Zugang 2 sofort übernehmen, wenn Zugang 1 es als Z2 markiert.

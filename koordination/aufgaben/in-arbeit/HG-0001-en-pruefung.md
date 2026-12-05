@@ -7,7 +7,7 @@
 | Eingaben | Sprachdateien unter `Apps/Habgut/` (hebc7k). |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2 (Bearbeitung Sonnet-Helfer, Prüfung Opus), seit 5.12.2026 23:20 UTC |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 5.12.2026 23:20 UTC. Eigener Zweig `claude/zugang2-hg-0001`, Pull Request in den genannten Zweig; Zusammenführen macht Zugang 1.
