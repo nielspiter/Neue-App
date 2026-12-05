@@ -75,7 +75,7 @@ struct WelcomeStartView: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 10) {
                 Button(T("own4.start.new"), action: onNewStart)
-                    .buttonStyle(.primary)
+                    .surfacePrimaryButton()
                 Button {
                     showRestore = true
                 } label: {

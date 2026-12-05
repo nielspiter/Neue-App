@@ -151,7 +151,7 @@ struct TodayNextStepCard: View {
                         .lineLimit(2)
                         .minimumScaleFactor(0.8)
                 }
-                .buttonStyle(.secondary)
+                .surfaceSecondaryButton()
                 Button {
                     skipToday()
                 } label: {
@@ -159,7 +159,7 @@ struct TodayNextStepCard: View {
                         .lineLimit(2)
                         .minimumScaleFactor(0.8)
                 }
-                .buttonStyle(.secondary)
+                .surfaceSecondaryButton()
             }
             HStack(spacing: 8) {
                 if ideas.count > 1 {

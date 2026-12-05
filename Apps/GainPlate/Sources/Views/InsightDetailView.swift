@@ -363,7 +363,7 @@ struct InsightDetailView: View {
         Button { showWeight = true } label: {
             Label(T("insight.weight.past"), systemImage: "calendar.badge.plus")
         }
-        .buttonStyle(.secondary)
+        .surfaceSecondaryButton()
         // Einzelne Wiegungen berichtigen oder löschen (G-21).
         Button { showWeighIns = true } label: {
             Label(T("weight.list.open"), systemImage: "list.bullet")

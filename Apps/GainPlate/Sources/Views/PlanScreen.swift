@@ -125,7 +125,7 @@ struct PlanScreen: View {
                 } label: {
                     Text(T("prot4.plan.help")).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.primary)
+                .surfacePrimaryButton()
             }
             .padding(.vertical, 6)
         }
@@ -163,7 +163,7 @@ struct PlanScreen: View {
         } label: {
             Text(T(head.actionKey)).frame(maxWidth: .infinity)
         }
-        .buttonStyle(.primary)
+        .surfacePrimaryButton()
     }
 
     /// „Pause beenden“: der Wochen-Abgleich prüft wieder; sonst ändert sich nichts.

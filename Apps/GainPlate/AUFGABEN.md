@@ -199,5 +199,7 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D115 Eintragen-Blatt: Reihenfolge der Kacheln wie Leitbild prüfen (Foto, Strichcode, Suchen, Gespeichert, Training, Gewicht) und VoiceOver-Reihenfolge (Fotolauf n12: Reihenfolge stimmt)
 - [x] D116 Profil: Zeile „Hilfe“ steht im Fotolauf mal oben, mal nicht (n16 vs n17) – Reihenfolge vereinheitlichen (bewusst: im Schutz-Zustand steht Hilfe oben, Essstörungs-Hilfe)
 - [x] D117 Foto-Ergebnis: Knopf „Ins Tagebuch eintragen“ war orange (Kern-Stil), auf neuer Oberfläche jetzt schwarz wie alle Hauptknöpfe (Fotolauf n08)
-- [ ] D118 Weitere Kern-Knöpfe (.buttonStyle(.primary)) in GainPlate-Ansichten auf der neuen Oberfläche suchen und auf surfacePrimaryButton umstellen
+- [x] D118 Weitere Kern-Knöpfe (.buttonStyle(.primary)) in GainPlate-Ansichten auf der neuen Oberfläche suchen und auf surfacePrimaryButton umstellen (Bezahlseite bewusst ausgenommen bis 12.12.)
 - [ ] D119 Foto-Ergebnis: grauer Hilfetext unter „ca. 750 kcal“ sehr klein und blass; Lesbarkeit (Kontrast mind. 4,5:1) prüfen
+- [ ] D120 Nach 12.12.: Bezahlseite (PremiumViews) Knöpfe auf surfacePrimaryButton umstellen
+- [ ] D121 Fotolauf D114 auswerten: schwarze Hauptknöpfe überall, Foto-Ergebnis, größte Schrift

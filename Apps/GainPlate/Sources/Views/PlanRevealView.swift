@@ -207,7 +207,7 @@ struct PlanRevealView: View {
         }
         .safeAreaInset(edge: .bottom) {
             Button(T("plan.cta"), action: onContinue)
-                .buttonStyle(.primary)
+                .surfacePrimaryButton()
                 .padding(.horizontal, 22)
                 .padding(.vertical, 10)
                 // Fester Fuß wächst bei großer Schrift nur begrenzt mit, damit er den Inhalt nicht verdeckt.
@@ -237,7 +237,7 @@ struct SafetyCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Button(T("safety.help")) { showHelp = true }
-                    .buttonStyle(.secondary)
+                    .surfaceSecondaryButton()
             }
         }
         .sheet(isPresented: $showHelp) {

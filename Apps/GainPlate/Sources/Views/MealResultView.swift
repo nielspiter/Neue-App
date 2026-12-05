@@ -883,7 +883,7 @@ struct MealResultView: View {
                             remindersAsked = true
                             scan.close()
                         }
-                        .buttonStyle(.secondary)
+                        .surfaceSecondaryButton()
                         Button(T("rem.ask.yes")) {
                             remindersAsked = true
                             Task {
@@ -891,7 +891,7 @@ struct MealResultView: View {
                                 scan.close()
                             }
                         }
-                        .buttonStyle(.primary)
+                        .surfacePrimaryButton()
                     }
                 }
             } else {

@@ -110,7 +110,7 @@ struct WeightHeaderCard: View {
                 Button { showWeight = true } label: {
                     Label(T("weight.add"), systemImage: "scalemass.fill")
                 }
-                .buttonStyle(.secondary)
+                .surfaceSecondaryButton()
                 NavigationLink(value: ProgressArea.weight) {
                     HStack {
                         Text(T("casc3.prog.weightDetail")).font(GPText.section.font)
@@ -163,7 +163,7 @@ struct WeightHeaderCard: View {
                 Button { showWeight = true } label: {
                     Label(T("weight.add"), systemImage: "scalemass.fill")
                 }
-                .buttonStyle(.primary)
+                .surfacePrimaryButton()
                 NavigationLink(value: ProgressArea.weight) {
                     HStack {
                         Text(T("casc3.prog.weightDetail")).font(GPText.section.font)

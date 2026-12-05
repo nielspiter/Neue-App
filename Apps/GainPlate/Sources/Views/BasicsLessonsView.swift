@@ -121,7 +121,7 @@ struct BasicsLessonsView: View {
                     withAnimation(.easeInOut) { index += 1 }
                 }
             }
-            .buttonStyle(.primary)
+            .surfacePrimaryButton()
             if mode == .start && !last {
                 Button(T("p8.basics.skip")) { onDone() }
                     .font(.body.weight(.semibold))
@@ -217,7 +217,7 @@ struct HealthStartOfferView: View {
                     Button(T("p8.health.connect")) {
                         Task { await connect() }
                     }
-                    .buttonStyle(.primary)
+                    .surfacePrimaryButton()
                     .disabled(working)
                     Button(T("p8.health.later")) { onDone() }
                         .font(.body.weight(.semibold))
@@ -227,7 +227,7 @@ struct HealthStartOfferView: View {
                         .disabled(working)
                 } else {
                     Button(T("p8.health.continue"), action: onDone)
-                        .buttonStyle(.primary)
+                        .surfacePrimaryButton()
                 }
             }
             .padding(.horizontal, 24)
