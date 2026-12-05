@@ -158,5 +158,8 @@ final class NewProgressTests: XCTestCase {
         XCTAssertEqual(s.rangePoints(.half).map(\.kg), [72, 74, 76])
         XCTAssertEqual(s.rangePoints(.quarter).map(\.kg), [74, 76])
         XCTAssertEqual(s.rangePoints(.month).map(\.kg), [76])
+        XCTAssertEqual(try XCTUnwrap(s.rangeChange(.all)), 6, accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(s.rangeChange(.quarter)), 2, accuracy: 0.001)
+        XCTAssertNil(s.rangeChange(.month))
     }
 }

@@ -4386,3 +4386,6 @@
 /* Neue Oberfläche: Lesezeichen in der Eintrags-Ansicht */
 "ns.detail.save" = "Save";
 "ns.detail.unsave" = "Remove from saved";
+
+/* Neue Oberfläche: Veränderung im Zeitraum */
+"ns.range.change" = "%@ in this period";

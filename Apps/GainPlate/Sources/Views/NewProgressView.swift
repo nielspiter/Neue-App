@@ -123,6 +123,12 @@ struct NewProgressView: View {
             .chartYScale(domain: .automatic(includesZero: false))
             .frame(height: 140)
             .accessibilityHidden(true)
+            if let change = data.rangeChange(weightRange) {
+                // Veränderung im gewählten Zeitraum (Branchenstandard), ohne Wertung.
+                Text(T("ns.range.change", Units.massText(change, signed: true)))
+                    .font(.footnote)
+                    .foregroundColor(style.secondaryText.color)
+            }
         } else {
             Text(T("np12.weight.chart.empty"))
                 .font(.footnote)

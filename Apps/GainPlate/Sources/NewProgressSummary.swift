@@ -73,6 +73,13 @@ struct NewProgressSummary: Equatable {
         return weightPoints.filter { $0.date >= since }
     }
 
+    /// Veränderung im Zeitraum (letzte minus erste Wiegung), `nil` mit weniger als zwei Wiegungen.
+    func rangeChange(_ range: WeightRange, now: Date = .now, calendar: Calendar = .current) -> Double? {
+        let points: [WeightPoint] = rangePoints(range, now: now, calendar: calendar)
+        guard let first = points.first, let last = points.last, points.count >= 2 else { return nil }
+        return last.kg - first.kg
+    }
+
     /// `gate`: Zustand der Schutzprüfung. `weeklyHandled`: Zeitpunkt des zuletzt bearbeiteten Abgleichs
     /// (`WeeklyCheck.storageKey`).
     static func make(plan: GainPlan?, weights: [WeightEntry], meals: [Meal], gate: GateState,
