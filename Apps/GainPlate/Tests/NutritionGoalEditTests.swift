@@ -1,4 +1,5 @@
 import XCTest
+import PhotoCore
 @testable import GainPlate
 
 /// Neue Oberfläche, Tagesziele: Die vier Werte gehen nach jeder Änderung auf (4/4/9), Grenzen wie im Profil.
