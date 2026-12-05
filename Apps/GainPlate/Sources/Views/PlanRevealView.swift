@@ -96,7 +96,7 @@ struct PlanRevealView: View {
                             GPMacroTile(nutrient: .carbs, value: "\(plan.carbsTarget.whole) g")
                             GPMacroTile(nutrient: .fat, value: "\(plan.fatTarget.whole) g")
                         }
-                        SourceNote(.calculated, source: T("plan.source"))
+                        SourceNote(.calculated, source: T(NewSurface.isOn ? NewSurfaceWording.planSourceKey(plan: plan) : "plan.source"))
                             .padding(.top, 4)
                         // Trainingserfahrung (Nr. 7): sagen, was die Antwort am Plan geändert hat.
                         // Körperumbau: Eiweiß kommt von der höheren Stufe, nicht aus der Erfahrung; das steht dann da.

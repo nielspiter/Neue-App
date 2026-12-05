@@ -4233,3 +4233,14 @@
 "nq6.pace.fast" = "Zügig";
 "nq6.pace.fast.sub" = "450 kcal mehr am Tag, ca. 1,7 kg im Monat";
 /* Paket P6 Neuaufbau Ende */
+
+/* Paket P8 Neuaufbau: Texte für alle drei Ziele (nur neue Oberfläche) */
+"one.hint.ns" = "Aus dem Foto geschätzt, nicht gewogen. Kann um etwa ein Viertel bis ein Drittel abweichen. Bei kleinen Portionen schätzt das Foto oft zu hoch. Lebensmittel und Gramm kannst du anpassen.";
+"one.hint.small.ns" = "Aus dem Foto geschätzt, nicht gewogen. Bei kleinen Portionen schätzt das Foto oft zu hoch. Lebensmittel und Gramm kannst du anpassen.";
+"one.text.hint.ns" = "Aus deiner Beschreibung geschätzt, nicht gewogen. Kann um etwa ein Viertel bis ein Drittel abweichen. Bei kleinen Portionen ist die Schätzung oft zu hoch.";
+"one.text.hint.small.ns" = "Aus deiner Beschreibung geschätzt, nicht gewogen. Bei kleinen Portionen ist die Schätzung oft zu hoch. Wenn du die Menge kennst, trag sie lieber von Hand ein.";
+"one.today.note.ns" = "Heute sind Schätzungen dabei, die Zahlen sind gerundet.";
+"nt8.eaten.est" = "ca. %@ kcal gegessen";
+"nt8.left.build" = "kcal noch offen";
+"nt8.plan.source.hold" = "Mifflin-St-Jeor-Formel und dein geschätzter Verbrauch, ohne Überschuss";
+/* Paket P8 Neuaufbau Ende */
