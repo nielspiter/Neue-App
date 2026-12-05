@@ -290,10 +290,10 @@ p8-hilfe-suche -shotStage 2 -seedDemo YES -startTab profile -showHelpCenter YES 
 privat-n01-fragebogen-start -shotStage 0 -newSurface YES
 privat-n02-fragebogen-ziel -shotStage 0 -newSurface YES -shotQuestion 1
 privat-n03-fragebogen-alter -shotStage 0 -newSurface YES -shotQuestion 3
-privat-n04-fragebogen-bewegung -shotStage 0 -newSurface YES -shotQuestion 7
-privat-n05-fragebogen-training -shotStage 0 -newSurface YES -shotQuestion 8
-privat-n05b-fragebogen-gesundheit -shotStage 0 -newSurface YES -shotGoal recomp -shotQuestion 9
-privat-n06-fragebogen-essstoerung -shotStage 0 -newSurface YES -shotQuestion 9
+privat-n04-fragebogen-bewegung -shotStage 0 -newSurface YES -shotQuestion 6
+privat-n05-fragebogen-training -shotStage 0 -newSurface YES -shotQuestion 7
+privat-n05b-fragebogen-gesundheit -shotStage 0 -newSurface YES -shotGoal recomp -shotQuestion 8
+privat-n06-fragebogen-essstoerung -shotStage 0 -newSurface YES -shotQuestion 8
 privat-n07-plan -shotStage 1 -seedDemo YES -newSurface YES
 privat-n08-foto-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
 privat-n09-foto-ergebnis-klein -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotEstimate small
