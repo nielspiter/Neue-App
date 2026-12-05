@@ -49,6 +49,9 @@ struct NewProgressSummary: Equatable {
     var streak: Int?
     /// Es gibt heute einen Vorschlag des lernenden Verbrauchs zum Übernehmen (Erhöhen oder Senken, fällig).
     var hasSuggestion: Bool
+    /// Anteil des Wegs vom Start- zum Zielgewicht (0…1), am Trend gemessen (`Insights.goalProgress`). `nil` beim Halten,
+    /// ohne Plan oder wenn Zahlen ausgeblendet sind.
+    var goalProgress: Double? = nil
 
     /// Zeitraum der Gewichtskurve (Branchenstandard: Monat, drei Monate, halbes Jahr, alles). Vorwahl drei Monate.
     enum WeightRange: String, CaseIterable, Identifiable {
@@ -133,6 +136,13 @@ struct NewProgressSummary: Equatable {
             suggestion = (check?.suggestsChange ?? false) && due
         }
 
+        // Weg zum Ziel (Branchenstandard „Zielfortschritt“), nur mit Gewichtszahlen und echtem Ziel.
+        var progress: Double?
+        if weightNumbers, let plan, !sorted.isEmpty {
+            let trend = WeightTrend.smooth(sorted.map { (date: $0.date, kg: $0.kg) })
+            progress = Insights.goalProgress(plan: plan, trendKg: trend.last?.kg)
+        }
+
         return NewProgressSummary(
             showsWeightNumbers: weightNumbers,
             currentKg: weightNumbers ? sorted.last?.kg : nil,
@@ -143,7 +153,8 @@ struct NewProgressSummary: Equatable {
             showsWeekCard: !gate.protection,
             week: bars,
             streak: streak,
-            hasSuggestion: suggestion)
+            hasSuggestion: suggestion,
+            goalProgress: progress)
     }
 
     /// Tage der Woche mit mindestens einem Eintrag.

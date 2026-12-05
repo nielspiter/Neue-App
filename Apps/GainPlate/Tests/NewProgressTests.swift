@@ -175,4 +175,17 @@ final class NewProgressTests: XCTestCase {
         XCTAssertGreaterThan(change, 0)
         XCTAssertEqual(change, (change * 10).rounded() / 10, accuracy: 0.0001)
     }
+
+    // Weg zum Ziel: am Trend gemessen, nie im Schutzfall oder zahlenarm.
+    func testGoalProgressHalfWayAndHiddenInProtection() throws {
+        let ctx = try memoryContext()
+        let p = plan()
+        let w = WeightEntry(date: day(1), kg: p.startWeight + (p.targetWeight - p.startWeight) / 2)
+        ctx.insert(w)
+        let normal = summary(plan: p, weights: [w], gate: .normal)
+        XCTAssertEqual(try XCTUnwrap(normal.goalProgress), 0.5, accuracy: 0.02)
+        XCTAssertNil(summary(plan: p, weights: [w], gate: .protectionCase).goalProgress)
+        XCTAssertNil(summary(plan: p, weights: [w], gate: .fewNumbersOnly).goalProgress)
+        XCTAssertNil(summary(plan: nil, weights: [w]).goalProgress)
+    }
 }

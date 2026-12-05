@@ -93,6 +93,18 @@ struct NewProgressView: View {
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            if let progress = data.goalProgress {
+                // Weg zum Ziel als Balken (Branchenstandard), am Trend gemessen.
+                VStack(alignment: .leading, spacing: style.spacing.xs) {
+                    ProgressView(value: progress)
+                        .tint(style.kcalAccent.color)
+                        .accessibilityHidden(true)
+                    Text(T("ns.goal.progress", "\(Int((progress * 100).rounded()))"))
+                        .font(.footnote)
+                        .foregroundColor(style.secondaryText.color)
+                }
+                .accessibilityElement(children: .combine)
+            }
             weightChart(data)
             Button { showWeight = true } label: {
                 Label(T("weight.add"), systemImage: "scalemass")

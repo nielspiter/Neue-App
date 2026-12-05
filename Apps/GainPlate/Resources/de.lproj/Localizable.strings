@@ -4404,3 +4404,6 @@
 "ns.goals.range" = "Möglich: %@ bis %@";
 "ns.goals.save" = "Sichern";
 "ns.goals.cancel" = "Abbrechen";
+
+/* Neue Oberfläche: Weg zum Ziel */
+"ns.goal.progress" = "%@ % des Wegs zum Ziel";
