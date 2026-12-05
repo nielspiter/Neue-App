@@ -24,7 +24,10 @@ enum NewSurface {
     }
 
     static func isOn(defaults: UserDefaults, fallback: Bool = NewSurface.testDefault) -> Bool {
-        released || (defaults.object(forKey: defaultsKey) as? Bool ?? fallback)
+        // Startargument `-newSurface YES` kommt als Text „YES“, nicht als Wahrheitswert: darum `bool(forKey:)`,
+        // das beides versteht. Nur wenn nichts gespeichert ist, gilt der Ab-Werk-Wert (Fehler bis 5.12. 18 Uhr UTC:
+        // Bilder und UI-Läufe zeigten trotz Startargument die alte Oberfläche).
+        released || (defaults.object(forKey: defaultsKey) == nil ? fallback : defaults.bool(forKey: defaultsKey))
     }
 
     /// Reiter der neuen Oberfläche: Heute, Fortschritt, Profil (Tagebuch geht in Heute auf).

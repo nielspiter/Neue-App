@@ -38,6 +38,20 @@ final class NewSurfaceTests: XCTestCase {
         XCTAssertFalse(NewSurfacePrefs.allKeys.contains(NewSurface.defaultsKey))
     }
 
+    /// Startargument `-newSurface YES` landet als Text im Speicher; muss die neue Oberfläche einschalten.
+    func testLaunchArgumentTextTurnsOn() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "test.newSurfaceArg"))
+        defaults.removePersistentDomain(forName: "test.newSurfaceArg")
+        XCTAssertFalse(NewSurface.isOn(defaults: defaults, fallback: false))
+        XCTAssertTrue(NewSurface.isOn(defaults: defaults, fallback: true))
+        defaults.set("YES", forKey: NewSurface.defaultsKey)
+        XCTAssertTrue(NewSurface.isOn(defaults: defaults, fallback: false))
+        defaults.set("NO", forKey: NewSurface.defaultsKey)
+        XCTAssertFalse(NewSurface.isOn(defaults: defaults, fallback: true))
+        defaults.set(true, forKey: NewSurface.defaultsKey)
+        XCTAssertTrue(NewSurface.isOn(defaults: defaults, fallback: false))
+    }
+
     /// D54: Kurzanleitung nur auf der neuen Oberfläche und nur einmal.
     func testPhotoIntroOnce() throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "test.photoIntro"))
