@@ -4359,3 +4359,4 @@
 "ns.range.quarter" = "3 M";
 "ns.range.half" = "6 M";
 "ns.range.all" = "All";
+"bls.source" = "Nutrition data: Max Rubner Institute, German Nutrient Database (BLS) 4.0";
