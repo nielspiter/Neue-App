@@ -33,4 +33,10 @@ final class HelpMapNewSurfaceTests: XCTestCase {
         XCTAssertFalse(T("ns.help3.map.progress").hasPrefix("ns."))
         XCTAssertFalse(T("ns.help3.map.profile").hasPrefix("ns."))
     }
+
+    // D163: Suche nach „Profil“ und „Ziel ändern“ findet die Karte auf der neuen Oberfläche.
+    func testSearchFindsMapForProfileAndGoal() {
+        XCTAssertTrue(HelpCenter.search(T("ns.tab.profile")).contains(.map))
+        XCTAssertTrue(HelpCenter.search(T("ns.help3.search.goal")).contains(.map))
+    }
 }
