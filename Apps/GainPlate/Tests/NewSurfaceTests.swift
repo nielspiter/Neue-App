@@ -22,4 +22,13 @@ final class NewSurfaceTests: XCTestCase {
         XCTAssertEqual(NewSurface.resolvedTab("diary", on: false), "diary")
         XCTAssertEqual(NewSurface.resolvedTab("progress", on: true), "progress")
     }
+
+    /// Test-Fassung ab Werk EIN, ein gespeichertes Aus gilt aber (Zurückwechseln).
+    func testFallbackOnlyWithoutStoredChoice() {
+        let defaults = UserDefaults(suiteName: "ns-fallback-\(UUID().uuidString)")!
+        XCTAssertTrue(NewSurface.isOn(defaults: defaults, fallback: true))
+        defaults.set(false, forKey: NewSurface.defaultsKey)
+        XCTAssertFalse(NewSurface.isOn(defaults: defaults, fallback: true))
+        XCTAssertFalse(NewSurface.testDefault(receipt: nil))
+    }
 }

@@ -12,7 +12,7 @@ struct RootView: View {
 
     @State private var tab = "today"
     /// Neu zeichnen, wenn der Test-Schalter die Oberfläche wechselt (`TestSurfaceSwitch`).
-    @AppStorage(NewSurface.defaultsKey) private var newSurfaceFlag = false
+    @AppStorage(NewSurface.defaultsKey) private var newSurfaceFlag = NewSurface.testDefault
     @State private var showScan = false
     /// Neue Oberfläche (P4): Auswertungen im Hintergrund und die gerade geöffnete fertige Auswertung.
     @State private var pendingMeals = PendingMeals.shared

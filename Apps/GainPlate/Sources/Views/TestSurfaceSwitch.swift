@@ -4,7 +4,7 @@ import SwiftUI
 /// Inhaber beide in einer TestFlight-Fassung vergleichen kann (Planänderung 4.12.2026, Stufe 1). In der
 /// App-Store-Fassung nie sichtbar (`DepthTestLog.isAvailable`, Sandbox-Beleg).
 struct TestSurfaceSwitch: View {
-    @AppStorage(NewSurface.defaultsKey) private var on = false
+    @AppStorage(NewSurface.defaultsKey) private var on = NewSurface.testDefault
 
     var body: some View {
         if DepthTestLog.isAvailable && !NewSurface.released {
