@@ -4484,3 +4484,12 @@
 "ns.training.manual" = "Eigener Wert";
 "ns.training.manualCap" = "Wird als %d kcal gesichert.";
 "ns.detail.editValues" = "Springt zu den Werten, dort kannst du die Zahlen ändern.";
+"ns.help.topics" = "Themen";
+"ns.help.topic.log" = "Eintragen";
+"ns.help.topic.log.q" = "Foto";
+"ns.help.topic.goals" = "Ziele";
+"ns.help.topic.goals.q" = "Ziel";
+"ns.help.topic.sub" = "Abo";
+"ns.help.topic.sub.q" = "Abo";
+"ns.help.topic.data" = "Daten";
+"ns.help.topic.data.q" = "Sicherung";

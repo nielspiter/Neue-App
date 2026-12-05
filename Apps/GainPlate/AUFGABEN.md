@@ -141,6 +141,9 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D57 (5.12. geprüft: leerer Zustand mit Satz und Knopf „Eintragen“ ist schon da) Heute: leere Karte am ersten Tag mit einem Satz und einem Knopf („Erste Mahlzeit eintragen“), Stufe-2-Punkt 12, nur neue Oberfläche
 - [x] D58 (5.12.: Heute zeigt bei leerem Namen die Mahlzeit nach Tageszeit, Test) Mahlzeit bekommt immer einen Namen nach Tageszeit, wenn keiner da ist (Stufe-2-Punkt 11), Test
 - [x] D60 (5.12.: Prozentzahl im Ring, Häkchen bei 30/60/90 %, nur neue Oberfläche) „Plan wird erstellt“: Prozentzahl, die mit den drei Häkchen mitläuft (Leitbild Nr. 28), ohne künstliche Wartezeit zu verlängern
-- [ ] D61 Hilfe-Zentrum: Themen-Knöpfe oben (Erfassen, Ziele, Abo, Daten) statt nur Artikelliste (Leitbild Nr. 44), nur neue Oberfläche
+- [x] D61 (5.12.: Themen Eintragen, Ziele, Abo, Daten füllen die Suche, Test) Hilfe-Zentrum: Themen-Knöpfe oben (Erfassen, Ziele, Abo, Daten) statt nur Artikelliste (Leitbild Nr. 44), nur neue Oberfläche
 - [x] D62 (5.12.: Lesezeichen-Symbol über dem Satz) Suche, Reiter Gespeichert: leerer Zustand mit Symbol und Satz, wie man etwas speichert (Lesezeichen), Leitbild Nr. 56
+- [ ] D63 Fortschritt: Wochen-Umschalter für Tageskalorien prüfen (Diese / Letzte / vor 2 / vor 3 Wochen, Leitbild Nr. 80); fehlt er, bauen mit Test
+- [ ] D64 Barcode: einmalige Einweisung mit „Alles klar“ statt dauerhaftem Hinweistext (Leitbild Nr. 70), Hinweis danach klein
+- [ ] D65 Apple Health: kurze Anleitung „So gibst du Zugriff frei“ mit Knopf zu den iPhone-Einstellungen, falls abgelehnt (Leitbild Nr. 98)
 - [ ] D59 Wiederwert: Stand lesen (Zweig, APP.md, SOLL.md) und Dauer-Vorrat für den Strang ab 9.12. als Liste in /mnt/project-files/wiederwert/vorrat-entwurf.md vorbereiten (kein Repo, kein Bau; dieser Strang ändert nur GainPlate)

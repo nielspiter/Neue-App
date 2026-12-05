@@ -14,6 +14,26 @@ struct HelpCenterView: View {
         // Paket P8: Artikel für alle drei Ziele; Abnehmen und Schutzfall regelt `P8Help.isVisible`.
         let results = HelpCenter.search(query, plan: planStore.plan)
         List {
+            // D61 (Leitbild Nr. 44): Themen-Knöpfe füllen die Suche mit einem Stichwort.
+            if query.isEmpty && NewSurface.isOn {
+                Section {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(HelpTopics.all, id: \.word) { topic in
+                                Button {
+                                    query = topic.word
+                                } label: {
+                                    Label(topic.title, systemImage: topic.symbol)
+                                        .font(.subheadline)
+                                }
+                                .buttonStyle(.bordered)
+                            }
+                        }
+                    }
+                } header: {
+                    Text(T("ns.help.topics"))
+                }
+            }
             if query.isEmpty {
                 Section {
                     AppMapView()
@@ -198,5 +218,21 @@ struct AppMapView: View {
             }
         }
         .padding(.vertical, 6)
+    }
+}
+
+/// D61: Themen im Hilfe-Zentrum; das Stichwort geht in die vorhandene Suche.
+enum HelpTopics {
+    struct Topic {
+        let title: String
+        let word: String
+        let symbol: String
+    }
+
+    static var all: [Topic] {
+        [Topic(title: T("ns.help.topic.log"), word: T("ns.help.topic.log.q"), symbol: "plus.circle"),
+         Topic(title: T("ns.help.topic.goals"), word: T("ns.help.topic.goals.q"), symbol: "scope"),
+         Topic(title: T("ns.help.topic.sub"), word: T("ns.help.topic.sub.q"), symbol: "sparkles"),
+         Topic(title: T("ns.help.topic.data"), word: T("ns.help.topic.data.q"), symbol: "tray.and.arrow.up")]
     }
 }
