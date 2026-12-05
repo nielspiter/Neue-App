@@ -190,9 +190,11 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D106 Suche: Leerer Suchtreffer zeigt Knopf „Eigenes Lebensmittel anlegen“ mit übernommenem Suchwort
 - [ ] D107 Profil: Zeile „Daten exportieren“ zeigt vorab, was in der Datei steht (Mahlzeiten, Gewicht, Einstellungen)
 - [x] D108 Heute: nach Löschen einer Mahlzeit 5 Sekunden „Rückgängig“ (wie D79 in der Suche)
-- [ ] D109 Eigene Lebensmittel: Liste mit Suchfeld ab 10 Einträgen
+- [x] D109 Eigene Lebensmittel: Liste mit Suchfeld ab 10 Einträgen (Suchfeld gibt es schon in „Eigene Lebensmittel und Gerichte“)
 - [x] D110 Heute: Training löschen ebenfalls mit 5 Sekunden „Rückgängig“
 - [x] D111 Gewicht-Verlauf: Eintrag löschen mit 5 Sekunden „Rückgängig“
-- [ ] D112 Eigene Gerichte: Gericht löschen mit 5 Sekunden „Rückgängig“
+- [x] D112 Eigene Gerichte: Gericht löschen mit 5 Sekunden „Rückgängig“
 - [x] D113 Heute bei größter Schrift: Wischkarten abgeschnitten („ca. 1.60…“, Fotolauf D98 n18) → Höhe wächst mit Schrift, Obergrenze Bedienungshilfen 1
 - [ ] D114 Fotolauf nach D113 wiederholen: n18 ohne abgeschnittene Texte prüfen
+- [ ] D115 Eintragen-Blatt: Reihenfolge der Kacheln wie Leitbild prüfen (Foto, Strichcode, Suchen, Gespeichert, Training, Gewicht) und VoiceOver-Reihenfolge
+- [ ] D116 Profil: Zeile „Hilfe“ steht im Fotolauf mal oben, mal nicht (n16 vs n17) – Reihenfolge vereinheitlichen

@@ -4552,3 +4552,5 @@
 "ns.today.mealRemoved" = "Meal deleted";
 "ns.today.exerciseRemoved" = "Workout deleted";
 "ns.weight.removed" = "Weigh-in deleted";
+"ns.own.foodRemoved" = "Food deleted";
+"ns.own.dishRemoved" = "Dish deleted";

@@ -4552,3 +4552,5 @@
 "ns.today.mealRemoved" = "Mahlzeit gelöscht";
 "ns.today.exerciseRemoved" = "Training gelöscht";
 "ns.weight.removed" = "Wiegung gelöscht";
+"ns.own.foodRemoved" = "Lebensmittel gelöscht";
+"ns.own.dishRemoved" = "Gericht gelöscht";

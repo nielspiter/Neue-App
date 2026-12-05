@@ -25,6 +25,9 @@ struct OwnFoodsScreen: View {
     @State private var creatingDish = false
     /// Gericht aus Foto oder Text (80): erst prüfen, dann speichern.
     @State private var importingDish = false
+    /// D112: auf der neuen Oberfläche bleibt ein gelöschtes Lebensmittel oder Gericht 5 Sekunden zurückholbar.
+    @State private var pendingFood: OwnFood?
+    @State private var pendingDish: OwnDish?
 
     init(filter: OwnLibrary.Filter = .foods) {
         _filter = State(initialValue: filter)
@@ -58,6 +61,17 @@ struct OwnFoodsScreen: View {
                 .pickerStyle(.segmented)
             } footer: {
                 Text(filter.purpose)
+            }
+            if pendingFood != nil || pendingDish != nil {
+                Section {
+                    HStack {
+                        Text(T(pendingDish != nil ? "ns.own.dishRemoved" : "ns.own.foodRemoved"))
+                        Spacer(minLength: 8)
+                        Button(T("ns.saved.undo")) { withAnimation { pendingFood = nil; pendingDish = nil } }
+                            .font(.subheadline.weight(.semibold))
+                            .buttonStyle(.borderless)
+                    }
+                }
             }
             switch filter {
             case .foods: foodsSection
@@ -95,6 +109,7 @@ struct OwnFoodsScreen: View {
         .navigationDestination(isPresented: $creatingDish) { OwnDishEditor() }
         .navigationDestination(isPresented: $importingDish) { RecipeImportView() }
         .onChange(of: filter) { _, _ in favoritesEditMode = .inactive }
+        .onDisappear { commitPending() }
         .task {
             // Nur Bildschirmfotos: `-editDish YES` öffnet das erste Gericht (Bild 14g).
             if ScreenshotSupport.editsDish, editingDish == nil { editingDish = dishes.first }
@@ -106,7 +121,7 @@ struct OwnFoodsScreen: View {
     // MARK: Lebensmittel
 
     private var foodsSection: some View {
-        let list: [OwnFood] = foods.filter { !searching || LibrarySearch.matches($0.displayName, query: query) }
+        let list: [OwnFood] = foods.filter { $0 !== pendingFood }.filter { !searching || LibrarySearch.matches($0.displayName, query: query) }
         return Section {
             if list.isEmpty {
                 emptyRow(T(searching ? "lib7.search.none" : "lib7.foods.empty"), action: T("own4.eig.new.food")) {
@@ -141,7 +156,7 @@ struct OwnFoodsScreen: View {
     // MARK: Gerichte
 
     private var dishesSection: some View {
-        let list: [OwnDish] = dishes.filter { !searching || LibrarySearch.matches($0.name, query: query) }
+        let list: [OwnDish] = dishes.filter { $0 !== pendingDish }.filter { !searching || LibrarySearch.matches($0.name, query: query) }
         return Section {
             if list.isEmpty {
                 emptyRow(T(searching ? "lib7.search.none" : "dish.empty"), action: T("own4.eig.new.dish")) {
@@ -292,11 +307,28 @@ struct OwnFoodsScreen: View {
     }
 
     private func delete(_ food: OwnFood) {
-        EntryService(context: context).removeAndSave(food)
+        guard NewSurface.isOn else { EntryService(context: context).removeAndSave(food); return }
+        commitPending()
+        withAnimation { pendingFood = food }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(5))
+            if pendingFood === food { commitPending() }
+        }
     }
 
     private func delete(_ dish: OwnDish) {
-        EntryService(context: context).removeAndSave(dish)
+        guard NewSurface.isOn else { EntryService(context: context).removeAndSave(dish); return }
+        commitPending()
+        withAnimation { pendingDish = dish }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(5))
+            if pendingDish === dish { commitPending() }
+        }
+    }
+
+    private func commitPending() {
+        if let food = pendingFood { pendingFood = nil; EntryService(context: context).removeAndSave(food) }
+        if let dish = pendingDish { pendingDish = nil; EntryService(context: context).removeAndSave(dish) }
     }
 
     private func delete(_ favorite: FavoriteMeal) {
