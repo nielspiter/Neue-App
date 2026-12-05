@@ -148,7 +148,7 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D66 (5.12.: NewSurfacePrefs.allKeys in „Alles löschen“; Ernährungsform liegt in den Fragebogen-Antworten und geht mit ihnen) „Alles löschen“ und „Fragen neu beantworten“: neue Merker der neuen Oberfläche (ns.barcodeIntroSeen, ns.kcalShowsEaten, Ernährungsform) mit zurücksetzen, Test über die Schlüsselliste
 - [x] D67 Fortschritt: VoiceOver-Zeilen für Gewichtsveränderungen und Wochen-Umschalter prüfen (eine Zeile je Eintrag), Test der Texte
 - [x] D65 Apple Health: kurze Anleitung „So gibst du Zugriff frei“ mit Knopf zu den iPhone-Einstellungen, falls abgelehnt (Leitbild Nr. 98)
-- [ ] D59 Wiederwert: Stand lesen (Zweig, APP.md, SOLL.md) und Dauer-Vorrat für den Strang ab 9.12. als Liste in /mnt/project-files/wiederwert/vorrat-entwurf.md vorbereiten (kein Repo, kein Bau; dieser Strang ändert nur GainPlate)
+- [x] D59 Wiederwert: Stand lesen (Zweig, APP.md, SOLL.md) und Dauer-Vorrat für den Strang ab 9.12. als Liste in /mnt/project-files/wiederwert/vorrat-entwurf.md vorbereiten (kein Repo, kein Bau; dieser Strang ändert nur GainPlate)
 - [x] D68 Fortschritt: Karte „Änderungen im Energieverbrauch“ (3 bis 90 Tage, aus dem lernenden Verbrauch, nur Anzeige), im Schutzfall aus (Leitbild Nr. 82)
 - [x] D69 Foto-Ergebnis (MealResultView) auf der neuen Oberfläche über SurfaceStyle: Karten, Abstände, Knöpfe (nur Aussehen, Abläufe gleich)
 - [x] D70 Mahlzeit-Detail (MealDetailView) auf der neuen Oberfläche über SurfaceStyle (nur Aussehen)
@@ -162,3 +162,4 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D78 Plus-Blatt (Leitbild Nr. 49): Zeile „Gespeichert“ öffnet die Suche direkt im Reiter Gespeichert
 - [x] D79 (5.12.: kein Wischen in der Kartenliste, stattdessen Entfernen mit „Rückgängig“ 5 s) Suche-Reiter „Gespeichert“: Wischen zum Entfernen eines Lesezeichens mit „Rückgängig“ (eigene Gestaltung)
 - [ ] D80 Hilfe-Zentrum: kurze Artikel zu Energieverbrauch-Karte (D68) und Gespeichert (D78/D79), eigene Texte DE/EN
+- [ ] D81 Neue Oberfläche: Tests für SurfaceOrCard und surfaceFormBackground (Schalter an/aus ergibt die richtige Ansicht, ohne UI-Lauf über Typprüfung)
