@@ -171,4 +171,5 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D87 Suche: Treffer „Zuletzt“ zeigen bei Einträgen von gestern oder älter den Tag klein mit (eine Zeile)
 - [x] D88 Gewichtsverlauf: Einheit aus den Einstellungen (vorher fest „kg“), auf der neuen Oberfläche Wochentag und Veränderung zur Wiegung davor
 - [ ] D89 Erinnerungen-Seite: Vorschau der Mitteilung wie im Foto-Ergebnis (D48) über den Schaltern, nur neue Oberfläche
-- [ ] D90 Suche nach weiteren fest geschriebenen Einheiten („ kg“, „ kcal“ im Code statt Units), Liste und Korrektur nur in GainPlate
+- [x] D90 Fest geschriebenes „kg“ an drei Stellen (Plan-Ziel, Trend-Kopf in Einsichten und Detail) auf die gewählte Einheit umgestellt; Gramm bei Lebensmitteln bleiben
+- [ ] D91 Diagramme mit Gewicht (Plan-Weg, Einsichten): Achsen und Werte in lb zeigen, wenn lb gewählt (Units.displayMass)

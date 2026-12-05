@@ -170,7 +170,7 @@ struct PlanRevealView: View {
                             PointMark(x: .value("t", plan.goalDate), y: .value("kg", plan.targetWeight))
                                 .symbolSize(120)
                                 .annotation(position: .top) {
-                                    Text("\(plan.targetWeight.oneDecimal) kg").font(.caption.weight(.bold))
+                                    Text(Units.massText(plan.targetWeight)).font(.caption.weight(.bold))
                                 }
                         }
                         .foregroundStyle(GPData.weight)
