@@ -179,7 +179,7 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D95 (5.12.: Auswertung ergab Fehler: `-newSurface YES` kam als Text an, `as? Bool` schlug fehl; behoben mit bool(forKey:) und Test) Fotolauf D38 auswerten: Bilder entschlüsseln, je Seite eine Zeile Befund in pruefer-bilder, Abweichungen als neue D-Aufgaben
 - [x] D96 Erinnerungen: Vorschau-Text passt sich an, wenn nur die Wiege-Erinnerung an ist (eigener Text, Schutzfall ohne Wiegen)
 - [x] D97 Erinnerungen: Zeile „Nächste Erinnerung: …“ (Tag und Uhrzeit aus ReminderTimes), nur Anzeige
-- [ ] D98 Privaten Fotolauf nach grünem Kopf mit dem Fix aus D95 wiederholen und neue Oberfläche Seite für Seite auswerten
+- [x] D98 Privaten Fotolauf nach grünem Kopf mit dem Fix aus D95 wiederholen und neue Oberfläche Seite für Seite auswerten
 - [x] D99 Profil: Fassung und Bau-Nummer klein unten (für Rückmeldungen aus TestFlight)
 - [x] D100 Mengen-Blatt eigener Lebensmittel: Portions-Knöpfe aus D53 (½, 1, 1½, 2) auch dort, wenn eine Portion bekannt ist
 - [x] D101 Fortschritt: Gewichtskarte zeigt Ziel und „noch X“ in einer Zeile, Schutzfall unverändert (prüfen gegen Leitbild Nr. 75)
@@ -194,3 +194,5 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D110 Heute: Training löschen ebenfalls mit 5 Sekunden „Rückgängig“
 - [x] D111 Gewicht-Verlauf: Eintrag löschen mit 5 Sekunden „Rückgängig“
 - [ ] D112 Eigene Gerichte: Gericht löschen mit 5 Sekunden „Rückgängig“
+- [x] D113 Heute bei größter Schrift: Wischkarten abgeschnitten („ca. 1.60…“, Fotolauf D98 n18) → Höhe wächst mit Schrift, Obergrenze Bedienungshilfen 1
+- [ ] D114 Fotolauf nach D113 wiederholen: n18 ohne abgeschnittene Texte prüfen

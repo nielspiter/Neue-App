@@ -15,6 +15,8 @@ struct NewTodayPages<First: View>: View {
 
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var count: Int { showsWater ? 3 : 2 }
+    /// D113: Höhe wächst mit der Schriftgröße, damit Texte in den Karten nicht abgeschnitten werden (Fotolauf n18).
+    @ScaledMetric(relativeTo: .body) private var pageHeight: CGFloat = 400
 
     var body: some View {
         VStack(spacing: style.spacing.s) {
@@ -24,7 +26,7 @@ struct NewTodayPages<First: View>: View {
                 if showsWater { waterPage.frame(maxHeight: .infinity, alignment: .top).tag(2) }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .frame(height: 400)
+            .frame(height: pageHeight)
             HStack(spacing: 6) {
                 ForEach(0..<count, id: \.self) { index in
                     Circle()
@@ -35,6 +37,8 @@ struct NewTodayPages<First: View>: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("ns.pages.a11y", page + 1, count))
         }
+        // D113: über „Bedienungshilfen 1“ werden große Zahl und Ring nicht weiter vergrößert (wie die Wochenleiste).
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .onAppear { glasses = EverydayLog.standard.glasses(on: day) }
         .onChange(of: day) { _, new in glasses = EverydayLog.standard.glasses(on: new) }
     }
