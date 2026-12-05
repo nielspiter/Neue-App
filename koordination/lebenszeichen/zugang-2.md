@@ -14,3 +14,4 @@ Zeit UTC | Paket | Restkontingent
 2026-12-05 22:27 UTC | Dauerbetrieb eingerichtet; laufend: A-19 (CI läuft), nächste A-15, A-14, A-18 | nicht ablesbar
 2026-12-05 22:28 UTC | A-2026-12-05-19 geliefert | nicht ablesbar
 2026-12-05 22:40 UTC | D154, D155 geliefert; laufend A-15, A-14 (Netz) | nicht ablesbar
+2026-12-05 22:41 UTC | A-2026-12-05-15 geliefert | nicht ablesbar
