@@ -19,8 +19,11 @@ struct NewTodaySummary: Equatable {
         let targets: DayTargets = DayTargets.make(plan: plan, on: day, calendar: calendar)
         let estimates: Bool = dayMeals.hasEstimates
         let span = dayMeals.kcalSpan
-        let left: RemainingValue = RemainingValue.make(value: totals.kcal, target: targets.kcal, low: span.low,
-                                                       high: span.high, step: estimates ? 100 : 50)
+        // Rest aus der angezeigten Gegessen-Zahl (Prüfer 5.12.2026): Ziel minus „ca. gegessen“ ergibt genau den Rest,
+        // die Rechnung geht im Kopf auf. Gegessen ist bei Schätzungen gerundet wie überall (`ApproxDisplay`).
+        let shownEaten: Double = estimates ? ApproxDisplay.kcal(totals.kcal) : totals.kcal
+        let left: RemainingValue = RemainingValue.make(value: shownEaten, target: targets.kcal, low: span.low,
+                                                       high: span.high, step: 1)
         let budget: Bool = (plan?.currentPhase ?? .gain) != .gain || RecompGoal.isActive(plan)
         return NewTodaySummary(eaten: totals, targets: targets, left: left, hasEstimates: estimates,
                                mealCount: dayMeals.count, isBudget: budget)

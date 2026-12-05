@@ -125,4 +125,19 @@ final class NewTodayTests: XCTestCase {
         XCTAssertEqual(s.mealCount, 1)
         XCTAssertEqual(s.left, RemainingValue.open(DayTargets.fallbackKcal - 400))
     }
+
+    // MARK: Prüfer 5.12.2026: Rest passt zur angezeigten Gegessen-Zahl
+
+    func testRestEqualsTargetMinusShownEaten() throws {
+        let ctx = try memoryContext()
+        let photo = Meal(name: "Hähnchen", kcal: 1610, protein: 90, carbs: 120, fat: 70, confidence: "medium",
+                         origin: .photo, kcalLow: 1450, kcalHigh: 1800, proteinLow: 80, proteinHigh: 100)
+        ctx.insert(photo)
+        try ctx.save()
+        let s = try summary(ctx)
+        XCTAssertTrue(s.hasEstimates)
+        let shownEaten = ApproxDisplay.kcal(1610)
+        XCTAssertEqual(shownEaten, 1600)
+        XCTAssertEqual(s.left, RemainingValue.open(DayTargets.fallbackKcal - shownEaten))
+    }
 }

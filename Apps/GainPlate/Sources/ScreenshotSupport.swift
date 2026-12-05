@@ -7,6 +7,25 @@ import PhotoCore
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+
+    /// `-shotGoal recomp` (mit `-shotStage 0`): Ziel im Fragebogen vorbelegt, damit Fragen sichtbar werden, die nur bei
+    /// diesem Ziel kommen (Gesundheitsfrage beim Körperumbau, Prüfer 5.12.2026). Ohne das Argument wird eine frühere
+    /// Vorbelegung wieder entfernt, damit sie nicht in andere Bilder wandert.
+    static func seedOnboardingGoalIfRequested() {
+        let defaults = UserDefaults.standard
+        guard defaults.string(forKey: "shotStage") != nil else { return }
+        let markerKey = "shotGoalSeeded"
+        var answers = OnboardingStore.load()
+        if let goal = defaults.string(forKey: "shotGoal"), !goal.isEmpty {
+            answers["goal"] = goal
+            OnboardingStore.save(answers)
+            defaults.set(true, forKey: markerKey)
+        } else if defaults.bool(forKey: markerKey) {
+            answers["goal"] = nil
+            OnboardingStore.save(answers)
+            defaults.removeObject(forKey: markerKey)
+        }
+    }
     /// `-scrollTo meals`: „Heute“ gleich bei den Mahlzeiten nach Tageszeit.
     static var scrollTarget: String? { UserDefaults.standard.string(forKey: "scrollTo") }
     /// `-showWeekPlan YES`: Wochenplan gleich offen.
