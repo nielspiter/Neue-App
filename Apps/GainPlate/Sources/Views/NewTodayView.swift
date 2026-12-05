@@ -41,10 +41,18 @@ struct NewTodayView: View {
                 // Schutz-Hinweis wie auf der alten Seite (z. B. nach geänderten Angaben, Definieren ausgeschaltet).
                 SafetyNoticeCard()
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
-                kcalCard
-                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 if showsNumbers {
-                    macroTiles
+                    // Wisch-Karten wie im Leitbild (D22): Kalorien + Makros, weitere Nährwerte, Wasser.
+                    NewTodayPages(meals: todayMeals, showsWater: ProtectionGate.shows(.waterSteps, gate), isToday: isToday,
+                                  day: day) {
+                        VStack(spacing: style.spacing.s) {
+                            kcalCard
+                            macroTiles
+                        }
+                    }
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                } else {
+                    kcalCard
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
                 Text(T("nt3.list.title"))

@@ -4413,3 +4413,9 @@
 "ns.goal.hold.info" = "Beim Halten und beim Körperumbau bleibt dein Gewicht etwa gleich. Darum gibt es hier kein Zielgewicht und kein Tempo. Kalorien und Nährwerte stellst du unter „Tagesziele“ ein.";
 /* P4: gesicherte Auswertung abgelaufen */
 "ns.pending.expired" = "Eine ältere Foto-Auswertung wurde nach 7 Tagen ohne Öffnen entfernt.";
+
+"ns.micro.fiber" = "Ballaststoffe";
+"ns.micro.sugar" = "Zucker";
+"ns.micro.sodium" = "Natrium";
+"ns.micro.note" = "Aus Packungs- und Listenwerten. Foto-Schätzungen nennen diese Werte nicht.";
+"ns.pages.a11y" = "Karte %d von %d";
