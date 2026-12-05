@@ -208,5 +208,7 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D124 Portionsblatt (FoodLookupSection) auf neuer Oberfläche: Grautexte auf style.secondaryText
 - [x] D125 Eigene Lebensmittel/Gerichte-Ansichten (OwnFoodViews, OwnDishViews): Grautexte auf Color.surfaceSecondary
 - [x] D126 Gewicht-Verlauf und Hilfe: Grautexte auf Color.surfaceSecondary
-- [ ] D127 Erinnerungen-, Einstellungen- und Apple-Health-Seiten: Grautexte auf Color.surfaceSecondary
-- [ ] D128 Fotolauf: Bild „Alle Wiegungen“ (Gewicht-Verlauf) in die private Fotoliste aufnehmen, falls es fehlt (nur GainPlate-Dateien)
+- [x] D127 Erinnerungen-, Einstellungen- und Apple-Health-Seiten: Grautexte auf Color.surfaceSecondary
+- [x] D128 Fotolauf: Bild „Alle Wiegungen“ (Gewicht-Verlauf) in die private Fotoliste aufnehmen, falls es fehlt (nur GainPlate-Dateien)
+- [ ] D129 Fotoliste: „Eigene Lebensmittel“ auf der neuen Oberfläche (Suche, Reiter Lebensmittel) als privates Bild
+- [ ] D130 Fotoliste: Erinnerungen-Seite auf der neuen Oberfläche als privates Bild (Vorschau-Karte D89 prüfen)

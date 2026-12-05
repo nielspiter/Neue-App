@@ -107,7 +107,7 @@ struct AppDataScreen: View {
         return List {
             if hits.isEmpty {
                 Text(T("plan3.search.none"))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
             } else {
                 Section {
                     ForEach(hits) { route in
@@ -118,7 +118,7 @@ struct AppDataScreen: View {
                                 Text(route.title).foregroundStyle(.primary)
                                 Text(route.path)
                                     .font(.footnote)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Color.surfaceSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -393,7 +393,7 @@ struct RemindersSettingsView: View {
                         let next: Date = ReminderTimes.nextMeal(lunch: lunchMinutes, dinner: dinnerMinutes)
                         Text(T("ns.rem.next", next.formatted(.dateTime.weekday(.wide).hour().minute())))
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.surfaceSecondary)
                     }
                 }
                 // Schutzfall: keine Wiege-Mitteilungen (V3); die Wahl bleibt gespeichert.

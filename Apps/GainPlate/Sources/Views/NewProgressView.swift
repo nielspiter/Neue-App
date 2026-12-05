@@ -73,6 +73,8 @@ struct NewProgressView: View {
         .sheet(isPresented: $showWeight) {
             WeightEntrySheet(initial: weights.last?.kg ?? planStore.plan?.startWeight ?? 70)
         }
+        // D128: nur Bildschirmfotos (`-showWeighIns YES`): „Alle Wiegungen“ gleich offen.
+        .task { if ScreenshotSupport.showsWeighIns { showWeightLog = true } }
         .sheet(isPresented: $showWeightLog) {
             NavigationStack { WeightLogView() }
         }

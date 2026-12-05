@@ -311,3 +311,5 @@ privat-n17-profil-schutz -shotStage 2 -seedDemo YES -seedED YES -newSurface YES 
 privat-n18-heute-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 privat-n19-heute-dunkel -shotStage 2 -seedDemo YES -newSurface YES
+light
+privat-n20-alle-wiegungen -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -showWeighIns YES
