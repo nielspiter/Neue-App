@@ -4391,16 +4391,16 @@
 "ns.range.change" = "%@ in this period";
 /* Neue Oberfläche P4: Auswertung im Hintergrund */
 "ns.pending.running" = "Estimating …";
-"ns.pending.running.d" = "You can carry on. The result will appear here.";
+"ns.pending.running.d" = "You can keep going. The result will appear here.";
 "ns.pending.ready" = "Estimate ready";
 "ns.pending.open" = "Review and log";
-"ns.pending.rejected" = "This photo doesn’t fit";
-"ns.pending.failed" = "Estimate didn’t work";
+"ns.pending.rejected" = "This photo won’t work";
+"ns.pending.failed" = "Couldn’t estimate this";
 "ns.pending.retry" = "Try again";
 "ns.pending.remove" = "Remove";
 
 /* Neue Oberfläche: Tagesziele */
-"ns.goals.balance" = "The numbers always add up: change calories or protein and carbs adjust. Change carbs or fat and calories adjust.";
+"ns.goals.balance" = "The numbers always add up: change calories or protein, and carbs adjust. Change carbs or fat, and calories adjust.";
 "ns.goals.range" = "Allowed: %@ to %@";
 "ns.goals.clamped" = "Will be saved as %@.";
 "ns.goals.save" = "Save";
@@ -4410,17 +4410,17 @@
 "ns.goal.progress" = "%@%% of the way to your goal";
 
 /* Neue Oberfläche: Ziel und Tempo beim Halten */
-"ns.goal.hold.info" = "When maintaining or recomposing, your weight stays about the same, so there is no goal weight and no pace here. Set calories and macros under “Daily targets”.";
+"ns.goal.hold.info" = "When maintaining or recomposing, your weight stays about the same, so there’s no goal weight or pace here. Set calories and nutrients under “Daily targets”.";
 /* P4: gesicherte Auswertung abgelaufen */
 "ns.pending.expired" = "An older photo estimate was removed after 7 days without being opened.";
 
 "ns.micro.fiber" = "Fiber";
 "ns.micro.sugar" = "Sugar";
 "ns.micro.sodium" = "Sodium";
-"ns.micro.note" = "From package and list values. Photo estimates don't include these.";
+"ns.micro.note" = "From package and list values. Photo estimates don’t include these.";
 "ns.pages.a11y" = "Card %d of %d";
 "ns.kcal.eatenBig" = "kcal eaten";
-"ns.kcal.toggle.hint" = "Switches between left and eaten";
+"ns.kcal.toggle.hint" = "Switches between remaining and eaten";
 "ns.search.tabs" = "View";
 "ns.search.tab.all" = "All";
 "ns.search.tab.dishes" = "Meals";
@@ -4431,21 +4431,21 @@
 "ns.search.dishes.empty" = "No meals of your own yet. Create one from several ingredients, then log it with one tap.";
 "ns.search.foods.empty" = "No foods of your own yet. Add one with the values from the package.";
 "ns.search.saved.empty" = "Nothing saved yet. Tap the bookmark on an entry.";
-"ns.water.add.a11y" = "Log %d millilitres of water";
+"ns.water.add.a11y" = "Log %d milliliters of water";
 "ns.week.average" = "Avg %@ kcal on days with entries";
 "ns.bmi.title" = "BMI";
 "ns.bmi.band0" = "below the usual range";
 "ns.bmi.band1" = "within the usual range";
 "ns.bmi.band2" = "above the usual range";
 "ns.bmi.band3" = "well above";
-"ns.bmi.note" = "From your latest weight and your height. Only a rough guide, says nothing about muscle or health and is not a diagnosis.";
+"ns.bmi.note" = "From your latest weight and height. A rough guide only: it says nothing about muscle or health and isn’t a diagnosis.";
 "np13.row.settings" = "Settings";
 "np13.row.settings.d" = "Units, widgets and the Today layout.";
 "ns.day.title" = "Day overview";
 "ns.day.of" = "%@ of %@ %@";
 "ns.day.reached" = "Goal reached";
-"ns.day.open" = "Still open";
-"ns.day.note" = "Shows how far along you are with each value today. A new day starts at midnight. No rating and no medical advice.";
+"ns.day.open" = "Remaining";
+"ns.day.note" = "Shows how far along you are with each value today. A new day starts at midnight. Not a rating or medical advice.";
 "ns.search.more" = "Show %d more results";
 "ns.week.dayA11y" = "%@, %@ of %@ kcal";
 "ns.week.dayA11y.none" = "%@, nothing logged";
@@ -4454,7 +4454,7 @@
 "ns.rings.macro" = "The small ring shows how much of your daily target for this nutrient you have eaten. It never goes past full.";
 "ns.rings.week.title" = "The week bar at the top";
 "ns.rings.week" = "A dot means something is logged on that day. The outlined day is today, the filled one is the day you are looking at.";
-"ns.rings.note" = "The colors do not judge. There is no red for too little or too much, they only show where you are.";
+"ns.rings.note" = "Colors don’t judge. There’s no red for too little or too much; they just show where you are.";
 "ns.weight.history" = "All weigh-ins";
 "ns.language" = "Language";
 "ns.language.d" = "Opens the iPhone settings for this app. There you can change the language for GainPlate only.";
@@ -4512,16 +4512,16 @@
 "ns.week.pickerA11y" = "Choose week";
 "ns.energy.title" = "Changes in energy expenditure";
 "ns.energy.value" = "%@ kcal";
-"ns.energy.note" = "Estimated from scale and diary, only where there is enough data. Small changes are normal.";
-"ns.energy.a11y.up" = "%@: %@ calories more expenditure";
-"ns.energy.a11y.down" = "%@: %@ calories less expenditure";
+"ns.energy.note" = "Estimated from your scale and diary, only where there’s enough data. Small changes are normal.";
+"ns.energy.a11y.up" = "%@: expenditure up %@ calories";
+"ns.energy.a11y.down" = "%@: expenditure down %@ calories";
 "ns.energy.a11y.same" = "%@: expenditure about the same";
 "ns.photoIntro.1.title" = "Whole plate in the frame";
 "ns.photoIntro.1.text" = "Take the photo from slightly above so everything on the plate is visible.";
 "ns.photoIntro.2.title" = "Good light helps";
-"ns.photoIntro.2.text" = "In daylight or bright light the analysis recognises ingredients better.";
-"ns.photoIntro.3.title" = "Check it briefly";
-"ns.photoIntro.3.text" = "The result is an estimate. You can adjust amount and ingredients afterwards.";
+"ns.photoIntro.2.text" = "In daylight or bright light, the analysis recognizes ingredients better.";
+"ns.photoIntro.3.title" = "Quick check afterward";
+"ns.photoIntro.3.text" = "The result is an estimate. You can adjust the amount and ingredients afterward.";
 "ns.photoIntro.next" = "Next";
 "ns.photoIntro.done" = "Got it";
 "ns.training.saved" = "Workout logged";
@@ -4535,7 +4535,7 @@
 "ns.help.energy.where" = "Progress › Changes in energy expenditure";
 "ns.help.energy.extra" = "Under Progress you can see how your estimated expenditure changed over the last 3 to 90 days. The card only appears once scale and diary have enough data.";
 "ns.help.ownFoods.where" = "Plus › Saved, or Search › Saved tab";
-"ns.help.ownFoods.extra" = "You set a bookmark at the top right of an entry. If you remove it in search, you can undo it for a few seconds. The same applies when you delete a meal, a workout, a weigh-in or one of your own foods: “Undo” appears for 5 seconds.";
+"ns.help.ownFoods.extra" = "Tap the bookmark at the top right of an entry to save it. If you remove it in search, you can undo it for a few seconds. The same applies when you delete a meal, a workout, a weigh-in or one of your own foods: “Undo” appears for 5 seconds.";
 "ns.week.empty" = "Nothing logged this week yet. Once you log something, the bars appear here.";
 "ns.units.preview" = "Example: %@";
 "ns.detail.dayLine" = "Logged for %@";
@@ -4554,8 +4554,7 @@
 "ns.weight.removed" = "Weigh-in deleted";
 "ns.own.foodRemoved" = "Food deleted";
 "ns.own.dishRemoved" = "Dish deleted";
-"ns.help.missedDays.extra" = "The week strip at the top of “Today” shows this at a glance: a dot under a day means there are entries; where numbers are shown, the ring around the date shows how far the calorie goal was reached that day. Tap a day to view it.";
-
+"ns.help.missedDays.extra" = "The week bar at the top of “Today” shows this at a glance: a dot under a day means there are entries; where numbers are shown, the ring around the date shows how far the calorie goal was reached that day. Tap a day to view it.";
 // D160: Hilfe-Karte der neuen Oberfläche
 "ns.help3.map.body" = "GainPlate has four areas at the bottom. “Today” is the start: see where the day stands, with the week at the top and today’s entries below; the plus button logs food (search, barcode, saved). “Photo” snaps your plate. “Progress” shows weight, calories and nutrients over longer periods. Under “Profile” you set your goal and find help, subscription, reminders and your data. Every subpage says in one sentence at the top what it is for.";
 "ns.help3.map.where" = "In the bar at the bottom: Today, Photo, Progress, Profile";
@@ -4578,5 +4577,5 @@
 
 // D167: Hilfe-Artikel der neuen Oberfläche
 "ns.help3.diary.title" = "Edit, save and repeat entries";
-"ns.help3.diary.body" = "On “Today”, tap an entry to see and change its amount and values. Swipe right: “Save” or “Log again”. Swipe left: delete; for a few seconds you can bring it back with “Undo”. Press and hold does the same. Pick another day in the week bar at the top.";
-"ns.help3.logging.body" = "Use the plus button on “Today”: photo, barcode, search and saved, plus exercise and weight. Search finds foods from the database and your own foods and dishes. Only what you photograph or describe for an estimate is sent to the AI service.";
+"ns.help3.diary.body" = "On “Today”, tap an entry to see and change its amount and values. Swipe right: “Save” or “Log again”. Swipe left to delete; “Undo” brings it back for a few seconds. Press and hold does the same. Pick another day in the week bar at the top.";
+"ns.help3.logging.body" = "Use the plus button on “Today”: photo, barcode, search and saved, plus workouts and weight. Search finds foods from the database and your own foods and dishes. Only what you photograph or describe for an estimate is sent to the AI service.";
