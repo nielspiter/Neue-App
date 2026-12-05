@@ -13,6 +13,7 @@ struct NewTodayView: View {
     var onOpenPending: ((PendingScan<MealAnalysis>) -> Void)? = nil
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
     /// Gespeicherte Mahlzeiten (Lesezeichen), damit ein Foto-Gericht ohne Zutaten gemerkt werden kann (Durchklick P7).
     @Query private var favorites: [FavoriteMeal]
@@ -540,7 +541,8 @@ struct NewTodayView: View {
     @ViewBuilder
     private var macroTiles: some View {
         let s: NewTodaySummary = summary
-        switch style.tileArrangement {
+        // D158: Bei Bedienungshilfen-Größen untereinander, sonst werden die Zahlen abgeschnitten.
+        switch typeSize.isAccessibilitySize ? TileArrangement.vertical : style.tileArrangement {
         case .horizontal:
             HStack(spacing: style.spacing.s) {
                 ForEach(style.macroOrder, id: \.self) { macro in tile(macro, s) }
