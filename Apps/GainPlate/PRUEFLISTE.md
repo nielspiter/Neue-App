@@ -65,7 +65,7 @@ Kurz: 5 erfüllt, 7 teilweise, 5 offen.
 ### P9 Texte setzen „Zunehmen“ voraus („noch 2.000 kcal bis zum Ziel“, Shake-Vorschlag)
 - **Das muss zu sehen sein:** Heute mit dem Ziel „Halten“ oder „Körperumbau“ (Fragebogen neu durchlaufen).
 - **Erfüllt, wenn:** Unter der großen Zahl steht „kcal übrig“, nicht „noch bis zum Ziel“. Kein Shake-Vorschlag, kein „Tipp für mehr“, kein „Teller aufwerten“.
-- **Status: erfüllt** für die drei Ziele der neuen Oberfläche (Aufbauen, Halten, Körperumbau): `Sources/NewSurfaceWording.swift` (`showsFillUpIdeas`, `leftKey`), Tests `NewSurfaceWordingTests`. **Lücke:** Ein Ziel „Abnehmen“ gibt es im neuen Fragebogen nicht (`Sources/NewQuestionnaire.swift`). Dein Wunsch in P17 nennt „abnehmen, zunehmen, halten“. Bitte entscheiden, ob Abnehmen zurückkommt.
+- **Status: erfüllt** für die drei Ziele der neuen Oberfläche (Aufbauen, Halten, Körperumbau): `Sources/NewSurfaceWording.swift` (`showsFillUpIdeas`, `leftKey`), Tests `NewSurfaceWordingTests`. **Lücke:** Ein Ziel „Abnehmen“ gibt es im neuen Fragebogen nicht (`Sources/NewQuestionnaire.swift`). Das ist bewusst so: Abnehmen und Definieren bleiben nach deinem Beschluss aus, bis eine Fachprüfung vorliegt (`LoseRules.released = false`). Dein Wunsch in P17 nennt „abnehmen, zunehmen, halten“; das kommt nach der Fachprüfung.
 
 ### P10 Scannen: Strichcode und Foto vermischt, „da kommt gar nichts“; Mahlzeit fotografieren ist gut
 - **Das muss zu sehen sein:** Foto-Knopf → „Foto“: Kamera „Essen fotografieren“. Foto-Knopf → „Strichcode“: Kamera mit Strichcode.
@@ -105,7 +105,7 @@ Kurz: 5 erfüllt, 7 teilweise, 5 offen.
 ### P17 Kernablauf: Ziele festlegen, Strichcode oder KI-Foto, in den Plan eintragen, Bilanz sehen
 - **Das muss zu sehen sein:** Frisch starten: kurzer Fragebogen (eine Frage je Seite) → Plan → Heute → Foto-Knopf → Foto oder Strichcode → Eintrag erscheint in „Heute eingetragen“, die Zahl „übrig“ sinkt.
 - **Erfüllt, wenn:** Das gelingt ohne Umweg und mit wenigen Tipps. Heute zeigt Ziel und Rest auf einen Blick.
-- **Status: teilweise.** Fragebogen (`Sources/NewQuestionnaire.swift`), Plan, Foto, Strichcode und Heute-Bilanz hängen zusammen. Es fehlt: Ziel „Abnehmen“ im neuen Fragebogen, der Verbrauch (Fortschritt › Geschätzter Verbrauch) als eigene Anzeige neben der Tagesbilanz, und ein Lauf auf dem iPhone als Beleg.
+- **Status: teilweise.** Fragebogen (`Sources/NewQuestionnaire.swift`), Plan, Foto, Strichcode und Heute-Bilanz hängen zusammen. Es fehlt: Ziel „Abnehmen“ im neuen Fragebogen (bewusst aus bis zur Fachprüfung), der Verbrauch (Fortschritt › Geschätzter Verbrauch) als eigene Anzeige neben der Tagesbilanz, und ein Lauf auf dem iPhone als Beleg.
 
 ## Zusammenfassung
 
