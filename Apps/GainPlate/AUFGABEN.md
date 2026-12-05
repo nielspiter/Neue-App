@@ -227,5 +227,6 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D143 Hilfe: Artikel „Wochenleiste“ (Ring = Ziel erreicht, Punkt = Einträge) für die neue Oberfläche
 - [x] D144 Hilfe: Artikel-Suche findet „Rückgängig“, „Wochenleiste“, „Lesezeichen“ (Suchwörter prüfen, nur GainPlate-Hilfe) (Suche liest den Artikeltext, der die Wörter auf der neuen Oberfläche enthält)
 - [x] D145 Portionsblatt: Schnellwahl-Knöpfe (½, 1, 2 Portionen) mindestens 44 pt hoch und mit Vorlesetext
-- [ ] D146 Mengen-Blatt eigener Lebensmittel (AmountSheet): Schnellwahl-Knöpfe 44 pt und „ausgewählt“ für VoiceOver
+- [x] D146 Mengen-Blatt eigener Lebensmittel (AmountSheet): Schnellwahl-Knöpfe 44 pt und „ausgewählt“ für VoiceOver
 - [ ] D147 Fotolauf: Bild n31 Portionsblatt prüfen (gewählter Knopf dunkel, Kopf mit Delta)
+- [ ] D148 Foto-Ergebnis: Knöpfe „Alles / Etwa die Hälfte / Menge ändern“ auf neuer Oberfläche: gewählt dunkel (wie D145), 44 pt

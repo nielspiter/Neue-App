@@ -72,13 +72,18 @@ struct AmountSheet: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             ForEach(presets, id: \.self) { preset in
-                                Button(preset.label) {
+                                let chosen: Bool = abs((amount ?? 0) - preset.amount) < 0.01
+                                Button {
                                     amount = preset.amount
                                     Haptics.tick()
+                                } label: {
+                                    // D146: mindestens 44 Punkte hoch antippbar auf der neuen Oberfläche.
+                                    Text(preset.label).frame(minHeight: NewSurface.isOn ? 36 : nil)
                                 }
                                 .buttonStyle(.bordered)
-                                .tint(abs((amount ?? 0) - preset.amount) < 0.01 ? theme.accent : .secondary)
+                                .tint(chosen ? (NewSurface.isOn ? SurfaceStyle.current.primaryText.color : theme.accent) : .secondary)
                                 .font(.subheadline)
+                                .accessibilityAddTraits(chosen ? .isSelected : [])
                             }
                         }
                     }
