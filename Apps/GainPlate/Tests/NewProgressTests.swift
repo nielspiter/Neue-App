@@ -166,6 +166,17 @@ final class NewProgressTests: XCTestCase {
         XCTAssertNil(s.rangeChange(.all))
     }
 
+    // D28: Durchschnitt nur über Tage mit Einträgen, Makros je Tag.
+    func testWeekAverageIgnoresEmptyDays() throws {
+        let ctx = try memoryContext()
+        let a = meal(daysBack: 0, kcal: 2000), b = meal(daysBack: 2, kcal: 1000)
+        ctx.insert(a); ctx.insert(b)
+        let s = summary(plan: plan(), meals: [a, b])
+        XCTAssertEqual(s.weekAverage ?? 0, 1500, accuracy: 0.5)
+        XCTAssertEqual(s.week.last?.protein ?? 0, 10, accuracy: 0.01)
+        XCTAssertNil(summary(plan: plan()).weekAverage)
+    }
+
     // MARK: Zeitraum der Gewichtskurve
 
     func testWeightRangeFiltersPoints() throws {

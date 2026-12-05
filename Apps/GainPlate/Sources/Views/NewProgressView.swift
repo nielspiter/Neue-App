@@ -162,6 +162,20 @@ struct NewProgressView: View {
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
                 weekChart(data)
+                HStack(spacing: style.spacing.m) {
+                    ForEach([SurfaceMacro.protein, .carbs, .fat], id: \.self) { macro in
+                        HStack(spacing: 4) {
+                            Circle().fill(style.accent(for: macro).color).frame(width: 8, height: 8)
+                            Text(macroTitle(macro)).font(.caption).foregroundColor(style.secondaryText.color)
+                        }
+                    }
+                }
+                .accessibilityHidden(true)
+                if let average = data.weekAverage {
+                    Text(T("ns.week.average", average.whole))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(style.primaryText.color)
+                }
             } else {
                 Text(T("np12.week.calm"))
                     .font(.footnote)
@@ -180,10 +194,12 @@ struct NewProgressView: View {
 
     private func weekChart(_ data: NewProgressSummary) -> some View {
         Chart {
+            // Gestapelt nach Nährwert wie im Leitbild (D28): Eiweiß, Kohlenhydrate, Fett in kcal.
             ForEach(data.week) { day in
-                BarMark(x: .value("Tag", dayLabel(day.date)), y: .value("kcal", day.eaten))
-                    .foregroundStyle(style.kcalAccent.color.opacity(day.isToday ? 1 : 0.7))
-                    .cornerRadius(4)
+                ForEach(stack(day), id: \.macro) { part in
+                    BarMark(x: .value("Tag", dayLabel(day.date)), y: .value("kcal", part.kcal))
+                        .foregroundStyle(style.accent(for: part.macro).color.opacity(day.isToday ? 1 : 0.8))
+                }
             }
             ForEach(data.week) { day in
                 LineMark(x: .value("Tag", dayLabel(day.date)), y: .value("Ziel", day.target),
@@ -196,6 +212,22 @@ struct NewProgressView: View {
         .frame(height: 160)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("np12.week.title"))
+    }
+
+    private struct StackPart { let macro: SurfaceMacro; let kcal: Double }
+
+    /// Anteile eines Tages in kcal (Eiweiß und Kohlenhydrate 4, Fett 9 kcal je Gramm).
+    private func stack(_ day: NewProgressSummary.DayBar) -> [StackPart] {
+        [StackPart(macro: .protein, kcal: day.protein * 4), StackPart(macro: .carbs, kcal: day.carbs * 4),
+         StackPart(macro: .fat, kcal: day.fat * 9)]
+    }
+
+    private func macroTitle(_ macro: SurfaceMacro) -> String {
+        switch macro {
+        case .protein: return T("macro.protein")
+        case .carbs: return T("macro.carbs")
+        case .fat: return T("macro.fat")
+        }
     }
 
     /// Ohne Zahlen: nur Punkte, an welchen Tagen etwas eingetragen ist.

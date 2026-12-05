@@ -21,6 +21,10 @@ struct NewProgressSummary: Equatable {
         var target: Double
         var hasEntries: Bool
         var isToday: Bool
+        /// Gegessene Makros in Gramm (D28: Balken nach Eiweiß, Kohlenhydraten, Fett gestapelt).
+        var protein: Double = 0
+        var carbs: Double = 0
+        var fat: Double = 0
         var id: Date { date }
     }
 
@@ -115,8 +119,10 @@ struct NewProgressSummary: Equatable {
             guard let day = calendar.date(byAdding: .day, value: -back, to: today) else { return nil }
             let dayMeals: [Meal] = meals.on(day, calendar: calendar)
             let targets: DayTargets = DayTargets.make(plan: plan, on: day, calendar: calendar)
-            return DayBar(date: day, eaten: dayMeals.totals.kcal, target: targets.kcal,
-                          hasEntries: !dayMeals.isEmpty, isToday: back == 0)
+            let totals: Nutrients = dayMeals.totals
+            return DayBar(date: day, eaten: totals.kcal, target: targets.kcal,
+                          hasEntries: !dayMeals.isEmpty, isToday: back == 0,
+                          protein: totals.protein, carbs: totals.carbs, fat: totals.fat)
         }
 
         // Serie: nie im Schutzfall und nie in der Pause (wie auf der alten Seite).
@@ -157,8 +163,17 @@ struct NewProgressSummary: Equatable {
             goalProgress: progress)
     }
 
+    /// Durchschnitt der Tage mit Einträgen (D28); nil ohne Eintrag. Leere Tage ziehen den Schnitt nicht herunter.
+    var weekAverage: Double? {
+        let days: [DayBar] = week.filter(\.hasEntries)
+        guard !days.isEmpty else { return nil }
+        return days.map(\.eaten).reduce(0, +) / Double(days.count)
+    }
+
     /// Tage der Woche mit mindestens einem Eintrag.
     var daysWithEntries: Int { week.filter(\.hasEntries).count }
     /// Obergrenze für die Balkenachse: höchster Wert aus gegessen und Ziel.
-    var weekMax: Double { max(week.map { max($0.eaten, $0.target) }.max() ?? 0, 1) }
+    var weekMax: Double {
+        max(week.map { max($0.eaten, $0.target, $0.protein * 4 + $0.carbs * 4 + $0.fat * 9) }.max() ?? 0, 1)
+    }
 }
