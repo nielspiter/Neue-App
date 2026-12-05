@@ -4455,3 +4455,4 @@
 "ns.rings.week.title" = "Die Wochenleiste oben";
 "ns.rings.week" = "Ein Punkt heißt: an diesem Tag ist etwas eingetragen. Der umrandete Tag ist heute, der gefüllte ist der Tag, den du gerade ansiehst.";
 "ns.rings.note" = "Die Farben werten nicht. Es gibt kein Rot für zu wenig oder zu viel, sie zeigen nur den Stand.";
+"ns.weight.history" = "Alle Wiegungen";

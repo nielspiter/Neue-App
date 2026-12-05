@@ -17,6 +17,7 @@ struct NewProgressView: View {
     @AppStorage(WeeklyCheckSettings.storageKey) private var checkSettingsData = Data()
     @AppStorage(ExpenditureSettings.storageKey) private var expSettingsData = Data()
     @State private var showWeight = false
+    @State private var showWeightLog = false
     @State private var weightRange: NewProgressSummary.WeightRange = .quarter
 
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -64,6 +65,9 @@ struct NewProgressView: View {
         }
         .sheet(isPresented: $showWeight) {
             WeightEntrySheet(initial: weights.last?.kg ?? planStore.plan?.startWeight ?? 70)
+        }
+        .sheet(isPresented: $showWeightLog) {
+            NavigationStack { WeightLogView() }
         }
     }
 
@@ -113,6 +117,14 @@ struct NewProgressView: View {
                 Label(T("weight.add"), systemImage: "scalemass")
             }
             .buttonStyle(SurfacePrimaryButtonStyle())
+            if !weights.isEmpty {
+                // D32: alle Wiegungen (berichtigen, löschen, nachtragen) wie die Gewichtsverlauf-Seite im Leitbild.
+                Button { showWeightLog = true } label: {
+                    Text(T("ns.weight.history"))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(SurfaceSecondaryButtonStyle())
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .surfaceCard()
