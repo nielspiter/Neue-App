@@ -12,6 +12,8 @@ enum NewQuestionnaire {
     /// Antwort „Aufbauen“ im neuen Fragebogen; wird vor der Planrechnung zu einem der drei Aufbau-Wege (`planAnswers`).
     static let buildRaw = "build"
     static let paceID = "pace"
+    static let dietID = "diet"
+    static let wishesID = "wishes"
 
     enum Pace: String, CaseIterable {
         case slow, standard, fast
@@ -116,6 +118,25 @@ enum NewQuestionnaire {
                     OnboardingOption(Pace.fast.rawValue, title: T("nq6.pace.fast"), subtitle: T("nq6.pace.fast.sub"), systemImage: "gauge.with.dots.needle.100percent")
                 ]),
                 isVisible: buildOnly
+            ),
+            // D41 (Leitbild Nr. 19 und 20): Ernährungsform und Wünsche. Bleiben nur auf dem iPhone und ändern den Plan nicht.
+            OnboardingQuestion(
+                id: dietID, title: T("nq41.diet.title"), subtitle: T("nq41.diet.sub"),
+                kind: .choice([
+                    OnboardingOption("classic", title: T("nq41.diet.classic"), systemImage: "fork.knife"),
+                    OnboardingOption("pescetarian", title: T("nq41.diet.pescetarian"), systemImage: "fish"),
+                    OnboardingOption("vegetarian", title: T("nq41.diet.vegetarian"), systemImage: "carrot"),
+                    OnboardingOption("vegan", title: T("nq41.diet.vegan"), systemImage: "leaf")
+                ])
+            ),
+            OnboardingQuestion(
+                id: wishesID, title: T("nq41.wish.title"), subtitle: T("nq41.wish.sub"),
+                kind: .multiChoice([
+                    OnboardingOption("healthier", title: T("nq41.wish.healthier"), systemImage: "heart"),
+                    OnboardingOption("energy", title: T("nq41.wish.energy"), systemImage: "bolt"),
+                    OnboardingOption("routine", title: T("nq41.wish.routine"), systemImage: "calendar"),
+                    OnboardingOption("strength", title: T("nq41.wish.strength"), systemImage: "dumbbell")
+                ])
             ),
             // Gesundheit und Schutz bleiben wie bisher (Eiweiß beim Körperumbau, Essstörungs-Hilfe).
             OnboardingQuestion(

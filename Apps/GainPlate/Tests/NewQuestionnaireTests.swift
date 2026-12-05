@@ -69,7 +69,7 @@ final class NewQuestionnaireTests: XCTestCase {
     func testOrderAndDroppedQuestions() {
         let ids: [String] = Recipe.questionsNewSurface.map { $0.id }
         XCTAssertEqual(ids, ["welcome", "goal", "sex", "birthYear", "height", "weight", "target", "activity",
-                             "trainingDays", "pace", "loseHealth", "edHistory"])
+                             "trainingDays", "pace", "diet", "wishes", "loseHealth", "edHistory"])
         for dropped in ["appetite", "trainingExperience", P8Questionnaire.trainingTypeID, P8Questionnaire.proteinPreferenceID] {
             XCTAssertFalse(ids.contains(dropped))
         }
@@ -150,5 +150,15 @@ final class NewQuestionnaireTests: XCTestCase {
         for key in ["nq6.pace.slow.sub", "nq6.pace.standard.sub", "nq6.pace.fast.sub"] {
             XCTAssertEqual(T(key).components(separatedBy: "ca.").count - 1, 1, key)
         }
+    }
+
+    /// D41: Ernährungsform und Wünsche ändern den Plan nicht.
+    func testDietAndWishesDoNotChangePlan() {
+        var base: OnboardingAnswers = OnboardingAnswers()
+        base["goal"] = NewQuestionnaire.buildRaw
+        var withExtras: OnboardingAnswers = base
+        withExtras[NewQuestionnaire.dietID] = "vegan"
+        withExtras[NewQuestionnaire.wishesID] = "energy,routine"
+        XCTAssertEqual(NewQuestionnaire.planAnswers(withExtras)["goal"], NewQuestionnaire.planAnswers(base)["goal"])
     }
 }

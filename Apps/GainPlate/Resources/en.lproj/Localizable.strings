@@ -4459,3 +4459,15 @@
 "ns.language" = "Language";
 "ns.language.d" = "Opens the iPhone settings for this app. There you can change the language for GainPlate only.";
 "ns.plan.adjustNow" = "Adjust values now";
+"nq41.diet.title" = "How do you eat?";
+"nq41.diet.sub" = "Just for you, it does not change your plan.";
+"nq41.diet.classic" = "Everything";
+"nq41.diet.pescetarian" = "Fish, no meat";
+"nq41.diet.vegetarian" = "Vegetarian";
+"nq41.diet.vegan" = "Vegan";
+"nq41.wish.title" = "What else would you like to reach?";
+"nq41.wish.sub" = "Pick what fits. Stays on your iPhone.";
+"nq41.wish.healthier" = "Eat more balanced";
+"nq41.wish.energy" = "More energy in daily life";
+"nq41.wish.routine" = "Stick with it";
+"nq41.wish.strength" = "Get stronger";
