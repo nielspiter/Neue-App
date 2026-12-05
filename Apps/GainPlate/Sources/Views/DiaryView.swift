@@ -983,6 +983,13 @@ struct MealDetailView: View {
                         .listRowInsets(EdgeInsets())
                 }
             }
+            // Neue Oberfläche: oben eine Übersicht wie im Leitbild (D27): große Kalorienzahl, drei Nährwerte.
+            if NewSurface.isOn && showsNumbers {
+                Section {
+                    NewMealSummaryHeader(meal: meal)
+                        .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                }
+            }
             Section {
                 Label(meal.originText, systemImage: meal.originSymbol)
                 if showsNumbers {
