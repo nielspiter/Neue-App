@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotoCore
 
 // Zentrale Gestaltungswerte der neuen Oberfläche (Paket P2). Stufe 1 = nahe Fassung, Stufe 2 = eigene Verfremdung.
 // Alle Bausteine unten lesen nur aus `SurfaceStyle.current`; Stufe 2 stellt daher überwiegend Werte um.
@@ -199,5 +200,27 @@ struct SurfaceSecondaryButtonStyle: ButtonStyle {
             .background(style.secondaryButtonFill.color, in: style.buttonClipShape)
             .overlay(style.buttonClipShape.stroke(style.cardBorder.color, lineWidth: 1))
             .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}
+
+/// D69: Karte, die auf der neuen Oberfläche wie die übrigen neuen Seiten aussieht und sonst die alte Kern-Karte bleibt.
+/// So wechseln ältere Seiten (Foto-Ergebnis) das Aussehen, ohne dass sich ihr Ablauf ändert.
+struct SurfaceOrCard<Content: View>: View {
+    private let padding: CGFloat?
+    private let content: Content
+
+    init(padding: CGFloat? = nil, @ViewBuilder content: () -> Content) {
+        self.padding = padding
+        self.content = content()
+    }
+
+    var body: some View {
+        if NewSurface.isOn {
+            content
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .surfaceCard()
+        } else {
+            Card(padding: padding) { content }
+        }
     }
 }
