@@ -560,6 +560,9 @@ struct MealResultView: View {
 
     /// Eine Zahl je Wert mit „ca.“ und darunter die ruhige Circa-Zeile (geschätzt, nicht gewogen, ein Viertel bis
     /// ein Drittel). Keine Spanne, keine Stufe.
+    /// D119: auf der neuen Oberfläche dunkleres Grau (Kontrast über 4,5:1), sonst das System-Grau.
+    private var hintColor: Color { NewSurface.isOn ? SurfaceStyle.current.secondaryText.color : Color.secondary }
+
     private var approxNumbers: some View {
         VStack(spacing: 6) {
             approxFigure
@@ -573,7 +576,7 @@ struct MealResultView: View {
             // Hauptzeile bezogen auf den gewählten Anteil (Gegenlesen Aufgaben-2, 4): „Für deine gewählte Hälfte:“.
             Text(ResultWording.prefix(eaten: eaten, portion: portion) + ":")
                 .font(GPText.section.font)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(hintColor)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             // Die eine große Kennzahl des Bildschirms (Leitfaden: Kennzahl 32 halbfett, wächst mit der Schrift).
@@ -585,11 +588,11 @@ struct MealResultView: View {
             if showsVeryRough {
                 Label(T("one.rough"), systemImage: "exclamationmark.circle")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(hintColor)
             }
             Text(resultHint)
                 .font(GPText.caption.font)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(hintColor)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
