@@ -4483,3 +4483,4 @@
 "ns.weigh.tomorrow" = "Next weigh-in: tomorrow, %@.";
 "ns.training.manual" = "Your own value";
 "ns.training.manualCap" = "Will be saved as %d kcal.";
+"ns.detail.editValues" = "Jumps to the values, where you can change the numbers.";

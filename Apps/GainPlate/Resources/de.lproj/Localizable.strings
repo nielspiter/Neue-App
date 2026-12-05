@@ -4483,3 +4483,4 @@
 "ns.weigh.tomorrow" = "Nächstes Wiegen: morgen, %@.";
 "ns.training.manual" = "Eigener Wert";
 "ns.training.manualCap" = "Wird als %d kcal gesichert.";
+"ns.detail.editValues" = "Springt zu den Werten, dort kannst du die Zahlen ändern.";

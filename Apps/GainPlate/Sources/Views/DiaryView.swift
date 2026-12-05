@@ -986,8 +986,15 @@ struct MealDetailView: View {
             // Neue Oberfläche: oben eine Übersicht wie im Leitbild (D27): große Kalorienzahl, drei Nährwerte.
             if NewSurface.isOn && showsNumbers {
                 Section {
-                    NewMealSummaryHeader(meal: meal)
-                        .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                    // D55 (Leitbild Nr. 63): Antippen der Zahl führt zu den Feldern unter „Werte“.
+                    Button {
+                        withAnimation { proxy.scrollTo("values", anchor: .top) }
+                    } label: {
+                        NewMealSummaryHeader(meal: meal)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(T("ns.detail.editValues"))
+                    .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
                 }
             }
             Section {
@@ -1006,6 +1013,7 @@ struct MealDetailView: View {
                     valueRows
                 }
             }
+            .id("values")
             // Eine Bezugsgröße (Gegenlesen Aufgaben-2, Bild 19e): der Anteil vom servierten Teller. Andere Mengen
             // (Gramm, relativ zum jetzigen Eintrag) stehen eingeklappt unter „Andere Menge“; gespeichert wird oben.
             if !meal.isDaySummary {
