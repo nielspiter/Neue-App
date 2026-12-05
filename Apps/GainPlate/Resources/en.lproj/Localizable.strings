@@ -4568,7 +4568,7 @@
 
 // D165: „Wo finde ich das“ auf der neuen Oberfläche
 "ns.help3.range.where" = "Result after the photo and daily values on “Today”";
-"ns.help3.logging.where" = "“Today”: plus button with photo, barcode, search and saved";
+"ns.help3.logging.where" = "“Today”: plus button with Photo, Barcode, Search and Saved";
 "ns.help3.diary.where" = "“Today”: tap an entry, swipe it sideways or press and hold";
 "ns.help3.weekly.where" = "Progress; set your goal under Profile › My goals";
 "ns.help3.expenditure.where" = "Progress: card “Changes in energy expenditure”, once there is enough data";
@@ -4579,7 +4579,7 @@
 // D167: Hilfe-Artikel der neuen Oberfläche
 "ns.help3.diary.title" = "Edit, save and repeat entries";
 "ns.help3.diary.body" = "On “Today”, tap an entry to see and change its amount and values. Swipe right: “Save” or “Log again”. Swipe left: delete; for a few seconds you can bring it back with “Undo”. Press and hold does the same. Pick another day in the week bar at the top.";
-"ns.help3.logging.body" = "Use the plus button on “Today”: photo, barcode, search and saved, plus exercise and weight. Search finds foods from the database and your own foods and dishes. Only what you photograph or describe for an estimate is sent to the AI service.";
+"ns.help3.logging.body" = "Use the plus button on “Today”: Photo, Barcode, Search and Saved, plus Workout and Weight. Search finds foods from the database and your own foods and dishes. Only what you photograph or describe for an estimate is sent to the AI service.";
 
 // D171: „Wo“-Zeilen der neuen Oberfläche
 "ns.help3.data.where" = "Profile › Export and backup; “Delete all data” at the bottom of Profile";

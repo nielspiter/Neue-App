@@ -235,7 +235,7 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D151 Tests: NewSearchTab-Werte (all, dishes, foods, saved) und WeightLogLogic.delta mit ausgeblendeten Einträgen (Rückgängig D111) | Z1 begonnen, erledigt 5.12. (NewSurfaceLogicTests)
 - [x] D152 Tests: ReminderTimes.nextMeal um Mitternacht und nach dem Abendessen (nächster Tag) | Z1 begonnen, erledigt 5.12. (NewSurfaceLogicTests)
 - [x] D153 FASSUNGEN.md: Änderungen D103–D146 der nahen Fassung kurz nachtragen (was, Schalter, alte Fassung bleibt) | Z1 begonnen, erledigt 5.12.
-- [ ] D154 Englische ns.*-Texte von heute (D104–D146) gegenlesen: natürlich, kurz, gleiche Bedeutung | Z2
+- [x] D154 Englische ns.*-Texte von heute (D104–D146) gegenlesen: natürlich, kurz, gleiche Bedeutung | Z1 begonnen, erledigt 5.12. (gegengelesen; Knopfnamen in Hilfe-Texten wie auf den Knöpfen)
 - [ ] D155 Stufe-2-Vorschlagsliste (nur Liste, kein Bau): Rückgängig-Leiste, Kontrast-Grau, Schnellwahl-Knöpfe als Vorschläge mit Begründung | Z2
 - [x] D156 Neue Oberfläche bei größter Schrift: feste Breiten/Höhen in New*-Ansichten suchen und mit ScaledMetric oder Obergrenze lösen (wie D113) | Z1 begonnen, erledigt 5.12. (Eingabefelder Strichcode-Menge und Training-kcal mit ScaledMetric; übrige feste Größen sind Symbole/Ringe)
 - [x] D157 Heute: Makro-Kacheln mit einem Vorlesetext je Kachel („Eiweiß, 98 von 119 Gramm“) prüfen und ergänzen | Z1 begonnen, erledigt 5.12.
