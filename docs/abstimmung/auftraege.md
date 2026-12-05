@@ -116,7 +116,7 @@ Reihenfolge: nach A-2026-12-05-3 (P9), vor A-2026-12-05-4 (P15)
 Fertig, wenn: Blatt, Texte und Tests im Pull Request, CI grün, Bericht hier angehängt.
 Modell: Opus 5.5 (Bauen)
 
-## A-2026-12-05-7 | GainPlate | in Arbeit (Zugang 2, 2026-12-05)
+## A-2026-12-05-7 | GainPlate | geliefert (Zugang 2, 2026-12-05)
 Englische Texte der neuen Oberfläche prüfen (nur lesen, nichts am Code ändern). Quelle: `claude/project-thread-rszyxa`,
 Texte mit den Kürzeln `np*` (neue Oberfläche) in den Sprachdateien von `Apps/GainPlate/`. Ergebnis als Tabelle in der
 neuen Datei `Apps/GainPlate/docs/en-pruefung-2026-12-05.md`: Schlüssel, DE, EN heute, Vorschlag EN, Grund (Fehler,
@@ -126,6 +126,12 @@ Arbeitskopie: Zweig `claude/zugang2-gainplate-en` von `rszyxa`, sonst der feste 
 Reihenfolge: 1
 Fertig, wenn: Datei im Pull Request, Bericht hier angehängt.
 Modell: Sonnet 5.5
+Bericht (Zugang 2, 5.12.2026): Datei `Apps/GainPlate/docs/en-pruefung-2026-12-05.md` (33 Zeilen) auf Zweig
+`claude/zugang2-gainplate-en`, Pull Request https://github.com/nielspiter/Neue-App/pull/3 nach `rszyxa` (nur diese Datei).
+Geprüft: 89 `np*`-Schlüssel auf `rszyxa` @ `03aa0dfb`; 19 mit Vorschlag (meist holprig oder steif, ein Fehler „any time“ statt
+„anytime“, fehlende Kurzformen), 70 ohne Befund. Kein Knopftext zu lang (aus den Texten beurteilt, nicht im Code gemessen).
+Uneinheitlich: „Add“ (np11.add) gegen sonst „Log“. Modell: Sonnet 5.5 (Helfer), Steuerung Opus 5.5. Bau-Lauf: keiner.
+Verbrauch (Schätzung): Helfer rund 70 000 Textbausteine; 5-Stunden-Grenze laut get_session „erlaubt“, keine Zusatznutzung.
 
 ## A-2026-12-05-8 | GainPlate | in Arbeit (Zugang 2, 2026-12-05)
 Vorschlagsliste für Stufe 2 (eigene Gestaltung nach der nahen Fassung; Hintergrund: `Apps/GainPlate/AUFGABEN.md` und
