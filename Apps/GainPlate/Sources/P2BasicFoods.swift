@@ -164,9 +164,9 @@ enum BasicFoods {
     /// D45: passt das Lebensmittel zur Ernährungsform aus dem Fragebogen? Unbekannt oder „alles“: ja.
     static func fits(_ group: FoodGroup, diet: String?) -> Bool {
         switch diet {
-        case "pescetarian": return ![.meat, .poultry].contains(group)
-        case "vegetarian": return ![.meat, .poultry, .fish].contains(group)
-        case "vegan": return ![.meat, .poultry, .fish, .dairy, .cheese, .egg].contains(group)
+        case "pescetarian": return ![FoodGroup.meat, .poultry].contains(group)
+        case "vegetarian": return ![FoodGroup.meat, .poultry, .fish].contains(group)
+        case "vegan": return ![FoodGroup.meat, .poultry, .fish, .dairy, .cheese, .egg].contains(group)
         default: return true
         }
     }
