@@ -4244,3 +4244,35 @@
 "nt8.left.build" = "kcal still open";
 "nt8.plan.source.hold" = "Mifflin-St-Jeor formula and your estimated energy use, no surplus";
 /* Paket P8 Neuaufbau Ende */
+/* Paket P13 Neuaufbau Profil */
+"np13.title" = "Profile";
+"np13.row.angaben" = "My details";
+"np13.row.angaben.d" = "Your name and the details about you.";
+"np13.row.goals" = "My goals";
+"np13.row.goals.d" = "Target weight, pace and your daily targets.";
+"np13.row.reminders" = "Reminders";
+"np13.row.reminders.d" = "When the app reminds you to eat and to weigh in.";
+"np13.row.health" = "Apple Health";
+"np13.row.health.d" = "Share weight and steps with Apple Health.";
+"np13.row.subscription" = "Subscription";
+"np13.row.subscription.d" = "What Premium includes, redeem a code, cancel.";
+"np13.row.data" = "Export and backup";
+"np13.row.data.d" = "Save your data as a table or take it to another device.";
+"np13.row.help" = "Help";
+"np13.row.help.d" = "Answers to common questions and contact.";
+"np13.row.legal" = "Legal";
+"np13.row.legal.d" = "Privacy, terms and where the numbers come from.";
+"np13.row.deleteAll" = "Delete all data";
+"np13.row.deleteAll.d" = "Removes everything stored on this device.";
+"np13.legal.privacy" = "Privacy policy";
+"np13.legal.terms" = "Terms of use";
+"np13.legal.sources" = "Sources and methods";
+"np13.sub.get" = "Get Premium";
+"np13.sub.restore" = "Restore purchases";
+"np13.sub.manage" = "Manage or cancel subscription";
+"np13.sub.footer" = "You can cancel any time with one tap in your Apple settings.";
+"np13.delete.confirmTitle" = "Delete all data?";
+"np13.delete.confirm" = "Delete everything";
+"np13.delete.cancel" = "Cancel";
+"np13.delete.message" = "All entries, your plan and your settings are removed from this device. This cannot be undone.";
+/* Paket P13 Neuaufbau Ende */
