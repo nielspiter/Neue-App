@@ -140,4 +140,12 @@ final class NewSearchLogicTests: XCTestCase {
         XCTAssertEqual(NewSearchLogic.localMatches(names: names, query: "gouda käse"), [0])
         XCTAssertEqual(NewSearchLogic.key("  Käse "), "käse")
     }
+
+    /// D21: Knopf nur, wenn mehr als 20 geladen sind; nach dem Tippen weg.
+    func testMoreOnlineCount() {
+        XCTAssertEqual(NewSearchLogic.moreOnlineCount(total: 12, showsAll: false), 0)
+        XCTAssertEqual(NewSearchLogic.moreOnlineCount(total: 20, showsAll: false), 0)
+        XCTAssertEqual(NewSearchLogic.moreOnlineCount(total: 47, showsAll: false), 27)
+        XCTAssertEqual(NewSearchLogic.moreOnlineCount(total: 47, showsAll: true), 0)
+    }
 }

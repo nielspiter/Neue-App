@@ -15,6 +15,11 @@ enum NewSearchLogic {
     /// Höchstens so viele eigene Lebensmittel unter den Treffern.
     static let ownLimit = 5
 
+    /// D21: so viele geladene Online-Treffer liegen noch hinter „N weitere Treffer zeigen“ (0 = kein Knopf).
+    static func moreOnlineCount(total: Int, showsAll: Bool, limit: Int = onlineLimit) -> Int {
+        showsAll ? 0 : max(total - limit, 0)
+    }
+
     // MARK: Suchwort
 
     static func trimmed(_ query: String) -> String {

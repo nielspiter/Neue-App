@@ -379,11 +379,12 @@ struct NewSearchSheet: View {
                 }
             }
             .surfaceCard()
-            if !showsAllOnline && results.count > NewSearchLogic.onlineLimit {
+            let more: Int = NewSearchLogic.moreOnlineCount(total: results.count, showsAll: showsAllOnline)
+            if more > 0 {
                 Button {
                     showsAllOnline = true
                 } label: {
-                    Text(T("ns.search.more", results.count - NewSearchLogic.onlineLimit))
+                    Text(T("ns.search.more", more))
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(SurfaceSecondaryButtonStyle())
