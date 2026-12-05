@@ -272,11 +272,13 @@ struct NewTodayView: View {
                     .fill(has ? style.kcalAccent.color : Color.clear)
                     .frame(width: 6, height: 6)
             }
-            .frame(maxWidth: .infinity)
+            // D104: mindestens 44 Punkte hoch antippbar (Apple-Richtwert).
+            .frame(maxWidth: .infinity, minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
+        .accessibilityHint(T("ns.week.hint"))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 

@@ -4546,3 +4546,4 @@
 "ns.portion.half" = "½ serving";
 "ns.portion.oneHalf" = "1½ servings";
 "ns.goal.remaining" = "%@ to go";
+"ns.week.hint" = "Shows the entries for this day.";

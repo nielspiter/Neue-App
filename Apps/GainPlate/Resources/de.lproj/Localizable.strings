@@ -4546,3 +4546,4 @@
 "ns.portion.half" = "½ Portion";
 "ns.portion.oneHalf" = "1½ Portionen";
 "ns.goal.remaining" = "noch %@";
+"ns.week.hint" = "Zeigt die Einträge dieses Tages.";
