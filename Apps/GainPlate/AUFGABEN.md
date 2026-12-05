@@ -98,7 +98,7 @@ P0-Stand: `Sources/NewSurface.swift`, ab Werk aus; Ansehen mit Startargument `-n
 - [x] D15 Test: geänderte Tagesziele (NutritionGoalEdit.apply) wirken sofort auf Heute (NewTodaySummary-Ziele) und Fortschritt (Wochenbalken-Ziel) (Test testSavedGoalsReachToday; Fortschritt nutzt denselben Plan-Weg)
 - [x] D16 Tagesziel-Blatt: Eingabe außerhalb der Grenzen zeigt vor dem Speichern, auf welchen Wert gekappt wird (kein stilles Ändern) (Hinweis „Wird als … gesichert.“ unter der Eingabe)
 - [x] D17 Heute: Wisch-Aktionen (Merken, Noch einmal eintragen, Löschen) zusätzlich per langem Drücken (Kontextmenü), für Leute, die das Wischen nicht kennen
-- [ ] D18 Fortschritt: Wochenbalken für VoiceOver als eine Zeile je Tag („Montag, 2.100 von 2.800 kcal“)
+- [x] D18 (5.12.: Diagramm liest je Tag eine Zeile, leere Tage „nichts eingetragen“) Fortschritt: Wochenbalken für VoiceOver als eine Zeile je Tag („Montag, 2.100 von 2.800 kcal“)
 - [x] D19 Suche umfangreich (Inhaber 5.12.): neue Open-Food-Facts-Suche (search.openfoodfacts.org, Land zuerst, alte Suche als Rückfall), USDA-Grundlebensmittel in TestFlight an, 10 statt 5 Grundtreffer
 - [ ] D20 BLS 4.0 (7.140 deutsche Lebensmittel und Gerichte) einspielen, sobald Niels Ja sagt (Fragebogen-Karte: Download über Chrome + Anfrage MRI); GermanFoodSearch ist fertig
 - [x] D21 (5.12.: „N weitere Treffer zeigen“ statt fester 20, Reiter da) Suche: „Mehr laden“ (zweite Seite der Open-Food-Facts-Treffer) und Reiter wie im Vorbild (Alle / Meine Mahlzeiten / Meine Lebensmittel / Gespeichert) prüfen
@@ -113,3 +113,6 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [~] D29 Serie und Abzeichen-Blatt, Fortschrittsfotos auf der neuen Oberfläche (Schutzregeln bleiben) (Fortschrittsfotos drin; Serie bleibt aus, „Serien offen“ ist eine Entscheidung von Niels, Frage im Fragebogen)
 - [x] D30 Tagesscore-Blatt mit Erklärseite (eigene Texte) (als Tagesübersicht ohne Punktzahl und ohne Rot, Schutz vor Druck; Punktzahl wäre Stufe-2-Frage)
 - [~] D31 Profil-Unterseiten (Einstellungen, Gewichtsverlauf, Ringfarben erklärt) und fehlende Fragebogen-Seiten (Zeile Einstellungen im Profil; Gewichtsverlauf, Ringfarben und Fragebogen-Seiten offen)
+- [ ] D32 Gewichtsverlauf als eigene Profil-Unterseite (Liste aller Wiegungen mit Datum, Wischen zum Löschen, Trend daneben)
+- [ ] D33 Seite „Ringfarben erklärt“ (eigene Texte, was jede Farbe auf Heute bedeutet), erreichbar aus dem Profil und per Info-Knopf auf Heute
+- [ ] D34 Mengen-Blatt im Aufbau der neuen Oberfläche (große Zahl, Schnellwahl ½ / 1 / 1½ / 2, Gramm-Feld)

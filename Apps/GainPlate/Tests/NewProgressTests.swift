@@ -232,4 +232,16 @@ final class NewProgressTests: XCTestCase {
         XCTAssertNil(summary(plan: p, weights: [w], gate: .fewNumbersOnly).goalProgress)
         XCTAssertNil(summary(plan: nil, weights: [w]).goalProgress)
     }
+
+    /// D18: VoiceOver liest je Tag eine Zeile; leere Tage nennen keine 0.
+    func testWeekDayA11yLine() {
+        let day = NewProgressSummary.DayBar(date: Date(), eaten: 2100.4, target: 2800, hasEntries: true, isToday: true)
+        let line = NewProgressSummary.a11yDayLine(day, weekday: "Montag")
+        XCTAssertTrue(line.hasPrefix("Montag"))
+        XCTAssertTrue(line.contains("2") && line.contains("100") && line.contains("800"))
+        var empty = day; empty.hasEntries = false; empty.eaten = 0
+        let none = NewProgressSummary.a11yDayLine(empty, weekday: "Montag")
+        XCTAssertTrue(none.hasPrefix("Montag"))
+        XCTAssertNil(none.rangeOfCharacter(from: .decimalDigits))
+    }
 }

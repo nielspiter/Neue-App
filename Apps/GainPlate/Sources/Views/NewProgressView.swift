@@ -250,6 +250,10 @@ struct NewProgressView: View {
         .frame(height: 160)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("np12.week.title"))
+        // D18: eine gesprochene Zeile je Tag („Montag, 2.100 von 2.800 kcal“).
+        .accessibilityValue(data.week.map { day in
+            NewProgressSummary.a11yDayLine(day, weekday: day.date.formatted(.dateTime.weekday(.wide)))
+        }.joined(separator: ". "))
     }
 
     private struct StackPart { let macro: SurfaceMacro; let kcal: Double }
