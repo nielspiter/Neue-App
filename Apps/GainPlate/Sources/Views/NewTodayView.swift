@@ -31,6 +31,9 @@ struct NewTodayView: View {
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 weekStrip
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                // Schutz-Hinweis wie auf der alten Seite (z. B. nach geänderten Angaben, Definieren ausgeschaltet).
+                SafetyNoticeCard()
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 kcalCard
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 if showsNumbers {
