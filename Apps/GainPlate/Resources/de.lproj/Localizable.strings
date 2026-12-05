@@ -2293,7 +2293,7 @@
 "plan3.page.goalEditor" = "Ziel und Tempo";
 "plan3.page.goalEditor.d" = "Wohin und wie schnell, ohne den Fragebogen neu zu beginnen.";
 "plan3.page.dailyTargets" = "Tagesziele";
-"plan3.page.dailyTargets.d" = "Kalorien und Eiweiß für jeden Tag.";
+"plan3.page.dailyTargets.d" = "Kalorien, Eiweiß, Kohlenhydrate und Fett für jeden Tag.";
 "plan3.page.program" = "Programm";
 "plan3.page.program.d" = "Wer die Zahlen festlegt: geführt, gemeinsam oder selbst.";
 "plan3.page.training" = "Trainingstage";
@@ -2742,7 +2742,7 @@
 "own4.idx.restore.k" = "Backup umziehen neues iPhone wiederherstellen einlesen importieren";
 "own4.idx.backupCreate" = "Sicherung erstellen";
 "own4.idx.backupCreate.k" = "Sicherung Backup erstellen verschlüsselt Datei Kopie";
-"own4.validFrom" = "Gilt ab heute, %@. Frühere Tage bleiben, wie sie waren.";
+"own4.validFrom" = "Gilt ab heute (%@). Frühere Tage bleiben, wie sie waren.";
 "own4.zv.filter" = "Filter";
 "own4.zv.filter.all" = "Alle";
 "own4.zv.filter.dailyTargets" = "Tagesziel";

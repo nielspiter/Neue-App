@@ -83,7 +83,7 @@ P0-Stand: `Sources/NewSurface.swift`, ab Werk aus; Ansehen mit Startargument `-n
 ## Dauer-Vorrat (Aufgaben ohne Ja, nie leer lassen; Stand 5.12. 14:00 UTC)
 
 - [x] D1 P4-Sicherung einmischen, sobald `PendingScan.restored` in hebc7k ist (lokaler Zweig p4-restore, 15e6f2db)
-- [~] D2 (Haken -shotPending und -showTargets fertig, Fotolauf nach grünem Bau) Fotolauf P4: Kartenzustände (fertig nach Neustart), Fortschritt mit Gewichtsveränderung und im Schutzfall ohne (Prüfer Punkt 5); Bild-Haken `-shotPending`
+- [x] D2 (Haken -shotPending und -showTargets fertig, Fotolauf nach grünem Bau) Fotolauf P4: Kartenzustände (fertig nach Neustart), Fortschritt mit Gewichtsveränderung und im Schutzfall ohne (Prüfer Punkt 5); Bild-Haken `-shotPending`
 - [x] D3 Datenblatt-Text (auf p4-restore) prüfen: lokale Sicherung fertiger Foto-Auswertungen (7 Tage, nicht in iCloud) erwähnen, falls das Datenblatt Speicherorte nennt
 - [x] D4 Tests ergänzen: NewTodaySummary mit Wechsel des Tages, NewSearchLogic Randfälle (leere Eingabe, Umlaute)
 - [x] D5 P8 Wortprüfung: Mahlzeit-Detail und Wasser-Karte auf „ca.“ ohne „ungefähr“ (PRUEFLISTE P3)
@@ -92,7 +92,7 @@ P0-Stand: `Sources/NewSurface.swift`, ab Werk aus; Ansehen mit Startargument `-n
 - [ ] D8 Stufe-2-Vorschlagsliste mit Bildern der nahen Fassung ergänzen (nur Liste, kein Bau)
 - [x] D10 Foto-Ergebnis: nach dem Eintragen gleich „Merken“ (neue Oberfläche)
 - [x] D11 Englische ns.*-Texte gegenlesen (natürlich, kurz), Sonnet-Helfer
-- [ ] D12 Prüfer-Paket: Bilder n11b, n16b plus Fortschritt nach Fotolauf ablegen und melden
+- [x] D12 Prüfer-Paket: Bilder n11b, n16b plus Fortschritt nach Fotolauf ablegen und melden
 - [x] D13 VoiceOver: Ringe und Makro-Kacheln auf Heute und Tagesziele mit einer gesprochenen Zeile („Eiweiß, 80 von 150 Gramm“) (geprüft 5.12.: Ringe sind ausgeblendet, Kachel und Zeile werden als eine Zeile mit Wert, Ziel und Name gelesen; nichts zu ändern)
 - [x] D14 Leere Zustände der neuen Oberfläche prüfen (kein Plan, keine Mahlzeit, kein Gewicht) und Tests dazu (Heute hatte schon testEmptyDayShowsFullTarget; Fortschritt: zwei neue Tests)
 - [x] D15 Test: geänderte Tagesziele (NutritionGoalEdit.apply) wirken sofort auf Heute (NewTodaySummary-Ziele) und Fortschritt (Wochenbalken-Ziel) (Test testSavedGoalsReachToday; Fortschritt nutzt denselben Plan-Weg)

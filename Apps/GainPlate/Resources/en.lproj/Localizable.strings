@@ -2293,7 +2293,7 @@
 "plan3.page.goalEditor" = "Goal and pace";
 "plan3.page.goalEditor.d" = "Where and how fast, without starting the questionnaire again.";
 "plan3.page.dailyTargets" = "Daily targets";
-"plan3.page.dailyTargets.d" = "Calories and protein for every day.";
+"plan3.page.dailyTargets.d" = "Calories, protein, carbs and fat for every day.";
 "plan3.page.program" = "Program";
 "plan3.page.program.d" = "Who sets the numbers: guided, together or yourself.";
 "plan3.page.training" = "Training days";
@@ -2742,7 +2742,7 @@
 "own4.idx.restore.k" = "backup move new iPhone restore read in import";
 "own4.idx.backupCreate" = "Create backup";
 "own4.idx.backupCreate.k" = "create backup encrypted file copy";
-"own4.validFrom" = "Applies from today, %@. Earlier days stay as they were.";
+"own4.validFrom" = "Applies from today (%@). Earlier days stay as they were.";
 "own4.zv.filter" = "Filter";
 "own4.zv.filter.all" = "All";
 "own4.zv.filter.dailyTargets" = "Daily target";
