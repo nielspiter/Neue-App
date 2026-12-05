@@ -18,6 +18,8 @@ enum NewProfileRows {
         case pages([SettingsPage])
         case subscription
         case legal
+        /// Eigene Angaben-Seite (`NewPersonalDataView`); der Profilname ist von dort erreichbar.
+        case personalData
         /// Kein Ziel, sondern der vorhandene Löschweg mit Rückfrage.
         case deleteAll
 
@@ -27,6 +29,7 @@ enum NewProfileRows {
             case .pages(let pages): return "pages:" + pages.map { $0.rawValue }.joined(separator: "+")
             case .subscription: return "subscription"
             case .legal: return "legal"
+            case .personalData: return "personalData"
             case .deleteAll: return "deleteAll"
             }
         }
@@ -37,6 +40,7 @@ enum NewProfileRows {
             case .page(let page): return [page]
             case .pages(let pages): return pages
             case .legal: return [.sources]
+            case .personalData: return [.profileName]
             case .subscription, .deleteAll: return []
             }
         }
@@ -51,7 +55,7 @@ enum NewProfileRows {
 
         var destination: Destination {
             switch self {
-            case .angaben: return .page(.profileName)
+            case .angaben: return .personalData
             case .goals: return .pages([.goalEditor, .dailyTargets])
             case .reminders: return .page(.reminders)
             case .health: return .page(.health)
@@ -220,6 +224,8 @@ struct NewProfileView: View {
             NewProfileSubscriptionPage()
         case .legal:
             NewProfileLegalPage()
+        case .personalData:
+            NewPersonalDataView()
         case .deleteAll:
             EmptyView()
         }

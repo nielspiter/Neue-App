@@ -318,6 +318,12 @@ struct NewTodayView: View {
                     .foregroundColor(style.secondaryText.color)
             }
             Spacer(minLength: style.spacing.s)
+            if NewTodayRows.isEstimated(meal) {
+                Image(systemName: "sparkles")
+                    .font(.caption)
+                    .foregroundColor(style.secondaryText.color)
+                    .accessibilityLabel(T("pd1.estimated"))
+            }
             if rowsShowNumbers {
                 Text(T("nt3.row.kcal", kcalString(meal.kcal, estimate: meal.isEstimate)))
                     .font(.subheadline.weight(.semibold))
@@ -328,4 +334,10 @@ struct NewTodayView: View {
         .surfaceCard()
         .accessibilityElement(children: .combine)
     }
+}
+
+/// Kennzeichen „geschätzt“ in der Liste „Heute eingetragen“: nur Werte aus einer Foto- oder Text-Schätzung
+/// (`Meal.isEstimate`), nicht eingetippte, Packungs-, Listen- oder bestätigte Werte.
+enum NewTodayRows {
+    static func isEstimated(_ meal: Meal) -> Bool { meal.isEstimate }
 }
