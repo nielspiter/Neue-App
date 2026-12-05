@@ -9,6 +9,8 @@ struct NewEntrySheet: View {
     @Environment(\.dismiss) private var dismiss
     /// Paket P11: „Strichcode“ öffnet den eigenen Ablauf direkt aus diesem Blatt (ein Weg, kein zweites Blatt „Hinzufügen“).
     @State private var showBarcode = false
+    /// Paket P10: „Suchen“ öffnet das eigene Suchen-Blatt (nur bei neuer Oberfläche), sonst wie bisher `QuickAddView`.
+    @State private var showSearch = false
 
     private var style: SurfaceStyle { SurfaceStyle.current }
 
@@ -23,6 +25,8 @@ struct NewEntrySheet: View {
                         Button {
                             if choice == .barcode {
                                 showBarcode = true
+                            } else if choice == .search && NewSurface.isOn {
+                                showSearch = true
                             } else {
                                 onPick(choice)
                                 dismiss()
@@ -41,6 +45,9 @@ struct NewEntrySheet: View {
         .presentationDetents([.large])
         .sheet(isPresented: $showBarcode) {
             NewBarcodeFlowView(onFinished: { dismiss() })
+        }
+        .sheet(isPresented: $showSearch) {
+            NewSearchSheet(onFinished: { dismiss() })
         }
         // Bildschirmfotos: Strichcode-Ablauf gleich offen (`-shotEntryChoice YES -shotBarcode YES`).
         .onAppear { if UserDefaults.standard.bool(forKey: "shotBarcode") { showBarcode = true } }
