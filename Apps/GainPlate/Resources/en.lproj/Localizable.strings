@@ -4421,3 +4421,13 @@
 "ns.pages.a11y" = "Card %d of %d";
 "ns.kcal.eatenBig" = "kcal eaten";
 "ns.kcal.toggle.hint" = "Switches between left and eaten";
+"ns.search.tabs" = "View";
+"ns.search.tab.all" = "All";
+"ns.search.tab.dishes" = "Meals";
+"ns.search.tab.foods" = "Foods";
+"ns.search.tab.saved" = "Saved";
+"ns.search.createDish" = "Create a meal";
+"ns.search.createFood" = "Add a food";
+"ns.search.dishes.empty" = "No meals of your own yet. Create one from several ingredients, then log it with one tap.";
+"ns.search.foods.empty" = "No foods of your own yet. Add one with the values from the package.";
+"ns.search.saved.empty" = "Nothing saved yet. Tap the bookmark on an entry.";

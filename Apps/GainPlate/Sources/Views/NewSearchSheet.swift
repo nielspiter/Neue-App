@@ -17,6 +17,11 @@ struct NewSearchSheet: View {
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
     @Query(sort: \FavoriteMeal.created, order: .reverse) private var favorites: [FavoriteMeal]
     @Query(sort: \OwnFood.name) private var ownFoods: [OwnFood]
+    @Query(sort: \OwnDish.name) private var ownDishes: [OwnDish]
+    /// Reiter bei leerem Suchfeld (D25, Leitbild): Alle, Meine Mahlzeiten, Meine Lebensmittel, Gespeichert.
+    @State private var tab: NewSearchTab = .all
+    @State private var createFood = false
+    @State private var createDish = false
 
     @State private var query = ""
     @State private var results: [FoodProduct] = []
@@ -81,13 +86,24 @@ struct NewSearchSheet: View {
                         if NewSearchLogic.isTyping(query) {
                             typingContent
                         } else {
-                            idleContent
+                            Picker(T("ns.search.tabs"), selection: $tab) {
+                                ForEach(NewSearchTab.allCases) { item in Text(T(item.titleKey)).tag(item) }
+                            }
+                            .pickerStyle(.segmented)
+                            switch tab {
+                            case .all: idleContent
+                            case .dishes: dishesContent
+                            case .foods: foodsContent
+                            case .saved: savedContent
+                            }
                         }
                     }
                     .padding(style.spacing.m)
                 }
                 .scrollDismissesKeyboard(.interactively)
             }
+            .navigationDestination(isPresented: $createFood) { OwnFoodEditor(food: nil) }
+            .navigationDestination(isPresented: $createDish) { OwnDishEditor() }
             .navigationTitle(T("ns.search.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -176,6 +192,68 @@ struct NewSearchSheet: View {
                 .font(.subheadline)
                 .foregroundColor(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    // MARK: Reiter
+
+    private func createRow(_ titleKey: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(T(titleKey), systemImage: symbol)
+                .font(.headline)
+                .foregroundColor(style.primaryText.color)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .surfaceCard()
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private var dishesContent: some View {
+        createRow("ns.search.createDish", symbol: "plus") { searchFocused = false; createDish = true }
+        if ownDishes.isEmpty {
+            note(T("ns.search.dishes.empty"))
+        } else {
+            VStack(spacing: 0) {
+                ForEach(Array(ownDishes.enumerated()), id: \.element.persistentModelID) { offset, dish in
+                    if offset > 0 { Divider() }
+                    let meal: Meal = dish.portionMeal(date: BookingDraft().date)
+                    foodRow(title: dish.name,
+                            detail: "\(meal.kcalText) · \(meal.proteinCompact) \(T("macro.proteinShort"))",
+                            isSaved: nil,
+                            onTap: { portion = PortionDraft(meal: dish.portionMeal(date: BookingDraft().date)) },
+                            onBookmark: nil)
+                }
+            }
+            .surfaceCard()
+        }
+    }
+
+    @ViewBuilder
+    private var foodsContent: some View {
+        createRow("ns.search.createFood", symbol: "plus") { searchFocused = false; createFood = true }
+        if ownFoods.isEmpty {
+            note(T("ns.search.foods.empty"))
+        } else {
+            VStack(spacing: 0) {
+                ForEach(Array(ownFoods.enumerated()), id: \.element.persistentModelID) { offset, food in
+                    if offset > 0 { Divider() }
+                    foodRow(title: food.displayName, detail: food.per100Text, isSaved: nil,
+                            onTap: { amountFood = food }, onBookmark: nil)
+                }
+            }
+            .surfaceCard()
+        }
+    }
+
+    @ViewBuilder
+    private var savedContent: some View {
+        let all: [FavoriteMeal] = FavoriteOrder.sorted(favorites)
+        if all.isEmpty {
+            note(T("ns.search.saved.empty"))
+        } else {
+            savedCard(all)
         }
     }
 
@@ -510,4 +588,11 @@ private struct NewDescribeSheet: View {
             }
         }
     }
+}
+
+/// Reiter des Suchen-Blatts bei leerem Feld (D25).
+enum NewSearchTab: String, CaseIterable, Identifiable {
+    case all, dishes, foods, saved
+    var id: String { rawValue }
+    var titleKey: String { "ns.search.tab.\(rawValue)" }
 }

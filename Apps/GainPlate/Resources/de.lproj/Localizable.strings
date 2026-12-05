@@ -4421,3 +4421,13 @@
 "ns.pages.a11y" = "Karte %d von %d";
 "ns.kcal.eatenBig" = "kcal gegessen";
 "ns.kcal.toggle.hint" = "Wechselt zwischen offen und gegessen";
+"ns.search.tabs" = "Ansicht";
+"ns.search.tab.all" = "Alle";
+"ns.search.tab.dishes" = "Mahlzeiten";
+"ns.search.tab.foods" = "Lebensmittel";
+"ns.search.tab.saved" = "Gespeichert";
+"ns.search.createDish" = "Mahlzeit erstellen";
+"ns.search.createFood" = "Lebensmittel anlegen";
+"ns.search.dishes.empty" = "Noch keine eigenen Mahlzeiten. Lege eine aus mehreren Zutaten an, dann trägst du sie mit einem Tipp ein.";
+"ns.search.foods.empty" = "Noch keine eigenen Lebensmittel. Lege eins mit den Werten von der Packung an.";
+"ns.search.saved.empty" = "Noch nichts gespeichert. Tippe bei einem Eintrag auf das Lesezeichen.";
