@@ -4246,32 +4246,32 @@
 /* Paket P8 Neuaufbau Ende */
 /* Paket P12 Fortschritt Anfang */
 "np12.weight.title" = "Weight";
-"np12.weight.none" = "No weight entered yet.";
+"np12.weight.none" = "No weight logged yet.";
 "np12.weight.goal" = "Your goal: %@";
 "np12.weight.expected" = "Expected around %@";
-"np12.weight.chart.empty" = "With two weigh-ins your curve shows up here.";
+"np12.weight.chart.empty" = "Log two weigh-ins to see your trend here.";
 "np12.week.title" = "This week";
-"np12.week.sub" = "Eaten per day, dashed line is your daily target.";
-"np12.week.calm" = "The days on which you logged something.";
+"np12.week.sub" = "What you ate each day. The dashed line is your daily goal.";
+"np12.week.calm" = "Days you logged something.";
 "np12.streak.title" = "Streak";
-"np12.streak.none" = "Log something today and your streak begins.";
+"np12.streak.none" = "Log something today to start your streak.";
 "np12.streak.one" = "1 day in a row";
 "np12.streak.many" = "%d days in a row";
 /* Paket P12 Fortschritt Ende */
 /* Paket P13 Neuaufbau Profil */
 "np13.title" = "Profile";
 "np13.row.angaben" = "My details";
-"np13.row.angaben.d" = "Your name and the details about you.";
+"np13.row.angaben.d" = "Your name and info about you.";
 "np13.row.goals" = "My goals";
 "np13.row.goals.d" = "Target weight, pace and your daily targets.";
 "np13.row.reminders" = "Reminders";
-"np13.row.reminders.d" = "When the app reminds you to eat and to weigh in.";
+"np13.row.reminders.d" = "When to remind you to log meals and weigh in.";
 "np13.row.health" = "Apple Health";
 "np13.row.health.d" = "Share weight and steps with Apple Health.";
 "np13.row.subscription" = "Subscription";
 "np13.row.subscription.d" = "What Premium includes, redeem a code, cancel.";
 "np13.row.data" = "Export and backup";
-"np13.row.data.d" = "Save your data as a table or take it to another device.";
+"np13.row.data.d" = "Export your data as a spreadsheet or move it to a new device.";
 "np13.row.help" = "Help";
 "np13.row.help.d" = "Answers to common questions and contact.";
 "np13.row.legal" = "Legal";
@@ -4284,16 +4284,16 @@
 "np13.sub.get" = "Get Premium";
 "np13.sub.restore" = "Restore purchases";
 "np13.sub.manage" = "Manage or cancel subscription";
-"np13.sub.footer" = "You can cancel any time with one tap in your Apple settings.";
+"np13.sub.footer" = "You can cancel anytime in your Apple settings.";
 "np13.delete.confirmTitle" = "Delete all data?";
 "np13.delete.confirm" = "Delete everything";
 "np13.delete.cancel" = "Cancel";
-"np13.delete.message" = "All entries, your plan and your settings are removed from this device. This cannot be undone.";
+"np13.delete.message" = "All entries, your plan and your settings will be removed from this device. This can't be undone.";
 /* Paket P13 Neuaufbau Ende */
 /* Paket P14 Neuaufbau Anfang */
 "np14.training.title" = "Log a workout";
 "np14.training.duration" = "Duration";
-"np14.training.kcal" = "Rough estimate: about %d kcal";
+"np14.training.kcal" = "Estimate: about %d kcal";
 "np14.weight.title" = "Log your weight";
 "np14.weight.less" = "Less";
 "np14.weight.more" = "More";
@@ -4302,27 +4302,27 @@
 /* Paket P14 Neuaufbau Ende */
 /* Paket P11 Neuaufbau Anfang */
 "np11.title" = "Barcode";
-"np11.scan.hint" = "Point the camera at the barcode on the package. Only the number is sent to Open Food Facts.";
+"np11.scan.hint" = "Point your camera at the barcode. Only the number is sent to Open Food Facts.";
 "np11.loading" = "Looking up the product";
-"np11.invalid" = "That is not a valid barcode number.";
+"np11.invalid" = "That's not a valid barcode.";
 "np11.kcalUnit" = "kcal";
 "np11.macroG" = "%@ g";
 "np11.less" = "Less";
 "np11.more" = "More";
 "np11.serving.named" = "%@ (%@)";
 "np11.slot" = "Meal";
-"np11.add" = "Add";
+"np11.add" = "Log";
 "np11.again" = "Scan another code";
 "np11.retry" = "Try again";
-"np11.hand" = "Enter by hand";
-"np11.source.package" = "Nutrition values from the package, source Open Food Facts. Converted to the amount you chose.";
+"np11.hand" = "Enter manually";
+"np11.source.package" = "Nutrition facts from the package, via Open Food Facts. Scaled to the amount you chose.";
 "np11.source.corrected" = "Values you corrected, stored on this iPhone only.";
-"np11.source.own" = "Your own values, converted to the amount you chose.";
-"np11.unknown.title" = "We do not know this code yet";
-"np11.unknown.body" = "Read the values from the label or enter the food by hand. After that GainPlate recognizes the code right away.";
+"np11.source.own" = "Your own values, scaled to the amount you chose.";
+"np11.unknown.title" = "We don't know this code yet";
+"np11.unknown.body" = "Copy the values from the label or add the food yourself. GainPlate will know this code next time.";
 "np11.unknown.code" = "Code %@";
 "np11.offline.title" = "No connection";
-"np11.offline.body" = "Without a connection the product cannot be looked up. Try again in a moment or enter it by hand.";
+"np11.offline.body" = "Can't look this up without a connection. Try again in a moment or enter it manually.";
 /* Paket P11 Neuaufbau Ende */
 
 /* Test-Schalter nahe Fassung */
