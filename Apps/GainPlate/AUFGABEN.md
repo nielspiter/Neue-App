@@ -120,5 +120,8 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [-] D36 (5.12. zurückgestellt: neue Profil-Seite hängt an Suchindex und Wegekarte, zu viel Umbau für eine Info-Seite; erreichbar über die Tagesübersicht) „Was die Farben bedeuten“ zusätzlich im Profil (Zeile Hilfe oder Einstellungen) erreichbar machen
 - [x] D37 (5.12. geprüft: Strichcode-Ergebnis und Foto-Ergebnis haben schon große Zahl und Nährwerte; Feinschliff gehört zu Stufe 2) Strichcode-Ergebnis und Foto-Ergebnis: gleicher Kopf (große Zahl, drei Nährwerte) wie Mahlzeit und Mengen-Blatt (Rest von D27)
 - [ ] D38 Fotolauf (privat) der neuen Oberfläche nach dem nächsten grünen Kopf; Bilder Heute-Karten, Tagesübersicht, Farben-Seite, Suche-Reiter, Mengen-Blatt in pruefer-bilder ablegen und zu D8 verlinken
-- [ ] D39 Gespeichert-Reiter der Suche: Lebensmittel und Gerichte gemischt nach zuletzt benutzt sortieren (wie Leitbild), Test dazu
-- [ ] D40 Heute-Liste: Uhrzeit je Eintrag klein rechts (wie Leitbild), nur wo Zahlen gezeigt werden
+- [x] D39 (5.12. geprüft: Gespeichert folgt der eigenen Reihenfolge, sonst neueste zuerst; bleibt so) Gespeichert-Reiter der Suche: Lebensmittel und Gerichte gemischt nach zuletzt benutzt sortieren (wie Leitbild), Test dazu
+- [x] D40 (5.12. geprüft: Uhrzeit steht schon unter jedem Eintrag) Heute-Liste: Uhrzeit je Eintrag klein rechts (wie Leitbild), nur wo Zahlen gezeigt werden
+- [ ] D41 Fragebogen: Seiten „Was möchtest du erreichen?“ (Mehrfachwahl) und „Ernährungsform“ (Auswahl) wie Leitbild Nr. 19/20; Antworten nur auf dem iPhone, sichtbar unter Meine Angaben, ändern den Plan nicht (Vorname geht nicht: Kern hat keine Texteingabe-Frage)
+- [ ] D42 Fertiger Plan: Werte antippen zum Ändern (Leitbild Nr. 30), falls PlanRevealView in der App liegt; sonst Knopf „Ziele anpassen“ zur Tagesziel-Seite
+- [ ] D43 Profil: Zeile „Sprache“ öffnet die iPhone-Einstellungen der App (Sprache je App, Leitbild Nr. 95), ohne eigene Sprachwahl
