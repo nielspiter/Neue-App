@@ -367,6 +367,7 @@ struct NewSearchSheet: View {
                 .accessibilityLabel(isSaved ? T("ns.search.unsave") : T("ns.search.save"))
             }
         }
+        .padding(.vertical, style.spacing.xs)
     }
 
     // MARK: Lesezeichen
