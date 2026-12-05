@@ -4536,3 +4536,4 @@
 "ns.help.energy.extra" = "Unter Fortschritt siehst du, wie sich der geschätzte Verbrauch in den letzten 3 bis 90 Tagen verändert hat. Die Karte erscheint erst, wenn Waage und Tagebuch genug Daten haben.";
 "ns.help.ownFoods.where" = "Plus › Gespeichert, oder Suchen › Reiter Gespeichert";
 "ns.help.ownFoods.extra" = "Ein Lesezeichen setzt du im Eintrag oben rechts. Entfernst du es in der Suche, kannst du es einige Sekunden lang rückgängig machen.";
+"ns.week.empty" = "In dieser Woche ist noch nichts eingetragen. Sobald du etwas einträgst, erscheinen hier die Balken.";

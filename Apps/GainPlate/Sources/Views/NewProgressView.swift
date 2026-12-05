@@ -91,10 +91,8 @@ struct NewProgressView: View {
                     .monospacedDigit()
                     .foregroundColor(style.primaryText.color)
             } else {
-                Text(T("np12.weight.none"))
-                    .font(.subheadline)
-                    .foregroundColor(style.secondaryText.color)
-                    .fixedSize(horizontal: false, vertical: true)
+                // D84: leerer Zustand mit Symbol wie auf Heute (D83).
+                emptyLine(symbol: "scalemass", text: T("np12.weight.none"))
             }
             if let goal = data.goalKg {
                 Text(T("np12.weight.goal", Units.massText(goal)))
@@ -309,7 +307,12 @@ struct NewProgressView: View {
                     .font(.footnote)
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
-                weekChart(data)
+                if data.week.contains(where: { $0.hasEntries }) {
+                    weekChart(data)
+                } else {
+                    // D84: ohne Eintrag in dieser Woche kein leeres Diagramm, sondern ein Satz mit Symbol.
+                    emptyLine(symbol: "chart.bar", text: T("ns.week.empty"))
+                }
                 HStack(spacing: style.spacing.m) {
                     ForEach([SurfaceMacro.protein, .carbs, .fat], id: \.self) { macro in
                         HStack(spacing: 4) {
@@ -383,6 +386,22 @@ struct NewProgressView: View {
     }
 
     /// Ohne Zahlen: nur Punkte, an welchen Tagen etwas eingetragen ist.
+    /// D84: Symbol im ruhigen Kästchen plus ein Satz, für leere Karten.
+    private func emptyLine(symbol: String, text: String) -> some View {
+        HStack(alignment: .top, spacing: style.spacing.m) {
+            Image(systemName: symbol)
+                .font(.title2)
+                .foregroundColor(style.secondaryText.color)
+                .frame(width: 44, height: 44)
+                .background(style.background.color, in: RoundedRectangle(cornerRadius: 10))
+                .accessibilityHidden(true)
+            Text(text)
+                .font(.subheadline)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     private func calmDays(_ data: NewProgressSummary) -> some View {
         HStack(spacing: style.spacing.s) {
             ForEach(data.week) { day in
