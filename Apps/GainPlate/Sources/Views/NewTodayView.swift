@@ -16,6 +16,7 @@ struct NewTodayView: View {
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
     /// Gespeicherte Mahlzeiten (Lesezeichen), damit ein Foto-Gericht ohne Zutaten gemerkt werden kann (Durchklick P7).
     @Query private var favorites: [FavoriteMeal]
+    @Query(sort: \ExerciseEntry.date) private var exercises: [ExerciseEntry]
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
 
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -85,6 +86,23 @@ struct NewTodayView: View {
                     ForEach(pendingMeals.scans) { pending in
                         pendingCard(pending, store: pendingMeals)
                             .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    }
+                }
+                // Training in derselben Liste wie im Leitbild (D26). Ändert das Tagesziel nicht (Entscheidung offen).
+                if ExerciseRules.showsSection(gate) {
+                    ForEach(ExerciseRules.entries(exercises, on: day)) { entry in
+                        ExerciseRow(entry: entry, showsKcal: ExerciseRules.showsKcal(gate))
+                            .foregroundColor(style.primaryText.color)
+                            .surfaceCard()
+                            .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button(role: .destructive) {
+                                    context.delete(entry)
+                                    try? context.save()
+                                } label: {
+                                    Text(T("common.delete"))
+                                }
+                            }
                     }
                 }
                 if todayMeals.isEmpty && (pendingMeals?.scans.isEmpty ?? true) {
