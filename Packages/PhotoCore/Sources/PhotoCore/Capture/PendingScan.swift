@@ -37,6 +37,16 @@ public final class PendingScan<Output: Decodable>: Identifiable {
         self.work = work
     }
 
+    /// Eine früher fertige Auswertung, die die App selbst lokal gesichert hat (z. B. nach einem Neustart der App).
+    /// Zustand `.done`, ohne Arbeit: nichts wird gezählt oder verschickt, `retry()` tut nichts.
+    /// Öffnen wie gewohnt mit `ScanFlowView(config:resuming:onClose:result:)`.
+    public static func restored(id: UUID, images: [UIImage], depth: DepthReading? = nil, started: Date,
+                                output: Output) -> PendingScan<Output> {
+        let scan = PendingScan(id: id, images: images, depth: depth, started: started) { .done(output) }
+        scan.state = .done(output)
+        return scan
+    }
+
     public var isRunning: Bool {
         if case .running = state { return true }
         return false
