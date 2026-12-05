@@ -4446,3 +4446,4 @@
 "ns.day.reached" = "Ziel erreicht";
 "ns.day.open" = "Noch offen";
 "ns.day.note" = "Zeigt, wie weit du heute bei jedem Wert bist. Um Mitternacht beginnt ein neuer Tag. Keine Bewertung und kein medizinischer Rat.";
+"ns.search.more" = "%d weitere Treffer zeigen";

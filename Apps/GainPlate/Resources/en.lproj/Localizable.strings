@@ -4446,3 +4446,4 @@
 "ns.day.reached" = "Goal reached";
 "ns.day.open" = "Still open";
 "ns.day.note" = "Shows how far along you are with each value today. A new day starts at midnight. No rating and no medical advice.";
+"ns.search.more" = "Show %d more results";

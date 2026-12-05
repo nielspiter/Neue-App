@@ -66,7 +66,11 @@ struct NewSearchSheet: View {
         return BasicFoods.search(NewSearchLogic.trimmed(query), limit: 10).map { $0.product() }
     }
 
-    private var onlineHits: [FoodProduct] { Array(results.prefix(NewSearchLogic.onlineLimit)) }
+    /// „Mehr Treffer zeigen“ (D21): erst 20, auf Tipp alle geladenen.
+    @State private var showsAllOnline = false
+    private var onlineHits: [FoodProduct] {
+        showsAllOnline ? results : Array(results.prefix(NewSearchLogic.onlineLimit))
+    }
 
     private var hitCount: Int { matchingOwnFoods.count + basicHits.count + onlineHits.count }
 
@@ -375,6 +379,15 @@ struct NewSearchSheet: View {
                 }
             }
             .surfaceCard()
+            if !showsAllOnline && results.count > NewSearchLogic.onlineLimit {
+                Button {
+                    showsAllOnline = true
+                } label: {
+                    Text(T("ns.search.more", results.count - NewSearchLogic.onlineLimit))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(SurfaceSecondaryButtonStyle())
+            }
             if !online.isEmpty {
                 Text(T("food.footer"))
                     .font(.footnote)
@@ -463,6 +476,7 @@ struct NewSearchSheet: View {
     // MARK: Suche
 
     private func runSearch() async {
+        showsAllOnline = false
         let q: String = NewSearchLogic.trimmed(query)
         guard NewSearchLogic.canSearchOnline(q) else {
             results = []
