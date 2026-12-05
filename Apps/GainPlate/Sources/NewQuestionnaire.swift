@@ -111,9 +111,9 @@ enum NewQuestionnaire {
             OnboardingQuestion(
                 id: paceID, title: T("nq6.pace.title"), subtitle: T("nq6.pace.sub"),
                 kind: .choice([
-                    OnboardingOption(Pace.slow.rawValue, title: T("nq6.pace.slow"), subtitle: T("nq6.pace.slow.sub"), systemImage: "tortoise.fill"),
-                    OnboardingOption(Pace.standard.rawValue, title: T("nq6.pace.standard"), subtitle: T("nq6.pace.standard.sub"), systemImage: "equal.circle.fill"),
-                    OnboardingOption(Pace.fast.rawValue, title: T("nq6.pace.fast"), subtitle: T("nq6.pace.fast.sub"), systemImage: "hare.fill")
+                    OnboardingOption(Pace.slow.rawValue, title: T("nq6.pace.slow"), subtitle: T("nq6.pace.slow.sub"), systemImage: "gauge.with.dots.needle.0percent"),
+                    OnboardingOption(Pace.standard.rawValue, title: T("nq6.pace.standard"), subtitle: T("nq6.pace.standard.sub"), systemImage: "gauge.with.dots.needle.50percent"),
+                    OnboardingOption(Pace.fast.rawValue, title: T("nq6.pace.fast"), subtitle: T("nq6.pace.fast.sub"), systemImage: "gauge.with.dots.needle.100percent")
                 ]),
                 isVisible: buildOnly
             ),

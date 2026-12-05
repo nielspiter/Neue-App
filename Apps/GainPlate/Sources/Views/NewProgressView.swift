@@ -17,6 +17,7 @@ struct NewProgressView: View {
     @AppStorage(WeeklyCheckSettings.storageKey) private var checkSettingsData = Data()
     @AppStorage(ExpenditureSettings.storageKey) private var expSettingsData = Data()
     @State private var showWeight = false
+    @State private var weightRange: NewProgressSummary.WeightRange = .quarter
 
     private var style: SurfaceStyle { SurfaceStyle.current }
 
@@ -103,8 +104,15 @@ struct NewProgressView: View {
     }
 
     @ViewBuilder private func weightChart(_ data: NewProgressSummary) -> some View {
+        let shown: [NewProgressSummary.WeightPoint] = data.rangePoints(weightRange)
         if data.weightPoints.count >= 2 {
-            Chart(data.weightPoints) { point in
+            Picker(T("ns.range.title"), selection: $weightRange) {
+                ForEach(NewProgressSummary.WeightRange.allCases) { r in Text(T(r.titleKey)).tag(r) }
+            }
+            .pickerStyle(.segmented)
+        }
+        if shown.count >= 2 {
+            Chart(shown) { point in
                 LineMark(x: .value("Tag", point.date), y: .value("kg", Units.displayMass(point.kg)))
                     .foregroundStyle(style.kcalAccent.color)
                     .interpolationMethod(.monotone)

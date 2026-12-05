@@ -4352,3 +4352,10 @@
 "ns.shot.small.name" = "Gegrillter Hähnchenschenkel";
 "ns.shot.small.item" = "Hähnchenschenkel mit Haut, gegrillt";
 "ns.shot.small.measure" = "1 Schenkel";
+
+/* Neue Oberfläche: Zeitraum der Gewichtskurve */
+"ns.range.title" = "Zeitraum";
+"ns.range.month" = "1 M";
+"ns.range.quarter" = "3 M";
+"ns.range.half" = "6 M";
+"ns.range.all" = "Alles";

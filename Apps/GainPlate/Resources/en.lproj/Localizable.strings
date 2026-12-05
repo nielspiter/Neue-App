@@ -4352,3 +4352,10 @@
 "ns.shot.small.name" = "Grilled chicken thigh";
 "ns.shot.small.item" = "Chicken thigh with skin, grilled";
 "ns.shot.small.measure" = "1 thigh";
+
+/* Neue Oberfläche: Zeitraum der Gewichtskurve */
+"ns.range.title" = "Period";
+"ns.range.month" = "1 M";
+"ns.range.quarter" = "3 M";
+"ns.range.half" = "6 M";
+"ns.range.all" = "All";

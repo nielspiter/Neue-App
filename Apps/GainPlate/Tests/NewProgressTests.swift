@@ -143,4 +143,19 @@ final class NewProgressTests: XCTestCase {
         XCTAssertNil(s.goalKg)
         XCTAssertNil(s.currentKg)
     }
+
+    // MARK: Zeitraum der Gewichtskurve
+
+    func testWeightRangeFiltersPoints() throws {
+        let ctx = try memoryContext()
+        let entries = [WeightEntry(date: day(200), kg: 70), WeightEntry(date: day(100), kg: 72),
+                       WeightEntry(date: day(40), kg: 74), WeightEntry(date: day(5), kg: 76)]
+        for e in entries { ctx.insert(e) }
+        let s = summary(plan: plan(), weights: entries, gate: .normal)
+        XCTAssertEqual(s.weightPoints.map(\.kg), [70, 72, 74, 76])
+        XCTAssertEqual(s.rangePoints(.all).map(\.kg), [70, 72, 74, 76])
+        XCTAssertEqual(s.rangePoints(.half).map(\.kg), [72, 74, 76])
+        XCTAssertEqual(s.rangePoints(.quarter).map(\.kg), [74, 76])
+        XCTAssertEqual(s.rangePoints(.month).map(\.kg), [76])
+    }
 }
