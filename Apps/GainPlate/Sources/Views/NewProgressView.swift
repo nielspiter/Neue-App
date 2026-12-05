@@ -49,6 +49,8 @@ struct NewProgressView: View {
                     }
                     if data.showsWeekCard { weekCard(data) }
                     if let bmi = data.bmi { bmiCard(bmi) }
+                    // Fortschrittsfotos wie im Leitbild (D29), nie im Schutzfall; Fotos bleiben nur auf dem iPhone.
+                    if ProtectionGate.shows(.bodyPhotos, gate) { ProgressPhotosCard() }
                     if NewProgressSummary.showsStreaks, let days = data.streak { streakCard(days) }
                     if data.hasSuggestion { WeeklyCheckCard() }
                 }
