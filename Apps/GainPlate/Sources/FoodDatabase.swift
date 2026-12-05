@@ -247,7 +247,76 @@ enum OpenFoodFacts {
         return product
     }
 
+    // MARK: Neue Suche (search.openfoodfacts.org, „search-a-licious“)
+
+    /// Neue, schnellere Volltextsuche von Open Food Facts (Inhaber 5.12.2026: „sehr schmalspurige Liste“). Mit Land
+    /// zuerst Produkte, die dort verkauft werden. Gleiche Felder wie die alte Suche.
+    static func fastSearchURL(query: String, region: String? = nil, language: String = "de", pageSize: Int = 40) -> URL? {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard q.count >= 2 else { return nil }
+        var text = q
+        if let tag = countryTag(region: region) { text += " countries_tags:\"\(tag)\"" }
+        var c = URLComponents(string: "https://search.openfoodfacts.org/search")
+        c?.queryItems = [
+            .init(name: "q", value: text), .init(name: "langs", value: language == "en" ? "en" : "\(language),en"),
+            .init(name: "page_size", value: String(pageSize)), .init(name: "fields", value: fields)
+        ]
+        return c?.url
+    }
+
+    /// Ein Feld der neuen Suche kann Text, Liste oder Sprachen-Wörterbuch sein („main“, „de“ …): als Text lesen.
+    static func flatText(_ value: Any?, language: String) -> String? {
+        if let s = value as? String { return s }
+        if let list = value as? [Any] { return list.compactMap { flatText($0, language: language) }.joined(separator: ", ") }
+        if let dict = value as? [String: Any] {
+            return [language, "main", "en"].lazy.compactMap { flatText(dict[$0], language: language) }
+                .first(where: { !$0.isEmpty }) ?? dict.values.lazy.compactMap { flatText($0, language: language) }.first
+        }
+        return nil
+    }
+
+    /// Treffer der neuen Suche in die Form der alten Antwort bringen, dann wie gewohnt auslesen.
+    static func parseFastSearchResponse(_ data: Data, language: String = "de") -> [FoodProduct]? {
+        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let hits = obj["hits"] as? [[String: Any]] else { return nil }
+        var seen = Set<String>()
+        return hits.compactMap { hit in
+            var p: [String: Any] = [:]
+            for key in ["product_name", "product_name_\(language)", "product_name_en", "brands", "serving_size", "quantity",
+                        "nutriscore_grade"] {
+                if let text = flatText(hit[key], language: language) { p[key] = text }
+            }
+            if let names = hit["product_name"] as? [String: Any], let local = flatText(names[language], language: language) {
+                p["product_name_\(language)"] = local
+            }
+            p["nutriments"] = hit["nutriments"]
+            p["serving_quantity"] = hit["serving_quantity"]
+            let code = flatText(hit["code"], language: language) ?? ""
+            guard let item = product(from: p, code: code, language: language), seen.insert(item.id).inserted else { return nil }
+            return item
+        }
+    }
+
+    /// Erst die neue Suche (eigenes Land, dann weltweit); antwortet sie nicht oder findet nichts, die bisherige.
     static func search(_ query: String, language: String, region: String?) async throws -> [FoodProduct] {
+        if let fast = try? await fastSearch(query, language: language, region: region), !fast.isEmpty {
+            return rank(fast, query: query)
+        }
+        return try await classicSearch(query, language: language, region: region)
+    }
+
+    static func fastSearch(_ query: String, language: String, region: String?) async throws -> [FoodProduct] {
+        guard let url = fastSearchURL(query: query, region: region, language: language) else { return [] }
+        guard var found = parseFastSearchResponse(try await fetch(url), language: language) else { throw LookupError.offline }
+        if found.count < 10, region != nil, let world = fastSearchURL(query: query, region: nil, language: language),
+           let more = parseFastSearchResponse(try await fetch(world), language: language) {
+            let known = Set(found.map(\.id))
+            found += more.filter { !known.contains($0.id) }
+        }
+        return found
+    }
+
+    static func classicSearch(_ query: String, language: String, region: String?) async throws -> [FoodProduct] {
         guard let url = searchURL(query: query, region: region) else { return [] }
         var found = parseSearchResponse(try await searchData(url), language: language)
         // Im eigenen Land nichts? Dann weltweit, besser als „nichts gefunden“.

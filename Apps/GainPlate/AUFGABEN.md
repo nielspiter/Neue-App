@@ -99,3 +99,6 @@ P0-Stand: `Sources/NewSurface.swift`, ab Werk aus; Ansehen mit Startargument `-n
 - [x] D16 Tagesziel-Blatt: Eingabe außerhalb der Grenzen zeigt vor dem Speichern, auf welchen Wert gekappt wird (kein stilles Ändern) (Hinweis „Wird als … gesichert.“ unter der Eingabe)
 - [x] D17 Heute: Wisch-Aktionen (Merken, Noch einmal eintragen, Löschen) zusätzlich per langem Drücken (Kontextmenü), für Leute, die das Wischen nicht kennen
 - [ ] D18 Fortschritt: Wochenbalken für VoiceOver als eine Zeile je Tag („Montag, 2.100 von 2.800 kcal“)
+- [x] D19 Suche umfangreich (Inhaber 5.12.): neue Open-Food-Facts-Suche (search.openfoodfacts.org, Land zuerst, alte Suche als Rückfall), USDA-Grundlebensmittel in TestFlight an, 10 statt 5 Grundtreffer
+- [ ] D20 BLS 4.0 (7.140 deutsche Lebensmittel und Gerichte) einspielen, sobald Niels Ja sagt (Fragebogen-Karte: Download über Chrome + Anfrage MRI); GermanFoodSearch ist fertig
+- [ ] D21 Suche: „Mehr laden“ (zweite Seite der Open-Food-Facts-Treffer) und Reiter wie im Vorbild (Alle / Meine Mahlzeiten / Meine Lebensmittel / Gespeichert) prüfen

@@ -87,7 +87,8 @@ enum BasicFoods {
         #if DEBUG
         if UserDefaults.standard.bool(forKey: "p2BasicFoods") { return true }
         #endif
-        return sourceVerified
+        // TestFlight-Fassung: schon an (Inhaber 5.12.2026: Suche zu schmal), App Store erst nach der Prüfer-Bedingung.
+        return sourceVerified || NewSurface.testDefault
     }
 
     private struct File: Decodable {

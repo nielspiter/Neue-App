@@ -58,7 +58,7 @@ struct NewSearchSheet: View {
     /// Grundlebensmittel ohne Netz (wie in der bisherigen Suche), nur wenn die Tabelle freigegeben ist.
     private var basicHits: [FoodProduct] {
         guard BasicFoods.isEnabled, NewSearchLogic.canSearchOnline(query) else { return [] }
-        return BasicFoods.search(NewSearchLogic.trimmed(query), limit: 5).map { $0.product() }
+        return BasicFoods.search(NewSearchLogic.trimmed(query), limit: 10).map { $0.product() }
     }
 
     private var onlineHits: [FoodProduct] { Array(results.prefix(NewSearchLogic.onlineLimit)) }
