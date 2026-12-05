@@ -167,4 +167,5 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D83 (5.12.: Satz und Knopf gab es; jetzt als Karte mit Symbol) Heute: leerer Tag auf der neuen Oberfläche mit kurzem Hinweis und Pfeil zum Plus-Knopf (eigene Gestaltung, Leitbild leerer Zustand)
 - [x] D84 Fortschritt: leere Karten (keine Wiegung, keine Woche) als Karte mit Symbol und einem Satz, wie D83
 - [x] D85 Einstellungen › Einheiten: Vorschau-Zeile unter der Wahl (Beispielgewicht in kg bzw. lb), mit Test der Umrechnung
-- [ ] D86 Mahlzeit-Detail: Zeile „Zum Tag springen“ führt zur Tagesansicht des Eintrags, wenn er nicht von heute ist
+- [x] D86 (5.12. umgedeutet: Springen nicht nötig, Detail öffnet man aus der Tagesliste; stattdessen Zeile „Eingetragen für …“ bei Einträgen von anderen Tagen) Mahlzeit-Detail: Tag des Eintrags zeigen
+- [ ] D87 Suche: Treffer „Zuletzt“ zeigen bei Einträgen von gestern oder älter den Tag klein mit (eine Zeile)

@@ -995,6 +995,11 @@ struct MealDetailView: View {
                     .buttonStyle(.plain)
                     .accessibilityHint(T("ns.detail.editValues"))
                     .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                } footer: {
+                    // D86: bei Einträgen von einem anderen Tag gleich sehen, zu welchem Tag sie gehören.
+                    if !Calendar.current.isDateInToday(meal.date) {
+                        Text(T("ns.detail.dayLine", meal.date.formatted(date: .complete, time: .omitted)))
+                    }
                 }
             }
             Section {
