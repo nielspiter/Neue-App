@@ -35,6 +35,8 @@ abgelehnt, Grund ins Taktbuch schreiben und normal enden. Den Inhaber nie um Ans
 Er ist für den Betrieb nicht zuständig (Inhaber 5.12. 16:25 UTC). Reihenfolge: nach Nummer „Reihenfolge“, sonst von oben nach unten.
 
 Hinweis 5.12.: Konnte eine Runde nicht arbeiten (zum Beispiel weil das Hochladen auf einen neuen Zweig abgelehnt wurde), trotzdem kurz in `an-ersten-zugang.md` auf diesem Zweig melden, was fehlte.
+Neue Pakete: `koordination/aufgaben/offen/` (Soll-Konzept `koordination/SOLL.md`, Inhaber 5.12.2026 20:10 UTC). Diese Datei bleibt für Bremse, Dauerbetrieb-Regeln und ältere Aufträge; offene Aufträge sind als Paketdateien dorthin verschoben.
+
 Bremse Zugang 2: aus (Stand 2026-12-04 abends, gesetzt von Zugang 1; Bedeutung: `docs/UEBERGABE.md` Abschnitt 3 Nr. 6)
 
 Status „wartet“ heißt: noch nicht abholen. Erste Runde = Probelauf der Steuerung: nur neue Dateien, kein Code, damit nichts mit den laufenden Strängen von
@@ -203,115 +205,25 @@ Vorschläge „jetzt“: Diktat für Stichworte, Übergabe am echten iPhone test
 Modell: Sonnet 5.5 (Recherche), Opus 5.5 (Wahl, Bauplan). Bau-Lauf: keiner.
 Verbrauch (Schätzung): rund 165 000 Textbausteine Helfer; 5-Stunden-Grenze laut get_session „erlaubt“, keine Zusatznutzung.
 
-## A-2026-12-05-9 | GainPlate | offen
-Store-Texte als Entwurf (nur Datei, nichts in App Store Connect eintragen): Untertitel, Werbetext, Beschreibung,
-Schlüsselwörter, „Neu in dieser Version“, je DE und EN, für die Stufe-2-Fassung. Name als Platzhalter `<NAME>` (Wahl des
-Inhabers steht noch aus: Kalblick, Nomtalo, Kalnom, Kalkompass, Nomplot). Ehrlich: keine erfundenen Zahlen, „ca.“-Regel,
-nichts versprechen, was die App nicht kann (Funktionsliste: `Apps/GainPlate/AUFGABEN.md` und `APP.md` auf `rszyxa`),
-Abnehmen/Definieren nur so, wie die App es heute anbietet. Vergleich mit den Store-Texten von Cal AI (öffentlich) als
-Tabelle: was wir anders betonen. Neue Datei `Apps/GainPlate/docs/store-texte-entwurf.md`.
-Arbeitskopie: Zweig `claude/zugang2-gainplate-store` von `rszyxa`, sonst fester Zweig; Pull Request nach `rszyxa`.
-Reihenfolge: 1
-Fertig, wenn: Datei im Pull Request, Bericht hier angehängt.
-Modell: Opus 5.5 (Wortwahl mit Rechtsfolgen), Recherche-Helfer Sonnet 5.5
+## A-2026-12-05-9 | GainPlate | verschoben nach `koordination/aufgaben/offen/A-2026-12-05-9.md` (5.12. 20:20 UTC, Soll-Konzept)
 
-## A-2026-12-05-10 | Wiederwert | offen
-Bauplan „jetzt / später / nie“ aus deinem Leitbild und Bildschirm-Inventar (A-2026-12-05-5) ableiten, falls dort noch
-nicht enthalten; je Bildschirm: was die nahe Fassung zeigt, was Wiederwert heute hat, Lücke, Aufwand. Keine Oberfläche,
-kein Code (gilt bis zur Freigabe der nahen GainPlate-Fassung durch den Inhaber, etwa 8.12.). Datei auf demselben Zweig
-`claude/zugang2-wiederwert-a5`, Pull Request wie A-5.
-Reihenfolge: 2
-Fertig, wenn: Bauplan im Pull Request, Bericht hier angehängt.
-Modell: Opus 5.5
+## A-2026-12-05-10 | Wiederwert | verschoben nach `koordination/aufgaben/offen/A-2026-12-05-10.md` (5.12. 20:20 UTC, Soll-Konzept)
 
-## A-2026-12-05-11 | Zutatenklar | offen
-Vorarbeit nach derselben Leitbild-Methode wie A-2026-12-05-5 (Zutatenklar ist bis ca. 9.12. pausiert, nur Dokumente):
-EIN Leitbild (Marktführer für „Zutatenliste fotografieren, Halal/Allergene/Zusatzstoffe prüfen“) mit Begründung,
-Bildschirm-Inventar des Leitbilds aus öffentlichen Quellen (Store-Bilder, Webseite), Vergleich mit `Apps/Zutatenklar/`
-auf dem Sammelzweig `hebc7k`, Bauplan „jetzt / später / nie“. Keine Oberfläche, kein Code.
-Arbeitskopie: Zweig `claude/zugang2-zutatenklar-leitbild` von `cznay1`, sonst fester Zweig; Pull Request nach `cznay1`.
-Reihenfolge: 3
-Fertig, wenn: Datei im Pull Request, Bericht hier angehängt.
-Modell: Sonnet 5.5 (Recherche), Opus 5.5 (Auswahl Leitbild)
+## A-2026-12-05-11 | Zutatenklar | verschoben nach `koordination/aufgaben/offen/A-2026-12-05-11.md` (5.12. 20:20 UTC, Soll-Konzept)
 
-## A-2026-12-05-12 | Habgut | offen
-Vorarbeit nach der Leitbild-Methode wie A-2026-12-05-5 (Habgut startet ca. 24.–29.12., nur Dokumente): EIN Leitbild
-(Marktführer für „Hausrat fotografieren, Inventar mit Wert für Versicherung“) mit Begründung, Bildschirm-Inventar aus
-öffentlichen Quellen, Vergleich mit `Apps/Habgut/` auf `hebc7k`, Bauplan „jetzt / später / nie“. Keine Oberfläche, kein Code.
-Arbeitskopie: Zweig `claude/zugang2-habgut-leitbild` von `cznay1`, sonst fester Zweig; Pull Request nach `cznay1`.
-Reihenfolge: 4
-Fertig, wenn: Datei im Pull Request, Bericht hier angehängt.
-Modell: Sonnet 5.5 (Recherche), Opus 5.5 (Auswahl Leitbild)
+## A-2026-12-05-12 | Habgut | verschoben nach `koordination/aufgaben/offen/A-2026-12-05-12.md` (5.12. 20:20 UTC, Soll-Konzept)
 
-## A-2026-12-05-13 | alle Apps | offen
-Widerspruchsprüfung der Regelwerke (nur lesen, Bericht als Datei): `docs/BAUHANDBUCH.md`, `docs/UEBERGABE.md`,
-`docs/ERSTER_TAG.md`, `docs/PORTFOLIO.md`, `docs/MESSLATTE.md`, `docs/SCHLEIFE.md`, `CLAUDE.md` auf `cznay1`. Gesucht:
-Stellen, die sich widersprechen oder überholt sind (Stand Beschlüsse 4./5.12.: Cal AI als einziges Leitbild, ein Zugang
-je App, Dauerbetrieb, Modell-Regel), offene Begriffe (z. B. „Monatsgrenzen“, `docs/soll` gegen `SOLL.md`). Je Fund:
-Datei und Zeile, Widerspruch, Vorschlag. Nichts an den Regelwerken selbst ändern (ein Schreiber: Zugang 1).
-Neue Datei `docs/abstimmung/widersprueche-2026-12-05.md` auf `cznay1`.
-Reihenfolge: 5
-Fertig, wenn: Datei hochgeladen, Bericht hier angehängt.
-Modell: Sonnet 5.5
+## A-2026-12-05-13 | alle Apps | verschoben nach `koordination/aufgaben/offen/A-2026-12-05-13.md` (5.12. 20:20 UTC, Soll-Konzept)
 
-## A-2026-12-05-14 | Wiederwert | offen
-Prüfsatz „öffentliche Stücke mit bekanntem Preis“ (Regel des Inhabers: er fotografiert keine Stücke). 60 gebrauchte
-Gegenstände aus öffentlichen Quellen (verkaufte Angebote mit Endpreis, Händler-Ankaufspreise), verteilt auf die
-Wiederwert-Kategorien (`Apps/Wiederwert/` auf `hebc7k`). Je Stück: Bezeichnung, Zustand, Link zur Quelle, Bild-Link
-(nur verlinken, nichts herunterladen oder ins Repo legen), belegter Preis mit Datum, erwartete Spanne. Format wie
-`qa/testfotos/faelle.json` (Felder dort ansehen), neue Datei `qa/testfotos/wiederwert-oeffentlich.json` plus kurze
-Beschreibung. Keine erfundenen Preise; ohne Beleg weglassen.
-Arbeitskopie: Zweig `claude/zugang2-wiederwert-pruefsatz` von `hebc7k`, sonst fester Zweig; Pull Request nach `hebc7k`.
-Reihenfolge: 6
-Fertig, wenn: Datei im Pull Request, Bericht hier angehängt.
-Modell: Opus 5.5 (Auswahl), Helfer Sonnet 5.5 (Suche)
+## A-2026-12-05-14 | Wiederwert | verschoben nach `koordination/aufgaben/offen/A-2026-12-05-14.md` (5.12. 20:20 UTC, Soll-Konzept)
 
-## A-2026-12-05-15 | Zutatenklar | offen
-Prüfsatz Zutatenlisten: 80 echte Produkte aus Open Food Facts (offene Daten, Quelle je Eintrag), gemischt halal /
-nicht halal / unklar, mit Allergenen und kritischen Zusatzstoffen (E-Nummern, Gelatine, Alkohol, Aromen). Je Produkt:
-Strichcode, Name, Zutatentext (wörtlich aus Open Food Facts), erwartetes Ergebnis mit Begründung. Strittige Fälle als
-„unklar“ markieren, keine religiöse Bewertung erfinden. Neue Datei `qa/testfotos/zutatenklar-zutaten.json`.
-Arbeitskopie: Zweig `claude/zugang2-zutatenklar-pruefsatz` von `hebc7k`, sonst fester Zweig; Pull Request nach `hebc7k`.
-Reihenfolge: 7
-Fertig, wenn: Datei im Pull Request, Bericht hier angehängt.
-Modell: Opus 5.5 (Bewertung), Helfer Sonnet 5.5 (Daten holen)
+## A-2026-12-05-15 | Zutatenklar | verschoben nach `koordination/aufgaben/offen/A-2026-12-05-15.md` (5.12. 20:20 UTC, Soll-Konzept)
 
-## A-2026-12-05-16 | GainPlate | offen
-Prüfsatz Lebensmittel-Suche: 250 typische deutsche Suchbegriffe (Grundlebensmittel, Gerichte, Tippfehler, Mehrzahl,
-regionale Wörter wie „Semmel“, „Topfen“, „Erdäpfel“), je Begriff die erwartete Art des ersten Treffers und was nicht
-oben stehen darf (z. B. englische Markenprodukte). Grundlage für Tests der deutschen Suche (`GermanFoodSearch` auf
-`rszyxa`). Neue Datei `Apps/GainPlate/docs/suche-pruefsatz.json` plus Beschreibung; Zugang 1 macht daraus Tests.
-Arbeitskopie: Zweig `claude/zugang2-gainplate-suche` von `rszyxa`, sonst fester Zweig; Pull Request nach `rszyxa`.
-Reihenfolge: 8
-Fertig, wenn: Datei im Pull Request, Bericht hier angehängt.
-Modell: Opus 5.5
+## A-2026-12-05-16 | GainPlate | verschoben nach `koordination/aufgaben/offen/A-2026-12-05-16.md` (5.12. 20:20 UTC, Soll-Konzept)
 
-## A-2026-12-05-17 | Wiederwert, Zutatenklar | offen
-Englische Texte prüfen wie A-2026-12-05-7, für Wiederwert und Zutatenklar (Sprachdateien unter `Apps/<Name>/` auf
-`hebc7k`). Je App eine Tabelle (Schlüssel, DE, EN heute, Vorschlag, Grund), höchstens 60 Zeilen je App, wichtigste zuerst.
-Neue Dateien `Apps/<Name>/docs/en-pruefung-2026-12-05.md`; Pull Request nach `hebc7k` (nur diese Dateien).
-Reihenfolge: 9
-Fertig, wenn: beide Dateien im Pull Request, Bericht hier angehängt.
-Modell: Sonnet 5.5
+## A-2026-12-05-17 | Wiederwert, Zutatenklar | verschoben nach `koordination/aufgaben/offen/A-2026-12-05-17.md` (5.12. 20:20 UTC, Soll-Konzept)
 
-## A-2026-12-05-18 | GainPlate | offen (Dauerauftrag, bleibt offen)
-Kontingent-Ausgleich (Inhaber 5.12. 19:06 UTC): Konto 1 ist bis Mi 9.12. 11:00 Wien fast leer. Zugang 2 nimmt aus
-`Apps/GainPlate/AUFGABEN.md` auf `claude/project-thread-rszyxa` jede offene Aufgabe, die dort mit „| Z2“ markiert ist
-(Zugang 1 markiert laufend nach). Vor dem Start die Zeile in einem eigenen kleinen Pull Request auf „belegt Z2 <Zeit>“
-setzen oder, wenn das nicht geht, in `an-ersten-zugang.md` melden. Eigene Zweige `claude/zugang2-gainplate-<Dnn>` von
-`rszyxa`, Pull Request nach `rszyxa`; gemeinsame Dateien (Kern, `RootView`, Sprachdateien) nur so weit, wie die Aufgabe
-es verlangt, und im Bericht nennen. Fotoläufe auswerten (privat-Bilder) darf Zugang 2 nur, wenn er den Leser-Schlüssel
-hat; sonst überspringen.
-Reihenfolge: vor allen anderen, solange markierte Aufgaben offen sind
-Fertig, wenn: nie (Dauerauftrag); je Aufgabe kurzer Bericht hier.
-Modell: Opus 5.5 (Bauen), Sonnet 5.5 für Prüfungen und Texte
+## A-2026-12-05-18 | GainPlate | verschoben nach `koordination/aufgaben/offen/A-2026-12-05-18.md` (5.12. 20:20 UTC, Soll-Konzept)
 
-## A-2026-12-05-19 | GainPlate | offen
-Abgegebene Pakete von Zugang 1 (Sparmodus bis Mi 9.12. 11:00 Wien): D72 (Fortschritt: Energie-Karte prüfen,
-Wochen-Umschalter-Abstand angleichen) und D150, je eigener Zweig `claude/zugang2-gainplate-<Dnn>` von `rszyxa`,
-Pull Request nach `rszyxa`; Zusammenführen bleibt bei Zugang 1. Alle weiteren mit „| Z2“ markierten Aufgaben
-(D151–D157, D120 erst ab 12.12.) laufen über den Dauerauftrag A-2026-12-05-18. Die Fotolauf-Auswertungen
-(D114, D121, D131, D141, D147, D149) bleiben bei Zugang 1 (brauchen den privaten Leser-Schlüssel).
-Reihenfolge: 1 (vor A-9 bis A-17)
-Fertig, wenn: beide Pakete im Pull Request mit grüner CI, Bericht hier angehängt.
-Modell: Opus 5.5 (Bauen), Sonnet 5.5 für reine Abstands- und Textprüfungen
+## A-2026-12-05-19 | GainPlate | verschoben nach `koordination/aufgaben/offen/A-2026-12-05-19.md` (5.12. 20:20 UTC, Soll-Konzept)
+

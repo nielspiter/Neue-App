@@ -202,6 +202,10 @@ Schritte:
    aus Schritt 2 oben selbst an und meldet sich in `an-ersten-zugang.md`.
 5. Geschafft, wenn dort ein Eintrag „Zugang 2 eingerichtet“ steht; das prüft der erste Zugang.
 
+## Soll-Konzept Zwei-Zugang-Betrieb (Inhaber 5.12.2026 20:10 UTC)
+
+Jede Sitzung beider Zugänge liest zuerst `koordination/SOLL.md` und `koordination/STATUS.md` (Zweig `claude/project-thread-cznay1`), schreibt ihr Lebenszeichen und nimmt dann ohne Rückfrage das oberste passende Paket aus `koordination/aufgaben/offen/` (Datei in einem Commit nach `in-arbeit/` verschieben, Bearbeiter eintragen). Das Konzept ergänzt diese Übergabe; `docs/abstimmung/` bleibt für Meldungen (`an-ersten-zugang.md`), Taktbuch und Dauerbetrieb-Regeln. Neue Pakete legt Zugang 1 nur noch in `koordination/aufgaben/offen/` an.
+
 ## Dauerbetrieb ohne Inhaber (Inhaber 5.12.2026 16:25 UTC, gilt für beide Zugänge, vor allen anderen Regeln)
 
 1. Der Inhaber ist nicht Teil des Betriebs. Er überwacht nichts, muss nichts öffnen und nichts bestätigen, damit gearbeitet wird. Er kann sich einmischen, muss aber nicht.
