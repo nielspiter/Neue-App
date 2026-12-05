@@ -42,6 +42,8 @@ struct NewEntrySheet: View {
         .sheet(isPresented: $showBarcode) {
             NewBarcodeFlowView(onFinished: { dismiss() })
         }
+        // Bildschirmfotos: Strichcode-Ablauf gleich offen (`-shotEntryChoice YES -shotBarcode YES`).
+        .onAppear { if UserDefaults.standard.bool(forKey: "shotBarcode") { showBarcode = true } }
     }
 
     private func row(_ choice: NewEntryChoice) -> some View {

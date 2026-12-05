@@ -285,3 +285,25 @@ p8-hilfe-suche -shotStage 2 -seedDemo YES -startTab profile -showHelpCenter YES 
 27b-koerperumbau-plan -shotStage 2 -seedDemo YES -seedLose recomp -startTab profile
 27c-koerperumbau-fortschritt -shotStage 2 -seedDemo YES -seedLose recomp -startTab progress
 # Paket Körperumbau Ende
+
+# Paket nahe Fassung (privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots)
+privat-n01-fragebogen-start -shotStage 0 -newSurface YES
+privat-n02-fragebogen-ziel -shotStage 0 -newSurface YES -shotQuestion 1
+privat-n03-fragebogen-alter -shotStage 0 -newSurface YES -shotQuestion 3
+privat-n04-fragebogen-tempo -shotStage 0 -newSurface YES -shotQuestion 9
+privat-n05-fragebogen-gesundheit -shotStage 0 -newSurface YES -shotQuestion 10
+privat-n06-fragebogen-essstoerung -shotStage 0 -newSurface YES -shotQuestion 11
+privat-n07-plan -shotStage 1 -seedDemo YES -newSurface YES
+privat-n08-foto-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
+privat-n09-foto-ergebnis-klein -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotEstimate protein
+privat-n10-menge-korrigiert -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotPortion 1.5
+privat-n11-heute -shotStage 2 -seedDemo YES -newSurface YES
+privat-n12-plus-blatt -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES
+privat-n13-strichcode -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES
+privat-n14-fortschritt -shotStage 2 -seedDemo YES -newSurface YES -startTab progress
+privat-n15-fortschritt-schutz -shotStage 2 -seedDemo YES -seedED YES -newSurface YES -startTab progress
+privat-n16-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile
+privat-n17-profil-schutz -shotStage 2 -seedDemo YES -seedED YES -newSurface YES -startTab profile
+privat-n18-heute-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+privat-n19-heute-dunkel -shotStage 2 -seedDemo YES -newSurface YES
