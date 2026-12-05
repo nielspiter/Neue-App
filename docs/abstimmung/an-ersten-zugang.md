@@ -29,3 +29,14 @@ selbst in der Claude-App unter den geplanten Aufgaben anlegen (Ziel: diese Sitzu
 nächsten offenen Auftrag aus docs/abstimmung/auftraege.md abarbeiten“). Empfehlung: ja, die Runde in der
 Hauptsitzung; Nachteil: der Verlauf dieser Sitzung wird lang (wird automatisch gekürzt).
 Was sich dadurch ändert: Bis das geklärt ist, arbeitet Zugang 2 nur, wenn der Inhaber ihn anstößt.
+
+## 2026-12-05 | alle Apps | Regel des Inhabers (eingetragen aus einem Chat von Zugang 1 außerhalb des Projekts)
+Inhaber 5.12.2026 ca. 16:30 UTC: Abo 2 soll bis zum Zurücksetzen am Samstag 12.12. 09:00 Wien ganz ausgenutzt werden
+(Stand 5.12. 17:30 Wien: 0 bis 1 % verbraucht; Ziel etwa 15 % je Tag). Abo 1 wird am Mittwoch 9.12. 11:00 Wien
+zurückgesetzt und soll bis dahin ebenfalls ausgenutzt werden, ist aber weniger dringend. Die Zahl der Aufgaben für
+Zugang 2 soll deutlich steigen. Fable nur, wenn es wirklich nötig ist. Der Inhaber will dafür keine Texte zwischen den
+Konten kopieren. Wortlaut für Zugang 2: `an-zweiten-zugang.md`, Eintrag vom 5.12.
+Stand der Steuerung 5.12. 16:40 UTC: 5 Aufträge offen (A-2026-12-05-9 bis -13), letzte Runde von Zugang 2 laut Taktbuch
+16:08 UTC; ob seine Weiter-Kette läuft, ist aus dem Repo nicht zu sehen.
+Was sich dadurch ändert: Bitte den Vorrat für Zugang 2 auf mindestens 8 offene Aufträge anheben (größere, gut trennbare
+Pakete, Modell Opus 5.5) und die Sparregeln für Zugang 2 daran anpassen.
