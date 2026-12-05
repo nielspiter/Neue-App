@@ -86,7 +86,7 @@ P0-Stand: `Sources/NewSurface.swift`, ab Werk aus; Ansehen mit Startargument `-n
 - [ ] D2 Fotolauf P4: Kartenzustände (fertig nach Neustart), Fortschritt mit Gewichtsveränderung und im Schutzfall ohne (Prüfer Punkt 5); Bild-Haken `-shotPending`
 - [x] D3 Datenblatt-Text (auf p4-restore) prüfen: lokale Sicherung fertiger Foto-Auswertungen (7 Tage, nicht in iCloud) erwähnen, falls das Datenblatt Speicherorte nennt
 - [ ] D4 Tests ergänzen: NewTodaySummary mit Wechsel des Tages, NewSearchLogic Randfälle (leere Eingabe, Umlaute)
-- [ ] D5 P8 Wortprüfung: Mahlzeit-Detail und Wasser-Karte auf „ca.“ ohne „ungefähr“ (PRUEFLISTE P3)
+- [x] D5 P8 Wortprüfung: Mahlzeit-Detail und Wasser-Karte auf „ca.“ ohne „ungefähr“ (PRUEFLISTE P3)
 - [ ] D6 P15 Teil 2: UI-Test-Ziel in project.yml vorbereiten (nur App-Datei, Kern unberührt)
 - [ ] D7 Cal-AI-Lücken hinter dem Schalter: Schritte-Karte auf Heute aus Apple Health (nur Anzeige), Verbrauch neben Tagesbilanz (PRUEFLISTE P17)
 - [ ] D8 Stufe-2-Vorschlagsliste mit Bildern der nahen Fassung ergänzen (nur Liste, kein Bau)

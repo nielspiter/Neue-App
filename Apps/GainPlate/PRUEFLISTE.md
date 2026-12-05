@@ -17,7 +17,7 @@ Bitte beim Gerätetest (P17) gegenprüfen.
 - **teilweise**: Ein Teil ist umgesetzt, ein Teil fehlt noch oder liegt noch in der alten Gestalt vor.
 - **offen**: Noch nichts Sichtbares geändert.
 
-Kurz: 10 erfüllt, 6 teilweise, 1 offen (Stand 5.12. nachmittags).
+Kurz: 11 erfüllt, 5 teilweise, 1 offen (Stand 5.12. nachmittags).
 
 ## Die 17 Punkte
 
@@ -35,7 +35,7 @@ Kurz: 10 erfüllt, 6 teilweise, 1 offen (Stand 5.12. nachmittags).
 ### P3 Zu oft „ca.“ (klingt unsicher)
 - **Das muss zu sehen sein:** „Heute“ mit mindestens einem Foto-Eintrag; danach das Blatt „Eintragen“ und das Foto-Ergebnis.
 - **Erfüllt, wenn:** Auf jedem dieser Bildschirme steht „ca.“ höchstens einmal. Das Tagesziel und echte Zahlen haben kein „ca.“. Bei einer Foto-Schätzung zeigt ein kleines Funkel-Zeichen in der Liste „geschätzt“.
-- **Status: teilweise.** Heute (nur „ca. … kcal gegessen“), Blatt „Eintragen“ und Foto-Ergebnis sind umgestellt und mit Tests belegt: `Sources/NewSurfaceWording.swift`, `Tests/NewSurfaceWordingTests.swift`. Offen laut `AUFGABEN.md` (P8): Detail einer Mahlzeit und die Wasser-Karte. Der Hinweis „Heute sind Foto-Schätzungen dabei. Die Zahlen sind ungefähr …“ enthält zusätzlich das Wort „ungefähr“.
+- **Status: erfüllt.** Heute (nur „ca. … kcal gegessen“), Blatt „Eintragen“, Foto-Ergebnis und bei neuer Oberfläche auch das Mahlzeit-Detail (ein „ca.“ am Schätzwert; Eiweiß, Felder, Teller und Bestandteile nur gerundet, `Sources/Views/DiaryView.swift` `MealDetailView`). Tests: `Tests/NewSurfaceWordingTests.swift`. Der Hinweis auf Heute sagt bewusst „ungefähr“ statt „ca.“, damit „ca.“ nur einmal dasteht (Test `testTodayNoteSaysApproximate`). Eine Wasser-Karte gibt es auf der neuen Heute-Seite nicht.
 
 ### P4 Suche liefert fast nichts, nur Englisches
 - **Das muss zu sehen sein:** Foto-Knopf → „Suchen“ → „Rotkohl“ eintippen.
@@ -111,8 +111,8 @@ Kurz: 10 erfüllt, 6 teilweise, 1 offen (Stand 5.12. nachmittags).
 
 | Status | Anzahl | Punkte |
 |---|---|---|
-| erfüllt | 10 | P1, P2, P5, P6, P7, P8, P9, P12, P13, P15 |
-| teilweise | 6 | P3, P4, P10, P11, P16, P17 |
+| erfüllt | 11 | P1, P2, P3, P5, P6, P7, P8, P9, P12, P13, P15 |
+| teilweise | 5 | P4, P10, P11, P16, P17 |
 | offen | 1 | P14 (bewusst, Stufe 2) |
 
 Größte Hebel jetzt: BLS-Daten (P4, braucht Niels' Ja zur Anfrage), der Gerätetest (P17), P14 erst in Stufe 2.

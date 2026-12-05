@@ -960,7 +960,8 @@ struct MealDetailView: View {
     private var servedPlateText: String? {
         guard meal.isEstimate, meal.servedShare > 0, meal.servedShare < 0.99 else { return nil }
         let whole: Double = meal.kcal / meal.servedShare
-        return ApproxDisplay.kcalText(whole, estimate: true)
+        // Neue Oberfläche: nur gerundet, das eine „ca.“ steht am Schätzwert darüber (Prüfliste P3).
+        return NewSurface.isOn ? ApproxDisplay.itemKcalText(whole) : ApproxDisplay.kcalText(whole, estimate: true)
     }
 
     /// Fußzeile des Anteils: vorher und jetzt, immer bezogen auf das, was serviert war.
@@ -1121,7 +1122,9 @@ struct MealDetailView: View {
                 .monospacedDigit()
         }
         if meal.proteinIsEstimate {
-            LabeledContent(T("detail.proteinSpan"), value: meal.proteinText)
+            // Neue Oberfläche: das eine „ca.“ steht an den Kalorien (Prüfliste P3), Eiweiß nur gerundet.
+            LabeledContent(T("detail.proteinSpan"),
+                           value: NewSurface.isOn ? ApproxDisplay.tileGramsText(meal.protein) : meal.proteinText)
                 .monospacedDigit()
             // Nur „sehr grob“ wird benannt, wenn das Eiweiß gröber ist als die Kalorien.
             if meal.proteinVeryRoughAlone {
@@ -1198,6 +1201,10 @@ struct MealDetailView: View {
 
     /// Posten: „ca. 120 g · ca. 300 kcal“ bei einer Schätzung, sonst die festen Zahlen.
     private func itemText(_ item: MealItem) -> String {
+        if meal.isEstimate && NewSurface.isOn {
+            // Neue Oberfläche: gerundet wie die große Zahl, ohne weiteres „ca.“ (Prüfliste P3).
+            return "\(ApproxDisplay.amount(item.grams).whole) g · " + ApproxDisplay.itemKcalText(item.kcal)
+        }
         if meal.isEstimate {
             let grams: String = T("one.g", ApproxDisplay.amount(item.grams).whole)
             return grams + " · " + ApproxDisplay.kcalText(item.kcal)
@@ -1209,7 +1216,7 @@ struct MealDetailView: View {
         HStack {
             Text(title)
             Spacer()
-            if approx {
+            if approx && !NewSurface.isOn {
                 Text(T("gp2.ca")).foregroundStyle(.secondary)
             }
             TextField("0", value: value, format: .number.precision(.fractionLength(0)))
