@@ -4472,3 +4472,5 @@
 "nq41.wish.routine" = "Stick with it";
 "nq41.wish.strength" = "Get stronger";
 "ns.diet.none" = "Not set";
+"rem.preview" = "Lunchtime. Want to quickly log what you ate?";
+"rem.preview.a11y" = "Sample reminder:";

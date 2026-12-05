@@ -4472,3 +4472,5 @@
 "nq41.wish.routine" = "Dranbleiben";
 "nq41.wish.strength" = "Kräftiger werden";
 "ns.diet.none" = "Keine Angabe";
+"rem.preview" = "Mittagszeit. Magst du kurz eintragen, was du gegessen hast?";
+"rem.preview.a11y" = "Beispiel einer Erinnerung:";

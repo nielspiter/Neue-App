@@ -129,5 +129,5 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D45 (5.12.: Grundlebensmittel passend zur Ernährungsform zuerst, nichts ausgeblendet) Vegetarisch/vegan aus D41 nutzen: in der Suche passende Grundlebensmittel zuerst (nur Reihenfolge, nichts ausblenden), Test
 - [x] D46 (5.12.: Feld labels_tags, vegan/vegetarisch Gekennzeichnetes zuerst) Online-Treffer (Open Food Facts) ebenfalls nach Ernährungsform ordnen, über die Kennzeichen vegan/vegetarisch der Produkte (labels_tags), nur Reihenfolge
 - [ ] D47 Fragebogen-Seite „Verbrannte Kalorien zum Tagesziel?“ (Leitbild Nr. 23) vorbereiten, aber aus, bis Niels Frage 7 beantwortet
-- [ ] D48 Mitteilungen: eigene kurze Vorschau-Karte („So sieht eine Erinnerung aus“) vor der iPhone-Abfrage (Leitbild Nr. 25), nur wo die App heute schon fragt
+- [x] D48 (5.12.: Vorschau-Kachel über der Erinnerungsfrage nach dem ersten Foto, neue Oberfläche) Mitteilungen: eigene kurze Vorschau-Karte („So sieht eine Erinnerung aus“) vor der iPhone-Abfrage (Leitbild Nr. 25), nur wo die App heute schon fragt
 - [ ] D49 Selbstprüfung ohne Mac: alle heute neuen Swift-Stellen gegen typische Kompilierfehler lesen (Optional-Bindungen, fehlende Importe, ViewBuilder-let), vor jedem Push

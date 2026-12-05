@@ -866,6 +866,28 @@ struct MealResultView: View {
         }
     }
 
+    /// Vorschau einer Erinnerung als Mitteilungs-Kachel (eigene Gestaltung, eigener Text).
+    private var reminderPreview: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "fork.knife")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(width: 30, height: 30)
+                .background(RoundedRectangle(cornerRadius: 7).fill(Color.accentColor))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("GainPlate").font(.footnote.weight(.semibold))
+                Text(T("rem.preview")).font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 14).fill(.thinMaterial))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(T("rem.preview.a11y") + " " + T("rem.preview"))
+    }
+
     private var actions: some View {
         VStack(spacing: 10) {
             if askReminder {
@@ -873,6 +895,8 @@ struct MealResultView: View {
                     Label(T("rem.ask"), systemImage: "bell.badge")
                         .font(GPText.section.font)
                         .fixedSize(horizontal: false, vertical: true)
+                    // D48 (Leitbild Nr. 25): so sieht eine Erinnerung aus, bevor das iPhone fragt.
+                    if NewSurface.isOn { reminderPreview }
                     HStack(spacing: 10) {
                         Button(T("rem.ask.no")) {
                             remindersAsked = true
