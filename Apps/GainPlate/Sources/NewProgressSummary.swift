@@ -38,6 +38,9 @@ struct NewProgressSummary: Equatable {
     /// Sieben Tage, der letzte ist heute.
     var week: [DayBar]
     /// Serie (Tage in Folge). `nil`, wenn sie nicht gezeigt werden darf (Schutzfall, Pause).
+    /// Serien sind seit Fassung 4.1 überall aus („Serien offen“, `ProtectionGate` .streaks). Die Zahl wird berechnet,
+    /// aber erst gezeigt, wenn das entschieden ist.
+    static let showsStreaks = false
     var streak: Int?
     /// Es gibt heute einen Vorschlag des lernenden Verbrauchs zum Übernehmen (Erhöhen oder Senken, fällig).
     var hasSuggestion: Bool

@@ -47,7 +47,7 @@ struct NewProgressView: View {
                         WeightHeaderCard()
                     }
                     weekCard(data)
-                    if let days = data.streak { streakCard(days) }
+                    if NewProgressSummary.showsStreaks, let days = data.streak { streakCard(days) }
                     if data.hasSuggestion { WeeklyCheckCard() }
                 }
                 .padding(.horizontal, style.spacing.m)
