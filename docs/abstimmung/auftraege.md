@@ -14,6 +14,7 @@ Dauerbetrieb ohne Inhaber (Inhaber 5.12.2026 16:25 UTC; gleicher Wortlaut in `do
 **Auffangnetz und Kontingent-Ausgleich (Inhaber 5.12.2026 19:06–19:09 UTC):**
 - Auffangnetz: Der Wächter `.github/workflows/waechter.yml` auf `hebc7k` läuft alle 5 Min (GitHub verspätet bis ca. 15 Min), ohne KI. Jeder Zugang hält einen Puls-Zweig (`claude/puls-z1`, `claude/puls-z2`, Commit mit `[skip ci]`) und hat eine Weckruf-PR (6 für Zugang 1, 7 für Zugang 2; nie zusammenführen). Ist der Puls älter als 5 bzw. 8 Min, kommentiert github-actions in der PR und weckt so die abonnierte Sitzung. Nur Bot-Kommentare wecken, Kommentare unter dem Konto des Inhabers nicht. Den Wecker immer am ANFANG einer Runde setzen. Vor dem Privat-Schalten des Repos den Wächter auf */15 stellen (Freiminuten).
 - Kontingent-Ausgleich: Konto 1 wird mittwochs 11:00 Wien zurückgesetzt, Konto 2 samstags 09:00 Wien. Ziel: beide Kontingente gleichmäßig bis zum jeweiligen Zurücksetzen aufbrauchen, durch mehr Arbeit, nicht durch teurere Modelle. Ist ein Konto fast leer, macht es nur noch, was nur es kann (Zugang 1: Zusammenführen, Kern, gemeinsame Dateien, CI-Fehler, knapper Koordinator); alle anderen Pakete, auch von GainPlate (Vertretungsregel Abschnitt 2), gehen als Aufträge an das andere Konto, Vorrat dort mindestens 5, eher 8. Danach Arbeit nach der verbleibenden Zeit bis zum jeweiligen Zurücksetzen verteilen. Claude kann Kontingente nicht ablesen; Anzeichen „Grenze erreicht“: Sitzungen enden mit Limit-Fehler, dann wechselt alle Arbeit zum anderen Konto.
+- Puls von Zugang 2: Darf Konto 2 nicht auf `claude/puls-z2` schreiben, legt es selbst den Zweig `claude/zugang2-puls` an und schreibt dort am Anfang jeder Runde einen Commit mit `[skip ci]`; der Wächter zählt beide.
 - Stand 5.12. abends: Konto 1 fast leer (bis Mi 9.12. 11:00 Wien nur Zugang-1-Eigenes), Konto 2 trägt die übrige Arbeit.
 
 Der Inhaber will keine Leerstände, und Abo 2 soll mehr Arbeit tragen (Abo 1 braucht er auch privat). Umsetzung:
@@ -304,3 +305,15 @@ hat; sonst überspringen.
 Reihenfolge: vor allen anderen, solange markierte Aufgaben offen sind
 Fertig, wenn: nie (Dauerauftrag); je Aufgabe kurzer Bericht hier.
 Modell: Opus 5.5 (Bauen), Sonnet 5.5 für Prüfungen und Texte
+
+## A-2026-12-05-19 | GainPlate | offen
+Abgegebene Pakete von Zugang 1 (Sparmodus bis Mi 9.12. 11:00 Wien), je Paket eigener Zweig `claude/zugang2-gainplate-<Dnn>`
+von `rszyxa` und Pull Request nach `rszyxa`; Zusammenführen bleibt bei Zugang 1. Pakete laut `Apps/GainPlate/AUFGABEN.md`:
+D72 (Fortschritt: Energie-Karte prüfen, Wochen-Umschalter-Abstand angleichen), D121, D131, D141, D147, D149, D150
+(Auswertung der Fotoläufe Seite für Seite, Funde als neue D-Aufgaben mit „| Z2“ eintragen und gleich beheben).
+Fotoläufe: Bilder mit „privat-“ liegen verschlüsselt; fehlt der Leser-Schlüssel, die Bilder über einen eigenen Fotolauf
+auf dem eigenen Zweig erzeugen (öffentliche Namen ohne „privat-“ nur für Seiten ohne Fotos von Essen des Inhabers) oder
+die Prüfung am Code und an den UI-Tests machen und das im Bericht sagen. Belegung je Paket in `AUFGABEN.md` „belegt Z2“.
+Reihenfolge: 1 (vor A-9 bis A-17)
+Fertig, wenn: alle sieben Pakete im Pull Request mit grüner CI, Bericht hier angehängt.
+Modell: Opus 5.5 (Bauen und Bildauswertung), Sonnet 5.5 für reine Abstands- und Textprüfungen
