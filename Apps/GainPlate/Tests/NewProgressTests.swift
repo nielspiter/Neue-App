@@ -145,6 +145,27 @@ final class NewProgressTests: XCTestCase {
         XCTAssertNil(s.currentKg)
     }
 
+    // D14: ganz neuer Nutzer mit Plan, aber ohne Gewicht und ohne Mahlzeit. Nichts darf ausgedacht wirken.
+    func testEmptyStartShowsNoInventedNumbers() {
+        let s = summary(plan: plan())
+        XCTAssertTrue(s.weightPoints.isEmpty)
+        XCTAssertNil(s.goalProgress)
+        for range in NewProgressSummary.WeightRange.allCases { XCTAssertNil(s.rangeChange(range)) }
+        XCTAssertEqual(s.daysWithEntries, 0)
+        XCTAssertGreaterThanOrEqual(s.weekMax, 1)
+        XCTAssertFalse(s.week.contains { $0.eaten > 0 })
+    }
+
+    // D14: eine einzige Wiegung reicht nicht für eine Veränderung.
+    func testSingleWeighInHasNoChange() throws {
+        let ctx = try memoryContext()
+        let one = WeightEntry(date: day(1), kg: 70)
+        ctx.insert(one)
+        let s = summary(plan: plan(), weights: [one])
+        XCTAssertNil(s.rangeChange(.month))
+        XCTAssertNil(s.rangeChange(.all))
+    }
+
     // MARK: Zeitraum der Gewichtskurve
 
     func testWeightRangeFiltersPoints() throws {
