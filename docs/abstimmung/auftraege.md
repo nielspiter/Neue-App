@@ -66,7 +66,7 @@ MRI, sonst als offen markieren); (2) Suchlogik als eigene Swift-Datei in `Apps/G
 Treffer-Reihenfolge (genauer Treffer, Wortanfang, häufige Grundlebensmittel zuerst, englische Treffer raus) und Tests mit
 etwa 30 erfundenen Beispiel-Einträgen; (3) Quellenangabe „Nährwerte: Max Rubner-Institut, Bundeslebensmittelschlüssel 4.0“
 als Text DE/EN vorbereiten. Nur eigene neue Dateien, keine gemeinsamen Dateien und keinen Kern ändern; Einbindung in
-die Oberfläche macht Zugang 1 (P10).
+die Oberfläche folgt in P10 (Auftrag A-2026-12-05-6).
 Arbeitskopie: `claude/zugang2-gainplate-p9` von `claude/project-thread-rszyxa` abzweigen; Pull Request nach
 `claude/project-thread-rszyxa`. Belegung: Vorschlag „P9 belegt Z2“ in `an-ersten-zugang.md`, Zugang 1 trägt ein.
 Bau: CI auf dem eigenen Zweig (nur GainPlate wird gebaut).
@@ -81,12 +81,26 @@ was auf dem iPhone zu sehen sein muss, woran man „erfüllt“ erkennt). Die 17
 `Apps/GainPlate/docs/durchklick-2026-12-04.md` auf `claude/project-thread-rszyxa`; fehlt die Datei noch, mit den Punkten
 aus `AUFGABEN.md` beginnen und die Lücke im Bericht nennen. (2) Gerüst für einen UI-Rundgang des neuen Hauptablaufs (Startargument `-newSurface YES`, Seiten Heute,
 Fortschritt, Profil laut `Sources/NewSurface.swift`) als eigene Test-Datei, so weit die Seiten schon existieren; Schritte
-für noch fehlende Seiten als übersprungene Tests mit Kommentar „wartet auf P3/P4/P5“.
+für noch fehlende Seiten als übersprungene Tests mit Kommentar „wartet auf …“ (Stand 5.12.: P3–P5, P12, P13 sind gebaut).
 Arbeitskopie: `claude/zugang2-gainplate-p15` von `claude/project-thread-rszyxa`; Pull Request nach
 `claude/project-thread-rszyxa`. Nur eigene neue Dateien.
 Reihenfolge: 4
 Fertig, wenn: Prüfliste und Test-Gerüst im Pull Request, CI grün, Bericht hier angehängt.
 Modell: Sonnet 5.5 für die Prüfliste, Opus 5.5 für das Test-Gerüst
+
+## A-2026-12-05-6 | GainPlate | offen
+Weg B, Paket **P10 Suchen-Blatt**, Aufgabenliste wie oben (dort „| Z2“). Stand 5.12. früh: Stufe 1 (P0–P8, P11–P14) ist
+auf `claude/project-thread-rszyxa` grün (0728af13), Zugang 1 hat P11–P14 nachts übernommen; für Zugang 2 bleiben P9, P10, P15.
+Aufgabe: Blatt „Suchen“ der neuen Oberfläche (nur hinter `-newSurface YES`): Suchfeld, Bereiche „Gespeichert“
+(Lesezeichen), „Zuletzt“ und „Text beschreiben → KI“; ersetzt Favoriten, Meine Gerichte, Bibliothek und Verwalten in der
+neuen Oberfläche. Treffer eintragen über denselben Weg wie P3 (`Booking.commit`). Die Suchlogik aus P9 einbinden, sobald
+sie gemergt ist; bis dahin über die vorhandene Suche. Texte DE/EN, Tests ohne Oberfläche für Reihenfolge und Leer-Zustände.
+Arbeitskopie: `claude/zugang2-gainplate-p10` von `claude/project-thread-rszyxa`; Pull Request nach
+`claude/project-thread-rszyxa`. Belegung: „P10 belegt Z2“ in `an-ersten-zugang.md`. Vorhandene Dateien der neuen
+Oberfläche nur so weit ändern, wie das Öffnen des Blatts es braucht, und das im Bericht nennen.
+Reihenfolge: nach A-2026-12-05-3 (P9), vor A-2026-12-05-4 (P15)
+Fertig, wenn: Blatt, Texte und Tests im Pull Request, CI grün, Bericht hier angehängt.
+Modell: Opus 5.5 (Bauen)
 
 ## A-2026-12-05-5 | Wiederwert | offen (nur bei Leerlauf, GainPlate-Pakete A-…-3 und -4 gehen vor)
 Vorarbeit für Wiederwert nach der neuen Leitbild-Methode (Inhaber 4.12. abends: je App EIN Leitbild, Bildschirm-Inventar,
