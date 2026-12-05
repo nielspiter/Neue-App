@@ -145,7 +145,7 @@ Reihenfolge: 2
 Fertig, wenn: Datei im Pull Request, Bericht hier angehängt.
 Modell: Opus 5.5 (Abwägung), Recherche-Helfer Sonnet 5.5
 
-## A-2026-12-05-5 | Wiederwert | offen (Reihenfolge 3, nach A-7 und A-8)
+## A-2026-12-05-5 | Wiederwert | in Arbeit (Zugang 2, 2026-12-05)
 Vorarbeit für Wiederwert nach der neuen Leitbild-Methode (Inhaber 4.12. abends: je App EIN Leitbild, Bildschirm-Inventar,
 Bauplan „jetzt / später / nie“). **Keine Oberfläche und keinen Code für Wiederwert bauen**, bis der Inhaber die nahe
 GainPlate-Fassung freigegeben hat (etwa 8.12.).
