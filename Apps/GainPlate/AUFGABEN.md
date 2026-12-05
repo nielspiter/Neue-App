@@ -174,4 +174,5 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D90 Fest geschriebenes „kg“ an drei Stellen (Plan-Ziel, Trend-Kopf in Einsichten und Detail) auf die gewählte Einheit umgestellt; Gramm bei Lebensmitteln bleiben
 - [x] D91 Plan-Weg und Jahresrückblick: Gewichtsachse und Tempo-Satz in der gewählten Einheit
 - [x] D92 Plan-Seite (PlanScreen Zeile 179) und Wochen-Hinweis „weekly.loss.d“: Tempo in der gewählten Einheit wie D91
-- [ ] D93 Restliche Texte mit „kg“ im Wortlaut prüfen (grep „%@ kg“, „%d kg“ in Localizable), Liste und Umstellung auf die gewählte Einheit
+- [x] D93 Geprüft: T() rechnet „N kg“ im fertigen Text schon selbst um (Units.localize, L10n.swift); keine Änderung nötig. D90–D92 bleiben richtig, weil sie nur Stellen ohne T() oder mit fertiger Einheit betreffen
+- [ ] D94 Test: Units.localize lässt Texte mit „lb“ unverändert und rechnet „0,3 kg/Woche“ um (Schutz gegen doppelte Umrechnung)
