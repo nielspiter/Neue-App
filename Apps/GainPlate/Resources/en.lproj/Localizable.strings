@@ -4551,3 +4551,4 @@
 "ns.search.createNamed" = "Add as your own food";
 "ns.today.mealRemoved" = "Meal deleted";
 "ns.today.exerciseRemoved" = "Workout deleted";
+"ns.weight.removed" = "Weigh-in deleted";

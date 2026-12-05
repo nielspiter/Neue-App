@@ -11,15 +11,27 @@ struct WeightLogView: View {
 
     @State private var editing: WeightEntry?
     @State private var adding = false
+    /// D111: gelöschte Wiegungen bleiben auf der neuen Oberfläche 5 Sekunden zurückholbar.
+    @State private var pendingRemoval: [WeightEntry] = []
+    private var shown: [WeightEntry] { weights.filter { w in !pendingRemoval.contains { $0 === w } } }
 
     var body: some View {
         List {
-            if weights.isEmpty {
+            if !pendingRemoval.isEmpty {
+                HStack {
+                    Text(T("ns.weight.removed"))
+                    Spacer(minLength: 8)
+                    Button(T("ns.saved.undo")) { withAnimation { pendingRemoval = [] } }
+                        .font(.subheadline.weight(.semibold))
+                        .buttonStyle(.borderless)
+                }
+            }
+            if shown.isEmpty {
                 Text(T("weight.list.empty"))
                     .foregroundStyle(.secondary)
             } else {
                 Section {
-                    ForEach(Array(weights.enumerated()), id: \.element.persistentModelID) { index, entry in
+                    ForEach(Array(shown.enumerated()), id: \.element.persistentModelID) { index, entry in
                         Button {
                             editing = entry
                         } label: {
@@ -40,7 +52,7 @@ struct WeightLogView: View {
                                     Text(Units.massText(entry.kg))
                                         .monospacedDigit()
                                         .foregroundStyle(.secondary)
-                                    if NewSurface.isOn, let delta = WeightLogLogic.delta(at: index, in: weights.map(\.kg)) {
+                                    if NewSurface.isOn, let delta = WeightLogLogic.delta(at: index, in: shown.map(\.kg)) {
                                         Text(Units.massText(delta, signed: true))
                                             .font(.caption)
                                             .monospacedDigit()
@@ -57,7 +69,12 @@ struct WeightLogView: View {
                         .accessibilityHint(T("weight.edit"))
                     }
                     .onDelete { offsets in
-                        EntryService(context: context).removeAllAndSave(offsets.map { weights[$0] })
+                        let removed: [WeightEntry] = offsets.map { shown[$0] }
+                        if NewSurface.isOn {
+                            removeLater(removed)
+                        } else {
+                            EntryService(context: context).removeAllAndSave(removed)
+                        }
                     }
                 } footer: {
                     Text(T("weight.list.footer"))
@@ -82,6 +99,23 @@ struct WeightLogView: View {
         .sheet(isPresented: $adding) {
             WeightEntrySheet(initial: weights.first?.kg ?? 70)
         }
+        .onDisappear { commitRemoval() }
+    }
+
+    private func removeLater(_ removed: [WeightEntry]) {
+        commitRemoval()
+        withAnimation { pendingRemoval = removed }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(5))
+            if let first = removed.first, pendingRemoval.contains(where: { $0 === first }) { commitRemoval() }
+        }
+    }
+
+    private func commitRemoval() {
+        guard !pendingRemoval.isEmpty else { return }
+        let removed: [WeightEntry] = pendingRemoval
+        pendingRemoval = []
+        EntryService(context: context).removeAllAndSave(removed)
     }
 }
 

@@ -192,4 +192,5 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D108 Heute: nach Löschen einer Mahlzeit 5 Sekunden „Rückgängig“ (wie D79 in der Suche)
 - [ ] D109 Eigene Lebensmittel: Liste mit Suchfeld ab 10 Einträgen
 - [x] D110 Heute: Training löschen ebenfalls mit 5 Sekunden „Rückgängig“
-- [ ] D111 Gewicht-Verlauf: Eintrag löschen mit 5 Sekunden „Rückgängig“
+- [x] D111 Gewicht-Verlauf: Eintrag löschen mit 5 Sekunden „Rückgängig“
+- [ ] D112 Eigene Gerichte: Gericht löschen mit 5 Sekunden „Rückgängig“
