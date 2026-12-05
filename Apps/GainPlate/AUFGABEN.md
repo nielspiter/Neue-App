@@ -160,4 +160,4 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D76 Gewicht-Blatt: nach dem Speichern kurze Bestätigung im gleichen Stil wie D74 (ohne Zahl im Schutzfall)
 - [x] D77 Gewichtsverlauf, Erinnerungen, Export-Seite: surfaceFormBackground auf der neuen Oberfläche (nur Aussehen)
 - [x] D78 Plus-Blatt (Leitbild Nr. 49): Zeile „Gespeichert“ öffnet die Suche direkt im Reiter Gespeichert
-- [ ] D79 Suche-Reiter „Gespeichert“: Wischen zum Entfernen eines Lesezeichens mit „Rückgängig“ (eigene Gestaltung)
+- [x] D79 (5.12.: kein Wischen in der Kartenliste, stattdessen Entfernen mit „Rückgängig“ 5 s) Suche-Reiter „Gespeichert“: Wischen zum Entfernen eines Lesezeichens mit „Rückgängig“ (eigene Gestaltung)

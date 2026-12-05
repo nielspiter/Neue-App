@@ -4530,3 +4530,5 @@
 "ns.weight.saved" = "Gewicht eingetragen";
 "np45.choice.saved" = "Gespeichert";
 "np45.choice.saved.d" = "Gemerkte Mahlzeiten und Lebensmittel";
+"ns.saved.removed" = "Aus „Gespeichert“ entfernt";
+"ns.saved.undo" = "Rückgängig";

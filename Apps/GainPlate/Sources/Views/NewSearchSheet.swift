@@ -12,6 +12,8 @@ struct NewSearchSheet: View {
     /// D78: Start-Reiter (Plus-Blatt „Gespeichert“).
     var initialTab: NewSearchTab = .all
     @State private var appliedInitialTab = false
+    /// D79: eben entferntes Lesezeichen; erst nach einigen Sekunden oder beim Schließen wirklich gelöscht („Rückgängig“).
+    @State private var pendingRemoval: FavoriteMeal?
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -55,7 +57,7 @@ struct NewSearchSheet: View {
     }
 
     private var savedFavorites: [FavoriteMeal] {
-        NewSearchLogic.limitedSaved(FavoriteOrder.sorted(favorites))
+        NewSearchLogic.limitedSaved(FavoriteOrder.sorted(favorites).filter { $0 !== pendingRemoval })
     }
 
     private var matchingOwnFoods: [OwnFood] {
@@ -88,6 +90,7 @@ struct NewSearchSheet: View {
         NavigationStack {
             ZStack {
                 style.background.color.ignoresSafeArea()
+                    .onDisappear { commitRemoval() }
                     .onAppear {
                         guard !appliedInitialTab else { return }
                         appliedInitialTab = true
@@ -193,6 +196,7 @@ struct NewSearchSheet: View {
         let recent: [Meal] = recentMeals
         let sections: [NewSearchLogic.Section] = NewSearchLogic.idleSections(
             savedCount: saved.count, recentCount: recent.count, describeOffered: true)
+        if pendingRemoval != nil { undoRow }
         ForEach(sections, id: \.self) { section in
             switch section {
             case .saved: savedCard(saved)
@@ -262,7 +266,8 @@ struct NewSearchSheet: View {
 
     @ViewBuilder
     private var savedContent: some View {
-        let all: [FavoriteMeal] = FavoriteOrder.sorted(favorites)
+        let all: [FavoriteMeal] = FavoriteOrder.sorted(favorites).filter { $0 !== pendingRemoval }
+        if pendingRemoval != nil { undoRow }
         if all.isEmpty {
             // D62 (Leitbild Nr. 56): leerer Zustand mit Symbol, damit klar ist, wo man speichert.
             VStack(spacing: style.spacing.s) {
@@ -293,11 +298,41 @@ struct NewSearchSheet: View {
                             detail: "\(favorite.kcalText) · \(favorite.proteinCompact) \(T("macro.proteinShort"))",
                             isSaved: true,
                             onTap: { portion = FavoriteTap.portion(for: favorite, date: BookingDraft().date) },
-                            onBookmark: { EntryService(context: context).removeAndSave(favorite) })
+                            onBookmark: { removeLater(favorite) })
                 }
             }
             .surfaceCard()
         }
+    }
+
+    /// D79: Zeile „Entfernt · Rückgängig“ über der Liste, solange das Löschen noch aussteht.
+    private var undoRow: some View {
+        HStack {
+            Text(T("ns.saved.removed"))
+                .font(.subheadline)
+                .foregroundColor(style.primaryText.color)
+            Spacer(minLength: style.spacing.s)
+            Button(T("ns.saved.undo")) {
+                withAnimation { pendingRemoval = nil }
+            }
+            .font(.subheadline.weight(.semibold))
+        }
+        .surfaceCard()
+    }
+
+    private func removeLater(_ favorite: FavoriteMeal) {
+        commitRemoval()
+        withAnimation { pendingRemoval = favorite }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(5))
+            if pendingRemoval === favorite { commitRemoval() }
+        }
+    }
+
+    private func commitRemoval() {
+        guard let favorite = pendingRemoval else { return }
+        pendingRemoval = nil
+        EntryService(context: context).removeAndSave(favorite)
     }
 
     private func recentCard(_ recent: [Meal]) -> some View {
