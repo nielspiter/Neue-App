@@ -131,3 +131,8 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [ ] D47 Fragebogen-Seite „Verbrannte Kalorien zum Tagesziel?“ (Leitbild Nr. 23) vorbereiten, aber aus, bis Niels Frage 7 beantwortet
 - [x] D48 (5.12.: Vorschau-Kachel über der Erinnerungsfrage nach dem ersten Foto, neue Oberfläche) Mitteilungen: eigene kurze Vorschau-Karte („So sieht eine Erinnerung aus“) vor der iPhone-Abfrage (Leitbild Nr. 25), nur wo die App heute schon fragt
 - [x] D49 (5.12.: Selbstprüfung gemacht, Typangabe bei FoodGroup ergänzt; bleibt Regel vor jedem Push) Selbstprüfung ohne Mac: alle heute neuen Swift-Stellen gegen typische Kompilierfehler lesen (Optional-Bindungen, fehlende Importe, ViewBuilder-let), vor jedem Push
+- [ ] D50 Fortschritt: Gewichtsveränderungen als Liste 3 / 7 / 14 / 30 / 90 Tage / gesamt am Trend (Leitbild Nr. 77), nicht im Schutzfall, Test
+- [ ] D51 Fortschritt: Zeile „Nächstes Wiegen in N Tagen“ nach dem Wiege-Rhythmus der Erinnerungen (Leitbild Nr. 75), nicht im Schutzfall
+- [ ] D52 Training: Weg „kcal selbst eintragen“ neben dem Richtwert (Leitbild Nr. 51/53), mit Obergrenze wie Stufe-2-Punkt 10, Ziel bleibt unverändert
+- [ ] D53 Mengen-Blatt: Anzahl Portionen mit ½-Schritten, wenn eine Portion bekannt ist (Leitbild Nr. 62), Gramm bleibt daneben
+- [ ] D54 Kurzanleitung beim ersten Foto (3 kurze Seiten, eigene Texte und SF-Symbole, „Verstanden“), danach nie wieder (Leitbild Nr. 68)
