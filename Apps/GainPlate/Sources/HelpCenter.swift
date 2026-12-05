@@ -57,8 +57,8 @@ enum HelpCenter {
             case .weekly: return T("help3.weekly.body")
             case .expenditure: return T("help3.expenditure.body")
             case .protection: return T("help3.protection.body")
-            case .data: return T("help3.data.body")
-            case .subscription: return T("help3.subscription.body")
+            case .data: return NewSurface.isOn ? T("ns.help3.data.body") : T("help3.data.body")
+            case .subscription: return NewSurface.isOn ? T("ns.help3.subscription.body") : T("help3.subscription.body")
             case .shortcuts: return T("help3.shortcuts.body")
             default: return P8Help.body(self)
             }
