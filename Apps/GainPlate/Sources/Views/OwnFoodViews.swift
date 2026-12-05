@@ -140,7 +140,12 @@ extension AmountSheet {
     /// Mengen-Auswahl für ein Gericht in Gramm des fertigen Gerichts.
     static func dish(_ dish: OwnDish, confirmTitle: String = T("quick.add"), onAdd: @escaping (Double) -> Void) -> AmountSheet {
         let portion = dish.portionGrams.rounded()
-        var presets = [AmountPreset(label: T("lib7.dish.onePortion", portion.whole), amount: portion)]
+        var presets: [AmountPreset] = []
+        // D102: halbe Portion auf der neuen Oberfläche, wie bei eigenen Lebensmitteln (D100).
+        if NewSurface.isOn && portion >= 20 {
+            presets.append(AmountPreset(label: T("ns.portion.half"), amount: (portion / 2).rounded()))
+        }
+        presets.append(AmountPreset(label: T("lib7.dish.onePortion", portion.whole), amount: portion))
         if dish.portions > 1 {
             presets.append(AmountPreset(label: T("lib7.dish.whole", dish.totalGrams.whole), amount: dish.totalGrams.rounded()))
         }
