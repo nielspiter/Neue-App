@@ -11,3 +11,17 @@ von `claude/project-thread-rszyxa` jederzeit zurückholbar (`git checkout <Stand
 
 Regel für den Nachbau: Wird ein eigenes Element durch das Cal-AI-Vorbild ersetzt, steht es hier mit Datei und Stand,
 und es bleibt hinter einem Schalter oder in der alten Fassung erreichbar.
+
+## Änderungen der nahen Fassung 5.12. (D103–D161, nur hinter dem Schalter „Neue Oberfläche“)
+
+Alle folgenden Änderungen greifen nur bei `NewSurface.isOn`; die alte Oberfläche (Fassung 1) zeigt weiter das Bisherige.
+Nichts wurde gelöscht.
+
+| Bereich | Was neu ist | Aufgaben |
+|---|---|---|
+| Löschen | 5 Sekunden „Rückgängig“ bei Mahlzeit, Training, Wiegung, eigenem Lebensmittel und Gericht | D108, D110–D112, D142 |
+| Bedienbarkeit | Wochenleiste 44 pt mit Vorlesetext; Wischkarten wachsen mit der Schrift; Makro-Kacheln bei größter Schrift untereinander; Schnellwahl-Knöpfe 44 pt mit „ausgewählt“ | D103–D105, D113, D145, D146, D158 |
+| Farben | Hauptknöpfe schwarz statt Kern-Orange (Bezahlseite ausgenommen bis 12.12.); Grautexte mit besserem Kontrast; Blätter ohne orangen Akzent | D117–D119, D122–D127, D159 |
+| Suche | Leerer Treffer bietet „Eigenes Lebensmittel anlegen“ mit Suchwort | D106 |
+| Hilfe | Artikel Wochenleiste und Rückgängig; Karte „So hängt GainPlate zusammen“ nennt Heute, Foto, Fortschritt, Profil | D142–D144, D160 |
+| Fotoliste | Private Bilder n20–n31 (Wiegungen, Lebensmittel, Erinnerungen, Health, Einstellungen, Hilfe, Detail, Portion, Gewicht, Training, dunkel) | D128–D140, D161 |
