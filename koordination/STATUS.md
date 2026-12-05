@@ -7,7 +7,7 @@ Abmachungen in `docs/UEBERGABE.md`, `docs/BAUHANDBUCH.md` Teil E und `docs/absti
 | Zugang | Zurücksetzen laut Niels | geprüft | Verbrauch ablesbar? |
 | --- | --- | --- | --- |
 | 1 | Mittwoch 11:00 | bestätigt 5.12. (Sitzungsdaten: nächster Reset 9.12. 11:00 Wien) | nein, nur Niels unter Nutzung |
-| 2 | Samstag 09:00 | Zugang 2 prüft selbst (get_session ohne Angabe → rate_limit_info.resetsAt) | nein, nur Niels |
+| 2 | Samstag 09:00 | Zugang 2, 5.12. 22:30 UTC: Sitzungsdaten zeigen nur die 5-Stunden-Grenze (rate_limit_info.rateLimitType five_hour, Status „allowed“), keinen Wochen-Reset; Samstag 09:00 Wien bleibt Angabe von Niels, nicht selbst bestätigt | nein, nur Niels |
 
 Lage 5.12.: Zugang 1 fast verbraucht → bis Mi 11:00 nur Zugang-1-Eigenes (Zusammenführen, Kern, gemeinsame Dateien,
 CI-Fehler, Steuerung); alles andere an Zugang 2.

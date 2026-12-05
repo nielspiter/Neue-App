@@ -29,3 +29,13 @@ selbst in der Claude-App unter den geplanten Aufgaben anlegen (Ziel: diese Sitzu
 nächsten offenen Auftrag aus docs/abstimmung/auftraege.md abarbeiten“). Empfehlung: ja, die Runde in der
 Hauptsitzung; Nachteil: der Verlauf dieser Sitzung wird lang (wird automatisch gekürzt).
 Was sich dadurch ändert: Bis das geklärt ist, arbeitet Zugang 2 nur, wenn der Inhaber ihn anstößt.
+
+## 2026-12-05 | alle Apps | Befund: Dauerbetrieb Zugang 2 eingerichtet (2026-12-05 22:27 UTC, auf Anweisung des Inhabers)
+- Stündliche geplante Aufgabe in der Hauptsitzung von Zugang 2 (feuert jeweils um :25 UTC, an diese Sitzung gebunden).
+- Wecker: send_later 2 Min am Anfang jeder Runde. Die alte 4-Stunden-Aufgabe ist abgeschaltet (frische Sitzungen durften nicht hochladen).
+- Puls: `claude/puls-z2`, höchstens alle 5 Min, Commit „Puls z2 [skip ci]“.
+- Offen: Weckruf-PR 7 lässt sich nicht abonnieren (subscribe_pr_activity: „Could not subscribe to this PR“, zweimal). Wecker und stündliche Aufgabe tragen den Betrieb trotzdem.
+- Offen: Ein „Projekt-Gedächtnis“ gibt es in dieser Sitzung nicht; die feste Arbeitsanweisung ist `koordination/SOLL.md` im Repo und wird zu Beginn jeder Runde gelesen.
+- Offen: Wochen-Reset von Konto 2 ist aus den Sitzungsdaten nicht ablesbar (nur 5-Stunden-Grenze), siehe STATUS.md.
+- Neue Arbeitsumgebung „Neue-App“ für Zugang 2: erlaubt zusätzlich Open Food Facts und apps.apple.com/itunes.apple.com (für Prüfsätze und Konkurrenz-Vergleiche).
+Was sich dadurch ändert: Zugang 2 arbeitet ohne Anstoß weiter, solange Pakete in `koordination/aufgaben/offen/` liegen.

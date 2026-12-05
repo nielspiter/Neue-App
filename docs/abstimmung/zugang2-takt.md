@@ -17,3 +17,4 @@ Zeit UTC | Auftrag | Modell | geliefert | Grund, falls nein
 2026-12-05 22:26 | A-2026-12-05-9 | Opus 5.5 | ja | 
 2026-12-05 22:26 | A-2026-12-05-10 | Opus 5.5 | ja | 
 2026-12-05 22:27 | A-2026-12-05-16 | Opus 5.5 | ja | 
+2026-12-05 22:27 | Dauerbetrieb eingerichtet | Opus 5.5 | ja | stündliche Aufgabe an diese Sitzung (:25), Wecker 2 Min, Puls claude/puls-z2; Weckruf-PR 7 abonnieren abgelehnt (siehe an-ersten-zugang.md)
