@@ -156,4 +156,4 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [ ] D72 Fortschritt: Energie-Karte (D68) im Fotolauf prüfen und Wochen-Umschalter-Abstand angleichen
 - [x] D73 (5.12.: Health und Hilfe angeglichen; Meine Angaben hatte es schon; Mengen-Blatt bleibt Blatt) Formular-Seiten der alten Oberfläche (Health-Einstellungen, Hilfe, Mengen-Blatt, Meine Angaben) mit surfaceFormBackground angleichen (nur Aussehen)
 - [ ] D74 Training-Ergebnis (Leitbild Nr. 53): nach „Speichern“ kurze Bestätigung mit Ring-Symbol und kcal-Richtwert, kcal dort änderbar (eigene Gestaltung, Schutzregeln)
-- [ ] D75 Lebensmittel-Detail (Leitbild Nr. 61): im Mengen-Blatt auf der neuen Oberfläche Ballaststoffe, Zucker, Salz zeigen, wenn bekannt (nur Anzeige)
+- [x] D75 (5.12.: Ballaststoffe, Zucker, Salz waren schon da; neu: großer Kopf mit Plakette im Mengen-Blatt der Datenbank, alte Kacheln aus) Lebensmittel-Detail (Leitbild Nr. 61): im Mengen-Blatt auf der neuen Oberfläche Ballaststoffe, Zucker, Salz zeigen, wenn bekannt (nur Anzeige)
