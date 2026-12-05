@@ -7,7 +7,7 @@
 | Eingaben | `GermanFoodSearch` auf `rszyxa`; Prüfsatz `Apps/GainPlate/docs/suche-pruefsatz.json`. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | Zugang 2 (Bearbeitung Sonnet-Helfer, Prüfung Opus), seit 5.12.2026 23:20 UTC |
-| Ergebnis | |
+| Bearbeiter und Prüfer | geliefert, wartet auf Prüfung und Zusammenführen durch Zugang 1. Zugang 2 (Bearbeitung Sonnet-Helfer, Prüfung Opus), seit 5.12.2026 23:20 UTC |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/23, CI grün. 387 Einträge (nur Namen und Synonyme) in Resources/grundlebensmittel.json, Lader Grundlebensmittel.laden(), Test: lädt, ≥ 250, keine Doppelten (Groß/Klein, Umlaute, ß), deckt alle 28 „grund“-Begriffe des Prüfsatzes ab. Quelle: eigene Auswahl nach Warengruppen, abgeglichen mit dem Prüfsatz. Von Opus gegengelesen. Damit ist GP-0002 freigegeben. |
 
 Angelegt von Zugang 1 am 5.12.2026 23:20 UTC. Eigener Zweig `claude/zugang2-gp-0008`, Pull Request in den genannten Zweig; Zusammenführen macht Zugang 1.
