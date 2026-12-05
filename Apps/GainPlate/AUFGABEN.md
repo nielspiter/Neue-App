@@ -195,14 +195,14 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D111 Gewicht-Verlauf: Eintrag löschen mit 5 Sekunden „Rückgängig“
 - [x] D112 Eigene Gerichte: Gericht löschen mit 5 Sekunden „Rückgängig“
 - [x] D113 Heute bei größter Schrift: Wischkarten abgeschnitten („ca. 1.60…“, Fotolauf D98 n18) → Höhe wächst mit Schrift, Obergrenze Bedienungshilfen 1
-- [ ] D114 Fotolauf nach D113 wiederholen: n18 ohne abgeschnittene Texte prüfen
+- [x] D114 Fotolauf nach D113 wiederholen: n18 ohne abgeschnittene Texte prüfen
 - [x] D115 Eintragen-Blatt: Reihenfolge der Kacheln wie Leitbild prüfen (Foto, Strichcode, Suchen, Gespeichert, Training, Gewicht) und VoiceOver-Reihenfolge (Fotolauf n12: Reihenfolge stimmt)
 - [x] D116 Profil: Zeile „Hilfe“ steht im Fotolauf mal oben, mal nicht (n16 vs n17) – Reihenfolge vereinheitlichen (bewusst: im Schutz-Zustand steht Hilfe oben, Essstörungs-Hilfe)
 - [x] D117 Foto-Ergebnis: Knopf „Ins Tagebuch eintragen“ war orange (Kern-Stil), auf neuer Oberfläche jetzt schwarz wie alle Hauptknöpfe (Fotolauf n08)
 - [x] D118 Weitere Kern-Knöpfe (.buttonStyle(.primary)) in GainPlate-Ansichten auf der neuen Oberfläche suchen und auf surfacePrimaryButton umstellen (Bezahlseite bewusst ausgenommen bis 12.12.)
 - [x] D119 Foto-Ergebnis: grauer Hilfetext unter „ca. 750 kcal“ sehr klein und blass; Lesbarkeit (Kontrast mind. 4,5:1) prüfen
 - [ ] D120 Nach 12.12.: Bezahlseite (PremiumViews) Knöpfe auf surfacePrimaryButton umstellen | Z2
-- [ ] D121 Fotolauf D114 auswerten: schwarze Hauptknöpfe überall, Foto-Ergebnis, größte Schrift
+- [x] D121 Fotolauf D114 auswerten: schwarze Hauptknöpfe überall, Foto-Ergebnis, größte Schrift (Fotolauf 42ef4b22 ausgewertet)
 - [x] D122 Übrige `.foregroundStyle(.secondary)` in neuen-Oberflächen-Ansichten (Suche, Portionen, Detail) auf style.secondaryText prüfen (Kontrast) (neue Ansichten nutzen schon style; Erinnerungs-Vorschau angepasst)
 - [x] D123 Mahlzeit-Detail (DiaryView/MealDetailView) auf neuer Oberfläche: Grautexte auf style.secondaryText (Kontrast)
 - [x] D124 Portionsblatt (FoodLookupSection) auf neuer Oberfläche: Grautexte auf style.secondaryText
@@ -212,7 +212,7 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D128 Fotolauf: Bild „Alle Wiegungen“ (Gewicht-Verlauf) in die private Fotoliste aufnehmen, falls es fehlt (nur GainPlate-Dateien)
 - [x] D129 Fotoliste: „Eigene Lebensmittel“ auf der neuen Oberfläche (Suche, Reiter Lebensmittel) als privates Bild
 - [x] D130 Fotoliste: Erinnerungen-Seite auf der neuen Oberfläche als privates Bild (Vorschau-Karte D89 prüfen)
-- [ ] D131 Fotolauf D114 (mit n20–n22) auswerten: Wiegungen-Liste, Reiter Lebensmittel, Erinnerungen-Vorschau
+- [x] D131 Fotolauf D114 (mit n20–n22) auswerten: Wiegungen-Liste, Reiter Lebensmittel, Erinnerungen-Vorschau (Fotolauf 42ef4b22 ausgewertet)
 - [x] D132 Fotoliste: Apple-Health-Seite neue Oberfläche (-adPage health) als privates Bild
 - [x] D133 Fotoliste: Einstellungen-Seite (Einheiten-Vorschau D85) auf neuer Oberfläche als privates Bild
 - [x] D134 Fotoliste: Hilfe-Center neue Oberfläche (-showHelpCenter) als privates Bild
@@ -222,15 +222,15 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D138 Fotoliste: Training-eintragen-Blatt (neue Oberfläche) als privates Bild
 - [x] D139 Fotoliste: Fortschritt in dunkler Darstellung als privates Bild
 - [x] D140 Fotoliste: Profil in dunkler Darstellung als privates Bild
-- [ ] D141 Fotolauf D114 (n20–n30) Seite für Seite auswerten und Funde als neue D-Aufgaben eintragen
+- [x] D141 Fotolauf D114 (n20–n30) Seite für Seite auswerten und Funde als neue D-Aufgaben eintragen (Fotolauf 42ef4b22 ausgewertet)
 - [x] D142 Hilfe-Artikel zur neuen Oberfläche: „Rückgängig nach Löschen“ (5 Sekunden) kurz erklären (DE+EN)
 - [x] D143 Hilfe: Artikel „Wochenleiste“ (Ring = Ziel erreicht, Punkt = Einträge) für die neue Oberfläche
 - [x] D144 Hilfe: Artikel-Suche findet „Rückgängig“, „Wochenleiste“, „Lesezeichen“ (Suchwörter prüfen, nur GainPlate-Hilfe) (Suche liest den Artikeltext, der die Wörter auf der neuen Oberfläche enthält)
 - [x] D145 Portionsblatt: Schnellwahl-Knöpfe (½, 1, 2 Portionen) mindestens 44 pt hoch und mit Vorlesetext
 - [x] D146 Mengen-Blatt eigener Lebensmittel (AmountSheet): Schnellwahl-Knöpfe 44 pt und „ausgewählt“ für VoiceOver
-- [ ] D147 Fotolauf: Bild n31 Portionsblatt prüfen (gewählter Knopf dunkel, Kopf mit Delta)
+- [x] D147 Fotolauf: Bild n31 Portionsblatt prüfen (gewählter Knopf dunkel, Kopf mit Delta) (Fotolauf 42ef4b22 ausgewertet)
 - [x] D148 Foto-Ergebnis: Knöpfe „Alles / Etwa die Hälfte / Menge ändern“ auf neuer Oberfläche: gewählt dunkel (wie D145), 44 pt (schon erfüllt: 44 pt, gewählt dunkel über gpChoice, Fotolauf n08)
-- [ ] D149 Fotolauf n29: Training-Blatt prüfen (Ring nach Speichern D74, Knopf schwarz)
+- [x] D149 Fotolauf n29: Training-Blatt prüfen (Ring nach Speichern D74, Knopf schwarz) (Fotolauf 42ef4b22 ausgewertet)
 - [ ] D150 UI-Rundgang (Schema GainPlateUITests) einmal über screenshots.yml-ähnlichen Weg oder Mac laufen lassen; bis dahin nur vorbereitet | Z2
 - [ ] D151 Tests: NewSearchTab-Werte (all, dishes, foods, saved) und WeightLogLogic.delta mit ausgeblendeten Einträgen (Rückgängig D111) | Z2
 - [ ] D152 Tests: ReminderTimes.nextMeal um Mitternacht und nach dem Abendessen (nächster Tag) | Z2
@@ -239,3 +239,9 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [ ] D155 Stufe-2-Vorschlagsliste (nur Liste, kein Bau): Rückgängig-Leiste, Kontrast-Grau, Schnellwahl-Knöpfe als Vorschläge mit Begründung | Z2
 - [ ] D156 Neue Oberfläche bei größter Schrift: feste Breiten/Höhen in New*-Ansichten suchen und mit ScaledMetric oder Obergrenze lösen (wie D113) | Z2
 - [ ] D157 Heute: Makro-Kacheln mit einem Vorlesetext je Kachel („Eiweiß, 98 von 119 Gramm“) prüfen und ergänzen | Z2
+- [x] D114 Fotolauf nach D113 (42ef4b22, n01–n31): größte Schrift Kalorienkarte jetzt ganz lesbar; Funde D158–D161
+- [x] D121 schwarze Hauptknöpfe (n08 Ergebnis, n27, n29) bestätigt
+- [x] D161 Portionsblatt-Bild (n31) öffnete nicht: zweites Blatt zu früh; jetzt 1 s nach dem Suchblatt
+- [ ] D158 Heute bei größter Schrift: Makro-Kacheln abgeschnitten („98 von…“, n18): bei Bedienungshilfen-Größen untereinander statt nebeneinander | Z2
+- [ ] D159 Neue Oberfläche: orange Kern-Akzent in Blättern (Schließen/Abbrechen, +/−, Lesezeichen, Hilfe-Themen; n20, n25, n26, n27) auf Oberflächen-Farbe (schwarz) umstellen, nur hinter dem Schalter | Z2
+- [ ] D160 Hilfe „So hängt GainPlate zusammen“ (n25) nennt Tagebuch und Plan, die es auf der neuen Oberfläche nicht gibt: eigene Fassung für Heute / Fortschritt / Profil (DE+EN) | Z2

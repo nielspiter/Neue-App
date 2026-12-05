@@ -102,7 +102,13 @@ struct NewSearchSheet: View {
                            let shotTab = NewSearchTab(rawValue: shot) { tab = shotTab }
                         // D136: nur Bildschirmfotos (`-shotNewPortion Banane`): Portionsblatt für ein Grundlebensmittel offen.
                         if let name = UserDefaults.standard.string(forKey: "shotNewPortion"),
-                           let hit = BasicFoods.search(name, limit: 1).first { selected = hit.product() }
+                           let hit = BasicFoods.search(name, limit: 1).first {
+                            // D161: erst nach dem Einblenden des Suchblatts, sonst verwirft SwiftUI das zweite Blatt.
+                            Task { @MainActor in
+                                try? await Task.sleep(for: .seconds(1))
+                                selected = hit.product()
+                            }
+                        }
                     }
                 ScrollView {
                     VStack(alignment: .leading, spacing: style.spacing.m) {
