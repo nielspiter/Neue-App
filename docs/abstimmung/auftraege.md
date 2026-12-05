@@ -216,3 +216,23 @@ Arbeitskopie: Zweig `claude/zugang2-zutatenklar-leitbild` von `cznay1`, sonst fe
 Reihenfolge: 3
 Fertig, wenn: Datei im Pull Request, Bericht hier angehängt.
 Modell: Sonnet 5.5 (Recherche), Opus 5.5 (Auswahl Leitbild)
+
+## A-2026-12-05-12 | Habgut | offen
+Vorarbeit nach der Leitbild-Methode wie A-2026-12-05-5 (Habgut startet ca. 24.–29.12., nur Dokumente): EIN Leitbild
+(Marktführer für „Hausrat fotografieren, Inventar mit Wert für Versicherung“) mit Begründung, Bildschirm-Inventar aus
+öffentlichen Quellen, Vergleich mit `Apps/Habgut/` auf `hebc7k`, Bauplan „jetzt / später / nie“. Keine Oberfläche, kein Code.
+Arbeitskopie: Zweig `claude/zugang2-habgut-leitbild` von `cznay1`, sonst fester Zweig; Pull Request nach `cznay1`.
+Reihenfolge: 4
+Fertig, wenn: Datei im Pull Request, Bericht hier angehängt.
+Modell: Sonnet 5.5 (Recherche), Opus 5.5 (Auswahl Leitbild)
+
+## A-2026-12-05-13 | alle Apps | offen
+Widerspruchsprüfung der Regelwerke (nur lesen, Bericht als Datei): `docs/BAUHANDBUCH.md`, `docs/UEBERGABE.md`,
+`docs/ERSTER_TAG.md`, `docs/PORTFOLIO.md`, `docs/MESSLATTE.md`, `docs/SCHLEIFE.md`, `CLAUDE.md` auf `cznay1`. Gesucht:
+Stellen, die sich widersprechen oder überholt sind (Stand Beschlüsse 4./5.12.: Cal AI als einziges Leitbild, ein Zugang
+je App, Dauerbetrieb, Modell-Regel), offene Begriffe (z. B. „Monatsgrenzen“, `docs/soll` gegen `SOLL.md`). Je Fund:
+Datei und Zeile, Widerspruch, Vorschlag. Nichts an den Regelwerken selbst ändern (ein Schreiber: Zugang 1).
+Neue Datei `docs/abstimmung/widersprueche-2026-12-05.md` auf `cznay1`.
+Reihenfolge: 5
+Fertig, wenn: Datei hochgeladen, Bericht hier angehängt.
+Modell: Sonnet 5.5
