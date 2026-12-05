@@ -126,4 +126,6 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D42 (5.12.: Knopf „Werte jetzt anpassen“ öffnet die Tagesziel-Seite, nicht im Schutzfall) Fertiger Plan: Werte antippen zum Ändern (Leitbild Nr. 30), falls PlanRevealView in der App liegt; sonst Knopf „Ziele anpassen“ zur Tagesziel-Seite
 - [x] D43 (5.12.: Zeile „Sprache“ unter Profil → Einstellungen) Profil: Zeile „Sprache“ öffnet die iPhone-Einstellungen der App (Sprache je App, Leitbild Nr. 95), ohne eigene Sprachwahl
 - [x] D44 (5.12.: Karte unter Meine Angaben, speichert sofort) Meine Angaben: Ernährungsform und Wünsche aus D41 anzeigen und ändern können
-- [ ] D45 Vegetarisch/vegan aus D41 nutzen: in der Suche passende Grundlebensmittel zuerst (nur Reihenfolge, nichts ausblenden), Test
+- [x] D45 (5.12.: Grundlebensmittel passend zur Ernährungsform zuerst, nichts ausgeblendet) Vegetarisch/vegan aus D41 nutzen: in der Suche passende Grundlebensmittel zuerst (nur Reihenfolge, nichts ausblenden), Test
+- [ ] D46 Online-Treffer (Open Food Facts) ebenfalls nach Ernährungsform ordnen, über die Kennzeichen vegan/vegetarisch der Produkte (labels_tags), nur Reihenfolge
+- [ ] D47 Fragebogen-Seite „Verbrannte Kalorien zum Tagesziel?“ (Leitbild Nr. 23) vorbereiten, aber aus, bis Niels Frage 7 beantwortet

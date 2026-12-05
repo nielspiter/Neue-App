@@ -253,4 +253,16 @@ final class P2FoodDataTests: XCTestCase {
         XCTAssertNil(OwnFoodPhoto.draft(from: try analysis("", isFood: false)))
         XCTAssertNil(OwnFoodPhoto.draft(from: try analysis(#"{"name":"Leer","grams":0,"kcal":0,"protein_g":0,"carbs_g":0,"fat_g":0}"#)))
     }
+
+    /// D45: Ernährungsform ordnet nur, blendet nichts aus.
+    func testDietFitsGroups() {
+        XCTAssertTrue(BasicFoods.fits(.meat, diet: nil))
+        XCTAssertTrue(BasicFoods.fits(.meat, diet: "classic"))
+        XCTAssertFalse(BasicFoods.fits(.meat, diet: "pescetarian"))
+        XCTAssertTrue(BasicFoods.fits(.fish, diet: "pescetarian"))
+        XCTAssertFalse(BasicFoods.fits(.fish, diet: "vegetarian"))
+        XCTAssertTrue(BasicFoods.fits(.cheese, diet: "vegetarian"))
+        XCTAssertFalse(BasicFoods.fits(.egg, diet: "vegan"))
+        XCTAssertTrue(BasicFoods.fits(.legume, diet: "vegan"))
+    }
 }

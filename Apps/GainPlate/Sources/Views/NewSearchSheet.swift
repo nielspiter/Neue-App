@@ -63,7 +63,8 @@ struct NewSearchSheet: View {
     /// Grundlebensmittel ohne Netz (wie in der bisherigen Suche), nur wenn die Tabelle freigegeben ist.
     private var basicHits: [FoodProduct] {
         guard BasicFoods.isEnabled, NewSearchLogic.canSearchOnline(query) else { return [] }
-        return BasicFoods.search(NewSearchLogic.trimmed(query), limit: 10).map { $0.product() }
+        let hits: [BasicFood] = BasicFoods.search(NewSearchLogic.trimmed(query), limit: 10)
+        return BasicFoods.dietOrdered(hits, diet: OnboardingStore.load()[NewQuestionnaire.dietID]).map { $0.product() }
     }
 
     /// „Mehr Treffer zeigen“ (D21): erst 20, auf Tipp alle geladenen.
