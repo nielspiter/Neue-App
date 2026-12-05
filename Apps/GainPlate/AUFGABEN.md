@@ -102,3 +102,14 @@ P0-Stand: `Sources/NewSurface.swift`, ab Werk aus; Ansehen mit Startargument `-n
 - [x] D19 Suche umfangreich (Inhaber 5.12.): neue Open-Food-Facts-Suche (search.openfoodfacts.org, Land zuerst, alte Suche als Rückfall), USDA-Grundlebensmittel in TestFlight an, 10 statt 5 Grundtreffer
 - [ ] D20 BLS 4.0 (7.140 deutsche Lebensmittel und Gerichte) einspielen, sobald Niels Ja sagt (Fragebogen-Karte: Download über Chrome + Anfrage MRI); GermanFoodSearch ist fertig
 - [ ] D21 Suche: „Mehr laden“ (zweite Seite der Open-Food-Facts-Treffer) und Reiter wie im Vorbild (Alle / Meine Mahlzeiten / Meine Lebensmittel / Gespeichert) prüfen
+Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/abgleich-calai-5-12.md), Reihenfolge = Bauplan, eigenes Ersetztes kommt hinter einen Schalter (FASSUNGEN.md):
+- [ ] D22 Heute als Wisch-Karten (3 Seiten mit Punkten): Kalorien + Makros / Ballaststoffe, Zucker, Natrium / Schritte, Verbrannt, Wasser
+- [ ] D23 Umschalter „übrig / gegessen“ beim Antippen der Kalorienzahl
+- [ ] D24 Wasser-Blatt (Schnellknöpfe Glas, Flasche, große Flasche, Zahlfeld) auf der neuen Oberfläche
+- [ ] D25 Suche mit Reitern Alle / Meine Mahlzeiten / Meine Lebensmittel / Gespeichert; „Lebensmittel anlegen“ und „Mahlzeit erstellen“ (mit Strichcode-Bestandteil) direkt erreichbar
+- [ ] D26 Training erfassen (Art, Intensität, Dauer, Ergebnis) mit Eintrag in der Heute-Liste
+- [ ] D27 Foto-Ergebnis, Mahlzeit-Detail und Mengen-Blatt im Aufbau der neuen Oberfläche
+- [ ] D28 Fortschritt: Tageskalorien als Makro-Stapel mit Durchschnitt und Wochen-Umschalter, Wöchentliche Energie, BMI (im Schutzfall aus)
+- [ ] D29 Serie und Abzeichen-Blatt, Fortschrittsfotos auf der neuen Oberfläche (Schutzregeln bleiben)
+- [ ] D30 Tagesscore-Blatt mit Erklärseite (eigene Texte)
+- [ ] D31 Profil-Unterseiten (Einstellungen, Gewichtsverlauf, Ringfarben erklärt) und fehlende Fragebogen-Seiten
