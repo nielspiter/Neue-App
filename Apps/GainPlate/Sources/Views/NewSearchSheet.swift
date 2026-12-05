@@ -9,6 +9,9 @@ import PhotoCore
 struct NewSearchSheet: View {
     /// Nach dem Eintragen: auch das Blatt „Eintragen“ darunter schließen.
     var onFinished: () -> Void = {}
+    /// D78: Start-Reiter (Plus-Blatt „Gespeichert“).
+    var initialTab: NewSearchTab = .all
+    @State private var appliedInitialTab = false
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -85,6 +88,11 @@ struct NewSearchSheet: View {
         NavigationStack {
             ZStack {
                 style.background.color.ignoresSafeArea()
+                    .onAppear {
+                        guard !appliedInitialTab else { return }
+                        appliedInitialTab = true
+                        tab = initialTab
+                    }
                 ScrollView {
                     VStack(alignment: .leading, spacing: style.spacing.m) {
                         searchField

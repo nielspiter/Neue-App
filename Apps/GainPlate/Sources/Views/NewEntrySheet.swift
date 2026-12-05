@@ -11,6 +11,8 @@ struct NewEntrySheet: View {
     @State private var showBarcode = false
     /// Paket P10: „Suchen“ öffnet das eigene Suchen-Blatt (nur bei neuer Oberfläche), sonst wie bisher `QuickAddView`.
     @State private var showSearch = false
+    /// D78: Reiter, mit dem das Suchen-Blatt startet („Gespeichert“ aus der gleichnamigen Zeile).
+    @State private var searchTab: NewSearchTab = .all
 
     private var style: SurfaceStyle { SurfaceStyle.current }
 
@@ -25,7 +27,8 @@ struct NewEntrySheet: View {
                         Button {
                             if choice == .barcode {
                                 showBarcode = true
-                            } else if choice == .search && NewSurface.isOn {
+                            } else if (choice == .search || choice == .saved) && NewSurface.isOn {
+                                searchTab = choice == .saved ? .saved : .all
                                 showSearch = true
                             } else {
                                 onPick(choice)
@@ -47,7 +50,7 @@ struct NewEntrySheet: View {
             NewBarcodeFlowView(onFinished: { dismiss() })
         }
         .sheet(isPresented: $showSearch) {
-            NewSearchSheet(onFinished: { dismiss() })
+            NewSearchSheet(onFinished: { dismiss() }, initialTab: searchTab)
         }
         // Bildschirmfotos: Strichcode-Ablauf gleich offen (`-shotEntryChoice YES -shotBarcode YES`).
         .onAppear {

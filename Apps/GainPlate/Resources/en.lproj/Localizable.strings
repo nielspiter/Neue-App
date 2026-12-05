@@ -4528,3 +4528,5 @@
 "ns.training.savedLine" = "%@ · %d min";
 "ns.training.done" = "Done";
 "ns.weight.saved" = "Weight logged";
+"np45.choice.saved" = "Saved";
+"np45.choice.saved.d" = "Bookmarked meals and foods";

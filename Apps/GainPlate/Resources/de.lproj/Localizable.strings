@@ -4528,3 +4528,5 @@
 "ns.training.savedLine" = "%@ · %d Min.";
 "ns.training.done" = "Fertig";
 "ns.weight.saved" = "Gewicht eingetragen";
+"np45.choice.saved" = "Gespeichert";
+"np45.choice.saved.d" = "Gemerkte Mahlzeiten und Lebensmittel";

@@ -68,7 +68,7 @@ final class NewSurfaceP4P5Tests: XCTestCase {
     }
 
     func testEntryChoiceOrderAndMapping() {
-        XCTAssertEqual(NewEntryChoice.allCases, [.photo, .barcode, .search, .training, .weight])
+        XCTAssertEqual(NewEntryChoice.allCases, [.photo, .barcode, .search, .saved, .training, .weight])
         XCTAssertEqual(NewEntryChoice.photo.action, .scan)
         XCTAssertEqual(NewEntryChoice.barcode.action, .quickAdd(.barcode))
         XCTAssertEqual(NewEntryChoice.search.action, .quickAdd(.search))
@@ -81,6 +81,6 @@ final class NewSurfaceP4P5Tests: XCTestCase {
 
     func testEntryChoiceProtectionHidesTrainingAndWeight() {
         XCTAssertEqual(NewEntryChoice.visible(exerciseOffered: true, weightOffered: true), NewEntryChoice.allCases)
-        XCTAssertEqual(NewEntryChoice.visible(exerciseOffered: false, weightOffered: false), [.photo, .barcode, .search])
+        XCTAssertEqual(NewEntryChoice.visible(exerciseOffered: false, weightOffered: false), [.photo, .barcode, .search, .saved])
     }
 }
