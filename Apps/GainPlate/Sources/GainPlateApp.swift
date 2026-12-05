@@ -16,6 +16,7 @@ struct GainPlateApp: App {
         _planStore = State(initialValue: store)
         _core = State(initialValue: CoreServices(config: Recipe.config, paywall: Recipe.paywall(), demoResult: demo))
         ScreenshotSupport.seedOnboardingGoalIfRequested()
+        ScreenshotSupport.seedPendingIfRequested()
     }
 
     var body: some Scene {

@@ -26,6 +26,20 @@ enum ScreenshotSupport {
             defaults.removeObject(forKey: markerKey)
         }
     }
+    /// `-shotPending YES` (mit `-shotStage`): eine fertige, gesicherte Foto-Auswertung, die nach dem Start als Karte
+    /// auf „Heute“ steht (P4, Bild für den Prüfer). Ohne das Argument werden Bild-Sicherungen wieder entfernt.
+    static func seedPendingIfRequested() {
+        let defaults = UserDefaults.standard
+        guard defaults.string(forKey: "shotStage") != nil else { return }
+        PendingStore.standard.removeAll()
+        guard defaults.bool(forKey: "shotPending"),
+              let json = Bundle.main.url(forResource: "DemoMeal", withExtension: "json").flatMap({ try? Data(contentsOf: $0) }),
+              let output = try? JSONDecoder().decode(MealAnalysis.self, from: json),
+              let photo = Bundle.main.url(forResource: "demo-scan", withExtension: "jpg").flatMap({ try? Data(contentsOf: $0) })
+        else { return }
+        PendingStore.standard.save(id: UUID(), started: Date().addingTimeInterval(-120), output: output, jpegs: [photo])
+    }
+
     /// `-scrollTo meals`: „Heute“ gleich bei den Mahlzeiten nach Tageszeit.
     static var scrollTarget: String? { UserDefaults.standard.string(forKey: "scrollTo") }
     /// `-showWeekPlan YES`: Wochenplan gleich offen.

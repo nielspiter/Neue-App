@@ -4410,3 +4410,5 @@
 
 /* Neue Oberfläche: Ziel und Tempo beim Halten */
 "ns.goal.hold.info" = "When maintaining or recomposing, your weight stays about the same, so there is no goal weight and no pace here. Set calories and macros under “Daily targets”.";
+/* P4: gesicherte Auswertung abgelaufen */
+"ns.pending.expired" = "An older photo estimate was removed after 7 days without being opened.";

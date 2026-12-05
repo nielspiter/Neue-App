@@ -299,6 +299,7 @@ privat-n08-foto-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YE
 privat-n09-foto-ergebnis-klein -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotEstimate small
 privat-n10-menge-korrigiert -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotPortion 1.5 -shotEaten custom
 privat-n11-heute -shotStage 2 -seedDemo YES -newSurface YES
+privat-n11b-heute-karte-fertig -shotStage 2 -seedDemo YES -newSurface YES -shotPending YES
 privat-n12-plus-blatt -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES
 privat-n13-strichcode -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES
 privat-n13b-suchen -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES
