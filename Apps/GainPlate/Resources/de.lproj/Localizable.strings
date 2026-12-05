@@ -4406,4 +4406,4 @@
 "ns.goals.cancel" = "Abbrechen";
 
 /* Neue Oberfläche: Weg zum Ziel */
-"ns.goal.progress" = "%@ % des Wegs zum Ziel";
+"ns.goal.progress" = "%@ %% des Wegs zum Ziel";
