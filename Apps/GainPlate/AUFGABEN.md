@@ -164,4 +164,5 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D80 (5.12.: vorhandene Artikel Energie und Eigene Lebensmittel um neue Orte ergänzt statt neuer Artikel) Hilfe-Zentrum: kurze Artikel zu Energieverbrauch-Karte (D68) und Gespeichert (D78/D79), eigene Texte DE/EN
 - [ ] D81 Neue Oberfläche: Tests für SurfaceOrCard und surfaceFormBackground (Schalter an/aus ergibt die richtige Ansicht, ohne UI-Lauf über Typprüfung)
 - [x] D82 (5.12.: über den vorhandenen Knopf „Hinweise wieder zeigen“) Hilfe: Knopf „Foto-Kurzanleitung noch einmal zeigen“ (setzt den Merker aus D54 zurück), nur neue Oberfläche
-- [ ] D83 Heute: leerer Tag auf der neuen Oberfläche mit kurzem Hinweis und Pfeil zum Plus-Knopf (eigene Gestaltung, Leitbild leerer Zustand)
+- [x] D83 (5.12.: Satz und Knopf gab es; jetzt als Karte mit Symbol) Heute: leerer Tag auf der neuen Oberfläche mit kurzem Hinweis und Pfeil zum Plus-Knopf (eigene Gestaltung, Leitbild leerer Zustand)
+- [ ] D84 Fortschritt: leere Karten (keine Wiegung, keine Woche) als Karte mit Symbol und einem Satz, wie D83

@@ -109,11 +109,20 @@ struct NewTodayView: View {
                 }
                 if todayMeals.isEmpty && (pendingMeals?.scans.isEmpty ?? true) {
                     // Leerer Zustand mit einem Satz und einem Knopf (Branchenstandard).
+                    // D83: als Karte mit Symbol, wie die übrigen Karten auf Heute.
                     VStack(alignment: .leading, spacing: style.spacing.s) {
-                        Text(T("nt3.empty"))
-                            .font(.subheadline)
-                            .foregroundColor(style.secondaryText.color)
-                            .fixedSize(horizontal: false, vertical: true)
+                        HStack(alignment: .top, spacing: style.spacing.m) {
+                            Image(systemName: "fork.knife")
+                                .font(.title2)
+                                .foregroundColor(style.secondaryText.color)
+                                .frame(width: 44, height: 44)
+                                .background(style.background.color, in: RoundedRectangle(cornerRadius: 10))
+                                .accessibilityHidden(true)
+                            Text(T("nt3.empty"))
+                                .font(.subheadline)
+                                .foregroundColor(style.secondaryText.color)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         if let onAdd {
                             Button(action: onAdd) {
                                 Label(T("ns.today.add"), systemImage: "plus")
@@ -121,6 +130,8 @@ struct NewTodayView: View {
                             .buttonStyle(SurfaceSecondaryButtonStyle())
                         }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .surfaceCard()
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 } else {
                     ForEach(todayMeals) { meal in
