@@ -4547,3 +4547,4 @@
 "ns.portion.oneHalf" = "1½ servings";
 "ns.goal.remaining" = "%@ to go";
 "ns.week.hint" = "Shows the entries for this day.";
+"ns.range.a11y" = "Weight, period %@: change %@, latest %@";

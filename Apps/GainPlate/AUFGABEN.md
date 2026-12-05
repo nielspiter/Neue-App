@@ -184,7 +184,8 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D100 Mengen-Blatt eigener Lebensmittel: Portions-Knöpfe aus D53 (½, 1, 1½, 2) auch dort, wenn eine Portion bekannt ist
 - [x] D101 Fortschritt: Gewichtskarte zeigt Ziel und „noch X“ in einer Zeile, Schutzfall unverändert (prüfen gegen Leitbild Nr. 75)
 - [x] D102 Mengen-Blatt eigener Gerichte: ½ Portion als Knopf (neue Oberfläche), wie D100
-- [ ] D103 Fortschritt: Gewichtsdiagramm mit Zeitraum-Umschalter auf VoiceOver prüfen (Wert je Zeitraum vorlesen)
+- [x] D103 Fortschritt: Gewichtsdiagramm mit Zeitraum-Umschalter auf VoiceOver prüfen (Wert je Zeitraum vorlesen)
 - [x] D104 Heute: Wochenleiste, jeder Tag mindestens 44 Punkte breit und hoch antippbar (contentShape/frame prüfen), VoiceOver-Name je Tag
 - [ ] D105 Fortschritt: Wochenbalken (Kalorien je Tag) mit Vorlesetext je Balken (Tag + Wert in Worten)
 - [ ] D106 Suche: Leerer Suchtreffer zeigt Knopf „Eigenes Lebensmittel anlegen“ mit übernommenem Suchwort
+- [ ] D107 Profil: Zeile „Daten exportieren“ zeigt vorab, was in der Datei steht (Mahlzeiten, Gewicht, Einstellungen)

@@ -161,6 +161,10 @@ struct NewProgressView: View {
                 Text(T("ns.range.change", Units.massText(change, signed: true)))
                     .font(.footnote)
                     .foregroundColor(style.secondaryText.color)
+                    // D103: Diagramm ist für VoiceOver ausgeblendet; diese Zeile nennt Zeitraum, Veränderung und letzten Wert.
+                    .accessibilityLabel(T("ns.range.a11y", T(weightRange.titleKey),
+                                          Units.massText(change, signed: true),
+                                          Units.massText(shown.last?.kg ?? 0)))
             }
         } else {
             Text(T("np12.weight.chart.empty"))
