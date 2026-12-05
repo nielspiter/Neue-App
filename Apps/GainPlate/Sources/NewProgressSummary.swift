@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Daten der schlanken „Fortschritt“-Seite der neuen Oberfläche (Paket P12). Ohne SwiftUI, damit ohne Bildschirm
 /// testbar. Keine eigene Rechnung: Tagesziel aus `DayTargets` (Plan), Summe aus `[Meal].totals`, Serie aus
