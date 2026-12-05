@@ -4561,3 +4561,7 @@
 "ns.help3.map.where" = "Unten in der Leiste: Heute, Foto, Fortschritt, Profil";
 "ns.help3.mapSection.footer" = "Von oben nach unten: eintragen, fotografieren, Entwicklung verstehen, Ziel und Einstellungen. Darunter die Einstellungen je Bereich.";
 "ns.help3.map.profile" = "Dein Ziel, Hilfe, Abo, Erinnerungen und deine Daten.";
+
+// D157: Vorlesetext je Makro-Kachel
+"ns.tile.a11y.of" = "%@, %@ von %@ Gramm";
+"ns.tile.a11y.only" = "%@, %@ Gramm";

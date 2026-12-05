@@ -4561,3 +4561,7 @@
 "ns.help3.map.where" = "In the bar at the bottom: Today, Photo, Progress, Profile";
 "ns.help3.mapSection.footer" = "Top to bottom: log, take a photo, understand the trend, goal and settings. Below each, the settings of that area.";
 "ns.help3.map.profile" = "Your goal, help, subscription, reminders and your data.";
+
+// D157: Vorlesetext je Makro-Kachel
+"ns.tile.a11y.of" = "%@, %@ of %@ grams";
+"ns.tile.a11y.only" = "%@, %@ grams";

@@ -606,7 +606,10 @@ struct NewTodayView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .surfaceCard()
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        // D157: ein Vorlesetext je Kachel mit „Gramm“ ausgeschrieben.
+        .accessibilityLabel(s.targetAmount(macro).map { T("ns.tile.a11y.of", macroName(macro), eaten, $0.whole) }
+                            ?? T("ns.tile.a11y.only", macroName(macro), eaten))
     }
 
     // MARK: Liste
