@@ -4539,3 +4539,4 @@
 "ns.week.empty" = "In dieser Woche ist noch nichts eingetragen. Sobald du etwas einträgst, erscheinen hier die Balken.";
 "ns.units.preview" = "Beispiel: %@";
 "ns.detail.dayLine" = "Eingetragen für %@";
+"ns.search.yesterday" = "Gestern";

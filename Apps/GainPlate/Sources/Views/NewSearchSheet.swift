@@ -342,7 +342,9 @@ struct NewSearchSheet: View {
                 ForEach(Array(recent.enumerated()), id: \.element.persistentModelID) { offset, meal in
                     if offset > 0 { Divider() }
                     foodRow(title: meal.name,
-                            detail: "\(meal.kcalText) · \(meal.proteinCompact) \(T("macro.proteinShort"))",
+                            detail: NewSearchLogic.recentDetail(
+                                values: "\(meal.kcalText) · \(meal.proteinCompact) \(T("macro.proteinShort"))",
+                                date: meal.date),
                             isSaved: isSaved(name: meal.name),
                             onTap: { portion = PortionDraft(meal: meal.repeated(at: BookingDraft().date)) },
                             onBookmark: { Favorites.toggle(meal, favorites: favorites, in: context) })

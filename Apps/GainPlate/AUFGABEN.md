@@ -119,7 +119,7 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D35 (5.12.: leere Zustände da, Test testMoreOnlineCount) Leere Zustände und VoiceOver der neuen Suche-Reiter (Meine Mahlzeiten, Meine Lebensmittel, Gespeichert) prüfen, Tests für NewSearchLogic ergänzen
 - [-] D36 (5.12. zurückgestellt: neue Profil-Seite hängt an Suchindex und Wegekarte, zu viel Umbau für eine Info-Seite; erreichbar über die Tagesübersicht) „Was die Farben bedeuten“ zusätzlich im Profil (Zeile Hilfe oder Einstellungen) erreichbar machen
 - [x] D37 (5.12. geprüft: Strichcode-Ergebnis und Foto-Ergebnis haben schon große Zahl und Nährwerte; Feinschliff gehört zu Stufe 2) Strichcode-Ergebnis und Foto-Ergebnis: gleicher Kopf (große Zahl, drei Nährwerte) wie Mahlzeit und Mengen-Blatt (Rest von D27)
-- [ ] D38 Fotolauf (privat) der neuen Oberfläche nach dem nächsten grünen Kopf; Bilder Heute-Karten, Tagesübersicht, Farben-Seite, Suche-Reiter, Mengen-Blatt in pruefer-bilder ablegen und zu D8 verlinken
+- [~] D38 (5.12. 17:45 UTC Lauf 47549611634 gestartet, Kopf aedd23a1) Fotolauf (privat) der neuen Oberfläche nach dem nächsten grünen Kopf; Bilder Heute-Karten, Tagesübersicht, Farben-Seite, Suche-Reiter, Mengen-Blatt in pruefer-bilder ablegen und zu D8 verlinken
 - [x] D39 (5.12. geprüft: Gespeichert folgt der eigenen Reihenfolge, sonst neueste zuerst; bleibt so) Gespeichert-Reiter der Suche: Lebensmittel und Gerichte gemischt nach zuletzt benutzt sortieren (wie Leitbild), Test dazu
 - [x] D40 (5.12. geprüft: Uhrzeit steht schon unter jedem Eintrag) Heute-Liste: Uhrzeit je Eintrag klein rechts (wie Leitbild), nur wo Zahlen gezeigt werden
 - [x] D41 (5.12.: Seiten „Wie isst du?“ und „Was möchtest du noch erreichen?“ vor der Gesundheitsfrage; Anzeige unter Meine Angaben offen) Fragebogen: Seiten „Was möchtest du erreichen?“ (Mehrfachwahl) und „Ernährungsform“ (Auswahl) wie Leitbild Nr. 19/20; Antworten nur auf dem iPhone, sichtbar unter Meine Angaben, ändern den Plan nicht (Vorname geht nicht: Kern hat keine Texteingabe-Frage)
@@ -168,4 +168,5 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D84 Fortschritt: leere Karten (keine Wiegung, keine Woche) als Karte mit Symbol und einem Satz, wie D83
 - [x] D85 Einstellungen › Einheiten: Vorschau-Zeile unter der Wahl (Beispielgewicht in kg bzw. lb), mit Test der Umrechnung
 - [x] D86 (5.12. umgedeutet: Springen nicht nötig, Detail öffnet man aus der Tagesliste; stattdessen Zeile „Eingetragen für …“ bei Einträgen von anderen Tagen) Mahlzeit-Detail: Tag des Eintrags zeigen
-- [ ] D87 Suche: Treffer „Zuletzt“ zeigen bei Einträgen von gestern oder älter den Tag klein mit (eine Zeile)
+- [x] D87 Suche: Treffer „Zuletzt“ zeigen bei Einträgen von gestern oder älter den Tag klein mit (eine Zeile)
+- [ ] D88 Gewichtsverlauf (WeightLogView): auf der neuen Oberfläche Tagesgruppen mit Wochentag und Veränderung zur Wiegung davor (nur ohne Schutzfall)
