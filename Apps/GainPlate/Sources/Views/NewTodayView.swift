@@ -51,6 +51,27 @@ struct NewTodayView: View {
                     .font(.headline)
                     .foregroundColor(style.primaryText.color)
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                if let pendingMeals, pendingMeals.expiredCount > 0 {
+                    // Ruhiger Hinweis: eine gesicherte Foto-Auswertung lag zu lange ungeöffnet (Prüfer-Bedingung, 7 Tage).
+                    HStack(alignment: .top, spacing: style.spacing.s) {
+                        Text(T("ns.pending.expired"))
+                            .font(.footnote)
+                            .foregroundColor(style.secondaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Button {
+                            pendingMeals.expiredCount = 0
+                        } label: {
+                            Image(systemName: "xmark")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundColor(style.secondaryText.color)
+                                .frame(width: 32, height: 32)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("ns.pending.remove"))
+                    }
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
                 if let pendingMeals {
                     ForEach(pendingMeals.scans) { pending in
                         pendingCard(pending, store: pendingMeals)
@@ -220,7 +241,7 @@ struct NewTodayView: View {
                         .foregroundColor(style.secondaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
                 case .failed:
-                    Button(T("ns.pending.retry")) { pending.retry() }
+                    Button(T("ns.pending.retry")) { store.retry(pending.id) }
                         .buttonStyle(SurfaceSecondaryButtonStyle())
                 }
             }

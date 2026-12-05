@@ -178,6 +178,9 @@ struct AppDataScreen: View {
         DiaryClipboard.shared.clear()
         TimeSuggestions.resetHidden()
         ProgressPhotoFiles.standard.removeAll()
+        // P4: gesicherte Foto-Auswertungen und offene Karten auf „Heute“.
+        PendingStore.standard.removeAll()
+        Task { @MainActor in PendingMeals.shared.removeAll() }
         GainWidgetValues.clear(GainWidget.store)
         GainWidget.clearExtras(GainWidget.store)
         WatchLink.clear()

@@ -4404,3 +4404,6 @@
 "ns.goals.range" = "Möglich: %@ bis %@";
 "ns.goals.save" = "Sichern";
 "ns.goals.cancel" = "Abbrechen";
+
+/* P4: gesicherte Auswertung abgelaufen */
+"ns.pending.expired" = "Eine ältere Foto-Auswertung wurde nach 7 Tagen ohne Öffnen entfernt.";

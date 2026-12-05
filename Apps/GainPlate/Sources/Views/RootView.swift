@@ -15,7 +15,7 @@ struct RootView: View {
     @AppStorage(NewSurface.defaultsKey) private var newSurfaceFlag = false
     @State private var showScan = false
     /// Neue Oberfläche (P4): Auswertungen im Hintergrund und die gerade geöffnete fertige Auswertung.
-    @State private var pendingMeals = PendingMeals()
+    @State private var pendingMeals = PendingMeals.shared
     @State private var resumeScan: PendingScan<MealAnalysis>?
     /// Der Ablauf wurde nach dem Foto an „Heute“ übergeben: kein Rettungsweg beim Schließen.
     @State private var handedOff = false
@@ -69,6 +69,8 @@ struct RootView: View {
                     if NewSurface.isOn {
                         NewTodayView(onAdd: { showEntryChoice = true }, pendingMeals: pendingMeals,
                                      onOpenPending: { if !pendingMeals.isBooked($0.id), resumeScan == nil { resumeScan = $0 } })
+                            // P4: gesicherte fertige Auswertungen nach einem Neustart wieder als Karte.
+                            .onAppear { pendingMeals.restore() }
                     } else {
                         TodayView(onScan: { openScan() }, onQuickAdd: { showQuickAdd = true })
                     }
