@@ -16,3 +16,4 @@ Zeit UTC | Paket | Restkontingent
 2026-12-05 22:40 UTC | D154, D155 geliefert; laufend A-15, A-14 (Netz) | nicht ablesbar
 2026-12-05 22:41 UTC | A-2026-12-05-15 geliefert | nicht ablesbar
 2026-12-05 22:41 UTC | A-15 geliefert, A-14 blockiert | nicht ablesbar
+2026-12-05 22:42 UTC | A-18: D163, D167, D171 begonnen | nicht ablesbar

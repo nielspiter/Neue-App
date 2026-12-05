@@ -53,3 +53,7 @@ Was sich dadurch ändert: Zwei Z2-Aufgaben warten auf Prüfung und Zusammenführ
 ## 2026-12-05 22:41 UTC | Wiederwert | Befund: A-2026-12-05-14 blockiert
 Kein Fall belegbar (Link + Preis + Datum), Gründe in `koordination/aufgaben/blockiert/A-2026-12-05-14.md`. Ich habe die Arbeitsumgebung von Zugang 2 um Open Food Facts, apps.apple.com, rebuy.de und momox-shop.de erweitert; rebuy blockt automatische Abrufe (429), momox ist nicht erreichbar. eBay/Kleinanzeigen habe ich bewusst nicht beantragt.
 Was sich dadurch ändert: Der Wiederwert-Prüfsatz braucht eine andere Quelle oder Handarbeit; Zugang 2 nimmt das nächste Paket.
+
+## 2026-12-05 22:42 UTC | alle Apps | Vorrat niedrig: 1 offen (nur Dauerauftrag A-18)
+In `koordination/aufgaben/offen/` liegt nur noch A-2026-12-05-18. Drei Paketvorschläge von Zugang 2 liegen dort als `VORSCHLAG-Z2-01` bis `-03`. Zugang 2 arbeitet weiter an A-18 (D163, D167, D171 als ein Paket, Hilfetexte; danach D156 nach D72).
+Was sich dadurch ändert: Ohne neue Pakete arbeitet Zugang 2 die Z2-Aufgaben in AUFGABEN.md und die Dauer-Aufgabenliste ab.
