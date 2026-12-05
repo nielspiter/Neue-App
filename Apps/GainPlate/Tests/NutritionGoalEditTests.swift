@@ -67,4 +67,18 @@ final class NutritionGoalEditTests: XCTestCase {
         XCTAssertEqual(p.carbsTarget, next.carbs)
         XCTAssertEqual(NutritionGoalEdit.values(p), next)
     }
+
+    /// D15: gespeicherte Tagesziele wirken sofort auf „Heute“ (gleicher Weg wie die App: Plan → DayTargets).
+    func testSavedGoalsReachToday() {
+        let year = Calendar.current.component(.year, from: .now) - 25
+        let plan = GainPlan.make(from: OnboardingAnswers(values: [
+            "goal": "gain", "sex": "male", "birthYear": String(year), "height": "180", "weight": "65", "target": "75"
+        ]))
+        let before = NewTodaySummary.make(plan: plan, meals: [], day: .now)
+        let next = NutritionGoalEdit.applying(.protein, plan.proteinTarget + 20, to: NutritionGoalEdit.values(plan))
+        let after = NewTodaySummary.make(plan: NutritionGoalEdit.apply(next, to: plan), meals: [], day: .now)
+        XCTAssertEqual(after.targets.kcal, before.targets.kcal, accuracy: 0.5)
+        XCTAssertEqual((after.targetAmount(.protein) ?? 0) - (before.targetAmount(.protein) ?? 0), 20, accuracy: 0.5)
+        XCTAssertEqual((after.targetAmount(.carbs) ?? 0) - (before.targetAmount(.carbs) ?? 0), -20, accuracy: 0.5)
+    }
 }
