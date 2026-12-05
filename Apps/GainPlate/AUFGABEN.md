@@ -252,4 +252,4 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D166 Hilfe-Karte neue Oberfläche: Profil-Symbol Person statt Zielscheibe, Fortschritt-Zeile ohne „Einblicke“ (Fund D162) | Z1 5.12.
 - [ ] D167 Hilfe-Artikeltexte (help3.*.body: diary, weekly, data, subscription, tips.footer) nennen Tagebuch/Plan: eigene ns.-Fassung für die neue Oberfläche (wie D165) | Z2
 - [x] D168 Hilfe-Karte: Einstellungs-Zeile unter Profil ist sehr lang (n25); auf der neuen Oberfläche kürzen oder weglassen (Profil hat eigene Zeilen) | Z1 begonnen, erledigt 5.12. (Zeilen auf neuer Oberfläche ausgeblendet)
-- [ ] D169 Tests: AppMapView-Reiterliste der neuen Oberfläche (vier Bereiche) und neue Hilfe-„wo“-Zeilen ohne „Tagebuch“/„Plan“ (DE+EN) | Z2
+- [x] D169 Tests: AppMapView-Reiterliste der neuen Oberfläche (vier Bereiche) und neue Hilfe-„wo“-Zeilen ohne „Tagebuch“/„Plan“ (DE+EN) | Z1 begonnen, erledigt 5.12. (HelpMapNewSurfaceTests)
