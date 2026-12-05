@@ -153,7 +153,7 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D69 Foto-Ergebnis (MealResultView) auf der neuen Oberfläche über SurfaceStyle: Karten, Abstände, Knöpfe (nur Aussehen, Abläufe gleich)
 - [x] D70 Mahlzeit-Detail (MealDetailView) auf der neuen Oberfläche über SurfaceStyle (nur Aussehen)
 - [x] D71 Plan nach dem Fragebogen (PlanRevealView): Karten auf der neuen Oberfläche über SurfaceOrCard (nur Aussehen)
-- [ ] D72 Fortschritt: Energie-Karte (D68) im Fotolauf prüfen und Wochen-Umschalter-Abstand angleichen
+- [ ] D72 Fortschritt: Energie-Karte (D68) im Fotolauf prüfen und Wochen-Umschalter-Abstand angleichen | Z2
 - [x] D73 (5.12.: Health und Hilfe angeglichen; Meine Angaben hatte es schon; Mengen-Blatt bleibt Blatt) Formular-Seiten der alten Oberfläche (Health-Einstellungen, Hilfe, Mengen-Blatt, Meine Angaben) mit surfaceFormBackground angleichen (nur Aussehen)
 - [x] D74 Training-Ergebnis (Leitbild Nr. 53): nach „Speichern“ kurze Bestätigung mit Ring-Symbol und kcal-Richtwert, kcal dort änderbar (eigene Gestaltung, Schutzregeln)
 - [x] D75 (5.12.: Ballaststoffe, Zucker, Salz waren schon da; neu: großer Kopf mit Plakette im Mengen-Blatt der Datenbank, alte Kacheln aus) Lebensmittel-Detail (Leitbild Nr. 61): im Mengen-Blatt auf der neuen Oberfläche Ballaststoffe, Zucker, Salz zeigen, wenn bekannt (nur Anzeige)
@@ -201,7 +201,7 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D117 Foto-Ergebnis: Knopf „Ins Tagebuch eintragen“ war orange (Kern-Stil), auf neuer Oberfläche jetzt schwarz wie alle Hauptknöpfe (Fotolauf n08)
 - [x] D118 Weitere Kern-Knöpfe (.buttonStyle(.primary)) in GainPlate-Ansichten auf der neuen Oberfläche suchen und auf surfacePrimaryButton umstellen (Bezahlseite bewusst ausgenommen bis 12.12.)
 - [x] D119 Foto-Ergebnis: grauer Hilfetext unter „ca. 750 kcal“ sehr klein und blass; Lesbarkeit (Kontrast mind. 4,5:1) prüfen
-- [ ] D120 Nach 12.12.: Bezahlseite (PremiumViews) Knöpfe auf surfacePrimaryButton umstellen
+- [ ] D120 Nach 12.12.: Bezahlseite (PremiumViews) Knöpfe auf surfacePrimaryButton umstellen | Z2
 - [ ] D121 Fotolauf D114 auswerten: schwarze Hauptknöpfe überall, Foto-Ergebnis, größte Schrift
 - [x] D122 Übrige `.foregroundStyle(.secondary)` in neuen-Oberflächen-Ansichten (Suche, Portionen, Detail) auf style.secondaryText prüfen (Kontrast) (neue Ansichten nutzen schon style; Erinnerungs-Vorschau angepasst)
 - [x] D123 Mahlzeit-Detail (DiaryView/MealDetailView) auf neuer Oberfläche: Grautexte auf style.secondaryText (Kontrast)
@@ -231,4 +231,11 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [ ] D147 Fotolauf: Bild n31 Portionsblatt prüfen (gewählter Knopf dunkel, Kopf mit Delta)
 - [x] D148 Foto-Ergebnis: Knöpfe „Alles / Etwa die Hälfte / Menge ändern“ auf neuer Oberfläche: gewählt dunkel (wie D145), 44 pt (schon erfüllt: 44 pt, gewählt dunkel über gpChoice, Fotolauf n08)
 - [ ] D149 Fotolauf n29: Training-Blatt prüfen (Ring nach Speichern D74, Knopf schwarz)
-- [ ] D150 UI-Rundgang (Schema GainPlateUITests) einmal über screenshots.yml-ähnlichen Weg oder Mac laufen lassen; bis dahin nur vorbereitet
+- [ ] D150 UI-Rundgang (Schema GainPlateUITests) einmal über screenshots.yml-ähnlichen Weg oder Mac laufen lassen; bis dahin nur vorbereitet | Z2
+- [ ] D151 Tests: NewSearchTab-Werte (all, dishes, foods, saved) und WeightLogLogic.delta mit ausgeblendeten Einträgen (Rückgängig D111) | Z2
+- [ ] D152 Tests: ReminderTimes.nextMeal um Mitternacht und nach dem Abendessen (nächster Tag) | Z2
+- [ ] D153 FASSUNGEN.md: Änderungen D103–D146 der nahen Fassung kurz nachtragen (was, Schalter, alte Fassung bleibt) | Z2
+- [ ] D154 Englische ns.*-Texte von heute (D104–D146) gegenlesen: natürlich, kurz, gleiche Bedeutung | Z2
+- [ ] D155 Stufe-2-Vorschlagsliste (nur Liste, kein Bau): Rückgängig-Leiste, Kontrast-Grau, Schnellwahl-Knöpfe als Vorschläge mit Begründung | Z2
+- [ ] D156 Neue Oberfläche bei größter Schrift: feste Breiten/Höhen in New*-Ansichten suchen und mit ScaledMetric oder Obergrenze lösen (wie D113) | Z2
+- [ ] D157 Heute: Makro-Kacheln mit einem Vorlesetext je Kachel („Eiweiß, 98 von 119 Gramm“) prüfen und ergänzen | Z2
