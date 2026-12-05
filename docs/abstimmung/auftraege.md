@@ -157,7 +157,7 @@ hängt an D29 (Serien); Nr. 22 (Bezahlseite) erst nach dem 11.12. und nur durch 
 Modell: Opus 5.5, ohne Sonnet-Helfer (Recherche selbst, kleiner Umfang). Bau-Lauf: keiner.
 Verbrauch (Schätzung): rund 125 000 Textbausteine; 5-Stunden-Grenze laut get_session „erlaubt“, keine Zusatznutzung.
 
-## A-2026-12-05-5 | Wiederwert | in Arbeit (Zugang 2, 2026-12-05)
+## A-2026-12-05-5 | Wiederwert | geliefert (Zugang 2, 2026-12-05)
 Vorarbeit für Wiederwert nach der neuen Leitbild-Methode (Inhaber 4.12. abends: je App EIN Leitbild, Bildschirm-Inventar,
 Bauplan „jetzt / später / nie“). **Keine Oberfläche und keinen Code für Wiederwert bauen**, bis der Inhaber die nahe
 GainPlate-Fassung freigegeben hat (etwa 8.12.).
@@ -174,3 +174,14 @@ Ergebnis: `docs/branche/zugang2/Wiederwert-leitbild-inventar.md`, Arbeitskopie `
 Reihenfolge: 5
 Fertig, wenn: Leitbild begründet, mindestens 15 Bildschirme erfasst, Hauptablauf vollständig, Quellen verlinkt, Pull Request offen, Bericht hier angehängt.
 Modell: Sonnet 5.5 für Recherche und Bildschirmliste, Opus 5.5 nur für die Wahl des Leitbilds und „jetzt / später / nie“
+Bericht (Zugang 2, 5.12.2026): Datei `docs/branche/zugang2/Wiederwert-leitbild-inventar.md` (269 Zeilen) auf
+`claude/zugang2-wiederwert-a5`, Pull Request https://github.com/nielspiter/Neue-App/pull/5 nach `cznay1`.
+Leitbild: Kleinanzeigen (alle drei Schritte Foto, Inserat, Preis; über 36 Mio. Nutzer im Monat laut Eigenangabe); Zweitbild
+für Kleidung: Vinted (mehr Downloads, aber keine Foto-KI belegt). 20 Bildschirme erfasst (7 klar belegt, 11 teilweise oder nur
+Menüname, 2 nicht belegt), Hauptablauf in 9 Schritten, Spalte „Wiederwert heute“, jetzt / später / nie je Bildschirm,
+Liste „nie ähnlich“. Kein Code, keine Oberfläche.
+Grenze: apps.apple.com und Nachrichtenseiten waren aus der Arbeitsumgebung nicht abrufbar; Zahlen aus Suchzusammenfassungen,
+Abruf 5.12. Store-Bildbeschreibungen fehlen deshalb. „Mindestens 15 Bildschirme“ ist erfüllt, aber nur 7 voll belegt.
+Vorschläge „jetzt“: Diktat für Stichworte, Übergabe am echten iPhone testen (W-12). Möglicher Kern-Wunsch: mehr als 4 Fotos (nur bei „später“).
+Modell: Sonnet 5.5 (Recherche), Opus 5.5 (Wahl, Bauplan). Bau-Lauf: keiner.
+Verbrauch (Schätzung): rund 165 000 Textbausteine Helfer; 5-Stunden-Grenze laut get_session „erlaubt“, keine Zusatznutzung.

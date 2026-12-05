@@ -9,3 +9,4 @@ Zeit UTC | Auftrag | Modell | geliefert | Grund, falls nein
 2026-12-05 14:23 | A-2026-12-05-7 | Opus 5.5 | nein | frische Sitzung der geplanten Aufgabe darf nicht hochladen (403)
 2026-12-05 16:05 | A-2026-12-05-7 | Sonnet 5.5 | ja | (angestoßen vom Inhaber, Hauptsitzung)
 2026-12-05 16:07 | A-2026-12-05-8 | Opus 5.5 | ja | (angestoßen vom Inhaber, Hauptsitzung)
+2026-12-05 16:08 | A-2026-12-05-5 | Sonnet 5.5 + Opus 5.5 | ja | (angestoßen vom Inhaber, Hauptsitzung)
