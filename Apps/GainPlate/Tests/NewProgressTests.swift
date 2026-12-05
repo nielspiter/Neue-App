@@ -244,4 +244,17 @@ final class NewProgressTests: XCTestCase {
         XCTAssertTrue(none.hasPrefix("Montag"))
         XCTAssertNil(none.rangeOfCharacter(from: .decimalDigits))
     }
+
+    /// D50: Liste nur mit Zeiträumen, die zwei Wiegungen haben; im Schutzfall leer.
+    func testChangesListAndProtection() throws {
+        let ctx = try memoryContext()
+        let entries = [WeightEntry(date: day(1), kg: 71), WeightEntry(date: day(20), kg: 70)]
+        for e in entries { ctx.insert(e) }
+        let s = summary(plan: plan(), weights: entries, gate: .normal)
+        let days = s.changes().map { $0.days }
+        XCTAssertFalse(days.contains(3))
+        XCTAssertTrue(days.contains(30))
+        XCTAssertTrue(days.contains(nil))
+        XCTAssertTrue(summary(plan: plan(), weights: entries, gate: .protectionCase).changes().isEmpty)
+    }
 }

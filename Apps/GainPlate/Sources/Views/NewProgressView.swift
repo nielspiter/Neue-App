@@ -44,6 +44,8 @@ struct NewProgressView: View {
                         .foregroundColor(style.primaryText.color)
                     if data.showsWeightNumbers {
                         weightCard(data)
+                        let changes = data.changes()
+                        if !changes.isEmpty { changesCard(changes) }
                     } else {
                         // Schutzfall und zahlenarm: die ruhige Karte der alten Seite, ohne Zahl und ohne Kurve.
                         WeightHeaderCard()
@@ -162,6 +164,35 @@ struct NewProgressView: View {
                 .foregroundColor(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    // MARK: Gewichtsveränderungen (D50)
+
+    private func changesCard(_ changes: [(days: Int?, kg: Double)]) -> some View {
+        VStack(alignment: .leading, spacing: style.spacing.s) {
+            Text(T("ns.changes.title"))
+                .font(.headline)
+                .foregroundColor(style.primaryText.color)
+            ForEach(Array(changes.enumerated()), id: \.offset) { offset, item in
+                if offset > 0 { Divider() }
+                HStack {
+                    Text(item.days.map { T("ns.changes.days", $0) } ?? T("ns.changes.all"))
+                        .foregroundColor(style.primaryText.color)
+                    Spacer(minLength: style.spacing.s)
+                    Text(Units.massText(item.kg, signed: true))
+                        .monospacedDigit()
+                        .foregroundColor(style.secondaryText.color)
+                }
+                .font(.subheadline)
+                .accessibilityElement(children: .combine)
+            }
+            Text(T("ns.changes.note"))
+                .font(.footnote)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
     }
 
     // MARK: BMI

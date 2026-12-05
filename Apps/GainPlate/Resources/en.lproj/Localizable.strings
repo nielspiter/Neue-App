@@ -4474,3 +4474,7 @@
 "ns.diet.none" = "Not set";
 "rem.preview" = "Lunchtime. Want to quickly log what you ate?";
 "rem.preview.a11y" = "Sample reminder:";
+"ns.changes.title" = "Weight changes";
+"ns.changes.days" = "%d days";
+"ns.changes.all" = "All time";
+"ns.changes.note" = "Measured on your smoothed trend, not single weigh-ins.";

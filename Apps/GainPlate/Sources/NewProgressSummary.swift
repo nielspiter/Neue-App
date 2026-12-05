@@ -92,14 +92,28 @@ struct NewProgressSummary: Equatable {
     /// Veränderung im Zeitraum als Trend (`WeightTrend`, ganze Vorgeschichte geglättet, dann der Zeitraum),
     /// nicht aus zwei einzelnen Wiegungen; auf 0,1 kg gerundet. `nil` mit weniger als zwei Wiegungen im Zeitraum.
     func rangeChange(_ range: WeightRange, now: Date = .now, calendar: Calendar = .current) -> Double? {
-        guard rangePoints(range, now: now, calendar: calendar).count >= 2 else { return nil }
-        let trend = WeightTrend.smooth(weightPoints.map { (date: $0.date, kg: $0.kg) })
-        let since: Date? = range.days.flatMap {
+        change(days: range.days, now: now, calendar: calendar)
+    }
+
+    /// Dieselbe Rechnung für eine beliebige Zahl Tage (`nil` = gesamt).
+    func change(days: Int?, now: Date = .now, calendar: Calendar = .current) -> Double? {
+        let since: Date? = days.flatMap {
             calendar.date(byAdding: .day, value: -$0, to: calendar.startOfDay(for: now))
         }
+        guard weightPoints.filter({ since == nil || $0.date >= since! }).count >= 2 else { return nil }
+        let trend = WeightTrend.smooth(weightPoints.map { (date: $0.date, kg: $0.kg) })
         let inRange = trend.filter { since == nil || $0.date >= since! }
         guard let first = inRange.first, let last = inRange.last else { return nil }
         return ((last.kg - first.kg) * 10).rounded() / 10
+    }
+
+    /// D50 (Leitbild Nr. 77): Zeiträume der Liste „Gewichtsveränderungen“, `nil` = gesamt.
+    static let changeDays: [Int?] = [3, 7, 14, 30, 90, nil]
+
+    /// Nur Zeiträume mit mindestens zwei Wiegungen; leer, wenn Gewichtszahlen nicht gezeigt werden.
+    func changes(now: Date = .now, calendar: Calendar = .current) -> [(days: Int?, kg: Double)] {
+        guard showsWeightNumbers else { return [] }
+        return Self.changeDays.compactMap { d in change(days: d, now: now, calendar: calendar).map { (days: d, kg: $0) } }
     }
 
     /// `gate`: Zustand der Schutzprüfung. `weeklyHandled`: Zeitpunkt des zuletzt bearbeiteten Abgleichs

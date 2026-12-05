@@ -4474,3 +4474,7 @@
 "ns.diet.none" = "Keine Angabe";
 "rem.preview" = "Mittagszeit. Magst du kurz eintragen, was du gegessen hast?";
 "rem.preview.a11y" = "Beispiel einer Erinnerung:";
+"ns.changes.title" = "Gewichtsveränderungen";
+"ns.changes.days" = "%d Tage";
+"ns.changes.all" = "Gesamt";
+"ns.changes.note" = "Am geglätteten Verlauf gemessen, nicht an einzelnen Wiegungen.";
