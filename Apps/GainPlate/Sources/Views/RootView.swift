@@ -11,6 +11,8 @@ struct RootView: View {
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
 
     @State private var tab = "today"
+    /// Neu zeichnen, wenn der Test-Schalter die Oberfläche wechselt (`TestSurfaceSwitch`).
+    @AppStorage(NewSurface.defaultsKey) private var newSurfaceFlag = false
     @State private var showScan = false
     @State private var showQuickAdd = false
     /// Womit „Eintragen“ startet: ab Werk wie bisher, nach einem Weg ohne KI am passenden Reiter (`NoEstimateWay`).

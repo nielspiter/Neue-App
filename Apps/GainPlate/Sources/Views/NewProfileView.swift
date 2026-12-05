@@ -143,6 +143,10 @@ struct NewProfileView: View {
                     ForEach(NewProfileRows.rows(gate: gate)) { row in
                         rowCard(row)
                     }
+                    // Nur Test-Fassung: zurück zu Fassung 1 (`TestSurfaceSwitch`).
+                    if DepthTestLog.isAvailable && !NewSurface.released {
+                        TestSurfaceSwitch().surfaceCard()
+                    }
                 }
                 .padding(.horizontal, style.spacing.m)
                 .padding(.vertical, style.spacing.m)

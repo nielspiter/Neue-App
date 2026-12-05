@@ -45,6 +45,10 @@ struct PlanScreen: View {
                         }
                         foodGroup
                     }
+                    // Nur Test-Fassung: zur nahen Fassung wechseln (`TestSurfaceSwitch`).
+                    if DepthTestLog.isAvailable && !NewSurface.released {
+                        Section { TestSurfaceSwitch() }
+                    }
                 }
                 // Paket P7 (Nr. 37): auf dem iPad eine lesbare Spalte statt der ganzen Breite.
                 .gpReadableWidth(groupedBackground: true)

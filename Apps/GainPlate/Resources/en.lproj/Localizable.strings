@@ -4324,3 +4324,7 @@
 "np11.offline.title" = "No connection";
 "np11.offline.body" = "Without a connection the product cannot be looked up. Try again in a moment or enter it by hand.";
 /* Paket P11 Neuaufbau Ende */
+
+/* Test-Schalter nahe Fassung */
+"ns.test.switch" = "New layout (test)";
+"ns.test.switch.d" = "Test version only: switch between the previous and the new layout. Your entries stay the same.";

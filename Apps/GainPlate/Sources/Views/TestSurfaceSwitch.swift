@@ -1,0 +1,19 @@
+import SwiftUI
+
+/// Nur in der Test-Fassung (TestFlight oder Entwicklung): Schalter zwischen Fassung 1 und der nahen Fassung, damit der
+/// Inhaber beide in einer TestFlight-Fassung vergleichen kann (Planänderung 4.12.2026, Stufe 1). In der
+/// App-Store-Fassung nie sichtbar (`DepthTestLog.isAvailable`, Sandbox-Beleg).
+struct TestSurfaceSwitch: View {
+    @AppStorage(NewSurface.defaultsKey) private var on = false
+
+    var body: some View {
+        if DepthTestLog.isAvailable && !NewSurface.released {
+            Toggle(isOn: $on) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("ns.test.switch"))
+                    Text(T("ns.test.switch.d")).font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+}

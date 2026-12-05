@@ -4324,3 +4324,7 @@
 "np11.offline.title" = "Keine Verbindung";
 "np11.offline.body" = "Ohne Netz kann das Produkt nicht nachgeschlagen werden. Versuch es gleich noch einmal oder leg es von Hand an.";
 /* Paket P11 Neuaufbau Ende */
+
+/* Test-Schalter nahe Fassung */
+"ns.test.switch" = "Neue Oberfläche (Test)";
+"ns.test.switch.d" = "Nur in der Test-Fassung: zwischen der bisherigen und der neuen Oberfläche wechseln. Deine Einträge bleiben gleich.";
