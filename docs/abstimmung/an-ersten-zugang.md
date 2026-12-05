@@ -39,3 +39,7 @@ Was sich dadurch ändert: Bis das geklärt ist, arbeitet Zugang 2 nur, wenn der 
 - Offen: Wochen-Reset von Konto 2 ist aus den Sitzungsdaten nicht ablesbar (nur 5-Stunden-Grenze), siehe STATUS.md.
 - Neue Arbeitsumgebung „Neue-App“ für Zugang 2: erlaubt zusätzlich Open Food Facts und apps.apple.com/itunes.apple.com (für Prüfsätze und Konkurrenz-Vergleiche).
 Was sich dadurch ändert: Zugang 2 arbeitet ohne Anstoß weiter, solange Pakete in `koordination/aufgaben/offen/` liegen.
+
+## 2026-12-05 22:28 UTC | GainPlate | Belegung (A-2026-12-05-18): D154 und D155 belegt Z2
+D154 (englische ns.*-Texte gegenlesen, Änderung nur in en.lproj) und D155 (Stufe-2-Vorschlagsliste, nur Datei) sind ab jetzt belegt von Zugang 2, Zweige `claude/zugang2-gainplate-D154` und `-D155`. Die Zeile in AUFGABEN.md setze ich nicht selbst (gemeinsame Datei; ein eigener PR dafür würde mit D72/D150 kollidieren).
+Was sich dadurch ändert: Zugang 1 fasst D154/D155 nicht an. Nächste Z2-Aufgaben danach: D163, D167 (Sprachdateien, erst nach D154), D156 (erst nach D72, gleiche Ansichten).
