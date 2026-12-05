@@ -543,7 +543,7 @@ struct NewTodayView: View {
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: style.spacing.xs) {
-                Text(meal.name)
+                Text(NewTodayRows.displayName(meal.name, date: meal.date))
                     .font(.body.weight(.semibold))
                     .foregroundColor(style.primaryText.color)
                     .lineLimit(2)
@@ -605,6 +605,14 @@ extension NewTodayView {
 /// Kennzeichen „geschätzt“ in der Liste „Heute eingetragen“: nur Werte aus einer Foto- oder Text-Schätzung
 /// (`Meal.isEstimate`), nicht eingetippte, Packungs-, Listen- oder bestätigte Werte.
 enum NewTodayRows {
+    /// D58 (Stufe-2-Punkt 11): nie „ohne Namen“; fehlt einer, gilt die Mahlzeit nach Tageszeit (`MealSlots`).
+    static func displayName(_ name: String, date: Date, slots: [MealSlotDef] = MealSlots.load(),
+                            calendar: Calendar = .current) -> String {
+        let trimmed: String = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.isEmpty else { return trimmed }
+        return MealSlots.title(MealSlots.slot(for: date, in: slots, calendar: calendar))
+    }
+
     static func isEstimated(_ meal: Meal) -> Bool { meal.isEstimate }
 
     struct Macro: Equatable {

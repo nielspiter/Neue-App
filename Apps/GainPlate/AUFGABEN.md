@@ -139,5 +139,5 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [ ] D55 Mahlzeit-Detail: kcal-Zahl im Kopf antippen öffnet das Werte-Feld, mit „Zurücksetzen“ auf den Ursprungswert (Leitbild Nr. 63)
 - [x] D56 (5.12.: Plakette „+38“ / „−38“ neben der großen Zahl, Test) Mengen-Blatt: kleine Plakette mit der Änderung gegenüber der Ausgangsmenge („−38 kcal“) an der großen Zahl (Leitbild Nr. 62)
 - [ ] D57 Heute: leere Karte am ersten Tag mit einem Satz und einem Knopf („Erste Mahlzeit eintragen“), Stufe-2-Punkt 12, nur neue Oberfläche
-- [ ] D58 Mahlzeit bekommt immer einen Namen nach Tageszeit, wenn keiner da ist (Stufe-2-Punkt 11), Test
+- [x] D58 (5.12.: Heute zeigt bei leerem Namen die Mahlzeit nach Tageszeit, Test) Mahlzeit bekommt immer einen Namen nach Tageszeit, wenn keiner da ist (Stufe-2-Punkt 11), Test
 - [ ] D59 Wiederwert: Stand lesen (Zweig, APP.md, SOLL.md) und Dauer-Vorrat für den Strang ab 9.12. als Liste in /mnt/project-files/wiederwert/vorrat-entwurf.md vorbereiten (kein Repo, kein Bau; dieser Strang ändert nur GainPlate)
