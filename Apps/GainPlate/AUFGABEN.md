@@ -95,3 +95,4 @@ P0-Stand: `Sources/NewSurface.swift`, ab Werk aus; Ansehen mit Startargument `-n
 - [ ] D12 Prüfer-Paket: Bilder n11b, n16b plus Fortschritt nach Fotolauf ablegen und melden
 - [x] D13 VoiceOver: Ringe und Makro-Kacheln auf Heute und Tagesziele mit einer gesprochenen Zeile („Eiweiß, 80 von 150 Gramm“) (geprüft 5.12.: Ringe sind ausgeblendet, Kachel und Zeile werden als eine Zeile mit Wert, Ziel und Name gelesen; nichts zu ändern)
 - [x] D14 Leere Zustände der neuen Oberfläche prüfen (kein Plan, keine Mahlzeit, kein Gewicht) und Tests dazu (Heute hatte schon testEmptyDayShowsFullTarget; Fortschritt: zwei neue Tests)
+- [ ] D15 Test: geänderte Tagesziele (NutritionGoalEdit.apply) wirken sofort auf Heute (NewTodaySummary-Ziele) und Fortschritt (Wochenbalken-Ziel)
