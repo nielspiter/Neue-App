@@ -117,3 +117,5 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D33 (5.12.: Seite fertig, erreichbar aus der Tagesübersicht beim Antippen des Rings) Seite „Ringfarben erklärt“ (eigene Texte, was jede Farbe auf Heute bedeutet), erreichbar aus dem Profil und per Info-Knopf auf Heute
 - [x] D34 (5.12.: Mengen-Blatt zeigt oben große Zahl und drei Nährwerte, rechnet beim Tippen mit; Knöpfe und Haushaltsmaße bleiben) Mengen-Blatt im Aufbau der neuen Oberfläche (große Zahl, Schnellwahl ½ / 1 / 1½ / 2, Gramm-Feld)
 - [x] D35 (5.12.: leere Zustände da, Test testMoreOnlineCount) Leere Zustände und VoiceOver der neuen Suche-Reiter (Meine Mahlzeiten, Meine Lebensmittel, Gespeichert) prüfen, Tests für NewSearchLogic ergänzen
+- [ ] D36 „Was die Farben bedeuten“ zusätzlich im Profil (Zeile Hilfe oder Einstellungen) erreichbar machen
+- [ ] D37 Strichcode-Ergebnis und Foto-Ergebnis: gleicher Kopf (große Zahl, drei Nährwerte) wie Mahlzeit und Mengen-Blatt (Rest von D27)
