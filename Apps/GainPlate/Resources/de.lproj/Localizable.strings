@@ -4431,3 +4431,4 @@
 "ns.search.dishes.empty" = "Noch keine eigenen Mahlzeiten. Lege eine aus mehreren Zutaten an, dann trägst du sie mit einem Tipp ein.";
 "ns.search.foods.empty" = "Noch keine eigenen Lebensmittel. Lege eins mit den Werten von der Packung an.";
 "ns.search.saved.empty" = "Noch nichts gespeichert. Tippe bei einem Eintrag auf das Lesezeichen.";
+"ns.water.add.a11y" = "%d Milliliter Wasser eintragen";

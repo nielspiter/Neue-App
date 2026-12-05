@@ -87,12 +87,17 @@ struct NewTodayPages<First: View>: View {
                 .foregroundColor(style.secondaryText.color)
             if isToday {
                 HStack(spacing: style.spacing.s) {
-                    Button {
-                        change(1)
-                    } label: {
-                        Text(T("alltag.water.add")).frame(maxWidth: .infinity)
+                    // Schnellknöpfe wie im Leitbild (D24): Glas, Flasche, große Flasche, in Gläsern gezählt.
+                    ForEach(NewWaterAmounts.quick, id: \.self) { ml in
+                        Button {
+                            change(NewWaterAmounts.glasses(ml: ml, glassMl: glassMl))
+                        } label: {
+                            Text("+\(ml) ml").font(.subheadline.weight(.semibold)).lineLimit(1)
+                                .minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(SurfacePrimaryButtonStyle())
+                        .accessibilityLabel(T("ns.water.add.a11y", ml))
                     }
-                    .buttonStyle(SurfacePrimaryButtonStyle())
                     Button {
                         change(-1)
                     } label: {
@@ -112,5 +117,14 @@ struct NewTodayPages<First: View>: View {
         EverydayLog.standard.addGlass(delta, on: .now)
         glasses = EverydayLog.standard.glasses(on: .now)
         Haptics.success()
+    }
+}
+
+/// Schnellknöpfe für Wasser (D24). Gespeichert wird in Gläsern (`EverydayLog`), daher auf ganze Gläser gerundet.
+enum NewWaterAmounts {
+    static let quick: [Int] = [250, 500, 750]
+
+    static func glasses(ml: Int, glassMl: Int) -> Int {
+        max(Int((Double(ml) / Double(max(glassMl, 1))).rounded()), 1)
     }
 }

@@ -105,7 +105,7 @@ P0-Stand: `Sources/NewSurface.swift`, ab Werk aus; Ansehen mit Startargument `-n
 Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/abgleich-calai-5-12.md), Reihenfolge = Bauplan, eigenes Ersetztes kommt hinter einen Schalter (FASSUNGEN.md):
 - [x] D22 Heute als Wisch-Karten (3 Seiten mit Punkten): Kalorien + Makros / Ballaststoffe, Zucker, Natrium / Schritte, Verbrannt, Wasser (Schritte folgen mit Training D26)
 - [x] D23 Umschalter „übrig / gegessen“ beim Antippen der Kalorienzahl
-- [ ] D24 Wasser-Blatt (Schnellknöpfe Glas, Flasche, große Flasche, Zahlfeld) auf der neuen Oberfläche
+- [x] D24 Wasser-Blatt (Schnellknöpfe Glas, Flasche, große Flasche, Zahlfeld) auf der neuen Oberfläche (als Schnellknöpfe auf der Wasser-Karte)
 - [x] D25 Suche mit Reitern Alle / Meine Mahlzeiten / Meine Lebensmittel / Gespeichert; „Lebensmittel anlegen“ und „Mahlzeit erstellen“ (mit Strichcode-Bestandteil) direkt erreichbar
 - [x] D26 Training erfassen (Art, Intensität, Dauer, Ergebnis) mit Eintrag in der Heute-Liste (Eintragen gab es schon; Tagesziel bleibt unverändert bis Niels zu D7 entscheidet)
 - [ ] D27 Foto-Ergebnis, Mahlzeit-Detail und Mengen-Blatt im Aufbau der neuen Oberfläche

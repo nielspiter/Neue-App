@@ -24,3 +24,14 @@ final class NewTodayMicrosTests: XCTestCase {
         XCTAssertTrue(NewTodayMicros.make(meals: []).values.allSatisfy { $0.amount == nil })
     }
 }
+
+/// D24: Wasser-Schnellknöpfe in ganzen Gläsern.
+final class NewWaterAmountsTests: XCTestCase {
+    func testQuickAmountsInGlasses() {
+        XCTAssertEqual(NewWaterAmounts.glasses(ml: 250, glassMl: 250), 1)
+        XCTAssertEqual(NewWaterAmounts.glasses(ml: 500, glassMl: 250), 2)
+        XCTAssertEqual(NewWaterAmounts.glasses(ml: 750, glassMl: 250), 3)
+        XCTAssertEqual(NewWaterAmounts.glasses(ml: 250, glassMl: 400), 1)
+        XCTAssertEqual(NewWaterAmounts.glasses(ml: 750, glassMl: 0), 750)
+    }
+}
