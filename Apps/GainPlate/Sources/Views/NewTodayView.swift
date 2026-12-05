@@ -20,7 +20,7 @@ struct NewTodayView: View {
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
 
     private var style: SurfaceStyle { SurfaceStyle.current }
-    @AppStorage("ns.kcalShowsEaten") private var showsEatenBig = false
+    @AppStorage(NewSurfacePrefs.kcalShowsEatenKey) private var showsEatenBig = false
     /// Gewählter Tag der Wochenleiste; `nil` = heute.
     @State private var selectedDay: Date?
     /// Blatt „Tagesübersicht“ (D30, Leitbild „Tagesscore“ ohne Punktzahl): Antippen des Rings.

@@ -31,4 +31,10 @@ final class NewSurfaceTests: XCTestCase {
         XCTAssertFalse(NewSurface.isOn(defaults: defaults, fallback: true))
         XCTAssertFalse(NewSurface.testDefault(receipt: nil))
     }
+
+    /// D66: die Merker der neuen Oberfläche sind genannt (und werden mit „Alles löschen“ entfernt).
+    func testPrefsKeysListed() {
+        XCTAssertEqual(Set(NewSurfacePrefs.allKeys), ["ns.barcodeIntroSeen", "ns.kcalShowsEaten"])
+        XCTAssertFalse(NewSurfacePrefs.allKeys.contains(NewSurface.defaultsKey))
+    }
 }

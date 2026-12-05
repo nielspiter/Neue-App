@@ -43,7 +43,7 @@ struct NewBarcodeFlowView: View {
 
     @State private var phase: Phase = .scanning
     /// D64 (Leitbild Nr. 70): Einweisung einmal groß mit „Alles klar“, danach nur klein.
-    @AppStorage("ns.barcodeIntroSeen") private var introSeen = false
+    @AppStorage(NewSurfacePrefs.barcodeIntroKey) private var introSeen = false
     @State private var code = ""
     @State private var invalidCode = false
     @State private var scannerToken = UUID()

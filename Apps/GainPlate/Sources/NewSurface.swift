@@ -39,3 +39,10 @@ enum NewSurface {
         visibleTabs(on: on).contains(requested) ? requested : "today"
     }
 }
+
+/// D66: Merker der neuen Oberfläche, die „Alles löschen“ mit zurücksetzt (der Schalter selbst bleibt).
+enum NewSurfacePrefs {
+    static let barcodeIntroKey = "ns.barcodeIntroSeen"
+    static let kcalShowsEatenKey = "ns.kcalShowsEaten"
+    static let allKeys: [String] = [barcodeIntroKey, kcalShowsEatenKey]
+}
