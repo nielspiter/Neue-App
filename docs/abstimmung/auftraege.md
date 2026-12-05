@@ -133,7 +133,7 @@ Geprüft: 89 `np*`-Schlüssel auf `rszyxa` @ `03aa0dfb`; 19 mit Vorschlag (meist
 Uneinheitlich: „Add“ (np11.add) gegen sonst „Log“. Modell: Sonnet 5.5 (Helfer), Steuerung Opus 5.5. Bau-Lauf: keiner.
 Verbrauch (Schätzung): Helfer rund 70 000 Textbausteine; 5-Stunden-Grenze laut get_session „erlaubt“, keine Zusatznutzung.
 
-## A-2026-12-05-8 | GainPlate | in Arbeit (Zugang 2, 2026-12-05)
+## A-2026-12-05-8 | GainPlate | geliefert (Zugang 2, 2026-12-05)
 Vorschlagsliste für Stufe 2 (eigene Gestaltung nach der nahen Fassung; Hintergrund: `Apps/GainPlate/AUFGABEN.md` und
 `Apps/GainPlate/APP.md` auf `rszyxa`, Leitbild Cal AI). Ziel: wo sich GainPlate sichtbar und erlaubt von Cal AI
 unterscheidet (Apple-Regel 4.3, nichts kopiert), ohne die ruhige Bedienung zu verlieren. Je Vorschlag: Bildschirm,
@@ -144,6 +144,18 @@ Arbeitskopie: Zweig `claude/zugang2-gainplate-stufe2` von `rszyxa`, sonst fester
 Reihenfolge: 2
 Fertig, wenn: Datei im Pull Request, Bericht hier angehängt.
 Modell: Opus 5.5 (Abwägung), Recherche-Helfer Sonnet 5.5
+Bericht (Zugang 2, 5.12.2026): Datei `Apps/GainPlate/docs/stufe2-vorschlaege.md` (81 Zeilen, 24 Vorschläge, 5 mit ★) auf
+`claude/zugang2-gainplate-stufe2`, Pull Request https://github.com/nielspiter/Neue-App/pull/4 nach `rszyxa`.
+Die 5 besten: eigene Nährwertfarben (Petrol, Ocker, Oliv statt Rot, Orange, Blau); eigene Knopf- und Kartenformen über
+`SurfaceStyle`; ehrliche Spanne im Foto-Ergebnis; deutsche Suchtreffer zuerst mit Herkunft je Zeile; „Tage mit Einträgen“
+statt Serie ohne Kauf zum Zurückholen.
+Befunde: Die nahe Fassung nutzt genau Rot, Orange und Blau, obwohl P2 diese Farben ausschließen wollte; `stage2` ist noch eine
+Kopie von `stage1`. Cal-AI-Seiten (App Store, Website) waren aus der Arbeitsumgebung nicht abrufbar; Farben, Formen und
+Anordnung von Cal AI sind deshalb „nicht belegt“ oder aus den Projektunterlagen.
+Offen für den Inhaber (über Zugang 1): Nr. 1 könnte seinem Wunsch nach „üblichen Ernährungsfarben“ widersprechen; Nr. 17
+hängt an D29 (Serien); Nr. 22 (Bezahlseite) erst nach dem 11.12. und nur durch Zugang 1 (gilt für alle Apps).
+Modell: Opus 5.5, ohne Sonnet-Helfer (Recherche selbst, kleiner Umfang). Bau-Lauf: keiner.
+Verbrauch (Schätzung): rund 125 000 Textbausteine; 5-Stunden-Grenze laut get_session „erlaubt“, keine Zusatznutzung.
 
 ## A-2026-12-05-5 | Wiederwert | in Arbeit (Zugang 2, 2026-12-05)
 Vorarbeit für Wiederwert nach der neuen Leitbild-Methode (Inhaber 4.12. abends: je App EIN Leitbild, Bildschirm-Inventar,
