@@ -22,11 +22,11 @@ struct GainPlateApp: App {
             // F9: „Willkommen“ (`S-START`) mit „Vorhandene Sicherung einlesen“ vor dem Fragebogen des Kerns.
             FirstStartGate {
             CoreRoot(
-                questions: Recipe.questions,
+                questions: Recipe.activeQuestions,
                 onAnswers: { answers in
                     LoseHealthCheck.save(answers["loseHealth"])
                     // Paket P8 (Nr. 43): Trainingsart und Eiweiß-Vorliebe verfeinern den Plan.
-                    planStore.plan = P8Questionnaire.adjust(GainPlan.make(from: answers), answers: answers)
+                    planStore.plan = P8Questionnaire.adjust(GainPlan.make(from: NewQuestionnaire.planAnswers(answers)), answers: answers)
                 },
                 plan: { _, next in
                     // Paket P8: vor dem Plan die Grundlagen (überspringbar) und einmal das Angebot „Apple Health verbinden“.

@@ -16,6 +16,7 @@ Reihenfolge: P0–P2 zuerst (Tag 1–3), danach laufen die Pakete beider Zugäng
 - [ ] P4 Heute-Seite neu (Kalorien übrig/gegessen, 3 Makros, Wochenleiste, Eintragsliste, Hintergrund-Schätzung) | Z1
 - [ ] P5 Plus-Knopf mit Foto · Strichcode · Suchen · Training · Gewicht; drei Reiter Heute/Fortschritt/Profil | Z1
 - [ ] P6 Fragebogen + fertiger Plan nach Cal-AI-Inhalt (Ziel ab/halten/zu, Tempo mit Sofort-Folge), eigene Texte | Z1 (Kern)
+  - Stand: Fragebogen der neuen Oberfläche (NewQuestionnaire.swift, Recipe.questionsNewSurface) mit Tests angelegt; Tempo-Folge je Stufe als feste Zeile (kcal pro Tag, ca. kg im Monat); in der CI noch nicht gebaut, Häkchen erst danach
 - [ ] P7 Bezahlseite: PremiumGate entflechten (Regeln von Ansichten trennen), Gratis-Teil unverändert | Z1
   - Stand Teil 1: Regeln (PremiumRules.swift) von Ansichten (Views/PremiumViews.swift) getrennt, ohne Verhaltensänderung
 - [ ] P8 Texte für alle drei Ziele, DE/EN, „ca.“ nur einmal, Zunehm-Reste raus | Z1 (gemeinsame Texte)
