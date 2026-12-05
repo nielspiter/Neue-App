@@ -49,7 +49,7 @@ struct NewProgressSummary: Equatable {
     var streak: Int?
     /// Es gibt heute einen Vorschlag des lernenden Verbrauchs zum Übernehmen (Erhöhen oder Senken, fällig).
     var hasSuggestion: Bool
-    /// Anteil des Wegs vom Start- zum Zielgewicht (0…1), am Trend gemessen (`Insights.goalProgress`). `nil` beim Halten,
+    /// Anteil des Wegs vom Start- zum Zielgewicht (0…1), am Trend gemessen (`InsightMath.goalProgress`). `nil` beim Halten,
     /// ohne Plan oder wenn Zahlen ausgeblendet sind.
     var goalProgress: Double? = nil
 
@@ -140,7 +140,7 @@ struct NewProgressSummary: Equatable {
         var progress: Double?
         if weightNumbers, let plan, !sorted.isEmpty {
             let trend = WeightTrend.smooth(sorted.map { (date: $0.date, kg: $0.kg) })
-            progress = Insights.goalProgress(plan: plan, trendKg: trend.last?.kg)
+            progress = InsightMath.goalProgress(plan: plan, trendKg: trend.last?.kg)
         }
 
         return NewProgressSummary(
