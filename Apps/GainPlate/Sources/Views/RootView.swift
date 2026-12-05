@@ -14,6 +14,9 @@ struct RootView: View {
     /// Neu zeichnen, wenn der Test-Schalter die Oberfläche wechselt (`TestSurfaceSwitch`).
     @AppStorage(NewSurface.defaultsKey) private var newSurfaceFlag = NewSurface.testDefault
     @State private var showScan = false
+    /// D54: Kurzanleitung vor dem ersten Foto; nach „Verstanden“ öffnet sich die Kamera.
+    @State private var showPhotoIntro = false
+    @State private var photoIntroDone = false
     /// Neue Oberfläche (P4): Auswertungen im Hintergrund und die gerade geöffnete fertige Auswertung.
     @State private var pendingMeals = PendingMeals.shared
     @State private var resumeScan: PendingScan<MealAnalysis>?
@@ -242,6 +245,16 @@ struct RootView: View {
             QuickAddView(day: PlateDraft.shared.day, slotID: PlateDraft.shared.slotID)
         }
         // Kamera ist aus (V1): erlauben, ohne Foto eintragen oder ein Foto aus der Mediathek (im Foto-Ablauf).
+        .sheet(isPresented: $showPhotoIntro, onDismiss: {
+            // Erst wenn das Blatt zu ist, die Kamera öffnen (sonst geht die zweite Ansicht verloren).
+            if photoIntroDone { photoIntroDone = false; showScan = true }
+        }) {
+            NewPhotoIntroView {
+                UserDefaults.standard.set(true, forKey: NewSurfacePrefs.photoIntroKey)
+                photoIntroDone = true
+                showPhotoIntro = false
+            }
+        }
         .sheet(isPresented: $showCameraOff) {
             CameraOffSheet(onWithoutPhoto: { showQuickAdd = true }, onLibrary: { showScan = true })
         }
@@ -418,7 +431,8 @@ struct RootView: View {
             break
         }
         switch CameraGate.photoStart(access: CameraGate.access, canEstimate: core.gate.canScan) {
-        case .open: showScan = true
+        case .open:
+            if NewSurfacePrefs.needsPhotoIntro() { showPhotoIntro = true } else { showScan = true }
         case .cameraOff: showCameraOff = true
         case .limitReached: showPhotoLimit = true
         }

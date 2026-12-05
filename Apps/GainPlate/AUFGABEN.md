@@ -135,7 +135,7 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D51 (5.12.: Zeile unter „Gewicht eintragen“, Wiegetag aus den Erinnerungen, Test) Fortschritt: Zeile „Nächstes Wiegen in N Tagen“ nach dem Wiege-Rhythmus der Erinnerungen (Leitbild Nr. 75), nicht im Schutzfall
 - [x] D52 (5.12.: Feld „Eigener Wert“, höchstens 1.500 kcal, Ziel unverändert, Test) Training: Weg „kcal selbst eintragen“ neben dem Richtwert (Leitbild Nr. 51/53), mit Obergrenze wie Stufe-2-Punkt 10, Ziel bleibt unverändert
 - [x] D53 (5.12.: Knöpfe ½ / 1 / 1½ / 2 bei jeder Einheit, Gramm bleibt) Mengen-Blatt: Anzahl Portionen mit ½-Schritten, wenn eine Portion bekannt ist (Leitbild Nr. 62), Gramm bleibt daneben
-- [ ] D54 Kurzanleitung beim ersten Foto (3 kurze Seiten, eigene Texte und SF-Symbole, „Verstanden“), danach nie wieder (Leitbild Nr. 68)
+- [x] D54 Kurzanleitung beim ersten Foto (3 kurze Seiten, eigene Texte und SF-Symbole, „Verstanden“), danach nie wieder (Leitbild Nr. 68)
 - [x] D55 (5.12.: Antippen des Kopfs springt zu „Werte“; „Zurücksetzen“ geht nicht, der Ursprungswert wird nicht gespeichert) Mahlzeit-Detail: kcal-Zahl im Kopf antippen öffnet das Werte-Feld, mit „Zurücksetzen“ auf den Ursprungswert (Leitbild Nr. 63)
 - [x] D56 (5.12.: Plakette „+38“ / „−38“ neben der großen Zahl, Test) Mengen-Blatt: kleine Plakette mit der Änderung gegenüber der Ausgangsmenge („−38 kcal“) an der großen Zahl (Leitbild Nr. 62)
 - [x] D57 (5.12. geprüft: leerer Zustand mit Satz und Knopf „Eintragen“ ist schon da) Heute: leere Karte am ersten Tag mit einem Satz und einem Knopf („Erste Mahlzeit eintragen“), Stufe-2-Punkt 12, nur neue Oberfläche

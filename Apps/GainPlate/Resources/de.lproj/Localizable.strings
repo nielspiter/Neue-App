@@ -4516,3 +4516,11 @@
 "ns.energy.a11y.up" = "%@: %@ Kalorien mehr Verbrauch";
 "ns.energy.a11y.down" = "%@: %@ Kalorien weniger Verbrauch";
 "ns.energy.a11y.same" = "%@: Verbrauch etwa gleich";
+"ns.photoIntro.1.title" = "Ganzer Teller ins Bild";
+"ns.photoIntro.1.text" = "Fotografiere von schräg oben, damit alles auf dem Teller zu sehen ist.";
+"ns.photoIntro.2.title" = "Gutes Licht hilft";
+"ns.photoIntro.2.text" = "Bei Tageslicht oder hellem Licht erkennt die Auswertung Zutaten besser.";
+"ns.photoIntro.3.title" = "Danach kurz prüfen";
+"ns.photoIntro.3.text" = "Das Ergebnis ist eine Schätzung. Du kannst Menge und Zutaten danach anpassen.";
+"ns.photoIntro.next" = "Weiter";
+"ns.photoIntro.done" = "Verstanden";

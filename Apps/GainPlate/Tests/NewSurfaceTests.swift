@@ -34,7 +34,17 @@ final class NewSurfaceTests: XCTestCase {
 
     /// D66: die Merker der neuen Oberfläche sind genannt (und werden mit „Alles löschen“ entfernt).
     func testPrefsKeysListed() {
-        XCTAssertEqual(Set(NewSurfacePrefs.allKeys), ["ns.barcodeIntroSeen", "ns.kcalShowsEaten"])
+        XCTAssertEqual(Set(NewSurfacePrefs.allKeys), ["ns.barcodeIntroSeen", "ns.kcalShowsEaten", "ns.photoIntroSeen"])
         XCTAssertFalse(NewSurfacePrefs.allKeys.contains(NewSurface.defaultsKey))
+    }
+
+    /// D54: Kurzanleitung nur auf der neuen Oberfläche und nur einmal.
+    func testPhotoIntroOnce() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "test.photoIntro"))
+        defaults.removePersistentDomain(forName: "test.photoIntro")
+        XCTAssertTrue(NewSurfacePrefs.needsPhotoIntro(newSurface: true, defaults: defaults))
+        XCTAssertFalse(NewSurfacePrefs.needsPhotoIntro(newSurface: false, defaults: defaults))
+        defaults.set(true, forKey: NewSurfacePrefs.photoIntroKey)
+        XCTAssertFalse(NewSurfacePrefs.needsPhotoIntro(newSurface: true, defaults: defaults))
     }
 }

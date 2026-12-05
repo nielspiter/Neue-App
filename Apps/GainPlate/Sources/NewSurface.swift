@@ -44,5 +44,12 @@ enum NewSurface {
 enum NewSurfacePrefs {
     static let barcodeIntroKey = "ns.barcodeIntroSeen"
     static let kcalShowsEatenKey = "ns.kcalShowsEaten"
-    static let allKeys: [String] = [barcodeIntroKey, kcalShowsEatenKey]
+    /// D54: Kurzanleitung vor dem ersten Foto schon gesehen.
+    static let photoIntroKey = "ns.photoIntroSeen"
+    static let allKeys: [String] = [barcodeIntroKey, kcalShowsEatenKey, photoIntroKey]
+
+    /// D54: Kurzanleitung nur auf der neuen Oberfläche und nur, bis sie einmal mit „Verstanden“ geschlossen wurde.
+    static func needsPhotoIntro(newSurface: Bool = NewSurface.isOn, defaults: UserDefaults = .standard) -> Bool {
+        newSurface && !defaults.bool(forKey: photoIntroKey)
+    }
 }

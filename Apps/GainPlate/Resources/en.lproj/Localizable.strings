@@ -4516,3 +4516,11 @@
 "ns.energy.a11y.up" = "%@: %@ calories more expenditure";
 "ns.energy.a11y.down" = "%@: %@ calories less expenditure";
 "ns.energy.a11y.same" = "%@: expenditure about the same";
+"ns.photoIntro.1.title" = "Whole plate in the frame";
+"ns.photoIntro.1.text" = "Take the photo from slightly above so everything on the plate is visible.";
+"ns.photoIntro.2.title" = "Good light helps";
+"ns.photoIntro.2.text" = "In daylight or bright light the analysis recognises ingredients better.";
+"ns.photoIntro.3.title" = "Check it briefly";
+"ns.photoIntro.3.text" = "The result is an estimate. You can adjust amount and ingredients afterwards.";
+"ns.photoIntro.next" = "Next";
+"ns.photoIntro.done" = "Got it";
