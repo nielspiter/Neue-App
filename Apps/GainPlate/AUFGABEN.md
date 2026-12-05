@@ -21,7 +21,7 @@ Reihenfolge: P0–P2 zuerst (Tag 1–3), danach laufen die Pakete beider Zugäng
   - Stand: Fragebogen der neuen Oberfläche (NewQuestionnaire.swift, Recipe.questionsNewSurface) mit Tests angelegt; Tempo-Folge je Stufe als feste Zeile (kcal pro Tag, ca. kg im Monat); in der CI noch nicht gebaut, Häkchen erst danach
 - [x] P7 (Teil 1 fertig, grün) Bezahlseite: PremiumGate entflechten (Regeln von Ansichten trennen), Gratis-Teil unverändert | Z1
   - Stand Teil 1: Regeln (PremiumRules.swift) von Ansichten (Views/PremiumViews.swift) getrennt, ohne Verhaltensänderung
-- [ ] P8 Texte für alle drei Ziele, DE/EN, „ca.“ nur einmal, Zunehm-Reste raus | Z1 (gemeinsame Texte)
+- [x] P8 Texte für alle drei Ziele, DE/EN, „ca.“ nur einmal, Zunehm-Reste raus | Z1 (gemeinsame Texte)
   - Prüfer-Auflage ca./Kennzeichen: Stand 5.12. – `one.today.note.ns` sagt „ungefähr“; in „Heute eingetragen“ trägt jede Foto-/Text-Schätzung ein ruhiges Symbol (sparkles, Vorlesetext „geschätzt“, `NewTodayRows.isEstimated`); Tests ergänzt. Grün mit 6ac3936d.
   - Stand: geprüft Heute, Eintragen-Blatt, Plan nach dem Fragebogen, Foto-Ergebnis; geändert nur auf der neuen Oberfläche (`NewSurfaceWording`, Schlüssel `.ns` / `nt8.*`, Tests `NewSurfaceWordingTests`): Rest-Beschriftung „noch offen“ nur beim Aufbauen, sonst „übrig“; „ca.“ höchstens einmal je Bildschirm (Heute: nur an „gegessen“, Foto-Ergebnis: nur an der großen Zahl, Kacheln ohne); Plan-Quelle ohne „Überschuss“ beim Halten/Körperumbau; „Tipp für mehr“ und „Teller aufwerten“ nur beim Aufbauen. Noch offen: Zeilen im Tagebuch/Detail der Mahlzeit und Wasser („ca. 0 ml“) nicht geprüft, Häkchen daher nicht gesetzt.
 
