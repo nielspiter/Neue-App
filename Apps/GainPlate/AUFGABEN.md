@@ -245,3 +245,7 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D158 Heute bei größter Schrift: Makro-Kacheln abgeschnitten („98 von…“, n18): bei Bedienungshilfen-Größen untereinander statt nebeneinander | Z1 begonnen, erledigt 5.12. (ab Bedienungshilfen-Größe untereinander)
 - [x] D159 Neue Oberfläche: orange Kern-Akzent in Blättern (Schließen/Abbrechen, +/−, Lesezeichen, Hilfe-Themen; n20, n25, n26, n27) auf Oberflächen-Farbe (schwarz) umstellen, nur hinter dem Schalter | Z1 begonnen, erledigt 5.12. (Farbe für die ganze neue Oberfläche, Fotolauf prüft)
 - [x] D160 Hilfe „So hängt GainPlate zusammen“ (n25) nennt Tagebuch und Plan, die es auf der neuen Oberfläche nicht gibt: eigene Fassung für Heute / Fortschritt / Profil (DE+EN) | Z1 begonnen, erledigt 5.12. (neue Oberfläche: 4 Bereiche, eigene Texte, Reihen Tagebuch/Plan ausgeblendet)
+- [ ] D162 Fotolauf nach D157–D160 (3a0070c8) auswerten: n18 Kacheln untereinander, n20/n25–n27 ohne Orange, n25 Hilfe-Karte mit vier Bereichen | Z2
+- [ ] D163 Hilfe-Suche: „Profil“ und „Ziel ändern“ finden auf der neuen Oberfläche den Karten-Artikel (Suchwörter in ns.help3.map.body prüfen) | Z2
+- [ ] D164 Tabbar-Farbe nach D159: gewählter Reiter schwarz, Foto-Knopf behält seine Farbe? Im Fotolauf prüfen, bei Bedarf Foto-Knopf ausdrücklich färben | Z2
+- [ ] D165 Weitere Hilfe-Artikel auf „Tagebuch“/„Plan“-Wörter durchsuchen und für die neue Oberfläche eigene Fassung anlegen (wie D160) | Z2
