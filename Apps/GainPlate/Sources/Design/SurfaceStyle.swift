@@ -242,3 +242,14 @@ extension View {
     /// Seitenhintergrund der neuen Oberfläche für Form und List; ohne neue Oberfläche unverändert.
     func surfaceFormBackground() -> some View { modifier(SurfaceFormBackground()) }
 }
+
+/// D117: Hauptknopf im Stil der neuen Oberfläche (schwarz wie im Leitbild), sonst der bisherige Kern-Knopf.
+extension View {
+    @ViewBuilder func surfacePrimaryButton() -> some View {
+        if NewSurface.isOn { buttonStyle(SurfacePrimaryButtonStyle()) } else { buttonStyle(.primary) }
+    }
+
+    @ViewBuilder func surfaceSecondaryButton() -> some View {
+        if NewSurface.isOn { buttonStyle(SurfaceSecondaryButtonStyle()) } else { buttonStyle(.secondary) }
+    }
+}

@@ -903,8 +903,8 @@ struct MealResultView: View {
                         TabRouter.shared.requestedTab = TabRouter.diaryTab
                         scan.close()
                     }
-                    .buttonStyle(.secondary)
-                    Button(T("result.done"), action: scan.close).buttonStyle(.primary)
+                    .surfaceSecondaryButton()
+                    Button(T("result.done"), action: scan.close).surfacePrimaryButton()
                 }
             } else {
                 // Genau eine Aktion bucht. Menge und Fettantwort ändern nur den Entwurf (Urteil Aufgaben-1, Abschnitt 6).
@@ -913,7 +913,7 @@ struct MealResultView: View {
                 } label: {
                     Label(T("book4.log"), systemImage: "plus")
                 }
-                .buttonStyle(.primary)
+                .surfacePrimaryButton()
             }
             }
         }
