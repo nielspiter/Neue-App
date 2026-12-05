@@ -199,7 +199,9 @@ struct NewProgressView: View {
                         .foregroundColor(style.secondaryText.color)
                 }
                 .font(.subheadline)
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(NewProgressSummary.a11yChangeLine(
+                    period: item.days.map { T("ns.changes.days", $0) } ?? T("ns.changes.all"), kg: item.kg))
             }
             Text(T("ns.changes.note"))
                 .font(.footnote)
@@ -260,6 +262,7 @@ struct NewProgressView: View {
                     Text(T("ns.week.ago3")).tag(3)
                 }
                 .pickerStyle(.segmented)
+                .accessibilityLabel(T("ns.week.pickerA11y"))
                 Text(T("np12.week.sub"))
                     .font(.footnote)
                     .foregroundColor(style.secondaryText.color)

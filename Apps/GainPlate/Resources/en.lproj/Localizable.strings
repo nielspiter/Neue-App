@@ -4506,3 +4506,7 @@
 "ns.health.guide.step3" = "To change it later: Settings > Apps > Health > Data Access > GainPlate.";
 "ns.health.guide.button" = "Open iPhone Settings";
 "ns.health.guide.footer" = "Apple asks only once. If you declined, change it in the iPhone Settings.";
+"ns.changes.a11y.up" = "%@: %@ more";
+"ns.changes.a11y.down" = "%@: %@ less";
+"ns.changes.a11y.same" = "%@: about the same";
+"ns.week.pickerA11y" = "Choose week";

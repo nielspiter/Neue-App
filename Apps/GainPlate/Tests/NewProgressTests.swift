@@ -245,6 +245,17 @@ final class NewProgressTests: XCTestCase {
         XCTAssertNil(none.rangeOfCharacter(from: .decimalDigits))
     }
 
+    /// D67: Veränderung in Worten, ohne Vorzeichen; fast null heißt „gleich“.
+    func testChangeA11yLine() {
+        let up = NewProgressSummary.a11yChangeLine(period: "7 Tage", kg: 0.4, amount: { String($0) })
+        let down = NewProgressSummary.a11yChangeLine(period: "7 Tage", kg: -0.4, amount: { String($0) })
+        let same = NewProgressSummary.a11yChangeLine(period: "7 Tage", kg: 0.01, amount: { String($0) })
+        XCTAssertTrue(up.hasPrefix("7 Tage") && up.contains("0.4"))
+        XCTAssertTrue(down.contains("0.4") && !down.contains("-0.4"))
+        XCTAssertNotEqual(up, down)
+        XCTAssertNil(same.rangeOfCharacter(from: CharacterSet(charactersIn: "0123456789").subtracting(CharacterSet(charactersIn: "7"))))
+    }
+
     /// D50: Liste nur mit Zeiträumen, die zwei Wiegungen haben; im Schutzfall leer.
     func testChangesListAndProtection() throws {
         let ctx = try memoryContext()

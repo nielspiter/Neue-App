@@ -20,6 +20,12 @@ struct NewProgressSummary: Equatable {
                  Int(day.eaten.rounded()).formatted(), Int(day.target.rounded()).formatted())
     }
 
+    /// D67: gesprochene Zeile je Gewichtsveränderung in Worten („7 Tage: 0,4 kg mehr“) statt Plus- oder Minuszeichen.
+    static func a11yChangeLine(period: String, kg: Double, amount: (Double) -> String = { Units.massText($0) }) -> String {
+        if abs(kg) < 0.05 { return T("ns.changes.a11y.same", period) }
+        return T(kg > 0 ? "ns.changes.a11y.up" : "ns.changes.a11y.down", period, amount(abs(kg)))
+    }
+
     struct DayBar: Equatable, Identifiable {
         var date: Date
         /// Gegessene Kalorien dieses Tages (0 ohne Eintrag).
