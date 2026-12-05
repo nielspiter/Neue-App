@@ -5,7 +5,13 @@ Ort: Diese Datei und der ganze Ordner `docs/abstimmung/` liegen auf `claude/proj
 auf dem Sammelzweig. Status und Bericht schreibt der zweite Zugang direkt hier hinein und lädt auf `cznay1` hoch.
 
 ## Dauerbetrieb Zugang 2 (Inhaber 5.12., gilt ab sofort, vor allem anderen lesen)
-Der Inhaber will keine Leerstände, und Abo 2 soll mehr Arbeit tragen (Abo 1 braucht er auch privat).
+Dauerbetrieb ohne Inhaber (Inhaber 5.12.2026 16:25 UTC; gleicher Wortlaut in `docs/UEBERGABE.md`):
+1. Der Inhaber ist nicht Teil des Betriebs. Er überwacht nichts, muss nichts öffnen und nichts bestätigen, damit gearbeitet wird. Er kann sich einmischen, muss aber nicht.
+2. Jeder Arbeits-Strang und jede Sitzung von Zugang 2 setzt am Ende jeder Runde selbst einen Wecker (`send_later`, 1 Min bei Zugang 1, 2 Min bei Zugang 2), solange Arbeit da ist. Warten auf Bau oder Prüfung wird mit der nächsten Aufgabe gefüllt.
+3. Wird der Vorrat knapp, füllt der Strang ihn selbst auf (eigene Aufgaben ohne Ja, dann pausierte Apps vorziehen, zuerst Wiederwert, dann Zutatenklar) und arbeitet weiter. Kontrolle und Verantwortung liegen allein bei Claude (Koordinator-Prüfung, stündliches Netz), zusammen mit Zugang 2 und Astra nach den Kosten-Regeln.
+4. Meldungen an den Inhaber sind nur Information (Tagesbericht). Keine Meldung darf auf seine Antwort warten oder Arbeit anhalten. Nur der einzelne Schritt mit Geld, Recht, Geheimnissen, Einreichen oder Handeln in seinem Namen wartet; alles andere läuft weiter.
+5. Zugang 2: Fehlt ein Recht, das nur der Inhaber geben kann (z. B. fester Stundenplan in der Hauptsitzung), arbeitet Zugang 2 mit dem, was geht (eigene Weiter-Kette), und vermerkt die Lücke in `docs/abstimmung/an-ersten-zugang.md`, ohne den Inhaber zu drängen.
+Der Inhaber will keine Leerstände, und Abo 2 soll mehr Arbeit tragen (Abo 1 braucht er auch privat). Umsetzung:
 (a) Stelle deine geplante Aufgabe selbst auf **stündlich rund um die Uhr** um (kürzer erlaubt das System nicht; nachts auch).
 (b) Nach einem fertigen Auftrag sofort den nächsten offenen nehmen. Am Ende jeder Runde, solange noch ein Auftrag offen
 ist, mit `send_later` einen eigenen Wecker in 2 Minuten setzen („weiter“), damit die Sitzung ohne Pause weiterarbeitet;
