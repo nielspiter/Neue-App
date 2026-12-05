@@ -64,9 +64,9 @@ Spalten: Beginn (UTC) · zusammengeführt (Commit, UTC) · Nacharbeit ja/nein ·
 | Fehler aus Durchklick (5 Punkte) | Z1 | 4.12. 19:38 | 5b930d63, 19:41 (grün) | nein | keine | keine |
 | P0 Schalter neue Oberfläche | Z1 | 4.12. 19:52 | 1241f5b7, grün mit 82f7f7f2 | nein | keine | keine |
 | P1 Speicher-Dienst | Z1 | 4.12. 19:52 | f9f7f249, grün mit 82f7f7f2 | ja (Test-Kompilierfehler @MainActor, 1 Zeile) | keine | keine |
-| P9 Datenbank-Format | Z2 → Z1 | 5.12. (Z2 still ab 06:23 UTC, Z1 ab 11:40 UTC) | | | | |
-| P15 Prüfliste, Gerüst | Z2 → Z1 | 5.12. (Z2 still ab 06:23 UTC, Z1 ab 11:40 UTC) | | | | |
-| P10 Suchen-Blatt | Z2 → Z1 | 5.12. 11:40 UTC | | | | |
+| P9 Datenbank-Format | Z2 → Z1 | 5.12. (Z2 still ab 06:23 UTC, Z1 ab 11:40 UTC) | 8df0f8be, 5.12. 11:45, CI offen | | keine | Spaltennamen BLS offen (MRI-Doku) |
+| P15 Prüfliste, Gerüst | Z2 → Z1 | 5.12. (Z2 still ab 06:23 UTC, Z1 ab 11:40 UTC) | 6a6d515e, 5.12. 11:46 | | keine | UI-Test-Ziel fehlt in project.yml |
+| P10 Suchen-Blatt | Z2 → Z1 | 5.12. 11:40 UTC | df4459ea, 5.12. 11:48, CI offen | | 1 (Strings-Ende) | keine |
 | P2 Gestaltungswerte | Z1 | 4.12. 20:35 | daf87d1f, grün mit 8881d910 | nein | keine | keine |
 | P3 Durchstich (Heute neu) | Z1 | 4.12. 20:38 | 8881d910, grün | nein | keine | keine |
 | P4+P5 Heute fertig, Plus-Knopf | Z1 | 5.12. 03:00 | 3380205a, grün mit 0f327e59 | nein | 1 (Strings-Ende) | keine |
