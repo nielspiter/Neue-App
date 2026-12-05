@@ -137,6 +137,25 @@ struct HealthSettingsView: View {
                     Text(T("bodyx.health.unavailable")).font(.subheadline)
                 }
             }
+            if NewSurface.isOn {
+                // D65: kurze Anleitung, wie man die Erlaubnis in den iPhone-Einstellungen später ändert.
+                Section {
+                    Label(T("ns.health.guide.step1"), systemImage: "1.circle")
+                    Label(T("ns.health.guide.step2"), systemImage: "2.circle")
+                    Label(T("ns.health.guide.step3"), systemImage: "3.circle")
+                    Button {
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            UIApplication.shared.open(url)
+                        }
+                    } label: {
+                        Label(T("ns.health.guide.button"), systemImage: "gear")
+                    }
+                } header: {
+                    Text(T("ns.health.guide.title"))
+                } footer: {
+                    Text(T("ns.health.guide.footer"))
+                }
+            }
             Section {
                 toggle(T("bodyx.health.readSteps"), T("bodyx.health.readSteps.d"), "figure.walk", $readSteps)
                 toggle(T("bodyx.health.readWeight"), T("bodyx.health.readWeight.d"), "scalemass", $readWeight)

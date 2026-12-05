@@ -147,5 +147,5 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D64 (5.12.: Karte „So scannst du“ mit „Alles klar“, danach Hinweis klein) Barcode: einmalige Einweisung mit „Alles klar“ statt dauerhaftem Hinweistext (Leitbild Nr. 70), Hinweis danach klein
 - [x] D66 (5.12.: NewSurfacePrefs.allKeys in „Alles löschen“; Ernährungsform liegt in den Fragebogen-Antworten und geht mit ihnen) „Alles löschen“ und „Fragen neu beantworten“: neue Merker der neuen Oberfläche (ns.barcodeIntroSeen, ns.kcalShowsEaten, Ernährungsform) mit zurücksetzen, Test über die Schlüsselliste
 - [ ] D67 Fortschritt: VoiceOver-Zeilen für Gewichtsveränderungen und Wochen-Umschalter prüfen (eine Zeile je Eintrag), Test der Texte
-- [ ] D65 Apple Health: kurze Anleitung „So gibst du Zugriff frei“ mit Knopf zu den iPhone-Einstellungen, falls abgelehnt (Leitbild Nr. 98)
+- [x] D65 Apple Health: kurze Anleitung „So gibst du Zugriff frei“ mit Knopf zu den iPhone-Einstellungen, falls abgelehnt (Leitbild Nr. 98)
 - [ ] D59 Wiederwert: Stand lesen (Zweig, APP.md, SOLL.md) und Dauer-Vorrat für den Strang ab 9.12. als Liste in /mnt/project-files/wiederwert/vorrat-entwurf.md vorbereiten (kein Repo, kein Bau; dieser Strang ändert nur GainPlate)

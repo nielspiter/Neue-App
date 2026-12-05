@@ -4500,3 +4500,9 @@
 "ns.week.cardTitle" = "Daily calories";
 "ns.barcode.intro.title" = "How to scan";
 "ns.barcode.intro.ok" = "Got it";
+"ns.health.guide.title" = "How to allow access";
+"ns.health.guide.step1" = "Turn on the values you want below.";
+"ns.health.guide.step2" = "In the Apple Health window, tap “Turn On All” or choose one by one.";
+"ns.health.guide.step3" = "To change it later: Settings > Apps > Health > Data Access > GainPlate.";
+"ns.health.guide.button" = "Open iPhone Settings";
+"ns.health.guide.footer" = "Apple asks only once. If you declined, change it in the iPhone Settings.";

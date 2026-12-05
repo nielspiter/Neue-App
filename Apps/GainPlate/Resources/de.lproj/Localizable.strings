@@ -4500,3 +4500,9 @@
 "ns.week.cardTitle" = "Tageskalorien";
 "ns.barcode.intro.title" = "So scannst du";
 "ns.barcode.intro.ok" = "Alles klar";
+"ns.health.guide.title" = "So erlaubst du den Zugriff";
+"ns.health.guide.step1" = "Schalte unten die gewünschten Werte ein.";
+"ns.health.guide.step2" = "Tippe im Fenster von Apple Health auf „Alle aktivieren“ oder wähle einzeln.";
+"ns.health.guide.step3" = "Später ändern: Einstellungen > Apps > Health > Datenzugriff > GainPlate.";
+"ns.health.guide.button" = "iPhone-Einstellungen öffnen";
+"ns.health.guide.footer" = "Apple fragt nur einmal. Hast du abgelehnt, änderst du es in den iPhone-Einstellungen.";
