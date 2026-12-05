@@ -125,5 +125,5 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D41 (5.12.: Seiten „Wie isst du?“ und „Was möchtest du noch erreichen?“ vor der Gesundheitsfrage; Anzeige unter Meine Angaben offen) Fragebogen: Seiten „Was möchtest du erreichen?“ (Mehrfachwahl) und „Ernährungsform“ (Auswahl) wie Leitbild Nr. 19/20; Antworten nur auf dem iPhone, sichtbar unter Meine Angaben, ändern den Plan nicht (Vorname geht nicht: Kern hat keine Texteingabe-Frage)
 - [x] D42 (5.12.: Knopf „Werte jetzt anpassen“ öffnet die Tagesziel-Seite, nicht im Schutzfall) Fertiger Plan: Werte antippen zum Ändern (Leitbild Nr. 30), falls PlanRevealView in der App liegt; sonst Knopf „Ziele anpassen“ zur Tagesziel-Seite
 - [x] D43 (5.12.: Zeile „Sprache“ unter Profil → Einstellungen) Profil: Zeile „Sprache“ öffnet die iPhone-Einstellungen der App (Sprache je App, Leitbild Nr. 95), ohne eigene Sprachwahl
-- [ ] D44 Meine Angaben: Ernährungsform und Wünsche aus D41 anzeigen und ändern können
+- [x] D44 (5.12.: Karte unter Meine Angaben, speichert sofort) Meine Angaben: Ernährungsform und Wünsche aus D41 anzeigen und ändern können
 - [ ] D45 Vegetarisch/vegan aus D41 nutzen: in der Suche passende Grundlebensmittel zuerst (nur Reihenfolge, nichts ausblenden), Test

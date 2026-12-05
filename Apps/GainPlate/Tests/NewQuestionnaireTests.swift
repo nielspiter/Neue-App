@@ -161,4 +161,11 @@ final class NewQuestionnaireTests: XCTestCase {
         withExtras[NewQuestionnaire.wishesID] = "energy,routine"
         XCTAssertEqual(NewQuestionnaire.planAnswers(withExtras)["goal"], NewQuestionnaire.planAnswers(base)["goal"])
     }
+
+    /// D44: Wünsche umschalten, feste Reihenfolge, leer wird nil.
+    func testToggledWishes() {
+        XCTAssertEqual(NewQuestionnaire.toggledWishes([], "routine"), "routine")
+        XCTAssertEqual(NewQuestionnaire.toggledWishes(["routine"], "healthier"), "healthier,routine")
+        XCTAssertNil(NewQuestionnaire.toggledWishes(["energy"], "energy"))
+    }
 }

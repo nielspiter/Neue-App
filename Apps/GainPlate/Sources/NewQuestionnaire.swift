@@ -14,6 +14,34 @@ enum NewQuestionnaire {
     static let paceID = "pace"
     static let dietID = "diet"
     static let wishesID = "wishes"
+    static let dietRaws: [String] = ["classic", "pescetarian", "vegetarian", "vegan"]
+    static let wishRaws: [String] = ["healthier", "energy", "routine", "strength"]
+
+    static func dietTitle(_ raw: String) -> String {
+        switch raw {
+        case "pescetarian": return T("nq41.diet.pescetarian")
+        case "vegetarian": return T("nq41.diet.vegetarian")
+        case "vegan": return T("nq41.diet.vegan")
+        default: return T("nq41.diet.classic")
+        }
+    }
+
+    static func wishTitle(_ raw: String) -> String {
+        switch raw {
+        case "energy": return T("nq41.wish.energy")
+        case "routine": return T("nq41.wish.routine")
+        case "strength": return T("nq41.wish.strength")
+        default: return T("nq41.wish.healthier")
+        }
+    }
+
+    /// D44: Wunsch an- oder abwählen, gespeichert wie die Mehrfachwahl im Fragebogen (mit Komma, feste Reihenfolge).
+    static func toggledWishes(_ current: [String], _ id: String) -> String? {
+        var set: Set<String> = Set(current)
+        if set.contains(id) { set.remove(id) } else { set.insert(id) }
+        let ordered: [String] = wishRaws.filter { set.contains($0) }
+        return ordered.isEmpty ? nil : ordered.joined(separator: ",")
+    }
 
     enum Pace: String, CaseIterable {
         case slow, standard, fast
