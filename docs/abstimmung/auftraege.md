@@ -116,7 +116,7 @@ Reihenfolge: nach A-2026-12-05-3 (P9), vor A-2026-12-05-4 (P15)
 Fertig, wenn: Blatt, Texte und Tests im Pull Request, CI grün, Bericht hier angehängt.
 Modell: Opus 5.5 (Bauen)
 
-## A-2026-12-05-7 | GainPlate | offen
+## A-2026-12-05-7 | GainPlate | in Arbeit (Zugang 2, 2026-12-05)
 Englische Texte der neuen Oberfläche prüfen (nur lesen, nichts am Code ändern). Quelle: `claude/project-thread-rszyxa`,
 Texte mit den Kürzeln `np*` (neue Oberfläche) in den Sprachdateien von `Apps/GainPlate/`. Ergebnis als Tabelle in der
 neuen Datei `Apps/GainPlate/docs/en-pruefung-2026-12-05.md`: Schlüssel, DE, EN heute, Vorschlag EN, Grund (Fehler,
@@ -127,7 +127,7 @@ Reihenfolge: 1
 Fertig, wenn: Datei im Pull Request, Bericht hier angehängt.
 Modell: Sonnet 5.5
 
-## A-2026-12-05-8 | GainPlate | offen
+## A-2026-12-05-8 | GainPlate | in Arbeit (Zugang 2, 2026-12-05)
 Vorschlagsliste für Stufe 2 (eigene Gestaltung nach der nahen Fassung; Hintergrund: `Apps/GainPlate/AUFGABEN.md` und
 `Apps/GainPlate/APP.md` auf `rszyxa`, Leitbild Cal AI). Ziel: wo sich GainPlate sichtbar und erlaubt von Cal AI
 unterscheidet (Apple-Regel 4.3, nichts kopiert), ohne die ruhige Bedienung zu verlieren. Je Vorschlag: Bildschirm,
