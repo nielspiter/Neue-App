@@ -247,3 +247,43 @@ Neue Datei `docs/abstimmung/widersprueche-2026-12-05.md` auf `cznay1`.
 Reihenfolge: 5
 Fertig, wenn: Datei hochgeladen, Bericht hier angehängt.
 Modell: Sonnet 5.5
+
+## A-2026-12-05-14 | Wiederwert | offen
+Prüfsatz „öffentliche Stücke mit bekanntem Preis“ (Regel des Inhabers: er fotografiert keine Stücke). 60 gebrauchte
+Gegenstände aus öffentlichen Quellen (verkaufte Angebote mit Endpreis, Händler-Ankaufspreise), verteilt auf die
+Wiederwert-Kategorien (`Apps/Wiederwert/` auf `hebc7k`). Je Stück: Bezeichnung, Zustand, Link zur Quelle, Bild-Link
+(nur verlinken, nichts herunterladen oder ins Repo legen), belegter Preis mit Datum, erwartete Spanne. Format wie
+`qa/testfotos/faelle.json` (Felder dort ansehen), neue Datei `qa/testfotos/wiederwert-oeffentlich.json` plus kurze
+Beschreibung. Keine erfundenen Preise; ohne Beleg weglassen.
+Arbeitskopie: Zweig `claude/zugang2-wiederwert-pruefsatz` von `hebc7k`, sonst fester Zweig; Pull Request nach `hebc7k`.
+Reihenfolge: 6
+Fertig, wenn: Datei im Pull Request, Bericht hier angehängt.
+Modell: Opus 5.5 (Auswahl), Helfer Sonnet 5.5 (Suche)
+
+## A-2026-12-05-15 | Zutatenklar | offen
+Prüfsatz Zutatenlisten: 80 echte Produkte aus Open Food Facts (offene Daten, Quelle je Eintrag), gemischt halal /
+nicht halal / unklar, mit Allergenen und kritischen Zusatzstoffen (E-Nummern, Gelatine, Alkohol, Aromen). Je Produkt:
+Strichcode, Name, Zutatentext (wörtlich aus Open Food Facts), erwartetes Ergebnis mit Begründung. Strittige Fälle als
+„unklar“ markieren, keine religiöse Bewertung erfinden. Neue Datei `qa/testfotos/zutatenklar-zutaten.json`.
+Arbeitskopie: Zweig `claude/zugang2-zutatenklar-pruefsatz` von `hebc7k`, sonst fester Zweig; Pull Request nach `hebc7k`.
+Reihenfolge: 7
+Fertig, wenn: Datei im Pull Request, Bericht hier angehängt.
+Modell: Opus 5.5 (Bewertung), Helfer Sonnet 5.5 (Daten holen)
+
+## A-2026-12-05-16 | GainPlate | offen
+Prüfsatz Lebensmittel-Suche: 250 typische deutsche Suchbegriffe (Grundlebensmittel, Gerichte, Tippfehler, Mehrzahl,
+regionale Wörter wie „Semmel“, „Topfen“, „Erdäpfel“), je Begriff die erwartete Art des ersten Treffers und was nicht
+oben stehen darf (z. B. englische Markenprodukte). Grundlage für Tests der deutschen Suche (`GermanFoodSearch` auf
+`rszyxa`). Neue Datei `Apps/GainPlate/docs/suche-pruefsatz.json` plus Beschreibung; Zugang 1 macht daraus Tests.
+Arbeitskopie: Zweig `claude/zugang2-gainplate-suche` von `rszyxa`, sonst fester Zweig; Pull Request nach `rszyxa`.
+Reihenfolge: 8
+Fertig, wenn: Datei im Pull Request, Bericht hier angehängt.
+Modell: Opus 5.5
+
+## A-2026-12-05-17 | Wiederwert, Zutatenklar | offen
+Englische Texte prüfen wie A-2026-12-05-7, für Wiederwert und Zutatenklar (Sprachdateien unter `Apps/<Name>/` auf
+`hebc7k`). Je App eine Tabelle (Schlüssel, DE, EN heute, Vorschlag, Grund), höchstens 60 Zeilen je App, wichtigste zuerst.
+Neue Dateien `Apps/<Name>/docs/en-pruefung-2026-12-05.md`; Pull Request nach `hebc7k` (nur diese Dateien).
+Reihenfolge: 9
+Fertig, wenn: beide Dateien im Pull Request, Bericht hier angehängt.
+Modell: Sonnet 5.5
