@@ -128,6 +128,14 @@ struct NewTodayView: View {
                         .fill(selected ? style.primaryButtonFill.color : Color.clear)
                     Circle()
                         .strokeBorder(today ? style.kcalAccent.color : style.cardBorder.color, lineWidth: today ? 2 : 1)
+                    // Tagesring: wie weit das Kalorienziel an diesem Tag erreicht ist; nur wo Zahlen gezeigt werden.
+                    if showsNumbers && has {
+                        Circle()
+                            .trim(from: 0, to: NewTodayWeek.progress(d, plan: planStore.plan, meals: meals))
+                            .stroke(style.kcalAccent.color, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                            .padding(1.5)
+                    }
                     Text(d.formatted(.dateTime.day()))
                         .font(.subheadline.weight(.semibold))
                         .monospacedDigit()

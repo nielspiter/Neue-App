@@ -34,8 +34,8 @@ Reihenfolge: P0–P2 zuerst (Tag 1–3), danach laufen die Pakete beider Zugäng
   - Stand: SurfaceStyle angelegt (Stufe-1-Werte), noch nicht verdrahtet
 
 ## Parallel möglich (Z2, eigene Dateien)
-- [ ] P9 (belegt Z2, ab 5.12. 7:23 Wien: Format, Skript, Suchlogik mit Tests, keine BLS-Daten) Deutsche Lebensmittel-Datenbank: BLS 4.0 (7.140 Lebensmittel, kostenlos, laut FAQ für Apps freigegeben, siehe bls-pruefung.md; Quellenangabe; Mitgabe im App-Paket per Anfrage beim MRI klären, nur mit Niels' Ja) aufbereiten, deutsche Reihenfolge der Treffer, englische Treffer raus; als Daten + Suchlogik mit Tests | Z2
-- [ ] P10 Suchen-Blatt: Suche, „Gespeichert“ (Lesezeichen), „Zuletzt“, Text beschreiben → KI; ersetzt Favoriten/Meine Gerichte/Bibliothek/Verwalten | Z2
+- [ ] P9 (5.12. 11:40 UTC von Z2 an Z1 zurück, Z2 ohne Lieferung; Z1: Format, Skript, Suchlogik mit Tests, keine BLS-Daten) Deutsche Lebensmittel-Datenbank: BLS 4.0 (7.140 Lebensmittel, kostenlos, laut FAQ für Apps freigegeben, siehe bls-pruefung.md; Quellenangabe; Mitgabe im App-Paket per Anfrage beim MRI klären, nur mit Niels' Ja) aufbereiten, deutsche Reihenfolge der Treffer, englische Treffer raus; als Daten + Suchlogik mit Tests | Z1
+- [ ] P10 Suchen-Blatt: Suche, „Gespeichert“ (Lesezeichen), „Zuletzt“, Text beschreiben → KI; ersetzt Favoriten/Meine Gerichte/Bibliothek/Verwalten | Z1 (5.12. von Z2 zurück)
 - [x] P11 (belegt Z1, 5.12. 04:31 UTC) Strichcode-Ablauf neu (ein Weg, Ergebnis wie P3) | Z2
   - Stand: gebaut, noch nicht von der CI geprüft (kein Mac): `NewBarcodeFlowView` (Kamera, Ergebnis-Karte mit Name, kcal, drei Nährwerten, Menge in g/Portion, Mahlzeit, „Eintragen“ über `Booking.commit`; unbekannter Code: Etikett lesen oder von Hand anlegen; ohne Netz: Hinweis, nochmal oder von Hand), `NewBarcodeLogic` ohne Oberfläche, Texte `np11.*`, Tests `NewBarcodeTests`. „Strichcode“ im Blatt „Eintragen“ (`NewEntrySheet`) öffnet den Ablauf direkt, `RootView` unverändert. Abhaken nach grüner CI.
 - [x] P12 (belegt Z1, 5.12. 04:00 UTC, weil Z2 erst 7:23 Wien startet) Fortschritt-Seite: Gewichtskurve mit Zieldatum, Wochen-Kalorien, Serie; Wochen-Vorschlag des lernenden Verbrauchs | Z2
@@ -45,7 +45,7 @@ Reihenfolge: P0–P2 zuerst (Tag 1–3), danach laufen die Pakete beider Zugäng
   - Stand: gebaut, noch nicht von der CI geprüft (kein Mac): `NewProfileView.swift` (neun Zeilen in Karten, `NewProfileRows` ohne Oberfläche), Reiter in `RootView` bei `NewSurface.isOn`, Texte `np13.*`, Tests `NewProfileTests`. Offen: Geburtsjahr, Größe und Geschlecht haben keine bestehende Änderungsseite (Zeile „Angaben“ öffnet vorerst den Profilnamen). Abhaken nach grüner CI.
 - [x] P14 (belegt Z1, 5.12. 04:31 UTC) Training- und Gewicht-Blätter | Z2
   - Stand: gebaut, noch nicht von der CI geprüft (kein Mac): `NewQuickSheets.swift` (`NewTrainingSheet`, `NewWeightSheet`), Rechenlogik `NewQuickSheetsLogic`, Verdrahtung in `performEntryChoice` bei `NewSurface.isOn`, Texte `np14.*`, Tests `NewQuickSheetsTests`. Abhaken nach grüner CI.
-- [ ] P15 (erster Teil belegt Z2 ab 5.12.: PRUEFLISTE.md aus docs/durchklick-2026-12-04.md, UI-Rundgang-Gerüst) Tests: UI-Rundgang Hauptablauf in der CI, Bildschirmfotos aller neuen Seiten, Prüfliste Niels' 17 Punkte | Z2
+- [ ] P15 (erster Teil 5.12. 11:40 UTC von Z2 an Z1 zurück: PRUEFLISTE.md aus docs/durchklick-2026-12-04.md, UI-Rundgang-Gerüst) Tests: UI-Rundgang Hauptablauf in der CI, Bildschirmfotos aller neuen Seiten, Prüfliste Niels' 17 Punkte | Z1
 
 ## Schluss (Z1)
 - [ ] P16 Zusammenführen, Gesamtprüfung (Prüfer-Strang), Abgleich Cal-AI-„nicht übernehmen“-Liste, TestFlight | Z1
@@ -64,8 +64,9 @@ Spalten: Beginn (UTC) · zusammengeführt (Commit, UTC) · Nacharbeit ja/nein ·
 | Fehler aus Durchklick (5 Punkte) | Z1 | 4.12. 19:38 | 5b930d63, 19:41 (grün) | nein | keine | keine |
 | P0 Schalter neue Oberfläche | Z1 | 4.12. 19:52 | 1241f5b7, grün mit 82f7f7f2 | nein | keine | keine |
 | P1 Speicher-Dienst | Z1 | 4.12. 19:52 | f9f7f249, grün mit 82f7f7f2 | ja (Test-Kompilierfehler @MainActor, 1 Zeile) | keine | keine |
-| P9 Datenbank-Format | Z2 | 5.12. | | | | |
-| P15 Prüfliste, Gerüst | Z2 | 5.12. | | | | |
+| P9 Datenbank-Format | Z2 → Z1 | 5.12. (Z2 still ab 06:23 UTC, Z1 ab 11:40 UTC) | 8df0f8be, 5.12. 11:45, CI offen | | keine | Spaltennamen BLS offen (MRI-Doku) |
+| P15 Prüfliste, Gerüst | Z2 → Z1 | 5.12. (Z2 still ab 06:23 UTC, Z1 ab 11:40 UTC) | 6a6d515e, 5.12. 11:46 | | keine | UI-Test-Ziel fehlt in project.yml |
+| P10 Suchen-Blatt | Z2 → Z1 | 5.12. 11:40 UTC | df4459ea, 5.12. 11:48, CI offen | | 1 (Strings-Ende) | keine |
 | P2 Gestaltungswerte | Z1 | 4.12. 20:35 | daf87d1f, grün mit 8881d910 | nein | keine | keine |
 | P3 Durchstich (Heute neu) | Z1 | 4.12. 20:38 | 8881d910, grün | nein | keine | keine |
 | P4+P5 Heute fertig, Plus-Knopf | Z1 | 5.12. 03:00 | 3380205a, grün mit 0f327e59 | nein | 1 (Strings-Ende) | keine |

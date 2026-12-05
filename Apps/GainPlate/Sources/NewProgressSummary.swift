@@ -32,7 +32,8 @@ struct NewProgressSummary: Equatable {
     var goalKg: Double?
     /// Voraussichtlicher Zielmonat (Monatsanfang). `nil` ohne Ziel, im Schutzfall, zahlenarm oder beim Halten.
     var targetMonth: Date?
-    /// Wiegungen der letzten 90 Tage, älteste zuerst. Leer, wenn Zahlen ausgeblendet sind.
+    /// Alle Wiegungen bis heute, älteste zuerst; die Kurve zeigt davon den gewählten Zeitraum (`WeightRange`).
+    /// Leer, wenn Zahlen ausgeblendet sind.
     var weightPoints: [WeightPoint]
     /// Kalorien-Zahlen und Ziel-Linie der Woche dürfen angezeigt werden.
     var showsWeekNumbers: Bool
@@ -49,7 +50,28 @@ struct NewProgressSummary: Equatable {
     /// Es gibt heute einen Vorschlag des lernenden Verbrauchs zum Übernehmen (Erhöhen oder Senken, fällig).
     var hasSuggestion: Bool
 
-    static let chartDays = 90
+    /// Zeitraum der Gewichtskurve (Branchenstandard: Monat, drei Monate, halbes Jahr, alles). Vorwahl drei Monate.
+    enum WeightRange: String, CaseIterable, Identifiable {
+        case month, quarter, half, all
+        var id: String { rawValue }
+        /// Tage zurück ab heute; `nil` = alle Wiegungen.
+        var days: Int? {
+            switch self {
+            case .month: return 30
+            case .quarter: return 90
+            case .half: return 182
+            case .all: return nil
+            }
+        }
+        var titleKey: String { "ns.range.\(rawValue)" }
+    }
+
+    /// Punkte der Kurve im gewählten Zeitraum, älteste zuerst.
+    func rangePoints(_ range: WeightRange, now: Date = .now, calendar: Calendar = .current) -> [WeightPoint] {
+        guard let days = range.days,
+              let since = calendar.date(byAdding: .day, value: -days, to: calendar.startOfDay(for: now)) else { return weightPoints }
+        return weightPoints.filter { $0.date >= since }
+    }
 
     /// `gate`: Zustand der Schutzprüfung. `weeklyHandled`: Zeitpunkt des zuletzt bearbeiteten Abgleichs
     /// (`WeeklyCheck.storageKey`).
@@ -62,9 +84,8 @@ struct NewProgressSummary: Equatable {
         let sorted: [WeightEntry] = weights.filter { $0.kg > 0 }.sorted { $0.date < $1.date }
 
         // Gewicht
-        let since: Date = calendar.date(byAdding: .day, value: -chartDays, to: now) ?? now
         let points: [WeightPoint] = weightNumbers
-            ? sorted.filter { $0.date >= since && $0.date <= now }.map { WeightPoint(date: $0.date, kg: $0.kg) }
+            ? sorted.filter { $0.date <= now }.map { WeightPoint(date: $0.date, kg: $0.kg) }
             : []
         let forecast: Bool = ProtectionGate.showsNumbers(.forecast, gate)
         var month: Date?

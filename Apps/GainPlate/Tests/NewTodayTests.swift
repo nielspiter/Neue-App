@@ -140,4 +140,16 @@ final class NewTodayTests: XCTestCase {
         XCTAssertEqual(shownEaten, 1600)
         XCTAssertEqual(s.left, RemainingValue.open(DayTargets.fallbackKcal - shownEaten))
     }
+
+    // MARK: Tagesring in der Wochenleiste
+
+    func testWeekProgressZeroWithoutEntriesAndCapped() throws {
+        let ctx = try memoryContext()
+        XCTAssertEqual(NewTodayWeek.progress(today, plan: nil, meals: []), 0)
+        let big = Meal(date: Date(), name: "Viel", kcal: DayTargets.fallbackKcal * 2, protein: 10, carbs: 10, fat: 5)
+        ctx.insert(big)
+        try ctx.save()
+        let meals = try ctx.fetch(FetchDescriptor<Meal>())
+        XCTAssertEqual(NewTodayWeek.progress(today, plan: nil, meals: meals), 1, accuracy: 0.0001)
+    }
 }

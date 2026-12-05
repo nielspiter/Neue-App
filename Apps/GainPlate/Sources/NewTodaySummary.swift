@@ -68,6 +68,13 @@ enum NewTodayWeek {
         meals.contains { calendar.isDate($0.date, inSameDayAs: day) }
     }
 
+    /// Anteil des Tagesziels an Kalorien (0…1) für den Ring um den Tag in der Wochenleiste (Branchenstandard
+    /// „Tagesringe“). Ohne Eintrag oder ohne Ziel 0. Rechnet mit `NewTodaySummary`, also wie die große Karte.
+    static func progress(_ day: Date, plan: GainPlan?, meals: [Meal], calendar: Calendar = .current) -> Double {
+        guard hasEntries(day, meals: meals, calendar: calendar) else { return 0 }
+        return NewTodaySummary.make(plan: plan, meals: meals, day: day, calendar: calendar).kcalProgress
+    }
+
     /// Gewählter Tag oder, ohne Wahl, heute (immer als Tagesbeginn).
     static func chosenDay(_ selected: Date?, today: Date = .now, calendar: Calendar = .current) -> Date {
         calendar.startOfDay(for: selected ?? today)

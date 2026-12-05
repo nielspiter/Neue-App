@@ -1,0 +1,145 @@
+# GainPlate: Prüfliste zu Niels' 17 Punkten (neue Oberfläche)
+
+Stand 5.12.2026 (Paket P15, erster Teil). Quelle der Punkte: `docs/durchklick-2026-12-04.md` (Durchklick vom 4.12.).
+Der Status stammt aus dem Quelltext, nicht aus einem Lauf auf dem iPhone: Swift wird nur in der CI gebaut, ein Mac fehlt.
+Bitte beim Gerätetest (P17) gegenprüfen.
+
+## So schaltest du die neue Oberfläche ein
+
+1. App öffnen, unten rechts auf „Plan“ tippen, ganz nach unten wischen.
+2. Schalter „Neue Oberfläche (Test)“ einschalten. Er steht nur in der Test-Fassung (TestFlight), nie im App Store.
+3. Unten stehen jetzt genau drei Reiter: **Heute**, **Fortschritt**, **Profil**. In der Mitte der runde Foto-Knopf.
+4. Zurück zur alten Oberfläche: Reiter „Profil“, ganz nach unten, Schalter ausschalten. Deine Einträge bleiben gleich.
+
+## Wie du die Tabelle liest
+
+- **erfüllt**: In der neuen Oberfläche so zu sehen, wie du es wolltest.
+- **teilweise**: Ein Teil ist umgesetzt, ein Teil fehlt noch oder liegt noch in der alten Gestalt vor.
+- **offen**: Noch nichts Sichtbares geändert.
+
+Kurz: 5 erfüllt, 7 teilweise, 5 offen.
+
+## Die 17 Punkte
+
+### P1 Farben von Eiweiß, Fett und Kohlenhydraten (rosa und lila wirkten künstlich)
+- **Das muss zu sehen sein:** Auf „Heute“ drei kleine Kacheln unter der Kalorien-Karte, jede mit einem Farbpunkt und dem Namen.
+- **Erfüllt, wenn:** Eiweiß rot, Kohlenhydrate gelb-orange, Fett blau. Kein Rosa, kein Lila.
+- **Status: erfüllt.** `Sources/Design/SurfaceStyle.swift` (Stufe 1: Eiweiß 0xD9534F, Kohlenhydrate 0xE0A030, Fett 0x4F7FD9), Kacheln in `Sources/Views/NewTodayView.swift`. Der Ring zeigt nur Kalorien, ohne Eiweiß-Bogen.
+- Hinweis: Das ist die „nahe Fassung“. Eigene Farben kommen erst in Stufe 2 (siehe P14).
+
+### P2 Erste Seite „Heute“: sauberer, Richtung Cal AI
+- **Das muss zu sehen sein:** Oben der Tag mit Datum, eine Wochenleiste, eine Kalorien-Karte (große Zahl, gegessen, Ziel, Ring), drei Kacheln, darunter „Heute eingetragen“.
+- **Erfüllt, wenn:** Keine Etiketten wie „Aufbau · Woche 1“ oder „Trainingstag“, kein „Meine Woche“-Link, keine drei Eingabewege nebeneinander, keine doppelten Zahlen in Ring und Balken. Eingetragen wird nur über den Foto-Knopf in der Mitte.
+- **Status: erfüllt.** `Sources/Views/NewTodayView.swift`, `Sources/NewTodaySummary.swift`. Das Phasen-Etikett steht nur beim Aufbauen (`NewSurfaceWording.showsBuildPhaseLabel`) und kommt in `NewTodayView` gar nicht vor.
+
+### P3 Zu oft „ca.“ (klingt unsicher)
+- **Das muss zu sehen sein:** „Heute“ mit mindestens einem Foto-Eintrag; danach das Blatt „Eintragen“ und das Foto-Ergebnis.
+- **Erfüllt, wenn:** Auf jedem dieser Bildschirme steht „ca.“ höchstens einmal. Das Tagesziel und echte Zahlen haben kein „ca.“. Bei einer Foto-Schätzung zeigt ein kleines Funkel-Zeichen in der Liste „geschätzt“.
+- **Status: teilweise.** Heute (nur „ca. … kcal gegessen“), Blatt „Eintragen“ und Foto-Ergebnis sind umgestellt und mit Tests belegt: `Sources/NewSurfaceWording.swift`, `Tests/NewSurfaceWordingTests.swift`. Offen laut `AUFGABEN.md` (P8): Detail einer Mahlzeit und die Wasser-Karte. Der Hinweis „Heute sind Foto-Schätzungen dabei. Die Zahlen sind ungefähr …“ enthält zusätzlich das Wort „ungefähr“.
+
+### P4 Suche liefert fast nichts, nur Englisches
+- **Das muss zu sehen sein:** Foto-Knopf → „Suchen“ → „Rotkohl“ eintippen.
+- **Erfüllt, wenn:** Deutsche Treffer für Grundlebensmittel (Rotkohl, Käse, Skyr) in sinnvoller Reihenfolge, keine englischen Treffer; wenn nichts da ist, steht „nichts gefunden“.
+- **Status: offen.** „Suchen“ öffnet noch das alte Blatt `QuickAddView` (`Sources/Views/QuickAddView.swift`). Die deutsche Datenbank (BLS) ist Paket P9, das neue Such-Blatt Paket P10, beide nicht gebaut.
+
+### P5 Wege zum Eintragen unklar (5 Reiter, „Zahlen“)
+- **Das muss zu sehen sein:** Auf den runden Foto-Knopf tippen. Es öffnet das Blatt „Eintragen“.
+- **Erfüllt, wenn:** Genau fünf große Zeilen: Foto, Strichcode, Suchen, Training, Gewicht, jede mit einem kurzen Satz. Kein Reiter „Zahlen“, kein Reiter „Bibliothek“.
+- **Status: teilweise.** Das Blatt mit den fünf Wegen steht: `Sources/Views/NewEntrySheet.swift`, `Sources/NewEntryChoice.swift`. Aber „Suchen“ führt noch in das alte Blatt mit den alten Reitern (Scannen, Suchen, Foto · Text, Zahlen, Bibliothek). Erst mit P10 ist das erledigt.
+
+### P6 Favoriten, Meine Gerichte, Bibliothek, Verwalten: doppelt und verwirrend
+- **Das muss zu sehen sein:** Beim Suchen eine einzige Liste mit „Gespeichert“ und „Zuletzt“.
+- **Erfüllt, wenn:** Keine Unterreiter Favoriten / Lebensmittel / Meine Gerichte, keine Karte „Verwalten“.
+- **Status: offen.** In der neuen Oberfläche sind die Zeilen „Eigene Lebensmittel“ und „Bibliothek“ aus dem Profil weg (`NewProfileRows.hiddenOldPages`), aber das alte Eintragen-Blatt über „Suchen“ zeigt die Bibliothek noch. Kommt mit P10.
+
+### P7 Gericht anlegen ist zu kompliziert
+- **Das muss zu sehen sein:** Ein Gericht aufnehmen, ohne Zutaten einzugeben.
+- **Erfüllt, wenn:** Teller oder Fertiggericht fotografieren und „das habe ich gegessen“ bestätigen genügt.
+- **Status: offen.** Die Seite „Gericht anlegen“ ist unverändert (nur noch über das alte Blatt erreichbar). Das Foto als Weg gibt es (Foto-Knopf), aber ein vereinfachtes „Gericht merken“ gibt es nicht.
+
+### P8 „Teller“-Schalter unklar
+- **Das muss zu sehen sein:** Unten im Eintragen-Blatt beim Suchen.
+- **Erfüllt, wenn:** Kein Schalter „Teller – Erst sammeln, Mengen prüfen …“ mehr.
+- **Status: offen.** Der Schalter steht noch im alten Blatt (`QuickAddView.swift`, Teller-Leiste `PlateBar`). Die fünf Wege der neuen Oberfläche haben ihn nicht.
+
+### P9 Texte setzen „Zunehmen“ voraus („noch 2.000 kcal bis zum Ziel“, Shake-Vorschlag)
+- **Das muss zu sehen sein:** Heute mit dem Ziel „Halten“ oder „Körperumbau“ (Fragebogen neu durchlaufen).
+- **Erfüllt, wenn:** Unter der großen Zahl steht „kcal übrig“, nicht „noch bis zum Ziel“. Kein Shake-Vorschlag, kein „Tipp für mehr“, kein „Teller aufwerten“.
+- **Status: erfüllt** für die drei Ziele der neuen Oberfläche (Aufbauen, Halten, Körperumbau): `Sources/NewSurfaceWording.swift` (`showsFillUpIdeas`, `leftKey`), Tests `NewSurfaceWordingTests`. **Lücke:** Ein Ziel „Abnehmen“ gibt es im neuen Fragebogen nicht (`Sources/NewQuestionnaire.swift`). Das ist bewusst so: Abnehmen und Definieren bleiben nach deinem Beschluss aus, bis eine Fachprüfung vorliegt (`LoseRules.released = false`). Dein Wunsch in P17 nennt „abnehmen, zunehmen, halten“; das kommt nach der Fachprüfung.
+
+### P10 Scannen: Strichcode und Foto vermischt, „da kommt gar nichts“; Mahlzeit fotografieren ist gut
+- **Das muss zu sehen sein:** Foto-Knopf → „Foto“: Kamera „Essen fotografieren“. Foto-Knopf → „Strichcode“: Kamera mit Strichcode.
+- **Erfüllt, wenn:** Foto und Strichcode sind getrennte Wege mit je einem Tipp. Nach dem Schließen springt nichts auf einen fremden Reiter, das Ergebnis landet in „Heute eingetragen“.
+- **Status: teilweise.** Foto: eigener Weg (`RootView.performEntryChoice` → `openScan`). Strichcode: eigener, neuer Ablauf mit Ergebnis-Karte (`Sources/Views/NewBarcodeFlowView.swift`, Paket P11, CI grün laut `AUFGABEN.md`). Etikett lesen und Beschreiben statt Fotografieren gibt es nur noch im alten Blatt. Das Zurückspringen auf „Suchen“ gilt dort weiter.
+
+### P11 Schritte und Bewegung: Cal AI besser, Benutzerführung besser
+- **Das muss zu sehen sein:** Foto-Knopf → „Training“ und „Gewicht“.
+- **Erfüllt, wenn:** Bewegung und Gewicht sind je ein kurzes Blatt, ohne die Seite „Bewegung und Gewohnheiten“.
+- **Status: teilweise.** Kurze Blätter vorhanden: `Sources/Views/NewQuickSheets.swift` (Paket P14, `NewTrainingSheet`, `NewWeightSheet`). Eine Schritte-Seite gibt es in der neuen Oberfläche nicht; Schritte kommen nur über Apple Health (Profil → Apple Health). Ob das genügt, entscheidest du.
+
+### P12 Wasser, Trinkziel, Schrittziel nicht durchdacht
+- **Das muss zu sehen sein:** Reiter „Fortschritt“ und Reiter „Profil“.
+- **Erfüllt, wenn:** Nirgends ein Schalter „Wasser erfassen“, kein Trinkziel, kein Schrittziel.
+- **Status: erfüllt.** `Sources/Views/NewProgressView.swift` und `Sources/Views/NewProfileView.swift` enthalten sie nicht; die alte Seite bleibt im Code für Fassung 1 (abgeschaltet, nicht gelöscht).
+
+### P13 Fortschritt: zu viel, zu verwirrend
+- **Das muss zu sehen sein:** Reiter „Fortschritt“.
+- **Erfüllt, wenn:** Eine kurze Seite: Gewicht mit Kurve (Zeitraum 1 M / 3 M / 6 M / Alles), Kalorien der Woche, Serie. Keine „Weiteren Auswertungen“, kein „Wochen-Abgleich“ mit „Tag 6 von 11“ ohne Erklärung.
+- **Status: erfüllt.** `Sources/Views/NewProgressView.swift`, `Sources/NewProgressSummary.swift`. Der Wochen-Vorschlag erscheint nur, wenn heute einer vorliegt (`WeeklyCheckCard`). Er trägt noch den alten Namen; ob er klar genug ist, zeigt der Gerätetest.
+
+### P14 Eigenes Aussehen, nicht wie Cal AI (Symbole, Icons)
+- **Das muss zu sehen sein:** Alle drei Reiter, Symbole in Listen und Knöpfen.
+- **Erfüllt, wenn:** Eigene Farben, Knopfformen und Symbole, erkennbar anders als Cal AI.
+- **Status: offen** (bewusst). Stufe 1 ist absichtlich nah an Cal AI; Stufe 2 „Verfremdung“ wartet auf dein Ja. `SurfaceStyle.stage2` ist noch eine Kopie von Stufe 1 (`Sources/Design/SurfaceStyle.swift`).
+
+### P15 Plan / Tageziele: unklar, 35 Nährstoffzeilen, „Kein Richtwert“
+- **Das muss zu sehen sein:** Reiter „Profil“ → „Meine Ziele“.
+- **Erfüllt, wenn:** Kurze Liste: Ziel und Tempo, Tagesziele. Keine „Trainingstage“, „Phase und Sperre“, „Feineinstellungen“. Auf der Tagesziel-Seite nur Kalorien, Eiweiß, Fett, Kohlenhydrate, nicht 35 Zeilen.
+- **Status: teilweise.** Der Plan-Reiter ist durch ein schlankes Profil ersetzt (`Sources/Views/NewProfileView.swift`, Trainingstage, Phase, Feineinstellungen, Wochenplan, Rezepte in `hiddenOldPages`). Die Seite „Tagesziele“ dahinter ist die alte (`SettingsPage.dailyTargets`) mit den langen Nährstofflisten.
+
+### P16 Zunehm-Reste („Aufbau · Woche 1“, „Muskeln aufbauen“, Zuschläge, Shakes)
+- **Das muss zu sehen sein:** Heute, Foto-Ergebnis, Plan nach dem Fragebogen, jeweils mit Ziel Halten.
+- **Erfüllt, wenn:** Kein Wort aus dem Aufbau-Bereich, solange das Ziel nicht Aufbauen ist.
+- **Status: teilweise.** Heute, Foto-Ergebnis und Plan-Quelle sind je nach Ziel getrennt (`NewSurfaceWording`). Das Ziel „Aufbauen“ mit seinen Texten und das alte Ziel-und-Tempo-Blatt bleiben bewusst. Die Seite „Meine Ziele“ zeigt weiter die alten Texte. Das Wort „GainPlate“ im App-Namen selbst bleibt.
+
+### P17 Kernablauf: Ziele festlegen, Strichcode oder KI-Foto, in den Plan eintragen, Bilanz sehen
+- **Das muss zu sehen sein:** Frisch starten: kurzer Fragebogen (eine Frage je Seite) → Plan → Heute → Foto-Knopf → Foto oder Strichcode → Eintrag erscheint in „Heute eingetragen“, die Zahl „übrig“ sinkt.
+- **Erfüllt, wenn:** Das gelingt ohne Umweg und mit wenigen Tipps. Heute zeigt Ziel und Rest auf einen Blick.
+- **Status: teilweise.** Fragebogen (`Sources/NewQuestionnaire.swift`), Plan, Foto, Strichcode und Heute-Bilanz hängen zusammen. Es fehlt: Ziel „Abnehmen“ im neuen Fragebogen (bewusst aus bis zur Fachprüfung), der Verbrauch (Fortschritt › Geschätzter Verbrauch) als eigene Anzeige neben der Tagesbilanz, und ein Lauf auf dem iPhone als Beleg.
+
+## Zusammenfassung
+
+| Status | Anzahl | Punkte |
+|---|---|---|
+| erfüllt | 5 | P1, P2, P9, P12, P13 |
+| teilweise | 7 | P3, P5, P10, P11, P15, P16, P17 |
+| offen | 5 | P4, P6, P7, P8, P14 |
+
+Größte Hebel: P10 (neues Suchen-Blatt, löst P4, P5, P6, P8 zusammen) und P9 (deutsche Datenbank, löst P4).
+
+## UI-Rundgang: Ziel fehlt noch
+
+Das Projekt GainPlate hat **kein UI-Test-Ziel**. `Apps/GainPlate/project.yml` kennt nur `GainPlateTests` (Typ `bundle.unit-test`); die CI (`.github/workflows/ci.yml`) führt nur dieses aus. Ein Roboter-Rundgang existiert nur als Qualitätslauf: `scripts/qa_run.sh` und `scripts/qa_hauptablauf.sh` hängen `qa/UIRundgang` bzw. `qa/UIAblauf` für einen Lauf an eine temporäre Datei `qa.yml` an, nichts davon steht in `project.yml`.
+
+Die Testdatei liegt fertig bereit: `Apps/GainPlate/UITests/NewSurfaceTourUITests.swift`. Sie startet mit `-newSurface YES -seedDemo YES -shotStage 2` auf Deutsch (`-AppleLanguages (de) -AppleLocale de_DE`) und prüft: die Reiter Heute, Fortschritt und Profil; das Blatt „Eintragen“ mit fünf Wegen; Profil → „Meine Angaben“. Fünf weitere Schritte (Kamera, Strichcode-Nummer, deutsche Suche, Test-Schalter, Gewicht) sind als `XCTSkip` mit „wartet auf …“ vorbereitet. Sie nutzt nur Beschriftungen, die es schon gibt; in der App wurde nichts geändert.
+
+Damit sie läuft, braucht `project.yml` (bitte du entscheiden) dieses Ziel und eine Zeile im Schema:
+
+```yaml
+  GainPlateUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+    dependencies:
+      - target: GainPlate
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.gainplate.uitests
+        DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+```
+
+Im Schema `GainPlate` unter `build.targets` den Eintrag `GainPlateUITests: [test]` und unter `test.targets` den Eintrag `- GainPlateUITests` ergänzen. Wichtig: Der Ordner heißt `UITests` und liegt neben `Tests`, damit die Unit-Tests ihn nicht miteinbauen.
+
+In `ci.yml` läuft `xcodebuild test -project ${{ matrix.app }}.xcodeproj -scheme ${{ matrix.app }}` schon über das Schema; mit dem Eintrag im Schema liefen die UI-Tests dort mit, auf dem gleichen Simulator. UI-Tests brauchen meist mehr Zeit; sie ließen sich alternativ in einen eigenen Schritt oder einen eigenen Workflow auslagern.
