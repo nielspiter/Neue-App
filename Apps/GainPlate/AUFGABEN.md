@@ -172,4 +172,5 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D88 Gewichtsverlauf: Einheit aus den Einstellungen (vorher fest „kg“), auf der neuen Oberfläche Wochentag und Veränderung zur Wiegung davor
 - [ ] D89 Erinnerungen-Seite: Vorschau der Mitteilung wie im Foto-Ergebnis (D48) über den Schaltern, nur neue Oberfläche
 - [x] D90 Fest geschriebenes „kg“ an drei Stellen (Plan-Ziel, Trend-Kopf in Einsichten und Detail) auf die gewählte Einheit umgestellt; Gramm bei Lebensmitteln bleiben
-- [ ] D91 Diagramme mit Gewicht (Plan-Weg, Einsichten): Achsen und Werte in lb zeigen, wenn lb gewählt (Units.displayMass)
+- [x] D91 Plan-Weg und Jahresrückblick: Gewichtsachse und Tempo-Satz in der gewählten Einheit
+- [ ] D92 Plan-Seite (PlanScreen Zeile 179) und Wochen-Hinweis „weekly.loss.d“: Tempo in der gewählten Einheit wie D91

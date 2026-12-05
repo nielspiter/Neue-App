@@ -158,16 +158,16 @@ struct PlanRevealView: View {
                 if !plan.isMaintaining {
                 SurfaceOrCard(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(T(plan.isLosing ? "all1.plan.path.lose" : "plan.path", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))))
+                        Text(T(plan.isLosing ? "all1.plan.path.lose" : "plan.path", PlanRevealUnits.paceText(plan.weeklyGainKg)))
                             .font(.system(.subheadline, weight: .semibold))
                         Chart {
                             // Gerade Rechenlinie, kein erwarteter Körperverlauf: beschriftet als „Plan“ (Urteil Astra 2).
-                            LineMark(x: .value("t", plan.startDate), y: .value("kg", plan.startWeight))
+                            LineMark(x: .value("t", plan.startDate), y: .value("kg", Units.displayMass(plan.startWeight)))
                                 .annotation(position: .top, alignment: .leading) {
                                     Text(T("chart.plan")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                                 }
-                            LineMark(x: .value("t", plan.goalDate), y: .value("kg", plan.targetWeight))
-                            PointMark(x: .value("t", plan.goalDate), y: .value("kg", plan.targetWeight))
+                            LineMark(x: .value("t", plan.goalDate), y: .value("kg", Units.displayMass(plan.targetWeight)))
+                            PointMark(x: .value("t", plan.goalDate), y: .value("kg", Units.displayMass(plan.targetWeight)))
                                 .symbolSize(120)
                                 .annotation(position: .top) {
                                     Text(Units.massText(plan.targetWeight)).font(.caption.weight(.bold))
@@ -243,5 +243,12 @@ struct SafetyCard: View {
         .sheet(isPresented: $showHelp) {
             NavigationStack { HelpResourcesView() }
         }
+    }
+}
+
+/// D91: Tempo pro Woche in der gewählten Einheit, bis zwei Nachkommastellen („0,25 kg“ oder „0,55 lb“).
+enum PlanRevealUnits {
+    static func paceText(_ kgPerWeek: Double, _ unit: Units.Mass = Units.mass) -> String {
+        Units.displayMass(kgPerWeek, unit).formatted(.number.precision(.fractionLength(0...2))) + " " + Units.symbol(unit)
     }
 }

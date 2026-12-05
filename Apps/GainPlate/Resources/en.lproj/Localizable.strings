@@ -71,7 +71,7 @@
 "plan.title" = "Your plan is ready";
 "plan.subtitle" = "If your weight rises as planned, you would be at %1$@ kg around %2$@. This is a calculation, not a promise: bodies don't follow plans.";
 "plan.daily" = "Your daily goal";
-"plan.path" = "Your chosen pace: about %@ kg per week";
+"plan.path" = "Your chosen pace: about %@ per week";
 "plan.weeks" = "About %d weeks to your goal. We'll adjust as you log your weight.";
 "plan.cta" = "Let's go";
 "safety.title" = "We want you to be well";
@@ -3444,7 +3444,7 @@
 /* Alle drei Ziele (3.12.2026) */
 "all1.head.paceValue.lose" = "−%@ kg/week";
 "all1.head.paceValue.hold" = "±0 kg/week";
-"all1.plan.path.lose" = "Your chosen pace: about %@ kg less per week";
+"all1.plan.path.lose" = "Your chosen pace: about %@ less per week";
 "all1.plan.subtitle.lose" = "If your weight drops as planned, you would be at %1$@ kg around %2$@. This is a calculation, not a promise: bodies don't follow plans.";
 "all1.plan.subtitle.hold" = "Your goal: hold about %@ kg. Your daily target sits at your estimated expenditure.";
 

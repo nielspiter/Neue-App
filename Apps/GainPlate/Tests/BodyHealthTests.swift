@@ -180,4 +180,10 @@ final class BodyHealthTests: XCTestCase {
         XCTAssertTrue(imperial.contains(Units.symbol(Units.Mass.lb)))
         XCTAssertTrue(imperial.contains(Units.symbol(Units.Energy.kJ)))
     }
+
+    /// D91: Tempo im Plan in der gewählten Einheit.
+    func testPlanPaceUnits() {
+        XCTAssertTrue(PlanRevealUnits.paceText(0.25, .kg).hasSuffix(" kg"))
+        XCTAssertTrue(PlanRevealUnits.paceText(0.25, .lb).hasSuffix(" lb"))
+    }
 }
