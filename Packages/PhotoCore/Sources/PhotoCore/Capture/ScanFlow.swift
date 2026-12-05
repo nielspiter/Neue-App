@@ -283,6 +283,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     ///   - handOff: wenn angegeben, wartet der Ablauf nicht auf das Ergebnis: Nach dem Foto (und Prüfung/Schwärzen)
     ///     schließt er sich, die Auswertung läuft als `PendingScan` weiter, und die App zeigt sie z. B. auf „Heute".
     ///     Neu auswerten und Rückfragen laufen weiter im normalen Ablauf (mit `presetImages`).
+    ///   - resuming: eine fertige Hintergrund-Auswertung (`PendingScan` mit `.done`): Der Ablauf beginnt direkt mit
+    ///     der Ergebnis-Seite der App, ohne neue Auswertung. Neu auswerten, Rückfrage und neues Foto funktionieren wie sonst.
     ///   - result: Ergebnis-Ansicht der App.
     public init(
         config: ScanFlowConfig,
@@ -292,6 +294,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         onFailure: ((ScanFailure) -> Void)? = nil,
         fallback: ScanFallback? = nil,
         handOff: ((PendingScan<Output>) -> Void)? = nil,
+        resuming: PendingScan<Output>? = nil,
         onClose: @escaping () -> Void,
         @ViewBuilder result: @escaping (ScanResult<Output>) -> ResultContent
     ) {
@@ -304,6 +307,12 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         self.fallback = fallback
         self.handOff = handOff
         self.onClose = onClose
+        if let resuming, case .done(let output) = resuming.state {
+            _phase = State(initialValue: .result(resuming.images, output))
+            _captureID = State(initialValue: resuming.id)
+            _depth = State(initialValue: resuming.depth)
+            _presetUsed = State(initialValue: true)
+        }
         self.result = result
     }
 
@@ -640,7 +649,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         let offersPaywall = core.config.theme.layout.entry == .planThenPaywall
         let core = core
         let flow = self
-        let scan = PendingScan<Output>(id: id, images: images) {
+        let scan = PendingScan<Output>(id: id, images: images, depth: depth) {
             func failure(_ reason: ScanFailure.Reason) -> ScanFailure {
                 ScanFailure(captureID: id, images: images, reason: reason, userDescription: description)
             }

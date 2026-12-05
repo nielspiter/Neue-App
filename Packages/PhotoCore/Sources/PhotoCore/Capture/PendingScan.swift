@@ -3,6 +3,8 @@ import SwiftUI
 /// Eine Foto-Auswertung, die weiterläuft, während die App schon wieder ihre Startseite zeigt (z. B. „Heute" mit
 /// einer Karte „Wird ausgewertet …"). Entsteht nur, wenn die App `ScanFlowView(handOff:)` angibt; die App hält das
 /// Objekt (z. B. in einer Liste) und zeigt je nach `state` Platzhalter, Ergebnis oder Fehler mit „Noch einmal".
+/// Ist sie fertig (`.done`), zeigt `ScanFlowView(config:resuming:onClose:result:)` die Ergebnis-Seite der App mit
+/// vollem `ScanResult` (Neu auswerten, Rückfrage, neues Foto), ohne ein zweites Mal auszuwerten.
 /// Gratis-Zählung, Zustimmung, Foto-Prüfung und Schwärzen laufen wie im normalen Ablauf vorher bzw. hier drin.
 /// Nichts wird gespeichert: Beendet iOS die App, ist die laufende Auswertung weg (die App kann die Fotos selbst sichern).
 @MainActor
@@ -18,15 +20,19 @@ public final class PendingScan<Output: Decodable>: Identifiable {
     /// Gleiche Kennung wie `ScanResult.captureID` und `ScanFailure.captureID` dieser Aufnahme.
     public let id: UUID
     public let images: [UIImage]
+    /// Entfernungs-Messung des Hauptfotos (wie `ScanResult.depth`).
+    public let depth: DepthReading?
     public let started: Date
     public private(set) var state: State = .running
 
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private let work: @MainActor () async -> State
 
-    init(id: UUID, images: [UIImage], started: Date = Date(), work: @escaping @MainActor () async -> State) {
+    init(id: UUID, images: [UIImage], depth: DepthReading? = nil, started: Date = Date(),
+         work: @escaping @MainActor () async -> State) {
         self.id = id
         self.images = images
+        self.depth = depth
         self.started = started
         self.work = work
     }
