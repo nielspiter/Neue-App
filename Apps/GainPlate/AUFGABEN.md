@@ -220,4 +220,5 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [ ] D136 Fotoliste: Portionsblatt neue Oberfläche (-shotPortion) als privates Bild, Delta-Kopf D75 prüfen
 - [x] D137 Fotoliste: Gewicht-eintragen-Blatt (neue Oberfläche) als privates Bild
 - [ ] D138 Fotoliste: Training-eintragen-Blatt (neue Oberfläche) als privates Bild
-- [ ] D139 Fotoliste: Fortschritt in dunkler Darstellung als privates Bild
+- [x] D139 Fotoliste: Fortschritt in dunkler Darstellung als privates Bild
+- [ ] D140 Fotoliste: Profil in dunkler Darstellung als privates Bild

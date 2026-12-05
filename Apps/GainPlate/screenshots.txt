@@ -320,3 +320,6 @@ privat-n24-einheiten -shotStage 2 -seedDemo YES -newSurface YES -startTab profil
 privat-n25-hilfe -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -adPage helpCenter
 privat-n26-mahlzeit-detail -shotStage 2 -seedDemo YES -newSurface YES -shotNewDetail YES
 privat-n27-gewicht-eintragen -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -shotNewWeight YES
+dark
+privat-n28-fortschritt-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab progress
+light
