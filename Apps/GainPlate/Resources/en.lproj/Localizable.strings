@@ -4594,3 +4594,10 @@
 
 // D178
 "ns.help3.protection.body" = "If you stated a history of an eating disorder in the questionnaire or your weight is very low, GainPlate becomes calmer: no remaining numbers, no streaks, no food ideas and no suggestions to eat more. You find help contacts in Profile under “Help”. GainPlate does not replace medical care.";
+
+// D107 (GP-0007): export shows up front what the file contains
+"gp7.preview" = "Contains: %@. The file stays on your iPhone until you share it.";
+"gp7.preview.count" = "%1$@ (%2$d)";
+"gp7.preview.empty" = "Nothing to export yet: no meals and no weight.";
+"gp7.area.meals" = "Meals";
+"gp7.area.weights" = "Weight entries";

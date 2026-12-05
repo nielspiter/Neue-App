@@ -270,7 +270,12 @@ private struct NewProfileSubpage: View {
                 NavigationLink {
                     SettingsDestination(page: page, anchor: nil)
                 } label: {
-                    PurposeRow(title: page.title, purpose: page.purpose, systemImage: page.symbol)
+                    // D107 (GP-0007): Die Export-Zeile sagt vorab, was in der Datei steht.
+                    if page == .export {
+                        ExportPreviewRow(page: page)
+                    } else {
+                        PurposeRow(title: page.title, purpose: page.purpose, systemImage: page.symbol)
+                    }
                 }
             }
             if showsLanguage, let url = URL(string: UIApplication.openSettingsURLString) {
@@ -284,6 +289,24 @@ private struct NewProfileSubpage: View {
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// D107 (GP-0007): Zeile „Export“ mit Vorschau, was die Datei enthält (`ExportPreview`, aus der Datei selbst gelesen).
+/// Nur Anzeige: nichts wird gesendet oder gespeichert. Sind Zahlen gerade ausgeblendet (Schutz, zahlenarm), ohne Anzahl.
+private struct ExportPreviewRow: View {
+    let page: SettingsPage
+    @Query(sort: \Meal.date) private var meals: [Meal]
+    @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
+    @Environment(PlanStore.self) private var planStore
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+
+    var body: some View {
+        let gate = GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
+        let preview = ExportPreview.make(meals: meals, weights: weights)
+        PurposeRow(title: page.title,
+                   purpose: preview.text(showCounts: ProtectionGate.showsNumbers(.shareExport, gate)),
+                   systemImage: page.symbol)
     }
 }
 
