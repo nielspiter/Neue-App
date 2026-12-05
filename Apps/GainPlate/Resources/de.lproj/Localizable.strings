@@ -4398,3 +4398,9 @@
 "ns.pending.failed" = "Auswertung hat nicht geklappt";
 "ns.pending.retry" = "Noch einmal";
 "ns.pending.remove" = "Entfernen";
+
+/* Neue Oberfläche: Tagesziele */
+"ns.goals.balance" = "Die Werte gehen immer auf: Änderst du Kalorien oder Eiweiß, passen sich die Kohlenhydrate an. Änderst du Kohlenhydrate oder Fett, passen sich die Kalorien an.";
+"ns.goals.range" = "Möglich: %@ bis %@";
+"ns.goals.save" = "Sichern";
+"ns.goals.cancel" = "Abbrechen";

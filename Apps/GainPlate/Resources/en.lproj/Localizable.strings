@@ -4398,3 +4398,9 @@
 "ns.pending.failed" = "Estimate didn’t work";
 "ns.pending.retry" = "Try again";
 "ns.pending.remove" = "Remove";
+
+/* Neue Oberfläche: Tagesziele */
+"ns.goals.balance" = "The numbers always add up: change calories or protein and carbs adjust. Change carbs or fat and calories adjust.";
+"ns.goals.range" = "Allowed: %@ to %@";
+"ns.goals.save" = "Save";
+"ns.goals.cancel" = "Cancel";
