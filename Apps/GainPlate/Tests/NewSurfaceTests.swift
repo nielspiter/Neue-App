@@ -46,5 +46,10 @@ final class NewSurfaceTests: XCTestCase {
         XCTAssertFalse(NewSurfacePrefs.needsPhotoIntro(newSurface: false, defaults: defaults))
         defaults.set(true, forKey: NewSurfacePrefs.photoIntroKey)
         XCTAssertFalse(NewSurfacePrefs.needsPhotoIntro(newSurface: true, defaults: defaults))
+        // D82: „Hinweise wieder zeigen“ setzt beide Einweisungen zurück.
+        defaults.set(true, forKey: NewSurfacePrefs.barcodeIntroKey)
+        NewSurfacePrefs.resetIntros(defaults: defaults)
+        XCTAssertTrue(NewSurfacePrefs.needsPhotoIntro(newSurface: true, defaults: defaults))
+        XCTAssertFalse(defaults.bool(forKey: NewSurfacePrefs.barcodeIntroKey))
     }
 }

@@ -77,6 +77,8 @@ struct HelpCenterView: View {
                 Section {
                     Button {
                         HelpTips.reset()
+                        // D82: auf der neuen Oberfläche auch die Foto-Kurzanleitung und die Strichcode-Einweisung.
+                        if NewSurface.isOn { NewSurfacePrefs.resetIntros() }
                         Haptics.success()
                         withAnimation { tipsReset = true }
                     } label: {

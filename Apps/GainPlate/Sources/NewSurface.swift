@@ -49,6 +49,12 @@ enum NewSurfacePrefs {
     static let allKeys: [String] = [barcodeIntroKey, kcalShowsEatenKey, photoIntroKey]
 
     /// D54: Kurzanleitung nur auf der neuen Oberfläche und nur, bis sie einmal mit „Verstanden“ geschlossen wurde.
+    /// D82: Einweisungen (Foto-Kurzanleitung, Strichcode) wieder zeigen; „Hinweise wieder zeigen“ in der Hilfe.
+    static func resetIntros(defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: photoIntroKey)
+        defaults.removeObject(forKey: barcodeIntroKey)
+    }
+
     static func needsPhotoIntro(newSurface: Bool = NewSurface.isOn, defaults: UserDefaults = .standard) -> Bool {
         newSurface && !defaults.bool(forKey: photoIntroKey)
     }
