@@ -12,7 +12,10 @@ struct NewTodayView: View {
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
 
     private var style: SurfaceStyle { SurfaceStyle.current }
-    private var day: Date { Calendar.current.startOfDay(for: .now) }
+    /// Gewählter Tag der Wochenleiste; `nil` = heute.
+    @State private var selectedDay: Date?
+    private var day: Date { NewTodayWeek.chosenDay(selectedDay) }
+    private var isToday: Bool { Calendar.current.isDateInToday(day) }
     private var todayMeals: [Meal] { meals.on(day) }
     private var summary: NewTodaySummary { NewTodaySummary.make(plan: planStore.plan, meals: meals, day: day) }
     private var gate: GateState {
@@ -25,6 +28,8 @@ struct NewTodayView: View {
         NavigationStack {
             List {
                 header
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                weekStrip
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 kcalCard
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
@@ -75,7 +80,7 @@ struct NewTodayView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: style.spacing.xs) {
-            Text(T("today.today"))
+            Text(isToday ? T("today.today") : day.formatted(.dateTime.weekday(.wide)))
                 .font(.largeTitle.weight(.bold))
                 .foregroundColor(style.primaryText.color)
             Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
@@ -84,6 +89,56 @@ struct NewTodayView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Wochenleiste
+
+    /// Sieben Tage der Woche; Punkt = Tag hat Einträge, Ring = heute, gefüllt = gewählter Tag. Zeigt keine Zahlen.
+    private var weekStrip: some View {
+        HStack(spacing: style.spacing.xs) {
+            ForEach(NewTodayWeek.days(containing: .now), id: \.self) { d in
+                weekDay(d)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(T("np45.week.a11y"))
+    }
+
+    private func weekDay(_ d: Date) -> some View {
+        let selected: Bool = Calendar.current.isDate(d, inSameDayAs: day)
+        let today: Bool = Calendar.current.isDateInToday(d)
+        let has: Bool = NewTodayWeek.hasEntries(d, meals: meals)
+        let name: String = d.formatted(.dateTime.weekday(.wide).day().month(.wide))
+        let label: String = today ? T("np45.day.today", name) : (has ? T("np45.day.entries", name) : T("np45.day.none", name))
+        return Button {
+            selectedDay = today ? nil : d
+        } label: {
+            VStack(spacing: style.spacing.xs) {
+                Text(d.formatted(.dateTime.weekday(.narrow)))
+                    .font(.caption)
+                    .foregroundColor(style.secondaryText.color)
+                ZStack {
+                    Circle()
+                        .fill(selected ? style.primaryButtonFill.color : Color.clear)
+                    Circle()
+                        .strokeBorder(today ? style.kcalAccent.color : style.cardBorder.color, lineWidth: today ? 2 : 1)
+                    Text(d.formatted(.dateTime.day()))
+                        .font(.subheadline.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundColor(selected ? style.primaryButtonText.color : style.primaryText.color)
+                }
+                .frame(width: 36, height: 36)
+                Circle()
+                    .fill(has ? style.kcalAccent.color : Color.clear)
+                    .frame(width: 6, height: 6)
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     // MARK: Kalorien-Karte

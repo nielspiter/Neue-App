@@ -17,7 +17,7 @@ Regeln für diesen Text:
 - keine erfundenen Nutzerzahlen, Bewertungen oder Auszeichnungen
 - keine Gesundheits- oder Heilversprechen; Zielgruppe ausdrücklich Erwachsene, mit Hinweis auf ärztlichen Rat
 - Schätzungen aus Foto oder Text stehen als eine Zahl mit „ca.“ (Entscheidung des Inhabers 2.12.2026, siehe `APP.md`), die der Nutzer berichtigen kann; nie als genau, präzise oder exakt (Test `testAppStoreTextsMakeNoAccuracyPromise` in `Tests/EstimateHonestyTests.swift` prüft alles von „Deutsch“ bis „Datenschutz-Angaben“, also auch die Variante Abnehmen)
-- Bezahlmodell nur so, wie es in `APP.md` (Abschnitt Abos) und `Sources/PremiumGate.swift` steht
+- Bezahlmodell nur so, wie es in `APP.md` (Abschnitt Abos) und `Sources/PremiumRules.swift` steht
 - Datenschutz nur mit dem Satz aus A 9 (Tagebuch auf dem iPhone geführt; Fotos und Beschreibungen nur zur Auswertung gesendet, wenn gewählt und zugestimmt)
 - keine fremden Marken in den Stichwörtern (Richtlinie 2.3.7)
 - nur Funktionen, die es im Code gibt (am 3.12.2026 in `Sources` nachgesehen). Nicht erwähnt, obwohl gebaut: die Apple-Watch-App (wird noch nicht mit der iPhone-App ausgeliefert, siehe `project.yml`), „Kurz definieren“ (begrenzte Zeit unter dem Erhalt, siehe offene Punkte), Tiefensensor (Test-Schalter).
