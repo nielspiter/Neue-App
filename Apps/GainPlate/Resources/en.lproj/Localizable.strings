@@ -4290,3 +4290,27 @@
 "np13.delete.cancel" = "Cancel";
 "np13.delete.message" = "All entries, your plan and your settings are removed from this device. This cannot be undone.";
 /* Paket P13 Neuaufbau Ende */
+/* Paket P11 Neuaufbau Anfang */
+"np11.title" = "Barcode";
+"np11.scan.hint" = "Point the camera at the barcode on the package. Only the number is sent to Open Food Facts.";
+"np11.loading" = "Looking up the product";
+"np11.invalid" = "That is not a valid barcode number.";
+"np11.kcalUnit" = "kcal";
+"np11.macroG" = "%@ g";
+"np11.less" = "Less";
+"np11.more" = "More";
+"np11.serving.named" = "%@ (%@)";
+"np11.slot" = "Meal";
+"np11.add" = "Add";
+"np11.again" = "Scan another code";
+"np11.retry" = "Try again";
+"np11.hand" = "Enter by hand";
+"np11.source.package" = "Nutrition values from the package, source Open Food Facts. Converted to the amount you chose.";
+"np11.source.corrected" = "Values you corrected, stored on this iPhone only.";
+"np11.source.own" = "Your own values, converted to the amount you chose.";
+"np11.unknown.title" = "We do not know this code yet";
+"np11.unknown.body" = "Read the values from the label or enter the food by hand. After that GainPlate recognizes the code right away.";
+"np11.unknown.code" = "Code %@";
+"np11.offline.title" = "No connection";
+"np11.offline.body" = "Without a connection the product cannot be looked up. Try again in a moment or enter it by hand.";
+/* Paket P11 Neuaufbau Ende */
