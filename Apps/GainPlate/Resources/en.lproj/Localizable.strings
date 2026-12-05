@@ -4541,3 +4541,4 @@
 "ns.detail.dayLine" = "Logged for %@";
 "ns.search.yesterday" = "Yesterday";
 "ns.rem.preview.weigh" = "Good morning. Today is weigh-in day, if you like.";
+"ns.rem.next" = "Next reminder: %@";

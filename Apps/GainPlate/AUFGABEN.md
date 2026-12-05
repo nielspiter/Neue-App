@@ -178,4 +178,4 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D94 Test: Units.localize lässt Texte mit „lb“ unverändert und rechnet „0,3 kg/Woche“ um (Schutz gegen doppelte Umrechnung)
 - [ ] D95 Fotolauf D38 auswerten: Bilder entschlüsseln, je Seite eine Zeile Befund in pruefer-bilder, Abweichungen als neue D-Aufgaben
 - [x] D96 Erinnerungen: Vorschau-Text passt sich an, wenn nur die Wiege-Erinnerung an ist (eigener Text, Schutzfall ohne Wiegen)
-- [ ] D97 Erinnerungen: Zeile „Nächste Erinnerung: …“ (Tag und Uhrzeit aus ReminderTimes), nur Anzeige
+- [x] D97 Erinnerungen: Zeile „Nächste Erinnerung: …“ (Tag und Uhrzeit aus ReminderTimes), nur Anzeige

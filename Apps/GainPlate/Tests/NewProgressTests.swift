@@ -271,6 +271,21 @@ final class NewProgressTests: XCTestCase {
         XCTAssertNil(WeightLogLogic.delta(at: 5, in: list))
     }
 
+    /// D97: nächste Essens-Erinnerung heute, sonst morgen Mittag.
+    func testNextMealReminder() {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "UTC")!
+        let midnight = Date(timeIntervalSince1970: 1_796_428_800)
+        let morning = midnight.addingTimeInterval(9 * 3600)
+        XCTAssertEqual(ReminderTimes.nextMeal(lunch: 780, dinner: 1170, now: morning, calendar: cal),
+                       midnight.addingTimeInterval(780 * 60))
+        let afternoon = midnight.addingTimeInterval(15 * 3600)
+        XCTAssertEqual(ReminderTimes.nextMeal(lunch: 780, dinner: 1170, now: afternoon, calendar: cal),
+                       midnight.addingTimeInterval(1170 * 60))
+        let night = midnight.addingTimeInterval(22 * 3600)
+        XCTAssertEqual(ReminderTimes.nextMeal(lunch: 780, dinner: 1170, now: night, calendar: cal),
+                       midnight.addingTimeInterval(86_400 + 780 * 60))
+    }
+
     /// D67: Veränderung in Worten, ohne Vorzeichen; fast null heißt „gleich“.
     func testChangeA11yLine() {
         let up = NewProgressSummary.a11yChangeLine(period: "7 Tage", kg: 0.4, amount: { String($0) })

@@ -34,6 +34,15 @@ enum ReminderTimes {
         return (0...23).contains(hour) ? hour : defaultWeighHour
     }
 
+    /// D97: nächste Essens-Erinnerung (Mittag oder Abend, Minuten seit Mitternacht) nach `now`; sonst morgen Mittag.
+    static func nextMeal(lunch: Int, dinner: Int, now: Date = .now, calendar: Calendar = .current) -> Date {
+        let start: Date = calendar.startOfDay(for: now)
+        let today: [Date] = [lunch, dinner].sorted().compactMap { calendar.date(byAdding: .minute, value: $0, to: start) }
+        if let next = today.first(where: { $0 > now }) { return next }
+        let tomorrow: Date = calendar.date(byAdding: .day, value: 1, to: start) ?? start
+        return calendar.date(byAdding: .minute, value: min(lunch, dinner), to: tomorrow) ?? tomorrow
+    }
+
     /// D51 (Leitbild Nr. 75): Tage bis zum nächsten Wiegetag (0 = heute).
     static func daysUntilWeighDay(from date: Date, weekday: Int, calendar: Calendar = .current) -> Int {
         let today: Int = calendar.component(.weekday, from: date)

@@ -388,6 +388,13 @@ struct RemindersSettingsView: View {
                 if mealReminders {
                     DatePicker(T("rem6.lunch"), selection: timeBinding($lunchMinutes), displayedComponents: .hourAndMinute)
                     DatePicker(T("rem6.dinner"), selection: timeBinding($dinnerMinutes), displayedComponents: .hourAndMinute)
+                    // D97: wann die nächste kommt (nur Anzeige, nicht während einer Pause).
+                    if NewSurface.isOn && !paused {
+                        let next: Date = ReminderTimes.nextMeal(lunch: lunchMinutes, dinner: dinnerMinutes)
+                        Text(T("ns.rem.next", next.formatted(.dateTime.weekday(.wide).hour().minute())))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 // Schutzfall: keine Wiege-Mitteilungen (V3); die Wahl bleibt gespeichert.
                 if ProtectionGate.shows(.notifyWeigh, GateState.current(plan: planStore.plan)) {
