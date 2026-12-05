@@ -149,6 +149,24 @@ struct NewProgressSummary: Equatable {
         }
     }
 
+    /// D72: nur Bildschirmfotos (`-shotEnergy YES`), damit die Energie-Karte (D68) im Fotolauf zu sehen ist.
+    static var showsEnergySample: Bool { UserDefaults.standard.bool(forKey: "shotEnergy") }
+
+    /// D72: ergänzt Tage 6 bis 40 vor heute, an denen nichts eingetragen ist, um feste Beispiel-Tagessummen.
+    /// Nur im Speicher für die Rechnung, nie gespeichert; eingetragene Tage bleiben unverändert.
+    static func energySampleIntake(_ intake: [IntakeDay], now: Date = .now, calendar: Calendar = .current) -> [IntakeDay] {
+        let filled: Set<Date> = Set(intake.map { calendar.startOfDay(for: $0.day) })
+        let extra: [IntakeDay] = (6...40).compactMap { offset in
+            guard let date = calendar.date(byAdding: .day, value: -offset, to: now) else { return nil }
+            let day: Date = calendar.startOfDay(for: date)
+            guard !filled.contains(day) else { return nil }
+            let kcal: Double = offset % 3 == 0 ? 2700 : 2550
+            return IntakeDay(day: day, kcal: kcal, kcalLow: kcal, kcalHigh: kcal,
+                             protein: 130, carbs: 330, fat: 80, hasEstimates: false)
+        }
+        return (intake + extra).sorted { $0.day < $1.day }
+    }
+
     /// D50 (Leitbild Nr. 77): Zeiträume der Liste „Gewichtsveränderungen“, `nil` = gesamt.
     static let changeDays: [Int?] = [3, 7, 14, 30, 90, nil]
 
