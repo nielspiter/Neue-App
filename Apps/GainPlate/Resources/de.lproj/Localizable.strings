@@ -4441,3 +4441,8 @@
 "ns.bmi.note" = "Aus deinem letzten Gewicht und deiner Größe. Nur ein grober Richtwert, sagt nichts über Muskeln oder Gesundheit und ist keine Diagnose.";
 "np13.row.settings" = "Einstellungen";
 "np13.row.settings.d" = "Einheiten, Widgets und Aufbau von Heute.";
+"ns.day.title" = "Tagesübersicht";
+"ns.day.of" = "%@ von %@ %@";
+"ns.day.reached" = "Ziel erreicht";
+"ns.day.open" = "Noch offen";
+"ns.day.note" = "Zeigt, wie weit du heute bei jedem Wert bist. Um Mitternacht beginnt ein neuer Tag. Keine Bewertung und kein medizinischer Rat.";

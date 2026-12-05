@@ -23,6 +23,8 @@ struct NewTodayView: View {
     @AppStorage("ns.kcalShowsEaten") private var showsEatenBig = false
     /// Gewählter Tag der Wochenleiste; `nil` = heute.
     @State private var selectedDay: Date?
+    /// Blatt „Tagesübersicht“ (D30, Leitbild „Tagesscore“ ohne Punktzahl): Antippen des Rings.
+    @State private var showsDaySheet = false
     private var day: Date { NewTodayWeek.chosenDay(selectedDay) }
     private var isToday: Bool { Calendar.current.isDateInToday(day) }
     private var todayMeals: [Meal] { meals.on(day) }
@@ -181,6 +183,10 @@ struct NewTodayView: View {
             .scrollContentBackground(.hidden)
             .background(style.background.color)
             .toolbar(.hidden, for: .navigationBar)
+            .sheet(isPresented: $showsDaySheet) {
+                NewDaySheet(summary: summary)
+                    .presentationDetents([.medium, .large])
+            }
         }
     }
 
@@ -373,7 +379,9 @@ struct NewTodayView: View {
                         .foregroundColor(style.secondaryText.color)
                 }
                 Spacer(minLength: style.spacing.s)
-                ring(progress: s.kcalProgress)
+                Button { showsDaySheet = true } label: { ring(progress: s.kcalProgress) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("ns.day.title"))
             }
             if s.hasEstimates {
                 Text(T(NewSurfaceWording.key("one.today.note")))

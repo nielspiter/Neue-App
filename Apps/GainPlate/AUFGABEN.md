@@ -111,5 +111,5 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [~] D27 Foto-Ergebnis, Mahlzeit-Detail und Mengen-Blatt im Aufbau der neuen Oberfläche (Mahlzeit-Ansicht: Kopf mit großer Zahl und Nährwerten; Foto-Ergebnis und Mengen-Blatt offen)
 - [x] D28 Fortschritt: Tageskalorien als Makro-Stapel mit Durchschnitt und Wochen-Umschalter, Wöchentliche Energie, BMI (im Schutzfall aus) (Wöchentliche Energie und Verbrauchsänderung folgen mit D7)
 - [~] D29 Serie und Abzeichen-Blatt, Fortschrittsfotos auf der neuen Oberfläche (Schutzregeln bleiben) (Fortschrittsfotos drin; Serie bleibt aus, „Serien offen“ ist eine Entscheidung von Niels, Frage im Fragebogen)
-- [ ] D30 Tagesscore-Blatt mit Erklärseite (eigene Texte)
+- [x] D30 Tagesscore-Blatt mit Erklärseite (eigene Texte) (als Tagesübersicht ohne Punktzahl und ohne Rot, Schutz vor Druck; Punktzahl wäre Stufe-2-Frage)
 - [~] D31 Profil-Unterseiten (Einstellungen, Gewichtsverlauf, Ringfarben erklärt) und fehlende Fragebogen-Seiten (Zeile Einstellungen im Profil; Gewichtsverlauf, Ringfarben und Fragebogen-Seiten offen)
