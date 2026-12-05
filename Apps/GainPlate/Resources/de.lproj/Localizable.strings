@@ -4559,7 +4559,7 @@
 // D160: Hilfe-Karte der neuen Oberfläche
 "ns.help3.map.body" = "GainPlate hat unten vier Bereiche. „Heute“ ist der Start: sehen, wo der Tag steht, mit der Woche oben und den heutigen Einträgen darunter; mit dem Plus trägst du ein (Suchen, Strichcode, Gespeichertes). „Foto“ fotografiert deinen Teller. „Fortschritt“ zeigt Gewicht, Kalorien und Nährwerte über längere Zeit. Unter „Profil“ stellst du dein Ziel ein und findest Hilfe, Abo, Erinnerungen und deine Daten. Jede Unterseite sagt oben in einem Satz, wozu sie da ist.";
 "ns.help3.map.where" = "Unten in der Leiste: Heute, Foto, Fortschritt, Profil";
-"ns.help3.mapSection.footer" = "Von oben nach unten: eintragen, fotografieren, Entwicklung verstehen, Ziel und Einstellungen. Darunter die Einstellungen je Bereich.";
+"ns.help3.mapSection.footer" = "Von oben nach unten: eintragen, fotografieren, Entwicklung verstehen, Ziel und Einstellungen.";
 "ns.help3.map.profile" = "Dein Ziel, Hilfe, Abo, Erinnerungen und deine Daten.";
 
 // D157: Vorlesetext je Makro-Kachel

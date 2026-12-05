@@ -223,7 +223,7 @@ struct AppMapView: View {
                             .font(.footnote)
                             .foregroundStyle(Color.surfaceSecondary)
                             .fixedSize(horizontal: false, vertical: true)
-                        if let line = areaLine(tab, audience) {
+                        if !NewSurface.isOn, let line = areaLine(tab, audience) { // D168: Profil hat eigene Zeilen
                             Text(line)
                                 .font(.caption)
                                 .foregroundStyle(Color.surfaceSecondary)
