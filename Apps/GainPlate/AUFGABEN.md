@@ -112,7 +112,7 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D28 Fortschritt: Tageskalorien als Makro-Stapel mit Durchschnitt und Wochen-Umschalter, Wöchentliche Energie, BMI (im Schutzfall aus) (Wöchentliche Energie und Verbrauchsänderung folgen mit D7)
 - [~] D29 Serie und Abzeichen-Blatt, Fortschrittsfotos auf der neuen Oberfläche (Schutzregeln bleiben) (Fortschrittsfotos drin; Serie bleibt aus, „Serien offen“ ist eine Entscheidung von Niels, Frage im Fragebogen)
 - [x] D30 Tagesscore-Blatt mit Erklärseite (eigene Texte) (als Tagesübersicht ohne Punktzahl und ohne Rot, Schutz vor Druck; Punktzahl wäre Stufe-2-Frage)
-- [~] D31 Profil-Unterseiten (Einstellungen, Gewichtsverlauf, Ringfarben erklärt) und fehlende Fragebogen-Seiten (Zeile Einstellungen im Profil; Gewichtsverlauf, Ringfarben und Fragebogen-Seiten offen)
+- [x] D31 (5.12.: Einstellungen, Sprache, Gewichtsverlauf, Farben-Seite, Fragebogen-Seiten Ernährungsform und Wünsche fertig; Vorname geht im Kern nicht) Profil-Unterseiten (Einstellungen, Gewichtsverlauf, Ringfarben erklärt) und fehlende Fragebogen-Seiten (Zeile Einstellungen im Profil; Gewichtsverlauf, Ringfarben und Fragebogen-Seiten offen)
 - [x] D32 (5.12.: Knopf „Alle Wiegungen“ auf Fortschritt öffnet die vorhandene Liste mit Berichtigen, Löschen, Nachtragen) Gewichtsverlauf als eigene Profil-Unterseite (Liste aller Wiegungen mit Datum, Wischen zum Löschen, Trend daneben)
 - [x] D33 (5.12.: Seite fertig, erreichbar aus der Tagesübersicht beim Antippen des Rings) Seite „Ringfarben erklärt“ (eigene Texte, was jede Farbe auf Heute bedeutet), erreichbar aus dem Profil und per Info-Knopf auf Heute
 - [x] D34 (5.12.: Mengen-Blatt zeigt oben große Zahl und drei Nährwerte, rechnet beim Tippen mit; Knöpfe und Haushaltsmaße bleiben) Mengen-Blatt im Aufbau der neuen Oberfläche (große Zahl, Schnellwahl ½ / 1 / 1½ / 2, Gramm-Feld)
@@ -129,3 +129,5 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D45 (5.12.: Grundlebensmittel passend zur Ernährungsform zuerst, nichts ausgeblendet) Vegetarisch/vegan aus D41 nutzen: in der Suche passende Grundlebensmittel zuerst (nur Reihenfolge, nichts ausblenden), Test
 - [x] D46 (5.12.: Feld labels_tags, vegan/vegetarisch Gekennzeichnetes zuerst) Online-Treffer (Open Food Facts) ebenfalls nach Ernährungsform ordnen, über die Kennzeichen vegan/vegetarisch der Produkte (labels_tags), nur Reihenfolge
 - [ ] D47 Fragebogen-Seite „Verbrannte Kalorien zum Tagesziel?“ (Leitbild Nr. 23) vorbereiten, aber aus, bis Niels Frage 7 beantwortet
+- [ ] D48 Mitteilungen: eigene kurze Vorschau-Karte („So sieht eine Erinnerung aus“) vor der iPhone-Abfrage (Leitbild Nr. 25), nur wo die App heute schon fragt
+- [ ] D49 Selbstprüfung ohne Mac: alle heute neuen Swift-Stellen gegen typische Kompilierfehler lesen (Optional-Bindungen, fehlende Importe, ViewBuilder-let), vor jedem Push
