@@ -292,3 +292,15 @@ Neue Dateien `Apps/<Name>/docs/en-pruefung-2026-12-05.md`; Pull Request nach `he
 Reihenfolge: 9
 Fertig, wenn: beide Dateien im Pull Request, Bericht hier angehängt.
 Modell: Sonnet 5.5
+
+## A-2026-12-05-18 | GainPlate | offen (Dauerauftrag, bleibt offen)
+Kontingent-Ausgleich (Inhaber 5.12. 19:06 UTC): Konto 1 ist bis Mi 9.12. 11:00 Wien fast leer. Zugang 2 nimmt aus
+`Apps/GainPlate/AUFGABEN.md` auf `claude/project-thread-rszyxa` jede offene Aufgabe, die dort mit „| Z2“ markiert ist
+(Zugang 1 markiert laufend nach). Vor dem Start die Zeile in einem eigenen kleinen Pull Request auf „belegt Z2 <Zeit>“
+setzen oder, wenn das nicht geht, in `an-ersten-zugang.md` melden. Eigene Zweige `claude/zugang2-gainplate-<Dnn>` von
+`rszyxa`, Pull Request nach `rszyxa`; gemeinsame Dateien (Kern, `RootView`, Sprachdateien) nur so weit, wie die Aufgabe
+es verlangt, und im Bericht nennen. Fotoläufe auswerten (privat-Bilder) darf Zugang 2 nur, wenn er den Leser-Schlüssel
+hat; sonst überspringen.
+Reihenfolge: vor allen anderen, solange markierte Aufgaben offen sind
+Fertig, wenn: nie (Dauerauftrag); je Aufgabe kurzer Bericht hier.
+Modell: Opus 5.5 (Bauen), Sonnet 5.5 für Prüfungen und Texte
