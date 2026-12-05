@@ -867,26 +867,7 @@ struct MealResultView: View {
     }
 
     /// Vorschau einer Erinnerung als Mitteilungs-Kachel (eigene Gestaltung, eigener Text).
-    private var reminderPreview: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "fork.knife")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.white)
-                .frame(width: 30, height: 30)
-                .background(RoundedRectangle(cornerRadius: 7).fill(Color.accentColor))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("GainPlate").font(.footnote.weight(.semibold))
-                Text(T("rem.preview")).font(.footnote).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: 14).fill(.thinMaterial))
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(T("rem.preview.a11y") + " " + T("rem.preview"))
-    }
+    private var reminderPreview: some View { ReminderPreviewCard() }
 
     private var actions: some View {
         VStack(spacing: 10) {

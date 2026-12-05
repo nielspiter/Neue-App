@@ -170,10 +170,11 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D86 (5.12. umgedeutet: Springen nicht nötig, Detail öffnet man aus der Tagesliste; stattdessen Zeile „Eingetragen für …“ bei Einträgen von anderen Tagen) Mahlzeit-Detail: Tag des Eintrags zeigen
 - [x] D87 Suche: Treffer „Zuletzt“ zeigen bei Einträgen von gestern oder älter den Tag klein mit (eine Zeile)
 - [x] D88 Gewichtsverlauf: Einheit aus den Einstellungen (vorher fest „kg“), auf der neuen Oberfläche Wochentag und Veränderung zur Wiegung davor
-- [ ] D89 Erinnerungen-Seite: Vorschau der Mitteilung wie im Foto-Ergebnis (D48) über den Schaltern, nur neue Oberfläche
+- [x] D89 Erinnerungen-Seite: Vorschau der Mitteilung wie im Foto-Ergebnis (D48) über den Schaltern, nur neue Oberfläche
 - [x] D90 Fest geschriebenes „kg“ an drei Stellen (Plan-Ziel, Trend-Kopf in Einsichten und Detail) auf die gewählte Einheit umgestellt; Gramm bei Lebensmitteln bleiben
 - [x] D91 Plan-Weg und Jahresrückblick: Gewichtsachse und Tempo-Satz in der gewählten Einheit
 - [x] D92 Plan-Seite (PlanScreen Zeile 179) und Wochen-Hinweis „weekly.loss.d“: Tempo in der gewählten Einheit wie D91
 - [x] D93 Geprüft: T() rechnet „N kg“ im fertigen Text schon selbst um (Units.localize, L10n.swift); keine Änderung nötig. D90–D92 bleiben richtig, weil sie nur Stellen ohne T() oder mit fertiger Einheit betreffen
 - [x] D94 Test: Units.localize lässt Texte mit „lb“ unverändert und rechnet „0,3 kg/Woche“ um (Schutz gegen doppelte Umrechnung)
 - [ ] D95 Fotolauf D38 auswerten: Bilder entschlüsseln, je Seite eine Zeile Befund in pruefer-bilder, Abweichungen als neue D-Aufgaben
+- [ ] D96 Erinnerungen: Vorschau-Text passt sich an, wenn nur die Wiege-Erinnerung an ist (eigener Text, Schutzfall ohne Wiegen)

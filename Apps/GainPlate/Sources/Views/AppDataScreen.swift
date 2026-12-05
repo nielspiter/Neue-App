@@ -372,6 +372,14 @@ struct RemindersSettingsView: View {
 
     var body: some View {
         SimpleSettingsPage(page: .reminders) {
+            if NewSurface.isOn {
+                // D89: Vorschau wie im Foto-Ergebnis (D48), damit klar ist, was ankommt.
+                Section {
+                    ReminderPreviewCard()
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
+                }
+            }
             Section {
                 Toggle(T("profile.rem.meals"), isOn: $mealReminders)
                     .onChange(of: mealReminders) { _, on in
