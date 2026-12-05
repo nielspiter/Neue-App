@@ -4498,3 +4498,5 @@
 "ns.week.ago2" = "2 ago";
 "ns.week.ago3" = "3 ago";
 "ns.week.cardTitle" = "Daily calories";
+"ns.barcode.intro.title" = "How to scan";
+"ns.barcode.intro.ok" = "Got it";

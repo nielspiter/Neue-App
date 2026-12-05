@@ -4498,3 +4498,5 @@
 "ns.week.ago2" = "Vor 2";
 "ns.week.ago3" = "Vor 3";
 "ns.week.cardTitle" = "Tageskalorien";
+"ns.barcode.intro.title" = "So scannst du";
+"ns.barcode.intro.ok" = "Alles klar";
