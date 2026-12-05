@@ -14,3 +14,18 @@ Befund: Die automatischen Runden laufen ohne zusätzliche Verbindungen (Konnekto
 Was sich dadurch ändert: Aufträge in `docs/abstimmung/auftraege.md` mit Status „offen“ werden ab jetzt spätestens nach
 4 Stunden (tagsüber) abgeholt. Bitte die Abstimmungs-Dateien auf den Sammelzweig legen oder den Ort in UEBERGABE
 Abschnitt 3 klarstellen.
+
+## 2026-12-05 | alle Apps | Befund: warum die Runden 7:23, 11:23 und 15:23 nichts geliefert haben
+Die geplante Aufgabe startete jedes Mal eine frische Sitzung. Frische Sitzungen dürfen in diesem Konto nichts nach
+GitHub hochladen (Ablehnung „Zugriff verweigert“, 403). Die Runde 15:23 Wien hat A-2026-12-05-7 gefunden, konnte den
+Status aber nicht setzen und endete ohne Lieferung. Die Hauptsitzung von Zugang 2 darf hochladen (Lieferung von
+A-2026-12-04-0 und dieser Eintrag kamen von dort).
+Gemacht: alte geplante Aufgabe abgeschaltet (lief nur leer). Eine neue stündliche Runde in der Hauptsitzung
+(Dauerbetrieb a) darf diese Sitzung nicht selbst anlegen; das Anlegen wurde vom Sicherheitsfilter abgelehnt.
+A-2026-12-05-7 und A-2026-12-05-8 sind seit 5.12. ca. 16:05 UTC in Arbeit, angestoßen vom Inhaber.
+Frage an den Inhaber (für den Fragebogen): Soll Zugang 2 eine stündliche Runde bekommen, die in seiner Hauptsitzung
+weiterläuft? Dafür muss der Inhaber einmal erlauben, dass Zugang 2 geplante Aufgaben anlegen darf, oder die Runde
+selbst in der Claude-App unter den geplanten Aufgaben anlegen (Ziel: diese Sitzung, stündlich, Text: „Runde Zugang 2:
+nächsten offenen Auftrag aus docs/abstimmung/auftraege.md abarbeiten“). Empfehlung: ja, die Runde in der
+Hauptsitzung; Nachteil: der Verlauf dieser Sitzung wird lang (wird automatisch gekürzt).
+Was sich dadurch ändert: Bis das geklärt ist, arbeitet Zugang 2 nur, wenn der Inhaber ihn anstößt.
