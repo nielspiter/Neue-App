@@ -378,6 +378,8 @@ struct NewBarcodeFlowView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+        // D156: drei Kacheln nebeneinander; über „Bedienungshilfen 2“ nicht weiter vergrößert (wie D113).
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .accessibilityElement(children: .combine)
     }
 
@@ -441,7 +443,7 @@ struct NewBarcodeFlowView: View {
                         }
                         .font(.subheadline.weight(.semibold))
                         .padding(.horizontal, style.spacing.m)
-                        .frame(minHeight: 40)
+                        .frame(minHeight: 44) // D156: Tipp-Fläche mindestens 44 pt
                         .foregroundColor(selected ? style.primaryButtonText.color : style.primaryText.color)
                         .background(selected ? style.primaryButtonFill.color : style.secondaryButtonFill.color, in: Capsule())
                         .overlay(Capsule().stroke(style.cardBorder.color, lineWidth: 1))

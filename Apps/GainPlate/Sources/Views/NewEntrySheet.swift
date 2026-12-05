@@ -3,6 +3,8 @@ import SwiftUI
 /// Blatt „Eintragen“ der neuen Oberfläche (Paket P5): fünf große Wege. Das Blatt meldet nur die Wahl und schließt sich;
 /// `RootView` öffnet danach den vorhandenen Ablauf (erst nach dem Schließen, damit kein zweites Blatt verloren geht).
 struct NewEntrySheet: View {
+    /// D156: wächst mit der Schrift (größte Schrift).
+    @ScaledMetric(relativeTo: .title2) private var iconWidth: CGFloat = 36
     let choices: [NewEntryChoice]
     let onPick: (NewEntryChoice) -> Void
 
@@ -65,7 +67,7 @@ struct NewEntrySheet: View {
             Image(systemName: choice.systemImage)
                 .font(.title2)
                 .foregroundColor(style.kcalAccent.color)
-                .frame(width: 36)
+                .frame(width: iconWidth)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: style.spacing.xs) {
                 Text(T(choice.titleKey))

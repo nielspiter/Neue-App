@@ -126,6 +126,8 @@ enum NewProfileRows {
 // MARK: - Seite
 
 struct NewProfileView: View {
+    /// D156: wächst mit der Schrift (größte Schrift).
+    @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 28
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
     @Environment(PlanStore.self) private var planStore
@@ -203,7 +205,7 @@ struct NewProfileView: View {
                 Image(systemName: row.symbol)
                     .font(.body)
                     .foregroundStyle(destructive ? Color.red : style.secondaryText.color)
-                    .frame(width: 28)
+                    .frame(width: iconWidth)
                 VStack(alignment: .leading, spacing: style.spacing.xs) {
                     Text(T(row.titleKey))
                         .font(.body.weight(.semibold))
