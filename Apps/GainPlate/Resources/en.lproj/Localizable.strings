@@ -4554,3 +4554,4 @@
 "ns.weight.removed" = "Weigh-in deleted";
 "ns.own.foodRemoved" = "Food deleted";
 "ns.own.dishRemoved" = "Dish deleted";
+"ns.help.missedDays.extra" = "The week strip at the top of “Today” shows this at a glance: a dot under a day means there are entries; where numbers are shown, the ring around the date shows how far the calorie goal was reached that day. Tap a day to view it.";

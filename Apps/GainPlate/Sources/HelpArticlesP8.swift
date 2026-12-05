@@ -108,7 +108,9 @@ enum P8Help {
         case .health: return T("p8.help.health.body")
         case .reminders: return T("p8.help.reminders.body")
         case .backup: return T("p8.help.backup.body")
-        case .missedDays: return T("p8.help.missedDays.body")
+        case .missedDays:
+            // D143: auf der neuen Oberfläche erklärt ein Satz die Wochenleiste auf „Heute“.
+            return NewSurface.isOn ? T("p8.help.missedDays.body") + " " + T("ns.help.missedDays.extra") : T("p8.help.missedDays.body")
         case .eatingOut: return T("p8.help.eatingOut.body")
         default: return ""
         }

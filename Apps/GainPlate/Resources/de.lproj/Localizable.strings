@@ -4554,3 +4554,4 @@
 "ns.weight.removed" = "Wiegung gelöscht";
 "ns.own.foodRemoved" = "Lebensmittel gelöscht";
 "ns.own.dishRemoved" = "Gericht gelöscht";
+"ns.help.missedDays.extra" = "Die Wochenleiste oben auf „Heute“ zeigt es auf einen Blick: Ein Punkt unter dem Tag heißt, es gibt Einträge; wo Zahlen gezeigt werden, zeigt der Ring um die Zahl, wie weit das Kalorienziel an dem Tag erreicht ist. Tippe einen Tag an, um ihn anzusehen.";
