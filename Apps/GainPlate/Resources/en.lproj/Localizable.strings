@@ -4433,3 +4433,9 @@
 "ns.search.saved.empty" = "Nothing saved yet. Tap the bookmark on an entry.";
 "ns.water.add.a11y" = "Log %d millilitres of water";
 "ns.week.average" = "Avg %@ kcal on days with entries";
+"ns.bmi.title" = "BMI";
+"ns.bmi.band0" = "below the usual range";
+"ns.bmi.band1" = "within the usual range";
+"ns.bmi.band2" = "above the usual range";
+"ns.bmi.band3" = "well above";
+"ns.bmi.note" = "From your latest weight and your height. Only a rough guide, says nothing about muscle or health and is not a diagnosis.";

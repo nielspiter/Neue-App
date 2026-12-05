@@ -56,6 +56,8 @@ struct NewProgressSummary: Equatable {
     /// Anteil des Wegs vom Start- zum Zielgewicht (0…1), am Trend gemessen (`InsightMath.goalProgress`). `nil` beim Halten,
     /// ohne Plan oder wenn Zahlen ausgeblendet sind.
     var goalProgress: Double? = nil
+    /// BMI aus letzter Wiegung und Größe (D28, Leitbild), nur mit Gewichtszahlen (nie im Schutzfall, nie zahlenarm).
+    var bmi: Double? = nil
 
     /// Zeitraum der Gewichtskurve (Branchenstandard: Monat, drei Monate, halbes Jahr, alles). Vorwahl drei Monate.
     enum WeightRange: String, CaseIterable, Identifiable {
@@ -160,7 +162,24 @@ struct NewProgressSummary: Equatable {
             week: bars,
             streak: streak,
             hasSuggestion: suggestion,
-            goalProgress: progress)
+            goalProgress: progress,
+            bmi: weightNumbers ? NewProgressSummary.bmi(kg: sorted.last?.kg, heightCm: plan?.heightCm) : nil)
+    }
+
+    /// Auf eine Nachkommastelle; ohne Gewicht oder Größe nil.
+    static func bmi(kg: Double?, heightCm: Double?) -> Double? {
+        guard let kg, let heightCm, kg > 0, heightCm > 0 else { return nil }
+        return (GainPlan.bmi(weight: kg, heightCm: heightCm) * 10).rounded() / 10
+    }
+
+    /// Bereich nach WHO für die Anzeige: 0 unter 18,5, 1 bis 24,9, 2 bis 29,9, 3 ab 30.
+    static func bmiBand(_ bmi: Double) -> Int {
+        switch bmi {
+        case ..<18.5: return 0
+        case ..<25: return 1
+        case ..<30: return 2
+        default: return 3
+        }
     }
 
     /// Durchschnitt der Tage mit Einträgen (D28); nil ohne Eintrag. Leere Tage ziehen den Schnitt nicht herunter.

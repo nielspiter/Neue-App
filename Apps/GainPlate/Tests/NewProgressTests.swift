@@ -177,6 +177,18 @@ final class NewProgressTests: XCTestCase {
         XCTAssertNil(summary(plan: plan()).weekAverage)
     }
 
+    // D28: BMI nur mit Gewichtszahlen.
+    func testBMIOnlyWithWeightNumbers() throws {
+        let ctx = try memoryContext()
+        let w = WeightEntry(date: day(1), kg: 72)
+        ctx.insert(w)
+        XCTAssertEqual(summary(plan: plan(), weights: [w]).bmi ?? 0, 22.2, accuracy: 0.05)
+        XCTAssertNil(summary(plan: plan(), weights: [w], gate: .protectionCase).bmi)
+        XCTAssertEqual(NewProgressSummary.bmiBand(18.4), 0)
+        XCTAssertEqual(NewProgressSummary.bmiBand(24.9), 1)
+        XCTAssertEqual(NewProgressSummary.bmiBand(30), 3)
+    }
+
     // MARK: Zeitraum der Gewichtskurve
 
     func testWeightRangeFiltersPoints() throws {

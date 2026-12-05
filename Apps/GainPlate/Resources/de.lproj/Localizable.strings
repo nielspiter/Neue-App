@@ -4433,3 +4433,9 @@
 "ns.search.saved.empty" = "Noch nichts gespeichert. Tippe bei einem Eintrag auf das Lesezeichen.";
 "ns.water.add.a11y" = "%d Milliliter Wasser eintragen";
 "ns.week.average" = "Ø %@ kcal an Tagen mit Einträgen";
+"ns.bmi.title" = "BMI";
+"ns.bmi.band0" = "unter dem üblichen Bereich";
+"ns.bmi.band1" = "im üblichen Bereich";
+"ns.bmi.band2" = "über dem üblichen Bereich";
+"ns.bmi.band3" = "deutlich darüber";
+"ns.bmi.note" = "Aus deinem letzten Gewicht und deiner Größe. Nur ein grober Richtwert, sagt nichts über Muskeln oder Gesundheit und ist keine Diagnose.";

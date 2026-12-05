@@ -48,6 +48,7 @@ struct NewProgressView: View {
                         WeightHeaderCard()
                     }
                     if data.showsWeekCard { weekCard(data) }
+                    if let bmi = data.bmi { bmiCard(bmi) }
                     if NewProgressSummary.showsStreaks, let days = data.streak { streakCard(days) }
                     if data.hasSuggestion { WeeklyCheckCard() }
                 }
@@ -147,6 +148,41 @@ struct NewProgressView: View {
                 .foregroundColor(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    // MARK: BMI
+
+    private func bmiCard(_ bmi: Double) -> some View {
+        let band: Int = NewProgressSummary.bmiBand(bmi)
+        let names: [String] = ["ns.bmi.band0", "ns.bmi.band1", "ns.bmi.band2", "ns.bmi.band3"]
+        return VStack(alignment: .leading, spacing: style.spacing.s) {
+            Text(T("ns.bmi.title"))
+                .font(.headline)
+                .foregroundColor(style.primaryText.color)
+            HStack(alignment: .firstTextBaseline, spacing: style.spacing.s) {
+                Text(bmi.formatted(.number.precision(.fractionLength(1))))
+                    .font(.title.weight(.bold)).monospacedDigit()
+                    .foregroundColor(style.primaryText.color)
+                Text(T(names[band]))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(style.secondaryText.color)
+            }
+            HStack(spacing: 3) {
+                ForEach(0..<4, id: \.self) { index in
+                    Capsule()
+                        .fill(index == band ? style.kcalAccent.color : style.cardBorder.color)
+                        .frame(height: 6)
+                }
+            }
+            .accessibilityHidden(true)
+            Text(T("ns.bmi.note"))
+                .font(.footnote)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Woche
