@@ -4220,3 +4220,16 @@
 "np45.choice.training.d" = "Log activity";
 "np45.choice.weight.d" = "Log a weigh-in";
 /* Paket P4/P5 Ende */
+/* Paket P6 Neuaufbau Anfang */
+"nq6.goal.build" = "Build";
+"nq6.goal.build.sub" = "Gain steadily and gradually";
+"nq6.target.title" = "Your target weight";
+"nq6.pace.title" = "How fast do you want to go?";
+"nq6.pace.sub" = "You can change the pace at any time. These are rough guides, not promises.";
+"nq6.pace.slow" = "Slow";
+"nq6.pace.slow.sub" = "300 kcal more per day, ca. 1 kg a month";
+"nq6.pace.standard" = "Recommended";
+"nq6.pace.standard.sub" = "375 kcal more per day, ca. 1.3 kg a month";
+"nq6.pace.fast" = "Brisk";
+"nq6.pace.fast.sub" = "450 kcal more per day, ca. 1.7 kg a month";
+/* Paket P6 Neuaufbau Ende */
