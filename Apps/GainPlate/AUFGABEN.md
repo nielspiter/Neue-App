@@ -217,7 +217,7 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D133 Fotoliste: Einstellungen-Seite (Einheiten-Vorschau D85) auf neuer Oberfläche als privates Bild
 - [x] D134 Fotoliste: Hilfe-Center neue Oberfläche (-showHelpCenter) als privates Bild
 - [x] D135 Fotoliste: Mahlzeit-Detail neue Oberfläche (-shotDetail) als privates Bild, Tageszeile D86 prüfen
-- [ ] D136 Fotoliste: Portionsblatt neue Oberfläche (-shotPortion) als privates Bild, Delta-Kopf D75 prüfen
+- [x] D136 Fotoliste: Portionsblatt neue Oberfläche (-shotPortion) als privates Bild, Delta-Kopf D75 prüfen
 - [x] D137 Fotoliste: Gewicht-eintragen-Blatt (neue Oberfläche) als privates Bild
 - [x] D138 Fotoliste: Training-eintragen-Blatt (neue Oberfläche) als privates Bild
 - [x] D139 Fotoliste: Fortschritt in dunkler Darstellung als privates Bild
@@ -225,4 +225,5 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [ ] D141 Fotolauf D114 (n20–n30) Seite für Seite auswerten und Funde als neue D-Aufgaben eintragen
 - [x] D142 Hilfe-Artikel zur neuen Oberfläche: „Rückgängig nach Löschen“ (5 Sekunden) kurz erklären (DE+EN)
 - [x] D143 Hilfe: Artikel „Wochenleiste“ (Ring = Ziel erreicht, Punkt = Einträge) für die neue Oberfläche
-- [ ] D144 Hilfe: Artikel-Suche findet „Rückgängig“, „Wochenleiste“, „Lesezeichen“ (Suchwörter prüfen, nur GainPlate-Hilfe)
+- [x] D144 Hilfe: Artikel-Suche findet „Rückgängig“, „Wochenleiste“, „Lesezeichen“ (Suchwörter prüfen, nur GainPlate-Hilfe) (Suche liest den Artikeltext, der die Wörter auf der neuen Oberfläche enthält)
+- [ ] D145 Portionsblatt: Schnellwahl-Knöpfe (½, 1, 2 Portionen) mindestens 44 pt hoch und mit Vorlesetext

@@ -100,6 +100,9 @@ struct NewSearchSheet: View {
                         // D129: nur Bildschirmfotos (`-shotSearchTab foods`): Reiter gleich gewählt.
                         if let shot = UserDefaults.standard.string(forKey: "shotSearchTab"),
                            let shotTab = NewSearchTab(rawValue: shot) { tab = shotTab }
+                        // D136: nur Bildschirmfotos (`-shotNewPortion Banane`): Portionsblatt für ein Grundlebensmittel offen.
+                        if let name = UserDefaults.standard.string(forKey: "shotNewPortion"),
+                           let hit = BasicFoods.search(name, limit: 1).first { selected = hit.product() }
                     }
                 ScrollView {
                     VStack(alignment: .leading, spacing: style.spacing.m) {
