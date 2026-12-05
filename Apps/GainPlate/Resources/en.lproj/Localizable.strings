@@ -4524,3 +4524,6 @@
 "ns.photoIntro.3.text" = "The result is an estimate. You can adjust amount and ingredients afterwards.";
 "ns.photoIntro.next" = "Next";
 "ns.photoIntro.done" = "Got it";
+"ns.training.saved" = "Workout logged";
+"ns.training.savedLine" = "%@ · %d min";
+"ns.training.done" = "Done";

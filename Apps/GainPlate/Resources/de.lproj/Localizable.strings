@@ -4524,3 +4524,6 @@
 "ns.photoIntro.3.text" = "Das Ergebnis ist eine Schätzung. Du kannst Menge und Zutaten danach anpassen.";
 "ns.photoIntro.next" = "Weiter";
 "ns.photoIntro.done" = "Verstanden";
+"ns.training.saved" = "Training eingetragen";
+"ns.training.savedLine" = "%@ · %d Min.";
+"ns.training.done" = "Fertig";

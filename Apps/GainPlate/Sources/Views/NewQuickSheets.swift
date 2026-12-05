@@ -17,6 +17,8 @@ struct NewTrainingSheet: View {
     @State private var intensity: ExerciseIntensity = .moderate
     /// D52: eigener kcal-Wert statt Richtwert (nur wo kcal gezeigt werden).
     @State private var manualKcal: Int?
+    /// D74 (Leitbild Nr. 53): nach dem Speichern kurze Bestätigung statt sofort zu schließen.
+    @State private var savedKcal: Double?
 
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var weightKg: Double { weights.first?.kg ?? planStore.plan?.startWeight ?? ExerciseMET.fallbackKg }
@@ -26,6 +28,49 @@ struct NewTrainingSheet: View {
     }
 
     var body: some View {
+        if let savedKcal {
+            savedView(savedKcal)
+        } else {
+            formView
+        }
+    }
+
+    /// D74: Ring mit Symbol der Trainingsart, Richtwert nur wo kcal gezeigt werden (Schutzregeln), dann „Fertig“.
+    private func savedView(_ kcal: Double) -> some View {
+        VStack(spacing: style.spacing.l) {
+            Spacer()
+            ZStack {
+                Circle()
+                    .stroke(style.kcalAccent.color, lineWidth: 10)
+                    .frame(width: 150, height: 150)
+                Image(systemName: kind.symbol)
+                    .font(.system(size: 52))
+                    .foregroundColor(style.primaryText.color)
+            }
+            .accessibilityHidden(true)
+            Text(T("ns.training.saved"))
+                .font(.title2.weight(.bold))
+                .foregroundColor(style.primaryText.color)
+            Text(T("ns.training.savedLine", kind.title, minutes))
+                .font(.subheadline)
+                .foregroundColor(style.secondaryText.color)
+            if showsKcal {
+                Text(T("np14.training.kcal", Int(kcal.rounded())))
+                    .font(.headline)
+                    .monospacedDigit()
+                    .foregroundColor(style.primaryText.color)
+            }
+            Spacer()
+            Button(T("ns.training.done")) { dismiss() }
+                .buttonStyle(SurfacePrimaryButtonStyle())
+        }
+        .padding(style.spacing.m)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(style.background.color)
+        .presentationDetents([.large])
+    }
+
+    private var formView: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: style.spacing.m) {
                 Text(T("np14.training.title"))
@@ -132,7 +177,7 @@ struct NewTrainingSheet: View {
         EntryService(context: context).addExercise(date: .now, kind: kind, minutes: Double(minutes),
                                                    intensity: intensity, kcal: value)
         Haptics.success()
-        dismiss()
+        withAnimation { savedKcal = value }
     }
 }
 
