@@ -4,3 +4,4 @@ Zeit UTC | Paket | Restkontingent
 ---|---|---
 2026-12-05 22:15 UTC | A-19 (D72, D150), A-11, A-12, A-13, A-17 genommen | nicht ablesbar (5-Stunden-Grenze laut get_session: erlaubt)
 2026-12-05 22:19 UTC | A-2026-12-05-12 geliefert | nicht ablesbar
+2026-12-05 22:19 UTC | A-2026-12-05-11 geliefert | nicht ablesbar
