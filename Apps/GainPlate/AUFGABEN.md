@@ -154,4 +154,4 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D70 Mahlzeit-Detail (MealDetailView) auf der neuen Oberfläche über SurfaceStyle (nur Aussehen)
 - [x] D71 Plan nach dem Fragebogen (PlanRevealView): Karten auf der neuen Oberfläche über SurfaceOrCard (nur Aussehen)
 - [ ] D72 Fortschritt: Energie-Karte (D68) im Fotolauf prüfen und Wochen-Umschalter-Abstand angleichen
-- [ ] D73 Formular-Seiten der alten Oberfläche (Health-Einstellungen, Hilfe, Mengen-Blatt, Meine Angaben) mit surfaceFormBackground angleichen (nur Aussehen)
+- [x] D73 (5.12.: Health und Hilfe angeglichen; Meine Angaben hatte es schon; Mengen-Blatt bleibt Blatt) Formular-Seiten der alten Oberfläche (Health-Einstellungen, Hilfe, Mengen-Blatt, Meine Angaben) mit surfaceFormBackground angleichen (nur Aussehen)

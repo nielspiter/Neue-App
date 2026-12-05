@@ -196,6 +196,7 @@ struct HealthSettingsView: View {
                 Text(T("bodyx.health.sync.footer"))
             }
         }
+        .surfaceFormBackground()
         .navigationTitle(T("bodyx.health.title"))
         .navigationBarTitleDisplayMode(.inline)
     }

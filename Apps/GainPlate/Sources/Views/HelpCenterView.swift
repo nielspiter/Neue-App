@@ -92,6 +92,7 @@ struct HelpCenterView: View {
             // Nur Bildschirmfotos (`-p8HelpQuery Eiweiß`): Suche schon ausgefüllt.
             if query.isEmpty, let shot = P8Start.helpQueryShot { query = shot }
         }
+        .surfaceFormBackground()
         .navigationTitle(T("help3.title"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -162,6 +163,7 @@ struct HelpArticleView: View {
                 Text(T("help3.whereHeader"))
             }
         }
+        .surfaceFormBackground()
         .navigationTitle(article.title)
         .navigationBarTitleDisplayMode(.inline)
     }
