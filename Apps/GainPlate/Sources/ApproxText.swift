@@ -11,6 +11,12 @@ extension ApproxDisplay {
         return T("one.kcal", shown.whole)
     }
 
+    /// „690“ eines erkannten Bestandteils im Foto-Ergebnis als „700 kcal“: gerundet wie die große Zahl, ohne „ca.“
+    /// (das eine „ca.“ steht an der großen Zahl; Prüfer 5.12.2026: jede Foto-Zahl gerundet, auch je Bestandteil).
+    static func itemKcalText(_ value: Double) -> String {
+        "\(kcal(value).whole) kcal"
+    }
+
     /// „ca. 650“ ohne Einheit (für Ringe, Zeilen mit eigener Einheit).
     static func kcalNumber(_ value: Double) -> String {
         let shown: Double = kcal(value)

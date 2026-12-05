@@ -104,6 +104,7 @@ final class NewProgressTests: XCTestCase {
         XCTAssertNil(s.targetMonth)
         XCTAssertTrue(s.weightPoints.isEmpty)
         XCTAssertFalse(s.showsWeekNumbers)
+        XCTAssertFalse(s.showsWeekCard)
         XCTAssertFalse(s.hasSuggestion)
     }
 
@@ -114,6 +115,7 @@ final class NewProgressTests: XCTestCase {
         let s = summary(plan: plan(), weights: [w], gate: .fewNumbersOnly)
         XCTAssertFalse(s.showsWeightNumbers)
         XCTAssertNil(s.currentKg)
+        XCTAssertTrue(s.showsWeekCard)
     }
 
     // MARK: Gewicht und Zielmonat

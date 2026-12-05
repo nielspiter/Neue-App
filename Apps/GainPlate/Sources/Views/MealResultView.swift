@@ -803,7 +803,7 @@ struct MealResultView: View {
                         .disabled(!on || original.grams <= 0)
                         .accessibilityLabel(T("p1.grams.a11y", item.name, (item.grams * amount).whole))
                         if showsNumbers {
-                            Text("\((item.kcal * amount).whole) kcal")
+                            Text(ApproxDisplay.itemKcalText(item.kcal * amount))
                                 .font(GPText.body.font.monospacedDigit())
                                 .foregroundStyle(on ? .primary : .secondary)
                         }

@@ -46,7 +46,7 @@ struct NewProgressView: View {
                         // Schutzfall und zahlenarm: die ruhige Karte der alten Seite, ohne Zahl und ohne Kurve.
                         WeightHeaderCard()
                     }
-                    weekCard(data)
+                    if data.showsWeekCard { weekCard(data) }
                     if NewProgressSummary.showsStreaks, let days = data.streak { streakCard(days) }
                     if data.hasSuggestion { WeeklyCheckCard() }
                 }

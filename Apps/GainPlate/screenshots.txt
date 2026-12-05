@@ -295,8 +295,8 @@ privat-n05-fragebogen-training -shotStage 0 -newSurface YES -shotQuestion 8
 privat-n06-fragebogen-essstoerung -shotStage 0 -newSurface YES -shotQuestion 9
 privat-n07-plan -shotStage 1 -seedDemo YES -newSurface YES
 privat-n08-foto-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
-privat-n09-foto-ergebnis-klein -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotEstimate protein
-privat-n10-menge-korrigiert -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotPortion 1.5
+privat-n09-foto-ergebnis-klein -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotEstimate small
+privat-n10-menge-korrigiert -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotPortion 1.5 -shotEaten custom
 privat-n11-heute -shotStage 2 -seedDemo YES -newSurface YES
 privat-n12-plus-blatt -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES
 privat-n13-strichcode -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES

@@ -36,6 +36,9 @@ struct NewProgressSummary: Equatable {
     var weightPoints: [WeightPoint]
     /// Kalorien-Zahlen und Ziel-Linie der Woche dürfen angezeigt werden.
     var showsWeekNumbers: Bool
+    /// Wochenkarte überhaupt zeigen. Im Schutzfall aus: Punkte je Tag mit Eintrag wären eine Serie in anderer Form
+    /// (Prüfer 5.12.2026, Serien sind im Schutzfall aus).
+    var showsWeekCard: Bool
     /// Sieben Tage, der letzte ist heute.
     var week: [DayBar]
     /// Serie (Tage in Folge). `nil`, wenn sie nicht gezeigt werden darf (Schutzfall, Pause).
@@ -103,6 +106,7 @@ struct NewProgressSummary: Equatable {
             targetMonth: weightNumbers ? month : nil,
             weightPoints: points,
             showsWeekNumbers: ProtectionGate.showsNumbers(.foodHistory, gate),
+            showsWeekCard: !gate.protection,
             week: bars,
             streak: streak,
             hasSuggestion: suggestion)
