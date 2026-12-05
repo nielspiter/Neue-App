@@ -185,3 +185,34 @@ Abruf 5.12. Store-Bildbeschreibungen fehlen deshalb. „Mindestens 15 Bildschirm
 Vorschläge „jetzt“: Diktat für Stichworte, Übergabe am echten iPhone testen (W-12). Möglicher Kern-Wunsch: mehr als 4 Fotos (nur bei „später“).
 Modell: Sonnet 5.5 (Recherche), Opus 5.5 (Wahl, Bauplan). Bau-Lauf: keiner.
 Verbrauch (Schätzung): rund 165 000 Textbausteine Helfer; 5-Stunden-Grenze laut get_session „erlaubt“, keine Zusatznutzung.
+
+## A-2026-12-05-9 | GainPlate | offen
+Store-Texte als Entwurf (nur Datei, nichts in App Store Connect eintragen): Untertitel, Werbetext, Beschreibung,
+Schlüsselwörter, „Neu in dieser Version“, je DE und EN, für die Stufe-2-Fassung. Name als Platzhalter `<NAME>` (Wahl des
+Inhabers steht noch aus: Kalblick, Nomtalo, Kalnom, Kalkompass, Nomplot). Ehrlich: keine erfundenen Zahlen, „ca.“-Regel,
+nichts versprechen, was die App nicht kann (Funktionsliste: `Apps/GainPlate/AUFGABEN.md` und `APP.md` auf `rszyxa`),
+Abnehmen/Definieren nur so, wie die App es heute anbietet. Vergleich mit den Store-Texten von Cal AI (öffentlich) als
+Tabelle: was wir anders betonen. Neue Datei `Apps/GainPlate/docs/store-texte-entwurf.md`.
+Arbeitskopie: Zweig `claude/zugang2-gainplate-store` von `rszyxa`, sonst fester Zweig; Pull Request nach `rszyxa`.
+Reihenfolge: 1
+Fertig, wenn: Datei im Pull Request, Bericht hier angehängt.
+Modell: Opus 5.5 (Wortwahl mit Rechtsfolgen), Recherche-Helfer Sonnet 5.5
+
+## A-2026-12-05-10 | Wiederwert | offen
+Bauplan „jetzt / später / nie“ aus deinem Leitbild und Bildschirm-Inventar (A-2026-12-05-5) ableiten, falls dort noch
+nicht enthalten; je Bildschirm: was die nahe Fassung zeigt, was Wiederwert heute hat, Lücke, Aufwand. Keine Oberfläche,
+kein Code (gilt bis zur Freigabe der nahen GainPlate-Fassung durch den Inhaber, etwa 8.12.). Datei auf demselben Zweig
+`claude/zugang2-wiederwert-a5`, Pull Request wie A-5.
+Reihenfolge: 2
+Fertig, wenn: Bauplan im Pull Request, Bericht hier angehängt.
+Modell: Opus 5.5
+
+## A-2026-12-05-11 | Zutatenklar | offen
+Vorarbeit nach derselben Leitbild-Methode wie A-2026-12-05-5 (Zutatenklar ist bis ca. 9.12. pausiert, nur Dokumente):
+EIN Leitbild (Marktführer für „Zutatenliste fotografieren, Halal/Allergene/Zusatzstoffe prüfen“) mit Begründung,
+Bildschirm-Inventar des Leitbilds aus öffentlichen Quellen (Store-Bilder, Webseite), Vergleich mit `Apps/Zutatenklar/`
+auf dem Sammelzweig `hebc7k`, Bauplan „jetzt / später / nie“. Keine Oberfläche, kein Code.
+Arbeitskopie: Zweig `claude/zugang2-zutatenklar-leitbild` von `cznay1`, sonst fester Zweig; Pull Request nach `cznay1`.
+Reihenfolge: 3
+Fertig, wenn: Datei im Pull Request, Bericht hier angehängt.
+Modell: Sonnet 5.5 (Recherche), Opus 5.5 (Auswahl Leitbild)
