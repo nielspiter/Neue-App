@@ -258,3 +258,4 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D172 Hilfe „Schutz“ (protection.where „Plan: Hinweis ganz oben“) auf der neuen Oberfläche: echte Stelle des Hinweises suchen und eigene wo-Zeile anlegen | Z1 begonnen, erledigt 5.12.
 - [ ] D173 Nach 12.12.: Hilfe „Abo“ (subscription.body) nennt „Plan › App und Daten › Premium und Gutschein“; eigene Fassung für die neue Oberfläche (Bezahl-Nähe, darum erst nach 12.12.) | Z2
 - [ ] D174 Neue Oberfläche bei größter Schrift: Fortschritt-Diagramme (Höhe 140/160) und Foto-Schnellblätter (150×150) im Fotolauf mit größter Schrift prüfen | Z2
+- [ ] D175 Deutsche ns.-Texte von heute (D157–D172) gegenlesen: einfach, kurz, gleiche Knopfnamen wie in der App | Z2
