@@ -61,7 +61,7 @@ struct FoodLookupSection: View {
                 .tint(Color.primary)
             }
             HStack {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                Image(systemName: "magnifyingglass").foregroundStyle(Color.surfaceSecondary)
                 TextField(T("food.placeholder"), text: $query)
                     .focused($searchFocused)
                     .submitLabel(.search)
@@ -86,14 +86,14 @@ struct FoodLookupSection: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(product.name).foregroundStyle(.primary).lineLimit(2)
                             if !product.brand.isEmpty {
-                                Text(product.brand).font(GPText.caption.font).foregroundStyle(.secondary)
+                                Text(product.brand).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                             }
                         }
                         Spacer()
                         Text(product.unit == .milliliters
                              ? T("food.per100ml", Int(product.kcal100), Int(product.protein100.rounded()))
                              : T("food.per100", Int(product.kcal100), Int(product.protein100.rounded())))
-                            .font(GPText.caption.font.monospacedDigit()).foregroundStyle(.secondary)
+                            .font(GPText.caption.font.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
                             .multilineTextAlignment(.trailing)
                     }
                     .contentShape(Rectangle())
@@ -155,7 +155,7 @@ struct FoodLookupSection: View {
     }
 
     private func hint(_ text: String) -> some View {
-        Text(text).font(GPText.caption.font).foregroundStyle(.secondary)
+        Text(text).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
     }
 
     private func search() async {
@@ -255,7 +255,7 @@ struct PortionSheet: View {
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
                             .frame(width: 80)
-                        Text(product.unit.symbol).foregroundStyle(.secondary)
+                        Text(product.unit.symbol).foregroundStyle(Color.surfaceSecondary)
                     }
                     // Knöpfe aus `presetAmounts`: Portion laut Packung, 2 Portionen, 100 (G-13, getestet).
                     HStack(spacing: 8) {
@@ -268,7 +268,7 @@ struct PortionSheet: View {
                     // Was gebucht wird, in einer Zeile: Menge und Werte stimmen mit dem Tagebuch überein.
                     if let grams, grams > 0 {
                         Text(T("food.books", product.amountText(grams), Int(amount.kcal), Int(amount.protein)))
-                            .font(GPText.caption.font).foregroundStyle(.secondary)
+                            .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } footer: {
@@ -344,7 +344,7 @@ struct PortionSheet: View {
             if product.isUserCorrected {
                 Label(T("pcorr.mark"), systemImage: "pencil.circle")
                     .font(GPText.body.font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
             }
             Button {
                 editingValues = true

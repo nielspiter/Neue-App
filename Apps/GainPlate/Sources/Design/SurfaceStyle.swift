@@ -253,3 +253,8 @@ extension View {
         if NewSurface.isOn { buttonStyle(SurfaceSecondaryButtonStyle()) } else { buttonStyle(.secondary) }
     }
 }
+
+/// D123/D124: Grau für Nebentexte; auf der neuen Oberfläche kontrastreicher (über 4,5:1), sonst System-Grau.
+extension Color {
+    static var surfaceSecondary: Color { NewSurface.isOn ? SurfaceStyle.current.secondaryText.color : .secondary }
+}
