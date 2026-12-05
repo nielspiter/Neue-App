@@ -4585,3 +4585,6 @@
 "ns.help3.data.where" = "Profil › Export und Sicherung; „Alle Daten löschen“ ganz unten im Profil";
 "ns.help3.shortcuts.where" = "Home-Bildschirm: App-Symbol lange drücken; Siri und die Kurzbefehle-App";
 "ns.help3.subscription.where" = "Profil › Abo";
+
+// D172
+"ns.help3.protection.where" = "„Heute“: Hinweis unter der Wochenleiste; im Profil steht „Hilfe“ dann ganz oben";

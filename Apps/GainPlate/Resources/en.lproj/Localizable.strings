@@ -4585,3 +4585,6 @@
 "ns.help3.data.where" = "Profile › Export and backup; “Delete all data” at the bottom of Profile";
 "ns.help3.shortcuts.where" = "Home Screen: press and hold the app icon; Siri and the Shortcuts app";
 "ns.help3.subscription.where" = "Profile › Subscription";
+
+// D172
+"ns.help3.protection.where" = "“Today”: notice below the week bar; in Profile, “Help” then moves to the top";
