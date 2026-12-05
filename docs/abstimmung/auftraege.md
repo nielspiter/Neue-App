@@ -307,13 +307,11 @@ Fertig, wenn: nie (Dauerauftrag); je Aufgabe kurzer Bericht hier.
 Modell: Opus 5.5 (Bauen), Sonnet 5.5 für Prüfungen und Texte
 
 ## A-2026-12-05-19 | GainPlate | offen
-Abgegebene Pakete von Zugang 1 (Sparmodus bis Mi 9.12. 11:00 Wien), je Paket eigener Zweig `claude/zugang2-gainplate-<Dnn>`
-von `rszyxa` und Pull Request nach `rszyxa`; Zusammenführen bleibt bei Zugang 1. Pakete laut `Apps/GainPlate/AUFGABEN.md`:
-D72 (Fortschritt: Energie-Karte prüfen, Wochen-Umschalter-Abstand angleichen), D121, D131, D141, D147, D149, D150
-(Auswertung der Fotoläufe Seite für Seite, Funde als neue D-Aufgaben mit „| Z2“ eintragen und gleich beheben).
-Fotoläufe: Bilder mit „privat-“ liegen verschlüsselt; fehlt der Leser-Schlüssel, die Bilder über einen eigenen Fotolauf
-auf dem eigenen Zweig erzeugen (öffentliche Namen ohne „privat-“ nur für Seiten ohne Fotos von Essen des Inhabers) oder
-die Prüfung am Code und an den UI-Tests machen und das im Bericht sagen. Belegung je Paket in `AUFGABEN.md` „belegt Z2“.
+Abgegebene Pakete von Zugang 1 (Sparmodus bis Mi 9.12. 11:00 Wien): D72 (Fortschritt: Energie-Karte prüfen,
+Wochen-Umschalter-Abstand angleichen) und D150, je eigener Zweig `claude/zugang2-gainplate-<Dnn>` von `rszyxa`,
+Pull Request nach `rszyxa`; Zusammenführen bleibt bei Zugang 1. Alle weiteren mit „| Z2“ markierten Aufgaben
+(D151–D157, D120 erst ab 12.12.) laufen über den Dauerauftrag A-2026-12-05-18. Die Fotolauf-Auswertungen
+(D114, D121, D131, D141, D147, D149) bleiben bei Zugang 1 (brauchen den privaten Leser-Schlüssel).
 Reihenfolge: 1 (vor A-9 bis A-17)
-Fertig, wenn: alle sieben Pakete im Pull Request mit grüner CI, Bericht hier angehängt.
-Modell: Opus 5.5 (Bauen und Bildauswertung), Sonnet 5.5 für reine Abstands- und Textprüfungen
+Fertig, wenn: beide Pakete im Pull Request mit grüner CI, Bericht hier angehängt.
+Modell: Opus 5.5 (Bauen), Sonnet 5.5 für reine Abstands- und Textprüfungen
