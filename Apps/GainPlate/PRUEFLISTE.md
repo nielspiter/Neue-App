@@ -17,7 +17,7 @@ Bitte beim Gerätetest (P17) gegenprüfen.
 - **teilweise**: Ein Teil ist umgesetzt, ein Teil fehlt noch oder liegt noch in der alten Gestalt vor.
 - **offen**: Noch nichts Sichtbares geändert.
 
-Kurz: 11 erfüllt, 5 teilweise, 1 offen (Stand 5.12. nachmittags).
+Kurz: 12 erfüllt, 4 teilweise, 1 offen (Stand 5.12. nachmittags).
 
 ## Die 17 Punkte
 
@@ -100,7 +100,7 @@ Kurz: 11 erfüllt, 5 teilweise, 1 offen (Stand 5.12. nachmittags).
 ### P16 Zunehm-Reste („Aufbau · Woche 1“, „Muskeln aufbauen“, Zuschläge, Shakes)
 - **Das muss zu sehen sein:** Heute, Foto-Ergebnis, Plan nach dem Fragebogen, jeweils mit Ziel Halten.
 - **Erfüllt, wenn:** Kein Wort aus dem Aufbau-Bereich, solange das Ziel nicht Aufbauen ist.
-- **Status: teilweise.** Heute, Foto-Ergebnis und Plan-Quelle sind je nach Ziel getrennt (`NewSurfaceWording`). Das Ziel „Aufbauen“ mit seinen Texten und das alte Ziel-und-Tempo-Blatt bleiben bewusst. Die Seite „Meine Ziele“ zeigt weiter die alten Texte. Das Wort „GainPlate“ im App-Namen selbst bleibt.
+- **Status: erfüllt.** Heute, Foto-Ergebnis und Plan-Quelle sind je nach Ziel getrennt (`NewSurfaceWording`). „Ziel und Tempo“ zeigt beim Halten und Körperumbau kein Zielgewicht und kein Tempo mehr, sondern einen Satz mit Verweis auf „Tagesziele“ (`NewSurfaceWording.showsGoalAndPace`, Test `testGoalAndPaceOnlyWhenBuilding`). Das Ziel „Aufbauen“ behält seine Texte bewusst. Das Wort „GainPlate“ im App-Namen bleibt.
 
 ### P17 Kernablauf: Ziele festlegen, Strichcode oder KI-Foto, in den Plan eintragen, Bilanz sehen
 - **Das muss zu sehen sein:** Frisch starten: kurzer Fragebogen (eine Frage je Seite) → Plan → Heute → Foto-Knopf → Foto oder Strichcode → Eintrag erscheint in „Heute eingetragen“, die Zahl „übrig“ sinkt.
@@ -111,8 +111,8 @@ Kurz: 11 erfüllt, 5 teilweise, 1 offen (Stand 5.12. nachmittags).
 
 | Status | Anzahl | Punkte |
 |---|---|---|
-| erfüllt | 11 | P1, P2, P3, P5, P6, P7, P8, P9, P12, P13, P15 |
-| teilweise | 5 | P4, P10, P11, P16, P17 |
+| erfüllt | 12 | P1, P2, P3, P5, P6, P7, P8, P9, P12, P13, P15, P16 |
+| teilweise | 4 | P4, P10, P11, P17 |
 | offen | 1 | P14 (bewusst, Stufe 2) |
 
 Größte Hebel jetzt: BLS-Daten (P4, braucht Niels' Ja zur Anfrage), der Gerätetest (P17), P14 erst in Stufe 2.
