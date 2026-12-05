@@ -85,7 +85,7 @@ struct HelpCenterView: View {
                         Label(T("help3.tips.reset"), systemImage: "lightbulb")
                     }
                 } footer: {
-                    Text(tipsReset ? T("help3.tips.done") : T("help3.tips.footer"))
+                    Text(tipsReset ? T("help3.tips.done") : (NewSurface.isOn ? T("ns.help3.tips.footer") : T("help3.tips.footer")))
                 }
             }
         }
