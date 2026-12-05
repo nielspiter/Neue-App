@@ -29,6 +29,8 @@ struct NewTodayView: View {
     private var isToday: Bool { Calendar.current.isDateInToday(day) }
     /// D108: gelöschte Mahlzeit bleibt 5 Sekunden zurückholbar, bevor sie wirklich entfernt wird.
     @State private var pendingMealRemoval: Meal?
+    /// D135: nur Bildschirmfotos (`-shotNewDetail YES`): erste Mahlzeit des Tages gleich im Detail offen.
+    @State private var shotMeal: Meal?
     /// D110: dasselbe für Training.
     @State private var pendingExerciseRemoval: ExerciseEntry?
     private var visibleMeals: [Meal] { meals.filter { $0 !== pendingMealRemoval } }
@@ -203,6 +205,10 @@ struct NewTodayView: View {
             .background(style.background.color)
             .toolbar(.hidden, for: .navigationBar)
             .onDisappear { commitMealRemoval(); commitExerciseRemoval() }
+            .navigationDestination(item: $shotMeal) { meal in MealDetailView(meal: meal) }
+            .task {
+                if UserDefaults.standard.bool(forKey: "shotNewDetail"), shotMeal == nil { shotMeal = todayMeals.first }
+            }
             .sheet(isPresented: $showsDaySheet) {
                 NewDaySheet(summary: summary)
                     .presentationDetents([.medium, .large])

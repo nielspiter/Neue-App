@@ -216,5 +216,6 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D132 Fotoliste: Apple-Health-Seite neue Oberfläche (-adPage health) als privates Bild
 - [x] D133 Fotoliste: Einstellungen-Seite (Einheiten-Vorschau D85) auf neuer Oberfläche als privates Bild
 - [x] D134 Fotoliste: Hilfe-Center neue Oberfläche (-showHelpCenter) als privates Bild
-- [ ] D135 Fotoliste: Mahlzeit-Detail neue Oberfläche (-shotDetail) als privates Bild, Tageszeile D86 prüfen
+- [x] D135 Fotoliste: Mahlzeit-Detail neue Oberfläche (-shotDetail) als privates Bild, Tageszeile D86 prüfen
 - [ ] D136 Fotoliste: Portionsblatt neue Oberfläche (-shotPortion) als privates Bild, Delta-Kopf D75 prüfen
+- [ ] D137 Fotoliste: Gewicht-eintragen-Blatt (neue Oberfläche) als privates Bild

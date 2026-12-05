@@ -318,3 +318,4 @@ privat-n22-erinnerungen -shotStage 2 -seedDemo YES -newSurface YES -startTab pro
 privat-n23-apple-health -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -adPage health
 privat-n24-einheiten -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -adPage units
 privat-n25-hilfe -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -adPage helpCenter
+privat-n26-mahlzeit-detail -shotStage 2 -seedDemo YES -newSurface YES -shotNewDetail YES
