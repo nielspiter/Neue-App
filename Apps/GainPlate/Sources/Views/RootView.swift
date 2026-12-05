@@ -73,7 +73,7 @@ struct RootView: View {
                 ShellTab(id: "progress", title: T("tab.progress"), systemImage: "chart.line.uptrend.xyaxis") {
                     if NewSurface.isOn { NewProgressView() } else { ProgressScreen() }
                 },
-                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "scope") {
+                ShellTab(id: "profile", title: NewSurface.isOn ? T("ns.tab.profile") : T("tab.profile"), systemImage: NewSurface.isOn ? "person.crop.circle" : "scope") {
                     if NewSurface.isOn { NewProfileView() } else { PlanScreen() }
                 }
             ].filter { NewSurface.visibleTabs(on: NewSurface.isOn).contains($0.id) },

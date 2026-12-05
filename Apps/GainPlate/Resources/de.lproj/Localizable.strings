@@ -4344,3 +4344,6 @@
 "pd1.reanswer.message" = "Du gehst die Fragen noch einmal durch und bekommst einen neuen Plan. Deine Einträge bleiben erhalten.";
 "pd1.reanswer.confirm" = "Neu beantworten";
 "pd1.estimated" = "geschätzt";
+
+/* Neue Oberfläche: Menüleiste */
+"ns.tab.profile" = "Profil";

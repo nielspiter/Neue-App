@@ -104,6 +104,8 @@ struct NewTodayView: View {
             }
         }
         .frame(maxWidth: .infinity)
+        // Sieben Kreise passen bei Bedienungshilfen-Schriftgrößen nicht nebeneinander; jeder Tag hat einen eigenen Vorlesetext.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(T("np45.week.a11y"))
     }
