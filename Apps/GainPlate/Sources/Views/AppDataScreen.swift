@@ -264,6 +264,12 @@ struct SettingsDestination: View {
     }
 
     var body: some View {
+        // D77: alle Unterseiten des Profils bekommen auf der neuen Oberfläche denselben Seitenhintergrund.
+        content.surfaceFormBackground()
+    }
+
+    @ViewBuilder
+    private var content: some View {
         switch page {
         case .appData: AppDataScreen()
         case .helpCenter: HelpCenterView()

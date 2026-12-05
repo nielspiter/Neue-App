@@ -47,6 +47,7 @@ struct WeightLogView: View {
                 }
             }
         }
+        .surfaceFormBackground()
         .navigationTitle(T("weight.list.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
