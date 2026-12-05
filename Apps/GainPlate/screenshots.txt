@@ -305,6 +305,7 @@ privat-n13b-suchen -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice Y
 privat-n14-fortschritt -shotStage 2 -seedDemo YES -newSurface YES -startTab progress
 privat-n15-fortschritt-schutz -shotStage 2 -seedDemo YES -seedED YES -newSurface YES -startTab progress
 privat-n16-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile
+privat-n16b-tagesziele -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -showTargets YES
 privat-n17-profil-schutz -shotStage 2 -seedDemo YES -seedED YES -newSurface YES -startTab profile
 privat-n18-heute-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark

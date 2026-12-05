@@ -164,6 +164,10 @@ struct NewProfileView: View {
             .navigationDestination(item: $settingsTarget) { route in
                 SettingsDestination(page: route.page, anchor: route.anchor)
             }
+            // Bilder: dieselben Startargumente wie im alten Plan (`-showTargets YES` öffnet die Tagesziele).
+            .onAppear {
+                if settingsTarget == nil, let route = ScreenshotSupport.planRoute { settingsTarget = route }
+            }
             .confirmationDialog(T("np13.delete.confirmTitle"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("np13.delete.confirm"), role: .destructive) { deleteEverything() }
                 Button(T("np13.delete.cancel"), role: .cancel) {}
