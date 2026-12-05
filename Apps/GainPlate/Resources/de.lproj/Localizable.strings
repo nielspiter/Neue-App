@@ -4407,3 +4407,6 @@
 
 /* Neue Oberfläche: Weg zum Ziel */
 "ns.goal.progress" = "%@ %% des Wegs zum Ziel";
+
+/* Neue Oberfläche: Ziel und Tempo beim Halten */
+"ns.goal.hold.info" = "Beim Halten und beim Körperumbau bleibt dein Gewicht etwa gleich. Darum gibt es hier kein Zielgewicht und kein Tempo. Kalorien und Nährwerte stellst du unter „Tagesziele“ ein.";

@@ -148,4 +148,14 @@ final class NewSurfaceWordingTests: XCTestCase {
         XCTAssertTrue(en.contains("approximate"), en)
         XCTAssertEqual(NewSurfaceWording.approxCount(de), 0)
     }
+
+    // Prüfliste P16: Zielgewicht und Tempo nur beim Aufbauen (neue Oberfläche).
+    func testGoalAndPaceOnlyWhenBuilding() {
+        XCTAssertTrue(NewSurfaceWording.showsGoalAndPace(plan: nil, newSurface: true))
+        XCTAssertTrue(NewSurfaceWording.showsGoalAndPace(plan: nil, newSurface: false))
+        XCTAssertTrue(NewSurfaceWording.showsGoalAndPace(plan: plan(goal: NewQuestionnaire.buildRaw), newSurface: true))
+        XCTAssertFalse(NewSurfaceWording.showsGoalAndPace(plan: plan(goal: "maintain"), newSurface: true))
+        XCTAssertFalse(NewSurfaceWording.showsGoalAndPace(plan: plan(goal: RecompGoal.raw), newSurface: true))
+        XCTAssertTrue(NewSurfaceWording.showsGoalAndPace(plan: plan(goal: "maintain"), newSurface: false))
+    }
 }

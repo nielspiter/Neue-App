@@ -30,6 +30,12 @@ enum NewSurfaceWording {
         return !newSurface || showsFillUpIdeas(plan: plan)
     }
 
+    /// Zielgewicht und Tempo („Ziel und Tempo“) gibt es auf der neuen Oberfläche nur beim Aufbauen; beim Halten und
+    /// beim Körperumbau bleibt das Gewicht etwa gleich (Prüfliste P16: keine Zunehm-Reste). Alte Oberfläche: wie bisher.
+    static func showsGoalAndPace(plan: GainPlan?, newSurface: Bool = NewSurface.isOn) -> Bool {
+        !newSurface || goalKind(plan: plan) == .build
+    }
+
     /// Phasen-Etikett („Aufbau · Woche 1“) gehört nur zum Aufbauen.
     static func showsBuildPhaseLabel(plan: GainPlan?) -> Bool { showsFillUpIdeas(plan: plan) }
 

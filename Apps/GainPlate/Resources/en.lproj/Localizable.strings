@@ -4407,3 +4407,6 @@
 
 /* Neue Oberfläche: Weg zum Ziel */
 "ns.goal.progress" = "%@%% of the way to your goal";
+
+/* Neue Oberfläche: Ziel und Tempo beim Halten */
+"ns.goal.hold.info" = "When maintaining or recomposing, your weight stays about the same, so there is no goal weight and no pace here. Set calories and macros under “Daily targets”.";
