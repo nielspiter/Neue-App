@@ -944,6 +944,8 @@ struct MealDetailView: View {
     @Environment(PlanStore.self) private var planStore
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     @Bindable var meal: Meal
+    /// Neue Oberfläche: Lesezeichen in der Kopfzeile (Branchenstandard „Speichern“), Liste aus `FavoriteMeal`.
+    @Query private var favorites: [FavoriteMeal]
     /// Anteil beim Öffnen: „Bisher: Hälfte vom servierten Teller“, damit eine Berichtigung ihren Bezug zeigt.
     @State private var shareAtOpen: Double = 0
 
@@ -1085,6 +1087,19 @@ struct MealDetailView: View {
         }
         .navigationTitle(meal.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if NewSurface.isOn {
+                ToolbarItem(placement: .topBarTrailing) {
+                    let saved: Bool = Favorites.isFavorite(meal, in: favorites)
+                    Button {
+                        Favorites.toggle(meal, favorites: favorites, in: context)
+                    } label: {
+                        Image(systemName: saved ? "bookmark.fill" : "bookmark")
+                    }
+                    .accessibilityLabel(saved ? T("ns.detail.unsave") : T("ns.detail.save"))
+                }
+            }
+        }
     }
 
     /// Fußzeile der Herkunft: im Schutzfall und zahlenarm ohne Hinweis auf eine eigene Kalorienzahl.
