@@ -4300,3 +4300,27 @@
 "np14.save" = "Speichern";
 "np14.cancel" = "Abbrechen";
 /* Paket P14 Neuaufbau Ende */
+/* Paket P11 Neuaufbau Anfang */
+"np11.title" = "Strichcode";
+"np11.scan.hint" = "Halte die Kamera auf den Strichcode der Packung. Gesendet wird nur die Nummer an Open Food Facts.";
+"np11.loading" = "Produkt wird gesucht";
+"np11.invalid" = "Das ist keine gültige Strichcode-Nummer.";
+"np11.kcalUnit" = "kcal";
+"np11.macroG" = "%@ g";
+"np11.less" = "Weniger";
+"np11.more" = "Mehr";
+"np11.serving.named" = "%@ (%@)";
+"np11.slot" = "Mahlzeit";
+"np11.add" = "Eintragen";
+"np11.again" = "Anderen Code scannen";
+"np11.retry" = "Noch einmal versuchen";
+"np11.hand" = "Von Hand anlegen";
+"np11.source.package" = "Nährwerte laut Packung, Quelle Open Food Facts. Auf die gewählte Menge umgerechnet.";
+"np11.source.corrected" = "Von dir berichtigte Werte, nur auf diesem iPhone gespeichert.";
+"np11.source.own" = "Deine eigenen Werte, auf die gewählte Menge umgerechnet.";
+"np11.unknown.title" = "Diesen Code kennen wir noch nicht";
+"np11.unknown.body" = "Lies die Werte vom Etikett ab oder leg das Lebensmittel von Hand an. Danach erkennt GainPlate den Code sofort.";
+"np11.unknown.code" = "Code %@";
+"np11.offline.title" = "Keine Verbindung";
+"np11.offline.body" = "Ohne Netz kann das Produkt nicht nachgeschlagen werden. Versuch es gleich noch einmal oder leg es von Hand an.";
+/* Paket P11 Neuaufbau Ende */
