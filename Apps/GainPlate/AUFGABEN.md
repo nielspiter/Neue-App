@@ -169,5 +169,6 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D85 Einstellungen › Einheiten: Vorschau-Zeile unter der Wahl (Beispielgewicht in kg bzw. lb), mit Test der Umrechnung
 - [x] D86 (5.12. umgedeutet: Springen nicht nötig, Detail öffnet man aus der Tagesliste; stattdessen Zeile „Eingetragen für …“ bei Einträgen von anderen Tagen) Mahlzeit-Detail: Tag des Eintrags zeigen
 - [x] D87 Suche: Treffer „Zuletzt“ zeigen bei Einträgen von gestern oder älter den Tag klein mit (eine Zeile)
-- [ ] D88 Gewichtsverlauf (WeightLogView): auf der neuen Oberfläche Tagesgruppen mit Wochentag und Veränderung zur Wiegung davor (nur ohne Schutzfall)
+- [x] D88 Gewichtsverlauf: Einheit aus den Einstellungen (vorher fest „kg“), auf der neuen Oberfläche Wochentag und Veränderung zur Wiegung davor
 - [ ] D89 Erinnerungen-Seite: Vorschau der Mitteilung wie im Foto-Ergebnis (D48) über den Schaltern, nur neue Oberfläche
+- [ ] D90 Suche nach weiteren fest geschriebenen Einheiten („ kg“, „ kcal“ im Code statt Units), Liste und Korrektur nur in GainPlate

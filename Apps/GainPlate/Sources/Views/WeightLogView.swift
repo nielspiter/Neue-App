@@ -19,17 +19,34 @@ struct WeightLogView: View {
                     .foregroundStyle(.secondary)
             } else {
                 Section {
-                    ForEach(weights) { entry in
+                    ForEach(Array(weights.enumerated()), id: \.element.persistentModelID) { index, entry in
                         Button {
                             editing = entry
                         } label: {
                             HStack {
-                                Text(entry.date.formatted(date: .abbreviated, time: .omitted))
-                                    .foregroundStyle(.primary)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(entry.date.formatted(date: .abbreviated, time: .omitted))
+                                        .foregroundStyle(.primary)
+                                    // D88: Wochentag klein darunter (neue Oberfläche).
+                                    if NewSurface.isOn {
+                                        Text(entry.date.formatted(.dateTime.weekday(.wide)))
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
                                 Spacer()
-                                Text("\(entry.kg.oneDecimal) kg")
-                                    .monospacedDigit()
-                                    .foregroundStyle(.secondary)
+                                VStack(alignment: .trailing, spacing: 2) {
+                                    // D88: Einheit aus den Einstellungen statt fest „kg“.
+                                    Text(Units.massText(entry.kg))
+                                        .monospacedDigit()
+                                        .foregroundStyle(.secondary)
+                                    if NewSurface.isOn, let delta = WeightLogLogic.delta(at: index, in: weights.map(\.kg)) {
+                                        Text(Units.massText(delta, signed: true))
+                                            .font(.caption)
+                                            .monospacedDigit()
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
                                 Image(systemName: "chevron.right")
                                     .font(.caption.weight(.semibold))
                                     .foregroundStyle(.tertiary)
@@ -65,5 +82,13 @@ struct WeightLogView: View {
         .sheet(isPresented: $adding) {
             WeightEntrySheet(initial: weights.first?.kg ?? 70)
         }
+    }
+}
+
+/// D88: Veränderung einer Wiegung gegenüber der Wiegung davor (Liste neueste zuerst); `nil` für die älteste.
+enum WeightLogLogic {
+    static func delta(at index: Int, in kgNewestFirst: [Double]) -> Double? {
+        guard kgNewestFirst.indices.contains(index), kgNewestFirst.indices.contains(index + 1) else { return nil }
+        return ((kgNewestFirst[index] - kgNewestFirst[index + 1]) * 10).rounded() / 10
     }
 }

@@ -262,6 +262,15 @@ final class NewProgressTests: XCTestCase {
                           NewProgressSummary.energyA11yLine(period: "7", kcal: -50))
     }
 
+    /// D88: Veränderung zur vorherigen Wiegung, auf 0,1 gerundet; die älteste hat keine.
+    func testWeightLogDelta() {
+        let list: [Double] = [70.46, 70.1, 69.5]
+        XCTAssertEqual(WeightLogLogic.delta(at: 0, in: list), 0.4)
+        XCTAssertEqual(WeightLogLogic.delta(at: 1, in: list), 0.6)
+        XCTAssertNil(WeightLogLogic.delta(at: 2, in: list))
+        XCTAssertNil(WeightLogLogic.delta(at: 5, in: list))
+    }
+
     /// D67: Veränderung in Worten, ohne Vorzeichen; fast null heißt „gleich“.
     func testChangeA11yLine() {
         let up = NewProgressSummary.a11yChangeLine(period: "7 Tage", kg: 0.4, amount: { String($0) })
