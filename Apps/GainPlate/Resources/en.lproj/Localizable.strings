@@ -653,7 +653,7 @@
 "weekly.gaps" = "Too few days with entries for a suggestion.";
 "weekly.gaps.d" = "Usable days (meals logged, not marked as “not everything logged”): %1$@ of %2$@; GainPlate needs at least %3$@ for a suggestion. What was eaten on the other days is unknown. Your goal stays as it is.";
 "weekly.loss" = "No higher target this week";
-"weekly.loss.d" = "For several weeks the scale has shown about %@ kg less per week, although you want to gain or hold. So GainPlate will not raise your target on its own now. If you cannot explain the loss, please have it checked by a doctor.";
+"weekly.loss.d" = "For several weeks the scale has shown about %@ less per week, although you want to gain or hold. So GainPlate will not raise your target on its own now. If you cannot explain the loss, please have it checked by a doctor.";
 "weekly.weighIns" = "Not enough weigh-ins yet";
 "weekly.weighIns.d" = "%@ weigh-ins are logged in the last four weeks. GainPlate needs at least %@ for a suggestion. Ideally weigh yourself once a week at the same time.";
 "chart.plan" = "Plan";
@@ -2203,7 +2203,7 @@
 "plan3.screen.noPlan" = "No plan yet. Answer the questionnaire and your goal appears here.";
 "plan3.head.target" = "Goal weight";
 "plan3.head.pace" = "Pace";
-"plan3.head.paceValue" = "+%@ kg/week";
+"plan3.head.paceValue" = "+%@/week";
 "plan3.head.date" = "Expected";
 "plan3.head.state.gain" = "Gaining";
 "plan3.head.change" = "Change goal and pace";
@@ -3442,8 +3442,8 @@
 "all1.phase.lose" = "Losing · week %d";
 
 /* Alle drei Ziele (3.12.2026) */
-"all1.head.paceValue.lose" = "−%@ kg/week";
-"all1.head.paceValue.hold" = "±0 kg/week";
+"all1.head.paceValue.lose" = "−%@/week";
+"all1.head.paceValue.hold" = "±0 %@/week";
 "all1.plan.path.lose" = "Your chosen pace: about %@ less per week";
 "all1.plan.subtitle.lose" = "If your weight drops as planned, you would be at %1$@ kg around %2$@. This is a calculation, not a promise: bodies don't follow plans.";
 "all1.plan.subtitle.hold" = "Your goal: hold about %@ kg. Your daily target sits at your estimated expenditure.";

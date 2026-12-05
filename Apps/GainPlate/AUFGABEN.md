@@ -173,4 +173,5 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [ ] D89 Erinnerungen-Seite: Vorschau der Mitteilung wie im Foto-Ergebnis (D48) über den Schaltern, nur neue Oberfläche
 - [x] D90 Fest geschriebenes „kg“ an drei Stellen (Plan-Ziel, Trend-Kopf in Einsichten und Detail) auf die gewählte Einheit umgestellt; Gramm bei Lebensmitteln bleiben
 - [x] D91 Plan-Weg und Jahresrückblick: Gewichtsachse und Tempo-Satz in der gewählten Einheit
-- [ ] D92 Plan-Seite (PlanScreen Zeile 179) und Wochen-Hinweis „weekly.loss.d“: Tempo in der gewählten Einheit wie D91
+- [x] D92 Plan-Seite (PlanScreen Zeile 179) und Wochen-Hinweis „weekly.loss.d“: Tempo in der gewählten Einheit wie D91
+- [ ] D93 Restliche Texte mit „kg“ im Wortlaut prüfen (grep „%@ kg“, „%d kg“ in Localizable), Liste und Umstellung auf die gewählte Einheit

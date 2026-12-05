@@ -653,7 +653,7 @@
 "weekly.gaps" = "Zu wenige Tage mit Einträgen für einen Vorschlag.";
 "weekly.gaps.d" = "Brauchbare Tage (Mahlzeiten erfasst, nicht als „nicht alles eingetragen“ markiert): %1$@ von %2$@, für einen Vorschlag braucht GainPlate mindestens %3$@. Was an den übrigen Tagen gegessen wurde, ist unbekannt. Dein Ziel bleibt, wie es ist.";
 "weekly.loss" = "Kein höheres Ziel diese Woche";
-"weekly.loss.d" = "Die Waage zeigt seit einigen Wochen etwa %@ kg weniger pro Woche, obwohl du zunehmen oder halten willst. Darum erhöht GainPlate dein Ziel jetzt nicht von selbst. Wenn du dir den Verlust nicht erklären kannst, lass ihn bitte ärztlich abklären.";
+"weekly.loss.d" = "Die Waage zeigt seit einigen Wochen etwa %@ weniger pro Woche, obwohl du zunehmen oder halten willst. Darum erhöht GainPlate dein Ziel jetzt nicht von selbst. Wenn du dir den Verlust nicht erklären kannst, lass ihn bitte ärztlich abklären.";
 "weekly.weighIns" = "Noch zu wenige Wiegungen";
 "weekly.weighIns.d" = "In den letzten vier Wochen sind %@ Wiegungen eingetragen. Für einen Vorschlag braucht GainPlate mindestens %@. Wiege dich am besten einmal pro Woche zur gleichen Zeit.";
 "chart.plan" = "Plan";
@@ -2203,7 +2203,7 @@
 "plan3.screen.noPlan" = "Noch kein Plan. Beantworte den Fragebogen, dann steht hier dein Ziel.";
 "plan3.head.target" = "Zielgewicht";
 "plan3.head.pace" = "Tempo";
-"plan3.head.paceValue" = "+%@ kg/Woche";
+"plan3.head.paceValue" = "+%@/Woche";
 "plan3.head.date" = "Voraussichtlich";
 "plan3.head.state.gain" = "Zunehmen";
 "plan3.head.change" = "Ziel und Tempo ändern";
@@ -3442,8 +3442,8 @@
 "all1.phase.lose" = "Abnehmen · Woche %d";
 
 /* Alle drei Ziele (3.12.2026) */
-"all1.head.paceValue.lose" = "−%@ kg/Woche";
-"all1.head.paceValue.hold" = "±0 kg/Woche";
+"all1.head.paceValue.lose" = "−%@/Woche";
+"all1.head.paceValue.hold" = "±0 %@/Woche";
 "all1.plan.path.lose" = "Dein gewähltes Tempo: etwa %@ weniger pro Woche";
 "all1.plan.subtitle.lose" = "Wenn dein Gewicht so sinkt wie geplant, wärst du etwa im %2$@ bei %1$@ kg. Das ist eine Rechnung, keine Zusage: Körper halten sich nicht an Pläne.";
 "all1.plan.subtitle.hold" = "Dein Ziel: etwa %@ kg halten. Dein Tagesziel liegt bei deinem geschätzten Verbrauch.";

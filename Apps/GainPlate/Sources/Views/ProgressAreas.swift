@@ -892,7 +892,7 @@ struct WeeklyCheckCard: View {
             // Ungeklärter Gewichtsverlust (Entscheidung 2.12.2026): kein höheres Ziel, ein ruhiger Hinweis.
             Text(T("weekly.loss")).font(GPText.section.font)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(T("weekly.loss.d", abs(check.actualPerWeek).formatted(.number.precision(.fractionLength(1)))))
+            Text(T("weekly.loss.d", Units.massText(abs(check.actualPerWeek))))
                 .font(GPText.body.font).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         case .tooFewWeighIns:

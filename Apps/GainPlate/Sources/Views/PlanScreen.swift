@@ -176,11 +176,12 @@ struct PlanScreen: View {
 
     private func headSection(_ plan: GainPlan) -> some View {
         let state: String = GoalModeText.short(plan) ?? T(plan.goal.buildsMuscle ? "all1.head.state.build" : "plan3.head.state.gain")
-        let pace: String = plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))
+        // D92: Tempo mit der gewählten Einheit („0,3 kg“ oder „0,66 lb“); beim Halten nur das Zeichen.
+        let pace: String = plan.isMaintaining ? Units.massSymbol : PlanRevealUnits.paceText(plan.weeklyGainKg)
         // Richtung im Text: „+0,3“ beim Aufbau, „−0,4“ beim Abnehmen, „±0“ beim Halten.
         let paceKey: String = plan.isLosing || plan.isDefining ? "all1.head.paceValue.lose"
             : plan.isMaintaining ? "all1.head.paceValue.hold" : "plan3.head.paceValue"
-        let shownPace: String = plan.isDefining ? abs(plan.checkedPacePerWeek).formatted(.number.precision(.fractionLength(0...2))) : pace
+        let shownPace: String = plan.isDefining ? PlanRevealUnits.paceText(abs(plan.checkedPacePerWeek)) : pace
         // Kein Fälligkeitsgefühl im Schutzfall: dort ohne Datum; zahlenarm ohne Datum (V3, Prognose).
         let showsDate: Bool = ProtectionGate.showsNumbers(.forecast, gate) && (plan.currentPhase == .gain || plan.isLosing) && plan.weeksToGoal > 0
         let numbers: Bool = PlanPreviewRows.headShowsNumbers(gate)
