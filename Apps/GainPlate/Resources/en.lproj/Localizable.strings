@@ -4376,3 +4376,6 @@
 "ns.search.mine" = "Your foods";
 "ns.search.save" = "Save";
 "ns.search.unsave" = "Remove from saved";
+
+/* Neue Oberfläche: Knopf im leeren Heute */
+"ns.today.add" = "Log a meal";

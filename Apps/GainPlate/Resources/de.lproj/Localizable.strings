@@ -4376,3 +4376,6 @@
 "ns.search.mine" = "Deine Lebensmittel";
 "ns.search.save" = "Speichern";
 "ns.search.unsave" = "Nicht mehr speichern";
+
+/* Neue Oberfläche: Knopf im leeren Heute */
+"ns.today.add" = "Mahlzeit eintragen";
