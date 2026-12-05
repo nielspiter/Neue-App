@@ -10,8 +10,8 @@ Reihenfolge: P0–P2 zuerst (Tag 1–3), danach laufen die Pakete beider Zugäng
 ## Kritischer Pfad (Z1)
 - [x] P0 Fassung 1 sichern (Zweig), Schalter „neue Oberfläche“ im Rezept, alte Bereiche abschalten statt löschen | Z1
 - [x] P1 Speicher-Dienst: die 21 selbst speichernden Ansichten auf einen Eintrags-Dienst umstellen (Voraussetzung für alles) | Z1
-- [ ] P2 Gestaltung festlegen: eigene Farben (Makros üblich, aber nicht Cal-AI-Rot/Orange/Blau), eigene Symbole, Kartenform; im Kern-Theme. Zusatz Niels 4.12. 19:56 UTC: bewusst eigene kleine Abweichungen, wo die Bedienbarkeit kaum leidet (Knopfform rund/eckig, Anordnung waagerecht/senkrecht, Kachelform und -reihenfolge); Bedienbarkeit hat Vorrang, zeigen Tests die Cal-AI-Art klar besser, wird sie übernommen. Tests ohne Tracking in der App (kein Google Analytics, Zusage „keine Daten erfasst“) | Z1
-- [ ] P3 Durchstich Foto → Ergebnis mit Korrektur (Gramm/Portion) → Speichern → Tageswert → Neustart | Z1
+- [x] P2 Gestaltung festlegen: eigene Farben (Makros üblich, aber nicht Cal-AI-Rot/Orange/Blau), eigene Symbole, Kartenform; im Kern-Theme. Zusatz Niels 4.12. 19:56 UTC: bewusst eigene kleine Abweichungen, wo die Bedienbarkeit kaum leidet (Knopfform rund/eckig, Anordnung waagerecht/senkrecht, Kachelform und -reihenfolge); Bedienbarkeit hat Vorrang, zeigen Tests die Cal-AI-Art klar besser, wird sie übernommen. Tests ohne Tracking in der App (kein Google Analytics, Zusage „keine Daten erfasst“) | Z1
+- [x] P3 Durchstich Foto → Ergebnis mit Korrektur (Gramm/Portion) → Speichern → Tageswert → Neustart | Z1
   - Stand: NewTodayView + NewTodaySummary, Tests NewTodayTests; Foto-Ergebnis-Seite unverändert (Neugestaltung P4)
 - [ ] P4 Heute-Seite neu (Kalorien übrig/gegessen, 3 Makros, Wochenleiste, Eintragsliste, Hintergrund-Schätzung) | Z1
 - [ ] P5 Plus-Knopf mit Foto · Strichcode · Suchen · Training · Gewicht; drei Reiter Heute/Fortschritt/Profil | Z1
@@ -55,5 +55,8 @@ Spalten: Beginn (UTC) · zusammengeführt (Commit, UTC) · Nacharbeit ja/nein ·
 | P1 Speicher-Dienst | Z1 | 4.12. 19:52 | f9f7f249, grün mit 82f7f7f2 | ja (Test-Kompilierfehler @MainActor, 1 Zeile) | keine | keine |
 | P9 Datenbank-Format | Z2 | 5.12. | | | | |
 | P15 Prüfliste, Gerüst | Z2 | 5.12. | | | | |
+| P2 Gestaltungswerte | Z1 | 4.12. 20:35 | daf87d1f, grün mit 8881d910 | nein | keine | keine |
+| P3 Durchstich (Heute neu) | Z1 | 4.12. 20:38 | 8881d910, grün | nein | keine | keine |
+| P4+P5 Heute fertig, Plus-Knopf | Z1 | 5.12. 03:00 | | | | |
 
 P0-Stand: `Sources/NewSurface.swift`, ab Werk aus; Ansehen mit Startargument `-newSurface YES`. Neue Oberfläche zeigt Heute, Fortschritt, Profil; Tagebuch abgeschaltet (nicht gelöscht), Sprünge dorthin landen auf Heute. Test `NewSurfaceTests`.
