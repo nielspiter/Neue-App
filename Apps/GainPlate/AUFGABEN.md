@@ -17,9 +17,9 @@ Reihenfolge: P0–P2 zuerst (Tag 1–3), danach laufen die Pakete beider Zugäng
   - Stand: Wochenleiste (NewTodayWeek, Tageswechsel) fertig; Hintergrund-Schätzung offen: die Foto-Schätzung läuft im Vollbild-Ablauf des Kerns, die App sieht keinen laufenden Zustand (kein sauberer Haken)
 - [x] P5 Plus-Knopf mit Foto · Strichcode · Suchen · Training · Gewicht; drei Reiter Heute/Fortschritt/Profil | Z1
   - Stand: Blatt „Eintragen“ (NewEntrySheet, NewEntryChoice) nur bei neuer Oberfläche, nutzt vorhandene Abläufe; Tests NewSurfaceP4P5Tests
-- [ ] P6 Fragebogen + fertiger Plan nach Cal-AI-Inhalt (Ziel ab/halten/zu, Tempo mit Sofort-Folge), eigene Texte | Z1 (Kern)
+- [x] P6 Fragebogen + fertiger Plan nach Cal-AI-Inhalt (Ziel ab/halten/zu, Tempo mit Sofort-Folge), eigene Texte | Z1 (Kern)
   - Stand: Fragebogen der neuen Oberfläche (NewQuestionnaire.swift, Recipe.questionsNewSurface) mit Tests angelegt; Tempo-Folge je Stufe als feste Zeile (kcal pro Tag, ca. kg im Monat); in der CI noch nicht gebaut, Häkchen erst danach
-- [ ] P7 Bezahlseite: PremiumGate entflechten (Regeln von Ansichten trennen), Gratis-Teil unverändert | Z1
+- [ ] P7 (Teil 1 fertig, grün) Bezahlseite: PremiumGate entflechten (Regeln von Ansichten trennen), Gratis-Teil unverändert | Z1
   - Stand Teil 1: Regeln (PremiumRules.swift) von Ansichten (Views/PremiumViews.swift) getrennt, ohne Verhaltensänderung
 - [ ] P8 Texte für alle drei Ziele, DE/EN, „ca.“ nur einmal, Zunehm-Reste raus | Z1 (gemeinsame Texte)
   - Stand: geprüft Heute, Eintragen-Blatt, Plan nach dem Fragebogen, Foto-Ergebnis; geändert nur auf der neuen Oberfläche (`NewSurfaceWording`, Schlüssel `.ns` / `nt8.*`, Tests `NewSurfaceWordingTests`): Rest-Beschriftung „noch offen“ nur beim Aufbauen, sonst „übrig“; „ca.“ höchstens einmal je Bildschirm (Heute: nur an „gegessen“, Foto-Ergebnis: nur an der großen Zahl, Kacheln ohne); Plan-Quelle ohne „Überschuss“ beim Halten/Körperumbau; „Tipp für mehr“ und „Teller aufwerten“ nur beim Aufbauen. Noch offen: Zeilen im Tagebuch/Detail der Mahlzeit und Wasser („ca. 0 ml“) nicht geprüft, Häkchen daher nicht gesetzt.
@@ -36,8 +36,8 @@ Reihenfolge: P0–P2 zuerst (Tag 1–3), danach laufen die Pakete beider Zugäng
 - [ ] P9 (belegt Z2, ab 5.12. 7:23 Wien: Format, Skript, Suchlogik mit Tests, keine BLS-Daten) Deutsche Lebensmittel-Datenbank: BLS 4.0 (7.140 Lebensmittel, kostenlos, laut FAQ für Apps freigegeben, siehe bls-pruefung.md; Quellenangabe; Mitgabe im App-Paket per Anfrage beim MRI klären, nur mit Niels' Ja) aufbereiten, deutsche Reihenfolge der Treffer, englische Treffer raus; als Daten + Suchlogik mit Tests | Z2
 - [ ] P10 Suchen-Blatt: Suche, „Gespeichert“ (Lesezeichen), „Zuletzt“, Text beschreiben → KI; ersetzt Favoriten/Meine Gerichte/Bibliothek/Verwalten | Z2
 - [ ] P11 Strichcode-Ablauf neu (ein Weg, Ergebnis wie P3) | Z2
-- [ ] P12 Fortschritt-Seite: Gewichtskurve mit Zieldatum, Wochen-Kalorien, Serie; Wochen-Vorschlag des lernenden Verbrauchs | Z2
-- [ ] P13 Profil schlank: Angaben, Ziele, Erinnerungen, Apple Health, Abo, Export/Sicherung, Hilfe, Rechtliches | Z2
+- [ ] P12 (belegt Z1, 5.12. 04:00 UTC, weil Z2 erst 7:23 Wien startet) Fortschritt-Seite: Gewichtskurve mit Zieldatum, Wochen-Kalorien, Serie; Wochen-Vorschlag des lernenden Verbrauchs | Z2
+- [ ] P13 (belegt Z1, 5.12. 04:00 UTC) Profil schlank: Angaben, Ziele, Erinnerungen, Apple Health, Abo, Export/Sicherung, Hilfe, Rechtliches | Z2
 - [ ] P14 Training- und Gewicht-Blätter | Z2
 - [ ] P15 (erster Teil belegt Z2 ab 5.12.: PRUEFLISTE.md aus docs/durchklick-2026-12-04.md, UI-Rundgang-Gerüst) Tests: UI-Rundgang Hauptablauf in der CI, Bildschirmfotos aller neuen Seiten, Prüfliste Niels' 17 Punkte | Z2
 
@@ -62,6 +62,9 @@ Spalten: Beginn (UTC) · zusammengeführt (Commit, UTC) · Nacharbeit ja/nein ·
 | P15 Prüfliste, Gerüst | Z2 | 5.12. | | | | |
 | P2 Gestaltungswerte | Z1 | 4.12. 20:35 | daf87d1f, grün mit 8881d910 | nein | keine | keine |
 | P3 Durchstich (Heute neu) | Z1 | 4.12. 20:38 | 8881d910, grün | nein | keine | keine |
-| P4+P5 Heute fertig, Plus-Knopf | Z1 | 5.12. 03:00 | | | | |
+| P4+P5 Heute fertig, Plus-Knopf | Z1 | 5.12. 03:00 | 3380205a, grün mit 0f327e59 | nein | 1 (Strings-Ende) | keine |
+| P6 Fragebogen | Z1 | 5.12. 03:05 | 7c43b6c2, grün mit 0f327e59 | ja (Test verglich ganzen Plan) | 1 (Strings-Ende) | keine |
+| P7 Teil 1 Bezahl-Regeln | Z1 | 5.12. 03:00 | d830c1c2, grün mit 0f327e59 | nein | keine | keine |
+| P8 Texte | Z1 | 5.12. 03:46 | 6e15e701 | offen (CI) | keine | keine |
 
 P0-Stand: `Sources/NewSurface.swift`, ab Werk aus; Ansehen mit Startargument `-newSurface YES`. Neue Oberfläche zeigt Heute, Fortschritt, Profil; Tagebuch abgeschaltet (nicht gelöscht), Sprünge dorthin landen auf Heute. Test `NewSurfaceTests`.
