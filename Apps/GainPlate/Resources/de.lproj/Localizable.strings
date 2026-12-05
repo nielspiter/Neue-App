@@ -4532,3 +4532,7 @@
 "np45.choice.saved.d" = "Gemerkte Mahlzeiten und Lebensmittel";
 "ns.saved.removed" = "Aus „Gespeichert“ entfernt";
 "ns.saved.undo" = "Rückgängig";
+"ns.help.energy.where" = "Fortschritt › Änderungen im Energieverbrauch";
+"ns.help.energy.extra" = "Unter Fortschritt siehst du, wie sich der geschätzte Verbrauch in den letzten 3 bis 90 Tagen verändert hat. Die Karte erscheint erst, wenn Waage und Tagebuch genug Daten haben.";
+"ns.help.ownFoods.where" = "Plus › Gespeichert, oder Suchen › Reiter Gespeichert";
+"ns.help.ownFoods.extra" = "Ein Lesezeichen setzt du im Eintrag oben rechts. Entfernst du es in der Suche, kannst du es einige Sekunden lang rückgängig machen.";

@@ -87,7 +87,8 @@ enum P8Help {
 
     static func body(_ article: HelpCenter.Article) -> String {
         switch article {
-        case .energy: return T("p8.help.energy.body")
+        case .energy:
+            return NewSurface.isOn ? T("p8.help.energy.body") + " " + T("ns.help.energy.extra") : T("p8.help.energy.body")
         case .protein: return T("p8.help.protein.body")
         case .macros: return T("p8.help.macros.body")
         case .weightTrend: return T("p8.help.weightTrend.body")
@@ -101,7 +102,8 @@ enum P8Help {
         case .programStyles: return T("p8.help.programStyles.body")
         case .weekBudget: return T("p8.help.weekBudget.body")
         case .barcode: return T("p8.help.barcode.body")
-        case .ownFoods: return T("p8.help.ownFoods.body")
+        case .ownFoods:
+            return NewSurface.isOn ? T("p8.help.ownFoods.body") + " " + T("ns.help.ownFoods.extra") : T("p8.help.ownFoods.body")
         case .weekPlan: return T("p8.help.weekPlan.body")
         case .health: return T("p8.help.health.body")
         case .reminders: return T("p8.help.reminders.body")
@@ -114,7 +116,8 @@ enum P8Help {
 
     static func whereToFind(_ article: HelpCenter.Article) -> String {
         switch article {
-        case .energy: return T("p8.help.energy.where")
+        // D80: auf der neuen Oberfläche liegen Energieverbrauch und Gespeichertes an anderen Stellen.
+        case .energy: return NewSurface.isOn ? T("ns.help.energy.where") : T("p8.help.energy.where")
         case .protein: return T("p8.help.protein.where")
         case .macros: return T("p8.help.macros.where")
         case .weightTrend: return T("p8.help.weightTrend.where")
@@ -128,7 +131,7 @@ enum P8Help {
         case .programStyles: return T("p8.help.programStyles.where")
         case .weekBudget: return T("p8.help.weekBudget.where")
         case .barcode: return T("p8.help.barcode.where")
-        case .ownFoods: return T("p8.help.ownFoods.where")
+        case .ownFoods: return NewSurface.isOn ? T("ns.help.ownFoods.where") : T("p8.help.ownFoods.where")
         case .weekPlan: return T("p8.help.weekPlan.where")
         case .health: return T("p8.help.health.where")
         case .reminders: return T("p8.help.reminders.where")
