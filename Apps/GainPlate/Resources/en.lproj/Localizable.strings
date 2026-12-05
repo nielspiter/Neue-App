@@ -4481,3 +4481,5 @@
 "ns.weigh.today" = "Today is your weigh-in day.";
 "ns.weigh.next" = "Next weigh-in: %@, in %d days.";
 "ns.weigh.tomorrow" = "Next weigh-in: tomorrow, %@.";
+"ns.training.manual" = "Your own value";
+"ns.training.manualCap" = "Will be saved as %d kcal.";

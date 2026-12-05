@@ -15,6 +15,8 @@ struct NewTrainingSheet: View {
     @State private var kind: ExerciseKind = .walking
     @State private var minutes: Int = NewQuickSheetsLogic.defaultMinutes
     @State private var intensity: ExerciseIntensity = .moderate
+    /// D52: eigener kcal-Wert statt Richtwert (nur wo kcal gezeigt werden).
+    @State private var manualKcal: Int?
 
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var weightKg: Double { weights.first?.kg ?? planStore.plan?.startWeight ?? ExerciseMET.fallbackKg }
@@ -37,6 +39,22 @@ struct NewTrainingSheet: View {
                         .font(.subheadline)
                         .monospacedDigit()
                         .foregroundColor(style.secondaryText.color)
+                    HStack {
+                        Text(T("ns.training.manual"))
+                            .foregroundColor(style.primaryText.color)
+                        Spacer(minLength: style.spacing.s)
+                        TextField(String(shownKcal), value: $manualKcal, format: .number)
+                            .keyboardType(.numberPad)
+                            .multilineTextAlignment(.trailing)
+                            .frame(width: 90)
+                        Text("kcal").foregroundColor(style.secondaryText.color)
+                    }
+                    .surfaceCard()
+                    if let manualKcal, manualKcal > NewQuickSheetsLogic.maxManualKcal {
+                        Text(T("ns.training.manualCap", NewQuickSheetsLogic.maxManualKcal))
+                            .font(.footnote)
+                            .foregroundColor(style.secondaryText.color)
+                    }
                 }
                 Button(T("np14.save")) { save() }
                     .buttonStyle(SurfacePrimaryButtonStyle())
@@ -109,7 +127,8 @@ struct NewTrainingSheet: View {
     }
 
     private func save() {
-        let value = NewQuickSheetsLogic.storedKcal(kind: kind, intensity: intensity, minutes: minutes, weightKg: weightKg)
+        let estimate = NewQuickSheetsLogic.storedKcal(kind: kind, intensity: intensity, minutes: minutes, weightKg: weightKg)
+        let value = NewQuickSheetsLogic.savedKcal(estimate: estimate, manual: showsKcal ? manualKcal : nil)
         EntryService(context: context).addExercise(date: .now, kind: kind, minutes: Double(minutes),
                                                    intensity: intensity, kcal: value)
         Haptics.success()

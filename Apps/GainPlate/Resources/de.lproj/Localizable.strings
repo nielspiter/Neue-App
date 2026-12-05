@@ -4481,3 +4481,5 @@
 "ns.weigh.today" = "Heute ist dein Wiegetag.";
 "ns.weigh.next" = "Nächstes Wiegen: %@, in %d Tagen.";
 "ns.weigh.tomorrow" = "Nächstes Wiegen: morgen, %@.";
+"ns.training.manual" = "Eigener Wert";
+"ns.training.manualCap" = "Wird als %d kcal gesichert.";

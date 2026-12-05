@@ -12,6 +12,14 @@ enum NewQuickSheetsLogic {
     static let maxMinutes = Int(ExerciseMET.maxMinutes)
     static let minutesStep = 5
     static let defaultMinutes = 30
+    /// D52: Obergrenze für selbst eingetragene Trainings-kcal (Stufe-2-Punkt 10: keine tausenden kcal).
+    static let maxManualKcal = 1500
+
+    /// D52: eigener Wert, auf 0 bis `maxManualKcal` begrenzt; ohne eigenen Wert der Richtwert.
+    static func savedKcal(estimate: Double, manual: Int?) -> Double {
+        guard let manual else { return estimate }
+        return Double(min(max(manual, 0), maxManualKcal))
+    }
 
     /// Dauer in den erlaubten Grenzen, auf 5 Minuten gerundet.
     static func clampedMinutes(_ value: Int) -> Int {
