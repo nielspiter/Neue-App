@@ -161,3 +161,4 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D77 Gewichtsverlauf, Erinnerungen, Export-Seite: surfaceFormBackground auf der neuen Oberfläche (nur Aussehen)
 - [x] D78 Plus-Blatt (Leitbild Nr. 49): Zeile „Gespeichert“ öffnet die Suche direkt im Reiter Gespeichert
 - [x] D79 (5.12.: kein Wischen in der Kartenliste, stattdessen Entfernen mit „Rückgängig“ 5 s) Suche-Reiter „Gespeichert“: Wischen zum Entfernen eines Lesezeichens mit „Rückgängig“ (eigene Gestaltung)
+- [ ] D80 Hilfe-Zentrum: kurze Artikel zu Energieverbrauch-Karte (D68) und Gespeichert (D78/D79), eigene Texte DE/EN
