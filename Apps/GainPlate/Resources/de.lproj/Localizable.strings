@@ -4439,3 +4439,5 @@
 "ns.bmi.band2" = "über dem üblichen Bereich";
 "ns.bmi.band3" = "deutlich darüber";
 "ns.bmi.note" = "Aus deinem letzten Gewicht und deiner Größe. Nur ein grober Richtwert, sagt nichts über Muskeln oder Gesundheit und ist keine Diagnose.";
+"np13.row.settings" = "Einstellungen";
+"np13.row.settings.d" = "Einheiten, Widgets und Aufbau von Heute.";

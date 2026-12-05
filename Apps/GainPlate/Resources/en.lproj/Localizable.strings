@@ -4439,3 +4439,5 @@
 "ns.bmi.band2" = "above the usual range";
 "ns.bmi.band3" = "well above";
 "ns.bmi.note" = "From your latest weight and your height. Only a rough guide, says nothing about muscle or health and is not a diagnosis.";
+"np13.row.settings" = "Settings";
+"np13.row.settings.d" = "Units, widgets and the Today layout.";

@@ -47,7 +47,7 @@ enum NewProfileRows {
     }
 
     enum Row: String, CaseIterable, Identifiable {
-        case angaben, goals, reminders, health, subscription, data, help, legal, deleteAll
+        case angaben, goals, reminders, health, settings, subscription, data, help, legal, deleteAll
 
         var id: String { rawValue }
         var titleKey: String { "np13.row." + rawValue }
@@ -59,6 +59,8 @@ enum NewProfileRows {
             case .goals: return .pages([.goalEditor, .dailyTargets])
             case .reminders: return .page(.reminders)
             case .health: return .page(.health)
+            // Einstellungen wie im Leitbild (D31): Einheiten, Widgets, Aufbau von Heute.
+            case .settings: return .pages([.units, .widgets, .todayLayout])
             case .subscription: return .subscription
             case .data: return .pages([.export, .backup])
             case .help: return .page(.helpCenter)
@@ -75,6 +77,7 @@ enum NewProfileRows {
             case .goals: return "scope"
             case .reminders: return "bell"
             case .health: return "heart"
+            case .settings: return "gearshape"
             case .subscription: return "sparkles"
             case .data: return "tray.and.arrow.up"
             case .help: return "questionmark.circle"
@@ -94,7 +97,7 @@ enum NewProfileRows {
     }
 
     /// Feste Reihenfolge.
-    static let order: [Row] = [.angaben, .goals, .reminders, .health, .subscription, .data, .help, .legal, .deleteAll]
+    static let order: [Row] = [.angaben, .goals, .reminders, .health, .settings, .subscription, .data, .help, .legal, .deleteAll]
 
     /// Seiten des alten Plan-Reiters, die auf der neuen Oberfläche nicht als Zeile stehen.
     static let hiddenOldPages: [SettingsPage] = [

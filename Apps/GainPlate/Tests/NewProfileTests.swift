@@ -11,7 +11,7 @@ final class NewProfileTests: XCTestCase {
     }
 
     func testRowOrder() {
-        XCTAssertEqual(NewProfileRows.order, [.angaben, .goals, .reminders, .health, .subscription, .data, .help,
+        XCTAssertEqual(NewProfileRows.order, [.angaben, .goals, .reminders, .health, .settings, .subscription, .data, .help,
                                               .legal, .deleteAll])
         XCTAssertEqual(Set(NewProfileRows.order), Set(NewProfileRows.Row.allCases))
         XCTAssertEqual(NewProfileRows.rows(gate: .normal), NewProfileRows.order)
