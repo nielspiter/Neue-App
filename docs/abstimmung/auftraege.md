@@ -15,7 +15,7 @@ Namen im Bericht nennen. Nie ohne Lieferung oder Meldung enden.
 (d) Je Runde eine Zeile an `docs/abstimmung/zugang2-takt.md` (auf diesem Zweig) anhängen:
 `Zeit UTC | Auftrag | Modell | geliefert ja/nein | Grund, falls nein`.
 (e) Modell-Regel unverändert (`docs/UEBERGABE.md`, „Modell-Regel für beide Zugänge“).
-Zugang 1 hält immer mindestens 3 offene Aufträge bereit. Reihenfolge: nach Nummer „Reihenfolge“, sonst von oben nach unten.
+Zugang 1 hält immer mindestens 3 offene Aufträge bereit. (f) Siehst du weniger als 3 offene Aufträge, sofort eine Zeile in `an-ersten-zugang.md` („Vorrat niedrig: n offen“) und weiterarbeiten; Zugang 1 füllt nach (Inhaber 5.12.: ununterbrochen arbeiten). Reihenfolge: nach Nummer „Reihenfolge“, sonst von oben nach unten.
 
 Hinweis 5.12.: Konnte eine Runde nicht arbeiten (zum Beispiel weil das Hochladen auf einen neuen Zweig abgelehnt wurde), trotzdem kurz in `an-ersten-zugang.md` auf diesem Zweig melden, was fehlte.
 Bremse Zugang 2: aus (Stand 2026-12-04 abends, gesetzt von Zugang 1; Bedeutung: `docs/UEBERGABE.md` Abschnitt 3 Nr. 6)
