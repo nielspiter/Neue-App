@@ -89,6 +89,14 @@ struct NewTodayView: View {
                                       systemImage: saved ? "bookmark.slash" : "bookmark")
                             }
                             .tint(style.kcalAccent.color)
+                            // Dieselbe Mahlzeit gleich noch einmal (Branchenstandard „nochmal eintragen“).
+                            Button {
+                                EntryService(context: context).repeatMeal(meal)
+                                Haptics.success()
+                            } label: {
+                                Label(T("meal.again"), systemImage: "arrow.counterclockwise")
+                            }
+                            .tint(style.secondaryText.color)
                         }
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                             Button(role: .destructive) {
