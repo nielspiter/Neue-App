@@ -7,7 +7,7 @@
 | Eingaben | Sprachdateien unter `Apps/Habgut/` (hebc7k). |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | Zugang 2 (Bearbeitung Sonnet-Helfer, Prüfung Opus), seit 5.12.2026 23:20 UTC |
-| Ergebnis | |
+| Bearbeiter und Prüfer | geliefert, wartet auf Prüfung und Zusammenführen durch Zugang 1. Zugang 2 (Bearbeitung Sonnet-Helfer, Prüfung Opus), seit 5.12.2026 23:20 UTC |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/22: 372 EN-Texte geprüft, 37 Vorschläge; wichtigster Fund: profile.lock.unavailable enthält in DE und EN einen fremden Satz zur Jahres-Erinnerung. Von Opus gegengelesen. |
 
 Angelegt von Zugang 1 am 5.12.2026 23:20 UTC. Eigener Zweig `claude/zugang2-hg-0001`, Pull Request in den genannten Zweig; Zusammenführen macht Zugang 1.
