@@ -29,6 +29,8 @@ struct NewTodayView: View {
     private var isToday: Bool { Calendar.current.isDateInToday(day) }
     /// D108: gelöschte Mahlzeit bleibt 5 Sekunden zurückholbar, bevor sie wirklich entfernt wird.
     @State private var pendingMealRemoval: Meal?
+    /// D110: dasselbe für Training.
+    @State private var pendingExerciseRemoval: ExerciseEntry?
     private var visibleMeals: [Meal] { meals.filter { $0 !== pendingMealRemoval } }
     private var todayMeals: [Meal] { visibleMeals.on(day) }
     private var summary: NewTodaySummary { NewTodaySummary.make(plan: planStore.plan, meals: visibleMeals, day: day) }
@@ -95,22 +97,21 @@ struct NewTodayView: View {
                 }
                 // Training in derselben Liste wie im Leitbild (D26). Ändert das Tagesziel nicht (Entscheidung offen).
                 if ExerciseRules.showsSection(gate) {
-                    ForEach(ExerciseRules.entries(exercises, on: day)) { entry in
+                    ForEach(ExerciseRules.entries(exercises, on: day).filter { $0 !== pendingExerciseRemoval }) { entry in
                         ExerciseRow(entry: entry, showsKcal: ExerciseRules.showsKcal(gate))
                             .foregroundColor(style.primaryText.color)
                             .surfaceCard()
                             .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                 Button(role: .destructive) {
-                                    context.delete(entry)
-                                    try? context.save()
+                                    removeExerciseLater(entry)
                                 } label: {
                                     Text(T("common.delete"))
                                 }
                             }
                     }
                 }
-                if pendingMealRemoval != nil {
+                if pendingMealRemoval != nil || pendingExerciseRemoval != nil {
                     mealUndoRow
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
@@ -201,7 +202,7 @@ struct NewTodayView: View {
             .scrollContentBackground(.hidden)
             .background(style.background.color)
             .toolbar(.hidden, for: .navigationBar)
-            .onDisappear { commitMealRemoval() }
+            .onDisappear { commitMealRemoval(); commitExerciseRemoval() }
             .sheet(isPresented: $showsDaySheet) {
                 NewDaySheet(summary: summary)
                     .presentationDetents([.medium, .large])
@@ -213,12 +214,12 @@ struct NewTodayView: View {
 
     private var mealUndoRow: some View {
         HStack {
-            Text(T("ns.today.mealRemoved"))
+            Text(pendingExerciseRemoval != nil ? T("ns.today.exerciseRemoved") : T("ns.today.mealRemoved"))
                 .font(.subheadline)
                 .foregroundColor(style.primaryText.color)
             Spacer(minLength: style.spacing.s)
             Button(T("ns.saved.undo")) {
-                withAnimation { pendingMealRemoval = nil }
+                withAnimation { pendingMealRemoval = nil; pendingExerciseRemoval = nil }
             }
             .font(.subheadline.weight(.semibold))
             .buttonStyle(.borderless)
@@ -228,6 +229,7 @@ struct NewTodayView: View {
 
     private func removeMealLater(_ meal: Meal) {
         commitMealRemoval()
+        commitExerciseRemoval()
         withAnimation { pendingMealRemoval = meal }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(5))
@@ -239,6 +241,23 @@ struct NewTodayView: View {
         guard let meal = pendingMealRemoval else { return }
         pendingMealRemoval = nil
         EntryService(context: context).removeAndSave(meal)
+    }
+
+    private func removeExerciseLater(_ entry: ExerciseEntry) {
+        commitMealRemoval()
+        commitExerciseRemoval()
+        withAnimation { pendingExerciseRemoval = entry }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(5))
+            if pendingExerciseRemoval === entry { commitExerciseRemoval() }
+        }
+    }
+
+    private func commitExerciseRemoval() {
+        guard let entry = pendingExerciseRemoval else { return }
+        pendingExerciseRemoval = nil
+        context.delete(entry)
+        try? context.save()
     }
 
     private var rowInsets: EdgeInsets {
