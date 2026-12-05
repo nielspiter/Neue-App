@@ -49,7 +49,7 @@ enum HelpCenter {
 
         var body: String {
             switch self {
-            case .map: return T("help3.map.body")
+            case .map: return NewSurface.isOn ? T("ns.help3.map.body") : T("help3.map.body")
             case .range: return T("help3.range.body")
             case .question: return T("help3.question.body")
             case .logging: return T("help3.logging.body")
@@ -67,7 +67,7 @@ enum HelpCenter {
         /// Wo man das in der App findet (eine Zeile unter dem Artikel, roter Faden).
         var whereToFind: String {
             switch self {
-            case .map: return T("help3.map.where")
+            case .map: return NewSurface.isOn ? T("ns.help3.map.where") : T("help3.map.where")
             case .range: return T("help3.range.where")
             case .question: return T("help3.question.where")
             case .logging: return T("help3.logging.where")

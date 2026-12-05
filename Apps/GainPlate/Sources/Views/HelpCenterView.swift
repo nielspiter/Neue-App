@@ -40,7 +40,7 @@ struct HelpCenterView: View {
                 } header: {
                     Text(T("help3.mapSection"))
                 } footer: {
-                    Text(T("help3.mapSection.footer"))
+                    Text(NewSurface.isOn ? T("ns.help3.mapSection.footer") : T("help3.mapSection.footer"))
                 }
                 BasicsHelpSection()
             }
@@ -187,7 +187,10 @@ struct AppMapView: View {
 
     var body: some View {
         let audience: SettingsAudience = SettingsAudience.current(plan: planStore.plan)
-        let tabs: [SettingsIndex.Tab] = SettingsIndex.Tab.allCases
+        // D160: Die neue Oberfläche hat nur Heute, Foto, Fortschritt und Profil.
+        let tabs: [SettingsIndex.Tab] = NewSurface.isOn
+            ? [.today, .photo, .progress, .plan]
+            : SettingsIndex.Tab.allCases
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(tabs.enumerated()), id: \.offset) { index, tab in
                 HStack(alignment: .top, spacing: 12) {
@@ -204,8 +207,9 @@ struct AppMapView: View {
                         }
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(tab.title).font(.subheadline.weight(.semibold))
-                        Text(tab.purpose)
+                        Text(NewSurface.isOn && tab == .plan ? T("ns.tab.profile") : tab.title)
+                            .font(.subheadline.weight(.semibold))
+                        Text(NewSurface.isOn && tab == .plan ? T("ns.help3.map.profile") : tab.purpose)
                             .font(.footnote)
                             .foregroundStyle(Color.surfaceSecondary)
                             .fixedSize(horizontal: false, vertical: true)

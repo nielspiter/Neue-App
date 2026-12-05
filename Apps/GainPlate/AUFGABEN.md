@@ -244,4 +244,4 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D161 Portionsblatt-Bild (n31) öffnete nicht: zweites Blatt zu früh; jetzt 1 s nach dem Suchblatt
 - [ ] D158 Heute bei größter Schrift: Makro-Kacheln abgeschnitten („98 von…“, n18): bei Bedienungshilfen-Größen untereinander statt nebeneinander | Z2
 - [ ] D159 Neue Oberfläche: orange Kern-Akzent in Blättern (Schließen/Abbrechen, +/−, Lesezeichen, Hilfe-Themen; n20, n25, n26, n27) auf Oberflächen-Farbe (schwarz) umstellen, nur hinter dem Schalter | Z2
-- [ ] D160 Hilfe „So hängt GainPlate zusammen“ (n25) nennt Tagebuch und Plan, die es auf der neuen Oberfläche nicht gibt: eigene Fassung für Heute / Fortschritt / Profil (DE+EN) | Z2
+- [x] D160 Hilfe „So hängt GainPlate zusammen“ (n25) nennt Tagebuch und Plan, die es auf der neuen Oberfläche nicht gibt: eigene Fassung für Heute / Fortschritt / Profil (DE+EN) | Z1 begonnen, erledigt 5.12. (neue Oberfläche: 4 Bereiche, eigene Texte, Reihen Tagebuch/Plan ausgeblendet)
