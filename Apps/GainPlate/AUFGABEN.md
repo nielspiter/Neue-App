@@ -182,5 +182,6 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [ ] D98 Privaten Fotolauf nach grünem Kopf mit dem Fix aus D95 wiederholen und neue Oberfläche Seite für Seite auswerten
 - [x] D99 Profil: Fassung und Bau-Nummer klein unten (für Rückmeldungen aus TestFlight)
 - [x] D100 Mengen-Blatt eigener Lebensmittel: Portions-Knöpfe aus D53 (½, 1, 1½, 2) auch dort, wenn eine Portion bekannt ist
-- [ ] D101 Fortschritt: Gewichtskarte zeigt Ziel und „noch X“ in einer Zeile, Schutzfall unverändert (prüfen gegen Leitbild Nr. 75)
+- [x] D101 Fortschritt: Gewichtskarte zeigt Ziel und „noch X“ in einer Zeile, Schutzfall unverändert (prüfen gegen Leitbild Nr. 75)
 - [x] D102 Mengen-Blatt eigener Gerichte: ½ Portion als Knopf (neue Oberfläche), wie D100
+- [ ] D103 Fortschritt: Gewichtsdiagramm mit Zeitraum-Umschalter auf VoiceOver prüfen (Wert je Zeitraum vorlesen)

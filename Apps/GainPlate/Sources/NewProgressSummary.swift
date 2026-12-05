@@ -127,6 +127,13 @@ struct NewProgressSummary: Equatable {
         return T(whole > 0 ? "ns.energy.a11y.up" : "ns.energy.a11y.down", period, abs(whole).formatted())
     }
 
+    /// D101 (Leitbild Nr. 75): „Dein Ziel: 75 kg · noch 7,5 kg“; ohne heutigen Wert oder am Ziel nur das Ziel.
+    static func goalLine(goal: Double, current: Double?, amount: (Double) -> String = { Units.massText($0) }) -> String {
+        let base: String = T("np12.weight.goal", amount(goal))
+        guard let current, abs(goal - current) >= 0.1 else { return base }
+        return base + " · " + T("ns.goal.remaining", amount(abs(goal - current)))
+    }
+
     /// D68 (Leitbild Nr. 82): Zeiträume der Liste „Änderungen im Energieverbrauch“.
     static let energyChangeDays: [Int] = [3, 7, 14, 30, 90]
 

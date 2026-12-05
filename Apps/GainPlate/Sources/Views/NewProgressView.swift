@@ -95,7 +95,7 @@ struct NewProgressView: View {
                 emptyLine(symbol: "scalemass", text: T("np12.weight.none"))
             }
             if let goal = data.goalKg {
-                Text(T("np12.weight.goal", Units.massText(goal)))
+                Text(NewProgressSummary.goalLine(goal: goal, current: data.currentKg))
                     .font(.subheadline)
                     .foregroundColor(style.secondaryText.color)
             }

@@ -286,6 +286,15 @@ final class NewProgressTests: XCTestCase {
                        midnight.addingTimeInterval(86_400 + 780 * 60))
     }
 
+    /// D101: Ziel mit Rest, am Ziel ohne Rest.
+    func testGoalLine() {
+        let f: (Double) -> String = { String(format: "%.1f", $0) }
+        let line = NewProgressSummary.goalLine(goal: 75, current: 67.5, amount: f)
+        XCTAssertTrue(line.contains("75.0") && line.contains("7.5"))
+        XCTAssertFalse(NewProgressSummary.goalLine(goal: 75, current: 75.02, amount: f).contains("·"))
+        XCTAssertFalse(NewProgressSummary.goalLine(goal: 75, current: nil, amount: f).contains("·"))
+    }
+
     /// D67: Veränderung in Worten, ohne Vorzeichen; fast null heißt „gleich“.
     func testChangeA11yLine() {
         let up = NewProgressSummary.a11yChangeLine(period: "7 Tage", kg: 0.4, amount: { String($0) })
