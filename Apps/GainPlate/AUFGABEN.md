@@ -248,4 +248,4 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [ ] D162 Fotolauf nach D157–D160 (3a0070c8) auswerten: n18 Kacheln untereinander, n20/n25–n27 ohne Orange, n25 Hilfe-Karte mit vier Bereichen | Z2
 - [ ] D163 Hilfe-Suche: „Profil“ und „Ziel ändern“ finden auf der neuen Oberfläche den Karten-Artikel (Suchwörter in ns.help3.map.body prüfen) | Z2
 - [ ] D164 Tabbar-Farbe nach D159: gewählter Reiter schwarz, Foto-Knopf behält seine Farbe? Im Fotolauf prüfen, bei Bedarf Foto-Knopf ausdrücklich färben | Z2
-- [ ] D165 Weitere Hilfe-Artikel auf „Tagebuch“/„Plan“-Wörter durchsuchen und für die neue Oberfläche eigene Fassung anlegen (wie D160) | Z2
+- [x] D165 Weitere Hilfe-Artikel auf „Tagebuch“/„Plan“-Wörter durchsuchen und für die neue Oberfläche eigene Fassung anlegen (wie D160) | Z1 begonnen, erledigt 5.12. („wo“-Zeilen range, logging, diary, weekly, expenditure)

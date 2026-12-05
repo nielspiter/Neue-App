@@ -4565,3 +4565,10 @@
 // D157: Vorlesetext je Makro-Kachel
 "ns.tile.a11y.of" = "%@, %@ of %@ grams";
 "ns.tile.a11y.only" = "%@, %@ grams";
+
+// D165: „Wo finde ich das“ auf der neuen Oberfläche
+"ns.help3.range.where" = "Result after the photo and daily values on “Today”";
+"ns.help3.logging.where" = "“Today”: plus button with photo, barcode, search and saved";
+"ns.help3.diary.where" = "“Today”: tap an entry, swipe it sideways or press and hold";
+"ns.help3.weekly.where" = "Progress; set your goal under Profile › My goals";
+"ns.help3.expenditure.where" = "Progress: card “Changes in energy expenditure”, once there is enough data";

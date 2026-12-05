@@ -68,12 +68,12 @@ enum HelpCenter {
         var whereToFind: String {
             switch self {
             case .map: return NewSurface.isOn ? T("ns.help3.map.where") : T("help3.map.where")
-            case .range: return T("help3.range.where")
+            case .range: return NewSurface.isOn ? T("ns.help3.range.where") : T("help3.range.where")
             case .question: return T("help3.question.where")
-            case .logging: return T("help3.logging.where")
-            case .diary: return T("help3.diary.where")
-            case .weekly: return T("help3.weekly.where")
-            case .expenditure: return T("help3.expenditure.where")
+            case .logging: return NewSurface.isOn ? T("ns.help3.logging.where") : T("help3.logging.where")
+            case .diary: return NewSurface.isOn ? T("ns.help3.diary.where") : T("help3.diary.where")
+            case .weekly: return NewSurface.isOn ? T("ns.help3.weekly.where") : T("help3.weekly.where")
+            case .expenditure: return NewSurface.isOn ? T("ns.help3.expenditure.where") : T("help3.expenditure.where")
             case .protection: return T("help3.protection.where")
             case .data: return T("help3.data.where")
             case .subscription: return T("help3.subscription.where")
