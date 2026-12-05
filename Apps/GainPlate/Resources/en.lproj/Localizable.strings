@@ -4493,3 +4493,8 @@
 "ns.help.topic.sub.q" = "subscription";
 "ns.help.topic.data" = "Data";
 "ns.help.topic.data.q" = "backup";
+"ns.week.this" = "This";
+"ns.week.last" = "Last";
+"ns.week.ago2" = "2 ago";
+"ns.week.ago3" = "3 ago";
+"ns.week.cardTitle" = "Daily calories";

@@ -18,6 +18,8 @@ struct NewProgressView: View {
     @AppStorage(ExpenditureSettings.storageKey) private var expSettingsData = Data()
     @State private var showWeight = false
     @State private var showWeightLog = false
+    /// D63: 0 = diese Woche, 1 = letzte, 2 und 3 = vor 2 und 3 Wochen.
+    @State private var weeksBack: Int = 0
     @State private var weightRange: NewProgressSummary.WeightRange = .quarter
 
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -31,7 +33,8 @@ struct NewProgressView: View {
                                 checkSettings: WeeklyCheckSettings.decode(checkSettingsData),
                                 expenditure: ExpenditureSettings.decode(expSettingsData),
                                 weeklyHandled: weeklyHandled,
-                                incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()))
+                                incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()),
+                                weeksBack: weeksBack)
     }
 
     var body: some View {
@@ -246,10 +249,17 @@ struct NewProgressView: View {
 
     private func weekCard(_ data: NewProgressSummary) -> some View {
         VStack(alignment: .leading, spacing: style.spacing.s) {
-            Text(T("np12.week.title"))
+            Text(data.showsWeekNumbers ? T("ns.week.cardTitle") : T("np12.week.title"))
                 .font(.headline)
                 .foregroundColor(style.primaryText.color)
             if data.showsWeekNumbers {
+                Picker(T("np12.week.title"), selection: $weeksBack) {
+                    Text(T("ns.week.this")).tag(0)
+                    Text(T("ns.week.last")).tag(1)
+                    Text(T("ns.week.ago2")).tag(2)
+                    Text(T("ns.week.ago3")).tag(3)
+                }
+                .pickerStyle(.segmented)
                 Text(T("np12.week.sub"))
                     .font(.footnote)
                     .foregroundColor(style.secondaryText.color)

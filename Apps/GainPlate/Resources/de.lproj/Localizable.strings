@@ -4493,3 +4493,8 @@
 "ns.help.topic.sub.q" = "Abo";
 "ns.help.topic.data" = "Daten";
 "ns.help.topic.data.q" = "Sicherung";
+"ns.week.this" = "Diese";
+"ns.week.last" = "Letzte";
+"ns.week.ago2" = "Vor 2";
+"ns.week.ago3" = "Vor 3";
+"ns.week.cardTitle" = "Tageskalorien";

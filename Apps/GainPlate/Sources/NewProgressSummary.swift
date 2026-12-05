@@ -122,6 +122,7 @@ struct NewProgressSummary: Equatable {
                      checkSettings: WeeklyCheckSettings = WeeklyCheckSettings(),
                      expenditure: ExpenditureSettings = ExpenditureSettings(),
                      weeklyHandled: Double = 0, incompleteDays: Set<String> = [],
+                     weeksBack: Int = 0,
                      now: Date = .now, calendar: Calendar = .current) -> NewProgressSummary {
         let weightNumbers: Bool = ProtectionGate.showsNumbers(.progressTrend, gate)
         let sorted: [WeightEntry] = weights.filter { $0.kg > 0 }.sorted { $0.date < $1.date }
@@ -137,14 +138,17 @@ struct NewProgressSummary: Equatable {
         }
 
         // Woche: sieben Tage bis heute
+        // D63 (Leitbild Nr. 80): `weeksBack` 0 bis 3 zeigt diese, letzte, vor 2, vor 3 Wochen.
+        let shift: Int = min(max(weeksBack, 0), 3) * 7
         let today: Date = calendar.startOfDay(for: now)
+        let end: Date = calendar.date(byAdding: .day, value: -shift, to: today) ?? today
         let bars: [DayBar] = (0..<7).reversed().compactMap { back -> DayBar? in
-            guard let day = calendar.date(byAdding: .day, value: -back, to: today) else { return nil }
+            guard let day = calendar.date(byAdding: .day, value: -back, to: end) else { return nil }
             let dayMeals: [Meal] = meals.on(day, calendar: calendar)
             let targets: DayTargets = DayTargets.make(plan: plan, on: day, calendar: calendar)
             let totals: Nutrients = dayMeals.totals
             return DayBar(date: day, eaten: totals.kcal, target: targets.kcal,
-                          hasEntries: !dayMeals.isEmpty, isToday: back == 0,
+                          hasEntries: !dayMeals.isEmpty, isToday: back == 0 && shift == 0,
                           protein: totals.protein, carbs: totals.carbs, fat: totals.fat)
         }
 

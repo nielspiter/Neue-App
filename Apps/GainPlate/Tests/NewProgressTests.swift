@@ -268,4 +268,14 @@ final class NewProgressTests: XCTestCase {
         XCTAssertEqual(ReminderTimes.daysUntilWeighDay(from: saturday, weekday: 7, calendar: cal), 0)
         XCTAssertEqual(ReminderTimes.daysUntilWeighDay(from: saturday, weekday: 1, calendar: cal), 1)
     }
+
+    /// D63: eine Woche zurück zeigt die sieben Tage davor, ohne „heute“.
+    func testWeeksBackShiftsBars() throws {
+        let now = NewProgressSummary.make(plan: plan(), weights: [], meals: [], gate: .normal)
+        let last = NewProgressSummary.make(plan: plan(), weights: [], meals: [], gate: .normal, weeksBack: 1)
+        XCTAssertEqual(last.week.count, 7)
+        XCTAssertFalse(last.week.contains { $0.isToday })
+        let gap = cal.dateComponents([.day], from: last.week.last!.date, to: now.week.last!.date).day
+        XCTAssertEqual(gap, 7)
+    }
 }
