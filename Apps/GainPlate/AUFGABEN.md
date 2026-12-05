@@ -232,8 +232,8 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D148 Foto-Ergebnis: Knöpfe „Alles / Etwa die Hälfte / Menge ändern“ auf neuer Oberfläche: gewählt dunkel (wie D145), 44 pt (schon erfüllt: 44 pt, gewählt dunkel über gpChoice, Fotolauf n08)
 - [x] D149 Fotolauf n29: Training-Blatt prüfen (Ring nach Speichern D74, Knopf schwarz) (Fotolauf 42ef4b22 ausgewertet)
 - [ ] D150 UI-Rundgang (Schema GainPlateUITests) einmal über screenshots.yml-ähnlichen Weg oder Mac laufen lassen; bis dahin nur vorbereitet | Z2
-- [ ] D151 Tests: NewSearchTab-Werte (all, dishes, foods, saved) und WeightLogLogic.delta mit ausgeblendeten Einträgen (Rückgängig D111) | Z2
-- [ ] D152 Tests: ReminderTimes.nextMeal um Mitternacht und nach dem Abendessen (nächster Tag) | Z2
+- [x] D151 Tests: NewSearchTab-Werte (all, dishes, foods, saved) und WeightLogLogic.delta mit ausgeblendeten Einträgen (Rückgängig D111) | Z1 begonnen, erledigt 5.12. (NewSurfaceLogicTests)
+- [x] D152 Tests: ReminderTimes.nextMeal um Mitternacht und nach dem Abendessen (nächster Tag) | Z1 begonnen, erledigt 5.12. (NewSurfaceLogicTests)
 - [x] D153 FASSUNGEN.md: Änderungen D103–D146 der nahen Fassung kurz nachtragen (was, Schalter, alte Fassung bleibt) | Z1 begonnen, erledigt 5.12.
 - [ ] D154 Englische ns.*-Texte von heute (D104–D146) gegenlesen: natürlich, kurz, gleiche Bedeutung | Z2
 - [ ] D155 Stufe-2-Vorschlagsliste (nur Liste, kein Bau): Rückgängig-Leiste, Kontrast-Grau, Schnellwahl-Knöpfe als Vorschläge mit Begründung | Z2
