@@ -121,7 +121,14 @@ extension AmountSheet {
         var presets: [AmountPreset] = []
         if food.hasServing {
             let portion = food.servingName.isEmpty ? T("lib7.serving.one") : food.servingName
+            // D100 (Leitbild Nr. 62): auf der neuen Oberfläche auch halbe und anderthalb Portionen wie in D53.
+            if NewSurface.isOn {
+                presets.append(AmountPreset(label: T("ns.portion.half"), amount: (food.servingGrams / 2).rounded()))
+            }
             presets.append(AmountPreset(label: "\(portion) (\(food.amountText(food.servingGrams)))", amount: food.servingGrams))
+            if NewSurface.isOn {
+                presets.append(AmountPreset(label: T("ns.portion.oneHalf"), amount: (food.servingGrams * 1.5).rounded()))
+            }
             presets.append(AmountPreset(label: T("food.servings2"), amount: food.servingGrams * 2))
         }
         presets.append(AmountPreset(label: food.amountText(100), amount: 100))
