@@ -323,3 +323,7 @@ privat-n27-gewicht-eintragen -shotStage 2 -seedDemo YES -newSurface YES -startTa
 dark
 privat-n28-fortschritt-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab progress
 light
+privat-n29-training-eintragen -shotStage 2 -seedDemo YES -newSurface YES -shotNewTraining YES
+dark
+privat-n30-profil-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile
+light

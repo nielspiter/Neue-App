@@ -219,6 +219,8 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D135 Fotoliste: Mahlzeit-Detail neue Oberfläche (-shotDetail) als privates Bild, Tageszeile D86 prüfen
 - [ ] D136 Fotoliste: Portionsblatt neue Oberfläche (-shotPortion) als privates Bild, Delta-Kopf D75 prüfen
 - [x] D137 Fotoliste: Gewicht-eintragen-Blatt (neue Oberfläche) als privates Bild
-- [ ] D138 Fotoliste: Training-eintragen-Blatt (neue Oberfläche) als privates Bild
+- [x] D138 Fotoliste: Training-eintragen-Blatt (neue Oberfläche) als privates Bild
 - [x] D139 Fotoliste: Fortschritt in dunkler Darstellung als privates Bild
-- [ ] D140 Fotoliste: Profil in dunkler Darstellung als privates Bild
+- [x] D140 Fotoliste: Profil in dunkler Darstellung als privates Bild
+- [ ] D141 Fotolauf D114 (n20–n30) Seite für Seite auswerten und Funde als neue D-Aufgaben eintragen
+- [ ] D142 Hilfe-Artikel zur neuen Oberfläche: „Rückgängig nach Löschen“ (5 Sekunden) kurz erklären (DE+EN)

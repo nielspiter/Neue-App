@@ -303,6 +303,8 @@ struct RootView: View {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
             // Bildschirmfotos der nahen Fassung: Blatt „Eintragen“ gleich offen (`-shotEntryChoice YES`).
             if NewSurface.isOn && UserDefaults.standard.bool(forKey: "shotEntryChoice") { showEntryChoice = true }
+            // D138: Bildschirmfotos: Training-Blatt gleich offen (`-shotNewTraining YES`).
+            if NewSurface.isOn && UserDefaults.standard.bool(forKey: "shotNewTraining") { showNewTraining = true }
             // Paket P4: Beispiel-Bewegung für Bildschirmfotos (`-p4SeedExercise YES`).
             ExerciseDiarySection.seedForScreenshot(context: context)
             // Reste früherer Aufnahmen (Band „Eingelesen“, Restaurant von heute) nur dort, wo sie hingehören.
