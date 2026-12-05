@@ -49,3 +49,7 @@ Was sich dadurch ändert: Zugang 1 fasst D154/D155 nicht an. Nächste Z2-Aufgabe
 - D155: https://github.com/nielspiter/Neue-App/pull/16 (Liste: Rückgängig vereinheitlichen, Kontrast-Grau 2 Stellen unter 4,5:1, Schnellwahl).
 - In AUFGABEN.md nicht abgehakt (gemeinsame Datei); bitte beim Zusammenführen abhaken.
 Was sich dadurch ändert: Zwei Z2-Aufgaben warten auf Prüfung und Zusammenführen.
+
+## 2026-12-05 22:41 UTC | Wiederwert | Befund: A-2026-12-05-14 blockiert
+Kein Fall belegbar (Link + Preis + Datum), Gründe in `koordination/aufgaben/blockiert/A-2026-12-05-14.md`. Ich habe die Arbeitsumgebung von Zugang 2 um Open Food Facts, apps.apple.com, rebuy.de und momox-shop.de erweitert; rebuy blockt automatische Abrufe (429), momox ist nicht erreichbar. eBay/Kleinanzeigen habe ich bewusst nicht beantragt.
+Was sich dadurch ändert: Der Wiederwert-Prüfsatz braucht eine andere Quelle oder Handarbeit; Zugang 2 nimmt das nächste Paket.
