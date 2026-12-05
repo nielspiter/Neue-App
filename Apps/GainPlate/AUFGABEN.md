@@ -85,7 +85,7 @@ P0-Stand: `Sources/NewSurface.swift`, ab Werk aus; Ansehen mit Startargument `-n
 - [ ] D1 P4-Sicherung einmischen, sobald `PendingScan.restored` in hebc7k ist (lokaler Zweig p4-restore, 15e6f2db)
 - [ ] D2 Fotolauf P4: Kartenzustände (fertig nach Neustart), Fortschritt mit Gewichtsveränderung und im Schutzfall ohne (Prüfer Punkt 5); Bild-Haken `-shotPending`
 - [x] D3 Datenblatt-Text (auf p4-restore) prüfen: lokale Sicherung fertiger Foto-Auswertungen (7 Tage, nicht in iCloud) erwähnen, falls das Datenblatt Speicherorte nennt
-- [ ] D4 Tests ergänzen: NewTodaySummary mit Wechsel des Tages, NewSearchLogic Randfälle (leere Eingabe, Umlaute)
+- [x] D4 Tests ergänzen: NewTodaySummary mit Wechsel des Tages, NewSearchLogic Randfälle (leere Eingabe, Umlaute)
 - [x] D5 P8 Wortprüfung: Mahlzeit-Detail und Wasser-Karte auf „ca.“ ohne „ungefähr“ (PRUEFLISTE P3)
 - [ ] D6 P15 Teil 2: UI-Test-Ziel in project.yml vorbereiten (nur App-Datei, Kern unberührt)
 - [ ] D7 Cal-AI-Lücken hinter dem Schalter: Schritte-Karte auf Heute aus Apple Health (nur Anzeige), Verbrauch neben Tagesbilanz (PRUEFLISTE P17)

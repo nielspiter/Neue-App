@@ -125,4 +125,19 @@ final class NewSearchLogicTests: XCTestCase {
         XCTAssertEqual(NewSearchLogic.key("  Skyr Natur "), Favorites.key("  Skyr Natur "))
         XCTAssertEqual(NewSearchLogic.key("SKYR"), "skyr")
     }
+
+    // Dauer-Vorrat D4: Randfälle der Eingabe.
+    func testWhitespaceOnlyIsNotTyping() {
+        XCTAssertFalse(NewSearchLogic.isTyping("   \n"))
+        XCTAssertFalse(NewSearchLogic.canSearchOnline(" a "))
+        XCTAssertTrue(NewSearchLogic.canSearchOnline(" ei "))
+        XCTAssertEqual(NewSearchLogic.localMatches(names: ["Ei"], query: "  "), [])
+    }
+
+    func testUmlautsAndCaseMatch() {
+        let names = ["Käse, Gouda", "Kase-Brot", "Quark"]
+        XCTAssertEqual(NewSearchLogic.localMatches(names: names, query: "KÄSE"), [0, 1])
+        XCTAssertEqual(NewSearchLogic.localMatches(names: names, query: "gouda käse"), [0])
+        XCTAssertEqual(NewSearchLogic.key("  Käse "), "käse")
+    }
 }
