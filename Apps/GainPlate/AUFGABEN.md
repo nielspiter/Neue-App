@@ -163,3 +163,4 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D79 (5.12.: kein Wischen in der Kartenliste, stattdessen Entfernen mit „Rückgängig“ 5 s) Suche-Reiter „Gespeichert“: Wischen zum Entfernen eines Lesezeichens mit „Rückgängig“ (eigene Gestaltung)
 - [x] D80 (5.12.: vorhandene Artikel Energie und Eigene Lebensmittel um neue Orte ergänzt statt neuer Artikel) Hilfe-Zentrum: kurze Artikel zu Energieverbrauch-Karte (D68) und Gespeichert (D78/D79), eigene Texte DE/EN
 - [ ] D81 Neue Oberfläche: Tests für SurfaceOrCard und surfaceFormBackground (Schalter an/aus ergibt die richtige Ansicht, ohne UI-Lauf über Typprüfung)
+- [ ] D82 Hilfe: Knopf „Foto-Kurzanleitung noch einmal zeigen“ (setzt den Merker aus D54 zurück), nur neue Oberfläche
