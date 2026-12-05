@@ -4389,3 +4389,12 @@
 
 /* Neue Oberfläche: Veränderung im Zeitraum */
 "ns.range.change" = "%@ in this period";
+/* Neue Oberfläche P4: Auswertung im Hintergrund */
+"ns.pending.running" = "Estimating …";
+"ns.pending.running.d" = "You can carry on. The result will appear here.";
+"ns.pending.ready" = "Estimate ready";
+"ns.pending.open" = "Review and log";
+"ns.pending.rejected" = "This photo doesn’t fit";
+"ns.pending.failed" = "Estimate didn’t work";
+"ns.pending.retry" = "Try again";
+"ns.pending.remove" = "Remove";

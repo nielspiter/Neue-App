@@ -14,6 +14,11 @@ struct RootView: View {
     /// Neu zeichnen, wenn der Test-Schalter die Oberfläche wechselt (`TestSurfaceSwitch`).
     @AppStorage(NewSurface.defaultsKey) private var newSurfaceFlag = false
     @State private var showScan = false
+    /// Neue Oberfläche (P4): Auswertungen im Hintergrund und die gerade geöffnete fertige Auswertung.
+    @State private var pendingMeals = PendingMeals()
+    @State private var resumeScan: PendingScan<MealAnalysis>?
+    /// Der Ablauf wurde nach dem Foto an „Heute“ übergeben: kein Rettungsweg beim Schließen.
+    @State private var handedOff = false
     @State private var showQuickAdd = false
     /// Womit „Eintragen“ startet: ab Werk wie bisher, nach einem Weg ohne KI am passenden Reiter (`NoEstimateWay`).
     @State private var quickAddStart: QuickAddView.Start = .all
@@ -62,7 +67,8 @@ struct RootView: View {
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "house") {
                     // Neue Oberfläche (P3): schlankes Heute; die alte Seite bleibt für Fassung 1 (abschalten statt löschen).
                     if NewSurface.isOn {
-                        NewTodayView(onAdd: { showEntryChoice = true })
+                        NewTodayView(onAdd: { showEntryChoice = true }, pendingMeals: pendingMeals,
+                                     onOpenPending: { resumeScan = $0 })
                     } else {
                         TodayView(onScan: { openScan() }, onQuickAdd: { showQuickAdd = true })
                     }
@@ -115,6 +121,12 @@ struct RootView: View {
                 // Kein Netz, Zeitüberschreitung oder unbrauchbares Foto: „Von Hand eintragen“ direkt auf dem Fehler-Bildschirm.
                 // Nichts ist gebucht und nichts gezählt; der Ersatzweg bucht unter dem Schlüssel desselben Entwurfs (G-24).
                 fallback: ScanFallback(title: T("pay5.manual"), action: { _ in manualAfterFailure() }),
+                // Neue Oberfläche: nach dem Foto zurück zu „Heute“, die Auswertung läuft dort als Karte weiter.
+                handOff: NewSurface.isOn ? { pending in
+                    pendingMeals.add(pending)
+                    handedOff = true
+                    tab = "today"
+                } : nil,
                 onClose: {
                     // Ohne Zustimmung geschlossen heißt: abgelehnt (der Kern schließt den Ablauf beim Ablehnen).
                     if !core.hasAIConsent && !UserDefaults.standard.bool(forKey: "shotScan") { quickAddAfterScan = true }
@@ -122,11 +134,27 @@ struct RootView: View {
                     // unbrauchbares Foto): gleich „Ohne Foto eintragen“ mit der Uhrzeit des Versuchs anbieten (G-16).
                     // Der Ersatzweg gehört zum selben Entwurf und bucht unter seinem Schlüssel (G-24).
                     let rescue = ScanRescue.shared.draft.closedRescue()
-                    if !quickAddAfterScan, !UserDefaults.standard.bool(forKey: "shotScan"), let rescue {
+                    let wasHandedOff = handedOff
+                    handedOff = false
+                    if !wasHandedOff, !quickAddAfterScan, !UserDefaults.standard.bool(forKey: "shotScan"), let rescue {
                         rescueDate = rescue.date
                         ScanRescue.shared.rescueKey = rescue.key
                     }
                     showScan = false
+                }
+            ) { scan in
+                MealResultView(scan: scan)
+            }
+        }
+        // P4: fertige Hintergrund-Auswertung direkt auf der Ergebnis-Seite öffnen (keine zweite Auswertung).
+        .fullScreenCover(item: $resumeScan) { pending in
+            ScanFlowView<MealAnalysis, MealResultView>(
+                config: rescuingConfig,
+                resuming: pending,
+                onClose: {
+                    _ = ScanRescue.shared.draft.closedRescue()
+                    pendingMeals.remove(pending.id)
+                    resumeScan = nil
                 }
             ) { scan in
                 MealResultView(scan: scan)

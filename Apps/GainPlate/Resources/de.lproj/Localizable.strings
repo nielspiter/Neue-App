@@ -4389,3 +4389,12 @@
 
 /* Neue Oberfläche: Veränderung im Zeitraum */
 "ns.range.change" = "%@ in diesem Zeitraum";
+/* Neue Oberfläche P4: Auswertung im Hintergrund */
+"ns.pending.running" = "Wird ausgewertet …";
+"ns.pending.running.d" = "Du kannst weitermachen. Das Ergebnis erscheint hier.";
+"ns.pending.ready" = "Fertig ausgewertet";
+"ns.pending.open" = "Ansehen und eintragen";
+"ns.pending.rejected" = "Dieses Foto passt nicht";
+"ns.pending.failed" = "Auswertung hat nicht geklappt";
+"ns.pending.retry" = "Noch einmal";
+"ns.pending.remove" = "Entfernen";
