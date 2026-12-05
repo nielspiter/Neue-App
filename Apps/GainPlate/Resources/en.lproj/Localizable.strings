@@ -4527,3 +4527,4 @@
 "ns.training.saved" = "Workout logged";
 "ns.training.savedLine" = "%@ · %d min";
 "ns.training.done" = "Done";
+"ns.weight.saved" = "Weight logged";

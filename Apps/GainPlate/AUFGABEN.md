@@ -157,4 +157,6 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D73 (5.12.: Health und Hilfe angeglichen; Meine Angaben hatte es schon; Mengen-Blatt bleibt Blatt) Formular-Seiten der alten Oberfläche (Health-Einstellungen, Hilfe, Mengen-Blatt, Meine Angaben) mit surfaceFormBackground angleichen (nur Aussehen)
 - [x] D74 Training-Ergebnis (Leitbild Nr. 53): nach „Speichern“ kurze Bestätigung mit Ring-Symbol und kcal-Richtwert, kcal dort änderbar (eigene Gestaltung, Schutzregeln)
 - [x] D75 (5.12.: Ballaststoffe, Zucker, Salz waren schon da; neu: großer Kopf mit Plakette im Mengen-Blatt der Datenbank, alte Kacheln aus) Lebensmittel-Detail (Leitbild Nr. 61): im Mengen-Blatt auf der neuen Oberfläche Ballaststoffe, Zucker, Salz zeigen, wenn bekannt (nur Anzeige)
-- [ ] D76 Gewicht-Blatt: nach dem Speichern kurze Bestätigung im gleichen Stil wie D74 (ohne Zahl im Schutzfall)
+- [x] D76 Gewicht-Blatt: nach dem Speichern kurze Bestätigung im gleichen Stil wie D74 (ohne Zahl im Schutzfall)
+- [ ] D77 Gewichtsverlauf, Erinnerungen, Export-Seite: surfaceFormBackground auf der neuen Oberfläche (nur Aussehen)
+- [ ] D78 Plus-Blatt (Leitbild Nr. 49): Zeile „Gespeichert“ öffnet die Suche direkt im Reiter Gespeichert

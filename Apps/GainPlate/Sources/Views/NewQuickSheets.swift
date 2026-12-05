@@ -191,6 +191,8 @@ struct NewWeightSheet: View {
 
     @State private var display: Double
     @State private var date: Date = .now
+    /// D76: nach dem Speichern kurze Bestätigung im Stil von D74.
+    @State private var saved = false
     private let unit: Units.Mass
 
     init(initial: Double) {
@@ -203,6 +205,44 @@ struct NewWeightSheet: View {
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
+        if saved {
+            savedView
+        } else {
+            formView
+        }
+    }
+
+    /// D76: Blatt öffnet sich nur, wenn das Wiegen angeboten wird (Schutzregeln); die Zahl ist die eben eingegebene.
+    private var savedView: some View {
+        VStack(spacing: style.spacing.l) {
+            Spacer()
+            ZStack {
+                Circle()
+                    .stroke(style.kcalAccent.color, lineWidth: 10)
+                    .frame(width: 150, height: 150)
+                Image(systemName: "scalemass")
+                    .font(.system(size: 52))
+                    .foregroundColor(style.primaryText.color)
+            }
+            .accessibilityHidden(true)
+            Text(T("ns.weight.saved"))
+                .font(.title2.weight(.bold))
+                .foregroundColor(style.primaryText.color)
+            Text(Units.number(display, decimals: 1, signed: false) + " " + Units.symbol(unit))
+                .font(.headline)
+                .monospacedDigit()
+                .foregroundColor(style.secondaryText.color)
+            Spacer()
+            Button(T("ns.training.done")) { dismiss() }
+                .buttonStyle(SurfacePrimaryButtonStyle())
+        }
+        .padding(style.spacing.m)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(style.background.color)
+        .presentationDetents([.large])
+    }
+
+    private var formView: some View {
         ScrollView {
             VStack(spacing: style.spacing.m) {
                 Text(T("np14.weight.title"))
@@ -260,6 +300,6 @@ struct NewWeightSheet: View {
         EntryService(context: context).saveWeight(existing: nil, date: NewQuickSheetsLogic.clampedDate(date), kg: kg)
         Haptics.success()
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
-        dismiss()
+        withAnimation { saved = true }
     }
 }

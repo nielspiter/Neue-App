@@ -4527,3 +4527,4 @@
 "ns.training.saved" = "Training eingetragen";
 "ns.training.savedLine" = "%@ · %d Min.";
 "ns.training.done" = "Fertig";
+"ns.weight.saved" = "Gewicht eingetragen";
