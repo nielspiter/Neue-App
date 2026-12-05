@@ -1,0 +1,201 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Paket P14: schlankes Blatt „Training“ der neuen Oberfläche. Speichert über `EntryService.addExercise`.
+/// kcal nur, wenn `ExerciseRules.showsKcal` es erlaubt (`showsKcal` kommt von dort).
+struct NewTrainingSheet: View {
+    let showsKcal: Bool
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+    @Environment(PlanStore.self) private var planStore
+    @Query(sort: \WeightEntry.date, order: .reverse) private var weights: [WeightEntry]
+
+    @State private var kind: ExerciseKind = .walking
+    @State private var minutes: Int = NewQuickSheetsLogic.defaultMinutes
+    @State private var intensity: ExerciseIntensity = .moderate
+
+    private var style: SurfaceStyle { SurfaceStyle.current }
+    private var weightKg: Double { weights.first?.kg ?? planStore.plan?.startWeight ?? ExerciseMET.fallbackKg }
+    private var shownKcal: Int? {
+        NewQuickSheetsLogic.shownKcal(kind: kind, intensity: intensity, minutes: minutes, weightKg: weightKg,
+                                      showsKcal: showsKcal)
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: style.spacing.m) {
+                Text(T("np14.training.title"))
+                    .font(.title2.weight(.bold))
+                    .foregroundColor(style.primaryText.color)
+                kindPicker
+                durationCard
+                intensityCard
+                if let shownKcal {
+                    Text(T("np14.training.kcal", shownKcal))
+                        .font(.subheadline)
+                        .monospacedDigit()
+                        .foregroundColor(style.secondaryText.color)
+                }
+                Button(T("np14.save")) { save() }
+                    .buttonStyle(SurfacePrimaryButtonStyle())
+                Button(T("np14.cancel")) { dismiss() }
+                    .buttonStyle(SurfaceSecondaryButtonStyle())
+            }
+            .padding(style.spacing.m)
+        }
+        .background(style.background.color)
+        .presentationDetents([.large])
+    }
+
+    private var kindPicker: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: style.spacing.s) {
+                ForEach(NewQuickSheetsLogic.trainingKinds) { k in
+                    Button {
+                        kind = k
+                    } label: {
+                        VStack(spacing: style.spacing.xs) {
+                            Image(systemName: k.symbol).font(.title2)
+                            Text(k.title).font(.caption)
+                        }
+                        .foregroundColor(kind == k ? style.primaryButtonText.color : style.primaryText.color)
+                        .frame(minWidth: 76, minHeight: style.buttonHeight)
+                        .padding(.horizontal, style.spacing.s)
+                        .background(kind == k ? style.primaryButtonFill.color : style.card.color,
+                                    in: RoundedRectangle(cornerRadius: style.cardRadius))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private var durationCard: some View {
+        VStack(alignment: .leading, spacing: style.spacing.s) {
+            Text(T("np14.training.duration"))
+                .font(.subheadline)
+                .foregroundColor(style.secondaryText.color)
+            Text(T("p4.ex.minutesValue", minutes))
+                .font(.system(size: 40, weight: .bold))
+                .monospacedDigit()
+                .foregroundColor(style.primaryText.color)
+            Stepper(value: $minutes,
+                    in: NewQuickSheetsLogic.minMinutes...NewQuickSheetsLogic.maxMinutes,
+                    step: NewQuickSheetsLogic.minutesStep) {
+                Text(T("np14.training.duration"))
+            }
+            .labelsHidden()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+    }
+
+    private var intensityCard: some View {
+        VStack(alignment: .leading, spacing: style.spacing.s) {
+            Text(T("p4.ex.intensity"))
+                .font(.subheadline)
+                .foregroundColor(style.secondaryText.color)
+            Picker(T("p4.ex.intensity"), selection: $intensity) {
+                ForEach(ExerciseIntensity.allCases) { i in
+                    Text(i.title).tag(i)
+                }
+            }
+            .pickerStyle(.segmented)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+    }
+
+    private func save() {
+        let value = NewQuickSheetsLogic.storedKcal(kind: kind, intensity: intensity, minutes: minutes, weightKg: weightKg)
+        EntryService(context: context).addExercise(date: .now, kind: kind, minutes: Double(minutes),
+                                                   intensity: intensity, kcal: value)
+        Haptics.success()
+        dismiss()
+    }
+}
+
+/// Paket P14: schlankes Blatt „Gewicht“ der neuen Oberfläche. Speichert über `EntryService.saveWeight`.
+/// Wird nur geöffnet, wenn `Protection.offersWeightQuickAction` das Wiegen anbietet (Filter in `NewEntryChoice.visible`).
+struct NewWeightSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+    @Environment(PlanStore.self) private var planStore
+    @Environment(BadgeStore.self) private var badges
+
+    @State private var display: Double
+    @State private var date: Date = .now
+    private let unit: Units.Mass
+
+    init(initial: Double) {
+        let u = Units.mass
+        unit = u
+        _display = State(initialValue: NewQuickSheetsLogic.clampedDisplay(
+            Units.displayMass(NewQuickSheetsLogic.initialKg(initial), u), u))
+    }
+
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: style.spacing.m) {
+                Text(T("np14.weight.title"))
+                    .font(.title2.weight(.bold))
+                    .foregroundColor(style.primaryText.color)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(spacing: style.spacing.s) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(Units.number(display, decimals: 1, signed: false))
+                            .font(.system(size: 60, weight: .bold))
+                            .monospacedDigit()
+                            .foregroundColor(style.primaryText.color)
+                        Text(Units.symbol(unit))
+                            .font(.title2.weight(.semibold))
+                            .foregroundColor(style.secondaryText.color)
+                    }
+                    HStack(spacing: style.spacing.m) {
+                        step("minus", -0.1)
+                        Slider(value: $display, in: NewQuickSheetsLogic.displayRange(unit), step: 0.1)
+                        step("plus", 0.1)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .surfaceCard()
+                DatePicker(T("weight.date"), selection: $date, in: ...Date(), displayedComponents: .date)
+                    .surfaceCard()
+                Button(T("np14.save")) { save() }
+                    .buttonStyle(SurfacePrimaryButtonStyle())
+                Button(T("np14.cancel")) { dismiss() }
+                    .buttonStyle(SurfaceSecondaryButtonStyle())
+            }
+            .padding(style.spacing.m)
+        }
+        .background(style.background.color)
+        .presentationDetents([.large])
+    }
+
+    private func step(_ symbol: String, _ delta: Double) -> some View {
+        Button {
+            Haptics.tick()
+            display = NewQuickSheetsLogic.clampedDisplay(display + delta, unit)
+        } label: {
+            Image(systemName: symbol)
+                .font(.title3.weight(.bold))
+                .frame(width: 46, height: 46)
+                .background(style.secondaryButtonFill.color, in: Circle())
+                .foregroundColor(style.secondaryButtonText.color)
+        }
+        .buttonRepeatBehavior(.enabled)
+        .accessibilityLabel(Text(T(delta < 0 ? "np14.weight.less" : "np14.weight.more")))
+    }
+
+    private func save() {
+        let kg = NewQuickSheetsLogic.kgToStore(display: display, unit)
+        EntryService(context: context).saveWeight(existing: nil, date: NewQuickSheetsLogic.clampedDate(date), kg: kg)
+        Haptics.success()
+        Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
+        dismiss()
+    }
+}

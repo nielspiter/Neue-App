@@ -4290,3 +4290,13 @@
 "np13.delete.cancel" = "Abbrechen";
 "np13.delete.message" = "Alle Einträge, dein Plan und deine Einstellungen werden von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.";
 /* Paket P13 Neuaufbau Ende */
+/* Paket P14 Neuaufbau Anfang */
+"np14.training.title" = "Training eintragen";
+"np14.training.duration" = "Dauer";
+"np14.training.kcal" = "Richtwert: etwa %d kcal";
+"np14.weight.title" = "Gewicht eintragen";
+"np14.weight.less" = "Weniger";
+"np14.weight.more" = "Mehr";
+"np14.save" = "Speichern";
+"np14.cancel" = "Abbrechen";
+/* Paket P14 Neuaufbau Ende */

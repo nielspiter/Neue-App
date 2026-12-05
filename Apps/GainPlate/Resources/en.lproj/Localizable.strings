@@ -4290,3 +4290,13 @@
 "np13.delete.cancel" = "Cancel";
 "np13.delete.message" = "All entries, your plan and your settings are removed from this device. This cannot be undone.";
 /* Paket P13 Neuaufbau Ende */
+/* Paket P14 Neuaufbau Anfang */
+"np14.training.title" = "Log a workout";
+"np14.training.duration" = "Duration";
+"np14.training.kcal" = "Rough estimate: about %d kcal";
+"np14.weight.title" = "Log your weight";
+"np14.weight.less" = "Less";
+"np14.weight.more" = "More";
+"np14.save" = "Save";
+"np14.cancel" = "Cancel";
+/* Paket P14 Neuaufbau Ende */
