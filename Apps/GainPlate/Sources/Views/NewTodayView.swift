@@ -19,6 +19,7 @@ struct NewTodayView: View {
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
 
     private var style: SurfaceStyle { SurfaceStyle.current }
+    @AppStorage("ns.kcalShowsEaten") private var showsEatenBig = false
     /// Gewählter Tag der Wochenleiste; `nil` = heute.
     @State private var selectedDay: Date?
     private var day: Date { NewTodayWeek.chosenDay(selectedDay) }
@@ -335,10 +336,20 @@ struct NewTodayView: View {
         return VStack(alignment: .leading, spacing: style.spacing.s) {
             HStack(spacing: style.spacing.m) {
                 VStack(alignment: .leading, spacing: style.spacing.xs) {
-                    leftText(s)
-                    Text(T(NewSurfaceWording.eatenKey(estimate: s.hasEstimates), kcalString(s.eaten.kcal, estimate: s.hasEstimates)))
-                        .font(.subheadline)
-                        .foregroundColor(style.secondaryText.color)
+                    // Antippen der großen Zahl wechselt zwischen „übrig“ und „gegessen“ (D23, Leitbild).
+                    Button {
+                        showsEatenBig.toggle()
+                        Haptics.tap()
+                    } label: {
+                        if showsEatenBig { eatenBig(s) } else { leftText(s) }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(T("ns.kcal.toggle.hint"))
+                    if !showsEatenBig {
+                        Text(T(NewSurfaceWording.eatenKey(estimate: s.hasEstimates), kcalString(s.eaten.kcal, estimate: s.hasEstimates)))
+                            .font(.subheadline)
+                            .foregroundColor(style.secondaryText.color)
+                    }
                     Text(T("nt3.goal", s.targets.kcal.whole))
                         .font(.subheadline)
                         .foregroundColor(style.secondaryText.color)
@@ -384,6 +395,21 @@ struct NewTodayView: View {
                 .font(.title2.weight(.bold))
                 .foregroundColor(style.primaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Große Zahl „gegessen“ (Schätzungen gerundet wie überall).
+    private func eatenBig(_ s: NewTodaySummary) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(kcalString(s.eaten.kcal, estimate: s.hasEstimates))
+                .font(.system(size: 44, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .foregroundColor(style.primaryText.color)
+            Text(T("ns.kcal.eatenBig"))
+                .font(.subheadline)
+                .foregroundColor(style.secondaryText.color)
         }
     }
 
