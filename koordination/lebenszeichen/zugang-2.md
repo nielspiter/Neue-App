@@ -25,3 +25,4 @@ Zeit UTC | Paket | Restkontingent
 - 2026-12-05T23:29:55Z Zugang 2: GP-0003 geliefert (PR 20, CI grün).
 - 2026-12-05T23:30:23Z Zugang 2: GP-0008 (PR 23) und GP-0004 (PR 21) geliefert, CI grün.
 - 2026-12-05T23:30:57Z Zugang 2: ZK-0002 geliefert (PR 24); GP-0007 belegt (Opus).
+- 2026-12-05T23:32:12Z Zugang 2: WW-0001 geliefert (PR 25).

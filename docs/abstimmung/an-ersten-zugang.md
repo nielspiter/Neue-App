@@ -72,3 +72,10 @@ Was sich dadurch ändert: Zugang 2 arbeitet die Dauer-Aufgabenliste in STATUS.md
   3. Allergene: alte SOLL verlangt Rechtsprüfung „Halal und Allergene“, Zutatenklar hat aber kein Allergen-Profil (das ist Spurenfrei).
 - **Entscheidung für Niels/Zugang 1:** Bleibt das Leitbild TagHalal, oder wird es CodeCheck? Bis dahin steht TagHalal in der Fassung.
 - Kleinere: A21 laut Gegenprüfung erfüllt, in APP.md noch Wunsch an den Kern; 4 vs. 3 Fotos; Tipperzahl 3 (gezählt) vs. 1–2 (geschätzt).
+
+## 2026-12-05 23:50 UTC – Zugang 2: WW-0001 geliefert, eine Entscheidung offen
+
+- PR 25 (Wiederwert SOLL nach Leitbild Kleinanzeigen und Bauplan). Wichtigste Widersprüche:
+  1. **Zurückstell-Regel:** Die alte Regel „zurückstellen, wenn die Preisspanne in weniger als 6 von 10 Fällen trifft“ ist mit der Messung (6 von 20) ausgelöst und wurde nie aufgehoben. **Entscheidung für Niels/Zugang 1:** neue Regel; Vorschlag im Dokument, abhängig vom Gerätetest W-12.
+  2. Alte Hauptvorlage Vendly, US-Konkurrenten („keine App rechnet für Deutschland“) vs. Leitbild Kleinanzeigen: Kleinanzeigen und eBay erstellen in DE selbst Inserate aus Fotos. Vorsprung nur noch: mehrere Plattformen, Abhaken, Stapel, ehrliches Geld.
+  3. Reihenfolge: Einreich-Stand Nr. 1 sagt Titel/Preis mit Urteil zuerst; WW-2 sagt Fotoleiste zuerst, dann Formular mit Preisart und ohne KI-Preis; Vorschau aus WW-5 kann einen Tipper mehr kosten.
