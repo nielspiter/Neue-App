@@ -6,6 +6,8 @@ import PhotoCore
 /// kcal nur, wenn `ExerciseRules.showsKcal` es erlaubt (`showsKcal` kommt von dort).
 struct NewTrainingSheet: View {
     let showsKcal: Bool
+    /// D156: Eingabefeld wächst mit der Schrift.
+    @ScaledMetric(relativeTo: .body) private var kcalFieldWidth: CGFloat = 90
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -91,7 +93,7 @@ struct NewTrainingSheet: View {
                         TextField(String(shownKcal), value: $manualKcal, format: .number)
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
-                            .frame(width: 90)
+                            .frame(width: kcalFieldWidth)
                         Text("kcal").foregroundColor(style.secondaryText.color)
                     }
                     .surfaceCard()

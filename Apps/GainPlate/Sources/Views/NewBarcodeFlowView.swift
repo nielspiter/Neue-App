@@ -7,6 +7,8 @@ import PhotoCore
 /// lesen oder von Hand anlegen. Ohne Netz: klarer Hinweis und Handeingabe. Gebucht wird über `Booking.commit`
 /// (derselbe Weg wie im Blatt „Hinzufügen“), gerechnet über `NewBarcodeLogic`.
 struct NewBarcodeFlowView: View {
+    /// D156: Eingabefeld wächst mit der Schrift.
+    @ScaledMetric(relativeTo: .title2) private var gramsFieldWidth: CGFloat = 100
     /// Nach dem Eintragen: auch das Blatt „Eintragen“ darunter schließen.
     var onFinished: () -> Void = {}
 
@@ -415,7 +417,7 @@ struct NewBarcodeFlowView: View {
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.trailing)
                     .font(.title2.weight(.bold).monospacedDigit())
-                    .frame(width: 100)
+                    .frame(width: gramsFieldWidth)
                 Text(symbol)
                     .font(.headline)
                     .foregroundColor(style.secondaryText.color)
