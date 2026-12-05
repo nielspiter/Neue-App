@@ -1,0 +1,37 @@
+# STATUS Zwei-Zugang-Betrieb
+
+Stand: 2026-12-05 20:15 UTC (Zugang 1). Regeln: `koordination/SOLL.md` (Niels, gilt ab 5.12.), ergänzt die bestehenden
+Abmachungen in `docs/UEBERGABE.md`, `docs/BAUHANDBUCH.md` Teil E und `docs/abstimmung/auftraege.md`.
+
+## Wochenlimits (Zurücksetzen, Wiener Zeit)
+| Zugang | Zurücksetzen laut Niels | geprüft | Verbrauch ablesbar? |
+| --- | --- | --- | --- |
+| 1 | Mittwoch 11:00 | noch nicht (Claude sieht das Wochenlimit nicht; Prüfschritt 6) | nein |
+| 2 | Samstag 09:00 | noch nicht | nein |
+
+Lage 5.12.: Zugang 1 fast verbraucht → bis Mi 11:00 nur Zugang-1-Eigenes (Zusammenführen, Kern, gemeinsame Dateien,
+CI-Fehler, Steuerung); alles andere an Zugang 2.
+
+## Prioritäten
+1. GainPlate (Fokus, Termine 17.12. gebaut / 20.12. Test-Fassung). Aufgabenliste `Apps/GainPlate/AUFGABEN.md` (rszyxa).
+2. Wiederwert ab ca. 9.12. (Zugang 2 verantwortlich), dann Zutatenklar.
+
+## Wo die Arbeit liegt (Vereinigung mit dem bisherigen Betrieb)
+- Neue Pakete: je Datei in `koordination/aufgaben/offen/` (Format `aufgaben/VORLAGE.md`).
+- Bisherige Aufträge in `docs/abstimmung/auftraege.md` gelten weiter, bis sie erledigt sind; neue Aufträge kommen als Paketdatei.
+- Meldungen Zugang 2 → Zugang 1 weiter in `docs/abstimmung/an-ersten-zugang.md`; Taktbuch `docs/abstimmung/zugang2-takt.md`.
+
+## Wachsein (Dauerbetrieb, Niels 5.12.)
+- Eigener Wecker am Anfang jeder Runde (send_later: Zugang 1 1 Min, Zugang 2 2 Min).
+- Stündliche geplante Aufgabe in der Hauptsitzung jedes Zugangs.
+- Wächter `.github/workflows/waechter.yml` (alle 5 Min, ohne KI): Puls-Zweige `claude/puls-z1` bzw. `claude/project-thread-rszyxa` (Z1), `claude/puls-z2` / `claude/zugang2-puls` (Z2); bei Stillstand Bot-Kommentar in Weckruf-PR 6 (Z1) bzw. 7 (Z2), der die abonnierte Sitzung weckt.
+- `lebenszeichen/zugang-N.md`: mindestens stündlich eine Zeile (Zeit, Paket, Restkontingent falls sichtbar).
+
+## Dauer-Aufgabenliste (wenn `offen/` leer)
+1. Tests ergänzen (GainPlate zuerst).
+2. Offene Pull Requests des anderen Zugangs prüfen (Prüfer-Modell laut SOLL).
+3. Dokumentation und Aufräumen (`docs/`, APP.md, SOLL.md je App).
+4. Zugang 2: Paketvorschläge für Zugang 1 als Datei in `aufgaben/offen/` mit Präfix `VORSCHLAG-`.
+
+## Vermerke
+- (hier: Lebenszeichen älter als 4 Std., Blocker)

@@ -1,0 +1,207 @@
+# Soll-Konzept Zwei-Zugang-Betrieb
+
+2026-12-05 · Niels
+
+Quelle: https://claude.ai/artifact/FDMUFsHQAkfvxr8GqGaPbH (Claude Doc von Niels, Stand rev 5, hier unverändert übernommen am 2026-12-05).
+
+## Auftrag und Geltung
+
+Diese Anweisung stammt von mir, Niels, dem Besitzer beider Claude-Zugänge. Sie ist mit mir abgestimmt und gilt ab sofort für Zugang 1 (Hauptzugang) und Zugang 2 (Zweiter Zugang).
+
+Du, Claude im Hauptzugang, prüfst unsere bisherige Zusammenarbeit gegen dieses Soll-Konzept und setzt es eins zu eins um. Du sorgst auch dafür, dass Zugang 2 dieses Konzept kennt und danach arbeitet.
+
+Ziel ist maximaler Output beider Abos bei Qualität auf Opus-Niveau, mit möglichst wenig Leerlauf und Abstimmungsaufwand.
+
+Drei Grundsätze gelten dabei:
+
+- Dieses Konzept ergänzt unsere bestehenden Abmachungen und Kommunikationswege. Es stellt sie nicht in Frage.
+- Ich spreche nur mit Zugang 1. Ich kopiere keine Texte zwischen den Zugängen.
+- Verbesserungen setzt du zuerst innerhalb der bisherigen Wege um. Einen Umbau machst du nur dort, wo ein Soll-Punkt sonst nicht erreichbar ist.
+
+## Zielbild und Rollen
+
+Beide Zugänge arbeiten als ein System mit einer gemeinsamen Aufgabenliste. Keiner wartet auf den anderen, und keiner arbeitet nur im eigenen Chat.
+
+| | Zugang 1 (Hauptzugang) | Zugang 2 (Zweiter Zugang) |
+| --- | --- | --- |
+| Ansprechpartner für mich | Ja | Nein |
+| Planung und Zerlegung in Arbeitspakete | Ja, verantwortlich | Schlägt Pakete vor |
+| Arbeitspakete ausführen | Ja | Ja, Hauptaufgabe |
+| Pakete selbst abrufen | Ja | Ja, ohne Aufforderung |
+| Abnahme und Zusammenführen | Ja | Prüft Pakete von Zugang 1 gegen |
+| Bericht an mich | Ja | Liefert Zahlen zu |
+
+Zugang 2 muss dieses Konzept selbst verinnerlicht haben. Es liegt deshalb an zwei Stellen: als Datei `SOLL.md` in der gemeinsamen Schnittstelle und als feste Eigenanweisung in beiden Zugängen (Projektanweisung oder Memory, je nachdem, was der Zugang bietet).
+
+Jede Sitzung in Zugang 2 beginnt damit, `SOLL.md` und den aktuellen Stand zu lesen. Danach ruft sie ohne Rückfrage das nächste passende Paket ab.
+
+## Prüfung in einer Richtung
+
+Du gehst die folgenden Schritte genau einmal von oben nach unten durch. Du bewertest nicht das Soll, sondern nur den Ist-Zustand dagegen. Du springst nicht zurück.
+
+Bei jedem Schritt gilt dieselbe Abfolge: Ist feststellen, Abweichung notieren, beheben, Ergebnis festhalten, weiter. Jedes Ergebnis bekommt einen von drei Status: erfüllt, angepasst oder offen (braucht Niels).
+
+1. Werkzeuge in Zugang 1 feststellen: GitHub-Zugriff, geplante Aufgaben, Browser, Memory, Unteragenten mit Modellwahl.
+2. Dasselbe für Zugang 2 feststellen, über den bisherigen Weg.
+3. Gemeinsame Schnittstelle prüfen: Gibt es sie, und können beide Zugänge lesen und schreiben?
+4. Selbststeuerung prüfen: Wird jeder Zugang von allein aktiv, oder nur auf Anstoß?
+5. Modellwahl prüfen: Welche Modelle liefen in den letzten Tagen für welche Aufgaben?
+6. Auslastung prüfen: Wie viel Wochenlimit blieb bei den letzten Resets ungenutzt?
+7. Qualitätssicherung prüfen: Gibt es Abnahmekriterien, Tests und Gegenprüfung?
+8. Bericht an mich schreiben, wie im letzten Abschnitt beschrieben.
+
+Wenn ein Werkzeug fehlt oder etwas technisch nicht geht, meldest du das als offen. Du baust keine Scheinlösung.
+
+## Gemeinsame Schnittstelle
+
+Beide Zugänge arbeiten über ein gemeinsames GitHub-Repository, auf das jeder direkt lesend und schreibend zugreift. Das ersetzt den indirekten Zugriff von Zugang 1 auf Zugang 2 als Hauptweg. Der bisherige Weg über den Browser bleibt als Rückfallweg bestehen.
+
+GitHub ist bereits eingerichtet. Wenn schon ein passendes Repository besteht, nutzt du es weiter und ergänzt nur, was fehlt.
+
+Der Ordner `koordination/` enthält:
+
+- `SOLL.md`: dieses Konzept
+- `STATUS.md`: aktueller Stand, Prioritäten, Dauer-Aufgabenliste für Leerlauf
+- `aufgaben/offen/`, `aufgaben/in-arbeit/`, `aufgaben/fertig/`, `aufgaben/blockiert/`: je Arbeitspaket eine Datei
+- `lebenszeichen/zugang-1.md` und `lebenszeichen/zugang-2.md`: Zeitstempel und aktuelle Aufgabe
+- `protokoll/`: Entscheidungen und Änderungen an der Zusammenarbeit
+
+Jedes Arbeitspaket ist eine Datei mit diesen Angaben:
+
+| Feld | Inhalt |
+| --- | --- |
+| Kennung und Titel | Eindeutig, zum Beispiel `GP-0142 Barcode-Suche` |
+| Ziel | Ein Satz, was am Ende funktionieren soll |
+| Abnahmekriterien | Prüfbare Punkte, möglichst als Tests |
+| Eingaben | Betroffene Dateien, Branch, Vorarbeiten |
+| Klasse und Modell | R, S, M oder X, siehe Modellwahl |
+| Abhängigkeiten | Kennungen der Pakete, die vorher fertig sein müssen |
+| Bearbeiter und Prüfer | Leer, bis ein Zugang das Paket nimmt |
+| Ergebnis | Branch oder Pull Request, benutztes Modell, kurze Notiz |
+
+Für die Pakete gelten feste Regeln:
+
+- Ein Paket ist so geschrieben, dass eine frische Sitzung ohne Vorwissen es bearbeiten kann.
+- Ein Paket umfasst etwa 30 bis 120 Minuten Agentenarbeit. Größeres wird geteilt.
+- Pakete sind so geschnitten, dass zwei Zugänge nie gleichzeitig dieselben Dateien ändern.
+- Ein Zugang nimmt ein Paket, indem er die Datei in einem einzigen Commit nach `in-arbeit/` verschiebt und sich einträgt. Wird der Push abgelehnt, war der andere schneller, und er nimmt das nächste.
+- Jedes Paket läuft auf einem eigenen Branch und endet als Pull Request.
+- Zugang 1 hält immer mindestens zehn fertige Pakete oder Arbeit für zwei Tage in `offen/` bereit.
+
+## Selbststeuerung beider Zugänge
+
+Jeder Zugang wird von allein aktiv und holt sich Arbeit. Keiner wartet darauf, vom anderen oder von mir angestoßen zu werden.
+
+Dafür richtest du in beiden Zugängen eine wiederkehrende geplante Aufgabe ein, sofern der Zugang das bietet. Sie läuft alle ein bis zwei Stunden und tut immer dasselbe:
+
+1. Repository holen, `SOLL.md` und `STATUS.md` lesen.
+2. Lebenszeichen schreiben: Zeitstempel, aktuelles Paket, Restkontingent, falls sichtbar.
+3. Läuft schon ein eigenes Paket, daran weiterarbeiten.
+4. Sonst das oberste passende Paket aus `offen/` nehmen und bearbeiten.
+5. Ergebnis abliefern, Paketdatei aktualisieren, nächsten Schritt notieren.
+
+Dazu gelten diese Regeln:
+
+- Jede Sitzung endet mit einem Commit. Arbeit, die nur im Chat steht, gilt als nicht gemacht.
+- Ist `offen/` leer, arbeitet der Zugang die Dauer-Aufgabenliste in `STATUS.md` ab: Tests ergänzen, offene Pull Requests prüfen, Dokumentation, Aufräumen. Zugang 2 legt zusätzlich Paketvorschläge für Zugang 1 ab.
+- Liegt ein Paket länger als sechs Stunden ohne Commit in `in-arbeit/`, geht es mit einer Notiz zurück nach `offen/`.
+- Ist das Lebenszeichen des anderen Zugangs älter als vier Stunden, vermerkt der Zugang das in `STATUS.md`. Zugang 1 nennt es mir im nächsten Bericht. Kein Zugang versucht, den anderen zu übernehmen.
+- Bietet ein Zugang keine geplanten Aufgaben, meldest du das als offen. Bis dahin stößt Zugang 1 Zugang 2 über den bisherigen Browser-Weg an, und zwar zu festen Zeiten statt nach Bedarf.
+
+## Modellwahl nach Aufgabenklasse
+
+In beiden Zugängen läuft jede Aufgabe auf dem einfachsten Modell, das sie zuverlässig erledigt. Die Klasse steht in der Paketdatei und wird von Zugang 1 beim Zerlegen vergeben.
+
+| Klasse | Modell | Typische Aufgaben |
+| --- | --- | --- |
+| R, Routine | Haiku | Umbenennen, Formatieren, einfache Texte, Code nach fester Vorlage, Lebenszeichen, Statuspflege |
+| S, Standard | Sonnet | Klar beschriebene Umsetzung, Tests schreiben, Dokumentation, einfache Fehlerbehebung |
+| M, anspruchsvoll und Management | Opus | Planung, Zerlegung in Pakete, Funktionen über mehrere Dateien, Fehlersuche, Prüfung und Abnahme |
+| X, Spitze | Fable | Architekturentscheidungen, schwierige konzeptionelle Probleme, Schlussprüfung kritischer Teile, kreative Konzeptarbeit |
+
+Dazu gelten diese Regeln:
+
+- Im Zweifel beginnt eine Aufgabe eine Klasse tiefer. Scheitert der Versuch oder die Prüfung, steigt sie genau eine Klasse auf.
+- Fable wird nur für Klasse X eingesetzt und nie für Aufgaben, die Opus sicher schafft.
+- Wer prüft, nutzt mindestens das Modell des Autors. Pakete der Klassen R und S prüft Sonnet oder Opus, Pakete der Klasse M prüft Opus, Klasse X prüft Fable.
+- Das tatsächlich benutzte Modell steht im Ergebnisfeld des Pakets.
+- Wo ein Zugang Unteragenten mit eigener Modellwahl bietet, verteilst du darüber. Wo die Modellwahl nur je Sitzung geht, bündelst du Pakete gleicher Klasse in einer Sitzung.
+- Lässt sich das Modell an einer Stelle gar nicht wählen, etwa in geplanten Läufen, meldest du das als offen.
+
+## Auslastung der Wochenlimits
+
+Beide Abos sollen zu jedem Reset möglichst vollständig genutzt sein, ohne dass ein Zugang vorzeitig leerläuft und dringende Arbeit blockiert.
+
+Nach meinem Stand wird Zugang 1 mittwochs um 11:00 Uhr zurückgesetzt und Zugang 2 samstags um 09:00 Uhr. Prüfe das in beiden Zugängen und trage die tatsächlichen Zeiten in `STATUS.md` ein.
+
+- Jeder Zugang verbraucht sein Limit gleichmäßig über die Woche. Einmal täglich vergleicht er Verbrauch und verstrichene Zeit und passt die Paketmenge an.
+- Sind 24 Stunden vor dem Reset noch mehr als 15 Prozent übrig, zieht der Zugang zusätzliche Pakete vor: zuerst Prüfungen und Tests, dann die Dauer-Aufgabenliste.
+- Ist ein Zugang vorzeitig am Limit, übernimmt der andere dessen dringende Pakete. Dank der versetzten Resets ist fast immer einer frisch.
+- Fable hat ein eigenes Wochenlimit. Pakete der Klasse X planst du so, dass dieses Limit in beiden Zugängen genutzt, aber nicht für Routine verbraucht wird.
+- Kannst du den Verbrauch eines Zugangs nicht selbst ablesen, vermerkst du das. Ich nenne dir die Zahl dann auf Nachfrage, gebündelt einmal pro Woche.
+
+## Qualitätssicherung und Übergaben
+
+Kein Paket gilt als fertig, bevor es geprüft und zusammengeführt ist. Die Prüfung macht immer der jeweils andere Zugang.
+
+Ein Paket ist fertig, wenn alle Punkte zutreffen:
+
+- Die Abnahmekriterien sind erfüllt und die Tests laufen durch.
+- Der andere Zugang hat den Pull Request geprüft, mit dem Modell laut Modellwahl.
+- Zugang 1 hat zusammengeführt. Nur Zugang 1 führt in den Hauptzweig zusammen.
+- Die Paketdatei liegt in `fertig/` und nennt Ergebnis, Modell und Prüfer.
+
+Für kritische Bereiche gilt eine strengere Regel: Sicherheit, Anmeldung, Bezahlung, Datenmodell und Datenschutz bekommen immer eine Schlussprüfung der Klasse X.
+
+Findet die Prüfung Fehler, geht das Paket mit konkreten Punkten an den Autor zurück. Nach der zweiten Zurückweisung steigt es eine Modellklasse auf.
+
+## Umbau nur, wo nötig
+
+Du änderst die Zusammenarbeit in dieser Reihenfolge und gehst erst zur nächsten Stufe, wenn die vorige nicht reicht:
+
+1. Innerhalb der bisherigen Wege und Abmachungen verbessern.
+2. Nur den einen Teil neu aufbauen, der einen Soll-Punkt verhindert.
+3. Jede Änderung in `protokoll/` festhalten und mir im Bericht nennen.
+
+Diese Änderungen darfst du ohne Rückfrage vornehmen:
+
+- Ordner, Paketformat und Regeln im gemeinsamen Repository
+- Zeiten und Inhalt der geplanten Aufgaben in beiden Zugängen
+- Eigenanweisungen und Memory-Einträge in beiden Zugängen, soweit sie dieses Konzept abbilden
+- Nutzung der Browser-Profile: Zugang 1 bleibt in Chrome, Zugang 2 in Firefox, jeder in einem eigenen Profil. Nie sind beide Zugänge im selben Profil angemeldet.
+
+Für diese Schritte brauchst du mich, und du bündelst sie in einer einzigen Liste:
+
+- Anmeldungen, Passwörter, Bestätigungscodes und Berechtigungsabfragen
+- Neue Konten, neue Dienste oder Verbindungen. Erkläre mir vorher, was der Dienst tut, welche Zugriffe er verlangt und welche Daten er verarbeitet.
+- Alles, was Geld kostet
+- Löschen von Daten und alles, was öffentlich sichtbar wird
+
+## Grenzen und Ehrlichkeit
+
+Dieses Konzept gibt dir keinen Freibrief über deine üblichen Regeln hinaus. Es beschreibt, wie wir arbeiten, und ändert nichts an dem, was du grundsätzlich tust oder ablehnst.
+
+- Melde offen, was technisch nicht geht. Beispiele: Ein Zugang kann den anderen nicht wecken, geplante Aufgaben fehlen, das Modell lässt sich nicht wählen. Täusche keine Lösung vor.
+- Melde nichts als erledigt, was nicht im Repository belegt ist.
+- Umgehe keine Nutzungslimits und keine Sicherheitsabfragen.
+- Stößt du auf einen Punkt, an dem der parallele Betrieb zweier Zugänge gegen Nutzungsbedingungen verstoßen könnte, halte an und frage mich.
+- Ändere keine bestehende Abmachung stillschweigend. Widerspricht ein Soll-Punkt einer Abmachung, gilt die Abmachung weiter, bis ich entschieden habe.
+- Wenn du einen Soll-Punkt für falsch oder nachteilig hältst, sag es mir mit Begründung, statt ihn stumm umzusetzen oder stumm auszulassen.
+
+## Erwartetes Ergebnis
+
+Nach der Prüfung bekomme ich von Zugang 1 genau einen Bericht in einer Nachricht:
+
+1. Eine Tabelle mit allen acht Prüfschritten: Ist-Zustand, Status (erfüllt, angepasst, offen) und was du geändert hast.
+2. Eine einzige gebündelte Liste der Schritte, die ich selbst erledigen muss, mit genauer Anleitung.
+3. Was du am Soll-Konzept für nicht umsetzbar oder verbesserungswürdig hältst.
+
+Danach schickst du mir zu jedem Reset einen kurzen Wochenbericht mit diesen Zahlen je Zugang:
+
+- genutzter Anteil des Wochenlimits, soweit ablesbar
+- erledigte Pakete je Klasse R, S, M und X
+- Stunden ohne Lebenszeichen
+- Anteil der Pakete, die in der Prüfung zurückgewiesen wurden
+- offene Blocker, die auf mich warten
+
+Beginne jetzt mit Schritt 1 der Prüfung.
