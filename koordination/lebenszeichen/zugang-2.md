@@ -7,3 +7,4 @@ Zeit UTC | Paket | Restkontingent
 2026-12-05 22:19 UTC | A-2026-12-05-11 geliefert | nicht ablesbar
 2026-12-05 22:19 UTC | A-9, A-10, A-16 genommen | nicht ablesbar
 2026-12-05 22:21 UTC | A-2026-12-05-17 geliefert | nicht ablesbar
+2026-12-05 22:22 UTC | A-2026-12-05-13 geliefert | nicht ablesbar
