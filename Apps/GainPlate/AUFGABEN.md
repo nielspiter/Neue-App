@@ -10,8 +10,9 @@ Reihenfolge: P0–P2 zuerst (Tag 1–3), danach laufen die Pakete beider Zugäng
 ## Kritischer Pfad (Z1)
 - [x] P0 Fassung 1 sichern (Zweig), Schalter „neue Oberfläche“ im Rezept, alte Bereiche abschalten statt löschen | Z1
 - [x] P1 Speicher-Dienst: die 21 selbst speichernden Ansichten auf einen Eintrags-Dienst umstellen (Voraussetzung für alles) | Z1
-- [ ] P2 Gestaltung festlegen: eigene Farben (Makros üblich, aber nicht Cal-AI-Rot/Orange/Blau), eigene Symbole, Kartenform; im Kern-Theme. Zusatz Niels 4.12. 19:56 UTC: bewusst eigene kleine Abweichungen, wo die Bedienbarkeit kaum leidet (Knopfform rund/eckig, Anordnung waagerecht/senkrecht, Kachelform und -reihenfolge); Bedienbarkeit hat Vorrang, zeigen Tests die Cal-AI-Art klar besser, wird sie übernommen. Tests ohne Tracking in der App (kein Google Analytics, Zusage „keine Daten erfasst“) | Z1
-- [ ] P3 Durchstich Foto → Ergebnis mit Korrektur (Gramm/Portion) → Speichern → Tageswert → Neustart | Z1
+- [x] P2 Gestaltung festlegen: eigene Farben (Makros üblich, aber nicht Cal-AI-Rot/Orange/Blau), eigene Symbole, Kartenform; im Kern-Theme. Zusatz Niels 4.12. 19:56 UTC: bewusst eigene kleine Abweichungen, wo die Bedienbarkeit kaum leidet (Knopfform rund/eckig, Anordnung waagerecht/senkrecht, Kachelform und -reihenfolge); Bedienbarkeit hat Vorrang, zeigen Tests die Cal-AI-Art klar besser, wird sie übernommen. Tests ohne Tracking in der App (kein Google Analytics, Zusage „keine Daten erfasst“) | Z1
+- [x] P3 Durchstich Foto → Ergebnis mit Korrektur (Gramm/Portion) → Speichern → Tageswert → Neustart | Z1
+  - Stand: NewTodayView + NewTodaySummary, Tests NewTodayTests; Foto-Ergebnis-Seite unverändert (Neugestaltung P4)
 - [ ] P4 Heute-Seite neu (Kalorien übrig/gegessen, 3 Makros, Wochenleiste, Eintragsliste, Hintergrund-Schätzung) | Z1
 - [ ] P5 Plus-Knopf mit Foto · Strichcode · Suchen · Training · Gewicht; drei Reiter Heute/Fortschritt/Profil | Z1
 - [ ] P6 Fragebogen + fertiger Plan nach Cal-AI-Inhalt (Ziel ab/halten/zu, Tempo mit Sofort-Folge), eigene Texte | Z1 (Kern)
@@ -24,6 +25,7 @@ Reihenfolge: P0–P2 zuerst (Tag 1–3), danach laufen die Pakete beider Zugäng
 - Harte Regeln Stufe 1: keine Cal-AI-Bilder, Logos, Symbole, Illustrationen, keine wörtlichen Texte (eigene Texte); alles Aussehen über zentrale Design-Werte der App (`Sources/Design/`, Kern bleibt unverändert: Farben, Eckenradius, Knopfform, Kartenstil, Abstände, Anordnungsvariante als Schalter), damit Stufe 2 überwiegend Umstellen ist; nahe Fassung nie an externe Tester; keine Bildschirmfotos mit `-newSurface` in `screenshots.txt` (öffentliches Repo).
 - Ergänzung Niels 20:02 UTC: Stufe 1 fertig und vom Prüfer-Strang durchgeklickt → Commit als „Fassung 2: nahe Fassung“ in docs/gainplate-fassungen.md sichern, Niels präsentieren (TestFlight intern + Liste „Das bitte ansehen“). **Stufe 2 erst nach seiner ausdrücklichen Freigabe**, bis dahin nur Vorschlagsliste. Stufe 2 ist kreativ: angenehme eigene Farben, bessere Abläufe, Cal-AI-Schwächen ausmerzen (englische Reste, US-Datenbank, Bezahlschranke, Tracking), ausgewählte Zusatzfunktionen aus Fassung 1 zurückholen, je mit benanntem Nutzen.
 - **P2 neu:** Design-Werte zentral anlegen, Stufe-1-Werte setzen.
+  - Stand: SurfaceStyle angelegt (Stufe-1-Werte), noch nicht verdrahtet
 
 ## Parallel möglich (Z2, eigene Dateien)
 - [ ] P9 (belegt Z2, ab 5.12. 7:23 Wien: Format, Skript, Suchlogik mit Tests, keine BLS-Daten) Deutsche Lebensmittel-Datenbank: BLS 4.0 (7.140 Lebensmittel, kostenlos, laut FAQ für Apps freigegeben, siehe bls-pruefung.md; Quellenangabe; Mitgabe im App-Paket per Anfrage beim MRI klären, nur mit Niels' Ja) aufbereiten, deutsche Reihenfolge der Treffer, englische Treffer raus; als Daten + Suchlogik mit Tests | Z2
@@ -53,5 +55,8 @@ Spalten: Beginn (UTC) · zusammengeführt (Commit, UTC) · Nacharbeit ja/nein ·
 | P1 Speicher-Dienst | Z1 | 4.12. 19:52 | f9f7f249, grün mit 82f7f7f2 | ja (Test-Kompilierfehler @MainActor, 1 Zeile) | keine | keine |
 | P9 Datenbank-Format | Z2 | 5.12. | | | | |
 | P15 Prüfliste, Gerüst | Z2 | 5.12. | | | | |
+| P2 Gestaltungswerte | Z1 | 4.12. 20:35 | daf87d1f, grün mit 8881d910 | nein | keine | keine |
+| P3 Durchstich (Heute neu) | Z1 | 4.12. 20:38 | 8881d910, grün | nein | keine | keine |
+| P4+P5 Heute fertig, Plus-Knopf | Z1 | 5.12. 03:00 | | | | |
 
 P0-Stand: `Sources/NewSurface.swift`, ab Werk aus; Ansehen mit Startargument `-newSurface YES`. Neue Oberfläche zeigt Heute, Fortschritt, Profil; Tagebuch abgeschaltet (nicht gelöscht), Sprünge dorthin landen auf Heute. Test `NewSurfaceTests`.

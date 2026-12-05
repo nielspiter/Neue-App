@@ -4191,3 +4191,14 @@
 "recomp.progress.open" = "Körper ansehen";
 "recomp.plan.subtitle" = "Dein Tagesziel liegt bei deinem geschätzten Verbrauch, wie beim Halten. Ob sich dein Körper verändert, zeigen Maße und Fotos, nicht die Waage.";
 /* Paket Körperumbau Ende */
+/* Paket P3 Durchstich Heute (neue Oberfläche) */
+"nt3.left.gain" = "kcal noch bis zum Ziel";
+"nt3.left.budget" = "kcal übrig";
+"nt3.eaten" = "%@ kcal gegessen";
+"nt3.goal" = "Ziel: %@ kcal";
+"nt3.tile.of" = "%@ von %@ g";
+"nt3.tile.only" = "%@ g";
+"nt3.row.kcal" = "%@ kcal";
+"nt3.list.title" = "Heute eingetragen";
+"nt3.empty" = "Noch nichts eingetragen. Tippe auf den Foto-Knopf, dann steht hier deine erste Mahlzeit.";
+/* Paket P3 Ende */

@@ -51,7 +51,12 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "house") {
-                    TodayView(onScan: { openScan() }, onQuickAdd: { showQuickAdd = true })
+                    // Neue Oberfläche (P3): schlankes Heute; die alte Seite bleibt für Fassung 1 (abschalten statt löschen).
+                    if NewSurface.isOn {
+                        NewTodayView()
+                    } else {
+                        TodayView(onScan: { openScan() }, onQuickAdd: { showQuickAdd = true })
+                    }
                 },
                 ShellTab(id: "diary", title: T("tab.diary"), systemImage: "book.closed") {
                     DiaryView(onScan: { openScan() })

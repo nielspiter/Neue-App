@@ -4191,3 +4191,14 @@
 "recomp.progress.open" = "View body";
 "recomp.plan.subtitle" = "Your daily target sits at your estimated expenditure, just like maintaining. Whether your body changes shows in measurements and photos, not on the scale.";
 /* Paket Körperumbau Ende */
+/* Paket P3 Durchstich Heute (neue Oberfläche) */
+"nt3.left.gain" = "kcal to go for your goal";
+"nt3.left.budget" = "kcal left";
+"nt3.eaten" = "%@ kcal eaten";
+"nt3.goal" = "Goal: %@ kcal";
+"nt3.tile.of" = "%@ of %@ g";
+"nt3.tile.only" = "%@ g";
+"nt3.row.kcal" = "%@ kcal";
+"nt3.list.title" = "Logged today";
+"nt3.empty" = "Nothing logged yet. Tap the photo button and your first meal will show up here.";
+/* Paket P3 Ende */
