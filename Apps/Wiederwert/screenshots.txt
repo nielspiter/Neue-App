@@ -90,8 +90,24 @@ light
 15a-stapel-leer -shotStage 2 -shotEmpty YES -startTab home
 15b-angebot-leer -shotStage 2 -shotEmpty YES -startTab bargain
 15c-einnahmen-leer -shotStage 2 -shotEmpty YES -startTab earnings
-# Fehlerseite und „ohne Netz“ (Leitfaden Frage 25) gehören dem Kern (ScanFlow, FailureView). Dafür fehlt noch ein Startschalter
-# im Kern (Kern-Wunsch, z. B. „-shotScanError offline | server“). Sobald es ihn gibt, hier ergänzen:
-# 15d-auswertung-ohne-netz -shotStage 2 -seedDemo YES -shotScan YES -shotScanError offline
-# 15e-auswertung-fehler -shotStage 2 -seedDemo YES -shotScan YES -shotScanError server
+# Fehlerseite und „ohne Netz“ (Leitfaden Frage 25): Startschalter des Kerns (vw10q6 115c5cb3), verschicken nichts.
+15d-auswertung-ohne-netz -shotStage 2 -seedDemo YES -shotScan YES -shotOffline YES
+15e-auswertung-fehler -shotStage 2 -seedDemo YES -shotScan YES -shotError YES
 # Signatur-Moment und „Rückgängig“ (Leitfaden Fragen 5 und 23) sind auf 10e-ergebnis-geteilt zu sehen (Karte auf dem Stapel, Textknopf).
+# Diagramm mit sichtbaren Lücken (Leitfaden Frage 20): „-shotMonths YES“ verteilt die Verkäufe auf vor 4, 2 und 0 Monaten
+# (Monate dazwischen ohne Verkauf, Sources/TaskScreenshots.swift); -shotScrollTo months zeigt die Monatsbalken. Abruf nur dieser Bilder: [fotos:16,17].
+16a-einnahmen-monate -shotStage 2 -seedDemo YES -startTab earnings -shotMonths YES -shotScrollTo months
+dark
+16e-einnahmen-monate-dunkel -shotStage 2 -seedDemo YES -startTab earnings -shotMonths YES -shotScrollTo months
+light
+# Größte Schrift (Leitfaden Frage 26): Ergebnis, Preis-Karte und Stapel in der größten Stufe der Bedienungshilfen.
+16b-ergebnis-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+16c-ergebnis-preis-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo price -shotOwnPrice 30 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+16d-stapel-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Englische Store-Bilder (STORE.md, Tabelle „Store-Bilder“): gleiche Schalter wie das deutsche Bild plus Sprache; die späteren
+# Sprach-Argumente überstimmen die deutschen des Skripts. Bild 3 und 5 sind schon `9-ergebnis-orientierung-englisch` und `9-start-englisch`.
+17a-ergebnis-englisch -shotStage 2 -seedDemo YES -shotScan YES -AppleLanguages (en) -AppleLocale en_US
+17b-ergebnis-angaben-englisch -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo facts -shotFactsOpen YES -AppleLanguages (en) -AppleLocale en_US
+17c-ergebnis-inserat-englisch -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listing -shotOwnPrice 30 -AppleLanguages (en) -AppleLocale en_US
+17d-stapel-bei-plattform-englisch -shotStage 2 -seedDemo YES -startTab home -shotStackAtPlatform YES -AppleLanguages (en) -AppleLocale en_US
+17e-einnahmen-englisch -shotStage 2 -seedDemo YES -startTab earnings -AppleLanguages (en) -AppleLocale en_US

@@ -290,7 +290,7 @@
 "week.added" = "erfasst";
 "week.listed" = "eingestellt";
 "week.sold" = "verkauft";
-"week.earned" = "eingenommen";
+"week.earned" = "Erlös";
 "result.open.platform" = "Foto sichern und %@ öffnen";
 "common.done" = "Fertig";
 "tab.bargain" = "Angebot prüfen";
@@ -644,3 +644,6 @@
 "repeat.hint" = "Öffnet die Kamera. Plattform, Versand und Verkaufstempo dieses Teils sind für das nächste Foto vorbelegt.";
 "repeat.applied" = "Übernommen von „%1$@“: %2$@, %3$@. Du kannst alles ändern.";
 "repeat.applied.noParcel" = "Übernommen von „%1$@“: %2$@. Du kannst alles ändern.";
+
+/* Agent R: Leitfaden Frage 20 (Monat ohne Verkauf in den Monatsbalken, für VoiceOver) */
+"months.none" = "Kein Verkauf";

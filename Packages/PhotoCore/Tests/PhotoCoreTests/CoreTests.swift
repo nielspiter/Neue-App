@@ -750,3 +750,157 @@ final class BackgroundResumeTests: XCTestCase {
         }
     }
 }
+
+final class SealedChainTests: XCTestCase {
+    private func data(_ text: String) -> Data { Data(text.utf8) }
+
+    func testAppendAndVerify() throws {
+        var chain = SealedChain()
+        XCTAssertEqual(chain.headHash, SealedChain.genesis)
+        try chain.append(data("a"), at: Date(timeIntervalSince1970: 1))
+        try chain.append(data("b"), at: Date(timeIntervalSince1970: 2))
+        XCTAssertNil(chain.verify())
+        XCTAssertEqual(chain.entries[1].previousHash, chain.entries[0].hash)
+        XCTAssertEqual(chain.headHash, chain.entries[1].hash)
+    }
+
+    func testTamperingIsFound() throws {
+        var chain = SealedChain()
+        try chain.append(data("a"))
+        try chain.append(data("b"))
+        try chain.append(data("c"))
+        var entries = chain.entries
+        let old = entries[1]
+        entries[1] = SealedEntry(index: old.index, date: old.date, kind: old.kind, payload: data("B"), corrects: nil,
+                                 reason: nil, previousHash: old.previousHash, hash: old.hash)
+        XCTAssertEqual(SealedChain(entries: entries).verify(), .broken(at: 1))
+        // Gelöschte Zeile fällt ebenfalls auf.
+        entries = chain.entries
+        entries.remove(at: 1)
+        XCTAssertEqual(SealedChain(entries: entries).verify(), .broken(at: 1))
+    }
+
+    func testRefusesAppendOnBrokenChain() throws {
+        var chain = SealedChain()
+        try chain.append(data("a"))
+        var entries = chain.entries
+        let old = entries[0]
+        entries[0] = SealedEntry(index: 0, date: old.date, kind: .entry, payload: data("x"), corrects: nil, reason: nil,
+                                 previousHash: old.previousHash, hash: old.hash)
+        var broken = SealedChain(entries: entries)
+        XCTAssertThrowsError(try broken.append(data("b")))
+    }
+
+    func testCorrectionsKeepHistory() throws {
+        var chain = SealedChain()
+        try chain.append(data("Fahrt 1"))
+        try chain.append(data("Fahrt 2"))
+        XCTAssertThrowsError(try chain.correct(0, with: data("x"), reason: "  ")) { error in
+            XCTAssertEqual(error as? SealedChain.Problem, .reasonMissing)
+        }
+        XCTAssertThrowsError(try chain.correct(9, with: data("x"), reason: "Tippfehler"))
+        try chain.correct(0, with: data("Fahrt 1 neu"), reason: "Ziel falsch")
+        try chain.correct(2, with: data("Fahrt 1 neuer"), reason: "Kilometer")
+        XCTAssertNil(chain.verify())
+        XCTAssertEqual(chain.entries.count, 4)
+        XCTAssertEqual(chain.entries[0].payload, data("Fahrt 1"))
+        XCTAssertEqual(chain.current()[0], data("Fahrt 1 neuer"))
+        XCTAssertEqual(chain.current()[1], data("Fahrt 2"))
+        XCTAssertEqual(chain.current().count, 2)
+        XCTAssertEqual(chain.corrections(of: 0).map(\.reason), ["Ziel falsch", "Kilometer"])
+    }
+
+    func testRoundTripThroughJSON() throws {
+        var chain = SealedChain()
+        try chain.append(data("a"), at: Date(timeIntervalSince1970: 1_700_000_000.1234))
+        let decoded = try JSONDecoder().decode(SealedChain.self, from: JSONEncoder().encode(chain))
+        XCTAssertNil(decoded.verify())
+        XCTAssertEqual(decoded.headHash, chain.headHash)
+    }
+
+    @MainActor
+    func testBookStoresLocally() throws {
+        struct Trip: Codable, Equatable { let km: Int }
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let book = SealedBook(name: "test", directory: folder)
+        try book.append(Trip(km: 12))
+        try book.correct(0, with: Trip(km: 21), reason: "Zahlendreher")
+        let reopened = SealedBook(name: "test", directory: folder)
+        XCTAssertNil(reopened.verify())
+        XCTAssertEqual(reopened.headHash, book.headHash)
+        XCTAssertEqual(reopened.current(Trip.self), [0: Trip(km: 21)])
+    }
+}
+
+final class ReportPDFTests: XCTestCase {
+    func testLongTableSpansPages() {
+        let rows = (1...120).map { ["\($0)", "Fahrt \($0)", "12,4 km"] }
+        let report = ReportPDF(title: "Bericht", blocks: [
+            .paragraph("Einleitung"),
+            .table(ReportTable(columns: [.init("Nr.", share: 0.5), .init("Zweck", share: 3), .init("Strecke", alignment: .right)], rows: rows)),
+        ], footerNote: "Test 1.0")
+        XCTAssertGreaterThan(report.pageCount, 1)
+        let data = report.data()
+        XCTAssertEqual(String(decoding: data.prefix(4), as: UTF8.self), "%PDF")
+    }
+
+    func testShortReportIsOnePage() {
+        XCTAssertEqual(ReportPDF(title: "Kurz", blocks: [.keyValues([("Name", "Wert")])]).pageCount, 1)
+    }
+
+    func testChangeLogListsCorrections() throws {
+        var chain = SealedChain()
+        try chain.append(Data("a".utf8))
+        try chain.correct(0, with: Data("b".utf8), reason: "Tippfehler")
+        let blocks = ReportPDF.changeLog(for: chain)
+        XCTAssertEqual(blocks.count, 3)
+        guard case .table(let table) = blocks[2] else { return XCTFail("Tabelle fehlt") }
+        XCTAssertEqual(table.rows.first?[2], "1")
+        XCTAssertEqual(table.rows.first?[3], "Tippfehler")
+        XCTAssertEqual(ReportPDF.changeLog(for: SealedChain()).count, 3)
+    }
+}
+
+final class DueRemindersTests: XCTestCase {
+    private var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Vienna")!
+        return calendar
+    }
+
+    private func date(_ day: Int, _ hour: Int = 12) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour))!
+    }
+
+    func testSameDayIsOneNotification() {
+        let items = [
+            DueItem(id: "a", date: date(10), text: "A"),
+            DueItem(id: "b", date: date(10, 18), text: "B"),
+            DueItem(id: "c", date: date(12), text: "C"),
+        ]
+        let batches = DueReminders.plan(items, group: "t", leadDays: 1, hour: 9, now: date(1), calendar: calendar)
+        XCTAssertEqual(batches.count, 2)
+        XCTAssertEqual(batches[0].items.map(\.id), ["a", "b"])
+        XCTAssertEqual(batches[0].date, date(9, 9))
+        XCTAssertTrue(DueReminders.body(for: batches[0]).hasSuffix("A · B"))
+        XCTAssertEqual(DueReminders.body(for: batches[1]), "C")
+        XCTAssertTrue(batches.allSatisfy { $0.id.hasPrefix("t.due.") })
+    }
+
+    func testPastAndLateDeadlines() {
+        let items = [
+            DueItem(id: "past", date: date(3), text: "vorbei"),
+            DueItem(id: "soon", date: date(5, 20), text: "bald"),
+        ]
+        // Erinnerungstag (4.12. 9 Uhr) ist vorbei, die Frist noch nicht: heute zur nächsten vollen Stunde.
+        let batches = DueReminders.plan(items, group: "t", leadDays: 1, hour: 9, now: date(5, 10).addingTimeInterval(600), calendar: calendar)
+        XCTAssertEqual(batches.map { $0.items.map(\.id) }, [["soon"]])
+        XCTAssertEqual(batches.first?.date, date(5, 11))
+    }
+
+    func testLimit() {
+        let items = (1...100).map { DueItem(id: "\($0)", date: date(1).addingTimeInterval(Double($0) * 86_400), text: "\($0)") }
+        XCTAssertEqual(DueReminders.plan(items, group: "t", now: date(1), calendar: calendar).count, DueReminders.maxBatches)
+    }
+}

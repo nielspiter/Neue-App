@@ -33,7 +33,7 @@
 "error.notConfigured" = "Die Auswertung ist noch nicht eingerichtet.";
 "error.offline" = "Keine Internetverbindung. Prüfe WLAN oder mobile Daten und versuche es erneut.";
 "error.rateLimited" = "Gerade kamen sehr viele Anfragen. Warte eine Minute und versuche es dann erneut.";
-"error.server" = "Die Auswertung hat nicht geklappt. Das liegt nicht an dir, versuche es gleich noch einmal.";
+"error.server" = "Der Dienst ist gerade gestört. Das liegt nicht an dir, versuche es gleich noch einmal.";
 "error.unreadable" = "Das Ergebnis war nicht lesbar. Versuche es erneut oder mach ein neues Foto.";
 "failure.title" = "Das hat nicht geklappt";
 "failure.notCounted" = "Dieser Versuch zählt nicht als Analyse.";
@@ -187,7 +187,7 @@
 "capture.switch" = "Kamera wechseln";
 "paywall.fine.sample" = "Beispielpreise, nur für Bildschirmfotos.";
 "settings.freeLeft.card" = "von %d Gratis-Auswertungen frei";
-"settings.getPremium.card" = "Unbegrenzt auswerten";
+"settings.getPremium.card" = "Mehr auswerten mit Premium";
 "settings.getPremium.banner" = "Alle Funktionen freischalten";
 "settings.freeLeft.banner" = "Noch %d Auswertungen gratis";
 "error.paused" = "Die Auswertung macht gerade eine kurze Pause, weil wir etwas verbessern. Versuche es später noch einmal. Dieser Versuch zählt nicht.";
@@ -278,3 +278,13 @@
 "onboarding.price.nofree.trial" = "Auswertungen gehören zu Premium: %3$d Tage gratis testen, danach %1$@ pro %2$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
 "onboarding.price.nofree.unknown" = "Auswertungen gehören zu Premium. Den Preis siehst du, bevor irgendetwas abgebucht wird.";
 "settings.noFree" = "Auswertungen gehören zu Premium";
+"report.page" = "Seite %1$d von %2$d";
+"report.changelog" = "Änderungsprotokoll";
+"report.changelog.empty" = "Keine Korrekturen.";
+"report.col.number" = "Nr.";
+"report.col.time" = "Zeitpunkt";
+"report.col.corrects" = "Korrigiert Nr.";
+"report.col.reason" = "Grund";
+"report.chain.ok" = "Prüfsummen-Kette geprüft: unverändert. Kopf-Prüfsumme %@";
+"report.chain.broken" = "Prüfsummen-Kette geprüft: ab Zeile %d verändert oder beschädigt.";
+"due.many" = "%d Fristen";

@@ -14,6 +14,14 @@ enum SoldItems {
         return parts?.url
     }
 
+    /// Bildersuche mit demselben Suchbegriff (nur Text, kein Foto wird gesendet).
+    static func similarImagesURL(for analysis: AntiqueAnalysis) -> URL? {
+        let query = analysis.searchQuery.isEmpty ? analysis.object.title : analysis.searchQuery
+        var parts = URLComponents(string: "https://www.google.com/search")
+        parts?.queryItems = [URLQueryItem(name: "q", value: query), URLQueryItem(name: "tbm", value: "isch")]
+        return parts?.url
+    }
+
     /// Eingabe „1.250“, „1250,50“ oder „ 80 € “ in eine Zahl umwandeln (0 bei Unsinn).
     static func parse(_ text: String) -> Double {
         let cleaned = text.filter { $0.isNumber || $0 == "," || $0 == "." }
@@ -56,16 +64,26 @@ struct SoldItemsBox: View {
     var onChange: () -> Void = {}
 
     @State private var page: WebPage?
+    /// Nur nach den verkauften Stücken nach dem eigenen Wert fragen, nicht nach der Bildersuche.
+    @State private var askAfterClose = false
     @State private var showEntry = false
     @State private var entryText = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if let url = SoldItems.url(for: analysis) {
-                Button { page = WebPage(url: url) } label: {
+                Button { askAfterClose = true; page = WebPage(url: url) } label: {
                     Label(T("sold.button"), systemImage: "tag.fill")
                 }
                 .buttonStyle(.secondary)
+            }
+            if let similar = SoldItems.similarImagesURL(for: analysis) {
+                Button { askAfterClose = false; page = WebPage(url: similar) } label: {
+                    Label(T("similar.button"), systemImage: "photo.on.rectangle.angled")
+                        .font(theme.font(.subheadline, weight: .semibold))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(theme.accent)
             }
             if checkedValue > 0 {
                 HStack(alignment: .firstTextBaseline) {
@@ -88,7 +106,8 @@ struct SoldItemsBox: View {
         }
         .sheet(item: $page, onDismiss: {
             // Nach dem Nachsehen direkt fragen, was solche Stücke wirklich gebracht haben.
-            if checkedValue <= 0 { startEntry() }
+            if askAfterClose && checkedValue <= 0 { startEntry() }
+            askAfterClose = false
         }) { page in
             SafariSheet(url: page.url).ignoresSafeArea()
         }

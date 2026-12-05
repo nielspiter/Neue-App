@@ -149,6 +149,7 @@ jobs:
           if-no-files-found: ignore
           name: screenshots-${{ matrix.app }}-${{ matrix.teil }}
           path: shots/
+          retention-days: 1
 
   sammeln:
     name: Fotos ins Repo legen
@@ -170,8 +171,20 @@ jobs:
           NUR_TEILE: ${{ inputs.nur_teile }}
         run: |
           ls shots/*.png >/dev/null 2>&1 || { echo "::warning::Keine Fotos entstanden."; exit 0; }
-          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q pillow
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q pillow cryptography
           mkdir -p docs/screenshots
+          # Fotos mit „privat-“ im Namen (z. B. unveröffentlichte Oberfläche) kommen nie offen ins Repo:
+          # je App als tar verschlüsselt mit dem Leser-Schlüssel (Prüfer/Test-Strang) nach qa/privat/<App>.enc.
+          if ls shots/*-privat-*.png >/dev/null 2>&1; then
+            mkdir -p qa/privat "$RUNNER_TEMP/privat"
+            mv shots/*-privat-*.png "$RUNNER_TEMP/privat/"
+            for app in $(ls "$RUNNER_TEMP/privat" | sed 's/-privat-.*//' | sort -u); do
+              tar -C "$RUNNER_TEMP/privat" -czf "$RUNNER_TEMP/$app-privat.tgz" $(cd "$RUNNER_TEMP/privat" && ls "$app"-privat-*.png)
+              "$RUNNER_TEMP/v/bin/python" scripts/qa_geheim.py encrypt qa/testfotos/freigabe.leser.pub \
+                "$RUNNER_TEMP/$app-privat.tgz" "qa/privat/$app.enc"
+            done
+            git add qa/privat
+          fi
           # Alle Fotos neu: alte Bilder der App entfernen (falls Fotos weggefallen sind). Bei Auswahl nur ersetzen.
           # Nur wenn alle Teile durchliefen; sonst nur ersetzen, damit keine Bilder verloren gehen.
           if { [ -z "$AUSWAHL" ] || [ "$AUSWAHL" = "alle" ]; } && [ "$TEILE_OK" = "success" ] && [ -z "$NUR_TEILE" ]; then

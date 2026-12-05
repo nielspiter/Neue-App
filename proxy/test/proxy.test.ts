@@ -420,3 +420,43 @@ test("Google: jedes Rezept-Schema lässt sich ohne Verlust in die ältere Schrei
   assert.equal(bodies.length, 3);
   assert.ok("responseSchema" in bodies[2].generationConfig);
 });
+
+test("Google: Denk-Grenze je Modellreihe, nie beides zugleich, ohne Angabe unverändert", async () => {
+  const { GoogleProvider, thinkingConfig } = await import("../src/providers/google.ts");
+  assert.equal(thinkingConfig("gemini-3.6-flash", undefined), undefined);
+  assert.deepEqual(thinkingConfig("gemini-3.6-flash", { level: "low" }), { thinkingLevel: "low" });
+  assert.deepEqual(thinkingConfig("gemini-3.6-flash", { budget: 1000 }), { thinkingLevel: "low" });
+  assert.deepEqual(thinkingConfig("gemini-4-argon", { budget: 0 }), { thinkingLevel: "minimal" });
+  assert.deepEqual(thinkingConfig("gemini-2.5-flash", { level: "low" }), { thinkingBudget: 1024 });
+  assert.deepEqual(thinkingConfig("gemini-2.5-flash", { budget: 0 }), { thinkingBudget: 0 });
+  assert.deepEqual(thinkingConfig("gemini-2.5-pro", { budget: 0 }), { thinkingBudget: 128 });
+  assert.deepEqual(thinkingConfig("gemini-2.5-flash-lite", { budget: 100 }), { thinkingBudget: 512 });
+  const request: VisionRequest = { system: "S", userText: "U", imagesBase64: ["AAAA"], schemaName: "n", schema: { type: "object" } };
+  const plain = GoogleProvider.body(request, false, false, "gemini-3.6-flash") as { generationConfig: Record<string, unknown> };
+  assert.equal("thinkingConfig" in plain.generationConfig, false);
+  const limited = GoogleProvider.body({ ...request, thinking: { level: "low", budget: 1000 } }, false, false, "gemini-3.6-flash") as { generationConfig: Record<string, unknown> };
+  assert.deepEqual(limited.generationConfig.thinkingConfig, { thinkingLevel: "low" });
+
+  // Lehnt das Modell die Angabe ab (400), klappt die Auswertung trotzdem, zuletzt ohne Denk-Grenze.
+  const sent: Record<string, unknown>[] = [];
+  const fake = (async (_input: string, init: { body: string }) => {
+    const body = JSON.parse(init.body) as { generationConfig: Record<string, unknown> };
+    sent.push(body.generationConfig);
+    if ("thinkingConfig" in body.generationConfig) return new Response(JSON.stringify({ error: { status: "INVALID_ARGUMENT" } }), { status: 400 });
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "{}" }] } }] }), { status: 200 });
+  }) as unknown as typeof fetch;
+  const provider = new GoogleProvider("k", "gemini-9-test", fake);
+  assert.equal(await provider.analyze({ ...request, thinking: { level: "minimal" } }), "{}");
+  assert.equal("thinkingConfig" in sent[sent.length - 1], false);
+  assert.ok(sent.some((config) => "thinkingConfig" in config));
+});
+
+test("Einstellung THINKING geht vor und wird geprüft", async () => {
+  const { thinkingFor } = await import("../src/index.ts");
+  const env = { THINKING: '{"gainplate":"low","resale":1024,"x":"viel","y":-5}' } as Env;
+  assert.deepEqual(thinkingFor(env, "gainplate"), { level: "low" });
+  assert.deepEqual(thinkingFor(env, "resale"), { budget: 1024 });
+  assert.equal(thinkingFor(env, "x"), undefined);
+  assert.equal(thinkingFor(env, "y"), undefined);
+  assert.equal(thinkingFor({} as Env, "gainplate"), undefined);
+});

@@ -112,7 +112,7 @@ struct SellPlanView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text(headerDetail(analysis))
                     .font(theme.font(.body))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -195,7 +195,7 @@ struct SellPlanView: View {
                             if showPrice {
                                 Text(about(quote.typical))
                                     .font(theme.font(.footnote)).monospacedDigit()
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Color.quietText)
                             }
                         }
                         .foregroundStyle(.primary)
@@ -213,7 +213,7 @@ struct SellPlanView: View {
                 }
             }
             if showPrice {
-                Text(T("plan.where.origin")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(T("plan.where.origin")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
                 SectionHeader(T("plan.howFast"))
                 Card(padding: 16) {
@@ -223,7 +223,7 @@ struct SellPlanView: View {
                             ForEach(PriceStrategy.allCases) { Text($0.title).tag($0) }
                         }
                         .pickerStyle(.segmented)
-                        Text(item.strategy.detail).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        Text(item.strategy.detail).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                         Divider()
                         VStack(alignment: .leading, spacing: 4) {
@@ -234,7 +234,7 @@ struct SellPlanView: View {
                                 // Eine geschätzte Zahl steht nie in Akzentfarbe (Leitfaden Stufe B, Messlatte Nr. 38).
                                 .foregroundStyle(.primary)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text(T("plan.listFor.origin")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            Text(T("plan.listFor.origin")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         .accessibilityElement(children: .combine)
@@ -287,7 +287,7 @@ struct SellPlanView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             referenceCard(T("plan.ref.share", platform.name), action: T("plan.ref.share.go"))
-            Text(T("plan.listing.photos")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+            Text(T("plan.listing.photos")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -308,15 +308,15 @@ struct SellPlanView: View {
                         .font(theme.font(.body, weight: .semibold))
                     if days > expected, showPrice, let lower {
                         Text(T("plan.waiting.slow", Money.format(lower, currency: estimate.currency)))
-                            .font(theme.font(.body)).foregroundStyle(.secondary)
+                            .font(theme.font(.body)).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                     } else if days > expected {
                         Text(T("plan.waiting.slow.noDrop"))
-                            .font(theme.font(.body)).foregroundStyle(.secondary)
+                            .font(theme.font(.body)).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         Text(T("plan.waiting.normal", expected))
-                            .font(theme.font(.body)).foregroundStyle(.secondary)
+                            .font(theme.font(.body)).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     // W-A2: Einstellpreis und Spielraum zum Handeln nur aus dem eigenen Preis. Ohne eigenen Preis steht
@@ -361,7 +361,7 @@ struct SellPlanView: View {
         return Card(padding: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text(label).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    Text(label).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     Spacer()
                     if let message {
                         Button {
@@ -380,7 +380,7 @@ struct SellPlanView: View {
                 if !dropApplied {
                     Stepper(value: Binding(get: { dropPrice ?? start }, set: { dropPrice = min(max($0, 1), upper) }), in: 1...upper, step: 1) {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(T("plan.drop.newPrice")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            Text(T("plan.drop.newPrice")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             Text(dropPrice.map { Money.format($0, currency: currency) } ?? T("plan.drop.suggestion", Money.format(start, currency: currency)))
                                 .font(theme.font(.body, weight: .semibold)).monospacedDigit()
                                 .foregroundStyle(dropPrice == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
@@ -406,7 +406,7 @@ struct SellPlanView: View {
                         }
                     }
                 } else {
-                    Text(T("plan.drop.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    Text(T("plan.drop.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                     TextButton(T("plan.drop.take", Money.format(start, currency: currency))) {
                         Haptics.tick()
@@ -437,9 +437,9 @@ struct SellPlanView: View {
                         .textRole(.figure)
                         .monospacedDigit()
                     Text(Selling.symbol(for: item.analysis?.price.normalized.currency ?? "EUR"))
-                        .textRole(.body).foregroundStyle(.secondary)
+                        .textRole(.body).foregroundStyle(Color.quietText)
                 }
-                Text(T("sold.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(T("sold.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 Button(T("sold.confirm")) { markSold() }
@@ -517,7 +517,7 @@ struct SellPlanView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 let estimate = Selling.estimate(for: analysis, marketplace: item.marketplace)
                 if item.soldPrice >= estimate.typical {
-                    InfoPill(T("done.aboveEstimate"), systemImage: "arrow.up.right", tint: .green)
+                    InfoPill(T("done.aboveEstimate"), systemImage: "arrow.up.right", tint: .goodText)
                 }
             }
         }
@@ -551,7 +551,7 @@ struct ItemThumb: View {
     var body: some View {
         Group {
             if let data, let image = UIImage(data: data) {
-                Image(uiImage: image).resizable().scaledToFill()
+                Image(uiImage: image).resizable().scaledToFill().accessibilityHidden(true)
             } else {
                 ZStack {
                     theme.accent.opacity(0.1)

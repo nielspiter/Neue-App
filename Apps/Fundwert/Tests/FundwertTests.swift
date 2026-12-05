@@ -405,4 +405,76 @@ final class FundwertTests: XCTestCase {
         sold.decision = .sold
         XCTAssertEqual(Valuation.openChecks([open, done, sold]).map(\.id), [open.id])
     }
+
+    // MARK: Konkurrenz-Abgleich 4.12. (Regale, Suche, Tabelle, Bericht)
+
+    func testShelvesAndSearchFilter() throws {
+        let vase = try makeFind()
+        vase.shelf = "Vitrine"
+        vase.notes = "Von Oma"
+        let other = try makeFind()
+        other.title = "Teller"
+        XCTAssertEqual(Valuation.shelves(of: [vase, other]), ["Vitrine"])
+        XCTAssertEqual(Valuation.filtered([vase, other], shelf: "Vitrine", search: "").map(\.id), [vase.id])
+        XCTAssertEqual(Valuation.filtered([vase, other], shelf: "", search: "oma").map(\.id), [vase.id])
+        XCTAssertEqual(Valuation.filtered([vase, other], shelf: "", search: "").count, 2)
+        let file = try Backup.decode(try Backup.encode([vase]))
+        XCTAssertEqual(file.finds.first?.shelf, "Vitrine")
+    }
+
+    /// Tabelle und Bericht übernehmen die Herkunft des Werts; ein offenes Stück bekommt keine Spanne (Nr. 37/38).
+    func testCSVAndValueLineKeepUncertainty() throws {
+        let estimated = try makeFind()
+        var open = try demo()
+        open.identification = Identification(confidence: "low", reason: "")
+        let undetermined = try makeFind(open)
+        let checked = try makeFind()
+        checked.checkedValue = 90
+        XCTAssertEqual(Valuation.valueLine(for: estimated), T("inventory.estimated", Money.range(estimated.analysis!.value.normalized)))
+        XCTAssertEqual(Valuation.valueLine(for: undetermined), T("inventory.undetermined"))
+        XCTAssertEqual(Valuation.valueLine(for: checked), T("detail.checked", Money.format(90, currency: "EUR")))
+        let csv = Valuation.csv(of: [estimated, undetermined, checked]).components(separatedBy: "\n")
+        XCTAssertEqual(csv.count, 4)
+        XCTAssertTrue(csv[1].contains("\"150\";\"400\""))
+        XCTAssertTrue(csv[2].contains("\"\";\"\""), "offenes Stück ohne Spanne")
+        XCTAssertTrue(csv[2].contains(T("export.source.undetermined")))
+        XCTAssertTrue(csv[3].contains("\"90\""))
+    }
+
+    func testPDFReportsAreWritten() throws {
+        let find = try makeFind()
+        let piece = try XCTUnwrap(PDFReport.piece(find))
+        XCTAssertGreaterThan((try? Data(contentsOf: piece))?.count ?? 0, 500)
+        let all = try XCTUnwrap(PDFReport.collection([find, try makeFind()]))
+        XCTAssertGreaterThan((try? Data(contentsOf: all))?.count ?? 0, 500)
+    }
+
+    func testEveryGuideHasFourSections() {
+        for guide in AntiqueGuide.all {
+            XCTAssertNotEqual(guide.title, "guide.\(guide.id).title")
+            for section in guide.sections {
+                XCTAssertFalse(section.heading.hasPrefix("guide."))
+                XCTAssertFalse(section.body.hasPrefix("guide."))
+                XCTAssertFalse(section.body.contains("!"))
+            }
+        }
+    }
+
+    /// Faire Grenze im Abo: Tag und Monat zählen getrennt, ein neuer Tag beginnt bei null.
+    func testFairUseCountsDayAndMonth() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "fundwert.fair.test"))
+        defaults.removePersistentDomain(forName: "fundwert.fair.test")
+        let calendar = Calendar.current
+        let day1 = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 3, hour: 10)))
+        let day2 = try XCTUnwrap(calendar.date(byAdding: .day, value: 1, to: day1))
+        XCTAssertEqual(FairUse.limit(now: day1, defaults: defaults), .none)
+        for _ in 0..<FairUse.dailyCap { FairUse.record(now: day1, defaults: defaults) }
+        XCTAssertEqual(FairUse.limit(now: day1, defaults: defaults), .day)
+        XCTAssertEqual(FairUse.used(now: day2, defaults: defaults).day, 0)
+        XCTAssertEqual(FairUse.used(now: day2, defaults: defaults).month, FairUse.dailyCap)
+        XCTAssertEqual(FairUse.limit(now: day2, defaults: defaults), .none)
+        // Auch ein Vielnutzer im Jahresabo macht kein Minus: höchstens 100 im Monat.
+        XCTAssertLessThanOrEqual(FairUse.monthlyCap, 100)
+        defaults.removePersistentDomain(forName: "fundwert.fair.test")
+    }
 }

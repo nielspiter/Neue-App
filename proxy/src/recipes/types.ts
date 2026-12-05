@@ -1,3 +1,5 @@
+import type { Thinking } from "../providers/types.ts";
+
 /** Wer wertet aus? Anbieter ("openai", "anthropic", "google") und Modell. */
 export interface ModelTarget {
   provider: string;
@@ -27,6 +29,12 @@ export interface AnalysisRecipe {
     wanted(first: unknown, context: Record<string, string>): boolean;
     choose?(first: unknown, second: unknown, context: Record<string, string>): unknown;
   };
+  /**
+   * Denk-Grenze je Modell, z. B. `(t) => t.provider === "google" ? { level: "low" } : undefined`, damit ein Denk-Modell
+   * nicht tausende Token je Foto verbraucht. Ohne Angabe: Standard des Anbieters (wie bisher).
+   * Die Einstellung `THINKING` im Proxy geht vor (für Messungen ohne neue Fassung).
+   */
+  thinking?(target: ModelTarget): Thinking | undefined;
   /** Fassung des Rezepts; bei jeder inhaltlichen Änderung hochzählen. Wird mit dem Ergebnis gemeldet. */
   version?: string;
   /**

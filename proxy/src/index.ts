@@ -7,7 +7,7 @@ import { recipes } from "./recipes/registry.generated.ts";
 import { OpenAIProvider } from "./providers/openai.ts";
 import { AnthropicProvider } from "./providers/anthropic.ts";
 import { GoogleProvider } from "./providers/google.ts";
-import { ProviderError, type VisionProvider } from "./providers/types.ts";
+import { ProviderError, type Thinking, type VisionProvider } from "./providers/types.ts";
 import type { ModelTarget } from "./recipes/types.ts";
 
 export interface Env {
@@ -30,6 +30,11 @@ export interface Env {
   MODELS?: string;
   /** Zweites Modell je Rezept für die zweite Meinung, als JSON wie `MODELS`. Leer = keine zweite Meinung. */
   SECOND_OPINION?: string;
+  /**
+   * Denk-Grenze je Rezept, als JSON: {"gainplate":"low"} (Stufe minimal/low/medium/high) oder {"gainplate":1024}
+   * (Token). Geht vor die Angabe im Rezept. Leer = wie im Rezept, sonst Standard des Anbieters.
+   */
+  THINKING?: string;
   /** Stärkeres Modell für Rezepte mit `model: "strong"`. Leer = diese Rezepte nutzen das Standard-Modell. */
   /** Bildgenauigkeit für alle Rezepte erzwingen ("high" oder "auto"), z. B. für Vergleichsmessungen. Leer = wie im Rezept. */
   DETAIL?: string;
@@ -116,6 +121,14 @@ function settingFor(raw: string | undefined, app: string): unknown {
     // Kaputte Einstellung: lieber mit dem Standard weiterarbeiten als gar nicht.
     return undefined;
   }
+}
+
+/** Denk-Grenze aus der Einstellung `THINKING` für dieses Rezept; Unbrauchbares wird ignoriert. */
+export function thinkingFor(env: Env, app: string): Thinking | undefined {
+  const value = settingFor(env.THINKING, app);
+  if (value === "minimal" || value === "low" || value === "medium" || value === "high") return { level: value };
+  if (typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 32768) return { budget: value };
+  return undefined;
 }
 
 /** Standard-Weg für ein Rezept: Standard-Anbieter, für `model: "strong"` das stärkere Modell (falls eingetragen). */
@@ -287,6 +300,7 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
       detail: env.DETAIL === "high" || env.DETAIL === "auto" ? env.DETAIL : recipe.detail === "high" ? "high" : "auto",
       // Ohne Zufall: dasselbe Foto soll dasselbe Ergebnis geben. Abschaltbar je Rezept oder mit RANDOMNESS = "on".
       deterministic: env.RANDOMNESS === "on" ? false : recipe.deterministic !== false,
+      thinking: thinkingFor(env, body.app) ?? recipe.thinking?.(to),
     });
     let result: unknown;
     try {

@@ -1,5 +1,8 @@
 # Neue App auf dem Kern hinzufügen
 
+Zuerst lesen: `docs/ERSTER_TAG.md` und `docs/BAUHANDBUCH.md`. Beide liegen auf dem Zweig `claude/project-thread-cznay1`
+(nur lesen: `git show origin/claude/project-thread-cznay1:docs/ERSTER_TAG.md`); bei Widerspruch gilt das Handbuch.
+
 Jede App besteht aus einem **Rezept** (Name, Aussehen, Aufbau, Fragebogen, Bezahlseite, KI-Anleitung) und
 **eigenen Ansichten** für Ergebnis, Start, Verlauf und Fortschritt. Alles andere kommt aus dem Kern
 `Packages/PhotoCore`. Vorlagen: `Apps/Restlos` (klein), `Apps/GainPlate` (umfangreich),
@@ -7,21 +10,24 @@ Jede App besteht aus einem **Rezept** (Name, Aussehen, Aufbau, Fragebogen, Bezah
 
 ## Für parallele Arbeit (mehrere Apps gleichzeitig)
 
-- **Basis:** Zweig `claude/project-thread-t4magn`. Den eigenen Arbeitszweig davon ableiten
-  (`git fetch origin claude/project-thread-t4magn && git merge FETCH_HEAD` bzw. davon starten).
+- **Basis:** Sammelzweig `claude/project-thread-hebc7k` (Stand 4.12.2026, `docs/UEBERGABE.md` Abschnitt 0). Den eigenen
+  Arbeitszweig davon starten und vor jedem Bau-Lauf einmischen
+  (`git fetch origin claude/project-thread-hebc7k && git merge --no-edit FETCH_HEAD`), nie zurücksetzen. Die Regelwerke
+  liegen auf `claude/project-thread-cznay1` und werden nur gelesen, nicht eingemischt.
 - **Nur eigene Dateien anlegen**, damit sich die Arbeiten nicht in die Quere kommen:
   `Apps/<Name>/…`, `proxy/src/recipes/<id>.ts`, `docs/<name>/…`. Es muss keine gemeinsame Datei geändert werden:
   CI, Bildschirmfotos, Übersetzungs-Prüfung und Proxy finden neue Apps von selbst.
-- **Kern nicht ändern.** Fehlt etwas im Kern: in der eigenen App lösen und in `Apps/<Name>/APP.md` unter
-  "Wünsche an den Kern" notieren. Nur echte Fehler im Kern beheben, dann klein, ohne Umbenennungen, und im
-  Abschlussbericht nennen.
+- **Kern nicht ändern, ohne Ausnahme.** Fehlt etwas im Kern oder ist dort ein Fehler: in der eigenen App lösen und in
+  `Apps/<Name>/APP.md` unter "Wünsche an den Kern" notieren. Der Kern-Strang spielt die Wünsche gesammelt ein
+  (Handbuch Schritt 5). Neue Bausteine für Apps der Art N meldet der App-Strang vorher beim Kern-Strang an (Schritt 5a).
 - **Aufbau-Variante:** die eigene Zeile aus `docs/VARIANTEN.md` nehmen.
 - Die CI baut auf App-Zweigen und dem Sammelzweig nur die Apps, deren Ordner sich geändert hat (alle bei
   Änderungen an `Packages/`, `scripts/` oder den Abläufen und auf dem Basis-Zweig), siehe `scripts/changed_apps.sh`.
   Das hält die Mac-Bauserver frei, wenn viele Apps gleichzeitig entstehen.
 - Es gibt keinen Mac in der Arbeitsumgebung. Swift wird nur in der CI gebaut: nach jedem Hochladen den
   Lauf "CI" prüfen und Fehler beheben. Der Lauf "Bildschirmfotos" legt Bilder nach `docs/screenshots/`
-  (vor jedem Hochladen `git pull --rebase`, weil der Lauf selbst etwas einträgt).
+  (vor jedem Hochladen `git fetch` und `git merge --no-edit` des eigenen Zweigs, weil der Lauf selbst etwas einträgt;
+  kein `git pull --rebase`, das hat Konflikte gemacht, `docs/ERFAHRUNG.md` G3).
 
 ## Checkliste
 
@@ -33,9 +39,12 @@ Jede App besteht aus einem **Rezept** (Name, Aussehen, Aufbau, Fragebogen, Bezah
    `recipes/shared/price.ts` verwenden. `cd proxy && npm test` muss grün sein (trägt das Rezept automatisch ein).
    Im Kontext kommt `region` (Land, z. B. "DE") automatisch mit.
 3. **App-Ordner kopieren:** `cp -R Apps/Restlos Apps/<Name>`, dann:
+   - Achtung: Die Vorlage Restlos auf dem Sammelzweig nutzt noch `theme.font(...)` und kein `.premium`. Nach dem
+     Kopieren umstellen: `theme.system = .premium` und überall `.textRole(...)` statt `theme.font(...)`
+     (Handbuch Schritt 6), sonst fällt die Design-Abnahme durch.
    - `project.yml`: Name, `PRODUCT_BUNDLE_IDENTIFIER` (`com.nielspiter.<name>`), Kamera-Text.
    - `Sources/Recipe.swift`: `appID` (= Proxy-ID), `Theme` mit `LayoutVariants` (Zeile aus `docs/VARIANTEN.md`),
-     `AppConfig` (Name, Abo-IDs `<name>.premium.yearly/monthly/weekly`, Datenschutz-Links, Mindestalter,
+     `AppConfig` (Name, Abo-IDs `<name>.premium.yearly/monthly`, kein Wochenabo (Messlatte Nr. 23), Datenschutz-Links, Mindestalter,
      Gesundheits-Hinweise), Fragebogen, Bezahlseite, Abzeichen, Analyse-Texte, Zusatzfotos.
    - `Sources/Models.swift`: `Codable`-Typ passend zum Proxy-Schema (snake_case über `CodingKeys`), SwiftData-Modelle.
    - `Sources/Views/*`: eigene Ergebnis-Ansicht und Bereiche.
@@ -50,10 +59,13 @@ Jede App besteht aus einem **Rezept** (Name, Aussehen, Aufbau, Fragebogen, Bezah
    - `APP.md`: Steckbrief (siehe unten).
 4. **Datenschutzseiten:** `docs/<name>/privacy.html` und `support.html` (Vorlage kopieren).
 5. **Prüfen:** `python3 scripts/check_strings.py` und `cd proxy && npm run typecheck && npm test`.
-   Hochladen: Die CI baut und testet jede App unter `Apps/` automatisch.
+   Hochladen: Die CI baut und testet jede App unter `Apps/` automatisch. Vorher die Fallen bei Mac-Läufen beachten
+   (`docs/ERSTER_TAG.md` Nr. 7, Handbuch Schritt 5): Bild-Auswahl nach Bild-Namen (`[fotos:6-,9-]`), nie von Hand
+   bauen, kein Push während eines Baus, Text-Stände mit `[skip ci]`, nichts unter `scripts/` ändern.
 6. **Niels' Teil** steht in `docs/EINRICHTUNG.md` (für jede App gleich: App-ID, App in App Store Connect,
-   drei Abos). Die konkreten Namen und Kennungen der App stehen in ihrer `APP.md`.
-7. **TestFlight:** Workflow „TestFlight“ mit dem Ordnernamen starten.
+   zwei Abos: Jahr und Monat, kein Wochenabo). Die konkreten Namen und Kennungen der App stehen in ihrer `APP.md`.
+7. **TestFlight:** Workflow „TestFlight“ mit dem Ordnernamen starten. Das macht der Strang von selbst, höchstens
+   einmal am Tag je App (Inhaber, 2.12.2026). Einreichen bei Apple nur mit dem Ja des Inhabers (Handbuch Schritt 11).
 
 ## Bausteine des Kerns
 
@@ -102,7 +114,7 @@ TabShell(tabs: [...], selection: $tab, scanLabel: T("scan.title"), onScan: { sho
 
 ## Steckbrief `Apps/<Name>/APP.md`
 
-Kurz und für Niels verständlich: Name und Zweck in einem Satz, Zielgruppe, Bundle-ID, Proxy-ID, die drei
+Kurz und für Niels verständlich: Name und Zweck in einem Satz, Zielgruppe, Bundle-ID, Proxy-ID, die zwei
 Abo-Kennungen mit Preisvorschlag und Gratis-Test, gewählte Aufbau-Variante, Besonderheiten (Alter,
 Hinweise), offene Punkte, "Wünsche an den Kern".
 
@@ -115,7 +127,7 @@ Hinweise), offene Punkte, "Wünsche an den Kern".
 - Schätzungen als Schätzungen kennzeichnen (Preise, Kalorien, Kosten, Gesundheit). Nie etwas garantieren.
 - Gesundheit: Mindestalter, „keine medizinische Beratung“, Hilfe-Adressen (`showsEatingDisorderHelp`).
 - Texte immer in Deutsch und Englisch. Ganze Sätze, einfache Wörter.
-- Bedienhilfen: Beschriftungen für Symbole-Knöpfe, Schriftgrößen des Systems (`theme.font(...)`), heller und dunkler Modus.
+- Bedienhilfen: Beschriftungen für Symbole-Knöpfe, Schriftgrößen des Systems über `.textRole(...)` mit `theme.system = .premium` (nicht `theme.font(...)`, Handbuch Schritt 6), heller und dunkler Modus.
 
 ## Kern-Runde 1 zur Messlatte (28.11.2026): was der Kern jetzt selbst macht
 
@@ -125,6 +137,7 @@ Diese Punkte gelten ohne Änderung an der App für alle Apps:
   beim Namen nennt (`AppConfig.aiService`, Standard OpenAI; muss zu `PROVIDER` im Proxy passen). Zurücknehmen im Profil.
   Extra-Satz für heikle Fotos: `ScanFlowConfig(consentNote:)`. Bildschirmfoto: `-shotScan YES -shotConsent YES`.
   Fehlerseite fotografieren: `-shotScan YES -shotError YES` (Dienst-Fehler) oder `-shotScan YES -shotOffline YES` (ohne Netz).
+  Kamera verweigert fotografieren: `-shotCamera denied` (ohne `-shotScan`; braucht Zugang zur Kamera wie die übrigen Kamera-Fotos der App, sonst erscheint die Bezahlseite).
 - **Bezahlen (A1 bis A4, A6):** in der Regel mindestens eine Gratis-Auswertung (`freeScans: 0` nur nach Entscheidung des Inhabers je App, z. B. GainPlate: Auswertungen nur im Gratis-Test oder mit Premium; Fragebogen, Kamera und Einstellungen zeigen dann keinen Gratis-Zähler, der Foto-Knopf führt zur Bezahlseite); bei `.planThenPaywall` kommt die Bezahlseite
   einmal nach dem ersten Ergebnis, kein zweites Angebot. Preis auf dem Kauf-Knopf, Abbuchungstag als Datum,
   Jahresabo vorausgewählt. Preis-Hinweis schon auf der letzten Fragebogen-Seite. Kündigen im Profil erklärt.

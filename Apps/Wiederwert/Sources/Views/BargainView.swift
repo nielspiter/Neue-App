@@ -14,7 +14,7 @@ struct BargainView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 12) {
                         Image(systemName: "magnifyingglass.circle.fill")
-                            .font(.system(size: 40)).foregroundStyle(.secondary)
+                            .font(.system(size: 40)).foregroundStyle(Color.quietText)
                         Text(T("bargain.hero.body")).font(theme.font(.body))
                             .fixedSize(horizontal: false, vertical: true)
                         // Leitfaden Fragen 2 und 14: Die eine Akzent-Taste dieser Ansicht ist die Kamera in der Menüleiste.
@@ -31,7 +31,7 @@ struct BargainView: View {
                     if history.isEmpty {
                         Card(padding: 16) {
                             VStack(alignment: .leading, spacing: 12) {
-                                Text(T("bargain.how")).font(theme.font(.body, weight: .semibold)).foregroundStyle(.secondary)
+                                Text(T("bargain.how")).font(theme.font(.body, weight: .semibold)).foregroundStyle(Color.quietText)
                                 ForEach(1...3, id: \.self) { step in
                                     HStack(alignment: .top, spacing: 12) {
                                         Text("\(step)")
@@ -46,7 +46,7 @@ struct BargainView: View {
                         }
                     }
                     if !history.isEmpty {
-                        Text(T("bargain.history")).font(theme.font(.body, weight: .semibold)).foregroundStyle(.secondary)
+                        Text(T("bargain.history")).font(theme.font(.body, weight: .semibold)).foregroundStyle(Color.quietText)
                         ForEach(history) { check in
                             // Zwei feste Zeilen je Eintrag (Astra 4, Nr. 7): oben Teil und verlangter Preis, darunter der Abstand
                             // zum eigenen Vergleich oder „Kein Vergleich hinterlegt“. Ein Verhandlungsvorschlag steht nur im Detail.
@@ -70,7 +70,7 @@ struct BargainView: View {
                                                 .fixedSize(horizontal: false, vertical: true)
                                             Spacer(minLength: 8)
                                             Text(check.date.formatted(.dateTime.day().month(.abbreviated)))
-                                                .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                                                .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                                 .fixedSize(horizontal: true, vertical: false)
                                         }
                                     }
@@ -121,13 +121,13 @@ struct BargainCheckDetail: View {
                         if let comparison = check.comparison, comparison > 0 {
                             row(T("bargain.compare.own"), Money.format(comparison, currency: check.estimate.currency))
                         } else {
-                            Text(T("bargain.history.noCompare")).font(theme.font(.body)).foregroundStyle(.secondary)
+                            Text(T("bargain.history.noCompare")).font(theme.font(.body)).foregroundStyle(Color.quietText)
                         }
                     }
                 }
                 BargainCard(asking: check.asking, comparison: check.comparison, currency: check.estimate.currency)
                 Text(check.date.formatted(date: .long, time: .omitted))
-                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 24)
@@ -174,13 +174,14 @@ struct BargainResultView: View {
                         Image(uiImage: image).resizable().scaledToFill()
                             .frame(width: 88, height: 88 * ItemPhoto.aspect)
                             .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+                            .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 8) {
                             Text(Selling.safeTitle(analysis)).font(theme.font(.body, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
-                            Text(analysis.condition.title).font(theme.font(.body)).foregroundStyle(.secondary)
+                            Text(analysis.condition.title).font(theme.font(.body)).foregroundStyle(Color.quietText)
                             // Grobe Orientierung nur klein und nur mit eingeschaltetem Schalter (Astra 4, Nr. 7): sie ist kein Vergleich.
                             if showPrice {
                                 Text(T("bargain.value", EstimateRange.text(low: estimate.low, high: estimate.high, format: { Money.format($0, currency: estimate.currency) })))
-                                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                                    .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
@@ -190,20 +191,20 @@ struct BargainResultView: View {
                     }
                     Card(padding: 16) {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(T("bargain.asking")).font(theme.font(.body, weight: .semibold)).foregroundStyle(.secondary)
+                            Text(T("bargain.asking")).font(theme.font(.body, weight: .semibold)).foregroundStyle(Color.quietText)
                             HStack {
                                 TextField(T("bargain.asking.placeholder"), text: $askingText)
                                     .keyboardType(.decimalPad)
                                     .textRole(.figure)
                                     .focused($focused)
-                                Text(Locale.current.currencySymbol ?? "€").font(.body).foregroundStyle(.secondary)
+                                Text(Locale.current.currencySymbol ?? "€").font(.body).foregroundStyle(Color.quietText)
                             }
                         }
                     }
                     // Vergleichspreis: verkaufte Artikel ansehen und eintragen. Erst damit gibt es ein Urteil.
                     Card(padding: 16) {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(T("bargain.compare")).font(theme.font(.body, weight: .semibold)).foregroundStyle(.secondary)
+                            Text(T("bargain.compare")).font(theme.font(.body, weight: .semibold)).foregroundStyle(Color.quietText)
                             if let url = Marketplaces.ebay.searchURL(for: Selling.soldSearchQuery(analysis)) {
                                 Link(destination: url) {
                                     Label(T("result.soldProof"), systemImage: "checkmark.seal")
@@ -217,9 +218,9 @@ struct BargainResultView: View {
                                     .keyboardType(.decimalPad)
                                     .textRole(.figure)
                                     .focused($focused)
-                                Text(Locale.current.currencySymbol ?? "€").font(.body).foregroundStyle(.secondary)
+                                Text(Locale.current.currencySymbol ?? "€").font(.body).foregroundStyle(Color.quietText)
                             }
-                            Text(T("bargain.compare.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            Text(T("bargain.compare.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -257,7 +258,7 @@ struct BargainResultView: View {
                         }
                     }
                     if isDemo { DemoPill() }
-                    Text(T("bargain.disclaimer")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    Text(T("bargain.disclaimer")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, 16)
@@ -325,10 +326,10 @@ struct BargainCard: View {
 
     static func tint(_ verdict: BargainVerdict, accent: Color) -> Color {
         switch verdict {
-        case .great: return .green
+        case .great: return .goodText
         case .fair: return accent
         case .pricey: return .openText
-        case .tooHigh: return .red
+        case .tooHigh: return .badText
         }
     }
 
@@ -349,7 +350,7 @@ struct BargainCard: View {
                     if let margin = Selling.resaleMargin(asking: asking, comparison: comparison) {
                         row(T("bargain.margin"), (margin >= 0 ? "+" : "−") + Money.format(abs(margin), currency: currency))
                         Text(T("bargain.margin.explain", Money.format(comparison, currency: currency), Money.format(asking, currency: currency)))
-                            .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -363,13 +364,13 @@ struct BargainCard: View {
                     // Kein „Vorschlag“ und keine Zahl, die wie ein Urteil wirkt: die Rechnung steht nur aufgeklappt da.
                     DisclosureGroup(isExpanded: $showExample) {
                         Text(T("bargain.example.calc", Money.format(asking, currency: currency), Money.format(offer, currency: currency)))
-                            .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.top, 8)
                     } label: {
                         Text(T("bargain.example")).font(theme.font(.body))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
                     }

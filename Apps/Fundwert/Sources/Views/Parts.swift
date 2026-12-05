@@ -14,11 +14,10 @@ struct FindThumb: View {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
                 ZStack {
-                    LinearGradient(colors: [AppRecipe.brass.opacity(0.35), theme.accent.opacity(0.25)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing)
+                    Color.secondary.opacity(0.12)
                     Image(systemName: symbol)
                         .font(.system(size: size * 0.4, weight: .semibold))
-                        .foregroundStyle(theme.accent)
+                        .foregroundStyle(.secondary)
                 }
             }
         }
@@ -232,11 +231,11 @@ struct CatalogHeading: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Text(title.uppercased())
-                .font(theme.font(.caption, weight: .bold))
-                .tracking(1.6)
-                .foregroundStyle(AppRecipe.brass)
-            Rectangle().fill(AppRecipe.brass.opacity(0.4)).frame(height: 1)
+            // Ruhige Abschnittsüberschrift: keine Großbuchstaben als Schmuck (Leitfaden, Verbotsliste).
+            Text(title)
+                .font(theme.font(.subheadline, weight: .semibold))
+                .foregroundStyle(.secondary)
+            Rectangle().fill(Color.secondary.opacity(0.25)).frame(height: 1)
         }
         .padding(.top, 6)
         .accessibilityAddTraits(.isHeader)
@@ -392,8 +391,8 @@ struct RecommendationCard: View {
                 .frame(width: 42, height: 42)
                 .background(theme.accent, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {
-                Text(T("rec.heading").uppercased())
-                    .font(theme.font(.caption, weight: .bold)).tracking(1.2).foregroundStyle(AppRecipe.brass)
+                Text(T("rec.heading"))
+                    .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
                 Text(recommendation.title)
                     .font(theme.heading(.headline))
                     .fixedSize(horizontal: false, vertical: true)

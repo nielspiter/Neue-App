@@ -42,6 +42,8 @@ public final class CoreServices {
         if UserDefaults.standard.bool(forKey: "showPaywall") { isPaywallPresented = true }
         // `-shotScan YES` öffnet sofort den Analyse-Ablauf und zeigt ein Beispiel-Ergebnis.
         if UserDefaults.standard.bool(forKey: "shotScan") { wantsImmediateScan = true }
+        // `-shotCamera denied` öffnet die Kamera sofort, mit verweigerter Erlaubnis (nur Bildschirmfotos).
+        if UserDefaults.standard.string(forKey: "shotCamera") == "denied" { wantsImmediateScan = true }
     }
 
     /// Von der App aufrufen, wenn dem Nutzer etwas gelungen ist (Ziel erreicht, Artikel verkauft ...).

@@ -33,7 +33,7 @@
 "error.notConfigured" = "Analysis is not set up yet.";
 "error.offline" = "No internet connection. Check Wi-Fi or mobile data and try again.";
 "error.rateLimited" = "Lots of requests right now. Wait a minute and try again.";
-"error.server" = "The analysis didn't work. It's not your fault, please try again in a moment.";
+"error.server" = "The service is having trouble right now. It's not your fault, please try again in a moment.";
 "error.unreadable" = "The result couldn't be read. Try again or take a new photo.";
 "failure.title" = "That didn't work";
 "failure.notCounted" = "This attempt doesn't count as an analysis.";
@@ -187,7 +187,7 @@
 "capture.switch" = "Switch camera";
 "paywall.fine.sample" = "Sample prices, for screenshots only.";
 "settings.freeLeft.card" = "of %d free analyses left";
-"settings.getPremium.card" = "Analyse without limits";
+"settings.getPremium.card" = "More analyses with Premium";
 "settings.getPremium.banner" = "Unlock everything";
 "settings.freeLeft.banner" = "%d free analyses left";
 "error.paused" = "Analysis is paused for a short while because we are improving something. Please try again later. This attempt does not count.";
@@ -278,3 +278,13 @@
 "onboarding.price.nofree.trial" = "Analyses are part of Premium: %3$d days free, then %1$@ per %2$@, cancel anytime. Nothing is charged before that.";
 "onboarding.price.nofree.unknown" = "Analyses are part of Premium. You will see the price before anything is charged.";
 "settings.noFree" = "Analyses are part of Premium";
+"report.page" = "Page %1$d of %2$d";
+"report.changelog" = "Change log";
+"report.changelog.empty" = "No corrections.";
+"report.col.number" = "No.";
+"report.col.time" = "Time";
+"report.col.corrects" = "Corrects no.";
+"report.col.reason" = "Reason";
+"report.chain.ok" = "Checksum chain verified: unchanged. Head checksum %@";
+"report.chain.broken" = "Checksum chain verified: changed or damaged from line %d.";
+"due.many" = "%d deadlines";
