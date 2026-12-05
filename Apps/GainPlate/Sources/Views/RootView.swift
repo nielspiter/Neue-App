@@ -66,7 +66,7 @@ struct RootView: View {
                     DiaryView(onScan: { openScan() })
                 },
                 ShellTab(id: "progress", title: T("tab.progress"), systemImage: "chart.line.uptrend.xyaxis") {
-                    ProgressScreen()
+                    if NewSurface.isOn { NewProgressView() } else { ProgressScreen() }
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "scope") {
                     PlanScreen()

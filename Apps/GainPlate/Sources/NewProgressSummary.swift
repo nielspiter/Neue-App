@@ -1,0 +1,111 @@
+import Foundation
+
+/// Daten der schlanken „Fortschritt“-Seite der neuen Oberfläche (Paket P12). Ohne SwiftUI, damit ohne Bildschirm
+/// testbar. Keine eigene Rechnung: Tagesziel aus `DayTargets` (Plan), Summe aus `[Meal].totals`, Serie aus
+/// `Streaks.compute`, Vorschlag aus `WeeklyCheck.evaluate`, Schutz aus `ProtectionGate` und `Protection`.
+struct NewProgressSummary: Equatable {
+    /// Ein Punkt der Gewichtskurve.
+    struct WeightPoint: Equatable, Identifiable {
+        var date: Date
+        var kg: Double
+        var id: Date { date }
+    }
+
+    /// Ein Balken der Woche.
+    struct DayBar: Equatable, Identifiable {
+        var date: Date
+        /// Gegessene Kalorien dieses Tages (0 ohne Eintrag).
+        var eaten: Double
+        /// Tagesziel aus dem Plan (ohne Plan der feste Ersatzwert aus `DayTargets`).
+        var target: Double
+        var hasEntries: Bool
+        var isToday: Bool
+        var id: Date { date }
+    }
+
+    /// Gewichtszahlen, Kurve und Zielmonat dürfen angezeigt werden (nicht im Schutzfall, nicht zahlenarm).
+    var showsWeightNumbers: Bool
+    /// Aktuelles Gewicht: letzte Wiegung. `nil` bei ausgeblendeten Zahlen oder ohne Wiegung.
+    var currentKg: Double?
+    /// Zielgewicht aus dem Plan. `nil` ohne Plan oder wenn Zahlen ausgeblendet sind.
+    var goalKg: Double?
+    /// Voraussichtlicher Zielmonat (Monatsanfang). `nil` ohne Ziel, im Schutzfall, zahlenarm oder beim Halten.
+    var targetMonth: Date?
+    /// Wiegungen der letzten 90 Tage, älteste zuerst. Leer, wenn Zahlen ausgeblendet sind.
+    var weightPoints: [WeightPoint]
+    /// Kalorien-Zahlen und Ziel-Linie der Woche dürfen angezeigt werden.
+    var showsWeekNumbers: Bool
+    /// Sieben Tage, der letzte ist heute.
+    var week: [DayBar]
+    /// Serie (Tage in Folge). `nil`, wenn sie nicht gezeigt werden darf (Schutzfall, Pause).
+    var streak: Int?
+    /// Es gibt heute einen Vorschlag des lernenden Verbrauchs zum Übernehmen (Erhöhen oder Senken, fällig).
+    var hasSuggestion: Bool
+
+    static let chartDays = 90
+
+    /// `gate`: Zustand der Schutzprüfung. `weeklyHandled`: Zeitpunkt des zuletzt bearbeiteten Abgleichs
+    /// (`WeeklyCheck.storageKey`).
+    static func make(plan: GainPlan?, weights: [WeightEntry], meals: [Meal], gate: GateState,
+                     checkSettings: WeeklyCheckSettings = WeeklyCheckSettings(),
+                     expenditure: ExpenditureSettings = ExpenditureSettings(),
+                     weeklyHandled: Double = 0, incompleteDays: Set<String> = [],
+                     now: Date = .now, calendar: Calendar = .current) -> NewProgressSummary {
+        let weightNumbers: Bool = ProtectionGate.showsNumbers(.progressTrend, gate)
+        let sorted: [WeightEntry] = weights.filter { $0.kg > 0 }.sorted { $0.date < $1.date }
+
+        // Gewicht
+        let since: Date = calendar.date(byAdding: .day, value: -chartDays, to: now) ?? now
+        let points: [WeightPoint] = weightNumbers
+            ? sorted.filter { $0.date >= since && $0.date <= now }.map { WeightPoint(date: $0.date, kg: $0.kg) }
+            : []
+        let forecast: Bool = ProtectionGate.showsNumbers(.forecast, gate)
+        var month: Date?
+        if let plan, forecast, plan.currentPhase == .gain || plan.isLosing, plan.weeksToGoal > 0 {
+            month = calendar.date(from: calendar.dateComponents([.year, .month], from: plan.goalDate))
+        }
+
+        // Woche: sieben Tage bis heute
+        let today: Date = calendar.startOfDay(for: now)
+        let bars: [DayBar] = (0..<7).reversed().compactMap { back -> DayBar? in
+            guard let day = calendar.date(byAdding: .day, value: -back, to: today) else { return nil }
+            let dayMeals: [Meal] = meals.on(day, calendar: calendar)
+            let targets: DayTargets = DayTargets.make(plan: plan, on: day, calendar: calendar)
+            return DayBar(date: day, eaten: dayMeals.totals.kcal, target: targets.kcal,
+                          hasEntries: !dayMeals.isEmpty, isToday: back == 0)
+        }
+
+        // Serie: nie im Schutzfall und nie in der Pause (wie auf der alten Seite).
+        var streak: Int?
+        if Protection.showsStreak(plan: plan) && !gate.protection && !gate.paused {
+            streak = Streaks.compute(dates: meals.map(\.date), now: now, calendar: calendar).current
+        }
+
+        // Vorschlag: nur ohne zahlenarme Ansicht und ohne Schutzfall, nur wenn fällig und wirklich einer da ist.
+        var suggestion = false
+        if let plan, !gate.numberFree {
+            let list: [(date: Date, kg: Double)] = expenditure.weights(sorted.map { (date: $0.date, kg: $0.kg) })
+            let check: WeeklyCheck? = WeeklyCheck.evaluate(plan: plan, weights: list, mealDates: meals.map(\.date),
+                                                           incompleteDays: incompleteDays, settings: checkSettings,
+                                                           now: now, calendar: calendar)
+            let due: Bool = checkSettings.isDue(lastHandled: weeklyHandled, now: now, calendar: calendar)
+            suggestion = (check?.suggestsChange ?? false) && due
+        }
+
+        return NewProgressSummary(
+            showsWeightNumbers: weightNumbers,
+            currentKg: weightNumbers ? sorted.last?.kg : nil,
+            goalKg: weightNumbers ? plan?.targetWeight : nil,
+            targetMonth: weightNumbers ? month : nil,
+            weightPoints: points,
+            showsWeekNumbers: ProtectionGate.showsNumbers(.foodHistory, gate),
+            week: bars,
+            streak: streak,
+            hasSuggestion: suggestion)
+    }
+
+    /// Tage der Woche mit mindestens einem Eintrag.
+    var daysWithEntries: Int { week.filter(\.hasEntries).count }
+    /// Obergrenze für die Balkenachse: höchster Wert aus gegessen und Ziel.
+    var weekMax: Double { max(week.map { max($0.eaten, $0.target) }.max() ?? 0, 1) }
+}

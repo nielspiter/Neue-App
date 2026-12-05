@@ -4244,3 +4244,17 @@
 "nt8.left.build" = "kcal still open";
 "nt8.plan.source.hold" = "Mifflin-St-Jeor formula and your estimated energy use, no surplus";
 /* Paket P8 Neuaufbau Ende */
+/* Paket P12 Fortschritt Anfang */
+"np12.weight.title" = "Weight";
+"np12.weight.none" = "No weight entered yet.";
+"np12.weight.goal" = "Your goal: %@";
+"np12.weight.expected" = "Expected around %@";
+"np12.weight.chart.empty" = "With two weigh-ins your curve shows up here.";
+"np12.week.title" = "This week";
+"np12.week.sub" = "Eaten per day, dashed line is your daily target.";
+"np12.week.calm" = "The days on which you logged something.";
+"np12.streak.title" = "Streak";
+"np12.streak.none" = "Log something today and your streak begins.";
+"np12.streak.one" = "1 day in a row";
+"np12.streak.many" = "%d days in a row";
+/* Paket P12 Fortschritt Ende */

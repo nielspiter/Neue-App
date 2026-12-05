@@ -4244,3 +4244,17 @@
 "nt8.left.build" = "kcal noch offen";
 "nt8.plan.source.hold" = "Mifflin-St-Jeor-Formel und dein geschätzter Verbrauch, ohne Überschuss";
 /* Paket P8 Neuaufbau Ende */
+/* Paket P12 Fortschritt Anfang */
+"np12.weight.title" = "Gewicht";
+"np12.weight.none" = "Noch kein Gewicht eingetragen.";
+"np12.weight.goal" = "Dein Ziel: %@";
+"np12.weight.expected" = "Voraussichtlich ca. %@";
+"np12.weight.chart.empty" = "Mit zwei Wiegungen siehst du hier deine Kurve.";
+"np12.week.title" = "Diese Woche";
+"np12.week.sub" = "Gegessen pro Tag, gestrichelt dein Tagesziel.";
+"np12.week.calm" = "Die Tage, an denen du etwas eingetragen hast.";
+"np12.streak.title" = "Serie";
+"np12.streak.none" = "Trag heute etwas ein, dann beginnt deine Serie.";
+"np12.streak.one" = "1 Tag in Folge";
+"np12.streak.many" = "%d Tage in Folge";
+/* Paket P12 Fortschritt Ende */

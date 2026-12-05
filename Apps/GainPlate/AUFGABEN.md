@@ -36,7 +36,8 @@ Reihenfolge: P0–P2 zuerst (Tag 1–3), danach laufen die Pakete beider Zugäng
 - [ ] P9 (belegt Z2, ab 5.12. 7:23 Wien: Format, Skript, Suchlogik mit Tests, keine BLS-Daten) Deutsche Lebensmittel-Datenbank: BLS 4.0 (7.140 Lebensmittel, kostenlos, laut FAQ für Apps freigegeben, siehe bls-pruefung.md; Quellenangabe; Mitgabe im App-Paket per Anfrage beim MRI klären, nur mit Niels' Ja) aufbereiten, deutsche Reihenfolge der Treffer, englische Treffer raus; als Daten + Suchlogik mit Tests | Z2
 - [ ] P10 Suchen-Blatt: Suche, „Gespeichert“ (Lesezeichen), „Zuletzt“, Text beschreiben → KI; ersetzt Favoriten/Meine Gerichte/Bibliothek/Verwalten | Z2
 - [ ] P11 Strichcode-Ablauf neu (ein Weg, Ergebnis wie P3) | Z2
-- [ ] P12 (belegt Z1, 5.12. 04:00 UTC, weil Z2 erst 7:23 Wien startet) Fortschritt-Seite: Gewichtskurve mit Zieldatum, Wochen-Kalorien, Serie; Wochen-Vorschlag des lernenden Verbrauchs | Z2
+- [x] P12 (belegt Z1, 5.12. 04:00 UTC, weil Z2 erst 7:23 Wien startet) Fortschritt-Seite: Gewichtskurve mit Zieldatum, Wochen-Kalorien, Serie; Wochen-Vorschlag des lernenden Verbrauchs | Z2
+  - Stand: NewProgressView + NewProgressSummary (Gewicht mit Kurve 90 Tage und Zielmonat, Wochen-Balken gegen Tagesziel, Serie, Wochen-Vorschlag nur wenn heute einer da ist), Reiter Fortschritt in RootView nur bei neuer Oberfläche; Tests NewProgressTests; nicht kompiliert (kein Mac), CI-Lauf offen
 - [ ] P13 (belegt Z1, 5.12. 04:00 UTC) Profil schlank: Angaben, Ziele, Erinnerungen, Apple Health, Abo, Export/Sicherung, Hilfe, Rechtliches | Z2
 - [ ] P14 Training- und Gewicht-Blätter | Z2
 - [ ] P15 (erster Teil belegt Z2 ab 5.12.: PRUEFLISTE.md aus docs/durchklick-2026-12-04.md, UI-Rundgang-Gerüst) Tests: UI-Rundgang Hauptablauf in der CI, Bildschirmfotos aller neuen Seiten, Prüfliste Niels' 17 Punkte | Z2
