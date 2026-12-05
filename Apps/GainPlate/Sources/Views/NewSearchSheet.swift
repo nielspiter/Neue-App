@@ -26,6 +26,8 @@ struct NewSearchSheet: View {
     /// Reiter bei leerem Suchfeld (D25, Leitbild): Alle, Meine Mahlzeiten, Meine Lebensmittel, Gespeichert.
     @State private var tab: NewSearchTab = .all
     @State private var createFood = false
+    /// D106: Suchwort, das beim Anlegen aus einem leeren Treffer als Name übernommen wird.
+    @State private var createFoodName = ""
     @State private var createDish = false
 
     @State private var query = ""
@@ -118,7 +120,7 @@ struct NewSearchSheet: View {
                 }
                 .scrollDismissesKeyboard(.interactively)
             }
-            .navigationDestination(isPresented: $createFood) { OwnFoodEditor(food: nil) }
+            .navigationDestination(isPresented: $createFood) { OwnFoodEditor(food: nil, draft: createFoodName.isEmpty ? nil : OwnFoodDraft(name: createFoodName)) }
             .navigationDestination(isPresented: $createDish) { OwnDishEditor() }
             .navigationTitle(T("ns.search.title"))
             .navigationBarTitleDisplayMode(.inline)
@@ -249,7 +251,7 @@ struct NewSearchSheet: View {
 
     @ViewBuilder
     private var foodsContent: some View {
-        createRow("ns.search.createFood", symbol: "plus") { searchFocused = false; createFood = true }
+        createRow("ns.search.createFood", symbol: "plus") { searchFocused = false; createFoodName = ""; createFood = true }
         if ownFoods.isEmpty {
             note(T("ns.search.foods.empty"))
         } else {
@@ -406,6 +408,11 @@ struct NewSearchSheet: View {
             resultsCard
         case .empty:
             note(T("ns.search.empty", NewSearchLogic.trimmed(query)))
+            createRow("ns.search.createNamed", symbol: "plus") {
+                searchFocused = false
+                createFoodName = NewSearchLogic.trimmed(query)
+                createFood = true
+            }
         case .offline:
             note(T("ns.search.offline"))
         }
