@@ -8,6 +8,9 @@ import PhotoCore
 struct NewTodayView: View {
     /// Öffnet das Blatt „Eintragen“ (wie der Mittelknopf); für den Knopf im leeren Zustand.
     var onAdd: (() -> Void)? = nil
+    /// P4: Foto-Auswertungen im Hintergrund (Karten oben in „Heute eingetragen“) und Öffnen einer fertigen.
+    var pendingMeals: PendingMeals? = nil
+    var onOpenPending: ((PendingScan<MealAnalysis>) -> Void)? = nil
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
@@ -46,7 +49,13 @@ struct NewTodayView: View {
                     .font(.headline)
                     .foregroundColor(style.primaryText.color)
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
-                if todayMeals.isEmpty {
+                if let pendingMeals {
+                    ForEach(pendingMeals.scans) { pending in
+                        pendingCard(pending, store: pendingMeals)
+                            .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    }
+                }
+                if todayMeals.isEmpty && (pendingMeals?.scans.isEmpty ?? true) {
                     // Leerer Zustand mit einem Satz und einem Knopf (Branchenstandard).
                     VStack(alignment: .leading, spacing: style.spacing.s) {
                         Text(T("nt3.empty"))
@@ -163,6 +172,62 @@ struct NewTodayView: View {
         .buttonStyle(.plain)
         .accessibilityLabel(label)
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    // MARK: Hintergrund-Auswertung (P4)
+
+    private func pendingCard(_ pending: PendingScan<MealAnalysis>, store: PendingMeals) -> some View {
+        let card: PendingCard = PendingCard.make(pending.state)
+        return HStack(alignment: .top, spacing: style.spacing.s) {
+            if let image = pending.images.first {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 56, height: 56)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: style.spacing.xs) {
+                HStack(spacing: style.spacing.xs) {
+                    if card == .running { ProgressView().controlSize(.small) }
+                    Text(T(card.titleKey))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(style.primaryText.color)
+                }
+                switch card {
+                case .running:
+                    Text(T("ns.pending.running.d"))
+                        .font(.footnote)
+                        .foregroundColor(style.secondaryText.color)
+                case .ready:
+                    Button(T("ns.pending.open")) { onOpenPending?(pending) }
+                        .buttonStyle(SurfaceSecondaryButtonStyle())
+                case .rejected(let tip):
+                    Text(tip)
+                        .font(.footnote)
+                        .foregroundColor(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                case .failed:
+                    Button(T("ns.pending.retry")) { pending.retry() }
+                        .buttonStyle(SurfaceSecondaryButtonStyle())
+                }
+            }
+            Spacer(minLength: 0)
+            Button {
+                store.remove(pending.id)
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(style.secondaryText.color)
+                    .frame(width: 32, height: 32)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("ns.pending.remove"))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .contentShape(Rectangle())
+        .onTapGesture { if card == .ready { onOpenPending?(pending) } }
     }
 
     // MARK: Kalorien-Karte
