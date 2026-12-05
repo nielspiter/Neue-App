@@ -22,6 +22,7 @@ Reihenfolge: P0–P2 zuerst (Tag 1–3), danach laufen die Pakete beider Zugäng
 - [x] P7 (Teil 1 fertig, grün) Bezahlseite: PremiumGate entflechten (Regeln von Ansichten trennen), Gratis-Teil unverändert | Z1
   - Stand Teil 1: Regeln (PremiumRules.swift) von Ansichten (Views/PremiumViews.swift) getrennt, ohne Verhaltensänderung
 - [ ] P8 Texte für alle drei Ziele, DE/EN, „ca.“ nur einmal, Zunehm-Reste raus | Z1 (gemeinsame Texte)
+  - Prüfer-Auflage ca./Kennzeichen: Stand 5.12. – `one.today.note.ns` sagt „ungefähr“; in „Heute eingetragen“ trägt jede Foto-/Text-Schätzung ein ruhiges Symbol (sparkles, Vorlesetext „geschätzt“, `NewTodayRows.isEstimated`); Tests ergänzt. CI offen.
   - Stand: geprüft Heute, Eintragen-Blatt, Plan nach dem Fragebogen, Foto-Ergebnis; geändert nur auf der neuen Oberfläche (`NewSurfaceWording`, Schlüssel `.ns` / `nt8.*`, Tests `NewSurfaceWordingTests`): Rest-Beschriftung „noch offen“ nur beim Aufbauen, sonst „übrig“; „ca.“ höchstens einmal je Bildschirm (Heute: nur an „gegessen“, Foto-Ergebnis: nur an der großen Zahl, Kacheln ohne); Plan-Quelle ohne „Überschuss“ beim Halten/Körperumbau; „Tipp für mehr“ und „Teller aufwerten“ nur beim Aufbauen. Noch offen: Zeilen im Tagebuch/Detail der Mahlzeit und Wasser („ca. 0 ml“) nicht geprüft, Häkchen daher nicht gesetzt.
 
 ## Planänderung 4.12. 20:00 UTC (Niels): zwei Stufen
@@ -40,6 +41,7 @@ Reihenfolge: P0–P2 zuerst (Tag 1–3), danach laufen die Pakete beider Zugäng
 - [x] P12 (belegt Z1, 5.12. 04:00 UTC, weil Z2 erst 7:23 Wien startet) Fortschritt-Seite: Gewichtskurve mit Zieldatum, Wochen-Kalorien, Serie; Wochen-Vorschlag des lernenden Verbrauchs | Z2
   - Stand: NewProgressView + NewProgressSummary (Gewicht mit Kurve 90 Tage und Zielmonat, Wochen-Balken gegen Tagesziel, Serie, Wochen-Vorschlag nur wenn heute einer da ist), Reiter Fortschritt in RootView nur bei neuer Oberfläche; Tests NewProgressTests; nicht kompiliert (kein Mac), CI-Lauf offen
 - [x] P13 (belegt Z1, 5.12. 04:00 UTC) Profil schlank: Angaben, Ziele, Erinnerungen, Apple Health, Abo, Export/Sicherung, Hilfe, Rechtliches | Z2
+  - Prüfer-Auflage Angaben: Stand 5.12. – `NewPersonalDataView` (Geschlecht, Geburtsjahr ab 18, Größe), Neurechnung in `PersonalDataUpdate.apply` über `GainPlan.make` + Schutzprüfung, „Fragen neu beantworten“ mit Rückfrage, Name von dort erreichbar; Tests `PersonalDataUpdateTests`. CI offen.
   - Stand: gebaut, noch nicht von der CI geprüft (kein Mac): `NewProfileView.swift` (neun Zeilen in Karten, `NewProfileRows` ohne Oberfläche), Reiter in `RootView` bei `NewSurface.isOn`, Texte `np13.*`, Tests `NewProfileTests`. Offen: Geburtsjahr, Größe und Geschlecht haben keine bestehende Änderungsseite (Zeile „Angaben“ öffnet vorerst den Profilnamen). Abhaken nach grüner CI.
 - [x] P14 (belegt Z1, 5.12. 04:31 UTC) Training- und Gewicht-Blätter | Z2
   - Stand: gebaut, noch nicht von der CI geprüft (kein Mac): `NewQuickSheets.swift` (`NewTrainingSheet`, `NewWeightSheet`), Rechenlogik `NewQuickSheetsLogic`, Verdrahtung in `performEntryChoice` bei `NewSurface.isOn`, Texte `np14.*`, Tests `NewQuickSheetsTests`. Abhaken nach grüner CI.

@@ -140,4 +140,12 @@ final class NewSurfaceWordingTests: XCTestCase {
             XCTAssertLessThanOrEqual(count(NewSurfaceWording.planRevealKeys), 1, "\(language): Plan")
         }
     }
+
+    func testTodayNoteSaysApproximate() throws {
+        let de = try strings("de")["one.today.note.ns"] ?? ""
+        let en = try strings("en")["one.today.note.ns"] ?? ""
+        XCTAssertTrue(de.contains("ungefähr"), de)
+        XCTAssertTrue(en.contains("approximate"), en)
+        XCTAssertEqual(NewSurfaceWording.approxCount(de), 0)
+    }
 }

@@ -4239,7 +4239,7 @@
 "one.hint.small.ns" = "Estimated from the photo, not weighed. For small portions the photo often guesses too high. You can adjust foods and grams.";
 "one.text.hint.ns" = "Estimated from your description, not weighed. Can be off by about a quarter to a third. For small portions the estimate is often too high.";
 "one.text.hint.small.ns" = "Estimated from your description, not weighed. For small portions the estimate is often too high. If you know the amount, enter it by hand instead.";
-"one.today.note.ns" = "Some of today is estimated, so the numbers are rounded.";
+"one.today.note.ns" = "Today includes photo estimates. The numbers are approximate and rounded.";
 "nt8.eaten.est" = "approx. %@ kcal eaten";
 "nt8.left.build" = "kcal still open";
 "nt8.plan.source.hold" = "Mifflin-St-Jeor formula and your estimated energy use, no surplus";
@@ -4328,3 +4328,19 @@
 /* Test-Schalter nahe Fassung */
 "ns.test.switch" = "New layout (test)";
 "ns.test.switch.d" = "Test version only: switch between the previous and the new layout. Your entries stay the same.";
+
+/* Auflage Angaben und Kennzeichen */
+"pd1.sex" = "Sex";
+"pd1.birthYear" = "Year of birth";
+"pd1.height" = "Height";
+"pd1.footer" = "GainPlate uses these to work out your basal energy. Your goal, pace and target weight stay as they are. You enter your weight when you weigh in.";
+"pd1.save" = "Save";
+"pd1.saved" = "Saved. Your plan has been recalculated with the new details.";
+"pd1.underAge" = "GainPlate is for adults aged 18 and over. Please pick your correct year of birth.";
+"pd1.heightRange" = "Please enter a height between 140 and 220 cm.";
+"pd1.name" = "Name";
+"pd1.reanswer" = "Answer the questions again";
+"pd1.reanswer.confirmTitle" = "Answer the questions again?";
+"pd1.reanswer.message" = "You go through the questions once more and get a new plan. Your entries are kept.";
+"pd1.reanswer.confirm" = "Answer again";
+"pd1.estimated" = "estimated";

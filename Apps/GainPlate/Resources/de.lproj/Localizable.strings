@@ -4239,7 +4239,7 @@
 "one.hint.small.ns" = "Aus dem Foto geschätzt, nicht gewogen. Bei kleinen Portionen schätzt das Foto oft zu hoch. Lebensmittel und Gramm kannst du anpassen.";
 "one.text.hint.ns" = "Aus deiner Beschreibung geschätzt, nicht gewogen. Kann um etwa ein Viertel bis ein Drittel abweichen. Bei kleinen Portionen ist die Schätzung oft zu hoch.";
 "one.text.hint.small.ns" = "Aus deiner Beschreibung geschätzt, nicht gewogen. Bei kleinen Portionen ist die Schätzung oft zu hoch. Wenn du die Menge kennst, trag sie lieber von Hand ein.";
-"one.today.note.ns" = "Heute sind Schätzungen dabei, die Zahlen sind gerundet.";
+"one.today.note.ns" = "Heute sind Foto-Schätzungen dabei. Die Zahlen sind ungefähr und gerundet.";
 "nt8.eaten.est" = "ca. %@ kcal gegessen";
 "nt8.left.build" = "kcal noch offen";
 "nt8.plan.source.hold" = "Mifflin-St-Jeor-Formel und dein geschätzter Verbrauch, ohne Überschuss";
@@ -4328,3 +4328,19 @@
 /* Test-Schalter nahe Fassung */
 "ns.test.switch" = "Neue Oberfläche (Test)";
 "ns.test.switch.d" = "Nur in der Test-Fassung: zwischen der bisherigen und der neuen Oberfläche wechseln. Deine Einträge bleiben gleich.";
+
+/* Auflage Angaben und Kennzeichen */
+"pd1.sex" = "Geschlecht";
+"pd1.birthYear" = "Geburtsjahr";
+"pd1.height" = "Größe";
+"pd1.footer" = "Daraus rechnet GainPlate deinen Grundumsatz. Dein Ziel, dein Tempo und dein Zielgewicht bleiben. Dein Gewicht trägst du beim Wiegen ein.";
+"pd1.save" = "Speichern";
+"pd1.saved" = "Gespeichert. Dein Plan ist mit den neuen Angaben neu gerechnet.";
+"pd1.underAge" = "GainPlate ist für Erwachsene ab 18 Jahren. Bitte wähle dein richtiges Geburtsjahr.";
+"pd1.heightRange" = "Bitte gib eine Größe zwischen 140 und 220 cm an.";
+"pd1.name" = "Name";
+"pd1.reanswer" = "Fragen neu beantworten";
+"pd1.reanswer.confirmTitle" = "Fragen neu beantworten?";
+"pd1.reanswer.message" = "Du gehst die Fragen noch einmal durch und bekommst einen neuen Plan. Deine Einträge bleiben erhalten.";
+"pd1.reanswer.confirm" = "Neu beantworten";
+"pd1.estimated" = "geschätzt";
