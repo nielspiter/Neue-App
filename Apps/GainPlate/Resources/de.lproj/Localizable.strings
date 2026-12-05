@@ -4347,3 +4347,8 @@
 
 /* Neue Oberfläche: Menüleiste */
 "ns.tab.profile" = "Profil";
+
+/* Neue Oberfläche: Bild-Beispiel kleine Portion (ein Schenkel) */
+"ns.shot.small.name" = "Gegrillter Hähnchenschenkel";
+"ns.shot.small.item" = "Hähnchenschenkel mit Haut, gegrillt";
+"ns.shot.small.measure" = "1 Schenkel";

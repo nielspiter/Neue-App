@@ -16,9 +16,9 @@ enum EstimateShots {
     static var sample: MealAnalysis? {
         guard let kind else { return nil }
         if kind == "small" {
-            let one = MealItem(name: T("est6.shot.item1"), grams: 110, kcal: 255, protein: 27, carbs: 0, fat: 16,
-                               household: T("est6.shot.item1.measure"))
-            return MealAnalysis(isFood: true, mealName: T("est6.shot.name"), items: [one],
+            let one = MealItem(name: T("ns.shot.small.item"), grams: 110, kcal: 255, protein: 27, carbs: 0, fat: 16,
+                               household: T("ns.shot.small.measure"))
+            return MealAnalysis(isFood: true, mealName: T("ns.shot.small.name"), items: [one],
                                 total: Nutrients(kcal: 255, protein: 27, carbs: 0, fat: 16),
                                 confidence: "medium", gainTip: "", note: "", mixedDish: false, hiddenFat: "unlikely",
                                 confidenceReason: T("est6.shot.reason.protein"), mainUncertainty: "none",
