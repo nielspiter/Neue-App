@@ -14,6 +14,8 @@ struct NewTodayView: View {
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// D156: wächst mit der Schrift (größte Schrift).
+    @ScaledMetric(relativeTo: .title2) private var emptyIconSize: CGFloat = 44
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
     /// Gespeicherte Mahlzeiten (Lesezeichen), damit ein Foto-Gericht ohne Zutaten gemerkt werden kann (Durchklick P7).
     @Query private var favorites: [FavoriteMeal]
@@ -85,7 +87,7 @@ struct NewTodayView: View {
                             Image(systemName: "xmark")
                                 .font(.footnote.weight(.semibold))
                                 .foregroundColor(style.secondaryText.color)
-                                .frame(width: 32, height: 32)
+                                .frame(width: 44, height: 44) // D156: Tipp-Fläche mindestens 44 pt
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(T("ns.pending.remove"))
@@ -126,7 +128,7 @@ struct NewTodayView: View {
                             Image(systemName: "fork.knife")
                                 .font(.title2)
                                 .foregroundColor(style.secondaryText.color)
-                                .frame(width: 44, height: 44)
+                                .frame(width: emptyIconSize, height: emptyIconSize)
                                 .background(style.background.color, in: RoundedRectangle(cornerRadius: 10))
                                 .accessibilityHidden(true)
                             Text(T("nt3.empty"))
@@ -393,7 +395,7 @@ struct NewTodayView: View {
                 Image(systemName: "xmark")
                     .font(.footnote.weight(.semibold))
                     .foregroundColor(style.secondaryText.color)
-                    .frame(width: 32, height: 32)
+                    .frame(width: 44, height: 44) // D156: Tipp-Fläche mindestens 44 pt
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("ns.pending.remove"))

@@ -186,6 +186,8 @@ struct NewTrainingSheet: View {
 /// Paket P14: schlankes Blatt „Gewicht“ der neuen Oberfläche. Speichert über `EntryService.saveWeight`.
 /// Wird nur geöffnet, wenn `Protection.offersWeightQuickAction` das Wiegen anbietet (Filter in `NewEntryChoice.visible`).
 struct NewWeightSheet: View {
+    /// D156: wächst mit der Schrift (größte Schrift).
+    @ScaledMetric(relativeTo: .title3) private var stepSize: CGFloat = 46
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
@@ -289,7 +291,7 @@ struct NewWeightSheet: View {
         } label: {
             Image(systemName: symbol)
                 .font(.title3.weight(.bold))
-                .frame(width: 46, height: 46)
+                .frame(width: stepSize, height: stepSize)
                 .background(style.secondaryButtonFill.color, in: Circle())
                 .foregroundColor(style.secondaryButtonText.color)
         }

@@ -7,6 +7,10 @@ import PhotoCore
 /// Grundlebensmitteln und Open Food Facts. Ein Tipp öffnet die vorhandene Mengen-Auswahl, gebucht wird über
 /// `Booking.commit` (derselbe Weg wie im Strichcode-Ablauf), gerechnet und sortiert über `NewSearchLogic`.
 struct NewSearchSheet: View {
+    /// D156: wächst mit der Schrift (größte Schrift).
+    @ScaledMetric(relativeTo: .title3) private var describeIconWidth: CGFloat = 32
+    /// D156: wächst mit der Schrift (größte Schrift).
+    @ScaledMetric(relativeTo: .title3) private var bookmarkSize: CGFloat = 44
     /// Nach dem Eintragen: auch das Blatt „Eintragen“ darunter schließen.
     var onFinished: () -> Void = {}
     /// D78: Start-Reiter (Plus-Blatt „Gespeichert“).
@@ -377,7 +381,7 @@ struct NewSearchSheet: View {
                 Image(systemName: "text.bubble")
                     .font(.title3)
                     .foregroundColor(style.kcalAccent.color)
-                    .frame(width: 32)
+                    .frame(width: describeIconWidth)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: style.spacing.xs) {
                     Text(T("ns.search.describe"))
@@ -530,7 +534,7 @@ struct NewSearchSheet: View {
                     Image(systemName: isSaved ? "bookmark.fill" : "bookmark")
                         .font(.title3)
                         .foregroundColor(isSaved ? style.kcalAccent.color : style.secondaryText.color)
-                        .frame(width: 44, height: 44)
+                        .frame(width: bookmarkSize, height: bookmarkSize)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

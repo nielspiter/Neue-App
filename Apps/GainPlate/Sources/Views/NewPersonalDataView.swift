@@ -6,6 +6,8 @@ import PhotoCore
 /// Regeln wie nach dem Fragebogen neu gerechnet (`PersonalDataUpdate`). Das Gewicht steht nicht hier (Gewichts-Blatt).
 /// Dazu der Profilname und „Fragen neu beantworten“ (mit Rückfrage). Aussehen nur über `SurfaceStyle.current`.
 struct NewPersonalDataView: View {
+    /// D156: wächst mit der Schrift (größte Schrift).
+    @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 28
     @Environment(CoreServices.self) private var core
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
@@ -153,7 +155,7 @@ struct NewPersonalDataView: View {
         HStack(spacing: style.spacing.m) {
             Image(systemName: symbol)
                 .foregroundColor(style.secondaryText.color)
-                .frame(width: 28)
+                .frame(width: iconWidth)
             Text(title)
                 .font(.body.weight(.semibold))
                 .foregroundColor(style.primaryText.color)

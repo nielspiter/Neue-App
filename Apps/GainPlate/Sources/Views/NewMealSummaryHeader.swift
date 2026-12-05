@@ -52,6 +52,8 @@ struct NewMealSummaryHeader: View {
                 part(.carbs, carbs, T("macro.carbs"))
                 part(.fat, fat, T("macro.fat"))
             }
+            // D156: drei Spalten nebeneinander; über „Bedienungshilfen 2“ nicht weiter vergrößert (wie D113).
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
         .accessibilityElement(children: .combine)
     }
@@ -66,6 +68,7 @@ struct NewMealSummaryHeader: View {
             HStack(spacing: 4) {
                 Circle().fill(style.accent(for: macro).color).frame(width: 8, height: 8)
                 Text(title).font(.caption).foregroundColor(style.secondaryText.color).lineLimit(1)
+                    .minimumScaleFactor(0.7) // D156: „Kohlenhydrate“ bei großer Schrift
             }
             Text(isEstimate ? ApproxDisplay.tileGramsText(grams) : "\(grams.whole) g")
                 .font(.headline).monospacedDigit()
