@@ -62,7 +62,7 @@ struct RootView: View {
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "house") {
                     // Neue Oberfläche (P3): schlankes Heute; die alte Seite bleibt für Fassung 1 (abschalten statt löschen).
                     if NewSurface.isOn {
-                        NewTodayView()
+                        NewTodayView(onAdd: { showEntryChoice = true })
                     } else {
                         TodayView(onScan: { openScan() }, onQuickAdd: { showQuickAdd = true })
                     }
