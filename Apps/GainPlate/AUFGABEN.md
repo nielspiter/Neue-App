@@ -203,4 +203,6 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D119 Foto-Ergebnis: grauer Hilfetext unter „ca. 750 kcal“ sehr klein und blass; Lesbarkeit (Kontrast mind. 4,5:1) prüfen
 - [ ] D120 Nach 12.12.: Bezahlseite (PremiumViews) Knöpfe auf surfacePrimaryButton umstellen
 - [ ] D121 Fotolauf D114 auswerten: schwarze Hauptknöpfe überall, Foto-Ergebnis, größte Schrift
-- [ ] D122 Übrige `.foregroundStyle(.secondary)` in neuen-Oberflächen-Ansichten (Suche, Portionen, Detail) auf style.secondaryText prüfen (Kontrast)
+- [x] D122 Übrige `.foregroundStyle(.secondary)` in neuen-Oberflächen-Ansichten (Suche, Portionen, Detail) auf style.secondaryText prüfen (Kontrast) (neue Ansichten nutzen schon style; Erinnerungs-Vorschau angepasst)
+- [ ] D123 Mahlzeit-Detail (DiaryView/MealDetailView) auf neuer Oberfläche: Grautexte auf style.secondaryText (Kontrast)
+- [ ] D124 Portionsblatt (FoodLookupSection) auf neuer Oberfläche: Grautexte auf style.secondaryText

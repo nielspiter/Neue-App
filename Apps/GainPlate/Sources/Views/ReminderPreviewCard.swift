@@ -18,7 +18,7 @@ struct ReminderPreviewCard: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(AppName.display).font(.footnote.weight(.semibold))
-                Text(text).font(.footnote).foregroundStyle(.secondary)
+                Text(text).font(.footnote).foregroundStyle(SurfaceStyle.current.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
