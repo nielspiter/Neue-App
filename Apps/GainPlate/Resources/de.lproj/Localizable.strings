@@ -4258,3 +4258,35 @@
 "np12.streak.one" = "1 Tag in Folge";
 "np12.streak.many" = "%d Tage in Folge";
 /* Paket P12 Fortschritt Ende */
+/* Paket P13 Neuaufbau Profil */
+"np13.title" = "Profil";
+"np13.row.angaben" = "Meine Angaben";
+"np13.row.angaben.d" = "Dein Name und die Angaben zu dir.";
+"np13.row.goals" = "Meine Ziele";
+"np13.row.goals.d" = "Zielgewicht, Tempo und deine Tagesziele.";
+"np13.row.reminders" = "Erinnerungen";
+"np13.row.reminders.d" = "Wann die App dich ans Essen und Wiegen erinnert.";
+"np13.row.health" = "Apple Health";
+"np13.row.health.d" = "Gewicht und Schritte mit Apple Health austauschen.";
+"np13.row.subscription" = "Abo";
+"np13.row.subscription.d" = "Was Premium enthält, Gutschein einlösen, kündigen.";
+"np13.row.data" = "Export und Sicherung";
+"np13.row.data.d" = "Deine Daten als Tabelle sichern oder auf ein anderes Gerät mitnehmen.";
+"np13.row.help" = "Hilfe";
+"np13.row.help.d" = "Antworten auf häufige Fragen und Kontakt.";
+"np13.row.legal" = "Rechtliches";
+"np13.row.legal.d" = "Datenschutz, Bedingungen und woher die Zahlen kommen.";
+"np13.row.deleteAll" = "Alle Daten löschen";
+"np13.row.deleteAll.d" = "Entfernt alles, was auf diesem Gerät gespeichert ist.";
+"np13.legal.privacy" = "Datenschutzerklärung";
+"np13.legal.terms" = "Nutzungsbedingungen";
+"np13.legal.sources" = "Quellen und Methoden";
+"np13.sub.get" = "Premium holen";
+"np13.sub.restore" = "Käufe wiederherstellen";
+"np13.sub.manage" = "Abo verwalten oder kündigen";
+"np13.sub.footer" = "Kündigen geht jederzeit mit einem Fingertipp in den Einstellungen von Apple.";
+"np13.delete.confirmTitle" = "Alle Daten löschen?";
+"np13.delete.confirm" = "Alles löschen";
+"np13.delete.cancel" = "Abbrechen";
+"np13.delete.message" = "Alle Einträge, dein Plan und deine Einstellungen werden von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.";
+/* Paket P13 Neuaufbau Ende */

@@ -69,7 +69,7 @@ struct RootView: View {
                     if NewSurface.isOn { NewProgressView() } else { ProgressScreen() }
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "scope") {
-                    PlanScreen()
+                    if NewSurface.isOn { NewProfileView() } else { PlanScreen() }
                 }
             ].filter { NewSurface.visibleTabs(on: NewSurface.isOn).contains($0.id) },
             // Neue Oberfläche (P0): Tagebuch abgeschaltet, nicht gelöscht (`NewSurface`).

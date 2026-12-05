@@ -39,6 +39,7 @@ Reihenfolge: P0–P2 zuerst (Tag 1–3), danach laufen die Pakete beider Zugäng
 - [x] P12 (belegt Z1, 5.12. 04:00 UTC, weil Z2 erst 7:23 Wien startet) Fortschritt-Seite: Gewichtskurve mit Zieldatum, Wochen-Kalorien, Serie; Wochen-Vorschlag des lernenden Verbrauchs | Z2
   - Stand: NewProgressView + NewProgressSummary (Gewicht mit Kurve 90 Tage und Zielmonat, Wochen-Balken gegen Tagesziel, Serie, Wochen-Vorschlag nur wenn heute einer da ist), Reiter Fortschritt in RootView nur bei neuer Oberfläche; Tests NewProgressTests; nicht kompiliert (kein Mac), CI-Lauf offen
 - [ ] P13 (belegt Z1, 5.12. 04:00 UTC) Profil schlank: Angaben, Ziele, Erinnerungen, Apple Health, Abo, Export/Sicherung, Hilfe, Rechtliches | Z2
+  - Stand: gebaut, noch nicht von der CI geprüft (kein Mac): `NewProfileView.swift` (neun Zeilen in Karten, `NewProfileRows` ohne Oberfläche), Reiter in `RootView` bei `NewSurface.isOn`, Texte `np13.*`, Tests `NewProfileTests`. Offen: Geburtsjahr, Größe und Geschlecht haben keine bestehende Änderungsseite (Zeile „Angaben“ öffnet vorerst den Profilnamen). Abhaken nach grüner CI.
 - [ ] P14 Training- und Gewicht-Blätter | Z2
 - [ ] P15 (erster Teil belegt Z2 ab 5.12.: PRUEFLISTE.md aus docs/durchklick-2026-12-04.md, UI-Rundgang-Gerüst) Tests: UI-Rundgang Hauptablauf in der CI, Bildschirmfotos aller neuen Seiten, Prüfliste Niels' 17 Punkte | Z2
 
