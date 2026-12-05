@@ -97,3 +97,5 @@ P0-Stand: `Sources/NewSurface.swift`, ab Werk aus; Ansehen mit Startargument `-n
 - [x] D14 Leere Zustände der neuen Oberfläche prüfen (kein Plan, keine Mahlzeit, kein Gewicht) und Tests dazu (Heute hatte schon testEmptyDayShowsFullTarget; Fortschritt: zwei neue Tests)
 - [x] D15 Test: geänderte Tagesziele (NutritionGoalEdit.apply) wirken sofort auf Heute (NewTodaySummary-Ziele) und Fortschritt (Wochenbalken-Ziel) (Test testSavedGoalsReachToday; Fortschritt nutzt denselben Plan-Weg)
 - [x] D16 Tagesziel-Blatt: Eingabe außerhalb der Grenzen zeigt vor dem Speichern, auf welchen Wert gekappt wird (kein stilles Ändern) (Hinweis „Wird als … gesichert.“ unter der Eingabe)
+- [x] D17 Heute: Wisch-Aktionen (Merken, Noch einmal eintragen, Löschen) zusätzlich per langem Drücken (Kontextmenü), für Leute, die das Wischen nicht kennen
+- [ ] D18 Fortschritt: Wochenbalken für VoiceOver als eine Zeile je Tag („Montag, 2.100 von 2.800 kcal“)

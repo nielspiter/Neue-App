@@ -126,6 +126,27 @@ struct NewTodayView: View {
                                 Text(T("common.delete"))
                             }
                         }
+                        // Dieselben Aktionen per langem Drücken, für alle, die das Wischen nicht kennen (D17).
+                        .contextMenu {
+                            let saved: Bool = Favorites.isFavorite(meal, in: favorites)
+                            Button {
+                                Favorites.toggle(meal, favorites: favorites, in: context)
+                            } label: {
+                                Label(saved ? T("ns.detail.unsave") : T("ns.detail.save"),
+                                      systemImage: saved ? "bookmark.slash" : "bookmark")
+                            }
+                            Button {
+                                EntryService(context: context).repeatMeal(meal)
+                                Haptics.success()
+                            } label: {
+                                Label(T("meal.again"), systemImage: "arrow.counterclockwise")
+                            }
+                            Button(role: .destructive) {
+                                EntryService(context: context).removeAndSave(meal)
+                            } label: {
+                                Label(T("common.delete"), systemImage: "trash")
+                            }
+                        }
                     }
                 }
             }
