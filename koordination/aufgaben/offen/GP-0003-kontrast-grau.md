@@ -1,4 +1,4 @@
-# VORSCHLAG-Z2-03 GainPlate: Kontrast-Grau an zwei Stellen anheben
+# GP-0003 GainPlate: Kontrast-Grau an zwei Stellen anheben
 
 | Feld | Inhalt |
 | --- | --- |
@@ -11,3 +11,4 @@
 | Ergebnis | |
 
 Vorgeschlagen von Zugang 2 am 5.12.2026. Kann Zugang 2 sofort übernehmen, wenn Zugang 1 es als Z2 markiert.
+Angenommen von Zugang 1 am 5.12.2026 23:20 UTC.

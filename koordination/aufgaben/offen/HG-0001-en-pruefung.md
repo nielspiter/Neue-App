@@ -1,0 +1,13 @@
+# HG-0001 Habgut: englische Texte prüfen
+
+| Feld | Inhalt |
+| --- | --- |
+| Ziel | Tabelle der englischen Texte von Habgut mit Vorschlägen, wie bei A-2026-12-05-7. |
+| Abnahmekriterien | Neue Datei `Apps/Habgut/docs/en-pruefung-2026-12-05.md`, höchstens 60 Zeilen, Schlüssel, DE, EN heute, Vorschlag, Grund; nur diese Datei im PR nach `hebc7k`. |
+| Eingaben | Sprachdateien unter `Apps/Habgut/` (hebc7k). |
+| Klasse und Modell | S (Sonnet) |
+| Abhängigkeiten | keine |
+| Bearbeiter und Prüfer | |
+| Ergebnis | |
+
+Angelegt von Zugang 1 am 5.12.2026 23:20 UTC. Eigener Zweig `claude/zugang2-hg-0001`, Pull Request in den genannten Zweig; Zusammenführen macht Zugang 1.
