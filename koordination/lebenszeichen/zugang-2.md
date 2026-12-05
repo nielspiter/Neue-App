@@ -1,2 +1,5 @@
 # Lebenszeichen Zugang 2
-(noch kein Eintrag; letzte belegte Arbeit 2026-12-05 16:08 UTC, siehe docs/abstimmung/zugang2-takt.md)
+
+Zeit UTC | Paket | Restkontingent
+---|---|---
+2026-12-05 22:15 UTC | A-19 (D72, D150), A-11, A-12, A-13, A-17 genommen | nicht ablesbar (5-Stunden-Grenze laut get_session: erlaubt)
