@@ -154,6 +154,13 @@ struct NewProfileView: View {
                     if DepthTestLog.isAvailable && !NewSurface.released {
                         TestSurfaceSwitch().surfaceCard()
                     }
+                    // D99: Fassung unten klein (hilft bei Rückmeldungen aus TestFlight), wie im Leitbild.
+                    Text(T("ns.profile.version", AppName.display, HelpCenter.appVersion,
+                           (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "–"))
+                        .font(.caption)
+                        .foregroundColor(style.secondaryText.color)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, style.spacing.m)
                 }
                 .padding(.horizontal, style.spacing.m)
                 .padding(.vertical, style.spacing.m)

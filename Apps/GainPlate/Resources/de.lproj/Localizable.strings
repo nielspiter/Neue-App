@@ -4542,3 +4542,4 @@
 "ns.search.yesterday" = "Gestern";
 "ns.rem.preview.weigh" = "Guten Morgen. Heute ist Wiegetag, wenn du magst.";
 "ns.rem.next" = "Nächste Erinnerung: %@";
+"ns.profile.version" = "%1$@ %2$@ (Bau %3$@)";
