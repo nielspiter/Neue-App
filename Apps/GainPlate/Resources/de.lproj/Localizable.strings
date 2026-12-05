@@ -4382,3 +4382,7 @@
 
 /* Neue Oberfläche: Hinweis auf dem fertigen Plan */
 "ns.plan.editLater" = "Kalorien und Nährwerte kannst du jederzeit unter Profil › Meine Ziele anpassen.";
+
+/* Neue Oberfläche: Lesezeichen in der Eintrags-Ansicht */
+"ns.detail.save" = "Merken";
+"ns.detail.unsave" = "Nicht mehr merken";
