@@ -63,3 +63,12 @@ Was sich dadurch ändert: Ohne neue Pakete arbeitet Zugang 2 die Z2-Aufgaben in 
 - D156: https://github.com/nielspiter/Neue-App/pull/19 erwartet (ergänzt 23dfddc5; NewProgressView nicht angefasst wegen D72).
 - Offene Z2-Aufgaben danach: D120 erst ab 12.12.; D170 braucht Fotolauf (Leser-Schlüssel, bleibt Z1). Vorrat Zugang 2 damit leer bis auf Vorschläge VORSCHLAG-Z2-01 bis -03.
 Was sich dadurch ändert: Zugang 2 arbeitet die Dauer-Aufgabenliste in STATUS.md ab, bis neue Pakete kommen.
+
+## 2026-12-05 23:45 UTC – Zugang 2: ZK-0002 geliefert, eine Entscheidung offen
+
+- PR 24 (Zutatenklar SOLL nach Leitbild). Widersprüche, die die neue Fassung offen benennt:
+  1. Leitbild: alte SOLL nennt TagHalal, Halal Check, Halal AI, KosherScan; Funktionstabelle KosherScan statt Halal Check. Konkurrenzzahlen alt US/CA vs. Vorarbeit DE (z. B. Scan Halal 3,8 / 2.400 vs. 2,5 / 14).
+  2. Als behoben geführte Mängel (schwebender Knopf, „10 waren gratis“, 3 vs. 7 Tage) sind nicht mit Bild belegt → P8/P11 „am Foto prüfen“.
+  3. Allergene: alte SOLL verlangt Rechtsprüfung „Halal und Allergene“, Zutatenklar hat aber kein Allergen-Profil (das ist Spurenfrei).
+- **Entscheidung für Niels/Zugang 1:** Bleibt das Leitbild TagHalal, oder wird es CodeCheck? Bis dahin steht TagHalal in der Fassung.
+- Kleinere: A21 laut Gegenprüfung erfüllt, in APP.md noch Wunsch an den Kern; 4 vs. 3 Fotos; Tipperzahl 3 (gezählt) vs. 1–2 (geschätzt).

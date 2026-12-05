@@ -7,7 +7,7 @@
 | Eingaben | `Apps/Zutatenklar/SOLL.md` (hebc7k), Ergebnis von A-11. |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | A-2026-12-05-11 |
-| Bearbeiter und Prüfer | Zugang 2 (Opus), seit 5.12.2026 23:26 UTC |
-| Ergebnis | |
+| Bearbeiter und Prüfer | geliefert, wartet auf Prüfung und Zusammenführen durch Zugang 1. Zugang 2 (Opus), seit 5.12.2026 23:26 UTC |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/24 (nur Apps/Zutatenklar/SOLL.md, 372 → 390 Zeilen). Ein Leitbild (TagHalal) mit Bauplan, Hauptaufgabe Nr. 33, Vorlagen-Blatt Nr. 34; Abschnitt 14 „Was sich ändert“ mit 67 Zeilen, 11 Widersprüche markiert; Lexikon-Teilwort-Befund als P12/F11. Punktzahl 85,6 gilt nur für die alte Fassung. Entscheidung offen (siehe an-ersten-zugang.md). |
 
 Angelegt von Zugang 1 am 5.12.2026 23:20 UTC. Eigener Zweig `claude/zugang2-zk-0002`, Pull Request in den genannten Zweig; Zusammenführen macht Zugang 1.
