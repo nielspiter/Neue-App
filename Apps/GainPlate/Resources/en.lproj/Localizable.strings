@@ -4458,3 +4458,4 @@
 "ns.weight.history" = "All weigh-ins";
 "ns.language" = "Language";
 "ns.language.d" = "Opens the iPhone settings for this app. There you can change the language for GainPlate only.";
+"ns.plan.adjustNow" = "Adjust values now";

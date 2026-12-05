@@ -12,6 +12,7 @@ struct PlanRevealView: View {
 
     @State private var appeared = false
     @State private var building = true
+    @State private var showsTargetEditor = false
 
     var body: some View {
         Group {
@@ -24,6 +25,16 @@ struct PlanRevealView: View {
             }
         }
         .screenBackground()
+        .sheet(isPresented: $showsTargetEditor) {
+            NavigationStack {
+                SettingsDestination(page: .dailyTargets, anchor: nil)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(T("common.close")) { showsTargetEditor = false }
+                        }
+                    }
+            }
+        }
         .task {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
             // Bildschirmfotos (`-shotStage`) ohne künstliche Wartezeit, sonst erwischt die Aufnahme den Lade-Moment.
@@ -110,11 +121,16 @@ struct PlanRevealView: View {
                         // Neue Oberfläche: sagen, wo man die Zahlen später ändert (Branchenstandard „Plan anpassbar“).
                         // Nicht im Schutzfall, dort sind Ziele bewusst gesperrt.
                         if NewSurface.isOn && !Protection.showsSafetyNote(plan: plan) {
-                            Label(T("ns.plan.editLater"), systemImage: "slider.horizontal.3")
+                            // D42 (Leitbild Nr. 30): Werte gleich hier anpassen, auf der vorhandenen Tagesziel-Seite.
+                            Button { showsTargetEditor = true } label: {
+                                Label(T("ns.plan.adjustNow"), systemImage: "slider.horizontal.3")
+                                    .font(.footnote.weight(.semibold))
+                            }
+                            .padding(.top, 2)
+                            Text(T("ns.plan.editLater"))
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
-                                .padding(.top, 2)
                         }
                     }
                 }

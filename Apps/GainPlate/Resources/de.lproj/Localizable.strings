@@ -4458,3 +4458,4 @@
 "ns.weight.history" = "Alle Wiegungen";
 "ns.language" = "Sprache";
 "ns.language.d" = "Öffnet die iPhone-Einstellungen dieser App. Dort stellst du die Sprache nur für GainPlate um.";
+"ns.plan.adjustNow" = "Werte jetzt anpassen";
