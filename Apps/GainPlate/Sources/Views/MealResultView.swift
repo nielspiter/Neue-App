@@ -248,8 +248,8 @@ struct MealResultView: View {
                 }
                 if showsNumbers { macroChips }
                 // Bei Essstörung kein „iss mehr“: weder Zunehm-Tipp noch „Teller aufwerten“ (G-14).
-                if !analysis.gainTip.isEmpty && Protection.allowsEatMoreNudges(plan: planStore.plan) { tipCard }
-                if showBoost && analysis.isFood && Protection.allowsEatMoreNudges(plan: planStore.plan) { boostCard }
+                if !analysis.gainTip.isEmpty && NewSurfaceWording.allowsEatMoreNudges(plan: planStore.plan, newSurface: NewSurface.isOn) { tipCard }
+                if showBoost && analysis.isFood && NewSurfaceWording.allowsEatMoreNudges(plan: planStore.plan, newSurface: NewSurface.isOn) { boostCard }
                 itemsCard
                 // Rückmeldung (Entscheidung 2.12.2026): ein Tipp, bleibt auf dem iPhone.
                 if analysis.isFood && !scan.isDemo {
@@ -639,9 +639,9 @@ struct MealResultView: View {
         HStack(spacing: GPSpace.tight) {
             // Eiweiß in der Nährwertzeile statt als zweite große Zahl (Gegenlesen Aufgaben-2, 4); alle mit „ca.“.
             // Feste Nährwert-Farben als Punkt (GPNutrient), Wert neutral.
-            GPMacroTile(nutrient: .protein, value: ApproxDisplay.gramsText(scaled.protein))
-            GPMacroTile(nutrient: .carbs, value: ApproxDisplay.gramsText(scaled.carbs))
-            GPMacroTile(nutrient: .fat, value: ApproxDisplay.gramsText(scaled.fat))
+            GPMacroTile(nutrient: .protein, value: ApproxDisplay.tileGramsText(scaled.protein))
+            GPMacroTile(nutrient: .carbs, value: ApproxDisplay.tileGramsText(scaled.carbs))
+            GPMacroTile(nutrient: .fat, value: ApproxDisplay.tileGramsText(scaled.fat))
         }
     }
 
@@ -1053,7 +1053,7 @@ struct MealResultView: View {
                     Label(T("result.share"), systemImage: "square.and.arrow.up")
                 }
             }
-            if analysis.isFood && !saved && Protection.allowsEatMoreNudges(plan: planStore.plan) {
+            if analysis.isFood && !saved && NewSurfaceWording.allowsEatMoreNudges(plan: planStore.plan, newSurface: NewSurface.isOn) {
                 Button {
                     withAnimation(.snappy) { showBoost = true }
                 } label: {

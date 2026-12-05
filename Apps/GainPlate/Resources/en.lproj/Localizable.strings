@@ -4233,3 +4233,14 @@
 "nq6.pace.fast" = "Brisk";
 "nq6.pace.fast.sub" = "450 kcal more per day, ca. 1.7 kg a month";
 /* Paket P6 Neuaufbau Ende */
+
+/* Paket P8 Neuaufbau: Texte für alle drei Ziele (nur neue Oberfläche) */
+"one.hint.ns" = "Estimated from the photo, not weighed. Can be off by about a quarter to a third. For small portions the photo often guesses too high. You can adjust foods and grams.";
+"one.hint.small.ns" = "Estimated from the photo, not weighed. For small portions the photo often guesses too high. You can adjust foods and grams.";
+"one.text.hint.ns" = "Estimated from your description, not weighed. Can be off by about a quarter to a third. For small portions the estimate is often too high.";
+"one.text.hint.small.ns" = "Estimated from your description, not weighed. For small portions the estimate is often too high. If you know the amount, enter it by hand instead.";
+"one.today.note.ns" = "Some of today is estimated, so the numbers are rounded.";
+"nt8.eaten.est" = "approx. %@ kcal eaten";
+"nt8.left.build" = "kcal still open";
+"nt8.plan.source.hold" = "Mifflin-St-Jeor formula and your estimated energy use, no surplus";
+/* Paket P8 Neuaufbau Ende */

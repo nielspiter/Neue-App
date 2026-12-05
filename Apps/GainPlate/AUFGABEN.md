@@ -22,6 +22,7 @@ Reihenfolge: P0–P2 zuerst (Tag 1–3), danach laufen die Pakete beider Zugäng
 - [ ] P7 Bezahlseite: PremiumGate entflechten (Regeln von Ansichten trennen), Gratis-Teil unverändert | Z1
   - Stand Teil 1: Regeln (PremiumRules.swift) von Ansichten (Views/PremiumViews.swift) getrennt, ohne Verhaltensänderung
 - [ ] P8 Texte für alle drei Ziele, DE/EN, „ca.“ nur einmal, Zunehm-Reste raus | Z1 (gemeinsame Texte)
+  - Stand: geprüft Heute, Eintragen-Blatt, Plan nach dem Fragebogen, Foto-Ergebnis; geändert nur auf der neuen Oberfläche (`NewSurfaceWording`, Schlüssel `.ns` / `nt8.*`, Tests `NewSurfaceWordingTests`): Rest-Beschriftung „noch offen“ nur beim Aufbauen, sonst „übrig“; „ca.“ höchstens einmal je Bildschirm (Heute: nur an „gegessen“, Foto-Ergebnis: nur an der großen Zahl, Kacheln ohne); Plan-Quelle ohne „Überschuss“ beim Halten/Körperumbau; „Tipp für mehr“ und „Teller aufwerten“ nur beim Aufbauen. Noch offen: Zeilen im Tagebuch/Detail der Mahlzeit und Wasser („ca. 0 ml“) nicht geprüft, Häkchen daher nicht gesetzt.
 
 ## Planänderung 4.12. 20:00 UTC (Niels): zwei Stufen
 - **Stufe 1 „nahe Fassung“** (Ziel 7.–9.12.): Aufbau, Anordnung, Kachel- und Knopfstil bewusst nah an Cal AI, nur zur Kontrolle für Niels über interne TestFlight-Tester.

@@ -177,7 +177,7 @@ struct NewTodayView: View {
             HStack(spacing: style.spacing.m) {
                 VStack(alignment: .leading, spacing: style.spacing.xs) {
                     leftText(s)
-                    Text(T("nt3.eaten", kcalString(s.eaten.kcal, estimate: s.hasEstimates)))
+                    Text(T(NewSurfaceWording.eatenKey(estimate: s.hasEstimates), kcalString(s.eaten.kcal, estimate: s.hasEstimates)))
                         .font(.subheadline)
                         .foregroundColor(style.secondaryText.color)
                     Text(T("nt3.goal", s.targets.kcal.whole))
@@ -188,7 +188,7 @@ struct NewTodayView: View {
                 ring(progress: s.kcalProgress)
             }
             if s.hasEstimates {
-                Text(T("one.today.note"))
+                Text(T(NewSurfaceWording.key("one.today.note")))
                     .font(.footnote)
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
@@ -211,7 +211,7 @@ struct NewTodayView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                     .foregroundColor(style.primaryText.color)
-                Text(s.isBudget ? T("nt3.left.budget") : T("nt3.left.gain"))
+                Text(T(NewSurfaceWording.leftKey(plan: planStore.plan, budget: s.isBudget)))
                     .font(.subheadline)
                     .foregroundColor(style.secondaryText.color)
             }
