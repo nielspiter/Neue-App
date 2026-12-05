@@ -113,6 +113,35 @@ struct NewProgressSummary: Equatable {
         return ((last.kg - first.kg) * 10).rounded() / 10
     }
 
+    /// D68: „+120 kcal“ oder „−80 kcal“ (echtes Minuszeichen), 0 ohne Vorzeichen.
+    static func energyText(_ kcal: Double) -> String {
+        let whole = Int(kcal.rounded())
+        let sign = whole > 0 ? "+" : (whole < 0 ? "\u{2212}" : "")
+        return T("ns.energy.value", sign + abs(whole).formatted())
+    }
+
+    /// D68: gesprochene Zeile in Worten („7 Tage: 120 kcal mehr Verbrauch“).
+    static func energyA11yLine(period: String, kcal: Double) -> String {
+        let whole = Int(kcal.rounded())
+        if whole == 0 { return T("ns.energy.a11y.same", period) }
+        return T(whole > 0 ? "ns.energy.a11y.up" : "ns.energy.a11y.down", period, abs(whole).formatted())
+    }
+
+    /// D68 (Leitbild Nr. 82): Zeiträume der Liste „Änderungen im Energieverbrauch“.
+    static let energyChangeDays: [Int] = [3, 7, 14, 30, 90]
+
+    /// D68: Veränderung der Mitte des gerechneten Verbrauchs (Waage und Tagebuch) gegenüber vor `days` Tagen, auf 10 kcal
+    /// gerundet. `mid` liefert die Mitte zum Stand eines Zeitpunkts oder `nil`, wenn die Rechnung dort nicht möglich war.
+    /// Nur Zeiträume, für die beide Stände gerechnet werden konnten; leer ohne heutigen Stand.
+    static func energyChanges(now: Date = .now, calendar: Calendar = .current,
+                              mid: (Date) -> Double?) -> [(days: Int, kcal: Double)] {
+        guard let current = mid(now) else { return [] }
+        return energyChangeDays.compactMap { days in
+            guard let then = calendar.date(byAdding: .day, value: -days, to: now), let before = mid(then) else { return nil }
+            return (days: days, kcal: ((current - before) / 10).rounded() * 10)
+        }
+    }
+
     /// D50 (Leitbild Nr. 77): Zeiträume der Liste „Gewichtsveränderungen“, `nil` = gesamt.
     static let changeDays: [Int?] = [3, 7, 14, 30, 90, nil]
 

@@ -4510,3 +4510,9 @@
 "ns.changes.a11y.down" = "%@: %@ weniger";
 "ns.changes.a11y.same" = "%@: etwa gleich";
 "ns.week.pickerA11y" = "Woche wählen";
+"ns.energy.title" = "Änderungen im Energieverbrauch";
+"ns.energy.value" = "%@ kcal";
+"ns.energy.note" = "Geschätzt aus Waage und Tagebuch, nur wo genug Daten da sind. Kleine Änderungen sind normal.";
+"ns.energy.a11y.up" = "%@: %@ Kalorien mehr Verbrauch";
+"ns.energy.a11y.down" = "%@: %@ Kalorien weniger Verbrauch";
+"ns.energy.a11y.same" = "%@: Verbrauch etwa gleich";

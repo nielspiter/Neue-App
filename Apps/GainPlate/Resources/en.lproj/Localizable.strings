@@ -4510,3 +4510,9 @@
 "ns.changes.a11y.down" = "%@: %@ less";
 "ns.changes.a11y.same" = "%@: about the same";
 "ns.week.pickerA11y" = "Choose week";
+"ns.energy.title" = "Changes in energy expenditure";
+"ns.energy.value" = "%@ kcal";
+"ns.energy.note" = "Estimated from scale and diary, only where there is enough data. Small changes are normal.";
+"ns.energy.a11y.up" = "%@: %@ calories more expenditure";
+"ns.energy.a11y.down" = "%@: %@ calories less expenditure";
+"ns.energy.a11y.same" = "%@: expenditure about the same";

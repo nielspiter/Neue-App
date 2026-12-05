@@ -245,6 +245,23 @@ final class NewProgressTests: XCTestCase {
         XCTAssertNil(none.rangeOfCharacter(from: .decimalDigits))
     }
 
+    /// D68: Änderung des Verbrauchs je Zeitraum, nur wo beide Stände rechenbar sind, auf 10 gerundet.
+    func testEnergyChanges() {
+        let now = Date(timeIntervalSince1970: 1_796_428_800)
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "UTC")!
+        let list = NewProgressSummary.energyChanges(now: now, calendar: cal) { date in
+            let daysAgo = Int((now.timeIntervalSince(date) / 86_400).rounded())
+            return daysAgo > 30 ? nil : 2800 - Double(daysAgo) * 3.3
+        }
+        XCTAssertEqual(list.map(\.days), [3, 7, 14, 30])
+        XCTAssertEqual(list.first?.kcal, 10)
+        XCTAssertEqual(list.last?.kcal, 100)
+        XCTAssertTrue(NewProgressSummary.energyChanges(now: now, calendar: cal) { _ in nil }.isEmpty)
+        XCTAssertTrue(NewProgressSummary.energyText(-80).contains("\u{2212}"))
+        XCTAssertNotEqual(NewProgressSummary.energyA11yLine(period: "7", kcal: 50),
+                          NewProgressSummary.energyA11yLine(period: "7", kcal: -50))
+    }
+
     /// D67: Veränderung in Worten, ohne Vorzeichen; fast null heißt „gleich“.
     func testChangeA11yLine() {
         let up = NewProgressSummary.a11yChangeLine(period: "7 Tage", kg: 0.4, amount: { String($0) })

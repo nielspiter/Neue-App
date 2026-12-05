@@ -149,6 +149,8 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D67 Fortschritt: VoiceOver-Zeilen für Gewichtsveränderungen und Wochen-Umschalter prüfen (eine Zeile je Eintrag), Test der Texte
 - [x] D65 Apple Health: kurze Anleitung „So gibst du Zugriff frei“ mit Knopf zu den iPhone-Einstellungen, falls abgelehnt (Leitbild Nr. 98)
 - [ ] D59 Wiederwert: Stand lesen (Zweig, APP.md, SOLL.md) und Dauer-Vorrat für den Strang ab 9.12. als Liste in /mnt/project-files/wiederwert/vorrat-entwurf.md vorbereiten (kein Repo, kein Bau; dieser Strang ändert nur GainPlate)
-- [ ] D68 Fortschritt: Karte „Änderungen im Energieverbrauch“ (3 bis 90 Tage, aus dem lernenden Verbrauch, nur Anzeige), im Schutzfall aus (Leitbild Nr. 82)
+- [x] D68 Fortschritt: Karte „Änderungen im Energieverbrauch“ (3 bis 90 Tage, aus dem lernenden Verbrauch, nur Anzeige), im Schutzfall aus (Leitbild Nr. 82)
 - [x] D69 Foto-Ergebnis (MealResultView) auf der neuen Oberfläche über SurfaceStyle: Karten, Abstände, Knöpfe (nur Aussehen, Abläufe gleich)
 - [x] D70 Mahlzeit-Detail (MealDetailView) auf der neuen Oberfläche über SurfaceStyle (nur Aussehen)
+- [ ] D71 Plan nach dem Fragebogen (PlanRevealView): Karten auf der neuen Oberfläche über SurfaceOrCard (nur Aussehen)
+- [ ] D72 Fortschritt: Energie-Karte (D68) im Fotolauf prüfen und Wochen-Umschalter-Abstand angleichen

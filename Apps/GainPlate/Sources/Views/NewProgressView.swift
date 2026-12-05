@@ -49,6 +49,8 @@ struct NewProgressView: View {
                         weightCard(data)
                         let changes = data.changes()
                         if !changes.isEmpty { changesCard(changes) }
+                        let energy = energyChanges()
+                        if !energy.isEmpty { energyCard(energy) }
                     } else {
                         // Schutzfall und zahlenarm: die ruhige Karte der alten Seite, ohne Zahl und ohne Kurve.
                         WeightHeaderCard()
@@ -204,6 +206,46 @@ struct NewProgressView: View {
                     period: item.days.map { T("ns.changes.days", $0) } ?? T("ns.changes.all"), kg: item.kg))
             }
             Text(T("ns.changes.note"))
+                .font(.footnote)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+    }
+
+    // MARK: Energieverbrauch (D68)
+
+    /// Stände des gerechneten Verbrauchs heute und vor 3 bis 90 Tagen (nur aus Waage und Tagebuch, nie aus der Formel).
+    private func energyChanges() -> [(days: Int, kcal: Double)] {
+        let intake = IntakeDay.make(meals: meals, incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()))
+        let basis = ExpenditureSettings.decode(expSettingsData)
+            .filter(intake: intake, weights: weights.map { (date: $0.date, kg: $0.kg) })
+        return NewProgressSummary.energyChanges { date in
+            Expenditure.fromData(intake: basis.intake, weights: basis.weights, now: date).estimate?.mid
+        }
+    }
+
+    private func energyCard(_ changes: [(days: Int, kcal: Double)]) -> some View {
+        VStack(alignment: .leading, spacing: style.spacing.s) {
+            Text(T("ns.energy.title"))
+                .font(.headline)
+                .foregroundColor(style.primaryText.color)
+            ForEach(Array(changes.enumerated()), id: \.offset) { offset, item in
+                if offset > 0 { Divider() }
+                HStack {
+                    Text(T("ns.changes.days", item.days))
+                        .foregroundColor(style.primaryText.color)
+                    Spacer(minLength: style.spacing.s)
+                    Text(NewProgressSummary.energyText(item.kcal))
+                        .monospacedDigit()
+                        .foregroundColor(style.secondaryText.color)
+                }
+                .font(.subheadline)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(NewProgressSummary.energyA11yLine(period: T("ns.changes.days", item.days), kcal: item.kcal))
+            }
+            Text(T("ns.energy.note"))
                 .font(.footnote)
                 .foregroundColor(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
