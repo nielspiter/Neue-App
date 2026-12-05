@@ -256,7 +256,20 @@ struct NewSearchSheet: View {
     private var savedContent: some View {
         let all: [FavoriteMeal] = FavoriteOrder.sorted(favorites)
         if all.isEmpty {
-            note(T("ns.search.saved.empty"))
+            // D62 (Leitbild Nr. 56): leerer Zustand mit Symbol, damit klar ist, wo man speichert.
+            VStack(spacing: style.spacing.s) {
+                Image(systemName: "bookmark")
+                    .font(.system(size: 36))
+                    .foregroundColor(style.secondaryText.color)
+                    .accessibilityHidden(true)
+                Text(T("ns.search.saved.empty"))
+                    .font(.subheadline)
+                    .foregroundColor(style.secondaryText.color)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, style.spacing.l)
         } else {
             savedCard(all)
         }
