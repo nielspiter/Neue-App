@@ -18,3 +18,4 @@ Zeit UTC | Paket | Restkontingent
 2026-12-05 22:41 UTC | A-15 geliefert, A-14 blockiert | nicht ablesbar
 2026-12-05 22:42 UTC | A-18: D163, D167, D171 begonnen | nicht ablesbar
 2026-12-05 22:45 UTC | D163/D167/D171, D156 geliefert; Vorrat leer | nicht ablesbar
+- 2026-12-05T22:51:56Z Zugang 2: keine neuen Pakete; PR 11/12/15/16 grün, 18/19 laufen. Niels: Kapazität ca. 50/50 mit seinem zweiten Projekt; ohne Foto-Arbeit läuft das andere Projekt weiter.
