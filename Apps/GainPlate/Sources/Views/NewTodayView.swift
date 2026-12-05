@@ -27,8 +27,11 @@ struct NewTodayView: View {
     @State private var showsDaySheet = false
     private var day: Date { NewTodayWeek.chosenDay(selectedDay) }
     private var isToday: Bool { Calendar.current.isDateInToday(day) }
-    private var todayMeals: [Meal] { meals.on(day) }
-    private var summary: NewTodaySummary { NewTodaySummary.make(plan: planStore.plan, meals: meals, day: day) }
+    /// D108: gelöschte Mahlzeit bleibt 5 Sekunden zurückholbar, bevor sie wirklich entfernt wird.
+    @State private var pendingMealRemoval: Meal?
+    private var visibleMeals: [Meal] { meals.filter { $0 !== pendingMealRemoval } }
+    private var todayMeals: [Meal] { visibleMeals.on(day) }
+    private var summary: NewTodaySummary { NewTodaySummary.make(plan: planStore.plan, meals: visibleMeals, day: day) }
     private var gate: GateState {
         GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
     }
@@ -107,6 +110,10 @@ struct NewTodayView: View {
                             }
                     }
                 }
+                if pendingMealRemoval != nil {
+                    mealUndoRow
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
                 if todayMeals.isEmpty && (pendingMeals?.scans.isEmpty ?? true) {
                     // Leerer Zustand mit einem Satz und einem Knopf (Branchenstandard).
                     // D83: als Karte mit Symbol, wie die übrigen Karten auf Heute.
@@ -161,7 +168,7 @@ struct NewTodayView: View {
                         }
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                             Button(role: .destructive) {
-                                EntryService(context: context).removeAndSave(meal)
+                                removeMealLater(meal)
                             } label: {
                                 Text(T("common.delete"))
                             }
@@ -182,7 +189,7 @@ struct NewTodayView: View {
                                 Label(T("meal.again"), systemImage: "arrow.counterclockwise")
                             }
                             Button(role: .destructive) {
-                                EntryService(context: context).removeAndSave(meal)
+                                removeMealLater(meal)
                             } label: {
                                 Label(T("common.delete"), systemImage: "trash")
                             }
@@ -194,11 +201,44 @@ struct NewTodayView: View {
             .scrollContentBackground(.hidden)
             .background(style.background.color)
             .toolbar(.hidden, for: .navigationBar)
+            .onDisappear { commitMealRemoval() }
             .sheet(isPresented: $showsDaySheet) {
                 NewDaySheet(summary: summary)
                     .presentationDetents([.medium, .large])
             }
         }
+    }
+
+    // MARK: Rückgängig nach Löschen (D108)
+
+    private var mealUndoRow: some View {
+        HStack {
+            Text(T("ns.today.mealRemoved"))
+                .font(.subheadline)
+                .foregroundColor(style.primaryText.color)
+            Spacer(minLength: style.spacing.s)
+            Button(T("ns.saved.undo")) {
+                withAnimation { pendingMealRemoval = nil }
+            }
+            .font(.subheadline.weight(.semibold))
+            .buttonStyle(.borderless)
+        }
+        .surfaceCard()
+    }
+
+    private func removeMealLater(_ meal: Meal) {
+        commitMealRemoval()
+        withAnimation { pendingMealRemoval = meal }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(5))
+            if pendingMealRemoval === meal { commitMealRemoval() }
+        }
+    }
+
+    private func commitMealRemoval() {
+        guard let meal = pendingMealRemoval else { return }
+        pendingMealRemoval = nil
+        EntryService(context: context).removeAndSave(meal)
     }
 
     private var rowInsets: EdgeInsets {
