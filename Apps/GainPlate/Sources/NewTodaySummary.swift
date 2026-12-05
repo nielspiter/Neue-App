@@ -47,3 +47,26 @@ struct NewTodaySummary: Equatable {
     /// Anteil für den Ring, 0…1.
     var kcalProgress: Double { min(max(eaten.kcal / max(targets.kcal, 1), 0), 1) }
 }
+
+/// Wochenleiste der neuen „Heute“-Seite (Paket P4): die sieben Tage der Woche, in der ein Tag liegt, beginnend mit dem
+/// ersten Wochentag der Region (Montag in Deutschland, Sonntag in den USA). Ohne SwiftUI, damit ohne Bildschirm testbar.
+enum NewTodayWeek {
+    /// Sieben Tage (Tagesbeginn), erster Tag = erster Wochentag des Kalenders.
+    static func days(containing date: Date, calendar: Calendar = .current) -> [Date] {
+        let day: Date = calendar.startOfDay(for: date)
+        let weekday: Int = calendar.component(.weekday, from: day)
+        let back: Int = (weekday - calendar.firstWeekday + 7) % 7
+        let start: Date = calendar.date(byAdding: .day, value: -back, to: day) ?? day
+        return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: start) }
+    }
+
+    /// Hat dieser Tag mindestens einen Eintrag?
+    static func hasEntries(_ day: Date, meals: [Meal], calendar: Calendar = .current) -> Bool {
+        meals.contains { calendar.isDate($0.date, inSameDayAs: day) }
+    }
+
+    /// Gewählter Tag oder, ohne Wahl, heute (immer als Tagesbeginn).
+    static func chosenDay(_ selected: Date?, today: Date = .now, calendar: Calendar = .current) -> Date {
+        calendar.startOfDay(for: selected ?? today)
+    }
+}

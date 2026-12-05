@@ -1,0 +1,60 @@
+import SwiftUI
+
+/// Blatt „Eintragen“ der neuen Oberfläche (Paket P5): fünf große Wege. Das Blatt meldet nur die Wahl und schließt sich;
+/// `RootView` öffnet danach den vorhandenen Ablauf (erst nach dem Schließen, damit kein zweites Blatt verloren geht).
+struct NewEntrySheet: View {
+    let choices: [NewEntryChoice]
+    let onPick: (NewEntryChoice) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: style.spacing.m) {
+            Text(T("np45.sheet.title"))
+                .font(.title2.weight(.bold))
+                .foregroundColor(style.primaryText.color)
+            ScrollView {
+                VStack(spacing: style.spacing.s) {
+                    ForEach(choices) { choice in
+                        Button {
+                            onPick(choice)
+                            dismiss()
+                        } label: {
+                            row(choice)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+        .padding(style.spacing.m)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(style.background.color)
+        .presentationDetents([.large])
+    }
+
+    private func row(_ choice: NewEntryChoice) -> some View {
+        HStack(spacing: style.spacing.m) {
+            Image(systemName: choice.systemImage)
+                .font(.title2)
+                .foregroundColor(style.kcalAccent.color)
+                .frame(width: 36)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: style.spacing.xs) {
+                Text(T(choice.titleKey))
+                    .font(.headline)
+                    .foregroundColor(style.primaryText.color)
+                Text(T(choice.detailKey))
+                    .font(.subheadline)
+                    .foregroundColor(style.secondaryText.color)
+            }
+            Spacer(minLength: style.spacing.s)
+        }
+        .frame(maxWidth: .infinity, minHeight: style.buttonHeight, alignment: .leading)
+        .surfaceCard()
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}

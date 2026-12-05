@@ -4202,3 +4202,21 @@
 "nt3.list.title" = "Logged today";
 "nt3.empty" = "Nothing logged yet. Tap the photo button and your first meal will show up here.";
 /* Paket P3 Ende */
+
+/* Paket P4/P5 (neue Oberfläche): Wochenleiste und Eintragen-Blatt */
+"np45.week.a11y" = "Week";
+"np45.day.entries" = "%@, entries logged";
+"np45.day.none" = "%@, nothing logged";
+"np45.day.today" = "%@, today";
+"np45.sheet.title" = "Log";
+"np45.choice.photo" = "Photo";
+"np45.choice.barcode" = "Barcode";
+"np45.choice.search" = "Search";
+"np45.choice.training" = "Workout";
+"np45.choice.weight" = "Weight";
+"np45.choice.photo.d" = "Snap a meal";
+"np45.choice.barcode.d" = "Scan a package";
+"np45.choice.search.d" = "Find a food";
+"np45.choice.training.d" = "Log activity";
+"np45.choice.weight.d" = "Log a weigh-in";
+/* Paket P4/P5 Ende */

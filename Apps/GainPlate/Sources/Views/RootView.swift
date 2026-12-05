@@ -32,6 +32,10 @@ struct RootView: View {
     @State private var showDailyCap = false
     /// „Zum Teller“ im Foto-Ergebnis: danach das Blatt „Eintragen“ mit dem offenen Teller.
     @State private var showPlateAdd = false
+    /// Neue Oberfläche (P5): Blatt „Eintragen“ mit fünf Wegen; die Wahl wird nach dem Schließen des Blatts ausgeführt.
+    @State private var showEntryChoice = false
+    @State private var pendingEntryChoice: NewEntryChoice?
+    @State private var showExerciseAdd = false
 
     /// Letzte Wiegung als Startwert, sonst Startgewicht aus dem Plan.
     private var latestWeight: Double {
@@ -72,7 +76,7 @@ struct RootView: View {
             selection: $tab,
             scanLabel: showsPremiumMark ? T("pay5.scan.a11y") : T("scan.title"),
             scanTitle: showsPremiumMark ? T("pay5.scan.short") : T("scan.short"),
-            onScan: { openScan() }
+            onScan: { if NewSurface.isOn { showEntryChoice = true } else { openScan() } }
         )
         .badgeCelebration(store: badges)
         // Widgets (Woche, Schutz-Merker, Tipp-Adressen) und Apple Watch (Tageswerte hin, Einträge zurück).
@@ -164,6 +168,20 @@ struct RootView: View {
                 tab = "today"
                 TabRouter.shared.showsNeutralNotice = true
             }
+        }
+        .sheet(isPresented: $showEntryChoice, onDismiss: {
+            guard let choice = pendingEntryChoice else { return }
+            pendingEntryChoice = nil
+            performEntryChoice(choice)
+        }) {
+            NewEntrySheet(
+                choices: NewEntryChoice.visible(
+                    exerciseOffered: ExerciseRules.showsSection(GateState.current(plan: planStore.plan)),
+                    weightOffered: Protection.offersWeightQuickAction(plan: planStore.plan)),
+                onPick: { pendingEntryChoice = $0 })
+        }
+        .sheet(isPresented: $showExerciseAdd) {
+            ExerciseAddSheet(day: .now, showsKcal: ExerciseRules.showsKcal(GateState.current(plan: planStore.plan)))
         }
         .sheet(isPresented: $showWeightFromAction) {
             WeightEntrySheet(initial: latestWeight)
@@ -291,6 +309,21 @@ struct RootView: View {
             case .plan: tab = "profile"
             default: tab = "today"
             }
+        }
+    }
+
+    /// Wahl aus dem Blatt „Eintragen“ (neue Oberfläche): öffnet den vorhandenen Ablauf, keine eigene Eintragslogik.
+    private func performEntryChoice(_ choice: NewEntryChoice) {
+        switch choice.action {
+        case .scan:
+            openScan()
+        case .quickAdd(let start):
+            quickAddStart = start
+            showQuickAdd = true
+        case .exercise:
+            showExerciseAdd = true
+        case .weight:
+            showWeightFromAction = true
         }
     }
 
