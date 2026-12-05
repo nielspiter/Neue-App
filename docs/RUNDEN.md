@@ -727,3 +727,8 @@ Anlass: Inhaber am 3.12. 19:50 UTC: viel mehr Apps viel schneller, um das Gesch�
 - 17:00 UTC Inhaber: Hebel 4 sofort (Prüfschleifen bündeln, gründlich am Ende, Qualität bleibt); Hebel 3 (schlank starten) erst als Fragebogen-Frage am 7.12. Handbuch Teil E.
 - 17:02 UTC Inhaber: zweites Abo grundsätzlich ja; Weg A (Abo 1 baut neu, Abo 2 verbessert fertige Apps) und Weg B (beide an einer großen App über `Apps/<Name>/AUFGABEN.md`, eigene Zweige, Zusammenführen durch Zugang 1) in docs/UEBERGABE.md Abschnitt 2.
 - 17:04 UTC Inhaber: Hauptabo soll das zweite steuern. Steuerdatei docs/abstimmung/auftraege.md, Abholen alle 4 Std im zweiten Konto, Einrichtung in 5 Schritten in docs/UEBERGABE.md Abschnitt 3.
+
+## 2026-12-05 Überplanung (kurz, 17:37 UTC)
+- Größter Zeitfresser heute: Zugang 2 stand drei Runden still (7:23, 11:23, 15:23 Wien), weil die geplante Aufgabe frische Sitzungen startet, die nicht hochladen dürfen (403). Gegenmaßnahme: Dauerbetrieb ohne Inhaber (Handbuch Teil E, UEBERGABE, auftraege.md Regel g: eigene send_later-Kette in der Hauptsitzung), Vorrat auf 9 offene Aufträge angehoben (Regel des Inhabers: Abo 2 bis 12.12. ausnutzen, Ziel ca. 15 % je Tag, Fable nur wenn nötig).
+- Ergebnis nach Anstoß: Zugang 2 lieferte 3 Aufträge in 5 Min (16:05–16:08 UTC), Zugang 1 übernahm sie 16:16 UTC.
+- Für den Tagesbericht: „Optimierung heute: Zugang 2 läuft jetzt aus der eigenen Hauptsitzung weiter, 9 Aufträge im Vorrat.“ Verbrauch (Schätzung): Abo 1 laut Inhaber ca. 50–60 % der Woche (Zurücksetzen 9.12. 11:00 Wien), Abo 2 ca. 1–3 % (Zurücksetzen 12.12. 09:00 Wien).
