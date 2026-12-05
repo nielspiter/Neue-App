@@ -39,4 +39,11 @@ final class HelpMapNewSurfaceTests: XCTestCase {
         XCTAssertTrue(HelpCenter.search(T("ns.tab.profile")).contains(.map))
         XCTAssertTrue(HelpCenter.search(T("ns.help3.search.goal")).contains(.map))
     }
+
+    // D176: Auch auf der neuen Oberfläche findet jeder Themen-Knopf Artikel.
+    func testTopicsFindArticlesOnNewSurface() {
+        for topic in HelpTopics.all {
+            XCTAssertFalse(HelpCenter.search(topic.word, plan: nil).isEmpty, topic.word)
+        }
+    }
 }
