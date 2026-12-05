@@ -152,4 +152,12 @@ final class NewTodayTests: XCTestCase {
         let meals = try ctx.fetch(FetchDescriptor<Meal>())
         XCTAssertEqual(NewTodayWeek.progress(today, plan: nil, meals: meals), 1, accuracy: 0.0001)
     }
+
+    // Zeile „Heute eingetragen“: Nährwerte unter dem Namen (Branchenstandard), feste Werte ungerundet.
+    func testRowMacrosForFixedValues() {
+        let m = Meal(date: Date(), name: "Skyr", kcal: 130, protein: 22, carbs: 8, fat: 0.4, origin: .own)
+        let macros = NewTodayRows.macros(m)
+        XCTAssertEqual(macros.map(\.key), ["protein", "carbs", "fat"])
+        XCTAssertEqual(macros.map(\.text), ["22 g", "8 g", "0 g"])
+    }
 }

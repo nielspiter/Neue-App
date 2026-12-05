@@ -409,11 +409,23 @@ struct NewTodayView: View {
 
     private func mealRow(_ meal: Meal) -> some View {
         HStack(spacing: style.spacing.s) {
+            // Vorschaubild des Fotos (Branchenstandard), nur wenn es eins gibt.
+            if let data = meal.photo, let image = UIImage(data: data) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 56, height: 56)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .accessibilityHidden(true)
+            }
             VStack(alignment: .leading, spacing: style.spacing.xs) {
                 Text(meal.name)
                     .font(.body.weight(.semibold))
                     .foregroundColor(style.primaryText.color)
                     .lineLimit(2)
+                if rowsShowNumbers {
+                    macroLine(meal)
+                }
                 Text(meal.date.formatted(date: .omitted, time: .shortened))
                     .font(.caption)
                     .foregroundColor(style.secondaryText.color)
@@ -437,8 +449,55 @@ struct NewTodayView: View {
     }
 }
 
+extension NewTodayView {
+    /// Eiweiß, Kohlenhydrate, Fett einer Zeile mit Farbpunkt; Schätzungen nur gerundet, ohne weiteres „ca.“.
+    fileprivate func macroLine(_ meal: Meal) -> some View {
+        let style = SurfaceStyle.current
+        return HStack(spacing: style.spacing.s) {
+            ForEach(NewTodayRows.macros(meal), id: \.key) { macro in
+                HStack(spacing: 3) {
+                    Circle().fill(macroColor(macro.key)).frame(width: 6, height: 6).accessibilityHidden(true)
+                    Text(macro.text)
+                        .font(.caption)
+                        .monospacedDigit()
+                        .foregroundColor(style.secondaryText.color)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T(macro.titleKey) + " " + macro.text)
+            }
+        }
+    }
+
+    private func macroColor(_ key: String) -> Color {
+        let style = SurfaceStyle.current
+        switch key {
+        case "protein": return style.proteinAccent.color
+        case "carbs": return style.carbsAccent.color
+        default: return style.fatAccent.color
+        }
+    }
+}
+
 /// Kennzeichen „geschätzt“ in der Liste „Heute eingetragen“: nur Werte aus einer Foto- oder Text-Schätzung
 /// (`Meal.isEstimate`), nicht eingetippte, Packungs-, Listen- oder bestätigte Werte.
 enum NewTodayRows {
     static func isEstimated(_ meal: Meal) -> Bool { meal.isEstimate }
+
+    struct Macro: Equatable {
+        var key: String
+        var titleKey: String
+        var text: String
+    }
+
+    /// Zeile unter dem Namen: Eiweiß, Kohlenhydrate, Fett in g. Bei einer Schätzung gerundet wie die Kacheln.
+    static func macros(_ meal: Meal) -> [Macro] {
+        func grams(_ value: Double) -> String {
+            meal.isEstimate ? ApproxDisplay.tileGramsText(value) : "\(value.whole) g"
+        }
+        return [
+            Macro(key: "protein", titleKey: "macro.protein", text: grams(meal.protein)),
+            Macro(key: "carbs", titleKey: "macro.carbs", text: grams(meal.carbs)),
+            Macro(key: "fat", titleKey: "macro.fat", text: grams(meal.fat))
+        ]
+    }
 }
