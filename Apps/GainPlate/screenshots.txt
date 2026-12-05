@@ -301,6 +301,7 @@ privat-n10-menge-korrigiert -shotStage 2 -seedDemo YES -newSurface YES -shotScan
 privat-n11-heute -shotStage 2 -seedDemo YES -newSurface YES
 privat-n12-plus-blatt -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES
 privat-n13-strichcode -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES
+privat-n13b-suchen -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES
 privat-n14-fortschritt -shotStage 2 -seedDemo YES -newSurface YES -startTab progress
 privat-n15-fortschritt-schutz -shotStage 2 -seedDemo YES -seedED YES -newSurface YES -startTab progress
 privat-n16-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile

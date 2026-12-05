@@ -6,6 +6,8 @@ import PhotoCore
 /// drei Nährwert-Kacheln, darunter „Heute eingetragen“. Aussehen nur über `SurfaceStyle.current`.
 /// Schutzfall und zahlenarme Ansicht: wie auf der alten Tageskarte keine Zahlen (`ProtectionGate`).
 struct NewTodayView: View {
+    /// Öffnet das Blatt „Eintragen“ (wie der Mittelknopf); für den Knopf im leeren Zustand.
+    var onAdd: (() -> Void)? = nil
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
@@ -45,11 +47,20 @@ struct NewTodayView: View {
                     .foregroundColor(style.primaryText.color)
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 if todayMeals.isEmpty {
-                    Text(T("nt3.empty"))
-                        .font(.subheadline)
-                        .foregroundColor(style.secondaryText.color)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    // Leerer Zustand mit einem Satz und einem Knopf (Branchenstandard).
+                    VStack(alignment: .leading, spacing: style.spacing.s) {
+                        Text(T("nt3.empty"))
+                            .font(.subheadline)
+                            .foregroundColor(style.secondaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let onAdd {
+                            Button(action: onAdd) {
+                                Label(T("ns.today.add"), systemImage: "plus")
+                            }
+                            .buttonStyle(SurfaceSecondaryButtonStyle())
+                        }
+                    }
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 } else {
                     ForEach(todayMeals) { meal in
                         NavigationLink {

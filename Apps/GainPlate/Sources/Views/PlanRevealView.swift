@@ -107,6 +107,15 @@ struct PlanRevealView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                                 .padding(.top, 2)
                         }
+                        // Neue Oberfläche: sagen, wo man die Zahlen später ändert (Branchenstandard „Plan anpassbar“).
+                        // Nicht im Schutzfall, dort sind Ziele bewusst gesperrt.
+                        if NewSurface.isOn && !Protection.showsSafetyNote(plan: plan) {
+                            Label(T("ns.plan.editLater"), systemImage: "slider.horizontal.3")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.top, 2)
+                        }
                     }
                 }
 

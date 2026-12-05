@@ -50,7 +50,11 @@ struct NewEntrySheet: View {
             NewSearchSheet(onFinished: { dismiss() })
         }
         // Bildschirmfotos: Strichcode-Ablauf gleich offen (`-shotEntryChoice YES -shotBarcode YES`).
-        .onAppear { if UserDefaults.standard.bool(forKey: "shotBarcode") { showBarcode = true } }
+        .onAppear {
+            if UserDefaults.standard.bool(forKey: "shotBarcode") { showBarcode = true }
+            // Bildschirmfotos: Suchen-Blatt gleich offen (`-shotEntryChoice YES -shotSearch YES`).
+            if UserDefaults.standard.bool(forKey: "shotSearch") { showSearch = true }
+        }
     }
 
     private func row(_ choice: NewEntryChoice) -> some View {
