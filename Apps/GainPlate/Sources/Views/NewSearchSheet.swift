@@ -500,7 +500,7 @@ struct NewSearchSheet: View {
                 found = try await OpenFoodFacts.search(q, language: language, region: Locale.current.region?.identifier)
             }
             if Task.isCancelled { return }
-            results = found
+            results = OpenFoodFacts.dietOrdered(found, diet: OnboardingStore.load()[NewQuestionnaire.dietID])
             isLoading = false
         } catch OpenFoodFacts.LookupError.notFound {
             if Task.isCancelled { return }
