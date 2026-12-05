@@ -904,3 +904,34 @@ final class DueRemindersTests: XCTestCase {
         XCTAssertEqual(DueReminders.plan(items, group: "t", now: date(1), calendar: calendar).count, DueReminders.maxBatches)
     }
 }
+
+@MainActor
+final class PendingScanTests: XCTestCase {
+    func testRunsToResultAndRetriesAfterFailure() async {
+        var calls = 0
+        let scan = PendingScan<Int>(id: UUID(), images: []) {
+            calls += 1
+            return calls == 1 ? .failed(.offline) : .done(42)
+        }
+        XCTAssertTrue(scan.isRunning)
+        scan.start()
+        await scan.finished()
+        guard case .failed(.offline) = scan.state else { return XCTFail("erst Fehler erwartet") }
+        scan.retry()
+        XCTAssertTrue(scan.isRunning)
+        await scan.finished()
+        guard case .done(42) = scan.state else { return XCTFail("dann Ergebnis erwartet") }
+        scan.retry()
+        XCTAssertEqual(calls, 2, "nach Erfolg kein neuer Versuch")
+    }
+
+    func testCancelKeepsState() async {
+        let scan = PendingScan<Int>(id: UUID(), images: []) {
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            return .done(1)
+        }
+        scan.start()
+        scan.cancel()
+        XCTAssertTrue(scan.isRunning)
+    }
+}
