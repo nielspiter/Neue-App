@@ -185,6 +185,16 @@ struct AppMapView: View {
         return names.isEmpty ? nil : T("plan3.map.areas", names.joined(separator: ", "))
     }
 
+    /// D166: Zweck-Zeilen der neuen Oberfläche (ohne Einblicke, Profil statt Plan).
+    private func purpose(_ tab: SettingsIndex.Tab) -> String {
+        guard NewSurface.isOn else { return tab.purpose }
+        switch tab {
+        case .plan: return T("ns.help3.map.profile")
+        case .progress: return T("ns.help3.map.progress")
+        default: return tab.purpose
+        }
+    }
+
     var body: some View {
         let audience: SettingsAudience = SettingsAudience.current(plan: planStore.plan)
         // D160: Die neue Oberfläche hat nur Heute, Foto, Fortschritt und Profil.
@@ -195,7 +205,7 @@ struct AppMapView: View {
             ForEach(Array(tabs.enumerated()), id: \.offset) { index, tab in
                 HStack(alignment: .top, spacing: 12) {
                     VStack(spacing: 0) {
-                        Image(systemName: tab.symbol)
+                        Image(systemName: NewSurface.isOn && tab == .plan ? "person.crop.circle" : tab.symbol)
                             .font(.body.weight(.medium))
                             .foregroundStyle(tab == .photo ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.primary))
                             .frame(width: 32, height: 32)
@@ -209,7 +219,7 @@ struct AppMapView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(NewSurface.isOn && tab == .plan ? T("ns.tab.profile") : tab.title)
                             .font(.subheadline.weight(.semibold))
-                        Text(NewSurface.isOn && tab == .plan ? T("ns.help3.map.profile") : tab.purpose)
+                        Text(purpose(tab))
                             .font(.footnote)
                             .foregroundStyle(Color.surfaceSecondary)
                             .fixedSize(horizontal: false, vertical: true)

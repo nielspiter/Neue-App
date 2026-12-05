@@ -4572,3 +4572,6 @@
 "ns.help3.diary.where" = "“Today”: tap an entry, swipe it sideways or press and hold";
 "ns.help3.weekly.where" = "Progress; set your goal under Profile › My goals";
 "ns.help3.expenditure.where" = "Progress: card “Changes in energy expenditure”, once there is enough data";
+
+// D166
+"ns.help3.map.progress" = "Weight, calories and nutrients over longer periods.";

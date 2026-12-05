@@ -4572,3 +4572,6 @@
 "ns.help3.diary.where" = "„Heute“: Eintrag antippen, zur Seite wischen oder lange drücken";
 "ns.help3.weekly.where" = "Fortschritt; dein Ziel stellst du unter Profil › Meine Ziele ein";
 "ns.help3.expenditure.where" = "Fortschritt: Karte „Änderungen im Energieverbrauch“, sobald genug Daten da sind";
+
+// D166
+"ns.help3.map.progress" = "Gewicht, Kalorien und Nährwerte über längere Zeit.";
