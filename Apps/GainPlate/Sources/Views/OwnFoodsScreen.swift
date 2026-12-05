@@ -51,7 +51,7 @@ struct OwnFoodsScreen: View {
             }
             Section {
                 HStack {
-                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    Image(systemName: "magnifyingglass").foregroundStyle(Color.surfaceSecondary)
                         .accessibilityHidden(true)
                     TextField(T("lib7.search.placeholder"), text: $query).autocorrectionDisabled()
                 }
@@ -81,7 +81,7 @@ struct OwnFoodsScreen: View {
             Section {
                 Text(T("own4.eig.tolerable.d"))
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } header: {
                 Text(T("own4.eig.tolerable"))
@@ -196,7 +196,7 @@ struct OwnFoodsScreen: View {
         return Section {
             if list.isEmpty {
                 Text(T(searching ? "lib7.search.none" : "log.lib.favorites.empty"))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Color.surfaceSecondary)
             }
             ForEach(list) { favorite in
                 objectRow(symbol: "star", title: favorite.name,
@@ -240,18 +240,18 @@ struct OwnFoodsScreen: View {
         let label = HStack(spacing: 10) {
             Image(systemName: symbol)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .frame(width: 24)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).foregroundStyle(.primary).lineLimit(2)
                 if !detail.isEmpty {
-                    Text(detail).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    Text(detail).font(.caption.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
                 }
                 if tolerable {
                     Label(T("own4.eig.tolerable.badge"), systemImage: "leaf")
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                 }
             }
             Spacer(minLength: 4)
@@ -283,7 +283,7 @@ struct OwnFoodsScreen: View {
 
     private func emptyRow(_ text: String, action: String, perform: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(text).font(.footnote).foregroundStyle(.secondary)
+            Text(text).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             if !searching {
                 Button(action: perform) { Label(action, systemImage: "plus") }

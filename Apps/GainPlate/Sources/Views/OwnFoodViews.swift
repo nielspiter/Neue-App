@@ -67,7 +67,7 @@ struct AmountSheet: View {
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .frame(width: 90)
-                        Text(unit).foregroundStyle(.secondary)
+                        Text(unit).foregroundStyle(Color.surfaceSecondary)
                     }
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
@@ -187,7 +187,7 @@ struct LibraryRow: View {
                 HStack(spacing: 10) {
                     Image(systemName: symbol)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .frame(width: 24)
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 4) {
@@ -197,9 +197,9 @@ struct LibraryRow: View {
                                     .accessibilityLabel(T("fav.badge"))
                             }
                         }
-                        Text(detail).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        Text(detail).font(.caption.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
                         if !note.isEmpty {
-                            Text(note).font(.caption).foregroundStyle(.secondary)
+                            Text(note).font(.caption).foregroundStyle(Color.surfaceSecondary)
                         }
                     }
                 }
@@ -299,7 +299,7 @@ struct OwnFoodEditor: View {
                 TextField(T("lib7.food.brand"), text: $brand)
                 Toggle(T("lib7.food.liquid"), isOn: $isLiquid)
                 HStack {
-                    Image(systemName: "barcode").foregroundStyle(.secondary)
+                    Image(systemName: "barcode").foregroundStyle(Color.surfaceSecondary)
                         .accessibilityHidden(true)
                     TextField(T("g25.food.barcode"), text: $barcode)
                         .keyboardType(.numberPad)
@@ -433,7 +433,7 @@ struct OwnFoodEditor: View {
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .frame(width: 90)
-            Text(unit).foregroundStyle(.secondary)
+            Text(unit).foregroundStyle(Color.surfaceSecondary)
         }
     }
 

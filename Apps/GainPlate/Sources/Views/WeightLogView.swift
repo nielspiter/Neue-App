@@ -28,7 +28,7 @@ struct WeightLogView: View {
             }
             if shown.isEmpty {
                 Text(T("weight.list.empty"))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
             } else {
                 Section {
                     ForEach(Array(shown.enumerated()), id: \.element.persistentModelID) { index, entry in
@@ -43,7 +43,7 @@ struct WeightLogView: View {
                                     if NewSurface.isOn {
                                         Text(entry.date.formatted(.dateTime.weekday(.wide)))
                                             .font(.caption)
-                                            .foregroundStyle(.secondary)
+                                            .foregroundStyle(Color.surfaceSecondary)
                                     }
                                 }
                                 Spacer()
@@ -51,12 +51,12 @@ struct WeightLogView: View {
                                     // D88: Einheit aus den Einstellungen statt fest „kg“.
                                     Text(Units.massText(entry.kg))
                                         .monospacedDigit()
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(Color.surfaceSecondary)
                                     if NewSurface.isOn, let delta = WeightLogLogic.delta(at: index, in: shown.map(\.kg)) {
                                         Text(Units.massText(delta, signed: true))
                                             .font(.caption)
                                             .monospacedDigit()
-                                            .foregroundStyle(.secondary)
+                                            .foregroundStyle(Color.surfaceSecondary)
                                     }
                                 }
                                 Image(systemName: "chevron.right")

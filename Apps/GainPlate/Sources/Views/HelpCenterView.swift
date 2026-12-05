@@ -47,7 +47,7 @@ struct HelpCenterView: View {
             Section {
                 if results.isEmpty {
                     Text(T("help3.noResults"))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                 } else {
                     ForEach(results) { article in
                         NavigationLink {
@@ -58,12 +58,12 @@ struct HelpCenterView: View {
                                     Text(article.title)
                                     Text(article.whereToFind)
                                         .font(.footnote)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(Color.surfaceSecondary)
                                         .lineLimit(2)
                                 }
                             } icon: {
                                 Image(systemName: article.symbol)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Color.surfaceSecondary)
                             }
                         }
                     }
@@ -160,7 +160,7 @@ struct HelpArticleView: View {
             Section {
                 Label(article.whereToFind, systemImage: "arrow.turn.down.right")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
             } header: {
                 Text(T("help3.whereHeader"))
             }
@@ -207,12 +207,12 @@ struct AppMapView: View {
                         Text(tab.title).font(.subheadline.weight(.semibold))
                         Text(tab.purpose)
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.surfaceSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                         if let line = areaLine(tab, audience) {
                             Text(line)
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.surfaceSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
