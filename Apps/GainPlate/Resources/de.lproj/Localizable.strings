@@ -4591,3 +4591,6 @@
 
 // D163: Suchbeispiel (nur Tests)
 "ns.help3.search.goal" = "Ziel ändern";
+
+// D178
+"ns.help3.protection.body" = "Hast du im Fragebogen eine Essstörung in der Vorgeschichte angegeben oder ist dein Gewicht sehr niedrig, wird GainPlate ruhiger: keine Restzahlen, keine Serien, keine Essens-Ideen und keine Vorschläge, mehr zu essen. Hilfe-Adressen findest du im Profil unter „Hilfe“. GainPlate ersetzt keine ärztliche Begleitung.";

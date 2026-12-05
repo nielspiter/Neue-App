@@ -4591,3 +4591,6 @@
 
 // D163: Suchbeispiel (nur Tests)
 "ns.help3.search.goal" = "change goal";
+
+// D178
+"ns.help3.protection.body" = "If you stated a history of an eating disorder in the questionnaire or your weight is very low, GainPlate becomes calmer: no remaining numbers, no streaks, no food ideas and no suggestions to eat more. You find help contacts in Profile under “Help”. GainPlate does not replace medical care.";

@@ -56,7 +56,7 @@ enum HelpCenter {
             case .diary: return NewSurface.isOn ? T("ns.help3.diary.body") : T("help3.diary.body")
             case .weekly: return T("help3.weekly.body")
             case .expenditure: return T("help3.expenditure.body")
-            case .protection: return T("help3.protection.body")
+            case .protection: return NewSurface.isOn ? T("ns.help3.protection.body") : T("help3.protection.body")
             case .data: return T("help3.data.body")
             case .subscription: return T("help3.subscription.body")
             case .shortcuts: return T("help3.shortcuts.body")
