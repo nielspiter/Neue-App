@@ -94,7 +94,14 @@ final class NewQuestionnaireTests: XCTestCase {
             let base: OnboardingAnswers = answers(goal: goal, pace: "standard")
             var explicit: OnboardingAnswers = base
             for (key, value) in NewQuestionnaire.droppedDefaults { explicit[key] = value }
-            XCTAssertEqual(plan(base), plan(explicit), "Ziel \(goal)")
+            // Der Plan merkt sich die Roh-Antwort (z. B. `appetite`), darum die Zahlen vergleichen, nicht den ganzen Plan.
+            let a: GainPlan = plan(base), b: GainPlan = plan(explicit)
+            XCTAssertEqual(a.kcalTarget, b.kcalTarget, "Ziel \(goal)")
+            XCTAssertEqual(a.proteinTarget, b.proteinTarget, "Ziel \(goal)")
+            XCTAssertEqual(a.carbsTarget, b.carbsTarget, "Ziel \(goal)")
+            XCTAssertEqual(a.fatTarget, b.fatTarget, "Ziel \(goal)")
+            XCTAssertEqual(a.weeklyGainKg, b.weeklyGainKg, "Ziel \(goal)")
+            XCTAssertEqual(a.goal, b.goal, "Ziel \(goal)")
         }
         // Trainingserfahrung: ohne Antwort dieselbe Wirkung wie der Standard „1 bis 2 Jahre“.
         XCTAssertEqual(TrainingExperience.effect(nil, goal: .both), TrainingExperience.effect(.intermediate, goal: .both))
