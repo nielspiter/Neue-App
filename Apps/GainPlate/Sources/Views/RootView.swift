@@ -36,6 +36,9 @@ struct RootView: View {
     @State private var showEntryChoice = false
     @State private var pendingEntryChoice: NewEntryChoice?
     @State private var showExerciseAdd = false
+    /// P14: schlanke Blätter der neuen Oberfläche (nur über „Eintragen“, nur bei `NewSurface.isOn`).
+    @State private var showNewTraining = false
+    @State private var showNewWeight = false
 
     /// Letzte Wiegung als Startwert, sonst Startgewicht aus dem Plan.
     private var latestWeight: Double {
@@ -66,10 +69,10 @@ struct RootView: View {
                     DiaryView(onScan: { openScan() })
                 },
                 ShellTab(id: "progress", title: T("tab.progress"), systemImage: "chart.line.uptrend.xyaxis") {
-                    ProgressScreen()
+                    if NewSurface.isOn { NewProgressView() } else { ProgressScreen() }
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "scope") {
-                    PlanScreen()
+                    if NewSurface.isOn { NewProfileView() } else { PlanScreen() }
                 }
             ].filter { NewSurface.visibleTabs(on: NewSurface.isOn).contains($0.id) },
             // Neue Oberfläche (P0): Tagebuch abgeschaltet, nicht gelöscht (`NewSurface`).
@@ -182,6 +185,12 @@ struct RootView: View {
         }
         .sheet(isPresented: $showExerciseAdd) {
             ExerciseAddSheet(day: .now, showsKcal: ExerciseRules.showsKcal(GateState.current(plan: planStore.plan)))
+        }
+        .sheet(isPresented: $showNewTraining) {
+            NewTrainingSheet(showsKcal: ExerciseRules.showsKcal(GateState.current(plan: planStore.plan)))
+        }
+        .sheet(isPresented: $showNewWeight) {
+            NewWeightSheet(initial: latestWeight)
         }
         .sheet(isPresented: $showWeightFromAction) {
             WeightEntrySheet(initial: latestWeight)
@@ -321,9 +330,9 @@ struct RootView: View {
             quickAddStart = start
             showQuickAdd = true
         case .exercise:
-            showExerciseAdd = true
+            if NewSurface.isOn { showNewTraining = true } else { showExerciseAdd = true }
         case .weight:
-            showWeightFromAction = true
+            if NewSurface.isOn { showNewWeight = true } else { showWeightFromAction = true }
         }
     }
 

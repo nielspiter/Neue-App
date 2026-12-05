@@ -7,6 +7,8 @@ struct NewEntrySheet: View {
     let onPick: (NewEntryChoice) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    /// Paket P11: „Strichcode“ öffnet den eigenen Ablauf direkt aus diesem Blatt (ein Weg, kein zweites Blatt „Hinzufügen“).
+    @State private var showBarcode = false
 
     private var style: SurfaceStyle { SurfaceStyle.current }
 
@@ -19,8 +21,12 @@ struct NewEntrySheet: View {
                 VStack(spacing: style.spacing.s) {
                     ForEach(choices) { choice in
                         Button {
-                            onPick(choice)
-                            dismiss()
+                            if choice == .barcode {
+                                showBarcode = true
+                            } else {
+                                onPick(choice)
+                                dismiss()
+                            }
                         } label: {
                             row(choice)
                         }
@@ -33,6 +39,9 @@ struct NewEntrySheet: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(style.background.color)
         .presentationDetents([.large])
+        .sheet(isPresented: $showBarcode) {
+            NewBarcodeFlowView(onFinished: { dismiss() })
+        }
     }
 
     private func row(_ choice: NewEntryChoice) -> some View {
