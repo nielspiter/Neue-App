@@ -4379,3 +4379,6 @@
 
 /* Neue Oberfläche: Knopf im leeren Heute */
 "ns.today.add" = "Mahlzeit eintragen";
+
+/* Neue Oberfläche: Hinweis auf dem fertigen Plan */
+"ns.plan.editLater" = "Kalorien und Nährwerte kannst du jederzeit unter Profil › Meine Ziele anpassen.";

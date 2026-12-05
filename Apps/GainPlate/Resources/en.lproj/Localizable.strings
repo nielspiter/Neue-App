@@ -4379,3 +4379,6 @@
 
 /* Neue Oberfläche: Knopf im leeren Heute */
 "ns.today.add" = "Log a meal";
+
+/* Neue Oberfläche: Hinweis auf dem fertigen Plan */
+"ns.plan.editLater" = "You can adjust calories and nutrients any time under Profile › My goals.";
