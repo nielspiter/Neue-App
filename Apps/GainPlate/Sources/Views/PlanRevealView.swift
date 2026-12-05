@@ -12,6 +12,8 @@ struct PlanRevealView: View {
 
     @State private var appeared = false
     @State private var building = true
+    /// D60 (Leitbild Nr. 28): Prozentzahl, die mit dem Ring mitläuft; verlängert die Wartezeit nicht.
+    @State private var percent: Int = 0
     @State private var showsTargetEditor = false
 
     var body: some View {
@@ -48,13 +50,23 @@ struct PlanRevealView: View {
     /// Kurze Phase "Plan wird erstellt", damit das Ergebnis wie erarbeitet wirkt.
     private var buildingView: some View {
         VStack(spacing: 22) {
-            ProgressRing(progress: appeared ? 1 : 0.05, lineWidth: 12)
-                .frame(width: 110, height: 110)
-                .animation(.easeInOut(duration: 2.2), value: appeared)
+            ZStack {
+                ProgressRing(progress: appeared ? 1 : 0.05, lineWidth: 12)
+                    .animation(.easeInOut(duration: 2.2), value: appeared)
+                if NewSurface.isOn {
+                    Text("\(percent) %")
+                        .font(.system(.title3, design: .rounded).weight(.bold))
+                        .monospacedDigit()
+                        .contentTransition(.numericText())
+                }
+            }
+            .frame(width: 110, height: 110)
             Text(T("plan.building")).font(theme.font(.title3, weight: .semibold))
             VStack(alignment: .leading, spacing: 10) {
-                ForEach([T("plan.building.1"), T("plan.building.2"), T("plan.building.3")], id: \.self) { line in
-                    Label(line, systemImage: "checkmark.circle.fill")
+                let lines: [String] = [T("plan.building.1"), T("plan.building.2"), T("plan.building.3")]
+                ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
+                    let done: Bool = !NewSurface.isOn || percent >= (index + 1) * 30
+                    Label(line, systemImage: done ? "checkmark.circle.fill" : "circle")
                         .foregroundStyle(.secondary)
                         .font(.system(.subheadline))
                 }
@@ -62,6 +74,14 @@ struct PlanRevealView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear { appeared = true }
+        .task {
+            guard NewSurface.isOn else { return }
+            // In 2 s auf 100 (die Wartezeit selbst bleibt die bisherige).
+            for step in 1...20 {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                withAnimation { percent = step * 5 }
+            }
+        }
     }
 
     /// Satz unter den Tageszielen: was die Trainingserfahrung geändert hat; beim Körperumbau (geführt, ohne Schutzfall)
