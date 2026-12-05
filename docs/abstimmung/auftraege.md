@@ -15,7 +15,12 @@ Namen im Bericht nennen. Nie ohne Lieferung oder Meldung enden.
 (d) Je Runde eine Zeile an `docs/abstimmung/zugang2-takt.md` (auf diesem Zweig) anhängen:
 `Zeit UTC | Auftrag | Modell | geliefert ja/nein | Grund, falls nein`.
 (e) Modell-Regel unverändert (`docs/UEBERGABE.md`, „Modell-Regel für beide Zugänge“).
-Zugang 1 hält immer mindestens 3 offene Aufträge bereit. (f) Siehst du weniger als 3 offene Aufträge, sofort eine Zeile in `an-ersten-zugang.md` („Vorrat niedrig: n offen“) und weiterarbeiten; Zugang 1 füllt nach (Inhaber 5.12.: ununterbrochen arbeiten). Reihenfolge: nach Nummer „Reihenfolge“, sonst von oben nach unten.
+Zugang 1 hält immer mindestens 3 offene Aufträge bereit. (f) Siehst du weniger als 3 offene Aufträge, sofort eine Zeile in `an-ersten-zugang.md` („Vorrat niedrig: n offen“) und weiterarbeiten; Zugang 1 füllt nach (Inhaber 5.12.: ununterbrochen arbeiten).
+(g) Weiterlaufen ohne den Inhaber: In jeder Runde, die ohnehin läuft, setzt die Hauptsitzung am Ende selbst einen
+`send_later`-Wecker in 2 Minuten (Anlass `own_followup`, Text „weiter: nächsten offenen Auftrag abarbeiten“), auch wenn
+gerade nichts offen ist (dann in 30 Minuten, um neue Aufträge abzuholen). Das ist kein neuer Zeitplan. Wird auch das
+abgelehnt, Grund ins Taktbuch schreiben und normal enden. Den Inhaber nie um Anstöße, Erlaubnisse oder Kontrolle bitten:
+Er ist für den Betrieb nicht zuständig (Inhaber 5.12. 16:25 UTC). Reihenfolge: nach Nummer „Reihenfolge“, sonst von oben nach unten.
 
 Hinweis 5.12.: Konnte eine Runde nicht arbeiten (zum Beispiel weil das Hochladen auf einen neuen Zweig abgelehnt wurde), trotzdem kurz in `an-ersten-zugang.md` auf diesem Zweig melden, was fehlte.
 Bremse Zugang 2: aus (Stand 2026-12-04 abends, gesetzt von Zugang 1; Bedeutung: `docs/UEBERGABE.md` Abschnitt 3 Nr. 6)
