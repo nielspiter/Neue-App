@@ -114,5 +114,5 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D30 Tagesscore-Blatt mit Erklärseite (eigene Texte) (als Tagesübersicht ohne Punktzahl und ohne Rot, Schutz vor Druck; Punktzahl wäre Stufe-2-Frage)
 - [~] D31 Profil-Unterseiten (Einstellungen, Gewichtsverlauf, Ringfarben erklärt) und fehlende Fragebogen-Seiten (Zeile Einstellungen im Profil; Gewichtsverlauf, Ringfarben und Fragebogen-Seiten offen)
 - [ ] D32 Gewichtsverlauf als eigene Profil-Unterseite (Liste aller Wiegungen mit Datum, Wischen zum Löschen, Trend daneben)
-- [ ] D33 Seite „Ringfarben erklärt“ (eigene Texte, was jede Farbe auf Heute bedeutet), erreichbar aus dem Profil und per Info-Knopf auf Heute
+- [x] D33 (5.12.: Seite fertig, erreichbar aus der Tagesübersicht beim Antippen des Rings) Seite „Ringfarben erklärt“ (eigene Texte, was jede Farbe auf Heute bedeutet), erreichbar aus dem Profil und per Info-Knopf auf Heute
 - [ ] D34 Mengen-Blatt im Aufbau der neuen Oberfläche (große Zahl, Schnellwahl ½ / 1 / 1½ / 2, Gramm-Feld)

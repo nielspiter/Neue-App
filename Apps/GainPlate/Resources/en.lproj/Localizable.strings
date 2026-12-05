@@ -4449,3 +4449,9 @@
 "ns.search.more" = "Show %d more results";
 "ns.week.dayA11y" = "%@, %@ of %@ kcal";
 "ns.week.dayA11y.none" = "%@, nothing logged";
+"ns.rings.title" = "What the colors mean";
+"ns.rings.kcal" = "The big ring shows how much of your calorie target you have eaten today. Full means target reached.";
+"ns.rings.macro" = "The small ring shows how much of your daily target for this nutrient you have eaten. It never goes past full.";
+"ns.rings.week.title" = "The week bar at the top";
+"ns.rings.week" = "A dot means something is logged on that day. The outlined day is today, the filled one is the day you are looking at.";
+"ns.rings.note" = "The colors do not judge. There is no red for too little or too much, they only show where you are.";

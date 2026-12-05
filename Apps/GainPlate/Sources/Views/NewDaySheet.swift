@@ -20,6 +20,12 @@ struct NewDaySheet: View {
                                 color: style.accent(for: macro).color)
                         }
                     }
+                    NavigationLink {
+                        NewRingsExplainedView()
+                    } label: {
+                        Label(T("ns.rings.title"), systemImage: "info.circle")
+                            .font(.subheadline)
+                    }
                     Text(T("ns.day.note"))
                         .font(.footnote)
                         .foregroundColor(style.secondaryText.color)
