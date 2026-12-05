@@ -4580,3 +4580,8 @@
 "ns.help3.diary.title" = "Edit, save and repeat entries";
 "ns.help3.diary.body" = "On “Today”, tap an entry to see and change its amount and values. Swipe right: “Save” or “Log again”. Swipe left: delete; for a few seconds you can bring it back with “Undo”. Press and hold does the same. Pick another day in the week bar at the top.";
 "ns.help3.logging.body" = "Use the plus button on “Today”: photo, barcode, search and saved, plus exercise and weight. Search finds foods from the database and your own foods and dishes. Only what you photograph or describe for an estimate is sent to the AI service.";
+
+// D171: „Wo“-Zeilen der neuen Oberfläche
+"ns.help3.data.where" = "Profile › Export and backup; “Delete all data” at the bottom of Profile";
+"ns.help3.shortcuts.where" = "Home Screen: press and hold the app icon; Siri and the Shortcuts app";
+"ns.help3.subscription.where" = "Profile › Subscription";

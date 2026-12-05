@@ -254,4 +254,6 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D168 Hilfe-Karte: Einstellungs-Zeile unter Profil ist sehr lang (n25); auf der neuen Oberfläche kürzen oder weglassen (Profil hat eigene Zeilen) | Z1 begonnen, erledigt 5.12. (Zeilen auf neuer Oberfläche ausgeblendet)
 - [x] D169 Tests: AppMapView-Reiterliste der neuen Oberfläche (vier Bereiche) und neue Hilfe-„wo“-Zeilen ohne „Tagebuch“/„Plan“ (DE+EN) | Z1 begonnen, erledigt 5.12. (HelpMapNewSurfaceTests)
 - [ ] D170 Fotolauf nach D166–D168 (Hilfe-Karte n25, Artikel „Einträge ändern“) auswerten; Hilfe-Artikel-Bild der neuen Oberfläche in die private Liste, falls es fehlt | Z2
-- [ ] D171 Hilfe-Artikel „Abkürzungen“ (shortcuts) und „Daten“ (data) auf der neuen Oberfläche gegen die echten Wege prüfen (Profil › Export und Sicherung) | Z2
+- [x] D171 Hilfe-Artikel „Abkürzungen“ (shortcuts) und „Daten“ (data) auf der neuen Oberfläche gegen die echten Wege prüfen (Profil › Export und Sicherung) | Z1 begonnen, erledigt 5.12. (wo-Zeilen data, shortcuts, subscription)
+- [ ] D172 Hilfe „Schutz“ (protection.where „Plan: Hinweis ganz oben“) auf der neuen Oberfläche: echte Stelle des Hinweises suchen und eigene wo-Zeile anlegen | Z2
+- [ ] D173 Nach 12.12.: Hilfe „Abo“ (subscription.body) nennt „Plan › App und Daten › Premium und Gutschein“; eigene Fassung für die neue Oberfläche (Bezahl-Nähe, darum erst nach 12.12.) | Z2

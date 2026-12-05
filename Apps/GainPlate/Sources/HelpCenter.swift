@@ -75,9 +75,9 @@ enum HelpCenter {
             case .weekly: return NewSurface.isOn ? T("ns.help3.weekly.where") : T("help3.weekly.where")
             case .expenditure: return NewSurface.isOn ? T("ns.help3.expenditure.where") : T("help3.expenditure.where")
             case .protection: return T("help3.protection.where")
-            case .data: return T("help3.data.where")
-            case .subscription: return T("help3.subscription.where")
-            case .shortcuts: return T("help3.shortcuts.where")
+            case .data: return NewSurface.isOn ? T("ns.help3.data.where") : T("help3.data.where")
+            case .subscription: return NewSurface.isOn ? T("ns.help3.subscription.where") : T("help3.subscription.where")
+            case .shortcuts: return NewSurface.isOn ? T("ns.help3.shortcuts.where") : T("help3.shortcuts.where")
             default: return P8Help.whereToFind(self)
             }
         }
