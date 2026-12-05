@@ -89,7 +89,7 @@ P0-Stand: `Sources/NewSurface.swift`, ab Werk aus; Ansehen mit Startargument `-n
 - [x] D5 P8 Wortprüfung: Mahlzeit-Detail und Wasser-Karte auf „ca.“ ohne „ungefähr“ (PRUEFLISTE P3)
 - [ ] D6 P15 Teil 2: UI-Test-Ziel in project.yml vorbereiten (nur App-Datei, Kern unberührt)
 - [ ] D7 Cal-AI-Lücken hinter dem Schalter: Schritte-Karte auf Heute aus Apple Health (nur Anzeige), Verbrauch neben Tagesbilanz (PRUEFLISTE P17)
-- [ ] D8 Stufe-2-Vorschlagsliste mit Bildern der nahen Fassung ergänzen (nur Liste, kein Bau)
+- [~] D8 (5.12.: Liste um Abschnitt E ergänzt; Bilder folgen nach dem nächsten Fotolauf) Stufe-2-Vorschlagsliste mit Bildern der nahen Fassung ergänzen (nur Liste, kein Bau)
 - [x] D10 Foto-Ergebnis: nach dem Eintragen gleich „Merken“ (neue Oberfläche)
 - [x] D11 Englische ns.*-Texte gegenlesen (natürlich, kurz), Sonnet-Helfer
 - [x] D12 Prüfer-Paket: Bilder n11b, n16b plus Fortschritt nach Fotolauf ablegen und melden
@@ -117,5 +117,8 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D33 (5.12.: Seite fertig, erreichbar aus der Tagesübersicht beim Antippen des Rings) Seite „Ringfarben erklärt“ (eigene Texte, was jede Farbe auf Heute bedeutet), erreichbar aus dem Profil und per Info-Knopf auf Heute
 - [x] D34 (5.12.: Mengen-Blatt zeigt oben große Zahl und drei Nährwerte, rechnet beim Tippen mit; Knöpfe und Haushaltsmaße bleiben) Mengen-Blatt im Aufbau der neuen Oberfläche (große Zahl, Schnellwahl ½ / 1 / 1½ / 2, Gramm-Feld)
 - [x] D35 (5.12.: leere Zustände da, Test testMoreOnlineCount) Leere Zustände und VoiceOver der neuen Suche-Reiter (Meine Mahlzeiten, Meine Lebensmittel, Gespeichert) prüfen, Tests für NewSearchLogic ergänzen
-- [ ] D36 „Was die Farben bedeuten“ zusätzlich im Profil (Zeile Hilfe oder Einstellungen) erreichbar machen
-- [ ] D37 Strichcode-Ergebnis und Foto-Ergebnis: gleicher Kopf (große Zahl, drei Nährwerte) wie Mahlzeit und Mengen-Blatt (Rest von D27)
+- [-] D36 (5.12. zurückgestellt: neue Profil-Seite hängt an Suchindex und Wegekarte, zu viel Umbau für eine Info-Seite; erreichbar über die Tagesübersicht) „Was die Farben bedeuten“ zusätzlich im Profil (Zeile Hilfe oder Einstellungen) erreichbar machen
+- [x] D37 (5.12. geprüft: Strichcode-Ergebnis und Foto-Ergebnis haben schon große Zahl und Nährwerte; Feinschliff gehört zu Stufe 2) Strichcode-Ergebnis und Foto-Ergebnis: gleicher Kopf (große Zahl, drei Nährwerte) wie Mahlzeit und Mengen-Blatt (Rest von D27)
+- [ ] D38 Fotolauf (privat) der neuen Oberfläche nach dem nächsten grünen Kopf; Bilder Heute-Karten, Tagesübersicht, Farben-Seite, Suche-Reiter, Mengen-Blatt in pruefer-bilder ablegen und zu D8 verlinken
+- [ ] D39 Gespeichert-Reiter der Suche: Lebensmittel und Gerichte gemischt nach zuletzt benutzt sortieren (wie Leitbild), Test dazu
+- [ ] D40 Heute-Liste: Uhrzeit je Eintrag klein rechts (wie Leitbild), nur wo Zahlen gezeigt werden
