@@ -96,4 +96,4 @@ P0-Stand: `Sources/NewSurface.swift`, ab Werk aus; Ansehen mit Startargument `-n
 - [x] D13 VoiceOver: Ringe und Makro-Kacheln auf Heute und Tagesziele mit einer gesprochenen Zeile („Eiweiß, 80 von 150 Gramm“) (geprüft 5.12.: Ringe sind ausgeblendet, Kachel und Zeile werden als eine Zeile mit Wert, Ziel und Name gelesen; nichts zu ändern)
 - [x] D14 Leere Zustände der neuen Oberfläche prüfen (kein Plan, keine Mahlzeit, kein Gewicht) und Tests dazu (Heute hatte schon testEmptyDayShowsFullTarget; Fortschritt: zwei neue Tests)
 - [x] D15 Test: geänderte Tagesziele (NutritionGoalEdit.apply) wirken sofort auf Heute (NewTodaySummary-Ziele) und Fortschritt (Wochenbalken-Ziel) (Test testSavedGoalsReachToday; Fortschritt nutzt denselben Plan-Weg)
-- [ ] D16 Tagesziel-Blatt: Eingabe außerhalb der Grenzen zeigt vor dem Speichern, auf welchen Wert gekappt wird (kein stilles Ändern)
+- [x] D16 Tagesziel-Blatt: Eingabe außerhalb der Grenzen zeigt vor dem Speichern, auf welchen Wert gekappt wird (kein stilles Ändern) (Hinweis „Wird als … gesichert.“ unter der Eingabe)

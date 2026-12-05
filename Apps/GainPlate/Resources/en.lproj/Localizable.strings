@@ -4402,6 +4402,7 @@
 /* Neue Oberfläche: Tagesziele */
 "ns.goals.balance" = "The numbers always add up: change calories or protein and carbs adjust. Change carbs or fat and calories adjust.";
 "ns.goals.range" = "Allowed: %@ to %@";
+"ns.goals.clamped" = "Will be saved as %@.";
 "ns.goals.save" = "Save";
 "ns.goals.cancel" = "Cancel";
 

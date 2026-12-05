@@ -123,7 +123,14 @@ struct NewGoalValueSheet: View {
                         Text(field == .kcal ? "kcal" : "g").foregroundStyle(.secondary)
                     }
                 } footer: {
-                    Text(T("ns.goals.range", plain(field.range.lowerBound), plain(field.range.upperBound)))
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(T("ns.goals.range", plain(field.range.lowerBound), plain(field.range.upperBound)))
+                        // Außerhalb der Grenzen: vor dem Sichern sagen, welcher Wert gespeichert wird (nichts still ändern).
+                        if let parsed, NutritionGoalEdit.clamp(parsed, field) != parsed {
+                            Text(T("ns.goals.clamped", plain(NutritionGoalEdit.clamp(parsed, field))))
+                                .foregroundStyle(.orange)
+                        }
+                    }
                 }
             }
             .navigationTitle(T(field.titleKey))
