@@ -14,6 +14,8 @@ struct NewTodayView: View {
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
+    /// Gespeicherte Mahlzeiten (Lesezeichen), damit ein Foto-Gericht ohne Zutaten gemerkt werden kann (Durchklick P7).
+    @Query private var favorites: [FavoriteMeal]
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
 
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -78,6 +80,16 @@ struct NewTodayView: View {
                             mealRow(meal)
                         }
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                            let saved: Bool = Favorites.isFavorite(meal, in: favorites)
+                            Button {
+                                Favorites.toggle(meal, favorites: favorites, in: context)
+                            } label: {
+                                Label(saved ? T("ns.detail.unsave") : T("ns.detail.save"),
+                                      systemImage: saved ? "bookmark.slash" : "bookmark")
+                            }
+                            .tint(style.kcalAccent.color)
+                        }
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                             Button(role: .destructive) {
                                 EntryService(context: context).removeAndSave(meal)

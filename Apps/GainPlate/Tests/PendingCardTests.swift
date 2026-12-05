@@ -28,4 +28,22 @@ final class PendingCardTests: XCTestCase {
     func testCoreRejectionKeepsTip() {
         XCTAssertEqual(PendingCard.make(.rejected(ScanRejection(tip: "Näher ran"))), .rejected(tip: "Näher ran"))
     }
+
+    // Prüfer: kein Doppel-Eintrag, kein Verlust beim Abbrechen.
+    func testClosingWithoutSavingKeepsCardOpenable() {
+        let meals = PendingMeals()
+        let id = UUID()
+        meals.finishResume(id, saved: false)
+        XCTAssertFalse(meals.isBooked(id))
+    }
+
+    func testSavingLocksCardAgainstSecondEntry() {
+        let meals = PendingMeals()
+        let id = UUID()
+        meals.finishResume(id, saved: true)
+        XCTAssertTrue(meals.isBooked(id))
+        XCTAssertFalse(meals.scans.contains { $0.id == id })
+        meals.finishResume(id, saved: true)
+        XCTAssertEqual(meals.booked, [id])
+    }
 }

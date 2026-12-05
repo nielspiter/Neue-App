@@ -17,7 +17,7 @@ Bitte beim Gerätetest (P17) gegenprüfen.
 - **teilweise**: Ein Teil ist umgesetzt, ein Teil fehlt noch oder liegt noch in der alten Gestalt vor.
 - **offen**: Noch nichts Sichtbares geändert.
 
-Kurz: 5 erfüllt, 7 teilweise, 5 offen.
+Kurz: 10 erfüllt, 6 teilweise, 1 offen (Stand 5.12. nachmittags).
 
 ## Die 17 Punkte
 
@@ -40,27 +40,27 @@ Kurz: 5 erfüllt, 7 teilweise, 5 offen.
 ### P4 Suche liefert fast nichts, nur Englisches
 - **Das muss zu sehen sein:** Foto-Knopf → „Suchen“ → „Rotkohl“ eintippen.
 - **Erfüllt, wenn:** Deutsche Treffer für Grundlebensmittel (Rotkohl, Käse, Skyr) in sinnvoller Reihenfolge, keine englischen Treffer; wenn nichts da ist, steht „nichts gefunden“.
-- **Status: offen.** „Suchen“ öffnet noch das alte Blatt `QuickAddView` (`Sources/Views/QuickAddView.swift`). Die deutsche Datenbank (BLS) ist Paket P9, das neue Such-Blatt Paket P10, beide nicht gebaut.
+- **Status: teilweise.** „Suchen“ öffnet das neue Blatt `Sources/Views/NewSearchSheet.swift` (P10) mit „nichts gefunden“ und Grundlebensmitteln aus `BasicFoods` vor Open Food Facts. Die deutsche Datenbank (BLS, P9: `Sources/GermanFoodSearch.swift`) ist fertig, die Daten liegen aber erst nach der Anfrage beim Max Rubner-Institut in der App.
 
 ### P5 Wege zum Eintragen unklar (5 Reiter, „Zahlen“)
 - **Das muss zu sehen sein:** Auf den runden Foto-Knopf tippen. Es öffnet das Blatt „Eintragen“.
 - **Erfüllt, wenn:** Genau fünf große Zeilen: Foto, Strichcode, Suchen, Training, Gewicht, jede mit einem kurzen Satz. Kein Reiter „Zahlen“, kein Reiter „Bibliothek“.
-- **Status: teilweise.** Das Blatt mit den fünf Wegen steht: `Sources/Views/NewEntrySheet.swift`, `Sources/NewEntryChoice.swift`. Aber „Suchen“ führt noch in das alte Blatt mit den alten Reitern (Scannen, Suchen, Foto · Text, Zahlen, Bibliothek). Erst mit P10 ist das erledigt.
+- **Status: erfüllt.** Fünf Wege in `Sources/Views/NewEntrySheet.swift`; „Suchen“ öffnet bei neuer Oberfläche das neue Blatt ohne Reiter (P10, `NewSearchSheet`).
 
 ### P6 Favoriten, Meine Gerichte, Bibliothek, Verwalten: doppelt und verwirrend
 - **Das muss zu sehen sein:** Beim Suchen eine einzige Liste mit „Gespeichert“ und „Zuletzt“.
 - **Erfüllt, wenn:** Keine Unterreiter Favoriten / Lebensmittel / Meine Gerichte, keine Karte „Verwalten“.
-- **Status: offen.** In der neuen Oberfläche sind die Zeilen „Eigene Lebensmittel“ und „Bibliothek“ aus dem Profil weg (`NewProfileRows.hiddenOldPages`), aber das alte Eintragen-Blatt über „Suchen“ zeigt die Bibliothek noch. Kommt mit P10.
+- **Status: erfüllt.** Das neue Suchen-Blatt zeigt eine Liste mit „Gespeichert“ und „Zuletzt“ (`Sources/NewSearchLogic.swift`, Tests `NewSearchLogicTests`), ohne Unterreiter und ohne „Verwalten“. Merken über das Lesezeichen im Mahlzeit-Detail.
 
 ### P7 Gericht anlegen ist zu kompliziert
 - **Das muss zu sehen sein:** Ein Gericht aufnehmen, ohne Zutaten einzugeben.
 - **Erfüllt, wenn:** Teller oder Fertiggericht fotografieren und „das habe ich gegessen“ bestätigen genügt.
-- **Status: offen.** Die Seite „Gericht anlegen“ ist unverändert (nur noch über das alte Blatt erreichbar). Das Foto als Weg gibt es (Foto-Knopf), aber ein vereinfachtes „Gericht merken“ gibt es nicht.
+- **Status: erfüllt.** Teller fotografieren, eintragen, dann merken: Lesezeichen oben im Mahlzeit-Detail oder auf „Heute“ den Eintrag nach rechts wischen („Merken“, `Sources/Views/NewTodayView.swift`). Das Gericht steht danach beim Suchen unter „Gespeichert“ und ist mit einem Tipp wieder eingetragen. Die alte Seite „Gericht anlegen“ gibt es nur noch in der alten Oberfläche.
 
 ### P8 „Teller“-Schalter unklar
 - **Das muss zu sehen sein:** Unten im Eintragen-Blatt beim Suchen.
 - **Erfüllt, wenn:** Kein Schalter „Teller – Erst sammeln, Mengen prüfen …“ mehr.
-- **Status: offen.** Der Schalter steht noch im alten Blatt (`QuickAddView.swift`, Teller-Leiste `PlateBar`). Die fünf Wege der neuen Oberfläche haben ihn nicht.
+- **Status: erfüllt.** Das neue Suchen-Blatt hat keine Teller-Leiste; der Schalter steht nur noch im alten Blatt `QuickAddView` (alte Oberfläche).
 
 ### P9 Texte setzen „Zunehmen“ voraus („noch 2.000 kcal bis zum Ziel“, Shake-Vorschlag)
 - **Das muss zu sehen sein:** Heute mit dem Ziel „Halten“ oder „Körperumbau“ (Fragebogen neu durchlaufen).
@@ -95,7 +95,7 @@ Kurz: 5 erfüllt, 7 teilweise, 5 offen.
 ### P15 Plan / Tageziele: unklar, 35 Nährstoffzeilen, „Kein Richtwert“
 - **Das muss zu sehen sein:** Reiter „Profil“ → „Meine Ziele“.
 - **Erfüllt, wenn:** Kurze Liste: Ziel und Tempo, Tagesziele. Keine „Trainingstage“, „Phase und Sperre“, „Feineinstellungen“. Auf der Tagesziel-Seite nur Kalorien, Eiweiß, Fett, Kohlenhydrate, nicht 35 Zeilen.
-- **Status: teilweise.** Der Plan-Reiter ist durch ein schlankes Profil ersetzt (`Sources/Views/NewProfileView.swift`, Trainingstage, Phase, Feineinstellungen, Wochenplan, Rezepte in `hiddenOldPages`). Die Seite „Tagesziele“ dahinter ist die alte (`SettingsPage.dailyTargets`) mit den langen Nährstofflisten.
+- **Status: erfüllt.** Schlankes Profil (`Sources/Views/NewProfileView.swift`). Die Seite „Tagesziele“ zeigt bei neuer Oberfläche nur vier Zeilen Kalorien, Eiweiß, Kohlenhydrate, Fett (`Sources/Views/NewNutritionGoalsSection.swift`, Rechnung `Sources/NutritionGoalEdit.swift`, Tests `NutritionGoalEditTests`); die Nährstoffliste liegt eine Seite tiefer.
 
 ### P16 Zunehm-Reste („Aufbau · Woche 1“, „Muskeln aufbauen“, Zuschläge, Shakes)
 - **Das muss zu sehen sein:** Heute, Foto-Ergebnis, Plan nach dem Fragebogen, jeweils mit Ziel Halten.
@@ -111,11 +111,11 @@ Kurz: 5 erfüllt, 7 teilweise, 5 offen.
 
 | Status | Anzahl | Punkte |
 |---|---|---|
-| erfüllt | 5 | P1, P2, P9, P12, P13 |
-| teilweise | 7 | P3, P5, P10, P11, P15, P16, P17 |
-| offen | 5 | P4, P6, P7, P8, P14 |
+| erfüllt | 10 | P1, P2, P5, P6, P7, P8, P9, P12, P13, P15 |
+| teilweise | 6 | P3, P4, P10, P11, P16, P17 |
+| offen | 1 | P14 (bewusst, Stufe 2) |
 
-Größte Hebel: P10 (neues Suchen-Blatt, löst P4, P5, P6, P8 zusammen) und P9 (deutsche Datenbank, löst P4).
+Größte Hebel jetzt: BLS-Daten (P4, braucht Niels' Ja zur Anfrage), der Gerätetest (P17), P14 erst in Stufe 2.
 
 ## UI-Rundgang: Ziel fehlt noch
 

@@ -68,7 +68,7 @@ struct RootView: View {
                     // Neue Oberfläche (P3): schlankes Heute; die alte Seite bleibt für Fassung 1 (abschalten statt löschen).
                     if NewSurface.isOn {
                         NewTodayView(onAdd: { showEntryChoice = true }, pendingMeals: pendingMeals,
-                                     onOpenPending: { resumeScan = $0 })
+                                     onOpenPending: { if !pendingMeals.isBooked($0.id), resumeScan == nil { resumeScan = $0 } })
                     } else {
                         TodayView(onScan: { openScan() }, onQuickAdd: { showQuickAdd = true })
                     }
@@ -152,8 +152,10 @@ struct RootView: View {
                 config: rescuingConfig,
                 resuming: pending,
                 onClose: {
+                    // Nur eine eingetragene Mahlzeit nimmt die Karte weg (kein Doppel-Eintrag, kein Verlust beim Abbrechen).
+                    let saved: Bool = ScanRescue.shared.draft.saved
                     _ = ScanRescue.shared.draft.closedRescue()
-                    pendingMeals.remove(pending.id)
+                    pendingMeals.finishResume(pending.id, saved: saved)
                     resumeScan = nil
                 }
             ) { scan in

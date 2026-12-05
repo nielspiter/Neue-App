@@ -73,11 +73,17 @@ struct NewProgressSummary: Equatable {
         return weightPoints.filter { $0.date >= since }
     }
 
-    /// Veränderung im Zeitraum (letzte minus erste Wiegung), `nil` mit weniger als zwei Wiegungen.
+    /// Veränderung im Zeitraum als Trend (`WeightTrend`, ganze Vorgeschichte geglättet, dann der Zeitraum),
+    /// nicht aus zwei einzelnen Wiegungen; auf 0,1 kg gerundet. `nil` mit weniger als zwei Wiegungen im Zeitraum.
     func rangeChange(_ range: WeightRange, now: Date = .now, calendar: Calendar = .current) -> Double? {
-        let points: [WeightPoint] = rangePoints(range, now: now, calendar: calendar)
-        guard let first = points.first, let last = points.last, points.count >= 2 else { return nil }
-        return last.kg - first.kg
+        guard rangePoints(range, now: now, calendar: calendar).count >= 2 else { return nil }
+        let trend = WeightTrend.smooth(weightPoints.map { (date: $0.date, kg: $0.kg) })
+        let since: Date? = range.days.flatMap {
+            calendar.date(byAdding: .day, value: -$0, to: calendar.startOfDay(for: now))
+        }
+        let inRange = trend.filter { since == nil || $0.date >= since! }
+        guard let first = inRange.first, let last = inRange.last else { return nil }
+        return ((last.kg - first.kg) * 10).rounded() / 10
     }
 
     /// `gate`: Zustand der Schutzprüfung. `weeklyHandled`: Zeitpunkt des zuletzt bearbeiteten Abgleichs

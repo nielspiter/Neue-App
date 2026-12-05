@@ -20,6 +20,19 @@ final class PendingMeals {
         scans.first(where: { $0.id == id })?.cancel()
         scans.removeAll { $0.id == id }
     }
+
+    /// Aufnahmen, die schon eingetragen sind (nur im Arbeitsspeicher): ihre Karte öffnet nie ein zweites Mal.
+    private(set) var booked: Set<UUID> = []
+
+    func isBooked(_ id: UUID) -> Bool { booked.contains(id) }
+
+    /// Ergebnis-Seite einer Karte geschlossen. Eingetragen: Karte weg und gesperrt. Nicht eingetragen (nur angesehen
+    /// oder abgebrochen): Karte bleibt, damit die schon gezählte Auswertung nicht verloren geht.
+    func finishResume(_ id: UUID, saved: Bool) {
+        guard saved else { return }
+        booked.insert(id)
+        remove(id)
+    }
 }
 
 /// Was die Karte zu einer Hintergrund-Auswertung zeigt. Ohne SwiftUI-Ansicht, damit testbar.

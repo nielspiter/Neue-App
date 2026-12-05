@@ -162,4 +162,17 @@ final class NewProgressTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(s.rangeChange(.quarter)), 2, accuracy: 0.001)
         XCTAssertNil(s.rangeChange(.month))
     }
+
+    func testRangeChangeFollowsTrendNotSingleWeighIns() throws {
+        let ctx = try memoryContext()
+        // Täglich 70 kg, am letzten Tag ein Ausreißer 72 kg (Wasser): der Trend steigt nur wenig.
+        var entries = (1...20).map { WeightEntry(date: day($0 + 1), kg: 70) }
+        entries.append(WeightEntry(date: day(1), kg: 72))
+        for e in entries { ctx.insert(e) }
+        let s = summary(plan: plan(), weights: entries, gate: .normal)
+        let change = try XCTUnwrap(s.rangeChange(.month))
+        XCTAssertLessThan(change, 1)
+        XCTAssertGreaterThan(change, 0)
+        XCTAssertEqual(change, (change * 10).rounded() / 10, accuracy: 0.0001)
+    }
 }
