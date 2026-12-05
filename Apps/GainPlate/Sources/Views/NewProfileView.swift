@@ -226,7 +226,7 @@ struct NewProfileView: View {
         case .page(let page):
             SettingsDestination(page: page, anchor: nil)
         case .pages(let pages):
-            NewProfileSubpage(title: T(row.titleKey), pages: pages)
+            NewProfileSubpage(title: T(row.titleKey), pages: pages, showsLanguage: row == .settings)
         case .subscription:
             NewProfileSubscriptionPage()
         case .legal:
@@ -251,6 +251,9 @@ struct NewProfileView: View {
 private struct NewProfileSubpage: View {
     let title: String
     let pages: [SettingsPage]
+    /// D43: Zeile „Sprache“ (Leitbild Nr. 95). Öffnet die iPhone-Einstellungen dieser App, dort gibt es die Sprache je App.
+    var showsLanguage: Bool = false
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         List {
@@ -260,6 +263,14 @@ private struct NewProfileSubpage: View {
                 } label: {
                     PurposeRow(title: page.title, purpose: page.purpose, systemImage: page.symbol)
                 }
+            }
+            if showsLanguage, let url = URL(string: UIApplication.openSettingsURLString) {
+                Button {
+                    openURL(url)
+                } label: {
+                    PurposeRow(title: T("ns.language"), purpose: T("ns.language.d"), systemImage: "globe")
+                }
+                .buttonStyle(.plain)
             }
         }
         .navigationTitle(title)

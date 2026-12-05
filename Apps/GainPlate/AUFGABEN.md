@@ -124,4 +124,4 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D40 (5.12. geprüft: Uhrzeit steht schon unter jedem Eintrag) Heute-Liste: Uhrzeit je Eintrag klein rechts (wie Leitbild), nur wo Zahlen gezeigt werden
 - [ ] D41 Fragebogen: Seiten „Was möchtest du erreichen?“ (Mehrfachwahl) und „Ernährungsform“ (Auswahl) wie Leitbild Nr. 19/20; Antworten nur auf dem iPhone, sichtbar unter Meine Angaben, ändern den Plan nicht (Vorname geht nicht: Kern hat keine Texteingabe-Frage)
 - [ ] D42 Fertiger Plan: Werte antippen zum Ändern (Leitbild Nr. 30), falls PlanRevealView in der App liegt; sonst Knopf „Ziele anpassen“ zur Tagesziel-Seite
-- [ ] D43 Profil: Zeile „Sprache“ öffnet die iPhone-Einstellungen der App (Sprache je App, Leitbild Nr. 95), ohne eigene Sprachwahl
+- [x] D43 (5.12.: Zeile „Sprache“ unter Profil → Einstellungen) Profil: Zeile „Sprache“ öffnet die iPhone-Einstellungen der App (Sprache je App, Leitbild Nr. 95), ohne eigene Sprachwahl
