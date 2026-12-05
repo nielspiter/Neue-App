@@ -186,4 +186,15 @@ final class BodyHealthTests: XCTestCase {
         XCTAssertTrue(PlanRevealUnits.paceText(0.25, .kg).hasSuffix(" kg"))
         XCTAssertTrue(PlanRevealUnits.paceText(0.25, .lb).hasSuffix(" lb"))
     }
+
+    /// D94: fertige lb-Texte bleiben, kg-Texte werden einmal umgerechnet (keine doppelte Umrechnung).
+    func testLocalizeNoDoubleConversion() {
+        let de = Locale(identifier: "de_DE")
+        let lbText = "Tempo: +0,66 lb/Woche"
+        XCTAssertEqual(Units.localize(lbText, mass: .lb, length: .cm, energy: .kcal, locale: de), lbText)
+        let converted = Units.localize("Tempo: +0,3 kg/Woche", mass: .lb, length: .cm, energy: .kcal, locale: de)
+        XCTAssertTrue(converted.contains("lb"))
+        XCTAssertFalse(converted.contains("kg"))
+        XCTAssertEqual(Units.localize(converted, mass: .lb, length: .cm, energy: .kcal, locale: de), converted)
+    }
 }

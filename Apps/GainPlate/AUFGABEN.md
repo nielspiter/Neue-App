@@ -175,4 +175,5 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D91 Plan-Weg und Jahresrückblick: Gewichtsachse und Tempo-Satz in der gewählten Einheit
 - [x] D92 Plan-Seite (PlanScreen Zeile 179) und Wochen-Hinweis „weekly.loss.d“: Tempo in der gewählten Einheit wie D91
 - [x] D93 Geprüft: T() rechnet „N kg“ im fertigen Text schon selbst um (Units.localize, L10n.swift); keine Änderung nötig. D90–D92 bleiben richtig, weil sie nur Stellen ohne T() oder mit fertiger Einheit betreffen
-- [ ] D94 Test: Units.localize lässt Texte mit „lb“ unverändert und rechnet „0,3 kg/Woche“ um (Schutz gegen doppelte Umrechnung)
+- [x] D94 Test: Units.localize lässt Texte mit „lb“ unverändert und rechnet „0,3 kg/Woche“ um (Schutz gegen doppelte Umrechnung)
+- [ ] D95 Fotolauf D38 auswerten: Bilder entschlüsseln, je Seite eine Zeile Befund in pruefer-bilder, Abweichungen als neue D-Aufgaben
