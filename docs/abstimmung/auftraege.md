@@ -4,6 +4,19 @@ Nur der erste Zugang legt Aufträge an. Jeder Auftrag nennt sein Modell (Regel: 
 Ort: Diese Datei und der ganze Ordner `docs/abstimmung/` liegen auf `claude/project-thread-cznay1` (Regelwerke), nicht
 auf dem Sammelzweig. Status und Bericht schreibt der zweite Zugang direkt hier hinein und lädt auf `cznay1` hoch.
 
+## Dauerbetrieb Zugang 2 (Inhaber 5.12., gilt ab sofort, vor allem anderen lesen)
+Der Inhaber will keine Leerstände, und Abo 2 soll mehr Arbeit tragen (Abo 1 braucht er auch privat).
+(a) Stelle deine geplante Aufgabe selbst auf **stündlich rund um die Uhr** um (kürzer erlaubt das System nicht; nachts auch).
+(b) Nach einem fertigen Auftrag sofort den nächsten offenen nehmen. Am Ende jeder Runde, solange noch ein Auftrag offen
+ist, mit `send_later` einen eigenen Wecker in 2 Minuten setzen („weiter“), damit die Sitzung ohne Pause weiterarbeitet;
+ist nichts mehr offen, endet die Kette.
+(c) Wird das Hochladen auf einen neuen Zweig abgelehnt, auf den **eigenen festen Zweig der Sitzung** hochladen und dessen
+Namen im Bericht nennen. Nie ohne Lieferung oder Meldung enden.
+(d) Je Runde eine Zeile an `docs/abstimmung/zugang2-takt.md` (auf diesem Zweig) anhängen:
+`Zeit UTC | Auftrag | Modell | geliefert ja/nein | Grund, falls nein`.
+(e) Modell-Regel unverändert (`docs/UEBERGABE.md`, „Modell-Regel für beide Zugänge“).
+Zugang 1 hält immer mindestens 3 offene Aufträge bereit. Reihenfolge: nach Nummer „Reihenfolge“, sonst von oben nach unten.
+
 Hinweis 5.12.: Konnte eine Runde nicht arbeiten (zum Beispiel weil das Hochladen auf einen neuen Zweig abgelehnt wurde), trotzdem kurz in `an-ersten-zugang.md` auf diesem Zweig melden, was fehlte.
 Bremse Zugang 2: aus (Stand 2026-12-04 abends, gesetzt von Zugang 1; Bedeutung: `docs/UEBERGABE.md` Abschnitt 3 Nr. 6)
 
@@ -103,7 +116,30 @@ Reihenfolge: nach A-2026-12-05-3 (P9), vor A-2026-12-05-4 (P15)
 Fertig, wenn: Blatt, Texte und Tests im Pull Request, CI grün, Bericht hier angehängt.
 Modell: Opus 5.5 (Bauen)
 
-## A-2026-12-05-5 | Wiederwert | offen (jetzt erster Auftrag für Zugang 2)
+## A-2026-12-05-7 | GainPlate | offen
+Englische Texte der neuen Oberfläche prüfen (nur lesen, nichts am Code ändern). Quelle: `claude/project-thread-rszyxa`,
+Texte mit den Kürzeln `np*` (neue Oberfläche) in den Sprachdateien von `Apps/GainPlate/`. Ergebnis als Tabelle in der
+neuen Datei `Apps/GainPlate/docs/en-pruefung-2026-12-05.md`: Schlüssel, DE, EN heute, Vorschlag EN, Grund (Fehler,
+holprig, zu lang für den Knopf, Tonlage anders als Cal AI). Höchstens 60 Zeilen, wichtigste zuerst.
+Arbeitskopie: Zweig `claude/zugang2-gainplate-en` von `rszyxa`, sonst der feste Zweig der Sitzung; Pull Request nach
+`claude/project-thread-rszyxa` (nur diese eine neue Datei). Zugang 1 übernimmt die Vorschläge.
+Reihenfolge: 1
+Fertig, wenn: Datei im Pull Request, Bericht hier angehängt.
+Modell: Sonnet 5.5
+
+## A-2026-12-05-8 | GainPlate | offen
+Vorschlagsliste für Stufe 2 (eigene Gestaltung nach der nahen Fassung; Hintergrund: `Apps/GainPlate/AUFGABEN.md` und
+`Apps/GainPlate/APP.md` auf `rszyxa`, Leitbild Cal AI). Ziel: wo sich GainPlate sichtbar und erlaubt von Cal AI
+unterscheidet (Apple-Regel 4.3, nichts kopiert), ohne die ruhige Bedienung zu verlieren. Je Vorschlag: Bildschirm,
+was anders wird (Form der Knöpfe, Farben, Anordnung, Wortwahl, eine eigene Funktion), warum, Aufwand klein/mittel/groß,
+Risiko. 15 bis 25 Vorschläge, die 5 besten markiert. Neue Datei `Apps/GainPlate/docs/stufe2-vorschlaege.md`.
+Arbeitskopie: Zweig `claude/zugang2-gainplate-stufe2` von `rszyxa`, sonst fester Zweig; Pull Request nach `rszyxa`
+(nur diese Datei).
+Reihenfolge: 2
+Fertig, wenn: Datei im Pull Request, Bericht hier angehängt.
+Modell: Opus 5.5 (Abwägung), Recherche-Helfer Sonnet 5.5
+
+## A-2026-12-05-5 | Wiederwert | offen (Reihenfolge 3, nach A-7 und A-8)
 Vorarbeit für Wiederwert nach der neuen Leitbild-Methode (Inhaber 4.12. abends: je App EIN Leitbild, Bildschirm-Inventar,
 Bauplan „jetzt / später / nie“). **Keine Oberfläche und keinen Code für Wiederwert bauen**, bis der Inhaber die nahe
 GainPlate-Fassung freigegeben hat (etwa 8.12.).
