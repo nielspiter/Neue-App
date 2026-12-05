@@ -7,7 +7,7 @@
 | Eingaben | `Apps/Zutatenklar/SOLL.md` (hebc7k), Ergebnis von A-11. |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | A-2026-12-05-11 |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2 (Opus), seit 5.12.2026 23:26 UTC |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 5.12.2026 23:20 UTC. Eigener Zweig `claude/zugang2-zk-0002`, Pull Request in den genannten Zweig; Zusammenführen macht Zugang 1.

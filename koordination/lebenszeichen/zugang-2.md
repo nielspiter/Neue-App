@@ -21,3 +21,4 @@ Zeit UTC | Paket | Restkontingent
 - 2026-12-05T22:51:56Z Zugang 2: keine neuen Pakete; PR 11/12/15/16 grün, 18/19 laufen. Niels: Kapazität ca. 50/50 mit seinem zweiten Projekt; ohne Foto-Arbeit läuft das andere Projekt weiter.
 - 2026-12-05T23:18:47Z Zugang 2: GP-0003, GP-0004, GP-0008, HG-0001 belegt.
 - 2026-12-05T23:21:29Z Zugang 2: HG-0001 geliefert (PR 22).
+- 2026-12-05T23:25:33Z Zugang 2: WW-0001, ZK-0002 belegt.

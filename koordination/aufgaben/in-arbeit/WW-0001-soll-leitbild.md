@@ -7,7 +7,7 @@
 | Eingaben | `Apps/Wiederwert/SOLL.md` (hebc7k), Ergebnisse von A-5 (Zweig `claude/zugang2-wiederwert-a5`) und A-10. |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | A-2026-12-05-10 |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2 (Opus), seit 5.12.2026 23:26 UTC |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 5.12.2026 23:20 UTC. Eigener Zweig `claude/zugang2-ww-0001`, Pull Request in den genannten Zweig; Zusammenführen macht Zugang 1.
