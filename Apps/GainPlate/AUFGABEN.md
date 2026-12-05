@@ -152,5 +152,6 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D68 Fortschritt: Karte „Änderungen im Energieverbrauch“ (3 bis 90 Tage, aus dem lernenden Verbrauch, nur Anzeige), im Schutzfall aus (Leitbild Nr. 82)
 - [x] D69 Foto-Ergebnis (MealResultView) auf der neuen Oberfläche über SurfaceStyle: Karten, Abstände, Knöpfe (nur Aussehen, Abläufe gleich)
 - [x] D70 Mahlzeit-Detail (MealDetailView) auf der neuen Oberfläche über SurfaceStyle (nur Aussehen)
-- [ ] D71 Plan nach dem Fragebogen (PlanRevealView): Karten auf der neuen Oberfläche über SurfaceOrCard (nur Aussehen)
+- [x] D71 Plan nach dem Fragebogen (PlanRevealView): Karten auf der neuen Oberfläche über SurfaceOrCard (nur Aussehen)
 - [ ] D72 Fortschritt: Energie-Karte (D68) im Fotolauf prüfen und Wochen-Umschalter-Abstand angleichen
+- [ ] D73 Formular-Seiten der alten Oberfläche (Health-Einstellungen, Hilfe, Mengen-Blatt, Meine Angaben) mit surfaceFormBackground angleichen (nur Aussehen)

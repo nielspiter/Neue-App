@@ -114,7 +114,7 @@ struct PlanRevealView: View {
                     }
                 }
 
-                Card(padding: GPSpace.outer) {
+                SurfaceOrCard(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(T("plan.daily")).font(.system(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -156,7 +156,7 @@ struct PlanRevealView: View {
                 }
 
                 if !plan.isMaintaining {
-                Card(padding: GPSpace.outer) {
+                SurfaceOrCard(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(T(plan.isLosing ? "all1.plan.path.lose" : "plan.path", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))))
                             .font(.system(.subheadline, weight: .semibold))
@@ -196,6 +196,8 @@ struct PlanRevealView: View {
             .gpReadableWidth()
             .opacity(appeared ? 1 : 0)
         }
+        // D71: Seitenhintergrund der neuen Oberfläche; sonst wie bisher.
+        .background(NewSurface.isOn ? SurfaceStyle.current.background.color : Color.clear)
         .onAppear {
             // Nur Bildschirmfotos: `-scrollTo safety` zeigt die Hilfe-Karte.
             if let target = ScreenshotSupport.scrollTarget {
@@ -224,7 +226,7 @@ struct SafetyCard: View {
     @State private var showHelp = false
 
     var body: some View {
-        Card(padding: GPSpace.outer) {
+        SurfaceOrCard(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 Label(T("safety.title"), systemImage: "heart.fill")
                     .font(theme.font(.headline, weight: .bold))
