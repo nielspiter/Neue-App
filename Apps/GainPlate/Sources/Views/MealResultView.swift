@@ -25,6 +25,8 @@ struct MealResultView: View {
     @State private var adjustSum: SheetDay?
     /// Gebuchte Einträge (für „Heute ansehen“).
     @State private var savedIDs: [UUID] = []
+    /// Neue Oberfläche: das eben eingetragene Gericht gleich merken (Lesezeichen, Branchenstandard).
+    @Query private var favorites: [FavoriteMeal]
 
     init(scan: ScanResult<MealAnalysis>) {
         self.scan = scan
@@ -280,6 +282,19 @@ struct MealResultView: View {
                     .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                if NewSurface.isOn, savedIDs.count == 1, let id = savedIDs.first,
+                   let meal = meals.first(where: { $0.id == id }) {
+                    let isSaved: Bool = Favorites.isFavorite(meal, in: favorites)
+                    Button {
+                        Favorites.toggle(meal, favorites: favorites, in: context)
+                    } label: {
+                        Label(isSaved ? T("ns.detail.unsave") : T("ns.detail.save"),
+                              systemImage: isSaved ? "bookmark.fill" : "bookmark")
+                            .frame(minHeight: 44)
+                    }
+                    .font(GPText.section.font)
+                    .foregroundStyle(.primary)
+                }
                 if let id = savedIDs.first {
                     Button {
                         DiaryFocus.shared.open(entry: id, day: draft.day)

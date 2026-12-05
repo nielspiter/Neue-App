@@ -90,3 +90,6 @@ P0-Stand: `Sources/NewSurface.swift`, ab Werk aus; Ansehen mit Startargument `-n
 - [ ] D6 P15 Teil 2: UI-Test-Ziel in project.yml vorbereiten (nur App-Datei, Kern unberührt)
 - [ ] D7 Cal-AI-Lücken hinter dem Schalter: Schritte-Karte auf Heute aus Apple Health (nur Anzeige), Verbrauch neben Tagesbilanz (PRUEFLISTE P17)
 - [ ] D8 Stufe-2-Vorschlagsliste mit Bildern der nahen Fassung ergänzen (nur Liste, kein Bau)
+- [x] D10 Foto-Ergebnis: nach dem Eintragen gleich „Merken“ (neue Oberfläche)
+- [ ] D11 Englische ns.*-Texte gegenlesen (natürlich, kurz), Sonnet-Helfer
+- [ ] D12 Prüfer-Paket: Bilder n11b, n16b plus Fortschritt nach Fotolauf ablegen und melden
