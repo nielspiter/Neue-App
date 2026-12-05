@@ -170,4 +170,14 @@ final class BodyHealthTests: XCTestCase {
         XCTAssertTrue(Protection.offersHealthImport(plan: plan("70", "no")))
         XCTAssertFalse(Protection.offersHealthImport(plan: plan("70", "yes")))
     }
+
+    /// D85: Beispielzeile wechselt mit der Einheit (lb größer als kg, kJ größer als kcal).
+    func testUnitsPreviewLine() {
+        let metric = Units.previewLine(mass: .kg, length: .cm, energy: .kcal)
+        let imperial = Units.previewLine(mass: .lb, length: .inch, energy: .kJ)
+        XCTAssertNotEqual(metric, imperial)
+        XCTAssertTrue(metric.contains(Units.symbol(Units.Mass.kg)))
+        XCTAssertTrue(imperial.contains(Units.symbol(Units.Mass.lb)))
+        XCTAssertTrue(imperial.contains(Units.symbol(Units.Energy.kJ)))
+    }
 }

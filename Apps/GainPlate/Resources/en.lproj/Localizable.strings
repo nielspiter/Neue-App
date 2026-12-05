@@ -4537,3 +4537,4 @@
 "ns.help.ownFoods.where" = "Plus › Saved, or Search › Saved tab";
 "ns.help.ownFoods.extra" = "You set a bookmark at the top right of an entry. If you remove it in search, you can undo it for a few seconds.";
 "ns.week.empty" = "Nothing logged this week yet. Once you log something, the bars appear here.";
+"ns.units.preview" = "Example: %@";

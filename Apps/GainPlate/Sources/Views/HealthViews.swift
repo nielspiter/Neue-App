@@ -253,7 +253,14 @@ struct UnitsSettingsSection: View {
         } header: {
             Text(T("bodyx.units.title"))
         } footer: {
-            Text(T("bodyx.units.footer"))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("bodyx.units.footer"))
+                // D85: so sehen Zahlen mit der gewählten Einheit aus.
+                Text(Units.previewLine(mass: Units.Mass(rawValue: mass) ?? .kg,
+                                       length: Units.Length(rawValue: length) ?? .cm,
+                                       energy: Units.Energy(rawValue: energy) ?? .kcal))
+                    .monospacedDigit()
+            }
         }
     }
 }

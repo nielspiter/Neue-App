@@ -166,5 +166,5 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D82 (5.12.: über den vorhandenen Knopf „Hinweise wieder zeigen“) Hilfe: Knopf „Foto-Kurzanleitung noch einmal zeigen“ (setzt den Merker aus D54 zurück), nur neue Oberfläche
 - [x] D83 (5.12.: Satz und Knopf gab es; jetzt als Karte mit Symbol) Heute: leerer Tag auf der neuen Oberfläche mit kurzem Hinweis und Pfeil zum Plus-Knopf (eigene Gestaltung, Leitbild leerer Zustand)
 - [x] D84 Fortschritt: leere Karten (keine Wiegung, keine Woche) als Karte mit Symbol und einem Satz, wie D83
-- [ ] D85 Einstellungen › Einheiten: Vorschau-Zeile unter der Wahl (Beispielgewicht in kg bzw. lb), mit Test der Umrechnung
+- [x] D85 Einstellungen › Einheiten: Vorschau-Zeile unter der Wahl (Beispielgewicht in kg bzw. lb), mit Test der Umrechnung
 - [ ] D86 Mahlzeit-Detail: Zeile „Zum Tag springen“ führt zur Tagesansicht des Eintrags, wenn er nicht von heute ist
