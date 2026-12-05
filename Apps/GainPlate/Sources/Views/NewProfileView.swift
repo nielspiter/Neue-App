@@ -177,6 +177,8 @@ struct NewProfileView: View {
             // Bilder: dieselben Startargumente wie im alten Plan (`-showTargets YES` öffnet die Tagesziele).
             .onAppear {
                 if settingsTarget == nil, let route = ScreenshotSupport.planRoute { settingsTarget = route }
+                // D130: `-adPage reminders` usw. öffnet eine Einstellungsseite direkt (nur Bildschirmfotos).
+                if settingsTarget == nil, let page = ScreenshotSupport.appDataPageArgument { settingsTarget = SettingsRoute(page: page) }
             }
             .confirmationDialog(T("np13.delete.confirmTitle"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("np13.delete.confirm"), role: .destructive) { deleteEverything() }

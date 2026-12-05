@@ -97,6 +97,9 @@ struct NewSearchSheet: View {
                         guard !appliedInitialTab else { return }
                         appliedInitialTab = true
                         tab = initialTab
+                        // D129: nur Bildschirmfotos (`-shotSearchTab foods`): Reiter gleich gewählt.
+                        if let shot = UserDefaults.standard.string(forKey: "shotSearchTab"),
+                           let shotTab = NewSearchTab(rawValue: shot) { tab = shotTab }
                     }
                 ScrollView {
                     VStack(alignment: .leading, spacing: style.spacing.m) {

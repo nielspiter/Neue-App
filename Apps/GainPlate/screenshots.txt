@@ -313,3 +313,5 @@ dark
 privat-n19-heute-dunkel -shotStage 2 -seedDemo YES -newSurface YES
 light
 privat-n20-alle-wiegungen -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -showWeighIns YES
+privat-n21-eigene-lebensmittel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotSearchTab foods
+privat-n22-erinnerungen -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -adPage reminders
