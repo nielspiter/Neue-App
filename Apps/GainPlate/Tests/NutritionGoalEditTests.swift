@@ -29,9 +29,9 @@ final class NutritionGoalEditTests: XCTestCase {
 
     func testCarbsAndFatChangeMoveKcal() {
         let c = NutritionGoalEdit.applying(.carbs, 400, to: start)
-        XCTAssertEqual(c.kcal, 140 * 4 + 400 * 4 + 80 * 9)
+        XCTAssertEqual(c.kcal, 2880) // 140·4 + 400·4 + 80·9
         let f = NutritionGoalEdit.applying(.fat, 90, to: start)
-        XCTAssertEqual(f.kcal, 140 * 4 + 380 * 4 + 90 * 9)
+        XCTAssertEqual(f.kcal, 2890) // 140·4 + 380·4 + 90·9
         adds(c); adds(f)
     }
 
