@@ -328,3 +328,14 @@ Gleiche Regeln wie D205 ff.: nur neue Oberfläche, Stufe-1-Weg bleibt, Bildpaar 
 - [ ] D226 Fehlerzustände in Stufe 2 (kein Netz, Foto-Auswertung fehlgeschlagen, Strichcode unbekannt) im Stil der neuen Oberfläche, mit klarem nächsten Schritt; Bildpaare | Z2
 - [ ] D227 Schutzfall in Stufe 2: Bildpaare mit eingeschaltetem Schutz (keine Restzahlen, keine Serie, keine Ziel-Ringe); jede Stufe-2-Neuerung (D196, D211, D219, D220) auf Schutz prüfen; Test | Z2
 - [ ] D228 Hilfe-Texte an Stufe-2-Wortwahl angleichen („Merken/Gemerkt“, Tätigkeitswörter, Profil-Gruppen), DE+EN, wo-Zeilen stimmen mit dem Weg überein | Z2
+
+## Nachschub Z2 (6.12. 09:35 UTC, Z1): weitere „anders“-Bildschirme (abgleich-calai-6-12.md)
+Gleiche Regeln wie D205 ff. (neue Oberfläche, Stufe-1-Weg bleibt, Bildpaar privat, Test, kein Kern, nichts was D7/D20/D47 vorgreift).
+- [ ] D229 Inventar Nr. 48 Wasser: eigenes kleines Blatt „Wasser eintragen“ (Menge wählen, Glasgröße, heutige Summe) zusätzlich zu den Schnellknöpfen auf der Karte | Z2
+- [ ] D230 Inventar Nr. 84 BMI-Erklärung als eigene kleine Seite (Bereiche mit Farbleiste, Hinweis auf Grenzen des BMI), im Schutzfall aus | Z2
+- [ ] D231 Inventar Nr. 79 eigene kurze Seite vor dem ersten Fortschrittsfoto (wo die Fotos liegen, wer sie sieht, wie man löscht) – ehrlich und ohne Pauschalsatz (MESSLATTE A17) | Z2
+- [ ] D232 Inventar Nr. 101 „Ringfarben erklärt“ zusätzlich im Profil unter Hilfe erreichbar | Z2
+- [ ] D233 Inventar Nr. 94 Einstellungen: Erscheinungsbild Hell/Dunkel/System als eigene Wahl (nur App, Systemwert bleibt Standard) | Z2
+- [ ] D234 Inventar Nr. 1 Willkommen: ruhige Vorführ-Animation aus eigenen Elementen (Teller-Foto → Zahl), „Bewegung reduzieren“ beachtet; nur App-Dateien, sonst Vorschlag | Z2
+- [ ] D235 Inventar Nr. 16 Wöchentliches Tempo: Zahl mit Schieber und Kasten „erreichst du etwa am …“ als Bildpaar-Vorschlag (ohne Versprechen, Abnehmen bleibt aus); nur wenn im App-Rezept möglich, sonst Vorschlag | Z2
+- [ ] D236 Inventar Nr. 30 Fertiger Plan: kurze Zusammenfassung „Deine Angaben“ unter den Zielwerten (nur Anzeige) | Z2
