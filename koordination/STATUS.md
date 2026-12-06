@@ -47,3 +47,4 @@ CI-Fehler, Steuerung); alles andere an Zugang 2.
 
 - Zusammenführen nach rszyxa (GainPlate-PRs von Zugang 2) macht ab 6.12. 06:38 UTC der GainPlate-Strang; Zugang 1 meldet ihm bereite PRs (Koordinator).
 - Doku-PRs in die eigenen Sammelzweige (`claude/zugang2-…-nah`) führt Zugang 2 selbst zusammen (Koordinator 6.12. 07:51 UTC). Code-PRs und alles Richtung rszyxa, e4wcma, hebc7k oder cznay1 führt der Besitzer-Strang zusammen; Zugang 1 meldet bereite PRs.
+- Doku-PRs von Zugang 2 nach cznay1 prüft und übernimmt der Strang „Beide Zugänge im Dauerbetrieb nutzen“ (Koordinator 6.12. 08:22 UTC); Zugang 1 meldet sie ihm.
