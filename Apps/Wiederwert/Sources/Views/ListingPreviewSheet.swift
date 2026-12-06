@@ -22,7 +22,23 @@ struct ListingPreviewSheet: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
                 VStack(alignment: .leading, spacing: style.spacing.cozy) {
-                    if let data = preview.photo, let image = UIImage(data: data) {
+                    if NewSurface.isOn, preview.photos.count > 1 {
+                        let labels = ResultForm.photoLabels(count: preview.photos.count)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: style.spacing.s) {
+                                ForEach(Array(preview.photos.enumerated()), id: \.offset) { index, data in
+                                    if let image = UIImage(data: data) {
+                                        Image(uiImage: image)
+                                            .resizable()
+                                            .scaledToFit()
+                                            .frame(height: 220)
+                                            .clipShape(RoundedRectangle(cornerRadius: style.thumbnailRadius, style: .continuous))
+                                            .accessibilityLabel(index < labels.count ? labels[index] : T("preview.photo"))
+                                    }
+                                }
+                            }
+                        }
+                    } else if let data = preview.photo, let image = UIImage(data: data) {
                         Image(uiImage: image)
                             .resizable()
                             .scaledToFit()

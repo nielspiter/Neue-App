@@ -878,7 +878,9 @@ struct ItemResultView: View {
         let price = listingPrice.map { Money.format($0, currency: current.price.normalized.currency) }
         let fee = ListingPreview.feeNote(decision: decision, platform: platform, selection: shipping,
                                          currency: current.price.normalized.currency, showPrice: showPrice)
-        preview = ListingPreview(payload: payload, priceText: price, feeNote: fee)
+        let more = ResultForm.sharePhotos(main: listingImage, all: photos, surfaceOn: newSurface).dropFirst()
+            .compactMap { $0.jpegData(compressionQuality: 0.85) }
+        preview = ListingPreview(payload: payload, priceText: price, feeNote: fee, morePhotos: more)
     }
 
     /// Inhalt der Übergabe, wie `handOver()` ihn gleich bildet: gewählter Preis und Versand am Teil, sichere Angaben bestätigt.
@@ -922,7 +924,8 @@ struct ItemResultView: View {
             categoryLine: newSurface ? PlatformCategory.listingLine(current, confirmed: confirmed, platform: platform) : nil), platform: platform)
         text.text = Selling.ensuringFlaws(in: text.text, analysis: current, confirmed: confirmed)
         // W-12: Teilen-Inhalt und Zwischenablage jedes Mal neu aus diesem Teil, mit Vermerk, wem der Text gehört.
-        shareItems = ListingHandover.items(title: text.title, text: text.text, photo: listingImage, owner: clipboardOwner)
+        shareItems = ListingHandover.items(title: text.title, text: text.text, photos: ResultForm.sharePhotos(main: listingImage, all: photos, surfaceOn: newSurface),
+                                           owner: clipboardOwner)
         sharedOwner = clipboardOwner
         photoMissing = false
         afterShareBack = false

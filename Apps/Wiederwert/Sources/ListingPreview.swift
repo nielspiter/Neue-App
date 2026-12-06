@@ -10,20 +10,29 @@ struct ListingPreview: Equatable {
     /// Inseratstext wie geteilt (Preis- und Versandzeile stehen darin).
     let text: String
     let photo: Data?
+    /// WW-0040: alle Fotos, die mitgehen (das erste ist `photo`); Vorschau und Teilen zeigen dieselbe Liste.
+    let photos: [Data]
     let gaps: [PlatformGap]
     /// Nur zur Anzeige hervorgehoben; der Preis selbst steht schon im Text des Payloads.
     let priceText: String?
     /// WW-0015: kurzer Gebührenhinweis dieser Plattform, nur aus `PriceStep.keepLine` („Dir bleiben“); `nil` = keiner.
     let feeNote: String?
 
-    init(payload: HandoverPayload, priceText: String? = nil, feeNote: String? = nil) {
+    init(payload: HandoverPayload, priceText: String? = nil, feeNote: String? = nil, morePhotos: [Data] = []) {
         platform = payload.platform
         title = payload.title
         text = payload.text
         photo = payload.photo
+        photos = ListingPreview.allPhotos(main: payload.photo, more: morePhotos)
         gaps = payload.gaps
         self.priceText = priceText
         self.feeNote = feeNote
+    }
+
+    /// Hauptfoto zuerst, danach die weiteren, höchstens `ResultForm.maxPhotos`. Ohne Hauptfoto gibt es keine Fotos.
+    static func allPhotos(main: Data?, more: [Data]) -> [Data] {
+        guard let main else { return [] }
+        return Array(([main] + more).prefix(ResultForm.maxPhotos))
     }
 
     /// Derselbe Text wie `HandoverPayload.shareText`.
