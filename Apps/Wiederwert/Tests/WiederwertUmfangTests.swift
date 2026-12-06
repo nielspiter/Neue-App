@@ -11,10 +11,13 @@ final class WiederwertUmfangTests: XCTestCase {
     /// Fester „Jetzt“-Zeitpunkt (Oktober: Herbst-Saison), damit nichts vom Tag des Laufs abhängt.
     private var now: Date { Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 15, hour: 12))! }
 
-    // Zeitgrenzen in Sekunden. Gemessene Werte stehen im Lauf-Protokoll („WW0032 Zeit …“); Grenzen mit großem Abstand.
-    private let limitCold = 60.0
-    private let limitWarmEach = 5.0
-    private let limitTotal = 120.0
+    // Zeitgrenzen in Sekunden, mit großem Abstand (mind. Faktor 5) zu den auf dem CI-Rechner gemessenen Werten (Lauf 6.12.):
+    // 500 Teile erstmals ca. 0,4 s; ein Neuzeichnen ca. 0,008 s; eine Sucheingabe ca. 0,004 s; 500 Zeilen ca. 0,05 s;
+    // Einnahmen erstmals unter 0,2 s; alles zusammen ca. 0,9 s. Die Zählung der Arbeitsschritte ist der eigentliche Beleg.
+    private let limitCold = 3.0
+    private let limitWarmEach = 0.1
+    private let limitRows = 0.5
+    private let limitTotal = 8.0
 
     private func demo() throws -> ResaleAnalysis {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoItem", withExtension: "json"))
@@ -240,7 +243,7 @@ final class WiederwertUmfangTests: XCTestCase {
         let cache = StackDerivedCache()
         cache.refresh(items, showPrice: true)
         let rows = measure("Zeilen (500)") { for item in items { _ = cache.content(for: item, showPrice: true) } }
-        XCTAssertLessThan(rows, limitWarmEach)
+        XCTAssertLessThan(rows, limitRows)
         XCTAssertEqual(cache.derivations, 500)
     }
 
