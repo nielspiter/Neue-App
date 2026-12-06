@@ -74,11 +74,26 @@ final class Z2Gp0075ResetOriginTests: XCTestCase {
         let d = defaults()
         let bar = UndoBar()
         change(meal, kcal: 900, d: d, bar: bar, at: t0)
-        Z2EntryDetail.resetToOrigin(meal, defaults: d, bar: bar, now: t0.addingTimeInterval(20), fallback: true)
-        bar.undo(in: ctx)
+        // Die Leiste der Änderung ist längst zu: das Zurücksetzen bekommt seine eigene.
+        let resetBar = UndoBar()
+        Z2EntryDetail.resetToOrigin(meal, defaults: d, bar: resetBar, now: t0.addingTimeInterval(20), fallback: true)
+        XCTAssertEqual(meal.kcal, 600)
+        resetBar.undo(in: ctx)
         XCTAssertEqual(meal.kcal, 900)
         XCTAssertTrue(meal.confirmed)
         XCTAssertTrue(Z2EntryDetail.canReset(meal))
+    }
+
+    func testResetRightAfterChangeUndoesBothToStateBeforeChange() throws {
+        let ctx = try context()
+        let meal = try makeMeal(ctx)
+        let d = defaults()
+        let bar = UndoBar()
+        change(meal, kcal: 900, d: d, bar: bar, at: t0)
+        Z2EntryDetail.resetToOrigin(meal, defaults: d, bar: bar, now: t0.addingTimeInterval(2), fallback: true)
+        bar.undo(in: ctx)
+        XCTAssertEqual(meal.kcal, 600)
+        XCTAssertFalse(meal.confirmed)
     }
 
     func testStage1RemembersNothingAndDoesNotReset() throws {
