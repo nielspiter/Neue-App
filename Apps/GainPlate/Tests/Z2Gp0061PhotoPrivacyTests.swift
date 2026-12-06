@@ -52,7 +52,7 @@ final class Z2Gp0061PhotoPrivacyTests: XCTestCase {
         XCTAssertEqual(Z2PhotoPrivacy.sections.count, 3)
         for lang in ["de", "en"] {
             let strings: Bundle = try table(lang)
-            for key in Z2PhotoPrivacy.textKeys {
+            for key in Z2PhotoPrivacy.textKeys + ["photos.private.s2"] {
                 let value: String = strings.localizedString(forKey: key, value: "__fehlt__", table: nil)
                 XCTAssertNotEqual(value, "__fehlt__", "\(lang): \(key)")
                 XCTAssertFalse(value.isEmpty, "\(lang): \(key)")
@@ -63,10 +63,11 @@ final class Z2Gp0061PhotoPrivacyTests: XCTestCase {
     func testNoBlanketPrivacySentence() throws {
         // MESSLATTE A17: kein Pauschalsatz („Deine Daten sind sicher“, „bleibt auf dem iPhone“, „niemand außer dir“).
         let banned: [String] = ["sind sicher", "ist sicher", "in Sicherheit", "bleibt auf dem iPhone", "bleiben auf dem iPhone", "niemand", "nur du",
-                                "safe", "secure", "stays on your iPhone", "stay on your iPhone", "no one", "only you"]
+                                "safe", "secure", "stays on your iPhone", "stay on your iPhone", "no one", "only you",
+                                "nur in GainPlate", "only in GainPlate", "verlassen sie nur", "only leave", "außerhalb", "outside"]
         for lang in ["de", "en"] {
             let strings: Bundle = try table(lang)
-            for key in Z2PhotoPrivacy.textKeys {
+            for key in Z2PhotoPrivacy.textKeys + ["photos.private.s2"] {
                 let value: String = strings.localizedString(forKey: key, value: "", table: nil)
                 for word in banned {
                     XCTAssertFalse(value.localizedCaseInsensitiveContains(word), "\(lang): \(key) enthält „\(word)“")
@@ -74,8 +75,38 @@ final class Z2Gp0061PhotoPrivacyTests: XCTestCase {
             }
         }
         // Die Einschränkungen stehen ausdrücklich da: iPhone-Sicherung und keine eigene Sperre.
-        let de: Bundle = try table("de")
-        XCTAssertTrue(de.localizedString(forKey: "photos.privacyPage.who.text", value: "", table: nil).contains("iCloud"))
-        XCTAssertTrue(de.localizedString(forKey: "photos.privacyPage.who.text", value: "", table: nil).contains("keine eigene Sperre"))
+        let de: Bundle = try table("de"), en: Bundle = try table("en")
+        func text(_ b: Bundle, _ key: String) -> String { b.localizedString(forKey: key, value: "", table: nil) }
+        XCTAssertTrue(text(de, "photos.privacyPage.who.text").contains("iCloud"))
+        XCTAssertTrue(text(de, "photos.privacyPage.who.text").contains("automatisch"))
+        XCTAssertTrue(text(de, "photos.privacyPage.who.text").contains("keine eigene Sperre"))
+        XCTAssertTrue(text(en, "photos.privacyPage.who.text").contains("automatically"))
+        // Dateischutz nur mit Gerätecode.
+        XCTAssertTrue(text(de, "photos.privacyPage.where.text").contains("Code eingerichtet"))
+        XCTAssertTrue(text(en, "photos.privacyPage.where.text").contains("passcode"))
+        XCTAssertTrue(text(de, "photos.privacyPage.delete.text").contains("Sicherungsdateien"))
+        // Stufe-2-Satz unter der Karte nennt den Löschweg im Profil, nicht „Plan › App und Daten“.
+        XCTAssertTrue(text(de, "photos.private.s2").contains("Profil"))
+        XCTAssertFalse(text(de, "photos.private.s2").contains("Plan ›"))
+        XCTAssertTrue(text(en, "photos.private.s2").contains("Profile"))
+    }
+
+    func testCaptionOnlyChangesInStage2() {
+        let on = defaults("gp0061.cap.on", newSurface: true, stage2: true)
+        XCTAssertEqual(Z2PhotoPrivacy.caption(defaults: on), T("photos.private.s2"))
+        XCTAssertEqual(Z2PhotoPrivacy.caption(defaults: defaults("gp0061.cap.s1", newSurface: true, stage2: false)),
+                       T("photos.private"), "Stufe 1 bleibt beim alten Satz")
+        XCTAssertEqual(Z2PhotoPrivacy.caption(defaults: defaults("gp0061.cap.old", newSurface: false, stage2: true)),
+                       T("photos.private"), "alte Oberfläche bleibt beim alten Satz")
+    }
+
+    func testDeleteAllResetsSeenSoThePageComesBack() {
+        // `AppDataScreen.deleteAllData` entfernt jeden Schlüssel aus `Z2PhotoPrivacy.deleteAllKeys`.
+        XCTAssertTrue(Z2PhotoPrivacy.deleteAllKeys.contains(Z2PhotoPrivacy.seenKey))
+        let on = defaults("gp0061.delete", newSurface: true, stage2: true)
+        Z2PhotoPrivacy.markSeen(defaults: on)
+        XCTAssertFalse(Z2PhotoPrivacy.shows(photoCount: 0, defaults: on))
+        Z2PhotoPrivacy.deleteAllKeys.forEach { on.removeObject(forKey: $0) }
+        XCTAssertTrue(Z2PhotoPrivacy.shows(photoCount: 0, defaults: on), "nach dem Löschen kommt die Seite wieder")
     }
 }

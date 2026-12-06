@@ -222,6 +222,8 @@ struct AppDataScreen: View {
         storedKeys += P8Start.allKeys
         // D66: Merker der neuen Oberfläche (Strichcode-Einweisung, übrig/gegessen).
         storedKeys += NewSurfacePrefs.allKeys
+        // GP-0061: Seite vor dem ersten Fortschrittsfoto kommt nach dem Löschen wieder.
+        storedKeys += Z2PhotoPrivacy.deleteAllKeys
         // P3 Nr. 18: Ziele je Mahlzeit (Schalter und beide Verteilungen).
         storedKeys += MealGoals.allKeys
         // Paket P5: Kacheln auf „Heute“ und Wochenbericht.

@@ -79,7 +79,8 @@ struct ProgressPhotosCard: View {
                     Text(T("p6.photos.hint")).font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text(T("photos.private")).font(.caption).foregroundStyle(.secondary)
+                // GP-0061: Stufe 2 nennt den Löschweg im Profil und keinen Pauschalsatz; Stufe 1 bleibt beim alten Satz.
+                Text(Z2PhotoPrivacy.caption()).font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if saveFailed {
                     Text(T("photos.failed")).font(.caption).foregroundStyle(.secondary)

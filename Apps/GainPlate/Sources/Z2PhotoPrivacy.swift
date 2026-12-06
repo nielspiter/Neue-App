@@ -19,6 +19,14 @@ enum Z2PhotoPrivacy {
         isStage2(defaults: defaults) && photoCount == 0 && !defaults.bool(forKey: seenKey)
     }
 
+    /// Merker, die „Alle Daten löschen“ zurücksetzt (`AppDataScreen.deleteAllData`): danach kommt die Seite wieder.
+    static let deleteAllKeys: [String] = [seenKey]
+
+    /// Satz unter der Fotokarte: Stufe 2 mit Löschweg im Profil, sonst der bisherige Satz.
+    static func caption(defaults: UserDefaults = .standard) -> String {
+        isStage2(defaults: defaults) ? T("photos.private.s2") : T("photos.private")
+    }
+
     /// „Foto auswählen“ auf der Seite: danach erscheint sie nicht wieder.
     static func markSeen(defaults: UserDefaults = .standard) {
         defaults.set(true, forKey: seenKey)
