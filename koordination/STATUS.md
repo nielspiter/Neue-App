@@ -48,3 +48,4 @@ CI-Fehler, Steuerung); alles andere an Zugang 2.
 - Zusammenführen nach rszyxa (GainPlate-PRs von Zugang 2) macht ab 6.12. 06:38 UTC der GainPlate-Strang; Zugang 1 meldet ihm bereite PRs (Koordinator).
 - Doku-PRs in die eigenen Sammelzweige (`claude/zugang2-…-nah`) führt Zugang 2 selbst zusammen (Koordinator 6.12. 07:51 UTC). Code-PRs und alles Richtung rszyxa, e4wcma, hebc7k oder cznay1 führt der Besitzer-Strang zusammen; Zugang 1 meldet bereite PRs.
 - Doku-PRs von Zugang 2 nach cznay1 prüft und übernimmt der Strang „Beide Zugänge im Dauerbetrieb nutzen“ (Koordinator 6.12. 08:22 UTC); Zugang 1 meldet sie ihm.
+- 2026-12-06T10:00Z REGEL GainPlate Stufe 2 (vom GainPlate-Strang): Neue Stufe-2-Stellen fragen nur `SurfaceStyle.isStage2(defaults:)` ab (kennt den Ab-Werk-Wert), nie den Schlüssel `surfaceStage2` direkt. Grund: sechs Stellen lasen den Schlüssel roh und waren darum in TestFlight aus (Befund B, abgleich-z2.md). Offene PRs vor dem Einreichen darauf prüfen.
