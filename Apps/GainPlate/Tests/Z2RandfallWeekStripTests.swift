@@ -115,7 +115,9 @@ final class Z2RandfallWeekStripTests: XCTestCase {
                        ["2026-03-23", "2026-03-24", "2026-03-25", "2026-03-26", "2026-03-27", "2026-03-28", "2026-03-29"])
         assertMidnightAndConsecutive(days, c)
         XCTAssertEqual(Set(days).count, 7)
-        XCTAssertEqual(days[6].timeIntervalSince(days[5]), 23 * 3600, accuracy: 0.5)
+        XCTAssertEqual(days[6].timeIntervalSince(days[5]), 24 * 3600, accuracy: 0.5)
+        let next = NewTodayWeek.stripDays(containing: date(2026, 3, 30, calendar: c), stage2: true, calendar: c)
+        XCTAssertEqual(next[0].timeIntervalSince(days[6]), 23 * 3600, accuracy: 0.5, "der 29.3. hat 23 Stunden")
     }
 
     func testSpringDstSundayFirstWeekStartsOnTheShortDay() {
