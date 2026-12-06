@@ -39,7 +39,7 @@ struct StackFilterBar: View {
             guard !selected else { return }
             Haptics.tick()
             // Leitfaden Stufe C: Auswahl und Wertwechsel 0,18 Sekunden, ohne Nachfedern.
-            withAnimation(.easeInOut(duration: 0.18)) { onSelect(filter) }
+            WWMotion.change { onSelect(filter) }
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(filter.label)

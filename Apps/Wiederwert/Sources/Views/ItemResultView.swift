@@ -378,7 +378,7 @@ struct ItemResultView: View {
         }
         // WW-0046: Der feste Knopf hat zum Preis-Schritt geführt; war das Preisfeld im Fokus, gilt er als gesehen.
         .onChange(of: scrollToPriceTick) { _, _ in
-            withAnimation { reader.scrollTo("price", anchor: .top) }
+            WWMotion.change(.default) { reader.scrollTo("price", anchor: .top) }
         }
         .onChange(of: priceFocused) { _, focused in
             if focused, NewSurface.isOn { priceSeen = true }
