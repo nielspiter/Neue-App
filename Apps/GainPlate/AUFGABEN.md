@@ -349,3 +349,13 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 - [ ] D241 Leistung: Heute-Seite mit 60 Einträgen und 90 Tagen Verlauf – Test, der die Berechnungen (Summen, Tage mit Einträgen, Wochenrückblick) unter 50 ms hält | Z2
 - [ ] D242 Fotoliste aufräumen: screenshots.txt-Blöcke der Stufe-2-Pakete zu einem Satz „privat-s2-*“ zusammenführen, doppelte Zeilen raus, Auswahl-Präfixe dokumentiert | Z2
 - [ ] D243 Gesamt-Bildpaare für D214 vorbereiten: eine Fotoliste mit allen Hauptbildschirmen und den neuen Stufe-2-Seiten (Wasser, BMI, Fotos-Datenschutz, Wochenrückblick, Tagesübersicht, Eintrag-Detail, eigene Formulare), hell/dunkel | Z2
+
+### Nachschub Z2 (6.12. 11:15 UTC, Stufe 2, ohne Niels' Ja; Grundlage abgleich-calai-6-12b „Größte Lücken“)
+- [ ] D244 Inventar Nr. 61 Lebensmittel-Detail aus der Suche: Mengen-Blatt wie D215 (Gramm-Feld, Weniger/Passt/Mehr, Summenzeile), nur Stufe 2 über `SurfaceStyle.isStage2` | Z2
+- [ ] D245 Inventar Nr. 63 Mahlzeit-Detail: „Auf Ursprungswert zurücksetzen“ (Ursprungswerte beim ersten Ändern lokal am Eintrag merken, D55), nur Stufe 2, mit Test | Z2
+- [ ] D246 Inventar Nr. 74 Eintrag-Detail: prüfen, dass die eine Rückgängig-Leiste (D199/D216) nach Befund-B-Fix in Stufe 2 ab Werk erscheint, auch beim Löschen; Test mit `fallback: true` | Z2
+- [ ] D247 Inventar Nr. 45 Fortschritt: „Tage mit Einträgen“ in Stufe 2 als neutrale Zahl zeigen (ohne Serie, ohne Druck, im Schutzfall aus), Test | Z2
+- [ ] D248 Leere Zustände Stufe 2: Heute ohne Eintrag, Suche ohne Treffer, Fortschritt ohne Gewicht, Verlauf leer – je ein ruhiger Satz plus ein Knopf, DE/EN | Z2
+- [ ] D249 Kontrast-Test Stufe 2: alle Text-/Hintergrund-Paare aus `SurfaceStyle.stage2` hell und dunkel ≥ 4,5:1 (große Zahlen ≥ 3:1), Ausreißer nur in Apps/GainPlate angleichen | Z2
+- [ ] D250 Größte Schrift Stufe 2: Heute, Eintragen-Blatt, Fortschritt, Profil, BMI, Wasser ohne abgeschnittene Zahlen; Fotoliste „privat-s2-xxl-*“ und Anpassungen | Z2
+- [ ] D251 VoiceOver Stufe 2: Beschriftungen für Ringe, Tempo-Schieber, BMI-Farbleiste, Wasser-Knöpfe, Makro-Kacheln (DE/EN, Zahlen mit „ca.“-Regel) | Z2
