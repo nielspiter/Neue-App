@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` @ fac613b7; Liste in PR 212 (WW-0044); Wunsch des Wiederwert-Strangs 6.12. 16:50 UTC. |
 | Klasse und Modell | R (Haiku) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 17:42 UTC, Helfer läuft |
-| Ergebnis |  |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), geliefert; Prüfung und Übernahme Wiederwert-Strang |
+| Ergebnis | Geliefert 2026-12-06 18:18 UTC: PR https://github.com/nielspiter/Neue-App/pull/227. Mit NewSurface.isOn: Mittelknopf „Fotografieren“ (statt „Erfassen“), Stapel-Knopf „Teil fotografieren“, Kamera-Titel unverändert „Teil fotografieren“, scan.step.3.new „Schätze eine grobe Preis-Orientierung …“; alte Schlüssel unverändert. Lauf claude/zugang2-ww-0049-lauf (0598ae5e, nur aktive_apps.txt, nachgeprüft): „App bauen (Wiederwert)“ grün, 320 Tests, 1 übersprungen (XCTSkipUnless „Schalter aus“ – der Fall „neue Oberfläche an“ läuft in der CI nicht), 0 Fehler. |
 
 Angelegt von Zugang 1 am 6.12.2026 16:55 UTC. Eigener Zweig `claude/zugang2-ww-0049` von e4wcma fac613b7, PR nach `claude/project-thread-e4wcma`.
