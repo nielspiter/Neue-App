@@ -49,7 +49,7 @@ enum NewSurfacePrefs {
     static let kcalShowsEatenKey = "ns.kcalShowsEaten"
     /// D54: Kurzanleitung vor dem ersten Foto schon gesehen.
     static let photoIntroKey = "ns.photoIntroSeen"
-    static let allKeys: [String] = [barcodeIntroKey, kcalShowsEatenKey, photoIntroKey]
+    static let allKeys: [String] = [barcodeIntroKey, kcalShowsEatenKey, photoIntroKey, Z2TodayOneCard.openKey]
 
     /// D54: Kurzanleitung nur auf der neuen Oberfläche und nur, bis sie einmal mit „Verstanden“ geschlossen wurde.
     /// D82: Einweisungen (Foto-Kurzanleitung, Strichcode) wieder zeigen; „Hinweise wieder zeigen“ in der Hilfe.

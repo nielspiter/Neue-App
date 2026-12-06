@@ -20,22 +20,27 @@ struct NewTodayPages<First: View>: View {
 
     var body: some View {
         VStack(spacing: style.spacing.s) {
-            TabView(selection: $page) {
-                first().frame(maxHeight: .infinity, alignment: .top).tag(0)
-                microPage.frame(maxHeight: .infinity, alignment: .top).tag(1)
-                if showsWater { waterPage.frame(maxHeight: .infinity, alignment: .top).tag(2) }
-            }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            .frame(height: pageHeight)
-            HStack(spacing: 6) {
-                ForEach(0..<count, id: \.self) { index in
-                    Circle()
-                        .fill(index == page ? style.primaryText.color : style.cardBorder.color)
-                        .frame(width: 7, height: 7)
+            if Z2TodayOneCard.isOn() {
+                // GP-0039: eine Karte mit „Mehr Nährwerte“ (nur Stufe 2 und Startargument -todayOneCard YES).
+                Z2TodayOneCardLayout(showsWater: showsWater, first: first, micro: { microPage }, water: { waterPage })
+            } else {
+                TabView(selection: $page) {
+                    first().frame(maxHeight: .infinity, alignment: .top).tag(0)
+                    microPage.frame(maxHeight: .infinity, alignment: .top).tag(1)
+                    if showsWater { waterPage.frame(maxHeight: .infinity, alignment: .top).tag(2) }
                 }
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                .frame(height: pageHeight)
+                HStack(spacing: 6) {
+                    ForEach(0..<count, id: \.self) { index in
+                        Circle()
+                            .fill(index == page ? style.primaryText.color : style.cardBorder.color)
+                            .frame(width: 7, height: 7)
+                    }
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("ns.pages.a11y", page + 1, count))
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("ns.pages.a11y", page + 1, count))
         }
         // D113: über „Bedienungshilfen 1“ werden große Zahl und Ring nicht weiter vergrößert (wie die Wochenleiste).
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
