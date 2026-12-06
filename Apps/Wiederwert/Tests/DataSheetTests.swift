@@ -280,7 +280,9 @@ final class DataSheetTests: XCTestCase {
         ("ItemResultView.swift", "UIApplication.shared.open", "sellURL", 2),
         ("StackView.swift", "openURL(", "sellURL", 1),
         // WW-0048: Seite nach der Übergabe, gleiche feste Adresse (mit und ohne Foto).
-        ("AfterSharePage.swift", "UIApplication.shared.open", "sellURL", 2)
+        ("AfterSharePage.swift", "UIApplication.shared.open", "sellURL", 2),
+        // DA-Z2-0014: nach dem Verkauf „dort löschen“ bei den anderen Plattformen, gleiche feste Adresse, kein Login, keine Daten.
+        ("SellPlanView.swift", "UIApplication.shared.open", "sellURL", 1)
     ]
 
     /// Kein Weg ins Netz an dieser Prüfung vorbei: In den Quellen von Wiederwert schickt nichts selbst eine Anfrage, es

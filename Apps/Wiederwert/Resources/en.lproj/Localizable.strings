@@ -138,6 +138,15 @@
 "sold.question" = "How much did you sell it for?";
 "sold.hint" = "Enter what you actually received, without shipping.";
 "sold.confirm" = "Record sale";
+"sold.soldOn" = "Sold on";
+"sold.stillOnline" = "Still listed on";
+"sold.stillOnline.hint" = "Just a reminder: afterwards the app shows you where you still need to delete the listing.";
+"sold.remove.title" = "Still listed? Delete it there";
+"sold.remove.hint" = "The app only opens the platform's page. Sign in there yourself and delete the listing; nothing is sent along.";
+"sold.remove.open" = "delete there";
+"sold.remove.open.a11y" = "Open the %@ page to delete the listing";
+"sold.remove.done" = "done";
+"sold.remove.done.a11y" = "Listing on %@ deleted";
 "ship.title" = "How to ship it well";
 "ship.t1" = "Fold the item neatly and wrap it in a bag or tissue paper";
 "ship.t2" = "Use a fitting envelope or box, not too large";

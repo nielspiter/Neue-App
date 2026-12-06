@@ -21,6 +21,9 @@ struct SellPlanView: View {
 
     @State private var soldPriceText = ""
     @State private var showSoldSheet = false
+    /// DA-Z2-0014 (nur neue Oberfläche): Verkaufsplattform und weitere Plattformen im Verkaufs-Blatt.
+    @State private var soldOn: ListingPlatform = .vinted
+    @State private var stillOnline: [ListingPlatform] = []
     @State private var copied: String?
     @State private var confirmDelete = false
     /// Neuer Preis für die Nachricht an Interessenten: `nil`, bis der Verkäufer ihn selbst eingestellt hat.
@@ -450,6 +453,7 @@ struct SellPlanView: View {
                 }
                 Text(T("sold.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
+                if NewSurface.isOn { soldPlatformsSection }
                 Spacer()
                 Button(T("sold.confirm")) { markSold() }
                     .planPrimaryButton()
@@ -462,8 +466,80 @@ struct SellPlanView: View {
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents(NewSurface.isOn ? [.medium, .large] : [.medium])
         .environment(\.theme, theme)
+        .onAppear {
+            guard NewSurface.isOn else { return }
+            soldOn = SoldElsewhere.soldPlatform(item)
+            stillOnline = SoldElsewhere.others(of: item)
+        }
+    }
+
+    /// Wo verkauft, und auf welchen anderen Plattformen das Teil noch online ist.
+    private var soldPlatformsSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("sold.soldOn")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+            Picker(T("sold.soldOn"), selection: $soldOn) {
+                ForEach(ListingPlatform.allCases) { Text($0.name).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .onChange(of: soldOn) { _, new in stillOnline.removeAll { $0 == new } }
+            Text(T("sold.stillOnline")).font(theme.font(.footnote)).foregroundStyle(Color.quietText).padding(.top, 4)
+            HStack {
+                ForEach(ListingPlatform.allCases.filter { $0 != soldOn }) { platform in
+                    Toggle(platform.name, isOn: Binding(
+                        get: { stillOnline.contains(platform) },
+                        set: { on in
+                            stillOnline.removeAll { $0 == platform }
+                            if on { stillOnline.append(platform) }
+                        }
+                    ))
+                    .toggleStyle(.button)
+                    .tint(theme.accent)
+                }
+            }
+            Text(T("sold.stillOnline.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Nach dem Verkauf: die anderen Plattformen, bei denen die Anzeige noch zu löschen ist. Öffnet nur die feste Seite.
+    @ViewBuilder private var removeElsewhereCard: some View {
+        let others = SoldElsewhere.others(of: item)
+        if NewSurface.isOn, !others.isEmpty {
+            PlanCard(padding: 16) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(T("sold.remove.title")).font(theme.font(.body, weight: .semibold))
+                    ForEach(others) { platform in
+                        let removed = SoldElsewhere.isRemoved(platform, of: item)
+                        HStack {
+                            Text(platform.name).font(theme.font(.body))
+                            Spacer()
+                            Button {
+                                // Feste Adresse der Plattform, keine Daten darin (`ListingPlatform.sellURL`).
+                                Task { await UIApplication.shared.open(platform.sellURL) }
+                            } label: {
+                                Label(T("sold.remove.open"), systemImage: "arrow.up.forward.app").tapTarget()
+                            }
+                            .tint(theme.accent)
+                            .accessibilityLabel(T("sold.remove.open.a11y", platform.name))
+                            Toggle(T("sold.remove.done"), isOn: Binding(
+                                get: { removed },
+                                set: { _ in
+                                    item.removedPlatformsRaw = SoldElsewhere.toggled(item.removedPlatformsRaw, platform)
+                                    save()
+                                }
+                            ))
+                            .toggleStyle(.button)
+                            .tint(theme.accent)
+                            .accessibilityLabel(T("sold.remove.done.a11y", platform.name))
+                        }
+                    }
+                    Text(T("sold.remove.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
     }
 
     private var parsedSoldPrice: Double? {
@@ -480,6 +556,11 @@ struct SellPlanView: View {
             item.soldPrice = price
             item.soldAt = .now
             item.stage = .sold
+            if NewSurface.isOn {
+                item.soldPlatformRaw = soldOn.rawValue
+                item.onlinePlatformsRaw = SoldElsewhere.raw(SoldElsewhere.others(online: stillOnline, soldOn: soldOn))
+                item.removedPlatformsRaw = ""
+            }
         }
         core.notePositiveMoment()
         save()
@@ -489,6 +570,7 @@ struct SellPlanView: View {
 
     private var shippingStep: some View {
         VStack(alignment: .leading, spacing: 12) {
+            removeElsewhereCard
             PlanCard(padding: 16) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(T("ship.title")).font(theme.font(.body, weight: .semibold))
