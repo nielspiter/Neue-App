@@ -169,4 +169,47 @@ final class FairCapTests: XCTestCase {
         XCTAssertFalse(notice.body.hasPrefix("cap."))
         XCTAssertNil(QuietNotice.capReached(.allowed, inTrial: false, now: now, calendar: berlin()))
     }
+
+    // MARK: WW-0053 Bezahlseite-Texte der neuen Oberfläche
+
+    private let paywallNewKeys = ["paywall.headline.new", "paywall.sub.new", "paywall.b.listing.new", "paywall.free.new"]
+
+    func testPaywallNewKeysExistWithOldPlaceholders() {
+        for key in paywallNewKeys {
+            XCTAssertNotEqual(T(key), key, "Text fehlt: \(key)")
+        }
+        // Platzhalter: die neue Fassung nimmt die Gratis-Zahl dazu, statt sie fest zu schreiben.
+        XCTAssertEqual(T("paywall.sub.new").components(separatedBy: "%d").count - 1,
+                       T("paywall.sub").components(separatedBy: "%d").count)
+        XCTAssertEqual(T("paywall.free.new").components(separatedBy: "%d").count - 1, 1)
+        XCTAssertEqual(T("paywall.headline.new").components(separatedBy: "%").count, 1)
+    }
+
+    func testPaywallNewTextsTakeNumbersOnlyFromFairCap() {
+        let sub = T("paywall.sub.new", AppRecipe.config.freeScans, FairCap.trialDaily, FairCap.subscriptionDaily, FairCap.subscriptionMonthly)
+        for number in [AppRecipe.config.freeScans, FairCap.trialDaily, FairCap.subscriptionDaily, FairCap.subscriptionMonthly] {
+            XCTAssertTrue(sub.contains("\(number)"), "Zahl fehlt: \(number)")
+        }
+        // Keine festen Zahlen im Text: ohne Platzhalter-Füllung steht keine Ziffer darin.
+        for key in paywallNewKeys {
+            XCTAssertNil(T(key).rangeOfCharacter(from: .decimalDigits), "Feste Zahl in \(key)")
+        }
+    }
+
+    func testPaywallNewTextsSayDraftAndPromiseNothing() {
+        for key in paywallNewKeys {
+            let text = T(key).lowercased()
+            for word in ["fertig", "ready", "rabatt", "nur heute", "discount", "limited time", "garantie", "guarantee"] {
+                XCTAssertFalse(text.contains(word), "\(key): \(word)")
+            }
+        }
+        XCTAssertTrue(T("paywall.b.listing.new").contains("Entwurf") || T("paywall.b.listing.new").lowercased().contains("draft"))
+    }
+
+    /// Ohne Schalter bleibt die Bezahlseite wie bisher (Tests laufen mit ausgeschaltetem Schalter).
+    func testPaywallUnchangedWithSwitchOff() throws {
+        try XCTSkipIf(NewSurface.isOn, "Schalter an")
+        XCTAssertEqual(AppRecipe.paywall.headline, T("paywall.headline"))
+        XCTAssertEqual(AppRecipe.paywall.benefits[2].text, T("paywall.b.listing"))
+    }
 }
