@@ -669,3 +669,13 @@
 "afterShare.body.online" = "Du hast bestätigt, dass das Inserat online ist. Wie es weitergeht, steht im Stapel.";
 "afterShare.noNext" = "Im Moment wartet kein weiteres Teil auf dich.";
 "afterShare.back" = "Zurück zum Inserat";
+"price.kind.title" = "Preisart";
+"price.kind.fixed" = "Festpreis";
+"price.kind.negotiable" = "VB";
+"price.kind.giveaway" = "Zu verschenken";
+"price.kind.note" = "Steht so im Text für Kleinanzeigen. Bei Vinted und eBay bleibt der Text wie bisher.";
+"price.kind.giveaway.choose" = "Zu verschenken";
+"price.kind.giveaway.set" = "Zu verschenken (steht im Text für Kleinanzeigen)";
+"listing.f.price.fixed" = "Preis: %@ Festpreis";
+"listing.f.price.negotiable" = "Preis: %@ VB";
+"listing.f.giveaway" = "Zu verschenken";

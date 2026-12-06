@@ -25,6 +25,8 @@ struct ListingCheckCard: View {
     var shipping: Binding<ShippingSelection>? = nil
     /// Vorschlag für die Paketgröße aus der Art des Teils.
     var parcelSuggestion: ParcelSize = .unset
+    /// WW-0005: Preisart im Entwurf, dieselbe wie in der Übergabe (`Selling.inseratPriceKind`); `nil` = Text wie bisher.
+    var priceKind: PriceKind? = nil
     /// Wird beim Kopieren aufgerufen (Teil ablegen, Zeitpunkt merken).
     let onCopied: () -> Void
 
@@ -42,6 +44,7 @@ struct ListingCheckCard: View {
                     platform: $platform,
                     edits: $edits,
                     selection: selection,
+                    priceKind: priceKind,
                     onCopied: onCopied
                 )
                 Divider()
@@ -126,6 +129,8 @@ struct ListingDraftSection: View {
     /// Eigene Änderungen am Entwurf, Schlüssel "<plattform>.title" / "<plattform>.text".
     @Binding var edits: [String: String]
     var selection: ShippingSelection = ShippingSelection()
+    /// WW-0005: Preisart im Entwurf; `nil` = Text wie bisher.
+    var priceKind: PriceKind? = nil
     /// Wird beim Kopieren aufgerufen (Teil ablegen, Zeitpunkt merken).
     let onCopied: () -> Void
 
@@ -144,7 +149,8 @@ struct ListingDraftSection: View {
             }
             .pickerStyle(.segmented)
             let draft = Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping, confirmed: confirmed,
-                                        parcelLine: Selling.parcelListingLine(Selling.shippingPlan(selection, platform: platform), choice: Selling.shipping))
+                                        parcelLine: Selling.parcelListingLine(Selling.shippingPlan(selection, platform: platform), choice: Selling.shipping),
+                                        priceKind: priceKind)
             copyBlock(label: T("plan.listing.title"), key: platform.rawValue + ".title", draft: draft.title, isTitle: true)
             copyBlock(label: T("plan.listing.text"), key: platform.rawValue + ".text", draft: draft.text, isTitle: false)
             if let copied {

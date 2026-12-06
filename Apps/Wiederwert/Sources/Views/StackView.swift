@@ -479,6 +479,7 @@ struct StackItemView: View {
                         onChange: {},
                         shipping: $item.shippingSelection,
                         parcelSuggestion: Selling.suggestedParcel(for: analysis, profile: Selling.shipping),
+                        priceKind: Selling.inseratPriceKind(of: item, showPrice: showPrice),
                         onCopied: {
                             // Die Karte hat gerade den Text dieses Teils kopiert: merken, wem er gehört.
                             HandoverClipboard.noteCopied(owner: clipboardOwner)

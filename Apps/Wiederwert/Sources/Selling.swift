@@ -303,7 +303,7 @@ extension Selling {
     /// Titel und Text für eine Plattform. Die Angaben-Liste stammt nur aus bestätigten, nicht leeren Feldern.
     /// `price` ist `nil`, wenn die Preis-Schätzung ausgeschaltet ist; dann steht kein Preis im Inserat.
     static func listing(_ analysis: ResaleAnalysis, for platform: ListingPlatform, price: Double?, shipping: ShippingChoice = .unset,
-                        confirmed: Set<String> = [], parcelLine: String? = nil) -> (title: String, text: String) {
+                        confirmed: Set<String> = [], parcelLine: String? = nil, priceKind: PriceKind? = nil) -> (title: String, text: String) {
         let unsure = Set(factsToConfirm(analysis).filter(\.isUnsure).map(\.id))
         /// Unsichere Angabe nur, wenn der Verkäufer sie einzeln bestätigt hat; sonst wie bisher nur mit Fundstelle.
         func include(_ id: String, _ value: String, _ evidence: String?) -> Bool {
@@ -324,8 +324,10 @@ extension Selling {
         if !flaws.isEmpty { lines.append(T("listing.f.flaws", flaws.joined(separator: ", "))) }
         // Gewählte Paketgröße (Shipping.swift) geht vor der allgemeinen Versandart aus dem Profil.
         if let parcelLine, !parcelLine.isEmpty { lines.append(parcelLine) } else if shipping != .unset { lines.append(shipping.listingLine) }
-        if let price, price > 0 {
-            lines.append(T("listing.f.price", Money.format(price, currency: analysis.price.normalized.currency)))
+        // WW-0005: Ohne Preisart genau wie bisher „Preis: 30 €“; mit Preisart nur im Kleinanzeigen-Text (`PriceKind`).
+        if let priceLine = PriceKind.listingLine(price: price, kind: priceKind, platform: platform,
+                                                 currency: analysis.price.normalized.currency) {
+            lines.append(priceLine)
         }
         var blocks = [withPrivateSale(safeDescription(analysis, confirmed: confirmed)), lines.joined(separator: "\n")]
         if platform.usesHashtags {
@@ -611,6 +613,13 @@ extension Selling {
     /// Ausschalten löscht nichts: Der Preis bleibt am Teil und erscheint wieder, sobald die Anzeige an ist.
     static func inseratPrice(of item: ClosetItem, showPrice: Bool) -> Double? {
         showPrice ? stackPrice(of: item)?.price : nil
+    }
+
+    /// WW-0005: Preisart eines Teils fürs Inserat, aus derselben gespeicherten Wahl wie in der Ergebnis-Ansicht
+    /// (`PriceStep.listingKind`). Ohne Schalter oder ohne Preisanzeige `nil`: Text wie bisher.
+    static func inseratPriceKind(of item: ClosetItem, showPrice: Bool, newSurface: Bool = NewSurface.isOn) -> PriceKind? {
+        let decision = PriceDecision(askingPrice: item.askingPrice, origin: item.origin, kind: item.priceKind)
+        return PriceStep.listingKind(decision, showPrice: showPrice, enabled: newSurface)
     }
 
     /// „Ohne Preis übergeben“: eine bewusste Wahl (`PriceOrigin.none`). Ein früher selbst gesetzter Preis bleibt stehen
@@ -1423,18 +1432,22 @@ extension Selling {
     /// Der Inhalt einer Übergabe, gebaut nur aus diesem einen Teil. Eigene Änderungen am Text (`edits`) zählen nur,
     /// wenn sie zu diesem Teil gehören (`editsOwner`): Ein Entwurf des vorigen Teils kann so nie hineingeraten.
     /// `confirmed`: Stand der Haken in der Ansicht; ohne Angabe gilt, was am Teil gespeichert ist.
+    /// `newSurface`: WW-0005, die gespeicherte Preisart zählt nur mit eingeschaltetem Schalter (sonst Text wie bisher).
     static func handoverPayload(for item: ClosetItem, platform: ListingPlatform, showPrice: Bool = true, confirmed: Set<String>? = nil,
                                 edits: [String: String] = [:], editsOwner: UUID? = nil,
-                                shipping: ShippingChoice = Selling.shipping) -> HandoverPayload? {
+                                shipping: ShippingChoice = Selling.shipping, newSurface: Bool = NewSurface.isOn) -> HandoverPayload? {
         guard let analysis = item.analysis else { return nil }
         let facts = confirmed ?? item.confirmedFacts
         let price = inseratPrice(of: item, showPrice: showPrice)
+        let kind = inseratPriceKind(of: item, showPrice: showPrice, newSurface: newSurface)
         let draft = listing(analysis, for: platform, price: price, shipping: shipping, confirmed: facts,
-                            parcelLine: parcelListingLine(shippingPlan(item.shippingSelection, platform: platform), choice: shipping))
+                            parcelLine: parcelListingLine(shippingPlan(item.shippingSelection, platform: platform), choice: shipping),
+                            priceKind: kind)
         let own = editsOwner == item.id ? edits : [:]
         let result = applying(own, to: draft, platform: platform)
         return HandoverPayload(itemID: item.id, platform: platform, title: result.title, text: result.text, photo: item.handoverPhoto,
-                               gaps: platformGaps(platform: platform, hasPrice: price != nil, needsSize: needsSize(analysis),
+                               gaps: platformGaps(platform: platform, hasPrice: price != nil || PriceKind.coversPrice(kind, on: platform),
+                                                  needsSize: needsSize(analysis),
                                                   hasSize: backing(analysis, confirmed: facts).size))
     }
 

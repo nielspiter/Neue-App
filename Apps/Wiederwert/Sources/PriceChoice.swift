@@ -6,6 +6,8 @@ import PhotoCore
 struct PriceDecision: Equatable {
     var askingPrice: Double
     var origin: PriceOrigin
+    /// WW-0005: Preisart (Festpreis, VB, zu verschenken). `nil` = keine gewählt, Text wie bisher.
+    var kind: PriceKind? = nil
 
     /// Ein Preis steht fest und ist vom Verkäufer bestätigt: nur dann Einzelpreis im Inserat und „Dir bleiben“.
     var hasPrice: Bool { askingPrice > 0 && origin != .none && origin.isConfirmed }
@@ -110,6 +112,7 @@ enum PriceStep {
     static func apply(_ decision: PriceDecision, to item: ClosetItem) {
         item.askingPrice = max(decision.askingPrice, 0)
         item.priceOrigin = decision.origin.rawValue
+        item.priceKind = decision.kind
         if decision.askingPrice > 0 {
             if item.stage < .priced { item.stage = .priced }
         } else if item.stage == .priced {

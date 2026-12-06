@@ -669,3 +669,13 @@
 "afterShare.body.online" = "You confirmed that the listing is online. What comes next is shown in your pile.";
 "afterShare.noNext" = "No other item is waiting for you right now.";
 "afterShare.back" = "Back to the listing";
+"price.kind.title" = "Price type";
+"price.kind.fixed" = "Fixed price";
+"price.kind.negotiable" = "Negotiable";
+"price.kind.giveaway" = "Free";
+"price.kind.note" = "Appears like this in the Kleinanzeigen text. On Vinted and eBay the text stays as before.";
+"price.kind.giveaway.choose" = "Give away for free";
+"price.kind.giveaway.set" = "Free (appears in the Kleinanzeigen text)";
+"listing.f.price.fixed" = "Price: %@ fixed";
+"listing.f.price.negotiable" = "Price: %@ or best offer";
+"listing.f.giveaway" = "Free to a good home";

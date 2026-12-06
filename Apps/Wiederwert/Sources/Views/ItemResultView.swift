@@ -101,7 +101,8 @@ struct ItemResultView: View {
 
     /// W-13: Pflichtangaben der gewählten Plattform, die im Inserat fehlen. Sie werden benannt, nicht erfunden.
     private var gaps: [PlatformGap] {
-        Selling.platformGaps(platform: platform, hasPrice: listingPrice != nil, needsSize: Selling.needsSize(current),
+        Selling.platformGaps(platform: platform, hasPrice: listingPrice != nil || PriceKind.coversPrice(listingKind, on: platform),
+                             needsSize: Selling.needsSize(current),
                              hasSize: Selling.backing(current, confirmed: confirmed).size)
     }
 
@@ -236,6 +237,7 @@ struct ItemResultView: View {
                             platform: $platform,
                             edits: $edits,
                             selection: shipping,
+                            priceKind: listingKind,
                             onCopied: {
                                 // Die Karte hat gerade den Text dieses Teils kopiert: ablegen, dann merken, wem er gehört.
                                 markCopied()
@@ -338,7 +340,7 @@ struct ItemResultView: View {
                     Button {
                         handOver()
                     } label: {
-                        Label(PriceStep.handoverTitle(hasPrice: listingPrice != nil, needsConfirm: !requiredConfirmed), systemImage: "square.and.arrow.up")
+                        Label(PriceStep.handoverTitle(hasPrice: listingPrice != nil || listingKind == .giveaway, needsConfirm: !requiredConfirmed), systemImage: "square.and.arrow.up")
                             .lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
                     }
                     .modifier(ResultPrimaryButton(newSurface: newSurface))
@@ -509,6 +511,7 @@ struct ItemResultView: View {
                     platform: $platform,
                     edits: $edits,
                     selection: shipping,
+                    priceKind: listingKind,
                     onCopied: {
                         // Wie in der bisherigen Fassung: ablegen, dann merken, wem der kopierte Text gehört.
                         markCopied()
@@ -764,6 +767,11 @@ struct ItemResultView: View {
         PriceStep.listingPrice(decision, showPrice: showPrice)
     }
 
+    /// WW-0005: Preisart im Inserat; nur mit Schalter, sonst `nil` (Text wie bisher).
+    private var listingKind: PriceKind? {
+        PriceStep.listingKind(decision, showPrice: showPrice, enabled: newSurface)
+    }
+
     /// Mit gewähltem Preis steht der Versand direkt bei „Dir bleiben“; sonst als eigene Karte weiter unten.
     private var shippingInPriceStep: Bool {
         showPrice && listingPrice != nil
@@ -819,7 +827,8 @@ struct ItemResultView: View {
         undone = false
         // Ohne gewählten Preis sagt der Knopf „Inserat ohne Preis teilen“: Das ist dann die bewusste Wahl (Herkunft „none“),
         // das Teil hängt nicht in „zu prüfen“. Ein zweites Fenster gibt es nicht.
-        if listingPrice == nil { decision = PriceStep.withoutPrice() }
+        // WW-0005: „Zu verschenken“ bleibt dabei erhalten (ohne Schalter gibt es die Wahl nicht, alles wie bisher).
+        decision = PriceStep.handoverDecision(decision, listingPrice: listingPrice)
         confirmed = Selling.bulkConfirm(current, alreadyConfirmed: confirmed)
         lastPlatform = platform.rawValue
         markCopied()
@@ -836,7 +845,8 @@ struct ItemResultView: View {
         ResultDrafts.forget(item: stored.id)
         autoSaved = false
         let text = Selling.applying(edits, to: Selling.listing(current, for: platform, price: listingPrice, shipping: Selling.shipping, confirmed: confirmed,
-            parcelLine: Selling.parcelListingLine(Selling.shippingPlan(shipping, platform: platform), choice: Selling.shipping)), platform: platform)
+            parcelLine: Selling.parcelListingLine(Selling.shippingPlan(shipping, platform: platform), choice: Selling.shipping),
+            priceKind: listingKind), platform: platform)
         // W-12: Teilen-Inhalt und Zwischenablage jedes Mal neu aus diesem Teil, mit Vermerk, wem der Text gehört.
         shareItems = ListingHandover.items(title: text.title, text: text.text, photo: listingImage, owner: clipboardOwner)
         sharedOwner = clipboardOwner
@@ -1095,6 +1105,15 @@ struct ItemResultView: View {
             quietChoice(T("price.step.none"), systemImage: "arrow.right")
         }
         .buttonStyle(.plain)
+        if newSurface {
+            // WW-0005: „Zu verschenken“ als eigene bewusste Wahl, ohne Betrag (passt zum Urteil „spenden“).
+            Button {
+                setDecision(PriceStep.giveaway())
+            } label: {
+                quietChoice(T("price.kind.giveaway.choose"), systemImage: "gift")
+            }
+            .buttonStyle(.plain)
+        }
         if !own.isEmpty {
             Text(T("result.own", own.map { Money.format($0, currency: currency) }.joined(separator: ", ")))
                 .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
@@ -1141,7 +1160,7 @@ struct ItemResultView: View {
                         .foregroundStyle(.primary).monospacedDigit()
                         .lineLimit(1).minimumScaleFactor(0.7)
                 } else {
-                    Text(T("price.step.none.set")).font(theme.font(.body, weight: .semibold))
+                    Text(T(decision.kind == .giveaway ? "price.kind.giveaway.set" : "price.step.none.set")).font(theme.font(.body, weight: .semibold))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -1152,6 +1171,11 @@ struct ItemResultView: View {
             }
         }
         if decision.hasPrice {
+            if newSurface {
+                PriceKindRow(selection: decision.kind) { kind in
+                    setDecision(PriceStep.withKind(decision, kind))
+                }
+            }
             // W-A2: Einstellpreis und Spielraum zum Handeln, nur aus dem eigenen Preis gerechnet.
             if let haggle = Selling.haggleText(ownPrice: decision.askingPrice, currency: currency) {
                 Text(haggle).font(theme.font(.footnote)).foregroundStyle(Color.quietText)

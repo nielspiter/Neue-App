@@ -165,6 +165,8 @@ final class ClosetItem {
     /// Angaben, die der Verkäufer am Teil bestätigt hat (Kennungen wie "kind", "material"), mit Komma getrennt.
     /// Nur damit darf eine unsichere Angabe (Material, Marke) im Titel und in der Stapelzeile stehen (Astra 4, E2).
     var confirmedFactsRaw: String = ""
+    /// WW-0005: Preisart (`PriceKind`: fixed, negotiable, giveaway); leer = keine (ältere Teile, Text wie bisher).
+    var priceKindRaw: String = ""
 
     init(analysis: ResaleAnalysis, photo: Data?, strategy: PriceStrategy) {
         // Belegregel: Schon der gespeicherte Name nennt kein unbelegtes Material und keine unbelegte Marke.
