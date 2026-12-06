@@ -4487,6 +4487,10 @@
 /* Neue Oberfläche P4: Auswertung im Hintergrund */
 "ns.pending.running" = "Estimating …";
 "ns.pending.running.d" = "You can carry on. The result will appear here.";
+"z2.analysis.step.1" = "Recognising foods …";
+"z2.analysis.step.2" = "Estimating amounts …";
+"z2.analysis.step.3" = "Calculating nutrition …";
+"z2.analysis.cancel" = "Cancel";
 "ns.pending.ready" = "Estimate ready";
 "ns.pending.open" = "Review and log";
 "ns.pending.rejected" = "This photo doesn’t fit";
