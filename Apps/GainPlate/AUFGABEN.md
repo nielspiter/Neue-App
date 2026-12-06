@@ -269,26 +269,26 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [ ] D181 Fotolauf nach Übernahme GP-0003/GP-0004/D72 (Kopf nach 00dde5b3): Kontrast-Grau, größte Schrift Fortschritt und Schnellblätter, Wochen-Umschalter auswerten | Z2
 - [ ] D182 Grundlebensmittel-Liste (GP-0008, grundlebensmittel.json) in der Suche der neuen Oberfläche nutzen, falls noch nicht eingebunden; Test mit 10 Alltagsbegriffen | Z2
 - [x] D183 Suche-Prüfsatz (docs/suche-pruefsatz.json, 250 Begriffe) als Test gegen die Suche laufen lassen; Trefferquote in AUFGABEN.md festhalten | Z2 | belegt Z2 06.12. 01:34 UTC | geliefert PR 39 (CI grün): Platz 1 115/250 = 46,0 %, Top 3 50,4 %; gemessen an BasicFoods.search (BLS-Daten fehlen, D20). Größte Lücken: ae/oe/ue nicht als Umlaut, Tippfehler, Wortanfang vor Grundlebensmittel, Mehrzahl (Z2 übernommen 6.12.)
-- [ ] D184 Hilfe-Artikel der neuen Oberfläche (ns.help3.*) auf Länge prüfen: höchstens 4 kurze Sätze, sonst kürzen (DE+EN) | Z2 | Paket GP-0011 (Z2)
-- [ ] D185 Tests: Profil-Zeilen der neuen Oberfläche (NewProfileRows.order) und Schutz-Fall „Hilfe oben“ mit Hilfe-Text D172 abgleichen | Z2 | Paket GP-0012 (Z2)
+- [x] D184 Hilfe-Artikel der neuen Oberfläche (ns.help3.*) auf Länge prüfen: höchstens 4 kurze Sätze, sonst kürzen (DE+EN) | Z2 | Paket GP-0011 (Z2) | übernommen 6.12.
+- [x] D185 Tests: Profil-Zeilen der neuen Oberfläche (NewProfileRows.order) und Schutz-Fall „Hilfe oben“ mit Hilfe-Text D172 abgleichen | Z2 | Paket GP-0012 (Z2) | übernommen 6.12.
 - [x] D186 FASSUNGEN.md: Übernahmen von Zugang 2 (GP-0003/0004/0008, D72, D179/D180, D183) kurz nachtragen | Z2 | Paket GP-0013 (Z2) | übernommen 6.12. (PR 60)
 - [x] D187 PRUEFLISTE.md an die neue Oberfläche angleichen (Entscheid Z1 6.12.: der Code gilt): P3 Wasser-Karte auf Heute, P5 sechs Kacheln mit „Gespeichert“, P6 Suchen-Blatt mit Reitern, P7 „Gericht anlegen“ in der neuen Suche (Gegenlese-Bericht docs/abstimmung/gegenlesen-z1-2026-12-06.md auf cznay1) | Z2 | Paket GP-0009 (Z2) | übernommen 6.12. (PR 63)
-- [ ] D188 Schnellwahl-Knöpfe in FoodLookupSection und OwnFoodViews auf der neuen Oberfläche mindestens 44 pt hoch (jetzt 36, Gegenlese-Bericht); Test oder Fotolauf n31 | Z2 | Paket GP-0010 (Z2)
-- [ ] D189 Wasser-Karte auf Heute (NewTodayView, showsWater) zusätzlich an EverydaySettings.waterOn binden; Knöpfe buchen in Glasgröße und zeigen dieselbe Menge (Befund PR 63, P3); Test dazu | Z2 | Paket GP-0015 (Z2)
+- [x] D188 Schnellwahl-Knöpfe in FoodLookupSection und OwnFoodViews auf der neuen Oberfläche mindestens 44 pt hoch (jetzt 36, Gegenlese-Bericht); Test oder Fotolauf n31 | Z2 | Paket GP-0010 (Z2) | übernommen 6.12.
+- [x] D189 Wasser-Karte auf Heute (NewTodayView, showsWater) zusätzlich an EverydaySettings.waterOn binden; Knöpfe buchen in Glasgröße und zeigen dieselbe Menge (Befund PR 63, P3); Test dazu | Z2 | Paket GP-0015 (Z2) | übernommen 6.12.
 
 ## Stufe 2 „eigenes Aussehen“ (Niels 6.12. 04:21 UTC freigegeben)
 Bedingungen des Inhabers: mindestens die gleichen Funktionen (nichts fällt weg) und das Aussehen muss besser sein, auf keinen Fall schlechter.
 Regeln: Stufe 1 bleibt als Fassung 3 erhalten (FASSUNGEN.md). Aussehen nur über `SurfaceStyle.stage2` und Schalter `surfaceStage2` (Startargument `-surfaceStage2 YES`, ab Werk AUS). Wo Stufe 2 im Vergleich nicht klar gewinnt, bleibt der Stufe-1-Wert. Grundlage: docs/stufe2-vorschlaege.md (Nr. 1–24), docs/D155-stufe2-liste.md. Kein Kern, keine Bezahlseite vor 12.12., kein Estimate.swift.
 - [x] D190 Schalter Stufe 2 (`SurfaceStyle.current(defaults:)`, Test-Schalter auf Profil, Test) | Z1 6.12.
-- [ ] D191 Werte in `stage2`: Nr. 1 Nährwert-Farben, Nr. 2 Grundfläche „Papier“ und Hauptknopf Tiefgrün, dunkles Design Anthrazit, Nr. 3 Formen (abgerundet-eckig, Rand statt Schatten), D155 Nr. 2 Kontrast-Grau; SurfaceContrastTests müssen für stage2 bestehen | Z2 | Paket GP-0016 (Z2)
+- [x] D191 Werte in `stage2`: Nr. 1 Nährwert-Farben, Nr. 2 Grundfläche „Papier“ und Hauptknopf Tiefgrün, dunkles Design Anthrazit, Nr. 3 Formen (abgerundet-eckig, Rand statt Schatten), D155 Nr. 2 Kontrast-Grau; SurfaceContrastTests müssen für stage2 bestehen | Z2 | Paket GP-0016 (Z2) | übernommen 6.12.
 - [ ] D192 Vorher-Nachher-Bilder: Fotolauf je Hauptbildschirm (Heute, Eintragen-Blatt, Foto-Ergebnis, Suche, Strichcode, Fortschritt, Profil) einmal Stufe 1 und einmal mit `-surfaceStage2 YES`, hell und dunkel, als Paare nebeneinander (privat, nicht offen ins Repo) | Z2 | Paket GP-0017 (Z2)
 - [ ] D193 Unabhängiges Urteil je Bildschirm-Paar (Prüfer bzw. Astra, im Kostenrahmen): Lesbarkeit, Bedienbarkeit, Ruhe, Eigenständigkeit; Ergebnis „Stufe 2 besser / gleich / schlechter“ mit Grund. Bei „schlechter“ Wert zurück auf Stufe 1 | Z2 | Paket GP-0018 (Z2)
-- [ ] D194 Funktions-Gleichstand: Liste aller Funktionen der nahen Fassung gegen Stufe 2 (PRUEFLISTE, Tests); nichts darf fehlen | Z2 | Paket GP-0019 (Z2)
-- [ ] D195 Nr. 7 Wochenleiste (Montag zuerst, deutsche Kürzel, Punkt für Tage mit Einträgen) und Nr. 23 Zahlen in gerundeter Schrift, nur bei Stufe 2 | Z2 | Paket GP-0020 (Z2)
-- [ ] D196 Nr. 17 „Tage mit Einträgen: 5 von 7“ statt Serie, ohne Kauf; schließt zugleich Inventar Nr. 45 | Z2 | Paket GP-0021 (Z2)
+- [x] D194 Funktions-Gleichstand: Liste aller Funktionen der nahen Fassung gegen Stufe 2 (PRUEFLISTE, Tests); nichts darf fehlen | Z2 | Paket GP-0019 (Z2) | übernommen 6.12.
+- [x] D195 Nr. 7 Wochenleiste (Montag zuerst, deutsche Kürzel, Punkt für Tage mit Einträgen) und Nr. 23 Zahlen in gerundeter Schrift, nur bei Stufe 2 | Z2 | Paket GP-0020 (Z2) | übernommen 6.12.
+- [x] D196 Nr. 17 „Tage mit Einträgen: 5 von 7“ statt Serie, ohne Kauf; schließt zugleich Inventar Nr. 45 | Z2 | Paket GP-0021 (Z2) | übernommen 6.12.
 - [ ] D197 Nr. 9 Spanne und Herkunft im Foto-Ergebnis (nur Anzeige aus vorhandenen Werten, Estimate.swift nicht anfassen) | Z2 | Paket GP-0022 (Z2)
 - [ ] D198 Nr. 12 Herkunfts-Etikett je Suchtreffer (Grundlebensmittel, Packung, eigene Werte, geschätzt) | Z2 | Paket GP-0023 (Z2)
-- [ ] D199 D155 Nr. 1 eine Rückgängig-Leiste für alles, 8 Sekunden, auch beim Ändern; Hilfe-Text D142 mitziehen | Z2 | Paket GP-0024 (Z2)
+- [x] D199 D155 Nr. 1 eine Rückgängig-Leiste für alles, 8 Sekunden, auch beim Ändern; Hilfe-Text D142 mitziehen | Z2 | Paket GP-0024 (Z2) | übernommen 6.12.
 - [ ] D200 Nr. 11 und 13: Wortwahl im Eintragen-Blatt als Tätigkeit, überall „Merken/Gemerkt“ | Z2 | Paket GP-0025 (Z2)
 - [ ] D201 Nr. 21 Profil in Gruppen (Ich, Ziele, Daten, Hilfe) mit einheitlicher Symbolfamilie; Nr. 20 Datenkarte nur mit ehrlichem Satz (Fotos gehen zur Auswertung, Einträge bleiben auf dem iPhone) | Z2 | Paket GP-0026 (Z2)
 - [ ] D202 Stufe 2 in TestFlight ab Werk an, sobald D193 keinen Bildschirm „schlechter“ meldet und D194 vollständig ist | Z1

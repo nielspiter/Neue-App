@@ -4538,6 +4538,9 @@
 "ns.help.energy.extra" = "Unter Fortschritt siehst du, wie sich der geschätzte Verbrauch in den letzten 3 bis 90 Tagen verändert hat. Die Karte erscheint erst, wenn Waage und Tagebuch genug Daten haben.";
 "ns.help.ownFoods.where" = "Plus › Gespeichert, oder Suchen › Reiter Gespeichert";
 "ns.help.ownFoods.extra" = "Ein Lesezeichen setzt du im Eintrag oben rechts. Entfernst du es in der Suche, kannst du es einige Sekunden lang rückgängig machen. Das gilt auch, wenn du eine Mahlzeit, ein Training, eine Wiegung oder ein eigenes Lebensmittel löschst: Für 5 Sekunden erscheint „Rückgängig“.";
+"ns.help.undoBar.extra" = "Ein Lesezeichen setzt du im Eintrag oben rechts. Entfernst du es in der Suche, löschst du eine Mahlzeit, ein Training, eine Wiegung oder ein eigenes Lebensmittel oder änderst du die Menge einer Mahlzeit, erscheint unten 8 Sekunden lang eine Leiste mit „Rückgängig“. Mit VoiceOver bleibt sie stehen, bis du sie schließt.";
+"ns.undo.amountChanged" = "Menge geändert";
+"ns.undo.a11y" = "%@. Rückgängig ist möglich, bis du die Leiste schließt.";
 "ns.week.empty" = "In dieser Woche ist noch nichts eingetragen. Sobald du etwas einträgst, erscheinen hier die Balken.";
 "ns.units.preview" = "Beispiel: %@";
 "ns.detail.dayLine" = "Eingetragen für %@";
@@ -4621,5 +4624,9 @@
 "z2.origin.package" = "Packung";
 "z2.origin.own" = "eigene Werte";
 "z2.origin.estimated" = "geschätzt";
+/* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
+"z2.range.line" = "Meist zwischen %1$@ und %2$@ kcal";
+"z2.range.origin" = "geschätzt aus deinem Foto";
+"z2.range.joined" = "%1$@ · %2$@";
 "s2.days.title" = "Tage mit Einträgen: %d von %d";
 "s2.days.note" = "Die letzten 7 Tage. Ein freier Tag ist kein Rückschritt.";
