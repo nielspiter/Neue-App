@@ -36,8 +36,7 @@ final class Z2Gp0131EntryAmountTests: XCTestCase {
         XCTAssertEqual(oz, 10, accuracy: 0.0001)
         XCTAssertEqual(Z2EntryAmount.factor(.portion, entered: 1.5, grams: 150, portions: 1), 1.5)
         XCTAssertEqual(Z2EntryAmount.factor(.grams, entered: 300, grams: 150, portions: 1), 2)
-        let ozFactor = try XCTUnwrap(Z2EntryAmount.factor(.ounces, entered: 10, grams: 283.49523125, portions: 1))
-        XCTAssertEqual(ozFactor, 1, accuracy: 0.001)
+        XCTAssertNil(Z2EntryAmount.factor(.ounces, entered: 10, grams: 283.49523125, portions: 1), "10 oz = unverändert")
         XCTAssertEqual(try XCTUnwrap(Z2EntryAmount.factor(.ounces, entered: 20, grams: 283.49523125, portions: 1)),
                        2, accuracy: 0.0001)
         XCTAssertNil(Z2EntryAmount.factor(.grams, entered: 150, grams: 150, portions: 1), "unverändert")
