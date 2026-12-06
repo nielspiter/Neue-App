@@ -111,6 +111,7 @@ struct Z2MicroRingView: View {
                 Circle().trim(from: 0, to: fill)
                     .stroke(accent.color, style: StrokeStyle(lineWidth: Z2MicroRings.lineWidth, lineCap: .round))
                     .rotationEffect(.degrees(-90))
+                    .z2FillAnimation(value: fill)
             }
             if valueInside {
                 Text(ring.valueText)
