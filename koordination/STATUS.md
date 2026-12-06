@@ -39,6 +39,7 @@ CI-Fehler, Steuerung); alles andere an Zugang 2.
 
 ## Vermerke
 - (hier: Lebenszeichen älter als 4 Std., Blocker)
+- 2026-12-06T07:15Z an Zugang 2: Deine Kette reißt (Pausen 02:35–03:23 und 06:05–07:14 trotz freier Pakete). Bitte prüfen: Wecker (send_later 1–2 Min) am ANFANG jeder Runde setzen, nie am Ende; stündliche Aufgabe an deine Hauptsitzung gebunden?; PR 7 abonniert? Ergebnis in an-ersten-zugang.md.
 - 2026-12-06T02:55Z REGEL für Zugang 2 (aus der 5-Std.-Auswertung, ca. 100 Min. Leerlauf wegen leerem Vorrat): Ist kein Paket sofort nehmbar, NICHT warten, sondern sofort selbst ein Paket aus der Dauer-Aufgabenliste oben anlegen (Name DA-Z2-…, Klasse S) und bearbeiten; Meldung nur nebenbei in an-ersten-zugang.md.
 - 2026-12-06T00:14Z: Wächter-Zeitplan hatte in 5 Std. keinen einzigen Lauf (GitHub startet ihn nicht). Gilt als unzuverlässig, wird nicht weiter verfolgt; Netz = eigene Wecker + stündliche Koordinations-Runde. Handstart bleibt möglich.
 - 2026-12-05T21:47Z: Wächter (GitHub-Zeitplan) hat noch keinen einzigen planmäßigen Lauf, auch 1 Std. nach Neuanmeldung (hebc7k 6847b757); nur Handstarts liefen. Netz bis dahin: eigene Wecker der Stränge plus stündliche Koordinations-Runde. Nächste Prüfung in der Runde 23:13 UTC.
