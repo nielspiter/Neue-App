@@ -8,7 +8,7 @@
 | Klasse und Modell | R (Haiku) |
 | Abhängigkeiten | keine (sofort nehmbar) – **VORRANG: als Nächstes nehmen vor allen anderen Paketen** |
 | Bearbeiter und Prüfer | Zugang 2 (Opus, selbst); Ergebnis prüft der Wiederwert-Strang |
-| Ergebnis | |
+| Ergebnis | GRÜN. Wegwerf-Zweig claude/zugang2-ww-0025 (8933c9ae) = genau e6484fce + nur scripts/aktive_apps.txt (GainPlate → Wiederwert), nicht zusammengeführt, kein PR. Lauf https://github.com/nielspiter/Neue-App/actions/runs/47651886764 – „App bauen (Wiederwert)“ grün (Job 146090002213): 233 von 233 Tests bestanden, 0 Fehler (Log: „Executed 233 tests, with 0 failures“; zusätzlich ein Teilblock „Executed 55 tests, with 0 failures“). Übersetzungen und Proxy grün. Keine Fehler zu melden. |
 
 Angelegt von Zugang 1 am 6.12.2026 12:31 UTC auf Wunsch des Wiederwert-Strangs. Ergebnis zusätzlich als kurzer Doku-PR nach cznay1 (nur diese Paketdatei).
 
