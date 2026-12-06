@@ -207,6 +207,31 @@ struct NewSearchSheet: View {
         }
         .frame(minHeight: 44)
         .surfaceCard()
+        .toolbar {
+            // GP-0131 (Nr. 57, nur Stufe 2): über der Tastatur „Selbst anlegen“ und „Einsprechen“ (vorhandene Wege).
+            if Z2SearchExtras.isOn() {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Button {
+                        searchFocused = false
+                        createFoodName = NewSearchLogic.trimmed(query)
+                        createFood = true
+                    } label: {
+                        Label(T("gp131.keyboard.manual"), systemImage: "square.and.pencil")
+                            .labelStyle(.titleAndIcon)
+                            .frame(minHeight: Z2SearchExtras.minTap)
+                    }
+                    Spacer()
+                    Button {
+                        searchFocused = false
+                        showDescribe = true
+                    } label: {
+                        Label(T("gp131.keyboard.voice"), systemImage: "mic")
+                            .labelStyle(.titleAndIcon)
+                            .frame(minHeight: Z2SearchExtras.minTap)
+                    }
+                }
+            }
+        }
     }
 
     // MARK: Leeres Feld
@@ -238,6 +263,68 @@ struct NewSearchSheet: View {
                 .foregroundColor(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        // GP-0131 (Nr. 57, nur Stufe 2): Vorschläge aus der Grundlebensmittel-Tabelle, nur lokal.
+        if selected == nil, Z2SearchExtras.isOn() {
+            suggestionsCard
+        }
+    }
+
+    /// GP-0131 (Nr. 57): Vorschläge mit üblicher Portion und kcal; ein Tipp öffnet das Lebensmittel-Detail (gebucht
+    /// wird dort, nie blind).
+    @ViewBuilder
+    private var suggestionsCard: some View {
+        let foods: [BasicFood] = BasicFoods.isEnabled
+            ? Z2SearchExtras.suggestions(from: BasicFoods.all, diet: OnboardingStore.load()[NewQuestionnaire.dietID])
+            : []
+        if !foods.isEmpty {
+            VStack(alignment: .leading, spacing: style.spacing.s) {
+                sectionTitle(T("gp131.suggest.title"))
+                VStack(spacing: 0) {
+                    ForEach(Array(foods.enumerated()), id: \.element.id) { offset, food in
+                        if offset > 0 { Divider() }
+                        suggestionRow(food.product())
+                    }
+                }
+                .surfaceCard()
+            }
+        }
+    }
+
+    private func suggestionRow(_ product: FoodProduct) -> some View {
+        let detail: String = Z2SearchExtras.suggestionDetail(product)
+        return Button {
+            searchFocused = false
+            selected = product
+        } label: {
+            HStack(spacing: style.spacing.s) {
+                VStack(alignment: .leading, spacing: style.spacing.xs) {
+                    Text(product.name)
+                        .font(.body.weight(.semibold))
+                        .foregroundColor(style.primaryText.color)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(detail)
+                        .font(.footnote.monospacedDigit())
+                        .foregroundColor(style.secondaryText.color)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: style.spacing.s)
+                Image(systemName: "plus.circle.fill")
+                    .font(.title2)
+                    .foregroundColor(style.kcalAccent.color)
+                    .frame(minWidth: Z2SearchExtras.minTap, minHeight: Z2SearchExtras.minTap)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, minHeight: Z2SearchExtras.minTap, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.vertical, style.spacing.xs)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(product.name + ", " + detail)
+        .accessibilityHint(T("gp131.suggest.a11y"))
+        .accessibilityAddTraits(.isButton)
     }
 
     /// D257: die zwei Chips; Tippfläche mindestens 44 pt, wächst mit großer Schrift, Auswahl für VoiceOver.
@@ -547,7 +634,21 @@ struct NewSearchSheet: View {
         }
     }
 
+    @ViewBuilder
     private func productRow(_ product: FoodProduct) -> some View {
+        if Z2SearchHit.isOn() {
+            // GP-0124 (D286, nur Stufe 2): Zeile mit Portion und kcal, Plus trägt direkt ein.
+            let meal: Meal = savedCandidate(product)
+            Z2SearchHitRow(product: product, isSaved: isSaved(name: meal.name),
+                           onOpen: { searchFocused = false; selected = product },
+                           onAdd: { quickAdd(product) },
+                           onBookmark: { Favorites.toggle(meal, favorites: favorites, in: context) })
+        } else {
+            stage1ProductRow(product)
+        }
+    }
+
+    private func stage1ProductRow(_ product: FoodProduct) -> some View {
         let detail: String = product.unit == .milliliters
             ? T("food.per100ml", Int(product.kcal100), Int(product.protein100.rounded()))
             : T("food.per100", Int(product.kcal100), Int(product.protein100.rounded()))
@@ -724,6 +825,22 @@ struct NewSearchSheet: View {
             return
         }
         book(meal, resolution: .none)
+    }
+
+    /// GP-0124 (D286): Plus in der Trefferzeile. Gleicher Weg wie die Mengen-Auswahl (Doppeltipp-Schutz, Konfliktfälle,
+    /// `Booking.commit`); ohne Konflikt bleibt das Blatt offen, Rückgängig steht in der einen Leiste.
+    private func quickAdd(_ product: FoodProduct) {
+        let target = BookingDraft()
+        let meal: Meal = Z2SearchHit.quickMeal(product, date: target.date)
+        guard DayConflict.check(dayMeals: meals.on(target.day)) == .none else {
+            requestBooking(meal)
+            return
+        }
+        guard BookingGuard.shared.claimTap(meal.bookingTapKey) else { return }
+        let booked: [Meal] = Booking.commit([meal], day: target.day, slotID: target.slotID, date: target.date,
+                                            resolution: .none, context: context)
+        guard !booked.isEmpty else { return }
+        Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
     }
 
     private func book(_ meal: Meal, resolution: Booking.Resolution) {

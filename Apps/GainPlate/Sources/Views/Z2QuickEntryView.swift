@@ -68,7 +68,7 @@ struct Z2QuickEntryView: View {
             TextField(T("result.name"), text: $name)
                 .frame(minHeight: minTap)
                 .accessibilityLabel(T("result.name"))
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: style.spacing.s) {
                 TextField("0", text: $kcal)
                     .keyboardType(.decimalPad)
                     .font(.system(size: bigSize, weight: .bold, design: .rounded).monospacedDigit())

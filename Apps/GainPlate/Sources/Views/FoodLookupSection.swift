@@ -286,6 +286,10 @@ struct PortionSheet: View {
                         }
                         Z2ItemSumRow(sum: Z2SearchAmount.sum(product: product, amount: grams), showsNumbers: true,
                                      unit: product.unit.symbol)
+                        // GP-0131 (Nr. 62): Anzahl Portionen als Bruch oder Dezimalzahl (nur mit Portion laut Packung).
+                        if let serving = product.servingGrams, serving > 0 {
+                            Z2PortionCountRow(grams: $grams, serving: serving, unitSymbol: product.unit.symbol)
+                        }
                     }
                     // Was gebucht wird, in einer Zeile: Menge und Werte stimmen mit dem Tagebuch überein.
                     if let grams, grams > 0 {
@@ -310,15 +314,19 @@ struct PortionSheet: View {
                         .listRowBackground(Color.clear)
                     }
                 }
-                nutrientSection
+                // GP-0131 (Nr. 61, nur Stufe 2 im Detail der Suche): alle Nährwerte hinter „Weitere Nährwerte“.
+                if stage2Amounts {
+                    Z2MoreNutrientsLink {
+                        nutrientSection
+                        microSection
+                    }
+                } else {
+                    nutrientSection
+                }
                 // Paket P2: Herkunft (USDA) bzw. Nutri-Score und „Bei Open Food Facts ergänzen oder Fehler melden“.
                 P2ProductInfoSection(product: product)
                 if showsCorrection { correctionSection }
-                if !product.nutrients(in: .micro).isEmpty {
-                    Section(T("nutr.micro")) {
-                        ForEach(product.nutrients(in: .micro)) { n in row(n.label, n.text(amount: grams ?? 0), sub: false) }
-                    }
-                }
+                if !stage2Amounts { microSection }
                 // Eigene Kopie (Datenbank) oder Etikett als eigenes Lebensmittel merken, zum Ändern und Wiederfinden.
                 Section {
                     NavigationLink {
@@ -356,6 +364,16 @@ struct PortionSheet: View {
                 ProductCorrections.save(values, code: product.id, context: context)
                 product = ProductCorrections.apply(values, to: product)
                 Haptics.success()
+            }
+        }
+    }
+
+    /// Vitamine und Mineralstoffe, nur wenn die Daten welche nennen.
+    @ViewBuilder
+    private var microSection: some View {
+        if !product.nutrients(in: .micro).isEmpty {
+            Section(T("nutr.micro")) {
+                ForEach(product.nutrients(in: .micro)) { n in row(n.label, n.text(amount: grams ?? 0), sub: false) }
             }
         }
     }

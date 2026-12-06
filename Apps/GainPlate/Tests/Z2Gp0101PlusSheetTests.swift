@@ -19,10 +19,11 @@ final class Z2Gp0101PlusSheetTests: XCTestCase {
 
     func testTilesAndRows() {
         let all = NewEntryChoice.visible(exerciseOffered: true, weightOffered: true)
-        XCTAssertEqual(Z2PlusSheet.tiles(from: all), [.photo, .barcode, .search, .saved])
-        XCTAssertEqual(Z2PlusSheet.rows(from: all), [.training, .weight])
+        // GP-0131 (Nr. 49): Training und Gewicht sind jetzt auch Kacheln.
+        XCTAssertEqual(Z2PlusSheet.tiles(from: all), [.photo, .barcode, .search, .saved, .training, .weight])
+        XCTAssertEqual(Z2PlusSheet.rows(from: all), [])
         let noTraining = NewEntryChoice.visible(exerciseOffered: false, weightOffered: true)
-        XCTAssertEqual(Z2PlusSheet.rows(from: noTraining), [.weight])
+        XCTAssertEqual(Z2PlusSheet.tiles(from: noTraining), [.photo, .barcode, .search, .saved, .weight])
     }
 
     func testRecentOnlyWithData() {

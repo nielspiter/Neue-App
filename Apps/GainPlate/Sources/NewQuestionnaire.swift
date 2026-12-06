@@ -175,6 +175,9 @@ enum NewQuestionnaire {
         let buildOnly: (OnboardingAnswers) -> Bool = { answers in answers["goal"] == buildRaw }
         return [
             Recipe.questions[0],
+            // GP-0120 (Anfang): Seite „Sprache“ direkt nach dem Willkommen, nur Stufe 2 (`Z2StartExtras`).
+            Z2StartExtras.languagePage(),
+            // GP-0120 (Ende)
             OnboardingQuestion(id: "goal", title: T("q.goal.title"), kind: .choice(goalOptions)),
             // GP-0114: Mut-Seite nach dem Ziel. Ohne Zahlen, ohne Versprechen, ohne Gewicht und Ziel: Die Essstörungs-Frage
             // kommt erst am Ende, die Seite muss darum auch im Schutzfall passen.
@@ -233,8 +236,12 @@ enum NewQuestionnaire {
                     OnboardingOption(Pace.standard.rawValue, title: T("nq6.pace.standard"), subtitle: T("nq6.pace.standard.sub"), systemImage: "gauge.with.dots.needle.50percent"),
                     OnboardingOption(Pace.fast.rawValue, title: T("nq6.pace.fast"), subtitle: T("nq6.pace.fast.sub"), systemImage: "gauge.with.dots.needle.100percent")
                 ]),
-                isVisible: buildOnly
+                // GP-0133 (Nr. 16): In Stufe 2 ersetzt die eigene Seite mit Schieber diese Frage (`Z2StartPace`).
+                isVisible: { answers in buildOnly(answers) && !Z2StartPace.replacesQuestion() }
             ),
+            // GP-0120 (Anfang): „Wie bist du auf GainPlate gekommen?“, nur Stufe 2, nur auf dem iPhone, nie gesendet.
+            Z2StartExtras.sourcePage(),
+            // GP-0120 (Ende)
             // GP-0114: andere Apps und Hindernisse. Nur auf dem iPhone, ändern den Plan nicht, überspringbar.
             otherAppsPage,
             hurdlesPage,
