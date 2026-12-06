@@ -148,7 +148,8 @@ struct SurfaceStyle: Equatable {
     static let stage2 = SurfaceStyle(
         background: SurfaceColor(light: 0xF6F4EF, dark: 0x1C1D20),
         card: SurfaceColor(light: 0xFFFFFF, dark: 0x26282C),
-        cardBorder: SurfaceColor(light: 0xE3DFD6, dark: 0x3A3D42),
+        // D274: Rand im Dunkeln etwas heller (Kontrast zur Karte rund 1,56:1 statt 1,35:1): sichtbar, aber ruhig.
+        cardBorder: SurfaceColor(light: 0xE3DFD6, dark: 0x43464B),
         primaryButtonFill: SurfaceColor(light: 0x1E4D3A, dark: 0x8FD1AE),
         primaryButtonText: SurfaceColor(light: 0xFFFFFF, dark: 0x0F2A1E),
         secondaryButtonFill: SurfaceColor(light: 0xFFFFFF, dark: 0x32353A),
