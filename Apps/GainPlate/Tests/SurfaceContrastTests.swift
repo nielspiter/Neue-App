@@ -42,8 +42,39 @@ final class SurfaceContrastTests: XCTestCase {
     }
 
     func testPrimaryTextContrast() {
-        let style = SurfaceStyle.stage1
-        XCTAssertGreaterThanOrEqual(ratio(style.primaryText.light, style.card.light), minimum)
-        XCTAssertGreaterThanOrEqual(ratio(style.primaryText.dark, style.card.dark), minimum)
+        for style in [SurfaceStyle.stage1, SurfaceStyle.stage2] {
+            XCTAssertGreaterThanOrEqual(ratio(style.primaryText.light, style.card.light), minimum)
+            XCTAssertGreaterThanOrEqual(ratio(style.primaryText.dark, style.card.dark), minimum)
+            XCTAssertGreaterThanOrEqual(ratio(style.primaryText.light, style.background.light), minimum)
+            XCTAssertGreaterThanOrEqual(ratio(style.primaryText.dark, style.background.dark), minimum)
+        }
+    }
+
+    /// D191: Stufe 2, alle Textfarben hell und dunkel mindestens 4,5:1 auf ihrer Fläche.
+    func testStage2AllTextColorsReachMinimum() {
+        let style = SurfaceStyle.stage2
+        // Haupt- und Nebenknopf: Schrift auf Knopffläche.
+        XCTAssertGreaterThanOrEqual(ratio(style.primaryButtonText.light, style.primaryButtonFill.light), minimum)
+        XCTAssertGreaterThanOrEqual(ratio(style.primaryButtonText.dark, style.primaryButtonFill.dark), minimum)
+        XCTAssertGreaterThanOrEqual(ratio(style.secondaryButtonText.light, style.secondaryButtonFill.light), minimum)
+        XCTAssertGreaterThanOrEqual(ratio(style.secondaryButtonText.dark, style.secondaryButtonFill.dark), minimum)
+        // Nebentext auf Rand-Grau (Kapseln), Karte und Grund.
+        XCTAssertGreaterThanOrEqual(ratio(style.secondaryText.light, style.cardBorder.light), minimum)
+        XCTAssertGreaterThanOrEqual(ratio(style.secondaryText.dark, style.cardBorder.dark), minimum)
+        // Kalorienfarbe wird auch als Schrift benutzt.
+        for fill in [style.card, style.background] {
+            XCTAssertGreaterThanOrEqual(ratio(style.kcalAccent.light, fill.light), minimum)
+            XCTAssertGreaterThanOrEqual(ratio(style.kcalAccent.dark, fill.dark), minimum)
+        }
+    }
+
+    /// D191: Nährwert-Farben sind Flächen/Linien (WCAG 1.4.11): mindestens 3:1 auf der Karte.
+    func testStage2MacroAccentsVisibleOnCard() {
+        let style = SurfaceStyle.stage2
+        for macro in SurfaceMacro.allCases {
+            let accent = style.accent(for: macro)
+            XCTAssertGreaterThanOrEqual(ratio(accent.light, style.card.light), 3.0)
+            XCTAssertGreaterThanOrEqual(ratio(accent.dark, style.card.dark), 3.0)
+        }
     }
 }

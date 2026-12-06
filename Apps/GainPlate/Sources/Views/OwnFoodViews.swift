@@ -2,6 +2,11 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
+/// GP-0010 (D188): Mindesthöhe der Schnellwahl-Knöpfe auf der neuen Oberfläche (Apple-Richtwert 44 pt).
+enum QuickPickMetrics {
+    static let minHeight: CGFloat = 44
+}
+
 /// Knopf für eine Menge in der Mengen-Auswahl („1 Portion“, „100 g“, „Ganzes Gericht“).
 struct AmountPreset: Hashable {
     let label: String
@@ -78,7 +83,7 @@ struct AmountSheet: View {
                                     Haptics.tick()
                                 } label: {
                                     // D146: mindestens 44 Punkte hoch antippbar auf der neuen Oberfläche.
-                                    Text(preset.label).frame(minHeight: NewSurface.isOn ? 36 : nil)
+                                    Text(preset.label).frame(minHeight: NewSurface.isOn ? QuickPickMetrics.minHeight : nil)
                                 }
                                 .buttonStyle(.bordered)
                                 .tint(chosen ? (NewSurface.isOn ? SurfaceStyle.current.primaryText.color : theme.accent) : .secondary)
