@@ -4,6 +4,7 @@ import UIKit
 /// Paket WW-0006 (Bauplan WW-5): Blatt „So sieht dein Inserat aus“. Nur Anzeige; geteilt wird erst mit dem Knopf.
 /// Alle Werte kommen aus `SurfaceStyle.current`, der Inhalt aus `ListingPreview` (= `HandoverPayload`).
 struct ListingPreviewSheet: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let preview: ListingPreview
     let onShare: () -> Void
     let onBack: () -> Void
@@ -53,7 +54,7 @@ struct ListingPreviewSheet: View {
                 VStack(spacing: style.spacing.s + style.spacing.xs) {
                     Button(action: onShare) {
                         Label(T("result.handover", preview.platform.name), systemImage: "square.and.arrow.up")
-                            .lineLimit(2).multilineTextAlignment(.center)
+                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2).multilineTextAlignment(.center)
                     }
                     .buttonStyle(SurfacePrimaryButtonStyle())
                     Button(action: onBack) {

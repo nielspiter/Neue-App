@@ -5,11 +5,19 @@ import PhotoCore
 /// Zeigt nur, was `StackRowContent` liefert; Farben und Formen kommen aus `SurfaceStyle.current`.
 struct SurfaceStackRow: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let content: StackRowContent
 
     var body: some View {
         let style = SurfaceStyle.current
-        HStack(alignment: .top, spacing: style.spacing.s + style.spacing.xs) {
+        // WW-0023: Bei sehr großer Schrift steht das Foto über dem Text, sonst bleibt die Textspalte zu schmal
+        // und Wörter brechen mitten im Wort um (wie `StackView` bei den Zählern).
+        let large = dynamicTypeSize.isAccessibilitySize
+        let outer = AnyLayout(HStackLayout(alignment: .top, spacing: style.spacing.s + style.spacing.xs))
+        let inner = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: style.spacing.s))
+                          : AnyLayout(HStackLayout(alignment: .top, spacing: style.spacing.s + style.spacing.xs))
+        outer {
+            inner {
             ItemThumb(data: content.photo, size: 72)
                 .clipShape(RoundedRectangle(cornerRadius: style.thumbnailRadius, style: .continuous))
             VStack(alignment: .leading, spacing: style.spacing.xs) {
@@ -17,8 +25,9 @@ struct SurfaceStackRow: View {
                 Text(content.title)
                     .font(theme.font(.body, weight: .semibold))
                     .foregroundStyle(style.primaryText.color)
-                    .lineLimit(2)
+                    .lineLimit(large ? nil : 2)
                     .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: large)
                 if let price = content.price {
                     Text(price)
                         .font(theme.font(.body, weight: .semibold))
@@ -37,6 +46,7 @@ struct SurfaceStackRow: View {
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+            }
             }
             Spacer(minLength: style.spacing.xs)
             Image(systemName: "chevron.right")

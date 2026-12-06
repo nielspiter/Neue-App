@@ -5,6 +5,7 @@ import PhotoCore
 /// Antippen öffnet die Auswahl. Was gezeigt und gewählt wird, steht in `FactPick` (Test `FactPickTests`).
 struct FactPickRows: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let analysis: ResaleAnalysis
     let canCorrect: Bool
     @Binding var confirmed: Set<String>
@@ -73,6 +74,11 @@ struct FactPickRows: View {
                     .font(.title3)
                     .foregroundStyle(row.isConfirmed ? Color.goodText : Color.secondary)
                     .accessibilityHidden(true)
+                // WW-0023: Bei sehr großer Schrift steht der Wert unter dem Namen statt daneben (sonst zu schmale Spalten).
+                let large = dynamicTypeSize.isAccessibilitySize
+                let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: style.spacing.xs))
+                                   : AnyLayout(HStackLayout(alignment: .center, spacing: style.spacing.s))
+                layout {
                 VStack(alignment: .leading, spacing: style.spacing.xs) {
                     Text(row.label).font(theme.font(.body)).foregroundStyle(Color.primary)
                     if row.field == .condition, !flaws.isEmpty {
@@ -81,12 +87,14 @@ struct FactPickRows: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                Spacer(minLength: style.spacing.s)
+                if !large { Spacer(minLength: style.spacing.s) }
                 Text(row.shownValue)
                     .font(theme.font(.body, weight: row.value == nil ? .regular : .semibold))
                     .foregroundStyle(row.value == nil ? Color.openText : Color.primary)
-                    .multilineTextAlignment(.trailing)
+                    .multilineTextAlignment(large ? .leading : .trailing)
                     .fixedSize(horizontal: false, vertical: true)
+                }
+                if large { Spacer(minLength: 0) }
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Color.secondary)

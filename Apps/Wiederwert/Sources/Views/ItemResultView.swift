@@ -354,7 +354,7 @@ struct ItemResultView: View {
                         handOverOrPreview()
                     } label: {
                         Label(PriceStep.handoverTitle(hasPrice: listingPrice != nil || listingKind == .giveaway, needsConfirm: !requiredConfirmed), systemImage: "square.and.arrow.up")
-                            .lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
+                            .lineLimit(newSurface && dynamicTypeSize.isAccessibilitySize ? nil : 2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
                     }
                     .modifier(ResultPrimaryButton(newSurface: newSurface))
                 }
