@@ -274,7 +274,7 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D186 FASSUNGEN.md: Übernahmen von Zugang 2 (GP-0003/0004/0008, D72, D179/D180, D183) kurz nachtragen | Z2 | Paket GP-0013 (Z2) | übernommen 6.12. (PR 60)
 - [x] D187 PRUEFLISTE.md an die neue Oberfläche angleichen (Entscheid Z1 6.12.: der Code gilt): P3 Wasser-Karte auf Heute, P5 sechs Kacheln mit „Gespeichert“, P6 Suchen-Blatt mit Reitern, P7 „Gericht anlegen“ in der neuen Suche (Gegenlese-Bericht docs/abstimmung/gegenlesen-z1-2026-12-06.md auf cznay1) | Z2 | Paket GP-0009 (Z2) | übernommen 6.12. (PR 63)
 - [ ] D188 Schnellwahl-Knöpfe in FoodLookupSection und OwnFoodViews auf der neuen Oberfläche mindestens 44 pt hoch (jetzt 36, Gegenlese-Bericht); Test oder Fotolauf n31 | Z2 | Paket GP-0010 (Z2)
-- [ ] D189 Wasser-Karte auf Heute (NewTodayView, showsWater) zusätzlich an EverydaySettings.waterOn binden; Knöpfe buchen in Glasgröße und zeigen dieselbe Menge (Befund PR 63, P3); Test dazu | Z2
+- [ ] D189 Wasser-Karte auf Heute (NewTodayView, showsWater) zusätzlich an EverydaySettings.waterOn binden; Knöpfe buchen in Glasgröße und zeigen dieselbe Menge (Befund PR 63, P3); Test dazu | Z2 | Paket GP-0015 (Z2)
 
 ## Stufe 2 „eigenes Aussehen“ (Niels 6.12. 04:21 UTC freigegeben)
 Bedingungen des Inhabers: mindestens die gleichen Funktionen (nichts fällt weg) und das Aussehen muss besser sein, auf keinen Fall schlechter.
