@@ -84,6 +84,27 @@ struct SurfaceStyle: Equatable {
     /// Schriftart der Zahlen (D195, Nr. 23): Stufe 1 Standard, Stufe 2 gerundet.
     var numberDesign: Font.Design = .default
 
+    /// D204: Deckkraft der Restspur des Fett-Rings (Anteil der Ringfarbe über der Karte). Stufe 1 wie bisher 0,2;
+    /// Eiweiß und Kohlenhydrate behalten 0,2.
+    var fatRingTrackOpacity: Double = 0.2
+
+    func ringTrackOpacity(for macro: SurfaceMacro) -> Double { macro == .fat ? fatRingTrackOpacity : 0.2 }
+
+    /// Restspur als feste Farbe (Ringfarbe über Karte gemischt), damit sie rechnend prüfbar ist.
+    func ringTrack(for macro: SurfaceMacro) -> SurfaceColor {
+        let accent = accent(for: macro)
+        return SurfaceColor(light: SurfaceStyle.mix(accent.light, over: card.light, opacity: ringTrackOpacity(for: macro)),
+                            dark: SurfaceStyle.mix(accent.dark, over: card.dark, opacity: ringTrackOpacity(for: macro)))
+    }
+
+    static func mix(_ top: UInt32, over base: UInt32, opacity: Double) -> UInt32 {
+        func channel(_ shift: UInt32) -> UInt32 {
+            let t = Double((top >> shift) & 0xFF), b = Double((base >> shift) & 0xFF)
+            return UInt32((t * opacity + b * (1 - opacity)).rounded()) << shift
+        }
+        return channel(16) | channel(8) | channel(0)
+    }
+
     /// Farbe eines Nährwerts.
     func accent(for macro: SurfaceMacro) -> SurfaceColor {
         switch macro {
@@ -138,7 +159,8 @@ struct SurfaceStyle: Equatable {
         kcalAccent: SurfaceColor(light: 0x1E4D3A, dark: 0x8FD1AE),
         proteinAccent: SurfaceColor(light: 0x1F7A80, dark: 0x5CBFC5),
         carbsAccent: SurfaceColor(light: 0xB07A10, dark: 0xE0B450),
-        fatAccent: SurfaceColor(light: 0x6B7F3F, dark: 0xA3B872),
+        // D204: Oliv kräftiger (hell dunkler, dunkel heller) und Restspur deutlicher; Ring/Spur mindestens 3:1.
+        fatAccent: SurfaceColor(light: 0x4F6B1F, dark: 0xB8CF86),
         cardRadius: 16,
         buttonRadius: 14,
         buttonShape: .rounded,
@@ -147,7 +169,8 @@ struct SurfaceStyle: Equatable {
         spacing: stage1.spacing,
         tileArrangement: stage1.tileArrangement,
         macroOrder: stage1.macroOrder,
-        numberDesign: .rounded
+        numberDesign: .rounded,
+        fatRingTrackOpacity: 0.35
     )
 
     /// Schalter für Stufe 2 „eigenes Aussehen“ (Inhaber 6.12.2026: freigegeben, „mindestens die gleichen Funktionen,
