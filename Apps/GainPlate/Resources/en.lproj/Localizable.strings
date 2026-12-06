@@ -4553,7 +4553,7 @@
 "ns.help.topic.data.q" = "backup";
 "gp48.faq.header" = "Common questions";
 "gp48.faq.logging.q" = "How do I log a meal?";
-"gp48.faq.diary.q" = "How do I change or delete an entry?";
+"gp48.faq.diary.q" = "How do I change, keep or delete an entry?";
 "gp48.faq.reminders.q" = "How do reminders work?";
 "gp48.faq.shortcuts.q" = "What can I start from the app icon?";
 "gp48.faq.open" = "Open article";
@@ -4717,13 +4717,35 @@
 "s2.ns.detail.unsave" = "Remove from kept";
 "s2.ns.search.saved.empty" = "Nothing kept yet. Tap the bookmark on an entry.";
 "s2.ns.saved.removed" = "Removed from “Kept”";
-"s2.ns.help.ownFoods.where" = "Plus › Pick from kept, or Search › Kept tab";
+"s2.ns.help.ownFoods.where" = "“Photo” › Pick from kept, or “Photo” › Search › Kept";
 "s2.ns.help.ownFoods.extra" = "You keep an entry with the bookmark at the top right. If you remove it in search, you can undo it for a few seconds. The same applies when you delete a meal, a workout, a weigh-in or one of your own foods: “Undo” appears briefly.";
-"s2.ns.help3.map.body" = "GainPlate has four areas at the bottom. “Today” is the start: where the day stands, with the week at the top and today’s entries below; the plus button logs food (take a photo, scan a barcode, search, pick from kept). “Photo” snaps your plate and “Progress” shows weight, calories and nutrients over longer periods. Under “Profile” you can change your goal and find help, subscription, reminders and your data; every subpage says in one sentence at the top what it is for.";
-"s2.ns.help3.logging.where" = "“Today”: plus button with Take a photo, Scan barcode, Search and Pick from kept";
-"s2.ns.help3.logging.body" = "Use the plus button on “Today”: Take a photo, Scan barcode, Search and Pick from kept, plus Log workout and Log weight. Search finds foods from the database and your own foods and dishes. Only what you photograph or describe for an estimate is sent to the AI service.";
+"s2.ns.help3.map.body" = "GainPlate has four areas at the bottom. “Today” is the start: where the day stands, with the week at the top and today’s entries below. Tap “Photo” in the middle to log something (take a photo, scan a barcode, search, pick from kept); “Progress” shows weight, calories and nutrients over longer periods. Under “Profile” the groups Me, Goals, Data and Help hold your goal, reminders, subscription and your data; every subpage says in one sentence at the top what it is for.";
+"s2.ns.help3.logging.where" = "“Photo” in the bar at the bottom › Log: Take a photo, Scan barcode, Search, Pick from kept";
+"s2.ns.help3.logging.body" = "Tap “Photo” in the bar at the bottom. In the “Log” sheet you choose: Take a photo, Scan barcode, Search or Pick from kept; also Log workout and Log weight. Search finds foods from the database and your own foods and dishes. Only what you photograph or describe for an estimate is sent to the AI service.";
 "s2.ns.help3.diary.title" = "Edit, keep and repeat entries";
-"s2.ns.help3.diary.body" = "On “Today”, tap an entry to see and change its amount and values. Swipe right: “Keep” or “Log again”. Swipe left: delete; for a few seconds you can bring it back with “Undo”. Press and hold offers the same actions; pick another day in the week bar at the top.";
+"s2.ns.help3.diary.body" = "On “Today”, tap an entry to see and change its amount and values. Swipe right: “Keep” or “Log again”. Swipe left: “Delete”; for a few seconds you can bring it back with “Undo”. Press and hold an entry for the same actions; tap another day in the week bar at the top.";
+/* GP-0058 (D228): Wo-Zeilen und Hilfe-Texte der Stufe 2 (Merken/Gemerkt, Tätigkeitswörter, Profil-Gruppen) */
+"s2.ns.help3.diary.where" = "“Today”: tap an entry, swipe right or left, or press and hold";
+"s2.ns.help3.weekly.where" = "Progress; change your goal under Profile › Goals › My goals";
+"s2.ns.help3.data.where" = "Profile › Data › Export and backup; “Delete all data” is right below it";
+"s2.ns.help3.subscription.where" = "Profile › Me › Subscription";
+"s2.ns.help3.protection.where" = "“Today”: notice below the week bar; in Profile, the group “Help” then moves to the top";
+"s2.ns.help.protein.where" = "Profile › Goals › My goals";
+"s2.ns.help.macros.where" = "Profile › Goals › My goals";
+"s2.ns.help.goalGain.where" = "Profile › Goals › My goals";
+"s2.ns.help.goalMaintain.where" = "Profile › Goals › My goals";
+"s2.ns.help.goalLose.where" = "Profile › Goals › My goals";
+"s2.ns.help.loseSafety.where" = "Profile › Goals › My goals";
+"s2.ns.help.weighing.where" = "Progress: Log weight; reminder under Profile › Goals › Reminders";
+"s2.ns.help.training.where" = "Not part of the new interface; you log workouts via “Photo” › Log workout";
+"s2.ns.help.barcode.where" = "“Photo” in the bar › Scan barcode";
+"s2.ns.help.health.where" = "Profile › Me › Apple Health";
+"s2.ns.help.reminders.where" = "Profile › Goals › Reminders";
+"s2.ns.help.backup.where" = "Profile › Data › Export and backup";
+"s2.p8.help.reminders.body" = "If you like, the app reminds you to log at lunch and dinner and to weigh in once a week, at times you choose. Switch reminders on under “Profile › Goals › Reminders”; by default everything is off. You can pause them at any time. When protection applies, the texts are calm, without numbers and without asking you to eat more.";
+"s2.p8.help.ownFoods.title" = "Own foods, dishes and kept items";
+"s2.p8.help.ownFoods.body" = "What you eat often, you set up once: as your own food with its nutrition values, as a dish made of several ingredients or as something kept. The app calculates your own dishes from your ingredients and amounts, without AI. When logging, you find everything via “Photo”: under Search and Pick from kept. Your own foods, dishes and kept items are included in the backup.";
+"s2.help3.shortcuts.body" = "Press and hold the GainPlate icon and three ways are ready: photograph a meal, log another way and log weight. Siri and the Shortcuts app know “Photograph a meal” and “Today in GainPlate”. With a history of an eating disorder, “Log weight” is not shown on the icon.";
 
 /* GP-0026: Profil in Gruppen, Datenkarte (Stufe 2) */
 "gp26.group.me" = "Me";

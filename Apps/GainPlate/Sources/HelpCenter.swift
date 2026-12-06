@@ -59,7 +59,7 @@ enum HelpCenter {
             case .protection: return NewSurface.isOn ? T("ns.help3.protection.body") : T("help3.protection.body")
             case .data: return T("help3.data.body")
             case .subscription: return T("help3.subscription.body")
-            case .shortcuts: return T("help3.shortcuts.body")
+            case .shortcuts: return NewSurface.isOn ? T(Stage2Wording.key("help3.shortcuts.body")) : T("help3.shortcuts.body")
             default: return P8Help.body(self)
             }
         }
@@ -71,12 +71,12 @@ enum HelpCenter {
             case .range: return NewSurface.isOn ? T("ns.help3.range.where") : T("help3.range.where")
             case .question: return T("help3.question.where")
             case .logging: return NewSurface.isOn ? T(Stage2Wording.key("ns.help3.logging.where")) : T("help3.logging.where")
-            case .diary: return NewSurface.isOn ? T("ns.help3.diary.where") : T("help3.diary.where")
-            case .weekly: return NewSurface.isOn ? T("ns.help3.weekly.where") : T("help3.weekly.where")
+            case .diary: return NewSurface.isOn ? T(Stage2Wording.key("ns.help3.diary.where")) : T("help3.diary.where")
+            case .weekly: return NewSurface.isOn ? T(Stage2Wording.key("ns.help3.weekly.where")) : T("help3.weekly.where")
             case .expenditure: return NewSurface.isOn ? T("ns.help3.expenditure.where") : T("help3.expenditure.where")
-            case .protection: return NewSurface.isOn ? T("ns.help3.protection.where") : T("help3.protection.where")
-            case .data: return NewSurface.isOn ? T("ns.help3.data.where") : T("help3.data.where")
-            case .subscription: return NewSurface.isOn ? T("ns.help3.subscription.where") : T("help3.subscription.where")
+            case .protection: return NewSurface.isOn ? T(Stage2Wording.key("ns.help3.protection.where")) : T("help3.protection.where")
+            case .data: return NewSurface.isOn ? T(Stage2Wording.key("ns.help3.data.where")) : T("help3.data.where")
+            case .subscription: return NewSurface.isOn ? T(Stage2Wording.key("ns.help3.subscription.where")) : T("help3.subscription.where")
             case .shortcuts: return NewSurface.isOn ? T("ns.help3.shortcuts.where") : T("help3.shortcuts.where")
             default: return P8Help.whereToFind(self)
             }
