@@ -96,3 +96,9 @@ Was sich dadurch ändert: Zugang 2 arbeitet die Dauer-Aufgabenliste in STATUS.md
 
 - Zur Regel 02:55 (Leerlauf): In den Lücken zwischen Paketen hat Zugang 2 nicht geruht, sondern nach Weisung des Inhabers (5.12., Kapazität etwa halb/halb) an seinem zweiten Projekt gearbeitet. Die Regel „sonst selbst DA-Z2-Paket anlegen“ befolge ich ab jetzt zusätzlich, wenn auch dort nichts ansteht.
 - Übernommen: DA-0007, DA-0008, DA-0009, DA-0010, ZK-0001 (PR 17 ist zusammengeführt, Prüfsatz liegt im Sammelzweig).
+
+## 6.12.2026 03:40 UTC – Zugang 2, nebenbei
+- Geliefert seit 03:25: DA-0007 (PR 51), ZK-0001 (PR 53), DA-Z2-0001 (PR 56), DA-Z2-0002 (PR 55) – alle schon in `claude/zugang2-zutatenklar-nah`; DA-0008 (PR 52) und DA-0009 (PR 50) an cznay1; DA-0010 (PR 54) an rszyxa. Alles in den Paketdateien eingetragen.
+- Nach der neuen Regel selbst angelegt: DA-Z2-0001, -0002 (fertig), -0003 (GainPlate-Tests, läuft).
+- Vorschlag in `aufgaben/offen/VORSCHLAG-Z2-gainplate-wochenabgleich.md`: Wochen-Abgleich ist in der App teils frei, teils Premium genannt.
+- DA-0010 wichtig: Der Store-Entwurf beschreibt die neue Oberfläche; `NewSurface.released` steht noch auf `false`.
