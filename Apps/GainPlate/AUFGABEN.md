@@ -409,3 +409,5 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 - [ ] D289 Englische Texte Stufe 2 gegenlesen: alle z2.*/ns.*-Schlüssel EN natürlich, kurz, gleicher Inhalt wie DE; keine Pauschal-Datenschutzsätze (A17); Änderungsliste im PR | Z2
 - [ ] D290 Speichern schlägt fehl (Stufe 2): ehrliche Karte „Konnte nicht gespeichert werden“ mit „Nochmal“, Eingaben bleiben erhalten; zentral in einer Hilfsfunktion; DE/EN, Test | Z2
 - [ ] D291 Fotoliste D214 um D276–D290 und GP-0114 ergänzen (s1/s2-Paare hell/dunkel, privat), damit das zweite Blindurteil alles sieht | Z2
+
+> Hinweis (6.12. 17:50 UTC): Seit Niels' Entscheidung 6.12. 16:45 UTC gilt das Zwischenziel „Cal AI zu 100 %“ (`koordination/zugang2/apps/GainPlate.md` auf cznay1). Offene Z2-Zeilen D276–D291 nur so umsetzen, dass das Aussehen Cal AI nah bleibt (keine eigene Farbwelt, keine eckigen Formen, kein „Teller“); Funktionen, Tests, Lesbarkeit, Haptik, ruhige Bewegung bleiben erwünscht. D276 prüft dann die Stil-Werte der nahen Fassung statt `SurfaceStyle.stage2`.
