@@ -4399,6 +4399,8 @@
 "z2.group.snack" = "Zwischendurch";
 "z2.group.count.one" = "1 Eintrag";
 "z2.group.count.many" = "%@ Einträge";
+"z2.group.count.none" = "noch leer";
+"z2.group.add.a11y" = "%@: Eintrag hinzufügen";
 "z2.group.spoken" = "%1$@, %2$@, zusammen %3$@";
 "z2.group.spoken.plain" = "%1$@, %2$@";
 "s2.plate.a11y" = "%1$@ von %2$@ kcal. %3$@";
