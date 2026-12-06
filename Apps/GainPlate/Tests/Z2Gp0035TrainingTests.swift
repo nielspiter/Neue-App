@@ -74,8 +74,16 @@ final class Z2Gp0035TrainingTests: XCTestCase {
         XCTAssertTrue(try table("de")["s2.training.result"]!.hasPrefix("Etwa"))
     }
 
-    func testInactiveWithoutStage2Switch() {
+    func testGatingFollowsFactoryDefaultAndStoredChoice() {
         let d = UserDefaults(suiteName: "gp0035-\(UUID().uuidString)")!
-        XCTAssertFalse(Stage2Training.isActive(defaults: d))
+        d.set(true, forKey: NewSurface.defaultsKey)
+        // Ohne gespeicherte Wahl gilt der Ab-Werk-Wert.
+        XCTAssertTrue(Stage2Training.isActive(defaults: d, fallback: true))
+        XCTAssertFalse(Stage2Training.isActive(defaults: d, fallback: false))
+        // Gespeicherte Wahl gewinnt.
+        d.set(false, forKey: SurfaceStyle.stage2DefaultsKey)
+        XCTAssertFalse(Stage2Training.isActive(defaults: d, fallback: true))
+        d.set(true, forKey: SurfaceStyle.stage2DefaultsKey)
+        XCTAssertTrue(Stage2Training.isActive(defaults: d, fallback: false))
     }
 }

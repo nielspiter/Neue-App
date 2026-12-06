@@ -17,8 +17,9 @@ enum Stage2Training {
     static let minButtonHeight: Double = 44
 
     /// Stufe 2 und neue Oberfläche an.
-    static func isActive(defaults: UserDefaults = .standard) -> Bool {
-        NewSurface.isOn(defaults: defaults) && defaults.bool(forKey: SurfaceStyle.stage2DefaultsKey)
+    /// Ohne gespeicherte Wahl gilt der Ab-Werk-Wert (D202), darum über `SurfaceStyle.current(defaults:)`.
+    static func isActive(defaults: UserDefaults = .standard, fallback: Bool = SurfaceStyle.stage2Default) -> Bool {
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.current(defaults: defaults, fallback: fallback) == .stage2
     }
 
     /// Arten nach Häufigkeit in den bisherigen Einträgen (viel zuerst); gleiche Häufigkeit bleibt in der festen
