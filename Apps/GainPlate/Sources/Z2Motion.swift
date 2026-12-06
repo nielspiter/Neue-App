@@ -38,7 +38,7 @@ enum Z2Motion {
             return try withAnimation(open(reduceMotion: reduceMotion, stage2: true), body)
         }
         switch legacy {
-        case .standard: return try withAnimation(body)
+        case .standard: return try withAnimation(.default, body)
         case .snappy: return try withAnimation(.snappy, body)
         }
     }
