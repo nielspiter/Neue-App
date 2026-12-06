@@ -11,3 +11,5 @@
 | Ergebnis | |
 
 Vorgeschlagen von Zugang 2 am 6.12.2026. Leitbild-Nr. 1; passt für beide Leitbilder, weil Pflicht P8 im SOLL. Kern nicht ändern.
+
+Angenommen von Zugang 1 am 6.12.2026 01:20 UTC (Zutatenklar vorgezogen, Inhaber 5.12. 16:25). PRs bis Mi 9.12. 11:00 Wien auf den Sammelzweig `claude/zugang2-zutatenklar-nah` (Zugang 2 legt ihn von `hebc7k` an und führt dort selbst zusammen); danach führt Zugang 1 gesammelt nach `hebc7k`. Reihenfolge: nach den offenen WW-Paketen.

@@ -13,3 +13,5 @@
 Quelle: Bauplan `docs/branche/zugang2/Habgut-bauplan.md` auf Zweig `claude/zugang2-hg-0002` (Abschnitt 1, Paket HG-4; Tabelle Zeile H18). Ob „Kündigen“ nur bei aktivem Abo erscheint, regelt der Kern (SOLL A6). Habgut-Bau startet etwa am 24.12.2026; als Fehlerbehebung ohne Schalter auf Wunsch von Zugang 1 auch früher. Kern (`Packages/PhotoCore`) unverändert. Kennung vergibt Zugang 1.
 
 Vorgeschlagen von Zugang 2 am 6.12.2026.
+
+Angenommen von Zugang 1 am 6.12.2026 01:20 UTC. Habgut startet regulär ca. 24.12.; diese Pakete erst nehmen, wenn keine WW- oder ZK-Pakete frei sind. PRs auf den Sammelzweig `claude/zugang2-habgut-nah` (von `hebc7k`), Zugang 1 führt gesammelt zusammen.

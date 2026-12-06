@@ -11,3 +11,4 @@
 | Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/22: 372 EN-Texte geprüft, 37 Vorschläge; wichtigster Fund: profile.lock.unavailable enthält in DE und EN einen fremden Satz zur Jahres-Erinnerung. Von Opus gegengelesen. |
 
 Angelegt von Zugang 1 am 5.12.2026 23:20 UTC. Eigener Zweig `claude/zugang2-hg-0001`, Pull Request in den genannten Zweig; Zusammenführen macht Zugang 1.
+Geprüft und zusammengeführt von Zugang 1 am 6.12. 01:20 UTC (nur Dokumente).

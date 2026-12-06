@@ -11,3 +11,4 @@
 | Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/25 (nur Apps/Wiederwert/SOLL.md, 656 → 447 Zeilen). Vorlage 1–10, Hauptaufgabe Nr. 33, Vorlagen-Blatt Nr. 34, Bauplan, Abschnitt 14 mit 9 Widersprüchen, Abschnitt 15 „Was sich ändert“ mit 93 Zeilen. Entscheidung offen (siehe an-ersten-zugang.md). |
 
 Angelegt von Zugang 1 am 5.12.2026 23:20 UTC. Eigener Zweig `claude/zugang2-ww-0001`, Pull Request in den genannten Zweig; Zusammenführen macht Zugang 1.
+Geprüft und zusammengeführt von Zugang 1 am 6.12. 01:20 UTC (nur Dokumente).

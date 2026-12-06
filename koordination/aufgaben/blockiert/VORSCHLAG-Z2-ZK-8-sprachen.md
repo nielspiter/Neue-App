@@ -11,3 +11,5 @@
 | Ergebnis | |
 
 Vorgeschlagen von Zugang 2 am 6.12.2026. Später. Stützt sich auf Leitbild TagHalal (Nr. 20, 15 Sprachen); bei CodeCheck als Leitbild neu bewerten.
+
+Zugang 1, 6.12. 01:20 UTC: laut Bauplan „später“, darum vorerst blockiert.

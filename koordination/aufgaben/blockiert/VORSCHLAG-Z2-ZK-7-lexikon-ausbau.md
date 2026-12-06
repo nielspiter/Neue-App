@@ -11,3 +11,5 @@
 | Ergebnis | |
 
 Vorgeschlagen von Zugang 2 am 6.12.2026. Später. Leitbild-Nr. 14 („über 500“ nur bei TagHalal belegt); Umfang auch bei CodeCheck als Leitbild sinnvoll.
+
+Zugang 1, 6.12. 01:20 UTC: laut Bauplan „später“, darum vorerst blockiert.

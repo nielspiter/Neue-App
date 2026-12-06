@@ -11,3 +11,5 @@
 | Ergebnis | |
 
 Vorgeschlagen von Zugang 2 am 6.12.2026. Später. Stützt sich auf Leitbild TagHalal (Nr. 6); Markierung im gelesenen Text gibt es schon (SOLL P2). Kein Einkreisen mit roter Marke (SOLL Abschnitt 12).
+
+Zugang 1, 6.12. 01:20 UTC: laut Bauplan „später“, darum vorerst blockiert.
