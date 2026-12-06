@@ -709,6 +709,20 @@ extension Selling {
         return staleSuggestion(stage: item.stage, listedAt: item.listedAt, askingPrice: item.askingPrice, quickPrice: quick, now: now)
     }
 
+    /// WW-0014: Mängel gehen im Inserat-Text nicht verloren, auch nicht durch eigene Textänderungen.
+    /// Steht ein bestätigter Mangel (Angabe „Zustand“ samt Mängeln ist bestätigt, `confirmed` enthält "condition") nicht im Text,
+    /// hängt diese Funktion eine Zeile „Mängel: …“ / „Flaws: …“ nur mit den fehlenden an. Nichts Unbestätigtes kommt hinzu;
+    /// ohne Bestätigung oder ohne Schalter bleibt der Text unverändert.
+    static func ensuringFlaws(in text: String, analysis: ResaleAnalysis?, confirmed: Set<String>, newSurface: Bool = NewSurface.isOn) -> String {
+        guard newSurface, confirmed.contains("condition"), let analysis else { return text }
+        let flaws = analysis.condition.flaws.map(clean).filter { !$0.isEmpty }
+        let lower = text.lowercased()
+        let missing = flaws.filter { !lower.contains($0.lowercased()) }
+        guard !missing.isEmpty else { return text }
+        let line = T("listing.f.flaws", missing.joined(separator: ", "))
+        return text.isEmpty ? line : text + "\n" + line
+    }
+
     /// Titel und Text mit den eigenen Änderungen des Verkäufers (je Plattform), sonst der Entwurf.
     static func applying(_ edits: [String: String], to listing: (title: String, text: String), platform: ListingPlatform) -> (title: String, text: String) {
         (edits["\(platform.rawValue).title"] ?? listing.title, edits["\(platform.rawValue).text"] ?? listing.text)
@@ -1449,7 +1463,8 @@ extension Selling {
                             priceKind: kind,
                             categoryLine: newSurface ? PlatformCategory.listingLine(analysis, confirmed: facts, platform: platform) : nil)
         let own = editsOwner == item.id ? edits : [:]
-        let result = applying(own, to: draft, platform: platform)
+        var result = applying(own, to: draft, platform: platform)
+        result.text = ensuringFlaws(in: result.text, analysis: analysis, confirmed: facts, newSurface: newSurface)
         return HandoverPayload(itemID: item.id, platform: platform, title: result.title, text: result.text, photo: item.handoverPhoto,
                                gaps: platformGaps(platform: platform, hasPrice: price != nil || PriceKind.coversPrice(kind, on: platform),
                                                   needsSize: needsSize(analysis),
