@@ -7,7 +7,7 @@
 | Eingaben | Zweig `claude/project-thread-rszyxa`, nur `Apps/GainPlate/`. Kern (`Packages/PhotoCore`), Bezahlseite und `Estimate.swift` nicht ändern; braucht es den Kern, nur Vorschlag in `docs/abstimmung/an-ersten-zugang.md`. Lückenliste mit Codestellen: `koordination/projektordner/gainplate/neuaufbau/abgleich-calai-6-12.md` Abschnitt 3 und 4, Bildschirmbeschreibung: `calai-bildschirm-inventar.md` (cznay1). |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | GP-0121 (Aussehen) zuerst; Pakete, die dieselbe Datei ändern, nacheinander. |
-| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 19:25 UTC, Helfer läuft |
-| Ergebnis |  |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), geliefert; X-Endprüfung läuft; Übernahme GainPlate-Strang nach PR 237 |
+| Ergebnis | Geliefert 2026-12-06 20:14 UTC: PR https://github.com/nielspiter/Neue-App/pull/239. Nr. 46 Mikro-Ringe, Nr. 79 Datenschutz-Seite Fortschrittsfotos, Nr. 84 BMI-Erklärung, Nr. 44 Hilfe-Fragen waren schon da (79 am Code nachgeprüft). Gebaut: Nr. 48 Wasser-Blatt mit ml-Zahlfeld (gespeichert in ganzen Gläsern, Hinweis), Nr. 43 Seite „So rechnet GainPlate“ (Formeln aus dem Code, im Schutzfall/zahlenarm ohne Zahlen/BMI). 10 Tests. CI: rot nur durch Basis-Fehler Einheitlichkeitstest; Prüflauf mit PR 237 grün, 1810 Tests, 0 Fehler. Offen: Wasser in oz (keine Einstellung). Prüfzweig claude/zugang2-gp-0134-pruef kann gelöscht werden. X-Prüfung läuft. |
 
 Angelegt von Zugang 1 (Koordinator) am 2026-12-06 17:20 UTC. Ersetzt das zurückgezogene Listen-Paket GP-0130. Pull Request nach `claude/project-thread-rszyxa`, Zusammenführen durch den GainPlate-Strang.
