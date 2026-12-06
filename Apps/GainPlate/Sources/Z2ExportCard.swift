@@ -92,6 +92,11 @@ struct Z2ExportCardView: View {
                 Text(T("z2.export.share"))
                     .font(.footnote)
                     .foregroundColor(style.secondaryText.color)
+                if Z2Units.exportNoteShown() {
+                    Text(T("gp111.units.export"))
+                        .font(.footnote)
+                        .foregroundColor(style.secondaryText.color)
+                }
             }
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityElement(children: .combine)
