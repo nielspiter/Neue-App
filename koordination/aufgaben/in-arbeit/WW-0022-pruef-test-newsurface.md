@@ -7,8 +7,8 @@
 | Eingaben | Zweig `claude/project-thread-e4wcma` ab 00b2cee4; Vorbild GainPlate D237 (`Apps/GainPlate/AUFGABEN.md` auf rszyxa); `docs/MESSLATTE.md`. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2 (Sonnet-Helfer, 6.12. 11:26 UTC), Prüfung Zugang 2 (Opus), Übernahme durch den Wiederwert-Strang |
-| Ergebnis | – |
+| Bearbeiter und Prüfer | Zugang 2 (Sonnet-Helfer, Prüfung Opus), Übernahme durch den Wiederwert-Strang |
+| Ergebnis | PR 164 (8771d669), nach e4wcma, nicht gemergt. Nur neuer Test WW0022RawKeyGuardTests: durchsucht alle Sources-Dateien außer NewSurface.swift nach Textliteralen mit newSurface und NewSurface.defaultsKey (fängt @AppStorage und bool(forKey:)); Kommentare und Namen erlaubt; Selbstprüfung mit Verstoß-Zeilen. Heute kein Verstoß, kein Code geändert. Wegwerf-Lauf claude/zugang2-ww-0022-lauf (157b5067 = Kopf + nur aktive_apps.txt), „App bauen (Wiederwert)“ grün, 228 Tests, 0 Fehler. Grenze: zusammengesetzte Schlüssel und Tests-Ordner werden nicht geprüft. |
 
 **Regel (Wiederwert-Strang 6.12. 09:59 UTC):** Neue Stellen fragen nur `NewSurface.isOn` ab, kein `@AppStorage` und kein direktes Lesen des Schlüssels `newSurface`.
 
