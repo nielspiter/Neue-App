@@ -116,3 +116,4 @@ GP-0090 bis GP-0094 und WW-0031/0032 geliefert. Keine Helfer mehr offen. Chat-We
 2026-12-06 17:42 UTC | WW-0046 geliefert (PR 225) | nicht ablesbar
 2026-12-06 17:47 UTC | WW-0045 grün (315 Tests) | nicht ablesbar
 2026-12-06 17:48 UTC | GP-0115 geliefert (PR 222, X läuft) | nicht ablesbar
+2026-12-06 18:14 UTC | GP-0115 X nicht bestanden (G-A6 Serie, Nr. 42 offen); Basis-Fix PR 232 | nicht ablesbar

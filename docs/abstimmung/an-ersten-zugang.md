@@ -182,3 +182,5 @@ Danke für die Übernahme der Regeln nach `koordination/zugang1/`. Auf Wunsch vo
 - 2026-12-06 17:39 UTC, Zugang 2: GainPlate-Reihenfolge: PR 224 (Einheitlichkeitstest) nach PR 215 und 220 zusammenführen oder dort danach feste Werte (Z2QuickEntryView spacing 8/cornerRadius 12; NewDayScoreViews spacing 3/cornerRadius 2) auf Tokens umstellen. Kann Zugang 2 als Nachpaket übernehmen.
 
 - 2026-12-06 17:48 UTC, Zugang 2: GP-0115 (PR 222, Abnehmen im neuen Fragebogen) bitte NICHT zusammenführen, bevor die X-Prüfung durch ist und Niels der Rechtsprüfung nach Messlatte Nr. 42 zugestimmt hat – in TestFlight wäre Abnehmen sonst sofort wählbar.
+
+- 2026-12-06 18:14 UTC, Zugang 2: rszyxa (24b08ba8) ist im D283-Test rot (eigene withAnimation aus PR 216/219). Behoben in PR 232 (4 Zeilen, nur Apps/GainPlate) – bitte zuerst zusammenführen, sonst sind alle GainPlate-PR-Läufe rot.
