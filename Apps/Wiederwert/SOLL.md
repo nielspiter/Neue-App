@@ -1,7 +1,7 @@
 # Soll-Konzept: Wiederwert
 
-Stand: 5.12.2026 · Messlatte-Fassung: 3.2 · Code-Stand: `claude/project-thread-hebc7k` @ `6847b757` (nur gelesen, nichts
-gebaut) · Punktzahl: zuletzt geprüft 86,5 von 100 (Prüf-Strang, F3.2, 30.11.2026 00:25 UTC, gegen die alte Fassung; diese
+Stand: 6.12.2026 (nahe Fassung nachgetragen; Rest 5.12.) · Messlatte-Fassung: 3.2 · Code-Stand: `claude/project-thread-e4wcma` @ `382c779e`
+(nur gelesen; TestFlight Build 116 laut Auftrag DA-0023, im Repo nicht belegt) · Punktzahl: zuletzt geprüft 86,5 von 100 (Prüf-Strang, F3.2, 30.11.2026 00:25 UTC, gegen die alte Fassung; diese
 Fassung ist **nicht bewertet**) · Vermerk: **Vorsprung ungeprüft** (nicht von Menschen bestätigt)
 
 Quellen: Leitbild und Bildschirm-Inventar `docs/branche/zugang2/Wiederwert-leitbild-inventar.md` (Auftrag A-2026-12-05-5)
@@ -15,9 +15,12 @@ Kleidung dazu Vinted) und der **Bauplan „jetzt / später / nie“** (Pakete WW
 Fassung ändert, steht Punkt für Punkt in Abschnitt 15; wo die alte Fassung dem Leitbild widerspricht, steht es in
 Abschnitt 14. Frühere Runden, Punktzahlen und Preistabellen-Fassungen sind nur noch in Git und knapp in Abschnitt 10.
 
-**Kein Bau vor der Freigabe:** Keine Oberfläche und kein Code nach diesem Bauplan, bis der Inhaber die nahe
-GainPlate-Fassung freigegeben hat (etwa 8.12.2026). Die Pakete WW-1 bis WW-9 laufen danach hinter einem Schalter, ab Werk
-aus, nur für interne Tester. Die eigene Gestaltung (Stufe 2) erst nach dem Ja des Inhabers.
+**Stand der nahen Fassung (6.12.2026):** Die Pakete WW-1 bis WW-8 sind gebaut (im Code als WW-0002 bis WW-0009) und laufen
+hinter dem Schalter `NewSurface` (`Sources/NewSurface.swift`): in TestFlight ab Werk ein, im App Store ab Werk aus,
+`released = false` (Freigabe für alle erst nach dem Ja des Inhabers). Das ersetzt den früheren Satz „Kein Bau vor der
+Freigabe“; der Inhaber hat am 6.12. entschieden, die neue Fassung gleich in TestFlight anzusehen (Kommentar in
+`NewSurface.swift`). Die eigene Gestaltung (Stufe 2) bleibt erst nach dem Ja des Inhabers. Was sich dadurch geändert hat,
+steht in Abschnitt 16.
 
 ## 1. Anspruch (ein enger, prüfbarer Satz)
 
@@ -44,7 +47,7 @@ mit jeder Angabe belegt oder vom Verkäufer bestätigt und mit einem Stapel für
 | Der Moment | eine Ausmist-Runde mit vielen Teilen; Stapel statt einzelnes Inserat | Annahme |
 | Wie oft | in Wellen, 10 bis 40 Teile pro Runde, wenige Runden im Jahr | Annahme |
 | Heutige Alternative und Preis | Kleinanzeigen-KI im Inserat (kostenlos; Extras laut Drittblog ab 2,90 € bis 5,90 €), eBay-KI-Angebot (laut techbook 11/2026 angekündigt, Seite nicht geöffnet), Vinted ohne belegte Foto-KI, verkaufte Artikel selbst suchen (kostenlos) | Inventar, Abruf 5.12.2026 |
-| Abo, Einmalkauf, Paket | heute Jahr 30,99 € (7 Tage Test) und Monat 4,99 €, 3 Teile gratis ohne Ablauf; Vorschlag der Marktrunde 39,99 € / 4,49 €, Entscheidung im Fragebogen; ein Paket für Gelegenheitsnutzer war als Frage an den Inhaber offen | `APP.md`, Marktrunde |
+| Abo, Einmalkauf, Paket | heute in der App Jahr 39,99 € (7 Tage Test, nur für neue Abonnenten) und Monat 4,99 €, 3 Teile gratis ohne Ablauf (entschieden 4.12., Einspruch bis 8.12.; `STORE.md`, `Recipe.swift`); App Store Connect steht laut `STORE.md` noch auf 30,99 € (Umstellung ist Sache des Inhabers). Offen: Vorschlag Monat 7,99 € (Einspruch bis 11.12., `STORE.md`); ein Paket für Gelegenheitsnutzer war als Frage an den Inhaber offen | `APP.md`, `STORE.md` (Abschnitt Abo-Angaben), `Sources/Recipe.swift` |
 | Belegstärke | **dünn**: Zahlungsbereitschaft und Häufigkeit sind Annahmen, nicht gemessen | – |
 | Zurückstellen, wenn | **offen, Entscheidung beim Inhaber.** Die alte Regel („Spanne trifft weniger als 6 von 10“) ist durch die Messung erfüllt (6 von 20) und passt nicht mehr zum Versprechen ohne Preisurteil (Abschnitt 14, W1). Vorschlag aus den Eingaben, nicht entschieden: zurückstellen, wenn der Gerätetest W-12 zeigt, dass die Übergabe bei Vinted und Kleinanzeigen nicht ankommt, denn darauf ruht laut Prüfer und Marktrunde der ganze Nutzen | Prüf-Strang Runde 5, Marktrunde |
 
@@ -97,10 +100,10 @@ nicht nachgesehen. Die Bauplan-Pakete WW-1 bis WW-9 sind **keine** Einreich-Pfli
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand | Beleg |
 | --- | --- | --- | --- | --- |
-| P1 (W-1) | Ergebnis zeigt zuerst Titel und erste Zeilen des Inserats mit „Ändern“, dann die offene Pflichtfrage, dann den Preis; ein fester Knopf nennt die wirklich folgende Aktion | Bildschirmfoto Ergebnis | im Code fertig (Pause-Vermerk) | Code; Foto am letzten Stand fehlt |
+| P1 (W-1) | Ergebnis zeigt zuerst Titel und erste Zeilen des Inserats mit „Ändern“, dann die offene Pflichtfrage, dann den Preis; ein fester Knopf nennt die wirklich folgende Aktion. **Gilt bei ausgeschalteter nahen Fassung.** Mit der nahen Fassung (TestFlight) steht davor die Fotoleiste (Abschnitt 16) | Bildschirmfoto Ergebnis | im Code fertig; Foto am letzten Stand fehlt | `Views/ItemResultView.swift` (`content`), `Sources/ResultForm.swift` |
 | P2 (W-2) | Eine Belegregel für jede Ausgabe (Titel, Stapelzeile, Suchbegriff, Kopieren, Teilen-Karte, Plattformtexte); Schuhe mit belegter Ledersohle heißen nicht „Lederschuhe“; Pullover mit Knötchen behält den Mangel | gemeinsame Fälle `Tests/export-faelle.json`, Test `testBulkConfirmNeverTakesUnsureFactsIntoListing` | im Code fertig | Code, Tests |
 | P3 (W-3) | Preis mit einer bewussten Wahl ohne zweiten Dialog; vier getrennte Dinge (grobe Orientierung, eigener Vergleich, eigener Inseratspreis, erzielter Erlös); „Nur grobe Orientierung. Vergleichsverkäufe können deutlich abweichen.“; unbestätigter Preis überall als Spanne und offen | Bildschirmfotos `4-ergebnis-orientierung`, `4-ergebnis-frage-preis` | im Code fertig; Teile davon mit Foto belegt (Prüf-Strang 30.11.) | Fotos, `PriceOrigin` |
-| P4 (W-4) | Übergabe je Plattform: „Titel kopieren“, „Text kopieren“, „Foto sichern“, „Plattform öffnen“; „Ist online“ nur nach Bestätigung; „Ohne Preis teilen“ ohne Hängen in „zu prüfen“ | Rundgang; Gerätetest W-12 | im Code fertig; **am iPhone ungeprüft** | Code; W-12-Tabelle in `APP.md` leer |
+| P4 (W-4) | Übergabe je Plattform: „Titel kopieren“, „Text kopieren“, „Foto sichern“, „Plattform öffnen“; „Ist online“ nur nach Bestätigung; „Ohne Preis teilen“ ohne Hängen in „zu prüfen“. Mit der nahen Fassung öffnet der Teilen-Knopf zuerst die Vorschau | Rundgang; Gerätetest W-12 | im Code fertig; **am iPhone ungeprüft** | Code; W-12-Tabelle in `APP.md` leer |
 | P5 (W-5) | Stapel als Arbeitsliste: „2 Teile brauchen dich“, je Zeile eine Aufgabe, „Bestätigte Inseratspreise“, nach der Übergabe „Nächstes offenes Teil“ | Foto Stapel | im Code fertig | Code |
 | P6 (W-6) | „Dir bleiben“ nachrechenbar; fehlt das Porto, „vor Versandkosten“ | Foto Ergebnis mit Rechnung | im Code fertig; Rechnung früher mit Foto belegt (Runde 5) | Foto, `KeepLinesView` |
 | P7 (W-7) | Angebot prüfen: ohne Vergleichspreis kein Urteil und kein Vorschlag; Verlauf in zwei festen Zeilen | Test `testBargainHistoryLineNamesOwnComparisonOrItsAbsence` | gebaut | Code, Test, Foto `4-angebot-beispiel` |
@@ -137,7 +140,7 @@ Grundlage: Marktrunde 12/2026 („Der Platz von Wiederwert ist das, was die Plat
 | F6 | Konto-Zwang, Spam, Daten in der Wolke | kein Konto, Bestand nur auf dem iPhone, Abfang-Test | vermieden | `Tests/DataSheetTests.swift` |
 | F7 | Grenzen trotz Bezahlung, die vor dem Kauf nicht genannt sind | Bezahlseite nennt die Monatsgrenze 150 | **offen**: Monatsgrenze fehlt auf der Bezahlseite | Marktrunde, `APP.md` (faire Grenze vorläufig, Fragebogen 7.12.) |
 | F8 | Verlauf verschwindet bei App-Löschung oder neuem iPhone | Sicherung des Stapels | **offen** (Tabelle zum Teilen vorhanden, keine Sicherung) | Marktrunde |
-| F9 | **Nachahmung des Leitbilds** (neu): Kleinanzeigen-Grün oder Vinted-Türkis als Hauptfarbe; Logos, Maskottchen, nachgemachte Symbole; Wörter „Anzeige aufgeben“, „Kleinanzeigen KI“, „Scanner“, „Pur“, „Top-Anzeige“; Startseite mit Suchfeld und Kategorienraster | Durchsicht Texte und Farben nach WW-1 bis WW-8 | Regel neu; nichts gebaut | Inventar Abschnitt 3 |
+| F9 | **Nachahmung des Leitbilds** (neu): Kleinanzeigen-Grün oder Vinted-Türkis als Hauptfarbe; Logos, Maskottchen, nachgemachte Symbole; Wörter „Anzeige aufgeben“, „Kleinanzeigen KI“, „Scanner“, „Pur“, „Top-Anzeige“; Startseite mit Suchfeld und Kategorienraster | Durchsicht Texte und Farben nach WW-1 bis WW-8 | Regel neu; Pakete gebaut (Farbe Violett in `SurfaceStyle.swift`), Durchsicht nicht belegt | Inventar Abschnitt 3 |
 | F10 | **Marktplatz-Muster** (neu): Konto, Standort, Chat, Merkliste, kostenpflichtige Extras | keine solche Funktion in der App | vermieden, bleibt „nie“ | Bauplan K1, K2, K11, K12, K16, K17 |
 | F11 | Schwankende Werte für dasselbe Foto | dasselbe Foto dreimal | vermieden (A9 erfüllt, 29.11.) | Prüf-Strang |
 | F12 | Künstliche Wartezeit (Kern hielt 28.11. jedes Ergebnis mindestens 2,4 s zurück) | Zeit bis zum Ergebnis | **nicht nachgeprüft** seit 28.11. | alte Fassung F2 |
@@ -150,10 +153,11 @@ Auswertung gehen nur bei einer Auswertung und erst nach der Zustimmung über den
 belegten Angaben geht nur beim Tipp auf „Verkaufte Artikel ansehen“ an eBay; App-Schlüssel und zufällige Gerätekennung an
 den Vermittler. Nicht übertragen: Name, Konto, Teile, Inserate, Preise, Verkäufe, Standort.
 
-**Bauplan und Daten:** Nach der Beschreibung im Bauplan sendet keines der Pakete WW-1 bis WW-9 etwas Neues an den Vermittler.
-Die Preisart (WW-4) steht nur im Inseratstext, der wie bisher über Teilen-Menü oder Zwischenablage geht (Ziel wählt der
-Nutzer). Die Vorschau (WW-5) wird aus derselben Quelle wie die Übergabe gebaut. Ort/Postleitzahl (K11) wird nie erfasst.
-Nach dem Bau den Abfang-Test erneut laufen lassen.
+**Bauplan und Daten:** Im Code sendet keines der gebauten Pakete (WW-1 bis WW-8) etwas Neues an den Vermittler (gelesen,
+nicht gemessen). Die Preisart (WW-4) steht nur im Inseratstext (`Sources/PriceKind.swift`), der wie bisher über Teilen-Menü
+oder Zwischenablage geht (Ziel wählt der Nutzer). Die Vorschau (WW-5) wird aus derselben Quelle wie die Übergabe gebaut
+(`ListingPreview(payload:)`). Ort/Postleitzahl (K11) wird nie erfasst. **Offen:** den Abfang-Test (`Tests/DataSheetTests.swift`)
+am Stand der nahen Fassung erneut laufen lassen; ein Lauf ist nicht belegt.
 
 | Tabelle | Quelle | Stand | Ablauf / Prüfen |
 | --- | --- | --- | --- |
@@ -170,8 +174,8 @@ Nach dem Bau den Abfang-Test erneut laufen lassen.
   „Eigenes Soll“ muss neu gezählt werden. Keine Selbstnote.
 - Offene Sperrpunkte (zuletzt genannt): gültiger Freigabe-Lauf mit dem Veröffentlichungs-Modell, Übergabe am iPhone
   (W-12), gemessene Zeit des gründlichen Wegs (A16), Ja des Inhabers.
-- Nicht geprüft: alles aus dem Bauplan (nicht gebaut); Bau und Fotos des Stands `df532d9e`; Design-Lücken vom 3.12.
-  (im Code behoben, nicht gebaut, nicht fotografiert).
+- Nicht geprüft: die nahe Fassung (WW-1 bis WW-8 gebaut, nicht bewertet; Wiederwert ist in der CI pausiert, also nicht
+  kompiliert); Bau und Fotos des Stands `df532d9e`; Design-Lücken vom 3.12. (im Code behoben, Wirkung am Gerät nicht belegt).
 
 ## 10. Verlauf der Runden
 
@@ -189,7 +193,8 @@ Nur Kurzform; Wortlaut der Runden, Prüf-Tabellen und Preistabellen-Fassungen st
 | 6 und Nachsehen | 29./30.11. | 3.2 | 83,0 → 84,3 → 85,2 → 86,5 | eine Regel fürs Bestätigen, unbestätigter Preis überall offen, A17 erfüllt |
 | Einreich-Stand | 30.11. | Astra 4 | – | gültige Liste W-1 bis W-14, Pause 14:30 UTC |
 | Nachträge | 3.12. | – | – | Lehren aus GainPlate (Design-Lücken), Marktrunde 12/2026 |
-| **Leitbild** | **5.12.** | **3.2** | **nicht bewertet** | **diese Fassung: Leitbild Kleinanzeigen, Bauplan WW-1 bis WW-9** |
+| Leitbild | 5.12. | 3.2 | nicht bewertet | Fassung: Leitbild Kleinanzeigen, Bauplan WW-1 bis WW-9 |
+| **Nahe Fassung** | **6.12.** | **3.2** | **nicht bewertet** | **WW-1 bis WW-8 gebaut, in TestFlight ab Werk ein (Build 116 laut Auftrag); Abschnitt 16** |
 
 ## 11. Hauptaufgabe mit Tippern bis zum Ziel und Übergabe (Messlatte Nr. 33)
 
@@ -208,8 +213,10 @@ Nur Kurzform; Wortlaut der Runden, Prüf-Tabellen und Preistabellen-Fassungen st
 - Leitbild zum Vergleich: Hauptablauf Kleinanzeigen in 9 Schritten (Anmelden, „Anzeige aufgeben“, Fotos, KI-Vorschlag,
   Pflichtfelder, Preis, Versand/Ort, Hinweis auf Extras, Veröffentlichen). Tipper dort nicht gezählt (Store-Bilder nicht
   lesbar).
-- **Achtung Bauplan:** Die Vorschau „So sieht dein Inserat aus“ (WW-5) liegt vor „Inserat für … teilen“. Ist sie ein
-  Pflichtschritt, steigen beide Wege um einen Tipper. Der Bauplan legt das nicht fest; vor WW-5 klären (Abschnitt 14, W6).
+- **Nahe Fassung (gebaut):** Die Vorschau „So sieht dein Inserat aus“ liegt vor dem Teilen und ist ein Pflichtschritt: Der
+  Knopf „Inserat für … teilen“ öffnet erst die Vorschau, geteilt wird mit dem Knopf darin (`Views/ItemResultView.swift`,
+  `handOverOrPreview`; `ListingPreview.opens`). Beide Wege steigen damit um **einen** Tipper (schnell 5 + 1, gründlich 7 + 1;
+  am Code gezählt, nicht am Gerät gemessen). Mit ausgeschalteter Fassung gilt die Tabelle oben unverändert.
 
 ## 12. Vorlagen-Blatt (Messlatte Nr. 34)
 
@@ -227,27 +234,27 @@ Inserat-Ablauf, nicht Suche, Konto oder Chat.
 
 ### 12.2 Übernommene Funktionen und Abläufe mit Stand
 
-Aus dem Leitbild (Bildschirm K1 bis K20; Spalte „Stand“ = heute in Wiederwert; „jetzt“-Pakete siehe Abschnitt 13):
+Aus dem Leitbild (Bildschirm K1 bis K20; Spalte „Stand“ = heute in Wiederwert, mit eingeschalteter nahen Fassung; Pakete siehe Abschnitt 13):
 
 | Nr. | Leitbild-Bildschirm | Stand heute | Entscheidung |
 | --- | --- | --- | --- |
 | K3 | ein deutlicher Einstieg | gebaut (Mittelknopf, direkt zur Kamera) | jetzt: halten; Beschriftung ist Kern-Wunsch |
-| K4 | mehrere Fotos, Vorschaubilder | bis 3 Fotos gebaut; Fotoleiste im Ergebnis fehlt | jetzt Fotoleiste (WW-2); später mehr Fotos |
-| K5 | KI füllt vor, Stichworte tippen oder diktieren | gebaut; Diktat-Hinweis fehlt | jetzt Hinweis (WW-8); später Eintippen ohne Foto |
+| K4 | mehrere Fotos, Vorschaubilder | bis 3 Fotos gebaut; Fotoleiste im Ergebnis gebaut (nahe Fassung, `photoStrip`) | Fotoleiste erledigt (WW-2); später mehr Fotos |
+| K5 | KI füllt vor, Stichworte tippen oder diktieren | gebaut; Diktat-Hinweis gebaut (`scan.describe`) | Hinweis erledigt (WW-8); später Eintippen ohne Foto |
 | K6 | Kategorie mit KI-Vorschlag | fehlt (nur interne Gruppe) | später |
-| K7 | Titel und Beschreibung im Formular | gebaut (Text je Plattform) | jetzt: nur Anordnung (WW-2) |
-| K8 | Pflichtangaben als Auswahlzeilen | gebaut als Abhak-Liste | jetzt Auswahlzeilen (WW-3), Belegregel bleibt |
-| K9 | Preis mit Preisart; KI-Preis | eigener Preis gebaut; Preisart fehlt; KI-Preis bewusst nicht | jetzt Preisart (WW-4); später KI-Preis nur nach besserer Messung |
-| K10 | Versand oder Abholung | gebaut mit Porto und „Dir bleiben“ | jetzt: nur Position (WW-2) |
+| K7 | Titel und Beschreibung im Formular | gebaut (Text je Plattform), in der nahen Fassung nach der Fotoleiste | Anordnung erledigt (WW-2) |
+| K8 | Pflichtangaben als Auswahlzeilen | Auswahlzeilen für Marke, Größe, Zustand gebaut (nahe Fassung, `FactPick`); Abhak-Liste bei ausgeschalteter Fassung | erledigt (WW-3), Belegregel bleibt |
+| K9 | Preis mit Preisart; KI-Preis | eigener Preis gebaut; Preisart gebaut (Festpreis, VB, zu verschenken; im Text nur bei Kleinanzeigen); KI-Preis bewusst nicht | Preisart erledigt (WW-4); später KI-Preis nur nach besserer Messung |
+| K10 | Versand oder Abholung | gebaut mit Porto und „Dir bleiben“; in der nahen Fassung im Preis-Schritt, sobald ein Preis gewählt ist (`ResultForm.sections`) | Position erledigt (WW-2) |
 | K12 | Hinweis auf Kosten | Gebühren in „Dir bleiben“ gebaut | Gebührenhinweis halten; Extras nie |
-| K13 | Vorschau, dann ein Knopf | Prüfkarte und Übergabe gebaut; Vorschau wie für Käufer fehlt | jetzt (WW-5) |
-| K14 | Bestätigung „online“ | Satz „Im Stapel abgelegt. Noch nicht online.“ | jetzt eigener Erfolgsmoment (WW-6) |
-| K15 | „Meine Anzeigen“ mit Bild, Titel, Preis, Stand | Stapel gebaut | jetzt Zeilen und Schnellaktionen (WW-7) |
+| K13 | Vorschau, dann ein Knopf | Prüfkarte und Übergabe gebaut; Vorschau wie für Käufer gebaut (nahe Fassung, `ListingPreviewSheet`) | erledigt (WW-5) |
+| K14 | Bestätigung „online“ | Satz „Im Stapel abgelegt. Noch nicht online.“ bei ausgeschalteter Fassung; eigene Seite „Übergeben, noch nicht online“ in der nahen Fassung (`AfterSharePage`) | erledigt (WW-6) |
+| K15 | „Meine Anzeigen“ mit Bild, Titel, Preis, Stand | Stapel gebaut; Zeilen mit langem Drücken (Bearbeiten, Als verkauft, Löschen) in der nahen Fassung (`SurfaceStackRow`) | erledigt (WW-7) |
 | K16 | Nachrichten mit KI-Antwort | Preissenkungs-Nachricht, Gegenangebot-Beispiel | Chat nie; später „Antwort vorschlagen“ zum Kopieren |
 | K18 | Einstellungen, KI abschaltbar | gebaut (Profil, Schalter Preisorientierung) | halten |
 | K19 | Bezahlvariante | gebaut, anderes Modell (Abo, 3 gratis, faire Grenze) | halten, kein Umbau |
 | K20 | Wert per Foto | nur grobe Orientierung und Link | später, nur nach neuer Messung; nie als Wert-App werben |
-| V1, V2, V5, V7 | Vinted: Mängel zeigen, Zustand, Paketgröße | gebaut (drittes Foto „Mängel“, Zustand, Paketgröße) | in WW-2 und WW-3 enthalten |
+| V1, V2, V5, V7 | Vinted: Mängel zeigen, Zustand, Paketgröße | gebaut (drittes Foto „Mängel“, Zustand als feste Liste, Paketgröße) | in WW-2 und WW-3 enthalten |
 
 Aus den früheren Vorlagen (Stand der alten Fassung, 28.11. spät; nicht neu geprüft): gebaut sind Reiter je Plattform,
 Ändern je Feld, „Plattform öffnen“, Fotostudio, Inventar mit Ständen und Suche, Ziel-Ring (Sparziel), Abend-Runde,
@@ -263,7 +270,7 @@ Suchaufträge (alles Leitbild, „nie“); Bezahlschranke ohne Gratis-Ergebnis, 
 Echtheits-Urteil, langer Fragebogen vor dem Nutzen, Feed (frühere Vorlagen); KI-Preis als Vorschlag (traf an neuen Teilen
 6 von 20).
 
-### 12.4 Eigene Zusätze (bleiben in der nahen Fassung unverändert)
+### 12.4 Eigene Zusätze (bleiben in der nahen Fassung unverändert, nur neu gereiht oder neu gezeichnet)
 
 Stapel als Arbeitsliste; Fahrplan je Teil (Preis senken, Verkauf, Versand; Ladenhüter, Saison-Hinweis); Einnahmen mit
 Sparziel, Monats-Balken, „geschätzt → erzielt“, Wochenrückblick; Angebot prüfen mit eigenem Vergleichspreis; Belegregel
@@ -276,29 +283,29 @@ Nicht Kleinanzeigen-Grün, nicht Vinted-Türkis als Hauptfarbe (eigene Farbe Vio
 nachgemachten Symbole, Plattformen nur als Name im Übergabe-Menü; nicht „Anzeige aufgeben“, „Kleinanzeigen KI“, „Scanner“,
 „Pur“, „Top-Anzeige“; keine Namen von Funktionen oder Abo-Stufen der Plattformen; eigene Wörter (Stapel, Teil, „Dir
 bleiben“). Farbwerte der Leitbilder sind nicht gemessen; vor dem Bau am echten Gerät gegenprüfen. Keine fremden Bilder ins
-Repo, keine Bilder der nahen Fassung in `screenshots.txt` (öffentliches Repo).
+Repo, keine Bilder der nahen Fassung in `screenshots.txt` (öffentliches Repo; die Bilder der nahen Fassung sind privat, `privat-w01` bis `privat-w07`, Commit `93464914`).
 
 ## 13. Bauplan „jetzt / später / nie“
 
 Methode wie GainPlate: **Stufe 1 „nahe Fassung“** übernimmt Ablauf und Anordnung des Leitbilds mit eigenen Texten und
 Farben, hinter dem Schalter `-newSurface YES` (ab Werk aus), Kern unverändert. **Stufe 2** (eigene Gestaltung) erst nach
-dem Ja des Inhabers. Baubeginn erst nach der Freigabe der nahen GainPlate-Fassung (etwa 8.12.2026).
+dem Ja des Inhabers. Gebaut am 6.12.2026 (siehe Spalte „Stand“); die Freigabe für alle bleibt beim Inhaber.
 
 ### 13.1 Jetzt (Pakete, je 30 bis 120 Minuten, jedes einzeln prüfbar)
 
-| Paket | Inhalt | Zeit | Prüfung |
-| --- | --- | --- | --- |
-| WW-1 | Schalter (`Sources/NewSurface.swift`) und Gestaltungswerte an einer Stelle (`Sources/Design/SurfaceStyle.swift`) | 60–90 Min | `NewSurfaceTests` |
-| WW-2 | Ergebnis als Inserat-Formular: oben Fotoleiste (Teil, Etikett, Mängel), dann Titel, Beschreibung, Angaben, Preis, Versand, unten ein fester Knopf; Bausteine bleiben, nur neu gereiht | 90–120 Min | Reihenfolge-Test wie `ResultOrderTests` |
-| WW-3 | Marke, Größe, Zustand als Auswahlzeilen (Zustand als feste Liste der Plattform-Stufen); ohne Beleg oder Bestätigung „bitte wählen“ | 90 Min | `HandoverTests`/`WiederwertTests` ergänzen |
-| WW-4 | Preisart Festpreis / Verhandlungsbasis / zu verschenken; geht in den Kleinanzeigen-Text („VB“), bei Vinted und eBay nur, wo sinnvoll; „zu verschenken“ passt zum Urteil „spenden“; kein KI-Preis | 90 Min | Text je Plattform, `export-faelle.json` |
-| WW-5 | Vorschau „So sieht dein Inserat aus“ vor dem Teilen, gebaut aus `Selling.handoverPayload` | 60–90 Min | Vorschau = Teilen-Inhalt |
-| WW-6 | Erfolgsmoment nach der Übergabe als eigene Seite: „Übergeben, noch nicht online“, „Ja, ist online“, „Nächstes offenes Teil“, „Weiter fotografieren“; „online“ setzt nur der Nutzer | 45–60 Min | `AfterShareTests` erweitern |
-| WW-7 | Stapel-Zeilen wie „meine Inserate“: Foto links, Titel, Preis oder „Preis offen“, Stand, nächste Aufgabe; langes Drücken mit Bearbeiten, Als verkauft eintragen, Löschen; Gruppen, Suche, Summe bleiben | 90 Min | – |
-| WW-8 | Platzhalter um „tippen oder diktieren“ ergänzen; alle neuen Texte DE + EN | 30 Min | `scripts/check_strings.py` |
-| WW-9 | Selbstprüfung ohne Mac, CI grün, privater Fotolauf, Liste „Das bitte ansehen“ für den Inhaber, Eintrag „Fassung nahe“ | 60–90 Min | CI |
+| Paket (im Code) | Inhalt | Zeit | Prüfung | Stand 6.12. |
+| --- | --- | --- | --- | --- |
+| WW-1 | Schalter (`Sources/NewSurface.swift`) und Gestaltungswerte an einer Stelle (`Sources/Design/SurfaceStyle.swift`) | 60–90 Min | `NewSurfaceTests` | gebaut (WW-0002); Schalter in TestFlight ab Werk ein, `released = false`; die Gestaltungswerte lesen die neuen Ansichten aus `SurfaceStyle.current` |
+| WW-2 | Ergebnis als Inserat-Formular: oben Fotoleiste (Teil, Etikett, Mängel), dann Titel, Beschreibung, Angaben, Preis, Versand, unten ein fester Knopf; Bausteine bleiben, nur neu gereiht | 90–120 Min | Reihenfolge-Test wie `ResultOrderTests` | gebaut (WW-0003), `ResultFormTests` |
+| WW-3 | Marke, Größe, Zustand als Auswahlzeilen (Zustand als feste Liste der Plattform-Stufen); ohne Beleg oder Bestätigung „bitte wählen“ | 90 Min | `HandoverTests`/`WiederwertTests` ergänzen | gebaut (WW-0004), `FactPickTests` |
+| WW-4 | Preisart Festpreis / Verhandlungsbasis / zu verschenken; geht in den Kleinanzeigen-Text („VB“), bei Vinted und eBay nur, wo sinnvoll; „zu verschenken“ passt zum Urteil „spenden“; kein KI-Preis | 90 Min | Text je Plattform, `export-faelle.json` | gebaut (WW-0005); im Text nur bei Kleinanzeigen, `PriceKindTests` |
+| WW-5 | Vorschau „So sieht dein Inserat aus“ vor dem Teilen, gebaut aus `Selling.handoverPayload` | 60–90 Min | Vorschau = Teilen-Inhalt | gebaut (WW-0006); Pflichtschritt vor dem Teilen; `ListingPreviewTests` |
+| WW-6 | Erfolgsmoment nach der Übergabe als eigene Seite: „Übergeben, noch nicht online“, „Ja, ist online“, „Nächstes offenes Teil“, „Weiter fotografieren“; „online“ setzt nur der Nutzer | 45–60 Min | `AfterShareTests` erweitern | gebaut (WW-0007), `AfterShareTests` |
+| WW-7 | Stapel-Zeilen wie „meine Inserate“: Foto links, Titel, Preis oder „Preis offen“, Stand, nächste Aufgabe; langes Drücken mit Bearbeiten, Als verkauft eintragen, Löschen; Gruppen, Suche, Summe bleiben | 90 Min | – | gebaut (WW-0008), `StackRowContentTests` |
+| WW-8 | Platzhalter um „tippen oder diktieren“ ergänzen; alle neuen Texte DE + EN | 30 Min | `scripts/check_strings.py` | gebaut (WW-0009); englische Texte am 6.12. geprüft, 2 Korrekturen (`docs/en-pruefung-2026-12-06.md`) |
+| WW-9 | Selbstprüfung ohne Mac, CI grün, privater Fotolauf, Liste „Das bitte ansehen“ für den Inhaber, Eintrag „Fassung nahe“ | 60–90 Min | CI | teilweise: private Bilder `privat-w01` bis `privat-w07` (Commit `93464914`); CI für Wiederwert pausiert, nicht kompiliert; Liste für den Inhaber nicht geprüft |
 
-Summe etwa 10 bis 13 Stunden. WW-1 zuerst; WW-2 vor WW-3 bis WW-5 (gleiche Datei); WW-6 bis WW-8 unabhängig.
+Summe geschätzt 10 bis 13 Stunden. WW-1 zuerst; WW-2 vor WW-3 bis WW-5 (gleiche Datei); WW-6 bis WW-8 unabhängig.
 **Halten ohne Arbeit:** K3, K12 (Gebührenhinweis), K18, K19.
 
 ### 13.2 Später (Update)
@@ -317,19 +324,21 @@ Suchaufträge (K17); nie als Wert-App werben; geschätzter Neupreis (gestrichen 
 
 ### 13.4 Offen
 
-1. Freigabe der GainPlate-Fassung abwarten (etwa 8.12.).
-2. Anordnung des Leitbilds vor WW-2 gegenprüfen (Store-Bilder und App nicht einsehbar; App-Store-Seiten freischalten oder
-   der Inhaber beschreibt den Ablauf in Worten; keine fremden Bilder).
-3. Preisart: ob Vinted und eBay eine Entsprechung zu „VB“ haben, ist nicht belegt; bis dahin nur im Kleinanzeigen-Text;
-   im Gerätetest W-12 mit abfragen.
-4. Gerätetest W-12 bleibt Sache des Inhabers und wichtigster offener Beleg; die Vorschau ersetzt ihn nicht.
+1. Freigabe der nahen Fassung für alle (`NewSurface.released`) liegt beim Inhaber; in TestFlight ist sie seit 6.12. ab Werk
+   ein, im App Store aus. (Früher: Freigabe der GainPlate-Fassung abwarten, etwa 8.12.)
+2. Anordnung des Leitbilds gegenprüfen: Store-Bilder und App waren nicht einsehbar, die Reihenfolge ist aus Pressetext
+   belegt; gebaut wurde sie trotzdem. Der Inhaber sieht sie jetzt in TestFlight. Ob sie so bleibt, ist offen.
+3. Preisart: ob Vinted und eBay eine Entsprechung zu „VB“ haben, ist **nicht belegt**; bis dahin nur im Kleinanzeigen-Text
+   (`PriceKind.showsInText`); im Gerätetest W-12 mit abfragen.
+4. Gerätetest W-12 bleibt Sache des Inhabers und wichtigster offener Beleg; die Vorschau ersetzt ihn nicht. Weiter leer.
 5. Schon anderswo offen: gültiger verdeckter Lauf am Einreich-Stand, Abo-Preis (Fragebogen), Erstes Update.
 6. Kern-Wünsche an Zugang 1 (blockieren WW-1 bis WW-9 nicht): eigene Beschriftung des ersten Begrüßungs-Knopfs
    („Erstes Teil fotografieren“); nur falls „mehr Fotos“ bestätigt wird: mehr als 4 Fotos je Auswertung; `ScanRejection`
    mit „Noch einmal“; Text-Modus für „Eintippen ohne Foto“.
 7. eBay-Verkaufs-Schnittstelle (eigenes Vorhaben, nicht gebaut, Entscheidung des Inhabers): bringt Übergabe ohne Einfügen;
    kostet Entwicklerkonto, Anmeldung jedes Nutzers, Pflege, neues Datenblatt.
-8. Fahrplan-Umbau vom 3.12. („Preis und Teilen nur am Teil“) ist nicht gebaut und nicht Teil dieses Bauplans.
+8. Fahrplan-Umbau vom 3.12. („Preis und Teilen nur am Teil“): im Code vorhanden (`Views/SellPlanView.swift`, `plan.ref.price.go`, `plan.ref.share.go`), unabhängig vom Schalter; nicht Teil dieses Bauplans, am Gerät nicht belegt.
+9. KI-Preis (K9) bleibt später und nur nach besserer Messung; die App schlägt weder Preis noch Preisart vor.
 
 ## 14. Widersprüche zwischen alter Fassung und Leitbild (ausdrücklich)
 
@@ -338,10 +347,10 @@ Suchaufträge (K17); nie als Wert-App werben; geschätzter Neupreis (gestrichen 
 | W1 | Bedarfsblatt: zurückstellen, „wenn der Freigabetest die Spanne in weniger als 6 von 10 Fällen trifft“ | gemessen 6 von 20 an neuen Teilen; Preis ist nur noch Orientierung | Nach der alten Regel wäre die App zurückzustellen. Die Regel wurde nie ausdrücklich aufgehoben, nur das Preisziel ins Archiv gelegt. Neue Regel offen (Abschnitt 2), Entscheidung beim Inhaber |
 | W2 | Vorlagen-Blatt: Hauptvorlage **Vendly**, dazu Bidstitch, Flippr (Underpriced, SnapFlip) | Leitbild **Kleinanzeigen**, Zweitbild Vinted; Vendly wird nicht erwähnt | Für Ablauf und Anordnung des Inserats gilt Kleinanzeigen. Was aus Vendly gebaut ist, bleibt (Drumherum). Zwei Leitbilder für denselben Ablauf gibt es nicht mehr |
 | W3 | Konkurrenten: drei US-Scanner; „größte Lücke: keine App rechnet für Deutschland“ | Kleinanzeigen und eBay machen in DE selbst Inserat (und bald Preis) aus dem Foto, kostenlos | „Deutsch und Euro“ ist kein Vorsprung (sagte schon der Funktionsvergleich 28.11.). Abstand nur noch: mehrere Plattformen, Abhaken, Stapel, Einnahmen, Angebot prüfen (Abschnitt 6) |
-| W4 | Einreich-Stand Nr. 1: Ergebnis zeigt **zuerst Titel** und Text, dann Pflichtfrage, dann Preis | WW-2: **oben Fotoleiste**, dann Titel, Beschreibung, Angaben, Preis, Versand | Bis zum Ja des Inhabers gilt Nr. 1 (Schalter aus). In der nahen Fassung stehen die Fotos vor dem Titel; die Reihenfolge des Leitbilds ist selbst nur aus Pressetext belegt (Abschnitt 13.4, Punkt 2) |
+| W4 | Einreich-Stand Nr. 1: Ergebnis zeigt **zuerst Titel** und Text, dann Pflichtfrage, dann Preis | WW-2: **oben Fotoleiste**, dann Titel, Beschreibung, Angaben, Preis, Versand | Gebaut (6.12.): Mit der nahen Fassung (TestFlight ab Werk ein) stehen die Fotos vor dem Titel; mit ausgeschaltetem Schalter (App Store) gilt weiter Nr. 1. Die Reihenfolge des Leitbilds ist selbst nur aus Pressetext belegt (Abschnitt 13.4, Punkt 2) |
 | W5 | Alte Abschnitte „Pflicht/Vorsprung“ (P1 Preisspanne mit Sicherheitsstufe, P3 Preis ändert sich mit dem Zustand, V2 „KI-Schätzung“ an der großen Zahl, V3 „Lohnt sich?“ als Vorsprung) und Funktionsvergleich („Urteil oben im Ergebnis“, „drei weil-Zeilen am Preis“) | kein Preisurteil; Preis ist ein Feld im Formular mit Preisart; kein KI-Preis | Die alten Tabellen waren laut Prüfer schon veraltet und widersprachen dem Hauptversprechen vom 30.11. Sie sind gestrichen; Abschnitte 5 bis 7 sind neu |
-| W6 | Tipper-Ziel: 4 (+1 im Teilen-Menü) beim schnellen Weg; Vorlagen-Blatt sogar „3 Tipper“ | WW-5 setzt eine Vorschau vor das Teilen | Ist die Vorschau Pflicht, steigt die Zahl um 1. Vor WW-5 entscheiden; bis dahin gilt die alte Zählung. Die alte Fassung nannte selbst drei verschiedene Zahlen (3, 4, 4+1) |
-| W7 | Bestätigung nach der Übergabe: ein Satz „Im Stapel abgelegt. Noch nicht online.“, kein Konfetti (Nachtrag 3.12.) | WW-6: eigene Erfolgsseite | Erfolgsseite ja, aber ehrlich „übergeben, noch nicht online“; Konfetti bleibt gestrichen |
+| W6 | Tipper-Ziel: 4 (+1 im Teilen-Menü) beim schnellen Weg; Vorlagen-Blatt sogar „3 Tipper“ | WW-5 setzt eine Vorschau vor das Teilen | Entschieden durch den Bau: Die Vorschau ist ein Pflichtschritt der nahen Fassung, die Zahl steigt um 1 (Abschnitt 11). Mit ausgeschaltetem Schalter gilt die alte Zählung. Die alte Fassung nannte selbst drei verschiedene Zahlen (3, 4, 4+1) |
+| W7 | Bestätigung nach der Übergabe: ein Satz „Im Stapel abgelegt. Noch nicht online.“, kein Konfetti (Nachtrag 3.12.) | WW-6: eigene Erfolgsseite | Gebaut: Erfolgsseite „Übergeben, noch nicht online“ (nur mit der nahen Fassung); Konfetti bleibt gestrichen |
 | W8 | Vorlagen-Blatt: „Gesamtwert des Schranks“ und Teilen-Karte „mit geschätzter Spanne“ | Stapel-Summe nur „Bestätigte Inseratspreise“; nie als Wert-App | Es gilt „Bestätigte Inseratspreise“ (Einreich-Stand Nr. 5). Ob die Teilen-Karte noch eine Spanne zeigt, ist in den Eingaben nicht belegt: prüfen |
 | W9 | Inventar (A-5) und Bauplan (A-10) selbst: K4 „später“ / „jetzt Fotoleiste“; K9 „später“ / „jetzt Preisart“; K13 „Vorschau ja“ / „Vorschau wie für Käufer fehlt“; K15 „halten“ / „jetzt WW-7“ | – | Wo die beiden abweichen, gilt der spätere Bauplan (A-10); er verfeinert das Inventar |
 
@@ -445,3 +454,30 @@ noch im Verlauf der Datei.
 | Ä91 | — | „Kein Bau vor der Freigabe“, Schalter ab Werk aus, keine Bilder in `screenshots.txt` | Bauplan |
 | Ä92 | — | Abschnitt 14 Widersprüche W1 bis W9 | Auftrag WW-0001 |
 | Ä93 | — | P11 bis P13 (W-12, W-13, W-14) als eigene Pflichtzeilen | standen bisher nur im Pause-Vermerk und in `APP.md` |
+
+## 16. Was sich mit der nahen Fassung geändert hat (Stand 6.12.2026, `e4wcma`, TestFlight Build 116 laut Auftrag DA-0023)
+
+Diese Datei beschrieb bis 5.12. einen Plan („nichts gebaut, Schalter ab Werk aus, nur interne Tester“). Seit 6.12. ist er im
+Code. Jede Zeile nennt die Quelle im Code; am Gerät oder in der CI ist nichts davon belegt (Wiederwert ist in der CI
+pausiert, nicht kompiliert).
+
+| Nr. | Vorher in dieser Datei | Jetzt im Code | Quelle |
+| --- | --- | --- | --- |
+| N1 | „Kein Bau vor der Freigabe“; Schalter ab Werk aus | Schalter in TestFlight ab Werk **ein** (Quittung `sandboxReceipt`), App Store und Entwicklungs-Läufe aus; `released = false`; zurückwechseln in TestFlight möglich | `Sources/NewSurface.swift`, `Tests/NewSurfaceTests.swift` |
+| N2 | WW-2: Formular geplant | gebaut: Fotoleiste (höchstens 3: Teil, Etikett, Mängel), Stand, Titel und Beschreibung, Rückfrage Größe (nur wenn offen), Angaben, Preis, Versand, Rest; fester Knopf unten | `Sources/ResultForm.swift`, `Views/ItemResultView.swift` |
+| N3 | WW-3: Auswahlzeilen geplant | gebaut: Marke, Größe, Zustand; ohne Beleg „bitte wählen“; „Ohne Marke“ und „Ohne Größe“ nur ohne Beleg im Foto; Zustand als feste Liste mit fünf Stufen | `Sources/FactPick.swift`, `Views/FactPickRows.swift` |
+| N4 | WW-4: Preisart geplant, Vinted/eBay „wo sinnvoll“ | gebaut: Festpreis, VB, zu verschenken; im Text **nur Kleinanzeigen**; bei Vinted und eBay Text wie bisher, „zu verschenken“ ersetzt dort die Pflichtangabe Preis nicht; die App wählt nie Preis oder Art | `Sources/PriceKind.swift`, `Views/PriceKindRow.swift`, `Sources/Selling.swift` (`platformGaps`) |
+| N5 | WW-5: Vorschau geplant, Pflichtschritt offen (W6) | gebaut als Pflichtschritt vor dem Teilen; zeigt genau den Teilen-Inhalt; seit 6.12. auch beim ersten Tipp (Commit `024d78f8`); ein Tipper mehr | `Sources/ListingPreview.swift`, `Views/ListingPreviewSheet.swift`, `Views/ItemResultView.swift` (`handOverOrPreview`) |
+| N6 | WW-6: Erfolgsseite geplant | gebaut: „Übergeben, noch nicht online“, „Ja, ist online“ (nur durch den Nutzer, nur solange nicht online), „Nächstes offenes Teil“, „Weiter fotografieren“, „Zurück zum Inserat“, „Rückgängig“ | `Sources/AfterShare.swift`, `Views/AfterSharePage.swift` |
+| N7 | WW-7: Stapel-Zeilen geplant | gebaut: Foto, Titel, Preis (nur bestätigter Inseratspreis, sonst „Preis offen“ in Orange oder „Ohne Preis“), Stand, eine nächste Aufgabe; langes Drücken: Bearbeiten, Als verkauft eintragen (nur bei online), Löschen | `Sources/StackRowContent.swift`, `Views/SurfaceStackRow.swift`, `Views/StackView.swift` |
+| N8 | WW-8: Diktat-Hinweis geplant | gebaut: „Optional: Marke, Größe oder Mängel – tippen oder diktieren“; gilt immer | `Sources/Recipe.swift`, `Resources/de.lproj/Localizable.strings` |
+| N9 | Abo „heute Jahr 30,99 €“ | in der App Jahr 39,99 € und Monat 4,99 € (entschieden 4.12.); Vorschlag Monat 7,99 € offen bis 11.12.; App Store Connect noch 30,99 € | `STORE.md`, `Sources/Recipe.swift` |
+| N10 | Fahrplan-Umbau 3.12. „nicht gebaut“ | im Code (unabhängig vom Schalter) | `Views/SellPlanView.swift` |
+| N11 | Abfang-Test nach dem Bau erneut laufen lassen | nicht belegt, offen | `Tests/DataSheetTests.swift` |
+
+**Offene Punkte, klar getrennt von Gebautem:**
+- **W-12 Gerätetest** (Inhaber, echtes iPhone): weiter nicht ausgefüllt; wichtigster offener Beleg.
+- **Preisart bei Vinted und eBay:** Entsprechung zu „VB“ nicht belegt; deshalb nur Kleinanzeigen. Im Gerätetest abfragen.
+- **KI-Preis später:** nicht gebaut, nur nach besserer Messung (6 von 20 an neuen Teilen).
+- **Freigabe für alle** der nahen Fassung und der Preis im App Store Connect: Sache des Inhabers.
+- **Nicht bewertet:** keine Punktzahl für die nahe Fassung; kein gültiger Freigabe-Lauf am neuen Stand.
