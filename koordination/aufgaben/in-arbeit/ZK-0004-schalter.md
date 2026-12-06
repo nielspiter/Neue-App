@@ -7,7 +7,7 @@
 | Eingaben | Vorbild `Apps/GainPlate/Sources/NewSurface.swift` (hebc7k `6847b757`); `Apps/Zutatenklar/Sources/Recipe.swift`, `project.yml`; Plan `docs/branche/zugang2/Zutatenklar-bauplan.md` (PR ZK-0003). |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | Zutatenklar-Pause bis ca. 9.12.; ZK-0001 zuerst (nicht dieselben Dateien, aber gleiche App). |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2 (Sonnet-Helfer, 6.12. 10:43 UTC), Prüfung und Zusammenführen in zutatenklar-nah durch Zugang 2 (Opus) |
 | Ergebnis | |
 
 Vorgeschlagen von Zugang 2 am 6.12.2026. Passt für beide Leitbilder (TagHalal oder CodeCheck).
