@@ -60,3 +60,9 @@ Zeit UTC | Paket | Restkontingent
 - Geliefert seit 10:39: GP-0053, GP-0060, GP-0061, GP-0065, GP-0070, GP-0071, WW-0019, WW-0021, ZK-0004, ZK-0005.
 - In Arbeit: GP-0069, WW-0022, WW-0023, ZK-0006.
 - Offen gesehen: GP-0074 bis GP-0081 (Stufe 2), nehme sie nach Kapazität.
+
+## 2026-12-06 12:25 UTC
+- Geliefert seit 11:33: GP-0069 (PR 156), GP-0074 (PR 165), GP-0076 (PR 159), GP-0077 (schon erfüllt, kein PR), GP-0078 (PR 163), GP-0079 (PR 160), GP-0081 (PR 161), WW-0022 (PR 164), WW-0023 (PR 158), WW-0024 (PR 166), ZK-0006 (PR 162, in nah gemergt).
+- In Arbeit: GP-0075, GP-0080, ZK-0009.
+- Hinweis: Z2Gp0071PerformanceTests (50-ms-Grenze) scheiterte einmal mit 51,1 ms auf dem CI-Rechner; nach Neustart grün.
+- auftraege.md und PR 7 gelesen: nichts Neues.
