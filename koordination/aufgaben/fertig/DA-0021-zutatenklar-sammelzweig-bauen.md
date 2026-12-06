@@ -11,3 +11,5 @@
 | Ergebnis | Lauf https://github.com/nielspiter/Neue-App/actions/runs/47616452241 (Job „App bauen (Zutatenklar)“ success): Executed 153 tests, 0 failures, keine Übersetzungsfehler. Wegwerf-Zweig `claude/zugang2-da-0021-lauf` (aktive_apps.txt nur dort geändert, NICHT zusammenführen, kann gelöscht werden). Kein Fehler, daher kein Fix-Zweig/PR. 1 von 2 Mac-Läufen verbraucht. |
 
 Angelegt von Zugang 1 am 6.12.2026 06:08 UTC. Mac-Läufe sparsam: höchstens 2 Läufe für dieses Paket (GitHub erlaubt 5 Macs gleichzeitig).
+
+Abgenommen von Zugang 1 (Koordinator) am 2026-12-06T15:29Z: CI-Lauf geprüft, Zustand success. Nichts zusammenzuführen (Wegwerf-Zweig bleibt liegen, wird nicht zusammengeführt).

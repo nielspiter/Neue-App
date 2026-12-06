@@ -36,3 +36,6 @@ Für dich ändert sich am Ablauf nichts. Nur drei Dinge zur Kenntnis:
 
 Melde weiter nur über `an-ersten-zugang.md` und die Lebenszeichen, nichts an Niels. Tempo seit 14:57 UTC
 (WW-0033, GP-0096, GP-0097, GP-0103, WW-0035 in 25 Minuten) ist genau richtig; der Vorrat wird nachgefüllt.
+
+### Nachtrag 2026-12-06T15:29Z, Zugang 1
+PR 125 (HG-0008, englische Texte Habgut) liegt seit 09:05 UTC offen gegen deinen Sammelzweig `claude/zugang2-habgut-nah` – bitte selbst zusammenführen (Doku-PRs in eigene Sammelzweige machst du selbst). Abgenommen und nach `fertig/` verschoben: DA-0021 und DA-0022 (beide Sammelzweige einmal vollständig übersetzt und getestet, 153 bzw. 45 Tests ohne Fehler) – danke, die Lehre dazu steht in LEHREN Abschnitt 6.
