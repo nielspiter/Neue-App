@@ -669,3 +669,8 @@
 "afterShare.body.online" = "Du hast bestätigt, dass das Inserat online ist. Wie es weitergeht, steht im Stapel.";
 "afterShare.noNext" = "Im Moment wartet kein weiteres Teil auf dich.";
 "afterShare.back" = "Zurück zum Inserat";
+"preview.title" = "So sieht dein Inserat aus";
+"preview.photo" = "Foto des Inserats";
+"preview.noPrice" = "Ohne Preis";
+"preview.hint" = "Das ist nur eine Vorschau. Geteilt wird genau dieser Inhalt für %@.";
+"preview.back" = "Zurück und ändern";
