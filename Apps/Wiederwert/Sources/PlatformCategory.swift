@@ -138,8 +138,8 @@ enum PlatformCategory {
 
     /// Zuordnung Art und Bereich → Kategoriepfad je Plattform. Stand: 6.12.2026.
     /// Prüfung WW-0016 (6.12.2026): Geprüft werden sollten die öffentlichen Kategorie-Seiten ohne Anmeldung, nämlich
-    /// https://www.kleinanzeigen.de/s-mode-beauty/k0c153 (Mode & Beauty) und https://www.vinted.de/catalog (Damen, Herren,
-    /// Kinder). Beide Hosts waren am 6.12.2026 aus der Arbeitsumgebung gesperrt (Proxy 403, Name nicht auflösbar).
+    /// kleinanzeigen.de (Kategorie Mode & Beauty) und der Katalog auf vinted.de (Damen, Herren, Kinder); genaue Adressen
+    /// erst bei der Prüfung festhalten. Beide Hosts waren am 6.12.2026 aus der Arbeitsumgebung gesperrt (Proxy 403, Name nicht auflösbar).
     /// Darum sind alle Pfade NICHT GEPRÜFT: Sie stehen noch nach dem bekannten Aufbau (Stand WW-0011), nichts wurde
     /// korrigiert und nichts geraten. Vor der Freigabe (`NewSurface.released`) die Pfade Zeile für Zeile gegen diese
     /// Seiten abgleichen und hier URL und Datum der echten Prüfung eintragen. In der App heißt der Pfad stets „Vorschlag“.
