@@ -1,0 +1,145 @@
+From bcb73179f09b3993d95a9cacdc87240c72b404de Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 13:23:45 +0000
+Subject: [PATCH] =?UTF-8?q?Wiederwert:=20Besonderheit=20und=20Neupreis=20a?=
+ =?UTF-8?q?ls=20unsichere=20Angaben=20im=20gepr=C3=BCften=20Inserat?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Beide Angaben erscheinen in der Liste zum Bestätigen, sind nur einzeln bestätigbar (nie über den Sammel-Knopf) und kommen erst danach ins Inserat. Der Neupreis steht als "etwa X" mit Herkunft.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MbRKuCApLJqqqEr8Tb2Ved
+---
+ .../Resources/de.lproj/Localizable.strings    |  6 ++++
+ .../Resources/en.lproj/Localizable.strings    |  6 ++++
+ Apps/Wiederwert/Sources/Selling.swift         | 33 +++++++++++++++++++
+ Apps/Wiederwert/Tests/WiederwertTests.swift   | 30 +++++++++++++++++
+ 4 files changed, 75 insertions(+)
+
+diff --git a/Apps/Wiederwert/Resources/de.lproj/Localizable.strings b/Apps/Wiederwert/Resources/de.lproj/Localizable.strings
+index 77a780e9..a575e6c7 100644
+--- a/Apps/Wiederwert/Resources/de.lproj/Localizable.strings
++++ b/Apps/Wiederwert/Resources/de.lproj/Localizable.strings
+@@ -443,3 +443,9 @@
+ "season.hint.one" = "1 Teil in deinem Stapel passt jetzt zur Saison. Tippe, um es zu sehen.";
+ "season.hint.many" = "%d Teile in deinem Stapel passen jetzt zur Saison. Tippe, um sie zu sehen.";
+ "season.showAll" = "Du siehst nur die passenden Teile. Tippe für alle.";
++"check.notable" = "Besonderheit";
++"check.newPrice" = "Neupreis (Schätzung)";
++"check.newPrice.value" = "etwa %@";
++"check.newPrice.hint" = "Schätzung der KI, nicht nachgeschlagen";
++"listing.f.notable" = "Besonderheit: %@";
++"listing.f.newPrice" = "Neupreis ca. %@";
+diff --git a/Apps/Wiederwert/Resources/en.lproj/Localizable.strings b/Apps/Wiederwert/Resources/en.lproj/Localizable.strings
+index 027a130c..7510cb0f 100644
+--- a/Apps/Wiederwert/Resources/en.lproj/Localizable.strings
++++ b/Apps/Wiederwert/Resources/en.lproj/Localizable.strings
+@@ -443,3 +443,9 @@
+ "season.hint.one" = "1 item in your stack fits the season now. Tap to see it.";
+ "season.hint.many" = "%d items in your stack fit the season now. Tap to see them.";
+ "season.showAll" = "You only see the matching items. Tap for all.";
++"check.notable" = "Special feature";
++"check.newPrice" = "Price when new (estimate)";
++"check.newPrice.value" = "about %@";
++"check.newPrice.hint" = "Estimated by the AI, not looked up";
++"listing.f.notable" = "Special feature: %@";
++"listing.f.newPrice" = "Price when new approx. %@";
+diff --git a/Apps/Wiederwert/Sources/Selling.swift b/Apps/Wiederwert/Sources/Selling.swift
+index 20d2b813..94a78937 100644
+--- a/Apps/Wiederwert/Sources/Selling.swift
++++ b/Apps/Wiederwert/Sources/Selling.swift
+@@ -273,6 +273,7 @@ extension Selling {
+         let flaws = analysis.condition.flaws.map(clean).filter { !$0.isEmpty }
+         let condition = ([analysis.condition.title] + flaws).joined(separator: ", ")
+         facts.append(CheckedFact(id: "condition", label: T("check.condition"), value: condition))
++        facts.append(contentsOf: extraFacts(analysis))
+         return facts
+     }
+ 
+@@ -318,6 +319,7 @@ extension Selling {
+         lines.append(T("listing.f.condition", analysis.condition.title))
+         let flaws = analysis.condition.flaws.map(clean).filter { !$0.isEmpty }
+         if !flaws.isEmpty { lines.append(T("listing.f.flaws", flaws.joined(separator: ", "))) }
++        lines.append(contentsOf: extraListingLines(analysis, confirmed: confirmed))
+         if shipping != .unset { lines.append(shipping.listingLine) }
+         if let price, price > 0 {
+             lines.append(T("listing.f.price", Money.format(price, currency: analysis.price.normalized.currency)))
+@@ -878,3 +880,34 @@ extension Selling {
+         hint.items.count == 1 ? T("season.hint.one") : T("season.hint.many", hint.items.count)
+     }
+ }
++
++// MARK: Agent B: Besonderheit und Neupreis (unsichere Angaben, nur einzeln bestätigbar)
++
++extension Selling {
++    /// Zusätzliche Angaben der KI ohne Fundstelle: immer unsicher, nie über den Sammel-Knopf.
++    /// Der Neupreis ist eine Schätzung und steht deshalb nur mit „etwa“ und Herkunft da (Nr. 38).
++    static func extraFacts(_ analysis: ResaleAnalysis) -> [CheckedFact] {
++        var facts: [CheckedFact] = []
++        let notable = (analysis.notable ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
++        if !notable.isEmpty {
++            facts.append(CheckedFact(id: "notable", label: T("check.notable"), value: notable, isUnsure: true))
++        }
++        if let newPrice = analysis.newPrice, newPrice.isFinite, newPrice > 0 {
++            facts.append(CheckedFact(id: "newPrice", label: T("check.newPrice"),
++                                     value: T("check.newPrice.value", Money.format(newPrice, currency: analysis.price.normalized.currency)),
++                                     hint: T("check.newPrice.hint"), isUnsure: true))
++        }
++        return facts
++    }
++
++    /// Zeilen fürs Inserat: nur, was der Verkäufer einzeln bestätigt hat.
++    static func extraListingLines(_ analysis: ResaleAnalysis, confirmed: Set<String>) -> [String] {
++        var lines: [String] = []
++        let notable = (analysis.notable ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
++        if confirmed.contains("notable"), !notable.isEmpty { lines.append(T("listing.f.notable", notable)) }
++        if confirmed.contains("newPrice"), let newPrice = analysis.newPrice, newPrice.isFinite, newPrice > 0 {
++            lines.append(T("listing.f.newPrice", Money.format(newPrice, currency: analysis.price.normalized.currency)))
++        }
++        return lines
++    }
++}
+diff --git a/Apps/Wiederwert/Tests/WiederwertTests.swift b/Apps/Wiederwert/Tests/WiederwertTests.swift
+index 9cf86cd0..c9270b16 100644
+--- a/Apps/Wiederwert/Tests/WiederwertTests.swift
++++ b/Apps/Wiederwert/Tests/WiederwertTests.swift
+@@ -501,4 +501,34 @@ final class WiederwertTests: XCTestCase {
+         // November: Herbst und Geschenke gelten beide; bei Gleichstand gewinnt die erste Saison.
+         XCTAssertEqual(Selling.seasonHint(all, on: try day(11), calendar: calendar)?.season, .autumn)
+     }
++
++    /// Besonderheit und Neupreis sind immer unsicher: nie über den Sammel-Knopf, im Inserat nur einzeln bestätigt.
++    func testNotableAndNewPriceAreUnsureAndOnlySinglyConfirmed() throws {
++        var analysis = try demo()
++        XCTAssertFalse(Selling.factsToConfirm(analysis).contains { $0.id == "notable" || $0.id == "newPrice" }, "ohne Angabe keine Zeile")
++        analysis.notable = "  "
++        analysis.newPrice = 0
++        XCTAssertFalse(Selling.factsToConfirm(analysis).contains { $0.id == "notable" || $0.id == "newPrice" })
++        analysis.notable = "Handgestrickt in Irland"
++        analysis.newPrice = 110
++        let amount = Money.format(110, currency: "EUR")
++        let facts = Selling.factsToConfirm(analysis)
++        let notable = try XCTUnwrap(facts.first { $0.id == "notable" })
++        let newPrice = try XCTUnwrap(facts.first { $0.id == "newPrice" })
++        XCTAssertTrue(notable.isUnsure)
++        XCTAssertTrue(newPrice.isUnsure)
++        XCTAssertEqual(newPrice.value, T("check.newPrice.value", amount), "geschätzte Zahl nur mit „etwa“ (Nr. 38)")
++        XCTAssertEqual(newPrice.hint, T("check.newPrice.hint"), "Herkunft steht daneben")
++        XCTAssertFalse(Selling.requiredFacts(analysis).contains { $0.id == "notable" || $0.id == "newPrice" })
++        let bulk = Selling.bulkConfirm(analysis, alreadyConfirmed: [])
++        XCTAssertFalse(bulk.contains("notable"))
++        XCTAssertFalse(bulk.contains("newPrice"))
++        let unconfirmed = Selling.listing(analysis, for: .vinted, price: nil, confirmed: bulk).text
++        XCTAssertFalse(unconfirmed.contains("Handgestrickt in Irland"))
++        XCTAssertFalse(unconfirmed.contains(amount))
++        let single = Selling.listing(analysis, for: .vinted, price: nil, confirmed: bulk.union(["notable", "newPrice"])).text
++        XCTAssertTrue(single.contains(T("listing.f.notable", "Handgestrickt in Irland")))
++        XCTAssertTrue(single.contains(T("listing.f.newPrice", amount)))
++        XCTAssertFalse(Selling.bulkSummary(analysis).contains(amount))
++    }
+ }
+-- 
+2.43.0
+

@@ -1,0 +1,1242 @@
+From 6c870561fd5cad511ea42856903a717e51d78577 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 13:26:21 +0000
+Subject: [PATCH] =?UTF-8?q?Wiederwert:=20Mehrere=20Teile=20auf=20einem=20F?=
+ =?UTF-8?q?oto=20(Rezept=20resale=5Fmulti,=20Liste=20zum=20Abhaken,=20Stap?=
+ =?UTF-8?q?el=20=E2=80=9EAngaben=20pr=C3=BCfen=E2=80=9C)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Proxy: neues Rezept resale_multi; die KI nennt keine Preise, die Spanne kommt aus der festen Tabelle (breite Spanne),
+  höchstens 12 Teile, Marke nur mit Fundstelle, Sicherheit nie „hoch“. Tests in proxy/test/resale_multi.test.ts.
+- App: MultiResaleAnalysis, MultiSelling (Umwandlung in Stapel-Einträge, Ausschnitt je Teil), MultiResultView,
+  Einstieg im Stapel, Belegbild -shotMulti mit Resources/DemoMulti.json.
+- Datenblatt, Abfang-Test und Unit-Tests ergänzt; Texte DE + EN.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MbRKuCApLJqqqEr8Tb2Ved
+---
+ Apps/Wiederwert/APP.md                        |   6 +-
+ Apps/Wiederwert/Resources/DemoMulti.json      |   7 +
+ .../Resources/de.lproj/Localizable.strings    |  34 ++
+ .../Resources/en.lproj/Localizable.strings    |  34 ++
+ Apps/Wiederwert/SOLL.md                       |   2 +-
+ Apps/Wiederwert/Sources/MultiItems.swift      | 230 ++++++++++++++
+ .../Sources/Views/MultiResultView.swift       | 293 ++++++++++++++++++
+ Apps/Wiederwert/Sources/Views/RootView.swift  |  10 +-
+ Apps/Wiederwert/Sources/Views/StackView.swift |   3 +
+ Apps/Wiederwert/Tests/DataSheetTests.swift    |  16 +
+ Apps/Wiederwert/Tests/MultiItemsTests.swift   | 161 ++++++++++
+ Apps/Wiederwert/screenshots.txt               |   1 +
+ proxy/src/recipes/resale_multi.ts             | 145 +++++++++
+ proxy/test/resale_multi.test.ts               |  95 ++++++
+ 14 files changed, 1032 insertions(+), 5 deletions(-)
+ create mode 100644 Apps/Wiederwert/Resources/DemoMulti.json
+ create mode 100644 Apps/Wiederwert/Sources/MultiItems.swift
+ create mode 100644 Apps/Wiederwert/Sources/Views/MultiResultView.swift
+ create mode 100644 Apps/Wiederwert/Tests/MultiItemsTests.swift
+ create mode 100644 proxy/src/recipes/resale_multi.ts
+ create mode 100644 proxy/test/resale_multi.test.ts
+
+diff --git a/Apps/Wiederwert/APP.md b/Apps/Wiederwert/APP.md
+index bbda6164..c0aaddd6 100644
+--- a/Apps/Wiederwert/APP.md
++++ b/Apps/Wiederwert/APP.md
+@@ -8,7 +8,7 @@ Kleinanzeigen, eBay).
+ | Was | Wert |
+ |---|---|
+ | Bundle-ID | `com.nielspiter.wiederwert` |
+-| Proxy-ID | `resale` (`proxy/src/recipes/resale.ts`) |
++| Proxy-ID | `resale` (`proxy/src/recipes/resale.ts`); für „Mehrere Teile auf einem Foto“ zusätzlich `resale_multi` (`proxy/src/recipes/resale_multi.ts`) |
+ | Abos | `wiederwert.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `wiederwert.premium.monthly` (6,99 €) |
+ | Gratis | 3 erfasste Teile |
+ | Aufbau | Menü klassisch, Fragebogen mit Zähler und mittig, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse mit Ringen, Hochformat-Rahmen, Fahrplan als Stufen |
+@@ -20,6 +20,7 @@ Kleinanzeigen, eBay).
+ - Hauptknopf „Verkaufte Artikel ansehen“: eBay-Suche nach verkauften Artikeln, gefüllt nur mit belegten Angaben. Danach eigener Preis (eintippen, „Orientierung nehmen“ oder „Wie letzter Verkauf“).
+ - Geprüftes Inserat: nur belegte Angaben, abhaken, kopieren oder mit einem Knopf an die Plattform übergeben; „Dir bleiben“ nach Gebühren.
+ - Stapel für mehrere Teile nacheinander, Angebotsprüfung mit eigenem Vergleichspreis.
++- Mehrere Teile auf einem Foto (Vorbild Flippr; kommt erst mit dem ersten Update nach der Einreichung): Haufen, Regal oder Kleiderstange fotografieren, die App listet bis zu 12 Teile mit Art, Farbe, Sicherheit in Worten und grober Spanne aus der festen Tabelle („etwa“). Abgehakte Teile landen im Stapel unter „Angaben prüfen“, ohne Inseratspreis; für das Inserat wird jedes Teil später einzeln fotografiert. Ein Sammelfoto zählt wie eine Auswertung.
+ - Verkaufs-Fahrplan je Teil wie eine Paketverfolgung: Preis festlegen, einstellen, verkaufen, verschicken.
+ - Einnahmen-Übersicht mit Sparziel; eigene Verkäufe („geschätzt → erzielt“) werden zum eigenen Richtwert.
+ 
+@@ -47,12 +48,15 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die folgende
+ | Optionaler Text des Nutzers zum Foto | nur wenn eingetippt | Vermittler → KI-Dienst | Auswertung |
+ | Korrekturen des Nutzers (`user_correction`) | nur bei „neu bewerten“ | Vermittler → KI-Dienst | neue Auswertung derselben Fotos |
+ | Bevorzugte Marktplätze und Verkaufsziel aus dem Fragebogen (`preferred_markets`, `goal`) | mit jeder Auswertung | Vermittler → KI-Dienst | Empfehlung des Marktplatzes, Preisstrategie. Färbt das Urteil nicht über Echtheit oder Zustand |
++| Ein Sammelfoto (JPEG, neu gespeichert, ohne Ortsangaben, lange Seite höchstens 2048 Bildpunkte) mit Sprache und Land, an das Rezept `resale_multi`. Keine Angaben aus dem Fragebogen, kein Text | nur bei „Mehrere Teile auf einem Foto“, erst nach der Zustimmung | Vermittler → KI-Dienst | Liste der Teile auf dem Foto. Preise nennt die KI dabei nicht; die Spanne rechnet der Vermittler aus der festen Tabelle |
+ | Art der Auswertung (`mode` = `check_offer`) | nur bei „Angebot prüfen“ | Vermittler → KI-Dienst | Auswertung als Kaufangebot statt als eigenes Teil |
+ | Rückfrage des Nutzers zum Ergebnis (`user_question`, höchstens 280 Zeichen) | nur wenn eingetippt | Vermittler → KI-Dienst | neue Auswertung derselben Fotos |
+ | Suchbegriff aus belegten Angaben des Teils (Art, Marke und Modell nur mit Beleg), ohne Preise | nur bei Tipp auf „Verkaufte Artikel ansehen“ | eBay, als Webseite im Browser der App | Vergleich mit echten Verkäufen |
+ | Zeitpunkt „Inserat fertig“ (`listingReadyAt`) | beim ersten Kopieren | niemand, bleibt auf dem iPhone | Messung für den Pilot-Test |
+ | Gemeinsamer App-Schlüssel, App-Kennung und eine zufällige Gerätekennung (`X-Device-Id`, Kern `DeviceID`) | mit jeder Auswertung | Vermittler | Zugang, Wahl des Rezepts, Missbrauchsgrenze. Laut Kern-Strang: zufällig, ohne Personenbezug, vom Vermittler nicht gespeichert; nur Schlüssel der Cloudflare-Begrenzung (Zähler ca. 1 Minute) |
+ 
++Zweites Rezept `resale_multi`: Der Vermittler behandelt die Kennung wie eine eigene App. Pausieren (`DISABLED_APPS`), Modellwahl (`MODELS`) und Herkunftsangabe laufen unter „resale_multi“; das Gerätelimit teilen sich beide Rezepte. Eine Freischaltung ist nicht nötig, der Vermittler muss nur einmal neu veröffentlicht werden. Geprüft durch `DataSheetTests.testMultiScanSendsOnlyOnePhotoAndNoContext`.
++
+ Nicht übertragen: Name, Konto, gespeicherte Teile/Inserate/Karten, Verkaufspreise, Kaufpreise, Standort.
+ 
+ 
+diff --git a/Apps/Wiederwert/Resources/DemoMulti.json b/Apps/Wiederwert/Resources/DemoMulti.json
+new file mode 100644
+index 00000000..8b39aca0
+--- /dev/null
++++ b/Apps/Wiederwert/Resources/DemoMulti.json
+@@ -0,0 +1,7 @@
++{"items": [
++  {"title": "Grüner Wollpullover mit Zopfmuster", "category": "Strickpullover", "color": "Grün", "brand": "", "brand_evidence": "", "item_group": "knitwear", "price_class": "no_name", "condition_grade": "very_good", "confidence": "medium", "box": {"x": 0, "y": 0, "w": 0, "h": 0}, "price": {"low": 7, "typical": 12, "high": 18, "currency": "EUR"}, "price_source": "table"},
++  {"title": "Braune Lederschuhe", "category": "Halbschuhe", "color": "Braun", "brand": "", "brand_evidence": "", "item_group": "sneakers_shoes", "price_class": "no_name", "condition_grade": "good", "confidence": "medium", "box": {"x": 0, "y": 0, "w": 0, "h": 0}, "price": {"low": 14, "typical": 24, "high": 35, "currency": "EUR"}, "price_source": "table"},
++  {"title": "Schwarze Sneaker", "category": "Sneaker", "color": "Schwarz", "brand": "", "brand_evidence": "", "item_group": "sneakers_shoes", "price_class": "no_name", "condition_grade": "fair", "confidence": "medium", "box": {"x": 0, "y": 0, "w": 0, "h": 0}, "price": {"low": 11, "typical": 18, "high": 27, "currency": "EUR"}, "price_source": "table"},
++  {"title": "Schwarze Lederstiefel", "category": "Stiefel", "color": "Schwarz", "brand": "", "brand_evidence": "", "item_group": "boots", "price_class": "no_name", "condition_grade": "good", "confidence": "low", "box": {"x": 0, "y": 0, "w": 0, "h": 0}, "price": {"low": 7, "typical": 12, "high": 18, "currency": "EUR"}, "price_source": "table"},
++  {"title": "Dunkles Sakko mit Nadelstreifen", "category": "Sakko", "color": "Dunkelgrau", "brand": "", "brand_evidence": "", "item_group": "blazer_suit", "price_class": "no_name", "condition_grade": "good", "confidence": "low", "box": {"x": 0, "y": 0, "w": 0, "h": 0}, "price": {"low": 5, "typical": 8, "high": 12, "currency": "EUR"}, "price_source": "table"}
++], "more_items": false, "note": ""}
+diff --git a/Apps/Wiederwert/Resources/de.lproj/Localizable.strings b/Apps/Wiederwert/Resources/de.lproj/Localizable.strings
+index cd94fc6a..f2ec9552 100644
+--- a/Apps/Wiederwert/Resources/de.lproj/Localizable.strings
++++ b/Apps/Wiederwert/Resources/de.lproj/Localizable.strings
+@@ -410,3 +410,37 @@
+ "check.proceeds.afterConfirm" = "Was dir nach Gebühren bleibt, siehst du nach dem Bestätigen.";
+ "stack.total.open" = "Teile mit offenem Preis zählen nicht mit: %d";
+ "check.price.confirmAmount" = "%@ bestätigen";
++
++/* Agent D: Mehrere Teile */
++"multi.entry.title" = "Mehrere Teile auf einem Foto";
++"multi.entry.sub" = "Haufen, Regal oder Kleiderstange: Wir listen die Teile auf.";
++"multi.scan.title" = "Mehrere Teile fotografieren";
++"multi.scan.tip.1" = "Leg die Teile nebeneinander, möglichst ohne Überlappen";
++"multi.scan.tip.2" = "Höchstens 12 Teile pro Foto";
++"multi.scan.tip.3" = "Tageslicht und ein ruhiger Hintergrund helfen";
++"multi.scan.step.1" = "Suche die einzelnen Teile …";
++"multi.scan.step.2" = "Erkenne Art und Farbe …";
++"multi.scan.step.3" = "Schlage die Tabelle nach …";
++"multi.title" = "Mehrere Teile";
++"multi.found.one" = "1 Teil erkannt";
++"multi.found.many" = "%d Teile erkannt";
++"multi.found.sub" = "Wähle aus, was du verkaufen willst. Alles hier ist eine erste Einschätzung.";
++"multi.select.all" = "Alle";
++"multi.select.none" = "Keine";
++"multi.row.price" = "%@ · grobe Orientierung aus der Tabelle";
++"multi.row.noPrice" = "Wert offen";
++"multi.confidence.medium" = "Art erkannt, noch nicht geprüft";
++"multi.confidence.low" = "Unsicher: bitte genau prüfen";
++"multi.more" = "Auf dem Foto liegen noch mehr Teile. Wir zeigen höchstens %d. Mach für den Rest ein weiteres Foto.";
++"multi.hint.title" = "Danach jedes Teil einzeln";
++"multi.hint.body" = "Die Teile landen im Stapel unter „Angaben prüfen“. Für ein gutes Inserat fotografiere jedes Teil später einzeln.";
++"multi.source" = "Die Spannen stammen aus einer festen Tabelle nach Art und grobem Zustand (Mediane verkaufter eBay-Artikel vom 29.11.2026), nicht aus einer Messung am Foto. Im Test mit Einzelfotos lag nur etwa jedes dritte Teil in seiner Spanne; aus einem Sammelfoto ist es eher ungenauer.";
++"multi.add.none" = "Teile auswählen";
++"multi.add.one" = "1 Teil in den Stapel";
++"multi.add.many" = "%d Teile in den Stapel";
++"multi.retake" = "Neues Foto";
++"multi.none.title" = "Keine einzelnen Teile erkannt";
++"multi.none.body" = "Leg die Teile nebeneinander, mit etwas Abstand, und fotografiere von oben.";
++"multi.item.note" = "Aus einem Foto mit mehreren Teilen erkannt, noch nicht einzeln geprüft.";
++"multi.item.condition" = "Zustand nur grob eingeschätzt. Bitte am Teil prüfen.";
++"multi.item.tip" = "Fotografiere das Teil einzeln und mit Etikett, dann stehen Marke und Größe sicher im Inserat.";
+diff --git a/Apps/Wiederwert/Resources/en.lproj/Localizable.strings b/Apps/Wiederwert/Resources/en.lproj/Localizable.strings
+index a9616e1b..a18698ca 100644
+--- a/Apps/Wiederwert/Resources/en.lproj/Localizable.strings
++++ b/Apps/Wiederwert/Resources/en.lproj/Localizable.strings
+@@ -410,3 +410,37 @@
+ "check.proceeds.afterConfirm" = "You see what you keep after fees once you confirm the price.";
+ "stack.total.open" = "Items with an open price are not counted: %d";
+ "check.price.confirmAmount" = "Confirm %@";
++
++/* Agent D: Mehrere Teile */
++"multi.entry.title" = "Several items in one photo";
++"multi.entry.sub" = "A pile, shelf or clothes rail: we list the items.";
++"multi.scan.title" = "Photograph several items";
++"multi.scan.tip.1" = "Lay the items side by side, without overlap if possible";
++"multi.scan.tip.2" = "At most 12 items per photo";
++"multi.scan.tip.3" = "Daylight and a calm background help";
++"multi.scan.step.1" = "Finding the separate items …";
++"multi.scan.step.2" = "Recognising type and colour …";
++"multi.scan.step.3" = "Looking up the table …";
++"multi.title" = "Several items";
++"multi.found.one" = "1 item found";
++"multi.found.many" = "%d items found";
++"multi.found.sub" = "Choose what you want to sell. Everything here is a first impression.";
++"multi.select.all" = "All";
++"multi.select.none" = "None";
++"multi.row.price" = "%@ · rough guide from the table";
++"multi.row.noPrice" = "Value open";
++"multi.confidence.medium" = "Type recognised, not yet checked";
++"multi.confidence.low" = "Unsure: please check closely";
++"multi.more" = "There are more items in the photo. We show at most %d. Take another photo for the rest.";
++"multi.hint.title" = "Then each item on its own";
++"multi.hint.body" = "The items go to your stack under “Check details”. For a good listing, photograph each item on its own later.";
++"multi.source" = "The ranges come from a fixed table by type and rough condition (medians of sold eBay items from 29 Nov 2026), not from measuring the photo. In our test with single photos only about one in three items fell within its range; from a group photo it is likely less exact.";
++"multi.add.none" = "Select items";
++"multi.add.one" = "Add 1 item to stack";
++"multi.add.many" = "Add %d items to stack";
++"multi.retake" = "New photo";
++"multi.none.title" = "No separate items found";
++"multi.none.body" = "Lay the items side by side with some space between them and photograph from above.";
++"multi.item.note" = "Recognised in a photo with several items, not yet checked on its own.";
++"multi.item.condition" = "Condition only roughly judged. Please check the item itself.";
++"multi.item.tip" = "Photograph the item on its own with its label, then brand and size are certain in the listing.";
+diff --git a/Apps/Wiederwert/SOLL.md b/Apps/Wiederwert/SOLL.md
+index 55ac4b23..ff4f656b 100644
+--- a/Apps/Wiederwert/SOLL.md
++++ b/Apps/Wiederwert/SOLL.md
+@@ -427,7 +427,7 @@ Grundlage: `docs/branche/funktionen/Wiederwert.md` und `Verkaufsklar.md` (Store-
+ | Wert mit Belegen und Sicherheitsstufe (Bidstitch) | teilweise (Spanne, Sicherheit mit Grund, „weil“-Zeile; keine echten Vergleichsverkäufe) |
+ | Sammlung mit Gesamtwert (Bidstitch) | gebaut (Zeile „Wert im Stapel“ im Kopf des Stapels, Summe der Inseratspreise offener Teile) |
+ | Ergebnis als Karte teilen (Bidstitch) | gebaut (eigene Karte mit Foto, Name und geschätzter Spanne) |
+-| Viele Teile aus einem Foto (Flippr) | offen (Stapel nacheinander gebaut) |
++| Viele Teile aus einem Foto (Flippr) | gebaut, kommt mit dem ersten Update nach der Einreichung: Rezept `resale_multi`, Liste zum Abhaken (bis 12 Teile, Spanne aus der Tabelle mit „etwa“), gewählte Teile landen unter „Angaben prüfen“. Noch nicht an echten Fotos gemessen |
+ | Treffer bestätigen oder ändern, neu rechnen (Flippr) | gebaut |
+ | Export als Tabelle (Flippr) | gebaut |
+ | Menü mit Plus in der Mitte (Vendly) | gebaut seit 28.11. spät: Menüleiste `dock` (Stapel, Prüfen, Mittelknopf, Einnahmen, Profil), kein schwebender Knopf mehr |
+diff --git a/Apps/Wiederwert/Sources/MultiItems.swift b/Apps/Wiederwert/Sources/MultiItems.swift
+new file mode 100644
+index 00000000..726f11ea
+--- /dev/null
++++ b/Apps/Wiederwert/Sources/MultiItems.swift
+@@ -0,0 +1,230 @@
++import Foundation
++import UIKit
++import PhotoCore
++
++// „Viele Teile aus einem Foto“: Der Nutzer fotografiert einen Haufen, ein Regal oder eine Kleiderstange. Die Auswertung
++// zählt nur auf, was zu sehen ist; die Spanne kommt aus der festen Tabelle im Vermittler (Rezept `resale_multi`).
++// Jedes gewählte Teil landet im Stapel unter „Angaben prüfen“ und gilt bis dahin als unsicher (Messlatte Nr. 37/38).
++
++/// Antwort des Rezepts `resale_multi` (Format im Proxy unter recipes/resale_multi.ts).
++struct MultiResaleAnalysis: Codable, Equatable {
++    var items: [MultiItem]
++    /// Auf dem Foto liegen mehr Teile, als gezeigt werden.
++    var moreItems: Bool? = nil
++    var note: String? = nil
++
++    enum CodingKeys: String, CodingKey {
++        case items, moreItems = "more_items", note
++    }
++}
++
++extension MultiResaleAnalysis {
++    /// Liest die Antwort des Rezepts. Im Beispiel-Modus (Vermittler nicht eingerichtet) liefert der Kern das Beispiel
++    /// eines einzelnen Teils: Dann wird daraus eine Liste mit diesem einen Teil, statt mit einem Fehler zu enden.
++    init(from decoder: Decoder) throws {
++        let container = try decoder.container(keyedBy: CodingKeys.self)
++        if container.contains(.items) {
++            items = try container.decode([MultiItem].self, forKey: .items)
++            moreItems = try container.decodeIfPresent(Bool.self, forKey: .moreItems)
++            note = try container.decodeIfPresent(String.self, forKey: .note)
++        } else {
++            let single = try ResaleAnalysis(from: decoder)
++            items = single.isUsable ? [MultiItem(single)] : []
++            moreItems = nil
++            note = single.note
++        }
++    }
++}
++
++/// Ein erkanntes Teil auf dem Sammelfoto.
++struct MultiItem: Codable, Equatable {
++    var title: String
++    var category: String
++    var color: String
++    /// Nur gefüllt, wenn die Marke am Teil lesbar war (Fundstelle in `brandEvidence`).
++    var brand: String
++    var brandEvidence: String? = nil
++    var itemGroup: String? = nil
++    var conditionGrade: String? = nil
++    /// "low" oder "medium"; aus einem Sammelfoto gilt nichts als recht sicher.
++    var confidence: String? = nil
++    var box: MultiBox? = nil
++    /// Spanne aus der festen Tabelle; fehlt oder ist null, wenn es für das Teil keine Tabelle gibt.
++    var price: PriceEstimate? = nil
++    var priceSource: String? = nil
++
++    enum CodingKeys: String, CodingKey {
++        case title, category, color, brand, brandEvidence = "brand_evidence", itemGroup = "item_group"
++        case conditionGrade = "condition_grade", confidence, box, price, priceSource = "price_source"
++    }
++}
++
++extension MultiItem {
++    /// Ein einzeln ausgewertetes Teil als Listeneintrag (nur für den Beispiel-Modus).
++    init(_ single: ResaleAnalysis) {
++        self.init(
++            title: single.item.title, category: single.item.category, color: single.item.color, brand: "",
++            conditionGrade: single.condition.grade, confidence: "low", price: single.price, priceSource: single.priceSource
++        )
++    }
++}
++
++/// Lage eines Teils im Foto als Anteile der Breite und Höhe (0…1), Ursprung oben links.
++struct MultiBox: Codable, Equatable {
++    var x: Double
++    var y: Double
++    var w: Double
++    var h: Double
++}
++
++/// Rechenlogik für die Sammel-Erfassung (ohne Oberfläche, damit sie sich testen lässt).
++enum MultiSelling {
++    /// Kennung des Rezepts im Vermittler.
++    static let recipeID = "resale_multi"
++    /// Höchstens so viele Teile je Foto (gleiche Grenze wie im Rezept).
++    static let maxItems = 12
++
++    /// Die Teile, die gezeigt werden: mit Namen, höchstens zwölf.
++    static func visibleItems(_ analysis: MultiResaleAnalysis) -> [MultiItem] {
++        Array(analysis.items.filter { !displayTitle($0).isEmpty }.prefix(maxItems))
++    }
++
++    /// Es gibt mehr Teile, als gezeigt werden.
++    static func hasMore(_ analysis: MultiResaleAnalysis) -> Bool {
++        analysis.moreItems == true || analysis.items.filter { !displayTitle($0).isEmpty }.count > maxItems
++    }
++
++    static func displayTitle(_ item: MultiItem) -> String {
++        let title = clean(item.title)
++        return title.isEmpty ? clean(item.category) : title
++    }
++
++    /// Zeile unter dem Namen: Art und Farbe, ohne Doppelungen und ohne Leeres.
++    static func detailLine(_ item: MultiItem) -> String {
++        let title = displayTitle(item).lowercased()
++        var parts: [String] = []
++        for value in [item.category, item.color].map(clean) where !value.isEmpty {
++            if value.lowercased() == title || parts.contains(where: { $0.lowercased() == value.lowercased() }) { continue }
++            parts.append(value)
++        }
++        return parts.joined(separator: " · ")
++    }
++
++    /// Sicherheit in Worten. Aus einem Sammelfoto nie „recht sicher“, egal was die Antwort sagt.
++    static func confidence(of item: MultiItem) -> Confidence {
++        Confidence(item.confidence) == .low ? .low : .medium
++    }
++
++    /// Grobe Spanne „etwa 7–18 €“ aus der Tabelle; `nil`, wenn es keine gibt (dann steht „Wert offen“ da, keine Zahl).
++    static func rangeText(of item: MultiItem) -> String? {
++        guard let estimate = item.price?.normalized, estimate.high > 0 else { return nil }
++        return T("result.orientation.range", EstimateRange.text(low: estimate.low, high: estimate.high) { Money.format($0, currency: estimate.currency) })
++    }
++
++    /// Marke nur mit Fundstelle im Foto.
++    static func backedBrand(_ item: MultiItem) -> String {
++        clean(item.brandEvidence ?? "").isEmpty ? "" : clean(item.brand)
++    }
++
++    /// Macht aus einem Listeneintrag die Auswertung eines Teils, wie sie der Stapel kennt. Alles daran ist offen:
++    /// keine Fundstellen, Marke unsicher, Hinweis „noch nicht einzeln geprüft“. Der Preis bleibt die Spanne der Tabelle,
++    /// es wird kein Inseratspreis gesetzt.
++    static func analysis(from item: MultiItem, bestMarket: String = "vinted") -> ResaleAnalysis {
++        let title = displayTitle(item)
++        let category = clean(item.category).isEmpty ? title : clean(item.category)
++        let grade = ["new_with_tags", "very_good", "good", "fair", "poor"].contains(item.conditionGrade ?? "") ? (item.conditionGrade ?? "good") : "good"
++        let estimate = item.price?.normalized ?? PriceEstimate(low: 0, typical: 0, high: 0)
++        var analysis = ResaleAnalysis(
++            isFashionItem: true,
++            item: ItemFacts(title: title, brand: backedBrand(item), category: category, size: "", color: clean(item.color), material: "", audience: "unknown"),
++            brandConfidence: "low",
++            condition: Condition(grade: grade, flaws: [], summary: T("multi.item.condition")),
++            price: estimate,
++            markets: [],
++            bestMarket: bestMarket,
++            listing: ListingText(title: title, description: "", hashtags: []),
++            tips: [T("multi.item.tip")],
++            searchQuery: title,
++            note: T("multi.item.note")
++        )
++        analysis.materialBasis = "unknown"
++        // Leere Fundstellen: Die Angaben-Prüfung zeigt „nicht erkennbar“ und behandelt die Marke als unsicher.
++        analysis.evidence = FactEvidence(kind: "", brand: "", size: "", material: "", model: "")
++        analysis.priceSource = estimate.high > 0 ? (item.priceSource ?? "table") : "unclear"
++        return analysis
++    }
++
++    /// Bevorzugter Marktplatz aus dem Fragebogen, sonst Vinted.
++    static func preferredMarket(_ answers: OnboardingAnswers) -> String {
++        answers.list("markets").first { $0 != "none" && ListingPlatform(rawValue: $0) != nil } ?? "vinted"
++    }
++
++    /// Ausschnitt eines Teils in Bildpunkten, mit etwas Rand. `nil` = das ganze Foto nehmen
++    /// (keine Lage, unbrauchbare Lage, winziger Ausschnitt oder fast das ganze Foto).
++    static func cropRect(_ box: MultiBox?, in size: CGSize) -> CGRect? {
++        guard let box, size.width > 0, size.height > 0,
++              [box.x, box.y, box.w, box.h].allSatisfy({ $0.isFinite }),
++              box.w >= 0.02, box.h >= 0.02, box.x >= 0, box.y >= 0, box.x < 1, box.y < 1 else { return nil }
++        let margin = 0.06
++        let left = max(box.x - margin, 0), top = max(box.y - margin, 0)
++        let right = min(box.x + box.w + margin, 1), bottom = min(box.y + box.h + margin, 1)
++        let width = right - left, height = bottom - top
++        guard width > 0, height > 0, width * height < 0.85 else { return nil }
++        let fullWidth = Double(size.width), fullHeight = Double(size.height)
++        // Auf ganze Bildpunkte runden (nicht aufweiten), damit dieselbe Lage immer denselben Ausschnitt gibt.
++        let x0 = (left * fullWidth).rounded(), y0 = (top * fullHeight).rounded()
++        let x1 = (right * fullWidth).rounded(), y1 = (bottom * fullHeight).rounded()
++        let rect = CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0).intersection(CGRect(origin: .zero, size: size))
++        guard !rect.isNull, rect.width >= 40, rect.height >= 40 else { return nil }
++        return rect
++    }
++
++    /// Foto so vorbereiten, dass Bildpunkte und Maße übereinstimmen (aufrecht, Maßstab 1).
++    static func prepared(_ image: UIImage) -> UIImage {
++        ImagePrep.resized(image, maxSide: 2048)
++    }
++
++    /// Ausschnitt eines Teils aus dem vorbereiteten Foto; ohne brauchbare Lage das ganze Foto.
++    static func crop(_ prepared: UIImage, to box: MultiBox?) -> UIImage {
++        guard let rect = cropRect(box, in: prepared.size), let cut = prepared.cgImage?.cropping(to: rect) else { return prepared }
++        return UIImage(cgImage: cut)
++    }
++
++    /// Die gewählten Teile als Stapel-Einträge, in der Reihenfolge der Liste (das erste Teil steht im Stapel oben).
++    /// `photos` liefert das Vorschaubild je Teil (Ausschnitt oder Gesamtfoto).
++    static func closetItems(from analysis: MultiResaleAnalysis, selected: Set<Int>, strategy: PriceStrategy, bestMarket: String = "vinted",
++                            now: Date = .now, photos: (Int, MultiItem) -> Data?) -> [ClosetItem] {
++        let visible = visibleItems(analysis)
++        let chosen = visible.indices.filter { selected.contains($0) }
++        return chosen.enumerated().map { position, index in
++            let item = ClosetItem(analysis: Self.analysis(from: visible[index], bestMarket: bestMarket), photo: photos(index, visible[index]), strategy: strategy)
++            item.createdAt = now.addingTimeInterval(-Double(position) * 0.01)
++            return item
++        }
++    }
++
++    /// Beispiel-Antwort für Belegbilder und den Beispiel-Modus (Resources/DemoMulti.json), ohne KI.
++    static func demo() -> MultiResaleAnalysis? {
++        guard let url = Bundle.main.url(forResource: "DemoMulti", withExtension: "json"), let data = try? Data(contentsOf: url) else { return nil }
++        return try? JSONDecoder().decode(MultiResaleAnalysis.self, from: data)
++    }
++
++    private static func clean(_ value: String) -> String {
++        value.trimmingCharacters(in: .whitespacesAndNewlines)
++    }
++}
++
++extension AppRecipe {
++    /// Kamera-Ablauf für das Sammelfoto: ein Foto, kein Zusatztext, keine Angaben aus dem Fragebogen (Datenblatt).
++    static func multiScanConfig() -> ScanFlowConfig {
++        ScanFlowConfig(
++            title: T("multi.scan.title"),
++            tips: [T("multi.scan.tip.1"), T("multi.scan.tip.2"), T("multi.scan.tip.3")],
++            analyzingSteps: [T("multi.scan.step.1"), T("multi.scan.step.2"), T("multi.scan.step.3")],
++            recipeID: MultiSelling.recipeID,
++            // Viele kleine Teile auf einem Foto: schärfer hochladen, damit sie sich unterscheiden lassen.
++            sendsFineDetail: true,
++            autoAnalyzeAfterFirstShot: true
++        )
++    }
++}
+diff --git a/Apps/Wiederwert/Sources/Views/MultiResultView.swift b/Apps/Wiederwert/Sources/Views/MultiResultView.swift
+new file mode 100644
+index 00000000..784614a7
+--- /dev/null
++++ b/Apps/Wiederwert/Sources/Views/MultiResultView.swift
+@@ -0,0 +1,293 @@
++import SwiftUI
++import SwiftData
++import PhotoCore
++
++/// Ergebnis von „Mehrere Teile auf einem Foto“: Liste der erkannten Teile zum Abhaken. Die gewählten Teile landen im
++/// Stapel unter „Angaben prüfen“. Nichts hier gilt als sicher: Sicherheit in Worten, Preis nur als Spanne mit „etwa“
++/// und Herkunft (Messlatte Nr. 37/38).
++struct MultiResultView: View {
++    @Environment(\.theme) private var theme
++    @Environment(\.modelContext) private var context
++    @Environment(BadgeStore.self) private var badges
++    @AppStorage(Selling.showPriceKey) private var showPrice = true
++
++    let image: UIImage
++    let analysis: MultiResaleAnalysis
++    let isDemo: Bool
++    /// Nur für das Beispiel: ein eigenes Vorschaubild je Teil statt eines Ausschnitts aus dem Foto.
++    var demoPhotos: [UIImage] = []
++    let onRetake: () -> Void
++    /// Schließen; `true`, wenn Teile in den Stapel gelegt wurden.
++    let onDone: (Bool) -> Void
++
++    @State private var selected: Set<Int> = []
++    @State private var thumbs: [Int: UIImage] = [:]
++    @State private var didSetUp = false
++
++    private var items: [MultiItem] { MultiSelling.visibleItems(analysis) }
++    private var allSelected: Bool { selected.count == items.count }
++
++    var body: some View {
++        NavigationStack {
++            ScrollView {
++                VStack(alignment: .leading, spacing: 18) {
++                    header
++                    VStack(spacing: 10) {
++                        ForEach(Array(items.enumerated()), id: \.offset) { index, item in
++                            row(index, item)
++                        }
++                    }
++                    if MultiSelling.hasMore(analysis) {
++                        Text(T("multi.more", MultiSelling.maxItems))
++                            .font(theme.font(.footnote)).foregroundStyle(.secondary)
++                            .fixedSize(horizontal: false, vertical: true)
++                    }
++                    Card(padding: 16) {
++                        VStack(alignment: .leading, spacing: 8) {
++                            Label(T("multi.hint.title"), systemImage: "camera")
++                                .font(theme.font(.subheadline, weight: .semibold))
++                            Text(T("multi.hint.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
++                                .fixedSize(horizontal: false, vertical: true)
++                        }
++                    }
++                    if showPrice {
++                        Text(T("multi.source")).font(theme.font(.caption)).foregroundStyle(.secondary)
++                            .fixedSize(horizontal: false, vertical: true)
++                    }
++                    if let note = analysis.note?.trimmingCharacters(in: .whitespacesAndNewlines), !note.isEmpty {
++                        Text(note).font(theme.font(.caption)).foregroundStyle(.secondary)
++                            .fixedSize(horizontal: false, vertical: true)
++                    }
++                    if isDemo { DemoPill() }
++                }
++                .padding(.horizontal, 20)
++                .padding(.bottom, 24)
++            }
++            .screenBackground()
++            .navigationTitle(T("multi.title"))
++            .navigationBarTitleDisplayMode(.inline)
++            .toolbar {
++                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { onDone(false) } }
++                ToolbarItem(placement: .primaryAction) {
++                    Button(allSelected ? T("multi.select.none") : T("multi.select.all")) {
++                        Haptics.tick()
++                        selected = allSelected ? [] : Set(items.indices)
++                    }
++                }
++            }
++            .safeAreaInset(edge: .bottom) {
++                VStack(spacing: 8) {
++                    Button(action: add) {
++                        Label(addTitle, systemImage: "square.stack.3d.up.fill").lineLimit(1).minimumScaleFactor(0.8)
++                    }
++                    .buttonStyle(.primary)
++                    .disabled(selected.isEmpty)
++                    Button(T("multi.retake"), action: onRetake)
++                        .lineLimit(1).minimumScaleFactor(0.8)
++                        .font(theme.font(.subheadline, weight: .semibold))
++                        .tint(theme.accent)
++                }
++                .padding(.horizontal, 20)
++                .padding(.vertical, 10)
++                .background(.bar)
++            }
++        }
++        .onAppear(perform: setUp)
++    }
++
++    private var addTitle: String {
++        switch selected.count {
++        case 0: return T("multi.add.none")
++        case 1: return T("multi.add.one")
++        default: return T("multi.add.many", selected.count)
++        }
++    }
++
++    private var header: some View {
++        HStack(alignment: .top, spacing: 16) {
++            if demoPhotos.isEmpty {
++                Image(uiImage: image).resizable().scaledToFill()
++                    .frame(width: 88, height: 112)
++                    .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
++                    .accessibilityHidden(true)
++            }
++            VStack(alignment: .leading, spacing: 6) {
++                Text(items.count == 1 ? T("multi.found.one") : T("multi.found.many", items.count))
++                    .font(theme.heading(.title3)).fixedSize(horizontal: false, vertical: true)
++                Text(T("multi.found.sub")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
++                    .fixedSize(horizontal: false, vertical: true)
++            }
++        }
++    }
++
++    private func row(_ index: Int, _ item: MultiItem) -> some View {
++        let isOn = selected.contains(index)
++        let confidence = MultiSelling.confidence(of: item)
++        let detail = MultiSelling.detailLine(item)
++        return Button {
++            Haptics.tick()
++            if isOn { selected.remove(index) } else { selected.insert(index) }
++        } label: {
++            HStack(spacing: 12) {
++                Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
++                    .font(.title3)
++                    .foregroundStyle(isOn ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.tertiary))
++                thumb(index)
++                VStack(alignment: .leading, spacing: 3) {
++                    Text(MultiSelling.displayTitle(item)).font(theme.font(.headline, weight: .semibold))
++                        .multilineTextAlignment(.leading).lineLimit(2)
++                    if !detail.isEmpty {
++                        Text(detail).font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
++                    }
++                    if showPrice {
++                        Text(MultiSelling.rangeText(of: item).map { T("multi.row.price", $0) } ?? T("multi.row.noPrice"))
++                            .font(theme.font(.caption)).foregroundStyle(.secondary)
++                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
++                    }
++                    Label(confidence == .low ? T("multi.confidence.low") : T("multi.confidence.medium"), systemImage: confidence.systemImage)
++                        .font(theme.font(.caption))
++                        .foregroundStyle(confidence == .low ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
++                }
++                Spacer(minLength: 0)
++            }
++            .padding(12)
++            .frame(maxWidth: .infinity, alignment: .leading)
++            .cardSurface(selected: isOn)
++        }
++        .buttonStyle(.plain)
++        .accessibilityElement(children: .combine)
++        .accessibilityAddTraits(isOn ? [.isSelected] : [])
++    }
++
++    private func thumb(_ index: Int) -> some View {
++        Group {
++            if let picture = thumbs[index] {
++                Image(uiImage: picture).resizable().scaledToFill()
++            } else {
++                ZStack {
++                    theme.accent.opacity(0.1)
++                    Image(systemName: "hanger").foregroundStyle(theme.accent)
++                }
++            }
++        }
++        .frame(width: 48, height: 60)
++        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
++        .accessibilityHidden(true)
++    }
++
++    /// Einmal beim Öffnen: alle Teile vorauswählen und je Teil den Ausschnitt aus dem Foto schneiden.
++    private func setUp() {
++        guard !didSetUp else { return }
++        didSetUp = true
++        selected = Set(items.indices)
++        let prepared = MultiSelling.prepared(image)
++        var pictures: [Int: UIImage] = [:]
++        for (index, item) in items.enumerated() {
++            pictures[index] = index < demoPhotos.count ? demoPhotos[index] : MultiSelling.crop(prepared, to: item.box)
++        }
++        thumbs = pictures
++    }
++
++    /// Legt die gewählten Teile in den Stapel. Sie stehen dort unter „Angaben prüfen“, ohne Inseratspreis.
++    private func add() {
++        guard !selected.isEmpty else { return }
++        Haptics.success()
++        let answers = OnboardingStore.load()
++        let fallback = MultiSelling.prepared(image)
++        let pictures = thumbs
++        let new = MultiSelling.closetItems(
++            from: analysis, selected: selected,
++            strategy: AppRecipe.defaultStrategy(answers: answers),
++            bestMarket: MultiSelling.preferredMarket(answers),
++            photos: { index, item in ImagePrep.thumbnailJPEG(pictures[index] ?? MultiSelling.crop(fallback, to: item.box)) }
++        )
++        for item in new { context.insert(item) }
++        try? context.save()
++        let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
++        Achievements.evaluate(items: all, badges: badges)
++        onDone(true)
++    }
++}
++
++/// Ruhiger Einstieg im Stapel: „Mehrere Teile auf einem Foto“.
++struct MultiEntryRow: View {
++    @Environment(\.theme) private var theme
++    let action: () -> Void
++
++    var body: some View {
++        Button(action: action) {
++            HStack(spacing: 12) {
++                Image(systemName: "square.grid.2x2")
++                    .font(.title3).foregroundStyle(theme.accent)
++                    .frame(width: 32)
++                VStack(alignment: .leading, spacing: 2) {
++                    Text(T("multi.entry.title")).font(theme.font(.subheadline, weight: .semibold))
++                    Text(T("multi.entry.sub")).font(theme.font(.caption)).foregroundStyle(.secondary)
++                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
++                }
++                Spacer(minLength: 4)
++                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
++            }
++            .padding(14)
++            .frame(maxWidth: .infinity, alignment: .leading)
++            .cardSurface()
++        }
++        .buttonStyle(.plain)
++        .accessibilityElement(children: .combine)
++    }
++}
++
++/// Kamera-Ablauf für das Sammelfoto. Zählt wie jede Auswertung (eine je Foto, nur wenn Teile erkannt wurden).
++private struct MultiScanCover: ViewModifier {
++    @Binding var isPresented: Bool
++    let onSaved: () -> Void
++
++    func body(content: Content) -> some View {
++        content.fullScreenCover(isPresented: $isPresented) {
++            ScanFlowView<MultiResaleAnalysis, MultiResultView>(
++                config: AppRecipe.multiScanConfig(),
++                countsAsScan: { !MultiSelling.visibleItems($0).isEmpty },
++                rejection: { output in
++                    guard MultiSelling.visibleItems(output).isEmpty else { return nil }
++                    let note = (output.note ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
++                    return ScanRejection(title: T("multi.none.title"), tip: note.isEmpty ? T("multi.none.body") : note)
++                },
++                onClose: { isPresented = false }
++            ) { scan in
++                // Beispiel-Modus und Belegbild (`-shotMulti YES`): feste Beispiel-Antwort aus Resources/DemoMulti.json, ohne KI.
++                let example = scan.isDemo || MultiShot.isRequested ? MultiSelling.demo() : nil
++                MultiResultView(
++                    image: scan.image,
++                    analysis: example ?? scan.output,
++                    isDemo: scan.isDemo,
++                    demoPhotos: example == nil ? [] : MultiShot.samplePhotos(),
++                    onRetake: scan.retake,
++                    onDone: { saved in
++                        if saved { onSaved() }
++                        scan.close()
++                    }
++                )
++            }
++        }
++    }
++}
++
++extension View {
++    /// Hängt den Ablauf „Mehrere Teile auf einem Foto“ an (eigene Kamera, eigenes Rezept, eigene Ergebnis-Ansicht).
++    func multiScan(isPresented: Binding<Bool>, onSaved: @escaping () -> Void) -> some View {
++        modifier(MultiScanCover(isPresented: isPresented, onSaved: onSaved))
++    }
++}
++
++/// Nur für automatische Bildschirmfotos (`-shotScan YES -shotMulti YES`) und den Beispiel-Modus.
++enum MultiShot {
++    static var isRequested: Bool { UserDefaults.standard.bool(forKey: "shotMulti") }
++
++    /// Freie Beispielfotos sample-1 … sample-5 (Resources/Samples/LIZENZEN.md), passend zu DemoMulti.json.
++    static func samplePhotos() -> [UIImage] {
++        (1...5).compactMap { number in
++            Bundle.main.url(forResource: "sample-\(number)", withExtension: "jpg")
++                .flatMap { try? Data(contentsOf: $0) }.flatMap(UIImage.init(data:))
++        }
++    }
++}
+diff --git a/Apps/Wiederwert/Sources/Views/RootView.swift b/Apps/Wiederwert/Sources/Views/RootView.swift
+index dbf923b4..d1cf85a8 100644
+--- a/Apps/Wiederwert/Sources/Views/RootView.swift
++++ b/Apps/Wiederwert/Sources/Views/RootView.swift
+@@ -9,12 +9,13 @@ struct RootView: View {
+     @State private var tab = "home"
+     @State private var showScan = false
+     @State private var showBargain = false
++    @State private var showMulti = false
+ 
+     var body: some View {
+         TabShell(
+             tabs: [
+                 ShellTab(id: "home", title: T("tab.stack"), systemImage: "square.stack.3d.up.fill") {
+-                    StackView(onScan: { showScan = true })
++                    StackView(onScan: { showScan = true }, onMulti: { showMulti = true })
+                 },
+                 ShellTab(id: "bargain", title: T("tab.bargain"), systemImage: "magnifyingglass") {
+                     BargainView(onCheck: { showBargain = true })
+@@ -73,12 +74,15 @@ struct RootView: View {
+                 )
+             }
+         }
+-        .reviewPrompt(core: core, isBusy: showScan || showBargain)
++        .multiScan(isPresented: $showMulti, onSaved: { tab = "home" })
++        .reviewPrompt(core: core, isBusy: showScan || showBargain || showMulti)
+         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
+             guard wants else { return }
+             core.wantsImmediateScan = false
+             // Bildschirmfoto der Angebots-Prüfung (`-shotBargain YES`).
+-            if UserDefaults.standard.bool(forKey: "shotBargain") { showBargain = true } else { showScan = true }
++            // Bildschirmfoto „Mehrere Teile auf einem Foto“ (`-shotMulti YES`).
++            if MultiShot.isRequested { showMulti = true }
++            else if UserDefaults.standard.bool(forKey: "shotBargain") { showBargain = true } else { showScan = true }
+         }
+     }
+ }
+diff --git a/Apps/Wiederwert/Sources/Views/StackView.swift b/Apps/Wiederwert/Sources/Views/StackView.swift
+index aeb7e25b..6be2d60a 100644
+--- a/Apps/Wiederwert/Sources/Views/StackView.swift
++++ b/Apps/Wiederwert/Sources/Views/StackView.swift
+@@ -10,6 +10,8 @@ struct StackView: View {
+     @Environment(CoreServices.self) private var core
+     @Query(sort: \ClosetItem.createdAt, order: .reverse) private var items: [ClosetItem]
+     let onScan: () -> Void
++    /// „Mehrere Teile auf einem Foto“ (Ablauf in MultiResultView.swift).
++    var onMulti: (() -> Void)? = nil
+     @State private var search = ""
+ 
+     private var filtered: [ClosetItem] {
+@@ -28,6 +30,7 @@ struct StackView: View {
+             ScrollView {
+                 VStack(alignment: .leading, spacing: 18) {
+                     hero
++                    if let onMulti { MultiEntryRow(action: onMulti) }
+                     if showPrice, let item = stale.first, let lower = Selling.staleSuggestion(of: item) {
+                         NavigationLink { StackItemView(item: item) } label: {
+                             Card(padding: 14) {
+diff --git a/Apps/Wiederwert/Tests/DataSheetTests.swift b/Apps/Wiederwert/Tests/DataSheetTests.swift
+index 9cbc3510..bd7fee0f 100644
+--- a/Apps/Wiederwert/Tests/DataSheetTests.swift
++++ b/Apps/Wiederwert/Tests/DataSheetTests.swift
+@@ -101,6 +101,22 @@ final class DataSheetTests: XCTestCase {
+         XCTAssertNil(sent["preferred_markets"], "ohne Angabe im Fragebogen nichts mitsenden")
+     }
+ 
++    /// „Mehrere Teile auf einem Foto“ (Rezept `resale_multi`): ein Foto, Sprache und Land, sonst nichts.
++    /// Keine Angaben aus dem Fragebogen, kein Text, nichts aus dem Stapel.
++    func testMultiScanSendsOnlyOnePhotoAndNoContext() async throws {
++        let config = AppRecipe.multiScanConfig()
++        XCTAssertEqual(config.recipeID, "resale_multi")
++        XCTAssertNil(config.descriptionPrompt, "kein Textfeld beim Sammelfoto")
++        XCTAssertTrue(config.extraShots.isEmpty, "genau ein Foto")
++        XCTAssertTrue(config.context().isEmpty, "keine Angaben aus dem Fragebogen")
++        _ = try? await client().analyze(MultiResaleAnalysis.self, imagesJPEG: [photo()], context: config.context(), recipeID: config.recipeID)
++        let sent = try checkRequest(expectImages: 1)
++        XCTAssertTrue(sent.isEmpty, "Zusammenhang bleibt leer: \(sent)")
++        let body = try XCTUnwrap(Recorder.requests.first?.body)
++        let json = try XCTUnwrap(try JSONSerialization.jsonObject(with: body) as? [String: Any])
++        XCTAssertEqual(json["app"] as? String, "resale_multi")
++    }
++
+     /// Fragebogen-Antworten außer Marktplätzen und Ziel (z. B. Alter) und gespeicherte Teile, Preise, Einnahmen
+     /// haben im Zusammenhang keinen Platz (Datenblatt: „Nicht übertragen“).
+     func testScanContextCarriesOnlyMarketsGoalAndMode() {
+diff --git a/Apps/Wiederwert/Tests/MultiItemsTests.swift b/Apps/Wiederwert/Tests/MultiItemsTests.swift
+new file mode 100644
+index 00000000..6ed251ff
+--- /dev/null
++++ b/Apps/Wiederwert/Tests/MultiItemsTests.swift
+@@ -0,0 +1,161 @@
++import XCTest
++import PhotoCore
++@testable import Wiederwert
++
++/// „Mehrere Teile auf einem Foto“: Umwandlung in Stapel-Einträge, Grenzen, leere Antwort (Messlatte Nr. 37/38).
++final class MultiItemsTests: XCTestCase {
++    private func item(_ title: String = "Blaue Jeans", brand: String = "", evidence: String? = nil, box: MultiBox? = nil,
++                      price: PriceEstimate? = PriceEstimate(low: 7, typical: 12, high: 18), confidence: String? = "medium") -> MultiItem {
++        MultiItem(title: title, category: "Jeans", color: "Blau", brand: brand, brandEvidence: evidence, itemGroup: "jeans_trousers",
++                  conditionGrade: "good", confidence: confidence, box: box, price: price, priceSource: "table")
++    }
++
++    private func decode(_ json: String) throws -> MultiResaleAnalysis {
++        try JSONDecoder().decode(MultiResaleAnalysis.self, from: Data(json.utf8))
++    }
++
++    func testDemoAnswerDecodesWithoutBrandsOrDemoPrefix() throws {
++        let demo = try XCTUnwrap(MultiSelling.demo())
++        XCTAssertEqual(demo.items.count, 5)
++        for entry in demo.items {
++            XCTAssertTrue(entry.brand.isEmpty, "Beispiel ohne Markennamen")
++            XCTAssertFalse(entry.title.hasPrefix("Demo"))
++            XCTAssertNotNil(MultiSelling.rangeText(of: entry))
++        }
++    }
++
++    func testAnswerOfTheRecipeDecodes() throws {
++        let analysis = try decode("""
++        {"items":[{"title":"Schwarze Sneaker","category":"Sneaker","color":"Schwarz","brand":"","brand_evidence":"","item_group":"sneakers_shoes",
++        "price_class":"no_name","condition_grade":"fair","confidence":"low","box":{"x":0.1,"y":0.2,"w":0.3,"h":0.4},
++        "price":{"low":11,"typical":18,"high":27,"currency":"EUR"},"price_source":"table"}],"more_items":true,"note":"Teile überlappen."}
++        """)
++        XCTAssertEqual(analysis.items.count, 1)
++        XCTAssertEqual(analysis.items[0].box, MultiBox(x: 0.1, y: 0.2, w: 0.3, h: 0.4))
++        XCTAssertEqual(analysis.items[0].price?.high, 27)
++        XCTAssertTrue(MultiSelling.hasMore(analysis))
++        XCTAssertEqual(analysis.note, "Teile überlappen.")
++    }
++
++    func testEmptyAnswerShowsNothingAndCannotBeSaved() throws {
++        let empty = try decode(#"{"items":[],"more_items":false,"note":""}"#)
++        XCTAssertTrue(MultiSelling.visibleItems(empty).isEmpty)
++        XCTAssertFalse(MultiSelling.hasMore(empty))
++        XCTAssertTrue(MultiSelling.closetItems(from: empty, selected: [0, 1], strategy: .fair, photos: { _, _ in nil }).isEmpty)
++        // Einträge ohne Namen werden nicht gezeigt.
++        let nameless = MultiResaleAnalysis(items: [MultiItem(title: " ", category: "", color: "Rot", brand: "")])
++        XCTAssertTrue(MultiSelling.visibleItems(nameless).isEmpty)
++    }
++
++    /// Im Beispiel-Modus liefert der Kern das Beispiel eines einzelnen Teils: Das darf nicht als Fehler enden.
++    func testSingleItemAnswerBecomesAListOfOne() throws {
++        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoItem", withExtension: "json"))
++        let analysis = try JSONDecoder().decode(MultiResaleAnalysis.self, from: Data(contentsOf: url))
++        XCTAssertEqual(analysis.items.count, 1)
++        XCTAssertTrue(analysis.items[0].brand.isEmpty, "Marke wird nicht ungeprüft übernommen")
++        XCTAssertEqual(MultiSelling.confidence(of: analysis.items[0]), .low)
++    }
++
++    func testAtMostTwelveItems() {
++        let many = MultiResaleAnalysis(items: (1...20).map { item("Teil \($0)") })
++        XCTAssertEqual(MultiSelling.visibleItems(many).count, MultiSelling.maxItems)
++        XCTAssertTrue(MultiSelling.hasMore(many))
++        let all = MultiSelling.closetItems(from: many, selected: Set(0..<20), strategy: .fair, photos: { _, _ in nil })
++        XCTAssertEqual(all.count, 12)
++        XCTAssertEqual(all.last?.title, "Teil 12")
++    }
++
++    func testOnlySelectedItemsAreAddedInListOrder() {
++        let analysis = MultiResaleAnalysis(items: [item("A"), item("B"), item("C"), item("D")])
++        var asked: [Int] = []
++        let now = Date(timeIntervalSince1970: 1_000_000)
++        let added = MultiSelling.closetItems(from: analysis, selected: [3, 1, 99], strategy: .quick, bestMarket: "ebay", now: now) { index, _ in
++            asked.append(index)
++            return Data([UInt8(index)])
++        }
++        XCTAssertEqual(added.map(\.title), ["B", "D"])
++        XCTAssertEqual(asked, [1, 3])
++        XCTAssertEqual(added.map(\.photo), [Data([1]), Data([3])])
++        XCTAssertGreaterThan(added[0].createdAt, added[1].createdAt, "das erste Teil der Liste steht im Stapel oben")
++        XCTAssertEqual(added[0].strategy, .quick)
++        XCTAssertEqual(added[0].marketplace, "ebay")
++    }
++
++    /// Nr. 37: Ein Teil aus dem Sammelfoto ist offen, bis der Verkäufer es geprüft hat. Kein Inseratspreis, Stand „Angaben prüfen“,
++    /// Sicherheit „unsicher“, Marke nie als sicher.
++    func testAddedItemStaysOpenEverywhere() throws {
++        let analysis = MultiResaleAnalysis(items: [item(brand: "Levi's", evidence: "Lederpatch am Bund")])
++        let added = try XCTUnwrap(MultiSelling.closetItems(from: analysis, selected: [0], strategy: .fair, photos: { _, _ in nil }).first)
++        XCTAssertEqual(Selling.stackStatus(of: added), .toCheck)
++        XCTAssertEqual(added.askingPrice, 0)
++        XCTAssertNil(Selling.stackPrice(of: added), "die Spanne der Tabelle zählt nicht als Preis")
++        XCTAssertNil(added.listingReadyAt)
++        let stored = try XCTUnwrap(added.analysis)
++        XCTAssertEqual(Selling.confidence(of: stored), .low)
++        XCTAssertFalse(stored.note.isEmpty)
++        XCTAssertEqual(stored.priceSource, "table")
++        XCTAssertTrue(stored.markets.isEmpty)
++        let facts = Selling.factsToConfirm(stored)
++        XCTAssertEqual(facts.first { $0.id == "brand" }?.isUnsure, true, "Marke aus dem Sammelfoto ist unsicher")
++        XCTAssertFalse(Selling.bulkConfirm(stored, alreadyConfirmed: []).contains("brand"))
++        // Im Inserat steht die Marke erst, wenn der Verkäufer sie einzeln bestätigt hat; ein Preis nie von allein.
++        let open = Selling.listing(stored, for: .vinted, price: nil)
++        XCTAssertFalse(open.text.contains("Levi's"))
++        XCTAssertFalse(open.text.contains("€"))
++        XCTAssertTrue(Selling.listing(stored, for: .vinted, price: nil, confirmed: ["brand"]).text.contains("Levi's"))
++    }
++
++    func testBrandWithoutEvidenceIsDropped() {
++        XCTAssertEqual(MultiSelling.backedBrand(item(brand: "Levi's", evidence: "")), "")
++        XCTAssertEqual(MultiSelling.backedBrand(item(brand: "Levi's", evidence: nil)), "")
++        XCTAssertEqual(MultiSelling.analysis(from: item(brand: "Levi's")).item.brand, "")
++        XCTAssertEqual(MultiSelling.backedBrand(item(brand: "Levi's", evidence: "Patch")), "Levi's")
++    }
++
++    /// Nr. 38: Preis nur als Spanne mit „etwa“; ohne Tabelle keine Zahl. Sicherheit nie „recht sicher“.
++    func testPriceIsARangeWithAboutOrNothing() {
++        let text = MultiSelling.rangeText(of: item())
++        XCTAssertEqual(text, T("result.orientation.range", EstimateRange.text(low: 7, high: 18) { Money.format($0, currency: "EUR") }))
++        XCTAssertNil(MultiSelling.rangeText(of: item(price: nil)))
++        XCTAssertNil(MultiSelling.rangeText(of: item(price: PriceEstimate(low: 0, typical: 0, high: 0))))
++        let open = MultiSelling.analysis(from: item(price: nil))
++        XCTAssertEqual(open.priceSource, "unclear")
++        XCTAssertNil(Selling.orientationRangeText(open))
++        XCTAssertEqual(MultiSelling.confidence(of: item(confidence: "high")), .medium)
++        XCTAssertEqual(MultiSelling.confidence(of: item(confidence: nil)), .low)
++    }
++
++    func testDetailLineHasNoDuplicates() {
++        XCTAssertEqual(MultiSelling.detailLine(item()), "Jeans · Blau")
++        XCTAssertEqual(MultiSelling.detailLine(MultiItem(title: "Jeans", category: "Jeans", color: "", brand: "")), "")
++    }
++
++    func testCropRect() throws {
++        let size = CGSize(width: 1000, height: 2000)
++        let rect = try XCTUnwrap(MultiSelling.cropRect(MultiBox(x: 0.2, y: 0.2, w: 0.3, h: 0.3), in: size))
++        XCTAssertEqual(rect, CGRect(x: 140, y: 280, width: 420, height: 840))
++        // Am Rand wird abgeschnitten, nie über das Foto hinaus.
++        let edge = try XCTUnwrap(MultiSelling.cropRect(MultiBox(x: 0.8, y: 0, w: 0.5, h: 0.2), in: size))
++        XCTAssertTrue(CGRect(origin: .zero, size: size).contains(edge))
++        // Keine, unbrauchbare, winzige oder fast bildfüllende Lage: das ganze Foto.
++        XCTAssertNil(MultiSelling.cropRect(nil, in: size))
++        XCTAssertNil(MultiSelling.cropRect(MultiBox(x: 0, y: 0, w: 0, h: 0), in: size))
++        XCTAssertNil(MultiSelling.cropRect(MultiBox(x: .nan, y: 0, w: 0.5, h: 0.5), in: size))
++        XCTAssertNil(MultiSelling.cropRect(MultiBox(x: -0.2, y: 0, w: 0.5, h: 0.5), in: size))
++        XCTAssertNil(MultiSelling.cropRect(MultiBox(x: 0, y: 0, w: 1, h: 0.95), in: size))
++        XCTAssertNil(MultiSelling.cropRect(MultiBox(x: 0.5, y: 0.5, w: 0.3, h: 0.3), in: CGSize(width: 60, height: 60)))
++    }
++
++    func testCropKeepsWholePhotoWithoutBox() {
++        let photo = MultiSelling.prepared(ImagePrep.placeholder(color: .gray, size: CGSize(width: 400, height: 600)))
++        XCTAssertEqual(MultiSelling.crop(photo, to: nil).size, photo.size)
++        let cut = MultiSelling.crop(photo, to: MultiBox(x: 0.25, y: 0.25, w: 0.5, h: 0.5))
++        XCTAssertEqual(cut.size, CGSize(width: 248, height: 372))
++    }
++
++    func testPreferredMarket() {
++        XCTAssertEqual(MultiSelling.preferredMarket(OnboardingAnswers(values: ["markets": "none"])), "vinted")
++        XCTAssertEqual(MultiSelling.preferredMarket(OnboardingAnswers(values: ["markets": "ebay,vinted"])), "ebay")
++        XCTAssertEqual(MultiSelling.preferredMarket(OnboardingAnswers()), "vinted")
++    }
++}
+diff --git a/Apps/Wiederwert/screenshots.txt b/Apps/Wiederwert/screenshots.txt
+index 2f73b0bb..43a59971 100644
+--- a/Apps/Wiederwert/screenshots.txt
++++ b/Apps/Wiederwert/screenshots.txt
+@@ -11,6 +11,7 @@
+ 3-stapel-teil-orientierung -shotStage 2 -seedDemo YES -shotStackItem YES
+ 4-ergebnis-ohne-preis -shotStage 2 -seedDemo YES -shotScan YES -wiederwert.showPrice NO
+ 3-stapel-ohne-preis -shotStage 2 -seedDemo YES -wiederwert.showPrice NO
++3-stapel-mehrere-teile -shotStage 2 -seedDemo YES -shotScan YES -shotMulti YES
+ 4-angebot -shotStage 2 -seedDemo YES -startTab bargain
+ 4-angebot-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotBargain YES -shotAsking 45
+ 4-angebot-vergleich -shotStage 2 -seedDemo YES -shotScan YES -shotBargain YES -shotAsking 45 -shotCompare 38
+diff --git a/proxy/src/recipes/resale_multi.ts b/proxy/src/recipes/resale_multi.ts
+new file mode 100644
+index 00000000..afe9c2b6
+--- /dev/null
++++ b/proxy/src/recipes/resale_multi.ts
+@@ -0,0 +1,145 @@
++import { arr, bool, languageName, num, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
++import { ITEM_GROUPS, PRICE_CLASSES, RANGE_UNSURE, roundPrice, tablePrice } from "./shared/resale_table.ts";
++import { marketFor } from "./shared/price.ts";
++
++/** Höchstens so viele Teile je Foto. Mehr meldet das Rezept nur als „es liegen noch mehr da“ (`more_items`). */
++export const MAX_ITEMS = 12;
++
++const GRADES = ["new_with_tags", "very_good", "good", "fair", "poor"] as const;
++
++/**
++ * Wiederwert, „Viele Teile aus einem Foto“: Der Nutzer fotografiert einen Haufen, ein Regal oder eine Kleiderstange.
++ * Das Modell zählt nur auf, was es sieht (Art, Farbe, grober Zustand, Marke nur mit Fundstelle, Lage im Foto).
++ * Einen Preis nennt das Modell NICHT: Die Spanne rechnet der Nachschritt aus der festen Tabelle (shared/resale_table.ts),
++ * immer mit der breiten Spanne, weil ein Sammelfoto ein einzelnes Teil nie genau zeigt.
++ * Der Proxy behandelt die Kennung wie eine eigene App: Pausieren (DISABLED_APPS), Modellwahl (MODELS) und Herkunft
++ * laufen unter „resale_multi“; das Gerätelimit teilt sie sich mit „resale“.
++ */
++export const recipe: AnalysisRecipe = {
++  id: "resale_multi",
++  version: "1",
++  schemaName: "resale_multi_items",
++  schema: obj({
++    items: arr(
++      obj({
++        title: str,
++        category: str,
++        color: str,
++        brand: str,
++        brand_evidence: str,
++        item_group: oneOf(...ITEM_GROUPS),
++        price_class: oneOf(...PRICE_CLASSES),
++        condition_grade: oneOf(...GRADES),
++        confidence: oneOf("low", "medium", "high"),
++        box: obj({ x: num, y: num, w: num, h: num }),
++      }),
++    ),
++    more_items: bool,
++    note: str,
++  }),
++  system: (language) => `You are the sorting helper inside an app that helps private people sell their own second-hand things, above all clothing, shoes, bags and accessories.
++You get ONE photo that shows SEVERAL items at once: a pile, a shelf, a clothes rail, a table or a box. Your job is only to list the separate sellable items you can tell apart. The user ticks the ones to sell and photographs each one alone later, so a short honest list is better than a long guessed one.
++
++What to return:
++- items: one entry per separate item you can clearly tell apart, at most ${MAX_ITEMS}, ordered from left to right and top to bottom. Only list an item if you can see enough of it to name its type. Do not list the same item twice, do not split one item into parts, and count a pair of shoes as one item. Never list people, animals, documents, food, weapons, medicine, furniture the items lie on, or the background. If nothing sellable can be told apart, return an empty list and explain in note.
++- title: short and searchable, colour + usual shop name of the item type (e.g. "Grüner Strickpullover", "Schwarze Sneaker"). No brand in the title unless brand is filled.
++- category: the usual shop name of the item type (e.g. "Strickpullover", "Jeans", "Sneaker"). If the exact type is unclear, use the broader word ("Oberteil", "Hose", "Schuhe"); a broader correct word is always better than a precise wrong one.
++- color: the main colour in one or two words.
++- brand and brand_evidence: fill brand ONLY if a logo, label or lettering of the brand is readable on this very item in the photo, and put where you read it in brand_evidence (e.g. "Logo auf der Brust"). Otherwise both are empty strings. Never guess a brand from style, cut or colour.
++- item_group: the group for the price table (tshirt_top, shirt_blouse, knitwear, jeans_trousers, dress_skirt, jacket_coat, vest, blazer_suit, sportswear, sneakers_shoes, boots, bag, small_accessory, kids for children's clothing, kids_outerwear for children's jackets and coats, other for everything that is not clothing, shoes, bags or accessories).
++- price_class: the brand's price class (no_name, fast_fashion, mid, premium, designer, luxury). Without a readable brand it is always no_name.
++- condition_grade: a rough impression only (new_with_tags, very_good, good, fair, poor). If you cannot judge it from this photo, choose "good". new_with_tags only if a hang tag is clearly visible on the item.
++- confidence: how sure you are about the item TYPE: "high" only if the whole item is clearly visible, "medium" if it is partly covered but the type is clear, "low" if you mostly infer it from a visible part.
++- box: where the item is in the photo, as fractions of the photo's width and height between 0 and 1: x and y are the top-left corner, w and h the width and height. If you cannot outline the item, set all four to 0.
++- more_items: true if there are clearly more separate sellable items in the photo than you listed.
++- note: one short sentence if something limited the list (items covering each other, dark photo, too far away), else an empty string.
++
++Do not state any price or value anywhere. Do not state sizes or materials; they cannot be read from such a photo.
++
++Write title, category, color, brand_evidence and note in ${languageName(language)}. Keep brand names as they are.`,
++  userText: (ctx) => {
++    const market = marketFor(ctx.region);
++    return `List the separate second-hand items in this photo for a private seller in ${market.country}. At most ${MAX_ITEMS} items. No prices.`;
++  },
++  finalize: (result, context) => finalizeMulti(result, context),
++};
++
++type RawItem = {
++  title?: unknown;
++  category?: unknown;
++  color?: unknown;
++  brand?: unknown;
++  brand_evidence?: unknown;
++  item_group?: unknown;
++  price_class?: unknown;
++  condition_grade?: unknown;
++  confidence?: unknown;
++  box?: unknown;
++};
++
++const text = (value: unknown, limit = 80): string => (typeof value === "string" ? value.trim().slice(0, limit) : "");
++const frac = (value: unknown): number => (typeof value === "number" && Number.isFinite(value) ? Math.min(Math.max(value, 0), 1) : 0);
++
++/** Lage im Foto als Anteile 0…1. Unbrauchbare Angaben werden zu „keine Lage“ (alles 0): Die App nimmt dann das ganze Foto. */
++export function cleanBox(raw: unknown): { x: number; y: number; w: number; h: number } {
++  const none = { x: 0, y: 0, w: 0, h: 0 };
++  if (!raw || typeof raw !== "object") return none;
++  const box = raw as Record<string, unknown>;
++  const x = frac(box.x);
++  const y = frac(box.y);
++  const w = Math.min(frac(box.w), 1 - x);
++  const h = Math.min(frac(box.h), 1 - y);
++  return w < 0.02 || h < 0.02 ? none : { x, y, w, h };
++}
++
++/**
++ * Nachschritt: höchstens zwölf Teile, Marke nur mit Fundstelle, Sicherheit nie „hoch“, und je Teil die Spanne aus der
++ * festen Tabelle. Kein Preis (0, Herkunft „unclear“) bei Warengruppe „other“ und außerhalb des Euro-Raums: Dort fehlt
++ * eine Tabelle, und geraten wird nicht.
++ */
++export function finalizeMulti(raw: unknown, context: Record<string, string> = {}): unknown {
++  const result = (raw && typeof raw === "object" ? raw : {}) as { items?: unknown; more_items?: unknown; note?: unknown };
++  const all = (Array.isArray(result.items) ? result.items : []).filter(
++    (entry): entry is RawItem => !!entry && typeof entry === "object" && (text((entry as RawItem).title) !== "" || text((entry as RawItem).category) !== ""),
++  );
++  const currency = marketFor(context.region).currency;
++  const items = all.slice(0, MAX_ITEMS).map((entry) => {
++    const evidence = text(entry.brand_evidence);
++    // Marke nur mit Fundstelle im Foto; sonst zählt das Teil als ohne Marke (auch für die Preisklasse).
++    const brand = evidence ? text(entry.brand, 40) : "";
++    const priceClass = brand && (PRICE_CLASSES as readonly string[]).includes(String(entry.price_class)) ? String(entry.price_class) : "no_name";
++    const group = (ITEM_GROUPS as readonly string[]).includes(String(entry.item_group)) ? String(entry.item_group) : "other";
++    const grade = (GRADES as readonly string[]).includes(String(entry.condition_grade)) ? String(entry.condition_grade) : "good";
++    const typical = currency === "EUR" ? tablePrice(group, priceClass, grade, 0) : null;
++    const price =
++      typical === null
++        ? { low: 0, typical: 0, high: 0, currency }
++        : {
++            low: Math.min(roundPrice(typical * RANGE_UNSURE.low), roundPrice(typical)),
++            typical: roundPrice(typical),
++            high: Math.max(roundPrice(typical * RANGE_UNSURE.high), roundPrice(typical)),
++            currency,
++          };
++    const title = text(entry.title) || text(entry.category);
++    return {
++      title,
++      category: text(entry.category, 40) || title,
++      color: text(entry.color, 30),
++      brand,
++      brand_evidence: brand ? evidence : "",
++      item_group: group,
++      price_class: priceClass,
++      condition_grade: grade,
++      // Aus einem Sammelfoto ist nichts „recht sicher“.
++      confidence: entry.confidence === "high" || entry.confidence === "medium" ? "medium" : "low",
++      box: cleanBox(entry.box),
++      price,
++      price_source: typical === null ? "unclear" : "table",
++    };
++  });
++  return {
++    items,
++    more_items: result.more_items === true || all.length > MAX_ITEMS,
++    note: text(result.note, 200),
++  };
++}
+diff --git a/proxy/test/resale_multi.test.ts b/proxy/test/resale_multi.test.ts
+new file mode 100644
+index 00000000..55a7195f
+--- /dev/null
++++ b/proxy/test/resale_multi.test.ts
+@@ -0,0 +1,95 @@
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { MAX_ITEMS, cleanBox, finalizeMulti, recipe } from "../src/recipes/resale_multi.ts";
++import { finalizeResale } from "../src/recipes/shared/resale_table.ts";
++
++type Item = {
++  title: string; category: string; color: string; brand: string; brand_evidence: string; item_group: string; price_class: string;
++  condition_grade: string; confidence: string; box: { x: number; y: number; w: number; h: number };
++  price: { low: number; typical: number; high: number; currency: string }; price_source: string;
++};
++type Out = { items: Item[]; more_items: boolean; note: string };
++
++const item = (extra: Record<string, unknown> = {}) => ({
++  title: "Blaue Jeans", category: "Jeans", color: "Blau", brand: "", brand_evidence: "", item_group: "jeans_trousers",
++  price_class: "no_name", condition_grade: "good", confidence: "high", box: { x: 0.1, y: 0.2, w: 0.3, h: 0.4 }, ...extra,
++});
++const run = (items: unknown[], extra: Record<string, unknown> = {}, ctx: Record<string, string> = { region: "DE" }) =>
++  finalizeMulti({ items, more_items: false, note: "", ...extra }, ctx) as Out;
++
++test("multi: the schema has no price field, the model never states a value", () => {
++  const schema = recipe.schema as { properties: { items: { items: { properties: Record<string, unknown> } } } };
++  const fields = Object.keys(schema.properties.items.items.properties);
++  assert.ok(!fields.some((f) => /price$|value|worth/.test(f)), fields.join(","));
++  assert.match(recipe.system("de"), /Do not state any price/);
++  assert.match(recipe.userText({ region: "DE" }, "de"), /No prices/);
++});
++
++test("multi: price comes from the fixed table as a wide range", () => {
++  const out = run([item()]);
++  assert.deepEqual(out.items[0].price, { low: 7, typical: 12, high: 18, currency: "EUR" });
++  assert.equal(out.items[0].price_source, "table");
++  // Gleiche Tabelle wie das Einzel-Rezept: derselbe typische Wert.
++  const single = finalizeResale({
++    is_fashion_item: true, item_group: "jeans_trousers", price_class: "no_name", brand_confidence: "low",
++    condition: { grade: "good" }, price: { low: 1, typical: 2, high: 3, currency: "EUR" }, markets: [],
++  }) as { price: { typical: number } };
++  assert.equal(out.items[0].price.typical, single.price.typical);
++  // Ein Preis, den das Modell doch mitschickt, wird nie übernommen.
++  const sneaky = run([item({ price: { low: 500, typical: 600, high: 700, currency: "EUR" } })]);
++  assert.deepEqual(sneaky.items[0].price, out.items[0].price);
++});
++
++test("multi: at most twelve items, the rest is reported as more_items", () => {
++  const out = run(Array.from({ length: 20 }, (_, i) => item({ title: `Teil ${i + 1}` })));
++  assert.equal(out.items.length, MAX_ITEMS);
++  assert.equal(out.items[11].title, "Teil 12");
++  assert.equal(out.more_items, true);
++  assert.equal(run([item()]).more_items, false);
++});
++
++test("multi: brand only with evidence, otherwise no-name pricing", () => {
++  const guessed = run([item({ brand: "Levi's", brand_evidence: "", price_class: "mid" })]).items[0];
++  assert.equal(guessed.brand, "");
++  assert.equal(guessed.price_class, "no_name");
++  assert.equal(guessed.price.typical, 12);
++  const backed = run([item({ brand: "Levi's", brand_evidence: "Lederpatch am Bund", price_class: "mid" })]).items[0];
++  assert.equal(backed.brand, "Levi's");
++  assert.equal(backed.brand_evidence, "Lederpatch am Bund");
++  assert.equal(backed.price.typical, 29);
++});
++
++test("multi: nothing from a pile photo is ever 'high' confidence", () => {
++  assert.equal(run([item({ confidence: "high" })]).items[0].confidence, "medium");
++  assert.equal(run([item({ confidence: "low" })]).items[0].confidence, "low");
++  assert.equal(run([item({ confidence: "whatever" })]).items[0].confidence, "low");
++});
++
++test("multi: no table means no price instead of a guess", () => {
++  const other = run([item({ item_group: "other", title: "Toaster", category: "Toaster" })]).items[0];
++  assert.deepEqual(other.price, { low: 0, typical: 0, high: 0, currency: "EUR" });
++  assert.equal(other.price_source, "unclear");
++  const swiss = run([item()], {}, { region: "CH" }).items[0];
++  assert.equal(swiss.price.high, 0);
++  assert.equal(swiss.price.currency, "CHF");
++  assert.equal(swiss.price_source, "unclear");
++});
++
++test("multi: empty and broken answers give an empty list", () => {
++  assert.deepEqual(run([]), { items: [], more_items: false, note: "" });
++  assert.deepEqual(finalizeMulti(null), { items: [], more_items: false, note: "" });
++  assert.deepEqual(finalizeMulti({ items: "x", note: 5 }), { items: [], more_items: false, note: "" });
++  // Einträge ohne Namen fallen weg, unbekannte Werte werden auf sichere Vorgaben gesetzt.
++  const out = run([null, { title: "", category: "" }, item({ item_group: "spaceship", condition_grade: "mint" })]);
++  assert.equal(out.items.length, 1);
++  assert.equal(out.items[0].item_group, "other");
++  assert.equal(out.items[0].condition_grade, "good");
++});
++
++test("multi: boxes are clamped, useless ones become 'no box'", () => {
++  assert.deepEqual(cleanBox({ x: 0.5, y: 0.5, w: 0.9, h: 0.2 }), { x: 0.5, y: 0.5, w: 0.5, h: 0.2 });
++  assert.deepEqual(cleanBox({ x: -1, y: 2, w: 0.5, h: 0.5 }), { x: 0, y: 0, w: 0, h: 0 });
++  assert.deepEqual(cleanBox({ x: 0.1, y: 0.1, w: 0.001, h: 0.5 }), { x: 0, y: 0, w: 0, h: 0 });
++  assert.deepEqual(cleanBox("nope"), { x: 0, y: 0, w: 0, h: 0 });
++  assert.deepEqual(cleanBox({ x: 0.1, y: 0.1, w: NaN, h: 0.5 }), { x: 0, y: 0, w: 0, h: 0 });
++});
+-- 
+2.43.0
+

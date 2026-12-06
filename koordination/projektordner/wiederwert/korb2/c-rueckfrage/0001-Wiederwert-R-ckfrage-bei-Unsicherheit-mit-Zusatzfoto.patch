@@ -1,0 +1,584 @@
+From 6e582354b98d6bd5a51eca8d9236e5b709293fcd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 13:27:47 +0000
+Subject: [PATCH] =?UTF-8?q?Wiederwert:=20R=C3=BCckfrage=20bei=20Unsicherhe?=
+ =?UTF-8?q?it=20mit=20Zusatzfoto?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Fehlen Marke, Größe oder Material oder sind sie nicht belegt, bittet das Ergebnis
+gezielt um ein Foto vom Etikett. Ein Knopf nimmt es auf; dieselben Fotos plus Etikett
+werden neu ausgewertet, ohne eine Auswertung zu verbrauchen (einmal je Teil).
+App-lokal gelöst (ItemScanHost), Wunsch an den Kern in APP.md.
+Proxy: Feld ask_for im Rezept resale, mit Test.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MbRKuCApLJqqqEr8Tb2Ved
+---
+ Apps/Wiederwert/APP.md                        |   5 +-
+ .../Resources/de.lproj/Localizable.strings    |   6 +
+ .../Resources/en.lproj/Localizable.strings    |   6 +
+ Apps/Wiederwert/Sources/FollowUp.swift        |  62 ++++++++
+ Apps/Wiederwert/Sources/Models.swift          |   4 +-
+ .../Sources/Views/FollowUpViews.swift         | 138 ++++++++++++++++++
+ .../Sources/Views/ItemResultView.swift        |  30 +++-
+ Apps/Wiederwert/Sources/Views/RootView.swift  |  21 +--
+ Apps/Wiederwert/Tests/FollowUpTests.swift     |  90 ++++++++++++
+ Apps/Wiederwert/screenshots.txt               |   1 +
+ proxy/src/recipes/resale.ts                   |   3 +
+ proxy/test/resale.test.ts                     |  10 ++
+ 12 files changed, 353 insertions(+), 23 deletions(-)
+ create mode 100644 Apps/Wiederwert/Sources/FollowUp.swift
+ create mode 100644 Apps/Wiederwert/Sources/Views/FollowUpViews.swift
+ create mode 100644 Apps/Wiederwert/Tests/FollowUpTests.swift
+
+diff --git a/Apps/Wiederwert/APP.md b/Apps/Wiederwert/APP.md
+index 5760a455..0c9201a3 100644
+--- a/Apps/Wiederwert/APP.md
++++ b/Apps/Wiederwert/APP.md
+@@ -20,6 +20,7 @@ Kleinanzeigen, eBay).
+ - Hauptknopf „Verkaufte Artikel ansehen“: eBay-Suche nach verkauften Artikeln, gefüllt nur mit belegten Angaben. Danach eigener Preis (eintippen, „Orientierung nehmen“ oder „Wie letzter Verkauf“).
+ - Geprüftes Inserat: nur belegte Angaben, abhaken, kopieren oder mit einem Knopf an die Plattform übergeben; „Dir bleiben“ nach Gebühren.
+ - Versandkosten nach Paketgröße: Die App schlägt aus der Art des Teils eine Größe vor, der Verkäufer wählt. Auf Vinted zahlt der Käufer (Erlös unverändert, die Größe steht im Inserat); bei Kleinanzeigen und eBay zahlt der Käufer das Porto zusätzlich oder, bei „Versand inklusive“, geht es vom Erlös ab. Die Rechnung nennt Paket, Quelle und Stand.
++- Rückfrage bei Unsicherheit: Fehlen Marke, Größe oder Material oder sind sie nicht belegt, bittet das Ergebnis gezielt um ein Foto vom Etikett. Ein Knopf nimmt es auf, dann werden dieselben Fotos plus Etikett neu ausgewertet (kostet keine Auswertung, einmal je Teil).
+ - Stapel für mehrere Teile nacheinander, Angebotsprüfung mit eigenem Vergleichspreis.
+ - Verkaufs-Fahrplan je Teil wie eine Paketverfolgung: Preis festlegen, einstellen, verkaufen, verschicken.
+ - Einnahmen-Übersicht mit Sparziel; eigene Verkäufe („geschätzt → erzielt“) werden zum eigenen Richtwert.
+@@ -51,7 +52,7 @@ Gerechnet wird nur mit den DHL-Werten; Hermes steht als Vergleichszeile darunter
+ - Weitere Länder (eigene Marktplätze je Land) folgen über `Marketplaces` im Kern.
+ 
+ ## Wünsche an den Kern
+-- Keine.
++- `ScanResult.addPhotos([UIImage])`: einem offenen Ergebnis Fotos hinzufügen und wie `reanalyze` neu auswerten (ohne Zählung, mit der Kern-Kamera). Heute app-lokal gelöst (`ItemScanHost` in `Views/FollowUpViews.swift`): neuer Ablauf mit `presetImages` und `isFreeOfCharge`, Zusatzfoto über die System-Kamera. Schwäche: Bricht der Nutzer die zweite Auswertung ab, landet er in der Kamera des freien Ablaufs; die App bucht diese Auswertung dann selbst nach (`AccessGate.recordSuccessfulScan`).
+ 
+ ## Datenblatt (Messlatte 3.0, Punkt 4)
+ 
+@@ -59,7 +60,7 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die folgende
+ 
+ | Angabe | Wann | An wen | Wofür |
+ | --- | --- | --- | --- |
+-| Fotos (1 bis 4, als JPEG neu gespeichert, ohne Ortsangaben) | bei „Auswerten“, erst nach der Zustimmung | Vermittler (Cloudflare Worker, speichert nichts) → KI-Dienst (OpenAI) | Auswertung |
++| Fotos (1 bis 4, als JPEG neu gespeichert, ohne Ortsangaben) | bei „Auswerten“, erst nach der Zustimmung; nach einer Rückfrage dieselben Fotos plus das Zusatzfoto noch einmal | Vermittler (Cloudflare Worker, speichert nichts) → KI-Dienst (OpenAI) | Auswertung |
+ | Sprache und Land des iPhones (z. B. „de“, „DE“) | mit jeder Auswertung | Vermittler → KI-Dienst | Sprache der Antwort, Währung und Marktplätze |
+ | Optionaler Text des Nutzers zum Foto | nur wenn eingetippt | Vermittler → KI-Dienst | Auswertung |
+ | Korrekturen des Nutzers (`user_correction`) | nur bei „neu bewerten“ | Vermittler → KI-Dienst | neue Auswertung derselben Fotos |
+diff --git a/Apps/Wiederwert/Resources/de.lproj/Localizable.strings b/Apps/Wiederwert/Resources/de.lproj/Localizable.strings
+index 6f08884e..8179463d 100644
+--- a/Apps/Wiederwert/Resources/de.lproj/Localizable.strings
++++ b/Apps/Wiederwert/Resources/de.lproj/Localizable.strings
+@@ -438,3 +438,9 @@
+ "listing.f.parcel.included" = "Versand inklusive (%@)";
+ "listing.f.parcel.buyer" = "Versand: %1$@ (%2$@), zahlt der Käufer";
+ "listing.f.parcel.pickupToo" = " · Abholung möglich";
++"followup.label.title" = "%@ noch offen";
++"followup.label.body" = "Fotografiere das Etikett innen. Die App liest es und wertet dein Teil neu aus. Kostet keine Auswertung.";
++"followup.label.button" = "Etikett fotografieren";
++"followup.flaw.title" = "Zustand noch unsicher";
++"followup.flaw.body" = "Fotografiere die Stelle aus der Nähe. Die App wertet dein Teil dann neu aus. Kostet keine Auswertung.";
++"followup.flaw.button" = "Stelle fotografieren";
+diff --git a/Apps/Wiederwert/Resources/en.lproj/Localizable.strings b/Apps/Wiederwert/Resources/en.lproj/Localizable.strings
+index 52c2b267..457f1aa5 100644
+--- a/Apps/Wiederwert/Resources/en.lproj/Localizable.strings
++++ b/Apps/Wiederwert/Resources/en.lproj/Localizable.strings
+@@ -438,3 +438,9 @@
+ "listing.f.parcel.included" = "Shipping included (%@)";
+ "listing.f.parcel.buyer" = "Shipping: %1$@ (%2$@), paid by the buyer";
+ "listing.f.parcel.pickupToo" = " · pickup possible";
++"followup.label.title" = "%@ still open";
++"followup.label.body" = "Take a photo of the label inside. The app reads it and checks your item again. This doesn’t use up a scan.";
++"followup.label.button" = "Photograph the label";
++"followup.flaw.title" = "Condition still unsure";
++"followup.flaw.body" = "Take a close-up of the spot. The app then checks your item again. This doesn’t use up a scan.";
++"followup.flaw.button" = "Photograph the spot";
+diff --git a/Apps/Wiederwert/Sources/FollowUp.swift b/Apps/Wiederwert/Sources/FollowUp.swift
+new file mode 100644
+index 00000000..6a721230
+--- /dev/null
++++ b/Apps/Wiederwert/Sources/FollowUp.swift
+@@ -0,0 +1,62 @@
++import Foundation
++import PhotoCore
++
++// MARK: Rückfrage bei Unsicherheit (Soll-Tabelle „Rückfrage bei Unsicherheit“, Vorbild SnapFlip)
++
++/// Welches Zusatzfoto die App erbittet.
++enum FollowUpKind: String, Equatable {
++    /// Etikett innen: Marke, Größe, Material.
++    case label
++    /// Nahaufnahme einer Stelle: Zustand.
++    case flaw
++}
++
++/// Gezielte Bitte um ein Zusatzfoto, wenn wichtige Angaben fehlen oder nicht belegt sind.
++struct FollowUpRequest: Equatable {
++    let kind: FollowUpKind
++    /// Angaben, die das Foto klären soll (Kennungen wie in `CheckedFact`: "brand", "size", "material"); leer bei `.flaw`.
++    let missing: [String]
++
++    /// „Marke und Größe“ in der Sprache des iPhones.
++    var missingText: String {
++        ListFormatter.localizedString(byJoining: missing.map { T("check.\($0)") })
++    }
++
++    var title: String {
++        kind == .label ? T("followup.label.title", missingText) : T("followup.flaw.title")
++    }
++
++    var body: String {
++        kind == .label ? T("followup.label.body", missingText) : T("followup.flaw.body")
++    }
++
++    var button: String { T("followup.\(kind.rawValue).button") }
++    var systemImage: String { kind == .label ? "tag" : "plus.magnifyingglass" }
++}
++
++extension Selling {
++    /// So viele Fotos nimmt eine Auswertung höchstens an (Kern `ScanFlowView`).
++    static let maxPhotos = 4
++
++    /// Angaben, die ein Foto vom Etikett klären kann: Marke ohne Beleg oder unsicher, Größe und Material fehlend oder ohne Beleg.
++    static func labelGaps(_ analysis: ResaleAnalysis) -> [String] {
++        let item = analysis.item
++        var gaps: [String] = []
++        if !isBacked(item.brand, analysis.evidence?.brand) || analysis.brandConfidence == "low" { gaps.append("brand") }
++        if !isBacked(item.size, analysis.evidence?.size) { gaps.append("size") }
++        if !isBacked(item.material, analysis.evidence?.material) || analysis.materialBasis == "visual" { gaps.append("material") }
++        return gaps
++    }
++
++    /// Die eine Rückfrage zu diesem Ergebnis, oder `nil`.
++    /// Etikett geht vor (Marke, Größe, Material entscheiden über Inserat und Suche); eine Nahaufnahme nur, wenn die
++    /// Auswertung selbst sie erbittet (`ask_for` = "flaw"). Keine Rückfrage ohne Platz für ein weiteres Foto, bei
++    /// Nicht-Kleidung (kein Etikett innen) und wenn nur ein Ausschnitt fotografiert wurde (dort bittet die App ums Ganze).
++    static func followUp(for analysis: ResaleAnalysis, photoCount: Int, canAddPhoto: Bool = true) -> FollowUpRequest? {
++        guard canAddPhoto, photoCount < maxPhotos, analysis.isUsable, analysis.closeUp != true else { return nil }
++        let gaps = analysis.itemGroup == "other" ? [] : labelGaps(analysis)
++        if !gaps.isEmpty { return FollowUpRequest(kind: .label, missing: gaps) }
++        if analysis.askFor == "flaw" { return FollowUpRequest(kind: .flaw, missing: []) }
++        return nil
++    }
++}
+diff --git a/Apps/Wiederwert/Sources/Models.swift b/Apps/Wiederwert/Sources/Models.swift
+index ee26f4ca..fbe220c8 100644
+--- a/Apps/Wiederwert/Sources/Models.swift
++++ b/Apps/Wiederwert/Sources/Models.swift
+@@ -33,13 +33,15 @@ struct ResaleAnalysis: Codable, Equatable {
+     var knownModel: String? = nil
+     /// Gruppe des Teils aus der Preistabelle (z. B. "jacket_coat"); dient nur dem Vorschlag der Paketgröße. `nil` = ältere Antwort.
+     var itemGroup: String? = nil
++    /// Welches Zusatzfoto am meisten hilft: "label", "flaw" oder "none". `nil` = ältere Antwort.
++    var askFor: String? = nil
+ 
+     enum CodingKeys: String, CodingKey {
+         case isFashionItem = "is_fashion_item", item, brandConfidence = "brand_confidence", condition, price, markets
+         case bestMarket = "best_market", listing, tips, searchQuery = "search_query", note
+         case brandClues = "brand_clues", materialBasis = "material_basis", tagsAttached = "tags_attached", closeUp = "close_up"
+         case luxurySuspected = "luxury_suspected", newPrice = "new_price", notable, askingPriceSeen = "asking_price_seen", priceReason = "price_reason", evidence, priceSource = "price_source", knownModel = "known_model"
+-        case itemGroup = "item_group"
++        case itemGroup = "item_group", askFor = "ask_for"
+     }
+ 
+     /// Echtheit prüfen lassen, bevor verkauft wird.
+diff --git a/Apps/Wiederwert/Sources/Views/FollowUpViews.swift b/Apps/Wiederwert/Sources/Views/FollowUpViews.swift
+new file mode 100644
+index 00000000..7d7f52e8
+--- /dev/null
++++ b/Apps/Wiederwert/Sources/Views/FollowUpViews.swift
+@@ -0,0 +1,138 @@
++import SwiftUI
++import UIKit
++import PhotoCore
++
++/// Karte im Ergebnis: gezielte Bitte um ein Zusatzfoto mit einem Knopf.
++struct FollowUpCard: View {
++    @Environment(\.theme) private var theme
++    let request: FollowUpRequest
++    let action: () -> Void
++
++    var body: some View {
++        Card(padding: 16) {
++            VStack(alignment: .leading, spacing: 10) {
++                HStack(alignment: .top, spacing: 12) {
++                    Image(systemName: request.systemImage).font(.title3).foregroundStyle(theme.accent).frame(width: 26)
++                    VStack(alignment: .leading, spacing: 3) {
++                        Text(request.title).font(theme.font(.subheadline, weight: .semibold))
++                            .fixedSize(horizontal: false, vertical: true)
++                        Text(request.body).font(theme.font(.caption)).foregroundStyle(.secondary)
++                            .fixedSize(horizontal: false, vertical: true)
++                    }
++                    Spacer(minLength: 0)
++                }
++                .accessibilityElement(children: .combine)
++                Button(action: action) {
++                    Label(request.button, systemImage: "camera.fill")
++                        .font(theme.font(.subheadline, weight: .semibold))
++                        .frame(maxWidth: .infinity)
++                }
++                .buttonStyle(.bordered)
++                .tint(theme.accent)
++            }
++        }
++    }
++}
++
++/// Ein einzelnes Zusatzfoto aufnehmen (Kamera; ohne Kamera, z. B. im Simulator, die Mediathek).
++/// App-lokal, weil der Kern einem offenen Ergebnis kein Foto hinzufügen kann (siehe APP.md, Wünsche an den Kern).
++struct ExtraPhotoPicker: UIViewControllerRepresentable {
++    /// `nil` = abgebrochen.
++    let onImage: (UIImage?) -> Void
++
++    func makeCoordinator() -> Coordinator { Coordinator(onImage: onImage) }
++
++    func makeUIViewController(context: Context) -> UIImagePickerController {
++        let picker = UIImagePickerController()
++        picker.sourceType = UIImagePickerController.isSourceTypeAvailable(.camera) ? .camera : .photoLibrary
++        picker.delegate = context.coordinator
++        return picker
++    }
++
++    func updateUIViewController(_ controller: UIImagePickerController, context: Context) {}
++
++    final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
++        let onImage: (UIImage?) -> Void
++
++        init(onImage: @escaping (UIImage?) -> Void) {
++            self.onImage = onImage
++        }
++
++        func imagePickerController(_ picker: UIImagePickerController,
++                                   didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
++            onImage(info[.originalImage] as? UIImage)
++        }
++
++        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
++            onImage(nil)
++        }
++    }
++}
++
++/// Dieselben Fotos plus Zusatzfoto, die noch einmal ausgewertet werden.
++struct FollowUpScan: Identifiable {
++    let id = UUID()
++    let images: [UIImage]
++}
++
++/// Analyse-Ablauf für ein Teil, mit Rückfrage: Nimmt der Nutzer im Ergebnis ein Zusatzfoto auf, startet der Ablauf
++/// neu mit denselben Fotos plus dem neuen (Kern: `presetImages`). Diese zweite Auswertung ist frei (`isFreeOfCharge`).
++struct ItemScanHost: View {
++    @Environment(CoreServices.self) private var core
++    /// Das Teil wurde gespeichert (dann zeigt die App den Stapel).
++    let onSaved: () -> Void
++    let onClose: () -> Void
++
++    @State private var followUp: FollowUpScan?
++    /// Für welche Rückfrage schon eine Auswertung nachgebucht wurde (siehe `settle`).
++    @State private var settled: UUID?
++
++    private var config: ScanFlowConfig {
++        var config = AppRecipe.scanConfig(answers: OnboardingStore.load())
++        // Die Auswertung mit Zusatzfoto kostet nichts: Sie gehört zum selben Teil.
++        if followUp != nil { config.isFreeOfCharge = true }
++        return config
++    }
++
++    var body: some View {
++        ScanFlowView(
++            config: config,
++            presetImages: followUp?.images ?? [],
++            countsAsScan: { (output: ResaleAnalysis) in output.isUsable },
++            rejection: { (output: ResaleAnalysis) -> ScanRejection? in
++                output.isUsable ? nil : ScanRejection(title: T("result.none.title"), tip: output.note.isEmpty ? T("result.none.body") : output.note)
++            },
++            onClose: onClose
++        ) { (scan: ScanResult<ResaleAnalysis>) in
++            ItemResultView(
++                image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
++                onRetake: {
++                    // Nach einer Rückfrage zurück in den normalen Ablauf (mit Zählung), nicht in den freien.
++                    if followUp != nil { followUp = nil } else { scan.retake() }
++                },
++                canReanalyze: scan.canReanalyze,
++                onCorrect: scan.reanalyze,
++                photoCount: scan.images.count,
++                onAddPhoto: followUp == nil && scan.images.count < Selling.maxPhotos
++                    ? { photo in followUp = FollowUpScan(images: scan.images + [photo]) }
++                    : nil,
++                onDone: { saved in
++                    if saved { onSaved() }
++                    scan.close()
++                }
++            )
++            .onAppear { settle(scan.images) }
++        }
++        // Neue Kennung = neuer Ablauf, der sofort die vorgegebenen Fotos auswertet.
++        .id(followUp?.id)
++    }
++
++    /// Der freie Ablauf darf nur die Fotos der Rückfrage auswerten. Kommt der Nutzer darin über „Neues Foto“ des Kerns
++    /// (Abbruch, Fehler) zu einem anderen Foto, wird diese Auswertung einmal wie eine normale gezählt.
++    @MainActor
++    private func settle(_ images: [UIImage]) {
++        guard let followUp, settled != followUp.id, images.first !== followUp.images.first else { return }
++        settled = followUp.id
++        core.gate.recordSuccessfulScan()
++    }
++}
+diff --git a/Apps/Wiederwert/Sources/Views/ItemResultView.swift b/Apps/Wiederwert/Sources/Views/ItemResultView.swift
+index 00662caa..21f2a2ab 100644
+--- a/Apps/Wiederwert/Sources/Views/ItemResultView.swift
++++ b/Apps/Wiederwert/Sources/Views/ItemResultView.swift
+@@ -20,6 +20,10 @@ struct ItemResultView: View {
+     /// Noch erlaubte Neubewertungen mit geänderten Angaben (Kern: `ScanResult.reanalyze`).
+     var canReanalyze: Bool = false
+     var onCorrect: ([String: String]) -> Void = { _ in }
++    /// Zahl der Fotos dieser Auswertung (höchstens vier).
++    var photoCount: Int = 1
++    /// Zusatzfoto zur Rückfrage: dieselben Fotos plus dieses neu auswerten. `nil` = keine Rückfrage möglich.
++    var onAddPhoto: ((UIImage) -> Void)? = nil
+     /// Schließen; `true`, wenn das Teil gespeichert wurde.
+     let onDone: (Bool) -> Void
+ 
+@@ -51,6 +55,7 @@ struct ItemResultView: View {
+     @FocusState private var priceFocused: Bool
+     /// Paketgröße und „Versand inklusive“ für dieses Teil (wird mit dem Teil gespeichert).
+     @State private var shipping = ShippingSelection()
++    @State private var showExtraPhoto = false
+     @Query private var allItems: [ClosetItem]
+ 
+     var body: some View {
+@@ -140,6 +145,19 @@ struct ItemResultView: View {
+                 }
+                 // Urteil 3, Punkt 2: Preis direkt unter dem Kopf, dann Angaben, dann Inserat.
+                 if showPrice { priceCard }
++                if let followUp {
++                    FollowUpCard(request: followUp) { showExtraPhoto = true }
++                        .id("followup")
++                        .fullScreenCover(isPresented: $showExtraPhoto) {
++                            ExtraPhotoPicker { photo in
++                                showExtraPhoto = false
++                                guard let photo else { return }
++                                // Erst die Kamera schließen, dann neu auswerten.
++                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { onAddPhoto?(photo) }
++                            }
++                            .ignoresSafeArea()
++                        }
++                }
+                 ListingCheckCard(
+                     analysis: analysis,
+                     price: listingPrice,
+@@ -149,7 +167,7 @@ struct ItemResultView: View {
+                     platform: $platform,
+                     edits: $edits,
+                     onChange: { showCorrection = true },
+-                    missingTitle: missingTitle,
++                    missingTitle: followUp == nil ? missingTitle : nil,
+                     priceIsOrientation: ownPrice != nil && ownPriceOrigin == .orientation,
+                     onConfirmPrice: confirmOrientationPrice,
+                     shipping: $shipping,
+@@ -204,6 +222,10 @@ struct ItemResultView: View {
+             if let shotParcel = UserDefaults.standard.string(forKey: "shotParcel").flatMap(ParcelSize.init(rawValue:)), shipping.size == .unset {
+                 shipping = ShippingSelection(size: shotParcel, included: UserDefaults.standard.bool(forKey: "shotShipIncluded"))
+             }
++            // Nur für Belegbilder (`-shotScrollTo followup`): direkt zur Rückfrage.
++            if UserDefaults.standard.string(forKey: "shotScrollTo") == "followup" {
++                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("followup", anchor: .top) }
++            }
+             // Nur für Belegbilder (`-shotScrollTo listing`): direkt zur Inseratskarte mit „Dir bleiben“-Rechnung.
+             if UserDefaults.standard.string(forKey: "shotScrollTo") == "listing" {
+                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("listing", anchor: .top) }
+@@ -296,6 +318,12 @@ struct ItemResultView: View {
+         Selling.requiredFacts(analysis).allSatisfy { confirmed.contains($0.id) }
+     }
+ 
++    /// Gezielte Bitte um ein Zusatzfoto, solange das Teil noch nicht abgelegt ist (sonst entstünde ein zweites Teil).
++    private var followUp: FollowUpRequest? {
++        guard savedItem == nil, !handedOver else { return nil }
++        return Selling.followUp(for: analysis, photoCount: photoCount, canAddPhoto: onAddPhoto != nil)
++    }
++
+     /// „Größe fehlt“ und Co. als Zeile in der Angaben-Karte (Urteil 3, Punkt 2).
+     private var missingTitle: String? {
+         guard canReanalyze, analysis.item.brand.isEmpty || analysis.item.size.isEmpty else { return nil }
+diff --git a/Apps/Wiederwert/Sources/Views/RootView.swift b/Apps/Wiederwert/Sources/Views/RootView.swift
+index dbf923b4..5e14accc 100644
+--- a/Apps/Wiederwert/Sources/Views/RootView.swift
++++ b/Apps/Wiederwert/Sources/Views/RootView.swift
+@@ -37,25 +37,8 @@ struct RootView: View {
+             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
+         }
+         .fullScreenCover(isPresented: $showScan) {
+-            ScanFlowView<ResaleAnalysis, ItemResultView>(
+-                config: AppRecipe.scanConfig(answers: OnboardingStore.load()),
+-                countsAsScan: { $0.isUsable },
+-                rejection: { output in
+-                    output.isUsable ? nil : ScanRejection(title: T("result.none.title"), tip: output.note.isEmpty ? T("result.none.body") : output.note)
+-                },
+-                onClose: { showScan = false }
+-            ) { scan in
+-                ItemResultView(
+-                    image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
+-                    onRetake: scan.retake,
+-                    canReanalyze: scan.canReanalyze,
+-                    onCorrect: scan.reanalyze,
+-                    onDone: { saved in
+-                        if saved { tab = "home" }
+-                        scan.close()
+-                    }
+-                )
+-            }
++            // Ablauf mit Rückfrage (Zusatzfoto zum selben Teil): Views/FollowUpViews.swift.
++            ItemScanHost(onSaved: { tab = "home" }, onClose: { showScan = false })
+         }
+         .fullScreenCover(isPresented: $showBargain) {
+             ScanFlowView<ResaleAnalysis, BargainResultView>(
+diff --git a/Apps/Wiederwert/Tests/FollowUpTests.swift b/Apps/Wiederwert/Tests/FollowUpTests.swift
+new file mode 100644
+index 00000000..53e710a3
+--- /dev/null
++++ b/Apps/Wiederwert/Tests/FollowUpTests.swift
+@@ -0,0 +1,90 @@
++import XCTest
++import PhotoCore
++@testable import Wiederwert
++
++/// Rückfrage bei Unsicherheit: welche Bitte das Ergebnis zeigt.
++final class FollowUpTests: XCTestCase {
++    private func demo() throws -> ResaleAnalysis {
++        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoItem", withExtension: "json"))
++        return try JSONDecoder().decode(ResaleAnalysis.self, from: Data(contentsOf: url))
++    }
++
++    /// Alles belegt: Marke, Größe und Material mit Fundstelle.
++    private func complete() throws -> ResaleAnalysis {
++        var analysis = try demo()
++        analysis.brandConfidence = "high"
++        analysis.item.size = "M"
++        analysis.item.material = "100 % Wolle"
++        analysis.materialBasis = "label"
++        analysis.evidence = FactEvidence(kind: "Form", brand: "Etikett im Nacken", size: "Etikett im Nacken", material: "Pflegeetikett", model: "")
++        return analysis
++    }
++
++    func testDemoAsksForLabelBecauseSizeAndMaterialAreMissing() throws {
++        let request = try XCTUnwrap(Selling.followUp(for: try demo(), photoCount: 1))
++        XCTAssertEqual(request.kind, .label)
++        XCTAssertEqual(request.missing, ["size", "material"])
++        XCTAssertTrue(request.title.contains(T("check.size")))
++        XCTAssertTrue(request.title.contains(T("check.material")))
++        XCTAssertFalse(request.title.contains(T("check.brand")), "Marke ist vom Etikett belegt")
++    }
++
++    func testNothingToAskWhenEverythingIsBacked() throws {
++        XCTAssertNil(Selling.followUp(for: try complete(), photoCount: 1))
++    }
++
++    func testBrandWithoutEvidenceOrLowConfidenceAsksForLabel() throws {
++        var unbacked = try complete()
++        unbacked.evidence?.brand = ""
++        XCTAssertEqual(Selling.followUp(for: unbacked, photoCount: 1)?.missing, ["brand"])
++        var unsure = try complete()
++        unsure.brandConfidence = "low"
++        XCTAssertEqual(Selling.followUp(for: unsure, photoCount: 2)?.missing, ["brand"])
++        var none = try complete()
++        none.item.brand = ""
++        XCTAssertEqual(Selling.followUp(for: none, photoCount: 1)?.missing, ["brand"])
++    }
++
++    func testGuessedMaterialAsksForLabel() throws {
++        var analysis = try complete()
++        analysis.item.material = "vermutlich Wolle"
++        analysis.materialBasis = "visual"
++        XCTAssertEqual(Selling.followUp(for: analysis, photoCount: 1)?.missing, ["material"])
++    }
++
++    func testNoRequestWithoutRoomOrWayToAddAPhoto() throws {
++        let analysis = try demo()
++        XCTAssertNil(Selling.followUp(for: analysis, photoCount: Selling.maxPhotos), "schon vier Fotos")
++        XCTAssertNil(Selling.followUp(for: analysis, photoCount: 1, canAddPhoto: false), "Rückfrage schon genutzt")
++        var closeUp = analysis
++        closeUp.closeUp = true
++        XCTAssertNil(Selling.followUp(for: closeUp, photoCount: 1), "Ausschnitt: dort bittet die App ums ganze Teil")
++        var other = analysis
++        other.itemGroup = "other"
++        XCTAssertNil(Selling.followUp(for: other, photoCount: 1), "kein Etikett innen bei Nicht-Kleidung")
++        var unusable = analysis
++        unusable.isFashionItem = false
++        XCTAssertNil(Selling.followUp(for: unusable, photoCount: 1))
++    }
++
++    func testFlawRequestOnlyWhenAnalysisAsksAndLabelIsDone() throws {
++        var analysis = try complete()
++        analysis.askFor = "flaw"
++        XCTAssertEqual(Selling.followUp(for: analysis, photoCount: 1), FollowUpRequest(kind: .flaw, missing: []))
++        analysis.askFor = "none"
++        XCTAssertNil(Selling.followUp(for: analysis, photoCount: 1))
++        // Etikett geht vor.
++        var both = try demo()
++        both.askFor = "flaw"
++        XCTAssertEqual(Selling.followUp(for: both, photoCount: 1)?.kind, .label)
++    }
++
++    func testAskForIsDecodedAndOptional() throws {
++        let old = try demo()
++        XCTAssertNil(old.askFor)
++        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(old)) as? [String: Any])
++        json["ask_for"] = "label"
++        let new = try JSONDecoder().decode(ResaleAnalysis.self, from: JSONSerialization.data(withJSONObject: json))
++        XCTAssertEqual(new.askFor, "label")
++    }
++}
+diff --git a/Apps/Wiederwert/screenshots.txt b/Apps/Wiederwert/screenshots.txt
+index 1449c102..5e41d4fb 100644
+--- a/Apps/Wiederwert/screenshots.txt
++++ b/Apps/Wiederwert/screenshots.txt
+@@ -7,6 +7,7 @@
+ 4-ergebnis-inserat -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listing -shotOwnPrice 30
+ 4-ergebnis-versand -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listing -shotOwnPrice 30 -shotParcel medium -shotShipIncluded YES -shotPlatform kleinanzeigen
+ 4-ergebnis-versand-vorschlag -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listing -shotOwnPrice 30
++4-ergebnis-rueckfrage -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo followup
+ 4-ergebnis-orientierung -shotStage 2 -seedDemo YES -shotScan YES -shotOrientation YES -shotScrollTo listing
+ 4-ergebnis-nach-ebay -shotStage 2 -seedDemo YES -shotScan YES -shotSoldReturn YES
+ 4-ergebnis-frage-preis -shotStage 2 -seedDemo YES -shotScan YES -shotHandoverAsk YES
+diff --git a/proxy/src/recipes/resale.ts b/proxy/src/recipes/resale.ts
+index 82cc45bf..c417c5a2 100644
+--- a/proxy/src/recipes/resale.ts
++++ b/proxy/src/recipes/resale.ts
+@@ -47,6 +47,8 @@ export const recipe: AnalysisRecipe = {
+     tips: arr(str),
+     search_query: str,
+     note: str,
++    // Rückfrage bei Unsicherheit: welches Zusatzfoto am meisten hilft (die App fragt dann gezielt danach).
++    ask_for: oneOf("label", "flaw", "none"),
+   }),
+   system: (language) => `You are the resale expert inside an app that helps private people sell their own second-hand things, above all clothing, shoes, bags and accessories.
+ You get one to four photos of ONE item: the main photo, and optionally the label/tag and close-ups of flaws. Read brand, size and material from labels when visible.
+@@ -85,6 +87,7 @@ What to return:
+ - tips: 2 or 3 concrete things that raise the price or speed for THIS item (e.g. photograph the label, wash and steam, sell as a bundle, wait for the season).
+ - search_query: 2 to 5 words to find comparable items on a marketplace (brand, model, item type).
+ - note: one short sentence on what made the estimate uncertain, or an empty string.
++- ask_for: the ONE extra photo that would help most: "label" if brand, size or material are empty, guessed or without a readable label in the photos; "flaw" if brand, size and material are settled but the condition cannot be judged well (a possible stain, hole or wear is unclear at this distance); "none" if nothing is missing or the item has no label to show. Never use it to ask for proof of authenticity.
+ 
+ ${PRICE_RULES}
+ - Antiques, art, jewellery, watches and trading cards: never call them genuine, set brand_confidence at most "medium", widen the range and say in note that a specialist or appraiser should value it. If you cannot place the piece at all, set all prices to 0 and say in note "Wert unklar, Fachleute fragen" (in the answer language).
+diff --git a/proxy/test/resale.test.ts b/proxy/test/resale.test.ts
+index c12a6327..55af783d 100644
+--- a/proxy/test/resale.test.ts
++++ b/proxy/test/resale.test.ts
+@@ -88,3 +88,13 @@ test("resale table version 5: measured cells are the sold medians of all three r
+   const known = t("sneakers_shoes", "mid", { known_model: "Air Max 90", evidence: { model: "Schriftzug auf der Zunge" } });
+   assert.deepEqual(known, t("sneakers_shoes", "mid"), "bekanntes Modell hebt den Preis nicht");
+ });
++
++test("resale recipe asks which extra photo would help (ask_for)", () => {
++  const schema = recipe.schema as { properties: Record<string, { enum?: string[] }>; required: string[] };
++  assert.deepEqual(schema.properties.ask_for.enum, ["label", "flaw", "none"]);
++  assert.ok(schema.required.includes("ask_for"));
++  assert.match(recipe.system("de"), /- ask_for: /);
++  // Der Nachschritt der Preistabelle lässt das Feld unverändert durch.
++  const out = finalizeResale(structuredClone({ ...base, ask_for: "label" })) as { ask_for: string };
++  assert.equal(out.ask_for, "label");
++});
+-- 
+2.43.0
+

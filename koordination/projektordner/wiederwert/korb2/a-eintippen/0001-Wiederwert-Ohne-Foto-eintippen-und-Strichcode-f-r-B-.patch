@@ -1,0 +1,1465 @@
+From 8d642468c0e957ba01cab3b66319e97d846f78e5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 13:27:20 +0000
+Subject: [PATCH] =?UTF-8?q?Wiederwert:=20Ohne=20Foto=20eintippen=20und=20S?=
+ =?UTF-8?q?trichcode=20f=C3=BCr=20B=C3=BCcher,=20Spiele,=20Medien?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Neuer Weg im Stapel: Teil in einem Satz beschreiben, dasselbe Ergebnis wie nach einem Foto
+  (TypeInView, gleiche Ergebnis-Ansicht, Ablegen im Stapel ohne Foto). Zählt wie eine Auswertung,
+  Zustimmung und Bezahlschranke wie beim Foto; ohne Foto bleibt alles als ungeprüft gekennzeichnet.
+- Strichcode (VisionKit, nur in der App): ISBN schlägt Titel und Autor bei Open Library nach,
+  andere Nummern werden nicht nachgeschlagen; nicht gefunden wird ehrlich gesagt.
+- Vermittler: Rezept resale erlaubt Text ohne Foto, mit Regeln gegen Erfundenes; Tests ergänzt.
+- Datenblatt (APP.md) und Abfang-Tests um Text-Anfrage und Open-Library-Anfrage erweitert,
+  Logik-Tests (ISBN, Text-Zusammenbau), zwei Belegbilder.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01MbRKuCApLJqqqEr8Tb2Ved
+---
+ Apps/Wiederwert/APP.md                        |   7 +-
+ .../Resources/de.lproj/InfoPlist.strings      |   2 +-
+ .../Resources/de.lproj/Localizable.strings    |  39 ++
+ .../Resources/en.lproj/InfoPlist.strings      |   2 +-
+ .../Resources/en.lproj/Localizable.strings    |  39 ++
+ Apps/Wiederwert/Sources/Barcode.swift         | 210 +++++++++
+ .../Sources/Views/BarcodeReader.swift         |  80 ++++
+ .../Sources/Views/ItemResultView.swift        |  26 +-
+ Apps/Wiederwert/Sources/Views/RootView.swift  |  14 +-
+ Apps/Wiederwert/Sources/Views/StackView.swift |  20 +
+ .../Wiederwert/Sources/Views/TypeInView.swift | 399 ++++++++++++++++++
+ Apps/Wiederwert/Tests/DataSheetTests.swift    |  96 ++++-
+ Apps/Wiederwert/Tests/TypeInTests.swift       | 121 ++++++
+ Apps/Wiederwert/project.yml                   |   2 +-
+ Apps/Wiederwert/screenshots.txt               |   2 +
+ proxy/src/recipes/resale.ts                   |   8 +-
+ proxy/test/resale.test.ts                     |  53 +++
+ 17 files changed, 1103 insertions(+), 17 deletions(-)
+ create mode 100644 Apps/Wiederwert/Sources/Barcode.swift
+ create mode 100644 Apps/Wiederwert/Sources/Views/BarcodeReader.swift
+ create mode 100644 Apps/Wiederwert/Sources/Views/TypeInView.swift
+ create mode 100644 Apps/Wiederwert/Tests/TypeInTests.swift
+
+diff --git a/Apps/Wiederwert/APP.md b/Apps/Wiederwert/APP.md
+index bbda6164..1d249df1 100644
+--- a/Apps/Wiederwert/APP.md
++++ b/Apps/Wiederwert/APP.md
+@@ -16,6 +16,8 @@ Kleinanzeigen, eBay).
+ 
+ ## Eigener Nutzen
+ - Bis zu drei Fotos: Teil, Etikett, Mängel.
++- Ohne Foto eintippen (Einstieg im Stapel): Teil in einem Satz beschreiben, dasselbe Ergebnis und Inserat wie nach einem Foto. Zählt wie eine Foto-Auswertung. Die App sagt vor und nach der Auswertung, dass ohne Foto nichts geprüft ist; Angaben gelten als „Angabe des Verkäufers“, die KI ergänzt nichts.
++- Strichcode für Bücher, Spiele, Filme, Musik: Die Kamera liest EAN/ISBN auf dem iPhone. Bei einer ISBN kommen Titel und Autor aus Open Library (offene Datenbank, mit Quelle genannt, „bitte prüfen“); andere Nummern werden nicht nachgeschlagen, der Nutzer schreibt dazu, was es ist. Nicht gefunden oder nicht erreichbar wird ehrlich gesagt.
+ - Marke, Zustand und eine grobe Preis-Orientierung (ehrlich gekennzeichnet: im Test lag nur jedes zweite bis zehnte Teil in der Spanne).
+ - Hauptknopf „Verkaufte Artikel ansehen“: eBay-Suche nach verkauften Artikeln, gefüllt nur mit belegten Angaben. Danach eigener Preis (eintippen, „Orientierung nehmen“ oder „Wie letzter Verkauf“).
+ - Geprüftes Inserat: nur belegte Angaben, abhaken, kopieren oder mit einem Knopf an die Plattform übergeben; „Dir bleiben“ nach Gebühren.
+@@ -38,7 +40,7 @@ Kleinanzeigen, eBay).
+ 
+ ## Datenblatt (Messlatte 3.0, Punkt 4)
+ 
+-Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die folgenden Angaben übertragen. Stand: 2026-11-28, Code-Stand Zweig `claude/project-thread-e4wcma`. Am gebauten Stand geprüft durch den Abfang-Test `Tests/DataSheetTests.swift` (Muster GainPlate): Jede Anfrage wird im Simulator abgefangen und Feld für Feld mit dieser Tabelle verglichen (Teil-Auswertung mit 3 Fotos, Angebot prüfen, Fragebogen-Angaben, Suchbegriff für verkaufte Artikel).
++Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die folgenden Angaben übertragen. Stand: 2026-11-28, Code-Stand Zweig `claude/project-thread-e4wcma`. Am gebauten Stand geprüft durch den Abfang-Test `Tests/DataSheetTests.swift` (Muster GainPlate): Jede Anfrage wird im Simulator abgefangen und Feld für Feld mit dieser Tabelle verglichen (Teil-Auswertung mit 3 Fotos, Angebot prüfen, Fragebogen-Angaben, Suchbegriff für verkaufte Artikel; seit 30.11. auch Text-Auswertung ohne Foto und Buch-Suche per ISBN).
+ 
+ | Angabe | Wann | An wen | Wofür |
+ | --- | --- | --- | --- |
+@@ -48,6 +50,9 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die folgende
+ | Korrekturen des Nutzers (`user_correction`) | nur bei „neu bewerten“ | Vermittler → KI-Dienst | neue Auswertung derselben Fotos |
+ | Bevorzugte Marktplätze und Verkaufsziel aus dem Fragebogen (`preferred_markets`, `goal`) | mit jeder Auswertung | Vermittler → KI-Dienst | Empfehlung des Marktplatzes, Preisstrategie. Färbt das Urteil nicht über Echtheit oder Zustand |
+ | Art der Auswertung (`mode` = `check_offer`) | nur bei „Angebot prüfen“ | Vermittler → KI-Dienst | Auswertung als Kaufangebot statt als eigenes Teil |
++| Eingetippte Beschreibung des Teils ohne Foto (`description`, höchstens 280 Zeichen; nach einem Buch-Strichcode „Buch: Titel von Autor, ISBN …“) und die Kennzeichnung `input` = `text` | nur bei „Ohne Foto eintippen“, erst nach Tipp auf „Auswerten“ und mit Zustimmung | Vermittler → KI-Dienst | Auswertung ohne Foto. Es wird kein Bild gesendet; Marktplätze, Ziel, Sprache und Land wie beim Foto, Ergänzungen als `user_correction` |
++| ISBN eines Buchs (13 Ziffern), sonst nichts: kein App-Schlüssel, keine Gerätekennung, kein Foto | nur nach dem Lesen eines Buch-Strichcodes (beginnt mit 978 oder 979) | Open Library (openlibrary.org, Internet Archive), direkt vom iPhone; wie bei jedem Abruf sieht der Dienst die IP-Adresse und den App-Namen `Wiederwert/1.0 (iOS)` | Titel, Autor, Verlag und Jahr nachschlagen |
++| Kamerabild beim Strichcode-Lesen; andere Strichcodes (EAN ohne Buch-Vorsatz) | beim Lesen | niemand, bleibt auf dem iPhone (die Nummer steht nur im Textfeld und geht erst mit „Auswerten“ als Teil der Beschreibung hinaus) | Nummer erkennen |
+ | Rückfrage des Nutzers zum Ergebnis (`user_question`, höchstens 280 Zeichen) | nur wenn eingetippt | Vermittler → KI-Dienst | neue Auswertung derselben Fotos |
+ | Suchbegriff aus belegten Angaben des Teils (Art, Marke und Modell nur mit Beleg), ohne Preise | nur bei Tipp auf „Verkaufte Artikel ansehen“ | eBay, als Webseite im Browser der App | Vergleich mit echten Verkäufen |
+ | Zeitpunkt „Inserat fertig“ (`listingReadyAt`) | beim ersten Kopieren | niemand, bleibt auf dem iPhone | Messung für den Pilot-Test |
+diff --git a/Apps/Wiederwert/Resources/de.lproj/InfoPlist.strings b/Apps/Wiederwert/Resources/de.lproj/InfoPlist.strings
+index 41b1b465..f0bcfc59 100644
+--- a/Apps/Wiederwert/Resources/de.lproj/InfoPlist.strings
++++ b/Apps/Wiederwert/Resources/de.lproj/InfoPlist.strings
+@@ -1,2 +1,2 @@
+-"NSCameraUsageDescription" = "Wiederwert fotografiert dein Kleidungsstück, um Marke, Zustand und Verkaufspreis zu schätzen.";
++"NSCameraUsageDescription" = "Wiederwert fotografiert dein Teil, um Marke, Zustand und Verkaufspreis zu schätzen, und liest Strichcodes von Büchern, Spielen und Medien.";
+ "NSPhotoLibraryAddUsageDescription" = "Wiederwert sichert deine Inserat-Fotos auf Wunsch in deiner Mediathek.";
+diff --git a/Apps/Wiederwert/Resources/de.lproj/Localizable.strings b/Apps/Wiederwert/Resources/de.lproj/Localizable.strings
+index cd94fc6a..848709fb 100644
+--- a/Apps/Wiederwert/Resources/de.lproj/Localizable.strings
++++ b/Apps/Wiederwert/Resources/de.lproj/Localizable.strings
+@@ -410,3 +410,42 @@
+ "check.proceeds.afterConfirm" = "Was dir nach Gebühren bleibt, siehst du nach dem Bestätigen.";
+ "stack.total.open" = "Teile mit offenem Preis zählen nicht mit: %d";
+ "check.price.confirmAmount" = "%@ bestätigen";
++
++/* Agent A: Eintippen und Strichcode */
++"typein.entry" = "Ohne Foto eintippen";
++"typein.entry.sub" = "Teil beschreiben oder Strichcode eines Buchs lesen";
++"typein.title" = "Ohne Foto";
++"typein.lead" = "Beschreib dein Teil in einem Satz. Du bekommst dasselbe Inserat wie nach einem Foto.";
++"typein.placeholder" = "z. B. Winterjacke, Marke, Größe M, kaum getragen";
++"typein.hint" = "Marke, Modell, Größe, Zustand";
++"typein.honest" = "Ohne Foto ist nichts geprüft. Ins Inserat kommt nur, was du schreibst. Die Preisspanne ist gröber als mit Foto.";
++"typein.consent" = "Nur dieser Text geht zur Auswertung an den KI-Dienst %@. Wir speichern ihn nicht; der Dienst kann Anfragen kurz vorhalten, um Missbrauch zu erkennen. Deine Zustimmung gilt auch für Fotos. Du nimmst sie im Profil jederzeit zurück.";
++"typein.consent.privacy" = "Datenschutz";
++"typein.go" = "Auswerten";
++"typein.go.agree" = "Einverstanden, auswerten";
++"typein.counts" = "Zählt wie ein Foto. Noch %d gratis.";
++"typein.analyzing" = "Dein Text wird ausgewertet …";
++"typein.analyzing.note" = "Das dauert meist ein paar Sekunden.";
++"typein.none.title" = "Das konnten wir nicht bewerten";
++"typein.none.body" = "Im Text steht nichts, das sich gebraucht verkaufen lässt. Schreib, was es ist, dazu Marke und Zustand.";
++"typein.none.free" = "Das zählt nicht als Auswertung.";
++"typein.error.title" = "Das hat nicht geklappt";
++"typein.error" = "Prüf die Verbindung und versuch es noch einmal.";
++"typein.result.note" = "Aus deinem Text, ohne Foto. Nichts davon ist geprüft. Bitte jede Angabe ansehen.";
++"typein.next" = "Nächstes Teil eintippen";
++"typein.scan.button" = "Strichcode lesen";
++"typein.scan.sub" = "Für Bücher, Spiele, Filme und Musik";
++"typein.scan.title" = "Strichcode";
++"typein.scan.hint" = "Halte den Strichcode auf der Rückseite ins Bild.";
++"typein.book.prefix" = "Buch";
++"typein.book.byWord" = "von";
++"typein.book.loading" = "Suche das Buch bei Open Library …";
++"typein.book.found" = "Gefunden bei Open Library";
++"typein.book.check" = "Bitte prüfen, ob Titel und Ausgabe stimmen. Schreib den Zustand dazu, zum Beispiel „gelesen, Rücken ohne Knick“.";
++"typein.book.notFound.title" = "Nicht gefunden";
++"typein.book.notFound" = "Dieses Buch steht nicht bei Open Library. Die ISBN ist eingetragen. Schreib Titel, Autor und Zustand dazu.";
++"typein.book.offline.title" = "Open Library ist nicht erreichbar";
++"typein.book.offline" = "Die ISBN ist eingetragen. Schreib Titel, Autor und Zustand dazu oder lies den Strichcode später noch einmal.";
++"typein.ean.title" = "Nummer gelesen";
++"typein.ean.note" = "Zu dieser Nummer schlagen wir nichts nach. Schreib dazu, was es ist: Titel, Ausgabe und Zustand.";
++"typein.shot.text" = "Wollpullover mit Zopfmuster, Größe M, kaum getragen";
+diff --git a/Apps/Wiederwert/Resources/en.lproj/InfoPlist.strings b/Apps/Wiederwert/Resources/en.lproj/InfoPlist.strings
+index 26cb1b11..bddaae1a 100644
+--- a/Apps/Wiederwert/Resources/en.lproj/InfoPlist.strings
++++ b/Apps/Wiederwert/Resources/en.lproj/InfoPlist.strings
+@@ -1,2 +1,2 @@
+-"NSCameraUsageDescription" = "Wiederwert takes photos of your clothing to estimate brand, condition and resale price.";
++"NSCameraUsageDescription" = "Wiederwert takes photos of your item to estimate brand, condition and resale price, and reads barcodes on books, games and media.";
+ "NSPhotoLibraryAddUsageDescription" = "Wiederwert saves your listing photos to your library when you ask it to.";
+diff --git a/Apps/Wiederwert/Resources/en.lproj/Localizable.strings b/Apps/Wiederwert/Resources/en.lproj/Localizable.strings
+index a9616e1b..95843dd6 100644
+--- a/Apps/Wiederwert/Resources/en.lproj/Localizable.strings
++++ b/Apps/Wiederwert/Resources/en.lproj/Localizable.strings
+@@ -410,3 +410,42 @@
+ "check.proceeds.afterConfirm" = "You see what you keep after fees once you confirm the price.";
+ "stack.total.open" = "Items with an open price are not counted: %d";
+ "check.price.confirmAmount" = "Confirm %@";
++
++/* Agent A: Eintippen und Strichcode */
++"typein.entry" = "Type it in, no photo";
++"typein.entry.sub" = "Describe an item or read a book's barcode";
++"typein.title" = "No photo";
++"typein.lead" = "Describe your item in one sentence. You get the same listing as after a photo.";
++"typein.placeholder" = "e.g. winter jacket, brand, size M, barely worn";
++"typein.hint" = "Brand, model, size, condition";
++"typein.honest" = "Nothing is checked without a photo. The listing only contains what you write. The price range is rougher than with a photo.";
++"typein.consent" = "Only this text goes to the AI service %@ for the estimate. We do not store it; the service may keep requests briefly to detect misuse. Your consent also covers photos. You can withdraw it in your profile at any time.";
++"typein.consent.privacy" = "Privacy";
++"typein.go" = "Estimate";
++"typein.go.agree" = "Agree and estimate";
++"typein.counts" = "Counts like a photo. %d free left.";
++"typein.analyzing" = "Reading your text …";
++"typein.analyzing.note" = "This usually takes a few seconds.";
++"typein.none.title" = "We could not assess this";
++"typein.none.body" = "The text names nothing that can be sold second-hand. Write what it is, plus brand and condition.";
++"typein.none.free" = "This does not count as an estimate.";
++"typein.error.title" = "That did not work";
++"typein.error" = "Check your connection and try again.";
++"typein.result.note" = "From your text, without a photo. None of it is checked. Please look at every detail.";
++"typein.next" = "Type in the next item";
++"typein.scan.button" = "Read a barcode";
++"typein.scan.sub" = "For books, games, films and music";
++"typein.scan.title" = "Barcode";
++"typein.scan.hint" = "Hold the barcode on the back in the frame.";
++"typein.book.prefix" = "Book";
++"typein.book.byWord" = "by";
++"typein.book.loading" = "Looking up the book at Open Library …";
++"typein.book.found" = "Found at Open Library";
++"typein.book.check" = "Please check that title and edition are right. Add the condition, for example “read, spine without creases”.";
++"typein.book.notFound.title" = "Not found";
++"typein.book.notFound" = "Open Library does not list this book. The ISBN is filled in. Add title, author and condition.";
++"typein.book.offline.title" = "Open Library cannot be reached";
++"typein.book.offline" = "The ISBN is filled in. Add title, author and condition, or read the barcode again later.";
++"typein.ean.title" = "Number read";
++"typein.ean.note" = "We do not look anything up for this number. Write what it is: title, edition and condition.";
++"typein.shot.text" = "Cable-knit wool jumper, size M, barely worn";
+diff --git a/Apps/Wiederwert/Sources/Barcode.swift b/Apps/Wiederwert/Sources/Barcode.swift
+new file mode 100644
+index 00000000..7f572fe6
+--- /dev/null
++++ b/Apps/Wiederwert/Sources/Barcode.swift
+@@ -0,0 +1,210 @@
++import Foundation
++
++/// Strichcode-Nummern prüfen (EAN, ISBN). Reine Rechnung ohne Ansicht und ohne Netz.
++enum Barcode {
++    /// Nur Ziffern (und ein „X“ als Prüfzeichen der alten ISBN): Bindestriche und Leerzeichen fallen weg.
++    static func normalized(_ raw: String) -> String {
++        String(raw.uppercased().filter { $0.isASCII && ($0.isNumber || $0 == "X") })
++    }
++
++    /// EAN-8, UPC-A (12) oder EAN-13 mit gültiger Prüfziffer.
++    static func isValidEAN(_ code: String) -> Bool {
++        let digits = code.compactMap(\.wholeNumberValue)
++        guard digits.count == code.count, [8, 12, 13].contains(digits.count), let check = digits.last else { return false }
++        let sum = digits.dropLast().reversed().enumerated().reduce(0) { $0 + $1.element * ($1.offset % 2 == 0 ? 3 : 1) }
++        return (10 - sum % 10) % 10 == check
++    }
++
++    /// Alte zehnstellige ISBN mit gültigem Prüfzeichen (letzte Stelle darf „X“ sein).
++    static func isValidISBN10(_ code: String) -> Bool {
++        let characters = Array(code)
++        guard characters.count == 10 else { return false }
++        var sum = 0
++        for (index, character) in characters.enumerated() {
++            let value: Int
++            if let digit = character.wholeNumberValue, character.isASCII {
++                value = digit
++            } else if character == "X", index == 9 {
++                value = 10
++            } else {
++                return false
++            }
++            sum += value * (10 - index)
++        }
++        return sum % 11 == 0
++    }
++
++    /// ISBN als 13 Ziffern: Buch-Strichcode (beginnt mit 978 oder 979) oder umgerechnete alte ISBN. Sonst `nil`.
++    static func isbn13(_ raw: String) -> String? {
++        let code = normalized(raw)
++        if code.count == 13, isValidEAN(code), code.hasPrefix("978") || code.hasPrefix("979") { return code }
++        guard isValidISBN10(code) else { return nil }
++        let body = "978" + String(code.prefix(9))
++        let digits = body.compactMap(\.wholeNumberValue)
++        let sum = digits.enumerated().reduce(0) { $0 + $1.element * ($1.offset % 2 == 0 ? 1 : 3) }
++        return body + String((10 - sum % 10) % 10)
++    }
++
++    /// Was die Kamera gelesen hat.
++    enum Kind: Equatable {
++        /// Buch: ISBN mit 13 Ziffern.
++        case isbn(String)
++        /// Anderer Artikel: nur die Nummer, kein Nachschlagen.
++        case ean(String)
++    }
++
++    static func kind(_ raw: String) -> Kind? {
++        if let isbn = isbn13(raw) { return .isbn(isbn) }
++        let code = normalized(raw)
++        return isValidEAN(code) ? .ean(code) : nil
++    }
++}
++
++/// Buch aus Open Library (offene Datenbank, kein Schlüssel nötig).
++struct BookInfo: Equatable {
++    var isbn: String
++    var title: String
++    var authors: [String]
++    var publisher: String
++    var year: String
++
++    /// „Der Vorleser von Bernhard Schlink“.
++    var headline: String {
++        authors.isEmpty ? title : "\(title) \(T("typein.book.byWord")) \(authors.joined(separator: ", "))"
++    }
++
++    /// Verlag und Jahr, soweit bekannt.
++    var detail: String { [publisher, year].filter { !$0.isEmpty }.joined(separator: ", ") }
++}
++
++/// Nachschlagen eines Buchs. Gesendet wird nur die ISBN (Datenblatt in APP.md): kein App-Schlüssel, keine Gerätekennung.
++enum OpenLibrary {
++    static let userAgent = "Wiederwert/1.0 (iOS)"
++
++    enum LookupError: Error, Equatable { case notFound, offline }
++
++    static func url(isbn: String) -> URL? {
++        guard let isbn = Barcode.isbn13(isbn) else { return nil }
++        var components = URLComponents(string: "https://openlibrary.org/api/books")
++        components?.queryItems = [
++            URLQueryItem(name: "bibkeys", value: "ISBN:\(isbn)"),
++            URLQueryItem(name: "format", value: "json"),
++            URLQueryItem(name: "jscmd", value: "data")
++        ]
++        return components?.url
++    }
++
++    /// `true`, wenn die Antwort wirklich von der Datenbank stammt (ein JSON-Objekt, auch ein leeres).
++    static func isDatabaseAnswer(_ data: Data) -> Bool {
++        ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any]) != nil
++    }
++
++    /// Antwort lesen. Ohne Titel gilt das Buch als nicht gefunden.
++    static func parse(_ data: Data, isbn: String) -> BookInfo? {
++        guard let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
++              let entry = (object["ISBN:\(isbn)"] ?? object.values.first) as? [String: Any],
++              let rawTitle = entry["title"] as? String else { return nil }
++        let title = rawTitle.trimmingCharacters(in: .whitespacesAndNewlines)
++        guard !title.isEmpty else { return nil }
++        func names(_ key: String) -> [String] {
++            ((entry[key] as? [[String: Any]]) ?? [])
++                .compactMap { ($0["name"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) }
++                .filter { !$0.isEmpty }
++        }
++        let subtitle = (entry["subtitle"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
++        return BookInfo(
++            isbn: isbn,
++            title: subtitle.isEmpty ? title : "\(title): \(subtitle)",
++            authors: Array(names("authors").prefix(3)),
++            publisher: names("publishers").first ?? "",
++            year: year(entry["publish_date"] as? String)
++        )
++    }
++
++    /// „March 2004“, „2004-03-01“ → „2004“. Ohne vierstellige Jahreszahl leer.
++    static func year(_ text: String?) -> String {
++        guard let text, let range = text.range(of: #"(1[5-9]|20)\d{2}"#, options: .regularExpression) else { return "" }
++        return String(text[range])
++    }
++
++    static func lookup(isbn raw: String, session: URLSession = .shared) async throws -> BookInfo {
++        guard let isbn = Barcode.isbn13(raw), let url = url(isbn: isbn) else { throw LookupError.notFound }
++        var request = URLRequest(url: url, timeoutInterval: 15)
++        request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
++        let data: Data
++        do {
++            let (body, response) = try await session.data(for: request)
++            guard let http = response as? HTTPURLResponse, http.statusCode == 200 else { throw LookupError.offline }
++            data = body
++        } catch {
++            throw LookupError.offline
++        }
++        // Nur eine echte Antwort der Datenbank darf „nicht gefunden“ heißen; eine Fehlerseite heißt „nicht erreichbar“.
++        guard isDatabaseAnswer(data) else { throw LookupError.offline }
++        guard let book = parse(data, isbn: isbn) else { throw LookupError.notFound }
++        return book
++    }
++}
++
++/// „Ohne Foto eintippen“: Text und Zusammenhang für die Auswertung. Reine Logik, damit sie testbar bleibt.
++enum TypeIn {
++    /// Der Vermittler kürzt jede Angabe auf 300 Zeichen; die App bleibt darunter.
++    static let maxLength = 280
++    /// So oft kann ein Ergebnis mit Ergänzungen neu ausgewertet werden (wie nach einem Foto).
++    static let reanalyses = 3
++
++    /// Leerraum zusammenziehen, auf die Höchstlänge kürzen.
++    static func clean(_ text: String) -> String {
++        let joined = text.split(whereSeparator: { $0.isWhitespace || $0.isNewline }).joined(separator: " ")
++        return String(joined.prefix(maxLength))
++    }
++
++    /// Eine Beschreibung braucht Wörter: Eine Nummer allein („EAN 4006381333931“) sagt nicht, was es ist.
++    static func isDescriptive(_ text: String) -> Bool {
++        let words = clean(text).split(separator: " ").filter { word in
++            let upper = word.uppercased().trimmingCharacters(in: .punctuationCharacters)
++            return upper != "EAN" && upper != "ISBN" && word.filter(\.isLetter).count >= 2
++        }
++        return words.joined().filter(\.isLetter).count >= 3
++    }
++
++    /// „Buch: Der Vorleser von Bernhard Schlink (Diogenes, 1997), ISBN 9783257229530“. Der Titel wird gekürzt, die ISBN bleibt ganz.
++    static func bookText(_ book: BookInfo) -> String {
++        let tail = (book.detail.isEmpty ? "" : " (\(book.detail))") + ", ISBN \(book.isbn)"
++        let by = book.authors.isEmpty ? "" : " \(T("typein.book.byWord")) \(book.authors.joined(separator: ", "))"
++        let prefix = T("typein.book.prefix") + ": "
++        let fixed = prefix.count + tail.count
++        var middle = book.title + by
++        if fixed + middle.count > maxLength {
++            // Erst der Zusatz zum Autor, dann der Titel.
++            let room = max(maxLength - fixed, 0)
++            middle = String((book.title.count <= room ? book.title : String(book.title.prefix(max(room - 1, 0))) + "…").prefix(room))
++        }
++        return prefix + middle + tail
++    }
++
++    /// Anderer Strichcode: Die Nummer steht schon da, der Nutzer schreibt dazu, was es ist.
++    static func eanText(_ code: String) -> String { "EAN \(code): " }
++
++    /// Buch, das Open Library nicht kennt: Die ISBN steht schon da, Titel und Autor werden getippt.
++    static func isbnText(_ isbn: String) -> String { "ISBN \(isbn): " }
++
++    /// Zusammenhang der Text-Auswertung: wie beim Foto (Marktplätze, Ziel), dazu `input` = „text“.
++    static func context(base: [String: String], corrections: [String: String] = [:]) -> [String: String] {
++        var context = base.filter { ["preferred_markets", "goal"].contains($0.key) }
++        context["input"] = "text"
++        if let correction = correctionText(corrections) { context["user_correction"] = correction }
++        return context
++    }
++
++    /// Ergänzungen des Nutzers als eine Zeile („Größe: M; Marke: Levi's“), höchstens 280 Zeichen (wie im Kern).
++    static func correctionText(_ corrections: [String: String]) -> String? {
++        let parts = corrections.keys.sorted().compactMap { key -> String? in
++            let value = (corrections[key] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
++            guard !value.isEmpty else { return nil }
++            return key.isEmpty ? value : "\(key): \(value)"
++        }
++        guard !parts.isEmpty else { return nil }
++        return String(parts.joined(separator: "; ").prefix(280))
++    }
++}
+diff --git a/Apps/Wiederwert/Sources/Views/BarcodeReader.swift b/Apps/Wiederwert/Sources/Views/BarcodeReader.swift
+new file mode 100644
+index 00000000..87e54db2
+--- /dev/null
++++ b/Apps/Wiederwert/Sources/Views/BarcodeReader.swift
+@@ -0,0 +1,80 @@
++import SwiftUI
++import VisionKit
++import PhotoCore
++
++/// Strichcode-Leser der Kamera (VisionKit) für Bücher, Spiele und Medien. Das Bild bleibt auf dem iPhone;
++/// weiter geht nur die gelesene Nummer. Auf Geräten ohne Unterstützung bleibt der Knopf weg.
++struct BarcodeReader: UIViewControllerRepresentable {
++    let onCode: (String) -> Void
++
++    @MainActor static var isAvailable: Bool {
++        DataScannerViewController.isSupported && DataScannerViewController.isAvailable
++    }
++
++    func makeUIViewController(context: Context) -> DataScannerViewController {
++        let controller = DataScannerViewController(
++            recognizedDataTypes: [.barcode(symbologies: [.ean13, .ean8])],
++            qualityLevel: .balanced,
++            recognizesMultipleItems: false,
++            isHighFrameRateTrackingEnabled: false,
++            isHighlightingEnabled: true
++        )
++        controller.delegate = context.coordinator
++        return controller
++    }
++
++    func updateUIViewController(_ controller: DataScannerViewController, context: Context) {
++        if !controller.isScanning { try? controller.startScanning() }
++    }
++
++    func makeCoordinator() -> Coordinator { Coordinator(onCode: onCode) }
++
++    @MainActor
++    final class Coordinator: NSObject, DataScannerViewControllerDelegate {
++        let onCode: (String) -> Void
++        private var done = false
++
++        init(onCode: @escaping (String) -> Void) { self.onCode = onCode }
++
++        func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
++            guard !done else { return }
++            for item in addedItems {
++                if case .barcode(let barcode) = item, let code = barcode.payloadStringValue, Barcode.kind(code) != nil {
++                    done = true
++                    dataScanner.stopScanning()
++                    Haptics.tick()
++                    onCode(code)
++                    return
++                }
++            }
++        }
++    }
++}
++
++/// Blatt mit Kamera, Überschrift und „Abbrechen“.
++struct BarcodeReaderSheet: View {
++    @Environment(\.theme) private var theme
++    let onCode: (String) -> Void
++    let onCancel: () -> Void
++
++    var body: some View {
++        NavigationStack {
++            BarcodeReader(onCode: onCode)
++                .ignoresSafeArea(edges: .bottom)
++                .overlay(alignment: .bottom) {
++                    Text(T("typein.scan.hint"))
++                        .font(theme.font(.subheadline, weight: .medium))
++                        .multilineTextAlignment(.center)
++                        .padding(.horizontal, 16)
++                        .padding(.vertical, 10)
++                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
++                        .padding(20)
++                }
++                .navigationTitle(T("typein.scan.title"))
++                .navigationBarTitleDisplayMode(.inline)
++                .toolbar {
++                    ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel"), action: onCancel) }
++                }
++        }
++    }
++}
+diff --git a/Apps/Wiederwert/Sources/Views/ItemResultView.swift b/Apps/Wiederwert/Sources/Views/ItemResultView.swift
+index dcb6b4de..b1d9f696 100644
+--- a/Apps/Wiederwert/Sources/Views/ItemResultView.swift
++++ b/Apps/Wiederwert/Sources/Views/ItemResultView.swift
+@@ -22,6 +22,10 @@ struct ItemResultView: View {
+     var onCorrect: ([String: String]) -> Void = { _ in }
+     /// Schließen; `true`, wenn das Teil gespeichert wurde.
+     let onDone: (Bool) -> Void
++    /// `false` bei „Ohne Foto eintippen“: kein Bild, kein Fotostudio, keine Teilen-Karte; im Stapel liegt das Teil ohne Foto.
++    var hasPhoto: Bool = true
++    private var photoForSharing: UIImage? { hasPhoto ? listingImage : nil }
++    private var photoForStack: Data? { hasPhoto ? ImagePrep.thumbnailJPEG(listingImage) : nil }
+ 
+     @State private var strategy = AppRecipe.defaultStrategy(answers: OnboardingStore.load())
+     @State private var savedItem: ClosetItem?
+@@ -69,7 +73,7 @@ struct ItemResultView: View {
+                     Button(T("common.close")) { onDone(savedItem != nil) }
+                 }
+                 ToolbarItem(placement: .keyboard) { Button(T("common.done")) { priceFocused = false } }
+-                if analysis.isUsable {
++                if analysis.isUsable && hasPhoto {
+                     ToolbarItem(placement: .topBarTrailing) {
+                         Button {
+                             if let card = ShareCard.render(image: listingImage, analysis: analysis, showPrice: showPrice, theme: theme) {
+@@ -113,7 +117,13 @@ struct ItemResultView: View {
+         ScrollView {
+             VStack(alignment: .leading, spacing: 18) {
+                 header
+-                if handedOver { openPlatformCard }
++                if !hasPhoto {
++                    // Ohne Foto ist nichts geprüft: Das bleibt über dem ganzen Ergebnis sichtbar (Messlatte Nr. 37).
++                    Label(T("typein.result.note"), systemImage: "text.cursor")
++                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
++                        .fixedSize(horizontal: false, vertical: true)
++                }
++                if handedOver && hasPhoto { openPlatformCard }
+                 if analysis.needsAuthenticityCheck || Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
+                     FakeChecklist()
+                 }
+@@ -167,7 +177,7 @@ struct ItemResultView: View {
+                         saveOnly()
+                         onRetake()
+                     } label: {
+-                        Label(T("result.next"), systemImage: "camera")
++                        Label(T("result.next"), systemImage: hasPhoto ? "camera" : "square.and.pencil")
+                             .font(theme.font(.subheadline, weight: .semibold))
+                             .frame(maxWidth: .infinity)
+                     }
+@@ -211,7 +221,7 @@ struct ItemResultView: View {
+                     Button {
+                         onRetake()
+                     } label: {
+-                        Label(T("result.next.only"), systemImage: "camera.fill")
++                        Label(T(hasPhoto ? "result.next.only" : "typein.next"), systemImage: hasPhoto ? "camera.fill" : "square.and.pencil")
+                     }
+                     .buttonStyle(.primary)
+                 } else {
+@@ -350,12 +360,13 @@ struct ItemResultView: View {
+             applyOwnPrice()
+         }
+         let text = Selling.applying(edits, to: Selling.listing(analysis, for: platform, price: listingPrice, shipping: Selling.shipping, confirmed: confirmed), platform: platform)
+-        shareItems = ListingHandover.items(title: text.title, text: text.text, photo: listingImage)
++        shareItems = ListingHandover.items(title: text.title, text: text.text, photo: photoForSharing)
+         handedOver = true
+     }
+ 
+     private var header: some View {
+         HStack(alignment: .top, spacing: 16) {
++            if hasPhoto {
+             VStack(spacing: 8) {
+                 Image(uiImage: listingImage)
+                     .resizable().scaledToFill()
+@@ -378,6 +389,7 @@ struct ItemResultView: View {
+                     }
+                 }
+             }
++            }
+             VStack(alignment: .leading, spacing: 8) {
+                 if !analysis.item.brand.isEmpty {
+                     HStack(spacing: 6) {
+@@ -561,7 +573,7 @@ struct ItemResultView: View {
+     private func saveOnly() {
+         Haptics.tap()
+         guard savedItem == nil else { return }
+-        let item = ClosetItem(analysis: analysis, photo: ImagePrep.thumbnailJPEG(listingImage), strategy: strategy)
++        let item = ClosetItem(analysis: analysis, photo: photoForStack, strategy: strategy)
+         context.insert(item)
+         try? context.save()
+         savedItem = item
+@@ -574,7 +586,7 @@ struct ItemResultView: View {
+     private func startSelling() {
+         Haptics.tap()
+         if savedItem == nil {
+-            let item = ClosetItem(analysis: analysis, photo: ImagePrep.thumbnailJPEG(listingImage), strategy: strategy)
++            let item = ClosetItem(analysis: analysis, photo: photoForStack, strategy: strategy)
+             context.insert(item)
+             try? context.save()
+             savedItem = item
+diff --git a/Apps/Wiederwert/Sources/Views/RootView.swift b/Apps/Wiederwert/Sources/Views/RootView.swift
+index dbf923b4..4e5dc98e 100644
+--- a/Apps/Wiederwert/Sources/Views/RootView.swift
++++ b/Apps/Wiederwert/Sources/Views/RootView.swift
+@@ -9,12 +9,14 @@ struct RootView: View {
+     @State private var tab = "home"
+     @State private var showScan = false
+     @State private var showBargain = false
++    /// „Ohne Foto eintippen“ und Strichcode (TypeInView).
++    @State private var showTypeIn = false
+ 
+     var body: some View {
+         TabShell(
+             tabs: [
+                 ShellTab(id: "home", title: T("tab.stack"), systemImage: "square.stack.3d.up.fill") {
+-                    StackView(onScan: { showScan = true })
++                    StackView(onScan: { showScan = true }, onTypeIn: { showTypeIn = true })
+                 },
+                 ShellTab(id: "bargain", title: T("tab.bargain"), systemImage: "magnifyingglass") {
+                     BargainView(onCheck: { showBargain = true })
+@@ -35,6 +37,14 @@ struct RootView: View {
+         .onAppear {
+             if let start = ScreenshotSupport.startTab { tab = start }
+             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
++            // Belegbild der Eingabe ohne Foto (`-shotTypeIn text` oder `-shotTypeIn book`).
++            if TypeInShot.isRequested { showTypeIn = true }
++        }
++        .fullScreenCover(isPresented: $showTypeIn) {
++            TypeInView { saved in
++                if saved { tab = "home" }
++                showTypeIn = false
++            }
+         }
+         .fullScreenCover(isPresented: $showScan) {
+             ScanFlowView<ResaleAnalysis, ItemResultView>(
+@@ -73,7 +83,7 @@ struct RootView: View {
+                 )
+             }
+         }
+-        .reviewPrompt(core: core, isBusy: showScan || showBargain)
++        .reviewPrompt(core: core, isBusy: showScan || showBargain || showTypeIn)
+         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
+             guard wants else { return }
+             core.wantsImmediateScan = false
+diff --git a/Apps/Wiederwert/Sources/Views/StackView.swift b/Apps/Wiederwert/Sources/Views/StackView.swift
+index aeb7e25b..dd81af24 100644
+--- a/Apps/Wiederwert/Sources/Views/StackView.swift
++++ b/Apps/Wiederwert/Sources/Views/StackView.swift
+@@ -10,6 +10,8 @@ struct StackView: View {
+     @Environment(CoreServices.self) private var core
+     @Query(sort: \ClosetItem.createdAt, order: .reverse) private var items: [ClosetItem]
+     let onScan: () -> Void
++    /// Zweiter, ruhiger Weg neben der Kamera: Teil eintippen oder Strichcode lesen.
++    var onTypeIn: (() -> Void)? = nil
+     @State private var search = ""
+ 
+     private var filtered: [ClosetItem] {
+@@ -28,6 +30,24 @@ struct StackView: View {
+             ScrollView {
+                 VStack(alignment: .leading, spacing: 18) {
+                     hero
++                    if let onTypeIn {
++                        Button(action: onTypeIn) {
++                            HStack(spacing: 12) {
++                                Image(systemName: "keyboard").font(.body).foregroundStyle(theme.accent)
++                                VStack(alignment: .leading, spacing: 2) {
++                                    Text(T("typein.entry")).font(theme.font(.subheadline, weight: .semibold))
++                                    Text(T("typein.entry.sub")).font(theme.font(.caption)).foregroundStyle(.secondary)
++                                        .multilineTextAlignment(.leading)
++                                }
++                                Spacer(minLength: 0)
++                                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
++                            }
++                            .padding(14)
++                            .frame(maxWidth: .infinity, alignment: .leading)
++                            .cardSurface()
++                        }
++                        .buttonStyle(.plain)
++                    }
+                     if showPrice, let item = stale.first, let lower = Selling.staleSuggestion(of: item) {
+                         NavigationLink { StackItemView(item: item) } label: {
+                             Card(padding: 14) {
+diff --git a/Apps/Wiederwert/Sources/Views/TypeInView.swift b/Apps/Wiederwert/Sources/Views/TypeInView.swift
+new file mode 100644
+index 00000000..3552abf1
+--- /dev/null
++++ b/Apps/Wiederwert/Sources/Views/TypeInView.swift
+@@ -0,0 +1,399 @@
++import SwiftUI
++import PhotoCore
++
++/// „Ohne Foto eintippen“: Teil in Worten beschreiben (oder den Strichcode eines Buchs lesen) und dasselbe Ergebnis
++/// bekommen wie nach einem Foto. Zählt wie eine Foto-Auswertung; Zustimmung und Bezahlschranke gelten genauso.
++/// Ohne Foto ist nichts geprüft: Das sagt die Ansicht vor und nach der Auswertung.
++struct TypeInView: View {
++    @Environment(\.theme) private var theme
++    @Environment(CoreServices.self) private var core
++    /// Schließen; `true`, wenn ein Teil im Stapel abgelegt wurde.
++    let onDone: (Bool) -> Void
++
++    /// Was unter dem Textfeld steht.
++    enum Notice: Equatable {
++        case empty
++        case lookingUp
++        case book(BookInfo)
++        case bookNotFound
++        case lookupOffline
++        case ean
++        case rejected(String)
++        case failed(String)
++    }
++
++    @State private var text: String
++    @State private var notice: Notice
++    @State private var result: ResaleAnalysis?
++    @State private var isLoading = false
++    @State private var corrections: [String: String] = [:]
++    @State private var reanalysesLeft = TypeIn.reanalyses
++    @State private var showScanner = false
++    @State private var showPaywall = false
++    @State private var savedAny = false
++    @State private var task: Task<Void, Never>?
++    @FocusState private var focused: Bool
++
++    init(onDone: @escaping (Bool) -> Void) {
++        self.onDone = onDone
++        let shot = TypeInShot.current
++        _text = State(initialValue: shot?.text ?? "")
++        _notice = State(initialValue: shot?.notice ?? .empty)
++    }
++
++    private var entryText: String { TypeIn.clean(text) }
++    private var canAnalyze: Bool { TypeIn.isDescriptive(entryText) && !isLoading && notice != .lookingUp }
++
++    var body: some View {
++        Group {
++            if isLoading {
++                analyzing
++            } else if let result {
++                ItemResultView(
++                    image: UIImage(), analysis: result, isDemo: core.analysis.isDemo,
++                    onRetake: { startOver() },
++                    canReanalyze: reanalysesLeft > 0,
++                    onCorrect: { changes in reanalyze(changes) },
++                    onDone: { saved in onDone(saved || savedAny) },
++                    hasPhoto: false
++                )
++            } else {
++                entry
++            }
++        }
++        .sheet(isPresented: $showPaywall) {
++            PaywallView(content: core.paywall) { showPaywall = false }
++        }
++        .onDisappear { task?.cancel() }
++    }
++
++    // MARK: Eingabe
++
++    private var entry: some View {
++        NavigationStack {
++            ScrollView {
++                VStack(alignment: .leading, spacing: 18) {
++                    Text(T("typein.lead"))
++                        .font(theme.font(.subheadline)).foregroundStyle(.secondary)
++                        .fixedSize(horizontal: false, vertical: true)
++                    Card {
++                        VStack(alignment: .leading, spacing: 10) {
++                            TextField(T("typein.placeholder"), text: $text, axis: .vertical)
++                                .lineLimit(3...7)
++                                .font(theme.font(.body))
++                                .focused($focused)
++                                .accessibilityLabel(T("typein.title"))
++                            HStack(alignment: .firstTextBaseline) {
++                                Text(T("typein.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
++                                    .fixedSize(horizontal: false, vertical: true)
++                                Spacer(minLength: 8)
++                                Text("\(text.count)/\(TypeIn.maxLength)")
++                                    .font(theme.font(.caption)).monospacedDigit().foregroundStyle(.secondary)
++                                    .accessibilityHidden(true)
++                            }
++                        }
++                    }
++                    noticeView
++                    if BarcodeReader.isAvailable {
++                        Button {
++                            focused = false
++                            showScanner = true
++                        } label: {
++                            HStack(spacing: 12) {
++                                Image(systemName: "barcode.viewfinder").font(.title3).foregroundStyle(theme.accent)
++                                VStack(alignment: .leading, spacing: 2) {
++                                    Text(T("typein.scan.button")).font(theme.font(.subheadline, weight: .semibold))
++                                    Text(T("typein.scan.sub")).font(theme.font(.caption)).foregroundStyle(.secondary)
++                                        .multilineTextAlignment(.leading)
++                                }
++                                Spacer(minLength: 0)
++                                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
++                            }
++                            .padding(14)
++                            .frame(maxWidth: .infinity, alignment: .leading)
++                            .cardSurface()
++                        }
++                        .buttonStyle(.plain)
++                    }
++                    Label(T("typein.honest"), systemImage: "info.circle")
++                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
++                        .fixedSize(horizontal: false, vertical: true)
++                }
++                .padding(.horizontal, 20)
++                .padding(.top, 8)
++                .padding(.bottom, 24)
++            }
++            .scrollDismissesKeyboard(.interactively)
++            .screenBackground()
++            .navigationTitle(T("typein.title"))
++            .navigationBarTitleDisplayMode(.inline)
++            .toolbar {
++                ToolbarItem(placement: .cancellationAction) {
++                    Button(T("common.close")) { onDone(savedAny) }
++                }
++                ToolbarItem(placement: .keyboard) {
++                    HStack {
++                        Spacer()
++                        Button(T("common.done")) { focused = false }
++                    }
++                }
++            }
++            .safeAreaInset(edge: .bottom) { bottomBar }
++            .onChange(of: text) { _, new in
++                if new.count > TypeIn.maxLength { text = String(new.prefix(TypeIn.maxLength)) }
++                // Eine Meldung zur letzten Auswertung gilt nicht mehr, sobald der Text geändert wird.
++                switch notice {
++                case .rejected, .failed: notice = .empty
++                default: break
++                }
++            }
++            .sheet(isPresented: $showScanner) {
++                BarcodeReaderSheet(
++                    onCode: { code in
++                        showScanner = false
++                        handle(code: code)
++                    },
++                    onCancel: { showScanner = false }
++                )
++            }
++        }
++    }
++
++    private var bottomBar: some View {
++        VStack(spacing: 8) {
++            if !core.hasAIConsent {
++                VStack(spacing: 4) {
++                    Text(T("typein.consent", core.config.aiService.name))
++                        .font(theme.font(.caption)).foregroundStyle(.secondary)
++                        .multilineTextAlignment(.center)
++                        .fixedSize(horizontal: false, vertical: true)
++                    Link(T("typein.consent.privacy"), destination: core.config.legal.privacy)
++                        .font(theme.font(.caption, weight: .semibold))
++                        .tint(theme.accent)
++                }
++            }
++            Button {
++                analyze()
++            } label: {
++                Label(T(core.hasAIConsent ? "typein.go" : "typein.go.agree"), systemImage: "sparkles")
++                    .lineLimit(1).minimumScaleFactor(0.8)
++            }
++            .buttonStyle(.primary)
++            .disabled(!canAnalyze)
++            if !core.purchases.hasAccess {
++                Text(T("typein.counts", core.gate.freeScansLeft))
++                    .font(theme.font(.caption)).foregroundStyle(.secondary)
++            }
++        }
++        .padding(.horizontal, 20)
++        .padding(.vertical, 10)
++        .background(.bar)
++    }
++
++    @ViewBuilder
++    private var noticeView: some View {
++        switch notice {
++        case .empty:
++            EmptyView()
++        case .lookingUp:
++            HStack(spacing: 10) {
++                ProgressView()
++                Text(T("typein.book.loading")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
++            }
++        case .book(let book):
++            VStack(alignment: .leading, spacing: 6) {
++                Label(T("typein.book.found"), systemImage: "book.closed")
++                    .font(theme.font(.caption, weight: .bold)).foregroundStyle(theme.accent)
++                Text(book.headline).font(theme.font(.headline, weight: .semibold))
++                    .fixedSize(horizontal: false, vertical: true)
++                Text(([book.detail, "ISBN \(book.isbn)"].filter { !$0.isEmpty }).joined(separator: " · "))
++                    .font(theme.font(.caption)).monospacedDigit().foregroundStyle(.secondary)
++                Text(T("typein.book.check")).font(theme.font(.footnote)).foregroundStyle(.secondary)
++                    .fixedSize(horizontal: false, vertical: true)
++            }
++            .padding(14)
++            .frame(maxWidth: .infinity, alignment: .leading)
++            .cardSurface()
++            .accessibilityElement(children: .combine)
++        case .bookNotFound:
++            message(T("typein.book.notFound.title"), T("typein.book.notFound"), symbol: "questionmark.circle")
++        case .lookupOffline:
++            message(T("typein.book.offline.title"), T("typein.book.offline"), symbol: "wifi.slash")
++        case .ean:
++            message(T("typein.ean.title"), T("typein.ean.note"), symbol: "barcode")
++        case .rejected(let note):
++            message(T("typein.none.title"), (note.isEmpty ? T("typein.none.body") : note) + " " + T("typein.none.free"), symbol: "exclamationmark.circle")
++        case .failed(let reason):
++            message(T("typein.error.title"), reason, symbol: "exclamationmark.triangle")
++        }
++    }
++
++    private func message(_ title: String, _ body: String, symbol: String) -> some View {
++        HStack(alignment: .top, spacing: 12) {
++            Image(systemName: symbol).font(.title3).foregroundStyle(.orange)
++            VStack(alignment: .leading, spacing: 2) {
++                Text(title).font(theme.font(.subheadline, weight: .semibold))
++                Text(body).font(theme.font(.footnote)).foregroundStyle(.secondary)
++                    .fixedSize(horizontal: false, vertical: true)
++            }
++            Spacer(minLength: 0)
++        }
++        .padding(14)
++        .frame(maxWidth: .infinity, alignment: .leading)
++        .background(Color.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
++        .accessibilityElement(children: .combine)
++    }
++
++    // MARK: Auswertung
++
++    private var analyzing: some View {
++        VStack(spacing: 18) {
++            Spacer()
++            ProgressView().controlSize(.large).tint(theme.accent)
++            Text(T("typein.analyzing")).font(theme.heading(.title3)).multilineTextAlignment(.center)
++            Text("„\(entryText)“")
++                .font(theme.font(.subheadline)).foregroundStyle(.secondary)
++                .multilineTextAlignment(.center).lineLimit(4)
++            Text(T("typein.analyzing.note")).font(theme.font(.footnote)).foregroundStyle(.secondary)
++                .multilineTextAlignment(.center)
++            Spacer()
++            Button(T("common.cancel")) {
++                task?.cancel()
++                isLoading = false
++            }
++            .tint(theme.accent)
++        }
++        .padding(28)
++        .frame(maxWidth: .infinity, maxHeight: .infinity)
++        .screenBackground()
++    }
++
++    /// Erste Auswertung eines Textes: Zustimmung, Zugang, dann senden. Zählt nur, wenn ein brauchbares Ergebnis kommt.
++    private func analyze() {
++        guard canAnalyze else { return }
++        focused = false
++        // Der Tipp auf „Einverstanden, auswerten“ ist die Zustimmung; der Satz darüber sagt, was hinausgeht.
++        if !core.hasAIConsent { core.giveAIConsent() }
++        guard core.gate.canScan else {
++            showPaywall = true
++            return
++        }
++        corrections = [:]
++        reanalysesLeft = TypeIn.reanalyses
++        run(counts: true)
++    }
++
++    /// Neu auswerten mit Ergänzungen aus dem Ergebnis: derselbe Text, kostet keine weitere Auswertung.
++    private func reanalyze(_ changes: [String: String]) {
++        guard reanalysesLeft > 0, !isLoading else { return }
++        corrections.merge(changes) { _, new in new }
++        run(counts: false)
++    }
++
++    private func run(counts: Bool) {
++        let entry = entryText
++        let context = TypeIn.context(
++            base: AppRecipe.scanConfig(answers: OnboardingStore.load()).context(),
++            corrections: corrections
++        )
++        task?.cancel()
++        isLoading = true
++        task = Task { @MainActor in
++            do {
++                let output = try await core.analysis.analyze(ResaleAnalysis.self, text: entry, context: context)
++                guard !Task.isCancelled else { return }
++                if output.isUsable {
++                    if counts {
++                        core.gate.recordSuccessfulScan()
++                        core.notePositiveMoment()
++                    } else {
++                        reanalysesLeft -= 1
++                    }
++                    notice = .empty
++                    result = output
++                    Haptics.success()
++                } else if counts {
++                    // Nichts Verkäufliches im Text: zurück zur Eingabe, zählt nicht.
++                    result = nil
++                    notice = .rejected(output.note)
++                    Haptics.warning()
++                } else {
++                    // Die Ergänzung hat nichts Brauchbares ergeben: das bisherige Ergebnis bleibt stehen.
++                    reanalysesLeft -= 1
++                    Haptics.warning()
++                }
++            } catch is CancellationError {
++                return
++            } catch {
++                guard !Task.isCancelled else { return }
++                // Nach einem Fehler bleibt ein schon gezeigtes Ergebnis stehen; sonst steht der Grund unter dem Textfeld.
++                notice = .failed((error as? AnalysisError)?.errorDescription ?? T("typein.error"))
++                Haptics.warning()
++            }
++            isLoading = false
++        }
++    }
++
++    /// „Ablegen und nächstes Teil“ im Ergebnis: Das Teil liegt im Stapel, die Eingabe ist wieder leer.
++    private func startOver() {
++        savedAny = true
++        result = nil
++        text = ""
++        notice = .empty
++        corrections = [:]
++        reanalysesLeft = TypeIn.reanalyses
++    }
++
++    // MARK: Strichcode
++
++    private func handle(code: String) {
++        guard let kind = Barcode.kind(code) else { return }
++        switch kind {
++        case .isbn(let isbn):
++            lookup(isbn)
++        case .ean(let ean):
++            // Kein Nachschlagen: Zu anderen Artikeln gibt es keine freie Quelle. Die Nummer steht da, der Rest wird getippt.
++            text = TypeIn.eanText(ean)
++            notice = .ean
++            focused = true
++        }
++    }
++
++    private func lookup(_ isbn: String) {
++        notice = .lookingUp
++        task?.cancel()
++        task = Task { @MainActor in
++            do {
++                let book = try await OpenLibrary.lookup(isbn: isbn)
++                guard !Task.isCancelled else { return }
++                text = TypeIn.bookText(book)
++                notice = .book(book)
++                Haptics.success()
++            } catch {
++                guard !Task.isCancelled else { return }
++                // Ehrlich sagen, dass nichts gefunden wurde, und das Eintippen anbieten: Die ISBN steht schon da.
++                text = TypeIn.isbnText(isbn)
++                notice = (error as? OpenLibrary.LookupError) == .notFound ? .bookNotFound : .lookupOffline
++                focused = true
++                Haptics.warning()
++            }
++        }
++    }
++}
++
++/// Nur für Belegbilder (`-shotTypeIn text` oder `-shotTypeIn book`): vorausgefüllte Eingabe, ohne Netz und ohne KI.
++enum TypeInShot {
++    static var isRequested: Bool { UserDefaults.standard.string(forKey: "shotTypeIn") != nil }
++
++    static var current: (text: String, notice: TypeInView.Notice)? {
++        switch UserDefaults.standard.string(forKey: "shotTypeIn") {
++        case "book":
++            let book = BookInfo(isbn: "9783257229530", title: "Der Vorleser", authors: ["Bernhard Schlink"], publisher: "Diogenes", year: "1997")
++            return (TypeIn.bookText(book), .book(book))
++        case .some:
++            return (T("typein.shot.text"), .empty)
++        case .none:
++            return nil
++        }
++    }
++}
+diff --git a/Apps/Wiederwert/Tests/DataSheetTests.swift b/Apps/Wiederwert/Tests/DataSheetTests.swift
+index 9cbc3510..3cc87b1c 100644
+--- a/Apps/Wiederwert/Tests/DataSheetTests.swift
++++ b/Apps/Wiederwert/Tests/DataSheetTests.swift
+@@ -8,15 +8,17 @@ final class DataSheetTests: XCTestCase {
+     /// Fängt Anfragen ab und antwortet mit einer festen Antwort.
+     final class Recorder: URLProtocol {
+         static var requests: [(request: URLRequest, body: Data)] = []
++        static var status = 400
++        static var answer = Data("{}".utf8)
+ 
+         override class func canInit(with request: URLRequest) -> Bool { true }
+         override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+ 
+         override func startLoading() {
+             Self.requests.append((request, Self.readBody(request)))
+-            let response = HTTPURLResponse(url: request.url!, statusCode: 400, httpVersion: nil, headerFields: nil)!
++            let response = HTTPURLResponse(url: request.url!, statusCode: Self.status, httpVersion: nil, headerFields: nil)!
+             client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+-            client?.urlProtocol(self, didLoad: Data("{}".utf8))
++            client?.urlProtocol(self, didLoad: Self.answer)
+             client?.urlProtocolDidFinishLoading(self)
+         }
+ 
+@@ -41,6 +43,8 @@ final class DataSheetTests: XCTestCase {
+     override func setUp() {
+         super.setUp()
+         Recorder.requests = []
++        Recorder.status = 400
++        Recorder.answer = Data("{}".utf8)
+     }
+ 
+     private func client() -> AnalysisClient {
+@@ -53,7 +57,7 @@ final class DataSheetTests: XCTestCase {
+ 
+     /// Erlaubte Felder laut Datenblatt.
+     private let allowedTopLevel: Set<String> = ["app", "locale", "region", "context", "images"]
+-    private let allowedContext: Set<String> = ["mode", "preferred_markets", "goal", "description", "user_correction", "user_question"]
++    private let allowedContext: Set<String> = ["mode", "preferred_markets", "goal", "description", "user_correction", "user_question", "input"]
+     private let allowedHeaders: Set<String> = ["Content-Type", "X-App-Secret", "X-Device-Id"]
+ 
+     /// Wie der Kern-Ablauf den Zusammenhang baut: Fragebogen-Angaben plus optionaler Text und Ergänzung.
+@@ -122,4 +126,90 @@ final class DataSheetTests: XCTestCase {
+         XCTAssertFalse(query.contains("€"))
+         XCTAssertNil(query.range(of: #"\d+[,.]\d{2}"#, options: .regularExpression), "keine Preise im Suchbegriff")
+     }
++
++    // MARK: Ohne Foto eintippen und Strichcode
++
++    /// „Ohne Foto eintippen“: kein Bild, nur der Text und die Felder des Datenblatts.
++    func testTypedDescriptionSendsNoImageAndOnlyTheDataSheetFields() async throws {
++        let answers = OnboardingAnswers(values: ["markets": "vinted", "goal": "quick", "age": "30", "name": "Test"])
++        let text = TypeIn.clean("Winterjacke, Größe M,\nkaum getragen \(UUID().uuidString)")
++        let context = TypeIn.context(base: AppRecipe.scanConfig(answers: answers).context(), corrections: ["Größe": "L"])
++        _ = try? await client().analyze(ResaleAnalysis.self, text: text, context: context)
++        let sent = try checkRequest(expectImages: 0)
++        XCTAssertEqual(Set(sent.keys), ["input", "description", "preferred_markets", "goal", "user_correction"])
++        XCTAssertEqual(sent["input"], "text")
++        XCTAssertEqual(sent["description"], text)
++        XCTAssertEqual(sent["preferred_markets"], "vinted")
++        XCTAssertEqual(sent["goal"], "sell quickly")
++        XCTAssertEqual(sent["user_correction"], "Größe: L")
++        XCTAssertLessThanOrEqual(text.count, TypeIn.maxLength)
++    }
++
++    /// Der Zusammenhang der Text-Auswertung nimmt aus dem Foto-Ablauf nur Marktplätze und Ziel mit.
++    func testTypedContextCarriesOnlyMarketsGoalAndInput() {
++        let keys = Set(TypeIn.context(base: ["mode": "check_offer", "goal": "a fair price", "age": "30", "savings": "200"]).keys)
++        XCTAssertEqual(keys, ["goal", "input"])
++        let answers = OnboardingAnswers(values: ["markets": "none", "goal": "patient", "age": "30"])
++        let fromRecipe = Set(TypeIn.context(base: AppRecipe.scanConfig(answers: answers, checkingOffer: true).context()).keys)
++        XCTAssertEqual(fromRecipe, ["goal", "input"])
++    }
++
++    private func bookSession() -> URLSession {
++        let config = URLSessionConfiguration.ephemeral
++        config.protocolClasses = [Recorder.self]
++        return URLSession(configuration: config)
++    }
++
++    /// Strichcode eines Buchs: An Open Library geht nur die ISBN. Kein App-Schlüssel, keine Gerätekennung, kein Inhalt.
++    func testBookLookupSendsOnlyTheISBN() async throws {
++        Recorder.status = 200
++        Recorder.answer = Data(#"{"ISBN:9783257229530":{"title":"Der Vorleser","authors":[{"name":"Bernhard Schlink"}],"publishers":[{"name":"Diogenes"}],"publish_date":"1997"}}"#.utf8)
++        let book = try await OpenLibrary.lookup(isbn: "978-3-257-22953-0", session: bookSession())
++        XCTAssertEqual(book, BookInfo(isbn: "9783257229530", title: "Der Vorleser", authors: ["Bernhard Schlink"], publisher: "Diogenes", year: "1997"))
++        XCTAssertEqual(Recorder.requests.count, 1, "genau eine Anfrage je Strichcode")
++        let recorded = try XCTUnwrap(Recorder.requests.first)
++        let url = try XCTUnwrap(recorded.request.url)
++        XCTAssertEqual(url.scheme, "https")
++        XCTAssertEqual(url.host, "openlibrary.org")
++        XCTAssertEqual(url.path, "/api/books")
++        XCTAssertEqual(recorded.request.httpMethod, "GET")
++        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
++        XCTAssertEqual(Set(items.map(\.name)), ["bibkeys", "format", "jscmd"])
++        XCTAssertEqual(items.first { $0.name == "bibkeys" }?.value, "ISBN:9783257229530")
++        let headers = recorded.request.allHTTPHeaderFields ?? [:]
++        let general: Set<String> = ["Accept", "Accept-Language", "Accept-Encoding", "User-Agent", "Content-Length"]
++        XCTAssertTrue(Set(headers.keys).isSubset(of: general), "Kopfzeilen außerhalb des Datenblatts: \(Set(headers.keys).subtracting(general))")
++        XCTAssertEqual(headers["User-Agent"], "Wiederwert/1.0 (iOS)")
++        XCTAssertNil(headers["X-Device-Id"])
++        XCTAssertNil(headers["X-App-Secret"])
++        XCTAssertTrue(recorded.body.isEmpty, "das Nachschlagen schickt keinen Inhalt mit")
++        XCTAssertFalse(url.absoluteString.contains(DeviceID.value), "keine Gerätekennung in der Adresse")
++    }
++
++    /// Unbekanntes Buch heißt „nicht gefunden“, eine Fehlerseite „nicht erreichbar“; eine andere EAN wird gar nicht nachgeschlagen.
++    func testBookLookupTellsNotFoundFromOffline() async {
++        Recorder.status = 200
++        Recorder.answer = Data("{}".utf8)
++        do {
++            _ = try await OpenLibrary.lookup(isbn: "9783257229530", session: bookSession())
++            XCTFail("leere Antwort darf kein Buch ergeben")
++        } catch {
++            XCTAssertEqual(error as? OpenLibrary.LookupError, .notFound)
++        }
++        Recorder.answer = Data("<html>503</html>".utf8)
++        do {
++            _ = try await OpenLibrary.lookup(isbn: "9783257229530", session: bookSession())
++            XCTFail("Fehlerseite darf kein Buch ergeben")
++        } catch {
++            XCTAssertEqual(error as? OpenLibrary.LookupError, .offline)
++        }
++        Recorder.requests = []
++        do {
++            _ = try await OpenLibrary.lookup(isbn: "4006381333931", session: bookSession())
++            XCTFail("eine EAN ohne Buch-Vorsatz ist keine ISBN")
++        } catch {
++            XCTAssertEqual(error as? OpenLibrary.LookupError, .notFound)
++        }
++        XCTAssertTrue(Recorder.requests.isEmpty, "andere Strichcodes verlassen das iPhone nicht")
++    }
+ }
+diff --git a/Apps/Wiederwert/Tests/TypeInTests.swift b/Apps/Wiederwert/Tests/TypeInTests.swift
+new file mode 100644
+index 00000000..21948c3f
+--- /dev/null
++++ b/Apps/Wiederwert/Tests/TypeInTests.swift
+@@ -0,0 +1,121 @@
++import XCTest
++@testable import Wiederwert
++
++/// Logik hinter „Ohne Foto eintippen“ und dem Strichcode: Nummern prüfen, Buch lesen, Text zusammenbauen. Ohne Netz.
++final class TypeInTests: XCTestCase {
++    func testEANCheckDigit() {
++        XCTAssertTrue(Barcode.isValidEAN("9783257229530"))
++        XCTAssertTrue(Barcode.isValidEAN("4006381333931"))
++        XCTAssertTrue(Barcode.isValidEAN("96385074"))
++        XCTAssertTrue(Barcode.isValidEAN("036000291452"))
++        XCTAssertFalse(Barcode.isValidEAN("9783257229531"), "falsche Prüfziffer")
++        XCTAssertFalse(Barcode.isValidEAN("12345"))
++        XCTAssertFalse(Barcode.isValidEAN("97832572295a0"))
++        XCTAssertFalse(Barcode.isValidEAN(""))
++    }
++
++    func testISBN10AndConversion() {
++        XCTAssertTrue(Barcode.isValidISBN10("0306406152"))
++        XCTAssertTrue(Barcode.isValidISBN10("080442957X"))
++        XCTAssertFalse(Barcode.isValidISBN10("0306406153"))
++        XCTAssertFalse(Barcode.isValidISBN10("X306406152"), "X nur als letztes Zeichen")
++        XCTAssertFalse(Barcode.isValidISBN10("030640615"))
++        XCTAssertEqual(Barcode.isbn13("0306406152"), "9780306406157")
++        XCTAssertEqual(Barcode.isbn13("3-257-22953-4"), "9783257229530")
++        XCTAssertEqual(Barcode.isbn13("978-3-257-22953-0"), "9783257229530")
++        XCTAssertEqual(Barcode.isbn13("ISBN 978 3 257 22953 0"), "9783257229530")
++        XCTAssertNil(Barcode.isbn13("4006381333931"), "EAN ohne Buch-Vorsatz ist keine ISBN")
++        XCTAssertNil(Barcode.isbn13("9783257229531"))
++        XCTAssertNil(Barcode.isbn13("Jeans"))
++    }
++
++    func testKindSeparatesBooksFromOtherBarcodes() {
++        XCTAssertEqual(Barcode.kind("9783257229530"), .isbn("9783257229530"))
++        XCTAssertEqual(Barcode.kind("4006381333931"), .ean("4006381333931"))
++        XCTAssertEqual(Barcode.kind("96385074"), .ean("96385074"))
++        XCTAssertNil(Barcode.kind("9783257229531"))
++        XCTAssertNil(Barcode.kind("hallo"))
++    }
++
++    func testOpenLibraryURLCarriesOnlyTheISBN() throws {
++        let url = try XCTUnwrap(OpenLibrary.url(isbn: "978-3-257-22953-0"))
++        XCTAssertEqual(url.absoluteString, "https://openlibrary.org/api/books?bibkeys=ISBN:9783257229530&format=json&jscmd=data")
++        XCTAssertNil(OpenLibrary.url(isbn: "4006381333931"))
++        XCTAssertNil(OpenLibrary.url(isbn: "kein Code"))
++    }
++
++    func testOpenLibraryParsing() throws {
++        let json = #"{"ISBN:9783257229530":{"title":" Der Vorleser ","subtitle":"Roman","authors":[{"name":"Bernhard Schlink","url":"x"},{"name":" "}],"publishers":[{"name":"Diogenes"},{"name":"Zweiter"}],"publish_date":"March 1997"}}"#
++        let book = try XCTUnwrap(OpenLibrary.parse(Data(json.utf8), isbn: "9783257229530"))
++        XCTAssertEqual(book.title, "Der Vorleser: Roman")
++        XCTAssertEqual(book.authors, ["Bernhard Schlink"])
++        XCTAssertEqual(book.publisher, "Diogenes")
++        XCTAssertEqual(book.year, "1997")
++        XCTAssertEqual(book.detail, "Diogenes, 1997")
++
++        let bare = try XCTUnwrap(OpenLibrary.parse(Data(#"{"ISBN:9783257229530":{"title":"Ohne Autor"}}"#.utf8), isbn: "9783257229530"))
++        XCTAssertEqual(bare.authors, [])
++        XCTAssertEqual(bare.headline, "Ohne Autor")
++        XCTAssertEqual(bare.detail, "")
++
++        XCTAssertNil(OpenLibrary.parse(Data("{}".utf8), isbn: "9783257229530"), "leere Antwort = nicht gefunden")
++        XCTAssertNil(OpenLibrary.parse(Data(#"{"ISBN:9783257229530":{"title":"  "}}"#.utf8), isbn: "9783257229530"))
++        XCTAssertNil(OpenLibrary.parse(Data("<html>".utf8), isbn: "9783257229530"))
++        XCTAssertTrue(OpenLibrary.isDatabaseAnswer(Data("{}".utf8)))
++        XCTAssertFalse(OpenLibrary.isDatabaseAnswer(Data("<html>503</html>".utf8)))
++    }
++
++    func testYear() {
++        XCTAssertEqual(OpenLibrary.year("2004-03-01"), "2004")
++        XCTAssertEqual(OpenLibrary.year("March 1997"), "1997")
++        XCTAssertEqual(OpenLibrary.year("o. J."), "")
++        XCTAssertEqual(OpenLibrary.year(nil), "")
++    }
++
++    func testBookTextNamesTitleAuthorAndISBN() {
++        let book = BookInfo(isbn: "9783257229530", title: "Der Vorleser", authors: ["Bernhard Schlink"], publisher: "Diogenes", year: "1997")
++        let text = TypeIn.bookText(book)
++        XCTAssertEqual(text, "\(T("typein.book.prefix")): Der Vorleser \(T("typein.book.byWord")) Bernhard Schlink (Diogenes, 1997), ISBN 9783257229530")
++        XCTAssertTrue(TypeIn.isDescriptive(text))
++        XCTAssertEqual(TypeIn.clean(text), text, "der Text geht unverändert in die Auswertung")
++
++        let plain = TypeIn.bookText(BookInfo(isbn: "9783257229530", title: "Ohne Autor", authors: [], publisher: "", year: ""))
++        XCTAssertEqual(plain, "\(T("typein.book.prefix")): Ohne Autor, ISBN 9783257229530")
++    }
++
++    func testLongBookTitleIsCutButKeepsTheISBN() {
++        let long = BookInfo(isbn: "9783257229530", title: String(repeating: "Sehr langer Titel ", count: 30),
++                            authors: ["Erste Autorin", "Zweiter Autor"], publisher: "Verlag", year: "2001")
++        let text = TypeIn.bookText(long)
++        XCTAssertLessThanOrEqual(text.count, TypeIn.maxLength)
++        XCTAssertTrue(text.hasSuffix(", ISBN 9783257229530"))
++        XCTAssertTrue(text.hasPrefix(T("typein.book.prefix") + ": Sehr langer Titel"))
++    }
++
++    func testCleanAndLength() {
++        XCTAssertEqual(TypeIn.clean("  Jeans \n W32   L32\t"), "Jeans W32 L32")
++        XCTAssertEqual(TypeIn.clean(String(repeating: "a", count: 500)).count, TypeIn.maxLength)
++        XCTAssertEqual(TypeIn.clean("   "), "")
++    }
++
++    /// Eine Nummer allein ist keine Beschreibung: Der Knopf „Auswerten“ bleibt dann aus.
++    func testNumberAloneIsNotADescription() {
++        XCTAssertFalse(TypeIn.isDescriptive(TypeIn.eanText("4006381333931")))
++        XCTAssertFalse(TypeIn.isDescriptive(TypeIn.isbnText("9783257229530")))
++        XCTAssertFalse(TypeIn.isDescriptive("4006381333931"))
++        XCTAssertFalse(TypeIn.isDescriptive(""))
++        XCTAssertFalse(TypeIn.isDescriptive("ab"))
++        XCTAssertTrue(TypeIn.isDescriptive(TypeIn.eanText("4006381333931") + "Brettspiel, vollständig"))
++        XCTAssertTrue(TypeIn.isDescriptive("Jeans W32 L32, kaum getragen"))
++        XCTAssertTrue(TypeIn.isDescriptive("Hut"))
++    }
++
++    func testCorrectionsBecomeOneLine() {
++        XCTAssertNil(TypeIn.correctionText([:]))
++        XCTAssertNil(TypeIn.correctionText(["Größe": "  "]))
++        XCTAssertEqual(TypeIn.correctionText(["Marke": "Beispiel", "Größe": " M ", "": "ohne Flecken"]), "ohne Flecken; Größe: M; Marke: Beispiel")
++        XCTAssertLessThanOrEqual(TypeIn.correctionText(["x": String(repeating: "y", count: 400)])?.count ?? 0, 280)
++        let context = TypeIn.context(base: ["goal": "a fair price"], corrections: ["Größe": "M"])
++        XCTAssertEqual(context, ["goal": "a fair price", "input": "text", "user_correction": "Größe: M"])
++    }
++}
+diff --git a/Apps/Wiederwert/project.yml b/Apps/Wiederwert/project.yml
+index 550e0adb..983f5fbe 100644
+--- a/Apps/Wiederwert/project.yml
++++ b/Apps/Wiederwert/project.yml
+@@ -36,7 +36,7 @@ targets:
+         CFBundleLocalizations: [de, en]
+         UILaunchScreen: {}
+         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+-        NSCameraUsageDescription: "Wiederwert fotografiert dein Kleidungsstück, um Marke, Zustand und Verkaufspreis zu schätzen."
++        NSCameraUsageDescription: "Wiederwert fotografiert dein Teil, um Marke, Zustand und Verkaufspreis zu schätzen, und liest Strichcodes von Büchern, Spielen und Medien."
+         NSPhotoLibraryAddUsageDescription: "Wiederwert sichert deine Inserat-Fotos auf Wunsch in deiner Mediathek."
+         ITSAppUsesNonExemptEncryption: false
+         ProxyBaseURL: $(PROXY_BASE_URL)
+diff --git a/Apps/Wiederwert/screenshots.txt b/Apps/Wiederwert/screenshots.txt
+index 2f73b0bb..76120a2f 100644
+--- a/Apps/Wiederwert/screenshots.txt
++++ b/Apps/Wiederwert/screenshots.txt
+@@ -18,5 +18,7 @@
+ 6-profil -shotStage 2 -seedDemo YES -startTab profile
+ 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+ 7-bezahlseite-grosse-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityM
++3-eintippen -shotStage 2 -seedDemo YES -shotTypeIn text
++3-eintippen-buch -shotStage 2 -seedDemo YES -shotTypeIn book
+ dark
+ 8-start-dunkel -shotStage 2 -seedDemo YES -startTab home
+diff --git a/proxy/src/recipes/resale.ts b/proxy/src/recipes/resale.ts
+index 82cc45bf..18d35aba 100644
+--- a/proxy/src/recipes/resale.ts
++++ b/proxy/src/recipes/resale.ts
+@@ -8,6 +8,8 @@ const MARKETS = ["vinted", "kleinanzeigen", "ebay"] as const;
+ export const recipe: AnalysisRecipe = {
+   id: "resale",
+   schemaName: "resale_estimate",
++  /** „Ohne Foto eintippen“ und Strichcode: Der Text steht in context.description, die App meldet context.input = "text". */
++  allowsTextOnly: true,
+   // Vorbereitet, nicht scharf (Modellvergleich 28.11.: stärkeres Modell 8–9 von 11 statt 5 von 11 richtig).
+   // Umstellen entscheidet der Inhaber: dann `model: "strong"` und `detail: "high"` setzen (Kern vw10q6).
+   schema: obj({
+@@ -86,6 +88,8 @@ What to return:
+ - search_query: 2 to 5 words to find comparable items on a marketplace (brand, model, item type).
+ - note: one short sentence on what made the estimate uncertain, or an empty string.
+ 
++- Text only (no photo attached, the context says input "text"): the seller typed a description or scanned a barcode, and nothing is proven by a photo. Work only from the words given. Take over brand, model, size, material, title, author and edition exactly as written and set the evidence of each value you take over to "Angabe des Verkäufers" (English: "seller's entry"); evidence of everything the seller did not state stays an empty string, and those item fields stay empty. Never add a size, material, colour, edition, year, flaw or accessory the seller did not mention. known_model only if the seller wrote the model name. condition.grade only as the seller describes it ("kaum getragen" is very_good, "neu mit Etikett" is new_with_tags); if the seller says nothing about the condition, choose "good", list no flaws, and say in condition.summary that the condition was not described and not checked. brand_confidence is never "high" without a photo; material_basis is "unknown"; close_up, tags_attached (unless the seller says so) and asking_price_seen are false and 0; brand_clues is empty. Widen low and high a little, and say in note in one short sentence that the estimate rests on the seller's words alone and a photo makes it more reliable. The listing uses only what the seller wrote. Books, games, films and music named by title (often as "Buch: title von author, ISBN number", looked up from a barcode): item_group "other", item.title is the title, item.brand the author or publisher only if given, item.category the medium ("Buch", "Videospiel", "DVD", "Schallplatte"); price a common paperback or novel low (see the anchors above) and widen the range for editions you do not know. A bare barcode number without any name is not a description: never guess the product from the number. If the text names no sellable item, set is_fashion_item false with zero prices and ask in note for the item type, brand and condition.
++
+ ${PRICE_RULES}
+ - Antiques, art, jewellery, watches and trading cards: never call them genuine, set brand_confidence at most "medium", widen the range and say in note that a specialist or appraiser should value it. If you cannot place the piece at all, set all prices to 0 and say in note "Wert unklar, Fachleute fragen" (in the answer language).
+ - Safety and legal cases, always with a note: child car seats and helmets (do not resell after an accident or without a visible approval label; state age and norm); electrical items with visible damage (sell only as defective or for parts, never as working); suspected counterfeits (selling fakes is prohibited; do not list it under the brand).
+@@ -94,10 +98,12 @@ ${PRICE_RULES}
+ Write all text in ${languageName(language)}. Keep brand names as they are.`,
+   userText: (ctx) => {
+     const market = marketFor(ctx.region);
++    const textOnly = ctx.input === "text";
+     const lines = [
+       `Estimate the resale value of this item for a private seller in ${market.country}. Use ${market.currency} for all prices and set price.currency to "${market.currency}".`,
+     ];
+-    if (ctx.description) lines.push(`The seller adds: "${ctx.description}".`);
++    if (textOnly) lines.push(`No photo is attached (input "text"). The seller describes the item in their own words: "${(ctx.description ?? "").replace(/["\\]/g, "'")}". Nothing is proven by a photo.`);
++    else if (ctx.description) lines.push(`The seller adds: "${ctx.description}".`);
+     if (ctx.preferred_markets) lines.push(`The seller already uses: ${ctx.preferred_markets}. Prefer these for best_market when they fit equally well.`);
+     if (ctx.goal) lines.push(`The seller's priority: ${ctx.goal}.`);
+     return lines.join("\n");
+diff --git a/proxy/test/resale.test.ts b/proxy/test/resale.test.ts
+index c12a6327..fe8057a0 100644
+--- a/proxy/test/resale.test.ts
++++ b/proxy/test/resale.test.ts
+@@ -2,6 +2,8 @@ import { test } from "node:test";
+ import assert from "node:assert/strict";
+ import { finalizeResale, roundPrice, tablePrice } from "../src/recipes/shared/resale_table.ts";
+ import { recipe } from "../src/recipes/resale.ts";
++import { handleAnalyze, type Env } from "../src/index.ts";
++import type { VisionProvider, VisionRequest } from "../src/providers/types.ts";
+ 
+ const base = {
+   is_fashion_item: true,
+@@ -88,3 +90,54 @@ test("resale table version 5: measured cells are the sold medians of all three r
+   const known = t("sneakers_shoes", "mid", { known_model: "Air Max 90", evidence: { model: "Schriftzug auf der Zunge" } });
+   assert.deepEqual(known, t("sneakers_shoes", "mid"), "bekanntes Modell hebt den Preis nicht");
+ });
++
++// „Ohne Foto eintippen“ und Strichcode (Wiederwert): Text statt Foto.
++const env: Env = { PROVIDER: "openai", OPENAI_MODEL: "x", ANTHROPIC_MODEL: "y", APP_SHARED_SECRET: "s3cret" };
++
++class FakeProvider implements VisionProvider {
++  name = "fake";
++  last?: VisionRequest;
++  async analyze(req: VisionRequest) { this.last = req; return "{}"; }
++}
++
++function textRequest(context: Record<string, string>) {
++  return new Request("https://x/v1/analyze", {
++    method: "POST", headers: { "x-app-secret": "s3cret" }, body: JSON.stringify({ app: "resale", locale: "de-DE", region: "DE", context }),
++  });
++}
++
++test("resale accepts a typed description without a photo and sends no image on", async () => {
++  assert.equal(recipe.allowsTextOnly, true);
++  const fake = new FakeProvider();
++  const res = await handleAnalyze(textRequest({ input: "text", description: "Levi's 501 Jeans W32 L32, kaum getragen" }), env, fake);
++  assert.equal(res.status, 200);
++  assert.equal(fake.last!.imagesBase64.length, 0);
++  assert.match(fake.last!.userText, /No photo is attached/);
++  assert.match(fake.last!.userText, /Levi's 501 Jeans W32 L32, kaum getragen/);
++  assert.doesNotMatch(fake.last!.userText, /The seller adds/);
++});
++
++test("resale without photo and without text is still rejected", async () => {
++  const none = await handleAnalyze(textRequest({ input: "text" }), env, new FakeProvider());
++  assert.equal(none.status, 400);
++  const blank = await handleAnalyze(textRequest({ input: "text", description: "   " }), env, new FakeProvider());
++  assert.equal(blank.status, 400);
++});
++
++test("resale text mode: nothing counts as proven by a photo, nothing is invented", () => {
++  const system = recipe.system("de");
++  assert.match(system, /Text only \(no photo attached/);
++  assert.match(system, /nothing is proven by a photo/);
++  assert.match(system, /Angabe des Verkäufers/);
++  assert.match(system, /Never add a size, material, colour, edition, year, flaw or accessory the seller did not mention/);
++  assert.match(system, /brand_confidence is never "high" without a photo/);
++  assert.match(system, /never guess the product from the number/);
++});
++
++test("resale with a photo keeps the seller's note as an addition", () => {
++  const withPhoto = recipe.userText({ description: "Größe M", region: "DE" }, "de");
++  assert.match(withPhoto, /The seller adds: "Größe M"/);
++  assert.doesNotMatch(withPhoto, /No photo is attached/);
++  const book = recipe.userText({ input: "text", description: "Buch: Der Vorleser von Bernhard Schlink, ISBN 9783257229530", region: "DE" }, "de");
++  assert.match(book, /No photo is attached[^]*Der Vorleser[^]*9783257229530/);
++});
+-- 
+2.43.0
+
