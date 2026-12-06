@@ -157,6 +157,8 @@ struct NewTrainingSheet: View {
                                 in: RoundedRectangle(cornerRadius: style.cardRadius))
                 }
                 .buttonStyle(.plain)
+                // DA-0027: Symbol und Name als ein Vorlesetext „Gehen“, nicht zusätzlich der Symbolname.
+                .accessibilityLabel(k.title)
                 .accessibilityAddTraits(kind == k ? .isSelected : [])
             }
         }
@@ -213,6 +215,8 @@ struct NewTrainingSheet: View {
                                     in: RoundedRectangle(cornerRadius: style.cardRadius))
                     }
                     .buttonStyle(.plain)
+                    // DA-0027: nur Stufe 2 sagt zusätzlich „ausgewählt“ (Stufe 1 bleibt unverändert).
+                    .accessibilityAddTraits(stage2 && kind == k ? .isSelected : [])
                 }
             }
         }

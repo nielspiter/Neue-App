@@ -25,6 +25,8 @@ struct NewDaySheet: View {
                     } label: {
                         Label(T("ns.rings.title"), systemImage: "info.circle")
                             .font(.subheadline)
+                            // DA-0027: Stufe 2 mindestens 44 pt Tippfläche.
+                            .frame(minHeight: NewDayStatus.isStage2() ? 44 : nil, alignment: .leading)
                     }
                     Text(T("ns.day.note"))
                         .font(.footnote)

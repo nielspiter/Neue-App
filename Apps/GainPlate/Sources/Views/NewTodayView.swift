@@ -59,7 +59,7 @@ struct NewTodayView: View {
                 if showsNumbers {
                     // Wisch-Karten wie im Leitbild (D22): Kalorien + Makros, weitere Nährwerte, Wasser.
                     NewTodayPages(meals: todayMeals, showsWater: NewWaterAmounts.showsCard(protectionShows: ProtectionGate.shows(.waterSteps, gate), waterOn: waterOn), isToday: isToday,
-                                  day: day) {
+                                  day: day, showsTargets: ProtectionGate.showsNumbers(.nutrients, gate)) {
                         VStack(spacing: style.spacing.s) {
                             kcalCard
                             macroTiles
@@ -458,9 +458,20 @@ struct NewTodayView: View {
                         .foregroundColor(style.secondaryText.color)
                 }
                 Spacer(minLength: style.spacing.s)
-                Button { showsDaySheet = true } label: { ring(progress: s.kcalProgress) }
+                Button { showsDaySheet = true } label: {
+                    if Z2Plate.isOn() {
+                        // GP-0051: nur mit Startargument -z2Plate YES und Stufe 2; sonst bleibt der Ring.
+                        Z2PlateView(slices: Z2Plate.slices(meals: todayMeals, targetKcal: s.targets.kcal))
+                    } else {
+                        ring(progress: s.kcalProgress)
+                    }
+                }
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("ns.day.title"))
+                    .accessibilityValue(Z2Plate.isOn()
+                        ? Z2Plate.spoken(eatenKcal: s.eaten.kcal, targetKcal: s.targets.kcal,
+                                         slices: Z2Plate.slices(meals: todayMeals, targetKcal: s.targets.kcal))
+                        : "")
             }
             if s.hasEstimates {
                 Text(T(NewSurfaceWording.key("one.today.note")))

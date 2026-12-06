@@ -474,6 +474,9 @@ struct NewBarcodeFlowView: View {
                     Haptics.tick()
                 } label: {
                     Image(systemName: "minus.circle.fill").font(.title)
+                        // DA-0027: Stufe 2 mindestens 44 x 44 pt Tippfläche.
+                        .frame(minWidth: isStage2 ? 44 : nil, minHeight: isStage2 ? 44 : nil)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel(T("np11.less"))
                 Spacer(minLength: 0)
@@ -491,6 +494,8 @@ struct NewBarcodeFlowView: View {
                     Haptics.tick()
                 } label: {
                     Image(systemName: "plus.circle.fill").font(.title)
+                        .frame(minWidth: isStage2 ? 44 : nil, minHeight: isStage2 ? 44 : nil)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel(T("np11.more"))
             }
@@ -509,6 +514,8 @@ struct NewBarcodeFlowView: View {
                         .foregroundColor(selected ? style.primaryButtonText.color : style.primaryText.color)
                         .background(selected ? style.primaryButtonFill.color : style.secondaryButtonFill.color, in: Capsule())
                         .overlay(Capsule().stroke(style.cardBorder.color, lineWidth: 1))
+                        // DA-0027: nur Stufe 2 sagt zusätzlich „ausgewählt“.
+                        .accessibilityAddTraits(isStage2 && selected ? .isSelected : [])
                     }
                 }
             }

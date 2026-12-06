@@ -364,26 +364,6 @@ privat-s2-profil-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab 
 privat-s2-profil-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES
 light
 
-# GP-0039 (D210, Nr. 6) Heute: eine Karte mit "Mehr Nährwerte" (Startargument -todayOneCard YES, ab Werk aus). Vorher = Wischen, Nachher zu und auf.
-# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-s2-heute-karte-]
-light
-privat-s2-heute-karte-vorher-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
-privat-s2-heute-karte-zu-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES
-privat-s2-heute-karte-auf-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES
-dark
-privat-s2-heute-karte-vorher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
-privat-s2-heute-karte-zu-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES
-privat-s2-heute-karte-auf-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES
-
-# GP-0033 (D177) Hilfe mit Suchwort „Foto“ auf der neuen Oberfläche, Stufe 2, hell und dunkel (Reihenfolge der Treffer, D176).
-# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-hilfe-foto-]
-# Startargument -p8HelpQuery gibt es schon (nur Bildschirmfotos, ab Werk wirkungslos).
-light
-privat-hilfe-foto-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -adPage helpCenter -p8HelpQuery Foto
-dark
-privat-hilfe-foto-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -adPage helpCenter -p8HelpQuery Foto
-light
-
 # GP-0056 (D226) Fehlerzustände in Stufe 2: kein Netz, Foto-Auswertung fehlgeschlagen, Strichcode unbekannt. Vorher = Stufe 1, nachher = Stufe 2.
 # Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-s2-fehler-]
 # Startargument -shotErrorState offline|photo|barcode|barcodeOffline gibt es nur für Bildschirmfotos (mit -shotStage), ab Werk wirkungslos.
@@ -406,3 +386,33 @@ privat-s2-fehler-strichcode-unbekannt-s2-dunkel -shotStage 2 -seedDemo YES -newS
 privat-s2-fehler-strichcode-kein-netz-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES -shotErrorState barcodeOffline
 privat-s2-fehler-strichcode-kein-netz-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES -surfaceStage2 YES -shotErrorState barcodeOffline
 light
+
+# GP-0039 (D210, Nr. 6) Heute: eine Karte mit "Mehr Nährwerte" (Startargument -todayOneCard YES, ab Werk aus). Vorher = Wischen, Nachher zu und auf.
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-s2-heute-karte-]
+light
+privat-s2-heute-karte-vorher-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
+privat-s2-heute-karte-zu-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES
+privat-s2-heute-karte-auf-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES
+dark
+privat-s2-heute-karte-vorher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
+privat-s2-heute-karte-zu-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES
+privat-s2-heute-karte-auf-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES
+
+# GP-0033 (D177) Hilfe mit Suchwort „Foto“ auf der neuen Oberfläche, Stufe 2, hell und dunkel (Reihenfolge der Treffer, D176).
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-hilfe-foto-]
+# Startargument -p8HelpQuery gibt es schon (nur Bildschirmfotos, ab Werk wirkungslos).
+light
+privat-hilfe-foto-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -adPage helpCenter -p8HelpQuery Foto
+dark
+privat-hilfe-foto-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -adPage helpCenter -p8HelpQuery Foto
+light
+
+# GP-0051 (D221, Stufe-2-Nr. 5) „Teller“ statt Ring auf der ersten Heute-Karte, Vorher (Ring) und Nachher (Teller), hell und dunkel.
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-teller-]
+# Startargument -z2Plate YES gibt es nur für Bildschirmfotos (ab Werk aus, auch in TestFlight wirkungslos).
+light
+privat-teller-vorher-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
+privat-teller-nachher-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -z2Plate YES
+dark
+privat-teller-vorher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
+privat-teller-nachher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -z2Plate YES
