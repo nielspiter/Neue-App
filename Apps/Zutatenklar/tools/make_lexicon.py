@@ -10,7 +10,7 @@ FAT_DE = "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder au
 FAT_EN = "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which."
 def fat(id, e, keys, de, en):
     add(id, e, keys, de, en, ["plant", "animal_unspecified"], UN, UN, UN, UN, FAT_DE, FAT_EN,
-        f"Stammt {de} ({e}) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
+        f"Stammt die Zutat „{de}“ ({e}) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
         f"Is the ingredient “{en}” ({e}) in your product made from plant or animal fats, and if animal, from which animal?")
 
 add("e120", "E120", ["karmin", "karminsäure", "echtes karmin", "cochenille", "carmine", "cochineal", "carminic acid"],
@@ -27,9 +27,9 @@ fat("e470a", "E470a", ["natrium-, kalium- und calciumsalze von speisefettsäuren
 fat("e470b", "E470b", ["magnesiumsalze von speisefettsäuren"], "Magnesiumsalze von Speisefettsäuren", "Magnesium salts of fatty acids")
 fat("e471", "E471", ["mono- und diglyceride", "mono- und diglyceride von speisefettsäuren", "mono- and diglycerides", "mono and diglycerides"],
     "Mono- und Diglyceride von Speisefettsäuren", "Mono- and diglycerides of fatty acids")
-fat("e472a", "E472a", ["essigsäureester"], "Essigsäureester von Mono- und Diglyceriden", "Acetic acid esters of mono- and diglycerides")
-fat("e472b", "E472b", ["milchsäureester"], "Milchsäureester von Mono- und Diglyceriden", "Lactic acid esters of mono- and diglycerides")
-fat("e472c", "E472c", ["citronensäureester", "zitronensäureester"], "Citronensäureester von Mono- und Diglyceriden", "Citric acid esters of mono- and diglycerides")
+fat("e472a", "E472a", ["essigsäureester", "essigsäureester von mono- und diglycerid"], "Essigsäureester von Mono- und Diglyceriden", "Acetic acid esters of mono- and diglycerides")
+fat("e472b", "E472b", ["milchsäureester", "milchsäureester von mono- und diglycerid"], "Milchsäureester von Mono- und Diglyceriden", "Lactic acid esters of mono- and diglycerides")
+fat("e472c", "E472c", ["citronensäureester", "zitronensäureester", "citronensäureester von mono- und diglycerid", "zitronensäureester von mono- und diglycerid"], "Citronensäureester von Mono- und Diglyceriden", "Citric acid esters of mono- and diglycerides")
 fat("e472e", "E472e", ["mono- und diacetylweinsäureester", "diacetylweinsäureester", "datem"], "Mono- und Diacetylweinsäureester", "Mono- and diacetyl tartaric acid esters")
 fat("e473", "E473", ["zuckerester von speisefettsäuren"], "Zuckerester von Speisefettsäuren", "Sucrose esters of fatty acids")
 fat("e475", "E475", ["polyglycerinester von speisefettsäuren"], "Polyglycerinester von Speisefettsäuren", "Polyglycerol esters of fatty acids")
@@ -37,6 +37,7 @@ fat("e477", "E477", ["propylenglycolester"], "Propylenglycolester von Speisefett
 fat("e481", "E481", ["natriumstearoyl-2-lactylat", "natriumstearoyllactylat", "sodium stearoyl lactylate"], "Natriumstearoyl-2-lactylat", "Sodium stearoyl-2-lactylate")
 fat("e482", "E482", ["calciumstearoyl-2-lactylat", "calcium stearoyl lactylate"], "Calciumstearoyl-2-lactylat", "Calcium stearoyl-2-lactylate")
 fat("e491", "E491", ["sorbitanmonostearat", "sorbitan monostearate"], "Sorbitanmonostearat", "Sorbitan monostearate")
+fat("e492", "E492", ["sorbitantristearat", "sorbitan tristearate"], "Sorbitantristearat", "Sorbitan tristearate")
 fat("e570", "E570", ["stearinsäure", "fettsäuren", "stearic acid"], "Fettsäuren (Stearinsäure)", "Fatty acids (stearic acid)")
 add("e476", "E476", ["polyglycerin-polyricinoleat", "pgpr"], "Polyglycerin-Polyricinoleat", "Polyglycerol polyricinoleate", ["plant"], OS, OS, OK, OS,
     "Meist aus Rizinusöl. Das Glycerin darin kann selten tierisch sein.", "Usually from castor oil. The glycerol in it can rarely be animal.")
@@ -142,7 +143,7 @@ add("spirits", "", ["rum", "likör", "bier", "whisky", "whiskey", "wodka", "kirs
     "Alkohol als Zutat. Für halal ausgeschlossen.", "Alcohol as an ingredient. Not halal.", group="ingredient")
 add("grape", "", ["traubensaft", "traubensaftkonzentrat", "traubenmost", "grape juice", "grape juice concentrate"], "Traubensaft", "Grape juice", ["plant"], OK, UN, OK, OK,
     "Pflanzlich. Für koscher brauchen Traubenerzeugnisse eine Aufsicht.", "Plant-based. For kosher, grape products need supervision.", group="ingredient")
-add("winevinegar", "", ["weinessig", "rotweinessig", "weißweinessig", "balsamico", "aceto balsamico", "balsamessig", "wine vinegar", "balsamic vinegar"],
+add("winevinegar", "", ["weinessig", "weingeistessig", "rotweinessig", "weißweinessig", "balsamico", "aceto balsamico", "balsamessig", "wine vinegar", "balsamic vinegar"],
     "Weinessig", "Wine vinegar", ["plant"], OS, UN, OK, OK,
     "Essig ist kein Alkohol mehr; die meisten Auslegungen erlauben ihn. Für koscher braucht er als Traubenerzeugnis eine Aufsicht.",
     "Vinegar is no longer alcohol; most interpretations allow it. For kosher, as a grape product, it needs supervision.", group="ingredient")
