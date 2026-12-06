@@ -73,6 +73,7 @@ steckt jetzt in der stündlichen Runde; die alte Kette (`trig_01XhgD1fGa3m4BVzx6
 Der alte Hauptchat-Strang „Beide Zugänge im Dauerbetrieb nutzen“ (`session_01MbRKuCsWKKZZoKg6pYeg7c`) gibt
 `trig_01C6fVuNXuVmjE3qnvpinNtr`, `trig_01U5gb5Aijss2NFcXHr4hPDG`, `trig_01K6DTJvz6WtZPaHxwW3tNZ6` auf und schließt
 (seine Prüfaufgabe `trig_01HzTg8LhBxb3Cs6TfhVBtok` sieht diesen Eintrag).
+**Übergeben 6.12. 15:35 UTC:** alle vier Aufgaben des alten Strangs gelöscht, Strang geschlossen.
 
 Entscheidung des Koordinators 6.12. 15:26 UTC (offen gelassen in `UMZUG.md`): Der Strang **„Apps · Alle · Steuerung“**
 (`session_01MbRKuBYLritiTcWFmyQTcG`) arbeitet bis Mi 9.12. 11:00 Wien weiter wie bisher (Pakete anlegen, Vorrat, PRs melden,
