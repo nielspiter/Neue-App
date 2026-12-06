@@ -7,7 +7,7 @@
 | Eingaben | `Apps/Habgut/APP.md`, `SOLL.md`, Sammelzweig `claude/zugang2-habgut-nah`; Vorbild `Apps/Wiederwert/docs/store-texte-pruefung.md` (Sammelzweig Wiederwert). |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2 (Helfer Sonnet), seit 6.12.2026 05:16 UTC |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 6.12.2026 05:19 UTC (Vorrat). Eigener Zweig `claude/zugang2-da-0019`, PR in den Sammelzweig `claude/zugang2-habgut-nah`. Zusammenführen macht Zugang 1.
