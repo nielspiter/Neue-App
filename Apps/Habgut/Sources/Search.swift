@@ -3,7 +3,12 @@ import PhotoCore
 
 /// Suche und Filter über alle Einträge, wie in guten Inventar-Apps: Name, Marke, Seriennummer, Notiz, Warengruppe, Raum.
 enum ItemFilter: String, CaseIterable, Identifiable {
-    case all, noReceipt, valuables, noValue, warranty
+    case all, noReceipt, valuables, noValue, warranty, unsure
+
+    /// Fälle für das Filter-Menü. „Unsicher geschätzt“ (Paket HG-0005) erscheint nur mit dem Schalter der neuen Oberfläche.
+    static func menuCases(newSurface: Bool = NewSurface.isOn) -> [ItemFilter] {
+        allCases.filter { $0 != .unsure || newSurface }
+    }
 
     var id: String { rawValue }
     var title: String { T("filter.\(rawValue)") }
@@ -15,6 +20,7 @@ enum ItemFilter: String, CaseIterable, Identifiable {
         case .valuables: return "diamond"
         case .noValue: return "questionmark.circle"
         case .warranty: return "checkmark.seal"
+        case .unsure: return "questionmark.diamond"
         }
     }
 
@@ -25,6 +31,7 @@ enum ItemFilter: String, CaseIterable, Identifiable {
         case .valuables: return item.isValuable
         case .noValue: return item.valueSource == .none
         case .warranty: return (item.warrantyUntil ?? .distantPast) >= Calendar.current.startOfDay(for: now)
+        case .unsure: return item.isUnsureEstimate
         }
     }
 }

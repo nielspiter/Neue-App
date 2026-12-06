@@ -435,6 +435,18 @@ final class HabgutTests: XCTestCase {
         XCTAssertEqual(ItemSearch.results(all, query: "", filter: .valuables), [ring])
         XCTAssertEqual(ItemSearch.results(all, query: "", filter: .noValue), [lamp])
         XCTAssertTrue(ItemSearch.results(all, query: "sofa", filter: .all).isEmpty)
+
+        // Paket HG-0005: „unsicher geschätzt“ – ein bestätigter Eintrag und einer mit Eigenwert fallen heraus.
+        let sure = Item(name: "Vase", category: .decor)
+        sure.aiLow = 50; sure.aiHigh = 80; sure.aiConfidence = "high"
+        context.insert(sure); sure.room = office
+        let withUnsure = all + [sure]
+        XCTAssertTrue(ring.isUnsureEstimate)
+        XCTAssertFalse(sure.isUnsureEstimate)
+        XCTAssertEqual(ItemSearch.results(withUnsure, query: "", filter: .unsure), [ring])
+        XCTAssertFalse(ItemFilter.menuCases(newSurface: false).contains(.unsure))
+        XCTAssertTrue(ItemFilter.menuCases(newSurface: true).contains(.unsure))
+        XCTAssertEqual(ItemFilter.menuCases(newSurface: false), [.all, .noReceipt, .valuables, .noValue, .warranty])
     }
 
     /// Paket HG-0004: Die Suche auf der Raum-Seite findet nur Einträge dieses Raums, nie die eines anderen.
