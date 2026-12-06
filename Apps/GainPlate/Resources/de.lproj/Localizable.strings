@@ -216,6 +216,11 @@
 "result.range.caption" = "Kalorien, geschätzt";
 "result.mixed" = "Gemischtes Gericht: Zutaten sind schwer zu trennen, deshalb ist die Schätzung grober.";
 "result.items.hint" = "Antippen zum Abwählen";
+"s2.items.less" = "Weniger";
+"s2.items.fits" = "Passt";
+"s2.items.more" = "Mehr";
+"s2.items.nudge.a11y" = "%1$@: %2$@";
+"s2.items.sum" = "Summe";
 "fat.question" = "War Öl, Butter oder Soße dabei?";
 "fat.hint" = "Fett sieht man auf Fotos kaum. Ein Esslöffel Öl sind rund 90 kcal.";
 "fat.hint.likely" = "Sieht gebraten, cremig oder mit Soße aus. Fett sieht man auf Fotos kaum: Ein Esslöffel Öl sind rund 90 kcal.";
@@ -4226,6 +4231,8 @@
 "z2.group.count.many" = "%@ Einträge";
 "z2.group.spoken" = "%1$@, %2$@, zusammen %3$@";
 "z2.group.spoken.plain" = "%1$@, %2$@";
+"s2.plate.a11y" = "%1$@ von %2$@ kcal. %3$@";
+"s2.plate.empty" = "noch nichts eingetragen";
 "nt3.empty" = "Noch nichts eingetragen. Tippe auf den Foto-Knopf, dann steht hier deine erste Mahlzeit.";
 "s2.nt3.empty" = "Noch nichts eingetragen, und das ist in Ordnung. Wenn du magst, mach ein Foto oder tippe auf das Plus. Dann steht hier deine erste Mahlzeit.";
 /* Paket P3 Ende */
@@ -4461,6 +4468,11 @@
 "ns.micro.sugar" = "Zucker";
 "ns.micro.sodium" = "Natrium";
 "ns.micro.note" = "Aus Packungs- und Listenwerten. Foto-Schätzungen nennen diese Werte nicht.";
+"ns.micro.ring.of" = "von %@";
+"ns.micro.ring.a11y.known" = "%@: %@ von %@, Ring zu %d Prozent gefüllt";
+"ns.micro.ring.a11y.plain" = "%@: %@";
+"ns.micro.ring.a11y.unknown" = "%@: nicht bekannt";
+"ns.micro.ring.note" = "Bei Ballaststoffen und Natrium zeigt der Ring den Stand zum Richtwert. Ein voller Ring bleibt voll.";
 "ns.pages.a11y" = "Karte %d von %d";
 "s2.today.more" = "Mehr Nährwerte";
 "s2.today.less" = "Weniger zeigen";
@@ -4496,6 +4508,7 @@
 "ns.week.dayA11y.none" = "%@, nichts eingetragen";
 "ns.rings.title" = "Was die Farben bedeuten";
 "ns.rings.kcal" = "Der große Ring zeigt, wie viel von deinem Kalorienziel heute schon gegessen ist. Voll heißt: Ziel erreicht.";
+"s2.rings.plate" = "Der Teller füllt sich mit jeder Mahlzeit. Jedes Stück ist eine Mahlzeit des Tages.";
 "ns.rings.macro" = "Der kleine Ring zeigt, wie viel von deinem Tagesziel für diesen Nährwert schon gegessen ist. Mehr als voll wird er nicht.";
 "ns.rings.week.title" = "Die Wochenleiste oben";
 "ns.rings.week" = "Ein Punkt heißt: an diesem Tag ist etwas eingetragen. Der umrandete Tag ist heute, der gefüllte ist der Tag, den du gerade ansiehst.";

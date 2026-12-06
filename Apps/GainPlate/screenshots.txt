@@ -384,6 +384,17 @@ dark
 privat-hilfe-foto-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -adPage helpCenter -p8HelpQuery Foto
 light
 
+# GP-0051 (D221, Stufe-2-Nr. 5) „Teller“ statt Ring auf der ersten Heute-Karte, Vorher (Ring) und Nachher (Teller), hell und dunkel.
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-teller-]
+# Startargument -z2Plate YES gibt es nur für Bildschirmfotos (ab Werk aus, auch in TestFlight wirkungslos).
+light
+privat-teller-vorher-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
+privat-teller-nachher-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -z2Plate YES
+dark
+privat-teller-vorher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
+privat-teller-nachher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -z2Plate YES
+light
+
 # GP-0055 (D225) Leere Zustände in Stufe 2 (erster Start ohne Einträge): Heute, Fortschritt (mit Wochenrückblick), Suche „Gemerkt“.
 # Vorher = Stufe 1 (alter Text), Nachher = Stufe 2. Startargumente -shotEmpty YES (leert nach dem Füllen Tagebuch, Gewichte, Gemerktes; der Plan bleibt)
 # und -shotWeekReview YES (Wochenrückblick auch außerhalb von Sonntag/Montag): nur Bildschirmfotos, ab Werk wirkungslos.

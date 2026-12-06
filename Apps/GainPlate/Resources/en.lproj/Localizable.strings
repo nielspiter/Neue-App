@@ -216,6 +216,11 @@
 "result.range.caption" = "Calories, estimated";
 "result.mixed" = "Mixed dish: ingredients are hard to tell apart, so the estimate is rougher.";
 "result.items.hint" = "Tap to leave out";
+"s2.items.less" = "Less";
+"s2.items.fits" = "About right";
+"s2.items.more" = "More";
+"s2.items.nudge.a11y" = "%1$@: %2$@";
+"s2.items.sum" = "Total";
 "fat.question" = "Was there oil, butter or sauce?";
 "fat.hint" = "Fat barely shows on photos. One tablespoon of oil is about 90 kcal.";
 "fat.hint.likely" = "Looks fried, creamy or sauced. Fat barely shows on photos: one tablespoon of oil is about 90 kcal.";
@@ -4226,6 +4231,8 @@
 "z2.group.count.many" = "%@ entries";
 "z2.group.spoken" = "%1$@, %2$@, %3$@ in total";
 "z2.group.spoken.plain" = "%1$@, %2$@";
+"s2.plate.a11y" = "%1$@ of %2$@ kcal. %3$@";
+"s2.plate.empty" = "nothing logged yet";
 "nt3.empty" = "Nothing logged yet. Tap the photo button and your first meal will show up here.";
 "s2.nt3.empty" = "Nothing logged yet, and that is fine. Whenever you like, take a photo or tap the plus. Your first meal will show up here.";
 /* Paket P3 Ende */
@@ -4461,6 +4468,11 @@
 "ns.micro.sugar" = "Sugar";
 "ns.micro.sodium" = "Sodium";
 "ns.micro.note" = "From package and list values. Photo estimates don't include these.";
+"ns.micro.ring.of" = "of %@";
+"ns.micro.ring.a11y.known" = "%@: %@ of %@, ring %d percent full";
+"ns.micro.ring.a11y.plain" = "%@: %@";
+"ns.micro.ring.a11y.unknown" = "%@: not known";
+"ns.micro.ring.note" = "For fiber and sodium, the ring shows where you stand against the reference value. A full ring stays full.";
 "ns.pages.a11y" = "Card %d of %d";
 "s2.today.more" = "More nutrients";
 "s2.today.less" = "Show less";
@@ -4496,6 +4508,7 @@
 "ns.week.dayA11y.none" = "%@, nothing logged";
 "ns.rings.title" = "What the colors mean";
 "ns.rings.kcal" = "The big ring shows how much of your calorie target you have eaten today. Full means target reached.";
+"s2.rings.plate" = "The plate fills with each meal. Each piece is one meal of the day.";
 "ns.rings.macro" = "The small ring shows how much of your daily target for this nutrient you have eaten. It never goes past full.";
 "ns.rings.week.title" = "The week bar at the top";
 "ns.rings.week" = "A dot means something is logged on that day. The outlined day is today, the filled one is the day you are looking at.";

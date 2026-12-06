@@ -312,13 +312,13 @@ Regeln wie oben: nur hinter `surfaceStage2` bzw. nur neue Oberfläche, Stufe-1-W
 
 ## Nachschub Z2 (6.12. 08:25 UTC, Z1): „anders“ gezählte Bildschirme an das Leitbild heranführen (abgleich-calai-6-12.md)
 Gleiche Regeln wie D205 ff.: nur neue Oberfläche, Stufe-1-Weg bleibt, Bildpaar s1/s2 privat, Test; kein Kern, kein Estimate.swift.
-- [ ] D215 Inventar Nr. 61–63 Mengen-Blatt im Stil der neuen Oberfläche (Bestandteile als Liste mit Gramm-Feld, Schnellwahl weniger/passt/mehr = Stufe-2-Nr. 10), Summe rechnet mit | Z2 | Paket GP-0045 (Z2)
+- [x] D215 Inventar Nr. 61–63 Mengen-Blatt im Stil der neuen Oberfläche (Bestandteile als Liste mit Gramm-Feld, Schnellwahl weniger/passt/mehr = Stufe-2-Nr. 10), Summe rechnet mit | Z2 | Paket GP-0045 (Z2) | übernommen 6.12.
 - [x] D216 Inventar Nr. 74 Eintrag-Detail (Antippen eines Eintrags auf Heute) im Stil der neuen Oberfläche: Kopf mit kcal und Makros, Bestandteile, Ändern/Löschen mit der einen Rückgängig-Leiste | Z2 | Paket GP-0046 (Z2) | übernommen 6.12.
 - [x] D217 Inventar Nr. 64 und 67: „Eigene Mahlzeit“ und „Eigenes Lebensmittel“ als Formulare der neuen Oberfläche (Karten, Felder mit Einheit, Hauptknopf unten) statt des alten Formulars | Z2 | Paket GP-0047 (Z2) | übernommen 6.12.
 - [x] D218 Inventar Nr. 44 Hilfe/FAQ: häufige Fragen aufklappbar unter den Themen-Knöpfen (Texte aus vorhandenen Hilfe-Artikeln, keine neuen Versprechen) | Z2 | Paket GP-0048 (Z2) | übernommen 6.12.
-- [ ] D219 Inventar Nr. 46 Weitere Nährwerte: drei kleine Ringe (Ballaststoffe, Zucker, Natrium) statt reiner Zahlen; im Schutzfall ohne Zielwerte | Z2 | Paket GP-0049 (Z2)
+- [x] D219 Inventar Nr. 46 Weitere Nährwerte: drei kleine Ringe (Ballaststoffe, Zucker, Natrium) statt reiner Zahlen; im Schutzfall ohne Zielwerte | Z2 | Paket GP-0049 (Z2) | übernommen 6.12.
 - [x] D220 Stufe-2-Nr. 16 Tagesübersicht (Antippen des Kalorienbereichs): je Nährwert „erreicht“/„noch offen“ mit Haken, ohne Punktzahl | Z2 | Paket GP-0050 (Z2) | übernommen 6.12.
-- [ ] D221 Stufe-2-Nr. 5 „Teller“ statt Ring als Bildpaar-Vorschlag hinter Startargument (ab Werk aus); Bau nur, wenn Blindurteil klar besser | Z2 | Paket GP-0051 (Z2)
+- [x] D221 Stufe-2-Nr. 5 „Teller“ statt Ring als Bildpaar-Vorschlag hinter Startargument (ab Werk aus); Bau nur, wenn Blindurteil klar besser | Z2 | Paket GP-0051 (Z2) | übernommen 6.12.
 - [ ] D222 Abgleich neu zählen (Methode wie abgleich-calai-6-12.md) nach D215–D221, Ergebnis als abgleich-calai-7-12.md in /mnt/project-files/gainplate/neuaufbau/ (Z2 schreibt es als docs/abgleich-z2.md, Z1 legt es ab) | Z2 | Paket GP-0052 (Z2)
 
 ## Nachschub Z2 (6.12. 08:45 UTC, Z1): Stufe 2 gegen Randfälle absichern
@@ -328,3 +328,14 @@ Gleiche Regeln wie D205 ff.: nur neue Oberfläche, Stufe-1-Weg bleibt, Bildpaar 
 - [ ] D226 Fehlerzustände in Stufe 2 (kein Netz, Foto-Auswertung fehlgeschlagen, Strichcode unbekannt) im Stil der neuen Oberfläche, mit klarem nächsten Schritt; Bildpaare | Z2
 - [ ] D227 Schutzfall in Stufe 2: Bildpaare mit eingeschaltetem Schutz (keine Restzahlen, keine Serie, keine Ziel-Ringe); jede Stufe-2-Neuerung (D196, D211, D219, D220) auf Schutz prüfen; Test | Z2
 - [ ] D228 Hilfe-Texte an Stufe-2-Wortwahl angleichen („Merken/Gemerkt“, Tätigkeitswörter, Profil-Gruppen), DE+EN, wo-Zeilen stimmen mit dem Weg überein | Z2
+
+## Nachschub Z2 (6.12. 09:35 UTC, Z1): weitere „anders“-Bildschirme (abgleich-calai-6-12.md)
+Gleiche Regeln wie D205 ff. (neue Oberfläche, Stufe-1-Weg bleibt, Bildpaar privat, Test, kein Kern, nichts was D7/D20/D47 vorgreift).
+- [ ] D229 Inventar Nr. 48 Wasser: eigenes kleines Blatt „Wasser eintragen“ (Menge wählen, Glasgröße, heutige Summe) zusätzlich zu den Schnellknöpfen auf der Karte | Z2 | Paket GP-0059 (Z2)
+- [ ] D230 Inventar Nr. 84 BMI-Erklärung als eigene kleine Seite (Bereiche mit Farbleiste, Hinweis auf Grenzen des BMI), im Schutzfall aus | Z2 | Paket GP-0060 (Z2)
+- [ ] D231 Inventar Nr. 79 eigene kurze Seite vor dem ersten Fortschrittsfoto (wo die Fotos liegen, wer sie sieht, wie man löscht) – ehrlich und ohne Pauschalsatz (MESSLATTE A17) | Z2 | Paket GP-0061 (Z2)
+- [ ] D232 Inventar Nr. 101 „Ringfarben erklärt“ zusätzlich im Profil unter Hilfe erreichbar | Z2 | Paket GP-0062 (Z2)
+- [ ] D233 Inventar Nr. 94 Einstellungen: Erscheinungsbild Hell/Dunkel/System als eigene Wahl (nur App, Systemwert bleibt Standard) | Z2 | Paket GP-0063 (Z2)
+- [ ] D234 Inventar Nr. 1 Willkommen: ruhige Vorführ-Animation aus eigenen Elementen (Teller-Foto → Zahl), „Bewegung reduzieren“ beachtet; nur App-Dateien, sonst Vorschlag | Z2 | Paket GP-0064 (Z2)
+- [ ] D235 Inventar Nr. 16 Wöchentliches Tempo: Zahl mit Schieber und Kasten „erreichst du etwa am …“ als Bildpaar-Vorschlag (ohne Versprechen, Abnehmen bleibt aus); nur wenn im App-Rezept möglich, sonst Vorschlag | Z2 | Paket GP-0065 (Z2)
+- [ ] D236 Inventar Nr. 30 Fertiger Plan: kurze Zusammenfassung „Deine Angaben“ unter den Zielwerten (nur Anzeige) | Z2 | Paket GP-0066 (Z2)
