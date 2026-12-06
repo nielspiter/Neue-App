@@ -13,7 +13,10 @@ struct WeightLogView: View {
     @State private var adding = false
     /// D111: gelöschte Wiegungen bleiben auf der neuen Oberfläche 5 Sekunden zurückholbar.
     @State private var pendingRemoval: [WeightEntry] = []
-    private var shown: [WeightEntry] { weights.filter { w in !pendingRemoval.contains { $0 === w } } }
+    /// D199: bei Stufe 2 blendet die eine Rückgängig-Leiste (`UndoBar`) gelöschte Wiegungen bis zum Ablauf aus.
+    private var shown: [WeightEntry] {
+        weights.filter { w in !pendingRemoval.contains { $0 === w } && !UndoBar.shared.hides(w) }
+    }
 
     var body: some View {
         List {
@@ -100,10 +103,17 @@ struct WeightLogView: View {
             WeightEntrySheet(initial: weights.first?.kg ?? 70)
         }
         .onDisappear { commitRemoval() }
+        // D199: Stufe 2 zeigt die eine Rückgängig-Leiste auch in diesem Blatt.
+        .undoBarInSheet()
     }
 
     private func removeLater(_ removed: [WeightEntry]) {
         commitRemoval()
+        // D199: Stufe 2 nutzt die eine Leiste unten (8 Sekunden) statt der Zeile in der Liste.
+        if UndoBar.isActive() {
+            withAnimation { UndoBar.deleteLater(removed, text: T("ns.weight.removed"), in: context) }
+            return
+        }
         withAnimation { pendingRemoval = removed }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(5))
