@@ -14,6 +14,7 @@ struct SellPlanView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Bindable var item: ClosetItem
     /// WW-0008: aus dem Zeilenmenü „Als verkauft eintragen“ geöffnet: das Blatt „Für wie viel …“ gleich zeigen (einmal).
     var asksSold = false
@@ -437,29 +438,39 @@ struct SellPlanView: View {
         }
     }
 
+    private var soldContent: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(T("sold.question")).font(theme.heading(.largeTitle))
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .firstTextBaseline) {
+                TextField("0", text: $soldPriceText)
+                    .keyboardType(.decimalPad)
+                    .accessibilityLabel(T("sold.question"))
+                    .textRole(.figure)
+                    .monospacedDigit()
+                Text(Selling.symbol(for: item.analysis?.price.normalized.currency ?? "EUR"))
+                    .textRole(.body).foregroundStyle(Color.quietText)
+            }
+            Text(T("sold.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                .fixedSize(horizontal: false, vertical: true)
+            if NewSurface.isOn { soldPlatformsSection }
+            Spacer()
+            Button(T("sold.confirm")) { markSold() }
+                .planPrimaryButton()
+                .disabled(parsedSoldPrice == nil)
+        }
+    }
+
     private var soldSheet: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: 16) {
-                Text(T("sold.question")).font(theme.heading(.largeTitle))
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack(alignment: .firstTextBaseline) {
-                    TextField("0", text: $soldPriceText)
-                        .keyboardType(.decimalPad)
-                        .accessibilityLabel(T("sold.question"))
-                        .textRole(.figure)
-                        .monospacedDigit()
-                    Text(Selling.symbol(for: item.analysis?.price.normalized.currency ?? "EUR"))
-                        .textRole(.body).foregroundStyle(Color.quietText)
+            Group {
+                // WW-0063 (nur neue Oberfläche): bei größter Schrift scrollt das Blatt, nichts wird abgeschnitten.
+                if NewSurface.isOn {
+                    ScrollView { soldContent.padding(24) }
+                } else {
+                    soldContent.padding(24)
                 }
-                Text(T("sold.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
-                    .fixedSize(horizontal: false, vertical: true)
-                if NewSurface.isOn { soldPlatformsSection }
-                Spacer()
-                Button(T("sold.confirm")) { markSold() }
-                    .planPrimaryButton()
-                    .disabled(parsedSoldPrice == nil)
             }
-            .padding(24)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.cancel")) { showSoldSheet = false }
@@ -479,13 +490,10 @@ struct SellPlanView: View {
     private var soldPlatformsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(T("sold.soldOn")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
-            Picker(T("sold.soldOn"), selection: $soldOn) {
-                ForEach(ListingPlatform.allCases) { Text($0.name).tag($0) }
-            }
-            .pickerStyle(.segmented)
-            .onChange(of: soldOn) { _, new in stillOnline.removeAll { $0 == new } }
+            soldOnPicker
             Text(T("sold.stillOnline")).font(theme.font(.footnote)).foregroundStyle(Color.quietText).padding(.top, 4)
-            HStack {
+                .accessibilityAddTraits(.isHeader)
+            soldStillOnlineLayout {
                 ForEach(ListingPlatform.allCases.filter { $0 != soldOn }) { platform in
                     Toggle(platform.name, isOn: Binding(
                         get: { stillOnline.contains(platform) },
@@ -496,11 +504,37 @@ struct SellPlanView: View {
                     ))
                     .toggleStyle(.button)
                     .tint(theme.accent)
+                    .accessibilityLabel(T("sold.stillOnline.a11y", platform.name))
                 }
             }
             Text(T("sold.stillOnline.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// Segmente; bei größter Schrift passen drei Namen nicht nebeneinander: dann ein Auswahlmenü.
+    @ViewBuilder private var soldOnPicker: some View {
+        if SoldElsewhere.stacks(on: NewSurface.isOn, size: dynamicTypeSize) {
+            Picker(T("sold.soldOn"), selection: $soldOn) {
+                ForEach(ListingPlatform.allCases) { Text($0.name).tag($0) }
+            }
+            .pickerStyle(.menu)
+            .accessibilityLabel(T("sold.soldOn"))
+            .onChange(of: soldOn) { _, new in stillOnline.removeAll { $0 == new } }
+        } else {
+            Picker(T("sold.soldOn"), selection: $soldOn) {
+                ForEach(ListingPlatform.allCases) { Text($0.name).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .accessibilityLabel(T("sold.soldOn"))
+            .onChange(of: soldOn) { _, new in stillOnline.removeAll { $0 == new } }
+        }
+    }
+
+    /// Knöpfe nebeneinander, bei größter Schrift untereinander (kein Abschneiden).
+    private var soldStillOnlineLayout: AnyLayout {
+        SoldElsewhere.stacks(on: NewSurface.isOn, size: dynamicTypeSize)
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout())
     }
 
     /// Nach dem Verkauf: die anderen Plattformen, bei denen die Anzeige noch zu löschen ist. Öffnet nur die feste Seite.
@@ -510,11 +544,13 @@ struct SellPlanView: View {
             PlanCard(padding: 16) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(T("sold.remove.title")).font(theme.font(.body, weight: .semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
                     ForEach(others) { platform in
                         let removed = SoldElsewhere.isRemoved(platform, of: item)
-                        HStack {
+                        soldRemoveLayout {
                             Text(platform.name).font(theme.font(.body))
-                            Spacer()
+                            if !SoldElsewhere.stacks(on: NewSurface.isOn, size: dynamicTypeSize) { Spacer() }
                             Button {
                                 // Feste Adresse der Plattform, keine Daten darin (`ListingPlatform.sellURL`).
                                 Task { await UIApplication.shared.open(platform.sellURL) }
@@ -523,6 +559,7 @@ struct SellPlanView: View {
                             }
                             .tint(theme.accent)
                             .accessibilityLabel(T("sold.remove.open.a11y", platform.name))
+                            .accessibilityHint(T("sold.remove.open.hint"))
                             Toggle(T("sold.remove.done"), isOn: Binding(
                                 get: { removed },
                                 set: { _ in
@@ -540,6 +577,11 @@ struct SellPlanView: View {
                 }
             }
         }
+    }
+
+    private var soldRemoveLayout: AnyLayout {
+        SoldElsewhere.stacks(on: NewSurface.isOn, size: dynamicTypeSize)
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout())
     }
 
     private var parsedSoldPrice: Double? {

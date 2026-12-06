@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 /// DA-Z2-0014 (Lücke L9): Beim Eintragen des Verkaufs die ANDEREN Plattformen nennen, auf denen das Teil noch online ist,
 /// und je Plattform „dort gelöscht“ abhaken. Die App löscht nichts selbst und meldet sich nirgends an: „dort löschen“
@@ -38,6 +39,10 @@ enum SoldElsewhere {
     static func isRemoved(_ platform: ListingPlatform, of item: ClosetItem) -> Bool {
         platforms(item.removedPlatformsRaw).contains(platform)
     }
+
+    /// WW-0063: Bei Schriftgrößen der Bedienungshilfen stehen Namen und Knöpfe untereinander, Segmente werden zum Menü.
+    /// Nur in der neuen Oberfläche (`on`); sonst nie.
+    static func stacks(on: Bool, size: DynamicTypeSize) -> Bool { on && size.isAccessibilitySize }
 
     /// Wie viele der anderen Plattformen noch nicht abgehakt sind.
     static func openCount(of item: ClosetItem) -> Int {

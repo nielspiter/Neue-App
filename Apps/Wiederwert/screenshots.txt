@@ -157,3 +157,6 @@ privat-w51c-dunkel-stapel -shotStage 2 -seedDemo YES -newSurface YES -startTab h
 privat-w51d-dunkel-vorschau-inserat -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOwnPrice 30 -shotSize M -shotPreview YES -AppleInterfaceStyle Dark
 privat-w51e-dunkel-einnahmen -shotStage 2 -seedDemo YES -newSurface YES -startTab earnings -AppleInterfaceStyle Dark
 privat-w51f-dunkel-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -AppleInterfaceStyle Dark
+# WW-0063: Verkauf eintragen mit „Verkauft auf / Noch online auf“ (privat, wie w01 bis w17): normale Schrift und AX3. Die Karte „Noch online? Dort löschen“ braucht einen Bestand mit weiteren Plattformen; dafür gibt es keinen Schalter, nichts gebaut.
+privat-w63a-verkauf-blatt -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-sheet
+privat-w63b-ax3-verkauf-blatt -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-sheet -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL

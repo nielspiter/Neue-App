@@ -141,10 +141,12 @@
 "sold.soldOn" = "Verkauft auf";
 "sold.stillOnline" = "Noch online auf";
 "sold.stillOnline.hint" = "Nur zur Erinnerung: Danach zeigt dir die App, wo du die Anzeige noch löschen musst.";
+"sold.stillOnline.a11y" = "Noch online auf %@";
 "sold.remove.title" = "Noch online? Dort löschen";
 "sold.remove.hint" = "Die App öffnet nur die Seite der Plattform. Melde dich dort selbst an und lösche die Anzeige; es wird nichts mitgeschickt.";
 "sold.remove.open" = "dort löschen";
 "sold.remove.open.a11y" = "Seite von %@ öffnen, um die Anzeige zu löschen";
+"sold.remove.open.hint" = "Öffnet die Seite der Plattform im Browser oder in ihrer App. Es wird nichts mitgeschickt.";
 "sold.remove.done" = "erledigt";
 "sold.remove.done.a11y" = "Anzeige bei %@ gelöscht";
 "ship.title" = "So kommt es gut an";
