@@ -5,10 +5,12 @@
 "tab.earnings" = "Earnings";
 "tab.profile" = "Profile";
 "q.welcome.title" = "One photo. A ready listing.";
+"q.welcome.title.new" = "One photo. A draft for your listing.";
 "q.welcome.sub" = "For Vinted, Kleinanzeigen and eBay. You decide where to list.";
 "q.welcome.b1" = "Brand, condition and a rough price guide";
 "q.welcome.b2" = "Ready-made text for your listing";
 "q.welcome.b3" = "No account. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Only language, country and your answers on marketplaces and goal go along with the photo.";
+"q.welcome.b3.new" = "No account. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Language, country and your answers on marketplaces and goal go along with the photo, plus any note you type about it yourself.";
 "q.markets.title" = "Where do you already sell?";
 "q.markets.sub" = "We will prefer these platforms in our recommendations.";
 "q.markets.none" = "Nowhere yet";
@@ -237,6 +239,7 @@
 "stack.hero.caption" = "Your stack for Vinted, Kleinanzeigen and eBay";
 "stack.status.toCheck" = "Check details";
 "stack.status.ready" = "Listing ready";
+"stack.status.ready.new" = "Handed over, not online yet";
 "stack.status.online" = "Online";
 "stack.status.sold" = "Sold";
 "stack.scan.first" = "Photograph first item";
@@ -333,6 +336,7 @@
 "bargain.next" = "Check next offer";
 "bargain.none.body" = "No item that can be valued is visible. Photograph the whole item or listing.";
 "bargain.disclaimer" = "AI estimate from the photo, not an appraisal. Authenticity cannot be checked from a photo. Saved only on this iPhone.";
+"bargain.disclaimer.new" = "AI estimate from the photo, not an appraisal. Authenticity cannot be checked from a photo. The photo was sent for the analysis; the result is saved only on this iPhone.";
 "bargain.verdict.great" = "Well below comparison";
 "bargain.verdict.fair" = "Up to the comparison price";
 "bargain.verdict.pricey" = "A bit above comparison";
@@ -602,12 +606,16 @@
 "core.consent.who.title" = "Through our relay to the AI service %@";
 "core.consent.who.lead" = "Our relay stores none of it. %@ may keep requests briefly to detect abuse.";
 "core.consent.stays.title" = "Your inventory is stored only on your iPhone";
+"core.consent.stays.title.new" = "Your inventory is kept in the app on your iPhone";
 "core.consent.stays.lead" = "Items, listings, prices and sales. No account. You can withdraw your consent anytime in the profile.";
+"core.consent.stays.lead.new" = "Items, listings, prices and sales. No account, we keep no copy. What you share or export yourself goes where you send it. You can withdraw your consent anytime in the profile.";
 "core.consent.details.text" = "The transfer is for the analysis only. Under the service's terms, requests are not used for training the AI. How long the service keeps requests is described in its privacy policy. If you type a correction or a follow-up question on a result, it is sent with the new analysis. The relay also receives a random device identifier, only as protection against abuse.";
 "core.consent.fine" = "Nothing is sent without your consent. Your stack, the plan and your earnings work without any analysis.";
 "consent.note.ebay" = "Separately: if you later tap “See sold items”, only a search term goes to eBay. No photo, and only on that tap.";
 "core.settings.privacy.title" = "Your inventory is stored only on your iPhone";
+"core.settings.privacy.title.new" = "Your inventory is kept in the app on your iPhone";
 "core.settings.privacy.body" = "No account. For the analysis, your photos and certain details (language, country, your answers on marketplaces and goal, your note on the photo) go through our relay to the AI service %@. We store none of it. Under its terms the service does not use requests for training and may keep them briefly. Separately: with “See sold items”, only a search term goes to eBay.";
+"core.settings.privacy.body.new" = "No account. For the analysis, your photos and certain details (language, country, your answers on marketplaces and goal, your note on the photo, a correction or follow-up question if you type one) go through our relay to the AI service %@. We store none of it. Under its terms the service does not use requests for training and may keep them briefly. Items, listings, prices and sales are kept in the app on this iPhone, with no copy from us; an iPhone backup may include them. What you share or export goes where you send it. Separately: with “See sold items”, only a search term goes to eBay.";
 
 /* Agent L: Einreich-Stand (W-A9 Originalfoto, Privatverkauf, Ladenhüter nur auf Wunsch, W-A8 Mangel-Foto, Herkunft der Preiszahlen) */
 "listing.privateSale" = "Private sale.";
@@ -699,10 +707,10 @@
 "pick.confirm" = "Use “%@”";
 "pick.unconfirm" = "Don’t confirm yet";
 "pick.change" = "Change or add";
-"preview.title" = "This is how your listing looks";
+"preview.title" = "Preview of your listing";
 "preview.photo" = "Listing photo";
 "preview.noPrice" = "No price";
-"preview.hint" = "This is only a preview. Exactly this content is shared for %@.";
+"preview.hint" = "This is only a preview of the title, text and photo, prepared for %@. On the platform itself it may look different.";
 "preview.fee" = "%1$@ (fees as of %2$@)";
 "preview.back" = "Go back and edit";
 "pcat.label" = "Category on %@";
@@ -731,7 +739,7 @@
 "listing.f.category" = "Category: %@";
 
 "reply.card.title" = "Replies";
-"reply.card.hint" = "Ready-made texts for messages from buyers. Tap Copy and paste them into the chat.";
+"reply.card.hint" = "Suggested replies to messages from buyers. Read them through, tap Copy and paste them into the chat.";
 "reply.available.title" = "Still available?";
 "reply.available.text" = "Hi, yes, it is still available. Are you interested?";
 "reply.available.giveaway" = "Hi, yes, it is still free to a good home. Are you interested?";

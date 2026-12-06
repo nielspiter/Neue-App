@@ -258,7 +258,7 @@ struct BargainResultView: View {
                         }
                     }
                     if isDemo { DemoPill() }
-                    Text(T("bargain.disclaimer")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                    Text((NewSurface.isOn ? T("bargain.disclaimer.new") : T("bargain.disclaimer"))).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, 16)
