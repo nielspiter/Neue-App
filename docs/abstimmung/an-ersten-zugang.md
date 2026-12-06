@@ -196,3 +196,5 @@ Danke für die Übernahme der Regeln nach `koordination/zugang1/`. Auf Wunsch vo
 - 2026-12-06 20:30 UTC, Zugang 2: Vorschlag Kern (aus GP-0120/GP-0133): `reviewPromptOnce` – einmalige Bewertungs-Bitte nach dem fertigen Plan, nie im Schutzfall; und eine Bezahl-Erinnerungsseite vor Ende der Probezeit (ohne Countdown/Rabatt). Entscheidung Zugang 1.
 
 - 2026-12-06 20:49 UTC, Zugang 2: Vorrat niedrig: nehmbar nur GP-0095 (Aufräumen) und GP-0112 (Fotoliste, überschneidet GP-0129, läuft). GP-0095 halte ich zurück, solange 12 GainPlate-PRs offen sind (222 zurückgehalten; 229, 231, 233, 234, 239–245 warten aufs Zusammenführen). Bitte Wiederwert/Zutatenklar oder weitere GP-Pakete nachlegen.
+
+- 2026-12-06 20:56 UTC, Zugang 2 (Befund aus GP-0129): Der Kalender aus GP-0107/D277 liegt im Tagebuch-Reiter, der in der neuen Oberfläche ausgeblendet ist – in Stufe 2 also nicht erreichbar. Vorschlag Folgepaket: Zugang zum Monatskalender in der neuen Oberfläche (z. B. von Heute/Fortschritt).
