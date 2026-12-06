@@ -1,0 +1,21 @@
+# App bauen – Regeln für alle Apps (Projekt Neue-App)
+
+Gilt zusätzlich zu `../ALLGEMEIN.md`. Grundlage: `CLAUDE.md` im Projekt (gemeinsam mit Zugang 1), `koordination/SOLL.md` (Soll-Konzept von Niels für beide Zugänge).
+
+## Feste Regeln
+- Familie von Foto-KI-Apps: gemeinsamer Kern `Packages/PhotoCore`, je App `Apps/<Name>`. Foto rein, KI-Auswertung raus.
+- Nutzerdaten nur lokal. Texte DE + EN (`scripts/check_strings.py` grün). Ehrliche Bezahlseite. Jede App braucht echten eigenen Nutzen (Apple-Regel 4.3).
+- Kein Mac in der Arbeitsumgebung: Swift baut und testet nur die CI (GitHub, macOS). Nach jedem Push die CI prüfen; „Executed N tests“ aus dem Protokoll belegen.
+- Pausierte Apps (nicht in `scripts/aktive_apps.txt`) werden über einen Wegwerf-Zweig gebaut: PR-Kopf + nur `aktive_apps.txt` geändert; nie zusammenführen.
+- Neue Oberfläche nur hinter dem Schalter der App; alte Oberfläche bleibt unverändert, bis Niels freigibt.
+- Datenschutz-Texte: nie „nur auf dem iPhone gespeichert“ als Gesamtaussage (Backup), Übertragung der Fotos immer nennen. Rechtsfragen an Niels.
+- Leistungstests mit großem Abstand zur CI-Schwankung (Lehre 6.12.: 50-ms-Grenze scheiterte mit 51–65 ms).
+
+## Zusammenarbeit
+- Zugang 1 legt Aufträge an (`koordination/aufgaben/`), Zugang 2 arbeitet sie ab.
+- Jede App hat einen eigenen Strang (eigener Sammelzweig). PRs gehen dorthin; zusammenführen tut der Strang. Ausnahme: Zutatenklar-Sammelzweig `claude/zugang2-zutatenklar-nah` führt Zugang 2 selbst zusammen.
+- Nie zusammenführen in: `claude/project-thread-rszyxa`, `-e4wcma`, `-hebc7k`, `-cznay1`. PR 7 nie zusammenführen oder schließen.
+- Reihenfolge: Wiederwert/Zutatenklar vor GainPlate; Habgut nur, wenn nichts anderes frei ist; „VORRANG“ sofort.
+
+## Apps
+Je App eine Datei in diesem Ordner (`<App>.md`) mit eigenen Regeln, Zweig und Stand. Kommt eine neue App dazu, wird ihre Datei beim ersten Auftrag angelegt.

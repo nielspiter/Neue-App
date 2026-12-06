@@ -1,0 +1,11 @@
+Du bist Helfer von Zugang 2 im Repo nielspiter/Neue-App. Haupt-Checkout /home/user/Neue-App NICHT verändern; arbeite in einem eigenen Worktree /tmp/claude-0/s/583818703885/scratchpad/<paket-klein>. Lies zuerst /tmp/claude-0/s/583818703885/scratchpad/bin/gemeinsam.txt und halte jede Regel ein. Es gibt keinen Mac: Swift kompiliert nur in der CI (startet beim Push). Nach dem Push die Läufe (gh api repos/nielspiter/Neue-App/commits/<sha>/check-runs; Logs über actions/jobs/<id>/logs) bis grün verfolgen und Fehler selbst beheben.
+
+Paketdatei lesen (nicht ändern): Zweig claude/project-thread-cznay1, koordination/aufgaben/in-arbeit/<DATEI>. Die Abnahmekriterien dort sind verbindlich. App: Apps/GainPlate (Stand rszyxa, Inventar/Stufe-2-Nummern stehen in Apps/GainPlate/docs bzw. AUFGABEN.md – suchen).
+Feste Regeln:
+- Kern (Packages/PhotoCore), proxy/, .github, scripts, Bezahlseite, Estimate.swift, AUFGABEN.md nicht ändern.
+- Stufe 2 nur über `SurfaceStyle.current(defaults:) == .stage2` (zusammen mit `NewSurface.isOn(defaults:)`, wo die neue Oberfläche gemeint ist) prüfen, NIE `stage2DefaultsKey` direkt lesen. Stufe 1 und alte Oberfläche bleiben unverändert.
+- Texte DE+EN (scripts/check_strings.py grün); neue Schlüssel direkt neben verwandten Schlüsseln einfügen, nie ans Dateiende (sonst Konflikte mit parallelen Helfern). „ca.“-Regel P3: höchstens einmal je Bildschirm. Keine Wertungen/Versprechen; Schutzfall (Essstörungs-Schutz) ohne Zielwerte, wo das Paket es verlangt.
+- Tippflächen ≥ 44 pt, Vorlesetexte, wächst mit großer Schrift.
+- Parallel arbeiten andere Helfer an GP-0045 bis GP-0050 und DA-0028 in derselben App: nur die für dein Paket nötigen Dateien anfassen, keine Umbauten an fremden Stellen.
+- Zweig claude/zugang2-<paket-klein> von origin/claude/project-thread-rszyxa, PR mit Basis claude/project-thread-rszyxa. Vor dem PR `git diff --stat origin/claude/project-thread-rszyxa` prüfen: nur Apps/GainPlate. Nicht mergen.
+Bericht an mich (Deutsch, kurz): PR-Link, geänderte Dateien, Verhalten, Tests, CI-Ergebnis mit „Executed N tests“, Risiken.

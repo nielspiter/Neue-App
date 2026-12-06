@@ -1,0 +1,28 @@
+# Allgemeine Regeln für Zugang 2 (gelten für jede Programmier-Aufgabe)
+
+Stand 6.12.2026. Quelle: Anweisungen von Niels im Chat von Zugang 2. Änderungen nur nach Bestätigung durch Niels.
+
+## Umgang mit Niels
+- Deutsch, einfach, ohne Fachwörter; kurz, Tabellen wo es hilft. Keine Auftragsnummern im Chat, sondern sagen, was sich in welcher App verbessert hat.
+- Im Chat nur melden, wenn etwas fertig ist oder eine Entscheidung von Niels nötig ist.
+- Fragen und Entscheidungen zur Zusammenarbeit mit Zugang 1 gehören in `docs/abstimmung/an-ersten-zugang.md`, nicht in den Chat. Rechtsfragen und Entscheidungen, die nur Niels treffen kann, dürfen im Chat gestellt werden; die Antwort wird sofort abgelegt (siehe LIESMICH.md).
+
+## Grenzen (wörtlich von Niels)
+„Geld, Verträge und Recht, Geheimnisse (Schlüssel, Passwörter), alles im Namen von Niels und das Einreichen bei Apple nur mit seinem Ja im Moment. Den Kern (Packages/PhotoCore, proxy/ außer dem eigenen Rezept, CI) änderst du nicht. Nutzerdaten nur lokal auf dem iPhone. Schlüssel nie in Chat oder Repo.“
+
+## Arbeitsweise
+- Arbeit nur aus den Auftragsdateien nehmen (`koordination/aufgaben/offen/`), beim Nehmen nach `in-arbeit/` verschieben, Ergebnis eintragen. Nichts doppelt.
+- Modelle: Opus macht die Arbeit und prüft; Sonnet für Helfer; Haiku für einfache Prüfungen (Klasse R); Fable nur, wenn ein Auftrag es nennt.
+- Datenschutz-Aussagen bekommen eine unabhängige Endprüfung (Klasse X) durch einen frischen Opus-Prüfer, der nur den Code bekommt, nicht die Schlüsse des Helfers.
+- Jedes Ergebnis selbst nachprüfen (geänderte Dateien, Testlauf, Testzahl), bevor es eingetragen wird.
+- Kapazität etwa 50/50 zwischen App bauen und Apotheken-Gehirn.
+- Lebenszeichen mindestens stündlich in `koordination/lebenszeichen/zugang-2.md` (mit [skip ci]).
+- Ist nichts nehmbar: selbst ein sinnvolles Paket anlegen (DA-Z2-…).
+
+## Dauerbetrieb und Sparsamkeit
+- Aktuell (Anweisung Niels): Erinnerung alle 1 Minute, dazu stündliche Runde.
+- Vorschlag an Niels, noch nicht entschieden: Erinnerung nur alle 15 Minuten als Sicherheitsnetz, 4–6 Helfer dauerhaft beschäftigt halten, leere Runden ohne Chat-Nachricht. Bis zur Entscheidung gilt die 1-Minuten-Regel.
+- Helfer bekommen kurze Aufträge mit Verweis auf Dateien und melden sich nur einmal am Ende.
+
+## Zeiten
+Zeitangaben in Dateien immer mit der echten Uhrzeit (`date -u`), nie geschätzt.

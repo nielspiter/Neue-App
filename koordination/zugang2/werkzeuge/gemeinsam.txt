@@ -1,0 +1,17 @@
+Common rules (repo /home/user/Neue-App, GitHub nielspiter/Neue-App):
+- Read your package: `git fetch origin claude/project-thread-cznay1 && git show FETCH_HEAD:koordination/aufgaben/in-arbeit/<PKG>-*.md` (use `git ls-tree --name-only FETCH_HEAD koordination/aufgaben/in-arbeit/` to find the exact name). Follow its Ziel and Abnahmekriterien exactly.
+- IMPORTANT: create your branch from the REMOTE base: `git fetch origin <base>` then `git worktree add -b <branch> <dir> origin/<base>` (never from a local FETCH_HEAD or local branch, they may be stale). Before opening the PR, run `git diff --stat origin/<base>...HEAD` and make sure only files of your package appear; otherwise rebuild the branch.
+- Work in a new git worktree under /tmp/claude-0/s/583818703885/scratchpad/<pkg-lowercase> on a new branch claude/zugang2-<pkg-lowercase>, created from the base branch given below (fetch it first).
+- Never change Packages/PhotoCore, proxy/, .github/, scripts/. Do NOT edit Apps/*/AUFGABEN.md. Texts DE+EN; run `python3 scripts/check_strings.py` (exit 0) if you touch strings. User data only local. Honest wording, no health promises.
+- No Mac: Swift compiles only in CI. Read exact signatures, access levels, initializers, MainActor carefully; mirror existing test style (`@testable import`).
+- Commit in German, message ending with:
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017o49zEgUVfMvhGFpnWq2Cd
+- Push and open a PR with `gh api repos/nielspiter/Neue-App/pulls -f base=<base> -f head=<branch> -f title="<PKG>: <short German title>" -f body=...` (German, simple, ending with:
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_017o49zEgUVfMvhGFpnWq2Cd
+).
+- For GainPlate (base claude/project-thread-rszyxa): wait for CI on the PR head commit (poll `gh api repos/nielspiter/Neue-App/commits/<sha>/check-runs` in a Monitor until-loop or background bash; up to ~45 min). If "App bauen (GainPlate)" fails, read `gh api repos/nielspiter/Neue-App/actions/jobs/<job_id>/logs`, fix, push, repeat until green. Report "Executed N tests" from the log.
+- For Wiederwert/Zutatenklar: those apps are paused in CI (not compiled); say "nicht kompiliert" and only ensure the Übersetzungen check is green.
+- Do NOT merge. Final report in German: PR URL, what changed, evidence (CI/test counts), findings, risks.
