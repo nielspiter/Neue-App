@@ -16,6 +16,8 @@ struct NewProgressView: View {
     @AppStorage(WeeklyCheck.storageKey) private var weeklyHandled: Double = 0
     @AppStorage(WeeklyCheckSettings.storageKey) private var checkSettingsData = Data()
     @AppStorage(ExpenditureSettings.storageKey) private var expSettingsData = Data()
+    /// GP-0004: Diagrammhöhen wachsen mit der Schrift (Achsenbeschriftung bleibt ganz sichtbar).
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showWeight = false
     @State private var showWeightLog = false
     /// D63: 0 = diese Woche, 1 = letzte, 2 und 3 = vor 2 und 3 Wochen.
@@ -160,7 +162,7 @@ struct NewProgressView: View {
                     .symbolSize(20)
             }
             .chartYScale(domain: .automatic(includesZero: false))
-            .frame(height: 140)
+            .frame(height: NewTypeScaling.chartHeight(base: 140, size: typeSize))
             .accessibilityHidden(true)
             if let change = data.rangeChange(weightRange) {
                 // Veränderung im gewählten Zeitraum (Branchenstandard), ohne Wertung.
@@ -370,7 +372,7 @@ struct NewProgressView: View {
             }
         }
         .chartYScale(domain: 0...(data.weekMax * 1.1))
-        .frame(height: 160)
+        .frame(height: NewTypeScaling.chartHeight(base: 160, size: typeSize))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("np12.week.title"))
         // D18: eine gesprochene Zeile je Tag („Montag, 2.100 von 2.800 kcal“).
