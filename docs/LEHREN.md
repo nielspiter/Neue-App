@@ -93,3 +93,6 @@ Apples Prüfung und aus den ersten echten Nutzern.
 - Fragen an den Inhaber werden je Strang gesammelt und höchstens einmal am Tag in den Fragebogen gegeben; wächst der
   Bogen an einem Abend mehrfach, verliert er den Überblick.
 - Ein Sammelzweig mit Paketen gilt erst als „baut“, wenn er übersetzt wurde (CI-Bau oder TestFlight-Archiv). Pausierte Apps baut die CI nicht (`aktive_apps.txt`), dann sind Pakete ungeprüft. Das Archiv ersetzt die Tests nicht: Tests der neuen Teile eigens laufen lassen (Wiederwert 6.12.: WW-0004 bis WW-0006 waren nie übersetzt, Build 116 grün, Tests offen).
+
+## 6.12.2026: Schalter mit Ab-Werk-Wert nie roh lesen (GainPlate Stufe 2)
+Sechs Stufe-2-Stellen lasen den Schlüssel `surfaceStage2` direkt aus den Einstellungen. Der Ab-Werk-Wert „an“ galt dort nicht, darum waren sie in TestFlight aus, obwohl alle Tests grün waren (gefunden beim Leitbild-Abgleich, abgleich-z2.md Befund B). Regel: Jeder Schalter bekommt genau eine Abfrage-Funktion, die den Ab-Werk-Wert kennt (GainPlate: `SurfaceStyle.isStage2(defaults:)`), plus einen Test für „Schlüssel nicht gesetzt“. Gilt für `NewSurface` in allen Apps.
