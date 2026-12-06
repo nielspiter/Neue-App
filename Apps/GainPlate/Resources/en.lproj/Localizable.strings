@@ -4842,6 +4842,12 @@
 "s2.err.readLabel" = "Read the label";
 "s2.err.createFood" = "Add it yourself";
 "s2.err.scanAgain" = "Scan another code";
+"s2.err.dailyLimit.title" = "No more estimates for today";
+"s2.err.dailyLimit.body" = "More tomorrow. Search and logging by hand work any time.";
+"s2.err.photoUnclear.title" = "The photo couldn't be read";
+"s2.err.photoUnclear.body" = "Nothing was counted. Take the photo again if you like, or log the meal by hand.";
+"s2.err.search" = "Search";
+"s2.err.byHand" = "Log by hand";
 "s2.ns.search.save" = "Keep";
 "s2.ns.search.unsave" = "Remove from kept";
 "s2.ns.detail.save" = "Keep";

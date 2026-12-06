@@ -4842,6 +4842,12 @@
 "s2.err.readLabel" = "Etikett lesen";
 "s2.err.createFood" = "Selbst anlegen";
 "s2.err.scanAgain" = "Anderen Code scannen";
+"s2.err.dailyLimit.title" = "Für heute sind die Schätzungen aufgebraucht";
+"s2.err.dailyLimit.body" = "Morgen geht es weiter. Suchen und Eintragen von Hand gehen jederzeit.";
+"s2.err.photoUnclear.title" = "Das Foto ist nicht lesbar";
+"s2.err.photoUnclear.body" = "Es wurde nichts gezählt. Mach das Foto gern noch einmal, oder trag die Mahlzeit von Hand ein.";
+"s2.err.search" = "Suchen";
+"s2.err.byHand" = "Von Hand eintragen";
 "s2.ns.search.save" = "Merken";
 "s2.ns.search.unsave" = "Nicht mehr merken";
 "s2.ns.detail.save" = "Merken";

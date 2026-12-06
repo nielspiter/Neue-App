@@ -16,9 +16,35 @@ final class Z2ErrorStatesTests: XCTestCase {
 
     func testPhotoErrorsMapToOfflineOrFailed() {
         XCTAssertEqual(Z2ErrorStates.kind(for: AnalysisError.offline), .offline)
-        let others: [AnalysisError] = [.notConfigured, .rateLimited, .server(retryable: true), .server(retryable: false),
-                                       .unreadable, .paused, .consentMissing]
+        let others: [AnalysisError] = [.notConfigured, .server(retryable: true), .server(retryable: false),
+                                       .paused, .consentMissing]
         for error in others { XCTAssertEqual(Z2ErrorStates.kind(for: error), .photoFailed, "\(error)") }
+    }
+
+    /// GP-0103 (D273): Foto unklar und Tagesgrenze sind eigene Fälle mit eigener Karte.
+    func testUnclearPhotoAndDailyLimitAreOwnKinds() {
+        XCTAssertEqual(Z2ErrorStates.kind(for: AnalysisError.unreadable), .photoUnclear)
+        XCTAssertEqual(Z2ErrorStates.kind(for: AnalysisError.rateLimited), .dailyLimit)
+        XCTAssertEqual(Z2ErrorStates.titleKey(.photoUnclear), "s2.err.photoUnclear.title")
+        XCTAssertEqual(Z2ErrorStates.bodyKey(.dailyLimit), "s2.err.dailyLimit.body")
+        XCTAssertEqual(Z2ErrorStates.bodyKey(.dailyLimit, barcode: true), "s2.err.dailyLimit.body")
+    }
+
+    func testNoNetworkCardOffersRetryAndOtherWay() {
+        XCTAssertEqual(Z2ErrorStates.photoSteps(.offline), [.retry, .enterOtherWay])
+    }
+
+    func testUnclearPhotoOffersRetryThenByHand() {
+        XCTAssertEqual(Z2ErrorStates.photoSteps(.photoUnclear), [.retry, .byHand])
+        XCTAssertEqual(Z2ErrorStates.way(for: .byHand), .manual)
+    }
+
+    func testDailyLimitOffersSearchAndByHandButNoRetry() {
+        let steps = Z2ErrorStates.photoSteps(.dailyLimit)
+        XCTAssertEqual(steps, [.search, .byHand])
+        XCTAssertFalse(steps.contains(.retry), "nochmal bringt an der Tagesgrenze nichts")
+        XCTAssertEqual(Z2ErrorStates.way(for: .search), .search)
+        XCTAssertNil(Z2ErrorStates.way(for: .retry))
     }
 
     func testBarcodeFailuresMapToKinds() {
@@ -39,8 +65,12 @@ final class Z2ErrorStatesTests: XCTestCase {
     func testEveryKindOffersAClearNextStep() {
         for kind in Z2ErrorKind.allCases {
             let steps = Z2ErrorStates.photoSteps(kind)
+            if kind == .dailyLimit {
+                XCTAssertTrue(steps.contains(.search) && steps.contains(.byHand), "ohne KI weiter")
+                continue
+            }
             XCTAssertEqual(steps.first, .retry)
-            XCTAssertTrue(steps.contains(.enterOtherWay), "ohne KI und ohne Netz weiter")
+            XCTAssertTrue(steps.contains(.enterOtherWay) || steps.contains(.byHand), "ohne KI und ohne Netz weiter")
         }
         // Strichcode: dieselben Wege wie bisher, nur anders beschriftet.
         for failure in [NewBarcodeLogic.Failure.unknown, .offline] {
@@ -59,6 +89,11 @@ final class Z2ErrorStatesTests: XCTestCase {
             for key in Z2ErrorStates.allKeys {
                 XCTAssertFalse((t[key] ?? "").isEmpty, "\(language): \(key)")
             }
+        }
+        // GP-0103: jede Karte hat Überschrift und Satz.
+        for kind in Z2ErrorKind.allCases {
+            XCTAssertTrue(Z2ErrorStates.allKeys.contains(Z2ErrorStates.titleKey(kind)), "\(kind)")
+            XCTAssertTrue(Z2ErrorStates.allKeys.contains(Z2ErrorStates.bodyKey(kind)), "\(kind)")
         }
         XCTAssertEqual(Set(Z2ErrorStates.allKeys).count, Z2ErrorStates.allKeys.count)
     }

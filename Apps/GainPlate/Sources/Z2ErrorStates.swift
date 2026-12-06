@@ -12,6 +12,10 @@ enum Z2ErrorKind: String, CaseIterable, Equatable {
     case photoFailed
     /// Die Datenbank kennt den Strichcode nicht.
     case barcodeUnknown
+    /// GP-0103 (D273): Das Foto war nicht lesbar oder zu unklar für eine Auswertung.
+    case photoUnclear
+    /// GP-0103 (D273): Die faire Tagesgrenze der Schätzungen ist erreicht (Foto-Auswertung gesperrt, Suche und Hand gehen).
+    case dailyLimit
 }
 
 /// Nächster Schritt als Taste. Der erste der Liste ist der betonte.
@@ -26,6 +30,10 @@ enum Z2ErrorStep: Equatable {
     case createFood
     /// Einen anderen Code scannen.
     case scanAgain
+    /// GP-0103: in der Suche nachschlagen (braucht keine KI).
+    case search
+    /// GP-0103: von Hand eintragen (braucht keine KI).
+    case byHand
 }
 
 enum Z2ErrorStates {
@@ -77,7 +85,12 @@ enum Z2ErrorStates {
     // MARK: Zuordnung Fehler → Art
 
     static func kind(for error: AnalysisError) -> Z2ErrorKind {
-        error == .offline ? .offline : .photoFailed
+        switch error {
+        case .offline: return .offline
+        case .unreadable: return .photoUnclear
+        case .rateLimited: return .dailyLimit
+        default: return .photoFailed
+        }
     }
 
     static func kind(for failure: NewBarcodeLogic.Failure) -> Z2ErrorKind {
@@ -102,6 +115,8 @@ enum Z2ErrorStates {
         case .offline: return "wifi.slash"
         case .photoFailed: return "exclamationmark.circle"
         case .barcodeUnknown: return "barcode.viewfinder"
+        case .photoUnclear: return "camera.metering.unknown"
+        case .dailyLimit: return "moon.stars"
         }
     }
 
@@ -112,13 +127,31 @@ enum Z2ErrorStates {
         case .readLabel: return "s2.err.readLabel"
         case .createFood: return "s2.err.createFood"
         case .scanAgain: return "s2.err.scanAgain"
+        case .search: return "s2.err.search"
+        case .byHand: return "s2.err.byHand"
         }
     }
 
     // MARK: Nächster Schritt
 
     /// Foto-Karte auf „Heute“: erst noch einmal versuchen, sonst anders eintragen (geht ohne KI und ohne Netz).
-    static func photoSteps(_ kind: Z2ErrorKind) -> [Z2ErrorStep] { [.retry, .enterOtherWay] }
+    /// Tagesgrenze: nochmal bringt nichts, also Suche und von Hand. Unklares Foto: nochmal, sonst von Hand.
+    static func photoSteps(_ kind: Z2ErrorKind) -> [Z2ErrorStep] {
+        switch kind {
+        case .dailyLimit: return [.search, .byHand]
+        case .photoUnclear: return [.retry, .byHand]
+        default: return [.retry, .enterOtherWay]
+        }
+    }
+
+    /// Weg ohne KI hinter einer Taste (`nil` = kein solcher Weg): Suche und von Hand nutzen die vorhandenen Wege.
+    static func way(for step: Z2ErrorStep) -> NoEstimateWay? {
+        switch step {
+        case .search: return .search
+        case .byHand: return .manual
+        default: return nil
+        }
+    }
 
     /// Strichcode-Karte: dieselbe Reihenfolge wie `NewBarcodeLogic.options`, nur mit Stufe-2-Beschriftung.
     static func step(for option: NewBarcodeLogic.Option) -> Z2ErrorStep {
@@ -134,7 +167,7 @@ enum Z2ErrorStates {
     static var allKeys: [String] {
         var keys: [String] = Z2ErrorKind.allCases.map { titleKey($0) } + Z2ErrorKind.allCases.map { bodyKey($0) }
         keys.append(bodyKey(.offline, barcode: true))
-        keys += [Z2ErrorStep.retry, .enterOtherWay, .readLabel, .createFood, .scanAgain].map { buttonKey($0) }
+        keys += [Z2ErrorStep.retry, .enterOtherWay, .readLabel, .createFood, .scanAgain, .search, .byHand].map { buttonKey($0) }
         return keys
     }
 }
