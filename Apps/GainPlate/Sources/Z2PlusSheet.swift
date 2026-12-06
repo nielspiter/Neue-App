@@ -1,0 +1,141 @@
+import Foundation
+import SwiftUI
+
+/// GP-0101 (D271, Stufe 2): Plus-Blatt („Eintragen“) mit eigener Kachelform. Foto, Strichcode, Suchen und Gespeichert
+/// stehen als Kacheln (zwei nebeneinander, bei Bedienungshilfen-Größen untereinander), Training und Gewicht bleiben als
+/// Zeilen darunter, und eine Zeile „Zuletzt“ zeigt die zuletzt eingetragenen Namen, nur wenn es welche gibt (dieselben
+/// Daten wie „Zuletzt“ in der Suche, `NewSearchLogic.recentIndices`). Es gibt keine neuen Wege und keine neue
+/// Eintragslogik: jede Kachel meldet dieselbe Wahl wie in Stufe 1 (`NewEntryChoice`). Reine Funktionen, ohne Bildschirm prüfbar.
+enum Z2PlusSheet {
+    /// Kleinste Tippfläche (pt).
+    static let minTap: CGFloat = 44
+    /// Mindesthöhe einer Kachel (pt).
+    static let tileMinHeight: CGFloat = 96
+    /// So viele Namen höchstens in der Zeile „Zuletzt“.
+    static let recentLimit = 3
+
+    /// Nur neue Oberfläche und Stufe 2; Stufe 2 nur über `SurfaceStyle.isStage2`, nie über den rohen Schlüssel.
+    static func isOn(defaults: UserDefaults = .standard) -> Bool {
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults)
+    }
+
+    /// Die vier Kachel-Wege in fester Reihenfolge.
+    static let tileOrder: [NewEntryChoice] = [.photo, .barcode, .search, .saved]
+
+    /// Kacheln aus den sichtbaren Wegen (Reihenfolge der Kacheln, nur sichtbare).
+    static func tiles(from choices: [NewEntryChoice]) -> [NewEntryChoice] {
+        tileOrder.filter { choices.contains($0) }
+    }
+
+    /// Alle übrigen sichtbaren Wege (Training, Gewicht) als Zeilen unter den Kacheln, in ihrer Reihenfolge.
+    static func rows(from choices: [NewEntryChoice]) -> [NewEntryChoice] {
+        choices.filter { !tileOrder.contains($0) }
+    }
+
+    /// Kacheln untereinander statt zwei nebeneinander: ab den Bedienungshilfen-Größen.
+    static func stacked(for size: DynamicTypeSize) -> Bool { Z2XxlLayout.stacked(for: size) }
+
+    /// Namen für „Zuletzt“: je Name der jüngste, neueste zuerst, höchstens `limit`; nichts erfunden (leer = keine Zeile).
+    static func recentNames(names: [String], dates: [Date], skip: [Bool] = [], limit: Int = recentLimit) -> [String] {
+        NewSearchLogic.recentIndices(names: names, dates: dates, skip: skip, limit: limit).map { names[$0] }
+    }
+
+    /// Die Zeile „Zuletzt“ nur mit Namen.
+    static func showsRecent(_ names: [String]) -> Bool { !names.isEmpty }
+
+    /// Namen in einer Zeile, getrennt durch „ · “.
+    static func recentLine(_ names: [String]) -> String { names.joined(separator: " · ") }
+}
+
+/// Inhalt des Plus-Blatts in Stufe 2: Kacheln, Zeilen und „Zuletzt“. Das Blatt meldet die Wahl über `onPick`.
+struct Z2PlusSheetContent: View {
+    let choices: [NewEntryChoice]
+    let recentNames: [String]
+    let onPick: (NewEntryChoice) -> Void
+    let onRecent: () -> Void
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    var body: some View {
+        let tiles = Z2PlusSheet.tiles(from: choices)
+        VStack(alignment: .leading, spacing: style.spacing.m) {
+            if Z2PlusSheet.stacked(for: typeSize) {
+                VStack(spacing: style.spacing.s) {
+                    ForEach(tiles) { tile($0) }
+                }
+            } else {
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: style.spacing.s), GridItem(.flexible(), spacing: style.spacing.s)],
+                          spacing: style.spacing.s) {
+                    ForEach(tiles) { tile($0) }
+                }
+            }
+            if Z2PlusSheet.showsRecent(recentNames) {
+                Button(action: onRecent) {
+                    VStack(alignment: .leading, spacing: style.spacing.xs) {
+                        Text(T("s2.np45.recent.title"))
+                            .font(.headline)
+                            .foregroundColor(style.primaryText.color)
+                        Text(Z2PlusSheet.recentLine(recentNames))
+                            .font(.subheadline)
+                            .foregroundColor(style.secondaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: Z2PlusSheet.minTap, alignment: .leading)
+                    .surfaceCard()
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("s2.np45.recent.title") + ": " + Z2PlusSheet.recentLine(recentNames))
+                .accessibilityHint(T("s2.np45.recent.hint"))
+                .accessibilityAddTraits(.isButton)
+            }
+            ForEach(Z2PlusSheet.rows(from: choices)) { choice in
+                Button { onPick(choice) } label: {
+                    HStack(spacing: style.spacing.m) {
+                        Image(systemName: choice.systemImage)
+                            .font(.title3)
+                            .foregroundColor(style.kcalAccent.color)
+                            .accessibilityHidden(true)
+                        Text(T(Stage2Wording.key(choice.titleKey)))
+                            .font(.headline)
+                            .foregroundColor(style.primaryText.color)
+                        Spacer(minLength: style.spacing.s)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: Z2PlusSheet.minTap, alignment: .leading)
+                    .surfaceCard()
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T(Stage2Wording.key(choice.titleKey)))
+                .accessibilityHint(T(Stage2Wording.key(choice.detailKey)))
+                .accessibilityAddTraits(.isButton)
+            }
+        }
+    }
+
+    private func tile(_ choice: NewEntryChoice) -> some View {
+        Button { onPick(choice) } label: {
+            VStack(alignment: .leading, spacing: style.spacing.s) {
+                Image(systemName: choice.systemImage)
+                    .font(.title)
+                    .foregroundColor(style.kcalAccent.color)
+                    .accessibilityHidden(true)
+                Text(T(Stage2Wording.key(choice.titleKey)))
+                    .font(.headline)
+                    .foregroundColor(style.primaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, minHeight: Z2PlusSheet.tileMinHeight, alignment: .leading)
+            .surfaceCard()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T(Stage2Wording.key(choice.titleKey)))
+        .accessibilityHint(T(Stage2Wording.key(choice.detailKey)))
+        .accessibilityAddTraits(.isButton)
+    }
+}
