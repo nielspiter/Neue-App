@@ -101,18 +101,21 @@ struct NewTodayPages<First: View>: View {
     private var waterPage: some View {
         let ml: Int = EverydayRules.milliliters(glasses: glasses, glassMl: glassMl)
         return VStack(alignment: .leading, spacing: style.spacing.s) {
-            HStack(alignment: .firstTextBaseline) {
-                Label(T("alltag.water.title"), systemImage: "drop")
-                    .font(.headline)
-                    .foregroundColor(style.primaryText.color)
-                Spacer()
-                Text("\(ml) ml")
-                    .font(.title2.weight(.bold)).monospacedDigit()
-                    .foregroundColor(style.primaryText.color)
+            VStack(alignment: .leading, spacing: style.spacing.s) {
+                HStack(alignment: .firstTextBaseline) {
+                    Label(T("alltag.water.title"), systemImage: "drop")
+                        .font(.headline)
+                        .foregroundColor(style.primaryText.color)
+                    Spacer()
+                    Text("\(ml) ml")
+                        .font(.title2.weight(.bold)).monospacedDigit()
+                        .foregroundColor(style.primaryText.color)
+                }
+                Text(T("alltag.water.glasses", glasses))
+                    .font(.subheadline)
+                    .foregroundColor(style.secondaryText.color)
             }
-            Text(T("alltag.water.glasses", glasses))
-                .font(.subheadline)
-                .foregroundColor(style.secondaryText.color)
+            .modifier(Z2VoiceSummary(label: Z2Voice.isOn() ? T("s2.voice.water.summary", ml, glasses) : nil))
             if isToday {
                 HStack(spacing: style.spacing.s) {
                     // Schnellknöpfe wie im Leitbild (D24): Glas, Flasche, große Flasche, in Gläsern gezählt.
@@ -126,6 +129,7 @@ struct NewTodayPages<First: View>: View {
                         }
                         .buttonStyle(SurfacePrimaryButtonStyle())
                         .accessibilityLabel(T("ns.water.add.a11y", ml))
+                        .accessibilityHint(Z2Voice.isOn() ? T("s2.voice.water.add.hint") : "")
                     }
                     Button {
                         change(-1)
@@ -135,6 +139,7 @@ struct NewTodayPages<First: View>: View {
                     .buttonStyle(SurfaceSecondaryButtonStyle())
                     .disabled(glasses == 0)
                     .accessibilityLabel(T("alltag.water.remove"))
+                    .accessibilityHint(Z2Voice.isOn() ? T("s2.voice.water.remove.hint") : "")
                 }
                 if Z2WaterSheet.isOn() {
                     Button {

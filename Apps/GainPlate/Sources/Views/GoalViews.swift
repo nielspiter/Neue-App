@@ -314,6 +314,8 @@ struct PaceTrack: View {
     @Binding var value: Double
     let range: ClosedRange<Double>
     let recommended: ClosedRange<Double>
+    /// Vorlesehinweis (nur Stufe 2, D251); leer = unverändert wie Stufe 1.
+    var hint: String = ""
 
     var body: some View {
         VStack(spacing: 4) {
@@ -332,6 +334,7 @@ struct PaceTrack: View {
                 .tint(theme.accent)
                 .accessibilityLabel(T("gx.goal.pace"))
                 .accessibilityValue(T("gx.goal.pace.a11y", value.formatted(.number.precision(.fractionLength(2)))))
+                .accessibilityHint(hint)
         }
     }
 }

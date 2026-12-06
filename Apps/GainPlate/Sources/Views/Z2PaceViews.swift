@@ -29,7 +29,7 @@ struct Z2PaceCard: View {
                 }
                 // Der Schieber sagt Wert und Einheit selbst an („0,25 Kilogramm je Woche“); die Zahl nicht doppelt vorlesen.
                 .accessibilityHidden(true)
-                PaceTrack(value: value, range: range, recommended: recommended)
+                PaceTrack(value: value, range: range, recommended: recommended, hint: Z2Voice.paceHint(recommended: recommended))
                     .frame(minHeight: 44)
                 Text(T("gx.goal.pace.recommended", Z2Pace.paceText(recommended.lowerBound),
                        Z2Pace.paceText(recommended.upperBound)))
