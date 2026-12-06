@@ -74,3 +74,6 @@ Zeit UTC | Paket | Restkontingent
 
 ## 2026-12-06 14:18 UTC
 Läuft. WW-0031 nachgebessert eingetragen (PR 184, 260 grün). In Arbeit: WW-0032, GP-0090, GP-0091, GP-0092. Chat umbenannt in „Apps · Alle · Zugang 2 Dauerbetrieb“.
+
+## 2026-12-06 14:55 UTC
+GP-0090 bis GP-0094 und WW-0031/0032 geliefert. Keine Helfer mehr offen. Chat-Wechsel nach Regel: Nachfolger „Apps · Alle · Teil 2“.
