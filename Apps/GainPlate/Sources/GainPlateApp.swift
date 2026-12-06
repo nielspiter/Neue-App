@@ -27,6 +27,8 @@ struct GainPlateApp: App {
                 questions: Recipe.activeQuestions,
                 onAnswers: { answers in
                     LoseHealthCheck.save(answers["loseHealth"])
+                    // GP-0114: Antwort „Apple Health verbinden“ aus dem Fragebogen steuert das vorhandene Angebot danach.
+                    NewQuestionnaire.applyHealthChoice(answers)
                     // Paket P8 (Nr. 43): Trainingsart und Eiweiß-Vorliebe verfeinern den Plan.
                     planStore.plan = P8Questionnaire.adjust(GainPlan.make(from: NewQuestionnaire.planAnswers(answers)), answers: answers)
                 },

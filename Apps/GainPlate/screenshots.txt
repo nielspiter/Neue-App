@@ -289,11 +289,11 @@ p8-hilfe-suche -shotStage 2 -seedDemo YES -startTab profile -showHelpCenter YES 
 # Paket nahe Fassung (privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots)
 privat-n01-fragebogen-start -shotStage 0 -newSurface YES
 privat-n02-fragebogen-ziel -shotStage 0 -newSurface YES -shotQuestion 1
-privat-n03-fragebogen-alter -shotStage 0 -newSurface YES -shotQuestion 3
-privat-n04-fragebogen-bewegung -shotStage 0 -newSurface YES -shotQuestion 6
-privat-n05-fragebogen-training -shotStage 0 -newSurface YES -shotQuestion 7
-privat-n05b-fragebogen-gesundheit -shotStage 0 -newSurface YES -shotGoal recomp -shotQuestion 8
-privat-n06-fragebogen-essstoerung -shotStage 0 -newSurface YES -shotQuestion 8
+privat-n03-fragebogen-alter -shotStage 0 -newSurface YES -shotQuestion 4
+privat-n04-fragebogen-bewegung -shotStage 0 -newSurface YES -shotQuestion 7
+privat-n05-fragebogen-training -shotStage 0 -newSurface YES -shotQuestion 8
+privat-n05b-fragebogen-gesundheit -shotStage 0 -newSurface YES -shotGoal recomp -shotQuestion 13
+privat-n06-fragebogen-essstoerung -shotStage 0 -newSurface YES -shotQuestion 13
 privat-n07-plan -shotStage 1 -seedDemo YES -newSurface YES
 privat-n08-foto-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
 privat-n09-foto-ergebnis-klein -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotEstimate small
@@ -566,4 +566,20 @@ privat-d274-wiegungen-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surf
 privat-d274-training-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotNewTraining YES
 privat-d274-portion-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotEntryChoice YES -shotSearch YES -shotNewPortion Banane
 privat-d274-fotoseite-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab progress -shotPhotoPrivacy YES
+light
+# GP-0114 Neue Seiten im Fragebogen der neuen Oberfläche (Mut-Seite, andere Apps, Hindernisse, Apple Health), je hell und dunkel,
+# Hindernisse auch mit größter Schrift. Nummern ohne gewähltes Ziel: 2 Mut-Seite, 9 andere Apps, 10 Hindernisse, 14 Apple Health
+# (nur wenn Health im Simulator da ist und nichts eingeschaltet ist). Seit GP-0114 n03 bis n06 mit neuen Nummern.
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-gp0114-]
+light
+privat-gp0114-mut-hell -shotStage 0 -newSurface YES -shotQuestion 2
+privat-gp0114-apps-hell -shotStage 0 -newSurface YES -shotQuestion 9
+privat-gp0114-hindernisse-hell -shotStage 0 -newSurface YES -shotQuestion 10
+privat-gp0114-health-hell -shotStage 0 -newSurface YES -shotQuestion 14
+privat-gp0114-hindernisse-xxxl -shotStage 0 -newSurface YES -shotQuestion 10 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+privat-gp0114-mut-dunkel -shotStage 0 -newSurface YES -shotQuestion 2
+privat-gp0114-apps-dunkel -shotStage 0 -newSurface YES -shotQuestion 9
+privat-gp0114-hindernisse-dunkel -shotStage 0 -newSurface YES -shotQuestion 10
+privat-gp0114-health-dunkel -shotStage 0 -newSurface YES -shotQuestion 14
 light
