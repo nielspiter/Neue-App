@@ -51,10 +51,11 @@ final class SettingsImpactTests: XCTestCase {
         XCTAssertTrue(SettingsImpact.reasons(reading: reading(items), overrides: [:], profile: profile, lexicon: lexicon).contains(.topicChoice))
     }
 
-    func testAcceptableChoiceOnDisputedIngredientShowsLineOnlyIfVerdictChanges() {
-        // Normal: Schellack unbekannt = fraglich; „für mich in Ordnung“ = passt.
+    func testTopicChoiceShowsLineOnlyIfVerdictChanges() {
+        // Normal: Schellack passt. „Für mich in Ordnung“ ändert nichts, „Meide ich“ schon.
         let items = [item("Schellack", source: .unknown, stated: false)]
-        XCTAssertTrue(show(items, DietProfile(diets: [.halal], strictness: .normal, topics: [.insect: .acceptable])))
+        XCTAssertFalse(show(items, DietProfile(diets: [.halal], strictness: .normal, topics: [.insect: .acceptable])))
+        XCTAssertTrue(show(items, DietProfile(diets: [.halal], strictness: .normal, topics: [.insect: .avoid])))
     }
 
     func testOwnIngredientChoiceShowsLine() {
