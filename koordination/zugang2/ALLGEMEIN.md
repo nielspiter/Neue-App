@@ -19,6 +19,15 @@ Stand 6.12.2026. Quelle: Anweisungen von Niels im Chat von Zugang 2. Änderungen
 - Lebenszeichen mindestens stündlich in `koordination/lebenszeichen/zugang-2.md` (mit [skip ci]).
 - Ist nichts nehmbar: selbst ein sinnvolles Paket anlegen (DA-Z2-…).
 
+## Chats: Namen und Aufteilung (von Niels bestätigt 6.12.2026, 14:18 UTC)
+- Jeder Chat beginnt mit seinem Bereich: `Apotheke · …`, `Apps · Alle · …` oder `Apps · <App-Name> · …`. Zugang 2 benennt Chats, die er selbst startet oder in denen er läuft, sofort so.
+- Ein Chat je Bereich für die laufende Arbeit. Ein eigener Chat für eine App nur, wenn länger an genau dieser App gearbeitet wird.
+- Das Wissen liegt in den Dateien, nicht im Chat. Neue Chats starten mit einem Startsatz:
+  - Apps: „Du bist Zugang 2. Lies koordination/zugang2/LIESMICH.md (Zweig claude/project-thread-cznay1) und arbeite.“
+  - Eine App: „Du bist Zugang 2. Lies koordination/zugang2/apps/<App>.md (Zweig claude/project-thread-cznay1) und arbeite.“
+  - Apotheke: „Du bist Zugang 2 für das Apotheken-Gehirn. Lies REGELN-ALLGEMEIN.md und aufgaben/LIESMICH.md und arbeite.“
+- Dieser Chat heißt seit 14:18 UTC „Apps · Alle · Zugang 2 Dauerbetrieb“. Die Apotheke soll einen eigenen Chat „Apotheke · Gehirn“ bekommen, den Niels öffnet.
+
 ## Dauerbetrieb und Sparsamkeit
 - Aktuell (Anweisung Niels): Erinnerung alle 1 Minute, dazu stündliche Runde.
 - Vorschlag an Niels, noch nicht entschieden: Erinnerung nur alle 15 Minuten als Sicherheitsnetz, 4–6 Helfer dauerhaft beschäftigt halten, leere Runden ohne Chat-Nachricht. Bis zur Entscheidung gilt die 1-Minuten-Regel.
