@@ -7,7 +7,7 @@
 | Eingaben | `docs/suche-pruefsatz.json`, Test aus D183 (PR 39), rszyxa. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2 (Helfer Sonnet), seit 6.12.2026 08:19 UTC |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 6.12.2026 08:16 UTC (Vorrat). Eigener Zweig `claude/zugang2-da-0026`, PR nach `claude/project-thread-rszyxa`; Übernahme durch den GainPlate-Strang.
