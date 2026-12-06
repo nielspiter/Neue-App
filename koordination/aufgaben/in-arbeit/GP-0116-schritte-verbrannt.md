@@ -7,7 +7,7 @@
 | Eingaben | Zweig `claude/project-thread-rszyxa`, nur `Apps/GainPlate/`. Kern (`Packages/PhotoCore`), Bezahlseite und `Estimate.swift` nicht ändern; braucht es den Kern, nur Vorschlag in `docs/abstimmung/an-ersten-zugang.md`. Erledigt D7 und D47 aus `AUFGABEN.md` (warteten auf Niels; mit dem Auftrag vom 6.12. beantwortet). |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 17:04 UTC, Helfer läuft |
-| Ergebnis |  |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), geliefert, X-Endprüfung bestanden nach Korrektur; Übernahme GainPlate-Strang |
+| Ergebnis | Geliefert 2026-12-06 17:36 UTC: PR https://github.com/nielspiter/Neue-App/pull/223 (Kopf 56cf250b). Stufe 2: Karten Schritte und Verbrannt (nur lesen, nur im Arbeitsspeicher) auf Heute Seite 3, Freigabe-Karte; Fragebogen „Verbrannte Kalorien zum Tagesziel?“ Standard Nein, Bonus höchstens 500 kcal (Z2Activity.maxBonusKcal), nur Anzeige auf Heute, an die KI geht weiter plan.kcalTarget; im Schutzfall aus. NSHealthShareUsageDescription (project.yml + InfoPlist DE/EN) und APP.md ergänzt. X-Prüfung (frischer Opus, gegen Code): „bleiben auf diesem iPhone“ → „liest sie nur, speichert sie nicht und schickt sie nie an die KI“; Schalter „Aktive Energie“ im Schutzfall ausgeblendet. CI „App bauen (GainPlate)“ grün (vorher 1715 Tests, 0 Fehler). Offen: Ringe der Wochenleiste, Widget und Uhr rechnen mit dem Grundziel. |
 
 Angelegt von Zugang 1 (Koordinator) am 2026-12-06 16:23 UTC. Pull Request nach `claude/project-thread-rszyxa`, Zusammenführen durch den GainPlate-Strang.
