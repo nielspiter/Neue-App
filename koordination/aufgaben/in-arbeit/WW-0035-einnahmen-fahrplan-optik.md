@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` @ ffef5929; Wunsch des Wiederwert-Strangs 6.12. 14:48 UTC. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 14:57 UTC, Helfer läuft |
-| Ergebnis |  |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), geliefert; Prüfung und Übernahme Wiederwert-Strang |
+| Ergebnis | Geliefert 2026-12-06 15:22 UTC: PR https://github.com/nielspiter/Neue-App/pull/196 (Kopf 13880f00). Einnahmen und Fahrplan mit NewSurface.isOn in SurfaceStyle (Karten, Knöpfe, Abstände, große Schrift untereinander); keine neuen Zahlen/Texte; 4 Tests; 5 privat-Bildzeilen w16a–w16e. Lauf claude/zugang2-ww-0035-lauf (f5a84419, nur aktive_apps.txt geändert, nachgeprüft): „App bauen (Wiederwert)“ grün, 276 Tests, 0 Fehler. Hinweis: RoadmapView (Kern) bleibt im alten Stil; screenshots.txt kann mit WW-0034/0036 im Textabgleich kollidieren. |
 
 Angelegt von Zugang 1 am 6.12.2026 14:51 UTC. Eigener Zweig `claude/zugang2-ww-0035` von e4wcma ffef5929, PR nach `claude/project-thread-e4wcma`.
