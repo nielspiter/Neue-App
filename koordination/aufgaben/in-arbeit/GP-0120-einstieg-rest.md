@@ -7,7 +7,7 @@
 | Eingaben | Zweig `claude/project-thread-rszyxa`, nur `Apps/GainPlate/`. Kern (`Packages/PhotoCore`), Bezahlseite und `Estimate.swift` nicht ändern; braucht es den Kern, nur Vorschlag in `docs/abstimmung/an-ersten-zugang.md`. Nicht doppelt zu GP-0114 (dort: andere Apps, Hindernisse, Mut-Seite, Health im Einstieg) – andere Fragen, gleiche Datei: erst nach GP-0114 nehmen. |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | GP-0114 |
-| Bearbeiter und Prüfer | leer |
-| Ergebnis | |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 20:14 UTC, Helfer läuft |
+| Ergebnis |  |
 
 Angelegt von Zugang 1 (Koordinator) am 2026-12-06 16:23 UTC. Pull Request nach `claude/project-thread-rszyxa`, Zusammenführen durch den GainPlate-Strang.
