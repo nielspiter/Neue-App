@@ -62,7 +62,7 @@ struct NewProgressView: View {
                     if let bmi = data.bmi { bmiCard(bmi) }
                     // Fortschrittsfotos wie im Leitbild (D29), nie im Schutzfall; Fotos bleiben nur auf dem iPhone.
                     if ProtectionGate.shows(.bodyPhotos, gate) { ProgressPhotosCard() }
-                    if UserDefaults.standard.bool(forKey: SurfaceStyle.stage2DefaultsKey) {
+                    if SurfaceStyle.isStage2() {
                         // Stufe 2 (D196): Tage mit Einträgen statt Serie, ohne Kauf und ohne Zurückholen.
                         if let days = data.recentEntryDays { daysWithEntriesCard(days) }
                     } else if NewProgressSummary.showsStreaks, let days = data.streak {
