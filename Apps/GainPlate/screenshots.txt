@@ -328,3 +328,4 @@ dark
 privat-n30-profil-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile
 light
 privat-n31-portion -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotNewPortion Banane
+privat-n32-fortschritt-energie -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -shotEnergy YES -scrollTo energy
