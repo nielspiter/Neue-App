@@ -12,7 +12,8 @@ enum Achievements {
         guard ProtectionGate.badgesOn(stored: stored, GateState.current(plan: plan)) else { return }
         let meals = (try? context.fetch(FetchDescriptor<Meal>())) ?? []
         let weights = (try? context.fetch(FetchDescriptor<WeightEntry>(sortBy: [SortDescriptor(\.date)]))) ?? []
-        let streak = Streaks.compute(dates: meals.map(\.date))
+        // GP-0117: in Stufe 2 dieselbe Zahl wie der Serien-Zähler auf „Heute“ (mit Überbrückung), sonst wie bisher.
+        let streakDays = Z2Streak.badgeCount(dates: meals.map(\.date), stage2: Z2Streak.isStage2())
         let scanned = meals.contains { $0.confidence != "manual" }
         // Ein Schutz-Zustand für alle Flächen (G-31): im Schutzfall und in der Pause keine Abzeichen für Folgen und Ziele.
         let state = CareState.current(plan: plan)
@@ -21,9 +22,9 @@ enum Achievements {
         gate.evaluate("first_scan", when: scanned)
         gate.evaluate("meals_10", when: meals.count >= 10)
         gate.evaluate("meals_50", when: meals.count >= 50)
-        gate.evaluate("streak_3", when: streak.current >= 3)
-        gate.evaluate("streak_7", when: streak.current >= 7)
-        gate.evaluate("streak_30", when: streak.current >= 30)
+        gate.evaluate("streak_3", when: streakDays >= 3)
+        gate.evaluate("streak_7", when: streakDays >= 7)
+        gate.evaluate("streak_30", when: streakDays >= 30)
         gate.evaluate("weight_logged", when: !weights.isEmpty)
 
         if let plan {

@@ -50,7 +50,7 @@ struct NewPhotoIntroView: View {
             .indexViewStyle(.page(backgroundDisplayMode: .always))
             Button(page < pages.count - 1 ? T("ns.photoIntro.next") : T("ns.photoIntro.done")) {
                 if page < pages.count - 1 {
-                    withAnimation { page += 1 }
+                    Z2Motion.change { page += 1 }
                 } else {
                     onDone()
                 }

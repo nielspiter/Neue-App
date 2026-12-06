@@ -55,7 +55,9 @@ final class Z2Gp0114StartPagesTests: XCTestCase {
         XCTAssertLessThan(at(NewQuestionnaire.hurdlesID), at(NewQuestionnaire.dietID))
         // Apple Health ganz am Ende, nach der Essstörungs-Frage (Schutzfall blendet sie aus); die Mitteilungs-Frage kommt
         // erst nach dem ersten Foto, also danach.
-        XCTAssertEqual(ids.last, NewQuestionnaire.healthID)
+        // GP-0116: danach nur noch „Verbrannte Kalorien zum Tagesziel?“ (D47).
+        XCTAssertEqual(ids.last, Z2Activity.burnedAnswerID)
+        XCTAssertEqual(at(Z2Activity.burnedAnswerID), at(NewQuestionnaire.healthID) + 1)
         XCTAssertEqual(at(NewQuestionnaire.healthID), at("edHistory") + 1)
         // Alte Oberfläche bleibt unverändert.
         let old: [String] = Recipe.questions.map(\.id)

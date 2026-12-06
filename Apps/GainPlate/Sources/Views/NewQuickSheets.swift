@@ -267,7 +267,7 @@ struct NewTrainingSheet: View {
         EntryService(context: context).addExercise(date: .now, kind: kind, minutes: Double(minutes),
                                                    intensity: intensity, kcal: value)
         Haptics.success()
-        withAnimation { savedKcal = value }
+        Z2Motion.change { savedKcal = value }
     }
 }
 
@@ -393,6 +393,6 @@ struct NewWeightSheet: View {
         EntryService(context: context).saveWeight(existing: nil, date: NewQuickSheetsLogic.clampedDate(date), kg: kg)
         Haptics.success()
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
-        withAnimation { saved = true }
+        Z2Motion.change { saved = true }
     }
 }

@@ -79,20 +79,49 @@ final class SurfaceStyleTests: XCTestCase {
         XCTAssertEqual(style.macroOrder, [.protein, .carbs, .fat])
     }
 
-    /// D191: Stufe 2 hat eigene Werte (Papier, Tiefgrün, Anthrazit, abgerundet-eckig mit Rand), Abstände wie Stufe 1.
-    func testStage2ValuesDifferFromStage1() {
+    /// GP-0121 (Entscheidung Niels 6.12.2026 „Cal AI zu 100 %“, ersetzt D191): Stufe 2 sieht aus wie Stufe 1 (Fläche, Karte,
+    /// Formen, Knöpfe, Nährwert-Farben), nur mit kleinen Verbesserungen (gerundete Zahlen, Kontrast). Früher prüfte dieser
+    /// Test die eigene Farbwelt (Papier, Tiefgrün, eckige Knöpfe mit Rand); die Regel gilt nicht mehr.
+    func testStage2LooksLikeStage1WithSmallImprovements() {
         let s1 = SurfaceStyle.stage1
         let s2 = SurfaceStyle.stage2
-        XCTAssertEqual(s2.background.light, 0xF6F4EF)
-        XCTAssertEqual(s2.background.dark, 0x1C1D20)
-        XCTAssertEqual(s2.primaryButtonFill.light, 0x1E4D3A)
-        XCTAssertEqual(s2.buttonShape, .rounded)
-        XCTAssertEqual(s2.cardStyle, CardStyle(shadow: false, border: true))
-        XCTAssertNotEqual(s2.proteinAccent, s1.proteinAccent)
-        XCTAssertNotEqual(s2.carbsAccent, s1.carbsAccent)
-        XCTAssertNotEqual(s2.fatAccent, s1.fatAccent)
-        XCTAssertEqual(Set(SurfaceMacro.allCases.map { s2.accent(for: $0).light }).count, 3)
+        XCTAssertEqual(s2.background, s1.background)
+        XCTAssertEqual(s2.card, s1.card)
+        XCTAssertEqual(s2.cardBorder, s1.cardBorder)
+        XCTAssertEqual(s2.primaryButtonFill, SurfaceColor(light: 0x111111, dark: 0xFFFFFF), "Hauptknopf schwarz/weiß")
+        XCTAssertEqual(s2.primaryButtonText, s1.primaryButtonText)
+        XCTAssertEqual(s2.secondaryButtonFill, s1.secondaryButtonFill)
+        XCTAssertEqual(s2.secondaryButtonText, s1.secondaryButtonText)
+        XCTAssertEqual(s2.primaryText, s1.primaryText)
+        XCTAssertEqual(s2.kcalAccent, s1.kcalAccent)
+        XCTAssertEqual(s2.proteinAccent, s1.proteinAccent)
+        XCTAssertEqual(s2.fatAccent, s1.fatAccent)
+        // Kohlenhydrate: gleicher Farbton, hell nur so weit dunkler, dass 3:1 auf Karte und Grund erreicht wird.
+        XCTAssertEqual(s2.carbsAccent.dark, s1.carbsAccent.dark)
+        XCTAssertEqual(s2.cardRadius, 20)
+        XCTAssertEqual(s2.buttonRadius, 28)
+        XCTAssertEqual(s2.buttonShape, .capsule)
+        XCTAssertEqual(s2.cardStyle, CardStyle(shadow: true, border: false), "Schatten statt Rand")
+        XCTAssertEqual(s2.buttonHeight, 56)
         XCTAssertEqual(s2.spacing, s1.spacing)
+        XCTAssertEqual(s2.tileArrangement, s1.tileArrangement)
+        XCTAssertEqual(s2.macroOrder, s1.macroOrder)
+        XCTAssertEqual(s2.numberDesign, .rounded, "Verbesserung bleibt: gerundete Zahlen")
+        XCTAssertEqual(s2.fatRingTrackOpacity, s1.fatRingTrackOpacity)
+        XCTAssertEqual(Set(SurfaceMacro.allCases.map { s2.accent(for: $0).light }).count, 3)
+    }
+
+    /// GP-0121: Viele Stellen schalten Stufe-2-Funktionen über `current == stage2`. Die Fassungen müssen darum
+    /// unterscheidbar bleiben, sonst wären die Funktionen auch in Stufe 1 an.
+    func testStage2StaysDistinguishableFromStage1() {
+        XCTAssertNotEqual(SurfaceStyle.stage2, SurfaceStyle.stage1)
+        let defaults = UserDefaults(suiteName: "Gp0121Distinct")!
+        defaults.removePersistentDomain(forName: "Gp0121Distinct")
+        defaults.set(false, forKey: SurfaceStyle.stage2DefaultsKey)
+        XCTAssertNotEqual(SurfaceStyle.current(defaults: defaults), SurfaceStyle.stage2)
+        defaults.set(true, forKey: SurfaceStyle.stage2DefaultsKey)
+        XCTAssertEqual(SurfaceStyle.current(defaults: defaults), SurfaceStyle.stage2)
+        defaults.removePersistentDomain(forName: "Gp0121Distinct")
     }
 
     /// Befund B (6.12.2026): ohne gespeicherte Wahl gilt der Ab-Werk-Wert, gespeichertes „aus“ gewinnt.

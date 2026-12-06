@@ -42,7 +42,10 @@ struct NewTodayView: View {
     /// D199: bei Stufe 2 blendet die eine Rückgängig-Leiste (`UndoBar`) gelöschte Einträge bis zum Ablauf aus.
     private var visibleMeals: [Meal] { meals.filter { $0 !== pendingMealRemoval && !UndoBar.shared.hides($0) } }
     private var todayMeals: [Meal] { visibleMeals.on(day) }
-    private var summary: NewTodaySummary { NewTodaySummary.make(plan: planStore.plan, meals: visibleMeals, day: day) }
+    /// GP-0116: bei „Ja“ wächst das Kalorienziel um die verbrannten Kalorien aus Apple Health (begrenzt, nie im Schutzfall).
+    private var summary: NewTodaySummary {
+        NewTodaySummary.make(plan: planStore.plan, meals: visibleMeals, day: day, extraKcal: Z2Activity.goalBonus(day: day, gate: gate))
+    }
     private var gate: GateState {
         GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
     }
@@ -52,7 +55,7 @@ struct NewTodayView: View {
     var body: some View {
         NavigationStack {
             List {
-                header
+                headerWithStreak
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 weekStrip
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
@@ -179,6 +182,9 @@ struct NewTodayView: View {
                         ForEach(todayMeals) { meal in mealEntry(meal) }
                     }
                 }
+                // GP-0119: Ideen unter der Eintragsliste (nur Stufe 2, heute, nie im Schutzfall; Regel `NewTodayIdeas`).
+                NewTodayIdeasCard(allMeals: meals, dayMeals: todayMeals, isToday: isToday, stage2: isStage2,
+                                  showsNumbers: rowsShowNumbers)
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
@@ -190,7 +196,7 @@ struct NewTodayView: View {
                 if UserDefaults.standard.bool(forKey: "shotNewDetail"), shotMeal == nil { shotMeal = todayMeals.first }
             }
             .sheet(isPresented: $showsDaySheet) {
-                NewDaySheet(summary: summary)
+                NewDaySheet(summary: summary, plan: planStore.plan)
                     .presentationDetents([.medium, .large])
             }
         }
@@ -205,7 +211,7 @@ struct NewTodayView: View {
                 .foregroundColor(style.primaryText.color)
             Spacer(minLength: style.spacing.s)
             Button(T("ns.saved.undo")) {
-                withAnimation { pendingMealRemoval = nil; pendingExerciseRemoval = nil }
+                Z2Motion.change { pendingMealRemoval = nil; pendingExerciseRemoval = nil }
             }
             .font(.subheadline.weight(.semibold))
             .buttonStyle(.borderless)
@@ -218,10 +224,10 @@ struct NewTodayView: View {
         commitExerciseRemoval()
         // D199: Stufe 2 nutzt die eine Leiste unten (8 Sekunden) statt der Zeile in der Liste.
         if UndoBar.isActive() {
-            withAnimation { UndoBar.deleteLater([meal], text: T("ns.today.mealRemoved"), in: context) }
+            Z2Motion.change { UndoBar.deleteLater([meal], text: T("ns.today.mealRemoved"), in: context) }
             return
         }
-        withAnimation { pendingMealRemoval = meal }
+        Z2Motion.change { pendingMealRemoval = meal }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(5))
             if pendingMealRemoval === meal { commitMealRemoval() }
@@ -238,10 +244,10 @@ struct NewTodayView: View {
         commitMealRemoval()
         commitExerciseRemoval()
         if UndoBar.isActive() {
-            withAnimation { UndoBar.deleteLater([entry], text: T("ns.today.exerciseRemoved"), in: context) }
+            Z2Motion.change { UndoBar.deleteLater([entry], text: T("ns.today.exerciseRemoved"), in: context) }
             return
         }
-        withAnimation { pendingExerciseRemoval = entry }
+        Z2Motion.change { pendingExerciseRemoval = entry }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(5))
             if pendingExerciseRemoval === entry { commitExerciseRemoval() }
@@ -272,6 +278,20 @@ struct NewTodayView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Serie (GP-0117)
+
+    /// Kopf mit dem Serien-Zähler rechts (nur Stufe 2, nie im Schutzfall und in der Pause; Regel in `Z2Streak`).
+    @ViewBuilder private var headerWithStreak: some View {
+        if Z2Streak.shows(stage2: Z2Streak.isStage2(), plan: planStore.plan, gate: gate) {
+            HStack(alignment: .top, spacing: style.spacing.s) {
+                header
+                Z2StreakChip(dates: visibleMeals.map(\.date))
+            }
+        } else {
+            header
+        }
     }
 
     // MARK: Wochenleiste
