@@ -26,7 +26,7 @@
 "scan.tip.1" = "Lay the item flat or hang it up";
 "scan.tip.2" = "Daylight and a plain background help";
 "scan.tip.3" = "The whole item should be inside the frame";
-"scan.describe" = "Optional: brand, size or flaws";
+"scan.describe" = "Optional: brand, size or flaws – type or dictate";
 "scan.extra.label" = "Now the label";
 "scan.extra.label.hint" = "Optional. The label helps us read brand, size and material.";
 "scan.extra.flaw" = "Any flaws?";
