@@ -1,0 +1,2875 @@
+{
+  "version": 1,
+  "stand": "2026-12-05",
+  "quelle": "Zugang 2, A-2026-12-05-16",
+  "faelle": [
+    {
+      "id": "s001",
+      "begriff": "Apfel",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Apfel, roh (Frucht)",
+      "nicht_oben": [
+        "Apfelsaft",
+        "Apfelkuchen",
+        "Apfelmus"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s002",
+      "begriff": "Banane",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Banane, roh",
+      "nicht_oben": [
+        "Bananenchips",
+        "Bananenmilch"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s003",
+      "begriff": "Kartoffel",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Kartoffel (roh oder gekocht)",
+      "nicht_oben": [
+        "Kartoffelchips",
+        "Kartoffelsalat",
+        "Süßkartoffel"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s004",
+      "begriff": "Reis",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Reis, weiß (roh oder gekocht)",
+      "nicht_oben": [
+        "Reiswaffeln",
+        "Reisdrink",
+        "Milchreis"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s005",
+      "begriff": "Nudeln",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Nudeln/Teigwaren (roh oder gekocht)",
+      "nicht_oben": [
+        "Nudelsalat",
+        "Nudel-Fertiggericht"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s006",
+      "begriff": "Brot",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Brot (Misch-, Weizen- oder Roggenbrot)",
+      "nicht_oben": [
+        "Brotaufstrich",
+        "Paniermehl/Semmelbrösel"
+      ],
+      "unsicher": true,
+      "notiz": "Falle: „brot“ trifft über ä=a auch „Brötchen“ als Wortanfang; ob der BLS ein Brot ohne Zusatz führt, ist ungeprüft"
+    },
+    {
+      "id": "s007",
+      "begriff": "Milch",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Kuhmilch (Vollmilch oder fettarm)",
+      "nicht_oben": [
+        "Milchschokolade",
+        "Milchreis",
+        "Kondensmilch"
+      ],
+      "unsicher": false,
+      "notiz": "Falle: Wortanfang („Milchreis“) schlägt heute „enthält“ („Vollmilch“), auch wenn Vollmilch Grundlebensmittel ist"
+    },
+    {
+      "id": "s008",
+      "begriff": "Ei",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Hühnerei, ganz",
+      "nicht_oben": [
+        "Eis (Speiseeis)",
+        "Eierlikör",
+        "Eiernudeln"
+      ],
+      "unsicher": false,
+      "notiz": "„ei“ steckt in vielen Namen (Reis, Fleisch); Wortanfang-Regel muss greifen"
+    },
+    {
+      "id": "s009",
+      "begriff": "Quark",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Speisequark (mager oder 20/40 % Fett)",
+      "nicht_oben": [
+        "Käsekuchen",
+        "Quarkspeise mit Frucht"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s010",
+      "begriff": "Butter",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Butter",
+      "nicht_oben": [
+        "Buttermilch",
+        "Butterkekse",
+        "Erdnussbutter"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s011",
+      "begriff": "Käse",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Schnittkäse (z. B. Gouda, Emmentaler)",
+      "nicht_oben": [
+        "Käsekuchen",
+        "Käsespätzle",
+        "Käsesoße"
+      ],
+      "unsicher": true,
+      "notiz": "Falle: Wortanfang („Käsekuchen“) schlägt heute „enthält“ („Hüttenkäse“); welcher Käse oben steht, ist offen"
+    },
+    {
+      "id": "s012",
+      "begriff": "Haferflocken",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Haferflocken",
+      "nicht_oben": [
+        "Haferkekse",
+        "Müsliriegel"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s013",
+      "begriff": "Hähnchenbrust",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Hähnchenbrust(filet), roh oder gebraten",
+      "nicht_oben": [
+        "Chicken Nuggets",
+        "Chicken Wings"
+      ],
+      "unsicher": false,
+      "notiz": "BLS-Bezeichnung (Hähnchen oder Huhn) ungeprüft"
+    },
+    {
+      "id": "s014",
+      "begriff": "Lachs",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Lachs, roh (Fisch)",
+      "nicht_oben": [
+        "Lachsschinken (Schweinefleisch)",
+        "Lachsersatz"
+      ],
+      "unsicher": false,
+      "notiz": "Falle: „Lachsschinken“ ist Schwein, beginnt aber mit „Lachs“"
+    },
+    {
+      "id": "s015",
+      "begriff": "Thunfisch",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Thunfisch (roh oder Konserve)",
+      "nicht_oben": [
+        "Thunfischpizza",
+        "Thunfischsalat"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s016",
+      "begriff": "Tomate",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Tomate, roh",
+      "nicht_oben": [
+        "Tomatenketchup",
+        "Tomatensuppe",
+        "Tomatenmark"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s017",
+      "begriff": "Gurke",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Salatgurke, roh",
+      "nicht_oben": [
+        "Gurkensalat mit Dressing",
+        "Gewürzgurke vor frischer Gurke"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s018",
+      "begriff": "Karotte",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Karotte/Möhre, roh",
+      "nicht_oben": [
+        "Karottenkuchen",
+        "Karottensaft"
+      ],
+      "unsicher": false,
+      "notiz": "BLS nennt sie evtl. „Möhre“; dann braucht: Synonym Karotte → Möhre"
+    },
+    {
+      "id": "s019",
+      "begriff": "Zwiebel",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Zwiebel, roh",
+      "nicht_oben": [
+        "Zwiebelkuchen",
+        "Röstzwiebeln"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s020",
+      "begriff": "Linsen",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Linsen (getrocknet oder gekocht)",
+      "nicht_oben": [
+        "Linseneintopf",
+        "Linsensuppe"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s021",
+      "begriff": "Joghurt",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Joghurt natur (3,5 % oder fettarm)",
+      "nicht_oben": [
+        "Fruchtjoghurt",
+        "Joghurt-Dressing"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s022",
+      "begriff": "Mehl",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Weizenmehl Type 405/550",
+      "nicht_oben": [
+        "Mehlschwitze",
+        "Mehlspeise"
+      ],
+      "unsicher": false,
+      "notiz": "Falle: Wortanfang („Mehlschwitze“) schlägt heute „enthält“ („Weizenmehl“), auch bei Grundlebensmitteln"
+    },
+    {
+      "id": "s023",
+      "begriff": "Spinat",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Spinat (roh oder gekocht)",
+      "nicht_oben": [
+        "Spinatlasagne",
+        "Spinatknödel"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s024",
+      "begriff": "Brokkoli",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Brokkoli (roh oder gekocht)",
+      "nicht_oben": [
+        "Brokkoli-Auflauf",
+        "Brokkolicremesuppe"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s025",
+      "begriff": "Avocado",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Avocado",
+      "nicht_oben": [
+        "Avocadoöl",
+        "Guacamole"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s026",
+      "begriff": "Mandeln",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Mandeln",
+      "nicht_oben": [
+        "Mandeldrink",
+        "Mandelkuchen",
+        "gebrannte Mandeln"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s027",
+      "begriff": "Olivenöl",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Olivenöl",
+      "nicht_oben": [
+        "Thunfisch in Olivenöl",
+        "Oliven (Frucht)"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s028",
+      "begriff": "Hackfleisch",
+      "gruppe": "grund",
+      "erwartet_erster_treffer": "Hackfleisch gemischt (Rind/Schwein), roh",
+      "nicht_oben": [
+        "Hackfleischsoße",
+        "Hackbraten"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s029",
+      "begriff": "Spaghetti Bolognese",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Spaghetti mit Hackfleischsoße (Gericht)",
+      "nicht_oben": [
+        "Bolognese-Soße allein",
+        "Spaghetti, trocken"
+      ],
+      "unsicher": true,
+      "notiz": "ob der BLS das Gericht unter diesem Namen führt, ist ungeprüft"
+    },
+    {
+      "id": "s030",
+      "begriff": "Schnitzel",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Schnitzel (Schwein, paniert, gebraten)",
+      "nicht_oben": [
+        "Schnitzelbrötchen",
+        "Sojaschnitzel vor Fleisch"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s031",
+      "begriff": "Wiener Schnitzel",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Wiener Schnitzel (Kalb, paniert)",
+      "nicht_oben": [
+        "Wiener Würstchen",
+        "Jägerschnitzel"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s032",
+      "begriff": "Gulasch",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Gulasch (Rind oder Schwein)",
+      "nicht_oben": [
+        "Gulaschsuppe aus der Dose",
+        "Gulaschgewürz"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s033",
+      "begriff": "Kartoffelsalat",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Kartoffelsalat (mit Mayonnaise oder Essig-Öl)",
+      "nicht_oben": [
+        "Kartoffel, roh",
+        "Kartoffelchips"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s034",
+      "begriff": "Rinderroulade",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Rinderroulade, geschmort",
+      "nicht_oben": [
+        "Kohlroulade",
+        "Rindfleisch, roh"
+      ],
+      "unsicher": true,
+      "notiz": "BLS-Name ungeprüft"
+    },
+    {
+      "id": "s035",
+      "begriff": "Sauerbraten",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Sauerbraten",
+      "nicht_oben": [
+        "Sauerkraut",
+        "Schweinebraten"
+      ],
+      "unsicher": true,
+      "notiz": "BLS-Name ungeprüft"
+    },
+    {
+      "id": "s036",
+      "begriff": "Currywurst",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Currywurst mit Soße",
+      "nicht_oben": [
+        "Currypulver",
+        "Bratwurst ohne Soße"
+      ],
+      "unsicher": true,
+      "notiz": "BLS-Name ungeprüft"
+    },
+    {
+      "id": "s037",
+      "begriff": "Döner",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Döner Kebab im Fladenbrot",
+      "nicht_oben": [
+        "Fladenbrot allein",
+        "„Nichts gefunden“"
+      ],
+      "unsicher": true,
+      "notiz": "ob der BLS Döner führt, ist ungeprüft; sonst Weg über die KI-Beschreibung"
+    },
+    {
+      "id": "s038",
+      "begriff": "Pizza Margherita",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Pizza Margherita",
+      "nicht_oben": [
+        "Pizzateig",
+        "Tomatensoße"
+      ],
+      "unsicher": true,
+      "notiz": "BLS-Name ungeprüft"
+    },
+    {
+      "id": "s039",
+      "begriff": "Lasagne",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Lasagne mit Hackfleisch",
+      "nicht_oben": [
+        "Lasagneplatten, trocken"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s040",
+      "begriff": "Kaiserschmarrn",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Kaiserschmarrn",
+      "nicht_oben": [
+        "Puderzucker",
+        "Apfelmus"
+      ],
+      "unsicher": true,
+      "notiz": "ob im BLS, ungeprüft"
+    },
+    {
+      "id": "s041",
+      "begriff": "Käsespätzle",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Käsespätzle",
+      "nicht_oben": [
+        "Spätzle ohne Käse",
+        "Käse"
+      ],
+      "unsicher": true,
+      "notiz": "ob im BLS, ungeprüft"
+    },
+    {
+      "id": "s042",
+      "begriff": "Spätzle",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Spätzle (Eierteigwaren), gekocht",
+      "nicht_oben": [
+        "Käsespätzle"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s043",
+      "begriff": "Maultaschen",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Maultaschen",
+      "nicht_oben": [
+        "Maultaschensuppe"
+      ],
+      "unsicher": true,
+      "notiz": "ob im BLS, ungeprüft"
+    },
+    {
+      "id": "s044",
+      "begriff": "Kohlroulade",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Kohlroulade",
+      "nicht_oben": [
+        "Weißkohl, roh",
+        "Rinderroulade"
+      ],
+      "unsicher": true,
+      "notiz": "ob im BLS, ungeprüft"
+    },
+    {
+      "id": "s045",
+      "begriff": "Erbsensuppe",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Erbsensuppe/Erbseneintopf",
+      "nicht_oben": [
+        "Erbsen, roh"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s046",
+      "begriff": "Linseneintopf",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Linseneintopf",
+      "nicht_oben": [
+        "Linsen, trocken"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s047",
+      "begriff": "Rührei",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Rührei",
+      "nicht_oben": [
+        "Ei, roh"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s048",
+      "begriff": "Bratkartoffeln",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Bratkartoffeln",
+      "nicht_oben": [
+        "Kartoffel, roh",
+        "Pommes frites"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s049",
+      "begriff": "Kartoffelpüree",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Kartoffelpüree, zubereitet",
+      "nicht_oben": [
+        "Püreepulver, trocken",
+        "Kartoffel, roh"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s050",
+      "begriff": "Pfannkuchen",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Pfannkuchen/Eierkuchen (Teig aus der Pfanne)",
+      "nicht_oben": [
+        "Berliner (Hefegebäck)"
+      ],
+      "unsicher": true,
+      "notiz": "in Berlin heißt der Berliner „Pfannkuchen“; Bedeutung je Region verschieden"
+    },
+    {
+      "id": "s051",
+      "begriff": "Frikadelle",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Frikadelle, gebraten",
+      "nicht_oben": [
+        "Hackfleisch, roh"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s052",
+      "begriff": "Leberkäse",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Leberkäse/Fleischkäse",
+      "nicht_oben": [
+        "Käse (Milchprodukt)",
+        "Leber, roh"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s053",
+      "begriff": "Fischstäbchen",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Fischstäbchen",
+      "nicht_oben": [
+        "Fisch, roh"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s054",
+      "begriff": "Chili con Carne",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Chili con Carne",
+      "nicht_oben": [
+        "Chilischote",
+        "Chilipulver"
+      ],
+      "unsicher": true,
+      "notiz": "ob im BLS, ungeprüft"
+    },
+    {
+      "id": "s055",
+      "begriff": "Milchreis",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Milchreis, zubereitet",
+      "nicht_oben": [
+        "Reis, gekocht",
+        "Milch"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s056",
+      "begriff": "Königsberger Klopse",
+      "gruppe": "gericht",
+      "erwartet_erster_treffer": "Königsberger Klopse",
+      "nicht_oben": [
+        "Kapern",
+        "Hackfleisch, roh"
+      ],
+      "unsicher": true,
+      "notiz": "ob im BLS, ungeprüft"
+    },
+    {
+      "id": "s057",
+      "begriff": "Wasser",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Trinkwasser/Mineralwasser",
+      "nicht_oben": [
+        "Wassermelone",
+        "Tonic Water"
+      ],
+      "unsicher": false,
+      "notiz": "Falle: „Wassermelone“ beginnt mit „Wasser“"
+    },
+    {
+      "id": "s058",
+      "begriff": "Mineralwasser",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Mineralwasser",
+      "nicht_oben": [
+        "aromatisiertes Wasser mit Zucker"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s059",
+      "begriff": "Kaffee",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Kaffee, schwarz (Getränk)",
+      "nicht_oben": [
+        "Kaffeesahne",
+        "Kaffeebohnen/-pulver, trocken"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s060",
+      "begriff": "Milchkaffee",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Milchkaffee",
+      "nicht_oben": [
+        "Kaffee, schwarz",
+        "Milch"
+      ],
+      "unsicher": true,
+      "notiz": "ob im BLS, ungeprüft"
+    },
+    {
+      "id": "s061",
+      "begriff": "Cappuccino",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Cappuccino",
+      "nicht_oben": [
+        "Cappuccino-Pulver, trocken"
+      ],
+      "unsicher": true,
+      "notiz": "ob im BLS, ungeprüft"
+    },
+    {
+      "id": "s062",
+      "begriff": "Tee",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Tee, ungesüßt (Aufguss)",
+      "nicht_oben": [
+        "Teewurst",
+        "Eistee",
+        "Teegebäck"
+      ],
+      "unsicher": false,
+      "notiz": "Falle: „Teewurst“ beginnt mit „Tee“"
+    },
+    {
+      "id": "s063",
+      "begriff": "Apfelsaft",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Apfelsaft",
+      "nicht_oben": [
+        "Apfel, roh",
+        "Apfelsaftschorle vor Saft"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s064",
+      "begriff": "Orangensaft",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Orangensaft",
+      "nicht_oben": [
+        "Orangenlimonade"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s065",
+      "begriff": "Apfelschorle",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Apfelsaftschorle",
+      "nicht_oben": [
+        "Apfelsaft pur",
+        "„Nichts gefunden“"
+      ],
+      "unsicher": true,
+      "notiz": "„apfelschorle“ ist kein Teilwort von „Apfelsaftschorle“; BLS-Name ungeprüft"
+    },
+    {
+      "id": "s066",
+      "begriff": "Cola",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Cola-Getränk mit Zucker",
+      "nicht_oben": [
+        "Schokolade (enthält „cola“)",
+        "Cola-Fruchtgummi"
+      ],
+      "unsicher": false,
+      "notiz": "Falle: „Schokolade“ enthält „cola“ (nur „enthält“-Stufe)"
+    },
+    {
+      "id": "s067",
+      "begriff": "Cola Zero",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Cola ohne Zucker (Light/Zero)",
+      "nicht_oben": [
+        "Cola mit Zucker"
+      ],
+      "unsicher": true,
+      "notiz": "ob im BLS, ungeprüft; sonst Open Food Facts"
+    },
+    {
+      "id": "s068",
+      "begriff": "Limonade",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Limonade, gezuckert",
+      "nicht_oben": [
+        "Fruchtsaft 100 %"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s069",
+      "begriff": "Bier",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Bier (Vollbier, hell)",
+      "nicht_oben": [
+        "Bierschinken (Wurst)",
+        "Biersoße"
+      ],
+      "unsicher": false,
+      "notiz": "Falle: „Bierschinken“ beginnt mit „Bier“"
+    },
+    {
+      "id": "s070",
+      "begriff": "Alkoholfreies Bier",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Bier, alkoholfrei",
+      "nicht_oben": [
+        "Bier mit Alkohol"
+      ],
+      "unsicher": true,
+      "notiz": "braucht: Wörter in beliebiger Reihenfolge und Beugung (heute nur zusammenhängendes Teilwort)"
+    },
+    {
+      "id": "s071",
+      "begriff": "Radler",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Radler (Bier mit Limonade)",
+      "nicht_oben": [
+        "Bier",
+        "„Nichts gefunden“"
+      ],
+      "unsicher": true,
+      "notiz": "ob im BLS, ungeprüft"
+    },
+    {
+      "id": "s072",
+      "begriff": "Weißwein",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Weißwein",
+      "nicht_oben": [
+        "Weißweinessig",
+        "Weinschorle"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s073",
+      "begriff": "Rotwein",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Rotwein",
+      "nicht_oben": [
+        "Rotweinessig",
+        "Rotweinsoße"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s074",
+      "begriff": "Sekt",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Sekt/Schaumwein",
+      "nicht_oben": [
+        "Bowle"
+      ],
+      "unsicher": true,
+      "notiz": "ob im BLS, ungeprüft"
+    },
+    {
+      "id": "s075",
+      "begriff": "Kakao",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Kakaogetränk (Milch mit Kakao)",
+      "nicht_oben": [
+        "Kakaobutter"
+      ],
+      "unsicher": true,
+      "notiz": "mehrdeutig: Getränk oder Kakaopulver"
+    },
+    {
+      "id": "s076",
+      "begriff": "Buttermilch",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Buttermilch",
+      "nicht_oben": [
+        "Butter"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s077",
+      "begriff": "Kefir",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Kefir",
+      "nicht_oben": [
+        "Kefir mit Frucht und Zucker"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s078",
+      "begriff": "Smoothie",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Frucht-Smoothie",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": true,
+      "notiz": "ob im BLS, ungeprüft"
+    },
+    {
+      "id": "s079",
+      "begriff": "Eistee",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Eistee, gezuckert",
+      "nicht_oben": [
+        "Tee, ungesüßt"
+      ],
+      "unsicher": true,
+      "notiz": "ob im BLS, ungeprüft"
+    },
+    {
+      "id": "s080",
+      "begriff": "Energydrink",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Energy-Drink",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": true,
+      "notiz": "„energydrink“ findet „Energy Drink“ (mit Leerzeichen) nicht; ob im BLS, ungeprüft"
+    },
+    {
+      "id": "s081",
+      "begriff": "Hafermilch",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Haferdrink",
+      "nicht_oben": [
+        "Haferflocken",
+        "Kuhmilch"
+      ],
+      "unsicher": true,
+      "notiz": "braucht: Synonym Hafermilch → Haferdrink, falls der BLS „Haferdrink“ schreibt"
+    },
+    {
+      "id": "s082",
+      "begriff": "Sojamilch",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Sojadrink",
+      "nicht_oben": [
+        "Sojabohnen",
+        "Kuhmilch"
+      ],
+      "unsicher": true,
+      "notiz": "braucht: Synonym Sojamilch → Sojadrink, falls der BLS „Sojadrink“ schreibt"
+    },
+    {
+      "id": "s083",
+      "begriff": "Proteinshake",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Eiweißgetränk/Proteinshake",
+      "nicht_oben": [
+        "„Nichts gefunden“",
+        "Milch"
+      ],
+      "unsicher": true,
+      "notiz": "wohl nicht im BLS; Weg über Open Food Facts oder KI-Beschreibung"
+    },
+    {
+      "id": "s084",
+      "begriff": "Glühwein",
+      "gruppe": "getraenk",
+      "erwartet_erster_treffer": "Glühwein",
+      "nicht_oben": [
+        "Rotwein"
+      ],
+      "unsicher": true,
+      "notiz": "ob im BLS, ungeprüft"
+    },
+    {
+      "id": "s085",
+      "begriff": "Bananne",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Banane, roh",
+      "nicht_oben": [
+        "„Nichts gefunden“",
+        "Bananenchips"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s086",
+      "begriff": "Kartofel",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Kartoffel",
+      "nicht_oben": [
+        "„Nichts gefunden“",
+        "Kartoffelchips"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s087",
+      "begriff": "Spagetti",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Spaghetti/Nudeln",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter); häufige Schreibweise"
+    },
+    {
+      "id": "s088",
+      "begriff": "Jogurt",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Joghurt natur",
+      "nicht_oben": [
+        "„Nichts gefunden“",
+        "Fruchtjoghurt"
+      ],
+      "unsicher": false,
+      "notiz": "Duden lässt „Jogurt“ zu; braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s089",
+      "begriff": "Brokoli",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Brokkoli",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s090",
+      "begriff": "Broccoli",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Brokkoli",
+      "nicht_oben": [
+        "„Nichts gefunden“",
+        "englische Einträge oder Markenprodukte"
+      ],
+      "unsicher": false,
+      "notiz": "italienische/englische Schreibweise; braucht: Synonym oder Tippfehler-Toleranz"
+    },
+    {
+      "id": "s091",
+      "begriff": "Zuchini",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Zucchini",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s092",
+      "begriff": "Hänchen",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Hähnchen(fleisch)",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s093",
+      "begriff": "Mozarella",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Mozzarella",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s094",
+      "begriff": "Tunfisch",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Thunfisch",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "Duden lässt „Tunfisch“ zu; braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s095",
+      "begriff": "Ketschup",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Tomatenketchup",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "alte Duden-Schreibweise; braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s096",
+      "begriff": "Majonäse",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Mayonnaise",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "alte Duden-Schreibweise; braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s097",
+      "begriff": "Champions",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Champignons",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s098",
+      "begriff": "Himbere",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Himbeeren",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s099",
+      "begriff": "Avokado",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Avocado",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s100",
+      "begriff": "Kicherebsen",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Kichererbsen",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s101",
+      "begriff": "Kuskus",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Couscous",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "eingedeutschte Schreibweise; braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s102",
+      "begriff": "Lasange",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Lasagne",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s103",
+      "begriff": "Gulash",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Gulasch",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s104",
+      "begriff": "Kaffe",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Kaffee, schwarz",
+      "nicht_oben": [
+        "Kaffeesahne"
+      ],
+      "unsicher": false,
+      "notiz": "klappt heute schon: „kaffe“ ist Wortanfang von „Kaffee“"
+    },
+    {
+      "id": "s105",
+      "begriff": "Expresso",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Espresso",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s106",
+      "begriff": "Capuccino",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Cappuccino",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": true,
+      "notiz": "braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter); ob Cappuccino im BLS, ungeprüft"
+    },
+    {
+      "id": "s107",
+      "begriff": "Vollkornbrod",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Vollkornbrot",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s108",
+      "begriff": "Magerqurk",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Speisequark, mager",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s109",
+      "begriff": "Erbeeren",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Erdbeeren",
+      "nicht_oben": [
+        "„Nichts gefunden“",
+        "Erbsen"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s110",
+      "begriff": "Paprikka",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Paprikaschote",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s111",
+      "begriff": "Schokolde",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Schokolade (Vollmilch oder Zartbitter)",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s112",
+      "begriff": "Rindfleich",
+      "gruppe": "tippfehler",
+      "erwartet_erster_treffer": "Rindfleisch",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Tippfehler-Toleranz (heute kein Treffer, die Suche vergleicht nur Teilwörter)"
+    },
+    {
+      "id": "s113",
+      "begriff": "Kartoffeln",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Kartoffel",
+      "nicht_oben": [
+        "Kartoffelchips",
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Mehrzahl/Einzahl, falls der BLS „Kartoffel“ schreibt (Eingabe länger als Name)"
+    },
+    {
+      "id": "s114",
+      "begriff": "Äpfel",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Apfel, roh",
+      "nicht_oben": [
+        "Apfelsaft",
+        "Apfelkuchen"
+      ],
+      "unsicher": false,
+      "notiz": "klappt heute zufällig über ä=a („apfel“)"
+    },
+    {
+      "id": "s115",
+      "begriff": "Tomaten",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Tomate, roh",
+      "nicht_oben": [
+        "Tomatensoße",
+        "Tomatenmark"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Mehrzahl/Einzahl, falls der BLS „Tomate“ schreibt"
+    },
+    {
+      "id": "s116",
+      "begriff": "Möhren",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Möhre/Karotte, roh",
+      "nicht_oben": [
+        "„Nichts gefunden“",
+        "Möhrensaft"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Mehrzahl/Einzahl, falls der BLS „Möhre“ schreibt"
+    },
+    {
+      "id": "s117",
+      "begriff": "Erdbeere",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Erdbeeren, roh",
+      "nicht_oben": [
+        "Erdbeerkonfitüre",
+        "Erdbeerjoghurt"
+      ],
+      "unsicher": false,
+      "notiz": "Einzahl findet Mehrzahl heute schon (Teilwort)"
+    },
+    {
+      "id": "s118",
+      "begriff": "Nüsse",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Nüsse (z. B. Haselnüsse, Walnüsse)",
+      "nicht_oben": [
+        "Nuss-Nougat-Creme"
+      ],
+      "unsicher": true,
+      "notiz": "welche Nuss oben steht, ist offen"
+    },
+    {
+      "id": "s119",
+      "begriff": "Nuss",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Nuss (z. B. Haselnuss, Walnuss)",
+      "nicht_oben": [
+        "Nuss-Nougat-Creme",
+        "Nussecke"
+      ],
+      "unsicher": true,
+      "notiz": "Falle: Wortanfang („Nuss-Nougat-Creme“) schlägt „enthält“ („Haselnuss“)"
+    },
+    {
+      "id": "s120",
+      "begriff": "Eier",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Hühnerei, ganz",
+      "nicht_oben": [
+        "Eierlikör",
+        "Eiernudeln"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Mehrzahl/Einzahl, falls der BLS „Ei“ schreibt; Falle: „Eierlikör“ beginnt mit „Eier“"
+    },
+    {
+      "id": "s121",
+      "begriff": "Bohnen",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Bohnen (grüne Bohnen oder Hülsenfrucht)",
+      "nicht_oben": [
+        "Kaffeebohnen",
+        "Bohneneintopf"
+      ],
+      "unsicher": true,
+      "notiz": "mehrdeutig: Gemüse oder getrocknete Hülsenfrucht"
+    },
+    {
+      "id": "s122",
+      "begriff": "Zwiebeln",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Zwiebel, roh",
+      "nicht_oben": [
+        "Zwiebelkuchen",
+        "Röstzwiebeln"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Mehrzahl/Einzahl, falls der BLS „Zwiebel“ schreibt"
+    },
+    {
+      "id": "s123",
+      "begriff": "Linse",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Linsen",
+      "nicht_oben": [
+        "Linsensuppe"
+      ],
+      "unsicher": false,
+      "notiz": "Einzahl findet Mehrzahl heute schon (Teilwort)"
+    },
+    {
+      "id": "s124",
+      "begriff": "Erbse",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Erbsen",
+      "nicht_oben": [
+        "Erbsensuppe",
+        "Kichererbsen vor Erbsen"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s125",
+      "begriff": "Kichererbse",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Kichererbsen",
+      "nicht_oben": [
+        "Kichererbsenmehl",
+        "Hummus"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s126",
+      "begriff": "Haferflocke",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Haferflocken",
+      "nicht_oben": [
+        "Haferkekse"
+      ],
+      "unsicher": false,
+      "notiz": "Einzahl findet Mehrzahl heute schon (Teilwort)"
+    },
+    {
+      "id": "s127",
+      "begriff": "Nudel",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Nudeln/Teigwaren",
+      "nicht_oben": [
+        "Nudelsalat",
+        "Nudelsuppe"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s128",
+      "begriff": "Birnen",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Birne, roh",
+      "nicht_oben": [
+        "Birnensaft",
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Mehrzahl/Einzahl, falls der BLS „Birne“ schreibt"
+    },
+    {
+      "id": "s129",
+      "begriff": "Pflaumen",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Pflaume, roh",
+      "nicht_oben": [
+        "Pflaumenkuchen",
+        "Pflaumenmus"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Mehrzahl/Einzahl, falls der BLS „Pflaume“ schreibt"
+    },
+    {
+      "id": "s130",
+      "begriff": "Kirschen",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Süßkirsche, roh",
+      "nicht_oben": [
+        "Kirschkuchen",
+        "Kirschjoghurt"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Mehrzahl/Einzahl, falls der BLS „Kirsche“ schreibt"
+    },
+    {
+      "id": "s131",
+      "begriff": "Trauben",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Weintrauben, roh",
+      "nicht_oben": [
+        "Traubenzucker",
+        "Traubensaft"
+      ],
+      "unsicher": false,
+      "notiz": "Falle: Wortanfang („Traubenzucker“) schlägt „enthält“ („Weintrauben“)"
+    },
+    {
+      "id": "s132",
+      "begriff": "Weintraube",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Weintrauben, roh",
+      "nicht_oben": [
+        "Weintraubensaft"
+      ],
+      "unsicher": false,
+      "notiz": "Einzahl findet Mehrzahl heute schon (Teilwort)"
+    },
+    {
+      "id": "s133",
+      "begriff": "Champignon",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Champignons, roh",
+      "nicht_oben": [
+        "Champignoncremesuppe"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s134",
+      "begriff": "Pilze",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Speisepilze (z. B. Champignons)",
+      "nicht_oben": [
+        "„Nichts gefunden“",
+        "Pilzsoße"
+      ],
+      "unsicher": true,
+      "notiz": "braucht: Oberbegriff Pilze → einzelne Pilzarten"
+    },
+    {
+      "id": "s135",
+      "begriff": "Paprikas",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Paprikaschote",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Mehrzahl/Einzahl (Eingabe länger als Name)"
+    },
+    {
+      "id": "s136",
+      "begriff": "Oliven",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Oliven (grün oder schwarz)",
+      "nicht_oben": [
+        "Olivenöl"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s137",
+      "begriff": "Olive",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Oliven (grün oder schwarz)",
+      "nicht_oben": [
+        "Olivenöl"
+      ],
+      "unsicher": false,
+      "notiz": "Falle: „Olivenöl“ beginnt auch mit „olive“"
+    },
+    {
+      "id": "s138",
+      "begriff": "Mandel",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Mandeln",
+      "nicht_oben": [
+        "Mandeldrink",
+        "Mandelmus"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s139",
+      "begriff": "Garnele",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Garnelen",
+      "nicht_oben": [
+        "Garnelen-Fertiggericht"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s140",
+      "begriff": "Würste",
+      "gruppe": "mehrzahl",
+      "erwartet_erster_treffer": "Wurst (Brüh- oder Bratwurst)",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": true,
+      "notiz": "braucht: Mehrzahl/Einzahl; welche Wurst gemeint ist, ist offen"
+    },
+    {
+      "id": "s141",
+      "begriff": "Kaese",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Schnittkäse (z. B. Gouda)",
+      "nicht_oben": [
+        "Käsekuchen",
+        "Käsespätzle"
+      ],
+      "unsicher": true,
+      "notiz": "ae = ä klappt heute; welcher Käse oben steht, ist offen"
+    },
+    {
+      "id": "s142",
+      "begriff": "Kase",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Schnittkäse (z. B. Gouda)",
+      "nicht_oben": [
+        "Käsekuchen"
+      ],
+      "unsicher": true,
+      "notiz": "ä = a klappt heute; welcher Käse oben steht, ist offen"
+    },
+    {
+      "id": "s143",
+      "begriff": "Broetchen",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Brötchen (Weizen)",
+      "nicht_oben": [
+        "Brötchen-Backmischung"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s144",
+      "begriff": "Brotchen",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Brötchen (Weizen)",
+      "nicht_oben": [
+        "Brot"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s145",
+      "begriff": "Haehnchenbrust",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Hähnchenbrust(filet)",
+      "nicht_oben": [
+        "Chicken Nuggets"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s146",
+      "begriff": "Muesli",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Müsli",
+      "nicht_oben": [
+        "Müsliriegel"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s147",
+      "begriff": "Musli",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Müsli",
+      "nicht_oben": [
+        "Müsliriegel"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s148",
+      "begriff": "Gruenkohl",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Grünkohl",
+      "nicht_oben": [
+        "Grünkohleintopf mit Pinkel"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s149",
+      "begriff": "Grunkohl",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Grünkohl",
+      "nicht_oben": [
+        "Grünkohleintopf mit Pinkel"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s150",
+      "begriff": "Suesskartoffel",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Süßkartoffel",
+      "nicht_oben": [
+        "Kartoffel"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s151",
+      "begriff": "Weissbrot",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Weißbrot/Toastbrot",
+      "nicht_oben": [
+        "Vollkornbrot"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s152",
+      "begriff": "Huettenkaese",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Hüttenkäse",
+      "nicht_oben": [
+        "Käse allgemein"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s153",
+      "begriff": "Kloesse",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Kartoffelklöße/-knödel",
+      "nicht_oben": [
+        "Kartoffel, roh",
+        "Semmelknödel"
+      ],
+      "unsicher": true,
+      "notiz": "klappt nur, wenn der BLS „Klöße“ schreibt, nicht „Kloß“ oder „Knödel“"
+    },
+    {
+      "id": "s154",
+      "begriff": "Moehre",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Möhre/Karotte, roh",
+      "nicht_oben": [
+        "Möhrenkuchen"
+      ],
+      "unsicher": false,
+      "notiz": "klappt nur, wenn der BLS „Möhre“ schreibt"
+    },
+    {
+      "id": "s155",
+      "begriff": "Aepfel",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Apfel, roh",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Mehrzahl/Einzahl; anders als „Äpfel“ greift hier ä = a nicht"
+    },
+    {
+      "id": "s156",
+      "begriff": "Kuerbis",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Kürbis",
+      "nicht_oben": [
+        "Kürbiskerne",
+        "Kürbiskernöl"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s157",
+      "begriff": "Gemuesebruehe",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Gemüsebrühe, zubereitet",
+      "nicht_oben": [
+        "Brühwürfel, trocken"
+      ],
+      "unsicher": true,
+      "notiz": "mehrdeutig: zubereitet oder Pulver"
+    },
+    {
+      "id": "s158",
+      "begriff": "Spaetzle",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Spätzle, gekocht",
+      "nicht_oben": [
+        "Käsespätzle"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s159",
+      "begriff": "Erdnuesse",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Erdnüsse",
+      "nicht_oben": [
+        "Erdnussbutter",
+        "Erdnussflips"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s160",
+      "begriff": "Walnuesse",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Walnüsse",
+      "nicht_oben": [
+        "Walnussöl"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s161",
+      "begriff": "Weisskohl",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Weißkohl, roh",
+      "nicht_oben": [
+        "Krautsalat"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s162",
+      "begriff": "Kaesekuchen",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Käsekuchen",
+      "nicht_oben": [
+        "Käse"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s163",
+      "begriff": "Griessbrei",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Grießbrei, zubereitet",
+      "nicht_oben": [
+        "Hartweizengrieß, trocken"
+      ],
+      "unsicher": true,
+      "notiz": "ob im BLS, ungeprüft"
+    },
+    {
+      "id": "s164",
+      "begriff": "Griesbrei",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Grießbrei, zubereitet",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": true,
+      "notiz": "„gries“ (ein s) ≠ „griess“; braucht: Tippfehler-Toleranz; ob im BLS, ungeprüft"
+    },
+    {
+      "id": "s165",
+      "begriff": "Suessstoff",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Süßstoff",
+      "nicht_oben": [
+        "„Nichts gefunden“",
+        "Zucker"
+      ],
+      "unsicher": true,
+      "notiz": "ob im BLS, ungeprüft"
+    },
+    {
+      "id": "s166",
+      "begriff": "Fruehlingszwiebel",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Frühlingszwiebel",
+      "nicht_oben": [
+        "Zwiebel"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s167",
+      "begriff": "Ruehrei",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Rührei",
+      "nicht_oben": [
+        "Ei, roh"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s168",
+      "begriff": "Kartoffelpueree",
+      "gruppe": "umlaut",
+      "erwartet_erster_treffer": "Kartoffelpüree, zubereitet",
+      "nicht_oben": [
+        "Kartoffel, roh"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s169",
+      "begriff": "Semmel",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Brötchen (Weizen)",
+      "nicht_oben": [
+        "Semmelknödel",
+        "Semmelbrösel"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Semmel → Brötchen (heute nur Teilwort-Suche); Falle: „Semmelknödel“ beginnt mit „Semmel“"
+    },
+    {
+      "id": "s170",
+      "begriff": "Schrippe",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Brötchen (Weizen)",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Schrippe → Brötchen (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s171",
+      "begriff": "Weckle",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Brötchen (Weizen)",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Weckle → Brötchen (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s172",
+      "begriff": "Rundstück",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Brötchen (Weizen)",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Rundstück → Brötchen (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s173",
+      "begriff": "Topfen",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Speisequark",
+      "nicht_oben": [
+        "Topfenstrudel"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Topfen → Quark (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s174",
+      "begriff": "Obers",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Schlagsahne",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Obers → Sahne (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s175",
+      "begriff": "Rahm",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Sahne (süß)",
+      "nicht_oben": [
+        "Rahmspinat",
+        "Sauerrahm vor süßer Sahne"
+      ],
+      "unsicher": true,
+      "notiz": "braucht: Synonym Rahm → Sahne (heute nur Teilwort-Suche); Falle: „Rahmspinat“ beginnt mit „Rahm“"
+    },
+    {
+      "id": "s176",
+      "begriff": "Erdäpfel",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Kartoffel",
+      "nicht_oben": [
+        "Apfel (Obst)",
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Erdapfel → Kartoffel (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s177",
+      "begriff": "Grumbeere",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Kartoffel",
+      "nicht_oben": [
+        "Beeren (Obst)",
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Grumbeere → Kartoffel (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s178",
+      "begriff": "Paradeiser",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Tomate, roh",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Paradeiser → Tomate (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s179",
+      "begriff": "Karfiol",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Blumenkohl",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Karfiol → Blumenkohl (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s180",
+      "begriff": "Kren",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Meerrettich",
+      "nicht_oben": [
+        "Kresse",
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Kren → Meerrettich (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s181",
+      "begriff": "Marille",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Aprikose, roh",
+      "nicht_oben": [
+        "Marillenknödel",
+        "Marillenmarmelade"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Marille → Aprikose (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s182",
+      "begriff": "Zwetschge",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Pflaume/Zwetschge, roh",
+      "nicht_oben": [
+        "Zwetschgenkuchen"
+      ],
+      "unsicher": false,
+      "notiz": "BLS führt evtl. selbst „Zwetschge“; sonst braucht: Synonym Zwetschge → Pflaume (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s183",
+      "begriff": "Ribisel",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Johannisbeere",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Ribisel → Johannisbeere (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s184",
+      "begriff": "Fisolen",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Grüne Bohnen",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Fisolen → grüne Bohnen (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s185",
+      "begriff": "Kohlsprossen",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Rosenkohl",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Kohlsprossen → Rosenkohl (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s186",
+      "begriff": "Blaukraut",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Rotkohl",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Blaukraut → Rotkohl (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s187",
+      "begriff": "Weißkraut",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Weißkohl",
+      "nicht_oben": [
+        "Sauerkraut",
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Weißkraut → Weißkohl (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s188",
+      "begriff": "Faschiertes",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Hackfleisch, roh",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Faschiertes → Hackfleisch (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s189",
+      "begriff": "Gehacktes",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Hackfleisch, roh",
+      "nicht_oben": [
+        "gehackte Mandeln/Nüsse",
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Gehacktes → Hackfleisch (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s190",
+      "begriff": "Hendl",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Brathähnchen",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Hendl → Hähnchen (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s191",
+      "begriff": "Bulette",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Frikadelle",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Bulette → Frikadelle (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s192",
+      "begriff": "Fleischpflanzerl",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Frikadelle",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Fleischpflanzerl → Frikadelle (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s193",
+      "begriff": "Eierschwammerl",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Pfifferlinge",
+      "nicht_oben": [
+        "Ei (Hühnerei)",
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Eierschwammerl → Pfifferling (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s194",
+      "begriff": "Vogerlsalat",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Feldsalat",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Vogerlsalat → Feldsalat (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s195",
+      "begriff": "Krapfen",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Berliner (Hefegebäck mit Füllung)",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": true,
+      "notiz": "braucht: Synonym Krapfen → Berliner (heute nur Teilwort-Suche); ob im BLS, ungeprüft"
+    },
+    {
+      "id": "s196",
+      "begriff": "Mohrrübe",
+      "gruppe": "regional",
+      "erwartet_erster_treffer": "Möhre/Karotte, roh",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Mohrrübe → Möhre (heute nur Teilwort-Suche)"
+    },
+    {
+      "id": "s197",
+      "begriff": "Vollkornbrot",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Vollkornbrot (Roggen oder Weizen)",
+      "nicht_oben": [
+        "Vollkornnudeln",
+        "Vollkornkekse"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s198",
+      "begriff": "Hähnchenbrustfilet",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Hähnchenbrust(filet)",
+      "nicht_oben": [
+        "Hähnchen-Nuggets"
+      ],
+      "unsicher": false,
+      "notiz": "klappt nur, wenn der BLS das Wort zusammen schreibt"
+    },
+    {
+      "id": "s199",
+      "begriff": "Hähnchen Brust",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Hähnchenbrust(filet)",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Wortzerlegung (Eingabe mit Leerzeichen findet zusammengeschriebenes Wort nicht)"
+    },
+    {
+      "id": "s200",
+      "begriff": "Rinderhackfleisch",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Hackfleisch vom Rind, roh",
+      "nicht_oben": [
+        "Hackfleisch gemischt"
+      ],
+      "unsicher": false,
+      "notiz": "klappt nur, wenn der BLS das Wort zusammen schreibt"
+    },
+    {
+      "id": "s201",
+      "begriff": "Schweineschnitzel",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Schnitzel vom Schwein",
+      "nicht_oben": [
+        "Schweineschmalz"
+      ],
+      "unsicher": true,
+      "notiz": "BLS-Name ungeprüft"
+    },
+    {
+      "id": "s202",
+      "begriff": "Putenbrust",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Putenbrust(filet)",
+      "nicht_oben": [
+        "Putenbrust-Aufschnitt"
+      ],
+      "unsicher": false,
+      "notiz": "BLS sagt evtl. „Truthahn“; dann braucht: Synonym Pute → Truthahn"
+    },
+    {
+      "id": "s203",
+      "begriff": "Schwarztee",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Schwarzer Tee (Aufguss)",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Wortzerlegung („Schwarztee“ ↔ „schwarzer Tee“)"
+    },
+    {
+      "id": "s204",
+      "begriff": "Grüner Tee",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Grüner Tee (Aufguss)",
+      "nicht_oben": [
+        "Kräutertee"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s205",
+      "begriff": "Grüntee",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Grüner Tee (Aufguss)",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Wortzerlegung („Grüntee“ ↔ „grüner Tee“)"
+    },
+    {
+      "id": "s206",
+      "begriff": "Magerquark",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Speisequark, mager",
+      "nicht_oben": [
+        "Quarkspeise mit Frucht"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s207",
+      "begriff": "Frischkäse",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Frischkäse",
+      "nicht_oben": [
+        "Käsekuchen"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s208",
+      "begriff": "Kartoffel-Gratin",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Kartoffelgratin",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": true,
+      "notiz": "Bindestrich wird Leerzeichen: „kartoffel gratin“ findet „Kartoffelgratin“ nicht; braucht: Wortzerlegung"
+    },
+    {
+      "id": "s209",
+      "begriff": "Milch 1,5%",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Milch, fettarm (1,5 % Fett)",
+      "nicht_oben": [
+        "Milchschokolade"
+      ],
+      "unsicher": true,
+      "notiz": "braucht: Mehrwort-Suche in beliebiger Reihenfolge; BLS-Name ungeprüft"
+    },
+    {
+      "id": "s210",
+      "begriff": "Reis gekocht",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Reis, gekocht",
+      "nicht_oben": [
+        "Milchreis"
+      ],
+      "unsicher": false,
+      "notiz": "klappt nur, wenn der Name genau „Reis, gekocht“ enthält"
+    },
+    {
+      "id": "s211",
+      "begriff": "gekochter Reis",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Reis, gekocht",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Wortreihenfolge und Beugung („gekochter“ ↔ „gekocht“)"
+    },
+    {
+      "id": "s212",
+      "begriff": "Ei gekocht",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Hühnerei, hart gekocht",
+      "nicht_oben": [
+        "Ei, roh"
+      ],
+      "unsicher": true,
+      "notiz": "braucht: Mehrwort-Suche in beliebiger Reihenfolge; BLS-Name ungeprüft"
+    },
+    {
+      "id": "s213",
+      "begriff": "Kartoffeln gekocht",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Kartoffeln, gekocht",
+      "nicht_oben": [
+        "Kartoffel, roh"
+      ],
+      "unsicher": true,
+      "notiz": "klappt nur bei passender Schreibweise im BLS"
+    },
+    {
+      "id": "s214",
+      "begriff": "Lachsfilet",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Lachs, roh",
+      "nicht_oben": [
+        "Lachsschinken"
+      ],
+      "unsicher": false,
+      "notiz": "klappt nur, wenn „Lachsfilet“ im Namen steht"
+    },
+    {
+      "id": "s215",
+      "begriff": "Tomatensoße",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Tomatensoße",
+      "nicht_oben": [
+        "Tomatenmark"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s216",
+      "begriff": "Tomatensauce",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Tomatensoße",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "braucht: Synonym Sauce ↔ Soße"
+    },
+    {
+      "id": "s217",
+      "begriff": "Erdnussbutter",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Erdnussbutter/Erdnussmus",
+      "nicht_oben": [
+        "Butter"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s218",
+      "begriff": "Sonnenblumenkerne",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Sonnenblumenkerne",
+      "nicht_oben": [
+        "Sonnenblumenöl"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s219",
+      "begriff": "Rapsöl",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Rapsöl",
+      "nicht_oben": [
+        "Raps-Margarine"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s220",
+      "begriff": "Vollmilchschokolade",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Vollmilchschokolade",
+      "nicht_oben": [
+        "Vollmilch"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s221",
+      "begriff": "Laugenbrezel",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Laugenbrezel",
+      "nicht_oben": [
+        "Salzbrezeln (Knabbergebäck)"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s222",
+      "begriff": "Kidneybohnen",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Kidneybohnen",
+      "nicht_oben": [
+        "Bohneneintopf"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s223",
+      "begriff": "Thunfisch Dose",
+      "gruppe": "zusammengesetzt",
+      "erwartet_erster_treffer": "Thunfisch, Konserve (in Wasser oder Öl)",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": true,
+      "notiz": "braucht: Mehrwort-Suche und Synonym Dose ↔ Konserve"
+    },
+    {
+      "id": "s224",
+      "begriff": "gouda",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Gouda",
+      "nicht_oben": [
+        "Gouda-Aufschnitt light"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s225",
+      "begriff": "skyr",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Skyr",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": true,
+      "notiz": "ob im BLS 4.0, ungeprüft"
+    },
+    {
+      "id": "s226",
+      "begriff": "tofu",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Tofu, natur",
+      "nicht_oben": [
+        "Tofuwurst"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s227",
+      "begriff": "honig",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Honig",
+      "nicht_oben": [
+        "Honigmelone"
+      ],
+      "unsicher": false,
+      "notiz": "Falle: „Honigmelone“ beginnt mit „Honig“"
+    },
+    {
+      "id": "s228",
+      "begriff": "zucker",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Haushaltszucker",
+      "nicht_oben": [
+        "Zuckermais",
+        "Zuckerschoten"
+      ],
+      "unsicher": false,
+      "notiz": "Falle: „Zuckermais“ beginnt mit „Zucker“"
+    },
+    {
+      "id": "s229",
+      "begriff": "salz",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Speisesalz",
+      "nicht_oben": [
+        "Salzbrezeln",
+        "Salzstangen",
+        "Salzhering"
+      ],
+      "unsicher": true,
+      "notiz": "ob Speisesalz im BLS, ungeprüft"
+    },
+    {
+      "id": "s230",
+      "begriff": "mais",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Zuckermais (Gemüse)",
+      "nicht_oben": [
+        "Maiskeimöl",
+        "Maismehl"
+      ],
+      "unsicher": true,
+      "notiz": "Falle: Wortanfang („Maiskeimöl“) schlägt „enthält“ („Zuckermais“)"
+    },
+    {
+      "id": "s231",
+      "begriff": "paprika",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Paprikaschote",
+      "nicht_oben": [
+        "Paprikapulver (Gewürz)",
+        "Paprikachips"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s232",
+      "begriff": "spargel",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Spargel",
+      "nicht_oben": [
+        "Spargelcremesuppe"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s233",
+      "begriff": "feta",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Feta (Schafskäse)",
+      "nicht_oben": [
+        "Feta in Öl mit Kräutern"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s234",
+      "begriff": "hering",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Hering, roh",
+      "nicht_oben": [
+        "Heringssalat"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s235",
+      "begriff": "pute",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Putenfleisch",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": true,
+      "notiz": "BLS sagt evtl. „Truthahn“"
+    },
+    {
+      "id": "s236",
+      "begriff": "rind",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Rindfleisch (mageres Muskelfleisch)",
+      "nicht_oben": [
+        "Rinderbrühe",
+        "Rinderleber"
+      ],
+      "unsicher": true,
+      "notiz": "welcher Rind-Eintrag oben steht, ist offen"
+    },
+    {
+      "id": "s237",
+      "begriff": "schwein",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Schweinefleisch (mager)",
+      "nicht_oben": [
+        "Schweineschmalz",
+        "Schweinshaxe"
+      ],
+      "unsicher": true,
+      "notiz": "welcher Schwein-Eintrag oben steht, ist offen"
+    },
+    {
+      "id": "s238",
+      "begriff": "pommes",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Pommes frites",
+      "nicht_oben": [
+        "Kartoffel, roh"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s239",
+      "begriff": "nutella",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Nuss-Nougat-Creme",
+      "nicht_oben": [
+        "„Nichts gefunden“"
+      ],
+      "unsicher": false,
+      "notiz": "Markenname; braucht: Synonym Marke → Art"
+    },
+    {
+      "id": "s240",
+      "begriff": "HAFERFLOCKEN",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Haferflocken",
+      "nicht_oben": [
+        "Haferkekse"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s241",
+      "begriff": "VOLLMILCH",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Vollmilch",
+      "nicht_oben": [
+        "Vollmilchschokolade"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s242",
+      "begriff": "KAESE",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Schnittkäse (z. B. Gouda)",
+      "nicht_oben": [
+        "Käsekuchen"
+      ],
+      "unsicher": true,
+      "notiz": "welcher Käse oben steht, ist offen"
+    },
+    {
+      "id": "s243",
+      "begriff": "ÄPFEL",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Apfel, roh",
+      "nicht_oben": [
+        "Apfelsaft"
+      ],
+      "unsicher": false,
+      "notiz": "klappt heute über ä = a"
+    },
+    {
+      "id": "s244",
+      "begriff": "BrOt",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Brot (Misch-, Weizen- oder Roggenbrot)",
+      "nicht_oben": [
+        "Brotaufstrich"
+      ],
+      "unsicher": true,
+      "notiz": "ob der BLS ein Brot ohne Zusatz führt, ist ungeprüft"
+    },
+    {
+      "id": "s245",
+      "begriff": "toast",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Toastbrot (Weizen)",
+      "nicht_oben": [
+        "Toast Hawaii"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s246",
+      "begriff": "kiwi",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Kiwi, roh",
+      "nicht_oben": [
+        "Kiwi-Joghurt"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s247",
+      "begriff": "ananas",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Ananas, roh",
+      "nicht_oben": [
+        "Ananassaft"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s248",
+      "begriff": "zitrone",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Zitrone (Frucht)",
+      "nicht_oben": [
+        "Zitronenlimonade",
+        "Zitronenkuchen"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s249",
+      "begriff": "knoblauch",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Knoblauch, roh",
+      "nicht_oben": [
+        "Knoblauchbutter",
+        "Knoblauchsoße"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    },
+    {
+      "id": "s250",
+      "begriff": "ingwer",
+      "gruppe": "klein",
+      "erwartet_erster_treffer": "Ingwer, roh",
+      "nicht_oben": [
+        "Ingwergebäck"
+      ],
+      "unsicher": false,
+      "notiz": ""
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+import SwiftUI
+import PhotoCore
+
+/// Tagesübersicht (D30): je Wert ein Balken „gegessen von Ziel“ und ein ruhiger Stand. Bewusst ohne Punktzahl und ohne
+/// Rot für „zu wenig“ oder „zu viel“ (Schutz vor Druck); nur sichtbar, wo Zahlen gezeigt werden dürfen.
+struct NewDaySheet: View {
+    let summary: NewTodaySummary
+    @Environment(\.dismiss) private var dismiss
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: style.spacing.m) {
+                    row(T("macro.kcal"), eaten: shownKcal, target: summary.targets.kcal, unit: "kcal",
+                        color: style.kcalAccent.color)
+                    ForEach(style.macroOrder, id: \.self) { macro in
+                        if let target = summary.targetAmount(macro) {
+                            row(title(macro), eaten: summary.eatenAmount(macro), target: target, unit: "g",
+                                color: style.accent(for: macro).color)
+                        }
+                    }
+                    NavigationLink {
+                        NewRingsExplainedView()
+                    } label: {
+                        Label(T("ns.rings.title"), systemImage: "info.circle")
+                            .font(.subheadline)
+                            // DA-0027: Stufe 2 mindestens 44 pt Tippfläche.
+                            .frame(minHeight: NewDayStatus.isStage2() ? 44 : nil, alignment: .leading)
+                    }
+                    Text(T("ns.day.note"))
+                        .font(.footnote)
+                        .foregroundColor(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(style.spacing.m)
+            }
+            .background(style.background.color)
+            .navigationTitle(T("ns.day.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button(T("common.close")) { dismiss() } }
+            }
+        }
+    }
+
+    private var shownKcal: Double {
+        summary.hasEstimates ? ApproxDisplay.kcal(summary.eaten.kcal) : summary.eaten.kcal
+    }
+
+    private func title(_ macro: SurfaceMacro) -> String {
+        switch macro {
+        case .protein: return T("macro.protein")
+        case .carbs: return T("macro.carbs")
+        case .fat: return T("macro.fat")
+        }
+    }
+
+    private func row(_ title: String, eaten: Double, target: Double, unit: String, color: Color) -> some View {
+        let share: Double = target > 0 ? min(max(eaten / target, 0), 1) : 0
+        let reached: Bool = NewDayStatus.reached(eaten: eaten, target: target)
+        return VStack(alignment: .leading, spacing: style.spacing.xs) {
+            Z2TwoPart(minGap: 0) {
+                Text(title).font(.headline).foregroundColor(style.primaryText.color)
+            } trailing: {
+                Text(T("ns.day.of", eaten.whole, target.whole, unit))
+                    .font(.subheadline).monospacedDigit()
+                    .foregroundColor(style.secondaryText.color)
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(style.cardBorder.color)
+                    Capsule().fill(color).frame(width: geo.size.width * share)
+                }
+            }
+            .frame(height: 8)
+            .accessibilityHidden(true)
+            HStack(spacing: style.spacing.xs) {
+                // D220 (Stufe 2): Haken statt Farbe; der Text sagt es schon, darum für Vorlesen ausgeblendet.
+                if let symbol = NewDayStatus.symbol(reached: reached, stage2: NewDayStatus.isStage2()) {
+                    Image(systemName: symbol)
+                        .font(.caption)
+                        .foregroundColor(style.primaryText.color)
+                        .accessibilityHidden(true)
+                }
+                Text(reached ? T("ns.day.reached") : T("ns.day.open"))
+                    .font(.caption)
+                    .foregroundColor(style.secondaryText.color)
+            }
+        }
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
+    }
+}

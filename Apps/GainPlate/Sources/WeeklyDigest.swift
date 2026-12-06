@@ -1,0 +1,235 @@
+import Foundation
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+// Paket P5, Nr. 30 (Vorbild MyFitnessPal, Yazio): Wochenbericht als Mitteilung. Einmal je Woche zur gewählten Zeit
+// (ab Werk Montag 9 Uhr): Schnitt der eingetragenen Tage, Tage im Ziel und Trend der letzten Woche. Ab Werk aus,
+// nur auf ausdrücklichen Wunsch. Nie zwischen 22 und 7 Uhr (Ruhezeit), nicht während einer Pause der Erinnerungen.
+// Zahlenarm und im Schutzfall ein ruhiger Satz ohne Zahlen, ohne Serie, ohne Druck. Gerechnet und geplant nur auf dem
+// iPhone (lokale Mitteilung); die Zahlen stehen so, wie sie beim letzten Öffnen der App eingetragen waren.
+
+enum WeeklyDigest {
+    static let enabledKey = "gain.p5.weeklyReport.on"
+    static let weekdayKey = "gain.p5.weeklyReport.weekday"
+    static let hourKey = "gain.p5.weeklyReport.hour"
+    static let notificationID = "gain.p5.weeklyReport"
+    static let allKeys: [String] = [enabledKey, weekdayKey, hourKey]
+
+    /// Ab Werk aus (V4: Mitteilungen nur nach Wahl).
+    static let enabledDefault = false
+    /// Kalender-Wochentag, 1 = Sonntag, 2 = Montag.
+    static let defaultWeekday = 2
+    static let defaultHour = 9
+    /// Erlaubte Stunden: 7:00 bis 21:59, nie in der Ruhezeit 22–7 Uhr.
+    static let allowedHours: ClosedRange<Int> = 7...21
+
+    static func clampedHour(_ hour: Int) -> Int { min(max(hour, allowedHours.lowerBound), allowedHours.upperBound) }
+
+    static func isQuiet(hour: Int) -> Bool { !allowedHours.contains(hour) }
+
+    static func weekday(_ defaults: UserDefaults = .standard) -> Int {
+        guard defaults.object(forKey: weekdayKey) != nil else { return defaultWeekday }
+        let day: Int = defaults.integer(forKey: weekdayKey)
+        return (1...7).contains(day) ? day : defaultWeekday
+    }
+
+    static func hour(_ defaults: UserDefaults = .standard) -> Int {
+        guard defaults.object(forKey: hourKey) != nil else { return defaultHour }
+        return clampedHour(defaults.integer(forKey: hourKey))
+    }
+
+    /// Nächster Termin nach `now` am Wochentag zur Stunde (Ruhezeit ausgeschlossen), nicht vor dem Ende einer Pause.
+    static func nextFire(now: Date, weekday: Int, hour: Int, pausedUntil: Date? = nil,
+                         calendar: Calendar = .current) -> Date? {
+        let parts = DateComponents(hour: clampedHour(hour), minute: 0, weekday: min(max(weekday, 1), 7))
+        var search: Date = max(now, pausedUntil ?? now)
+        // Höchstens ein paar Wochen weit suchen (eine Pause dauert höchstens eine Woche).
+        for _ in 0..<8 {
+            guard let next = calendar.nextDate(after: search, matching: parts, matchingPolicy: .nextTime) else { return nil }
+            if next > now, next >= (pausedUntil ?? next) { return next }
+            search = next
+        }
+        return nil
+    }
+
+    /// Die Woche, über die ein Bericht an `fire` spricht: die sieben Tage vor dem Tag des Termins.
+    static func reportRange(fire: Date, calendar: Calendar = .current) -> (from: Date, to: Date) {
+        let end: Date = calendar.startOfDay(for: fire)
+        let start: Date = calendar.date(byAdding: .day, value: -7, to: end) ?? end
+        return (from: start, to: end)
+    }
+
+    struct Summary: Equatable {
+        /// Tage mit Einträgen (von 7).
+        var loggedDays: Int
+        /// Schnitt der eingetragenen Tage in kcal (0 ohne Tage).
+        var averageKcal: Double
+        var hasEstimates: Bool
+        /// Tage im Ziel (Aufbau: Ziel erreicht, auch mit dem unteren Ende der Spanne; Halten und Abnehmen: ±10 % ums Ziel).
+        var daysInTarget: Int
+        /// Tage mit Eintrag und Ziel (Nenner für „im Ziel“); 0 ohne Plan.
+        var daysWithTarget: Int
+        /// Halten, Definieren, Abnehmen: „nah am Ziel“ statt „erreicht“.
+        var budget: Bool
+        /// Veränderung des Gewichtstrends über die Woche (nil ohne genug Wiegungen).
+        var trendChangeKg: Double?
+    }
+
+    /// Zusammenfassung der Woche `from` ..< `to`. Tage ohne Eintrag zählen nicht (nie 0 kcal).
+    /// Paket P9 (G-A11): als „nicht alles eingetragen“ markierte Tage (`incompleteDays`) zählen ebenfalls nicht.
+    static func summary(meals: [Meal], weights: [(date: Date, kg: Double)], plan: GainPlan?, from: Date, to: Date,
+                        incompleteDays: Set<String> = [], calendar: Calendar = .current) -> Summary {
+        let inWeek: [Meal] = meals.filter { $0.date >= from && $0.date < to }
+        let grouped: [Date: [Meal]] = Dictionary(grouping: inWeek) { calendar.startOfDay(for: $0.date) }
+        let byDay: [Date: [Meal]] = grouped.filter { !incompleteDays.contains(DayCompleteness.dayKey($0.key, calendar: calendar)) }
+        let budget: Bool = (plan?.currentPhase ?? .gain) != .gain
+        var kcal: Double = 0
+        var inTarget: Int = 0
+        var withTarget: Int = 0
+        var estimates: Bool = false
+        for (day, list) in byDay {
+            let total: Double = list.totals.kcal
+            kcal += total
+            estimates = estimates || list.hasEstimates
+            guard let plan else { continue }
+            let target: Double = plan.kcalTarget(on: day, calendar: calendar)
+            guard target > 0 else { continue }
+            withTarget += 1
+            let reached: Bool = budget ? abs(total - target) <= target * PeriodSummary.budgetBand
+                                       : list.kcalSpan.low >= target
+            if reached { inTarget += 1 }
+        }
+        let logged: Int = byDay.count
+        let trend = WeightTrend.smooth(weights.filter { $0.date < to })
+        var change: Double?
+        if let last = trend.last, last.date >= from,
+           let before = trend.last(where: { $0.date < from }) {
+            change = ((last.kg - before.kg) * 10).rounded() / 10
+        }
+        return Summary(loggedDays: logged, averageKcal: logged > 0 ? kcal / Double(logged) : 0, hasEstimates: estimates,
+                       daysInTarget: inTarget, daysWithTarget: withTarget, budget: budget, trendChangeKg: change)
+    }
+
+    /// Text der Mitteilung. Zahlenarm und Schutzfall: ein ruhiger Satz ohne Zahl, ohne Gewicht, ohne „im Ziel“.
+    static func body(_ s: Summary, state: GateState) -> String {
+        if state.numberFree || state.protection { return T("p5.report.neutral") }
+        guard s.loggedDays > 0 else { return T("p5.report.empty") }
+        let avg: Double = s.averageKcal.insightStep(50)
+        let avgText: String = s.hasEstimates ? "≈ " + Units.energyText(avg) : Units.energyText(avg)
+        var parts: [String] = [T("p5.report.average", avgText, s.loggedDays)]
+        if s.daysWithTarget > 0 {
+            parts.append(s.budget ? T("p5.report.near", s.daysInTarget, s.daysWithTarget)
+                                  : T("p5.report.reached", s.daysInTarget, s.daysWithTarget))
+        }
+        if let change = s.trendChangeKg {
+            parts.append(T("p5.report.trend", Units.massText(change, signed: true)))
+        }
+        return parts.joined(separator: " ")
+    }
+
+    // MARK: Planen
+
+    /// Plant den nächsten Bericht neu (beim Verlassen der App und nach jeder Änderung der Wahl). Rechnet sofort auf dem
+    /// Haupt-Thread aus den Einträgen und plant dann ohne neue Frage nach Erlaubnis.
+    static func refresh(meals: [Meal], weights: [(date: Date, kg: Double)], plan: GainPlan?,
+                        defaults: UserDefaults = .standard, now: Date = .now) {
+        Reminders.cancel([notificationID])
+        guard ProtectionDefaults.bool(enabledKey, default: enabledDefault, defaults: defaults) else { return }
+        guard let fire = nextFire(now: now, weekday: weekday(defaults), hour: hour(defaults),
+                                  pausedUntil: ReminderTimes.pausedUntil(defaults)) else { return }
+        let range = reportRange(fire: fire)
+        let incomplete: Set<String> = DayCompleteness.incompleteDays(DayCompleteness.load(defaults: defaults))
+        let s: Summary = summary(meals: meals, weights: weights, plan: plan, from: range.from, to: range.to,
+                                 incompleteDays: incomplete)
+        let text: String = body(s, state: GateState.current(plan: plan, defaults: defaults, now: now))
+        let title: String = T("p5.report.title")
+        Task {
+            guard await Reminders.isAuthorized() else { return }
+            await Reminders.scheduleOnce(id: notificationID, at: fire, title: title, body: text)
+        }
+    }
+}
+
+// MARK: - Ansicht
+
+/// Plant den Wochenbericht neu, wenn die App in den Hintergrund geht (dort, wo die Einträge schon geladen sind).
+struct WeeklyDigestRefresher: ViewModifier {
+    let meals: [Meal]
+    let weights: [WeightEntry]
+    let plan: GainPlan?
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content.onChange(of: scenePhase) { _, phase in
+            guard phase == .background else { return }
+            WeeklyDigest.refresh(meals: meals, weights: weights.map { (date: $0.date, kg: $0.kg) }, plan: plan)
+        }
+    }
+}
+
+extension View {
+    func weeklyDigestRefresh(meals: [Meal], weights: [WeightEntry], plan: GainPlan?) -> some View {
+        modifier(WeeklyDigestRefresher(meals: meals, weights: weights, plan: plan))
+    }
+}
+
+/// Schalter unter App und Daten › Erinnerungen: Wochenbericht an/aus, Tag und Uhrzeit (nur 7–21 Uhr).
+struct WeeklyDigestSection: View {
+    @Environment(PlanStore.self) private var planStore
+    @Query(sort: \Meal.date) private var meals: [Meal]
+    @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
+    @AppStorage(WeeklyDigest.enabledKey) private var enabled = WeeklyDigest.enabledDefault
+    @AppStorage(WeeklyDigest.weekdayKey) private var weekday = WeeklyDigest.defaultWeekday
+    @AppStorage(WeeklyDigest.hourKey) private var hour = WeeklyDigest.defaultHour
+    @State private var denied = false
+
+    var body: some View {
+        Section {
+            Toggle(T("p5.report.toggle"), isOn: $enabled)
+                .onChange(of: enabled) { _, on in
+                    guard on else {
+                        Reminders.cancel([WeeklyDigest.notificationID])
+                        return
+                    }
+                    Task { @MainActor in
+                        let allowed: Bool = await Reminders.requestPermission()
+                        denied = !allowed
+                        if allowed { reschedule() } else { enabled = false }
+                    }
+                }
+            if enabled {
+                Picker(T("p5.report.day"), selection: $weekday) {
+                    ForEach([2, 3, 4, 5, 6, 7, 1], id: \.self) { day in
+                        Text(Calendar.current.weekdaySymbols[day - 1]).tag(day)
+                    }
+                }
+                Picker(T("p5.report.hour"), selection: $hour) {
+                    ForEach(Array(WeeklyDigest.allowedHours), id: \.self) { h in
+                        Text(ReminderTimes.date(fromMinutes: h * 60).formatted(date: .omitted, time: .shortened)).tag(h)
+                    }
+                }
+            }
+            if denied {
+                Text(T("p5.report.denied"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        } header: {
+            Text(T("p5.report.header"))
+        } footer: {
+            Text(footer)
+        }
+        .onChange(of: weekday) { _, _ in reschedule() }
+        .onChange(of: hour) { _, _ in reschedule() }
+    }
+
+    private var footer: String {
+        let state: GateState = GateState.current(plan: planStore.plan)
+        return T("p5.report.footer") + (state.numberFree ? " " + T("p5.report.footer.calm") : "")
+    }
+
+    private func reschedule() {
+        WeeklyDigest.refresh(meals: meals, weights: weights.map { (date: $0.date, kg: $0.kg) }, plan: planStore.plan)
+    }
+}

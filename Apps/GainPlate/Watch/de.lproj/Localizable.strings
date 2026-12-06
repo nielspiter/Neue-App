@@ -1,0 +1,41 @@
+/* GainPlate auf der Apple Watch (Zeilen 188–193) */
+"watch.setup" = "Öffne GainPlate auf dem iPhone. Danach erscheint dein Tag hier.";
+"watch.eaten" = "%@ heute gegessen";
+"watch.remaining" = "Noch %1$@ %2$@ bis zum Ziel";
+"watch.reached" = "Tagesziel erreicht";
+"watch.protein" = "Eiweiß: %@ g";
+"watch.protein.target" = "Ziel %@ g";
+"watch.quick.title" = "Schnellwert";
+"watch.quick.why" = "Eigene Zahl eintragen, wenn es schnell gehen muss";
+"watch.favorites.title" = "Favoriten";
+"watch.favorites.why" = "Gemerkte Portion mit einem Tipp eintragen";
+"watch.favorites.empty" = "Noch keine Favoriten. Merke dir auf dem iPhone eine Mahlzeit mit dem Stern.";
+"watch.day.title" = "Heute";
+"watch.day.why" = "Was du heute eingetragen hast, nochmal eintragen";
+"watch.day.empty" = "Heute ist noch nichts eingetragen.";
+"watch.weight.title" = "Gewicht";
+"watch.weight.why" = "Wiegung ins Tagebuch auf dem iPhone";
+"watch.add" = "Eintragen";
+"watch.sent" = "Gesendet";
+"watch.sent.hint" = "Dein iPhone übernimmt den Eintrag, sobald es in der Nähe ist.";
+"watch.waiting" = "%d Einträge warten aufs iPhone";
+"watch.portion" = "Portion";
+"watch.portion.factor" = "%@ ×";
+"watch.portion.repeat" = "Noch einmal eintragen, mit jetziger Uhrzeit";
+"watch.portion.favorite" = "Gemerkte Portion, Menge wählbar";
+
+/* Schutz und Voreinstellungen (Navigationskarte 4.1, F5): Uhr ohne Zahlen */
+"prot4.watch.meals" = "Heute %d Mahlzeiten eingetragen";
+"prot4.watch.calm" = "Ohne Zahlen, wie auf dem iPhone eingestellt.";
+
+/* Paket P7 */
+"p7.watch.voice.title" = "Sprechen";
+"p7.watch.voice.why" = "Mahlzeit beschreiben, dein iPhone schätzt sie";
+"p7.watch.voice.hint" = "Tippe ins Feld und sprich, was du isst, etwa „Zwei Brote mit Käse und ein Apfel“.";
+"p7.watch.voice.placeholder" = "Was isst du?";
+"p7.watch.voice.send" = "Ans iPhone";
+"p7.watch.voice.sent" = "Öffne GainPlate auf dem iPhone: Dort steht dein Text bereit, wird geschätzt und du trägst ihn ein.";
+"p7.watch.voice.privacy" = "Die Uhr schickt nur den Text an dein iPhone. Zur Schätzung geht er erst von dort, wie eine getippte Beschreibung.";
+"p7.watch.notReady" = "Die Verbindung zum iPhone startet noch. Versuch es gleich noch einmal.";
+"p7.watch.water.add" = "+1 Glas Wasser";
+"p7.watch.water.today" = "Heute %d Gläser";

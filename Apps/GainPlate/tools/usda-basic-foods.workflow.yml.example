@@ -1,0 +1,117 @@
+# Vorschlag für .github/workflows/usda-basic-foods.yml (noch nicht eingebaut; zum Einbauen diese Datei dorthin kopieren
+# und die Endung ".example" weglassen).
+#
+# Lädt die USDA-FoodData-Central-CSV-Dateien, erzeugt daraus Apps/GainPlate/Resources/BasicFoods.json und
+# Apps/GainPlate/Resources/Ingredients.json (tools/basic_foods.py) und lädt beide Dateien mit dem Bericht als Artefakt
+# hoch. Committet nichts: die Dateien werden nach dem Lesen des Berichts von Hand übernommen.
+name: USDA Grundlebensmittel (GainPlate)
+
+on:
+  workflow_dispatch:
+    inputs:
+      sr_legacy_url:
+        description: "SR Legacy CSV (ZIP)"
+        required: true
+        default: "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip"
+      foundation_url:
+        description: "Foundation Foods CSV (ZIP), leer lassen zum Weglassen"
+        required: false
+        default: "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_foundation_food_csv_2024-10-31.zip"
+      allow_missing:
+        description: "Nicht gefundene Einträge weglassen statt abzubrechen"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: USDA-Dateien laden und entpacken
+        env:
+          SR_URL: ${{ inputs.sr_legacy_url }}
+          FF_URL: ${{ inputs.foundation_url }}
+        run: |
+          set -euo pipefail
+          mkdir -p usda
+          args=""
+          for url in "$SR_URL" "$FF_URL"; do
+            [ -z "$url" ] && continue
+            case "$url" in
+              https://fdc.nal.usda.gov/*) ;;
+              *) echo "Nur Adressen unter https://fdc.nal.usda.gov/ erlaubt: $url"; exit 1 ;;
+            esac
+            file="$(basename "$url")"
+            name="${file%.zip}"
+            curl --fail --location --retry 3 --silent --show-error -o "usda/$file" "$url"
+            sha256sum "usda/$file" | tee -a usda/checksums.txt
+            # Ordner heißt wie die ZIP-Datei: daraus liest der Generator Datensatz und Datenstand.
+            unzip -q "usda/$file" -d "usda/$name"
+            args="$args --usda-dir usda/$name"
+          done
+          echo "USDA_ARGS=$args" >> "$GITHUB_ENV"
+
+      - name: Tabellen erzeugen
+        env:
+          ALLOW_MISSING: ${{ inputs.allow_missing }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          extra=""
+          [ "$ALLOW_MISSING" = "true" ] && extra="--allow-missing"
+          python3 Apps/GainPlate/tools/basic_foods.py $USDA_ARGS --out-dir out --report out/usda-report.md $extra
+          cp usda/checksums.txt out/
+
+      - name: Bericht in die Zusammenfassung
+        if: always()
+        run: |
+          [ -f out/usda-report.md ] && cat out/usda-report.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      # Abgleich (Prüfer-Bedingung 3.12.2026): Die im Repo liegenden Tabellen müssen Byte für Byte den hier erzeugten
+      # entsprechen, und die Gerichte im Swift-Code müssen sich aus der erzeugten Zutaten-Tabelle nachrechnen lassen.
+      # Weicht etwas ab, schlägt der Lauf fehl.
+      - name: Abgleich mit dem Repo
+        run: |
+          set -euo pipefail
+          fail=0
+          for f in BasicFoods.json Ingredients.json; do
+            a="out/$f"; b="Apps/GainPlate/Resources/$f"
+            echo "$f erzeugt $(sha256sum "$a" | cut -c1-64)  im Repo $(sha256sum "$b" | cut -c1-64)"
+            if cmp -s "$a" "$b"; then echo "GLEICH: $f"; else echo "ABWEICHUNG: $f"; diff <(python3 -m json.tool "$a") <(python3 -m json.tool "$b") | head -40 || true; fail=1; fi
+          done
+          cp out/Ingredients.json Apps/GainPlate/Resources/Ingredients.json
+          if python3 Apps/GainPlate/tools/dish_values.py; then echo "GLEICH: Gerichte"; else echo "ABWEICHUNG: Gerichte"; fail=1; fi
+          exit $fail
+
+      # Bericht und Dateien auch ins Protokoll: Das Artefakt liegt auf einem Speicher-Host, den die Claude-Umgebung
+      # nicht erreicht; das Protokoll schon. Dateien als gzip+base64 zwischen festen Markierungen, Bericht als Text.
+      - name: Ergebnis ins Protokoll
+        if: always()
+        run: |
+          [ -f out/usda-report.md ] && cat out/usda-report.md || true
+          for f in out/BasicFoods.json out/Ingredients.json out/checksums.txt; do
+            [ -f "$f" ] || continue
+            echo "=====BEGIN $(basename "$f") $(sha256sum "$f" | cut -c1-64)====="
+            gzip -9c "$f" | base64 -w 120
+            echo "=====END $(basename "$f")====="
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gainplate-usda-tables
+          path: |
+            out/BasicFoods.json
+            out/Ingredients.json
+            out/usda-report.md
+            out/checksums.txt
+          if-no-files-found: warn
