@@ -7,7 +7,7 @@
 | Eingaben | rszyxa @ 73f765a7; Wunsch GainPlate-Strang 6.12. 18:49 UTC. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) – Vorrang |
-| Bearbeiter und Prüfer | Zugang 2, Übernahme durch den GainPlate-Strang |
-| Ergebnis | |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 18:50 UTC, Helfer läuft |
+| Ergebnis |  |
 
 Angelegt von Zugang 1 am 06.12.2026 18:49 UTC. Keine neue PR nötig; Ergebnis hier eintragen.
