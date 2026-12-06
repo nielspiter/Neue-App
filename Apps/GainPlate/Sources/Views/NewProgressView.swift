@@ -171,16 +171,17 @@ struct NewProgressView: View {
 
     @ViewBuilder private func weightChart(_ data: NewProgressSummary) -> some View {
         let shown: [NewProgressSummary.WeightPoint] = data.rangePoints(weightRange)
+        if Z2WeightHistory.isOn() {
+            // GP-0123 (D285, nur Stufe 2): Chips Woche/Monat/Jahr/Alles, Wiegungen und geglätteter Trend.
+            Z2WeightHistoryView(data: data, showsGoal: ProtectionGate.showsNumbers(.forecast, gate))
+        } else {
         if data.weightPoints.count >= 2 {
             Picker(T("ns.range.title"), selection: $weightRange) {
                 ForEach(NewProgressSummary.WeightRange.allCases) { r in Text(T(r.titleKey)).tag(r) }
             }
             .pickerStyle(.segmented)
         }
-        if shown.count >= 2, style == SurfaceStyle.stage2 {
-            // GP-0037 (D208, nur Stufe 2): geglätteter Wochenwert mit hellem Band und ein Satz zur Richtung.
-            weekCurveChart(data)
-        } else if shown.count >= 2 {
+        if shown.count >= 2 {
             Chart(shown) { point in
                 LineMark(x: .value("Tag", point.date), y: .value("kg", Units.displayMass(point.kg)))
                     .foregroundStyle(style.kcalAccent.color)
@@ -208,48 +209,6 @@ struct NewProgressView: View {
                 .foregroundColor(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
         }
-    }
-
-    /// GP-0037: Wochenwert als Linie, Tagesschwankung als helles Band (Rechnung in `WeightWeekCurve`). Die Karte steht nur
-    /// mit Gewichtszahlen; im Schutzfall und zahlenarm sind Kurve, Band und Satz leer (`weekCurve`, `weekDirection`).
-    @ViewBuilder private func weekCurveChart(_ data: NewProgressSummary) -> some View {
-        let curve: [WeightWeekCurve.Point] = data.weekCurve(weightRange)
-        if curve.count >= 2 {
-            Chart(curve) { point in
-                AreaMark(x: .value("Tag", point.date),
-                         yStart: .value("von", Units.displayMass(point.lowKg)),
-                         yEnd: .value("bis", Units.displayMass(point.highKg)),
-                         series: .value("Stück", "band\(point.segment)"))
-                    .foregroundStyle(style.kcalAccent.color.opacity(0.18))
-                    .interpolationMethod(.monotone)
-                LineMark(x: .value("Tag", point.date), y: .value("kg", Units.displayMass(point.weekKg)),
-                         series: .value("Stück", "linie\(point.segment)"))
-                    .foregroundStyle(style.kcalAccent.color)
-                    .lineStyle(StrokeStyle(lineWidth: 2.5))
-                    .interpolationMethod(.monotone)
-            }
-            .chartYScale(domain: .automatic(includesZero: false))
-            .frame(height: NewTypeScaling.chartHeight(base: 140, size: typeSize))
-            .accessibilityHidden(true)
-            Text(T("s2.weightCurve.legend"))
-                .font(.footnote)
-                .foregroundColor(style.secondaryText.color)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityHidden(true)
-        }
-        if let change = data.rangeChange(weightRange) {
-            Text(T("ns.range.change", Units.massText(change, signed: true)))
-                .font(.footnote)
-                .foregroundColor(style.secondaryText.color)
-                .accessibilityLabel(T("ns.range.a11y", T(weightRange.titleKey),
-                                      Units.massText(change, signed: true),
-                                      Units.massText(data.rangePoints(weightRange).last?.kg ?? 0)))
-        }
-        if let direction = data.weekDirection() {
-            Text(T(direction.textKey))
-                .font(.subheadline)
-                .foregroundColor(style.primaryText.color)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
