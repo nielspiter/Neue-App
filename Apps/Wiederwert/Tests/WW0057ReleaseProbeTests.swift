@@ -72,8 +72,8 @@ final class WW0057ReleaseProbeTests: XCTestCase {
         XCTAssertNotNil(WWMotion.animation(reduceMotion: true, surfaceOn: false))
         XCTAssertNil(WWMotion.animation(reduceMotion: true, surfaceOn: true))
         let decision = PriceDecision(askingPrice: 20, origin: .own, kind: .negotiable)
-        XCTAssertNil(PriceKind.listingKind(decision, enabled: false))
-        XCTAssertEqual(PriceKind.listingKind(decision, enabled: true), .negotiable)
+        XCTAssertNil(PriceStep.listingKind(decision, enabled: false))
+        XCTAssertEqual(PriceStep.listingKind(decision, enabled: true), .negotiable)
     }
 
     // MARK: Quelltext-Proben: keine Stelle schaltet anders
