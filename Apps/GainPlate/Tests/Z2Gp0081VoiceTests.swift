@@ -38,7 +38,7 @@ final class Z2Gp0081VoiceTests: XCTestCase {
         let est = Z2Voice.ringValue(eatenKcal: 640, targetKcal: 2000, estimate: true)
         let fix = Z2Voice.ringValue(eatenKcal: 640, targetKcal: 2000, estimate: false)
         XCTAssertNotEqual(est, fix)
-        XCTAssertTrue(est.contains("2000") && fix.contains("640"))
+        XCTAssertTrue(est.contains(2000.0.whole) && fix.contains(640.0.whole), "\(est) | \(fix)")
     }
 
     func testStage2SwitchUsesSharedQuery() throws {
