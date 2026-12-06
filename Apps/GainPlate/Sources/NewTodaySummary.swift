@@ -91,14 +91,30 @@ enum NewTodayWeek {
 
     /// Hat dieser Tag mindestens einen Eintrag?
     static func hasEntries(_ day: Date, meals: [Meal], calendar: Calendar = .current) -> Bool {
-        meals.contains { calendar.isDate($0.date, inSameDayAs: day) }
+        guard let range = dayRange(day, calendar: calendar) else {
+            return meals.contains { calendar.isDate($0.date, inSameDayAs: day) }
+        }
+        return meals.contains { $0.date >= range.start && $0.date < range.end }
+    }
+
+    /// Einträge eines Tages über die Tagesgrenzen statt `isDate` je Eintrag (D241: mit 5400 Einträgen deutlich
+    /// schneller, gleiches Ergebnis).
+    private static func dayRange(_ day: Date, calendar: Calendar) -> (start: Date, end: Date)? {
+        guard let interval = calendar.dateInterval(of: .day, for: day) else { return nil }
+        return (interval.start, interval.end)
+    }
+
+    private static func mealsOn(_ day: Date, meals: [Meal], calendar: Calendar) -> [Meal] {
+        guard let range = dayRange(day, calendar: calendar) else { return meals.on(day, calendar: calendar) }
+        return meals.filter { $0.date >= range.start && $0.date < range.end }
     }
 
     /// Anteil des Tagesziels an Kalorien (0…1) für den Ring um den Tag in der Wochenleiste (Branchenstandard
     /// „Tagesringe“). Ohne Eintrag oder ohne Ziel 0. Rechnet mit `NewTodaySummary`, also wie die große Karte.
     static func progress(_ day: Date, plan: GainPlan?, meals: [Meal], calendar: Calendar = .current) -> Double {
-        guard hasEntries(day, meals: meals, calendar: calendar) else { return 0 }
-        return NewTodaySummary.make(plan: plan, meals: meals, day: day, calendar: calendar).kcalProgress
+        let dayMeals: [Meal] = mealsOn(day, meals: meals, calendar: calendar)
+        guard !dayMeals.isEmpty else { return 0 }
+        return NewTodaySummary.make(plan: plan, meals: dayMeals, day: day, calendar: calendar).kcalProgress
     }
 
     /// Gewählter Tag oder, ohne Wahl, heute (immer als Tagesbeginn).

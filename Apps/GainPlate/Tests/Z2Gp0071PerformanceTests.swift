@@ -8,6 +8,8 @@ import PhotoCore
 /// 5 Läufen nach einem Aufwärmlauf; die Grenze bleibt 50 ms.
 final class Z2Gp0071PerformanceTests: XCTestCase {
     private let limitMs: Double = 50
+    /// Gemessene Zeiten; `Z9Gp0071ReportTests` gibt sie als letzte Testklasse aus (die CI zeigt nur das Ende des Logs).
+    static var results: [String: Double] = [:]
     private let entriesPerDay = 60
     private let days = 90
 
@@ -61,6 +63,7 @@ final class Z2Gp0071PerformanceTests: XCTestCase {
         var sink = 0.0
         let ms = medianMs { sink += NewTodaySummary.make(plan: nil, meals: meals, day: now, calendar: calendar).eaten.kcal }
         print("GP-0071 Tagessumme: \(ms) ms (Grenze \(limitMs))")
+        Self.results["Tagessumme"] = ms
         XCTAssertGreaterThan(sink, 0)
         XCTAssertLessThan(ms, limitMs)
     }
@@ -74,6 +77,7 @@ final class Z2Gp0071PerformanceTests: XCTestCase {
             for d in week { sink += NewTodayWeek.progress(d, plan: nil, meals: meals, calendar: calendar) }
         }
         print("GP-0071 Wochenleiste (Punkte und Ringe): \(ms) ms (Grenze \(limitMs))")
+        Self.results["Wochenleiste (Punkte und Ringe)"] = ms
         XCTAssertGreaterThan(sink, 0)
         XCTAssertLessThan(ms, limitMs)
     }
@@ -83,6 +87,7 @@ final class Z2Gp0071PerformanceTests: XCTestCase {
         var sink = 0
         let ms = medianMs { sink += DaysWithEntries.count(dates: dates, now: now, calendar: calendar) }
         print("GP-0071 Tage mit Einträgen: \(ms) ms (Grenze \(limitMs))")
+        Self.results["Tage mit Einträgen"] = ms
         XCTAssertEqual(sink / 6, 7)
         XCTAssertLessThan(ms, limitMs)
     }
@@ -98,6 +103,7 @@ final class Z2Gp0071PerformanceTests: XCTestCase {
                                        calendar: calendar).loggedDays
         }
         print("GP-0071 Wochenrückblick: \(ms) ms (Grenze \(limitMs))")
+        Self.results["Wochenrückblick"] = ms
         XCTAssertGreaterThan(sink, 0)
         XCTAssertLessThan(ms, limitMs)
     }
@@ -116,7 +122,17 @@ final class Z2Gp0071PerformanceTests: XCTestCase {
                                               calendar: calendar).loggedDays)
         }
         print("GP-0071 Alles zusammen: \(ms) ms (Grenze \(limitMs))")
+        Self.results["Alles zusammen"] = ms
         XCTAssertGreaterThan(sink, 0)
         XCTAssertLessThan(ms, limitMs)
+    }
+}
+
+/// Sortiert nach den Messklassen, damit die Zeiten am Ende des CI-Logs stehen.
+final class Z9Gp0071ReportTests: XCTestCase {
+    func testPrintTimes() {
+        for (name, ms) in Z2Gp0071PerformanceTests.results.sorted(by: { $0.key < $1.key }) {
+            print("GP-0071 GEMESSEN \(name): \(ms) ms (Grenze 50 ms)")
+        }
     }
 }
