@@ -462,6 +462,17 @@ light
 privat-willkommen-s1 -shotStage 0 -shotWelcome YES -newSurface YES
 privat-willkommen-s2 -shotStage 0 -shotWelcome YES -newSurface YES -surfaceStage2 YES
 
+# GP-0065 (D235, Inventar Nr. 16) Tempo als Zahl mit Schieber und Kasten „etwa am …“ auf „Ziel und Tempo“, Stufe 1 (s1) und
+# Stufe 2 mit Startargument (s2), hell und dunkel. -z2Pace YES gibt es nur für Bildschirmfotos (ab Werk aus, auch in TestFlight).
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-tempo-]
+light
+privat-tempo-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 NO -startTab profile -showGoal YES
+privat-tempo-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -showGoal YES -z2Pace YES
+dark
+privat-tempo-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 NO -startTab profile -showGoal YES
+privat-tempo-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -showGoal YES -z2Pace YES
+light
+
 # GP-0051 (D221, Stufe-2-Nr. 5) „Teller“ statt Ring auf der ersten Heute-Karte, Vorher (Ring) und Nachher (Teller), hell und dunkel.
 # Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-teller-]
 # Startargument -z2Plate YES gibt es nur für Bildschirmfotos (ab Werk aus, auch in TestFlight wirkungslos).

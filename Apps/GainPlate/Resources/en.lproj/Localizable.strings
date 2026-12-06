@@ -1744,6 +1744,9 @@
 "gx.goal.result" = "What changes";
 "gx.goal.eta" = "Goal expected";
 "gx.goal.eta.value" = "≈ in %1$d weeks (%2$@)";
+"s2.pace.reach" = "At this pace you reach %@ kg around";
+"s2.pace.reach.note" = "A rough estimate at a steady pace, not a promise. Weight goes up and down, so the day may shift.";
+"s2.pace.reached" = "You are already at your goal weight.";
 "gx.goal.kcal" = "Daily target";
 "gx.goal.kcal.value" = "%1$@ → %2$@ kcal";
 "gx.goal.kcal.d" = "Rule of thumb: 0.1 kg more per week is about 110 kcal more per day. Protein and fat stay, the difference goes into carbs. The weekly check later sees whether it fits.";

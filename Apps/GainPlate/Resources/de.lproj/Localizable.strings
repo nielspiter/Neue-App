@@ -1744,6 +1744,9 @@
 "gx.goal.result" = "Was sich ändert";
 "gx.goal.eta" = "Ziel voraussichtlich";
 "gx.goal.eta.value" = "≈ in %1$d Wochen (%2$@)";
+"s2.pace.reach" = "Bei diesem Tempo erreichst du %@ kg etwa am";
+"s2.pace.reach.note" = "Grobe Rechnung mit gleichbleibendem Tempo, keine Zusage. Gewicht schwankt, der Tag kann sich verschieben.";
+"s2.pace.reached" = "Dein Zielgewicht ist schon erreicht.";
 "gx.goal.kcal" = "Tagesziel";
 "gx.goal.kcal.value" = "%1$@ → %2$@ kcal";
 "gx.goal.kcal.d" = "Faustwert: 0,1 kg mehr je Woche sind etwa 110 kcal mehr am Tag. Eiweiß und Fett bleiben, der Unterschied geht in die Kohlenhydrate. Der Wochen-Abgleich prüft später, ob es passt.";
