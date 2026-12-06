@@ -1407,6 +1407,12 @@
 "ideas.paused" = "Ideen sind pausiert. Unter Plan › Mein Essen › Feineinstellungen zum Essen schaltest du sie wieder ein.";
 "ideas.skipped" = "Heute keine Ideen.";
 "ideas.showAgain" = "Doch zeigen";
+"ideas.new.title" = "Ideen für heute";
+"ideas.new.hint" = "Öffnet die Menge. Eingetragen wird erst dort.";
+"ideas.new.source" = "Werte aus deinen Speisen oder aus der festen GainPlate-Liste mit üblichen Portionen.";
+"ideas.new.sourceOwn" = "Werte wie in deinen Speisen gespeichert.";
+"ideas.new.paused" = "Ideen sind pausiert.";
+"ideas.new.resume" = "Wieder einschalten";
 "ideas.profile.toggle" = "Essens-Ideen auf „Heute“";
 "ideas.profile.footer" = "Höchstens zwei kleine Ideen, zuerst aus deinen Favoriten und oft gegessenen Speisen. Aus heißt Pause, bis du sie hier wieder einschaltest.";
 "rescue.title" = "Die Schätzung hat nicht geklappt";

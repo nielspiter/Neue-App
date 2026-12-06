@@ -93,13 +93,9 @@ struct TodayNextStepCard: View {
         // Eine Zeile statt Zahl plus Spanne darunter (Prüfung 30.11.): gerundet, nie genauer als die Schätzung.
         heading(icon: "fork.knife", title: remainingTitle(totals: totals, span: span))
         // Halten, Definieren, Abnehmen: „Was passt heute noch?“ aus leichten Ideen statt Auffüll-Ideen.
-        let list = withinBudget
-            ? FillUpFood.budgetRanked(remainingKcal: kcalTarget - totals.kcal,
-                                      excluding: FoodExclusion.decode(exclusionsRaw))
-            : FillUpFood.ranked(remainingKcal: kcalTarget - totals.kcal,
-                                remainingProtein: proteinTarget - totals.protein,
-                                appetite: appetite,
-                                excluding: FoodExclusion.decode(exclusionsRaw))
+        let list = TodayIdeas.list(remainingKcal: kcalTarget - totals.kcal, remainingProtein: proteinTarget - totals.protein,
+                                   appetite: appetite, excluding: FoodExclusion.decode(exclusionsRaw),
+                                   withinBudget: withinBudget)
         let ideas = TodayIdeas.shows(paused: ideasPaused, skippedDay: skippedDay, protection: protection)
             ? TodayIdeas.pick(own: ownCandidates, list: list, remainingKcal: kcalTarget - totals.kcal,
                               withinBudget: withinBudget)
@@ -209,53 +205,13 @@ struct TodayNextStepCard: View {
     }
 
     private var ownCandidates: [TodayIdeas.Own] {
-        let favs: [TodayIdeas.Own] = favorites.map {
-            TodayIdeas.Own(id: "fav:" + $0.key, name: $0.name, kcal: $0.kcal, protein: $0.protein)
-        }
-        let frequent: [TodayIdeas.Own] = allMeals.frequent.map {
-            TodayIdeas.Own(id: "meal:" + $0.id.uuidString, name: $0.name, kcal: $0.kcal, protein: $0.protein)
-        }
-        guard tolerableFirst else { return favs + frequent }
-        var tolerable: Set<String> = Set(favorites.filter(\.tolerable).map { "fav:" + $0.key })
-        var extra: [TodayIdeas.Own] = []
-        for food in ownFoods where food.tolerable {
-            let values: Nutrients = food.values(grams: food.defaultGrams)
-            let id: String = "food:" + food.name
-            tolerable.insert(id)
-            extra.append(TodayIdeas.Own(id: id, name: food.defaultMealName, kcal: values.kcal, protein: values.protein))
-        }
-        for dish in ownDishes where dish.tolerable {
-            let portion: Nutrients = dish.perPortion
-            let id: String = "dish:" + dish.name
-            tolerable.insert(id)
-            extra.append(TodayIdeas.Own(id: id, name: dish.name, kcal: portion.kcal, protein: portion.protein))
-        }
-        return OwnLibrary.ordered(favs + extra + frequent, tolerable: tolerable, tolerableFirst: true)
+        TodayIdeas.ownCandidates(favorites: favorites, meals: allMeals, ownFoods: ownFoods, ownDishes: ownDishes,
+                                 tolerableFirst: tolerableFirst)
     }
 
-    /// Der Eintrag zu einer Idee: eigene Speise wie gespeichert (Herkunft und Spanne wandern mit), sonst aus der Liste.
+    /// Der Eintrag zu einer Idee (`TodayIdeas.booking`, gemeinsam mit der neuen Oberfläche).
     private func booking(for idea: TodayIdeas.Idea) -> Meal? {
-        switch idea.source {
-        case .own(let id):
-            if id.hasPrefix("food:") {
-                let name = String(id.dropFirst(5))
-                guard let food = ownFoods.first(where: { $0.name == name }) else { return nil }
-                return food.meal(grams: food.defaultGrams)
-            }
-            if id.hasPrefix("dish:") {
-                let name = String(id.dropFirst(5))
-                return ownDishes.first { $0.name == name }?.portionMeal()
-            }
-            if id.hasPrefix("fav:") {
-                let key = String(id.dropFirst(4))
-                return favorites.first { $0.key == key }?.booking()
-            }
-            let uuid = String(id.dropFirst(5))
-            return allMeals.first { $0.id.uuidString == uuid }?.repeated()
-        case .list(let id):
-            guard let food = FillUpFood.find(id) else { return nil }
-            return Meal(name: food.name, kcal: food.kcal, protein: food.protein, origin: .list)
-        }
+        TodayIdeas.booking(for: idea, favorites: favorites, meals: allMeals, ownFoods: ownFoods, ownDishes: ownDishes)
     }
 
     private func skipToday() {

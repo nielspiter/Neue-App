@@ -1407,6 +1407,12 @@
 "ideas.paused" = "Ideas are paused. Turn them back on under Plan › My food › Food fine-tuning.";
 "ideas.skipped" = "No ideas today.";
 "ideas.showAgain" = "Show anyway";
+"ideas.new.title" = "Ideas for today";
+"ideas.new.hint" = "Opens the amount. Nothing is logged until you confirm there.";
+"ideas.new.source" = "Values from your own foods or from the fixed GainPlate list with typical portions.";
+"ideas.new.sourceOwn" = "Values as saved in your own foods.";
+"ideas.new.paused" = "Ideas are paused.";
+"ideas.new.resume" = "Turn back on";
 "ideas.profile.toggle" = "Food ideas on “Today”";
 "ideas.profile.footer" = "At most two small ideas, first from your favourites and foods you eat often. Off means paused until you turn them back on here.";
 "rescue.title" = "The estimate did not work";
