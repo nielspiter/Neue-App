@@ -4764,6 +4764,29 @@
 "gp7.preview.empty" = "Noch keine Mahlzeiten und kein Gewicht eingetragen.";
 "gp7.area.meals" = "Mahlzeiten";
 "gp7.area.weights" = "Gewichtseinträge";
+// D264 (GP-0094): Export-Seite Stufe 2, was in der Datei steht
+"z2.export.title" = "Das steht in der Tabelle (CSV)";
+"z2.export.device" = "Die Datei wird auf diesem Gerät erstellt.";
+"z2.export.share" = "Sie verlässt das Gerät erst, wenn du sie teilst.";
+"z2.export.detailed.title" = "Ausführlich: eine Zeile je Mahlzeit und je Wiegung";
+"z2.export.quick.title" = "Schnell: eine Zeile je Tag mit Eintrag";
+"z2.export.full.title" = "Komplette Tabelle: eine Zeile je Tag mit Eintrag, erste Spalte Datum";
+"z2.export.n.kind" = "Art der Zeile (Mahlzeit oder Gewicht), Zeitpunkt, Name der Mahlzeit";
+"z2.export.n.date" = "Der Tag";
+"z2.export.n.kcal" = "Kalorien; von und bis stehen immer da, bei Schätzungen mit anderem Wert";
+"z2.export.n.origin" = "Wie der Eintrag entstanden ist";
+"z2.export.n.protein" = "Eiweiß in Gramm; von und bis immer da, bei Schätzungen mit anderem Wert";
+"z2.export.n.carbsFat" = "Kohlenhydrate und Fett in Gramm";
+"z2.export.n.kg.detailed" = "Gewicht, nur in den Zeilen der Wiegungen";
+"z2.export.n.kg.quick" = "Letztes Gewicht des Tages";
+"z2.export.n.meals" = "Anzahl der Mahlzeiten des Tages";
+"z2.export.n.full.food" = "Tagessummen und Anzahl der Mahlzeiten";
+"z2.export.n.full.weight" = "Gewicht des Tages und geglätteter Trend";
+"z2.export.n.full.expenditure" = "Geschätzter Verbrauch als Spanne von und bis";
+"z2.export.n.full.targets" = "Deine Tagesziele an diesem Tag";
+"z2.export.n.full.bodyFat" = "Körperfett in Prozent";
+"z2.export.n.full.measures" = "Eine Spalte je gemessener Stelle";
+"z2.export.n.full.nutrients" = "Eine Spalte je bekanntem Nährwert, dazu aus wie vielen Einträgen";
 /* D179/D180: Hilfe P8 und Grundlagen auf der neuen Oberfläche */
 "ns.help.protein.where" = "Profil › Meine Ziele";
 "ns.help.macros.where" = "Profil › Meine Ziele";

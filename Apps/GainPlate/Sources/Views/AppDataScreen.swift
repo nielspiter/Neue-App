@@ -291,6 +291,14 @@ struct SettingsDestination: View {
         case .units: SimpleSettingsPage(page: .units) { UnitsSettingsSection() }
         case .export:
             SimpleSettingsPage(page: .export) {
+                // D264 (GP-0094): nur Stufe 2: was in der Datei steht und dass sie auf dem Gerät erstellt wird.
+                if Z2ExportCard.isOn() {
+                    Section {
+                        Z2ExportCardView()
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+                    }
+                }
                 Section {
                     ExportOptions(meals: meals, weights: weights)
                 } footer: {
