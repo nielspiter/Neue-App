@@ -63,7 +63,7 @@ final class SettingsImpactTests: XCTestCase {
         let overrides = [Rules.key(unknown): Override(source: .plant, alcoholFree: true)]
         let profile = DietProfile(diets: [.halal], strictness: .normal)
         XCTAssertFalse(show([unknown], profile))
-        XCTAssertTrue(show([unknown], overrides: overrides, profile: profile))
+        XCTAssertTrue(show([unknown], overrides: overrides, profile))
     }
 
     func testBehindSwitchOnlyWhenOn() {
