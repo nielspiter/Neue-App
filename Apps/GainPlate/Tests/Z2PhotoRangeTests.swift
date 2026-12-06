@@ -41,6 +41,8 @@ final class Z2PhotoRangeTests: XCTestCase {
         XCTAssertTrue(line.contains("640"))
         XCTAssertFalse(line.contains("\n"))
         XCTAssertFalse(line.lowercased().contains("ca."), "kein zweites „ca.“ neben der großen Zahl")
+        XCTAssertFalse(line.lowercased().contains("approx"), "kein zweites „approx.“ neben der großen Zahl")
+        XCTAssertFalse(line.contains("~"))
         XCTAssertFalse(line.contains("z2.range"), "Text-Schlüssel muss übersetzt sein")
     }
 }
