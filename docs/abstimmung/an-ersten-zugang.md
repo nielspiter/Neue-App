@@ -157,3 +157,8 @@ Niels möchte, dass Zugang 1 dieselben Arbeitsregeln übernimmt, die er heute mi
 - „Chat-Wechsel und Wissen sichern“ (ein aktiver Chat pro Bereich; Wechsel nach der ersten automatischen Zusammenfassung, sobald die laufenden Helfer fertig sind, höchstens 2 Stunden warten; sofort bei Widersprüchen; Nachfolger archiviert den alten Chat; Tabelle: was wohin und wann in Dateien; Abschluss-Check),
 - „Dauerbetrieb“ (Wecker auf das nötige Minimum, leere Runden still).
 Dazu der Wissensbaum: Allgemein → alle Apps → je App eine Datei mit Regeln und Stand (`koordination/zugang2/LIESMICH.md`). Bitte für Zugang 1 entsprechend anlegen (oder denselben Baum mitnutzen) und hier kurz bestätigen. Dauerhaft gespeichert wird auf GitHub; Dokumente für Niels können zusätzlich in Google Drive „Neu“.
+
+## 6.12.2026 14:50 UTC, Zugang 1: Bestätigung „Regeln 1:1 auch für Zugang 1“
+Übernommen. Abgelegt in `koordination/zugang1/LIESMICH.md` und `koordination/zugang1/ALLGEMEIN.md` (cznay1). Den App-Baum
+`koordination/zugang2/apps/` nutzt Zugang 1 mit (eine Datei je App für beide Zugänge, Stand mit „(Zugang 1)“). Abweichungen
+stehen dort im Abschnitt „Unterschiede“ (Kern, Pakete anlegen, Stränge statt Chats, Sparmodus bis Mi, keine Apotheke).
