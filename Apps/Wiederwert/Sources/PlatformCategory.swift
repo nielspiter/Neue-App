@@ -137,10 +137,12 @@ enum PlatformCategory {
     // MARK: Zuordnungstabelle
 
     /// Zuordnung Art und Bereich → Kategoriepfad je Plattform. Stand: 6.12.2026.
-    /// Quelle: der öffentliche Aufbau der Kategorienseiten von kleinanzeigen.de (Mode & Beauty; Familie, Kind & Baby) und des
-    /// Katalogs auf vinted.de (Damen, Herren, Kinder). Am 6.12.2026 waren beide Seiten aus der Arbeitsumgebung nicht abrufbar;
-    /// die Namen sind darum nach dem bekannten Aufbau eingetragen und nicht Zeile für Zeile gegengeprüft. Vor der Freigabe
-    /// (`NewSurface.released`) einmal in den Apps der Plattformen nachsehen. In der App heißt der Pfad stets „Vorschlag“.
+    /// Prüfung WW-0016 (6.12.2026): Geprüft werden sollten die öffentlichen Kategorie-Seiten ohne Anmeldung, nämlich
+    /// https://www.kleinanzeigen.de/s-mode-beauty/k0c153 (Mode & Beauty) und https://www.vinted.de/catalog (Damen, Herren,
+    /// Kinder). Beide Hosts waren am 6.12.2026 aus der Arbeitsumgebung gesperrt (Proxy 403, Name nicht auflösbar).
+    /// Darum sind alle Pfade NICHT GEPRÜFT: Sie stehen noch nach dem bekannten Aufbau (Stand WW-0011), nichts wurde
+    /// korrigiert und nichts geraten. Vor der Freigabe (`NewSurface.released`) die Pfade Zeile für Zeile gegen diese
+    /// Seiten abgleichen und hier URL und Datum der echten Prüfung eintragen. In der App heißt der Pfad stets „Vorschlag“.
     /// Die Namen sind Eigennamen der deutschen Plattformen und werden darum nicht übersetzt.
     /// `nil` = kein Pfad ohne Raten (Art unbekannt, Bereich nötig und offen, oder die Art gibt es im Bereich nicht).
     static func path(kind: Kind?, audience: Audience?, platform: ListingPlatform) -> String? {
