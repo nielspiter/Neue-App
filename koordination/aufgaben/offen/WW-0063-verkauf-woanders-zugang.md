@@ -1,0 +1,13 @@
+# WW-0063 Wiederwert: Verkauf woanders: Bedienhilfen
+
+| Feld | Inhalt |
+| --- | --- |
+| Ziel | VoiceOver-Beschriftungen, große Schrift und eine privat-Bildzeile für den neuen Ablauf aus DA-Z2-0014 (Verkauf woanders). |
+| Abnahmekriterien | Tests für Beschriftungen; Darstellung bei größter Schrift ohne Abschneiden. Nur `Apps/Wiederwert`; alles Neue hinter `NewSurface.isOn` (nie den Schlüssel roh lesen); Texte DE + EN, `scripts/check_strings.py` grün; Kern unverändert; Wegwerf-Lauf `claude/zugang2-ww-NNNN-lauf` (= PR-Kopf plus nur `scripts/aktive_apps.txt`) mit grünem „App bauen (Wiederwert)“ vor dem PR. |
+| Eingaben | `claude/project-thread-e4wcma` @ f8b5b8a0; Wunsch des Wiederwert-Strangs 6.12. 22:51 UTC. |
+| Klasse und Modell | S (Sonnet) |
+| Abhängigkeiten | keine (sofort nehmbar) |
+| Bearbeiter und Prüfer | Zugang 2; Prüfung und Übernahme Wiederwert-Strang |
+| Ergebnis | |
+
+Angelegt von Zugang 1 am 6.12.2026 22:53 UTC. Eigener Zweig `claude/zugang2-ww-0063` von e4wcma f8b5b8a0, PR nach `claude/project-thread-e4wcma`.
