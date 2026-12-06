@@ -854,7 +854,7 @@
 "ns.help3.science.energy" = "GainPlate calculates your resting energy with the Mifflin-St Jeor equation from weight, height, age and sex. Multiplied by a factor for your activity from the questionnaire, this gives your maintenance. Depending on your goal, a surplus is added or a gap is taken away.";
 "ns.help3.science.energy.protected" = "GainPlate calculates your resting energy with the Mifflin-St Jeor equation from weight, height, age and sex, multiplied by a factor for your activity from the questionnaire.";
 "z2.science.macros.title" = "Protein, fat, carbs";
-"ns.help3.science.macros" = "GainPlate calculates protein per kilogram of body weight, 1.6 to 2.0 g depending on your training experience; with “Rather more” or “Rather less” for protein, 0.2 g more or less. Fat is a fixed share of calories: 28 %, or 25 % for mostly endurance. Carbs fill the rest.";
+"ns.help3.science.macros" = "GainPlate calculates protein per kilogram of body weight, 1.6 to 2.0 g depending on your workout experience; with “Rather more” or “Rather less” for protein, 0.2 g more or less. Fat is a fixed share of calories: 28 %, or 25 % for mostly endurance. Carbs fill the rest.";
 "ns.help3.science.macros.protected" = "Protein follows your body weight, fat is a fixed share of calories, and carbs fill the rest.";
 "z2.science.micros.title" = "Fibre, sugar, sodium";
 "ns.help3.science.micros" = "For fibre (30 g) and sodium (2,400 mg, which equals 6 g of salt) GainPlate shows a daily reference based on the DGE reference values. There is no reference for sugar in the app. If a value is missing in the food data, you see a dash instead of a zero.";
