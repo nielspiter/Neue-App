@@ -862,7 +862,9 @@ struct ItemResultView: View {
         let payload = newSurface ? previewPayload() : nil
         guard ListingPreview.opens(surfaceOn: newSurface, hasPayload: payload != nil), let payload else { handOver(); return }
         let price = listingPrice.map { Money.format($0, currency: current.price.normalized.currency) }
-        preview = ListingPreview(payload: payload, priceText: price)
+        let fee = ListingPreview.feeNote(decision: decision, platform: platform, selection: shipping,
+                                         currency: current.price.normalized.currency, showPrice: showPrice)
+        preview = ListingPreview(payload: payload, priceText: price, feeNote: fee)
     }
 
     /// Inhalt der Übergabe, wie `handOver()` ihn gleich bildet: gewählter Preis und Versand am Teil, sichere Angaben bestätigt.

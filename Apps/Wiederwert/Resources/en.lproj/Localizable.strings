@@ -689,6 +689,7 @@
 "preview.photo" = "Listing photo";
 "preview.noPrice" = "No price";
 "preview.hint" = "This is only a preview. Exactly this content is shared for %@.";
+"preview.fee" = "%1$@ (fees as of %2$@)";
 "preview.back" = "Go back and edit";
 "pcat.label" = "Category on %@";
 "pcat.hint" = "Suggestion based on the type of item. You can change it; the platform may name the category differently.";

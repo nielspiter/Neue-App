@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Paket WW-0006 (Bauplan WW-5): Vorschau „wie für Käufer“, nur hinter `NewSurface.isOn`.
 /// Das Modell wird allein aus `HandoverPayload` gebaut, also aus genau den Daten, die beim Teilen übergeben werden.
@@ -12,14 +13,17 @@ struct ListingPreview: Equatable {
     let gaps: [PlatformGap]
     /// Nur zur Anzeige hervorgehoben; der Preis selbst steht schon im Text des Payloads.
     let priceText: String?
+    /// WW-0015: kurzer Gebührenhinweis dieser Plattform, nur aus `PriceStep.keepLine` („Dir bleiben“); `nil` = keiner.
+    let feeNote: String?
 
-    init(payload: HandoverPayload, priceText: String? = nil) {
+    init(payload: HandoverPayload, priceText: String? = nil, feeNote: String? = nil) {
         platform = payload.platform
         title = payload.title
         text = payload.text
         photo = payload.photo
         gaps = payload.gaps
         self.priceText = priceText
+        self.feeNote = feeNote
     }
 
     /// Derselbe Text wie `HandoverPayload.shareText`.
@@ -34,4 +38,16 @@ struct ListingPreview: Equatable {
     /// Vorschau nur mit eingeschalteter neuer Oberfläche und nur, wenn es einen Inhalt zum Zeigen gibt.
     /// Sonst teilt der Knopf wie bisher direkt.
     static func opens(surfaceOn: Bool, hasPayload: Bool) -> Bool { surfaceOn && hasPayload }
+
+    /// WW-0015: Gebührenhinweis je Plattform. Keine eigene Rechnung: derselbe Wert wie „Dir bleiben“ (`PriceStep.keepLine`),
+    /// mit Stand der Gebühren. Ohne bestätigten Preis (Messlatte Nr. 37) steht nur der neutrale Satz, nie ein Betrag;
+    /// bei „ohne Preis“ oder ausgeblendetem Preis steht nichts (Nr. 38: keine Scheinzahl).
+    static func feeNote(decision: PriceDecision?, platform: ListingPlatform, selection: ShippingSelection,
+                        currency: String = "EUR", showPrice: Bool = true) -> String? {
+        guard showPrice else { return nil }
+        if let keep = PriceStep.keepLine(decision, platform: platform, selection: selection, currency: currency) {
+            return T("preview.fee", keep.text, Marketplaces.feesAsOf)
+        }
+        return PriceStep.isOpen(decision) ? T("check.proceeds.afterConfirm") : nil
+    }
 }

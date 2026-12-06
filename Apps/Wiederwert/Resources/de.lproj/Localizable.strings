@@ -689,6 +689,7 @@
 "preview.photo" = "Foto des Inserats";
 "preview.noPrice" = "Ohne Preis";
 "preview.hint" = "Das ist nur eine Vorschau. Geteilt wird genau dieser Inhalt für %@.";
+"preview.fee" = "%1$@ (Gebühren Stand %2$@)";
 "preview.back" = "Zurück und ändern";
 "pcat.label" = "Kategorie bei %@";
 "pcat.hint" = "Vorschlag aus der Art des Teils. Du kannst ihn ändern; bei der Plattform kann die Kategorie anders heißen.";

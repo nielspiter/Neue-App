@@ -40,6 +40,12 @@ struct ListingPreviewSheet: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .surfaceCard()
+                if NewSurface.isOn, let fee = preview.feeNote {
+                    Text(fee)
+                        .font(.footnote)
+                        .foregroundColor(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Text(T("preview.hint", preview.platform.name))
                     .font(.footnote)
                     .foregroundColor(style.secondaryText.color)
