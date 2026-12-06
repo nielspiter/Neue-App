@@ -1958,6 +1958,9 @@
 "help3.contact.footer" = "Öffnet dein Mail-Programm mit Betreff und App-Version. Sonst wird nichts mitgeschickt.";
 "help3.mail.wishSubject" = "GainPlate %@: Wunsch";
 "help3.mail.bugSubject" = "GainPlate %@: Fehler";
+"gp41.suggest" = "Funktion vorschlagen";
+"gp41.suggest.footer" = "Öffnet dein Mail-Programm mit Betreff und App-Version. Sonst wird nichts mitgeschickt.";
+"gp41.mail.subject" = "%1$@ %2$@: Funktionsvorschlag";
 "help3.tips.reset" = "Einführung erneut zeigen";
 "help3.tips.footer" = "Holt die einmaligen Hinweise zurück, die du weggetippt hast: Tagebuch, Vorplanen, Apple Health und die Frage nach Erinnerungen.";
 "help3.tips.done" = "Erledigt. Die Hinweise erscheinen wieder an ihrer Stelle.";
