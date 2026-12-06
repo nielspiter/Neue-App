@@ -175,6 +175,11 @@
 "weight.add" = "Gewicht eintragen";
 "weight.date" = "Datum";
 "weight.hint" = "Am besten morgens nach dem Aufstehen wiegen, einmal pro Woche reicht.";
+"z2.weight.saved" = "Gewicht eingetragen";
+"z2.weight.changed" = "Gewicht geändert";
+"z2.weight.field.a11y" = "Gewicht %1$@ %2$@";
+"z2.weight.less" = "0,1 %@ weniger";
+"z2.weight.more" = "0,1 %@ mehr";
 "weight.health" = "Aus Apple Health übernehmen";
 "weight.health.taken" = "Aus Apple Health übernommen, gemessen am %@. Bleibt nur in GainPlate auf diesem iPhone.";
 "weight.health.none" = "In Apple Health ist kein Gewicht zu finden, oder der Zugriff ist nicht erlaubt. Erlauben kannst du ihn in der Health-App unter Teilen, Apps, GainPlate.";
