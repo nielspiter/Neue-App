@@ -685,3 +685,8 @@
 "pick.confirm" = "Use “%@”";
 "pick.unconfirm" = "Not confirmed yet";
 "pick.change" = "Change or add";
+"preview.title" = "This is how your listing looks";
+"preview.photo" = "Listing photo";
+"preview.noPrice" = "No price";
+"preview.hint" = "This is only a preview. Exactly this content is shared for %@.";
+"preview.back" = "Go back and edit";

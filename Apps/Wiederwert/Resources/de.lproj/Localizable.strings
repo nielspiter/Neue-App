@@ -685,3 +685,8 @@
 "pick.confirm" = "„%@“ übernehmen";
 "pick.unconfirm" = "Noch nicht bestätigen";
 "pick.change" = "Ändern oder ergänzen";
+"preview.title" = "So sieht dein Inserat aus";
+"preview.photo" = "Foto des Inserats";
+"preview.noPrice" = "Ohne Preis";
+"preview.hint" = "Das ist nur eine Vorschau. Geteilt wird genau dieser Inhalt für %@.";
+"preview.back" = "Zurück und ändern";

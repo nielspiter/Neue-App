@@ -66,6 +66,9 @@ struct ItemResultView: View {
     @State private var askOnline = false
     /// WW-0007 (nur mit `NewSurface.isOn`): „Zurück zum Inserat“ von der Seite nach der Übergabe; das nächste Übergeben zeigt sie wieder.
     @State private var afterShareBack = false
+    /// WW-0006: Vorschau wie für Käufer vor dem Teilen (nur mit `NewSurface.isOn`).
+    @State private var preview: ListingPreview?
+    @State private var previewShare = false
     /// WW-0007: „Nächstes offenes Teil“ von der Seite nach der Übergabe.
     @State private var nextOpenItem: ClosetItem?
     @Environment(\.scenePhase) private var scenePhase
@@ -341,7 +344,7 @@ struct ItemResultView: View {
                     // W-13: Davor steht, was der gewählten Plattform im Inserat noch fehlt.
                     if !dynamicTypeSize.isAccessibilitySize { handoverNotes(compact: true) }
                     Button {
-                        handOver()
+                        handOverOrPreview()
                     } label: {
                         Label(PriceStep.handoverTitle(hasPrice: listingPrice != nil || listingKind == .giveaway, needsConfirm: !requiredConfirmed), systemImage: "square.and.arrow.up")
                             .lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
@@ -418,6 +421,15 @@ struct ItemResultView: View {
         .confirmationDialog(T("online.title"), isPresented: $askOnline, titleVisibility: .visible) {
             Button(T("online.yes")) { if let savedItem { markOnline(savedItem, context: context) } }
             Button(T("online.no"), role: .cancel) {}
+        }
+        .sheet(isPresented: Binding(get: { preview != nil }, set: { if !$0 { preview = nil } }), onDismiss: {
+            // Teilen erst nach dem Schließen des Blatts, sonst kollidieren die zwei Blätter.
+            if previewShare { previewShare = false; handOver() }
+        }) {
+            if let shown = preview {
+                ListingPreviewSheet(preview: shown, onShare: { previewShare = true; preview = nil }, onBack: { preview = nil })
+                    .presentationDetents([.large])
+            }
         }
         .sheet(isPresented: Binding(get: { shareItems != nil }, set: { if !$0 { shareItems = nil } })) {
             if let shareItems {
@@ -830,6 +842,25 @@ struct ItemResultView: View {
             savedItem.analysisData = try? JSONEncoder().encode(PriceStep.withSize(analysis, size: value))
             try? context.save()
         }
+    }
+
+    /// WW-0006: Mit neuer Oberfläche erst die Vorschau (gebaut aus `Selling.handoverPayload`, wie die Übergabe), sonst wie bisher direkt teilen.
+    private func handOverOrPreview() {
+        // Bei ausgeschaltetem Schalter nichts vorbereiten: das Verhalten bleibt wie bisher.
+        let payload = newSurface ? previewPayload() : nil
+        guard ListingPreview.opens(surfaceOn: newSurface, hasPayload: payload != nil), let payload else { handOver(); return }
+        let price = listingPrice.map { Money.format($0, currency: current.price.normalized.currency) }
+        preview = ListingPreview(payload: payload, priceText: price)
+    }
+
+    /// Inhalt der Übergabe, wie `handOver()` ihn gleich bildet: gewählter Preis und Versand am Teil, sichere Angaben bestätigt.
+    private func previewPayload() -> HandoverPayload? {
+        guard let savedItem else { return nil }
+        applyDecision()
+        applyShipping()
+        return Selling.handoverPayload(for: savedItem, platform: platform, showPrice: showPrice,
+                                       confirmed: Selling.bulkConfirm(current, alreadyConfirmed: confirmed),
+                                       edits: edits, editsOwner: savedItem.id, shipping: Selling.shipping)
     }
 
     /// Fester Knopf: zählt als Bestätigung aller sicheren Angaben (der Knopf und die Zeile darüber nennen sie) und öffnet das Teilen-Menü.
