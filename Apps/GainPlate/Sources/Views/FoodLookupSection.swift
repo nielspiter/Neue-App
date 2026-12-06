@@ -404,7 +404,7 @@ struct PortionSheet: View {
     private func chip(_ title: String, _ value: Double) -> some View {
         Button { grams = value } label: {
             // D145: mindestens 44 Punkte hoch antippbar.
-            Text(title).frame(minHeight: NewSurface.isOn ? 36 : nil)
+            Text(title).frame(minHeight: NewSurface.isOn ? QuickPickMetrics.minHeight : nil)
         }
             .buttonStyle(.bordered)
             .tint(grams == value ? (NewSurface.isOn ? SurfaceStyle.current.primaryText.color : theme.accent) : .secondary)
