@@ -44,7 +44,7 @@ struct Z2FoodDetailHeader: View {
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .frame(height: pageHeight)
-                HStack(spacing: 6) {
+                HStack(spacing: style.spacing.s) {
                     ForEach(0..<Z2FoodDetail.pageCount, id: \.self) { index in
                         Circle()
                             .fill(index == page ? style.primaryText.color : style.cardBorder.color)

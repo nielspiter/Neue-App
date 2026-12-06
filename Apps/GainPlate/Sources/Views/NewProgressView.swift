@@ -414,7 +414,7 @@ struct NewProgressView: View {
                 }
                 Z2XxlStack(spacing: style.spacing.m) {
                     ForEach([SurfaceMacro.protein, .carbs, .fat], id: \.self) { macro in
-                        HStack(spacing: 4) {
+                        HStack(spacing: style.spacing.xs) {
                             Circle().fill(style.accent(for: macro).color).frame(width: 8, height: 8)
                             Text(macroTitle(macro)).font(.caption).foregroundColor(style.secondaryText.color)
                         }
