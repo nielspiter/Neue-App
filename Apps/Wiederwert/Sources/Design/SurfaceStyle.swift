@@ -119,12 +119,14 @@ struct SurfaceStyle: Equatable {
         primaryText: SurfaceColor(light: 0x15131C, dark: 0xFFFFFF),
         secondaryText: SurfaceColor(light: 0x6B6B70, dark: 0xA1A1A6),
         secondaryTextOnTint: SurfaceColor(light: 0x5C5C61, dark: 0xB0B0B5),
+        // WW-0026 (Leitfaden Frage 17): höchstens drei Eckenradien, dieselben wie im Kern (`PremiumMetrics`: Karte 16,
+        // Taste 12, kleines Bild 8; vorher Taste 14 und Vorschaubild 10). Keine Schatten auf Listen: Karten mit feinem Rand.
         cardRadius: 16,
-        buttonRadius: 14,
+        buttonRadius: 12,
         buttonShape: .rounded,
-        cardStyle: SurfaceCardStyle(shadow: true, border: false),
+        cardStyle: SurfaceCardStyle(shadow: false, border: true),
         buttonHeight: 52,
-        thumbnailRadius: 10,
+        thumbnailRadius: 8,
         spacing: SurfaceSpacing(xs: 4, s: 8, m: 16, l: 24, xl: 32)
     )
 

@@ -53,6 +53,13 @@ enum ResultForm {
         [main] + Array(all.dropFirst().prefix(maxPhotos - 1))
     }
 
+    /// WW-0026 (Leitfaden Frage 5): Zeile „Im Stapel abgelegt“ mit „Rückgängig“ im Formular. Nur, wenn das Teil abgelegt,
+    /// aber noch nicht übergeben ist (z. B. nach „Zurück und ändern“ in der Vorschau) und keine Sicherung beim Verlassen
+    /// der App vorliegt (die hat ihre eigene Zeile). Nach der Übergabe zeigt die eigene Seite „Rückgängig“.
+    static func showsSavedNote(saved: Bool, handedOver: Bool, autoSaved: Bool) -> Bool {
+        saved && !handedOver && !autoSaved
+    }
+
     /// Beschriftung je Foto in der Leiste, in der Reihenfolge der Kamera: Teil, Etikett, Mängel.
     static func photoLabels(count: Int) -> [String] {
         Array([T("form.photo.item"), T("form.photo.label"), T("form.photo.flaw")].prefix(max(0, min(count, maxPhotos))))
