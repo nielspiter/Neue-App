@@ -4723,6 +4723,7 @@
 "z2.origin.package" = "Package";
 "z2.origin.own" = "Own values";
 "z2.origin.estimated" = "Estimated";
+"z2.origin.a11y" = "Source of the values: %@";
 
 /* GP-0025 (D200, Stufe 2): Tätigkeitswörter im Blatt „Eintragen“ und „Merken/Gemerkt“; gewählt, wenn `surfaceStage2` an ist (`Stage2Wording`). */
 "s2.np45.choice.photo" = "Take a photo";
@@ -4807,6 +4808,7 @@
 "s2.weekReview.days" = "Days with entries";
 "s2.weekReview.daysValue" = "%d of 7";
 "s2.weekReview.weight" = "Weight (trend)";
+"s2.weekReview.approxSpoken" = "about %@";
 "s2.weekReview.most" = "Something was logged on most days, so the numbers are more reliable.";
 "s2.weekReview.empty" = "Nothing is logged for last week yet, and that is fine. Once you log something, a calm look back will show up here.";
 "s2.weekReview.few" = "Some days have no entries yet, so the numbers are only a rough guide.";
