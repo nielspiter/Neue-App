@@ -50,6 +50,7 @@ Stand 6.12.2026. Quelle: Anweisungen von Niels im Chat von Zugang 2. Änderungen
 - **Abschluss-Check vor jedem Wechsel:** diese fünf Zeilen durchgehen; laufende Helfer und offene PRs im Stand nennen.
 
 ## Offen für Niels
+- GainPlate: Heißt der neue Wert je Mahlzeit „Gesundheitswert“ oder neutraler, z. B. „Ausgewogenheit“? (PR 267, gefragt 6.12.2026 23:10 UTC)
 - GainPlate: Support-Adresse fehlt (HelpCenter.supportEmail ist leer); ohne sie sind „Wunsch schicken“ und Kontakt-Zeilen unsichtbar (gemeldet 6.12.2026).
 - Ablage von Dokumenten (PDF usw.) in Google Drive „Neu“ (Vorschlag, nicht entschieden).
 

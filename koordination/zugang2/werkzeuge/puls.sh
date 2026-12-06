@@ -1,6 +1,6 @@
 #!/bin/bash
 # Puls z2: höchstens alle 5 Min
-S=/tmp/claude-0/s/583818703885/scratchpad; L=$S/.puls-last; now=$(date +%s)
+S=/tmp/claude-0/s/639542758142/scratchpad; L=$S/.puls-last; now=$(date +%s)
 [ -f $L ] && [ $((now-$(cat $L))) -lt 300 ] && { echo "Puls übersprungen (<5 Min)"; exit 0; }
 cd /home/user/Neue-App && git fetch -q origin claude/puls-z2:refs/remotes/origin/claude/puls-z2 || exit 1
 [ -d $S/puls ] || git worktree add -q --detach $S/puls origin/claude/puls-z2

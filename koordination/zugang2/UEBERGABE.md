@@ -1,3 +1,12 @@
+# Übergabe Apps · Alle Teil 2 → Teil 3 (6.12.2026, 23:15 UTC)
+
+1. Sofort: alten Chat „ALT · Apps · Alle · Teil 2“ (session_017o49zCHVafGeLyw13t11Vj) archivieren; eigenen Chat „Apps · Alle · Teil 3“ nennen, Schlagwort `apps`; Wecker 15 Min (send_later); stündlicher Auftrag :25 war in Teil 2 vom Klassifizierer abgelehnt (nicht erneut ohne Niels). Werkzeuge aus `werkzeuge/` (Pfade anpassen).
+2. Keine Helfer laufen. Alle Pakete von Teil 2 sind geprüft und eingetragen (Ergebnis-Zeilen in in-arbeit/).
+3. Offene PRs GainPlate (nach rszyxa, alle grün): 231, 239 (aus GP-0146 grün gemacht), 259 (GP-0147), 261 (GP-0148), 267 (DA-Z2-0016 Gesundheitswert, X bestanden). PR 222 (Abnehmen) nur mit Ja von Niels + X. rszyxa e0d42749 grün (1931 Tests).
+4. Offene PRs Wiederwert (nach e4wcma; App in CI pausiert, Prüfung über Wegwerf-Lauf-Zweige): 268 (Maße/Menge), 269 (Einkaufspreis/Zeitraum), 270 (Einstieg), 271 (Zuschneiden). 266 ist schon zusammengeführt → die vier berühren Models.swift/Localizable gemeinsam, beim Zusammenführen Konflikte erwartet; ggf. Paket „auf Basis bringen“ wie GP-0146.
+5. Nächste Schritte: (a) offen/GP-0153 (Gemerkt rückgängig) nehmen; (b) DA-Z2-0017 (Monatsziel) erst nach 269+270; (c) SellRaze-Lücken L8 CSV-Import und L11 willhaben als Pakete anlegen und bauen (Niels 6.12.: „alle Funktionen, nur-US raus“), L3 beschreiben statt Foto braucht Rezept resale.ts; dann GP-0149…0152, GP-0112.
+6. Offen für Niels: Wort „Gesundheitswert“ oder neutraler („Ausgewogenheit“); L1 Preisvergleich-Datenquelle; L2 Barcode braucht Kern; ob die 9 Server/Konto-Funktionen ausgeschlossen bleiben; Support-Adresse GainPlate; Ja zu Abnehmen (PR 222).
+
 # Übergabe Zugang 2 (Apps) – Teil 1 → Teil 2
 
 Stand 6.12.2026, 14:55 UTC. Geschrieben vom alten Chat „Apps · Alle · Zugang 2 Dauerbetrieb“ beim Wechsel nach der Regel „Chat-Wechsel und Wissen sichern“ (ALLGEMEIN.md).
