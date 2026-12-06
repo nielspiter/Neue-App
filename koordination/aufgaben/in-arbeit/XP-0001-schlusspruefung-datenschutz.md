@@ -7,7 +7,7 @@
 | Eingaben | PR https://github.com/nielspiter/Neue-App/pull/26 und https://github.com/nielspiter/Neue-App/pull/80; `Apps/GainPlate/APP.md` (Datenblatt), `Apps/GainPlate/docs/store-texte-pruefung.md` (Datenschutz-Befund) auf `rszyxa`. |
 | Klasse und Modell | X (Fable), auf Konto 2 (Kontingent frisch bis Sa 9:00 Wien) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2 (Helfer Fable, unabhängig von den Bauern), seit 6.12.2026 05:33 UTC |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 6.12.2026 05:24 UTC (Soll-Konzept: kritische Bereiche bekommen eine Schlussprüfung Klasse X). Kein Zweig, kein PR: Ergebnis direkt in dieser Datei auf `cznay1`, dann Datei nach `fertig/`. Zusammenführen von PR 26 und 80 macht Zugang 1 nach dem Urteil.
