@@ -4391,6 +4391,12 @@
 
 /* Neue Oberfläche: Veränderung im Zeitraum */
 "ns.range.change" = "%@ in diesem Zeitraum";
+/* GP-0037 (Stufe 2): Gewichtskurve als Wochenwert mit Band, Satz zur Richtung ohne Wertung und ohne Versprechen */
+"s2.weightCurve.legend" = "Linie: Durchschnitt der letzten 7 Tage. Helles Band: wie stark einzelne Tage schwanken.";
+"s2.weightCurve.dir.up" = "Dein Wochenwert geht zuletzt eher nach oben.";
+"s2.weightCurve.dir.down" = "Dein Wochenwert geht zuletzt eher nach unten.";
+"s2.weightCurve.dir.steady" = "Dein Wochenwert bleibt zuletzt etwa gleich.";
+"s2.weightCurve.dir.notEnough" = "Eine Richtung zeigt sich, wenn du über mehr als eine Woche gewogen hast.";
 /* Neue Oberfläche P4: Auswertung im Hintergrund */
 "ns.pending.running" = "Wird ausgewertet …";
 "ns.pending.running.d" = "Du kannst weitermachen. Das Ergebnis erscheint hier.";
