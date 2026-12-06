@@ -4600,6 +4600,14 @@
 "ns.language.d" = "Öffnet die iPhone-Einstellungen. Dort stellst du die Sprache für GainPlate um.";
 "gp99.language.spoken" = "Sprache, %@";
 "gp99.language.hint" = "Öffnet die Einstellungen von iOS für GainPlate, dort stellst du die Sprache um.";
+"gp111.units.hint" = "Gilt für alle Zahlen in der App. Gespeichert wird weiter metrisch, beim Wechsel gehen keine Werte verloren.";
+"gp111.units.export" = "Die Export-Datei bleibt immer in kg, cm und kcal, damit sie sich überall gleich öffnen lässt.";
+"gp111.unit.kg" = "Kilogramm";
+"gp111.unit.lb" = "Pfund";
+"gp111.unit.cm" = "Zentimeter";
+"gp111.unit.inch" = "Zoll";
+"gp111.unit.kcal" = "Kilokalorien";
+"gp111.unit.kJ" = "Kilojoule";
 "ns.appearance" = "Erscheinungsbild";
 "ns.appearance.d" = "Gilt nur für GainPlate. „System“ folgt deinem iPhone.";
 "ns.appearance.system" = "System";

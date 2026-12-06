@@ -287,6 +287,7 @@ struct NewProfileView: View {
                     rowCard(row)
                 }
                 if entry.group == .me && Z2LanguageRow.isShown() { languageCard }
+                if entry.group == .me && Z2Units.isOn() { Z2UnitsCardView() }
                 if entry.group == .help && NewProfileRingsLink.isShown() { ringsCard }
             }
         }

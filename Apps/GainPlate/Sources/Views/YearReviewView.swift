@@ -127,7 +127,10 @@ struct YearReviewView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func signedKg(_ value: Double) -> String { (value >= 0 ? "+" : "−") + abs(value).oneDecimal + " kg" }
+    private func signedKg(_ value: Double) -> String {
+        if Z2Units.isOn() { return (value >= 0 ? "+" : "−") + Units.massText(abs(value)) }
+        return (value >= 0 ? "+" : "−") + abs(value).oneDecimal + " kg"
+    }
 
     /// „ca. 2.650 kcal“: eine Zahl statt einer Spanne (Entscheidung Niels 2.12.2026), Mitte der Spanne auf 50 gerundet.
     private func kcalText(_ low: Double, _ high: Double, _ days: Int) -> String {
@@ -201,7 +204,7 @@ struct YearReviewView: View {
                     Text(T("gx.review.col.period")).frame(maxWidth: .infinity, alignment: .leading)
                     Text(T("gx.review.col.days")).frame(width: 56, alignment: .trailing)
                     Text(T("gx.review.col.kcal")).frame(width: 80, alignment: .trailing)
-                    Text(T("gx.review.col.kg")).frame(width: 56, alignment: .trailing)
+                    Text(Z2Units.isOn() ? Units.massSymbol : T("gx.review.col.kg")).frame(width: 56, alignment: .trailing)
                 }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
@@ -212,7 +215,7 @@ struct YearReviewView: View {
                         Text("\(g.loggedDays)/\(g.days)").frame(width: 56, alignment: .trailing)
                         Text(g.loggedDays > 0 ? "≈ " + g.avgKcal.insightStep(50).whole : InsightFormat.dash())
                             .frame(width: 80, alignment: .trailing)
-                        Text(g.trendKg.map { $0.oneDecimal } ?? InsightFormat.dash()).frame(width: 56, alignment: .trailing)
+                        Text(g.trendKg.map { Z2Units.isOn() ? Units.massNumber($0) : $0.oneDecimal } ?? InsightFormat.dash()).frame(width: 56, alignment: .trailing)
                     }
                     .font(.subheadline)
                     .monospacedDigit()

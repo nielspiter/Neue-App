@@ -528,12 +528,12 @@ struct NewTodayView: View {
         switch s.left {
         case .open(let value):
             VStack(alignment: .leading, spacing: 0) {
-                Text(value.whole)
+                Text(Z2Units.isOn() ? Z2Units.energyNumber(value) : value.whole)
                     .font(.system(size: 44, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .z2NumberLine(minScale: 0.6)
                     .foregroundColor(style.primaryText.color)
-                Text(T(NewSurfaceWording.leftKey(plan: planStore.plan, budget: s.isBudget)))
+                Text(bigLabel(T(NewSurfaceWording.leftKey(plan: planStore.plan, budget: s.isBudget))))
                     .font(.subheadline)
                     .foregroundColor(style.secondaryText.color)
             }
@@ -553,12 +553,12 @@ struct NewTodayView: View {
     /// Große Zahl „gegessen“ (Schätzungen gerundet wie überall).
     private func eatenBig(_ s: NewTodaySummary) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(kcalString(s.eaten.kcal, estimate: s.hasEstimates))
+            Text(bigKcalString(s.eaten.kcal, estimate: s.hasEstimates))
                 .font(.system(size: 44, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .z2NumberLine(minScale: 0.6)
                 .foregroundColor(style.primaryText.color)
-            Text(T("ns.kcal.eatenBig"))
+            Text(bigLabel(T("ns.kcal.eatenBig")))
                 .font(.subheadline)
                 .foregroundColor(style.secondaryText.color)
         }
@@ -578,6 +578,14 @@ struct NewTodayView: View {
     }
 
     /// Schätzungen gerundet wie auf der alten Tageskarte, feste Werte unverändert.
+    /// D281 (Stufe 2): große Zahl und Beschriftung folgen der gewählten Energie-Einheit; sonst wie bisher.
+    private func bigKcalString(_ value: Double, estimate: Bool) -> String {
+        guard Z2Units.isOn() else { return kcalString(value, estimate: estimate) }
+        return Z2Units.energyNumber(estimate ? ApproxDisplay.kcal(value) : value)
+    }
+
+    private func bigLabel(_ text: String) -> String { Z2Units.isOn() ? Z2Units.relabel(text) : text }
+
     private func kcalString(_ value: Double, estimate: Bool) -> String {
         let shown: Double = estimate ? ApproxDisplay.kcal(value) : value
         return shown.whole

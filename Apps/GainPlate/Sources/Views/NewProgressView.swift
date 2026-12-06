@@ -438,6 +438,9 @@ struct NewProgressView: View {
         .surfaceCard()
     }
 
+    /// D281 (Stufe 2): Diagrammwerte in der gewählten Energie-Einheit; sonst kcal wie bisher.
+    private func energyValue(_ kcal: Double) -> Double { Z2Units.isOn() ? Z2Units.chartEnergy(kcal) : kcal }
+
     private func dayLabel(_ date: Date) -> String {
         date.formatted(.dateTime.weekday(.abbreviated))
     }
@@ -447,18 +450,18 @@ struct NewProgressView: View {
             // Gestapelt nach Nährwert wie im Leitbild (D28): Eiweiß, Kohlenhydrate, Fett in kcal.
             ForEach(data.week) { day in
                 ForEach(stack(day), id: \.macro) { part in
-                    BarMark(x: .value("Tag", dayLabel(day.date)), y: .value("kcal", part.kcal))
+                    BarMark(x: .value("Tag", dayLabel(day.date)), y: .value("kcal", energyValue(part.kcal)))
                         .foregroundStyle(style.accent(for: part.macro).color.opacity(day.isToday ? 1 : 0.8))
                 }
             }
             ForEach(data.week) { day in
-                LineMark(x: .value("Tag", dayLabel(day.date)), y: .value("Ziel", day.target),
+                LineMark(x: .value("Tag", dayLabel(day.date)), y: .value("Ziel", energyValue(day.target)),
                          series: .value("Reihe", "ziel"))
                     .foregroundStyle(style.secondaryText.color)
                     .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
             }
         }
-        .chartYScale(domain: 0...(data.weekMax * 1.1))
+        .chartYScale(domain: 0...(energyValue(data.weekMax) * 1.1))
         .frame(height: NewTypeScaling.chartHeight(base: 160, size: typeSize))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("np12.week.title"))
