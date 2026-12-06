@@ -948,6 +948,8 @@ struct MealDetailView: View {
     @Query private var favorites: [FavoriteMeal]
     /// Anteil beim Öffnen: „Bisher: Hälfte vom servierten Teller“, damit eine Berichtigung ihren Bezug zeigt.
     @State private var shareAtOpen: Double = 0
+    /// D266 (Stufe 2): Blatt „Auf anderen Tag kopieren“.
+    @State private var showCopyToDay = false
 
     /// Schutzmatrix V3, Zeile „Eintrag“: im Schutzfall Name und Menge, keine Werte; zahlenarm „Werte auf Tippen“,
     /// also hier in der geöffneten Ansicht sichtbar.
@@ -1085,6 +1087,17 @@ struct MealDetailView: View {
             } footer: {
                 Text(T("meal.again.hint"))
             }
+            // D266: nur Stufe 2 und nur für echte Einträge; Rückgängig in der einen Leiste.
+            if Z2EntryCopy.isOffered(for: meal) {
+                Section {
+                    Button {
+                        showCopyToDay = true
+                    } label: {
+                        Label(T("z2.copy.action"), systemImage: "doc.on.doc")
+                            .frame(minHeight: 44, alignment: .leading)
+                    }
+                }
+            }
             Section {
                 Button(T("common.delete"), role: .destructive) {
                     // Erst schließen, dann löschen; „Rückgängig“ steht danach einige Sekunden unten (G-18).
@@ -1110,6 +1123,7 @@ struct MealDetailView: View {
         }
         .surfaceFormBackground()
         }
+        .sheet(isPresented: $showCopyToDay) { Z2CopyToDaySheet(meal: meal) }
         .navigationTitle(meal.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
