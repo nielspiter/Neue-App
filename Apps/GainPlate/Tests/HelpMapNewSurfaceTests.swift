@@ -46,4 +46,34 @@ final class HelpMapNewSurfaceTests: XCTestCase {
             XCTAssertFalse(HelpCenter.search(topic.word, plan: nil).isEmpty, topic.word)
         }
     }
+
+    // D179: Die P8-Artikel nennen auf der neuen Oberfläche keine Wege der alten (Plan ›, Tagebuch, App und Daten, Mein Ziel/Essen).
+    func testP8ArticlesAvoidOldWays() {
+        XCTAssertTrue(NewSurface.isOn)
+        let old: [String] = ["Plan ›", T("tab.diary"), "App und Daten", "Mein Ziel", "Mein Essen",
+                             "Plan › App", "App and data", "My goal", "My food"]
+        for article in P8Help.articles {
+            let line: String = article.whereToFind
+            XCTAssertFalse(line.isEmpty, article.rawValue)
+            XCTAssertFalse(line.hasPrefix("ns."), "Text fehlt: \(article.rawValue)")
+            for word in old { XCTAssertFalse(line.contains(word), "\(article.rawValue): \(line)") }
+            for word in old where word != T("tab.diary") {
+                XCTAssertFalse(article.body.contains(word), "\(article.rawValue) Text: \(word)")
+            }
+        }
+        XCTAssertFalse(HelpCenter.Article.missedDays.body.contains("im Tagebuch"))
+    }
+
+    // D180: Abkürzungen nennen die echten drei Schnellaktionen; Grundlagen verweisen auf Profil statt Plan.
+    func testShortcutsAndBasicsOnNewSurface() {
+        let body: String = HelpCenter.Article.shortcuts.body
+        for key in ["qa.scan", "qa.log", "qa.weight"] {
+            XCTAssertTrue(body.contains(T(key)), key)
+        }
+        XCTAssertFalse(HelpCenter.Article.shortcuts.whereToFind.contains("Plan ›"))
+        let calm: String = BasicsLesson.calm.body(plan: nil)
+        XCTAssertFalse(calm.hasPrefix("ns."))
+        XCTAssertFalse(calm.contains("unter Plan"))
+        XCTAssertTrue(calm.contains(T("np13.row.help")))
+    }
 }

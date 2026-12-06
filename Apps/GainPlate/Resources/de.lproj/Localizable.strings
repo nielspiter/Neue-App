@@ -4594,3 +4594,24 @@
 
 // D178
 "ns.help3.protection.body" = "Hast du im Fragebogen eine Essstörung in der Vorgeschichte angegeben oder ist dein Gewicht sehr niedrig, wird GainPlate ruhiger: keine Restzahlen, keine Serien, keine Essens-Ideen und keine Vorschläge, mehr zu essen. Hilfe-Adressen findest du im Profil unter „Hilfe“. GainPlate ersetzt keine ärztliche Begleitung.";
+
+/* D179/D180: Hilfe P8 und Grundlagen auf der neuen Oberfläche */
+"ns.help.protein.where" = "Profil › Meine Ziele";
+"ns.help.macros.where" = "Profil › Meine Ziele";
+"ns.help.weighing.where" = "Fortschritt: Gewicht eintragen; Erinnerung unter Profil › Erinnerungen";
+"ns.help.goalGain.where" = "Profil › Meine Ziele";
+"ns.help.goalMaintain.where" = "Profil › Meine Ziele";
+"ns.help.goalLose.where" = "Profil › Meine Ziele";
+"ns.help.loseSafety.where" = "Profil › Meine Ziele";
+"ns.help.appetite.where" = "Mahlzeiten trägst du auf „Heute“ ein";
+"ns.help.training.where" = "Gibt es auf der neuen Oberfläche nicht; Training trägst du über den Plus-Knopf auf „Heute“ ein";
+"ns.help.programStyles.where" = "Gibt es auf der neuen Oberfläche nicht";
+"ns.help.weekBudget.where" = "Gibt es auf der neuen Oberfläche nicht";
+"ns.help.weekPlan.where" = "Gibt es auf der neuen Oberfläche nicht";
+"ns.help.barcode.where" = "„Heute“: Plus-Knopf › Strichcode";
+"ns.help.health.where" = "Profil › Apple Health";
+"ns.help.reminders.where" = "Profil › Erinnerungen";
+"ns.help.backup.where" = "Profil › Export und Sicherung";
+"ns.help.missedDays.where" = "„Heute“: Tag in der Wochenleiste wählen und nachtragen";
+"ns.help.missedDays.body" = "Das passiert jedem. Ein Tag ohne Eintrag zählt im Wochen-Abgleich nicht als 0, er fehlt einfach. Du kannst Mahlzeiten auf „Heute“ nachtragen, auch grob mit „ca.“. Wirkt ein Tag mit wenigen Einträgen unvollständig, fragt „Heute“ einmal ruhig nach. Mit „Nein, nicht alles“ zählt der Tag im Wochen-Abgleich nicht mit, und dein Ziel bleibt, wie es ist, solange zu wenige brauchbare Tage da sind. Es geht um den Schnitt über Wochen, nicht um einen perfekten Tag.";
+"ns.p8.basics.calm.body" = "Für dich treten Zahlen in den Hintergrund: keine Restzahlen, keine Serien, kein Druck. Regelmäßig zu essen und gut begleitet zu sein ist wichtiger als jede Zahl. Hilfe-Adressen findest du jederzeit im Profil unter „Hilfe“. Die App ersetzt keine ärztliche oder therapeutische Begleitung.";
