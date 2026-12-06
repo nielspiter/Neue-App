@@ -1426,7 +1426,7 @@
 "ideas.showAgain" = "Show anyway";
 "ideas.new.title" = "Ideas for today";
 "ideas.new.hint" = "Opens the amount. Nothing is logged until you confirm there.";
-"gp149.idea.a11y" = "%1$@, plus %2$@ kilocalories, plus %3$@ grams of protein";
+"gp149.idea.a11y" = "%1$@, plus %2$@ calories, plus %3$@ grams of protein";
 "gp149.idea.own.a11y" = "%@, an idea from your own foods";
 "ideas.new.source" = "Values from your own foods or from the fixed GainPlate list with typical portions.";
 "ideas.new.sourceOwn" = "Values as saved in your own foods.";
