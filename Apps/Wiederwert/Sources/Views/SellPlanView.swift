@@ -31,13 +31,13 @@ struct SellPlanView: View {
         ZStack {
             if let analysis = item.analysis {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: PlanSurface.sectionSpacing(on: NewSurface.isOn)) {
                         header(analysis)
                         RoadmapView(steps: steps(analysis))
                         stageContent(analysis)
                     }
                     .padding(.horizontal, 16)
-                    .padding(.bottom, 24)
+                    .padding(.bottom, PlanSurface.bottomPadding(on: NewSurface.isOn))
                 }
             } else {
                 EmptyStateView(systemImage: "questionmark.circle", title: T("plan.broken.title"), message: T("plan.broken.body"))
@@ -211,9 +211,9 @@ struct SellPlanView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.vertical, 12).padding(.horizontal, 16)
                         .frame(minHeight: PremiumMetrics.tapTarget)
-                        .background(Color.secondary.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .background(Color.secondary.opacity(0.1), in: RoundedRectangle(cornerRadius: PlanSurface.rowRadius(on: NewSurface.isOn), style: .continuous))
                         .overlay {
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            RoundedRectangle(cornerRadius: PlanSurface.rowRadius(on: NewSurface.isOn), style: .continuous)
                                 .strokeBorder(isSelected ? theme.accent : Color.clear, lineWidth: 2)
                         }
                     }
@@ -225,7 +225,7 @@ struct SellPlanView: View {
                 Text(T("plan.where.origin")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
                 SectionHeader(T("plan.howFast"))
-                Card(padding: 16) {
+                PlanCard(padding: 16) {
                     VStack(alignment: .leading, spacing: 12) {
                         // Nur die drei Wörter; die Zahl dazu steht einmal darunter, mit „etwa“.
                         Picker(T("plan.howFast"), selection: Binding(get: { item.strategy }, set: { item.strategy = $0 })) {
@@ -257,7 +257,7 @@ struct SellPlanView: View {
 
     /// Verweis zurück zum Teil im Stapel: Der Fahrplan wird nur von dort geöffnet, „zurück“ führt also genau dorthin.
     private func referenceCard(_ text: String, action: String) -> some View {
-        Card(padding: 16) {
+        PlanCard(padding: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(text).font(theme.font(.body))
                     .fixedSize(horizontal: false, vertical: true)
@@ -266,7 +266,7 @@ struct SellPlanView: View {
                 } label: {
                     Label(action, systemImage: "arrow.uturn.backward")
                 }
-                .buttonStyle(.secondary)
+                .planSecondaryButton()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -311,7 +311,7 @@ struct SellPlanView: View {
         // Nur ein Betrag, der wirklich unter dem eigenen Preis liegt, darf als „senke auf etwa …“ erscheinen.
         let lower = Selling.priceDropTarget(askingPrice: item.askingPrice, floor: estimate.low)
         return VStack(alignment: .leading, spacing: 12) {
-            Card(padding: 16) {
+            PlanCard(padding: 16) {
                 VStack(alignment: .leading, spacing: 8) {
                     Label(T("plan.waiting.days", days), systemImage: "clock")
                         .font(theme.font(.body, weight: .semibold))
@@ -354,7 +354,7 @@ struct SellPlanView: View {
             } label: {
                 Label(T("plan.s3.action"), systemImage: "banknote")
             }
-            .buttonStyle(.primary)
+            .planPrimaryButton()
             // Dieses Teil wartet jetzt auf einen Käufer: gleich weiter zum nächsten offenen Teil oder zur Kamera.
             NextUpCard(current: item)
         }
@@ -367,7 +367,7 @@ struct SellPlanView: View {
         let upper = max(1, (item.askingPrice - 1).rounded(.down))
         let start = min(max(suggestion.rounded(), 1), upper)
         let message = Selling.priceDropMessage(title: Selling.safeTitle(of: item), price: dropPrice, currency: currency)
-        return Card(padding: 16) {
+        return PlanCard(padding: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text(label).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
@@ -452,7 +452,7 @@ struct SellPlanView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 Button(T("sold.confirm")) { markSold() }
-                    .buttonStyle(.primary)
+                    .planPrimaryButton()
                     .disabled(parsedSoldPrice == nil)
             }
             .padding(24)
@@ -489,7 +489,7 @@ struct SellPlanView: View {
 
     private var shippingStep: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Card(padding: 16) {
+            PlanCard(padding: 16) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(T("ship.title")).font(theme.font(.body, weight: .semibold))
                     ForEach([T("ship.t1"), T("ship.t2"), T("ship.t3"), T("ship.t4")], id: \.self) { tip in
@@ -512,12 +512,12 @@ struct SellPlanView: View {
             } label: {
                 Label(T("plan.s4.action"), systemImage: "shippingbox.fill")
             }
-            .buttonStyle(.primary)
+            .planPrimaryButton()
         }
     }
 
     private func doneCard(_ analysis: ResaleAnalysis) -> some View {
-        Card(padding: 16) {
+        PlanCard(padding: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 Label(T("done.title"), systemImage: "checkmark.seal.fill")
                     .font(theme.font(.body, weight: .semibold))

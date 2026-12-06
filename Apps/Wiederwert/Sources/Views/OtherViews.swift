@@ -13,6 +13,7 @@ struct EarningsView: View {
     }
 
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \ClosetItem.createdAt) private var items: [ClosetItem]
     @AppStorage(Achievements.goalKey) private var goalStored: Double = 0
@@ -29,8 +30,8 @@ struct EarningsView: View {
         NavigationStack {
             ScrollViewReader { reader in
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Card(padding: 16) {
+                VStack(alignment: .leading, spacing: PlanSurface.sectionSpacing(on: NewSurface.isOn)) {
+                    PlanCard(padding: 16) {
                         HStack(spacing: 16) {
                             ZStack {
                                 ProgressRing(progress: summary.earned / goal, lineWidth: 12)
@@ -58,14 +59,20 @@ struct EarningsView: View {
                         }
                     }
                     let week = NewSurface.isOn ? digestCache.current.week : Selling.week(items)
-                    Card(padding: 16) {
+                    PlanCard(padding: 16) {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(T("week.title")).font(theme.font(.body, weight: .semibold))
-                            HStack(spacing: 0) {
+                            let stats = Group {
                                 weekStat("\(week.added)", T("week.added"))
                                 weekStat("\(week.listed)", T("week.listed"))
                                 weekStat("\(week.sold)", T("week.sold"))
                                 weekStat(Money.format(week.earned), T("week.earned"))
+                            }
+                            // Nahe Fassung, größte Schrift: untereinander, damit nichts abgeschnitten wird.
+                            if PlanSurface.stacksFigures(on: NewSurface.isOn, size: dynamicTypeSize) {
+                                VStack(alignment: .leading, spacing: 8) { stats }
+                            } else {
+                                HStack(spacing: 0) { stats }
                             }
                         }
                     }
@@ -74,7 +81,7 @@ struct EarningsView: View {
                         : items.filter { $0.soldPrice > 0 }.sorted { ($0.soldAt ?? .distantPast) > ($1.soldAt ?? .distantPast) }.prefix(5)
                     if !recent.isEmpty {
                         SectionHeader(T("recent.title"))
-                        Card(padding: 12) {
+                        PlanCard(padding: 12) {
                             VStack(spacing: 8) {
                                 ForEach(Array(recent)) { item in
                                     HStack(spacing: 12) {
@@ -120,7 +127,7 @@ struct EarningsView: View {
                     // Eine einzelne Säule sagt nichts: erst ab zwei Monaten mit Verkäufen zeigen (Design-Prüfung Punkt 18).
                     if months.filter({ $0.sold > 0 }).count >= 2 {
                         let top = max(months.map(\.earned).max() ?? 1, 1)
-                        Card(padding: 16) {
+                        PlanCard(padding: 16) {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(T("months.title")).font(theme.font(.body, weight: .semibold))
                                 HStack(alignment: .bottom, spacing: 8) {
@@ -150,25 +157,30 @@ struct EarningsView: View {
                     }
                     // Leitfaden 12: Ohne Verkauf gibt es nichts zu zählen; keine Kacheln mit „0 €“.
                     if summary.soldCount > 0 {
-                    HStack(spacing: 8) {
+                    let tiles = Group {
                         StatTile(value: "\(summary.soldCount)", label: T("earn.sold"), systemImage: "checkmark.circle.fill")
                         StatTile(value: Money.format(summary.averageSale), label: T("earn.average"), systemImage: "divide.circle.fill")
                         StatTile(value: (NewSurface.isOn ? digestCache.current.openSumText : Selling.sumText(items.filter { !$0.stage.isSold }.compactMap { Selling.stackPrice(of: $0) })) ?? Money.format(0), label: T("earn.open"), systemImage: "hanger")
                     }
+                    if PlanSurface.stacksFigures(on: NewSurface.isOn, size: dynamicTypeSize) {
+                        VStack(spacing: 8) { tiles }
+                    } else {
+                        HStack(spacing: 8) { tiles }
+                    }
                     }
                     if summary.openCount == 0 {
-                        Card(padding: 16) {
+                        PlanCard(padding: 16) {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(T("earn.more.title")).font(theme.font(.body, weight: .semibold))
                                 Text(T("earn.more.body")).font(theme.font(.body)).foregroundStyle(Color.quietText)
                                 Button(action: onScan) { Label(T("scan.button"), systemImage: "tag.fill") }
-                                    .buttonStyle(.secondary)
+                                    .planSecondaryButton()
                             }
                         }
                     }
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 24)
+                .padding(.bottom, PlanSurface.bottomPadding(on: NewSurface.isOn))
             }
             .screenBackground()
             .navigationTitle(T("tab.earnings"))

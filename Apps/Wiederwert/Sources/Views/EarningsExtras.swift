@@ -9,7 +9,7 @@ struct AccuracyCard: View {
 
     var body: some View {
         let text = Selling.accuracyText(accuracy)
-        Card(padding: 16) {
+        PlanCard(padding: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(T("accuracy.title")).font(theme.font(.body, weight: .semibold))
                 Text(text.headline)
@@ -35,7 +35,7 @@ struct EarningsCurveCard: View {
     let points: [EarningPoint]
 
     var body: some View {
-        Card(padding: 16) {
+        PlanCard(padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(T("curve.title")).font(theme.font(.body, weight: .semibold))
