@@ -22,6 +22,8 @@ enum P8Help {
     ]
 
     static func isVisible(_ article: HelpCenter.Article, plan: GainPlan?, loseOffered: Bool = LoseRules.offered) -> Bool {
+        // GP-0093: Artikel der Stufe 2 nur in Stufe 2 und nur, wo es die Funktion gibt.
+        guard Z2Help.isVisible(article, plan: plan) else { return false }
         let protected: Bool = Protection(plan: plan).isActive
         if loseArticles.contains(article) {
             let losing: Bool = plan?.isLosing ?? false
@@ -54,7 +56,7 @@ enum P8Help {
         case .backup: return "lock.doc"
         case .missedDays: return "calendar.badge.exclamationmark"
         case .eatingOut: return "menucard"
-        default: return "questionmark.circle"
+        default: return Z2Help.symbol(article)
         }
     }
 
@@ -81,7 +83,7 @@ enum P8Help {
         case .backup: return T("p8.help.backup.title")
         case .missedDays: return T("p8.help.missedDays.title")
         case .eatingOut: return T("p8.help.eatingOut.title")
-        default: return ""
+        default: return Z2Help.title(article)
         }
     }
 
@@ -115,7 +117,7 @@ enum P8Help {
             // D143: auf der neuen Oberfläche erklärt ein Satz die Wochenleiste auf „Heute“.
             return NewSurface.isOn ? T("ns.help.missedDays.body") + " " + T("ns.help.missedDays.extra") : T("p8.help.missedDays.body")
         case .eatingOut: return T("p8.help.eatingOut.body")
-        default: return ""
+        default: return Z2Help.body(article)
         }
     }
 
@@ -143,7 +145,7 @@ enum P8Help {
         case .backup: return NewSurface.isOn ? T(Stage2Wording.key("ns.help.backup.where")) : T("p8.help.backup.where")
         case .missedDays: return NewSurface.isOn ? T("ns.help.missedDays.where") : T("p8.help.missedDays.where")
         case .eatingOut: return T("p8.help.eatingOut.where")
-        default: return ""
+        default: return Z2Help.whereToFind(article)
         }
     }
 }
