@@ -291,6 +291,25 @@ final class ZutatenklarTests: XCTestCase {
         }
     }
 
+    /// ZK-0008: Kein Text der App verwendet Stufenwörter des Leitbilds (Halal/Haram/Mushbooh) oder urteilt über
+    /// Gesundheit, Giftigkeit oder Nährwert. Geprüft werden DE und EN aus Localizable.strings, nur ganze Wörter
+    /// (Wortgrenzen, ohne Groß- und Kleinschreibung).
+    /// Liste: mushbooh; toxisch, toxic; giftig, poisonous; gesund, healthy; ungesund, unhealthy; nährwert, nutri-score.
+    /// Wortgrenzen heißen: „gesund“ trifft nicht „Gesundheit“ oder „ungesund“, und kein Zutatenname wird getroffen.
+    func testNoVerdictOrHealthWordInTexts() throws {
+        let words = ["mushbooh", "toxisch", "toxic", "giftig", "poisonous", "gesund", "healthy", "ungesund", "unhealthy", "nährwert", "nutri-score"]
+        let pattern = try NSRegularExpression(pattern: #"(?<!\p{L})(\#(words.joined(separator: "|")))(?!\p{L})"#, options: [.caseInsensitive])
+        for lang in ["de", "en"] {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: lang))
+            let plist = try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil)
+            let table = try XCTUnwrap(plist as? [String: String])
+            for (key, value) in table {
+                let range = NSRange(value.startIndex..., in: value)
+                XCTAssertNil(pattern.firstMatch(in: value, range: range), "\(lang) \(key): \(value)")
+            }
+        }
+    }
+
     /// Rückfrage ohne Foto: übertragen wird nur die Zutat, nie Profil oder Einstufung.
     func testFollowUpSummaryCarriesNoProfileOrVerdict() throws {
         let label = try demo()
