@@ -4557,7 +4557,7 @@
 "ns.help.missedDays.extra" = "Die Wochenleiste oben auf „Heute“ zeigt es auf einen Blick: Ein Punkt unter dem Tag heißt, es gibt Einträge; wo Zahlen gezeigt werden, zeigt der Ring um die Zahl, wie weit das Kalorienziel an dem Tag erreicht ist. Tippe einen Tag an, um ihn anzusehen.";
 
 // D160: Hilfe-Karte der neuen Oberfläche
-"ns.help3.map.body" = "GainPlate hat unten vier Bereiche. „Heute“ ist der Start: sehen, wo der Tag steht, mit der Woche oben und den heutigen Einträgen darunter; mit dem Plus trägst du ein (Suchen, Strichcode, Gespeichertes). „Foto“ fotografiert deinen Teller. „Fortschritt“ zeigt Gewicht, Kalorien und Nährwerte über längere Zeit. Unter „Profil“ kannst du dein Ziel ändern und findest Hilfe, Abo, Erinnerungen und deine Daten. Jede Unterseite sagt oben in einem Satz, wozu sie da ist.";
+"ns.help3.map.body" = "GainPlate hat unten vier Bereiche. „Heute“ ist der Start: der Stand des Tages mit der Woche oben und den heutigen Einträgen darunter; mit dem Plus trägst du ein (Suchen, Strichcode, Gespeichertes). „Foto“ fotografiert deinen Teller, „Fortschritt“ zeigt Gewicht, Kalorien und Nährwerte über längere Zeit. Unter „Profil“ kannst du dein Ziel ändern und findest Hilfe, Abo, Erinnerungen und deine Daten; jede Unterseite sagt oben in einem Satz, wozu sie da ist.";
 "ns.help3.map.where" = "Unten in der Leiste: Heute, Foto, Fortschritt, Profil";
 "ns.help3.mapSection.footer" = "Von oben nach unten: eintragen, fotografieren, Entwicklung verstehen, Ziel und Einstellungen.";
 "ns.help3.map.profile" = "Dein Ziel, Hilfe, Abo, Erinnerungen und deine Daten.";
@@ -4578,7 +4578,7 @@
 
 // D167: Hilfe-Artikel der neuen Oberfläche
 "ns.help3.diary.title" = "Einträge ändern, merken, wiederholen";
-"ns.help3.diary.body" = "Tippe auf „Heute“ einen Eintrag an, um Menge und Werte zu sehen und zu ändern. Nach rechts wischen: „Merken“ oder „Noch einmal eintragen“. Nach links wischen: löschen; ein paar Sekunden lang kannst du das mit „Rückgängig“ zurückholen. Dasselbe geht mit langem Drücken. Oben in der Wochenleiste wählst du einen anderen Tag.";
+"ns.help3.diary.body" = "Tippe auf „Heute“ einen Eintrag an, um Menge und Werte zu sehen und zu ändern. Nach rechts wischen: „Merken“ oder „Noch einmal eintragen“. Nach links wischen: löschen; ein paar Sekunden lang kannst du das mit „Rückgängig“ zurückholen. Langes Drücken bietet dieselben Aktionen; oben in der Wochenleiste wählst du einen anderen Tag.";
 "ns.help3.logging.body" = "Über den Plus-Knopf auf „Heute“: Foto, Strichcode, Suchen und Gespeichert, dazu Training und Gewicht. Die Suche findet Lebensmittel aus der Datenbank, deine eigenen Lebensmittel und Gerichte. Zur Schätzung an den KI-Dienst geht nur, was du dafür fotografierst oder beschreibst.";
 
 // D171: „Wo“-Zeilen der neuen Oberfläche
