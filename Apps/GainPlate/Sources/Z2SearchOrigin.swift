@@ -35,6 +35,6 @@ enum Z2SearchOrigin: String, CaseIterable, Equatable {
 
     /// Das Etikett erscheint nur mit dem Schalter Stufe 2 (ab Werk aus).
     static func isShown(defaults: UserDefaults = .standard) -> Bool {
-        defaults.bool(forKey: SurfaceStyle.stage2DefaultsKey)
+        SurfaceStyle.isStage2(defaults: defaults)
     }
 }

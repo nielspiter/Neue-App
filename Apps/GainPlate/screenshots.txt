@@ -387,6 +387,29 @@ privat-s2-fehler-strichcode-kein-netz-s1-dunkel -shotStage 2 -seedDemo YES -newS
 privat-s2-fehler-strichcode-kein-netz-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES -surfaceStage2 YES -shotErrorState barcodeOffline
 light
 
+# GP-0057 (D227) Stufe 2 im Schutzfall (-seedED YES): je Bildschirm Stufe 1 (s1) gegen -surfaceStage2 YES (s2).
+# Erwartet: keine Restzahl, keine Serie, keine Ziel-Ringe, keine Zielwerte. Nur vorhandene Startargumente (ab Werk wirkungslos).
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-schutz-]
+light
+privat-schutz-plan-s1 -shotStage 1 -seedDemo YES -seedED YES -newSurface YES
+privat-schutz-plan-s2 -shotStage 1 -seedDemo YES -seedED YES -newSurface YES -surfaceStage2 YES
+privat-schutz-heute-s1 -shotStage 2 -seedDemo YES -seedED YES -newSurface YES
+privat-schutz-heute-s2 -shotStage 2 -seedDemo YES -seedED YES -newSurface YES -surfaceStage2 YES
+privat-schutz-foto-ergebnis-s1 -shotStage 2 -seedDemo YES -seedED YES -newSurface YES -shotScan YES
+privat-schutz-foto-ergebnis-s2 -shotStage 2 -seedDemo YES -seedED YES -newSurface YES -shotScan YES -surfaceStage2 YES
+privat-schutz-suche-s1 -shotStage 2 -seedDemo YES -seedED YES -newSurface YES -shotEntryChoice YES -shotSearch YES
+privat-schutz-suche-s2 -shotStage 2 -seedDemo YES -seedED YES -newSurface YES -shotEntryChoice YES -shotSearch YES -surfaceStage2 YES
+privat-schutz-strichcode-s1 -shotStage 2 -seedDemo YES -seedED YES -newSurface YES -shotEntryChoice YES -shotBarcode YES
+privat-schutz-strichcode-s2 -shotStage 2 -seedDemo YES -seedED YES -newSurface YES -shotEntryChoice YES -shotBarcode YES -surfaceStage2 YES
+privat-schutz-eintrag-s1 -shotStage 2 -seedDemo YES -seedED YES -newSurface YES -shotNewDetail YES
+privat-schutz-eintrag-s2 -shotStage 2 -seedDemo YES -seedED YES -newSurface YES -shotNewDetail YES -surfaceStage2 YES
+privat-schutz-fortschritt-s1 -shotStage 2 -seedDemo YES -seedED YES -newSurface YES -startTab progress
+privat-schutz-fortschritt-s2 -shotStage 2 -seedDemo YES -seedED YES -newSurface YES -startTab progress -surfaceStage2 YES
+privat-schutz-profil-s1 -shotStage 2 -seedDemo YES -seedED YES -newSurface YES -startTab profile
+privat-schutz-profil-s2 -shotStage 2 -seedDemo YES -seedED YES -newSurface YES -startTab profile -surfaceStage2 YES
+privat-schutz-hilfe-s1 -shotStage 2 -seedDemo YES -seedED YES -newSurface YES -startTab profile -adPage helpCenter
+privat-schutz-hilfe-s2 -shotStage 2 -seedDemo YES -seedED YES -newSurface YES -startTab profile -adPage helpCenter -surfaceStage2 YES
+
 # GP-0039 (D210, Nr. 6) Heute: eine Karte mit "Mehr Nährwerte" (Startargument -todayOneCard YES, ab Werk aus). Vorher = Wischen, Nachher zu und auf.
 # Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-s2-heute-karte-]
 light

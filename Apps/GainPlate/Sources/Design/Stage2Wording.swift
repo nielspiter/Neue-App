@@ -17,7 +17,7 @@ enum Stage2Wording {
     }()
 
     /// Ist Stufe 2 an? (Ab Werk aus.)
-    static var isOn: Bool { UserDefaults.standard.bool(forKey: SurfaceStyle.stage2DefaultsKey) }
+    static var isOn: Bool { SurfaceStyle.isStage2() }
 
     /// Schlüssel für diese Fassung: mit Stufe 2 die `s2.`-Fassung (falls es sie gibt), sonst unverändert.
     static func key(_ base: String, on: Bool = Stage2Wording.isOn) -> String {

@@ -94,4 +94,15 @@ final class SurfaceStyleTests: XCTestCase {
         XCTAssertEqual(Set(SurfaceMacro.allCases.map { s2.accent(for: $0).light }).count, 3)
         XCTAssertEqual(s2.spacing, s1.spacing)
     }
+
+    /// Befund B (6.12.2026): ohne gespeicherte Wahl gilt der Ab-Werk-Wert, gespeichertes „aus“ gewinnt.
+    func testIsStage2UsesFallbackOnlyWithoutStoredChoice() {
+        let defaults = UserDefaults(suiteName: "IsStage2Test")!
+        defaults.removePersistentDomain(forName: "IsStage2Test")
+        XCTAssertTrue(SurfaceStyle.isStage2(defaults: defaults, fallback: true))
+        XCTAssertFalse(SurfaceStyle.isStage2(defaults: defaults, fallback: false))
+        defaults.set(false, forKey: SurfaceStyle.stage2DefaultsKey)
+        XCTAssertFalse(SurfaceStyle.isStage2(defaults: defaults, fallback: true))
+        defaults.removePersistentDomain(forName: "IsStage2Test")
+    }
 }

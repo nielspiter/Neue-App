@@ -319,7 +319,7 @@ Gleiche Regeln wie D205 ff.: nur neue Oberfläche, Stufe-1-Weg bleibt, Bildpaar 
 - [x] D219 Inventar Nr. 46 Weitere Nährwerte: drei kleine Ringe (Ballaststoffe, Zucker, Natrium) statt reiner Zahlen; im Schutzfall ohne Zielwerte | Z2 | Paket GP-0049 (Z2) | übernommen 6.12.
 - [x] D220 Stufe-2-Nr. 16 Tagesübersicht (Antippen des Kalorienbereichs): je Nährwert „erreicht“/„noch offen“ mit Haken, ohne Punktzahl | Z2 | Paket GP-0050 (Z2) | übernommen 6.12.
 - [x] D221 Stufe-2-Nr. 5 „Teller“ statt Ring als Bildpaar-Vorschlag hinter Startargument (ab Werk aus); Bau nur, wenn Blindurteil klar besser | Z2 | Paket GP-0051 (Z2) | übernommen 6.12.
-- [ ] D222 Abgleich neu zählen (Methode wie abgleich-calai-6-12.md) nach D215–D221, Ergebnis als abgleich-calai-7-12.md in /mnt/project-files/gainplate/neuaufbau/ (Z2 schreibt es als docs/abgleich-z2.md, Z1 legt es ab) | Z2 | Paket GP-0052 (Z2)
+- [x] D222 Abgleich neu zählen (Methode wie abgleich-calai-6-12.md) nach D215–D221, Ergebnis als abgleich-calai-7-12.md in /mnt/project-files/gainplate/neuaufbau/ (Z2 schreibt es als docs/abgleich-z2.md, Z1 legt es ab) | Z2 | Paket GP-0052 (Z2) | erledigt 6.12. (abgleich-calai-6-12b.md; Befund B behoben)
 
 ## Nachschub Z2 (6.12. 08:45 UTC, Z1): Stufe 2 gegen Randfälle absichern
 - [ ] D223 Große Schrift: Bildpaare s1/s2 der 7 Hauptbildschirme mit Schriftgröße „AX3“ (privat); abgeschnittene oder überlappende Stellen in Stufe 2 beheben | Z2

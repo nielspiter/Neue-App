@@ -53,7 +53,7 @@ final class UndoBar {
 
     /// Stufe 2 und neue Oberfläche an: dann gilt diese Leiste.
     static func isActive(defaults: UserDefaults = .standard) -> Bool {
-        NewSurface.isOn(defaults: defaults) && defaults.bool(forKey: SurfaceStyle.stage2DefaultsKey)
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults)
     }
 
     /// Hilfe-Text D142: Stufe 2 nennt die eine Leiste mit 8 Sekunden, Stufe 1 bleibt beim alten Satz (5 Sekunden).

@@ -186,8 +186,13 @@ struct SurfaceStyle: Equatable {
     static var current: SurfaceStyle { current(defaults: .standard) }
 
     static func current(defaults: UserDefaults, fallback: Bool = SurfaceStyle.stage2Default) -> SurfaceStyle {
-        let on = defaults.object(forKey: stage2DefaultsKey) == nil ? fallback : defaults.bool(forKey: stage2DefaultsKey)
-        return on ? stage2 : stage1
+        isStage2(defaults: defaults, fallback: fallback) ? stage2 : stage1
+    }
+
+    /// Ist Stufe 2 aktiv? Ohne gespeicherte Wahl gilt der Ab-Werk-Wert (TestFlight an). Alle Stufe-2-Stellen fragen hier,
+    /// nie den Schlüssel roh ab (Befund B, abgleich-z2.md 6.12.2026: sechs Stellen waren ab Werk aus).
+    static func isStage2(defaults: UserDefaults = .standard, fallback: Bool = SurfaceStyle.stage2Default) -> Bool {
+        defaults.object(forKey: stage2DefaultsKey) == nil ? fallback : defaults.bool(forKey: stage2DefaultsKey)
     }
 }
 
