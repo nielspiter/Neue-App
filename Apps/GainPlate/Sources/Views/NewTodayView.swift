@@ -95,6 +95,11 @@ struct NewTodayView: View {
                     }
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
+                // GP-0056: nur Bildschirmfotos (`-shotErrorState offline|photo`): Fehlerkarte ohne echte Auswertung.
+                if let sample = Z2ErrorStates.shotPhotoError() {
+                    pendingRow(image: Z2ErrorStates.sampleImage(), card: .failed, error: sample, onOpen: {}, onRetry: {}, onRemove: {})
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
                 if let pendingMeals {
                     ForEach(pendingMeals.scans) { pending in
                         pendingCard(pending, store: pendingMeals)
@@ -324,9 +329,20 @@ struct NewTodayView: View {
     // MARK: Hintergrund-Auswertung (P4)
 
     private func pendingCard(_ pending: PendingScan<MealAnalysis>, store: PendingMeals) -> some View {
-        let card: PendingCard = PendingCard.make(pending.state)
+        var error: AnalysisError?
+        if case .failed(let reason) = pending.state { error = reason }
+        return pendingRow(image: pending.images.first, card: PendingCard.make(pending.state), error: error,
+                          onOpen: { onOpenPending?(pending) }, onRetry: { store.retry(pending.id) },
+                          onRemove: { store.remove(pending.id) })
+    }
+
+    private func pendingRow(image: UIImage?, card: PendingCard, error: AnalysisError?,
+                            onOpen: @escaping () -> Void, onRetry: @escaping () -> Void,
+                            onRemove: @escaping () -> Void) -> some View {
+        // GP-0056 (D226): bei einem Fehler in Stufe 2 eigener Text mit klarem nächsten Schritt (`Z2ErrorStates`).
+        let kind: Z2ErrorKind? = (card == .failed && Z2ErrorStates.isOn()) ? Z2ErrorStates.kind(for: error ?? .server(retryable: true)) : nil
         return HStack(alignment: .top, spacing: style.spacing.s) {
-            if let image = pending.images.first {
+            if let image {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
@@ -337,7 +353,7 @@ struct NewTodayView: View {
             VStack(alignment: .leading, spacing: style.spacing.xs) {
                 HStack(spacing: style.spacing.xs) {
                     if card == .running { ProgressView().controlSize(.small) }
-                    Text(T(card.titleKey))
+                    Text(T(kind.map { Z2ErrorStates.titleKey($0) } ?? card.titleKey))
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(style.primaryText.color)
                 }
@@ -347,7 +363,7 @@ struct NewTodayView: View {
                         .font(.footnote)
                         .foregroundColor(style.secondaryText.color)
                 case .ready:
-                    Button(T("ns.pending.open")) { onOpenPending?(pending) }
+                    Button(T("ns.pending.open"), action: onOpen)
                         .buttonStyle(SurfaceSecondaryButtonStyle())
                 case .rejected(let tip):
                     Text(tip)
@@ -355,14 +371,25 @@ struct NewTodayView: View {
                         .foregroundColor(style.secondaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
                 case .failed:
-                    Button(T("ns.pending.retry")) { store.retry(pending.id) }
-                        .buttonStyle(SurfaceSecondaryButtonStyle())
+                    if let kind {
+                        Text(T(Z2ErrorStates.bodyKey(kind)))
+                            .font(.footnote)
+                            .foregroundColor(style.secondaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                        ForEach(Z2ErrorStates.photoSteps(kind), id: \.self) { step in
+                            Button(T(Z2ErrorStates.buttonKey(step))) {
+                                if step == .retry { onRetry() } else { onAdd?() }
+                            }
+                            .buttonStyle(SurfaceSecondaryButtonStyle())
+                        }
+                    } else {
+                        Button(T("ns.pending.retry"), action: onRetry)
+                            .buttonStyle(SurfaceSecondaryButtonStyle())
+                    }
                 }
             }
             Spacer(minLength: 0)
-            Button {
-                store.remove(pending.id)
-            } label: {
+            Button(action: onRemove) {
                 Image(systemName: "xmark")
                     .font(.footnote.weight(.semibold))
                     .foregroundColor(style.secondaryText.color)
@@ -374,7 +401,7 @@ struct NewTodayView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .surfaceCard()
         .contentShape(Rectangle())
-        .onTapGesture { if card == .ready { onOpenPending?(pending) } }
+        .onTapGesture { if card == .ready { onOpen() } }
     }
 
     // MARK: Kalorien-Karte

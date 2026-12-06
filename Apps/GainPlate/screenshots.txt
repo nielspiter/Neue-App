@@ -369,6 +369,29 @@ privat-s2-profil-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab 
 privat-s2-profil-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES
 light
 
+# GP-0056 (D226) Fehlerzustände in Stufe 2: kein Netz, Foto-Auswertung fehlgeschlagen, Strichcode unbekannt. Vorher = Stufe 1, nachher = Stufe 2.
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-s2-fehler-]
+# Startargument -shotErrorState offline|photo|barcode|barcodeOffline gibt es nur für Bildschirmfotos (mit -shotStage), ab Werk wirkungslos.
+light
+privat-s2-fehler-kein-netz-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState offline
+privat-s2-fehler-kein-netz-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotErrorState offline
+privat-s2-fehler-auswertung-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState photo
+privat-s2-fehler-auswertung-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotErrorState photo
+privat-s2-fehler-strichcode-unbekannt-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES -shotErrorState barcode
+privat-s2-fehler-strichcode-unbekannt-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES -surfaceStage2 YES -shotErrorState barcode
+privat-s2-fehler-strichcode-kein-netz-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES -shotErrorState barcodeOffline
+privat-s2-fehler-strichcode-kein-netz-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES -surfaceStage2 YES -shotErrorState barcodeOffline
+dark
+privat-s2-fehler-kein-netz-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState offline
+privat-s2-fehler-kein-netz-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotErrorState offline
+privat-s2-fehler-auswertung-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState photo
+privat-s2-fehler-auswertung-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotErrorState photo
+privat-s2-fehler-strichcode-unbekannt-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES -shotErrorState barcode
+privat-s2-fehler-strichcode-unbekannt-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES -surfaceStage2 YES -shotErrorState barcode
+privat-s2-fehler-strichcode-kein-netz-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES -shotErrorState barcodeOffline
+privat-s2-fehler-strichcode-kein-netz-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES -surfaceStage2 YES -shotErrorState barcodeOffline
+light
+
 # GP-0057 (D227) Stufe 2 im Schutzfall (-seedED YES): je Bildschirm Stufe 1 (s1) gegen -surfaceStage2 YES (s2).
 # Erwartet: keine Restzahl, keine Serie, keine Ziel-Ringe, keine Zielwerte. Nur vorhandene Startargumente (ab Werk wirkungslos).
 # Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-schutz-]
