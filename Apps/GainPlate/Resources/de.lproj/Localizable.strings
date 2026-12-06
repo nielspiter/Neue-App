@@ -1301,6 +1301,15 @@
 "log.lib.favorites.empty" = "Noch keine Favoriten.";
 "nutr.title" = "Nährwerte für %@";
 "nutr.micro" = "Vitamine und Mineralstoffe";
+"gp131.more.title" = "Weitere Nährwerte";
+"gp131.more.a11y" = "Zeigt alle Nährwerte für die gewählte Menge.";
+"gp131.portion.title" = "Anzahl Portionen";
+"gp131.portion.serving" = "1 Portion = %@ %@";
+"gp131.portion.mode.fraction" = "Bruch";
+"gp131.portion.mode.decimal" = "Dezimal";
+"gp131.portion.whole" = "Ganze Portionen: %d";
+"gp131.portion.field" = "Portionen";
+"gp131.portion.fraction.a11y" = "%@ Portionen";
 "nutr.source" = "Alle Werte, die Open Food Facts für dieses Produkt hat (ODbL), auf die Menge umgerechnet. Was dort fehlt, zeigen wir nicht und schätzen es nicht.";
 "nutr.sourceNone" = "Open Food Facts hat für dieses Produkt nur diese Werte (ODbL). Weitere Nährwerte schätzen wir nicht.";
 "nutr.sourceLabel" = "Vom Etikett gelesen, auf dem iPhone. Bitte kurz mit der Packung vergleichen.";
@@ -4493,6 +4502,11 @@
 "ns.search.recent" = "Zuletzt";
 "ns.search.describe" = "Mit Worten beschreiben";
 "ns.search.describe.d" = "Die Werte werden aus deinem Text geschätzt.";
+"gp131.suggest.title" = "Vorschläge";
+"gp131.suggest.detail" = "%@ · %d kcal";
+"gp131.suggest.a11y" = "Öffnet die Menge, eingetragen wird erst dort.";
+"gp131.keyboard.manual" = "Selbst anlegen";
+"gp131.keyboard.voice" = "Einsprechen";
 "ns.search.emptyIdle" = "Hier erscheinen Gespeichertes und Zuletzt-Gegessenes. Such oben etwas.";
 "ns.search.tooShort" = "Gib mindestens zwei Buchstaben ein.";
 "ns.search.loading" = "Suche läuft …";

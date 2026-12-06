@@ -1301,6 +1301,15 @@
 "log.lib.favorites.empty" = "No favorites yet.";
 "nutr.title" = "Nutrients for %@";
 "nutr.micro" = "Vitamins and minerals";
+"gp131.more.title" = "More nutrients";
+"gp131.more.a11y" = "Shows all nutrients for the chosen amount.";
+"gp131.portion.title" = "Number of servings";
+"gp131.portion.serving" = "1 serving = %@ %@";
+"gp131.portion.mode.fraction" = "Fraction";
+"gp131.portion.mode.decimal" = "Decimal";
+"gp131.portion.whole" = "Whole servings: %d";
+"gp131.portion.field" = "Servings";
+"gp131.portion.fraction.a11y" = "%@ servings";
 "nutr.source" = "All values Open Food Facts has for this product (ODbL), converted to the amount. Anything missing there is not shown and not estimated.";
 "nutr.sourceNone" = "Open Food Facts only has these values for this product (ODbL). We do not estimate other nutrients.";
 "nutr.sourceLabel" = "Read from the label on the iPhone. Please compare with the package.";
@@ -4493,6 +4502,11 @@
 "ns.search.recent" = "Recent";
 "ns.search.describe" = "Describe with words";
 "ns.search.describe.d" = "The values are estimated from your text.";
+"gp131.suggest.title" = "Suggestions";
+"gp131.suggest.detail" = "%@ · %d kcal";
+"gp131.suggest.a11y" = "Opens the amount; nothing is logged until you confirm there.";
+"gp131.keyboard.manual" = "Create your own";
+"gp131.keyboard.voice" = "Speak";
 "ns.search.emptyIdle" = "Your saved and recently eaten foods appear here. Search above to get started.";
 "ns.search.tooShort" = "Type at least two letters.";
 "ns.search.loading" = "Searching …";
