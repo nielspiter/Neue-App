@@ -314,6 +314,7 @@ struct GPNutrientBar: View {
         let clamped: Double = min(max(fraction, 0), 1)
         return ProgressView(value: clamped)
             .tint(nutrient.color)
+            .z2FillAnimation(value: clamped)
             .accessibilityHidden(true)
     }
 }

@@ -539,6 +539,7 @@ struct NewTodayView: View {
                 .trim(from: 0, to: CGFloat(progress))
                 .stroke(style.kcalAccent.color, style: StrokeStyle(lineWidth: 10, lineCap: .round))
                 .rotationEffect(.degrees(-90))
+                .z2FillAnimation(value: progress)
         }
         .frame(width: 84, height: 84)
         .accessibilityHidden(true)
@@ -602,6 +603,7 @@ struct NewTodayView: View {
                         .trim(from: 0, to: CGFloat(share))
                         .stroke(style.accent(for: macro).color, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                         .rotationEffect(.degrees(-90))
+                        .z2FillAnimation(value: share)
                 }
                 .frame(width: 28, height: 28)
                 .accessibilityHidden(true)
