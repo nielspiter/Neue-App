@@ -122,4 +122,153 @@ final class DataSheetTests: XCTestCase {
         XCTAssertFalse(query.contains("€"))
         XCTAssertNil(query.range(of: #"\d+[,.]\d{2}"#, options: .regularExpression), "keine Preise im Suchbegriff")
     }
+
+    // MARK: WW-0031: Jedes gesendete Feld hat seine Zeile im Datenblatt (APP.md), und umgekehrt
+
+    /// Welche Datenblatt-Zeile ein gesendetes Feld abdeckt: Merkmal aus der Spalte „Angabe“ der Tabelle in APP.md.
+    /// Schickt der Code ein Feld, das hier fehlt, scheitert der Test: dann zuerst das Datenblatt ergänzen.
+    private static let rowForField: [String: String] = [
+        "body.app": "App-Kennung",
+        "body.locale": "Sprache und Land",
+        "body.region": "Sprache und Land",
+        "body.images": "Fotos (",
+        "body.services": "`services`",
+        "context.description": "Optionaler Text des Nutzers",
+        "context.user_correction": "`user_correction`",
+        "context.user_question": "`user_question`",
+        "context.preferred_markets": "`preferred_markets`",
+        "context.goal": "`goal`",
+        "context.mode": "`mode`",
+        "header.X-App-Secret": "App-Schlüssel",
+        "header.X-Device-Id": "`X-Device-Id`"
+    ]
+
+    /// Im Datenblatt geführt, von Wiederwert aber nie gesendet: Der Kern kann eine Rückfrage schicken (`ScanResult.ask`),
+    /// Wiederwert bietet sie nicht an (siehe `testNoOtherSendPathInSources`). Gemeldet in WW-0031, nicht still gestrichen.
+    private static let declaredButNotSent: Set<String> = ["context.user_question"]
+
+    /// Die Tabelle aus dem Abschnitt „## Datenblatt“ in APP.md, je Zeile die Spalten Angabe, Wann, An wen, Wofür.
+    private func dataSheetRows() throws -> [[String]] {
+        // …/Apps/Wiederwert/Tests/DataSheetTests.swift -> …/Apps/Wiederwert/APP.md
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("APP.md")
+        let text = try String(contentsOf: url, encoding: .utf8)
+        let start = try XCTUnwrap(text.range(of: "## Datenblatt"), "Abschnitt Datenblatt fehlt in \(url.path)")
+        let rest = text[start.upperBound...]
+        let section = rest.range(of: "\n## ").map { rest[..<$0.lowerBound] } ?? rest
+        return section.split(separator: "\n").map(String.init)
+            .filter { $0.hasPrefix("| ") && !$0.hasPrefix("| Angabe") && !$0.hasPrefix("| ---") }
+            .map { row in
+                row.split(separator: "|", omittingEmptySubsequences: false).dropFirst().dropLast()
+                    .map { $0.trimmingCharacters(in: .whitespaces) }
+            }
+    }
+
+    /// Absender wie in der App (`CoreServices`): Kennung und KI-Dienst aus `AppRecipe.config`, mit Zustimmungs-Prüfung.
+    /// Den Zusammenhang baut das Rezept; dazu legt der Kern (`ScanFlowView.analysisContext`) Text und Korrektur, die
+    /// Korrektur mit den echten Feldnamen des Korrektur-Blatts (`ItemResultView.correctionFields`).
+    func testEverySentFieldHasItsDataSheetRow() async throws {
+        let rows = try dataSheetRows()
+        XCTAssertGreaterThan(rows.count, 5, "Datenblatt-Tabelle nicht gefunden")
+        let service = AppRecipe.config.aiService
+        XCTAssertEqual(service, .openAI, "Das Datenblatt nennt OpenAI als KI-Dienst")
+        let hadConsent = AIConsent.isGiven(for: service)
+        AIConsent.give(for: service)
+        defer { if !hadConsent { AIConsent.withdraw() } }
+
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [Recorder.self]
+        let client = AnalysisClient(appID: AppRecipe.config.id,
+                                    proxy: ProxyConfig(baseURL: URL(string: "https://vermittler.example")!, sharedSecret: "test-secret"),
+                                    consentService: service,
+                                    session: URLSession(configuration: config))
+
+        let answers = OnboardingAnswers(values: ["markets": "vinted", "goal": "patient", "age": "30", "name": "Test"])
+        var item = AppRecipe.scanConfig(answers: answers).context()
+        item["description"] = "Jacke, einmal getragen \(UUID().uuidString)"
+        item["user_correction"] = "\(T("check.kind")): Jacke; \(T("correct.size")): M; Futter fehlt"
+        var offer = AppRecipe.scanConfig(answers: answers, checkingOffer: true).context()
+        offer["description"] = "Angebot \(UUID().uuidString)"
+
+        let general: Set<String> = ["Accept", "Accept-Language", "Accept-Encoding", "User-Agent", "Content-Length"]
+        var covered: Set<String> = []
+        var modes: Set<String> = []
+        for (photos, context) in [(3, item), (1, offer)] {
+            Recorder.requests = []
+            _ = try? await client.analyze(ResaleAnalysis.self, imagesJPEG: (0..<photos).map { _ in photo() }, context: context)
+            XCTAssertEqual(Recorder.requests.count, 1, "genau eine Anfrage je Auswertung")
+            let recorded = try XCTUnwrap(Recorder.requests.first, "keine Anfrage abgefangen (Zustimmung?)")
+            let json = try XCTUnwrap(try JSONSerialization.jsonObject(with: recorded.body) as? [String: Any])
+            XCTAssertEqual(json["app"] as? String, AppRecipe.appID)
+            XCTAssertEqual(json["services"] as? [String], [service.id], "nur der Dienst aus der Zustimmung")
+            XCTAssertEqual((json["images"] as? [String])?.count, photos)
+            let sentContext = try XCTUnwrap(json["context"] as? [String: String])
+            XCTAssertEqual(sentContext, context, "Zusammenhang geht unverändert raus, nichts kommt dazu")
+            if let mode = sentContext["mode"] { modes.insert(mode) }
+            let headers = (recorded.request.allHTTPHeaderFields ?? [:]).filter { !general.contains($0.key) }
+            XCTAssertEqual(headers["Content-Type"], "application/json", "technische Angabe, keine Daten")
+
+            var fields = Set(json.keys.filter { $0 != "context" }.map { "body.\($0)" })
+            fields.formUnion(sentContext.keys.map { "context.\($0)" })
+            fields.formUnion(headers.keys.filter { $0 != "Content-Type" }.map { "header.\($0)" })
+            for field in fields.sorted() {
+                guard let marker = Self.rowForField[field] else {
+                    XCTFail("\(field) wird gesendet, steht aber nicht im Datenblatt")
+                    continue
+                }
+                let row = rows.first { $0.first?.contains(marker) == true }
+                XCTAssertNotNil(row, "Datenblatt-Zeile für \(field) („\(marker)“) fehlt in APP.md")
+                if let row {
+                    XCTAssertTrue(row.count >= 3 && row[2].contains("Vermittler"), "\(field): Zeile nennt den Vermittler nicht als Empfänger")
+                }
+            }
+            covered.formUnion(fields)
+        }
+        XCTAssertEqual(modes, ["check_offer"])
+
+        // Umgekehrt: Jedes Feld, das das Datenblatt dem Vermittler zuschreibt, wird auch gesendet (bis auf die gemeldete Lücke).
+        XCTAssertEqual(Set(Self.rowForField.keys).subtracting(covered), Self.declaredButNotSent)
+        XCTAssertTrue(covered.isDisjoint(with: Self.declaredButNotSent))
+        let regex = try NSRegularExpression(pattern: "`([a-z_]+)`")
+        for row in rows where row.count >= 3 && row[2].contains("Vermittler") {
+            let cell = row[0]
+            for match in regex.matches(in: cell, range: NSRange(cell.startIndex..., in: cell)) {
+                guard let range = Range(match.range(at: 1), in: cell) else { continue }
+                let name = String(cell[range])
+                let known = Self.rowForField.keys.contains { $0.hasSuffix(".\(name)") } || modes.contains(name)
+                XCTAssertTrue(known, "Datenblatt nennt `\(name)`, der Test kennt kein solches gesendetes Feld")
+            }
+        }
+    }
+
+    /// Kein Weg ins Netz an dieser Prüfung vorbei: In den Quellen von Wiederwert schickt nichts selbst eine Anfrage, und
+    /// es gibt keine Rückfrage (`ask`, Feld `user_question`). Neu bewertet wird nur aus dem Korrektur-Blatt. Preisart,
+    /// Kategorie-Wahl und Größen-Rückfrage der nahen Fassung bleiben damit auf dem iPhone.
+    func testNoOtherSendPathInSources() throws {
+        let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources")
+        let walker = try XCTUnwrap(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
+        let forbidden = ["URLSession", "URLRequest", ".analyze(", "analyzeDetailed(", "followUp(", ".ask(", "dataTask(", ".upload("]
+        var checked = 0
+        var found: [String] = []
+        var corrections: [String] = []
+        var reanalyze: [String] = []
+        for case let url as URL in walker where url.pathExtension == "swift" {
+            checked += 1
+            let lines = try String(contentsOf: url, encoding: .utf8).components(separatedBy: "\n")
+            for (index, line) in lines.enumerated() where !line.trimmingCharacters(in: .whitespaces).hasPrefix("//") {
+                let place = "\(url.lastPathComponent):\(index + 1)"
+                if forbidden.contains(where: { line.contains($0) }) { found.append(place) }
+                if line.contains("onCorrect(") {
+                    let before = lines[max(0, index - 2)...index].joined(separator: "\n")
+                    corrections.append(before.contains("CorrectionSheet(") ? "CorrectionSheet" : place)
+                }
+                if line.contains(".reanalyze") { reanalyze.append(line.trimmingCharacters(in: .whitespaces)) }
+            }
+        }
+        XCTAssertGreaterThan(checked, 20, "Zu wenige Quelldateien gefunden; Pfad stimmt nicht? \(sources.path)")
+        XCTAssertEqual(found, [], "eigener Netzweg oder Rückfrage in den Quellen: zuerst das Datenblatt prüfen")
+        XCTAssertEqual(corrections, ["CorrectionSheet"], "Neu bewerten nur aus dem Korrektur-Blatt")
+        XCTAssertEqual(reanalyze, ["onCorrect: scan.reanalyze,"])
+    }
 }
