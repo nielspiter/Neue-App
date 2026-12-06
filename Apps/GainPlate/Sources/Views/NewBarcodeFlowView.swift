@@ -337,7 +337,10 @@ struct NewBarcodeFlowView: View {
                             .foregroundColor(style.secondaryText.color)
                     }
                     macroTiles(shown)
-                    if isStage2 { compareColumns(source, shown: shown) }
+                    // GP-0057 (D227): im Schutzfall ohne die zusätzlichen Spalten „Je 100 g“ und „Deine Menge“.
+                    if NewBarcodeLogic.showsCompareColumns(stage2: isStage2, gate: GateState.current(plan: planStore.plan)) {
+                        compareColumns(source, shown: shown)
+                    }
                     Text(sourceNote(source))
                         .font(.footnote)
                         .foregroundColor(style.secondaryText.color)

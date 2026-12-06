@@ -6,7 +6,7 @@ import Foundation
 enum Z2PlanSentence {
     enum Kind: Equatable {
         case build, hold, recomp, lose
-        /// Schutzfall: nur Zahlen, keine Richtung und kein Wort zum Gewicht.
+        /// Schutzfall: keine Richtung und kein Wort zum Gewicht; seit GP-0057 wird dann gar kein Satz gezeigt (`text`).
         case neutral
     }
 
@@ -43,9 +43,10 @@ enum Z2PlanSentence {
     static let allKeys: [String] = ["s2.plan.sentence.build", "s2.plan.sentence.hold", "s2.plan.sentence.recomp",
                                     "s2.plan.sentence.lose", "s2.plan.sentence.neutral"]
 
-    /// Fertiger Satz; `nil` ohne Plan.
+    /// Fertiger Satz; `nil` ohne Plan. GP-0057 (D227): im Schutzfall gar kein Satz, denn er wiederholte das Tagesziel
+    /// (Zielwert) als Stufe-2-Neuerung; die Plan-Seite selbst bleibt wie in Stufe 1.
     static func text(plan: GainPlan?) -> String? {
-        guard let plan, let key = key(plan: plan) else { return nil }
+        guard let plan, let key = key(plan: plan), kind(plan: plan) != .neutral else { return nil }
         return T(key, plan.kcalTarget.whole, plan.proteinTarget.whole)
     }
 }
