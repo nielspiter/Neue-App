@@ -24,10 +24,10 @@ struct PhotoCropView: View {
                             .resizable()
                             .frame(width: frame.width, height: frame.height)
                             .accessibilityHidden(true)
-                        dimming(in: frame.size)
-                        cropBox(in: frame.size)
+                        dimming(in: frame)
+                        cropBox(in: frame)
                         ForEach(PhotoCrop.Corner.allCases, id: \.self) { corner in
-                            cornerHandle(corner, in: frame.size)
+                            cornerHandle(corner, in: frame)
                         }
                     }
                     .frame(width: frame.width, height: frame.height)
