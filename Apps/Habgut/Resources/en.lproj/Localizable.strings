@@ -369,3 +369,6 @@
 "zip.receipt" = "receipt";
 "file.photos" = "Habgut-photos";
 "profile.yearly.footer" = "The yearly reminder asks once a year: anything new?";
+"roomdetail.search" = "Search this room";
+"roomdetail.search.none" = "Nothing found in this room.";
+"item.captured" = "recorded on %@";

@@ -369,3 +369,6 @@
 "zip.receipt" = "Beleg";
 "file.photos" = "Habgut-Fotos";
 "profile.yearly.footer" = "Die jährliche Erinnerung fragt einmal im Jahr: Neues dazugekommen?";
+"roomdetail.search" = "In diesem Raum suchen";
+"roomdetail.search.none" = "In diesem Raum nichts gefunden.";
+"item.captured" = "erfasst am %@";

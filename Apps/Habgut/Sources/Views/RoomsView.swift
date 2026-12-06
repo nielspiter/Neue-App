@@ -131,9 +131,19 @@ struct RoomDetailView: View {
     @State private var quickPicks: [PhotosPickerItem] = []
     @State private var series = false
     @State private var otherWays = false
+    @State private var roomQuery = ""
+
+    /// Neue Oberfläche (Paket HG-0004): Serienaufnahme sichtbar, Suche im Raum, Datum je Eintrag.
+    private var newSurface: Bool { NewSurface.isOn }
+    private var roomSearching: Bool { newSurface && !roomQuery.trimmingCharacters(in: .whitespaces).isEmpty }
+    /// Angezeigte Einträge: ohne Suche wie bisher, mit Suche nur Treffer aus diesem Raum.
+    private var shownItems: [Item] {
+        roomSearching ? ItemSearch.results(in: room, query: roomQuery) : room.sortedItems
+    }
 
     var body: some View {
-        List {
+        let isNew = newSurface
+        return List {
             Section {
                 TotalsBlock(totals: room.totals, title: T("totals.title.room", room.name))
                     .padding(.vertical, 6)
@@ -142,12 +152,21 @@ struct RoomDetailView: View {
                     Label(room.items.isEmpty ? T("roomdetail.scan.first") : T("roomdetail.scan.more"), systemImage: "camera.viewfinder")
                         .font(theme.font(.body, weight: .semibold))
                 }
+                if isNew {
+                    // Zweiter sichtbarer Weg: Kamera bleibt offen, jedes Foto ein Gegenstand.
+                    Button { series = true } label: {
+                        Label(T("roomdetail.series"), systemImage: "camera.on.rectangle")
+                            .font(theme.font(.body, weight: .semibold))
+                    }
+                }
                 DisclosureGroup(T("roomdetail.other"), isExpanded: $otherWays) {
                     Button(action: addManually) {
                         Label(T("roomdetail.manual"), systemImage: "square.and.pencil")
                     }
-                    Button { series = true } label: {
-                        Label(T("roomdetail.series"), systemImage: "camera.on.rectangle")
+                    if !isNew {
+                        Button { series = true } label: {
+                            Label(T("roomdetail.series"), systemImage: "camera.on.rectangle")
+                        }
                     }
                     PhotosPicker(selection: $quickPicks, maxSelectionCount: 20, matching: .images) {
                         Label(T("roomdetail.quick"), systemImage: "photo.stack")
@@ -159,12 +178,26 @@ struct RoomDetailView: View {
 
             if !room.items.isEmpty {
                 Section(T("roomdetail.items")) {
-                    ForEach(room.sortedItems) { item in
+                    if isNew {
+                        HStack(spacing: 8) {
+                            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                                .accessibilityHidden(true)
+                            TextField(T("roomdetail.search"), text: $roomQuery)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                                .submitLabel(.search)
+                        }
+                        if roomSearching && shownItems.isEmpty {
+                            Text(T("roomdetail.search.none"))
+                                .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        }
+                    }
+                    ForEach(shownItems) { item in
                         Button { editing = item } label: { ItemRow(item: item) }
                             .buttonStyle(.plain)
                     }
                     .onDelete { offsets in
-                        let list = room.sortedItems
+                        let list = shownItems
                         for index in offsets { context.delete(list[index]) }
                         try? context.save()
                     }
@@ -258,6 +291,11 @@ struct ItemRow: View {
                 if !item.missingForClaim.isEmpty {
                     Text(T("item.missing", item.missingForClaim.joined(separator: ", ")))
                         .font(theme.font(.caption2)).foregroundStyle(.secondary).lineLimit(2)
+                }
+                if NewSurface.isOn {
+                    // Paket HG-0004: Erfassungsdatum mit eigenem Wort.
+                    Text(T("item.captured", item.createdAt.formatted(date: .abbreviated, time: .omitted)))
+                        .font(theme.font(.caption2)).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
             Spacer(minLength: 6)
