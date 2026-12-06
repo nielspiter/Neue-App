@@ -62,7 +62,12 @@ struct NewProgressView: View {
                     if let bmi = data.bmi { bmiCard(bmi) }
                     // Fortschrittsfotos wie im Leitbild (D29), nie im Schutzfall; Fotos bleiben nur auf dem iPhone.
                     if ProtectionGate.shows(.bodyPhotos, gate) { ProgressPhotosCard() }
-                    if NewProgressSummary.showsStreaks, let days = data.streak { streakCard(days) }
+                    if UserDefaults.standard.bool(forKey: SurfaceStyle.stage2DefaultsKey) {
+                        // Stufe 2 (D196): Tage mit Einträgen statt Serie, ohne Kauf und ohne Zurückholen.
+                        if let days = data.recentEntryDays { daysWithEntriesCard(days) }
+                    } else if NewProgressSummary.showsStreaks, let days = data.streak {
+                        streakCard(days)
+                    }
                     if data.hasSuggestion { WeeklyCheckCard() }
                 }
                 .padding(.horizontal, style.spacing.m)
@@ -441,6 +446,30 @@ struct NewProgressView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("np12.week.calm"))
+    }
+
+    // MARK: Tage mit Einträgen (Stufe 2)
+
+    private func daysWithEntriesCard(_ days: Int) -> some View {
+        HStack(spacing: style.spacing.s) {
+            Image(systemName: "checkmark.circle")
+                .font(.title2)
+                .foregroundColor(style.kcalAccent.color)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: style.spacing.xs) {
+                Text(T("s2.days.title", days, DaysWithEntries.windowDays))
+                    .font(.headline)
+                    .foregroundColor(style.primaryText.color)
+                Text(T("s2.days.note"))
+                    .font(.subheadline)
+                    .foregroundColor(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Serie
