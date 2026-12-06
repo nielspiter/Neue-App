@@ -1398,6 +1398,7 @@
 "weight.list.open" = "Alle Wiegungen";
 "weight.list.title" = "Wiegungen";
 "weight.list.empty" = "Noch keine Wiegung.";
+"s2.weight.list.empty" = "Hier erscheinen deine Wiegungen, sobald du eine einträgst.";
 "weight.list.footer" = "Antippen zum Berichtigen von Wert und Datum, nach links wischen zum Löschen. Trend und Wochen-Abgleich rechnen sofort neu.";
 /* Nährstoff-Übersicht (nutrx.*): weitere Nährwerte je Eintrag, Datenlage, Richtwerte, Verlauf, Quellen, Alkohol */
 "nutr.alcohol" = "Alkohol";

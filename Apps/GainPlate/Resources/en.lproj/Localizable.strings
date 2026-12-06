@@ -1398,6 +1398,7 @@
 "weight.list.open" = "All weigh-ins";
 "weight.list.title" = "Weigh-ins";
 "weight.list.empty" = "No weigh-ins yet.";
+"s2.weight.list.empty" = "Your weigh-ins will appear here once you log one.";
 "weight.list.footer" = "Tap to correct the value and date, swipe left to delete. Trend and weekly check update right away.";
 /* Nutrient overview (nutrx.*): extra nutrients per entry, data coverage, reference values, history, sources, alcohol */
 "nutr.alcohol" = "Alcohol";
