@@ -94,3 +94,8 @@ Erkenntnisse des abgelösten Strangs: Wächter-Zeitplan von GitHub läuft nie �
 
 ## Ein Fenster, zwei Zugänge (Niels 6.12. 15:15 UTC)
 Niels spricht nur mit Zugang 1; Zugang 1 steuert Apps und Apotheke. Je Bereich ein Arbeits-Chat je Zugang, gemeinsame Aufgabenliste je Bereich mit „genommen von Zugang N“. Bis Mi 11:00 Wien Großteil bei Zugang 2, danach umgekehrt. Wortlaut: koordination/zugang1/ALLGEMEIN.md und zugang2/ALLGEMEIN.md.
+
+## Ein Fenster je Bereich (Niels 6.12.2026 15:54 UTC, gilt für beide Zugänge)
+- Niels hat in Zugang 1 je Bereich ein Fenster: „Apps · Koordination · Teil N“ steuert alle Apps über beide Zugänge; „Apotheke · Gehirn · Teil N“ steuert die Apotheke über beide Zugänge (Aufgaben an Zugang 2 über die gemeinsame Apotheken-Liste).
+- Fragen und Meldungen zu einem Bereich gehen nur in dessen Fenster.
+- Bauen in Zugang 1 bleibt bis Mi 9.12. 11:00 Wien gesperrt (10 % Reserve).

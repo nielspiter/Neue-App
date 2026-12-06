@@ -40,3 +40,8 @@ Urteil: Die Regeln von Zugang 2 (ein Chat je Bereich, Wechsel nach der ersten au
 4. **Leere Runden billig:** Ein Wecker ohne neuen Anlass prüft nur, ob sich seit der letzten Runde etwas geändert hat (git log seit Zeitpunkt, offene Pakete zählen), und endet still. Kein erneutes Lesen der Regeldateien in jeder Runde.
 5. **Dateien vor Erinnerung:** Vor jeder Handlung, die auf einer Erinnerung aus dem Chat oder einer Zusammenfassung beruht, den Stand in der Datei prüfen. Bei Widerspruch gilt die Datei; Widersprüche sind Anlass zum Wechsel (siehe oben).
 6. **Ablage:** Was öffentlich sein darf, ins Repo; Geschäftliches, Geld, Recht und Großes in Google Drive „Apps · Arbeitsablage“ bzw. die Projekt-Dateien von Zugang 1; Privates über Niels nirgends (koordination/zugang1/ABLAGE.md).
+
+## Ein Fenster je Bereich (Niels 6.12.2026 15:54 UTC, gilt für beide Zugänge)
+- Niels hat in Zugang 1 je Bereich ein Fenster: „Apps · Koordination · Teil N“ steuert alle Apps über beide Zugänge; „Apotheke · Gehirn · Teil N“ steuert die Apotheke über beide Zugänge (Aufgaben an Zugang 2 über die gemeinsame Apotheken-Liste).
+- Fragen und Meldungen zu einem Bereich gehen nur in dessen Fenster.
+- Bauen in Zugang 1 bleibt bis Mi 9.12. 11:00 Wien gesperrt (10 % Reserve).
