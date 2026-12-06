@@ -205,6 +205,11 @@
 "confidence.reason.nobrand" = "Keine Marke erkannt";
 "confidence.reason.brandunsure" = "Marke nicht sicher erkannt";
 "result.next" = "Im Stapel ablegen und nächstes Teil";
+"result.head" = "Dein Entwurf: prüfen, Preis wählen, teilen";
+"result.next.short" = "Ablegen";
+"result.next.top.a11y" = "Im Stapel ablegen und nächstes Teil";
+"result.more" = "Mehr";
+"result.more.a11y" = "Weitere Aktionen";
 "reason.price" = "So kommt die Orientierung zustande";
 "reason.nobrand" = "keine Marke erkannt";
 "reason.brand" = "Marke %@";

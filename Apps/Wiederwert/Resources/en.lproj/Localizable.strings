@@ -205,6 +205,11 @@
 "confidence.reason.nobrand" = "No brand recognized";
 "confidence.reason.brandunsure" = "Brand not identified with certainty";
 "result.next" = "Save to stack and next item";
+"result.head" = "Your draft: check, pick a price, share";
+"result.next.short" = "Put away";
+"result.next.top.a11y" = "Save to stack and next item";
+"result.more" = "More";
+"result.more.a11y" = "More actions";
 "reason.price" = "How the guide is worked out";
 "reason.nobrand" = "no brand recognized";
 "reason.brand" = "brand %@";
