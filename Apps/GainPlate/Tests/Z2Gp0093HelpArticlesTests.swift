@@ -144,22 +144,61 @@ final class Z2Gp0093HelpArticlesTests: XCTestCase {
     func testPhotoArticleMentionsConsentAndWhatLeaves() throws {
         let de = try table("de")
         let body = try XCTUnwrap(de[Z2Help.key(.photoPrivacy, "body")])
-        for part in ["zugestimmt", "1280 Pixel", "ohne Ort und Kameradaten", "gerundete offene Tageswerte",
-                     "Geräte-Kennung", "Vermittler", "14 Tage", "nicht zur Auswertung gesendet"] {
+        for part in ["zugestimmt", "bis zu vier Fotos", "2048 Pixel", "ohne Ort und Kameradaten", "gerundete offene Tageswerte",
+                     "Tiefensensor (Test)", "Region, App-Schlüssel und eine zufällige Geräte-Kennung bleiben beim Vermittler",
+                     "Beim KI-Dienst", "Vorschaubild", "640 Pixel", "Sicherung", "14 Tage", "nicht zur Auswertung gesendet"] {
             XCTAssertTrue(body.contains(part), part)
         }
+        XCTAssertFalse(body.contains("1280"), "1280 gilt nur fürs Teller-Foto, der Artikel nennt die Obergrenze 2048")
+        let en = try table("en")
+        let bodyEN = try XCTUnwrap(en[Z2Help.key(.photoPrivacy, "body")])
+        for part in ["up to four photos", "2048 pixels", "depth sensor (test)", "640 pixels", "14 days", "intermediary"] {
+            XCTAssertTrue(bodyEN.contains(part), part)
+        }
         // Keine Pauschalsätze (MESSLATTE A17).
-        for word in ["niemand", "bleibt auf dem iPhone", "vollständig privat"] {
-            XCTAssertFalse(body.contains(word), word)
+        for word in ["niemand", "bleibt auf dem iPhone", "vollständig privat", "no one else", "nobody"] {
+            XCTAssertFalse(body.contains(word) || bodyEN.contains(word), word)
         }
     }
 
-    /// „höchstens 1280 Pixel“: gleiche Funktion wie vor dem Senden (`ImagePrep.uploadJPEG`).
-    func testUploadImageIsAtMost1280Pixels() throws {
-        let image = ImagePrep.placeholder(color: .orange, size: CGSize(width: 3000, height: 2000))
-        let jpeg = try XCTUnwrap(ImagePrep.uploadJPEG(image))
-        let small = try XCTUnwrap(UIImage(data: jpeg))
-        XCTAssertLessThanOrEqual(max(small.size.width * small.scale, small.size.height * small.scale), 1280)
+    /// Schutzfall: Fortschrittsfotos sind ausgeblendet; „Wo“ nennt nur das Essensfoto, der Text beginnt mit „Falls …“.
+    func testProtectionVariantOfPhotoArticle() throws {
+        let on = defaults(newSurface: true, stage2: true)
+        let normal = plan()
+        let protected = plan(ed: "yes")
+        XCTAssertTrue(Z2Help.isProtected(plan: protected, defaults: on))
+        XCTAssertFalse(Z2Help.isProtected(plan: normal, defaults: on))
+        for language in ["de", "en"] {
+            let strings = try table(language)
+            let body = try XCTUnwrap(strings[Z2Help.key(.photoPrivacy, "body.protected")])
+            let whereLine = try XCTUnwrap(strings[Z2Help.key(.photoPrivacy, "where.protected")])
+            XCTAssertLessThanOrEqual(Z2CoverageHelpLengthTests.sentenceCount(body), 4, language)
+            XCTAssertTrue(body.hasPrefix(language == "de" ? "Falls du Fortschrittsfotos gemacht hast, " : "If you have taken progress photos, "), language)
+            XCTAssertEqual(whereLine, language == "de" ? "Foto: Essen schätzen" : "Photo: estimate a meal")
+            XCTAssertFalse(whereLine.contains(language == "de" ? "Fortschritt" : "Progress"), language)
+        }
+        XCTAssertEqual(HelpCenter.Article.photoPrivacy.whereText(plan: protected, defaults: on), T(Z2Help.key(.photoPrivacy, "where.protected")))
+        XCTAssertEqual(HelpCenter.Article.photoPrivacy.bodyText(plan: protected, defaults: on), T(Z2Help.key(.photoPrivacy, "body.protected")))
+        XCTAssertEqual(HelpCenter.Article.photoPrivacy.whereText(plan: normal, defaults: on), HelpCenter.Article.photoPrivacy.whereToFind)
+        XCTAssertEqual(HelpCenter.Article.photoPrivacy.bodyText(plan: normal, defaults: on), HelpCenter.Article.photoPrivacy.body)
+        XCTAssertEqual(HelpCenter.Article.bmi.bodyText(plan: protected, defaults: on), HelpCenter.Article.bmi.body)
+    }
+
+    /// „höchstens 2048 Pixel“: Speisekarte, Packung, Rezept und eigenes Lebensmittel senden mit `fine: true`
+    /// (`PhotoModes.swift:60`, `P2OwnFoodPhoto.swift:27`); das Teller-Foto mit 1280.
+    func testUploadImagesAreAtMost2048Pixels() throws {
+        let image = ImagePrep.placeholder(color: .orange, size: CGSize(width: 4000, height: 3000))
+        for (fine, limit) in [(false, 1280.0), (true, 2048.0)] {
+            let jpeg = try XCTUnwrap(ImagePrep.uploadJPEG(image, fine: fine))
+            let small = try XCTUnwrap(UIImage(data: jpeg))
+            XCTAssertLessThanOrEqual(max(small.size.width * small.scale, small.size.height * small.scale), limit, "fine=\(fine)")
+        }
+        XCTAssertTrue(Recipe.scanConfig(mode: .menu).sendsFineDetail)
+        XCTAssertTrue(OwnFoodPhoto.scanConfig().sendsFineDetail)
+        XCTAssertFalse(Recipe.scanConfig(remainingKcal: 1, remainingProtein: 1).sendsFineDetail)
+        // Vorschaubild beim Eintrag: bis 640 Pixel.
+        let thumb = try XCTUnwrap(UIImage(data: try XCTUnwrap(ImagePrep.thumbnailJPEG(image))))
+        XCTAssertLessThanOrEqual(max(thumb.size.width * thumb.scale, thumb.size.height * thumb.scale), 640)
     }
 
     /// „gerundete offene Tageswerte“, nur diese Felder von GainPlate selbst (Gewicht, Alter, Ziel nicht).

@@ -81,7 +81,7 @@ struct HelpCenterView: View {
                             Label {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(article.title)
-                                    Text(article.whereToFind)
+                                    Text(article.whereText(plan: planStore.plan))
                                         .font(.footnote)
                                         .foregroundStyle(Color.surfaceSecondary)
                                         .lineLimit(2)
@@ -182,17 +182,18 @@ struct HelpCenterView: View {
 /// Ein Artikel: Text, und wo man das in der App findet.
 struct HelpArticleView: View {
     let article: HelpCenter.Article
+    @Environment(PlanStore.self) private var planStore
 
     var body: some View {
         List {
             Section {
-                Text(article.body)
+                Text(article.bodyText(plan: planStore.plan))
                     .font(.body)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.vertical, 4)
             }
             Section {
-                Label(article.whereToFind, systemImage: "arrow.turn.down.right")
+                Label(article.whereText(plan: planStore.plan), systemImage: "arrow.turn.down.right")
                     .font(.subheadline)
                     .foregroundStyle(Color.surfaceSecondary)
             } header: {

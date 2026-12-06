@@ -47,3 +47,22 @@ enum Z2Help {
 
     static func key(_ article: HelpCenter.Article, _ part: String) -> String { "ns.help3.\(article.rawValue).\(part)" }
 }
+
+extension HelpCenter.Article {
+    /// Im Schutzfall sind Fortschrittsfotos ausgeblendet: der Fotos-Artikel nennt dann nur „Foto: Essen schätzen“ und
+    /// spricht von Fortschrittsfotos nur im Falls-Satz. Alle anderen Artikel: wie `body`.
+    func bodyText(plan: GainPlan?, defaults: UserDefaults = .standard) -> String {
+        self == .photoPrivacy && Z2Help.isProtected(plan: plan, defaults: defaults) ? T(Z2Help.key(self, "body.protected")) : body
+    }
+
+    func whereText(plan: GainPlan?, defaults: UserDefaults = .standard) -> String {
+        self == .photoPrivacy && Z2Help.isProtected(plan: plan, defaults: defaults) ? T(Z2Help.key(self, "where.protected")) : whereToFind
+    }
+}
+
+extension Z2Help {
+    /// Schutzfall (Fortschrittsfotos ausgeblendet, `ProtectionGate` `.bodyPhotos`).
+    static func isProtected(plan: GainPlan?, defaults: UserDefaults = .standard) -> Bool {
+        !ProtectionGate.shows(.bodyPhotos, GateState.current(plan: plan, defaults: defaults))
+    }
+}
