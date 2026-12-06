@@ -50,7 +50,7 @@ struct NewTodayView: View {
     var body: some View {
         NavigationStack {
             List {
-                header
+                headerWithStreak
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 weekStrip
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
@@ -261,6 +261,20 @@ struct NewTodayView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Serie (GP-0117)
+
+    /// Kopf mit dem Serien-Zähler rechts (nur Stufe 2, nie im Schutzfall und in der Pause; Regel in `Z2Streak`).
+    @ViewBuilder private var headerWithStreak: some View {
+        if Z2Streak.shows(stage2: Z2Streak.isStage2(), plan: planStore.plan, gate: gate) {
+            HStack(alignment: .top, spacing: style.spacing.s) {
+                header
+                Z2StreakChip(dates: visibleMeals.map(\.date))
+            }
+        } else {
+            header
+        }
     }
 
     // MARK: Wochenleiste

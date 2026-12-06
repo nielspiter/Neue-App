@@ -590,6 +590,10 @@ privat-d274-wiegungen-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surf
 privat-d274-training-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotNewTraining YES
 privat-d274-portion-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotEntryChoice YES -shotSearch YES -shotNewPortion Banane
 privat-d274-fotoseite-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab progress -shotPhotoPrivacy YES
+privat-gp0117-heute-s1 -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 NO
+privat-gp0117-heute-s2 -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
+privat-gp0117-serie-blatt-s2 -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotStreakSheet YES
+privat-gp0117-heute-schutz-s2 -shotStage 2 -seedDemo YES -newSurface YES -seedED YES -surfaceStage2 YES
 light
 # GP-0114 Neue Seiten im Fragebogen der neuen Oberfläche (Mut-Seite, andere Apps, Hindernisse, Apple Health), je hell und dunkel,
 # Hindernisse auch mit größter Schrift. Nummern ohne gewähltes Ziel: 2 Mut-Seite, 9 andere Apps, 10 Hindernisse, 14 Apple Health
