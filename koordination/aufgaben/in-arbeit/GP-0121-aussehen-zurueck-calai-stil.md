@@ -7,7 +7,7 @@
 | Eingaben | Zweig `claude/project-thread-rszyxa`, nur `Apps/GainPlate/`. Kern, Bezahlseite, `Estimate.swift` nicht ändern. |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine (sofort nehmbar, vor GP-0114 ff. bevorzugt) |
-| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 16:49 UTC, Helfer läuft |
-| Ergebnis |  |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), geliefert; Übernahme GainPlate-Strang |
+| Ergebnis | Geliefert 2026-12-06 17:27 UTC: PR https://github.com/nielspiter/Neue-App/pull/218 (Kopf 80e58a92). SurfaceStyle.stage2 auf Stufe-1-Werte (Farben, Karte 20, Knopf 28 Kapsel, Schatten statt Rand, Höhe 56, Fett-Spur 0,2); behalten: gerundete Zahlen, Nebentext-Grau hell 0x65656A und KH-Farbe hell 0xBA801C (sonst Kontrast unter 4,5:1 bzw. 2,07:1); dunkel wie Stufe 1. Tests mit alten Stufe-2-Werten begründet angepasst (nichts gelöscht), Test stage2 ≠ stage1 sichert den Schalter. 16 private Bildpaare. CI „App bauen (GainPlate)“ grün, 1705 Tests, 0 Fehler (Log von Zugang 2 gelesen). |
 
 Angelegt von Zugang 1 (Koordinator) am 6.12.2026. Pull Request nach `claude/project-thread-rszyxa`, Zusammenführen durch den GainPlate-Strang.
