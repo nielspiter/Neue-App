@@ -43,3 +43,4 @@ Zeit UTC | Paket | Restkontingent
 
 - 6.12.2026 03:29 UTC: aktiv. Geliefert: DA-0007 (PR 51) und ZK-0001 (PR 53) in `claude/zugang2-zutatenklar-nah` zusammengeführt; DA-0008 (PR 52), DA-0009 (PR 50), DA-0010 (PR 54) offen für Zugang 1. Keine freien Pakete in `offen/` → DA-Z2-0001 (Bindestrich im Lexikon) und DA-Z2-0002 (Einzahl/Mehrzahl) angelegt und in Arbeit.
 - 6.12.2026 03:48 UTC: aktiv. DA-Z2-0001/-0002 geliefert und in zutatenklar-nah; DA-Z2-0003 GainPlate-Tests geliefert (PR 57, CI grün, +53 Tests). Daneben Apotheken-Gehirn (Skonto, lokale KI).
+- 6.12.2026 04:16 UTC: aktiv. GP-0009 bis GP-0013 übernommen, 5 Helfer laufen (Sonnet, GP-0013 Haiku). Wecker jetzt jede Minute (Wunsch Niels).
