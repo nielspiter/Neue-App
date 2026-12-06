@@ -1,0 +1,32 @@
+# Übergabe Zugang 2 (Apps) – Teil 1 → Teil 2
+
+Stand 6.12.2026, 14:55 UTC. Geschrieben vom alten Chat „Apps · Alle · Zugang 2 Dauerbetrieb“ beim Wechsel nach der Regel „Chat-Wechsel und Wissen sichern“ (ALLGEMEIN.md).
+
+## Sofort nach dem Start
+1. Diesen alten Chat archivieren: session_017o49zEgUVfMvhGFpnWq2Cd (Erlaubnis von Niels steht in der Regel).
+2. Eigene Wecker stellen: Sicherung alle 15 Minuten mit send_later und eine stündliche Runde um :25 mit create_trigger (Stoff: auftraege.md, PR 7 lesen, nie mergen oder schließen). Der alte Chat hat seine Wecker gelöscht.
+3. Den eigenen Chat „Apps · Alle · Teil 2“ nennen und das Schlagwort `apps` setzen.
+4. Arbeitsordner (Scratchpad) neu anlegen. Die Werkzeuge liegen in `koordination/zugang2/werkzeuge/`: puls.sh, eintragen.py, gemeinsam.txt, gp_auftrag.txt, ww_auftrag.txt. Pfade darin anpassen.
+
+## Gelieferte PRs, warten auf Zusammenführen durch die Stränge
+- GainPlate (nach rszyxa): 171, 172, 175, 176, 177, 178, 179, 180, 185 (Texte ≤ 90 Zeichen), 186 (Profil-Kopf), 187 (Schutzfall-Sammeltest), 188 (Export-Karte, X geprüft), 189 (Hilfe-Artikel, X geprüft).
+- Wiederwert (nach e4wcma): 169, 173, 181, 182, 183, 184 (Datenblatt, Lauf 260 grün), 190 (500-Teile-Stapel, Lauf 270 grün).
+- Zutatenklar: PR 174 ist schon in den Zweig `claude/zugang2-zutatenklar-nah` gemergt.
+
+## Offen für Niels (nicht ohne sein Ja handeln)
+- Zwei gemeinsame Regeln im Entwurf (`koordination/zugang1/UMZUG-CLAUDE-CODE.md`): gleichmäßige Auslastung beider Konten und Regeln für den anderen Zugang.
+- Ablage von Dokumenten in Google Drive „Neu“.
+- Zugang 1 zieht nach Claude Code um, sobald Niels das Startsignal gibt. Danach prüfen, ob Lebenszeichen und Dateien stimmen.
+
+## Offen an Zugang 1 (in an-ersten-zugang.md)
+- Schutzfall bei Tagesziele (GP-0088).
+- Wiederwert: `mode=check_offer` kommt im Vermittler nicht an (resale.ts:525-533).
+- Wächter-Schwelle für puls-z2 auf 20 Minuten stellen.
+
+## Erkenntnisse
+- Die GitHub-API meldet den PR-Kopf manchmal verspätet. Dann den Zweig mit `git fetch` prüfen und die Läufe über `commits/<sha>/check-runs` lesen.
+- Wiederwert ist in der CI pausiert. Gebaut wird auf einem Wegwerf-Zweig `…-lauf` (PR-Kopf plus nur die Zeile in aktive_apps.txt). Den Elternteil und den Diff dieses Zweigs prüfen.
+- Die X-Prüfungen (frischer Opus, nur Code) finden fast immer echte Ungenauigkeiten in Datenschutz-Texten. Nie überspringen.
+- Helfern sagen: nur einmal am Ende melden, höchstens etwa 10 bis 25 Zeilen.
+- Konto 2 hat laut Niels erst etwa 20 % verbraucht, Konto 1 etwa 77 % (Rücksetzung Mi 9.12. 11:00 Wien). Bis dahin übernimmt Zugang 2 den Großteil der Bauarbeit: 4 bis 6 Helfer gleichzeitig.
+- Blockiert bleiben GP-0043, GP-0068, GP-0072, GP-0073 und HG-0009. Frei sind zum Beispiel GP-0095 bis GP-0097 und DA-0032.
