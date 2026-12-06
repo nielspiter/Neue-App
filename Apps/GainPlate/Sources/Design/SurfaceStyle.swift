@@ -62,6 +62,8 @@ struct SurfaceStyle: Equatable {
     var secondaryButtonText: SurfaceColor
     var primaryText: SurfaceColor
     var secondaryText: SurfaceColor
+    /// Nebentext auf der Grau-Fläche der Kapseln (`cardBorder`): dunkler/heller als `secondaryText`, mindestens 4,5:1.
+    var secondaryTextOnTint: SurfaceColor
     var kcalAccent: SurfaceColor
     var proteinAccent: SurfaceColor
     var carbsAccent: SurfaceColor
@@ -101,6 +103,7 @@ struct SurfaceStyle: Equatable {
         secondaryButtonText: SurfaceColor(light: 0x111111, dark: 0xFFFFFF),
         primaryText: SurfaceColor(light: 0x111111, dark: 0xFFFFFF),
         secondaryText: SurfaceColor(light: 0x6B6B70, dark: 0xA1A1A6),
+        secondaryTextOnTint: SurfaceColor(light: 0x5C5C61, dark: 0xB0B0B5),
         kcalAccent: SurfaceColor(light: 0x111111, dark: 0xFFFFFF),
         proteinAccent: SurfaceColor(light: 0xD9534F, dark: 0xFF7A75),
         carbsAccent: SurfaceColor(light: 0xE0A030, dark: 0xF2B94E),
@@ -126,6 +129,7 @@ struct SurfaceStyle: Equatable {
         secondaryButtonText: stage1.secondaryButtonText,
         primaryText: stage1.primaryText,
         secondaryText: stage1.secondaryText,
+        secondaryTextOnTint: stage1.secondaryTextOnTint,
         kcalAccent: stage1.kcalAccent,
         proteinAccent: stage1.proteinAccent,
         carbsAccent: stage1.carbsAccent,
