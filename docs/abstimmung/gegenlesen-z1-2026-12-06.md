@@ -7,7 +7,7 @@ Paket DA-0002, geprüft von Zugang 2 am 6.12.2026. Nichts am Code geändert.
 - Geprüft: **225 Commits** von Zugang 1 auf `claude/project-thread-rszyxa` (`--first-parent --no-merges`, ab 5.12. 02:00 UTC;
   Bildschirmfoto-Commits des Bots und Commits aus Zugang-2-Zweigen ausgenommen). Gelesen: alle Swift-Änderungen und die
   Text-Änderungen (DE/EN). `scripts/check_strings.py` auf dem Stand des Zweigs: Übersetzungen OK, keine Warnung für GainPlate.
-- Funde: **4 hoch, 3 mittel, 9 klein** (davon 8 mit „prüfen“, also nicht sicher ein Fehler).
+- Funde: **4 hoch, 3 mittel, 9 klein** (davon 7 mit „prüfen“, also nicht sicher ein Fehler).
 - Wichtigste drei:
   1. **Die Prüfliste stimmt nicht mehr mit der App überein.** Nach dem letzten Prüflisten-Stand (5.12. 14:31) kamen Reiter in der
      Suche, „Gericht anlegen“, eine sechste Zeile im Plus-Blatt und eine Wasser-Seite auf „Heute“ dazu. P3, P5, P6 und P7 stehen
