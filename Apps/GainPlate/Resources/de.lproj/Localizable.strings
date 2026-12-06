@@ -4683,6 +4683,11 @@
 "ns.language.d" = "Öffnet die iPhone-Einstellungen. Dort stellst du die Sprache für GainPlate um.";
 "gp99.language.spoken" = "Sprache, %@";
 "gp99.language.hint" = "Öffnet die Einstellungen von iOS für GainPlate, dort stellst du die Sprache um.";
+"gp120.lang.title" = "Sprache der App";
+"gp120.lang.sub" = "GainPlate gibt es auf Deutsch und Englisch. Die Sprache stellst du in den iPhone-Einstellungen für GainPlate um, auch später jederzeit.";
+"gp120.lang.keep" = "Weiter auf %@";
+"gp120.lang.change" = "Sprache ändern";
+"gp120.lang.change.sub" = "Öffnet die iPhone-Einstellungen für GainPlate.";
 "gp111.units.hint" = "Gilt für alle Zahlen in der App. Gespeichert wird weiter metrisch, beim Wechsel gehen keine Werte verloren.";
 "gp111.units.export" = "Die Export-Datei bleibt immer in kg, cm und kcal, damit sie sich überall gleich öffnen lässt.";
 "gp111.unit.kg" = "Kilogramm";
@@ -4715,6 +4720,14 @@
 "nq114.motivation.b2" = "Werte aus Foto und Text sind Schätzungen. Du kannst jeden Wert ändern.";
 "nq114.motivation.b3" = "Deinen Plan kannst du jederzeit anpassen.";
 "nq114.motivation.b4" = "Ein Tag ohne Eintrag ist kein Problem. Du machst einfach weiter, wenn es passt.";
+"gp120.source.title" = "Wie bist du auf GainPlate gekommen?";
+"gp120.source.sub" = "Freiwillig. Deine Antwort bleibt auf diesem iPhone und wird nie gesendet, auch nicht an uns. Sie steht nur in einer Sicherung, die du selbst anlegst.";
+"gp120.source.appStore" = "Im App Store";
+"gp120.source.friends" = "Über Freunde oder Familie";
+"gp120.source.social" = "Über soziale Netzwerke";
+"gp120.source.video" = "Über ein Video oder einen Podcast";
+"gp120.source.web" = "Über eine Suche im Internet";
+"gp120.source.other" = "Anders";
 "nq114.apps.title" = "Hast du schon andere Kalorien-Apps benutzt?";
 "nq114.apps.sub" = "Deine Antwort bleibt auf deinem iPhone und ändert deinen Plan nicht.";
 "nq114.apps.yes" = "Ja";
