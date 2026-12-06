@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` @ f86cabd9; Wunsch des Wiederwert-Strangs 6.12. 20:50 UTC. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 20:56 UTC, Helfer läuft |
-| Ergebnis |  |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), geliefert; Prüfung und Übernahme Wiederwert-Strang |
+| Ergebnis | Geliefert 2026-12-06 21:12 UTC: PR https://github.com/nielspiter/Neue-App/pull/249. Mit NewSurface.isOn eigene paywall-Texte als .new: „Entwürfe erstellen“, „Entwurf für den Inseratstext“, Gratis-Zahl %d aus config.freeScans, Test-/Abo-Zahlen aus FairCap; q.welcome.b3 und Kern-Preistexte unverändert; 4 Tests. Lauf claude/zugang2-ww-0053-lauf (nur aktive_apps.txt, nachgeprüft): „App bauen (Wiederwert)“ grün, 345 Tests, 0 Fehler. Hinweis: paywall ist static let – Umschalten wirkt erst nach Neustart. |
 
 Angelegt von Zugang 1 am 6.12.2026 20:52 UTC. Eigener Zweig `claude/zugang2-ww-0053` von e4wcma f86cabd9, PR nach `claude/project-thread-e4wcma`.
