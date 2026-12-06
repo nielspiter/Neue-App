@@ -14,11 +14,11 @@ CI-Fehler, Steuerung); alles andere an Zugang 2.
 
 ## Prioritäten
 1. GainPlate (Fokus, Termine 17.12. gebaut / 20.12. Test-Fassung). Aufgabenliste `Apps/GainPlate/AUFGABEN.md` (rszyxa).
-2. Wiederwert ab ca. 9.12. (Zugang 2 verantwortlich), dann Zutatenklar.
+2. Wiederwert ab ca. 9.12., dann Zutatenklar, dann Habgut (alle drei Zugang 2 verantwortlich; Zugang 1 6.12.2026, Fund 7e Variante A).
 
 - Wiederwert (vorgezogen 6.12., Pakete WW-0002 bis WW-0009): Zugang 2 stapelt die PRs bis Mi 9.12. 11:00 Wien auf dem Sammelzweig `claude/zugang2-wiederwert-nah` (von `hebc7k`, führt dort selbst zusammen); Zugang 1 führt danach einmal gesammelt nach `hebc7k` (spart Kontingent von Zugang 1).
 
-- Vorrat zählt nur sofort nehmbare Pakete (Abhängigkeiten erfüllt); Zugang 1 hält mindestens 5 davon bereit (6.12.).
+- Vorrat zählt nur sofort nehmbare Pakete (Abhängigkeiten erfüllt); Zugang 1 hält mindestens 5 davon bereit, Ziel 10 (6.12.; feste Zahl entscheidet der Inhaber, Fragebogen „soll-vorrang“).
 
 ## Wo die Arbeit liegt (Vereinigung mit dem bisherigen Betrieb)
 - Neue Pakete: je Datei in `koordination/aufgaben/offen/` (Format `aufgaben/VORLAGE.md`).
@@ -35,7 +35,7 @@ CI-Fehler, Steuerung); alles andere an Zugang 2.
 1. Tests ergänzen (GainPlate zuerst).
 2. Offene Pull Requests des anderen Zugangs prüfen (Prüfer-Modell laut SOLL).
 3. Dokumentation und Aufräumen (`docs/`, APP.md, SOLL.md je App).
-4. Zugang 2: Paketvorschläge für Zugang 1 als Datei in `aufgaben/offen/` mit Präfix `VORSCHLAG-`.
+4. Zugang 2: Paketvorschläge für Zugang 1 als Datei in `aufgaben/offen/` mit Präfix `VORSCHLAG-`. Sie zählen nicht zum Vorrat und werden von keinem Zugang genommen; Zugang 1 macht daraus Pakete oder legt sie nach `blockiert/`.
 
 ## Vermerke
 - (hier: Lebenszeichen älter als 4 Std., Blocker)
