@@ -42,6 +42,11 @@ enum ItemSearch {
             }
             .sorted { $0.totalRange.high > $1.totalRange.high }
     }
+
+    /// Suche auf der Raum-Seite (Paket HG-0004): nur über die Einträge dieses Raums, ohne Filter.
+    static func results(in room: Room, query: String, now: Date = .now) -> [Item] {
+        results(room.items, query: query, filter: .all, now: now)
+    }
 }
 
 /// Erinnerung vor Ende der Garantie, nur als Mitteilung auf dem iPhone.

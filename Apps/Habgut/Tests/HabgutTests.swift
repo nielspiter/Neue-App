@@ -437,6 +437,29 @@ final class HabgutTests: XCTestCase {
         XCTAssertTrue(ItemSearch.results(all, query: "sofa", filter: .all).isEmpty)
     }
 
+    /// Paket HG-0004: Die Suche auf der Raum-Seite findet nur Einträge dieses Raums, nie die eines anderen.
+    @MainActor
+    func testRoomSearchFindsOnlyItemsOfThisRoom() throws {
+        let context = ModelContext(try container())
+        let living = Room(kind: .living, name: "Wohnzimmer")
+        let kitchen = Room(kind: .kitchen, name: "Küche")
+        context.insert(living)
+        context.insert(kitchen)
+        let lamp = Item(name: "Lampe", category: .decor)
+        let sofa = Item(name: "Sofa", category: .furniture)
+        let kitchenLamp = Item(name: "Lampe", category: .decor)
+        let kettle = Item(name: "Wasserkocher", category: .electronics)
+        for item in [lamp, sofa] { context.insert(item); item.room = living }
+        for item in [kitchenLamp, kettle] { context.insert(item); item.room = kitchen }
+        try context.save()
+
+        XCTAssertEqual(ItemSearch.results(in: living, query: "lampe"), [lamp])
+        XCTAssertEqual(ItemSearch.results(in: kitchen, query: "lampe"), [kitchenLamp])
+        XCTAssertTrue(ItemSearch.results(in: living, query: "wasserkocher").isEmpty)
+        XCTAssertTrue(ItemSearch.results(in: living, query: "küche").isEmpty)
+        XCTAssertEqual(Set(ItemSearch.results(in: living, query: "").map(\.id)), Set([lamp.id, sofa.id]))
+    }
+
     /// Garantie: Erinnerung 30 Tage vorher um 18 Uhr, Liste der bald endenden Garantien.
     func testWarranty() {
         var calendar = Calendar(identifier: .gregorian)

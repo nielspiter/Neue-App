@@ -368,3 +368,6 @@
 "zip.photo" = "Foto";
 "zip.receipt" = "Beleg";
 "file.photos" = "Habgut-Fotos";
+"roomdetail.search" = "In diesem Raum suchen";
+"roomdetail.search.none" = "In diesem Raum nichts gefunden.";
+"item.captured" = "erfasst am %@";

@@ -368,3 +368,6 @@
 "zip.photo" = "photo";
 "zip.receipt" = "receipt";
 "file.photos" = "Habgut-photos";
+"roomdetail.search" = "Search this room";
+"roomdetail.search.none" = "Nothing found in this room.";
+"item.captured" = "recorded on %@";
