@@ -7,7 +7,7 @@
 | Eingaben | Sammelzweig `claude/zugang2-wiederwert-nah`; `docs/branche/zugang2/Wiederwert-bauplan.md` (Abschnitt 1 Nr. 9 und Abschnitt 2); `docs/gainplate-fassungen.md` als Vorbild. |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine (WW-1 bis WW-8 sind geliefert) |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2 (Helfer Opus), seit 6.12.2026 07:54 UTC |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 6.12.2026 04:20 UTC. Vorrang vor ZK- und HG-Paketen (Inhaber fragte 6.12. nach dem Wiederwert-Stand). PR in den Sammelzweig; Zusammenführen nach `hebc7k` macht Zugang 1 ab Mi 9.12. 11:00 Wien.
