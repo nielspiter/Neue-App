@@ -7,7 +7,7 @@
 | Eingaben | XP-0001 (Urteil Fable), PR https://github.com/nielspiter/Neue-App/pull/80. |
 | Klasse und Modell | S (Sonnet); danach kurzer Abgleich mit dem X-Urteil durch Zugang 1 |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2 (Helfer Sonnet), seit 6.12.2026 05:45 UTC |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 6.12.2026 05:47 UTC. Vorrang: vor anderen GP-Paketen (Datenschutz). Zusammenführen von PR 80 macht Zugang 1 danach.
