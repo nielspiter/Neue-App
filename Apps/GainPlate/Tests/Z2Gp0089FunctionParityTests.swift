@@ -13,9 +13,11 @@ import PhotoCore
 @MainActor
 final class Z2Gp0089FunctionParityTests: XCTestCase {
 
-    /// Die Stufe-1-Aktionen laut D259, in dieser Reihenfolge.
+    /// Die Stufe-1-Aktionen laut D259, in dieser Reihenfolge (dazu D266: Kopieren auf einen anderen Tag).
     enum ParityAction: String, CaseIterable {
         case log, edit, delete, search, barcode, photo, weight, goals, export, help
+        /// D266: „Auf anderen Tag kopieren“. „Gestern wiederholen“ gibt es in Stufe 1 nicht (nur „Heute wieder“); nichts Neues gebaut.
+        case copyToDay
     }
 
     /// Test-Umgebung: neue Oberfläche an, einmal Stufe 1 und einmal Stufe 2, dazu ein Speicher im Arbeitsspeicher.
@@ -87,7 +89,11 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
             Route(action: .help,
                   stage1: "Profil → Zeile „Hilfe“ → HelpCenterView",
                   stage2: "Profil → Gruppe „Hilfe“ → HelpCenterView mit Häufigen Fragen (HelpFAQ), dazu „Ringfarben erklärt“",
-                  screen: HelpCenterView.self, check: Self.checkHelp)
+                  screen: HelpCenterView.self, check: Self.checkHelp),
+            Route(action: .copyToDay,
+                  stage1: "Eintrag lange drücken → Kopieren → unten „Einfügen“ → Tage wählen (DiaryPasteSheet)",
+                  stage2: "Eintrag-Detail → „Auf anderen Tag kopieren“ (Z2CopyToDaySheet), Rückgängig in der einen Leiste (Z2EntryCopy)",
+                  screen: Z2CopyToDaySheet.self, check: Self.checkCopyToDay)
         ]
     }
 
@@ -271,6 +277,34 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
         return p
     }
 
+    static func checkCopyToDay(_ env: Env) throws -> [String] {
+        var p = stageProblems(env)
+        let ctx = env.context
+        let cal = Calendar.current
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let meal = try makeMeal(ctx, at: now)
+        if !Z2EntryCopy.isOffered(for: meal, defaults: env.stage2) { p.append("Kopieren: Knopf fehlt in Stufe 2") }
+        if Z2EntryCopy.isOffered(for: meal, defaults: env.stage1) { p.append("Kopieren: Knopf erscheint in Stufe 1") }
+        let past = cal.date(byAdding: .day, value: -2, to: cal.startOfDay(for: now)) ?? now
+        let future = cal.date(byAdding: .day, value: 3, to: cal.startOfDay(for: now)) ?? now
+        // Stufe 2: bis heute eine echte Mahlzeit, danach vorgeplant; Rückgängig in der einen Leiste nimmt beides weg.
+        let bar = UndoBar()
+        let out = Z2EntryCopy.copy(meal, onto: [past, future], in: ctx, defaults: env.stage2, bar: bar, now: now)
+        if out.logged != 1 || out.planned != 1 { p.append("Kopieren: Ergebnis \(out.logged)/\(out.planned) statt 1/1") }
+        if try ctx.fetch(FetchDescriptor<Meal>()).count != 2 { p.append("Kopieren: Original oder Kopie fehlt") }
+        if try ctx.fetch(FetchDescriptor<PlannedMeal>()).count != 1 { p.append("Kopieren: Vorplanung fehlt") }
+        if bar.pending?.kind != .added { p.append("Kopieren: keine Rückgängig-Leiste in Stufe 2") }
+        bar.undo(in: ctx)
+        if try ctx.fetch(FetchDescriptor<Meal>()).count != 1 { p.append("Kopieren: Rückgängig entfernt die Kopie nicht") }
+        if try ctx.fetch(FetchDescriptor<PlannedMeal>()).count != 0 { p.append("Kopieren: Rückgängig entfernt die Vorplanung nicht") }
+        if try ctx.fetch(FetchDescriptor<Meal>()).first?.id != meal.id { p.append("Kopieren: Original verändert") }
+        // Stufe 1 bleibt: Kopie wird angelegt, aber keine Stufe-2-Leiste.
+        let bar1 = UndoBar()
+        Z2EntryCopy.copy(meal, onto: [past], in: ctx, defaults: env.stage1, bar: bar1, now: now)
+        if bar1.pending != nil { p.append("Kopieren: Stufe 1 zeigt plötzlich die Stufe-2-Leiste") }
+        return p
+    }
+
     static func checkGoals(_ env: Env) throws -> [String] {
         stageProblems(env) + profileProblems(.goals, group: .goals, destination: .pages([.goalEditor, .dailyTargets]), name: "Ziele")
     }
@@ -310,7 +344,7 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
             XCTAssertEqual(count + (known ? 1 : 0), 1, "\(action.rawValue): \(count) Weg(e) in der Tabelle, bekannte Lücke: \(known)")
         }
         XCTAssertEqual(listed.count, ParityAction.allCases.count)
-        XCTAssertEqual(ParityAction.allCases.count, 10, "D259 nennt zehn Aktionen")
+        XCTAssertEqual(ParityAction.allCases.count, 11, "D259 nennt zehn Aktionen, dazu D266 „Auf anderen Tag kopieren“")
     }
 
     /// Bekannte Lücken werden nicht still geduldet: solange eine eingetragen ist, schlägt dieser Test fehl.

@@ -180,6 +180,13 @@
 "z2.weight.field.a11y" = "Gewicht %1$@ %2$@";
 "z2.weight.less" = "0,1 %@ weniger";
 "z2.weight.more" = "0,1 %@ mehr";
+"z2.copy.action" = "Auf anderen Tag kopieren";
+"z2.copy.title" = "Auf anderen Tag kopieren";
+"z2.copy.purpose" = "Der Eintrag wird mit seiner Uhrzeit auf die gewählten Tage kopiert. Das Original bleibt.";
+"z2.copy.days" = "Tage";
+"z2.copy.confirm" = "Kopieren";
+"z2.copy.done.one" = "Eintrag kopiert";
+"z2.copy.done.many" = "%d Einträge kopiert";
 "weight.health" = "Aus Apple Health übernehmen";
 "weight.health.taken" = "Aus Apple Health übernommen, gemessen am %@. Bleibt nur in GainPlate auf diesem iPhone.";
 "weight.health.none" = "In Apple Health ist kein Gewicht zu finden, oder der Zugriff ist nicht erlaubt. Erlauben kannst du ihn in der Health-App unter Teilen, Apps, GainPlate.";
