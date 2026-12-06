@@ -150,14 +150,34 @@ struct ItemResultView: View {
                         sizeFocused = false
                     }
                 }
-                if analysis.isUsable {
+                if ResultHead.showsTopPutAway(surfaceOn: NewSurface.isOn, usable: analysis.isUsable, handedOver: handedOver) {
+                    // WW-0047: „Im Stapel ablegen und nächstes Teil“ auch oben, ohne bis ans Ende zu scrollen.
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
-                            if let card = ShareCard.render(image: listingImage, analysis: current, showPrice: showPrice, theme: theme, confirmed: confirmed) {
-                                shareItems = [card]
-                            }
+                            saveOnly()
+                            onRetake()
                         } label: {
-                            Label(T("sharecard.button"), systemImage: "rectangle.portrait.on.rectangle.portrait")
+                            Label(T(ResultHead.putAwayShortKey), systemImage: "tray.and.arrow.down")
+                        }
+                        .accessibilityLabel(T(ResultHead.putAwayA11yKey))
+                    }
+                }
+                if analysis.isUsable {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        if ResultHead.sharesCardInMenu(surfaceOn: NewSurface.isOn, usable: analysis.isUsable) {
+                            // WW-0047: „Als Karte teilen“ im Mehr-Menü, damit es nicht wie der Hauptknopf wirkt.
+                            Menu {
+                                Button { shareCard() } label: {
+                                    Label(T("sharecard.button"), systemImage: "rectangle.portrait.on.rectangle.portrait")
+                                }
+                            } label: {
+                                Label(T(ResultHead.moreKey), systemImage: "ellipsis.circle")
+                            }
+                            .accessibilityLabel(T(ResultHead.moreA11yKey))
+                        } else {
+                            Button { shareCard() } label: {
+                                Label(T("sharecard.button"), systemImage: "rectangle.portrait.on.rectangle.portrait")
+                            }
                         }
                     }
                 }
@@ -186,6 +206,12 @@ struct ItemResultView: View {
         }
     }
 
+    private func shareCard() {
+        if let card = ShareCard.render(image: listingImage, analysis: current, showPrice: showPrice, theme: theme, confirmed: confirmed) {
+            shareItems = [card]
+        }
+    }
+
     /// WW-0007: Die eigene Seite nach der Übergabe gibt es nur mit eingeschaltetem Schalter; sonst bleibt alles wie bisher.
     private var showsAfterSharePage: Bool {
         AfterShare.showsOwnPage(surfaceOn: NewSurface.isOn, handedOver: handedOver, usable: analysis.isUsable, backToListing: afterShareBack)
@@ -204,7 +230,12 @@ struct ItemResultView: View {
             onNextOpen: { nextOpenItem = next },
             onKeepScanning: { onRetake() },
             onUndo: { undoHandover() },
-            onBack: { afterShareBack = true }
+            onBack: { afterShareBack = true },
+            // WW-0048: ohne diese Werte bleiben Plattform-Knopf, Lücken- und Mängel-Hinweis der Seite unsichtbar.
+            platform: platform,
+            gaps: gaps,
+            flawsText: Selling.flawsText(current),
+            hasExtraPhoto: photos.count > 1
         )
         // WW-0026: Das Teilen-Menü hängt an der Seite, die nach der Übergabe sichtbar ist. Am Inhalt allein ginge es mit
         // dem Wechsel auf diese Seite verloren (`handOver()` setzt Teilen-Inhalt und Seitenwechsel im selben Schritt).
@@ -551,7 +582,16 @@ struct ItemResultView: View {
     private func formSection(_ section: ResultForm.Section) -> some View {
         switch section {
         case .photos:
-            photoStrip
+            VStack(alignment: .leading, spacing: 8) {
+                if ResultHead.showsHeading(surfaceOn: NewSurface.isOn) {
+                    Text(T(ResultHead.headingKey))
+                        .font(theme.font(.subheadline, weight: .semibold))
+                        .foregroundStyle(SurfaceStyle.current.primaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                photoStrip
+            }
         case .status:
             statusNotes
         case .listing:
