@@ -7,7 +7,7 @@
 | Eingaben | `Apps/GainPlate/PRUEFLISTE.md`, Gegenlese-Bericht `docs/abstimmung/gegenlesen-z1-2026-12-06.md` (cznay1, nur lesen). Aufgabenzeile in `Apps/GainPlate/AUFGABEN.md` auf `claude/project-thread-rszyxa`. |
 | Klasse und Modell | R (Haiku) oder S (Sonnet) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2, seit 6.12.2026 04:16 UTC |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 6.12.2026 04:16 UTC (Vorrat). Eigener Zweig `claude/zugang2-gp-0009`, Pull Request nach `claude/project-thread-rszyxa`; Zusammenführen macht Zugang 1. Im PR die Aufgabennummer nennen und in AUFGABEN.md abhaken.
