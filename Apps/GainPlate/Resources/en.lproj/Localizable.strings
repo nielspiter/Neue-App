@@ -4620,5 +4620,9 @@
 "ns.help.missedDays.where" = "“Today”: pick the day in the week strip and add entries";
 "ns.help.missedDays.body" = "It happens to everyone. A day without entries does not count as 0 in the weekly check, it is simply missing. You can add meals later on “Today”, even roughly with “approx.”. If a day with few entries looks incomplete, “Today” asks once, calmly. With “No, not everything” that day does not count in the weekly check, and your target stays as it is while there are too few usable days. It is about the average over weeks, not a perfect day.";
 "ns.p8.basics.calm.body" = "For you, numbers move into the background: no remaining amounts, no streaks, no pressure. Eating regularly and having good support matter more than any number. You can find help contacts in Profile under “Help” at any time. The app does not replace medical or therapeutic care.";
+/* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
+"z2.range.line" = "Usually between %1$@ and %2$@ kcal";
+"z2.range.origin" = "estimated from your photo";
+"z2.range.joined" = "%1$@ · %2$@";
 "s2.days.title" = "Days with entries: %d of %d";
 "s2.days.note" = "The last 7 days. A day off is not a setback.";
