@@ -1,8 +1,14 @@
-# Wiederwert: Store-Paket (Entwurf, Stand 3.12.2026)
+# Wiederwert: Store-Paket (Entwurf, Stand 6.12.2026)
 
 Inhalt: Regeln, Botschaften aus der Marktrunde, Store-Text DE/EN, Abo-Angaben mit Preisvorschlag, Store-Bilder, Hinweise für
 die Apple-Prüfung, Prüfliste Abo am iPhone, vorgemerkte Funktionen, offene Punkte. Nichts hiervon ist eingereicht. Eingereicht
 wird nur nach der Freigaberegel (Messlatte Nr. 11) und mit dem Ja des Inhabers.
+
+**Stand 6.12.2026 (WW-0030):** Untertitel, Werbetext, Beschreibung, Stichwörter (DE und EN) und die Bildtexte sind auf die **neue
+Oberfläche** (`NewSurface`, Formular, Preisart, Vorschau, „Übergeben, noch nicht online“, Stapel-Zeilen, Antworten) und auf die
+Befunde der Datenschutz-Prüfung vom 6.12. abgestimmt. Sie gelten erst, wenn die neue Oberfläche im App Store ist
+(`NewSurface.released = true`). Bleibt es bei der alten Oberfläche, fallen die Sätze der Tabelle „Nur mit neuer Oberfläche“ weg;
+der bisherige Text steht in der Git-Geschichte (Stand `3405fb80`). Die Zählung je Feld steht unter „Zeichenzählung“. Preise sind unverändert.
 
 Grundlage: Entscheidung des Inhabers vom 29.11.2026 14:20 UTC (Orientierung plus Weg zu echten Verkäufen, kein eBay-Datenzugang),
 Gegenprüfung Runde 5 und 6, App-Stand im Sammelzweig `ee3b6f7c`; überarbeitet am 3.12.2026 nach der Marktrunde
@@ -23,6 +29,9 @@ Regeln für diesen Text:
 - W-13: Kein „fertig zum Veröffentlichen“, kein „fertiges Inserat“. Es heißt „Inseratsentwurf“ oder „geprüftes Inserat zum
   Einfügen“. Fehlt der Plattform eine Pflichtangabe (Preis, bei Kleidung die Größe), nennt die App sie und erfindet sie nicht;
   der Nutzer ergänzt sie dort.
+- Bestand (Befund 6.12.): nie „nur auf dem iPhone gespeichert“, sondern „liegt in der App auf deinem iPhone, von uns keine Kopie; ein
+  iPhone-Backup kann ihn enthalten“ (wie `core.consent.stays.title.new` und `core.settings.privacy.body.new`).
+- Fotos werden zur Auswertung übertragen, das steht im Store-Text ausdrücklich (nicht „bleibt lokal“ als Gesamtaussage).
 - Datenschutz mit dem A17-Satz (`q.welcome.b3`) und nie pauschal „alles bleibt auf dem iPhone“: Der Bestand bleibt lokal; zur Auswertung gehen Fotos und bestimmte Angaben über den Vermittler an OpenAI; bei der Suche geht ein Suchbegriff an eBay (Astra 4, Fertig-Liste).
 - Die faire Obergrenze (25 am Tag, 150 im Monat, Testwoche 10 am Tag und 30 insgesamt) steht im Store-Text. Kein „unbegrenzt“.
 - Keine festen Euro-Beträge in der Beschreibung, solange der Preis nicht entschieden und in App Store Connect bestätigt ist.
@@ -30,8 +39,25 @@ Regeln für diesen Text:
 - Nur Zustände zeigen und beschreiben, die die App wirklich hat. Stand 3.12.2026: Die Änderungen vom 3.12. sind geschrieben,
   aber nicht gebaut und nicht fotografiert; am echten iPhone sind Kauf, Übergabe und Auswertung noch nicht geprüft.
 
-Den Store-Namen legt der Inhaber in App Store Connect fest. Längen sind am 3.12.2026 nachgezählt (Name und Untertitel höchstens
-30, Werbetext höchstens 170, Stichwörter höchstens 100 Zeichen).
+Den Store-Namen legt der Inhaber in App Store Connect fest. Längen sind am 6.12.2026 nachgezählt (Name und Untertitel höchstens
+30, Werbetext höchstens 170, Beschreibung höchstens 4000, Stichwörter höchstens 100); Tabelle unten.
+
+### Zeichenzählung (6.12.2026, per Skript mit Python `len`; Bytes in UTF-8 dazu, weil Umlaute zwei Bytes sind)
+
+| Feld | Zeichen | Bytes (UTF-8) | Grenze | Ergebnis |
+| --- | --- | --- | --- | --- |
+| Name DE „Wiederwert: Inserat aus Foto“ (unverändert, Vorschlag) | 28 | 28 | 30 | ok |
+| Name EN „Wiederwert: Photo to Listing“ (unverändert, Vorschlag) | 28 | 28 | 30 | ok |
+| Untertitel DE | 28 | 28 | 30 | ok |
+| Untertitel EN | 26 | 26 | 30 | ok |
+| Werbetext DE | 158 | 159 | 170 | ok |
+| Werbetext EN | 146 | 146 | 170 | ok |
+| Beschreibung DE | 3961 | 4073 | 4000 Zeichen | ok (Bytes sind für Apple nicht maßgeblich) |
+| Beschreibung EN | 3875 | 3923 | 4000 Zeichen | ok |
+| Stichwörter DE (mit Kommas) | 96 | 97 | 100 | ok, auch nach Bytes |
+| Stichwörter EN (mit Kommas) | 92 | 92 | 100 | ok |
+
+Die bisherige deutsche Beschreibung hatte 4125 Zeichen, also über der Grenze; sie ist mit dieser Fassung gekürzt.
 
 ## Botschaften aus der Marktrunde (ohne Konkurrenten zu nennen)
 
@@ -52,100 +78,96 @@ Was Nutzer an anderen Apps ärgert, und was wir dagegen sagen dürfen. Belege in
 
 **Name, Vorschlag (28):** Wiederwert: Inserat aus Foto
 
-**Untertitel (30):** Second Hand leichter verkaufen
+**Untertitel (28):** Inseratsentwurf aus dem Foto
 
-Bisheriger Untertitel „Vom Foto zum fertigen Inserat“ entfällt wegen W-13 („fertig“).
+Bisheriger Untertitel „Second Hand leichter verkaufen“ (30) war allgemeiner; „Vom Foto zum fertigen Inserat“ entfiel wegen W-13 („fertig“). „Entwurf“ sagt, was die App liefert.
 
-**Werbetext (149):** Foto machen, Angaben abhaken, Preis selbst festlegen. Wiederwert bereitet Text und Foto zum Einfügen vor. Kein Konto, kein Wochenabo, 3 Teile gratis.
+**Werbetext (158):** Foto machen, Angaben abhaken, Preis selbst festlegen. Wiederwert bereitet Entwurf, Text und Foto zum Einfügen vor. Kein Konto, kein Wochenabo, 3 Teile gratis.
 
-**Beschreibung:**
+**Beschreibung (3961 von 4000):**
 
-Wiederwert macht aus einem Foto einen geprüften Inseratsentwurf für deine gebrauchte Kleidung, Schuhe und Taschen. Andere gebrauchte Dinge wie Spielzeug, Bücher oder Haushaltsgeräte gehen auch.
+Wiederwert macht aus einem Foto einen Inseratsentwurf für deine gebrauchte Kleidung, Schuhe und Taschen. Du prüfst und bestätigst ihn selbst. Auch Spielzeug und Bücher gehen.
 
 SO GEHT'S
-• Foto machen. Wiederwert erkennt Art, Marke, Größe und Zustand, soweit sie im Bild zu sehen sind, und zeigt dir, woran es sie erkannt hat.
-• Angaben abhaken. Ins Inserat kommt nur, was du bestätigt hast. Steht etwas nicht fest, bleibt es weg. Mängel bleiben drin.
-• Preis festlegen. Du bekommst eine grobe Orientierung als Spanne und mit einem Tipp die verkauften Artikel bei eBay zum Vergleich. Den Preis legst du selbst fest. Einzelne Teile verkaufen sich oft deutlich darüber oder darunter, darum sagt die App das auch so.
-• Übergeben. Wiederwert bereitet Titel, Text und Foto zum Einfügen vor: Titel und Text zum Kopieren, das Foto zum Sichern oder Teilen. Einstellen tust du selbst in der App deiner Plattform (Vinted, Kleinanzeigen oder eBay). Fehlt dort noch eine Angabe, zum Beispiel der Preis, sagt Wiederwert dir das und erfindet nichts dazu. Vorher siehst du, was dir nach den Gebühren der Plattform etwa bleibt.
+• Foto machen: bis zu drei Fotos (Teil, Etikett, Mängel). Marke, Größe oder Mängel kannst du dazu tippen oder diktieren. Art, Marke, Größe und Zustand liest Wiederwert, soweit sichtbar, und zeigt, woran.
+• Ein Formular von oben nach unten: Fotos, Titel, Text, Angaben, Preis, Versand. Marke, Größe und Zustand wählst du aus; was die App nicht sicher erkennt, steht als „bitte wählen“ da.
+• Preis: eine grobe Orientierung als Spanne, dazu mit einem Tipp verkaufte Artikel bei eBay. Den Preis legst du selbst fest, dazu die Preisart (Festpreis, VB, zu verschenken; sie steht nur im Text für Kleinanzeigen).
+• Vorschau und Übergabe: Erst eine Vorschau (bei der Plattform kann es anders aussehen), dann liegen Titel und Text zum Kopieren und das Foto zum Sichern oder Teilen bereit. Einstellen tust du selbst in der App deiner Plattform (Vinted, Kleinanzeigen, eBay). Fehlt dort eine Angabe, etwa der Preis, sagt Wiederwert es dir und erfindet nichts. Vorher siehst du, was nach Gebühren etwa bleibt.
+• Danach steht es als „Übergeben, noch nicht online“ im Stapel, online erst auf dein Wort.
+• Antworten an Käufer: feste Textbausteine (noch da?, Preis, Versand, Abholung) zum Kopieren. Nur Vorschläge, ohne KI.
 
 FÜR VIELE TEILE
-• Stapel: mehrere Teile nacheinander fotografieren und später in Ruhe einstellen. Ein Stapel für alle deine Plattformen.
-• Der Stapel ist deine Arbeitsliste: Er zeigt, welche Teile dich noch brauchen. Als online gilt ein Teil erst, wenn du es sagst.
-• Fahrplan je Teil: eingestellt, verkauft, verschickt.
-• Einnahmen mit Sparziel. Deine eigenen Verkäufe („geschätzt → erzielt“) werden zu deinem Richtwert für das nächste Teil.
-
-ANGEBOT PRÜFEN
-Vor dem Kauf eines gebrauchten Teils: verlangten Preis eintragen, verkaufte Artikel ansehen, Vergleichspreis eintragen. Erst dann sagt Wiederwert, ob das Angebot darüber oder darunter liegt, und schlägt ein Gegenangebot vor.
+• Stapel: mehrere Teile nacheinander fotografieren, später einstellen. Jede Zeile zeigt Foto, Titel, Preis und Stand; lange drücken öffnet Bearbeiten, Verkauft, Löschen. Eine Arbeitsliste für alle Plattformen.
+• Fahrplan je Teil (eingestellt, verkauft, verschickt) und Einnahmen mit Sparziel: Deine eigenen Verkäufe („geschätzt → erzielt“) werden dein Richtwert.
+• Angebot prüfen: Vor dem Kauf trägst du verlangten Preis und eigenen Vergleichspreis ein; dann sagt Wiederwert, ob das Angebot darüber oder darunter liegt.
 
 WAS WIEDERWERT NICHT TUT
-• Es stellt nichts für dich ein und meldet sich nicht bei deiner Plattform an. Dein Konto dort bleibt unberührt.
-• Es nennt keinen sicheren Preis. Aus einem Foto geht das nicht; die Orientierung ist grob.
+• Es stellt nichts für dich ein und meldet sich nicht bei deiner Plattform an.
+• Es nennt keinen sicheren Preis, nur eine grobe Orientierung.
 • Es prüft keine Echtheit. Bei oft gefälschten Marken zeigt die App eine Prüfliste.
 
 GUT ZU WISSEN
-• Kein Konto, keine E-Mail-Adresse. Dein Bestand wird nur auf dem iPhone gespeichert: Teile, Inserate, Preise und Einnahmen. Löschst du die App, ist er weg; als Tabelle kannst du ihn vorher teilen.
-• Vor der ersten Auswertung zeigt dir die App, was an wen geht: die Fotos und bestimmte Angaben (Sprache, Land, deine Antworten zu Marktplätzen und Ziel, ein freiwillig eingetippter Text) über unseren Vermittler an OpenAI; von uns nicht gespeichert und nicht zum Training verwendet, der KI-Dienst kann Anfragen kurz vorhalten. Stimmst du nicht zu, wird nichts gesendet; Stapel, Fahrplan und Einnahmen nutzt du trotzdem.
-• Getrennt davon die eBay-Suche: Nur wenn du „Verkaufte Artikel ansehen“ antippst, geht ein Suchbegriff an eBay. Kein Foto.
-• Die Auswertung macht eine KI. Sie kann sich irren, darum hakst du jede Angabe selbst ab.
+• Kein Konto, keine E-Mail-Adresse. Dein Bestand (Teile, Inserate, Preise, Einnahmen) liegt in der App auf deinem iPhone. Von uns gibt es keine Kopie; ein iPhone-Backup kann ihn enthalten. Löschst du die App, ist er auf dem iPhone weg; vorher kannst du ihn als Tabelle teilen.
+• Vor der ersten Auswertung zeigt dir die App, was an wen geht: Deine Fotos und bestimmte Angaben (Sprache, Land, Antworten zu Marktplätzen und Ziel, Text zum Foto) gehen über unseren Vermittler an OpenAI, dazu eine zufällige Gerätekennung gegen Missbrauch. Von uns wird nichts gespeichert. Der KI-Dienst nutzt Anfragen nach seinen Bedingungen nicht zum Training, kann sie aber kurz vorhalten. Ohne Zustimmung wird nichts gesendet.
+• Nur bei „Verkaufte Artikel ansehen“ geht ein Suchbegriff an eBay, kein Foto.
+• Die KI kann sich irren, darum hakst du jede Angabe selbst ab.
 • Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden.
 
 PREMIUM
-• Ohne Abo: 3 Teile erfasst du gratis, ohne Testzeit und ohne Ablaufdatum. Erfasste Teile, Inserate und Fahrplan bleiben auch ohne Abo erhalten.
-• Zwei klare Preise: jährlich (für neue Abonnenten mit 7 Tagen gratis) oder monatlich (ohne Gratiszeit). Kein Wochenabo, keine Zusatzkäufe. Den Preis in deinem Land und den Tag der ersten Abbuchung siehst du vor dem Kauf in der App.
-• Mit Abo erfasst du bis zu 25 Teile am Tag und 150 im Monat, in der Testwoche bis zu 10 am Tag und 30 insgesamt. Gezählt werden nur gelungene Auswertungen. Stapel, Fahrplan, Teilen und Tabelle gehen immer weiter.
-• Das Abo verlängert sich automatisch, wenn du es nicht mindestens 24 Stunden vor Ablauf kündigst. Nach den 7 Gratistagen wird der Jahrespreis abgebucht, wenn du nicht vorher kündigst. Kündigen und verwalten: iPhone-Einstellungen, dein Name, Abonnements. Die Zahlung läuft über dein Apple-Konto.
+• Ohne Abo: 3 Teile gratis, ohne Testzeit und ohne Ablaufdatum. Gespeicherte Teile bleiben auch ohne Abo.
+• Zwei Preise: jährlich (neue Abonnenten: 7 Tage gratis) oder monatlich. Kein Wochenabo, keine Zusatzkäufe. Preis und Tag der ersten Abbuchung siehst du vor dem Kauf in der App.
+• Mit Abo bis zu 25 Teile am Tag und 150 im Monat, in der Testwoche 10 am Tag und 30 insgesamt. Gezählt werden nur gelungene Auswertungen.
+• Das Abo verlängert sich automatisch, wenn du es nicht mindestens 24 Stunden vor Ablauf kündigst. Nach den 7 Gratistagen wird der Jahrespreis abgebucht. Kündigen: iPhone-Einstellungen, Abonnements. Zahlung über dein Apple-Konto.
 • Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 • Datenschutz: https://nielspiter.github.io/Neue-App/wiederwert/privacy.html
 
 **Stichwörter (96):** kleidung,ausmisten,flohmarkt,gebraucht,kleiderschrank,anzeige,verkaufstext,schuhe,taschen,trödel
 
-Nicht in den Stichwörtern, weil schon in Name und Untertitel: Inserat, Foto, Second Hand, verkaufen. Bleibt der Name bei
+Nicht in den Stichwörtern, weil schon in Name und Untertitel: Inserat, Inseratsentwurf, Foto, verkaufen. Bleibt der Name bei
 „Wiederwert“ allein, „inserat“ statt „verkaufstext“ einsetzen (dann 91 Zeichen).
 
 ## English
 
 **Name, proposal (28):** Wiederwert: Photo to Listing
 
-**Subtitle (29):** Sell second-hand, less typing
+**Subtitle (26):** Listing draft from a photo
 
-**Promotional text (139):** Take a photo, tick the facts, set your own price. Wiederwert prepares text and photo for pasting. No account, no weekly plan, 3 items free.
+**Promotional text (146):** Take a photo, tick the facts, set your own price. Wiederwert prepares draft, text and photo for pasting. No account, no weekly plan, 3 items free.
 
-**Description:**
+**Description (3875 of 4000):**
 
-Wiederwert turns a photo into a checked listing draft for your used clothes, shoes and bags. Other used things such as toys, books or household items work too.
+Wiederwert turns a photo into a listing draft for your used clothes, shoes and bags. You check and confirm it yourself. Toys, books or household items work too.
 
 HOW IT WORKS
-• Take a photo. Wiederwert reads item type, brand, size and condition as far as they are visible, and shows what it based them on.
-• Tick the facts. Only what you confirmed goes into the listing. Anything unclear is left out. Flaws stay in.
-• Set your price. You get a rough guide as a range and, with one tap, sold items on eBay to compare. You set the price yourself. Single items often sell well above or below the guide, and the app says so.
-• Hand it over. Wiederwert prepares title, text and photo for pasting: title and text to copy, the photo to save or share. You post it yourself in your platform's app (Vinted, Kleinanzeigen or eBay). If the platform still needs a detail, for example the price, Wiederwert tells you and does not make it up. Before that, you see roughly what you keep after the platform's fees.
+• Take a photo: up to three (item, label, flaws). You can type or dictate brand, size or flaws. Wiederwert reads item type, brand, size and condition as far as visible and shows what it based them on.
+• One form, top to bottom: photos, title, text, facts, price, shipping. You pick brand, size and condition; whatever the app is not sure about shows as "please choose". Flaws stay in the text.
+• Price: a rough guide as a range, plus sold items on eBay with one tap. You set the price yourself, plus the price type (fixed, negotiable, free; it appears only in the Kleinanzeigen text).
+• Preview and hand-over: First a preview (on the platform it may look different), then title and text to copy and the photo to save or share. You post it yourself in your platform's app (Vinted, Kleinanzeigen or eBay). If the platform needs a detail, such as the price, Wiederwert tells you and does not make it up. You see roughly what you keep after fees.
+• Afterwards the item sits in your stack as "Handed over, not online yet", online only when you say so.
+• Replies to buyers: fixed text snippets (still available?, price, shipping, pickup) to copy. Suggestions only, no AI.
 
 FOR MANY ITEMS
-• Stack: photograph several items in a row and list them later. One stack for all your platforms.
-• The stack is your to-do list: it shows which items still need you. An item counts as online only when you say so.
-• A plan for each item: listed, sold, shipped.
-• Earnings with a savings goal. Your own sales ("estimated → received") become your guide for the next item.
-
-CHECK AN OFFER
-Before buying a used item: enter the asking price, look at sold items, enter a comparison price. Only then does Wiederwert tell you whether the offer is above or below it and suggest a counter-offer.
+• Stack: photograph several items in a row, list them later. Each row shows photo, title, price and status; press and hold to edit, mark as sold or delete. It is your to-do list for all platforms.
+• A plan for each item (listed, sold, shipped) and earnings with a savings goal: your own sales ("estimated → received") become your guide.
+• Check an offer: before buying, enter the asking price and your own comparison price; Wiederwert tells you whether the offer is above or below it.
 
 WHAT WIEDERWERT DOES NOT DO
-• It does not post anything for you and does not sign in to your platform. Your account there stays untouched.
-• It does not give a reliable price. A photo cannot do that; the guide is rough.
+• It does not post anything for you and does not sign in to your platform.
+• It does not give a reliable price; the guide is rough.
 • It does not verify authenticity. For often-faked brands the app shows a checklist.
 
 GOOD TO KNOW
-• No account, no email address. Your inventory is stored only on your iPhone: items, listings, prices and earnings. If you delete the app, it is gone; you can share it as a table before.
-• Before the first analysis the app shows you what goes to whom: the photos and certain details (language, country, your answers on marketplaces and goal, optional typed text) go through our relay to OpenAI; we do not store them or use them for training, the AI service may keep requests for a short time. If you decline, nothing is sent; stack, plan and earnings still work.
-• Separately, the eBay search: only when you tap "See sold items" does a search term go to eBay. No photo.
-• The analysis is done by an AI. It can be wrong, which is why you tick every fact yourself.
+• No account, no email address. Your inventory (items, listings, prices, earnings) lives in the app on your iPhone. We keep no copy; an iPhone backup may include it. If you delete the app, it is gone from the iPhone; you can share it as a table before.
+• Before the first analysis the app shows you what goes to whom: your photos and certain details (language, country, answers on marketplaces and goal, text with the photo) go through our relay to OpenAI, plus a random device ID against misuse. We store nothing. Under its terms, the AI service does not use requests for training and may keep them briefly. Without your consent nothing is sent; stack, plan and earnings still work.
+• Only "See sold items" sends a search term to eBay, no photo.
+• The AI can be wrong, so you tick every fact yourself.
 • Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay.
 
 PREMIUM
-• Without a subscription: you can add 3 items for free, with no trial period and no expiry. Added items, listings and plans stay available without a subscription.
-• Two clear prices: yearly (with a 7-day free trial for new subscribers) or monthly (no free trial). No weekly plan, no add-on purchases. The app shows the price for your country and the date of the first charge before you buy.
-• With a subscription you can add up to 25 items a day and 150 a month, in the trial week up to 10 a day and 30 in total. Only successful analyses count. Stack, plan, sharing and table always keep working.
-• The subscription renews automatically unless you cancel at least 24 hours before the end of the period. After the 7 free days the yearly price is charged unless you cancel before. Cancel and manage: iPhone Settings, your name, Subscriptions. Payment is charged to your Apple account.
+• Without a subscription: 3 items free, no trial period, no expiry. Saved items, listings and plans stay available.
+• Two prices: yearly (new subscribers: 7 days free) or monthly (no free trial). No weekly plan, no add-on purchases. The app shows the price and the date of the first charge before you buy.
+• With a subscription up to 25 items a day and 150 a month, in the trial week 10 a day and 30 in total. Only successful analyses count.
+• The subscription renews automatically unless you cancel at least 24 hours before the end of the period. After the 7 free days the yearly price is charged unless you cancel before. Cancel: iPhone Settings, your name, Subscriptions. Payment is charged to your Apple account.
 • Terms of use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 • Privacy policy: https://nielspiter.github.io/Neue-App/wiederwert/privacy.html
 
@@ -238,7 +260,34 @@ Sätze der Bezahlseite (stehen so in der App, `Resources/de.lproj/Localizable.st
   beides; für den nächsten Bau die 150 auch auf die Bezahlseite nehmen.
 - Unten: „Ohne Abo bleiben Stapel, Inserate und Verkaufsplan für deine gespeicherten Teile erhalten, auch nach den 3 Gratis-Teilen.“
 
-## Store-Bilder (Plan vom 3.12.2026)
+## Store-Bilder für die neue Oberfläche (Stand 6.12.2026, WW-0030)
+
+Gilt ab Freigabe der neuen Oberfläche; die Tabelle „Plan vom 3.12.2026“ darunter beschreibt die bisherige Oberfläche. Jede
+Überschrift hat höchstens sechs Wörter und sagt nur, was das Bild zeigt. Aufnahmen: Die privaten Zeilen `privat-w01` bis
+`privat-w06` in `screenshots.txt` (Schalter `-newSurface YES`) zeigen die Bildschirme; sie sind noch nicht für den Store
+vorgesehen und die Bilder müssen vor dem Verwenden angesehen werden (Überschrift passt zum Bild? EN nicht abgeschnitten?).
+
+| Nr. | Zeile in `screenshots.txt` | Zeigt | Überschrift DE | Überschrift EN |
+| --- | --- | --- | --- | --- |
+| 1 | `privat-w01-ergebnis-formular` | Formular: Fotoleiste, Titel, Text, Angaben | Vom Foto zum Inseratsentwurf | From photo to listing draft |
+| 2 | `privat-w02-ergebnis-angaben-zeilen` | Auswahlzeilen, „bitte wählen“ | Unsicheres bleibt offen | Unsure stays open |
+| 3 | `privat-w03-ergebnis-preis-preisart` | Preisspanne „etwa“, Preisart, eigener Preis | Preis: Spanne, du entscheidest | Price: a range, you decide |
+| 4 | `privat-w04-vorschau-inserat` | Vorschau von Titel, Text, Foto | Erst Vorschau, dann Teilen | Preview first, then share |
+| 5 | `privat-w05-erfolgsmoment-uebergabe` | „Übergeben, noch nicht online“ | Online erst, wenn du es sagst | Online only when you say so |
+| 6 | `privat-w06-stapel-meine-inserate` | Stapel-Zeilen mit Foto, Titel, Preis, Stand | Viele Teile, eine Arbeitsliste | Many items, one to-do list |
+| 7 | `5-einnahmen` (Schalter plus `-newSurface YES` prüfen) | Einnahmen, Sparziel | Deine Verkäufe im Blick | Keep track of your sales |
+
+Zweite Zeile (klein): Bild 3 „Den Preis legst du selbst fest.“ / „You set the price yourself.“; Bild 4 „Einstellen tust du selbst in der App
+deiner Plattform.“ / „You post it yourself in your platform's app.“; Bild 7 „Beispielzahlen“ / „Sample figures“.
+Nicht verwenden: Bild mit „Antworten an Käufer“ als Hauptbild (nur Textbausteine, ohne KI; kein Versprechen von Antworten oder
+Verkäufen). Keine Überschrift nennt Betrag, Gewinn, Marke, Plattform oder eine andere App; „Vorschau“ nie als „so sieht es bei der
+Plattform aus“ (die Vorschau sagt selbst, dass es dort anders aussehen kann).
+
+Nur mit neuer Oberfläche (fällt bei der alten weg): Satz zu Formular und „bitte wählen“, Preisart, Vorschau, „Übergeben, noch nicht
+online“, Stapel-Zeilen mit langem Drücken, Antworten an Käufer, Tippen oder Diktieren („Diktieren“ ist das Mikrofon der Tastatur
+des iPhones, nicht eine eigene Funktion), Bilder 1 bis 6 oben.
+
+## Store-Bilder (Plan vom 3.12.2026, bisherige Oberfläche)
 
 Sieben Bilder, Hochformat, ein achtes als Ersatz. Reihenfolge so, dass die ersten drei den Kern zeigen (sie stehen in der Suche
 neben dem Namen). Quelle sind die Bildschirmfotos aus `Apps/Wiederwert/screenshots.txt`; „Schalter“ sind die Startargumente der
@@ -421,9 +470,21 @@ den A17-Satz und die Prüfhinweise oben anpassen. Portopreise nur mit „etwa“
    Connect. Bleibt es bei „Wiederwert“, die Stichwörter wie oben beschrieben anpassen.
 9. Bezahlseite: Die Überschrift „Schneller zum fertigen Inserat“ und die Zeile „Fertiger Inseratstext“ sagen „fertig“ (W-13), und
    die Monatsgrenze 150 steht dort nicht. Beides braucht einen Bau, deshalb hier nur vorgemerkt.
-10. Im Store-Text steht jetzt „Löschst du die App, ist der Bestand weg“. Eine Sicherung gibt es nicht, nur die Tabelle zum Teilen.
-    Eine echte Sicherung ist fürs erste Update vorgemerkt (Marktrunde, Ärgernis 7).
+10. Im Store-Text steht „Löschst du die App, ist der Bestand auf dem iPhone weg“ und „ein iPhone-Backup kann ihn enthalten“. Eine
+    eigene Sicherung der App gibt es nicht, nur die Tabelle zum Teilen. Eine echte Sicherung ist fürs erste Update vorgemerkt
+    (Marktrunde, Ärgernis 7).
 11. Maße bei Kleidung (Länge, Breite) fragt die App nicht ab; im eBay-Forum ist genau das ein häufiger Vorwurf an KI-Inserate.
     Der Store-Text verspricht deshalb keine Maße. Vorschlag fürs erste Update (Marktrunde, Ärgernis 4).
 12. Vor dem Start die Marktrunde wiederholen: Kleinanzeigen rollt seit 17.11.2026 einen eigenen Wert-Scanner mit Anzeige aus dem
     Foto aus. Sobald er bei allen angekommen ist, den Abschnitt „Für viele Teile“ noch weiter nach vorn ziehen.
+
+13. **Fragen an Niels (Rechtsfragen, nicht von uns entschieden; WW-0030):**
+    a) Der Store-Text sagt: „Der KI-Dienst nutzt Anfragen nach seinen Bedingungen nicht zum Training, kann sie aber kurz vorhalten.“
+       Das entspricht dem Wortlaut in der App (`core.settings.privacy.body.new`). Darf diese Aussage im Store stehen, oder soll sie
+       dort ganz entfallen (auf OpenAIs Bedingungen verweisen)? Der ältere Satz „von uns nicht zum Training verwendet“ (A17,
+       `q.welcome.b3`) steht in der App und in den Prüfhinweisen weiter; er ist nicht mehr im Store-Text.
+    b) Ist „Von uns wird nichts gespeichert / von uns keine Kopie“ rechtlich so zu sagen, solange Cloudflare den Vermittler betreibt
+       und eine zufällige Gerätekennung mitgeht? Die Kennung nennt der Store-Text jetzt ausdrücklich.
+    c) Reicht „ein iPhone-Backup kann ihn enthalten“, oder soll die Datenschutz-Seite (`privacy.html`) es ausführlicher sagen?
+    d) Die Angaben zur Kategorie bei Kleinanzeigen und Vinted (WW-0011) stehen bewusst nicht im Store-Text, weil die Pfade nicht an
+       den echten Seiten geprüft sind.
