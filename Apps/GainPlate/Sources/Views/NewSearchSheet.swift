@@ -443,7 +443,7 @@ struct NewSearchSheet: View {
                 ForEach(Array(own.enumerated()), id: \.element.persistentModelID) { offset, food in
                     if offset > 0 { Divider() }
                     foodRow(title: food.displayName, detail: food.per100Text, isSaved: nil,
-                            onTap: { amountFood = food }, onBookmark: nil)
+                            onTap: { amountFood = food }, onBookmark: nil, origin: .forOwn())
                 }
                 // Platz für die deutsche Lebensmittel-Suche (Paket P9): ihre Treffer kommen hier vor den Treffern
                 // aus Open Food Facts hinein, in deutscher Reihenfolge.
@@ -484,7 +484,8 @@ struct NewSearchSheet: View {
         let meal: Meal = savedCandidate(product)
         return foodRow(title: product.name, detail: subtitle, isSaved: isSaved(name: meal.name),
                        onTap: { selected = product },
-                       onBookmark: { Favorites.toggle(meal, favorites: favorites, in: context) })
+                       onBookmark: { Favorites.toggle(meal, favorites: favorites, in: context) },
+                       origin: .forProduct(id: product.id))
     }
 
     // MARK: Bausteine
@@ -506,7 +507,7 @@ struct NewSearchSheet: View {
 
     /// Eine Zeile: Name, eine Zeile Werte, rechts das Lesezeichen (nil = ohne Lesezeichen).
     private func foodRow(title: String, detail: String, isSaved: Bool?, onTap: @escaping () -> Void,
-                         onBookmark: (() -> Void)?) -> some View {
+                         onBookmark: (() -> Void)?, origin: Z2SearchOrigin? = nil) -> some View {
         HStack(spacing: style.spacing.s) {
             Button(action: onTap) {
                 VStack(alignment: .leading, spacing: style.spacing.xs) {
@@ -520,6 +521,16 @@ struct NewSearchSheet: View {
                         .foregroundColor(style.secondaryText.color)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
+                    // GP-0023: Herkunfts-Etikett, nur mit Schalter Stufe 2.
+                    if let origin, Z2SearchOrigin.isShown() {
+                        Text(T(origin.textKey))
+                            .font(.caption2.weight(.semibold))
+                            .foregroundColor(style.secondaryText.color)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 2)
+                            .overlay(Capsule().stroke(style.secondaryText.color.opacity(0.5), lineWidth: 1))
+                            .accessibilityLabel(T(origin.textKey))
+                    }
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
