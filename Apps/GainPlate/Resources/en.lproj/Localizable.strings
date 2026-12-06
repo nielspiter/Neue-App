@@ -2832,6 +2832,9 @@
 "own4.start.new" = "Start fresh";
 "own4.start.restore" = "Read in existing backup";
 "own4.start.restore.d" = "New iPhone? Take over diary, goals and own dishes from your backup file.";
+"gp64.demo.a11y" = "Example: a plate photo turns into a number. The %d kcal are only an example, not a number for you.";
+"gp64.demo.caption" = "Just an example: your photo becomes a number you can check and change.";
+"gp64.demo.unit" = "kcal";
 "own4.backup.restore.d" = "Purpose: check a backup, look at it and restore it on this iPhone.";
 "own4.restore.purpose.first" = "Choose your backup file, e.g. from “Files” or via AirDrop. Then you see what is in it before anything is taken over.";
 "own4.restore.purpose.running" = "Choose a backup file. You first see what is in it. Only “Replace” changes anything on this iPhone.";

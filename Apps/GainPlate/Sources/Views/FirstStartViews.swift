@@ -56,6 +56,8 @@ struct WelcomeStartView: View {
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                // D234: ruhige Vorführung, nur neue Oberfläche und Stufe 2.
+                if WelcomeDemo.isOn(defaults: .standard) { WelcomeDemoView() }
                 Text(GainPrivacy.sentence)
                     .font(.footnote)
                     .foregroundStyle(.secondary)

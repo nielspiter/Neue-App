@@ -407,6 +407,11 @@ dark
 privat-hilfe-foto-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -adPage helpCenter -p8HelpQuery Foto
 light
 
+# GP-0064 (D234) Willkommen mit ruhiger Vorführung „Teller-Foto → Zahl“, Vorher (Stufe 1) und Nachher (Stufe 2).
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-willkommen-]
+privat-willkommen-s1 -shotStage 0 -shotWelcome YES -newSurface YES
+privat-willkommen-s2 -shotStage 0 -shotWelcome YES -newSurface YES -surfaceStage2 YES
+
 # GP-0051 (D221, Stufe-2-Nr. 5) „Teller“ statt Ring auf der ersten Heute-Karte, Vorher (Ring) und Nachher (Teller), hell und dunkel.
 # Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-teller-]
 # Startargument -z2Plate YES gibt es nur für Bildschirmfotos (ab Werk aus, auch in TestFlight wirkungslos).
