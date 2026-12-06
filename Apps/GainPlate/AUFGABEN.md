@@ -408,16 +408,24 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 - [ ] D288 Leistungstest Stufe 2: Heute, Verlauf (D277) und Fortschritt mit 1 Jahr Einträgen; Berechnung der Seiten-Modelle unter großzügiger Summen-Grenze (Lehre 6.12.: nie knapp messen) | Z2
 - [x] D289 Englische Texte Stufe 2 gegenlesen: alle z2.*/ns.*-Schlüssel EN natürlich, kurz, gleicher Inhalt wie DE; keine Pauschal-Datenschutzsätze (A17); Änderungsliste im PR | Z2
 - [ ] D290 Speichern schlägt fehl (Stufe 2): ehrliche Karte „Konnte nicht gespeichert werden“ mit „Nochmal“, Eingaben bleiben erhalten; zentral in einer Hilfsfunktion; DE/EN, Test | Z2
-- [ ] D291 Fotoliste D214 um D276–D290 und GP-0114 ergänzen (s1/s2-Paare hell/dunkel, privat), damit das zweite Blindurteil alles sieht | Z2
+- [x] D291 Fotoliste D214 um D276–D290 und GP-0114 ergänzen (s1/s2-Paare hell/dunkel, privat), damit das zweite Blindurteil alles sieht | Z2
 
 > Hinweis (6.12. 17:50 UTC): Seit Niels' Entscheidung 6.12. 16:45 UTC gilt das Zwischenziel „Cal AI zu 100 %“ (`koordination/zugang2/apps/GainPlate.md` auf cznay1). Offene Z2-Zeilen D276–D291 nur so umsetzen, dass das Aussehen Cal AI nah bleibt (keine eigene Farbwelt, keine eckigen Formen, kein „Teller“); Funktionen, Tests, Lesbarkeit, Haptik, ruhige Bewegung bleiben erwünscht. D276 prüft dann die Stil-Werte der nahen Fassung statt `SurfaceStyle.stage2`.
 
 ### Nachschub Z2 (6.12. 20:50 UTC, Zwischenziel „Cal AI zu 100 %“, ohne Niels' Ja; Datei-übergreifende Prüftests D237, D276, D283 beachten)
-- [ ] D292 Abgleich neu zählen: `docs/calai-test-2026-12-06.md` (cznay1) nach GP-0114–GP-0137 fortschreiben (ganz/teilweise/fehlt je Funktion mit Code-Beleg), neue Datei `Apps/GainPlate/docs/calai-test-<Datum>.md` auf rszyxa | Z2
+- [x] D292 Abgleich neu zählen: `docs/calai-test-2026-12-06.md` (cznay1) nach GP-0114–GP-0137 fortschreiben (ganz/teilweise/fehlt je Funktion mit Code-Beleg), neue Datei `Apps/GainPlate/docs/calai-test-<Datum>.md` auf rszyxa | Z2
 - [x] D293 (schon mit GP-0120/PR 243 erledigt, gestrichen) Inventar A11 „Woher kennst du uns?“ im Einstieg der neuen Oberfläche: Auswahl wie im Leitbild, überspringbar, Antwort nur auf dem iPhone, wird nirgends übertragen, mit „Fragen neu beantworten“ zurücksetzbar; Test | Z2
 - [ ] D294 (zurückgestellt bis nach Mi 9.12.: braucht Kern-Baustein `reviewPromptOnce`, Vorschlag in PR 243; Kern pflegt Zugang 1) Inventar A19 Bitte um Bewertung: einmal nach dem fertigen Plan über Apples Bewertungs-Abfrage (vorhandene CoreServices-Stelle), nie im Schutzfall, nie öfter als Apple erlaubt; Test der Bedingungen | Kern
-- [ ] D295 Kontrast nach GP-0121 (Stil zurück zu Cal AI): Kontrast-Test D249 auf die heutigen Stil-Werte hell und dunkel anwenden (≥ 4,5:1, große Zahlen ≥ 3:1), Ausreißer nur in Apps/GainPlate angleichen | Z2
-- [ ] D296 Einheitliche Begriffe: Prüftest, dass DE/EN-Texte der neuen Oberfläche je Begriff nur eine Benennung nutzen (z. B. Eiweiß/Protein, Kohlenhydrate/Carbs, Mahlzeit/Essen), Abweichungen angleichen | Z2
-- [ ] D297 Leere Zustände und Fehlerkarten (D248, D273) an den Cal-AI-nahen Stil nach GP-0121 angleichen, Verhalten gleich; Test | Z2
+- [x] D295 Kontrast nach GP-0121 (Stil zurück zu Cal AI): Kontrast-Test D249 auf die heutigen Stil-Werte hell und dunkel anwenden (≥ 4,5:1, große Zahlen ≥ 3:1), Ausreißer nur in Apps/GainPlate angleichen | Z2
+- [x] D296 Einheitliche Begriffe: Prüftest, dass DE/EN-Texte der neuen Oberfläche je Begriff nur eine Benennung nutzen (z. B. Eiweiß/Protein, Kohlenhydrate/Carbs, Mahlzeit/Essen), Abweichungen angleichen | Z2
+- [x] D297 Leere Zustände und Fehlerkarten (D248, D273) an den Cal-AI-nahen Stil nach GP-0121 angleichen, Verhalten gleich; Test | Z2
 - [ ] D298 Funktions-Gleichstand D259 um alle neuen Wege aus GP-0114–GP-0134 ergänzen (Einstieg, Plus-Menü, Training beschreiben, Gespeichert, Kalender, Vorschläge, Einstellungen) | Z2
-- [ ] D299 Leistungstest Start: Aufbau der Seiten-Modelle von „Heute“ mit allen neuen Karten bei 1 Jahr Daten unter großzügiger Summen-Grenze (Lehre 6.12.) | Z2
+- [x] D299 Leistungstest Start: Aufbau der Seiten-Modelle von „Heute“ mit allen neuen Karten bei 1 Jahr Daten unter großzügiger Summen-Grenze (Lehre 6.12.) | Z2
+
+### Nachschub Z2 (6.12. 21:50 UTC, Cal AI 100 %, Qualität der neuen Seiten aus GP-0114–GP-0145, ohne Niels' Ja; Prüftests D237, D276, D283 beachten)
+- [ ] D300 Schutzfall-Sammeltest D260 um die neuen Seiten erweitern (Einstieg-Extras, Kalender, Gewichtsverlauf, Essensvorschläge, Training beschreiben, Einstellungen): keine Zielwerte, keine Prognose, keine Wertung | Z2
+- [ ] D301 Rückgängig-Sammeltest: jeder Lösch- und Änderungsweg der neuen Seiten nutzt die eine Leiste (UndoBar) und stellt den alten Stand vollständig her; Test je Weg | Z2
+- [ ] D302 VoiceOver für die neuen Seiten (Einstieg-Extras, Plus-Menü-Kacheln, Kalender, Gewichtsverlauf, Vorschläge): Beschriftungen DE/EN, Zahlen mit „ca.“-Regel; Test der Beschriftungen | Z2
+- [ ] D303 Größte Schrift für die neuen Seiten: nichts abgeschnitten (Kacheln, Kalender, Diagramm-Achsen, Einstieg); Anpassungen und private Fotoliste „privat-xxl-*“ | Z2
+- [ ] D304 Englische Texte der Schlüssel aus GP-0114–GP-0145 gegenlesen: natürlich, kurz, gleicher Inhalt wie DE, keine Pauschal-Datenschutzsätze (A17); Änderungsliste im PR | Z2
+- [ ] D305 Fotoliste D214 um alle Seiten aus GP-0114–GP-0145 ergänzen (hell/dunkel, privat), damit Niels' Durchklick und das zweite Urteil alles sehen | Z2
