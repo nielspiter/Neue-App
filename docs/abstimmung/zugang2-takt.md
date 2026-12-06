@@ -88,3 +88,4 @@ Zeit UTC | Auftrag | Modell | geliefert | Grund, falls nein
 2026-12-06 21:15 | WW-0051 | Sonnet | ja | 
 2026-12-06 21:16 | WW-0052 | Haiku | ja | 
 2026-12-06 21:16 | WW-0055 | Sonnet | ja | 
+2026-12-06 21:28 | GP-0142 | Sonnet | ja | 
