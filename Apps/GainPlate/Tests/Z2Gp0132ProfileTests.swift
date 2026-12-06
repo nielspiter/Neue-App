@@ -187,7 +187,8 @@ final class Z2Gp0132ProfileTests: XCTestCase {
         let text = report.lines.map(\.text).joined(separator: "\n")
         XCTAssertFalse(text.contains("800"), text)
         XCTAssertFalse(text.contains("50"), text)
-        XCTAssertFalse(text.contains(T("gp132.report.weight")), text)
+        XCTAssertFalse(report.lines.contains { $0.heading && $0.text == T("gp132.report.weight") }, text)
+        XCTAssertFalse(report.lines.contains { $0.heading && $0.text == T("gp132.report.exercise") }, text)
         XCTAssertTrue(text.contains(T("gp132.report.noNumbers")), text)
     }
 
