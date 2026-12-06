@@ -18,3 +18,13 @@
 dark
 9-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
 9-regal-dunkel -shotStage 2 -seedDemo YES -startTab shelf
+light
+privat-zk01-start -newSurface YES -shotStage 2 -seedDemo YES
+privat-zk02-ergebnis-einstellung -newSurface YES -shotStage 2 -seedDemo YES -shotScan YES -zutatenklar.diets halal -zutatenklar.strictness strict
+privat-zk03-lexikon -newSurface YES -shotStage 2 -seedDemo YES -startTab lexicon
+privat-zk04-regal -newSurface YES -shotStage 2 -seedDemo YES -startTab shelf
+privat-zk05-profil -newSurface YES -shotStage 2 -seedDemo YES -startTab profile
+privat-zk06-bezahlseite -newSurface YES -shotStage 2 -seedDemo YES -showPaywall YES
+dark
+privat-zk07-start-dunkel -newSurface YES -shotStage 2 -seedDemo YES
+privat-zk08-ergebnis-dunkel -newSurface YES -shotStage 2 -seedDemo YES -shotScan YES -zutatenklar.diets halal -zutatenklar.strictness strict
