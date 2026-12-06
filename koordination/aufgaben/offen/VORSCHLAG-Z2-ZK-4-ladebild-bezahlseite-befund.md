@@ -1,0 +1,13 @@
+# ZK-4 Zutatenklar: Ladebild und Bezahlseite am Foto prüfen (SOLL P10, P11, nur Befund)
+
+| Feld | Inhalt |
+| --- | --- |
+| Ziel | Es gibt einen belegten Befund, ob Ladebild und Bezahlseite ehrlich und stimmig sind; Preise und Bezahlmodell werden nicht geändert. |
+| Abnahmekriterien | Private Fotos (nicht in `screenshots.txt`) von Ladebild, Bezahlseite und Profil; Tabelle Soll gegen Ist: Testzeit 7 Tage (`trialDays: 7`), Gratis-Zahl 10 (`freeScans`), Vorteile nur echte Abo-Vorteile, Kündigen sichtbar, vier Ladeschritte ehrlich (`scan.step.4` „Mit deinem Profil abgleichen“: geschieht auf dem Gerät, nicht beim Dienst); jede Abweichung als Frage an Niels formuliert; kein Code geändert. |
+| Eingaben | `Apps/Zutatenklar/Sources/Recipe.swift`, `Sources/Views/PlanView.swift`, Texte `paywall.*`, `plan.price.*`, `scan.step.*`; Kern `PaywallView`, `ScanFlowView` (nur lesen); SOLL P10, P11 (PR 24); Plan `docs/branche/zugang2/Zutatenklar-bauplan.md` (PR ZK-0003). |
+| Klasse und Modell | S (Sonnet) |
+| Abhängigkeiten | keine (Fotos brauchen CI-Lauf mit Bildern); vor ZK-6. |
+| Bearbeiter und Prüfer | |
+| Ergebnis | |
+
+Vorgeschlagen von Zugang 2 am 6.12.2026. Bezahlseite und Preise nur als Frage an den Inhaber; passt für beide Leitbilder.
