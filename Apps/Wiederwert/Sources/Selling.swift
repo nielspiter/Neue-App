@@ -303,7 +303,8 @@ extension Selling {
     /// Titel und Text für eine Plattform. Die Angaben-Liste stammt nur aus bestätigten, nicht leeren Feldern.
     /// `price` ist `nil`, wenn die Preis-Schätzung ausgeschaltet ist; dann steht kein Preis im Inserat.
     static func listing(_ analysis: ResaleAnalysis, for platform: ListingPlatform, price: Double?, shipping: ShippingChoice = .unset,
-                        confirmed: Set<String> = [], parcelLine: String? = nil, priceKind: PriceKind? = nil) -> (title: String, text: String) {
+                        confirmed: Set<String> = [], parcelLine: String? = nil, priceKind: PriceKind? = nil,
+                        categoryLine: String? = nil) -> (title: String, text: String) {
         let unsure = Set(factsToConfirm(analysis).filter(\.isUnsure).map(\.id))
         /// Unsichere Angabe nur, wenn der Verkäufer sie einzeln bestätigt hat; sonst wie bisher nur mit Fundstelle.
         func include(_ id: String, _ value: String, _ evidence: String?) -> Bool {
@@ -315,6 +316,8 @@ extension Selling {
                             to: platform.titleLimit)
         var lines: [String] = []
         if !clean(item.category).isEmpty { lines.append(T("listing.f.kind", safeKind(analysis, confirmed: confirmed))) }
+        // WW-0011: Kategorie der Plattform (`PlatformCategory.listingLine`), nur mit neuer Oberfläche; ohne Pfad keine Zeile.
+        if let categoryLine, !categoryLine.isEmpty { lines.append(categoryLine) }
         // Nur belegte Angaben als Tatsache: Sagt die KI „nicht erkennbar“, bleibt die Angabe weg (bis der Verkäufer sie einträgt).
         if include("brand", item.brand, analysis.evidence?.brand) { lines.append(T("listing.f.brand", clean(item.brand))) }
         if include("size", item.size, analysis.evidence?.size) { lines.append(T("listing.f.size", clean(item.size))) }
@@ -1432,7 +1435,8 @@ extension Selling {
     /// Der Inhalt einer Übergabe, gebaut nur aus diesem einen Teil. Eigene Änderungen am Text (`edits`) zählen nur,
     /// wenn sie zu diesem Teil gehören (`editsOwner`): Ein Entwurf des vorigen Teils kann so nie hineingeraten.
     /// `confirmed`: Stand der Haken in der Ansicht; ohne Angabe gilt, was am Teil gespeichert ist.
-    /// `newSurface`: WW-0005, die gespeicherte Preisart zählt nur mit eingeschaltetem Schalter (sonst Text wie bisher).
+    /// `newSurface`: WW-0005, die gespeicherte Preisart zählt nur mit eingeschaltetem Schalter (sonst Text wie bisher);
+    /// ebenso WW-0011, die Kategorie der Plattform im Text.
     static func handoverPayload(for item: ClosetItem, platform: ListingPlatform, showPrice: Bool = true, confirmed: Set<String>? = nil,
                                 edits: [String: String] = [:], editsOwner: UUID? = nil,
                                 shipping: ShippingChoice = Selling.shipping, newSurface: Bool = NewSurface.isOn) -> HandoverPayload? {
@@ -1442,7 +1446,8 @@ extension Selling {
         let kind = inseratPriceKind(of: item, showPrice: showPrice, newSurface: newSurface)
         let draft = listing(analysis, for: platform, price: price, shipping: shipping, confirmed: facts,
                             parcelLine: parcelListingLine(shippingPlan(item.shippingSelection, platform: platform), choice: shipping),
-                            priceKind: kind)
+                            priceKind: kind,
+                            categoryLine: newSurface ? PlatformCategory.listingLine(analysis, confirmed: facts, platform: platform) : nil)
         let own = editsOwner == item.id ? edits : [:]
         let result = applying(own, to: draft, platform: platform)
         return HandoverPayload(itemID: item.id, platform: platform, title: result.title, text: result.text, photo: item.handoverPhoto,

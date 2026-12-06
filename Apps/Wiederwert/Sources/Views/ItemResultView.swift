@@ -534,6 +534,7 @@ struct ItemResultView: View {
                     edits: $edits,
                     selection: shipping,
                     priceKind: listingKind,
+                    showsCategory: true,
                     onCopied: {
                         // Wie in der bisherigen Fassung: ablegen, dann merken, wem der kopierte Text gehört.
                         markCopied()
@@ -553,7 +554,8 @@ struct ItemResultView: View {
                     confirmed: $confirmed,
                     onChange: { showCorrection = true },
                     missingTitle: missingTitle,
-                    pickCondition: { grade in pickGrade(grade) }
+                    pickCondition: { grade in pickGrade(grade) },
+                    platform: platform
                 )
             }
             .id("facts")
@@ -900,7 +902,8 @@ struct ItemResultView: View {
         autoSaved = false
         let text = Selling.applying(edits, to: Selling.listing(current, for: platform, price: listingPrice, shipping: Selling.shipping, confirmed: confirmed,
             parcelLine: Selling.parcelListingLine(Selling.shippingPlan(shipping, platform: platform), choice: Selling.shipping),
-            priceKind: listingKind), platform: platform)
+            priceKind: listingKind,
+            categoryLine: newSurface ? PlatformCategory.listingLine(current, confirmed: confirmed, platform: platform) : nil), platform: platform)
         // W-12: Teilen-Inhalt und Zwischenablage jedes Mal neu aus diesem Teil, mit Vermerk, wem der Text gehört.
         shareItems = ListingHandover.items(title: text.title, text: text.text, photo: listingImage, owner: clipboardOwner)
         sharedOwner = clipboardOwner
