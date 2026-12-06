@@ -143,3 +143,7 @@ Beim Bau von GP-0065 (PR 154) aufgefallen, nicht geändert (gehört zu D227 bzw.
 
 ## 2026-12-06 13:52 UTC – Zugang 2: Frage zu GP-0088 (Ziel-Karten, PR 180)
 Die Tagesziele im geführten Programm zeigen ihre Zahlen heute auch im Schutzfall (mit `protect.profile.footer`). Die neuen Karten machen es genauso, ohne neue Ausblendung. Soll der Schutzfall dort künftig gar keine Zahlen zeigen (z. B. über `ProtectionGate.showsNumbers(.goalSlider, …)`, in alter und neuer Ansicht)? Wenn ja, bitte als eigenes Paket anlegen.
+
+## 2026-12-06 13:57 UTC – Zugang 2: Befund aus WW-0031 (Endprüfung X): „Angebot prüfen“ kommt bei der KI nicht als Angebot an
+Wiederwert sendet bei „Angebot prüfen“ `context.mode = check_offer` (Apps/Wiederwert/Sources/Recipe.swift:126). Der Vermittler nimmt `mode` im Rezept resale nicht in den Text an die KI auf (proxy/src/recipes/resale.ts:525-533; keine Auswertung von ctx.mode), obwohl die Anweisung an die KI davon ausgeht (resale.ts:497). Folge: Ein fremdes Angebot wird vermutlich wie ein eigenes Teil bewertet. Vorschlag: eigenes Paket für den Wiederwert-Strang (Rezept resale.ts + Vermittler-Test), da es das App-eigene Rezept betrifft. Zugang 2 ändert es nicht ungefragt.
+Ebenfalls gefunden (Rechtsfragen für Niels): IP-Adresse erreicht Cloudflare und eBay; bei „Angebot prüfen“ kann das Bildschirmfoto Namen/Profile Dritter enthalten, das geht an OpenAI.
