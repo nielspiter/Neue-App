@@ -243,6 +243,34 @@ In der Suche tauchten außerdem viele neue KI-Inventar-Apps auf (Homvi, Hometric
 - https://homeproofvault.com/blog/best-home-inventory-apps-compared/ (nur Suchtreffer)
 - https://content.naic.org/index.php/consumer/home-inventory (nur Suchtreffer)
 
+
+### Nachtrag 6.12.2026 (DA-0004): Konkurrenz Habgut, Stand Abruf 6.12.2026
+
+Methode: Alle Zahlen stammen aus selbst geöffneten App-Store-Seiten (Abruf 6.12.2026, per WebFetch). Das Jahr der Aktualisierungsdaten steht auf den Seiten nicht, Angaben wie "20. Oktober" sind daher ohne Jahr. Alles andere: "nicht belegt". Stand "12/2026" gilt nur für den Abruftag, nicht für die Anbieter-Webseiten (sortly.com war in dieser Umgebung nicht erreichbar).
+
+| App (Rang wie oben bzw. Leitbild) | Bewertung | Preis | Neu | Quelle, Abruf |
+|---|---|---|---|---|
+| Home Contents (Leitbild, Curlybrace) | US 4,7 bei 1,5 Tsd. (gerundet); DE 4,7 bei 137 | Einmalkauf "Unlock All Features": 5,99 $ (US), 6,99 € (DE) | Version 10.0 vom 20. Okt.: Layout für verschiedene Gerätegrößen, Suchfehler behoben | https://apps.apple.com/us/app/home-contents/id420151922 und https://apps.apple.com/de/app/home-contents/id420151922?l=en-GB, 6.12.2026 |
+| Sortly | US 4,7 bei 9,6 Tsd.; DE 4,5 bei 105 | US: Plus 4,99 / 47,99 $, Advanced 49,99 / 449,99 $; DE: Plus 5,49 / 49,99 €, Advanced 54,99 / 499,99 € (Zeiträume nicht beschriftet, vermutlich monatlich/jährlich) | Version 10.31.0: Auftragslisten mit Bestandsfiltern, "Sortly Assistant". Weiter auf Betriebe ausgerichtet | https://apps.apple.com/us/app/id529353551 und https://apps.apple.com/de/app/id529353551, 6.12.2026 |
+| Encircle | US 3,7 bei 133 (28.11. war nur eine Einzelbewertung gesehen) | Kostenlos | Version 6.60.0, nur "Fehlerbehebungen" | https://apps.apple.com/us/app/id604527488, 6.12.2026 |
+| Under My Roof Home Inventory + | US 4,7 bei 546 | Jahr 34,99 $, Monat 4,99 $, jeweils mit Testphase | Version 1.14.2 (13. Okt.): Einträge aus Fotos und Kaufdaten aus Belegen mit Apple Intelligence (nur iOS/iPadOS 27), manuelle Barcode-Eingabe | https://apps.apple.com/app/id1524335878, 6.12.2026 |
+| Nest Egg Home Inventory | US 4,4 bei 618 | 6,99 $ einmalig; Zusatzkäufe je 1,99 $ (u. a. CSV-Import, Anhänge, Dropbox, Passcode, QR-Etiketten) | Version 4.2.42 (19. Okt.): nur "Enhancements and Bug fixes" | https://apps.apple.com/app/id431188993, 6.12.2026 |
+
+Zum Vergleich (kein Hausrat nach deutschem Muster): Hippo Home, US 4,8 bei 1,6 Tsd., kostenlos, Version 6.5.2 (12. Nov.) mit neuem Design (https://apps.apple.com/us/app/id1565212096, 6.12.2026).
+
+Was sich gegenüber 28.11. ändert:
+- Home Contents: Version 10.0 (20. Okt.) statt der im Leitbild genannten 9.1/9.0; Preis 6,99 € (DE) bestätigt. Im Leitbild genannte US-Zahl 1.442 Bewertungen ist jetzt "1,5 Tsd." (Seite rundet).
+- Under My Roof meldet KI-Funktionen (Foto zu Eintrag, Beleg auslesen), aber nur mit Apple Intelligence unter iOS 27. Das ist die erste belegte KI-Funktion bei einer Hausrat-App im App Store; die Raumfoto-zu-mehreren-Einträgen-Lücke von Habgut bleibt nach den geöffneten Seiten bestehen.
+- Sortly hat in Deutschland Euro-Preise belegt (siehe Tabelle).
+
+Nicht belegt (nicht geöffnet oder nicht auffindbar):
+- Downloads und Nutzerzahlen jeder App.
+- Preise der Anbieter-Webseiten (sortly.com nicht erreichbar); Bezahlzeiträume der Sortly-Käufe.
+- Jahr der Aktualisierungen (Seiten zeigen nur Tag und Monat).
+- Bewertungen und Preise deutscher Apps (Mein Inventar, HB-Inventar, Axa Haus und Wohnen, Retinelle) und der neuen KI-Apps (Homvi, Bevel, InventAI u. a.).
+- Encircle: Preis für Handwerker/Gutachter; Nest Egg: Abo der Cloud-Version ("ab 0,99 $/Monat") nur aus Suchtreffer, Seite nicht geöffnet.
+- Ob eine Preisänderung bei Home Contents 2026 stattfand (Suche fand keinen Hinweis).
+
 ---
 
 ## Leichtraum: Zimmer fotografieren, Ausmist-Plan in 15-Minuten-Aufgaben
