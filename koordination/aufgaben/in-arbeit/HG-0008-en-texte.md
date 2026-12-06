@@ -7,7 +7,7 @@
 | Eingaben | `Apps/Habgut/docs/en-pruefung-2026-12-05.md` (Zweig `claude/zugang2-hg-0001`, PR 22); Sprachdateien unter `Apps/Habgut/Resources/` (hebc7k) |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | HG-5 (gleiche Datei); PR 22 zusammengeführt |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2 (Helfer Sonnet), seit 6.12.2026 09:04 UTC (keine WW-/ZK-Pakete frei; ZK-5/6/9 warten auf ZK-1) |
 | Ergebnis | |
 
 Quelle: Bauplan `docs/branche/zugang2/Habgut-bauplan.md` auf Zweig `claude/zugang2-hg-0002` (Abschnitt 1, Paket HG-6; Tabelle Zeile H26). Habgut-Bau startet etwa am 24.12.2026; vorher nicht nehmen. Kern (`Packages/PhotoCore`) unverändert. Kennung vergibt Zugang 1.
