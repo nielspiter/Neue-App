@@ -577,6 +577,10 @@
 "stackitem.price.open" = "Preis offen.";
 "stackitem.price.orientation" = "Grobe Orientierung: %@.";
 "stackitem.price.none" = "Ohne Preis weiter";
+"stackitem.edit.title" = "Teil ändern";
+"stackitem.edit.name" = "Titel";
+"stackitem.edit.reset" = "Vorschlag zurückholen";
+"stackitem.edit.note" = "Eine Änderung hier startet keine neue Auswertung und sendet nichts. Marke, Material und Größe stehen nur im Titel, wenn du sie bestätigt hast.";
 "stackitem.handover.noPrice" = "Ohne Preis für %@ teilen";
 "stackitem.handover.noPrice.confirm" = "Angaben stimmen, ohne Preis für %@ teilen";
 "stackitem.online.body" = "Tippe erst, wenn dein Inserat bei %@ wirklich veröffentlicht ist.";
