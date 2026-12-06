@@ -66,7 +66,7 @@ struct NewProgressSummary: Equatable {
     var streak: Int?
     /// Stufe 2 (D196): Tage mit Einträgen in den letzten 7 Tagen (0 bis 7). `nil` im Schutzfall und in der Pause,
     /// wie die Serie. Gezeigt wird die Zahl nur bei eingeschalteter Stufe 2.
-    var daysWithEntries: Int? = nil
+    var recentEntryDays: Int? = nil
     /// Es gibt heute einen Vorschlag des lernenden Verbrauchs zum Übernehmen (Erhöhen oder Senken, fällig).
     var hasSuggestion: Bool
     /// Anteil des Wegs vom Start- zum Zielgewicht (0…1), am Trend gemessen (`InsightMath.goalProgress`). `nil` beim Halten,
@@ -253,7 +253,7 @@ struct NewProgressSummary: Equatable {
             showsWeekCard: !gate.protection,
             week: bars,
             streak: streak,
-            daysWithEntries: entryDays,
+            recentEntryDays: entryDays,
             hasSuggestion: suggestion,
             goalProgress: progress,
             bmi: weightNumbers ? NewProgressSummary.bmi(kg: sorted.last?.kg, heightCm: plan?.heightCm) : nil)

@@ -64,7 +64,7 @@ struct NewProgressView: View {
                     if ProtectionGate.shows(.bodyPhotos, gate) { ProgressPhotosCard() }
                     if UserDefaults.standard.bool(forKey: SurfaceStyle.stage2DefaultsKey) {
                         // Stufe 2 (D196): Tage mit Einträgen statt Serie, ohne Kauf und ohne Zurückholen.
-                        if let days = data.daysWithEntries { daysWithEntriesCard(days) }
+                        if let days = data.recentEntryDays { daysWithEntriesCard(days) }
                     } else if NewProgressSummary.showsStreaks, let days = data.streak {
                         streakCard(days)
                     }

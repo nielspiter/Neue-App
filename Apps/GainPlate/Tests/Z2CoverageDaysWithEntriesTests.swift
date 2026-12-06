@@ -80,9 +80,9 @@ final class Z2CoverageDaysWithEntriesTests: XCTestCase {
     func testSummaryCarriesCountAndHidesInProtection() {
         let meal = Meal(date: day(0), name: "Test", kcal: 500, protein: 20, carbs: 50, fat: 10)
         let normal = NewProgressSummary.make(plan: nil, weights: [], meals: [meal], gate: GateState(), now: now, calendar: calendar)
-        XCTAssertEqual(normal.daysWithEntries, 1)
+        XCTAssertEqual(normal.recentEntryDays, 1)
         let protected = NewProgressSummary.make(plan: nil, weights: [], meals: [meal], gate: GateState(protection: true),
                                                 now: now, calendar: calendar)
-        XCTAssertNil(protected.daysWithEntries)
+        XCTAssertNil(protected.recentEntryDays)
     }
 }
