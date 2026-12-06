@@ -1,6 +1,6 @@
 # GainPlate: Prüfliste zu Niels' 17 Punkten (neue Oberfläche)
 
-Stand 5.12.2026 (Paket P15, erster Teil). Quelle der Punkte: `docs/durchklick-2026-12-04.md` (Durchklick vom 4.12.).
+Stand 6.12.2026 (Paket P15, erster Teil; P3, P5, P6, P7 am 6.12. an den Code angeglichen, GP-0009). Quelle der Punkte: `docs/durchklick-2026-12-04.md` (Durchklick vom 4.12.).
 Der Status stammt aus dem Quelltext, nicht aus einem Lauf auf dem iPhone: Swift wird nur in der CI gebaut, ein Mac fehlt.
 Bitte beim Gerätetest (P17) gegenprüfen.
 
@@ -17,7 +17,7 @@ Bitte beim Gerätetest (P17) gegenprüfen.
 - **teilweise**: Ein Teil ist umgesetzt, ein Teil fehlt noch oder liegt noch in der alten Gestalt vor.
 - **offen**: Noch nichts Sichtbares geändert.
 
-Kurz: 12 erfüllt, 4 teilweise, 1 offen (Stand 5.12. nachmittags).
+Kurz: 12 erfüllt, 4 teilweise, 1 offen (Zählung unverändert; P3, P5, P6, P7 am 6.12. an den Code angeglichen).
 
 ## Die 17 Punkte
 
@@ -35,7 +35,7 @@ Kurz: 12 erfüllt, 4 teilweise, 1 offen (Stand 5.12. nachmittags).
 ### P3 Zu oft „ca.“ (klingt unsicher)
 - **Das muss zu sehen sein:** „Heute“ mit mindestens einem Foto-Eintrag; danach das Blatt „Eintragen“ und das Foto-Ergebnis.
 - **Erfüllt, wenn:** Auf jedem dieser Bildschirme steht „ca.“ höchstens einmal. Das Tagesziel und echte Zahlen haben kein „ca.“. Bei einer Foto-Schätzung zeigt ein kleines Funkel-Zeichen in der Liste „geschätzt“.
-- **Status: erfüllt.** Heute (nur „ca. … kcal gegessen“), Blatt „Eintragen“, Foto-Ergebnis und bei neuer Oberfläche auch das Mahlzeit-Detail (ein „ca.“ am Schätzwert; Eiweiß, Felder, Teller und Bestandteile nur gerundet, `Sources/Views/DiaryView.swift` `MealDetailView`). Tests: `Tests/NewSurfaceWordingTests.swift`. Der Hinweis auf Heute sagt bewusst „ungefähr“ statt „ca.“, damit „ca.“ nur einmal dasteht (Test `testTodayNoteSaysApproximate`). Eine Wasser-Karte gibt es auf der neuen Heute-Seite nicht.
+- **Status: erfüllt.** Heute (nur „ca. … kcal gegessen“), Blatt „Eintragen“, Foto-Ergebnis und bei neuer Oberfläche auch das Mahlzeit-Detail (ein „ca.“ am Schätzwert; Eiweiß, Felder, Teller und Bestandteile nur gerundet, `Sources/Views/DiaryView.swift` `MealDetailView`). Tests: `Tests/NewSurfaceWordingTests.swift`. Der Hinweis auf Heute sagt bewusst „ungefähr“ statt „ca.“, damit „ca.“ nur einmal dasteht (Test `testTodayNoteSaysApproximate`). Seit D22/D24 gibt es auf Heute eine dritte Wisch-Karte „Wasser“ (Anzeige in ml und Gläsern, Knöpfe „+250 ml“, „+500 ml“, „+750 ml“ und Minus; `Sources/Views/NewTodayPages.swift:77` `waterPage`, `:17` `count`, `:26`). Sie hängt nur am Schutz (`ProtectionGate.shows(.waterSteps, …)`, `Sources/Views/NewTodayView.swift:58`), nicht am Schalter „Wasser erfassen“ (`EverydaySettings.waterOn`, ab Werk aus, `Sources/Everyday.swift:22`): Sie erscheint also auch dann, wenn du Wasser nie eingeschaltet hast. Die Knöpfe zählen ganze Gläser (`NewWaterAmounts.glasses`, `NewTodayPages.swift:128`), bei anderer Glasgröße weicht die Buchung vom Knopf-Text ab. Die Wasser-Karte hat kein „ca.“.
 
 ### P4 Suche liefert fast nichts, nur Englisches
 - **Das muss zu sehen sein:** Foto-Knopf → „Suchen“ → „Rotkohl“ eintippen.
@@ -44,18 +44,18 @@ Kurz: 12 erfüllt, 4 teilweise, 1 offen (Stand 5.12. nachmittags).
 
 ### P5 Wege zum Eintragen unklar (5 Reiter, „Zahlen“)
 - **Das muss zu sehen sein:** Auf den runden Foto-Knopf tippen. Es öffnet das Blatt „Eintragen“.
-- **Erfüllt, wenn:** Genau fünf große Zeilen: Foto, Strichcode, Suchen, Training, Gewicht, jede mit einem kurzen Satz. Kein Reiter „Zahlen“, kein Reiter „Bibliothek“.
-- **Status: erfüllt.** Fünf Wege in `Sources/Views/NewEntrySheet.swift`; „Suchen“ öffnet bei neuer Oberfläche das neue Blatt ohne Reiter (P10, `NewSearchSheet`).
+- **Erfüllt, wenn:** Sechs große Zeilen in dieser Reihenfolge: Foto, Strichcode, Suchen, Gespeichert, Training, Gewicht, jede mit einem kurzen Satz. Kein Reiter „Zahlen“, kein Reiter „Bibliothek“. (Früher stand hier „genau fünf“; „Gespeichert“ kam mit D78 dazu.)
+- **Status: erfüllt (mit sechs Kacheln).** Die sechs Wege stehen in `Sources/NewEntryChoice.swift:6` (`case photo, barcode, search, saved, training, weight`), Anzeige in `Sources/Views/NewEntrySheet.swift:26` (`ForEach(choices)`). „Training“ und „Gewicht“ fehlen je nach Schutz (`NewEntryChoice.visible`, `NewEntryChoice.swift:56`); dann sind es weniger als sechs. „Gespeichert“ („Gemerkte Mahlzeiten und Lebensmittel“, `np45.choice.saved`) öffnet bei neuer Oberfläche das Suchen-Blatt gleich im Reiter „Gespeichert“, „Suchen“ im Reiter „Alle“ (`NewEntrySheet.swift:30-32`, `NewEntryChoice.swift:28`). Der UI-Test erwartet ebenfalls sechs Wege (`UITests/NewSurfaceTourUITests.swift:18`).
 
 ### P6 Favoriten, Meine Gerichte, Bibliothek, Verwalten: doppelt und verwirrend
-- **Das muss zu sehen sein:** Beim Suchen eine einzige Liste mit „Gespeichert“ und „Zuletzt“.
-- **Erfüllt, wenn:** Keine Unterreiter Favoriten / Lebensmittel / Meine Gerichte, keine Karte „Verwalten“.
-- **Status: erfüllt.** Das neue Suchen-Blatt zeigt eine Liste mit „Gespeichert“ und „Zuletzt“ (`Sources/NewSearchLogic.swift`, Tests `NewSearchLogicTests`), ohne Unterreiter und ohne „Verwalten“. Merken über das Lesezeichen im Mahlzeit-Detail.
+- **Das muss zu sehen sein:** Foto-Knopf → „Suchen“: oben das Suchfeld, darunter bei leerem Feld eine Auswahl mit vier Reitern „Alle“, „Mahlzeiten“, „Lebensmittel“, „Gespeichert“.
+- **Erfüllt, wenn:** Eine Suche mit klaren Reitern statt der alten Unterreiter Favoriten / Lebensmittel / Meine Gerichte, keine Karte „Verwalten“. Reiter „Alle“ zeigt „Gespeichert“ und „Zuletzt“. (Früher stand hier „keine Unterreiter“; die Reiter kamen mit D25 wieder, siehe `docs/abstimmung/gegenlesen-z1-2026-12-06.md`. Ob Reiter so gewollt sind, entscheidest du.)
+- **Status: erfüllt (mit Reitern).** Segmentierte Auswahl `Picker` in `Sources/Views/NewSearchSheet.swift:119-122`, nur bei leerem Feld (`NewSearchLogic.isTyping`, `Sources/NewSearchLogic.swift:39`; Aufruf `NewSearchSheet.swift:116`); Reiter `NewSearchTab` (`NewSearchSheet.swift:687`: `all`, `dishes`, `foods`, `saved`; Beschriftung `ns.search.tab.*`). „Alle“ = `idleContent` (`:124`, „Gespeichert“ und „Zuletzt“ nach `NewSearchLogic.idleSections`, `Sources/NewSearchLogic.swift:100`), „Mahlzeiten“ = `dishesContent` (`:244`), „Lebensmittel“ = `foodsContent`, „Gespeichert“ = `savedContent` (`:282`, mit leerem Zustand und „Rückgängig“). Beim Tippen verschwinden die Reiter und es erscheinen Treffer (`typingContent`). Keine Karte „Verwalten“. Merken über das Lesezeichen im Mahlzeit-Detail. Tests `NewSearchLogicTests`.
 
 ### P7 Gericht anlegen ist zu kompliziert
-- **Das muss zu sehen sein:** Ein Gericht aufnehmen, ohne Zutaten einzugeben.
-- **Erfüllt, wenn:** Teller oder Fertiggericht fotografieren und „das habe ich gegessen“ bestätigen genügt.
-- **Status: erfüllt.** Teller fotografieren, eintragen, dann merken: Lesezeichen oben im Mahlzeit-Detail oder auf „Heute“ den Eintrag nach rechts wischen („Merken“, `Sources/Views/NewTodayView.swift`). Das Gericht steht danach beim Suchen unter „Gespeichert“ und ist mit einem Tipp wieder eingetragen. Die alte Seite „Gericht anlegen“ gibt es nur noch in der alten Oberfläche.
+- **Das muss zu sehen sein:** Ein Gericht aufnehmen, ohne Zutaten einzugeben. Und: Foto-Knopf → „Suchen“ → Reiter „Mahlzeiten“.
+- **Erfüllt, wenn:** Teller oder Fertiggericht fotografieren und „das habe ich gegessen“ bestätigen genügt. Ein Gericht aus Zutaten selbst anlegen ist zusätzlich möglich, aber nur als eigener Weg in der Suche, nicht als Pflicht.
+- **Status: erfüllt.** Teller fotografieren, eintragen, dann merken: Lesezeichen oben im Mahlzeit-Detail oder auf „Heute“ den Eintrag nach rechts wischen („Merken“, `Sources/Views/NewTodayView.swift`). Das Gericht steht danach beim Suchen unter „Gespeichert“ und ist mit einem Tipp wieder eingetragen. Zusätzlich gibt es in der neuen Suche, Reiter „Mahlzeiten“, die Zeile „Mahlzeit erstellen“ (Text `ns.search.createDish`; `Sources/Views/NewSearchSheet.swift:245`), die den Editor `OwnDishEditor` öffnet (`NewSearchSheet.swift:136`, Editor in `Sources/Views/OwnDishViews.swift:27`); ohne eigene Mahlzeiten steht dort der Hinweis `ns.search.dishes.empty`, sonst die Liste der eigenen Mahlzeiten mit Tipp zum Eintragen. Im Reiter „Lebensmittel“ steht entsprechend „Lebensmittel anlegen“ (`:266`). Dieser Weg verlangt Zutaten und ist damit der aufwendigere; der Foto-Weg bleibt der einfache.
 
 ### P8 „Teller“-Schalter unklar
 - **Das muss zu sehen sein:** Unten im Eintragen-Blatt beim Suchen.
@@ -121,7 +121,7 @@ Größte Hebel jetzt: BLS-Daten (P4, braucht Niels' Ja zur Anfrage), der Geräte
 
 Das Projekt GainPlate hat **kein UI-Test-Ziel**. `Apps/GainPlate/project.yml` kennt nur `GainPlateTests` (Typ `bundle.unit-test`); die CI (`.github/workflows/ci.yml`) führt nur dieses aus. Ein Roboter-Rundgang existiert nur als Qualitätslauf: `scripts/qa_run.sh` und `scripts/qa_hauptablauf.sh` hängen `qa/UIRundgang` bzw. `qa/UIAblauf` für einen Lauf an eine temporäre Datei `qa.yml` an, nichts davon steht in `project.yml`.
 
-Die Testdatei liegt fertig bereit: `Apps/GainPlate/UITests/NewSurfaceTourUITests.swift`. Sie startet mit `-newSurface YES -seedDemo YES -shotStage 2` auf Deutsch (`-AppleLanguages (de) -AppleLocale de_DE`) und prüft: die Reiter Heute, Fortschritt und Profil; das Blatt „Eintragen“ mit fünf Wegen; Profil → „Meine Angaben“. Fünf weitere Schritte (Kamera, Strichcode-Nummer, deutsche Suche, Test-Schalter, Gewicht) sind als `XCTSkip` mit „wartet auf …“ vorbereitet. Sie nutzt nur Beschriftungen, die es schon gibt; in der App wurde nichts geändert.
+Die Testdatei liegt fertig bereit: `Apps/GainPlate/UITests/NewSurfaceTourUITests.swift`. Sie startet mit `-newSurface YES -seedDemo YES -shotStage 2` auf Deutsch (`-AppleLanguages (de) -AppleLocale de_DE`) und prüft: die Reiter Heute, Fortschritt und Profil; das Blatt „Eintragen“ mit sechs Wegen; Profil → „Meine Angaben“. Fünf weitere Schritte (Kamera, Strichcode-Nummer, deutsche Suche, Test-Schalter, Gewicht) sind als `XCTSkip` mit „wartet auf …“ vorbereitet. Sie nutzt nur Beschriftungen, die es schon gibt; in der App wurde nichts geändert.
 
 Damit sie läuft, braucht `project.yml` (bitte du entscheiden) dieses Ziel und eine Zeile im Schema:
 
