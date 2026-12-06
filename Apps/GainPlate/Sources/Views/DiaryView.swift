@@ -1118,7 +1118,7 @@ struct MealDetailView: View {
                     } label: {
                         Image(systemName: saved ? "bookmark.fill" : "bookmark")
                     }
-                    .accessibilityLabel(saved ? T("ns.detail.unsave") : T("ns.detail.save"))
+                    .accessibilityLabel(saved ? T(Stage2Wording.key("ns.detail.unsave")) : T(Stage2Wording.key("ns.detail.save")))
                 }
             }
         }

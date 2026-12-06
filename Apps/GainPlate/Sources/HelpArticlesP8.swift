@@ -103,7 +103,7 @@ enum P8Help {
         case .weekBudget: return T("p8.help.weekBudget.body")
         case .barcode: return T("p8.help.barcode.body")
         case .ownFoods:
-            return NewSurface.isOn ? T("p8.help.ownFoods.body") + " " + T("ns.help.ownFoods.extra") : T("p8.help.ownFoods.body")
+            return NewSurface.isOn ? T("p8.help.ownFoods.body") + " " + T(Stage2Wording.key("ns.help.ownFoods.extra")) : T("p8.help.ownFoods.body")
         case .weekPlan: return T("p8.help.weekPlan.body")
         case .health: return T("p8.help.health.body")
         case .reminders: return T("p8.help.reminders.body")
@@ -133,7 +133,7 @@ enum P8Help {
         case .programStyles: return NewSurface.isOn ? T("ns.help.programStyles.where") : T("p8.help.programStyles.where")
         case .weekBudget: return NewSurface.isOn ? T("ns.help.weekBudget.where") : T("p8.help.weekBudget.where")
         case .barcode: return NewSurface.isOn ? T("ns.help.barcode.where") : T("p8.help.barcode.where")
-        case .ownFoods: return NewSurface.isOn ? T("ns.help.ownFoods.where") : T("p8.help.ownFoods.where")
+        case .ownFoods: return NewSurface.isOn ? T(Stage2Wording.key("ns.help.ownFoods.where")) : T("p8.help.ownFoods.where")
         case .weekPlan: return NewSurface.isOn ? T("ns.help.weekPlan.where") : T("p8.help.weekPlan.where")
         case .health: return NewSurface.isOn ? T("ns.help.health.where") : T("p8.help.health.where")
         case .reminders: return NewSurface.isOn ? T("ns.help.reminders.where") : T("p8.help.reminders.where")

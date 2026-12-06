@@ -117,7 +117,7 @@ struct NewSearchSheet: View {
                             typingContent
                         } else {
                             Picker(T("ns.search.tabs"), selection: $tab) {
-                                ForEach(NewSearchTab.allCases) { item in Text(T(item.titleKey)).tag(item) }
+                                ForEach(NewSearchTab.allCases) { item in Text(T(Stage2Wording.key(item.titleKey))).tag(item) }
                             }
                             .pickerStyle(.segmented)
                             switch tab {
@@ -219,7 +219,7 @@ struct NewSearchSheet: View {
             }
         }
         if NewSearchLogic.showsEmptyHint(savedCount: saved.count, recentCount: recent.count) {
-            Text(T("ns.search.emptyIdle"))
+            Text(T(Stage2Wording.key("ns.search.emptyIdle")))
                 .font(.subheadline)
                 .foregroundColor(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
@@ -289,7 +289,7 @@ struct NewSearchSheet: View {
                     .font(.system(size: 36))
                     .foregroundColor(style.secondaryText.color)
                     .accessibilityHidden(true)
-                Text(T("ns.search.saved.empty"))
+                Text(T(Stage2Wording.key("ns.search.saved.empty")))
                     .font(.subheadline)
                     .foregroundColor(style.secondaryText.color)
                     .multilineTextAlignment(.center)
@@ -304,7 +304,7 @@ struct NewSearchSheet: View {
 
     private func savedCard(_ saved: [FavoriteMeal]) -> some View {
         VStack(alignment: .leading, spacing: style.spacing.s) {
-            sectionTitle(T("ns.search.saved"))
+            sectionTitle(T(Stage2Wording.key("ns.search.saved")))
             VStack(spacing: 0) {
                 ForEach(Array(saved.enumerated()), id: \.element.persistentModelID) { offset, favorite in
                     if offset > 0 { Divider() }
@@ -322,7 +322,7 @@ struct NewSearchSheet: View {
     /// D79: Zeile „Entfernt · Rückgängig“ über der Liste, solange das Löschen noch aussteht.
     private var undoRow: some View {
         HStack {
-            Text(T("ns.saved.removed"))
+            Text(T(Stage2Wording.key("ns.saved.removed")))
                 .font(.subheadline)
                 .foregroundColor(style.primaryText.color)
             Spacer(minLength: style.spacing.s)
@@ -426,7 +426,7 @@ struct NewSearchSheet: View {
                 createFood = true
             }
         case .offline:
-            note(T("ns.search.offline"))
+            note(T(Stage2Wording.key("ns.search.offline")))
         }
         if NewSearchLogic.offersDescribeInResults(current) {
             describeRow
@@ -534,7 +534,7 @@ struct NewSearchSheet: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(isSaved ? T("ns.search.unsave") : T("ns.search.save"))
+                .accessibilityLabel(isSaved ? T(Stage2Wording.key("ns.search.unsave")) : T(Stage2Wording.key("ns.search.save")))
             }
         }
         .padding(.vertical, style.spacing.xs)

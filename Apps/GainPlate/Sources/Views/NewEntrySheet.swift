@@ -68,10 +68,10 @@ struct NewEntrySheet: View {
                 .frame(width: 36)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: style.spacing.xs) {
-                Text(T(choice.titleKey))
+                Text(T(Stage2Wording.key(choice.titleKey)))
                     .font(.headline)
                     .foregroundColor(style.primaryText.color)
-                Text(T(choice.detailKey))
+                Text(T(Stage2Wording.key(choice.detailKey)))
                     .font(.subheadline)
                     .foregroundColor(style.secondaryText.color)
             }

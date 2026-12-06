@@ -159,7 +159,7 @@ struct NewTodayView: View {
                             Button {
                                 Favorites.toggle(meal, favorites: favorites, in: context)
                             } label: {
-                                Label(saved ? T("ns.detail.unsave") : T("ns.detail.save"),
+                                Label(saved ? T(Stage2Wording.key("ns.detail.unsave")) : T(Stage2Wording.key("ns.detail.save")),
                                       systemImage: saved ? "bookmark.slash" : "bookmark")
                             }
                             .tint(style.kcalAccent.color)
@@ -185,7 +185,7 @@ struct NewTodayView: View {
                             Button {
                                 Favorites.toggle(meal, favorites: favorites, in: context)
                             } label: {
-                                Label(saved ? T("ns.detail.unsave") : T("ns.detail.save"),
+                                Label(saved ? T(Stage2Wording.key("ns.detail.unsave")) : T(Stage2Wording.key("ns.detail.save")),
                                       systemImage: saved ? "bookmark.slash" : "bookmark")
                             }
                             Button {

@@ -158,4 +158,20 @@ final class NewSurfaceWordingTests: XCTestCase {
         XCTAssertFalse(NewSurfaceWording.showsGoalAndPace(plan: plan(goal: RecompGoal.raw), newSurface: true))
         XCTAssertTrue(NewSurfaceWording.showsGoalAndPace(plan: plan(goal: "maintain"), newSurface: false))
     }
+
+    // GP-0025 (D200): Stufe 2 – Blatt „Eintragen“ ohne „ca.“, keine losen Werbewörter, Stufe-1-Schlüssel unberührt.
+    func testStage2EntrySheetKeys() throws {
+        let keys: [String] = NewSurfaceWording.entrySheetKeys.dropFirst().map { Stage2Wording.key($0, on: true) }
+        XCTAssertEqual(keys.count, NewEntryChoice.allCases.count * 2)
+        for language in ["de", "en"] {
+            let table = try strings(language)
+            for key in keys {
+                XCTAssertTrue(key.hasPrefix("s2."), key)
+                XCTAssertFalse((table[key] ?? "").isEmpty, "\(language): \(key)")
+                XCTAssertEqual(NewSurfaceWording.approxCount(table[key] ?? ""), 0, "\(language): \(key)")
+                XCTAssertEqual(NoLoseAdvertisingTests.loseHits(table[key] ?? ""), [], "\(language): \(key)")
+            }
+        }
+        XCTAssertEqual(NewSurfaceWording.key("one.hint", on: true), "one.hint.ns")
+    }
 }

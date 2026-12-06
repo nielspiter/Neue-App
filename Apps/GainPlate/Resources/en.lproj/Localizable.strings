@@ -4617,3 +4617,34 @@
 "ns.help.missedDays.where" = "“Today”: pick the day in the week strip and add entries";
 "ns.help.missedDays.body" = "It happens to everyone. A day without entries does not count as 0 in the weekly check, it is simply missing. You can add meals later on “Today”, even roughly with “approx.”. If a day with few entries looks incomplete, “Today” asks once, calmly. With “No, not everything” that day does not count in the weekly check, and your target stays as it is while there are too few usable days. It is about the average over weeks, not a perfect day.";
 "ns.p8.basics.calm.body" = "For you, numbers move into the background: no remaining amounts, no streaks, no pressure. Eating regularly and having good support matter more than any number. You can find help contacts in Profile under “Help” at any time. The app does not replace medical or therapeutic care.";
+
+/* GP-0025 (D200, Stufe 2): Tätigkeitswörter im Blatt „Eintragen“ und „Merken/Gemerkt“; gewählt, wenn `surfaceStage2` an ist (`Stage2Wording`). */
+"s2.np45.choice.photo" = "Take a photo";
+"s2.np45.choice.photo.d" = "Snap your plate or meal";
+"s2.np45.choice.barcode" = "Scan barcode";
+"s2.np45.choice.barcode.d" = "Scan a package";
+"s2.np45.choice.search" = "Search";
+"s2.np45.choice.search.d" = "Find a food";
+"s2.np45.choice.saved" = "Pick from kept";
+"s2.np45.choice.saved.d" = "Kept meals and foods";
+"s2.np45.choice.training" = "Log workout";
+"s2.np45.choice.training.d" = "Log activity";
+"s2.np45.choice.weight" = "Log weight";
+"s2.np45.choice.weight.d" = "Log a weigh-in";
+"s2.ns.search.saved" = "Kept";
+"s2.ns.search.tab.saved" = "Kept";
+"s2.ns.search.emptyIdle" = "Your kept and recently eaten foods appear here. Search above to get started.";
+"s2.ns.search.offline" = "No connection right now. Your own and kept foods still work.";
+"s2.ns.search.save" = "Keep";
+"s2.ns.search.unsave" = "Remove from kept";
+"s2.ns.detail.save" = "Keep";
+"s2.ns.detail.unsave" = "Remove from kept";
+"s2.ns.search.saved.empty" = "Nothing kept yet. Tap the bookmark on an entry.";
+"s2.ns.saved.removed" = "Removed from “Kept”";
+"s2.ns.help.ownFoods.where" = "Plus › Pick from kept, or Search › Kept tab";
+"s2.ns.help.ownFoods.extra" = "You keep an entry with the bookmark at the top right. If you remove it in search, you can undo it for a few seconds. The same applies when you delete a meal, a workout, a weigh-in or an own food: “Undo” appears briefly.";
+"s2.ns.help3.map.body" = "GainPlate has four areas at the bottom. “Today” is the start: where the day stands, with the week at the top and today’s entries below; the plus button logs food (take a photo, scan a barcode, search, pick from kept). “Photo” snaps your plate and “Progress” shows weight, calories and nutrients over longer periods. Under “Profile” you can change your goal and find help, subscription, reminders and your data; every subpage says in one sentence at the top what it is for.";
+"s2.ns.help3.logging.where" = "“Today”: plus button with Take a photo, Scan barcode, Search and Pick from kept";
+"s2.ns.help3.logging.body" = "Use the plus button on “Today”: Take a photo, Scan barcode, Search and Pick from kept, plus Log workout and Log weight. Search finds foods from the database and your own foods and dishes. Only what you photograph or describe for an estimate is sent to the AI service.";
+"s2.ns.help3.diary.title" = "Edit, keep and repeat entries";
+"s2.ns.help3.diary.body" = "On “Today”, tap an entry to see and change its amount and values. Swipe right: “Keep” or “Log again”. Swipe left: delete; for a few seconds you can bring it back with “Undo”. Press and hold offers the same actions; pick another day in the week bar at the top.";

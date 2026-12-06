@@ -4617,3 +4617,34 @@
 "ns.help.missedDays.where" = "„Heute“: Tag in der Wochenleiste wählen und nachtragen";
 "ns.help.missedDays.body" = "Das passiert jedem. Ein Tag ohne Eintrag zählt im Wochen-Abgleich nicht als 0, er fehlt einfach. Du kannst Mahlzeiten auf „Heute“ nachtragen, auch grob mit „ca.“. Wirkt ein Tag mit wenigen Einträgen unvollständig, fragt „Heute“ einmal ruhig nach. Mit „Nein, nicht alles“ zählt der Tag im Wochen-Abgleich nicht mit, und dein Ziel bleibt, wie es ist, solange zu wenige brauchbare Tage da sind. Es geht um den Schnitt über Wochen, nicht um einen perfekten Tag.";
 "ns.p8.basics.calm.body" = "Für dich treten Zahlen in den Hintergrund: keine Restzahlen, keine Serien, kein Druck. Regelmäßig zu essen und gut begleitet zu sein ist wichtiger als jede Zahl. Hilfe-Adressen findest du jederzeit im Profil unter „Hilfe“. Die App ersetzt keine ärztliche oder therapeutische Begleitung.";
+
+/* GP-0025 (D200, Stufe 2): Tätigkeitswörter im Blatt „Eintragen“ und „Merken/Gemerkt“; gewählt, wenn `surfaceStage2` an ist (`Stage2Wording`). */
+"s2.np45.choice.photo" = "Foto machen";
+"s2.np45.choice.photo.d" = "Teller oder Mahlzeit fotografieren";
+"s2.np45.choice.barcode" = "Strichcode scannen";
+"s2.np45.choice.barcode.d" = "Packung einscannen";
+"s2.np45.choice.search" = "Suchen";
+"s2.np45.choice.search.d" = "Lebensmittel finden";
+"s2.np45.choice.saved" = "Gemerkte wählen";
+"s2.np45.choice.saved.d" = "Gemerkte Mahlzeiten und Lebensmittel";
+"s2.np45.choice.training" = "Training eintragen";
+"s2.np45.choice.training.d" = "Bewegung eintragen";
+"s2.np45.choice.weight" = "Gewicht eintragen";
+"s2.np45.choice.weight.d" = "Wiegung eintragen";
+"s2.ns.search.saved" = "Gemerkt";
+"s2.ns.search.tab.saved" = "Gemerkt";
+"s2.ns.search.emptyIdle" = "Hier erscheinen deine gemerkten und zuletzt gegessenen Lebensmittel. Such oben nach etwas, um zu beginnen.";
+"s2.ns.search.offline" = "Gerade keine Verbindung. Eigenes und Gemerktes findest du trotzdem.";
+"s2.ns.search.save" = "Merken";
+"s2.ns.search.unsave" = "Nicht mehr merken";
+"s2.ns.detail.save" = "Merken";
+"s2.ns.detail.unsave" = "Nicht mehr merken";
+"s2.ns.search.saved.empty" = "Noch nichts gemerkt. Tippe bei einem Eintrag auf das Lesezeichen.";
+"s2.ns.saved.removed" = "Aus „Gemerkt“ entfernt";
+"s2.ns.help.ownFoods.where" = "Plus › Gemerkte wählen, oder Suchen › Reiter Gemerkt";
+"s2.ns.help.ownFoods.extra" = "Gemerkt wird mit dem Lesezeichen im Eintrag oben rechts. Nimmst du es in der Suche wieder heraus, kannst du das einige Sekunden lang rückgängig machen. Das gilt auch, wenn du eine Mahlzeit, ein Training, eine Wiegung oder ein eigenes Lebensmittel löschst: Dann erscheint kurz „Rückgängig“.";
+"s2.ns.help3.map.body" = "GainPlate hat unten vier Bereiche. „Heute“ ist der Start: der Stand des Tages mit der Woche oben und den heutigen Einträgen darunter; mit dem Plus trägst du ein (Foto machen, Strichcode scannen, Suchen, Gemerktes wählen). „Foto“ fotografiert deinen Teller, „Fortschritt“ zeigt Gewicht, Kalorien und Nährwerte über längere Zeit. Unter „Profil“ kannst du dein Ziel ändern und findest Hilfe, Abo, Erinnerungen und deine Daten; jede Unterseite sagt oben in einem Satz, wozu sie da ist.";
+"s2.ns.help3.logging.where" = "„Heute“: Plus-Knopf mit Foto machen, Strichcode scannen, Suchen und Gemerkte wählen";
+"s2.ns.help3.logging.body" = "Über den Plus-Knopf auf „Heute“: Foto machen, Strichcode scannen, Suchen und Gemerkte wählen, dazu Training und Gewicht eintragen. Die Suche findet Lebensmittel aus der Datenbank, deine eigenen Lebensmittel und Gerichte. Zur Schätzung an den KI-Dienst geht nur, was du dafür fotografierst oder beschreibst.";
+"s2.ns.help3.diary.title" = "Einträge ändern, merken, wiederholen";
+"s2.ns.help3.diary.body" = "Tippe auf „Heute“ einen Eintrag an, um Menge und Werte zu sehen und zu ändern. Nach rechts wischen: „Merken“ oder „Noch einmal eintragen“. Nach links wischen: löschen; ein paar Sekunden lang kannst du das mit „Rückgängig“ zurückholen. Langes Drücken bietet dieselben Aktionen; oben in der Wochenleiste wählst du einen anderen Tag.";
