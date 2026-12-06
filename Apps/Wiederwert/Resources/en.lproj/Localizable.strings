@@ -679,3 +679,9 @@
 "listing.f.price.fixed" = "Price: %@ fixed";
 "listing.f.price.negotiable" = "Price: %@ or best offer";
 "listing.f.giveaway" = "Free to a good home";
+"pick.choose" = "please choose";
+"pick.brand.none" = "No brand";
+"pick.size.none" = "No size";
+"pick.confirm" = "Use “%@”";
+"pick.unconfirm" = "Not confirmed yet";
+"pick.change" = "Change or add";

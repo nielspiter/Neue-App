@@ -679,3 +679,9 @@
 "listing.f.price.fixed" = "Preis: %@ Festpreis";
 "listing.f.price.negotiable" = "Preis: %@ VB";
 "listing.f.giveaway" = "Zu verschenken";
+"pick.choose" = "bitte wählen";
+"pick.brand.none" = "Ohne Marke";
+"pick.size.none" = "Ohne Größe";
+"pick.confirm" = "„%@“ übernehmen";
+"pick.unconfirm" = "Noch nicht bestätigen";
+"pick.change" = "Ändern oder ergänzen";

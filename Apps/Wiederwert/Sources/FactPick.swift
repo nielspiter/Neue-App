@@ -1,0 +1,157 @@
+import Foundation
+
+/// Paket WW-0004 (Bauplan WW-3): Marke, Größe und Zustand als Auswahlzeilen im Inserat-Formular. Nur hinter dem
+/// Schalter `NewSurface.isOn`. Hier steht ohne Oberfläche, was eine Zeile zeigt und was eine Wahl bewirkt; die Ansicht
+/// `FactPickRows` zeigt es nur an. Ist der Schalter aus, bleibt `FactsCheckSection` wie bisher.
+///
+/// Belegregel bleibt Pflicht: Eine Zeile zeigt einen Wert nur, wenn er im Foto belegt oder vom Verkäufer bestätigt ist.
+/// Sonst steht „bitte wählen“, nie ein erfundener Wert. Bestätigungen liegen in derselben Menge `confirmed` wie bisher
+/// ("brand", "size", "condition"); „ohne Marke“ und „ohne Größe“ als eigene Kennungen ("brand.none", "size.none").
+enum FactPick {
+    enum Field: String, CaseIterable, Hashable {
+        case brand, size, condition
+    }
+
+    /// Kennungen, die als Auswahlzeile erscheinen und darum nicht noch einmal als Abhak-Zeile.
+    static let fieldIDs: Set<String> = Set(Field.allCases.map(\.rawValue))
+
+    /// Zustand als feste Liste der Plattform-Stufen, von neu bis stark getragen (dieselben Stufen wie `Condition.grade`).
+    static let grades = ["new_with_tags", "very_good", "good", "fair", "poor"]
+
+    /// Kennung für die bewusste Wahl „ohne Marke“ / „ohne Größe“. Zustand hat keine.
+    static func noneID(_ field: Field) -> String { field.rawValue + ".none" }
+
+    struct Row: Identifiable, Equatable {
+        let field: Field
+        var id: String { field.rawValue }
+        let label: String
+        /// Wert rechts; `nil` = noch nichts Belegtes oder Bestätigtes („bitte wählen“).
+        let value: String?
+        /// Vom Verkäufer bestätigt (Haken).
+        let isConfirmed: Bool
+
+        /// Was rechts in der Zeile steht.
+        var shownValue: String { value ?? T("pick.choose") }
+    }
+
+    /// Eine Wahl im Auswahlmenü einer Zeile.
+    enum Option: Hashable {
+        /// Wert der Auswertung übernehmen (bestätigen).
+        case confirm(String)
+        /// Bestätigung zurücknehmen.
+        case unconfirm
+        /// Bewusst ohne Marke bzw. ohne Größe.
+        case withoutValue
+        /// Eine Zustandsstufe aus `grades`.
+        case grade(String)
+        /// Ändern oder ergänzen (Blatt „Ergänzen und neu auswerten“).
+        case change
+    }
+
+    private static func trimmed(_ value: String) -> String {
+        value.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Name einer Zustandsstufe (wie `Condition.title`, aber ohne Ersatzstufe: Unbekanntes bleibt leer).
+    static func gradeTitle(_ grade: String) -> String {
+        switch grade {
+        case "new_with_tags": return T("condition.new_with_tags")
+        case "very_good": return T("condition.very_good")
+        case "good": return T("condition.good")
+        case "fair": return T("condition.fair")
+        case "poor": return T("condition.poor")
+        default: return ""
+        }
+    }
+
+    /// „Ohne Marke“ / „Ohne Größe“.
+    static func noneTitle(_ field: Field) -> String {
+        field == .size ? T("pick.size.none") : T("pick.brand.none")
+    }
+
+    /// Die drei Zeilen in fester Reihenfolge: Marke, Größe, Zustand.
+    static func rows(_ analysis: ResaleAnalysis, confirmed: Set<String>) -> [Row] {
+        let backing = Selling.backing(analysis, confirmed: confirmed)
+        func row(_ field: Field, label: String, value: String, backed: Bool) -> Row {
+            if confirmed.contains(noneID(field)) {
+                return Row(field: field, label: label, value: noneTitle(field), isConfirmed: true)
+            }
+            guard backed, !trimmed(value).isEmpty else {
+                return Row(field: field, label: label, value: nil, isConfirmed: false)
+            }
+            return Row(field: field, label: label, value: trimmed(value), isConfirmed: confirmed.contains(field.rawValue))
+        }
+        let grade = analysis.condition.grade
+        let condition = grades.contains(grade)
+            ? Row(field: .condition, label: T("check.condition"), value: gradeTitle(grade),
+                  isConfirmed: confirmed.contains(Field.condition.rawValue))
+            : Row(field: .condition, label: T("check.condition"), value: nil, isConfirmed: false)
+        return [
+            row(.brand, label: T("check.brand"), value: analysis.item.brand, backed: backing.brand),
+            row(.size, label: T("check.size"), value: analysis.item.size, backed: backing.size),
+            condition
+        ]
+    }
+
+    /// Was beim Antippen einer Zeile zur Wahl steht.
+    /// - Parameter canCorrect: Neue Auswertung mit geänderten Angaben möglich (sonst kein „Ändern oder ergänzen“).
+    static func options(_ field: Field, analysis: ResaleAnalysis, confirmed: Set<String>, canCorrect: Bool) -> [Option] {
+        if field == .condition {
+            return grades.map { Option.grade($0) }
+        }
+        let value = trimmed(field == .brand ? analysis.item.brand : analysis.item.size)
+        var list: [Option] = []
+        if confirmed.contains(field.rawValue) {
+            list.append(.unconfirm)
+        } else if !value.isEmpty {
+            list.append(.confirm(value))
+        }
+        // „Ohne …“ nur, wenn das Foto den Wert nicht belegt: Eine belegte Angabe ändert man, statt sie wegzulassen.
+        let backedByPhoto = field == .brand ? Selling.backing(analysis).brand : Selling.backing(analysis).size
+        if !backedByPhoto, !confirmed.contains(noneID(field)) {
+            list.append(.withoutValue)
+        }
+        if canCorrect { list.append(.change) }
+        return list
+    }
+
+    /// Beschriftung einer Wahl im Menü.
+    static func title(_ option: Option, field: Field) -> String {
+        switch option {
+        case .confirm(let value): return T("pick.confirm", value)
+        case .unconfirm: return T("pick.unconfirm")
+        case .withoutValue: return noneTitle(field)
+        case .grade(let grade): return gradeTitle(grade)
+        case .change: return T("pick.change")
+        }
+    }
+
+    /// Neue Bestätigungen nach einer Wahl. `.change` ändert nichts (das Blatt zum Ergänzen öffnet die Ansicht).
+    static func applying(_ option: Option, field: Field, to confirmed: Set<String>) -> Set<String> {
+        var result = confirmed
+        switch option {
+        case .confirm:
+            result.insert(field.rawValue)
+            result.remove(noneID(field))
+        case .unconfirm:
+            result.remove(field.rawValue)
+        case .withoutValue:
+            result.remove(field.rawValue)
+            result.insert(noneID(field))
+        case .grade:
+            // Wer eine Stufe wählt, bestätigt den Zustand (mit den Mängeln, die darunter stehen).
+            result.insert(Field.condition.rawValue)
+        case .change:
+            break
+        }
+        return result
+    }
+
+    /// Auswertung mit der vom Verkäufer gewählten Zustandsstufe. `nil` oder unbekannte Stufe: unverändert.
+    static func withCondition(_ analysis: ResaleAnalysis, grade: String?) -> ResaleAnalysis {
+        guard let grade, grades.contains(grade), grade != analysis.condition.grade else { return analysis }
+        var copy = analysis
+        copy.condition.grade = grade
+        return copy
+    }
+}

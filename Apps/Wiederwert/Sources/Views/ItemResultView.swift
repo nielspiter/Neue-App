@@ -89,12 +89,15 @@ struct ItemResultView: View {
     @Query private var allItems: [ClosetItem]
     /// Nahe Fassung (WW-0003): in der Fotoleiste angetipptes Foto, groß gezeigt.
     @State private var enlargedPhoto: Int?
+    /// Nahe Fassung (WW-0004): vom Verkäufer gewählte Zustandsstufe; `nil` = die der Auswertung.
+    @State private var conditionGrade: String?
 
     /// Schalter der nahen Fassung (WW-0002). Aus: bisherige Ansicht unverändert.
     private var newSurface: Bool { NewSurface.isOn }
 
     /// Auswertung mit der vom Verkäufer ergänzten Größe: Grundlage für Entwürfe, Angaben, Suche und das abgelegte Teil.
-    private var current: ResaleAnalysis { PriceStep.withSize(analysis, size: typedSize) }
+    /// Mit Auswahlzeilen (WW-0004) auch mit der gewählten Zustandsstufe; ohne Wahl unverändert.
+    private var current: ResaleAnalysis { FactPick.withCondition(PriceStep.withSize(analysis, size: typedSize), grade: conditionGrade) }
 
     /// Wem ein hier kopierter Text gehört: diesem Teil und der gewählten Plattform (W-12, wie im Stapel).
     private var clipboardOwner: String { Selling.clipboardOwner(itemID: savedItem?.id ?? handoverID, platform: platform) }
@@ -530,7 +533,8 @@ struct ItemResultView: View {
                     canCorrect: canReanalyze,
                     confirmed: $confirmed,
                     onChange: { showCorrection = true },
-                    missingTitle: missingTitle
+                    missingTitle: missingTitle,
+                    pickCondition: { grade in pickGrade(grade) }
                 )
             }
             .id("facts")
@@ -542,6 +546,15 @@ struct ItemResultView: View {
             }
         case .more:
             moreSections
+        }
+    }
+
+    /// WW-0004: Zustandsstufe gewählt. Ist das Teil schon abgelegt, gilt sie auch dort (wie die ergänzte Größe).
+    private func pickGrade(_ grade: String) {
+        conditionGrade = grade
+        if let savedItem {
+            savedItem.analysisData = try? JSONEncoder().encode(FactPick.withCondition(PriceStep.withSize(analysis, size: typedSize), grade: grade))
+            try? context.save()
         }
     }
 
