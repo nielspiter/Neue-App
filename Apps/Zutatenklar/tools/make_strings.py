@@ -20,7 +20,7 @@ S = {
 "q.diets.title": ("Wie isst du?", "How do you eat?"),
 "q.diets.sub": ("Mehrere sind möglich. Diese Angabe bleibt auf deinem iPhone und wird nie verschickt.", "You can pick several. This stays on your iPhone and is never sent anywhere."),
 "q.strict.title": ("Wie genau soll ich sein?", "How strict should I be?"),
-"q.strict.sub": ("Bei manchen Zutaten unterscheiden sich die Auslegungen. Du kannst das jederzeit im Profil ändern.", "For some ingredients, interpretations differ. You can change this in your profile at anytime."),
+"q.strict.sub": ("Bei manchen Zutaten unterscheiden sich die Auslegungen. Du kannst das jederzeit im Profil ändern.", "For some ingredients, interpretations differ. You can change this in your profile at any time."),
 "q.finish": ("Mein Prüfprofil ansehen", "See my check profile"),
 "diet.halal": ("Halal", "Halal"),
 "diet.halal.sub": ("Kein Schwein, kein Alkohol, Fleisch nur richtig geschlachtet", "No pork, no alcohol, meat only if properly slaughtered"),

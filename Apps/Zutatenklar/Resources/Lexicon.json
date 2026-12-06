@@ -76,7 +76,7 @@
    "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
    "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
    "ask_de": "Stammt Salze von Speisefettsäuren (E470a) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
-   "ask_en": "Is the Salts of fatty acids (E470a) in your product made from plant or animal fats, and if animal, from which animal?",
+   "ask_en": "Is the ingredient “Salts of fatty acids” (E470a) in your product made from plant or animal fats, and if animal, from which animal?",
    "group": "additive"
   },
   {
@@ -98,7 +98,7 @@
    "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
    "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
    "ask_de": "Stammt Magnesiumsalze von Speisefettsäuren (E470b) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
-   "ask_en": "Is the Magnesium salts of fatty acids (E470b) in your product made from plant or animal fats, and if animal, from which animal?",
+   "ask_en": "Is the ingredient “Magnesium salts of fatty acids” (E470b) in your product made from plant or animal fats, and if animal, from which animal?",
    "group": "additive"
   },
   {
@@ -123,7 +123,7 @@
    "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
    "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
    "ask_de": "Stammt Mono- und Diglyceride von Speisefettsäuren (E471) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
-   "ask_en": "Is the Mono- and diglycerides of fatty acids (E471) in your product made from plant or animal fats, and if animal, from which animal?",
+   "ask_en": "Is the ingredient “Mono- and diglycerides of fatty acids” (E471) in your product made from plant or animal fats, and if animal, from which animal?",
    "group": "additive"
   },
   {
@@ -146,7 +146,7 @@
    "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
    "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
    "ask_de": "Stammt Essigsäureester von Mono- und Diglyceriden (E472a) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
-   "ask_en": "Is the Acetic acid esters of mono- and diglycerides (E472a) in your product made from plant or animal fats, and if animal, from which animal?",
+   "ask_en": "Is the ingredient “Acetic acid esters of mono- and diglycerides” (E472a) in your product made from plant or animal fats, and if animal, from which animal?",
    "group": "additive"
   },
   {
@@ -169,7 +169,7 @@
    "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
    "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
    "ask_de": "Stammt Milchsäureester von Mono- und Diglyceriden (E472b) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
-   "ask_en": "Is the Lactic acid esters of mono- and diglycerides (E472b) in your product made from plant or animal fats, and if animal, from which animal?",
+   "ask_en": "Is the ingredient “Lactic acid esters of mono- and diglycerides” (E472b) in your product made from plant or animal fats, and if animal, from which animal?",
    "group": "additive"
   },
   {
@@ -194,7 +194,7 @@
    "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
    "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
    "ask_de": "Stammt Citronensäureester von Mono- und Diglyceriden (E472c) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
-   "ask_en": "Is the Citric acid esters of mono- and diglycerides (E472c) in your product made from plant or animal fats, and if animal, from which animal?",
+   "ask_en": "Is the ingredient “Citric acid esters of mono- and diglycerides” (E472c) in your product made from plant or animal fats, and if animal, from which animal?",
    "group": "additive"
   },
   {
@@ -218,7 +218,7 @@
    "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
    "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
    "ask_de": "Stammt Mono- und Diacetylweinsäureester (E472e) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
-   "ask_en": "Is the Mono- and diacetyl tartaric acid esters (E472e) in your product made from plant or animal fats, and if animal, from which animal?",
+   "ask_en": "Is the ingredient “Mono- and diacetyl tartaric acid esters” (E472e) in your product made from plant or animal fats, and if animal, from which animal?",
    "group": "additive"
   },
   {
@@ -240,7 +240,7 @@
    "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
    "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
    "ask_de": "Stammt Zuckerester von Speisefettsäuren (E473) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
-   "ask_en": "Is the Sucrose esters of fatty acids (E473) in your product made from plant or animal fats, and if animal, from which animal?",
+   "ask_en": "Is the ingredient “Sucrose esters of fatty acids” (E473) in your product made from plant or animal fats, and if animal, from which animal?",
    "group": "additive"
   },
   {
@@ -262,7 +262,7 @@
    "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
    "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
    "ask_de": "Stammt Polyglycerinester von Speisefettsäuren (E475) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
-   "ask_en": "Is the Polyglycerol esters of fatty acids (E475) in your product made from plant or animal fats, and if animal, from which animal?",
+   "ask_en": "Is the ingredient “Polyglycerol esters of fatty acids” (E475) in your product made from plant or animal fats, and if animal, from which animal?",
    "group": "additive"
   },
   {
@@ -284,7 +284,7 @@
    "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
    "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
    "ask_de": "Stammt Propylenglycolester von Speisefettsäuren (E477) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
-   "ask_en": "Is the Propane-1,2-diol esters of fatty acids (E477) in your product made from plant or animal fats, and if animal, from which animal?",
+   "ask_en": "Is the ingredient “Propane-1,2-diol esters of fatty acids” (E477) in your product made from plant or animal fats, and if animal, from which animal?",
    "group": "additive"
   },
   {
@@ -308,7 +308,7 @@
    "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
    "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
    "ask_de": "Stammt Natriumstearoyl-2-lactylat (E481) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
-   "ask_en": "Is the Sodium stearoyl-2-lactylate (E481) in your product made from plant or animal fats, and if animal, from which animal?",
+   "ask_en": "Is the ingredient “Sodium stearoyl-2-lactylate” (E481) in your product made from plant or animal fats, and if animal, from which animal?",
    "group": "additive"
   },
   {
@@ -331,7 +331,7 @@
    "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
    "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
    "ask_de": "Stammt Calciumstearoyl-2-lactylat (E482) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
-   "ask_en": "Is the Calcium stearoyl-2-lactylate (E482) in your product made from plant or animal fats, and if animal, from which animal?",
+   "ask_en": "Is the ingredient “Calcium stearoyl-2-lactylate” (E482) in your product made from plant or animal fats, and if animal, from which animal?",
    "group": "additive"
   },
   {
@@ -354,7 +354,7 @@
    "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
    "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
    "ask_de": "Stammt Sorbitanmonostearat (E491) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
-   "ask_en": "Is the Sorbitan monostearate (E491) in your product made from plant or animal fats, and if animal, from which animal?",
+   "ask_en": "Is the ingredient “Sorbitan monostearate” (E491) in your product made from plant or animal fats, and if animal, from which animal?",
    "group": "additive"
   },
   {
@@ -377,7 +377,7 @@
    "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
    "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
    "ask_de": "Stammt Sorbitantristearat (E492) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
-   "ask_en": "Is the Sorbitan tristearate (E492) in your product made from plant or animal fats, and if animal, from which animal?",
+   "ask_en": "Is the ingredient “Sorbitan tristearate” (E492) in your product made from plant or animal fats, and if animal, from which animal?",
    "group": "additive"
   },
   {
@@ -401,7 +401,7 @@
    "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
    "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
    "ask_de": "Stammt Fettsäuren (Stearinsäure) (E570) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
-   "ask_en": "Is the Fatty acids (stearic acid) (E570) in your product made from plant or animal fats, and if animal, from which animal?",
+   "ask_en": "Is the ingredient “Fatty acids (stearic acid)” (E570) in your product made from plant or animal fats, and if animal, from which animal?",
    "group": "additive"
   },
   {
