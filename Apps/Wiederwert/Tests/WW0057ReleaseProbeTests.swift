@@ -39,12 +39,15 @@ final class WW0057ReleaseProbeTests: XCTestCase {
 
     func testDesignValuesFlipTogether() {
         let on = true, off = false
-        XCTAssertNotEqual(PlanSurface.sectionSpacing(on: on), PlanSurface.sectionSpacing(on: off))
+        let style = SurfaceStyle.current   // Maße der neuen Fassung dürfen den alten gleichen; sie kommen aber aus dem Stil, nicht aus Festwerten
+        XCTAssertEqual(PlanSurface.sectionSpacing(on: on), style.spacing.m)
+        XCTAssertEqual(PlanSurface.bottomPadding(on: on), style.spacing.l)
+        XCTAssertEqual(PlanSurface.rowRadius(on: on), style.buttonRadius)
         XCTAssertEqual(PlanSurface.sectionSpacing(on: off), 16)
         XCTAssertEqual(PlanSurface.bottomPadding(on: off), 24)
         XCTAssertEqual(PlanSurface.rowRadius(on: off), 12)
         XCTAssertEqual(PlanSurface.cardPadding(on: off, legacy: 7), 7)
-        XCTAssertNotEqual(PlanSurface.cardPadding(on: on, legacy: 7), 7)
+        XCTAssertEqual(PlanSurface.cardPadding(on: on, legacy: 7), style.spacing.m)
         XCTAssertNotNil(ProfileSurface.rowVerticalInset(on: on))
         XCTAssertNotNil(ProfileSurface.rowHorizontalInset(on: on))
         XCTAssertNil(ProfileSurface.rowVerticalInset(on: off))
@@ -52,7 +55,7 @@ final class WW0057ReleaseProbeTests: XCTestCase {
         XCTAssertNotNil(ProfileSurface.titleFont(on: on))
         XCTAssertNil(ProfileSurface.titleFont(on: off))
         XCTAssertEqual(ProfileSurface.noteSpacing(on: off), 4)
-        XCTAssertNotEqual(ProfileSurface.noteSpacing(on: on), 4)
+        XCTAssertEqual(ProfileSurface.noteSpacing(on: on), style.spacing.s)
     }
 
     func testResultFlowFlipsTogether() {
