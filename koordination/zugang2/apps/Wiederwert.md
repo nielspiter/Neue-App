@@ -13,7 +13,8 @@ Sammelzweig: `claude/project-thread-e4wcma` (Wiederwert-Strang führt zusammen).
 - Sicherung des heutigen Stands: Zweig `claude/wiederwert-sicherung-2026-12-06` = e4wcma `d11e8d22` (nicht löschen, nicht ändern).
 - Wiederwert bekommt alle Funktionen von SellRaze. Ausgenommen ist, was einen eigenen Server oder ein Konto braucht (z. B. Konto, direktes Einstellen auf Plattformen mit dem Login des Nutzers).
 - Grenzen bleiben: keine Texte, Bilder, Logos oder Symbole von SellRaze; eigener Name, eigenes Symbol, eigene Texte; Nutzerdaten nur lokal; ehrliche Bezahlseite.
-- Offen (Niels hat bei der Frage „nur Funktionen oder auch Aussehen nah am Vorbild?“ keine der beiden Möglichkeiten gewählt): Aussehen bleibt bis zur Klärung wie heute (neue Oberfläche).
+- Aussehen (Niels 06.12.2026 22:28 UTC, Wortlaut): „Suche hier eine Mischung aus dem, was quasi das Design ist von dieser App, als auch das, was in Cal AI umgesetzt wurde, zu machen. Also als wenn ein Designer optimale Elemente oder Dinge zuordnet, wo man sagt, mach einfach das bestehende Top-Modell noch ein bisschen mehr Richtung Cal AI und dann kommt vielleicht sogar ein optimales Ergebnis raus, was wir brauchen können.“
+  Umsetzung: Grundlage ist das Aussehen von SellRaze (Anordnung, Ablauf); dazu gezielt Stil-Elemente, die bei GainPlate/Cal AI gut funktionieren (ruhige Karten mit Schatten, Kapsel-Hauptknopf, große runde Zahlen, viel Weißraum). Je Bildschirm entscheidet eine Design-Tabelle „SellRaze-Element / Cal-AI-Element / Wahl + Grund“. Keine Bilder, Texte, Logos oder Symbole von SellRaze oder Cal AI.
 - Nächster Schritt: Funktions-Inventar SellRaze vs. Wiederwert (wie GainPlate `calai-test`), dann Bau-Pakete. Pakete legt Zugang 1 an; Zugang 2 darf das Inventar als eigenes Paket (DA-Z2) anlegen.
 
 ## Stand (6.12.2026, 14:05 UTC)
