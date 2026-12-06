@@ -4598,6 +4598,8 @@
 "ns.weight.history" = "All weigh-ins";
 "ns.language" = "Language";
 "ns.language.d" = "Opens iPhone settings, where you change the language for GainPlate only.";
+"gp99.language.spoken" = "Language, %@";
+"gp99.language.hint" = "Opens the iOS settings for GainPlate, where you change the language.";
 "ns.appearance" = "Appearance";
 "ns.appearance.d" = "Applies to GainPlate only. “System” follows your iPhone.";
 "ns.appearance.system" = "System";

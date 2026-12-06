@@ -198,6 +198,8 @@ struct NewProfileView: View {
     @State private var confirmDelete = false
     /// D232: Öffnet „Ringfarben erklärt“ aus der Hilfe-Gruppe (nur Stufe 2).
     @State private var showRings = false
+    /// GP-0099 (D269): Die Sprach-Zeile öffnet die App-Einstellungen von iOS.
+    @Environment(\.openURL) private var openURL
 
     private var style: SurfaceStyle { SurfaceStyle.current }
 
@@ -284,6 +286,7 @@ struct NewProfileView: View {
                 ForEach(entry.rows) { row in
                     rowCard(row)
                 }
+                if entry.group == .me && Z2LanguageRow.isShown() { languageCard }
                 if entry.group == .help && NewProfileRingsLink.isShown() { ringsCard }
             }
         }
@@ -314,6 +317,42 @@ struct NewProfileView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .surfaceCard()
         .accessibilityElement(children: .combine)
+    }
+
+    /// GP-0099 (D269): Zeile „Sprache“ mit der aktuellen App-Sprache; öffnet die App-Einstellungen von iOS (Stufe 2).
+    @ViewBuilder
+    private var languageCard: some View {
+        let name: String = Z2LanguageRow.currentName()
+        Button {
+            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+        } label: {
+            HStack(spacing: style.spacing.m) {
+                Image(systemName: "globe")
+                    .font(.body.weight(.regular))
+                    .foregroundStyle(style.kcalAccent.color)
+                    .z2IconSlot(28)
+                VStack(alignment: .leading, spacing: style.spacing.xs) {
+                    Text(T("ns.language"))
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(style.primaryText.color)
+                    Text(name)
+                        .font(.footnote)
+                        .foregroundStyle(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: style.spacing.s)
+                Image(systemName: "arrow.up.forward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(style.secondaryText.color)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .surfaceCard()
+        .accessibilityLabel(T("gp99.language.spoken", name))
+        .accessibilityHint(T("gp99.language.hint"))
     }
 
     /// D232: Zeile „Ringfarben erklärt“ in der Hilfe-Gruppe; gleicher Aufbau wie `rowCard`, Stufe 2 ohne Löschweg.
