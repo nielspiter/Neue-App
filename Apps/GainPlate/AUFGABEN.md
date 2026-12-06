@@ -351,7 +351,7 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 - [ ] D243 Gesamt-Bildpaare für D214 vorbereiten: eine Fotoliste mit allen Hauptbildschirmen und den neuen Stufe-2-Seiten (Wasser, BMI, Fotos-Datenschutz, Wochenrückblick, Tagesübersicht, Eintrag-Detail, eigene Formulare), hell/dunkel | Z2
 
 ### Nachschub Z2 (6.12. 11:15 UTC, Stufe 2, ohne Niels' Ja; Grundlage abgleich-calai-6-12b „Größte Lücken“)
-- [ ] D244 Inventar Nr. 61 Lebensmittel-Detail aus der Suche: Mengen-Blatt wie D215 (Gramm-Feld, Weniger/Passt/Mehr, Summenzeile), nur Stufe 2 über `SurfaceStyle.isStage2` | Z2
+- [x] D244 Inventar Nr. 61 Lebensmittel-Detail aus der Suche: Mengen-Blatt wie D215 (Gramm-Feld, Weniger/Passt/Mehr, Summenzeile), nur Stufe 2 über `SurfaceStyle.isStage2` | Z2
 - [ ] D245 Inventar Nr. 63 Mahlzeit-Detail: „Auf Ursprungswert zurücksetzen“ (Ursprungswerte beim ersten Ändern lokal am Eintrag merken, D55), nur Stufe 2, mit Test | Z2
 - [x] D246 Inventar Nr. 74 Eintrag-Detail: prüfen, dass die eine Rückgängig-Leiste (D199/D216) nach Befund-B-Fix in Stufe 2 ab Werk erscheint, auch beim Löschen; Test mit `fallback: true` | Z2
 - [ ] D247 Inventar Nr. 45 Fortschritt: „Tage mit Einträgen“ in Stufe 2 als neutrale Zahl zeigen (ohne Serie, ohne Druck, im Schutzfall aus), Test | Z2
@@ -359,3 +359,13 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 - [x] D249 Kontrast-Test Stufe 2: alle Text-/Hintergrund-Paare aus `SurfaceStyle.stage2` hell und dunkel ≥ 4,5:1 (große Zahlen ≥ 3:1), Ausreißer nur in Apps/GainPlate angleichen | Z2
 - [ ] D250 Größte Schrift Stufe 2: Heute, Eintragen-Blatt, Fortschritt, Profil, BMI, Wasser ohne abgeschnittene Zahlen; Fotoliste „privat-s2-xxl-*“ und Anpassungen | Z2
 - [x] D251 VoiceOver Stufe 2: Beschriftungen für Ringe, Tempo-Schieber, BMI-Farbleiste, Wasser-Knöpfe, Makro-Kacheln (DE/EN, Zahlen mit „ca.“-Regel) | Z2
+
+### Nachschub Z2 (6.12. 12:30 UTC, Stufe 2, ohne Niels' Ja)
+- [ ] D252 Strichcode-Ergebnis Stufe 2: gleiche Karte wie Foto-Ergebnis (Kopf mit kcal/Makros, Mengen-Blatt D215/D244), nur über `SurfaceStyle.isStage2`, Test | Z2
+- [ ] D253 Gewicht eintragen Stufe 2: großes Feld mit −/+ 0,1-Knöpfen, letzter Wert vorbelegt, Einheit aus Profil, Rückgängig über die eine Leiste, Test | Z2
+- [ ] D254 Wochenstreifen auf Heute (Stufe 2): sieben Tage mit kleinem Ring je Tag, antippbar zum Tag, ohne Serie und ohne Wertung, im Schutzfall ohne Ziel-Ring | Z2
+- [ ] D255 Bestätigungen Stufe 2: leichte Haptik bei Speichern/Rückgängig/Löschen, nur wenn System-Haptik an; zentral in einer Hilfsfunktion, Test der Zuordnung | Z2
+- [ ] D256 Bewegung Stufe 2: Ringe und Balken füllen weich; bei „Bewegung reduzieren“ ohne Animation; Test, dass alle Stufe-2-Animationen über eine Stelle laufen | Z2
+- [ ] D257 Suche Stufe 2: „Zuletzt“ und „Gespeichert“ als Chips über der Liste (vorhandene Daten), leerer Zustand aus D248 wiederverwenden, Test | Z2
+- [ ] D258 Ziele bearbeiten Stufe 2: Ziel-Zahlen im Profil als Karten mit Einheit und Hinweis „ca.“, Speichern unten, Rückgängig; Abnehmen/Definieren bleiben aus | Z2
+- [ ] D259 Funktions-Gleichstand als Test (zu D194): Liste aller Stufe-1-Aktionen (Eintragen, Ändern, Löschen, Suchen, Strichcode, Foto, Gewicht, Ziele, Export, Hilfe) und je Aktion der Weg in Stufe 2; Test schlägt fehl, wenn ein Weg fehlt | Z2
