@@ -7,7 +7,7 @@
 | Eingaben | Zweig `claude/project-thread-e4wcma` ab 81ec7554 (Build 119); Bauplan `docs/branche/zugang2/Wiederwert-bauplan.md` (cznay1); `docs/MESSLATTE.md`. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2 (Helfer Sonnet), seit 6.12.2026 09:12 UTC; Prüfung und Übernahme Wiederwert-Strang |
-| Ergebnis | – |
+| Bearbeiter und Prüfer | Teil-Lieferung (Helfer Sonnet): Prüfung BLOCKIERT, beide Seiten aus der Arbeitsumgebung gesperrt; nur Kommentar geändert, Umfang von Zugang 2 geprüft. Wartet auf Übernahme durch den Wiederwert-Strang; die eigentliche Prüfung bleibt offen. Zugang 2, seit 6.12.2026 09:40 UTC |
+| Ergebnis | PR 127 (Basis e4wcma, Kopf 8932110d, [skip ci]); Probelauf `claude/zugang2-ww-0016-lauf` (a67dad18) grün, 206 Tests. www.kleinanzeigen.de und www.vinted.de am 6.12.2026 nicht abrufbar (Proxy 403 bzw. Name nicht auflösbar). Daher KEIN Pfad geändert, nichts geraten: alle Zeilen in `kleinanzeigen()` und `vinted()` stehen als „nicht geprüft“; nur der Kommentar in `PlatformCategory.swift` sagt das jetzt ausdrücklich (eine vom Helfer geratene Seitenadresse hat Zugang 2 wieder entfernt). Offen vor `NewSurface.released`: Pfade Zeile für Zeile gegen die echten Seiten oder von Hand in den Plattform-Apps abgleichen. Siehe Vermerk in an-ersten-zugang.md 09:40. |
 
 Angelegt von Zugang 1 am 6.12.2026 09:10 UTC auf Wunsch des Wiederwert-Strangs. Eigener Zweig `claude/zugang2-ww-0016` von e4wcma 81ec7554, PR nach `claude/project-thread-e4wcma`; der Wiederwert-Strang übernimmt.
