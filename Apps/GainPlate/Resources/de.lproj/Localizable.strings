@@ -4810,11 +4810,11 @@
 "gp120.source.web" = "Über eine Suche im Internet";
 "gp120.source.other" = "Anders";
 "nq114.apps.title" = "Hast du schon andere Kalorien-Apps benutzt?";
-"nq114.apps.sub" = "Deine Antwort bleibt auf deinem iPhone und ändert deinen Plan nicht.";
+"nq114.apps.sub" = "Deine Antwort ändert deinen Plan nicht und wird nicht zur Auswertung gesendet. Sie liegt in GainPlate auf diesem iPhone und ist damit auch in einer iCloud- oder Computer-Sicherung des iPhones enthalten.";
 "nq114.apps.yes" = "Ja";
 "nq114.apps.no" = "Nein";
 "nq114.hurdles.title" = "Was hat dich bisher abgehalten?";
-"nq114.hurdles.sub" = "Wähle alles, was passt. Deine Auswahl bleibt auf deinem iPhone und ändert deinen Plan nicht.";
+"nq114.hurdles.sub" = "Wähle alles, was passt. Deine Auswahl ändert deinen Plan nicht und wird nicht zur Auswertung gesendet. Sie liegt in GainPlate auf diesem iPhone und ist damit auch in einer iCloud- oder Computer-Sicherung des iPhones enthalten.";
 "nq114.hurdles.time" = "Keine Zeit";
 "nq114.hurdles.complicated" = "Zu kompliziert";
 "nq114.hurdles.appetite" = "Mir fehlt oft der Appetit";
