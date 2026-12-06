@@ -566,6 +566,14 @@ struct MealResultView: View {
     private var approxNumbers: some View {
         VStack(spacing: 6) {
             approxFigure
+            // Stufe 2 (GP-0022, D197): Spanne und Herkunft aus den vorhandenen Werten; ohne Schalter nichts.
+            if let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn()) {
+                Text(rangeLine)
+                    .font(GPText.caption.font)
+                    .foregroundStyle(hintColor)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             // Eigener Knopf außerhalb der zusammengefassten Zahl, damit VoiceOver ihn erreicht.
             if smallShown && eaten != .custom { amountYourselfButton }
         }

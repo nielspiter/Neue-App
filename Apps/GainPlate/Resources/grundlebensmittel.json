@@ -65,7 +65,7 @@
   {"name": "Schmand", "synonyme": ["Schmand 24%"]},
   {"name": "Crème fraîche", "synonyme": ["Crème fraîche 30%"]},
   {"name": "Saure Sahne", "synonyme": ["Sauerrahm"]},
-  {"name": "Schlagsahne", "synonyme": ["Sahne", "Schlagobers"]},
+  {"name": "Schlagsahne", "synonyme": ["Sahne", "Schlagobers", "Rahm"]},
   {"name": "Kaffeesahne", "synonyme": ["Kaffeesahne 10%"]},
   {"name": "Kondensmilch", "synonyme": ["Dosenmilch"]},
   {"name": "Milchpulver", "synonyme": ["Trockenmilch"]},
