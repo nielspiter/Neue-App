@@ -294,12 +294,12 @@ Regeln: Stufe 1 bleibt als Fassung 3 erhalten (FASSUNGEN.md). Aussehen nur über
 - [x] D202 Stufe 2 in TestFlight ab Werk an, sobald D193 keinen Bildschirm „schlechter“ meldet und D194 vollständig ist | Z1 | erledigt 6.12.
 - Später (nach D193): Nr. 4, 5, 6, 8, 10, 14, 15, 16, 18, 19, 24 einzeln prüfen und als Pakete geben.
   - D193 Ergebnis (6.12. 06:40 UTC, Blindvergleich durch eigenen Prüfer, Fassungen nur als A/B gezeigt): Stufe 2 in 12 von 14 Bildpaaren besser, 2 gleich (Profil), keins schlechter; Bericht /mnt/project-files/gainplate/neuaufbau/stufe2-urteil-6-12.md. Darauf D202: Stufe 2 in TestFlight ab Werk an.
-- [ ] D203 Foto-Ergebnis Stufe 2: Kopfzeile „Für den ganzen Teller“, große kcal-Zahl und Erklärtext kräftiger (mind. 4,5:1, Zahl am stärksten, hell und dunkel); Karte „War Öl, Butter …“ darf mit der neuen Spanne nicht unter der unteren Leiste verschwinden („Weiß ich nicht“ abgeschnitten); Knöpfe „Etwa die Hälfte“/„Menge ändern“ luftiger. Estimate.swift nicht anfassen | Z2 | Paket GP-0031 (Z2)
-- [ ] D204 Heute Stufe 2: Fett-Ring (Oliv) kräftiger bzw. Restspur deutlicher, hell und besonders dunkel; Kontrast-Test für Ringfarbe gegen Spur | Z2 | Paket GP-0032 (Z2)
+- [x] D203 Foto-Ergebnis Stufe 2: Kopfzeile „Für den ganzen Teller“, große kcal-Zahl und Erklärtext kräftiger (mind. 4,5:1, Zahl am stärksten, hell und dunkel); Karte „War Öl, Butter …“ darf mit der neuen Spanne nicht unter der unteren Leiste verschwinden („Weiß ich nicht“ abgeschnitten); Knöpfe „Etwa die Hälfte“/„Menge ändern“ luftiger. Estimate.swift nicht anfassen | Z2 | Paket GP-0031 (Z2) | übernommen 6.12.
+- [x] D204 Heute Stufe 2: Fett-Ring (Oliv) kräftiger bzw. Restspur deutlicher, hell und besonders dunkel; Kontrast-Test für Ringfarbe gegen Spur | Z2 | Paket GP-0032 (Z2) | übernommen 6.12.
 
 ## Nachschub Z2 (6.12. 07:35 UTC, Z1): Stufe 2 Teil 2 und fehlende Bildschirme
 Regeln wie oben: nur hinter `surfaceStage2` bzw. nur neue Oberfläche, Stufe-1-Weg bleibt, jede Änderung mit Bildpaar s1/s2 (privat) und Test; kein Kern (Fragebogen liegt im Kern: dort nur Vorschlag mit Begründung, kein Bau). D7, D20, D47 warten weiter auf Niels.
-- [ ] D205 Nr. 8 „Heute eingetragen“ nach Tageszeit gruppiert (Frühstück, Mittag, Abend, Zwischendurch) mit Summe je Gruppe | Z2 | Paket GP-0034 (Z2)
+- [x] D205 Nr. 8 „Heute eingetragen“ nach Tageszeit gruppiert (Frühstück, Mittag, Abend, Zwischendurch) mit Summe je Gruppe | Z2 | Paket GP-0034 (Z2) | übernommen 6.12.
 - [ ] D206 Nr. 24 Training-Blatt: Ergebnis in einer Zeile („etwa 250 kcal, dein Tagesziel bleibt gleich“), häufige Arten als große Knöpfe oben; dazu D155 Nr. 3 Schnellwahl für Dauer (15/30/45/60/90) | Z2 | Paket GP-0035 (Z2)
 - [ ] D207 Nr. 14 Strichcode-Ergebnis: „je 100 g“ und „deine Menge“ nebeneinander; bei bekanntem Produkt „Wie letztes Mal: 150 g“ | Z2 | Paket GP-0036 (Z2)
 - [ ] D208 Nr. 18 Gewichtskurve: geglätteter Wochenwert mit hellem Band für Tagesschwankung und ein Satz zur Richtung (ohne Versprechen) | Z2 | Paket GP-0037 (Z2)
@@ -307,5 +307,5 @@ Regeln wie oben: nur hinter `surfaceStage2` bzw. nur neue Oberfläche, Stufe-1-W
 - [ ] D210 Nr. 6 Wisch-Karten auf Heute als eine Karte mit „Mehr Nährwerte“ zum Aufklappen – erst als Bildpaar-Vorschlag, Bau nur wenn klar besser (Blindurteil wie D193) | Z2 | Paket GP-0039 (Z2)
 - [ ] D211 Nr. 19 Wochenrückblick-Karte auf Fortschritt (Ø kcal, Tage mit Einträgen, Gewichtsänderung, ein Satz), ohne Mitteilung, im Schutzfall ohne Zahlen | Z2 | Paket GP-0040 (Z2)
 - [ ] D212 Inventar Nr. 104 „Funktion vorschlagen“ im Profil unter Hilfe: öffnet die Mail-App mit vorausgefülltem Betreff, ohne Daten mitzuschicken | Z2 | Paket GP-0041 (Z2)
-- [ ] D213 Fehlende Fragebogen-Seiten (Inventar Nr. 3, 8, 12, 15, 18): prüfen, was das App-Rezept ohne Kern-Änderung kann; Ergebnis als kurzer Vorschlag in docs/, kein Kern-Bau | Z2 | Paket GP-0042 (Z2)
+- [x] D213 Fehlende Fragebogen-Seiten (Inventar Nr. 3, 8, 12, 15, 18): prüfen, was das App-Rezept ohne Kern-Änderung kann; Ergebnis als kurzer Vorschlag in docs/, kein Kern-Bau | Z2 | Paket GP-0042 (Z2) | übernommen 6.12.
 - [ ] D214 Zweites Blindurteil nach D203/D204/D205–D211: neue Bildpaare, Prüfer ohne Wissen über die Fassungen; „schlechter“ → zurück | Z2 | Paket GP-0043 (Z2)
