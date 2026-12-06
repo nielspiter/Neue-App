@@ -7,7 +7,7 @@
 | Eingaben | Zweig `claude/project-thread-e4wcma` ab 81ec7554 (Build 119); Bauplan `docs/branche/zugang2/Wiederwert-bauplan.md` (cznay1); `docs/MESSLATTE.md`. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2 (Helfer Sonnet), seit 6.12.2026 09:12 UTC; Prüfung und Übernahme Wiederwert-Strang |
-| Ergebnis | – |
+| Bearbeiter und Prüfer | geliefert (Helfer Sonnet), Umfang von Zugang 2 geprüft (nur Apps/Wiederwert, Probelauf baut auf PR-Kopf); wartet auf Prüfung und Übernahme durch den Wiederwert-Strang. Zugang 2, seit 6.12.2026 09:33 UTC |
+| Ergebnis | PR 132 (Basis e4wcma, b8ce0271). Probelauf auf Wegwerf-Zweig `claude/zugang2-ww-0014-lauf` (bd855a2a = PR-Kopf + nur `aktive_apps.txt`): „App bauen (Wiederwert)“ grün, 211 Tests, 0 Fehler (Lauf 47631880962). Befund: ein Text-Erzeuger für alle Plattformen (`Selling.listing`, Selling.swift:305) nennt Mängel immer (Selling.swift:326-327); Lücke war `Selling.applying` (Selling.swift:713): eigene Textänderung des Verkäufers ersetzte den Text, Mängel gingen verloren. Behebung nur mit `NewSurface.isOn`: neue Funktion `ensuringFlaws(in:analysis:confirmed:newSurface:)` ergänzt bei bestätigtem „Zustand“ (`CheckedFact` id `condition`) die im Text fehlenden Mängel als Zeile „Mängel: …“ (Schlüssel `listing.f.flaws` vorhanden), eingebaut in `handoverPayload`, ItemResultView-Übergabe und ListingCheckCard-Kopieren; Tests `FlawsInListingTests` (5). Hinweise: alte Oberfläche nennt Mängel weiter auch unbestätigt (unverändert); umschriebene Mängel zählen als fehlend, Zeile kommt dann zusätzlich (sichere Richtung). |
 
 Angelegt von Zugang 1 am 6.12.2026 09:10 UTC auf Wunsch des Wiederwert-Strangs. Eigener Zweig `claude/zugang2-ww-0014` von e4wcma 81ec7554, PR nach `claude/project-thread-e4wcma`; der Wiederwert-Strang übernimmt.
