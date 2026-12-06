@@ -46,3 +46,4 @@ CI-Fehler, Steuerung); alles andere an Zugang 2.
 - 2026-12-05T21:14Z: Zugang 2 ohne Lebenszeichen seit 16:08 UTC (über 5 Std.). Ursache bekannt: wartet auf den einmaligen Einfüge-Text von Niels (an ihn 20:20 UTC). Keine weitere Meldung an ihn. ERLEDIGT 23:14Z: Zugang 2 läuft wieder.
 
 - Zusammenführen nach rszyxa (GainPlate-PRs von Zugang 2) macht ab 6.12. 06:38 UTC der GainPlate-Strang; Zugang 1 meldet ihm bereite PRs (Koordinator).
+- Doku-PRs in die eigenen Sammelzweige (`claude/zugang2-…-nah`) führt Zugang 2 selbst zusammen (Koordinator 6.12. 07:51 UTC). Code-PRs und alles Richtung rszyxa, e4wcma, hebc7k oder cznay1 führt der Besitzer-Strang zusammen; Zugang 1 meldet bereite PRs.
