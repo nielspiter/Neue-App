@@ -4693,6 +4693,9 @@
 "ns.undo.amountChanged" = "Menge geändert";
 "ns.undo.valuesChanged" = "Werte geändert";
 "ns.undo.valuesReset" = "Werte zurückgesetzt";
+"z2.save.done" = "Gemerkt";
+"z2.save.removed" = "Nicht mehr gemerkt";
+"z2.save.hint" = "Merkt diese Mahlzeit in „Gemerkt“. Rückgängig steht kurz unten.";
 "ns.detail.resetOrigin" = "Auf Ursprungswerte zurücksetzen";
 "ns.undo.a11y" = "%@. Rückgängig ist möglich, bis du die Leiste schließt.";
 "ns.week.empty" = "Diese Woche ist noch nichts eingetragen. Dann erscheinen hier die Balken.";

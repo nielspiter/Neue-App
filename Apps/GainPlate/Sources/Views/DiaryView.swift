@@ -1077,6 +1077,8 @@ struct MealDetailView: View {
                     }
                 }
             }
+            // D275: nur Stufe 2, „Merken“ als sichtbare Zeile, Rückgängig in der einen Leiste.
+            Z2EntrySaveSection(meal: meal)
             Section {
                 Button {
                     repeatMeal(meal, in: context)

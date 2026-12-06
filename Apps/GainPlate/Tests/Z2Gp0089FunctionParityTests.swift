@@ -15,6 +15,8 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
 
     /// Die Stufe-1-Aktionen laut D259, in dieser Reihenfolge (dazu D266: Kopieren auf einen anderen Tag).
     enum ParityAction: String, CaseIterable {
+        /// D275: „Merken“ (Zu Gespeichert) im Eintrag-Detail. „Als Mahlzeit speichern“ gibt es in Stufe 1 dort nicht; nichts Neues gebaut.
+        case saveToSaved
         case log, edit, delete, search, barcode, photo, weight, goals, export, help
         /// D266: „Auf anderen Tag kopieren“. „Gestern wiederholen“ gibt es in Stufe 1 nicht (nur „Heute wieder“); nichts Neues gebaut.
         case copyToDay
@@ -50,6 +52,10 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
 
     var routes: [Route] {
         [
+            Route(action: .saveToSaved,
+                  stage1: "Eintrag-Detail → Lesezeichen oben rechts (Favorites.toggle)",
+                  stage2: "Eintrag-Detail → Zeile „Merken“ wie Löschen (Z2EntrySaveSection), Rückgängig in der einen Leiste (Z2EntrySave)",
+                  screen: Z2EntrySaveSection.self, check: Self.checkSaveToSaved),
             Route(action: .log,
                   stage1: "Mittelknopf → NewEntrySheet, sechs Wege (NewEntryChoice)",
                   stage2: "Mittelknopf → NewEntrySheet, dieselben sechs Wege mit Tätigkeitswörtern (Stage2Wording s2.np45.choice.*)",
@@ -305,6 +311,39 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
         return p
     }
 
+    // D275 (GP-0105): eigener Block.
+    static func checkSaveToSaved(_ env: Env) throws -> [String] {
+        var p = stageProblems(env)
+        let ctx = env.context
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let meal = try makeMeal(ctx, at: now)
+        if !Z2EntrySave.isOffered(for: meal, defaults: env.stage2) { p.append("Merken: Zeile fehlt in Stufe 2") }
+        if Z2EntrySave.isOffered(for: meal, defaults: env.stage1) { p.append("Merken: Zeile erscheint in Stufe 1") }
+        func favorites() throws -> [FavoriteMeal] { try ctx.fetch(FetchDescriptor<FavoriteMeal>()) }
+        let bar = UndoBar()
+        let saved = Z2EntrySave.toggle(meal, favorites: try favorites(), in: ctx, defaults: env.stage2, bar: bar, now: now)
+        let countAfterSave = try favorites().count
+        if !saved || countAfterSave != 1 { p.append("Merken: Mahlzeit nicht gemerkt") }
+        if bar.pending?.kind != .added { p.append("Merken: keine Rückgängig-Leiste in Stufe 2") }
+        bar.undo(in: ctx)
+        let countAfterUndo = try favorites().count
+        if countAfterUndo != 0 { p.append("Merken: Rückgängig nimmt das Merken nicht zurück") }
+        _ = Z2EntrySave.toggle(meal, favorites: try favorites(), in: ctx, defaults: env.stage2, bar: UndoBar(), now: now)
+        let bar2 = UndoBar()
+        let again = Z2EntrySave.toggle(meal, favorites: try favorites(), in: ctx, defaults: env.stage2, bar: bar2, now: now)
+        let countAfterRemove = try favorites().count
+        if again || countAfterRemove != 0 { p.append("Merken: Herausnehmen klappt nicht") }
+        if bar2.pending == nil { p.append("Merken: keine Leiste beim Herausnehmen") }
+        bar2.undo(in: ctx)
+        let back = try favorites()
+        if back.count != 1 || back.first?.kcal != 600 || back.first?.protein != 40 { p.append("Merken: Rückgängig holt die Werte nicht zurück") }
+        // Stufe 1: gleiche Rechnung, aber keine Stufe-2-Leiste.
+        let bar1 = UndoBar()
+        _ = Z2EntrySave.toggle(meal, favorites: try favorites(), in: ctx, defaults: env.stage1, bar: bar1, now: now)
+        if bar1.pending != nil { p.append("Merken: Stufe 1 zeigt plötzlich die Stufe-2-Leiste") }
+        return p
+    }
+
     static func checkGoals(_ env: Env) throws -> [String] {
         stageProblems(env) + profileProblems(.goals, group: .goals, destination: .pages([.goalEditor, .dailyTargets]), name: "Ziele")
     }
@@ -344,7 +383,7 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
             XCTAssertEqual(count + (known ? 1 : 0), 1, "\(action.rawValue): \(count) Weg(e) in der Tabelle, bekannte Lücke: \(known)")
         }
         XCTAssertEqual(listed.count, ParityAction.allCases.count)
-        XCTAssertEqual(ParityAction.allCases.count, 11, "D259 nennt zehn Aktionen, dazu D266 „Auf anderen Tag kopieren“")
+        XCTAssertEqual(ParityAction.allCases.count, 12, "D259 nennt zehn Aktionen, dazu D266 „Auf anderen Tag kopieren“ und D275 „Merken“ im Eintrag-Detail")
     }
 
     /// Bekannte Lücken werden nicht still geduldet: solange eine eingetragen ist, schlägt dieser Test fehl.
