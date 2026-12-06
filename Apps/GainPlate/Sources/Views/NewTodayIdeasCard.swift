@@ -118,8 +118,7 @@ struct NewTodayIdeasCard: View {
                 skipToday()
             } label: {
                 Text(T("ideas.skipToday"))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
+                    .z2WrapLine(2, minScale: 0.8)
             }
             .buttonStyle(SurfaceSecondaryButtonStyle())
             if showsNumbers {

@@ -50,7 +50,7 @@ struct Z2WeightHistoryView: View {
 
     /// Chips: Tippfläche mindestens 44 pt, wächst mit großer Schrift, Auswahl für VoiceOver.
     private var chips: some View {
-        HStack(spacing: style.spacing.s) {
+        Z2XxlStack(spacing: style.spacing.s) {
             ForEach(Z2WeightHistory.Range.allCases) { item in
                 let on: Bool = range == item
                 Button {

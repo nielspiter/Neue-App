@@ -140,7 +140,7 @@ struct Z2SavedCardsView: View {
                     Text(title)
                         .font(.body.weight(.semibold))
                         .foregroundColor(style.primaryText.color)
-                        .lineLimit(3)
+                        .z2WrapLine(3)
                         .multilineTextAlignment(.leading)
                     if let caption, !caption.isEmpty {
                         Text(caption)

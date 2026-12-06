@@ -62,8 +62,7 @@ struct Z2NudgeRow: View {
                 } label: {
                     Text(T(option.titleKey))
                         .font(GPText.section.font)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.7)
+                        .z2WrapLine(2, minScale: 0.7)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .gpChoice(on)

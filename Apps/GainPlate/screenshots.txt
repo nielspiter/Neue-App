@@ -579,6 +579,11 @@ privat-s2-xxl-eintragen -shotStage 2 -seedDemo YES -newSurface YES -shotEntryCho
 privat-s2-xxl-fortschritt -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-s2-xxl-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-s2-xxl-bmi -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -z2BmiSheet YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# GP-0150 (D303) Größte Schrift auf den neuen Seiten: Kalender, Serien-Blatt, Zeitraum-Chips im Gewichtsverlauf, Tempo-Seite, Heute-Ideen. Hell, privat.
+privat-xxl-kalender -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab diary -openCalendar YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-xxl-serie-blatt -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotStreakSheet YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-xxl-gewichtsverlauf -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab progress -showWeighIns YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-xxl-tempo -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -showGoal YES -z2Pace YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 
 # GP-0104 (D274) Dunkler Modus Feinschliff Stufe 2: Kartenrand und Trennlinien im Dunkeln. Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-d274-]
 dark
