@@ -81,6 +81,10 @@ struct ItemResultView: View {
     @State private var soldURL: URL?
     @State private var lastSearch: String?
     @FocusState private var priceFocused: Bool
+    /// WW-0046 (nur mit `NewSurface.isOn`): Der Preis-Schritt wurde gesehen (Knopf hat hingeführt oder Preisfeld war im Fokus).
+    @State private var priceSeen = false
+    /// WW-0046: Zähler, der das Ergebnis zum Preis-Schritt scrollen lässt (der feste Knopf liegt außerhalb des Scroll-Bereichs).
+    @State private var scrollToPriceTick = 0
     /// Vom Verkäufer getippte Größe: geht lokal in alle Entwürfe, ohne neue Auswertung (Astra 4, E6).
     @State private var typedSize = ""
     @State private var sizeText = ""
@@ -341,6 +345,13 @@ struct ItemResultView: View {
                 badges.justUnlocked = nil
             }
         }
+        // WW-0046: Der feste Knopf hat zum Preis-Schritt geführt; war das Preisfeld im Fokus, gilt er als gesehen.
+        .onChange(of: scrollToPriceTick) { _, _ in
+            withAnimation { reader.scrollTo("price", anchor: .top) }
+        }
+        .onChange(of: priceFocused) { _, focused in
+            if focused, NewSurface.isOn { priceSeen = true }
+        }
         }
         .safeAreaInset(edge: .bottom) {
             // Beim Tippen von Preis oder Größe verdeckt der feste Knopf nichts (Urteil 3, Punkt 7).
@@ -358,6 +369,11 @@ struct ItemResultView: View {
                     // Ein Knopf: bestätigt alle sicheren Angaben, die darüber genannt sind (mit Mangel), und nennt, was folgt.
                     // W-13: Davor steht, was der gewählten Plattform im Inserat noch fehlt.
                     if !dynamicTypeSize.isAccessibilitySize { handoverNotes(compact: true) }
+                    // WW-0046: Nach dem Hinführen sagt eine ruhige Zeile, dass der nächste Tipp ohne Preis teilt.
+                    if newSurface, priceSeen, listingPrice == nil, decision == nil, showPrice {
+                        Text(T("result.cta.noPrice.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                            .multilineTextAlignment(.center)
+                    }
                     Button {
                         handOverOrPreview()
                     } label: {
@@ -869,6 +885,13 @@ struct ItemResultView: View {
 
     /// WW-0006: Mit neuer Oberfläche erst die Vorschau (gebaut aus `Selling.handoverPayload`, wie die Übergabe), sonst wie bisher direkt teilen.
     private func handOverOrPreview() {
+        // WW-0046: Ohne Preis zuerst zum Preis-Schritt; der nächste Tipp teilt wie bisher.
+        if PriceStep.leadsToPriceFirst(surfaceOn: NewSurface.isOn, showPrice: showPrice, decision: decision,
+                                       listingPrice: listingPrice, seen: priceSeen) {
+            priceSeen = true
+            scrollToPriceTick += 1
+            return
+        }
         // Bei ausgeschaltetem Schalter nichts vorbereiten: das Verhalten bleibt wie bisher.
         // Die Vorschau braucht das abgelegte Teil; beim ersten Tipp ist es noch nicht abgelegt (Fehler 6.12.: die Vorschau
         // erschien nie, der Knopf teilte sofort). Ablegen ist ohnehin der erste Schritt von `handOver()`.

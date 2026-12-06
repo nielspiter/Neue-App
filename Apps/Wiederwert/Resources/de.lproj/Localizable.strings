@@ -547,6 +547,7 @@
 "result.cta.confirmShare" = "Angaben bestätigen und teilen";
 "result.cta.share" = "Inserat teilen";
 "result.cta.noPrice" = "Inserat ohne Preis teilen";
+"result.cta.noPrice.hint" = "Der Preis fehlt noch. Hier legst du ihn fest, oder du teilst ohne Preis.";
 "result.handover.summary.price" = "%1$@ · Preis %2$@";
 "size.question.add" = "Größe ergänzen";
 "size.question.skip" = "Ohne Größe weiter";

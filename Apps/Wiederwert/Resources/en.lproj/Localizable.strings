@@ -547,6 +547,7 @@
 "result.cta.confirmShare" = "Confirm details and share";
 "result.cta.share" = "Share listing";
 "result.cta.noPrice" = "Share listing without a price";
+"result.cta.noPrice.hint" = "The price is still missing. Set it here, or share without one.";
 "result.handover.summary.price" = "%1$@ · price %2$@";
 "size.question.add" = "Add size";
 "size.question.skip" = "Continue without size";
