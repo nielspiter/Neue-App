@@ -415,6 +415,8 @@ light
 light
 privat-teller-vorher-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
 privat-teller-nachher-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -z2Plate YES
+privat-wasser-vorher-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES -gain.water.on YES
+privat-wasser-nachher-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES -gain.water.on YES -z2WaterSheet YES
 dark
 privat-teller-vorher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
 privat-teller-nachher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -z2Plate YES
@@ -439,3 +441,6 @@ privat-s2-leer-fortschritt-s2-dunkel -shotStage 2 -seedDemo YES -shotEmpty YES -
 privat-s2-leer-gemerkt-s1-dunkel -shotStage 2 -seedDemo YES -shotEmpty YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotSearchTab saved
 privat-s2-leer-gemerkt-s2-dunkel -shotStage 2 -seedDemo YES -shotEmpty YES -newSurface YES -surfaceStage2 YES -shotEntryChoice YES -shotSearch YES -shotSearchTab saved
 light
+
+privat-wasser-vorher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES -gain.water.on YES
+privat-wasser-nachher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES -gain.water.on YES -z2WaterSheet YES

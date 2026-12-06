@@ -13,6 +13,8 @@ struct NewTodayPages<First: View>: View {
     @ViewBuilder let first: () -> First
     @State private var page = 0
     @State private var glasses = 0
+    /// GP-0059 (D229): Blatt „Wasser eintragen“, nur Stufe 2.
+    @State private var showsWaterSheet = false
     @AppStorage(EverydaySettings.glassMlKey) private var glassMl = EverydaySettings.glassMl
 
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -46,7 +48,13 @@ struct NewTodayPages<First: View>: View {
         }
         // D113: über „Bedienungshilfen 1“ werden große Zahl und Ring nicht weiter vergrößert (wie die Wochenleiste).
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .onAppear { glasses = EverydayLog.standard.glasses(on: day) }
+        .onAppear {
+            glasses = EverydayLog.standard.glasses(on: day)
+            if showsWater && isToday && Z2WaterSheet.opensAtStart() { showsWaterSheet = true }
+        }
+        .sheet(isPresented: $showsWaterSheet, onDismiss: { glasses = EverydayLog.standard.glasses(on: day) }) {
+            Z2WaterSheetView(day: day)
+        }
         .onChange(of: day) { _, new in glasses = EverydayLog.standard.glasses(on: new) }
     }
 
@@ -127,6 +135,16 @@ struct NewTodayPages<First: View>: View {
                     .buttonStyle(SurfaceSecondaryButtonStyle())
                     .disabled(glasses == 0)
                     .accessibilityLabel(T("alltag.water.remove"))
+                }
+                if Z2WaterSheet.isOn() {
+                    Button {
+                        showsWaterSheet = true
+                    } label: {
+                        Label(T("z2.water.sheet.open"), systemImage: "drop.circle")
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(SurfaceSecondaryButtonStyle())
+                    .accessibilityHint(T("z2.water.sheet.open.hint"))
                 }
             }
         }
