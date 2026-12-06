@@ -7,7 +7,7 @@
 | Eingaben | rszyxa @ c1756c66. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) – Vorrang |
-| Bearbeiter und Prüfer | Zugang 2, Übernahme durch den GainPlate-Strang |
-| Ergebnis | |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 21:53 UTC, Helfer läuft |
+| Ergebnis |  |
 
 Angelegt von Zugang 1 am 06.12.2026 21:52 UTC. Keine neue PR nötig.
