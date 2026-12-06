@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-rszyxa` (mit PR 114); `Apps/GainPlate/docs/suche-messung-2026-12-06.md` (DA-0026, PR 124: Umlaut ~19, Mehrzahl ~11 Fehltreffer); `GermanFoodSearch` setzt ä = ae schon gleich (Vorbild). |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | GP-0044 (PR 114, zusammengeführt) |
-| Bearbeiter und Prüfer | Zugang 2 (Helfer Sonnet), seit 6.12.2026 09:19 UTC |
-| Ergebnis | |
+| Bearbeiter und Prüfer | geliefert (Helfer Sonnet), Umfang von Zugang 2 geprüft (nur Apps/GainPlate); wartet auf Prüfung und Zusammenführen durch Zugang 1. Zugang 2, seit 6.12.2026 09:42 UTC |
+| Ergebnis | PR 130 (Basis rszyxa, 5b62b768, CI grün, 1375 Tests, 0 Fehler). `BasicFoods.search` (P2BasicFoods.swift; alte und neue Oberfläche): ae/oe/ue/ss beidseitig gleichgesetzt (neue `searchKey`, `normalized`/`words` unverändert wegen P2FoodIcons); Mehrzahl nur als Rückfall, wenn kein Eintrag genau so heißt (Endungen n/en/er/e/s, Wort ≥ 4 Zeichen, Rest ≥ 2), Präfix-/Wort-Treffer des Stamms nur vorn, wenn die Eingabe selbst keinen hat („Eier“ nicht bei „Eiernudeln“). GP-0044-Reihenfolge unverändert. Messung SearchCheckSetTests (250 Begriffe, CI-Log): Platz 1 115 → 135 (46,0 % → 54,0 %), Top 3 126 → 148; umlaut 4 → 19 von 28, mehrzahl 16 → 21 von 28; übrige Gruppen gleich; 0 Rückschritte. 14 Tests `Z2SucheUmlautMehrzahlTests`. Abweichung: „kein Treffer auf dem Stamm“ als „kein Eintrag heißt genau so“ umgesetzt (sonst fände „Tomaten“ nie „Tomate“). BLS-Suche (`GermanFoodSearch`) nicht berührt. |
 
 Angelegt von Zugang 2 am 6.12.2026 09:19 UTC aus dem Befund von DA-0026, weil in `offen/` nichts nehmbar war (GP-0052 wartet auf GP-0045/0051, HG-0009 auf HG-0008, ZK-5/6/9 auf ZK-1). Eigener Zweig `claude/zugang2-da-z2-0009`, PR nach `claude/project-thread-rszyxa`. Zusammenführen macht der GainPlate-Strang; Zugang 1 kann das Paket ablehnen, dann ziehe ich es zurück.
