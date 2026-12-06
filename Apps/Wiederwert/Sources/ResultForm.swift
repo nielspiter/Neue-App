@@ -53,6 +53,12 @@ enum ResultForm {
         [main] + Array(all.dropFirst().prefix(maxPhotos - 1))
     }
 
+    /// WW-0040: Fotos, die beim Teilen mitgehen. Mit neuer Oberfläche alle Fotos des Teils in der Reihenfolge der Leiste
+    /// (Teil, Etikett, Mängel, höchstens `maxPhotos`), sonst wie bisher nur das eine Foto. Die Vorschau nutzt dieselbe Liste.
+    static func sharePhotos<Photo>(main: Photo, all: [Photo], surfaceOn: Bool) -> [Photo] {
+        surfaceOn ? stripPhotos(main: main, all: all) : [main]
+    }
+
     /// WW-0026 (Leitfaden Frage 5): Zeile „Im Stapel abgelegt“ mit „Rückgängig“ im Formular. Nur, wenn das Teil abgelegt,
     /// aber noch nicht übergeben ist (z. B. nach „Zurück und ändern“ in der Vorschau) und keine Sicherung beim Verlassen
     /// der App vorliegt (die hat ihre eigene Zeile). Nach der Übergabe zeigt die eigene Seite „Rückgängig“.

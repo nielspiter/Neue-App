@@ -381,9 +381,13 @@ enum ListingHandover {
     /// `owner`: Teil und Plattform, zu denen der Text gehört (`Selling.clipboardOwner`), damit er beim nächsten Teil
     /// nicht in einem fremden Entwurf landet (W-12).
     static func items(title: String, text: String, photo: UIImage?, owner: String) -> [Any] {
+        items(title: title, text: text, photos: photo.map { [$0] } ?? [], owner: owner)
+    }
+
+    /// WW-0040: mehrere Fotos, in dieser Reihenfolge vor dem Text. Mit einem Foto genau wie bisher.
+    static func items(title: String, text: String, photos: [UIImage], owner: String) -> [Any] {
         HandoverClipboard.copy(title + "\n\n" + text, owner: owner)
-        var items: [Any] = [title + "\n\n" + text]
-        if let photo { items.insert(photo, at: 0) }
+        let items: [Any] = photos + [title + "\n\n" + text]
         return items
     }
 }
