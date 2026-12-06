@@ -24,19 +24,19 @@ struct StepsCard: View {
                     let shown = Array(days.suffix(range))
                     HStack(alignment: .firstTextBaseline) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(T("bodyx.steps.today")).font(.caption).foregroundStyle(.secondary)
+                            Text(T("bodyx.steps.today")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                             Text((days.last?.value ?? 0).whole).font(theme.font(.title, weight: .bold)).monospacedDigit()
                         }
                         Spacer()
                         if let avg = HealthMerge.averageSteps(shown) {
                             VStack(alignment: .trailing, spacing: 2) {
-                                Text(T("bodyx.steps.avg")).font(.caption).foregroundStyle(.secondary)
+                                Text(T("bodyx.steps.avg")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                                 Text(((avg / 10).rounded() * 10).whole).font(theme.font(.headline, weight: .semibold)).monospacedDigit()
                             }
                         }
                     }
                     if EverydayRules.showsStepGoal(stored: stepGoalOn, GateState.current(plan: planStore.plan)) {
-                        Text(T("alltag.steps.goal", stepGoal)).font(.subheadline).foregroundStyle(.secondary)
+                        Text(T("alltag.steps.goal", stepGoal)).font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                     }
                     Picker(T("bodyx.steps.title"), selection: $range) {
                         Text(T("period.week")).tag(7)
@@ -53,10 +53,10 @@ struct StepsCard: View {
                         }
                         .frame(height: 140)
                     } else if loaded {
-                        Text(T("bodyx.steps.none")).font(.subheadline).foregroundStyle(.secondary)
+                        Text(T("bodyx.steps.none")).font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text(T("bodyx.steps.note")).font(.caption).foregroundStyle(.secondary)
+                    Text(T("bodyx.steps.note")).font(.caption).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -131,10 +131,29 @@ struct HealthSettingsView: View {
     var body: some View {
         List {
             Section {
-                Text(T("bodyx.health.purpose")).font(.subheadline).foregroundStyle(.secondary)
+                Text(T("bodyx.health.purpose")).font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if !HealthBridge.isAvailable {
                     Text(T("bodyx.health.unavailable")).font(.subheadline)
+                }
+            }
+            if NewSurface.isOn {
+                // D65: kurze Anleitung, wie man die Erlaubnis in den iPhone-Einstellungen später ändert.
+                Section {
+                    Label(T("ns.health.guide.step1"), systemImage: "1.circle")
+                    Label(T("ns.health.guide.step2"), systemImage: "2.circle")
+                    Label(T("ns.health.guide.step3"), systemImage: "3.circle")
+                    Button {
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            UIApplication.shared.open(url)
+                        }
+                    } label: {
+                        Label(T("ns.health.guide.button"), systemImage: "gear")
+                    }
+                } header: {
+                    Text(T("ns.health.guide.title"))
+                } footer: {
+                    Text(T("ns.health.guide.footer"))
                 }
             }
             Section {
@@ -168,15 +187,16 @@ struct HealthSettingsView: View {
                 }
                 .disabled(syncing || !HealthSettings.anyOn || !HealthBridge.isAvailable)
                 if let resultText {
-                    Text(resultText).font(.footnote).foregroundStyle(.secondary)
+                    Text(resultText).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                 } else if lastSync > 0 {
                     Text(T("bodyx.health.last", Date(timeIntervalSince1970: lastSync).formatted(date: .abbreviated, time: .shortened)))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                 }
             } footer: {
                 Text(T("bodyx.health.sync.footer"))
             }
         }
+        .surfaceFormBackground()
         .navigationTitle(T("bodyx.health.title"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -193,7 +213,7 @@ struct HealthSettingsView: View {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                    Text(detail).font(.caption).foregroundStyle(.secondary)
+                    Text(detail).font(.caption).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } icon: {
@@ -233,7 +253,14 @@ struct UnitsSettingsSection: View {
         } header: {
             Text(T("bodyx.units.title"))
         } footer: {
-            Text(T("bodyx.units.footer"))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("bodyx.units.footer"))
+                // D85: so sehen Zahlen mit der gewählten Einheit aus.
+                Text(Units.previewLine(mass: Units.Mass(rawValue: mass) ?? .kg,
+                                       length: Units.Length(rawValue: length) ?? .cm,
+                                       energy: Units.Energy(rawValue: energy) ?? .kcal))
+                    .monospacedDigit()
+            }
         }
     }
 }
@@ -266,7 +293,7 @@ struct BodySettingsSection: View {
         Label {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                Text(detail).font(.caption).foregroundStyle(.secondary)
+                Text(detail).font(.caption).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         } icon: {

@@ -2,6 +2,11 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
+/// GP-0010 (D188): Mindesthöhe der Schnellwahl-Knöpfe auf der neuen Oberfläche (Apple-Richtwert 44 pt).
+enum QuickPickMetrics {
+    static let minHeight: CGFloat = 44
+}
+
 /// Knopf für eine Menge in der Mengen-Auswahl („1 Portion“, „100 g“, „Ganzes Gericht“).
 struct AmountPreset: Hashable {
     let label: String
@@ -22,6 +27,8 @@ struct AmountSheet: View {
     let values: (Double) -> Nutrients
     let onAdd: (Double) -> Void
     @State private var amount: Double?
+    /// D56: Ausgangsmenge für die Plakette am Kopf.
+    private let initialAmount: Double
 
     init(title: String, unit: String, initial: Double, presets: [AmountPreset], footer: String,
          confirmTitle: String = T("quick.add"), values: @escaping (Double) -> Nutrients, onAdd: @escaping (Double) -> Void) {
@@ -33,6 +40,7 @@ struct AmountSheet: View {
         self.values = values
         self.onAdd = onAdd
         _amount = State(initialValue: initial)
+        initialAmount = initial
     }
 
     private var current: Nutrients { values(amount ?? 0) }
@@ -46,6 +54,15 @@ struct AmountSheet: View {
                 if isBooking {
                     Section { BookingHeader() }
                 }
+                // Neue Oberfläche (D34): oben die Werte groß wie im Leitbild, rechnen beim Tippen sofort mit.
+                if NewSurface.isOn {
+                    Section {
+                        NewMealSummaryHeader(kcal: current.kcal, protein: current.protein, carbs: current.carbs,
+                                             fat: current.fat, isEstimate: false,
+                                             kcalDelta: current.kcal - values(initialAmount).kcal)
+                            .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                    }
+                }
                 Section {
                     Text(title).font(theme.font(.headline, weight: .semibold))
                     HStack {
@@ -55,18 +72,23 @@ struct AmountSheet: View {
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .frame(width: 90)
-                        Text(unit).foregroundStyle(.secondary)
+                        Text(unit).foregroundStyle(Color.surfaceSecondary)
                     }
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             ForEach(presets, id: \.self) { preset in
-                                Button(preset.label) {
+                                let chosen: Bool = abs((amount ?? 0) - preset.amount) < 0.01
+                                Button {
                                     amount = preset.amount
                                     Haptics.tick()
+                                } label: {
+                                    // D146: mindestens 44 Punkte hoch antippbar auf der neuen Oberfläche.
+                                    Text(preset.label).frame(minHeight: NewSurface.isOn ? QuickPickMetrics.minHeight : nil)
                                 }
                                 .buttonStyle(.bordered)
-                                .tint(abs((amount ?? 0) - preset.amount) < 0.01 ? theme.accent : .secondary)
+                                .tint(chosen ? (NewSurface.isOn ? SurfaceStyle.current.primaryText.color : theme.accent) : .secondary)
                                 .font(.subheadline)
+                                .accessibilityAddTraits(chosen ? .isSelected : [])
                             }
                         }
                     }
@@ -76,13 +98,15 @@ struct AmountSheet: View {
                 // Paket P1: Haushaltsmaße und „nach Makros“ setzen die Menge darüber.
                 P1AmountTools(itemID: "own-" + title, servingGrams: nil, unitSymbol: unit, per100: values(100),
                               grams: $amount)
-                Section {
-                    LabeledContent(T("macro.kcal"), value: "\(current.kcal.whole) kcal")
-                    LabeledContent(T("macro.protein"), value: "\(current.protein.oneDecimal) g")
-                    LabeledContent(T("macro.carbs"), value: "\(current.carbs.oneDecimal) g")
-                    LabeledContent(T("macro.fat"), value: "\(current.fat.oneDecimal) g")
+                if !NewSurface.isOn {
+                    Section {
+                        LabeledContent(T("macro.kcal"), value: "\(current.kcal.whole) kcal")
+                        LabeledContent(T("macro.protein"), value: "\(current.protein.oneDecimal) g")
+                        LabeledContent(T("macro.carbs"), value: "\(current.carbs.oneDecimal) g")
+                        LabeledContent(T("macro.fat"), value: "\(current.fat.oneDecimal) g")
+                    }
+                    .monospacedDigit()
                 }
-                .monospacedDigit()
             }
             .navigationTitle(T("food.portion"))
             .navigationBarTitleDisplayMode(.inline)
@@ -107,7 +131,14 @@ extension AmountSheet {
         var presets: [AmountPreset] = []
         if food.hasServing {
             let portion = food.servingName.isEmpty ? T("lib7.serving.one") : food.servingName
+            // D100 (Leitbild Nr. 62): auf der neuen Oberfläche auch halbe und anderthalb Portionen wie in D53.
+            if NewSurface.isOn {
+                presets.append(AmountPreset(label: T("ns.portion.half"), amount: (food.servingGrams / 2).rounded()))
+            }
             presets.append(AmountPreset(label: "\(portion) (\(food.amountText(food.servingGrams)))", amount: food.servingGrams))
+            if NewSurface.isOn {
+                presets.append(AmountPreset(label: T("ns.portion.oneHalf"), amount: (food.servingGrams * 1.5).rounded()))
+            }
             presets.append(AmountPreset(label: T("food.servings2"), amount: food.servingGrams * 2))
         }
         presets.append(AmountPreset(label: food.amountText(100), amount: 100))
@@ -119,7 +150,12 @@ extension AmountSheet {
     /// Mengen-Auswahl für ein Gericht in Gramm des fertigen Gerichts.
     static func dish(_ dish: OwnDish, confirmTitle: String = T("quick.add"), onAdd: @escaping (Double) -> Void) -> AmountSheet {
         let portion = dish.portionGrams.rounded()
-        var presets = [AmountPreset(label: T("lib7.dish.onePortion", portion.whole), amount: portion)]
+        var presets: [AmountPreset] = []
+        // D102: halbe Portion auf der neuen Oberfläche, wie bei eigenen Lebensmitteln (D100).
+        if NewSurface.isOn && portion >= 20 {
+            presets.append(AmountPreset(label: T("ns.portion.half"), amount: (portion / 2).rounded()))
+        }
+        presets.append(AmountPreset(label: T("lib7.dish.onePortion", portion.whole), amount: portion))
         if dish.portions > 1 {
             presets.append(AmountPreset(label: T("lib7.dish.whole", dish.totalGrams.whole), amount: dish.totalGrams.rounded()))
         }
@@ -161,7 +197,7 @@ struct LibraryRow: View {
                 HStack(spacing: 10) {
                     Image(systemName: symbol)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .frame(width: 24)
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 4) {
@@ -171,9 +207,9 @@ struct LibraryRow: View {
                                     .accessibilityLabel(T("fav.badge"))
                             }
                         }
-                        Text(detail).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        Text(detail).font(.caption.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
                         if !note.isEmpty {
-                            Text(note).font(.caption).foregroundStyle(.secondary)
+                            Text(note).font(.caption).foregroundStyle(Color.surfaceSecondary)
                         }
                     }
                 }
@@ -273,7 +309,7 @@ struct OwnFoodEditor: View {
                 TextField(T("lib7.food.brand"), text: $brand)
                 Toggle(T("lib7.food.liquid"), isOn: $isLiquid)
                 HStack {
-                    Image(systemName: "barcode").foregroundStyle(.secondary)
+                    Image(systemName: "barcode").foregroundStyle(Color.surfaceSecondary)
                         .accessibilityHidden(true)
                     TextField(T("g25.food.barcode"), text: $barcode)
                         .keyboardType(.numberPad)
@@ -407,7 +443,7 @@ struct OwnFoodEditor: View {
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .frame(width: 90)
-            Text(unit).foregroundStyle(.secondary)
+            Text(unit).foregroundStyle(Color.surfaceSecondary)
         }
     }
 

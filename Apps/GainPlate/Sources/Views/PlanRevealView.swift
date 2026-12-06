@@ -12,6 +12,9 @@ struct PlanRevealView: View {
 
     @State private var appeared = false
     @State private var building = true
+    /// D60 (Leitbild Nr. 28): Prozentzahl, die mit dem Ring mitläuft; verlängert die Wartezeit nicht.
+    @State private var percent: Int = 0
+    @State private var showsTargetEditor = false
 
     var body: some View {
         Group {
@@ -24,6 +27,16 @@ struct PlanRevealView: View {
             }
         }
         .screenBackground()
+        .sheet(isPresented: $showsTargetEditor) {
+            NavigationStack {
+                SettingsDestination(page: .dailyTargets, anchor: nil)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(T("common.close")) { showsTargetEditor = false }
+                        }
+                    }
+            }
+        }
         .task {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
             // Bildschirmfotos (`-shotStage`) ohne künstliche Wartezeit, sonst erwischt die Aufnahme den Lade-Moment.
@@ -37,13 +50,23 @@ struct PlanRevealView: View {
     /// Kurze Phase "Plan wird erstellt", damit das Ergebnis wie erarbeitet wirkt.
     private var buildingView: some View {
         VStack(spacing: 22) {
-            ProgressRing(progress: appeared ? 1 : 0.05, lineWidth: 12)
-                .frame(width: 110, height: 110)
-                .animation(.easeInOut(duration: 2.2), value: appeared)
+            ZStack {
+                ProgressRing(progress: appeared ? 1 : 0.05, lineWidth: 12)
+                    .animation(.easeInOut(duration: 2.2), value: appeared)
+                if NewSurface.isOn {
+                    Text("\(percent) %")
+                        .font(.system(.title3, design: .rounded).weight(.bold))
+                        .monospacedDigit()
+                        .contentTransition(.numericText())
+                }
+            }
+            .frame(width: 110, height: 110)
             Text(T("plan.building")).font(theme.font(.title3, weight: .semibold))
             VStack(alignment: .leading, spacing: 10) {
-                ForEach([T("plan.building.1"), T("plan.building.2"), T("plan.building.3")], id: \.self) { line in
-                    Label(line, systemImage: "checkmark.circle.fill")
+                let lines: [String] = [T("plan.building.1"), T("plan.building.2"), T("plan.building.3")]
+                ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
+                    let done: Bool = !NewSurface.isOn || percent >= (index + 1) * 30
+                    Label(line, systemImage: done ? "checkmark.circle.fill" : "circle")
                         .foregroundStyle(.secondary)
                         .font(.system(.subheadline))
                 }
@@ -51,6 +74,14 @@ struct PlanRevealView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear { appeared = true }
+        .task {
+            guard NewSurface.isOn else { return }
+            // In 2 s auf 100 (die Wartezeit selbst bleibt die bisherige).
+            for step in 1...20 {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                withAnimation { percent = step * 5 }
+            }
+        }
     }
 
     /// Satz unter den Tageszielen: was die Trainingserfahrung geändert hat; beim Körperumbau (geführt, ohne Schutzfall)
@@ -83,7 +114,7 @@ struct PlanRevealView: View {
                     }
                 }
 
-                Card(padding: GPSpace.outer) {
+                SurfaceOrCard(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(T("plan.daily")).font(.system(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -110,31 +141,36 @@ struct PlanRevealView: View {
                         // Neue Oberfläche: sagen, wo man die Zahlen später ändert (Branchenstandard „Plan anpassbar“).
                         // Nicht im Schutzfall, dort sind Ziele bewusst gesperrt.
                         if NewSurface.isOn && !Protection.showsSafetyNote(plan: plan) {
-                            Label(T("ns.plan.editLater"), systemImage: "slider.horizontal.3")
+                            // D42 (Leitbild Nr. 30): Werte gleich hier anpassen, auf der vorhandenen Tagesziel-Seite.
+                            Button { showsTargetEditor = true } label: {
+                                Label(T("ns.plan.adjustNow"), systemImage: "slider.horizontal.3")
+                                    .font(.footnote.weight(.semibold))
+                            }
+                            .padding(.top, 2)
+                            Text(T("ns.plan.editLater"))
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
-                                .padding(.top, 2)
                         }
                     }
                 }
 
                 if !plan.isMaintaining {
-                Card(padding: GPSpace.outer) {
+                SurfaceOrCard(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(T(plan.isLosing ? "all1.plan.path.lose" : "plan.path", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))))
+                        Text(T(plan.isLosing ? "all1.plan.path.lose" : "plan.path", PlanRevealUnits.paceText(plan.weeklyGainKg)))
                             .font(.system(.subheadline, weight: .semibold))
                         Chart {
                             // Gerade Rechenlinie, kein erwarteter Körperverlauf: beschriftet als „Plan“ (Urteil Astra 2).
-                            LineMark(x: .value("t", plan.startDate), y: .value("kg", plan.startWeight))
+                            LineMark(x: .value("t", plan.startDate), y: .value("kg", Units.displayMass(plan.startWeight)))
                                 .annotation(position: .top, alignment: .leading) {
                                     Text(T("chart.plan")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                                 }
-                            LineMark(x: .value("t", plan.goalDate), y: .value("kg", plan.targetWeight))
-                            PointMark(x: .value("t", plan.goalDate), y: .value("kg", plan.targetWeight))
+                            LineMark(x: .value("t", plan.goalDate), y: .value("kg", Units.displayMass(plan.targetWeight)))
+                            PointMark(x: .value("t", plan.goalDate), y: .value("kg", Units.displayMass(plan.targetWeight)))
                                 .symbolSize(120)
                                 .annotation(position: .top) {
-                                    Text("\(plan.targetWeight.oneDecimal) kg").font(.caption.weight(.bold))
+                                    Text(Units.massText(plan.targetWeight)).font(.caption.weight(.bold))
                                 }
                         }
                         .foregroundStyle(GPData.weight)
@@ -160,6 +196,8 @@ struct PlanRevealView: View {
             .gpReadableWidth()
             .opacity(appeared ? 1 : 0)
         }
+        // D71: Seitenhintergrund der neuen Oberfläche; sonst wie bisher.
+        .background(NewSurface.isOn ? SurfaceStyle.current.background.color : Color.clear)
         .onAppear {
             // Nur Bildschirmfotos: `-scrollTo safety` zeigt die Hilfe-Karte.
             if let target = ScreenshotSupport.scrollTarget {
@@ -169,7 +207,7 @@ struct PlanRevealView: View {
         }
         .safeAreaInset(edge: .bottom) {
             Button(T("plan.cta"), action: onContinue)
-                .buttonStyle(.primary)
+                .surfacePrimaryButton()
                 .padding(.horizontal, 22)
                 .padding(.vertical, 10)
                 // Fester Fuß wächst bei großer Schrift nur begrenzt mit, damit er den Inhalt nicht verdeckt.
@@ -188,7 +226,7 @@ struct SafetyCard: View {
     @State private var showHelp = false
 
     var body: some View {
-        Card(padding: GPSpace.outer) {
+        SurfaceOrCard(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 Label(T("safety.title"), systemImage: "heart.fill")
                     .font(theme.font(.headline, weight: .bold))
@@ -199,11 +237,18 @@ struct SafetyCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Button(T("safety.help")) { showHelp = true }
-                    .buttonStyle(.secondary)
+                    .surfaceSecondaryButton()
             }
         }
         .sheet(isPresented: $showHelp) {
             NavigationStack { HelpResourcesView() }
         }
+    }
+}
+
+/// D91: Tempo pro Woche in der gewählten Einheit, bis zwei Nachkommastellen („0,25 kg“ oder „0,55 lb“).
+enum PlanRevealUnits {
+    static func paceText(_ kgPerWeek: Double, _ unit: Units.Mass = Units.mass) -> String {
+        Units.displayMass(kgPerWeek, unit).formatted(.number.precision(.fractionLength(0...2))) + " " + Units.symbol(unit)
     }
 }

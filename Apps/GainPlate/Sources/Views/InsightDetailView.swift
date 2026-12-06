@@ -314,7 +314,7 @@ struct InsightDetailView: View {
         let weightReadout: String? = pickedTrend.map { t in weightReadoutText(t, dots: dots) }
 
         HStack(alignment: .top) {
-            header(T("insight.weight.trend"), trend.last.map { $0.kg.oneDecimal } ?? InsightFormat.dash(), unit: "kg",
+            header(T("insight.weight.trend"), trend.last.map { Units.massNumber($0.kg) } ?? InsightFormat.dash(), unit: Units.symbol(Units.mass),
                    lines: [InsightFormat.dates(start, data.today),
                            dots.count == 1 ? T("insight.weighins.one") : T("insight.weighins", dots.count)])
             header(T("insight.weight.change"),
@@ -363,7 +363,7 @@ struct InsightDetailView: View {
         Button { showWeight = true } label: {
             Label(T("insight.weight.past"), systemImage: "calendar.badge.plus")
         }
-        .buttonStyle(.secondary)
+        .surfaceSecondaryButton()
         // Einzelne Wiegungen berichtigen oder löschen (G-21).
         Button { showWeighIns = true } label: {
             Label(T("weight.list.open"), systemImage: "list.bullet")

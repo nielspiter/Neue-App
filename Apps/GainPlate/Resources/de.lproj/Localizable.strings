@@ -71,7 +71,7 @@
 "plan.title" = "Dein Plan ist fertig";
 "plan.subtitle" = "Wenn dein Gewicht so steigt wie geplant, wärst du etwa im %2$@ bei %1$@ kg. Das ist eine Rechnung, keine Zusage: Körper halten sich nicht an Pläne.";
 "plan.daily" = "Dein Tagesziel";
-"plan.path" = "Dein gewähltes Tempo: etwa %@ kg pro Woche";
+"plan.path" = "Dein gewähltes Tempo: etwa %@ pro Woche";
 "plan.weeks" = "Rund %d Wochen bis zum Ziel. Wir passen den Weg an, wenn du dein Gewicht einträgst.";
 "plan.cta" = "Los geht's";
 "safety.title" = "Wir möchten, dass es dir gut geht";
@@ -653,7 +653,7 @@
 "weekly.gaps" = "Zu wenige Tage mit Einträgen für einen Vorschlag.";
 "weekly.gaps.d" = "Brauchbare Tage (Mahlzeiten erfasst, nicht als „nicht alles eingetragen“ markiert): %1$@ von %2$@, für einen Vorschlag braucht GainPlate mindestens %3$@. Was an den übrigen Tagen gegessen wurde, ist unbekannt. Dein Ziel bleibt, wie es ist.";
 "weekly.loss" = "Kein höheres Ziel diese Woche";
-"weekly.loss.d" = "Die Waage zeigt seit einigen Wochen etwa %@ kg weniger pro Woche, obwohl du zunehmen oder halten willst. Darum erhöht GainPlate dein Ziel jetzt nicht von selbst. Wenn du dir den Verlust nicht erklären kannst, lass ihn bitte ärztlich abklären.";
+"weekly.loss.d" = "Die Waage zeigt seit einigen Wochen etwa %@ weniger pro Woche, obwohl du zunehmen oder halten willst. Darum erhöht GainPlate dein Ziel jetzt nicht von selbst. Wenn du dir den Verlust nicht erklären kannst, lass ihn bitte ärztlich abklären.";
 "weekly.weighIns" = "Noch zu wenige Wiegungen";
 "weekly.weighIns.d" = "In den letzten vier Wochen sind %@ Wiegungen eingetragen. Für einen Vorschlag braucht GainPlate mindestens %@. Wiege dich am besten einmal pro Woche zur gleichen Zeit.";
 "chart.plan" = "Plan";
@@ -2203,7 +2203,7 @@
 "plan3.screen.noPlan" = "Noch kein Plan. Beantworte den Fragebogen, dann steht hier dein Ziel.";
 "plan3.head.target" = "Zielgewicht";
 "plan3.head.pace" = "Tempo";
-"plan3.head.paceValue" = "+%@ kg/Woche";
+"plan3.head.paceValue" = "+%@/Woche";
 "plan3.head.date" = "Voraussichtlich";
 "plan3.head.state.gain" = "Zunehmen";
 "plan3.head.change" = "Ziel und Tempo ändern";
@@ -3442,9 +3442,9 @@
 "all1.phase.lose" = "Abnehmen · Woche %d";
 
 /* Alle drei Ziele (3.12.2026) */
-"all1.head.paceValue.lose" = "−%@ kg/Woche";
-"all1.head.paceValue.hold" = "±0 kg/Woche";
-"all1.plan.path.lose" = "Dein gewähltes Tempo: etwa %@ kg weniger pro Woche";
+"all1.head.paceValue.lose" = "−%@/Woche";
+"all1.head.paceValue.hold" = "±0 %@/Woche";
+"all1.plan.path.lose" = "Dein gewähltes Tempo: etwa %@ weniger pro Woche";
 "all1.plan.subtitle.lose" = "Wenn dein Gewicht so sinkt wie geplant, wärst du etwa im %2$@ bei %1$@ kg. Das ist eine Rechnung, keine Zusage: Körper halten sich nicht an Pläne.";
 "all1.plan.subtitle.hold" = "Dein Ziel: etwa %@ kg halten. Dein Tagesziel liegt bei deinem geschätzten Verbrauch.";
 
@@ -4328,6 +4328,8 @@
 /* Test-Schalter nahe Fassung */
 "ns.test.switch" = "Neue Oberfläche (Test)";
 "ns.test.switch.d" = "Nur in der Test-Fassung: zwischen der bisherigen und der neuen Oberfläche wechseln. Deine Einträge bleiben gleich.";
+"ns.test.stage2" = "Eigenes Aussehen (Test)";
+"ns.test.stage2.d" = "Nur in der Test-Fassung: neue Farben und Formen statt des bisherigen Aussehens. Gilt nach dem nächsten Start der App. Deine Einträge bleiben gleich.";
 
 /* Auflage Angaben und Kennzeichen */
 "pd1.sex" = "Geschlecht";
@@ -4433,3 +4435,194 @@
 "ns.search.saved.empty" = "Noch nichts gespeichert. Tippe bei einem Eintrag auf das Lesezeichen.";
 "ns.water.add.a11y" = "%d Milliliter Wasser eintragen";
 "ns.week.average" = "Ø %@ kcal an Tagen mit Einträgen";
+"ns.bmi.title" = "BMI";
+"ns.bmi.band0" = "unter dem üblichen Bereich";
+"ns.bmi.band1" = "im üblichen Bereich";
+"ns.bmi.band2" = "über dem üblichen Bereich";
+"ns.bmi.band3" = "deutlich darüber";
+"ns.bmi.note" = "Aus deinem letzten Gewicht und deiner Größe. Nur ein grober Richtwert, sagt nichts über Muskeln oder Gesundheit und ist keine Diagnose.";
+"np13.row.settings" = "Einstellungen";
+"np13.row.settings.d" = "Einheiten, Widgets und Aufbau von Heute.";
+"ns.day.title" = "Tagesübersicht";
+"ns.day.of" = "%@ von %@ %@";
+"ns.day.reached" = "Ziel erreicht";
+"ns.day.open" = "Noch offen";
+"ns.day.note" = "Zeigt, wie weit du heute bei jedem Wert bist. Um Mitternacht beginnt ein neuer Tag. Keine Bewertung und kein medizinischer Rat.";
+"ns.search.more" = "%d weitere Treffer zeigen";
+"ns.week.dayA11y" = "%@, %@ von %@ kcal";
+"ns.week.dayA11y.none" = "%@, nichts eingetragen";
+"ns.rings.title" = "Was die Farben bedeuten";
+"ns.rings.kcal" = "Der große Ring zeigt, wie viel von deinem Kalorienziel heute schon gegessen ist. Voll heißt: Ziel erreicht.";
+"ns.rings.macro" = "Der kleine Ring zeigt, wie viel von deinem Tagesziel für diesen Nährwert schon gegessen ist. Mehr als voll wird er nicht.";
+"ns.rings.week.title" = "Die Wochenleiste oben";
+"ns.rings.week" = "Ein Punkt heißt: an diesem Tag ist etwas eingetragen. Der umrandete Tag ist heute, der gefüllte ist der Tag, den du gerade ansiehst.";
+"ns.rings.note" = "Die Farben werten nicht. Es gibt kein Rot für zu wenig oder zu viel, sie zeigen nur den Stand.";
+"ns.weight.history" = "Alle Wiegungen";
+"ns.language" = "Sprache";
+"ns.language.d" = "Öffnet die iPhone-Einstellungen dieser App. Dort stellst du die Sprache nur für GainPlate um.";
+"ns.plan.adjustNow" = "Werte jetzt anpassen";
+"nq41.diet.title" = "Wie isst du?";
+"nq41.diet.sub" = "Nur für dich, ändert deinen Plan nicht.";
+"nq41.diet.classic" = "Alles";
+"nq41.diet.pescetarian" = "Mit Fisch, ohne Fleisch";
+"nq41.diet.vegetarian" = "Vegetarisch";
+"nq41.diet.vegan" = "Vegan";
+"nq41.wish.title" = "Was möchtest du noch erreichen?";
+"nq41.wish.sub" = "Wähle, was passt. Bleibt auf deinem iPhone.";
+"nq41.wish.healthier" = "Ausgewogener essen";
+"nq41.wish.energy" = "Mehr Energie im Alltag";
+"nq41.wish.routine" = "Dranbleiben";
+"nq41.wish.strength" = "Kräftiger werden";
+"ns.diet.none" = "Keine Angabe";
+"rem.preview" = "Mittagszeit. Magst du kurz eintragen, was du gegessen hast?";
+"rem.preview.a11y" = "Beispiel einer Erinnerung:";
+"ns.changes.title" = "Gewichtsveränderungen";
+"ns.changes.days" = "%d Tage";
+"ns.changes.all" = "Gesamt";
+"ns.changes.note" = "Am geglätteten Verlauf gemessen, nicht an einzelnen Wiegungen.";
+"ns.weigh.today" = "Heute ist dein Wiegetag.";
+"ns.weigh.next" = "Nächstes Wiegen: %@, in %d Tagen.";
+"ns.weigh.tomorrow" = "Nächstes Wiegen: morgen, %@.";
+"ns.training.manual" = "Eigener Wert";
+"ns.training.manualCap" = "Wird als %d kcal gesichert.";
+"ns.detail.editValues" = "Springt zu den Werten, dort kannst du die Zahlen ändern.";
+"ns.help.topics" = "Themen";
+"ns.help.topic.log" = "Eintragen";
+"ns.help.topic.log.q" = "Foto";
+"ns.help.topic.goals" = "Ziele";
+"ns.help.topic.goals.q" = "Ziel";
+"ns.help.topic.sub" = "Abo";
+"ns.help.topic.sub.q" = "Abo";
+"ns.help.topic.data" = "Daten";
+"ns.help.topic.data.q" = "Sicherung";
+"ns.week.this" = "Diese";
+"ns.week.last" = "Letzte";
+"ns.week.ago2" = "Vor 2";
+"ns.week.ago3" = "Vor 3";
+"ns.week.cardTitle" = "Tageskalorien";
+"ns.barcode.intro.title" = "So scannst du";
+"ns.barcode.intro.ok" = "Alles klar";
+"ns.health.guide.title" = "So erlaubst du den Zugriff";
+"ns.health.guide.step1" = "Schalte unten die gewünschten Werte ein.";
+"ns.health.guide.step2" = "Tippe im Fenster von Apple Health auf „Alle aktivieren“ oder wähle einzeln.";
+"ns.health.guide.step3" = "Später ändern: Einstellungen > Apps > Health > Datenzugriff > GainPlate.";
+"ns.health.guide.button" = "iPhone-Einstellungen öffnen";
+"ns.health.guide.footer" = "Apple fragt nur einmal. Hast du abgelehnt, änderst du es in den iPhone-Einstellungen.";
+"ns.changes.a11y.up" = "%@: %@ mehr";
+"ns.changes.a11y.down" = "%@: %@ weniger";
+"ns.changes.a11y.same" = "%@: etwa gleich";
+"ns.week.pickerA11y" = "Woche wählen";
+"ns.energy.title" = "Änderungen im Energieverbrauch";
+"ns.energy.value" = "%@ kcal";
+"ns.energy.note" = "Geschätzt aus Waage und Tagebuch, nur wo genug Daten da sind. Kleine Änderungen sind normal.";
+"ns.energy.a11y.up" = "%@: %@ Kalorien mehr Verbrauch";
+"ns.energy.a11y.down" = "%@: %@ Kalorien weniger Verbrauch";
+"ns.energy.a11y.same" = "%@: Verbrauch etwa gleich";
+"ns.photoIntro.1.title" = "Ganzer Teller ins Bild";
+"ns.photoIntro.1.text" = "Fotografiere von schräg oben, damit alles auf dem Teller zu sehen ist.";
+"ns.photoIntro.2.title" = "Gutes Licht hilft";
+"ns.photoIntro.2.text" = "Bei Tageslicht oder hellem Licht erkennt die Auswertung Zutaten besser.";
+"ns.photoIntro.3.title" = "Danach kurz prüfen";
+"ns.photoIntro.3.text" = "Das Ergebnis ist eine Schätzung. Du kannst Menge und Zutaten danach anpassen.";
+"ns.photoIntro.next" = "Weiter";
+"ns.photoIntro.done" = "Verstanden";
+"ns.training.saved" = "Training eingetragen";
+"ns.training.savedLine" = "%@ · %d Min.";
+"ns.training.done" = "Fertig";
+"ns.weight.saved" = "Gewicht eingetragen";
+"np45.choice.saved" = "Gespeichert";
+"np45.choice.saved.d" = "Gemerkte Mahlzeiten und Lebensmittel";
+"ns.saved.removed" = "Aus „Gespeichert“ entfernt";
+"ns.saved.undo" = "Rückgängig";
+"ns.help.energy.where" = "Fortschritt › Änderungen im Energieverbrauch";
+"ns.help.energy.extra" = "Unter Fortschritt siehst du, wie sich der geschätzte Verbrauch in den letzten 3 bis 90 Tagen verändert hat. Die Karte erscheint erst, wenn Waage und Tagebuch genug Daten haben.";
+"ns.help.ownFoods.where" = "Plus › Gespeichert, oder Suchen › Reiter Gespeichert";
+"ns.help.ownFoods.extra" = "Ein Lesezeichen setzt du im Eintrag oben rechts. Entfernst du es in der Suche, kannst du es einige Sekunden lang rückgängig machen. Das gilt auch, wenn du eine Mahlzeit, ein Training, eine Wiegung oder ein eigenes Lebensmittel löschst: Für 5 Sekunden erscheint „Rückgängig“.";
+"ns.help.undoBar.extra" = "Ein Lesezeichen setzt du im Eintrag oben rechts. Entfernst du es in der Suche, löschst du eine Mahlzeit, ein Training, eine Wiegung oder ein eigenes Lebensmittel oder änderst du die Menge einer Mahlzeit, erscheint unten 8 Sekunden lang eine Leiste mit „Rückgängig“. Mit VoiceOver bleibt sie stehen, bis du sie schließt.";
+"ns.undo.amountChanged" = "Menge geändert";
+"ns.undo.a11y" = "%@. Rückgängig ist möglich, bis du die Leiste schließt.";
+"ns.week.empty" = "In dieser Woche ist noch nichts eingetragen. Sobald du etwas einträgst, erscheinen hier die Balken.";
+"ns.units.preview" = "Beispiel: %@";
+"ns.detail.dayLine" = "Eingetragen für %@";
+"ns.search.yesterday" = "Gestern";
+"ns.rem.preview.weigh" = "Guten Morgen. Heute ist Wiegetag, wenn du magst.";
+"ns.rem.next" = "Nächste Erinnerung: %@";
+"ns.profile.version" = "%1$@ %2$@ (Bau %3$@)";
+"ns.portion.half" = "½ Portion";
+"ns.portion.oneHalf" = "1½ Portionen";
+"ns.goal.remaining" = "noch %@";
+"ns.week.hint" = "Zeigt die Einträge dieses Tages.";
+"ns.range.a11y" = "Gewicht, Zeitraum %@: Veränderung %@, zuletzt %@";
+"ns.search.createNamed" = "Als eigenes Lebensmittel anlegen";
+"ns.today.mealRemoved" = "Mahlzeit gelöscht";
+"ns.today.exerciseRemoved" = "Training gelöscht";
+"ns.weight.removed" = "Wiegung gelöscht";
+"ns.own.foodRemoved" = "Lebensmittel gelöscht";
+"ns.own.dishRemoved" = "Gericht gelöscht";
+"ns.help.missedDays.extra" = "Die Wochenleiste oben auf „Heute“ zeigt es auf einen Blick: Ein Punkt unter dem Tag heißt, es gibt Einträge; wo Zahlen gezeigt werden, zeigt der Ring um die Zahl, wie weit das Kalorienziel an dem Tag erreicht ist. Tippe einen Tag an, um ihn anzusehen.";
+
+// D160: Hilfe-Karte der neuen Oberfläche
+"ns.help3.map.body" = "GainPlate hat unten vier Bereiche. „Heute“ ist der Start: der Stand des Tages mit der Woche oben und den heutigen Einträgen darunter; mit dem Plus trägst du ein (Suchen, Strichcode, Gespeichertes). „Foto“ fotografiert deinen Teller, „Fortschritt“ zeigt Gewicht, Kalorien und Nährwerte über längere Zeit. Unter „Profil“ kannst du dein Ziel ändern und findest Hilfe, Abo, Erinnerungen und deine Daten; jede Unterseite sagt oben in einem Satz, wozu sie da ist.";
+"ns.help3.map.where" = "Unten in der Leiste: Heute, Foto, Fortschritt, Profil";
+"ns.help3.mapSection.footer" = "Von oben nach unten: eintragen, fotografieren, Entwicklung verstehen, Ziel und Einstellungen.";
+"ns.help3.map.profile" = "Dein Ziel, Hilfe, Abo, Erinnerungen und deine Daten.";
+
+// D157: Vorlesetext je Makro-Kachel
+"ns.tile.a11y.of" = "%@, %@ von %@ Gramm";
+"ns.tile.a11y.only" = "%@, %@ Gramm";
+
+// D165: „Wo finde ich das“ auf der neuen Oberfläche
+"ns.help3.range.where" = "Ergebnis nach dem Foto und Tageswerte auf „Heute“";
+"ns.help3.logging.where" = "„Heute“: Plus-Knopf mit Foto, Strichcode, Suchen und Gespeichert";
+"ns.help3.diary.where" = "„Heute“: Eintrag antippen, zur Seite wischen oder lange drücken";
+"ns.help3.weekly.where" = "Fortschritt; dein Ziel stellst du unter Profil › Meine Ziele ein";
+"ns.help3.expenditure.where" = "Fortschritt: Karte „Änderungen im Energieverbrauch“, sobald genug Daten da sind";
+
+// D166
+"ns.help3.map.progress" = "Gewicht, Kalorien und Nährwerte über längere Zeit.";
+
+// D167: Hilfe-Artikel der neuen Oberfläche
+"ns.help3.diary.title" = "Einträge ändern, merken, wiederholen";
+"ns.help3.diary.body" = "Tippe auf „Heute“ einen Eintrag an, um Menge und Werte zu sehen und zu ändern. Nach rechts wischen: „Merken“ oder „Noch einmal eintragen“. Nach links wischen: löschen; ein paar Sekunden lang kannst du das mit „Rückgängig“ zurückholen. Langes Drücken bietet dieselben Aktionen; oben in der Wochenleiste wählst du einen anderen Tag.";
+"ns.help3.logging.body" = "Über den Plus-Knopf auf „Heute“: Foto, Strichcode, Suchen und Gespeichert, dazu Training und Gewicht. Die Suche findet Lebensmittel aus der Datenbank, deine eigenen Lebensmittel und Gerichte. Zur Schätzung an den KI-Dienst geht nur, was du dafür fotografierst oder beschreibst.";
+
+// D171: „Wo“-Zeilen der neuen Oberfläche
+"ns.help3.data.where" = "Profil › Export und Sicherung; „Alle Daten löschen“ ganz unten im Profil";
+"ns.help3.shortcuts.where" = "Home-Bildschirm: App-Symbol lange drücken; Siri und die Kurzbefehle-App";
+"ns.help3.subscription.where" = "Profil › Abo";
+
+// D172
+"ns.help3.protection.where" = "„Heute“: Hinweis unter der Wochenleiste; im Profil steht „Hilfe“ dann ganz oben";
+
+// D163: Suchbeispiel (nur Tests)
+"ns.help3.search.goal" = "Ziel ändern";
+
+// D178
+"ns.help3.protection.body" = "Hast du im Fragebogen eine Essstörung in der Vorgeschichte angegeben oder ist dein Gewicht sehr niedrig, wird GainPlate ruhiger: keine Restzahlen, keine Serien, keine Essens-Ideen und keine Vorschläge, mehr zu essen. Hilfe-Adressen findest du im Profil unter „Hilfe“. GainPlate ersetzt keine ärztliche Begleitung.";
+
+/* D179/D180: Hilfe P8 und Grundlagen auf der neuen Oberfläche */
+"ns.help.protein.where" = "Profil › Meine Ziele";
+"ns.help.macros.where" = "Profil › Meine Ziele";
+"ns.help.weighing.where" = "Fortschritt: Gewicht eintragen; Erinnerung unter Profil › Erinnerungen";
+"ns.help.goalGain.where" = "Profil › Meine Ziele";
+"ns.help.goalMaintain.where" = "Profil › Meine Ziele";
+"ns.help.goalLose.where" = "Profil › Meine Ziele";
+"ns.help.loseSafety.where" = "Profil › Meine Ziele";
+"ns.help.appetite.where" = "Mahlzeiten trägst du auf „Heute“ ein";
+"ns.help.training.where" = "Gibt es auf der neuen Oberfläche nicht; Training trägst du über den Plus-Knopf auf „Heute“ ein";
+"ns.help.programStyles.where" = "Gibt es auf der neuen Oberfläche nicht";
+"ns.help.weekBudget.where" = "Gibt es auf der neuen Oberfläche nicht";
+"ns.help.weekPlan.where" = "Gibt es auf der neuen Oberfläche nicht";
+"ns.help.barcode.where" = "„Heute“: Plus-Knopf › Strichcode";
+"ns.help.health.where" = "Profil › Apple Health";
+"ns.help.reminders.where" = "Profil › Erinnerungen";
+"ns.help.backup.where" = "Profil › Export und Sicherung";
+"ns.help.missedDays.where" = "„Heute“: Tag in der Wochenleiste wählen und nachtragen";
+"ns.help.missedDays.body" = "Das passiert jedem. Ein Tag ohne Eintrag zählt im Wochen-Abgleich nicht als 0, er fehlt einfach. Du kannst Mahlzeiten auf „Heute“ nachtragen, auch grob mit „ca.“. Wirkt ein Tag mit wenigen Einträgen unvollständig, fragt „Heute“ einmal ruhig nach. Mit „Nein, nicht alles“ zählt der Tag im Wochen-Abgleich nicht mit, und dein Ziel bleibt, wie es ist, solange zu wenige brauchbare Tage da sind. Es geht um den Schnitt über Wochen, nicht um einen perfekten Tag.";
+"ns.p8.basics.calm.body" = "Für dich treten Zahlen in den Hintergrund: keine Restzahlen, keine Serien, kein Druck. Regelmäßig zu essen und gut begleitet zu sein ist wichtiger als jede Zahl. Hilfe-Adressen findest du jederzeit im Profil unter „Hilfe“. Die App ersetzt keine ärztliche oder therapeutische Begleitung.";
+/* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
+"z2.range.line" = "Meist zwischen %1$@ und %2$@ kcal";
+"z2.range.origin" = "geschätzt aus deinem Foto";
+"z2.range.joined" = "%1$@ · %2$@";
+"s2.days.title" = "Tage mit Einträgen: %d von %d";
+"s2.days.note" = "Die letzten 7 Tage. Ein freier Tag ist kein Rückschritt.";

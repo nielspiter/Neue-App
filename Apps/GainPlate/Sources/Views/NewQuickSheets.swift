@@ -6,7 +6,12 @@ import PhotoCore
 /// kcal nur, wenn `ExerciseRules.showsKcal` es erlaubt (`showsKcal` kommt von dort).
 struct NewTrainingSheet: View {
     let showsKcal: Bool
+    /// D156: Eingabefeld wächst mit der Schrift.
+    @ScaledMetric(relativeTo: .body) private var kcalFieldWidth: CGFloat = 90
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .largeTitle) private var symbolSize: CGFloat = 52
+    private var ringSide: CGFloat { NewTypeScaling.ringSide(size: typeSize) }
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
@@ -15,6 +20,10 @@ struct NewTrainingSheet: View {
     @State private var kind: ExerciseKind = .walking
     @State private var minutes: Int = NewQuickSheetsLogic.defaultMinutes
     @State private var intensity: ExerciseIntensity = .moderate
+    /// D52: eigener kcal-Wert statt Richtwert (nur wo kcal gezeigt werden).
+    @State private var manualKcal: Int?
+    /// D74 (Leitbild Nr. 53): nach dem Speichern kurze Bestätigung statt sofort zu schließen.
+    @State private var savedKcal: Double?
 
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var weightKg: Double { weights.first?.kg ?? planStore.plan?.startWeight ?? ExerciseMET.fallbackKg }
@@ -24,6 +33,49 @@ struct NewTrainingSheet: View {
     }
 
     var body: some View {
+        if let savedKcal {
+            savedView(savedKcal)
+        } else {
+            formView
+        }
+    }
+
+    /// D74: Ring mit Symbol der Trainingsart, Richtwert nur wo kcal gezeigt werden (Schutzregeln), dann „Fertig“.
+    private func savedView(_ kcal: Double) -> some View {
+        VStack(spacing: style.spacing.l) {
+            Spacer()
+            ZStack {
+                Circle()
+                    .stroke(style.kcalAccent.color, lineWidth: 10)
+                    .frame(width: ringSide, height: ringSide)
+                Image(systemName: kind.symbol)
+                    .font(.system(size: symbolSize))
+                    .foregroundColor(style.primaryText.color)
+            }
+            .accessibilityHidden(true)
+            Text(T("ns.training.saved"))
+                .font(.title2.weight(.bold))
+                .foregroundColor(style.primaryText.color)
+            Text(T("ns.training.savedLine", kind.title, minutes))
+                .font(.subheadline)
+                .foregroundColor(style.secondaryText.color)
+            if showsKcal {
+                Text(T("np14.training.kcal", Int(kcal.rounded())))
+                    .font(.headline)
+                    .monospacedDigit()
+                    .foregroundColor(style.primaryText.color)
+            }
+            Spacer()
+            Button(T("ns.training.done")) { dismiss() }
+                .buttonStyle(SurfacePrimaryButtonStyle())
+        }
+        .padding(style.spacing.m)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(style.background.color)
+        .presentationDetents([.large])
+    }
+
+    private var formView: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: style.spacing.m) {
                 Text(T("np14.training.title"))
@@ -37,6 +89,22 @@ struct NewTrainingSheet: View {
                         .font(.subheadline)
                         .monospacedDigit()
                         .foregroundColor(style.secondaryText.color)
+                    HStack {
+                        Text(T("ns.training.manual"))
+                            .foregroundColor(style.primaryText.color)
+                        Spacer(minLength: style.spacing.s)
+                        TextField(String(shownKcal), value: $manualKcal, format: .number)
+                            .keyboardType(.numberPad)
+                            .multilineTextAlignment(.trailing)
+                            .frame(width: kcalFieldWidth)
+                        Text("kcal").foregroundColor(style.secondaryText.color)
+                    }
+                    .surfaceCard()
+                    if let manualKcal, manualKcal > NewQuickSheetsLogic.maxManualKcal {
+                        Text(T("ns.training.manualCap", NewQuickSheetsLogic.maxManualKcal))
+                            .font(.footnote)
+                            .foregroundColor(style.secondaryText.color)
+                    }
                 }
                 Button(T("np14.save")) { save() }
                     .buttonStyle(SurfacePrimaryButtonStyle())
@@ -109,17 +177,21 @@ struct NewTrainingSheet: View {
     }
 
     private func save() {
-        let value = NewQuickSheetsLogic.storedKcal(kind: kind, intensity: intensity, minutes: minutes, weightKg: weightKg)
+        let estimate = NewQuickSheetsLogic.storedKcal(kind: kind, intensity: intensity, minutes: minutes, weightKg: weightKg)
+        let value = NewQuickSheetsLogic.savedKcal(estimate: estimate, manual: showsKcal ? manualKcal : nil)
         EntryService(context: context).addExercise(date: .now, kind: kind, minutes: Double(minutes),
                                                    intensity: intensity, kcal: value)
         Haptics.success()
-        dismiss()
+        withAnimation { savedKcal = value }
     }
 }
 
 /// Paket P14: schlankes Blatt „Gewicht“ der neuen Oberfläche. Speichert über `EntryService.saveWeight`.
 /// Wird nur geöffnet, wenn `Protection.offersWeightQuickAction` das Wiegen anbietet (Filter in `NewEntryChoice.visible`).
 struct NewWeightSheet: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .largeTitle) private var symbolSize: CGFloat = 52
+    private var ringSide: CGFloat { NewTypeScaling.ringSide(size: typeSize) }
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
@@ -127,6 +199,8 @@ struct NewWeightSheet: View {
 
     @State private var display: Double
     @State private var date: Date = .now
+    /// D76: nach dem Speichern kurze Bestätigung im Stil von D74.
+    @State private var saved = false
     private let unit: Units.Mass
 
     init(initial: Double) {
@@ -139,6 +213,44 @@ struct NewWeightSheet: View {
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
+        if saved {
+            savedView
+        } else {
+            formView
+        }
+    }
+
+    /// D76: Blatt öffnet sich nur, wenn das Wiegen angeboten wird (Schutzregeln); die Zahl ist die eben eingegebene.
+    private var savedView: some View {
+        VStack(spacing: style.spacing.l) {
+            Spacer()
+            ZStack {
+                Circle()
+                    .stroke(style.kcalAccent.color, lineWidth: 10)
+                    .frame(width: ringSide, height: ringSide)
+                Image(systemName: "scalemass")
+                    .font(.system(size: symbolSize))
+                    .foregroundColor(style.primaryText.color)
+            }
+            .accessibilityHidden(true)
+            Text(T("ns.weight.saved"))
+                .font(.title2.weight(.bold))
+                .foregroundColor(style.primaryText.color)
+            Text(Units.number(display, decimals: 1, signed: false) + " " + Units.symbol(unit))
+                .font(.headline)
+                .monospacedDigit()
+                .foregroundColor(style.secondaryText.color)
+            Spacer()
+            Button(T("ns.training.done")) { dismiss() }
+                .buttonStyle(SurfacePrimaryButtonStyle())
+        }
+        .padding(style.spacing.m)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(style.background.color)
+        .presentationDetents([.large])
+    }
+
+    private var formView: some View {
         ScrollView {
             VStack(spacing: style.spacing.m) {
                 Text(T("np14.weight.title"))
@@ -196,6 +308,6 @@ struct NewWeightSheet: View {
         EntryService(context: context).saveWeight(existing: nil, date: NewQuickSheetsLogic.clampedDate(date), kg: kg)
         Haptics.success()
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
-        dismiss()
+        withAnimation { saved = true }
     }
 }

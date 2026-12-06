@@ -201,12 +201,29 @@ targets:
       - path: ../../qa/StoreTests
       - path: Config/Store.storekit
         buildPhase: resources
+      # D183: Suche-Prüfsatz (250 Begriffe) für Tests/SearchCheckSetTests.swift.
+      - path: docs/suche-pruefsatz.json
+        buildPhase: resources
     dependencies:
       - target: GainPlate
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+  # D6 (P15 Teil 2): UI-Rundgang der neuen Oberfläche. Eigenes Ziel und eigenes Schema, damit der normale Bau
+  # und die Tests der CI unverändert bleiben; Start nur von Hand (Schema GainPlateUITests).
+  GainPlateUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+    dependencies:
+      - target: GainPlate
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+        TEST_TARGET_NAME: GainPlate
 schemes:
   GainPlate:
     build:
@@ -221,3 +238,11 @@ schemes:
     build:
       targets:
         GainPlateWatch: all
+  GainPlateUITests:
+    build:
+      targets:
+        GainPlate: all
+        GainPlateUITests: [test]
+    test:
+      targets:
+        - GainPlateUITests

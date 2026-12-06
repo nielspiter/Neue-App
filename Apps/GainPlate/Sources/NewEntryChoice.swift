@@ -3,7 +3,7 @@ import Foundation
 /// Die fünf Wege im Blatt „Eintragen“ der neuen Oberfläche (Paket P5), hinter dem Knopf in der Mitte der Menüleiste.
 /// Reine Zuordnung zu den vorhandenen Abläufen, keine eigene Eintragslogik.
 enum NewEntryChoice: String, CaseIterable, Identifiable {
-    case photo, barcode, search, training, weight
+    case photo, barcode, search, saved, training, weight
 
     var id: String { rawValue }
 
@@ -24,6 +24,8 @@ enum NewEntryChoice: String, CaseIterable, Identifiable {
         case .photo: return .scan
         case .barcode: return .quickAdd(.barcode)
         case .search: return .quickAdd(.search)
+        // D78 (Leitbild Nr. 49): öffnet die Suche im Reiter „Gespeichert“ (`NewEntrySheet`); sonst wie Suchen.
+        case .saved: return .quickAdd(.search)
         case .training: return .exercise
         case .weight: return .weight
         }
@@ -40,6 +42,7 @@ enum NewEntryChoice: String, CaseIterable, Identifiable {
         case .photo: return "camera"
         case .barcode: return "barcode.viewfinder"
         case .search: return "magnifyingglass"
+        case .saved: return "bookmark"
         case .training: return "figure.run"
         case .weight: return "scalemass"
         }

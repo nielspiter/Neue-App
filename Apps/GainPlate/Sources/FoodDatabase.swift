@@ -29,6 +29,8 @@ struct FoodProduct: Identifiable, Equatable, Hashable {
     var databaseValues: [Double]? = nil
     /// Paket P2: Nutri-Score laut Open Food Facts („A“ bis „E“), nur wenn die Datenbank ihn nennt; sonst nil.
     var nutriScore: String? = nil
+    /// D46: Kennzeichen laut Open Food Facts (z. B. „en:vegan“), nur zum Ordnen der Treffer.
+    var labels: [String] = []
 
     /// Werte „von dir berichtigt“ (nur auf diesem iPhone gespeichert).
     var isUserCorrected: Bool { databaseValues != nil }
@@ -85,7 +87,7 @@ struct FoodProduct: Identifiable, Equatable, Hashable {
 }
 
 enum OpenFoodFacts {
-    static let fields = "code,product_name,product_name_de,product_name_en,brands,nutriments,serving_size,serving_quantity,quantity,nutriscore_grade"
+    static let fields = "code,product_name,product_name_de,product_name_en,brands,nutriments,serving_size,serving_quantity,quantity,nutriscore_grade,labels_tags"
     /// Open Food Facts bittet um eine eigene Kennung je App (ohne persönliche Angaben).
     static let userAgent = "GainPlate/1.0 (iOS)"
 
@@ -203,7 +205,8 @@ enum OpenFoodFacts {
             servingGrams: servingGrams(p["serving_size"] as? String, quantity: quantity),
             unit: unit(servingSize: p["serving_size"] as? String, quantity: p["quantity"] as? String),
             extras: extraNutrients(n),
-            nutriScore: nutriScore(p["nutriscore_grade"])
+            nutriScore: nutriScore(p["nutriscore_grade"]),
+            labels: (p["labels_tags"] as? [String]) ?? []
         )
     }
 
@@ -290,11 +293,24 @@ enum OpenFoodFacts {
                 p["product_name_\(language)"] = local
             }
             p["nutriments"] = hit["nutriments"]
+            p["labels_tags"] = hit["labels_tags"]
             p["serving_quantity"] = hit["serving_quantity"]
             let code = flatText(hit["code"], language: language) ?? ""
             guard let item = product(from: p, code: code, language: language), seen.insert(item.id).inserted else { return nil }
             return item
         }
+    }
+
+    /// D46: Produkte mit passendem Kennzeichen (vegan, vegetarisch) zuerst; ohne Kennzeichen unverändert, nichts fällt weg.
+    static func dietOrdered(_ products: [FoodProduct], diet: String?) -> [FoodProduct] {
+        let wanted: Set<String>
+        switch diet {
+        case "vegan": wanted = ["en:vegan"]
+        case "vegetarian", "pescetarian": wanted = ["en:vegetarian", "en:vegan"]
+        default: return products
+        }
+        let hit: (FoodProduct) -> Bool = { !wanted.isDisjoint(with: $0.labels) }
+        return products.filter(hit) + products.filter { !hit($0) }
     }
 
     /// Erst die neue Suche (eigenes Land, dann weltweit); antwortet sie nicht oder findet nichts, die bisherige.

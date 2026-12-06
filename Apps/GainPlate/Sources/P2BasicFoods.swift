@@ -161,6 +161,21 @@ enum BasicFoods {
     /// Suche ohne Netz in deutschen und englischen Namen und Suchwörtern. Jedes Wort der Suche muss vorkommen.
     /// Reihenfolge: genauer Name, Name beginnt mit dem Suchwort, ein Wort des Namens heißt so, ein Wort beginnt so,
     /// irgendwo im Namen, nur in den Suchwörtern; bei Gleichstand der kürzere Name zuerst. Ab 2 Zeichen.
+    /// D45: passt das Lebensmittel zur Ernährungsform aus dem Fragebogen? Unbekannt oder „alles“: ja.
+    static func fits(_ group: FoodGroup, diet: String?) -> Bool {
+        switch diet {
+        case "pescetarian": return ![FoodGroup.meat, .poultry].contains(group)
+        case "vegetarian": return ![FoodGroup.meat, .poultry, .fish].contains(group)
+        case "vegan": return ![FoodGroup.meat, .poultry, .fish, .dairy, .cheese, .egg].contains(group)
+        default: return true
+        }
+    }
+
+    /// D45: Passendes zuerst, sonst gleiche Reihenfolge. Nichts wird ausgeblendet.
+    static func dietOrdered(_ foods: [BasicFood], diet: String?) -> [BasicFood] {
+        foods.filter { fits($0.group, diet: diet) } + foods.filter { !fits($0.group, diet: diet) }
+    }
+
     static func search(_ query: String, in foods: [BasicFood]? = nil, language: String = appLanguage,
                        limit: Int = 8) -> [BasicFood] {
         let terms = words(query)

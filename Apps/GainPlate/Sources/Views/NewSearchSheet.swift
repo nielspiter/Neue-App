@@ -9,6 +9,11 @@ import PhotoCore
 struct NewSearchSheet: View {
     /// Nach dem Eintragen: auch das Blatt „Eintragen“ darunter schließen.
     var onFinished: () -> Void = {}
+    /// D78: Start-Reiter (Plus-Blatt „Gespeichert“).
+    var initialTab: NewSearchTab = .all
+    @State private var appliedInitialTab = false
+    /// D79: eben entferntes Lesezeichen; erst nach einigen Sekunden oder beim Schließen wirklich gelöscht („Rückgängig“).
+    @State private var pendingRemoval: FavoriteMeal?
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -21,6 +26,8 @@ struct NewSearchSheet: View {
     /// Reiter bei leerem Suchfeld (D25, Leitbild): Alle, Meine Mahlzeiten, Meine Lebensmittel, Gespeichert.
     @State private var tab: NewSearchTab = .all
     @State private var createFood = false
+    /// D106: Suchwort, das beim Anlegen aus einem leeren Treffer als Name übernommen wird.
+    @State private var createFoodName = ""
     @State private var createDish = false
 
     @State private var query = ""
@@ -52,7 +59,7 @@ struct NewSearchSheet: View {
     }
 
     private var savedFavorites: [FavoriteMeal] {
-        NewSearchLogic.limitedSaved(FavoriteOrder.sorted(favorites))
+        NewSearchLogic.limitedSaved(FavoriteOrder.sorted(favorites).filter { $0 !== pendingRemoval && !UndoBar.shared.hides($0) })
     }
 
     private var matchingOwnFoods: [OwnFood] {
@@ -63,10 +70,15 @@ struct NewSearchSheet: View {
     /// Grundlebensmittel ohne Netz (wie in der bisherigen Suche), nur wenn die Tabelle freigegeben ist.
     private var basicHits: [FoodProduct] {
         guard BasicFoods.isEnabled, NewSearchLogic.canSearchOnline(query) else { return [] }
-        return BasicFoods.search(NewSearchLogic.trimmed(query), limit: 10).map { $0.product() }
+        let hits: [BasicFood] = BasicFoods.search(NewSearchLogic.trimmed(query), limit: 10)
+        return BasicFoods.dietOrdered(hits, diet: OnboardingStore.load()[NewQuestionnaire.dietID]).map { $0.product() }
     }
 
-    private var onlineHits: [FoodProduct] { Array(results.prefix(NewSearchLogic.onlineLimit)) }
+    /// „Mehr Treffer zeigen“ (D21): erst 20, auf Tipp alle geladenen.
+    @State private var showsAllOnline = false
+    private var onlineHits: [FoodProduct] {
+        showsAllOnline ? results : Array(results.prefix(NewSearchLogic.onlineLimit))
+    }
 
     private var hitCount: Int { matchingOwnFoods.count + basicHits.count + onlineHits.count }
 
@@ -80,6 +92,24 @@ struct NewSearchSheet: View {
         NavigationStack {
             ZStack {
                 style.background.color.ignoresSafeArea()
+                    .onDisappear { commitRemoval() }
+                    .onAppear {
+                        guard !appliedInitialTab else { return }
+                        appliedInitialTab = true
+                        tab = initialTab
+                        // D129: nur Bildschirmfotos (`-shotSearchTab foods`): Reiter gleich gewählt.
+                        if let shot = UserDefaults.standard.string(forKey: "shotSearchTab"),
+                           let shotTab = NewSearchTab(rawValue: shot) { tab = shotTab }
+                        // D136: nur Bildschirmfotos (`-shotNewPortion Banane`): Portionsblatt für ein Grundlebensmittel offen.
+                        if let name = UserDefaults.standard.string(forKey: "shotNewPortion"),
+                           let hit = BasicFoods.search(name, limit: 1).first {
+                            // D161: erst nach dem Einblenden des Suchblatts, sonst verwirft SwiftUI das zweite Blatt.
+                            Task { @MainActor in
+                                try? await Task.sleep(for: .seconds(1))
+                                selected = hit.product()
+                            }
+                        }
+                    }
                 ScrollView {
                     VStack(alignment: .leading, spacing: style.spacing.m) {
                         searchField
@@ -102,7 +132,7 @@ struct NewSearchSheet: View {
                 }
                 .scrollDismissesKeyboard(.interactively)
             }
-            .navigationDestination(isPresented: $createFood) { OwnFoodEditor(food: nil) }
+            .navigationDestination(isPresented: $createFood) { OwnFoodEditor(food: nil, draft: createFoodName.isEmpty ? nil : OwnFoodDraft(name: createFoodName)) }
             .navigationDestination(isPresented: $createDish) { OwnDishEditor() }
             .navigationTitle(T("ns.search.title"))
             .navigationBarTitleDisplayMode(.inline)
@@ -145,6 +175,8 @@ struct NewSearchSheet: View {
         .onAppear {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { searchFocused = true }
         }
+        // D199: Stufe 2 zeigt die eine Rückgängig-Leiste auch über diesem Blatt.
+        .undoBarInSheet()
     }
 
     private var searchField: some View {
@@ -180,6 +212,7 @@ struct NewSearchSheet: View {
         let recent: [Meal] = recentMeals
         let sections: [NewSearchLogic.Section] = NewSearchLogic.idleSections(
             savedCount: saved.count, recentCount: recent.count, describeOffered: true)
+        if pendingRemoval != nil { undoRow }
         ForEach(sections, id: \.self) { section in
             switch section {
             case .saved: savedCard(saved)
@@ -232,7 +265,7 @@ struct NewSearchSheet: View {
 
     @ViewBuilder
     private var foodsContent: some View {
-        createRow("ns.search.createFood", symbol: "plus") { searchFocused = false; createFood = true }
+        createRow("ns.search.createFood", symbol: "plus") { searchFocused = false; createFoodName = ""; createFood = true }
         if ownFoods.isEmpty {
             note(T("ns.search.foods.empty"))
         } else {
@@ -249,9 +282,23 @@ struct NewSearchSheet: View {
 
     @ViewBuilder
     private var savedContent: some View {
-        let all: [FavoriteMeal] = FavoriteOrder.sorted(favorites)
+        let all: [FavoriteMeal] = FavoriteOrder.sorted(favorites).filter { $0 !== pendingRemoval && !UndoBar.shared.hides($0) }
+        if pendingRemoval != nil { undoRow }
         if all.isEmpty {
-            note(T("ns.search.saved.empty"))
+            // D62 (Leitbild Nr. 56): leerer Zustand mit Symbol, damit klar ist, wo man speichert.
+            VStack(spacing: style.spacing.s) {
+                Image(systemName: "bookmark")
+                    .font(.system(size: 36))
+                    .foregroundColor(style.secondaryText.color)
+                    .accessibilityHidden(true)
+                Text(T("ns.search.saved.empty"))
+                    .font(.subheadline)
+                    .foregroundColor(style.secondaryText.color)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, style.spacing.l)
         } else {
             savedCard(all)
         }
@@ -267,11 +314,46 @@ struct NewSearchSheet: View {
                             detail: "\(favorite.kcalText) · \(favorite.proteinCompact) \(T("macro.proteinShort"))",
                             isSaved: true,
                             onTap: { portion = FavoriteTap.portion(for: favorite, date: BookingDraft().date) },
-                            onBookmark: { EntryService(context: context).removeAndSave(favorite) })
+                            onBookmark: { removeLater(favorite) })
                 }
             }
             .surfaceCard()
         }
+    }
+
+    /// D79: Zeile „Entfernt · Rückgängig“ über der Liste, solange das Löschen noch aussteht.
+    private var undoRow: some View {
+        HStack {
+            Text(T("ns.saved.removed"))
+                .font(.subheadline)
+                .foregroundColor(style.primaryText.color)
+            Spacer(minLength: style.spacing.s)
+            Button(T("ns.saved.undo")) {
+                withAnimation { pendingRemoval = nil }
+            }
+            .font(.subheadline.weight(.semibold))
+        }
+        .surfaceCard()
+    }
+
+    private func removeLater(_ favorite: FavoriteMeal) {
+        commitRemoval()
+        // D199: Stufe 2 nutzt die eine Leiste unten (8 Sekunden) statt der Zeile über der Liste.
+        if UndoBar.isActive() {
+            withAnimation { UndoBar.deleteLater([favorite], text: T("ns.saved.removed"), in: context) }
+            return
+        }
+        withAnimation { pendingRemoval = favorite }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(5))
+            if pendingRemoval === favorite { commitRemoval() }
+        }
+    }
+
+    private func commitRemoval() {
+        guard let favorite = pendingRemoval else { return }
+        pendingRemoval = nil
+        EntryService(context: context).removeAndSave(favorite)
     }
 
     private func recentCard(_ recent: [Meal]) -> some View {
@@ -281,7 +363,9 @@ struct NewSearchSheet: View {
                 ForEach(Array(recent.enumerated()), id: \.element.persistentModelID) { offset, meal in
                     if offset > 0 { Divider() }
                     foodRow(title: meal.name,
-                            detail: "\(meal.kcalText) · \(meal.proteinCompact) \(T("macro.proteinShort"))",
+                            detail: NewSearchLogic.recentDetail(
+                                values: "\(meal.kcalText) · \(meal.proteinCompact) \(T("macro.proteinShort"))",
+                                date: meal.date),
                             isSaved: isSaved(name: meal.name),
                             onTap: { portion = PortionDraft(meal: meal.repeated(at: BookingDraft().date)) },
                             onBookmark: { Favorites.toggle(meal, favorites: favorites, in: context) })
@@ -343,6 +427,11 @@ struct NewSearchSheet: View {
             resultsCard
         case .empty:
             note(T("ns.search.empty", NewSearchLogic.trimmed(query)))
+            createRow("ns.search.createNamed", symbol: "plus") {
+                searchFocused = false
+                createFoodName = NewSearchLogic.trimmed(query)
+                createFood = true
+            }
         case .offline:
             note(T("ns.search.offline"))
         }
@@ -375,6 +464,16 @@ struct NewSearchSheet: View {
                 }
             }
             .surfaceCard()
+            let more: Int = NewSearchLogic.moreOnlineCount(total: results.count, showsAll: showsAllOnline)
+            if more > 0 {
+                Button {
+                    showsAllOnline = true
+                } label: {
+                    Text(T("ns.search.more", more))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(SurfaceSecondaryButtonStyle())
+            }
             if !online.isEmpty {
                 Text(T("food.footer"))
                     .font(.footnote)
@@ -463,6 +562,7 @@ struct NewSearchSheet: View {
     // MARK: Suche
 
     private func runSearch() async {
+        showsAllOnline = false
         let q: String = NewSearchLogic.trimmed(query)
         guard NewSearchLogic.canSearchOnline(q) else {
             results = []
@@ -484,7 +584,7 @@ struct NewSearchSheet: View {
                 found = try await OpenFoodFacts.search(q, language: language, region: Locale.current.region?.identifier)
             }
             if Task.isCancelled { return }
-            results = found
+            results = OpenFoodFacts.dietOrdered(found, diet: OnboardingStore.load()[NewQuestionnaire.dietID])
             isLoading = false
         } catch OpenFoodFacts.LookupError.notFound {
             if Task.isCancelled { return }

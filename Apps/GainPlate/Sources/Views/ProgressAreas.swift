@@ -110,7 +110,7 @@ struct WeightHeaderCard: View {
                 Button { showWeight = true } label: {
                     Label(T("weight.add"), systemImage: "scalemass.fill")
                 }
-                .buttonStyle(.secondary)
+                .surfaceSecondaryButton()
                 NavigationLink(value: ProgressArea.weight) {
                     HStack {
                         Text(T("casc3.prog.weightDetail")).font(GPText.section.font)
@@ -163,7 +163,7 @@ struct WeightHeaderCard: View {
                 Button { showWeight = true } label: {
                     Label(T("weight.add"), systemImage: "scalemass.fill")
                 }
-                .buttonStyle(.primary)
+                .surfacePrimaryButton()
                 NavigationLink(value: ProgressArea.weight) {
                     HStack {
                         Text(T("casc3.prog.weightDetail")).font(GPText.section.font)
@@ -892,7 +892,7 @@ struct WeeklyCheckCard: View {
             // Ungeklärter Gewichtsverlust (Entscheidung 2.12.2026): kein höheres Ziel, ein ruhiger Hinweis.
             Text(T("weekly.loss")).font(GPText.section.font)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(T("weekly.loss.d", abs(check.actualPerWeek).formatted(.number.precision(.fractionLength(1)))))
+            Text(T("weekly.loss.d", Units.massText(abs(check.actualPerWeek))))
                 .font(GPText.body.font).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         case .tooFewWeighIns:

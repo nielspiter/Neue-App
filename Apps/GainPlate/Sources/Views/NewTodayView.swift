@@ -13,6 +13,7 @@ struct NewTodayView: View {
     var onOpenPending: ((PendingScan<MealAnalysis>) -> Void)? = nil
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
     /// Gespeicherte Mahlzeiten (Lesezeichen), damit ein Foto-Gericht ohne Zutaten gemerkt werden kann (Durchklick P7).
     @Query private var favorites: [FavoriteMeal]
@@ -20,13 +21,25 @@ struct NewTodayView: View {
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
 
     private var style: SurfaceStyle { SurfaceStyle.current }
-    @AppStorage("ns.kcalShowsEaten") private var showsEatenBig = false
+    @AppStorage(NewSurfacePrefs.kcalShowsEatenKey) private var showsEatenBig = false
     /// Gewählter Tag der Wochenleiste; `nil` = heute.
     @State private var selectedDay: Date?
+    /// Blatt „Tagesübersicht“ (D30, Leitbild „Tagesscore“ ohne Punktzahl): Antippen des Rings.
+    @State private var showsDaySheet = false
     private var day: Date { NewTodayWeek.chosenDay(selectedDay) }
+    /// D189: Wasser-Karte nur, wenn „Wasser erfassen“ eingeschaltet ist.
+    @AppStorage(EverydaySettings.waterOnKey) private var waterOn = EverydaySettings.waterOn
     private var isToday: Bool { Calendar.current.isDateInToday(day) }
-    private var todayMeals: [Meal] { meals.on(day) }
-    private var summary: NewTodaySummary { NewTodaySummary.make(plan: planStore.plan, meals: meals, day: day) }
+    /// D108: gelöschte Mahlzeit bleibt 5 Sekunden zurückholbar, bevor sie wirklich entfernt wird.
+    @State private var pendingMealRemoval: Meal?
+    /// D135: nur Bildschirmfotos (`-shotNewDetail YES`): erste Mahlzeit des Tages gleich im Detail offen.
+    @State private var shotMeal: Meal?
+    /// D110: dasselbe für Training.
+    @State private var pendingExerciseRemoval: ExerciseEntry?
+    /// D199: bei Stufe 2 blendet die eine Rückgängig-Leiste (`UndoBar`) gelöschte Einträge bis zum Ablauf aus.
+    private var visibleMeals: [Meal] { meals.filter { $0 !== pendingMealRemoval && !UndoBar.shared.hides($0) } }
+    private var todayMeals: [Meal] { visibleMeals.on(day) }
+    private var summary: NewTodaySummary { NewTodaySummary.make(plan: planStore.plan, meals: visibleMeals, day: day) }
     private var gate: GateState {
         GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
     }
@@ -45,7 +58,7 @@ struct NewTodayView: View {
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 if showsNumbers {
                     // Wisch-Karten wie im Leitbild (D22): Kalorien + Makros, weitere Nährwerte, Wasser.
-                    NewTodayPages(meals: todayMeals, showsWater: ProtectionGate.shows(.waterSteps, gate), isToday: isToday,
+                    NewTodayPages(meals: todayMeals, showsWater: NewWaterAmounts.showsCard(protectionShows: ProtectionGate.shows(.waterSteps, gate), waterOn: waterOn), isToday: isToday,
                                   day: day) {
                         VStack(spacing: style.spacing.s) {
                             kcalCard
@@ -90,28 +103,40 @@ struct NewTodayView: View {
                 }
                 // Training in derselben Liste wie im Leitbild (D26). Ändert das Tagesziel nicht (Entscheidung offen).
                 if ExerciseRules.showsSection(gate) {
-                    ForEach(ExerciseRules.entries(exercises, on: day)) { entry in
+                    ForEach(ExerciseRules.entries(exercises, on: day).filter { $0 !== pendingExerciseRemoval && !UndoBar.shared.hides($0) }) { entry in
                         ExerciseRow(entry: entry, showsKcal: ExerciseRules.showsKcal(gate))
                             .foregroundColor(style.primaryText.color)
                             .surfaceCard()
                             .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                 Button(role: .destructive) {
-                                    context.delete(entry)
-                                    try? context.save()
+                                    removeExerciseLater(entry)
                                 } label: {
                                     Text(T("common.delete"))
                                 }
                             }
                     }
                 }
+                if pendingMealRemoval != nil || pendingExerciseRemoval != nil {
+                    mealUndoRow
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
                 if todayMeals.isEmpty && (pendingMeals?.scans.isEmpty ?? true) {
                     // Leerer Zustand mit einem Satz und einem Knopf (Branchenstandard).
+                    // D83: als Karte mit Symbol, wie die übrigen Karten auf Heute.
                     VStack(alignment: .leading, spacing: style.spacing.s) {
-                        Text(T("nt3.empty"))
-                            .font(.subheadline)
-                            .foregroundColor(style.secondaryText.color)
-                            .fixedSize(horizontal: false, vertical: true)
+                        HStack(alignment: .top, spacing: style.spacing.m) {
+                            Image(systemName: "fork.knife")
+                                .font(.title2)
+                                .foregroundColor(style.secondaryText.color)
+                                .frame(width: 44, height: 44)
+                                .background(style.background.color, in: RoundedRectangle(cornerRadius: 10))
+                                .accessibilityHidden(true)
+                            Text(T("nt3.empty"))
+                                .font(.subheadline)
+                                .foregroundColor(style.secondaryText.color)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         if let onAdd {
                             Button(action: onAdd) {
                                 Label(T("ns.today.add"), systemImage: "plus")
@@ -119,6 +144,8 @@ struct NewTodayView: View {
                             .buttonStyle(SurfaceSecondaryButtonStyle())
                         }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .surfaceCard()
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 } else {
                     ForEach(todayMeals) { meal in
@@ -148,7 +175,7 @@ struct NewTodayView: View {
                         }
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                             Button(role: .destructive) {
-                                EntryService(context: context).removeAndSave(meal)
+                                removeMealLater(meal)
                             } label: {
                                 Text(T("common.delete"))
                             }
@@ -169,7 +196,7 @@ struct NewTodayView: View {
                                 Label(T("meal.again"), systemImage: "arrow.counterclockwise")
                             }
                             Button(role: .destructive) {
-                                EntryService(context: context).removeAndSave(meal)
+                                removeMealLater(meal)
                             } label: {
                                 Label(T("common.delete"), systemImage: "trash")
                             }
@@ -181,7 +208,75 @@ struct NewTodayView: View {
             .scrollContentBackground(.hidden)
             .background(style.background.color)
             .toolbar(.hidden, for: .navigationBar)
+            .onDisappear { commitMealRemoval(); commitExerciseRemoval() }
+            .navigationDestination(item: $shotMeal) { meal in MealDetailView(meal: meal) }
+            .task {
+                if UserDefaults.standard.bool(forKey: "shotNewDetail"), shotMeal == nil { shotMeal = todayMeals.first }
+            }
+            .sheet(isPresented: $showsDaySheet) {
+                NewDaySheet(summary: summary)
+                    .presentationDetents([.medium, .large])
+            }
         }
+    }
+
+    // MARK: Rückgängig nach Löschen (D108)
+
+    private var mealUndoRow: some View {
+        HStack {
+            Text(pendingExerciseRemoval != nil ? T("ns.today.exerciseRemoved") : T("ns.today.mealRemoved"))
+                .font(.subheadline)
+                .foregroundColor(style.primaryText.color)
+            Spacer(minLength: style.spacing.s)
+            Button(T("ns.saved.undo")) {
+                withAnimation { pendingMealRemoval = nil; pendingExerciseRemoval = nil }
+            }
+            .font(.subheadline.weight(.semibold))
+            .buttonStyle(.borderless)
+        }
+        .surfaceCard()
+    }
+
+    private func removeMealLater(_ meal: Meal) {
+        commitMealRemoval()
+        commitExerciseRemoval()
+        // D199: Stufe 2 nutzt die eine Leiste unten (8 Sekunden) statt der Zeile in der Liste.
+        if UndoBar.isActive() {
+            withAnimation { UndoBar.deleteLater([meal], text: T("ns.today.mealRemoved"), in: context) }
+            return
+        }
+        withAnimation { pendingMealRemoval = meal }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(5))
+            if pendingMealRemoval === meal { commitMealRemoval() }
+        }
+    }
+
+    private func commitMealRemoval() {
+        guard let meal = pendingMealRemoval else { return }
+        pendingMealRemoval = nil
+        EntryService(context: context).removeAndSave(meal)
+    }
+
+    private func removeExerciseLater(_ entry: ExerciseEntry) {
+        commitMealRemoval()
+        commitExerciseRemoval()
+        if UndoBar.isActive() {
+            withAnimation { UndoBar.deleteLater([entry], text: T("ns.today.exerciseRemoved"), in: context) }
+            return
+        }
+        withAnimation { pendingExerciseRemoval = entry }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(5))
+            if pendingExerciseRemoval === entry { commitExerciseRemoval() }
+        }
+    }
+
+    private func commitExerciseRemoval() {
+        guard let entry = pendingExerciseRemoval else { return }
+        pendingExerciseRemoval = nil
+        context.delete(entry)
+        try? context.save()
     }
 
     private var rowInsets: EdgeInsets {
@@ -205,10 +300,13 @@ struct NewTodayView: View {
 
     // MARK: Wochenleiste
 
+    /// Stufe 2 (D195): Montag zuerst, Kürzel „Mo Di …“, gerundete Zahlen.
+    private var isStage2: Bool { style == SurfaceStyle.stage2 }
+
     /// Sieben Tage der Woche; Punkt = Tag hat Einträge, Ring = heute, gefüllt = gewählter Tag. Zeigt keine Zahlen.
     private var weekStrip: some View {
         HStack(spacing: style.spacing.xs) {
-            ForEach(NewTodayWeek.days(containing: .now), id: \.self) { d in
+            ForEach(NewTodayWeek.stripDays(containing: .now, stage2: isStage2), id: \.self) { d in
                 weekDay(d)
             }
         }
@@ -229,8 +327,10 @@ struct NewTodayView: View {
             selectedDay = today ? nil : d
         } label: {
             VStack(spacing: style.spacing.xs) {
-                Text(d.formatted(.dateTime.weekday(.narrow)))
+                Text(isStage2 ? NewTodayWeek.weekdayLabel(d) : d.formatted(.dateTime.weekday(.narrow)))
                     .font(.caption)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .foregroundColor(style.secondaryText.color)
                 ZStack {
                     Circle()
@@ -246,7 +346,7 @@ struct NewTodayView: View {
                             .padding(1.5)
                     }
                     Text(d.formatted(.dateTime.day()))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.system(.subheadline, design: style.numberDesign).weight(.semibold))
                         .monospacedDigit()
                         .foregroundColor(selected ? style.primaryButtonText.color : style.primaryText.color)
                 }
@@ -255,11 +355,13 @@ struct NewTodayView: View {
                     .fill(has ? style.kcalAccent.color : Color.clear)
                     .frame(width: 6, height: 6)
             }
-            .frame(maxWidth: .infinity)
+            // D104: mindestens 44 Punkte hoch antippbar (Apple-Richtwert).
+            .frame(maxWidth: .infinity, minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
+        .accessibilityHint(T("ns.week.hint"))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
@@ -373,7 +475,9 @@ struct NewTodayView: View {
                         .foregroundColor(style.secondaryText.color)
                 }
                 Spacer(minLength: style.spacing.s)
-                ring(progress: s.kcalProgress)
+                Button { showsDaySheet = true } label: { ring(progress: s.kcalProgress) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("ns.day.title"))
             }
             if s.hasEstimates {
                 Text(T(NewSurfaceWording.key("one.today.note")))
@@ -454,7 +558,8 @@ struct NewTodayView: View {
     @ViewBuilder
     private var macroTiles: some View {
         let s: NewTodaySummary = summary
-        switch style.tileArrangement {
+        // D158: Bei Bedienungshilfen-Größen untereinander, sonst werden die Zahlen abgeschnitten.
+        switch typeSize.isAccessibilitySize ? TileArrangement.vertical : style.tileArrangement {
         case .horizontal:
             HStack(spacing: style.spacing.s) {
                 ForEach(style.macroOrder, id: \.self) { macro in tile(macro, s) }
@@ -518,7 +623,10 @@ struct NewTodayView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .surfaceCard()
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        // D157: ein Vorlesetext je Kachel mit „Gramm“ ausgeschrieben.
+        .accessibilityLabel(s.targetAmount(macro).map { T("ns.tile.a11y.of", macroName(macro), eaten, $0.whole) }
+                            ?? T("ns.tile.a11y.only", macroName(macro), eaten))
     }
 
     // MARK: Liste
@@ -535,7 +643,7 @@ struct NewTodayView: View {
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: style.spacing.xs) {
-                Text(meal.name)
+                Text(NewTodayRows.displayName(meal.name, date: meal.date))
                     .font(.body.weight(.semibold))
                     .foregroundColor(style.primaryText.color)
                     .lineLimit(2)
@@ -597,6 +705,14 @@ extension NewTodayView {
 /// Kennzeichen „geschätzt“ in der Liste „Heute eingetragen“: nur Werte aus einer Foto- oder Text-Schätzung
 /// (`Meal.isEstimate`), nicht eingetippte, Packungs-, Listen- oder bestätigte Werte.
 enum NewTodayRows {
+    /// D58 (Stufe-2-Punkt 11): nie „ohne Namen“; fehlt einer, gilt die Mahlzeit nach Tageszeit (`MealSlots`).
+    static func displayName(_ name: String, date: Date, slots: [MealSlotDef] = MealSlots.load(),
+                            calendar: Calendar = .current) -> String {
+        let trimmed: String = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.isEmpty else { return trimmed }
+        return MealSlots.title(MealSlots.slot(for: date, in: slots, calendar: calendar))
+    }
+
     static func isEstimated(_ meal: Meal) -> Bool { meal.isEstimate }
 
     struct Macro: Equatable {

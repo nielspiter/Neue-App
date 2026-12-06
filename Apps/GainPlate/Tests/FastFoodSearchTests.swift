@@ -39,4 +39,21 @@ final class FastFoodSearchTests: XCTestCase {
         XCTAssertNil(OpenFoodFacts.parseFastSearchResponse(Data("{\"error\": \"x\"}".utf8)))
         XCTAssertEqual(OpenFoodFacts.parseFastSearchResponse(Data("{\"hits\": []}".utf8))?.count, 0)
     }
+
+    /// D46: Kennzeichen werden gelesen; vegan Gekennzeichnetes zuerst, ohne Kennzeichen bleibt alles da.
+    func testDietOrderUsesLabels() throws {
+        let json = """
+        {"hits": [
+          {"code": "1", "product_name": "Joghurt", "nutriments": {"energy-kcal_100g": 60}},
+          {"code": "2", "product_name": "Sojajoghurt", "labels_tags": ["en:vegan", "en:organic"],
+           "nutriments": {"energy-kcal_100g": 50}}
+        ]}
+        """
+        let list = try XCTUnwrap(OpenFoodFacts.parseFastSearchResponse(Data(json.utf8), language: "de"))
+        XCTAssertEqual(list[1].labels, ["en:vegan", "en:organic"])
+        XCTAssertEqual(OpenFoodFacts.dietOrdered(list, diet: "vegan").map(\.id), ["2", "1"])
+        XCTAssertEqual(OpenFoodFacts.dietOrdered(list, diet: "vegetarian").map(\.id), ["2", "1"])
+        XCTAssertEqual(OpenFoodFacts.dietOrdered(list, diet: nil).map(\.id), ["1", "2"])
+        XCTAssertEqual(OpenFoodFacts.dietOrdered(list, diet: "classic").count, 2)
+    }
 }

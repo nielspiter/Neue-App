@@ -17,6 +17,9 @@ struct NewPersonalDataView: View {
     @State private var message: String?
     @State private var notice: SafetyNotice.Reason?
     @State private var confirmReset = false
+    /// D44: Ernährungsform und Wünsche aus dem Fragebogen (nur auf dem iPhone, ändern den Plan nicht).
+    @State private var diet: String = ""
+    @State private var wishes: [String] = []
 
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var thisYear: Int { Calendar.current.component(.year, from: .now) }
@@ -45,6 +48,7 @@ struct NewPersonalDataView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .surfaceCard()
                 }
+                eatingCard
                 Button(T("pd1.save")) { save() }
                     .buttonStyle(SurfacePrimaryButtonStyle())
                     .disabled(planStore.plan == nil)
@@ -107,6 +111,44 @@ struct NewPersonalDataView: View {
         .surfaceCard()
     }
 
+    private var eatingCard: some View {
+        VStack(alignment: .leading, spacing: style.spacing.m) {
+            Picker(T("nq41.diet.title"), selection: $diet) {
+                Text(T("ns.diet.none")).tag("")
+                ForEach(NewQuestionnaire.dietRaws, id: \.self) { raw in
+                    Text(NewQuestionnaire.dietTitle(raw)).tag(raw)
+                }
+            }
+            .onChange(of: diet) { _, value in
+                storeAnswer(NewQuestionnaire.dietID, value.isEmpty ? nil : value)
+            }
+            Text(T("nq41.wish.title"))
+                .font(.subheadline.weight(.semibold))
+            ForEach(NewQuestionnaire.wishRaws, id: \.self) { raw in
+                Toggle(NewQuestionnaire.wishTitle(raw), isOn: Binding(
+                    get: { wishes.contains(raw) },
+                    set: { _ in
+                        let value: String? = NewQuestionnaire.toggledWishes(wishes, raw)
+                        wishes = value.map { $0.split(separator: ",").map(String.init) } ?? []
+                        storeAnswer(NewQuestionnaire.wishesID, value)
+                    }))
+            }
+            Text(T("nq41.diet.sub"))
+                .font(.footnote)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundColor(style.primaryText.color)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+    }
+
+    private func storeAnswer(_ id: String, _ value: String?) {
+        var answers: OnboardingAnswers = OnboardingStore.load()
+        answers[id] = value
+        OnboardingStore.save(answers)
+    }
+
     private func linkRow(symbol: String, title: String) -> some View {
         HStack(spacing: style.spacing.m) {
             Image(systemName: symbol)
@@ -126,6 +168,9 @@ struct NewPersonalDataView: View {
     }
 
     private func load() {
+        let stored: OnboardingAnswers = OnboardingStore.load()
+        diet = stored[NewQuestionnaire.dietID] ?? ""
+        wishes = stored.list(NewQuestionnaire.wishesID)
         guard !loaded, let plan = planStore.plan else { return }
         loaded = true
         let now: PersonalDataUpdate.Input = PersonalDataUpdate.current(plan: plan, answers: OnboardingStore.load())

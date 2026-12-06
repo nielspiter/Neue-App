@@ -69,13 +69,22 @@ enum GermanFoodSearch {
     }
 
     /// Reihenfolge der Treffer:
-    /// 1. genau gleich, 2. ein Wort beginnt mit der Eingabe (Grundlebensmittel zuerst),
-    /// 3. enthält die Eingabe, Grundlebensmittel vor anderen. Innerhalb gleich: kürzerer Name zuerst, dann alphabetisch.
+    /// 1. genau gleich,
+    /// 2. (nur mit `grundlebensmittel`, Paket GP-0002) der Eintrag ist das Grundlebensmittel, das die Eingabe meint:
+    ///    die Eingabe ist Name oder Suchwort eines Grundlebensmittels (z. B. „mehl“ → Weizenmehl), und der Eintragsname
+    ///    vor dem ersten Komma bzw. der ersten Klammer ist Name oder Suchwort desselben Grundlebensmittels,
+    /// 3. (ebenso) der Eintrag ist ein Grundlebensmittel, dessen Name oder Suchwort auf die Eingabe endet
+    ///    (Eingabe mindestens 4 Zeichen, z. B. „nuss“ → Haselnuss),
+    /// 4. ein Wort beginnt mit der Eingabe (Grundlebensmittel zuerst),
+    /// 5. enthält die Eingabe, Grundlebensmittel vor anderen. Innerhalb gleich: kürzerer Name zuerst, dann alphabetisch.
+    /// Stufe 2 und 3 ordnen nur um, sie bringen keine neuen Treffer. Ohne Liste (Standard) gilt die alte Reihenfolge.
     /// Groß/Klein, Akzente, ß = ss und ä = ae (auch ä = a) werden gleichgesetzt. Leere Eingabe: keine Treffer.
-    static func rank(_ query: String, in foods: [GermanFood], limit: Int = 30) -> [GermanFood] {
+    static func rank(_ query: String, in foods: [GermanFood], limit: Int = 30,
+                     grundlebensmittel: [Grundlebensmittel] = []) -> [GermanFood] {
         guard limit > 0 else { return [] }
         let queryKeys = keys(for: query)
         if queryKeys.contains(where: { $0.isEmpty }) { return [] }
+        let signal = BasicSignal(queryKeys: queryKeys, list: grundlebensmittel)
 
         var scored: [ScoredFood] = []
         for food in foods {
@@ -90,7 +99,8 @@ enum GermanFoodSearch {
                     best = found
                 }
             }
-            guard let tierValue = best else { continue }
+            guard let found = best else { continue }
+            let tierValue = found == 0 ? 0 : (signal.tier(for: food.name) ?? found + 2)
             scored.append(ScoredFood(food: food, tier: tierValue, length: food.name.count, sortName: nameKeys[0]))
         }
 
@@ -112,7 +122,43 @@ enum GermanFoodSearch {
         let sortName: String
     }
 
+    /// Grundlebensmittel-Signal (GP-0002), je Schreibweise [0] und [1] wie bei `keys(for:)`.
+    /// `direct`: alle Namen/Suchwörter der Grundlebensmittel, deren Name oder Suchwort genau die Eingabe ist.
+    /// `head`: alle Namen/Suchwörter der Grundlebensmittel, bei denen ein Name oder Suchwort auf die Eingabe endet.
+    private struct BasicSignal {
+        var direct: [Set<String>] = [[], []]
+        var head: [Set<String>] = [[], []]
+
+        init(queryKeys: [String], list: [Grundlebensmittel]) {
+            for entry in list {
+                let entryKeys = ([entry.name] + entry.synonyme).map { GermanFoodSearch.keys(for: $0) }
+                for index in 0..<queryKeys.count {
+                    let query = queryKeys[index]
+                    let variants = entryKeys.map { $0[index] }.filter { !$0.isEmpty }
+                    if variants.contains(query) {
+                        direct[index].formUnion(variants)
+                    } else if query.count >= 4,
+                              variants.contains(where: { $0.count > query.count && $0.hasSuffix(query) }) {
+                        head[index].formUnion(variants)
+                    }
+                }
+            }
+        }
+
+        /// 1 = das gemeinte Grundlebensmittel, 2 = ein Grundlebensmittel mit der Eingabe am Wortende, sonst nil.
+        func tier(for name: String) -> Int? {
+            if direct.allSatisfy({ $0.isEmpty }) && head.allSatisfy({ $0.isEmpty }) { return nil }
+            let headPart = name.split(maxSplits: 1, omittingEmptySubsequences: false) { $0 == "," || $0 == "(" }.first
+                .map(String.init) ?? name
+            let nameKeys = GermanFoodSearch.keys(for: headPart)
+            if nameKeys.indices.contains(where: { direct[$0].contains(nameKeys[$0]) }) { return 1 }
+            if nameKeys.indices.contains(where: { head[$0].contains(nameKeys[$0]) }) { return 2 }
+            return nil
+        }
+    }
+
     /// 0 genau, 1 Wortanfang Grundlebensmittel, 2 Wortanfang sonst, 3 enthält Grundlebensmittel, 4 enthält sonst.
+    /// (In `rank` werden 1–4 um 2 nach hinten geschoben, Platz für das Grundlebensmittel-Signal.)
     private static func tier(query: String, name: String, basic: Bool) -> Int? {
         if name == query { return 0 }
         if (" " + name).contains(" " + query) { return basic ? 1 : 2 }

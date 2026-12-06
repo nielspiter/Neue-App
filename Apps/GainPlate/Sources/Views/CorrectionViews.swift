@@ -205,8 +205,11 @@ struct OtherAmountSection: View {
             ForEach(Meal.correctionFactors, id: \.self) { factor in
                 Button {
                     Haptics.tick()
+                    let before = MealSnapshot(meal)
                     withAnimation(.snappy) { meal.scaleAmount(by: factor) }
                     EntryService(context: context).save()
+                    // D199: Stufe 2 bietet nach dem Ändern „Menge geändert · Rückgängig“ an.
+                    UndoBar.mealAmountChanged(meal, before: before)
                 } label: {
                     Text(PortionScale.label(factor))
                         .font(.subheadline.weight(.semibold).monospacedDigit())
@@ -231,8 +234,10 @@ struct OtherAmountSection: View {
         guard let grams, grams > 0, let current = meal.amountGrams else { return }
         guard ApproxDisplay.amountChanged(entered: grams, current: current, estimate: meal.isEstimate) else { return }
         guard AmountChange.factor(from: current, to: grams) != nil else { return }
+        let before = MealSnapshot(meal)
         withAnimation(.snappy) { meal.setAmount(grams: grams) }
         EntryService(context: context).save()
+        UndoBar.mealAmountChanged(meal, before: before)
     }
 }
 
