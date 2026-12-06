@@ -220,7 +220,14 @@ struct DailyCapSheet: View {
                     .font(.largeTitle)
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
-                Text(T("pay5.cap"))
+                // GP-0103 (D273): in Stufe 2 Karte mit Überschrift und einem ehrlichen Satz (`Z2ErrorStates`), sonst wie bisher.
+                if Z2ErrorStates.isOn() {
+                    Text(T(Z2ErrorStates.titleKey(.dailyLimit)))
+                        .font(GPText.section.font)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                Text(T(Z2ErrorStates.isOn() ? Z2ErrorStates.bodyKey(.dailyLimit) : "pay5.cap"))
                     .font(GPText.body.font)
                     .fixedSize(horizontal: false, vertical: true)
                 if let onWay {
