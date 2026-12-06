@@ -498,6 +498,10 @@ private struct NewProfileSubpage: View {
                 }
                 .buttonStyle(.plain)
             }
+            // GP-0132 (Nr. 94): Live-Aktivität; zeigt sich nur in Stufe 2, nie im Schutzfall, nie zahlenarm.
+            if showsLanguage {
+                Z2LiveActivitySection()
+            }
             // GP-0063 (D233): Erscheinungsbild nur in der neuen Oberfläche mit Stufe 2.
             if showsLanguage, Z2Appearance.isActive() {
                 Z2AppearancePicker()

@@ -4613,6 +4613,10 @@
 "gp111.unit.kJ" = "Kilojoule";
 "ns.appearance" = "Erscheinungsbild";
 "ns.appearance.d" = "Gilt nur für GainPlate. „System“ folgt deinem iPhone.";
+"gp132.live.title" = "Live-Aktivität";
+"gp132.live.toggle" = "Noch offene kcal auf dem Sperrbildschirm";
+"gp132.live.footer" = "Zeigt auf dem Sperrbildschirm und in der Dynamic Island, wie viele kcal heute noch offen sind, auch bei gesperrtem iPhone. Die Werte setzt die App selbst, ohne Netz. iOS beendet die Anzeige nach einigen Stunden; beim nächsten Öffnen der App beginnt sie neu.";
+"gp132.live.footer.off" = "Live-Aktivitäten sind für GainPlate in den iPhone-Einstellungen ausgeschaltet. Dort kannst du sie erlauben.";
 "ns.appearance.system" = "System";
 "ns.appearance.light" = "Hell";
 "ns.appearance.dark" = "Dunkel";

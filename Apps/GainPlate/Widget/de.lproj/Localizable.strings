@@ -38,6 +38,10 @@
 "widget.photo.description" = "Ein Tipp öffnet gleich die Kamera.";
 "widget.photo.button" = "Foto";
 "widget.photo.hint" = "Mahlzeit fotografieren";
+"live.left" = "noch offen";
+"live.kcal" = "%@ kcal";
+"live.eaten" = "%1$@ von %2$@ kcal gegessen · Eiweiß %3$@ g";
+"live.a11y" = "Noch %@ kcal offen";
 
 /* Schutz und Voreinstellungen (Navigationskarte 4.1, F5): Widget ohne Zahlen */
 "prot4.widget.neutral" = "Eintragen";
