@@ -7,8 +7,8 @@
 | Eingaben | Zweig `claude/project-thread-e4wcma` ab 3405fb80; `docs/MESSLATTE.md`. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2 (Sonnet-Helfer, Prüfung Opus), seit 6.12. 13:31 UTC; Prüfung und Übernahme Wiederwert-Strang |
-| Ergebnis | – |
+| Bearbeiter und Prüfer | Zugang 2 (Helfer), geprüft Zugang 2 (Opus) |
+| Ergebnis | PR 190 (Kopf 3b6794fb), Lauf grün 270/270 (Zweig claude/zugang2-ww-0032-lauf, c7c05cfa, nur aktive_apps.txt geändert). Stapel mit 500 Teilen: Werte je Teil gemerkt, Zeilen erst beim Sichtbarwerden; Zeitgrenzen mit Faktor ≥5 Abstand. Kein Gerätetest. |
 
 **Regel (Wiederwert-Strang 6.12. 09:59 UTC):** Neue Stellen fragen nur `NewSurface.isOn` ab, kein `@AppStorage` und kein direktes Lesen des Schlüssels `newSurface`.
 
