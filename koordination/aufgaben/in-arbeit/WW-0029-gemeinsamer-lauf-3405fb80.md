@@ -7,8 +7,8 @@
 | Eingaben | `claude/project-thread-e4wcma` @ 3405fb80; Vorbild WW-0010 (fertig/). |
 | Klasse und Modell | R (Haiku) |
 | Abhängigkeiten | keine (sofort nehmbar) – **VORRANG: als Nächstes nehmen vor allen anderen Paketen** |
-| Bearbeiter und Prüfer | Zugang 2 (selbst, Opus), seit 6.12. 13:31 UTC; Ergebnis prüft der Wiederwert-Strang |
-| Ergebnis | |
+| Bearbeiter und Prüfer | Zugang 2 (selbst, Opus); Ergebnis prüft der Wiederwert-Strang |
+| Ergebnis | Grün. Wegwerf-Zweig claude/zugang2-ww-0029 (518a8ec1 = genau 3405fb80 + nur aktive_apps.txt: GainPlate → Wiederwert), nicht zusammenführen. „App bauen (Wiederwert)“ grün: 258 von 258 Tests bestanden, 0 Fehler (dazu 55 Kern-Tests im selben Lauf grün). Lauf: https://github.com/nielspiter/Neue-App/actions/runs/47655456604/job/146104958709 . Keine Fehler zu melden. Hinweis: 3405fb80 enthält PR 170 (WW-0028) im Stand af6e53df, also ohne den Nachtrag PR 181 (ein Satz in bargain.disclaimer.new). |
 
 Angelegt von Zugang 1 am 6.12.2026 13:22 UTC auf Wunsch des Wiederwert-Strangs. Ergebnis zusätzlich als kurzer Doku-PR nach cznay1 (nur diese Paketdatei).
 
