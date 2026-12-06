@@ -45,6 +45,8 @@ struct ListingCheckCard: View {
                     edits: $edits,
                     selection: selection,
                     priceKind: priceKind,
+                    // WW-0011: wie die Übergabe aus dem Stapel (`Selling.handoverPayload`), nur mit neuer Oberfläche.
+                    showsCategory: NewSurface.isOn,
                     onCopied: onCopied
                 )
                 Divider()
@@ -131,6 +133,8 @@ struct ListingDraftSection: View {
     var selection: ShippingSelection = ShippingSelection()
     /// WW-0005: Preisart im Entwurf; `nil` = Text wie bisher.
     var priceKind: PriceKind? = nil
+    /// WW-0011: Kategorie der Plattform im Entwurf (nur mit `NewSurface.isOn`); `false` = Text wie bisher.
+    var showsCategory: Bool = false
     /// Wird beim Kopieren aufgerufen (Teil ablegen, Zeitpunkt merken).
     let onCopied: () -> Void
 
@@ -150,7 +154,8 @@ struct ListingDraftSection: View {
             .pickerStyle(.segmented)
             let draft = Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping, confirmed: confirmed,
                                         parcelLine: Selling.parcelListingLine(Selling.shippingPlan(selection, platform: platform), choice: Selling.shipping),
-                                        priceKind: priceKind)
+                                        priceKind: priceKind,
+                                        categoryLine: showsCategory ? PlatformCategory.listingLine(analysis, confirmed: confirmed, platform: platform) : nil)
             copyBlock(label: T("plan.listing.title"), key: platform.rawValue + ".title", draft: draft.title, isTitle: true)
             copyBlock(label: T("plan.listing.text"), key: platform.rawValue + ".text", draft: draft.text, isTitle: false)
             if let copied {
@@ -238,6 +243,9 @@ struct FactsCheckSection: View {
     /// WW-0004, nur mit `NewSurface.isOn`: gesetzt = Marke, Größe und Zustand als Auswahlzeilen (`FactPickRows`);
     /// bekommt die gewählte Zustandsstufe. `nil` = bisherige Abhak-Liste unverändert.
     var pickCondition: ((String) -> Void)? = nil
+    /// WW-0011, nur zusammen mit `pickCondition` (also nur mit `NewSurface.isOn`): gewählte Plattform; bei Kleinanzeigen
+    /// und Vinted steht darunter die Kategorie als Auswahlzeile (`PlatformCategoryRow`). `nil` = keine Zeile.
+    var platform: ListingPlatform? = nil
 
     /// Belege aufgeklappt; für Belegbilder mit `-shotFactsOpen YES` von Anfang an.
     @State private var proofsOpen = UserDefaults.standard.bool(forKey: "shotFactsOpen")
@@ -258,6 +266,10 @@ struct FactsCheckSection: View {
                 .font(theme.font(.body, weight: .semibold))
             if let pickCondition {
                 FactPickRows(analysis: analysis, canCorrect: canCorrect, confirmed: $confirmed, onChange: onChange, onGrade: pickCondition)
+                if let platform, PlatformCategory.supports(platform) {
+                    Divider()
+                    PlatformCategoryRow(analysis: analysis, platform: platform, confirmed: $confirmed)
+                }
             }
             ForEach(visible) { fact in
                 toggleRow(fact)
