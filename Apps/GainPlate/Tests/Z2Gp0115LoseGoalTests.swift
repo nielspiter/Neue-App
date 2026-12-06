@@ -226,6 +226,30 @@ final class Z2Gp0115LoseGoalTests: XCTestCase {
         XCTAssertTrue(Achievements.weightBadgesAllowed(plan: plan(build)))
     }
 
+    func testNoStreakWhileOrAfterLosing() {
+        let losing: GainPlan = plan(answers())
+        XCTAssertTrue(losing.isLosing)
+        // G-A6: kein Serien-Zähler, kein Serien-Blatt und keine Serien-Abzeichen beim Abnehmen.
+        XCTAssertFalse(Achievements.streaksAllowed(plan: losing))
+        XCTAssertFalse(Z2Streak.shows(stage2: true, plan: losing, gate: .normal))
+        // Nach dem Ende ebenso (wie die Gewichts-Abzeichen).
+        let ended: GainPlan = GoalModes.endLosing(losing)
+        XCTAssertFalse(Achievements.streaksAllowed(plan: ended))
+        XCTAssertFalse(Z2Streak.shows(stage2: true, plan: ended, gate: .normal))
+    }
+
+    func testStreakStaysForGaining() {
+        var build: OnboardingAnswers = answers(weight: 70, target: 75)
+        build["goal"] = NewQuestionnaire.buildRaw
+        let gaining: GainPlan = plan(build)
+        XCTAssertFalse(gaining.isLosing)
+        XCTAssertTrue(Achievements.streaksAllowed(plan: gaining))
+        XCTAssertTrue(Z2Streak.shows(stage2: true, plan: gaining, gate: .normal))
+        // Ohne Plan und in Stufe 1 wie bisher.
+        XCTAssertTrue(Achievements.streaksAllowed(plan: nil))
+        XCTAssertFalse(Z2Streak.shows(stage2: false, plan: gaining, gate: .normal))
+    }
+
     func testThreeDaysBelowTheFloorShowTheCalmHintOnThePlanFromTheNewQuestionnaire() throws {
         let losing: GainPlan = plan(answers())
         let calendar: Calendar = .current
