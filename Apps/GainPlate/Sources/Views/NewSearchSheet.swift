@@ -246,7 +246,7 @@ struct NewSearchSheet: View {
             ForEach(Z2SearchChip.allCases) { item in
                 let on: Bool = chip == item
                 Button {
-                    withAnimation { chip = Z2SearchChip.toggled(chip, tapped: item) }
+                    Z2Motion.change { chip = Z2SearchChip.toggled(chip, tapped: item) }
                 } label: {
                     Text(T(Stage2Wording.key(item.titleKey)))
                         .font(.subheadline.weight(.semibold))
@@ -393,7 +393,7 @@ struct NewSearchSheet: View {
                 .foregroundColor(style.primaryText.color)
             Spacer(minLength: style.spacing.s)
             Button(T("ns.saved.undo")) {
-                withAnimation { pendingRemoval = nil }
+                Z2Motion.change { pendingRemoval = nil }
             }
             .font(.subheadline.weight(.semibold))
         }
@@ -404,10 +404,10 @@ struct NewSearchSheet: View {
         commitRemoval()
         // D199: Stufe 2 nutzt die eine Leiste unten (8 Sekunden) statt der Zeile über der Liste.
         if UndoBar.isActive() {
-            withAnimation { UndoBar.deleteLater([favorite], text: T("ns.saved.removed"), in: context) }
+            Z2Motion.change { UndoBar.deleteLater([favorite], text: T("ns.saved.removed"), in: context) }
             return
         }
-        withAnimation { pendingRemoval = favorite }
+        Z2Motion.change { pendingRemoval = favorite }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(5))
             if pendingRemoval === favorite { commitRemoval() }
