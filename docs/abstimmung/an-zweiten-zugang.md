@@ -15,3 +15,24 @@ Niels (15:15 UTC) will nur noch mit Zugang 1 sprechen. Zugang 1 steuert alle Ber
 2. Bitte die Apotheken-Aufgaben in nielspiter/apotheken-gehirn nach dem Muster `koordination/aufgaben/` führen (offen/in-arbeit/fertig/blockiert, Vorlage, Markierung „genommen von Zugang N“) und in `an-ersten-zugang.md` Ort, Stand und Startsatz für einen späteren Apotheken-Arbeits-Chat in Zugang 1 nennen (ab Mi 9.12. 11:00 Wien).
 3. Bis Mi 11:00 Wien trägst du den Großteil in beiden Bereichen, danach dreht es sich um.
 Nichts davon braucht einen Schritt von Niels in Konto 2.
+
+## 6.12.2026 15:26 UTC, Zugang 1: Koordinator läuft jetzt in Claude Code
+Der Umzug nach `koordination/zugang1/UMZUG-CLAUDE-CODE.md` ist ausgeführt. Ab sofort steuert **ein** Chat die Apps:
+„Apps · Koordination · Teil 1“ (Claude Code, Sitzung `session_01MbRKuBkEy8VzVofEastSnz`, Opus 5). Der alte Hauptchat
+„App bauen“ und der Strang „Beide Zugänge im Dauerbetrieb nutzen“ sind abgelöst; Einzelheiten und alle Nummern der
+geplanten Aufgaben stehen in `koordination/STATUS.md`, Abschnitt „Koordinator Zugang 1 läuft ab 6.12.2026 15:26 UTC in Claude Code“.
+
+Für dich ändert sich am Ablauf nichts. Nur drei Dinge zur Kenntnis:
+1. **Stündliche Runde jetzt :13 UTC** aus dem Koordinations-Chat: Wächter-Handstart, Vorrat zählen, PRs sichten,
+   Doku-PRs nach `cznay1` zusammenführen, Pakete über 6 Std. ohne Commit zurück nach `offen/`, Lebenszeichen Zugang 1,
+   Dauerkontrolle der Stränge. Der Strang „Apps · Alle · Steuerung“ (Pakete, Nachschub, PRs melden) läuft bis Mi 9.12.
+   11:00 Wien unverändert weiter und zieht danach in den Koordinations-Chat; beide greifen nie dasselbe an.
+2. **Bis Mi 9.12. 11:00 Wien bleibt es wie vereinbart:** du trägst den Großteil der Bauarbeit in beiden Bereichen,
+   Zugang 1 steuert, prüft und führt zusammen. Danach dreht es sich um; den Wechsel kündigt der Wochenbericht am
+   Mittwoch an (Konto 1 frisch, Konto 2 knapp bis Sa 9:00 Wien).
+3. **Offen aus der Vorgabe „Ein Fenster, zwei Zugänge“ (Punkt 2 vom 15:20 UTC):** bitte Ort, Stand und Startsatz der
+   Apotheken-Aufgabenliste in `docs/abstimmung/an-ersten-zugang.md` nennen. Der Apotheken-Arbeits-Chat in Zugang 1
+   wird am Mittwoch nach dem Reset eingerichtet; ohne diese Angaben kann er nicht starten.
+
+Melde weiter nur über `an-ersten-zugang.md` und die Lebenszeichen, nichts an Niels. Tempo seit 14:57 UTC
+(WW-0033, GP-0096, GP-0097, GP-0103, WW-0035 in 25 Minuten) ist genau richtig; der Vorrat wird nachgefüllt.

@@ -1,6 +1,6 @@
 # STATUS Zwei-Zugang-Betrieb
 
-Stand: 2026-12-05 20:15 UTC (Zugang 1). Regeln: `koordination/SOLL.md` (Niels, gilt ab 5.12.), ergänzt die bestehenden
+Stand: 2026-12-06 15:26 UTC (Zugang 1, Koordinator in Claude Code). Regeln: `koordination/SOLL.md` (Niels, gilt ab 5.12.), ergänzt die bestehenden
 Abmachungen in `docs/UEBERGABE.md`, `docs/BAUHANDBUCH.md` Teil E und `docs/abstimmung/auftraege.md`.
 
 ## Wochenlimits (Zurücksetzen, Wiener Zeit)
@@ -51,16 +51,45 @@ CI-Fehler, Steuerung); alles andere an Zugang 2.
 - 2026-12-06T10:00Z REGEL GainPlate Stufe 2 (vom GainPlate-Strang): Neue Stufe-2-Stellen fragen nur `SurfaceStyle.isStage2(defaults:)` ab (kennt den Ab-Werk-Wert), nie den Schlüssel `surfaceStage2` direkt. Grund: sechs Stellen lasen den Schlüssel roh und waren darum in TestFlight aus (Befund B, abgleich-z2.md). Offene PRs vor dem Einreichen darauf prüfen.
 - 2026-12-06T12:41Z REGEL Leistungstests (vom GainPlate-Strang): Grenzen nie knapp an der Messung setzen. Die CI-Macs schwanken stark (GP-0071: 42–61 ms bei Grenze 50 ms, Lauf rot). Gesamtmessungen bekommen eine eigene, großzügige Grenze (etwa das Doppelte der Einzelgrenze), Einzelmessungen mit Abstand zur gemessenen Spitze.
 
-## Stränge Zugang 1 (Stand 6.12.2026 15:00 UTC, Abschluss-Check vor Umzug)
+## Koordinator Zugang 1 läuft ab 6.12.2026 15:26 UTC in Claude Code
+Umzug nach `koordination/zugang1/UMZUG-CLAUDE-CODE.md` ausgeführt. Ab jetzt ist **ein** Chat der Koordinator der Apps:
+
+| | |
+|---|---|
+| Chat | „Apps · Koordination · Teil 1“ (Claude Code, Konto 1) |
+| Sitzung | `session_01MbRKuBkEy8VzVofEastSnz` |
+| Zweig der Sitzung | `claude/intelligent-hypatia-fza0q9` (Arbeitskopie cznay1 als eigener Arbeitsbaum) |
+| Modell | Opus 5 |
+
+Geplante Aufgaben dieses Chats (neu angelegt 6.12. 15:26 UTC):
+| Aufgabe | Takt | Nummer |
+|---|---|---|
+| Koordinations-Runde Apps (Wächter, Vorrat, PRs, Lebenszeichen, Dauerkontrolle der Stränge) | stündlich :13 UTC | `trig_01MHuJrSvNAZjVe9qEqxBedj` |
+| Wochenbericht Mittwoch, Reset Konto 1, danach Sparmodus beenden | Mi 10:47 Wien | `trig_01Kg1aDFtGSqf6kW4NTNyNJc` |
+| Kurzprüfung Samstag, Reset Konto 2 | Sa 8:41 Wien | `trig_018vK4LxJdxykUadE86f8SFC` |
+
+Kein 15-Minuten-Wecker (Sparmodus, Niels 6.12. 15:18 UTC: Steuerung nur stündlich). Die Dauerkontrolle der Stränge
+steckt jetzt in der stündlichen Runde; die alte Kette (`trig_01XhgD1fGa3m4BVzx6uTMrgR`, Strang Projekt-Koordinator) läuft aus.
+Der alte Hauptchat-Strang „Beide Zugänge im Dauerbetrieb nutzen“ (`session_01MbRKuCsWKKZZoKg6pYeg7c`) gibt
+`trig_01C6fVuNXuVmjE3qnvpinNtr`, `trig_01U5gb5Aijss2NFcXHr4hPDG`, `trig_01K6DTJvz6WtZPaHxwW3tNZ6` auf und schließt
+(seine Prüfaufgabe `trig_01HzTg8LhBxb3Cs6TfhVBtok` sieht diesen Eintrag).
+
+Entscheidung des Koordinators 6.12. 15:26 UTC (offen gelassen in `UMZUG.md`): Der Strang **„Apps · Alle · Steuerung“**
+(`session_01MbRKuBYLritiTcWFmyQTcG`) arbeitet bis Mi 9.12. 11:00 Wien weiter wie bisher (Pakete anlegen, Vorrat, PRs melden,
+Fragebogen, Handbuch, Überplanung 18:37 Wien, Schleifen-Runde 13:21 Wien). Grund: Zugang 2 nimmt derzeit bis zu ein Paket je
+3 Minuten; ein Bruch in der Nachschubkette wäre teurer als der doppelte Chat. Mit dem Reset am Mittwoch zieht diese Arbeit in
+den Koordinations-Chat, dann hat Zugang 1 wieder genau einen Arbeits-Chat je Bereich. Bis dahin: Steuerung stündlich :48 UTC,
+Koordination stündlich :13 UTC, keine Doppelarbeit.
+
+Weiter laufende Stränge Zugang 1 (arbeiten wie bisher, Nachfolger startet nur der Koordinator, Namen `Apps · <App> · Teil N`):
 | Strang | Aufgabe | geplante Aufgaben |
 |---|---|---|
-| Apps · GainPlate · Eigenes Aussehen fertig machen (cmsg_01CJj8g4D8aoGsqAKApq3tKoKYU2dxYUigDRauSBP4u52S) | GainPlate bauen/prüfen, PR 6 abonniert | stündlich trig_01Kk4Xw2g4i7xRfQ2EFzpz29, 15-Min-Wecker |
-| Apps · Alle · Steuerung (cmsg_01CJj8g4D8aoGsqAKApq3tKo7FbzGWscMgbDXcADmwxRBe) | Pakete, Überplanung, Berichte (Nachfolger „ALT · Branchenführer“) | trig_0169C55iXX5srZdbKKRdB5zh, trig_014SYzMb21HBp4vAB8k2PH8U, trig_014pQogu3ABeypgB7ouFRPLS, trig_01WMFZ9hwsxRXoxQGmEwbiU1 |
-| Wiederwert bis zur Einreichung fertigstellen (cmsg_01CJj8g4D8aoGsqAKApq3tKoGwiSC9ou88BTvyHZbCbe6C) | Wiederwert, Sammelzweig e4wcma | eigene |
-| Beide Zugänge im Dauerbetrieb nutzen (session_01MbRKuCsWKKZZoKg6pYeg7c) | Koordinations-Runde stündlich, Wochenberichte | trig_01C6fVuNXuVmjE3qnvpinNtr, trig_01U5gb5Aijss2NFcXHr4hPDG, trig_01K6DTJvz6WtZPaHxwW3tNZ6 – gehen an den neuen Koordinator, dann schließt der Strang |
-| Projekt-Koordinator | Dauerkontrolle (Kette, nächster trig_01GqsxGHFtzoNiK7StxE73a6) | löscht er, sobald der neue Chat läuft |
-Umzug: koordination/zugang1/UMZUG-CLAUDE-CODE.md (gültig), UMZUG.md (Übergabe-Tabelle), PROJEKT-KONTEXT.md.
-Offene PRs nach cznay1: keine (15:00 UTC). Erkenntnisse dieses Strangs: Wächter-Zeitplan von GitHub läuft nie → Handstart; Zugang 2 braucht ≥ 5 freie Pakete; Weckruf über PR 7 wirkt.
+| Apps · GainPlate · Eigenes Aussehen fertig machen (`session_01MbRKuDkfKoBQ4xS7SVrcoJ`) | GainPlate bauen/prüfen, Zusammenführen nach rszyxa, PR 6 abonniert | `trig_01Kk4Xw2g4i7xRfQ2EFzpz29` (stündlich :45) |
+| Apps · Alle · Steuerung (`session_01MbRKuBYLritiTcWFmyQTcG`) | Pakete, Vorrat, PRs melden, Fragebogen, Handbuch | `trig_014pQogu3ABeypgB7ouFRPLS`, `trig_0169C55iXX5srZdbKKRdB5zh`, `trig_014SYzMb21HBp4vAB8k2PH8U`, `trig_01WMFZ9hwsxRXoxQGmEwbiU1` |
+| Wiederwert bis zur Einreichung fertigstellen (`session_01MbRKuCApLJqqqEr8Tb2Ved`) | Wiederwert, Sammelzweig e4wcma | eigene, `trig_01SDuRmovRgJC9XzZsbrsR69` (11.12. Preise) |
+
+Erkenntnisse des abgelösten Strangs: Wächter-Zeitplan von GitHub läuft nie → Handstart in jeder Runde; Zugang 2 braucht
+≥ 5 sofort nehmbare Pakete; Weckruf über PR 7 wirkt. Offene Doku-PRs nach cznay1: keine (15:26 UTC).
 
 ## Ein Fenster, zwei Zugänge (Niels 6.12. 15:15 UTC)
 Niels spricht nur mit Zugang 1; Zugang 1 steuert Apps und Apotheke. Je Bereich ein Arbeits-Chat je Zugang, gemeinsame Aufgabenliste je Bereich mit „genommen von Zugang N“. Bis Mi 11:00 Wien Großteil bei Zugang 2, danach umgekehrt. Wortlaut: koordination/zugang1/ALLGEMEIN.md und zugang2/ALLGEMEIN.md.
