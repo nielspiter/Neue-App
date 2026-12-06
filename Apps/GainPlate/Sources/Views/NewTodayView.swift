@@ -179,7 +179,7 @@ struct NewTodayView: View {
                 if UserDefaults.standard.bool(forKey: "shotNewDetail"), shotMeal == nil { shotMeal = todayMeals.first }
             }
             .sheet(isPresented: $showsDaySheet) {
-                NewDaySheet(summary: summary)
+                NewDaySheet(summary: summary, plan: planStore.plan)
                     .presentationDetents([.medium, .large])
             }
         }

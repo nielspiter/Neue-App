@@ -5,6 +5,8 @@ import PhotoCore
 /// Rot für „zu wenig“ oder „zu viel“ (Schutz vor Druck); nur sichtbar, wo Zahlen gezeigt werden dürfen.
 struct NewDaySheet: View {
     let summary: NewTodaySummary
+    /// GP-0118: Plan für die Tageswertung (Stufe 2). Ohne Plan gibt es keine Wertung (keine Ersatz-Ziele).
+    var plan: GainPlan? = nil
     @Environment(\.dismiss) private var dismiss
     private var style: SurfaceStyle { SurfaceStyle.current }
 
@@ -12,6 +14,10 @@ struct NewDaySheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: style.spacing.m) {
+                    // GP-0118: Tageswertung nur Stufe 2 und nie im Schutzfall (dort bleibt „erreicht/noch offen“).
+                    if showsScore {
+                        NewDayScoreCard(score: NewDayScore.score(summary: summary, hasPlan: plan != nil))
+                    }
                     row(T("macro.kcal"), eaten: shownKcal, target: summary.targets.kcal, unit: "kcal",
                         color: style.kcalAccent.color)
                     ForEach(style.macroOrder, id: \.self) { macro in
@@ -28,7 +34,7 @@ struct NewDaySheet: View {
                             // DA-0027: Stufe 2 mindestens 44 pt Tippfläche.
                             .frame(minHeight: NewDayStatus.isStage2() ? 44 : nil, alignment: .leading)
                     }
-                    Text(T("ns.day.note"))
+                    Text(T(showsScore ? "ns.day.score.note" : "ns.day.note"))
                         .font(.footnote)
                         .foregroundColor(style.secondaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
@@ -42,6 +48,10 @@ struct NewDaySheet: View {
                 ToolbarItem(placement: .confirmationAction) { Button(T("common.close")) { dismiss() } }
             }
         }
+    }
+
+    private var showsScore: Bool {
+        NewDayScore.isShown(stage2: NewDayScore.isStage2(), gate: GateState.current(plan: plan))
     }
 
     private var shownKcal: Double {
