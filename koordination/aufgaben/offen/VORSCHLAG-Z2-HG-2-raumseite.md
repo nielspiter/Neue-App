@@ -1,0 +1,15 @@
+# VORSCHLAG Z2-HG-2 Habgut: Raum-Seite mit sichtbarer Schnell-Aufnahme, Suche und Datum
+
+| Feld | Inhalt |
+| --- | --- |
+| Ziel | Mit Schalter zeigt die Raum-Seite die Serienaufnahme als sichtbaren zweiten Weg, ein Suchfeld über die Einträge dieses Raums und je Eintrag das Erfassungsdatum. |
+| Abnahmekriterien | Nur mit Schalter: Knopf „Serienaufnahme“ steht außerhalb des eingeklappten Bereichs `roomdetail.other` in `RoomDetailView` (`RoomsView.swift`); Suchfeld im Raum nutzt `ItemSearch.results` nur mit `room.items`; `ItemRow` zeigt das Datum aus `Item.createdAt` mit eigenem Wort (z. B. „erfasst am“, nie „added“); neue Texte DE + EN, `scripts/check_strings.py` grün; Test: Suche im Raum findet keinen Eintrag eines anderen Raums; ohne Schalter unverändert; CI grün. |
+| Eingaben | `Apps/Habgut/Sources/Views/RoomsView.swift`, `Apps/Habgut/Sources/Search.swift`, Sprachdateien unter `Apps/Habgut/Resources/` (hebc7k) |
+| Klasse und Modell | M (Opus) |
+| Abhängigkeiten | HG-1 |
+| Bearbeiter und Prüfer | |
+| Ergebnis | |
+
+Quelle: Bauplan `docs/branche/zugang2/Habgut-bauplan.md` auf Zweig `claude/zugang2-hg-0002` (Abschnitt 1, Paket HG-2; Tabelle Zeilen H5 und H7). Habgut-Bau startet etwa am 24.12.2026; vorher nicht nehmen. Kern (`Packages/PhotoCore`) unverändert. Kennung vergibt Zugang 1.
+
+Vorgeschlagen von Zugang 2 am 6.12.2026.

@@ -1,0 +1,15 @@
+# VORSCHLAG Z2-HG-1 Habgut: Schalter -newSurface und Gestaltungswerte
+
+| Feld | Inhalt |
+| --- | --- |
+| Ziel | Habgut hat einen Schalter für die nahe Fassung (Startargument `-newSurface YES`, ab Werk aus) und alle Gestaltungswerte der neuen Oberfläche an einer Stelle. |
+| Abnahmekriterien | Neue Dateien `Apps/Habgut/Sources/NewSurface.swift` und `Apps/Habgut/Sources/Design/SurfaceStyle.swift` nach Vorbild GainPlate; Test `NewSurfaceTests` (aus ohne Argument, an mit Argument); Ablauf-Warnung „Garantie abgelaufen“ nutzt mit Schalter eine Warnfarbe aus `SurfaceStyle` statt `.red` (`ItemEditView.swift`, Z. 128–129); ohne Schalter sieht die App gleich aus wie vorher; keine neuen Einträge in `screenshots.txt`; CI grün. |
+| Eingaben | `Apps/Habgut/Sources` auf `claude/project-thread-hebc7k`; Vorbild `Apps/GainPlate/Sources/NewSurface.swift`, `Apps/GainPlate/Sources/Design/SurfaceStyle.swift`; Nie-Liste im Inventar `docs/branche/zugang2/Habgut-leitbild-inventar.md` (Zweig `claude/zugang2-habgut-leitbild`), Abschnitt 3 |
+| Klasse und Modell | M (Opus) |
+| Abhängigkeiten | keine |
+| Bearbeiter und Prüfer | |
+| Ergebnis | |
+
+Quelle: Bauplan `docs/branche/zugang2/Habgut-bauplan.md` auf Zweig `claude/zugang2-hg-0002` (Abschnitt 1, Paket HG-1). Habgut-Bau startet etwa am 24.12.2026; vorher nicht nehmen. Kern (`Packages/PhotoCore`) unverändert. Kennung vergibt Zugang 1.
+
+Vorgeschlagen von Zugang 2 am 6.12.2026.
