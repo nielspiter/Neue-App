@@ -656,6 +656,9 @@
 "cap.reached.day" = "%d items analyzed today. You can continue tomorrow. Until then: set prices and share items.";
 "cap.reached.month" = "%d items analyzed this month. You can continue on the 1st of next month. Until then: set prices and share items.";
 "cap.reached.trial" = "%d items analyzed in the trial week. With the subscription you can continue after the trial week. Until then: set prices and share items.";
+"cap.notice.day" = "%d items analyzed today. You can continue from %@. Your stack, sell plan, sharing and export keep working as usual.";
+"cap.notice.month" = "%d items analyzed this month. You can continue from %@. Your stack, sell plan, sharing and export keep working as usual.";
+"cap.notice.trial" = "%d items analyzed in the trial week. With the subscription you can continue after the trial week. Your stack, sell plan, sharing and export keep working as usual.";
 "cap.stillWorks" = "Your stack, sell plan, sharing and export keep working as usual. Counting happens only on this iPhone.";
 "cap.toStack" = "Go to stack";
 

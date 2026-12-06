@@ -656,6 +656,9 @@
 "cap.reached.day" = "Heute sind %d Teile ausgewertet. Morgen geht es weiter. Bis dahin: Preise festlegen und Teile teilen.";
 "cap.reached.month" = "Diesen Monat sind %d Teile ausgewertet. Am 1. des nächsten Monats geht es weiter. Bis dahin: Preise festlegen und Teile teilen.";
 "cap.reached.trial" = "In der Testwoche sind %d Teile ausgewertet. Mit dem Abo geht es nach der Testwoche weiter. Bis dahin: Preise festlegen und Teile teilen.";
+"cap.notice.day" = "Heute sind %d Teile ausgewertet. Ab %@ geht es weiter. Stapel, Fahrplan, Teilen und Export gehen weiter wie immer.";
+"cap.notice.month" = "Diesen Monat sind %d Teile ausgewertet. Ab %@ geht es weiter. Stapel, Fahrplan, Teilen und Export gehen weiter wie immer.";
+"cap.notice.trial" = "In der Testwoche sind %d Teile ausgewertet. Mit dem Abo geht es nach der Testwoche weiter. Stapel, Fahrplan, Teilen und Export gehen weiter wie immer.";
 "cap.stillWorks" = "Stapel, Fahrplan, Teilen und Export gehen weiter wie immer. Gezählt wird nur auf diesem iPhone.";
 "cap.toStack" = "Zum Stapel";
 

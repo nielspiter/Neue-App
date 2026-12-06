@@ -77,6 +77,46 @@ enum FairCap {
         }
     }
 
+    /// Ab wann es wieder geht: Tagesgrenze = Beginn des nächsten Kalendertags, Monatsgrenze = Beginn des nächsten
+    /// Kalendermonats (derselbe Kalender wie der Zähler `AnalysisQuota`). Bei der Testzeit gibt es keinen Zeitpunkt
+    /// (es hängt am Abo, nicht an der Uhr), ebenso wenn nichts gesperrt ist: dann `nil`, der Satz kommt ohne Uhrzeit.
+    static func resumeDate(_ start: AnalysisStart, now: Date = .now, calendar: Calendar = .current) -> Date? {
+        switch start {
+        case .dayCapReached:
+            return calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now))
+        case .monthCapReached:
+            return calendar.dateInterval(of: .month, for: now)?.end
+        case .allowed, .trialCapReached:
+            return nil
+        }
+    }
+
+    /// Der Zeitpunkt als Text („Morgen, 00:00“, „1. Januar 2027 um 00:00“), in der Sprache des Geräts.
+    static func resumeText(_ date: Date, calendar: Calendar = .current, locale: Locale = .current) -> String {
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.locale = locale
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .short
+        formatter.doesRelativeDateFormatting = true
+        return formatter.string(from: date)
+    }
+
+    /// Satz für den ruhigen Hinweis der neuen Oberfläche: Zahl aus den Grenzwerten, Zeitpunkt aus `resumeDate`.
+    /// Ohne Zeitpunkt (Testzeit) bleibt es beim bisherigen Satz ohne Uhrzeit.
+    static func noticeText(_ start: AnalysisStart, inTrial: Bool, now: Date = .now,
+                           calendar: Calendar = .current, locale: Locale = .current) -> String {
+        guard let resume = resumeDate(start, now: now, calendar: calendar) else {
+            return start == .trialCapReached ? T("cap.notice.trial", trialTotal) : ""
+        }
+        let when: String = resumeText(resume, calendar: calendar, locale: locale)
+        switch start {
+        case .dayCapReached: return T("cap.notice.day", dailyCap(inTrial: inTrial), when)
+        default: return T("cap.notice.month", subscriptionMonthly, when)
+        }
+    }
+
     // MARK: Mit dem Zähler dieses iPhones
 
     /// Prüfung vor dem Öffnen der Kamera (neues Teil oder Angebot prüfen).
