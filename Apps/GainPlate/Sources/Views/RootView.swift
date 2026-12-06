@@ -301,6 +301,7 @@ struct RootView: View {
         }
         .onAppear {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
+            ScreenshotSupport.emptyEntriesIfRequested(context: context)
             // Bildschirmfotos der nahen Fassung: Blatt „Eintragen“ gleich offen (`-shotEntryChoice YES`).
             if NewSurface.isOn && UserDefaults.standard.bool(forKey: "shotEntryChoice") { showEntryChoice = true }
             // D138: Bildschirmfotos: Training-Blatt gleich offen (`-shotNewTraining YES`).

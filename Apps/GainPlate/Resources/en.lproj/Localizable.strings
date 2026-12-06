@@ -4234,6 +4234,7 @@
 "s2.plate.a11y" = "%1$@ of %2$@ kcal. %3$@";
 "s2.plate.empty" = "nothing logged yet";
 "nt3.empty" = "Nothing logged yet. Tap the photo button and your first meal will show up here.";
+"s2.nt3.empty" = "Nothing logged yet, and that is fine. Whenever you like, take a photo or tap the plus. Your first meal will show up here.";
 /* Paket P3 Ende */
 
 /* Paket P4/P5 (neue Oberfläche): Wochenleiste und Eintragen-Blatt */
@@ -4737,9 +4738,11 @@
 "z2.range.joined" = "%1$@ · %2$@";
 "s2.days.title" = "Days with entries: %d of %d";
 "s2.days.note" = "The last 7 days. A day off is not a setback.";
+"s2.days.empty" = "The days on which you log something will show up here.";
 "s2.weekReview.average" = "Average per day";
 "s2.weekReview.days" = "Days with entries";
 "s2.weekReview.daysValue" = "%d of 7";
 "s2.weekReview.weight" = "Weight (trend)";
 "s2.weekReview.most" = "Something was logged on most days, so the numbers are more reliable.";
+"s2.weekReview.empty" = "Nothing is logged for last week yet, and that is fine. Once you log something, a calm look back will show up here.";
 "s2.weekReview.few" = "Some days have no entries yet, so the numbers are only a rough guide.";

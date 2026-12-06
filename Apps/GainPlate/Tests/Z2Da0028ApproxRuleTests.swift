@@ -136,7 +136,7 @@ final class Z2Da0028ApproxRuleTests: XCTestCase {
 
     func testWeekReviewCardHasNoApprox() throws {
         try forEachLanguage { language, t in
-            for sentence in ["p5.report.empty", "s2.weekReview.few", "s2.weekReview.most", "p5.report.neutral"] {
+            for sentence in ["p5.report.empty", "s2.weekReview.empty", "s2.weekReview.few", "s2.weekReview.most", "p5.report.neutral"] {
                 let parts: [String] = [text(t, "p5.report.title"), text(t, "s2.weekReview.average"),
                                        text(t, "s2.weekReview.days"), text(t, "s2.weekReview.daysValue", 5),
                                        text(t, "s2.weekReview.weight"), "≈ 2.450 kcal", text(t, sentence)]

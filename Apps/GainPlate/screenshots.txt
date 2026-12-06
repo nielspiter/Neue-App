@@ -416,3 +416,24 @@ privat-teller-nachher-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceSt
 dark
 privat-teller-vorher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
 privat-teller-nachher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -z2Plate YES
+light
+
+# GP-0055 (D225) Leere Zustände in Stufe 2 (erster Start ohne Einträge): Heute, Fortschritt (mit Wochenrückblick), Suche „Gemerkt“.
+# Vorher = Stufe 1 (alter Text), Nachher = Stufe 2. Startargumente -shotEmpty YES (leert nach dem Füllen Tagebuch, Gewichte, Gemerktes; der Plan bleibt)
+# und -shotWeekReview YES (Wochenrückblick auch außerhalb von Sonntag/Montag): nur Bildschirmfotos, ab Werk wirkungslos.
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-s2-leer-]
+light
+privat-s2-leer-heute-s1-hell -shotStage 2 -seedDemo YES -shotEmpty YES -newSurface YES
+privat-s2-leer-heute-s2-hell -shotStage 2 -seedDemo YES -shotEmpty YES -newSurface YES -surfaceStage2 YES
+privat-s2-leer-fortschritt-s1-hell -shotStage 2 -seedDemo YES -shotEmpty YES -newSurface YES -startTab progress -shotWeekReview YES
+privat-s2-leer-fortschritt-s2-hell -shotStage 2 -seedDemo YES -shotEmpty YES -newSurface YES -surfaceStage2 YES -startTab progress -shotWeekReview YES
+privat-s2-leer-gemerkt-s1-hell -shotStage 2 -seedDemo YES -shotEmpty YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotSearchTab saved
+privat-s2-leer-gemerkt-s2-hell -shotStage 2 -seedDemo YES -shotEmpty YES -newSurface YES -surfaceStage2 YES -shotEntryChoice YES -shotSearch YES -shotSearchTab saved
+dark
+privat-s2-leer-heute-s1-dunkel -shotStage 2 -seedDemo YES -shotEmpty YES -newSurface YES
+privat-s2-leer-heute-s2-dunkel -shotStage 2 -seedDemo YES -shotEmpty YES -newSurface YES -surfaceStage2 YES
+privat-s2-leer-fortschritt-s1-dunkel -shotStage 2 -seedDemo YES -shotEmpty YES -newSurface YES -startTab progress -shotWeekReview YES
+privat-s2-leer-fortschritt-s2-dunkel -shotStage 2 -seedDemo YES -shotEmpty YES -newSurface YES -surfaceStage2 YES -startTab progress -shotWeekReview YES
+privat-s2-leer-gemerkt-s1-dunkel -shotStage 2 -seedDemo YES -shotEmpty YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotSearchTab saved
+privat-s2-leer-gemerkt-s2-dunkel -shotStage 2 -seedDemo YES -shotEmpty YES -newSurface YES -surfaceStage2 YES -shotEntryChoice YES -shotSearch YES -shotSearchTab saved
+light

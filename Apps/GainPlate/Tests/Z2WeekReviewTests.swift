@@ -43,7 +43,7 @@ final class Z2WeekReviewTests: XCTestCase {
         let c = WeekReview.content(meals: [], weights: [], plan: nil, state: .normal, now: monday, calendar: calendar)
         XCTAssertFalse(c.showsNumbers)
         XCTAssertEqual(c.loggedDays, 0)
-        XCTAssertEqual(c.sentence, T("p5.report.empty"))
+        XCTAssertEqual(c.sentence, T("s2.weekReview.empty"))
     }
 
     func testProtectionAndFewNumbersHideNumbers() {

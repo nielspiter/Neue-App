@@ -30,7 +30,7 @@ enum WeekReview {
     /// Ein neutraler Satz nach Anzahl der Tage mit Einträgen; kein Lob, kein Versprechen, keine Zahl.
     static func sentence(loggedDays: Int) -> String {
         switch loggedDays {
-        case ...0: return T("p5.report.empty")
+        case ...0: return T(Z2EmptyStates.weekReviewEmptyKey)
         case 1...4: return T("s2.weekReview.few")
         default: return T("s2.weekReview.most")
         }
