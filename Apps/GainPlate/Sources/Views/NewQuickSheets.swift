@@ -328,7 +328,7 @@ struct NewTrainingSheet: View {
             EntryService(context: context).save()
             Haptics.success()
             savedIsOwn = true
-            withAnimation { savedKcal = value }
+            Z2Motion.change { savedKcal = value }
         }
         editingKcal = false
     }
@@ -483,7 +483,7 @@ struct NewTrainingSheet: View {
             savedEntry = entry
             savedIsOwn = manualMode
             Haptics.success()
-            withAnimation { savedKcal = value }
+            Z2Motion.change { savedKcal = value }
             return
         }
         let value = NewQuickSheetsLogic.savedKcal(estimate: estimate, manual: showsKcal ? manualKcal : nil)
