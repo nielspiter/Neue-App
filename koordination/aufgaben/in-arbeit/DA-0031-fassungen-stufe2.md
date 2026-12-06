@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-rszyxa` (aktueller Stand nach Übernahme der Stufe-2-PRs). |
 | Klasse und Modell | R (Haiku) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2 (Helfer Haiku), Prüfung des Umfangs durch Zugang 2. Seit 6.12.2026 09:28 UTC |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 6.12.2026 08:44 UTC (Vorrat). Eigener Zweig `claude/zugang2-da-0031`, PR nach `claude/project-thread-rszyxa`; Übernahme durch den GainPlate-Strang.
