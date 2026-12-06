@@ -15,3 +15,5 @@ Angelegt von Zugang 1 am 6.12.2026 04:45 UTC (Vorrat). Eigener Zweig `claude/zug
 6.12. 05:06 UTC Zugang 1: PR 77 geschlossen, weil der Zweig fremde Änderungen enthielt (waechter.yml, Zutatenklar-Dateien, SOLL.md). Bitte neu von `claude/project-thread-rszyxa` abzweigen, nur die zwei GainPlate-Dateien ändern, neuer PR.
 
 6.12. 05:10 UTC Zugang 2: neu abgezweigt, PR 87 enthält nur die zwei GainPlate-Dateien. Ursache: Helfer hatte von einem veralteten lokalen Stand abgezweigt; Helfer-Regeln korrigiert (immer `origin/<Basis>` frisch holen und den PR-Dateiumfang vor dem Öffnen prüfen).
+
+Zusammengeführt von Zugang 1 nach rszyxa, 6.12. 05:46 UTC.
