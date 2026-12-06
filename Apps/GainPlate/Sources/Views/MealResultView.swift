@@ -386,11 +386,11 @@ struct MealResultView: View {
             .accessibilityElement(children: .combine)
     }
 
-    /// „Eingetragen in Mittag · ca. 360 kcal“; zahlenarm und im Schutzfall ohne Zahl.
+    /// „Eingetragen in Mittag · ca. 360 kcal“; zahlenarm, im Schutzfall und in Stufe 2 ohne Zahl (der Beleg hat sie).
     private var savedStatusText: String {
         if savedSlotName.isEmpty { return T("astra1.result.logged") }
-        guard showsNumbers else { return T("astra1.result.loggedIn", savedSlotName) }
-        return T("astra1.result.loggedInKcal", savedSlotName, resultKcalText)
+        let key: String = ResultWording.savedStatusKey(showsNumbers: showsNumbers, stage2: Z2PhotoContrast.isStage2)
+        return key == "astra1.result.loggedInKcal" ? T(key, savedSlotName, resultKcalText) : T(key, savedSlotName)
     }
 
     /// Die eine Frage des Tellers, oder nichts.
