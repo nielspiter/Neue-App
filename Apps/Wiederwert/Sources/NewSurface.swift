@@ -1,7 +1,7 @@
 import Foundation
 
 /// Paket WW-0002 (Bauplan WW-1): Schalter für die nahe Fassung der Oberfläche (Stufe 1).
-/// Ab Werk AUS, nur für interne Tester. Solange er aus ist, bleibt die bisherige Oberfläche unverändert.
+/// App Store ab Werk AUS, TestFlight ab Werk EIN (`testDefault`). Solange er aus ist, bleibt die bisherige Oberfläche unverändert.
 /// Einschalten in Entwicklungs-Läufen: Startargument `-newSurface YES`.
 enum NewSurface {
     static let defaultsKey = "newSurface"
@@ -10,7 +10,19 @@ enum NewSurface {
 
     static var isOn: Bool { isOn(defaults: .standard) }
 
-    static func isOn(defaults: UserDefaults, fallback: Bool = false) -> Bool {
+    /// TestFlight-Fassung ab Werk EIN (Inhaber 6.12.2026: neue Fassung gleich in TestFlight ansehen), wie bei GainPlate.
+    /// App Store und Entwicklungs-Läufe (Tests, Bilder): AUS. Der Schalter dient in TestFlight nur zum Zurückwechseln.
+    static var testDefault: Bool { testDefault(receipt: Bundle.main.appStoreReceiptURL) }
+
+    static func testDefault(receipt: URL?) -> Bool {
+        #if DEBUG
+        return false
+        #else
+        return receipt?.lastPathComponent == "sandboxReceipt"
+        #endif
+    }
+
+    static func isOn(defaults: UserDefaults, fallback: Bool = NewSurface.testDefault) -> Bool {
         // Startargument `-newSurface YES` kommt als Text „YES“ an, nicht als Wahrheitswert: darum `bool(forKey:)`,
         // das beides versteht (Lehre vom 5.12.: `as? Bool` liefert bei Text nil, die neue Oberfläche blieb aus).
         // Nur wenn nichts gespeichert ist, gilt der Ab-Werk-Wert.

@@ -41,4 +41,10 @@ final class NewSurfaceTests: XCTestCase {
         defaults.removeObject(forKey: NewSurface.defaultsKey)
         XCTAssertFalse(NewSurface.isOn(defaults: defaults, fallback: false))
     }
+
+    func testTestFlightDefaultOnlyForSandboxReceipt() {
+        // In Test-Läufen (DEBUG) immer aus; die Unterscheidung TestFlight/App Store gilt nur in der Release-Fassung.
+        XCTAssertFalse(NewSurface.testDefault(receipt: URL(fileURLWithPath: "/tmp/receipt")))
+        XCTAssertFalse(NewSurface.testDefault(receipt: nil))
+    }
 }
