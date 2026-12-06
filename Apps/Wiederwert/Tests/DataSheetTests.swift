@@ -122,4 +122,209 @@ final class DataSheetTests: XCTestCase {
         XCTAssertFalse(query.contains("€"))
         XCTAssertNil(query.range(of: #"\d+[,.]\d{2}"#, options: .regularExpression), "keine Preise im Suchbegriff")
     }
+
+    // MARK: WW-0031: Jedes gesendete Feld hat seine Zeile im Datenblatt (APP.md), mit dem richtigen Empfänger, und umgekehrt
+
+    /// Erwartete Datenblatt-Zeile je gesendetem Feld: Merkmal aus der Spalte „Angabe“ und ob das Feld beim KI-Dienst
+    /// ankommt. Ob der Vermittler ein Feld weitergibt, steht im Vermittler (nur gelesen): Bild und Nutzertext in
+    /// `proxy/src/recipes/resale.ts` (`userText`: description, preferred_markets, goal, Land aus region) und
+    /// `proxy/src/index.ts` (Sprache aus locale, `correctionText`). `mode`, `app`, `services` und die Kopfzeilen bleiben beim Vermittler.
+    private struct Row {
+        let marker: String
+        let reachesAI: Bool
+    }
+
+    private static let rowForField: [String: Row] = [
+        "body.app": Row(marker: "App-Kennung", reachesAI: false),
+        "body.locale": Row(marker: "Sprache und Land", reachesAI: true),
+        "body.region": Row(marker: "Sprache und Land", reachesAI: true),
+        "body.images": Row(marker: "Fotos (", reachesAI: true),
+        "body.services": Row(marker: "`services`", reachesAI: false),
+        "context.description": Row(marker: "Optionaler Text des Nutzers", reachesAI: true),
+        "context.user_correction": Row(marker: "`user_correction`", reachesAI: true),
+        "context.preferred_markets": Row(marker: "`preferred_markets`", reachesAI: true),
+        "context.goal": Row(marker: "`goal`", reachesAI: true),
+        "context.mode": Row(marker: "`mode`", reachesAI: false),
+        "header.X-App-Secret": Row(marker: "App-Schlüssel", reachesAI: false),
+        "header.X-Device-Id": Row(marker: "`X-Device-Id`", reachesAI: false)
+    ]
+
+    /// Setzt nicht die App, sondern der Vermittler (`proxy/src/providers/openai.ts`, `prompt_cache_key`).
+    private static let setByProxy: Set<String> = ["prompt_cache_key"]
+
+    /// Schlüssel der Zustimmung im Kern (`AIConsent.key`, intern); hier nur, um den alten Zustand genau wiederherzustellen.
+    private static let consentKey = "core.aiConsent.service"
+
+    /// Die Tabelle aus dem Abschnitt „## Datenblatt“ in APP.md, je Zeile die Spalten Angabe, Wann, An wen, Wofür.
+    private func dataSheetRows() throws -> [[String]] {
+        // …/Apps/Wiederwert/Tests/DataSheetTests.swift -> …/Apps/Wiederwert/APP.md
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("APP.md")
+        let text = try String(contentsOf: url, encoding: .utf8)
+        let start = try XCTUnwrap(text.range(of: "## Datenblatt"), "Abschnitt Datenblatt fehlt in \(url.path)")
+        let rest = text[start.upperBound...]
+        let section = rest.range(of: "\n## ").map { rest[..<$0.lowerBound] } ?? rest
+        return section.split(separator: "\n").map(String.init)
+            .filter { $0.hasPrefix("| ") && !$0.hasPrefix("| Angabe") && !$0.hasPrefix("| ---") }
+            .map { row in
+                row.split(separator: "|", omittingEmptySubsequences: false).dropFirst().dropLast()
+                    .map { $0.trimmingCharacters(in: .whitespaces) }
+            }
+    }
+
+    /// Absender wie in der App (`CoreServices`): Kennung und KI-Dienst aus `AppRecipe.config`, mit Zustimmungs-Prüfung.
+    /// Den Zusammenhang baut das Rezept (`AppRecipe.scanConfig(...).context()`, echter Code). Text und Korrektur legt im
+    /// Kern `ScanFlowView.analysisContext` dazu; die Funktion ist privat, darum hier nachgebaut (Schlüssel `description`
+    /// und `user_correction`, Korrektur als „Feld: Wert; …“ mit den echten Feldnamen des Korrektur-Blatts).
+    func testEverySentFieldHasItsDataSheetRow() async throws {
+        let rows = try dataSheetRows()
+        XCTAssertGreaterThan(rows.count, 5, "Datenblatt-Tabelle nicht gefunden")
+        XCTAssertTrue(rows.allSatisfy { $0.count == 4 }, "jede Zeile hat vier Spalten")
+        let service = AppRecipe.config.aiService
+        XCTAssertEqual(service, .openAI, "Das Datenblatt nennt OpenAI als KI-Dienst")
+
+        let defaults = UserDefaults.standard
+        let savedConsent = defaults.object(forKey: Self.consentKey)
+        defer {
+            if let savedConsent { defaults.set(savedConsent, forKey: Self.consentKey) } else { defaults.removeObject(forKey: Self.consentKey) }
+        }
+        AIConsent.give(for: service)
+
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [Recorder.self]
+        let client = AnalysisClient(appID: AppRecipe.config.id,
+                                    proxy: ProxyConfig(baseURL: URL(string: "https://vermittler.example")!, sharedSecret: "test-secret"),
+                                    consentService: service,
+                                    session: URLSession(configuration: config))
+
+        let answers = OnboardingAnswers(values: ["markets": "vinted", "goal": "patient", "age": "30", "name": "Test"])
+        var item = AppRecipe.scanConfig(answers: answers).context()
+        item["description"] = "Jacke, einmal getragen \(UUID().uuidString)"
+        item["user_correction"] = "\(T("check.kind")): Jacke; \(T("correct.size")): M; Futter fehlt"
+        var offer = AppRecipe.scanConfig(answers: answers, checkingOffer: true).context()
+        offer["description"] = "Angebot \(UUID().uuidString)"
+
+        let general: Set<String> = ["Accept", "Accept-Language", "Accept-Encoding", "User-Agent", "Content-Length"]
+        var covered: Set<String> = []
+        var modes: Set<String> = []
+        for (photos, context) in [(3, item), (1, offer)] {
+            Recorder.requests = []
+            _ = try? await client.analyze(ResaleAnalysis.self, imagesJPEG: (0..<photos).map { _ in photo() }, context: context)
+            XCTAssertEqual(Recorder.requests.count, 1, "genau eine Anfrage je Auswertung")
+            let recorded = try XCTUnwrap(Recorder.requests.first, "keine Anfrage abgefangen (Zustimmung?)")
+            let json = try XCTUnwrap(try JSONSerialization.jsonObject(with: recorded.body) as? [String: Any])
+            XCTAssertEqual(json["app"] as? String, AppRecipe.appID)
+            XCTAssertEqual(json["services"] as? [String], [service.id], "nur der Dienst aus der Zustimmung")
+            XCTAssertEqual((json["images"] as? [String])?.count, photos)
+            let sentContext = try XCTUnwrap(json["context"] as? [String: String])
+            XCTAssertEqual(sentContext, context, "Zusammenhang geht unverändert raus, nichts kommt dazu")
+            if let mode = sentContext["mode"] { modes.insert(mode) }
+            let headers = (recorded.request.allHTTPHeaderFields ?? [:]).filter { !general.contains($0.key) }
+            XCTAssertEqual(headers["Content-Type"], "application/json", "technische Angabe, keine Daten")
+
+            var fields = Set(json.keys.filter { $0 != "context" }.map { "body.\($0)" })
+            fields.formUnion(sentContext.keys.map { "context.\($0)" })
+            fields.formUnion(headers.keys.filter { $0 != "Content-Type" }.map { "header.\($0)" })
+            for field in fields.sorted() {
+                guard let expected = Self.rowForField[field] else {
+                    XCTFail("\(field) wird gesendet, steht aber nicht im Datenblatt")
+                    continue
+                }
+                guard let row = rows.first(where: { $0[0].contains(expected.marker) }) else {
+                    XCTFail("Datenblatt-Zeile für \(field) („\(expected.marker)“) fehlt in APP.md")
+                    continue
+                }
+                // Spalte „An wen“: genau „Vermittler“, oder „Vermittler … → KI-Dienst …“, wenn der Vermittler es weitergibt.
+                let recipient = row[2]
+                if expected.reachesAI {
+                    XCTAssertTrue(recipient.hasPrefix("Vermittler") && recipient.contains("→ KI-Dienst"), "\(field): An wen = „\(recipient)“")
+                } else {
+                    XCTAssertEqual(recipient, "Vermittler", "\(field) bleibt beim Vermittler")
+                }
+            }
+            covered.formUnion(fields)
+        }
+        XCTAssertEqual(modes, ["check_offer"])
+        XCTAssertTrue(rows.contains { $0[0].contains("`check_offer`") }, "Wert von mode steht im Datenblatt")
+
+        // Umgekehrt: Jedes Feld der Zuordnung wird in den Fällen oben gesendet, und jedes Feld, das das Datenblatt
+        // dem Vermittler zuschreibt, kennt die Zuordnung (oder es setzt der Vermittler selbst).
+        XCTAssertEqual(Set(Self.rowForField.keys).subtracting(covered), [])
+        let regex = try NSRegularExpression(pattern: "`([a-z_]+)`")
+        for row in rows where row[2].hasPrefix("Vermittler") {
+            let cell = row[0]
+            for match in regex.matches(in: cell, range: NSRange(cell.startIndex..., in: cell)) {
+                guard let range = Range(match.range(at: 1), in: cell) else { continue }
+                let name = String(cell[range])
+                let known = Self.rowForField.keys.contains { $0.hasSuffix(".\(name)") } || modes.contains(name) || Self.setByProxy.contains(name)
+                XCTAssertTrue(known, "Datenblatt nennt `\(name)` als gesendet, der Test kennt kein solches Feld")
+            }
+        }
+        // Die Rückfrage (`user_question`) bietet Wiederwert nicht an: Das Datenblatt sagt das, gesendet wird sie nie.
+        let question = try XCTUnwrap(rows.first { $0[0].contains("`user_question`") }, "Zeile user_question fehlt")
+        XCTAssertEqual(question[2], "niemand")
+        XCTAssertTrue(question[1].contains("nie gesendet"))
+        XCTAssertFalse(covered.contains("context.user_question"))
+    }
+
+    /// Erlaubte Stellen, an denen Wiederwert selbst etwas öffnet: Datei, Suchmuster, Text in derselben oder den drei Zeilen
+    /// darüber (belegt, wohin es geht), Anzahl.
+    private static let allowedOpens: [(file: String, pattern: String, proof: String, count: Int)] = [
+        // „Verkaufte Artikel ansehen“ bei „Angebot prüfen“: eBay-Suche in Safari.
+        ("BargainView.swift", "Link(destination:", "Marketplaces.ebay.searchURL", 1),
+        // „Verkäufe ansehen“ im Preis-Schritt: eBay-Suche im Browser der App (`SafariView` mit `soldURL`).
+        ("ItemResultView.swift", "soldURL = url", "Marketplaces.ebay.searchURL", 1),
+        ("ItemResultView.swift", "SafariView(url:", "soldURL", 1),
+        ("ItemResultView.swift", "SFSafari", "SafariView", 2),
+        // Verkaufsseite der Plattform öffnen: feste Adresse ohne Daten (`ListingPlatform.sellURL`).
+        ("ItemResultView.swift", "UIApplication.shared.open", "sellURL", 2),
+        ("StackView.swift", "openURL(", "sellURL", 1)
+    ]
+
+    /// Kein Weg ins Netz an dieser Prüfung vorbei: In den Quellen von Wiederwert schickt nichts selbst eine Anfrage, es
+    /// gibt keine Rückfrage (`ask`, Feld `user_question`), und neu bewertet wird nur aus dem Korrektur-Blatt. Was eine
+    /// Webseite öffnet, steht in `allowedOpens`. Preisart, Kategorie-Wahl und Größen-Rückfrage bleiben damit auf dem iPhone.
+    func testNoOtherSendPathInSources() throws {
+        let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources")
+        let walker = try XCTUnwrap(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
+        let forbidden = ["URLSession", "URLRequest", ".analyze(", "analyzeDetailed(", "followUp(", ".ask(", "scan.ask",
+                         "dataTask(", ".upload("]
+        let askLabel = try NSRegularExpression(pattern: #"(?<![A-Za-z])ask:"#)
+        let opens = ["Link(destination:", "openURL(", "UIApplication.shared.open", "SFSafari", "SafariView(url:", "soldURL = url"]
+        var checked = 0
+        var found: [String] = []
+        var corrections: [String] = []
+        var reanalyze: [String] = []
+        var openHits: [String: Int] = [:]
+        for case let url as URL in walker where url.pathExtension == "swift" {
+            checked += 1
+            let file = url.lastPathComponent
+            let lines = try String(contentsOf: url, encoding: .utf8).components(separatedBy: "\n")
+            for (index, line) in lines.enumerated() where !line.trimmingCharacters(in: .whitespaces).hasPrefix("//") {
+                let place = "\(file):\(index + 1)"
+                let around = lines[max(0, index - 3)...index].joined(separator: "\n")
+                if forbidden.contains(where: { line.contains($0) })
+                    || askLabel.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)) != nil {
+                    found.append(place)
+                }
+                for pattern in opens where line.contains(pattern) {
+                    if let allowed = Self.allowedOpens.first(where: { $0.file == file && $0.pattern == pattern }), around.contains(allowed.proof) {
+                        openHits["\(file)|\(pattern)", default: 0] += 1
+                    } else {
+                        found.append("\(place) (\(pattern))")
+                    }
+                }
+                if line.contains("onCorrect(") { corrections.append(around.contains("CorrectionSheet(") ? "CorrectionSheet" : place) }
+                if line.contains(".reanalyze") { reanalyze.append(line.trimmingCharacters(in: .whitespaces)) }
+            }
+        }
+        XCTAssertGreaterThan(checked, 20, "Zu wenige Quelldateien gefunden; Pfad stimmt nicht? \(sources.path)")
+        XCTAssertEqual(found, [], "eigener Netzweg, Rückfrage oder unbekannte Webseite in den Quellen: zuerst das Datenblatt prüfen")
+        for allowed in Self.allowedOpens {
+            XCTAssertEqual(openHits["\(allowed.file)|\(allowed.pattern)", default: 0], allowed.count, "\(allowed.file): \(allowed.pattern)")
+        }
+        XCTAssertEqual(corrections, ["CorrectionSheet"], "Neu bewerten nur aus dem Korrektur-Blatt")
+        XCTAssertEqual(reanalyze, ["onCorrect: scan.reanalyze,"])
+    }
 }
