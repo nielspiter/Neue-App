@@ -84,6 +84,26 @@ final class AfterSharePageTests: XCTestCase {
         defaults.removePersistentDomain(forName: suite)
     }
 
+    func testNaechstesOffenesTeilNurWennEsEinsGibt() {
+        XCTAssertTrue(AfterShare.showsNextOpen(hasNextOpen: true))
+        XCTAssertFalse(AfterShare.showsNextOpen(hasNextOpen: false), "ohne Teil ausblenden, nicht ausgrauen")
+    }
+
+    func testHinweisFehlendeAngabeNurMitLuecke() {
+        XCTAssertNil(AfterShare.gapHintKey(gaps: []))
+        let key = AfterShare.gapHintKey(gaps: [.price])
+        XCTAssertEqual(key, "stackitem.atPlatform.body")
+        XCTAssertNotEqual(T(key!, "Vinted", "x"), key)
+    }
+
+    func testMangelFotoHinweisNurMitMangelUndZweitemFoto() {
+        XCTAssertTrue(AfterShare.showsFlawPhotoHint(flawsText: "Knötchen", hasExtraPhoto: true))
+        XCTAssertFalse(AfterShare.showsFlawPhotoHint(flawsText: "Knötchen", hasExtraPhoto: false))
+        XCTAssertFalse(AfterShare.showsFlawPhotoHint(flawsText: "", hasExtraPhoto: true))
+        XCTAssertNotEqual(T("handover.flawPhoto", "x", "Vinted"), "handover.flawPhoto")
+        XCTAssertNotEqual(T("result.open.platform", "Vinted"), "result.open.platform")
+    }
+
     func testNeueTexteSindUebersetzt() {
         for key in ["afterShare.title", "afterShare.title.online", "afterShare.body", "afterShare.body.online",
                     "afterShare.noNext", "afterShare.back"] {
