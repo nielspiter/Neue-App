@@ -3470,11 +3470,11 @@
 "gp132.report.period.quarter" = "Last 90 days";
 "gp132.report.period.all" = "All time";
 "gp132.report.range" = "Period: %@ (%@ days). Self-recorded data; values from photos are estimates.";
-"gp132.report.noNumbers" = "Without numbers for calories, targets and weight, as set in your view.";
+"gp132.report.noNumbers" = "Without numbers for calories, goals and weight, as set in your view.";
 "gp132.report.overview" = "Overview";
 "gp132.report.logged" = "Logged on %@ of %@ days, %@ entries.";
 "gp132.report.average" = "On average per logged day: %@ kcal, %@ g protein, %@ g carbs, %@ g fat.";
-"gp132.report.target" = "Average daily target: %@ kcal.";
+"gp132.report.target" = "Average daily goal: %@ kcal.";
 "gp132.report.weight" = "Weight";
 "gp132.report.weight.span" = "From %@ to %@, %@ weigh-ins.";
 "gp132.report.weight.one" = "One weigh-in: %@.";
@@ -3487,7 +3487,7 @@
 "gp132.report.day" = "%@: %@ entries";
 "gp132.report.day.numbers" = "%@: %@ entries, %@ kcal, %@ g protein";
 "gp132.report.intro" = "A PDF with your meals per day, exercise, weight history, and average calories and macros. No photos.";
-"gp132.report.intro.calm" = "A PDF with your entries per day. Without numbers for calories, targets and weight, no photos.";
+"gp132.report.intro.calm" = "A PDF with your entries per day. Without numbers for calories, goals and weight, no photos.";
 "gp132.report.recipient" = "Recipient (optional)";
 "gp132.report.recipient.placeholder" = "name@example.com";
 "gp132.report.recipient.footer" = "Only fills in the recipient of the mail draft. You send it yourself; the address is not saved.";
