@@ -414,8 +414,8 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 
 ### Nachschub Z2 (6.12. 20:50 UTC, Zwischenziel „Cal AI zu 100 %“, ohne Niels' Ja; Datei-übergreifende Prüftests D237, D276, D283 beachten)
 - [ ] D292 Abgleich neu zählen: `docs/calai-test-2026-12-06.md` (cznay1) nach GP-0114–GP-0137 fortschreiben (ganz/teilweise/fehlt je Funktion mit Code-Beleg), neue Datei `Apps/GainPlate/docs/calai-test-<Datum>.md` auf rszyxa | Z2
-- [ ] D293 Inventar A11 „Woher kennst du uns?“ im Einstieg der neuen Oberfläche: Auswahl wie im Leitbild, überspringbar, Antwort nur auf dem iPhone, wird nirgends übertragen, mit „Fragen neu beantworten“ zurücksetzbar; Test | Z2
-- [ ] D294 Inventar A19 Bitte um Bewertung: einmal nach dem fertigen Plan über Apples Bewertungs-Abfrage (vorhandene CoreServices-Stelle), nie im Schutzfall, nie öfter als Apple erlaubt; Test der Bedingungen | Z2
+- [x] D293 (schon mit GP-0120/PR 243 erledigt, gestrichen) Inventar A11 „Woher kennst du uns?“ im Einstieg der neuen Oberfläche: Auswahl wie im Leitbild, überspringbar, Antwort nur auf dem iPhone, wird nirgends übertragen, mit „Fragen neu beantworten“ zurücksetzbar; Test | Z2
+- [ ] D294 (zurückgestellt bis nach Mi 9.12.: braucht Kern-Baustein `reviewPromptOnce`, Vorschlag in PR 243; Kern pflegt Zugang 1) Inventar A19 Bitte um Bewertung: einmal nach dem fertigen Plan über Apples Bewertungs-Abfrage (vorhandene CoreServices-Stelle), nie im Schutzfall, nie öfter als Apple erlaubt; Test der Bedingungen | Kern
 - [ ] D295 Kontrast nach GP-0121 (Stil zurück zu Cal AI): Kontrast-Test D249 auf die heutigen Stil-Werte hell und dunkel anwenden (≥ 4,5:1, große Zahlen ≥ 3:1), Ausreißer nur in Apps/GainPlate angleichen | Z2
 - [ ] D296 Einheitliche Begriffe: Prüftest, dass DE/EN-Texte der neuen Oberfläche je Begriff nur eine Benennung nutzen (z. B. Eiweiß/Protein, Kohlenhydrate/Carbs, Mahlzeit/Essen), Abweichungen angleichen | Z2
 - [ ] D297 Leere Zustände und Fehlerkarten (D248, D273) an den Cal-AI-nahen Stil nach GP-0121 angleichen, Verhalten gleich; Test | Z2
