@@ -337,7 +337,7 @@ Gleiche Regeln wie D205 ff. (neue Oberfläche, Stufe-1-Weg bleibt, Bildpaar priv
 - [x] D232 Inventar Nr. 101 „Ringfarben erklärt“ zusätzlich im Profil unter Hilfe erreichbar | Z2 | Paket GP-0062 (Z2) | übernommen 6.12.
 - [x] D233 Inventar Nr. 94 Einstellungen: Erscheinungsbild Hell/Dunkel/System als eigene Wahl (nur App, Systemwert bleibt Standard) | Z2 | Paket GP-0063 (Z2) | übernommen 6.12.
 - [x] D234 Inventar Nr. 1 Willkommen: ruhige Vorführ-Animation aus eigenen Elementen (Teller-Foto → Zahl), „Bewegung reduzieren“ beachtet; nur App-Dateien, sonst Vorschlag | Z2 | Paket GP-0064 (Z2) | übernommen 6.12.
-- [ ] D235 Inventar Nr. 16 Wöchentliches Tempo: Zahl mit Schieber und Kasten „erreichst du etwa am …“ als Bildpaar-Vorschlag (ohne Versprechen, Abnehmen bleibt aus); nur wenn im App-Rezept möglich, sonst Vorschlag | Z2 | Paket GP-0065 (Z2)
+- [x] D235 Inventar Nr. 16 Wöchentliches Tempo: Zahl mit Schieber und Kasten „erreichst du etwa am …“ als Bildpaar-Vorschlag (ohne Versprechen, Abnehmen bleibt aus); nur wenn im App-Rezept möglich, sonst Vorschlag | Z2 | Paket GP-0065 (Z2)
 - [x] D236 Inventar Nr. 30 Fertiger Plan: kurze Zusammenfassung „Deine Angaben“ unter den Zielwerten (nur Anzeige) | Z2 | Paket GP-0066 (Z2) | übernommen 6.12.
 
 ## Nachschub Z2 (6.12. 10:20 UTC, Z1): Qualität und Einheitlichkeit nach dem Stufe-2-Ausbau
