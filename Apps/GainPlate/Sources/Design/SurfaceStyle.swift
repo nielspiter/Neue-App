@@ -199,6 +199,12 @@ struct SurfaceStyle: Equatable {
 // MARK: - Bausteine (lesen nur aus den Werten)
 
 extension SurfaceStyle {
+    /// D239: Hauptknöpfe sind nie niedriger als 44 pt (Tippfläche), auch wenn ein Stil weniger vorgibt.
+    static let minButtonHeight: CGFloat = 44
+
+    /// Höhe, die Haupt- und Nebenknopf wirklich verwenden: der Wert aus `buttonHeight`, mindestens `minButtonHeight`.
+    var effectiveButtonHeight: CGFloat { max(buttonHeight, SurfaceStyle.minButtonHeight) }
+
     /// Knopfform für Hintergrund und Rand.
     fileprivate var buttonClipShape: AnyShape {
         switch buttonShape {
@@ -235,7 +241,7 @@ struct SurfacePrimaryButtonStyle: ButtonStyle {
         configuration.label
             .font(.headline)
             .foregroundColor(style.primaryButtonText.color)
-            .frame(maxWidth: .infinity, minHeight: style.buttonHeight)
+            .frame(maxWidth: .infinity, minHeight: style.effectiveButtonHeight)
             .background(style.primaryButtonFill.color, in: style.buttonClipShape)
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
@@ -248,7 +254,7 @@ struct SurfaceSecondaryButtonStyle: ButtonStyle {
         configuration.label
             .font(.headline)
             .foregroundColor(style.secondaryButtonText.color)
-            .frame(maxWidth: .infinity, minHeight: style.buttonHeight)
+            .frame(maxWidth: .infinity, minHeight: style.effectiveButtonHeight)
             .background(style.secondaryButtonFill.color, in: style.buttonClipShape)
             .overlay(style.buttonClipShape.stroke(style.cardBorder.color, lineWidth: 1))
             .opacity(configuration.isPressed ? 0.8 : 1)
