@@ -283,6 +283,13 @@
 "quiet.paused.body" = "Dieser Versuch zählt nicht. Probier es später noch einmal; dein Stapel ist unverändert.";
 "quiet.again" = "Noch einmal fotografieren";
 "quiet.ok" = "Verstanden";
+"share.cancelled.title" = "Das Teilen wurde abgebrochen";
+"share.cancelled.body" = "Es wurde nichts übergeben, das Teil steht im Stapel wie vorher. Du kannst jederzeit noch einmal teilen.";
+"share.appMissing.title" = "Die App von %@ ist nicht auf diesem iPhone";
+"share.appMissing.body" = "Stattdessen wurde die Webseite von %@ geöffnet. Dort kannst du das Inserat ebenfalls einstellen.";
+"share.photoDenied.title" = "Wiederwert darf keine Fotos sichern";
+"share.photoDenied.body" = "Das Foto wurde nicht gesichert, deshalb ist %1$@ noch zu. Erlaube Wiederwert in den iPhone-Einstellungen unter Fotos, Fotos hinzuzufügen. Oder öffne %1$@ ohne Foto und wähle es dort selbst aus.";
+"share.photoDenied.action" = "Einstellungen öffnen";
 "stack.row.check" = "Angaben bestätigen";
 "stack.online" = "Ist online";
 "stack.plan" = "Verkauf weiter begleiten";
