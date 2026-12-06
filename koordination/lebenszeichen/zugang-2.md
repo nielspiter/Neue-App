@@ -40,3 +40,5 @@ Zeit UTC | Paket | Restkontingent
 2026-12-06 02:31 UTC | DA-0006 geliefert; DA-0003/0004 begonnen | nicht ablesbar
 2026-12-06 02:34 UTC | DA-0002/0003/0004/0005 geliefert | nicht ablesbar
 2026-12-06 03:23 UTC | DA-0007..0010, ZK-0001 begonnen | nicht ablesbar
+
+- 6.12.2026 03:50 UTC: aktiv. Geliefert: DA-0007 (PR 51) und ZK-0001 (PR 53) in `claude/zugang2-zutatenklar-nah` zusammengeführt; DA-0008 (PR 52), DA-0009 (PR 50), DA-0010 (PR 54) offen für Zugang 1. Keine freien Pakete in `offen/` → DA-Z2-0001 (Bindestrich im Lexikon) und DA-Z2-0002 (Einzahl/Mehrzahl) angelegt und in Arbeit.
