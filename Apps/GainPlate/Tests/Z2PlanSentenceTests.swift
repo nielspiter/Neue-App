@@ -105,12 +105,24 @@ final class Z2PlanSentenceTests: XCTestCase {
 
     // MARK: Texte
 
-    func testHoldAndRecompSayNoRise() throws {
+    func testNoPromisedOutcomeInAnySentence() throws {
+        for language in ["de", "en"] {
+            let t = try table(language)
+            for key in Z2PlanSentence.allKeys {
+                let s = try XCTUnwrap(t[key])
+                for word in ["steigt", "sinkt", "goes up", "goes down"] {
+                    XCTAssertFalse(s.localizedCaseInsensitiveContains(word), "\(language) \(key): \(s)")
+                }
+            }
+        }
+    }
+
+    func testHoldAndRecompDoNotSayGain() throws {
         for language in ["de", "en"] {
             let t = try table(language)
             for key in ["s2.plan.sentence.hold", "s2.plan.sentence.recomp"] {
                 let s = try XCTUnwrap(t[key])
-                for word in ["steigt", "zunehm", "goes up", "gain"] {
+                for word in ["zunehm", "gain"] {
                     XCTAssertFalse(s.localizedCaseInsensitiveContains(word), "\(language) \(key): \(s)")
                 }
             }
