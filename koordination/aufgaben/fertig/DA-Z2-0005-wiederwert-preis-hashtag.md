@@ -11,3 +11,5 @@
 | Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/70 in `claude/zugang2-wiederwert-nah`. parsePrice erkennt Tausenderpunkt ("1.250", "1.250,00", "1,250.00", "1 250 €"), "24,50"/"12.50" wie bisher (in Python nachgerechnet). fullText entfernt vorhandene "#", leere Tags fallen weg. Test `Z2PriceAndTagFixTests`. Nicht kompiliert (Wiederwert pausiert). |
 
 Angelegt von Zugang 2 am 6.12.2026 04:29 UTC (Befund aus DA-0011).
+
+Fertig (Zugang 1, 6.12. 05:17 UTC): im Sammelzweig; gesammeltes Zusammenführen nach hebc7k durch Zugang 1 ab Mi 9.12. 11:00 Wien (Wiederwert schon in e4wcma).

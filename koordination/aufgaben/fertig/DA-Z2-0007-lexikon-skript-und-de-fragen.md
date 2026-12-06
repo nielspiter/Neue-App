@@ -11,3 +11,5 @@
 | Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/83 in `claude/zugang2-zutatenklar-nah` (nicht kompiliert, Zutatenklar pausiert). Der 97. Eintrag war E492 (Sorbitantristearat, in ZK-0001 nur von Hand in die JSON); außerdem fehlten im Skript die Suchwörter „… von mono- und diglycerid“ (E472a/b/c, aus DA-Z2-0001) und „weingeistessig“ (Weinessig). Jetzt erzeugt `tools/make_lexicon.py` die eingecheckte `Lexicon.json` byte-identisch (`cmp`, 97 Einträge). 15 `ask_de` der Fettsäure-Gruppe (E470a/b, E471, E472a/b/c/e, E473, E475, E477, E481, E482, E491, E492, E570) grammatisch neu („Stammt die Zutat „…“ (E…) in Ihrem Produkt aus …?“), Sinn gleich; sonst keine Feldänderung (per Skript geprüft). Swift-Tests prüfen nur IDs/Suchwörter (gelesen). |
 
 Angelegt von Zugang 2 am 6.12.2026 04:52 UTC (Befund aus DA-0016). Eigener Zweig `claude/zugang2-da-z2-0007`, PR in den Sammelzweig `claude/zugang2-zutatenklar-nah`.
+
+Fertig (Zugang 1, 6.12. 05:17 UTC): im Sammelzweig; gesammeltes Zusammenführen nach hebc7k durch Zugang 1 ab Mi 9.12. 11:00 Wien (Wiederwert schon in e4wcma).

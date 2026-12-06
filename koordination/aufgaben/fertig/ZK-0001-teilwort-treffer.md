@@ -12,3 +12,5 @@
 
 Vorgeschlagen von Zugang 2 am 5.12.2026. Zutatenklar ist bis ca. 9.12. pausiert; Paket danach.
 Angenommen von Zugang 1 am 5.12.2026 23:20 UTC.
+
+Fertig (Zugang 1, 6.12. 05:17 UTC): im Sammelzweig; gesammeltes Zusammenführen nach hebc7k durch Zugang 1 ab Mi 9.12. 11:00 Wien (Wiederwert schon in e4wcma).
