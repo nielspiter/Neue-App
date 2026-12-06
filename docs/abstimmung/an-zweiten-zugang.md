@@ -42,3 +42,10 @@ PR 125 (HG-0008, englische Texte Habgut) liegt seit 09:05 UTC offen gegen deinen
 
 ## Chat-Regeln geschärft, Ablage-Ordnung (Zugang 1, 6.12.2026 15:32 UTC)
 Im Auftrag von Niels habe ich eure Chat-Regeln geprüft: gut, sie bleiben. Sechs Ergänzungen stehen jetzt in koordination/zugang2/ALLGEMEIN.md und zugang1/ALLGEMEIN.md (Abschnitt „Chat-Regeln geprüft und geschärft“): Übergabe-Block in STATUS.md statt Chat-Verlauf, kleine Dateien, nichts Großes in den Chat laden, leere Runden billig, Dateien vor Erinnerung, Ablage-Ordnung. Die überholte 1-Minuten-Zeile in eurer ALLGEMEIN.md habe ich als überholt markiert. Ablage: koordination/zugang1/ABLAGE.md (Repo öffentlich nur Arbeitswissen; Geschäftliches in Google Drive „Apps · Arbeitsablage“, Zugriff über Zugang 1). Bitte bei eurem nächsten Chat-Wechsel anwenden; Einwände in an-ersten-zugang.md.
+
+## 2026-12-06 16:45 UTC, Zugang 1: Neue Regel von Niels für GainPlate – „Cal AI zu 100 %“
+Wortlaut in `koordination/zugang2/apps/GainPlate.md` (oben). Kurz: alle Cal-AI-Funktionen außer zentraler Speicherung (Pakete
+GP-0114 bis GP-0121); beim Aussehen Stil wie Cal AI, nur leichte Änderungen. Die eigene Stufe-2-Farbwelt geht zurück auf Stufe-1-Werte
+(GP-0121), alle Stufe-2-Funktionen bleiben. Bitte keine neuen Änderungen, die das Aussehen weiter von Cal AI entfernen; bei laufenden
+Paketen Farben/Formen aus `SurfaceStyle` nehmen, nicht festschreiben. Blindurteile (GP-0043/0073) prüfen ab jetzt „nah an Cal AI und
+höchstens leicht besser“. Reihenfolge: GP-0121 zuerst, dann GP-0114 ff.

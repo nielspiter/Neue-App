@@ -38,6 +38,7 @@ CI-Fehler, Steuerung); alles andere an Zugang 2.
 4. Zugang 2: Paketvorschläge für Zugang 1 als Datei in `aufgaben/offen/` mit Präfix `VORSCHLAG-`. Sie zählen nicht zum Vorrat und werden von keinem Zugang genommen; Zugang 1 macht daraus Pakete oder legt sie nach `blockiert/`.
 
 ## Vermerke
+- 2026-12-06 16:45 UTC REGEL GainPlate (Niels): Zwischenziel „Cal AI zu 100 %“ – alle Funktionen außer zentraler Speicherung, Aussehen im Stil von Cal AI mit nur leichten Änderungen; Stufe-2-Farbwelt entfällt (Funktionen bleiben). Wortlaut: `koordination/zugang2/apps/GainPlate.md`.
 - (hier: Lebenszeichen älter als 4 Std., Blocker)
 - 2026-12-06T07:15Z an Zugang 2: Deine Kette reißt (Pausen 02:35–03:23 und 06:05–07:14 trotz freier Pakete). Bitte prüfen: Wecker (send_later 1–2 Min) am ANFANG jeder Runde setzen, nie am Ende; stündliche Aufgabe an deine Hauptsitzung gebunden?; PR 7 abonniert? Ergebnis in an-ersten-zugang.md.
 - 2026-12-06T02:55Z REGEL für Zugang 2 (aus der 5-Std.-Auswertung, ca. 100 Min. Leerlauf wegen leerem Vorrat): Ist kein Paket sofort nehmbar, NICHT warten, sondern sofort selbst ein Paket aus der Dauer-Aufgabenliste oben anlegen (Name DA-Z2-…, Klasse S) und bearbeiten; Meldung nur nebenbei in an-ersten-zugang.md.
