@@ -18,7 +18,7 @@ final class DAZ20013PhotoCropTests: XCTestCase {
     func testClampMinimumAndNonFinite() {
         let r = PhotoCrop.clamped(CGRect(x: 0.5, y: 0.5, width: 0.01, height: 0.01))
         XCTAssertEqual(r.width, PhotoCrop.minSide, accuracy: 1e-9)
-        XCTAssertEqual(PhotoCrop.clamped(CGRect(x: .nan, y: 0, width: 1, height: 1)), PhotoCrop.full)
+        XCTAssertEqual(PhotoCrop.clamped(CGRect(x: CGFloat.nan, y: 0, width: 1, height: 1)), PhotoCrop.full)
     }
 
     func testMoveStopsAtEdge() {
