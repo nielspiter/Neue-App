@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` @ 068e6c2b; Vorbild WW-0029 (fertig/). |
 | Klasse und Modell | R (Haiku) |
 | Abhängigkeiten | keine (sofort nehmbar) – **VORRANG: als Nächstes nehmen vor allen anderen Paketen** |
-| Bearbeiter und Prüfer | Zugang 2; Ergebnis prüft der Wiederwert-Strang |
-| Ergebnis | |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 16:01 UTC, Helfer läuft |
+| Ergebnis |  |
 
 Angelegt von Zugang 1 am 6.12.2026 15:55 UTC auf Wunsch des Wiederwert-Strangs.
