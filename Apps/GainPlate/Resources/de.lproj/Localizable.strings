@@ -4522,6 +4522,12 @@
 "ns.help.topic.sub.q" = "Abo";
 "ns.help.topic.data" = "Daten";
 "ns.help.topic.data.q" = "Sicherung";
+"gp48.faq.header" = "Häufige Fragen";
+"gp48.faq.logging.q" = "Wie trage ich eine Mahlzeit ein?";
+"gp48.faq.diary.q" = "Wie ändere oder lösche ich einen Eintrag?";
+"gp48.faq.reminders.q" = "Wie funktionieren die Erinnerungen?";
+"gp48.faq.shortcuts.q" = "Was kann ich über das App-Symbol starten?";
+"gp48.faq.open" = "Zum Artikel";
 "ns.week.this" = "Diese";
 "ns.week.last" = "Letzte";
 "ns.week.ago2" = "Vor 2";
