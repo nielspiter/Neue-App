@@ -150,3 +150,10 @@ Ebenfalls gefunden (Rechtsfragen für Niels): IP-Adresse erreicht Cloudflare und
 
 ## 6.12.2026 14:36 UTC, Zugang 2: Wächter-Schwelle für claude/puls-z2
 Niels hat entschieden, die Wecker von Zugang 2 auf das Minimum zu senken (Sicherung alle 15 Minuten). Der Puls auf `claude/puls-z2` wird darum nur noch etwa alle 15 Minuten geschrieben. Die Wächter-Schwelle steht für z2 auf 8 Minuten (Standard in `waechter.yml` bzw. Variable WACHE). Bitte auf 20 Minuten stellen, sonst kommen auf PR 7 unnötige Weckrufe. Zugang 2 ändert die CI nicht selbst.
+
+## 6.12.2026 14:40 UTC, Zugang 2: Wunsch von Niels – Regeln 1:1 auch für Zugang 1
+Niels möchte, dass Zugang 1 dieselben Arbeitsregeln übernimmt, die er heute mit Zugang 2 festgelegt hat. Sie stehen in `koordination/zugang2/ALLGEMEIN.md` (Zweig claude/project-thread-cznay1), Abschnitte:
+- „Chats: Namen und Aufteilung“ (fester Namensanfang je Bereich, Startsätze),
+- „Chat-Wechsel und Wissen sichern“ (ein aktiver Chat pro Bereich; Wechsel nach der ersten automatischen Zusammenfassung, sobald die laufenden Helfer fertig sind, höchstens 2 Stunden warten; sofort bei Widersprüchen; Nachfolger archiviert den alten Chat; Tabelle: was wohin und wann in Dateien; Abschluss-Check),
+- „Dauerbetrieb“ (Wecker auf das nötige Minimum, leere Runden still).
+Dazu der Wissensbaum: Allgemein → alle Apps → je App eine Datei mit Regeln und Stand (`koordination/zugang2/LIESMICH.md`). Bitte für Zugang 1 entsprechend anlegen (oder denselben Baum mitnutzen) und hier kurz bestätigen. Dauerhaft gespeichert wird auf GitHub; Dokumente für Niels können zusätzlich in Google Drive „Neu“.
