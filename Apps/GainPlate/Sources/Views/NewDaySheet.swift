@@ -56,7 +56,7 @@ struct NewDaySheet: View {
 
     private func row(_ title: String, eaten: Double, target: Double, unit: String, color: Color) -> some View {
         let share: Double = target > 0 ? min(max(eaten / target, 0), 1) : 0
-        let reached: Bool = target > 0 && eaten >= target * 0.95
+        let reached: Bool = NewDayStatus.reached(eaten: eaten, target: target)
         return VStack(alignment: .leading, spacing: style.spacing.xs) {
             HStack {
                 Text(title).font(.headline).foregroundColor(style.primaryText.color)
@@ -73,9 +73,18 @@ struct NewDaySheet: View {
             }
             .frame(height: 8)
             .accessibilityHidden(true)
-            Text(reached ? T("ns.day.reached") : T("ns.day.open"))
-                .font(.caption)
-                .foregroundColor(style.secondaryText.color)
+            HStack(spacing: style.spacing.xs) {
+                // D220 (Stufe 2): Haken statt Farbe; der Text sagt es schon, darum für Vorlesen ausgeblendet.
+                if let symbol = NewDayStatus.symbol(reached: reached, stage2: NewDayStatus.isStage2()) {
+                    Image(systemName: symbol)
+                        .font(.caption)
+                        .foregroundColor(style.primaryText.color)
+                        .accessibilityHidden(true)
+                }
+                Text(reached ? T("ns.day.reached") : T("ns.day.open"))
+                    .font(.caption)
+                    .foregroundColor(style.secondaryText.color)
+            }
         }
         .surfaceCard()
         .accessibilityElement(children: .combine)
