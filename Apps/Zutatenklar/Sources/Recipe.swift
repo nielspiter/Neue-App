@@ -16,7 +16,15 @@ enum AppRecipe {
             : UIColor(red: 0x24 / 255, green: 0x3B / 255, blue: 0x5A / 255, alpha: 1)
     })
 
-    static let theme = Theme(
+    /// Menüleiste: ab Werk wie bisher (`.classic`); hinter dem Schalter `NewSurface` die Leiste mit Kamera-Knopf
+    /// in der Mitte (`.dock`), damit kein schwebender Knopf Lexikon, Regal oder Profil verdeckt (Paket ZK-0005).
+    static func shell(defaults: UserDefaults = .standard) -> LayoutVariants.Shell {
+        NewSurface.isOn(defaults: defaults) ? .dock : .classic
+    }
+
+    /// Das Gestaltungsrezept mit der gewählten Menüleiste. Das Rezept selbst ist nur zur Startzeit festgelegt.
+    static func makeTheme(shell: LayoutVariants.Shell) -> Theme {
+        Theme(
         accent: ink,
         accentSecondary: Color(hex: 0xD99A2B),
         onAccent: .white,
@@ -29,7 +37,7 @@ enum AppRecipe {
         backdrop: .plain,
         headingWeight: .semibold,
         layout: LayoutVariants(
-            shell: .classic,
+            shell: shell,
             onboardingProgress: .segments,
             onboardingOptions: .tiles,
             onboardingCentered: false,
@@ -39,7 +47,10 @@ enum AppRecipe {
             captureFrame: .none,
             roadmap: .stepper
         )
-    )
+        )
+    }
+
+    static let theme = makeTheme(shell: shell())
 
     /// Großzügig, weil Bezahlschranken diese Zielgruppe besonders ärgern; das Lexikon bleibt ganz frei.
     static let freeScans = 10
