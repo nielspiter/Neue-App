@@ -372,3 +372,4 @@
 "roomdetail.search" = "Search this room";
 "roomdetail.search.none" = "Nothing found in this room.";
 "item.captured" = "recorded on %@";
+"filter.unsure" = "Estimated with low certainty";

@@ -35,7 +35,7 @@ struct RoomsView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Picker(T("filter.title"), selection: $filter) {
-                            ForEach(ItemFilter.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
+                            ForEach(ItemFilter.menuCases()) { Label($0.title, systemImage: $0.symbol).tag($0) }
                         }
                     } label: {
                         Image(systemName: filter == .all ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")

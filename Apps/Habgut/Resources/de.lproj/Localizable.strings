@@ -372,3 +372,4 @@
 "roomdetail.search" = "In diesem Raum suchen";
 "roomdetail.search.none" = "In diesem Raum nichts gefunden.";
 "item.captured" = "erfasst am %@";
+"filter.unsure" = "Unsicher geschätzt";
