@@ -7,6 +7,7 @@ import PhotoCore
 struct WeightLogView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(PlanStore.self) private var planStore
     @Query(sort: \WeightEntry.date, order: .reverse) private var weights: [WeightEntry]
 
     @State private var editing: WeightEntry?
@@ -30,8 +31,16 @@ struct WeightLogView: View {
                 }
             }
             if shown.isEmpty {
-                Text(T("weight.list.empty"))
+                let stage2: Bool = SurfaceStyle.isStage2()
+                Text(T(Z2EmptyStates.historyKey(stage2: stage2)))
                     .foregroundStyle(Color.surfaceSecondary)
+                // GP-0078 (D248): Stufe 2 mit einem Knopf; im Schutzfall und zahlenarm ohne Aufforderung zum Wiegen.
+                if stage2, Z2EmptyStates.historyShowsButton(gate: GateState.current(plan: planStore.plan)) {
+                    Button { adding = true } label: {
+                        Label(T("weight.add"), systemImage: "scalemass")
+                    }
+                    .buttonStyle(SurfaceSecondaryButtonStyle())
+                }
             } else {
                 Section {
                     ForEach(Array(shown.enumerated()), id: \.element.persistentModelID) { index, entry in

@@ -14,6 +14,26 @@ enum Z2EmptyStates {
     /// Satz des Wochenrückblicks ohne Einträge in der letzten Woche.
     static let weekReviewEmptyKey: String = "s2.weekReview.empty"
 
+    /// GP-0078 (D248): Verlauf (Liste „Alle Wiegungen“) ohne Wiegung. Stufe 2: ruhiger Satz ohne Aufforderung, Stufe 1 wie bisher.
+    static func historyKey(stage2: Bool) -> String { stage2 ? "s2.weight.list.empty" : "weight.list.empty" }
+
+    /// GP-0078 (D248): der Knopf „Gewicht eintragen“ im leeren Verlauf. Im Schutzfall und in der zahlenarmen Ansicht
+    /// fordert nichts zum Wiegen auf (wie die Gewichtskarte auf Fortschritt); das „+“ oben bleibt.
+    static func historyShowsButton(gate: GateState) -> Bool { ProtectionGate.shows(.weighStep, gate) && !gate.numberFree }
+
+    /// GP-0078 (D248): die vier leeren Zustände der Stufe 2, je Satz und Knopf (Schlüssel in DE und EN).
+    struct Pair: Equatable {
+        let name: String
+        let sentenceKey: String
+        let buttonKey: String
+    }
+    static let pairs: [Pair] = [
+        Pair(name: "today", sentenceKey: "s2.nt3.empty", buttonKey: "ns.today.add"),
+        Pair(name: "search", sentenceKey: "ns.search.empty", buttonKey: "ns.search.createNamed"),
+        Pair(name: "progress", sentenceKey: "np12.weight.none", buttonKey: "weight.add"),
+        Pair(name: "history", sentenceKey: "s2.weight.list.empty", buttonKey: "weight.add")
+    ]
+
     /// Alle Schlüssel der leeren Zustände (für die Prüfung der „ca.“-Zahl und der Schutzregeln).
     static let keys: [String] = ["s2.nt3.empty", "s2.days.empty", "s2.weekReview.empty", "s2.ns.search.saved.empty"]
 }
