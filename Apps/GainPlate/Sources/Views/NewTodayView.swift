@@ -14,6 +14,7 @@ struct NewTodayView: View {
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
     /// Gespeicherte Mahlzeiten (Lesezeichen), damit ein Foto-Gericht ohne Zutaten gemerkt werden kann (Durchklick P7).
     @Query private var favorites: [FavoriteMeal]
@@ -361,7 +362,15 @@ struct NewTodayView: View {
             }
             VStack(alignment: .leading, spacing: style.spacing.xs) {
                 HStack(spacing: style.spacing.xs) {
-                    if card == .running { ProgressView().controlSize(.small) }
+                    if card == .running {
+                        // GP-0102 (D272): ohne „Bewegung reduzieren“ dreht sich die Anzeige, sonst steht ein ruhiges Zeichen.
+                        if Z2AnalysisSteps.isOn() && !Z2AnalysisSteps.spins(reduceMotion: reduceMotion) {
+                            Image(systemName: "ellipsis").font(.footnote).foregroundColor(style.secondaryText.color)
+                                .accessibilityHidden(true)
+                        } else {
+                            ProgressView().controlSize(.small)
+                        }
+                    }
                     Text(T(kind.map { Z2ErrorStates.titleKey($0) } ?? card.titleKey))
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(style.primaryText.color)
@@ -371,6 +380,22 @@ struct NewTodayView: View {
                     Text(T("ns.pending.running.d"))
                         .font(.footnote)
                         .foregroundColor(style.secondaryText.color)
+                    if Z2AnalysisSteps.isOn() {
+                        // GP-0102 (D272): nur WAS ausgewertet wird, kein „erledigt“, keine Prozentzahl (Fortschritt unbekannt).
+                        VStack(alignment: .leading, spacing: 2) {
+                            ForEach(Z2AnalysisSteps.Step.allCases, id: \.self) { step in
+                                Text("• " + T(step.titleKey))
+                                    .font(.footnote)
+                                    .foregroundColor(style.secondaryText.color)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Z2AnalysisSteps.Step.allCases.map { T($0.titleKey) }.joined(separator: " "))
+                        Button(T("z2.analysis.cancel"), action: onRemove)
+                            .buttonStyle(SurfaceSecondaryButtonStyle())
+                            .frame(minHeight: Z2AnalysisSteps.cancelMinHeight)
+                    }
                 case .ready:
                     Button(T("ns.pending.open"), action: onOpen)
                         .buttonStyle(SurfaceSecondaryButtonStyle())

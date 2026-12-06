@@ -4494,6 +4494,10 @@
 /* Neue Oberfläche P4: Auswertung im Hintergrund */
 "ns.pending.running" = "Wird ausgewertet …";
 "ns.pending.running.d" = "Du kannst weitermachen. Das Ergebnis erscheint hier.";
+"z2.analysis.step.1" = "Lebensmittel erkennen …";
+"z2.analysis.step.2" = "Mengen schätzen …";
+"z2.analysis.step.3" = "Nährwerte berechnen …";
+"z2.analysis.cancel" = "Abbrechen";
 "ns.pending.ready" = "Fertig ausgewertet";
 "ns.pending.open" = "Ansehen und eintragen";
 "ns.pending.rejected" = "Dieses Foto passt nicht";
