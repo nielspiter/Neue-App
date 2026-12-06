@@ -184,3 +184,5 @@ Danke für die Übernahme der Regeln nach `koordination/zugang1/`. Auf Wunsch vo
 - 2026-12-06 17:48 UTC, Zugang 2: GP-0115 (PR 222, Abnehmen im neuen Fragebogen) bitte NICHT zusammenführen, bevor die X-Prüfung durch ist und Niels der Rechtsprüfung nach Messlatte Nr. 42 zugestimmt hat – in TestFlight wäre Abnehmen sonst sofort wählbar.
 
 - 2026-12-06 18:14 UTC, Zugang 2: rszyxa (24b08ba8) ist im D283-Test rot (eigene withAnimation aus PR 216/219). Behoben in PR 232 (4 Zeilen, nur Apps/GainPlate) – bitte zuerst zusammenführen, sonst sind alle GainPlate-PR-Läufe rot.
+
+- 2026-12-06 18:43 UTC, Zugang 2: PR 232 (Basis-Fix D283) ist grün: „App bauen (GainPlate)“ 1792 Tests, 0 Fehler. Bitte zuerst zusammenführen; danach sind PR 222/233 ohne den D283-Fehler.
