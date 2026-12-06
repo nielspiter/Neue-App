@@ -7,7 +7,7 @@
 | Eingaben | Zweig vom Sammelzweig `claude/zugang2-zutatenklar-nah`, PR dorthin. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | DA-0007 (gleiche Sprachdateien, schon im Sammelzweig) |
-| Bearbeiter und Prüfer | Zugang 2, seit 6.12.2026 03:40 UTC |
-| Ergebnis | |
+| Bearbeiter und Prüfer | geliefert, wartet auf Prüfung und Zusammenführen durch Zugang 1. Zugang 2, seit 6.12.2026 03:31 UTC |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/55, schon in `claude/zugang2-zutatenklar-nah` zusammengeführt (bebe52da). Neue Schlüssel `result.count.one` („1 Zutat“/„1 ingredient“) und `home.free.one` („Noch 1 Prüfung gratis“/„1 free check left“), im Generator `tools/make_strings.py` ergänzt. Swift wählt bei Anzahl 1 die Einzahl (HomeView, ResultViews), Muster wie `home.questions.one`. check_strings Exit 0. Nicht kompiliert (Zutatenklar pausiert). |
 
 Angelegt von Zugang 2 am 6.12.2026 03:40 UTC nach der Regel „kein Paket frei → DA-Z2-Paket der Klasse S“.
