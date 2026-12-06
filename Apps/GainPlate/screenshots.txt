@@ -363,3 +363,15 @@ privat-s2-fortschritt-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -star
 privat-s2-profil-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile
 privat-s2-profil-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES
 light
+
+# GP-0039 (D210, Nr. 6) Heute: eine Karte mit "Mehr Nährwerte" (Startargument -todayOneCard YES, ab Werk aus). Vorher = Wischen, Nachher zu und auf.
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-s2-heute-karte-]
+light
+privat-s2-heute-karte-vorher-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
+privat-s2-heute-karte-zu-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES
+privat-s2-heute-karte-auf-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES
+dark
+privat-s2-heute-karte-vorher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
+privat-s2-heute-karte-zu-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES
+privat-s2-heute-karte-auf-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES
+light
