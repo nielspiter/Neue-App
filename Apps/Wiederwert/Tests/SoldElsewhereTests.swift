@@ -1,4 +1,5 @@
 import XCTest
+import SwiftUI
 @testable import Wiederwert
 
 /// DA-Z2-0014 (Lücke L9): nach dem Verkauf nur die ANDEREN Plattformen, je Plattform abhakbar, alles lokal.
@@ -57,5 +58,49 @@ final class SoldElsewhereTests: XCTestCase {
         }
         XCTAssertTrue(T("sold.remove.open.a11y", "eBay").contains("eBay"))
         XCTAssertNotEqual(T("sold.remove.open"), "sold.remove.open")
+    }
+}
+
+/// WW-0063: Bedienhilfen für „Verkauft, noch online woanders“: Beschriftungen mit Plattformname, Anordnung bei großer Schrift.
+final class WW0063SoldElsewhereA11yTests: XCTestCase {
+    private func text(_ key: String, _ lang: String, _ args: [CVarArg] = []) throws -> String {
+        let path = try XCTUnwrap(Bundle.main.path(forResource: lang, ofType: "lproj"), lang)
+        let bundle = try XCTUnwrap(Bundle(path: path), lang)
+        let format = bundle.localizedString(forKey: key, value: "__fehlt__", table: nil)
+        XCTAssertNotEqual(format, "__fehlt__", "\(key) fehlt in \(lang)")
+        return args.isEmpty ? format : String(format: format, arguments: args)
+    }
+
+    func testBeschriftungenNennenDiePlattformInBeidenSprachen() throws {
+        for lang in ["de", "en"] {
+            for platform in ListingPlatform.allCases {
+                for key in ["sold.stillOnline.a11y", "sold.remove.open.a11y", "sold.remove.done.a11y"] {
+                    XCTAssertTrue(try text(key, lang, [platform.name]).contains(platform.name), "\(key) \(lang) \(platform.name)")
+                }
+            }
+            XCTAssertFalse(try text("sold.remove.open.hint", lang).isEmpty, lang)
+        }
+    }
+
+    func testOeffnenUndAbhakenKlingenVerschieden() throws {
+        for lang in ["de", "en"] {
+            XCTAssertNotEqual(try text("sold.remove.open.a11y", lang, ["eBay"]), try text("sold.remove.done.a11y", lang, ["eBay"]), lang)
+            XCTAssertNotEqual(try text("sold.stillOnline.a11y", lang, ["eBay"]), try text("sold.remove.done.a11y", lang, ["eBay"]), lang)
+        }
+    }
+
+    func testHinweisNenntKeinNurAufDemIPhone() throws {
+        for lang in ["de", "en"] {
+            XCTAssertFalse(try text("sold.remove.open.hint", lang).lowercased().contains("nur auf dem iphone"), lang)
+        }
+    }
+
+    func testUntereinanderNurNeueOberflaecheUndBedienungshilfenGroesse() {
+        for size in DynamicTypeSize.allCases {
+            XCTAssertFalse(SoldElsewhere.stacks(on: false, size: size), "aus: nie (\(size))")
+            XCTAssertEqual(SoldElsewhere.stacks(on: true, size: size), size.isAccessibilitySize, "\(size)")
+        }
+        XCTAssertFalse(SoldElsewhere.stacks(on: true, size: .xxxLarge))
+        XCTAssertTrue(SoldElsewhere.stacks(on: true, size: .accessibility3))
     }
 }
