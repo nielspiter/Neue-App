@@ -4670,6 +4670,8 @@
 "ns.help.undoBar.extra" = "Gemerkt wird mit dem Lesezeichen im Eintrag oben rechts. Nimmst du es in der Suche wieder heraus, löschst du eine Mahlzeit, ein Training, eine Wiegung oder ein eigenes Lebensmittel oder änderst du die Menge einer Mahlzeit, erscheint unten 8 Sekunden lang eine Leiste mit „Rückgängig“. Mit VoiceOver bleibt sie stehen, bis du sie schließt.";
 "ns.undo.amountChanged" = "Menge geändert";
 "ns.undo.valuesChanged" = "Werte geändert";
+"ns.undo.valuesReset" = "Werte zurückgesetzt";
+"ns.detail.resetOrigin" = "Auf Ursprungswerte zurücksetzen";
 "ns.undo.a11y" = "%@. Rückgängig ist möglich, bis du die Leiste schließt.";
 "ns.week.empty" = "In dieser Woche ist noch nichts eingetragen. Sobald du etwas einträgst, erscheinen hier die Balken.";
 "ns.units.preview" = "Beispiel: %@";
