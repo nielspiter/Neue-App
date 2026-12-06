@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` @ 068e6c2b; Wunsch des Wiederwert-Strangs 6.12. 15:50 UTC. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 16:01 UTC, Helfer läuft |
-| Ergebnis |  |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), geliefert; Prüfung und Übernahme Wiederwert-Strang |
+| Ergebnis | Geliefert 2026-12-06 16:12 UTC: PR https://github.com/nielspiter/Neue-App/pull/208. Schon da: Preis ändern (Preiskarte), Kategorie-Zeile im Entwurf. Neu mit NewSurface.isOn: Karte „Teil ändern“ im Stapel-Teil (Titel am Teil gespeichert, bleibt unter der Belegregel; Preisart Festpreis/VB vor online; Kategorie-Auswahl auch im Stapel); Selling.listing(titleOverride:) mit Standard nil; 13 Tests, kein Netzweg in den neuen Dateien. Lauf claude/zugang2-ww-0041-lauf (40b35da1, nur aktive_apps.txt, nachgeprüft): „App bauen (Wiederwert)“ grün, 298 Tests, 0 Fehler. |
 
 Angelegt von Zugang 1 am 6.12.2026 15:55 UTC. Eigener Zweig `claude/zugang2-ww-0041` von e4wcma 068e6c2b, PR nach `claude/project-thread-e4wcma`.
