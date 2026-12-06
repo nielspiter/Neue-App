@@ -132,7 +132,7 @@ struct NewTodayView: View {
                                 .frame(width: 44, height: 44)
                                 .background(style.background.color, in: RoundedRectangle(cornerRadius: 10))
                                 .accessibilityHidden(true)
-                            Text(T("nt3.empty"))
+                            Text(T(Z2EmptyStates.todayKey(stage2: isStage2)))
                                 .font(.subheadline)
                                 .foregroundColor(style.secondaryText.color)
                                 .fixedSize(horizontal: false, vertical: true)

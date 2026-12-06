@@ -69,7 +69,7 @@ struct NewProgressView: View {
                         streakCard(days)
                     }
                     // GP-0040 (D211): ruhiger Wochenrückblick, nur Stufe 2, nur am Wochenende, ohne Mitteilung.
-                    if WeekReview.isAvailable(), WeekReview.shows(now: .now) {
+                    if WeekReview.isAvailable(), WeekReview.shows(now: .now) || ScreenshotSupport.showsWeekReviewAnyDay {
                         WeekReviewCard(content: WeekReview.content(
                             meals: meals, weights: weights.map { (date: $0.date, kg: $0.kg) }, plan: planStore.plan,
                             state: gate, incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()), now: .now))
@@ -509,7 +509,7 @@ struct NewProgressView: View {
                 .foregroundColor(style.kcalAccent.color)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: style.spacing.xs) {
-                Text(T("s2.days.title", days, DaysWithEntries.windowDays))
+                Text(Z2EmptyStates.showsDaysEmptyHint(days: days) ? T("s2.days.empty") : T("s2.days.title", days, DaysWithEntries.windowDays))
                     .font(.headline)
                     .foregroundColor(style.primaryText.color)
                 Text(T("s2.days.note"))
