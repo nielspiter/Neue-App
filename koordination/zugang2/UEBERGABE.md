@@ -39,3 +39,10 @@ Stand 6.12.2026, 14:55 UTC. Geschrieben vom alten Chat „Apps · Alle · Zugang
 - Erkenntnis 2026-12-06 16:44 UTC: Commitet ein X-Prüfer auf einen Helfer-Zweig, ist der Worktree des Helfers danach veraltet (hier scratchpad/gp-0114). Aus solchen Worktrees nichts mehr commiten; für Nacharbeit frischen Worktree vom Remote-Zweig anlegen.
 - Erkenntnis 2026-12-06 18:50 UTC: Ein Wiederwert-Lauf hing über 2 Stunden auf dem Mac ohne Log; Abbrechen und unverändert neu starten half. Hängt ein Lauf länger als 45 Min, abbrechen und einmal neu starten.
 - Erkenntnis 2026-12-06 20:42 UTC: Helfer schreiben bei Fragebogen-/Profil-Texten immer wieder „nur auf diesem iPhone“ oder „nur in deiner eigenen Sicherung“. Die X-Prüfung findet es jedes Mal. Im Helfer-Auftrag künftig ausdrücklich verlangen: iCloud-/Computer-Sicherung nennen.
+
+### Stand Teil 2, 06.12.2026 20:57 UTC (für den Nachfolger)
+- Laufende Helfer: WW-0051 (Dunkelmodus), WW-0052 (Schutztest .new), WW-0053 (Bezahlseite-Texte), WW-0054 (Ladenhüter), WW-0055 (Bewegung). Basis e4wcma f86cabd9.
+- Geliefert heute (Teil 2), warten auf Zusammenführen: GainPlate PR 222 (Abnehmen – ZURÜCKGEHALTEN bis Ja von Niels, Messlatte Nr. 42), 229, 231, 233, 234, 239, 240, 241, 242, 243, 244, 245, 246; Basis-Fixes 232 (gemergt) und 237 (zuerst mergen). Wiederwert: alle bis WW-0050 gemergt bzw. grün.
+- Offen nehmbar: GP-0138, GP-0141–0145 (neu), GP-0112 (Fotoliste, nach 0129), GP-0095 (Aufräumen – erst nach dem Zusammenführen).
+- Offen für Niels: Support-Adresse für GainPlate; Ja zur Rechtsprüfung „Abnehmen“; stündliche Runde (create_trigger vom System abgelehnt).
+- Werkzeuge: `/tmp/claude-0/s/639542758142/scratchpad/bin` (gp_auftrag.txt/ww_auftrag.txt enthalten jetzt iCloud-Sicherungs-Regel und 45-Min-Regel).
