@@ -7,7 +7,7 @@
 | Eingaben | Ergebnisse ZK-1 bis ZK-5; `Apps/Zutatenklar/SOLL.md` (PR 24); Plan `docs/branche/zugang2/Zutatenklar-bauplan.md` (PR ZK-0003). |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | ZK-1, ZK-2, ZK-3, ZK-4, ZK-5; PR 24 zusammengeführt. |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2 (Sonnet-Helfer, Prüfung Opus) |
 | Ergebnis | |
 
 Vorgeschlagen von Zugang 2 am 6.12.2026. Passt für beide Leitbilder.
