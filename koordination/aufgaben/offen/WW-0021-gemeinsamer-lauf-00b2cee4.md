@@ -3,7 +3,7 @@
 | Feld | Inhalt |
 | --- | --- |
 | Ziel | Nachweis, dass e4wcma auf genau 00b2cee4 baut und alle Tests besteht, mit WW-0014 bis WW-0019 und hebc7k zusammen (bisher nur einzeln geprüft); TestFlight läuft schon auf diesem Stand. |
-| Abnahmekriterien | Wegwerf-Zweig `claude/zugang2-ww-0020` genau auf 00b2cee4, dort nur Wiederwert in `aktive_apps.txt` eintragen; CI-Lauf (Bauen + Tests) vollständig. Ergebnis im Paket: Lauf-Link, Anzahl Tests bestanden/gesamt. **Fehler nicht selbst beheben**, nur melden (Datei, Zeile, Meldung). Wegwerf-Zweig danach nicht zusammenführen. |
+| Abnahmekriterien | Wegwerf-Zweig `claude/zugang2-ww-0021` genau auf 00b2cee4, dort nur Wiederwert in `aktive_apps.txt` eintragen; CI-Lauf (Bauen + Tests) vollständig. Ergebnis im Paket: Lauf-Link, Anzahl Tests bestanden/gesamt. **Fehler nicht selbst beheben**, nur melden (Datei, Zeile, Meldung). Wegwerf-Zweig danach nicht zusammenführen. |
 | Eingaben | `claude/project-thread-e4wcma` @ 00b2cee4; Vorbild WW-0010 (fertig/). |
 | Klasse und Modell | R (Haiku) |
 | Abhängigkeiten | keine (sofort nehmbar) – **VORRANG: als Nächstes nehmen vor allen anderen Paketen** |
