@@ -198,6 +198,8 @@ struct PortionSheet: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(BookingDraft.self) private var booking: BookingDraft?
+    /// GP-0098 (D268): Schutzstand für die Ringe (Richtwerte nur ohne Schutzfall); fehlt der Speicher, gilt der Stand ohne Plan.
+    @Environment(PlanStore.self) private var planStore: PlanStore?
     @Environment(\.modelContext) private var context
     /// Angezeigtes Produkt; nach „Werte berichtigen“ mit den eigenen Werten.
     @State private var product: FoodProduct
@@ -243,10 +245,17 @@ struct PortionSheet: View {
                 // Mengen-Blatt eigener Lebensmittel (D34, D56); Ballaststoffe, Zucker, Salz stehen weiter unten.
                 if NewSurface.isOn {
                     Section {
-                        NewMealSummaryHeader(kcal: amount.kcal, protein: amount.protein, carbs: amount.carbs,
-                                             fat: amount.fat, isEstimate: false,
-                                             kcalDelta: amount.kcal - product.amount(grams: initialGrams).kcal)
-                            .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                        let head = NewMealSummaryHeader(kcal: amount.kcal, protein: amount.protein, carbs: amount.carbs,
+                                                        fat: amount.fat, isEstimate: false,
+                                                        kcalDelta: amount.kcal - product.amount(grams: initialGrams).kcal)
+                        if stage2Amounts {
+                            // GP-0098 (D268, Stufe 2): zweite wischbare Karte Ballaststoffe/Zucker/Natrium.
+                            Z2FoodDetailHeader(head: head, micros: product.micros(amount: grams ?? 0), grams: grams,
+                                               showsTargets: ProtectionGate.showsNumbers(.nutrients, GateState.current(plan: planStore?.plan)))
+                                .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                        } else {
+                            head.listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                        }
                     }
                 }
                 Section {
