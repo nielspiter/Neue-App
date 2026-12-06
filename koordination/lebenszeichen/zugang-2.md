@@ -77,3 +77,4 @@ Läuft. WW-0031 nachgebessert eingetragen (PR 184, 260 grün). In Arbeit: WW-003
 
 ## 2026-12-06 14:55 UTC
 GP-0090 bis GP-0094 und WW-0031/0032 geliefert. Keine Helfer mehr offen. Chat-Wechsel nach Regel: Nachfolger „Apps · Alle · Teil 2“.
+2026-12-06 14:57 UTC | Teil 2 gestartet; genommen WW-0033..0036, GP-0096; WW-0038 blockiert | nicht ablesbar
