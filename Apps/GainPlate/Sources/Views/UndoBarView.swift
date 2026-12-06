@@ -65,7 +65,7 @@ struct UndoBarView: View {
                         Text(title)
                             .font(.subheadline)
                             .foregroundColor(style.secondaryText.color)
-                            .frame(minHeight: 44)
+                            .frame(minWidth: 44, minHeight: 44)
                     }
                     .buttonStyle(.plain)
                 }

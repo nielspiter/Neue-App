@@ -51,7 +51,7 @@ struct Z2TodayOneCardLayout<First: View, Micro: View, Water: View>: View {
             }
             .buttonStyle(.plain)
             .foregroundColor(style.primaryText.color)
-            .accessibilityValue(T(open ? "s2.today.less" : "s2.today.more"))
+            // DA-0027: der Knopf heißt schon „Mehr Nährwerte“ bzw. „Weniger zeigen“; ein gleichlautender Wert würde doppelt vorgelesen.
             if parts.contains(.micro) { micro() }
             if parts.contains(.water) { water() }
         }
