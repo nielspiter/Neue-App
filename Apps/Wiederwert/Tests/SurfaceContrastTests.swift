@@ -1,4 +1,6 @@
 import XCTest
+import SwiftUI
+import UIKit
 @testable import Wiederwert
 
 /// Paket WW-0002: Gestaltungswerte der nahen Fassung. Alle Textfarben hell und dunkel mindestens 4,5:1 (WCAG AA).
@@ -55,5 +57,62 @@ final class SurfaceContrastTests: XCTestCase {
         XCTAssertEqual(style.spacing.scale, style.spacing.scale.sorted())
         XCTAssertEqual(Set(style.spacing.scale).count, 5)
         XCTAssertEqual(SurfaceStyle.stage2, SurfaceStyle.stage1)
+    }
+
+    // MARK: WW-0051 Dunkelmodus: echte Auflösung über UITraitCollection
+
+    private func resolved(_ color: Color, dark: Bool) -> UInt32 {
+        let traits = UITraitCollection(userInterfaceStyle: dark ? .dark : .light)
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        UIColor(color).resolvedColor(with: traits).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        func byte(_ value: CGFloat) -> UInt32 { UInt32((value * 255).rounded()) }
+        return byte(red) << 16 | byte(green) << 8 | byte(blue)
+    }
+
+    private func darkValue(_ color: SurfaceColor) -> UInt32 { resolved(color.color, dark: true) }
+
+    /// Die aufgelöste Dunkel-Fassung ist genau der hinterlegte Dunkel-Wert (und die helle der helle).
+    func testResolvedColorsMatchHex() {
+        let style = SurfaceStyle.current
+        for pair in style.textPairs {
+            XCTAssertEqual(resolved(pair.text.color, dark: true), pair.text.dark, "\(pair.name) Schrift dunkel")
+            XCTAssertEqual(resolved(pair.on.color, dark: true), pair.on.dark, "\(pair.name) Fläche dunkel")
+            XCTAssertEqual(resolved(pair.text.color, dark: false), pair.text.light, "\(pair.name) Schrift hell")
+        }
+    }
+
+    /// Schrift im Dunkelmodus (aufgelöst): mindestens 4,5:1.
+    func testDarkTextPairsResolvedReachAA() {
+        for pair in SurfaceStyle.current.textPairs {
+            XCTAssertGreaterThanOrEqual(ratio(darkValue(pair.text), darkValue(pair.on)), 4.5, "\(pair.name) dunkel aufgelöst")
+        }
+    }
+
+    /// Bedienelemente und große Schrift (Knopffüllung, Auswahl, Fortschritt) im Dunkelmodus: mindestens 3:1 gegen Grund und Karte.
+    func testDarkControlsReach3to1() {
+        let style = SurfaceStyle.current
+        for (name, fill) in [("accent", style.accent), ("primaryButtonFill", style.primaryButtonFill),
+                             ("secondaryButtonText", style.secondaryButtonText)] {
+            for (surfaceName, surface) in [("background", style.background), ("card", style.card)] {
+                XCTAssertGreaterThanOrEqual(ratio(darkValue(fill), darkValue(surface)), 3, "\(name)/\(surfaceName) dunkel")
+            }
+        }
+        XCTAssertGreaterThanOrEqual(ratio(darkValue(style.accent), darkValue(style.cardBorder)), 3, "accent/cardBorder dunkel")
+        XCTAssertGreaterThanOrEqual(ratio(darkValue(style.accent), darkValue(style.accentTint)), 3, "accent/accentTint dunkel")
+    }
+
+    /// Ränder (Karte, Nebenknopf, Trennlinie) heben sich im Dunkelmodus von Karte und Grund sichtbar ab (mindestens 1,3:1).
+    func testDarkBordersAreVisible() {
+        let style = SurfaceStyle.current
+        let border = darkValue(style.cardBorder)
+        XCTAssertGreaterThanOrEqual(ratio(border, darkValue(style.card)), 1.3, "Rand/Karte")
+        XCTAssertGreaterThanOrEqual(ratio(border, darkValue(style.background)), 1.3, "Rand/Grund")
+        XCTAssertGreaterThan(darkValue(style.card), darkValue(style.background), "Karte heller als Grund")
+    }
+
+    /// Profil: Erklärzeile der neuen Oberfläche steht auf der Karte (`listRowBackground`) und erreicht dunkel 4,5:1.
+    func testProfileNoteColorOnCardDark() {
+        let note = resolved(ProfileSurface.noteColor(on: true), dark: true)
+        XCTAssertGreaterThanOrEqual(ratio(note, darkValue(SurfaceStyle.current.card)), 4.5)
     }
 }
