@@ -44,4 +44,3 @@ CI-Fehler, Steuerung); alles andere an Zugang 2.
 - 2026-12-05T21:47Z: Wächter (GitHub-Zeitplan) hat noch keinen einzigen planmäßigen Lauf, auch 1 Std. nach Neuanmeldung (hebc7k 6847b757); nur Handstarts liefen. Netz bis dahin: eigene Wecker der Stränge plus stündliche Koordinations-Runde. Nächste Prüfung in der Runde 23:13 UTC.
 - 2026-12-05T21:14Z: Zugang 2 ohne Lebenszeichen seit 16:08 UTC (über 5 Std.). Ursache bekannt: wartet auf den einmaligen Einfüge-Text von Niels (an ihn 20:20 UTC). Keine weitere Meldung an ihn. ERLEDIGT 23:14Z: Zugang 2 läuft wieder.
 
-HALT aufgehoben 6.12. 06:36 UTC (Fotolauf fertig, 2515d3c1). Bereit zum Zusammenführen nach rszyxa: PR 91, 76, 86, 26, 80 (CI grün; 26/80 mit X-Befund umgesetzt). Zusammenführen aus der Sitzung von Zugang 1 derzeit von der Sicherheitsprüfung gesperrt; Koordinator informiert.

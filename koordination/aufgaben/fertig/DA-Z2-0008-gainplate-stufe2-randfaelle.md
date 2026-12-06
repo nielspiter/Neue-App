@@ -11,3 +11,5 @@
 | Ergebnis | |
 
 Angelegt von Zugang 2 am 6.12.2026 05:58 UTC, weil in `offen/` nichts nehmbar war (GP-0018 wartet auf den Leser-Schlüssel). Eigener Zweig `claude/zugang2-da-z2-0008`, PR nach `claude/project-thread-rszyxa`. Zusammenführen macht Zugang 1.
+
+Zusammengeführt nach rszyxa (34560db4) durch den GainPlate-Strang, 6.12. 06:38 UTC.
