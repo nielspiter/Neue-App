@@ -34,3 +34,4 @@ Zeit UTC | Paket | Restkontingent
 2026-12-06 01:35 UTC | GainPlate D179/D180/D183 begonnen | nicht ablesbar
 2026-12-06 01:57 UTC | GainPlate D179/D180/D183 geliefert (PR 38, 39, CI grün) | nicht ablesbar
 2026-12-06 02:00 UTC | ZK-0008, HG-0003 in Sammelzweigen | nicht ablesbar
+2026-12-06 02:03 UTC | HG-0004, HG-0006, HG-0007 im Sammelzweig habgut-nah | nicht ablesbar

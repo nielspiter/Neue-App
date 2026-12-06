@@ -7,8 +7,8 @@
 | Eingaben | `Apps/Habgut/Sources/Views/RoomsView.swift`, `Apps/Habgut/Sources/Search.swift`, Sprachdateien unter `Apps/Habgut/Resources/` (hebc7k) |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | HG-1 |
-| Bearbeiter und Prüfer | Zugang 2, seit 6.12.2026 02:15 UTC |
-| Ergebnis | |
+| Bearbeiter und Prüfer | geliefert, wartet auf Prüfung und Zusammenführen durch Zugang 1. Zugang 2, seit 6.12.2026 02:15 UTC |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/43 im Sammelzweig claude/zugang2-habgut-nah (048c6f1a, Textkonflikt mit HG-0007 von Zugang 2 gelöst). Mit Schalter: Serienaufnahme sichtbar unter dem Raumfoto-Knopf, Suchfeld nur über die Einträge des Raums (`ItemSearch.results(in:query:)`), „erfasst am …“ in `ItemRow` (auch in ClaimView und Gesamtsuche, nur mit Schalter). Test `testRoomSearchFindsOnlyItemsOfThisRoom`. **Nicht kompiliert** (Habgut in der CI pausiert). |
 
 Quelle: Bauplan `docs/branche/zugang2/Habgut-bauplan.md` auf Zweig `claude/zugang2-hg-0002` (Abschnitt 1, Paket HG-2; Tabelle Zeilen H5 und H7). Habgut-Bau startet etwa am 24.12.2026; vorher nicht nehmen. Kern (`Packages/PhotoCore`) unverändert. Kennung vergibt Zugang 1.
 
