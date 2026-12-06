@@ -367,5 +367,15 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 - [x] D255 Bestätigungen Stufe 2: leichte Haptik bei Speichern/Rückgängig/Löschen, nur wenn System-Haptik an; zentral in einer Hilfsfunktion, Test der Zuordnung | Z2
 - [x] D256 Bewegung Stufe 2: Ringe und Balken füllen weich; bei „Bewegung reduzieren“ ohne Animation; Test, dass alle Stufe-2-Animationen über eine Stelle laufen | Z2
 - [x] D257 Suche Stufe 2: „Zuletzt“ und „Gespeichert“ als Chips über der Liste (vorhandene Daten), leerer Zustand aus D248 wiederverwenden, Test | Z2
-- [ ] D258 Ziele bearbeiten Stufe 2: Ziel-Zahlen im Profil als Karten mit Einheit und Hinweis „ca.“, Speichern unten, Rückgängig; Abnehmen/Definieren bleiben aus | Z2
+- [x] D258 Ziele bearbeiten Stufe 2: Ziel-Zahlen im Profil als Karten mit Einheit und Hinweis „ca.“, Speichern unten, Rückgängig; Abnehmen/Definieren bleiben aus | Z2
 - [x] D259 Funktions-Gleichstand als Test (zu D194): Liste aller Stufe-1-Aktionen (Eintragen, Ändern, Löschen, Suchen, Strichcode, Foto, Gewicht, Ziele, Export, Hilfe) und je Aktion der Weg in Stufe 2; Test schlägt fehl, wenn ein Weg fehlt | Z2
+
+### Nachschub Z2 (6.12. 13:55 UTC, Stufe 2, ohne Niels' Ja)
+- [ ] D260 Schutzfall-Sammeltest Stufe 2: im Schutzfall auf allen neuen Seiten (Heute, Wochenstreifen, Tempo, BMI, Ziele, Fortschritt, Wasser) keine Ziel-Ringe, keine Prognose, keine Wertung; ein Test über alle Seiten-Modelle | Z2
+- [ ] D261 Texte-Prüftest zu D240: jeder Stufe-2-Schlüssel (ns.*, z2.*) in DE und EN vorhanden, nicht leer, höchstens 90 Zeichen je Zeile, kein „garantiert“/„guaranteed“ | Z2
+- [ ] D262 Profil-Übersicht Stufe 2: Kopf mit kurzer Ziel-Zusammenfassung (ca.-Werte), Abschnitte als Karten, Abstände aus `style`; nur über `SurfaceStyle.isStage2`, Test | Z2
+- [ ] D263 Hilfe Stufe 2: kurze Artikel zu neuen Funktionen (Wochenstreifen, Ursprungswert, Tempo, BMI, Fotos-Datenschutz) aus vorhandener Hilfe-Struktur, DE/EN, ehrlich ohne Versprechen | Z2
+- [ ] D264 Daten-Export Stufe 2: Export-Seite als Karte mit Liste, was genau in der Datei steht, und Hinweis, dass sie auf dem Gerät erstellt wird (ohne Pauschalsatz, MESSLATTE A17), DE/EN | Z2
+- [ ] D265 Aufräumen ohne Verhaltensänderung: Z2*-Hilfsdateien, die dasselbe berechnen (z. B. Tages-Summen, Wochentage), auf eine Stelle zusammenführen; alle Tests bleiben grün | Z2
+- [ ] D266 Eintrag kopieren Stufe 2: „Auf anderen Tag kopieren“ und „Gestern wiederholen“ (falls in Stufe 1 vorhanden) in Stufe 2 sichtbar machen, Rückgängig über die eine Leiste, Funktions-Gleichstand-Test D259 ergänzen | Z2
+- [ ] D267 Fotoliste für D214 ergänzen: alle seit D244 neuen Stufe-2-Seiten (Mengen-Blatt Suche, Ursprungswert, Gewicht, Wochenstreifen, Strichcode-Karte, Ziele-Karten, leere Zustände) als s1/s2-Paare hell/dunkel, privat | Z2
