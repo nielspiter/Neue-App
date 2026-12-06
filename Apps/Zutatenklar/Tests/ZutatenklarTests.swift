@@ -94,6 +94,10 @@ final class ZutatenklarTests: XCTestCase {
         XCTAssertEqual(lexicon.entry(forText: "Mono- und Diglyceride von Speisefettsäuren")?.id, "e471")
         XCTAssertEqual(lexicon.entry(forText: "Mono - und Diglyceride von Speisefettsäuren")?.id, "e471")
         XCTAssertEqual(Lexicon.fold("Mono - und Diglyceride"), "mono- und diglyceride")
+        // Ester von Mono- und Diglyceriden bleiben E472a–c, auch mit Leerzeichen am Bindestrich.
+        XCTAssertEqual(lexicon.entry(forText: "Essigsäureester von Mono- und Diglyceriden")?.id, "e472a")
+        XCTAssertEqual(lexicon.entry(forText: "Milchsäureester von Mono - und Diglyceriden")?.id, "e472b")
+        XCTAssertEqual(lexicon.entry(forText: "Citronensäureester von Mono - und Diglyceriden von Speisefettsäuren")?.id, "e472c")
     }
 
     func testE492IsInTheTable() {

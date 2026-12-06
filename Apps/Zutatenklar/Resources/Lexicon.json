@@ -130,7 +130,8 @@
    "id": "e472a",
    "e": "E472a",
    "keys": [
-    "essigsäureester"
+    "essigsäureester",
+    "essigsäureester von mono- und diglycerid"
    ],
    "de": "Essigsäureester von Mono- und Diglyceriden",
    "en": "Acetic acid esters of mono- and diglycerides",
@@ -152,7 +153,8 @@
    "id": "e472b",
    "e": "E472b",
    "keys": [
-    "milchsäureester"
+    "milchsäureester",
+    "milchsäureester von mono- und diglycerid"
    ],
    "de": "Milchsäureester von Mono- und Diglyceriden",
    "en": "Lactic acid esters of mono- and diglycerides",
@@ -175,7 +177,9 @@
    "e": "E472c",
    "keys": [
     "citronensäureester",
-    "zitronensäureester"
+    "zitronensäureester",
+    "citronensäureester von mono- und diglycerid",
+    "zitronensäureester von mono- und diglycerid"
    ],
    "de": "Citronensäureester von Mono- und Diglyceriden",
    "en": "Citric acid esters of mono- and diglycerides",
