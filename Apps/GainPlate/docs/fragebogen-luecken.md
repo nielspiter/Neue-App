@@ -26,13 +26,13 @@ Liste: `NewQuestionnaire.swift:89-187`). Die Seitentypen sind fest im Kern:
 | `number` (Zahl mit Einheit, Startwert aus früheren Antworten) | `OnboardingModel.swift:50`; `OnboardingFlow.swift:303-315` |
 | `birthYear` | `OnboardingModel.swift:52`; `OnboardingFlow.swift:316-330` |
 | Sichtbarkeit nach Antworten (`isVisible`), „Überspringen“ (`isSkippable`) | `OnboardingModel.swift:60, 62`; Überspringen `OnboardingFlow.swift:147-152` |
-| Antworten sind nur Text je Schlüssel, lokal | `OnboardingModel.swift:100-116` (`OnboardingAnswers.values`), `OnboardingStore` ab Zeile 119 |
+| Antworten sind nur Text je Schlüssel, lokal | `OnboardingModel.swift:88-104` (`OnboardingAnswers.values`), `OnboardingStore` ab Zeile 106 |
 
 Es gibt **kein** Textfeld (`grep TextField` in `OnboardingFlow.swift`: 0 Treffer) und keine frei gebaute Seite im
 Fragebogen. Die Titel sind feste Zeichenketten (`let title: String`, `OnboardingModel.swift:55`), sie reagieren nicht auf Antworten.
 
-Ablauf danach: Fragebogen, dann `plan:`-Block, dann App (`CoreServices.swift:159-175`). Der `plan:`-Block ist ein
-**freier ViewBuilder der App** (`CoreServices.swift:133-139`, `plan: (OnboardingAnswers, continue) -> Plan`). GainPlate
+Ablauf danach: Fragebogen, dann `plan:`-Block, dann App (`CoreServices.swift:161-181`). Der `plan:`-Block ist ein
+**freier ViewBuilder der App** (`CoreServices.swift:130`, `plan: (OnboardingAnswers, continue) -> Plan`). GainPlate
 schiebt dort schon eigene Seiten vor den Plan: `GainPlateApp.swift:33-42` mit `P8StartSteps`
 (`Views/BasicsLessonsView.swift:12-46`: Grundlagen-Seiten, dann Apple-Health-Angebot, dann `PlanRevealView`).
 Das ist der Weg für alles, was der Fragebogen-Typ nicht kann. Er liegt in der App, nicht im Kern. Die Antworten sind dort
