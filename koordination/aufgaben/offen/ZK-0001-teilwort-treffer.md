@@ -6,7 +6,7 @@
 | Abnahmekriterien | Tests mit den Fällen 8076809513692 (Barilla Napoletana) und 87157277 (Heinz Ketchup) aus `qa/testfotos/zutatenklar-zutaten.json` (PR 17) grün; bestehende Lexikon-Tests grün. |
 | Eingaben | `Apps/Zutatenklar/Sources/Lexicon.swift`, `Rules.swift`, `Lexicon.json` (hebc7k); Fund aus A-2026-12-05-15. |
 | Klasse und Modell | S (Sonnet) |
-| Abhängigkeiten | A-2026-12-05-15 (PR 17) zusammengeführt; nicht vor 9.12. (Zutatenklar pausiert) |
+| Abhängigkeiten | A-2026-12-05-15 (PR 17) zusammengeführt (Zutatenklar vorgezogen 6.12.; PR auf Sammelzweig `claude/zugang2-zutatenklar-nah`) |
 | Bearbeiter und Prüfer | |
 | Ergebnis | |
 
