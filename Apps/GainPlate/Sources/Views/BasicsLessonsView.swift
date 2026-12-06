@@ -35,7 +35,7 @@ struct P8StartSteps<Content: View>: View {
             case .health:
                 HealthStartOfferView(onDone: {
                     withAnimation(.easeInOut) { healthAsked = true }
-                })
+                }, autoConnect: NewQuestionnaire.connectsHealthRightAway(OnboardingStore.load()))
                 .transition(.opacity)
             case .plan:
                 content()
@@ -179,6 +179,8 @@ struct HealthStartOfferView: View {
     @AppStorage(HealthSettings.readWeight) private var readWeight = false
     @AppStorage(HealthOfferCard.dismissedKey) private var offerDismissed = false
     let onDone: () -> Void
+    /// GP-0114: Im Fragebogen schon „Verbinden“ gewählt: Apples Abfrage startet hier ohne zweites Tippen.
+    var autoConnect: Bool = false
     @State private var working = false
     @State private var imported: Int? = nil
 
@@ -236,6 +238,9 @@ struct HealthStartOfferView: View {
             .background(.bar)
         }
         .screenBackground()
+        .task {
+            if autoConnect, imported == nil, !working { await connect() }
+        }
     }
 
     private func point(_ text: String, _ symbol: String) -> some View {
