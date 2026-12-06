@@ -381,21 +381,31 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 - [x] D267 Fotoliste für D214 ergänzen: alle seit D244 neuen Stufe-2-Seiten (Mengen-Blatt Suche, Ursprungswert, Gewicht, Wochenstreifen, Strichcode-Karte, Ziele-Karten, leere Zustände) als s1/s2-Paare hell/dunkel, privat | Z2
 
 ### Nachschub Z2 (6.12. 14:49 UTC, Stufe 2, ohne Niels' Ja; Grundlage abgleich-calai-6-12b, fehlende/„anders“-Bildschirme)
-- [ ] D268 Inventar Nr. 61 Lebensmittel-Detail aus der Suche (Stufe 2): Kopf wie Foto-Ergebnis, zweite wischbare Karte Ballaststoffe/Zucker/Natrium (Z2MicroRings wiederverwenden), im Schutzfall ohne Richtwerte; nur über `SurfaceStyle.isStage2`, Test | Z2
+- [x] D268 Inventar Nr. 61 Lebensmittel-Detail aus der Suche (Stufe 2): Kopf wie Foto-Ergebnis, zweite wischbare Karte Ballaststoffe/Zucker/Natrium (Z2MicroRings wiederverwenden), im Schutzfall ohne Richtwerte; nur über `SurfaceStyle.isStage2`, Test | Z2
 - [x] D269 Inventar Nr. 2 Sprache (Stufe 2): Profil-Zeile „Sprache“ zeigt die aktuelle App-Sprache und öffnet die App-Einstellungen von iOS (`openSettingsURLString`), kein Eingriff in den Kern, DE/EN, Test der Zeile | Z2
 - [x] D270 Inventar Nr. 104 Funktion vorschlagen (Stufe 2): Profil → Hilfe → „Wunsch schicken“ öffnet einen Mail-Entwurf an die schon in der App hinterlegte Support-Adresse (keine fremde Seite, keine Daten angehängt außer App-Version); ohne Adresse ausgeblendet; DE/EN, Test | Z2
 - [x] D271 Plus-Blatt Stufe 2: eigene Kachelform für Foto, Strichcode, Suche, Gespeichert plus Zeile „Zuletzt“; jeder Weg aus Stufe 1 bleibt erreichbar, Funktions-Gleichstand-Test D259 ergänzen | Z2
 - [x] D272 Foto-Analyse läuft (Stufe 2): ruhige Schrittanzeige (Erkennen, Mengen, Nährwerte) ohne erfundene Prozentzahl, Abbrechen-Knopf, bei „Bewegung reduzieren“ ohne Animation (D256-Stelle), DE/EN, Test | Z2
 - [x] D273 Fehlerzustände Stufe 2: kein Netz, Foto unklar, Tagesgrenze erreicht – je Karte mit einem ehrlichen Satz und einem nächsten Schritt (nochmal, suchen, von Hand), keine Wertung, DE/EN, Test je Fall | Z2
 - [x] D274 Dunkler Modus Feinschliff Stufe 2: Kartenrand und Trennlinien im Dunkeln sichtbar, aber ruhig; Prüftest, dass jede Farbe aus `SurfaceStyle.stage2` eine eigene Dunkel-Fassung hat; Fotoliste ergänzen (privat) | Z2
-- [ ] D275 Eintrag-Detail Stufe 2: „Als Mahlzeit speichern“ und „Zu Gespeichert“ (falls in Stufe 1 vorhanden) gleich sichtbar wie Ändern/Löschen, Rückgängig über die eine Leiste, D259 ergänzen | Z2
+- [x] D275 Eintrag-Detail Stufe 2: „Als Mahlzeit speichern“ und „Zu Gespeichert“ (falls in Stufe 1 vorhanden) gleich sichtbar wie Ändern/Löschen, Rückgängig über die eine Leiste, D259 ergänzen | Z2
 
 ### Nachschub Z2 (6.12. 15:49 UTC, Stufe 2, ohne Niels' Ja)
 - [ ] D276 Einheitlichkeitstest Stufe 2: alle Z2*/New*-Seiten nutzen nur Farben, Abstände, Radien und Schriften aus `SurfaceStyle.stage2` (keine festen Werte im Code); Test sucht feste Werte, Ausreißer angleichen | Z2
-- [ ] D277 Verlauf/Kalender Stufe 2: Monatsansicht mit einem ruhigen Punkt je Tag mit Eintrag (vorhandene Daten), antippbar zum Tag, ohne Serie und ohne Wertung; im Schutzfall ohne Ziel-Bezug; DE/EN, Test | Z2
+- [x] D277 Verlauf/Kalender Stufe 2: Monatsansicht mit einem ruhigen Punkt je Tag mit Eintrag (vorhandene Daten), antippbar zum Tag, ohne Serie und ohne Wertung; im Schutzfall ohne Ziel-Bezug; DE/EN, Test | Z2
 - [ ] D278 Gespeichert Stufe 2: gespeicherte Mahlzeiten und eigene Lebensmittel als Karten mit kcal/Makros, Bearbeiten und Löschen, Rückgängig über die eine Leiste; D259 ergänzen | Z2
 - [ ] D279 Schnell-Eintrag von Hand Stufe 2 (falls in Stufe 1 vorhanden): Karte mit großem kcal-Feld, Makros optional aufklappbar, Mahlzeit-Wahl als Chips, Speichern unten; Test | Z2
 - [ ] D280 Erinnerungen Stufe 2 (falls in Stufe 1 vorhanden): vorhandene Erinnerungen als Karten mit Uhrzeit und Schalter, ruhige Texte ohne Druck, DE/EN, Test | Z2
-- [ ] D281 Einheiten Stufe 2: Profil-Karte für vorhandene Einheiten-Wahl (z. B. kg/lb), Werte auf allen Stufe-2-Seiten folgen der Wahl; Test über Heute, Gewicht, Fortschritt, Export-Karte | Z2
+- [x] D281 Einheiten Stufe 2: Profil-Karte für vorhandene Einheiten-Wahl (z. B. kg/lb), Werte auf allen Stufe-2-Seiten folgen der Wahl; Test über Heute, Gewicht, Fortschritt, Export-Karte | Z2
 - [ ] D282 Funktions-Gleichstand D259 und Fotoliste D214 um alle Wege aus D268–D281 ergänzen (s1/s2-Paare hell/dunkel, privat) | Z2
 - [ ] D283 Übergänge Stufe 2: Blätter und Karten öffnen mit einer gemeinsamen, kurzen Bewegung (D256-Stelle), bei „Bewegung reduzieren“ ohne; Test, dass keine Stufe-2-Seite eigene Animationswerte hat | Z2
+
+### Nachschub Z2 (6.12. 16:50 UTC, Stufe 2, ohne Niels' Ja)
+- [ ] D284 Einstieg Rest (zu GP-0114): Inventar Nr. 3, 8, 12, 15, 18 prüfen; was ohne Kern-Änderung in der App geht, nach dem Muster von GP-0114 umsetzen (nur neue Oberfläche, Antworten nur auf dem iPhone, Schutzfall beachten); Rest mit Grund in AUFGABEN.md | Z2
+- [ ] D285 Gewichtsverlauf Stufe 2: Diagramm mit geglättetem Trend, Zeitraum-Chips Woche/Monat/Jahr/Alles, im Schutzfall ohne Ziel-Linie und ohne Prognose; Werte folgen D281-Einheit; Test | Z2
+- [ ] D286 Suche Treffer Stufe 2: Zeile mit Portion und kcal, Antippen öffnet das D268-Detail, Plus-Knopf fügt direkt hinzu mit Rückgängig über die eine Leiste; D259 ergänzen | Z2
+- [ ] D287 Mahlzeiten auf Heute Stufe 2 (falls in Stufe 1 vorhanden): Frühstück/Mittag/Abend/Snack als ruhige Kopfzeilen mit Summe, leere Mahlzeit mit kleinem Plus; Test | Z2
+- [ ] D288 Leistungstest Stufe 2: Heute, Verlauf (D277) und Fortschritt mit 1 Jahr Einträgen; Berechnung der Seiten-Modelle unter großzügiger Summen-Grenze (Lehre 6.12.: nie knapp messen) | Z2
+- [ ] D289 Englische Texte Stufe 2 gegenlesen: alle z2.*/ns.*-Schlüssel EN natürlich, kurz, gleicher Inhalt wie DE; keine Pauschal-Datenschutzsätze (A17); Änderungsliste im PR | Z2
+- [ ] D290 Speichern schlägt fehl (Stufe 2): ehrliche Karte „Konnte nicht gespeichert werden“ mit „Nochmal“, Eingaben bleiben erhalten; zentral in einer Hilfsfunktion; DE/EN, Test | Z2
+- [ ] D291 Fotoliste D214 um D276–D290 und GP-0114 ergänzen (s1/s2-Paare hell/dunkel, privat), damit das zweite Blindurteil alles sieht | Z2
