@@ -357,7 +357,7 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 - [ ] D247 Inventar Nr. 45 Fortschritt: „Tage mit Einträgen“ in Stufe 2 als neutrale Zahl zeigen (ohne Serie, ohne Druck, im Schutzfall aus), Test | Z2
 - [x] D248 Leere Zustände Stufe 2: Heute ohne Eintrag, Suche ohne Treffer, Fortschritt ohne Gewicht, Verlauf leer – je ein ruhiger Satz plus ein Knopf, DE/EN | Z2
 - [x] D249 Kontrast-Test Stufe 2: alle Text-/Hintergrund-Paare aus `SurfaceStyle.stage2` hell und dunkel ≥ 4,5:1 (große Zahlen ≥ 3:1), Ausreißer nur in Apps/GainPlate angleichen | Z2
-- [ ] D250 Größte Schrift Stufe 2: Heute, Eintragen-Blatt, Fortschritt, Profil, BMI, Wasser ohne abgeschnittene Zahlen; Fotoliste „privat-s2-xxl-*“ und Anpassungen | Z2
+- [x] D250 Größte Schrift Stufe 2: Heute, Eintragen-Blatt, Fortschritt, Profil, BMI, Wasser ohne abgeschnittene Zahlen; Fotoliste „privat-s2-xxl-*“ und Anpassungen | Z2
 - [x] D251 VoiceOver Stufe 2: Beschriftungen für Ringe, Tempo-Schieber, BMI-Farbleiste, Wasser-Knöpfe, Makro-Kacheln (DE/EN, Zahlen mit „ca.“-Regel) | Z2
 
 ### Nachschub Z2 (6.12. 12:30 UTC, Stufe 2, ohne Niels' Ja)
