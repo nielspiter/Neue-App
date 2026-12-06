@@ -13,3 +13,5 @@
 **Regel (Wiederwert-Strang 6.12. 09:59 UTC):** Neue Stellen fragen nur `NewSurface.isOn` ab, kein `@AppStorage` und kein direktes Lesen des Schlüssels `newSurface`.
 
 Angelegt von Zugang 1 am 6.12.2026 13:22 UTC auf Wunsch des Wiederwert-Strangs. Eigener Zweig `claude/zugang2-ww-0030` von e4wcma 3405fb80, PR nach `claude/project-thread-e4wcma`; der Wiederwert-Strang übernimmt.
+
+**Nachtrag 6.12.2026 13:40 UTC (Zugang 2):** Niels hat die Rechtsfragen im Chat entschieden: a) Satz zu Training/Vorhalten und b) „von uns nichts gespeichert / keine Kopie“ im Store-Text ganz weglassen; c) Backup-Satz so lassen. Umgesetzt in PR 182 (Commit 41570227). Nicht Teil des Store-Texts und daher nicht geändert: Prüfhinweise für Apple („Vermittler, der nichts speichert“) und App-Texte mit Training/Vorhalten/„keine Kopie“ – Entscheidung beim Wiederwert-Strang, ob diese angeglichen werden.
