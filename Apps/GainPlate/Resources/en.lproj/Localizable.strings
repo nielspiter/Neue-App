@@ -4658,7 +4658,7 @@
 "ns.appearance.d" = "Applies to GainPlate only. “System” follows your iPhone.";
 "gp132.live.title" = "Live Activity";
 "gp132.live.toggle" = "Remaining kcal on the Lock Screen";
-"gp132.live.footer" = "Shows on the Lock Screen and in the Dynamic Island how many kcal are still open today, even while the iPhone is locked. The app sets the values itself, without the internet. iOS ends it after a few hours; it starts again the next time you open the app.";
+"gp132.live.footer" = "Shows on the Lock Screen and in the Dynamic Island how many kcal are still open today, plus kcal eaten, daily target and protein, even while the iPhone is locked. Anyone who sees your Lock Screen sees these numbers too. The app sets the values itself, without the internet. iOS ends it after a few hours; it starts again the next time you open the app.";
 "gp132.live.footer.off" = "Live Activities are turned off for GainPlate in the iPhone settings. You can allow them there.";
 "ns.appearance.system" = "System";
 "ns.appearance.light" = "Light";
