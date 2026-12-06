@@ -290,10 +290,13 @@ struct NewTodayView: View {
 
     // MARK: Wochenleiste
 
+    /// Stufe 2 (D195): Montag zuerst, Kürzel „Mo Di …“, gerundete Zahlen.
+    private var isStage2: Bool { style == SurfaceStyle.stage2 }
+
     /// Sieben Tage der Woche; Punkt = Tag hat Einträge, Ring = heute, gefüllt = gewählter Tag. Zeigt keine Zahlen.
     private var weekStrip: some View {
         HStack(spacing: style.spacing.xs) {
-            ForEach(NewTodayWeek.days(containing: .now), id: \.self) { d in
+            ForEach(NewTodayWeek.stripDays(containing: .now, stage2: isStage2), id: \.self) { d in
                 weekDay(d)
             }
         }
@@ -314,8 +317,10 @@ struct NewTodayView: View {
             selectedDay = today ? nil : d
         } label: {
             VStack(spacing: style.spacing.xs) {
-                Text(d.formatted(.dateTime.weekday(.narrow)))
+                Text(isStage2 ? NewTodayWeek.weekdayLabel(d) : d.formatted(.dateTime.weekday(.narrow)))
                     .font(.caption)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .foregroundColor(style.secondaryText.color)
                 ZStack {
                     Circle()
@@ -331,7 +336,7 @@ struct NewTodayView: View {
                             .padding(1.5)
                     }
                     Text(d.formatted(.dateTime.day()))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.system(.subheadline, design: style.numberDesign).weight(.semibold))
                         .monospacedDigit()
                         .foregroundColor(selected ? style.primaryButtonText.color : style.primaryText.color)
                 }
