@@ -49,3 +49,4 @@ Zeit UTC | Auftrag | Modell | geliefert | Grund, falls nein
 2026-12-06 16:40 | GP-0111 | Sonnet | ja | 
 2026-12-06 16:44 | GP-0114 | Opus + Opus (X) | ja | X bestanden
 2026-12-06 16:50 | GP-0110 | Sonnet | ja | 
+2026-12-06 16:57 | GP-0109 | Sonnet | ja | 
