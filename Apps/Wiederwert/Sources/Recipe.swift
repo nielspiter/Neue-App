@@ -109,11 +109,13 @@ enum AppRecipe {
 
     static func scanConfig(answers: OnboardingAnswers, checkingOffer: Bool = false) -> ScanFlowConfig {
         ScanFlowConfig(
-            title: checkingOffer ? T("bargain.scan.title") : T("scan.title"),
+            // WW-0049: Kamera-Titel der neuen Oberfläche „Teil fotografieren“; Angebots-Prüfung bleibt „Angebot fotografieren“.
+            title: checkingOffer ? T("bargain.scan.title") : (NewSurface.isOn ? T("scan.title.new") : T("scan.title")),
             // WW-0044 (nur neue Oberfläche): Wer gleich auslöst, wertet sofort aus. Der erste Hinweis sagt darum, wie Etikett
             // und Mängel dazukommen („Weitere Fotos“ vor dem Foto antippen). Angebots-Prüfung und alte Oberfläche wie bisher.
             tips: (NewSurface.isOn && !checkingOffer ? [T("scan.tip.more")] : []) + [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
-            analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
+            // WW-0049: ohne Preisversprechen auf der neuen Oberfläche („grobe Preis-Orientierung“).
+            analyzingSteps: [T("scan.step.1"), T("scan.step.2"), NewSurface.isOn ? T("scan.step.3.new") : T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
             extraShots: [
                 ExtraShot(title: T("scan.extra.label"), hint: T("scan.extra.label.hint")),

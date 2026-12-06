@@ -34,8 +34,9 @@ struct RootView: View {
                 }
             ],
             selection: $tab,
-            scanLabel: T("scan.button"),
-            scanTitle: T("scan.button"),
+            // WW-0049: Mit der neuen Oberfläche heißt der Mittelknopf „Fotografieren“ (alte Oberfläche unverändert).
+            scanLabel: NewSurface.isOn ? T("scan.button.new") : T("scan.button"),
+            scanTitle: NewSurface.isOn ? T("scan.button.new") : T("scan.button"),
             onScan: { openScan() }
         )
         .badgeCelebration(store: badges)

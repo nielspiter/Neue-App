@@ -25,7 +25,9 @@
 "q.goal.patient.sub" = "Ich kann warten, bis jemand mehr zahlt";
 "q.finish" = "Erstes Teil fotografieren";
 "scan.title" = "Teil fotografieren";
+"scan.title.new" = "Teil fotografieren";
 "scan.button" = "Erfassen";
+"scan.button.new" = "Fotografieren";
 "scan.tip.1" = "Lege das Teil flach hin oder hänge es auf";
 "scan.tip.2" = "Tageslicht und ein ruhiger Hintergrund helfen";
 "scan.tip.3" = "Das ganze Teil sollte im Rahmen sein";
@@ -46,6 +48,7 @@
 "scan.step.1" = "Erkenne Marke und Modell …";
 "scan.step.2" = "Prüfe den Zustand …";
 "scan.step.3" = "Schätze den Wiederverkaufswert …";
+"scan.step.3.new" = "Schätze eine grobe Preis-Orientierung …";
 "scan.step.4" = "Schreibe dein Inserat …";
 "result.none.title" = "Das konnten wir nicht bewerten";
 "result.none.body" = "Auf dem Foto ist nichts zu erkennen, das sich gebraucht verkaufen lässt.";
@@ -255,6 +258,7 @@
 "stack.filter.title" = "Nach Stand filtern";
 "stack.filter.empty" = "In diesem Stand ist gerade kein Teil. Tippe auf „Alle“, um wieder alles zu sehen.";
 "stack.scan.first" = "Erstes Teil fotografieren";
+"stack.scan.first.new" = "Teil fotografieren";
 "stack.scan.next" = "Nächstes Teil fotografieren";
 "stack.hint" = "Ein Teil pro Foto. Danach gleich das nächste, die Angaben prüfst du später in Ruhe.";
 "stack.empty.title" = "Noch nichts im Stapel";
