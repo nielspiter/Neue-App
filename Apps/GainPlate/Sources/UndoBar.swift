@@ -51,9 +51,9 @@ final class UndoBar {
     /// doppelt erscheint und auch über einem Blatt sichtbar ist.
     private(set) var hosts: [UUID] = []
 
-    /// Stufe 2 und neue Oberfläche an: dann gilt diese Leiste.
-    static func isActive(defaults: UserDefaults = .standard) -> Bool {
-        NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults)
+    /// Stufe 2 und neue Oberfläche an: dann gilt diese Leiste. Ohne gespeicherte Wahl gilt `fallback` (D246: Test mit `true`).
+    static func isActive(defaults: UserDefaults = .standard, fallback: Bool = SurfaceStyle.stage2Default) -> Bool {
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults, fallback: fallback)
     }
 
     /// Hilfe-Text D142: Stufe 2 nennt die eine Leiste mit 8 Sekunden, Stufe 1 bleibt beim alten Satz (5 Sekunden).
