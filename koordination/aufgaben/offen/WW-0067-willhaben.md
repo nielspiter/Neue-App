@@ -3,9 +3,9 @@
 | Feld | Inhalt |
 | --- | --- |
 | Ziel | willhaben in Plattformliste, „Verkauf woanders“ und Gebühren (Pflichtfelder; Niels 6.12. „nur-US raus, sonst einbauen“). |
-| Abnahmekriterien | Gebühren mit Quelle und Abrufdatum belegt; Tests. Nur `Apps/Wiederwert` (bei willhaben ggf. eigenes Rezept); alles Neue hinter `NewSurface.isOn` (nie den Schlüssel roh lesen); Texte DE + EN, `scripts/check_strings.py` grün; Kern unverändert; Wegwerf-Lauf `claude/zugang2-ww-NNNN-lauf` (= PR-Kopf plus nur `scripts/aktive_apps.txt`) mit grünem „App bauen (Wiederwert)“ vor dem PR. |
+| Abnahmekriterien | **Nur Konzeptnotiz, kein Code** (Wiederwert-Strang 6.12. 23:51 UTC): Gebühren, Kategorien, Pflichtfelder, Übergabe-Weg (App/Webseite), jeweils mit Quelle und Abrufdatum; offene Punkte, die erst an echten Seiten prüfbar sind. Ablage `Apps/Wiederwert/docs/willhaben-konzept.md`, PR nach `claude/project-thread-e4wcma`. |
 | Eingaben | `claude/project-thread-e4wcma` @ f8b5b8a0 (oder aktueller Kopf); Paket-Wunsch Zugang 2 in STATUS.md, 6.12. 23:13 UTC. |
-| Klasse und Modell | S (Sonnet) |
+| Klasse und Modell | S (Sonnet), nur lesen/recherchieren |
 | Abhängigkeiten | keine (sofort nehmbar) |
 | Bearbeiter und Prüfer | Zugang 2; Prüfung und Übernahme Wiederwert-Strang |
 | Ergebnis | |
