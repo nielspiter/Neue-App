@@ -8,7 +8,7 @@
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
 | Bearbeiter und Prüfer | Zugang 2 (Sonnet-Helfer, Prüfung Opus); Prüfung und Übernahme Wiederwert-Strang |
-| Ergebnis | – |
+| Ergebnis | PR 173 (f258ca40), nach e4wcma, nicht gemergt. Nur neue Testdatei WW0027ListingEdgeCaseTests (15 Tests, je Test Schleife über Kleinanzeigen/Vinted/eBay) gegen Selling.handoverPayload(newSurface: true): ohne Preis, zu verschenken (nur Kleinanzeigen schreibt die Zeile), Preis ausgeblendet, eigener Text plus Mängel, Kategorie ohne Pfad. Alle auf Anhieb grün, kein Fehler gefunden, kein Code geändert. Wegwerf-Lauf claude/zugang2-ww-0027-lauf (f3df65fa = Kopf + nur aktive_apps.txt), „App bauen (Wiederwert)“ grün, 248 Tests, 0 Fehler. |
 
 **Regel (Wiederwert-Strang 6.12. 09:59 UTC):** Neue Stellen fragen nur `NewSurface.isOn` ab, kein `@AppStorage` und kein direktes Lesen des Schlüssels `newSurface`.
 
