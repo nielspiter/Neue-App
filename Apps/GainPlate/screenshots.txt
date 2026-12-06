@@ -444,3 +444,13 @@ light
 
 privat-wasser-vorher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES -gain.water.on YES
 privat-wasser-nachher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES -gain.water.on YES -z2WaterSheet YES
+
+
+# GP-0066 (D236, Stufe-2-Nr. 30) „Deine Angaben“ unter den Zielwerten auf „Dein Plan ist fertig“, Stufe 1 (s1) und Stufe 2 (s2), hell und dunkel.
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-plan-angaben-]
+light
+privat-plan-angaben-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 NO
+privat-plan-angaben-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
+dark
+privat-plan-angaben-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 NO
+privat-plan-angaben-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES

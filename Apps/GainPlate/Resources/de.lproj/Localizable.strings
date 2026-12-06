@@ -75,6 +75,11 @@
 "s2.plan.sentence.recomp" = "Dein Tagesziel: %1$@ kcal und %2$@ g Eiweiß. Ziel: Gewicht halten, Fokus auf Krafttraining.";
 "s2.plan.sentence.lose" = "Dein Tagesziel: %1$@ kcal und %2$@ g Eiweiß. Ziel: langsam abnehmen.";
 "s2.plan.sentence.neutral" = "Dein Tagesziel: %1$@ kcal und %2$@ g Eiweiß.";
+"s2.plan.facts.title" = "Deine Angaben";
+"s2.plan.facts.goal" = "Ziel";
+"s2.plan.facts.start" = "Startgewicht";
+"s2.plan.facts.target" = "Zielgewicht";
+"s2.plan.facts.height" = "Größe";
 "plan.daily" = "Dein Tagesziel";
 "plan.path" = "Dein gewähltes Tempo: etwa %@ pro Woche";
 "plan.weeks" = "Rund %d Wochen bis zum Ziel. Wir passen den Weg an, wenn du dein Gewicht einträgst.";
