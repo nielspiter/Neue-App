@@ -11,3 +11,5 @@
 | Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/57 (an rszyxa, CI grün, Kopf 11aaecc0). 4 neue Testdateien, 53 Tests, kein App-Code geändert: `Z2CoverageUnitsTests` (16, Einheiten/Zahlen de+en), `Z2CoverageGoalWeeklyTests` (8, Wochenbalken, PeriodSummary), `Z2CoverageDayCompletenessTests` (12, eigene UserDefaults-Ablage), `Z2CoverageWeekBudgetTests` (17). CI-Lauf: „Executed 1040 tests … 0 failures“, Basis 987 → genau +53. Im (gekürzten) Log einzeln sichtbar: Units und WeekBudget alle „passed“, GoalWeekly teilweise; DayCompleteness nur über die Gesamtzahl belegt. Keine App-Fehler gefunden. |
 
 Angelegt von Zugang 2 am 6.12.2026 03:36 UTC nach der Regel „kein Paket frei → DA-Z2-Paket der Klasse S“.
+
+Erledigt 6.12. 03:58 UTC: PR 57 (4 Testdateien, CI grün) von Zugang 1 nach rszyxa übernommen.
