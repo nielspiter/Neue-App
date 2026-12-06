@@ -9,15 +9,15 @@ import PhotoCore
 ///   derselben Mahlzeit innerhalb der Frist nimmt ein Rückgängig zusammen zurück (wie bei der Menge).
 /// Stufe 1 und alte Oberfläche bleiben unverändert (keine Leiste, Werte wie bisher).
 enum Z2EntryDetail {
-    /// Nur neue Oberfläche und Stufe 2.
-    static func isOn(defaults: UserDefaults = .standard) -> Bool {
-        NewSurface.isOn(defaults: defaults) && SurfaceStyle.current(defaults: defaults) == SurfaceStyle.stage2
+    /// Nur neue Oberfläche und Stufe 2. Ohne gespeicherte Wahl gilt `fallback` (D246: Test mit `true`).
+    static func isOn(defaults: UserDefaults = .standard, fallback: Bool = SurfaceStyle.stage2Default) -> Bool {
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults, fallback: fallback)
     }
 
     /// Werte einer Mahlzeit wurden geändert; `before` ist der Stand davor.
     static func valuesChanged(_ meal: Meal, before: MealSnapshot, defaults: UserDefaults = .standard,
-                              bar: UndoBar = .shared, now: Date = Date()) {
-        guard isOn(defaults: defaults) else { return }
+                              bar: UndoBar = .shared, now: Date = Date(), fallback: Bool = SurfaceStyle.stage2Default) {
+        guard isOn(defaults: defaults, fallback: fallback) else { return }
         bar.show(.changed, text: T("ns.undo.valuesChanged"), mergeKey: AnyHashable(meal.id), now: now, undo: { context in
             before.restoreValues(into: meal)
             try? context.save()
@@ -26,8 +26,8 @@ enum Z2EntryDetail {
 
     /// Eintrag löschen: sofort weg, „Rückgängig“ in der einen Leiste (Stufe 2) bzw. der alten Leiste (Stufe 1).
     static func delete(_ meal: Meal, in context: ModelContext, defaults: UserDefaults = .standard,
-                       bar: UndoBar = .shared, undo: MealUndo = .shared) {
-        undo.delete([meal], in: context, defaults: defaults, bar: bar)
+                       bar: UndoBar = .shared, undo: MealUndo = .shared, fallback: Bool = SurfaceStyle.stage2Default) {
+        undo.delete([meal], in: context, defaults: defaults, bar: bar, fallback: fallback)
     }
 }
 
