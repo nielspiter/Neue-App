@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import PhotoCore
 
 /// Paket WW-0006 (Bauplan WW-5): Blatt „So sieht dein Inserat aus“. Nur Anzeige; geteilt wird erst mit dem Knopf.
 /// Alle Werte kommen aus `SurfaceStyle.current`, der Inhalt aus `ListingPreview` (= `HandoverPayload`).
@@ -14,7 +15,9 @@ struct ListingPreviewSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: style.spacing.m) {
                 Text(T("preview.title"))
-                    .font(.title3.weight(.bold))
+                    // WW-0026 (Leitfaden Frage 15): nur die vier Textrollen (vorher Titel 3 mit 20 pt).
+                    .textRole(.title)
+                    .fixedSize(horizontal: false, vertical: true)
                     .foregroundColor(style.primaryText.color)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
@@ -28,14 +31,14 @@ struct ListingPreviewSheet: View {
                             .accessibilityLabel(T("preview.photo"))
                     }
                     Text(preview.title)
-                        .font(.title3.weight(.semibold))
+                        .textRole(.bodyStrong)
                         .foregroundColor(style.primaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(preview.priceText ?? T("preview.noPrice"))
-                        .font(.headline)
+                        .textRole(.bodyStrong)
                         .foregroundColor(style.accentText.color)
                     Text(preview.text)
-                        .font(.body)
+                        .textRole(.body)
                         .foregroundColor(style.primaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -43,12 +46,12 @@ struct ListingPreviewSheet: View {
                 .surfaceCard()
                 if NewSurface.isOn, let fee = preview.feeNote {
                     Text(fee)
-                        .font(.footnote)
+                        .textRole(.note)
                         .foregroundColor(style.secondaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Text(T("preview.hint", preview.platform.name))
-                    .font(.footnote)
+                    .textRole(.note)
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
                 VStack(spacing: style.spacing.cozy) {

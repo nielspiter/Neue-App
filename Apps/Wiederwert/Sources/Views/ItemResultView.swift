@@ -202,6 +202,14 @@ struct ItemResultView: View {
             onUndo: { undoHandover() },
             onBack: { afterShareBack = true }
         )
+        // WW-0026: Das Teilen-Menü hängt an der Seite, die nach der Übergabe sichtbar ist. Am Inhalt allein ginge es mit
+        // dem Wechsel auf diese Seite verloren (`handOver()` setzt Teilen-Inhalt und Seitenwechsel im selben Schritt).
+        .sheet(isPresented: Binding(get: { shareItems != nil }, set: { if !$0 { shareItems = nil } })) {
+            if let shareItems {
+                ShareSheet(items: shareItems) { _ in }
+                    .presentationDetents([.medium, .large])
+            }
+        }
     }
 
     private var notRecognised: some View {
@@ -438,7 +446,8 @@ struct ItemResultView: View {
                     .presentationDetents([.large])
             }
         }
-        .sheet(isPresented: Binding(get: { shareItems != nil }, set: { if !$0 { shareItems = nil } })) {
+        // Mit eigener Seite nach der Übergabe (nur neue Oberfläche) zeigt diese das Teilen-Menü; alte Oberfläche wie bisher.
+        .sheet(isPresented: Binding(get: { shareItems != nil && !showsAfterSharePage }, set: { if !$0 { shareItems = nil } })) {
             if let shareItems {
                 ShareSheet(items: shareItems) { _ in }
                     .presentationDetents([.medium, .large])
@@ -455,6 +464,11 @@ struct ItemResultView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         if handedOver { openPlatformCard }
+        // WW-0026 (Leitfaden Frage 5), nur neue Oberfläche: Der Knopf legt das Teil schon vor der Vorschau ab. Wer von
+        // dort zurückgeht, sieht hier, dass es im Stapel liegt, und kann es mit „Rückgängig“ wieder herausnehmen.
+        if newSurface, let savedItem, ResultForm.showsSavedNote(saved: true, handedOver: handedOver, autoSaved: autoSaved) {
+            savedNote(savedItem)
+        }
         if undone { undoneNote }
         if autoSaved, !handedOver { autoSavedNote }
     }
@@ -945,6 +959,19 @@ struct ItemResultView: View {
         Label(isDemo ? T("result.undo.done") : T("result.undo.done") + " " + T("result.undo.counted"), systemImage: "arrow.uturn.backward")
             .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
             .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// WW-0026: „Im Stapel abgelegt. Noch nicht online.“ mit „Rückgängig“, solange das Teil noch nicht online ist.
+    private func savedNote(_ item: ClosetItem) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Label(T("result.handedOver.done"), systemImage: "square.stack.3d.up")
+                .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                .fixedSize(horizontal: false, vertical: true)
+            if ResultUndo.allowed(stage: item.stage) {
+                TextButton(T("result.undo"), systemImage: "arrow.uturn.backward", strong: false) { undoHandover() }
+                    .accessibilityHint(T("result.undo.hint"))
+            }
+        }
     }
 
     private var autoSavedNote: some View {

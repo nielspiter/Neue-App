@@ -1,0 +1,71 @@
+import XCTest
+import PhotoCore
+@testable import Wiederwert
+
+/// Paket WW-0026: kleine Behebungen aus den 30 Leitfaden-Fragen, nur neue Oberfläche (hinter `NewSurface.isOn`).
+/// Antworten: `docs/qualitaet/wiederwert-leitfaden-30-fragen-neue-oberflaeche.md`.
+final class WW0026LeitfadenTests: XCTestCase {
+    // MARK: Frage 17: höchstens drei Eckenradien, keine Schatten auf Listen
+
+    /// Die neue Oberfläche nutzt dieselben drei Radien wie der Kern (Karte 16, Taste 12, kleines Bild 8).
+    func testAtMostThreeRadiiSharedWithCore() {
+        for style in [SurfaceStyle.stage1, SurfaceStyle.stage2, SurfaceStyle.current] {
+            let surface: Set<CGFloat> = [style.cardRadius, style.buttonRadius, style.thumbnailRadius]
+            let core: Set<CGFloat> = [PremiumMetrics.cardRadius, PremiumMetrics.buttonRadius, PremiumMetrics.tagRadius]
+            XCTAssertTrue(surface.isSubset(of: core), "Radien \(surface) nicht aus \(core)")
+            XCTAssertLessThanOrEqual(surface.union(core).count, 3)
+            XCTAssertGreaterThanOrEqual(style.cardRadius, style.thumbnailRadius)
+        }
+    }
+
+    /// Karten (auch die Stapel-Zeilen, eine Liste) tragen keinen Schatten, sondern einen feinen Rand.
+    func testCardsWithoutShadow() {
+        for style in [SurfaceStyle.stage1, SurfaceStyle.current] {
+            XCTAssertFalse(style.cardStyle.shadow)
+            XCTAssertTrue(style.cardStyle.border)
+        }
+    }
+
+    // MARK: Frage 5: nach dem Ablegen sichtbar, mit „Rückgängig“
+
+    /// Abgelegt, aber noch nicht übergeben (z. B. „Zurück und ändern“ in der Vorschau): Die Zeile erscheint.
+    func testSavedNoteAfterPreviewBack() {
+        XCTAssertTrue(ResultForm.showsSavedNote(saved: true, handedOver: false, autoSaved: false))
+    }
+
+    /// Nicht abgelegt, schon übergeben (dann zeigt die eigene Seite „Rückgängig“) oder beim Verlassen gesichert
+    /// (eigene Zeile): keine zweite Zeile.
+    func testNoSavedNoteOtherwise() {
+        XCTAssertFalse(ResultForm.showsSavedNote(saved: false, handedOver: false, autoSaved: false))
+        XCTAssertFalse(ResultForm.showsSavedNote(saved: true, handedOver: true, autoSaved: false))
+        XCTAssertFalse(ResultForm.showsSavedNote(saved: true, handedOver: false, autoSaved: true))
+    }
+
+    /// Die Zeile nutzt vorhandene Texte, beide Sprachen gibt es schon.
+    func testSavedNoteTextsExist() {
+        for key in ["result.handedOver.done", "result.undo", "result.undo.hint", "result.undo.done"] {
+            XCTAssertNotEqual(T(key), key, "Text fehlt: \(key)")
+        }
+    }
+
+    // MARK: Frage 15: nur die vier Textrollen
+
+    private var sourcesURL: URL {
+        URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources")
+    }
+
+    /// Schriftgrößen außerhalb der vier Rollen (Titel 34, Kennzahl 32, Inhalt 17, Zusatz 13) gibt es in den Seiten der
+    /// neuen Oberfläche nicht mehr (vorher Titel 2 mit 22, Titel 3 mit 20 und 15 pt).
+    func testNewSurfacePagesUseOnlyTextRoles() throws {
+        let files = ["Views/AfterSharePage.swift", "Views/ListingPreviewSheet.swift", "Views/SurfaceStackRow.swift"]
+        let banned = [".font(.title2", ".font(.title3", ".font(.subheadline", ".font(.callout", ".font(.caption",
+                      ".font(.title)", ".font(.title.", ".font(.system(size:"]
+        for file in files {
+            let text = try String(contentsOf: sourcesURL.appendingPathComponent(file), encoding: .utf8)
+            for word in banned {
+                XCTAssertFalse(text.contains(word), "\(file) nutzt \(word)")
+            }
+        }
+    }
+}

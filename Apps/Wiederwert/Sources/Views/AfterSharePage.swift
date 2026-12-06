@@ -26,13 +26,14 @@ struct AfterSharePage: View {
                 VStack(spacing: style.spacing.m) {
                     StackDropMark(image: image)
                     Text(T(AfterShare.titleKey(stage: stage)))
-                        .font(.title2.weight(.bold))
+                        // WW-0026 (Leitfaden Frage 15): nur die vier Textrollen (vorher Titel 2 mit 22 pt).
+                        .textRole(.title)
                         .foregroundColor(style.primaryText.color)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                     Text(T(AfterShare.bodyKey(stage: stage), platformName))
-                        .font(.body)
+                        .textRole(.body)
                         .foregroundColor(style.secondaryText.color)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
@@ -59,7 +60,7 @@ struct AfterSharePage: View {
                     .buttonStyle(SurfaceSecondaryButtonStyle())
                     if !hasNextOpen {
                         Text(T("afterShare.noNext"))
-                            .font(.footnote)
+                            .textRole(.note)
                             .foregroundColor(style.secondaryText.color)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
@@ -68,12 +69,12 @@ struct AfterSharePage: View {
 
                 VStack(spacing: style.spacing.s) {
                     Button(T("afterShare.back"), action: onBack)
-                        .font(.subheadline.weight(.semibold))
+                        .textRole(.bodyStrong)
                         .foregroundColor(style.accentText.color)
                         .frame(minHeight: PremiumMetrics.tapTarget)
                     if canUndo {
                         Button(T("result.undo"), action: onUndo)
-                            .font(.subheadline.weight(.semibold))
+                            .textRole(.bodyStrong)
                             .foregroundColor(style.accentText.color)
                             .frame(minHeight: PremiumMetrics.tapTarget)
                             .accessibilityHint(T("result.undo.hint"))
