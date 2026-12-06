@@ -61,7 +61,11 @@ struct RootView: View {
                 // zeigt der Kern die Fehlerseite mit „Noch einmal“ und zählt nichts; diese Stelle wird dann nie erreicht.
                 // Faire Obergrenze: Dieselbe Stelle zählt jede gelungene Auswertung für dieses iPhone (`FairCap.noteResult`).
                 // Der Kern ruft sie auch nach einer Neubewertung mit Ergänzungen auf (zählt dann kein Gratis-Teil).
-                countsAsScan: { FairCap.noteResult($0, isDemo: core.analysis.isDemo, inTrial: WiederwertTrial.isInTrial) },
+                countsAsScan: { output in
+                    // WW-0019: Ein gelungenes Ergebnis ersetzt den Hinweis zum früheren Fehlversuch.
+                    DispatchQueue.main.async { failureNotice = nil }
+                    return FairCap.noteResult(output, isDemo: core.analysis.isDemo, inTrial: WiederwertTrial.isInTrial)
+                },
                 rejection: { ScanFailure.rejection($0, noItemBody: T("result.none.body")) },
                 onFailure: failureHandler,
                 // WW-0019: zusätzlich zu „Noch einmal“ ein ruhiger Ausweg zurück zum Stapel.
@@ -81,8 +85,6 @@ struct RootView: View {
                         scan.close()
                     }
                 )
-                // Ein gelungenes Ergebnis ersetzt den Hinweis zum früheren Fehlversuch.
-                .onAppear { failureNotice = nil }
             }
         }
         .fullScreenCover(isPresented: $showBargain) {
