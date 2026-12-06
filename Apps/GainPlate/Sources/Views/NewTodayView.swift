@@ -40,7 +40,10 @@ struct NewTodayView: View {
     /// D199: bei Stufe 2 blendet die eine Rückgängig-Leiste (`UndoBar`) gelöschte Einträge bis zum Ablauf aus.
     private var visibleMeals: [Meal] { meals.filter { $0 !== pendingMealRemoval && !UndoBar.shared.hides($0) } }
     private var todayMeals: [Meal] { visibleMeals.on(day) }
-    private var summary: NewTodaySummary { NewTodaySummary.make(plan: planStore.plan, meals: visibleMeals, day: day) }
+    /// GP-0116: bei „Ja“ wächst das Kalorienziel um die verbrannten Kalorien aus Apple Health (begrenzt, nie im Schutzfall).
+    private var summary: NewTodaySummary {
+        NewTodaySummary.make(plan: planStore.plan, meals: visibleMeals, day: day, extraKcal: Z2Activity.goalBonus(day: day, gate: gate))
+    }
     private var gate: GateState {
         GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
     }
