@@ -900,10 +900,11 @@ struct ItemResultView: View {
         // Bewusst abgelegt: keine bloße Sicherung mehr.
         ResultDrafts.forget(item: stored.id)
         autoSaved = false
-        let text = Selling.applying(edits, to: Selling.listing(current, for: platform, price: listingPrice, shipping: Selling.shipping, confirmed: confirmed,
+        var text = Selling.applying(edits, to: Selling.listing(current, for: platform, price: listingPrice, shipping: Selling.shipping, confirmed: confirmed,
             parcelLine: Selling.parcelListingLine(Selling.shippingPlan(shipping, platform: platform), choice: Selling.shipping),
             priceKind: listingKind,
             categoryLine: newSurface ? PlatformCategory.listingLine(current, confirmed: confirmed, platform: platform) : nil), platform: platform)
+        text.text = Selling.ensuringFlaws(in: text.text, analysis: current, confirmed: confirmed)
         // W-12: Teilen-Inhalt und Zwischenablage jedes Mal neu aus diesem Teil, mit Vermerk, wem der Text gehört.
         shareItems = ListingHandover.items(title: text.title, text: text.text, photo: listingImage, owner: clipboardOwner)
         sharedOwner = clipboardOwner

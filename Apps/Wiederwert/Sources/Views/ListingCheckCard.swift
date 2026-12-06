@@ -165,8 +165,10 @@ struct ListingDraftSection: View {
     }
 
     private func copyBlock(label: String, key: String, draft: String, isTitle: Bool) -> some View {
-        let text = edits[key] ?? draft
         let isEditing = editing == key
+        let raw = edits[key] ?? draft
+        // WW-0014: Mängel bleiben im kopierten Text, auch nach eigenen Änderungen (nur mit neuer Oberfläche).
+        let text = isTitle || isEditing ? raw : Selling.ensuringFlaws(in: raw, analysis: analysis, confirmed: confirmed)
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 12) {
                 Text(label).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
