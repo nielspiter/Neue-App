@@ -4500,6 +4500,10 @@
 "ns.goals.clamped" = "Wird als %@ gesichert.";
 "ns.goals.save" = "Sichern";
 "ns.goals.cancel" = "Abbrechen";
+"z2.goals.approx" = "Tagesziele sind ca.-Richtwerte, kein Muss. Einzelne Tage dürfen davon abweichen.";
+"z2.goals.saved" = "Ziele gesichert";
+"z2.goals.less" = "%@ verringern";
+"z2.goals.more" = "%@ erhöhen";
 
 /* Neue Oberfläche: Weg zum Ziel */
 "ns.goal.progress" = "%@ %% des Wegs zum Ziel";
