@@ -20,6 +20,8 @@ struct NewProgressView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showWeight = false
     @State private var showWeightLog = false
+    /// GP-0060 (D230): Seite „Was der BMI sagt“, nur Stufe 2 und nie im Schutzfall.
+    @State private var showBmiExplain = false
     /// D63: 0 = diese Woche, 1 = letzte, 2 und 3 = vor 2 und 3 Wochen.
     @State private var weeksBack: Int = 0
     @State private var weightRange: NewProgressSummary.WeightRange = .quarter
@@ -97,11 +99,15 @@ struct NewProgressView: View {
         // D128: nur Bildschirmfotos (`-showWeighIns YES`): „Alle Wiegungen“ gleich offen.
         .task {
             if ScreenshotSupport.showsWeighIns { showWeightLog = true }
+            if summary.bmi != nil, Z2BmiExplain.opensAtStart(gate: gate) { showBmiExplain = true }
             // D137: nur Bildschirmfotos (`-shotNewWeight YES`): Gewicht-eintragen-Blatt gleich offen.
             if UserDefaults.standard.bool(forKey: "shotNewWeight") { showWeight = true }
         }
         .sheet(isPresented: $showWeightLog) {
             NavigationStack { WeightLogView() }
+        }
+        .sheet(isPresented: $showBmiExplain) {
+            if let bmi = summary.bmi, Z2BmiExplain.isAvailable(gate: gate) { Z2BmiExplainView(bmi: bmi) }
         }
     }
 
@@ -337,6 +343,7 @@ struct NewProgressView: View {
         let band: Int = NewProgressSummary.bmiBand(bmi)
         let names: [String] = ["ns.bmi.band0", "ns.bmi.band1", "ns.bmi.band2", "ns.bmi.band3"]
         return VStack(alignment: .leading, spacing: style.spacing.s) {
+            VStack(alignment: .leading, spacing: style.spacing.s) {
             Text(T("ns.bmi.title"))
                 .font(.headline)
                 .foregroundColor(style.primaryText.color)
@@ -360,10 +367,21 @@ struct NewProgressView: View {
                 .font(.footnote)
                 .foregroundColor(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+            // GP-0060 (D230): Zugang zur kleinen Erklärseite, nur Stufe 2, nie im Schutzfall.
+            if Z2BmiExplain.isAvailable(gate: gate) {
+                Button { showBmiExplain = true } label: {
+                    Text(T("z2.bmi.link"))
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+                .foregroundColor(style.primaryText.color)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .surfaceCard()
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: Woche

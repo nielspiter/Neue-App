@@ -420,6 +420,8 @@ privat-teller-vorher-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceSta
 privat-teller-nachher-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -z2Plate YES
 privat-wasser-vorher-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES -gain.water.on YES
 privat-wasser-nachher-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES -gain.water.on YES -z2WaterSheet YES
+privat-bmi-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 NO
+privat-bmi-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -z2BmiSheet YES
 dark
 privat-teller-vorher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
 privat-teller-nachher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -z2Plate YES
@@ -447,6 +449,8 @@ light
 
 privat-wasser-vorher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES -gain.water.on YES
 privat-wasser-nachher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES -gain.water.on YES -z2WaterSheet YES
+privat-bmi-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 NO
+privat-bmi-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -z2BmiSheet YES
 
 
 # GP-0066 (D236, Stufe-2-Nr. 30) „Deine Angaben“ unter den Zielwerten auf „Dein Plan ist fertig“, Stufe 1 (s1) und Stufe 2 (s2), hell und dunkel.
