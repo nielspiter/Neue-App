@@ -7,8 +7,8 @@
 | Eingaben | `Apps/Zutatenklar/Tests/ZutatenklarTests.swift`, `Resources/*/Localizable.strings` (nur lesen); SOLL Abschnitt 12 (PR 24); Plan `docs/branche/zugang2/Zutatenklar-bauplan.md` (PR ZK-0003). |
 | Klasse und Modell | R (Haiku) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | Zugang 2, seit 6.12.2026 02:05 UTC |
-| Ergebnis | |
+| Bearbeiter und Prüfer | geliefert, wartet auf Prüfung und Zusammenführen durch Zugang 1. Zugang 2, seit 6.12.2026 02:05 UTC |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/40 im Sammelzweig claude/zugang2-zutatenklar-nah (e0159f5e). Neuer Test `testNoVerdictOrHealthWordInTexts`: ganze Wörter mushbooh, toxisch/toxic, giftig/poisonous, gesund/healthy, ungesund/unhealthy, nährwert/nutri-score in DE+EN. Python-Vorprüfung: keine Funde (auch Lexicon.json, DemoLabel.json). Grenze: Zusammensetzungen wie „Nährwertangaben“ werden nicht erkannt. **Nicht kompiliert** (Zutatenklar in der CI pausiert). |
 
 Vorgeschlagen von Zugang 2 am 6.12.2026. Passt für beide Leitbilder (auch Yuka/CodeCheck-Punkteskalen fallen unter F8).
 
