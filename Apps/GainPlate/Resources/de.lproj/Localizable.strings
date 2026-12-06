@@ -211,6 +211,11 @@
 "result.range.caption" = "Kalorien, geschätzt";
 "result.mixed" = "Gemischtes Gericht: Zutaten sind schwer zu trennen, deshalb ist die Schätzung grober.";
 "result.items.hint" = "Antippen zum Abwählen";
+"s2.items.less" = "Weniger";
+"s2.items.fits" = "Passt";
+"s2.items.more" = "Mehr";
+"s2.items.nudge.a11y" = "%1$@: %2$@";
+"s2.items.sum" = "Summe";
 "fat.question" = "War Öl, Butter oder Soße dabei?";
 "fat.hint" = "Fett sieht man auf Fotos kaum. Ein Esslöffel Öl sind rund 90 kcal.";
 "fat.hint.likely" = "Sieht gebraten, cremig oder mit Soße aus. Fett sieht man auf Fotos kaum: Ein Esslöffel Öl sind rund 90 kcal.";

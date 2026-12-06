@@ -211,6 +211,11 @@
 "result.range.caption" = "Calories, estimated";
 "result.mixed" = "Mixed dish: ingredients are hard to tell apart, so the estimate is rougher.";
 "result.items.hint" = "Tap to leave out";
+"s2.items.less" = "Less";
+"s2.items.fits" = "About right";
+"s2.items.more" = "More";
+"s2.items.nudge.a11y" = "%1$@: %2$@";
+"s2.items.sum" = "Total";
 "fat.question" = "Was there oil, butter or sauce?";
 "fat.hint" = "Fat barely shows on photos. One tablespoon of oil is about 90 kcal.";
 "fat.hint.likely" = "Looks fried, creamy or sauced. Fat barely shows on photos: one tablespoon of oil is about 90 kcal.";

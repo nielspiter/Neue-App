@@ -825,6 +825,13 @@ struct MealResultView: View {
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(on ? .isSelected : [])
                         // Paket P1 Nr. 2: Gramm je Zutat direkt ändern; Werte rechnen anteilig mit.
+                        if stage2Amounts {
+                            // GP-0045 (D215): Stufe 2 mit Gramm-Feld direkt in der Zeile.
+                            Z2GramField(shownGrams: item.grams * amount, itemName: item.name,
+                                        enabled: on && original.grams > 0) { typed in
+                                commitShownGrams(typed, at: index)
+                            }
+                        } else {
                         Button {
                             gramTarget = index
                             gramText = String(Int((item.grams * amount).rounded()))
@@ -841,13 +848,28 @@ struct MealResultView: View {
                         .buttonStyle(.borderless)
                         .disabled(!on || original.grams <= 0)
                         .accessibilityLabel(T("p1.grams.a11y", item.name, (item.grams * amount).whole))
+                        }
                         if showsNumbers {
                             Text(ApproxDisplay.itemKcalText(item.kcal * amount))
                                 .font(GPText.body.font.monospacedDigit())
                                 .foregroundStyle(on ? .primary : .secondary)
                         }
                     }
+                    if stage2Amounts {
+                        Z2NudgeRow(itemName: item.name,
+                                   selected: Z2ItemAmounts.selection(original: original.grams, edit: gramEdits[index]),
+                                   enabled: on && original.grams > 0) { pick in
+                            Haptics.tick()
+                            withAnimation(.snappy) {
+                                gramEdits[index] = Z2ItemAmounts.edit(original: original.grams, step: pick)
+                            }
+                        }
+                    }
                     Divider()
+                }
+                if stage2Amounts {
+                    Z2ItemSumRow(sum: Z2ItemAmounts.total(items: analysis.items, edits: gramEdits, excluded: excluded, amount: amount),
+                                 showsNumbers: showsNumbers)
                 }
                 if scan.canReanalyze {
                     Button {
@@ -877,17 +899,34 @@ struct MealResultView: View {
     private func saveGrams() {
         guard analysis.items.indices.contains(gramTarget), let shown = ItemGrams.parse(gramText) else { return }
         Haptics.tick()
+        applyShownGrams(shown, at: gramTarget)
+    }
+
+    private func applyShownGrams(_ shown: Double, at index: Int) {
         if shown <= 0 {
-            excluded.insert(gramTarget)
+            excluded.insert(index)
             return
         }
         guard let base = ItemGrams.baseGrams(shown: shown, amount: amount) else { return }
-        let original: MealItem = analysis.items[gramTarget]
+        let original: MealItem = analysis.items[index]
         if abs(base - original.grams) < 0.5 {
-            gramEdits[gramTarget] = nil
+            gramEdits[index] = nil
         } else {
-            gramEdits[gramTarget] = base
+            gramEdits[index] = base
         }
+    }
+
+    /// GP-0045 (D215): Stufe 2 und neue Oberfläche, Mengen-Blatt mit Gramm-Feld, Schnellwahl und Summe.
+    private var stage2Amounts: Bool { Z2ItemAmounts.isStage2() }
+
+    /// Eingabe aus dem Gramm-Feld: Änderung nur, wenn sie sich vom Gezeigten unterscheidet; 0 g wählt ab.
+    private func commitShownGrams(_ typed: Double?, at index: Int) {
+        guard let typed, analysis.items.indices.contains(index) else { return }
+        let original: MealItem = analysis.items[index]
+        let current: Double = (gramEdits[index] ?? original.grams) * amount
+        guard abs(typed - current) >= 0.5 else { return }
+        Haptics.tick()
+        applyShownGrams(typed, at: index)
     }
 
     /// Vorschau einer Erinnerung als Mitteilungs-Kachel (eigene Gestaltung, eigener Text).
