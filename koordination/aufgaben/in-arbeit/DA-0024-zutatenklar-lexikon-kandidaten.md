@@ -7,7 +7,7 @@
 | Eingaben | `Apps/Zutatenklar/Resources/Lexicon.json`, `tools/make_lexicon.py`, Bauplan ZK-7 (`docs/branche/zugang2/Zutatenklar-bauplan.md`). |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2 (Helfer Sonnet), seit 6.12.2026 07:27 UTC |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 6.12.2026 06:16 UTC (Vorrat). Eigener Zweig `claude/zugang2-da-0024`, PR in den Sammelzweig `claude/zugang2-zutatenklar-nah`. Zusammenführen macht Zugang 1.

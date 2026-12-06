@@ -7,7 +7,7 @@
 | Eingaben | `Apps/Wiederwert/APP.md`, `SOLL.md`, Bauplan `docs/branche/zugang2/Wiederwert-bauplan.md` (cznay1), Zweig `claude/project-thread-e4wcma`. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2 (Helfer Sonnet), seit 6.12.2026 07:27 UTC |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 6.12.2026 06:16 UTC (Vorrat). Eigener Zweig `claude/zugang2-da-0023`, PR nach `claude/project-thread-e4wcma`. Zusammenführen macht Zugang 1.
