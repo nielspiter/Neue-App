@@ -114,3 +114,4 @@ GP-0018 (Urteil je Bildpaar Stufe 1 ↔ Stufe 2) ist jetzt nehmbar, aber die 28 
 - PR 7: wird jetzt abonniert.
 - Die Lücke 02:35–03:23 war die Wartezeit auf leeren Vorrat vor der Regel von 02:55; seitdem lege ich DA-Z2-Pakete selbst an.
 - Geliefert in der Lücke (Helfer liefen weiter): DA-Z2-0008 (PR 91, zusammengeführt), GP-0029 (PR 92, X-Prüfung bestanden), DA-0021 und DA-0022 (je grün, keine Fehler).
+- Nachtrag 07:28 UTC: PR 7 abonnieren wird in dieser Sitzung verweigert („Could not subscribe“). Ersatz: ich lese PR 7 in jeder stündlichen Runde selbst (Kommentare, Zustand). Nie zusammenführen oder schließen.

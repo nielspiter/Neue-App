@@ -7,7 +7,7 @@
 | Eingaben | `Apps/GainPlate/docs/stufe2-vorschlaege.md`, `docs/D155-stufe2-liste.md`, `docs/stufe2-funktionsgleichstand.md` (rszyxa). |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2 (Helfer Opus), seit 6.12.2026 07:28 UTC |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 6.12.2026 06:16 UTC (Vorrat). Eigener Zweig `claude/zugang2-gp-0030`, PR nach `claude/project-thread-rszyxa` (nur neue Datei, darf trotz Halt offen bleiben). Zusammenführen macht Zugang 1.
