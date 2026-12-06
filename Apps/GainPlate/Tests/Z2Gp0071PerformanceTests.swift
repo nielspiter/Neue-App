@@ -1,0 +1,122 @@
+import XCTest
+import PhotoCore
+@testable import GainPlate
+
+/// GP-0071 (D241): Leistung der Heute-Seite. Die reinen Berechnungen (Tagessummen, Wochenleiste mit Punkten und Ringen,
+/// Tage mit Einträgen, Wochenrückblick) bleiben mit 60 Einträgen am Tag und 90 Tagen Verlauf (5400 Einträge) unter 50 ms.
+/// Nur Logik, keine Ansichten. Erzeugte Testdaten im Speicher, keine echten Nutzerdaten. Gemessen wird der Median aus
+/// 5 Läufen nach einem Aufwärmlauf; die Grenze bleibt 50 ms.
+final class Z2Gp0071PerformanceTests: XCTestCase {
+    private let limitMs: Double = 50
+    private let entriesPerDay = 60
+    private let days = 90
+
+    private var calendar: Calendar = {
+        var c = Calendar(identifier: .gregorian)
+        c.firstWeekday = 2
+        c.timeZone = TimeZone(identifier: "UTC") ?? .current
+        return c
+    }()
+
+    /// Montag, 30.11.2026, 08:00: Wochenrückblick ist an diesem Tag sichtbar.
+    private var now: Date { calendar.date(from: DateComponents(year: 2026, month: 11, day: 30, hour: 8)) ?? .now }
+
+    private func makeMeals() -> [Meal] {
+        let today: Date = calendar.startOfDay(for: now)
+        var meals: [Meal] = []
+        meals.reserveCapacity(entriesPerDay * days)
+        for d in 0..<days {
+            guard let base = calendar.date(byAdding: .day, value: -d, to: today) else { continue }
+            for i in 0..<entriesPerDay {
+                let date = base.addingTimeInterval(Double(i) * 60 * 10 + 60)
+                meals.append(Meal(date: date, name: "Test \(d)-\(i)", kcal: 30 + Double(i), protein: 1 + Double(i % 5),
+                                  carbs: 3, fat: 1, confidence: i % 2 == 0 ? "medium" : "manual"))
+            }
+        }
+        return meals
+    }
+
+    /// Median in Millisekunden aus `runs` Läufen nach einem Aufwärmlauf.
+    private func medianMs(runs: Int = 5, _ work: () -> Void) -> Double {
+        work()
+        let clock = ContinuousClock()
+        var times: [Double] = []
+        for _ in 0..<runs {
+            let d = clock.measure { work() }
+            let c = d.components
+            times.append(Double(c.seconds) * 1000 + Double(c.attoseconds) / 1e15)
+        }
+        times.sort()
+        return times[times.count / 2]
+    }
+
+    func testTestDataShape() {
+        let meals = makeMeals()
+        XCTAssertEqual(meals.count, 5400)
+        XCTAssertEqual(meals.on(calendar.startOfDay(for: now), calendar: calendar).count, 60)
+    }
+
+    func testDaySummaryUnderLimit() {
+        let meals = makeMeals()
+        var sink = 0.0
+        let ms = medianMs { sink += NewTodaySummary.make(plan: nil, meals: meals, day: now, calendar: calendar).eaten.kcal }
+        print("GP-0071 Tagessumme: \(ms) ms (Grenze \(limitMs))")
+        XCTAssertGreaterThan(sink, 0)
+        XCTAssertLessThan(ms, limitMs)
+    }
+
+    func testWeekStripUnderLimit() {
+        let meals = makeMeals()
+        let week = NewTodayWeek.stripDays(containing: now, stage2: true, calendar: calendar)
+        var sink = 0.0
+        let ms = medianMs {
+            sink += Double(NewTodayWeek.entryDots(for: week, meals: meals, calendar: calendar).filter { $0 }.count)
+            for d in week { sink += NewTodayWeek.progress(d, plan: nil, meals: meals, calendar: calendar) }
+        }
+        print("GP-0071 Wochenleiste (Punkte und Ringe): \(ms) ms (Grenze \(limitMs))")
+        XCTAssertGreaterThan(sink, 0)
+        XCTAssertLessThan(ms, limitMs)
+    }
+
+    func testDaysWithEntriesUnderLimit() {
+        let dates = makeMeals().map(\.date)
+        var sink = 0
+        let ms = medianMs { sink += DaysWithEntries.count(dates: dates, now: now, calendar: calendar) }
+        print("GP-0071 Tage mit Einträgen: \(ms) ms (Grenze \(limitMs))")
+        XCTAssertEqual(sink / 6, 7)
+        XCTAssertLessThan(ms, limitMs)
+    }
+
+    func testWeekReviewUnderLimit() {
+        let meals = makeMeals()
+        let weights: [(date: Date, kg: Double)] = (0..<days).compactMap { d in
+            calendar.date(byAdding: .day, value: -d, to: now).map { (date: $0, kg: 70 + Double(d % 7) * 0.1) }
+        }
+        var sink = 0
+        let ms = medianMs {
+            sink += WeekReview.content(meals: meals, weights: weights, plan: nil, state: .normal, now: now,
+                                       calendar: calendar).loggedDays
+        }
+        print("GP-0071 Wochenrückblick: \(ms) ms (Grenze \(limitMs))")
+        XCTAssertGreaterThan(sink, 0)
+        XCTAssertLessThan(ms, limitMs)
+    }
+
+    func testWholeTodayPageUnderLimit() {
+        let meals = makeMeals()
+        let weights: [(date: Date, kg: Double)] = [(date: now, kg: 70)]
+        let week = NewTodayWeek.stripDays(containing: now, stage2: true, calendar: calendar)
+        var sink = 0.0
+        let ms = medianMs {
+            sink += NewTodaySummary.make(plan: nil, meals: meals, day: now, calendar: calendar).eaten.kcal
+            sink += Double(NewTodayWeek.entryDots(for: week, meals: meals, calendar: calendar).filter { $0 }.count)
+            for d in week { sink += NewTodayWeek.progress(d, plan: nil, meals: meals, calendar: calendar) }
+            sink += Double(DaysWithEntries.count(dates: meals.map(\.date), now: now, calendar: calendar))
+            sink += Double(WeekReview.content(meals: meals, weights: weights, plan: nil, state: .normal, now: now,
+                                              calendar: calendar).loggedDays)
+        }
+        print("GP-0071 Alles zusammen: \(ms) ms (Grenze \(limitMs))")
+        XCTAssertGreaterThan(sink, 0)
+        XCTAssertLessThan(ms, limitMs)
+    }
+}
