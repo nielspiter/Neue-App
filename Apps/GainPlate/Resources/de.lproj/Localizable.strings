@@ -4661,6 +4661,14 @@
 "s2.ns.help3.logging.body" = "Über den Plus-Knopf auf „Heute“: Foto machen, Strichcode scannen, Suchen und Gemerkte wählen, dazu Training und Gewicht eintragen. Die Suche findet Lebensmittel aus der Datenbank, deine eigenen Lebensmittel und Gerichte. Zur Schätzung an den KI-Dienst geht nur, was du dafür fotografierst oder beschreibst.";
 "s2.ns.help3.diary.title" = "Einträge ändern, merken, wiederholen";
 "s2.ns.help3.diary.body" = "Tippe auf „Heute“ einen Eintrag an, um Menge und Werte zu sehen und zu ändern. Nach rechts wischen: „Merken“ oder „Noch einmal eintragen“. Nach links wischen: löschen; ein paar Sekunden lang kannst du das mit „Rückgängig“ zurückholen. Langes Drücken bietet dieselben Aktionen; oben in der Wochenleiste wählst du einen anderen Tag.";
+
+/* GP-0026: Profil in Gruppen, Datenkarte (Stufe 2) */
+"gp26.group.me" = "Ich";
+"gp26.group.goals" = "Ziele";
+"gp26.group.data" = "Daten";
+"gp26.group.help" = "Hilfe";
+"gp26.dataCard.title" = "Deine Daten";
+"gp26.dataCard.body" = "Dein Tagebuch wird auf diesem iPhone geführt. Fotos und Beschreibungen deines Essens (Teller, Speisekarte, Packung, Rezept) und beim Teller gerundete offene Tageswerte (kcal und Eiweiß) werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast. Bei der Online-Lebensmittelsuche und beim Strichcode gehen Suchbegriff oder Strichcode-Nummer an Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
 "z2.range.line" = "Meist zwischen %1$@ und %2$@ kcal";
 "z2.range.origin" = "geschätzt aus deinem Foto";

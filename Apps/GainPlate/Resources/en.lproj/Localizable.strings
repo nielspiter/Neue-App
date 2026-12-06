@@ -4661,6 +4661,14 @@
 "s2.ns.help3.logging.body" = "Use the plus button on “Today”: Take a photo, Scan barcode, Search and Pick from kept, plus Log workout and Log weight. Search finds foods from the database and your own foods and dishes. Only what you photograph or describe for an estimate is sent to the AI service.";
 "s2.ns.help3.diary.title" = "Edit, keep and repeat entries";
 "s2.ns.help3.diary.body" = "On “Today”, tap an entry to see and change its amount and values. Swipe right: “Keep” or “Log again”. Swipe left: delete; for a few seconds you can bring it back with “Undo”. Press and hold offers the same actions; pick another day in the week bar at the top.";
+
+/* GP-0026: Profil in Gruppen, Datenkarte (Stufe 2) */
+"gp26.group.me" = "Me";
+"gp26.group.goals" = "Goals";
+"gp26.group.data" = "Data";
+"gp26.group.help" = "Help";
+"gp26.dataCard.title" = "Your data";
+"gp26.dataCard.body" = "Your diary is kept on this iPhone. Photos and descriptions of your food (plate, menu, package, recipe) and, for a plate, rounded open day values (kcal and protein) are only sent for analysis if you choose that and have agreed. With the online food search and the barcode scan, the search term or barcode number goes to Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
 "z2.range.line" = "Usually between %1$@ and %2$@ kcal";
 "z2.range.origin" = "estimated from your photo";
