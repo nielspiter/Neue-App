@@ -477,6 +477,8 @@ struct StackItemView: View {
     @FocusState private var priceFocused: Bool
     /// Zu welchem Teil die Eingaben dieser Ansicht gehören (W-12): Wechselt das Teil, wird alles verworfen.
     @State private var stateOwner: UUID?
+    /// DA-Z2-0013: Zuschnitt-Ansicht (nur mit `NewSurface.isOn`).
+    @State private var showCrop = false
 
     /// Ins Inserat nur ein selbst festgelegter Preis (die Tabelle ist nur grobe Orientierung), und nur bei eingeschalteter Preisanzeige.
     private var price: Double? { Selling.inseratPrice(of: item, showPrice: showPrice) }
@@ -758,6 +760,34 @@ struct StackItemView: View {
                     Text(T("photo.choice.studio")).tag(true)
                 }
                 .pickerStyle(.segmented)
+            }
+            // DA-Z2-0013: Foto zuschneiden. Das Original bleibt gespeichert, der Zuschnitt lässt sich zurücksetzen.
+            if NewSurface.isOn, let data = item.photo, let original = UIImage(data: data) {
+                HStack(spacing: 12) {
+                    Button { showCrop = true } label: {
+                        Label(T("crop.button"), systemImage: "crop").font(theme.font(.footnote))
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel(T("crop.button.a11y"))
+                    if item.croppedPhoto != nil {
+                        Button {
+                            item.croppedPhoto = nil
+                            try? context.save()
+                        } label: {
+                            Label(T("crop.reset"), systemImage: "arrow.uturn.backward").font(theme.font(.footnote))
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                }
+                Text(T(item.croppedPhoto != nil ? "crop.state.cropped" : "crop.state.original"))
+                    .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .sheet(isPresented: $showCrop) {
+                        PhotoCropView(image: original) { result in
+                            item.croppedPhoto = ImagePrep.thumbnailJPEG(result)
+                            try? context.save()
+                        }
+                    }
             }
             // W-A8: Der Mangel steht im Text; das Foto davon lädt der Verkäufer bei der Plattform selbst hoch.
             let flaws = Selling.flawsText(analysis)

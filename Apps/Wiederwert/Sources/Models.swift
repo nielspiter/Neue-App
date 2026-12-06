@@ -143,6 +143,8 @@ final class ClosetItem {
     @Attribute(.externalStorage) var studioPhoto: Data?
     /// Der Verkäufer hat das freigestellte Bild für die Übergabe gewählt. Standard: das Original.
     var useStudioPhoto: Bool = false
+    /// DA-Z2-0013: zugeschnittene Fassung des Originals, nur zusätzlich (W-A9). `nil` = nicht zugeschnitten; Zurücksetzen löscht sie.
+    @Attribute(.externalStorage) var croppedPhoto: Data?
     var stageRaw: Int = 0
     var strategyRaw: String = "fair"
     /// Preis, zu dem das Teil inseriert wird.
@@ -198,7 +200,8 @@ final class ClosetItem {
     }
 
     /// Foto für die Übergabe: das Original, außer der Verkäufer hat das freigestellte Bild gewählt (und es gibt eines).
-    var handoverPhoto: Data? { useStudioPhoto ? (studioPhoto ?? photo) : photo }
+    /// Mit Zuschnitt (DA-Z2-0013) die zugeschnittene Fassung statt des Originals; das freigestellte Bild geht vor.
+    var handoverPhoto: Data? { useStudioPhoto ? (studioPhoto ?? croppedPhoto ?? photo) : (croppedPhoto ?? photo) }
 
     /// Herkunft des Inseratspreises; leer (ältere Teile) zählt als eingetippt.
     var origin: PriceOrigin { PriceOrigin(rawValue: priceOrigin) ?? .own }
