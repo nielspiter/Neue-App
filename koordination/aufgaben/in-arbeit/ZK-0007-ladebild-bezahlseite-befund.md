@@ -7,7 +7,7 @@
 | Eingaben | `Apps/Zutatenklar/Sources/Recipe.swift`, `Sources/Views/PlanView.swift`, Texte `paywall.*`, `plan.price.*`, `scan.step.*`; Kern `PaywallView`, `ScanFlowView` (nur lesen); SOLL P10, P11 (PR 24); Plan `docs/branche/zugang2/Zutatenklar-bauplan.md` (PR ZK-0003). |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (Fotos brauchen CI-Lauf mit Bildern); vor ZK-6. |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2 (Helfer Sonnet), seit 6.12.2026 08:16 UTC |
 | Ergebnis | |
 
 Vorgeschlagen von Zugang 2 am 6.12.2026. Bezahlseite und Preise nur als Frage an den Inhaber; passt für beide Leitbilder.
