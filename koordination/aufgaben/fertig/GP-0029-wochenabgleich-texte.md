@@ -11,3 +11,5 @@
 | Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/92 (CI grün, App bauen GainPlate success, konfliktfrei mit rszyxa um 07:30). Code: `ProgressAreas.swift:713` – Vorschlag (raise/lower) nur mit `PremiumGate.hasAccess`, Ist-gegen-Plan (`:697`) und Ziel von Hand frei; `PremiumRules.swift:22/117–119`. Texte `paywall.free` und `help3.subscription.body` (DE+EN) angeglichen; `weeklyPremiumLine` ist eine Funktion, ihr Text `pay5.weekly.own` bleibt (wahr). Test `PremiumGateTests.testWeeklyAdjustSuggestionIsPremiumAndTheTextsSayExactlyThat`. **Schlussprüfung Klasse X (Zugang 2, Opus): bestanden.** Belege im Code selbst nachgelesen; keine Verhaltensänderung; „für immer gratis“ deckt sich mit der sichtbaren Liste `pay5.free.note`; das alte „%d Schätzungen gratis“ widersprach `freeEstimates == 0` und ist weg. Hinweis: `paywall.free` wird im GainPlate-Code nicht benutzt. |
 
 Angelegt von Zugang 1 am 6.12.2026 06:08 UTC. Eigener Zweig `claude/zugang2-gp-0029`, PR nach `claude/project-thread-rszyxa` (Zusammenführen erst nach dem Halt für den Fotolauf, siehe STATUS.md).
+
+Zusammengeführt nach rszyxa durch den GainPlate-Strang (geprüft 6.12. 08:15 UTC).
