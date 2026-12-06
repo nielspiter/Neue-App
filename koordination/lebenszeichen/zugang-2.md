@@ -93,3 +93,4 @@ GP-0090 bis GP-0094 und WW-0031/0032 geliefert. Keine Helfer mehr offen. Chat-We
 2026-12-06 15:40 UTC | GP-0100 geliefert (PR 199) | nicht ablesbar
 2026-12-06 15:42 UTC | GP-0098 geliefert (PR 203) | nicht ablesbar
 2026-12-06 15:44 UTC | GP-0101 geliefert (PR 202); offen nur GP-0095 (zurückgehalten wegen Konflikten mit offenen PRs) | nicht ablesbar
+2026-12-06 15:53 UTC | GP-0105 geliefert (PR 206) | nicht ablesbar

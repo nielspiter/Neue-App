@@ -38,3 +38,4 @@ Zeit UTC | Auftrag | Modell | geliefert | Grund, falls nein
 2026-12-06 15:40 | GP-0100 | Sonnet | ja | 
 2026-12-06 15:42 | GP-0098 | Sonnet | ja | 
 2026-12-06 15:44 | GP-0101 | Sonnet | ja | 
+2026-12-06 15:53 | GP-0105 | Sonnet | ja | 
