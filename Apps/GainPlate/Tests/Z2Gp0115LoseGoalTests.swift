@@ -166,8 +166,8 @@ final class Z2Gp0115LoseGoalTests: XCTestCase {
         let target: Int = try XCTUnwrap(ids.firstIndex(of: "target"))
         XCTAssertLessThan(birth, target)
         let year: Int = Calendar.current.component(.year, from: .now) - 17
-        XCTAssertFalse(AgeGate.isOldEnough(birthYear: year, minimumAge: Recipe.config.minimumAge))
-        XCTAssertTrue(AgeGate.isOldEnough(birthYear: year - 1, minimumAge: Recipe.config.minimumAge))
+        XCTAssertFalse(AgeGate.isOldEnough(birthYear: year, minimumAge: PersonalDataUpdate.minimumAge))
+        XCTAssertTrue(AgeGate.isOldEnough(birthYear: year - 1, minimumAge: PersonalDataUpdate.minimumAge))
         // Auch „Angaben ändern“ nimmt kein Geburtsjahr unter 18 an.
         XCTAssertEqual(PersonalDataUpdate.rejection(for: .init(sex: .male, birthYear: year, heightCm: 180)), .underAge)
     }
@@ -179,7 +179,7 @@ final class Z2Gp0115LoseGoalTests: XCTestCase {
             XCTAssertFalse(made.isLosing, answer)
             XCTAssertTrue(made.edCaution, answer)
             XCTAssertFalse(Protection.allowsLosePhase(plan: made, healthFlag: false), answer)
-            XCTAssertTrue(ProtectionGate.current(plan: made).protection, answer)
+            XCTAssertTrue(GateState.current(plan: made).protection, answer)
             // Im Schutzfall nie unter dem Verbrauch.
             XCTAssertGreaterThanOrEqual(made.weeklyGainKg, 0, answer)
         }
@@ -204,7 +204,7 @@ final class Z2Gp0115LoseGoalTests: XCTestCase {
         let low: GainPlan = plan(answers(weight: 55, target: 50))
         XCTAssertEqual(low.goal, .maintain)
         XCTAssertTrue(low.lowBMI)
-        XCTAssertTrue(ProtectionGate.current(plan: low).protection)
+        XCTAssertTrue(GateState.current(plan: low).protection)
         // „Etwas davon trifft zu“ (G-A5): Halten.
         XCTAssertEqual(plan(answers(health: LoseHealthCheck.applies)).goal, .maintain)
         // Über 65 (G-A5): Halten.
