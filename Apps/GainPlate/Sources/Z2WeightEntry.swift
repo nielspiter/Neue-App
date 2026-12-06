@@ -174,6 +174,6 @@ struct Z2WeightField: View {
     private func move(_ direction: Int) {
         guard Z2WeightEntry.canStep(kg: kg, direction: direction, unit) else { return }
         Haptics.tick()
-        withAnimation(.snappy) { kg = Z2WeightEntry.stepped(kg: kg, direction: direction, unit) }
+        Z2Motion.change(.snappy) { kg = Z2WeightEntry.stepped(kg: kg, direction: direction, unit) }
     }
 }

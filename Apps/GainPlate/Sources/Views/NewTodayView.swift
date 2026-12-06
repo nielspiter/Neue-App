@@ -191,7 +191,7 @@ struct NewTodayView: View {
                 .foregroundColor(style.primaryText.color)
             Spacer(minLength: style.spacing.s)
             Button(T("ns.saved.undo")) {
-                withAnimation { pendingMealRemoval = nil; pendingExerciseRemoval = nil }
+                Z2Motion.change { pendingMealRemoval = nil; pendingExerciseRemoval = nil }
             }
             .font(.subheadline.weight(.semibold))
             .buttonStyle(.borderless)
@@ -204,10 +204,10 @@ struct NewTodayView: View {
         commitExerciseRemoval()
         // D199: Stufe 2 nutzt die eine Leiste unten (8 Sekunden) statt der Zeile in der Liste.
         if UndoBar.isActive() {
-            withAnimation { UndoBar.deleteLater([meal], text: T("ns.today.mealRemoved"), in: context) }
+            Z2Motion.change { UndoBar.deleteLater([meal], text: T("ns.today.mealRemoved"), in: context) }
             return
         }
-        withAnimation { pendingMealRemoval = meal }
+        Z2Motion.change { pendingMealRemoval = meal }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(5))
             if pendingMealRemoval === meal { commitMealRemoval() }
@@ -224,10 +224,10 @@ struct NewTodayView: View {
         commitMealRemoval()
         commitExerciseRemoval()
         if UndoBar.isActive() {
-            withAnimation { UndoBar.deleteLater([entry], text: T("ns.today.exerciseRemoved"), in: context) }
+            Z2Motion.change { UndoBar.deleteLater([entry], text: T("ns.today.exerciseRemoved"), in: context) }
             return
         }
-        withAnimation { pendingExerciseRemoval = entry }
+        Z2Motion.change { pendingExerciseRemoval = entry }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(5))
             if pendingExerciseRemoval === entry { commitExerciseRemoval() }
