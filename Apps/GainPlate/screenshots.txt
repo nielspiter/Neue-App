@@ -394,6 +394,66 @@ privat-gp0121-fortschritt-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -
 privat-gp0121-fortschritt-neu-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 YES
 privat-gp0121-profil-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 NO
 privat-gp0121-profil-neu-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES
+
+# GP-0152 (D305) Seiten aus GP-0114 bis GP-0145 für das zweite Urteil (D214) und Niels' Durchklick, je hell und dunkel, Stufe 1 (s1) gegen Stufe 2 (s2),
+# wo es die Seite in Stufe 1 gibt. Schon vorhanden: Fragebogen-Seiten GP-0114/GP-0120 (privat-gp0114-, privat-gp0120-), Serie GP-0117, Aussehen GP-0121,
+# Gespeichert/Schnell-Eintrag/Erinnerungen/Einheiten GP-0110/0111 (privat-d291-), leere Zustände und Fehler (privat-s2-leer-, privat-s2-fehler-), Wasser/XXL.
+# Hier neu: Schritte und Verbrannt auf Heute (GP-0116, Karte mit -todayOneCard, braucht Apple Health im Simulator), Heute leer mit vier Mahlzeiten und Vorschlägen
+# (GP-0119, GP-0125, GP-0143), Plus-Menü und Training (GP-0131 a), Suche mit Vorschlägen und Portionen (GP-0131 b), Eintrag-Detail mit Menge (GP-0131 c),
+# Gewichtsverlauf (GP-0123), Wiegungen leer (GP-0143), Frage „Verbrannte Kalorien“ im Fragebogen (GP-0116, Nr. 17 in Stufe 2 ohne gewähltes Ziel),
+# fertiger Plan zum Antippen (GP-0133, Mikronährstoffe liegen unter dem Bildrand: kein Scroll-Argument), Willkommens-Telefon (GP-0133), Schutzfall (-seedED YES).
+# Nicht ansteuerbar (kein Startargument, bewusst nicht ergänzt): Vorname, Tempo-Schieber und Mitteilungs-Vorschau im Einstieg (bei -shotStage ausgeschaltet),
+# Tagesübersicht mit Tageswertung (GP-0118), Suchtreffer-Zeilen (GP-0124, kein Suchwort-Argument im neuen Suchblatt), „Konnte nicht gespeichert werden“ (GP-0128),
+# PDF-Bericht (GP-0132), Kalender (D277). Suchtreffer-Zeile und Wochenübersicht bleiben für den Durchklick auf dem Gerät.
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-gp0152-]
+light
+privat-gp0152-heute-aktivitaet-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -todayOneCard YES -ns.todayMoreOpen YES -gain.water.on YES -surfaceStage2 YES
+privat-gp0152-heute-leer-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEmpty YES -surfaceStage2 NO
+privat-gp0152-heute-leer-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEmpty YES -surfaceStage2 YES
+privat-gp0152-plus-menue-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 NO
+privat-gp0152-plus-menue-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 YES
+privat-gp0152-training-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotNewTraining YES -surfaceStage2 NO
+privat-gp0152-training-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotNewTraining YES -surfaceStage2 YES
+privat-gp0152-suche-vorschlaege-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotSearchTab all -surfaceStage2 NO
+privat-gp0152-suche-vorschlaege-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotSearchTab all -surfaceStage2 YES
+privat-gp0152-portion-banane-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotNewPortion Banane -surfaceStage2 NO
+privat-gp0152-portion-banane-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotNewPortion Banane -surfaceStage2 YES
+privat-gp0152-eintrag-detail-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotNewDetail YES -surfaceStage2 NO
+privat-gp0152-eintrag-detail-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotNewDetail YES -surfaceStage2 YES
+privat-gp0152-gewichtsverlauf-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 NO
+privat-gp0152-gewichtsverlauf-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 YES
+privat-gp0152-wiegungen-leer-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -showWeighIns YES -shotEmpty YES -surfaceStage2 NO
+privat-gp0152-wiegungen-leer-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -showWeighIns YES -shotEmpty YES -surfaceStage2 YES
+privat-gp0152-plan-s1-hell -shotStage 1 -seedDemo YES -newSurface YES -surfaceStage2 NO
+privat-gp0152-plan-s2-hell -shotStage 1 -seedDemo YES -newSurface YES -surfaceStage2 YES
+privat-gp0152-willkommen-s2-hell -shotStage 0 -shotWelcome YES -newSurface YES -surfaceStage2 YES
+privat-gp0152-frage-verbrannt-s2-hell -shotStage 0 -newSurface YES -surfaceStage2 YES -shotQuestion 17
+privat-gp0152-schutz-heute-aktivitaet-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -seedED YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES -gain.water.on YES
+privat-gp0152-schutz-training-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -seedED YES -surfaceStage2 YES -shotNewTraining YES
+privat-gp0152-schutz-gewichtsverlauf-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -seedED YES -surfaceStage2 YES -startTab progress
+privat-gp0152-schutz-plus-menue-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -seedED YES -surfaceStage2 YES -shotEntryChoice YES
+dark
+privat-gp0152-heute-aktivitaet-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -todayOneCard YES -ns.todayMoreOpen YES -gain.water.on YES -surfaceStage2 YES
+privat-gp0152-heute-leer-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEmpty YES -surfaceStage2 NO
+privat-gp0152-heute-leer-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEmpty YES -surfaceStage2 YES
+privat-gp0152-plus-menue-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 NO
+privat-gp0152-plus-menue-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 YES
+privat-gp0152-training-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotNewTraining YES -surfaceStage2 NO
+privat-gp0152-training-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotNewTraining YES -surfaceStage2 YES
+privat-gp0152-suche-vorschlaege-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotSearchTab all -surfaceStage2 NO
+privat-gp0152-suche-vorschlaege-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotSearchTab all -surfaceStage2 YES
+privat-gp0152-portion-banane-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotNewPortion Banane -surfaceStage2 NO
+privat-gp0152-portion-banane-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotNewPortion Banane -surfaceStage2 YES
+privat-gp0152-eintrag-detail-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotNewDetail YES -surfaceStage2 NO
+privat-gp0152-eintrag-detail-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotNewDetail YES -surfaceStage2 YES
+privat-gp0152-gewichtsverlauf-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 NO
+privat-gp0152-gewichtsverlauf-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 YES
+privat-gp0152-wiegungen-leer-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -showWeighIns YES -shotEmpty YES -surfaceStage2 NO
+privat-gp0152-wiegungen-leer-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -showWeighIns YES -shotEmpty YES -surfaceStage2 YES
+privat-gp0152-plan-s1-dunkel -shotStage 1 -seedDemo YES -newSurface YES -surfaceStage2 NO
+privat-gp0152-plan-s2-dunkel -shotStage 1 -seedDemo YES -newSurface YES -surfaceStage2 YES
+privat-gp0152-willkommen-s2-dunkel -shotStage 0 -shotWelcome YES -newSurface YES -surfaceStage2 YES
+privat-gp0152-frage-verbrannt-s2-dunkel -shotStage 0 -newSurface YES -surfaceStage2 YES -shotQuestion 17
 light
 
 # GP-0056 (D226) Fehlerzustände in Stufe 2: kein Netz, Foto-Auswertung fehlgeschlagen, Strichcode unbekannt. Vorher = Stufe 1, nachher = Stufe 2.
