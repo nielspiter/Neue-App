@@ -27,6 +27,8 @@ struct NewTodayView: View {
     /// Blatt „Tagesübersicht“ (D30, Leitbild „Tagesscore“ ohne Punktzahl): Antippen des Rings.
     @State private var showsDaySheet = false
     private var day: Date { NewTodayWeek.chosenDay(selectedDay) }
+    /// D189: Wasser-Karte nur, wenn „Wasser erfassen“ eingeschaltet ist.
+    @AppStorage(EverydaySettings.waterOnKey) private var waterOn = EverydaySettings.waterOn
     private var isToday: Bool { Calendar.current.isDateInToday(day) }
     /// D108: gelöschte Mahlzeit bleibt 5 Sekunden zurückholbar, bevor sie wirklich entfernt wird.
     @State private var pendingMealRemoval: Meal?
@@ -55,7 +57,7 @@ struct NewTodayView: View {
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 if showsNumbers {
                     // Wisch-Karten wie im Leitbild (D22): Kalorien + Makros, weitere Nährwerte, Wasser.
-                    NewTodayPages(meals: todayMeals, showsWater: ProtectionGate.shows(.waterSteps, gate), isToday: isToday,
+                    NewTodayPages(meals: todayMeals, showsWater: NewWaterAmounts.showsCard(protectionShows: ProtectionGate.shows(.waterSteps, gate), waterOn: waterOn), isToday: isToday,
                                   day: day) {
                         VStack(spacing: style.spacing.s) {
                             kcalCard
