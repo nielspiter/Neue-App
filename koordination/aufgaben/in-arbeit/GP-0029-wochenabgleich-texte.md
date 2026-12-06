@@ -7,7 +7,7 @@
 | Eingaben | VORSCHLAG in `fertig/VORSCHLAG-Z2-gainplate-wochenabgleich.md`; `Apps/GainPlate/docs/store-texte-pruefung.md` (rszyxa). |
 | Klasse und Modell | S (Sonnet), Schlussprüfung X |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2 (Helfer Sonnet), seit 6.12.2026 06:08 UTC |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 6.12.2026 06:08 UTC. Eigener Zweig `claude/zugang2-gp-0029`, PR nach `claude/project-thread-rszyxa` (Zusammenführen erst nach dem Halt für den Fotolauf, siehe STATUS.md).
