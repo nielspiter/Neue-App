@@ -4594,3 +4594,24 @@
 
 // D178
 "ns.help3.protection.body" = "If you stated a history of an eating disorder in the questionnaire or your weight is very low, GainPlate becomes calmer: no remaining numbers, no streaks, no food ideas and no suggestions to eat more. You find help contacts in Profile under “Help”. GainPlate does not replace medical care.";
+
+/* D179/D180: Hilfe P8 und Grundlagen auf der neuen Oberfläche */
+"ns.help.protein.where" = "Profile › My goals";
+"ns.help.macros.where" = "Profile › My goals";
+"ns.help.weighing.where" = "Progress: log weight; reminder under Profile › Reminders";
+"ns.help.goalGain.where" = "Profile › My goals";
+"ns.help.goalMaintain.where" = "Profile › My goals";
+"ns.help.goalLose.where" = "Profile › My goals";
+"ns.help.loseSafety.where" = "Profile › My goals";
+"ns.help.appetite.where" = "You log meals on “Today”";
+"ns.help.training.where" = "Not part of the new interface; you log workouts with the plus button on “Today”";
+"ns.help.programStyles.where" = "Not part of the new interface";
+"ns.help.weekBudget.where" = "Not part of the new interface";
+"ns.help.weekPlan.where" = "Not part of the new interface";
+"ns.help.barcode.where" = "“Today”: plus button › Barcode";
+"ns.help.health.where" = "Profile › Apple Health";
+"ns.help.reminders.where" = "Profile › Reminders";
+"ns.help.backup.where" = "Profile › Export and backup";
+"ns.help.missedDays.where" = "“Today”: pick the day in the week strip and add entries";
+"ns.help.missedDays.body" = "It happens to everyone. A day without entries does not count as 0 in the weekly check, it is simply missing. You can add meals later on “Today”, even roughly with “approx.”. If a day with few entries looks incomplete, “Today” asks once, calmly. With “No, not everything” that day does not count in the weekly check, and your target stays as it is while there are too few usable days. It is about the average over weeks, not a perfect day.";
+"ns.p8.basics.calm.body" = "For you, numbers move into the background: no remaining amounts, no streaks, no pressure. Eating regularly and having good support matter more than any number. You can find help contacts in Profile under “Help” at any time. The app does not replace medical or therapeutic care.";
