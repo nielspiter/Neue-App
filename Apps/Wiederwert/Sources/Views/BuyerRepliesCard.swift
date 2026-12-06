@@ -5,6 +5,7 @@ import PhotoCore
 /// Nichts wird gesendet oder gespeichert; kopiert wird nur auf Tippen.
 struct BuyerRepliesCard: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let templates: [ReplyTemplate]
     @State private var copiedID: String?
 
@@ -18,9 +19,13 @@ struct BuyerRepliesCard: View {
                 ForEach(templates) { template in
                     Divider()
                     VStack(alignment: .leading, spacing: 6) {
-                        HStack(spacing: 12) {
+                        // WW-0023: Bei sehr großer Schrift steht der Kopieren-Knopf unter dem Titel statt daneben.
+                        let layout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+                                                                         : AnyLayout(HStackLayout(spacing: 12))
+                        layout {
                             Text(template.title).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
-                            Spacer()
+                                .fixedSize(horizontal: false, vertical: true)
+                            if !dynamicTypeSize.isAccessibilitySize { Spacer() }
                             Button {
                                 UIPasteboard.general.string = template.text
                                 Haptics.tick()
