@@ -141,7 +141,9 @@ final class Lexicon {
         if let exact = byENumber[key] { return exact }
         // "E472f" ist nicht einzeln geführt, aber wie die Familie E472 zu behandeln.
         let family = String(key.prefix { $0.isNumber || $0 == "E" })
-        return byENumber.first { $0.key.hasPrefix(family) && family.count >= 4 }?.value
+        guard family.count >= 4 else { return nil }
+        // Fester Treffer statt zufälliger Reihenfolge des Wörterbuchs: das kleinste Familienmitglied (E472a vor E472b).
+        return byENumber.filter { $0.key.hasPrefix(family) }.min { $0.key < $1.key }?.value
     }
 
     /// Eintrag für eine Zutat: zuerst die E-Nummer, dann das längste passende Wort im gedruckten Text, dann im Namen.
