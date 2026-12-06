@@ -17,6 +17,8 @@ struct GainPlateWidgetBundle: WidgetBundle {
         DayWidget()
         PhotoWidget()
         ActionsWidget()
+        // GP-0132 (Nr. 94): Live-Aktivität „Noch offen heute“ (startet nur die App, nur nach eigener Wahl).
+        KcalLiveActivity()
     }
 }
 
