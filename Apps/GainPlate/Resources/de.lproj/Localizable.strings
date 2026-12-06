@@ -4675,3 +4675,9 @@
 "z2.range.joined" = "%1$@ · %2$@";
 "s2.days.title" = "Tage mit Einträgen: %d von %d";
 "s2.days.note" = "Die letzten 7 Tage. Ein freier Tag ist kein Rückschritt.";
+"s2.weekReview.average" = "Ø pro Tag";
+"s2.weekReview.days" = "Tage mit Einträgen";
+"s2.weekReview.daysValue" = "%d von 7";
+"s2.weekReview.weight" = "Gewicht (Trend)";
+"s2.weekReview.most" = "An den meisten Tagen war etwas eingetragen. So sind die Zahlen verlässlicher.";
+"s2.weekReview.few" = "An einigen Tagen fehlt noch etwas. Die Zahlen sind deshalb nur ein grober Hinweis.";
