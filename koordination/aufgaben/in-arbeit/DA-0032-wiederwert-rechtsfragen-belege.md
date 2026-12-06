@@ -7,7 +7,7 @@
 | Eingaben | PR 181 (Beschreibung, Folgevorschläge); e4wcma 6c4895c9; `proxy/` auf cznay1/hebc7k; `docs/MESSLATTE.md` A17. |
 | Klasse und Modell | S (Sonnet) für Belege, Endprüfung Klasse X (Datenschutz) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 15:30 UTC, Helfer läuft; X-Endprüfung folgt |
-| Ergebnis |  |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), geliefert, X-Endprüfung bestanden nach Korrektur; Zugang 1 macht die Fragebogen-Karte |
+| Ergebnis | Geliefert 2026-12-06 15:37 UTC: PR https://github.com/nielspiter/Neue-App/pull/204 (nur docs/branche/zugang2/wiederwert-datenschutz-belege.md, Kopf eef6d4cd). X-Prüfung (frischer Opus, gegen Code): 8 Ungenauigkeiten korrigiert (u. a. Proxy-Stand e4wcma vs. hebc7k, fehlende Texte „keine Kopie“/„nur auf dem iPhone“ in core.consent, Zwischenablage auch bei Plattformwechsel geleert). OpenAI/Cloudflare/eBay-Seiten nur als Suchauszug belegt (Netz gesperrt). Offen: veröffentlichter Proxy-Stand; privacy.html sagt „nur auf dem iPhone gespeichert“ und nennt die Rückfrage, die Wiederwert nie sendet; APP.md:153 veraltet; Verantwortlicher Platzhalter. |
 
 Angelegt von Zugang 1 am 6.12.2026 13:55 UTC auf Wunsch des Wiederwert-Strangs. Eigener Zweig `claude/zugang2-da-0032`, PR nach `claude/project-thread-cznay1`.
