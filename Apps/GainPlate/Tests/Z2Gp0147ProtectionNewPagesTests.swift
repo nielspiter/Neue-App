@@ -138,7 +138,7 @@ final class Z2Gp0147ProtectionNewPagesTests: XCTestCase {
             for paused in [false, true] {
                 for skipped in ["", TodayIdeas.dayKey(now)] {
                     for budget in [false, true] {
-                        let state = TodayIdeas.state(stage2: true, isToday: true, own: own, list: list, remainingKcal: 900,
+                        let state = NewTodayIdeas.state(stage2: true, isToday: true, own: own, list: list, remainingKcal: 900,
                                                      withinBudget: budget, paused: paused, skippedDay: skipped, now: now, protection: prot)
                         XCTAssertEqual(state, .hidden, "\(name) paused=\(paused) skipped=\(skipped) budget=\(budget)")
                     }
@@ -149,7 +149,7 @@ final class Z2Gp0147ProtectionNewPagesTests: XCTestCase {
         }
         for state in protectedGates { XCTAssertFalse(ProtectionGate.shows(.ideas, state), state.refreshKey) }
         // Gegenprobe: ohne Schutz kommen Ideen.
-        let free = TodayIdeas.state(stage2: true, isToday: true, own: own, list: list, remainingKcal: 900, withinBudget: false,
+        let free = NewTodayIdeas.state(stage2: true, isToday: true, own: own, list: list, remainingKcal: 900, withinBudget: false,
                                     paused: false, skippedDay: "", now: now, protection: Protection(plan: plan()))
         if case .ideas = free {} else { XCTFail("Ohne Schutz sollen Ideen erscheinen") }
     }
