@@ -71,3 +71,6 @@ Zeit UTC | Paket | Restkontingent
 - Geliefert seit 12:25: GP-0075 (PR 167), GP-0080 (PR 168), GP-0085 (PR 172), WW-0025 (Vorrang, Lauf grün, 233 Tests), WW-0026 (PR 169), WW-0027 (PR 173), ZK-0009 (PR 174, in nah gemergt).
 - In Arbeit: GP-0082, GP-0083, GP-0084, GP-0087; WW-0028 (PR 170 grün, 237 Tests) wartet auf unabhängige Endprüfung der Datenschutz-Aussagen.
 - auftraege.md und PR 7 gelesen: nichts Neues.
+
+## 2026-12-06 14:18 UTC
+Läuft. WW-0031 nachgebessert eingetragen (PR 184, 260 grün). In Arbeit: WW-0032, GP-0090, GP-0091, GP-0092. Chat umbenannt in „Apps · Alle · Zugang 2 Dauerbetrieb“.
