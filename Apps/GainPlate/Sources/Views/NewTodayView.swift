@@ -431,7 +431,15 @@ struct NewTodayView: View {
                         .foregroundColor(style.secondaryText.color)
                 }
                 Spacer(minLength: style.spacing.s)
-                Button { showsDaySheet = true } label: { ring(progress: s.kcalProgress) }
+                Button { showsDaySheet = true } label: {
+                    if Z2Plate.isOn() {
+                        // GP-0051: nur mit Startargument -z2Plate YES und Stufe 2; sonst bleibt der Ring.
+                        Z2PlateView(shares: Z2Plate.shares(protein: s.eatenAmount(.protein), carbs: s.eatenAmount(.carbs),
+                                                           fat: s.eatenAmount(.fat)))
+                    } else {
+                        ring(progress: s.kcalProgress)
+                    }
+                }
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("ns.day.title"))
             }
