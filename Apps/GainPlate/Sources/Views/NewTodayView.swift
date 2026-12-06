@@ -598,7 +598,7 @@ struct NewTodayView: View {
                 // Kleiner Ring je Nährwert (Branchenstandard): Anteil gegessen am Tagesziel, höchstens voll.
                 let share: Double = min(max(s.eatenAmount(macro) / target, 0), 1)
                 ZStack {
-                    Circle().stroke(style.accent(for: macro).color.opacity(0.2), lineWidth: 4)
+                    Circle().stroke(style.accent(for: macro).color.opacity(style.ringTrackOpacity(for: macro)), lineWidth: 4)
                     Circle()
                         .trim(from: 0, to: CGFloat(share))
                         .stroke(style.accent(for: macro).color, style: StrokeStyle(lineWidth: 4, lineCap: .round))
