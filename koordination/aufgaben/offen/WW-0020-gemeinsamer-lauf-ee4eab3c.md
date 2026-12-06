@@ -6,7 +6,7 @@
 | Abnahmekriterien | Wegwerf-Zweig `claude/zugang2-ww-0020` genau auf ee4eab3c, dort nur Wiederwert in `aktive_apps.txt` eintragen; CI-Lauf (Bauen + Tests) vollständig. Ergebnis im Paket: Lauf-Link, Anzahl Tests bestanden/gesamt. **Fehler nicht selbst beheben**, nur melden (Datei, Zeile, Meldung). Wegwerf-Zweig danach nicht zusammenführen. |
 | Eingaben | `claude/project-thread-e4wcma` @ ee4eab3c; Vorbild WW-0010 (fertig/). |
 | Klasse und Modell | R (Haiku) |
-| Abhängigkeiten | keine (sofort nehmbar) – **höchste Priorität vor allen anderen Paketen** |
+| Abhängigkeiten | keine (sofort nehmbar) – **VORRANG: als Nächstes nehmen, höchste Priorität vor allen anderen Paketen** |
 | Bearbeiter und Prüfer | Zugang 2; Ergebnis prüft der Wiederwert-Strang (lädt bei Grün die nächste TestFlight-Fassung hoch) |
 | Ergebnis | |
 
