@@ -4810,11 +4810,11 @@
 "gp120.source.web" = "Through a web search";
 "gp120.source.other" = "Somewhere else";
 "nq114.apps.title" = "Have you used other calorie apps before?";
-"nq114.apps.sub" = "Your answer does not change your plan and is not sent for analysis. It is stored in GainPlate on this iPhone, so it is also part of an iCloud or computer backup of your iPhone.";
+"nq114.apps.sub" = "Your answer does not change your plan and is not sent for analysis. It is stored in GainPlate on this iPhone and included in your own backup and in iCloud or computer backups of your iPhone.";
 "nq114.apps.yes" = "Yes";
 "nq114.apps.no" = "No";
 "nq114.hurdles.title" = "What has held you back so far?";
-"nq114.hurdles.sub" = "Pick all that apply. Your choice does not change your plan and is not sent for analysis. It is stored in GainPlate on this iPhone, so it is also part of an iCloud or computer backup of your iPhone.";
+"nq114.hurdles.sub" = "Pick all that apply. Your choice does not change your plan and is not sent for analysis. It is stored in GainPlate on this iPhone and included in your own backup and in iCloud or computer backups of your iPhone.";
 "nq114.hurdles.time" = "No time";
 "nq114.hurdles.complicated" = "Too complicated";
 "nq114.hurdles.appetite" = "I often lack appetite";
