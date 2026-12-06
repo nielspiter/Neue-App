@@ -195,7 +195,8 @@ schwerer Befund, der sich am Foto nicht bestätigen lässt, bleibt offen, bis er
 
 Grundlage: `docs/qualitaet/gegenlesen/vorgaben-runde2.md`, `gesamt-unterlagen.md` und die Stellungnahme
 `vorgaben-antwort-2.md`. Diese Regeln gehen allen älteren Stellen vor, auch in `docs/SCHLEIFE.md`,
-`docs/ERLEBNIS_KENNZAHLEN.md` und `CLAUDE.md`.
+`docs/ERLEBNIS_KENNZAHLEN.md` und `CLAUDE.md`. Ausgenommen sind das Wort des Inhabers und jüngere datierte Einträge in
+Handbuch Teil E (Rangfolge im Kopf von `docs/BAUHANDBUCH.md`).
 
 **11. Eine einzige Freigaberegel.** Punktzahl und Freigabe werden getrennt ausgewiesen. Ein Stand ist „einreichbar“,
 wenn alles zugleich gilt: mindestens 85 Punkte, alle Pflichtpunkte des eigenen Solls bestanden, kein offener
@@ -346,6 +347,9 @@ viele Funktionen. Gemessen wird je App:
 - **Benutzerführung und Menü** auf dem Niveau der besten Apps der Nische.
 
 **34. Methode „beste Vorlage“ (Vorgabe des Inhabers, seine Pizza-Regel).** Keine App wird im leeren Raum entworfen.
+*Überholt für Apps mit Leitbild (Inhaber 4.12.2026 abends):* Dort gilt die Leitbild-Methode (Handbuch Teil E, „Geltende
+Entscheidungen“): ein Leitbild statt zwei bis drei Vorlagen (Punkt 1), Übernahme nach dem Bauplan „jetzt / später / nie“
+statt „Summe der Vorteile“ (Punkt 2), Bildschirm-Inventar statt Vorlagen-Blatt. Die Punkte 3 bis 5 gelten weiter.
 Eine Pizzeria übernimmt die bewährte Margherita, macht sie besser und setzt erst dann Eigenes obendrauf. Für jede App
 gilt in dieser Reihenfolge:
 1. **Vorlagen wählen:** die zwei bis drei besten Apps, die dasselbe oder etwas sehr Ähnliches tun. Wo wir neu sind,
@@ -412,7 +416,8 @@ Design ansieht, dass kein großer Anbieter dahintersteht. Gilt für alle Apps, z
 übertragen. Woran es gemessen wird:
 
 1. **Eigenes Gesicht auf hohem Niveau:** ein Stil zwischen Apple und den besten Apps der jeweiligen Nische, keine
-   Baukasten-Optik, keine 1:1-Kopie einer Vorlage (Nr. 34).
+   Baukasten-Optik, keine 1:1-Kopie einer Vorlage (Nr. 34). Für Apps mit Leitbild: Abläufe nah am Leitbild, Farben,
+   Bilder, Texte, Symbole und Namen nie ähnlich (Handbuch Teil E, Leitbild-Methode).
 2. **Farbe sparsam und mit Bedeutung:** eine Akzentfarbe für die Hauptaktion der Ansicht; Auswahl über Form und
    Schriftgewicht; Datenfarben nur für Daten; keine Verläufe und kein Leuchten als Schmuck.
 3. **Feine Typografie:** höchstens vier Textrollen je Ansicht (Titel, Kennzahl oder Abschnitt, Inhalt, Zusatz), eine
@@ -474,7 +479,8 @@ die Suche gefunden.
 GainPlate ist kein reiner Zunehm-Helfer mehr, sondern ein Kalorienzähler für drei Ziele: Muskeln aufbauen, Gewicht
 halten, abnehmen. Maßstab ist damit auch der Vergleich mit den allgemeinen Kalorienzählern (Cal AI, Yazio,
 MyFitnessPal, Fddb, Lifesum, MacroFactor): mindestens gleich gut im Kern, eigenständig im Aussehen (kein Nachbau
-einer einzelnen App, Mittelweg aus mehreren), ehrlicher bei Preis und Daten. Der Marktbericht und der
+einer einzelnen App; *überholt 4.12. abends:* „Mittelweg aus mehreren“, es gilt das Leitbild Cal AI nach der
+Leitbild-Methode, Handbuch Teil E), ehrlicher bei Preis und Daten. Der Marktbericht und der
 Funktionsvergleich für GainPlate werden dafür neu geschrieben. Das Abnehmen bleibt ausgeblendet, bis der Prüfer
 diese Pflichtpunkte als belegt abgenommen hat (Urteil vom 3.12.2026, docs/qualitaet/gegenpruefung.md auf 2pechx):
 (G-A1) Abnehmen endet von selbst am Ziel oder wenn der BMI aus Wiegungen unter 18,5 fällt; unter 17,5 greift der

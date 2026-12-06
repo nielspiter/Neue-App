@@ -44,7 +44,8 @@ nichts überschrieben wird). Ein Befund ohne Quelle wird als **vorläufig** eing
 
 ### A3 Lesereihenfolge für einen neuen Strang oder einen zweiten Zugang
 
-Für einen zweiten Zugang gilt die ausführlichere Reihenfolge in `docs/UEBERGABE.md` Abschnitt 4.
+Für einen zweiten Zugang gilt die ausführlichere Reihenfolge in `docs/UEBERGABE.md` Abschnitt 4. Jede Sitzung beider
+Zugänge liest davor `koordination/SOLL.md` und `koordination/STATUS.md` (nur auf `cznay1`).
 
 1. `CLAUDE.md` 2. diese Seite 3. `docs/ERFAHRUNG.md` (A4) 4. `docs/LEHREN.md` 5. `docs/SCHLEIFE.md`,
 `docs/MESSLATTE.md` 6. `docs/design/PREMIUM_LEITFADEN.md`, `docs/design/VORBILDER.md` 7. `docs/NEUE_APP_HINZUFUEGEN.md`,
@@ -73,7 +74,7 @@ Vor Schritt 1 wird die Art bestimmt. Eine App kann zwei Arten haben (zum Beispie
 
 | Art | Wann | Beispiele | Was anders läuft |
 |---|---|---|---|
-| **V** nach Vorbild | Es gibt einen Marktführer, dessen Umfang der Maßstab ist. | GainPlate (MacroFactor, Cal AI), Zutatenklar (Yuka, TagHalal), Fangbuch (Fishbrain) | Schritt 2 ist der Kern: Funktions- und Menükarte des Vorbilds. Darstellung, Namen und Abläufe eigenständig. |
+| **V** nach Vorbild | Es gibt einen Marktführer, dessen Umfang der Maßstab ist. | GainPlate (Leitbild Cal AI), Zutatenklar (Yuka, TagHalal), Fangbuch (Fishbrain) | Schritt 2 ist der Kern: Bildschirm-Inventar des Leitbilds (Teil E, Leitbild-Methode). Abläufe nah am Leitbild; Darstellung und Namen eigenständig (Liste „nie ähnlich“). |
 | **U** Überschneidung | Eine eigene App derselben Familie ist schon gebaut. | Fundwert und Kartenwert (Familie Wiederwert), Bauchgefühl (Familie Zutatenklar) | Bausteine der Träger-App übernehmen, Schritte 4 bis 6 kürzer. Pflicht: eigener Nutzen und eigene Aufbau-Variante, sonst Apple 4.3. |
 | **N** neu, anderer Kern-Typ | Die Kernleistung ist nicht „Foto rein, Einschätzung raus“. | Fahrtenbuch (Standort, Fahrt-Erkennung), Jagd-Karte (Karten), Getrennte Eltern (Teilen) | Zusätzliche Schritte 3a (Konzeptfragen) und 5a (Kern erweitern). Oft Fach- oder Rechtsprüfung und fremde Daten. Mehr Zeit des Inhabers. |
 | **L** Länder-Start | Bewährte App in neuem Land mit eigener Sprache und örtlichen Daten. | noch keine | Nur Schritte 1 (Land), 4, 9, 10, 11, 12. Apple sieht dieselbe App. |
@@ -239,6 +240,7 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
 - **fest** Bei den größten Schriften Zahlen-Kacheln untereinander setzen; nebeneinander trennen sie Wörter mitten im
   Wort (Wiederwert c61c83a2).
 - **fest** Ruhig, Systemschrift, Farbe nur mit Bedeutung. Mittelweg aus drei bis fünf Vorbildern, nichts wirkt kopiert.
+  *Überholt für Apps mit Leitbild (4.12. abends, Teil E):* Abläufe nah am einen Leitbild, Aussehen eigen nach der Liste „nie ähnlich“.
 - **fest** Abgenommen wird an lückenlosen Bildfolgen echter Aufgaben mit demselben Datenbestand, nicht an einer
   Navigationskarte auf Papier.
 - **fest** Nie erfundene Nutzerzahlen, Bewertungen oder Auszeichnungen (Messlatte Nr. 39).
@@ -355,9 +357,10 @@ wenn er datiert und neuer als die betroffene Messlatten-Stelle ist; sonst gilt d
 | Preise | Der Strang wählt den Preis selbst nach der Preis-Regel; der Inhaber sieht ihn als „Schon erledigt“ mit Einspruch | „Preis und Grenze bestätigt der Inhaber“ (Schritt 4 alt), „Karte beim Inhaber“ (4.12.) |
 | Zahl bei unsicherer Schätzung | Regel „Zahl bei unsicherer Schätzung“ unten (drei Fälle) | Register-Zeile 2.12., soweit sie „Schätz-Apps“ allgemein nannte; Messlatte A7 und Fehlerliste „eine einzelne Zahl“, soweit sie die Kalorien in GainPlate betreffen (dort gilt Nr. 38a) |
 | Bildschirmaufnahmen des Inhabers | Regel „Bildschirmaufnahmen des Inhabers“ unten | „nie Aufnahmen des Inhabers an Modell-Anbieter“ (Schritt 2 alt) |
-| Stand des Kontingents | Konto 1 liest ihn selbst ab, Zugang 2 meldet ihn aus get_session (Kontingent-Regel unten) | „den Stand kann nur der Inhaber ablesen“ |
+| Stand des Kontingents | Claude kann ihn nicht ablesen (5.12.); Schätzung melden, die Zahl nennt der Inhaber auf Nachfrage einmal je Woche (`koordination/SOLL.md` „Auslastung der Wochenlimits“) | „Konto 1 liest ihn selbst ab“ (4.12.); Bremse bei 50 % und 80 % (Kontingent-Regel Punkt 3, überholt durch den Kontingent-Ausgleich 5.12.) |
 | Ablage von Ergebnissen | Was eine App braucht, liegt im Repo (Konkurrenz-Erfassung unter `docs/branche/`) | Verweise auf `/mnt/project-files/…` in Schritt 2 und in `docs/RUNDEN.md` (nur Arbeitsablage des ersten Projekts) |
 | Aktive Apps | `docs/PORTFOLIO.md`, Tabelle „Alle Apps heute“ (Vorrang GainPlate, Pilot der ersten Einreichung Wiederwert) | Kopf vom 28.11., `scripts/aktive_apps.txt` als Aussage über das Portfolio (die Datei steuert nur die CI); „alle 30 Apps“ (`docs/EINREICHEN.md`, `docs/KONZEPT.md`) und „danach Rotstift und GainPlate“ (`docs/SCHLEIFE.md`, 28.11.) |
+| Methode je App | Leitbild-Methode (Teil E, „Geltende Entscheidungen“, 4.12. abends): ein Leitbild, Bildschirm-Inventar, „jetzt / später / nie“ | für Apps mit Leitbild: Messlatte Nr. 34 Punkte 1 und 2 und das Vorlagen-Blatt, Nr. 42 „Mittelweg aus mehreren“, Schritt 6 „Mittelweg aus drei bis fünf Vorbildern“, `docs/SCHLEIFE.md` „Oberste Priorität“, Spalte „Vorlage-Apps“ in `docs/PORTFOLIO.md` |
 
 Begriffe (Stränge, Modellnamen, Zweig-Kürzel): `docs/UEBERGABE.md`, Abschnitt „Begriffe“.
 
@@ -368,9 +371,10 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
 
 | Datum | Entscheidung | Von | Einspruch bis |
 |---|---|---|---|
-| 5.12.2026 | **Soll-Konzept Zwei-Zugang-Betrieb** (20:10 UTC): `koordination/SOLL.md` auf `cznay1` gilt für beide Zugänge und ergänzt die bisherigen Abmachungen (bei Widerspruch gilt die Abmachung, bis der Inhaber entscheidet). Arbeit als Paketdateien in `koordination/aufgaben/offen/` (Klasse R Haiku, S Sonnet, M Opus, X Fable), mindestens 10 offen; Lebenszeichen in `koordination/lebenszeichen/`; Prüfung immer durch den anderen Zugang, nur Zugang 1 führt zusammen. | Inhaber | – |
+| 5.12.2026 | **Soll-Konzept Zwei-Zugang-Betrieb** (20:10 UTC): `koordination/SOLL.md` auf `cznay1` gilt für beide Zugänge und ergänzt die bisherigen Abmachungen (bei Widerspruch gilt die Abmachung, bis der Inhaber entscheidet). Arbeit als Paketdateien in `koordination/aufgaben/offen/` (Klasse R Haiku, S Sonnet, M Opus, X Fable), mindestens 10 offen; Lebenszeichen in `koordination/lebenszeichen/`; Paketprüfung immer durch den anderen Zugang, nur Zugang 1 führt zusammen; Punktzahl und Freigabe bleiben beim Prüfer von Zugang 1 (`docs/UEBERGABE.md` Abschnitt 5 Nr. 3). | Inhaber | – |
 | 5.12.2026 | **Auffangnetz und Kontingent-Ausgleich** (19:06 UTC): Wächter auf `hebc7k` alle 5 Min weckt stehende Sitzungen über Bot-Kommentar in Weckruf-PR (6/7), Puls-Zweige `claude/puls-z1/-z2`. Beide Abos gleichmäßig bis zum Zurücksetzen aufbrauchen (Konto 1 Mi 11:00, Konto 2 Sa 09:00 Wien); fast leeres Konto macht nur Eigenes, Rest als Aufträge ans andere. Wortlaut: `docs/UEBERGABE.md` „Dauerbetrieb ohne Inhaber“. | Inhaber | – |
 | 5.12.2026 | **Dauerbetrieb ohne Inhaber** (16:25 UTC): Der Inhaber ist nicht Teil des Betriebs, überwacht und bestätigt nichts. Jeder Strang und Zugang 2 weckt sich nach jeder Runde selbst (`send_later` 1 bzw. 2 Min), füllt seinen Vorrat selbst (dann Wiederwert, dann Zutatenklar vorziehen); Kontrolle allein bei Claude. Meldungen an ihn nur Information, nie Wartegrund; nur Geld, Recht, Geheimnisse, Einreichen, Handeln in seinem Namen warten. Wortlaut: `docs/UEBERGABE.md` Abschnitt „Dauerbetrieb ohne Inhaber“. | Inhaber | – |
+| 4.12.2026 | **Leitbild-Methode** (abends): Jede App hat genau ein Leitbild, den Marktführer ihrer Kernleistung in Deutschland (GainPlate: Cal AI; die übrigen stehen in `Apps/<Name>/SOLL.md`). Vorarbeit je App: Bildschirm-Inventar des Leitbilds aus öffentlichen Quellen (jeder Bildschirm mit Zweck, Elementen und Weg dorthin, Hauptablauf vom ersten Start bis zum Ergebnis, Bezahlseite mit Preisen und Datum), daneben die Spalte „<App> heute“, je Bildschirm der Bauplan „jetzt / später / nie“ und die Liste „nie ähnlich“ (Farben, Bilder, Texte, Symbole, Namen des Leitbilds). Übernommen werden Funktionen und Abläufe, nie Aussehen oder Wortlaut (Messlatte, Abschnitt „Punktzahl“). Für Apps mit Leitbild ersetzt das die Methode „beste Vorlage“ (Messlatte Nr. 34: zwei bis drei Vorlagen, Summe der Vorteile) und das Vorlagen-Blatt. Quelle: `docs/PORTFOLIO.md` „Alle Apps heute“, Auftrag A-2026-12-05-5 in `docs/abstimmung/auftraege.md`. Ein Zweitbild ist nur für einen abgegrenzten Teilablauf erlaubt, den das Leitbild nicht abdeckt (Beispiel: Wiederwert, Vinted für das Einstellen von Kleidung); es steht mit eigenen Zeilen im Inventar und bekommt ebenfalls eine Liste „nie ähnlich“. (Variante A, 6.12.2026) | Inhaber | – |
 | 4.12.2026 | Rechtsform: Start mit Einzelgewerbe (Anmeldung ab 16./17.12.), erste Tests beobachten, bei höherer Nachfrage zügig auf eine UG umbauen. Vorschlag des Projekts für die Schwelle: zwei Monate hintereinander über 500 € Einnahmen aller Apps. Verkäufer im Store ist bis dahin der Name des Inhabers. | Inhaber | – |
 | 4.12.2026 | Die Grenze „KI-Kosten: Ziel 5 %, bis 7 % geduldet“ gilt für den Durchschnitt der zahlenden Kunden; ein neuer Modelltest erst über 7 % oder bei einem deutlich günstigeren neuen Modell. Monatsgrenzen bleiben als Notbremse, bis 12.12. nicht ändern. | Projekt | 11.12. |
 | 4.12.2026 | Modellwahl: zwei Aufgabentypen („Menge schätzen“, „Erkennen und Einordnen“), je ein Modell und eine Reserve, geschlossen am 12.12. Keine eigenen Modellvergleiche je App. | Inhaber | – |
@@ -412,7 +416,9 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
 - Jede App hat eigenen Nutzen und eigene Aufbau-Variante (Apple 4.3). Keine zweite fast gleiche App unter anderem Namen.
 - Geld, Verträge, Recht, Geheimnisse und das Einreichen bleiben beim Inhaber. Schlüssel trägt nur er bei GitHub ein,
   nie in den Chat, nie ins Repo.
-- Fragen und Erledigungen für den Inhaber laufen gebündelt über den Durchlauf. Der Durchlauf hat drei Teile
+- Seit 5.12.2026 (Dauerbetrieb, „Geltende Entscheidungen“) ist jede Karte nur Information: Keine Arbeit wartet auf
+  eine Antwort, außer dem einzelnen Schritt mit Geld, Recht, Geheimnissen, Einreichen oder Handeln in seinem Namen.
+  Fragen und Erledigungen für den Inhaber laufen gebündelt über den Durchlauf. Der Durchlauf hat drei Teile
   (Inhaber 4.12. 10:37 UTC): „Nur du“ (was nur er tun oder entscheiden kann), „Deine Hilfe bringt Gewinn“ (wo seine
   Mithilfe Tempo oder Gewinn bringt) und „Habe ich entschieden“ bzw. „Schon erledigt“ (je eine Zeile mit Grund und
   Einspruchsfrist). Je Karte Kurzgrund, Empfehlung, Link zur genauen Seite, Klick-Anleitung. Seit 4.12. trägt jede Entscheidungs-Karte zwei unabhängige Vorauswahlen: die
@@ -521,9 +527,9 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
   gehen an den Plan-Strang, neue Regeln ins Handbuch. Umkehrbares entscheidet Claude selbst (mit Grund und
   Einspruchsfrist), Geld, Recht, Geheimnisse und Einreichen bleiben beim Inhaber. Der Takt wird selbst überprüft:
   bringen drei Tage in Folge nichts Neues, wird auf alle zwei bis drei Tage gestreckt, und das steht im Bericht.
-  Verbrauch: Konto 1 liest den Stand selbst im Chrome-Profil „Apps“ ab (Einstellungen, „Nutzung“); der zweite
-  Zugang meldet seinen Stand aus get_session. Geht das Ablesen nicht, wird eine Schätzung gemeldet und als solche
-  gekennzeichnet.
+  Verbrauch: Claude kann den Stand nicht ablesen (5.12., `koordination/STATUS.md` „Wochenlimits“); gemeldet wird
+  eine Schätzung, als solche gekennzeichnet. Die echte Zahl nennt der Inhaber auf Nachfrage, gebündelt einmal je
+  Woche (`koordination/SOLL.md` „Auslastung der Wochenlimits“).
 - **Mac des Inhabers als zusätzlicher Bau- und Testrechner (Inhaber 4.12.2026 14:08 UTC, gemeldet vom Koordinator,
   Umsetzung: Übersicht-Strang).** Ist sein Mac an, wird er zusätzlich zum Bauen und Testen genutzt: nur bei Bedarf und
   nur über den freigegebenen Ordner. Kein dauerhafter Bau-Läufer, solange der Bauplan bei GitHub öffentlich ist.
@@ -548,19 +554,17 @@ Einträge mit Einspruchsfrist hat das Projekt selbst entschieden; der Inhaber ka
      lange nachwirkt: großer Mehr-App-Plan, Konzept einer neuen App, Freigabe-Prüfung vor dem Einreichen,
      Apple-Ablehnung. Dann als eigener kurzer Strang mit klarer Frage, der nach dem Ergebnis endet; die Umsetzung
      macht wieder Opus. Jeder Strang prüft sein Modell zu Beginn jeder Runde und stellt selbst zurück.
-  2. Sparen: automatische Runden so selten wie möglich; fertige Stränge ruhen; keine Doppelarbeit (ein Strang je
+  2. Sparen (*überholt 5.12.: „automatische Runden so selten wie möglich“*; Takt nach `koordination/STATUS.md`
+     „Wachsein“, Teil E „Dauerbetrieb ohne Inhaber“): fertige Stränge ruhen; keine Doppelarbeit (ein Strang je
      Aufgabe); kurze Antworten; große Dateien nicht ohne Grund neu lesen; keine Bilder in Menge sichten, wenn eine
      Stichprobe reicht.
-  3. Bremse: Steht das Wochenkontingent vor der Wochenmitte bei 50 % oder mehr, läuft bis zur Erneuerung nur noch
-     Pflichtarbeit an den Prioritäts-Apps (`docs/PORTFOLIO.md`) und das, was der Inhaber selbst anstößt. Ab 80 %
-     nur noch, was er anstößt. Prioritäts-Apps: `docs/PORTFOLIO.md`, Tabelle „Alle Apps heute“. Den Stand liest
-     Konto 1 selbst im Chrome-Profil „Apps“ ab (Einstellungen, „Nutzung“; dort steht auch, wann die Woche neu
-     beginnt, die Wochenmitte ist die Hälfte bis dahin); der zweite Zugang schreibt seinen Stand aus get_session in
-     jeden Bericht (`docs/UEBERGABE.md` Abschnitt 3). get_session liefert die Sitzungsdaten; steht dort kein Wert für
-     das Kontingent, meldet Zugang 2 „kein Wert“, und Konto 1 liest den Stand für beide Konten ab (Konto 1 im
-     Chrome-Profil „Apps“, Konto 2 liest der Inhaber in Firefox). „Was der Inhaber anstößt“ heißt für Zugang 2: ein
-     Auftrag mit dem Vermerk „Inhaber“ in `docs/abstimmung/auftraege.md`. Nennt der Inhaber eine Zahl, gilt sie sofort
-     für alle Stränge.
+  3. Bremse *(überholt 5.12.2026 durch den Kontingent-Ausgleich, „Geltende Entscheidungen“ oben)*: Beide Konten
+     werden gleichmäßig bis zum jeweiligen Zurücksetzen aufgebraucht, durch mehr Arbeit, nicht durch teurere Modelle.
+     Ist ein Konto fast leer, macht es nur noch, was nur es kann; alles andere geht als Paket an das andere Konto.
+     Den Verbrauch kann Claude nicht ablesen (`koordination/STATUS.md` „Wochenlimits“); Anzeichen „Grenze erreicht“
+     sind Sitzungen, die mit Limit-Fehler enden. Die Zahl nennt der Inhaber auf Nachfrage, gebündelt einmal je Woche
+     (`koordination/SOLL.md` „Auslastung der Wochenlimits“). Nennt der Inhaber eine Zahl, gilt sie sofort für alle
+     Stränge. Früher: Bremse bei 50 % vor der Wochenmitte und bei 80 %, Ablesen im Chrome-Profil „Apps“.
 - **Prüfschleifen bündeln (Inhaber 4.12.2026 17:00 UTC, Hebel 4 zur kürzeren Bauzeit).** Kleine Zwischenprüfungen
   nach jedem Teilschritt entfallen; geprüft wird gebündelt an festen Punkten: einmal nach dem Bau eines ganzen
   Pakets (Bau grün, Bildschirmfotos, Texte DE und EN) und gründlich am Ende vor der Test-Fassung (Messlatte,

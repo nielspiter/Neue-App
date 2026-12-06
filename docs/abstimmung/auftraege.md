@@ -1,6 +1,6 @@
 # Aufträge an den zweiten Zugang
 
-Nur der erste Zugang legt Aufträge an. Jeder Auftrag nennt sein Modell (Regel: `docs/UEBERGABE.md`, „Modell-Regel für beide Zugänge“). Form und Ablauf: `docs/UEBERGABE.md`, Abschnitt 3 „Steuerung des zweiten Zugangs“.
+Seit 5.12.2026 20:10 UTC keine neuen Aufträge mehr hier: Neue Arbeit steht als Paketdatei in `koordination/aufgaben/offen/` (Klasse und Modell in der Datei). Diese Datei hält nur noch die Dauerbetrieb-Regeln und die älteren Aufträge (Geschichte).
 Ort: Diese Datei und der ganze Ordner `docs/abstimmung/` liegen auf `claude/project-thread-cznay1` (Regelwerke), nicht
 auf dem Sammelzweig. Status und Bericht schreibt der zweite Zugang direkt hier hinein und lädt auf `cznay1` hoch.
 
@@ -19,9 +19,9 @@ Dauerbetrieb ohne Inhaber (Inhaber 5.12.2026 16:25 UTC; gleicher Wortlaut in `do
 
 Der Inhaber will keine Leerstände, und Abo 2 soll mehr Arbeit tragen (Abo 1 braucht er auch privat). Umsetzung:
 (a) Stelle deine geplante Aufgabe selbst auf **stündlich rund um die Uhr** um (kürzer erlaubt das System nicht; nachts auch).
-(b) Nach einem fertigen Auftrag sofort den nächsten offenen nehmen. Am Ende jeder Runde, solange noch ein Auftrag offen
-ist, mit `send_later` einen eigenen Wecker in 2 Minuten setzen („weiter“), damit die Sitzung ohne Pause weiterarbeitet;
-ist nichts mehr offen, endet die Kette.
+(b) Nach einem fertigen Paket sofort das nächste offene nehmen. Am Anfang jeder Runde (Inhaber 5.12. 19:06 UTC)
+mit `send_later` einen eigenen Wecker in 2 Minuten setzen („weiter“), damit die Sitzung ohne Pause weiterarbeitet;
+ist nichts mehr offen, folgt die Dauer-Aufgabenliste in `koordination/STATUS.md` (überholt: „endet die Kette“).
 (c) Wird das Hochladen auf einen neuen Zweig abgelehnt, auf den **eigenen festen Zweig der Sitzung** hochladen und dessen
 Namen im Bericht nennen. Nie ohne Lieferung oder Meldung enden.
 (d) Je Runde eine Zeile an `docs/abstimmung/zugang2-takt.md` (auf diesem Zweig) anhängen:
@@ -30,14 +30,15 @@ Namen im Bericht nennen. Nie ohne Lieferung oder Meldung enden.
 Zugang 1 hält immer mindestens 3 offene Aufträge bereit. (f) Siehst du weniger als 3 offene Aufträge, sofort eine Zeile in `an-ersten-zugang.md` („Vorrat niedrig: n offen“) und weiterarbeiten; Zugang 1 füllt nach (Inhaber 5.12.: ununterbrochen arbeiten).
 (g) Weiterlaufen ohne den Inhaber: In jeder Runde, die ohnehin läuft, setzt die Hauptsitzung am Ende selbst einen
 `send_later`-Wecker in 2 Minuten (Anlass `own_followup`, Text „weiter: nächsten offenen Auftrag abarbeiten“), auch wenn
-gerade nichts offen ist (dann in 30 Minuten, um neue Aufträge abzuholen). Das ist kein neuer Zeitplan. Wird auch das
+gerade nichts offen ist (dann zuerst die Dauer-Aufgabenliste; erst wenn auch die erschöpft ist, Wecker in 30 Minuten,
+um neue Pakete abzuholen). Das ist kein neuer Zeitplan. Wird auch das
 abgelehnt, Grund ins Taktbuch schreiben und normal enden. Den Inhaber nie um Anstöße, Erlaubnisse oder Kontrolle bitten:
 Er ist für den Betrieb nicht zuständig (Inhaber 5.12. 16:25 UTC). Reihenfolge: nach Nummer „Reihenfolge“, sonst von oben nach unten.
 
 Hinweis 5.12.: Konnte eine Runde nicht arbeiten (zum Beispiel weil das Hochladen auf einen neuen Zweig abgelehnt wurde), trotzdem kurz in `an-ersten-zugang.md` auf diesem Zweig melden, was fehlte.
 Neue Pakete: `koordination/aufgaben/offen/` (Soll-Konzept `koordination/SOLL.md`, Inhaber 5.12.2026 20:10 UTC). Diese Datei bleibt für Bremse, Dauerbetrieb-Regeln und ältere Aufträge; offene Aufträge sind als Paketdateien dorthin verschoben.
 
-Bremse Zugang 2: aus (Stand 2026-12-04 abends, gesetzt von Zugang 1; Bedeutung: `docs/UEBERGABE.md` Abschnitt 3 Nr. 6)
+Bremse Zugang 2: abgeschafft (5.12.2026, Kontingent-Ausgleich des Inhabers; `docs/UEBERGABE.md` „Dauerbetrieb ohne Inhaber“).
 
 Status „wartet“ heißt: noch nicht abholen. Erste Runde = Probelauf der Steuerung: nur neue Dateien, kein Code, damit nichts mit den laufenden Strängen von
 Zugang 1 kollidiert (die Wiederwert- und Zutatenklar-Stränge ändern `Apps/<Name>/` und `SOLL.md` weiter selbst).

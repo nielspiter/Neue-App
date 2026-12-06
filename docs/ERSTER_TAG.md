@@ -11,7 +11,7 @@ Stand 4.12.2026, nach der Schlussprüfung durch Zugang 2 (`docs/abstimmung/pruef
 - Regeln nur lesen, nie einmischen (der Code auf `cznay1` ist alt):
   `git fetch origin claude/project-thread-cznay1` und dann `git show FETCH_HEAD:docs/BAUHANDBUCH.md`
   (oder `git show origin/claude/project-thread-cznay1:docs/PORTFOLIO.md`, ebenso jede andere Datei unter `docs/`).
-- Lesereihenfolge: `docs/UEBERGABE.md` Abschnitt 4.
+- Jede Sitzung zuerst: `koordination/SOLL.md` und `koordination/STATUS.md` (nur auf `cznay1`). Danach Lesereihenfolge: `docs/UEBERGABE.md` Abschnitt 4.
 
 ## 2 Checkliste: was Neue am ersten Tag falsch machen
 
@@ -63,9 +63,9 @@ Gleiche Form für „Entscheidung mit Frist“ (eigene Entscheidung, Einspruch s
 | Vorrang | GainPlate: geht bei Engpässen vor (`docs/PORTFOLIO.md`) |
 | Pilot | Wiederwert: erste Einreichung (Messlatte Nr. 22). „Pilot-App“ in Messlatte Nr. 9 meint die App für Kern-Änderungen; „erste App als Probe“ (UEBERGABE Abschnitt 5) ist die erste App von Zugang 2 |
 | Prioritäts-Apps | GainPlate, Wiederwert, Zutatenklar (Fokus bis 31.12.) |
-| Test-Fassung | eine Fassung der App bei TestFlight (RUNDEN, Durchlauf 4). Ab welchem Stand eine App zu Zugang 2 wechselt: offen, entscheidet der Inhaber über den Fragebogen |
+| Test-Fassung | eine Fassung der App bei TestFlight (RUNDEN, Durchlauf 4); GainPlate: Termin 20.12. (`koordination/STATUS.md`). Ein Wechsel des Zugangs bei der Test-Fassung entfällt (Inhaber 4.12. abends: ein Zugang je App von Anfang bis Ende, `docs/UEBERGABE.md` Abschnitt 2) |
 | Strang | Arbeitsfaden von Zugang 1; Liste in UEBERGABE „Begriffe“ |
 | Astra | Prüfmodell von OpenAI (`gpt-6.2-astra`), nur Zugang 1 ruft es auf |
 | Terra | siehe UEBERGABE „Begriffe“ (`gpt-6.1-terra`) |
-| Auftrag | Block in `docs/abstimmung/auftraege.md`; „Inhaber“ im Auftrag heißt: vom Inhaber angestoßen |
+| Paket | Arbeitseinheit als Datei in `koordination/aufgaben/` (offen, in-arbeit, fertig, blockiert), Kennung wie `GP-0003` oder `A-2026-12-05-13`. „Auftrag“ meint die älteren Blöcke in `docs/abstimmung/auftraege.md` (seit 5.12. Geschichte) |
 | Fristen | Einspruch gegen Entscheidung von Zugang 2: sieben Tage; Antwort des Inhabers auf eine Frage: meist ein bis drei Tage; Frist einer Karte: steht in der Karte |

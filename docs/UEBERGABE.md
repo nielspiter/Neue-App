@@ -18,6 +18,9 @@ Inhabers umgestellt, per `gh api` geprüft). Einen eigenen Hauptzweig gibt es ni
 |---|---|
 | Regelwerke (diese Seite, Handbuch, Messlatte, Schleife, Portfolio, Lehren, Runden) | `claude/project-thread-cznay1` |
 | Kern und alle Apps, gesammelt | `claude/project-thread-hebc7k` (Sammelzweig) |
+| GainPlate-Neuaufbau (Code und lebende `Apps/GainPlate/AUFGABEN.md`) | `claude/project-thread-rszyxa`; Zugang 1 führt nach `hebc7k` zusammen |
+| Sammelzweige von Zugang 2 bis zum gesammelten Zusammenführen durch Zugang 1 (Stand 6.12.) | `claude/zugang2-wiederwert-nah`, `claude/zugang2-habgut-nah`, `claude/zugang2-zutatenklar-nah` (je von `hebc7k`; `koordination/STATUS.md`) |
+| Puls des Wächters (nur `[skip ci]`-Commits, nie einmischen) | `claude/puls-z1`, `claude/puls-z2` (Rückfall `claude/zugang2-puls`) |
 | Start einer neuen App | eigener Zweig vom Sammelzweig; vor jedem Bau-Lauf den Sammelzweig einmischen, nie zurücksetzen |
 | Regeln holen | vor jeder Runde nur lesen, nicht einmischen: `git fetch origin claude/project-thread-cznay1` und dann `git show FETCH_HEAD:docs/BAUHANDBUCH.md` (ebenso die anderen Regelwerke). Der Code auf `cznay1` ist alt und darf nicht in App-Zweige gelangen |
 
@@ -45,10 +48,13 @@ Geteilt wird nur dieses Repo. Deshalb gilt:
 | Kern `Packages/PhotoCore`, `proxy/` (außer dem Rezept der eigenen App, siehe Abschnitt 3), CI | führt und ändert | ändert nichts, meldet Wünsche |
 | Handbuch, Messlatte, Schleife, Portfolio, Lehren | schreibt | liest, meldet Befunde |
 | Fragebogen und Plan für den Inhaber | führt | liefert Fragen als Datei zu |
-| Apps (Weg A, Regelfall) | baut neue Apps bis zur Test-Fassung | verbessert fertige Apps: Branchenvergleich, Nachbessern, Updates; laut `docs/PORTFOLIO.md`, Spalte „Zugang“ |
+| Apps | führt die Apps, die er verantwortet (Spalte „Zugang“ in `docs/PORTFOLIO.md`), von Anfang bis Ende | ebenso; an Apps von Zugang 1 nur Pakete (Weg B) oder Aufträge mit neuen Dateien |
 | Freigabe-Prüfung (Gegenprüfer, zweites Modell) | führt aus, auch für Apps des zweiten Zugangs | bereitet vor |
+| Paketprüfung (Pull Request gegen die Abnahmekriterien des Pakets, `koordination/SOLL.md`) | prüft Pakete von Zugang 2 | prüft Pakete von Zugang 1 |
 | Einreichen, Konten, Geld | nur mit Ja des Inhabers | nur mit Ja des Inhabers |
 
+*Geschichte: Der folgende Absatz (Weg A, Wechsel mit der Test-Fassung) ist überholt durch „Ein Zugang je App von
+Anfang bis Ende“ weiter unten (Inhaber 4.12.2026 abends). Weiter gilt daraus nur: eine App gehört genau einem Zugang.*
 Grund für Weg A (Inhaber 4.12.2026 17:01 UTC): Eine App gehört zu jedem Zeitpunkt genau einem Zugang. So gibt es
 keine zwei Schreiber an derselben Datei, und die Prüfung bleibt an einer Stelle, damit dieselbe Messlatte gilt. Mit
 der Test-Fassung wechselt eine App vom ersten zum zweiten Zugang; der Wechsel steht in der Spalte „Zugang“ der
@@ -73,8 +79,8 @@ verantwortlichen Zugang. Wo oben „mit der Test-Fassung wechselt eine App“ st
 Nur für große Apps mit vielen unabhängigen Paketen (zum Beispiel GainPlate). Der erste Zugang entscheidet, wann Weg B
 gilt, und trägt es in `docs/PORTFOLIO.md` ein.
 
-1. **Gemeinsame Aufgabenliste im Code:** `Apps/<Name>/AUFGABEN.md` liegt beim Code der App auf dem Sammelzweig (anders
-   als die Abstimmung, die auf `cznay1` liegt), eine Zeile je Paket:
+1. **Gemeinsame Aufgabenliste im Code:** `Apps/<Name>/AUFGABEN.md` liegt beim Code der App auf deren Bau-Zweig
+   (GainPlate: `rszyxa`, Abschnitt 0; sonst der Sammelzweig) und nicht auf `cznay1`, eine Zeile je Paket:
    `- [ ] P3 Wochenbilanz | frei` oder `| belegt: Zugang 2, seit 2026-12-08`. Zugang 2 lädt nie direkt auf den
    Sammelzweig: Er schlägt die Belegung als Eintrag in `docs/abstimmung/an-ersten-zugang.md` vor, Zugang 1 trägt sie
    in `AUFGABEN.md` ein. Erst mit diesem Eintrag ist das Paket belegt. Ein belegtes Paket fasst der andere Zugang nicht an.
@@ -104,8 +110,11 @@ Die beiden Zugänge können sich nicht schreiben. Die Absprache läuft über den
 Zweige: Der zweite Zugang arbeitet auf eigenen Zweigen und mischt den Kern-Sammelzweig nur ein (nie zurücksetzen, siehe
 `docs/SAMMELZWEIG_NEU.md`). In die Dateien des ersten Zugangs schreibt er nur über einen Pull Request, den der erste
 Zugang einmischt. Auf den Sammelzweig lädt er nie direkt hoch. Ausnahmen, die er direkt auf `claude/project-thread-cznay1` schreibt und hochlädt (das geht, am 4.12. erprobt):
-`docs/abstimmung/an-ersten-zugang.md` (anhängen) und in `docs/abstimmung/auftraege.md` nur Status und Bericht seines
-Auftrags. Eine Ergebnis-Datei direkt auf `cznay1` nur, wenn der Auftrag das ausdrücklich sagt (Beispiel A-2026-12-04-0).
+`docs/abstimmung/an-ersten-zugang.md` (anhängen), `docs/abstimmung/zugang2-takt.md`, unter `koordination/` sein
+Lebenszeichen und die Paketdateien, die er nimmt oder abschließt. Eine Ergebnis-Datei direkt auf `cznay1` nur, wenn
+das Paket das ausdrücklich sagt (Beispiel DA-0005). Regel für beide Zugänge (ergänzt `koordination/SOLL.md` „Jedes Paket
+… endet als Pull Request“): Text und Koordination (`docs/abstimmung/`, `koordination/`, Berichte) direkt auf `cznay1`;
+Code und alles unter `Apps/`, `Packages/`, `proxy/` immer auf eigenem Zweig mit Pull Request.
 
 ### Modell-Regel für beide Zugänge (Inhaber 4.12.2026 20:07 UTC, verbindlich)
 
@@ -119,9 +128,11 @@ Beide Zugänge wählen das Modell nach der Arbeit, nicht aus Gewohnheit, und zwa
 
 Umsetzung: Jeder Auftrag in `docs/abstimmung/auftraege.md` hat eine Zeile „Modell: …“; der Hauptteil läuft auf dem
 dort genannten Modell, Teilarbeit geht an Helfer mit dem kleineren Modell. Die geplante Runde selbst (Datei lesen,
-Auftrag wählen, Status setzen) ist Verwaltung: Ist kein Auftrag offen, endet sie sofort. Jeder Bericht nennt in einer
+Auftrag wählen, Status setzen) ist Verwaltung: Ist kein Paket offen, folgt die Dauer-Aufgabenliste in
+`koordination/STATUS.md` (überholt 5.12.: „endet sie sofort“). Jeder Bericht nennt in einer
 Zeile, auf welchem Modell die Runde lief und welche Helfer-Modelle benutzt wurden, damit Zugang 1 es prüfen kann.
-Weicht das Modell der geplanten Runde ab, meldet Zugang 1 das dem Inhaber gebündelt mit einer Klick-Anleitung.
+Weicht das Modell der geplanten Runde ab, meldet Zugang 1 das dem Inhaber gebündelt mit einer Klick-Anleitung, nur als
+Information (Dauerbetrieb 5.12.: keine Arbeit wartet darauf).
 
 ### Eigene Entscheidungen, zweites Modell, Rezepte, Warten
 
@@ -150,6 +161,12 @@ Weicht das Modell der geplanten Runde ab, meldet Zugang 1 das dem Inhaber gebün
 
 ### Steuerung des zweiten Zugangs durch den ersten (Inhaber 4.12.2026 17:03 UTC)
 
+*Seit 5.12.2026 20:10 UTC (Soll-Konzept):* Neue Arbeit kommt nur noch als Paketdatei in
+`koordination/aufgaben/offen/` (Format `koordination/aufgaben/VORLAGE.md`); genommen wird sie durch Verschieben nach
+`in-arbeit/` in einem Commit, fertig ist sie in `fertig/` mit Ergebnis, Modell und Prüfer. Die Punkte 1 bis 5 unten
+sind Geschichte: `docs/abstimmung/auftraege.md` hält nur noch die Dauerbetrieb-Regeln und die älteren Aufträge.
+Das Wort für eine Arbeitseinheit ist „Paket“.
+
 Der erste Zugang (Hauptabo) steuert den zweiten indirekt über eine Steuerdatei. Die Zugänge sprechen nie direkt
 miteinander.
 
@@ -163,10 +180,11 @@ miteinander.
    Fertig, wenn: Bau grün, Bildschirmfotos DE und EN, Bericht angehängt
    Modell: Opus 5.5
    ```
-2. **Abholen:** Im zweiten Konto läuft eine geplante Aufgabe alle 4 Stunden (nicht nachts 22 bis 7 Uhr Wien). Sie
-   holt `cznay1`, nimmt den offenen Auftrag mit der kleinsten Reihenfolge, setzt ihn auf
-   `in Arbeit (Zugang 2, Datum)` und lädt das sofort hoch. Gibt es keinen offenen Auftrag, endet die Runde ohne
-   Arbeit (spart Kontingent).
+2. **Abholen** *(überholt 5.12.2026, Dauerbetrieb)*: Takt und Verhalten bei leerer Liste stehen nur noch in
+   `koordination/STATUS.md` („Wachsein“, „Dauer-Aufgabenliste“) und `koordination/SOLL.md` „Selbststeuerung“:
+   eigener Wecker am Anfang jeder Runde, stündliche geplante Aufgabe als Netz, rund um die Uhr; ist
+   `koordination/aufgaben/offen/` leer, folgt die Dauer-Aufgabenliste. Früher: alle 4 Stunden, nicht nachts, ohne
+   Auftrag Ende der Runde.
 3. **Abarbeiten:** auf eigenem Zweig `claude/zugang2-<app>-<auftrag>`, nach Handbuch und dieser Seite. Abzweigen:
    Liefert der Auftrag nur Text (Bericht, Abgleich, Prüfung unter `docs/`), zweigt der Zweig von `cznay1` ab und der
    Pull Request geht nach `cznay1`. Ändert der Auftrag Code oder `Apps/`, zweigt er vom Sammelzweig `hebc7k` ab und
@@ -177,18 +195,13 @@ miteinander.
 5. **Prüfen und Zusammenführen:** Der erste Zugang liest die Steuerdatei in seiner täglichen Runde, prüft
    (gebündelt, Handbuch Teil E), führt zusammen, setzt `erledigt` oder `zurück: Grund` und plant die nächsten
    Aufträge. Höchstens 5 offene Aufträge gleichzeitig, damit der zweite Zugang nie Veraltetes abarbeitet. Den Status
-   „wartet“ auf „offen“ setzt nur Zugang 1. Ein Auftrag mit dem Vermerk „Inhaber“ gilt als vom Inhaber angestoßen
-   (wichtig für die Kontingent-Bremse). Prüfung und Freigabetest fordert Zugang 2 nicht eigens an: Status „geliefert“
+   „wartet“ auf „offen“ setzt nur Zugang 1. Prüfung und Freigabetest fordert Zugang 2 nicht eigens an: Status „geliefert“
    oder eine Fertigmeldung in `an-ersten-zugang.md` reicht.
-6. **Kontingent-Bremse** (Handbuch Teil E, Kontingent-Regel) gilt für jedes Konto getrennt. Konto 1 liest seinen
-   Stand selbst im Chrome-Profil „Apps“ ab; der zweite Zugang schreibt seinen Stand aus get_session in jeden Bericht.
-   get_session liefert die Sitzungsdaten. Steht dort kein Wert für das Kontingent, schreibt Zugang 2 „kein Wert“;
-   dann liest Konto 1 den Stand für beide ab (Konto 1 im Chrome, Konto 2 liest der Inhaber in Firefox).
-   Bremse an Zugang 2 melden: Konto 1 schreibt oben in `auftraege.md` die Zeile „Bremse Zugang 2: aus | 50 % | 80 %“
-   (mit Datum). Zugang 2 liest sie zu Beginn jeder Runde: bei 50 % nur Aufträge an Prioritäts-Apps, bei 80 % nur
-   Aufträge mit Vermerk „Inhaber“. Fehlt die Zeile, gilt „aus“.
+6. **Kontingent** *(überholt 5.12.2026: Bremse und Ablesen)*: Es gilt der Kontingent-Ausgleich unten („Dauerbetrieb
+   ohne Inhaber“) und `koordination/SOLL.md` „Auslastung der Wochenlimits“. Zugang 2 schreibt in sein Lebenszeichen,
+   was get_session zeigt (Stand 5.12.: nur die 5-Stunden-Grenze), sonst „kein Wert“.
 
-### Einmalige Einrichtung des zweiten Kontos durch den Inhaber (etwa 20 Minuten)
+### Einmalige Einrichtung des zweiten Kontos durch den Inhaber (etwa 20 Minuten; erledigt am 4.12.2026, Geschichte)
 
 Der Inhaber muss nur das Konto anlegen und dem neuen Projekt den Bauplan geben; die geplante Aufgabe legt der zweite
 Zugang beim ersten Start selbst an. Die genaue Klick-Anleitung mit Links und Bildschirmstellen liefert der erste Zugang
@@ -245,7 +258,8 @@ Jede Sitzung beider Zugänge liest zuerst `koordination/SOLL.md` und `koordinati
 
 ## 4 Lesereihenfolge am ersten Tag
 
-Gleiche Reihenfolge wie Handbuch A3, ergänzt um diese Seite und die Rundenliste.
+Gleiche Reihenfolge wie Handbuch A3, ergänzt um diese Seite und die Rundenliste. Davor liest jede Sitzung
+`koordination/SOLL.md` und `koordination/STATUS.md` (Zweig `cznay1`, Abschnitt „Soll-Konzept“ oben).
 
 1. `CLAUDE.md`
 2. `docs/ERSTER_TAG.md`
@@ -266,13 +280,18 @@ Gleiche Reihenfolge wie Handbuch A3, ergänzt um diese Seite und die Rundenliste
    Gedächtnis. Erst bei 100 % startet der zweite Zugang. Ausnahme (Inhaber, 4.12.2026): Zugang 2 läuft auf seinen
    Wunsch schon vor 100 %, mit kleinen Aufträgen über `docs/abstimmung/auftraege.md`. Eine App übernimmt er erst nach
    dieser Regel.
-2. **Erste App als Probe (Weg A).** Der zweite Zugang übernimmt zuerst eine einzige fertige App (Test-Fassung,
-   Abschnitt 2) und verbessert sie bis „bereit zum Einreichen“. Der erste Zugang prüft sie mit derselben Messlatte und
-   demselben Gegenprüfer. Erst wenn sie die Freigaberegel besteht, übernimmt der zweite Zugang mehrere Apps
-   nebeneinander. Neue Apps baut er nicht. (Nicht zu verwechseln mit dem Piloten der ersten Einreichung, Wiederwert,
-   `docs/PORTFOLIO.md`.)
+2. **Erste App als Probe.** Die erste App, die Zugang 2 verantwortet, ist Wiederwert (Neuaufbau ab etwa 9.12.,
+   Abschnitt 2 „Ein Zugang je App“); sie ist zugleich der Pilot der ersten Einreichung (`docs/PORTFOLIO.md`). Der erste
+   Zugang prüft sie mit derselben Messlatte und demselben Gegenprüfer. *Überholt 4.12. abends:* „übernimmt zuerst eine
+   einzige fertige App (Test-Fassung)“ und „Neue Apps baut er nicht“. Welche weiteren Apps Zugang 2 verantwortet, steht
+   in der Spalte „Zugang“ von `docs/PORTFOLIO.md`.
 3. **Eine Messlatte, ein Prüfer.** Punktzahl und Freigabe vergibt nur der unabhängige Gegenprüfer des ersten Zugangs.
-   Der zweite Zugang bewertet seine Apps nicht selbst.
+   Der zweite Zugang bewertet seine Apps nicht selbst. Davon getrennt ist die Paketprüfung (`koordination/SOLL.md`
+   „Qualitätssicherung“): Jeden Pull Request prüft der jeweils andere Zugang gegen die Abnahmekriterien des Pakets
+   (Tests, Bau, Texte). Das ist weder Punktzahl noch Freigabe; Zugang 2 prüft also auch Pakete von Zugang 1.
+   Ist das Kontingent von Zugang 1 fast leer, warten die Pakete von Zugang 2 auf seine Prüfung; bis dahin stapelt
+   Zugang 2 sie auf einem eigenen Sammelzweig (Beispiel `claude/zugang2-wiederwert-nah`, `koordination/STATUS.md`).
+   Punktzahl, Freigabe und Zusammenführen in den Sammelzweig `hebc7k` warten auf Zugang 1.
 4. **Keine eigenen Regeln.** Der zweite Zugang entscheidet nichts, was mehr als seine App betrifft. Er meldet es.
 5. **Kein zweiter Modellvergleich.** Die Modellwahl je Aufgabentyp steht im Handbuch und wird übernommen.
 6. **Wöchentlicher Abgleich.** Einmal je Woche vergleicht der erste Zugang die Abstimmungs-Dateien, trägt Befunde ins
