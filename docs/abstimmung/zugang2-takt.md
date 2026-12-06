@@ -70,3 +70,4 @@ Zeit UTC | Auftrag | Modell | geliefert | Grund, falls nein
 2026-12-06 19:29 | WW-0047 | Sonnet | ja | 
 2026-12-06 19:29 | GP-0132 X | Opus | ja | bestanden nach Korrektur
 2026-12-06 19:31 | GP-0128 | Sonnet | ja | rot nur Basis
+2026-12-06 19:34 | GP-0136 | Sonnet+Opus | ja | 
