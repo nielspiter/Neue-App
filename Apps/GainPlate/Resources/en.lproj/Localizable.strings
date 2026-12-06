@@ -4747,6 +4747,29 @@
 "gp7.preview.empty" = "No meals and no weight logged yet.";
 "gp7.area.meals" = "Meals";
 "gp7.area.weights" = "Weight entries";
+// D264 (GP-0094): Export-Seite Stufe 2, was in der Datei steht
+"z2.export.title" = "What is in the file";
+"z2.export.device" = "The file is created on this device.";
+"z2.export.share" = "It only leaves the device when you share it.";
+"z2.export.detailed.title" = "Detailed: one row per meal and per weigh-in";
+"z2.export.quick.title" = "Quick: one row per day with an entry";
+"z2.export.full.title" = "Full table: one row per day, first column is the date";
+"z2.export.n.kind" = "Row type (meal or weight), time, name of the meal";
+"z2.export.n.date" = "The day";
+"z2.export.n.kcal" = "Calories, for estimates with a from and to range";
+"z2.export.n.origin" = "How the entry was created";
+"z2.export.n.protein" = "Protein in grams, for estimates with a from and to range";
+"z2.export.n.carbsFat" = "Carbs and fat in grams";
+"z2.export.n.kg.detailed" = "Weight, only in the weigh-in rows";
+"z2.export.n.kg.quick" = "Last weight of the day";
+"z2.export.n.meals" = "Number of meals of the day";
+"z2.export.n.full.food" = "Daily totals and number of meals";
+"z2.export.n.full.weight" = "Weight of the day and smoothed trend";
+"z2.export.n.full.expenditure" = "Estimated expenditure as a from and to range";
+"z2.export.n.full.targets" = "Your daily targets on that day";
+"z2.export.n.full.bodyFat" = "Body fat in percent";
+"z2.export.n.full.measures" = "One column per measured spot";
+"z2.export.n.full.nutrients" = "One column per known nutrient, plus what it is known from";
 /* D179/D180: Hilfe P8 und Grundlagen auf der neuen Oberfläche */
 "ns.help.protein.where" = "Profile › My goals";
 "ns.help.macros.where" = "Profile › My goals";
