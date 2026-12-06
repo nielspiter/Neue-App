@@ -160,10 +160,13 @@
 "profile.redo" = "Begrüßung neu starten";
 "profile.independent" = "Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Die grobe Preisorientierung ist keine Vorhersage.";
 "paywall.headline" = "Mehr Teile fotografieren und inserieren";
+"paywall.headline.new" = "Mehr Teile fotografieren und Entwürfe erstellen";
 "paywall.sub" = "Ohne Abo erfasst du 3 Teile gratis, ohne Testzeit und ohne Ablaufdatum. In der Testzeit sind es bis zu %d am Tag, mit Abo bis zu %d am Tag und %d im Monat.";
+"paywall.sub.new" = "Ohne Abo erfasst du %d Teile gratis, ohne Testzeit und ohne Ablaufdatum. In der Testzeit sind es bis zu %d am Tag, mit Abo bis zu %d am Tag und %d im Monat.";
 "paywall.b.scans" = "Teile erfassen";
 "paywall.b.markets" = "Weg zu echten Verkaufspreisen";
 "paywall.b.listing" = "Fertiger Inseratstext";
+"paywall.b.listing.new" = "Entwurf für den Inseratstext";
 "paywall.b.plan" = "Verkaufs-Fahrplan für jedes Teil";
 "badge.first_scan" = "Erste Bewertung";
 "badge.first_scan.d" = "Du hast dein erstes Teil bewertet.";
@@ -342,6 +345,7 @@
 "tab.bargain" = "Angebot prüfen";
 "stack.total" = "Bestätigte Inseratspreise";
 "paywall.free" = "Ohne Abo bleiben Stapel, Inserate und Verkaufsplan für deine gespeicherten Teile erhalten, auch nach den 3 Gratis-Teilen.";
+"paywall.free.new" = "Ohne Abo bleiben Stapel, Entwürfe und Verkaufsplan für deine gespeicherten Teile erhalten, auch nach den %d Gratis-Teilen.";
 "bargain.scan.title" = "Angebot fotografieren";
 "bargain.scan" = "Foto oder Screenshot wählen";
 "bargain.hero.title" = "Angebot prüfen";

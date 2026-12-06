@@ -93,18 +93,21 @@ enum AppRecipe {
     )
 
     static let paywall = PaywallContent(
-        headline: T("paywall.headline"),
+        // WW-0053: Auf der neuen Oberfläche „Entwurf“ statt „Fertiger Inseratstext“; Zahlen nur aus `FairCap` und dem Gratis-Zähler der Konfiguration.
+        headline: NewSurface.isOn ? T("paywall.headline.new") : T("paywall.headline"),
         // Ehrlich (faire Obergrenze, `FairCap`): mit Abo bis zu 25 Teile am Tag, nicht „beliebig viele“.
-        subheadline: T("paywall.sub", FairCap.trialDaily, FairCap.subscriptionDaily, FairCap.subscriptionMonthly),
+        subheadline: NewSurface.isOn
+            ? T("paywall.sub.new", config.freeScans, FairCap.trialDaily, FairCap.subscriptionDaily, FairCap.subscriptionMonthly)
+            : T("paywall.sub", FairCap.trialDaily, FairCap.subscriptionDaily, FairCap.subscriptionMonthly),
         benefits: [
             PaywallBenefit(systemImage: "tag.fill", text: T("paywall.b.scans"), freeValue: "3×",
                            premiumValue: T("paywall.b.scans.cap", FairCap.subscriptionDaily)),
             PaywallBenefit(systemImage: "chart.bar.fill", text: T("paywall.b.markets"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "text.badge.checkmark", text: T("paywall.b.listing"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "text.badge.checkmark", text: NewSurface.isOn ? T("paywall.b.listing.new") : T("paywall.b.listing"), freeValue: "✓"),
             PaywallBenefit(systemImage: "shippingbox.fill", text: T("paywall.b.plan"), freeValue: "✓")
         ],
         symbol: "tag.fill",
-        freeNote: T("paywall.free")
+        freeNote: NewSurface.isOn ? T("paywall.free.new", config.freeScans) : T("paywall.free")
     )
 
     static func scanConfig(answers: OnboardingAnswers, checkingOffer: Bool = false) -> ScanFlowConfig {

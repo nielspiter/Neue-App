@@ -160,10 +160,13 @@
 "profile.redo" = "Restart the introduction";
 "profile.independent" = "Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay. The rough price guide is not a prediction.";
 "paywall.headline" = "Photograph and list more items";
+"paywall.headline.new" = "Photograph more items and create drafts";
 "paywall.sub" = "Without a subscription you can add 3 items for free, with no trial and no expiry. During the trial it is up to %d a day; with a subscription, up to %d a day and %d a month.";
+"paywall.sub.new" = "Without a subscription you can add %d items for free, with no trial and no expiry. During the trial it is up to %d a day; with a subscription, up to %d a day and %d a month.";
 "paywall.b.scans" = "Items added";
 "paywall.b.markets" = "A way to real sold prices";
 "paywall.b.listing" = "Ready-made listing text";
+"paywall.b.listing.new" = "Draft of the listing text";
 "paywall.b.plan" = "Selling plan for every item";
 "badge.first_scan" = "First valuation";
 "badge.first_scan.d" = "You valued your first item.";
@@ -342,6 +345,7 @@
 "tab.bargain" = "Check offer";
 "stack.total" = "Confirmed listing prices";
 "paywall.free" = "Without a subscription, your stack, listings and sell plan for saved items stay available, even after the 3 free items.";
+"paywall.free.new" = "Without a subscription, your stack, drafts and sell plan for saved items stay available, even after the %d free items.";
 "bargain.scan.title" = "Photograph the offer";
 "bargain.scan" = "Choose photo or screenshot";
 "bargain.hero.title" = "Check an offer";
