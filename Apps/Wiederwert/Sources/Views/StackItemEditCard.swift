@@ -57,6 +57,8 @@ struct StackItemEditCard: View {
                         save()
                     }
                 }
+                Divider()
+                PurchasePriceRow(item: item)
                 if PlatformCategory.supports(platform) {
                     Divider()
                     PlatformCategoryRow(analysis: analysis, platform: platform, confirmed: $confirmed)

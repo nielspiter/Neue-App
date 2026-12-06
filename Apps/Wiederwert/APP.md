@@ -160,6 +160,8 @@ Wortlaut in App, Store-Text und Datenschutzseite (B-3): „Dein Bestand wird nur
 
 Nicht übertragen: Name, Konto, gespeicherte Teile/Inserate/Karten, Verkaufspreise, Kaufpreise, Standort.
 
+Einkaufspreis je Teil (DA-Z2-0011, nur neue Oberfläche): freiwillige Angabe, liegt nur in den App-Daten am Teil (`ClosetItem.purchasePrice`) und dient allein dem Gewinn unter Einnahmen. Er geht in keine Anfrage an den Vermittler, in kein Inserat und nicht in die CSV (belegt in `Tests/DAZ20011PurchasePeriodTests.swift`). Wie alle App-Daten kann er in einer Sicherung des Geräts (iCloud oder Computer) stecken.
+
 Nur auf dem iPhone, ohne Übertragung durch Wiederwert: die Zwischenablage (Titel und Text beim Kopieren; liegt beim iPhone, die Ziel-App liest sie erst beim Einfügen), das Teilen-Menü (der Nutzer wählt das Ziel selbst) und „Foto sichern“ (Mediathek des iPhones).
 
 

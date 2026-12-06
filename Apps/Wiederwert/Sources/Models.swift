@@ -167,6 +167,9 @@ final class ClosetItem {
     var confirmedFactsRaw: String = ""
     /// WW-0005: Preisart (`PriceKind`: fixed, negotiable, giveaway); leer = keine (ältere Teile, Text wie bisher).
     var priceKindRaw: String = ""
+    /// DA-Z2-0011: Einkaufspreis, freiwillig, nur lokal am Teil (0 = nicht eingetragen). Geht nie in eine Anfrage, ein Inserat oder die CSV;
+    /// er speist nur den Gewinn unter Einnahmen (`EarningsPeriods`).
+    var purchasePrice: Double = 0
 
     init(analysis: ResaleAnalysis, photo: Data?, strategy: PriceStrategy) {
         // Belegregel: Schon der gespeicherte Name nennt kein unbelegtes Material und keine unbelegte Marke.

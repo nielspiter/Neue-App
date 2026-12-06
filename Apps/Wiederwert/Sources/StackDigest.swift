@@ -26,6 +26,7 @@ struct ItemFingerprint: Hashable {
     let listedAt: Date?
     let soldAt: Date?
     let soldPrice: Double
+    let purchasePrice: Double
     let showPrice: Bool
 
     init(_ item: ClosetItem, showPrice: Bool) {
@@ -44,6 +45,7 @@ struct ItemFingerprint: Hashable {
         listedAt = item.listedAt
         soldAt = item.soldAt
         soldPrice = item.soldPrice
+        purchasePrice = item.purchasePrice
         self.showPrice = showPrice
     }
 

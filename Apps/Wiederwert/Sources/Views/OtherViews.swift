@@ -22,6 +22,8 @@ struct EarningsView: View {
 
     /// WW-0032 (nahe Fassung): Kennzahlen einmal gerechnet und gemerkt, bis sich ein Teil ändert.
     @State private var digestCache = EarningsDigestCache()
+    /// DA-Z2-0011 (nahe Fassung): gewählter Zeitraum der Einnahmen-Karte.
+    @State private var period: EarningsPeriod = .month
     private var summary: Selling.Summary { NewSurface.isOn ? digestCache.current.summary : Selling.summary(of: items) }
     private var goal: Double { goalStored > 0 ? goalStored : 100 }
 
@@ -57,6 +59,10 @@ struct EarningsView: View {
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
+                    }
+                    // DA-Z2-0011 (nahe Fassung): Zeitraum-Wahl mit Gewinn, erst wenn es einen Verkauf gibt (keine Karte mit „0 €“).
+                    if NewSurface.isOn, summary.soldCount > 0 {
+                        EarningsPeriodCard(period: $period, result: Selling.periodEarnings(items, period: period))
                     }
                     let week = NewSurface.isOn ? digestCache.current.week : Selling.week(items)
                     PlanCard(padding: 16) {

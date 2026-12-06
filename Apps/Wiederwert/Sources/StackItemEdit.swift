@@ -43,3 +43,34 @@ enum StackItemEdit {
         PriceStep.apply(PriceStep.withKind(decision, kind), to: item)
     }
 }
+
+/// DA-Z2-0011 (nur mit `NewSurface.isOn`): Einkaufspreis je Teil, freiwillig und nur lokal am Teil gespeichert.
+/// Er geht nie in eine Anfrage an den Vermittler, nie in ein Inserat und nicht in die CSV; er dient allein dem Gewinn unter Einnahmen.
+extension StackItemEdit {
+    /// Obergrenze, damit ein Tippfehler keine absurde Summe macht.
+    static let maxPurchasePrice: Double = 100_000
+
+    /// Eingetippter Einkaufspreis als Zahl (auf Cent gerundet). `nil` bei Text ohne Zahl, null oder zu groß.
+    static func parsePurchase(_ text: String) -> Double? {
+        guard let value = Selling.parsePrice(text), value <= maxPurchasePrice else { return nil }
+        return (value * 100).rounded() / 100
+    }
+
+    /// Einkaufspreis setzen. Leerer Text entfernt ihn. Unlesbare Eingabe ändert nichts (Rückgabe `false`).
+    @discardableResult
+    static func applyPurchase(_ text: String, to item: ClosetItem) -> Bool {
+        if text.trimmingCharacters(in: .whitespaces).isEmpty {
+            item.purchasePrice = 0
+            return true
+        }
+        guard let value = parsePurchase(text) else { return false }
+        item.purchasePrice = value
+        return true
+    }
+
+    /// Text fürs Eingabefeld: ohne Tausenderpunkt (sonst läse `parsePrice` „1.250“ als 1,25).
+    static func purchaseText(of item: ClosetItem, locale: Locale = .current) -> String {
+        guard item.purchasePrice > 0 else { return "" }
+        return item.purchasePrice.formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(locale))
+    }
+}
