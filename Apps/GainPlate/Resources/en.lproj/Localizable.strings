@@ -1284,6 +1284,15 @@
 "log.ai.tip2" = "A fork or hand next to it helps judge size";
 "log.ai.tip3" = "You get an honest approximate number and at most one follow-up question";
 "log.quick.footer" = "Your own numbers, e.g. from a package without a barcode. Only calories are required.";
+"z2.quick.title" = "Quick entry";
+"z2.quick.macros" = "Protein, fat, carbs (optional)";
+"z2.quick.macros.open" = "expanded";
+"z2.quick.macros.closed" = "collapsed";
+"z2.quick.meal" = "Meal";
+"z2.quick.save.hint" = "Adds your own numbers to the chosen meal.";
+"z2.quick.err.kcal" = "Please enter a number above 0.";
+"z2.quick.err.macro" = "Please use numbers only for protein, fat and carbs.";
+"z2.quick.err.large" = "This value is very high. Please check it once more.";
 "log.lib.part" = "Section";
 "log.lib.foods" = "Foods";
 "log.lib.favorites" = "Favorites";
