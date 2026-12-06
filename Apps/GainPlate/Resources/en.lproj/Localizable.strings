@@ -507,6 +507,9 @@
 "dish.empty" = "Cook something often? Create it once from ingredients, then log a portion with one tap.";
 "dish.portionOf" = "1 of %@ portions";
 "dish.name" = "Name, e.g. chili con carne";
+"gp47.dish.title" = "Own meal";
+"gp47.dish.header" = "Meal";
+"gp47.dish.hint.items" = "At least one ingredient is still missing before you can save.";
 "dish.defaultName" = "My dish";
 "dish.portions" = "Portions";
 "dish.items" = "Ingredients";
@@ -518,6 +521,9 @@
 "dish.manual.kcal100" = "kcal per 100 g";
 "dish.manual.protein100" = "Protein per 100 g";
 "dish.manual.add" = "Add ingredient";
+"gp47.dish.manual.amount" = "Amount";
+"gp47.dish.manual.kcal" = "Calories";
+"gp47.dish.manual.optional" = "Amount and calories are needed, the other values are optional.";
 "dish.total" = "Whole dish";
 "dish.perPortion" = "One portion";
 "dish.footer" = "Calculated on your iPhone from package values and your numbers, no AI and no analysis.";
@@ -1605,6 +1611,10 @@
 "lib7.dishes.footer" = "Press and hold or swipe: edit, duplicate, save as favourite, delete. A dish can also be an ingredient in another one.";
 "lib7.food.new" = "Create food";
 "lib7.food.edit" = "Edit food";
+"gp47.food.title" = "Own food";
+"gp47.food.header" = "Food";
+"gp47.food.hint.kcal" = "Calories are still missing before you can save.";
+"gp47.food.hint.serving" = "The weight of the serving is still missing before you can save.";
 "lib7.food.name" = "Name, e.g. peanut protein bar";
 "lib7.food.brand" = "Brand (optional)";
 "lib7.food.defaultName" = "My food";

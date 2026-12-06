@@ -507,6 +507,9 @@
 "dish.empty" = "Koch etwas öfter? Lege es einmal aus Zutaten an, dann trägst du eine Portion mit einem Tipp ein.";
 "dish.portionOf" = "1 von %@ Portionen";
 "dish.name" = "Name, z. B. Chili con Carne";
+"gp47.dish.title" = "Eigene Mahlzeit";
+"gp47.dish.header" = "Mahlzeit";
+"gp47.dish.hint.items" = "Zum Sichern fehlt noch mindestens eine Zutat.";
 "dish.defaultName" = "Mein Gericht";
 "dish.portions" = "Portionen";
 "dish.items" = "Zutaten";
@@ -518,6 +521,9 @@
 "dish.manual.kcal100" = "kcal je 100 g";
 "dish.manual.protein100" = "Eiweiß je 100 g";
 "dish.manual.add" = "Zutat hinzufügen";
+"gp47.dish.manual.amount" = "Menge";
+"gp47.dish.manual.kcal" = "Kalorien";
+"gp47.dish.manual.optional" = "Menge und Kalorien sind nötig, die übrigen Werte sind freiwillig.";
 "dish.total" = "Ganzes Gericht";
 "dish.perPortion" = "Eine Portion";
 "dish.footer" = "Gerechnet auf dem iPhone aus Packungswerten und deinen Zahlen, ohne KI und ohne Auswertung.";
@@ -1605,6 +1611,10 @@
 "lib7.dishes.footer" = "Gedrückt halten oder wischen: bearbeiten, duplizieren, als Favorit merken, löschen. Ein Gericht kann auch Zutat in einem anderen sein.";
 "lib7.food.new" = "Lebensmittel anlegen";
 "lib7.food.edit" = "Lebensmittel bearbeiten";
+"gp47.food.title" = "Eigenes Lebensmittel";
+"gp47.food.header" = "Lebensmittel";
+"gp47.food.hint.kcal" = "Zum Sichern fehlen noch die Kalorien.";
+"gp47.food.hint.serving" = "Zum Sichern fehlt noch das Gewicht der Portion.";
 "lib7.food.name" = "Name, z. B. Proteinriegel Erdnuss";
 "lib7.food.brand" = "Marke (optional)";
 "lib7.food.defaultName" = "Mein Lebensmittel";

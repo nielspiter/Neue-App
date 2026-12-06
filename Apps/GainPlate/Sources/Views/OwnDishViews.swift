@@ -75,7 +75,7 @@ struct OwnDishEditor: View {
     private var rawGrams: Double { items.reduce(0) { $0 + max($1.grams, 0) } }
     private var finalGrams: Double { (cookedGrams ?? 0) > 0 ? (cookedGrams ?? 0) : rawGrams }
 
-    var body: some View {
+    private var legacyForm: some View {
         ScrollViewReader { proxy in
         Form {
             Section {
@@ -261,11 +261,22 @@ struct OwnDishEditor: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { proxy.scrollTo("steps", anchor: .top) }
         }
         }
-        .navigationTitle(dish == nil ? T("dish.new") : T("lib7.dish.edit"))
+    }
+
+    /// GP-0047 (D217): neue Oberfläche mit Stufe 2 zeigt das Karten-Formular, sonst bleibt das alte Formular.
+    private var useNewForm: Bool { OwnFormRules.usesNewForm() }
+
+    var body: some View {
+        Group {
+            if useNewForm { newForm } else { legacyForm }
+        }
+        .navigationTitle(dish == nil ? (useNewForm ? T("gp47.dish.title") : T("dish.new")) : T("lib7.dish.edit"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button(T("common.save")) { save() }.disabled(items.isEmpty)
+            if !useNewForm {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("common.save")) { save() }.disabled(items.isEmpty)
+                }
             }
             if dish != nil {
                 ToolbarItem(placement: .secondaryAction) {
@@ -292,6 +303,222 @@ struct OwnDishEditor: View {
                 dismiss()
             }
         }
+    }
+
+    // MARK: Neue Oberfläche (GP-0047, D217)
+
+    /// Karten statt Liste, Zahlenfelder mit Einheit, Hauptknopf unten. Gleiche Felder, Prüfungen und Speicherung wie das alte Formular.
+    private var newForm: some View {
+        let style = SurfaceStyle.current
+        return ScrollViewReader { proxy in
+        Form {
+            Section {
+                TextField(T("dish.name"), text: $name).frame(minHeight: 44)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(DishSymbols.all, id: \.self) { s in
+                            let chosen = (symbol.isEmpty ? "fork.knife" : symbol) == s
+                            Button {
+                                symbol = s
+                                Haptics.tick()
+                            } label: {
+                                Image(systemName: s)
+                                    .font(.body)
+                                    .frame(width: 44, height: 44)
+                                    .foregroundStyle(chosen ? style.primaryButtonText.color : style.primaryText.color)
+                                    .background(chosen ? style.primaryButtonFill.color : style.cardBorder.color, in: Circle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(s)
+                            .accessibilityAddTraits(chosen ? .isSelected : [])
+                        }
+                    }
+                    .padding(.vertical, 2)
+                }
+            } header: {
+                Text(T("gp47.dish.header"))
+            } footer: {
+                Text(T("lib7.dish.purpose"))
+            }
+            .newFormCard()
+            Section {
+                if items.isEmpty {
+                    Text(T("dish.noItems")).foregroundStyle(Color.surfaceSecondary)
+                }
+                ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.name)
+                            Text(T("log.macros", item.kcal.whole, item.protein.whole, item.fat.whole, item.carbs.whole))
+                                .font(.caption.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
+                        }
+                        Spacer()
+                        if item.grams > 0 {
+                            TextField("g", value: gramsBinding(index), format: .number.precision(.fractionLength(0)))
+                                .keyboardType(.numberPad)
+                                .multilineTextAlignment(.trailing)
+                                .frame(width: 64, height: 44)
+                                .monospacedDigit()
+                                .accessibilityLabel("\(item.name), g")
+                            Text("g").foregroundStyle(Color.surfaceSecondary)
+                        }
+                    }
+                    .frame(minHeight: 44)
+                }
+                .onDelete { items.remove(atOffsets: $0) }
+                .onMove { items = FavoriteOrder.reordered(items, from: $0, to: $1) }
+            } header: {
+                Text(T("dish.items"))
+            } footer: {
+                if items.count > 1 {
+                    Text(T("own4.ger.reorder"))
+                } else if !items.isEmpty {
+                    Text(T("lib7.dish.items.footer"))
+                }
+            }
+            .newFormCard()
+            Section {
+                NavigationLink {
+                    IngredientPicker(excluding: dish) { item in
+                        items.append(item)
+                        Haptics.tick()
+                    }
+                } label: {
+                    Label(T("lib7.dish.fromLibrary"), systemImage: "books.vertical")
+                        .frame(minHeight: 44, alignment: .leading)
+                }
+            } footer: {
+                Text(T("lib7.dish.fromLibrary.footer"))
+            }
+            .newFormCard()
+            FoodLookupSection { product, amount in
+                items.append(product.item(amount: amount))
+                Haptics.tick()
+            }
+            .newFormCard()
+            Section {
+                TextField(T("dish.manual.name"), text: $manualName).frame(minHeight: 44)
+                NewUnitField(title: T("gp47.dish.manual.amount"), value: $manualGrams, unit: "g")
+                NewUnitField(title: T("gp47.dish.manual.kcal"), value: $manualKcal, unit: "kcal / 100 g")
+                NewUnitField(title: T("macro.protein"), value: $manualProtein, unit: "g / 100 g")
+                NewUnitField(title: T("macro.carbs"), value: $manualCarbs, unit: "g / 100 g")
+                NewUnitField(title: T("macro.fat"), value: $manualFat, unit: "g / 100 g")
+                Button {
+                    addManualItem()
+                } label: {
+                    Text(T("dish.manual.add")).frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .disabled(!OwnFormRules.canAddManualItem(grams: manualGrams, kcal100: manualKcal))
+            } header: {
+                Text(T("dish.manual"))
+            } footer: {
+                Text(T("gp47.dish.manual.optional"))
+            }
+            .newFormCard()
+            Section {
+                Stepper(value: $portions, in: OwnFormRules.portionRange) {
+                    LabeledContent(T("dish.portions"), value: "\(portions)")
+                }
+                .frame(minHeight: 44)
+                NewUnitField(title: T("own4.ger.cooked"), value: $cookedGrams, unit: "g", decimals: 0...0, decimalKeyboard: false)
+                if rawGrams > 0 {
+                    LabeledContent(T("lib7.dish.raw"), value: "\(rawGrams.whole) g")
+                }
+                if finalGrams > 0 {
+                    LabeledContent(T("lib7.dish.portionWeight"), value: "\((finalGrams / Double(portions)).whole) g")
+                }
+            } header: {
+                Text(T("own4.ger.portions"))
+            } footer: {
+                Text(T("lib7.dish.cooked.footer"))
+            }
+            .newFormCard()
+            if !items.isEmpty {
+                Section {
+                    LabeledContent(T("dish.total"), value: "\(total.kcal.whole) kcal · \(total.protein.whole) g")
+                    LabeledContent(T("dish.perPortion"), value: "\(portion.kcal.whole) kcal · \(portion.protein.whole) g")
+                    if finalGrams > 0 {
+                        let f = 100 / finalGrams
+                        LabeledContent(T("lib7.dish.per100cooked"), value: "\((total.kcal * f).whole) kcal · \((total.protein * f).whole) g")
+                    }
+                } footer: {
+                    Text(T("dish.footer"))
+                }
+                .monospacedDigit()
+                .newFormCard()
+            }
+            stepsSection
+                .newFormCard()
+            Section {
+                if showsLinkField {
+                    TextField(T("lib7.dish.link"), text: $link)
+                        .keyboardType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .frame(minHeight: 44)
+                    if let url = URL(string: link.trimmingCharacters(in: .whitespaces)), url.scheme?.hasPrefix("http") == true {
+                        Link(destination: url) { Label(T("lib7.dish.link.open"), systemImage: "safari") }
+                    }
+                } else {
+                    Button {
+                        showsLinkField = true
+                    } label: {
+                        Label(T("own4.ger.addLink"), systemImage: "link")
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    }
+                }
+            } header: {
+                Text(T("own4.ger.source"))
+            } footer: {
+                Text(T("own4.ger.addLink.d"))
+            }
+            .newFormCard()
+            Section {
+                Toggle(T("own4.eig.tolerable"), isOn: $tolerable).frame(minHeight: 44)
+            } footer: {
+                Text(T("own4.eig.tolerable.d"))
+            }
+            .newFormCard()
+            if let dish {
+                Section {
+                    Button {
+                        EntryService(context: context).duplicateOwnDish(dish, copyName: T("lib7.copyName", dish.name))
+                        Haptics.success()
+                        dismiss()
+                    } label: {
+                        Label(T("lib7.duplicate"), systemImage: "plus.square.on.square")
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    }
+                    Button(role: .destructive) {
+                        confirmDelete = true
+                    } label: {
+                        Label(T("common.delete"), systemImage: "trash")
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    }
+                }
+                .newFormCard()
+            }
+        }
+        .newFormPage()
+        .safeAreaInset(edge: .bottom) {
+            NewFormMainButton(title: T("common.save"), enabled: OwnFormRules.canSaveDish(itemCount: items.count),
+                              hint: OwnFormRules.dishHintKey(OwnFormRules.dishIssue(itemCount: items.count)).map { T($0) },
+                              action: save)
+        }
+        .tint(style.primaryButtonFill.color)
+        .onAppear {
+            guard ScreenshotSupport.scrollTarget == "steps" else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { proxy.scrollTo("steps", anchor: .top) }
+        }
+        }
+    }
+
+    private func addManualItem() {
+        items.append(OwnDishMath.item(name: manualName.isEmpty ? T("dish.manual.defaultName") : manualName,
+                                      grams: manualGrams ?? 0, kcal100: manualKcal ?? 0, protein100: manualProtein ?? 0,
+                                      carbs100: manualCarbs ?? 0, fat100: manualFat ?? 0))
+        manualName = ""; manualGrams = nil; manualKcal = nil; manualProtein = nil; manualCarbs = nil; manualFat = nil
+        Haptics.tick()
     }
 
     /// Zubereitung (P3 Nr. 16): Schritte frei schreiben, gedrückt halten und ziehen zum Sortieren, wischen zum Löschen.
