@@ -280,16 +280,16 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 Bedingungen des Inhabers: mindestens die gleichen Funktionen (nichts fällt weg) und das Aussehen muss besser sein, auf keinen Fall schlechter.
 Regeln: Stufe 1 bleibt als Fassung 3 erhalten (FASSUNGEN.md). Aussehen nur über `SurfaceStyle.stage2` und Schalter `surfaceStage2` (Startargument `-surfaceStage2 YES`, ab Werk AUS). Wo Stufe 2 im Vergleich nicht klar gewinnt, bleibt der Stufe-1-Wert. Grundlage: docs/stufe2-vorschlaege.md (Nr. 1–24), docs/D155-stufe2-liste.md. Kein Kern, keine Bezahlseite vor 12.12., kein Estimate.swift.
 - [x] D190 Schalter Stufe 2 (`SurfaceStyle.current(defaults:)`, Test-Schalter auf Profil, Test) | Z1 6.12.
-- [ ] D191 Werte in `stage2`: Nr. 1 Nährwert-Farben, Nr. 2 Grundfläche „Papier“ und Hauptknopf Tiefgrün, dunkles Design Anthrazit, Nr. 3 Formen (abgerundet-eckig, Rand statt Schatten), D155 Nr. 2 Kontrast-Grau; SurfaceContrastTests müssen für stage2 bestehen | Z2
-- [ ] D192 Vorher-Nachher-Bilder: Fotolauf je Hauptbildschirm (Heute, Eintragen-Blatt, Foto-Ergebnis, Suche, Strichcode, Fortschritt, Profil) einmal Stufe 1 und einmal mit `-surfaceStage2 YES`, hell und dunkel, als Paare nebeneinander (privat, nicht offen ins Repo) | Z2
-- [ ] D193 Unabhängiges Urteil je Bildschirm-Paar (Prüfer bzw. Astra, im Kostenrahmen): Lesbarkeit, Bedienbarkeit, Ruhe, Eigenständigkeit; Ergebnis „Stufe 2 besser / gleich / schlechter“ mit Grund. Bei „schlechter“ Wert zurück auf Stufe 1 | Z2
-- [ ] D194 Funktions-Gleichstand: Liste aller Funktionen der nahen Fassung gegen Stufe 2 (PRUEFLISTE, Tests); nichts darf fehlen | Z2
-- [ ] D195 Nr. 7 Wochenleiste (Montag zuerst, deutsche Kürzel, Punkt für Tage mit Einträgen) und Nr. 23 Zahlen in gerundeter Schrift, nur bei Stufe 2 | Z2
-- [ ] D196 Nr. 17 „Tage mit Einträgen: 5 von 7“ statt Serie, ohne Kauf; schließt zugleich Inventar Nr. 45 | Z2
-- [ ] D197 Nr. 9 Spanne und Herkunft im Foto-Ergebnis (nur Anzeige aus vorhandenen Werten, Estimate.swift nicht anfassen) | Z2
-- [ ] D198 Nr. 12 Herkunfts-Etikett je Suchtreffer (Grundlebensmittel, Packung, eigene Werte, geschätzt) | Z2
-- [ ] D199 D155 Nr. 1 eine Rückgängig-Leiste für alles, 8 Sekunden, auch beim Ändern; Hilfe-Text D142 mitziehen | Z2
-- [ ] D200 Nr. 11 und 13: Wortwahl im Eintragen-Blatt als Tätigkeit, überall „Merken/Gemerkt“ | Z2
-- [ ] D201 Nr. 21 Profil in Gruppen (Ich, Ziele, Daten, Hilfe) mit einheitlicher Symbolfamilie; Nr. 20 Datenkarte nur mit ehrlichem Satz (Fotos gehen zur Auswertung, Einträge bleiben auf dem iPhone) | Z2
+- [ ] D191 Werte in `stage2`: Nr. 1 Nährwert-Farben, Nr. 2 Grundfläche „Papier“ und Hauptknopf Tiefgrün, dunkles Design Anthrazit, Nr. 3 Formen (abgerundet-eckig, Rand statt Schatten), D155 Nr. 2 Kontrast-Grau; SurfaceContrastTests müssen für stage2 bestehen | Z2 | Paket GP-0016 (Z2)
+- [ ] D192 Vorher-Nachher-Bilder: Fotolauf je Hauptbildschirm (Heute, Eintragen-Blatt, Foto-Ergebnis, Suche, Strichcode, Fortschritt, Profil) einmal Stufe 1 und einmal mit `-surfaceStage2 YES`, hell und dunkel, als Paare nebeneinander (privat, nicht offen ins Repo) | Z2 | Paket GP-0017 (Z2)
+- [ ] D193 Unabhängiges Urteil je Bildschirm-Paar (Prüfer bzw. Astra, im Kostenrahmen): Lesbarkeit, Bedienbarkeit, Ruhe, Eigenständigkeit; Ergebnis „Stufe 2 besser / gleich / schlechter“ mit Grund. Bei „schlechter“ Wert zurück auf Stufe 1 | Z2 | Paket GP-0018 (Z2)
+- [ ] D194 Funktions-Gleichstand: Liste aller Funktionen der nahen Fassung gegen Stufe 2 (PRUEFLISTE, Tests); nichts darf fehlen | Z2 | Paket GP-0019 (Z2)
+- [ ] D195 Nr. 7 Wochenleiste (Montag zuerst, deutsche Kürzel, Punkt für Tage mit Einträgen) und Nr. 23 Zahlen in gerundeter Schrift, nur bei Stufe 2 | Z2 | Paket GP-0020 (Z2)
+- [ ] D196 Nr. 17 „Tage mit Einträgen: 5 von 7“ statt Serie, ohne Kauf; schließt zugleich Inventar Nr. 45 | Z2 | Paket GP-0021 (Z2)
+- [ ] D197 Nr. 9 Spanne und Herkunft im Foto-Ergebnis (nur Anzeige aus vorhandenen Werten, Estimate.swift nicht anfassen) | Z2 | Paket GP-0022 (Z2)
+- [ ] D198 Nr. 12 Herkunfts-Etikett je Suchtreffer (Grundlebensmittel, Packung, eigene Werte, geschätzt) | Z2 | Paket GP-0023 (Z2)
+- [ ] D199 D155 Nr. 1 eine Rückgängig-Leiste für alles, 8 Sekunden, auch beim Ändern; Hilfe-Text D142 mitziehen | Z2 | Paket GP-0024 (Z2)
+- [ ] D200 Nr. 11 und 13: Wortwahl im Eintragen-Blatt als Tätigkeit, überall „Merken/Gemerkt“ | Z2 | Paket GP-0025 (Z2)
+- [ ] D201 Nr. 21 Profil in Gruppen (Ich, Ziele, Daten, Hilfe) mit einheitlicher Symbolfamilie; Nr. 20 Datenkarte nur mit ehrlichem Satz (Fotos gehen zur Auswertung, Einträge bleiben auf dem iPhone) | Z2 | Paket GP-0026 (Z2)
 - [ ] D202 Stufe 2 in TestFlight ab Werk an, sobald D193 keinen Bildschirm „schlechter“ meldet und D194 vollständig ist | Z1
 - Später (nach D193): Nr. 4, 5, 6, 8, 10, 14, 15, 16, 18, 19, 24 einzeln prüfen und als Pakete geben.
