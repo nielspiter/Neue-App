@@ -54,3 +54,37 @@ final class ListingPreviewTests: XCTestCase {
         XCTAssertFalse(ListingPreview.opens(surfaceOn: true, hasPayload: false))
     }
 }
+
+/// Paket WW-0015: Gebührenhinweis je Plattform, nur aus „Dir bleiben“ (`PriceStep.keepLine`).
+final class ListingPreviewFeeTests: XCTestCase {
+    func testFeeNoteEqualsKeepLineForEveryPlatform() throws {
+        let decision = try XCTUnwrap(PriceStep.ownPrice("30"))
+        for selection in [ShippingSelection(), ShippingSelection(size: .medium, included: true)] {
+            for platform in ListingPlatform.allCases {
+                let keep = try XCTUnwrap(PriceStep.keepLine(decision, platform: platform, selection: selection))
+                let note = try XCTUnwrap(ListingPreview.feeNote(decision: decision, platform: platform, selection: selection))
+                XCTAssertTrue(note.contains(keep.text), "\(platform): \(note)")
+                XCTAssertTrue(note.contains(Marketplaces.feesAsOf), "Stand der Gebühren fehlt")
+            }
+        }
+    }
+
+    func testOpenPriceShowsNeutralSentenceWithoutAmount() throws {
+        let orientation = PriceDecision(askingPrice: 30, origin: .orientation)
+        for platform in ListingPlatform.allCases {
+            for decision in [nil, orientation] {
+                let note = try XCTUnwrap(ListingPreview.feeNote(decision: decision, platform: platform, selection: ShippingSelection()))
+                XCTAssertEqual(note, T("check.proceeds.afterConfirm"))
+                XCTAssertFalse(note.contains("30"))
+            }
+        }
+    }
+
+    func testNoPriceOrHiddenPriceShowsNothing() throws {
+        let decision = try XCTUnwrap(PriceStep.ownPrice("30"))
+        for platform in ListingPlatform.allCases {
+            XCTAssertNil(ListingPreview.feeNote(decision: PriceStep.withoutPrice(), platform: platform, selection: ShippingSelection()))
+            XCTAssertNil(ListingPreview.feeNote(decision: decision, platform: platform, selection: ShippingSelection(), showPrice: false))
+        }
+    }
+}
