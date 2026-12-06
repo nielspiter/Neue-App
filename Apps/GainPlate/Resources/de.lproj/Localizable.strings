@@ -1284,6 +1284,15 @@
 "log.ai.tip2" = "Gabel oder Hand daneben hilft bei der Größe";
 "log.ai.tip3" = "Du bekommst eine ehrliche Circa-Zahl und höchstens eine Rückfrage";
 "log.quick.footer" = "Eigene Zahlen, z. B. von einer Verpackung ohne Strichcode. Nur Kalorien sind Pflicht.";
+"z2.quick.title" = "Schnell eintragen";
+"z2.quick.macros" = "Eiweiß, Fett, Kohlenhydrate (freiwillig)";
+"z2.quick.macros.open" = "aufgeklappt";
+"z2.quick.macros.closed" = "zugeklappt";
+"z2.quick.meal" = "Mahlzeit";
+"z2.quick.save.hint" = "Trägt die eigenen Zahlen in die gewählte Mahlzeit ein.";
+"z2.quick.err.kcal" = "Bitte eine Zahl größer als 0 eintragen.";
+"z2.quick.err.macro" = "Bitte bei Eiweiß, Fett und Kohlenhydraten nur Zahlen eintragen.";
+"z2.quick.err.large" = "Dieser Wert ist sehr hoch. Bitte noch einmal prüfen.";
 "log.lib.part" = "Bereich";
 "log.lib.foods" = "Lebensmittel";
 "log.lib.favorites" = "Favoriten";
