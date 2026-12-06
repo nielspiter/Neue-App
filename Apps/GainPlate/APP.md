@@ -16,7 +16,7 @@ Medizinprodukt und die Gesundheitshinweise bestätigt hat; deshalb keine Tempo-,
 
 ## Abos (in App Store Connect angelegt, Lauf 46198174444)
 
-- `gainplate.premium.yearly` (30,99 €), 14 Tage gratis testen
+- `gainplate.premium.yearly` (29,99 €; Monat 8,99 €, Niels 6.12.), 14 Tage gratis testen
 - `gainplate.premium.monthly` (5,99 €), 14 Tage gratis testen
 - Gratis-Test: alle Abos
 - Angebot „Gratis-Monat“ (1 Monat gratis) für beide Abos, nur für neue oder frühere Abonnenten, ersetzt den Test. Einlösbare Codes gibt es erst nach dem Start im App Store.
