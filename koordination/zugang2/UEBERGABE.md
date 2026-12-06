@@ -30,3 +30,9 @@ Stand 6.12.2026, 14:55 UTC. Geschrieben vom alten Chat „Apps · Alle · Zugang
 - Helfern sagen: nur einmal am Ende melden, höchstens etwa 10 bis 25 Zeilen.
 - Konto 2 hat laut Niels erst etwa 20 % verbraucht, Konto 1 etwa 77 % (Rücksetzung Mi 9.12. 11:00 Wien). Bis dahin übernimmt Zugang 2 den Großteil der Bauarbeit: 4 bis 6 Helfer gleichzeitig.
 - Blockiert bleiben GP-0043, GP-0068, GP-0072, GP-0073 und HG-0009. Frei sind zum Beispiel GP-0095 bis GP-0097 und DA-0032.
+
+## Teil 2 (Chat „Apps · Alle · Teil 2“, session_017o49zCHVafGeLyw13t11Vj), Stand 06.12.2026 14:58 UTC
+- Erledigt beim Start: alter Chat archiviert; Name und Schlagwort `apps` waren schon gesetzt; Arbeitsordner `/tmp/claude-0/s/639542758142/scratchpad` (Werkzeuge in `bin/`, Pfade und Sitzungs-Link angepasst); Puls läuft; Sicherungs-Wecker alle 15 Min.
+- **Nicht möglich:** die stündliche Runde (:25) per create_trigger wurde vom Rechte-Schutz des Systems abgelehnt; Niels müsste das Recht dafür freigeben. Bis dahin tragen der 15-Min-Wecker und die Helfer-Rückgaben den Betrieb.
+- **Nicht möglich:** PR 7 (Weckruf) lässt sich von dieser Sitzung nicht abonnieren („Could not subscribe“), auch nach Archivieren des alten Chats. Der Wächter weckt diese Sitzung daher nicht; Puls trotzdem weiter schreiben.
+- Genommen: WW-0033, WW-0034, WW-0035, WW-0036, GP-0096 (Helfer laufen). WW-0038 blockiert (Datei unter /mnt/project-files fehlt, kein Leser-Schlüssel). WW-0037 erst nach WW-0034/0035 (übersetzt deren neue Texte mit).
