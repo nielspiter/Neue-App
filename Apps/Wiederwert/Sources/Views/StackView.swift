@@ -487,6 +487,15 @@ struct StackItemView: View {
                         }
                     )
                     .id("listing")
+                    // WW-0012: feste Antwort-Bausteine für Käufer, nur mit der neuen Oberfläche; Preis nur der gewählte.
+                    if newSurface {
+                        BuyerRepliesCard(templates: BuyerReplies.templates(
+                            price: price,
+                            kind: Selling.inseratPriceKind(of: item, showPrice: showPrice),
+                            shipping: item.shippingSelection,
+                            platform: platform,
+                            currency: analysis.price.normalized.currency))
+                    }
                     if item.stage < .listed {
                         if showPrice { priceCard(analysis) }
                         handoverSection(analysis)

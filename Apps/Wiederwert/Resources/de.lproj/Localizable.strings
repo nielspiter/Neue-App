@@ -714,3 +714,24 @@
 "pcat.kind.bag" = "Taschen";
 "pcat.kind.accessory" = "Accessoires";
 "listing.f.category" = "Kategorie: %@";
+
+"reply.card.title" = "Antworten";
+"reply.card.hint" = "Fertige Texte für Nachrichten von Käufern. Tippe auf Kopieren und füge sie in den Chat ein.";
+"reply.available.title" = "Ist es noch da?";
+"reply.available.text" = "Hallo, ja, das Teil ist noch da. Hast du Interesse?";
+"reply.available.giveaway" = "Hallo, ja, das Teil ist noch zu verschenken. Hast du Interesse?";
+"reply.price.title" = "Letzter Preis";
+"reply.price.title.giveaway" = "Preis";
+"reply.price.fixed" = "Hallo, danke für dein Interesse. Der Preis ist %@ und ein Festpreis.";
+"reply.price.negotiable" = "Hallo, danke für dein Interesse. Der Preis ist %@ VB. Mach mir gern einen Vorschlag.";
+"reply.price.plain" = "Hallo, danke für dein Interesse. Mein Preis ist %@. Schreib mir gern, was du dir vorstellst.";
+"reply.price.none" = "Hallo, danke für dein Interesse. Einen festen Preis habe ich noch nicht. Was schwebt dir vor?";
+"reply.price.giveaway" = "Hallo, das Teil ist zu verschenken, du zahlst dafür nichts.";
+"reply.shipping.title" = "Versand";
+"reply.shipping.extra" = "Hallo, Versand ist möglich. Das Porto kommt zum Preis dazu.";
+"reply.shipping.included" = "Hallo, Versand ist möglich. Das Porto ist im Preis enthalten.";
+"reply.shipping.open" = "Hallo, ich schaue gern, ob Versand passt. Wohin soll es denn gehen?";
+"reply.shipping.none" = "Hallo, Versand biete ich leider nicht an, nur Abholung.";
+"reply.pickup.title" = "Abholung";
+"reply.pickup.text" = "Hallo, Abholen ist nach Absprache möglich. Schreib mir, wann es dir passt.";
+"reply.pickup.only" = "Hallo, Abholung ist möglich. Schreib mir, wann es dir passt.";
