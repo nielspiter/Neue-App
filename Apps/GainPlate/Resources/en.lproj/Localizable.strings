@@ -3315,6 +3315,13 @@
 "astra2.share.header" = "Eaten · of the served plate";
 "astra2.amount.other" = "Other amount";
 "astra2.amount.other.d" = "Enter grams or scale the current entry (½ × to 2 ×).";
+"gp131.entry.amount" = "Amount";
+"gp131.entry.unit.portion" = "Serving";
+"gp131.entry.unit.grams" = "g";
+"gp131.entry.unit.ounces" = "oz";
+"gp131.entry.field" = "Quantity";
+"gp131.entry.portionNote" = "1 serving is the amount when you opened this entry.";
+"gp131.entry.apply" = "Use this amount";
 "astra2.phase.plan" = "Your plan";
 "astra2.plan.protected.lowBMI" = "Your weight is clearly below the normal range right now. So GainPlate does not rate weight or pace here and does not suggest a new goal. Please talk about your goal with a doctor.";
 "astra2.plan.protected.ed" = "Because of what you said at the start, GainPlate does not rate weight or pace here and does not suggest a new goal. Please talk to your care team before changing your goal.";

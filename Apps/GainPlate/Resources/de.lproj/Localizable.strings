@@ -3315,6 +3315,13 @@
 "astra2.share.header" = "Davon gegessen · vom servierten Teller";
 "astra2.amount.other" = "Andere Menge";
 "astra2.amount.other.d" = "Gramm eingeben oder den jetzigen Eintrag umrechnen (½ × bis 2 ×).";
+"gp131.entry.amount" = "Menge";
+"gp131.entry.unit.portion" = "Portion";
+"gp131.entry.unit.grams" = "g";
+"gp131.entry.unit.ounces" = "oz";
+"gp131.entry.field" = "Anzahl";
+"gp131.entry.portionNote" = "1 Portion ist die Menge beim Öffnen dieses Eintrags.";
+"gp131.entry.apply" = "Menge übernehmen";
 "astra2.phase.plan" = "Dein Plan";
 "astra2.plan.protected.lowBMI" = "Dein Gewicht liegt gerade deutlich unter dem Normalbereich. Darum bewertet GainPlate hier weder Gewicht noch Tempo und schlägt kein neues Ziel vor. Bitte besprich dein Ziel mit einer Ärztin oder einem Arzt.";
 "astra2.plan.protected.ed" = "Wegen deiner Angaben beim Start bewertet GainPlate hier weder Gewicht noch Tempo und schlägt kein neues Ziel vor. Änderungen am Ziel sprich bitte vorher mit deinem Behandlungsteam ab.";
