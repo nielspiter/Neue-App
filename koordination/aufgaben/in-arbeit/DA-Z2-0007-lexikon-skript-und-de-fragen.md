@@ -7,7 +7,7 @@
 | Eingaben | Sammelzweig `claude/zugang2-zutatenklar-nah` (nach PR 79). |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | DA-0016 (PR 79 zusammengeführt) |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2, seit 6.12.2026 05:03 UTC |
 | Ergebnis | |
 
 Angelegt von Zugang 2 am 6.12.2026 04:52 UTC (Befund aus DA-0016). Eigener Zweig `claude/zugang2-da-z2-0007`, PR in den Sammelzweig `claude/zugang2-zutatenklar-nah`.
