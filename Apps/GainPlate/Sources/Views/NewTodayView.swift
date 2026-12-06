@@ -262,7 +262,7 @@ struct NewTodayView: View {
     // MARK: Wochenleiste
 
     /// Stufe 2 (D195): Montag zuerst, Kürzel „Mo Di …“, gerundete Zahlen.
-    private var isStage2: Bool { style == SurfaceStyle.stage2 }
+    private var isStage2: Bool { SurfaceStyle.isStage2() }
 
     /// Sieben Tage der Woche; Punkt = Tag hat Einträge, Ring = heute, gefüllt = gewählter Tag. Zeigt keine Zahlen.
     private var weekStrip: some View {
@@ -300,13 +300,20 @@ struct NewTodayView: View {
                         .fill(selected ? style.primaryButtonFill.color : Color.clear)
                     Circle()
                         .strokeBorder(today ? style.kcalAccent.color : style.cardBorder.color, lineWidth: today ? 2 : 1)
-                    // Tagesring: wie weit das Kalorienziel an diesem Tag erreicht ist; nur wo Zahlen gezeigt werden.
-                    if showsNumbers && has {
-                        Circle()
-                            .trim(from: 0, to: progress)
-                            .stroke(style.kcalAccent.color, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                            .rotationEffect(.degrees(-90))
-                            .padding(1.5)
+                    // Tagesring: wie weit das Kalorienziel an diesem Tag erreicht ist; nur wo Zahlen gezeigt werden (D254).
+                    if let ring = Z2WeekRings.ring(stage2: isStage2, showsNumbers: showsNumbers, has: has, progress: progress) {
+                        if ring.showsTrack {
+                            Circle()
+                                .stroke(style.kcalAccent.color.opacity(0.18), lineWidth: 3)
+                                .padding(1.5)
+                        }
+                        if let fill = ring.fill {
+                            Circle()
+                                .trim(from: 0, to: fill)
+                                .stroke(style.kcalAccent.color, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                                .rotationEffect(.degrees(-90))
+                                .padding(1.5)
+                        }
                     }
                     Text(d.formatted(.dateTime.day()))
                         .font(.system(.subheadline, design: style.numberDesign).weight(.semibold))
