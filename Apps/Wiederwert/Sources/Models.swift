@@ -167,6 +167,13 @@ final class ClosetItem {
     var confirmedFactsRaw: String = ""
     /// WW-0005: Preisart (`PriceKind`: fixed, negotiable, giveaway); leer = keine (ältere Teile, Text wie bisher).
     var priceKindRaw: String = ""
+    /// DA-Z2-0014: Plattformen, auf denen das Teil beim Verkauf zusätzlich noch online war (Kennungen wie "ebay", mit Komma getrennt).
+    /// Nur lokal; mit Standardwert, damit ältere Daten ohne Verlust weiterlaufen (leichte Migration).
+    var onlinePlatformsRaw: String = ""
+    /// Plattform, auf der verkauft wurde (leer = nicht angegeben, dann gilt `marketplace`).
+    var soldPlatformRaw: String = ""
+    /// Plattformen, bei denen der Verkäufer „dort gelöscht“ abgehakt hat.
+    var removedPlatformsRaw: String = ""
 
     init(analysis: ResaleAnalysis, photo: Data?, strategy: PriceStrategy) {
         // Belegregel: Schon der gespeicherte Name nennt kein unbelegtes Material und keine unbelegte Marke.

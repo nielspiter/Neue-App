@@ -138,6 +138,15 @@
 "sold.question" = "Für wie viel hast du verkauft?";
 "sold.hint" = "Trage ein, was du wirklich bekommen hast, ohne Porto.";
 "sold.confirm" = "Verkauf eintragen";
+"sold.soldOn" = "Verkauft auf";
+"sold.stillOnline" = "Noch online auf";
+"sold.stillOnline.hint" = "Nur zur Erinnerung: Danach zeigt dir die App, wo du die Anzeige noch löschen musst.";
+"sold.remove.title" = "Noch online? Dort löschen";
+"sold.remove.hint" = "Die App öffnet nur die Seite der Plattform. Melde dich dort selbst an und lösche die Anzeige; es wird nichts mitgeschickt.";
+"sold.remove.open" = "dort löschen";
+"sold.remove.open.a11y" = "Seite von %@ öffnen, um die Anzeige zu löschen";
+"sold.remove.done" = "erledigt";
+"sold.remove.done.a11y" = "Anzeige bei %@ gelöscht";
 "ship.title" = "So kommt es gut an";
 "ship.t1" = "Teil sauber falten und in eine Tüte oder Seidenpapier legen";
 "ship.t2" = "Passenden Umschlag oder Karton nehmen, nicht zu groß";

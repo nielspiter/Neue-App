@@ -283,7 +283,9 @@ final class DataSheetTests: XCTestCase {
         ("StackView.swift", "openURL(", "sellURL", 1),
         ("PlatformOpening.swift", "UIApplication.shared.open", "sellURL", 1),
         // WW-0059: Weg in die iPhone-Einstellungen, wenn der Fotozugriff verweigert ist: feste Adresse des Systems, keine Daten.
-        ("ShareFailure.swift", "UIApplication.shared.open", "openSettingsURLString", 1)
+        ("ShareFailure.swift", "UIApplication.shared.open", "openSettingsURLString", 1),
+        // DA-Z2-0014: nach dem Verkauf „dort löschen“ bei den anderen Plattformen, gleiche feste Adresse, kein Login, keine Daten.
+        ("SellPlanView.swift", "UIApplication.shared.open", "sellURL", 1)
     ]
 
     /// Kein Weg ins Netz an dieser Prüfung vorbei: In den Quellen von Wiederwert schickt nichts selbst eine Anfrage, es
