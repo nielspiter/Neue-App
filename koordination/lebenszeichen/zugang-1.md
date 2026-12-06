@@ -35,3 +35,4 @@
 - 2026-12-06T21:49Z · Steuerung: Vorrat 8 sofort; rszyxa c1756c66 grün; 6 GP-PRs und 5 WW-PRs gemeldet; GP-0146 für 6 rote GP-PRs; Ablösung noch offen
 2026-12-06 22:14 UTC | Runde: Wächter gestartet; Stränge laufen | Vorrat SOFORT 13 | nicht ablesbar
 - 2026-12-06T22:49Z · Steuerung: Vorrat 11 sofort; rszyxa c1ced8e3 grün; WW-0056 (363 Tests grün) + 5 WW-PRs, 5 GP-PRs gemeldet; Doku-PRs 264/265 nach cznay1 offen (nicht von mir zusammenzuführen); Ablösung noch offen
+2026-12-06 23:14 UTC | Runde: Wächter gestartet; Stränge laufen | Vorrat SOFORT 12 | nicht ablesbar
