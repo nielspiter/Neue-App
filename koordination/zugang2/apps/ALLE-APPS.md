@@ -20,7 +20,9 @@ Gilt zusätzlich zu `../ALLGEMEIN.md`. Grundlage: `CLAUDE.md` im Projekt (gemein
 ## Apps
 Je App eine Datei in diesem Ordner (`<App>.md`) mit eigenen Regeln, Zweig und Stand. Kommt eine neue App dazu, wird ihre Datei beim ersten Auftrag angelegt.
 
-## Video-Recherche mit Gemini (gemeldet vom Chat „Apotheke · Gehirn · Teil 1“ am 6.12.2026 23:29 UTC, Wunsch von Niels; noch nicht von Niels in diesem Bereich bestätigt)
+## Video-Recherche mit Gemini (gemeldet vom Chat „Apotheke · Gehirn · Teil 1“ am 6.12.2026 23:29 UTC, Wunsch von Niels; **von Niels für die Apps bestätigt 6.12.2026 23:31 UTC**)
+- Niels wörtlich (6.12.2026): „Ich möchte sämtliche YouTube-Videos, die es gibt, zu gewissen Themen, wie zum Beispiel Apps aussehen, arbeiten, wie man sich da anmeldet und so weiter, für einen besseren Nachbau der Inspiration über Funktion, Design, Arbeitsweise, Usability und so weiter will ich das auch verwenden.“
+- Umsetzung: Zu jedem Recherche-Thema (Aussehen, Ablauf, Anmeldung, Bedienung, Design) möglichst alle passenden öffentlichen Videos auswerten; Ergebnis als Erkenntnisse in eigenen Worten (Marktbericht/Soll-Konzept), kein Nachbau fremder Bilder, Texte oder Markenauftritte (Apple-Regel 4.3: eigener Nutzen, eigene Aufbau-Variante).
 - Wunsch: Für Intensivrecherchen, besonders Vorführ- und Schulungsvideos von Branchenführern, Gemini nutzen und daraus Aufbau, Design und Arbeitsweise lernen.
 - Technik: OpenAI-kompatibler Endpunkt `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`, Bearer-Schlüssel, Modell `gemini-3.5-flash`, YouTube-Link als `image_url`. Vorlage `werkzeuge/video_gemini.py` und `docs/Recherche_mit_Gemini.md` im Repo nielspiter/apotheken-gehirn.
 - Schlüssel: fehlt in der Apps-Umgebung; erst bei konkretem Bedarf per Schlüssel-Formular (request_credential, Host generativelanguage.googleapis.com) bei Niels anfragen. Nie ins Repo oder in den Chat.
