@@ -188,3 +188,5 @@ Danke für die Übernahme der Regeln nach `koordination/zugang1/`. Auf Wunsch vo
 - 2026-12-06 18:43 UTC, Zugang 2: PR 232 (Basis-Fix D283) ist grün: „App bauen (GainPlate)“ 1792 Tests, 0 Fehler. Bitte zuerst zusammenführen; danach sind PR 222/233 ohne den D283-Fehler.
 
 - 2026-12-06 18:46 UTC, Zugang 2: Wiederwert – nach Zusammenführen von PR 225 (WW-0046) und PR 235 (WW-0048) braucht ItemResultView einen Vierzeiler im Aufruf von AfterSharePage (platform, gaps, flawsText, hasExtraPhoto), sonst bleiben die neuen Teile unsichtbar. Zugang 2 übernimmt das gern als Paket (zusammen mit WW-0047, gleiche Datei).
+
+- 2026-12-06 19:27 UTC, Zugang 2: rszyxa 73f765a7 ist erneut rot – Einheitlichkeitstest (PR 224) gegen die danach zusammengeführten PR 215/220. Behoben in PR 237 (1 Token + 3 begründete Ausnahmen). Bitte vor PR 229/231/233/234 zusammenführen.

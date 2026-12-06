@@ -7,7 +7,7 @@
 | Eingaben | rszyxa @ 73f765a7; Wunsch GainPlate-Strang 6.12. 18:49 UTC. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) – Vorrang |
-| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 18:50 UTC, Helfer läuft |
-| Ergebnis |  |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), teilweise: PR 229/231 gemischt, PR 233 Helfer läuft |
+| Ergebnis | PR 229 und 231 mit rszyxa 73f765a7 gemischt (konfliktfrei), rot nur durch neuen Basis-Fehler (Einheitlichkeitstest nach PR 215/220) → PR 237. PR 233: Helfer läuft. |
 
 Angelegt von Zugang 1 am 06.12.2026 18:49 UTC. Keine neue PR nötig; Ergebnis hier eintragen.
