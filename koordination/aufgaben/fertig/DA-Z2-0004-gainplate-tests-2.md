@@ -11,3 +11,5 @@
 | Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/58 (an rszyxa, CI grün, Kopf a444cd39). 3 neue Testdateien, 58 Tests, kein App-Code geändert: `Z2CoverageFoodNutrientsTests` (20), `Z2CoverageExerciseTests` (21, auch `ExerciseRecord`-Rundlauf), `Z2CoverageEverydayTests` (17, eigene UserDefaults-Ablage). CI: „Executed 1055 tests … 0 failures“, Basis 997 → genau +58; Exercise und FoodNutrients im gekürzten Log einzeln sichtbar, Everyday nur über die Summe. Keine App-Fehler gefunden. |
 
 Angelegt von Zugang 2 am 6.12.2026 03:49 UTC nach der Regel „kein Paket frei → DA-Z2-Paket der Klasse S“.
+
+Zusammengeführt von Zugang 1 nach rszyxa, 6.12. 04:22 UTC.

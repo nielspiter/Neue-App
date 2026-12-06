@@ -11,3 +11,5 @@
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 6.12.2026 04:16 UTC (Vorrat). Eigener Zweig `claude/zugang2-gp-0009`, Pull Request nach `claude/project-thread-rszyxa`; Zusammenführen macht Zugang 1. Im PR die Aufgabennummer nennen und in AUFGABEN.md abhaken.
+
+Zusammengeführt von Zugang 1 nach rszyxa, 6.12. 04:22 UTC.
