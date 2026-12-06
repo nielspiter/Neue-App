@@ -1,0 +1,13 @@
+# WW-0018 Wiederwert: VoiceOver-Beschriftungen der neuen Oberfläche
+
+| Feld | Inhalt |
+| --- | --- |
+| Ziel | Alle NewSurface-Elemente von Wiederwert sind mit VoiceOver sinnvoll benannt. |
+| Abnahmekriterien | Liste aller NewSurface-Elemente ohne oder mit schwacher Beschriftung; sinnvolle Beschriftungen (DE + EN) ergänzen; Test, der die Beschriftungs-Schlüssel in beiden Sprachen prüft. Nur Dateien unter `Apps/Wiederwert`, alles Neue hinter `NewSurface`, Texte DE + EN (`scripts/check_strings.py`), Kern unverändert. Vor dem PR auf einem Wegwerf-Zweig bauen und testen (Wiederwert nur dort in `aktive_apps.txt` eintragen), Lauf-Link im PR nennen. |
+| Eingaben | Zweig `claude/project-thread-e4wcma` ab 81ec7554 (Build 119); Vorbild GainPlate D224–D226 (`Apps/GainPlate/AUFGABEN.md` auf rszyxa); `docs/MESSLATTE.md`. |
+| Klasse und Modell | S (Sonnet) |
+| Abhängigkeiten | keine (sofort nehmbar) |
+| Bearbeiter und Prüfer | Zugang 2; Prüfung und Übernahme Wiederwert-Strang |
+| Ergebnis | – |
+
+Angelegt von Zugang 1 am 6.12.2026 09:34 UTC (Übertragung aus GainPlate Stufe 2, Schleife Schritt „übertragen“). Eigener Zweig `claude/zugang2-ww-0018` von e4wcma 81ec7554, PR nach `claude/project-thread-e4wcma`; der Wiederwert-Strang übernimmt.
