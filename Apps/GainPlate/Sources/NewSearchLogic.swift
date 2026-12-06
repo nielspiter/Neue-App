@@ -75,6 +75,15 @@ enum NewSearchLogic {
         Array(items.prefix(savedLimit))
     }
 
+    // MARK: Grundlebensmittel
+
+    /// GP-0044 (D182): Treffer aus den Grundlebensmitteln für das Suchwort, das gemeinte Grundlebensmittel zuerst
+    /// („Butter“ vor „Butterkeksen“, „Milch“ → Vollmilch). Stufe 1 und 2 gleich.
+    static func basicSearch(_ query: String, in foods: [BasicFood]? = nil, language: String = BasicFoods.appLanguage,
+                            limit: Int = 10, list: [Grundlebensmittel] = Grundlebensmittel.alle) -> [BasicFood] {
+        BasicFoods.search(trimmed(query), in: foods, language: language, limit: limit, grundlebensmittel: list)
+    }
+
     // MARK: Eigene Treffer
 
     /// Stellen der Namen, die alle Wörter des Suchworts enthalten (gleiche Regel wie die Bibliothek), höchstens `limit`.

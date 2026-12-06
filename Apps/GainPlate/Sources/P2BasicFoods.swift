@@ -176,8 +176,13 @@ enum BasicFoods {
         foods.filter { fits($0.group, diet: diet) } + foods.filter { !fits($0.group, diet: diet) }
     }
 
+    /// GP-0044 (D182): mit `grundlebensmittel` rückt der Eintrag nach vorn, der das gemeinte Grundlebensmittel ist (Name vor
+    /// dem ersten Komma bzw. der ersten Klammer oder ein Suchwort ist Name oder Suchwort desselben Eintrags der Liste,
+    /// z. B. „butter“ → „Butter, gesalzen“ statt „Butterkekse“). Es kommen keine neuen Treffer dazu; ohne Liste gilt die
+    /// bisherige Reihenfolge.
     static func search(_ query: String, in foods: [BasicFood]? = nil, language: String = appLanguage,
-                       limit: Int = 8) -> [BasicFood] {
+                       limit: Int = 8, grundlebensmittel: [Grundlebensmittel] = []) -> [BasicFood] {
+        let meant: Set<String> = grundlebensmittel.isEmpty ? [] : Grundlebensmittel.gemeinte(query, in: grundlebensmittel)
         let terms = words(query)
         let whole = normalized(query)
         guard whole.count >= 2, !terms.isEmpty else { return [] }
@@ -191,7 +196,7 @@ enum BasicFoods {
             let first = terms[0]
             let shownWords = shown.split(whereSeparator: { !$0.isLetter && !$0.isNumber })
             let otherWords = other.split(whereSeparator: { !$0.isLetter && !$0.isNumber })
-            let score: Int
+            var score: Int
             if shown == whole || other == whole {
                 score = 0
             } else if startsWithWord(shown, whole) || startsWithWord(other, whole) {
@@ -205,6 +210,8 @@ enum BasicFoods {
             } else {
                 score = 5
             }
+            // GP-0044: das gemeinte Grundlebensmittel vor allen Wortanfang-Treffern; sonst bleibt die Reihenfolge (Stufen x2).
+            score = score > 0 && !meant.isEmpty && isMeant(entry.food, entry.keywords, meant) ? 1 : score * 2
             scored.append((score, shown.count, shown, entry.food))
         }
         scored.sort { a, b in
@@ -213,6 +220,15 @@ enum BasicFoods {
             return a.name < b.name
         }
         return scored.prefix(max(limit, 0)).map { $0.food }
+    }
+
+    /// Ist der Eintrag das gemeinte Grundlebensmittel? Name vor dem ersten Komma bzw. der ersten Klammer oder ein einzelnes
+    /// Suchwort (z. B. „mischbrot“ bei Roggenbrot) steht in `meant` (GP-0044).
+    private static func isMeant(_ food: BasicFood, _ keywords: String, _ meant: Set<String>) -> Bool {
+        let head = food.de.split(maxSplits: 1, omittingEmptySubsequences: false) { $0 == "," || $0 == "(" }.first
+            .map(String.init) ?? food.de
+        if meant.contains(Grundlebensmittel.schluessel(head)) { return true }
+        return keywords.split(separator: " ").contains { meant.contains(Grundlebensmittel.schluessel(String($0))) }
     }
 
     /// Beginnt der Name mit der Suche als ganzem Wort („reis, weiss“ ja, „reisnudeln“ nein)?
