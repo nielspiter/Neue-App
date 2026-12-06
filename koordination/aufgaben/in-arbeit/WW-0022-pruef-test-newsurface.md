@@ -7,7 +7,7 @@
 | Eingaben | Zweig `claude/project-thread-e4wcma` ab 00b2cee4; Vorbild GainPlate D237 (`Apps/GainPlate/AUFGABEN.md` auf rszyxa); `docs/MESSLATTE.md`. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2; Prüfung und Übernahme Wiederwert-Strang |
+| Bearbeiter und Prüfer | Zugang 2 (Sonnet-Helfer, 6.12. 11:26 UTC), Prüfung Zugang 2 (Opus), Übernahme durch den Wiederwert-Strang |
 | Ergebnis | – |
 
 **Regel (Wiederwert-Strang 6.12. 09:59 UTC):** Neue Stellen fragen nur `NewSurface.isOn` ab, kein `@AppStorage` und kein direktes Lesen des Schlüssels `newSurface`.
