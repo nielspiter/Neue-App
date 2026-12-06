@@ -4200,6 +4200,14 @@
 "nt3.tile.only" = "%@ g";
 "nt3.row.kcal" = "%@ kcal";
 "nt3.list.title" = "Heute eingetragen";
+"z2.group.breakfast" = "Frühstück";
+"z2.group.lunch" = "Mittag";
+"z2.group.dinner" = "Abend";
+"z2.group.snack" = "Zwischendurch";
+"z2.group.count.one" = "1 Eintrag";
+"z2.group.count.many" = "%@ Einträge";
+"z2.group.spoken" = "%1$@, %2$@, zusammen %3$@";
+"z2.group.spoken.plain" = "%1$@, %2$@";
 "nt3.empty" = "Noch nichts eingetragen. Tippe auf den Foto-Knopf, dann steht hier deine erste Mahlzeit.";
 /* Paket P3 Ende */
 

@@ -148,59 +148,15 @@ struct NewTodayView: View {
                     .surfaceCard()
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 } else {
-                    ForEach(todayMeals) { meal in
-                        NavigationLink {
-                            MealDetailView(meal: meal)
-                        } label: {
-                            mealRow(meal)
+                    if isStage2 {
+                        // GP-0034 (D205): Stufe 2 gruppiert nach Tageszeit, je Gruppe eine Kopfzeile mit Summe.
+                        ForEach(TodayTimeGroups.groups(of: todayMeals)) { group in
+                            groupHeader(group)
+                                .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                            ForEach(group.meals) { meal in mealEntry(meal) }
                         }
-                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
-                        .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                            let saved: Bool = Favorites.isFavorite(meal, in: favorites)
-                            Button {
-                                Favorites.toggle(meal, favorites: favorites, in: context)
-                            } label: {
-                                Label(saved ? T(Stage2Wording.key("ns.detail.unsave")) : T(Stage2Wording.key("ns.detail.save")),
-                                      systemImage: saved ? "bookmark.slash" : "bookmark")
-                            }
-                            .tint(style.kcalAccent.color)
-                            // Dieselbe Mahlzeit gleich noch einmal (Branchenstandard „nochmal eintragen“).
-                            Button {
-                                EntryService(context: context).repeatMeal(meal)
-                                Haptics.success()
-                            } label: {
-                                Label(T("meal.again"), systemImage: "arrow.counterclockwise")
-                            }
-                            .tint(style.secondaryText.color)
-                        }
-                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                            Button(role: .destructive) {
-                                removeMealLater(meal)
-                            } label: {
-                                Text(T("common.delete"))
-                            }
-                        }
-                        // Dieselben Aktionen per langem Drücken, für alle, die das Wischen nicht kennen (D17).
-                        .contextMenu {
-                            let saved: Bool = Favorites.isFavorite(meal, in: favorites)
-                            Button {
-                                Favorites.toggle(meal, favorites: favorites, in: context)
-                            } label: {
-                                Label(saved ? T(Stage2Wording.key("ns.detail.unsave")) : T(Stage2Wording.key("ns.detail.save")),
-                                      systemImage: saved ? "bookmark.slash" : "bookmark")
-                            }
-                            Button {
-                                EntryService(context: context).repeatMeal(meal)
-                                Haptics.success()
-                            } label: {
-                                Label(T("meal.again"), systemImage: "arrow.counterclockwise")
-                            }
-                            Button(role: .destructive) {
-                                removeMealLater(meal)
-                            } label: {
-                                Label(T("common.delete"), systemImage: "trash")
-                            }
-                        }
+                    } else {
+                        ForEach(todayMeals) { meal in mealEntry(meal) }
                     }
                 }
             }
@@ -630,6 +586,91 @@ struct NewTodayView: View {
     }
 
     // MARK: Liste
+
+    /// Eine Mahlzeit in der Liste mit allen Wisch- und Druck-Aktionen (unverändert aus der bisherigen Liste).
+    @ViewBuilder
+    private func mealEntry(_ meal: Meal) -> some View {
+                NavigationLink {
+                    MealDetailView(meal: meal)
+                } label: {
+                    mealRow(meal)
+                }
+                .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                    let saved: Bool = Favorites.isFavorite(meal, in: favorites)
+                    Button {
+                        Favorites.toggle(meal, favorites: favorites, in: context)
+                    } label: {
+                        Label(saved ? T(Stage2Wording.key("ns.detail.unsave")) : T(Stage2Wording.key("ns.detail.save")),
+                              systemImage: saved ? "bookmark.slash" : "bookmark")
+                    }
+                    .tint(style.kcalAccent.color)
+                    // Dieselbe Mahlzeit gleich noch einmal (Branchenstandard „nochmal eintragen“).
+                    Button {
+                        EntryService(context: context).repeatMeal(meal)
+                        Haptics.success()
+                    } label: {
+                        Label(T("meal.again"), systemImage: "arrow.counterclockwise")
+                    }
+                    .tint(style.secondaryText.color)
+                }
+                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                    Button(role: .destructive) {
+                        removeMealLater(meal)
+                    } label: {
+                        Text(T("common.delete"))
+                    }
+                }
+                // Dieselben Aktionen per langem Drücken, für alle, die das Wischen nicht kennen (D17).
+                .contextMenu {
+                    let saved: Bool = Favorites.isFavorite(meal, in: favorites)
+                    Button {
+                        Favorites.toggle(meal, favorites: favorites, in: context)
+                    } label: {
+                        Label(saved ? T(Stage2Wording.key("ns.detail.unsave")) : T(Stage2Wording.key("ns.detail.save")),
+                              systemImage: saved ? "bookmark.slash" : "bookmark")
+                    }
+                    Button {
+                        EntryService(context: context).repeatMeal(meal)
+                        Haptics.success()
+                    } label: {
+                        Label(T("meal.again"), systemImage: "arrow.counterclockwise")
+                    }
+                    Button(role: .destructive) {
+                        removeMealLater(meal)
+                    } label: {
+                        Label(T("common.delete"), systemImage: "trash")
+                    }
+                }
+    }
+
+    /// GP-0034: Kopfzeile einer Tageszeit-Gruppe (Name links, Summe rechts; ohne Zahlen im Schutzfall).
+    private func groupHeader(_ group: TodayTimeGroups.Group) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(T(group.kind.titleKey))
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(style.primaryText.color)
+            Spacer(minLength: style.spacing.s)
+            if rowsShowNumbers {
+                Text(T("nt3.row.kcal", ApproxDisplay.kcalNumber(group.totalKcal, estimate: group.hasEstimate)))
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .foregroundColor(style.secondaryText.color)
+            }
+        }
+        .padding(.top, style.spacing.s)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(groupSpoken(group))
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Vorlesetext einer Gruppe: „Frühstück, 2 Einträge, zusammen 520 kcal“ (Zahl nur, wenn Zahlen gezeigt werden).
+    private func groupSpoken(_ group: TodayTimeGroups.Group) -> String {
+        let count = T(group.meals.count == 1 ? "z2.group.count.one" : "z2.group.count.many", String(group.meals.count))
+        guard rowsShowNumbers else { return T("z2.group.spoken.plain", T(group.kind.titleKey), count) }
+        let sum = T("nt3.row.kcal", ApproxDisplay.kcalNumber(group.totalKcal, estimate: group.hasEstimate))
+        return T("z2.group.spoken", T(group.kind.titleKey), count, sum)
+    }
 
     private func mealRow(_ meal: Meal) -> some View {
         HStack(spacing: style.spacing.s) {
