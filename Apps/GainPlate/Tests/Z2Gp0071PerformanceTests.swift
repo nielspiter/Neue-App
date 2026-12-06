@@ -23,6 +23,12 @@ final class Z2Gp0071PerformanceTests: XCTestCase {
     /// Montag, 30.11.2026, 08:00: Wochenrückblick ist an diesem Tag sichtbar.
     private var now: Date { calendar.date(from: DateComponents(year: 2026, month: 11, day: 30, hour: 8)) ?? .now }
 
+    /// Eine volle Woche in der Vergangenheit (Mo 23.11. bis So 29.11.): alle sieben Tage haben Einträge.
+    private var fullWeek: [Date] {
+        let past: Date = calendar.date(byAdding: .day, value: -3, to: now) ?? now
+        return NewTodayWeek.stripDays(containing: past, stage2: true, calendar: calendar)
+    }
+
     private func makeMeals() -> [Meal] {
         let today: Date = calendar.startOfDay(for: now)
         var meals: [Meal] = []
@@ -61,7 +67,7 @@ final class Z2Gp0071PerformanceTests: XCTestCase {
     /// Der Durchgang für die Wochenleiste liefert dieselben Werte wie Punkt und Ring je Tag.
     func testStripInfoMatchesPerDayFunctions() {
         let meals = makeMeals().filter { m in calendar.component(.day, from: m.date) % 3 != 0 }
-        let week = NewTodayWeek.stripDays(containing: now, stage2: true, calendar: calendar)
+        let week = fullWeek
         let info = NewTodayWeek.stripInfo(for: week, plan: nil, meals: meals, calendar: calendar)
         XCTAssertEqual(info.count, 7)
         for (d, i) in zip(week, info) {
@@ -84,7 +90,7 @@ final class Z2Gp0071PerformanceTests: XCTestCase {
 
     func testWeekStripUnderLimit() {
         let meals = makeMeals()
-        let week = NewTodayWeek.stripDays(containing: now, stage2: true, calendar: calendar)
+        let week = fullWeek
         var sink = 0.0
         let ms = medianMs {
             for i in NewTodayWeek.stripInfo(for: week, plan: nil, meals: meals, calendar: calendar) {
@@ -126,7 +132,7 @@ final class Z2Gp0071PerformanceTests: XCTestCase {
     func testWholeTodayPageUnderLimit() {
         let meals = makeMeals()
         let weights: [(date: Date, kg: Double)] = [(date: now, kg: 70)]
-        let week = NewTodayWeek.stripDays(containing: now, stage2: true, calendar: calendar)
+        let week = fullWeek
         var sink = 0.0
         let ms = medianMs {
             sink += NewTodaySummary.make(plan: nil, meals: meals, day: now, calendar: calendar).eaten.kcal
