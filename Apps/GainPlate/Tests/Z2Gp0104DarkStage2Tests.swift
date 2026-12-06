@@ -4,7 +4,8 @@ import UIKit
 @testable import GainPlate
 
 /// GP-0104 (D274): Dunkler Modus Stufe 2. Jede Farbe aus `SurfaceStyle.stage2` hat eine eigene Dunkel-Fassung
-/// (über `UITraitCollection` aufgelöst, ohne Oberfläche), und der Kartenrand ist im Dunkeln sichtbar, aber ruhig.
+/// (über `UITraitCollection` aufgelöst, ohne Oberfläche), und der Kartenrand ist im Dunkeln sichtbar, aber ruhig
+/// (seit GP-0121 Schatten statt Rand; siehe `testDarkBorderVisibleButCalm`).
 final class Z2Gp0104DarkStage2Tests: XCTestCase {
     private func rgb(_ color: SurfaceColor, dark: Bool) -> [CGFloat] {
         let traits = UITraitCollection(userInterfaceStyle: dark ? .dark : .light)
@@ -45,14 +46,25 @@ final class Z2Gp0104DarkStage2Tests: XCTestCase {
         }
     }
 
+    /// GP-0121 (Entscheidung Niels 6.12.2026, ersetzt D274): Karten haben in Stufe 2 wieder Schatten statt Rand, das Grau
+    /// `cardBorder` ist wie in Stufe 1 (dient nur noch als Kapsel-Fläche und Nebenknopf-Linie). Geprüft wird: Ist ein Rand an,
+    /// gilt weiter „sichtbar, aber ruhig“ (1,5 bis 2,5); ohne Rand muss das Grau von Karte und Grund unterscheidbar bleiben.
     func testDarkBorderVisibleButCalm() {
         let s = SurfaceStyle.stage2
         let onCard = darkRatio(s.cardBorder, s.card)
         let onBackground = darkRatio(s.cardBorder, s.background)
-        XCTAssertGreaterThanOrEqual(onCard, 1.5, "Rand auf Karte sichtbar")
-        XCTAssertGreaterThanOrEqual(onBackground, 1.5, "Rand auf Grund sichtbar")
-        XCTAssertLessThanOrEqual(onCard, 2.5, "Rand ruhig, nicht grell")
-        XCTAssertLessThanOrEqual(onBackground, 2.5)
+        if s.cardStyle.border {
+            XCTAssertGreaterThanOrEqual(onCard, 1.5, "Rand auf Karte sichtbar")
+            XCTAssertGreaterThanOrEqual(onBackground, 1.5, "Rand auf Grund sichtbar")
+            XCTAssertLessThanOrEqual(onCard, 2.5, "Rand ruhig, nicht grell")
+            XCTAssertLessThanOrEqual(onBackground, 2.5)
+        } else {
+            XCTAssertEqual(s.cardBorder, SurfaceStyle.stage1.cardBorder, "Grau wie Stufe 1")
+            XCTAssertGreaterThanOrEqual(onCard, 1.3, "Kapselgrau auf Karte unterscheidbar")
+            XCTAssertGreaterThanOrEqual(onBackground, 1.3, "Kapselgrau auf Grund unterscheidbar")
+            XCTAssertLessThanOrEqual(onCard, 2.5, "ruhig, nicht grell")
+            XCTAssertLessThanOrEqual(onBackground, 2.5)
+        }
     }
 
     func testStage1DarkBorderUnchanged() {

@@ -117,6 +117,8 @@ struct HealthOfferCard: View {
 struct HealthSettingsView: View {
     @Environment(\.modelContext) private var context
     @AppStorage(HealthSettings.readSteps) private var readSteps = false
+    /// GP-0116: aktive Energie (Karte „Verbrannt“ auf Heute).
+    @AppStorage(HealthSettings.readActiveEnergy) private var readActiveEnergy = false
     @AppStorage(HealthSettings.readWeight) private var readWeight = false
     @AppStorage(HealthSettings.readBodyFat) private var readBodyFat = false
     // Paket P4: Trainings und Ernährung aus anderen Apps lesen (`HealthImport.swift`).
@@ -127,6 +129,8 @@ struct HealthSettingsView: View {
     @AppStorage(HealthSettings.lastSync) private var lastSync: Double = 0
     @State private var syncing = false
     @State private var resultText: String?
+    /// GP-0116: „Verbrannte Kalorien zum Tagesziel“ (Antwort aus dem Fragebogen, ab Werk „Nein“).
+    @State private var burnedToGoal = false
 
     var body: some View {
         List {
@@ -158,6 +162,10 @@ struct HealthSettingsView: View {
             }
             Section {
                 toggle(T("bodyx.health.readSteps"), T("bodyx.health.readSteps.d"), "figure.walk", $readSteps)
+                // Im Schutzfall nicht: keine Karte „Verbrannt“ und kein Bezug zum Tagesziel.
+                if Z2Activity.isActive(), !Protection(plan: Rollover.storedPlan(defaults: .standard)).isActive {
+                    toggle(T("gp116.health.readEnergy"), T("gp116.health.readEnergy.d"), "flame", $readActiveEnergy)
+                }
                 toggle(T("bodyx.health.readWeight"), T("bodyx.health.readWeight.d"), "scalemass", $readWeight)
                 toggle(T("bodyx.health.readBodyFat"), T("bodyx.health.readBodyFat.d"), "percent", $readBodyFat)
                 toggle(T("p4.health.readWorkouts"), T("p4.health.readWorkouts.d"), "figure.run", $readWorkouts)
@@ -166,6 +174,34 @@ struct HealthSettingsView: View {
                 Text(T("bodyx.health.read"))
             } footer: {
                 Text(T("bodyx.health.read.footer"))
+            }
+            // GP-0116 (D47): dieselbe Wahl wie im Fragebogen; nur Stufe 2, nie im Schutzfall.
+            if Z2Activity.isActive(), HealthBridge.isAvailable, !Protection(plan: Rollover.storedPlan(defaults: .standard)).isActive {
+                Section {
+                    Toggle(isOn: Binding(
+                        get: { burnedToGoal },
+                        set: { on in
+                            burnedToGoal = on
+                            Task { @MainActor in Z2Activity.setOptedIn(on) }
+                            if on && !readActiveEnergy {
+                                readActiveEnergy = true
+                                Task { _ = await HealthBridge.requestAccess() }
+                            }
+                        }
+                    )) {
+                        Label {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(T("gp116.health.toGoal"))
+                                Text(T("gp116.health.toGoal.d", Int(Z2Activity.maxBonusKcal))).font(.caption)
+                                    .foregroundStyle(Color.surfaceSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        } icon: {
+                            Image(systemName: "plus.forwardslash.minus")
+                        }
+                    }
+                    .onAppear { burnedToGoal = Z2Activity.optedIn(OnboardingStore.load()) }
+                }
             }
             Section {
                 toggle(T("bodyx.health.writeNutrition"), T("bodyx.health.writeNutrition.d"), "fork.knife", $writeNutrition)

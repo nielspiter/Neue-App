@@ -276,7 +276,10 @@ enum NewQuestionnaire {
             ),
             // GP-0114: Apple Health mit „Später“, nach der Essstörungs-Frage, damit der Schutzfall die Seite ausblendet.
             // Die Mitteilungs-Frage kommt erst nach dem ersten Foto (D48), diese Seite steht also davor.
-            healthPage()
+            healthPage(),
+            // GP-0116 (D47): „Verbrannte Kalorien zum Tagesziel?“, Standard „Nein“; nur Stufe 2 mit Apple Health und ohne
+            // Schutzfall (`Z2Activity.burnedPage`). Steht nach der Essstörungs-Frage, damit der Schutzfall sie ausblendet.
+            Z2Activity.burnedPage()
         ]
     }
 }

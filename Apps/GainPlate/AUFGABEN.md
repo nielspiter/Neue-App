@@ -391,14 +391,14 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 - [x] D275 Eintrag-Detail Stufe 2: „Als Mahlzeit speichern“ und „Zu Gespeichert“ (falls in Stufe 1 vorhanden) gleich sichtbar wie Ändern/Löschen, Rückgängig über die eine Leiste, D259 ergänzen | Z2
 
 ### Nachschub Z2 (6.12. 15:49 UTC, Stufe 2, ohne Niels' Ja)
-- [ ] D276 Einheitlichkeitstest Stufe 2: alle Z2*/New*-Seiten nutzen nur Farben, Abstände, Radien und Schriften aus `SurfaceStyle.stage2` (keine festen Werte im Code); Test sucht feste Werte, Ausreißer angleichen | Z2
+- [x] D276 Einheitlichkeitstest Stufe 2: alle Z2*/New*-Seiten nutzen nur Farben, Abstände, Radien und Schriften aus `SurfaceStyle.stage2` (keine festen Werte im Code); Test sucht feste Werte, Ausreißer angleichen | Z2
 - [x] D277 Verlauf/Kalender Stufe 2: Monatsansicht mit einem ruhigen Punkt je Tag mit Eintrag (vorhandene Daten), antippbar zum Tag, ohne Serie und ohne Wertung; im Schutzfall ohne Ziel-Bezug; DE/EN, Test | Z2
-- [ ] D278 Gespeichert Stufe 2: gespeicherte Mahlzeiten und eigene Lebensmittel als Karten mit kcal/Makros, Bearbeiten und Löschen, Rückgängig über die eine Leiste; D259 ergänzen | Z2
-- [ ] D279 Schnell-Eintrag von Hand Stufe 2 (falls in Stufe 1 vorhanden): Karte mit großem kcal-Feld, Makros optional aufklappbar, Mahlzeit-Wahl als Chips, Speichern unten; Test | Z2
-- [ ] D280 Erinnerungen Stufe 2 (falls in Stufe 1 vorhanden): vorhandene Erinnerungen als Karten mit Uhrzeit und Schalter, ruhige Texte ohne Druck, DE/EN, Test | Z2
+- [x] D278 Gespeichert Stufe 2: gespeicherte Mahlzeiten und eigene Lebensmittel als Karten mit kcal/Makros, Bearbeiten und Löschen, Rückgängig über die eine Leiste; D259 ergänzen | Z2
+- [x] D279 Schnell-Eintrag von Hand Stufe 2 (falls in Stufe 1 vorhanden): Karte mit großem kcal-Feld, Makros optional aufklappbar, Mahlzeit-Wahl als Chips, Speichern unten; Test | Z2
+- [x] D280 Erinnerungen Stufe 2 (falls in Stufe 1 vorhanden): vorhandene Erinnerungen als Karten mit Uhrzeit und Schalter, ruhige Texte ohne Druck, DE/EN, Test | Z2
 - [x] D281 Einheiten Stufe 2: Profil-Karte für vorhandene Einheiten-Wahl (z. B. kg/lb), Werte auf allen Stufe-2-Seiten folgen der Wahl; Test über Heute, Gewicht, Fortschritt, Export-Karte | Z2
 - [ ] D282 Funktions-Gleichstand D259 und Fotoliste D214 um alle Wege aus D268–D281 ergänzen (s1/s2-Paare hell/dunkel, privat) | Z2
-- [ ] D283 Übergänge Stufe 2: Blätter und Karten öffnen mit einer gemeinsamen, kurzen Bewegung (D256-Stelle), bei „Bewegung reduzieren“ ohne; Test, dass keine Stufe-2-Seite eigene Animationswerte hat | Z2
+- [x] D283 Übergänge Stufe 2: Blätter und Karten öffnen mit einer gemeinsamen, kurzen Bewegung (D256-Stelle), bei „Bewegung reduzieren“ ohne; Test, dass keine Stufe-2-Seite eigene Animationswerte hat | Z2
 
 ### Nachschub Z2 (6.12. 16:50 UTC, Stufe 2, ohne Niels' Ja)
 - [ ] D284 Einstieg Rest (zu GP-0114): Inventar Nr. 3, 8, 12, 15, 18 prüfen; was ohne Kern-Änderung in der App geht, nach dem Muster von GP-0114 umsetzen (nur neue Oberfläche, Antworten nur auf dem iPhone, Schutzfall beachten); Rest mit Grund in AUFGABEN.md | Z2

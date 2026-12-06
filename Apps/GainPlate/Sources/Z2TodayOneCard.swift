@@ -38,7 +38,7 @@ struct Z2TodayOneCardLayout<First: View, Micro: View, Water: View>: View {
         VStack(spacing: style.spacing.s) {
             first()
             Button {
-                withAnimation { open.toggle() }
+                Z2Motion.change { open.toggle() }
             } label: {
                 HStack {
                     Text(T(open ? "s2.today.less" : "s2.today.more"))

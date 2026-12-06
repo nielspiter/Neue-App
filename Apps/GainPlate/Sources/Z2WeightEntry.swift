@@ -108,6 +108,7 @@ struct Z2WeightField: View {
     @ScaledMetric(relativeTo: .body) private var tapSide: CGFloat = 52
     @ScaledMetric(relativeTo: .largeTitle) private var numberSize: CGFloat = 60
 
+    private var style: SurfaceStyle { SurfaceStyle.current }
     private var unit: Units.Mass { Units.mass }
     private var stacked: Bool { Z2XxlLayout.stacked(for: typeSize, stage2: true) }
     private var side: CGFloat { stacked ? min(max(tapSide, 44), 88) : max(tapSide, 44) }
@@ -116,12 +117,12 @@ struct Z2WeightField: View {
     var body: some View {
         Group {
             if stacked {
-                VStack(spacing: 14) {
+                VStack(spacing: style.spacing.m) {
                     number
-                    HStack(spacing: 24) { minus; plus }
+                    HStack(spacing: style.spacing.l) { minus; plus }
                 }
             } else {
-                HStack(spacing: 18) {
+                HStack(spacing: style.spacing.m) {
                     minus
                     number.frame(maxWidth: .infinity)
                     plus
@@ -132,7 +133,7 @@ struct Z2WeightField: View {
     }
 
     private var number: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
+        HStack(alignment: .firstTextBaseline, spacing: style.spacing.s) {
             Text(text)
                 .font(.system(size: numberSize, weight: .bold))
                 .monospacedDigit()
@@ -162,8 +163,8 @@ struct Z2WeightField: View {
             Image(systemName: symbol)
                 .font(.title3.weight(.bold))
                 .frame(width: side, height: side)
-                .background(Color(uiColor: .tertiarySystemFill), in: Circle())
-                .foregroundStyle(.primary)
+                .background(style.cardBorder.color, in: Circle())
+                .foregroundStyle(style.primaryText.color)
         }
         .buttonStyle(.plain)
         .buttonRepeatBehavior(.enabled)
@@ -174,6 +175,6 @@ struct Z2WeightField: View {
     private func move(_ direction: Int) {
         guard Z2WeightEntry.canStep(kg: kg, direction: direction, unit) else { return }
         Haptics.tick()
-        withAnimation(.snappy) { kg = Z2WeightEntry.stepped(kg: kg, direction: direction, unit) }
+        Z2Motion.change(.snappy) { kg = Z2WeightEntry.stepped(kg: kg, direction: direction, unit) }
     }
 }
