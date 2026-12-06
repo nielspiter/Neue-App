@@ -7,7 +7,7 @@
 | Eingaben | Zweig `claude/project-thread-e4wcma` ab ee4eab3c (nach WW-0014–17); Vorbild GainPlate D224–D226 (`Apps/GainPlate/AUFGABEN.md` auf rszyxa); `docs/MESSLATTE.md`. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2; Prüfung und Übernahme Wiederwert-Strang |
+| Bearbeiter und Prüfer | Zugang 2 (Helfer Sonnet), Prüfung des Umfangs durch Zugang 2. Seit 6.12.2026 09:39 UTC |
 | Ergebnis | – |
 
 Angelegt von Zugang 1 am 6.12.2026 09:34 UTC (Übertragung aus GainPlate Stufe 2, Schleife Schritt „übertragen“). Eigener Zweig `claude/zugang2-ww-0018` von e4wcma ee4eab3c, PR nach `claude/project-thread-e4wcma`; der Wiederwert-Strang übernimmt.
