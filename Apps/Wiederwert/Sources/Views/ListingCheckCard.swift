@@ -27,6 +27,8 @@ struct ListingCheckCard: View {
     var parcelSuggestion: ParcelSize = .unset
     /// WW-0005: Preisart im Entwurf, dieselbe wie in der Übergabe (`Selling.inseratPriceKind`); `nil` = Text wie bisher.
     var priceKind: PriceKind? = nil
+    /// WW-0041: vom Verkäufer geänderter Titel des Teils (`StackItemEdit.customTitle`); `nil` = Vorschlag der App.
+    var titleOverride: String? = nil
     /// Wird beim Kopieren aufgerufen (Teil ablegen, Zeitpunkt merken).
     let onCopied: () -> Void
 
@@ -47,6 +49,7 @@ struct ListingCheckCard: View {
                     priceKind: priceKind,
                     // WW-0011: wie die Übergabe aus dem Stapel (`Selling.handoverPayload`), nur mit neuer Oberfläche.
                     showsCategory: NewSurface.isOn,
+                    titleOverride: NewSurface.isOn ? titleOverride : nil,
                     onCopied: onCopied
                 )
                 Divider()
@@ -135,6 +138,8 @@ struct ListingDraftSection: View {
     var priceKind: PriceKind? = nil
     /// WW-0011: Kategorie der Plattform im Entwurf (nur mit `NewSurface.isOn`); `false` = Text wie bisher.
     var showsCategory: Bool = false
+    /// WW-0041: geänderter Titel des Teils (nur mit neuer Oberfläche); `nil` = Vorschlag der App.
+    var titleOverride: String? = nil
     /// Wird beim Kopieren aufgerufen (Teil ablegen, Zeitpunkt merken).
     let onCopied: () -> Void
 
@@ -155,7 +160,8 @@ struct ListingDraftSection: View {
             let draft = Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping, confirmed: confirmed,
                                         parcelLine: Selling.parcelListingLine(Selling.shippingPlan(selection, platform: platform), choice: Selling.shipping),
                                         priceKind: priceKind,
-                                        categoryLine: showsCategory ? PlatformCategory.listingLine(analysis, confirmed: confirmed, platform: platform) : nil)
+                                        categoryLine: showsCategory ? PlatformCategory.listingLine(analysis, confirmed: confirmed, platform: platform) : nil,
+                                        titleOverride: titleOverride)
             copyBlock(label: T("plan.listing.title"), key: platform.rawValue + ".title", draft: draft.title, isTitle: true)
             copyBlock(label: T("plan.listing.text"), key: platform.rawValue + ".text", draft: draft.text, isTitle: false)
             if let copied {

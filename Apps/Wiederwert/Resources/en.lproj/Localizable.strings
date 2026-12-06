@@ -576,6 +576,10 @@
 "stackitem.price.optional" = "A price is optional. Without one, the listing for %@ shows no price.";
 "stackitem.price.open" = "Price open.";
 "stackitem.price.orientation" = "Rough guide: %@.";
+"stackitem.edit.title" = "Edit item";
+"stackitem.edit.name" = "Title";
+"stackitem.edit.reset" = "Restore suggestion";
+"stackitem.edit.note" = "A change here starts no new analysis and sends nothing. Brand, material and size only appear in the title once you have confirmed them.";
 "stackitem.price.none" = "Continue without a price";
 "stackitem.handover.noPrice" = "Share for %@ without a price";
 "stackitem.handover.noPrice.confirm" = "Details are right, share for %@ without a price";

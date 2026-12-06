@@ -523,6 +523,7 @@ struct StackItemView: View {
                         shipping: $item.shippingSelection,
                         parcelSuggestion: Selling.suggestedParcel(for: analysis, profile: Selling.shipping),
                         priceKind: Selling.inseratPriceKind(of: item, showPrice: showPrice),
+                        titleOverride: NewSurface.isOn ? StackItemEdit.customTitle(of: item) : nil,
                         onCopied: {
                             // Die Karte hat gerade den Text dieses Teils kopiert: merken, wem er gehört.
                             HandoverClipboard.noteCopied(owner: clipboardOwner)
@@ -530,6 +531,10 @@ struct StackItemView: View {
                         }
                     )
                     .id("listing")
+                    // WW-0041: Titel, Preisart und Kategorie nachträglich ändern, ohne neue Auswertung; nur mit der neuen Oberfläche.
+                    if NewSurface.isOn {
+                        StackItemEditCard(item: item, analysis: analysis, platform: platform, confirmed: $confirmed, showPrice: showPrice)
+                    }
                     // WW-0012: feste Antwort-Bausteine für Käufer, nur mit der neuen Oberfläche; Preis nur der gewählte.
                     if NewSurface.isOn {
                         BuyerRepliesCard(templates: BuyerReplies.templates(

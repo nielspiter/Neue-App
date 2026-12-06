@@ -304,7 +304,7 @@ extension Selling {
     /// `price` ist `nil`, wenn die Preis-Schätzung ausgeschaltet ist; dann steht kein Preis im Inserat.
     static func listing(_ analysis: ResaleAnalysis, for platform: ListingPlatform, price: Double?, shipping: ShippingChoice = .unset,
                         confirmed: Set<String> = [], parcelLine: String? = nil, priceKind: PriceKind? = nil,
-                        categoryLine: String? = nil) -> (title: String, text: String) {
+                        categoryLine: String? = nil, titleOverride: String? = nil) -> (title: String, text: String) {
         let unsure = Set(factsToConfirm(analysis).filter(\.isUnsure).map(\.id))
         /// Unsichere Angabe nur, wenn der Verkäufer sie einzeln bestätigt hat; sonst wie bisher nur mit Fundstelle.
         func include(_ id: String, _ value: String, _ evidence: String?) -> Bool {
@@ -312,7 +312,9 @@ extension Selling {
         }
         let item = analysis.item
         // Eine Belegregel für jede Ausgabe: Titel, Text und Suchwörter nennen nur belegte oder bestätigte Angaben.
-        let title = shorten(safeTitle(analysis, title: clean(analysis.listing.title).isEmpty ? item.title : analysis.listing.title, confirmed: confirmed),
+        // WW-0041: Ein vom Verkäufer geänderter Titel des Teils (`StackItemEdit`) ersetzt den Vorschlag, bleibt aber unter der Belegregel.
+        let base = titleOverride.flatMap { clean($0).isEmpty ? nil : $0 } ?? (clean(analysis.listing.title).isEmpty ? item.title : analysis.listing.title)
+        let title = shorten(safeTitle(analysis, title: base, confirmed: confirmed),
                             to: platform.titleLimit)
         var lines: [String] = []
         if !clean(item.category).isEmpty { lines.append(T("listing.f.kind", safeKind(analysis, confirmed: confirmed))) }
@@ -1463,7 +1465,8 @@ extension Selling {
         let draft = listing(analysis, for: platform, price: price, shipping: shipping, confirmed: facts,
                             parcelLine: parcelListingLine(shippingPlan(item.shippingSelection, platform: platform), choice: shipping),
                             priceKind: kind,
-                            categoryLine: newSurface ? PlatformCategory.listingLine(analysis, confirmed: facts, platform: platform) : nil)
+                            categoryLine: newSurface ? PlatformCategory.listingLine(analysis, confirmed: facts, platform: platform) : nil,
+                            titleOverride: newSurface ? StackItemEdit.customTitle(of: item) : nil)
         let own = editsOwner == item.id ? edits : [:]
         var result = applying(own, to: draft, platform: platform)
         result.text = ensuringFlaws(in: result.text, analysis: analysis, confirmed: facts, newSurface: newSurface)
