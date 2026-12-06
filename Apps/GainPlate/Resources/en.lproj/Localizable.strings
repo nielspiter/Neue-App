@@ -1958,6 +1958,9 @@
 "help3.contact.footer" = "Opens your mail app with subject and app version. Nothing else is attached.";
 "help3.mail.wishSubject" = "GainPlate %@: wish";
 "help3.mail.bugSubject" = "GainPlate %@: bug";
+"gp41.suggest" = "Suggest a feature";
+"gp41.suggest.footer" = "Opens your mail app with subject and app version. Nothing else is attached.";
+"gp41.mail.subject" = "%1$@ %2$@: feature suggestion";
 "help3.tips.reset" = "Show introduction again";
 "help3.tips.footer" = "Brings back the one-time tips you dismissed: diary, planning ahead, Apple Health and the reminder question.";
 "help3.tips.done" = "Done. The tips will appear again in their place.";

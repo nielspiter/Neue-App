@@ -132,6 +132,15 @@ struct HelpCenterView: View {
                 Label(T("help3.bug"), systemImage: "ladybug")
             }
             .disabled(bug == nil)
+            // GP-0041 (D212): nur Stufe 2 und nur mit hinterlegter Adresse; ohne Adresse bleibt die Zeile weg.
+            if FeatureSuggestion.isVisible(), let suggest = FeatureSuggestion.mailURL() {
+                Button {
+                    openURL(suggest)
+                } label: {
+                    Label(T("gp41.suggest"), systemImage: "sparkles")
+                }
+                .accessibilityHint(T("gp41.suggest.footer"))
+            }
             if let support = Recipe.config.legal.support {
                 Link(destination: support) {
                     Label(T("help3.supportPage"), systemImage: "safari")
