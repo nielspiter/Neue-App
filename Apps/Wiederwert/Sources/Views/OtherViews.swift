@@ -217,15 +217,13 @@ struct ProfileScreen: View {
                 Section {
                     // Der Schalter betrifft nur die grobe Orientierung, nie eigene Preise oder Verkäufe (Astra 4, Nr. 9).
                     Toggle(isOn: $showPrice) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(T("profile.showPrice"))
-                            Text(T("profile.showPrice.note")).font(.footnote).foregroundStyle(Color.quietText)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                        ProfileToggleLabel(title: T("profile.showPrice"), note: T("profile.showPrice.note"))
                     }
+                    .profileRow()
                     Picker(T("profile.shipping"), selection: $shippingRaw) {
                         ForEach(ShippingChoice.allCases) { Text($0.title).tag($0.rawValue) }
                     }
+                    .profileRow()
                     Toggle(T("profile.evening"), isOn: $eveningRound)
                         .onChange(of: eveningRound) { _, on in
                             Task {
@@ -238,13 +236,11 @@ struct ProfileScreen: View {
                                 }
                             }
                         }
+                        .profileRow()
                     Toggle(isOn: $staleReminder) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(T("profile.stale"))
-                            Text(T("profile.stale.note")).font(.footnote).foregroundStyle(Color.quietText)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                        ProfileToggleLabel(title: T("profile.stale"), note: T("profile.stale.note"))
                     }
+                    .profileRow()
                     .onChange(of: staleReminder) { _, on in
                         Task {
                             if on {
@@ -261,10 +257,12 @@ struct ProfileScreen: View {
                         HStack {
                             Text(T("profile.goal"))
                             Spacer()
-                            Text(Money.format(goalStored > 0 ? goalStored : 100)).foregroundStyle(Color.quietText).monospacedDigit()
+                            Text(Money.format(goalStored > 0 ? goalStored : 100)).foregroundStyle(ProfileSurface.noteColor(on: NewSurface.isOn)).monospacedDigit()
                         }
                     }
+                    .profileRow()
                     Button(T("profile.redo")) { OnboardingStore.reset() }
+                        .profileRow()
                 } header: {
                     Text(T("profile.selling"))
                 } footer: {
