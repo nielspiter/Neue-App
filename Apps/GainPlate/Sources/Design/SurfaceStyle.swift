@@ -89,6 +89,11 @@ struct SurfaceStyle: Equatable {
     /// Eiweiß und Kohlenhydrate behalten 0,2.
     var fatRingTrackOpacity: Double = 0.2
 
+    /// D295: Warnfarbe für Schrift (Löschen-Zeile). Stufe 1 bleibt beim System-Rot (`Color.red`, hier nur als Vergleichswert);
+    /// Stufe 2 nimmt hell ein etwas dunkleres Rot (gleicher Farbton), damit die Schrift auf Karte und Grund 4,5:1 erreicht
+    /// (System-Rot hell: 3,5:1).
+    var destructiveText: SurfaceColor = SurfaceColor(light: 0xFF3B30, dark: 0xFF453A)
+
     func ringTrackOpacity(for macro: SurfaceMacro) -> Double { macro == .fat ? fatRingTrackOpacity : 0.2 }
 
     /// Restspur als feste Farbe (Ringfarbe über Karte gemischt), damit sie rechnend prüfbar ist.
@@ -175,7 +180,8 @@ struct SurfaceStyle: Equatable {
         tileArrangement: stage1.tileArrangement,
         macroOrder: stage1.macroOrder,
         numberDesign: .rounded,
-        fatRingTrackOpacity: stage1.fatRingTrackOpacity
+        fatRingTrackOpacity: stage1.fatRingTrackOpacity,
+        destructiveText: SurfaceColor(light: 0xD13027, dark: stage1.destructiveText.dark)
     )
 
     /// Schalter für Stufe 2 „eigenes Aussehen“ (Inhaber 6.12.2026: freigegeben, „mindestens die gleichen Funktionen,
