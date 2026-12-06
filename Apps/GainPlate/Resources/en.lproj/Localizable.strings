@@ -4559,7 +4559,7 @@
 "ns.help.missedDays.extra" = "The week strip at the top of “Today” shows this at a glance: a dot under a day means there are entries; where numbers are shown, the ring around the date shows how far the calorie goal was reached that day. Tap a day to view it.";
 
 // D160: Hilfe-Karte der neuen Oberfläche
-"ns.help3.map.body" = "GainPlate has four areas at the bottom. “Today” is the start: see where the day stands, with the week at the top and today’s entries below; the plus button logs food (search, barcode, saved). “Photo” snaps your plate. “Progress” shows weight, calories and nutrients over longer periods. Under “Profile” you can change your goal and find help, subscription, reminders and your data. Every subpage says in one sentence at the top what it is for.";
+"ns.help3.map.body" = "GainPlate has four areas at the bottom. “Today” is the start: where the day stands, with the week at the top and today’s entries below; the plus button logs food (search, barcode, saved). “Photo” snaps your plate and “Progress” shows weight, calories and nutrients over longer periods. Under “Profile” you can change your goal and find help, subscription, reminders and your data; every subpage says in one sentence at the top what it is for.";
 "ns.help3.map.where" = "In the bar at the bottom: Today, Photo, Progress, Profile";
 "ns.help3.mapSection.footer" = "Top to bottom: log, take a photo, understand the trend, goal and settings.";
 "ns.help3.map.profile" = "Your goal, help, subscription, reminders and your data.";
@@ -4580,7 +4580,7 @@
 
 // D167: Hilfe-Artikel der neuen Oberfläche
 "ns.help3.diary.title" = "Edit, save and repeat entries";
-"ns.help3.diary.body" = "On “Today”, tap an entry to see and change its amount and values. Swipe right: “Save” or “Log again”. Swipe left: delete; for a few seconds you can bring it back with “Undo”. Press and hold does the same. Pick another day in the week bar at the top.";
+"ns.help3.diary.body" = "On “Today”, tap an entry to see and change its amount and values. Swipe right: “Save” or “Log again”. Swipe left: delete; for a few seconds you can bring it back with “Undo”. Press and hold offers the same actions; pick another day in the week bar at the top.";
 "ns.help3.logging.body" = "Use the plus button on “Today”: Photo, Barcode, Search and Saved, plus Workout and Weight. Search finds foods from the database and your own foods and dishes. Only what you photograph or describe for an estimate is sent to the AI service.";
 
 // D171: „Wo“-Zeilen der neuen Oberfläche
@@ -4621,3 +4621,5 @@
 "z2.origin.package" = "Package";
 "z2.origin.own" = "Own values";
 "z2.origin.estimated" = "Estimated";
+"s2.days.title" = "Days with entries: %d of %d";
+"s2.days.note" = "The last 7 days. A day off is not a setback.";
