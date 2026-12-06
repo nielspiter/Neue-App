@@ -7,7 +7,7 @@
 | Eingaben | `Apps/GainPlate/UITests/`, `Apps/GainPlate/project.yml`, `.github/workflows/screenshots.yml` (nur lesen). |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2, seit 6.12.2026 04:34 UTC |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 6.12.2026 04:27 UTC (Vorrat). Eigener Zweig `claude/zugang2-gp-0014`, PR nach `claude/project-thread-rszyxa`. Zusammenführen macht Zugang 1.
