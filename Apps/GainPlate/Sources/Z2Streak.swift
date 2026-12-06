@@ -69,8 +69,10 @@ enum Z2Streak {
     }
 
     /// Zähler und Blatt nur in Stufe 2; im Schutzfall und in der Pause ganz aus (wie `DaysWithEntries.shown`).
+    /// GP-0115 (G-A6): beim Abnehmen und nach seinem Ende ebenfalls aus (`Achievements.streaksAllowed`).
     static func shows(stage2: Bool, plan: GainPlan?, gate: GateState) -> Bool {
         stage2 && Protection.showsStreak(plan: plan) && !gate.protection && !gate.paused
+            && Achievements.streaksAllowed(plan: plan)
     }
 
     // MARK: Woche im Blatt

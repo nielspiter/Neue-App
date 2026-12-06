@@ -2,9 +2,9 @@ import Foundation
 import PhotoCore
 
 /// Paket P6 des Neuaufbaus: kurzer Fragebogen der neuen Oberfläche, eine Frage je Seite.
-/// Reihenfolge: Start, Ziel (Aufbauen, Halten, Körperumbau), Mut-Seite (GP-0114), Geschlecht, Geburtsjahr (ab 18), Größe,
-/// Gewicht, Zielgewicht (nur Aufbauen), Alltag, Training, Tempo (nur Aufbauen, mit Folge je Stufe), andere Apps und
-/// Hindernisse (GP-0114), Ernährungsform, Wünsche, Gesundheit (nur Körperumbau), Essstörungs-Frage, Apple Health
+/// Reihenfolge: Start, Ziel (Aufbauen, Halten, Körperumbau; mit Stufe 2 dazu Abnehmen, GP-0115), Mut-Seite (GP-0114),
+/// Geschlecht, Geburtsjahr (ab 18), Größe, Gewicht, Zielgewicht (Aufbauen und Abnehmen), Alltag, Training, Tempo (nur
+/// Aufbauen, mit Folge je Stufe), andere Apps und Hindernisse (GP-0114), Ernährungsform, Wünsche, Gesundheit (Körperumbau und Abnehmen), Essstörungs-Frage, Apple Health
 /// (GP-0114, nur wenn Health da ist und kein Schutzfall gilt). Danach folgen wie bisher die Zustimmung zur KI-Auswertung und der fertige Plan (Kern, `CoreRoot`).
 /// Der Kern bleibt unverändert; die Rechnung bleibt `GainPlan.make` (keine neue Mathematik).
 /// Weggefallen (Standard, wenn nicht beantwortet): Appetit (Plan wie „mittel“), Trainingsart (Plan wie bisher),
@@ -161,21 +161,53 @@ enum NewQuestionnaire {
         return result
     }
 
-    static var goalOptions: [OnboardingOption] {
-        [
+    // MARK: GP-0115: Ziel „Abnehmen“ (Inhaber 6.12.2026, Cal-AI-Gleichstand)
+    // Nur hier im Fragebogen der neuen Oberfläche mit Stufe 2. `LoseRules.released` bleibt aus: alte Oberfläche, Stufe 1,
+    // Definieren und das von Hand gesetzte Ziel unter dem Verbrauch bleiben unverändert. Die Rechnung und alle Grenzen
+    // sind die vorhandenen (`GainPlan.make`, `LoseRules`, `KcalFloor`, `TargetWeightGuard`): ab 18 (Altersgrenze des
+    // Fragebogens), Start erst ab BMI 20, darunter und in jedem Schutzfall (Essstörungs-Antwort „ja“ oder „möchte ich
+    // nicht sagen“, BMI unter 17,5) oder mit „Etwas davon trifft zu“ wird daraus Halten.
+    static let loseRaw = "lose"
+
+    /// Abnehmen im neuen Fragebogen anbieten: neue Oberfläche und Stufe 2 (nie den Schlüssel roh lesen).
+    static func offersLose(defaults: UserDefaults = .standard) -> Bool {
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults)
+    }
+
+    /// Zielgewicht beim Abnehmen: vorgeschlagen 5 kg unter dem Gewicht, nie unter BMI 18,5 (`LoseRules.clampTarget`).
+    static func defaultTarget(_ answers: OnboardingAnswers) -> Double {
+        let weight: Double = answers.double("weight") ?? 65
+        guard answers["goal"] == loseRaw else { return weight + 5 }
+        return LoseRules.clampTarget(weight - 5, weight: weight, heightCm: answers.double("height") ?? 175)
+    }
+
+    static var goalOptions: [OnboardingOption] { goalOptions(lose: offersLose()) }
+
+    static func goalOptions(lose: Bool) -> [OnboardingOption] {
+        var options: [OnboardingOption] = [
             OnboardingOption(buildRaw, title: T("nq6.goal.build"), subtitle: T("nq6.goal.build.sub"), systemImage: "arrow.up.right"),
             OnboardingOption("maintain", title: T("all1.q.goal.maintain"), subtitle: T("all1.q.goal.maintain.sub"),
                              systemImage: "equal"),
             OnboardingOption(RecompGoal.raw, title: T("recomp.q.title"), subtitle: T("recomp.q.sub"),
                              systemImage: "figure.strengthtraining.traditional")
         ]
+        if lose {
+            options.append(OnboardingOption(loseRaw, title: T("all1.q.goal.lose"), subtitle: T("all1.q.goal.lose.sub"),
+                                            systemImage: "arrow.down.right"))
+        }
+        return options
     }
 
-    static var questions: [OnboardingQuestion] {
+    static var questions: [OnboardingQuestion] { questions(lose: offersLose()) }
+
+    static func questions(lose: Bool) -> [OnboardingQuestion] {
         let buildOnly: (OnboardingAnswers) -> Bool = { answers in answers["goal"] == buildRaw }
+        // GP-0115: Zielgewicht auch beim Abnehmen; Tempo bleibt nur beim Aufbauen (Abnehmen: vorhandenes Standard-Tempo,
+        // unter BMI 22 gedrosselt, `GainPlan.make`).
+        let withTarget: (OnboardingAnswers) -> Bool = { answers in answers["goal"] == buildRaw || answers["goal"] == loseRaw }
         return [
             Recipe.questions[0],
-            OnboardingQuestion(id: "goal", title: T("q.goal.title"), kind: .choice(goalOptions)),
+            OnboardingQuestion(id: "goal", title: T("q.goal.title"), kind: .choice(goalOptions(lose: lose))),
             // GP-0114: Mut-Seite nach dem Ziel. Ohne Zahlen, ohne Versprechen, ohne Gewicht und Ziel: Die Essstörungs-Frage
             // kommt erst am Ende, die Seite muss darum auch im Schutzfall passen.
             motivationPage,
@@ -202,10 +234,8 @@ enum NewQuestionnaire {
             ),
             OnboardingQuestion(
                 id: "target", title: T("nq6.target.title"), subtitle: T("q.target.sub"),
-                kind: .number(unit: "kg", range: 36...200, step: 0.5, defaultValue: { answers in
-                    (answers.double("weight") ?? 65) + 5
-                }),
-                isVisible: buildOnly
+                kind: .number(unit: "kg", range: 36...200, step: 0.5, defaultValue: { answers in defaultTarget(answers) }),
+                isVisible: withTarget
             ),
             OnboardingQuestion(
                 id: "activity", title: T("q.activity.title"), subtitle: T("p8.q.activity.sub"),
@@ -257,14 +287,15 @@ enum NewQuestionnaire {
                     OnboardingOption("strength", title: T("nq41.wish.strength"), systemImage: "dumbbell")
                 ])
             ),
-            // Gesundheit und Schutz bleiben wie bisher (Eiweiß beim Körperumbau, Essstörungs-Hilfe).
+            // Gesundheit und Schutz bleiben wie bisher (Eiweiß beim Körperumbau, Essstörungs-Hilfe). GP-0115: Die
+            // Gesundheitsfrage kommt auch vor dem Abnehmen (G-A5); „Etwas davon trifft zu“ heißt Halten.
             OnboardingQuestion(
                 id: "loseHealth", title: T("all1.q.health.title"), subtitle: T("all1.q.health.sub"),
                 kind: .choice([
                     OnboardingOption(LoseHealthCheck.none, title: T("all1.q.health.none")),
                     OnboardingOption(LoseHealthCheck.applies, title: T("all1.q.health.applies"))
                 ]),
-                isVisible: { answers in answers["goal"] == RecompGoal.raw }
+                isVisible: { answers in answers["goal"] == RecompGoal.raw || answers["goal"] == loseRaw }
             ),
             OnboardingQuestion(
                 id: "edHistory", title: T("q.ed.title"), subtitle: T("q.ed.sub"),
