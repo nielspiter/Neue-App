@@ -86,6 +86,22 @@ enum NewProfileRows {
             }
         }
 
+        /// Stufe 2 (Nr. 21): eine Symbolfamilie, durchgehend Linie (keine gefüllten Symbole), eine Akzentfarbe.
+        var stage2Symbol: String {
+            switch self {
+            case .angaben: return "person"
+            case .goals: return "target"
+            case .reminders: return "bell"
+            case .health: return "heart"
+            case .settings: return "slider.horizontal.3"
+            case .subscription: return "star"
+            case .data: return "externaldrive"
+            case .help: return "lifepreserver"
+            case .legal: return "doc.text"
+            case .deleteAll: return "trash"
+            }
+        }
+
         /// Sichtbar nach der Schutzprüfung: dieselbe Regel wie die Zeilen von „App und Daten“ und „Mein Ziel“
         /// (`FunctionRoute.isShown`). Eine Zeile ist sichtbar, wenn mindestens eine ihrer Seiten sichtbar ist.
         func visibility(gate: GateState) -> Bool {
@@ -93,6 +109,41 @@ enum NewProfileRows {
             if pages.isEmpty || self == .legal { return true }
             let audience = SettingsAudience(gate: gate)
             return pages.contains { NewProfileRows.pageShown($0, for: audience) }
+        }
+    }
+
+    /// Stufe 2 (GP-0026, Nr. 21): Gruppen statt einer langen Liste. Nur Stufe 2 zeigt sie; die Zeilen selbst sind dieselben.
+    enum Group: String, CaseIterable, Identifiable {
+        case me, goals, data, help
+
+        var id: String { rawValue }
+        var titleKey: String { "gp26.group." + rawValue }
+    }
+
+    /// Feste Reihenfolge der Gruppen. Im Schutzfall steht die Gruppe Hilfe zuerst (wie die Zeile Hilfe in `rows(gate:)`).
+    static let groupOrder: [Group] = [.me, .goals, .data, .help]
+
+    /// Reine Zuordnung Zeile → Gruppe. Jede Zeile gehört genau einer Gruppe.
+    static func group(of row: Row) -> Group {
+        switch row {
+        case .angaben, .health, .settings, .subscription: return .me
+        case .goals, .reminders: return .goals
+        case .data, .deleteAll: return .data
+        case .help, .legal: return .help
+        }
+    }
+
+    /// Zeilen (z. B. aus `rows(gate:)`) in Gruppen. Innerhalb einer Gruppe bleibt die Reihenfolge der Eingabe, leere
+    /// Gruppen entfallen, keine Zeile geht verloren. Im Schutzfall steht die Gruppe Hilfe vorn.
+    static func grouped(_ rows: [Row], protection: Bool) -> [(group: Group, rows: [Row])] {
+        var groups: [Group] = groupOrder
+        if protection, let index = groups.firstIndex(of: .help), index > 0 {
+            groups.remove(at: index)
+            groups.insert(.help, at: 0)
+        }
+        return groups.compactMap { group in
+            let members: [Row] = rows.filter { NewProfileRows.group(of: $0) == group }
+            return members.isEmpty ? nil : (group: group, rows: members)
         }
     }
 
@@ -131,6 +182,8 @@ struct NewProfileView: View {
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    /// Stufe 2 (GP-0026): Gruppen, einheitliche Symbole, Datenkarte. Ab Werk aus.
+    @AppStorage(SurfaceStyle.stage2DefaultsKey) private var stage2 = false
     @State private var opened: NewProfileRows.Row?
     /// Direktlink auf eine Einstellungsseite (wie im alten Plan).
     @State private var settingsTarget: SettingsRoute?
@@ -147,8 +200,12 @@ struct NewProfileView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: style.spacing.s) {
-                    ForEach(NewProfileRows.rows(gate: gate)) { row in
-                        rowCard(row)
+                    if stage2 {
+                        stage2Content
+                    } else {
+                        ForEach(NewProfileRows.rows(gate: gate)) { row in
+                            rowCard(row)
+                        }
                     }
                     // Nur Test-Fassung: zurück zu Fassung 1 (`TestSurfaceSwitch`).
                     if DepthTestLog.isAvailable && !NewSurface.released {
@@ -194,15 +251,52 @@ struct NewProfileView: View {
         }
     }
 
+    /// Stufe 2: Gruppen Ich, Ziele, Daten, Hilfe; in „Daten“ vorn die ehrliche Datenkarte (Nr. 20).
+    @ViewBuilder
+    private var stage2Content: some View {
+        let groups = NewProfileRows.grouped(NewProfileRows.rows(gate: gate), protection: gate.protection)
+        ForEach(groups, id: \.group.id) { entry in
+            VStack(alignment: .leading, spacing: style.spacing.s) {
+                Text(T(entry.group.titleKey))
+                    .font(.footnote.weight(.semibold))
+                    .textCase(.uppercase)
+                    .foregroundStyle(style.secondaryText.color)
+                    .padding(.horizontal, style.spacing.xs)
+                    .padding(.top, style.spacing.s)
+                    .accessibilityAddTraits(.isHeader)
+                if entry.group == .data { dataCard }
+                ForEach(entry.rows) { row in
+                    rowCard(row)
+                }
+            }
+        }
+    }
+
+    /// Nr. 20: nur der ehrliche Satz aus dem Datenblatt (`GainPrivacy.sentence`, Text `priv9.sentence`).
+    private var dataCard: some View {
+        VStack(alignment: .leading, spacing: style.spacing.xs) {
+            Text(T("gp26.dataCard.title"))
+                .font(.body.weight(.semibold))
+                .foregroundStyle(style.primaryText.color)
+            Text(GainPrivacy.sentence)
+                .font(.footnote)
+                .foregroundStyle(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
+    }
+
     private func rowCard(_ row: NewProfileRows.Row) -> some View {
         let destructive: Bool = row == .deleteAll
         return Button {
             if row == .deleteAll { confirmDelete = true } else { opened = row }
         } label: {
             HStack(spacing: style.spacing.m) {
-                Image(systemName: row.symbol)
-                    .font(.body)
-                    .foregroundStyle(destructive ? Color.red : style.secondaryText.color)
+                Image(systemName: stage2 ? row.stage2Symbol : row.symbol)
+                    .font(stage2 ? .body.weight(.regular) : .body)
+                    .foregroundStyle(destructive ? Color.red : (stage2 ? style.kcalAccent.color : style.secondaryText.color))
                     .frame(width: 28)
                 VStack(alignment: .leading, spacing: style.spacing.xs) {
                     Text(T(row.titleKey))

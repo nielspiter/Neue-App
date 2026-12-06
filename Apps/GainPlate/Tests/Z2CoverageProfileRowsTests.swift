@@ -119,4 +119,52 @@ final class Z2CoverageProfileRowsTests: XCTestCase {
             }
         }
     }
+
+    // MARK: Stufe 2: Gruppen (GP-0026, Nr. 21)
+
+    func testEveryRowBelongsToExactlyOneGroupAndNoneIsLost() {
+        for gate in GateState.allCombinations {
+            let rows = NewProfileRows.rows(gate: gate)
+            let groups = NewProfileRows.grouped(rows, protection: gate.protection)
+            let flat = groups.flatMap { $0.rows }
+            XCTAssertEqual(flat.count, rows.count, "\(gate)")
+            XCTAssertEqual(Set(flat), Set(rows), "\(gate)")
+            for entry in groups {
+                XCTAssertFalse(entry.rows.isEmpty)
+                for row in entry.rows { XCTAssertEqual(NewProfileRows.group(of: row), entry.group) }
+            }
+        }
+    }
+
+    func testGroupsInNormalCaseAreIchZieleDatenHilfe() {
+        let groups = NewProfileRows.grouped(NewProfileRows.order, protection: false)
+        XCTAssertEqual(groups.map { $0.group.rawValue }, ["me", "goals", "data", "help"])
+        XCTAssertEqual(groups.map { $0.rows.map(\.rawValue) },
+                       [["angaben", "health", "settings", "subscription"], ["goals", "reminders"],
+                        ["data", "deleteAll"], ["help", "legal"]])
+    }
+
+    func testProtectionPutsHelpGroupFirstAndKeepsHelpRowFirst() {
+        let gate = GateState.protectionCase
+        let groups = NewProfileRows.grouped(NewProfileRows.rows(gate: gate), protection: true)
+        XCTAssertEqual(groups.first?.group, .help)
+        XCTAssertEqual(groups.first?.rows.first, .help)
+        XCTAssertEqual(groups.filter { $0.group == .help }.count, 1)
+    }
+
+    func testGroupTitlesExistAndStage2SymbolsAreUniqueOutlineSymbols() {
+        for group in NewProfileRows.Group.allCases {
+            let name = T(group.titleKey)
+            XCTAssertFalse(name.isEmpty)
+            XCTAssertFalse(name.hasPrefix("gp26."), "Text fehlt: \(group.rawValue)")
+        }
+        let symbols = NewProfileRows.Row.allCases.map(\.stage2Symbol)
+        XCTAssertEqual(Set(symbols).count, symbols.count, "Symbol doppelt")
+        for symbol in symbols { XCTAssertFalse(symbol.hasSuffix(".fill"), symbol) }
+    }
+
+    func testDataCardUsesDataSheetSentence() {
+        XCTAssertEqual(GainPrivacy.sentence, T("priv9.sentence"))
+        XCTAssertFalse(T("gp26.dataCard.title").hasPrefix("gp26."))
+    }
 }
