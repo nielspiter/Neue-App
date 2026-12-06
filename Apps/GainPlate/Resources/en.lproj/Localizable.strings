@@ -4844,6 +4844,10 @@
 "gp26.group.goals" = "Goals";
 "gp26.group.data" = "Data";
 "gp26.group.help" = "Help";
+"z2.profile.head.label" = "Your goal";
+"z2.profile.head.protect" = "Your plan";
+"z2.profile.head.summary" = "Daily goal approx. %1$@ kcal · %2$@ g protein";
+"z2.profile.head.spoken" = "Daily goal about %1$@ kilocalories and %2$@ grams of protein";
 "gp26.dataCard.title" = "Your data";
 "gp26.dataCard.body" = "Your diary is kept on this iPhone. Photos and descriptions of your food (plate, menu, package, recipe) and, for a plate, rounded open day values (kcal and protein) are only sent for analysis if you choose that and have agreed. With the online food search and the barcode scan, the search term or barcode number goes to Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */

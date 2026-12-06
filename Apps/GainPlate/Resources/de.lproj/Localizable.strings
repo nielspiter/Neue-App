@@ -4844,6 +4844,10 @@
 "gp26.group.goals" = "Ziele";
 "gp26.group.data" = "Daten";
 "gp26.group.help" = "Hilfe";
+"z2.profile.head.label" = "Dein Ziel";
+"z2.profile.head.protect" = "Dein Plan";
+"z2.profile.head.summary" = "Tagesziel ca. %1$@ kcal · %2$@ g Eiweiß";
+"z2.profile.head.spoken" = "Tagesziel etwa %1$@ Kilokalorien und %2$@ Gramm Eiweiß";
 "gp26.dataCard.title" = "Deine Daten";
 "gp26.dataCard.body" = "Dein Tagebuch wird auf diesem iPhone geführt. Fotos und Beschreibungen deines Essens (Teller, Speisekarte, Packung, Rezept) und beim Teller gerundete offene Tageswerte (kcal und Eiweiß) werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast. Bei der Online-Lebensmittelsuche und beim Strichcode gehen Suchbegriff oder Strichcode-Nummer an Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */

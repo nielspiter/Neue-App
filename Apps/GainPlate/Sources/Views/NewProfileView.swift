@@ -268,6 +268,9 @@ struct NewProfileView: View {
     @ViewBuilder
     private var stage2Content: some View {
         let groups = NewProfileRows.grouped(NewProfileRows.rows(gate: gate), protection: gate.protection)
+        if Z2ProfileHeader.isOn(), let head = Z2ProfileHeader.model(plan: planStore.plan, gate: gate) {
+            headerCard(head)
+        }
         ForEach(groups, id: \.group.id) { entry in
             VStack(alignment: .leading, spacing: style.spacing.s) {
                 Text(T(entry.group.titleKey))
@@ -284,6 +287,33 @@ struct NewProfileView: View {
                 if entry.group == .help && NewProfileRingsLink.isShown() { ringsCard }
             }
         }
+    }
+
+    /// GP-0092 (D262): Kopf mit Ziel und kurzer Zusammenfassung (ca.-Werte); im Schutzfall nur der ruhige Titel.
+    private func headerCard(_ head: Z2ProfileHeader.Model) -> some View {
+        VStack(alignment: .leading, spacing: style.spacing.xs) {
+            Text(T(head.labelKey))
+                .font(.footnote.weight(.semibold))
+                .textCase(.uppercase)
+                .foregroundStyle(style.secondaryText.color)
+                .accessibilityAddTraits(.isHeader)
+            if let goalKey = head.goalKey {
+                Text(T(goalKey))
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(style.primaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let summary = head.summary {
+                Text(Z2ProfileHeader.summaryText(summary))
+                    .font(.footnote)
+                    .foregroundStyle(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel(Z2ProfileHeader.spokenText(summary))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
     }
 
     /// D232: Zeile „Ringfarben erklärt“ in der Hilfe-Gruppe; gleicher Aufbau wie `rowCard`, Stufe 2 ohne Löschweg.
