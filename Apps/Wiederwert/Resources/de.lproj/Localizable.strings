@@ -26,7 +26,7 @@
 "scan.tip.1" = "Lege das Teil flach hin oder hänge es auf";
 "scan.tip.2" = "Tageslicht und ein ruhiger Hintergrund helfen";
 "scan.tip.3" = "Das ganze Teil sollte im Rahmen sein";
-"scan.describe" = "Optional: Marke, Größe oder Mängel";
+"scan.describe" = "Optional: Marke, Größe oder Mängel – tippen oder diktieren";
 "scan.extra.label" = "Jetzt das Etikett";
 "scan.extra.label.hint" = "Optional. Mit Etikett erkennen wir Marke, Größe und Material sicherer.";
 "scan.extra.flaw" = "Gibt es Mängel?";
