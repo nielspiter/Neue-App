@@ -32,6 +32,15 @@ enum Z2Pace {
         return true
     }
 
+    /// GP-0090 (D260): Zeile „Erreicht in … Wochen, <Monat Jahr>“ im Ergebnis-Kasten von „Ziel und Tempo“.
+    /// Stufe 1 bleibt wie bisher (Zeile steht, solange kein Tempo-Kasten da ist). In Stufe 2 nie im Schutzfall:
+    /// dort gibt es keine Prognose, weder als Kasten noch als Zeile.
+    static func showsEta(z2Pace: Bool, stage2: Bool, plan: GainPlan?) -> Bool {
+        if z2Pace { return false }
+        if stage2 && Protection(plan: plan).isActive { return false }
+        return true
+    }
+
     /// Ergebnis der Rechnung für den Kasten.
     enum Reach: Equatable {
         /// Etwa an diesem Tag, nach so vielen Wochen.

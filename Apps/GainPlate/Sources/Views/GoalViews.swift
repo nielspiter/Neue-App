@@ -127,7 +127,8 @@ struct GoalEditorView: View {
                         } else {
                             paceCard(plan, preview: preview)
                         }
-                        resultCard(plan, preview: preview, showsEta: !z2Pace)
+                        resultCard(plan, preview: preview,
+                                   showsEta: Z2Pace.showsEta(z2Pace: z2Pace, stage2: SurfaceStyle.isStage2(), plan: plan))
                         restartCard(current: current)
                     }
                     .disabled(locked)
