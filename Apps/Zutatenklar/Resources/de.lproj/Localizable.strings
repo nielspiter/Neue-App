@@ -61,6 +61,7 @@
 "home.scan.title" = "Was steht wirklich drin?";
 "home.scan.sub" = "Zutatenliste fotografieren, auch auf Reisen und bei Importware. Kein Barcode nötig.";
 "home.free" = "Noch %d Prüfungen gratis";
+"home.free.one" = "Noch 1 Prüfung gratis";
 "home.lookup" = "E-Nummer nachschlagen";
 "home.lookup.placeholder" = "z. B. E471 oder Gelatine";
 "home.lookup.go" = "Suchen";
@@ -90,6 +91,7 @@
 "result.none.retake" = "Neu fotografieren";
 "result.toShelf" = "Ins Regal";
 "result.count" = "%d Zutaten";
+"result.count.one" = "1 Zutat";
 "result.local" = "Abgleich auf dem iPhone";
 "result.next" = "DEIN NÄCHSTER SCHRITT";
 "result.next.partial" = "Der Rest der Liste fehlt. Noch ein Foto?";

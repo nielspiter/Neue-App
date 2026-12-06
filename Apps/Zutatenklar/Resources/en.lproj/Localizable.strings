@@ -61,6 +61,7 @@
 "home.scan.title" = "What is really in it?";
 "home.scan.sub" = "Photograph the ingredient list, also abroad and for imported goods. No barcode needed.";
 "home.free" = "%d free checks left";
+"home.free.one" = "1 free check left";
 "home.lookup" = "Look up an E-number";
 "home.lookup.placeholder" = "e.g. E471 or gelatin";
 "home.lookup.go" = "Search";
@@ -90,6 +91,7 @@
 "result.none.retake" = "Take a new photo";
 "result.toShelf" = "Add to shelf";
 "result.count" = "%d ingredients";
+"result.count.one" = "1 ingredient";
 "result.local" = "Checked on your iPhone";
 "result.next" = "YOUR NEXT STEP";
 "result.next.partial" = "The rest of the list is missing. One more photo?";
