@@ -1,0 +1,13 @@
+# ZK-6 Zutatenklar: neue Oberfläche prüfen und vorzeigen
+
+| Feld | Inhalt |
+| --- | --- |
+| Ziel | Niels kann die neue Oberfläche (ZK-1 bis ZK-3) ansehen und weiß, worauf er achten soll; das SOLL trägt den Stand von P8 bis P11 mit Beleg. |
+| Abnahmekriterien | CI grün auf dem Sammelzweig; privater Fotolauf mit `-newSurface YES` (nicht in `screenshots.txt`); Liste „Das bitte ansehen“ (höchstens 5 Punkte, einfache Sprache); in `Apps/Zutatenklar/SOLL.md` nur Spalte „Stand“ von P8 bis P11 mit Bildbeleg aktualisiert; keine Punktzahl selbst vergeben. |
+| Eingaben | Ergebnisse ZK-1 bis ZK-5; `Apps/Zutatenklar/SOLL.md` (PR 24); Plan `docs/branche/zugang2/Zutatenklar-bauplan.md` (PR ZK-0003). |
+| Klasse und Modell | S (Sonnet) |
+| Abhängigkeiten | ZK-1, ZK-2, ZK-3, ZK-4, ZK-5; PR 24 zusammengeführt. |
+| Bearbeiter und Prüfer | |
+| Ergebnis | |
+
+Vorgeschlagen von Zugang 2 am 6.12.2026. Passt für beide Leitbilder.
