@@ -61,3 +61,6 @@ CI-Fehler, Steuerung); alles andere an Zugang 2.
 | Projekt-Koordinator | Dauerkontrolle (Kette, nächster trig_01GqsxGHFtzoNiK7StxE73a6) | löscht er, sobald der neue Chat läuft |
 Umzug: koordination/zugang1/UMZUG-CLAUDE-CODE.md (gültig), UMZUG.md (Übergabe-Tabelle), PROJEKT-KONTEXT.md.
 Offene PRs nach cznay1: keine (15:00 UTC). Erkenntnisse dieses Strangs: Wächter-Zeitplan von GitHub läuft nie → Handstart; Zugang 2 braucht ≥ 5 freie Pakete; Weckruf über PR 7 wirkt.
+
+## Ein Fenster, zwei Zugänge (Niels 6.12. 15:15 UTC)
+Niels spricht nur mit Zugang 1; Zugang 1 steuert Apps und Apotheke. Je Bereich ein Arbeits-Chat je Zugang, gemeinsame Aufgabenliste je Bereich mit „genommen von Zugang N“. Bis Mi 11:00 Wien Großteil bei Zugang 2, danach umgekehrt. Wortlaut: koordination/zugang1/ALLGEMEIN.md und zugang2/ALLGEMEIN.md.
