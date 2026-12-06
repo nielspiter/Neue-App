@@ -7,7 +7,7 @@
 | Eingaben | Zweig `claude/project-thread-rszyxa`, nur `Apps/GainPlate/`. Kern (`Packages/PhotoCore`), Bezahlseite und `Estimate.swift` nicht ändern; braucht es den Kern, nur Vorschlag in `docs/abstimmung/an-ersten-zugang.md`. Lückenliste mit Codestellen: `koordination/projektordner/gainplate/neuaufbau/abgleich-calai-6-12.md` Abschnitt 3 und 4, Bildschirmbeschreibung: `calai-bildschirm-inventar.md` (cznay1). |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | GP-0121 (Aussehen) zuerst; Pakete, die dieselbe Datei ändern, nacheinander. |
-| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 19:29 UTC, Helfer läuft |
-| Ergebnis |  |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), geliefert; X-Endprüfung läuft; Übernahme GainPlate-Strang |
+| Ergebnis | Geliefert 2026-12-06 20:21 UTC: PR https://github.com/nielspiter/Neue-App/pull/240 (Kopf 96b3b321, „App bauen (GainPlate)“ grün, 1845 Tests, 0 Fehler). Nr. 1 Willkommens-Animation umgebaut (eigene Grafik, bei Bewegung reduzieren statisch); Nr. 3 Vorname als eigene Seite (Profilname-Ablage, Test: nicht in Vermittler-Anfragen); Nr. 16 Tempo-Schieber mit „am Ziel in etwa …“ (Schutzfall/zahlenarm ohne Seite, G-A3); Nr. 25 Mitteilungs-Vorschau (Erlaubnis erst nach Tipp); Nr. 30 Plan-Werte direkt änderbar + Mikronährstoffe (DGE). OFFEN Nr. 34 Bezahlseite Seite 2 (nur mit Kern-Änderung; Vorschlag im PR). X-Prüfung läuft (Vorname-Satz „bleibt nur auf diesem iPhone“ verstößt gegen Backup-Regel). |
 
 Angelegt von Zugang 1 (Koordinator) am 2026-12-06 17:20 UTC. Ersetzt das zurückgezogene Listen-Paket GP-0130. Pull Request nach `claude/project-thread-rszyxa`, Zusammenführen durch den GainPlate-Strang.
