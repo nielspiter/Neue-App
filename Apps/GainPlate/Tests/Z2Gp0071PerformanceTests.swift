@@ -58,6 +58,20 @@ final class Z2Gp0071PerformanceTests: XCTestCase {
         XCTAssertEqual(meals.on(calendar.startOfDay(for: now), calendar: calendar).count, 60)
     }
 
+    /// Der Durchgang für die Wochenleiste liefert dieselben Werte wie Punkt und Ring je Tag.
+    func testStripInfoMatchesPerDayFunctions() {
+        let meals = makeMeals().filter { m in calendar.component(.day, from: m.date) % 3 != 0 }
+        let week = NewTodayWeek.stripDays(containing: now, stage2: true, calendar: calendar)
+        let info = NewTodayWeek.stripInfo(for: week, plan: nil, meals: meals, calendar: calendar)
+        XCTAssertEqual(info.count, 7)
+        for (d, i) in zip(week, info) {
+            XCTAssertEqual(i.has, NewTodayWeek.hasEntries(d, meals: meals, calendar: calendar))
+            XCTAssertEqual(i.progress, NewTodayWeek.progress(d, plan: nil, meals: meals, calendar: calendar), accuracy: 1e-9)
+        }
+        XCTAssertTrue(info.contains { !$0.has })
+        XCTAssertTrue(info.contains { $0.has })
+    }
+
     func testDaySummaryUnderLimit() {
         let meals = makeMeals()
         var sink = 0.0
@@ -73,8 +87,9 @@ final class Z2Gp0071PerformanceTests: XCTestCase {
         let week = NewTodayWeek.stripDays(containing: now, stage2: true, calendar: calendar)
         var sink = 0.0
         let ms = medianMs {
-            sink += Double(NewTodayWeek.entryDots(for: week, meals: meals, calendar: calendar).filter { $0 }.count)
-            for d in week { sink += NewTodayWeek.progress(d, plan: nil, meals: meals, calendar: calendar) }
+            for i in NewTodayWeek.stripInfo(for: week, plan: nil, meals: meals, calendar: calendar) {
+                sink += (i.has ? 1 : 0) + i.progress
+            }
         }
         print("GP-0071 Wochenleiste (Punkte und Ringe): \(ms) ms (Grenze \(limitMs))")
         Self.results["Wochenleiste (Punkte und Ringe)"] = ms
@@ -115,8 +130,9 @@ final class Z2Gp0071PerformanceTests: XCTestCase {
         var sink = 0.0
         let ms = medianMs {
             sink += NewTodaySummary.make(plan: nil, meals: meals, day: now, calendar: calendar).eaten.kcal
-            sink += Double(NewTodayWeek.entryDots(for: week, meals: meals, calendar: calendar).filter { $0 }.count)
-            for d in week { sink += NewTodayWeek.progress(d, plan: nil, meals: meals, calendar: calendar) }
+            for i in NewTodayWeek.stripInfo(for: week, plan: nil, meals: meals, calendar: calendar) {
+                sink += (i.has ? 1 : 0) + i.progress
+            }
             sink += Double(DaysWithEntries.count(dates: meals.map(\.date), now: now, calendar: calendar))
             sink += Double(WeekReview.content(meals: meals, weights: weights, plan: nil, state: .normal, now: now,
                                               calendar: calendar).loggedDays)

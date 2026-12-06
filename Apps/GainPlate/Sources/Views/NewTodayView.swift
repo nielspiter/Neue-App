@@ -261,9 +261,12 @@ struct NewTodayView: View {
 
     /// Sieben Tage der Woche; Punkt = Tag hat Einträge, Ring = heute, gefüllt = gewählter Tag. Zeigt keine Zahlen.
     private var weekStrip: some View {
-        HStack(spacing: style.spacing.xs) {
-            ForEach(NewTodayWeek.stripDays(containing: .now, stage2: isStage2), id: \.self) { d in
-                weekDay(d)
+        // D241: Punkt und Ring aller sieben Tage in einem Durchgang über die Einträge.
+        let days: [Date] = NewTodayWeek.stripDays(containing: .now, stage2: isStage2)
+        let info = NewTodayWeek.stripInfo(for: days, plan: planStore.plan, meals: meals)
+        return HStack(spacing: style.spacing.xs) {
+            ForEach(Array(days.enumerated()), id: \.element) { index, d in
+                weekDay(d, has: info[index].has, progress: info[index].progress)
             }
         }
         .frame(maxWidth: .infinity)
@@ -273,10 +276,9 @@ struct NewTodayView: View {
         .accessibilityLabel(T("np45.week.a11y"))
     }
 
-    private func weekDay(_ d: Date) -> some View {
+    private func weekDay(_ d: Date, has: Bool, progress: Double) -> some View {
         let selected: Bool = Calendar.current.isDate(d, inSameDayAs: day)
         let today: Bool = Calendar.current.isDateInToday(d)
-        let has: Bool = NewTodayWeek.hasEntries(d, meals: meals)
         let name: String = d.formatted(.dateTime.weekday(.wide).day().month(.wide))
         let label: String = today ? T("np45.day.today", name) : (has ? T("np45.day.entries", name) : T("np45.day.none", name))
         return Button {
@@ -296,7 +298,7 @@ struct NewTodayView: View {
                     // Tagesring: wie weit das Kalorienziel an diesem Tag erreicht ist; nur wo Zahlen gezeigt werden.
                     if showsNumbers && has {
                         Circle()
-                            .trim(from: 0, to: NewTodayWeek.progress(d, plan: planStore.plan, meals: meals))
+                            .trim(from: 0, to: progress)
                             .stroke(style.kcalAccent.color, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                             .rotationEffect(.degrees(-90))
                             .padding(1.5)

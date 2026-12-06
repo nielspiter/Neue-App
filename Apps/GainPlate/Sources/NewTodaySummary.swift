@@ -117,6 +117,30 @@ enum NewTodayWeek {
         return NewTodaySummary.make(plan: plan, meals: dayMeals, day: day, calendar: calendar).kcalProgress
     }
 
+    /// Punkt und Ring für alle Tage der Wochenleiste in einem Durchgang über die Einträge (D241): gleiche Werte wie
+    /// `hasEntries` und `progress` je Tag, aber die Eintragsliste wird nur einmal gelesen statt je Tag mehrfach.
+    static func stripInfo(for days: [Date], plan: GainPlan?, meals: [Meal],
+                          calendar: Calendar = .current) -> [(has: Bool, progress: Double)] {
+        let starts: [Date] = days.map { calendar.startOfDay(for: $0) }
+        guard let lower = starts.min(), let last = starts.max(),
+              let upper = calendar.dateInterval(of: .day, for: last)?.end else {
+            return days.map { (has: hasEntries($0, meals: meals, calendar: calendar),
+                               progress: progress($0, plan: plan, meals: meals, calendar: calendar)) }
+        }
+        var byDay: [Date: [Meal]] = [:]
+        for meal in meals {
+            let date: Date = meal.date
+            guard date >= lower && date < upper else { continue }
+            byDay[calendar.startOfDay(for: date), default: []].append(meal)
+        }
+        return zip(days, starts).map { day, start in
+            let dayMeals: [Meal] = byDay[start] ?? []
+            guard !dayMeals.isEmpty else { return (has: false, progress: 0) }
+            return (has: true, progress: NewTodaySummary.make(plan: plan, meals: dayMeals, day: day,
+                                                               calendar: calendar).kcalProgress)
+        }
+    }
+
     /// Gewählter Tag oder, ohne Wahl, heute (immer als Tagesbeginn).
     static func chosenDay(_ selected: Date?, today: Date = .now, calendar: Calendar = .current) -> Date {
         calendar.startOfDay(for: selected ?? today)
