@@ -4323,6 +4323,10 @@
 "np11.unknown.code" = "Code %@";
 "np11.offline.title" = "No connection";
 "np11.offline.body" = "Can't look this up without a connection. Try again in a moment or enter it manually.";
+"s2.barcode.lastTime" = "Same as last time: %@";
+"s2.barcode.per100" = "Per 100 %@";
+"s2.barcode.yourAmount" = "Your amount";
+"s2.barcode.compare.a11y" = "%1$@: per 100 %2$@ %3$@, your amount %4$@";
 /* Paket P11 Neuaufbau Ende */
 
 /* Test-Schalter nahe Fassung */

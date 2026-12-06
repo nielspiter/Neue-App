@@ -337,6 +337,7 @@ struct NewBarcodeFlowView: View {
                             .foregroundColor(style.secondaryText.color)
                     }
                     macroTiles(shown)
+                    if isStage2 { compareColumns(source, shown: shown) }
                     Text(sourceNote(source))
                         .font(.footnote)
                         .foregroundColor(style.secondaryText.color)
@@ -379,6 +380,56 @@ struct NewBarcodeFlowView: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var isStage2: Bool { SurfaceStyle.current == SurfaceStyle.stage2 }
+
+    /// Stufe 2: „Je 100 g“ neben „Deine Menge“, ohne Ampel und ohne Wertung.
+    private func compareColumns(_ source: Source, shown: NewBarcodeLogic.Amount) -> some View {
+        let symbol: String = unitSymbol(of: source)
+        let per100: NewBarcodeLogic.Amount = amount(of: source, grams: 100)
+        let mine: String = effectiveGrams.map { amountText(of: source, grams: $0) } ?? "–"
+        func column(_ title: String, _ value: NewBarcodeLogic.Amount) -> some View {
+            VStack(alignment: .leading, spacing: style.spacing.xs) {
+                Text(title).font(.caption.weight(.semibold)).foregroundColor(style.secondaryText.color)
+                Text("\(value.kcal.whole) \(T("np11.kcalUnit"))").font(.subheadline.weight(.semibold)).monospacedDigit()
+                ForEach(style.macroOrder, id: \.self) { macro in
+                    Text("\(macroName(macro)) \(T("np11.macroG", macroValue(macro, value)))")
+                        .font(.caption).monospacedDigit()
+                }
+            }
+            .foregroundColor(style.primaryText.color)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: style.spacing.m) {
+                column(T("s2.barcode.per100", symbol), per100)
+                column(T("s2.barcode.yourAmount"), shown)
+            }
+            VStack(alignment: .leading, spacing: style.spacing.s) {
+                column(T("s2.barcode.per100", symbol), per100)
+                column(T("s2.barcode.yourAmount"), shown)
+            }
+        }
+        .padding(style.spacing.s)
+        .background(style.background.color.opacity(0.6), in: RoundedRectangle(cornerRadius: style.cardRadius))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(T("s2.barcode.compare.a11y", name(of: source), symbol,
+                              "\(per100.kcal.whole) \(T("np11.kcalUnit"))", "\(shown.kcal.whole) \(T("np11.kcalUnit")), \(mine)"))
+    }
+
+    /// Menge vom letzten Mal aus dem lokalen Verlauf (nur Stufe 2); nil für ein noch nie eingetragenes Produkt.
+    private func lastGrams(of source: Source) -> Double? {
+        guard isStage2 else { return nil }
+        let productName: String
+        switch source {
+        case .product(let product): productName = product.name
+        case .own(let food): productName = food.name
+        }
+        let history = meals.map { meal in
+            NewBarcodeLogic.HistoryEntry(name: meal.name, grams: meal.items.first?.grams ?? 0, date: meal.date, origin: meal.origin)
+        }
+        return NewBarcodeLogic.lastAmount(productName: productName, history: history)
     }
 
     private func macroValue(_ macro: SurfaceMacro, _ shown: NewBarcodeLogic.Amount) -> String {
@@ -433,7 +484,7 @@ struct NewBarcodeFlowView: View {
             .foregroundColor(style.primaryText.color)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: style.spacing.s) {
-                    ForEach(Array(NewBarcodeLogic.choices(servingGrams: serving).enumerated()), id: \.offset) { _, choice in
+                    ForEach(Array(NewBarcodeLogic.choices(servingGrams: serving, lastGrams: lastGrams(of: source)).enumerated()), id: \.offset) { _, choice in
                         let selected: Bool = NewBarcodeLogic.isSelected(choice, grams: effectiveGrams ?? 0)
                         Button(choiceLabel(choice, source: source)) {
                             grams = choice.grams
@@ -441,7 +492,7 @@ struct NewBarcodeFlowView: View {
                         }
                         .font(.subheadline.weight(.semibold))
                         .padding(.horizontal, style.spacing.m)
-                        .frame(minHeight: 40)
+                        .frame(minHeight: isStage2 ? 44 : 40)
                         .foregroundColor(selected ? style.primaryButtonText.color : style.primaryText.color)
                         .background(selected ? style.primaryButtonFill.color : style.secondaryButtonFill.color, in: Capsule())
                         .overlay(Capsule().stroke(style.cardBorder.color, lineWidth: 1))
@@ -456,6 +507,7 @@ struct NewBarcodeFlowView: View {
     private func choiceLabel(_ choice: NewBarcodeLogic.Choice, source: Source) -> String {
         let text: String = amountText(of: source, grams: choice.grams)
         switch choice.kind {
+        case .lastTime: return T("s2.barcode.lastTime", text)
         case .serving:
             let named: String = servingName(of: source)
             return named.isEmpty ? T("food.serving", text) : T("np11.serving.named", named, text)
