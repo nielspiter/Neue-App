@@ -7,6 +7,11 @@
 5. Nächste Schritte: (a) offen/GP-0153 (Gemerkt rückgängig) nehmen; (b) DA-Z2-0017 (Monatsziel) erst nach 269+270; (c) SellRaze-Lücken L8 CSV-Import und L11 willhaben als Pakete anlegen und bauen (Niels 6.12.: „alle Funktionen, nur-US raus“), L3 beschreiben statt Foto braucht Rezept resale.ts; dann GP-0149…0152, GP-0112.
 6. Offen für Niels: Wort „Gesundheitswert“ oder neutraler („Ausgewogenheit“); L1 Preisvergleich-Datenquelle; L2 Barcode braucht Kern; ob die 9 Server/Konto-Funktionen ausgeschlossen bleiben; Support-Adresse GainPlate; Ja zu Abnehmen (PR 222).
 
+## Teil 3 (session_017o49zBBMwmLbB9K5uA6A2o), Start 6.12.2026 23:12 UTC
+- Teil 2 archiviert, Name/Schlagwort gesetzt, Wecker 15 Min, Werkzeuge in /tmp/claude-0/s/714898591912/scratchpad/bin (ww_auftrag auf f8b5b8a0).
+- Genommen und Helfer gestartet: WW-0061 (Lauf), WW-0062 (Daten beim Update), WW-0063 (Bedienhilfen), WW-0064 (Abgleich), WW-0065 (Ansehen-Liste), GP-0153 (Gemerkt rückgängig).
+- L8 (CSV-Import) und L11 (willhaben) als Paket-Wünsche in STATUS.md (Pakete legt nur die Steuerung an).
+
 # Übergabe Zugang 2 (Apps) – Teil 1 → Teil 2
 
 Stand 6.12.2026, 14:55 UTC. Geschrieben vom alten Chat „Apps · Alle · Zugang 2 Dauerbetrieb“ beim Wechsel nach der Regel „Chat-Wechsel und Wissen sichern“ (ALLGEMEIN.md).
