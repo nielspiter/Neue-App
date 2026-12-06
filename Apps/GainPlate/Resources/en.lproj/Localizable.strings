@@ -4512,6 +4512,8 @@
 "ns.rings.week.title" = "The week bar at the top";
 "ns.rings.week" = "A dot means something is logged on that day. The outlined day is today, the filled one is the day you are looking at.";
 "ns.rings.note" = "The colors do not judge. There is no red for too little or too much, they only show where you are.";
+"ns.rings.row" = "Ring colors explained";
+"ns.rings.row.d" = "What the colors and rings on Today mean. No judgement.";
 "ns.weight.history" = "All weigh-ins";
 "ns.language" = "Language";
 "ns.language.d" = "Opens the iPhone settings for this app. There you can change the language for GainPlate only.";
