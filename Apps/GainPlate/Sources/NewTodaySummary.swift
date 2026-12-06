@@ -63,6 +63,32 @@ enum NewTodayWeek {
         return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: start) }
     }
 
+    /// Kalender mit Montag als erstem Wochentag (Stufe 2, D195), unabhängig von der Geräte-Einstellung.
+    static func mondayFirst(_ calendar: Calendar) -> Calendar {
+        var c = calendar
+        c.firstWeekday = 2
+        c.minimumDaysInFirstWeek = 4
+        return c
+    }
+
+    /// Sieben Tage der Wochenleiste: bei Stufe 2 immer Montag zuerst, sonst wie `days(containing:calendar:)`.
+    static func stripDays(containing date: Date, stage2: Bool, calendar: Calendar = .current) -> [Date] {
+        days(containing: date, calendar: stage2 ? mondayFirst(calendar) : calendar)
+    }
+
+    /// Kurzes Wochentagskürzel ohne Punkt, nach Sprache des Kalenders: „Mo Di Mi Do Fr Sa So“, englisch „Mon … Sun“.
+    static func weekdayLabel(_ day: Date, calendar: Calendar = .current) -> String {
+        let index: Int = calendar.component(.weekday, from: day) - 1
+        let symbols: [String] = calendar.shortWeekdaySymbols
+        guard symbols.indices.contains(index) else { return "" }
+        return symbols[index].trimmingCharacters(in: CharacterSet(charactersIn: ". "))
+    }
+
+    /// Punkt je Tag: `true`, wenn der Tag mindestens einen Eintrag hat (gleiche Reihenfolge wie `days`).
+    static func entryDots(for days: [Date], meals: [Meal], calendar: Calendar = .current) -> [Bool] {
+        days.map { hasEntries($0, meals: meals, calendar: calendar) }
+    }
+
     /// Hat dieser Tag mindestens einen Eintrag?
     static func hasEntries(_ day: Date, meals: [Meal], calendar: Calendar = .current) -> Bool {
         meals.contains { calendar.isDate($0.date, inSameDayAs: day) }
