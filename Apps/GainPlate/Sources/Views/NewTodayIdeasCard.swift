@@ -184,7 +184,7 @@ struct NewTodayIdeasCard: View {
             Spacer(minLength: style.spacing.s)
             Button(button) {
                 Haptics.tick()
-                withAnimation(.snappy) { action() }
+                Z2Motion.change(.snappy) { action() }
             }
             .font(.footnote.weight(.semibold))
             .foregroundColor(style.primaryText.color)
@@ -205,11 +205,11 @@ struct NewTodayIdeasCard: View {
 
     private func skipToday() {
         Haptics.tick()
-        withAnimation(.snappy) { ideasSkippedDay = TodayIdeas.dayKey(.now) }
+        Z2Motion.change(.snappy) { ideasSkippedDay = TodayIdeas.dayKey(.now) }
     }
 
     private func pause() {
         Haptics.tick()
-        withAnimation(.snappy) { ideasPaused = true }
+        Z2Motion.change(.snappy) { ideasPaused = true }
     }
 }

@@ -346,7 +346,7 @@ struct NewSearchSheet: View {
                              onChooseFood: { amountFood = $0 },
                              onEditFood: { editingSavedFood = $0 },
                              onDeleteFood: { food in
-                                 withAnimation { UndoBar.deleteLater([food], text: T("ns.own.foodRemoved"), in: context) }
+                                 Z2Motion.change { UndoBar.deleteLater([food], text: T("ns.own.foodRemoved"), in: context) }
                              })
         } else if all.isEmpty {
             // D62 (Leitbild Nr. 56): leerer Zustand mit Symbol, damit klar ist, wo man speichert.
