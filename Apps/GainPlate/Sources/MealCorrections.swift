@@ -190,8 +190,8 @@ final class MealUndo {
     /// Nach dem Speichern: Rückgängig löscht genau diese Einträge (falls es sie noch gibt).
     func registerSaved(_ meals: [Meal]) {
         guard let first = meals.first else { return }
-        pending = Pending(kind: .saved, text: T("undo.saved", first.name), savedIDs: meals.map(\.id), deleted: [],
-                          day: first.date)
+        publish(Pending(kind: .saved, text: T("undo.saved", first.name), savedIDs: meals.map(\.id), deleted: [],
+                        day: first.date))
     }
 
     /// Nach einer Buchung nach dem Buchungsvertrag: „Eingetragen in Mittag“ und alles, was dabei mit geändert wurde.
@@ -199,14 +199,14 @@ final class MealUndo {
                          reopen: [PlanReopen] = [], replacedIDs: [UUID] = []) {
         guard let first = meals.first else { return }
         let text = slotName.isEmpty ? T("undo.saved", first.name) : T("book4.undo.savedIn", slotName)
-        pending = Pending(kind: .saved, text: text, savedIDs: meals.map(\.id), deleted: removed, marks: marks,
-                          reopen: reopen, replacedIDs: replacedIDs, day: first.date)
+        publish(Pending(kind: .saved, text: text, savedIDs: meals.map(\.id), deleted: removed, marks: marks,
+                        reopen: reopen, replacedIDs: replacedIDs, day: first.date))
     }
 
     /// „Entfällt“ an einer Planposition: Rückgängig setzt sie wieder auf „offen“.
     func registerSkipped(_ name: String, reopen: PlanReopen) {
-        pending = Pending(kind: .planSkipped, text: T("book4.undo.skipped", name), savedIDs: [], deleted: [],
-                          reopen: [reopen])
+        publish(Pending(kind: .planSkipped, text: T("book4.undo.skipped", name), savedIDs: [], deleted: [],
+                        reopen: [reopen]))
     }
 
     /// Löscht einen Eintrag und merkt ihn sich für „Rückgängig“.
@@ -216,10 +216,42 @@ final class MealUndo {
         let text = meals.count == 1 ? T("undo.deleted", first.name) : T("undo.deletedMany", meals.count)
         for meal in meals { context.delete(meal) }
         try? context.save()
-        pending = Pending(kind: .deleted, text: text, savedIDs: [], deleted: snapshots)
+        publish(Pending(kind: .deleted, text: text, savedIDs: [], deleted: snapshots))
     }
 
     func delete(_ meal: Meal, in context: ModelContext) { delete([meal], in: context) }
+
+    /// Neue Aktion merken. Stufe 2 (D199): dieselbe Aktion erscheint in der einen Rückgängig-Leiste (`UndoBar`);
+    /// schließt die Leiste ohne Rückgängig, ist auch hier nichts mehr offen. Stufe 1: nur `pending` wie bisher.
+    private func publish(_ new: Pending, defaults: UserDefaults = .standard, bar: UndoBar = .shared) {
+        pending = new
+        guard UndoBar.isActive(defaults: defaults) else { return }
+        let token: UUID = new.token
+        let kind: UndoBar.Kind
+        switch new.kind {
+        case .saved: kind = .added
+        case .deleted: kind = .deleted
+        case .planSkipped: kind = .changed
+        }
+        var secondaryTitle: String? = nil
+        var secondary: (@MainActor () -> Void)? = nil
+        // „Ansehen“ wie in der alten Leiste (V1): Tagebuch an diesem Tag, Eintrag hervorgehoben.
+        if new.kind == .saved, !new.savedIDs.isEmpty, let day = new.day {
+            let ids: [UUID] = new.savedIDs
+            secondaryTitle = T("book4.undo.show")
+            secondary = {
+                DiaryFocus.shared.show(day: day, highlight: ids)
+                TabRouter.shared.requestedTab = TabRouter.diaryTab
+            }
+        }
+        bar.show(kind, text: new.text, secondaryTitle: secondaryTitle, secondary: secondary, undo: { [weak self] context in
+            guard let self, self.pending?.token == token else { return }
+            self.undo(in: context, defaults: defaults)
+        }, commit: { [weak self] in
+            guard let self, self.pending?.token == token else { return }
+            self.pending = nil
+        })
+    }
 
     /// Macht die letzte Aktion rückgängig und schließt die Leiste.
     func undo(in context: ModelContext, defaults: UserDefaults = .standard) {

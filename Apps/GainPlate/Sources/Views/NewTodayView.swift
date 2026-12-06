@@ -34,7 +34,8 @@ struct NewTodayView: View {
     @State private var shotMeal: Meal?
     /// D110: dasselbe für Training.
     @State private var pendingExerciseRemoval: ExerciseEntry?
-    private var visibleMeals: [Meal] { meals.filter { $0 !== pendingMealRemoval } }
+    /// D199: bei Stufe 2 blendet die eine Rückgängig-Leiste (`UndoBar`) gelöschte Einträge bis zum Ablauf aus.
+    private var visibleMeals: [Meal] { meals.filter { $0 !== pendingMealRemoval && !UndoBar.shared.hides($0) } }
     private var todayMeals: [Meal] { visibleMeals.on(day) }
     private var summary: NewTodaySummary { NewTodaySummary.make(plan: planStore.plan, meals: visibleMeals, day: day) }
     private var gate: GateState {
@@ -100,7 +101,7 @@ struct NewTodayView: View {
                 }
                 // Training in derselben Liste wie im Leitbild (D26). Ändert das Tagesziel nicht (Entscheidung offen).
                 if ExerciseRules.showsSection(gate) {
-                    ForEach(ExerciseRules.entries(exercises, on: day).filter { $0 !== pendingExerciseRemoval }) { entry in
+                    ForEach(ExerciseRules.entries(exercises, on: day).filter { $0 !== pendingExerciseRemoval && !UndoBar.shared.hides($0) }) { entry in
                         ExerciseRow(entry: entry, showsKcal: ExerciseRules.showsKcal(gate))
                             .foregroundColor(style.primaryText.color)
                             .surfaceCard()
@@ -237,6 +238,11 @@ struct NewTodayView: View {
     private func removeMealLater(_ meal: Meal) {
         commitMealRemoval()
         commitExerciseRemoval()
+        // D199: Stufe 2 nutzt die eine Leiste unten (8 Sekunden) statt der Zeile in der Liste.
+        if UndoBar.isActive() {
+            withAnimation { UndoBar.deleteLater([meal], text: T("ns.today.mealRemoved"), in: context) }
+            return
+        }
         withAnimation { pendingMealRemoval = meal }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(5))
@@ -253,6 +259,10 @@ struct NewTodayView: View {
     private func removeExerciseLater(_ entry: ExerciseEntry) {
         commitMealRemoval()
         commitExerciseRemoval()
+        if UndoBar.isActive() {
+            withAnimation { UndoBar.deleteLater([entry], text: T("ns.today.exerciseRemoved"), in: context) }
+            return
+        }
         withAnimation { pendingExerciseRemoval = entry }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(5))
