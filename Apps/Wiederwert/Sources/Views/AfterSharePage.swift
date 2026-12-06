@@ -40,12 +40,11 @@ struct AfterSharePage: View {
                 .frame(maxWidth: .infinity)
                 .surfaceCard()
 
-                VStack(spacing: style.spacing.s + style.spacing.xs) {
+                VStack(spacing: style.spacing.cozy) {
                     if AfterShare.canMarkOnline(stage: stage) {
-                        Button(action: onOnline) {
+                        SurfacePrimaryButton(action: onOnline) {
                             Label(T(AfterShare.PageAction.isOnline.titleKey), systemImage: AfterShare.PageAction.isOnline.systemImage)
                         }
-                        .buttonStyle(SurfacePrimaryButtonStyle())
                     }
                     Button(action: onNextOpen) {
                         Label(T(AfterShare.PageAction.nextOpen.titleKey), systemImage: AfterShare.PageAction.nextOpen.systemImage)

@@ -9,7 +9,7 @@ struct SurfaceStackRow: View {
 
     var body: some View {
         let style = SurfaceStyle.current
-        HStack(alignment: .top, spacing: style.spacing.s + style.spacing.xs) {
+        HStack(alignment: .top, spacing: style.spacing.cozy) {
             ItemThumb(data: content.photo, size: 72)
                 .clipShape(RoundedRectangle(cornerRadius: style.thumbnailRadius, style: .continuous))
             VStack(alignment: .leading, spacing: style.spacing.xs) {

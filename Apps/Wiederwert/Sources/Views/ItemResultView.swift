@@ -646,7 +646,7 @@ struct ItemResultView: View {
                 }
             }
         }
-        .padding(.top, 8)
+        .padding(.top, style.spacing.s)
         .sheet(isPresented: $showStudio) {
             PhotoStudioView(image: image) { cleaned in
                 // W-A9 wie in der bisherigen Fassung: Das Original bleibt, das freigestellte Bild kommt dazu.
@@ -669,7 +669,7 @@ struct ItemResultView: View {
                     Image(uiImage: shots[index])
                         .resizable().scaledToFit()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .padding(16)
+                        .padding(SurfaceStyle.current.spacing.m)
                         .accessibilityLabel(index < labels.count ? labels[index] : T("form.photos.title"))
                 }
             }

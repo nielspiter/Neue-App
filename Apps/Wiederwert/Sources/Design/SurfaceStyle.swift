@@ -55,6 +55,9 @@ struct SurfaceSpacing: Equatable {
     var xl: CGFloat
 
     var scale: [CGFloat] { [xs, s, m, l, xl] }
+
+    /// WW-0024: der Zwischenabstand zwischen `s` und `m` (12), den mehrere Ansichten brauchten und bisher als `s + xs` rechneten.
+    var cozy: CGFloat { s + xs }
 }
 
 struct SurfaceStyle: Equatable {
@@ -154,6 +157,12 @@ struct SurfaceStyle: Equatable {
 // MARK: - Bausteine (lesen nur aus den Werten; noch in keiner Ansicht verwendet)
 
 extension SurfaceStyle {
+    /// WW-0024: Hauptknöpfe sind nie niedriger als 44 pt (Tippfläche), auch wenn ein Stil weniger vorgibt.
+    static let minButtonHeight: CGFloat = 44
+
+    /// Höhe, die Haupt- und Nebenknopf wirklich verwenden: der Wert aus `buttonHeight`, mindestens `minButtonHeight`.
+    var effectiveButtonHeight: CGFloat { max(buttonHeight, SurfaceStyle.minButtonHeight) }
+
     /// Knopfform für Hintergrund und Rand.
     fileprivate var buttonClipShape: AnyShape {
         switch buttonShape {
@@ -190,7 +199,7 @@ struct SurfacePrimaryButtonStyle: ButtonStyle {
         configuration.label
             .font(.headline)
             .foregroundColor(style.primaryButtonText.color)
-            .frame(maxWidth: .infinity, minHeight: style.buttonHeight)
+            .frame(maxWidth: .infinity, minHeight: style.effectiveButtonHeight)
             .background(style.primaryButtonFill.color, in: style.buttonClipShape)
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
@@ -203,9 +212,21 @@ struct SurfaceSecondaryButtonStyle: ButtonStyle {
         configuration.label
             .font(.headline)
             .foregroundColor(style.secondaryButtonText.color)
-            .frame(maxWidth: .infinity, minHeight: style.buttonHeight)
+            .frame(maxWidth: .infinity, minHeight: style.effectiveButtonHeight)
             .background(style.secondaryButtonFill.color, in: style.buttonClipShape)
             .overlay(style.buttonClipShape.stroke(style.cardBorder.color, lineWidth: 1))
             .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}
+
+/// WW-0024: gemeinsame Hauptknopf-Ansicht der neuen Oberfläche (Höhe mindestens `SurfaceStyle.minButtonHeight`).
+/// Wer einen Hauptknopf der neuen Oberfläche braucht, nimmt diese Ansicht statt eigener Rahmen.
+struct SurfacePrimaryButton<Label: View>: View {
+    let action: () -> Void
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        Button(action: action, label: label)
+            .buttonStyle(SurfacePrimaryButtonStyle())
     }
 }

@@ -17,7 +17,7 @@ struct BuyerRepliesCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                 ForEach(templates) { template in
                     Divider()
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: SurfaceStyle.current.spacing.s) {
                         HStack(spacing: 12) {
                             Text(template.title).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             Spacer()

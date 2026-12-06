@@ -17,7 +17,7 @@ struct ListingPreviewSheet: View {
                     .foregroundColor(style.primaryText.color)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
-                VStack(alignment: .leading, spacing: style.spacing.s + style.spacing.xs) {
+                VStack(alignment: .leading, spacing: style.spacing.cozy) {
                     if let data = preview.photo, let image = UIImage(data: data) {
                         Image(uiImage: image)
                             .resizable()
@@ -50,12 +50,11 @@ struct ListingPreviewSheet: View {
                     .font(.footnote)
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
-                VStack(spacing: style.spacing.s + style.spacing.xs) {
-                    Button(action: onShare) {
+                VStack(spacing: style.spacing.cozy) {
+                    SurfacePrimaryButton(action: onShare) {
                         Label(T("result.handover", preview.platform.name), systemImage: "square.and.arrow.up")
                             .lineLimit(2).multilineTextAlignment(.center)
                     }
-                    .buttonStyle(SurfacePrimaryButtonStyle())
                     Button(action: onBack) {
                         Label(T("preview.back"), systemImage: "pencil")
                     }
