@@ -16,6 +16,7 @@
 "q.markets.none" = "Nowhere yet";
 "q.goal.title" = "What matters more to you when selling?";
 "q.goal.sub" = "This sets our price suggestion. You can change it for every item.";
+"q.goal.sub.new" = "This sets our price suggestion. You can change it for every item. Once you choose, you go on to your first photo.";
 "q.goal.quick" = "Sell fast";
 "q.goal.quick.sub" = "A bit cheaper, but sold within days";
 "q.goal.fair" = "Fair price";
@@ -28,6 +29,7 @@
 "scan.tip.1" = "Lay the item flat or hang it up";
 "scan.tip.2" = "Daylight and a plain background help";
 "scan.tip.3" = "The whole item should be inside the frame";
+"scan.tip.more" = "Want to show the label or flaws? Tap “More photos” before taking the photo.";
 "scan.describe" = "Optional: brand, size or flaws – type or dictate";
 "scan.extra.label" = "Now the label";
 "scan.extra.label.hint" = "Optional. The label helps us read brand, size and material.";
@@ -257,6 +259,7 @@
 "stack.hint" = "One item per photo. Go straight to the next one; you can check the details later.";
 "stack.empty.title" = "Nothing in your stack yet";
 "stack.empty.body" = "Lay things out, photograph them one after the other and tap “Save to stack and next item” after each one.";
+"stack.empty.body.new" = "Photograph an item and Wiederwert writes a draft for your listing. You check the details, choose your price and hand the listing over to Vinted, Kleinanzeigen or eBay. You post it there yourself.";
 "quiet.first.action" = "Photograph your first item";
 "quiet.earn.title" = "No sales yet";
 "quiet.earn.body" = "What you have earned will show up here once you mark an item as sold.";
@@ -703,7 +706,7 @@
 /* WW-0007: own page after handover (only with the newSurface switch) */
 "afterShare.title" = "Handed over, not online yet";
 "afterShare.title.online" = "Marked as online";
-"afterShare.body" = "Your listing is in your stack. It only counts as online once you have posted it on %@ and tap “Yes, it is online” here.";
+"afterShare.body" = "Your listing is in your stack. Title and text are copied: paste them on %@ if they are still missing there. It only counts as online once you have posted it there and tap “Yes, it is online” here.";
 "afterShare.body.online" = "You confirmed that the listing is online. What comes next is shown in your stack.";
 "afterShare.noNext" = "No other item is waiting for you right now.";
 "afterShare.next.hint" = "Not available right now: no other item is waiting.";

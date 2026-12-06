@@ -110,7 +110,9 @@ enum AppRecipe {
     static func scanConfig(answers: OnboardingAnswers, checkingOffer: Bool = false) -> ScanFlowConfig {
         ScanFlowConfig(
             title: checkingOffer ? T("bargain.scan.title") : T("scan.title"),
-            tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
+            // WW-0044 (nur neue Oberfläche): Wer gleich auslöst, wertet sofort aus. Der erste Hinweis sagt darum, wie Etikett
+            // und Mängel dazukommen („Weitere Fotos“ vor dem Foto antippen). Angebots-Prüfung und alte Oberfläche wie bisher.
+            tips: (NewSurface.isOn && !checkingOffer ? [T("scan.tip.more")] : []) + [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
             extraShots: [
@@ -175,7 +177,9 @@ enum AppRecipe {
                 isSkippable: true
             ),
             OnboardingQuestion(
-                id: "goal", title: T("q.goal.title"), subtitle: T("q.goal.sub"),
+                // WW-0044: Diese letzte Seite hat keinen Knopf, ein Tipp auf die Antwort führt weiter zum ersten Foto. Mit neuer
+                // Oberfläche sagt der Untertitel das vorher.
+                id: "goal", title: T("q.goal.title"), subtitle: (NewSurface.isOn ? T("q.goal.sub.new") : T("q.goal.sub")),
                 kind: .choice([
                     OnboardingOption("quick", title: T("q.goal.quick"), subtitle: T("q.goal.quick.sub"), systemImage: "hare.fill"),
                     OnboardingOption("fair", title: T("q.goal.fair"), subtitle: T("q.goal.fair.sub"), systemImage: "scalemass.fill"),

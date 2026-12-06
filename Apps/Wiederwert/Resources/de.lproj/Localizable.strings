@@ -16,6 +16,7 @@
 "q.markets.none" = "Noch nirgends";
 "q.goal.title" = "Was ist dir beim Verkaufen wichtiger?";
 "q.goal.sub" = "Das bestimmt unseren Preisvorschlag. Du kannst es bei jedem Teil ändern.";
+"q.goal.sub.new" = "Das bestimmt unseren Preisvorschlag. Du kannst es bei jedem Teil ändern. Mit deiner Wahl geht es weiter zum ersten Foto.";
 "q.goal.quick" = "Schnell weg";
 "q.goal.quick.sub" = "Lieber etwas günstiger, dafür in wenigen Tagen verkauft";
 "q.goal.fair" = "Fairer Preis";
@@ -28,6 +29,7 @@
 "scan.tip.1" = "Lege das Teil flach hin oder hänge es auf";
 "scan.tip.2" = "Tageslicht und ein ruhiger Hintergrund helfen";
 "scan.tip.3" = "Das ganze Teil sollte im Rahmen sein";
+"scan.tip.more" = "Etikett oder Mängel zeigen? Tippe vor dem Foto auf „Weitere Fotos“.";
 "scan.describe" = "Optional: Marke, Größe oder Mängel – tippen oder diktieren";
 "scan.extra.label" = "Jetzt das Etikett";
 "scan.extra.label.hint" = "Optional. Mit Etikett erkennen wir Marke, Größe und Material sicherer.";
@@ -257,6 +259,7 @@
 "stack.hint" = "Ein Teil pro Foto. Danach gleich das nächste, die Angaben prüfst du später in Ruhe.";
 "stack.empty.title" = "Noch nichts im Stapel";
 "stack.empty.body" = "Leg die Sachen nebeneinander, fotografiere eins nach dem anderen und tippe nach jedem Teil auf „Im Stapel ablegen und nächstes Teil“.";
+"stack.empty.body.new" = "Fotografiere ein Teil, Wiederwert schreibt daraus einen Entwurf für dein Inserat. Du prüfst die Angaben, wählst deinen Preis und übergibst das Inserat an Vinted, Kleinanzeigen oder eBay. Einstellen musst du es dort selbst.";
 "quiet.first.action" = "Erstes Teil fotografieren";
 "quiet.earn.title" = "Noch keine Verkäufe";
 "quiet.earn.body" = "Hier steht, was du eingenommen hast, sobald du ein Teil als verkauft einträgst.";
@@ -703,7 +706,7 @@
 /* WW-0007: eigene Seite nach der Übergabe (nur mit Schalter newSurface) */
 "afterShare.title" = "Übergeben, noch nicht online";
 "afterShare.title.online" = "Als online eingetragen";
-"afterShare.body" = "Dein Inserat liegt im Stapel. Online ist es erst, wenn du es bei %@ eingestellt hast und hier „Ja, ist online“ tippst.";
+"afterShare.body" = "Dein Inserat liegt im Stapel. Titel und Text sind kopiert: Füge sie bei %@ ein, falls sie dort noch fehlen. Online ist es erst, wenn du es dort eingestellt hast und hier „Ja, ist online“ tippst.";
 "afterShare.body.online" = "Du hast bestätigt, dass das Inserat online ist. Wie es weitergeht, steht im Stapel.";
 "afterShare.noNext" = "Im Moment wartet kein weiteres Teil auf dich.";
 "afterShare.next.hint" = "Gerade nicht möglich: Es wartet kein weiteres Teil.";
