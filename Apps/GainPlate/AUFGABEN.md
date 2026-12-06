@@ -153,7 +153,7 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D69 Foto-Ergebnis (MealResultView) auf der neuen Oberfläche über SurfaceStyle: Karten, Abstände, Knöpfe (nur Aussehen, Abläufe gleich)
 - [x] D70 Mahlzeit-Detail (MealDetailView) auf der neuen Oberfläche über SurfaceStyle (nur Aussehen)
 - [x] D71 Plan nach dem Fragebogen (PlanRevealView): Karten auf der neuen Oberfläche über SurfaceOrCard (nur Aussehen)
-- [ ] D72 Fortschritt: Energie-Karte (D68) im Fotolauf prüfen und Wochen-Umschalter-Abstand angleichen | Z2
+- [x] D72 Fortschritt: Energie-Karte (D68) im Fotolauf prüfen und Wochen-Umschalter-Abstand angleichen | Z2
   - Stand 5.12. (Z2, Zweig claude/zugang2-gainplate-D72): Umschalter der Tageskalorien steht jetzt wie der Zeitraum-Umschalter der Gewichtskarte direkt über dem Diagramm (Erklärsatz unter den Titel). Am Code: mit den Beispieldaten (`-seedDemo`) erscheint die Energie-Karte nie (Essen nur an 6 Tagen, die Rechnung braucht mindestens 11), daher fehlte sie in n14/n28. Neu: Bild `privat-n32-fortschritt-energie` mit `-shotEnergy YES` (Beispieltage nur im Speicher, nie gespeichert) und `-scrollTo energy`; Test `testEnergySampleIntake`. Offen: Fotolauf mit n32 ansehen (Zugang 1, Leser-Schlüssel), dann abhaken.
 - [x] D73 (5.12.: Health und Hilfe angeglichen; Meine Angaben hatte es schon; Mengen-Blatt bleibt Blatt) Formular-Seiten der alten Oberfläche (Health-Einstellungen, Hilfe, Mengen-Blatt, Meine Angaben) mit surfaceFormBackground angleichen (nur Aussehen)
 - [x] D74 Training-Ergebnis (Leitbild Nr. 53): nach „Speichern“ kurze Bestätigung mit Ring-Symbol und kcal-Richtwert, kcal dort änderbar (eigene Gestaltung, Schutzregeln)
@@ -238,7 +238,7 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D152 Tests: ReminderTimes.nextMeal um Mitternacht und nach dem Abendessen (nächster Tag) | Z1 begonnen, erledigt 5.12. (NewSurfaceLogicTests)
 - [x] D153 FASSUNGEN.md: Änderungen D103–D146 der nahen Fassung kurz nachtragen (was, Schalter, alte Fassung bleibt) | Z1 begonnen, erledigt 5.12.
 - [x] D154 Englische ns.*-Texte von heute (D104–D146) gegenlesen: natürlich, kurz, gleiche Bedeutung | Z1 begonnen, erledigt 5.12. (gegengelesen; Knopfnamen in Hilfe-Texten wie auf den Knöpfen)
-- [ ] D155 Stufe-2-Vorschlagsliste (nur Liste, kein Bau): Rückgängig-Leiste, Kontrast-Grau, Schnellwahl-Knöpfe als Vorschläge mit Begründung | Z2
+- [x] D155 Stufe-2-Vorschlagsliste (nur Liste, kein Bau): Rückgängig-Leiste, Kontrast-Grau, Schnellwahl-Knöpfe als Vorschläge mit Begründung | Z2
 - [x] D156 Neue Oberfläche bei größter Schrift: feste Breiten/Höhen in New*-Ansichten suchen und mit ScaledMetric oder Obergrenze lösen (wie D113) | Z1 begonnen, erledigt 5.12. (Eingabefelder Strichcode-Menge und Training-kcal mit ScaledMetric; übrige feste Größen sind Symbole/Ringe)
 - [x] D157 Heute: Makro-Kacheln mit einem Vorlesetext je Kachel („Eiweiß, 98 von 119 Gramm“) prüfen und ergänzen | Z1 begonnen, erledigt 5.12.
 - [x] D114 Fotolauf nach D113 (42ef4b22, n01–n31): größte Schrift Kalorienkarte jetzt ganz lesbar; Funde D158–D161
@@ -266,3 +266,6 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D178 Hilfe-Text „Schutz“ (protection.body) nennt „Vorplanen und Notizen“, die es auf der neuen Oberfläche nicht gibt: eigene Fassung | Z1 begonnen, erledigt 5.12.
 - [ ] D179 Hilfe P8-Artikel (HelpArticlesP8.swift) auf „Tagebuch“/„Plan“-Wege durchsehen und für die neue Oberfläche eigene wo-Zeilen anlegen (wie D165) | Z2
 - [ ] D180 Hilfe „Abkürzungen“ (shortcuts.body) und „Grundlagen ansehen“ auf der neuen Oberfläche gegen die echten Schnellaktionen prüfen (Namen der drei Wege) | Z2
+- [ ] D181 Fotolauf nach Übernahme GP-0003/GP-0004/D72 (Kopf nach 00dde5b3): Kontrast-Grau, größte Schrift Fortschritt und Schnellblätter, Wochen-Umschalter auswerten | Z2
+- [ ] D182 Grundlebensmittel-Liste (GP-0008, grundlebensmittel.json) in der Suche der neuen Oberfläche nutzen, falls noch nicht eingebunden; Test mit 10 Alltagsbegriffen | Z2
+- [ ] D183 Suche-Prüfsatz (docs/suche-pruefsatz.json, 250 Begriffe) als Test gegen die Suche laufen lassen; Trefferquote in AUFGABEN.md festhalten | Z2
