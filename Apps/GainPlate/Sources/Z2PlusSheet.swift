@@ -2,8 +2,8 @@ import Foundation
 import SwiftUI
 
 /// GP-0101 (D271, Stufe 2): Plus-Blatt („Eintragen“) mit eigener Kachelform. Foto, Strichcode, Suchen und Gespeichert
-/// stehen als Kacheln (zwei nebeneinander, bei Bedienungshilfen-Größen untereinander), Training und Gewicht bleiben als
-/// Zeilen darunter, und eine Zeile „Zuletzt“ zeigt die zuletzt eingetragenen Namen, nur wenn es welche gibt (dieselben
+/// stehen als Kacheln (zwei nebeneinander, bei Bedienungshilfen-Größen untereinander), seit GP-0131 auch Training und
+/// Gewicht (Zeilen gibt es nur noch für künftige Wege ohne Kachel), und eine Zeile „Zuletzt“ zeigt die zuletzt eingetragenen Namen, nur wenn es welche gibt (dieselben
 /// Daten wie „Zuletzt“ in der Suche, `NewSearchLogic.recentIndices`). Es gibt keine neuen Wege und keine neue
 /// Eintragslogik: jede Kachel meldet dieselbe Wahl wie in Stufe 1 (`NewEntryChoice`). Reine Funktionen, ohne Bildschirm prüfbar.
 enum Z2PlusSheet {
@@ -19,8 +19,9 @@ enum Z2PlusSheet {
         NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults)
     }
 
-    /// Die vier Kachel-Wege in fester Reihenfolge.
-    static let tileOrder: [NewEntryChoice] = [.photo, .barcode, .search, .saved]
+    /// Die Kachel-Wege in fester Reihenfolge. GP-0131 (Inventar Nr. 49): auch Training und Gewicht als Kacheln wie im
+    /// Vorbild (vorher Zeilen); was der Schutz nicht anbietet, fehlt weiter (`NewEntryChoice.visible`).
+    static let tileOrder: [NewEntryChoice] = [.photo, .barcode, .search, .saved, .training, .weight]
 
     /// Kacheln aus den sichtbaren Wegen (Reihenfolge der Kacheln, nur sichtbare).
     static func tiles(from choices: [NewEntryChoice]) -> [NewEntryChoice] {

@@ -15,6 +15,8 @@ struct PlanRevealView: View {
     /// D60 (Leitbild Nr. 28): Prozentzahl, die mit dem Ring mitläuft; verlängert die Wartezeit nicht.
     @State private var percent: Int = 0
     @State private var showsTargetEditor = false
+    /// GP-0133 (Nr. 30): Wert, der gerade direkt auf dem Plan geändert wird (nur Stufe 2).
+    @State private var editingField: NutritionGoalField?
 
     var body: some View {
         Group {
@@ -98,7 +100,10 @@ struct PlanRevealView: View {
         ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Text(T("plan.title")).font(theme.font(.largeTitle, weight: .bold)).padding(.top, 24)
+                // GP-0133 (Nr. 3): in Stufe 2 mit dem Vornamen, wenn einer gespeichert ist.
+                Text(Z2StartName.planTitle(name: ProfileName.current(), on: Z2Start.isOn()))
+                    .font(theme.font(.largeTitle, weight: .bold)).padding(.top, 24)
+                    .fixedSize(horizontal: false, vertical: true)
                 // Halten: kein Zieldatum, das Ziel ist das jetzige Gewicht.
                 Text(plan.isMaintaining ? T("all1.plan.subtitle.hold", plan.targetWeight.oneDecimal)
                      : T(plan.isLosing ? "all1.plan.subtitle.lose" : "plan.subtitle", plan.targetWeight.oneDecimal, plan.goalDate.formatted(.dateTime.month(.wide).year())))
@@ -120,9 +125,14 @@ struct PlanRevealView: View {
                     }
                 }
 
+                let editable: Bool = Z2PlanEdit.isEditable(plan: plan, on: Z2Start.isOn())
                 SurfaceOrCard(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(T("plan.daily")).font(.system(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                        // GP-0133 (Nr. 30): in Stufe 2 Werte direkt antippen zum Ändern (Rechnung wie Profil › Tagesziele).
+                        if editable {
+                            Z2PlanTargetsGrid(plan: plan) { field in editingField = field }
+                        } else {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             CountUp(plan.kcalTarget, font: .system(size: 56, weight: .bold))
                                 .foregroundStyle(.primary)
@@ -132,6 +142,7 @@ struct PlanRevealView: View {
                             GPMacroTile(nutrient: .protein, value: "\(plan.proteinTarget.whole) g")
                             GPMacroTile(nutrient: .carbs, value: "\(plan.carbsTarget.whole) g")
                             GPMacroTile(nutrient: .fat, value: "\(plan.fatTarget.whole) g")
+                        }
                         }
                         SourceNote(.calculated, source: T(NewSurface.isOn ? NewSurfaceWording.planSourceKey(plan: plan) : "plan.source"))
                             .padding(.top, 4)
@@ -146,7 +157,7 @@ struct PlanRevealView: View {
                         }
                         // Neue Oberfläche: sagen, wo man die Zahlen später ändert (Branchenstandard „Plan anpassbar“).
                         // Nicht im Schutzfall, dort sind Ziele bewusst gesperrt.
-                        if NewSurface.isOn && !Protection.showsSafetyNote(plan: plan) {
+                        if NewSurface.isOn && !Protection.showsSafetyNote(plan: plan) && !editable {
                             // D42 (Leitbild Nr. 30): Werte gleich hier anpassen, auf der vorhandenen Tagesziel-Seite.
                             Button { showsTargetEditor = true } label: {
                                 Label(T("ns.plan.adjustNow"), systemImage: "slider.horizontal.3")
@@ -158,6 +169,13 @@ struct PlanRevealView: View {
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
+                    }
+                }
+
+                // GP-0133 (Nr. 30): Mikronährstoffe zum Aufklappen, nicht im Schutzfall und nicht zahlenarm.
+                if Z2PlanMicros.shows(plan: plan, on: Z2Start.isOn()) {
+                    SurfaceOrCard(padding: GPSpace.outer) {
+                        Z2PlanMicrosCard(plan: plan)
                     }
                 }
 
@@ -225,6 +243,15 @@ struct PlanRevealView: View {
         }
         // D71: Seitenhintergrund der neuen Oberfläche; sonst wie bisher.
         .background(NewSurface.isOn ? SurfaceStyle.current.background.color : Color.clear)
+        // GP-0133: eigenes Blatt an der Plan-Ansicht (zwei Blätter am selben Knoten stören sich).
+        .sheet(item: $editingField) { field in
+            if let plan = planStore.plan {
+                NewGoalValueSheet(field: field, current: NutritionGoalEdit.values(plan).value(field)) { newValue in
+                    guard let current = planStore.plan else { return }
+                    planStore.plan = Z2PlanEdit.applying(field, newValue, to: current)
+                }
+            }
+        }
         .onAppear {
             // Nur Bildschirmfotos: `-scrollTo safety` zeigt die Hilfe-Karte.
             if let target = ScreenshotSupport.scrollTarget {

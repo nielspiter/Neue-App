@@ -69,6 +69,14 @@
 "plan.building.2" = "Training einbeziehen";
 "plan.building.3" = "Gesunden Weg zum Ziel planen";
 "plan.title" = "Dein Plan ist fertig";
+"z2s.plan.title.name" = "%@, dein Plan ist fertig";
+"z2s.plan.tapToEdit" = "Tippe auf einen Wert, um ihn zu ändern. Die übrigen passen sich an.";
+"z2s.plan.edit.hint" = "Öffnet ein Feld zum Ändern.";
+"z2s.plan.micros.show" = "Mikronährstoffe anzeigen";
+"z2s.plan.micros.hide" = "Mikronährstoffe ausblenden";
+"z2s.plan.micros.open" = "aufgeklappt";
+"z2s.plan.micros.closed" = "zugeklappt";
+"z2s.plan.micros.source" = "Richtwerte für Erwachsene nach den Referenzwerten der DGE (D-A-CH). Jeder Richtwert lässt sich später ändern oder abschalten.";
 "plan.subtitle" = "Wenn dein Gewicht so steigt wie geplant, wärst du etwa im %2$@ bei %1$@ kg. Das ist eine Rechnung, keine Zusage: Körper halten sich nicht an Pläne.";
 "s2.plan.sentence.build" = "Dein Tagesziel: %1$@ kcal und %2$@ g Eiweiß. Ziel: langsam zunehmen.";
 "s2.plan.sentence.hold" = "Dein Tagesziel: %1$@ kcal und %2$@ g Eiweiß. Ziel: dein Gewicht halten.";
@@ -1301,6 +1309,15 @@
 "log.lib.favorites.empty" = "Noch keine Favoriten.";
 "nutr.title" = "Nährwerte für %@";
 "nutr.micro" = "Vitamine und Mineralstoffe";
+"gp131.more.title" = "Weitere Nährwerte";
+"gp131.more.a11y" = "Zeigt alle Nährwerte für die gewählte Menge.";
+"gp131.portion.title" = "Anzahl Portionen";
+"gp131.portion.serving" = "1 Portion = %@ %@";
+"gp131.portion.mode.fraction" = "Bruch";
+"gp131.portion.mode.decimal" = "Dezimal";
+"gp131.portion.whole" = "Ganze Portionen: %d";
+"gp131.portion.field" = "Portionen";
+"gp131.portion.fraction.a11y" = "%@ Portionen";
 "nutr.source" = "Alle Werte, die Open Food Facts für dieses Produkt hat (ODbL), auf die Menge umgerechnet. Was dort fehlt, zeigen wir nicht und schätzen es nicht.";
 "nutr.sourceNone" = "Open Food Facts hat für dieses Produkt nur diese Werte (ODbL). Weitere Nährwerte schätzen wir nicht.";
 "nutr.sourceLabel" = "Vom Etikett gelesen, auf dem iPhone. Bitte kurz mit der Packung vergleichen.";
@@ -1776,6 +1793,18 @@
 "s2.pace.reach" = "Bei diesem Tempo erreichst du %@ kg etwa am";
 "s2.pace.reach.note" = "Grobe Rechnung mit gleichbleibendem Tempo, keine Zusage. Gewicht schwankt, der Tag kann sich verschieben.";
 "s2.pace.reached" = "Dein Zielgewicht ist schon erreicht.";
+"z2s.pace.title" = "Wie schnell möchtest du zunehmen?";
+"z2s.pace.title.lose" = "Wie schnell möchtest du abnehmen?";
+"z2s.pace.sub" = "Schiebe den Regler. Du kannst das Tempo später jederzeit ändern.";
+"z2s.pace.slower" = "Ruhiger";
+"z2s.pace.faster" = "Zügiger";
+"z2s.pace.reach" = "Bei diesem Tempo bist du am Ziel in etwa";
+"z2s.pace.weeks" = "%d Wochen";
+"z2s.pace.week1" = "1 Woche";
+"z2s.pace.date" = "Das wäre um den %@.";
+"z2s.pace.kcal" = "Tagesziel dazu: %@";
+"z2s.continue" = "Weiter";
+"z2s.skip" = "Überspringen";
 "gx.goal.kcal" = "Tagesziel";
 "gx.goal.kcal.value" = "%1$@ → %2$@ kcal";
 "gx.goal.kcal.d" = "Faustwert: 0,1 kg mehr je Woche sind etwa 110 kcal mehr am Tag. Eiweiß und Fett bleiben, der Unterschied geht in die Kohlenhydrate. Der Wochen-Abgleich prüft später, ob es passt.";
@@ -2897,6 +2926,8 @@
 "gp64.demo.a11y" = "Beispiel: Teller-Foto, daraus wird eine Zahl. Die %d kcal sind nur ein Beispiel, keine Zahl für dich.";
 "gp64.demo.caption" = "Nur ein Beispiel: Aus deinem Foto entsteht eine Zahl, die du prüfen und ändern kannst.";
 "gp64.demo.unit" = "kcal";
+"z2s.demo.analyzing" = "Wird ausgewertet …";
+"z2s.demo.meal" = "Beispiel-Teller";
 "own4.backup.restore.d" = "Wozu: eine Sicherung prüfen, ansehen und auf diesem iPhone wiederherstellen.";
 "own4.restore.purpose.first" = "Wähle deine Sicherungsdatei, z. B. aus „Dateien“ oder per AirDrop. Danach siehst du, was darin ist, bevor etwas übernommen wird.";
 "own4.restore.purpose.running" = "Wähle eine Sicherungsdatei. Du siehst zuerst, was darin ist. Erst „Ersetzen“ ändert etwas auf diesem iPhone.";
@@ -3067,7 +3098,11 @@
 "dec5.name.greeting" = "Hallo, %@";
 "dec5.name.placeholder" = "Dein Vorname (freiwillig)";
 "dec5.name.remove" = "Name entfernen";
-"dec5.name.footer" = "Nur für die Anrede auf „Heute“. Der Name liegt nur auf diesem iPhone, wird nie zur Auswertung gesendet und steht nicht im Export. Nur deine eigene Sicherung nimmt ihn mit.";
+"dec5.name.footer" = "Nur für die Anrede auf „Heute“. GainPlate speichert den Namen auf diesem iPhone, sendet ihn nie zur Auswertung und schreibt ihn nicht in den Export. Enthalten ist er in deiner eigenen Sicherungsdatei und, wenn sie an ist, in der iCloud- oder Computer-Sicherung deines iPhones.";
+"z2s.name.title" = "Wie dürfen wir dich nennen?";
+"z2s.name.sub" = "Dein Vorname steht dann über deinem Plan. Das ist freiwillig.";
+"z2s.name.placeholder" = "Vorname";
+"z2s.name.privacy" = "GainPlate speichert deinen Vornamen auf diesem iPhone und sendet ihn nie zur Auswertung. Er steht nicht im Export. Enthalten ist er in deiner eigenen Sicherungsdatei und, wenn sie an ist, in der iCloud- oder Computer-Sicherung deines iPhones.";
 "dec5.area.logging" = "Eintragen";
 "dec5.page.profileName" = "Dein Name";
 "dec5.page.profileName.d" = "Wie GainPlate dich auf „Heute“ anspricht. Freiwillig.";
@@ -3315,6 +3350,13 @@
 "astra2.share.header" = "Davon gegessen · vom servierten Teller";
 "astra2.amount.other" = "Andere Menge";
 "astra2.amount.other.d" = "Gramm eingeben oder den jetzigen Eintrag umrechnen (½ × bis 2 ×).";
+"gp131.entry.amount" = "Menge";
+"gp131.entry.unit.portion" = "Portion";
+"gp131.entry.unit.grams" = "g";
+"gp131.entry.unit.ounces" = "oz";
+"gp131.entry.field" = "Anzahl";
+"gp131.entry.portionNote" = "1 Portion ist die Menge beim Öffnen dieses Eintrags.";
+"gp131.entry.apply" = "Menge übernehmen";
 "astra2.phase.plan" = "Dein Plan";
 "astra2.plan.protected.lowBMI" = "Dein Gewicht liegt gerade deutlich unter dem Normalbereich. Darum bewertet GainPlate hier weder Gewicht noch Tempo und schlägt kein neues Ziel vor. Bitte besprich dein Ziel mit einer Ärztin oder einem Arzt.";
 "astra2.plan.protected.ed" = "Wegen deiner Angaben beim Start bewertet GainPlate hier weder Gewicht noch Tempo und schlägt kein neues Ziel vor. Änderungen am Ziel sprich bitte vorher mit deinem Behandlungsteam ab.";
@@ -4415,6 +4457,22 @@
 "s2.training.result" = "Etwa %d kcal, dein Tagesziel bleibt gleich.";
 "s2.training.resultNoNumber" = "Dein Tagesziel bleibt gleich.";
 "s2.training.otherKinds" = "Weitere";
+"gp131.training.mode" = "Wie möchtest du eintragen?";
+"gp131.training.mode.timed" = "Dauer und Stärke";
+"gp131.training.mode.timed.d" = "Die App rechnet einen Richtwert aus.";
+"gp131.training.mode.manual" = "Kalorien selbst eintragen";
+"gp131.training.mode.manual.d" = "Du kennst die Zahl, zum Beispiel von deiner Uhr.";
+"gp131.training.intensity.light" = "Locker: Du kannst dich dabei gut unterhalten.";
+"gp131.training.intensity.moderate" = "Zügig: Du atmest schneller und kommst ins Schwitzen.";
+"gp131.training.intensity.vigorous" = "Hart: Sprechen fällt dir schwer.";
+"gp131.training.intensity.a11y" = "Nach links leichter, nach rechts kräftiger.";
+"gp131.training.manual.field" = "Verbrannte Kalorien";
+"gp131.training.manual.missing" = "Trag eine Zahl ein, dann kannst du sichern.";
+"gp131.training.minutes.field" = "Minuten eintippen";
+"gp131.training.result" = "Eingetragen: %d kcal";
+"gp131.training.edit" = "Kalorien ändern";
+"gp131.training.edit.a11y" = "Tippen, um die Zahl zu ändern.";
+"gp131.training.edit.save" = "Zahl übernehmen";
 "np14.weight.title" = "Gewicht eintragen";
 "np14.weight.less" = "Weniger";
 "np14.weight.more" = "Mehr";
@@ -4493,6 +4551,14 @@
 "ns.search.recent" = "Zuletzt";
 "ns.search.describe" = "Mit Worten beschreiben";
 "ns.search.describe.d" = "Die Werte werden aus deinem Text geschätzt.";
+"gp131.suggest.title" = "Vorschläge";
+"gp131.suggest.detail" = "%@ · %d kcal";
+"gp131.suggest.a11y" = "Öffnet die Menge, eingetragen wird erst dort.";
+"gp124.hit.open.a11y" = "Öffnet das Lebensmittel mit Menge und Nährwerten.";
+"gp124.hit.add.a11y" = "%@ hinzufügen";
+"gp124.hit.add.hint" = "Trägt die übliche Portion ein: %@. Rückgängig steht unten.";
+"gp131.keyboard.manual" = "Selbst anlegen";
+"gp131.keyboard.voice" = "Einsprechen";
 "ns.search.emptyIdle" = "Hier erscheinen Gespeichertes und Zuletzt-Gegessenes. Such oben etwas.";
 "ns.search.tooShort" = "Gib mindestens zwei Buchstaben ein.";
 "ns.search.loading" = "Suche läuft …";
@@ -4517,6 +4583,11 @@
 /* Neue Oberfläche: Veränderung im Zeitraum */
 "ns.range.change" = "%@ in diesem Zeitraum";
 /* GP-0037 (Stufe 2): Gewichtskurve als Wochenwert mit Band, Satz zur Richtung ohne Wertung und ohne Versprechen */
+"gp123.range.week" = "Woche";
+"gp123.range.month" = "Monat";
+"gp123.range.year" = "Jahr";
+"gp123.range.all" = "Alles";
+"gp123.legend" = "Punkte: einzelne Wiegungen. Linie: geglätteter Trend.";
 "s2.weightCurve.legend" = "Linie: Durchschnitt der letzten 7 Tage. Helles Band: wie stark einzelne Tage schwanken.";
 "s2.weightCurve.dir.up" = "Dein Wochenwert geht zuletzt eher nach oben.";
 "s2.weightCurve.dir.down" = "Dein Wochenwert geht zuletzt eher nach unten.";
@@ -4646,6 +4717,11 @@
 "ns.language.d" = "Öffnet die iPhone-Einstellungen. Dort stellst du die Sprache für GainPlate um.";
 "gp99.language.spoken" = "Sprache, %@";
 "gp99.language.hint" = "Öffnet die Einstellungen von iOS für GainPlate, dort stellst du die Sprache um.";
+"gp120.lang.title" = "Sprache der App";
+"gp120.lang.sub" = "GainPlate gibt es auf Deutsch und Englisch. Die Sprache stellst du in den iPhone-Einstellungen für GainPlate um, auch später jederzeit.";
+"gp120.lang.keep" = "Weiter auf %@";
+"gp120.lang.change" = "Sprache ändern";
+"gp120.lang.change.sub" = "Öffnet die iPhone-Einstellungen für GainPlate.";
 "gp111.units.hint" = "Gilt für alle Zahlen in der App. Gespeichert wird weiter metrisch, beim Wechsel gehen keine Werte verloren.";
 "gp111.units.export" = "Die Export-Datei bleibt immer in kg, cm und kcal, damit sie sich überall gleich öffnen lässt.";
 "gp111.unit.kg" = "Kilogramm";
@@ -4678,6 +4754,14 @@
 "nq114.motivation.b2" = "Werte aus Foto und Text sind Schätzungen. Du kannst jeden Wert ändern.";
 "nq114.motivation.b3" = "Deinen Plan kannst du jederzeit anpassen.";
 "nq114.motivation.b4" = "Ein Tag ohne Eintrag ist kein Problem. Du machst einfach weiter, wenn es passt.";
+"gp120.source.title" = "Wie bist du auf GainPlate gekommen?";
+"gp120.source.sub" = "Freiwillig. Deine Antwort ändert deinen Plan nicht und wird von GainPlate nie gesendet, auch nicht an uns. Sie liegt in GainPlate auf diesem iPhone und ist in deiner eigenen Sicherung und in der iCloud- oder Computer-Sicherung des iPhones enthalten.";
+"gp120.source.appStore" = "Im App Store";
+"gp120.source.friends" = "Über Freunde oder Familie";
+"gp120.source.social" = "Über soziale Netzwerke";
+"gp120.source.video" = "Über ein Video oder einen Podcast";
+"gp120.source.web" = "Über eine Suche im Internet";
+"gp120.source.other" = "Anders";
 "nq114.apps.title" = "Hast du schon andere Kalorien-Apps benutzt?";
 "nq114.apps.sub" = "Deine Antwort bleibt auf deinem iPhone und ändert deinen Plan nicht.";
 "nq114.apps.yes" = "Ja";
@@ -4693,6 +4777,11 @@
 "ns.diet.none" = "Keine Angabe";
 "rem.preview" = "Mittagszeit. Magst du kurz eintragen, was du gegessen hast?";
 "rem.preview.a11y" = "Beispiel einer Erinnerung:";
+"z2s.rem.title" = "Erinnerungen, wenn du magst";
+"z2s.rem.sub" = "GainPlate kann dich mittags und abends ans Eintragen erinnern. So sieht das aus:";
+"z2s.rem.note" = "Das ist nur ein Beispiel. Dein iPhone fragt erst nach der Erlaubnis, wenn du auf „Erinnern“ tippst. Ändern kannst du das jederzeit im Profil unter Erinnerungen.";
+"z2s.rem.yes" = "Erinnern";
+"z2s.rem.later" = "Später";
 "ns.changes.title" = "Gewichtsveränderungen";
 "ns.changes.days" = "%d Tage";
 "ns.changes.all" = "Gesamt";
@@ -4816,7 +4905,7 @@
 "ns.today.exerciseRemoved" = "Training gelöscht";
 "ns.weight.removed" = "Wiegung gelöscht";
 "ns.own.foodRemoved" = "Lebensmittel gelöscht";
-"ns.own.dishRemoved" = "Gericht gelöscht";
+"ns.own.dishRemoved" = "Mahlzeit gelöscht";
 "ns.help.missedDays.extra" = "Die Wochenleiste oben auf „Heute“ zeigt es auf einen Blick: Ein Punkt unter dem Tag heißt, es gibt Einträge; wo Zahlen gezeigt werden, zeigt der Ring um die Zahl, wie weit das Kalorienziel an dem Tag erreicht ist. Tippe einen Tag an, um ihn anzusehen.";
 
 // D160: Hilfe-Karte der neuen Oberfläche
@@ -4842,7 +4931,7 @@
 // D167: Hilfe-Artikel der neuen Oberfläche
 "ns.help3.diary.title" = "Einträge ändern, merken, wiederholen";
 "ns.help3.diary.body" = "Tippe auf „Heute“ einen Eintrag an, um Menge und Werte zu sehen und zu ändern. Nach rechts wischen: „Merken“ oder „Noch einmal eintragen“. Nach links wischen: löschen; ein paar Sekunden lang kannst du das mit „Rückgängig“ zurückholen. Langes Drücken bietet dieselben Aktionen; oben in der Wochenleiste wählst du einen anderen Tag.";
-"ns.help3.logging.body" = "Über den Plus-Knopf auf „Heute“: Foto, Strichcode, Suchen und Gespeichert, dazu Training und Gewicht. Die Suche findet Lebensmittel aus der Datenbank, deine eigenen Lebensmittel und Gerichte. Zur Schätzung an den KI-Dienst geht nur, was du dafür fotografierst oder beschreibst.";
+"ns.help3.logging.body" = "Über den Plus-Knopf auf „Heute“: Foto, Strichcode, Suchen und Gespeichert, dazu Training und Gewicht. Die Suche findet Lebensmittel aus der Datenbank, deine eigenen Lebensmittel und Mahlzeiten. Zur Schätzung an den KI-Dienst geht nur, was du dafür fotografierst oder beschreibst.";
 
 // D171: „Wo“-Zeilen der neuen Oberfläche
 "ns.help3.data.where" = "Profil › Export und Sicherung; „Alle Daten löschen“ ganz unten im Profil";
