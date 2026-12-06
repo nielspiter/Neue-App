@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Paket WW-0006 (Bauplan WW-5): Vorschau „wie für Käufer“, nur hinter `NewSurface.isOn`.
 /// Das Modell wird allein aus `HandoverPayload` gebaut, also aus genau den Daten, die beim Teilen übergeben werden.
