@@ -493,3 +493,27 @@ Stand: Apples "App Review Guidelines" und Apples Seite für Kinder-Apps, beide a
 5. **Deutscher App Store:** nur CodeCheck geprüft.
 6. **Reddit:** in dieser Arbeitsumgebung gesperrt, keine Stimmen. Trustpilot, YouTube: nicht geprüft.
 7. Haftungsfälle oder Klagen wegen falscher "sicher"-Aussagen: nichts gefunden.
+
+## Nachtrag 6.12.2026: Zutatenklar, Konkurrenz neu abgerufen (DA-0003)
+
+Alle Zahlen unten wurden am **6.12.2026** direkt von der jeweiligen App-Store-Seite abgerufen (Seite geöffnet, nicht nur Suchtreffer). Was die Seite nicht zeigt, steht als „nicht belegt“. Vergleichswerte in Klammern stammen aus der Tabelle oben (Stand 28.11.2026). Leitbild-Infos: `docs/branche/zugang2/Zutatenklar-leitbild-inventar.md` (dort gelten Zahlen aus Suchzusammenfassungen weiter als schwächer belegt).
+
+| App | Bewertung (Abruf 6.12.2026) | Preise (Abruf 6.12.2026) | Neue Funktion / letzte Version | Quelle |
+|---|---|---|---|---|
+| CodeCheck | 4,6 Sterne, 28.164 Bewertungen, deutscher Store (vorher 28.086) | Gratis mit Werbung, 5 Scans pro Woche; Plus 1,99 €/Monat oder 11,99 €/Jahr (vorher: mehrere Preise bis 19,99 €/Jahr gelistet, jetzt nur diese zwei gesehen) | Version 8.0.5 vom „28. Nov.“ (Jahr auf der Seite nicht angegeben). Beschreibung nennt Profil zum Ausschließen von Inhaltsstoffen, nachhaltigere Alternativen, Online-Preise. Halal/koscher weiter nicht genannt. Inhalt der Versionshinweise: nicht belegt | https://apps.apple.com/de/app/codecheck/id359351047 |
+| Scan Halal | 3,8 Sterne, 2,4 Tsd. Bewertungen, US-Store (unverändert) | Pro Monat 9,99 $; werbefrei 9,99 $; Pro 23,99 $ (unverändert) | Letzte Version 5.1.6 vom 6.4.2025 („Performance updates“); 5.1.5 vom 24.12.2024 mit E-Mail-Anmeldung. Seit 6.4.2025 kein Update sichtbar. Deutschland-Start: auf der abgerufenen Seite nicht belegt | https://apps.apple.com/us/app/scan-halal/id589534185 |
+| Mustakshif | 4,4 Sterne, 52 Bewertungen, US-Store (vorher 51) | Monat 0,99 / 2,99 $; 3 Monate 8,99 $; Jahr 12,99 / 29,99 $; lebenslang 59,99 / 129,99 $; Ramadan-Tarife (Monat 0,99, Jahr 12,99, lebenslang 59,99 $) | Version 6.1.5 vom „26. Okt.“ (Jahr nicht angegeben); Hinweise nur allgemein (Fehlerbehebungen, Oberfläche). Neue Funktion: nicht belegt | https://apps.apple.com/app/id6446630782 |
+| HalalCheck (HalalGuide) | 5,0 Sterne, weiterhin nur 1 Bewertung | Pro 2,99 / 7,19 / 12,49 $ (unverändert) | Version 1.0.7 vom 2.12.2025 (E-Mail-Anmeldung repariert); 1.0.6 vom 28.11.2025: Anmeldung mit Apple und Google; 1.0.2 vom 12.9.2025: Liste neu hinzugefügter Produkte und Ansicht „Boykott“-Produkte. Seit 2.12.2025 kein weiteres Update sichtbar | https://apps.apple.com/app/id6746481438 |
+| Halal Check: AI Scanner | 4,7 Sterne, 128 Bewertungen (vorher 4,6 / 125) | Woche 4,99 $, Jahr 24,99 $ (unverändert) | Version und Versionshinweise: nicht belegt (Seite zeigt sie nicht) | https://apps.apple.com/app/id6749597982 |
+
+### Was sich aus dem Nachtrag ergibt
+- Die Lage ist gegenüber dem 28.11.2026 im Kern gleich: Nur CodeCheck wächst sichtbar (Bewertungen und neue Version); die Halal-Apps ändern wenig. Zutatenlisten-Foto mit Halal/Koscher-Einstufung bleibt bei keinem der fünf als eigene Neuerung belegt.
+- **CodeCheck-Jahrespreis:** Die Tabelle oben nennt 8,99 bis 19,99 €/Jahr; am 6.12.2026 war nur 11,99 € zu sehen. Ob die anderen Preise entfallen sind oder die Seite nur weniger zeigt: nicht belegt.
+
+### Nicht belegt (nicht gefunden oder nicht abrufbar)
+- Jahr der CodeCheck-Version 8.0.5 („28. Nov.“) und der Mustakshif-Version 6.1.5 („26. Okt.“): auf der Seite nicht angegeben.
+- Inhalt der CodeCheck-Versionshinweise; neue Funktionen von Mustakshif und Halal Check: AI Scanner.
+- Google-Play-Zahlen (Downloads, Bewertungen) aller fünf; Bewertungen in anderen Ländern als oben genannt.
+- Ob Scan Halal Deutschland inzwischen unterstützt.
+- Zahlen zu Yuka (Gegenprobe im Leitbild-Inventar): heute nicht erneut abgerufen.
+- Eine Anbieter-unabhängige Marktgröße (Umsatz, Nutzerzahlen) für Halal-Zutaten-Apps in DE/EU: nicht gefunden.
