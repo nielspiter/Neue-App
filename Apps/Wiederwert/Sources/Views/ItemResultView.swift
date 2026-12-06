@@ -584,8 +584,9 @@ struct ItemResultView: View {
         case .photos:
             VStack(alignment: .leading, spacing: 8) {
                 if ResultHead.showsHeading(surfaceOn: NewSurface.isOn) {
+                    // WW-0060 (Leitfaden Frage 15): Rolle „betont“ (17 halbfett) statt 15 halbfett.
                     Text(T(ResultHead.headingKey))
-                        .font(theme.font(.subheadline, weight: .semibold))
+                        .textRole(.bodyStrong)
                         .foregroundStyle(SurfaceStyle.current.primaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)

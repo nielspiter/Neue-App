@@ -18,7 +18,7 @@ struct StackFilterBar: View {
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) { chips }
-                        .padding(.vertical, 2)
+                        .padding(.vertical, 4)
                 }
             }
         }
@@ -33,6 +33,11 @@ struct StackFilterBar: View {
         }
     }
 
+    /// Form der Filter: Tastenradius der nahen Fassung (`SurfaceStyle.buttonRadius`, 12 wie im Kern).
+    private var chipShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: SurfaceStyle.current.buttonRadius, style: .continuous)
+    }
+
     private func chip(_ filter: StackFilter, count: Int) -> some View {
         let selected = filter == selection
         return Button {
@@ -41,27 +46,29 @@ struct StackFilterBar: View {
             // Leitfaden Stufe C: Auswahl und Wertwechsel 0,18 Sekunden, ohne Nachfedern.
             WWMotion.change { onSelect(filter) }
         } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+            // WW-0060 (Leitfaden Fragen 15 und 16): Schrift nur in der Rolle „Zusatz“ (13 normal), Abstände aus der Leiste
+            // 4, 8, 12. Die Auswahl zeigen Fläche, Rand und „ausgewählt“ für VoiceOver, nicht die Schriftstärke.
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(filter.label)
-                    .font(theme.font(.footnote, weight: selected ? .semibold : .regular))
+                    .textRole(.note)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Text("\(count)")
-                    .font(theme.font(.footnote, weight: .semibold))
-                    .monospacedDigit()
+                    .textRole(.note)
                     .foregroundStyle(selected ? Color.primary : Color.quietText)
             }
-            .padding(.horizontal, 14)
+            .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .frame(minWidth: PremiumMetrics.tapTarget, minHeight: PremiumMetrics.tapTarget)
             .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : nil, alignment: .leading)
+            // WW-0060 (Leitfaden Frage 17): Tastenradius der nahen Fassung statt Kapsel (sonst ein vierter Radius).
             .background(
-                Capsule().fill(selected ? AnyShapeStyle(theme.accent.opacity(0.18)) : AnyShapeStyle(Color.primary.opacity(0.06)))
+                chipShape.fill(selected ? AnyShapeStyle(theme.accent.opacity(0.18)) : AnyShapeStyle(Color.primary.opacity(0.06)))
             )
             .overlay(
-                Capsule().strokeBorder(selected ? theme.accent : Color.clear, lineWidth: 1.5)
+                chipShape.strokeBorder(selected ? theme.accent : Color.clear, lineWidth: 1.5)
             )
-            .contentShape(Capsule())
+            .contentShape(chipShape)
         }
         .buttonStyle(.plain)
         .foregroundStyle(Color.primary)

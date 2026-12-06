@@ -20,8 +20,9 @@ enum ProfileSurface {
     /// Schrift der Zeilen: bisher Standard (`nil`), neu groß (`.body`, wächst mit der Schriftgröße des Geräts).
     static func titleFont(on: Bool) -> Font? { on ? .body : nil }
 
-    /// Schrift der Erklärzeile: bisher `.footnote`, neu `.subheadline` (besser lesbar).
-    static func noteFont(on: Bool) -> Font { on ? .subheadline : .footnote }
+    /// Schrift der Erklärzeile: in beiden Fassungen `.footnote` = Rolle „Zusatz“ (13 normal). WW-0060 (Leitfaden Frage 15):
+    /// vorher in der nahen Fassung `.subheadline` (15), keine der vier Textrollen; lesbar bleibt sie über die Farbe der nahen Fassung.
+    static func noteFont(on: Bool) -> Font { .footnote }
 
     /// Farbe der Erklärzeile: bisher `Color.quietText`, neu Nebentext der nahen Fassung.
     static func noteColor(on: Bool) -> Color { on ? SurfaceStyle.current.secondaryText.color : Color.quietText }

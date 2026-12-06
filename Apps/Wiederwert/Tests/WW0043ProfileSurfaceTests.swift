@@ -19,7 +19,8 @@ final class WW0043ProfileSurfaceTests: XCTestCase {
         XCTAssertEqual(ProfileSurface.rowHorizontalInset(on: true), style.spacing.m)
         XCTAssertEqual(ProfileSurface.titleFont(on: true), .body)
         XCTAssertEqual(ProfileSurface.noteSpacing(on: true), style.spacing.s)
-        XCTAssertEqual(ProfileSurface.noteFont(on: true), .subheadline)
+        // WW-0060 (Leitfaden Frage 15): Erklärzeile in der Rolle „Zusatz“ (13), nicht 15.
+        XCTAssertEqual(ProfileSurface.noteFont(on: true), .footnote)
     }
 
     /// Der Schalter selbst: beide Zustände sind über `NewSurface.isOn(defaults:)` erreichbar.
