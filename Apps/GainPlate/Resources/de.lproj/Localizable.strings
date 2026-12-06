@@ -4269,7 +4269,7 @@
 "s2.plate.a11y" = "%1$@ von %2$@ kcal. %3$@";
 "s2.plate.empty" = "noch nichts eingetragen";
 "nt3.empty" = "Noch nichts eingetragen. Tippe auf den Foto-Knopf, dann steht hier deine erste Mahlzeit.";
-"s2.nt3.empty" = "Noch nichts eingetragen, und das ist in Ordnung. Wenn du magst, mach ein Foto oder tippe auf das Plus. Dann steht hier deine erste Mahlzeit.";
+"s2.nt3.empty" = "Noch nichts eingetragen, und das ist in Ordnung. Mach ein Foto oder tippe auf das Plus.";
 /* Paket P3 Ende */
 
 /* Paket P4/P5 (neue Oberfläche): Wochenleiste und Eintragen-Blatt */
@@ -4770,15 +4770,15 @@
 "s2.np45.choice.weight.d" = "Wiegung eintragen";
 "s2.ns.search.saved" = "Gemerkt";
 "s2.ns.search.tab.saved" = "Gemerkt";
-"s2.ns.search.emptyIdle" = "Hier erscheinen deine gemerkten und zuletzt gegessenen Lebensmittel. Such oben nach etwas, um zu beginnen.";
+"s2.ns.search.emptyIdle" = "Hier erscheinen gemerkte und zuletzt gegessene Lebensmittel. Such oben, um zu beginnen.";
 "s2.ns.search.offline" = "Gerade keine Verbindung. Eigenes und Gemerktes findest du trotzdem.";
 "s2.err.offline.title" = "Gerade kein Netz";
-"s2.err.offline.body" = "Das Foto kann ohne Verbindung nicht ausgewertet werden. Probier es gleich noch einmal, oder trag die Mahlzeit anders ein. Das geht auch ohne Netz.";
-"s2.err.offline.barcode.body" = "Ohne Verbindung lässt sich der Code nicht nachschlagen. Probier es gleich noch einmal, oder leg das Lebensmittel selbst an. Eigenes findest du auch ohne Netz.";
+"s2.err.offline.body" = "Ohne Netz geht keine Fotoauswertung. Probier es gleich noch einmal oder trag die Mahlzeit anders ein.";
+"s2.err.offline.barcode.body" = "Ohne Verbindung lässt sich der Code nicht nachschlagen. Eigenes findest du auch ohne Netz.";
 "s2.err.photoFailed.title" = "Die Auswertung hat nicht geklappt";
 "s2.err.photoFailed.body" = "Es wurde nichts gezählt. Versuch es noch einmal, oder trag die Mahlzeit anders ein.";
 "s2.err.barcodeUnknown.title" = "Diesen Strichcode kennen wir noch nicht";
-"s2.err.barcodeUnknown.body" = "Lies die Werte vom Etikett ab, oder leg das Lebensmittel selbst an. Beim nächsten Mal erkennt GainPlate den Code.";
+"s2.err.barcodeUnknown.body" = "Lies die Werte vom Etikett ab, oder leg das Lebensmittel selbst an.";
 "s2.err.retry" = "Noch einmal versuchen";
 "s2.err.other" = "Anders eintragen";
 "s2.err.readLabel" = "Etikett lesen";
@@ -4840,5 +4840,5 @@
 "s2.weekReview.weight" = "Gewicht (Trend)";
 "s2.weekReview.approxSpoken" = "etwa %@";
 "s2.weekReview.most" = "An den meisten Tagen war etwas eingetragen. So sind die Zahlen verlässlicher.";
-"s2.weekReview.empty" = "Für die letzte Woche ist noch nichts eingetragen. Das ist in Ordnung. Wenn du etwas einträgst, steht hier ein ruhiger Rückblick.";
+"s2.weekReview.empty" = "Für die letzte Woche ist noch nichts eingetragen. Das ist in Ordnung.";
 "s2.weekReview.few" = "An einigen Tagen fehlt noch etwas. Die Zahlen sind deshalb nur ein grober Hinweis.";
