@@ -189,7 +189,7 @@ struct SellPlanView: View {
                     let isSelected = quote.marketplace == item.marketplace
                     Button {
                         Haptics.tick()
-                        withAnimation(Self.valueChange) { item.marketplace = quote.marketplace }
+                        WWMotion.change { item.marketplace = quote.marketplace }
                     } label: {
                         // Auswahl ohne gefüllte Akzentfläche (Leitfaden Frage 14): Haken und Rand zeigen die Wahl,
                         // die vollflächige Farbe bleibt der Haupttaste vorbehalten.
@@ -476,7 +476,7 @@ struct SellPlanView: View {
         guard let price = parsedSoldPrice else { return }
         showSoldSheet = false
         Haptics.success()
-        withAnimation(Self.valueChange) {
+        WWMotion.change {
             item.soldPrice = price
             item.soldAt = .now
             item.stage = .sold
@@ -504,7 +504,7 @@ struct SellPlanView: View {
             }
             Button {
                 Haptics.success()
-                withAnimation(Self.valueChange) {
+                WWMotion.change {
                     item.shippedAt = .now
                     item.stage = .done
                 }
@@ -536,7 +536,7 @@ struct SellPlanView: View {
 
     private func stepBack() {
         guard let previous = SaleStage(rawValue: item.stage.rawValue - 1) else { return }
-        withAnimation(Self.valueChange) {
+        WWMotion.change {
             item.stage = previous
             if previous < .sold { item.soldPrice = 0; item.soldAt = nil }
             if previous < .listed { item.listedAt = nil }

@@ -251,7 +251,7 @@ struct StackView: View {
         Button {
             Haptics.tick()
             // Leitfaden Stufe C: Auswahl und Wertwechsel 0,18 Sekunden, ohne Nachfedern.
-            withAnimation(.easeInOut(duration: 0.18)) { seasonOnly.toggle() }
+            WWMotion.change { seasonOnly.toggle() }
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: hint.season.systemImage).font(.title3).foregroundStyle(theme.accent).frame(width: 28)
