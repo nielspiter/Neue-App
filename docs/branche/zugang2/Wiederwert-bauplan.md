@@ -126,3 +126,66 @@ Wiederwert übernimmt für die nahe Fassung nur den Inserat-Ablauf von Kleinanze
 Neun Pakete (WW-1 bis WW-9, je 30–120 Min, zusammen etwa 10–13 Stunden) hinter einem Schalter, ab Werk aus, Kern unverändert.
 Nie: Startseite mit Suche, Konto, Standort, Extras, Chat, Merkliste; später: mehr Fotos, Kategorie, KI-Preis, Wert-Scanner, Antwortvorschlag.
 Stapel, Fahrplan, Einnahmen, Angebot prüfen und Belegregel bleiben unverändert; Baubeginn erst nach Niels' Freigabe der GainPlate-Fassung.
+
+## 5 Fassung nahe (WW-9, Paket WW-0010, Stand 6.12.2026)
+
+Wiederwert: gesicherte Fassung wie bei GainPlate (`docs/gainplate-fassungen.md`).
+
+| Fassung | Commit (Zweig e4wcma) | Stand |
+|---|---|---|
+| Fassung nahe | `ba71046e` | 6.12.2026. Neue Oberfläche nach Bauplan WW-1 bis WW-8, dazu WW-0011 (Kategorie) und WW-0012 (Antwort-Bausteine). TestFlight: ab Werk ein (`NewSurface.testDefault`); App Store: aus (`NewSurface.released = false`). Nur intern. |
+
+**Prüflauf in der CI:** Wegwerf-Zweig `claude/zugang2-ww-0010-lauf` (genau `ba71046e` plus `scripts/aktive_apps.txt` mit
+Wiederwert statt GainPlate, wird nie zusammengeführt). Lauf: https://github.com/nielspiter/Neue-App/actions/runs/47625199733 (Job „App bauen (Wiederwert)“ 146008354323, 6.12. 08:14 UTC). Ergebnis: **rot, App kompiliert nicht, kein Test gelaufen** („Executed N tests“ fehlt im Protokoll).
+Einziger Fehler im Protokoll: `Apps/Wiederwert/Sources/Views/StackView.swift:491:24: error: cannot find 'newSurface' in scope`
+(WW-0012 fügte `if newSurface {` in `StackItemView` ein; die Eigenschaft `newSurface` gibt es nur in `StackView`, Zeile 50;
+naheliegend `NewSurface.isOn`). Das Test-Ziel wurde nicht übersetzt; Fehler in Testdateien sind damit noch unbekannt.
+Behebung macht der Wiederwert-Strang auf e4wcma, danach ein neuer Lauf. Übersetzungen und Proxy: grün.
+Folge für TestFlight: Build 117 (`024d78f8`) enthält WW-0011 und WW-0012 noch nicht; Punkte 4 und 9 der Liste unten
+erst mit dem nächsten Build ansehen. Die Zählung unten ist am Code gemacht, nicht am laufenden Gerät.
+
+**Stand je Paket** (geliefert = im Code auf e4wcma `ba71046e`):
+
+| Paket | Bauplan | Inhalt | Stand |
+|---|---|---|---|
+| WW-0002 | WW-1 | Schalter `newSurface`, Gestaltungswerte (Violett) | geliefert; Tests `NewSurfaceTests`, `SurfaceContrastTests` (nicht gelaufen) |
+| WW-0003 | WW-2 | Ergebnis als Inserat-Formular, Fotoleiste (1–3 Fotos), fester Knopf | geliefert; `ResultFormTests` (nicht gelaufen) |
+| WW-0004 | WW-3 | Marke, Größe, Zustand als Auswahlzeilen, „bitte wählen“ ohne Beleg | geliefert; `FactPickTests` (nicht gelaufen) |
+| WW-0005 | WW-4 | Preisart Festpreis / VB / zu verschenken (Text nur Kleinanzeigen) | geliefert; `PriceKindTests`, `ExportCasesTests` (nicht gelaufen) |
+| WW-0006 | WW-5 | Vorschau „So sieht dein Inserat aus“ aus `Selling.handoverPayload` | geliefert, Fehler beim ersten Tipp in `024d78f8` behoben; `ListingPreviewTests` (nicht gelaufen) |
+| WW-0007 | WW-6 | Erfolgsmoment „Übergeben, noch nicht online“ mit drei Knöpfen | geliefert; `AfterShareTests` (nicht gelaufen) |
+| WW-0008 | WW-7 | Stapel-Zeilen wie „meine Inserate“, langes Drücken | geliefert; `StackRowContentTests` (nicht gelaufen) |
+| WW-0009 | WW-8 | Diktat-Hinweis „tippen oder diktieren“, Texte DE + EN | geliefert (nur Texte) |
+| WW-0011 | K6 (vorgezogen) | Kategorie bei Kleinanzeigen und Vinted als Auswahlzeile | geliefert; `PlatformCategoryTests` (nicht gelaufen); Pfade nicht an den echten Seiten geprüft |
+| WW-0012 | K16 (vorgezogen) | Karte „Antworten“ mit 3–4 festen Bausteinen, ohne KI | geliefert; `BuyerRepliesTests` (nicht gelaufen) |
+| WW-0013 | K5 (später) | Konzept „Eintippen ohne Foto“ | nur Notiz, nichts gebaut (braucht Kern-/Vermittler-Wunsch) |
+| WW-0010 | WW-9 | Prüfen und vorzeigen | dieser Eintrag; privater Fotolauf w01–w07 macht der Wiederwert-Strang (`93464914`) |
+
+**Wie nah am Leitbild (Tabelle Abschnitt 2, 20 Bildschirme K1–K20), ehrlich gezählt am Code `ba71046e`:**
+
+- **vorhanden (10):** K3 Einstieg, K6 Kategorie (Kleinanzeigen, Vinted; eBay nicht), K7 Titel/Beschreibung, K8 Auswahlzeilen,
+  K9 Preisart (ohne KI-Preis, bewusst), K10 Versand, K13 Vorschau, K14 Erfolgsmoment, K15 Inserate-Liste, K18 Einstellungen.
+- **teilweise (4):** K4 Fotos (Leiste mit höchstens 3 statt 20), K5 Vorausfüllen und Diktat (Eintippen ohne Foto fehlt),
+  K16 Antworten (Bausteine zum Kopieren, kein Chat, keine KI), K19 Bezahlseite (eigenes Modell statt „ohne Werbung“).
+- **fehlt (6):** K1 Startseite mit Suche, K2 Konto, K11 Ort, K12 Extras, K17 Merkliste (alle fünf bewusst **nie**),
+  K20 Wert per Foto (**später**).
+
+Ergebnis: **10 von 20 = 50 %** voll vorhanden, **14 von 20 = 70 %** mindestens teilweise. Ohne die fünf Bildschirme, die
+Wiederwert nie haben soll: **10 von 15 = 67 %** voll, **14 von 15 = 93 %** mindestens teilweise. Einschränkung: Die
+Anordnung des Leitbilds ist nur aus Pressetext belegt (Offene Punkte Nr. 2), der Gerätetest W-12 steht weiter aus.
+
+**Das bitte ansehen** (TestFlight, höchstens 10 Punkte, für Niels):
+
+1. Ein Teil fotografieren: Kommt das Ergebnis als ein Formular von oben nach unten (Fotos, Titel, Text, Angaben, Preis,
+   Versand, Knopf ganz unten)? Findest du dich zurecht?
+2. Fotos oben: Siehst du alle Fotos (Teil, Etikett, Mängel)? Wird ein Foto groß, wenn du darauf tippst?
+3. Marke, Größe, Zustand: Steht „bitte wählen“, wo die App etwas nicht sicher erkennt? Kannst du den Wert leicht auswählen?
+4. Kategorie bei Kleinanzeigen und Vinted: Passt der Vorschlag zum Teil? Steht sie im Text, den du weitergibst?
+5. Preis: Festpreis, VB oder „zu verschenken“ wählen. Steht „VB“ richtig im Kleinanzeigen-Text?
+6. Vor dem Teilen: Erscheint schon beim ersten Tipp die Vorschau „So sieht dein Inserat aus“? Kommt in der Kleinanzeigen-,
+   Vinted- oder eBay-App genau das an? (wichtigster Punkt)
+7. Nach dem Teilen: Ist die Seite „Übergeben, noch nicht online“ klar? Wird das Teil erst „online“, wenn du „Ja, ist online“ tippst?
+8. Stapel: Zeigt jede Zeile Foto, Titel, Preis und Stand? Lange auf eine Zeile drücken: Bearbeiten, Als verkauft, Löschen.
+9. Karte „Antworten“ im Teil: Passen die fertigen Antworten (Noch da? Letzter Preis, Versand, Abholung)? Kopieren und in
+   eine Nachricht einfügen.
+10. Gesamteindruck: Fühlt es sich wie eine Inserat-App an? Gehen Einnahmen, Fahrplan und „Angebot prüfen“ noch wie vorher?
