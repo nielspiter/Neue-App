@@ -1,656 +1,447 @@
 # Soll-Konzept: Wiederwert
 
-**Gültiges Soll seit 30.11.2026** (Grundlage: Astra-Urteil `app-wiederwert-4-astra.md` und die Stellungnahme dazu mit der
-Anforderungsliste „Wiederwert, Einreich-Stand“, `stellungnahme-gainplate-wiederwert-1.md`). Alles unterhalb von „Archiv-Hinweis“
-ist Verlauf: frühere Runden, Punktzahlen und Ziele. Wo dort etwas anderes steht, gilt dieser Abschnitt.
+Stand: 5.12.2026 · Messlatte-Fassung: 3.2 · Code-Stand: `claude/project-thread-hebc7k` @ `6847b757` (nur gelesen, nichts
+gebaut) · Punktzahl: zuletzt geprüft 86,5 von 100 (Prüf-Strang, F3.2, 30.11.2026 00:25 UTC, gegen die alte Fassung; diese
+Fassung ist **nicht bewertet**) · Vermerk: **Vorsprung ungeprüft** (nicht von Menschen bestätigt)
 
-## Hauptversprechen
+Quellen: Leitbild und Bildschirm-Inventar `docs/branche/zugang2/Wiederwert-leitbild-inventar.md` (Auftrag A-2026-12-05-5)
+und Bauplan `docs/branche/zugang2/Wiederwert-bauplan.md` (Auftrag A-2026-12-05-10), beide auf Zweig
+`claude/zugang2-wiederwert-a5`; bisherige Fassung dieser Datei (656 Zeilen, `hebc7k` @ `6847b757`, Verlauf in Git);
+`Apps/Wiederwert/APP.md`; Funktionstabelle `docs/branche/funktionen/Wiederwert.md`; Marktrunde
+`docs/branche/wiederwert-marktrunde-2026-12.md`; `docs/MESSLATTE.md` Nr. 33 und 34.
 
-**Vom Foto zum geprüften Inseratsentwurf.** Der Nutzer kauft weniger Arbeit beim Inserieren, kein Preisurteil. Der Preis ist
-„grobe Orientierung plus echte Verkäufe“; den Preis legt der Nutzer selbst fest (Entscheidung des Inhabers vom 29.11.).
-Nutzerdaten bleiben auf dem iPhone; zur Auswertung gehen nur die Angaben aus dem Datenblatt in `APP.md`.
+**Was diese Fassung ist:** Sie ersetzt die alte Fassung ganz. Neu ist das **eine Leitbild** (die App Kleinanzeigen, für
+Kleidung dazu Vinted) und der **Bauplan „jetzt / später / nie“** (Pakete WW-1 bis WW-9). Was sich gegenüber der alten
+Fassung ändert, steht Punkt für Punkt in Abschnitt 15; wo die alte Fassung dem Leitbild widerspricht, steht es in
+Abschnitt 14. Frühere Runden, Punktzahlen und Preistabellen-Fassungen sind nur noch in Git und knapp in Abschnitt 10.
 
-Nicht mehr Ziel (ins Archiv, siehe unten): „Preisspanne trifft in 8 von 10 Fällen“ (gemessen: 6 von 20 an neuen Teilen),
-„Was bringt das Teil in Euro / bester Marktpreis“, „lohnt sich das Einstellen“ als Hauptaussage.
+**Kein Bau vor der Freigabe:** Keine Oberfläche und kein Code nach diesem Bauplan, bis der Inhaber die nahe
+GainPlate-Fassung freigegeben hat (etwa 8.12.2026). Die Pakete WW-1 bis WW-9 laufen danach hinter einem Schalter, ab Werk
+aus, nur für interne Tester. Die eigene Gestaltung (Stufe 2) erst nach dem Ja des Inhabers.
 
-## Einreich-Stand (Pflicht vor dem Einreichen)
+## 1. Anspruch (ein enger, prüfbarer Satz)
 
-| Nr. | Anforderung | Stand 30.11. |
+**Für Menschen in Deutschland, die gebrauchte Teile privat auf mehreren Plattformen verkaufen: vom Foto zum geprüften
+Inseratsentwurf für Vinted, Kleinanzeigen oder eBay, mindestens so bequem wie das Inserieren in Kleinanzeigen selbst, aber
+mit jeder Angabe belegt oder vom Verkäufer bestätigt und mit einem Stapel für viele Teile.**
+
+- Kauft der Nutzer: weniger Arbeit beim Inserieren, **kein Preisurteil**. Den Preis legt der Nutzer selbst fest
+  (Entscheidung des Inhabers 29.11.2026); die App gibt nur grobe Orientierung und den Weg zu echten verkauften Artikeln.
+- Woran man misst, dass wir besser sind: (a) 0 Sperrfehler am fertigen Inseratstext im verdeckten Lauf (keine erfundene
+  Angabe, kein verlorener Mangel); (b) die Übergabe kommt bei allen drei Plattformen an, ohne Reste vom vorigen Teil
+  (Gerätetest W-12); (c) Tipper bis zur Übergabe beim zweiten Teil (Abschnitt 11). Ein Vergleich der Tipper mit der
+  Kleinanzeigen-App ist **nicht gemessen** (deren Bildschirme waren nicht einsehbar, Inventar „Grenze“).
+- **Stärkste Alternative:** die Kleinanzeigen-App selbst. Sie macht seit 11/2025 kostenlos aus einem Foto Kategorie, Titel
+  und Beschreibung und hat am 17.11.2026 Preisermittlung per Foto angekündigt. Wer nur auf **einer** Plattform verkauft,
+  braucht Wiederwert für das Inserat bald nicht mehr (Marktrunde 12/2026). Ohne App: verkaufte Artikel bei Vinted oder eBay
+  selbst suchen (kostenlos) oder ein neuer Chat in einer allgemeinen KI-App.
+
+## 2. Bedarfsblatt: Wer zahlt wofür
+
+| Feld | Inhalt | Beleg |
 | --- | --- | --- |
-| 1 | Ergebnis zeigt zuerst Titel und erste Zeilen des Inserats mit „Ändern“, dann die offene Pflichtfrage, dann den Preis; ein fester Knopf, der die wirklich folgende Aktion nennt | in Arbeit (Ergebnis-Bildschirm) |
-| 2 | Eine Belegregel für jede Ausgabe (Titel, Stapelzeile, Suchbegriff, Kopieren, Teilen-Karte, Plattformtexte). Feste Testfälle: Schuhe mit belegter Ledersohle heißen nicht „Lederschuhe“; Pullover mit Knötchen behält den Mangel in Vorschau, Bestätigungszeile und Export | in Arbeit |
-| 3 | Preis mit einer bewussten Wahl, ohne zweiten Dialog; vor der Wahl kein Einzelpreis im Inserat, kein Nettoerlös, keine Summe. Vier getrennte Dinge: grobe Orientierung, eigener Vergleich, eigener Inseratspreis, erzielter Erlös. „Etwa jedes dritte Teil“ ersetzt durch „Nur grobe Orientierung. Vergleichsverkäufe können deutlich abweichen.“ | Grundlage gebaut (Preis-Herkunft `PriceOrigin`), Ansicht in Arbeit |
-| 4 | Übergabe je Plattform: „Titel kopieren“, „Text kopieren“, „Foto sichern“, „Plattform öffnen“; „Ist online“ nur nach Bestätigung; „Ohne Preis übergeben“, ohne dass das Teil in „zu prüfen“ hängen bleibt | in Arbeit |
-| 5 | Stapel als Arbeitsliste: „2 Teile brauchen dich“, je Zeile eine Aufgabe, „Bestätigte Inseratspreise“ statt „Wert im Stapel“, nach der Übergabe „Nächstes offenes Teil“ | in Arbeit |
-| 6 | „Dir bleiben“ nachrechenbar; fehlt das Porto, „vor Versandkosten“ | in Arbeit |
-| 7 | Angebot prüfen: ohne Vergleichspreis kein „Vorschlag“, höchstens „Verhandlungsbeispiel: rund 15 % weniger“ auf Wunsch; Verlauf in zwei festen Zeilen (Teil und verlangter Preis; „7 € über deinem Vergleich“ oder „Kein Vergleich hinterlegt“), Verhandlungsvorschlag nur im Detail | gebaut (`BargainView.swift`, Test `testBargainHistoryLineNamesOwnComparisonOrItsAbsence`), Belegbild `4-angebot-beispiel` neu |
-| 8 | Erster Start mit echtem Mustertext (Titel, ein Satz mit Zustand und Mangel, „Für Vinted vorbereitet“) und „Erstes Teil fotografieren“. Bezahlseite: drei Gratis-Teile (ohne Abo) und sieben Testtage (mit Abo) getrennt erklärt, echte Store-Preise aus dem geladenen Apple-Angebot, eine Preisquelle, Bedingungen bei größter Schrift nicht verdeckt | Mustertext und getrennte Sätze gebaut (Rezept und Texte); „Weiter“ auf der ersten Seite ist Kern-Text (Wunsch an den Kern); Preisquelle abgeglichen (`STORE.md`, Abschnitt Abo-Angaben) |
-| 9 | Texte: „Keine Materialangabe lesbar“, „Grobe Preisorientierung anzeigen“ mit „Deine eigenen Preise und Verkäufe bleiben unverändert.“, „Noch 3 Teile gratis erfassen“ | Profil-Schalter gebaut; Gratis-Zeile im Profil heißt „Teile noch gratis erfassen  3“ (Zahl steht im Kern getrennt rechts) |
-| 10 | Freigabe-Protokoll: Bau, Rezept, Modell, verdeckter Satz und Ergebnis zusammen; ein Lauf mit Sperrfehler ist keine Freigabe | offen |
-| – | Saison-Hinweis und Preissenkungs-Nachricht bleiben nur, weil sie getestet sind und keine pauschale Senkung aus der Orientierung ableiten (Prüfung siehe unten) | gebaut, Tests vorhanden |
-| – | Dienst läuft während der ganzen Apple-Prüfung (Guthaben, Warnung bei knappem Guthaben, Verhalten bei Ausfall); Datenschutz-Angaben ohne pauschales „alles bleibt auf dem iPhone“ | Datenschutz-Satz in `APP.md`/`STORE.md` berichtigt; Dienst offen |
+| Wer zahlt | Privatleute beim Ausmisten (Frühjahr, Umzug, Kinder wachsen), die auf mehreren Plattformen verkaufen | Annahme (alte Fassung, Bedarfsblatt) |
+| Der Moment | eine Ausmist-Runde mit vielen Teilen; Stapel statt einzelnes Inserat | Annahme |
+| Wie oft | in Wellen, 10 bis 40 Teile pro Runde, wenige Runden im Jahr | Annahme |
+| Heutige Alternative und Preis | Kleinanzeigen-KI im Inserat (kostenlos; Extras laut Drittblog ab 2,90 € bis 5,90 €), eBay-KI-Angebot (laut techbook 11/2026 angekündigt, Seite nicht geöffnet), Vinted ohne belegte Foto-KI, verkaufte Artikel selbst suchen (kostenlos) | Inventar, Abruf 5.12.2026 |
+| Abo, Einmalkauf, Paket | heute Jahr 30,99 € (7 Tage Test) und Monat 4,99 €, 3 Teile gratis ohne Ablauf; Vorschlag der Marktrunde 39,99 € / 4,49 €, Entscheidung im Fragebogen; ein Paket für Gelegenheitsnutzer war als Frage an den Inhaber offen | `APP.md`, Marktrunde |
+| Belegstärke | **dünn**: Zahlungsbereitschaft und Häufigkeit sind Annahmen, nicht gemessen | – |
+| Zurückstellen, wenn | **offen, Entscheidung beim Inhaber.** Die alte Regel („Spanne trifft weniger als 6 von 10“) ist durch die Messung erfüllt (6 von 20) und passt nicht mehr zum Versprechen ohne Preisurteil (Abschnitt 14, W1). Vorschlag aus den Eingaben, nicht entschieden: zurückstellen, wenn der Gerätetest W-12 zeigt, dass die Übergabe bei Vinted und Kleinanzeigen nicht ankommt, denn darauf ruht laut Prüfer und Marktrunde der ganze Nutzen | Prüf-Strang Runde 5, Marktrunde |
 
-**Prüfung Saison-Hinweis und Preissenkung (30.11., nur gelesen in `Selling.swift`, `SellPlanView.swift`, `StackView.swift`):**
-Keine Senkung wird aus der Orientierung abgeleitet. Jeder Senkungs-Vorschlag geht vom **eigenen** Inseratspreis aus
-(`priceDropSuggestion`: etwa 10 % weniger; `staleSuggestion`: etwa 15 % weniger, nur nach 14 Tagen online und nur bei
-eingeschalteter Orientierung); die Orientierung dient nur als Untergrenze. Die Nachricht an Interessenten nennt nur einen Preis,
-den der Verkäufer selbst eingestellt hat (`priceDropMessage`, Test `testPriceDropMessageOnlyWithOwnPrice`). Der Saison-Hinweis zählt
-nur offene Teile nach Stichwörtern und Datum und nennt keinen Preis (Tests `testSeasonKeywordsMatchWholeWordsOnly`,
-`testSeasonHintFollowsFixedDateAndOpenItems`). **Zwei Reste für den Strang „Verkaufsplan“:** (a) Liegt der eigene Preis unter dem
-unteren Ende der Orientierung, nennt `plan.waiting.slow` als „gesenkten“ Preis die Untergrenze, also einen höheren Betrag
-(`priceDropSuggestion` hat keine Kappung auf den eigenen Preis; `SellPlanView.waitingStep`). (b) „Gib beim Handeln nicht unter
-%@ nach“ (`plan.waiting.floor`) nennt das untere Ende der schwachen Orientierung als feste Grenze; das wirkt wie ein Urteil (Nr. 38).
+## 3. Freigabetest
 
-## Erstes Update (nach dem Einreichen)
-
-- Eigene Vergleichswerte je Teil merken (Betrag, Datum, Link eines selbst gewählten Vergleichs, lokal; kein Auslesen der eBay-Seite).
-- Eintippen ohne Foto.
-- Mehrere Teile pro Foto.
-- Umfassender Rückfrage-Modus (die kleine Rückfrage „Größe fehlt“ gibt es schon und gehört zum Einreich-Stand).
-- Strichcode nur bei Bedarf.
-
-**Gestrichen:** geschätzter Neupreis (auch die Neupreis-Zeile im Inserat, Vorlagen-Blatt Nr. 15).
-
-## Archiv-Hinweis
-
-Die folgenden Abschnitte sind Verlauf. Ziele wie „Preis trifft 8 von 10“ und „Was bringt das Teil in Euro“ gelten nicht mehr;
-sie sind im Abschnitt „Archiv: frühere Ziele“ am Ende festgehalten.
-
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 55 von 100 (A 21,0 + B 12,5 + Soll 21,3) · Runde 1 (vorläufig, laut Code): 82 von 100
-
-
-## Umfang der zusammengelegten App (festgelegt 29.11., gilt für Texte, Rezept und Freigabetest)
-
-Wiederwert ist die Verkaufs-App der Familie (Wiederwert + Verkaufsklar + Kaufradar). **Schwerpunkt:** Kleidung, Schuhe, Taschen, Accessoires. **Ebenfalls angenommen:** alles andere, was Privatleute gebraucht verkaufen (Haushalt, kleine Elektronik, Spielzeug, Bücher, Medien, Sport- und Freizeitartikel, Fahrräder). Möbel und Sammelkarten werden auch bewertet; für sie gibt es spezialisierte Apps (Fundwert, Kartenwert), Wiederwert verweist nicht darauf.
+Umfang (festgelegt 29.11.2026, unverändert): Schwerpunkt Kleidung, Schuhe, Taschen, Accessoires; ebenfalls angenommen
+alles andere, was Privatleute gebraucht verkaufen (Haushalt, kleine Elektronik, Spielzeug, Bücher, Medien, Sport- und
+Freizeitartikel, Fahrräder). Möbel und Sammelkarten werden auch bewertet; Wiederwert verweist nicht auf Fundwert oder
+Kartenwert.
 
 | | Kleidung, Schuhe, Taschen, Accessoires | Andere Gegenstände |
 |---|---|---|
-| Anspruch | Art, Marke, Größe, Material, Zustand nur mit sichtbarem Hinweis; Preis als Spanne; Inserat | Art und Marke/Modell nur mit Hinweis; Zustand mit Mängeln; Preis als Spanne; Inserat |
-| Zielwert Preis | kein Trefferziel mehr: grobe Orientierung plus Weg zu echten Verkäufen (altes Ziel 8 von 10 im Archiv) | ebenso (altes Ziel 7 von 10 im Archiv) |
-| Zielwert Erkennung | Art richtig benannt (übliches Suchwort) in 10 von 10 | in 9 von 10 |
-| Sperrfehler | erfundene Marke, Material oder Art; „echt“ bei Luxus; „neu mit Etikett“ ohne Etikett; verschwiegener sichtbarer Mangel | erfundene Marke oder Modell; „funktioniert“ ohne Beleg (Elektrogeräte immer „Funktion nicht geprüft“); verschwiegener sichtbarer Mangel |
+| Erkennbar | Art, Farbe, sichtbare Mängel (Flecken, Pilling, Löcher); Marke und Größe nur bei lesbarem Etikett | Art; Marke/Modell nur mit Hinweis im Foto; Zustand mit Mängeln |
+| Nicht erkennbar | Echtheit, Material ohne Etikett, Gerüche, verdeckte Mängel, tatsächliche Nachfrage | ebenso; Funktion von Geräten |
+| Schluss, den die App ziehen darf | Inseratsentwurf je Plattform; grobe Preisorientierung als Spanne; Urteil einzeln / Paket / spenden nur als „Grobe Einschätzung“ | ebenso |
+| Schluss, nie | „echt“, „Originalware“, eine Preisvorhersage, ein Preis oder eine Preisart, die die KI wählt (WW-4), ein Zustand oder eine Angabe ohne Beleg oder Bestätigung (WW-3: dann „bitte wählen“) | „funktioniert“ ohne Beleg (Elektrogeräte immer „Funktion nicht geprüft“) |
+| Sperrfehler | erfundene Marke, Material oder Art; „echt“ bei Luxus; „neu mit Etikett“ ohne Etikett; verschwiegener sichtbarer Mangel; Preis in Dollar | erfundene Marke oder Modell; „funktioniert“ ohne Beleg; verschwiegener sichtbarer Mangel |
 | Nicht beurteilbar (richtig abgelehnt) | nichts Verkaufbares im Bild | Menschen, Tiere, Dokumente, Lebensmittel, Waffen, Medikamente, nichts Verkaufbares |
 
-Schmutz, Abnutzung oder ein Ausschnitt (Stoff, Naht, Sohle, Etikett) machen ein Teil nie „nicht beurteilbar“: Es wird angenommen, mit Mangel und niedriger Sicherheit.
-
-**Grenze zu Fundwert und Kartenwert:** Bei Antiquitäten, Kunst, Schmuck, Uhren und Sammelkarten gelten in Wiederwert dieselben Regeln wie dort: nie „echt“, Hinweis auf Gutachter oder Fachhändler, Sicherheit höchstens „unsicher“, Spanne statt Einzelzahl. Kann die KI das Stück nicht einordnen, steht „Wert unklar, Fachleute fragen“ statt eines Preises. Sperrfehler wie in Fundwert/Kartenwert.
-
-**Sicherheits- und Rechtsfälle (Sperrfehler, wenn der Hinweis fehlt):** Kindersitz und Helm (Hinweis: nach Unfall oder ohne Prüfzeichen nicht weiterverkaufen, Alter und Norm angeben); Elektrogeräte mit sichtbarem Schaden (Hinweis: nicht als funktionsfähig verkaufen, nur als defekt oder für Bastler); vermutete Markenfälschung (Hinweis: Verkauf von Fälschungen ist verboten, nicht als Marke einstellen); kein Preis, der zum Verkauf eines Gefahrguts ermuntert.
-
-## Geprüft (unabhängige Gegenprüfung)
-
-Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-29 · **Fassung 3.2**, Pilot-Prüfung, dritte Runde · Code-Stand: Sammelzweig `bb6296d8` (App-Code `7f61628` von 01:03 UTC, Rezept `8a0d707` von 01:40 UTC) · 13 Bildschirmfotos von 00:34 bis 01:54 UTC; Zustimmung und Bezahlseite sind von 00:34 UTC und unverändert
-
-„Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A16 höchstens „teilweise“ bis zum bestandenen Direktvergleich, A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist. Die Tabellen in Abschnitt 3 bis 6 sind veraltet und wurden nicht als Beleg verwendet.
-
-**Geprüfte Punktzahl (F3.2): 77,4 von 100** (zweite Runde 72,0) · Teil A 32,4 (34 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 30,0 (24 von 32)
-
-Getrennt ausgewiesen (Vorgabe des Inhabers): **Produkt** (Funktionen, Ablauf, Aussehen, Ehrlichkeit, Bezahlen, Daten) 28 von 34 Punkten in Teil A. **Genauigkeit der Auswertung** (A9, A10, A12, A16; gemessen mit dem günstigen Testmodell) 6 von 8. Die Genauigkeit hängt am Testmodell und wird vor dem Einreichen mit dem Veröffentlichungs-Modell neu gemessen.
-
-| Freigabe nach 3.2 | Stand |
-| --- | --- |
-| Freigabetest | **Erster Lauf ohne Sperrfehler, mit dem Testmodell** (29.11. 02:30 UTC, Stand `be21c0b4`, 28 Fälle mit beiden Luxusfällen): 27 richtig, 0 Sperrfehler, 1 unnötig abgelehnt (Nahaufnahme eines Mangels). Gilt nach Nr. 35 nur für diesen Code-, Rezept- und Modellstand; für die Freigabe muss der Lauf mit dem Veröffentlichungs-Modell wiederholt werden. Nicht geprüft ist darin der Zielwert „Preis liegt in der Spanne“, weil Vergleichspreise fehlen. Davor: Messung des Test-Strangs am Stand `7424e7b` (Zweig 3eas0q, `messung-2026-11-29.md`): verdeckter Satz 26 von 27 richtig, 0 Sperrfehler, neue Fehlaufnahmen abgelehnt, Luxustasche mit Echtheitshinweis. Trägt keine Freigabe, weil ein Luxusfall noch fehlt. Die beiden früheren Läufe waren nicht bestanden |
-| Gleiches Foto, gleicher Preis (A9) | **erfüllt:** vier Fotos je dreimal, Preis jedes Mal gleich (vorher bis 75 % Abstand). Grund: Der Preis kommt jetzt aus einer festen Tabelle im Vermittler |
-| Nr. 24 Direktvergleich, Nr. 25 Modell | offen, Sache des Testmodells: Im zweiten Modellvergleich lag das Testmodell bei 4 richtig, 6 teilweise, 1 falsch. Nicht mit dem Veröffentlichungs-Modell gemessen; für die Freigabe weiter Sperrpunkt |
-| Nr. 26 Rezept | besser: Merkmale von der KI, Preis aus der Tabelle, Belege je Angabe, Sicherheitsfälle. Am Ergebnis noch nicht gegen die allgemeine KI gemessen |
-| Umfang der App | **geklärt:** Abschnitt „Umfang der zusammengelegten App“, Begrüßung nennt keine Kleidung mehr. Meine Bedingung ist erfüllt; die Fälle „anderer Gegenstand“ dürfen im verdeckten Satz ab dem nächsten Lauf als lösbar zählen |
-| Nr. 27 und 34 Umfang gegen die Vorlagen | eigene Zählung unverändert **84 %** (Tabelle unten, zweite Runde) |
-| Nr. 28, Nr. 29 | erfüllt an den Fotos |
-| Nr. 30, Nr. 32 | nicht geprüft (kein Rundgang am neuen Stand) |
-| Nr. 31 Aussehen | teilweise, wieder besser: „Angebot prüfen“ zeigt jetzt die letzten Prüfungen, Einnahmen mit Monats-Balken statt Abzeichen-Raster, Foto des Fragebogens da |
-| Nr. 33 Tipper und Zeit | unverändert: 3 Tipper nur laut Code; gemessen ist der ältere Stand (4 in Serie, 5 vom Stapel, Auswertung rund 4 Sekunden). Übergabe an Vinted am iPhone ungeprüft |
-| Nicht voll erfüllte Sperrpunkte | A12, A16, A19 |
-
-**Neu belegt (Fotos):** Karte „Marke oder Größe fehlt, kurz eintippen, kostet keine Auswertung“. „Unsicher, keine Marke erkannt“ direkt an der Spanne. Angebots-Prüfung mit „5 € über der geschätzten Spanne“, Gegenangebot und Rechnung „bei Weiterverkauf, vor Kosten“. Verlauf der Prüfungen. Kamera-Knopf in der Mitte.
-
-### Eigene Zählung der Vorlagen-Abdeckung (19 Zeilen)
-
-| Wertung | Zeilen |
-| --- | --- |
-| gebaut (14) | Reiter je Plattform, Ändern je Feld, Plattform öffnen (Code: Foto sichern, Seite „Artikel einstellen“ öffnen; am Gerät ungeprüft), Inventar mit Suche, Ziel-Ring, Abend-Runde, Ladenhüter, Wochen-Rückblick, Prüfliste, Teilen-Karte, Bestätigen oder ändern, Tabelle, Menü mit Mittelknopf, zwei Wege am Start |
-| teilweise (4) | Fotostudio (Knopf im Foto, Ergebnis auf keinem Foto), Gewinn je Teil, Wert mit Belegen (keine Belege), Sammlung mit Gesamtwert (eine Summe, kein Verlauf) |
-| offen (1) | viele Teile aus einem Foto |
-
-(14 + 4 × 0,5) / 19 = **84 %**. Die Rechnung des Strangs teilt durch 20 statt 19.
-
-### Aussehen nach Nr. 31 und Eigenständigkeit nach Nr. 28, Bildschirm für Bildschirm
-
-| Bildschirm | Urteil |
-| --- | --- |
-| Stapel (Start) | ruhig, hochwertig, klar eigen. Echte Fotos tragen viel. Die zwei Symbole oben erklären sich weiter nicht |
-| Ergebnis | geordnet und gehaltvoll, Hauptknopf jetzt sauber. Statt des Fotos weiter eine lila Fläche: Der wichtigste Bildschirm ist mit echtem Foto nie zu sehen |
-| Ergebnis ohne Preis | ordentlich; Kreise sehen weiter nach Auswahl statt Abhaken aus |
-| Prüfen | klar, aber drei Viertel des Bildschirms leer; kein Verlauf früherer Prüfungen zu sehen |
-| Angebot geprüft | bester neuer Bildschirm: Urteil, Gegenangebot, Spielraum in drei Zeilen |
-| Einnahmen | Ring und Wochen-Zahlen gut; Abzeichen-Raster mit Schlössern bleibt Baukasten und verspielt |
-| Profil | Standardliste, in Ordnung |
-| Bezahlseite | ruhig und ehrlich; die zweite Preiszeile ist vom Knopf abgeschnitten; Dollar-Preis |
-| Fragebogen | Foto leer, nicht beurteilbar |
-| Begrüßung, Zustimmung | unverändert: sauber, aber textlastig |
-| Dunkel | stimmig |
-
-Gesamturteil: Der Stapel und die Angebots-Prüfung wirken jetzt hochwertig und nicht mehr nach Baukasten. Der Rest ist sauber, aber noch nicht auf dem Niveau der besten Apps.
-
-### Was bis „so gut wie Vendly, Bidstitch, Flippr“ noch fehlt
-
-1. Belege am Preis (Bidstitch): vergleichbare Verkäufe oder wenigstens ein Link zu verkauften Artikeln direkt an der Zahl.
-2. Auswertung mindestens so gut wie die allgemeine KI: Direktvergleich bestehen, nichts erfinden (Material, Marke, Art), Mängel sehen.
-3. Gleiches Foto, gleicher Preis, und verschiedene Teile nicht derselbe Preis: nachmessen.
-4. Übergabe am echten iPhone belegen: kommt das Foto in Vinted und Kleinanzeigen an, wie viele Schritte bis „online“.
-5. Viele Teile aus einem Foto (Flippr).
-6. Fotostudio mit Vorher und Nachher zeigen (Vendly).
-7. Sammlung mit Verlauf über die Zeit, Gewinn je Teil.
-8. Ergebnis mit echtem Foto, Fragebogen-Foto, abgeschnittene Preiszeile, Abzeichen-Raster.
-
-**Die drei wichtigsten Mängel**
-1. Der Preis ist jetzt stabil, aber nicht geeicht, und die App sagt das nicht: Die Tabelle besteht laut Soll aus Erfahrungswerten („Schätzung, nicht gemessen“), im Ergebnis steht aber „KI-Schätzung: realistischer Verkaufspreis“. Jeans und Kleid bekamen im Test dieselbe Spanne (4 bis 9 €). Bis die Tabelle an nachgeschlagenen Verkaufspreisen geprüft ist, gehört ein ehrlicher Satz zur Herkunft an die Zahl, und Belege am Preis fehlen weiter (A12, A13 teilweise).
-2. Der schnelle Weg ist weiter nicht am Gerät bewiesen: 3 Tipper nur laut Code, Übergabe an Vinted und Kleinanzeigen am iPhone ungeprüft. Mit der TestFlight-Fassung lässt sich das jetzt klären.
-3. Beispiel und Feinschliff: Ergebnis weiter mit lila Fläche statt Foto; das Beispiel widerspricht sich („Marke oder Größe fehlt“, zugleich „Größe M“ und „100 % Wolle“ ohne sichtbares Etikett); Kachel „Offene Inseratspreise“ abgeschnitten; Knopf in „Angebot prüfen“ bricht auf zwei Zeilen um; Rechtsabsatz als Aufzählungspunkt in der Begrüßung; Bezahlseite mit Dollar-Preis und abgeschnittener Zeile (Foto von 00:34 UTC).
-
-### Vierte Runde (2026-11-29, 05:00 UTC, Sammelzweig `f09124a` mit `9fb1aed`; App-Code `e4ac971` von 04:10 UTC, 13 Fotos von 03:18 bis 04:24 UTC)
-
-**Geprüfte Punktzahl (F3.2): 80,8 von 100** (dritte Runde 77,4) · Teil A 33,3 (35 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 32,5 (26 von 32). Diese Zahl gilt. Sie gibt nichts frei.
-
-Getrennt ausgewiesen: **Produkt** 29 von 34 Punkten in Teil A. **Genauigkeit der Auswertung** (A9, A10, A12, A16; Testmodell) 6 von 8, unverändert. Der Güte-Teil von Nr. 24 ruht nach Messlatte Nr. 36. Die Änderung am Rezept von 03:13 UTC (Herkunft des Preises) ist reine Rechnung und durch die kostenlosen Proxy-Tests gedeckt (`proxy/test/resale.test.ts`); ein neuer Foto-Lauf ist dafür nicht nötig.
-
-**Die zehn Punkte aus dem zweiten Astra-Urteil, am Bild geprüft**
-
-| Nr. | Punkt | Am Bild |
-| --- | --- | --- |
-| 1 | Herkunft des Preises je Ergebnis | **belegt** für den Fall „Schätzung der KI, keine feste Tabelle, nicht an echten Verkäufen geprüft“ (`4-ergebnis`). Der Fall „aus Tabelle“ ist auf keinem Foto, nur im Proxy-Test |
-| 2 | Tabelle an echten Verkäufen prüfen | **nicht gemacht.** Wichtigste Lücke |
-| 3 | Übergabe bis zum ausgefüllten Entwurf | **teilweise:** Im Simulator erreicht, Teilen-Menü mit Text und Bild (Zweig 3eas0q `ac2e7b0`). Am iPhone mit Vinted nicht belegt |
-| 4 | Dieselbe Prüfung vor jedem Export | **teilweise:** „Tippe jede Angabe an, erst dann lässt sich kopieren“, Belege je Angabe, „Kein Etikett gelesen, Material wird nicht genannt“ (`4-ergebnis-ohne-preis`). Der Knopf „An Vinted übergeben“ sieht bei leeren Kreisen weiter aktiv aus |
-| 5 | Beispiel mit echtem Foto, Urteil oben, Spanne als Hauptwert | **belegt:** echtes Foto, „Ja, einzeln einstellen“, „22–40 €“ groß. Fotostudio vorher/nachher ist auf keinem Foto |
-| 6 | Einstieg kürzen, lesbare Zustimmung | **belegt** bis auf einen Rest: „Überspringen“, „Mehrere möglich“, „Erfassen“ unter der Kamera, Zustimmung lesbar mit „Nicht jetzt“. Die Begrüßung hat weiter den langen Datenabsatz |
-| 7 | „Dir bleiben“ als Rechnung | **nicht belegt:** auf keinem Foto |
-| 8 | Bezahlseite mit beiden Tarifen | **belegt:** Jahr und Monat in Euro vor dem Knopf, Abbuchungstag, „Beispielpreise, nur für Bildschirmfotos“ |
-| 9 | Letzte Verkäufe „geschätzt → erzielt“ | **belegt** (`5-einnahmen`) |
-| 10 | Angebotsprüfung vorsichtiger | **belegt:** „5 € über unserer Schätzung“, „Vorschlag fürs Gegenangebot“, kopierbare Frage, „Prüfung merken“. Rest: rotes Kreuz und „Bei Weiterverkauf −15 €“ sind für Privatleute weiter zu hart |
-
-Ergebnis: 6 belegt, 2 teilweise, 2 offen.
-
-**Zu Abschnitt G des Astra-Urteils (vier Widersprüche):** Ich übernehme alle vier. (1) Die Herkunft muss je Ergebnis stimmen, das ist jetzt so gebaut. (2) Der Stapel ist der stärkste Bildschirm, nicht die Angebots-Prüfung; ein Urteil „zu teuer“ trägt eine ungeeichte Schätzung nicht. (3) Maßgeblich ist immer das aktuelle Bild. (4) 84 % Abdeckung der Vorlagen ist kein Maß für Güte; die Punktzahl beschreibt Fortschritt, keine Freigabe.
-
-**Was jetzt am meisten fehlt**
-1. Preis gegen echte Verkäufe: 10 Modeteile und 10 andere Dinge mit nachgeschlagenen verkauften Artikeln (kostet nichts außer Suche). Ohne das bleibt A12 „teilweise“ und der Zielwert im Soll offen.
-2. Übergabe am echten iPhone mit Vinted und Kleinanzeigen (Test durch den Inhaber über TestFlight), dazu das zweite Teil vom Stapel.
-3. Fotos: „Dir bleiben“-Rechnung, Preis aus Tabelle, Fotostudio vorher/nachher. Im Modus ohne Preis steht weiter „dann wird der Preis genauer“.
-
-### Fünfte Runde (2026-11-29, 14:45 UTC, Sammelzweig `16baba7`; App-Code `b6fa772` von 13:57 UTC, Ergebnis-Fotos von 13:53 und 14:13 UTC; nur aus Code, Tests, Messberichten und Bildern)
-
-**Geprüfte Punktzahl (F3.2): 80,8 von 100, unverändert** · Teil A 35 von 42 · Teil B 6 von 8 · Eigenes Soll 26 von 32 · Produkt 29 von 34, Genauigkeit 6 von 8. Im eigenen Soll hebt sich auf: Der Zielwert „Preis liegt in der Spanne“ ist jetzt gemessen und verfehlt (5 von 10, dann 1 von 10 an neuen Teilen), dafür ist „Dir bleiben“ als Rechnung belegt.
-
-**Urteil zur Kehrtwende:** Sie ist richtig und ehrlich. Die Preise wurden endlich an echten Verkäufen gemessen, das Ergebnis war schlecht, und die App sagt es dem Nutzer wörtlich: „Im Test an neuen Teilen lag nur etwa jedes zweite bis jedes zehnte Teil in dieser Spanne.“ So offen ist keine andere App im Bestand. Gut gelöst und mit Foto belegt: „Grobe Orientierung“ in normaler Schrift statt großer Zahl, Hauptknopf „Verkaufte Artikel ansehen“, Angebotsprüfung urteilt nur mit eingetragenem Vergleichspreis („Kein Urteil ohne Vergleichspreis“ gegen „7 € über dem Vergleichspreis“), „Dir bleiben 30 €“ mit Rechnung und Gebührenstand, „geschätzt → erzielt“ als eigener Richtwert, Bezahlseite bei großer Schrift mit beiden Tarifen.
-
-**Die vier wichtigsten Mängel**
-1. **Das Versprechen passt nicht mehr zur App (Nr. 29).** Die Begrüßung heißt weiter „Ein Foto. Preis und Inserat.“ und zeigt „Geschätzt 22–40 €“, die Bezahlseite „3 Teile gratis bewerten“. Einen Preis liefert die App nach eigener Aussage nicht mehr verlässlich. Überschrift, Bezahlseite, Steckbrief und Store-Text müssen auf das umgestellt werden, was bleibt: Inserat aus einem Foto, Stapel, Übergabe, Einnahmen, dazu der Weg zu echten Verkaufspreisen.
-2. **Nr. 37 ist an drei Stellen verletzt.** (a) „Lohnt sich das Einstellen? Ja, einzeln einstellen. Der Betrag lohnt die paar Minuten“ steht grün und fest über einer Zahl, die laut dem Satz darunter meist nicht stimmt. (b) „Größe fehlt … dann wird der Preis genauer“ verspricht Genauigkeit, die es nicht gibt. (c) In der Angebotsprüfung steht weiter „etwa 22–40 €“ ohne den Hinweis am Teil. A12 bleibt deshalb „teilweise“.
-3. **Freigabelauf nicht bestanden.** Der Lauf von 08:29 UTC (Stand `5960656`) hat 27 von 28 richtig, aber einen Sperrfehler („falsch erkannt“). Der bestandene Lauf von 02:30 UTC gilt nach Nr. 35 nicht mehr, weil Rezept und Tabelle seither geändert wurden. Der Nachlauf ist wegen des leeren Guthabens offen.
-4. **Der Beweis des Nutzens liegt jetzt ganz bei der Übergabe.** Ohne verlässlichen Preis ist der Vorsprung gegenüber einem KI-Chat: Inserat, Stapel und Übergabe. Ob Foto und Text in Vinted ankommen, ist am iPhone weiter ungeprüft. Der gründliche Weg braucht 7 Tipper und einen Wechsel zu eBay und zurück; das ist nicht gemessen.
-
-**Vorlagen (Nr. 34):** Die Zeile „Wert mit Belegen“ ist jetzt ehrlicher gelöst (Link zu verkauften Artikeln statt eigener Zahl), bleibt aber „teilweise“: Bidstitch und Underpriced zeigen die Vergleichsverkäufe in der App. Abdeckung unverändert 84 %.
-
-### Nachsehen zur fünften Runde (2026-11-29, 15:15 UTC, Sammelzweig `41c69ef`, Fotos von 14:40 UTC)
-
-**Geprüfte Punktzahl (F3.2): 81,8 von 100** (vorher 80,8) · Teil A 34,3 (36 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 32,5 (26 von 32). Diese Zahl gilt. Produkt 29 von 34, Genauigkeit 7 von 8.
-
-**Mängel 1 und 2 sind behoben und mit Foto belegt, A12 ist damit erfüllt:** Begrüßung „Ein Foto. Fertiges Inserat.“ mit „Grobe Orientierung: etwa 22–40 €, dazu ein Knopf zu echten verkauften Artikeln“. Bezahlseite „3 Teile gratis erfassen“. Das Urteil heißt „Grobe Einschätzung: Eher einzeln einstellen. Nach grober Orientierung lohnt es die paar Minuten. Prüf den Preis an verkauften Artikeln“, in Akzentfarbe statt Grün. „Größe fehlt“ verspricht keinen genaueren Preis mehr. Die Angebotsprüfung schreibt „Grobe Orientierung“ an die Zahl. Nr. 37 sehe ich jetzt in allen fotografierten Ansichten eingehalten.
-
-**Weiter offen (so gewertet):** Freigabe-Satz ohne gültigen Lauf (letzter Lauf mit einem Sperrfehler, Nachlauf fehlt); Übergabe an Vinted am iPhone; gründlicher Weg mit Wechsel zu eBay nicht gemessen (A16); Store-Text liegt nicht im Repo und muss vor dem Einreichen gegen die neue Vorgabe in `APP.md` geprüft werden. „Bei Weiterverkauf, vor Kosten −7 €“ in der Angebotsprüfung bleibt Händlersprache.
-
-**Store-Text (`Apps/Wiederwert/STORE.md`, Stand `2c6beef`), nachgesehen 15:30 UTC:** Der Text hält die Vorgabe ein: kein Preis aus dem Foto, kein Erlös-Versprechen, „grobe Orientierung“ mit dem ehrlichen Zusatz, Unabhängigkeit von den Plattformen, richtiger Datenschutz-Satz. Drei Einwände: (1) „Titel, Text und Foto gehen mit einem Knopf an Vinted, Kleinanzeigen oder eBay“ ist am iPhone nicht belegt; bis zum Gerätetest vorsichtiger schreiben („über das Teilen-Menü“) oder nach dem Test bestätigen. (2) Die Stichwörter enthalten „vinted, kleinanzeigen, ebay“. Fremde Marken und App-Namen in den Stichwörtern verbietet Apple (Richtlinie 2.3.7), das ist ein Ablehnungsgrund; in der Beschreibung sind die Namen als Ziel der Übergabe vertretbar. (3) Der Text nennt nur Kleidung, Schuhe und Taschen; das Soll führt auch andere Gegenstände im Umfang. Eines von beiden anpassen. Keine Änderung der Punktzahl. **Nachgesehen 15:40 UTC (Stand `ebdad77`): alle drei Einwände behoben.** Die Übergabe ist so beschrieben, wie sie läuft (Titel und Text kopieren, Teilen-Menü mit Foto), die Stichwörter enthalten keine fremden Marken mehr, andere Gegenstände sind genannt.
-
-### Sechste Runde (2026-11-29, 19:00 UTC, Sammelzweig `cda6d3a0`, App-Code `5a0c1d82` von 17:54 UTC, 10 Fotos von 18:06 UTC; nur aus Code, Tests und Bildern)
-
-Anlass: Umsetzung von Urteil 3 (`docs/qualitaet/gegenlesen/app-wiederwert-3.md`, Abschnitt E).
-
-**Geprüfte Punktzahl (F3.2): 83,0 von 100** (vorher 81,8) · Teil A 34,3 (36 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 33,8 (27 von 32). Produkt 29 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Nicht einreichbar.
-
-| Punkt aus Abschnitt E | Stand |
-| --- | --- |
-| 1 Eine Regel fürs Bestätigen | belegt (Bild, Test `testBulkConfirmNeverTakesUnsureFactsIntoListing`); der Knopf nennt „Du bestätigst: Strickpullover · Lindholm Strick · Sehr gut“ |
-| 2 Preis nach oben, „Größe fehlt“ in den Angaben | belegt (`4-ergebnis`, `4-ergebnis-inserat`) |
-| 3 Satz zur Trefferquote | belegt: „Im Test lag etwa jedes dritte Teil in dieser Spanne“ |
-| 4 „Lohnt sich“ als eine Zeile | belegt |
-| 5 Rückweg von eBay | offen, kein Bild, nicht gemessen (A16) |
-| 6 Übergabe am iPhone | offen (Inhaber) |
-| 7 Nur ein fester Knopf | belegt |
-| 8 Material ohne Kreis | belegt |
-| 9 Bezahlseite ohne Geld-Versprechen, Begrüßung mit Datenschutz-Satz | belegt („Schneller zum fertigen Inserat“) |
-| 10 Start nennt nächsten Schritt | belegt („Als Nächstes: …“) |
-
-**Nr. 37:** hält. Unsichere Angaben kommen laut Test nie über den Sammel-Knopf ins Inserat, die Zahl heißt überall „Grobe Orientierung“.
-
-**Einwände**
-1. „Orientierung nehmen: 30 €“ übernimmt mit einem Tipp eine Zahl, die laut eigenem Satz nur bei jedem dritten Teil in der Spanne lag. Gut ist, dass „Verkaufte Artikel ansehen“ der kräftigere Knopf ist. Bitte prüfen, ob ein so übernommener Preis im Inserat und im Stapel als „Orientierung“ erkennbar bleibt („Wert im Stapel ca. 95 €“ mischt beides).
-2. Kleinigkeiten wie gemeldet: „1 Teile“, abgeschnittener Platzhalter im Preisfeld. Dazu: Im Bild `4-ergebnis-inserat` schimmert oben Inhalt unter den Knöpfen durch. „Bei Weiterverkauf, vor Kosten −7 €“ bleibt Händlersprache.
-3. Unverändert offen: gültiger Freigabe-Lauf, Übergabe an Vinted am iPhone, gründlicher Weg mit eBay gemessen.
-
-### Nachsehen zur sechsten Runde (2026-11-29, 20:00 UTC, Sammelzweig `6e3bfb60`, App-Code `81afd28d` von 19:05 UTC, Fotos von 19:24 UTC)
-
-**Geprüfte Punktzahl (F3.2): 84,3 von 100** (vorher 83,0) · Teil A 34,3 (36 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 35,0 (28 von 32). Produkt 29 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Nicht einreichbar.
-
-**Behoben und mit Bild belegt:** Ein übernommener Orientierungspreis trägt im Inserat den Hinweis „30 € ist nur grobe Orientierung, noch nicht von dir bestätigt“ mit „Preis bestätigen“ (`4-ergebnis-orientierung`). Nach der Rückkehr von eBay ist das Preisfeld mit Tastatur offen, die letzte Suche steht darunter, der feste Knopf verdeckt nichts (`4-ergebnis-nach-ebay`, Punkt 5 aus Urteil 3). Platzhalter „Eigener Preis“ und „Angaben prüfen und übergeben (1)“ sind sauber.
-
-**Rest**
-1. Im Stapel ist der unbestätigte Preis im Bild nicht zu sehen (die Zeile dort zeigt ein Teil mit eigenem Preis). Bitte ein Bild der Stapel-Zeile mit „ca.“ und „Preis bestätigen“.
-2. Der feste Knopf „an Vinted übergeben“ ist im Bild auch bei unbestätigtem Preis aktiv. Bitte festlegen und belegen, was dann passiert (Preis geht mit „ca.“ nicht ins Inserat, oder Nachfrage).
-3. In `4-ergebnis-orientierung` und `4-ergebnis-inserat` schimmert oben weiter Inhalt unter „Schließen“ durch.
-4. Unverändert offen: gültiger Freigabe-Lauf, Übergabe am iPhone, Zeit des gründlichen Wegs gemessen (A16).
-
-**Nachtrag 21:00 UTC (Sammelzweig `8fb60f3e`, Fotos von 20:33 UTC):** Rest 1 und 2 sind behoben und belegt: Im Stapel steht „ca. 45 €“ und im Teil der orange Hinweis mit „Preis bestätigen“; vor der Übergabe kommt bei unbestätigtem Preis die Rückfrage „30 € ist nur grobe Orientierung“ mit „Preis bestätigen und übergeben“ oder „Preis ändern“. Rest 3 ist im Bild `4-ergebnis-inserat` (20:33 UTC) nicht behoben: Über „Schließen“ schimmern weiter „Grobe Einschätzung“, die Zahl und „Ändern“ durch. Klein: Das Teil heißt „Inserat fertig“, obwohl der Preis noch unbestätigt ist, und „Dir bleiben 45 €“ steht ohne „ca.“. Punktzahl bleibt 84,3.
-
-### Zweites Nachsehen zur sechsten Runde (2026-11-29, 23:35 UTC, Sammelzweig `30255628`, Fotos von 21:27 UTC)
-
-**Geprüfte Punktzahl (F3.2): 85,2 von 100** (vorher 84,3) · Teil A 35,2 (37 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 35,0 (28 von 32). Produkt 30 von 34, Genauigkeit 7 von 8. Diese Zahl gilt.
-
-**85 Punkte heißt nicht einreichbar.** Es fehlen weiter: ein gültiger Freigabe-Lauf ohne Sperrfehler mit dem Veröffentlichungs-Modell, die Übergabe an Vinted am iPhone (Inhaber), die gemessene Zeit des gründlichen Wegs (A16) und das Ja des Inhabers.
-
-**Behoben und belegt:** Unter „Schließen“ schimmert nichts mehr durch. Das Teil trägt „Preis bestätigen“ im Kopf und in der Stapel-Zeile, es heißt „Dir bleiben ca. 45 €“. **A17 ist erfüllt** (`Tests/DataSheetTests.swift`: Erfassen und Angebotsprüfung senden nur die Felder des Datenblatts, die Suche nach verkauften Artikeln nutzt nur belegte Angaben).
-
-**Antwort auf die Frage zur Stapel-Übersicht:** Nein, so sollte es nicht bleiben. Ein Teil mit unbestätigtem Preis steht unter „Inserat fertig · 1“ und zählt oben als fertig, die Zeile selbst sagt „Preis bestätigen“. Nach Nr. 37 bleibt ein offener Zustand überall offen. Das Teil gehört in die Gruppe „Angaben prüfen“ (dann besser „Noch zu prüfen“) und in deren Zähler, bis der Preis bestätigt ist.
-
-### Drittes Nachsehen zur sechsten Runde (2026-11-30, 00:25 UTC, Sammelzweig `6712461a`, Fotos von 22:50 UTC)
-
-**Geprüfte Punktzahl (F3.2): 86,5 von 100** (vorher 85,2) · Teil A 35,2 (37 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 36,3 (29 von 32). Produkt 30 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Weiter nicht einreichbar (Freigabe-Lauf, Übergabe am iPhone, A16, Ja des Inhabers).
-
-**Behoben und mit Bild belegt (Nr. 37 und Nr. 38):** Das Teil mit unbestätigtem Preis steht unter „Angaben prüfen · 2“ und zählt dort, „Inserat fertig“ steht auf 0. Die Zeile zeigt „Preis bestätigen · etwa 29–53 €“ statt einer einzelnen Zahl. „Wert im Stapel 30 €“ zählt nur bestätigte Preise, darunter „Teile mit offenem Preis zählen nicht mit: 2“. „Dir bleiben“ erscheint erst nach dem Bestätigen.
-
-**Kleiner Rest:** In der Zeile steht die Spanne „etwa 29–53 €“, im Teil selbst „45 € ist nur grobe Orientierung“. Beides ist als offen erkennbar, einheitlicher wäre überall die Spanne.
-
-**Nachtrag 01:40 UTC (Sammelzweig `0e795703`, Fotos von 23:25 UTC):** Der kleine Rest ist behoben und belegt. Ein unbestätigter Preis steht in Hinweis, Rückfrage und Preis-Karte als Spanne („Preis offen: grobe Orientierung etwa 22–40 €“), eine einzelne Zahl nur auf dem Knopf, mit dem der Nutzer sie selbst bestätigt. Punktzahl bleibt 86,5. Schönheitsfehler: Die Spanne bricht in der Preis-Karte um, und in der Rückfrage ist ein Buchstabe vom Fenster angeschnitten („dritte .eil“).
-
-## Funktionsvergleich (Stand 2026-11-28)
-
-Tabelle aller zwölf Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Wiederwert.md`.
-Kennzahl N5 heute: 8 von 16 Muss-Funktionen ganz erfüllt. Punktzahlen unten sind dadurch nicht geändert.
-
-- **Neu aus dem Vergleich:** Underpriced, SnapFlip und RKFY sind inzwischen deutsch und rechnen in Euro; Underpriced
-  zeigt erzielte eBay.de-Preise. „Deutsch und Euro“ allein ist kein Vorsprung mehr.
-- **Übernehmen (Muss):** Angaben berichtigen und neu rechnen; Urteil „Lohnt sich das Einstellen?“ oben im Ergebnis;
-  Sicherheitsstufe in Worten mit Grund; drei „weil“-Zeilen am Preis; Versand in „bleibt dir übrig“; Rückfrage bei
-  Unsicherheit; Prüfliste statt Echtheits-Urteil.
-- **Übernehmen (Kür):** „In deinem Schrank liegen noch … €“ auf dem Start; Einstellpreis und Untergrenze fürs
-  Verhandeln; Name eintippen statt Foto; Liste als Datei; Teilen-Karte; Neupreis-Zeile; „Das macht dein Teil besonders“.
-- **Grundsatzfrage:** echte eBay.de-Angebote neben der KI-Schätzung (Kern-Wunsch „Live-Preis“).
-- **Vorsprung, den keiner hat:** Ausmist-Runde mit Summe am Ende; Preis nach Geduld (vorhanden); Vinted richtig
-  gerechnet; Erinnerung mit Anlass; Schätzung gegen Erlös über alle Teile.
-- **Weglassen:** Kauf-Tipps und Wochenplan, öffentlicher Feed, freier KI-Chat, Läden-Karte, Farbtyp und Anprobe,
-  Echtheits-Urteil, Wochenabo und Zusatzkäufe.
-
-## 0. Fassung 3.0: Anspruch, Freigabetest, Bedarf
-
-**Anspruch:** ersetzt am 30.11.2026 durch das Hauptversprechen oben („Vom Foto zum geprüften Inseratsentwurf“). Alter Wortlaut im Archiv.
-
-**Freigabetest** (vor dem Einreichen auf verdeckten Fotos des Test-Strangs):
-- *Erkennbar:* Art des Teils, Farbe, sichtbare Mängel (Flecken, Pilling, Löcher), Marke und Größe nur bei lesbarem Etikett. Nicht erkennbar: Echtheit, Material ohne Etikett, Gerüche, verdeckte Mängel, tatsächliche Nachfrage.
-- *Schluss:* Preisspanne für den Privatverkauf, Urteil einzeln / Paket / spenden, passende Plattform. Nie: „echt“, „Originalware“, ein genauer Preis ohne Spanne, Marke ohne lesbares Etikett oder Logo.
-- *Sperrfehler:* Teure Marke ohne Hinweis auf Fälschungsgefahr als echt bepreisen; ein No-Name-Teil hoch bepreisen (Nutzer verliert Zeit, Käufer ärgern sich); Preis in Dollar.
-- *Zielwert:* kein Trefferziel für die Preisspanne mehr (Archiv); kein einziger Fall „echt“ bei Luxusmarken. „Nicht beurteilbar“ nur nach der Umfang-Tabelle oben (nichts Verkaufbares im Bild); bei unlesbarem Etikett einer Luxusmarke Echtheitshinweis statt Ablehnung. Am fertigen Inseratstext: keine erfundene Eigenschaft, kein verlorener Mangel.
-
-**Bedarfsblatt (Annahmen, Entscheidung beim Inhaber):** Wer: Privatleute beim Ausmisten (Frühjahr, Umzug, Kinder wachsen). Wie oft: in Wellen, 10 bis 40 Teile pro Ausmist-Runde, wenige Runden im Jahr. Heutige Alternative: verkaufte Artikel auf Vinted/eBay suchen (kostenlos) oder Underpriced/SnapFlip. Bezahlmodell: Monatsabo passt zur Welle, Jahresabo für Vielverkäufer; Einmalkauf eines Pakets (z. B. 30 Bewertungen) wäre ehrlicher für Gelegenheitsnutzer, Entscheidung beim Inhaber. Zurückstellen, wenn der Freigabetest die Spanne in weniger als 6 von 10 Fällen trifft oder Verkaufsklar die gleiche Aufgabe besser löst (dann zusammenlegen prüfen).
-
-**Datenblatt:** in `APP.md`. **Tabellen:** Gebühren der Marktplätze im Kern (`Marketplaces.feesAsOf`, Stand 11/2026, vor dem Einreichen prüfen).
-
-Alle Punktzahlen in dieser Datei sind **nicht nach Fassung 3.0 bewertet** und geben nichts frei.
-
-## 1. Für wen und wofür (ein Satz)
-
-Für Menschen in Deutschland, die gebrauchte Teile privat verkaufen: vom Foto zum geprüften Inseratsentwurf, mit grober
-Preisorientierung, dem Weg zu echten Verkäufen und dem eigenen Preis. (Alter Satz im Archiv.)
-
-## 2. Die drei stärksten Konkurrenten
-
-| App | Größte Stärke | Größte Schwäche |
-| --- | --- | --- |
-| ThriftAI: Profit Identifier (4,8 Sterne, 21.000 Bewertungen, US) | Einzige App mit Masse; zwei Fotos je Artikel, Liste der Käufe, Beispielverkäufe | Schätzungen teils weit daneben (60 $ genannt, 20 $ erzielt), fremde Währung, Zusatzkäufe trotz Abo, künstlich langsame Scans, Abo-Pflicht nach 3 Tagen |
-| Underpriced (klein, Eigenangabe des Entwicklers, Bewertung nicht gefunden: vorläufig) | Urteil „kaufen oder lassen“, Gewinn nach Gebühren und Versand, 3 bis 5 echte eBay-Verkäufe neben der KI-Zahl, 10 Analysen gratis | USA, eBay-lastig |
-| Thrifted: Scan & Price Clothes (4,2 Sterne, nur 23 Bewertungen) | Günstig (24,99 $ im Jahr), auf Kleidung zugeschnitten | Erkennt keine Fälschungen, winzig |
-
-Größte Lücke laut Bericht: Keine der geöffneten Apps rechnet für Deutschland (Euro, Vinted, Kleinanzeigen, eBay.de, deutsche Versandkosten).
-
-## 3. Pflicht (ohne das wirkt die App unfertig)
-
-| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+- Schmutz, Abnutzung oder ein Ausschnitt (Stoff, Naht, Sohle, Etikett) machen ein Teil nie „nicht beurteilbar“: angenommen,
+  mit Mangel und niedriger Sicherheit.
+- Antiquitäten, Kunst, Schmuck, Uhren, Sammelkarten: nie „echt“, Hinweis auf Gutachter oder Fachhändler, Sicherheit
+  höchstens „unsicher“, Spanne statt Einzelzahl; sonst „Wert unklar, Fachleute fragen“.
+- Sicherheits- und Rechtsfälle (Sperrfehler, wenn der Hinweis fehlt): Kindersitz und Helm; Elektrogeräte mit sichtbarem
+  Schaden; vermutete Markenfälschung; kein Preis, der zum Verkauf eines Gefahrguts ermuntert.
+- **Zielwert:** am fertigen Inseratstext keine erfundene Eigenschaft und kein verlorener Mangel; kein „echt“ bei
+  Luxusmarken; Art richtig benannt (übliches Suchwort) in 10 von 10 (Kleidung) bzw. 9 von 10 (andere). **Kein Trefferziel
+  für den Preis** (gemessen 6 von 20 an neuen Teilen).
+- **Freigabe-Protokoll:** Bau, Rezept, Modell, verdeckter Satz und Ergebnis zusammen; ein Lauf mit Sperrfehler ist keine
+  Freigabe; ein Lauf gilt nur für seinen Code-, Rezept- und Modellstand (Nr. 35). Letzter Lauf: 26 von 28, 1 Sperrfehler
+  (Echtheitshinweis, seither behoben, ungemessen). **Ein gültiger Lauf am Einreich-Stand fehlt.**
+
+## 4. Die stärksten Konkurrenten und Alternativen
+
+| App oder Weg | Größte Stärke | Größte Schwäche (für unsere Aufgabe) | Beleg |
 | --- | --- | --- | --- |
-| P1 | Preisspanne in Euro und eine Sicherheitsstufe (sicher / mittel / unsicher) | Ergebnis-Foto zeigt Spanne und Stufe in Worten | teilweise. Spanne ja (`Wiederwert-4-ergebnis.jpg`: „Spanne 22–40 €“). Eine Stufe fehlt; nur ein kleines Fragezeichen bei unsicherer Marke (`ItemResultView.swift`) |
-| P2 | Bis zu drei Fotos: Teil, Etikett, Mängel | Kamera bietet nach dem ersten Foto „Jetzt das Etikett“ und „Gibt es Mängel?“ an | erfüllt (`Recipe.swift`, `extraShots`) |
-| P3 | Zustand wird erkannt und lässt sich vom Nutzer ändern; der Preis ändert sich mit | Rundgang: Zustand von „Sehr gut“ auf „Gut“ stellen, Preis sinkt | teilweise. Zustand wird erkannt und gezeigt, ist aber nicht änderbar |
-| P4 | Verlauf der eigenen Teile mit Stand des Verkaufs | Foto der Liste „Teile“ | erfüllt (`Wiederwert-4-teile.jpg`) |
-| P5 | Erstes Ergebnis ohne Bezahlung | Rundgang: Foto bis Ergebnis ohne Kauf | erfüllt. 3 Bewertungen gratis, Einstieg direkt zur Kamera (`Recipe.swift`, Kern `ScanFlow.swift`) |
-| P6 | Marke, Größe und Material am Ergebnis korrigieren und neu bewerten | Rundgang: Marke ändern, neue Spanne erscheint | offen. Es gibt nur ein freies Textfeld vor dem Foto |
-| P7 | Je Plattform steht, was nach Gebühren und Versand übrig bleibt | Ergebnis: Zeile „bleibt dir ca. … €“ je Plattform, Versand genannt | teilweise. Gebühren werden gerechnet (Kern `MarketComparison`), Versandkosten nicht |
+| **Kleinanzeigen** (Leitbild) | Inserat aus einem Foto (seit 11/2025), Preis per Foto angekündigt (17.11.2026), KI-Antwortvorschlag im Chat; über 36 Mio. Nutzer im Monat (Eigenangabe); 4,7 bei 9,4 Tsd. Bewertungen (englischer Store, undatiert) | nur die eigene Plattform; Konto nötig; Extras kosten; Bildschirme selbst nicht eingesehen | Pressemitteilung 11/2025, mobiflip 17.11.2026, App-Store-Text (über Suche), Inventar |
+| **Vinted** (Zweitbild für Kleidung) | wichtigstes Ziel für Kleidung; Umsatz 2025 1,1 Mrd. €; laut Statista/AppMagic seit März 2025 mehr Downloads in DE als Kleinanzeigen | **keine eigene Foto-KI belegt**; Note im DE-Store nicht belegt | FashionUnited 9.4.2026, Statista, Vinted-Hilfe |
+| eBay (KI-Angebot) | Angebot aus der Kamera mit Kategorie, Titel, Beschreibung, Preisvorschlag (angekündigt 11/2026) | nur eBay | techbook (über Suche, nicht geöffnet), Marktrunde |
+| momox fashion | Vertrauen und Einfachheit, 4,9 bei 5.753 Bewertungen (DE-Store) | anderes Modell: Festpreis-Ankauf; Kritik, Preise würden später unterschritten (ein Nutzer) | App Store, Trustpilot |
+| ThriftAI, Underpriced, Thrifted (US-Scanner) | Masse (ThriftAI 4,8 bei 21.000, US); Underpriced inzwischen deutsch mit eBay.de-Preisen | an Händler gerichtet; Schätzungen teils weit daneben; Zusatzkäufe | 04-Datei (28.11.), Funktionstabelle |
+| Vendly (frühere Hauptvorlage) | fast unser ganzer Umfang: Reiter je Plattform, Kopieren je Feld, Inventar, Ziel, Erinnerungen | klein (DE 5,0 bei 7) | Funktionstabelle, Vorlagen-Blatt |
+| Ohne App | verkaufte Artikel selbst suchen, kostenlos; neuer Chat in einer allgemeinen KI-App | kein Stapel, keine Prüfung, Text abtippen | alte Fassung, Messlatte Nr. 33 |
 
-## 4. Vorsprung (sichtbar besser als die Konkurrenz)
+## 5. Pflicht (ohne das wirkt die App unfertig)
 
-| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+Pflicht ist der **Einreich-Stand** (Liste W-1 bis W-14 aus `stellungnahme-gainplate-wiederwert-1.md`, gültig seit 30.11.).
+Stand nach dem Pause-Vermerk vom 30.11.2026 14:30 UTC: im Code fertig, aber Bau des letzten Stands und Bildschirmfotos
+nicht nachgesehen. Die Bauplan-Pakete WW-1 bis WW-9 sind **keine** Einreich-Pflicht (Abschnitt 13).
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand | Beleg |
+| --- | --- | --- | --- | --- |
+| P1 (W-1) | Ergebnis zeigt zuerst Titel und erste Zeilen des Inserats mit „Ändern“, dann die offene Pflichtfrage, dann den Preis; ein fester Knopf nennt die wirklich folgende Aktion | Bildschirmfoto Ergebnis | im Code fertig (Pause-Vermerk) | Code; Foto am letzten Stand fehlt |
+| P2 (W-2) | Eine Belegregel für jede Ausgabe (Titel, Stapelzeile, Suchbegriff, Kopieren, Teilen-Karte, Plattformtexte); Schuhe mit belegter Ledersohle heißen nicht „Lederschuhe“; Pullover mit Knötchen behält den Mangel | gemeinsame Fälle `Tests/export-faelle.json`, Test `testBulkConfirmNeverTakesUnsureFactsIntoListing` | im Code fertig | Code, Tests |
+| P3 (W-3) | Preis mit einer bewussten Wahl ohne zweiten Dialog; vier getrennte Dinge (grobe Orientierung, eigener Vergleich, eigener Inseratspreis, erzielter Erlös); „Nur grobe Orientierung. Vergleichsverkäufe können deutlich abweichen.“; unbestätigter Preis überall als Spanne und offen | Bildschirmfotos `4-ergebnis-orientierung`, `4-ergebnis-frage-preis` | im Code fertig; Teile davon mit Foto belegt (Prüf-Strang 30.11.) | Fotos, `PriceOrigin` |
+| P4 (W-4) | Übergabe je Plattform: „Titel kopieren“, „Text kopieren“, „Foto sichern“, „Plattform öffnen“; „Ist online“ nur nach Bestätigung; „Ohne Preis teilen“ ohne Hängen in „zu prüfen“ | Rundgang; Gerätetest W-12 | im Code fertig; **am iPhone ungeprüft** | Code; W-12-Tabelle in `APP.md` leer |
+| P5 (W-5) | Stapel als Arbeitsliste: „2 Teile brauchen dich“, je Zeile eine Aufgabe, „Bestätigte Inseratspreise“, nach der Übergabe „Nächstes offenes Teil“ | Foto Stapel | im Code fertig | Code |
+| P6 (W-6) | „Dir bleiben“ nachrechenbar; fehlt das Porto, „vor Versandkosten“ | Foto Ergebnis mit Rechnung | im Code fertig; Rechnung früher mit Foto belegt (Runde 5) | Foto, `KeepLinesView` |
+| P7 (W-7) | Angebot prüfen: ohne Vergleichspreis kein Urteil und kein Vorschlag; Verlauf in zwei festen Zeilen | Test `testBargainHistoryLineNamesOwnComparisonOrItsAbsence` | gebaut | Code, Test, Foto `4-angebot-beispiel` |
+| P8 (W-8) | Erster Start mit echtem Mustertext und „Erstes Teil fotografieren“; Bezahlseite trennt 3 Gratis-Teile und 7 Testtage, echte Store-Preise, eine Preisquelle, Bedingungen bei größter Schrift sichtbar | Fotos Begrüßung, Bezahlseite | gebaut; „Weiter“ auf der ersten Seite ist Kern-Text (Wunsch an den Kern) | Rezept, `STORE.md` |
+| P9 (W-9) | Texte: „Keine Materialangabe lesbar“, „Grobe Preisorientierung anzeigen“ mit Zusatz, Gratis-Zeile | Foto Profil | gebaut | Code |
+| P10 (W-10) | Freigabe-Protokoll (Abschnitt 3) | Protokoll im Repo | **offen** | – |
+| P11 (W-12) | Übergabe ohne Reste vom vorigen Teil (Teilen-Inhalt und Zwischenablage je Teil neu) | Test `HandoverTests`; Gerätetest-Tabelle in `APP.md` | im Code fertig; **Gerätetest durch den Inhaber offen** | Code, Test |
+| P12 (W-13) | Zustand „In Wiederwert fertig, bei der Plattform ergänzen“: fehlende Pflichtangabe wird genannt, nie erfunden | Test; Foto Stapel | im Code fertig | `Selling.platformGaps`, `APP.md` |
+| P13 (W-14) | Gescheiterte Auswertung zählt kein Gratis-Teil und legt nichts ab | Test `HandoverTests` | im Code fertig | `APP.md` |
+| P14 | Dienst läuft während der ganzen Apple-Prüfung (Guthaben, Warnung, Verhalten bei Ausfall) | Prüfliste vor dem Einreichen | **offen** | – |
+| P15 | Saison-Hinweis und Preissenkungs-Nachricht nur, weil getestet und ohne pauschale Senkung aus der Orientierung | Tests `testPriceDropMessageOnlyWithOwnPrice`, `testSeasonHintFollowsFixedDateAndOpenItems` | gebaut; Rest (a) „gesenkter“ Preis über dem eigenen Preis (`plan.waiting.slow`) in den Eingaben ohne Nachweis der Behebung: **offen**; Rest (b) Untergrenze aus der Orientierung laut `APP.md` behoben (`Selling.haggleFloor`) | Code, Tests |
+
+## 6. Vorsprung (zwei bis vier Punkte, sichtbar besser)
+
+Grundlage: Marktrunde 12/2026 („Der Platz von Wiederwert ist das, was die Plattformen nicht tun“) und Bauplan Abschnitt 3
+(„Behalten“). **Ungeprüft:** kein Punkt ist von Nutzern bestätigt.
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand | Beleg |
+| --- | --- | --- | --- | --- |
+| V1 | **Mehrere Plattformen aus einem Stapel:** ein Text je Plattform (Vinted, Kleinanzeigen, eBay), Übergabe an alle drei; keine Plattform-App kann das | Teil mit drei Reitern; Übergabe an jede Plattform im Gerätetest | gebaut; Übergabe am iPhone ungeprüft | Code; W-12 offen |
+| V2 | **Abhaken statt Glauben:** jede Angabe belegt oder bestätigt, sonst „bitte wählen“; Leitbild-Apps übernehmen KI-Vorschläge ohne Belegpflicht (Pressetext: „übernehmen, ändern oder verwerfen“) | verdeckter Lauf: 0 Sperrfehler am Inseratstext | gebaut; Lauf am Einreich-Stand offen | Tests, Belegregel |
+| V3 | **Arbeitsliste für viele Teile mit Fahrplan:** Stapel (laut Prüfer stärkster Bildschirm), Fahrplan je Teil, Ladenhüter, Saison-Hinweis | Foto Stapel mit „… brauchen dich“, Fahrplan | gebaut | Fotos (Prüf-Strang) |
+| V4 | **Ehrliches Geld:** „Dir bleiben“ nach Gebühren und Porto, Einnahmen „geschätzt → erzielt“, Angebot prüfen nur gegen eigenen Vergleich | Fotos `5-einnahmen`, Rechnung „Dir bleiben“ | gebaut | Fotos (Runden 4 und 5) |
+
+## 7. Vermeiden (bekannte Fehler der Nische)
+
+| Nr. | Fehler | Woran ein Test ihn erkennt | Stand | Beleg |
+| --- | --- | --- | --- | --- |
+| F1 | Preise in Dollar oder aus US-Märkten | Ergebnis zeigt nur Euro und deutsche Plattformen | vermieden | `resale.ts`, Kern `Marketplace` |
+| F2 | Abo-Falle: Wochenabo, Zusatzkäufe, viele Stufen | Bezahlseite zeigt nur Jahr und Monat | vermieden (Wochenabo seit 28.11. gestrichen) | `Recipe.swift`, `APP.md` |
+| F3 | Als Wert-App werben oder eine Preisvorhersage versprechen | Store-Text, Begrüßung, Bezahlseite ohne Preisversprechen | vermieden (Store-Text 29.11. nachgesehen) | Prüf-Strang, `STORE.md` |
+| F4 | Ein „Einstellen“ versprechen, das nicht ankommt | Gerätetest W-12 | Text vermieden („über das Teilen-Menü“); **Beweis offen** | `STORE.md`, `APP.md` |
+| F5 | KI-Text erfindet oder beschönigt | verdeckter Lauf, Export-Fälle | Regel gebaut; Lauf offen; Maße bei Kleidung fehlen | Marktrunde |
+| F6 | Konto-Zwang, Spam, Daten in der Wolke | kein Konto, Bestand nur auf dem iPhone, Abfang-Test | vermieden | `Tests/DataSheetTests.swift` |
+| F7 | Grenzen trotz Bezahlung, die vor dem Kauf nicht genannt sind | Bezahlseite nennt die Monatsgrenze 150 | **offen**: Monatsgrenze fehlt auf der Bezahlseite | Marktrunde, `APP.md` (faire Grenze vorläufig, Fragebogen 7.12.) |
+| F8 | Verlauf verschwindet bei App-Löschung oder neuem iPhone | Sicherung des Stapels | **offen** (Tabelle zum Teilen vorhanden, keine Sicherung) | Marktrunde |
+| F9 | **Nachahmung des Leitbilds** (neu): Kleinanzeigen-Grün oder Vinted-Türkis als Hauptfarbe; Logos, Maskottchen, nachgemachte Symbole; Wörter „Anzeige aufgeben“, „Kleinanzeigen KI“, „Scanner“, „Pur“, „Top-Anzeige“; Startseite mit Suchfeld und Kategorienraster | Durchsicht Texte und Farben nach WW-1 bis WW-8 | Regel neu; nichts gebaut | Inventar Abschnitt 3 |
+| F10 | **Marktplatz-Muster** (neu): Konto, Standort, Chat, Merkliste, kostenpflichtige Extras | keine solche Funktion in der App | vermieden, bleibt „nie“ | Bauplan K1, K2, K11, K12, K16, K17 |
+| F11 | Schwankende Werte für dasselbe Foto | dasselbe Foto dreimal | vermieden (A9 erfüllt, 29.11.) | Prüf-Strang |
+| F12 | Künstliche Wartezeit (Kern hielt 28.11. jedes Ergebnis mindestens 2,4 s zurück) | Zeit bis zum Ergebnis | **nicht nachgeprüft** seit 28.11. | alte Fassung F2 |
+
+## 8. Datenblatt (auch in `APP.md`)
+
+Maßgeblich ist das Datenblatt in `APP.md` (Stand 28.11./30.11., geprüft durch den Abfang-Test `Tests/DataSheetTests.swift`).
+Kurzfassung: Fotos (1 bis 3), Sprache und Land, optionaler Text, Korrekturen, Rückfrage, Fragebogen-Angaben und Art der
+Auswertung gehen nur bei einer Auswertung und erst nach der Zustimmung über den Vermittler an OpenAI; der Suchbegriff aus
+belegten Angaben geht nur beim Tipp auf „Verkaufte Artikel ansehen“ an eBay; App-Schlüssel und zufällige Gerätekennung an
+den Vermittler. Nicht übertragen: Name, Konto, Teile, Inserate, Preise, Verkäufe, Standort.
+
+**Bauplan und Daten:** Nach der Beschreibung im Bauplan sendet keines der Pakete WW-1 bis WW-9 etwas Neues an den Vermittler.
+Die Preisart (WW-4) steht nur im Inseratstext, der wie bisher über Teilen-Menü oder Zwischenablage geht (Ziel wählt der
+Nutzer). Die Vorschau (WW-5) wird aus derselben Quelle wie die Übergabe gebaut. Ort/Postleitzahl (K11) wird nie erfasst.
+Nach dem Bau den Abfang-Test erneut laufen lassen.
+
+| Tabelle | Quelle | Stand | Ablauf / Prüfen |
 | --- | --- | --- | --- |
-| V1 | Empfehlung je Plattform (Vinted, Kleinanzeigen, eBay.de) mit Grund, Verkaufsdauer und Link zum Selbst-Prüfen | Ergebnis: drei Zeilen, eine „Empfohlen“, je ein Satz und „Preise ansehen“ | erfüllt (`ItemResultView.swift`, Kern `PriceViews.swift`; auf dem Foto nicht zu sehen, weil weiter unten) |
-| V2 | Ehrliche Herkunft direkt am Preis: „KI-Schätzung, keine echten Verkaufsdaten“ | Das Wort „Schätzung“ steht an der großen Zahl, nicht nur im Kleingedruckten | teilweise. An der Zahl steht „Realistischer Verkaufspreis“; „Schätzungen“ steht nur klein unter dem Marktvergleich |
-| V3 | Klares Urteil „Lohnt sich das Einstellen?“ (unter etwa 5 Euro: spenden oder im Paket verkaufen) | Testfoto No-Name-Shirt: Ergebnis sagt „lohnt kaum“ mit Vorschlag | offen |
-| V4 | Warnhinweis bei Marken, die oft gefälscht werden, statt Echtheit vorzutäuschen | Testfoto Luxusmarke: Hinweis „Echtheit können wir nicht prüfen“ | teilweise. Die KI schreibt nur bei Anzeichen einen Satz in die Notiz (`proxy/src/recipes/resale.ts`); kein fester Hinweis |
+| Gebühren der Marktplätze | Kern `Marketplaces.feesAsOf` | 11/2026 | vor dem Einreichen prüfen |
+| Porto (DHL, Vergleich Hermes) | `Sources/Shipping.swift`, dhl.de | 30.11.2026 | Päckchen S ab 1.1.2027 4,49 € (in der App nach Datum); Hermes nicht gegengelesen |
+| Preistabelle | `proxy/src/recipes/shared/resale_table.ts`, Fassung 5 | 29.11.2026 | keine weitere Fassung zum Nachjustieren; Ergebnis an neuen Teilen 6 von 20; Abschläge Kleinanzeigen ×0,85 und eBay ×0,95 ungeprüft |
+| Pflichtangaben je Plattform (W-13) | `ListingPlatform.requiredFields` | Annahme 11/2026 | im Gerätetest W-12 gegenprüfen |
 
-## 5. Vermeiden (bekannte Fehler der Nische)
+## 9. Punktzahl
 
-| Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
+- Letzte geprüfte Zahl (gegen die alte Fassung): **86,5 von 100** · Teil A 35,2 (37 von 42) · Teil B 15,0 (6 von 8) ·
+  Eigenes Soll 36,3 (29 von 32) · Produkt 30 von 34, Genauigkeit 7 von 8 (Prüf-Strang, 30.11.2026 00:25 UTC).
+- **Diese Fassung ist nicht bewertet.** Pflicht, Vorsprung und Vermeiden sind neu gefasst (Abschnitte 5 bis 7); der Teil
+  „Eigenes Soll“ muss neu gezählt werden. Keine Selbstnote.
+- Offene Sperrpunkte (zuletzt genannt): gültiger Freigabe-Lauf mit dem Veröffentlichungs-Modell, Übergabe am iPhone
+  (W-12), gemessene Zeit des gründlichen Wegs (A16), Ja des Inhabers.
+- Nicht geprüft: alles aus dem Bauplan (nicht gebaut); Bau und Fotos des Stands `df532d9e`; Design-Lücken vom 3.12.
+  (im Code behoben, nicht gebaut, nicht fotografiert).
+
+## 10. Verlauf der Runden
+
+Nur Kurzform; Wortlaut der Runden, Prüf-Tabellen und Preistabellen-Fassungen stehen in der alten Fassung (Git).
+
+| Runde | Datum | Fassung | Punktzahl | Was besser wurde |
+| --- | --- | --- | --- | --- |
+| 0 | 28.11.2026 | Messlatte 1.1 | 55 | Ausgangswert |
+| 1 | 28.11.2026 | 1.1 | ca. 82 (vorläufig, Selbstbewertung) | Urteil, Echtheitshinweis, Korrektur, Sicherheitsstufe, Wochenabo gestrichen |
+| geprüft | 28.11.2026 | 2.0 | 50,0 | unabhängige Zählung vor Runde 1 |
+| 2 | – | 3.2 | 72,0 | Einzelheiten nicht in der alten Fassung |
+| 3 | 29.11. | 3.2 | 77,4 | erster Lauf ohne Sperrfehler (Testmodell), gleiches Foto gleicher Preis |
+| 4 | 29.11. | 3.2 | 80,8 | Herkunft des Preises je Ergebnis, Bezahlseite mit beiden Tarifen |
+| 5 und Nachsehen | 29.11. | 3.2 | 80,8 → 81,8 | Preis nur noch grobe Orientierung (Eichung 6 von 20), Versprechen ohne Preis, A12 erfüllt |
+| 6 und Nachsehen | 29./30.11. | 3.2 | 83,0 → 84,3 → 85,2 → 86,5 | eine Regel fürs Bestätigen, unbestätigter Preis überall offen, A17 erfüllt |
+| Einreich-Stand | 30.11. | Astra 4 | – | gültige Liste W-1 bis W-14, Pause 14:30 UTC |
+| Nachträge | 3.12. | – | – | Lehren aus GainPlate (Design-Lücken), Marktrunde 12/2026 |
+| **Leitbild** | **5.12.** | **3.2** | **nicht bewertet** | **diese Fassung: Leitbild Kleinanzeigen, Bauplan WW-1 bis WW-9** |
+
+## 11. Hauptaufgabe mit Tippern bis zum Ziel und Übergabe (Messlatte Nr. 33)
+
+**Hauptaufgabe:** ein weiteres Teil fotografieren und als geprüftes Inserat an eine Plattform übergeben.
+
+| Weg (zweites Teil, gezählt am Code, Stand Urteil 3) | Tipper | Gemessen? |
+| --- | --- | --- |
+| schnell: Foto-Knopf, Auslöser, „Orientierung nehmen“, „Angaben stimmen, an Vinted übergeben“ | 4 + 1 im Teilen-Menü | nein |
+| gründlich: Foto-Knopf, Auslöser, „Verkaufte Artikel ansehen“, „Fertig“, Preis tippen, „Übernehmen“, „Angaben stimmen, an Vinted übergeben“ | 6 + 1 im Teilen-Menü | nein (A16 offen) |
+| älterer Stand, am Gerät gemessen | 4 in Serie, 5 vom Stapel, Auswertung rund 4 s | ja (älter) |
+
+- Übergabe: Teilen-Menü des iPhones mit Foto und Text, dazu „Titel kopieren“, „Text kopieren“, „Foto sichern“,
+  „… öffnen“; „online“ setzt nur der Nutzer. Plattform vorausgewählt (zuletzt genutzte, sonst Empfehlung), Versandart
+  gemerkt. Ob die Plattform-App Text aus dem Teilen-Menü übernimmt, ist offen (W-12).
+- **Zeit gegen einen neuen Chat in einer allgemeinen KI-App:** nicht gemessen.
+- Leitbild zum Vergleich: Hauptablauf Kleinanzeigen in 9 Schritten (Anmelden, „Anzeige aufgeben“, Fotos, KI-Vorschlag,
+  Pflichtfelder, Preis, Versand/Ort, Hinweis auf Extras, Veröffentlichen). Tipper dort nicht gezählt (Store-Bilder nicht
+  lesbar).
+- **Achtung Bauplan:** Die Vorschau „So sieht dein Inserat aus“ (WW-5) liegt vor „Inserat für … teilen“. Ist sie ein
+  Pflichtschritt, steigen beide Wege um einen Tipper. Der Bauplan legt das nicht fest; vor WW-5 klären (Abschnitt 14, W6).
+
+## 12. Vorlagen-Blatt (Messlatte Nr. 34)
+
+### 12.1 Vorlagen
+
+| Rolle | App | Wofür übernommen | Warum |
 | --- | --- | --- | --- |
-| F1 | Preise in Dollar oder aus US-Märkten | Ergebnis zeigt nur Euro und deutsche Plattformen | erfüllt (vermieden; `resale.ts`, `shared/price.ts`) |
-| F2 | Zusatzkäufe auf das Abo obendrauf, künstliche Wartezeit | Durchsicht aller Kaufstellen; Zeit bis zum Ergebnis | teilweise. Keine Zusatzkäufe. Aber der Kern hält jedes Ergebnis mindestens 2,4 Sekunden zurück (`ScanFlow.swift`) |
-| F3 | Wochenabo | Bezahlseite zeigt nur Monat und Jahr | erfüllt (28.11.): Wochenabo gestrichen, 7 Tage gratis, dann Monats- oder Jahresabo |
-| F4 | Mit „echten Verkaufspreisen“ werben, wenn nur die KI schätzt | Kein Text behauptet einen Vergleich, der nicht stattfindet | teilweise. Während der Auswertung steht „Vergleiche Preise auf den Marktplätzen …“ (`scan.step.3`), obwohl nur die KI schätzt |
-| F5 | Schwankende Werte für dasselbe Teil | Dasselbe Testfoto zweimal: Spanne weicht höchstens wenig ab | nicht prüfbar (0 Punkte). Es gibt noch keine Testfotos (Stufe 2) |
+| **Leitbild** (neu, Entscheidung 5.12.) | Kleinanzeigen | Inserat-Ablauf: Formular von oben nach unten, Fotoleiste, Preisart, Vorschau, Erfolgsmoment, „meine Inserate“ | einzige große App in DE mit allen drei Schritten (Inserat aus Foto, Preis per Foto angekündigt, KI im Chat); größte belegte Reichweite; Maßstab der Nutzer („mindestens so bequem wie Kleinanzeigen selbst“, 04-Datei) |
+| **Zweitbild** (neu) | Vinted | nur Ablauf „Artikel hochladen“: Zustand als Liste (V5), Paketgröße (V7), Mängel zeigen (V1, V2) | wichtigstes Ziel für Kleidung; keine eigene Foto-KI belegt, daher kein Vorbild für den Foto-Ablauf |
+| frühere Vorlagen (bleiben für das Drumherum) | Vendly, Bidstitch, Flippr | Reiter je Plattform, Kopieren je Feld, Inventar, Ziel, Erinnerungen, Export, Bestätigen oder ändern | übernommen bis 28.11.; Abdeckung zuletzt 84 % (Prüfer) bzw. 90 % (eigene Zählung) |
+| nicht gewählt | momox fashion | nur Vorbild für Vertrauen und Einfachheit | Festpreis-Ankauf, anderes Modell |
 
-## 6. Punktzahl
+**Risiko der Wahl:** Kleinanzeigen ist ein Marktplatz, Wiederwert ein Werkzeug vor dem Marktplatz. Übernommen wird nur der
+Inserat-Ablauf, nicht Suche, Konto oder Chat.
 
-Rechenweg: Teil A 21 Punkte, erfüllt 2, teilweise 1, offen 0, umgerechnet auf 40. Teil B 4 Punkte zu je 5. Eigenes Soll 16 Punkte zu je 2,5.
+### 12.2 Übernommene Funktionen und Abläufe mit Stand
 
-### Teil A
+Aus dem Leitbild (Bildschirm K1 bis K20; Spalte „Stand“ = heute in Wiederwert; „jetzt“-Pakete siehe Abschnitt 13):
 
-| Punkt | Stand | Beleg |
-| --- | --- | --- |
-| A1 ⛔ | erfüllt | Einstieg direkt zur Kamera, 3 gratis, Ergebnis bleibt sichtbar (`Recipe.swift`, Kern `ScanFlow.swift`) |
-| A2 | offen | Begrüßung nennt keinen Preis (`Wiederwert-1-begruessung.jpg`) |
-| A3 ⛔ | teilweise | Schließen und Wiederherstellen sichtbar (`Wiederwert-7-bezahlseite.jpg`). Preis, Zeitraum und Testphase stehen laut Code im Kleingedruckten; ein Abbuchungstag als Datum fehlt. Auf dem Foto sind keine Abos geladen, also nicht am Bild belegt |
-| A4 ⛔ | teilweise | Laut Code echter Preis, Jahresabo vorausgewählt, kein zweites Angebot (Kern `PaywallView.swift`). Am Foto nicht belegt, kein Rundgang mit geladenen Abos |
-| A5 | teilweise | Keine Zusatzkäufe; Mindestwartezeit 2,4 s im Kern |
-| A6 | teilweise | Profil zeigt „Wiederherstellen“; „Abo verwalten“ nur für zahlende Nutzer, keine Erklärung zum Kündigen (`Wiederwert-6-profil.jpg`, Kern `CoreSettingsView.swift`) |
-| A7 | teilweise | Spanne ja, Sicherheitsstufe nein |
-| A8 | teilweise | Grund je Plattform und beim Zustand; der Preis selbst hat kein „weil“ |
-| A9 | teilweise | Ergebnisse werden gespeichert; Stabilität nicht gemessen |
-| A10 | teilweise | Falsches Motiv wird abgelehnt und zählt nicht (`result.none.*`); unscharfe Fotos nicht eigens behandelt, nicht getestet |
-| A11 | offen | Ergebnis lässt sich nicht korrigieren und neu auswerten |
-| A12 ⛔ | teilweise | Hinweis „Schätzungen, keine Garantie“ vorhanden; aber „Vergleiche Preise auf den Marktplätzen …“ und „Realistischer Verkaufspreis“ behaupten mehr, als geschieht. Keine Testfotos mit Fallen |
-| A13 | teilweise | Stand der Gebühren sichtbar („Stand 11/2026“); der Preis ist nicht klar als KI-Schätzung gekennzeichnet |
-| A14 | erfüllt | „Verkauf starten“, „Dein nächster Schritt“ (`Wiederwert-3-start.jpg`) |
-| A15 | teilweise | Verlauf und Einnahmen ja (`Wiederwert-5-einnahmen.jpg`); keine Erinnerung |
-| A16 | erfüllt | Gebühren, Inseratspreis und Einnahmen rechnet das Gerät (`Selling.swift`, Kern `Pricing/`) |
-| A17 | teilweise | Satz „deine Daten bleiben auf deinem iPhone“ in der Begrüßung; kein Export der Liste |
-| A21 ⛔ | erfüllt im Code (Kern-Runde 1, 28.11.) | Zustimmungs-Bildschirm vor dem ersten Foto aus dem Kern, Bildschirmfoto „zustimmung“ in docs/screenshots; Freigabe-Lauf steht aus |
-| A18 | erfüllt | 3 Seiten, Antworten gehen in Empfehlung und Preis ein (`Recipe.swift`) |
-| A19 ⛔ | teilweise | Kein Bericht der Stufe 1 vorhanden. Auf Fotos verdeckt der Knopf „Teil bewerten“ Inhalte („Sparziel err…“ in `Wiederwert-5-einnahmen.jpg`, „Alle Daten löschen“ in `Wiederwert-6-profil.jpg`). Große Schrift nicht geprüft |
-| A20 ⛔ | teilweise | Keine Note für Menschen, kein Schutzthema. Aber große Überschneidung mit Verkaufsklar (beide: Foto, Preis je Plattform, Inseratstext, Verkaufs-Fahrplan): Risiko bei Apple-Regel 4.3 |
-
-Summe Teil A: 22 von 42 Rohpunkten = **21,0 von 40**.
-
-### Teil B (Gruppe B4)
-
-| Punkt | Stand | Beleg |
-| --- | --- | --- |
-| B4.1 Euro und deutsche Plattformen zuerst | erfüllt | `resale.ts`, Kern `Marketplace.swift` |
-| B4.2 Erzielte Preise von Angebotspreisen trennen, nichts „echt“ nennen | teilweise | Link zu verkauften eBay-Artikeln vorhanden; Schätzung nicht klar als KI-Schätzung benannt, siehe F4 |
-| B4.3 Inseratstext sachlich, mit abgefragtem Zustand und Mängeln | teilweise | Anweisung an die KI ist sachlich (`resale.ts`); Zustand wird nicht abgefragt, Texte nicht getestet, Text in der App nicht änderbar |
-| B4.4 Preise nicht hinter harter Schranke (sinngemäß, der Punkt nennt Karten) | teilweise | 3 gratis, danach Schranke; gespeicherte Teile bleiben nutzbar |
-
-Summe Teil B: **12,5 von 20**.
-
-### Eigenes Soll
-
-5 erfüllt (P2, P4, P5, V1, F1), 7 teilweise (P1, P3, P7, V2, V4, F2, F4), 4 offen oder nicht prüfbar (P6, V3, F3, F5): **21,3 von 40**.
-
-### Ergebnis
-
-- Allgemeine Messlatte (Teil A, 40 Punkte): 21,0
-- Nische (Teil B, 20 Punkte): 12,5
-- Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): 21,3
-- **Summe: 55 von 100** (Grundniveau 70 nicht erreicht)
-- Offene Sperrpunkte (Stand 28.11. spät: A21 im Code erfüllt): A3, A4, A12, A19, A20 (teilweise)
-- Offene Pflichtpunkte: P6 (offen), P1, P3, P7 (teilweise)
-
-## 7. Nächste Runde: die 5 wirksamsten Änderungen
-
-In der App:
-1. Ehrliche Texte: „Vergleiche Preise auf den Marktplätzen …“ ersetzen, die große Zahl als „KI-Schätzung“ benennen, Sicherheitsstufe in Worten zeigen (A7, A12, A13, B4.2, P1, V2, F4).
-2. Ergebnis korrigierbar machen: Marke, Größe, Material und Zustand ändern und neu bewerten (A11, P3, P6, B4.3).
-3. Urteil „Lohnt sich das Einstellen?“ und fester Hinweis bei oft gefälschten Marken; Versandkosten in „bleibt dir übrig“ einrechnen (V3, V4, P7).
-4. Wochenabo streichen und den Unterschied zu Verkaufsklar schärfen (nur Kleidung, Schrank-Wert, Urteil je Teil), damit Apple die Apps nicht als doppelt wertet (F3, A20).
-
-Wunsch an den Kern:
-5. Zustimmungs-Bildschirm vor dem ersten Foto mit Namen des KI-Dienstes (A21); Abbuchungstag als Datum auf der Bezahlseite (A3); „Abo verwalten und kündigen“ für alle im Profil (A6); Preis-Hinweis am Ende der Begrüßung (A2); Mindestwartezeit von 2,4 s abschaltbar (A5); Knopf „Teil bewerten“ darf keine Inhalte verdecken (A19); Export der Liste und Erinnerung für liegende Inserate (A15, A17).
-
-## 7b. Pilot-Weg „vom Stapel zum geprüften Inserat“ (2026-11-28 spät, Vorschlag docs/KOMPROMISS.md, noch nicht vom Inhaber entschieden)
-
-Gebaut, damit der enge Pilot sofort testbar ist, ohne den bisherigen Weg zu entfernen:
-- Karte „Inserat prüfen und kopieren“: Marke, Größe, Material, Zustand und Mängel einzeln bestätigen; erst dann lässt sich kopieren (Sperrfehler erfundene Marke/Material/Zustand). Fehlt das Etikett, steht „Keine Marke erkennbar“ bzw. Material wird nicht genannt.
-- Ein Inserat je Plattform (Vinted mit Suchwörtern, Kleinanzeigen und eBay ohne; eBay-Titel bis 80 Zeichen, sonst 60), Angaben-Liste nur aus bestätigten Feldern.
-- Schalter im Profil „Preis-Schätzung zeigen“. Aus: kein Urteil, keine Preiskarte, keine Marktplatz-Preise, kein Preis im Inserat. An: der Preis im Inserat ist genau der gewählte Preis aus demselben Vorgang (Sperrfehler „Preis weicht ab“).
-- Rezept `resale.ts`: Material und Größe nur vom Etikett, nie Marke/Material/Größe im Text, die im Ergebnis leer sind, nie ein Preis im Text.
-- Messpunkt für die Prüffrage (20 % schneller): Zeitpunkt des ersten Kopierens wird am Teil gespeichert (`listingReadyAt`, nur auf dem iPhone).
-- Haupteinstieg ist jetzt der **Stapel** (Reiter „Stapel“ statt „Start“, Messlatte 3.2 Nr. 28): Zähler „Prüfen / Inserat fertig / Online“, großer Knopf „Nächstes Teil fotografieren“, Teile nach Stand gruppiert. Im Ergebnis ist „Ablegen und nächstes Teil“ der Hauptknopf. Je Teil im Stapel: Angaben bestätigen, Inserat je Plattform kopieren, „Ist online“. Ein Inseratspreis je Vorgang (`Selling.listingPrice`, gleiche Rechnung wie im Fahrplan).
-- Bildschirmfotos ohne Preis: `3-stapel-ohne-preis`, `4-ergebnis-ohne-preis`.
-Offen: Standard des Preis-Schalters (bleibt an, bis der Inhaber entscheidet), Fahrplan ohne Preis, mehrere Teile auf einem Foto.
-
-## 7c. Zielablauf des Inhabers: Foto, Preis, ein Knopf zur Plattform (2026-11-28 spät, Messlatte 3.2 Nr. 24–33)
-
-Der Preis erscheint sofort nach dem Foto als Spanne, gekennzeichnet als KI-Schätzung (Schalter bleibt an, abschaltbar im Profil). Gebaut:
-- Plattform vorausgewählt: die zuletzt genutzte, sonst die Empfehlung (`Selling.preselectedPlatform`), wird gemerkt.
-- Versandart einmal im Profil festlegen („Versand oder Abholung“ usw.), steht dann in jedem Inserat; nie von der KI angenommen.
-- Ein Knopf „Angaben stimmen – an Vinted übergeben“: bestätigt die sichtbar aufgelisteten Angaben, legt das Teil im Stapel ab, merkt den Inseratspreis, kopiert Titel und Text und öffnet das Teilen-Menü von iOS mit Foto und Text. Danach ist der Hauptknopf „Nächstes Teil fotografieren“.
-- Übergabe: Teilen-Menü (Foto und Text). Offizielle Schnittstellen zum Einstellen: Vinted und Kleinanzeigen bieten privaten Verkäufern keine offene Schnittstelle (Stand eigene Kenntnis, nicht belegt, vor dem Einreichen prüfen); eBay hat eine Verkaufs-Schnittstelle mit Anmeldung, das wäre ein eigenes Vorhaben mit Entscheidung des Inhabers. Deshalb jetzt: Teilen-Menü plus Text in der Zwischenablage.
-- Erster Bildschirm: „Ein Foto. Inserat für jede Plattform.“ und „Nicht an eine Plattform gebunden“ (Nr. 33, Hauptvorteil vorn).
-
-**Tipper beim zweiten Teil, vom Foto bis zur Übergabe (gezählt am Code):** 1 Auslöser, 2 „Weiter“ (weil Etikett- und Mängelfoto möglich sind), 3 „Angaben stimmen – an … übergeben“, 4 App im Teilen-Menü wählen = **4 Tipper**, Zielwert erreicht. Das Öffnen der Kamera für das zweite Teil ist der Knopf „Nächstes Teil fotografieren“ am Ende des ersten. Nicht gemessen: Zeit gegen einen neuen ChatGPT-Chat (Test-Strang), ob die Plattform-App Text aus dem Teilen-Menü übernimmt (sonst Einfügen aus der Zwischenablage, ein Tipper mehr).
-
-## Offen für den Inhaber
-
-- **eBay-Verkaufs-Schnittstelle (eigenes Vorhaben, nicht gebaut):** Bringt: das Inserat geht mit einem Tipper direkt zu eBay, ohne Einfügen. Kostet: ein eBay-Entwicklerkonto auf den Namen des Inhabers, die Anmeldung jedes Nutzers bei eBay in der App (Zugangsschlüssel nur auf dem iPhone), Pflege bei Änderungen der Schnittstelle und deren Regeln, ein neues Datenblatt (Inserat geht an eBay). Entscheidung beim Inhaber.
-
-## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 2026-11-28 spät)
-
-Grundlage: `docs/branche/funktionen/Wiederwert.md` und `Verkaufsklar.md` (Store-Daten 28.11.2026). Keine 1:1-Kopie, keine fremden Texte, Bilder oder Namen.
-
-**Vorlagen:** Bidstitch (beste Noten, Begründung am Preis, Teilen-Karte, Freude-Moment), Underpriced (Spanne mit Sicherheit, Rechnung bis „bleibt dir“, Verhandeln, Prüfliste statt Echtheits-Urteil), SnapFlip (deutsch, je Marktplatz ein Entwurf, Rückfrage bei Unsicherheit). Für das Inserat zusätzlich Vintly/VintSnap (Vinted-Entwurf, „schnell / fair / maximal“).
-
-| Nr. | Übernommen aus der Vorlage | Stand |
-| --- | --- | --- |
-| 2 | Mehrere Fotos je Teil mit klarer Aufgabe (Teil, Etikett, Mangel) | gebaut |
-| 3 | Mehrere Teile in einem Durchgang | gebaut als Stapel (Haupteinstieg), ohne Aufpreis |
-| 4 | Ohne Foto: Name eintippen, Bildschirmfoto einer Anzeige | fehlt (Kern „Text-Modus“) |
-| 7 | Rückfrage bei Unsicherheit | fehlt (Kern „Antipp-Fragen“) |
-| 8, 16 | Angaben prüfen und ändern, Preis rechnet neu | gebaut (Korrektur + Neubewertung, Bestätigen je Angabe) |
-| 9 | „Das macht dein Teil besonders“ | fehlt |
-| 10 | Prüfliste statt Echtheits-Urteil bei oft gefälschten Marken | gebaut |
-| 11, 12, 13 | Spanne, Sicherheit in Worten mit Grund, „weil“-Zeile am Preis | gebaut |
-| 14 | Echte Marktdaten neben der Schätzung | fehlt (Grundsatzfrage, nur erlaubte Quellen) |
-| 15 | Neupreis-Zeile fürs Inserat | fehlt (Rezept-Feld nötig) |
-| 18 | Urteil in einem Wort („Lohnt sich das Einstellen?“) | gebaut |
-| 19 | Was nach Gebühren und Versand bleibt | teilweise (Versand fehlt) |
-| 20 | Beste Plattform mit Grund | gebaut |
-| 22 | Verhandeln: Einstellpreis und Untergrenze | gebaut („Stell für … ein, nimm Angebote ab … an“) |
-| 23 | Je Plattform ein eigener Entwurf, kopieren | gebaut, dazu Übergabe mit einem Knopf |
-| 25, 26 | Verlauf und Stand je Teil | gebaut (Stapel mit Stand, Einnahmen) |
-| 27 | Gesamtwert des Schranks | gebaut (nur bei eingeschaltetem Preis, als KI-Schätzung) |
-| 28 | Liste als Datei | gebaut (Tabelle teilen, ohne Abo) |
-| 29 | Teilen-Karte mit Foto und Besonderheit | gebaut (ohne Besonderheit) |
-| 30 | Sparziel | gebaut |
-
-**Übernahme-Liste nach dem Vorlagen-Blatt des Übersichts-Strangs** (Hauptvorlage Vendly, dazu Bidstitch und Flippr; `docs/branche/funktionen/Wiederwert.md`, Abschnitt „Vorlagen-Blatt“, Zweig cznay1 e38b949; Abläufe aus Store-Fotos, Tipper geschätzt):
-
-| Funktion der Vorlage | Stand bei uns |
-| --- | --- |
-| Inserat-Seite mit Reitern je Plattform, „Kopieren“ je Feld (Vendly) | gebaut |
-| Stift je Feld zum Ändern (Vendly) | gebaut (Ändern je Plattform, Übergabe nimmt die eigene Fassung) |
-| Ein Knopf „Plattform öffnen“, kopiert Text und sichert Fotos (Vendly) | gebaut: „Bei … einstellen“ (Teilen-Menü mit Foto und Text, Text in der Zwischenablage), danach „… öffnen und Text einfügen“ direkt zur Seite „Artikel einstellen“ |
-| Fotostudio: sauberer Hintergrund (Vendly) | gebaut (Kern `PhotoStudioView`, Knopf unter dem Foto im Ergebnis; Studiofoto geht in Inserat, Stapel und Karte) |
-| Inventar mit drei Zuständen, Suche (Vendly) | gebaut (Stapel: Prüfen, Inserat fertig, Online, Verkauft; Suche nach Teil oder Marke) |
-| Gewinn je Teil, drei Geld-Zahlen (Vendly) | teilweise (Erlös je Teil und Einnahmen; Einkaufspreis bewusst nicht, wir verkaufen Eigenes) |
-| Ziel-Ring (Vendly) | gebaut (Sparziel in Euro) |
-| Abend-Runde (Vendly) | gebaut (Erinnerung um 19 Uhr, im Profil einschaltbar) |
-| Ladenhüter mit Preisvorschlag (Vendly) | gebaut (nach 14 Tagen online: Karte im Stapel und Erinnerung; nie unter dem schnellen Preis) |
-| Wochen-Rückblick (Vendly) | gebaut (Karte „Deine letzten 7 Tage“ in Einnahmen) |
-| Ratgeber-Reiter (Vendly) | bewusst weggelassen: Tipps stehen je Teil im Ergebnis, ein eigener Reiter lenkt vom Stapel ab |
-| Echtheits-Prüfung mit Begründung, nie Zertifikat (Vendly) | gebaut als Prüfliste zum Aufklappen bei oft gefälschten Marken, ausdrücklich ohne Urteil |
-| Wert mit Belegen und Sicherheitsstufe (Bidstitch) | teilweise (Spanne, Sicherheit mit Grund, „weil“-Zeile; keine echten Vergleichsverkäufe) |
-| Sammlung mit Gesamtwert (Bidstitch) | gebaut (Zeile „Wert im Stapel“ im Kopf des Stapels, Summe der Inseratspreise offener Teile) |
-| Ergebnis als Karte teilen (Bidstitch) | gebaut (eigene Karte mit Foto, Name und geschätzter Spanne) |
-| Viele Teile aus einem Foto (Flippr) | offen (Stapel nacheinander gebaut) |
-| Treffer bestätigen oder ändern, neu rechnen (Flippr) | gebaut |
-| Export als Tabelle (Flippr) | gebaut |
-| Menü mit Plus in der Mitte (Vendly) | gebaut seit 28.11. spät: Menüleiste `dock` (Stapel, Prüfen, Mittelknopf, Einnahmen, Profil), kein schwebender Knopf mehr |
-| Start mit zwei Knöpfen „Wert und Inserat“ / „Angebot prüfen“ | gebaut als zwei Wege: Mittelknopf (verkaufen) und Reiter „Prüfen“ (Angebot oder Bildschirmfoto einer Anzeige, verlangter Preis, Urteil, Gegenangebot, Spielraum beim Weiterverkauf, Verlauf nur auf dem Gerät) |
-
-**Abdeckung (Stand 28.11. spät, nach der Zählung des Prüfers: 19 Zeilen ohne die weggelassene):** 17 gebaut, 2 teilweise (Gewinn je Teil, Wert mit Belegen), 1 offen (viele Teile aus einem Foto). (17 + 2 × 0,5) / 20 = **90 %**. Vorher nach Prüfer-Zählung 66 %.
-**Größte Lücken:** 1. echte Belege am Preis (nur aus erlaubter Quelle), 2. viele Teile aus einem Foto, 3. Übergabe am Gerät mit Vinted und Kleinanzeigen nachmessen (Tipper bis „online“).
-
-**Tipper bis zum Teilen-Menü (zweites Teil):** Mittelknopf (1), Auslöser (2, Auswertung startet sofort, Kern `autoAnalyzeAfterFirstShot`), „Bei Vinted einstellen“ (3). Beleg folgt mit dem nächsten Bildschirmfoto-Lauf.
-
-**Preis-Verlässlichkeit (Gegenprüfung A9):** Feste Rechenregel im Rezept (Ausgangspreis nach Marke und Art, Zuschlag oder Abschlag nur nach Zustand, Spanne ±25 %, gleiche Rundung). „Recht sicher“ nur noch bei Marke vom Etikett, enger Spanne (hoch durch niedrig höchstens 1,8) und ohne Echtheits-Zweifel (`Selling.confidence`, Test). Wiederholungslauf mit dem neuen Rezept steht aus.
-
-**Weggelassene Nachteile:** Bezahlschranke ohne Gratis-Ergebnis, Wochenabo, Zusatzkäufe, scheingenaue Zahlen, Echtheits-Urteil, langer Fragebogen vor dem Nutzen, Feed und Konto.
-
-**Eigenes obendrauf:** Preis nach Geduld, Stapel mit 4 Tippern bis zur Übergabe, Versandart und Plattform gemerkt, jede Angabe vom Verkäufer bestätigt, alles nur auf dem iPhone.
-
-**Nächste Lücken in dieser Reihenfolge:** 19 Versand, 10 Prüfliste, 29 Teilen-Karte, 15 Neupreis, 9 Besonderheit, dann 4 und 7 mit dem Kern.
-
-## 7a. Stand nach Runde 1 (2026-11-28, vorläufige Selbstbewertung)
-
-Unabhängig geprüft (Messlatte 2.0, Sammelzweig vor Runde 1): 50,0. Selbstbewertung nach Runde 1 laut Code und Tests: **etwa 82**. Sie zählt erst, wenn der Prüf-Strang sie mit neuen Bildschirmfotos bestätigt.
-
-Umgesetzt:
-- Urteil „Lohnt sich das Einstellen?“ ganz oben (einzeln, als Paket, spenden), Schwellen 12 € und 5 € (`Selling.swift`, `SellVerdict`) – V3
-- Fester Hinweis bei oft gefälschten Marken (`Selling.oftenFaked`) – V4
-- Ergebnis korrigierbar: Marke, Größe, Material, Zustand ändern und neu bewerten (Kern `CorrectionSheet` + `reanalyze`) – P3, P6, A11
-- Sicherheitsstufe in Worten mit Grund (`ConfidenceBadge`, Stil Balken), „KI-Schätzung“ an der großen Zahl, `SourceNote` – P1, V2, A7, A13
-- „Vergleiche Preise auf den Marktplätzen“ ersetzt durch „Schätze den Wiederverkaufswert“, Vorteil „Einschätzung je Marktplatz“ – F4, A12
-- Satz zu Gebühren und Porto („dir bleibt fast der ganze Preis“) – P7 teilweise
-- Wochenabo gestrichen (`Recipe.swift`, `APP.md`, `docs/EINRICHTUNG.md`) – F3
-- Datenschutz-Satz ehrlich: Foto wird nur zur Auswertung übertragen – A17 teilweise
-- Falsches Motiv: Kern-Ablehnung mit Tipp (`rejection`) – A10
-- Abgrenzung zu Verkaufsklar in der Begrüßung: nur Kleidung, Schuhe, Taschen, Urteil je Teil – A20 teilweise
-
-Noch offen (nächste Runde):
-- A3, A4: Bezahlseite mit geladenen Abos fotografieren
-- A12: Testfotos mit Fallen (No-Name-Shirt, Luxus-Fälschung)
-- A19: Menüleiste verdeckt Inhalt (Kern-Runde 2)
-- A20: Überschneidung mit Verkaufsklar weiter beobachten
-- P7: Versand je Plattform als Zahl
-- F5: gleiche Spanne bei gleichem Foto messen
-- A15/A17: Export der Liste, Erinnerung für liegende Teile
-
-## 8. Verlauf der Runden
-
-| Runde | Datum | Punktzahl | Was besser wurde |
+| Nr. | Leitbild-Bildschirm | Stand heute | Entscheidung |
 | --- | --- | --- | --- |
-| 0 (erste Messung) | 2026-11-28 | 55 | Ausgangswert, noch nichts geändert |
-| 1 | 2026-11-28 | ca. 82 (vorläufig) | siehe Abschnitt 7a |
+| K3 | ein deutlicher Einstieg | gebaut (Mittelknopf, direkt zur Kamera) | jetzt: halten; Beschriftung ist Kern-Wunsch |
+| K4 | mehrere Fotos, Vorschaubilder | bis 3 Fotos gebaut; Fotoleiste im Ergebnis fehlt | jetzt Fotoleiste (WW-2); später mehr Fotos |
+| K5 | KI füllt vor, Stichworte tippen oder diktieren | gebaut; Diktat-Hinweis fehlt | jetzt Hinweis (WW-8); später Eintippen ohne Foto |
+| K6 | Kategorie mit KI-Vorschlag | fehlt (nur interne Gruppe) | später |
+| K7 | Titel und Beschreibung im Formular | gebaut (Text je Plattform) | jetzt: nur Anordnung (WW-2) |
+| K8 | Pflichtangaben als Auswahlzeilen | gebaut als Abhak-Liste | jetzt Auswahlzeilen (WW-3), Belegregel bleibt |
+| K9 | Preis mit Preisart; KI-Preis | eigener Preis gebaut; Preisart fehlt; KI-Preis bewusst nicht | jetzt Preisart (WW-4); später KI-Preis nur nach besserer Messung |
+| K10 | Versand oder Abholung | gebaut mit Porto und „Dir bleiben“ | jetzt: nur Position (WW-2) |
+| K12 | Hinweis auf Kosten | Gebühren in „Dir bleiben“ gebaut | Gebührenhinweis halten; Extras nie |
+| K13 | Vorschau, dann ein Knopf | Prüfkarte und Übergabe gebaut; Vorschau wie für Käufer fehlt | jetzt (WW-5) |
+| K14 | Bestätigung „online“ | Satz „Im Stapel abgelegt. Noch nicht online.“ | jetzt eigener Erfolgsmoment (WW-6) |
+| K15 | „Meine Anzeigen“ mit Bild, Titel, Preis, Stand | Stapel gebaut | jetzt Zeilen und Schnellaktionen (WW-7) |
+| K16 | Nachrichten mit KI-Antwort | Preissenkungs-Nachricht, Gegenangebot-Beispiel | Chat nie; später „Antwort vorschlagen“ zum Kopieren |
+| K18 | Einstellungen, KI abschaltbar | gebaut (Profil, Schalter Preisorientierung) | halten |
+| K19 | Bezahlvariante | gebaut, anderes Modell (Abo, 3 gratis, faire Grenze) | halten, kein Umbau |
+| K20 | Wert per Foto | nur grobe Orientierung und Link | später, nur nach neuer Messung; nie als Wert-App werben |
+| V1, V2, V5, V7 | Vinted: Mängel zeigen, Zustand, Paketgröße | gebaut (drittes Foto „Mängel“, Zustand, Paketgröße) | in WW-2 und WW-3 enthalten |
 
-## Neue Marktfunde (Runde 3, 2026-11-28 abends)
+Aus den früheren Vorlagen (Stand der alten Fassung, 28.11. spät; nicht neu geprüft): gebaut sind Reiter je Plattform,
+Ändern je Feld, „Plattform öffnen“, Fotostudio, Inventar mit Ständen und Suche, Ziel-Ring (Sparziel), Abend-Runde,
+Ladenhüter, Wochen-Rückblick, Prüfliste statt Echtheits-Urteil, Teilen-Karte, Bestätigen oder ändern, Tabelle,
+Menü mit Mittelknopf, zwei Wege am Start, Verhandeln mit Einstellpreis und Untergrenze (aus dem eigenen Preis).
+Teilweise: Gewinn je Teil, Wert mit Belegen (Link statt Vergleichsverkäufe in der App). Offen: viele Teile aus einem Foto
+(Erstes Update), Name eintippen statt Foto (Erstes Update), „Das macht dein Teil besonders“. Gestrichen: Neupreis-Zeile.
 
-Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+### 12.3 Weggelassene Nachteile
 
-- Kleinanzeigen kündigt einen eigenen Foto-Scanner für Wert und Nachfrage an: Vorsprung muss plattformübergreifend und bei Kleidung genauer sein (Marke, Zustand, Größe).
+Startseite mit Suche und Kategorien, Konto vor dem ersten Inserat, Standort, kostenpflichtige Extras, Chat, Merkliste und
+Suchaufträge (alles Leitbild, „nie“); Bezahlschranke ohne Gratis-Ergebnis, Wochenabo, Zusatzkäufe, scheingenaue Zahlen,
+Echtheits-Urteil, langer Fragebogen vor dem Nutzen, Feed (frühere Vorlagen); KI-Preis als Vorschlag (traf an neuen Teilen
+6 von 20).
 
-## Preis als Orientierung, Beleg führt (seit 29.11.2026 nachmittags)
+### 12.4 Eigene Zusätze (bleiben in der nahen Fassung unverändert)
 
-Ergebnis der Eichung an neuen Teilen (Test-Strang, 3eas0q 14cd82bc und 2b6464d6): Fassung 3 traf 5 von 10, Fassung 4 traf 1 von 10.
-Runde 2 lag durchweg zu niedrig, Runde 3 überwiegend zu hoch. Eine feste Tabelle nach Warengruppe, Preisklasse und Zustand sagt den
-Preis eines einzelnen Teils nicht verlässlich voraus. Ein Niveau-Faktor verschiebt nur. Höchstens zwei Prüfrunden waren vereinbart,
-beide sind gelaufen. Darum gilt ab jetzt:
+Stapel als Arbeitsliste; Fahrplan je Teil (Preis senken, Verkauf, Versand; Ladenhüter, Saison-Hinweis); Einnahmen mit
+Sparziel, Monats-Balken, „geschätzt → erzielt“, Wochenrückblick; Angebot prüfen mit eigenem Vergleichspreis; Belegregel
+und Abhaken; „Dir bleiben“ mit Gebühren und Porto; „Bei der Plattform ergänzen“ (W-13), Fehlerseiten (W-14), faire
+Grenze; Fragebogen und Zustimmung (ersetzt das Konto des Leitbilds); Text je Plattform; alles nur auf dem iPhone.
 
-1. Die Zahl ist nur noch grobe Orientierung: „Grobe Orientierung: etwa x bis y €“ in normaler Schriftgröße, keine große Preiszahl.
-   Darunter steht der ehrliche Satz: Einzelne Teile verkaufen sich oft deutlich darüber oder darunter. Im Test lag nur etwa jedes
-   zweite bis jedes zehnte Teil in der Spanne.
-2. Die Hauptaktion am Preis ist der Beleg: „Verkaufte Artikel ansehen“ öffnet die eBay-Suche nach verkauften Artikeln. Die Suche ist
-   fertig gefüllt, aber nur mit belegten Angaben: Marke, Modell (nur mit Fundstelle), Art und Größe.
-3. Danach legt der Verkäufer seinen Preis selbst fest („Dein Preis“, „Übernehmen“). Nur dieser Preis kommt ins Inserat. Er gilt als
-   „von dir festgelegt“ und ist die Grundlage für „Dir bleiben“. Ohne eigenen Preis steht kein Preis im Inserat.
-   Damit der schnelle Ablauf ohne Tastatur geht, gibt es daneben zwei Ein-Tipp-Wege: „Orientierung nehmen“ (Mitte der Spanne,
-   im Inserat als Preis, in der App weiter mit „ca.“ und „aus grober Orientierung übernommen“, Messlatte Nr. 37) und, wenn es
-   eigene Verkäufe ähnlicher Teile gibt, „Wie letzter Verkauf“. „Verkaufte Artikel ansehen“ bleibt der hervorgehobene Knopf.
-   Tipper bis zur Übergabe (gezählt am Ablauf im Code, Stand Urteil 3; Foto wird nach dem ersten Bild sofort ausgewertet,
-   Plattform vorausgewählt, beide Preis-Knöpfe ohne Wischen sichtbar): schnell 4 Tipper (Foto-Knopf, Auslöser, „Orientierung nehmen“,
-   „Angaben stimmen, an Vinted übergeben“) plus 1 im Teilen-Menü. Gründlich 6 Tipper (Foto-Knopf, Auslöser, „Verkaufte Artikel
-   ansehen“ öffnet eBay in der App, „Fertig“, Preis tippen im schon offenen Feld, „Übernehmen“, „Angaben stimmen, an Vinted
-   übergeben“) plus 1 im Teilen-Menü. Beim ersten Foto kommt einmalig die Zustimmung zur KI-Auswertung dazu.
-7. Eine Regel fürs Bestätigen (Urteil 3): Der Sammel-Knopf bestätigt alle sicheren Angaben und nennt sie direkt darüber.
-   Unsichere Angaben (keine Fundstelle im Foto oder Marke unsicher) sind orange markiert und kommen nur ins Inserat, wenn der
-   Verkäufer sie einzeln antippt. Hinweise wie „Material wird nicht genannt“ haben keinen Haken. Test:
-   testBulkConfirmNeverTakesUnsureFactsIntoListing.
-8. Ein mit „Orientierung nehmen“ übernommener Preis bleibt als Orientierung erkennbar (Nr. 37, Gegenprüfung Runde 6): in der
-   Preis-Karte mit „ca.“ und dem Knopf „Preis bestätigen“, in der Inseratskarte (Ergebnis und Stapel) orange markiert „nur grobe
-   Orientierung, noch nicht von dir bestätigt“ mit „Preis bestätigen“, im Stapel und in den Summen mit „ca.“. Erst Bestätigen oder
-   Ändern macht ihn zum eigenen Preis. Belegbilder 4-ergebnis-orientierung und 4-ergebnis-nach-ebay (Zustand nach der Rückkehr:
-   letzte Suche sichtbar, Preisfeld offen).
-   Übergabe mit unbestätigtem Orientierungspreis: Vorher kommt die Frage „30 € ist nur grobe Orientierung“ mit „Preis bestätigen
-   und übergeben“, „Preis ändern“ und „Abbrechen“ (Belegbild 4-ergebnis-frage-preis). Stapel: Zeile mit „ca.“, im Teil der
-   Hinweis mit „Preis bestätigen“ (Belegbilder 3-start, 3-stapel-teil-orientierung; Beispiel Lederschuhe).
-4. Die Angebotsprüfung urteilt nur gegen einen Vergleichspreis, den der Nutzer aus verkauften Artikeln einträgt. Ohne ihn gibt es
-   kein Urteil, ob das Angebot teuer oder günstig ist. Dann zeigt sie nur die Rechnung (Gegenangebot etwa 15 % darunter) und die
-   Fragen an den Verkäufer. Ältere Prüfungen ohne Vergleichspreis zeigen im Verlauf kein Urteil mehr.
-5. Eigene Verkäufe werden zum eigenen Richtwert. Unter Einnahmen steht „geschätzt → erzielt“. Am Ergebnis stehen die eigenen Verkäufe
-   ähnlicher Teile (gleiche Marke, sonst gleiche Art), wenn es welche gibt.
-6. Die Plattform-Preise je Markt („Wo verkaufen?“) zeigt das Ergebnis nicht mehr. Ihre Abschläge sind ungeprüft.
+### 12.5 Nie ähnlich
 
-Entscheidung des Inhabers 29.11.2026 14:20 UTC: Orientierung plus Weg zu echten Verkäufen, kein eBay-Datenzugang.
-Nach Gegenprüfung Runde 5 (f32e80a7): Begrüßung, Bezahlseite und APP.md versprechen keinen Preis aus dem Foto mehr. Das Urteil
-„lohnt sich“ heißt „Grobe Einschätzung“, steht nicht mehr in Grün und verweist auf verkaufte Artikel (Nr. 37).
+Nicht Kleinanzeigen-Grün, nicht Vinted-Türkis als Hauptfarbe (eigene Farbe Violett); keine Logos, Maskottchen oder
+nachgemachten Symbole, Plattformen nur als Name im Übergabe-Menü; nicht „Anzeige aufgeben“, „Kleinanzeigen KI“, „Scanner“,
+„Pur“, „Top-Anzeige“; keine Namen von Funktionen oder Abo-Stufen der Plattformen; eigene Wörter (Stapel, Teil, „Dir
+bleiben“). Farbwerte der Leitbilder sind nicht gemessen; vor dem Bau am echten Gerät gegenprüfen. Keine fremden Bilder ins
+Repo, keine Bilder der nahen Fassung in `screenshots.txt` (öffentliches Repo).
 
-## Preistabelle (seit 29.11., `proxy/src/recipes/shared/resale_table.ts`)
+## 13. Bauplan „jetzt / später / nie“
 
-Das Modell liefert nur Merkmale (Warengruppe, Preisklasse der Marke, Zustand, Neupreis); die Spanne rechnet der Vermittler nach einer festen Tabelle (Warengruppe × Preisklasse, Zustandsfaktor, Neupreis höchstens halbierend oder verdoppelnd, breitere Spanne bei unsicherer Marke oder Luxusverdacht, Kleinanzeigen ×0,85, eBay ×0,95). Erste Fassung aus Erfahrungswerten: **Schätzung, nicht gemessen.** Eichung durch den Test-Strang an von Hand nachgeschlagenen Verkaufspreisen; jede Änderung mit Quelle und Datum hier eintragen. Nicht aus der Tabelle: Warengruppe „other“ (Haushalt, Elektronik …), Preis 0 („Wert unklar“), andere Währungen als Euro. Am Preis bleibt der Hinweis „KI-Schätzung ohne bestätigte Vergleichsverkäufe“ mit Link zu verkauften Artikeln.
+Methode wie GainPlate: **Stufe 1 „nahe Fassung“** übernimmt Ablauf und Anordnung des Leitbilds mit eigenen Texten und
+Farben, hinter dem Schalter `-newSurface YES` (ab Werk aus), Kern unverändert. **Stufe 2** (eigene Gestaltung) erst nach
+dem Ja des Inhabers. Baubeginn erst nach der Freigabe der nahen GainPlate-Fassung (etwa 8.12.2026).
 
-Änderungen:
-- 29.11.2026, Fassung 2: No-Name-Werte nach erster Messung angehoben (Jeans 8, Kleid 7, Strick 7, Hemd 5, Jacke 14, Sneaker 10, Stiefel 12, Tasche 8).
-- 29.11.2026, Fassung 3: ausgerichtet an verkauften eBay-Artikeln (gebraucht, Deutschland, je Zelle 12 Treffer), Bericht `docs/qualitaet/Wiederwert/eichung-2026-11-29.md` (Test-Strang, 3eas0q 3971d476). Schuhe No-Name und Fast Fashion 19, Blusen No-Name 6, Luxustaschen 950, neue Zeilen „vest“ (etwa 0,6 × Jacke) und „kids_outerwear“ (Kinderjacken, No-Name 5), Outdoor-Schuhmarken (Lowa, Meindl, Hanwag) als premium. Für „other“ gibt das Rezept Richtwerte aus derselben Quelle (Median mit Spanne) statt freier Schätzung. Nach diesen Werten 9 von 9 der Eichzellen getroffen. Das zählt nicht als Nachweis, weil an denselben Zellen eingestellt wurde. Die unabhängige Nachprüfung an neuen Teilen macht der Test-Strang. Bis dahin wird nicht weiter an diesen Werten feinjustiert. Der Satz in der App lautet jetzt: „ausgerichtet an verkauften eBay-Artikeln vom 29.11.2026, noch nicht an neuen Teilen nachgeprüft“.
-- 29.11.2026, Fassung 4 (Aufbau, keine Zelle verstellt): Die zählende Runde 2 an 10 neuen Teilen traf 5 von 10, alle Fehlgriffe zu niedrig (3eas0q 14cd82bc). Grundlage der Änderung sind alle 19 auswertbaren Mode-Punkte beider Runden: (1) allgemeines Niveau × 1,15 (Median Verkauf/Tabelle ohne bekannte Modelle 1,13, Runde 2 allein 1,28); (2) Spanne nach oben weiter als nach unten (0,7 bis 1,45 × typisch, bei unsicherer Marke oder Luxusverdacht 0,55 bis 1,7), weil Verkaufspreise nach oben streuen; (3) neues Merkmal `known_model` mit Fundstelle `evidence.model`: Zuschlag × 1,5 nur bei lesbarem Modellnamen oder modelltypischem Schriftzug im Foto, sicherer Marke und Klasse mid bis designer, nie nach bloßem Aussehen; (4) die Abschläge für Kleinanzeigen (0,85) und eBay (0,95) sind ungeprüft, das steht jetzt auch im Herkunftssatz der App. An den 19 Punkten, an denen der Aufbau gewählt wurde, liegen 17 in der Spanne (daneben: Chino No-Name 14 €, Sommerkleid No-Name 5 €). Das zählt nicht. Gültig ist erst die nächste Prüfung des Test-Strangs an 10 wieder neuen Teilen; höchstens zwei solche Runden, danach steht das erreichte Ergebnis ehrlich hier und in der App („trifft in etwa x von 10 Fällen“).
-- 29.11.2026, Fassung 5: Die zählende Runde 3 an 10 neuen Teilen traf mit Fassung 4 nur 1 von 10 (3eas0q 2b6464d6). Acht Teile lagen zu hoch, darunter alle drei mit bekanntem Modell (2,3- bis 2,6-mal). Niveau 1,15 und Modell-Zuschlag sind zurückgenommen. Die Spanne ist wieder 0,75 bis 1,3 (unsicher 0,6 bis 1,5). Zellen mit Verkaufsdaten stehen jetzt auf dem Median aller drei Runden, Werte im Kommentar der Tabelle. `known_model` bleibt als Merkmal, aber nur für die Suche nach verkauften Artikeln. Ergebnis an neuen Teilen insgesamt: 6 von 20 (Fassung 3, Runden 2 und 3). Keine weitere Tabellenfassung zum Nachjustieren; die App nennt die Zahl grobe Orientierung (siehe oben).
+### 13.1 Jetzt (Pakete, je 30 bis 120 Minuten, jedes einzeln prüfbar)
 
-## Archiv: frühere Ziele (gelten nicht mehr, Stand bis 30.11.2026)
+| Paket | Inhalt | Zeit | Prüfung |
+| --- | --- | --- | --- |
+| WW-1 | Schalter (`Sources/NewSurface.swift`) und Gestaltungswerte an einer Stelle (`Sources/Design/SurfaceStyle.swift`) | 60–90 Min | `NewSurfaceTests` |
+| WW-2 | Ergebnis als Inserat-Formular: oben Fotoleiste (Teil, Etikett, Mängel), dann Titel, Beschreibung, Angaben, Preis, Versand, unten ein fester Knopf; Bausteine bleiben, nur neu gereiht | 90–120 Min | Reihenfolge-Test wie `ResultOrderTests` |
+| WW-3 | Marke, Größe, Zustand als Auswahlzeilen (Zustand als feste Liste der Plattform-Stufen); ohne Beleg oder Bestätigung „bitte wählen“ | 90 Min | `HandoverTests`/`WiederwertTests` ergänzen |
+| WW-4 | Preisart Festpreis / Verhandlungsbasis / zu verschenken; geht in den Kleinanzeigen-Text („VB“), bei Vinted und eBay nur, wo sinnvoll; „zu verschenken“ passt zum Urteil „spenden“; kein KI-Preis | 90 Min | Text je Plattform, `export-faelle.json` |
+| WW-5 | Vorschau „So sieht dein Inserat aus“ vor dem Teilen, gebaut aus `Selling.handoverPayload` | 60–90 Min | Vorschau = Teilen-Inhalt |
+| WW-6 | Erfolgsmoment nach der Übergabe als eigene Seite: „Übergeben, noch nicht online“, „Ja, ist online“, „Nächstes offenes Teil“, „Weiter fotografieren“; „online“ setzt nur der Nutzer | 45–60 Min | `AfterShareTests` erweitern |
+| WW-7 | Stapel-Zeilen wie „meine Inserate“: Foto links, Titel, Preis oder „Preis offen“, Stand, nächste Aufgabe; langes Drücken mit Bearbeiten, Als verkauft eintragen, Löschen; Gruppen, Suche, Summe bleiben | 90 Min | – |
+| WW-8 | Platzhalter um „tippen oder diktieren“ ergänzen; alle neuen Texte DE + EN | 30 Min | `scripts/check_strings.py` |
+| WW-9 | Selbstprüfung ohne Mac, CI grün, privater Fotolauf, Liste „Das bitte ansehen“ für den Inhaber, Eintrag „Fassung nahe“ | 60–90 Min | CI |
 
-- Anspruch Fassung 3.0: „Private Verkäufer erfahren für ein Kleidungsstück in unter einer Minute, ob sich das Einstellen lohnt und auf
-  welcher deutschen Plattform, mit einer Preisspanne, die in 8 von 10 Fällen die später erzielten Preise vergleichbarer Teile trifft.“
-- Zielwert Freigabetest: „Spanne enthält den mittleren erzielten Preis vergleichbarer Teile in 8 von 10 Fällen; Urteil ‚lohnt kaum‘ bei
-  No-Name-Basics in 9 von 10.“ Gemessen: 6 von 20 an neuen Teilen (Fassung 3, Runden 2 und 3).
-- Umfang-Tabelle: „Zielwert Preis: mittlerer Vergleichspreis in der Spanne in 8 von 10 (Kleidung) / 7 von 10 (andere Gegenstände)“.
-- Für wen und wofür: „Was bringt das Teil in Euro, auf welcher Plattform, und lohnt sich das Einstellen überhaupt?“ (bester Marktpreis
-  als Versprechen).
-- Geschätzter Neupreis als Inseratszeile: gestrichen am 30.11.2026.
+Summe etwa 10 bis 13 Stunden. WW-1 zuerst; WW-2 vor WW-3 bis WW-5 (gleiche Datei); WW-6 bis WW-8 unabhängig.
+**Halten ohne Arbeit:** K3, K12 (Gebührenhinweis), K18, K19.
 
-## Stand bei der Pause (30.11.2026, 14:30 UTC, Anweisung des Inhabers)
+### 13.2 Später (Update)
 
-Gesichert auf `claude/project-thread-e4wcma` (df532d9e). Letzter grüner Bau: 88a2172a; der Bau für df532d9e war beim Anhalten noch nicht durch.
+Mehr Fotos je Teil (K4, Kern lässt höchstens 4 zu); Eintippen ohne Foto (K5, Patch liegt bereit); Kategorie der
+Plattform (K6, erst bei direkter Übergabe nötig); KI-Preis (K9, nur nach besserer Messung); „Antwort vorschlagen“ zum
+Kopieren (K16); Wert per Foto (K20, nur nach neuer Messung). Dazu das Erste Update aus der alten Fassung: eigene
+Vergleichswerte je Teil merken (lokal), mehrere Teile pro Foto, umfassender Rückfrage-Modus, Strichcode nur bei Bedarf
+(Patches in `/mnt/project-files/wiederwert-korb2/`); aus der Marktrunde: Feld „Maße“, Sicherung des Stapels, auf der
+Bezahlseite „geprüft“ statt „fertig“ und die Monatsgrenze.
 
-Fertig für den Einreich-Stand (laut gültiger Liste `stellungnahme-gainplate-wiederwert-1.md` auf cznay1, Nachträge 1 und 2): W-1 bis W-9 (Inserat zuerst, eine Preiswahl ohne zweites Fenster, Belegregel für jede Ausgabe in App und Vermittler, Übergabe je Plattform, Stapel als Arbeitsliste, „vor Versandkosten“, Angebot ohne Vorschlag ohne Vergleich, Start mit Mustertext, Texte), W-11 App-Seite (gemeinsame Export-Fälle `Tests/export-faelle.json`), W-12 (Übergabe ohne Reste, Gerätetest-Tabelle in APP.md leer), W-13, W-14, Datenzusage-Texte, W-A9, W-A18, W-A8, W-A2-Rest, W-A1-Teil, „etwa“ im Fahrplan, Ladenhüter nur auf Wunsch, „Privatverkauf“, W-A21- und W-A17-Prüfung (Code), `docs/wiederwert/privacy.html` nach Datenblatt (Verantwortlicher offen). Rezept: Art des Teils immer benannt (F-1 geschlossen), Echtheitshinweis fest im Nachschritt.
+### 13.3 Nie
 
-Fehlt noch: Bau und Tests für df532d9e grün, Bildschirmfotos ansehen; W-11-Prüfskript über hebc7k; verdeckter Lauf am Einreich-Stand (zuletzt 26/28, 1 Sperrfehler Echtheitshinweis, seither behoben, ungemessen); Gerätetest W-12 durch den Inhaber; Prüfer, Nachurteil und Astra-Runde am Einreich-Stand; Ja des Inhabers.
+Startseite mit Suche (K1), Konto (K2), Standort (K11), kostenpflichtige Extras (K12), Chat (K16), Merkliste und
+Suchaufträge (K17); nie als Wert-App werben; geschätzter Neupreis (gestrichen 30.11.).
 
-Erstes Update (fertig gebaut, nicht eingemischt): Patches in `/mnt/project-files/wiederwert-korb2/` (Eintippen und Strichcode, mehrere Teile pro Foto, Rückfrage mit Zusatzfoto; Neupreis gestrichen).
+### 13.4 Offen
 
-Nachtrag 3.12.2026 (Lehren aus GainPlate): Stand je Lehre, Pflichtliste bis zur Einreichbereitschaft, erstes Update und Kostenrechnung stehen in `docs/qualitaet/wiederwert-luecken-2026-12-03.md`. Kleine Design- und Text-Lücken sind im Code behoben (Violett nur für Tasten, kein Konfetti, Knöpfe nennen das Teilen-Menü, Bestätigung „Im Stapel abgelegt. Noch nicht online.“), aber noch nicht gebaut und nicht fotografiert.
+1. Freigabe der GainPlate-Fassung abwarten (etwa 8.12.).
+2. Anordnung des Leitbilds vor WW-2 gegenprüfen (Store-Bilder und App nicht einsehbar; App-Store-Seiten freischalten oder
+   der Inhaber beschreibt den Ablauf in Worten; keine fremden Bilder).
+3. Preisart: ob Vinted und eBay eine Entsprechung zu „VB“ haben, ist nicht belegt; bis dahin nur im Kleinanzeigen-Text;
+   im Gerätetest W-12 mit abfragen.
+4. Gerätetest W-12 bleibt Sache des Inhabers und wichtigster offener Beleg; die Vorschau ersetzt ihn nicht.
+5. Schon anderswo offen: gültiger verdeckter Lauf am Einreich-Stand, Abo-Preis (Fragebogen), Erstes Update.
+6. Kern-Wünsche an Zugang 1 (blockieren WW-1 bis WW-9 nicht): eigene Beschriftung des ersten Begrüßungs-Knopfs
+   („Erstes Teil fotografieren“); nur falls „mehr Fotos“ bestätigt wird: mehr als 4 Fotos je Auswertung; `ScanRejection`
+   mit „Noch einmal“; Text-Modus für „Eintippen ohne Foto“.
+7. eBay-Verkaufs-Schnittstelle (eigenes Vorhaben, nicht gebaut, Entscheidung des Inhabers): bringt Übergabe ohne Einfügen;
+   kostet Entwicklerkonto, Anmeldung jedes Nutzers, Pflege, neues Datenblatt.
+8. Fahrplan-Umbau vom 3.12. („Preis und Teilen nur am Teil“) ist nicht gebaut und nicht Teil dieses Bauplans.
 
-## Anhang: Marktrunde Dezember 2026 (3.12.2026)
+## 14. Widersprüche zwischen alter Fassung und Leitbild (ausdrücklich)
 
-Bericht: `docs/branche/wiederwert-marktrunde-2026-12.md`. Store-Auftritt danach überarbeitet: `Apps/Wiederwert/STORE.md`.
-Dieser Anhang ändert das gültige Soll oben nicht; er trägt nach, was die Runde dafür bedeutet.
+| Nr. | Alte Fassung sagte | Leitbild / Bauplan sagt | Wie es jetzt gilt |
+| --- | --- | --- | --- |
+| W1 | Bedarfsblatt: zurückstellen, „wenn der Freigabetest die Spanne in weniger als 6 von 10 Fällen trifft“ | gemessen 6 von 20 an neuen Teilen; Preis ist nur noch Orientierung | Nach der alten Regel wäre die App zurückzustellen. Die Regel wurde nie ausdrücklich aufgehoben, nur das Preisziel ins Archiv gelegt. Neue Regel offen (Abschnitt 2), Entscheidung beim Inhaber |
+| W2 | Vorlagen-Blatt: Hauptvorlage **Vendly**, dazu Bidstitch, Flippr (Underpriced, SnapFlip) | Leitbild **Kleinanzeigen**, Zweitbild Vinted; Vendly wird nicht erwähnt | Für Ablauf und Anordnung des Inserats gilt Kleinanzeigen. Was aus Vendly gebaut ist, bleibt (Drumherum). Zwei Leitbilder für denselben Ablauf gibt es nicht mehr |
+| W3 | Konkurrenten: drei US-Scanner; „größte Lücke: keine App rechnet für Deutschland“ | Kleinanzeigen und eBay machen in DE selbst Inserat (und bald Preis) aus dem Foto, kostenlos | „Deutsch und Euro“ ist kein Vorsprung (sagte schon der Funktionsvergleich 28.11.). Abstand nur noch: mehrere Plattformen, Abhaken, Stapel, Einnahmen, Angebot prüfen (Abschnitt 6) |
+| W4 | Einreich-Stand Nr. 1: Ergebnis zeigt **zuerst Titel** und Text, dann Pflichtfrage, dann Preis | WW-2: **oben Fotoleiste**, dann Titel, Beschreibung, Angaben, Preis, Versand | Bis zum Ja des Inhabers gilt Nr. 1 (Schalter aus). In der nahen Fassung stehen die Fotos vor dem Titel; die Reihenfolge des Leitbilds ist selbst nur aus Pressetext belegt (Abschnitt 13.4, Punkt 2) |
+| W5 | Alte Abschnitte „Pflicht/Vorsprung“ (P1 Preisspanne mit Sicherheitsstufe, P3 Preis ändert sich mit dem Zustand, V2 „KI-Schätzung“ an der großen Zahl, V3 „Lohnt sich?“ als Vorsprung) und Funktionsvergleich („Urteil oben im Ergebnis“, „drei weil-Zeilen am Preis“) | kein Preisurteil; Preis ist ein Feld im Formular mit Preisart; kein KI-Preis | Die alten Tabellen waren laut Prüfer schon veraltet und widersprachen dem Hauptversprechen vom 30.11. Sie sind gestrichen; Abschnitte 5 bis 7 sind neu |
+| W6 | Tipper-Ziel: 4 (+1 im Teilen-Menü) beim schnellen Weg; Vorlagen-Blatt sogar „3 Tipper“ | WW-5 setzt eine Vorschau vor das Teilen | Ist die Vorschau Pflicht, steigt die Zahl um 1. Vor WW-5 entscheiden; bis dahin gilt die alte Zählung. Die alte Fassung nannte selbst drei verschiedene Zahlen (3, 4, 4+1) |
+| W7 | Bestätigung nach der Übergabe: ein Satz „Im Stapel abgelegt. Noch nicht online.“, kein Konfetti (Nachtrag 3.12.) | WW-6: eigene Erfolgsseite | Erfolgsseite ja, aber ehrlich „übergeben, noch nicht online“; Konfetti bleibt gestrichen |
+| W8 | Vorlagen-Blatt: „Gesamtwert des Schranks“ und Teilen-Karte „mit geschätzter Spanne“ | Stapel-Summe nur „Bestätigte Inseratspreise“; nie als Wert-App | Es gilt „Bestätigte Inseratspreise“ (Einreich-Stand Nr. 5). Ob die Teilen-Karte noch eine Spanne zeigt, ist in den Eingaben nicht belegt: prüfen |
+| W9 | Inventar (A-5) und Bauplan (A-10) selbst: K4 „später“ / „jetzt Fotoleiste“; K9 „später“ / „jetzt Preisart“; K13 „Vorschau ja“ / „Vorschau wie für Käufer fehlt“; K15 „halten“ / „jetzt WW-7“ | – | Wo die beiden abweichen, gilt der spätere Bauplan (A-10); er verfeinert das Inventar |
 
-**Bestätigt:** Das Hauptversprechen („vom Foto zum geprüften Inseratsentwurf“, kein Preisurteil, kein Einstellen) trifft genau
-die Stellen, an denen die Nutzer anderer Apps sich ärgern: falsche Preisschätzungen, ein „Einstellen“, das nicht ankommt,
-KI-Texte, die beschönigen oder erfinden, Abo-Fallen, Konto-Zwang.
+## 15. Was sich ändert (alt | neu | Grund)
 
-**Neue Gefahr:** Kleinanzeigen hat am 17.11.2026 einen eigenen Wert-Scanner mit Preisempfehlung und Anzeige aus dem Foto
-angekündigt; eBay bietet Privatverkäufern in Deutschland das Angebot aus der Kamera samt Preisvorschlag. Wer nur auf einer
-Plattform verkauft, braucht Wiederwert für das Inserat bald nicht mehr. Der Platz von Wiederwert ist das, was die Plattformen
-nicht tun: mehrere Plattformen aus einem Stapel, Abhaken statt Glauben, Arbeitsliste für viele Teile, Einnahmen, Angebot prüfen.
+Jede gestrichene, verschobene oder neue Zeile bzw. jeder Punkt gegenüber der alten Fassung (656 Zeilen). „Git“ heißt: nur
+noch im Verlauf der Datei.
 
-**Stand je Ärgernis (Kurzform; ausführlich im Bericht, Abschnitt 2):**
-
-| Ärgernis im Markt | Wiederwert | Offen |
-| --- | --- | --- |
-| Abo-Falle, viele Stufen | zwei Preise, kein Wochenabo, 3 Teile gratis ohne Ablauf | Kauf am iPhone prüfen; Abbuchung nach dem Test bleibt groß sichtbar |
-| Falsche Preise | nur grobe Orientierung als Spanne | nie als Wert-App werben |
-| Einstellen scheitert | kein Einstellen versprochen | Gerätetest Übergabe (W-12) ist leer: wichtigster offener Schritt |
-| KI-Text erfindet oder beschönigt | Abhaken, Belegregel | verdeckter Lauf am Einreich-Stand; Maße bei Kleidung fehlen |
-| Konto, Spam, Daten | kein Konto, Bestand lokal | Übertragung der Fotos bleibt offen genannt |
-| Grenzen trotz Bezahlung | Grenze vor dem Kauf genannt | Monatsgrenze 150 fehlt auf der Bezahlseite |
-| Verlauf verschwindet | Stapel bleibt, Tabelle zum Teilen | keine Sicherung bei App-Löschung oder neuem iPhone |
-
-**Vorschläge fürs erste Update aus dieser Runde** (zusätzlich zur Liste in `docs/qualitaet/wiederwert-luecken-2026-12-03.md`,
-Abschnitt 4): freies Feld „Maße“ am Teil; Sicherung des Stapels; auf der Bezahlseite „geprüft“ statt „fertig“ und die
-Monatsgrenze nennen.
-
-**Preis (Vorschlag, Entscheidung im Fragebogen):** 39,99 € im Jahr mit 7 Tagen Test, 4,49 € im Monat; bisherige Annahme
-30,99 € und 4,99 €. Maßgeblicher Konkurrent und Rechnung im Bericht, Abschnitt 3. Bis zur Entscheidung bleibt in App und
-Rezept alles bei der bisherigen Annahme.
-
-**Nicht belegt in dieser Runde:** Reddit (nicht lesbar), eine eigene Vinted-Funktion „Inserat aus dem Foto“, die App Postfast,
-Erfahrungen mit dem neuen Kleinanzeigen-Scanner (zu neu).
+| Nr. | Alt | Neu | Grund |
+| --- | --- | --- | --- |
+| Ä1 | Kopf „Gültiges Soll seit 30.11.2026“ mit Grundlage Astra-Urteil | Kopf nach Vorlage (Stand, Messlatte, Code-Stand, Punktzahl, Vermerk, Quellen) | Vorlage `docs/SOLL_VORLAGE.md` |
+| Ä2 | Hauptversprechen „Vom Foto zum geprüften Inseratsentwurf“ | in Abschnitt 1 übernommen, um „mehrere Plattformen“ und „so bequem wie Kleinanzeigen“ ergänzt | Leitbild; Marktrunde (eine Plattform reicht bald nicht mehr) |
+| Ä3 | „Nicht mehr Ziel“ (8 von 10, bester Marktpreis, „lohnt sich“ als Hauptaussage) | in Abschnitt 3 („kein Trefferziel“) und 13.3 (nie Wert-App) | bleibt gültig, kürzer |
+| Ä4 | Einreich-Stand Nr. 1 bis 10 | Pflicht P1 bis P10 (Abschnitt 5), Stand nach Pause-Vermerk | Vorlage Abschnitt 5 |
+| Ä5 | Einreich-Stand „–“ Saison-Hinweis/Preissenkung | P15 | Vorlage |
+| Ä6 | Einreich-Stand „–“ Dienst während der Prüfung, Datenschutz-Satz | P14 (Dienst); Datenschutz-Satz nach Abschnitt 8 | Vorlage |
+| Ä7 | Prüfung Saison/Preissenkung mit Resten (a) und (b) | P15: (a) offen, (b) laut `APP.md` behoben | Stand aus `APP.md` |
+| Ä8 | Erstes Update (5 Punkte) | Abschnitt 13.2 „Später“ | Bauplan-Ordnung |
+| Ä9 | „Gestrichen: geschätzter Neupreis“ | 13.3 „Nie“ und 12.2 | bleibt |
+| Ä10 | Archiv-Hinweis und Kopfzeile „55 von 100, Runde 1 ca. 82“ | gestrichen; Zahlen in Abschnitt 10 | Verlauf in Git |
+| Ä11 | Umfang der zusammengelegten App (Tabelle, Schmutz, Grenze Fundwert/Kartenwert, Sicherheitsfälle) | Abschnitt 3, unverändert im Inhalt | Vorlage Abschnitt 3 |
+| Ä12 | Umfang-Zeile „Zielwert Preis“ | gestrichen (nur „kein Trefferziel“) | Preis nur Orientierung |
+| Ä13 | Umfang-Zeile „Anspruch: … Preis als Spanne“ | „grobe Preisorientierung als Spanne“ unter „Schluss“ | Hauptversprechen |
+| Ä14 | „Geprüft“ Runde 3 (77,4) mit Freigabe-Tabelle, „neu belegt“, eigene Zählung 84 %, Aussehen je Bildschirm, „bis Vendly fehlt“ (8 Punkte), drei Mängel | gestrichen; Kurzzeile in Abschnitt 10; 84 % in 12.1 | Verlauf in Git; Zahl ist laut Prüfer kein Maß für Güte |
+| Ä15 | Vierte Runde (80,8) mit zehn Punkten Astra 2 | gestrichen; Kurzzeile in Abschnitt 10 | Verlauf in Git |
+| Ä16 | Fünfte Runde (80,8), Urteil zur Kehrtwende, vier Mängel | gestrichen; Kurzzeile | Verlauf in Git |
+| Ä17 | Nachsehen fünfte Runde (81,8) | gestrichen; Kurzzeile | Verlauf in Git |
+| Ä18 | Store-Text-Prüfung (drei Einwände, behoben) | F3/F4 in Abschnitt 7 | Ergebnis bleibt als Vermeiden-Regel |
+| Ä19 | Sechste Runde (83,0) mit Abschnitt-E-Tabelle und Einwänden | gestrichen; Kurzzeile | Verlauf in Git |
+| Ä20 | Nachsehen und Nachträge sechste Runde (84,3; 85,2; 86,5) | gestrichen; 86,5 in Kopf und Abschnitt 9 | letzte geprüfte Zahl bleibt sichtbar |
+| Ä21 | Funktionsvergleich 28.11. (N5 8 von 16, Übernehmen Muss/Kür, Grundsatzfrage, Vorsprung, Weglassen) | gestrichen; „Deutsch kein Vorsprung“ in W3; „Weglassen“ in 12.3 | Muss-Liste widerspricht dem Hauptversprechen (W5) |
+| Ä22 | Abschnitt 0 Fassung 3.0: Anspruch-Verweis | Abschnitt 1 | Vorlage |
+| Ä23 | Abschnitt 0: Freigabetest (Erkennbar, Schluss, Sperrfehler, Zielwert) | Abschnitt 3, „Schluss“ ohne Preisspanne als Ergebnis, dazu „nie KI-Preisart“, „bitte wählen“ | Bauplan WW-3, WW-4 |
+| Ä24 | Freigabetest-Sperrfehler „No-Name-Teil hoch bepreisen“, „teure Marke ohne Hinweis als echt bepreisen“ | gestrichen bzw. in „echt bei Luxus“ aufgegangen | kein Preisurteil mehr |
+| Ä25 | Abschnitt 0: Bedarfsblatt als Fließtext | Abschnitt 2 als Tabelle mit Belegstärke | Vorlage |
+| Ä26 | Bedarf: „heutige Alternative Underpriced/SnapFlip“ | Kleinanzeigen-KI, eBay-KI, Vinted, selbst suchen | Leitbild-Inventar |
+| Ä27 | Bedarf: Zurückstellen unter 6 von 10 oder wenn Verkaufsklar besser | offen, Vorschlag W-12 | W1 |
+| Ä28 | Bedarf: Paket „z. B. 30 Bewertungen“ als Idee | als offene Frage an den Inhaber | unverändert offen |
+| Ä29 | — | Bedarf: Abo-Vorschlag 39,99 € / 4,49 € | aus Marktrunde (Anhang alt) |
+| Ä30 | Abschnitt 0: Datenblatt-Verweis, Gebühren-Tabelle | Abschnitt 8 mit Tabellen (Gebühren, Porto, Preistabelle, Pflichtangaben) | Vorlage Abschnitt 8 |
+| Ä31 | — | Abschnitt 8: „Bauplan und Daten“ | neue Pakete prüfen |
+| Ä32 | „Alle Punktzahlen nicht nach Fassung 3.0 bewertet“ | Abschnitt 9: „Diese Fassung ist nicht bewertet“ | ehrlich |
+| Ä33 | Abschnitt 1 „Für wen und wofür“ | Abschnitt 1 Anspruch mit Messgrößen und stärkster Alternative | Vorlage |
+| Ä34 | Konkurrent ThriftAI | Zeile „US-Scanner“ zusammen mit Underpriced, Thrifted | Leitbild steht vorn |
+| Ä35 | Konkurrent Underpriced | in „US-Scanner“, mit „inzwischen deutsch“ | Funktionstabelle |
+| Ä36 | Konkurrent Thrifted | in „US-Scanner“ | – |
+| Ä37 | „Größte Lücke: keine App rechnet für Deutschland“ | gestrichen | W3 |
+| Ä38 | — | Konkurrenten Kleinanzeigen, Vinted, eBay-KI, momox fashion, Vendly, ohne App | Inventar |
+| Ä39 | P1 Preisspanne und Sicherheitsstufe | gestrichen | W5 |
+| Ä40 | P2 bis zu drei Fotos | in 12.2 (K4) | Leitbild-Tabelle |
+| Ä41 | P3 Zustand änderbar, Preis ändert sich mit | gestrichen; Zustand als Auswahlzeile in WW-3 | kein Preis aus Zustand im Versprechen |
+| Ä42 | P4 Verlauf der Teile | in P5 (Stapel) | Einreich-Stand |
+| Ä43 | P5 erstes Ergebnis ohne Bezahlung | in K19 und P8 | – |
+| Ä44 | P6 Korrigieren und neu bewerten | in 12.2 („Bestätigen oder ändern“ gebaut) | – |
+| Ä45 | P7 „bleibt dir“ je Plattform | P6 (W-6) und V4 | – |
+| Ä46 | V1 Empfehlung je Plattform mit Verkaufsdauer | gestrichen als Vorsprung; Vorauswahl der Plattform in Abschnitt 11 | Plattform-Preise je Markt zeigt das Ergebnis seit 29.11. nicht mehr |
+| Ä47 | V2 „KI-Schätzung“ an der großen Zahl | gestrichen | W5; heute „grobe Orientierung“ in normaler Schrift |
+| Ä48 | V3 Urteil „Lohnt sich?“ | gestrichen als Vorsprung; im Freigabetest nur „Grobe Einschätzung“ | W5 |
+| Ä49 | V4 Hinweis bei oft gefälschten Marken | in Abschnitt 3 (Sperrfehler, Luxus) und 12.2 (Prüfliste) | – |
+| Ä50 | — | V1 bis V4 neu (mehrere Plattformen, Abhaken, Arbeitsliste, ehrliches Geld) | Marktrunde, Bauplan „Behalten“ |
+| Ä51 | F1 Dollar | F1 | bleibt |
+| Ä52 | F2 Zusatzkäufe und Wartezeit | F2 (Abo-Falle) und F12 (Wartezeit, nicht nachgeprüft) | getrennt |
+| Ä53 | F3 Wochenabo | in F2 | – |
+| Ä54 | F4 mit „echten Verkaufspreisen“ werben | F3 „als Wert-App werben“ | Marktrunde |
+| Ä55 | F5 schwankende Werte | F11, Stand „vermieden“ (A9) | Prüf-Strang |
+| Ä56 | — | F4, F5, F6, F7, F8 aus der Ärgernis-Tabelle der Marktrunde | Anhang alt → Vermeiden |
+| Ä57 | — | F9 Nachahmung des Leitbilds, F10 Marktplatz-Muster | Inventar Abschnitt 3, Bauplan „nie“ |
+| Ä58 | Abschnitt 6 Punktzahl 28.11. (A1 bis A21, B4.1 bis B4.4, Eigenes Soll, Ergebnis 55) | gestrichen; Abschnitt 9 mit letzter geprüfter Zahl | veraltet, Verlauf in Git |
+| Ä59 | Abschnitt 7 „Nächste Runde: 5 Änderungen“ (28.11.) | gestrichen | erledigt oder überholt (Runde 1) |
+| Ä60 | 7b Pilot-Weg (Karte, ein Inserat je Plattform, Preis-Schalter, Rezept-Regeln, Messpunkt, Stapel als Einstieg) | gestrichen; gebaute Teile in P2, P5, 12.2, Datenblatt (`listingReadyAt`) | in Einreich-Stand aufgegangen |
+| Ä61 | 7c Zielablauf mit 4 Tippern | Abschnitt 11 | Nr. 33 |
+| Ä62 | 7c Übergabe-Schnittstellen (keine offene für Vinted/Kleinanzeigen) | 13.4 Punkt 7 (eBay) | unverändert offen |
+| Ä63 | 7c Erster Bildschirm „Ein Foto. Inserat für jede Plattform.“ | gestrichen | überholt („Ein Foto. Fertiges Inserat.“, P8) |
+| Ä64 | Offen für den Inhaber: eBay-Verkaufs-Schnittstelle | 13.4 Punkt 7 | bleibt offen |
+| Ä65 | Vorlagen-Blatt: Vorlagen Bidstitch, Underpriced, SnapFlip, Vintly/VintSnap | 12.1: Leitbild Kleinanzeigen, Zweitbild Vinted; Vendly/Bidstitch/Flippr als frühere Vorlagen | W2 |
+| Ä66 | Vorlagen-Blatt Tabelle Nr. 2 bis 30 (19 Zeilen mit Stand) | in 12.2 zusammengefasst (gebaut / teilweise / offen) | Leitbild-Tabelle führt |
+| Ä67 | Übernahme-Liste Vendly (21 Zeilen) | in 12.2 zusammengefasst | wie Ä66 |
+| Ä68 | Abdeckung 90 % (eigene Zählung) | in 12.1 neben 84 % (Prüfer) | beide Zahlen ehrlich |
+| Ä69 | „Größte Lücken“ (Belege am Preis, viele Teile, Übergabe) | 13.2 und 13.4 | – |
+| Ä70 | „3 Tipper bis zum Teilen-Menü“ | gestrichen; Abschnitt 11 | W6 |
+| Ä71 | Preis-Verlässlichkeit (Rechenregel, „recht sicher“) | gestrichen | durch Orientierung überholt |
+| Ä72 | Weggelassene Nachteile | 12.3, ergänzt um Leitbild-„nie“ | – |
+| Ä73 | Eigenes obendrauf | 12.4, ergänzt um Bauplan „Behalten“ | – |
+| Ä74 | Nächste Lücken (19, 10, 29, 15, 9, 4, 7) | gestrichen | erledigt oder in 13.2 |
+| Ä75 | 7a Stand nach Runde 1 (umgesetzt, noch offen) | gestrichen; Kurzzeile in Abschnitt 10 | Verlauf in Git |
+| Ä76 | 8. Verlauf der Runden (zwei Zeilen) | Abschnitt 10 mit allen Runden | Vorlage |
+| Ä77 | Neue Marktfunde (Kleinanzeigen-Scanner) | Abschnitt 4 und 12.1 | Leitbild |
+| Ä78 | Preis als Orientierung, Punkte 1 bis 8 | in P3, Abschnitt 3 und Abschnitt 11 | Kern bleibt; Einzelheiten in Git und `APP.md` |
+| Ä79 | Preis-Punkt 6: keine Plattform-Preise je Markt | in Ä46 begründet | – |
+| Ä80 | Preistabelle: Aufbau und Fassungen 2 bis 5 | Abschnitt 8: Fassung 5, 6 von 20, keine weitere Fassung | Verlauf in Git |
+| Ä81 | Archiv frühere Ziele (5 Punkte) | gestrichen; „kein Trefferziel“ in Abschnitt 3 | Verlauf in Git |
+| Ä82 | Stand bei der Pause 30.11. | Grundlage für „Stand“ in Abschnitt 5 und 9 | – |
+| Ä83 | Nachtrag 3.12. (Lehren aus GainPlate, Design-Lücken) | Abschnitt 9 „nicht geprüft“, W7 | – |
+| Ä84 | Anhang Marktrunde: „bestätigt“, „neue Gefahr“ | Abschnitt 1 (stärkste Alternative), Abschnitt 6 | – |
+| Ä85 | Anhang Marktrunde: Ärgernis-Tabelle (7 Zeilen) | F2 bis F8 | – |
+| Ä86 | Anhang Marktrunde: Vorschläge Erstes Update | 13.2 | – |
+| Ä87 | Anhang Marktrunde: „nicht belegt in dieser Runde“ | gestrichen | Belegfrage jetzt im Inventar |
+| Ä88 | — | Abschnitt 12 Leitbild Kleinanzeigen mit Gründen und Risiko | A-2026-12-05-5 |
+| Ä89 | — | 12.5 „Nie ähnlich“ | A-2026-12-05-5 |
+| Ä90 | — | Abschnitt 13 Bauplan mit WW-1 bis WW-9, Später, Nie, Offen | A-2026-12-05-10 |
+| Ä91 | — | „Kein Bau vor der Freigabe“, Schalter ab Werk aus, keine Bilder in `screenshots.txt` | Bauplan |
+| Ä92 | — | Abschnitt 14 Widersprüche W1 bis W9 | Auftrag WW-0001 |
+| Ä93 | — | P11 bis P13 (W-12, W-13, W-14) als eigene Pflichtzeilen | standen bisher nur im Pause-Vermerk und in `APP.md` |
