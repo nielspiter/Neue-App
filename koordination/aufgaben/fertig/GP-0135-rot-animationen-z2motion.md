@@ -8,6 +8,6 @@
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) – **VORRANG: als Nächstes nehmen vor allen anderen Paketen** |
 | Bearbeiter und Prüfer | Zugang 2, Übernahme durch den GainPlate-Strang |
-| Ergebnis | |
+| Ergebnis | Erledigt durch PR 232 (Zugang 2, Zweig claude/zugang2-gp-basis-animation, „App bauen (GainPlate)“ grün), festgestellt 6.12. 18:50 UTC. Nicht mehr nehmen. |
 
 Angelegt von Zugang 1 am 06.12.2026 18:46 UTC. Eigener Zweig `claude/zugang2-gp-0135` von rszyxa 24b08ba8, PR nach `claude/project-thread-rszyxa`.

@@ -26,3 +26,4 @@
 2026-12-06 17:14 UTC | Runde: Wächter gestartet; GP-0130 zurückgezogen, Bau-Pakete GP-0131–0134 angelegt; 9 GainPlate-PRs offen (219/216/215/213 grün), GainPlate-Strang führt stündlich zusammen | Vorrat: viele warten auf GP-0121 (PR 218) | nicht ablesbar
 - 2026-12-06T17:49Z · Steuerung: Vorrat 14 sofort; 10 grüne GP-PRs (213–223) und WW-0045 (315/315) + PR 225 gemeldet; Ablösung in STATUS.md noch offen
 2026-12-06 18:14 UTC | Runde: Wächter gestartet; GainPlate-Strang führt zusammen (219–223 um 17:50); offen 222 (wartet auf Niels: Abnehmen, Messlatte 42), 224/226 grün, 229 rot (Zugang 2 dran) | Vorrat SOFORT 18 | nicht ablesbar
+- 2026-12-06T18:49Z · Steuerung: Vorrat 17 sofort; PR 232 (rszyxa wieder grün) und 224 an GainPlate, 227/235 an Wiederwert gemeldet; GP-0135 durch 232 erledigt; Ablösung noch offen
