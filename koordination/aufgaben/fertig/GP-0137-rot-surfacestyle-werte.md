@@ -8,6 +8,6 @@
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) – **VORRANG: als Nächstes nehmen vor allen anderen Paketen** |
 | Bearbeiter und Prüfer | Zugang 2, Übernahme durch den GainPlate-Strang |
-| Ergebnis | |
+| Ergebnis | Erledigt durch PR 237 (claude/zugang2-gp-basis-einheit, grün), festgestellt 6.12. 19:50 UTC. |
 
 Angelegt von Zugang 1 am 06.12.2026 19:46 UTC. Eigener Zweig `claude/zugang2-gp-0137` von rszyxa 73f765a7, PR nach `claude/project-thread-rszyxa`.

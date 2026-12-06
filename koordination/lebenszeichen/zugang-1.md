@@ -28,3 +28,4 @@
 2026-12-06 18:14 UTC | Runde: Wächter gestartet; GainPlate-Strang führt zusammen (219–223 um 17:50); offen 222 (wartet auf Niels: Abnehmen, Messlatte 42), 224/226 grün, 229 rot (Zugang 2 dran) | Vorrat SOFORT 18 | nicht ablesbar
 - 2026-12-06T18:49Z · Steuerung: Vorrat 17 sofort; PR 232 (rszyxa wieder grün) und 224 an GainPlate, 227/235 an Wiederwert gemeldet; GP-0135 durch 232 erledigt; Ablösung noch offen
 2026-12-06 19:14 UTC | Runde: Wächter gestartet; GainPlate-Strang führt weiter zusammen (224, 232 um 18:49); 9 Code-PRs offen, Zugang 2 liefert laufend; 222 wartet auf Niels (Abnehmen) | Vorrat SOFORT 15 | nicht ablesbar
+- 2026-12-06T19:49Z · Steuerung: Vorrat 12 sofort; PR 237 (rszyxa-Basis grün), 226/228/230 an GainPlate, 236/238 an Wiederwert gemeldet; Ablösung noch offen
