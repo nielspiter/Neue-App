@@ -655,3 +655,10 @@
 
 /* Agent R: Leitfaden Frage 20 (Monat ohne Verkauf in den Monatsbalken, für VoiceOver) */
 "months.none" = "Kein Verkauf";
+
+/* WW-0008: Stapel-Zeilen der nahen Fassung wie „meine Inserate“ (nur hinter dem Schalter newSurface) */
+"stack.row.priceOpen" = "Preis offen";
+"stack.row.noPrice" = "Ohne Preis";
+"stack.row.edit" = "Bearbeiten";
+"stack.row.sold" = "Als verkauft eintragen";
+"stack.row.menuHint" = "Lange drücken für Bearbeiten, Als verkauft eintragen oder Löschen.";
