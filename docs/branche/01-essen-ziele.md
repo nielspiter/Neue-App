@@ -445,3 +445,58 @@ Belegte Kritik: **nicht gefunden**, weil es kaum Nutzer gibt. Einschätzung, ges
 - Restegourmet: Store-Sterne und heutige Preise (der Test der Verbraucherzentrale ist von Oktober 2024).
 - Markenrechtliche Prüfung des Namens "Restlos" gegen "Restlos Glücklich" (App und gleichnamige Vereine).
 - Menüwahl: echte Nutzerkritik fehlt, weil die Konkurrenz kaum Nutzer hat.
+
+---
+
+## Nachtrag 6.12.2026
+
+Marktbericht Kalorienzähler (DA-0009). Abruf aller Seiten am 6.12.2026 über die deutschen App-Store-Seiten.
+Regel: Nur was auf der geöffneten Seite stand. Der App Store nennt bei den In-App-Käufen keine Laufzeit je Preis;
+die Preise stehen deshalb als Liste "wie angezeigt". Versionsdaten zeigen nur Tag und Monat, kein Jahr.
+Alles andere ist unten als "nicht belegt" markiert.
+
+### Cal AI (Viral Development LLC)
+- Quelle: https://apps.apple.com/de/app/id6480417616 (geöffnet, Abruf 6.12.2026)
+- Bewertung: 4,7 von 5 bei 10.400 Bewertungen. (Eine Suchmaschinen-Vorschau nannte 9.187; das ist ein anderer Stand, maßgeblich ist die geöffnete Seite.)
+- Preise in-App (EUR, wie angezeigt, ohne Laufzeit): Unlimited 2,99 / 9,99 / 22,99 / 33,00 / 34,99 / 44,99 / 59,99; Unlimited Plan 22,99; Streak Restore 0,99.
+- Foto-Analyse nur mit Abo. Altersfreigabe 9+. Neue Funktionen: nicht belegt, die Versionshinweise (26.43 bis 26.47.0) sind nur der Standardsatz "Wir arbeiten fleißig an Verbesserungen".
+- Nutzerkritik auf der Seite: gelobt wird die Foto-Analyse mit Korrektur von Hand; kritisiert werden Trefferquote, hoher Preis, fehlende Werte (z. B. Ballaststoffe) und fehlende deutsche Markenprodukte.
+
+### MacroFactor (Stronger By Science Technologies LLC)
+- Quelle: https://apps.apple.com/de/app/id1553503471 (geöffnet, Abruf 6.12.2026)
+- Bewertung: 4,7 von 5 bei 735 Bewertungen.
+- Preise in-App (EUR, wie angezeigt): Monatsabo 9,99 / 11,99 / 12,49; Halbjahresabo 48,99; Jahresabo 73,99; Jahresabo-Bündel 99,99.
+- Neu: Version 5.8.13 (19. Nov.) und 5.8.14 (Hinweis: "MacroFactor ist jetzt auf Deutsch verfügbar"). 5.8.11 (5. Nov.): mehr Lebensmittel-Symbole.
+- Laut Beschreibung: Foto-KI, Beschreibung per Text oder Sprache, Barcode, Nährwert-Etikett scannen; Datenbank mit über 1,36 Mio. Einträgen; Ziele passen sich wöchentlich an Gewicht und Essverhalten an.
+- Begleit-App MacroFactor Workouts (https://apps.apple.com/de/app/id6737156524): Monatsabo 12,99 EUR, Jahresabo 79,99 EUR laut Suchvorschau; Seite nicht selbst geöffnet, daher nur "Suchtreffer".
+
+### Yazio (YAZIO GmbH)
+- Quelle: https://apps.apple.com/de/app/yazio-ki-kalorien-z%C3%A4hler/id946099227 (geöffnet, Abruf 6.12.2026)
+- Bewertung: 4,6 von 5 bei 452.091 Bewertungen.
+- Preise in-App (EUR, wie angezeigt): 3 Monate 35,99; 6 Monate 14,99; 12 Monate 23,90 / 35,90 / 83,90; YAZIO PRO 22,49 / 23,90 / 35,90. Als hervorgehobene Option im Abo-Bereich: 12 Monate 83,90. Die Seite enthält Werbung.
+- Laut Beschreibung: Mahlzeiten per Foto, Barcode-Scanner, Fasten mit über 20 Plänen, über 3.000 Rezepte; Pro: ohne Werbung, volle Nährstoffanalyse, mehrjähriger Verlauf, Körpermaße.
+- Titel im Store ist jetzt "Yazio: KI Kalorien Zähler" (laut Suchvorschau; die geöffnete Seite zeigte noch "Kalorien Zähler & Diät"). Neue Funktionen: nicht belegt, Versionshinweise (26.40 bis 26.48.0) nur Standardtext.
+
+### MyFitnessPal (MyFitnessPal, Inc.)
+- Quelle: https://apps.apple.com/de/app/myfitnesspal-kalorien-tracker/id341232718 (geöffnet, Abruf 6.12.2026)
+- Bewertung: 4,5 von 5 bei 80.735 Bewertungen.
+- Preise in-App (EUR, wie angezeigt): Premium Monat 9,99 und 21,99; Premium Jahr 49,99 und 87,99 (weitere Einträge "Annual Premium 9,99 / 49,99" ohne erkennbare Laufzeit).
+- Laut Beschreibung: über 20,5 Mio. Lebensmittel, über 40 Verbindungen zu Geräten und Apps; Premium: Barcode-Scanner, Fasten, Einblicke, ohne Werbung.
+- Neue Funktionen: nicht belegt, Versionshinweise (26.43 bis 26.47.0) nur Standardtext. Kostenlose Probezeit (30 Tage) nur aus Suchvorschau, nicht von der geöffneten Seite.
+
+### Lifesum (Lifesum AB)
+- Quelle: https://apps.apple.com/de/app/lifesum-kalorien-z%C3%A4hler-ai/id286906691 (geöffnet, Abruf 6.12.2026)
+- Bewertung: 4,5 von 5 bei 82.222 Bewertungen.
+- Preise in-App (EUR, wie angezeigt): Premium 1 Monat 14,99 (auch 9,99 als Eintrag); 3 Monate 39,99 (auch 21,99); 1 Jahr 99,99; "Lifesum Premium" 9,99. Probeabo-Angebote: 1 Monat 7,49; 3 Monate 19,99; 1 Jahr 49,99.
+- Neu: Versionen 24.1.0 bis 24.1.4 (12. bis 24. Nov.) beschreiben ein überarbeitetes Layout und Tracking-Erlebnis. Name im Store jetzt "Kalorien Zähler AI": Mahlzeiten per Foto, Sprache, Text oder Barcode; "Life Score"; Anbindung an Apple Health, Oura, Withings.
+
+### Auswertung für unsere Apps (nur aus den belegten Zahlen)
+- Zahlungsbereitschaft in DE: Jahresabos der Wettbewerber liegen laut Liste bei 73,99 (MacroFactor), 83,90 (Yazio, hervorgehoben), 87,99 (MyFitnessPal), 99,99 (Lifesum); bei Cal AI ist ohne Laufzeit keine Aussage möglich.
+- Neu im Markt: MacroFactor jetzt auf Deutsch (belegt). KI-Foto bei Yazio und Lifesum steht bereits im Store-Titel (Titel belegt, Zeitpunkt der Einführung nicht belegt).
+
+### Nicht belegt
+- Laufzeit je Preis bei Cal AI, MacroFactor, Yazio, MyFitnessPal (Store zeigt sie nicht).
+- Konkrete neue Funktionen von Cal AI, Yazio und MyFitnessPal im Herbst 2026 (nur Standardtexte in den Versionshinweisen).
+- Tatsächlich bezahlte Preise (Angebote und Rabatte wechseln), Nutzerzahlen und Umsätze.
+- Datum der Versionen genau (Seite zeigt "vor 4 Tagen" bzw. Tag und Monat ohne Jahr).
+- Unterschiede der Bewertung nach Land oder Zeitpunkt: Suchvorschauen nannten teils andere Zahlen (Cal AI 9.187; MacroFactor 372 bei einem Drittanbieter; Yazio über 403.800; Lifesum 80.000), sie gelten nicht.
