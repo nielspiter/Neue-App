@@ -363,3 +363,12 @@ privat-s2-fortschritt-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -star
 privat-s2-profil-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile
 privat-s2-profil-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES
 light
+
+# GP-0033 (D177) Hilfe mit Suchwort „Foto“ auf der neuen Oberfläche, Stufe 2, hell und dunkel (Reihenfolge der Treffer, D176).
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-hilfe-foto-]
+# Startargument -p8HelpQuery gibt es schon (nur Bildschirmfotos, ab Werk wirkungslos).
+light
+privat-hilfe-foto-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -adPage helpCenter -p8HelpQuery Foto
+dark
+privat-hilfe-foto-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -adPage helpCenter -p8HelpQuery Foto
+light
