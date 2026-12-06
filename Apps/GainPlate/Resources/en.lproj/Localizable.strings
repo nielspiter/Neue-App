@@ -4538,6 +4538,9 @@
 "ns.help.energy.extra" = "Under Progress you can see how your estimated expenditure changed over the last 3 to 90 days. The card only appears once scale and diary have enough data.";
 "ns.help.ownFoods.where" = "Plus › Saved, or Search › Saved tab";
 "ns.help.ownFoods.extra" = "You set a bookmark at the top right of an entry. If you remove it in search, you can undo it for a few seconds. The same applies when you delete a meal, a workout, a weigh-in or one of your own foods: “Undo” appears for 5 seconds.";
+"ns.help.undoBar.extra" = "You keep an entry with the bookmark at the top right. When you remove it in search, delete a meal, a workout, a weigh-in or one of your own foods, or change the amount of a meal, a bar with “Undo” appears at the bottom for 8 seconds. With VoiceOver it stays until you close it.";
+"ns.undo.amountChanged" = "Amount changed";
+"ns.undo.a11y" = "%@. You can undo until you close the bar.";
 "ns.week.empty" = "Nothing logged this week yet. Once you log something, the bars appear here.";
 "ns.units.preview" = "Example: %@";
 "ns.detail.dayLine" = "Logged for %@";

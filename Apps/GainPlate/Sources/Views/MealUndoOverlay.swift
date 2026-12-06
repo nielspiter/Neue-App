@@ -10,6 +10,16 @@ struct MealUndoOverlay: View {
     private var undo: MealUndo { MealUndo.shared }
 
     var body: some View {
+        // D199: Stufe 2 auf der neuen Oberfläche zeigt die eine Rückgängig-Leiste (`UndoBar`); `MealUndo` meldet seine
+        // Aktionen dort an. Stufe 1 unverändert.
+        if UndoBar.isActive() {
+            UndoBarView(bottomPadding: 96)
+        } else {
+            legacyBar
+        }
+    }
+
+    private var legacyBar: some View {
         Group {
             if let pending = undo.pending {
                 HStack(spacing: 10) {

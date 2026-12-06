@@ -103,7 +103,10 @@ enum P8Help {
         case .weekBudget: return T("p8.help.weekBudget.body")
         case .barcode: return T("p8.help.barcode.body")
         case .ownFoods:
-            return NewSurface.isOn ? T("p8.help.ownFoods.body") + " " + T(Stage2Wording.key("ns.help.ownFoods.extra")) : T("p8.help.ownFoods.body")
+            // D142, D199, D200: Stufe 2 erklärt die eine Rückgängig-Leiste (8 Sekunden, auch beim Ändern der Menge), Wortwahl Merken/Gemerkt.
+            return NewSurface.isOn
+                ? T("p8.help.ownFoods.body") + " " + T(UndoBar.helpExtraKey(active: UndoBar.isActive()))
+                : T("p8.help.ownFoods.body")
         case .weekPlan: return T("p8.help.weekPlan.body")
         case .health: return T("p8.help.health.body")
         case .reminders: return T("p8.help.reminders.body")

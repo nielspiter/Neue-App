@@ -1027,8 +1027,11 @@ struct MealDetailView: View {
                     Picker(T("book4.share.title"), selection: Binding(
                         get: { ServedShare.nearest(meal.servedShare) },
                         set: { share in
+                            let before = MealSnapshot(meal)
                             ServedShare.apply(share, to: meal)
                             EntryService(context: context).save()
+                            // D199: Stufe 2 bietet nach dem Ändern „Menge geändert · Rückgängig“ an.
+                            UndoBar.mealAmountChanged(meal, before: before)
                         }
                     )) {
                         ForEach(ServedShare.choices, id: \.self) { value in

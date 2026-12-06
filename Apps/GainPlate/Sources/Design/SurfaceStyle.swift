@@ -81,6 +81,9 @@ struct SurfaceStyle: Equatable {
     var tileArrangement: TileArrangement
     var macroOrder: [SurfaceMacro]
 
+    /// Schriftart der Zahlen (D195, Nr. 23): Stufe 1 Standard, Stufe 2 gerundet.
+    var numberDesign: Font.Design = .default
+
     /// Farbe eines Nährwerts.
     func accent(for macro: SurfaceMacro) -> SurfaceColor {
         switch macro {
@@ -143,7 +146,8 @@ struct SurfaceStyle: Equatable {
         buttonHeight: 52,
         spacing: stage1.spacing,
         tileArrangement: stage1.tileArrangement,
-        macroOrder: stage1.macroOrder
+        macroOrder: stage1.macroOrder,
+        numberDesign: .rounded
     )
 
     /// Schalter für Stufe 2 „eigenes Aussehen“ (Inhaber 6.12.2026: freigegeben, „mindestens die gleichen Funktionen,

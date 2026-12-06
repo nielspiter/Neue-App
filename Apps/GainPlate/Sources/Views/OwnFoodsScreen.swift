@@ -121,7 +121,7 @@ struct OwnFoodsScreen: View {
     // MARK: Lebensmittel
 
     private var foodsSection: some View {
-        let list: [OwnFood] = foods.filter { $0 !== pendingFood }.filter { !searching || LibrarySearch.matches($0.displayName, query: query) }
+        let list: [OwnFood] = foods.filter { $0 !== pendingFood && !UndoBar.shared.hides($0) }.filter { !searching || LibrarySearch.matches($0.displayName, query: query) }
         return Section {
             if list.isEmpty {
                 emptyRow(T(searching ? "lib7.search.none" : "lib7.foods.empty"), action: T("own4.eig.new.food")) {
@@ -156,7 +156,7 @@ struct OwnFoodsScreen: View {
     // MARK: Gerichte
 
     private var dishesSection: some View {
-        let list: [OwnDish] = dishes.filter { $0 !== pendingDish }.filter { !searching || LibrarySearch.matches($0.name, query: query) }
+        let list: [OwnDish] = dishes.filter { $0 !== pendingDish && !UndoBar.shared.hides($0) }.filter { !searching || LibrarySearch.matches($0.name, query: query) }
         return Section {
             if list.isEmpty {
                 emptyRow(T(searching ? "lib7.search.none" : "dish.empty"), action: T("own4.eig.new.dish")) {
@@ -309,6 +309,11 @@ struct OwnFoodsScreen: View {
     private func delete(_ food: OwnFood) {
         guard NewSurface.isOn else { EntryService(context: context).removeAndSave(food); return }
         commitPending()
+        // D199: Stufe 2 nutzt die eine Leiste unten (8 Sekunden) statt der Zeile in der Liste.
+        if UndoBar.isActive() {
+            withAnimation { UndoBar.deleteLater([food], text: T("ns.own.foodRemoved"), in: context) }
+            return
+        }
         withAnimation { pendingFood = food }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(5))
@@ -319,6 +324,10 @@ struct OwnFoodsScreen: View {
     private func delete(_ dish: OwnDish) {
         guard NewSurface.isOn else { EntryService(context: context).removeAndSave(dish); return }
         commitPending()
+        if UndoBar.isActive() {
+            withAnimation { UndoBar.deleteLater([dish], text: T("ns.own.dishRemoved"), in: context) }
+            return
+        }
         withAnimation { pendingDish = dish }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(5))

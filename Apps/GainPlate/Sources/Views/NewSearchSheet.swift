@@ -59,7 +59,7 @@ struct NewSearchSheet: View {
     }
 
     private var savedFavorites: [FavoriteMeal] {
-        NewSearchLogic.limitedSaved(FavoriteOrder.sorted(favorites).filter { $0 !== pendingRemoval })
+        NewSearchLogic.limitedSaved(FavoriteOrder.sorted(favorites).filter { $0 !== pendingRemoval && !UndoBar.shared.hides($0) })
     }
 
     private var matchingOwnFoods: [OwnFood] {
@@ -175,6 +175,8 @@ struct NewSearchSheet: View {
         .onAppear {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { searchFocused = true }
         }
+        // D199: Stufe 2 zeigt die eine Rückgängig-Leiste auch über diesem Blatt.
+        .undoBarInSheet()
     }
 
     private var searchField: some View {
@@ -280,7 +282,7 @@ struct NewSearchSheet: View {
 
     @ViewBuilder
     private var savedContent: some View {
-        let all: [FavoriteMeal] = FavoriteOrder.sorted(favorites).filter { $0 !== pendingRemoval }
+        let all: [FavoriteMeal] = FavoriteOrder.sorted(favorites).filter { $0 !== pendingRemoval && !UndoBar.shared.hides($0) }
         if pendingRemoval != nil { undoRow }
         if all.isEmpty {
             // D62 (Leitbild Nr. 56): leerer Zustand mit Symbol, damit klar ist, wo man speichert.
@@ -336,6 +338,11 @@ struct NewSearchSheet: View {
 
     private func removeLater(_ favorite: FavoriteMeal) {
         commitRemoval()
+        // D199: Stufe 2 nutzt die eine Leiste unten (8 Sekunden) statt der Zeile über der Liste.
+        if UndoBar.isActive() {
+            withAnimation { UndoBar.deleteLater([favorite], text: T("ns.saved.removed"), in: context) }
+            return
+        }
         withAnimation { pendingRemoval = favorite }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(5))
