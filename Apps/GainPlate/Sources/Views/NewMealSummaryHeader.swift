@@ -51,7 +51,7 @@ struct NewMealSummaryHeader: View {
                         .font(.caption.weight(.semibold))
                         .monospacedDigit()
                         .foregroundColor(style.secondaryTextOnTint.color)
-                        .padding(.horizontal, 8)
+                        .padding(.horizontal, style.spacing.s)
                         .padding(.vertical, 2)
                         .background(Capsule().fill(style.cardBorder.color))
                 }
@@ -72,7 +72,7 @@ struct NewMealSummaryHeader: View {
 
     private func part(_ macro: SurfaceMacro, _ grams: Double, _ title: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 4) {
+            HStack(spacing: style.spacing.xs) {
                 Circle().fill(style.accent(for: macro).color).frame(width: 8, height: 8)
                 Text(title).font(.caption).foregroundColor(style.secondaryText.color).lineLimit(stacked ? nil : 1)
             }
