@@ -6,7 +6,7 @@ import PhotoCore
 /// Geprüft wird zweierlei: Das Gemerkte liefert genau dasselbe wie die alten Regeln aus `Selling`, und wiederholter Zugriff
 /// rechnet nichts neu (Zählung der Arbeitsschritte, unabhängig von der Uhr). Die Zeitgrenzen sind bewusst weit gesetzt
 /// (Lehre vom 6.12.: der CI-Rechner schwankt); sie fangen nur grobe Rückfälle, die Zählung ist der eigentliche Beleg.
-final class LargeStackTests: XCTestCase {
+final class WiederwertUmfangTests: XCTestCase {
     private let count = 500
     /// Fester „Jetzt“-Zeitpunkt (Oktober: Herbst-Saison), damit nichts vom Tag des Laufs abhängt.
     private var now: Date { Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 15, hour: 12))! }
@@ -205,42 +205,68 @@ final class LargeStackTests: XCTestCase {
         XCTAssertEqual(cache.builds, 3, "nach einer Stunde neu, wegen „diese Woche“")
     }
 
-    // MARK: Zeit (weite Grenzen, Gesamtgrenze getrennt)
+    // MARK: Zeit (weite Grenzen, je Schritt eigener Test, Gesamtgrenze getrennt)
 
-    func testLargeStackStaysQuick() throws {
+    private let searchWords = ["j", "ja", "jac", "jack", "jacke", "k", "kl", "kle", "klei", "kleid", "m", "ma", "mar", "mark", "marke", "a", "b", "c", "d", "e"]
+
+    func testTimeColdStart() throws {
+        let items = try makeItems()
+        let cache = StackDerivedCache()
+        let cold = measure("Stapel kalt (500 Teile erstmals)") { cache.refresh(items, showPrice: true) }
+        XCTAssertLessThan(cold, limitCold)
+        XCTAssertEqual(cache.derivations, 500)
+    }
+
+    func testTimeRedrawWithoutChange() throws {
+        let items = try makeItems()
+        let cache = StackDerivedCache()
+        cache.refresh(items, showPrice: true)
+        let warm = measure("Stapel warm (20 Neuzeichnen)") { for _ in 0..<20 { cache.refresh(items, showPrice: true) } }
+        XCTAssertLessThan(warm / 20, limitWarmEach)
+        XCTAssertEqual(cache.derivations, 500)
+    }
+
+    func testTimeSearch() throws {
+        let items = try makeItems()
+        let cache = StackDerivedCache()
+        cache.refresh(items, showPrice: true)
+        let search = measure("Suche (20 Eingaben)") { for query in searchWords { _ = cache.current.sections(query: query) } }
+        XCTAssertLessThan(search / 20, limitWarmEach)
+        XCTAssertEqual(cache.derivations, 500)
+    }
+
+    func testTimeRows() throws {
+        let items = try makeItems()
+        let cache = StackDerivedCache()
+        cache.refresh(items, showPrice: true)
+        let rows = measure("Zeilen (500)") { for item in items { _ = cache.content(for: item, showPrice: true) } }
+        XCTAssertLessThan(rows, limitWarmEach)
+        XCTAssertEqual(cache.derivations, 500)
+    }
+
+    func testTimeEarnings() throws {
+        let items = try makeItems()
+        let earnings = EarningsDigestCache()
+        let cold = measure("Einnahmen kalt") { earnings.refresh(items, now: now) }
+        XCTAssertLessThan(cold, limitCold)
+        let warm = measure("Einnahmen warm (20)") { for _ in 0..<20 { earnings.refresh(items, now: now) } }
+        XCTAssertLessThan(warm / 20, limitWarmEach)
+        XCTAssertEqual(earnings.builds, 1)
+    }
+
+    /// Alles zusammen: eigene, getrennte Gesamtgrenze.
+    func testTimeTotal() throws {
         let items = try makeItems()
         let cache = StackDerivedCache()
         let earnings = EarningsDigestCache()
-        var total = 0.0
-
-        let cold = measure("Stapel kalt (500 Teile erstmals)") { cache.refresh(items, showPrice: true) }
-        XCTAssertLessThan(cold, limitCold)
-        total += cold
-
-        let warm = measure("Stapel warm (20 Neuzeichnen)") { for _ in 0..<20 { cache.refresh(items, showPrice: true) } }
-        XCTAssertLessThan(warm / 20, limitWarmEach)
-        total += warm
-
-        let search = measure("Suche (20 Eingaben)") {
-            for query in ["j", "ja", "jac", "jack", "jacke", "k", "kl", "kle", "klei", "kleid", "m", "ma", "mar", "mark", "marke", "a", "b", "c", "d", "e"] {
-                _ = cache.current.sections(query: query)
-            }
+        let total = measure("Gesamt") {
+            cache.refresh(items, showPrice: true)
+            for _ in 0..<20 { cache.refresh(items, showPrice: true) }
+            for query in searchWords { _ = cache.current.sections(query: query) }
+            for item in items { _ = cache.content(for: item, showPrice: true) }
+            earnings.refresh(items, now: now)
+            for _ in 0..<20 { earnings.refresh(items, now: now) }
         }
-        XCTAssertLessThan(search / 20, limitWarmEach)
-        total += search
-
-        let rows = measure("Zeilen (500)") { for item in items { _ = cache.content(for: item, showPrice: true) } }
-        XCTAssertLessThan(rows, limitWarmEach)
-        total += rows
-
-        let earningsCold = measure("Einnahmen kalt") { earnings.refresh(items, now: now) }
-        XCTAssertLessThan(earningsCold, limitCold)
-        total += earningsCold
-
-        let earningsWarm = measure("Einnahmen warm (20)") { for _ in 0..<20 { earnings.refresh(items, now: now) } }
-        XCTAssertLessThan(earningsWarm / 20, limitWarmEach)
-        total += earningsWarm
-
         XCTAssertLessThan(total, limitTotal, "Gesamtgrenze")
         XCTAssertEqual(cache.derivations, 500)
         XCTAssertEqual(earnings.builds, 1)
