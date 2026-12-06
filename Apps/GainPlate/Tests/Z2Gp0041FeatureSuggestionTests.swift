@@ -15,6 +15,22 @@ final class Z2Gp0041FeatureSuggestionTests: XCTestCase {
         XCTAssertNil(FeatureSuggestion.mailURL())
     }
 
+    /// D270: kein eigener Adressen-Eintrag, sondern die Support-Adresse der App.
+    func testAddressIsTheAppSupportAddress() {
+        XCTAssertEqual(FeatureSuggestion.address, HelpCenter.supportEmail ?? "")
+    }
+
+    /// D270: der Entwurf enthält nur den Betreff mit App-Name und Version, keinen Text und keine weiteren Felder.
+    func testDraftHasOnlySubjectWithVersion() throws {
+        let url = try XCTUnwrap(FeatureSuggestion.mailURL(address: "hilfe@example.com", appName: "GainPlate", version: "2.3"))
+        let comps = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false))
+        XCTAssertEqual(comps.path, "hilfe@example.com")
+        XCTAssertEqual(comps.queryItems?.count, 1)
+        XCTAssertEqual(comps.queryItems?.first?.name, "subject")
+        XCTAssertNil(comps.queryItems?.first { $0.name == "body" })
+        XCTAssertTrue(comps.queryItems?.first?.value?.contains("2.3") == true)
+    }
+
     func testHiddenWithoutValidAddressEvenInStage2() {
         let on = defaults(stage2: true)
         XCTAssertFalse(FeatureSuggestion.isVisible(address: "", defaults: on))
