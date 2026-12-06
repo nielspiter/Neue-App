@@ -4538,6 +4538,11 @@
 "ns.weight.history" = "All weigh-ins";
 "ns.language" = "Language";
 "ns.language.d" = "Opens the iPhone settings for this app. There you can change the language for GainPlate only.";
+"ns.appearance" = "Appearance";
+"ns.appearance.d" = "Applies to GainPlate only. “System” follows your iPhone.";
+"ns.appearance.system" = "System";
+"ns.appearance.light" = "Light";
+"ns.appearance.dark" = "Dark";
 "ns.plan.adjustNow" = "Adjust values now";
 "nq41.diet.title" = "How do you eat?";
 "nq41.diet.sub" = "Just for you, it does not change your plan.";

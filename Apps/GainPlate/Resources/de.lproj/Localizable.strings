@@ -4538,6 +4538,11 @@
 "ns.weight.history" = "Alle Wiegungen";
 "ns.language" = "Sprache";
 "ns.language.d" = "Öffnet die iPhone-Einstellungen dieser App. Dort stellst du die Sprache nur für GainPlate um.";
+"ns.appearance" = "Erscheinungsbild";
+"ns.appearance.d" = "Gilt nur für GainPlate. „System“ folgt deinem iPhone.";
+"ns.appearance.system" = "System";
+"ns.appearance.light" = "Hell";
+"ns.appearance.dark" = "Dunkel";
 "ns.plan.adjustNow" = "Werte jetzt anpassen";
 "nq41.diet.title" = "Wie isst du?";
 "nq41.diet.sub" = "Nur für dich, ändert deinen Plan nicht.";

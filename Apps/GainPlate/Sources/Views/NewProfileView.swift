@@ -428,6 +428,10 @@ private struct NewProfileSubpage: View {
                 }
                 .buttonStyle(.plain)
             }
+            // GP-0063 (D233): Erscheinungsbild nur in der neuen Oberfläche mit Stufe 2.
+            if showsLanguage, Z2Appearance.isActive() {
+                Z2AppearancePicker()
+            }
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)

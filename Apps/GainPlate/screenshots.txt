@@ -327,6 +327,9 @@ privat-n29-training-eintragen -shotStage 2 -seedDemo YES -newSurface YES -shotNe
 dark
 privat-n30-profil-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile
 light
+# GP-0063 (D233) eigene Wahl Erscheinungsbild: Vorher (System, Simulator hell) und Nachher (Dunkel gewählt, Simulator hell). Privat.
+privat-z2-erscheinung-system -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile
+privat-z2-erscheinung-dunkel-gewaehlt -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -z2Appearance dark
 privat-n31-portion -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotNewPortion Banane
 privat-n32-fortschritt-energie -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -shotEnergy YES -scrollTo energy
 
