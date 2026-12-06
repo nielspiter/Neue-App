@@ -32,14 +32,16 @@ struct WeightLogView: View {
             }
             if shown.isEmpty {
                 let stage2: Bool = SurfaceStyle.isStage2()
-                Text(T(Z2EmptyStates.historyKey(stage2: stage2)))
-                    .foregroundStyle(Color.surfaceSecondary)
-                // GP-0078 (D248): Stufe 2 mit einem Knopf; im Schutzfall und zahlenarm ohne Aufforderung zum Wiegen.
-                if stage2, Z2EmptyStates.historyShowsButton(gate: GateState.current(plan: planStore.plan)) {
-                    Button { adding = true } label: {
-                        Label(T("weight.add"), systemImage: "scalemass")
-                    }
-                    .buttonStyle(SurfaceSecondaryButtonStyle())
+                if stage2 {
+                    // GP-0143 (D297): Stufe 2 als Karte im Cal-AI-Stil; Satz und Knopf wie in D248.
+                    let showsButton: Bool = Z2EmptyStates.historyShowsButton(gate: GateState.current(plan: planStore.plan))
+                    Z2EmptyStateCard(symbol: "scalemass", sentence: T(Z2EmptyStates.historyKey(stage2: true)),
+                                     buttonTitle: showsButton ? T("weight.add") : nil, buttonSymbol: "scalemass",
+                                     action: showsButton ? { adding = true } : nil)
+                        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16)).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                } else {
+                    Text(T(Z2EmptyStates.historyKey(stage2: false)))
+                        .foregroundStyle(Color.surfaceSecondary)
                 }
             } else {
                 Section {
