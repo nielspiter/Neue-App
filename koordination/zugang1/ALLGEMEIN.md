@@ -45,3 +45,15 @@ Urteil: Die Regeln von Zugang 2 (ein Chat je Bereich, Wechsel nach der ersten au
 - Niels hat in Zugang 1 je Bereich ein Fenster: „Apps · Koordination · Teil N“ steuert alle Apps über beide Zugänge; „Apotheke · Gehirn · Teil N“ steuert die Apotheke über beide Zugänge (Aufgaben an Zugang 2 über die gemeinsame Apotheken-Liste).
 - Fragen und Meldungen zu einem Bereich gehen nur in dessen Fenster.
 - Bauen in Zugang 1 bleibt bis Mi 9.12. 11:00 Wien gesperrt (10 % Reserve).
+
+## Ein Steuer-Chat für alles (Niels 6.12.2026, 2026-12-06 16:51 UTC, gilt vor Abweichendem)
+- Niels arbeitet über die Claude-App (Mac, iPhone, iPad). Der Koordinator von Zugang 1 in Claude Code („Apps · Koordination · Teil N“)
+  steuert **alle** Tätigkeiten mit Claude: Apps, Apotheke und Sonstiges. Er darf andere Chats anschreiben, starten, umbenennen,
+  beenden und ihre geplanten Aufgaben ändern.
+- Niels will sich nicht mit Zugriffsfragen beschäftigen. Was technisch nicht erreichbar ist, löst der Koordinator selbst; braucht es
+  doch einen Schritt von Niels, dann einmal gebündelt mit genauer Klick-Anleitung.
+- Alle Ziele, Regeln, Listen und Stände liegen im Repo (nie allein in einem Projektordner oder Chat), damit der Steuer-Chat sie lesen kann.
+- Chrome-Zugriff auf Niels' Mac ist für Verwaltung freigegeben (Grenzen wie bisher: keine Passwörter, keine privaten Daten, Geld/Recht/Einreichen nur mit seinem Ja).
+- Technische Grenze (6.12.): Chats im alten Claude-Projekt „App bauen“ sind aus Claude Code nicht erreichbar (Nachricht und Wecker:
+  „not found“). Darum werden ihre Aufgaben in Claude-Code-Chats überführt, nachdem ihr Projektordner ins Repo kopiert ist
+  (Ablage  auf cznay1).
