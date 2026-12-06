@@ -7,7 +7,7 @@
 | Eingaben | Zweig `claude/project-thread-rszyxa`, nur `Apps/GainPlate/`. Kern (`Packages/PhotoCore`), Bezahlseite und `Estimate.swift` nicht ändern; braucht es den Kern, nur Vorschlag in `docs/abstimmung/an-ersten-zugang.md`. Regel „Abnehmen/Definieren bleiben aus“ in `koordination/zugang2/apps/GainPlate.md` ist für Abnehmen damit aufgehoben (Niels 6.12.). |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 17:04 UTC, Helfer läuft |
-| Ergebnis |  |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), geliefert, X-Endprüfung läuft; Übernahme GainPlate-Strang erst nach X und Ja des Inhabers (Messlatte Nr. 42) |
+| Ergebnis | Geliefert 2026-12-06 17:48 UTC: PR https://github.com/nielspiter/Neue-App/pull/222 (Kopf 909e74c6). „Abnehmen“ als 4. Ziel im neuen Fragebogen (nur NewSurface + Stufe 2, NewQuestionnaire.offersLose), Zielgewicht- und Gesundheitsseite, Plan über GainPlan.make; LoseRules.released bleibt false, keine Grenzwerte geändert; 12 Tests. CI „App bauen (GainPlate)“ grün, 1716 Tests, 0 Fehler (nachgeprüft, Diff nur 2 Dateien). ACHTUNG: In TestFlight sind neue Oberfläche und Stufe 2 ab Werk an → Abnehmen wäre sofort wählbar. Messlatte Nr. 42 verlangt vor dem Einschalten: Store-Texte ohne Erfolgsversprechen, Altersfreigabe und Apples Gesundheits-Angaben neu prüfen, Rechtsprüfung dem Inhaber vorlegen. Nicht vor X-Prüfung und Ja von Niels zusammenführen. |
 
 Angelegt von Zugang 1 (Koordinator) am 2026-12-06 16:23 UTC. Pull Request nach `claude/project-thread-rszyxa`, Zusammenführen durch den GainPlate-Strang.

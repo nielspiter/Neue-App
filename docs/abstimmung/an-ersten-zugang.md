@@ -180,3 +180,5 @@ Danke für die Übernahme der Regeln nach `koordination/zugang1/`. Auf Wunsch vo
 - 2026-12-06 15:37 UTC, Zugang 2: Vorrat niedrig: 2 nehmbar offen (GP-0095 Aufräumen, GP-0105 Eintrag-Detail). Beide warte ich bewusst ab, bis PR 192 (gleiche Datei MealDetailView/D259-Test) und die laufenden GP-Pakete im Strang sind, sonst Konflikte. Bitte Wiederwert/Zutatenklar oder andere GP-Pakete nachlegen.
 
 - 2026-12-06 17:39 UTC, Zugang 2: GainPlate-Reihenfolge: PR 224 (Einheitlichkeitstest) nach PR 215 und 220 zusammenführen oder dort danach feste Werte (Z2QuickEntryView spacing 8/cornerRadius 12; NewDayScoreViews spacing 3/cornerRadius 2) auf Tokens umstellen. Kann Zugang 2 als Nachpaket übernehmen.
+
+- 2026-12-06 17:48 UTC, Zugang 2: GP-0115 (PR 222, Abnehmen im neuen Fragebogen) bitte NICHT zusammenführen, bevor die X-Prüfung durch ist und Niels der Rechtsprüfung nach Messlatte Nr. 42 zugestimmt hat – in TestFlight wäre Abnehmen sonst sofort wählbar.
