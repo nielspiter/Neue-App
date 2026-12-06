@@ -366,4 +366,26 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
             XCTAssertFalse(beyondStage.isEmpty, "\(route.action.rawValue): Prüfung merkt fehlende Stufe 2 nicht")
         }
     }
+
+    // MARK: GP-0101 (D271) Plus-Blatt Stufe 2 – eigener Block, damit ein Abgleich mit anderen Änderungen einfach bleibt
+
+    /// Das Plus-Blatt in Stufe 2 (Kacheln) erreicht jeden Weg aus Stufe 1: alle sechs Wege sind Kachel oder Zeile,
+    /// keiner geht verloren, jede Kachel meldet dieselbe Wahl; Stufe 1 bleibt ohne Kacheln.
+    func testGp0101PlusSheetKeepsEveryRoute() throws {
+        let env = try makeEnv()
+        XCTAssertEqual(Self.stageProblems(env), [])
+        XCTAssertTrue(Z2PlusSheet.isOn(defaults: env.stage2))
+        XCTAssertFalse(Z2PlusSheet.isOn(defaults: env.stage1))
+        let all = NewEntryChoice.visible(exerciseOffered: true, weightOffered: true)
+        XCTAssertEqual(Set(Z2PlusSheet.tiles(from: all) + Z2PlusSheet.rows(from: all)), Set(NewEntryChoice.allCases))
+        XCTAssertEqual(Z2PlusSheet.tiles(from: all), [.photo, .barcode, .search, .saved])
+        // Schutzfall: nicht angebotene Wege bleiben weg, die übrigen bleiben erreichbar.
+        let protectedChoices = NewEntryChoice.visible(exerciseOffered: false, weightOffered: false)
+        XCTAssertEqual(Z2PlusSheet.rows(from: protectedChoices), [])
+        XCTAssertEqual(Z2PlusSheet.tiles(from: protectedChoices).count, 4)
+        XCTAssertEqual(NewEntryChoice.photo.action, .scan)
+        XCTAssertEqual(NewEntryChoice.barcode.quickAddStart, .barcode)
+        XCTAssertEqual(NewEntryChoice.search.quickAddStart, .search)
+        XCTAssertEqual(NewEntryChoice.saved.quickAddStart, .search)
+    }
 }

@@ -4826,6 +4826,8 @@
 "s2.np45.choice.training.d" = "Log activity";
 "s2.np45.choice.weight" = "Log weight";
 "s2.np45.choice.weight.d" = "Log a weigh-in";
+"s2.np45.recent.title" = "Recent";
+"s2.np45.recent.hint" = "Opens search with your latest entries";
 "s2.ns.search.saved" = "Kept";
 "s2.ns.search.tab.saved" = "Kept";
 "s2.ns.search.emptyIdle" = "Your kept and recently eaten foods appear here. Search above to get started.";
