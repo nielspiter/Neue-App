@@ -7,7 +7,7 @@
 | Eingaben | `Apps/Habgut/Sources/Views/ProfileScreen.swift` (hebc7k); Mangel 2 der zweiten Prüfung in `Apps/Habgut/SOLL.md`; Kern `CoreSettingsView` nur lesen |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine; nicht gleichzeitig mit HG-5, falls HG-5 `ProfileScreen.swift` ändert |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2, seit 6.12.2026 02:20 UTC |
 | Ergebnis | |
 
 Quelle: Bauplan `docs/branche/zugang2/Habgut-bauplan.md` auf Zweig `claude/zugang2-hg-0002` (Abschnitt 1, Paket HG-4; Tabelle Zeile H18). Ob „Kündigen“ nur bei aktivem Abo erscheint, regelt der Kern (SOLL A6). Habgut-Bau startet etwa am 24.12.2026; als Fehlerbehebung ohne Schalter auf Wunsch von Zugang 1 auch früher. Kern (`Packages/PhotoCore`) unverändert. Kennung vergibt Zugang 1.
