@@ -250,9 +250,9 @@
 "lock.reason" = "Inventarliste entsperren";
 "profile.safety" = "Schutz";
 "profile.lock" = "Mit Face ID oder Code sperren";
-"profile.lock.unavailable" = "Für die Sperre muss auf dem iPhone ein Code eingerichtet sein. Die jährliche Erinnerung fragt einmal im Jahr: Neues dazugekommen?";
+"profile.lock.unavailable" = "Für die Sperre muss auf dem iPhone ein Code eingerichtet sein.";
 "profile.yearly" = "Jährliche Erinnerung";
-"profile.safety.footer" = "Die Sperre greift, sobald Habgut in den Hintergrund geht. Die jährliche Erinnerung fragt einmal im Jahr: Neues dazugekommen?";
+"profile.safety.footer" = "Die Sperre greift, sobald Habgut in den Hintergrund geht.";
 "profile.badges" = "Abzeichen (%1$@ von %2$@)";
 "yearly.title" = "Neues dazugekommen?";
 "yearly.body" = "Ein Jahr Habgut: Trag ein, was du neu gekauft hast, und speicher eine frische Sicherung.";
@@ -368,3 +368,4 @@
 "zip.photo" = "Foto";
 "zip.receipt" = "Beleg";
 "file.photos" = "Habgut-Fotos";
+"profile.yearly.footer" = "Die jährliche Erinnerung fragt einmal im Jahr: Neues dazugekommen?";

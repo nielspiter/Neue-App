@@ -250,9 +250,9 @@
 "lock.reason" = "Unlock your inventory";
 "profile.safety" = "Protection";
 "profile.lock" = "Lock with Face ID or passcode";
-"profile.lock.unavailable" = "To use the lock, set a passcode on your iPhone. The yearly reminder asks once a year: anything new?";
+"profile.lock.unavailable" = "To use the lock, set a passcode on your iPhone.";
 "profile.yearly" = "Yearly reminder";
-"profile.safety.footer" = "The lock applies as soon as Habgut goes to the background. The yearly reminder asks once a year: anything new?";
+"profile.safety.footer" = "The lock applies as soon as Habgut goes to the background.";
 "profile.badges" = "Badges (%1$@ of %2$@)";
 "yearly.title" = "Anything new?";
 "yearly.body" = "A year of Habgut: add what you bought and save a fresh backup.";
@@ -368,3 +368,4 @@
 "zip.photo" = "photo";
 "zip.receipt" = "receipt";
 "file.photos" = "Habgut-photos";
+"profile.yearly.footer" = "The yearly reminder asks once a year: anything new?";
