@@ -7,11 +7,13 @@ struct BargainView: View {
     @Environment(\.theme) private var theme
     @State private var history: [BargainCheck] = Selling.loadBargains()
     let onCheck: () -> Void
+    private var look: BargainLook { BargainLook.make(newSurface: NewSurface.isOn) }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: look.spacing) {
+                    BargainBox(padding: 16) {
                     VStack(alignment: .leading, spacing: 12) {
                         Image(systemName: "magnifyingglass.circle.fill")
                             .font(.system(size: 40)).foregroundStyle(Color.quietText)
@@ -24,12 +26,11 @@ struct BargainView: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .cardSurface()
+                    }
 
                     if history.isEmpty {
-                        Card(padding: 16) {
+                        BargainBox(padding: 16) {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(T("bargain.how")).font(theme.font(.body, weight: .semibold)).foregroundStyle(Color.quietText)
                                 ForEach(1...3, id: \.self) { step in
@@ -53,14 +54,14 @@ struct BargainView: View {
                             NavigationLink {
                                 BargainCheckDetail(check: check)
                             } label: {
-                                Card(padding: 12) {
+                                BargainBox(padding: 12) {
                                     VStack(alignment: .leading, spacing: 4) {
                                         HStack(alignment: .firstTextBaseline, spacing: 12) {
                                             Text(check.title).font(theme.font(.body, weight: .semibold)).lineLimit(2)
                                                 .multilineTextAlignment(.leading)
                                             Spacer(minLength: 8)
                                             Text(Money.format(check.asking, currency: check.estimate.currency))
-                                                .font(theme.font(.body, weight: .semibold)).monospacedDigit()
+                                                .bargainFigure(theme)
                                                 .fixedSize(horizontal: true, vertical: false)
                                         }
                                         HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -82,10 +83,10 @@ struct BargainView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, look.sideMargin)
                 .padding(.bottom, 24)
             }
-            .screenBackground()
+            .bargainScreen()
             .navigationTitle(T("tab.bargain"))
             .onAppear { history = Selling.loadBargains() }
         }
@@ -108,13 +109,14 @@ enum BargainHistory {
 /// Detail einer gemerkten Prüfung: verlangter Preis, eigener Vergleich und erst hier die Rechnung fürs Gegenangebot.
 struct BargainCheckDetail: View {
     @Environment(\.theme) private var theme
+    private var look: BargainLook { BargainLook.make(newSurface: NewSurface.isOn) }
     let check: BargainCheck
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: look.spacing) {
                 Text(check.title).font(theme.font(.body, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
-                Card(padding: 16) {
+                BargainBox(padding: 16) {
                     VStack(alignment: .leading, spacing: 8) {
                         row(T("bargain.asking"), Money.format(check.asking, currency: check.estimate.currency))
                         Divider()
@@ -129,10 +131,10 @@ struct BargainCheckDetail: View {
                 Text(check.date.formatted(date: .long, time: .omitted))
                     .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, look.sideMargin)
             .padding(.bottom, 24)
         }
-        .screenBackground()
+        .bargainScreen()
         .navigationTitle(T("bargain.result.title"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -141,7 +143,7 @@ struct BargainCheckDetail: View {
         HStack {
             Text(label).font(theme.font(.body)).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
-            Text(value).font(theme.font(.body, weight: .semibold)).monospacedDigit()
+            Text(value).bargainFigure(theme)
         }
     }
 }
@@ -149,6 +151,7 @@ struct BargainCheckDetail: View {
 /// Ergebnis einer Angebots-Prüfung.
 struct BargainResultView: View {
     @Environment(\.theme) private var theme
+    private var look: BargainLook { BargainLook.make(newSurface: NewSurface.isOn) }
     let image: UIImage
     let analysis: ResaleAnalysis
     let isDemo: Bool
@@ -169,7 +172,7 @@ struct BargainResultView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: look.spacing) {
                     HStack(alignment: .top, spacing: 16) {
                         Image(uiImage: image).resizable().scaledToFill()
                             .frame(width: 88, height: 88 * ItemPhoto.aspect)
@@ -189,7 +192,7 @@ struct BargainResultView: View {
                     if analysis.needsAuthenticityCheck || Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
                         FakeChecklist()
                     }
-                    Card(padding: 16) {
+                    BargainBox(padding: 16) {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(T("bargain.asking")).font(theme.font(.body, weight: .semibold)).foregroundStyle(Color.quietText)
                             HStack {
@@ -202,7 +205,7 @@ struct BargainResultView: View {
                         }
                     }
                     // Vergleichspreis: verkaufte Artikel ansehen und eintragen. Erst damit gibt es ein Urteil.
-                    Card(padding: 16) {
+                    BargainBox(padding: 16) {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(T("bargain.compare")).font(theme.font(.body, weight: .semibold)).foregroundStyle(Color.quietText)
                             if let url = Marketplaces.ebay.searchURL(for: Selling.soldSearchQuery(analysis)) {
@@ -228,7 +231,7 @@ struct BargainResultView: View {
                         BargainCard(asking: asking, comparison: comparison, currency: estimate.currency)
                     }
                     if !analysis.condition.flaws.isEmpty {
-                        Card(padding: 16) {
+                        BargainBox(padding: 16) {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(T("bargain.ask.seller")).font(theme.font(.body, weight: .semibold))
                                 ForEach(analysis.condition.flaws, id: \.self) { flaw in
@@ -261,10 +264,10 @@ struct BargainResultView: View {
                     Text((NewSurface.isOn ? T("bargain.disclaimer.new") : T("bargain.disclaimer"))).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, look.sideMargin)
                 .padding(.bottom, 24)
             }
-            .screenBackground()
+            .bargainScreen()
             .navigationTitle(T("bargain.result.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -277,17 +280,29 @@ struct BargainResultView: View {
             }
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 8) {
-                    Button {
-                        save()
-                        onDone()
-                    } label: {
-                        Label(T("bargain.save"), systemImage: "checkmark").lineLimit(2).minimumScaleFactor(0.8)
+                    if NewSurface.isOn {
+                        // Neue Oberfläche: gemeinsamer Hauptknopf (mindestens 44 pt hoch), wie bei Ergebnis und Stapel.
+                        SurfacePrimaryButton {
+                            save()
+                            onDone()
+                        } label: {
+                            Label(T("bargain.save"), systemImage: "checkmark").lineLimit(2).minimumScaleFactor(0.8)
+                        }
+                        .disabled(asking == nil)
+                        .opacity(asking == nil ? 0.5 : 1)
+                    } else {
+                        Button {
+                            save()
+                            onDone()
+                        } label: {
+                            Label(T("bargain.save"), systemImage: "checkmark").lineLimit(2).minimumScaleFactor(0.8)
+                        }
+                        .buttonStyle(.primary)
+                        .disabled(asking == nil)
                     }
-                    .buttonStyle(.primary)
-                    .disabled(asking == nil)
                     TextButton(T("bargain.next")) { save(); onRetake() }
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, look.sideMargin)
                 .padding(.vertical, 12)
                 .frame(maxWidth: .infinity)
                 // Deckend mit feiner Trennlinie, wie im Ergebnis (Design-Prüfung Punkt 2).
@@ -338,7 +353,7 @@ struct BargainCard: View {
 
     var body: some View {
         let offer = Selling.counterOffer(asking: asking, comparison: comparison)
-        Card(padding: 16) {
+        BargainBox(padding: 16) {
             if let comparison, let verdict = Selling.bargainVerdict(asking: asking, comparison: comparison) {
                 VStack(alignment: .leading, spacing: 12) {
                     Label(Selling.bargainDelta(asking: asking, comparison: comparison, currency: currency), systemImage: verdict.systemImage)
@@ -389,7 +404,62 @@ struct BargainCard: View {
             Text(label).font(theme.font(.body))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
-            Text(value).font(theme.font(.body, weight: .semibold)).monospacedDigit()
+            Text(value).bargainFigure(theme)
+        }
+    }
+}
+
+/// WW-0034: Maße der Ansicht „Angebot prüfen“. Alte Oberfläche: die bisherigen Werte (Abstand 16, Rand 16, keine eigenen
+/// Radien); neue Oberfläche: Werte aus `SurfaceStyle` (wie Ergebnis und Stapel). Rein rechnend, damit Tests beide Zustände prüfen.
+struct BargainLook: Equatable {
+    var spacing: CGFloat
+    var sideMargin: CGFloat
+    /// nil = bisherige Karte aus dem Kern.
+    var cardRadius: CGFloat?
+    /// nil = bisheriger Hauptknopf aus dem Kern.
+    var buttonHeight: CGFloat?
+    /// Zahlen (Angebot, Gegenangebot, Spielraum) in der großen Zahlenschrift.
+    var largeFigures: Bool
+
+    static func make(newSurface: Bool, style: SurfaceStyle = .current) -> BargainLook {
+        guard newSurface else {
+            return BargainLook(spacing: 16, sideMargin: 16, cardRadius: nil, buttonHeight: nil, largeFigures: false)
+        }
+        return BargainLook(spacing: style.spacing.m, sideMargin: style.spacing.m, cardRadius: style.cardRadius,
+                           buttonHeight: style.effectiveButtonHeight, largeFigures: true)
+    }
+}
+
+/// Karte der Ansicht: alt der Kern-`Card`, neu `surfaceCard()` (Radius, Rand, Abstand aus `SurfaceStyle`).
+private struct BargainBox<Content: View>: View {
+    let padding: CGFloat
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        if NewSurface.isOn {
+            content().frame(maxWidth: .infinity, alignment: .leading).surfaceCard()
+        } else {
+            Card(padding: padding, content: content)
+        }
+    }
+}
+
+private extension View {
+    /// Alt: Hintergrund des Kerns. Neu: Grund der neuen Oberfläche.
+    @ViewBuilder func bargainScreen() -> some View {
+        if NewSurface.isOn {
+            background(SurfaceStyle.current.background.color.ignoresSafeArea())
+        } else {
+            screenBackground()
+        }
+    }
+
+    /// Wichtige Zahl: alt Fließtext fett, neu große Zahlenschrift.
+    @ViewBuilder func bargainFigure(_ theme: Theme) -> some View {
+        if NewSurface.isOn {
+            textRole(.figure)
+        } else {
+            font(theme.font(.body, weight: .semibold)).monospacedDigit()
         }
     }
 }

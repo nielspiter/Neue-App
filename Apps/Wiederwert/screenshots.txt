@@ -121,6 +121,9 @@ privat-w04-vorschau-inserat -shotStage 2 -seedDemo YES -newSurface YES -shotScan
 privat-w05-erfolgsmoment-uebergabe -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotSize M -shotOwnPrice 30 -taskShot a-shared
 privat-w06-stapel-meine-inserate -shotStage 2 -seedDemo YES -newSurface YES -startTab home
 privat-w07-stapel-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# WW-0034: Angebot prüfen in der neuen Oberfläche (privat, wie w01 bis w07).
+privat-w34a-angebot-start -shotStage 2 -seedDemo YES -newSurface YES -startTab bargain
+privat-w34b-angebot-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotBargain YES -shotAsking 45 -shotCompare 38
 # WW-0023: Schriftgröße AX3 (Apples „Accessibility XL“) in den Hauptbildschirmen der neuen Oberfläche (privat, wie w01 bis w07).
 privat-w08-ax3-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
 privat-w09-ax3-ergebnis-angaben -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo facts -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
