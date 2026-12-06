@@ -345,7 +345,7 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 - [x] D237 Prüf-Test: kein Quelltext außer SurfaceStyle.swift liest `surfaceStage2` roh (Test durchsucht Sources nach dem Schlüssel; @AppStorage nur mit `stage2Default`) | Z2 | übernommen 6.12.
 - [ ] D238 Einheitliche Abstände/Radien: alle New*- und Z2*-Ansichten nutzen `style.spacing`/`style.cardRadius` statt fester Zahlen; Liste der Ausreißer und Angleichung | Z2
 - [ ] D239 Einheitliche Knöpfe: Hauptknöpfe der neuen Oberfläche über eine gemeinsame Knopf-Ansicht (Form, Höhe ≥ 44 pt, Farbe aus `style`), Ausreißer angleichen | Z2
-- [ ] D240 Texte Stufe 2 Gegenlesen: alle neuen DE/EN-Texte seit 6.12. auf Länge (≤ 2 Zeilen auf iPhone SE), Ton (du, ruhig), keine Versprechen, „ca.“-Regel (DA-0028) | Z2
+- [x] D240 Texte Stufe 2 Gegenlesen: alle neuen DE/EN-Texte seit 6.12. auf Länge (≤ 2 Zeilen auf iPhone SE), Ton (du, ruhig), keine Versprechen, „ca.“-Regel (DA-0028) | Z2
 - [ ] D241 Leistung: Heute-Seite mit 60 Einträgen und 90 Tagen Verlauf – Test, der die Berechnungen (Summen, Tage mit Einträgen, Wochenrückblick) unter 50 ms hält | Z2
 - [ ] D242 Fotoliste aufräumen: screenshots.txt-Blöcke der Stufe-2-Pakete zu einem Satz „privat-s2-*“ zusammenführen, doppelte Zeilen raus, Auswahl-Präfixe dokumentiert | Z2
 - [ ] D243 Gesamt-Bildpaare für D214 vorbereiten: eine Fotoliste mit allen Hauptbildschirmen und den neuen Stufe-2-Seiten (Wasser, BMI, Fotos-Datenschutz, Wochenrückblick, Tagesübersicht, Eintrag-Detail, eigene Formulare), hell/dunkel | Z2
