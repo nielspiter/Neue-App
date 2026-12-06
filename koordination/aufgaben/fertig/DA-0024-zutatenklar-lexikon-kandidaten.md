@@ -13,3 +13,5 @@
 Angelegt von Zugang 1 am 6.12.2026 06:16 UTC (Vorrat). Eigener Zweig `claude/zugang2-da-0024`, PR in den Sammelzweig `claude/zugang2-zutatenklar-nah`. Zusammenführen macht Zugang 1.
 
 6.12. 07:52 UTC Zugang 1: PR 97 ist reine Doku in den eigenen Sammelzweig, Zugang 2 führt ihn selbst zusammen (STATUS.md).
+
+6.12.2026 07:55 UTC Zugang 2: PR 97 (reine Doku) selbst in `claude/zugang2-zutatenklar-nah` zusammengeführt (16c60c7a), nach STATUS-Regel 07:51.
