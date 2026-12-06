@@ -390,6 +390,25 @@ privat-s2-fehler-strichcode-unbekannt-s1-dunkel -shotStage 2 -seedDemo YES -newS
 privat-s2-fehler-strichcode-unbekannt-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES -surfaceStage2 YES -shotErrorState barcode
 privat-s2-fehler-strichcode-kein-netz-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES -shotErrorState barcodeOffline
 privat-s2-fehler-strichcode-kein-netz-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES -surfaceStage2 YES -shotErrorState barcodeOffline
+
+# GP-0053 (D223) Große Schrift (Stufe AX3 = accessibilityLarge-Reihe: UICTContentSizeCategoryAccessibilityXL; AX1 Medium, AX2 Large, AX3 XL): je Hauptbildschirm Stufe 1 (s1) gegen -surfaceStage2 YES (s2), hell.
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-ax3-]
+# Schriftgröße über das Standard-Startargument von UIKit (wie 9a bis 9e), kein App-Code dafür.
+light
+privat-ax3-heute-s1 -shotStage 2 -seedDemo YES -newSurface YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
+privat-ax3-heute-s2 -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
+privat-ax3-eintragen-s1 -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
+privat-ax3-eintragen-s2 -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
+privat-ax3-foto-ergebnis-s1 -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
+privat-ax3-foto-ergebnis-s2 -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
+privat-ax3-suche-s1 -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
+privat-ax3-suche-s2 -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
+privat-ax3-strichcode-s1 -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
+privat-ax3-strichcode-s2 -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
+privat-ax3-fortschritt-s1 -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
+privat-ax3-fortschritt-s2 -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
+privat-ax3-profil-s1 -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
+privat-ax3-profil-s2 -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
 light
 
 # GP-0057 (D227) Stufe 2 im Schutzfall (-seedED YES): je Bildschirm Stufe 1 (s1) gegen -surfaceStage2 YES (s2).
