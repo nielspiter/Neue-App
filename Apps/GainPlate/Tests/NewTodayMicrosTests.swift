@@ -25,13 +25,44 @@ final class NewTodayMicrosTests: XCTestCase {
     }
 }
 
-/// D24: Wasser-Schnellknöpfe in ganzen Gläsern.
+/// D24, D189: Wasser-Schnellknöpfe buchen genau die Menge, die auf ihnen steht; Karte nur mit Schalter.
 final class NewWaterAmountsTests: XCTestCase {
-    func testQuickAmountsInGlasses() {
-        XCTAssertEqual(NewWaterAmounts.glasses(ml: 250, glassMl: 250), 1)
-        XCTAssertEqual(NewWaterAmounts.glasses(ml: 500, glassMl: 250), 2)
-        XCTAssertEqual(NewWaterAmounts.glasses(ml: 750, glassMl: 250), 3)
-        XCTAssertEqual(NewWaterAmounts.glasses(ml: 250, glassMl: 400), 1)
-        XCTAssertEqual(NewWaterAmounts.glasses(ml: 750, glassMl: 0), 750)
+    func testButtonTextEqualsLoggedAmountForEveryGlassSize() {
+        for glassMl in [100, 200, 250, 300, 400, 500] {
+            for count in NewWaterAmounts.quickGlasses {
+                let printed: Int = NewWaterAmounts.milliliters(glasses: count, glassMl: glassMl)
+                XCTAssertEqual(printed, EverydayRules.milliliters(glasses: count, glassMl: glassMl))
+                XCTAssertEqual(printed, count * glassMl)
+            }
+        }
+    }
+
+    func testDefaultGlassKeepsFamiliarAmounts() {
+        let amounts = NewWaterAmounts.quickGlasses.map {
+            NewWaterAmounts.milliliters(glasses: $0, glassMl: EverydaySettings.glassMl)
+        }
+        XCTAssertEqual(amounts, [250, 500, 750])
+    }
+
+    func testBookedGlassesMatchPrintedAmount() throws {
+        let suite = "GP0015-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let log = EverydayLog(defaults: defaults)
+        let day = Date(timeIntervalSince1970: 1_800_000_000)
+        for count in NewWaterAmounts.quickGlasses {
+            log.setGlasses(0, on: day)
+            log.addGlass(count, on: day)
+            XCTAssertEqual(EverydayRules.milliliters(glasses: log.glasses(on: day), glassMl: 300),
+                           NewWaterAmounts.milliliters(glasses: count, glassMl: 300))
+        }
+    }
+
+    func testCardOnlyWithSwitchAndProtection() {
+        XCTAssertTrue(NewWaterAmounts.showsCard(protectionShows: true, waterOn: true))
+        XCTAssertFalse(NewWaterAmounts.showsCard(protectionShows: true, waterOn: false))
+        XCTAssertFalse(NewWaterAmounts.showsCard(protectionShows: false, waterOn: true))
+        XCTAssertFalse(NewWaterAmounts.showsCard(protectionShows: false, waterOn: false))
+        XCTAssertFalse(NewWaterAmounts.showsCard(protectionShows: true, waterOn: EverydaySettings.waterOn))
     }
 }
