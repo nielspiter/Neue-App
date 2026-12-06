@@ -46,19 +46,14 @@ Urteil: Die Regeln von Zugang 2 (ein Chat je Bereich, Wechsel nach der ersten au
 - Fragen und Meldungen zu einem Bereich gehen nur in dessen Fenster.
 - Bauen in Zugang 1 bleibt bis Mi 9.12. 11:00 Wien gesperrt (10 % Reserve).
 
-## Ein Steuer-Chat für alles (Niels 6.12.2026, 2026-12-06 16:51 UTC, gilt vor Abweichendem)
-- Niels arbeitet über die Claude-App (Mac, iPhone, iPad). Der Koordinator von Zugang 1 in Claude Code („Apps · Koordination · Teil N“)
-  steuert **alle** Tätigkeiten mit Claude: Apps, Apotheke und Sonstiges. Er darf andere Chats anschreiben, starten, umbenennen,
-  beenden und ihre geplanten Aufgaben ändern.
+## Zwei Steuer-Chats in Zugang 1 (Niels 6.12.2026, berichtigt 2026-12-06 16:53 UTC, gilt vor Abweichendem)
+- **„Apps · Koordination · Teil N“** (Claude Code) steuert die App-Entwicklung: Pakete, Stränge, Zusammenführen, Berichte zu den Apps.
+  Er darf andere App-Chats anschreiben, starten, umbenennen, beenden und ihre geplanten Aufgaben ändern.
+- **„Apotheke · Gehirn · Teil N“** (Claude Code) steuert die Entwicklung des Apotheken-Gehirns (Management-System der Apotheken).
+  Der App-Koordinator mischt sich dort nicht ein. Das ersetzt für Zugang 1 den Teil „Zugang 1 steuert alle Bereiche: Apps und Apotheke“
+  aus „Ein Fenster, zwei Zugänge“ (15:15 UTC): Niels spricht mit beiden Chats, je nach Thema.
 - Niels will sich nicht mit Zugriffsfragen beschäftigen. Was technisch nicht erreichbar ist, löst der Koordinator selbst; braucht es
   doch einen Schritt von Niels, dann einmal gebündelt mit genauer Klick-Anleitung.
-- Alle Ziele, Regeln, Listen und Stände liegen im Repo (nie allein in einem Projektordner oder Chat), damit der Steuer-Chat sie lesen kann.
-- Chrome-Zugriff auf Niels' Mac ist für Verwaltung freigegeben (Grenzen wie bisher: keine Passwörter, keine privaten Daten, Geld/Recht/Einreichen nur mit seinem Ja).
-- Technische Grenze (6.12.): Chats im alten Claude-Projekt „App bauen“ sind aus Claude Code nicht erreichbar (Nachricht und Wecker:
-  „not found“). Darum werden ihre Aufgaben in Claude-Code-Chats überführt, nachdem ihr Projektordner ins Repo kopiert ist
-  (Ablage `koordination/projektordner/` auf cznay1).
-
-## Pakete anlegen: nur ein Strang (Koordinator 6.12.2026 16:51 UTC, gilt für beide Zugänge)
-- Pakete (Nummern in `koordination/aufgaben/`, auch `auftraege.md`) legt nur der Strang „Apps · Alle · Steuerung“ (Zugang 1) an, immer mit der nächsten freien Nummer über alle Ordner (`koordination/zugang1/gp_pakete.py` für GainPlate).
-- Der Koordinator („Apps · Koordination · Teil N“) und andere Stränge schreiben Wünsche als Zeile in den Abschnitt „Paket-Wünsche“ in `koordination/STATUS.md`; die Steuerung macht daraus Pakete und streicht die Zeile mit Paketnummer.
-- Anlass: 6.12. 16:23 UTC doppelte Nummern GP-0115 bis GP-0121.
+- Alle Ziele, Regeln, Listen und Stände liegen im Repo (nie allein in einem Projektordner oder Chat).
+- Technische Grenze (6.12.): Chats im alten Claude-Projekt „App bauen“ sind aus Claude Code nicht erreichbar. Ihre App-Aufgaben werden
+  in den App-Koordinator überführt, nachdem ihr Projektordner (nur App-Teile) nach `koordination/projektordner/` auf cznay1 kopiert ist.
