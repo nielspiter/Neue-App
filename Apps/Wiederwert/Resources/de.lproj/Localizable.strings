@@ -216,6 +216,8 @@
 "check.condition" = "Zustand und Mängel";
 "check.ok" = "Stimmt";
 "check.tap" = "Antippen";
+"factpick.hint" = "Öffnet die Auswahl.";
+"factpick.flaws" = "Mängel: %@";
 "check.change" = "Etwas stimmt nicht? Angaben ändern";
 "check.platform" = "Plattform";
 "check.first" = "Bitte zuerst alle Angaben bestätigen.";
@@ -668,6 +670,7 @@
 "afterShare.body" = "Dein Inserat liegt im Stapel. Online ist es erst, wenn du es bei %@ eingestellt hast und hier „Ja, ist online“ tippst.";
 "afterShare.body.online" = "Du hast bestätigt, dass das Inserat online ist. Wie es weitergeht, steht im Stapel.";
 "afterShare.noNext" = "Im Moment wartet kein weiteres Teil auf dich.";
+"afterShare.next.hint" = "Gerade nicht möglich: Es wartet kein weiteres Teil.";
 "afterShare.back" = "Zurück zum Inserat";
 "price.kind.title" = "Preisart";
 "price.kind.fixed" = "Festpreis";

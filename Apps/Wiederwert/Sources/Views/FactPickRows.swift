@@ -97,7 +97,9 @@ struct FactPickRows: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(row.label + ": " + row.shownValue)
+        // WW-0018: Mängel stehen sonst nur im Bild, nicht im Vorlesetext; der Hinweis sagt, was das Antippen tut.
+        .accessibilityLabel(row.label + ": " + row.shownValue + (row.field == .condition && !flaws.isEmpty ? ". " + T("factpick.flaws", flaws) : ""))
         .accessibilityValue(row.isConfirmed ? T("check.ok") : T("check.tap"))
+        .accessibilityHint(T("factpick.hint"))
     }
 }

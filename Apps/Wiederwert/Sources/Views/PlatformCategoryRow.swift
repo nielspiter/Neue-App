@@ -48,6 +48,8 @@ struct PlatformCategoryRow: View {
         .buttonStyle(.plain)
         .accessibilityLabel(row.label + ": " + row.shownValue)
         .accessibilityValue(row.isChosen ? T("check.ok") : T("check.tap"))
+        // WW-0018: Der sichtbare Hinweis steckt im überschriebenen Etikett; er wird hier vorgelesen.
+        .accessibilityHint(T("pcat.hint"))
         .confirmationDialog(T("pcat.dialog"), isPresented: $picking, titleVisibility: .visible) {
             ForEach(PlatformCategory.options(analysis, confirmed: confirmed, platform: platform), id: \.self) { option in
                 Button(PlatformCategory.title(option)) {
