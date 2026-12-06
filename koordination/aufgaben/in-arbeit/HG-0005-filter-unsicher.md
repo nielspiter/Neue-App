@@ -7,7 +7,7 @@
 | Eingaben | `Apps/Habgut/Sources/Search.swift`, `Apps/Habgut/Sources/Views/RoomsView.swift`, `Apps/Habgut/Tests/HabgutTests.swift`, Sprachdateien (hebc7k) |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | HG-1; nicht gleichzeitig mit HG-2 (gleiche Datei `RoomsView.swift`) |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2, seit 6.12.2026 02:30 UTC |
 | Ergebnis | |
 
 Quelle: Bauplan `docs/branche/zugang2/Habgut-bauplan.md` auf Zweig `claude/zugang2-hg-0002` (Abschnitt 1, Paket HG-3; Tabelle Zeile H12). Habgut-Bau startet etwa am 24.12.2026; vorher nicht nehmen. Kern (`Packages/PhotoCore`) unverändert. Kennung vergibt Zugang 1.
