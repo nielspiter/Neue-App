@@ -4,7 +4,7 @@
 | --- | --- |
 | Ziel | Eine Konzeptnotiz, wie ein Teil ohne Foto per Text angelegt werden kann, mit genauem Kern-Wunsch (Textmodus wie GainPlate „Beschreiben statt fotografieren“). |
 | Abnahmekriterien | Datei `Apps/Wiederwert/docs/konzept-eintippen-ohne-foto.md`: Nutzen, Ablauf in 5–7 Schritten, nötige Kern-Änderung (Schnittstelle, Dateien in `Packages/PhotoCore`, nur beschreiben), Proxy-Rezept-Änderung, Risiken (Ehrlichkeit ohne Foto-Beleg), Aufwand; nichts bauen, nur Doku, `[skip ci]`. Nur hinter `NewSurface`, nur Wiederwert-Dateien, Kern nicht ändern. |
-| Eingaben | Zweig `claude/project-thread-e4wcma` ab 024d78f8; Abgleich mit dem Leitbild (Auszug unten). |
+| Eingaben | Zweig `claude/project-thread-e4wcma` ab 024d78f8; Bauplan `docs/branche/zugang2/Wiederwert-bauplan.md` (cznay1). |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine (sofort nehmbar) |
 | Bearbeiter und Prüfer | |

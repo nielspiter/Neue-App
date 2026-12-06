@@ -4,7 +4,7 @@
 | --- | --- |
 | Ziel | Im Teil gibt es eine Karte „Antworten“ mit 3–4 festen Textbausteinen (Ist es noch da? / Letzter Preis / Versand / Abholung), mit dem gewählten Preis gefüllt, je Baustein ein Kopieren-Knopf, ohne KI. |
 | Abnahmekriterien | Texte DE+EN, kurz und freundlich, ohne Versprechen, die das Teil nicht hergibt; Preis nur aus dem gewählten Preis (kein KI-Preis); bei Preisart „verschenken“ passender Text; Tests für Füllung und Preisarten; `scripts/check_strings.py` grün. Nur hinter `NewSurface`, nur Wiederwert-Dateien, Kern nicht ändern. |
-| Eingaben | Zweig `claude/project-thread-e4wcma` ab 024d78f8; Abgleich mit dem Leitbild (Auszug unten). |
+| Eingaben | Zweig `claude/project-thread-e4wcma` ab 024d78f8; Bauplan `docs/branche/zugang2/Wiederwert-bauplan.md` (cznay1). |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
 | Bearbeiter und Prüfer | |

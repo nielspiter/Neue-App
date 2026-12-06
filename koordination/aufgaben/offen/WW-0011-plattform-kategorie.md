@@ -4,7 +4,7 @@
 | --- | --- |
 | Ziel | Jedes Teil hat einen passenden Kategoriepfad für Kleinanzeigen und Vinted, abgeleitet aus `item.category`, im Formular als Auswahlzeile änderbar und im Übergabetext enthalten. |
 | Abnahmekriterien | Zuordnungstabelle Kategorie → Pfad je Plattform (Quelle: öffentliche Kategorienseiten, Stand-Datum im Code-Kommentar); unbekannte Kategorie → „bitte wählen“, nie geraten; Auswahlzeile wie WW-3; Übergabetext nennt die Kategorie; Tests für Zuordnung und unbekannte Kategorie. Nur hinter `NewSurface`, nur Wiederwert-Dateien, Kern nicht ändern. |
-| Eingaben | Zweig `claude/project-thread-e4wcma` ab 024d78f8; Abgleich mit dem Leitbild (Auszug unten). |
+| Eingaben | Zweig `claude/project-thread-e4wcma` ab 024d78f8; Bauplan `docs/branche/zugang2/Wiederwert-bauplan.md` (cznay1). |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine (sofort nehmbar) |
 | Bearbeiter und Prüfer | |
