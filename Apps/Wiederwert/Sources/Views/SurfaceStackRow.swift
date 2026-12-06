@@ -13,9 +13,9 @@ struct SurfaceStackRow: View {
         // WW-0023: Bei sehr großer Schrift steht das Foto über dem Text, sonst bleibt die Textspalte zu schmal
         // und Wörter brechen mitten im Wort um (wie `StackView` bei den Zählern).
         let large = dynamicTypeSize.isAccessibilitySize
-        let outer = AnyLayout(HStackLayout(alignment: .top, spacing: style.spacing.s + style.spacing.xs))
+        let outer = AnyLayout(HStackLayout(alignment: .top, spacing: style.spacing.cozy))
         let inner = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: style.spacing.s))
-                          : AnyLayout(HStackLayout(alignment: .top, spacing: style.spacing.s + style.spacing.xs))
+                          : AnyLayout(HStackLayout(alignment: .top, spacing: style.spacing.cozy))
         outer {
             inner {
             ItemThumb(data: content.photo, size: 72)

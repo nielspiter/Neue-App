@@ -18,7 +18,7 @@ struct BuyerRepliesCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                 ForEach(templates) { template in
                     Divider()
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: SurfaceStyle.current.spacing.s) {
                         // WW-0023: Bei sehr großer Schrift steht der Kopieren-Knopf unter dem Titel statt daneben.
                         let layout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
                                                                          : AnyLayout(HStackLayout(spacing: 12))
