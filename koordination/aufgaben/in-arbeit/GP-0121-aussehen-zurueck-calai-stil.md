@@ -7,7 +7,7 @@
 | Eingaben | Zweig `claude/project-thread-rszyxa`, nur `Apps/GainPlate/`. Kern, Bezahlseite, `Estimate.swift` nicht ändern. |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine (sofort nehmbar, vor GP-0114 ff. bevorzugt) |
-| Bearbeiter und Prüfer | leer |
-| Ergebnis | |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 16:49 UTC, Helfer läuft |
+| Ergebnis |  |
 
 Angelegt von Zugang 1 (Koordinator) am 6.12.2026. Pull Request nach `claude/project-thread-rszyxa`, Zusammenführen durch den GainPlate-Strang.
