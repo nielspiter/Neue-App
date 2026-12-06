@@ -13,6 +13,7 @@ struct NewBarcodeFlowView: View {
     var onFinished: () -> Void = {}
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
     @Environment(PlanStore.self) private var planStore
@@ -363,23 +364,30 @@ struct NewBarcodeFlowView: View {
     }
 
     private func macroTiles(_ shown: NewBarcodeLogic.Amount) -> some View {
-        HStack(spacing: style.spacing.s) {
-            ForEach(style.macroOrder, id: \.self) { macro in
-                VStack(alignment: .leading, spacing: style.spacing.xs) {
-                    Circle().fill(style.accent(for: macro).color).frame(width: 10, height: 10)
-                    Text(T("np11.macroG", macroValue(macro, shown)))
-                        .font(.subheadline.weight(.semibold))
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .foregroundColor(style.primaryText.color)
-                    Text(macroName(macro))
-                        .font(.caption)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .foregroundColor(style.secondaryText.color)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+        // GP-0053 (D223): nur Stufe 2 und nur bei den größten Schriftstufen untereinander; sonst unverändert.
+        let stacked: Bool = isStage2 && typeSize.isAccessibilitySize
+        let tiles = ForEach(style.macroOrder, id: \.self) { macro in
+            VStack(alignment: .leading, spacing: style.spacing.xs) {
+                Circle().fill(style.accent(for: macro).color).frame(width: 10, height: 10)
+                Text(T("np11.macroG", macroValue(macro, shown)))
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+                    .lineLimit(stacked ? nil : 1)
+                    .minimumScaleFactor(0.7)
+                    .foregroundColor(style.primaryText.color)
+                Text(macroName(macro))
+                    .font(.caption)
+                    .lineLimit(stacked ? nil : 1)
+                    .minimumScaleFactor(0.7)
+                    .foregroundColor(style.secondaryText.color)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        return Group {
+            if stacked {
+                VStack(spacing: style.spacing.s) { tiles }
+            } else {
+                HStack(spacing: style.spacing.s) { tiles }
             }
         }
         .accessibilityElement(children: .combine)
