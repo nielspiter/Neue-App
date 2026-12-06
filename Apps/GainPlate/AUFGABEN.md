@@ -404,10 +404,10 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 - [x] D284 Einstieg Rest (zu GP-0114): Inventar Nr. 3, 8, 12, 15, 18 prüfen; was ohne Kern-Änderung in der App geht, nach dem Muster von GP-0114 umsetzen (nur neue Oberfläche, Antworten nur auf dem iPhone, Schutzfall beachten); Rest mit Grund in AUFGABEN.md | Z2
 - [x] D285 Gewichtsverlauf Stufe 2: Diagramm mit geglättetem Trend, Zeitraum-Chips Woche/Monat/Jahr/Alles, im Schutzfall ohne Ziel-Linie und ohne Prognose; Werte folgen D281-Einheit; Test | Z2
 - [x] D286 Suche Treffer Stufe 2: Zeile mit Portion und kcal, Antippen öffnet das D268-Detail, Plus-Knopf fügt direkt hinzu mit Rückgängig über die eine Leiste; D259 ergänzen | Z2
-- [ ] D287 Mahlzeiten auf Heute Stufe 2 (falls in Stufe 1 vorhanden): Frühstück/Mittag/Abend/Snack als ruhige Kopfzeilen mit Summe, leere Mahlzeit mit kleinem Plus; Test | Z2
-- [ ] D288 Leistungstest Stufe 2: Heute, Verlauf (D277) und Fortschritt mit 1 Jahr Einträgen; Berechnung der Seiten-Modelle unter großzügiger Summen-Grenze (Lehre 6.12.: nie knapp messen) | Z2
+- [x] D287 Mahlzeiten auf Heute Stufe 2 (falls in Stufe 1 vorhanden): Frühstück/Mittag/Abend/Snack als ruhige Kopfzeilen mit Summe, leere Mahlzeit mit kleinem Plus; Test | Z2
+- [x] D288 Leistungstest Stufe 2: Heute, Verlauf (D277) und Fortschritt mit 1 Jahr Einträgen; Berechnung der Seiten-Modelle unter großzügiger Summen-Grenze (Lehre 6.12.: nie knapp messen) | Z2
 - [x] D289 Englische Texte Stufe 2 gegenlesen: alle z2.*/ns.*-Schlüssel EN natürlich, kurz, gleicher Inhalt wie DE; keine Pauschal-Datenschutzsätze (A17); Änderungsliste im PR | Z2
-- [ ] D290 Speichern schlägt fehl (Stufe 2): ehrliche Karte „Konnte nicht gespeichert werden“ mit „Nochmal“, Eingaben bleiben erhalten; zentral in einer Hilfsfunktion; DE/EN, Test | Z2
+- [x] D290 Speichern schlägt fehl (Stufe 2): ehrliche Karte „Konnte nicht gespeichert werden“ mit „Nochmal“, Eingaben bleiben erhalten; zentral in einer Hilfsfunktion; DE/EN, Test | Z2
 - [x] D291 Fotoliste D214 um D276–D290 und GP-0114 ergänzen (s1/s2-Paare hell/dunkel, privat), damit das zweite Blindurteil alles sieht | Z2
 
 > Hinweis (6.12. 17:50 UTC): Seit Niels' Entscheidung 6.12. 16:45 UTC gilt das Zwischenziel „Cal AI zu 100 %“ (`koordination/zugang2/apps/GainPlate.md` auf cznay1). Offene Z2-Zeilen D276–D291 nur so umsetzen, dass das Aussehen Cal AI nah bleibt (keine eigene Farbwelt, keine eckigen Formen, kein „Teller“); Funktionen, Tests, Lesbarkeit, Haptik, ruhige Bewegung bleiben erwünscht. D276 prüft dann die Stil-Werte der nahen Fassung statt `SurfaceStyle.stage2`.
@@ -419,7 +419,7 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 - [x] D295 Kontrast nach GP-0121 (Stil zurück zu Cal AI): Kontrast-Test D249 auf die heutigen Stil-Werte hell und dunkel anwenden (≥ 4,5:1, große Zahlen ≥ 3:1), Ausreißer nur in Apps/GainPlate angleichen | Z2
 - [x] D296 Einheitliche Begriffe: Prüftest, dass DE/EN-Texte der neuen Oberfläche je Begriff nur eine Benennung nutzen (z. B. Eiweiß/Protein, Kohlenhydrate/Carbs, Mahlzeit/Essen), Abweichungen angleichen | Z2
 - [x] D297 Leere Zustände und Fehlerkarten (D248, D273) an den Cal-AI-nahen Stil nach GP-0121 angleichen, Verhalten gleich; Test | Z2
-- [ ] D298 Funktions-Gleichstand D259 um alle neuen Wege aus GP-0114–GP-0134 ergänzen (Einstieg, Plus-Menü, Training beschreiben, Gespeichert, Kalender, Vorschläge, Einstellungen) | Z2
+- [x] D298 Funktions-Gleichstand D259 um alle neuen Wege aus GP-0114–GP-0134 ergänzen (Einstieg, Plus-Menü, Training beschreiben, Gespeichert, Kalender, Vorschläge, Einstellungen) | Z2
 - [x] D299 Leistungstest Start: Aufbau der Seiten-Modelle von „Heute“ mit allen neuen Karten bei 1 Jahr Daten unter großzügiger Summen-Grenze (Lehre 6.12.) | Z2
 
 ### Nachschub Z2 (6.12. 21:50 UTC, Cal AI 100 %, Qualität der neuen Seiten aus GP-0114–GP-0145, ohne Niels' Ja; Prüftests D237, D276, D283 beachten)
