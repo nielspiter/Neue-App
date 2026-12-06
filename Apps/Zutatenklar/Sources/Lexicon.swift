@@ -123,7 +123,9 @@ final class Lexicon {
     static func fold(_ text: String) -> String {
         let folded = text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "de"))
         let cleaned = folded.unicodeScalars.map { CharacterSet.alphanumerics.contains($0) || $0 == "-" || $0 == "'" ? Character($0) : " " }
-        return String(cleaned).split(separator: " ").joined(separator: " ")
+        let joined = String(cleaned).split(separator: " ").joined(separator: " ")
+        // "Mono - und Diglyceride" (Leerzeichen vor dem Bindestrich) wie "Mono- und Diglyceride" behandeln.
+        return joined.replacingOccurrences(of: #" -(?= |$)"#, with: "-", options: .regularExpression)
     }
 
     /// "e 471", "E-471", "e471 " → "E471"; alles andere → "".

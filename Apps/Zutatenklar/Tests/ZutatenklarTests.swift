@@ -88,6 +88,14 @@ final class ZutatenklarTests: XCTestCase {
         XCTAssertEqual(lexicon.entry(forText: "Weingeist")?.id, "e1510")
     }
 
+    /// DA-Z2-0001: Leerzeichen vor dem Bindestrich ("Mono - und Diglyceride") darf den Treffer nicht verhindern.
+    func testHyphenWithSpaceBeforeStillMatches() {
+        let lexicon = Lexicon.shared
+        XCTAssertEqual(lexicon.entry(forText: "Mono- und Diglyceride von Speisefettsäuren")?.id, "e471")
+        XCTAssertEqual(lexicon.entry(forText: "Mono - und Diglyceride von Speisefettsäuren")?.id, "e471")
+        XCTAssertEqual(Lexicon.fold("Mono - und Diglyceride"), "mono- und diglyceride")
+    }
+
     func testE492IsInTheTable() {
         let lexicon = Lexicon.shared
         XCTAssertEqual(lexicon.entry(forENumber: "E492")?.id, "e492")
