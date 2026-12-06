@@ -21,6 +21,10 @@ struct ProgressPhotosCard: View {
     @State private var saveFailed = false
     /// Paket P6: selbst gewählter Winkel; ohne Wahl `ProgressPhotoGallery.defaultAngle`.
     @State private var chosenAngle: ProgressPhotoAngle?
+    /// GP-0061 (D231): Seite vor dem ersten Foto (nur Stufe 2) und die danach geöffnete Fotoauswahl.
+    @State private var showsPrivacyPage = false
+    @State private var privacyConfirmed = false
+    @State private var showsPicker = false
 
     private let files = ProgressPhotoFiles.standard
 
@@ -80,13 +84,40 @@ struct ProgressPhotosCard: View {
                 if saveFailed {
                     Text(T("photos.failed")).font(.caption).foregroundStyle(.secondary)
                 }
-                PhotosPicker(selection: $pickerItem, matching: .images) {
-                    Label(T("p6.photos.add", angle.title), systemImage: "plus")
-                        .frame(maxWidth: .infinity)
+                if Z2PhotoPrivacy.shows(photoCount: photos.count) {
+                    // GP-0061 (D231): Stufe 2, noch kein Foto: erst die Seite „wo die Fotos liegen“, dann die Auswahl.
+                    Button {
+                        showsPrivacyPage = true
+                    } label: {
+                        addLabel
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(Color.primary)
+                } else {
+                    PhotosPicker(selection: $pickerItem, matching: .images) {
+                        addLabel
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(Color.primary)
                 }
-                .buttonStyle(.bordered)
-                .tint(Color.primary)
             }
+        }
+        .sheet(isPresented: $showsPrivacyPage, onDismiss: {
+            // Erst wenn die Seite zu ist, die Fotoauswahl öffnen (zwei Blätter gleichzeitig gehen verloren).
+            if privacyConfirmed { privacyConfirmed = false; showsPicker = true }
+        }) {
+            Z2PhotoPrivacyPage {
+                Z2PhotoPrivacy.markSeen()
+                privacyConfirmed = true
+                showsPrivacyPage = false
+            }
+        }
+        .photosPicker(isPresented: $showsPicker, selection: $pickerItem, matching: .images)
+        .task {
+            // Nur Bildpaar (`-shotPhotoPrivacy YES`): Seite sichtbar, nur Stufe 2 der neuen Oberfläche.
+            guard ScreenshotSupport.showsPhotoPrivacy, Z2PhotoPrivacy.isStage2() else { return }
+            try? await Task.sleep(nanoseconds: 800_000_000)
+            showsPrivacyPage = true
         }
         .onChange(of: pickerItem) { _, item in
             guard let item else { return }
@@ -116,6 +147,11 @@ struct ProgressPhotosCard: View {
                                  files: files)
             }
         }
+    }
+
+    private var addLabel: some View {
+        Label(T("p6.photos.add", angle.title), systemImage: "plus")
+            .frame(maxWidth: .infinity)
     }
 
     private func compare(_ first: ProgressPhoto, _ last: ProgressPhoto) -> some View {

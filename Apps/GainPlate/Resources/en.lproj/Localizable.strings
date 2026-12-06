@@ -439,6 +439,14 @@
 "photos.empty" = "One photo every two to four weeks, same light, same pose. The scale goes up and down; photos show where your body changes.";
 "photos.one" = "Take the next photo in two to four weeks, then you will see both side by side.";
 "photos.private" = "Progress photos are never sent for plate analysis and never analysed. They are kept only in GainPlate; “Delete all data” under Plan › App and data removes them.";
+"photos.privacyPage.title" = "Before you add your first progress photo";
+"photos.privacyPage.where.title" = "Where the photos are kept";
+"photos.privacyPage.where.text" = "GainPlate saves a smaller copy in its own app folder on this iPhone. While the iPhone is locked, the file is encrypted. The picture you choose stays unchanged in your Photos app.";
+"photos.privacyPage.who.title" = "Who sees them";
+"photos.privacyPage.who.text" = "GainPlate does not send progress photos for analysis or to any server. GainPlate has no lock of its own: anyone holding your unlocked iPhone can open them in the app. They only leave the iPhone when you do it: with “Share” on the before-and-after picture, or in a backup under Profile › Export and backup (encrypted with your password). If iCloud or computer backup is on for your iPhone, they are included like other app data.";
+"photos.privacyPage.delete.title" = "How to delete them";
+"photos.privacyPage.delete.text" = "One photo: tap it, then “Delete photo”. All photos: Profile › “Delete all data” removes them together with all other data. GainPlate does not delete copies outside GainPlate (shared pictures, backups you made, iPhone backups) or the original in the Photos app.";
+"photos.privacyPage.continue" = "Choose photo";
 "photos.failed" = "The photo could not be saved. Please try again.";
 "photos.add" = "Add photo";
 "photos.first" = "First photo";

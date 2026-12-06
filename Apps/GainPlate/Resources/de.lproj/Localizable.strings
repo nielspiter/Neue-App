@@ -439,6 +439,14 @@
 "photos.empty" = "Ein Foto alle zwei bis vier Wochen, gleiches Licht, gleiche Haltung. Die Waage schwankt, Fotos zeigen, wo sich dein Körper verändert.";
 "photos.one" = "Mach in zwei bis vier Wochen das nächste Foto, dann siehst du beide nebeneinander.";
 "photos.private" = "Fortschrittsfotos werden nicht zur Telleranalyse gesendet und nicht ausgewertet. Sie liegen nur in GainPlate; „Alle Daten löschen“ unter Plan › App und Daten entfernt sie.";
+"photos.privacyPage.title" = "Bevor du dein erstes Fortschrittsfoto hinzufügst";
+"photos.privacyPage.where.title" = "Wo die Fotos liegen";
+"photos.privacyPage.where.text" = "GainPlate speichert eine verkleinerte Kopie im eigenen App-Ordner auf diesem iPhone. Solange das iPhone gesperrt ist, ist die Datei verschlüsselt. Das Bild, das du auswählst, bleibt unverändert in deiner Fotos-App.";
+"photos.privacyPage.who.title" = "Wer sie sieht";
+"photos.privacyPage.who.text" = "GainPlate sendet Fortschrittsfotos nicht zur Auswertung und an keinen Server. GainPlate hat keine eigene Sperre: Wer dein iPhone entsperrt in der Hand hat, kann sie in der App öffnen. Das iPhone verlassen sie nur, wenn du es auslöst: mit „Teilen“ beim Vorher-Nachher-Bild oder in einer Sicherung unter Profil › Export und Sicherung (mit deinem Passwort verschlüsselt). Ist die iCloud- oder Computer-Sicherung deines iPhones an, sind sie wie andere App-Daten darin enthalten.";
+"photos.privacyPage.delete.title" = "Wie du sie löschst";
+"photos.privacyPage.delete.text" = "Ein Foto: antippen, dann „Foto löschen“. Alle Fotos: Profil › „Alle Daten löschen“ entfernt sie zusammen mit allen anderen Daten. Kopien außerhalb von GainPlate (geteilte Bilder, erstellte Sicherungen, iPhone-Sicherungen) und das Original in der Fotos-App löscht GainPlate nicht.";
+"photos.privacyPage.continue" = "Foto auswählen";
 "photos.failed" = "Das Foto konnte nicht gespeichert werden. Versuch es noch einmal.";
 "photos.add" = "Foto hinzufügen";
 "photos.first" = "Erstes Foto";
