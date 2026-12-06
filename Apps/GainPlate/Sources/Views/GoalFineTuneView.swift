@@ -233,7 +233,12 @@ struct DailyTargetsView: View {
                 }
                 if plan.style == .guided && NewSurface.isOn {
                     // Neue Oberfläche: vier Zeilen, die Rechnung geht immer auf (`NutritionGoalEdit`).
-                    NewNutritionGoalsSection(plan: plan)
+                    if Z2GoalCards.isOn() {
+                        // Stufe 2 (D258): Karten mit Einheit, „Speichern“ unten, Rückgängig.
+                        Z2GoalCardsSection(plan: plan)
+                    } else {
+                        NewNutritionGoalsSection(plan: plan)
+                    }
                 } else if plan.style == .guided {
                     Section {
                         Stepper(value: Binding(

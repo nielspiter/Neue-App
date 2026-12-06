@@ -4500,6 +4500,10 @@
 "ns.goals.clamped" = "Will be saved as %@.";
 "ns.goals.save" = "Save";
 "ns.goals.cancel" = "Cancel";
+"z2.goals.approx" = "Daily goals are approx. guides, not a must. Single days can differ.";
+"z2.goals.saved" = "Goals saved";
+"z2.goals.less" = "Decrease %@";
+"z2.goals.more" = "Increase %@";
 
 /* Neue Oberfläche: Weg zum Ziel */
 "ns.goal.progress" = "%@%% of the way to your goal";
