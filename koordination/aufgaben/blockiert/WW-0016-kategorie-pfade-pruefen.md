@@ -11,3 +11,5 @@
 | Ergebnis | PR 127 (Basis e4wcma, Kopf 8932110d, [skip ci]); Probelauf `claude/zugang2-ww-0016-lauf` (a67dad18) grün, 206 Tests. www.kleinanzeigen.de und www.vinted.de am 6.12.2026 nicht abrufbar (Proxy 403 bzw. Name nicht auflösbar). Daher KEIN Pfad geändert, nichts geraten: alle Zeilen in `kleinanzeigen()` und `vinted()` stehen als „nicht geprüft“; nur der Kommentar in `PlatformCategory.swift` sagt das jetzt ausdrücklich (eine vom Helfer geratene Seitenadresse hat Zugang 2 wieder entfernt). Offen vor `NewSurface.released`: Pfade Zeile für Zeile gegen die echten Seiten oder von Hand in den Plattform-Apps abgleichen. Siehe Vermerk in an-ersten-zugang.md 09:40. |
 
 Angelegt von Zugang 1 am 6.12.2026 09:10 UTC auf Wunsch des Wiederwert-Strangs. Eigener Zweig `claude/zugang2-ww-0016` von e4wcma 81ec7554, PR nach `claude/project-thread-e4wcma`; der Wiederwert-Strang übernimmt.
+
+PR 127 übernommen nach e4wcma (ee4eab3c). Die Pfadprüfung gegen die echten Seiten bleibt offen: Seiten sind aus der Arbeitsumgebung gesperrt, der Wiederwert-Strang prüft sie vor der Freigabe selbst über Chrome (6.12. 09:37 UTC). Nicht von Zugang 2 nehmen.
