@@ -303,7 +303,7 @@ Regeln wie oben: nur hinter `surfaceStage2` bzw. nur neue Oberfläche, Stufe-1-W
 - [x] D206 Nr. 24 Training-Blatt: Ergebnis in einer Zeile („etwa 250 kcal, dein Tagesziel bleibt gleich“), häufige Arten als große Knöpfe oben; dazu D155 Nr. 3 Schnellwahl für Dauer (15/30/45/60/90) | Z2 | Paket GP-0035 (Z2) | übernommen 6.12.
 - [x] D207 Nr. 14 Strichcode-Ergebnis: „je 100 g“ und „deine Menge“ nebeneinander; bei bekanntem Produkt „Wie letztes Mal: 150 g“ | Z2 | Paket GP-0036 (Z2) | übernommen 6.12.
 - [x] D208 Nr. 18 Gewichtskurve: geglätteter Wochenwert mit hellem Band für Tagesschwankung und ein Satz zur Richtung (ohne Versprechen) | Z2 | Paket GP-0037 (Z2) | übernommen 6.12.
-- [ ] D209 Nr. 15 Plan als kurzer Satz oben (Ziel-kcal, Eiweiß, Richtung), Zahlen darunter; nur Anzeige aus vorhandenen Werten | Z2 | Paket GP-0038 (Z2)
+- [x] D209 Nr. 15 Plan als kurzer Satz oben (Ziel-kcal, Eiweiß, Richtung), Zahlen darunter; nur Anzeige aus vorhandenen Werten | Z2 | Paket GP-0038 (Z2) | übernommen 6.12.
 - [x] D210 Nr. 6 Wisch-Karten auf Heute als eine Karte mit „Mehr Nährwerte“ zum Aufklappen – erst als Bildpaar-Vorschlag, Bau nur wenn klar besser (Blindurteil wie D193) | Z2 | Paket GP-0039 (Z2) | übernommen 6.12.
 - [x] D211 Nr. 19 Wochenrückblick-Karte auf Fortschritt (Ø kcal, Tage mit Einträgen, Gewichtsänderung, ein Satz), ohne Mitteilung, im Schutzfall ohne Zahlen | Z2 | Paket GP-0040 (Z2) | übernommen 6.12.
 - [x] D212 Inventar Nr. 104 „Funktion vorschlagen“ im Profil unter Hilfe: öffnet die Mail-App mit vorausgefülltem Betreff, ohne Daten mitzuschicken | Z2 | Paket GP-0041 (Z2) | übernommen 6.12.
@@ -317,6 +317,14 @@ Gleiche Regeln wie D205 ff.: nur neue Oberfläche, Stufe-1-Weg bleibt, Bildpaar 
 - [ ] D217 Inventar Nr. 64 und 67: „Eigene Mahlzeit“ und „Eigenes Lebensmittel“ als Formulare der neuen Oberfläche (Karten, Felder mit Einheit, Hauptknopf unten) statt des alten Formulars | Z2 | Paket GP-0047 (Z2)
 - [ ] D218 Inventar Nr. 44 Hilfe/FAQ: häufige Fragen aufklappbar unter den Themen-Knöpfen (Texte aus vorhandenen Hilfe-Artikeln, keine neuen Versprechen) | Z2 | Paket GP-0048 (Z2)
 - [ ] D219 Inventar Nr. 46 Weitere Nährwerte: drei kleine Ringe (Ballaststoffe, Zucker, Natrium) statt reiner Zahlen; im Schutzfall ohne Zielwerte | Z2 | Paket GP-0049 (Z2)
-- [ ] D220 Stufe-2-Nr. 16 Tagesübersicht (Antippen des Kalorienbereichs): je Nährwert „erreicht“/„noch offen“ mit Haken, ohne Punktzahl | Z2 | Paket GP-0050 (Z2)
+- [x] D220 Stufe-2-Nr. 16 Tagesübersicht (Antippen des Kalorienbereichs): je Nährwert „erreicht“/„noch offen“ mit Haken, ohne Punktzahl | Z2 | Paket GP-0050 (Z2) | übernommen 6.12.
 - [ ] D221 Stufe-2-Nr. 5 „Teller“ statt Ring als Bildpaar-Vorschlag hinter Startargument (ab Werk aus); Bau nur, wenn Blindurteil klar besser | Z2 | Paket GP-0051 (Z2)
 - [ ] D222 Abgleich neu zählen (Methode wie abgleich-calai-6-12.md) nach D215–D221, Ergebnis als abgleich-calai-7-12.md in /mnt/project-files/gainplate/neuaufbau/ (Z2 schreibt es als docs/abgleich-z2.md, Z1 legt es ab) | Z2 | Paket GP-0052 (Z2)
+
+## Nachschub Z2 (6.12. 08:45 UTC, Z1): Stufe 2 gegen Randfälle absichern
+- [ ] D223 Große Schrift: Bildpaare s1/s2 der 7 Hauptbildschirme mit Schriftgröße „AX3“ (privat); abgeschnittene oder überlappende Stellen in Stufe 2 beheben | Z2
+- [ ] D224 VoiceOver: alle neuen Stufe-2-Elemente (Herkunfts-Etikett, Tage mit Einträgen, Wochenrückblick, Tagesübersicht, Gruppen im Profil) mit sinnvoller Beschriftung; Test, der die Beschriftungs-Schlüssel prüft (DE+EN) | Z2
+- [ ] D225 Leere Zustände in Stufe 2 (erster Start ohne Einträge): Heute, Fortschritt, Suche „Gemerkt“, Wochenrückblick; Bildpaare und freundliche Hinweise ohne Druck | Z2
+- [ ] D226 Fehlerzustände in Stufe 2 (kein Netz, Foto-Auswertung fehlgeschlagen, Strichcode unbekannt) im Stil der neuen Oberfläche, mit klarem nächsten Schritt; Bildpaare | Z2
+- [ ] D227 Schutzfall in Stufe 2: Bildpaare mit eingeschaltetem Schutz (keine Restzahlen, keine Serie, keine Ziel-Ringe); jede Stufe-2-Neuerung (D196, D211, D219, D220) auf Schutz prüfen; Test | Z2
+- [ ] D228 Hilfe-Texte an Stufe-2-Wortwahl angleichen („Merken/Gemerkt“, Tätigkeitswörter, Profil-Gruppen), DE+EN, wo-Zeilen stimmen mit dem Weg überein | Z2
