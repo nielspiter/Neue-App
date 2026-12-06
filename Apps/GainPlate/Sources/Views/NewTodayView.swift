@@ -165,6 +165,9 @@ struct NewTodayView: View {
                         ForEach(todayMeals) { meal in mealEntry(meal) }
                     }
                 }
+                // GP-0119: Ideen unter der Eintragsliste (nur Stufe 2, heute, nie im Schutzfall; Regel `NewTodayIdeas`).
+                NewTodayIdeasCard(allMeals: meals, dayMeals: todayMeals, isToday: isToday, stage2: isStage2,
+                                  showsNumbers: rowsShowNumbers)
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
