@@ -391,7 +391,7 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 - [x] D275 Eintrag-Detail Stufe 2: „Als Mahlzeit speichern“ und „Zu Gespeichert“ (falls in Stufe 1 vorhanden) gleich sichtbar wie Ändern/Löschen, Rückgängig über die eine Leiste, D259 ergänzen | Z2
 
 ### Nachschub Z2 (6.12. 15:49 UTC, Stufe 2, ohne Niels' Ja)
-- [ ] D276 Einheitlichkeitstest Stufe 2: alle Z2*/New*-Seiten nutzen nur Farben, Abstände, Radien und Schriften aus `SurfaceStyle.stage2` (keine festen Werte im Code); Test sucht feste Werte, Ausreißer angleichen | Z2
+- [x] D276 Einheitlichkeitstest Stufe 2: alle Z2*/New*-Seiten nutzen nur Farben, Abstände, Radien und Schriften aus `SurfaceStyle.stage2` (keine festen Werte im Code); Test sucht feste Werte, Ausreißer angleichen | Z2
 - [x] D277 Verlauf/Kalender Stufe 2: Monatsansicht mit einem ruhigen Punkt je Tag mit Eintrag (vorhandene Daten), antippbar zum Tag, ohne Serie und ohne Wertung; im Schutzfall ohne Ziel-Bezug; DE/EN, Test | Z2
 - [x] D278 Gespeichert Stufe 2: gespeicherte Mahlzeiten und eigene Lebensmittel als Karten mit kcal/Makros, Bearbeiten und Löschen, Rückgängig über die eine Leiste; D259 ergänzen | Z2
 - [x] D279 Schnell-Eintrag von Hand Stufe 2 (falls in Stufe 1 vorhanden): Karte mit großem kcal-Feld, Makros optional aufklappbar, Mahlzeit-Wahl als Chips, Speichern unten; Test | Z2

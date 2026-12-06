@@ -127,7 +127,7 @@ struct Z2BmiExplainView: View {
         GeometryReader { geo in
             let w: CGFloat = geo.size.width
             ZStack(alignment: .leading) {
-                HStack(spacing: 3) {
+                HStack(spacing: style.spacing.xs) {
                     ForEach(0..<4, id: \.self) { index in
                         Capsule().fill(segmentColors[index].color).frame(height: 14)
                     }

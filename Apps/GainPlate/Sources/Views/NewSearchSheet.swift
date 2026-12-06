@@ -346,7 +346,7 @@ struct NewSearchSheet: View {
                              onChooseFood: { amountFood = $0 },
                              onEditFood: { editingSavedFood = $0 },
                              onDeleteFood: { food in
-                                 withAnimation { UndoBar.deleteLater([food], text: T("ns.own.foodRemoved"), in: context) }
+                                 Z2Motion.change { UndoBar.deleteLater([food], text: T("ns.own.foodRemoved"), in: context) }
                              })
         } else if all.isEmpty {
             // D62 (Leitbild Nr. 56): leerer Zustand mit Symbol, damit klar ist, wo man speichert.
@@ -597,7 +597,7 @@ struct NewSearchSheet: View {
                         Text(T(origin.textKey))
                             .font(.caption2.weight(.semibold))
                             .foregroundColor(style.secondaryText.color)
-                            .padding(.horizontal, 8)
+                            .padding(.horizontal, style.spacing.s)
                             .padding(.vertical, 2)
                             .overlay(Capsule().stroke(style.secondaryText.color.opacity(0.5), lineWidth: 1))
                             .accessibilityLabel(T("z2.origin.a11y", T(origin.textKey)))

@@ -24,7 +24,7 @@ struct Z2GoalCardsSection: View {
         } header: {
             Text(T("plan3.goal.targets.base"))
         } footer: {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: style.spacing.xs) {
                 ForEach(Z2GoalCards.footerKeys, id: \.self) { Text(T($0)) }
                 if Protection.showsSafetyNote(plan: plan) { Text(T("protect.profile.footer")) }
             }
