@@ -48,7 +48,7 @@ struct Z2PortionCountRow: View {
         let parts = Z2SearchExtras.split(servings)
         return VStack(alignment: .leading, spacing: style.spacing.s) {
             Stepper(value: Binding(get: { parts.whole },
-                                   set: { set(Z2SearchExtras.servings(whole: $0, fraction: parts.fraction)) }),
+                                   set: { setServings(Z2SearchExtras.servings(whole: $0, fraction: parts.fraction)) }),
                     in: 0...Int(Z2SearchExtras.maxServings)) {
                 Text(T("gp131.portion.whole", parts.whole))
             }
@@ -58,7 +58,7 @@ struct Z2PortionCountRow: View {
                     let on = abs(parts.fraction - f) < 0.001
                     Button {
                         Haptics.tick()
-                        set(Z2SearchExtras.servings(whole: parts.whole, fraction: f))
+                        setServings(Z2SearchExtras.servings(whole: parts.whole, fraction: f))
                     } label: {
                         Text(f == 0 ? "0" : Z2SearchExtras.fractionSymbol(f))
                             .font(.headline)
@@ -98,10 +98,10 @@ struct Z2PortionCountRow: View {
 
     private func applyDecimal() {
         guard let value = decimalField, value > 0 else { return }
-        set(value)
+        setServings(value)
     }
 
-    private func set(_ value: Double) {
+    private func setServings(_ value: Double) {
         let next = Z2SearchExtras.grams(servings: value, serving: serving)
         grams = next > 0 ? next : nil
     }
