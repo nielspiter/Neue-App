@@ -690,3 +690,24 @@
 "preview.noPrice" = "No price";
 "preview.hint" = "This is only a preview. Exactly this content is shared for %@.";
 "preview.back" = "Go back and edit";
+
+"reply.card.title" = "Replies";
+"reply.card.hint" = "Ready-made texts for messages from buyers. Tap Copy and paste them into the chat.";
+"reply.available.title" = "Still available?";
+"reply.available.text" = "Hi, yes, it is still available. Are you interested?";
+"reply.available.giveaway" = "Hi, yes, it is still free to a good home. Are you interested?";
+"reply.price.title" = "Last price";
+"reply.price.title.giveaway" = "Price";
+"reply.price.fixed" = "Hi, thanks for your interest. The price is %@, and it is fixed.";
+"reply.price.negotiable" = "Hi, thanks for your interest. The price is %@ or nearest offer. Feel free to send me a proposal.";
+"reply.price.plain" = "Hi, thanks for your interest. My price is %@. Feel free to tell me what you have in mind.";
+"reply.price.none" = "Hi, thanks for your interest. I have not set a fixed price yet. What do you have in mind?";
+"reply.price.giveaway" = "Hi, it is free to a good home, so you pay nothing for it.";
+"reply.shipping.title" = "Shipping";
+"reply.shipping.extra" = "Hi, shipping is possible. The postage is added to the price.";
+"reply.shipping.included" = "Hi, shipping is possible. The postage is included in the price.";
+"reply.shipping.open" = "Hi, I am happy to see whether shipping works. Where should it go?";
+"reply.shipping.none" = "Hi, unfortunately I do not offer shipping, pickup only.";
+"reply.pickup.title" = "Pickup";
+"reply.pickup.text" = "Hi, pickup is possible by arrangement. Let me know when suits you.";
+"reply.pickup.only" = "Hi, pickup is possible. Let me know when suits you.";
