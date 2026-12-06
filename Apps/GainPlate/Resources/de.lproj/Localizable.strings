@@ -4517,6 +4517,11 @@
 /* Neue Oberfläche: Veränderung im Zeitraum */
 "ns.range.change" = "%@ in diesem Zeitraum";
 /* GP-0037 (Stufe 2): Gewichtskurve als Wochenwert mit Band, Satz zur Richtung ohne Wertung und ohne Versprechen */
+"gp123.range.week" = "Woche";
+"gp123.range.month" = "Monat";
+"gp123.range.year" = "Jahr";
+"gp123.range.all" = "Alles";
+"gp123.legend" = "Punkte: einzelne Wiegungen. Linie: geglätteter Trend.";
 "s2.weightCurve.legend" = "Linie: Durchschnitt der letzten 7 Tage. Helles Band: wie stark einzelne Tage schwanken.";
 "s2.weightCurve.dir.up" = "Dein Wochenwert geht zuletzt eher nach oben.";
 "s2.weightCurve.dir.down" = "Dein Wochenwert geht zuletzt eher nach unten.";
