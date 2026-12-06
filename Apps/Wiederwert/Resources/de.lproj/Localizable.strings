@@ -669,3 +669,9 @@
 "afterShare.body.online" = "Du hast bestätigt, dass das Inserat online ist. Wie es weitergeht, steht im Stapel.";
 "afterShare.noNext" = "Im Moment wartet kein weiteres Teil auf dich.";
 "afterShare.back" = "Zurück zum Inserat";
+"pick.choose" = "bitte wählen";
+"pick.brand.none" = "Ohne Marke";
+"pick.size.none" = "Ohne Größe";
+"pick.confirm" = "„%@“ übernehmen";
+"pick.unconfirm" = "Noch nicht bestätigen";
+"pick.change" = "Ändern oder ergänzen";

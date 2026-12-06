@@ -669,3 +669,9 @@
 "afterShare.body.online" = "You confirmed that the listing is online. What comes next is shown in your pile.";
 "afterShare.noNext" = "No other item is waiting for you right now.";
 "afterShare.back" = "Back to the listing";
+"pick.choose" = "please choose";
+"pick.brand.none" = "No brand";
+"pick.size.none" = "No size";
+"pick.confirm" = "Use “%@”";
+"pick.unconfirm" = "Not confirmed yet";
+"pick.change" = "Change or add";
