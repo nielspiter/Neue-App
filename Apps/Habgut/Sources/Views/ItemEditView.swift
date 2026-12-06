@@ -126,7 +126,9 @@ struct ItemEditView: View {
                     DatePicker(T("edit.warranty"), selection: $warranty, displayedComponents: .date)
                     if warranty < Calendar.current.startOfDay(for: .now) {
                         Label(T("edit.warranty.expired"), systemImage: "exclamationmark.circle")
-                            .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.red)
+                            .font(theme.font(.caption, weight: .semibold))
+                            // HG-0003: nahe Fassung mit eigener Warnfarbe (Ocker), nie rotes Schild; sonst wie bisher Rot.
+                            .foregroundStyle(NewSurface.isOn ? SurfaceStyle.current.warningText.color : Color.red)
                     } else {
                         Text(T("edit.warranty.reminder", "\(WarrantyReminder.leadDays)"))
                             .font(theme.font(.caption)).foregroundStyle(.secondary)
