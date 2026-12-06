@@ -1426,6 +1426,8 @@
 "ideas.showAgain" = "Doch zeigen";
 "ideas.new.title" = "Ideen für heute";
 "ideas.new.hint" = "Öffnet die Menge. Eingetragen wird erst dort.";
+"gp149.idea.a11y" = "%1$@, plus %2$@ Kilokalorien, plus %3$@ Gramm Eiweiß";
+"gp149.idea.own.a11y" = "%@, eine Idee aus deinen Speisen";
 "ideas.new.source" = "Werte aus deinen Speisen oder aus der festen GainPlate-Liste mit üblichen Portionen.";
 "ideas.new.sourceOwn" = "Werte wie in deinen Speisen gespeichert.";
 "ideas.new.paused" = "Ideen sind pausiert.";
@@ -2788,6 +2790,7 @@
 "z2.month.day.has" = "%@, Einträge vorhanden";
 "z2.month.day.none" = "%@, keine Einträge";
 "z2.month.legend" = "Ein Punkt zeigt: An diesem Tag gibt es einen Eintrag. Tag antippen öffnet ihn im Tagebuch.";
+"gp149.month.hint" = "Öffnet den Tag im Tagebuch.";
 "z2.streak.title" = "Deine Serie";
 "z2.streak.count.one" = "1 Tag in Serie";
 "z2.streak.count.other" = "%d Tage in Serie";
@@ -4635,6 +4638,9 @@
 "gp123.range.year" = "Jahr";
 "gp123.range.all" = "Alles";
 "gp123.legend" = "Punkte: einzelne Wiegungen. Linie: geglätteter Trend.";
+"gp149.weight.range.a11y" = "Zeitraum %@";
+"gp149.weight.chart.a11y" = "Gewichtsverlauf, Zeitraum %1$@: %2$d Wiegungen, erste %3$@, letzte %4$@.";
+"gp149.weight.chart.goal" = "Ziel: %@.";
 "s2.weightCurve.legend" = "Linie: Durchschnitt der letzten 7 Tage. Helles Band: wie stark einzelne Tage schwanken.";
 "s2.weightCurve.dir.up" = "Dein Wochenwert geht zuletzt eher nach oben.";
 "s2.weightCurve.dir.down" = "Dein Wochenwert geht zuletzt eher nach unten.";

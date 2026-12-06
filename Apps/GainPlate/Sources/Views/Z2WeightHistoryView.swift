@@ -66,6 +66,7 @@ struct Z2WeightHistoryView: View {
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(Z2Spoken.weightRange(T(item.titleKey)))
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
@@ -93,6 +94,7 @@ struct Z2WeightHistoryView: View {
         }
         .chartYScale(domain: domain)
         .frame(height: NewTypeScaling.chartHeight(base: 140, size: typeSize))
-        .accessibilityHidden(true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Z2Spoken.weightChart(model: model, rangeTitle: T(range.titleKey)) ?? "")
     }
 }

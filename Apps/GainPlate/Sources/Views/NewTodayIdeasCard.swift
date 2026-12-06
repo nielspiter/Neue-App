@@ -169,8 +169,12 @@ struct NewTodayIdeasCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Z2Spoken.idea(name: idea.name, kcal: Int(idea.kcal.rounded()),
+                                          protein: Int(idea.protein.rounded()), isOwn: idea.isOwn,
+                                          showsNumbers: showsNumbers))
         .accessibilityHint(T("ideas.new.hint"))
+        .accessibilityAddTraits(.isButton)
     }
 
     // MARK: Ruhige Zeile (heute keine Ideen, pausiert)
