@@ -4905,7 +4905,7 @@
 "ns.today.exerciseRemoved" = "Training gelöscht";
 "ns.weight.removed" = "Wiegung gelöscht";
 "ns.own.foodRemoved" = "Lebensmittel gelöscht";
-"ns.own.dishRemoved" = "Gericht gelöscht";
+"ns.own.dishRemoved" = "Mahlzeit gelöscht";
 "ns.help.missedDays.extra" = "Die Wochenleiste oben auf „Heute“ zeigt es auf einen Blick: Ein Punkt unter dem Tag heißt, es gibt Einträge; wo Zahlen gezeigt werden, zeigt der Ring um die Zahl, wie weit das Kalorienziel an dem Tag erreicht ist. Tippe einen Tag an, um ihn anzusehen.";
 
 // D160: Hilfe-Karte der neuen Oberfläche
@@ -4931,7 +4931,7 @@
 // D167: Hilfe-Artikel der neuen Oberfläche
 "ns.help3.diary.title" = "Einträge ändern, merken, wiederholen";
 "ns.help3.diary.body" = "Tippe auf „Heute“ einen Eintrag an, um Menge und Werte zu sehen und zu ändern. Nach rechts wischen: „Merken“ oder „Noch einmal eintragen“. Nach links wischen: löschen; ein paar Sekunden lang kannst du das mit „Rückgängig“ zurückholen. Langes Drücken bietet dieselben Aktionen; oben in der Wochenleiste wählst du einen anderen Tag.";
-"ns.help3.logging.body" = "Über den Plus-Knopf auf „Heute“: Foto, Strichcode, Suchen und Gespeichert, dazu Training und Gewicht. Die Suche findet Lebensmittel aus der Datenbank, deine eigenen Lebensmittel und Gerichte. Zur Schätzung an den KI-Dienst geht nur, was du dafür fotografierst oder beschreibst.";
+"ns.help3.logging.body" = "Über den Plus-Knopf auf „Heute“: Foto, Strichcode, Suchen und Gespeichert, dazu Training und Gewicht. Die Suche findet Lebensmittel aus der Datenbank, deine eigenen Lebensmittel und Mahlzeiten. Zur Schätzung an den KI-Dienst geht nur, was du dafür fotografierst oder beschreibst.";
 
 // D171: „Wo“-Zeilen der neuen Oberfläche
 "ns.help3.data.where" = "Profil › Export und Sicherung; „Alle Daten löschen“ ganz unten im Profil";
