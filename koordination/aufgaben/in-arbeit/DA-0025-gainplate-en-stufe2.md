@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-rszyxa` (Stand nach 34560db4), DA-0015 als Vorbild. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2 (Helfer Sonnet), seit 6.12.2026 08:02 UTC |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 6.12.2026 07:34 UTC. Eigener Zweig `claude/zugang2-da-0025`, PR nach `claude/project-thread-rszyxa`; Übernahme durch den GainPlate-Strang.
