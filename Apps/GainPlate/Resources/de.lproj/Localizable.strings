@@ -2837,6 +2837,9 @@
 "own4.start.new" = "Neu starten";
 "own4.start.restore" = "Vorhandene Sicherung einlesen";
 "own4.start.restore.d" = "Neues iPhone? Tagebuch, Ziele und eigene Gerichte aus deiner Sicherungsdatei übernehmen.";
+"gp64.demo.a11y" = "Beispiel: Teller-Foto, daraus wird eine Zahl. Die %d kcal sind nur ein Beispiel, keine Zahl für dich.";
+"gp64.demo.caption" = "Nur ein Beispiel: Aus deinem Foto entsteht eine Zahl, die du prüfen und ändern kannst.";
+"gp64.demo.unit" = "kcal";
 "own4.backup.restore.d" = "Wozu: eine Sicherung prüfen, ansehen und auf diesem iPhone wiederherstellen.";
 "own4.restore.purpose.first" = "Wähle deine Sicherungsdatei, z. B. aus „Dateien“ oder per AirDrop. Danach siehst du, was darin ist, bevor etwas übernommen wird.";
 "own4.restore.purpose.running" = "Wähle eine Sicherungsdatei. Du siehst zuerst, was darin ist. Erst „Ersetzen“ ändert etwas auf diesem iPhone.";
