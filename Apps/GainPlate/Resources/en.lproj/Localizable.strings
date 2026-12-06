@@ -4600,6 +4600,12 @@
 // D178
 "ns.help3.protection.body" = "If you stated a history of an eating disorder in the questionnaire or your weight is very low, GainPlate becomes calmer: no remaining numbers, no streaks, no food ideas and no suggestions to eat more. You find help contacts in Profile under “Help”. GainPlate does not replace medical care.";
 
+// D107 (GP-0007): export shows up front what the file contains
+"gp7.preview" = "Diary table contains: %@. The complete table can also include daily targets, expenditure, body fat, body measurements and other nutrients. A file only leaves your iPhone when you share it.";
+"gp7.preview.count" = "%1$@ (%2$d)";
+"gp7.preview.empty" = "No meals and no weight logged yet.";
+"gp7.area.meals" = "Meals";
+"gp7.area.weights" = "Weight entries";
 /* D179/D180: Hilfe P8 und Grundlagen auf der neuen Oberfläche */
 "ns.help.protein.where" = "Profile › My goals";
 "ns.help.macros.where" = "Profile › My goals";

@@ -4600,6 +4600,12 @@
 // D178
 "ns.help3.protection.body" = "Hast du im Fragebogen eine Essstörung in der Vorgeschichte angegeben oder ist dein Gewicht sehr niedrig, wird GainPlate ruhiger: keine Restzahlen, keine Serien, keine Essens-Ideen und keine Vorschläge, mehr zu essen. Hilfe-Adressen findest du im Profil unter „Hilfe“. GainPlate ersetzt keine ärztliche Begleitung.";
 
+// D107 (GP-0007): Export zeigt vorab, was in der Datei steht
+"gp7.preview" = "Tagebuch-Tabelle enthält: %@. Die komplette Tabelle kann zusätzlich Tagesziele, Verbrauch, Körperfett, Körpermaße und weitere Nährwerte enthalten. Eine Datei verlässt dein iPhone erst, wenn du sie teilst.";
+"gp7.preview.count" = "%1$@ (%2$d)";
+"gp7.preview.empty" = "Noch keine Mahlzeiten und kein Gewicht eingetragen.";
+"gp7.area.meals" = "Mahlzeiten";
+"gp7.area.weights" = "Gewichtseinträge";
 /* D179/D180: Hilfe P8 und Grundlagen auf der neuen Oberfläche */
 "ns.help.protein.where" = "Profil › Meine Ziele";
 "ns.help.macros.where" = "Profil › Meine Ziele";

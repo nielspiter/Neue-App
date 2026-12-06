@@ -171,3 +171,52 @@ struct ExportOptions: View {
         }
     }
 }
+
+/// D107 (GP-0007): Was die Export-Datei enthält, bevor man sie teilt. Abgeleitet aus der Datei selbst, die der Export
+/// erzeugt (ausführlich, alles: die Voreinstellung der Export-Seite), nicht fest geschrieben: jede Datenzeile trägt in
+/// der ersten Spalte ihre Art (Mahlzeit, Gewicht). Kommt eine neue Art dazu, fällt sie in `unknownRows` auf.
+struct ExportPreview: Equatable {
+    /// Bereiche, die der Export schreibt, in der Reihenfolge der Datei.
+    enum Area: String, CaseIterable {
+        case meals, weights
+        /// Inhalt der ersten Spalte im Export (`DiaryExport.make`).
+        var rowType: String { self == .meals ? T("export.meal") : T("export.weight") }
+        var title: String { self == .meals ? T("gp7.area.meals") : T("gp7.area.weights") }
+    }
+
+    /// Anzahl der Zeilen je Bereich; nur Bereiche mit mindestens einer Zeile.
+    let counts: [Area: Int]
+    /// Datenzeilen, deren Art keinem Bereich entspricht (soll immer 0 sein).
+    let unknownRows: Int
+
+    var areas: [Area] { Area.allCases.filter { (counts[$0] ?? 0) > 0 } }
+
+    /// Liest die Bereiche aus einer fertigen Export-Datei (Kopfzeile wird übersprungen).
+    static func read(csv: String) -> ExportPreview {
+        var counts: [Area: Int] = [:]
+        var unknown = 0
+        for line in csv.split(separator: "\n").dropFirst() {
+            let type = String(line.split(separator: ";", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
+            if let area = Area.allCases.first(where: { $0.rowType == type }) {
+                counts[area, default: 0] += 1
+            } else {
+                unknown += 1
+            }
+        }
+        return ExportPreview(counts: counts, unknownRows: unknown)
+    }
+
+    /// Vorschau für genau die Datei, die die Export-Seite ab Werk erzeugt.
+    static func make(meals: [Meal], weights: [WeightEntry]) -> ExportPreview {
+        read(csv: DiaryExport.make(meals: meals, weights: weights).csv)
+    }
+
+    /// Kurzer Text für die Zeile „Export“. Ohne Zahlen, wenn Zahlen gerade ausgeblendet sind (Schutz, zahlenarm).
+    func text(showCounts: Bool) -> String {
+        if areas.isEmpty { return T("gp7.preview.empty") }
+        let parts: [String] = areas.map { area in
+            showCounts ? T("gp7.preview.count", area.title, counts[area] ?? 0) : area.title
+        }
+        return T("gp7.preview", parts.joined(separator: ", "))
+    }
+}
