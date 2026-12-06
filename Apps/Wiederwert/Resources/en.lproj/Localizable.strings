@@ -242,6 +242,16 @@
 "stack.status.ready.new" = "Handed over, not online yet";
 "stack.status.online" = "Online";
 "stack.status.sold" = "Sold";
+"stack.filter.all" = "All";
+"stack.filter.toCheck" = "Check details";
+"stack.filter.ready" = "Handed over";
+"stack.filter.online" = "Online";
+"stack.filter.sold" = "Sold";
+"stack.filter.a11y.one" = "%@, 1 item";
+"stack.filter.a11y.many" = "%1$@, %2$d items";
+"stack.filter.hint" = "Shows only the items in this stage.";
+"stack.filter.title" = "Filter by stage";
+"stack.filter.empty" = "No items in this stage right now. Tap “All” to see everything again.";
 "stack.scan.first" = "Photograph first item";
 "stack.scan.next" = "Photograph next item";
 "stack.hint" = "One item per photo. Go straight to the next one; you can check the details later.";
