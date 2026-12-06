@@ -508,6 +508,28 @@ privat-s2-leer-gemerkt-s1-dunkel -shotStage 2 -seedDemo YES -shotEmpty YES -newS
 privat-s2-leer-gemerkt-s2-dunkel -shotStage 2 -seedDemo YES -shotEmpty YES -newSurface YES -surfaceStage2 YES -shotEntryChoice YES -shotSearch YES -shotSearchTab saved
 light
 
+# GP-0097 (D267, Fotoliste seit D244): Stufe-2-Seiten Mengen-Blatt Suche (D244), Gewicht eintragen (D253), Verlauf leer (D248), Ziele-Karten (D258).
+# Nicht doppelt: s1 hell Mengen-Blatt = privat-n31-portion, s1 hell Gewicht = privat-n27-gewicht-eintragen (gleiche Startargumente).
+# Wochenstreifen (D254) steht auf den Heute-Paaren (privat-s2-heute-*, privat-schutz-heute-s2). Ohne Ansteuerung: Ursprungswert (D245), Strichcode-Karte (D252), Suche ohne Treffer und Chips (D257).
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-s2-mengen-], [fotos:privat-s2-gewicht-], [fotos:privat-s2-verlauf-], [fotos:privat-s2-ziele-]
+light
+privat-s2-mengen-suche-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotNewPortion Banane -surfaceStage2 YES
+privat-s2-gewicht-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -shotNewWeight YES -surfaceStage2 YES
+privat-s2-verlauf-s1-hell -shotStage 2 -seedDemo YES -shotEmpty YES -newSurface YES -startTab progress -showWeighIns YES -surfaceStage2 NO
+privat-s2-verlauf-s2-hell -shotStage 2 -seedDemo YES -shotEmpty YES -newSurface YES -startTab progress -showWeighIns YES -surfaceStage2 YES
+privat-s2-ziele-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -showGoalFine YES -surfaceStage2 NO
+privat-s2-ziele-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -showGoalFine YES -surfaceStage2 YES
+dark
+privat-s2-mengen-suche-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotNewPortion Banane -surfaceStage2 NO
+privat-s2-mengen-suche-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotNewPortion Banane -surfaceStage2 YES
+privat-s2-gewicht-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -shotNewWeight YES -surfaceStage2 NO
+privat-s2-gewicht-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -shotNewWeight YES -surfaceStage2 YES
+privat-s2-verlauf-s1-dunkel -shotStage 2 -seedDemo YES -shotEmpty YES -newSurface YES -startTab progress -showWeighIns YES -surfaceStage2 NO
+privat-s2-verlauf-s2-dunkel -shotStage 2 -seedDemo YES -shotEmpty YES -newSurface YES -startTab progress -showWeighIns YES -surfaceStage2 YES
+privat-s2-ziele-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -showGoalFine YES -surfaceStage2 NO
+privat-s2-ziele-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -showGoalFine YES -surfaceStage2 YES
+light
+
 privat-wasser-vorher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES -gain.water.on YES
 privat-wasser-nachher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES -gain.water.on YES -z2WaterSheet YES
 privat-bmi-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 NO
