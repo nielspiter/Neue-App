@@ -1,0 +1,13 @@
+# WW-0051 Wiederwert: Dunkelmodus der neuen Oberfläche
+
+| Feld | Inhalt |
+| --- | --- |
+| Ziel | Alle Farben aus `SurfaceStyle` und `PlanSurface`/`ProfileSurface` erfüllen im dunklen Modus die Kontrastgrenze; Fehler beheben. |
+| Abnahmekriterien | `SurfaceContrastTests` erweitert; privat-Bildzeilen mit `-AppleInterfaceStyle Dark` für Ergebnis, Stapel, Vorschau. Nur `Apps/Wiederwert`; alles Neue hinter `NewSurface.isOn` (nie den Schlüssel roh lesen); Texte DE + EN, `scripts/check_strings.py` grün; Kern unverändert; Wegwerf-Lauf `claude/zugang2-ww-NNNN-lauf` (= PR-Kopf plus nur `scripts/aktive_apps.txt`) mit grünem „App bauen (Wiederwert)“ vor dem PR. |
+| Eingaben | `claude/project-thread-e4wcma` @ f86cabd9; Wunsch des Wiederwert-Strangs 6.12. 20:50 UTC. |
+| Klasse und Modell | S (Sonnet) |
+| Abhängigkeiten | keine (sofort nehmbar) |
+| Bearbeiter und Prüfer | Zugang 2; Prüfung und Übernahme Wiederwert-Strang |
+| Ergebnis | |
+
+Angelegt von Zugang 1 am 6.12.2026 20:52 UTC. Eigener Zweig `claude/zugang2-ww-0051` von e4wcma f86cabd9, PR nach `claude/project-thread-e4wcma`.
