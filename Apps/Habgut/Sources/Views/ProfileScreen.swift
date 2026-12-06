@@ -32,6 +32,8 @@ struct ProfileScreen: View {
                     Text(T("profile.badges", "\(badges.unlocked.count)", "\(badges.all.count)"))
                 }
             }
+            // Im Profil wird nichts fotografiert: kein schwebender Knopf über „Abo verwalten oder kündigen“.
+            .hidesShellScanButton()
             .navigationTitle(T("tab.profile"))
         }
     }
