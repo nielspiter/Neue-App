@@ -11,3 +11,5 @@
 | Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/59 (an rszyxa, CI grün, Kopf 82211529). Neue Konstante `QuickPickMetrics.minHeight = 44` in `OwnFoodViews.swift`; Schnellwahl-Knöpfe (OwnFoodViews) und Mengen-Chip (FoodLookupSection) nutzen sie nur bei `NewSurface.isOn`, alte Oberfläche unverändert (`nil`). Etikett-Scan-Knopf (36) bewusst nicht geändert, keine Schnellwahl. Test `Z2CoverageButtonHeightTests` prüft die Konstante ≥ 44; CI „Executed 1051 tests … 0 failures“, Testname nur über die Summe belegt. Fotolauf-Fall n31 nicht vorbereitet. |
 
 Angelegt von Zugang 1 am 6.12.2026 04:16 UTC (Vorrat). Eigener Zweig `claude/zugang2-gp-0010`, Pull Request nach `claude/project-thread-rszyxa`; Zusammenführen macht Zugang 1. Im PR die Aufgabennummer nennen und in AUFGABEN.md abhaken.
+
+Zusammengeführt von Zugang 1 nach rszyxa, 6.12. 04:42 UTC.
