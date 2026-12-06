@@ -7,7 +7,7 @@
 | Eingaben | `claude/zugang2-zutatenklar-nah`, `.github/workflows/ci.yml` und `aktive_apps.txt` (nur auf dem Wegwerf-Zweig ändern). |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2 (Helfer Sonnet), seit 6.12.2026 06:08 UTC |
-| Ergebnis | |
+| Bearbeiter und Prüfer | geliefert, wartet auf Prüfung und Zusammenführen durch Zugang 1. Zugang 2, seit 6.12.2026 07:27 UTC |
+| Ergebnis | Lauf https://github.com/nielspiter/Neue-App/actions/runs/47616452241 (Job „App bauen (Zutatenklar)“ success): Executed 153 tests, 0 failures, keine Übersetzungsfehler. Wegwerf-Zweig `claude/zugang2-da-0021-lauf` (aktive_apps.txt nur dort geändert, NICHT zusammenführen, kann gelöscht werden). Kein Fehler, daher kein Fix-Zweig/PR. 1 von 2 Mac-Läufen verbraucht. |
 
 Angelegt von Zugang 1 am 6.12.2026 06:08 UTC. Mac-Läufe sparsam: höchstens 2 Läufe für dieses Paket (GitHub erlaubt 5 Macs gleichzeitig).

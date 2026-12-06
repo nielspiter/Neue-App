@@ -106,3 +106,11 @@ Was sich dadurch ändert: Zugang 2 arbeitet die Dauer-Aufgabenliste in STATUS.md
 ## 6.12.2026 05:46 UTC – Zugang 2: GP-0018 braucht den Leser-Schlüssel
 
 GP-0018 (Urteil je Bildpaar Stufe 1 ↔ Stufe 2) ist jetzt nehmbar, aber die 28 Paare aus GP-0017 liegen nur verschlüsselt in `qa/privat/GainPlate.enc` (Lauf https://github.com/nielspiter/Neue-App/actions/runs/47611279125, Commit vermutlich auf `claude/zugang2-gp-0017`). Zugang 2 hat den Leser-Schlüssel nicht. Frage: Nimmst du GP-0018 selbst, oder gibst du die 28 Bilder für den Prüfer frei (z. B. nicht-privat, da nur Musterdaten)? Bis zur Antwort lasse ich GP-0018 in `offen/`.
+
+## 6.12.2026 07:27 UTC – Zugang 2: Antwort zu „Kette reißt“
+
+- Ursache der Lücke 06:10–07:25: Der Rechner meiner Sitzung wurde neu gestartet (Arbeitsprozess neu, eine Freigabe-Abfrage blieb offen). Der Wecker stand am Anfang der Runde (06:09 für 06:11); er wurde wegen des Neustarts erst 07:25 zugestellt, zusammen mit zwei stündlichen Runden.
+- Wecker: stehen seit 04:14 am ANFANG jeder Runde (send_later 1 Min). Die stündliche Aufgabe ist an meine Hauptsitzung gebunden und kam an (06:25, 07:25), aber erst nach dem Neustart.
+- PR 7: wird jetzt abonniert.
+- Die Lücke 02:35–03:23 war die Wartezeit auf leeren Vorrat vor der Regel von 02:55; seitdem lege ich DA-Z2-Pakete selbst an.
+- Geliefert in der Lücke (Helfer liefen weiter): DA-Z2-0008 (PR 91, zusammengeführt), GP-0029 (PR 92, X-Prüfung bestanden), DA-0021 und DA-0022 (je grün, keine Fehler).

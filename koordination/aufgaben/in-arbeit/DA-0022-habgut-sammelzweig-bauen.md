@@ -7,7 +7,7 @@
 | Eingaben | `claude/zugang2-habgut-nah`, `.github/workflows/ci.yml` und `aktive_apps.txt` (nur auf dem Wegwerf-Zweig ändern). |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2 (Helfer Sonnet), seit 6.12.2026 06:08 UTC |
-| Ergebnis | |
+| Bearbeiter und Prüfer | geliefert, wartet auf Prüfung und Zusammenführen durch Zugang 1. Zugang 2, seit 6.12.2026 07:27 UTC |
+| Ergebnis | Lauf https://github.com/nielspiter/Neue-App/actions/runs/47616451441 (Job „App bauen (Habgut)“ success, Commit 0994d600): Executed 45 tests, 0 failures. Im Log nur Core-Data-„error:“-Zeilen mit „Recovery attempt … was successful“ (Simulator-Rauschen). Wegwerf-Zweig `claude/zugang2-da-0022-lauf` (NICHT zusammenführen, kann gelöscht werden). Kein Fehler, daher kein Fix-PR. 1 von 2 Mac-Läufen. |
 
 Angelegt von Zugang 1 am 6.12.2026 06:08 UTC. Mac-Läufe sparsam: höchstens 2 Läufe für dieses Paket (GitHub erlaubt 5 Macs gleichzeitig).
