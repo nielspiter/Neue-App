@@ -269,8 +269,8 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [ ] D181 Fotolauf nach Übernahme GP-0003/GP-0004/D72 (Kopf nach 00dde5b3): Kontrast-Grau, größte Schrift Fortschritt und Schnellblätter, Wochen-Umschalter auswerten | Z2
 - [ ] D182 Grundlebensmittel-Liste (GP-0008, grundlebensmittel.json) in der Suche der neuen Oberfläche nutzen, falls noch nicht eingebunden; Test mit 10 Alltagsbegriffen | Z2
 - [x] D183 Suche-Prüfsatz (docs/suche-pruefsatz.json, 250 Begriffe) als Test gegen die Suche laufen lassen; Trefferquote in AUFGABEN.md festhalten | Z2 | belegt Z2 06.12. 01:34 UTC | geliefert PR 39 (CI grün): Platz 1 115/250 = 46,0 %, Top 3 50,4 %; gemessen an BasicFoods.search (BLS-Daten fehlen, D20). Größte Lücken: ae/oe/ue nicht als Umlaut, Tippfehler, Wortanfang vor Grundlebensmittel, Mehrzahl (Z2 übernommen 6.12.)
-- [ ] D184 Hilfe-Artikel der neuen Oberfläche (ns.help3.*) auf Länge prüfen: höchstens 4 kurze Sätze, sonst kürzen (DE+EN) | Z2
-- [ ] D185 Tests: Profil-Zeilen der neuen Oberfläche (NewProfileRows.order) und Schutz-Fall „Hilfe oben“ mit Hilfe-Text D172 abgleichen | Z2
-- [ ] D186 FASSUNGEN.md: Übernahmen von Zugang 2 (GP-0003/0004/0008, D72, D179/D180, D183) kurz nachtragen | Z2
-- [ ] D187 PRUEFLISTE.md an die neue Oberfläche angleichen (Entscheid Z1 6.12.: der Code gilt): P3 Wasser-Karte auf Heute, P5 sechs Kacheln mit „Gespeichert“, P6 Suchen-Blatt mit Reitern, P7 „Gericht anlegen“ in der neuen Suche (Gegenlese-Bericht docs/abstimmung/gegenlesen-z1-2026-12-06.md auf cznay1) | Z2
-- [ ] D188 Schnellwahl-Knöpfe in FoodLookupSection und OwnFoodViews auf der neuen Oberfläche mindestens 44 pt hoch (jetzt 36, Gegenlese-Bericht); Test oder Fotolauf n31 | Z2
+- [ ] D184 Hilfe-Artikel der neuen Oberfläche (ns.help3.*) auf Länge prüfen: höchstens 4 kurze Sätze, sonst kürzen (DE+EN) | Z2 | Paket GP-0009 (Z2)
+- [ ] D185 Tests: Profil-Zeilen der neuen Oberfläche (NewProfileRows.order) und Schutz-Fall „Hilfe oben“ mit Hilfe-Text D172 abgleichen | Z2 | Paket GP-0010 (Z2)
+- [ ] D186 FASSUNGEN.md: Übernahmen von Zugang 2 (GP-0003/0004/0008, D72, D179/D180, D183) kurz nachtragen | Z2 | Paket GP-0011 (Z2)
+- [ ] D187 PRUEFLISTE.md an die neue Oberfläche angleichen (Entscheid Z1 6.12.: der Code gilt): P3 Wasser-Karte auf Heute, P5 sechs Kacheln mit „Gespeichert“, P6 Suchen-Blatt mit Reitern, P7 „Gericht anlegen“ in der neuen Suche (Gegenlese-Bericht docs/abstimmung/gegenlesen-z1-2026-12-06.md auf cznay1) | Z2 | Paket GP-0012 (Z2)
+- [ ] D188 Schnellwahl-Knöpfe in FoodLookupSection und OwnFoodViews auf der neuen Oberfläche mindestens 44 pt hoch (jetzt 36, Gegenlese-Bericht); Test oder Fotolauf n31 | Z2 | Paket GP-0013 (Z2)
