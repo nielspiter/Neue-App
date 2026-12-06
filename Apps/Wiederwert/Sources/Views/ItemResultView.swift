@@ -854,6 +854,9 @@ struct ItemResultView: View {
     /// WW-0006: Mit neuer Oberfläche erst die Vorschau (gebaut aus `Selling.handoverPayload`, wie die Übergabe), sonst wie bisher direkt teilen.
     private func handOverOrPreview() {
         // Bei ausgeschaltetem Schalter nichts vorbereiten: das Verhalten bleibt wie bisher.
+        // Die Vorschau braucht das abgelegte Teil; beim ersten Tipp ist es noch nicht abgelegt (Fehler 6.12.: die Vorschau
+        // erschien nie, der Knopf teilte sofort). Ablegen ist ohnehin der erste Schritt von `handOver()`.
+        if newSurface { saveOnly() }
         let payload = newSurface ? previewPayload() : nil
         guard ListingPreview.opens(surfaceOn: newSurface, hasPayload: payload != nil), let payload else { handOver(); return }
         let price = listingPrice.map { Money.format($0, currency: current.price.normalized.currency) }
