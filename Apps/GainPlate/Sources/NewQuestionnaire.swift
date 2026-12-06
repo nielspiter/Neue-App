@@ -233,7 +233,8 @@ enum NewQuestionnaire {
                     OnboardingOption(Pace.standard.rawValue, title: T("nq6.pace.standard"), subtitle: T("nq6.pace.standard.sub"), systemImage: "gauge.with.dots.needle.50percent"),
                     OnboardingOption(Pace.fast.rawValue, title: T("nq6.pace.fast"), subtitle: T("nq6.pace.fast.sub"), systemImage: "gauge.with.dots.needle.100percent")
                 ]),
-                isVisible: buildOnly
+                // GP-0133 (Nr. 16): In Stufe 2 ersetzt die eigene Seite mit Schieber diese Frage (`Z2StartPace`).
+                isVisible: { answers in buildOnly(answers) && !Z2StartPace.replacesQuestion() }
             ),
             // GP-0114: andere Apps und Hindernisse. Nur auf dem iPhone, ändern den Plan nicht, überspringbar.
             otherAppsPage,
