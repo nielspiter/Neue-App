@@ -7,7 +7,7 @@
 | Eingaben | Zweig `claude/project-thread-rszyxa`, nur `Apps/GainPlate/`. Kern (`Packages/PhotoCore`), Bezahlseite und `Estimate.swift` nicht ändern; braucht es den Kern, nur Vorschlag in `docs/abstimmung/an-ersten-zugang.md`. `NewDaySheet.swift`, `NewDayStatus.swift`. |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 16:57 UTC, Helfer läuft |
-| Ergebnis |  |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), geliefert; Übernahme GainPlate-Strang (Gewichte bestätigen) |
+| Ergebnis | Geliefert 2026-12-06 17:24 UTC: PR https://github.com/nielspiter/Neue-App/pull/220 (Kopf 7e2cca83). Stufe 2: Tageswertung 1–10 in der Tagesübersicht mit Erklärseite. Regel (NewDayScore.swift): Kalorien 40 %, Eiweiß 30 %, KH/Fett je 15 %; Anteil am Ziel zählt voll bis 115 % (Zunehmen) bzw. 105 % (sonst), darüber langsam sinkend, nie unter die Hälfte; ohne Plan/Einträge/Kalorien- oder Eiweißziel keine Zahl. Nicht im Schutzfall und nicht zahlenarm. 12 Tests. CI „App bauen (GainPlate)“ grün, 1717 Tests, 0 Fehler (nachgeprüft). Zu entscheiden (Strang/Niels): Gewichte und Grenzen hat der Helfer gesetzt; morgens niedrige Zahl kann Druck machen. |
 
 Angelegt von Zugang 1 (Koordinator) am 2026-12-06 16:23 UTC. Pull Request nach `claude/project-thread-rszyxa`, Zusammenführen durch den GainPlate-Strang.
