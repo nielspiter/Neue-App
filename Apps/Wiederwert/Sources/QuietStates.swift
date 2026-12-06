@@ -1,0 +1,52 @@
+import Foundation
+import PhotoCore
+
+/// Paket WW-0019: ruhige Hinweise der nahen Fassung für leere Zustände und Fehlerzustände.
+/// Rein rechnend (Zuordnung Zustand → Text und nächster Schritt), damit ein Test sie ohne Oberfläche prüfen kann.
+/// Kein Druck, keine Versprechen: Der Hinweis sagt, was los ist und was jetzt geht. Die Fehlerarten kommen aus dem Kern
+/// (`AnalysisError`), der Kern wird nur gelesen. Die Fehlerseite des Kerns selbst bleibt unverändert.
+struct QuietNotice: Equatable {
+    /// Was der Knopf des Hinweises tut.
+    enum Action: Equatable {
+        /// Kamera öffnen (die faire Obergrenze prüft `RootView.openScan` wie immer).
+        case scan
+        /// Hinweis schließen, nichts weiter.
+        case dismiss
+    }
+
+    let title: String
+    let body: String
+    let actionTitle: String
+    let action: Action
+
+    /// Erster Start ohne Teile: Der nächste Schritt ist das erste Foto.
+    static func firstStart() -> QuietNotice {
+        QuietNotice(title: T("stack.empty.title"), body: T("stack.empty.body"),
+                    actionTitle: T("quiet.first.action"), action: .scan)
+    }
+
+    /// Noch keine Verkäufe (Reiter „Verdienst“): sagt, wann hier etwas steht, und führt zum ersten Foto.
+    static func noEarnings() -> QuietNotice {
+        QuietNotice(title: T("quiet.earn.title"), body: T("quiet.earn.body"),
+                    actionTitle: T("quiet.first.action"), action: .scan)
+    }
+
+    /// Hinweis nach einer fehlgeschlagenen Auswertung. `nil`, wo der Kern schon vorher fragt (fehlende Zustimmung).
+    /// Kein Netz und kurze Störungen: noch einmal fotografieren. Pause, Tageslimit des Dienstes oder dauerhafter
+    /// Dienstfehler: nichts, was die Person jetzt tun könnte, also nur schließen und später noch einmal.
+    static func failure(_ error: AnalysisError) -> QuietNotice? {
+        switch error {
+        case .consentMissing:
+            return nil
+        case .offline:
+            return QuietNotice(title: T("quiet.offline.title"), body: T("quiet.offline.body"),
+                               actionTitle: T("quiet.again"), action: .scan)
+        case .server(retryable: true), .unreadable, .notConfigured:
+            return QuietNotice(title: T("quiet.failed.title"), body: T("quiet.failed.body"),
+                               actionTitle: T("quiet.again"), action: .scan)
+        case .server(retryable: false), .paused, .rateLimited:
+            return QuietNotice(title: T("quiet.paused.title"), body: T("quiet.paused.body"),
+                               actionTitle: T("quiet.ok"), action: .dismiss)
+        }
+    }
+}

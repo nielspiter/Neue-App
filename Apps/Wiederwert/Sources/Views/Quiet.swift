@@ -77,3 +77,24 @@ struct QuietRowLabel: View {
         .contentShape(Rectangle())
     }
 }
+
+/// Paket WW-0019: ruhiger Hinweis der nahen Fassung (leerer Zustand oder Fehler): Titel, ein Satz, ein Textknopf.
+/// Kein Rot, keine Zähler; der Knopf ist der klare nächste Schritt.
+struct QuietNoticeCard: View {
+    @Environment(\.theme) private var theme
+    let notice: QuietNotice
+    let onAction: (QuietNotice.Action) -> Void
+
+    var body: some View {
+        Card(padding: 16) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(notice.title).font(theme.font(.body, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(notice.body).font(theme.font(.body)).foregroundStyle(Color.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
+                TextButton(notice.actionTitle) { onAction(notice.action) }
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+}
