@@ -442,12 +442,12 @@ struct NewProfileView: View {
             HStack(spacing: style.spacing.m) {
                 Image(systemName: stage2 ? row.stage2Symbol : row.symbol)
                     .font(stage2 ? .body.weight(.regular) : .body)
-                    .foregroundStyle(destructive ? Color.red : (stage2 ? style.kcalAccent.color : style.secondaryText.color))
+                    .foregroundStyle(destructive ? (stage2 ? style.destructiveText.color : Color.red) : (stage2 ? style.kcalAccent.color : style.secondaryText.color))
                     .z2IconSlot(28)
                 VStack(alignment: .leading, spacing: style.spacing.xs) {
                     Text(T(row.titleKey))
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(destructive ? Color.red : style.primaryText.color)
+                        .foregroundStyle(destructive ? (stage2 ? style.destructiveText.color : Color.red) : style.primaryText.color)
                     Text(T(row.purposeKey))
                         .font(.footnote)
                         .foregroundStyle(style.secondaryText.color)

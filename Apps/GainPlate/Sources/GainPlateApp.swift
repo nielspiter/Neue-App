@@ -37,12 +37,15 @@ struct GainPlateApp: App {
                 plan: { _, next in
                     // Paket P8: vor dem Plan die Grundlagen (überspringbar) und einmal das Angebot „Apple Health verbinden“.
                     P8StartSteps {
+                        // GP-0133: in Stufe 2 vor dem Plan das Tempo als Schieber (Nr. 16) und die Mitteilungs-Vorschau (Nr. 25).
+                        Z2StartSteps {
                         // Nach dem Plan sofort das erste Foto. Ohne Test und Premium zeigt `RootView.openScan` statt der Kamera
                         // einmal die Erklärung mit Beispiel und „Von Hand eintragen“ (Bezahlmodell 30.11.2026, `PremiumGate`).
                         PlanRevealView(onContinue: {
                             if !core.purchases.hasAccess { core.wantsImmediateScan = true }
                             next()
                         })
+                        }
                     }
                 },
                 main: {
@@ -54,6 +57,8 @@ struct GainPlateApp: App {
             .environment(planStore)
             .environment(badges)
             .environment(\.theme, Recipe.theme)
+            // GP-0120: „Sprache ändern“ im Fragebogen öffnet die iPhone-Einstellungen der App.
+            .z2LanguageStepOpener()
             // GP-0063 (D233): eigene Hell/Dunkel-Wahl, nur Stufe 2; sonst System.
             .z2AppearanceRoot()
             // Design Etappe 2 „Orange nur für das Wichtigste“: Schalter in der ruhigen Systemfarbe statt im Orange.
