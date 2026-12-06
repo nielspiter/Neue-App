@@ -22,7 +22,8 @@ enum NewSurface {
         #endif
     }
 
-    static func isOn(defaults: UserDefaults, fallback: Bool = NewSurface.testDefault) -> Bool {
+    /// `released` nur für die Freigabe-Probe (WW-0057): Tests setzen es auf true, ohne die Konstante zu ändern.
+    static func isOn(defaults: UserDefaults, fallback: Bool = NewSurface.testDefault, released: Bool = NewSurface.released) -> Bool {
         // Startargument `-newSurface YES` kommt als Text „YES“ an, nicht als Wahrheitswert: darum `bool(forKey:)`,
         // das beides versteht (Lehre vom 5.12.: `as? Bool` liefert bei Text nil, die neue Oberfläche blieb aus).
         // Nur wenn nichts gespeichert ist, gilt der Ab-Werk-Wert.
