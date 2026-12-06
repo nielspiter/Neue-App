@@ -27,6 +27,16 @@ struct NewTrainingSheet: View {
     /// GP-0035: bisherige Arten für die Reihenfolge der großen Knöpfe (nur Stufe 2).
     @Query(sort: \ExerciseEntry.date, order: .reverse) private var pastExercises: [ExerciseEntry]
     private var stage2: Bool { Stage2Training.isActive() }
+    /// GP-0131 (Nr. 51, nur Stufe 2): Weg „Dauer und Stärke“ oder „Kalorien selbst eintragen“.
+    @State private var mode: Z2TrainingModes.Mode = .timed
+    /// GP-0131 (Nr. 52, nur Stufe 2): Minuten als Zahlfeld neben der Schnellwahl.
+    @State private var minutesField: Int?
+    @FocusState private var minutesFocused: Bool
+    /// GP-0131 (Nr. 53, nur Stufe 2): der eben gesicherte Eintrag; der Stift ändert seine kcal.
+    @State private var savedEntry: ExerciseEntry?
+    @State private var savedIsOwn = false
+    @State private var editingKcal = false
+    @State private var editKcal: Int?
 
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var weightKg: Double { weights.first?.kg ?? planStore.plan?.startWeight ?? ExerciseMET.fallbackKg }
@@ -62,7 +72,9 @@ struct NewTrainingSheet: View {
             Text(T("ns.training.savedLine", kind.title, minutes))
                 .font(.subheadline)
                 .foregroundColor(style.secondaryText.color)
-            if showsKcal {
+            if showsKcal && stage2 {
+                savedKcalEditor(kcal)
+            } else if showsKcal {
                 Text(T("np14.training.kcal", Int(kcal.rounded())))
                     .font(.headline)
                     .monospacedDigit()
@@ -84,19 +96,26 @@ struct NewTrainingSheet: View {
                 Text(T("np14.training.title"))
                     .font(.title2.weight(.bold))
                     .foregroundColor(style.primaryText.color)
+                if stage2 && Z2TrainingModes.modes(showsKcal: showsKcal).count > 1 { modePicker }
                 if stage2 { bigKindButtons }
                 kindPicker
                 durationCard
-                intensityCard
+                if stage2 && mode == .manual {
+                    manualKcalCard
+                } else if stage2 {
+                    intensitySlider
+                } else {
+                    intensityCard
+                }
                 if stage2 {
-                    resultLine
+                    if mode == .timed { resultLine }
                 } else if let shownKcal {
                     Text(T("np14.training.kcal", shownKcal))
                         .font(.subheadline)
                         .monospacedDigit()
                         .foregroundColor(style.secondaryText.color)
                 }
-                if let shownKcal {
+                if !stage2, let shownKcal {
                     Z2TwoPart(minGap: style.spacing.s) {
                         Text(T("ns.training.manual"))
                             .foregroundColor(style.primaryText.color)
@@ -118,6 +137,7 @@ struct NewTrainingSheet: View {
                 }
                 Button(T("np14.save")) { save() }
                     .buttonStyle(SurfacePrimaryButtonStyle())
+                    .disabled(stage2 && !Z2TrainingModes.canSave(mode: mode, manual: manualKcal))
                 Button(T("np14.cancel")) { dismiss() }
                     .buttonStyle(SurfaceSecondaryButtonStyle())
             }
@@ -125,6 +145,192 @@ struct NewTrainingSheet: View {
         }
         .background(style.background.color)
         .presentationDetents([.large])
+    }
+
+    // MARK: GP-0131 (Stufe 2): Weg wählen, Schieber, Zahlfelder, Stift im Ergebnis
+
+    /// Nr. 51: zwei Karten „Dauer und Stärke“ / „Kalorien selbst eintragen“ (nur, wo kcal gezeigt werden).
+    private var modePicker: some View {
+        VStack(alignment: .leading, spacing: style.spacing.xs) {
+            Text(T("gp131.training.mode"))
+                .font(.subheadline)
+                .foregroundColor(style.secondaryText.color)
+            Z2XxlStack(alignment: .top, spacing: style.spacing.s) {
+                ForEach(Z2TrainingModes.modes(showsKcal: showsKcal)) { m in
+                    Button {
+                        Haptics.tick()
+                        mode = m
+                    } label: {
+                        VStack(alignment: .leading, spacing: style.spacing.xs) {
+                            Image(systemName: m.symbol).font(.title3)
+                                .accessibilityHidden(true)
+                            Text(T(m.titleKey)).font(.subheadline.weight(.semibold))
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(T(m.detailKey)).font(.caption)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .foregroundColor(mode == m ? style.primaryButtonText.color : style.primaryText.color)
+                        .frame(maxWidth: .infinity, minHeight: Z2TrainingModes.minTap, alignment: .leading)
+                        .padding(style.spacing.s)
+                        .background(mode == m ? style.primaryButtonFill.color : style.card.color,
+                                    in: RoundedRectangle(cornerRadius: style.cardRadius))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(T(m.titleKey))
+                    .accessibilityHint(T(m.detailKey))
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAddTraits(mode == m ? .isSelected : [])
+                }
+            }
+        }
+    }
+
+    /// Nr. 52: Stärke als Schieber mit drei Stufen und einem Beispielsatz.
+    private var intensitySlider: some View {
+        VStack(alignment: .leading, spacing: style.spacing.s) {
+            Z2TwoPart(minGap: style.spacing.s) {
+                Text(T("p4.ex.intensity"))
+                    .font(.subheadline)
+                    .foregroundColor(style.secondaryText.color)
+            } trailing: {
+                Text(intensity.title)
+                    .font(.headline)
+                    .foregroundColor(style.primaryText.color)
+            }
+            Slider(value: Binding(get: { Z2TrainingModes.slider(intensity) },
+                                  set: { value in
+                                      let next = Z2TrainingModes.intensity(slider: value)
+                                      if next != intensity { Haptics.tick() }
+                                      intensity = next
+                                  }),
+                   in: 0...Double(Z2TrainingModes.intensities.count - 1), step: 1) {
+                Text(T("p4.ex.intensity"))
+            } minimumValueLabel: {
+                Text(ExerciseIntensity.light.title).font(.caption)
+            } maximumValueLabel: {
+                Text(ExerciseIntensity.vigorous.title).font(.caption)
+            }
+            .tint(style.kcalAccent.color)
+            .frame(minHeight: Z2TrainingModes.minTap)
+            .accessibilityValue(intensity.title)
+            .accessibilityHint(T("gp131.training.intensity.a11y"))
+            Text(T(Z2TrainingModes.exampleKey(intensity)))
+                .font(.footnote)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+    }
+
+    /// Nr. 51 „Manuell“: die verbrannten kcal als eigene Zahl (Pflichtfeld in diesem Weg).
+    private var manualKcalCard: some View {
+        VStack(alignment: .leading, spacing: style.spacing.s) {
+            Z2TwoPart(minGap: style.spacing.s) {
+                Text(T("gp131.training.manual.field"))
+                    .foregroundColor(style.primaryText.color)
+            } trailing: {
+                HStack {
+                    TextField("0", value: $manualKcal, format: .number)
+                        .keyboardType(.numberPad)
+                        .multilineTextAlignment(.trailing)
+                        .frame(width: kcalFieldWidth)
+                        .frame(minHeight: Z2TrainingModes.minTap)
+                        .accessibilityLabel(T("gp131.training.manual.field"))
+                    Text("kcal").foregroundColor(style.secondaryText.color)
+                }
+            }
+            if Z2TrainingModes.manualKcal(manualKcal) == nil {
+                Text(T("gp131.training.manual.missing"))
+                    .font(.footnote)
+                    .foregroundColor(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if let manualKcal, manualKcal > NewQuickSheetsLogic.maxManualKcal {
+                Text(T("ns.training.manualCap", NewQuickSheetsLogic.maxManualKcal))
+                    .font(.footnote)
+                    .foregroundColor(style.secondaryText.color)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+    }
+
+    /// Nr. 52: Minuten als Zahlfeld (Stufe 2), gerundet und begrenzt wie der Schritt-Knopf.
+    private var minutesFieldRow: some View {
+        Z2TwoPart(minGap: style.spacing.s) {
+            Text(T("gp131.training.minutes.field"))
+                .foregroundColor(style.primaryText.color)
+        } trailing: {
+            TextField(String(minutes), value: $minutesField, format: .number)
+                .keyboardType(.numberPad)
+                .multilineTextAlignment(.trailing)
+                .frame(width: kcalFieldWidth)
+                .frame(minHeight: Z2TrainingModes.minTap)
+                .focused($minutesFocused)
+                .accessibilityLabel(T("gp131.training.minutes.field"))
+        }
+        .onChange(of: minutesFocused) { _, focused in
+            if !focused { applyMinutesField() }
+        }
+        .onSubmit(applyMinutesField)
+    }
+
+    private func applyMinutesField() {
+        if let value = Z2TrainingModes.minutes(field: minutesField) { minutes = value }
+        minutesField = nil
+    }
+
+    /// Nr. 53: kcal im Ergebnis mit Stift; ändert den eben gesicherten Eintrag.
+    @ViewBuilder private func savedKcalEditor(_ kcal: Double) -> some View {
+        if editingKcal {
+            VStack(spacing: style.spacing.s) {
+                HStack {
+                    TextField(String(Int(kcal.rounded())), value: $editKcal, format: .number)
+                        .keyboardType(.numberPad)
+                        .multilineTextAlignment(.center)
+                        .font(.title2.weight(.bold).monospacedDigit())
+                        .frame(width: kcalFieldWidth * 1.5)
+                        .frame(minHeight: Z2TrainingModes.minTap)
+                        .accessibilityLabel(T("gp131.training.edit"))
+                    Text("kcal").foregroundColor(style.secondaryText.color)
+                }
+                .surfaceCard()
+                Button(T("gp131.training.edit.save")) { applyEditedKcal(current: kcal) }
+                    .buttonStyle(SurfaceSecondaryButtonStyle())
+            }
+        } else {
+            Button {
+                editKcal = Int(kcal.rounded())
+                editingKcal = true
+            } label: {
+                HStack(spacing: style.spacing.s) {
+                    Text(savedIsOwn ? T("gp131.training.result", Int(kcal.rounded()))
+                                    : T("np14.training.kcal", Int(kcal.rounded())))
+                        .font(.headline)
+                        .monospacedDigit()
+                        .foregroundColor(style.primaryText.color)
+                    Image(systemName: "pencil")
+                        .foregroundColor(style.kcalAccent.color)
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: Z2TrainingModes.minTap)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("gp131.training.edit.a11y"))
+        }
+    }
+
+    private func applyEditedKcal(current: Double) {
+        if let value = Z2TrainingModes.editedKcal(editKcal, current: current), let entry = savedEntry {
+            entry.kcal = value
+            EntryService(context: context).save()
+            Haptics.success()
+            savedIsOwn = true
+            Z2Motion.change { savedKcal = value }
+        }
+        editingKcal = false
     }
 
     private var history: [String] { pastExercises.map(\.kind) }
@@ -239,7 +445,10 @@ struct NewTrainingSheet: View {
                 Text(T("np14.training.duration"))
             }
             .labelsHidden()
-            if stage2 { durationChoiceRow }
+            if stage2 {
+                durationChoiceRow
+                minutesFieldRow
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .surfaceCard()
@@ -263,6 +472,20 @@ struct NewTrainingSheet: View {
 
     private func save() {
         let estimate = NewQuickSheetsLogic.storedKcal(kind: kind, intensity: intensity, minutes: minutes, weightKg: weightKg)
+        if stage2 {
+            // GP-0131: Minutenfeld übernehmen, dann Richtwert oder eigene Zahl; den Eintrag für den Stift behalten.
+            applyMinutesField()
+            let current = NewQuickSheetsLogic.storedKcal(kind: kind, intensity: intensity, minutes: minutes, weightKg: weightKg)
+            let manualMode = showsKcal && mode == .manual
+            let value = Z2TrainingModes.savedKcal(mode: manualMode ? .manual : .timed, estimate: current, manual: manualKcal)
+            let entry = ExerciseEntry(date: .now, kind: kind, minutes: Double(minutes), intensity: intensity, kcal: value)
+            EntryService(context: context).addAndSave(entry)
+            savedEntry = entry
+            savedIsOwn = manualMode
+            Haptics.success()
+            Z2Motion.change { savedKcal = value }
+            return
+        }
         let value = NewQuickSheetsLogic.savedKcal(estimate: estimate, manual: showsKcal ? manualKcal : nil)
         EntryService(context: context).addExercise(date: .now, kind: kind, minutes: Double(minutes),
                                                    intensity: intensity, kcal: value)

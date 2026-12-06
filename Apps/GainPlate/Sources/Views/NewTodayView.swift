@@ -132,29 +132,9 @@ struct NewTodayView: View {
                 }
                 if todayMeals.isEmpty && (pendingMeals?.scans.isEmpty ?? true) {
                     // Leerer Zustand mit einem Satz und einem Knopf (Branchenstandard).
-                    // D83: als Karte mit Symbol, wie die übrigen Karten auf Heute.
-                    VStack(alignment: .leading, spacing: style.spacing.s) {
-                        HStack(alignment: .top, spacing: style.spacing.m) {
-                            Image(systemName: "fork.knife")
-                                .font(.title2)
-                                .foregroundColor(style.secondaryText.color)
-                                .frame(width: 44, height: 44)
-                                .background(style.background.color, in: RoundedRectangle(cornerRadius: 10))
-                                .accessibilityHidden(true)
-                            Text(T(Z2EmptyStates.todayKey(stage2: isStage2)))
-                                .font(.subheadline)
-                                .foregroundColor(style.secondaryText.color)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        if let onAdd {
-                            Button(action: onAdd) {
-                                Label(T("ns.today.add"), systemImage: "plus")
-                            }
-                            .buttonStyle(SurfaceSecondaryButtonStyle())
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .surfaceCard()
+                    // D83: als Karte mit Symbol, wie die übrigen Karten auf Heute (GP-0143: gemeinsame Karte).
+                    Z2EmptyStateCard(symbol: "fork.knife", sentence: T(Z2EmptyStates.todayKey(stage2: isStage2)),
+                                     buttonTitle: onAdd == nil ? nil : T("ns.today.add"), buttonSymbol: "plus", action: onAdd)
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 } else {
                     if isStage2 {

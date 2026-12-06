@@ -69,6 +69,14 @@
 "plan.building.2" = "Including your training";
 "plan.building.3" = "Planning a healthy path";
 "plan.title" = "Your plan is ready";
+"z2s.plan.title.name" = "%@, your plan is ready";
+"z2s.plan.tapToEdit" = "Tap a value to change it. The others adjust.";
+"z2s.plan.edit.hint" = "Opens a field to change it.";
+"z2s.plan.micros.show" = "Show micronutrients";
+"z2s.plan.micros.hide" = "Hide micronutrients";
+"z2s.plan.micros.open" = "expanded";
+"z2s.plan.micros.closed" = "collapsed";
+"z2s.plan.micros.source" = "Reference values for adults from the DGE (D-A-CH). Each value can be changed or turned off later.";
 "plan.subtitle" = "If your weight rises as planned, you would be at %1$@ kg around %2$@. This is a calculation, not a promise: bodies don't follow plans.";
 "s2.plan.sentence.build" = "Your daily goal: %1$@ kcal and %2$@ g protein. Goal: gain slowly.";
 "s2.plan.sentence.hold" = "Your daily goal: %1$@ kcal and %2$@ g protein. Goal: keep your weight.";
@@ -1323,6 +1331,15 @@
 "log.lib.favorites.empty" = "No favorites yet.";
 "nutr.title" = "Nutrients for %@";
 "nutr.micro" = "Vitamins and minerals";
+"gp131.more.title" = "More nutrients";
+"gp131.more.a11y" = "Shows all nutrients for the chosen amount.";
+"gp131.portion.title" = "Number of servings";
+"gp131.portion.serving" = "1 serving = %@ %@";
+"gp131.portion.mode.fraction" = "Fraction";
+"gp131.portion.mode.decimal" = "Decimal";
+"gp131.portion.whole" = "Whole servings: %d";
+"gp131.portion.field" = "Servings";
+"gp131.portion.fraction.a11y" = "%@ servings";
 "nutr.source" = "All values Open Food Facts has for this product (ODbL), converted to the amount. Anything missing there is not shown and not estimated.";
 "nutr.sourceNone" = "Open Food Facts only has these values for this product (ODbL). We do not estimate other nutrients.";
 "nutr.sourceLabel" = "Read from the label on the iPhone. Please compare with the package.";
@@ -1798,6 +1815,18 @@
 "s2.pace.reach" = "At this pace you reach %@ kg around";
 "s2.pace.reach.note" = "A rough estimate at a steady pace, not a promise. Weight goes up and down, so the day may shift.";
 "s2.pace.reached" = "You are already at your goal weight.";
+"z2s.pace.title" = "How fast do you want to gain?";
+"z2s.pace.title.lose" = "How fast do you want to lose?";
+"z2s.pace.sub" = "Move the slider. You can change the pace any time later.";
+"z2s.pace.slower" = "Calmer";
+"z2s.pace.faster" = "Faster";
+"z2s.pace.reach" = "At this pace you reach your goal in about";
+"z2s.pace.weeks" = "%d weeks";
+"z2s.pace.week1" = "1 week";
+"z2s.pace.date" = "That would be around %@.";
+"z2s.pace.kcal" = "Daily goal for this: %@";
+"z2s.continue" = "Continue";
+"z2s.skip" = "Skip";
 "gx.goal.kcal" = "Daily target";
 "gx.goal.kcal.value" = "%1$@ → %2$@ kcal";
 "gx.goal.kcal.d" = "Rule of thumb: 0.1 kg more per week is about 110 kcal more per day. Protein and fat stay, the difference goes into carbs. The weekly check later sees whether it fits.";
@@ -2919,6 +2948,8 @@
 "gp64.demo.a11y" = "Example: a plate photo turns into a number. The %d kcal are only an example, not a number for you.";
 "gp64.demo.caption" = "Just an example: your photo becomes a number you can check and change.";
 "gp64.demo.unit" = "kcal";
+"z2s.demo.analyzing" = "Analyzing …";
+"z2s.demo.meal" = "Sample plate";
 "own4.backup.restore.d" = "Purpose: check a backup, look at it and restore it on this iPhone.";
 "own4.restore.purpose.first" = "Choose your backup file, e.g. from “Files” or via AirDrop. Then you see what is in it before anything is taken over.";
 "own4.restore.purpose.running" = "Choose a backup file. You first see what is in it. Only “Replace” changes anything on this iPhone.";
@@ -3089,7 +3120,11 @@
 "dec5.name.greeting" = "Hi, %@";
 "dec5.name.placeholder" = "Your first name (optional)";
 "dec5.name.remove" = "Remove name";
-"dec5.name.footer" = "Only for the greeting on “Today”. The name is kept only on this iPhone, is never sent for analysis and is not part of the export. Only your own backup file includes it.";
+"dec5.name.footer" = "Only for the greeting on “Today”. GainPlate stores the name on this iPhone, never sends it for analysis and does not put it in the export. It is included in your own backup file and, if turned on, in your iPhone’s iCloud or computer backup.";
+"z2s.name.title" = "What should we call you?";
+"z2s.name.sub" = "Your first name then appears above your plan. This is optional.";
+"z2s.name.placeholder" = "First name";
+"z2s.name.privacy" = "GainPlate stores your first name on this iPhone and never sends it for analysis. It is not part of the export. It is included in your own backup file and, if turned on, in your iPhone’s iCloud or computer backup.";
 "dec5.area.logging" = "Logging";
 "dec5.page.profileName" = "Your name";
 "dec5.page.profileName.d" = "How GainPlate greets you on “Today”. Optional.";
@@ -3290,7 +3325,7 @@
 "z2.water.sheet.typed.a11y" = "Amount in millilitres";
 "z2.water.sheet.typed.rounded" = "Saved in whole glasses: %d × %d ml = %d ml.";
 "z2.water.sheet.typed.invalid" = "Please type a number from 1 to %d.";
-"z2.water.sheet.full" = "That is the most glasses possible for today. No more can be logged.";
+"z2.water.sheet.full" = "That is the most you can log today. No more glasses can be added.";
 "z2.water.sheet.add" = "Log %d ml";
 "z2.water.sheet.close" = "Done";
 "z2.water.sheet.note" = "The glass size applies to all of today's glasses and is kept.";
@@ -3343,6 +3378,13 @@
 "astra2.share.header" = "Eaten · of the served plate";
 "astra2.amount.other" = "Other amount";
 "astra2.amount.other.d" = "Enter grams or scale the current entry (½ × to 2 ×).";
+"gp131.entry.amount" = "Amount";
+"gp131.entry.unit.portion" = "Serving";
+"gp131.entry.unit.grams" = "g";
+"gp131.entry.unit.ounces" = "oz";
+"gp131.entry.field" = "Quantity";
+"gp131.entry.portionNote" = "1 serving is the amount when you opened this entry.";
+"gp131.entry.apply" = "Use this amount";
 "astra2.phase.plan" = "Your plan";
 "astra2.plan.protected.lowBMI" = "Your weight is clearly below the normal range right now. So GainPlate does not rate weight or pace here and does not suggest a new goal. Please talk about your goal with a doctor.";
 "astra2.plan.protected.ed" = "Because of what you said at the start, GainPlate does not rate weight or pace here and does not suggest a new goal. Please talk to your care team before changing your goal.";
@@ -4443,6 +4485,22 @@
 "s2.training.result" = "About %d kcal, your daily goal stays the same.";
 "s2.training.resultNoNumber" = "Your daily goal stays the same.";
 "s2.training.otherKinds" = "More";
+"gp131.training.mode" = "How would you like to log it?";
+"gp131.training.mode.timed" = "Duration and effort";
+"gp131.training.mode.timed.d" = "The app works out an estimate.";
+"gp131.training.mode.manual" = "Enter calories yourself";
+"gp131.training.mode.manual.d" = "You know the number, for example from your watch.";
+"gp131.training.intensity.light" = "Easy: you can chat comfortably.";
+"gp131.training.intensity.moderate" = "Brisk: you breathe faster and start to sweat.";
+"gp131.training.intensity.vigorous" = "Hard: talking is difficult.";
+"gp131.training.intensity.a11y" = "Left is easier, right is harder.";
+"gp131.training.manual.field" = "Calories burned";
+"gp131.training.manual.missing" = "Enter a number to save.";
+"gp131.training.minutes.field" = "Type minutes";
+"gp131.training.result" = "Logged: %d kcal";
+"gp131.training.edit" = "Change calories";
+"gp131.training.edit.a11y" = "Tap to change the number.";
+"gp131.training.edit.save" = "Use this number";
 "np14.weight.title" = "Log your weight";
 "np14.weight.less" = "Less";
 "np14.weight.more" = "More";
@@ -4521,6 +4579,14 @@
 "ns.search.recent" = "Recent";
 "ns.search.describe" = "Describe with words";
 "ns.search.describe.d" = "The values are estimated from your text.";
+"gp131.suggest.title" = "Suggestions";
+"gp131.suggest.detail" = "%@ · %d kcal";
+"gp131.suggest.a11y" = "Opens the amount; nothing is logged until you confirm there.";
+"gp124.hit.open.a11y" = "Opens the food with amount and nutrients.";
+"gp124.hit.add.a11y" = "Add %@";
+"gp124.hit.add.hint" = "Logs the usual serving: %@. Undo appears at the bottom.";
+"gp131.keyboard.manual" = "Create your own";
+"gp131.keyboard.voice" = "Speak";
 "ns.search.emptyIdle" = "Your saved and recently eaten foods appear here. Search above to get started.";
 "ns.search.tooShort" = "Type at least two letters.";
 "ns.search.loading" = "Searching …";
@@ -4545,6 +4611,11 @@
 /* Neue Oberfläche: Veränderung im Zeitraum */
 "ns.range.change" = "%@ in this period";
 /* GP-0037 (stage 2): weight curve as weekly value with band, direction sentence without judgement or promises */
+"gp123.range.week" = "Week";
+"gp123.range.month" = "Month";
+"gp123.range.year" = "Year";
+"gp123.range.all" = "All";
+"gp123.legend" = "Dots: single weigh-ins. Line: smoothed trend.";
 "s2.weightCurve.legend" = "Line: average of the last 7 days. Light band: how much single days vary.";
 "s2.weightCurve.dir.up" = "Your weekly value has recently been going up.";
 "s2.weightCurve.dir.down" = "Your weekly value has recently been going down.";
@@ -4570,7 +4641,7 @@
 "ns.goals.clamped" = "Will be saved as %@.";
 "ns.goals.save" = "Save";
 "ns.goals.cancel" = "Cancel";
-"z2.goals.approx" = "Daily goals are approx. guides, not a must. Single days can differ.";
+"z2.goals.approx" = "Daily goals are approx. guides, not a must. Individual days can differ.";
 "z2.goals.saved" = "Goals saved";
 "z2.goals.less" = "Decrease %@";
 "z2.goals.more" = "Increase %@";
@@ -4605,7 +4676,7 @@
 "ns.search.tab.saved" = "Saved";
 "ns.search.createDish" = "Create a meal";
 "ns.search.createFood" = "Add a food";
-"ns.search.dishes.empty" = "No meals of your own yet. Create one from several ingredients, then log it with one tap.";
+"ns.search.dishes.empty" = "No meals of your own yet. Create one from ingredients.";
 "ns.search.foods.empty" = "No foods of your own yet. Add one with the values from the package.";
 "ns.search.saved.empty" = "Nothing saved yet. Tap the bookmark on an entry.";
 "ns.water.add.a11y" = "Log %d millilitres of water";
@@ -4661,9 +4732,9 @@
 "ns.week.dayA11y" = "%@, %@ of %@ kcal";
 "ns.week.dayA11y.none" = "%@, nothing logged";
 "ns.rings.title" = "What the colors mean";
-"ns.rings.kcal" = "The big ring shows how much of your calorie target you ate today.";
+"ns.rings.kcal" = "The big ring shows how much of your calorie goal you ate today.";
 "s2.rings.plate" = "The plate fills with each meal. Each piece is one meal of the day.";
-"ns.rings.macro" = "The small ring shows how much of today’s target for this value you ate.";
+"ns.rings.macro" = "The small ring shows how much of today’s goal for this value you ate.";
 "ns.rings.week.title" = "The week bar at the top";
 "ns.rings.week" = "Dot: something logged. Outlined: today. Filled: the day you are viewing.";
 "ns.rings.note" = "The colors do not judge. They only show where you are.";
@@ -4671,9 +4742,14 @@
 "ns.rings.row.d" = "What the colors and rings on Today mean. No judgement.";
 "ns.weight.history" = "All weigh-ins";
 "ns.language" = "Language";
-"ns.language.d" = "Opens iPhone settings, where you change the language for GainPlate only.";
+"ns.language.d" = "Opens iPhone Settings, where you change the language for GainPlate.";
 "gp99.language.spoken" = "Language, %@";
 "gp99.language.hint" = "Opens the iOS settings for GainPlate, where you change the language.";
+"gp120.lang.title" = "App language";
+"gp120.lang.sub" = "GainPlate is available in German and English. You change the language in the iPhone settings for GainPlate, now or any time later.";
+"gp120.lang.keep" = "Continue in %@";
+"gp120.lang.change" = "Change language";
+"gp120.lang.change.sub" = "Opens the iPhone settings for GainPlate.";
 "gp111.units.hint" = "Applies to every number in the app. Data is still stored in metric units, so no values are lost when you switch.";
 "gp111.units.export" = "The export file always stays in kg, cm and kcal, so it opens the same everywhere.";
 "gp111.unit.kg" = "Kilograms";
@@ -4706,6 +4782,14 @@
 "nq114.motivation.b2" = "Values from a photo or text are estimates. You can change any of them.";
 "nq114.motivation.b3" = "You can adjust your plan at any time.";
 "nq114.motivation.b4" = "A day without entries is fine. Just carry on when it suits you.";
+"gp120.source.title" = "How did you find GainPlate?";
+"gp120.source.sub" = "Optional. Your answer does not change your plan and is never sent by GainPlate, not even to us. It is stored in GainPlate on this iPhone and included in your own backup and in iCloud or computer backups of your iPhone.";
+"gp120.source.appStore" = "On the App Store";
+"gp120.source.friends" = "Through friends or family";
+"gp120.source.social" = "Through social media";
+"gp120.source.video" = "Through a video or podcast";
+"gp120.source.web" = "Through a web search";
+"gp120.source.other" = "Somewhere else";
 "nq114.apps.title" = "Have you used other calorie apps before?";
 "nq114.apps.sub" = "Your answer stays on your iPhone and does not change your plan.";
 "nq114.apps.yes" = "Yes";
@@ -4721,6 +4805,11 @@
 "ns.diet.none" = "Not set";
 "rem.preview" = "Lunchtime. Want to quickly log what you ate?";
 "rem.preview.a11y" = "Sample reminder:";
+"z2s.rem.title" = "Reminders, if you like";
+"z2s.rem.sub" = "GainPlate can remind you to log at lunch and dinner. This is how it looks:";
+"z2s.rem.note" = "This is only an example. Your iPhone asks for permission only when you tap “Remind me”. You can change this any time in Profile under Reminders.";
+"z2s.rem.yes" = "Remind me";
+"z2s.rem.later" = "Later";
 "ns.changes.title" = "Weight changes";
 "ns.changes.days" = "%d days";
 "ns.changes.all" = "All time";
@@ -4759,10 +4848,10 @@
 "ns.health.guide.step3" = "To change it later: Settings > Apps > Health > Data Access > GainPlate.";
 "ns.health.guide.button" = "Open iPhone Settings";
 "ns.health.guide.footer" = "Apple asks only once. If you declined, change it in the iPhone Settings.";
-"gp116.q.title" = "Add burned calories to your daily target?";
-"gp116.q.sub" = "Apple Health measures how much energy you use when moving. If you like, your calorie target grows by that amount on active days, by at most %d kcal a day. You can change this later in Profile under Apple Health.";
-"gp116.q.no" = "No, keep my target";
-"gp116.q.no.sub" = "Your everyday activity from the questionnaire is already in your target.";
+"gp116.q.title" = "Add burned calories to your daily goal?";
+"gp116.q.sub" = "Apple Health measures how much energy you use when moving. If you like, your calorie goal grows by that amount on active days, by at most %d kcal a day. You can change this later in Profile under Apple Health.";
+"gp116.q.no" = "No, keep my goal";
+"gp116.q.no.sub" = "Your everyday activity from the questionnaire is already in your goal.";
 "gp116.q.yes" = "Yes, add them";
 "gp116.q.yes.sub" = "At most %d kcal a day, because watches often estimate the burn too high.";
 "gp116.steps.title" = "Steps";
@@ -4774,8 +4863,8 @@
 "gp116.burned.caption" = "active energy, from Apple Health";
 "gp116.burned.a11y" = "Burned: %d kcal active energy, from Apple Health";
 "gp116.none.a11y" = "%@: no values";
-"gp116.bonus.off" = "Not added to your daily target. Change this in Profile under Apple Health.";
-"gp116.bonus.on" = "+%d kcal of it added to this day's calorie target (at most %d kcal).";
+"gp116.bonus.off" = "Not added to your daily goal. Change this in Profile under Apple Health.";
+"gp116.bonus.on" = "+%d kcal of it added to this day's calorie goal (at most %d kcal).";
 "gp116.nodata" = "No values from Apple Health. Access may not be allowed: Settings > Apps > Health > Data Access > GainPlate.";
 "gp116.access.title" = "Activity from Apple Health";
 "gp116.access.body" = "Show your steps and burned calories from Apple Health here. GainPlate only reads them, does not store them and never sends them to the AI.";
@@ -4783,9 +4872,9 @@
 "gp116.access.button" = "Allow Apple Health";
 "gp116.access.hint" = "Turns reading on. Apple then asks for your permission itself.";
 "gp116.health.readEnergy" = "Active energy (burned calories)";
-"gp116.health.readEnergy.d" = "“Burned” card on Today; only added to your daily target if you turn that on below.";
-"gp116.health.toGoal" = "Add burned calories to daily target";
-"gp116.health.toGoal.d" = "Your calorie target grows by the active energy from Apple Health, by at most %d kcal a day. Protein, carbs and fat stay the same.";
+"gp116.health.readEnergy.d" = "“Burned” card on Today; only added to your daily goal if you turn that on below.";
+"gp116.health.toGoal" = "Add burned calories to daily goal";
+"gp116.health.toGoal.d" = "Your calorie goal grows by the active energy from Apple Health, by at most %d kcal a day. Protein, carbs and fat stay the same.";
 "ns.changes.a11y.up" = "%@: %@ more";
 "ns.changes.a11y.down" = "%@: %@ less";
 "ns.changes.a11y.same" = "%@: about the same";
@@ -4832,7 +4921,7 @@
 "ns.rem.preview.weigh" = "Good morning. Today is weigh-in day, if you like.";
 "ns.rem.next" = "Next reminder: %@";
 "z2.rem.meals.note" = "A quiet note at lunch and dinner. Switch it off any time.";
-"z2.rem.weigh.note" = "A quiet note on weigh-in day. Weighing is optional.";
+"z2.rem.weigh.note" = "A quiet note on weigh-in day. A weigh-in is optional.";
 "ns.profile.version" = "%1$@ %2$@ (build %3$@)";
 "ns.portion.half" = "½ serving";
 "ns.portion.oneHalf" = "1½ servings";
@@ -4844,11 +4933,11 @@
 "ns.today.exerciseRemoved" = "Workout deleted";
 "ns.weight.removed" = "Weigh-in deleted";
 "ns.own.foodRemoved" = "Food deleted";
-"ns.own.dishRemoved" = "Dish deleted";
+"ns.own.dishRemoved" = "Meal deleted";
 "ns.help.missedDays.extra" = "The week strip at the top of “Today” shows this at a glance: a dot under a day means there are entries; where numbers are shown, the ring around the date shows how far the calorie goal was reached that day. Tap a day to view it.";
 
 // D160: Hilfe-Karte der neuen Oberfläche
-"ns.help3.map.body" = "GainPlate has four areas at the bottom. “Today” is the start: where the day stands, with the week at the top and today’s entries below; the plus button logs food (search, barcode, saved). “Photo” snaps your plate and “Progress” shows weight, calories and nutrients over longer periods. Under “Profile” you can change your goal and find help, subscription, reminders and your data; every subpage says in one sentence at the top what it is for.";
+"ns.help3.map.body" = "GainPlate has four areas at the bottom. “Today” is the start: where the day stands, with the week at the top and today’s entries below; the plus button logs food (search, barcode, saved). “Photo” photographs your plate and “Progress” shows weight, calories and nutrients over longer periods. Under “Profile” you can change your goal and find help, subscription, reminders and your data; every subpage says in one sentence at the top what it is for.";
 "ns.help3.map.where" = "In the bar at the bottom: Today, Photo, Progress, Profile";
 "ns.help3.mapSection.footer" = "Top to bottom: log, take a photo, understand the trend, goal and settings.";
 "ns.help3.map.profile" = "Your goal, help, subscription, reminders and your data.";
@@ -4870,7 +4959,7 @@
 // D167: Hilfe-Artikel der neuen Oberfläche
 "ns.help3.diary.title" = "Edit, save and repeat entries";
 "ns.help3.diary.body" = "On “Today”, tap an entry to see and change its amount and values. Swipe right: “Save” or “Log again”. Swipe left: delete; for a few seconds you can bring it back with “Undo”. Press and hold offers the same actions; pick another day in the week bar at the top.";
-"ns.help3.logging.body" = "Use the plus button on “Today”: Photo, Barcode, Search and Saved, plus Workout and Weight. Search finds foods from the database and your own foods and dishes. Only what you photograph or describe for an estimate is sent to the AI service.";
+"ns.help3.logging.body" = "Use the plus button on “Today”: Photo, Barcode, Search and Saved, plus Workout and Weight. Search finds foods from the database and your own foods and meals. Only what you photograph or describe for an estimate is sent to the AI service.";
 
 // D171: „Wo“-Zeilen der neuen Oberfläche
 "ns.help3.data.where" = "Profile › Export and backup; “Delete all data” at the bottom of Profile";
@@ -4895,7 +4984,7 @@
 "ns.help3.originValues.body" = "When you change the numbers of an entry (calories, protein, carbs, fat), GainPlate keeps the earlier values on this iPhone. If the values differ afterwards, the button “Reset to original values” appears under “Values”. It goes back to the very first values, even after several changes. “Undo” in the bar at the bottom brings back the values you had before.";
 "ns.help3.pace.title" = "Pace for gaining";
 "ns.help3.pace.where" = "Profile › Goals › My goals";
-"ns.help3.pace.body" = "On “Goal and pace” you set with the slider how much you want to gain per week; the light zone is the range recommended for your goal, and outside it a note appears. Below it you see on which day you would roughly reach your target weight at an unchanged pace. This is a rough calculation and not a promise, because your weight fluctuates and the day can shift. Nothing is saved until you tap “Apply”.";
+"ns.help3.pace.body" = "On “Goal and pace” you set with the slider how much you want to gain per week; the light zone is the range recommended for your goal, and outside it a note appears. Below it you see on which day you would roughly reach your goal weight at an unchanged pace. This is a rough calculation and not a promise, because your weight fluctuates and the day can shift. Nothing is saved until you tap “Apply”.";
 "ns.help3.bmi.title" = "What the BMI says";
 "ns.help3.bmi.where" = "Progress: the “BMI” card, below it “What the BMI says”";
 "ns.help3.bmi.body" = "The BMI puts your latest weight in relation to your height. The page “What the BMI says” shows your value and the usual ranges for adults. It says nothing about muscle or about how body fat is distributed, and it is not a diagnosis. If you have questions about your weight or health, talk to your doctor.";
@@ -4928,7 +5017,7 @@
 "z2.export.n.full.food" = "Daily totals and number of meals";
 "z2.export.n.full.weight" = "Weight of the day and smoothed trend";
 "z2.export.n.full.expenditure" = "Estimated expenditure as a from and to range";
-"z2.export.n.full.targets" = "Your daily targets on that day";
+"z2.export.n.full.targets" = "Your daily goals on that day";
 "z2.export.n.full.bodyFat" = "Body fat in percent";
 "z2.export.n.full.measures" = "One column per measured spot";
 "z2.export.n.full.nutrients" = "One column per known nutrient, plus from how many entries";
@@ -4950,7 +5039,7 @@
 "ns.help.reminders.where" = "Profile › Reminders";
 "ns.help.backup.where" = "Profile › Export and backup";
 "ns.help.missedDays.where" = "“Today”: pick the day in the week strip and add entries";
-"ns.help.missedDays.body" = "It happens to everyone. A day without entries does not count as 0 in the weekly check, it is simply missing. You can add meals later on “Today”, even roughly with “approx.”. If a day with few entries looks incomplete, “Today” asks once, calmly. With “No, not everything” that day does not count in the weekly check, and your target stays as it is while there are too few usable days. It is about the average over weeks, not a perfect day.";
+"ns.help.missedDays.body" = "It happens to everyone. A day without entries does not count as 0 in the weekly check, it is simply missing. You can add meals later on “Today”, even roughly with “approx.”. If a day with few entries looks incomplete, “Today” asks once, calmly. With “No, not everything” that day does not count in the weekly check, and your goal stays as it is while there are too few usable days. It is about the average over weeks, not a perfect day.";
 "ns.p8.basics.calm.body" = "For you, numbers move into the background: no remaining amounts, no streaks, no pressure. Eating regularly and having good support matter more than any number. You can find help contacts in Profile under “Help” at any time. The app does not replace medical or therapeutic care.";
 "z2.origin.basic" = "Basic food";
 "z2.origin.package" = "Package";

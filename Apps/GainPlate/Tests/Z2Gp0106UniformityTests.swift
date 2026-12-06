@@ -67,6 +67,10 @@ final class Z2Gp0106UniformityTests: XCTestCase {
         Exception(file: "NewProgressView.swift", snippet: "HStack(spacing: 3)", reason: "Stufe-1-Maß, nicht auf der Leiste"),
         Exception(file: "NewTodayPages.swift", snippet: "HStack(spacing: 6)", reason: "Stufe-1-Maß, nicht auf der Leiste"),
         Exception(file: "NewQuickSheets.swift", snippet: "firstTextBaseline, spacing: 6", reason: "Stufe-1-Maß, nicht auf der Leiste"),
+        // Nach PR 215/220 (Basis 73f765a7): kleine Maße ohne Wert in SurfaceStyle.
+        Exception(file: "Z2QuickEntryView.swift", snippet: "RoundedRectangle(cornerRadius: 12)", reason: "Chip-Innenradius der Mahlzeit-Wahl, SurfaceStyle hat keinen kleinen Radius"),
+        Exception(file: "NewDayScoreViews.swift", snippet: "HStack(spacing: 3)", reason: "Abstand der zehn Wertungs-Segmente, kein Wert in SurfaceStyle"),
+        Exception(file: "NewDayScoreViews.swift", snippet: "RoundedRectangle(cornerRadius: 2", reason: "Radius der Wertungs-Segmente (8 pt hoch), kein kleiner Radius in SurfaceStyle"),
         // Farben ohne Platz in SurfaceStyle.
         Exception(file: "Z2MicroRings.swift", snippet: "SurfaceColor(light: 0x", reason: "Zusatzfarben der Mikro-Ringe (Ballaststoffe, Zucker, Rest), SurfaceStyle hat nur drei Nährwert-Farben; Kontrast in Z2MicroRingsTests"),
         Exception(file: "NewProfileView.swift", snippet: "Color.red", reason: "Systemfarbe für Löschen (Warnfarbe), SurfaceStyle hat keine Fehlerfarbe"),
