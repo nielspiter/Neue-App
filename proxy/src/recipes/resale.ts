@@ -530,6 +530,8 @@ Write all text in ${languageName(language)}. Keep brand names as they are.`,
     if (ctx.description) lines.push(`The seller adds: "${ctx.description}".`);
     if (ctx.preferred_markets) lines.push(`The seller already uses: ${ctx.preferred_markets}. Prefer these for best_market when they fit equally well.`);
     if (ctx.goal) lines.push(`The seller's priority: ${ctx.goal}.`);
+    // Nur der feste Wert „check_offer“ (Angebot prüfen) geht durch, kein Freitext in den Prompt.
+    if (ctx.mode === "check_offer") lines.push(`mode: "check_offer".`);
     return lines.join("\n");
   },
   // Nachschritt: Echtheitshinweis (liest Marke und Titel, bevor Unbelegtes gestrichen wird), dann die Belegregel
