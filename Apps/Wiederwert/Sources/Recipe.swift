@@ -80,12 +80,12 @@ enum AppRecipe {
             "consent.what.lead": T("core.consent.what.lead"),
             "consent.who.title": T("core.consent.who.title"),
             "consent.who.lead": T("core.consent.who.lead"),
-            "consent.stays.title": T("core.consent.stays.title"),
-            "consent.stays.lead": T("core.consent.stays.lead"),
+            "consent.stays.title": (NewSurface.isOn ? T("core.consent.stays.title.new") : T("core.consent.stays.title")),
+            "consent.stays.lead": (NewSurface.isOn ? T("core.consent.stays.lead.new") : T("core.consent.stays.lead")),
             "consent.details.text": T("core.consent.details.text"),
             "consent.fine": T("core.consent.fine"),
-            "settings.privacy.title": T("core.settings.privacy.title"),
-            "settings.privacy.body": T("core.settings.privacy.body"),
+            "settings.privacy.title": (NewSurface.isOn ? T("core.settings.privacy.title.new") : T("core.settings.privacy.title")),
+            "settings.privacy.body": (NewSurface.isOn ? T("core.settings.privacy.body.new") : T("core.settings.privacy.body")),
             // W-14: Scheitert die Auswertung, sagt die Fehlerseite in den Worten der App, dass nichts zählt und nichts abgelegt ist.
             "failure.notCounted": T("core.failure.notCounted"),
             "common.retry": T("core.common.retry")
@@ -156,13 +156,13 @@ enum AppRecipe {
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
+                id: "welcome", title: (NewSurface.isOn ? T("q.welcome.title.new") : T("q.welcome.title")), subtitle: T("q.welcome.sub"),
                 // Echter Mustertext statt erklärender Zeilen (Astra 4, Nr. 8): Titel und erster Satz des Inserats, das die App
                 // aus dem Beispielfoto macht (Resources/DemoItem.json), darunter „Für Vinted vorbereitet“.
                 kind: .showcase(imageName: "demo-photo", lines: [
                     ShowcaseLine(T("q.welcome.ex1"), detail: T("q.welcome.ex1.d"), systemImage: "text.alignleft"),
                     ShowcaseLine(T("q.welcome.ex2"), detail: T("q.welcome.ex2.d"), systemImage: "square.and.arrow.up.fill")
-                ], footnote: T("q.welcome.b3"))
+                ], footnote: (NewSurface.isOn ? T("q.welcome.b3.new") : T("q.welcome.b3")))
             ),
             OnboardingQuestion(
                 id: "markets", title: T("q.markets.title"), subtitle: T("q.markets.sub"),

@@ -487,7 +487,9 @@ enum StackStatus: Int, CaseIterable, Identifiable {
     case sold
 
     var id: Int { rawValue }
-    var title: String { T("stack.status.\(self)") }
+    /// WW-0028: In der neuen Oberfläche heißt „ready“ nicht „Inserat fertig“, sondern wie die Seite nach der Übergabe
+    /// („Übergeben, noch nicht online“): Es kann bei der Plattform noch eine Angabe fehlen.
+    var title: String { (self == .ready && NewSurface.isOn ? T("stack.status.ready.new") : T("stack.status.\(self)")) }
     var systemImage: String {
         switch self {
         case .toCheck: return "checklist"

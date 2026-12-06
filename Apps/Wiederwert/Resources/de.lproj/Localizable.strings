@@ -5,10 +5,12 @@
 "tab.earnings" = "Einnahmen";
 "tab.profile" = "Profil";
 "q.welcome.title" = "Ein Foto. Fertiges Inserat.";
+"q.welcome.title.new" = "Ein Foto. Ein Entwurf für dein Inserat.";
 "q.welcome.sub" = "Für Vinted, Kleinanzeigen und eBay. Du entscheidest, wo du einstellst.";
 "q.welcome.b1" = "Marke, Zustand und eine grobe Preis-Orientierung";
 "q.welcome.b2" = "Fertiger Text für dein Inserat";
 "q.welcome.b3" = "Kein Konto. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Mit dem Foto gehen nur Sprache, Land und deine Antworten zu Marktplätzen und Ziel mit.";
+"q.welcome.b3.new" = "Kein Konto. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Mit dem Foto gehen Sprache, Land und deine Antworten zu Marktplätzen und Ziel mit, dazu ein Text, den du selbst zum Foto eintippst.";
 "q.markets.title" = "Wo verkaufst du schon?";
 "q.markets.sub" = "Wir empfehlen dann bevorzugt diese Plattformen.";
 "q.markets.none" = "Noch nirgends";
@@ -237,6 +239,7 @@
 "stack.hero.caption" = "Dein Stapel für Vinted, Kleinanzeigen und eBay";
 "stack.status.toCheck" = "Angaben prüfen";
 "stack.status.ready" = "Inserat fertig";
+"stack.status.ready.new" = "Übergeben, noch nicht online";
 "stack.status.online" = "Online";
 "stack.status.sold" = "Verkauft";
 "stack.scan.first" = "Erstes Teil fotografieren";
@@ -333,6 +336,7 @@
 "bargain.next" = "Nächstes Angebot prüfen";
 "bargain.none.body" = "Auf dem Foto ist kein Teil zu erkennen, das sich schätzen lässt. Fotografiere das Teil oder die Anzeige ganz.";
 "bargain.disclaimer" = "KI-Schätzung aus dem Foto, kein Gutachten. Echtheit lässt sich per Foto nicht prüfen. Nur auf diesem iPhone gespeichert.";
+"bargain.disclaimer.new" = "KI-Schätzung aus dem Foto, kein Gutachten. Echtheit lässt sich per Foto nicht prüfen. Das Foto wurde zur Auswertung übertragen; das Ergebnis wird nur auf diesem iPhone gespeichert.";
 "bargain.verdict.great" = "Deutlich unter dem Vergleich";
 "bargain.verdict.fair" = "Bis zum Vergleichspreis";
 "bargain.verdict.pricey" = "Etwas über dem Vergleich";
@@ -602,12 +606,16 @@
 "core.consent.who.title" = "Über unseren Vermittler an den KI-Dienst %@";
 "core.consent.who.lead" = "Unser Vermittler speichert nichts davon. %@ kann Anfragen kurz vorhalten, um Missbrauch zu erkennen.";
 "core.consent.stays.title" = "Dein Bestand wird nur auf dem iPhone gespeichert";
+"core.consent.stays.title.new" = "Dein Bestand liegt in der App auf deinem iPhone";
 "core.consent.stays.lead" = "Teile, Inserate, Preise und Verkäufe. Ohne Konto. Deine Zustimmung nimmst du jederzeit im Profil zurück.";
+"core.consent.stays.lead.new" = "Teile, Inserate, Preise und Verkäufe. Ohne Konto, von uns wird keine Kopie angelegt. Was du selbst teilst oder exportierst, geht dorthin, wohin du es schickst. Deine Zustimmung nimmst du jederzeit im Profil zurück.";
 "core.consent.details.text" = "Die Übertragung dient allein der Auswertung. Nach den Bedingungen des Dienstes werden Anfragen nicht zum Training der KI genutzt. Wie lange der Dienst Anfragen vorhält, steht in seinem Datenschutz. Tippst du zu einem Ergebnis eine Korrektur oder Rückfrage ein, geht sie bei der neuen Auswertung mit. Der Vermittler bekommt außerdem eine zufällige Gerätekennung, nur als Schutz vor Missbrauch.";
 "core.consent.fine" = "Ohne deine Zustimmung wird nichts gesendet. Deinen Stapel, den Fahrplan und die Einnahmen nutzt du auch ohne Auswertung.";
 "consent.note.ebay" = "Getrennt davon: Tippst du später auf „Verkaufte Artikel ansehen“, geht nur ein Suchbegriff an eBay. Kein Foto, und nur bei diesem Tipp.";
 "core.settings.privacy.title" = "Dein Bestand wird nur auf dem iPhone gespeichert";
+"core.settings.privacy.title.new" = "Dein Bestand liegt in der App auf deinem iPhone";
 "core.settings.privacy.body" = "Kein Konto. Zur Auswertung gehen deine Fotos und bestimmte Angaben (Sprache, Land, deine Antworten zu Marktplätzen und Ziel, dein Text zum Foto) über unseren Vermittler an den KI-Dienst %@. Von uns wird davon nichts gespeichert. Der Dienst nutzt Anfragen nach seinen Bedingungen nicht zum Training und kann sie kurz vorhalten. Getrennt davon: Bei „Verkaufte Artikel ansehen“ geht nur ein Suchbegriff an eBay.";
+"core.settings.privacy.body.new" = "Kein Konto. Zur Auswertung gehen deine Fotos und bestimmte Angaben (Sprache, Land, deine Antworten zu Marktplätzen und Ziel, dein Text zum Foto, eine Korrektur oder Rückfrage, falls du eine eintippst) über unseren Vermittler an den KI-Dienst %@. Von uns wird davon nichts gespeichert. Der Dienst nutzt Anfragen nach seinen Bedingungen nicht zum Training und kann sie kurz vorhalten. Teile, Inserate, Preise und Verkäufe liegen in der App auf diesem iPhone, ohne Kopie von uns; ein iPhone-Backup kann sie enthalten. Was du teilst oder exportierst, geht dorthin, wohin du es schickst. Getrennt davon: Bei „Verkaufte Artikel ansehen“ geht nur ein Suchbegriff an eBay.";
 
 /* Agent L: Einreich-Stand (W-A9 Originalfoto, Privatverkauf, Ladenhüter nur auf Wunsch, W-A8 Mangel-Foto, Herkunft der Preiszahlen) */
 "listing.privateSale" = "Privatverkauf.";
@@ -699,10 +707,10 @@
 "pick.confirm" = "„%@“ übernehmen";
 "pick.unconfirm" = "Noch nicht bestätigen";
 "pick.change" = "Ändern oder ergänzen";
-"preview.title" = "So sieht dein Inserat aus";
+"preview.title" = "Vorschau deines Inserats";
 "preview.photo" = "Foto des Inserats";
 "preview.noPrice" = "Ohne Preis";
-"preview.hint" = "Das ist nur eine Vorschau. Geteilt wird genau dieser Inhalt für %@.";
+"preview.hint" = "Das ist nur eine Vorschau von Titel, Text und Foto, vorbereitet für %@. Bei der Plattform selbst kann es anders aussehen.";
 "preview.fee" = "%1$@ (Gebühren Stand %2$@)";
 "preview.back" = "Zurück und ändern";
 "pcat.label" = "Kategorie bei %@";
@@ -731,7 +739,7 @@
 "listing.f.category" = "Kategorie: %@";
 
 "reply.card.title" = "Antworten";
-"reply.card.hint" = "Fertige Texte für Nachrichten von Käufern. Tippe auf Kopieren und füge sie in den Chat ein.";
+"reply.card.hint" = "Vorschläge für Antworten auf Nachrichten von Käufern. Lies sie kurz durch, tippe auf Kopieren und füge sie in den Chat ein.";
 "reply.available.title" = "Ist es noch da?";
 "reply.available.text" = "Hallo, ja, das Teil ist noch da. Hast du Interesse?";
 "reply.available.giveaway" = "Hallo, ja, das Teil ist noch zu verschenken. Hast du Interesse?";
