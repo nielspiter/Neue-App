@@ -23,3 +23,4 @@ Stand 2026-12-06T14:46Z. Wechsel wegen Regel „nach der ersten automatischen Zu
 ## Geplante Aufgaben dieses Strangs (seit 6.12. 14:48 UTC, Sitzung session_01MbRKuBYLritiTcWFmyQTcG)
 - Schleifen-Runde trig_0169C55iXX5srZdbKKRdB5zh (13:21 Wien), Überplanung trig_014SYzMb21HBp4vAB8k2PH8U (18:37 Wien), stündliche Runde trig_014pQogu3ABeypgB7ouFRPLS (:48 UTC), dazu ein 15-Min-Wecker per send_later.
 - 14:48 UTC Nachschub angefragt: GainPlate (D268 ff.) und Wiederwert (WW-0033 ff.).
+- 14:51 UTC: WW-0034–WW-0038 (Wiederwert) und GP-0098–GP-0105 (D268–D275) angelegt, Vorrat 23 sofort. Modell-Prüfung am 1./15. jetzt hier: trig_01WMFZ9hwsxRXoxQGmEwbiU1 (alte gelöscht). Wiederwert-Aufgabe trig_01SDuRmovRgJC9XzZsbrsR69 fragt am 11.12., ob Niels den Wiederwert-Preisen widersprochen hat: beantwortet dieser Strang (Fragebogen prüfen).
