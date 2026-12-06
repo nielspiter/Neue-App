@@ -7,7 +7,7 @@
 | Eingaben | Zweig `claude/project-thread-rszyxa`, nur `Apps/GainPlate/`. Kern (`Packages/PhotoCore`), Bezahlseite und `Estimate.swift` nicht ändern; braucht es den Kern, nur Vorschlag in `docs/abstimmung/an-ersten-zugang.md`. Lückenliste mit Codestellen: `koordination/projektordner/gainplate/neuaufbau/abgleich-calai-6-12.md` Abschnitt 3 und 4, Bildschirmbeschreibung: `calai-bildschirm-inventar.md` (cznay1). |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | GP-0121 (Aussehen) zuerst; Pakete, die dieselbe Datei ändern, nacheinander. |
-| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 17:37 UTC, Helfer läuft |
-| Ergebnis |  |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), geliefert; Übernahme GainPlate-Strang |
+| Ergebnis | Geliefert 2026-12-06 19:25 UTC in drei PRs (alle nur Apps/GainPlate, „App bauen (GainPlate)“ grün, nachgeprüft): https://github.com/nielspiter/Neue-App/pull/226 (Nr. 49 Training/Gewicht als Kacheln, Nr. 51 Training „Manuell“ mit Dauer+Stärke oder eigenen kcal, Nr. 52 Schieber + Minutenfeld, Nr. 53 kcal nachträglich ändern; 1801 Tests), https://github.com/nielspiter/Neue-App/pull/228 (Nr. 57 Vorschläge aus Grundlebensmitteln + Leiste Selbst anlegen/Einsprechen, Nr. 61 Weitere Nährwerte, Nr. 62 Portion als Bruch/Dezimal; 1801 Tests), https://github.com/nielspiter/Neue-App/pull/230 (Nr. 74 Menge Portion/g/oz im Eintrag-Detail; 1800 Tests). Nr. 63 war schon da. OFFEN: Nr. 51 „Beschreiben“ (Vermittler kann kein Training schätzen; Proxy/Kern nicht geändert). Nichts Neues an den KI-Dienst. Alle drei enthalten denselben D283-Fix wie PR 232 (konfliktfrei). |
 
 Angelegt von Zugang 1 (Koordinator) am 2026-12-06 17:20 UTC. Ersetzt das zurückgezogene Listen-Paket GP-0130. Pull Request nach `claude/project-thread-rszyxa`, Zusammenführen durch den GainPlate-Strang.
