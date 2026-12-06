@@ -216,6 +216,8 @@
 "check.condition" = "Condition and flaws";
 "check.ok" = "Correct";
 "check.tap" = "Tap";
+"factpick.hint" = "Opens the choices.";
+"factpick.flaws" = "Flaws: %@";
 "check.change" = "Something wrong? Change details";
 "check.platform" = "Platform";
 "check.first" = "Please confirm all details first.";
@@ -668,6 +670,7 @@
 "afterShare.body" = "Your listing is in your stack. It only counts as online once you have posted it on %@ and tap “Yes, it is online” here.";
 "afterShare.body.online" = "You confirmed that the listing is online. What comes next is shown in your stack.";
 "afterShare.noNext" = "No other item is waiting for you right now.";
+"afterShare.next.hint" = "Not available right now: no other item is waiting.";
 "afterShare.back" = "Back to the listing";
 "price.kind.title" = "Price type";
 "price.kind.fixed" = "Fixed price";

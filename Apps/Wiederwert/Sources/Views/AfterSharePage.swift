@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import PhotoCore
 
 /// Paket WW-0007 (Bauplan WW-6): eigene Seite nach der Übergabe, nur hinter `NewSurface.isOn`.
 /// Sie sagt ehrlich „Übergeben, noch nicht online“ und bietet drei Knöpfe. „Online“ setzt allein der Nutzer
@@ -29,6 +30,7 @@ struct AfterSharePage: View {
                         .foregroundColor(style.primaryText.color)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
                     Text(T(AfterShare.bodyKey(stage: stage), platformName))
                         .font(.body)
                         .foregroundColor(style.secondaryText.color)
@@ -50,6 +52,7 @@ struct AfterSharePage: View {
                     }
                     .buttonStyle(SurfaceSecondaryButtonStyle())
                     .disabled(!hasNextOpen)
+                    .accessibilityHint(hasNextOpen ? "" : T("afterShare.next.hint"))
                     .opacity(hasNextOpen ? 1 : 0.5)
                     Button(action: onKeepScanning) {
                         Label(T(AfterShare.PageAction.keepScanning.titleKey), systemImage: AfterShare.PageAction.keepScanning.systemImage)
@@ -68,10 +71,12 @@ struct AfterSharePage: View {
                     Button(T("afterShare.back"), action: onBack)
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(style.accentText.color)
+                        .frame(minHeight: PremiumMetrics.tapTarget)
                     if canUndo {
                         Button(T("result.undo"), action: onUndo)
                             .font(.subheadline.weight(.semibold))
                             .foregroundColor(style.accentText.color)
+                            .frame(minHeight: PremiumMetrics.tapTarget)
                             .accessibilityHint(T("result.undo.hint"))
                     }
                 }

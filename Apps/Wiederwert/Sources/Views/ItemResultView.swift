@@ -629,7 +629,7 @@ struct ItemResultView: View {
                         .font(theme.font(.footnote))
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
-                        .frame(minHeight: 32)
+                        .frame(minHeight: PremiumMetrics.tapTarget)
                 }
                 .buttonStyle(.bordered)
                 .tint(style.accent.color)

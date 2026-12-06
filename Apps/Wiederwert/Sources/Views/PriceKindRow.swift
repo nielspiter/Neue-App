@@ -12,6 +12,7 @@ struct PriceKindRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(T("price.kind.title")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                .accessibilityHidden(true)
             Picker(T("price.kind.title"), selection: Binding<PriceKind?>(
                 get: { selection },
                 set: { onSelect($0) }
@@ -21,6 +22,10 @@ struct PriceKindRow: View {
                 }
             }
             .pickerStyle(.segmented)
+            // WW-0018: Name und Hinweis am Schalter selbst (die sichtbare Überschrift darüber liest VoiceOver nicht doppelt).
+            .accessibilityLabel(T("price.kind.title"))
+            .accessibilityHint(T("price.kind.note"))
+            .frame(minHeight: PremiumMetrics.tapTarget)
             Text(T("price.kind.note")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 .fixedSize(horizontal: false, vertical: true)
         }

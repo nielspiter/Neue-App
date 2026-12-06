@@ -36,7 +36,7 @@ struct BuyerRepliesCard: View {
                                     .tapTarget()
                             }
                             .tint(theme.accent)
-                            .accessibilityLabel(T("plan.copy.a11y", template.title))
+                            .accessibilityLabel(copiedID == template.id ? T("plan.copied", template.title) : T("plan.copy.a11y", template.title))
                         }
                         Text(template.text).font(theme.font(.body))
                             .fixedSize(horizontal: false, vertical: true)
