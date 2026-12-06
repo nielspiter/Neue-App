@@ -82,4 +82,19 @@ enum AfterShare {
     static func bodyKey(stage: SaleStage?) -> String {
         canMarkOnline(stage: stage) ? "afterShare.body" : "afterShare.body.online"
     }
+
+    // MARK: Paket WW-0048: Seite vervollständigen (nur hinter `NewSurface.isOn`)
+
+    /// „Nächstes offenes Teil“ steht nur da, wenn es eins gibt; sonst entfällt der Knopf (kein Ausgrauen).
+    static func showsNextOpen(hasNextOpen: Bool) -> Bool { hasNextOpen }
+
+    /// Hinweis „bei der Plattform fehlt noch …“ (W-13): Schlüssel nur, wenn wirklich etwas fehlt.
+    static func gapHintKey(gaps: [PlatformGap]) -> String? {
+        gaps.isEmpty ? nil : "stackitem.atPlatform.body"
+    }
+
+    /// „Foto vom Mangel hochladen“: nur mit benanntem Mangel und einem weiteren Foto neben dem Hauptfoto.
+    static func showsFlawPhotoHint(flawsText: String, hasExtraPhoto: Bool) -> Bool {
+        !flawsText.isEmpty && hasExtraPhoto
+    }
 }

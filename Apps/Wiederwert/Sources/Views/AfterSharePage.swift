@@ -18,6 +18,16 @@ struct AfterSharePage: View {
     let onKeepScanning: () -> Void
     let onUndo: () -> Void
     let onBack: () -> Void
+    /// WW-0048: Plattform für „Foto sichern und Plattform öffnen“. `nil`: Knopf und Hinweise entfallen (wie bisher).
+    var platform: ListingPlatform? = nil
+    /// WW-0048 (W-13): Pflichtangaben, die der Plattform im Inserat noch fehlen.
+    var gaps: [PlatformGap] = []
+    /// WW-0048: Mängel als eine Zeile (`Selling.flawsText`); leer ohne Mangel.
+    var flawsText: String = ""
+    /// WW-0048: Gibt es neben dem Hauptfoto ein weiteres Foto (etwa vom Mangel)?
+    var hasExtraPhoto: Bool = false
+    /// WW-0048: Ist die Plattform nach „Foto sichern“ wirklich offen? Nur nach gelungenem Sichern.
+    @State private var photoMissing = false
 
     var body: some View {
         let style = SurfaceStyle.current
@@ -47,13 +57,19 @@ struct AfterSharePage: View {
                             Label(T(AfterShare.PageAction.isOnline.titleKey), systemImage: AfterShare.PageAction.isOnline.systemImage)
                         }
                     }
-                    Button(action: onNextOpen) {
-                        Label(T(AfterShare.PageAction.nextOpen.titleKey), systemImage: AfterShare.PageAction.nextOpen.systemImage)
+                    if let platform {
+                        Button { openPlatform(platform) } label: {
+                            Label(T("result.open.platform", platform.name), systemImage: "arrow.up.forward.app")
+                        }
+                        .buttonStyle(SurfaceSecondaryButtonStyle())
                     }
-                    .buttonStyle(SurfaceSecondaryButtonStyle())
-                    .disabled(!hasNextOpen)
-                    .accessibilityHint(hasNextOpen ? "" : T("afterShare.next.hint"))
-                    .opacity(hasNextOpen ? 1 : 0.5)
+                    // WW-0048: Ohne weiteres offenes Teil entfällt der Knopf (statt ausgegraut zu stehen).
+                    if AfterShare.showsNextOpen(hasNextOpen: hasNextOpen) {
+                        Button(action: onNextOpen) {
+                            Label(T(AfterShare.PageAction.nextOpen.titleKey), systemImage: AfterShare.PageAction.nextOpen.systemImage)
+                        }
+                        .buttonStyle(SurfaceSecondaryButtonStyle())
+                    }
                     Button(action: onKeepScanning) {
                         Label(T(AfterShare.PageAction.keepScanning.titleKey), systemImage: AfterShare.PageAction.keepScanning.systemImage)
                     }
@@ -65,6 +81,30 @@ struct AfterSharePage: View {
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                }
+
+                if let platform {
+                    VStack(spacing: style.spacing.s) {
+                        if photoMissing {
+                            Text(T("result.photo.missing", platform.name))
+                            Button(T("result.open.withoutPhoto", platform.name)) {
+                                Task { await UIApplication.shared.open(platform.sellURL) }
+                            }
+                            .textRole(.bodyStrong)
+                            .foregroundColor(style.accentText.color)
+                            .frame(minHeight: PremiumMetrics.tapTarget)
+                        }
+                        if let key = AfterShare.gapHintKey(gaps: gaps) {
+                            Text(T(key, platform.name, Selling.gapText(gaps)))
+                        }
+                        if AfterShare.showsFlawPhotoHint(flawsText: flawsText, hasExtraPhoto: hasExtraPhoto) {
+                            Text(T("handover.flawPhoto", flawsText, platform.name))
+                        }
+                    }
+                    .textRole(.note)
+                    .foregroundColor(style.secondaryText.color)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
 
                 VStack(spacing: style.spacing.s) {
@@ -85,5 +125,20 @@ struct AfterSharePage: View {
             .padding(.vertical, style.spacing.l)
         }
         .background(style.background.color.ignoresSafeArea())
+    }
+
+    /// Foto in Fotos sichern, die Plattform nur nach gelungenem Sichern öffnen (wie auf der Karte der alten Fassung).
+    private func openPlatform(_ platform: ListingPlatform) {
+        Task {
+            let saved = await Handover.saveToPhotos([image])
+            switch AfterShare.afterSave(saved: saved) {
+            case .openPlatform:
+                photoMissing = false
+                await UIApplication.shared.open(platform.sellURL)
+            case .reportMissing:
+                Haptics.warning()
+                photoMissing = true
+            }
+        }
     }
 }
