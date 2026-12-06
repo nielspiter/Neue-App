@@ -94,3 +94,4 @@ Zeit UTC | Auftrag | Modell | geliefert | Grund, falls nein
 2026-12-06 21:44 | GP-0143 | Sonnet | ja | 
 2026-12-06 21:47 | GP-0145 | Sonnet | ja | 
 2026-12-06 21:53 | GP-0144 | Sonnet | ja | 
+2026-12-06 22:17 | WW-0056 | Opus (selbst) | ja | 
