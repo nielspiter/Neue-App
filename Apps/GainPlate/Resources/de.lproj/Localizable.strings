@@ -4869,6 +4869,13 @@
 "s2.ns.detail.unsave" = "Nicht mehr merken";
 "s2.ns.search.saved.empty" = "Noch nichts gemerkt. Tippe bei einem Eintrag auf das Lesezeichen.";
 "s2.ns.search.recent.empty" = "Noch nichts eingetragen. Hier erscheint, was du zuletzt gegessen hast.";
+/* GP-0108 (D278): Gespeichert als Karten (Stufe 2) */
+"s2.ns.saved.meals" = "Gemerkte Mahlzeiten";
+"s2.ns.saved.foods" = "Eigene Lebensmittel";
+"s2.ns.saved.per100" = "Werte je 100 %@";
+"s2.ns.saved.chooseHint" = "Öffnet die Menge zum Eintragen";
+"s2.ns.saved.edit.a11y" = "%@ bearbeiten";
+"s2.ns.saved.delete.a11y" = "%@ löschen";
 "s2.ns.saved.removed" = "Aus „Gemerkt“ entfernt";
 "s2.ns.help.ownFoods.where" = "„Foto“ › Gemerkte wählen, oder „Foto“ › Suchen › Gemerkt";
 "s2.ns.help.ownFoods.extra" = "Gemerkt wird mit dem Lesezeichen im Eintrag oben rechts. Nimmst du es in der Suche wieder heraus, kannst du das einige Sekunden lang rückgängig machen. Das gilt auch, wenn du eine Mahlzeit, ein Training, eine Wiegung oder ein eigenes Lebensmittel löschst: Dann erscheint kurz „Rückgängig“.";

@@ -422,4 +422,30 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
         XCTAssertEqual(NewEntryChoice.search.quickAddStart, .search)
         XCTAssertEqual(NewEntryChoice.saved.quickAddStart, .search)
     }
+
+    // MARK: GP-0108 (D278) Gespeichert Stufe 2 – eigener Block, damit ein Abgleich mit anderen Änderungen einfach bleibt
+
+    /// „Gespeichert“ (Stufe 2: „Gemerkt“) als Karten: der Weg bleibt Eintragen → Gemerkte wählen → Suche (Reiter), alle drei
+    /// Aktionen der Stufe 1 (Eintragen, Löschen mit Rückgängig, Bearbeiten) bleiben erreichbar; Stufe 1 bleibt ohne Karten.
+    func testGp0108SavedCardsKeepEveryRoute() throws {
+        let env = try makeEnv()
+        XCTAssertEqual(Self.stageProblems(env), [])
+        XCTAssertTrue(Z2SavedCards.isOn(defaults: env.stage2))
+        XCTAssertFalse(Z2SavedCards.isOn(defaults: env.stage1))
+        XCTAssertEqual(NewEntryChoice.saved.quickAddStart, .search)
+        XCTAssertTrue(NewSearchTab.allCases.contains(.saved))
+        _ = Z2SavedCardsView.self
+        // Löschen: Rückgängig in der einen Leiste bringt den Eintrag zurück.
+        let fav = FavoriteMeal(from: Meal(date: t0, name: "Hähnchen mit Reis", kcal: 600, protein: 40, carbs: 70, fat: 15))
+        env.context.insert(fav)
+        try env.context.save()
+        let bar = UndoBar()
+        UndoBar.deleteLater([fav], text: T(Z2SavedCards.Kind.meal.removedKey), in: env.context, bar: bar)
+        XCTAssertEqual(bar.pending?.kind, .deleted)
+        bar.undo(in: env.context)
+        XCTAssertFalse(bar.hides(fav))
+        XCTAssertEqual(try env.context.fetch(FetchDescriptor<FavoriteMeal>()).count, 1)
+        // Bearbeiten bleibt für eigene Lebensmittel erreichbar (vorhandener Editor).
+        XCTAssertTrue(Z2SavedCards.Kind.food.canEdit)
+    }
 }

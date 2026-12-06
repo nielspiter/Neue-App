@@ -29,6 +29,8 @@ struct NewSearchSheet: View {
     /// D106: Suchwort, das beim Anlegen aus einem leeren Treffer als Name übernommen wird.
     @State private var createFoodName = ""
     @State private var createDish = false
+    /// GP-0108 (D278): eigenes Lebensmittel aus der Karte „Gemerkt“ im vorhandenen Editor bearbeiten (nur Stufe 2).
+    @State private var editingSavedFood: OwnFood?
 
     @State private var query = ""
     @State private var results: [FoodProduct] = []
@@ -136,6 +138,7 @@ struct NewSearchSheet: View {
             }
             .navigationDestination(isPresented: $createFood) { OwnFoodEditor(food: nil, draft: createFoodName.isEmpty ? nil : OwnFoodDraft(name: createFoodName)) }
             .navigationDestination(isPresented: $createDish) { OwnDishEditor() }
+            .navigationDestination(item: $editingSavedFood) { food in OwnFoodEditor(food: food) }
             .navigationTitle(T("ns.search.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -333,8 +336,19 @@ struct NewSearchSheet: View {
     @ViewBuilder
     private var savedContent: some View {
         let all: [FavoriteMeal] = FavoriteOrder.sorted(favorites).filter { $0 !== pendingRemoval && !UndoBar.shared.hides($0) }
+        let savedFoods: [OwnFood] = ownFoods.filter { !UndoBar.shared.hides($0) }
         if pendingRemoval != nil { undoRow }
-        if all.isEmpty {
+        if Z2SavedCards.isOn(), !all.isEmpty || !savedFoods.isEmpty {
+            // GP-0108 (D278): Stufe 2 zeigt Karten mit Werten; Löschen über die eine Leiste (UndoBar).
+            Z2SavedCardsView(meals: all, foods: savedFoods,
+                             onChooseMeal: { portion = FavoriteTap.portion(for: $0, date: BookingDraft().date) },
+                             onDeleteMeal: { removeLater($0) },
+                             onChooseFood: { amountFood = $0 },
+                             onEditFood: { editingSavedFood = $0 },
+                             onDeleteFood: { food in
+                                 withAnimation { UndoBar.deleteLater([food], text: T("ns.own.foodRemoved"), in: context) }
+                             })
+        } else if all.isEmpty {
             // D62 (Leitbild Nr. 56): leerer Zustand mit Symbol, damit klar ist, wo man speichert.
             VStack(spacing: style.spacing.s) {
                 Image(systemName: "bookmark")
