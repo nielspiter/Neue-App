@@ -1,0 +1,13 @@
+# GP-0030 GainPlate: Stufe-2-Spätervorschläge baureif beschreiben
+
+| Feld | Inhalt |
+| --- | --- |
+| Ziel | Für die Stufe-2-Vorschläge Nr. 4, 5, 6, 8, 10, 14, 15, 16, 18, 19, 24 liegt je ein baureifer Kurzplan vor, damit sie nach dem Urteil D193 sofort als Pakete gehen können. |
+| Abnahmekriterien | Datei `Apps/GainPlate/docs/stufe2-spaeter-plan.md`: je Nr. Nutzen für den Nutzer in einem Satz, betroffene Dateien, Abnahmekriterien, Risiko (Bedienbarkeit, Bezahl-Nähe, Datenschutz), Aufwand, Empfehlung jetzt/später/nie mit Grund; keine Bezahlseite vor 12.12., kein `Estimate.swift`, kein Kern. Nur Doku, Commit mit `[skip ci]`. |
+| Eingaben | `Apps/GainPlate/docs/stufe2-vorschlaege.md`, `docs/D155-stufe2-liste.md`, `docs/stufe2-funktionsgleichstand.md` (rszyxa). |
+| Klasse und Modell | M (Opus) |
+| Abhängigkeiten | keine (sofort nehmbar) |
+| Bearbeiter und Prüfer | |
+| Ergebnis | |
+
+Angelegt von Zugang 1 am 6.12.2026 06:16 UTC (Vorrat). Eigener Zweig `claude/zugang2-gp-0030`, PR nach `claude/project-thread-rszyxa` (nur neue Datei, darf trotz Halt offen bleiben). Zusammenführen macht Zugang 1.
