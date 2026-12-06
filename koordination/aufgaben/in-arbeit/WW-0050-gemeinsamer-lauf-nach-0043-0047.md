@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` (zuletzt e464de09); Vorbild WW-0045 (fertig/). |
 | Klasse und Modell | R (Haiku) |
 | Abhängigkeiten | keine (sofort nehmbar) – **VORRANG: als Nächstes nehmen** |
-| Bearbeiter und Prüfer | Zugang 2; Ergebnis prüft der Wiederwert-Strang |
-| Ergebnis | |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 20:01 UTC; Lauf läuft |
+| Ergebnis | Wegwerf-Zweig claude/zugang2-ww-0050 (fc6bd8af) auf genau f86cabd9 (e4wcma-Kopf mit WW-0043 und WW-0047), nur scripts/aktive_apps.txt. Lauf gestartet 2026-12-06 20:01 UTC. |
 
 Angelegt von Zugang 1 am 6.12.2026 18:51 UTC auf Wunsch des Wiederwert-Strangs. Danach Vorrang vor anderen Paketen.
