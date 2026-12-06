@@ -341,16 +341,24 @@ struct NewBarcodeFlowView: View {
                         .font(.title3.weight(.bold))
                         .foregroundColor(style.primaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
-                    HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
-                        Text(shown.kcal.whole)
-                            .font(.system(size: 44, weight: .bold, design: .rounded))
-                            .monospacedDigit()
-                            .foregroundColor(style.kcalAccent.color)
-                        Text(T("np11.kcalUnit"))
-                            .font(.headline)
-                            .foregroundColor(style.secondaryText.color)
+                    if stage2Card {
+                        // GP-0082 (D252): Stufe 2 zeigt denselben Kopf wie das Foto-Ergebnis.
+                        NewMealSummaryHeader(kcal: shown.kcal, protein: shown.protein, carbs: shown.carbs, fat: shown.fat,
+                                             isEstimate: false,
+                                             kcalDelta: Z2BarcodeResult.kcalDelta(grams: effective, values: shown,
+                                                                                   baseValues: amount(of: source, grams: baseGrams(of: source))))
+                    } else {
+                        HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
+                            Text(shown.kcal.whole)
+                                .font(.system(size: 44, weight: .bold, design: .rounded))
+                                .monospacedDigit()
+                                .foregroundColor(style.kcalAccent.color)
+                            Text(T("np11.kcalUnit"))
+                                .font(.headline)
+                                .foregroundColor(style.secondaryText.color)
+                        }
+                        macroTiles(shown)
                     }
-                    macroTiles(shown)
                     // GP-0057 (D227): im Schutzfall ohne die zusätzlichen Spalten „Je 100 g“ und „Deine Menge“.
                     if NewBarcodeLogic.showsCompareColumns(stage2: isStage2, gate: GateState.current(plan: planStore.plan)) {
                         compareColumns(source, shown: shown)
@@ -407,6 +415,13 @@ struct NewBarcodeFlowView: View {
     }
 
     private var isStage2: Bool { SurfaceStyle.current == SurfaceStyle.stage2 }
+
+    /// GP-0082 (D252): neue Oberfläche und Stufe 2, nur über `SurfaceStyle.isStage2`.
+    private var stage2Card: Bool { Z2BarcodeResult.isOn() }
+
+    private func baseGrams(of source: Source) -> Double {
+        Z2BarcodeResult.baseGrams(servingGrams: servingGrams(of: source))
+    }
 
     /// Stufe 2: „Je 100 g“ neben „Deine Menge“, ohne Ampel und ohne Wertung.
     private func compareColumns(_ source: Source, shown: NewBarcodeLogic.Amount) -> some View {
@@ -529,6 +544,17 @@ struct NewBarcodeFlowView: View {
                         .accessibilityAddTraits(isStage2 && selected ? .isSelected : [])
                     }
                 }
+            }
+            // GP-0082 (D252, Stufe 2): wie im Foto-Ergebnis Weniger/Passt/Mehr und eine Summenzeile.
+            if stage2Card {
+                let base: Double = baseGrams(of: source)
+                Z2NudgeRow(itemName: name(of: source), selected: Z2BarcodeResult.selection(base: base, amount: grams),
+                           enabled: base > 0) { pick in
+                    Haptics.tick()
+                    grams = Z2BarcodeResult.amount(base: base, step: pick)
+                }
+                Z2ItemSumRow(sum: Z2BarcodeResult.sum(grams: effectiveGrams, values: amount(of: source, grams: effectiveGrams ?? 0)), showsNumbers: true,
+                             unit: symbol)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
