@@ -313,7 +313,7 @@
 "edit.receipt.read.merchant" = "Händler: %@";
 "edit.merchant.note" = "Gekauft bei %@";
 "roomdetail.series" = "Serienaufnahme: jedes Foto ein Gegenstand";
-"series.nocamera" = "Auf diesem Gerät gibt es keine Kamera. Nutze „Nur Fotos ablegen“.";
+"series.nocamera" = "Auf diesem Gerät gibt es keine Kamera. Nutze „Nur Fotos ablegen, später ordnen“.";
 "series.count" = "%1$@ in %2$@";
 "series.hint" = "Ein Foto je Gegenstand. Name, Wert und Beleg trägst du später ein.";
 "series.shoot" = "Foto aufnehmen";
