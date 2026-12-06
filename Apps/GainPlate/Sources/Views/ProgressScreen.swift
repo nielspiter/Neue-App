@@ -137,6 +137,8 @@ struct WeightEntrySheet: View {
     /// Nach dem Speichern (F-A 4): Datum der gespeicherten Wiegung; dann immer „Im Wochen-Abgleich ansehen“.
     @State private var savedDate: Date?
     @State private var showBasis = false
+    /// GP-0128 (D290): Stufe 2: Speichern hat nicht geklappt; die Eingaben bleiben, die Karte bietet „Nochmal“.
+    @State private var saveFailed = false
 
     init(initial: Double, entry: WeightEntry? = nil) {
         self.entry = entry
@@ -263,21 +265,8 @@ struct WeightEntrySheet: View {
                 if HealthReader.isAvailable { healthButton }
                 Text(T("weight.hint")).font(GPText.caption.font).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 Spacer()
-                Button(T("common.save")) {
-                    let stored: Date = date
-                    if Z2WeightEntry.isOn() {
-                        // GP-0083 (D253): Stufe 2: Rückgängig über die eine Leiste.
-                        let value = Z2WeightEntry.storedKg(kg: kg)
-                        if let entry { Z2WeightEntry.saveChange(entry, date: stored, kg: value, in: context) }
-                        else { Z2WeightEntry.saveNew(date: stored, kg: value, in: context) }
-                    } else {
-                        let value = (kg * 10).rounded() / 10
-                        EntryService(context: context).saveWeight(existing: entry, date: stored, kg: value)
-                    }
-                    Haptics.success()
-                    Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
-                    withAnimation(.snappy) { savedDate = stored }
-                }
+                if saveFailed { Z2SaveFailedCard { saveWeight() } }
+                Button(T("common.save")) { saveWeight() }
                 .surfacePrimaryButton()
                 if let entry {
                     Button(T("common.delete"), role: .destructive) {
@@ -290,6 +279,23 @@ struct WeightEntrySheet: View {
                 }
             }
             .padding(24)
+    }
+
+    private func saveWeight() {
+        let stored: Date = date
+        if Z2WeightEntry.isOn() {
+            // GP-0083 (D253): Stufe 2: Rückgängig über die eine Leiste. GP-0128 (D290): Fehler zeigt eine ehrliche Karte.
+            let value = Z2WeightEntry.storedKg(kg: kg)
+            let state = Z2WeightEntry.commit(existing: entry, date: stored, kg: value, in: context)
+            Z2Motion.change { saveFailed = state == .failed }
+            guard state == .saved else { return }
+        } else {
+            let value = (kg * 10).rounded() / 10
+            EntryService(context: context).saveWeight(existing: entry, date: stored, kg: value)
+        }
+        Haptics.success()
+        Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
+        withAnimation(.snappy) { savedDate = stored }
     }
 
     /// Letztes Gewicht aus Apple Health übernehmen (nur lesen, nur auf Tippen). Der Wert landet wie ein

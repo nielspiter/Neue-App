@@ -4928,6 +4928,9 @@
 "ns.undo.valuesReset" = "Werte zurückgesetzt";
 "z2.save.done" = "Gemerkt";
 "z2.save.removed" = "Nicht mehr gemerkt";
+"z2.save.failed.title" = "Konnte nicht gespeichert werden";
+"z2.save.failed.body" = "Es wurde nichts gespeichert. Deine Eingaben sind noch da. Versuch es noch einmal.";
+"z2.save.failed.retry" = "Nochmal";
 "z2.save.hint" = "Merkt diese Mahlzeit in „Gemerkt“. Rückgängig steht kurz unten.";
 "ns.detail.resetOrigin" = "Auf Ursprungswerte zurücksetzen";
 "ns.undo.a11y" = "%@. Rückgängig ist möglich, bis du die Leiste schließt.";

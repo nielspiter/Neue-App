@@ -83,6 +83,50 @@ enum Z2WeightEntry {
         return entry
     }
 
+    /// GP-0128 (D290): Speichern mit ehrlichem Fehlerweg. Wirft `context.save()`, wird die Ablage zurückgesetzt und es kommt
+    /// `.failed` zurück (die Ansicht zeigt dann „Konnte nicht gespeichert werden“ mit „Nochmal“; Zahl und Datum bleiben im
+    /// Blatt stehen). „Nochmal“ ruft dieselbe Funktion erneut auf. Bei Erfolg wie `saveNew` / `saveChange` (mit „Rückgängig“).
+    /// `save` ist nur für Tests austauschbar.
+    static func commit(existing: WeightEntry?, date: Date, kg: Double, in context: ModelContext,
+                       defaults: UserDefaults = .standard, fallback: Bool = SurfaceStyle.stage2Default,
+                       bar: UndoBar = .shared, now: Date = Date(),
+                       save: (ModelContext) throws -> Void = { try $0.save() }) -> Z2SaveState {
+        let oldKg: Double? = existing?.kg
+        let oldDate: Date? = existing?.date
+        var created: WeightEntry?
+        let state = Z2SaveGuard.attempt({
+            if let existing {
+                existing.kg = kg
+                existing.date = date
+            } else {
+                let entry = WeightEntry(date: date, kg: kg)
+                context.insert(entry)
+                created = entry
+            }
+            try save(context)
+        }, cleanUp: {
+            context.rollback()
+            if let existing, let oldKg, let oldDate {
+                existing.kg = oldKg
+                existing.date = oldDate
+            }
+            created = nil
+        })
+        guard state == .saved, isOn(defaults: defaults, fallback: fallback) else { return state }
+        if let existing, let oldKg, let oldDate {
+            bar.show(.changed, text: T("z2.weight.changed"), mergeKey: AnyHashable(existing.persistentModelID), now: now, undo: { ctx in
+                existing.kg = oldKg
+                existing.date = oldDate
+                try? ctx.save()
+            })
+        } else if let created {
+            bar.show(.added, text: T("z2.weight.saved"), now: now, undo: { ctx in
+                EntryService(context: ctx).removeAndSave(created)
+            })
+        }
+        return state
+    }
+
     /// Berichtigen einer vorhandenen Wiegung: in Stufe 2 mit „Rückgängig“ (Wert und Datum wie vorher).
     static func saveChange(_ entry: WeightEntry, date: Date, kg: Double, in context: ModelContext,
                            defaults: UserDefaults = .standard, fallback: Bool = SurfaceStyle.stage2Default,
