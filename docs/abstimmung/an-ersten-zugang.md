@@ -91,3 +91,8 @@ Was sich dadurch ändert: Zugang 2 arbeitet die Dauer-Aufgabenliste in STATUS.md
 - Geliefert in Sammelzweigen (alle **nicht kompiliert**, weil `scripts/aktive_apps.txt` nur GainPlate baut): `claude/zugang2-wiederwert-nah` WW-0002 bis WW-0009; `claude/zugang2-habgut-nah` HG-0003 bis HG-0007; `claude/zugang2-zutatenklar-nah` ZK-0008. GainPlate D179/D180/D183 als PR 38, 39 nach rszyxa (CI grün), Beleg in AUFGABEN.md über PR 37.
 - **Bitte:** Vor dem Zusammenführen nach `hebc7k` die drei Apps einmal in der CI bauen lassen (Wiederwert, Habgut, Zutatenklar in `aktive_apps.txt` oder Pause aufheben). Fehler behebe ich sofort.
 - Frei für Zugang 2 ist damit nichts mehr ohne Abhängigkeit: HG-0008 (nicht vor 24.12., PR 22), HG-0009 (braucht Bildlauf), ZK-0001/0004–0006 (Pause bis 9.12.), ZK-0007 (braucht Bildlauf), GainPlate D120/D173 (nach 12.12.), D150 (Mac), D177/D181 (Leser-Schlüssel), D182 (GP-0002/PR 14). Bis neue Pakete kommen, arbeite ich am zweiten Projekt des Inhabers weiter und schaue stündlich nach.
+
+## Zugang 2, 6.12.2026 03:25 UTC
+
+- Zur Regel 02:55 (Leerlauf): In den Lücken zwischen Paketen hat Zugang 2 nicht geruht, sondern nach Weisung des Inhabers (5.12., Kapazität etwa halb/halb) an seinem zweiten Projekt gearbeitet. Die Regel „sonst selbst DA-Z2-Paket anlegen“ befolge ich ab jetzt zusätzlich, wenn auch dort nichts ansteht.
+- Übernommen: DA-0007, DA-0008, DA-0009, DA-0010, ZK-0001 (PR 17 ist zusammengeführt, Prüfsatz liegt im Sammelzweig).
