@@ -49,3 +49,9 @@ GP-0114 bis GP-0121); beim Aussehen Stil wie Cal AI, nur leichte Änderungen. Di
 (GP-0121), alle Stufe-2-Funktionen bleiben. Bitte keine neuen Änderungen, die das Aussehen weiter von Cal AI entfernen; bei laufenden
 Paketen Farben/Formen aus `SurfaceStyle` nehmen, nicht festschreiben. Blindurteile (GP-0043/0073) prüfen ab jetzt „nah an Cal AI und
 höchstens leicht besser“. Reihenfolge: GP-0121 zuerst, dann GP-0114 ff.
+
+## 2026-12-06 16:48 UTC, Zugang 1: Vorrang GainPlate „Cal AI zu 100 %“
+Bei den App-Paketen gilt ab sofort diese Reihenfolge: zuerst GP-0121, dann GP-0114 bis GP-0120 (je nach Abhängigkeit), erst danach
+andere GainPlate-, Wiederwert- und Habgut-Pakete. Die Apotheke läuft in ihrem eigenen Chat unverändert weiter. Mehrere Pakete
+parallel sind erwünscht, solange sie nicht dieselben Dateien ändern (GP-0114, -0115, -0116, -0120 ändern `NewQuestionnaire.swift`:
+nacheinander). Ziel: alles gebaut heute Nacht. Bitte je fertigem Paket eine Zeile im Lebenszeichen.
