@@ -320,6 +320,13 @@ struct ItemResultView: View {
             }
             // Nur für die Bildfolgen echter Aufgaben (`-taskShot a-shared | b-shared`): Stand direkt nach dem Teilen,
             // das Teilen-Menü des iPhones ist schon wieder zu.
+            // Nur für Belegbilder der nahen Fassung (`-shotPreview YES`): Blatt „So sieht dein Inserat aus“ öffnet von selbst.
+            // Wartet kurz, bis das Teil abgelegt ist (`savedItem`); ohne `-newSurface YES` öffnet `handOverOrPreview` nichts, sondern teilt.
+            if defaults.bool(forKey: "shotPreview"), newSurface {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                    if !handedOver, preview == nil { handOverOrPreview() }
+                }
+            }
             if TaskShots.showsShared, !handedOver {
                 handOver()
                 shareItems = nil

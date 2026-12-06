@@ -111,3 +111,13 @@ light
 17c-ergebnis-inserat-englisch -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listing -shotOwnPrice 30 -AppleLanguages (en) -AppleLocale en_US
 17d-stapel-bei-plattform-englisch -shotStage 2 -seedDemo YES -startTab home -shotStackAtPlatform YES -AppleLanguages (en) -AppleLocale en_US
 17e-einnahmen-englisch -shotStage 2 -seedDemo YES -startTab earnings -AppleLanguages (en) -AppleLocale en_US
+
+# Paket neue Oberfläche Wiederwert (privat: verschlüsselt, nie nach docs/screenshots; Zeilen mit „privat-“ landen nur im privaten Lauf)
+# Langes Drücken auf eine Stapelzeile (Kontextmenü) und das Diktat-Feld der Kamera (Kern) lassen sich per Schalter nicht zeigen: weggelassen.
+privat-w01-ergebnis-formular -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
+privat-w02-ergebnis-angaben-zeilen -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo facts
+privat-w03-ergebnis-preis-preisart -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo price -shotOwnPrice 30
+privat-w04-vorschau-inserat -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOwnPrice 30 -shotSize M -shotPreview YES
+privat-w05-erfolgsmoment-uebergabe -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotSize M -shotOwnPrice 30 -taskShot a-shared
+privat-w06-stapel-meine-inserate -shotStage 2 -seedDemo YES -newSurface YES -startTab home
+privat-w07-stapel-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
