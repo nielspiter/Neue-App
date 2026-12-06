@@ -40,7 +40,7 @@ struct StackRowContent: Equatable {
     static func canMarkSold(_ item: ClosetItem) -> Bool { item.stage == .listed }
 
     /// Preiszeile. Eine nur geschätzte Zahl steht hier nie (Nr. 38): dann heißt es „Preis offen“.
-    private static func priceText(of item: ClosetItem, showPrice: Bool, currency: String) -> (text: String?, open: Bool) {
+    static func priceText(of item: ClosetItem, showPrice: Bool, currency: String) -> (text: String?, open: Bool) {
         guard showPrice else { return (nil, false) }
         if item.stage.isSold {
             return item.soldPrice > 0 ? (Money.format(item.soldPrice, currency: currency), false) : (nil, false)

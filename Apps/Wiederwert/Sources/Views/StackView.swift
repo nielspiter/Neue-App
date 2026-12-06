@@ -21,9 +21,12 @@ struct StackView: View {
 
     /// Saison-Hinweis angetippt: nur die passenden Teile zeigen.
     @State private var seasonOnly = false
-    private var seasonHint: SeasonHint? { Selling.seasonHint(items) }
+    /// WW-0032 (nahe Fassung): Je Teil einmal gerechnet und gemerkt, damit der Stapel mit vielen Teilen flott bleibt.
+    @State private var cache = StackDerivedCache()
+    private var seasonHint: SeasonHint? { newSurface ? cache.season() : Selling.seasonHint(items) }
 
     private var filtered: [ClosetItem] {
+        if newSurface { return cache.current.filtered(query: search, onlyIDs: seasonOnlyIDs).map(\.item) }
         var base = items
         if seasonOnly, let hint = seasonHint {
             let ids = Set(hint.items.map(\.id))
@@ -37,12 +40,19 @@ struct StackView: View {
         }
     }
     /// Abschnitte der Liste; „Inserat fertig“ ist geteilt: erst die Teile, die noch auf eine Angabe bei der Plattform warten (W-13).
-    private var sections: [StackSection] { Selling.stackSections(filtered, showPrice: showPrice) }
+    private var sections: [StackSection] {
+        newSurface ? cache.current.sections(query: search, onlyIDs: seasonOnlyIDs) : Selling.stackSections(filtered, showPrice: showPrice)
+    }
+    /// Nur mit angetipptem Saison-Hinweis: Kennungen der passenden Teile.
+    private var seasonOnlyIDs: Set<UUID>? {
+        guard seasonOnly, let hint = seasonHint else { return nil }
+        return Set(hint.items.map(\.id))
+    }
     /// Teile, die in Wiederwert fertig sind, deren Übergabe aber noch nicht vollständig ist.
-    private var atPlatform: Int { items.filter { Selling.awaitsPlatform($0, showPrice: showPrice) }.count }
-    private var stale: [ClosetItem] { items.filter { Selling.staleSuggestion(of: $0) != nil } }
+    private var atPlatform: Int { newSurface ? cache.current.atPlatform : items.filter { Selling.awaitsPlatform($0, showPrice: showPrice) }.count }
+    private var stale: [ClosetItem] { newSurface ? cache.current.stale() : items.filter { Selling.staleSuggestion(of: $0) != nil } }
     /// Teile, bei denen jetzt etwas zu tun ist, in der Reihenfolge der Liste.
-    private var needing: [ClosetItem] { Selling.needingYou(items, showPrice: showPrice) }
+    private var needing: [ClosetItem] { newSurface ? cache.current.needing : Selling.needingYou(items, showPrice: showPrice) }
     /// Geöffnetes Teil: über die Kopfzeile „… brauchen dich“ oder für Belegbilder.
     @State private var opened: ClosetItem?
     /// Nur für die Bildfolgen echter Aufgaben (`-taskShot c-plan | c-sheet | c-sold`): Fahrplan dieses Teils direkt öffnen.
@@ -54,11 +64,14 @@ struct StackView: View {
 
     /// „Inserat fertig“ zählt nur vollständige Übergaben; was noch auf die Plattform wartet, steht in einer eigenen Zeile darunter.
     private func count(_ status: StackStatus) -> Int {
+        if newSurface { return cache.current.count(status) }
         let all = items.filter { Selling.stackStatus(of: $0, showPrice: showPrice) == status }.count
         return status == .ready ? all - atPlatform : all
     }
 
     var body: some View {
+        // WW-0032: einmal je Neuzeichnen die gemerkten Werte auffrischen; nur geänderte Teile werden neu gerechnet.
+        let _ = newSurface ? cache.refresh(items, showPrice: showPrice) : nil
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
@@ -94,17 +107,11 @@ struct StackView: View {
                             }
                         }
                     }
-                    ForEach(sections) { section in
-                        VStack(alignment: .leading, spacing: 8) {
-                            Label("\(section.title) · \(section.items.count)", systemImage: section.status.systemImage)
-                                .font(theme.font(.body, weight: .semibold))
-                                // Farbe nur mit Bedeutung: Orange heißt „offen“, alles andere steht in ruhigem Schwarz.
-                                .foregroundStyle(section.status == .toCheck || section.atPlatform ? Color.openText : Color.primary)
-                                .fixedSize(horizontal: false, vertical: true)
-                            ForEach(section.items) { item in
-                                stackRow(item)
-                            }
-                        }
+                    if newSurface {
+                        // WW-0032: Nur die gezeigten Zeilen aufbauen, nicht alle 500 auf einmal.
+                        LazyVStack(alignment: .leading, spacing: 16) { sectionList }
+                    } else {
+                        sectionList
                     }
                 }
                 .padding(.horizontal, 16)
@@ -150,7 +157,7 @@ struct StackView: View {
                 if !items.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
                         Menu {
-                            ShareLink(item: Selling.csv(items), preview: SharePreview(T("csv.share"))) {
+                            ShareLink(item: newSurface ? cache.csv() : Selling.csv(items), preview: SharePreview(T("csv.share"))) {
                                 Label(T("csv.export"), systemImage: "square.and.arrow.up")
                             }
                         } label: {
@@ -165,13 +172,30 @@ struct StackView: View {
         }
     }
 
+    /// Die Abschnitte der Liste mit ihren Zeilen.
+    @ViewBuilder
+    private var sectionList: some View {
+        ForEach(sections) { section in
+            VStack(alignment: .leading, spacing: 8) {
+                Label("\(section.title) · \(section.items.count)", systemImage: section.status.systemImage)
+                    .font(theme.font(.body, weight: .semibold))
+                    // Farbe nur mit Bedeutung: Orange heißt „offen“, alles andere steht in ruhigem Schwarz.
+                    .foregroundStyle(section.status == .toCheck || section.atPlatform ? Color.openText : Color.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+                ForEach(section.items) { item in
+                    stackRow(item)
+                }
+            }
+        }
+    }
+
     /// Eine Zeile des Stapels. Schalter aus: die bisherige Zeile, unverändert.
     /// WW-0008, Schalter an: Zeile wie „meine Inserate“; langes Drücken mit Bearbeiten, Als verkauft, Löschen.
     @ViewBuilder
     private func stackRow(_ item: ClosetItem) -> some View {
         if newSurface {
             NavigationLink { StackItemView(item: item).id(item.id) } label: {
-                SurfaceStackRow(content: StackRowContent(item: item, showPrice: showPrice))
+                SurfaceStackRow(content: cache.content(for: item, showPrice: showPrice))
             }
             .buttonStyle(.plain)
             .contextMenu { surfaceMenu(item) }
@@ -243,9 +267,10 @@ struct StackView: View {
 
     /// „Bestätigte Inseratspreise“: nur Preise, die der Verkäufer gesetzt hat. Kein Marktwert, keine erwarteten Einnahmen.
     private var confirmedTotal: String? {
-        let total = Selling.confirmedListingSum(items)
+        let total = newSurface ? cache.current.confirmedSum : Selling.confirmedListingSum(items)
         guard total > 0 else { return nil }
-        let currency = items.first(where: { !$0.stage.isSold })?.analysis?.price.normalized.currency ?? "EUR"
+        let currency = newSurface ? cache.current.confirmedCurrency
+            : items.first(where: { !$0.stage.isSold })?.analysis?.price.normalized.currency ?? "EUR"
         return Money.format(total, currency: currency)
     }
 
@@ -328,7 +353,7 @@ struct StackView: View {
                 }
                 .accessibilityElement(children: .combine)
                 // Nur Teile, deren Preis wirklich noch offen ist; „bewusst ohne Preis“ ist nicht offen.
-                let openPrices = items.filter { !$0.stage.isSold && Selling.priceUnconfirmed($0) }.count
+                let openPrices = newSurface ? cache.current.openPriceCount : items.filter { !$0.stage.isSold && Selling.priceUnconfirmed($0) }.count
                 if openPrices > 0 {
                     Text(T("stack.total.open", openPrices)).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 }

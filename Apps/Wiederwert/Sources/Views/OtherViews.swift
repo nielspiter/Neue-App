@@ -19,10 +19,13 @@ struct EarningsView: View {
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     let onScan: () -> Void
 
-    private var summary: Selling.Summary { Selling.summary(of: items) }
+    /// WW-0032 (nahe Fassung): Kennzahlen einmal gerechnet und gemerkt, bis sich ein Teil ändert.
+    @State private var digestCache = EarningsDigestCache()
+    private var summary: Selling.Summary { NewSurface.isOn ? digestCache.current.summary : Selling.summary(of: items) }
     private var goal: Double { goalStored > 0 ? goalStored : 100 }
 
     var body: some View {
+        let _ = NewSurface.isOn ? digestCache.refresh(items) : nil
         NavigationStack {
             ScrollViewReader { reader in
             ScrollView {
@@ -54,7 +57,7 @@ struct EarningsView: View {
                             }
                         }
                     }
-                    let week = Selling.week(items)
+                    let week = NewSurface.isOn ? digestCache.current.week : Selling.week(items)
                     Card(padding: 16) {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(T("week.title")).font(theme.font(.body, weight: .semibold))
@@ -67,7 +70,8 @@ struct EarningsView: View {
                         }
                     }
                     // Statt Abzeichen: letzte Verkäufe mit Schätzung und erzieltem Preis (hilft beim nächsten Preis).
-                    let recent = items.filter { $0.soldPrice > 0 }.sorted { ($0.soldAt ?? .distantPast) > ($1.soldAt ?? .distantPast) }.prefix(5)
+                    let recent = NewSurface.isOn ? ArraySlice(digestCache.current.recent)
+                        : items.filter { $0.soldPrice > 0 }.sorted { ($0.soldAt ?? .distantPast) > ($1.soldAt ?? .distantPast) }.prefix(5)
                     if !recent.isEmpty {
                         SectionHeader(T("recent.title"))
                         Card(padding: 12) {
@@ -104,15 +108,15 @@ struct EarningsView: View {
                         QuietNoticeCard(notice: .noEarnings(), onAction: { _ in onScan() })
                     }
                     // Ehrlicher Abgleich: grobe Orientierung gegen die eigenen, eingetragenen Erlöse (nur mit Preis-Orientierung an).
-                    if showPrice, let accuracy = Selling.orientationAccuracy(items) {
+                    if showPrice, let accuracy = NewSurface.isOn ? digestCache.current.accuracy : Selling.orientationAccuracy(items) {
                         AccuracyCard(accuracy: accuracy).id("accuracy")
                     }
                     // Erlös über die Zeit, erst ab zwei echten Verkäufen.
-                    let curve = Selling.cumulativeEarnings(items)
+                    let curve = NewSurface.isOn ? digestCache.current.curve : Selling.cumulativeEarnings(items)
                     if curve.count >= 2 {
                         EarningsCurveCard(points: curve)
                     }
-                    let months = Selling.monthly(items)
+                    let months = NewSurface.isOn ? digestCache.current.months : Selling.monthly(items)
                     // Eine einzelne Säule sagt nichts: erst ab zwei Monaten mit Verkäufen zeigen (Design-Prüfung Punkt 18).
                     if months.filter({ $0.sold > 0 }).count >= 2 {
                         let top = max(months.map(\.earned).max() ?? 1, 1)
@@ -149,7 +153,7 @@ struct EarningsView: View {
                     HStack(spacing: 8) {
                         StatTile(value: "\(summary.soldCount)", label: T("earn.sold"), systemImage: "checkmark.circle.fill")
                         StatTile(value: Money.format(summary.averageSale), label: T("earn.average"), systemImage: "divide.circle.fill")
-                        StatTile(value: Selling.sumText(items.filter { !$0.stage.isSold }.compactMap { Selling.stackPrice(of: $0) }) ?? Money.format(0), label: T("earn.open"), systemImage: "hanger")
+                        StatTile(value: (NewSurface.isOn ? digestCache.current.openSumText : Selling.sumText(items.filter { !$0.stage.isSold }.compactMap { Selling.stackPrice(of: $0) })) ?? Money.format(0), label: T("earn.open"), systemImage: "hanger")
                     }
                     }
                     if summary.openCount == 0 {
