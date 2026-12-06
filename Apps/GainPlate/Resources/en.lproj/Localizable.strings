@@ -4670,6 +4670,8 @@
 "ns.help.undoBar.extra" = "You keep an entry with the bookmark at the top right. When you remove it in search, delete a meal, a workout, a weigh-in or one of your own foods, or change the amount of a meal, a bar with “Undo” appears at the bottom for 8 seconds. With VoiceOver it stays until you close it.";
 "ns.undo.amountChanged" = "Amount changed";
 "ns.undo.valuesChanged" = "Values changed";
+"ns.undo.valuesReset" = "Values reset";
+"ns.detail.resetOrigin" = "Reset to original values";
 "ns.undo.a11y" = "%@. You can undo until you close the bar.";
 "ns.week.empty" = "Nothing logged this week yet. Once you log something, the bars appear here.";
 "ns.units.preview" = "Example: %@";

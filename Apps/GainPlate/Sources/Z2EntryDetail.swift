@@ -18,6 +18,7 @@ enum Z2EntryDetail {
     static func valuesChanged(_ meal: Meal, before: MealSnapshot, defaults: UserDefaults = .standard,
                               bar: UndoBar = .shared, now: Date = Date(), fallback: Bool = SurfaceStyle.stage2Default) {
         guard isOn(defaults: defaults, fallback: fallback) else { return }
+        rememberOrigin(meal, before: before)
         bar.show(.changed, text: T("ns.undo.valuesChanged"), mergeKey: AnyHashable(meal.id), now: now, undo: { context in
             before.restoreValues(into: meal)
             try? context.save()

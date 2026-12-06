@@ -1170,6 +1170,15 @@ struct MealDetailView: View {
         numberRow(T("macro.protein"), value: proteinBinding, unit: "g", approx: meal.proteinIsEstimate)
         numberRow(T("macro.carbs"), value: carbsBinding, unit: "g", approx: meal.isEstimate)
         numberRow(T("macro.fat"), value: fatBinding, unit: "g", approx: meal.isEstimate)
+        // D245: nur Stufe 2 und nur, wenn der Eintrag von den Ursprungswerten abweicht.
+        if Z2EntryDetail.isOn() && Z2EntryDetail.canReset(meal) {
+            Button {
+                Z2EntryDetail.resetToOrigin(meal)
+            } label: {
+                Label(T("ns.detail.resetOrigin"), systemImage: "arrow.uturn.backward")
+                    .frame(minHeight: 44, alignment: .leading)
+            }
+        }
     }
 
     private var kcalBinding: Binding<Double> {

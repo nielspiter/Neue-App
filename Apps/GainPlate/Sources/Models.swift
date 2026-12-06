@@ -51,6 +51,9 @@ final class Meal {
     var slotID: String = ""
     /// Teller-Buchung (V1): alle Teile einer Buchung haben dieselbe Kennung; ein „Rückgängig“ nimmt sie zusammen zurück.
     var plateID: String = ""
+    /// D245 (D55): Werte vor der ersten Änderung im Mahlzeit-Detail (Stufe 2), als JSON (`MealOriginValues`), nur lokal
+    /// am Eintrag. Nil = nie geändert. Optional mit Standardwert, damit vorhandene Daten weiter laden (leichte Migration).
+    var originValuesData: Data? = nil
 
     init(date: Date = .now, name: String, kcal: Double, protein: Double, carbs: Double = 0, fat: Double = 0, confidence: String = "manual", photo: Data? = nil, items: [MealItem] = [],
          origin: Origin? = nil, kcalLow: Double = 0, kcalHigh: Double = 0, proteinLow: Double = 0, proteinHigh: Double = 0) {
