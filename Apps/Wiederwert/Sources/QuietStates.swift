@@ -16,6 +16,8 @@ struct QuietNotice: Equatable {
         case stack
         /// Das Teil öffnen, um das es im Hinweis geht (Ladenhüter).
         case openItem
+        /// WW-0059: iPhone-Einstellungen der App öffnen (Fotozugriff).
+        case openSettings
     }
 
     let title: String

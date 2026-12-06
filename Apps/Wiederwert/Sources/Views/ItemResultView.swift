@@ -59,6 +59,10 @@ struct ItemResultView: View {
     @State private var sharedOwner: String?
     /// Das Foto ließ sich nicht in Fotos sichern: Die Plattform wurde nicht geöffnet, die Karte sagt das.
     @State private var photoMissing = false
+    /// WW-0059 (nur mit `NewSurface.isOn`): ruhiger Hinweis nach abgebrochenem Teilen, fehlender Plattform-App oder verweigertem Fotozugriff.
+    @State private var shareNotice: QuietNotice?
+    /// WW-0059: Stand von `handedOver` vor dem Teilen; nach Abbruch gilt er wieder.
+    @State private var handedOverBefore = false
     /// Rechnung, Porto-Quelle und die anderen Plattformen aufgeklappt; für Belegbilder mit `-shotCalcOpen YES` von Anfang an.
     @State private var showCalculation = UserDefaults.standard.bool(forKey: "shotCalcOpen")
     /// Nach der Übergabe die App verlassen (z. B. zu Vinted): bei der Rückkehr fragen, ob das Inserat online ist.
@@ -208,6 +212,8 @@ struct ItemResultView: View {
 
     private func shareCard() {
         if let card = ShareCard.render(image: listingImage, analysis: current, showPrice: showPrice, theme: theme, confirmed: confirmed) {
+            // WW-0059: Auch das Teilen der Karte meldet Abbruch ehrlich; es ändert nichts am Stand „übergeben“.
+            handedOverBefore = handedOver
             shareItems = [card]
         }
     }
@@ -241,7 +247,7 @@ struct ItemResultView: View {
         // dem Wechsel auf diese Seite verloren (`handOver()` setzt Teilen-Inhalt und Seitenwechsel im selben Schritt).
         .sheet(isPresented: Binding(get: { shareItems != nil }, set: { if !$0 { shareItems = nil } })) {
             if let shareItems {
-                ShareSheet(items: shareItems) { _ in }
+                ShareSheet(items: shareItems) { completed in shareClosed(completed: completed) }
                     .presentationDetents([.medium, .large])
             }
         }
@@ -496,7 +502,7 @@ struct ItemResultView: View {
         // Mit eigener Seite nach der Übergabe (nur neue Oberfläche) zeigt diese das Teilen-Menü; alte Oberfläche wie bisher.
         .sheet(isPresented: Binding(get: { shareItems != nil && !showsAfterSharePage }, set: { if !$0 { shareItems = nil } })) {
             if let shareItems {
-                ShareSheet(items: shareItems) { _ in }
+                ShareSheet(items: shareItems) { completed in shareClosed(completed: completed) }
                     .presentationDetents([.medium, .large])
             }
         }
@@ -511,6 +517,7 @@ struct ItemResultView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         if handedOver { openPlatformCard }
+        if NewSurface.isOn, let shareNotice { shareNoticeCard(shareNotice) }
         // WW-0026 (Leitfaden Frage 5), nur neue Oberfläche: Der Knopf legt das Teil schon vor der Vorschau ab. Wer von
         // dort zurückgeht, sieht hier, dass es im Stapel liegt, und kann es mit „Rückgängig“ wieder herausnehmen.
         if newSurface, let savedItem, ResultForm.showsSavedNote(saved: true, handedOver: handedOver, autoSaved: autoSaved) {
@@ -518,6 +525,13 @@ struct ItemResultView: View {
         }
         if undone { undoneNote }
         if autoSaved, !handedOver { autoSavedNote }
+    }
+
+    /// WW-0059: ruhiger Hinweis; „Einstellungen öffnen“ führt in die iPhone-Einstellungen, sonst schließt der Knopf ihn.
+    private func shareNoticeCard(_ notice: QuietNotice) -> some View {
+        QuietNoticeCard(notice: notice, surfaced: true) { action in
+            if action == .openSettings { ShareFailure.openSettings() } else { shareNotice = nil }
+        }
     }
 
     /// Alles unter Angaben, Preis und Versand, in beiden Fassungen gleich.
@@ -832,9 +846,13 @@ struct ItemResultView: View {
                         switch AfterShare.afterSave(saved: saved) {
                         case .openPlatform:
                             photoMissing = false
-                            await UIApplication.shared.open(platform.sellURL)
+                            await openSellPage()
                         case .reportMissing:
                             Haptics.warning()
+                            // WW-0059: Verweigerter Fotozugriff bekommt den Hinweis mit dem Weg in die Einstellungen.
+                            if let denied = ShareFailure.afterSaveFailed() {
+                                shareNotice = denied.notice(platformName: platform.name)
+                            }
                             photoMissing = true
                         }
                     }
@@ -844,7 +862,7 @@ struct ItemResultView: View {
                         .font(theme.font(.footnote)).foregroundStyle(Color.openText)
                         .fixedSize(horizontal: false, vertical: true)
                     TextButton(T("result.open.withoutPhoto", platform.name), systemImage: "arrow.up.forward.app") {
-                        Task { await UIApplication.shared.open(platform.sellURL) }
+                        Task { await openSellPage() }
                     }
                 } else {
                     Text(T(AfterShare.hintKey(textCopied: textCopied), platform.name)).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
@@ -962,6 +980,8 @@ struct ItemResultView: View {
         Haptics.success()
         // Stand vor dem ersten Ablegen merken: „Rückgängig“ stellt ihn wieder her.
         if !handedOver { beforeHandover = HandoverSnapshot(decision: decision, confirmed: confirmed) }
+        handedOverBefore = handedOver
+        shareNotice = nil
         undone = false
         // Ohne gewählten Preis sagt der Knopf „Inserat ohne Preis teilen“: Das ist dann die bewusste Wahl (Herkunft „none“),
         // das Teil hängt nicht in „zu prüfen“. Ein zweites Fenster gibt es nicht.
@@ -994,6 +1014,26 @@ struct ItemResultView: View {
         photoMissing = false
         afterShareBack = false
         handedOver = true
+    }
+
+    /// WW-0059: Das Teilen-Menü ist zu. Nur mit neuer Oberfläche: Abbruch heißt „nichts übergeben“, mit ruhigem Hinweis.
+    /// Der Stand des Teils (`stage`) ändert das Teilen nie; ihn setzt allein „Ja, ist online“.
+    private func shareClosed(completed: Bool) {
+        let outcome = ShareFailure.afterShare(completed: completed, wasHandedOver: handedOverBefore)
+        guard let failure = outcome.failure else { return }
+        handedOver = outcome.handedOver
+        shareItems = nil
+        shareNotice = failure.notice(platformName: platform.name)
+    }
+
+    /// WW-0059: Plattform öffnen; fehlt die App, öffnet die Webseite und ein Hinweis sagt das (nur neue Oberfläche).
+    private func openSellPage() async {
+        if NewSurface.isOn {
+            let opened = await PlatformOpening.openOnDevice(platform)
+            shareNotice = opened.failure()?.notice(platformName: platform.name)
+        } else {
+            await UIApplication.shared.open(platform.sellURL)
+        }
     }
 
     /// Leitfaden Frage 5: „Rückgängig“ nimmt genau dieses Teil wieder aus dem Stapel und stellt die Ansicht auf den Stand

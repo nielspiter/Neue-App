@@ -283,6 +283,13 @@
 "quiet.paused.body" = "This attempt does not count. Try again later; your stack is unchanged.";
 "quiet.again" = "Photograph again";
 "quiet.ok" = "Got it";
+"share.cancelled.title" = "Sharing was cancelled";
+"share.cancelled.body" = "Nothing was handed over; the item is in your stack as before. You can share again any time.";
+"share.appMissing.title" = "The %@ app is not on this iPhone";
+"share.appMissing.body" = "The %@ website was opened instead. You can list the item there as well.";
+"share.photoDenied.title" = "Wiederwert may not save photos";
+"share.photoDenied.body" = "The photo was not saved, so %1$@ has not been opened. Allow Wiederwert to add photos in the iPhone Settings under Photos. Or open %1$@ without the photo and choose it there yourself.";
+"share.photoDenied.action" = "Open Settings";
 "stack.row.check" = "Confirm details";
 "stack.online" = "Mark as online";
 "stack.plan" = "Continue selling";
