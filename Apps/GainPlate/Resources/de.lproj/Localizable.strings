@@ -4617,3 +4617,5 @@
 "ns.help.missedDays.where" = "„Heute“: Tag in der Wochenleiste wählen und nachtragen";
 "ns.help.missedDays.body" = "Das passiert jedem. Ein Tag ohne Eintrag zählt im Wochen-Abgleich nicht als 0, er fehlt einfach. Du kannst Mahlzeiten auf „Heute“ nachtragen, auch grob mit „ca.“. Wirkt ein Tag mit wenigen Einträgen unvollständig, fragt „Heute“ einmal ruhig nach. Mit „Nein, nicht alles“ zählt der Tag im Wochen-Abgleich nicht mit, und dein Ziel bleibt, wie es ist, solange zu wenige brauchbare Tage da sind. Es geht um den Schnitt über Wochen, nicht um einen perfekten Tag.";
 "ns.p8.basics.calm.body" = "Für dich treten Zahlen in den Hintergrund: keine Restzahlen, keine Serien, kein Druck. Regelmäßig zu essen und gut begleitet zu sein ist wichtiger als jede Zahl. Hilfe-Adressen findest du jederzeit im Profil unter „Hilfe“. Die App ersetzt keine ärztliche oder therapeutische Begleitung.";
+"s2.days.title" = "Tage mit Einträgen: %d von %d";
+"s2.days.note" = "Die letzten 7 Tage. Ein freier Tag ist kein Rückschritt.";
