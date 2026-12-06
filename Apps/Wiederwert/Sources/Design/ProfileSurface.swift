@@ -1,0 +1,67 @@
+import SwiftUI
+
+// Paket WW-0043: die eigenen Abschnitte von Wiederwert im Profil (Preis-Orientierung, Ladenhüter-Erinnerung, Versand ...)
+// in der nahen Fassung. Gleiche Werte wie Ergebnis und Stapel (`SurfaceStyle`), keine neuen Zahlen.
+// Der Kern (`CoreSettingsView`) bleibt unverändert; hier wird nur gestaltet, was Wiederwert selbst hineinreicht.
+// Ist `NewSurface.isOn` aus, bleibt die bisherige Oberfläche.
+
+/// Reine Maße der Profil-Zeilen, je Zustand des Schalters (testbar ohne Oberfläche).
+enum ProfileSurface {
+    /// Innenabstand oben und unten je Zeile: bisher `nil` (Standard der Liste), neu die kleine Stufe plus halbe Stufe (12).
+    static func rowVerticalInset(on: Bool) -> CGFloat? { on ? SurfaceStyle.current.spacing.cozy : nil }
+
+    /// Innenabstand links und rechts je Zeile: bisher `nil`, neu die mittlere Stufe.
+    static func rowHorizontalInset(on: Bool) -> CGFloat? { on ? SurfaceStyle.current.spacing.m : nil }
+
+
+    /// Abstand zwischen Titel und Erklärzeile: bisher 4, neu die kleine Stufe.
+    static func noteSpacing(on: Bool) -> CGFloat { on ? SurfaceStyle.current.spacing.s : 4 }
+
+    /// Schrift der Zeilen: bisher Standard (`nil`), neu groß (`.body`, wächst mit der Schriftgröße des Geräts).
+    static func titleFont(on: Bool) -> Font? { on ? .body : nil }
+
+    /// Schrift der Erklärzeile: bisher `.footnote`, neu `.subheadline` (besser lesbar).
+    static func noteFont(on: Bool) -> Font { on ? .subheadline : .footnote }
+
+    /// Farbe der Erklärzeile: bisher `Color.quietText`, neu Nebentext der nahen Fassung.
+    static func noteColor(on: Bool) -> Color { on ? SurfaceStyle.current.secondaryText.color : Color.quietText }
+}
+
+private struct ProfileRowModifier: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if NewSurface.isOn {
+            let style = SurfaceStyle.current
+            content
+                .font(ProfileSurface.titleFont(on: true))
+                .tint(style.accent.color)
+                .listRowInsets(EdgeInsets(
+                    top: style.spacing.cozy, leading: style.spacing.m,
+                    bottom: style.spacing.cozy, trailing: style.spacing.m))
+                .listRowBackground(style.card.color)
+                .listRowSeparatorTint(style.cardBorder.color)
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// Zeile im Profil: bisher unverändert, in der nahen Fassung Karte, Abstände und große Schrift.
+    func profileRow() -> some View { modifier(ProfileRowModifier()) }
+}
+
+/// Titel mit Erklärzeile für einen Schalter im Profil.
+struct ProfileToggleLabel: View {
+    let title: String
+    let note: String
+
+    var body: some View {
+        let on = NewSurface.isOn
+        VStack(alignment: .leading, spacing: ProfileSurface.noteSpacing(on: on)) {
+            Text(title)
+            Text(note).font(ProfileSurface.noteFont(on: on)).foregroundStyle(ProfileSurface.noteColor(on: on))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}

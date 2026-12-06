@@ -140,4 +140,5 @@ privat-w16b-einnahmen-monate -shotStage 2 -seedDemo YES -newSurface YES -startTa
 privat-w16c-fahrplan-warten -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-plan
 privat-w16d-fahrplan-verkauft -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-sold
 privat-w16e-ax3-fahrplan-warten -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-plan -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
+privat-w17a-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile
 privat-w17-ax3-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
