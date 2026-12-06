@@ -78,3 +78,4 @@ Zeit UTC | Auftrag | Modell | geliefert | Grund, falls nein
 2026-12-06 20:20 | WW-0050 | Opus (selbst) | ja | 
 2026-12-06 20:21 | GP-0133 | Opus | ja | X läuft
 2026-12-06 20:30 | GP-0120 | Opus | ja | X läuft
+2026-12-06 20:33 | GP-0133 X | Opus | ja | bestanden nach Korrektur
