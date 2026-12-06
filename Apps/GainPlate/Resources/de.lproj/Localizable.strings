@@ -70,6 +70,11 @@
 "plan.building.3" = "Gesunden Weg zum Ziel planen";
 "plan.title" = "Dein Plan ist fertig";
 "plan.subtitle" = "Wenn dein Gewicht so steigt wie geplant, wärst du etwa im %2$@ bei %1$@ kg. Das ist eine Rechnung, keine Zusage: Körper halten sich nicht an Pläne.";
+"s2.plan.sentence.build" = "Dein Tagesziel: %1$@ kcal und %2$@ g Eiweiß. So steigt dein Gewicht langsam.";
+"s2.plan.sentence.hold" = "Dein Tagesziel: %1$@ kcal und %2$@ g Eiweiß. So bleibt dein Gewicht etwa gleich.";
+"s2.plan.sentence.recomp" = "Dein Tagesziel: %1$@ kcal und %2$@ g Eiweiß. Dein Gewicht bleibt etwa gleich, das Eiweiß unterstützt dein Training.";
+"s2.plan.sentence.lose" = "Dein Tagesziel: %1$@ kcal und %2$@ g Eiweiß. So sinkt dein Gewicht langsam.";
+"s2.plan.sentence.neutral" = "Dein Tagesziel: %1$@ kcal und %2$@ g Eiweiß.";
 "plan.daily" = "Dein Tagesziel";
 "plan.path" = "Dein gewähltes Tempo: etwa %@ pro Woche";
 "plan.weeks" = "Rund %d Wochen bis zum Ziel. Wir passen den Weg an, wenn du dein Gewicht einträgst.";

@@ -104,6 +104,12 @@ struct PlanRevealView: View {
                      : T(plan.isLosing ? "all1.plan.subtitle.lose" : "plan.subtitle", plan.targetWeight.oneDecimal, plan.goalDate.formatted(.dateTime.month(.wide).year())))
                     .font(theme.font(.title3))
                     .foregroundStyle(.secondary)
+                // GP-0038 (D209, Stufe 2): ein kurzer Satz mit Ziel, Eiweiß und Richtung vor den Zahlen. Nur Text.
+                if Z2PlanSentence.isShown(), let sentence = Z2PlanSentence.text(plan: plan) {
+                    Text(sentence)
+                        .font(.system(.subheadline, weight: .semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 // Körperumbau: die Zeile zum Ziel und ein sachlicher Satz (kein Versprechen), nie im Schutzfall.
                 if RecompGoal.isActive(plan) {
                     VStack(alignment: .leading, spacing: 6) {

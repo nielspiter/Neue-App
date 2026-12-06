@@ -70,6 +70,11 @@
 "plan.building.3" = "Planning a healthy path";
 "plan.title" = "Your plan is ready";
 "plan.subtitle" = "If your weight rises as planned, you would be at %1$@ kg around %2$@. This is a calculation, not a promise: bodies don't follow plans.";
+"s2.plan.sentence.build" = "Your daily goal: %1$@ kcal and %2$@ g protein. That way your weight goes up slowly.";
+"s2.plan.sentence.hold" = "Your daily goal: %1$@ kcal and %2$@ g protein. That way your weight stays about the same.";
+"s2.plan.sentence.recomp" = "Your daily goal: %1$@ kcal and %2$@ g protein. Your weight stays about the same; the protein supports your training.";
+"s2.plan.sentence.lose" = "Your daily goal: %1$@ kcal and %2$@ g protein. That way your weight goes down slowly.";
+"s2.plan.sentence.neutral" = "Your daily goal: %1$@ kcal and %2$@ g protein.";
 "plan.daily" = "Your daily goal";
 "plan.path" = "Your chosen pace: about %@ per week";
 "plan.weeks" = "About %d weeks to your goal. We'll adjust as you log your weight.";
