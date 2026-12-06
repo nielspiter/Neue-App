@@ -473,7 +473,10 @@ struct NewTodayView: View {
                     .accessibilityValue(Z2Plate.isOn()
                         ? Z2Plate.spoken(eatenKcal: s.eaten.kcal, targetKcal: s.targets.kcal,
                                          slices: Z2Plate.slices(meals: todayMeals, targetKcal: s.targets.kcal))
-                        : "")
+                        : (Z2Voice.isOn()
+                            ? Z2Voice.ringValue(eatenKcal: s.eaten.kcal, targetKcal: s.targets.kcal, estimate: s.hasEstimates)
+                            : ""))
+                    .accessibilityHint(Z2Voice.isOn() ? T("s2.voice.ring.hint") : "")
             }
             if s.hasEstimates {
                 Text(T(NewSurfaceWording.key("one.today.note")))
@@ -583,6 +586,8 @@ struct NewTodayView: View {
 
     private func tile(_ macro: SurfaceMacro, _ s: NewTodaySummary) -> some View {
         let eaten: String = s.eatenAmount(macro).whole
+        // D251: in Stufe 2 liest VoiceOver Schätzungen mit „ca.“ vor.
+        let spokenEaten: String = Z2Voice.isOn() ? Z2Voice.number(eaten, estimate: s.hasEstimates) : eaten
         let line: String
         if let target = s.targetAmount(macro) {
             line = T("nt3.tile.of", eaten, target.whole)
@@ -621,8 +626,8 @@ struct NewTodayView: View {
         .surfaceCard()
         .accessibilityElement(children: .ignore)
         // D157: ein Vorlesetext je Kachel mit „Gramm“ ausgeschrieben.
-        .accessibilityLabel(s.targetAmount(macro).map { T("ns.tile.a11y.of", macroName(macro), eaten, $0.whole) }
-                            ?? T("ns.tile.a11y.only", macroName(macro), eaten))
+        .accessibilityLabel(s.targetAmount(macro).map { T("ns.tile.a11y.of", macroName(macro), spokenEaten, $0.whole) }
+                            ?? T("ns.tile.a11y.only", macroName(macro), spokenEaten))
     }
 
     // MARK: Liste

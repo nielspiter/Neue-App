@@ -1737,6 +1737,7 @@
 "gx.goal.pace" = "Tempo";
 "gx.goal.pace.unit" = "kg je Woche";
 "gx.goal.pace.a11y" = "%@ Kilogramm je Woche";
+"s2.voice.pace.hint" = "Nach oben oder unten wischen ändert das Tempo in kleinen Schritten. Empfohlen sind %@ bis %@ Kilogramm je Woche.";
 "gx.goal.pace.recommended" = "Empfohlen für dein Ziel: %1$@ bis %2$@ kg je Woche (hell hinterlegt).";
 "gx.goal.pace.fast" = "Schneller als empfohlen: Ein größerer Teil der Zunahme ist dann eher Fett als Muskel.";
 "gx.goal.pace.slow" = "Langsamer als empfohlen: Das ist in Ordnung, der Weg dauert nur länger.";
@@ -3203,11 +3204,14 @@
 "alltag.water.ofGoal" = "%d von %d Gläsern";
 "alltag.water.add" = "+1 Glas";
 "alltag.water.remove" = "Ein Glas weniger";
+"s2.voice.water.remove.hint" = "Zieht ein Glas vom Wasser von heute ab";
+"s2.voice.water.add.hint" = "Zählt zum Wasser von heute dazu";
 "z2.water.sheet.title" = "Wasser eintragen";
 "z2.water.sheet.open" = "Wasser eintragen …";
 "z2.water.sheet.open.hint" = "Öffnet ein Blatt mit Glasgröße und Anzahl der Gläser";
 "z2.water.sheet.today" = "Heute getrunken";
 "z2.water.sheet.today.a11y" = "Heute %d Milliliter, %d Gläser";
+"s2.voice.water.summary" = "Wasser heute: %d Milliliter, %d Gläser";
 "z2.water.sheet.size" = "Glasgröße";
 "z2.water.sheet.size.a11y" = "Glas mit %d Millilitern";
 "z2.water.sheet.count" = "Wie viele Gläser?";
@@ -4513,6 +4517,7 @@
 "s2.today.less" = "Weniger zeigen";
 "ns.kcal.eatenBig" = "kcal gegessen";
 "ns.kcal.toggle.hint" = "Wechselt zwischen offen und gegessen";
+"s2.voice.ring.hint" = "Öffnet die Tagesübersicht";
 "ns.search.tabs" = "Ansicht";
 "ns.search.tab.all" = "Alle";
 "ns.search.tab.dishes" = "Mahlzeiten";
@@ -4542,6 +4547,7 @@
 "z2.bmi.range3" = "ab 30";
 "z2.bmi.bar.a11y" = "BMI-Bereiche";
 "z2.bmi.bar.value.a11y" = "Dein Wert %@, %@";
+"s2.voice.bmi.hint" = "Vier Bereiche von niedrig bis hoch. Die Markierung zeigt, in welchem Bereich dein Wert liegt.";
 "z2.bmi.limits.title" = "Grenzen des BMI";
 "z2.bmi.limit1" = "Er sagt nichts über Muskeln und nichts darüber, wie das Körperfett verteilt ist.";
 "z2.bmi.limit2" = "Für Kinder und Jugendliche gelten andere Maßstäbe.";

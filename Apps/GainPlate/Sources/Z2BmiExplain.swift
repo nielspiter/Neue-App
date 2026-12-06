@@ -144,6 +144,7 @@ struct Z2BmiExplainView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("z2.bmi.bar.a11y"))
         .accessibilityValue(T("z2.bmi.bar.value.a11y", valueText, T(Z2BmiExplain.bandNameKeys[band])))
+        .accessibilityHint(T("s2.voice.bmi.hint"))
     }
 
     private func legendRow(_ index: Int) -> some View {

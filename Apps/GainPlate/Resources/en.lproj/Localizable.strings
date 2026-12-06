@@ -1737,6 +1737,7 @@
 "gx.goal.pace" = "Pace";
 "gx.goal.pace.unit" = "kg per week";
 "gx.goal.pace.a11y" = "%@ kilograms per week";
+"s2.voice.pace.hint" = "Swipe up or down to change the pace in small steps. Recommended is %@ to %@ kilograms per week.";
 "gx.goal.pace.recommended" = "Recommended for your goal: %1$@ to %2$@ kg per week (light band).";
 "gx.goal.pace.fast" = "Faster than recommended: more of the gain is then likely fat rather than muscle.";
 "gx.goal.pace.slow" = "Slower than recommended: that is fine, it just takes longer.";
@@ -3203,11 +3204,14 @@
 "alltag.water.ofGoal" = "%d of %d glasses";
 "alltag.water.add" = "+1 glass";
 "alltag.water.remove" = "One glass less";
+"s2.voice.water.remove.hint" = "Takes one glass off today's water";
+"s2.voice.water.add.hint" = "Adds to today's water";
 "z2.water.sheet.title" = "Log water";
 "z2.water.sheet.open" = "Log water …";
 "z2.water.sheet.open.hint" = "Opens a sheet with glass size and number of glasses";
 "z2.water.sheet.today" = "Drunk today";
 "z2.water.sheet.today.a11y" = "Today %d millilitres, %d glasses";
+"s2.voice.water.summary" = "Water today: %d millilitres, %d glasses";
 "z2.water.sheet.size" = "Glass size";
 "z2.water.sheet.size.a11y" = "Glass of %d millilitres";
 "z2.water.sheet.count" = "How many glasses?";
@@ -4513,6 +4517,7 @@
 "s2.today.less" = "Show less";
 "ns.kcal.eatenBig" = "kcal eaten";
 "ns.kcal.toggle.hint" = "Switches between left and eaten";
+"s2.voice.ring.hint" = "Opens the day overview";
 "ns.search.tabs" = "View";
 "ns.search.tab.all" = "All";
 "ns.search.tab.dishes" = "Meals";
@@ -4542,6 +4547,7 @@
 "z2.bmi.range3" = "30 and above";
 "z2.bmi.bar.a11y" = "BMI ranges";
 "z2.bmi.bar.value.a11y" = "Your value %@, %@";
+"s2.voice.bmi.hint" = "Four ranges from low to high. The marker shows which range your value is in.";
 "z2.bmi.limits.title" = "Limits of BMI";
 "z2.bmi.limit1" = "It says nothing about muscle or about how body fat is distributed.";
 "z2.bmi.limit2" = "Children and teenagers are judged by different standards.";
