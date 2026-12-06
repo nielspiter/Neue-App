@@ -26,7 +26,7 @@ Stand 6.12.2026. Quelle: Anweisungen von Niels im Chat von Zugang 2. Änderungen
   - Apps: „Du bist Zugang 2. Lies koordination/zugang2/LIESMICH.md (Zweig claude/project-thread-cznay1) und arbeite.“
   - Eine App: „Du bist Zugang 2. Lies koordination/zugang2/apps/<App>.md (Zweig claude/project-thread-cznay1) und arbeite.“
   - Apotheke: „Du bist Zugang 2 für das Apotheken-Gehirn. Lies REGELN-ALLGEMEIN.md und aufgaben/LIESMICH.md und arbeite.“
-- Dieser Chat heißt seit 14:18 UTC „Apps · Alle · Zugang 2 Dauerbetrieb“. Die Apotheke soll einen eigenen Chat „Apotheke · Gehirn“ bekommen, den Niels öffnet.
+- Dieser Chat heißt seit 14:18 UTC „Apps · Alle · Zugang 2 Dauerbetrieb“ und macht nur noch Apps. Die Apotheke läuft seit 14:22 UTC im eigenen Chat „Apotheke · Gehirn“ (Umgebung „Apotheken-Gehirn“).
 
 ## Dauerbetrieb und Sparsamkeit
 - Aktuell (Anweisung Niels): Erinnerung alle 1 Minute, dazu stündliche Runde.
