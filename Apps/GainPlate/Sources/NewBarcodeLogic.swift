@@ -96,6 +96,12 @@ enum NewBarcodeLogic {
         return latest.grams
     }
 
+    /// GP-0057 (D227): Stufe 2 zeigt „Je 100 g“ neben „Deine Menge“. Im Schutzfall nicht: dort keine zusätzlichen
+    /// Zahlen über die Fassung 1 hinaus (wie die Werte im geöffneten Eintrag, `EntryNumbers.inDetail`). Stufe 1: nie.
+    static func showsCompareColumns(stage2: Bool, gate: GateState) -> Bool {
+        stage2 && EntryNumbers.inDetail(gate)
+    }
+
     /// Ist diese Schnellwahl gerade die eingestellte Menge?
     static func isSelected(_ choice: Choice, grams: Double) -> Bool {
         abs(choice.grams - grams) < 0.01
