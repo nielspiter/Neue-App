@@ -145,7 +145,6 @@ struct Z2WeightField: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("z2.weight.field.a11y", text, Units.massSymbol))
-        .accessibilityAddTraits(.isAdjustable)
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: move(1)
