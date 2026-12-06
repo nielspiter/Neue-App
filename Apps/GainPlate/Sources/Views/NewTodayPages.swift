@@ -3,6 +3,7 @@ import PhotoCore
 
 /// Wisch-Karten unter der Wochenleiste (D22, Leitbild Cal AI): 1 Kalorien + Makros, 2 Ballaststoffe/Zucker/Natrium,
 /// 3 Wasser. Punkte darunter zeigen die Seite. Karte 3 nur, wenn der Schutz Wasser zeigt.
+/// GP-0116: In Stufe 2 mit Apple Health stehen auf Karte 3 oben „Schritte“ und „Verbrannt“ (`Z2ActivityCards`), Wasser darunter.
 struct NewTodayPages<First: View>: View {
     let meals: [Meal]
     let showsWater: Bool
@@ -16,9 +17,22 @@ struct NewTodayPages<First: View>: View {
     /// GP-0059 (D229): Blatt „Wasser eintragen“, nur Stufe 2.
     @State private var showsWaterSheet = false
     @AppStorage(EverydaySettings.glassMlKey) private var glassMl = EverydaySettings.glassMl
+    // GP-0116: Schutz-Zustand für die Karten „Schritte“ und „Verbrannt“ (wie auf `NewTodayView`).
+    @Environment(PlanStore.self) private var planStore
+    @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    @AppStorage(HealthSettings.readSteps) private var readSteps = false
+    @AppStorage(HealthSettings.readActiveEnergy) private var readEnergy = false
+    private var activityGate: GateState {
+        GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
+    }
+    private var showsActivity: Bool {
+        Z2Activity.showsCards(active: Z2Activity.isActive(), healthAvailable: HealthBridge.isAvailable, gate: activityGate)
+    }
+    private var showsThird: Bool { showsWater || showsActivity }
 
     private var style: SurfaceStyle { SurfaceStyle.current }
-    private var count: Int { showsWater ? 3 : 2 }
+    private var count: Int { showsThird ? 3 : 2 }
     /// D113: Höhe wächst mit der Schriftgröße, damit Texte in den Karten nicht abgeschnitten werden (Fotolauf n18).
     @ScaledMetric(relativeTo: .body) private var pageHeight: CGFloat = 400
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -30,15 +44,15 @@ struct NewTodayPages<First: View>: View {
             if xxl {
                 first()
                 microPage
-                if showsWater { waterPage }
+                if showsThird { thirdPage }
             } else if Z2TodayOneCard.isOn() {
                 // GP-0039: eine Karte mit „Mehr Nährwerte“ (nur Stufe 2 und Startargument -todayOneCard YES).
-                Z2TodayOneCardLayout(showsWater: showsWater, first: first, micro: { microPage }, water: { waterPage })
+                Z2TodayOneCardLayout(showsWater: showsThird, first: first, micro: { microPage }, water: { thirdPage })
             } else {
                 TabView(selection: $page) {
                     first().frame(maxHeight: .infinity, alignment: .top).tag(0)
                     microPage.frame(maxHeight: .infinity, alignment: .top).tag(1)
-                    if showsWater { waterPage.frame(maxHeight: .infinity, alignment: .top).tag(2) }
+                    if showsThird { thirdPage.frame(maxHeight: .infinity, alignment: .top).tag(2) }
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .frame(height: pageHeight)
@@ -63,6 +77,23 @@ struct NewTodayPages<First: View>: View {
             Z2WaterSheetView(day: day)
         }
         .onChange(of: day) { _, new in glasses = EverydayLog.standard.glasses(on: new) }
+        // GP-0116: Werte aus Apple Health lesen, auch ohne Wischen (das Tagesziel braucht sie schon auf Karte 1).
+        .task(id: "\(HealthMerge.dayKey(day))|\(readSteps)|\(readEnergy)|\(scenePhase == .active)|\(showsActivity)") {
+            guard showsActivity, scenePhase == .active else { return }
+            await Z2ActivityStore.shared.load(day: day)
+        }
+    }
+
+    // MARK: Karte 3 (GP-0116: Bewegung oben, Wasser darunter)
+
+    @ViewBuilder
+    private var thirdPage: some View {
+        VStack(alignment: .leading, spacing: style.spacing.s) {
+            if showsActivity {
+                Z2ActivityCards(day: day, isToday: isToday, showsBurned: Z2Activity.showsBurned(activityGate))
+            }
+            if showsWater { waterPage }
+        }
     }
 
     // MARK: Karte 2

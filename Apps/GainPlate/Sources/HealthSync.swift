@@ -5,12 +5,15 @@ import HealthKit
 /// Apple Health in beide Richtungen (Zeilen 2, 121, 167–171, 173 des Abgleichs), jede Datenart einzeln schaltbar
 /// und ab Werk aus. Gelesen wird nur auf dem iPhone, und Gelesenes geht nie an Vermittler oder KI.
 ///
-/// - Lesen: Schritte (nur anzeigen, ändern nie ein Ziel), Gewicht, Körperfett.
+/// - Lesen: Schritte (nur anzeigen, ändern nie ein Ziel), aktive Energie (GP-0116: Karte „Verbrannt“ auf Heute, auf Wunsch
+///   mit Obergrenze zum Tagesziel, `Z2Activity`), Gewicht, Körperfett.
 /// - Schreiben: Tagessummen der Ernährung (kcal, Eiweiß, Kohlenhydrate, Fett) und eigene Wiegungen.
 /// - Eigene Einträge gehen vor: An einem Tag mit eigener Wiegung (oder eigenem Körperfett) wird nichts übernommen.
 /// - Was GainPlate selbst geschrieben hat, wird nie zurückgelesen (kein Kreislauf).
 enum HealthSettings {
     static let readSteps = "gain.health.readSteps"
+    /// GP-0116: aktive Energie (verbrannte Kalorien) je Tag, nur gelesen, nur angezeigt und nicht gespeichert.
+    static let readActiveEnergy = "gain.health.readActiveEnergy"
     static let readWeight = "gain.health.readWeight"
     static let readBodyFat = "gain.health.readBodyFat"
     static let writeNutrition = "gain.health.writeNutrition"
@@ -21,10 +24,10 @@ enum HealthSettings {
     static let writtenWeights = "gain.health.writtenWeights"
     static let lastSync = "gain.health.lastSync"
 
-    static var allKeys: [String] { [readSteps, readWeight, readBodyFat, writeNutrition, writeWeight, writtenDays, writtenWeights, lastSync] + HealthImportSettings.allKeys }
+    static var allKeys: [String] { [readSteps, readActiveEnergy, readWeight, readBodyFat, writeNutrition, writeWeight, writtenDays, writtenWeights, lastSync] + HealthImportSettings.allKeys }
 
     static func isOn(_ key: String) -> Bool { UserDefaults.standard.bool(forKey: key) }
-    static var anyOn: Bool { ([readSteps, readWeight, readBodyFat, writeNutrition, writeWeight] + HealthImportSettings.toggleKeys).contains { isOn($0) } }
+    static var anyOn: Bool { ([readSteps, readActiveEnergy, readWeight, readBodyFat, writeNutrition, writeWeight] + HealthImportSettings.toggleKeys).contains { isOn($0) } }
 }
 
 /// Reine Regeln für den Abgleich, ohne HealthKit (für Tests).
@@ -111,6 +114,7 @@ enum HealthBridge {
         var read: Set<HKObjectType> = []
         var share: Set<HKSampleType> = []
         if HealthSettings.isOn(HealthSettings.readSteps), let t = quantity(.stepCount) { read.insert(t) }
+        if HealthSettings.isOn(HealthSettings.readActiveEnergy), let t = quantity(.activeEnergyBurned) { read.insert(t) }
         if HealthSettings.isOn(HealthSettings.readWeight), let t = quantity(.bodyMass) { read.insert(t) }
         if HealthSettings.isOn(HealthSettings.readBodyFat), let t = quantity(.bodyFatPercentage) { read.insert(t) }
         // Paket P4: Trainings und Ernährung lesen (`HealthImport.swift`).
@@ -165,6 +169,29 @@ enum HealthBridge {
                     out.append(HealthMerge.Reading(date: stats.startDate, value: value))
                 }
                 continuation.resume(returning: out)
+            }
+            store.execute(query)
+        }
+    }
+
+    /// GP-0116: Schritte eines Tages (Summe, Health rechnet doppelte Quellen selbst heraus); `nil` ohne Werte oder Erlaubnis.
+    static func daySteps(on day: Date, calendar: Calendar = .current) async -> Double? {
+        await daySum(.stepCount, unit: .count(), on: day, calendar: calendar)
+    }
+
+    /// GP-0116: aktive Energie eines Tages in kcal (Summe); `nil` ohne Werte oder Erlaubnis.
+    static func dayActiveEnergy(on day: Date, calendar: Calendar = .current) async -> Double? {
+        await daySum(.activeEnergyBurned, unit: .kilocalorie(), on: day, calendar: calendar)
+    }
+
+    private static func daySum(_ id: HKQuantityTypeIdentifier, unit: HKUnit, on day: Date, calendar: Calendar) async -> Double? {
+        guard isAvailable, let type = quantity(id) else { return nil }
+        let start = calendar.startOfDay(for: day)
+        guard let end = calendar.date(byAdding: .day, value: 1, to: start) else { return nil }
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate)
+        return await withCheckedContinuation { (continuation: CheckedContinuation<Double?, Never>) in
+            let query = HKStatisticsQuery(quantityType: type, quantitySamplePredicate: predicate, options: .cumulativeSum) { _, stats, _ in
+                continuation.resume(returning: stats?.sumQuantity()?.doubleValue(for: unit))
             }
             store.execute(query)
         }
