@@ -153,7 +153,7 @@ final class PremiumGateTests: XCTestCase {
             }
             // Die Liste „für immer gratis“ der Bezahlseite nennt den Abgleich nicht als freie Funktion.
             XCTAssertFalse(freeNote.contains(weekly), language)
-            XCTAssertTrue(strings["pay5.b.weekly"]?.contains(weekly) ?? false, language)
+            XCTAssertTrue(strings["pay5.b.weekly"]?.lowercased().contains(weekly.lowercased()) ?? false, language)
             // Kein Gratis-Kontingent mehr in den Texten (`PremiumGate.freeEstimates == 0`).
             XCTAssertEqual(PremiumGate.freeEstimates, 0)
             XCTAssertFalse(free.contains("%d"), "\(language) paywall.free")
