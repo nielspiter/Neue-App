@@ -81,11 +81,13 @@ struct Z2NudgeRow: View {
 struct Z2ItemSumRow: View {
     let sum: Z2ItemAmounts.Sum
     let showsNumbers: Bool
+    /// „g“ oder „ml“ (Getränke in der Suche).
+    var unit: String = "g"
 
     private var valueText: String {
         showsNumbers
-            ? "\(sum.grams.whole) g · \(ApproxDisplay.itemKcalText(sum.kcal))"
-            : "\(sum.grams.whole) g"
+            ? "\(sum.grams.whole) \(unit) · \(ApproxDisplay.itemKcalText(sum.kcal))"
+            : "\(sum.grams.whole) \(unit)"
     }
 
     var body: some View {

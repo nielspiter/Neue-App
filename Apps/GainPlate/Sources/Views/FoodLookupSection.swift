@@ -226,6 +226,9 @@ struct PortionSheet: View {
         initialGrams = product.defaultGrams
     }
 
+    /// Nur das Detail aus der Suche (nicht nach einem Scan), nur Stufe 2.
+    private var stage2Amounts: Bool { onAddScanned == nil && Z2SearchAmount.isOn() }
+
     private var showsCorrection: Bool { onAddScanned != nil && ProductCorrections.canCorrect(product) }
 
     private var amount: FoodProduct.Amount { product.amount(grams: grams ?? 0) }
@@ -264,6 +267,16 @@ struct PortionSheet: View {
                             chip(T("food.servings2"), serving * 2)
                         }
                         chip(product.amountText(100), 100)
+                    }
+                    // GP-0074 (D244, Stufe 2): wie im Foto-Ergebnis (D215) Weniger/Passt/Mehr und eine Summenzeile.
+                    if stage2Amounts {
+                        Z2NudgeRow(itemName: product.name, selected: Z2SearchAmount.selection(base: initialGrams, amount: grams),
+                                   enabled: initialGrams > 0) { pick in
+                            Haptics.tick()
+                            grams = Z2SearchAmount.amount(base: initialGrams, step: pick)
+                        }
+                        Z2ItemSumRow(sum: Z2SearchAmount.sum(product: product, amount: grams), showsNumbers: true,
+                                     unit: product.unit.symbol)
                     }
                     // Was gebucht wird, in einer Zeile: Menge und Werte stimmen mit dem Tagebuch überein.
                     if let grams, grams > 0 {
