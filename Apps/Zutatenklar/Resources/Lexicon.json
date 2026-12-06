@@ -354,6 +354,29 @@
    "group": "additive"
   },
   {
+   "id": "e492",
+   "e": "E492",
+   "keys": [
+    "sorbitantristearat",
+    "sorbitan tristearate"
+   ],
+   "de": "Sorbitantristearat",
+   "en": "Sorbitan tristearate",
+   "origins": [
+    "plant",
+    "animal_unspecified"
+   ],
+   "halal": "unclear",
+   "kosher": "unclear",
+   "vegetarian": "unclear",
+   "vegan": "unclear",
+   "why_de": "Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
+   "why_en": "Made from fatty acids, which can come from plant fat or animal fat, including pork. The pack usually does not say which.",
+   "ask_de": "Stammt Sorbitantristearat (E492) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
+   "ask_en": "Is the Sorbitan tristearate (E492) in your product made from plant or animal fats, and if animal, from which animal?",
+   "group": "additive"
+  },
+  {
    "id": "e570",
    "e": "E570",
    "keys": [
@@ -1353,6 +1376,7 @@
    "e": "",
    "keys": [
     "weinessig",
+    "weingeistessig",
     "rotweinessig",
     "weißweinessig",
     "balsamico",

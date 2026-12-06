@@ -151,8 +151,17 @@ final class Lexicon {
         return nil
     }
 
+    /// Wörter, die ein Suchwort nur zufällig enthalten ("Tomatenfruchtfleisch" enthält "fleisch", ist aber Tomate).
+    /// Sie werden vor der Suche überdeckt. Echte Komposita (Schweinefleisch, Schweinegelatine) bleiben davon unberührt.
+    /// Neue Fehltreffer hier ergänzen, in Kleinschreibung ohne Umlaute (so wie `fold` sie liefert).
+    static let neutralCompounds = ["fruchtfleisch", "kokosfleisch", "fleischtomate"]
+
     func entry(forText text: String) -> LexiconEntry? {
-        let folded = " " + Self.fold(text) + " "
+        var folded = " " + Self.fold(text) + " "
+        // "#" statt Leerzeichen: Es darf kein neues "ganzes Wort" entstehen ("Eifruchtfleisch" → "ei#" ist kein "ei").
+        for word in Self.neutralCompounds {
+            folded = folded.replacingOccurrences(of: word, with: "#")
+        }
         // Eine E-Nummer im Text ("Emulgator E471")?
         if let range = text.range(of: #"[Ee]\s?-?\d{3,4}[a-jA-J]?"#, options: .regularExpression),
            let entry = entry(forENumber: String(text[range])) {
