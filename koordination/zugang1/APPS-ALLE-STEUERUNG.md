@@ -12,7 +12,7 @@ Stand 2026-12-06T14:46Z. Wechsel wegen Regel „nach der ersten automatischen Zu
 7. **Wecker**: Sicherungs-Wecker alle 15 Min (neue Regel 6.12. 14:36), immer genau einer offen; leere Runden still. Niels nie über Betrieb schreiben.
 
 ## Offen beim Wechsel
-- PR 184 (WW-0031, Lauf 0cd0d109 grün) und PR 190 (WW-0032, Lauf c7c05cfa grün): beide an den Wiederwert-Strang gemeldet (14:47 UTC).
+- PR 184 und 190 übernommen (e4wcma ffef5929). Neu: WW-0033 (Vermittler gibt `mode` check_offer nicht weiter; nur resale.ts + Tests, nicht ausrollen). Der Wiederwert-Strang schickt weitere Pakete, sobald WW-0033 läuft.
 - PR 188 (GP-0094) baut noch; danach an den GainPlate-Strang.
 - PR 125 (HG-0008) wartet seit Stunden auf Zugang 2 (Sammelzweig habgut-nah), ggf. erinnern.
 - **DA-0032** (Belege zu 5 Datenschutz-Fragen Wiederwert): wenn fertig, daraus **eine** Fragebogen-Karte „vor dem Einreichen von Wiederwert“ (was belegt ist, was Niels tun/entscheiden muss; Cloudflare-Standardvertrag annehmen; Training/Vorhaltezeit des KI-Dienstes mit Link und Datum). Antwort an den Wiederwert-Strang.
