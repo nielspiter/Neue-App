@@ -11,3 +11,5 @@
 | Ergebnis | – |
 
 Angelegt von Zugang 1 am 6.12.2026 09:34 UTC (Übertragung aus GainPlate Stufe 2, Schleife Schritt „übertragen“). Eigener Zweig `claude/zugang2-ww-0019` von e4wcma ee4eab3c, PR nach `claude/project-thread-e4wcma`; der Wiederwert-Strang übernimmt.
+
+**Regel (Wiederwert-Strang 6.12. 09:59 UTC):** Neue Stellen fragen nur `NewSurface.isOn` ab (kennt den Ab-Werk-Wert), kein `@AppStorage` und kein direktes Lesen des Schlüssels `newSurface`.
