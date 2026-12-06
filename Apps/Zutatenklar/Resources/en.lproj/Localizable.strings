@@ -131,6 +131,8 @@
 "topic.choice.avoid" = "I avoid it";
 "topic.applied.ok" = "Your choice for “%@”: fine for you.";
 "topic.applied.avoid" = "Your choice for “%@”: you avoid it.";
+"topic.applied.line" = "Based on your settings: this result differs from the usual reading.";
+"topic.applied.line.open" = "View in profile";
 "profile.topics" = "Disputed points";
 "profile.topics.footer" = "Interpretations differ on these. You decide; the app names no school of thought and gives no ruling.";
 "result.share" = "Share result";

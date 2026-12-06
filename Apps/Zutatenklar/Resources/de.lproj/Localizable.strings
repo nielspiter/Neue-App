@@ -131,6 +131,8 @@
 "topic.choice.avoid" = "Meide ich";
 "topic.applied.ok" = "Deine Wahl bei „%@“: für dich in Ordnung.";
 "topic.applied.avoid" = "Deine Wahl bei „%@“: meidest du.";
+"topic.applied.line" = "Nach deinen Einstellungen: Dieses Ergebnis weicht von der üblichen Auslegung ab.";
+"topic.applied.line.open" = "Im Profil ansehen";
 "profile.topics" = "Strittige Punkte";
 "profile.topics.footer" = "Hier sehen Auslegungen es unterschiedlich. Du entscheidest selbst, die App nennt keine Rechtsschule und urteilt nicht.";
 "result.share" = "Ergebnis teilen";
