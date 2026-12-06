@@ -846,7 +846,7 @@
 "ns.help3.science.energy" = "Den Grundumsatz rechnet GainPlate mit der Mifflin-St-Jeor-Formel aus Gewicht, Größe, Alter und Geschlecht. Mal einem Faktor für deine Aktivität aus dem Fragebogen ergibt das deinen Erhalt. Je nach Ziel kommt ein Überschuss dazu oder ein Abstand weg.";
 "ns.help3.science.energy.protected" = "Den Grundumsatz rechnet GainPlate mit der Mifflin-St-Jeor-Formel aus Gewicht, Größe, Alter und Geschlecht, mal einem Faktor für deine Aktivität aus dem Fragebogen.";
 "z2.science.macros.title" = "Eiweiß, Fett, Kohlenhydrate";
-"ns.help3.science.macros" = "Eiweiß rechnet GainPlate je Kilogramm Körpergewicht, je nach Trainingserfahrung 1,6 bis 2,0 g. Fett ist ein fester Anteil der Kalorien: 28 %, bei vor allem Ausdauer 25 %. Kohlenhydrate füllen den Rest.";
+"ns.help3.science.macros" = "Eiweiß rechnet GainPlate je Kilogramm Körpergewicht, je nach Trainingserfahrung 1,6 bis 2,0 g; mit „Eher mehr“ oder „Eher weniger“ beim Eiweiß 0,2 g mehr oder weniger. Fett ist ein fester Anteil der Kalorien: 28 %, bei vor allem Ausdauer 25 %. Kohlenhydrate füllen den Rest.";
 "ns.help3.science.macros.protected" = "Eiweiß richtet sich nach dem Körpergewicht, Fett ist ein fester Anteil der Kalorien, Kohlenhydrate füllen den Rest.";
 "z2.science.micros.title" = "Ballaststoffe, Zucker, Natrium";
 "ns.help3.science.micros" = "Für Ballaststoffe (30 g) und Natrium (2.400 mg, das entspricht 6 g Salz) zeigt GainPlate einen Richtwert je Tag nach den Referenzwerten der DGE. Für Zucker gibt es in der App keinen Richtwert. Fehlt ein Wert in den Lebensmitteldaten, steht ein Strich statt einer Null.";
