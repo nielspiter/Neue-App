@@ -95,35 +95,68 @@ enum Z2MicroRings {
 }
 
 /// Ein kleiner Ring mit Zahl darin und Name darunter (wächst mit großer Schrift).
+/// GP-0080 (D250): bei größter Schrift in Stufe 2 steht die Zahl neben dem Ring statt darin, Texte dürfen umbrechen.
 struct Z2MicroRingView: View {
     let ring: Z2MicroRings.Ring
     let style: SurfaceStyle
     @ScaledMetric(relativeTo: .body) private var diameter: CGFloat = Z2MicroRings.ringDiameter
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-    var body: some View {
-        let accent = Z2MicroRings.accent(for: ring.key)
-        VStack(spacing: style.spacing.xs) {
-            ZStack {
-                Circle().stroke(Z2MicroRings.track(for: ring.key, style: style).color, lineWidth: Z2MicroRings.lineWidth)
-                if let fill = ring.fill, fill > 0 {
-                    Circle().trim(from: 0, to: fill)
-                        .stroke(accent.color, style: StrokeStyle(lineWidth: Z2MicroRings.lineWidth, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                }
+    private var wide: Bool { Z2XxlLayout.stacked(for: typeSize, stage2: SurfaceStyle.isStage2()) }
+
+    private func circle(_ accent: SurfaceColor, valueInside: Bool) -> some View {
+        ZStack {
+            Circle().stroke(Z2MicroRings.track(for: ring.key, style: style).color, lineWidth: Z2MicroRings.lineWidth)
+            if let fill = ring.fill, fill > 0 {
+                Circle().trim(from: 0, to: fill)
+                    .stroke(accent.color, style: StrokeStyle(lineWidth: Z2MicroRings.lineWidth, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+            }
+            if valueInside {
                 Text(ring.valueText)
                     .font(.footnote.weight(.semibold)).monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.6)
                     .foregroundColor(style.primaryText.color)
                     .padding(Z2MicroRings.lineWidth + 2)
             }
-            .frame(width: diameter, height: diameter)
-            Text(T(ring.titleKey))
-                .font(.caption).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
-                .foregroundColor(style.secondaryText.color)
-            if !ring.referenceText.isEmpty {
-                Text(ring.referenceText)
-                    .font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
-                    .foregroundColor(style.secondaryText.color)
+        }
+        .frame(width: diameter, height: diameter)
+    }
+
+    var body: some View {
+        let accent = Z2MicroRings.accent(for: ring.key)
+        Group {
+            if wide {
+                HStack(alignment: .center, spacing: style.spacing.s) {
+                    circle(accent, valueInside: false)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(ring.valueText)
+                            .font(.headline).monospacedDigit()
+                            .foregroundColor(style.primaryText.color)
+                        Text(T(ring.titleKey))
+                            .font(.caption)
+                            .foregroundColor(style.secondaryText.color)
+                        if !ring.referenceText.isEmpty {
+                            Text(ring.referenceText)
+                                .font(.caption2)
+                                .foregroundColor(style.secondaryText.color)
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+            } else {
+                VStack(spacing: style.spacing.xs) {
+                    circle(accent, valueInside: true)
+                    Text(T(ring.titleKey))
+                        .font(.caption).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
+                        .foregroundColor(style.secondaryText.color)
+                    if !ring.referenceText.isEmpty {
+                        Text(ring.referenceText)
+                            .font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
+                            .foregroundColor(style.secondaryText.color)
+                    }
+                }
             }
         }
         .frame(maxWidth: .infinity, minHeight: 44)

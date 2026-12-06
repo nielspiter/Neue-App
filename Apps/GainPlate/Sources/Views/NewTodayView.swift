@@ -439,7 +439,7 @@ struct NewTodayView: View {
     private var kcalContent: some View {
         let s: NewTodaySummary = summary
         return VStack(alignment: .leading, spacing: style.spacing.s) {
-            HStack(spacing: style.spacing.m) {
+            Z2TwoPart(spacing: style.spacing.m, minGap: style.spacing.s) {
                 VStack(alignment: .leading, spacing: style.spacing.xs) {
                     // Antippen der großen Zahl wechselt zwischen „übrig“ und „gegessen“ (D23, Leitbild).
                     Button {
@@ -459,7 +459,7 @@ struct NewTodayView: View {
                         .font(.subheadline)
                         .foregroundColor(style.secondaryText.color)
                 }
-                Spacer(minLength: style.spacing.s)
+            } trailing: {
                 Button { showsDaySheet = true } label: {
                     if Z2Plate.isOn() {
                         // GP-0051: nur mit Startargument -z2Plate YES und Stufe 2; sonst bleibt der Ring.
@@ -499,8 +499,7 @@ struct NewTodayView: View {
                 Text(value.whole)
                     .font(.system(size: 44, weight: .bold, design: .rounded))
                     .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .z2NumberLine(minScale: 0.6)
                     .foregroundColor(style.primaryText.color)
                 Text(T(NewSurfaceWording.leftKey(plan: planStore.plan, budget: s.isBudget)))
                     .font(.subheadline)
@@ -525,8 +524,7 @@ struct NewTodayView: View {
             Text(kcalString(s.eaten.kcal, estimate: s.hasEstimates))
                 .font(.system(size: 44, weight: .bold, design: .rounded))
                 .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .z2NumberLine(minScale: 0.6)
                 .foregroundColor(style.primaryText.color)
             Text(T("ns.kcal.eatenBig"))
                 .font(.subheadline)
@@ -613,13 +611,11 @@ struct NewTodayView: View {
             Text(line)
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .z2NumberLine(minScale: 0.7)
                 .foregroundColor(style.primaryText.color)
             Text(macroName(macro))
                 .font(.caption)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .z2NumberLine(minScale: 0.7)
                 .foregroundColor(style.secondaryText.color)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -691,11 +687,11 @@ struct NewTodayView: View {
 
     /// GP-0034: Kopfzeile einer Tageszeit-Gruppe (Name links, Summe rechts; ohne Zahlen im Schutzfall).
     private func groupHeader(_ group: TodayTimeGroups.Group) -> some View {
-        HStack(alignment: .firstTextBaseline) {
+        Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
             Text(T(group.kind.titleKey))
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(style.primaryText.color)
-            Spacer(minLength: style.spacing.s)
+        } trailing: {
             if rowsShowNumbers {
                 Text(T("nt3.row.kcal", ApproxDisplay.kcalNumber(group.totalKcal, estimate: group.hasEstimate)))
                     .font(.subheadline)
@@ -718,40 +714,45 @@ struct NewTodayView: View {
     }
 
     private func mealRow(_ meal: Meal) -> some View {
-        HStack(spacing: style.spacing.s) {
-            // Vorschaubild des Fotos (Branchenstandard), nur wenn es eins gibt.
-            if let data = meal.photo, let image = UIImage(data: data) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 56, height: 56)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .accessibilityHidden(true)
-            }
-            VStack(alignment: .leading, spacing: style.spacing.xs) {
-                Text(NewTodayRows.displayName(meal.name, date: meal.date))
-                    .font(.body.weight(.semibold))
-                    .foregroundColor(style.primaryText.color)
-                    .lineLimit(2)
-                if rowsShowNumbers {
-                    macroLine(meal)
+        // GP-0080 (D250): bei größter Schrift in Stufe 2 steht die Kalorienzahl unter dem Namen statt daneben.
+        Z2TwoPart(spacing: style.spacing.s, minGap: style.spacing.s) {
+            HStack(spacing: style.spacing.s) {
+                // Vorschaubild des Fotos (Branchenstandard), nur wenn es eins gibt.
+                if let data = meal.photo, let image = UIImage(data: data) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 56, height: 56)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .accessibilityHidden(true)
                 }
-                Text(meal.date.formatted(date: .omitted, time: .shortened))
-                    .font(.caption)
-                    .foregroundColor(style.secondaryText.color)
+                VStack(alignment: .leading, spacing: style.spacing.xs) {
+                    Text(NewTodayRows.displayName(meal.name, date: meal.date))
+                        .font(.body.weight(.semibold))
+                        .foregroundColor(style.primaryText.color)
+                        .lineLimit(2)
+                    if rowsShowNumbers {
+                        macroLine(meal)
+                    }
+                    Text(meal.date.formatted(date: .omitted, time: .shortened))
+                        .font(.caption)
+                        .foregroundColor(style.secondaryText.color)
+                }
             }
-            Spacer(minLength: style.spacing.s)
-            if NewTodayRows.isEstimated(meal) {
-                Image(systemName: "sparkles")
-                    .font(.caption)
-                    .foregroundColor(style.secondaryText.color)
-                    .accessibilityLabel(T("pd1.estimated"))
-            }
-            if rowsShowNumbers {
-                Text(T("nt3.row.kcal", kcalString(meal.kcal, estimate: meal.isEstimate)))
-                    .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundColor(style.primaryText.color)
+        } trailing: {
+            HStack(spacing: style.spacing.s) {
+                if NewTodayRows.isEstimated(meal) {
+                    Image(systemName: "sparkles")
+                        .font(.caption)
+                        .foregroundColor(style.secondaryText.color)
+                        .accessibilityLabel(T("pd1.estimated"))
+                }
+                if rowsShowNumbers {
+                    Text(T("nt3.row.kcal", kcalString(meal.kcal, estimate: meal.isEstimate)))
+                        .font(.subheadline.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundColor(style.primaryText.color)
+                }
             }
         }
         .surfaceCard()
@@ -763,7 +764,7 @@ extension NewTodayView {
     /// Eiweiß, Kohlenhydrate, Fett einer Zeile mit Farbpunkt; Schätzungen nur gerundet, ohne weiteres „ca.“.
     fileprivate func macroLine(_ meal: Meal) -> some View {
         let style = SurfaceStyle.current
-        return HStack(spacing: style.spacing.s) {
+        return Z2XxlStack(spacing: style.spacing.s) {
             ForEach(NewTodayRows.macros(meal), id: \.key) { macro in
                 HStack(spacing: 3) {
                     Circle().fill(macroColor(macro.key)).frame(width: 6, height: 6).accessibilityHidden(true)

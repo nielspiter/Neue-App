@@ -522,3 +522,14 @@ privat-plan-angaben-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceS
 dark
 privat-plan-angaben-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 NO
 privat-plan-angaben-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
+
+# GP-0080 (D250) Größte Schrift (Bedienungshilfen-Stufe XXXL) in Stufe 2: Heute (mit Wasser-Karte), Wasser-Blatt, Eintragen, Fortschritt, Profil, BMI. Hell. Keine Zahl darf abgeschnitten sein.
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-s2-xxl-]
+# Schriftgröße über das Standard-Startargument von UIKit (wie 9a bis 9e und privat-ax3-), Stufe 2 über -surfaceStage2 YES.
+light
+privat-s2-xxl-heute -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -gain.water.on YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-s2-xxl-wasser-blatt -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -gain.water.on YES -z2WaterSheet YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-s2-xxl-eintragen -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-s2-xxl-fortschritt -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-s2-xxl-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-s2-xxl-bmi -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -z2BmiSheet YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

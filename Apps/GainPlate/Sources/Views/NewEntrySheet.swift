@@ -65,7 +65,7 @@ struct NewEntrySheet: View {
             Image(systemName: choice.systemImage)
                 .font(.title2)
                 .foregroundColor(style.kcalAccent.color)
-                .frame(width: 36)
+                .z2IconSlot(36)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: style.spacing.xs) {
                 Text(T(Stage2Wording.key(choice.titleKey)))

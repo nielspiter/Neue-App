@@ -65,6 +65,11 @@ struct Z2WaterSheetView: View {
     @State private var glasses = 0
     @State private var count = 1
     @ScaledMetric(relativeTo: .body) private var tapSide: CGFloat = 48
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// GP-0080 (D250): größte Schrift in Stufe 2: eine Spalte, Zahl über den Knöpfen.
+    private var xxl: Bool { Z2XxlLayout.stacked(for: typeSize, stage2: SurfaceStyle.isStage2()) }
+    /// Tippfläche der Knöpfe: wächst mit der Schrift, bei größter Schrift höchstens 88 pt, damit beide Knöpfe nebeneinander passen.
+    private var side: CGFloat { xxl ? min(tapSide, 88) : tapSide }
 
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var room: Int { Z2WaterSheet.room(currentGlasses: glasses) }
@@ -98,7 +103,8 @@ struct Z2WaterSheetView: View {
                     Text(T("z2.water.sheet.size"))
                         .font(.headline)
                         .foregroundColor(style.primaryText.color)
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: style.spacing.xs)], spacing: style.spacing.xs) {
+                    LazyVGrid(columns: xxl ? [GridItem(.flexible())] : [GridItem(.adaptive(minimum: 84), spacing: style.spacing.xs)],
+                              spacing: style.spacing.xs) {
                         ForEach(Z2WaterSheet.glassChoices, id: \.self) { ml in
                             Button { glassMl = ml } label: {
                                 Text(T("alltag.water.ml", ml)).font(.subheadline.weight(.semibold)).monospacedDigit()
@@ -119,32 +125,20 @@ struct Z2WaterSheetView: View {
                     Text(T("z2.water.sheet.count"))
                         .font(.headline)
                         .foregroundColor(style.primaryText.color)
-                    HStack(spacing: style.spacing.m) {
-                        Button { step(-1) } label: {
-                            Image(systemName: "minus").frame(width: tapSide, height: tapSide)
+                    if xxl {
+                        VStack(spacing: style.spacing.s) {
+                            countLabel
+                            HStack(spacing: style.spacing.m) {
+                                minusButton
+                                plusButton
+                            }
                         }
-                        .buttonStyle(.plain)
-                        .background(style.secondaryButtonFill.color, in: Circle())
-                        .foregroundColor(style.primaryText.color)
-                        .disabled(count <= 1)
-                        .accessibilityLabel(T("z2.water.sheet.less"))
-                        VStack(spacing: 2) {
-                            Text("\(count)").font(.title.weight(.bold)).monospacedDigit()
-                                .foregroundColor(style.primaryText.color)
-                            Text(T("alltag.water.ml", addMl)).font(.footnote).monospacedDigit()
-                                .foregroundColor(style.secondaryText.color)
+                    } else {
+                        HStack(spacing: style.spacing.m) {
+                            minusButton
+                            countLabel
+                            plusButton
                         }
-                        .frame(maxWidth: .infinity)
-                        .accessibilityElement(children: .combine)
-                        .accessibilityLabel(T("z2.water.sheet.count.a11y", count, addMl))
-                        Button { step(1) } label: {
-                            Image(systemName: "plus").frame(width: tapSide, height: tapSide)
-                        }
-                        .buttonStyle(.plain)
-                        .background(style.secondaryButtonFill.color, in: Circle())
-                        .foregroundColor(style.primaryText.color)
-                        .disabled(count >= room)
-                        .accessibilityLabel(T("z2.water.sheet.more"))
                     }
                     if room == 0 {
                         Text(T("z2.water.sheet.full"))
@@ -173,6 +167,40 @@ struct Z2WaterSheetView: View {
         .background(style.background.color)
         .presentationDetents([.large])
         .onAppear { reload() }
+    }
+
+    private var minusButton: some View {
+        Button { step(-1) } label: {
+            Image(systemName: "minus").frame(width: side, height: side)
+        }
+        .buttonStyle(.plain)
+        .background(style.secondaryButtonFill.color, in: Circle())
+        .foregroundColor(style.primaryText.color)
+        .disabled(count <= 1)
+        .accessibilityLabel(T("z2.water.sheet.less"))
+    }
+
+    private var plusButton: some View {
+        Button { step(1) } label: {
+            Image(systemName: "plus").frame(width: side, height: side)
+        }
+        .buttonStyle(.plain)
+        .background(style.secondaryButtonFill.color, in: Circle())
+        .foregroundColor(style.primaryText.color)
+        .disabled(count >= room)
+        .accessibilityLabel(T("z2.water.sheet.more"))
+    }
+
+    private var countLabel: some View {
+        VStack(spacing: 2) {
+            Text("\(count)").font(.title.weight(.bold)).monospacedDigit()
+                .foregroundColor(style.primaryText.color)
+            Text(T("alltag.water.ml", addMl)).font(.footnote).monospacedDigit()
+                .foregroundColor(style.secondaryText.color)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(T("z2.water.sheet.count.a11y", count, addMl))
     }
 
     private func reload() {
