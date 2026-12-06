@@ -79,7 +79,7 @@ struct Z2EntryAmountSection: View {
         guard let factor = Z2EntryAmount.factor(unit, entered: field, grams: meal.amountGrams, portions: portions)
         else { return }
         let before = MealSnapshot(meal)
-        withAnimation(.snappy) {
+        Z2Motion.change(.snappy) {
             if let grams = meal.amountGrams {
                 meal.setAmount(grams: grams * factor)
             } else {
