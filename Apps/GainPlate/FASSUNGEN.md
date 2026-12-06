@@ -25,3 +25,18 @@ Nichts wurde gelöscht.
 | Suche | Leerer Treffer bietet „Eigenes Lebensmittel anlegen“ mit Suchwort | D106 |
 | Hilfe | Artikel Wochenleiste und Rückgängig; Karte „So hängt GainPlate zusammen“ nennt Heute, Foto, Fortschritt, Profil | D142–D144, D160 |
 | Fotoliste | Private Bilder n20–n31 (Wiegungen, Lebensmittel, Erinnerungen, Health, Einstellungen, Hilfe, Detail, Portion, Gewicht, Training, dunkel) | D128–D140, D161 |
+
+## Übernahmen von Zugang 2 (nachgetragen, GP-0013)
+
+Jede Übernahme ist mit dem Zusammenführen nach `claude/project-thread-rszyxa` am angegebenen Datum (UTC) im Verlauf enthalten. Nichts wurde gelöscht.
+
+| Datum | Übernahme | PR |
+|---|---|---|
+| 6.12.2026 00:22 | GP-0003: Kontrast-Grau an zwei Stellen angehoben (Delta-Kapsel, Tagesziele) | 20 |
+| 6.12.2026 00:22 | GP-0004: größte Schrift bei Fortschritt-Diagrammen und Foto-Schnellblättern | 21 |
+| 6.12.2026 00:22 | GP-0008: Grundlebensmittel-Liste für die Suche (387 Einträge, nur Namen und Synonyme) | 23 |
+| 6.12.2026 00:33 | D72 (A-2026-12-05-19): Wochen-Umschalter und Energie-Karte im Fotolauf | 11 |
+| 6.12.2026 02:00 | D179/D180: Hilfe-Wege auf der neuen Oberfläche | 38 |
+| 6.12.2026 02:00 | D183: Suche-Prüfsatz als Test | 39 |
+| 6.12.2026 03:35 | DA-0001: Tests für Logik ohne Oberfläche | 46 |
+| 6.12.2026 03:58 | DA-Z2-0003: weitere Tests für Logik ohne Oberfläche (53 Tests, kein App-Code geändert) | 57 |
