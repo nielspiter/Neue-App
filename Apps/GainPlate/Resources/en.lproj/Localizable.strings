@@ -4648,3 +4648,5 @@
 "s2.ns.help3.logging.body" = "Use the plus button on “Today”: Take a photo, Scan barcode, Search and Pick from kept, plus Log workout and Log weight. Search finds foods from the database and your own foods and dishes. Only what you photograph or describe for an estimate is sent to the AI service.";
 "s2.ns.help3.diary.title" = "Edit, keep and repeat entries";
 "s2.ns.help3.diary.body" = "On “Today”, tap an entry to see and change its amount and values. Swipe right: “Keep” or “Log again”. Swipe left: delete; for a few seconds you can bring it back with “Undo”. Press and hold offers the same actions; pick another day in the week bar at the top.";
+"s2.days.title" = "Days with entries: %d of %d";
+"s2.days.note" = "The last 7 days. A day off is not a setback.";
