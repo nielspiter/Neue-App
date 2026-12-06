@@ -4460,6 +4460,11 @@
 "ns.micro.sugar" = "Sugar";
 "ns.micro.sodium" = "Sodium";
 "ns.micro.note" = "From package and list values. Photo estimates don't include these.";
+"ns.micro.ring.of" = "of %@";
+"ns.micro.ring.a11y.known" = "%@: %@ of %@, ring %d percent full";
+"ns.micro.ring.a11y.plain" = "%@: %@";
+"ns.micro.ring.a11y.unknown" = "%@: not known";
+"ns.micro.ring.note" = "For fiber and sodium, the ring shows where you stand against the reference value. A full ring stays full.";
 "ns.pages.a11y" = "Card %d of %d";
 "s2.today.more" = "More nutrients";
 "s2.today.less" = "Show less";

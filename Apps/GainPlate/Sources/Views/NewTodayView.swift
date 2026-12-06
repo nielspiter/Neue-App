@@ -59,7 +59,7 @@ struct NewTodayView: View {
                 if showsNumbers {
                     // Wisch-Karten wie im Leitbild (D22): Kalorien + Makros, weitere Nährwerte, Wasser.
                     NewTodayPages(meals: todayMeals, showsWater: NewWaterAmounts.showsCard(protectionShows: ProtectionGate.shows(.waterSteps, gate), waterOn: waterOn), isToday: isToday,
-                                  day: day) {
+                                  day: day, showsTargets: ProtectionGate.showsNumbers(.nutrients, gate)) {
                         VStack(spacing: style.spacing.s) {
                             kcalCard
                             macroTiles
