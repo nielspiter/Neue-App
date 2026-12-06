@@ -28,6 +28,31 @@ Stand 6.12.2026. Quelle: Anweisungen von Niels im Chat von Zugang 2. Änderungen
   - Apotheke: „Du bist Zugang 2 für das Apotheken-Gehirn. Lies REGELN-ALLGEMEIN.md und aufgaben/LIESMICH.md und arbeite.“
 - Dieser Chat heißt seit 14:18 UTC „Apps · Alle · Zugang 2 Dauerbetrieb“ und macht nur noch Apps. Die Apotheke läuft seit 14:22 UTC im eigenen Chat „Apotheke · Gehirn“ (Umgebung „Apotheken-Gehirn“).
 
+## Chat-Wechsel und Wissen sichern (von Niels bestätigt 6.12.2026, 14:34 UTC)
+- **Nur ein aktiver Chat pro Bereich** (`Apps · Alle · Teil N`, `Apotheke · Gehirn · Teil N`). Schlagwörter: `apps` bzw. `apotheke`. Eigene Chats für eine App nur, wenn Niels das ausdrücklich will.
+- **Wechsel nach der ersten automatischen Zusammenfassung:**
+  1. Keine neuen Helfer mehr starten.
+  2. Auf laufende Helfer warten, Ergebnisse prüfen und eintragen.
+  3. Direkt danach: Abschluss-Check (siehe unten), Nachfolger mit Startsatz und nächster Teil-Nummer starten, sich selbst in „ALT · …“ umbenennen, eigene Wecker löschen, aufhören.
+  4. Der Nachfolger archiviert den alten Chat (nicht löschen).
+  - Sicherung: Läuft nach 2 Stunden noch ein Helfer, trotzdem wechseln. Sein Ergebnis liegt auf GitHub (Zweig/PR); der Nachfolger prüft es dort.
+- **Sofort wechseln**, wenn Verwechslungen oder Widersprüche zu den Dateien auffallen.
+- **Alles Wichtige sofort in Dateien, nie nur im Chat:**
+
+| Was | Wohin | Wann |
+|---|---|---|
+| Ergebnisse (Aufgaben, Prüfungen, Links) | Aufgabendatei und „Stand“ der App | sofort nach der Prüfung |
+| Entscheidungen von Niels | Regeldatei der passenden Ebene, wörtlich, mit Datum | sofort, nach seinem Ja |
+| Erkenntnisse (Fallen, Eigenheiten) | Abschnitt „Erkenntnisse“ der App bzw. hier | sofort |
+| Werkzeuge, Helfer-Vorlagen | `koordination/zugang2/werkzeuge/` | bei jeder Änderung |
+| Offene Fragen | an Zugang 1: `docs/abstimmung/an-ersten-zugang.md`; an Niels: Abschnitt „Offen für Niels“ | sofort |
+
+- **Abschluss-Check vor jedem Wechsel:** diese fünf Zeilen durchgehen; laufende Helfer und offene PRs im Stand nennen.
+
+## Offen für Niels
+- Weckabstand: 15-Minuten-Sicherung statt 1 Minute (Vorschlag, nicht entschieden).
+- Ablage von Dokumenten (PDF usw.) in Google Drive „Neu“ (Vorschlag, nicht entschieden).
+
 ## Dauerbetrieb und Sparsamkeit
 - Aktuell (Anweisung Niels): Erinnerung alle 1 Minute, dazu stündliche Runde.
 - Vorschlag an Niels, noch nicht entschieden: Erinnerung nur alle 15 Minuten als Sicherheitsnetz, 4–6 Helfer dauerhaft beschäftigt halten, leere Runden ohne Chat-Nachricht. Bis zur Entscheidung gilt die 1-Minuten-Regel.
