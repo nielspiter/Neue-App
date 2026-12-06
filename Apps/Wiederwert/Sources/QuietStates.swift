@@ -14,6 +14,8 @@ struct QuietNotice: Equatable {
         case dismiss
         /// Zum Stapel wechseln (faire Grenze erreicht).
         case stack
+        /// Das Teil öffnen, um das es im Hinweis geht (Ladenhüter).
+        case openItem
     }
 
     let title: String
@@ -43,6 +45,23 @@ struct QuietNotice: Equatable {
         return QuietNotice(title: T("cap.title"),
                            body: FairCap.noticeText(start, inTrial: inTrial, now: now, calendar: calendar, locale: locale),
                            actionTitle: T("cap.toStack"), action: .stack)
+    }
+
+    /// Paket WW-0054: „liegt lange, Preis senken?“ in ruhiger Optik. Nur wenn die Erinnerung an Ladenhüter im Profil an ist
+    /// (`wanted`), die Preisanzeige an ist und es einen Vorschlag gibt; die Zahl kommt allein aus `Selling.staleSuggestion`.
+    /// `withAction`: Im Stapel führt ein Knopf zum Teil; im Teil selbst steht der Hinweis ohne Knopf.
+    static func stale(title: String, suggestion: Double?, currency: String, wanted: Bool, showPrice: Bool,
+                      withAction: Bool) -> QuietNotice? {
+        guard wanted, showPrice, let suggestion else { return nil }
+        return QuietNotice(title: T("stale.title"), body: T("stale.body", title, Money.format(suggestion, currency: currency)),
+                           actionTitle: withAction ? T("stale.action") : "", action: .openItem)
+    }
+
+    static func stale(of item: ClosetItem, wanted: Bool, showPrice: Bool, withAction: Bool, now: Date = .now) -> QuietNotice? {
+        guard wanted, showPrice else { return nil }
+        return stale(title: Selling.safeTitle(of: item), suggestion: Selling.staleSuggestion(of: item, now: now),
+                     currency: item.analysis?.price.normalized.currency ?? "EUR", wanted: wanted, showPrice: showPrice,
+                     withAction: withAction)
     }
 
     /// Hinweis nach einer fehlgeschlagenen Auswertung. `nil`, wo der Kern schon vorher fragt (fehlende Zustimmung).

@@ -315,6 +315,7 @@
 "stack.search" = "Search item or brand";
 "stale.title" = "Slow seller";
 "stale.body" = "%1$@ has been online for 14 days. Lower it to about %2$@?";
+"stale.action" = "View item";
 "stale.push.title" = "Online for 14 days";
 "stale.push.body" = "%@ has no buyer yet. A slightly lower price often helps.";
 "profile.evening" = "Evening session at 7 pm";

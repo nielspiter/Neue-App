@@ -71,3 +71,45 @@ final class QuietStatesTests: XCTestCase {
         }
     }
 }
+
+/// Paket WW-0054: Ladenhüter-Hinweis der neuen Oberfläche. Sichtbar nur bei eingeschalteter Erinnerung, eingeschalteter
+/// Preisanzeige und vorhandenem Vorschlag; die Zahl kommt allein aus `Selling.staleSuggestion`.
+final class StaleNoticeTests: XCTestCase {
+    func testHiddenWhenReminderOff() {
+        XCTAssertNil(QuietNotice.stale(title: "Jacke", suggestion: 35, currency: "EUR", wanted: false, showPrice: true, withAction: true))
+    }
+
+    func testHiddenWithoutSuggestion() {
+        XCTAssertNil(QuietNotice.stale(title: "Jacke", suggestion: nil, currency: "EUR", wanted: true, showPrice: true, withAction: true))
+    }
+
+    func testHiddenWhenPriceDisplayOff() {
+        XCTAssertNil(QuietNotice.stale(title: "Jacke", suggestion: 35, currency: "EUR", wanted: true, showPrice: false, withAction: true))
+    }
+
+    func testShownWithSuggestionAndTakesNumberFromIt() throws {
+        let listed = Calendar.current.date(byAdding: .day, value: -20, to: .now)!
+        let lower = try XCTUnwrap(Selling.staleSuggestion(stage: .listed, listedAt: listed, askingPrice: 40, quickPrice: 20))
+        XCTAssertEqual(lower, 35)
+        let notice = try XCTUnwrap(QuietNotice.stale(title: "Jacke", suggestion: lower, currency: "EUR", wanted: true, showPrice: true, withAction: true))
+        XCTAssertEqual(notice.title, T("stale.title"))
+        XCTAssertEqual(notice.body, T("stale.body", "Jacke", Money.format(35, currency: "EUR")))
+        XCTAssertFalse(notice.actionTitle.isEmpty)
+        XCTAssertFalse(notice.actionTitle.hasPrefix("stale."), "Übersetzung fehlt")
+        XCTAssertEqual(notice.action, .openItem)
+    }
+
+    /// Im Teil selbst steht der Hinweis ohne Knopf.
+    func testNoButtonInsideItem() throws {
+        let notice = try XCTUnwrap(QuietNotice.stale(title: "Jacke", suggestion: 35, currency: "EUR", wanted: true, showPrice: true, withAction: false))
+        XCTAssertTrue(notice.actionTitle.isEmpty)
+    }
+
+    /// Mit Teil: ein neu eingestelltes Teil (nicht online) hat keinen Vorschlag, also keine Karte.
+    func testItemWithoutSuggestionHasNoNotice() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoItem", withExtension: "json"))
+        let analysis = try JSONDecoder().decode(ResaleAnalysis.self, from: Data(contentsOf: url))
+        let item = ClosetItem(analysis: analysis, photo: Data([1]), strategy: .fair)
+        XCTAssertNil(QuietNotice.stale(of: item, wanted: true, showPrice: true, withAction: true))
+    }
+}

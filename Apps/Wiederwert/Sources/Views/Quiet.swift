@@ -83,9 +83,18 @@ struct QuietRowLabel: View {
 struct QuietNoticeCard: View {
     @Environment(\.theme) private var theme
     let notice: QuietNotice
+    /// WW-0054: Karte im Stil der nahen Fassung (`SurfaceStyle`) statt der Karte des Kerns. Nur mit der neuen Oberfläche setzen.
+    var surfaced = false
     let onAction: (QuietNotice.Action) -> Void
 
     var body: some View {
+        Group {
+            if surfaced { surfacedBody } else { plainBody }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private var plainBody: some View {
         Card(padding: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(notice.title).font(theme.font(.body, weight: .semibold))
@@ -95,6 +104,25 @@ struct QuietNoticeCard: View {
                 TextButton(notice.actionTitle) { onAction(notice.action) }
             }
         }
-        .accessibilityElement(children: .contain)
+    }
+
+    private var surfacedBody: some View {
+        let style = SurfaceStyle.current
+        return VStack(alignment: .leading, spacing: style.spacing.s) {
+            Text(notice.title).font(theme.font(.body, weight: .semibold)).foregroundStyle(style.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(notice.body).font(theme.font(.body)).foregroundStyle(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+            if !notice.actionTitle.isEmpty {
+                Button { onAction(notice.action) } label: {
+                    Text(notice.actionTitle).font(theme.font(.body, weight: .semibold)).foregroundStyle(style.accentText.color)
+                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        .tapTarget(alignment: .leading)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
     }
 }
