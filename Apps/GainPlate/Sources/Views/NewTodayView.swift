@@ -35,6 +35,9 @@ struct NewTodayView: View {
     @State private var pendingMealRemoval: Meal?
     /// D135: nur Bildschirmfotos (`-shotNewDetail YES`): erste Mahlzeit des Tages gleich im Detail offen.
     @State private var shotMeal: Meal?
+    /// GP-0125 (D287): Plus an einer Mahlzeit öffnet „Eintragen“ mit diesem Platz.
+    @State private var mealAdd: Z2MealGroups.AddTarget?
+    @AppStorage(MealSlots.storageKey) private var slotsRaw = ""
     /// D110: dasselbe für Training.
     @State private var pendingExerciseRemoval: ExerciseEntry?
     /// D199: bei Stufe 2 blendet die eine Rückgängig-Leiste (`UndoBar`) gelöschte Einträge bis zum Ablauf aus.
@@ -159,7 +162,8 @@ struct NewTodayView: View {
                 } else {
                     if isStage2 {
                         // GP-0034 (D205): Stufe 2 gruppiert nach Tageszeit, je Gruppe eine Kopfzeile mit Summe.
-                        ForEach(TodayTimeGroups.groups(of: todayMeals)) { group in
+                        // GP-0125 (D287): auch leere Mahlzeiten als Kopfzeile, mit kleinem Plus (`Z2MealGroups`).
+                        ForEach(Z2MealGroups.rows(of: todayMeals)) { group in
                             groupHeader(group)
                                 .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                             ForEach(group.meals) { meal in mealEntry(meal) }
@@ -180,6 +184,9 @@ struct NewTodayView: View {
             .navigationDestination(item: $shotMeal) { meal in MealDetailView(meal: meal) }
             .task {
                 if UserDefaults.standard.bool(forKey: "shotNewDetail"), shotMeal == nil { shotMeal = todayMeals.first }
+            }
+            .sheet(item: $mealAdd) { target in
+                QuickAddView(day: target.day, slotID: target.slotID)
             }
             .sheet(isPresented: $showsDaySheet) {
                 NewDaySheet(summary: summary, plan: planStore.plan)
@@ -749,27 +756,43 @@ struct NewTodayView: View {
 
     /// GP-0034: Kopfzeile einer Tageszeit-Gruppe (Name links, Summe rechts; ohne Zahlen im Schutzfall).
     private func groupHeader(_ group: TodayTimeGroups.Group) -> some View {
-        Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
-            Text(T(group.kind.titleKey))
-                .font(.subheadline.weight(.semibold))
-                .foregroundColor(style.primaryText.color)
-        } trailing: {
-            if rowsShowNumbers {
-                Text(T("nt3.row.kcal", ApproxDisplay.kcalNumber(group.totalKcal, estimate: group.hasEstimate)))
-                    .font(.subheadline)
-                    .monospacedDigit()
-                    .foregroundColor(style.secondaryText.color)
+        HStack(alignment: .center, spacing: style.spacing.xs) {
+            Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
+                Text(T(group.kind.titleKey))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(style.primaryText.color)
+            } trailing: {
+                if Z2MealGroups.showsSum(group, showsNumbers: rowsShowNumbers) {
+                    Text(T("nt3.row.kcal", ApproxDisplay.kcalNumber(group.totalKcal, estimate: group.hasEstimate)))
+                        .font(.subheadline)
+                        .monospacedDigit()
+                        .foregroundColor(style.secondaryText.color)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(groupSpoken(group))
+            .accessibilityAddTraits(.isHeader)
+            if Z2MealGroups.showsPlus(day: day) {
+                Button {
+                    mealAdd = Z2MealGroups.addTarget(for: group.kind, day: day, slots: MealSlots.decode(slotsRaw))
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.footnote.weight(.bold))
+                        .foregroundColor(style.secondaryText.color)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T(Z2MealGroups.addA11yKey, T(group.kind.titleKey)))
             }
         }
         .padding(.top, style.spacing.s)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(groupSpoken(group))
-        .accessibilityAddTraits(.isHeader)
     }
 
     /// Vorlesetext einer Gruppe: „Frühstück, 2 Einträge, zusammen 520 kcal“ (Zahl nur, wenn Zahlen gezeigt werden).
     private func groupSpoken(_ group: TodayTimeGroups.Group) -> String {
-        let count = T(group.meals.count == 1 ? "z2.group.count.one" : "z2.group.count.many", String(group.meals.count))
+        let count = group.meals.isEmpty ? T(Z2MealGroups.emptyCountKey)
+            : T(group.meals.count == 1 ? "z2.group.count.one" : "z2.group.count.many", String(group.meals.count))
         guard rowsShowNumbers else { return T("z2.group.spoken.plain", T(group.kind.titleKey), count) }
         let sum = T("nt3.row.kcal", ApproxDisplay.kcalNumber(group.totalKcal, estimate: group.hasEstimate))
         return T("z2.group.spoken", T(group.kind.titleKey), count, sum)
