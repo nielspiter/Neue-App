@@ -7,7 +7,7 @@
 | Eingaben | Zweig `claude/project-thread-e4wcma` ab 3405fb80; `docs/MESSLATTE.md`. |
 | Klasse und Modell | M (Opus), Endprüfung X |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2; Prüfung und Übernahme Wiederwert-Strang |
+| Bearbeiter und Prüfer | Zugang 2 (Opus, Endprüfung X durch eigenen Opus-Prüfer-Helfer, Prüfung Opus), seit 6.12. 13:31 UTC; Prüfung und Übernahme Wiederwert-Strang |
 | Ergebnis | – |
 
 **Regel (Wiederwert-Strang 6.12. 09:59 UTC):** Neue Stellen fragen nur `NewSurface.isOn` ab, kein `@AppStorage` und kein direktes Lesen des Schlüssels `newSurface`.
