@@ -12,7 +12,9 @@ import XCTest
 /// und stehen im Log als „nicht in der Liste“.
 ///
 /// Der Test schreibt die Quote und alle Fehltreffer ins Log (Zeilen beginnen mit „D183“) und schlägt nur fehl, wenn die
-/// Quote für Platz 1 unter `minimumTop1` fällt.
+/// Quote für Platz 1 unter `minimumTop1` fällt. Die CI zeigt nur das Ende der Test-Ausgabe; deshalb steht die
+/// Zusammenfassung (Quote, Gruppen, Fehltreffer, deren Lebensmittel in der Liste steht) noch einmal ganz am Schluss
+/// aller Tests (`SummaryAtEnd`).
 final class SearchCheckSetTests: XCTestCase {
 
     /// Untergrenze für Platz 1 über alle 250 Fälle. Vorgerechnet (Python-Nachbau der Suche, 6.12.2026): 115 von 250 = 46 %.
@@ -76,6 +78,7 @@ final class SearchCheckSetTests: XCTestCase {
         var inListTop1 = 0
         var groups: [String: (total: Int, top1: Int)] = [:]
         var misses: [String] = []
+        var shortMisses: [String] = []
 
         for item in cases {
             let accepted = Set((Self.accepted[item.id] ?? "").split(separator: " ").map(String.init))
@@ -93,6 +96,7 @@ final class SearchCheckSetTests: XCTestCase {
             if !first {
                 let shown = hits.isEmpty ? "keine Treffer" : hits.map { $0.de }.joined(separator: " / ")
                 let reason = accepted.isEmpty ? " [nicht in der Liste]" : ""
+                if !accepted.isEmpty { shortMisses.append("\(item.id) \(item.begriff) → \(hits.first?.de ?? "nichts")") }
                 misses.append("D183 Fehltreffer \(item.id) „\(item.begriff)“\(reason): erwartet \(item.erwartet_erster_treffer); "
                               + "gezeigt: \(shown)")
             }
@@ -100,20 +104,42 @@ final class SearchCheckSetTests: XCTestCase {
 
         let total = cases.count
         let rate = total > 0 ? Double(top1) / Double(total) : 0
-        print(String(format: "D183 Trefferquote Platz 1: %d von %d = %.1f %%", top1, total, rate * 100))
-        print(String(format: "D183 Trefferquote unter den ersten 3: %d von %d = %.1f %%", top3, total,
-                     Double(top3) / Double(max(total, 1)) * 100))
-        print(String(format: "D183 Nur Fälle, deren Lebensmittel in der Liste steht: %d von %d = %.1f %%", inListTop1, inList,
-                     Double(inListTop1) / Double(max(inList, 1)) * 100))
+        var summary: [String] = [
+            String(format: "D183 Trefferquote Platz 1: %d von %d = %.1f %%", top1, total, rate * 100),
+            String(format: "D183 Trefferquote unter den ersten 3: %d von %d = %.1f %%", top3, total,
+                   Double(top3) / Double(max(total, 1)) * 100),
+            String(format: "D183 Nur Fälle, deren Lebensmittel in der Liste steht: %d von %d = %.1f %%", inListTop1, inList,
+                   Double(inListTop1) / Double(max(inList, 1)) * 100)
+        ]
         for name in groups.keys.sorted() {
-            if let group = groups[name] {
-                print("D183 Gruppe \(name): \(group.top1) von \(group.total)")
-            }
+            if let group = groups[name] { summary.append("D183 Gruppe \(name): \(group.top1) von \(group.total)") }
         }
         for line in misses { print(line) }
+        for line in summary { print(line) }
+
+        // Kurzfassung ans Ende aller Tests: Fehltreffer, deren Lebensmittel es in der Liste gibt, vier je Zeile.
+        var end = summary
+        end.append("D183 Fehltreffer mit Lebensmittel in der Liste (\(shortMisses.count), Begriff → erster Treffer):")
+        var index = 0
+        while index < shortMisses.count {
+            end.append("D183   " + shortMisses[index..<min(index + 4, shortMisses.count)].joined(separator: " | "))
+            index += 4
+        }
+        SummaryAtEnd.shared.lines = end
+        XCTestObservationCenter.shared.addTestObserver(SummaryAtEnd.shared)
 
         XCTAssertGreaterThanOrEqual(rate, Self.minimumTop1,
                                     "Trefferquote Platz 1 unter der Untergrenze; Fehltreffer stehen im Log (D183)")
+    }
+
+    /// Druckt die Zusammenfassung, wenn alle Tests des Pakets fertig sind (damit sie im gekürzten CI-Log steht).
+    private final class SummaryAtEnd: NSObject, XCTestObservation {
+        static let shared = SummaryAtEnd()
+        var lines: [String] = []
+
+        func testBundleDidFinish(_ testBundle: Bundle) {
+            for line in lines { print(line) }
+        }
     }
 
     /// Fall → Kennungen in `BasicFoods.json`, die als richtiger erster Treffer zählen (mit Leerzeichen getrennt).
