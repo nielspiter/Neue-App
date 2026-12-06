@@ -4257,7 +4257,7 @@
 "s2.plate.a11y" = "%1$@ von %2$@ kcal. %3$@";
 "s2.plate.empty" = "noch nichts eingetragen";
 "nt3.empty" = "Noch nichts eingetragen. Tippe auf den Foto-Knopf, dann steht hier deine erste Mahlzeit.";
-"s2.nt3.empty" = "Noch nichts eingetragen, und das ist in Ordnung. Wenn du magst, Foto oder Plus-Knopf.";
+"s2.nt3.empty" = "Noch nichts eingetragen, und das ist in Ordnung. Mach ein Foto oder tippe auf das Plus.";
 /* Paket P3 Ende */
 
 /* Paket P4/P5 (neue Oberfläche): Wochenleiste und Eintragen-Blatt */
@@ -4743,7 +4743,7 @@
 "s2.ns.search.emptyIdle" = "Hier erscheinen gemerkte und zuletzt gegessene Lebensmittel. Such oben, um zu beginnen.";
 "s2.ns.search.offline" = "Gerade keine Verbindung. Eigenes und Gemerktes findest du trotzdem.";
 "s2.err.offline.title" = "Gerade kein Netz";
-"s2.err.offline.body" = "Ohne Verbindung keine Auswertung. Trag die Mahlzeit anders ein, das geht auch ohne Netz.";
+"s2.err.offline.body" = "Ohne Netz geht keine Fotoauswertung. Probier es gleich noch einmal oder trag die Mahlzeit anders ein.";
 "s2.err.offline.barcode.body" = "Ohne Verbindung lässt sich der Code nicht nachschlagen. Eigenes findest du auch ohne Netz.";
 "s2.err.photoFailed.title" = "Die Auswertung hat nicht geklappt";
 "s2.err.photoFailed.body" = "Es wurde nichts gezählt. Versuch es noch einmal, oder trag die Mahlzeit anders ein.";

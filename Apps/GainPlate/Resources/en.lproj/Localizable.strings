@@ -4257,7 +4257,7 @@
 "s2.plate.a11y" = "%1$@ of %2$@ kcal. %3$@";
 "s2.plate.empty" = "nothing logged yet";
 "nt3.empty" = "Nothing logged yet. Tap the photo button and your first meal will show up here.";
-"s2.nt3.empty" = "Nothing logged yet, and that is fine. Whenever you like: a photo or the plus button.";
+"s2.nt3.empty" = "Nothing logged yet, and that is fine. Take a photo or tap the plus.";
 /* Paket P3 Ende */
 
 /* Paket P4/P5 (neue Oberfläche): Wochenleiste und Eintragen-Blatt */
@@ -4743,7 +4743,7 @@
 "s2.ns.search.emptyIdle" = "Your kept and recently eaten foods appear here. Search above to get started.";
 "s2.ns.search.offline" = "No connection right now. Your own and kept foods still work.";
 "s2.err.offline.title" = "No connection right now";
-"s2.err.offline.body" = "No connection, no estimate. Log the meal another way, that works offline too.";
+"s2.err.offline.body" = "Photos can't be estimated offline. Try again soon, or log the meal another way.";
 "s2.err.offline.barcode.body" = "Without a connection the code can't be looked up. Your own foods work offline too.";
 "s2.err.photoFailed.title" = "The estimate didn't work";
 "s2.err.photoFailed.body" = "Nothing was counted. Try again, or log the meal another way.";
