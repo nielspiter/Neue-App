@@ -7,8 +7,8 @@
 | Eingaben | Zweig `claude/project-thread-e4wcma` ab 3405fb80; `docs/MESSLATTE.md`. |
 | Klasse und Modell | M (Opus), Endprüfung X |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2 (Opus, Endprüfung X durch eigenen Opus-Prüfer-Helfer, Prüfung Opus), seit 6.12. 13:31 UTC; Prüfung und Übernahme Wiederwert-Strang |
-| Ergebnis | – |
+| Bearbeiter und Prüfer | Zugang 2 (Opus), X-Prüfung frischer Opus |
+| Ergebnis | PR 184 (Kopf babfdd5e, nachgebessert nach X-Prüfung), Lauf grün 260/260 (Zweig claude/zugang2-ww-0031-lauf, 0cd0d109). Offen: mode=check_offer kommt im Vermittler nicht an (an-ersten-zugang), privacy.html unvollständig. |
 
 **Regel (Wiederwert-Strang 6.12. 09:59 UTC):** Neue Stellen fragen nur `NewSurface.isOn` ab, kein `@AppStorage` und kein direktes Lesen des Schlüssels `newSurface`.
 
