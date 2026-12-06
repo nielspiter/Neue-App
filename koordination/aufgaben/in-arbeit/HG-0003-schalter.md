@@ -7,8 +7,8 @@
 | Eingaben | `Apps/Habgut/Sources` auf `claude/project-thread-hebc7k`; Vorbild `Apps/GainPlate/Sources/NewSurface.swift`, `Apps/GainPlate/Sources/Design/SurfaceStyle.swift`; Nie-Liste im Inventar `docs/branche/zugang2/Habgut-leitbild-inventar.md` (Zweig `claude/zugang2-habgut-leitbild`), Abschnitt 3 |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | Zugang 2, seit 6.12.2026 02:05 UTC |
-| Ergebnis | |
+| Bearbeiter und Prüfer | geliefert, wartet auf Prüfung und Zusammenführen durch Zugang 1. Zugang 2, seit 6.12.2026 02:05 UTC |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/41 im Sammelzweig claude/zugang2-habgut-nah (9ac74f9e, Zweig neu von hebc7k). Schalter `newSurface` (liest Text „YES“, ab Werk aus), `SurfaceStyle` mit Tintenblau 2B4C7E / Messing B8893B aus App-Symbol und Recipe; „Garantie abgelaufen“ mit Schalter Ocker 8F4A0E/F2A65A statt Rot. 20 Schrift-Flächen-Paare ≥ 4,5:1 (knappstes 4,86). Tests `NewSurfaceTests`, `SurfaceContrastTests`. **Nicht kompiliert** (Habgut in der CI pausiert). |
 
 Quelle: Bauplan `docs/branche/zugang2/Habgut-bauplan.md` auf Zweig `claude/zugang2-hg-0002` (Abschnitt 1, Paket HG-1). Habgut-Bau startet etwa am 24.12.2026; vorher nicht nehmen. Kern (`Packages/PhotoCore`) unverändert. Kennung vergibt Zugang 1.
 

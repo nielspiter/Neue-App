@@ -33,3 +33,4 @@ Zeit UTC | Paket | Restkontingent
 2026-12-06 01:34 UTC | WW-0004/0005/0006 im Sammelzweig; alle 8 Wiederwert-Pakete (WW-0002 bis 0009) geliefert | nicht ablesbar
 2026-12-06 01:35 UTC | GainPlate D179/D180/D183 begonnen | nicht ablesbar
 2026-12-06 01:57 UTC | GainPlate D179/D180/D183 geliefert (PR 38, 39, CI grün) | nicht ablesbar
+2026-12-06 02:00 UTC | ZK-0008, HG-0003 in Sammelzweigen | nicht ablesbar
