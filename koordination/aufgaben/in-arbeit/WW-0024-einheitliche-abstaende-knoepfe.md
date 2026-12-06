@@ -8,7 +8,7 @@
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
 | Bearbeiter und Prüfer | Zugang 2 (Sonnet-Helfer, Prüfung Opus), Übernahme durch den Wiederwert-Strang |
-| Ergebnis | – |
+| Ergebnis | PR 166 (2f274173), nach e4wcma, nicht gemergt. SurfaceStyle: minButtonHeight 44 + effectiveButtonHeight (Haupt-/Nebenknopf), SurfaceSpacing.cozy = 12, gemeinsame Ansicht SurfacePrimaryButton. Ausreißer angeglichen (Liste im PR): s+xs → cozy (gleicher Wert), feste 8/16 → spacing.s/m (gleich), BuyerRepliesCard 6 → 8 (einzige sichtbare Änderung, nur neue Oberfläche); AfterShare/Vorschau-Knopf auf SurfacePrimaryButton. Alte Oberfläche unverändert. Test SurfaceMetricsTests (5). Überschneidung mit PR 158 (kleine Wert-Tausche) im PR genannt. Wegwerf-Lauf claude/zugang2-ww-0024-lauf (a6e4eafe = Kopf + nur aktive_apps.txt), „App bauen (Wiederwert)“ grün, 230 Tests, 0 Fehler. |
 
 **Regel (Wiederwert-Strang 6.12. 09:59 UTC):** Neue Stellen fragen nur `NewSurface.isOn` ab, kein `@AppStorage` und kein direktes Lesen des Schlüssels `newSurface`.
 
