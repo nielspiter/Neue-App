@@ -1,4 +1,5 @@
 import XCTest
+import PhotoCore
 @testable import GainPlate
 
 final class Z2PlateTests: XCTestCase {
@@ -6,6 +7,8 @@ final class Z2PlateTests: XCTestCase {
         let name = "test.z2Plate.\(UUID().uuidString)"
         return try XCTUnwrap(UserDefaults(suiteName: name))
     }
+
+    private func total(_ s: [Z2Plate.Slice]) -> Double { s.reduce(0) { $0 + $1.fraction } }
 
     func testOffByDefault() throws {
         let d = try suite()
@@ -23,31 +26,59 @@ final class Z2PlateTests: XCTestCase {
         XCTAssertTrue(Z2Plate.isOn(defaults: d, fallback: false), "Argument + Stufe 2: Teller")
     }
 
-    func testSharesSumTo100() {
-        let s = Z2Plate.shares(protein: 100, carbs: 250, fat: 70)
-        XCTAssertEqual(s.count, 3)
-        XCTAssertEqual(s.reduce(0, +), 100, accuracy: 0.0001)
-        XCTAssertEqual(s[0], 400.0 / 2030.0 * 100, accuracy: 0.0001)
-        XCTAssertEqual(s[1], 1000.0 / 2030.0 * 100, accuracy: 0.0001)
-        XCTAssertEqual(s[2], 630.0 / 2030.0 * 100, accuracy: 0.0001)
+    func testSlicesSumEqualsRingProgress() {
+        let s = Z2Plate.slices(entries: [(.breakfast, 500), (.lunch, 700), (.snack, 300)], targetKcal: 3000)
+        XCTAssertEqual(total(s), 1500.0 / 3000.0, accuracy: 0.0001, "Summe = Tagesstand wie der Ring")
+        XCTAssertEqual(s.map(\.kind), [.breakfast, .lunch, .snack])
     }
 
-    func testSingleMacroIsWholePlate() {
-        XCTAssertEqual(Z2Plate.shares(protein: 0, carbs: 0, fat: 10), [0, 0, 100])
+    func testSameSlotIsAddedUp() {
+        let s = Z2Plate.slices(entries: [(.lunch, 300), (.lunch, 200)], targetKcal: 1000)
+        XCTAssertEqual(s, [Z2Plate.Slice(kind: .lunch, fraction: 0.5)])
     }
 
-    func testUnknownOrZeroDoesNotCrash() {
-        XCTAssertEqual(Z2Plate.shares(protein: 0, carbs: 0, fat: 0), [0, 0, 0])
-        XCTAssertEqual(Z2Plate.shares(protein: -5, carbs: -1, fat: -2), [0, 0, 0])
-        XCTAssertEqual(Z2Plate.shares(protein: .nan, carbs: .infinity, fat: .nan), [0, 0, 0])
-        let mixed = Z2Plate.shares(protein: .nan, carbs: 10, fat: -3)
-        XCTAssertEqual(mixed, [0, 100, 0])
+    func testEmptyDay() {
+        XCTAssertTrue(Z2Plate.slices(entries: [], targetKcal: 2500).isEmpty)
+        XCTAssertTrue(Z2Plate.slices(entries: [(.lunch, 0)], targetKcal: 2500).isEmpty)
     }
 
-    /// Schutzfall: die Karte mit Zahlen (und damit Ring bzw. Teller) wird nur bei `showsNumbers` gebaut; der Teller
-    /// hat selbst keine Zahlen und keine Ziele.
-    func testPlateCarriesNoNumbersOrTargets() {
-        XCTAssertEqual(Z2Plate.shares(protein: 1, carbs: 1, fat: 1).count, 3)
-        XCTAssertEqual(Z2Plate.defaultsKey, "z2Plate")
+    func testOverTargetIsFullPlate() {
+        let s = Z2Plate.slices(entries: [(.breakfast, 1000), (.dinner, 3000)], targetKcal: 2000)
+        XCTAssertEqual(total(s), 1, accuracy: 0.0001)
+        XCTAssertEqual(s[0].fraction, 0.25, accuracy: 0.0001)
+        XCTAssertEqual(s[1].fraction, 0.75, accuracy: 0.0001)
+    }
+
+    func testClockwiseOrderIgnoresInputOrder() {
+        let s = Z2Plate.slices(entries: [(.snack, 100), (.dinner, 100), (.breakfast, 100), (.lunch, 100)], targetKcal: 1000)
+        XCTAssertEqual(s.map(\.kind), [.breakfast, .lunch, .dinner, .snack])
+    }
+
+    func testInvalidValuesDoNotCrash() {
+        XCTAssertTrue(Z2Plate.slices(entries: [(.lunch, .nan), (.dinner, -50), (.snack, .infinity)], targetKcal: 2000).isEmpty)
+        let zeroTarget = Z2Plate.slices(entries: [(.lunch, 100)], targetKcal: 0)
+        XCTAssertEqual(total(zeroTarget), 1, accuracy: 0.0001, "Ziel 0 zählt als 1: Teller voll")
+        let nanTarget = Z2Plate.slices(entries: [(.lunch, 100)], targetKcal: .nan)
+        XCTAssertEqual(total(nanTarget), 1, accuracy: 0.0001)
+        let mixed = Z2Plate.slices(entries: [(.lunch, .nan), (.dinner, 500)], targetKcal: 1000)
+        XCTAssertEqual(mixed, [Z2Plate.Slice(kind: .dinner, fraction: 0.5)])
+    }
+
+    func testSpokenText() {
+        let slices = Z2Plate.slices(entries: [(.breakfast, 500), (.lunch, 700)], targetKcal: 2000)
+        let text = Z2Plate.spoken(eatenKcal: 1200, targetKcal: 2000, slices: slices)
+        XCTAssertTrue(text.contains("1200"))
+        XCTAssertTrue(text.contains("2000"))
+        XCTAssertTrue(text.contains(T("z2.group.breakfast") + " 500"))
+        XCTAssertTrue(text.contains(T("z2.group.lunch") + " 700"))
+        let empty = Z2Plate.spoken(eatenKcal: 0, targetKcal: 2000, slices: [])
+        XCTAssertTrue(empty.contains(T("s2.plate.empty")))
+        XCTAssertFalse(Z2Plate.spoken(eatenKcal: .nan, targetKcal: .nan, slices: []).isEmpty)
+    }
+
+    /// Schutzfall: Der Teller sitzt nur in `kcalContent` (Karte mit Zahlen); im Schutzfall baut `kcalCard` die ruhige Karte.
+    func testStringsExist() {
+        XCTAssertNotEqual(T("s2.plate.a11y"), "s2.plate.a11y")
+        XCTAssertNotEqual(T("s2.rings.plate"), "s2.rings.plate")
     }
 }

@@ -4226,6 +4226,8 @@
 "z2.group.count.many" = "%@ Einträge";
 "z2.group.spoken" = "%1$@, %2$@, zusammen %3$@";
 "z2.group.spoken.plain" = "%1$@, %2$@";
+"s2.plate.a11y" = "%1$@ von %2$@ kcal. %3$@";
+"s2.plate.empty" = "noch nichts eingetragen";
 "nt3.empty" = "Noch nichts eingetragen. Tippe auf den Foto-Knopf, dann steht hier deine erste Mahlzeit.";
 /* Paket P3 Ende */
 
@@ -4495,6 +4497,7 @@
 "ns.week.dayA11y.none" = "%@, nichts eingetragen";
 "ns.rings.title" = "Was die Farben bedeuten";
 "ns.rings.kcal" = "Der große Ring zeigt, wie viel von deinem Kalorienziel heute schon gegessen ist. Voll heißt: Ziel erreicht.";
+"s2.rings.plate" = "Der Teller füllt sich mit jeder Mahlzeit. Jedes Stück ist eine Mahlzeit des Tages.";
 "ns.rings.macro" = "Der kleine Ring zeigt, wie viel von deinem Tagesziel für diesen Nährwert schon gegessen ist. Mehr als voll wird er nicht.";
 "ns.rings.week.title" = "Die Wochenleiste oben";
 "ns.rings.week" = "Ein Punkt heißt: an diesem Tag ist etwas eingetragen. Der umrandete Tag ist heute, der gefüllte ist der Tag, den du gerade ansiehst.";
