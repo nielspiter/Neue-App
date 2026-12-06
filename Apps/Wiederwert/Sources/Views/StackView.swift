@@ -12,6 +12,9 @@ struct StackView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \ClosetItem.createdAt, order: .reverse) private var items: [ClosetItem]
     let onScan: () -> Void
+    /// WW-0019 (nahe Fassung): ruhiger Hinweis nach einer fehlgeschlagenen Auswertung, mit nächstem Schritt.
+    var failureNotice: QuietNotice? = nil
+    var onFailureNotice: (QuietNotice.Action) -> Void = { _ in }
     @State private var search = ""
     /// Langer Druck auf eine Zeile › „Teil löschen“: erst nach Rückfrage (Leitfaden Frage 5, Löschen am Ort des Eintrags).
     @State private var deleteCandidate: ClosetItem?
@@ -60,6 +63,7 @@ struct StackView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     hero
+                    if newSurface, let failureNotice { QuietNoticeCard(notice: failureNotice, onAction: onFailureNotice) }
                     if let hint = seasonHint { seasonCard(hint) }
                     if showPrice, let item = stale.first, let lower = Selling.staleSuggestion(of: item) {
                         NavigationLink { StackItemView(item: item).id(item.id) } label: {
@@ -78,7 +82,10 @@ struct StackView: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    if items.isEmpty {
+                    if items.isEmpty, newSurface {
+                        // WW-0019: erster Start ohne Teile, mit dem ersten Schritt als Knopf.
+                        QuietNoticeCard(notice: .firstStart(), onAction: { _ in onScan() })
+                    } else if items.isEmpty {
                         Card(padding: 16) {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(T("stack.empty.title")).font(theme.font(.body, weight: .semibold))

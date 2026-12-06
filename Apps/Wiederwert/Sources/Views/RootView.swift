@@ -11,12 +11,17 @@ struct RootView: View {
     @State private var showBargain = false
     /// Faire Obergrenze erreicht (`FairCap`): ruhiger Satz statt Kamera.
     @State private var capReached: AnalysisStart?
+    /// WW-0019 (nahe Fassung): letzte fehlgeschlagene Auswertung als ruhiger Hinweis auf dem Stapel.
+    @State private var failureNotice: QuietNotice?
 
     var body: some View {
         TabShell(
             tabs: [
                 ShellTab(id: "home", title: T("tab.stack"), systemImage: "square.stack.3d.up.fill") {
-                    StackView(onScan: { openScan() })
+                    StackView(onScan: { openScan() }, failureNotice: failureNotice, onFailureNotice: { action in
+                        failureNotice = nil
+                        if action == .scan { openScan() }
+                    })
                 },
                 ShellTab(id: "bargain", title: T("tab.bargain"), systemImage: "magnifyingglass") {
                     BargainView(onCheck: { openScan(bargain: true) })
@@ -58,6 +63,9 @@ struct RootView: View {
                 // Der Kern ruft sie auch nach einer Neubewertung mit Ergänzungen auf (zählt dann kein Gratis-Teil).
                 countsAsScan: { FairCap.noteResult($0, isDemo: core.analysis.isDemo, inTrial: WiederwertTrial.isInTrial) },
                 rejection: { ScanFailure.rejection($0, noItemBody: T("result.none.body")) },
+                onFailure: failureHandler,
+                // WW-0019: zusätzlich zu „Noch einmal“ ein ruhiger Ausweg zurück zum Stapel.
+                fallback: stackFallback,
                 onClose: { showScan = false }
             ) { scan in
                 ItemResultView(
@@ -73,6 +81,8 @@ struct RootView: View {
                         scan.close()
                     }
                 )
+                // Ein gelungenes Ergebnis ersetzt den Hinweis zum früheren Fehlversuch.
+                .onAppear { failureNotice = nil }
             }
         }
         .fullScreenCover(isPresented: $showBargain) {
@@ -99,6 +109,23 @@ struct RootView: View {
             core.wantsImmediateScan = false
             // Bildschirmfoto der Angebots-Prüfung (`-shotBargain YES`).
             if UserDefaults.standard.bool(forKey: "shotBargain") { showBargain = true } else { openScan() }
+        }
+    }
+
+    /// WW-0019 (nahe Fassung): merkt sich eine technisch gescheiterte Auswertung für den Hinweis auf dem Stapel.
+    private var failureHandler: ((PhotoCore.ScanFailure) -> Void)? {
+        guard NewSurface.isOn else { return nil }
+        return { info in
+            if case .analysis(let error) = info.reason { failureNotice = QuietNotice.failure(error) }
+        }
+    }
+
+    /// WW-0019: Ausweg auf der Fehlerseite des Kerns, zurück zum Stapel.
+    private var stackFallback: ScanFallback? {
+        guard NewSurface.isOn else { return nil }
+        return ScanFallback(title: T("cap.toStack")) { _ in
+            showScan = false
+            tab = "home"
         }
     }
 

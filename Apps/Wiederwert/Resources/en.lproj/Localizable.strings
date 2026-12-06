@@ -242,6 +242,17 @@
 "stack.hint" = "One item per photo. Go straight to the next one; you can check the details later.";
 "stack.empty.title" = "Nothing in your stack yet";
 "stack.empty.body" = "Lay things out, photograph them one after the other and tap “Save to stack and next item” after each one.";
+"quiet.first.action" = "Photograph your first item";
+"quiet.earn.title" = "No sales yet";
+"quiet.earn.body" = "What you have earned will show up here once you mark an item as sold.";
+"quiet.offline.title" = "No connection right now";
+"quiet.offline.body" = "Wiederwert needs the internet for the analysis. This attempt does not count. Your stack and sale plan are still there. Photograph the item again once you are back online.";
+"quiet.failed.title" = "The analysis did not work";
+"quiet.failed.body" = "This attempt does not count, and nothing was saved. Photograph the item again.";
+"quiet.paused.title" = "The analysis is taking a short break";
+"quiet.paused.body" = "This attempt does not count. Try again later; your stack is unchanged.";
+"quiet.again" = "Photograph again";
+"quiet.ok" = "Got it";
 "stack.row.check" = "Confirm details";
 "stack.online" = "Mark as online";
 "stack.plan" = "Continue selling";
