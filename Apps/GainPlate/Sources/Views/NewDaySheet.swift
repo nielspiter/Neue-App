@@ -60,9 +60,9 @@ struct NewDaySheet: View {
         let share: Double = target > 0 ? min(max(eaten / target, 0), 1) : 0
         let reached: Bool = NewDayStatus.reached(eaten: eaten, target: target)
         return VStack(alignment: .leading, spacing: style.spacing.xs) {
-            HStack {
+            Z2TwoPart(minGap: 0) {
                 Text(title).font(.headline).foregroundColor(style.primaryText.color)
-                Spacer()
+            } trailing: {
                 Text(T("ns.day.of", eaten.whole, target.whole, unit))
                     .font(.subheadline).monospacedDigit()
                     .foregroundColor(style.secondaryText.color)

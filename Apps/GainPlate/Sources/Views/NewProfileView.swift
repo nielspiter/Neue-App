@@ -295,7 +295,7 @@ struct NewProfileView: View {
                 Image(systemName: "circle.dotted")
                     .font(.body.weight(.regular))
                     .foregroundStyle(style.kcalAccent.color)
-                    .frame(width: 28)
+                    .z2IconSlot(28)
                 VStack(alignment: .leading, spacing: style.spacing.xs) {
                     Text(T("ns.rings.row"))
                         .font(.body.weight(.semibold))
@@ -345,7 +345,7 @@ struct NewProfileView: View {
                 Image(systemName: stage2 ? row.stage2Symbol : row.symbol)
                     .font(stage2 ? .body.weight(.regular) : .body)
                     .foregroundStyle(destructive ? Color.red : (stage2 ? style.kcalAccent.color : style.secondaryText.color))
-                    .frame(width: 28)
+                    .z2IconSlot(28)
                 VStack(alignment: .leading, spacing: style.spacing.xs) {
                     Text(T(row.titleKey))
                         .font(.body.weight(.semibold))

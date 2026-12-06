@@ -148,18 +148,21 @@ struct Z2BmiExplainView: View {
     }
 
     private func legendRow(_ index: Int) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: style.spacing.s) {
-            Capsule().fill(segmentColors[index].color).frame(width: 18, height: 10)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(T(Z2BmiExplain.bandNameKeys[index]))
-                    .font(.subheadline.weight(index == band ? .bold : .regular))
-                    .foregroundColor(style.primaryText.color)
-                Text(T(Z2BmiExplain.rangeKeys[index]))
-                    .font(.footnote).monospacedDigit()
-                    .foregroundColor(style.secondaryText.color)
+        // GP-0080 (D250): bei größter Schrift in Stufe 2 steht die Markierung „Dein Wert“ unter dem Bereich statt daneben.
+        Z2TwoPart(alignment: .firstTextBaseline, spacing: style.spacing.s, minGap: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: style.spacing.s) {
+                Capsule().fill(segmentColors[index].color).frame(width: 18, height: 10)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T(Z2BmiExplain.bandNameKeys[index]))
+                        .font(.subheadline.weight(index == band ? .bold : .regular))
+                        .foregroundColor(style.primaryText.color)
+                    Text(T(Z2BmiExplain.rangeKeys[index]))
+                        .font(.footnote).monospacedDigit()
+                        .foregroundColor(style.secondaryText.color)
+                }
             }
-            Spacer(minLength: 0)
+        } trailing: {
             if index == band {
                 Text(T("z2.bmi.marker"))
                     .font(.footnote.weight(.semibold))

@@ -21,10 +21,17 @@ struct NewTodayPages<First: View>: View {
     private var count: Int { showsWater ? 3 : 2 }
     /// D113: Höhe wächst mit der Schriftgröße, damit Texte in den Karten nicht abgeschnitten werden (Fotolauf n18).
     @ScaledMetric(relativeTo: .body) private var pageHeight: CGFloat = 400
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// GP-0080 (D250): Stufe 2 bei größter Schrift: alle Karten untereinander statt Wischen in fester Höhe (nichts wird abgeschnitten).
+    private var xxl: Bool { Z2XxlLayout.stacked(for: typeSize, stage2: SurfaceStyle.isStage2()) }
 
     var body: some View {
         VStack(spacing: style.spacing.s) {
-            if Z2TodayOneCard.isOn() {
+            if xxl {
+                first()
+                microPage
+                if showsWater { waterPage }
+            } else if Z2TodayOneCard.isOn() {
                 // GP-0039: eine Karte mit „Mehr Nährwerte“ (nur Stufe 2 und Startargument -todayOneCard YES).
                 Z2TodayOneCardLayout(showsWater: showsWater, first: first, micro: { microPage }, water: { waterPage })
             } else {
@@ -65,7 +72,7 @@ struct NewTodayPages<First: View>: View {
         return VStack(alignment: .leading, spacing: style.spacing.s) {
             if Z2MicroRings.isOn() {
                 // GP-0049 (D219): drei kleine Ringe statt reiner Zahlen, nur in Stufe 2.
-                HStack(alignment: .top, spacing: style.spacing.s) {
+                Z2XxlStack(alignment: .top, spacing: style.spacing.s) {
                     ForEach(Z2MicroRings.rings(from: micros, showsTargets: showsTargets), id: \.key) { ring in
                         Z2MicroRingView(ring: ring, style: style)
                     }
@@ -102,11 +109,11 @@ struct NewTodayPages<First: View>: View {
         let ml: Int = EverydayRules.milliliters(glasses: glasses, glassMl: glassMl)
         return VStack(alignment: .leading, spacing: style.spacing.s) {
             VStack(alignment: .leading, spacing: style.spacing.s) {
-                HStack(alignment: .firstTextBaseline) {
+                Z2TwoPart(alignment: .firstTextBaseline, minGap: 0) {
                     Label(T("alltag.water.title"), systemImage: "drop")
                         .font(.headline)
                         .foregroundColor(style.primaryText.color)
-                    Spacer()
+                } trailing: {
                     Text("\(ml) ml")
                         .font(.title2.weight(.bold)).monospacedDigit()
                         .foregroundColor(style.primaryText.color)
@@ -117,15 +124,15 @@ struct NewTodayPages<First: View>: View {
             }
             .modifier(Z2VoiceSummary(label: Z2Voice.isOn() ? T("s2.voice.water.summary", ml, glasses) : nil))
             if isToday {
-                HStack(spacing: style.spacing.s) {
+                Z2XxlStack(spacing: style.spacing.s) {
                     // Schnellknöpfe wie im Leitbild (D24): Glas, Flasche, große Flasche, in Gläsern gezählt.
                     ForEach(NewWaterAmounts.quickGlasses, id: \.self) { count in
                         let ml: Int = NewWaterAmounts.milliliters(glasses: count, glassMl: glassMl)
                         Button {
                             change(count)
                         } label: {
-                            Text("+\(ml) ml").font(.subheadline.weight(.semibold)).lineLimit(1)
-                                .minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+                            Text("+\(ml) ml").font(.subheadline.weight(.semibold))
+                                .z2NumberLine(minScale: 0.7).frame(maxWidth: .infinity)
                         }
                         .buttonStyle(SurfacePrimaryButtonStyle())
                         .accessibilityLabel(T("ns.water.add.a11y", ml))

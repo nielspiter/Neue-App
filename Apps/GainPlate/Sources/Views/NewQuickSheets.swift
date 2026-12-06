@@ -97,15 +97,17 @@ struct NewTrainingSheet: View {
                         .foregroundColor(style.secondaryText.color)
                 }
                 if let shownKcal {
-                    HStack {
+                    Z2TwoPart(minGap: style.spacing.s) {
                         Text(T("ns.training.manual"))
                             .foregroundColor(style.primaryText.color)
-                        Spacer(minLength: style.spacing.s)
-                        TextField(String(shownKcal), value: $manualKcal, format: .number)
-                            .keyboardType(.numberPad)
-                            .multilineTextAlignment(.trailing)
-                            .frame(width: kcalFieldWidth)
-                        Text("kcal").foregroundColor(style.secondaryText.color)
+                    } trailing: {
+                        HStack {
+                            TextField(String(shownKcal), value: $manualKcal, format: .number)
+                                .keyboardType(.numberPad)
+                                .multilineTextAlignment(.trailing)
+                                .frame(width: kcalFieldWidth)
+                            Text("kcal").foregroundColor(style.secondaryText.color)
+                        }
                     }
                     .surfaceCard()
                     if let manualKcal, manualKcal > NewQuickSheetsLogic.maxManualKcal {

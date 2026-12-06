@@ -273,10 +273,10 @@ struct NewProgressView: View {
                 .foregroundColor(style.primaryText.color)
             ForEach(Array(changes.enumerated()), id: \.offset) { offset, item in
                 if offset > 0 { Divider() }
-                HStack {
+                Z2TwoPart(minGap: style.spacing.s) {
                     Text(item.days.map { T("ns.changes.days", $0) } ?? T("ns.changes.all"))
                         .foregroundColor(style.primaryText.color)
-                    Spacer(minLength: style.spacing.s)
+                } trailing: {
                     Text(Units.massText(item.kg, signed: true))
                         .monospacedDigit()
                         .foregroundColor(style.secondaryText.color)
@@ -316,10 +316,10 @@ struct NewProgressView: View {
                 .foregroundColor(style.primaryText.color)
             ForEach(Array(changes.enumerated()), id: \.offset) { offset, item in
                 if offset > 0 { Divider() }
-                HStack {
+                Z2TwoPart(minGap: style.spacing.s) {
                     Text(T("ns.changes.days", item.days))
                         .foregroundColor(style.primaryText.color)
-                    Spacer(minLength: style.spacing.s)
+                } trailing: {
                     Text(NewProgressSummary.energyText(item.kcal))
                         .monospacedDigit()
                         .foregroundColor(style.secondaryText.color)
@@ -347,7 +347,7 @@ struct NewProgressView: View {
             Text(T("ns.bmi.title"))
                 .font(.headline)
                 .foregroundColor(style.primaryText.color)
-            HStack(alignment: .firstTextBaseline, spacing: style.spacing.s) {
+            Z2XxlStack(alignment: .firstTextBaseline, spacing: style.spacing.s) {
                 Text(bmi.formatted(.number.precision(.fractionLength(1))))
                     .font(.title.weight(.bold)).monospacedDigit()
                     .foregroundColor(style.primaryText.color)
@@ -412,7 +412,7 @@ struct NewProgressView: View {
                     // D84: ohne Eintrag in dieser Woche kein leeres Diagramm, sondern ein Satz mit Symbol.
                     emptyLine(symbol: "chart.bar", text: T("ns.week.empty"))
                 }
-                HStack(spacing: style.spacing.m) {
+                Z2XxlStack(spacing: style.spacing.m) {
                     ForEach([SurfaceMacro.protein, .carbs, .fat], id: \.self) { macro in
                         HStack(spacing: 4) {
                             Circle().fill(style.accent(for: macro).color).frame(width: 8, height: 8)
@@ -514,6 +514,8 @@ struct NewProgressView: View {
                 .frame(maxWidth: .infinity)
             }
         }
+        // GP-0080 (D250): sieben Spalten passen bei den größten Schriften nicht; Stufe 2 begrenzt die Schrift hier.
+        .dynamicTypeSize(Z2XxlLayout.cappedRange(stage2: SurfaceStyle.isStage2()))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("np12.week.calm"))
     }
