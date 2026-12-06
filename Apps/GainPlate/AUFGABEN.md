@@ -262,7 +262,7 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D174 Neue Oberfläche bei größter Schrift: Fortschritt-Diagramme (Höhe 140/160) und Foto-Schnellblätter (150×150) im Fotolauf mit größter Schrift prüfen | Z2 | Paket GP-0004 (Z2), übernommen 6.12. 00:25 UTC
 - [x] D175 Deutsche ns.-Texte von heute (D157–D172) gegenlesen: einfach, kurz, gleiche Knopfnamen wie in der App | Z1 begonnen, erledigt 5.12. (gegengelesen, keine Änderung nötig)
 - [x] D176 Hilfe-Themen-Knöpfe (Eintragen, Ziele, Abo, Daten) auf der neuen Oberfläche: findet jeder Knopf zuerst einen passenden Artikel der neuen Fassung? Reihenfolge prüfen, Test ergänzen | Z1 begonnen, erledigt 5.12. (Test auf neuer Oberfläche; Reihenfolge im nächsten Fotolauf ansehen)
-- [ ] D177 Fotolauf: Hilfe mit Suchwort „Foto“ auf der neuen Oberfläche als privates Bild (Reihenfolge der Treffer prüfen, D176) | Z2
+- [x] D177 Fotolauf: Hilfe mit Suchwort „Foto“ auf der neuen Oberfläche als privates Bild (Reihenfolge der Treffer prüfen, D176) | Z2 | übernommen 6.12.
 - [x] D178 Hilfe-Text „Schutz“ (protection.body) nennt „Vorplanen und Notizen“, die es auf der neuen Oberfläche nicht gibt: eigene Fassung | Z1 begonnen, erledigt 5.12.
 - [x] D179 Hilfe P8-Artikel (HelpArticlesP8.swift) auf „Tagebuch“/„Plan“-Wege durchsehen und für die neue Oberfläche eigene wo-Zeilen anlegen (wie D165) | Z2 | belegt Z2 06.12. 01:34 UTC | geliefert PR 38 (CI grün): 17 P8-Artikel mit eigener wo-Zeile für die neue Oberfläche, Verpasste Tage eigener Text. Offen: training/programStyles/weekBudget/weekPlan haben dort keine Seite – ausblenden? (Entscheidung Z1) (Z2 übernommen 6.12.)
 - [x] D180 Hilfe „Abkürzungen“ (shortcuts.body) und „Grundlagen ansehen“ auf der neuen Oberfläche gegen die echten Schnellaktionen prüfen (Namen der drei Wege) | Z2 | belegt Z2 06.12. 01:34 UTC | geliefert PR 38 (CI grün): shortcuts.body stimmt (nur Test ergänzt); Grundlagen-Lernseite verweist auf neuer Oberfläche auf „Profil › Hilfe“ (Z2 übernommen 6.12.)
@@ -300,12 +300,12 @@ Regeln: Stufe 1 bleibt als Fassung 3 erhalten (FASSUNGEN.md). Aussehen nur über
 ## Nachschub Z2 (6.12. 07:35 UTC, Z1): Stufe 2 Teil 2 und fehlende Bildschirme
 Regeln wie oben: nur hinter `surfaceStage2` bzw. nur neue Oberfläche, Stufe-1-Weg bleibt, jede Änderung mit Bildpaar s1/s2 (privat) und Test; kein Kern (Fragebogen liegt im Kern: dort nur Vorschlag mit Begründung, kein Bau). D7, D20, D47 warten weiter auf Niels.
 - [x] D205 Nr. 8 „Heute eingetragen“ nach Tageszeit gruppiert (Frühstück, Mittag, Abend, Zwischendurch) mit Summe je Gruppe | Z2 | Paket GP-0034 (Z2) | übernommen 6.12.
-- [ ] D206 Nr. 24 Training-Blatt: Ergebnis in einer Zeile („etwa 250 kcal, dein Tagesziel bleibt gleich“), häufige Arten als große Knöpfe oben; dazu D155 Nr. 3 Schnellwahl für Dauer (15/30/45/60/90) | Z2 | Paket GP-0035 (Z2)
-- [ ] D207 Nr. 14 Strichcode-Ergebnis: „je 100 g“ und „deine Menge“ nebeneinander; bei bekanntem Produkt „Wie letztes Mal: 150 g“ | Z2 | Paket GP-0036 (Z2)
-- [ ] D208 Nr. 18 Gewichtskurve: geglätteter Wochenwert mit hellem Band für Tagesschwankung und ein Satz zur Richtung (ohne Versprechen) | Z2 | Paket GP-0037 (Z2)
+- [x] D206 Nr. 24 Training-Blatt: Ergebnis in einer Zeile („etwa 250 kcal, dein Tagesziel bleibt gleich“), häufige Arten als große Knöpfe oben; dazu D155 Nr. 3 Schnellwahl für Dauer (15/30/45/60/90) | Z2 | Paket GP-0035 (Z2) | übernommen 6.12.
+- [x] D207 Nr. 14 Strichcode-Ergebnis: „je 100 g“ und „deine Menge“ nebeneinander; bei bekanntem Produkt „Wie letztes Mal: 150 g“ | Z2 | Paket GP-0036 (Z2) | übernommen 6.12.
+- [x] D208 Nr. 18 Gewichtskurve: geglätteter Wochenwert mit hellem Band für Tagesschwankung und ein Satz zur Richtung (ohne Versprechen) | Z2 | Paket GP-0037 (Z2) | übernommen 6.12.
 - [ ] D209 Nr. 15 Plan als kurzer Satz oben (Ziel-kcal, Eiweiß, Richtung), Zahlen darunter; nur Anzeige aus vorhandenen Werten | Z2 | Paket GP-0038 (Z2)
-- [ ] D210 Nr. 6 Wisch-Karten auf Heute als eine Karte mit „Mehr Nährwerte“ zum Aufklappen – erst als Bildpaar-Vorschlag, Bau nur wenn klar besser (Blindurteil wie D193) | Z2 | Paket GP-0039 (Z2)
-- [ ] D211 Nr. 19 Wochenrückblick-Karte auf Fortschritt (Ø kcal, Tage mit Einträgen, Gewichtsänderung, ein Satz), ohne Mitteilung, im Schutzfall ohne Zahlen | Z2 | Paket GP-0040 (Z2)
-- [ ] D212 Inventar Nr. 104 „Funktion vorschlagen“ im Profil unter Hilfe: öffnet die Mail-App mit vorausgefülltem Betreff, ohne Daten mitzuschicken | Z2 | Paket GP-0041 (Z2)
+- [x] D210 Nr. 6 Wisch-Karten auf Heute als eine Karte mit „Mehr Nährwerte“ zum Aufklappen – erst als Bildpaar-Vorschlag, Bau nur wenn klar besser (Blindurteil wie D193) | Z2 | Paket GP-0039 (Z2) | übernommen 6.12.
+- [x] D211 Nr. 19 Wochenrückblick-Karte auf Fortschritt (Ø kcal, Tage mit Einträgen, Gewichtsänderung, ein Satz), ohne Mitteilung, im Schutzfall ohne Zahlen | Z2 | Paket GP-0040 (Z2) | übernommen 6.12.
+- [x] D212 Inventar Nr. 104 „Funktion vorschlagen“ im Profil unter Hilfe: öffnet die Mail-App mit vorausgefülltem Betreff, ohne Daten mitzuschicken | Z2 | Paket GP-0041 (Z2) | übernommen 6.12.
 - [x] D213 Fehlende Fragebogen-Seiten (Inventar Nr. 3, 8, 12, 15, 18): prüfen, was das App-Rezept ohne Kern-Änderung kann; Ergebnis als kurzer Vorschlag in docs/, kein Kern-Bau | Z2 | Paket GP-0042 (Z2) | übernommen 6.12.
 - [ ] D214 Zweites Blindurteil nach D203/D204/D205–D211: neue Bildpaare, Prüfer ohne Wissen über die Fassungen; „schlechter“ → zurück | Z2 | Paket GP-0043 (Z2)
