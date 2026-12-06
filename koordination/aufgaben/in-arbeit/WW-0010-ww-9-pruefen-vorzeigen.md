@@ -7,8 +7,8 @@
 | Eingaben | Sammelzweig `claude/zugang2-wiederwert-nah`; `docs/branche/zugang2/Wiederwert-bauplan.md` (Abschnitt 1 Nr. 9 und Abschnitt 2); `docs/gainplate-fassungen.md` als Vorbild. |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine (WW-1 bis WW-8 sind geliefert) |
-| Bearbeiter und Prüfer | Zugang 2 (Helfer Opus), seit 6.12.2026 07:54 UTC |
-| Ergebnis | Zwischenstand 08:25 UTC: Mac-Lauf 1 auf ba71046e (Lauf 47625199733) ROT, 1 Fehler, keine Tests gelaufen: `StackView.swift:491 cannot find 'newSurface' in scope` (aus WW-0012). Nachbesserung PR 113 (eine Zeile, Basis e4wcma, Besitzer-Strang führt zusammen). Lauf 2 mit Nachbesserung auf Wegwerf-Zweig `claude/zugang2-ww-0010-lauf` (40a29fbc, nie zusammenführen) läuft. Doku-PR 112 (Bauplan Abschnitt 5 „Fassung nahe“, nach cznay1): Liste „Das bitte ansehen“ (10 Punkte), Stand 10/20 Bildschirme = 50 % vorhanden, 14/20 = 70 % mindestens teilweise (ohne die 5, die nie kommen: 67 % / 93 %). Testergebnisse folgen nach Lauf 2. |
+| Bearbeiter und Prüfer | geliefert, wartet auf Prüfung und Zusammenführen durch Zugang 1. Zugang 2, seit 6.12.2026 08:27 UTC |
+| Ergebnis | Mac-Lauf 1 auf ba71046e (Lauf 47625199733) ROT: 1 Fehler, `StackView.swift:491 cannot find 'newSurface' in scope` (aus WW-0012), keine Tests gelaufen. Nachbesserung PR 113 (eine Zeile `NewSurface.isOn`, Basis e4wcma, Besitzer-Strang führt zusammen). Mac-Lauf 2 = ba71046e + PR 113 auf Wegwerf-Zweig `claude/zugang2-ww-0010-lauf` (40a29fbc, nie zusammenführen; Job 146011087204): GRÜN, „Executed 206 tests, with 0 failures“. Fehlerliste nach Nachbesserung: leer. Doku-PR 112 (Bauplan Abschnitt 5 „Fassung nahe“, nach cznay1): „Das bitte ansehen“ (10 Punkte für Niels), Stand 10/20 Bildschirme = 50 % vorhanden, 14/20 = 70 % mindestens teilweise (ohne die 5, die nie kommen: 67 % / 93 %), am Code gezählt. Bis PR 113 zusammengeführt ist, fehlen WW-0011/12 in TestFlight. |
 
 Angelegt von Zugang 1 am 6.12.2026 04:20 UTC. Vorrang vor ZK- und HG-Paketen (Inhaber fragte 6.12. nach dem Wiederwert-Stand). PR in den Sammelzweig; Zusammenführen nach `hebc7k` macht Zugang 1 ab Mi 9.12. 11:00 Wien.
 
