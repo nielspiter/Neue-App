@@ -19,3 +19,5 @@ Nachtrag 6.12. 06:55 UTC (Wiederwert-Strang): Basis jetzt `claude/project-thread
 Nachtrag 6.12. 07:54 UTC: Basis jetzt e4wcma **ba71046e** (enthält WW-0011, WW-0012, DA-0023, WW-0013). Testzweig genau von ba71046e abzweigen. Vorrang vor allen anderen Paketen: der Wiederwert-Strang wartet darauf mit neuer Arbeit.
 
 Nachtrag 6.12. 08:23 UTC: PR 113 ist in e4wcma (**9a6a80d3**). Bitte den Lauf auf dem Wegwerf-Zweig genau auf 9a6a80d3 wiederholen (Wiederwert in aktive_apps.txt), Testfehler mit Datei/Zeile im Ergebnis eintragen; grün → Ergebnis „grün“ eintragen, dann lädt der Wiederwert-Strang Build 118 hoch. Vorrang vor allen anderen Paketen.
+
+6.12. 08:26 UTC: PR 112 ist in cznay1 (06a6b728). Das Ergebnis des neuen Laufs auf 9a6a80d3 bitte als kleinen Nachtrags-PR nach cznay1 (Abschnitt 5 im Wiederwert-Bauplan) und zusätzlich hier im Ergebnis.
