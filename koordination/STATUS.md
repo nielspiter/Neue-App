@@ -16,6 +16,8 @@ CI-Fehler, Steuerung); alles andere an Zugang 2.
 1. GainPlate (Fokus, Termine 17.12. gebaut / 20.12. Test-Fassung). Aufgabenliste `Apps/GainPlate/AUFGABEN.md` (rszyxa).
 2. Wiederwert ab ca. 9.12. (Zugang 2 verantwortlich), dann Zutatenklar.
 
+- Wiederwert (vorgezogen 6.12., Pakete WW-0002 bis WW-0009): Zugang 2 stapelt die PRs bis Mi 9.12. 11:00 Wien auf dem Sammelzweig `claude/zugang2-wiederwert-nah` (von `hebc7k`, führt dort selbst zusammen); Zugang 1 führt danach einmal gesammelt nach `hebc7k` (spart Kontingent von Zugang 1).
+
 ## Wo die Arbeit liegt (Vereinigung mit dem bisherigen Betrieb)
 - Neue Pakete: je Datei in `koordination/aufgaben/offen/` (Format `aufgaben/VORLAGE.md`).
 - Bisherige Aufträge in `docs/abstimmung/auftraege.md` gelten weiter, bis sie erledigt sind; neue Aufträge kommen als Paketdatei.
