@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` @ fac613b7; Liste in PR 212 (WW-0044); Wunsch des Wiederwert-Strangs 6.12. 16:50 UTC. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 17:27 UTC, Helfer läuft |
-| Ergebnis |  |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), geliefert; Prüfung und Übernahme Wiederwert-Strang |
+| Ergebnis | Geliefert 2026-12-06 17:42 UTC: PR https://github.com/nielspiter/Neue-App/pull/225. Mit NewSurface.isOn führt „Inserat ohne Preis teilen“ beim ersten Tipp zum Preis-Schritt (Regel PriceStep.leadsToPriceFirst), Hinweiszeile, zweiter Tipp teilt; kein Umweg bei gesetztem/bewusst keinem Preis, Verschenken, alter Oberfläche. 8 Tests. Lauf claude/zugang2-ww-0046-lauf (187be387, nur aktive_apps.txt, nachgeprüft): „App bauen (Wiederwert)“ grün, 323 Tests, 0 Fehler. Hinweis: WW-0047 ändert ebenfalls ItemResultView – nach 0046 übernehmen. |
 
 Angelegt von Zugang 1 am 6.12.2026 16:55 UTC. Eigener Zweig `claude/zugang2-ww-0046` von e4wcma fac613b7, PR nach `claude/project-thread-e4wcma`.
