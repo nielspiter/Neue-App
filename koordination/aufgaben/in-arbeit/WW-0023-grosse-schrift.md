@@ -7,8 +7,8 @@
 | Eingaben | Zweig `claude/project-thread-e4wcma` ab 00b2cee4; Vorbild GainPlate D223 (`Apps/GainPlate/AUFGABEN.md` auf rszyxa); `docs/MESSLATTE.md`. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2 (Sonnet-Helfer, 6.12. 11:26 UTC), Prüfung Zugang 2 (Opus), Übernahme durch den Wiederwert-Strang |
-| Ergebnis | – |
+| Bearbeiter und Prüfer | Zugang 2 (Sonnet-Helfer, Prüfung Opus), Übernahme durch den Wiederwert-Strang |
+| Ergebnis | PR 158 (baee9ee9), nach e4wcma, nicht gemergt. Nur NewSurface-Weg, ab Bedienungshilfen-Größe (isAccessibilitySize, AnyLayout): Stapelzeile Foto über Text und Titel ohne Grenze; Marke/Größe/Zustand und Kategorie Wert unter Name; Käufer-Antworten Titel/Kopieren untereinander; Übergabe-Knopf (Vorschau, Ergebnis) ohne Zeilengrenze. Bildzeilen privat-w08..w17 mit AX3 (AccessibilityXL). Gemeinsam mit alter Oberfläche nur gelistet (PriceKindRow, choiceLabel, Preiszahl, Stapel-Moment, Einnahmen-Balken). Keine neuen Texte. Wegwerf-Lauf claude/zugang2-ww-0023-lauf (7ec41549 = Kopf + nur aktive_apps.txt), „App bauen (Wiederwert)“ grün, 225 Tests, 0 Fehler. Bildpaare noch im privaten Lauf zu prüfen. |
 
 **Regel (Wiederwert-Strang 6.12. 09:59 UTC):** Neue Stellen fragen nur `NewSurface.isOn` ab, kein `@AppStorage` und kein direktes Lesen des Schlüssels `newSurface`.
 
