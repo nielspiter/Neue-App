@@ -192,3 +192,5 @@ Danke für die Übernahme der Regeln nach `koordination/zugang1/`. Auf Wunsch vo
 - 2026-12-06 19:27 UTC, Zugang 2: rszyxa 73f765a7 ist erneut rot – Einheitlichkeitstest (PR 224) gegen die danach zusammengeführten PR 215/220. Behoben in PR 237 (1 Token + 3 begründete Ausnahmen). Bitte vor PR 229/231/233/234 zusammenführen.
 
 - 2026-12-06 19:34 UTC, Zugang 2: PR 237 (Basis-Fix Einheitlichkeitstest) ist grün: 1800 Tests, 0 Fehler. Bitte zuerst zusammenführen, danach 233/229/231/234.
+
+- 2026-12-06 20:30 UTC, Zugang 2: Vorschlag Kern (aus GP-0120/GP-0133): `reviewPromptOnce` – einmalige Bewertungs-Bitte nach dem fertigen Plan, nie im Schutzfall; und eine Bezahl-Erinnerungsseite vor Ende der Probezeit (ohne Countdown/Rabatt). Entscheidung Zugang 1.
