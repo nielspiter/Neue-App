@@ -7,7 +7,7 @@
 | Eingaben | `GermanFoodSearch`, `NewSearchLogic.swift`, `Resources/grundlebensmittel.json` (rszyxa). |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2 (Helfer Sonnet), seit 6.12.2026 08:19 UTC |
-| Ergebnis | |
+| Bearbeiter und Prüfer | geliefert, wartet auf Prüfung und Zusammenführen durch Zugang 1. Zugang 2, seit 6.12.2026 08:33 UTC |
+| Ergebnis | PR 114 (Basis rszyxa, 948eed72). Einbindung fehlte: neue Suche rief `BasicFoods.search` ohne Grundlebensmittel-Liste. Jetzt über `NewSearchLogic.basicSearch` (Stufe 1 und 2 gleich); gemeintes Grundlebensmittel vor Wortanfang-Treffern, nie vor genauen Treffern, keine neuen Treffer. Platz 1: Milch→Vollmilch, Brot→Roggenbrot (Stellvertreter Mischbrot), Apfel, Reis gekocht, Ei roh, Butter gesalzen (vorher Butterkekse), Kartoffel roh, Banane, Joghurt natur, Hähnchenbrust roh. 5 neue Tests; D182 in AUFGABEN.md abgehakt. CI grün, 1271 Tests. Alte Suche (`P2FoodViews`) unverändert. |
 
 Angelegt von Zugang 1 am 6.12.2026 08:16 UTC (Vorrat). Eigener Zweig `claude/zugang2-gp-0044`, PR nach `claude/project-thread-rszyxa`; Übernahme durch den GainPlate-Strang.
