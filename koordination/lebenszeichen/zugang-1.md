@@ -18,3 +18,4 @@
 - 2026-12-06T12:14Z · Koordinations-Runde: Wächter von Hand gestartet; 10 offen (7 frei), 13 in Arbeit; Restkontingent nicht ablesbar
 - 2026-12-06T13:14Z · Koordinations-Runde: Wächter von Hand gestartet; 11 offen (9 frei), 15 in Arbeit; Restkontingent nicht ablesbar
 - 2026-12-06T14:14Z · Koordinations-Runde: Wächter von Hand gestartet; 15 offen (13 frei), 8 in Arbeit; Restkontingent nicht ablesbar
+- 2026-12-06T15:14Z · Koordinations-Runde: Wächter von Hand gestartet; 15 offen (13 frei), 13 in Arbeit; Umzug nach Claude Code wartet auf den neuen Chat; Restkontingent nicht ablesbar
