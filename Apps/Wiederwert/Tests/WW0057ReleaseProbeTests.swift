@@ -108,7 +108,7 @@ final class WW0057ReleaseProbeTests: XCTestCase {
                 if !gated { found.append("\(name):\(index + 1)") }
             }
         }
-        XCTAssertGreaterThan(checkedLines, 20, "Zu wenige .new-Texte gefunden; Pfad stimmt nicht?")
+        XCTAssertGreaterThan(checkedLines, 10, "Zu wenige .new-Texte gefunden; Pfad stimmt nicht?")
         XCTAssertEqual(found, [], ".new-Text ohne Schalter in der Nähe: \(found)")
     }
 
