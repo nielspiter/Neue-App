@@ -75,6 +75,11 @@
 "s2.plan.sentence.recomp" = "Your daily goal: %1$@ kcal and %2$@ g protein. Goal: keep your weight, focus on strength training.";
 "s2.plan.sentence.lose" = "Your daily goal: %1$@ kcal and %2$@ g protein. Goal: lose weight slowly.";
 "s2.plan.sentence.neutral" = "Your daily goal: %1$@ kcal and %2$@ g protein.";
+"s2.plan.facts.title" = "Your details";
+"s2.plan.facts.goal" = "Goal";
+"s2.plan.facts.start" = "Start weight";
+"s2.plan.facts.target" = "Target weight";
+"s2.plan.facts.height" = "Height";
 "plan.daily" = "Your daily goal";
 "plan.path" = "Your chosen pace: about %@ per week";
 "plan.weeks" = "About %d weeks to your goal. We'll adjust as you log your weight.";

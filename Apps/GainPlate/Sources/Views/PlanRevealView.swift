@@ -161,6 +161,27 @@ struct PlanRevealView: View {
                     }
                 }
 
+                // GP-0066 (D236, Stufe 2 Nr. 30): „Deine Angaben“ unter den Zielwerten. Nur Anzeige gespeicherter Angaben,
+                // im Schutzfall ohne Zeilen (siehe `Z2PlanFacts`).
+                if Z2PlanFacts.isShown(), !Z2PlanFacts.rows(plan: plan).isEmpty {
+                    SurfaceOrCard(padding: GPSpace.outer) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(T("s2.plan.facts.title")).font(.system(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                            ForEach(Z2PlanFacts.rows(plan: plan), id: \.labelKey) { row in
+                                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                                    Text(T(row.labelKey)).foregroundStyle(.secondary)
+                                    Spacer(minLength: 8)
+                                    Text(row.value).font(.system(.subheadline, weight: .semibold))
+                                        .multilineTextAlignment(.trailing)
+                                }
+                                .font(.system(.subheadline))
+                                .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+
                 if !plan.isMaintaining {
                 SurfaceOrCard(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 10) {
