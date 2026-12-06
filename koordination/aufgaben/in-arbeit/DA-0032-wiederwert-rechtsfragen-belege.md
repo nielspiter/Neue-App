@@ -7,7 +7,7 @@
 | Eingaben | PR 181 (Beschreibung, Folgevorschläge); e4wcma 6c4895c9; `proxy/` auf cznay1/hebc7k; `docs/MESSLATTE.md` A17. |
 | Klasse und Modell | S (Sonnet) für Belege, Endprüfung Klasse X (Datenschutz) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2; Zugang 1 macht daraus die Fragebogen-Karte |
-| Ergebnis | |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 15:30 UTC, Helfer läuft; X-Endprüfung folgt |
+| Ergebnis |  |
 
 Angelegt von Zugang 1 am 6.12.2026 13:55 UTC auf Wunsch des Wiederwert-Strangs. Eigener Zweig `claude/zugang2-da-0032`, PR nach `claude/project-thread-cznay1`.
