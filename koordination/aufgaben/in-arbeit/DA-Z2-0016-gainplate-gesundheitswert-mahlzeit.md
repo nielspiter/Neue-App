@@ -7,5 +7,5 @@
 | Eingaben | rszyxa Kopf; PR 265; Zwischenziel Cal AI zu 100 % |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | Zugang 2 (Teil 2), angelegt und genommen 2026-12-06 22:47 UTC |
-| Ergebnis | |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2): Opus-Helfer gebaut; Zugang 2 geprüft und X-Prüfung (Essstörungs-Schutz) selbst 23:07 UTC |
+| Ergebnis | PR 267 (Basis rszyxa, nur Apps/GainPlate, 7 Dateien, +505). CI ec95ae34: App bauen (GainPlate) 2× grün (1909 bzw. 1943 Tests, 0 failures). Regel nur aus Anteilen (Start 5, Eiweiß bis +3, Fett ±1, Ballaststoffe/Zucker/ges. Fett nur wenn bekannt), Menge zählt nie (Test halbe bis dreifache Menge), keine Zahl bei fehlenden Werten, <15 kcal, Tages-Summe, Fastentag. X-Prüfung: Zugang isAvailable verlangt Stufe 2 + !gate.protection + !gate.numberFree + ProtectionGate.showsNumbers; beide Aufrufer (MealResultView, DiaryView) nutzen ihn; Farben nur style, kein Rot; Erklärtext „Weniger essen macht den Wert nicht besser“. Bestanden. Offen: Wort „Gesundheitswert“ (Niels-Geschmack), nicht im Plan, Gerät ungesehen. |
