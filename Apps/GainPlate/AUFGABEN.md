@@ -264,8 +264,8 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D176 Hilfe-Themen-Knöpfe (Eintragen, Ziele, Abo, Daten) auf der neuen Oberfläche: findet jeder Knopf zuerst einen passenden Artikel der neuen Fassung? Reihenfolge prüfen, Test ergänzen | Z1 begonnen, erledigt 5.12. (Test auf neuer Oberfläche; Reihenfolge im nächsten Fotolauf ansehen)
 - [ ] D177 Fotolauf: Hilfe mit Suchwort „Foto“ auf der neuen Oberfläche als privates Bild (Reihenfolge der Treffer prüfen, D176) | Z2
 - [x] D178 Hilfe-Text „Schutz“ (protection.body) nennt „Vorplanen und Notizen“, die es auf der neuen Oberfläche nicht gibt: eigene Fassung | Z1 begonnen, erledigt 5.12.
-- [ ] D179 Hilfe P8-Artikel (HelpArticlesP8.swift) auf „Tagebuch“/„Plan“-Wege durchsehen und für die neue Oberfläche eigene wo-Zeilen anlegen (wie D165) | Z2
-- [ ] D180 Hilfe „Abkürzungen“ (shortcuts.body) und „Grundlagen ansehen“ auf der neuen Oberfläche gegen die echten Schnellaktionen prüfen (Namen der drei Wege) | Z2
+- [ ] D179 Hilfe P8-Artikel (HelpArticlesP8.swift) auf „Tagebuch“/„Plan“-Wege durchsehen und für die neue Oberfläche eigene wo-Zeilen anlegen (wie D165) | Z2 | belegt Z2 06.12. 01:34 UTC
+- [ ] D180 Hilfe „Abkürzungen“ (shortcuts.body) und „Grundlagen ansehen“ auf der neuen Oberfläche gegen die echten Schnellaktionen prüfen (Namen der drei Wege) | Z2 | belegt Z2 06.12. 01:34 UTC
 - [ ] D181 Fotolauf nach Übernahme GP-0003/GP-0004/D72 (Kopf nach 00dde5b3): Kontrast-Grau, größte Schrift Fortschritt und Schnellblätter, Wochen-Umschalter auswerten | Z2
 - [ ] D182 Grundlebensmittel-Liste (GP-0008, grundlebensmittel.json) in der Suche der neuen Oberfläche nutzen, falls noch nicht eingebunden; Test mit 10 Alltagsbegriffen | Z2
-- [ ] D183 Suche-Prüfsatz (docs/suche-pruefsatz.json, 250 Begriffe) als Test gegen die Suche laufen lassen; Trefferquote in AUFGABEN.md festhalten | Z2
+- [ ] D183 Suche-Prüfsatz (docs/suche-pruefsatz.json, 250 Begriffe) als Test gegen die Suche laufen lassen; Trefferquote in AUFGABEN.md festhalten | Z2 | belegt Z2 06.12. 01:34 UTC
