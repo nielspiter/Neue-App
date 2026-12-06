@@ -42,3 +42,4 @@ Zeit UTC | Auftrag | Modell | geliefert | Grund, falls nein
 2026-12-06 16:11 | WW-0040 | Sonnet | ja | 
 2026-12-06 16:12 | WW-0041 | Sonnet | ja | 
 2026-12-06 16:16 | WW-0042 | Sonnet | ja | 
+2026-12-06 16:22 | WW-0044 | Opus | ja | 
