@@ -451,7 +451,7 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
         XCTAssertFalse(Z2PlusSheet.isOn(defaults: env.stage1))
         let all = NewEntryChoice.visible(exerciseOffered: true, weightOffered: true)
         XCTAssertEqual(Set(Z2PlusSheet.tiles(from: all) + Z2PlusSheet.rows(from: all)), Set(NewEntryChoice.allCases))
-        XCTAssertEqual(Z2PlusSheet.tiles(from: all), [.photo, .barcode, .search, .saved])
+        XCTAssertEqual(Z2PlusSheet.tiles(from: all), [.photo, .barcode, .search, .saved, .training, .weight])
         // Schutzfall: nicht angebotene Wege bleiben weg, die übrigen bleiben erreichbar.
         let protectedChoices = NewEntryChoice.visible(exerciseOffered: false, weightOffered: false)
         XCTAssertEqual(Z2PlusSheet.rows(from: protectedChoices), [])
