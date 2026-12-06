@@ -7,7 +7,7 @@
 | Eingaben | Habgut-Leitbild, `Apps/Habgut/` auf `hebc7k` |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2, seit 6.12.2026 00:30 UTC |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 6.12.2026 00:20 UTC. Nur Dokumente; Habgut-Bau startet ca. 24.12.
