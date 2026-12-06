@@ -4696,3 +4696,9 @@
 "z2.range.joined" = "%1$@ · %2$@";
 "s2.days.title" = "Days with entries: %d of %d";
 "s2.days.note" = "The last 7 days. A day off is not a setback.";
+"s2.weekReview.average" = "Average per day";
+"s2.weekReview.days" = "Days with entries";
+"s2.weekReview.daysValue" = "%d of 7";
+"s2.weekReview.weight" = "Weight (trend)";
+"s2.weekReview.most" = "Something was logged on most days, so the numbers are more reliable.";
+"s2.weekReview.few" = "Some days have no entries yet, so the numbers are only a rough guide.";

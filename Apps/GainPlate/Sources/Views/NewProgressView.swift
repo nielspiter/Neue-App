@@ -68,6 +68,12 @@ struct NewProgressView: View {
                     } else if NewProgressSummary.showsStreaks, let days = data.streak {
                         streakCard(days)
                     }
+                    // GP-0040 (D211): ruhiger Wochenrückblick, nur Stufe 2, nur am Wochenende, ohne Mitteilung.
+                    if WeekReview.isAvailable(), WeekReview.shows(now: .now) {
+                        WeekReviewCard(content: WeekReview.content(
+                            meals: meals, weights: weights.map { (date: $0.date, kg: $0.kg) }, plan: planStore.plan,
+                            state: gate, incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()), now: .now))
+                    }
                     if data.hasSuggestion { WeeklyCheckCard() }
                 }
                 .padding(.horizontal, style.spacing.m)
