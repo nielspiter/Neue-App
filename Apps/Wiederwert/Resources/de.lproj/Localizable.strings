@@ -242,6 +242,16 @@
 "stack.status.ready.new" = "Übergeben, noch nicht online";
 "stack.status.online" = "Online";
 "stack.status.sold" = "Verkauft";
+"stack.filter.all" = "Alle";
+"stack.filter.toCheck" = "Angaben prüfen";
+"stack.filter.ready" = "Übergeben";
+"stack.filter.online" = "Online";
+"stack.filter.sold" = "Verkauft";
+"stack.filter.a11y.one" = "%@, 1 Teil";
+"stack.filter.a11y.many" = "%1$@, %2$d Teile";
+"stack.filter.hint" = "Zeigt nur die Teile in diesem Stand.";
+"stack.filter.title" = "Nach Stand filtern";
+"stack.filter.empty" = "In diesem Stand ist gerade kein Teil. Tippe auf „Alle“, um wieder alles zu sehen.";
 "stack.scan.first" = "Erstes Teil fotografieren";
 "stack.scan.next" = "Nächstes Teil fotografieren";
 "stack.hint" = "Ein Teil pro Foto. Danach gleich das nächste, die Angaben prüfst du später in Ruhe.";

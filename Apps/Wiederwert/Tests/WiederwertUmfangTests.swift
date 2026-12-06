@@ -114,6 +114,55 @@ final class WiederwertUmfangTests: XCTestCase {
         XCTAssertEqual(ids(digest.sections(onlyIDs: onlyIDs)), ids(Selling.stackSections(expected)))
     }
 
+    /// WW-0036: Filter nach Stand. Jede Zahl stimmt mit den Teilen überein, die nach dem Antippen in der Liste stehen,
+    /// und mit der alten Regel (`Selling.stackStatus`, `Selling.stackSections`). Die Zahlen kommen aus `StackDigest`.
+    func testStageFilterMatchesDigestWith500Items() throws {
+        let items = try makeItems()
+        for showPrice in [true, false] {
+            let cache = StackDerivedCache()
+            let digest = cache.refresh(items, showPrice: showPrice)
+            let counts = StackFilter.counts(in: digest)
+            XCTAssertEqual(counts[.all], 500)
+            XCTAssertEqual(StackFilter.allCases.filter { $0 != .all }.compactMap { counts[$0] }.reduce(0, +), 500, "jedes Teil in genau einem Stand")
+            for filter in StackFilter.allCases {
+                let shown = filter.apply(digest.sections()).flatMap(\.items)
+                XCTAssertEqual(counts[filter], shown.count, "Zahl = gezeigte Teile, \(filter), showPrice \(showPrice)")
+                let old = Selling.stackSections(items, showPrice: showPrice).filter { filter.status == nil || $0.status == filter.status }
+                XCTAssertEqual(ids(filter.apply(digest.sections())), ids(old), "Reihenfolge wie die alte Regel, \(filter)")
+                if let status = filter.status {
+                    XCTAssertEqual(Set(ids(shown)), Set(ids(items.filter { Selling.stackStatus(of: $0, showPrice: showPrice) == status })))
+                    XCTAssertGreaterThan(shown.count, 0, "Testdaten decken \(filter) ab")
+                }
+            }
+            // „Übergeben“ umfasst beide Abschnitte (fertig und „bei der Plattform ergänzen“).
+            XCTAssertEqual(counts[.ready], digest.count(.ready) + digest.atPlatform)
+            // Mit Suche: Filter und Suche zusammen, nie mehr als ohne Suche.
+            for filter in StackFilter.allCases {
+                let searched = filter.apply(digest.sections(query: "jacke")).flatMap(\.items)
+                XCTAssertLessThanOrEqual(searched.count, counts[filter] ?? 0)
+                XCTAssertTrue(searched.allSatisfy { Selling.safeTitle(of: $0).localizedCaseInsensitiveContains("jacke") || Selling.safeBrand(of: $0).localizedCaseInsensitiveContains("jacke") })
+            }
+        }
+    }
+
+    /// WW-0036: Filter wechseln und Zahlen lesen bei jedem Neuzeichnen bleibt flott und rechnet kein Teil neu.
+    func testStageFilterTime() throws {
+        let items = try makeItems()
+        let cache = StackDerivedCache()
+        cache.refresh(items, showPrice: true)
+        let filters = StackFilter.allCases
+        let warm = measure("Filter nach Stand, 20 Neuzeichnen") {
+            for round in 0..<20 {
+                cache.refresh(items, showPrice: true)
+                _ = StackFilter.counts(in: cache.current)
+                _ = filters[round % filters.count].apply(cache.current.sections(query: round % 2 == 0 ? "" : "jacke"))
+            }
+        }
+        XCTAssertLessThan(warm / 20, limitWarmEach)
+        XCTAssertEqual(cache.derivations, 500, "Filtern rechnet kein Teil neu")
+        XCTAssertEqual(cache.digestBuilds, 1)
+    }
+
     func testRowContentMatchesOldRule() throws {
         let items = try makeItems()
         for showPrice in [true, false] {

@@ -21,6 +21,8 @@ struct StackView: View {
 
     /// Saison-Hinweis angetippt: nur die passenden Teile zeigen.
     @State private var seasonOnly = false
+    /// WW-0036 (nahe Fassung): gewählter Filter nach Stand über der Liste, wie „Meine Anzeigen“.
+    @State private var stageFilter: StackFilter = .all
     /// WW-0032 (nahe Fassung): Je Teil einmal gerechnet und gemerkt, damit der Stapel mit vielen Teilen flott bleibt.
     @State private var cache = StackDerivedCache()
     private var seasonHint: SeasonHint? { newSurface ? cache.season() : Selling.seasonHint(items) }
@@ -41,7 +43,8 @@ struct StackView: View {
     }
     /// Abschnitte der Liste; „Inserat fertig“ ist geteilt: erst die Teile, die noch auf eine Angabe bei der Plattform warten (W-13).
     private var sections: [StackSection] {
-        newSurface ? cache.current.sections(query: search, onlyIDs: seasonOnlyIDs) : Selling.stackSections(filtered, showPrice: showPrice)
+        newSurface ? stageFilter.apply(cache.current.sections(query: search, onlyIDs: seasonOnlyIDs))
+            : Selling.stackSections(filtered, showPrice: showPrice)
     }
     /// Nur mit angetipptem Saison-Hinweis: Kennungen der passenden Teile.
     private var seasonOnlyIDs: Set<UUID>? {
@@ -105,6 +108,14 @@ struct StackView: View {
                                 Text(T("stack.empty.body")).font(theme.font(.body)).foregroundStyle(Color.quietText)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
+                        }
+                    }
+                    if newSurface, !items.isEmpty {
+                        // WW-0036: Filter nach Stand, Zahlen aus dem gemerkten Überblick (`StackDigest`).
+                        StackFilterBar(counts: StackFilter.counts(in: cache.current), selection: stageFilter) { stageFilter = $0 }
+                        if stageFilter != .all, sections.isEmpty, search.trimmingCharacters(in: .whitespaces).isEmpty {
+                            Text(T("stack.filter.empty")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     if newSurface {
