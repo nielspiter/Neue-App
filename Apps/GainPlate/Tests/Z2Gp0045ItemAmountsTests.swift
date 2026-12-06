@@ -13,7 +13,7 @@ final class Z2Gp0045ItemAmountsTests: XCTestCase {
         XCTAssertEqual(Z2ItemAmounts.nudged(100, step: .more), 125)
         XCTAssertEqual(Z2ItemAmounts.nudged(122, step: .fits), 122, "passt rundet nicht")
         XCTAssertEqual(Z2ItemAmounts.nudged(122, step: .less), 90)   // 91,5 -> 90
-        XCTAssertEqual(Z2ItemAmounts.nudged(122, step: .more), 150)  // 152,5 -> 150
+        XCTAssertEqual(Z2ItemAmounts.nudged(122, step: .more), 155)  // 152,5 -> 155 (halbe Werte nach oben)
     }
 
     func testNudgeBounds() {
