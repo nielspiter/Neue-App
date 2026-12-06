@@ -29,6 +29,8 @@ struct ListingCheckCard: View {
     var priceKind: PriceKind? = nil
     /// WW-0041: vom Verkäufer geänderter Titel des Teils (`StackItemEdit.customTitle`); `nil` = Vorschlag der App.
     var titleOverride: String? = nil
+    /// DA-Z2-0012: Maße-Zeile des Teils (`ItemDimensions.line`), nur mit neuer Oberfläche; `nil` = keine Maße angegeben.
+    var dimensionsLine: String? = nil
     /// Wird beim Kopieren aufgerufen (Teil ablegen, Zeitpunkt merken).
     let onCopied: () -> Void
 
@@ -50,6 +52,7 @@ struct ListingCheckCard: View {
                     // WW-0011: wie die Übergabe aus dem Stapel (`Selling.handoverPayload`), nur mit neuer Oberfläche.
                     showsCategory: NewSurface.isOn,
                     titleOverride: NewSurface.isOn ? titleOverride : nil,
+                    dimensionsLine: NewSurface.isOn ? dimensionsLine : nil,
                     onCopied: onCopied
                 )
                 Divider()
@@ -140,6 +143,7 @@ struct ListingDraftSection: View {
     var showsCategory: Bool = false
     /// WW-0041: geänderter Titel des Teils (nur mit neuer Oberfläche); `nil` = Vorschlag der App.
     var titleOverride: String? = nil
+    var dimensionsLine: String? = nil
     /// Wird beim Kopieren aufgerufen (Teil ablegen, Zeitpunkt merken).
     let onCopied: () -> Void
 
@@ -161,7 +165,7 @@ struct ListingDraftSection: View {
                                         parcelLine: Selling.parcelListingLine(Selling.shippingPlan(selection, platform: platform), choice: Selling.shipping),
                                         priceKind: priceKind,
                                         categoryLine: showsCategory ? PlatformCategory.listingLine(analysis, confirmed: confirmed, platform: platform) : nil,
-                                        titleOverride: titleOverride)
+                                        titleOverride: titleOverride, dimensionsLine: dimensionsLine)
             copyBlock(label: T("plan.listing.title"), key: platform.rawValue + ".title", draft: draft.title, isTitle: true)
             copyBlock(label: T("plan.listing.text"), key: platform.rawValue + ".text", draft: draft.text, isTitle: false)
             if let copied {

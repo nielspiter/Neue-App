@@ -137,6 +137,8 @@
 "plan.waiting.floor" = "For haggling: rough guide %@. How far you go is up to you.";
 "sold.question" = "How much did you sell it for?";
 "sold.hint" = "Enter what you actually received, without shipping.";
+"sold.perPiece" = "You are recording the sale of one piece (quantity: %d). The rest stays online.";
+"sold.oneOfMany" = "1 piece sold, %d left. The listing stays online.";
 "sold.confirm" = "Record sale";
 "ship.title" = "How to ship it well";
 "ship.t1" = "Fold the item neatly and wrap it in a bag or tissue paper";
@@ -239,6 +241,10 @@
 "listing.f.brand" = "Brand: %@";
 "listing.f.size" = "Size: %@";
 "listing.f.material" = "Material: %@";
+"listing.f.dims" = "Dimensions: %@";
+"dims.length" = "Length %@ cm";
+"dims.width" = "Width %@ cm";
+"dims.height" = "Height %@ cm";
 "listing.f.condition" = "Condition: %@";
 "listing.f.flaws" = "Flaws: %@";
 "listing.f.price" = "Price: %@";
@@ -598,6 +604,13 @@
 "stackitem.edit.name" = "Title";
 "stackitem.edit.reset" = "Restore suggestion";
 "stackitem.edit.note" = "A change here starts no new analysis and sends nothing. Brand, material and size only appear in the title once you have confirmed them.";
+"stackitem.qty.label" = "Quantity: %d";
+"stackitem.qty.hint" = "Several identical items: the total of your listing prices counts every piece. When one sells, you record one piece and the rest stays online.";
+"stackitem.dims.title" = "Dimensions (optional)";
+"stackitem.dims.length" = "Length in cm";
+"stackitem.dims.width" = "Width in cm";
+"stackitem.dims.height" = "Height in cm";
+"stackitem.dims.hint" = "Dimensions only appear in the listing if you enter them. The app never estimates dimensions.";
 "stackitem.price.none" = "Continue without a price";
 "stackitem.handover.noPrice" = "Share for %@ without a price";
 "stackitem.handover.noPrice.confirm" = "Details are right, share for %@ without a price";

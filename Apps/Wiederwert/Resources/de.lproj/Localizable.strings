@@ -137,6 +137,8 @@
 "plan.waiting.floor" = "Zum Handeln: grobe Orientierung %@. Wie weit du nachgibst, entscheidest du.";
 "sold.question" = "Für wie viel hast du verkauft?";
 "sold.hint" = "Trage ein, was du wirklich bekommen hast, ohne Porto.";
+"sold.perPiece" = "Du trägst den Verkauf von einem Stück ein (Menge: %d). Der Rest bleibt online.";
+"sold.oneOfMany" = "1 Stück verkauft, noch %d übrig. Das Inserat bleibt online.";
 "sold.confirm" = "Verkauf eintragen";
 "ship.title" = "So kommt es gut an";
 "ship.t1" = "Teil sauber falten und in eine Tüte oder Seidenpapier legen";
@@ -239,6 +241,10 @@
 "listing.f.brand" = "Marke: %@";
 "listing.f.size" = "Größe: %@";
 "listing.f.material" = "Material: %@";
+"listing.f.dims" = "Maße: %@";
+"dims.length" = "Länge %@ cm";
+"dims.width" = "Breite %@ cm";
+"dims.height" = "Höhe %@ cm";
 "listing.f.condition" = "Zustand: %@";
 "listing.f.flaws" = "Mängel: %@";
 "listing.f.price" = "Preis: %@";
@@ -599,6 +605,13 @@
 "stackitem.edit.name" = "Titel";
 "stackitem.edit.reset" = "Vorschlag zurückholen";
 "stackitem.edit.note" = "Eine Änderung hier startet keine neue Auswertung und sendet nichts. Marke, Material und Größe stehen nur im Titel, wenn du sie bestätigt hast.";
+"stackitem.qty.label" = "Menge: %d";
+"stackitem.qty.hint" = "Mehrere gleiche Teile: Die Summe der Inseratspreise zählt jedes Stück. Beim Verkauf trägst du ein Stück ein, der Rest bleibt online.";
+"stackitem.dims.title" = "Maße (optional)";
+"stackitem.dims.length" = "Länge in cm";
+"stackitem.dims.width" = "Breite in cm";
+"stackitem.dims.height" = "Höhe in cm";
+"stackitem.dims.hint" = "Maße stehen nur im Inserat, wenn du sie einträgst. Die App schätzt keine Maße.";
 "stackitem.handover.noPrice" = "Ohne Preis für %@ teilen";
 "stackitem.handover.noPrice.confirm" = "Angaben stimmen, ohne Preis für %@ teilen";
 "stackitem.online.body" = "Tippe erst, wenn dein Inserat bei %@ wirklich veröffentlicht ist.";

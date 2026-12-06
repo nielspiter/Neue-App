@@ -26,6 +26,7 @@ struct ItemFingerprint: Hashable {
     let listedAt: Date?
     let soldAt: Date?
     let soldPrice: Double
+    let quantity: Int
     let showPrice: Bool
 
     init(_ item: ClosetItem, showPrice: Bool) {
@@ -44,6 +45,7 @@ struct ItemFingerprint: Hashable {
         listedAt = item.listedAt
         soldAt = item.soldAt
         soldPrice = item.soldPrice
+        quantity = item.quantity
         self.showPrice = showPrice
     }
 
@@ -169,7 +171,9 @@ struct StackDigest {
 
     /// Wie `Selling.confirmedListingSum`.
     var confirmedSum: Double {
-        rows.filter { !$0.item.stage.isSold }.compactMap(\.derived.confirmedPrice).reduce(0, +)
+        rows.filter { !$0.item.stage.isSold }.compactMap { row in
+            row.derived.confirmedPrice.map { $0 * Double(ItemQuantity.units(of: row.item)) }
+        }.reduce(0, +)
     }
 
     /// Währung für „Bestätigte Inseratspreise“ (erstes noch nicht verkauftes Teil).

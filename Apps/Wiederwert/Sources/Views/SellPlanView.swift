@@ -450,6 +450,10 @@ struct SellPlanView: View {
                 }
                 Text(T("sold.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
+                if ItemQuantity.sellsPerPiece(item) {
+                    Text(T("sold.perPiece", ItemQuantity.units(of: item))).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Spacer()
                 Button(T("sold.confirm")) { markSold() }
                     .planPrimaryButton()
@@ -476,6 +480,14 @@ struct SellPlanView: View {
         guard let price = parsedSoldPrice else { return }
         showSoldSheet = false
         Haptics.success()
+        // DA-Z2-0012: Mehrere Stück, nur eines verkauft: Der Verkauf wird als eigenes Teil abgelegt, der Rest bleibt online.
+        if ItemQuantity.sellsPerPiece(item), let sold = ItemQuantity.splitSold(from: item, price: price) {
+            context.insert(sold)
+            core.notePositiveMoment()
+            save()
+            showToast(T("sold.oneOfMany", ItemQuantity.units(of: item)))
+            return
+        }
         WWMotion.change {
             item.soldPrice = price
             item.soldAt = .now

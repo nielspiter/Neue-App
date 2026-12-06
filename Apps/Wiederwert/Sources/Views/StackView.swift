@@ -538,6 +538,7 @@ struct StackItemView: View {
                         parcelSuggestion: Selling.suggestedParcel(for: analysis, profile: Selling.shipping),
                         priceKind: Selling.inseratPriceKind(of: item, showPrice: showPrice),
                         titleOverride: NewSurface.isOn ? StackItemEdit.customTitle(of: item) : nil,
+                        dimensionsLine: NewSurface.isOn ? ItemDimensions.line(of: item) : nil,
                         onCopied: {
                             // Die Karte hat gerade den Text dieses Teils kopiert: merken, wem er gehört.
                             HandoverClipboard.noteCopied(owner: clipboardOwner)
