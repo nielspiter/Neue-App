@@ -3,9 +3,9 @@ import Foundation
 /// GP-0041 (D212, Inventar Nr. 104): „Funktion vorschlagen“ im Profil unter Hilfe. Öffnet die Mail-App mit vorausgefülltem
 /// Betreff (nur App-Name und Version). Es werden keine Daten mitgeschickt.
 enum FeatureSuggestion {
-    /// Empfänger-Adresse für Funktionsvorschläge. Heute bewusst LEER: Niels legt die Feedback-Adresse noch fest.
-    /// Solange sie leer ist, bleibt der Eintrag ausgeblendet. Nicht raten, nicht erfinden.
-    static let address: String = ""
+    /// Empfänger: die eine in der App hinterlegte Support-Adresse (`HelpCenter.supportEmail`, D270). Keine zweite Adresse.
+    /// Heute noch nicht eingetragen, also leer: dann bleibt der Eintrag ausgeblendet. Nicht raten, nicht erfinden.
+    static var address: String { HelpCenter.supportEmail ?? "" }
 
     /// Sichtbar nur mit eingetragener Adresse und nur in Stufe 2. Die Stufe kommt aus `SurfaceStyle.current(defaults:)`
     /// (berücksichtigt den Ab-Werk-Wert der TestFlight-Fassung, D202), nicht aus dem rohen Schalter.

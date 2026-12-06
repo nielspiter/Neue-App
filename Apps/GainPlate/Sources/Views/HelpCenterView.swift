@@ -144,13 +144,17 @@ struct HelpCenterView: View {
     private var contactSection: some View {
         let wish = HelpCenter.mailURL(.wish)
         let bug = HelpCenter.mailURL(.bug)
+        let suggest = FeatureSuggestion.isVisible() ? FeatureSuggestion.mailURL() : nil
         return Section {
-            Button {
-                if let wish { openURL(wish) }
-            } label: {
-                Label(T("help3.wish"), systemImage: "lightbulb.max")
+            // Stufe 2 mit Adresse: „Wunsch schicken“ ersetzt die gleichartige Zeile „Wunsch senden“ (D270).
+            if suggest == nil {
+                Button {
+                    if let wish { openURL(wish) }
+                } label: {
+                    Label(T("help3.wish"), systemImage: "lightbulb.max")
+                }
+                .disabled(wish == nil)
             }
-            .disabled(wish == nil)
             Button {
                 if let bug { openURL(bug) }
             } label: {
@@ -158,7 +162,7 @@ struct HelpCenterView: View {
             }
             .disabled(bug == nil)
             // GP-0041 (D212): nur Stufe 2 und nur mit hinterlegter Adresse; ohne Adresse bleibt die Zeile weg.
-            if FeatureSuggestion.isVisible(), let suggest = FeatureSuggestion.mailURL() {
+            if let suggest {
                 Button {
                     openURL(suggest)
                 } label: {
