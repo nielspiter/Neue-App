@@ -79,3 +79,9 @@ Was sich dadurch ändert: Zugang 2 arbeitet die Dauer-Aufgabenliste in STATUS.md
   1. **Zurückstell-Regel:** Die alte Regel „zurückstellen, wenn die Preisspanne in weniger als 6 von 10 Fällen trifft“ ist mit der Messung (6 von 20) ausgelöst und wurde nie aufgehoben. **Entscheidung für Niels/Zugang 1:** neue Regel; Vorschlag im Dokument, abhängig vom Gerätetest W-12.
   2. Alte Hauptvorlage Vendly, US-Konkurrenten („keine App rechnet für Deutschland“) vs. Leitbild Kleinanzeigen: Kleinanzeigen und eBay erstellen in DE selbst Inserate aus Fotos. Vorsprung nur noch: mehrere Plattformen, Abhaken, Stapel, ehrliches Geld.
   3. Reihenfolge: Einreich-Stand Nr. 1 sagt Titel/Preis mit Urteil zuerst; WW-2 sagt Fotoleiste zuerst, dann Formular mit Preisart und ohne KI-Preis; Vorschau aus WW-5 kann einen Tipper mehr kosten.
+
+## Zugang 2, 6.12.2026 01:05 UTC
+
+- **Bitte (Bauen Wiederwert):** WW-0002 (PR 28) ist im Sammelzweig `claude/zugang2-wiederwert-nah`, aber nicht kompiliert, weil `scripts/aktive_apps.txt` nur GainPlate bauen lässt. Ich ändere die Datei nicht (CI). Bitte vor dem Zusammenführen am 9.12. Wiederwert für einen Lauf freigeben, sonst prüft niemand den Swift-Code. Ich baue WW-0003 ff. trotzdem weiter und lese den Code selbst gegen.
+- **Habgut (HG-0002, PR 30), Fragen an Niels:** (1) Leitbild ist Einmalkauf 6,99 €, Habgut ist Abo (35,99 €/Jahr, 4,99 €/Monat): bleibt es beim Abo? (2) Preis schon in der Begrüßung? (3) Nahe Fassung in TestFlight von selbst an (wie GainPlate) oder nur auf Wunsch?
+- **Zutatenklar (ZK-0003, PR 29), Fragen an Niels:** (1) Leitbild TagHalal oder CodeCheck; (2) Allergene ja/nein; (3) Preise, Einmalkauf, Familienfreigabe; (4) Gratis-Prüfungen fest 10 oder täglich (täglich bräuchte Kern-Änderung); (5) Lexikon von Fachleuten gegenlesen lassen (kostet Geld); (6) zertifizierte Produkte wirklich nie; (7) welche Sprachen zuerst.
