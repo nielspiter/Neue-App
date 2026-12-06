@@ -7,8 +7,8 @@
 | Eingaben | `Apps/Zutatenklar/Sources/Recipe.swift`, `Sources/Views/PlanView.swift`, Texte `paywall.*`, `plan.price.*`, `scan.step.*`; Kern `PaywallView`, `ScanFlowView` (nur lesen); SOLL P10, P11 (PR 24); Plan `docs/branche/zugang2/Zutatenklar-bauplan.md` (PR ZK-0003). |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (Fotos brauchen CI-Lauf mit Bildern); vor ZK-6. |
-| Bearbeiter und Prüfer | Zugang 2 (Helfer Sonnet), seit 6.12.2026 08:16 UTC |
-| Ergebnis | |
+| Bearbeiter und Prüfer | geliefert und von Zugang 2 in `claude/zugang2-zutatenklar-nah` zusammengeführt (Doku-PR). Zugang 2, 6.12.2026 08:30 UTC |
+| Ergebnis | PR 115 (zusammengeführt in zutatenklar-nah): `Apps/Zutatenklar/docs/befund-ladebild-bezahlseite.md`, kein Code geändert. Soll/Ist: Gratis 10 stimmt (eine Quelle); Profil bleibt auf dem Gerät, belegt (`context: { [:] }`, Urteil lokal in `Rules.status`); Kündigen im Code sichtbar (Bezahlseite + Profil). Abweichungen: (1) App `trialDays: 7`, aber `docs/EINRICHTUNG.md:68` sagt Jahresabo 3 Tage; Bezahlseite zeigt, was bei Apple steht. (2) Vorteil „Ohne Abo frei: …“ (`paywall.b.free`) ist kein Abo-Vorteil. (3) Ladeschritte laufen nach der Uhr (Kern, alle Apps). Fragen an Niels (5, Wortlaut in der Datei): Testzeit 7 oder 3 Tage? Zeile „Ohne Abo frei“ weg oder als Hinweis? Ladeschritte nach Uhr recht? Ladebild-Foto braucht Kern-Haltezeichen – beantragen oder iPhone-Prüfung reicht? Kündigen-Knopf im Profil nach Scrollen gut genug? Foto-Lauf 191 grün (privat, Artefakt „screenshots-Zutatenklar-1“, 1 Tag), Wegwerf-Zweig `claude/zugang2-zk-0007-lauf`; Fotos von Zugang 2 nicht angesehen (kein Zugriff), Ladebild nicht fotografierbar ohne Kern-Änderung. |
 
 Vorgeschlagen von Zugang 2 am 6.12.2026. Bezahlseite und Preise nur als Frage an den Inhaber; passt für beide Leitbilder.
 
