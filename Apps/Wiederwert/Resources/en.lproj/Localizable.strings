@@ -657,7 +657,7 @@
 "months.none" = "No sales";
 
 /* WW-0008: stack rows of the near version like "my listings" (only behind the newSurface switch) */
-"stack.row.priceOpen" = "Price open";
+"stack.row.priceOpen" = "Price not set";
 "stack.row.noPrice" = "No price";
 "stack.row.edit" = "Edit";
 "stack.row.sold" = "Mark as sold";
@@ -683,7 +683,7 @@
 "pick.brand.none" = "No brand";
 "pick.size.none" = "No size";
 "pick.confirm" = "Use “%@”";
-"pick.unconfirm" = "Not confirmed yet";
+"pick.unconfirm" = "Don’t confirm yet";
 "pick.change" = "Change or add";
 "preview.title" = "This is how your listing looks";
 "preview.photo" = "Listing photo";
