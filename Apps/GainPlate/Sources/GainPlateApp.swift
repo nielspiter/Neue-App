@@ -29,6 +29,8 @@ struct GainPlateApp: App {
                     LoseHealthCheck.save(answers["loseHealth"])
                     // GP-0114: Antwort „Apple Health verbinden“ aus dem Fragebogen steuert das vorhandene Angebot danach.
                     NewQuestionnaire.applyHealthChoice(answers)
+                    // GP-0116: „Ja“ bei „Verbrannte Kalorien zum Tagesziel?“ schaltet das Lesen der aktiven Energie ein.
+                    Z2Activity.applyAnswer(answers)
                     // Paket P8 (Nr. 43): Trainingsart und Eiweiß-Vorliebe verfeinern den Plan.
                     planStore.plan = P8Questionnaire.adjust(GainPlan.make(from: NewQuestionnaire.planAnswers(answers)), answers: answers)
                 },

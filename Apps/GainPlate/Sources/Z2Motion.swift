@@ -12,6 +12,37 @@ enum Z2Motion {
         return .easeOut(duration: fillDuration)
     }
 
+    /// Dauer der gemeinsamen Öffnen-Bewegung (Blätter, Karten, Auf- und Zuklappen) in Sekunden.
+    static let openDuration: Double = 0.25
+
+    /// Reine Funktion: kurze gemeinsame Öffnen-Bewegung nur in Stufe 2 und nur ohne „Bewegung reduzieren“, sonst nil.
+    static func open(reduceMotion: Bool, stage2: Bool) -> Animation? {
+        guard stage2, !reduceMotion else { return nil }
+        return .easeOut(duration: openDuration)
+    }
+
+    static func open(reduceMotion: Bool, defaults: UserDefaults = .standard) -> Animation? {
+        open(reduceMotion: reduceMotion, stage2: isStage2(defaults: defaults))
+    }
+
+    /// Bisheriges Verhalten (Stufe 1 bleibt unverändert).
+    enum Legacy { case standard, snappy }
+
+    /// Die eine Stelle für Zustandswechsel mit Bewegung: Stufe 2 nimmt die gemeinsame Öffnen-Bewegung (ohne bei
+    /// „Bewegung reduzieren“), Stufe 1 behält ihre bisherige Animation. Stufe-2-Seiten haben keine eigenen Werte.
+    static func change<R>(_ legacy: Legacy = .standard,
+                          reduceMotion: Bool = UIAccessibility.isReduceMotionEnabled,
+                          defaults: UserDefaults = .standard,
+                          _ body: () throws -> R) rethrows -> R {
+        if isStage2(defaults: defaults) {
+            return try withAnimation(open(reduceMotion: reduceMotion, stage2: true), body)
+        }
+        switch legacy {
+        case .standard: return try withAnimation(.default, body)
+        case .snappy: return try withAnimation(.snappy, body)
+        }
+    }
+
     /// Stufe 2 und neue Oberfläche an (Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)`, nie der Schlüssel roh).
     static func isStage2(defaults: UserDefaults = .standard) -> Bool {
         NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults)

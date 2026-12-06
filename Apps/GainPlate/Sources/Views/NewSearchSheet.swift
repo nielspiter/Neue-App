@@ -29,6 +29,8 @@ struct NewSearchSheet: View {
     /// D106: Suchwort, das beim Anlegen aus einem leeren Treffer als Name übernommen wird.
     @State private var createFoodName = ""
     @State private var createDish = false
+    /// GP-0108 (D278): eigenes Lebensmittel aus der Karte „Gemerkt“ im vorhandenen Editor bearbeiten (nur Stufe 2).
+    @State private var editingSavedFood: OwnFood?
 
     @State private var query = ""
     @State private var results: [FoodProduct] = []
@@ -136,6 +138,7 @@ struct NewSearchSheet: View {
             }
             .navigationDestination(isPresented: $createFood) { OwnFoodEditor(food: nil, draft: createFoodName.isEmpty ? nil : OwnFoodDraft(name: createFoodName)) }
             .navigationDestination(isPresented: $createDish) { OwnDishEditor() }
+            .navigationDestination(item: $editingSavedFood) { food in OwnFoodEditor(food: food) }
             .navigationTitle(T("ns.search.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -243,7 +246,7 @@ struct NewSearchSheet: View {
             ForEach(Z2SearchChip.allCases) { item in
                 let on: Bool = chip == item
                 Button {
-                    withAnimation { chip = Z2SearchChip.toggled(chip, tapped: item) }
+                    Z2Motion.change { chip = Z2SearchChip.toggled(chip, tapped: item) }
                 } label: {
                     Text(T(Stage2Wording.key(item.titleKey)))
                         .font(.subheadline.weight(.semibold))
@@ -333,8 +336,19 @@ struct NewSearchSheet: View {
     @ViewBuilder
     private var savedContent: some View {
         let all: [FavoriteMeal] = FavoriteOrder.sorted(favorites).filter { $0 !== pendingRemoval && !UndoBar.shared.hides($0) }
+        let savedFoods: [OwnFood] = ownFoods.filter { !UndoBar.shared.hides($0) }
         if pendingRemoval != nil { undoRow }
-        if all.isEmpty {
+        if Z2SavedCards.isOn(), !all.isEmpty || !savedFoods.isEmpty {
+            // GP-0108 (D278): Stufe 2 zeigt Karten mit Werten; Löschen über die eine Leiste (UndoBar).
+            Z2SavedCardsView(meals: all, foods: savedFoods,
+                             onChooseMeal: { portion = FavoriteTap.portion(for: $0, date: BookingDraft().date) },
+                             onDeleteMeal: { removeLater($0) },
+                             onChooseFood: { amountFood = $0 },
+                             onEditFood: { editingSavedFood = $0 },
+                             onDeleteFood: { food in
+                                 Z2Motion.change { UndoBar.deleteLater([food], text: T("ns.own.foodRemoved"), in: context) }
+                             })
+        } else if all.isEmpty {
             // D62 (Leitbild Nr. 56): leerer Zustand mit Symbol, damit klar ist, wo man speichert.
             VStack(spacing: style.spacing.s) {
                 Image(systemName: "bookmark")
@@ -379,7 +393,7 @@ struct NewSearchSheet: View {
                 .foregroundColor(style.primaryText.color)
             Spacer(minLength: style.spacing.s)
             Button(T("ns.saved.undo")) {
-                withAnimation { pendingRemoval = nil }
+                Z2Motion.change { pendingRemoval = nil }
             }
             .font(.subheadline.weight(.semibold))
         }
@@ -390,10 +404,10 @@ struct NewSearchSheet: View {
         commitRemoval()
         // D199: Stufe 2 nutzt die eine Leiste unten (8 Sekunden) statt der Zeile über der Liste.
         if UndoBar.isActive() {
-            withAnimation { UndoBar.deleteLater([favorite], text: T("ns.saved.removed"), in: context) }
+            Z2Motion.change { UndoBar.deleteLater([favorite], text: T("ns.saved.removed"), in: context) }
             return
         }
-        withAnimation { pendingRemoval = favorite }
+        Z2Motion.change { pendingRemoval = favorite }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(5))
             if pendingRemoval === favorite { commitRemoval() }
@@ -583,7 +597,7 @@ struct NewSearchSheet: View {
                         Text(T(origin.textKey))
                             .font(.caption2.weight(.semibold))
                             .foregroundColor(style.secondaryText.color)
-                            .padding(.horizontal, 8)
+                            .padding(.horizontal, style.spacing.s)
                             .padding(.vertical, 2)
                             .overlay(Capsule().stroke(style.secondaryText.color.opacity(0.5), lineWidth: 1))
                             .accessibilityLabel(T("z2.origin.a11y", T(origin.textKey)))

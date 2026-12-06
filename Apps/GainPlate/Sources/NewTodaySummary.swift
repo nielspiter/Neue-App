@@ -13,10 +13,13 @@ struct NewTodaySummary: Equatable {
     /// Halten, Körperumbau, Definieren, Abnehmen: das Ziel ist ein Budget, kein Soll zum Auffüllen („übrig“).
     var isBudget: Bool
 
-    static func make(plan: GainPlan?, meals: [Meal], day: Date, calendar: Calendar = .current) -> NewTodaySummary {
+    /// `extraKcal`: GP-0116, verbrannte Kalorien aus Apple Health zum Kalorienziel (schon begrenzt, `Z2Activity.goalBonus`).
+    static func make(plan: GainPlan?, meals: [Meal], day: Date, calendar: Calendar = .current,
+                     extraKcal: Double = 0) -> NewTodaySummary {
         let dayMeals: [Meal] = meals.on(day, calendar: calendar)
         let totals: Nutrients = dayMeals.totals
-        let targets: DayTargets = DayTargets.make(plan: plan, on: day, calendar: calendar)
+        var targets: DayTargets = DayTargets.make(plan: plan, on: day, calendar: calendar)
+        if extraKcal > 0, extraKcal.isFinite { targets.kcal += extraKcal }
         let estimates: Bool = dayMeals.hasEstimates
         let span = dayMeals.kcalSpan
         // Rest aus der angezeigten Gegessen-Zahl (Prüfer 5.12.2026): Ziel minus „ca. gegessen“ ergibt genau den Rest,

@@ -390,6 +390,16 @@ struct RemindersSettingsView: View {
                         .listRowInsets(EdgeInsets())
                 }
             }
+            Group {
+            if Z2ReminderCards.isOn() {
+                // D280 (Stufe 2): dieselben Werte und Planung, nur als Karten.
+                Z2ReminderCardsSection(
+                    mealReminders: $mealReminders, weightReminder: $weightReminder,
+                    lunchMinutes: $lunchMinutes, dinnerMinutes: $dinnerMinutes,
+                    weighDay: $weighDay, weighHour: $weighHour,
+                    onMealsChanged: { on in Task { await updateMealReminders(on) } },
+                    onWeightChanged: { on in Task { await updateWeightReminder(on) } })
+            } else {
             Section {
                 Toggle(T("profile.rem.meals"), isOn: $mealReminders)
                     .onChange(of: mealReminders) { _, on in
@@ -428,6 +438,8 @@ struct RemindersSettingsView: View {
                 }
             } footer: {
                 Text(T("profile.reminders.footer") + " " + T("prot4.rem.defaults"))
+            }
+            }
             }
             .onChange(of: lunchMinutes) { _, _ in rescheduleMeals() }
             .onChange(of: dinnerMinutes) { _, _ in rescheduleMeals() }

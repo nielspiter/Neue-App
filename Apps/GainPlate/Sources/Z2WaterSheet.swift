@@ -113,7 +113,7 @@ struct Z2WaterSheetView: View {
                             .buttonStyle(.plain)
                             .foregroundColor(glassMl == ml ? style.primaryButtonText.color : style.primaryText.color)
                             .background(glassMl == ml ? style.primaryButtonFill.color : style.secondaryButtonFill.color,
-                                        in: RoundedRectangle(cornerRadius: 12))
+                                        in: RoundedRectangle(cornerRadius: style.buttonRadius))
                             .accessibilityLabel(T("z2.water.sheet.size.a11y", ml))
                             .accessibilityAddTraits(glassMl == ml ? .isSelected : [])
                         }

@@ -372,6 +372,30 @@ privat-s2-profil-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab 
 privat-s2-profil-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES
 light
 
+# GP-0121 Stufe 2 zurück im Stil von Stufe 1 (Entscheidung Niels 6.12.2026 „Cal AI zu 100 %“): Bildpaar Stufe 1 / neue Stufe 2
+# für Heute, Foto-Ergebnis, Fortschritt, Profil, hell und dunkel. Erwartung: gleicher Stil, nur gerundete Zahlen, etwas
+# dunkleres Nebentext-Grau und Kohlenhydrat-Orange (hell); Stufe-2-Funktionen sichtbar.
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-gp0121-]
+light
+privat-gp0121-heute-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 NO
+privat-gp0121-heute-neu-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
+privat-gp0121-foto-ergebnis-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 NO
+privat-gp0121-foto-ergebnis-neu-hell -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES
+privat-gp0121-fortschritt-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 NO
+privat-gp0121-fortschritt-neu-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 YES
+privat-gp0121-profil-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 NO
+privat-gp0121-profil-neu-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES
+dark
+privat-gp0121-heute-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 NO
+privat-gp0121-heute-neu-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
+privat-gp0121-foto-ergebnis-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 NO
+privat-gp0121-foto-ergebnis-neu-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES
+privat-gp0121-fortschritt-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 NO
+privat-gp0121-fortschritt-neu-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 YES
+privat-gp0121-profil-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 NO
+privat-gp0121-profil-neu-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES
+light
+
 # GP-0056 (D226) Fehlerzustände in Stufe 2: kein Netz, Foto-Auswertung fehlgeschlagen, Strichcode unbekannt. Vorher = Stufe 1, nachher = Stufe 2.
 # Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-s2-fehler-]
 # Startargument -shotErrorState offline|photo|barcode|barcodeOffline gibt es nur für Bildschirmfotos (mit -shotStage), ab Werk wirkungslos.
@@ -566,6 +590,10 @@ privat-d274-wiegungen-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surf
 privat-d274-training-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotNewTraining YES
 privat-d274-portion-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotEntryChoice YES -shotSearch YES -shotNewPortion Banane
 privat-d274-fotoseite-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab progress -shotPhotoPrivacy YES
+privat-gp0117-heute-s1 -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 NO
+privat-gp0117-heute-s2 -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
+privat-gp0117-serie-blatt-s2 -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotStreakSheet YES
+privat-gp0117-heute-schutz-s2 -shotStage 2 -seedDemo YES -newSurface YES -seedED YES -surfaceStage2 YES
 light
 # GP-0114 Neue Seiten im Fragebogen der neuen Oberfläche (Mut-Seite, andere Apps, Hindernisse, Apple Health), je hell und dunkel,
 # Hindernisse auch mit größter Schrift. Nummern ohne gewähltes Ziel: 2 Mut-Seite, 9 andere Apps, 10 Hindernisse, 14 Apple Health

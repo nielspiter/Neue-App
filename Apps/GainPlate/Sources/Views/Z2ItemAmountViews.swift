@@ -11,11 +11,12 @@ struct Z2GramField: View {
     /// Eingetragene Gramm; nil, wenn der Text keine gültige Zahl ist (dann springt das Feld zurück).
     let onCommit: (Double?) -> Void
 
+    private var style: SurfaceStyle { SurfaceStyle.current }
     @State private var text = ""
     @FocusState private var focused: Bool
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: style.spacing.xs) {
             TextField(T("p1.grams.placeholder"), text: $text)
                 .keyboardType(.numbersAndPunctuation)
                 .submitLabel(.done)
@@ -26,9 +27,9 @@ struct Z2GramField: View {
                 .frame(minWidth: 56, maxWidth: 96)
             Text("g").font(GPText.caption.font).foregroundStyle(.secondary)
         }
-        .padding(.horizontal, 10)
+        .padding(.horizontal, style.spacing.s)
         .frame(minHeight: 44)
-        .background(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.secondary.opacity(0.5), lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: style.buttonRadius).strokeBorder(style.secondaryText.color.opacity(0.5), lineWidth: 1))
         .opacity(enabled ? 1 : 0.5)
         .disabled(!enabled)
         .onAppear { text = shownGrams.whole }
