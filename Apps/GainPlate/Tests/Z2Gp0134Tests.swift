@@ -122,11 +122,11 @@ final class Z2Gp0134Tests: XCTestCase {
         XCTAssertNil(Z2MicroRings.reference(for: "sugars"))
         XCTAssertEqual(GainPlan.bmi(weight: 81, heightCm: 180), 25, accuracy: 0.001)
         let de = try table("de"), en = try table("en")
-        XCTAssertTrue(text(de, "z2.science.energy.text").contains("Mifflin-St-Jeor"))
-        XCTAssertTrue(text(en, "z2.science.energy.text").contains("Mifflin-St Jeor"))
-        XCTAssertTrue(text(de, "z2.science.micros.text").contains("30 g"))
-        XCTAssertTrue(text(de, "z2.science.micros.text").contains("2.400 mg"))
-        XCTAssertTrue(text(de, "z2.science.macros.text").contains("28 %"))
-        XCTAssertTrue(text(de, "z2.science.limits.text").contains("keine Diagnose"))
+        XCTAssertTrue(text(de, "ns.help3.science.energy").contains("Mifflin-St-Jeor"))
+        XCTAssertTrue(text(en, "ns.help3.science.energy").contains("Mifflin-St Jeor"))
+        XCTAssertTrue(text(de, "ns.help3.science.micros").contains("30 g"))
+        XCTAssertTrue(text(de, "ns.help3.science.micros").contains("2.400 mg"))
+        XCTAssertTrue(text(de, "ns.help3.science.macros").contains("28 %"))
+        XCTAssertTrue(text(de, "ns.help3.science.limits").contains("keine Diagnose"))
     }
 }

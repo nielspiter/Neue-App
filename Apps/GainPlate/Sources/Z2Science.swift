@@ -29,9 +29,9 @@ enum Z2Science {
 
     static func titleKey(_ topic: Topic) -> String { "z2.science.\(topic.rawValue).title" }
 
-    /// Text der Karte; ohne Zahlen die vorsichtige Fassung (`.protected`), außer bei der Schätzung, die keine Zahlen nennt.
+    /// Text der Karte (Lesetext unter `ns.help3.`, höchstens 4 Sätze wie die Hilfe-Artikel); ohne Zahlen die vorsichtige Fassung (`.protected`), außer bei der Schätzung, die keine Zahlen nennt.
     static func textKey(_ topic: Topic, showsNumbers: Bool) -> String {
-        showsNumbers || topic == .estimate ? "z2.science.\(topic.rawValue).text" : "z2.science.\(topic.rawValue).protected"
+        showsNumbers || topic == .estimate ? "ns.help3.science.\(topic.rawValue)" : "ns.help3.science.\(topic.rawValue).protected"
     }
 
     static func symbol(_ topic: Topic) -> String {
@@ -58,7 +58,7 @@ enum Z2Science {
 
     /// Alle Text-Schlüssel der Seite (Test: DE und EN vorhanden).
     static var textKeys: [String] {
-        var keys: [String] = ["z2.science.title", "z2.science.intro", "z2.science.limits.title", "z2.science.limits.text",
+        var keys: [String] = ["z2.science.title", "ns.help3.science.intro", "z2.science.limits.title", "ns.help3.science.limits",
                               "z2.science.sources", "z2.science.row", "z2.science.row.hint", "z2.science.source.a11y"]
         for topic in Topic.allCases {
             keys.append(titleKey(topic))

@@ -10,7 +10,7 @@ struct Z2SciencePage: View {
         let numbers: Bool = Z2Science.showsNumbers(GateState.current(plan: planStore.plan))
         ScrollView {
             VStack(alignment: .leading, spacing: style.spacing.m) {
-                Text(T("z2.science.intro"))
+                Text(T("ns.help3.science.intro"))
                     .font(.body)
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
@@ -22,7 +22,7 @@ struct Z2SciencePage: View {
                         .font(.headline)
                         .foregroundColor(style.primaryText.color)
                         .accessibilityAddTraits(.isHeader)
-                    Text(T("z2.science.limits.text"))
+                    Text(T("ns.help3.science.limits"))
                         .font(.body)
                         .foregroundColor(style.secondaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
