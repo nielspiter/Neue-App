@@ -595,6 +595,33 @@ privat-gp0117-heute-s2 -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2
 privat-gp0117-serie-blatt-s2 -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotStreakSheet YES
 privat-gp0117-heute-schutz-s2 -shotStage 2 -seedDemo YES -newSurface YES -seedED YES -surfaceStage2 YES
 light
+# GP-0129 (D291) Stufe-2-Seiten aus D277 bis D281 als Paare Stufe 1 (s1) / Stufe 2 (s2), hell und dunkel: Gespeichert als Karten (D278),
+# Schnell-Eintrag von Hand (D279), Erinnerungen als Karten (D280), Einheiten lb/kJ auf Heute und Profil (D281). Ansteuerung nur über vorhandene Startargumente.
+# Nicht ansteuerbar: Kalender mit Punkt je Tag (D277, nur im Tagebuch, das in der neuen Oberfläche aus ist). D282, D285 bis D290 sind im Quellstand noch nicht gebaut. GP-0114 steht schon unten (privat-gp0114-).
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-d291-]
+light
+privat-d291-gespeichert-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotSearchTab saved -surfaceStage2 NO
+privat-d291-gespeichert-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotSearchTab saved -surfaceStage2 YES
+privat-d291-schnell-eintrag-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -showQuickAdd YES -logTab quick -surfaceStage2 NO
+privat-d291-schnell-eintrag-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -showQuickAdd YES -logTab quick -surfaceStage2 YES
+privat-d291-erinnerungen-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -adPage reminders -surfaceStage2 NO
+privat-d291-erinnerungen-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -adPage reminders -surfaceStage2 YES
+privat-d291-einheiten-heute-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -gain.units.mass lb -gain.units.energy kJ -surfaceStage2 NO
+privat-d291-einheiten-heute-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -gain.units.mass lb -gain.units.energy kJ -surfaceStage2 YES
+privat-d291-einheiten-profil-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -gain.units.mass lb -gain.units.energy kJ -surfaceStage2 NO
+privat-d291-einheiten-profil-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -gain.units.mass lb -gain.units.energy kJ -surfaceStage2 YES
+dark
+privat-d291-gespeichert-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotSearchTab saved -surfaceStage2 NO
+privat-d291-gespeichert-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotSearchTab saved -surfaceStage2 YES
+privat-d291-schnell-eintrag-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -showQuickAdd YES -logTab quick -surfaceStage2 NO
+privat-d291-schnell-eintrag-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -showQuickAdd YES -logTab quick -surfaceStage2 YES
+privat-d291-erinnerungen-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -adPage reminders -surfaceStage2 NO
+privat-d291-erinnerungen-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -adPage reminders -surfaceStage2 YES
+privat-d291-einheiten-heute-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -gain.units.mass lb -gain.units.energy kJ -surfaceStage2 NO
+privat-d291-einheiten-heute-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -gain.units.mass lb -gain.units.energy kJ -surfaceStage2 YES
+privat-d291-einheiten-profil-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -gain.units.mass lb -gain.units.energy kJ -surfaceStage2 NO
+privat-d291-einheiten-profil-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -gain.units.mass lb -gain.units.energy kJ -surfaceStage2 YES
+light
 # GP-0114 Neue Seiten im Fragebogen der neuen Oberfläche (Mut-Seite, andere Apps, Hindernisse, Apple Health), je hell und dunkel,
 # Hindernisse auch mit größter Schrift. Nummern ohne gewähltes Ziel: 2 Mut-Seite, 9 andere Apps, 10 Hindernisse, 14 Apple Health
 # (nur wenn Health im Simulator da ist und nichts eingeschaltet ist). Seit GP-0114 n03 bis n06 mit neuen Nummern.
