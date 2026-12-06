@@ -21,7 +21,9 @@ struct QuietNotice: Equatable {
 
     /// Erster Start ohne Teile: Der nächste Schritt ist das erste Foto.
     static func firstStart() -> QuietNotice {
-        QuietNotice(title: T("stack.empty.title"), body: T("stack.empty.body"),
+        // WW-0044: Nur die neue Oberfläche zeigt diesen Hinweis (`StackView`); er nennt den ganzen ersten Weg statt eines
+        // Knopfs, der unten auf der Ergebnisseite steht.
+        QuietNotice(title: T("stack.empty.title"), body: NewSurface.isOn ? T("stack.empty.body.new") : T("stack.empty.body"),
                     actionTitle: T("quiet.first.action"), action: .scan)
     }
 
