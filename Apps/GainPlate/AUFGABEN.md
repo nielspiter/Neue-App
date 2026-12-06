@@ -363,9 +363,9 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 ### Nachschub Z2 (6.12. 12:30 UTC, Stufe 2, ohne Niels' Ja)
 - [ ] D252 Strichcode-Ergebnis Stufe 2: gleiche Karte wie Foto-Ergebnis (Kopf mit kcal/Makros, Mengen-Blatt D215/D244), nur über `SurfaceStyle.isStage2`, Test | Z2
 - [x] D253 Gewicht eintragen Stufe 2: großes Feld mit −/+ 0,1-Knöpfen, letzter Wert vorbelegt, Einheit aus Profil, Rückgängig über die eine Leiste, Test | Z2
-- [ ] D254 Wochenstreifen auf Heute (Stufe 2): sieben Tage mit kleinem Ring je Tag, antippbar zum Tag, ohne Serie und ohne Wertung, im Schutzfall ohne Ziel-Ring | Z2
-- [ ] D255 Bestätigungen Stufe 2: leichte Haptik bei Speichern/Rückgängig/Löschen, nur wenn System-Haptik an; zentral in einer Hilfsfunktion, Test der Zuordnung | Z2
+- [x] D254 Wochenstreifen auf Heute (Stufe 2): sieben Tage mit kleinem Ring je Tag, antippbar zum Tag, ohne Serie und ohne Wertung, im Schutzfall ohne Ziel-Ring | Z2
+- [x] D255 Bestätigungen Stufe 2: leichte Haptik bei Speichern/Rückgängig/Löschen, nur wenn System-Haptik an; zentral in einer Hilfsfunktion, Test der Zuordnung | Z2
 - [ ] D256 Bewegung Stufe 2: Ringe und Balken füllen weich; bei „Bewegung reduzieren“ ohne Animation; Test, dass alle Stufe-2-Animationen über eine Stelle laufen | Z2
-- [ ] D257 Suche Stufe 2: „Zuletzt“ und „Gespeichert“ als Chips über der Liste (vorhandene Daten), leerer Zustand aus D248 wiederverwenden, Test | Z2
+- [x] D257 Suche Stufe 2: „Zuletzt“ und „Gespeichert“ als Chips über der Liste (vorhandene Daten), leerer Zustand aus D248 wiederverwenden, Test | Z2
 - [ ] D258 Ziele bearbeiten Stufe 2: Ziel-Zahlen im Profil als Karten mit Einheit und Hinweis „ca.“, Speichern unten, Rückgängig; Abnehmen/Definieren bleiben aus | Z2
 - [ ] D259 Funktions-Gleichstand als Test (zu D194): Liste aller Stufe-1-Aktionen (Eintragen, Ändern, Löschen, Suchen, Strichcode, Foto, Gewicht, Ziele, Export, Hilfe) und je Aktion der Weg in Stufe 2; Test schlägt fehl, wenn ein Weg fehlt | Z2
