@@ -10,12 +10,11 @@ enum Z2MicroRings {
         SurfaceStyle.current(defaults: defaults, fallback: fallback) == SurfaceStyle.stage2
     }
 
-    /// Orientierungswerte je Tag in der Anzeige-Einheit: Ballaststoffe 30 g (DGE, wie `NutrientTargets`), Zucker 50 g
-    /// (WHO-Orientierung), Natrium 2400 mg (entspricht 6 g Salz, wie `NutrientTargets`). Keine Vorgabe, nur ein Maßstab.
+    /// Richtwerte je Tag in der Anzeige-Einheit, nur wo die App sie schon hat (`NutrientTargets`): Ballaststoffe 30 g,
+    /// Natrium 2400 mg (entspricht 6 g Salz). Zucker hat keinen Richtwert: leerer Ring mit Zahl, wie im Schutzfall.
     static func reference(for key: String) -> Double? {
         switch key {
         case "fiber": return 30
-        case "sugars": return 50
         case "sodium": return 2400
         default: return nil
         }

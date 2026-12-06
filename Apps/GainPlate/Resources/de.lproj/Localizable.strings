@@ -4449,7 +4449,7 @@
 "ns.micro.ring.a11y.known" = "%@: %@ von %@, Ring zu %d Prozent gefüllt";
 "ns.micro.ring.a11y.plain" = "%@: %@";
 "ns.micro.ring.a11y.unknown" = "%@: nicht bekannt";
-"ns.micro.ring.note" = "Die Ringe zeigen, wie weit der Tag bei einem Richtwert liegt. Ein voller Ring bleibt voll, ohne Wertung.";
+"ns.micro.ring.note" = "Bei Ballaststoffen und Natrium zeigt der Ring den Stand zum Richtwert. Ein voller Ring bleibt voll.";
 "ns.pages.a11y" = "Karte %d von %d";
 "s2.today.more" = "Mehr Nährwerte";
 "s2.today.less" = "Weniger zeigen";

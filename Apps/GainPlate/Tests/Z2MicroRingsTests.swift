@@ -20,20 +20,31 @@ final class Z2MicroRingsTests: XCTestCase {
     func testFillIsShareOfReference() throws {
         let r = rings(["fiber": 15, "sugars": 25, "sodium": 600])
         XCTAssertEqual(try XCTUnwrap(r[0].fill), 0.5, accuracy: 0.0001)
-        XCTAssertEqual(try XCTUnwrap(r[1].fill), 0.5, accuracy: 0.0001)
+        XCTAssertNil(r[1].fill)
+        XCTAssertNil(r[1].reference)
+        XCTAssertEqual(r[1].referenceText, "")
+        XCTAssertEqual(r[1].valueText, "25 g")
         XCTAssertEqual(try XCTUnwrap(r[2].fill), 0.25, accuracy: 0.0001)
         XCTAssertEqual(r[0].percent, 50)
     }
 
     func testOverReferenceStaysFullWithoutJudgement() throws {
-        let r = rings(["sugars": 120])
-        XCTAssertEqual(try XCTUnwrap(r[1].fill), 1, accuracy: 0.0001)
-        XCTAssertEqual(r[1].percent, 240)
+        let r = rings(["fiber": 90])
+        XCTAssertEqual(try XCTUnwrap(r[0].fill), 1, accuracy: 0.0001)
+        XCTAssertEqual(r[0].percent, 300)
     }
 
     func testUnknownIsNotZero() {
         let r = rings([:])
         XCTAssertTrue(r.allSatisfy { $0.fill == nil && $0.amount == nil && $0.valueText == "–" })
+    }
+
+    func testSugarHasNoReferenceEvenOutsideProtection() {
+        let sugar = rings(["sugars": 80])[1]
+        XCTAssertNil(sugar.fill)
+        XCTAssertNil(sugar.percent)
+        let text = Z2MicroRings.spokenText(sugar).lowercased()
+        XCTAssertFalse(text.contains("prozent") || text.contains("percent") || text.contains("%"))
     }
 
     func testProtectionHasNoTargets() {
