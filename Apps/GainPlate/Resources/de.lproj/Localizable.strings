@@ -4707,8 +4707,8 @@
 "gp116.bonus.on" = "+%d kcal davon im Kalorienziel dieses Tages (höchstens %d kcal).";
 "gp116.nodata" = "Keine Werte aus Apple Health. Vielleicht ist der Zugriff nicht erlaubt: Einstellungen > Apps > Health > Datenzugriff > GainPlate.";
 "gp116.access.title" = "Bewegung aus Apple Health";
-"gp116.access.body" = "Zeige hier Schritte und verbrannte Kalorien aus Apple Health. GainPlate liest sie nur; sie bleiben auf diesem iPhone und gehen nie an die KI.";
-"gp116.access.bodySteps" = "Zeige hier deine Schritte aus Apple Health. GainPlate liest sie nur; sie bleiben auf diesem iPhone und gehen nie an die KI.";
+"gp116.access.body" = "Zeige hier Schritte und verbrannte Kalorien aus Apple Health. GainPlate liest sie nur, speichert sie nicht und schickt sie nie an die KI.";
+"gp116.access.bodySteps" = "Zeige hier deine Schritte aus Apple Health. GainPlate liest sie nur, speichert sie nicht und schickt sie nie an die KI.";
 "gp116.access.button" = "Apple Health freigeben";
 "gp116.access.hint" = "Schaltet das Lesen ein. Apple fragt danach selbst nach deiner Erlaubnis.";
 "gp116.health.readEnergy" = "Aktive Energie (verbrannte Kalorien)";

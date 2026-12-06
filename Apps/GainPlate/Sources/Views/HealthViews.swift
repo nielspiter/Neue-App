@@ -162,7 +162,8 @@ struct HealthSettingsView: View {
             }
             Section {
                 toggle(T("bodyx.health.readSteps"), T("bodyx.health.readSteps.d"), "figure.walk", $readSteps)
-                if Z2Activity.isActive() {
+                // Im Schutzfall nicht: keine Karte „Verbrannt“ und kein Bezug zum Tagesziel.
+                if Z2Activity.isActive(), !Protection(plan: Rollover.storedPlan(defaults: .standard)).isActive {
                     toggle(T("gp116.health.readEnergy"), T("gp116.health.readEnergy.d"), "flame", $readActiveEnergy)
                 }
                 toggle(T("bodyx.health.readWeight"), T("bodyx.health.readWeight.d"), "scalemass", $readWeight)

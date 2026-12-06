@@ -4707,8 +4707,8 @@
 "gp116.bonus.on" = "+%d kcal of it added to this day's calorie target (at most %d kcal).";
 "gp116.nodata" = "No values from Apple Health. Access may not be allowed: Settings > Apps > Health > Data Access > GainPlate.";
 "gp116.access.title" = "Activity from Apple Health";
-"gp116.access.body" = "Show your steps and burned calories from Apple Health here. GainPlate only reads them; they stay on this iPhone and are never sent to the AI.";
-"gp116.access.bodySteps" = "Show your steps from Apple Health here. GainPlate only reads them; they stay on this iPhone and are never sent to the AI.";
+"gp116.access.body" = "Show your steps and burned calories from Apple Health here. GainPlate only reads them, does not store them and never sends them to the AI.";
+"gp116.access.bodySteps" = "Show your steps from Apple Health here. GainPlate only reads them, does not store them and never sends them to the AI.";
 "gp116.access.button" = "Allow Apple Health";
 "gp116.access.hint" = "Turns reading on. Apple then asks for your permission itself.";
 "gp116.health.readEnergy" = "Active energy (burned calories)";
