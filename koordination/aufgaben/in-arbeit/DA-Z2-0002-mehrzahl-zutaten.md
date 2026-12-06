@@ -1,0 +1,13 @@
+# DA-Z2-0002 Zutatenklar: Einzahl/Mehrzahl bei Zutatenzahl („1 ingredients“)
+
+| Feld | Inhalt |
+| --- | --- |
+| Ziel | `result.count` und `home.free` zeigen bei 1 die Einzahl (DE und EN), z. B. „1 ingredient“ / „1 Zutat“. Nebenfund aus DA-0007. |
+| Abnahmekriterien | `check_strings.py` grün; neue Schlüssel in DE und EN, auch in `tools/make_strings.py`; Swift wählt nach Anzahl; nur unter `Apps/Zutatenklar/`. |
+| Eingaben | Zweig vom Sammelzweig `claude/zugang2-zutatenklar-nah`, PR dorthin. |
+| Klasse und Modell | S (Sonnet) |
+| Abhängigkeiten | DA-0007 (gleiche Sprachdateien, schon im Sammelzweig) |
+| Bearbeiter und Prüfer | Zugang 2, seit 6.12.2026 03:40 UTC |
+| Ergebnis | |
+
+Angelegt von Zugang 2 am 6.12.2026 03:40 UTC nach der Regel „kein Paket frei → DA-Z2-Paket der Klasse S“.
