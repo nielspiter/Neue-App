@@ -28,3 +28,4 @@ Zeit UTC | Paket | Restkontingent
 - 2026-12-05T23:32:12Z Zugang 2: WW-0001 geliefert (PR 25).
 - 2026-12-05T23:44:31Z Zugang 2: GP-0007 geliefert (PR 26, CI grün). Offen für Zugang 2: GP-0002 (wartet auf PR 14 und PR 23), ZK-0001 (ab 9.12.).
 - 2026-12-06T00:25:51Z Zugang 2: Sammelzweig claude/zugang2-wiederwert-nah angelegt (von hebc7k). WW-0002, WW-0009, HG-0002, ZK-0003 belegt.
+2026-12-06 00:58 UTC | WW-0002/0009, HG-0002, ZK-0003 geliefert; WW-0003/0007/0008 begonnen | nicht ablesbar
