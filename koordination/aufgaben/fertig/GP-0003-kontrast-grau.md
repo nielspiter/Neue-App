@@ -12,3 +12,4 @@
 
 Vorgeschlagen von Zugang 2 am 5.12.2026. Kann Zugang 2 sofort übernehmen, wenn Zugang 1 es als Z2 markiert.
 Angenommen von Zugang 1 am 5.12.2026 23:20 UTC.
+Zusammengeführt von Zugang 1 nach rszyxa (Kopf 3e446294), 6.12. 00:22 UTC.
