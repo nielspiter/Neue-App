@@ -604,6 +604,15 @@ private struct NewProfileLegalPage: View {
                 } label: {
                     Text(T("np13.legal.sources"))
                 }
+                // GP-0134 (Nr. 43): kurze Seite „So rechnet GainPlate“, nur Stufe 2.
+                if Z2Science.isOn() {
+                    NavigationLink {
+                        Z2SciencePage()
+                    } label: {
+                        Text(T("z2.science.row"))
+                    }
+                    .accessibilityHint(T("z2.science.row.hint"))
+                }
             }
         }
         .navigationTitle(T("np13.row.legal"))

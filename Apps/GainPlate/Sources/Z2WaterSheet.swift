@@ -48,6 +48,32 @@ enum Z2WaterSheet {
         return EverydayRules.milliliters(glasses: glasses, glassMl: clampedGlassMl(glassMl))
     }
 
+    // MARK: Zahlfeld (GP-0134, Inventar Nr. 48)
+
+    /// Größte Menge, die das Zahlfeld annimmt (ml). Mehr passt ohnehin nicht in die Obergrenze der Gläser.
+    static let maxTypedMl: Int = 5000
+
+    /// Eingabe im Zahlfeld als ml: nur Ziffern (Leerzeichen und Tausenderpunkte werden übergangen), 1 bis `maxTypedMl`.
+    /// Leer oder ungültig: `nil`.
+    static func typedMl(_ text: String) -> Int? {
+        let digits: String = text.filter { $0.isNumber && $0.isASCII }
+        guard !digits.isEmpty, digits.count <= 6, let value = Int(digits), value >= 1, value <= maxTypedMl else { return nil }
+        return value
+    }
+
+    /// Gläser für eine getippte Menge: gespeichert wird weiter in ganzen Gläsern der gewählten Größe (kein neues
+    /// Datenmodell), also gerundet auf ganze Gläser, mindestens eins. Das Blatt zeigt die tatsächlich gebuchte Menge an.
+    static func count(forMl ml: Int, glassMl: Int) -> Int {
+        let size: Int = clampedGlassMl(glassMl)
+        guard ml > 0, size > 0 else { return 1 }
+        return max(Int((Double(ml) / Double(size)).rounded()), 1)
+    }
+
+    /// Weicht die gebuchte Menge von der getippten ab? Dann sagt das Blatt, was wirklich gespeichert wird.
+    static func differs(typedMl: Int, count: Int, glassMl: Int) -> Bool {
+        milliliters(count: count, glassMl: glassMl) != typedMl
+    }
+
     /// Eintragen: bucht `count` Gläser auf den Tag und gibt die neue Gläserzahl zurück.
     @discardableResult
     static func add(count: Int, on date: Date, log: EverydayLog = .standard) -> Int {
@@ -64,6 +90,9 @@ struct Z2WaterSheetView: View {
     @AppStorage(EverydaySettings.glassMlKey) private var glassMl = EverydaySettings.glassMl
     @State private var glasses = 0
     @State private var count = 1
+    /// GP-0134 (Nr. 48): Text im Zahlfeld (ml); leer = nur Anzahl und Glasgröße zählen.
+    @State private var typed = ""
+    @FocusState private var typing: Bool
     @ScaledMetric(relativeTo: .body) private var tapSide: CGFloat = 48
     @Environment(\.dynamicTypeSize) private var typeSize
     /// GP-0080 (D250): größte Schrift in Stufe 2: eine Spalte, Zahl über den Knöpfen.
@@ -140,6 +169,7 @@ struct Z2WaterSheetView: View {
                             plusButton
                         }
                     }
+                    typedField
                     if room == 0 {
                         Text(T("z2.water.sheet.full"))
                             .font(.footnote)
@@ -164,9 +194,57 @@ struct Z2WaterSheetView: View {
             }
             .padding(style.spacing.m)
         }
+        .scrollDismissesKeyboard(.interactively)
         .background(style.background.color)
         .presentationDetents([.large])
         .onAppear { reload() }
+        .onChange(of: typed) { _, _ in applyTyped() }
+        .onChange(of: glassMl) { _, _ in applyTyped() }
+    }
+
+    /// GP-0134 (Nr. 48): Zahlfeld für eine freie Menge in ml. Die Menge wird in ganze Gläser der gewählten Größe
+    /// umgerechnet (so wird gespeichert); weicht das ab, steht darunter, was wirklich eingetragen wird.
+    private var typedField: some View {
+        VStack(alignment: .leading, spacing: style.spacing.xs) {
+            Text(T("z2.water.sheet.typed"))
+                .font(.subheadline)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: style.spacing.s) {
+                TextField(T("z2.water.sheet.typed.placeholder"), text: $typed)
+                    .keyboardType(.numberPad)
+                    .focused($typing)
+                    .font(.title3.weight(.semibold)).monospacedDigit()
+                    .foregroundColor(style.primaryText.color)
+                    .padding(.horizontal, style.spacing.s)
+                    .frame(minHeight: tapSide)
+                    .background(style.secondaryButtonFill.color, in: RoundedRectangle(cornerRadius: style.buttonRadius))
+                    .accessibilityLabel(T("z2.water.sheet.typed.a11y"))
+                Text(T("z2.water.sheet.typed.unit"))
+                    .font(.body)
+                    .foregroundColor(style.secondaryText.color)
+                    .accessibilityHidden(true)
+            }
+            if let note = typedNote {
+                Text(note)
+                    .font(.footnote)
+                    .foregroundColor(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// Satz unter dem Zahlfeld: ungültige Eingabe oder gerundete Menge; sonst nichts.
+    private var typedNote: String? {
+        guard !typed.isEmpty else { return nil }
+        guard let ml = Z2WaterSheet.typedMl(typed) else { return T("z2.water.sheet.typed.invalid", Z2WaterSheet.maxTypedMl) }
+        guard room > 0, Z2WaterSheet.differs(typedMl: ml, count: count, glassMl: glassMl) else { return nil }
+        return T("z2.water.sheet.typed.rounded", count, Z2WaterSheet.clampedGlassMl(glassMl), addMl)
+    }
+
+    private func applyTyped() {
+        guard let ml = Z2WaterSheet.typedMl(typed) else { return }
+        count = Z2WaterSheet.clampedCount(Z2WaterSheet.count(forMl: ml, glassMl: glassMl), currentGlasses: glasses)
     }
 
     private var minusButton: some View {
@@ -210,11 +288,14 @@ struct Z2WaterSheetView: View {
     }
 
     private func step(_ delta: Int) {
+        typed = ""
         count = Z2WaterSheet.clampedCount(count + delta, currentGlasses: glasses)
     }
 
     private func save() {
         glasses = Z2WaterSheet.add(count: count, on: day)
+        typed = ""
+        typing = false
         count = Z2WaterSheet.clampedCount(1, currentGlasses: glasses)
         Haptics.success()
     }

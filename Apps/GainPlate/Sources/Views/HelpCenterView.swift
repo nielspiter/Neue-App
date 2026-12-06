@@ -59,6 +59,18 @@ struct HelpCenterView: View {
                     Text(T("gp48.faq.header"))
                 }
             }
+            // GP-0134 (Nr. 43): „So rechnet GainPlate“, nur Stufe 2.
+            if query.isEmpty && Z2Science.isOn() {
+                Section {
+                    NavigationLink {
+                        Z2SciencePage()
+                    } label: {
+                        Label(T("z2.science.row"), systemImage: "function")
+                            .frame(minHeight: 44, alignment: .leading)
+                    }
+                    .accessibilityHint(T("z2.science.row.hint"))
+                }
+            }
             if query.isEmpty {
                 Section {
                     AppMapView()
