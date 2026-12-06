@@ -140,3 +140,6 @@ Beim Bau von GP-0065 (PR 154) aufgefallen, nicht geändert (gehört zu D227 bzw.
 - `Apps/GainPlate/Sources/Views/GoalViews.swift` (rszyxa): Die bisherige Tempo-Karte (`paceCard`) und `resultCard` zeigen auch im Schutzfall die Tempo-Zahl (kg je Woche) und das voraussichtliche Zieldatum (Monat/Jahr, Z. ~254–256). Im Schutzfall kommt nur der Zusatz `gx.goal.pace.calm` (Z. ~245) und das Tempo ist auf höchstens 0,3 kg begrenzt (`GoalLimits`).
 - `ProtectionGate` kennt einen Fall `goalSlider` (`ProtectionGate.swift:77`), aber im App-Code fragt ihn keine Stelle ab (nur die neue Karte aus PR 154 nutzt `showsNumbers(.goalSlider)`).
 - Frage: Ist das Zeigen von Tempo und Zieldatum im Schutzfall gewollt (zum Beispiel weil Zunehmen dort das Behandlungsziel ist), oder soll `goalSlider` dort greifen wie `.planHeader` bei PlanPreviewRows? Ich ändere nichts ohne dein Ja; auf Wunsch schneide ich ein Paket (M, Opus, Endprüfung X).
+
+## 2026-12-06 13:53 UTC – Zugang 2: Frage zu GP-0088 (Ziel-Karten, PR 180)
+Die Tagesziele im geführten Programm zeigen ihre Zahlen heute auch im Schutzfall (mit `protect.profile.footer`). Die neuen Karten machen es genauso, ohne neue Ausblendung. Soll der Schutzfall dort künftig gar keine Zahlen zeigen (z. B. über `ProtectionGate.showsNumbers(.goalSlider, …)`, in alter und neuer Ansicht)? Wenn ja, bitte als eigenes Paket anlegen.
