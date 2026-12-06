@@ -700,7 +700,7 @@ struct NewBarcodeFlowView: View {
         let booked: [Meal] = Booking.commit([meal], day: draft.day, slotID: draft.slotID, date: draft.date,
                                             resolution: resolution, context: context)
         guard !booked.isEmpty else { return }
-        Haptics.success()
+        if !UndoBar.isActive() { Haptics.success() }  // GP-0085 (D255): Stufe 2 meldet das Speichern über Z2Haptics
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
         dismiss()
         onFinished()

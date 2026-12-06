@@ -817,7 +817,7 @@ struct DaySummarySheet: View {
         // Ein „Rückgängig“ holt die ersetzten Einträge und den vorigen Stand zurück.
         MealUndo.shared.registerBooking([outcome.summary], slotName: "", removed: outcome.removed, marks: marks,
                                         replacedIDs: outcome.replacedIDs)
-        Haptics.success()
+        if !UndoBar.isActive() { Haptics.success() }  // GP-0085 (D255): Stufe 2 meldet das Speichern über Z2Haptics
         dismiss()
     }
 }

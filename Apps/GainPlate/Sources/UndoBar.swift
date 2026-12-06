@@ -87,6 +87,7 @@ final class UndoBar {
         pending = Action(token: token, kind: kind, text: text, startedAt: now,
                          deadline: now.addingTimeInterval(Self.seconds), hidden: hidden, mergeKey: mergeKey,
                          secondaryTitle: secondaryTitle, secondary: secondary, undo: undoAction, commit: commitAction)
+        Z2Haptics.play(kind == .deleted ? .delete : .save)  // GP-0085 (D255): eine Zeile, Haptik bei Speichern/Löschen
         return token
     }
 

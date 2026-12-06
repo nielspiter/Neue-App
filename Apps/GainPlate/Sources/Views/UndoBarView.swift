@@ -70,7 +70,7 @@ struct UndoBarView: View {
                     .buttonStyle(.plain)
                 }
                 Button {
-                    Haptics.tap()
+                    Z2Haptics.play(.undo)  // GP-0085 (D255): war Haptics.tap(), jetzt über die zentrale Zuordnung
                     withAnimation(.snappy) { bar.undo(in: context) }
                 } label: {
                     Text(T("ns.saved.undo"))
