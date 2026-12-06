@@ -7,7 +7,7 @@
 | Eingaben | Aufgabe D177 und D176 in `Apps/GainPlate/AUFGABEN.md` (rszyxa); GP-0017 (PR 84) als Vorbild. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2 (Helfer Sonnet), seit 6.12.2026 07:50 UTC |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 6.12.2026 07:32 UTC. Eigener Zweig `claude/zugang2-gp-0033`, PR nach `claude/project-thread-rszyxa`; den Lauf startet und wertet der GainPlate-Strang aus.
