@@ -4741,6 +4741,23 @@
 // D178
 "ns.help3.protection.body" = "If you stated a history of an eating disorder in the questionnaire or your weight is very low, GainPlate becomes calmer: no remaining numbers, no streaks, no food ideas and no suggestions to eat more. You find help contacts in Profile under “Help”. GainPlate does not replace medical care.";
 
+// GP-0093 (D263): help articles for the new Stage 2 features
+"ns.help3.weekStrip.title" = "Week strip on “Today”";
+"ns.help3.weekStrip.where" = "“Today”: the week at the very top";
+"ns.help3.weekStrip.body" = "The strip shows the seven days of the week, Monday first. A dot under a day means there are entries. The ring around the number shows how much of the calorie goal is reached on that day; it fills up to full at most and rates nothing. Tap a day to look at it.";
+"ns.help3.originValues.title" = "Reset to original values";
+"ns.help3.originValues.where" = "“Today” › tap an entry › Values";
+"ns.help3.originValues.body" = "When you change the numbers of an entry (calories, protein, carbs, fat), GainPlate keeps the earlier values on this iPhone. If the values differ afterwards, the button “Reset to original values” appears under “Values”. It goes back to the very first values, even after several changes. “Undo” in the bar at the bottom brings back the values you had before.";
+"ns.help3.pace.title" = "Pace for gaining";
+"ns.help3.pace.where" = "Profile › Goals › My goals";
+"ns.help3.pace.body" = "On “Goal and pace” you set with the slider how much you want to gain per week; the light zone is the range recommended for your goal, and outside it a note appears. Below it you see on which day you would roughly reach your target weight at an unchanged pace. This is a rough calculation and not a promise, because your weight fluctuates and the day can shift. Nothing is saved until you tap “Apply”.";
+"ns.help3.bmi.title" = "What the BMI says";
+"ns.help3.bmi.where" = "Progress: the “BMI” card, below it “What the BMI says”";
+"ns.help3.bmi.body" = "The BMI puts your latest weight in relation to your height. The page “What the BMI says” shows your value and the usual ranges for adults. It says nothing about muscle or about how body fat is distributed, and it is not a diagnosis. If you have questions about your weight or health, talk to your doctor.";
+"ns.help3.photoPrivacy.title" = "Photos and privacy";
+"ns.help3.photoPrivacy.where" = "Progress: progress photos; Photo: estimate a meal";
+"ns.help3.photoPrivacy.body" = "Progress photos are kept as a reduced copy in the app folder on this iPhone and are not sent for analysis; GainPlate only passes them on when you start “Share” or a backup, and if your iPhone’s iCloud or computer backup is on, they are included like other app data. A meal photo only leaves your iPhone if you agreed to estimates and start one: the photo (at most 1280 pixels, without location and camera data) or your text, plus rounded open daily values, anything you add yourself, language and region, a fixed app key and a random device ID, sent through our intermediary to the AI service. GainPlate does not add your weight, age or goal by itself, and your iPhone keeps the result for up to 14 days so the same photo is not sent again. You delete a progress photo with “Delete photo” and all of them with “Delete all data” in Profile; shared images, backup files and the original in the Photos app stay.";
+
 // D107 (GP-0007): export shows up front what the file contains
 "gp7.preview" = "Diary table contains: %@. The complete table can also include daily targets, expenditure, body fat, body measurements and other nutrients. A file only leaves your iPhone when you share it.";
 "gp7.preview.count" = "%1$@ (%2$d)";

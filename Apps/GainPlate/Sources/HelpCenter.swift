@@ -10,6 +10,8 @@ enum HelpCenter {
         case energy, protein, macros, weightTrend, weighing, goalGain, goalMaintain, goalLose, loseSafety, appetite
         case training, programStyles, weekBudget, barcode, ownFoods, weekPlan, health, reminders, backup, missedDays
         case eatingOut
+        // GP-0093 (D263): Artikel zu den neuen Funktionen der Stufe 2; Texte und Sichtbarkeit in `Z2HelpArticles.swift`.
+        case weekStrip, originValues, pace, bmi, photoPrivacy
 
         var id: String { rawValue }
 
