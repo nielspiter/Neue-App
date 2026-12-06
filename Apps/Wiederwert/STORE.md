@@ -29,8 +29,9 @@ Regeln für diesen Text:
 - W-13: Kein „fertig zum Veröffentlichen“, kein „fertiges Inserat“. Es heißt „Inseratsentwurf“ oder „geprüftes Inserat zum
   Einfügen“. Fehlt der Plattform eine Pflichtangabe (Preis, bei Kleidung die Größe), nennt die App sie und erfindet sie nicht;
   der Nutzer ergänzt sie dort.
-- Bestand (Befund 6.12.): nie „nur auf dem iPhone gespeichert“, sondern „liegt in der App auf deinem iPhone, von uns keine Kopie; ein
-  iPhone-Backup kann ihn enthalten“ (wie `core.consent.stays.title.new` und `core.settings.privacy.body.new`).
+- Bestand (Befund 6.12.): nie „nur auf dem iPhone gespeichert“, sondern „liegt in der App auf deinem iPhone; ein
+  iPhone-Backup kann ihn enthalten“ (Entscheidung Niels 6.12.: kein „von uns keine Kopie“, kein „nichts gespeichert“,
+  kein Satz zu Training/Vorhalten im Store-Text) (wie `core.consent.stays.title.new` und `core.settings.privacy.body.new`).
 - Fotos werden zur Auswertung übertragen, das steht im Store-Text ausdrücklich (nicht „bleibt lokal“ als Gesamtaussage).
 - Datenschutz mit dem A17-Satz (`q.welcome.b3`) und nie pauschal „alles bleibt auf dem iPhone“: Der Bestand bleibt lokal; zur Auswertung gehen Fotos und bestimmte Angaben über den Vermittler an OpenAI; bei der Suche geht ein Suchbegriff an eBay (Astra 4, Fertig-Liste).
 - Die faire Obergrenze (25 am Tag, 150 im Monat, Testwoche 10 am Tag und 30 insgesamt) steht im Store-Text. Kein „unbegrenzt“.
@@ -107,8 +108,8 @@ WAS WIEDERWERT NICHT TUT
 • Es prüft keine Echtheit. Bei oft gefälschten Marken zeigt die App eine Prüfliste.
 
 GUT ZU WISSEN
-• Kein Konto, keine E-Mail-Adresse. Dein Bestand (Teile, Inserate, Preise, Einnahmen) liegt in der App auf deinem iPhone. Von uns gibt es keine Kopie; ein iPhone-Backup kann ihn enthalten. Löschst du die App, ist er auf dem iPhone weg; vorher kannst du ihn als Tabelle teilen.
-• Vor der ersten Auswertung zeigt dir die App, was an wen geht: Deine Fotos und bestimmte Angaben (Sprache, Land, Antworten zu Marktplätzen und Ziel, Text zum Foto) gehen über unseren Vermittler an OpenAI, dazu eine zufällige Gerätekennung gegen Missbrauch. Von uns wird nichts gespeichert. Der KI-Dienst nutzt Anfragen nach seinen Bedingungen nicht zum Training, kann sie aber kurz vorhalten. Ohne Zustimmung wird nichts gesendet.
+• Kein Konto, keine E-Mail-Adresse. Dein Bestand (Teile, Inserate, Preise, Einnahmen) liegt in der App auf deinem iPhone. Ein iPhone-Backup kann ihn enthalten. Löschst du die App, ist er auf dem iPhone weg; vorher kannst du ihn als Tabelle teilen.
+• Vor der ersten Auswertung zeigt dir die App, was an wen geht: Deine Fotos und bestimmte Angaben (Sprache, Land, Antworten zu Marktplätzen und Ziel, Text zum Foto) gehen über unseren Vermittler an OpenAI, dazu eine zufällige Gerätekennung gegen Missbrauch. Ohne Zustimmung wird nichts gesendet.
 • Nur bei „Verkaufte Artikel ansehen“ geht ein Suchbegriff an eBay, kein Foto.
 • Die KI kann sich irren, darum hakst du jede Angabe selbst ab.
 • Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden.
@@ -157,8 +158,8 @@ WHAT WIEDERWERT DOES NOT DO
 • It does not verify authenticity. For often-faked brands the app shows a checklist.
 
 GOOD TO KNOW
-• No account, no email address. Your inventory (items, listings, prices, earnings) lives in the app on your iPhone. We keep no copy; an iPhone backup may include it. If you delete the app, it is gone from the iPhone; you can share it as a table before.
-• Before the first analysis the app shows you what goes to whom: your photos and certain details (language, country, answers on marketplaces and goal, text with the photo) go through our relay to OpenAI, plus a random device ID against misuse. We store nothing. Under its terms, the AI service does not use requests for training and may keep them briefly. Without your consent nothing is sent; stack, plan and earnings still work.
+• No account, no email address. Your inventory (items, listings, prices, earnings) lives in the app on your iPhone. An iPhone backup may include it. If you delete the app, it is gone from the iPhone; you can share it as a table before.
+• Before the first analysis the app shows you what goes to whom: your photos and certain details (language, country, answers on marketplaces and goal, text with the photo) go through our relay to OpenAI, plus a random device ID against misuse. Without your consent nothing is sent; stack, plan and earnings still work.
 • Only "See sold items" sends a search term to eBay, no photo.
 • The AI can be wrong, so you tick every fact yourself.
 • Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay.
@@ -478,7 +479,8 @@ den A17-Satz und die Prüfhinweise oben anpassen. Portopreise nur mit „etwa“
 12. Vor dem Start die Marktrunde wiederholen: Kleinanzeigen rollt seit 17.11.2026 einen eigenen Wert-Scanner mit Anzeige aus dem
     Foto aus. Sobald er bei allen angekommen ist, den Abschnitt „Für viele Teile“ noch weiter nach vorn ziehen.
 
-13. **Fragen an Niels (Rechtsfragen, nicht von uns entschieden; WW-0030):**
+13. **Fragen an Niels (WW-0030) – entschieden von Niels am 6.12.2026:** a) und b): die Sätze im Store-Text ganz weglassen (umgesetzt);
+    c): so lassen (umgesetzt). Ursprüngliche Fragen:
     a) Der Store-Text sagt: „Der KI-Dienst nutzt Anfragen nach seinen Bedingungen nicht zum Training, kann sie aber kurz vorhalten.“
        Das entspricht dem Wortlaut in der App (`core.settings.privacy.body.new`). Darf diese Aussage im Store stehen, oder soll sie
        dort ganz entfallen (auf OpenAIs Bedingungen verweisen)? Der ältere Satz „von uns nicht zum Training verwendet“ (A17,
