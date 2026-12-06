@@ -105,7 +105,7 @@ final class Z2Gp0109QuickEntryTests: XCTestCase {
         XCTAssertEqual(m.fat, 8)
         XCTAssertEqual(m.origin, .own)
         XCTAssertEqual(m.date, day)
-        XCTAssertTrue((m.micros ?? [:]).isEmpty)
+        XCTAssertTrue((m.micros).isEmpty)
     }
 
     func testEmptyNameGetsDefaultAndEmptyMacrosAreZero() {
@@ -125,13 +125,13 @@ final class Z2Gp0109QuickEntryTests: XCTestCase {
     func testAlcoholOnlyStoredWhenOnAndFilled() {
         let on = Z2QuickEntry.meal(date: .now, name: "", kcal: "300", protein: "", fat: "", carbs: "", alcohol: "14",
                                    tracksAlcohol: true, defaultName: "Snack")
-        XCTAssertEqual(on.micros?[NutrientCatalog.alcohol.key], 14)
+        XCTAssertEqual(on.micros[NutrientCatalog.alcohol.key], 14)
         let empty = Z2QuickEntry.meal(date: .now, name: "", kcal: "300", protein: "", fat: "", carbs: "", alcohol: "",
                                       tracksAlcohol: true, defaultName: "Snack")
-        XCTAssertNil(empty.micros?[NutrientCatalog.alcohol.key], "leer = nicht bekannt, nie 0")
+        XCTAssertNil(empty.micros[NutrientCatalog.alcohol.key], "leer = nicht bekannt, nie 0")
         let off = Z2QuickEntry.meal(date: .now, name: "", kcal: "300", protein: "", fat: "", carbs: "", alcohol: "14",
                                     tracksAlcohol: false, defaultName: "Snack")
-        XCTAssertNil(off.micros?[NutrientCatalog.alcohol.key])
+        XCTAssertNil(off.micros[NutrientCatalog.alcohol.key])
     }
 
     // MARK: Mahlzeit
