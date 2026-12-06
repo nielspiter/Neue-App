@@ -7,8 +7,8 @@
 | Eingaben | Zweig `claude/project-thread-e4wcma` ab e6484fce; `docs/MESSLATTE.md`. |
 | Klasse und Modell | S (Sonnet), Endprüfung X |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2 (Sonnet-Helfer, Endprüfung X durch unabhängigen Opus-Prüfer); Prüfung und Übernahme Wiederwert-Strang |
-| Ergebnis | – |
+| Bearbeiter und Prüfer | Zugang 2 (Sonnet-Helfer, Prüfung Opus; unabhängige Endprüfung X durch eigenen Opus-Prüfer); Prüfung und Übernahme Wiederwert-Strang |
+| Ergebnis | PR 170 (af6e53df) vom Wiederwert-Strang schon gemergt. Ehrlichere Texte nur für die neue Oberfläche (.new-Schlüssel über NewSurface.isOn): „Entwurf“ statt „fertiges Inserat“, „Übergeben, noch nicht online“ statt „Inserat fertig“, Datenschutz-Sätze ohne „nur“ (eingetippter Text geht mit; Bestand „liegt in der App auf deinem iPhone“, Backup genannt), Vorschau-/Antwort-Hinweise. Unabhängige Endprüfung X (Opus, nur Code): freigabefähig nach einer Änderung – bargain.disclaimer.new war zu stark („nur auf diesem iPhone gespeichert“). Nachtrag PR 181 (6a6c0e30, nur dieser Satz DE+EN und Test erweitert), Wegwerf-Lauf 01b9afcf grün, 237 Tests, 0 Fehler. Folgevorschläge (alte Oberfläche angleichen) und Rechtsfragen für Niels („nicht zum Training“, „kurz vorhalten“ bis 30 Tage, Cloudflare, eBay-Webdaten, Zwischenablage/iCloud-Fotos) stehen in PR 181. Fund am Rand: paywall.b.listing „Fertiger Inseratstext“ – Vorschlag „Inseratstext als Entwurf“. |
 
 **Regel (Wiederwert-Strang 6.12. 09:59 UTC):** Neue Stellen fragen nur `NewSurface.isOn` ab, kein `@AppStorage` und kein direktes Lesen des Schlüssels `newSurface`.
 
