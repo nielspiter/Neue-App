@@ -131,4 +131,10 @@ privat-w13-ax3-stapel -shotStage 2 -seedDemo YES -newSurface YES -startTab home 
 privat-w14-ax3-teil-im-stapel -shotStage 2 -seedDemo YES -newSurface YES -shotStackItem YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
 privat-w15-ax3-angebot -shotStage 2 -seedDemo YES -newSurface YES -startTab bargain -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
 privat-w16-ax3-einnahmen -shotStage 2 -seedDemo YES -newSurface YES -startTab earnings -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
+# WW-0035: Einnahmen und Fahrplan in der nahen Fassung (privat, wie w01 bis w17): normale Schrift und AX3.
+privat-w16a-einnahmen -shotStage 2 -seedDemo YES -newSurface YES -startTab earnings
+privat-w16b-einnahmen-monate -shotStage 2 -seedDemo YES -newSurface YES -startTab earnings -shotMonths YES -shotScrollTo months
+privat-w16c-fahrplan-warten -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-plan
+privat-w16d-fahrplan-verkauft -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-sold
+privat-w16e-ax3-fahrplan-warten -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-plan -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
 privat-w17-ax3-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
