@@ -201,7 +201,7 @@ struct MealResultView: View {
                 }
             }
             .padding(.horizontal, GPSpace.outer)
-            .padding(.bottom, GPSpace.section)
+            .padding(.bottom, Z2PhotoContrast.bottomPadding(base: GPSpace.section, stage2: Z2PhotoContrast.isStage2))
             // Paket P7 (Nr. 37): Ergebnis im Foto-Ablauf des Kerns auf dem iPad als lesbare Spalte (eigene Ansicht der App).
             .gpReadableWidth()
         }
@@ -223,7 +223,7 @@ struct MealResultView: View {
                     if showsNumbers {
                         approxNumbers
                             // Bis zur Antwort blasser: die Zahl ist noch grob, solange die Frage offen ist (Prüfer-Bedingung).
-                            .opacity(questionOpen ? 0.5 : 1)
+                            .opacity(Z2PhotoContrast.figureOpacity(questionOpen: questionOpen, stage2: Z2PhotoContrast.isStage2))
                     }
                     if questionOpen {
                         Label(T("q.open.hint"), systemImage: "arrow.down.circle")
@@ -561,7 +561,19 @@ struct MealResultView: View {
     /// Eine Zahl je Wert mit „ca.“ und darunter die ruhige Circa-Zeile (geschätzt, nicht gewogen, ein Viertel bis
     /// ein Drittel). Keine Spanne, keine Stufe.
     /// D119: auf der neuen Oberfläche dunkleres Grau (Kontrast über 4,5:1), sonst das System-Grau.
-    private var hintColor: Color { NewSurface.isOn ? SurfaceStyle.current.secondaryText.color : Color.secondary }
+    private var hintColor: Color {
+        if Z2PhotoContrast.isStage2 { return Z2PhotoContrast.hintColor(SurfaceStyle.stage2).color }
+        return NewSurface.isOn ? SurfaceStyle.current.secondaryText.color : Color.secondary
+    }
+
+    /// GP-0031 (D203): in Stufe 2 Kopfzeile, Zahl und Erklärtext mit den geprüften Farben (mind. 4,5:1), sonst wie bisher.
+    private var headerColor: Color {
+        Z2PhotoContrast.isStage2 ? Z2PhotoContrast.headerColor(SurfaceStyle.stage2).color : hintColor
+    }
+
+    private var figureColor: Color {
+        Z2PhotoContrast.isStage2 ? Z2PhotoContrast.figureColor(SurfaceStyle.stage2).color : Color.primary
+    }
 
     private var approxNumbers: some View {
         VStack(spacing: 6) {
@@ -584,12 +596,13 @@ struct MealResultView: View {
             // Hauptzeile bezogen auf den gewählten Anteil (Gegenlesen Aufgaben-2, 4): „Für deine gewählte Hälfte:“.
             Text(ResultWording.prefix(eaten: eaten, portion: portion) + ":")
                 .font(GPText.section.font)
-                .foregroundStyle(hintColor)
+                .foregroundStyle(headerColor)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             // Die eine große Kennzahl des Bildschirms (Leitfaden: Kennzahl 32 halbfett, wächst mit der Schrift).
             Text(resultKcalText)
                 .textRole(.figure)
+                .foregroundStyle(figureColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .contentTransition(.numericText())
@@ -978,7 +991,7 @@ struct MealResultView: View {
         let title: String = small ? T("rob.small.title") : T("astra1.result.eatenTitle")
         let titleFont: Font = small ? GPText.section.font : GPText.caption.font
         let fill: Color = small ? Color.cardBackground : Color.clear
-        return VStack(alignment: .leading, spacing: 6) {
+        return VStack(alignment: .leading, spacing: Z2PhotoContrast.chipRowSpacing(stage2: Z2PhotoContrast.isStage2)) {
             Text(title).font(titleFont)
                 .foregroundStyle(small ? AnyShapeStyle(Color.primary) : AnyShapeStyle(.secondary))
                 .fixedSize(horizontal: false, vertical: true)
@@ -1030,7 +1043,7 @@ struct MealResultView: View {
 
     /// Alles · Etwa die Hälfte · Menge ändern, je ein Tipp.
     private var eatenChips: some View {
-            HStack(spacing: 8) {
+            HStack(spacing: Z2PhotoContrast.chipSpacing(stage2: Z2PhotoContrast.isStage2)) {
                 ForEach(EatenShare.allCases) { option in
                     let on = eaten == option
                     Button {
