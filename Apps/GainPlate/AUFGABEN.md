@@ -379,3 +379,13 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 - [ ] D265 Aufräumen ohne Verhaltensänderung: Z2*-Hilfsdateien, die dasselbe berechnen (z. B. Tages-Summen, Wochentage), auf eine Stelle zusammenführen; alle Tests bleiben grün | Z2
 - [ ] D266 Eintrag kopieren Stufe 2: „Auf anderen Tag kopieren“ und „Gestern wiederholen“ (falls in Stufe 1 vorhanden) in Stufe 2 sichtbar machen, Rückgängig über die eine Leiste, Funktions-Gleichstand-Test D259 ergänzen | Z2
 - [ ] D267 Fotoliste für D214 ergänzen: alle seit D244 neuen Stufe-2-Seiten (Mengen-Blatt Suche, Ursprungswert, Gewicht, Wochenstreifen, Strichcode-Karte, Ziele-Karten, leere Zustände) als s1/s2-Paare hell/dunkel, privat | Z2
+
+### Nachschub Z2 (6.12. 14:49 UTC, Stufe 2, ohne Niels' Ja; Grundlage abgleich-calai-6-12b, fehlende/„anders“-Bildschirme)
+- [ ] D268 Inventar Nr. 61 Lebensmittel-Detail aus der Suche (Stufe 2): Kopf wie Foto-Ergebnis, zweite wischbare Karte Ballaststoffe/Zucker/Natrium (Z2MicroRings wiederverwenden), im Schutzfall ohne Richtwerte; nur über `SurfaceStyle.isStage2`, Test | Z2
+- [ ] D269 Inventar Nr. 2 Sprache (Stufe 2): Profil-Zeile „Sprache“ zeigt die aktuelle App-Sprache und öffnet die App-Einstellungen von iOS (`openSettingsURLString`), kein Eingriff in den Kern, DE/EN, Test der Zeile | Z2
+- [ ] D270 Inventar Nr. 104 Funktion vorschlagen (Stufe 2): Profil → Hilfe → „Wunsch schicken“ öffnet einen Mail-Entwurf an die schon in der App hinterlegte Support-Adresse (keine fremde Seite, keine Daten angehängt außer App-Version); ohne Adresse ausgeblendet; DE/EN, Test | Z2
+- [ ] D271 Plus-Blatt Stufe 2: eigene Kachelform für Foto, Strichcode, Suche, Gespeichert plus Zeile „Zuletzt“; jeder Weg aus Stufe 1 bleibt erreichbar, Funktions-Gleichstand-Test D259 ergänzen | Z2
+- [ ] D272 Foto-Analyse läuft (Stufe 2): ruhige Schrittanzeige (Erkennen, Mengen, Nährwerte) ohne erfundene Prozentzahl, Abbrechen-Knopf, bei „Bewegung reduzieren“ ohne Animation (D256-Stelle), DE/EN, Test | Z2
+- [ ] D273 Fehlerzustände Stufe 2: kein Netz, Foto unklar, Tagesgrenze erreicht – je Karte mit einem ehrlichen Satz und einem nächsten Schritt (nochmal, suchen, von Hand), keine Wertung, DE/EN, Test je Fall | Z2
+- [ ] D274 Dunkler Modus Feinschliff Stufe 2: Kartenrand und Trennlinien im Dunkeln sichtbar, aber ruhig; Prüftest, dass jede Farbe aus `SurfaceStyle.stage2` eine eigene Dunkel-Fassung hat; Fotoliste ergänzen (privat) | Z2
+- [ ] D275 Eintrag-Detail Stufe 2: „Als Mahlzeit speichern“ und „Zu Gespeichert“ (falls in Stufe 1 vorhanden) gleich sichtbar wie Ändern/Löschen, Rückgängig über die eine Leiste, D259 ergänzen | Z2
