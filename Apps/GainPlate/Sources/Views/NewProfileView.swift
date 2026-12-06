@@ -174,6 +174,14 @@ enum NewProfileRows {
     }
 }
 
+/// D232 (GP-0062): „Ringfarben erklärt“ auch im Profil unter Hilfe, nur in der neuen Oberfläche und in Stufe 2.
+/// Stufe 2 kommt aus `SurfaceStyle.current(defaults:)`, nicht aus dem rohen Schalter. Stufe 1 bleibt ohne diese Zeile.
+enum NewProfileRingsLink {
+    static func isShown(defaults: UserDefaults = .standard) -> Bool {
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.current(defaults: defaults) == .stage2
+    }
+}
+
 // MARK: - Seite
 
 struct NewProfileView: View {
@@ -188,6 +196,8 @@ struct NewProfileView: View {
     /// Direktlink auf eine Einstellungsseite (wie im alten Plan).
     @State private var settingsTarget: SettingsRoute?
     @State private var confirmDelete = false
+    /// D232: Öffnet „Ringfarben erklärt“ aus der Hilfe-Gruppe (nur Stufe 2).
+    @State private var showRings = false
 
     private var style: SurfaceStyle { SurfaceStyle.current }
 
@@ -231,6 +241,9 @@ struct NewProfileView: View {
             .navigationDestination(item: $settingsTarget) { route in
                 SettingsDestination(page: route.page, anchor: route.anchor)
             }
+            .navigationDestination(isPresented: $showRings) {
+                NewRingsExplainedView()
+            }
             // Bilder: dieselben Startargumente wie im alten Plan (`-showTargets YES` öffnet die Tagesziele).
             .onAppear {
                 if settingsTarget == nil, let route = ScreenshotSupport.planRoute { settingsTarget = route }
@@ -268,8 +281,43 @@ struct NewProfileView: View {
                 ForEach(entry.rows) { row in
                     rowCard(row)
                 }
+                if entry.group == .help && NewProfileRingsLink.isShown() { ringsCard }
             }
         }
+    }
+
+    /// D232: Zeile „Ringfarben erklärt“ in der Hilfe-Gruppe; gleicher Aufbau wie `rowCard`, Stufe 2 ohne Löschweg.
+    private var ringsCard: some View {
+        Button {
+            showRings = true
+        } label: {
+            HStack(spacing: style.spacing.m) {
+                Image(systemName: "circle.dotted")
+                    .font(.body.weight(.regular))
+                    .foregroundStyle(style.kcalAccent.color)
+                    .frame(width: 28)
+                VStack(alignment: .leading, spacing: style.spacing.xs) {
+                    Text(T("ns.rings.row"))
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(style.primaryText.color)
+                    Text(T("ns.rings.row.d"))
+                        .font(.footnote)
+                        .foregroundStyle(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: style.spacing.s)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(style.secondaryText.color)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .surfaceCard()
+        .accessibilityLabel(T("ns.rings.row"))
+        .accessibilityHint(T("ns.rings.row.d"))
     }
 
     /// Nr. 20: eigener Datenkarten-Text `gp26.dataCard.body` (alle Datenflüsse laut Datenblatt; `priv9.sentence` bleibt die Begrüßung).

@@ -4513,6 +4513,8 @@
 "ns.rings.week.title" = "Die Wochenleiste oben";
 "ns.rings.week" = "Ein Punkt heißt: an diesem Tag ist etwas eingetragen. Der umrandete Tag ist heute, der gefüllte ist der Tag, den du gerade ansiehst.";
 "ns.rings.note" = "Die Farben werten nicht. Es gibt kein Rot für zu wenig oder zu viel, sie zeigen nur den Stand.";
+"ns.rings.row" = "Ringfarben erklärt";
+"ns.rings.row.d" = "Was die Farben und Ringe auf Heute bedeuten. Keine Wertung.";
 "ns.weight.history" = "Alle Wiegungen";
 "ns.language" = "Sprache";
 "ns.language.d" = "Öffnet die iPhone-Einstellungen dieser App. Dort stellst du die Sprache nur für GainPlate um.";
