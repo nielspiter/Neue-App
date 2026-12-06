@@ -143,7 +143,9 @@ final class SearchCheckSetTests: XCTestCase {
         let url = Bundle(for: PlanStore.self).url(forResource: Grundlebensmittel.dateiname, withExtension: "json")
             ?? Bundle.main.url(forResource: Grundlebensmittel.dateiname, withExtension: "json")
         let basics = try Grundlebensmittel.laden(aus: try Data(contentsOf: try XCTUnwrap(url, "grundlebensmittel.json fehlt")))
+        var out: [String] = []
         for (label, signal) in [("ohne Liste", [Grundlebensmittel]()), ("mit Liste", basics)] {
+            var misses: [String] = []
             var top1 = 0
             var top3 = 0
             var groups: [String: (total: Int, top1: Int, top3: Int)] = [:]
@@ -158,24 +160,38 @@ final class SearchCheckSetTests: XCTestCase {
                 groups[item.gruppe] = (g.total + 1, g.top1 + (first ? 1 : 0), g.top3 + (inTop3 ? 1 : 0))
                 if !first {
                     let shown = hits.isEmpty ? "keine Treffer" : hits.map { $0.name }.joined(separator: " / ")
-                    print("DA0026 GFS \(label) Fehltreffer \(item.id) „\(item.begriff)“ [\(item.gruppe)]: gezeigt: \(shown)")
+                    if !accepted.isEmpty { misses.append("\(item.id) \(item.begriff) → \(hits.first?.name ?? "nichts")") }
+                    _ = shown
                 }
             }
-            print(String(format: "DA0026 GermanFoodSearch %@: Platz 1 %d von %d = %.1f %%, Top 3 %d = %.1f %%", label, top1,
-                         cases.count, Double(top1) / Double(cases.count) * 100, top3, Double(top3) / Double(cases.count) * 100))
-            for name in groups.keys.sorted() {
-                if let g = groups[name] { print("DA0026 GermanFoodSearch \(label) Gruppe \(name): Platz 1 \(g.top1), Top 3 \(g.top3) von \(g.total)") }
+            out.append(String(format: "DA0026 GermanFoodSearch %@: Platz 1 %d von %d = %.1f %%, Top 3 %d = %.1f %%", label, top1,
+                              cases.count, Double(top1) / Double(cases.count) * 100, top3,
+                              Double(top3) / Double(cases.count) * 100))
+            out.append("DA0026 " + label + " Gruppen (Platz 1/Top 3 von n): " + groups.keys.sorted().map { name in
+                let g = groups[name] ?? (0, 0, 0)
+                return "\(name) \(g.top1)/\(g.top3) von \(g.total)"
+            }.joined(separator: "; "))
+            if label == "mit Liste" {
+                out.append("DA0026 Fehltreffer mit Lebensmittel in der Liste (\(misses.count)):")
+                var index = 0
+                while index < misses.count {
+                    out.append("DA0026   " + misses[index..<min(index + 5, misses.count)].joined(separator: " | "))
+                    index += 5
+                }
             }
         }
+        for line in out { print(line) }
+        SummaryAtEnd.shared.extra = out
     }
 
     /// Druckt die Zusammenfassung, wenn alle Tests des Pakets fertig sind (damit sie im gekürzten CI-Log steht).
     private final class SummaryAtEnd: NSObject, XCTestObservation {
         static let shared = SummaryAtEnd()
         var lines: [String] = []
+        var extra: [String] = []
 
         func testBundleDidFinish(_ testBundle: Bundle) {
-            for line in lines { print(line) }
+            for line in lines + extra { print(line) }
         }
     }
 
