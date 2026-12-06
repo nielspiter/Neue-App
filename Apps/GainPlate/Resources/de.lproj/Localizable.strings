@@ -2731,6 +2731,9 @@
 "book4.kal.planned" = "geplant";
 "book4.kal.weighed" = "gewogen";
 "book4.kal.legend.d" = "Jeder Tag zeigt Zeichen und Wort für den Erfassungsstand. Tag antippen öffnet ihn im Tagebuch.";
+"z2.month.day.has" = "%@, Einträge vorhanden";
+"z2.month.day.none" = "%@, keine Einträge";
+"z2.month.legend" = "Ein Punkt zeigt: An diesem Tag gibt es einen Eintrag. Tag antippen öffnet ihn im Tagebuch.";
 "book4.sum.purpose" = "Eine Zahl für den ganzen Tag, wenn du nicht einzeln eingetragen hast. Eiweiß, Fett und Kohlenhydrate sind freiwillig.";
 "book4.sum.replaces" = "Ersetzt %d Einträge";
 "book4.sum.replaces.d" = "Es wird nie doppelt gezählt. Die einzelnen Einträge werden aufbewahrt und lassen sich zurückholen.";

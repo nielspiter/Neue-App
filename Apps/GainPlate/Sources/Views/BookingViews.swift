@@ -1034,6 +1034,9 @@ struct DiaryCalendarSheet: View {
         let isFuture = calendar.startOfDay(for: date) > calendar.startOfDay(for: .now)
         let status = info.status(for: key)
         let selected = calendar.isDate(date, inSameDayAs: day)
+        let stage2 = Z2MonthDots.isStage2()
+        let hasEntry = !DayStatusRules.visible(info.meals[key] ?? []).isEmpty
+        let mark = Z2MonthDots.mark(stage2: stage2, hasEntry: hasEntry)
         return Button {
             choose(date)
         } label: {
@@ -1041,18 +1044,24 @@ struct DiaryCalendarSheet: View {
                 Text(date.formatted(.dateTime.day()))
                     .font(.subheadline.weight(calendar.isDateInToday(date) ? .bold : .regular))
                     .monospacedDigit()
-                if isFuture {
-                    Image(systemName: "circle").font(.system(size: 9)).opacity(0)
+                if stage2 {
+                    Circle().fill(theme.accent).frame(width: 8, height: 8)
+                        .opacity(mark == .dot ? 1 : 0)
+                        .accessibilityHidden(true)
                 } else {
-                    Image(systemName: status.symbol)
-                        .font(.system(size: 11))
-                        .foregroundStyle(status == .complete || status == .nothingEaten ? theme.accent : Color.secondary)
-                }
-                HStack(spacing: 3) {
-                    Circle().fill(Color.secondary).frame(width: 4, height: 4)
-                        .opacity(info.planDays.contains(key) ? 1 : 0)
-                    Image(systemName: "scalemass.fill").font(.system(size: 7)).foregroundStyle(.secondary)
-                        .opacity(info.weighDays.contains(key) ? 1 : 0)
+                    if isFuture {
+                        Image(systemName: "circle").font(.system(size: 9)).opacity(0)
+                    } else {
+                        Image(systemName: status.symbol)
+                            .font(.system(size: 11))
+                            .foregroundStyle(status == .complete || status == .nothingEaten ? theme.accent : Color.secondary)
+                    }
+                    HStack(spacing: 3) {
+                        Circle().fill(Color.secondary).frame(width: 4, height: 4)
+                            .opacity(info.planDays.contains(key) ? 1 : 0)
+                        Image(systemName: "scalemass.fill").font(.system(size: 7)).foregroundStyle(.secondary)
+                            .opacity(info.weighDays.contains(key) ? 1 : 0)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 52)
@@ -1061,7 +1070,8 @@ struct DiaryCalendarSheet: View {
         }
         .buttonStyle(.plain)
         .disabled(date > DiaryPlanning.lastMoment())
-        .accessibilityLabel(cellLabel(date, key: key, status: status, isFuture: isFuture, info: info))
+        .accessibilityLabel(stage2 ? Z2MonthDots.label(date: date, hasEntry: hasEntry)
+                            : cellLabel(date, key: key, status: status, isFuture: isFuture, info: info))
     }
 
     private func cellLabel(_ date: Date, key: String, status: DayStatus, isFuture: Bool, info: DayInfo) -> String {
@@ -1073,7 +1083,21 @@ struct DiaryCalendarSheet: View {
     }
 
     /// Zeichen und Wort je Stand, dazu Plan- und Wiege-Punkt (nicht nur Farbe).
-    private var legend: some View {
+    @ViewBuilder private var legend: some View {
+        if Z2MonthDots.isStage2() {
+            HStack(alignment: .top, spacing: 8) {
+                Circle().fill(theme.accent).frame(width: 8, height: 8).padding(.top, 5).accessibilityHidden(true)
+                Text(T("z2.month.legend"))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .font(.caption)
+        } else {
+            legacyLegend
+        }
+    }
+
+    private var legacyLegend: some View {
         VStack(alignment: .leading, spacing: 6) {
             ForEach([DayStatus.complete, .partial, .notRecorded, .incomplete, .nothingEaten]) { status in
                 Label(status.title, systemImage: status.symbol)
