@@ -4701,6 +4701,8 @@
 "ns.search.yesterday" = "Gestern";
 "ns.rem.preview.weigh" = "Guten Morgen. Heute ist Wiegetag, wenn du magst.";
 "ns.rem.next" = "Nächste Erinnerung: %@";
+"z2.rem.meals.note" = "Ein ruhiger Hinweis zu Mittag und Abend. Du kannst ihn jederzeit ausschalten.";
+"z2.rem.weigh.note" = "Ein ruhiger Hinweis am Wiegetag. Wiegen ist freiwillig, du kannst ihn jederzeit ausschalten.";
 "ns.profile.version" = "%1$@ %2$@ (Bau %3$@)";
 "ns.portion.half" = "½ Portion";
 "ns.portion.oneHalf" = "1½ Portionen";
