@@ -100,3 +100,10 @@ Niels spricht nur mit Zugang 1; Zugang 1 steuert Apps und Apotheke. Je Bereich e
 - Niels hat in Zugang 1 je Bereich ein Fenster: „Apps · Koordination · Teil N“ steuert alle Apps über beide Zugänge; „Apotheke · Gehirn · Teil N“ steuert die Apotheke über beide Zugänge (Aufgaben an Zugang 2 über die gemeinsame Apotheken-Liste).
 - Fragen und Meldungen zu einem Bereich gehen nur in dessen Fenster.
 - Bauen in Zugang 1 bleibt bis Mi 9.12. 11:00 Wien gesperrt (10 % Reserve).
+
+## Pakete anlegen: nur ein Strang (Koordinator 6.12.2026 16:51 UTC, gilt für beide Zugänge)
+- Pakete (Nummern in `koordination/aufgaben/`, auch `auftraege.md`) legt nur der Strang „Apps · Alle · Steuerung“ (Zugang 1) an, immer mit der nächsten freien Nummer über alle Ordner (`koordination/zugang1/gp_pakete.py` für GainPlate).
+- Der Koordinator („Apps · Koordination · Teil N“) und andere Stränge schreiben Wünsche als Zeile in den Abschnitt „Paket-Wünsche“ in `koordination/STATUS.md`; die Steuerung macht daraus Pakete und streicht die Zeile mit Paketnummer.
+- Anlass: 6.12. 16:23 UTC doppelte Nummern GP-0115 bis GP-0121.
+
+## Paket-Wünsche (eine Zeile je Wunsch: Datum, wer, App, Ziel, Abnahme; die Steuerung macht Pakete daraus)

@@ -117,6 +117,8 @@ In der nahen Fassung unverändert; höchstens die Gestaltungswerte aus WW-1 wirk
    - Nur falls K4 „später“ bestätigt wird: mehr als 4 Fotos je Auswertung (`ScanFlow` schneidet `extraShots` bei 3 ab).
    - `ScanRejection` mit zweitem Knopf „Noch einmal“ für unvollständige Antworten (W-14, steht in `APP.md`).
    - Für „Eintippen ohne Foto“ (später): Text-Modus im Kern, wie bei GainPlate „Beschreiben statt fotografieren“.
+   - Begrüßung (Liste PR 212 / WW-0044 Nr. 1, 6.12.): die erste Seite sagt nicht, dass noch zwei Fragen kommen; mit der eigenen Knopf-Beschriftung zusammen lösen.
+   - Fragebogen letzte Seite (Liste PR 212 / WW-0044 Nr. 2, 6.12.): `.choice` blendet den Knopf aus und springt sofort weiter; besser sichtbarer Knopf „Erstes Teil fotografieren“ nach der Wahl (bis dahin Untertitel-Hinweis `q.goal.sub.new`).
    - Kein Kern-Wunsch nötig für den Diktat-Hinweis: `descriptionPrompt` ist im Rezept einstellbar.
 
 ---

@@ -57,3 +57,8 @@ Urteil: Die Regeln von Zugang 2 (ein Chat je Bereich, Wechsel nach der ersten au
 - Technische Grenze (6.12.): Chats im alten Claude-Projekt „App bauen“ sind aus Claude Code nicht erreichbar (Nachricht und Wecker:
   „not found“). Darum werden ihre Aufgaben in Claude-Code-Chats überführt, nachdem ihr Projektordner ins Repo kopiert ist
   (Ablage `koordination/projektordner/` auf cznay1).
+
+## Pakete anlegen: nur ein Strang (Koordinator 6.12.2026 16:51 UTC, gilt für beide Zugänge)
+- Pakete (Nummern in `koordination/aufgaben/`, auch `auftraege.md`) legt nur der Strang „Apps · Alle · Steuerung“ (Zugang 1) an, immer mit der nächsten freien Nummer über alle Ordner (`koordination/zugang1/gp_pakete.py` für GainPlate).
+- Der Koordinator („Apps · Koordination · Teil N“) und andere Stränge schreiben Wünsche als Zeile in den Abschnitt „Paket-Wünsche“ in `koordination/STATUS.md`; die Steuerung macht daraus Pakete und streicht die Zeile mit Paketnummer.
+- Anlass: 6.12. 16:23 UTC doppelte Nummern GP-0115 bis GP-0121.
