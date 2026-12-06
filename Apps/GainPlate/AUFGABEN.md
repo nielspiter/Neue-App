@@ -322,10 +322,10 @@ Gleiche Regeln wie D205 ff.: nur neue Oberfläche, Stufe-1-Weg bleibt, Bildpaar 
 - [x] D222 Abgleich neu zählen (Methode wie abgleich-calai-6-12.md) nach D215–D221, Ergebnis als abgleich-calai-7-12.md in /mnt/project-files/gainplate/neuaufbau/ (Z2 schreibt es als docs/abgleich-z2.md, Z1 legt es ab) | Z2 | Paket GP-0052 (Z2) | erledigt 6.12. (abgleich-calai-6-12b.md; Befund B behoben)
 
 ## Nachschub Z2 (6.12. 08:45 UTC, Z1): Stufe 2 gegen Randfälle absichern
-- [ ] D223 Große Schrift: Bildpaare s1/s2 der 7 Hauptbildschirme mit Schriftgröße „AX3“ (privat); abgeschnittene oder überlappende Stellen in Stufe 2 beheben | Z2
-- [ ] D224 VoiceOver: alle neuen Stufe-2-Elemente (Herkunfts-Etikett, Tage mit Einträgen, Wochenrückblick, Tagesübersicht, Gruppen im Profil) mit sinnvoller Beschriftung; Test, der die Beschriftungs-Schlüssel prüft (DE+EN) | Z2
+- [x] D223 Große Schrift: Bildpaare s1/s2 der 7 Hauptbildschirme mit Schriftgröße „AX3“ (privat); abgeschnittene oder überlappende Stellen in Stufe 2 beheben | Z2 | übernommen 6.12.
+- [x] D224 VoiceOver: alle neuen Stufe-2-Elemente (Herkunfts-Etikett, Tage mit Einträgen, Wochenrückblick, Tagesübersicht, Gruppen im Profil) mit sinnvoller Beschriftung; Test, der die Beschriftungs-Schlüssel prüft (DE+EN) | Z2 | übernommen 6.12.
 - [x] D225 Leere Zustände in Stufe 2 (erster Start ohne Einträge): Heute, Fortschritt, Suche „Gemerkt“, Wochenrückblick; Bildpaare und freundliche Hinweise ohne Druck | Z2 | übernommen 6.12.
-- [ ] D226 Fehlerzustände in Stufe 2 (kein Netz, Foto-Auswertung fehlgeschlagen, Strichcode unbekannt) im Stil der neuen Oberfläche, mit klarem nächsten Schritt; Bildpaare | Z2
+- [x] D226 Fehlerzustände in Stufe 2 (kein Netz, Foto-Auswertung fehlgeschlagen, Strichcode unbekannt) im Stil der neuen Oberfläche, mit klarem nächsten Schritt; Bildpaare | Z2 | übernommen 6.12.
 - [ ] D227 Schutzfall in Stufe 2: Bildpaare mit eingeschaltetem Schutz (keine Restzahlen, keine Serie, keine Ziel-Ringe); jede Stufe-2-Neuerung (D196, D211, D219, D220) auf Schutz prüfen; Test | Z2
 - [x] D228 Hilfe-Texte an Stufe-2-Wortwahl angleichen („Merken/Gemerkt“, Tätigkeitswörter, Profil-Gruppen), DE+EN, wo-Zeilen stimmen mit dem Weg überein | Z2 | übernommen 6.12.
 
@@ -336,13 +336,13 @@ Gleiche Regeln wie D205 ff. (neue Oberfläche, Stufe-1-Weg bleibt, Bildpaar priv
 - [ ] D231 Inventar Nr. 79 eigene kurze Seite vor dem ersten Fortschrittsfoto (wo die Fotos liegen, wer sie sieht, wie man löscht) – ehrlich und ohne Pauschalsatz (MESSLATTE A17) | Z2 | Paket GP-0061 (Z2)
 - [x] D232 Inventar Nr. 101 „Ringfarben erklärt“ zusätzlich im Profil unter Hilfe erreichbar | Z2 | Paket GP-0062 (Z2) | übernommen 6.12.
 - [x] D233 Inventar Nr. 94 Einstellungen: Erscheinungsbild Hell/Dunkel/System als eigene Wahl (nur App, Systemwert bleibt Standard) | Z2 | Paket GP-0063 (Z2) | übernommen 6.12.
-- [ ] D234 Inventar Nr. 1 Willkommen: ruhige Vorführ-Animation aus eigenen Elementen (Teller-Foto → Zahl), „Bewegung reduzieren“ beachtet; nur App-Dateien, sonst Vorschlag | Z2 | Paket GP-0064 (Z2)
+- [x] D234 Inventar Nr. 1 Willkommen: ruhige Vorführ-Animation aus eigenen Elementen (Teller-Foto → Zahl), „Bewegung reduzieren“ beachtet; nur App-Dateien, sonst Vorschlag | Z2 | Paket GP-0064 (Z2) | übernommen 6.12.
 - [ ] D235 Inventar Nr. 16 Wöchentliches Tempo: Zahl mit Schieber und Kasten „erreichst du etwa am …“ als Bildpaar-Vorschlag (ohne Versprechen, Abnehmen bleibt aus); nur wenn im App-Rezept möglich, sonst Vorschlag | Z2 | Paket GP-0065 (Z2)
 - [x] D236 Inventar Nr. 30 Fertiger Plan: kurze Zusammenfassung „Deine Angaben“ unter den Zielwerten (nur Anzeige) | Z2 | Paket GP-0066 (Z2) | übernommen 6.12.
 
 ## Nachschub Z2 (6.12. 10:20 UTC, Z1): Qualität und Einheitlichkeit nach dem Stufe-2-Ausbau
 Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie den Schlüssel roh.
-- [ ] D237 Prüf-Test: kein Quelltext außer SurfaceStyle.swift liest `surfaceStage2` roh (Test durchsucht Sources nach dem Schlüssel; @AppStorage nur mit `stage2Default`) | Z2
+- [x] D237 Prüf-Test: kein Quelltext außer SurfaceStyle.swift liest `surfaceStage2` roh (Test durchsucht Sources nach dem Schlüssel; @AppStorage nur mit `stage2Default`) | Z2 | übernommen 6.12.
 - [ ] D238 Einheitliche Abstände/Radien: alle New*- und Z2*-Ansichten nutzen `style.spacing`/`style.cardRadius` statt fester Zahlen; Liste der Ausreißer und Angleichung | Z2
 - [ ] D239 Einheitliche Knöpfe: Hauptknöpfe der neuen Oberfläche über eine gemeinsame Knopf-Ansicht (Form, Höhe ≥ 44 pt, Farbe aus `style`), Ausreißer angleichen | Z2
 - [ ] D240 Texte Stufe 2 Gegenlesen: alle neuen DE/EN-Texte seit 6.12. auf Länge (≤ 2 Zeilen auf iPhone SE), Ton (du, ruhig), keine Versprechen, „ca.“-Regel (DA-0028) | Z2
