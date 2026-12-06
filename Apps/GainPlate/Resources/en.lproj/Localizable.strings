@@ -4200,6 +4200,14 @@
 "nt3.tile.only" = "%@ g";
 "nt3.row.kcal" = "%@ kcal";
 "nt3.list.title" = "Logged today";
+"z2.group.breakfast" = "Breakfast";
+"z2.group.lunch" = "Lunch";
+"z2.group.dinner" = "Dinner";
+"z2.group.snack" = "In between";
+"z2.group.count.one" = "1 entry";
+"z2.group.count.many" = "%@ entries";
+"z2.group.spoken" = "%1$@, %2$@, %3$@ in total";
+"z2.group.spoken.plain" = "%1$@, %2$@";
 "nt3.empty" = "Nothing logged yet. Tap the photo button and your first meal will show up here.";
 /* Paket P3 Ende */
 
