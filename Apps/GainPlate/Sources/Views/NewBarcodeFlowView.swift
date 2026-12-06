@@ -62,6 +62,10 @@ struct NewBarcodeFlowView: View {
     init(onFinished: @escaping () -> Void = {}) {
         self.onFinished = onFinished
         _slotID = State(initialValue: BookingDraft().slotID)
+        // GP-0056: nur Bildschirmfotos (`-shotErrorState barcode|barcodeOffline`), ab Werk wirkungslos.
+        if let failure = Z2ErrorStates.shotBarcodeFailure() {
+            _phase = State(initialValue: .failed(code: "4001234567890", failure: failure))
+        }
     }
 
     private var language: String { Locale.current.language.languageCode?.identifier ?? "de" }
@@ -254,13 +258,21 @@ struct NewBarcodeFlowView: View {
     // MARK: Unbekannt oder ohne Netz
 
     private func failedCard(code failedCode: String, failure: NewBarcodeLogic.Failure) -> some View {
-        ScrollView {
+        // GP-0056 (D226): in Stufe 2 eigene Texte mit klarem nächsten Schritt (`Z2ErrorStates`).
+        let kind: Z2ErrorKind? = Z2ErrorStates.isOn() ? Z2ErrorStates.kind(for: failure) : nil
+        return ScrollView {
             VStack(alignment: .leading, spacing: style.spacing.m) {
                 VStack(alignment: .leading, spacing: style.spacing.s) {
-                    Text(failure == .offline ? T("np11.offline.title") : T("np11.unknown.title"))
+                    if let kind {
+                        Image(systemName: Z2ErrorStates.symbol(kind))
+                            .font(.title2)
+                            .foregroundColor(style.secondaryText.color)
+                            .accessibilityHidden(true)
+                    }
+                    Text(kind.map { T(Z2ErrorStates.titleKey($0)) } ?? (failure == .offline ? T("np11.offline.title") : T("np11.unknown.title")))
                         .font(.title3.weight(.bold))
                         .foregroundColor(style.primaryText.color)
-                    Text(failure == .offline ? T("np11.offline.body") : T("np11.unknown.body"))
+                    Text(kind.map { T(Z2ErrorStates.bodyKey($0, barcode: true)) } ?? (failure == .offline ? T("np11.offline.body") : T("np11.unknown.body")))
                         .font(.subheadline)
                         .foregroundColor(style.secondaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
@@ -307,6 +319,7 @@ struct NewBarcodeFlowView: View {
     }
 
     private func optionTitle(_ option: NewBarcodeLogic.Option) -> String {
+        if Z2ErrorStates.isOn() { return T(Z2ErrorStates.buttonKey(Z2ErrorStates.step(for: option))) }
         switch option {
         case .readLabel: return T("g25.unknown.label")
         case .enterByHand: return T("np11.hand")
