@@ -1,14 +1,14 @@
 # Wiederwert: Belege für fünf Datenschutz-Fragen vor dem Einreichen
 
 Paket DA-0032, Zugang 2, Abrufdatum aller Quellen: 2026-12-06. Nur Fakten und Quellen, keine Rechtsberatung.
-Code-Stand: Zweig `claude/project-thread-e4wcma`, Spitze `eb37cf41` (enthält `6c4895c9`); Proxy gleich auf `claude/project-thread-hebc7k` (`proxy/wrangler.toml` unverändert, `proxy/src/providers/openai.ts` gleich). Zeilen unten beziehen sich auf e4wcma.
+Code-Stand: Zweig `claude/project-thread-e4wcma`, Spitze `eb37cf41` (enthält `6c4895c9`); Proxy auf `claude/project-thread-hebc7k`: `proxy/wrangler.toml` und `proxy/src/providers/openai.ts` gleich, aber `proxy/src/recipes/resale.ts` nicht: Nur auf e4wcma gibt das Rezept `mode: "check_offer"` an die KI weiter (Zeilen 533 bis 534, WW-0033 `d3ca3493`); auf hebc7k fehlt das. Welcher Stand veröffentlicht ist, steht nicht im Repo (offen). Zeilen unten beziehen sich auf e4wcma.
 
 ## Grenzen dieser Belege (bitte zuerst lesen)
 
 - Aus der Arbeitsumgebung waren nur die Apple-Entwicklerseiten abrufbar. Die Seiten von OpenAI, Cloudflare und eBay ließen sich nicht öffnen (Netz gesperrt). Deren Aussagen stammen aus Auszügen einer Websuche. Sie sind unten als „Suchauszug“ gekennzeichnet und sollten vor der Entscheidung einmal auf der Seite selbst nachgelesen werden (Link steht dabei). Wörtliche Kurzzitate stehen nur dort in Anführungszeichen, wo der Auszug sie wörtlich enthielt.
 - Was nicht belegt werden konnte, steht als **offen**.
 - Regel von Niels (6.12.2026): im Store-Text kein Satz zu Training oder Vorhalten durch den KI-Dienst, kein „von uns nichts gespeichert / keine Kopie“. Alle Sätze in (d) halten das ein. Wo ein Satz davon abweicht, steht er ausdrücklich als „Entscheidung für Niels“.
-- Wichtig für Niels: In der App und auf der Datenschutzseite stehen diese Sätze heute noch (`q.welcome.b3` in `Localizable.strings` Zeile 12, `core.consent.who.lead` Zeile 607, `core.settings.privacy.body(.new)` Zeilen 617/618, `docs/wiederwert/privacy.html` Zeilen 21 und 54). Seine Entscheidung vom 6.12. gilt laut `STORE.md` Zeilen 33 bis 35 und 13a für den Store-Text. Ob App und Datenschutzseite genauso angepasst werden sollen, ist offen (siehe Frage 1). `docs/MESSLATTE.md` A17 (Zeile 75, Fassung auf cznay1) verlangt dagegen genau diese Sätze und nennt den Wortlaut „eine Rechtsfrage für den Inhaber“. Beides passt nur zusammen, wenn Niels entscheidet, welcher Text wo gilt.
+- Wichtig für Niels: In der App und auf der Datenschutzseite stehen diese Sätze heute noch (`q.welcome.b3` in `Localizable.strings` Zeile 12, `core.consent.who.lead` Zeile 607, `core.consent.stays.lead.new` Zeile 611 („von uns wird keine Kopie angelegt“), `core.settings.privacy.body(.new)` Zeilen 617/618, `docs/wiederwert/privacy.html` Zeilen 21 und 54; dazu die Überschriften `core.consent.stays.title` und `core.settings.privacy.title` Zeilen 608/615 „nur auf dem iPhone gespeichert“, die gelten, solange `NewSurface.released = false` ist, `NewSurface.swift` Zeile 9). Seine Entscheidung vom 6.12. gilt laut `STORE.md` Zeilen 32 bis 34 für den Store-Text. Ob App und Datenschutzseite genauso angepasst werden sollen, ist offen (siehe Frage 1). `docs/MESSLATTE.md` A17 (Zeile 75, Fassung auf cznay1) verlangt dagegen genau diese Sätze und nennt den Wortlaut „eine Rechtsfrage für den Inhaber“. Beides passt nur zusammen, wenn Niels entscheidet, welcher Text wo gilt.
 
 ---
 
@@ -41,7 +41,7 @@ Code-Stand: Zweig `claude/project-thread-e4wcma`, Spitze `eb37cf41` (enthält `6
 **(a) Code-Stand**
 - `store: false` (`proxy/src/providers/openai.ts` Zeile 61): die Antwort soll nicht beim Anbieter als Zustand gespeichert werden. Das ersetzt nicht die Missbrauchs-Protokolle des Anbieters (siehe (b)).
 - Der Proxy schreibt keine Fotos oder Texte in Protokolle: im ganzen `proxy/src` gibt es nur `console.warn` mit Modellnamen (`openai.ts` Zeile 24, `google.ts` Zeilen 48/52, `anthropic.ts` Zeile 24). Die Gerätekennung `x-device-id` geht nur an die Begrenzung (`proxy/src/index.ts` Zeilen 246 bis 249).
-- `proxy/wrangler.toml` hat keinen Block `[observability]` (Zeilen 1 bis 33). Welche Protokolle Cloudflare für den Worker dennoch führt, siehe Frage 3.
+- `proxy/wrangler.toml` hat keinen Block `[observability]` (Zeilen 1 bis 39). Welche Protokolle Cloudflare für den Worker dennoch führt, siehe Frage 3.
 - Foto-Aufbereitung vor dem Senden: `Packages/PhotoCore/Sources/PhotoCore/AI/ImagePrep.swift` Zeilen 13 bis 16 und 51 bis 61 (Neuzeichnen und neu als JPEG speichern, lange Seite höchstens 1280 oder 2048 Pixel). Beim Neuzeichnen werden Bild-Metadaten nicht mitgenommen; ein Lauf mit echtem Foto zum Gegenprüfen steht im Repo nicht in diesem Paket (nicht nachgeprüft).
 - Heutige Texte: `core.consent.who.lead` (Zeile 607) „kann Anfragen kurz vorhalten, um Missbrauch zu erkennen“; `core.settings.privacy.body` (617/618) „kann sie kurz vorhalten“.
 
@@ -54,7 +54,7 @@ Code-Stand: Zweig `claude/project-thread-e4wcma`, Spitze `eb37cf41` (enthält `6
   - Manche Funktionen sind für Null-Vorhaltung nicht zugelassen und können trotzdem Zustand speichern. Ob das Bild-Eingaben mit dem Modell `gpt-5.4-mini` betrifft, ist offen.
   - Bilder, die als möglicher Kindesmissbrauch markiert werden, bleiben auch bei Null-Vorhaltung zur Prüfung gespeichert.
 - Zur Frage Kosten und Verlangtes: Ein Preis für Null-Vorhaltung wurde nicht gefunden. **Offen.** Belegt ist nur: Genehmigung durch OpenAI und zusätzliche Auflagen (Inhalt der Auflagen: offen). Ein Suchtreffer berichtet, dass OpenAI für sehr leistungsfähige Modelle 30 Tage Aufbewahrung verlangen will; ob das `gpt-5.4-mini` betrifft, ist nicht belegt (offen).
-- Apple, App-Datenschutz-Angaben: https://developer.apple.com/app-store/app-privacy-details/ , abgerufen 2026-12-06. Inhaltlich (nicht wörtlich): Als „erhoben“ gilt, wenn Daten das Gerät verlassen und für dich oder deine Drittpartner länger zugänglich sind, als es für die Anfrage in Echtzeit nötig ist. Bei bis zu 30 Tagen Vorhaltung beim KI-Dienst spricht das dafür, dass „Fotos oder Videos“ bei Apple anzugeben sind. Das steht schon so in `Apps/Wiederwert/Resources/PrivacyInfo.xcprivacy` Zeilen 9 bis 24 (Fotos, nicht verknüpft, kein Tracking, Zweck App-Funktion). Weitere Typen (eingetippter Text zum Foto, zufällige Gerätekennung) stehen dort nicht; `STORE.md` Punkt 4 hat sie als offen vermerkt.
+- Apple, App-Datenschutz-Angaben: https://developer.apple.com/app-store/app-privacy-details/ , abgerufen 2026-12-06. Inhaltlich (nicht wörtlich): Als „erhoben“ gilt, wenn Daten das Gerät verlassen und für dich oder deine Drittpartner länger zugänglich sind, als es für die Anfrage in Echtzeit nötig ist. Bei bis zu 30 Tagen Vorhaltung beim KI-Dienst spricht das dafür, dass „Fotos oder Videos“ bei Apple anzugeben sind. Das steht schon so in `Apps/Wiederwert/Resources/PrivacyInfo.xcprivacy` Zeilen 9 bis 24 (Fotos, nicht verknüpft, kein Tracking, Zweck App-Funktion). Weitere Typen (eingetippter Text zum Foto, zufällige Gerätekennung) stehen dort nicht; `STORE.md` Punkt 4 (Zeilen 462 bis 464) vermerkt nur die Gerätekennung als offen, den eingetippten Text nennt er nicht.
 
 **(c) Was Niels tun oder entscheiden muss**
 1. Entscheiden, ob er Null-Vorhaltung bei OpenAI anfragen will (Weg und Kosten sind offen; die Anfrage geht an OpenAI, den Kontakt nennt die Seite „Your data“). Ohne Genehmigung bleibt es bei bis zu 30 Tagen Missbrauchs-Protokoll. Das ist eine Geschäftsentscheidung, kein Muss.
@@ -71,7 +71,7 @@ Code-Stand: Zweig `claude/project-thread-e4wcma`, Spitze `eb37cf41` (enthält `6
 ## Frage 3: Cloudflare als Auftragsverarbeiter: welcher Vertrag, wie annehmen?
 
 **(a) Code-Stand**
-- Der Vermittler ist ein Cloudflare Worker: `proxy/wrangler.toml` Zeilen 1 bis 4 (`name = "foto-ki-proxy"`, `main = "src/index.ts"`). Fotos und Angaben laufen im Anfragetext durch den Worker (`proxy/src/index.ts`, Anfrage ab Zeile 243; Weitergabe an OpenAI `providers/openai.ts` Zeilen 44 bis 60).
+- Der Vermittler ist ein Cloudflare Worker: `proxy/wrangler.toml` Zeilen 1 bis 4 (`name = "foto-ki-proxy"`, `main = "src/index.ts"`). Fotos und Angaben laufen im Anfragetext durch den Worker (`proxy/src/index.ts`, Anfrage ab Zeile 242; Weitergabe an OpenAI `providers/openai.ts` Zeilen 44 bis 60).
 - Gerätekennung und Minutenzähler: `wrangler.toml` Zeilen 33 bis 36 (`[[ratelimits]]`, 30 pro Minute), `index.ts` Zeilen 246 bis 249.
 - Kein `[observability]`-Block in `wrangler.toml`. Was für den bereits veröffentlichten Worker im Cloudflare-Dashboard eingestellt ist, steht nicht im Repo: **offen**.
 - Datenblatt: `Apps/Wiederwert/APP.md` Zeilen 144 bis 160 nennt Cloudflare Worker („speichert nichts“) und OpenAI. `privacy.html` Zeile 12 nennt „Cloudflare Workers, Cloudflare, Inc.“.
@@ -125,9 +125,9 @@ Code-Stand: Zweig `claude/project-thread-e4wcma`, Spitze `eb37cf41` (enthält `6
 ## Frage 5: Zwischenablage und iCloud-Fotos: was liest die App, was nicht?
 
 **(a) Code-Stand (belegt am Quelltext, nicht am laufenden Gerät)**
-- Zwischenablage, schreiben: `StackView.swift` Zeile 964 (`UIPasteboard.general.string = text`), `BuyerRepliesCard.swift` Zeile 30, `ListingCheckCard.swift` Zeile 188, `Packages/PhotoCore/.../Components/Handover.swift` Zeile 11. Jeweils nach Tipp auf „Kopieren“.
+- Zwischenablage, schreiben: `StackView.swift` Zeile 964 (`UIPasteboard.general.string = text`), `BuyerRepliesCard.swift` Zeile 30, `ListingCheckCard.swift` Zeile 188, `Packages/PhotoCore/.../Components/Handover.swift` Zeilen 11 und 88. Jeweils nach Tipp auf „Kopieren“.
 - Zwischenablage, lesen: **kein Lesen des Inhalts.** Suche im ganzen Wiederwert- und Kern-Quelltext findet nur `changeCount` (Zählerstand, `StackView.swift` Zeilen 970 und 975) und das Leeren (`UIPasteboard.general.items = []`, Zeile 976). Kein `.string`-Lesen, kein `hasStrings`, kein `PasteButton`. Kommentar dazu in `StackView.swift` Zeilen 953 bis 958 und `Selling.swift` Zeilen 1477 bis 1481 („Gelesen wird die Zwischenablage dafür nie.“).
-- Leeren: Wechselt der Nutzer zu einem anderen Teil und der Zählerstand ist seit dem eigenen Kopieren unverändert (`Selling.clipboardIsStale`, Zeile 1479 bis 1482), leert die App die Zwischenablage. Das steht bisher nicht in der Datenschutzseite.
+- Leeren: Wechselt der Nutzer zu einem anderen Teil oder einer anderen Plattform und der Zählerstand ist seit dem eigenen Kopieren unverändert (`Selling.clipboardIsStale`, Zeile 1479 bis 1482), leert die App die Zwischenablage. Das steht bisher nicht in der Datenschutzseite.
 - Fotos auswählen: `CaptureView.swift` Zeile 280 (`PhotosPicker`), Zeilen 120 bis 132 (nur das gewählte Foto wird geladen, `loadTransferable`, dann auf höchstens 2048 Pixel verkleinert, `ImagePrep.swift` Zeilen 26 bis 36). Kein `PHAsset`, kein `fetchAssets`, kein Lese-Zugriff auf die Mediathek.
 - Fotos sichern: `Handover.swift` Zeilen 25 bis 35: nur „Fotos hinzufügen“ (`.addOnly`). In `Apps/Wiederwert/project.yml` Zeilen 39 und 40 stehen nur Kamera und „Fotos hinzufügen“; keine Erlaubnis zum Lesen der Mediathek.
 - iCloud-Fotos: Der Code unterscheidet nicht, ob ein gewähltes Foto lokal oder in iCloud liegt; die Auswahl-Oberfläche des iPhones liefert es aus (siehe (b)). Eigene iCloud-Zugriffe hat die App nicht: die Suche nach CloudKit, iCloud und NSUbiquitous in `Apps/Wiederwert` und `Packages/PhotoCore/Sources` findet nichts.
@@ -143,17 +143,18 @@ Code-Stand: Zweig `claude/project-thread-e4wcma`, Spitze `eb37cf41` (enthält `6
 3. Auswahl eines iCloud-Fotos einmal am iPhone mit schlechter Verbindung probieren (erwartet: Hinweis „Dieses Foto konnte nicht geladen werden“, `capture.loadFailed`). Wenn das Foto nicht ankommt, ist das eine Funktionsfrage, keine Datenschutzfrage.
 
 **(d) Vorschlag Datenschutz-Satz**
-- DE: „Wiederwert legt Titel und Text nur auf deinen Tipp in die Zwischenablage und liest sie nicht. Hat die App etwas kopiert und du öffnest ein anderes Teil, kann sie diesen Text wieder entfernen. Deine Fotomediathek liest die App nicht: Sie bekommt nur das Foto, das du aufnimmst oder auswählst; „Foto sichern“ legt nur Fotos hinzu.“
-- EN: „Wiederwert puts a title and text on the clipboard only when you tap, and does not read the clipboard. If the app copied something and you open another item, it may remove that text again. The app does not read your photo library: it only gets the photo you take or choose; “Save photo” only adds photos.“
+- DE: „Wiederwert legt Titel und Text nur auf deinen Tipp in die Zwischenablage und liest ihren Inhalt nicht. Hat die App etwas kopiert und du öffnest ein anderes Teil oder eine andere Plattform, kann sie diesen Text wieder entfernen. Deine Fotomediathek liest die App nicht: Sie bekommt nur das Foto, das du aufnimmst oder auswählst; „Foto sichern“ legt nur Fotos hinzu.“
+- EN: „Wiederwert puts a title and text on the clipboard only when you tap, and does not read its contents. If the app copied something and you open another item or platform, it may remove that text again. The app does not read your photo library: it only gets the photo you take or choose; “Save photo” only adds photos.“
 - Mit Übertragungs-Hinweis bei Fotos (Pflicht laut Regel): „Das Foto, das du aufnimmst oder auswählst, wird zur Auswertung übertragen (siehe oben).“ / „The photo you take or choose is sent for the analysis (see above).“
 
 ---
 
 ## Weitere Beobachtungen (nicht Teil der fünf Fragen)
 
-- `docs/wiederwert/privacy.html` (e4wcma, Stand 30.11.2026) sagt in Zeile 7 und englisch Zeile 40 noch „Dein Bestand wird nur auf dem iPhone gespeichert“ und in Zeile 21/54 „Das Ergebnis … wird nur dort gespeichert“. Das widerspricht der Regel „nie ‚nur auf dem iPhone gespeichert‘ als Gesamtaussage“ (Backup). Die neue Oberfläche formuliert es schon anders (`core.settings.privacy.body.new`). Die Seite ist die, die im Store verlinkt wird (`STORE.md` Zeile 123).
+- `docs/wiederwert/privacy.html` (e4wcma, Stand 30.11.2026) sagt in Zeile 7 und englisch Zeile 40 noch „Dein Bestand wird nur auf dem iPhone gespeichert“ und in Zeile 21/54 „Das Ergebnis … wird nur dort gespeichert“. Das widerspricht der Regel „nie ‚nur auf dem iPhone gespeichert‘ als Gesamtaussage“ (Backup). Die neue Oberfläche formuliert die Überschrift schon anders (`core.consent.stays.title.new` und `core.settings.privacy.title.new`, Zeilen 609/616), ist aber nicht freigegeben (`NewSurface.released = false`); auch ihre Texte enthalten noch „von uns wird keine Kopie angelegt“ (611) und „Von uns wird davon nichts gespeichert“ (618). Die Seite ist die, die im Store verlinkt wird (`STORE.md` Zeile 123).
 - Verantwortlicher auf der Datenschutzseite: noch Platzhalter (`privacy.html`, Abschnitt „Verantwortlich“). Niels muss Name, Anschrift und E-Mail eintragen.
-- Das Datenblatt (`APP.md`) sagt, `mode` (Angebot prüfen) werde nicht an die KI weitergegeben, und `privacy.html` nennt trotzdem einen „Vermerk, dass es um ein Kaufangebot geht“. Das ist kein Datenschutz-, sondern ein Genauigkeitsfehler der Seite (Datenblatt Zeile zu `mode`).
+- `mode` (Angebot prüfen): Das Datenblatt (`APP.md` Zeile 153, Stand WW-0031) sagt, der Vermittler gebe `mode` nicht an die KI weiter. Auf e4wcma stimmt das nicht mehr: `resale.ts` Zeilen 533 bis 534 gibt `mode: "check_offer"` weiter (WW-0033), auf hebc7k nicht. `privacy.html` Zeilen 18/51 („Vermerk, dass es um ein Kaufangebot geht“) passt also zum e4wcma-Stand; veraltet ist die Datenblatt-Zeile. Welcher Proxy-Stand veröffentlicht ist: offen.
+- Rückfrage: `privacy.html` Zeilen 17/50 nennt „deine Rückfrage zum Ergebnis“ als gesendet, das Datenblatt (`APP.md` Zeile 154) sagt, Wiederwert sende `user_question` nie. Genauigkeitsfehler der Seite, kein fehlender Hinweis.
 
 ## Zusammenfassung für die Fragebogen-Karte „vor dem Einreichen von Wiederwert“
 
