@@ -4538,7 +4538,7 @@
 "ns.help.energy.extra" = "Unter Fortschritt siehst du, wie sich der geschätzte Verbrauch in den letzten 3 bis 90 Tagen verändert hat. Die Karte erscheint erst, wenn Waage und Tagebuch genug Daten haben.";
 "ns.help.ownFoods.where" = "Plus › Gespeichert, oder Suchen › Reiter Gespeichert";
 "ns.help.ownFoods.extra" = "Ein Lesezeichen setzt du im Eintrag oben rechts. Entfernst du es in der Suche, kannst du es einige Sekunden lang rückgängig machen. Das gilt auch, wenn du eine Mahlzeit, ein Training, eine Wiegung oder ein eigenes Lebensmittel löschst: Für 5 Sekunden erscheint „Rückgängig“.";
-"ns.help.undoBar.extra" = "Ein Lesezeichen setzt du im Eintrag oben rechts. Entfernst du es in der Suche, löschst du eine Mahlzeit, ein Training, eine Wiegung oder ein eigenes Lebensmittel oder änderst du die Menge einer Mahlzeit, erscheint unten 8 Sekunden lang eine Leiste mit „Rückgängig“. Mit VoiceOver bleibt sie stehen, bis du sie schließt.";
+"ns.help.undoBar.extra" = "Gemerkt wird mit dem Lesezeichen im Eintrag oben rechts. Nimmst du es in der Suche wieder heraus, löschst du eine Mahlzeit, ein Training, eine Wiegung oder ein eigenes Lebensmittel oder änderst du die Menge einer Mahlzeit, erscheint unten 8 Sekunden lang eine Leiste mit „Rückgängig“. Mit VoiceOver bleibt sie stehen, bis du sie schließt.";
 "ns.undo.amountChanged" = "Menge geändert";
 "ns.undo.a11y" = "%@. Rückgängig ist möglich, bis du die Leiste schließt.";
 "ns.week.empty" = "In dieser Woche ist noch nichts eingetragen. Sobald du etwas einträgst, erscheinen hier die Balken.";
@@ -4624,6 +4624,37 @@
 "z2.origin.package" = "Packung";
 "z2.origin.own" = "eigene Werte";
 "z2.origin.estimated" = "geschätzt";
+
+/* GP-0025 (D200, Stufe 2): Tätigkeitswörter im Blatt „Eintragen“ und „Merken/Gemerkt“; gewählt, wenn `surfaceStage2` an ist (`Stage2Wording`). */
+"s2.np45.choice.photo" = "Foto machen";
+"s2.np45.choice.photo.d" = "Teller oder Mahlzeit fotografieren";
+"s2.np45.choice.barcode" = "Strichcode scannen";
+"s2.np45.choice.barcode.d" = "Packung einscannen";
+"s2.np45.choice.search" = "Suchen";
+"s2.np45.choice.search.d" = "Lebensmittel finden";
+"s2.np45.choice.saved" = "Gemerkte wählen";
+"s2.np45.choice.saved.d" = "Gemerkte Mahlzeiten und Lebensmittel";
+"s2.np45.choice.training" = "Training eintragen";
+"s2.np45.choice.training.d" = "Bewegung eintragen";
+"s2.np45.choice.weight" = "Gewicht eintragen";
+"s2.np45.choice.weight.d" = "Wiegung eintragen";
+"s2.ns.search.saved" = "Gemerkt";
+"s2.ns.search.tab.saved" = "Gemerkt";
+"s2.ns.search.emptyIdle" = "Hier erscheinen deine gemerkten und zuletzt gegessenen Lebensmittel. Such oben nach etwas, um zu beginnen.";
+"s2.ns.search.offline" = "Gerade keine Verbindung. Eigenes und Gemerktes findest du trotzdem.";
+"s2.ns.search.save" = "Merken";
+"s2.ns.search.unsave" = "Nicht mehr merken";
+"s2.ns.detail.save" = "Merken";
+"s2.ns.detail.unsave" = "Nicht mehr merken";
+"s2.ns.search.saved.empty" = "Noch nichts gemerkt. Tippe bei einem Eintrag auf das Lesezeichen.";
+"s2.ns.saved.removed" = "Aus „Gemerkt“ entfernt";
+"s2.ns.help.ownFoods.where" = "Plus › Gemerkte wählen, oder Suchen › Reiter Gemerkt";
+"s2.ns.help.ownFoods.extra" = "Gemerkt wird mit dem Lesezeichen im Eintrag oben rechts. Nimmst du es in der Suche wieder heraus, kannst du das einige Sekunden lang rückgängig machen. Das gilt auch, wenn du eine Mahlzeit, ein Training, eine Wiegung oder ein eigenes Lebensmittel löschst: Dann erscheint kurz „Rückgängig“.";
+"s2.ns.help3.map.body" = "GainPlate hat unten vier Bereiche. „Heute“ ist der Start: der Stand des Tages mit der Woche oben und den heutigen Einträgen darunter; mit dem Plus trägst du ein (Foto machen, Strichcode scannen, Suchen, Gemerktes wählen). „Foto“ fotografiert deinen Teller, „Fortschritt“ zeigt Gewicht, Kalorien und Nährwerte über längere Zeit. Unter „Profil“ kannst du dein Ziel ändern und findest Hilfe, Abo, Erinnerungen und deine Daten; jede Unterseite sagt oben in einem Satz, wozu sie da ist.";
+"s2.ns.help3.logging.where" = "„Heute“: Plus-Knopf mit Foto machen, Strichcode scannen, Suchen und Gemerkte wählen";
+"s2.ns.help3.logging.body" = "Über den Plus-Knopf auf „Heute“: Foto machen, Strichcode scannen, Suchen und Gemerkte wählen, dazu Training und Gewicht eintragen. Die Suche findet Lebensmittel aus der Datenbank, deine eigenen Lebensmittel und Gerichte. Zur Schätzung an den KI-Dienst geht nur, was du dafür fotografierst oder beschreibst.";
+"s2.ns.help3.diary.title" = "Einträge ändern, merken, wiederholen";
+"s2.ns.help3.diary.body" = "Tippe auf „Heute“ einen Eintrag an, um Menge und Werte zu sehen und zu ändern. Nach rechts wischen: „Merken“ oder „Noch einmal eintragen“. Nach links wischen: löschen; ein paar Sekunden lang kannst du das mit „Rückgängig“ zurückholen. Langes Drücken bietet dieselben Aktionen; oben in der Wochenleiste wählst du einen anderen Tag.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
 "z2.range.line" = "Meist zwischen %1$@ und %2$@ kcal";
 "z2.range.origin" = "geschätzt aus deinem Foto";

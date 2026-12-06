@@ -16,6 +16,8 @@ final class NewSurfaceTourUITests: XCTestCase {
     private let sheetTitle = "Eintragen"            // np45.sheet.title
     /// Die sechs Wege im Blatt „Eintragen“ (np45.choice.*)
     private let entryChoices = ["Foto", "Strichcode", "Suchen", "Gespeichert", "Training", "Gewicht"]
+    /// Stufe 2 (GP-0025, `-surfaceStage2 YES`): Tätigkeitswörter, „Gemerkte wählen“ statt „Gespeichert“ (s2.np45.choice.*)
+    private let entryChoicesStage2 = ["Foto machen", "Strichcode scannen", "Suchen", "Gemerkte wählen", "Training eintragen", "Gewicht eintragen"]
     private let rowDetails = "Meine Angaben"        // np13.row.angaben
 
     override func setUpWithError() throws {
@@ -24,12 +26,13 @@ final class NewSurfaceTourUITests: XCTestCase {
 
     // MARK: Start
 
-    private func launchNewSurface() -> XCUIApplication {
+    private func launchNewSurface(stage2: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
             "-newSurface", "YES", "-seedDemo", "YES", "-shotStage", "2",
             "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"
         ]
+        if stage2 { app.launchArguments += ["-surfaceStage2", "YES"] }
         app.launch()
         return app
     }
@@ -73,6 +76,22 @@ final class NewSurfaceTourUITests: XCTestCase {
             XCTAssertTrue(button(startingWith: choice, in: app).waitForExistence(timeout: 5),
                           "Weg „\(choice)“ fehlt im Blatt „Eintragen“")
         }
+    }
+
+    /// Stufe 2: dasselbe Blatt mit Tätigkeitswörtern, weiter sechs Wege in fester Reihenfolge.
+    func testEintragenBlattStufe2HatTaetigkeitswoerter() throws {
+        let app = launchNewSurface(stage2: true)
+        XCTAssertTrue(element(app, tabToday).waitForExistence(timeout: 20))
+        var scan = app.buttons[scanLabel]
+        if !scan.exists { scan = app.buttons[scanShort] }
+        XCTAssertTrue(scan.waitForExistence(timeout: 10), "Mittelknopf (Foto/Plus) nicht gefunden")
+        scan.tap()
+        XCTAssertTrue(app.staticTexts[sheetTitle].waitForExistence(timeout: 10), "Blatt „Eintragen“ öffnet nicht")
+        for choice in entryChoicesStage2 {
+            XCTAssertTrue(button(startingWith: choice, in: app).waitForExistence(timeout: 5),
+                          "Weg „\(choice)“ fehlt im Blatt „Eintragen“ (Stufe 2)")
+        }
+        XCTAssertFalse(button(startingWith: "Gespeichert", in: app).exists, "„Gespeichert“ darf in Stufe 2 nicht mehr stehen")
     }
 
     /// Profil → „Meine Angaben“ öffnet die eigene Angaben-Seite.

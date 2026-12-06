@@ -288,7 +288,7 @@ struct MealResultView: View {
                     Button {
                         Favorites.toggle(meal, favorites: favorites, in: context)
                     } label: {
-                        Label(isSaved ? T("ns.detail.unsave") : T("ns.detail.save"),
+                        Label(isSaved ? T(Stage2Wording.key("ns.detail.unsave")) : T(Stage2Wording.key("ns.detail.save")),
                               systemImage: isSaved ? "bookmark.fill" : "bookmark")
                             .frame(minHeight: 44)
                     }
