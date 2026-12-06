@@ -142,7 +142,7 @@ struct Z2StartPaceView: View {
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: style.spacing.m) {
-                    HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
+                    Z2XxlStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
                         Text(Z2Pace.paceText(preview.pace))
                             .font(.largeTitle.weight(.bold))
                             .fontDesign(style.numberDesign)
@@ -158,9 +158,9 @@ struct Z2StartPaceView: View {
                     PaceTrack(value: $pace, range: range, recommended: recommended,
                               hint: Z2Voice.paceHint(recommended: recommended))
                         .frame(minHeight: 44)
-                    HStack {
+                    Z2TwoPart(minGap: style.spacing.s) {
                         Text(T("z2s.pace.slower"))
-                        Spacer(minLength: style.spacing.s)
+                    } trailing: {
                         Text(T("z2s.pace.faster"))
                     }
                     .font(.caption)

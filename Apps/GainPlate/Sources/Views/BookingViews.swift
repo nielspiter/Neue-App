@@ -1015,6 +1015,7 @@ struct DiaryCalendarSheet: View {
         let days = monthDays()
         let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
         let symbols = DiaryWeek.days(containing: .now).map { $0.formatted(.dateTime.weekday(.narrow)) }
+        // GP-0150 (D303): sieben Spalten passen bei den größten Schriften nicht; in Stufe 2 wird das Raster gedeckelt (Vorlesetext je Tag bleibt).
         return LazyVGrid(columns: columns, spacing: 6) {
             ForEach(Array(symbols.enumerated()), id: \.offset) { _, symbol in
                 Text(symbol).font(.caption2).foregroundStyle(.secondary)
@@ -1027,6 +1028,7 @@ struct DiaryCalendarSheet: View {
                 }
             }
         }
+        .dynamicTypeSize(Z2XxlLayout.cappedRange(stage2: Z2MonthDots.isStage2()))
     }
 
     private func cell(_ date: Date, info: DayInfo) -> some View {

@@ -92,6 +92,22 @@ struct Z2NumberLine: ViewModifier {
     }
 }
 
+/// GP-0150 (D303): wie `Z2NumberLine`, nur mit einer Zeilengrenze größer als eins (Beschriftungen, Knöpfe); bei größter Schrift
+/// in Stufe 2 fällt die Grenze samt Verkleinern weg, damit nichts abgeschnitten wird.
+struct Z2WrapLine: ViewModifier {
+    let limit: Int
+    let minScale: CGFloat
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        if Z2XxlLayout.keepsSingleLine(for: typeSize, stage2: SurfaceStyle.isStage2()) {
+            content.lineLimit(limit).minimumScaleFactor(minScale)
+        } else {
+            content.lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 /// Symbol-Platz: fest wie bisher, bei größter Schrift in Stufe 2 nur Mindestbreite (das Symbol darf wachsen).
 struct Z2IconSlot: ViewModifier {
     let base: CGFloat
@@ -109,6 +125,8 @@ struct Z2IconSlot: ViewModifier {
 extension View {
     /// Siehe `Z2NumberLine`.
     func z2NumberLine(minScale: CGFloat) -> some View { modifier(Z2NumberLine(minScale: minScale)) }
+    /// Siehe `Z2WrapLine`.
+    func z2WrapLine(_ limit: Int, minScale: CGFloat = 1) -> some View { modifier(Z2WrapLine(limit: limit, minScale: minScale)) }
     /// Siehe `Z2IconSlot`.
     func z2IconSlot(_ base: CGFloat) -> some View { modifier(Z2IconSlot(base: base)) }
 }
