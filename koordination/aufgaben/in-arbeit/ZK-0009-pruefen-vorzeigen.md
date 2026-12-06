@@ -7,8 +7,8 @@
 | Eingaben | Ergebnisse ZK-1 bis ZK-5; `Apps/Zutatenklar/SOLL.md` (PR 24); Plan `docs/branche/zugang2/Zutatenklar-bauplan.md` (PR ZK-0003). |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | ZK-1, ZK-2, ZK-3, ZK-4, ZK-5; PR 24 zusammengeführt. |
-| Bearbeiter und Prüfer | Zugang 2 (Sonnet-Helfer, Prüfung Opus) |
-| Ergebnis | |
+| Bearbeiter und Prüfer | Zugang 2 (Sonnet-Helfer, Prüfung Opus); Merge in nah durch Zugang 2 |
+| Ergebnis | PR 174 (9051644) in claude/zugang2-zutatenklar-nah gemergt (Merge 1036d5a4). Nur Apps/Zutatenklar/SOLL.md (Spalte Stand P8–P11, kein „erfüllt“ neu, keine Punkte) und neue docs/branche/zugang2/Zutatenklar-ansehen.md (5 Punkte zum Ansehen). Wegwerf-Lauf claude/zugang2-zk-0009-lauf (1ddd170a = nah-Kopf c1bf8363 + nur aktive_apps.txt und privat-zk-Zeilen): „App bauen (Zutatenklar)“ grün, 168 Tests, 0 Fehler (Lauf 47648547922). Privater Fotolauf 47648551373 grün, 8 Fotos privat-zk01…zk08 verschlüsselt in qa/privat/Zutatenklar.enc auf dem Wegwerf-Zweig, von niemandem angesehen. Ladebild (P10) ohne Kernänderung nicht fotografierbar. |
 
 Vorgeschlagen von Zugang 2 am 6.12.2026. Passt für beide Leitbilder.
 
