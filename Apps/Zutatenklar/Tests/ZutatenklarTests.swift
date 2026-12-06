@@ -71,6 +71,34 @@ final class ZutatenklarTests: XCTestCase {
         XCTAssertNil(lexicon.entry(forText: "Weinbergpfirsich"), "Kurze Wörter wie Wein nur als ganzes Wort")
     }
 
+    /// ZK-0001: Teilwort-Treffer in Wortzusammensetzungen, die das Suchwort nur zufällig enthalten.
+    func testCompoundsThatOnlyContainASearchWordDoNotMatch() {
+        let lexicon = Lexicon.shared
+        // Barilla Napoletana (EAN 8076809513692): Tomate, kein Fleisch.
+        XCTAssertNil(lexicon.entry(forText: "Tomatenfruchtfleisch 66%"))
+        XCTAssertNil(lexicon.entry(forText: "Fruchtfleisch"))
+        XCTAssertNil(lexicon.entry(forText: "Fleischtomaten"))
+        // Heinz Ketchup (EAN 87157277): Essig, kein Alkohol als Zutat.
+        XCTAssertEqual(lexicon.entry(forText: "Österreich Weingeistessig")?.id, "winevinegar")
+        XCTAssertEqual(lexicon.entry(forText: "Branntweinessig")?.id, "winevinegar")
+        // Gewollte Treffer bleiben.
+        XCTAssertEqual(lexicon.entry(forText: "Schweinefleisch")?.id, "pork")
+        XCTAssertEqual(lexicon.entry(forText: "Rindfleisch mit Fruchtfleisch")?.id, "beef")
+        XCTAssertEqual(lexicon.entry(forText: "Fleisch")?.id, "meat")
+        XCTAssertEqual(lexicon.entry(forText: "Weingeist")?.id, "e1510")
+    }
+
+    func testE492IsInTheTable() {
+        let lexicon = Lexicon.shared
+        XCTAssertEqual(lexicon.entry(forENumber: "E492")?.id, "e492")
+        XCTAssertEqual(lexicon.entry(forENumber: "e 492")?.id, "e492")
+        XCTAssertEqual(lexicon.entry(forText: "Emulgator (Sorbitantristearat)")?.id, "e492")
+        XCTAssertEqual(lexicon.entry(forENumber: "E491")?.id, "e491")
+        // Gleiche Einstufung wie die übrigen Emulgatoren mit offener Herkunft (Pflanzenfett oder tierisches Fett).
+        XCTAssertEqual(lexicon.entry(forENumber: "E492")?.origins, lexicon.entry(forENumber: "E491")?.origins)
+        XCTAssertEqual(lexicon.entry(forENumber: "E492")?.halal, .unclear)
+    }
+
     // MARK: Abgleich
 
     func testDemoHalalNormalIsUnclearAndStrictConflicts() throws {
