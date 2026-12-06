@@ -634,7 +634,21 @@ struct NewSearchSheet: View {
         }
     }
 
+    @ViewBuilder
     private func productRow(_ product: FoodProduct) -> some View {
+        if Z2SearchHit.isOn() {
+            // GP-0124 (D286, nur Stufe 2): Zeile mit Portion und kcal, Plus trägt direkt ein.
+            let meal: Meal = savedCandidate(product)
+            Z2SearchHitRow(product: product, isSaved: isSaved(name: meal.name),
+                           onOpen: { searchFocused = false; selected = product },
+                           onAdd: { quickAdd(product) },
+                           onBookmark: { Favorites.toggle(meal, favorites: favorites, in: context) })
+        } else {
+            stage1ProductRow(product)
+        }
+    }
+
+    private func stage1ProductRow(_ product: FoodProduct) -> some View {
         let detail: String = product.unit == .milliliters
             ? T("food.per100ml", Int(product.kcal100), Int(product.protein100.rounded()))
             : T("food.per100", Int(product.kcal100), Int(product.protein100.rounded()))
@@ -811,6 +825,22 @@ struct NewSearchSheet: View {
             return
         }
         book(meal, resolution: .none)
+    }
+
+    /// GP-0124 (D286): Plus in der Trefferzeile. Gleicher Weg wie die Mengen-Auswahl (Doppeltipp-Schutz, Konfliktfälle,
+    /// `Booking.commit`); ohne Konflikt bleibt das Blatt offen, Rückgängig steht in der einen Leiste.
+    private func quickAdd(_ product: FoodProduct) {
+        let target = BookingDraft()
+        let meal: Meal = Z2SearchHit.quickMeal(product, date: target.date)
+        guard DayConflict.check(dayMeals: meals.on(target.day)) == .none else {
+            requestBooking(meal)
+            return
+        }
+        guard BookingGuard.shared.claimTap(meal.bookingTapKey) else { return }
+        let booked: [Meal] = Booking.commit([meal], day: target.day, slotID: target.slotID, date: target.date,
+                                            resolution: .none, context: context)
+        guard !booked.isEmpty else { return }
+        Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
     }
 
     private func book(_ meal: Meal, resolution: Booking.Resolution) {

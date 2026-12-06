@@ -4528,6 +4528,9 @@
 "gp131.suggest.title" = "Suggestions";
 "gp131.suggest.detail" = "%@ · %d kcal";
 "gp131.suggest.a11y" = "Opens the amount; nothing is logged until you confirm there.";
+"gp124.hit.open.a11y" = "Opens the food with amount and nutrients.";
+"gp124.hit.add.a11y" = "Add %@";
+"gp124.hit.add.hint" = "Logs the usual portion: %@. Undo appears at the bottom.";
 "gp131.keyboard.manual" = "Create your own";
 "gp131.keyboard.voice" = "Speak";
 "ns.search.emptyIdle" = "Your saved and recently eaten foods appear here. Search above to get started.";

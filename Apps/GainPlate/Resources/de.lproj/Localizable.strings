@@ -4528,6 +4528,9 @@
 "gp131.suggest.title" = "Vorschläge";
 "gp131.suggest.detail" = "%@ · %d kcal";
 "gp131.suggest.a11y" = "Öffnet die Menge, eingetragen wird erst dort.";
+"gp124.hit.open.a11y" = "Öffnet das Lebensmittel mit Menge und Nährwerten.";
+"gp124.hit.add.a11y" = "%@ hinzufügen";
+"gp124.hit.add.hint" = "Trägt die übliche Portion ein: %@. Rückgängig steht unten.";
 "gp131.keyboard.manual" = "Selbst anlegen";
 "gp131.keyboard.voice" = "Einsprechen";
 "ns.search.emptyIdle" = "Hier erscheinen Gespeichertes und Zuletzt-Gegessenes. Such oben etwas.";

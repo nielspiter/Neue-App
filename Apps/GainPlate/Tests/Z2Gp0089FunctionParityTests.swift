@@ -487,4 +487,26 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
         // Bearbeiten bleibt für eigene Lebensmittel erreichbar (vorhandener Editor).
         XCTAssertTrue(Z2SavedCards.Kind.food.canEdit)
     }
+
+    // MARK: GP-0124 (D286) Suchtreffer Stufe 2 – eigener Block, damit ein Abgleich mit anderen Änderungen einfach bleibt
+
+    /// Suchtreffer in Stufe 2: Zeile mit Portion und kcal, Antippen öffnet weiter das Mengen-Blatt mit Detail (`PortionSheet`),
+    /// Plus trägt die übliche Portion ein (derselbe Buchungsweg); Stufe 1 bleibt ohne die neue Zeile, Schutzfall ohne kcal.
+    func testGp0124SearchHitKeepsEveryRoute() throws {
+        let env = try makeEnv()
+        XCTAssertEqual(Self.stageProblems(env), [])
+        XCTAssertTrue(Z2SearchHit.isOn(defaults: env.stage2))
+        XCTAssertFalse(Z2SearchHit.isOn(defaults: env.stage1))
+        _ = Z2SearchHitRow.self
+        _ = PortionSheet.self
+        let item = FoodProduct(id: "gp0124", name: "Banane", brand: "", kcal100: 90, protein100: 1, carbs100: 20, fat100: 0.3,
+                               servingGrams: 120)
+        XCTAssertTrue(Z2SearchHit.detail(item, showsKcal: true).contains("kcal"))
+        XCTAssertFalse(Z2SearchHit.detail(item, showsKcal: false).contains("kcal"))
+        let meal = Z2SearchHit.quickMeal(item, date: t0)
+        let draft = BookingDraft()
+        let booked = Booking.commit([meal], day: draft.day, slotID: draft.slotID, date: draft.date, context: env.context,
+                                    registerUndo: false)
+        XCTAssertEqual(booked.count, 1)
+    }
 }
