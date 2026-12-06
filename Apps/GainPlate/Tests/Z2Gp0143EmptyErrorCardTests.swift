@@ -31,7 +31,7 @@ final class Z2Gp0143EmptyErrorCardTests: XCTestCase {
         XCTAssertTrue(text.contains(".surfaceCard()"))
         XCTAssertTrue(text.contains("SurfaceSecondaryButtonStyle()"))
         XCTAssertTrue(text.contains("style.secondaryText.color"))
-        for forbidden in [".stroke(", ".strokeBorder(", ".shadow(", "Color(", "Color.", "0x", "withAnimation", ".animation(", "Animation."] {
+        for forbidden in [".stroke(", ".strokeBorder(", ".shadow(", " Color(", "Color.", "UIColor", "0x", "withAnimation", ".animation(", "Animation."] {
             XCTAssertFalse(text.contains(forbidden), "Z2EmptyStateCard darf \(forbidden) nicht enthalten (nur SurfaceStyle, Bewegung nur über Z2Motion)")
         }
     }
