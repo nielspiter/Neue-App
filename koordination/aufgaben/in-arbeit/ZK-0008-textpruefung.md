@@ -7,7 +7,7 @@
 | Eingaben | `Apps/Zutatenklar/Tests/ZutatenklarTests.swift`, `Resources/*/Localizable.strings` (nur lesen); SOLL Abschnitt 12 (PR 24); Plan `docs/branche/zugang2/Zutatenklar-bauplan.md` (PR ZK-0003). |
 | Klasse und Modell | R (Haiku) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2, seit 6.12.2026 02:05 UTC |
 | Ergebnis | |
 
 Vorgeschlagen von Zugang 2 am 6.12.2026. Passt für beide Leitbilder (auch Yuka/CodeCheck-Punkteskalen fallen unter F8).

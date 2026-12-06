@@ -7,7 +7,7 @@
 | Eingaben | `Apps/Habgut/Sources` auf `claude/project-thread-hebc7k`; Vorbild `Apps/GainPlate/Sources/NewSurface.swift`, `Apps/GainPlate/Sources/Design/SurfaceStyle.swift`; Nie-Liste im Inventar `docs/branche/zugang2/Habgut-leitbild-inventar.md` (Zweig `claude/zugang2-habgut-leitbild`), Abschnitt 3 |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2, seit 6.12.2026 02:05 UTC |
 | Ergebnis | |
 
 Quelle: Bauplan `docs/branche/zugang2/Habgut-bauplan.md` auf Zweig `claude/zugang2-hg-0002` (Abschnitt 1, Paket HG-1). Habgut-Bau startet etwa am 24.12.2026; vorher nicht nehmen. Kern (`Packages/PhotoCore`) unverändert. Kennung vergibt Zugang 1.
