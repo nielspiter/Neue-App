@@ -20,3 +20,4 @@
 - 2026-12-06T14:14Z · Koordinations-Runde: Wächter von Hand gestartet; 15 offen (13 frei), 8 in Arbeit; Restkontingent nicht ablesbar
 - 2026-12-06T15:14Z · Koordinations-Runde: Wächter von Hand gestartet; 15 offen (13 frei), 13 in Arbeit; Umzug nach Claude Code wartet auf den neuen Chat; Restkontingent nicht ablesbar
 - 2026-12-06T15:29Z · Koordinations-Runde (neuer Chat „Apps · Koordination · Teil 1“, erste Runde): Umzug nach Claude Code vollzogen, Sitzung und 3 geplante Aufgaben in STATUS.md; Wächter von Hand gestartet; Vorrat 10 sofort / 1 wartend; 4 grüne GainPlate-PRs (192, 193, 194, 195) für den GainPlate-Strang; DA-0021 und DA-0022 abgenommen; Restkontingent nicht ablesbar
+- 2026-12-06T15:49Z · Steuerung (Strang „Apps · Alle · Steuerung“): Vorrat 6 sofort, Nachschub bei GainPlate und Wiederwert angefragt; 8 grüne GP-PRs und 4 WW-PRs an die Stränge gemeldet; WW-0033 fertig
