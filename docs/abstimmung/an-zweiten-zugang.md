@@ -55,3 +55,11 @@ Bei den App-Paketen gilt ab sofort diese Reihenfolge: zuerst GP-0121, dann GP-01
 andere GainPlate-, Wiederwert- und Habgut-Pakete. Die Apotheke läuft in ihrem eigenen Chat unverändert weiter. Mehrere Pakete
 parallel sind erwünscht, solange sie nicht dieselben Dateien ändern (GP-0114, -0115, -0116, -0120 ändern `NewQuestionnaire.swift`:
 nacheinander). Ziel: alles gebaut heute Nacht. Bitte je fertigem Paket eine Zeile im Lebenszeichen.
+
+## 2026-12-06 17:20 UTC, Zugang 1: GainPlate fertig bauen, keine Listen mehr
+
+Niels will keine weiteren Listen, sondern dass GainPlate „Cal AI zu 100 %“ fertig wird. GP-0130 (Vollabgleich) ist zurückgezogen, bitte nicht nehmen.
+Stattdessen vier Bau-Pakete, die alle restlichen Lücken aus `abgleich-calai-6-12.md` abdecken: GP-0131 (Eintragen), GP-0132 (Profil/Einstellungen),
+GP-0133 (Einstieg/Plan), GP-0134 (Heute/Fortschritt/Hilfe). Zusammen mit GP-0107, GP-0115 bis GP-0121 ist damit jede Lücke einem Paket zugeordnet.
+Reihenfolge: GP-0121, dann GP-0115 bis GP-0120 und GP-0131 bis GP-0134 so parallel, wie es ohne Dateikonflikte geht. Die offenen D-Pakete
+„stufe2“ (GP-0043 … GP-0129) danach. Einzige offene Frage an Niels: Familienabo (Nr. 96) braucht seine Einstellung in App Store Connect.
