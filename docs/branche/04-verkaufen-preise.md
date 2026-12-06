@@ -413,3 +413,48 @@ Alles [geöffnet]:
 - **Stylebook, Cladwell**: nicht geöffnet.
 - **Bezahlschranke vor dem ersten Ergebnis**: nur aus Store-Beschreibungen belegt; ohne Ausprobieren nicht sicher.
 - **Trustpilot und YouTube-Tests**: nicht geprüft.
+
+---
+
+## Nachtrag 6.12.2026: Marktbericht Wiederwert (Paket DA-0008)
+
+Abrufdatum aller Angaben: **6.12.2026**. "Geöffnet" = Seite selbst abgerufen. "Nur Suchtreffer" = nur die Zusammenfassung eines Suchergebnisses gesehen, Seite selbst nicht abrufbar (die Hosts giga.de, mobiflip.de, techbook.de, ebay.de, pages.ebay.de, momox.de sind in dieser Umgebung gesperrt). Der App Store zeigt Bewertungen als Stand der Seite, Zeiträume nur relativ ("vor 5 Tagen").
+
+### Die großen Plattformen (Deutscher App Store)
+
+| Anbieter | Bewertung | Preis / Gebühr | Neu | Quelle |
+|---|---|---|---|---|
+| Kleinanzeigen | 4,7 Sterne, 4 Mio. Bewertungen; Version 2026.49.0 (vor 5 Tagen) [geöffnet] | App kostenlos, keine In-App-Käufe genannt. Gebühren für Verkäufer auf der Seite: nicht belegt | Beschreibung nennt KI-Assistent: komplette Anzeige samt Titel und Beschreibung aus einem Foto "in Sekunden". Versionshinweise seit 2026.35.0 (24.8.) nur "Abstürze behoben, schnelleres Laden", keine Funktionsnennung. Eine Nutzerbewertung nennt die KI "das einzig Neue seit Jahren" | https://apps.apple.com/de/app/kleinanzeigen-dein-marktplatz/id382596778 |
+| Vinted | 4,8 Sterne, 1,4 Mio. Bewertungen; Version 26.47.0 (vor 5 Tagen) [geöffnet] | Verkaufen kostenfrei, Käufer zahlt Versand; Käuferschutz gegen "geringe Gebühr". Die Höhe steht nicht auf der Seite; eine Nutzerbewertung behauptet 0,70 € plus 5 % (Behauptung, nicht belegt) | KI-Funktion für Inserate: auf der Store-Seite nicht erwähnt; in der Suche keine offizielle Foto-zu-Inserat-Funktion gefunden (nicht belegt) | https://apps.apple.com/de/app/vinted-secondhand-verkaufen/id632064380 |
+| eBay | 4,7 Sterne, 1,1 Mio. Bewertungen; Version 6.285.0 [geöffnet] | Privatverkäufe laut Store-Seite gebührenfrei; keine In-App-Käufe genannt | Beschreibung: KI erstellt aus hochgeladenen Fotos "sofort eine Artikelbeschreibung sowie wichtige Details"; "praktische KI-Tools" auch für Privatverkäufer. Sichtbare Nutzerbewertungen erwähnen KI nicht | https://apps.apple.com/de/app/ebay-kaufen-verkaufen/id282614216 |
+| momox | 4,8 Sterne, 146.950 Bewertungen; Version 5.6.5 vom 16.11. [geöffnet] | App kostenlos; Ankauf zu Festpreis "ohne Gebühren", kostenloser Versand; Mindestwert für Deutschland nicht auf der Seite (nur in niederländischen Hinweisen: kostenfrei ab 10 € Verkaufswert) | Mode: über 2.000 Marken. Preise algorithmisch (Nachfrage, Lager, Wettbewerb). Version 5.6.5: nur Fehlerbehebung. Kein Foto-zu-Inserat (Ankauf per Barcode/ISBN laut Suchtreffer, nur Suchtreffer) | https://apps.apple.com/de/app/momox-b%C3%BCcher-cd-dvd-ankauf/id414543719 |
+
+### Neue Funktionen der Plattformen (KI-Inserat aus Fotos)
+
+- **Kleinanzeigen**: KI-Anzeige aus Foto ist laut Store-Seite (geöffnet) Teil der App. Ein "Scanner" für Wert und Nachfrage aus einem Foto samt Preisvorschlag aus vergleichbaren Angeboten wird laut Suchtreffern (giga.de, mobiflip.de, nur Suchtreffer) berichtet; dort auch: Preisspanne, in der die KI mit Käufern verhandeln darf, und KI-Antwortvorschläge. Berichte widersprechen sich, wie weit die reine Foto-Erstellung ausgerollt ist (ein Artikel nennt sie als Ziel, eine als Händler-Beitrag gekennzeichnete Seite als Fakt). **Ausrollstand heute: nicht belegt.** Der Scanner steht in der Store-Seite nicht ausdrücklich; die Versionshinweise nennen ihn nicht.
+- **eBay**: "Magical Listing" (Angebot aus einem Foto, mit Kategorie, Beschreibung, Preis- und Versandvorschlag) laut Suchtreffern in Deutschland seit März 2025 für private Verkäufer (nur Suchtreffer, https://retail-news.de/ebay-magical-listing-automatische-anzeigenerstellung-mit-ki/ und https://www.mobiflip.de/ebay-macht-schluss-mit-muehsamer-angebotserstellung/). Kritik laut einem Bericht aus dem eBay-Forum: Texte teils falsch oder erfunden (einzelne Stimmen, nicht überprüft). Dass die App-Beschreibung (geöffnet) KI-Beschreibung aus Fotos nennt, ist belegt.
+- **Vinted**: keine eigene Foto-zu-Inserat-KI belegt. Suchtreffer nennen nur Drittanbieter (Chrome-Erweiterung "SellMate AI") und einen Bericht, Vinted wolle Nutzerinhalte für KI-Auswertung nutzen (mobiflip.de, nur Suchtreffer, Datum unklar; nicht verwertet).
+- **Recht**: Laut web.de (nur Suchtreffer) gilt seit 2.8.2026 die Kennzeichnungspflicht für KI-Inhalte der EU-KI-Verordnung für Unternehmen; Privatverkäufer werden nicht genannt. Nicht rechtlich geprüft.
+
+### KI-Preis- und Inserat-Apps (alle aus dem App Store, geöffnet; Angaben der Anbieter, ungeprüft)
+
+| App | Entwickler | Bewertung | Preise | Funktion / Hinweis | Quelle |
+|---|---|---|---|---|---|
+| Vendly: Sell Secondhand Fast | Jules Yanis Bourgeois | 5,0 Sterne, 24 Bewertungen (UK-Store), Version 2.0.1 | UK-Store: Lite 4,99 £, Pro 8,99 £, Pro Jahr 89,99 £, Unlimited 20,99 £, Unlimited Jahr 209,99 £, Starterpaket 3,99 £. US-Preis laut Suchtreffer: Pro 8,99 $/Monat; deutsche Euro-Preise: nicht belegt | Titel, Beschreibung, Preisschätzung, Studiofoto; drei Stilvarianten; Bestandsliste mit Marge; Echtheits-Einschätzung. Veröffentlicht nichts selbst (Kopieren und Einfügen). Sprache Deutsch ja. Vinted, Kleinanzeigen, eBay werden auf der Seite nicht namentlich genannt. Keine Texte von Nutzern sichtbar | https://apps.apple.com/gb/app/vendly-sell-secondhand-fast/id6789630023 |
+| PreLoved AI: Vinted Listings | Daniel Steel (Aurora Apps) | 4,2 Sterne, 5 Bewertungen (DE-Store), Version 1.9.39 | Erstes Inserat gratis; Basic 5,99 € (20 Inserate/Monat), Standard 14,99 €, Pro 19,99 €, Elite 34,99 € (1.000/Monat), dazu Jahrespläne | Vinted-Inserat aus Foto: Titel, Beschreibung, Hashtags, virtuelles Model-Foto; Deutsch. Eine Bewertung: Model verändert Kleidung zu stark | https://apps.apple.com/de/app/preloved-ai-vinted-listings/id6749449859 |
+| Listing AI: Instant Reseller | Douglas Allen (Intu AI) | 5,0 Sterne, 2 Bewertungen (US-Store) | Gratis, In-App-Käufe nicht gelistet | Gegenstand erkennen, Preis schätzen, Text für Facebook Marketplace und Craigslist; nicht für Deutschland ausgelegt | https://apps.apple.com/us/app/listing-ai-instant-reseller/id6751425790 |
+
+Weitere, nur als Suchtreffer gesehen, nicht geöffnet: Vintly, Vendlists, Tavendi, Sell AI, VintSnap, Listed AI, AI Listing Assistant. Sie zeigen: viele Kleinst-Apps, kaum Bewertungen.
+
+### Folgerungen für Wiederwert
+1. Die drei Plattformen (Kleinanzeigen, eBay laut Beschreibung; Vinted nicht belegt) bauen die Inserat-Erstellung aus Fotos kostenlos ein. Der Text allein ist kein Alleinstellungsmerkmal mehr.
+2. Lücke bleibt Vinted-Inserate und plattformübergreifend in Euro. Die Konkurrenz dort (PreLoved AI, Vendly) hat kaum Bewertungen und verlangt 6 bis 35 € je Monat (PreLoved) beziehungsweise rund 9 £/$ (Vendly).
+3. momox ist für Wiederwert Ankaufs-Alternative (Festpreis, Mode, Bücher), kein Inserat-Konkurrent. Der Festpreis liegt meist unter Privatverkaufspreisen; das ist eine Annahme, nicht belegt.
+
+### Nicht belegt / offen
+- Ausrollstand und Qualität von Kleinanzeigen-Scanner und Foto-Anzeige (nur Berichte, Widersprüche).
+- Eigene KI-Funktion von Vinted: keine gefunden.
+- Gebühren der Käuferschutz-Pauschale bei Vinted; Verkäufer-Gebühren bei Kleinanzeigen (Store-Seite nennt keine).
+- Deutsche Preise von Vendly; Kleinanzeigen- und eBay-Vollpreise für Gewerbliche.
+- Bewertungen in Reddit, Trustpilot: nicht geprüft (Seiten gesperrt oder nicht abgerufen).
+- Bewertungszahlen sind Stand der Store-Seite am 6.12.2026, ohne Aussage über den Verlauf.
