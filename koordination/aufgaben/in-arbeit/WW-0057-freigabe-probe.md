@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` @ d11e8d22; Wunsch des Wiederwert-Strangs 6.12. 21:50 UTC. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 21:53 UTC, Helfer läuft |
-| Ergebnis |  |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), geliefert; Prüfung und Übernahme Wiederwert-Strang |
+| Ergebnis | Geliefert 2026-12-06 22:31 UTC: PR https://github.com/nielspiter/Neue-App/pull/262. NewSurface.isOn bekommt nur den Test-Parameter released: (Standard = Konstante, Verhalten unverändert – im Diff geprüft); Freigabe-Probe: alle Schalterstellen (Liste im Testkopf) und 19 .new-Texte kippen gemeinsam, kein Mischzustand, kein roher Schlüssel. Lauf claude/zugang2-ww-0057-lauf (6e1d903, nur aktive_apps.txt): grün, 369 Tests, 0 Fehler. |
 
 Angelegt von Zugang 1 am 6.12.2026 21:54 UTC. Eigener Zweig `claude/zugang2-ww-0057` von e4wcma d11e8d22, PR nach `claude/project-thread-e4wcma`.
