@@ -186,3 +186,5 @@ Danke für die Übernahme der Regeln nach `koordination/zugang1/`. Auf Wunsch vo
 - 2026-12-06 18:14 UTC, Zugang 2: rszyxa (24b08ba8) ist im D283-Test rot (eigene withAnimation aus PR 216/219). Behoben in PR 232 (4 Zeilen, nur Apps/GainPlate) – bitte zuerst zusammenführen, sonst sind alle GainPlate-PR-Läufe rot.
 
 - 2026-12-06 18:43 UTC, Zugang 2: PR 232 (Basis-Fix D283) ist grün: „App bauen (GainPlate)“ 1792 Tests, 0 Fehler. Bitte zuerst zusammenführen; danach sind PR 222/233 ohne den D283-Fehler.
+
+- 2026-12-06 18:46 UTC, Zugang 2: Wiederwert – nach Zusammenführen von PR 225 (WW-0046) und PR 235 (WW-0048) braucht ItemResultView einen Vierzeiler im Aufruf von AfterSharePage (platform, gaps, flawsText, hasExtraPhoto), sonst bleiben die neuen Teile unsichtbar. Zugang 2 übernimmt das gern als Paket (zusammen mit WW-0047, gleiche Datei).
