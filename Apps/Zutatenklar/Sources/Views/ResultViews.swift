@@ -138,6 +138,7 @@ struct CheckResultContent: View {
     @State private var reporting = false
     @State private var showAll = false
     @State private var lexiconEntry: LexiconEntry?
+    @State private var showProfile = false
 
     @AppStorage(DietProfile.dietsKey) private var dietsRaw = ""
     @AppStorage(DietProfile.strictKey) private var strictRaw = ""
@@ -154,6 +155,9 @@ struct CheckResultContent: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
+                if SettingsImpact.shouldShowBehindSwitch(reading: reading, overrides: check.overrides, profile: profile) {
+                    settingsLine
+                }
                 ForEach(products, id: \.diet) { product in DietVerdictCard(product: product) }
                 if !reading.seals.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
@@ -210,6 +214,36 @@ struct CheckResultContent: View {
         .sheet(item: $lexiconEntry) { entry in
             NavigationStack { LexiconDetailView(entry: entry) }
         }
+        .sheet(isPresented: $showProfile) {
+            // Das Profil in einem eigenen Blatt: wirkt sofort auf dieses Ergebnis, ohne den Ablauf zu verlassen.
+            VStack(spacing: 0) {
+                HStack {
+                    Spacer()
+                    Button(T("common.close")) { showProfile = false }
+                        .frame(minWidth: 44, minHeight: 44)
+                        .padding(.horizontal, 12)
+                }
+                ProfileScreen()
+            }
+        }
+    }
+
+    /// ZK-0006 (nur hinter dem Schalter): ruhige Zeile mit Weg ins Profil.
+    private var settingsLine: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label(T("topic.applied.line"), systemImage: "slider.horizontal.3")
+                .font(theme.font(.footnote, weight: .semibold))
+                .foregroundStyle(.secondary)
+            Button { showProfile = true } label: {
+                Text(T("topic.applied.line.open"))
+                    .font(theme.font(.footnote, weight: .semibold))
+                    .frame(minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(theme.accent)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func lexiconAction(for item: IngredientResult) -> (() -> Void)? {
