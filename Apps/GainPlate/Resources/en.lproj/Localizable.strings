@@ -4527,6 +4527,12 @@
 "ns.help.topic.sub.q" = "subscription";
 "ns.help.topic.data" = "Data";
 "ns.help.topic.data.q" = "backup";
+"gp48.faq.header" = "Common questions";
+"gp48.faq.logging.q" = "How do I log a meal?";
+"gp48.faq.diary.q" = "How do I change or delete an entry?";
+"gp48.faq.reminders.q" = "How do reminders work?";
+"gp48.faq.shortcuts.q" = "What can I start from the app icon?";
+"gp48.faq.open" = "Open article";
 "ns.week.this" = "This";
 "ns.week.last" = "Last";
 "ns.week.ago2" = "2 ago";

@@ -34,6 +34,31 @@ struct HelpCenterView: View {
                     Text(T("ns.help.topics"))
                 }
             }
+            // GP-0048 (D218, Nr. 44): häufige Fragen aufklappbar; Antwort = vorhandener Artikel.
+            let faq = query.isEmpty ? HelpFAQ.items(plan: planStore.plan) : []
+            if !faq.isEmpty {
+                Section {
+                    ForEach(faq) { item in
+                        DisclosureGroup {
+                            Text(item.answer)
+                                .font(.body)
+                                .fixedSize(horizontal: false, vertical: true)
+                            NavigationLink {
+                                HelpArticleView(article: item.article)
+                            } label: {
+                                Text(T("gp48.faq.open"))
+                            }
+                            .frame(minHeight: 44)
+                        } label: {
+                            Text(item.question)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(minHeight: 44, alignment: .leading)
+                        }
+                    }
+                } header: {
+                    Text(T("gp48.faq.header"))
+                }
+            }
             if query.isEmpty {
                 Section {
                     AppMapView()
