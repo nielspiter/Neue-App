@@ -100,6 +100,14 @@ final class ZutatenklarTests: XCTestCase {
         XCTAssertEqual(lexicon.entry(forText: "Citronensäureester von Mono - und Diglyceriden von Speisefettsäuren")?.id, "e472c")
     }
 
+    func testENumberFamilyIsDeterministic() {
+        // E472f ist nicht einzeln geführt: immer derselbe Familien-Eintrag, nicht zufällig.
+        let lexicon = Lexicon.shared
+        let first = lexicon.entry(forENumber: "E472f")?.id
+        XCTAssertEqual(first, "e472a")
+        for _ in 0..<5 { XCTAssertEqual(lexicon.entry(forENumber: "E 472 f")?.id, first) }
+    }
+
     func testE492IsInTheTable() {
         let lexicon = Lexicon.shared
         XCTAssertEqual(lexicon.entry(forENumber: "E492")?.id, "e492")
