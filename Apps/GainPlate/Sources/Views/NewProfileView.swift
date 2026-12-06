@@ -198,6 +198,8 @@ struct NewProfileView: View {
     @State private var confirmDelete = false
     /// D232: Öffnet „Ringfarben erklärt“ aus der Hilfe-Gruppe (nur Stufe 2).
     @State private var showRings = false
+    /// GP-0099 (D269): Die Sprach-Zeile öffnet die App-Einstellungen von iOS.
+    @Environment(\.openURL) private var openURL
 
     private var style: SurfaceStyle { SurfaceStyle.current }
 
@@ -284,6 +286,7 @@ struct NewProfileView: View {
                 ForEach(entry.rows) { row in
                     rowCard(row)
                 }
+                if entry.group == .me && Z2LanguageRow.isShown() { languageCard }
                 if entry.group == .help && NewProfileRingsLink.isShown() { ringsCard }
             }
         }

@@ -4587,6 +4587,8 @@
 "ns.weight.history" = "Alle Wiegungen";
 "ns.language" = "Sprache";
 "ns.language.d" = "Öffnet die iPhone-Einstellungen. Dort stellst du die Sprache für GainPlate um.";
+"gp99.language.spoken" = "Sprache, %@";
+"gp99.language.hint" = "Öffnet die Einstellungen von iOS für GainPlate, dort stellst du die Sprache um.";
 "ns.appearance" = "Erscheinungsbild";
 "ns.appearance.d" = "Gilt nur für GainPlate. „System“ folgt deinem iPhone.";
 "ns.appearance.system" = "System";
