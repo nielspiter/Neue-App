@@ -7,8 +7,8 @@
 | Eingaben | `Apps/Habgut/Sources/Search.swift`, `Apps/Habgut/Sources/Views/RoomsView.swift`, `Apps/Habgut/Tests/HabgutTests.swift`, Sprachdateien (hebc7k) |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | HG-1; nicht gleichzeitig mit HG-2 (gleiche Datei `RoomsView.swift`) |
-| Bearbeiter und Prüfer | Zugang 2, seit 6.12.2026 02:30 UTC |
-| Ergebnis | |
+| Bearbeiter und Prüfer | geliefert, wartet auf Prüfung und Zusammenführen durch Zugang 1. Zugang 2, seit 6.12.2026 02:30 UTC |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/45 im Sammelzweig claude/zugang2-habgut-nah (61245581). Neuer Fall `ItemFilter.unsure` („Unsicher geschätzt“ / „Estimated with low certainty“), Menü über `ItemFilter.menuCases()` – ohne Schalter genau die alten 5 Fälle. Test `testSearchAndFilters` ergänzt (bestätigte Vase fällt heraus). **Nicht kompiliert** (Habgut in der CI pausiert). |
 
 Quelle: Bauplan `docs/branche/zugang2/Habgut-bauplan.md` auf Zweig `claude/zugang2-hg-0002` (Abschnitt 1, Paket HG-3; Tabelle Zeile H12). Habgut-Bau startet etwa am 24.12.2026; vorher nicht nehmen. Kern (`Packages/PhotoCore`) unverändert. Kennung vergibt Zugang 1.
 
