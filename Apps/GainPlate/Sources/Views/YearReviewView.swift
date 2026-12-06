@@ -174,11 +174,11 @@ struct YearReviewView: View {
                     Text(T("gx.review.chart.weight")).font(theme.font(.headline, weight: .semibold))
                     Chart {
                         ForEach(Array(points.enumerated()), id: \.offset) { _, p in
-                            LineMark(x: .value("Zeit", p.date, unit: unit), y: .value("kg", p.kg))
+                            LineMark(x: .value("Zeit", p.date, unit: unit), y: .value("kg", Units.displayMass(p.kg)))
                                 .foregroundStyle(GPData.weight)
                                 .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
                                 .interpolationMethod(.catmullRom)
-                            PointMark(x: .value("Zeit", p.date, unit: unit), y: .value("kg", p.kg))
+                            PointMark(x: .value("Zeit", p.date, unit: unit), y: .value("kg", Units.displayMass(p.kg)))
                                 .foregroundStyle(GPData.weight)
                                 .symbolSize(20)
                         }

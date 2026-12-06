@@ -54,7 +54,7 @@ struct NewNutritionGoalsSection: View {
             Spacer(minLength: 8)
             Text(text(field, values.value(field)))
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundColor(style.secondaryText.color)
                 .monospacedDigit()
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))

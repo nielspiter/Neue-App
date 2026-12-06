@@ -170,4 +170,31 @@ final class BodyHealthTests: XCTestCase {
         XCTAssertTrue(Protection.offersHealthImport(plan: plan("70", "no")))
         XCTAssertFalse(Protection.offersHealthImport(plan: plan("70", "yes")))
     }
+
+    /// D85: Beispielzeile wechselt mit der Einheit (lb größer als kg, kJ größer als kcal).
+    func testUnitsPreviewLine() {
+        let metric = Units.previewLine(mass: .kg, length: .cm, energy: .kcal)
+        let imperial = Units.previewLine(mass: .lb, length: .inch, energy: .kJ)
+        XCTAssertNotEqual(metric, imperial)
+        XCTAssertTrue(metric.contains(Units.symbol(Units.Mass.kg)))
+        XCTAssertTrue(imperial.contains(Units.symbol(Units.Mass.lb)))
+        XCTAssertTrue(imperial.contains(Units.symbol(Units.Energy.kJ)))
+    }
+
+    /// D91: Tempo im Plan in der gewählten Einheit.
+    func testPlanPaceUnits() {
+        XCTAssertTrue(PlanRevealUnits.paceText(0.25, .kg).hasSuffix(" kg"))
+        XCTAssertTrue(PlanRevealUnits.paceText(0.25, .lb).hasSuffix(" lb"))
+    }
+
+    /// D94: fertige lb-Texte bleiben, kg-Texte werden einmal umgerechnet (keine doppelte Umrechnung).
+    func testLocalizeNoDoubleConversion() {
+        let de = Locale(identifier: "de_DE")
+        let lbText = "Tempo: +0,66 lb/Woche"
+        XCTAssertEqual(Units.localize(lbText, mass: .lb, length: .cm, energy: .kcal, locale: de), lbText)
+        let converted = Units.localize("Tempo: +0,3 kg/Woche", mass: .lb, length: .cm, energy: .kcal, locale: de)
+        XCTAssertTrue(converted.contains("lb"))
+        XCTAssertFalse(converted.contains("kg"))
+        XCTAssertEqual(Units.localize(converted, mass: .lb, length: .cm, energy: .kcal, locale: de), converted)
+    }
 }

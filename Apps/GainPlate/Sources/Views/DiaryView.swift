@@ -281,7 +281,7 @@ struct DiaryView: View {
                         .font(.footnote.weight(.semibold))
                     Image(systemName: "chevron.right")
                         .font(.caption2.weight(.bold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                     Spacer(minLength: 0)
                 }
                 .foregroundStyle(status.isKnown ? Color.primary : Color.secondary)
@@ -496,7 +496,7 @@ struct DiaryView: View {
                 Text(line)
                     .font(GPText.caption.font)
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .textCase(nil)
             }
         }
@@ -509,7 +509,7 @@ struct DiaryView: View {
             if !slotMeals.isEmpty {
                 Text(slotMeals.kcalTotalText)
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
             }
             Spacer()
             Button {
@@ -613,7 +613,7 @@ struct DiaryView: View {
                 if meal.isDaySummary {
                     Image(systemName: "sum")
                         .font(.title3)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .frame(width: 44, height: 44)
                 } else if showThumbs {
                     MealThumb(data: meal.photo, size: 44)
@@ -622,7 +622,7 @@ struct DiaryView: View {
                     Text(meal.name).fixedSize(horizontal: false, vertical: true)
                     if !meal.isDaySummary {
                         let time = meal.date.formatted(date: .omitted, time: .shortened)
-                        Text(amount.isEmpty ? time : "\(time) · \(amount)").font(GPText.caption.font).foregroundStyle(.secondary)
+                        Text(amount.isEmpty ? time : "\(time) · \(amount)").font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                     }
                     if showOrigin { OriginLabel(meal: meal) }
                 }
@@ -902,7 +902,7 @@ struct DiaryView: View {
                 }
             }
             .font(GPText.caption.font)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.surfaceSecondary)
             .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -983,6 +983,25 @@ struct MealDetailView: View {
                         .listRowInsets(EdgeInsets())
                 }
             }
+            // Neue Oberfläche: oben eine Übersicht wie im Leitbild (D27): große Kalorienzahl, drei Nährwerte.
+            if NewSurface.isOn && showsNumbers {
+                Section {
+                    // D55 (Leitbild Nr. 63): Antippen der Zahl führt zu den Feldern unter „Werte“.
+                    Button {
+                        withAnimation { proxy.scrollTo("values", anchor: .top) }
+                    } label: {
+                        NewMealSummaryHeader(meal: meal)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(T("ns.detail.editValues"))
+                    .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                } footer: {
+                    // D86: bei Einträgen von einem anderen Tag gleich sehen, zu welchem Tag sie gehören.
+                    if !Calendar.current.isDateInToday(meal.date) {
+                        Text(T("ns.detail.dayLine", meal.date.formatted(date: .complete, time: .omitted)))
+                    }
+                }
+            }
             Section {
                 Label(meal.originText, systemImage: meal.originSymbol)
                 if showsNumbers {
@@ -999,6 +1018,7 @@ struct MealDetailView: View {
                     valueRows
                 }
             }
+            .id("values")
             // Eine Bezugsgröße (Gegenlesen Aufgaben-2, Bild 19e): der Anteil vom servierten Teller. Andere Mengen
             // (Gramm, relativ zum jetzigen Eintrag) stehen eingeklappt unter „Andere Menge“; gespeichert wird oben.
             if !meal.isDaySummary {
@@ -1007,8 +1027,11 @@ struct MealDetailView: View {
                     Picker(T("book4.share.title"), selection: Binding(
                         get: { ServedShare.nearest(meal.servedShare) },
                         set: { share in
+                            let before = MealSnapshot(meal)
                             ServedShare.apply(share, to: meal)
                             EntryService(context: context).save()
+                            // D199: Stufe 2 bietet nach dem Ändern „Menge geändert · Rückgängig“ an.
+                            UndoBar.mealAmountChanged(meal, before: before)
                         }
                     )) {
                         ForEach(ServedShare.choices, id: \.self) { value in
@@ -1046,7 +1069,7 @@ struct MealDetailView: View {
                             Text(item.name)
                             Spacer()
                             if showsNumbers {
-                                Text(itemText(item)).foregroundStyle(.secondary).font(GPText.body.font)
+                                Text(itemText(item)).foregroundStyle(Color.surfaceSecondary).font(GPText.body.font)
                             }
                         }
                     }
@@ -1085,6 +1108,7 @@ struct MealDetailView: View {
                 }
             }
         }
+        .surfaceFormBackground()
         }
         .navigationTitle(meal.name)
         .navigationBarTitleDisplayMode(.inline)
@@ -1130,7 +1154,7 @@ struct MealDetailView: View {
             if meal.proteinVeryRoughAlone {
                 Text(T("gp2.protein.rough"))
                     .font(GPText.caption.font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -1217,13 +1241,13 @@ struct MealDetailView: View {
             Text(title)
             Spacer()
             if approx && !NewSurface.isOn {
-                Text(T("gp2.ca")).foregroundStyle(.secondary)
+                Text(T("gp2.ca")).foregroundStyle(Color.surfaceSecondary)
             }
             TextField("0", value: value, format: .number.precision(.fractionLength(0)))
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
                 .frame(width: 90)
-            Text(unit).foregroundStyle(.secondary)
+            Text(unit).foregroundStyle(Color.surfaceSecondary)
         }
     }
 }
@@ -1237,7 +1261,7 @@ struct OriginLabel: View {
     var body: some View {
         Label(meal.originShort, systemImage: meal.originSymbol)
             .font(GPText.caption.font)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.surfaceSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 }
@@ -1275,7 +1299,7 @@ struct ProteinValue: View {
         if EntryNumbers.inRows(plan: planStore.plan, fewNumbers: fewNumbers) {
             Text("\(meal.proteinCompact) \(T("macro.proteinShort"))")
                 .font(GPText.caption.font)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .monospacedDigit()
                 .accessibilityLabel(meal.proteinIsEstimate ? T("one.a11y.protein", ApproxDisplay.protein(meal.protein).whole) : "\(meal.protein.whole) g \(T("macro.proteinShort"))")
         }

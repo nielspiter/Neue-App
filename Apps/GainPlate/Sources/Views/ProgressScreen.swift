@@ -221,7 +221,7 @@ struct WeightEntrySheet: View {
             } label: {
                 Text(T("prot4.weigh.toBasis")).frame(maxWidth: .infinity)
             }
-            .buttonStyle(.primary)
+            .surfacePrimaryButton()
             Button(T("prot4.weigh.done")) { dismiss() }
                 .font(GPText.section.font)
                 .frame(minHeight: 44)
@@ -263,7 +263,7 @@ struct WeightEntrySheet: View {
                     Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
                     withAnimation(.snappy) { savedDate = stored }
                 }
-                .buttonStyle(.primary)
+                .surfacePrimaryButton()
                 if let entry {
                     Button(T("common.delete"), role: .destructive) {
                         EntryService(context: context).removeAndSave(entry)

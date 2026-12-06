@@ -7,6 +7,8 @@ import PhotoCore
 /// lesen oder von Hand anlegen. Ohne Netz: klarer Hinweis und Handeingabe. Gebucht wird über `Booking.commit`
 /// (derselbe Weg wie im Blatt „Hinzufügen“), gerechnet über `NewBarcodeLogic`.
 struct NewBarcodeFlowView: View {
+    /// D156: Eingabefeld wächst mit der Schrift.
+    @ScaledMetric(relativeTo: .title2) private var gramsFieldWidth: CGFloat = 100
     /// Nach dem Eintragen: auch das Blatt „Eintragen“ darunter schließen.
     var onFinished: () -> Void = {}
 
@@ -42,6 +44,8 @@ struct NewBarcodeFlowView: View {
     }
 
     @State private var phase: Phase = .scanning
+    /// D64 (Leitbild Nr. 70): Einweisung einmal groß mit „Alles klar“, danach nur klein.
+    @AppStorage(NewSurfacePrefs.barcodeIntroKey) private var introSeen = false
     @State private var code = ""
     @State private var invalidCode = false
     @State private var scannerToken = UUID()
@@ -133,10 +137,25 @@ struct NewBarcodeFlowView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: style.spacing.m) {
                 camera
-                Text(T("np11.scan.hint"))
-                    .font(.subheadline)
-                    .foregroundColor(style.secondaryText.color)
-                    .fixedSize(horizontal: false, vertical: true)
+                if introSeen {
+                    Text(T("np11.scan.hint"))
+                        .font(.footnote)
+                        .foregroundColor(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    VStack(alignment: .leading, spacing: style.spacing.s) {
+                        Label(T("ns.barcode.intro.title"), systemImage: "barcode.viewfinder")
+                            .font(.headline)
+                            .foregroundColor(style.primaryText.color)
+                        Text(T("np11.scan.hint"))
+                            .font(.subheadline)
+                            .foregroundColor(style.secondaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button(T("ns.barcode.intro.ok")) { introSeen = true }
+                            .buttonStyle(SurfaceSecondaryButtonStyle())
+                    }
+                    .surfaceCard()
+                }
                 numberEntry
             }
             .padding(style.spacing.m)
@@ -398,7 +417,7 @@ struct NewBarcodeFlowView: View {
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.trailing)
                     .font(.title2.weight(.bold).monospacedDigit())
-                    .frame(width: 100)
+                    .frame(width: gramsFieldWidth)
                 Text(symbol)
                     .font(.headline)
                     .foregroundColor(style.secondaryText.color)

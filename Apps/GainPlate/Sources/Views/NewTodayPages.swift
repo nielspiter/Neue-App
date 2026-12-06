@@ -15,6 +15,8 @@ struct NewTodayPages<First: View>: View {
 
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var count: Int { showsWater ? 3 : 2 }
+    /// D113: Höhe wächst mit der Schriftgröße, damit Texte in den Karten nicht abgeschnitten werden (Fotolauf n18).
+    @ScaledMetric(relativeTo: .body) private var pageHeight: CGFloat = 400
 
     var body: some View {
         VStack(spacing: style.spacing.s) {
@@ -24,7 +26,7 @@ struct NewTodayPages<First: View>: View {
                 if showsWater { waterPage.frame(maxHeight: .infinity, alignment: .top).tag(2) }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .frame(height: 400)
+            .frame(height: pageHeight)
             HStack(spacing: 6) {
                 ForEach(0..<count, id: \.self) { index in
                     Circle()
@@ -35,6 +37,8 @@ struct NewTodayPages<First: View>: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("ns.pages.a11y", page + 1, count))
         }
+        // D113: über „Bedienungshilfen 1“ werden große Zahl und Ring nicht weiter vergrößert (wie die Wochenleiste).
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .onAppear { glasses = EverydayLog.standard.glasses(on: day) }
         .onChange(of: day) { _, new in glasses = EverydayLog.standard.glasses(on: new) }
     }
@@ -88,9 +92,10 @@ struct NewTodayPages<First: View>: View {
             if isToday {
                 HStack(spacing: style.spacing.s) {
                     // Schnellknöpfe wie im Leitbild (D24): Glas, Flasche, große Flasche, in Gläsern gezählt.
-                    ForEach(NewWaterAmounts.quick, id: \.self) { ml in
+                    ForEach(NewWaterAmounts.quickGlasses, id: \.self) { count in
+                        let ml: Int = NewWaterAmounts.milliliters(glasses: count, glassMl: glassMl)
                         Button {
-                            change(NewWaterAmounts.glasses(ml: ml, glassMl: glassMl))
+                            change(count)
                         } label: {
                             Text("+\(ml) ml").font(.subheadline.weight(.semibold)).lineLimit(1)
                                 .minimumScaleFactor(0.7).frame(maxWidth: .infinity)
@@ -120,11 +125,16 @@ struct NewTodayPages<First: View>: View {
     }
 }
 
-/// Schnellknöpfe für Wasser (D24). Gespeichert wird in Gläsern (`EverydayLog`), daher auf ganze Gläser gerundet.
+/// Schnellknöpfe für Wasser (D24, D189). Gespeichert wird in ganzen Gläsern (`EverydayLog`). Die Knöpfe stehen deshalb
+/// für 1, 2 und 3 Gläser, und der Text zeigt genau die Menge, die damit gebucht wird (Glasgröße mal Gläser).
 enum NewWaterAmounts {
-    static let quick: [Int] = [250, 500, 750]
+    static let quickGlasses: [Int] = [1, 2, 3]
 
-    static func glasses(ml: Int, glassMl: Int) -> Int {
-        max(Int((Double(ml) / Double(max(glassMl, 1))).rounded()), 1)
+    /// Menge in ml, die der Knopf für `glasses` Gläser druckt und bucht.
+    static func milliliters(glasses: Int, glassMl: Int) -> Int {
+        EverydayRules.milliliters(glasses: glasses, glassMl: glassMl)
     }
+
+    /// Die Wasser-Karte erscheint nur, wenn der Schutz Wasser zeigt UND der Nutzer „Wasser erfassen“ eingeschaltet hat.
+    static func showsCard(protectionShows: Bool, waterOn: Bool) -> Bool { protectionShows && waterOn }
 }

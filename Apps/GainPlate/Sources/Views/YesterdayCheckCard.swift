@@ -33,9 +33,9 @@ struct YesterdayCheckCard: View {
                             .fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 10) {
                             Button(T("yesterday.yes")) { answer(day, complete: true) }
-                                .buttonStyle(.secondary)
+                                .surfaceSecondaryButton()
                             Button(T("yesterday.no")) { answer(day, complete: false) }
-                                .buttonStyle(.secondary)
+                                .surfaceSecondaryButton()
                         }
                     }
                 }

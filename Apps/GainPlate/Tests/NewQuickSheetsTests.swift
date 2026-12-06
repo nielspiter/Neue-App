@@ -64,4 +64,12 @@ final class NewQuickSheetsTests: XCTestCase {
             }
         }
     }
+
+    /// D52: eigener Wert ersetzt den Richtwert, begrenzt auf 0 bis 1500 kcal.
+    func testManualKcalCapped() {
+        XCTAssertEqual(NewQuickSheetsLogic.savedKcal(estimate: 210, manual: nil), 210)
+        XCTAssertEqual(NewQuickSheetsLogic.savedKcal(estimate: 210, manual: 350), 350)
+        XCTAssertEqual(NewQuickSheetsLogic.savedKcal(estimate: 210, manual: 9000), 1500)
+        XCTAssertEqual(NewQuickSheetsLogic.savedKcal(estimate: 210, manual: -5), 0)
+    }
 }

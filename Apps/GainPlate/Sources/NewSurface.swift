@@ -24,7 +24,10 @@ enum NewSurface {
     }
 
     static func isOn(defaults: UserDefaults, fallback: Bool = NewSurface.testDefault) -> Bool {
-        released || (defaults.object(forKey: defaultsKey) as? Bool ?? fallback)
+        // Startargument `-newSurface YES` kommt als Text „YES“, nicht als Wahrheitswert: darum `bool(forKey:)`,
+        // das beides versteht. Nur wenn nichts gespeichert ist, gilt der Ab-Werk-Wert (Fehler bis 5.12. 18 Uhr UTC:
+        // Bilder und UI-Läufe zeigten trotz Startargument die alte Oberfläche).
+        released || (defaults.object(forKey: defaultsKey) == nil ? fallback : defaults.bool(forKey: defaultsKey))
     }
 
     /// Reiter der neuen Oberfläche: Heute, Fortschritt, Profil (Tagebuch geht in Heute auf).
@@ -37,5 +40,25 @@ enum NewSurface {
     /// Ein Sprung auf einen abgeschalteten Reiter landet auf „Heute“ (dort steht künftig die Eintragsliste).
     static func resolvedTab(_ requested: String, on: Bool) -> String {
         visibleTabs(on: on).contains(requested) ? requested : "today"
+    }
+}
+
+/// D66: Merker der neuen Oberfläche, die „Alles löschen“ mit zurücksetzt (der Schalter selbst bleibt).
+enum NewSurfacePrefs {
+    static let barcodeIntroKey = "ns.barcodeIntroSeen"
+    static let kcalShowsEatenKey = "ns.kcalShowsEaten"
+    /// D54: Kurzanleitung vor dem ersten Foto schon gesehen.
+    static let photoIntroKey = "ns.photoIntroSeen"
+    static let allKeys: [String] = [barcodeIntroKey, kcalShowsEatenKey, photoIntroKey]
+
+    /// D54: Kurzanleitung nur auf der neuen Oberfläche und nur, bis sie einmal mit „Verstanden“ geschlossen wurde.
+    /// D82: Einweisungen (Foto-Kurzanleitung, Strichcode) wieder zeigen; „Hinweise wieder zeigen“ in der Hilfe.
+    static func resetIntros(defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: photoIntroKey)
+        defaults.removeObject(forKey: barcodeIntroKey)
+    }
+
+    static func needsPhotoIntro(newSurface: Bool = NewSurface.isOn, defaults: UserDefaults = .standard) -> Bool {
+        newSurface && !defaults.bool(forKey: photoIntroKey)
     }
 }

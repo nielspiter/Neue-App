@@ -131,7 +131,7 @@ struct GoalEditorView: View {
                             Haptics.success()
                             withAnimation { saved = true }
                         }
-                        .buttonStyle(.primary)
+                        .surfacePrimaryButton()
                         .disabled(!changed(plan, preview))
                     }
                     }

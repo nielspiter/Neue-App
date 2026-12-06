@@ -1,6 +1,5 @@
 // UI-Rundgang durch den Hauptablauf der neuen Oberfläche (GainPlate, Paket P15, erster Teil).
-// Gerüst: Für diese Datei gibt es in `project.yml` noch kein UI-Test-Ziel. Welches Ziel nötig ist, steht in
-// `PRUEFLISTE.md`, Abschnitt „UI-Rundgang: Ziel fehlt noch“. Bis dahin wird die Datei nirgends gebaut.
+// Eigenes Ziel `GainPlateUITests` mit eigenem Schema (D6); läuft nicht im normalen Bau und nicht in der CI-Prüfung.
 // Nur vorhandene Beschriftungen werden benutzt (keine zusätzlichen Kennungen in der App). Start immer auf Deutsch,
 // damit die Texte aus `Resources/de.lproj/Localizable.strings` stimmen.
 import XCTest
@@ -15,8 +14,8 @@ final class NewSurfaceTourUITests: XCTestCase {
     private let scanLabel = "Essen fotografieren"   // scan.title (Mittelknopf, Vorlesetext)
     private let scanShort = "Foto"                  // scan.short (Wort unter dem Mittelknopf)
     private let sheetTitle = "Eintragen"            // np45.sheet.title
-    /// Die fünf Wege im Blatt „Eintragen“ (np45.choice.*)
-    private let entryChoices = ["Foto", "Strichcode", "Suchen", "Training", "Gewicht"]
+    /// Die sechs Wege im Blatt „Eintragen“ (np45.choice.*)
+    private let entryChoices = ["Foto", "Strichcode", "Suchen", "Gespeichert", "Training", "Gewicht"]
     private let rowDetails = "Meine Angaben"        // np13.row.angaben
 
     override func setUpWithError() throws {
@@ -61,7 +60,7 @@ final class NewSurfaceTourUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Tagebuch"].exists, "Reiter „Tagebuch“ darf in der neuen Oberfläche nicht stehen")
     }
 
-    /// Plus-Knopf in der Mitte öffnet das Blatt „Eintragen“ mit fünf Wegen.
+    /// Plus-Knopf in der Mitte öffnet das Blatt „Eintragen“ mit sechs Wegen (Name des Tests bleibt).
     func testEintragenBlattHatFuenfWege() throws {
         let app = launchNewSurface()
         XCTAssertTrue(element(app, tabToday).waitForExistence(timeout: 20))

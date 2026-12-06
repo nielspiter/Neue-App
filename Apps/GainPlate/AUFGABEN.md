@@ -87,9 +87,9 @@ P0-Stand: `Sources/NewSurface.swift`, ab Werk aus; Ansehen mit Startargument `-n
 - [x] D3 Datenblatt-Text (auf p4-restore) prüfen: lokale Sicherung fertiger Foto-Auswertungen (7 Tage, nicht in iCloud) erwähnen, falls das Datenblatt Speicherorte nennt
 - [x] D4 Tests ergänzen: NewTodaySummary mit Wechsel des Tages, NewSearchLogic Randfälle (leere Eingabe, Umlaute)
 - [x] D5 P8 Wortprüfung: Mahlzeit-Detail und Wasser-Karte auf „ca.“ ohne „ungefähr“ (PRUEFLISTE P3)
-- [ ] D6 P15 Teil 2: UI-Test-Ziel in project.yml vorbereiten (nur App-Datei, Kern unberührt)
+- [x] D6 P15 Teil 2: UI-Test-Ziel in project.yml vorbereiten (nur App-Datei, Kern unberührt)
 - [ ] D7 Cal-AI-Lücken hinter dem Schalter: Schritte-Karte auf Heute aus Apple Health (nur Anzeige), Verbrauch neben Tagesbilanz (PRUEFLISTE P17)
-- [ ] D8 Stufe-2-Vorschlagsliste mit Bildern der nahen Fassung ergänzen (nur Liste, kein Bau)
+- [~] D8 (5.12.: Liste um Abschnitt E ergänzt; Bilder folgen nach dem nächsten Fotolauf) Stufe-2-Vorschlagsliste mit Bildern der nahen Fassung ergänzen (nur Liste, kein Bau)
 - [x] D10 Foto-Ergebnis: nach dem Eintragen gleich „Merken“ (neue Oberfläche)
 - [x] D11 Englische ns.*-Texte gegenlesen (natürlich, kurz), Sonnet-Helfer
 - [x] D12 Prüfer-Paket: Bilder n11b, n16b plus Fortschritt nach Fotolauf ablegen und melden
@@ -98,18 +98,198 @@ P0-Stand: `Sources/NewSurface.swift`, ab Werk aus; Ansehen mit Startargument `-n
 - [x] D15 Test: geänderte Tagesziele (NutritionGoalEdit.apply) wirken sofort auf Heute (NewTodaySummary-Ziele) und Fortschritt (Wochenbalken-Ziel) (Test testSavedGoalsReachToday; Fortschritt nutzt denselben Plan-Weg)
 - [x] D16 Tagesziel-Blatt: Eingabe außerhalb der Grenzen zeigt vor dem Speichern, auf welchen Wert gekappt wird (kein stilles Ändern) (Hinweis „Wird als … gesichert.“ unter der Eingabe)
 - [x] D17 Heute: Wisch-Aktionen (Merken, Noch einmal eintragen, Löschen) zusätzlich per langem Drücken (Kontextmenü), für Leute, die das Wischen nicht kennen
-- [ ] D18 Fortschritt: Wochenbalken für VoiceOver als eine Zeile je Tag („Montag, 2.100 von 2.800 kcal“)
+- [x] D18 (5.12.: Diagramm liest je Tag eine Zeile, leere Tage „nichts eingetragen“) Fortschritt: Wochenbalken für VoiceOver als eine Zeile je Tag („Montag, 2.100 von 2.800 kcal“)
 - [x] D19 Suche umfangreich (Inhaber 5.12.): neue Open-Food-Facts-Suche (search.openfoodfacts.org, Land zuerst, alte Suche als Rückfall), USDA-Grundlebensmittel in TestFlight an, 10 statt 5 Grundtreffer
 - [ ] D20 BLS 4.0 (7.140 deutsche Lebensmittel und Gerichte) einspielen, sobald Niels Ja sagt (Fragebogen-Karte: Download über Chrome + Anfrage MRI); GermanFoodSearch ist fertig
-- [ ] D21 Suche: „Mehr laden“ (zweite Seite der Open-Food-Facts-Treffer) und Reiter wie im Vorbild (Alle / Meine Mahlzeiten / Meine Lebensmittel / Gespeichert) prüfen
+- [x] D21 (5.12.: „N weitere Treffer zeigen“ statt fester 20, Reiter da) Suche: „Mehr laden“ (zweite Seite der Open-Food-Facts-Treffer) und Reiter wie im Vorbild (Alle / Meine Mahlzeiten / Meine Lebensmittel / Gespeichert) prüfen
 Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/abgleich-calai-5-12.md), Reihenfolge = Bauplan, eigenes Ersetztes kommt hinter einen Schalter (FASSUNGEN.md):
 - [x] D22 Heute als Wisch-Karten (3 Seiten mit Punkten): Kalorien + Makros / Ballaststoffe, Zucker, Natrium / Schritte, Verbrannt, Wasser (Schritte folgen mit Training D26)
 - [x] D23 Umschalter „übrig / gegessen“ beim Antippen der Kalorienzahl
 - [x] D24 Wasser-Blatt (Schnellknöpfe Glas, Flasche, große Flasche, Zahlfeld) auf der neuen Oberfläche (als Schnellknöpfe auf der Wasser-Karte)
 - [x] D25 Suche mit Reitern Alle / Meine Mahlzeiten / Meine Lebensmittel / Gespeichert; „Lebensmittel anlegen“ und „Mahlzeit erstellen“ (mit Strichcode-Bestandteil) direkt erreichbar
 - [x] D26 Training erfassen (Art, Intensität, Dauer, Ergebnis) mit Eintrag in der Heute-Liste (Eintragen gab es schon; Tagesziel bleibt unverändert bis Niels zu D7 entscheidet)
-- [ ] D27 Foto-Ergebnis, Mahlzeit-Detail und Mengen-Blatt im Aufbau der neuen Oberfläche
-- [ ] D28 Fortschritt: Tageskalorien als Makro-Stapel mit Durchschnitt und Wochen-Umschalter, Wöchentliche Energie, BMI (im Schutzfall aus)
-- [ ] D29 Serie und Abzeichen-Blatt, Fortschrittsfotos auf der neuen Oberfläche (Schutzregeln bleiben)
-- [ ] D30 Tagesscore-Blatt mit Erklärseite (eigene Texte)
-- [ ] D31 Profil-Unterseiten (Einstellungen, Gewichtsverlauf, Ringfarben erklärt) und fehlende Fragebogen-Seiten
+- [~] D27 Foto-Ergebnis, Mahlzeit-Detail und Mengen-Blatt im Aufbau der neuen Oberfläche (Mahlzeit-Ansicht: Kopf mit großer Zahl und Nährwerten; Foto-Ergebnis und Mengen-Blatt offen)
+- [x] D28 Fortschritt: Tageskalorien als Makro-Stapel mit Durchschnitt und Wochen-Umschalter, Wöchentliche Energie, BMI (im Schutzfall aus) (Wöchentliche Energie und Verbrauchsänderung folgen mit D7)
+- [~] D29 Serie und Abzeichen-Blatt, Fortschrittsfotos auf der neuen Oberfläche (Schutzregeln bleiben) (Fortschrittsfotos drin; Serie bleibt aus, „Serien offen“ ist eine Entscheidung von Niels, Frage im Fragebogen)
+- [x] D30 Tagesscore-Blatt mit Erklärseite (eigene Texte) (als Tagesübersicht ohne Punktzahl und ohne Rot, Schutz vor Druck; Punktzahl wäre Stufe-2-Frage)
+- [x] D31 (5.12.: Einstellungen, Sprache, Gewichtsverlauf, Farben-Seite, Fragebogen-Seiten Ernährungsform und Wünsche fertig; Vorname geht im Kern nicht) Profil-Unterseiten (Einstellungen, Gewichtsverlauf, Ringfarben erklärt) und fehlende Fragebogen-Seiten (Zeile Einstellungen im Profil; Gewichtsverlauf, Ringfarben und Fragebogen-Seiten offen)
+- [x] D32 (5.12.: Knopf „Alle Wiegungen“ auf Fortschritt öffnet die vorhandene Liste mit Berichtigen, Löschen, Nachtragen) Gewichtsverlauf als eigene Profil-Unterseite (Liste aller Wiegungen mit Datum, Wischen zum Löschen, Trend daneben)
+- [x] D33 (5.12.: Seite fertig, erreichbar aus der Tagesübersicht beim Antippen des Rings) Seite „Ringfarben erklärt“ (eigene Texte, was jede Farbe auf Heute bedeutet), erreichbar aus dem Profil und per Info-Knopf auf Heute
+- [x] D34 (5.12.: Mengen-Blatt zeigt oben große Zahl und drei Nährwerte, rechnet beim Tippen mit; Knöpfe und Haushaltsmaße bleiben) Mengen-Blatt im Aufbau der neuen Oberfläche (große Zahl, Schnellwahl ½ / 1 / 1½ / 2, Gramm-Feld)
+- [x] D35 (5.12.: leere Zustände da, Test testMoreOnlineCount) Leere Zustände und VoiceOver der neuen Suche-Reiter (Meine Mahlzeiten, Meine Lebensmittel, Gespeichert) prüfen, Tests für NewSearchLogic ergänzen
+- [-] D36 (5.12. zurückgestellt: neue Profil-Seite hängt an Suchindex und Wegekarte, zu viel Umbau für eine Info-Seite; erreichbar über die Tagesübersicht) „Was die Farben bedeuten“ zusätzlich im Profil (Zeile Hilfe oder Einstellungen) erreichbar machen
+- [x] D37 (5.12. geprüft: Strichcode-Ergebnis und Foto-Ergebnis haben schon große Zahl und Nährwerte; Feinschliff gehört zu Stufe 2) Strichcode-Ergebnis und Foto-Ergebnis: gleicher Kopf (große Zahl, drei Nährwerte) wie Mahlzeit und Mengen-Blatt (Rest von D27)
+- [x] D38 (5.12. 18:00 UTC Lauf 47549611634 fertig, aber Bilder zeigen die alte Oberfläche: Startargument wurde seit 259454da nicht erkannt, behoben in D95) (5.12. 17:45 UTC Lauf 47549611634 gestartet, Kopf aedd23a1) Fotolauf (privat) der neuen Oberfläche nach dem nächsten grünen Kopf; Bilder Heute-Karten, Tagesübersicht, Farben-Seite, Suche-Reiter, Mengen-Blatt in pruefer-bilder ablegen und zu D8 verlinken
+- [x] D39 (5.12. geprüft: Gespeichert folgt der eigenen Reihenfolge, sonst neueste zuerst; bleibt so) Gespeichert-Reiter der Suche: Lebensmittel und Gerichte gemischt nach zuletzt benutzt sortieren (wie Leitbild), Test dazu
+- [x] D40 (5.12. geprüft: Uhrzeit steht schon unter jedem Eintrag) Heute-Liste: Uhrzeit je Eintrag klein rechts (wie Leitbild), nur wo Zahlen gezeigt werden
+- [x] D41 (5.12.: Seiten „Wie isst du?“ und „Was möchtest du noch erreichen?“ vor der Gesundheitsfrage; Anzeige unter Meine Angaben offen) Fragebogen: Seiten „Was möchtest du erreichen?“ (Mehrfachwahl) und „Ernährungsform“ (Auswahl) wie Leitbild Nr. 19/20; Antworten nur auf dem iPhone, sichtbar unter Meine Angaben, ändern den Plan nicht (Vorname geht nicht: Kern hat keine Texteingabe-Frage)
+- [x] D42 (5.12.: Knopf „Werte jetzt anpassen“ öffnet die Tagesziel-Seite, nicht im Schutzfall) Fertiger Plan: Werte antippen zum Ändern (Leitbild Nr. 30), falls PlanRevealView in der App liegt; sonst Knopf „Ziele anpassen“ zur Tagesziel-Seite
+- [x] D43 (5.12.: Zeile „Sprache“ unter Profil → Einstellungen) Profil: Zeile „Sprache“ öffnet die iPhone-Einstellungen der App (Sprache je App, Leitbild Nr. 95), ohne eigene Sprachwahl
+- [x] D44 (5.12.: Karte unter Meine Angaben, speichert sofort) Meine Angaben: Ernährungsform und Wünsche aus D41 anzeigen und ändern können
+- [x] D45 (5.12.: Grundlebensmittel passend zur Ernährungsform zuerst, nichts ausgeblendet) Vegetarisch/vegan aus D41 nutzen: in der Suche passende Grundlebensmittel zuerst (nur Reihenfolge, nichts ausblenden), Test
+- [x] D46 (5.12.: Feld labels_tags, vegan/vegetarisch Gekennzeichnetes zuerst) Online-Treffer (Open Food Facts) ebenfalls nach Ernährungsform ordnen, über die Kennzeichen vegan/vegetarisch der Produkte (labels_tags), nur Reihenfolge
+- [ ] D47 Fragebogen-Seite „Verbrannte Kalorien zum Tagesziel?“ (Leitbild Nr. 23) vorbereiten, aber aus, bis Niels Frage 7 beantwortet
+- [x] D48 (5.12.: Vorschau-Kachel über der Erinnerungsfrage nach dem ersten Foto, neue Oberfläche) Mitteilungen: eigene kurze Vorschau-Karte („So sieht eine Erinnerung aus“) vor der iPhone-Abfrage (Leitbild Nr. 25), nur wo die App heute schon fragt
+- [x] D49 (5.12.: Selbstprüfung gemacht, Typangabe bei FoodGroup ergänzt; bleibt Regel vor jedem Push) Selbstprüfung ohne Mac: alle heute neuen Swift-Stellen gegen typische Kompilierfehler lesen (Optional-Bindungen, fehlende Importe, ViewBuilder-let), vor jedem Push
+- [x] D50 (5.12.: Karte unter dem Gewicht, nur Zeiträume mit zwei Wiegungen, Test) Fortschritt: Gewichtsveränderungen als Liste 3 / 7 / 14 / 30 / 90 Tage / gesamt am Trend (Leitbild Nr. 77), nicht im Schutzfall, Test
+- [x] D51 (5.12.: Zeile unter „Gewicht eintragen“, Wiegetag aus den Erinnerungen, Test) Fortschritt: Zeile „Nächstes Wiegen in N Tagen“ nach dem Wiege-Rhythmus der Erinnerungen (Leitbild Nr. 75), nicht im Schutzfall
+- [x] D52 (5.12.: Feld „Eigener Wert“, höchstens 1.500 kcal, Ziel unverändert, Test) Training: Weg „kcal selbst eintragen“ neben dem Richtwert (Leitbild Nr. 51/53), mit Obergrenze wie Stufe-2-Punkt 10, Ziel bleibt unverändert
+- [x] D53 (5.12.: Knöpfe ½ / 1 / 1½ / 2 bei jeder Einheit, Gramm bleibt) Mengen-Blatt: Anzahl Portionen mit ½-Schritten, wenn eine Portion bekannt ist (Leitbild Nr. 62), Gramm bleibt daneben
+- [x] D54 Kurzanleitung beim ersten Foto (3 kurze Seiten, eigene Texte und SF-Symbole, „Verstanden“), danach nie wieder (Leitbild Nr. 68)
+- [x] D55 (5.12.: Antippen des Kopfs springt zu „Werte“; „Zurücksetzen“ geht nicht, der Ursprungswert wird nicht gespeichert) Mahlzeit-Detail: kcal-Zahl im Kopf antippen öffnet das Werte-Feld, mit „Zurücksetzen“ auf den Ursprungswert (Leitbild Nr. 63)
+- [x] D56 (5.12.: Plakette „+38“ / „−38“ neben der großen Zahl, Test) Mengen-Blatt: kleine Plakette mit der Änderung gegenüber der Ausgangsmenge („−38 kcal“) an der großen Zahl (Leitbild Nr. 62)
+- [x] D57 (5.12. geprüft: leerer Zustand mit Satz und Knopf „Eintragen“ ist schon da) Heute: leere Karte am ersten Tag mit einem Satz und einem Knopf („Erste Mahlzeit eintragen“), Stufe-2-Punkt 12, nur neue Oberfläche
+- [x] D58 (5.12.: Heute zeigt bei leerem Namen die Mahlzeit nach Tageszeit, Test) Mahlzeit bekommt immer einen Namen nach Tageszeit, wenn keiner da ist (Stufe-2-Punkt 11), Test
+- [x] D60 (5.12.: Prozentzahl im Ring, Häkchen bei 30/60/90 %, nur neue Oberfläche) „Plan wird erstellt“: Prozentzahl, die mit den drei Häkchen mitläuft (Leitbild Nr. 28), ohne künstliche Wartezeit zu verlängern
+- [x] D61 (5.12.: Themen Eintragen, Ziele, Abo, Daten füllen die Suche, Test) Hilfe-Zentrum: Themen-Knöpfe oben (Erfassen, Ziele, Abo, Daten) statt nur Artikelliste (Leitbild Nr. 44), nur neue Oberfläche
+- [x] D62 (5.12.: Lesezeichen-Symbol über dem Satz) Suche, Reiter Gespeichert: leerer Zustand mit Symbol und Satz, wie man etwas speichert (Lesezeichen), Leitbild Nr. 56
+- [x] D63 (5.12.: Umschalter Diese / Letzte / Vor 2 / Vor 3, Test) Fortschritt: Wochen-Umschalter für Tageskalorien prüfen (Diese / Letzte / vor 2 / vor 3 Wochen, Leitbild Nr. 80); fehlt er, bauen mit Test
+- [x] D64 (5.12.: Karte „So scannst du“ mit „Alles klar“, danach Hinweis klein) Barcode: einmalige Einweisung mit „Alles klar“ statt dauerhaftem Hinweistext (Leitbild Nr. 70), Hinweis danach klein
+- [x] D66 (5.12.: NewSurfacePrefs.allKeys in „Alles löschen“; Ernährungsform liegt in den Fragebogen-Antworten und geht mit ihnen) „Alles löschen“ und „Fragen neu beantworten“: neue Merker der neuen Oberfläche (ns.barcodeIntroSeen, ns.kcalShowsEaten, Ernährungsform) mit zurücksetzen, Test über die Schlüsselliste
+- [x] D67 Fortschritt: VoiceOver-Zeilen für Gewichtsveränderungen und Wochen-Umschalter prüfen (eine Zeile je Eintrag), Test der Texte
+- [x] D65 Apple Health: kurze Anleitung „So gibst du Zugriff frei“ mit Knopf zu den iPhone-Einstellungen, falls abgelehnt (Leitbild Nr. 98)
+- [x] D59 Wiederwert: Stand lesen (Zweig, APP.md, SOLL.md) und Dauer-Vorrat für den Strang ab 9.12. als Liste in /mnt/project-files/wiederwert/vorrat-entwurf.md vorbereiten (kein Repo, kein Bau; dieser Strang ändert nur GainPlate)
+- [x] D68 Fortschritt: Karte „Änderungen im Energieverbrauch“ (3 bis 90 Tage, aus dem lernenden Verbrauch, nur Anzeige), im Schutzfall aus (Leitbild Nr. 82)
+- [x] D69 Foto-Ergebnis (MealResultView) auf der neuen Oberfläche über SurfaceStyle: Karten, Abstände, Knöpfe (nur Aussehen, Abläufe gleich)
+- [x] D70 Mahlzeit-Detail (MealDetailView) auf der neuen Oberfläche über SurfaceStyle (nur Aussehen)
+- [x] D71 Plan nach dem Fragebogen (PlanRevealView): Karten auf der neuen Oberfläche über SurfaceOrCard (nur Aussehen)
+- [x] D72 Fortschritt: Energie-Karte (D68) im Fotolauf prüfen und Wochen-Umschalter-Abstand angleichen | Z2
+  - Stand 5.12. (Z2, Zweig claude/zugang2-gainplate-D72): Umschalter der Tageskalorien steht jetzt wie der Zeitraum-Umschalter der Gewichtskarte direkt über dem Diagramm (Erklärsatz unter den Titel). Am Code: mit den Beispieldaten (`-seedDemo`) erscheint die Energie-Karte nie (Essen nur an 6 Tagen, die Rechnung braucht mindestens 11), daher fehlte sie in n14/n28. Neu: Bild `privat-n32-fortschritt-energie` mit `-shotEnergy YES` (Beispieltage nur im Speicher, nie gespeichert) und `-scrollTo energy`; Test `testEnergySampleIntake`. Offen: Fotolauf mit n32 ansehen (Zugang 1, Leser-Schlüssel), dann abhaken.
+- [x] D73 (5.12.: Health und Hilfe angeglichen; Meine Angaben hatte es schon; Mengen-Blatt bleibt Blatt) Formular-Seiten der alten Oberfläche (Health-Einstellungen, Hilfe, Mengen-Blatt, Meine Angaben) mit surfaceFormBackground angleichen (nur Aussehen)
+- [x] D74 Training-Ergebnis (Leitbild Nr. 53): nach „Speichern“ kurze Bestätigung mit Ring-Symbol und kcal-Richtwert, kcal dort änderbar (eigene Gestaltung, Schutzregeln)
+- [x] D75 (5.12.: Ballaststoffe, Zucker, Salz waren schon da; neu: großer Kopf mit Plakette im Mengen-Blatt der Datenbank, alte Kacheln aus) Lebensmittel-Detail (Leitbild Nr. 61): im Mengen-Blatt auf der neuen Oberfläche Ballaststoffe, Zucker, Salz zeigen, wenn bekannt (nur Anzeige)
+- [x] D76 Gewicht-Blatt: nach dem Speichern kurze Bestätigung im gleichen Stil wie D74 (ohne Zahl im Schutzfall)
+- [x] D77 Gewichtsverlauf, Erinnerungen, Export-Seite: surfaceFormBackground auf der neuen Oberfläche (nur Aussehen)
+- [x] D78 Plus-Blatt (Leitbild Nr. 49): Zeile „Gespeichert“ öffnet die Suche direkt im Reiter Gespeichert
+- [x] D79 (5.12.: kein Wischen in der Kartenliste, stattdessen Entfernen mit „Rückgängig“ 5 s) Suche-Reiter „Gespeichert“: Wischen zum Entfernen eines Lesezeichens mit „Rückgängig“ (eigene Gestaltung)
+- [x] D80 (5.12.: vorhandene Artikel Energie und Eigene Lebensmittel um neue Orte ergänzt statt neuer Artikel) Hilfe-Zentrum: kurze Artikel zu Energieverbrauch-Karte (D68) und Gespeichert (D78/D79), eigene Texte DE/EN
+- [x] D81 (5.12. ersetzt: Ansichts-Typen ohne UI-Lauf nicht sinnvoll prüfbar; geprüft wird über den Fotolauf D98, Schalter-Lesen hat seit D95 einen Test)
+- [x] D82 (5.12.: über den vorhandenen Knopf „Hinweise wieder zeigen“) Hilfe: Knopf „Foto-Kurzanleitung noch einmal zeigen“ (setzt den Merker aus D54 zurück), nur neue Oberfläche
+- [x] D83 (5.12.: Satz und Knopf gab es; jetzt als Karte mit Symbol) Heute: leerer Tag auf der neuen Oberfläche mit kurzem Hinweis und Pfeil zum Plus-Knopf (eigene Gestaltung, Leitbild leerer Zustand)
+- [x] D84 Fortschritt: leere Karten (keine Wiegung, keine Woche) als Karte mit Symbol und einem Satz, wie D83
+- [x] D85 Einstellungen › Einheiten: Vorschau-Zeile unter der Wahl (Beispielgewicht in kg bzw. lb), mit Test der Umrechnung
+- [x] D86 (5.12. umgedeutet: Springen nicht nötig, Detail öffnet man aus der Tagesliste; stattdessen Zeile „Eingetragen für …“ bei Einträgen von anderen Tagen) Mahlzeit-Detail: Tag des Eintrags zeigen
+- [x] D87 Suche: Treffer „Zuletzt“ zeigen bei Einträgen von gestern oder älter den Tag klein mit (eine Zeile)
+- [x] D88 Gewichtsverlauf: Einheit aus den Einstellungen (vorher fest „kg“), auf der neuen Oberfläche Wochentag und Veränderung zur Wiegung davor
+- [x] D89 Erinnerungen-Seite: Vorschau der Mitteilung wie im Foto-Ergebnis (D48) über den Schaltern, nur neue Oberfläche
+- [x] D90 Fest geschriebenes „kg“ an drei Stellen (Plan-Ziel, Trend-Kopf in Einsichten und Detail) auf die gewählte Einheit umgestellt; Gramm bei Lebensmitteln bleiben
+- [x] D91 Plan-Weg und Jahresrückblick: Gewichtsachse und Tempo-Satz in der gewählten Einheit
+- [x] D92 Plan-Seite (PlanScreen Zeile 179) und Wochen-Hinweis „weekly.loss.d“: Tempo in der gewählten Einheit wie D91
+- [x] D93 Geprüft: T() rechnet „N kg“ im fertigen Text schon selbst um (Units.localize, L10n.swift); keine Änderung nötig. D90–D92 bleiben richtig, weil sie nur Stellen ohne T() oder mit fertiger Einheit betreffen
+- [x] D94 Test: Units.localize lässt Texte mit „lb“ unverändert und rechnet „0,3 kg/Woche“ um (Schutz gegen doppelte Umrechnung)
+- [x] D95 (5.12.: Auswertung ergab Fehler: `-newSurface YES` kam als Text an, `as? Bool` schlug fehl; behoben mit bool(forKey:) und Test) Fotolauf D38 auswerten: Bilder entschlüsseln, je Seite eine Zeile Befund in pruefer-bilder, Abweichungen als neue D-Aufgaben
+- [x] D96 Erinnerungen: Vorschau-Text passt sich an, wenn nur die Wiege-Erinnerung an ist (eigener Text, Schutzfall ohne Wiegen)
+- [x] D97 Erinnerungen: Zeile „Nächste Erinnerung: …“ (Tag und Uhrzeit aus ReminderTimes), nur Anzeige
+- [x] D98 Privaten Fotolauf nach grünem Kopf mit dem Fix aus D95 wiederholen und neue Oberfläche Seite für Seite auswerten
+- [x] D99 Profil: Fassung und Bau-Nummer klein unten (für Rückmeldungen aus TestFlight)
+- [x] D100 Mengen-Blatt eigener Lebensmittel: Portions-Knöpfe aus D53 (½, 1, 1½, 2) auch dort, wenn eine Portion bekannt ist
+- [x] D101 Fortschritt: Gewichtskarte zeigt Ziel und „noch X“ in einer Zeile, Schutzfall unverändert (prüfen gegen Leitbild Nr. 75)
+- [x] D102 Mengen-Blatt eigener Gerichte: ½ Portion als Knopf (neue Oberfläche), wie D100
+- [x] D103 Fortschritt: Gewichtsdiagramm mit Zeitraum-Umschalter auf VoiceOver prüfen (Wert je Zeitraum vorlesen)
+- [x] D104 Heute: Wochenleiste, jeder Tag mindestens 44 Punkte breit und hoch antippbar (contentShape/frame prüfen), VoiceOver-Name je Tag
+- [x] D105 Fortschritt: Wochenbalken (Kalorien je Tag) mit Vorlesetext je Balken (Tag + Wert in Worten) (war schon durch D18 erledigt)
+- [x] D106 Suche: Leerer Suchtreffer zeigt Knopf „Eigenes Lebensmittel anlegen“ mit übernommenem Suchwort
+- [ ] D107 Profil: Zeile „Daten exportieren“ zeigt vorab, was in der Datei steht (Mahlzeiten, Gewicht, Einstellungen) | Paket GP-0007 (Z2), vor Zusammenführen Schlussprüfung Klasse X
+- [x] D108 Heute: nach Löschen einer Mahlzeit 5 Sekunden „Rückgängig“ (wie D79 in der Suche)
+- [x] D109 Eigene Lebensmittel: Liste mit Suchfeld ab 10 Einträgen (Suchfeld gibt es schon in „Eigene Lebensmittel und Gerichte“)
+- [x] D110 Heute: Training löschen ebenfalls mit 5 Sekunden „Rückgängig“
+- [x] D111 Gewicht-Verlauf: Eintrag löschen mit 5 Sekunden „Rückgängig“
+- [x] D112 Eigene Gerichte: Gericht löschen mit 5 Sekunden „Rückgängig“
+- [x] D113 Heute bei größter Schrift: Wischkarten abgeschnitten („ca. 1.60…“, Fotolauf D98 n18) → Höhe wächst mit Schrift, Obergrenze Bedienungshilfen 1
+- [x] D114 Fotolauf nach D113 wiederholen: n18 ohne abgeschnittene Texte prüfen
+- [x] D115 Eintragen-Blatt: Reihenfolge der Kacheln wie Leitbild prüfen (Foto, Strichcode, Suchen, Gespeichert, Training, Gewicht) und VoiceOver-Reihenfolge (Fotolauf n12: Reihenfolge stimmt)
+- [x] D116 Profil: Zeile „Hilfe“ steht im Fotolauf mal oben, mal nicht (n16 vs n17) – Reihenfolge vereinheitlichen (bewusst: im Schutz-Zustand steht Hilfe oben, Essstörungs-Hilfe)
+- [x] D117 Foto-Ergebnis: Knopf „Ins Tagebuch eintragen“ war orange (Kern-Stil), auf neuer Oberfläche jetzt schwarz wie alle Hauptknöpfe (Fotolauf n08)
+- [x] D118 Weitere Kern-Knöpfe (.buttonStyle(.primary)) in GainPlate-Ansichten auf der neuen Oberfläche suchen und auf surfacePrimaryButton umstellen (Bezahlseite bewusst ausgenommen bis 12.12.)
+- [x] D119 Foto-Ergebnis: grauer Hilfetext unter „ca. 750 kcal“ sehr klein und blass; Lesbarkeit (Kontrast mind. 4,5:1) prüfen
+- [ ] D120 Nach 12.12.: Bezahlseite (PremiumViews) Knöpfe auf surfacePrimaryButton umstellen | Z2
+- [x] D121 Fotolauf D114 auswerten: schwarze Hauptknöpfe überall, Foto-Ergebnis, größte Schrift (Fotolauf 42ef4b22 ausgewertet)
+- [x] D122 Übrige `.foregroundStyle(.secondary)` in neuen-Oberflächen-Ansichten (Suche, Portionen, Detail) auf style.secondaryText prüfen (Kontrast) (neue Ansichten nutzen schon style; Erinnerungs-Vorschau angepasst)
+- [x] D123 Mahlzeit-Detail (DiaryView/MealDetailView) auf neuer Oberfläche: Grautexte auf style.secondaryText (Kontrast)
+- [x] D124 Portionsblatt (FoodLookupSection) auf neuer Oberfläche: Grautexte auf style.secondaryText
+- [x] D125 Eigene Lebensmittel/Gerichte-Ansichten (OwnFoodViews, OwnDishViews): Grautexte auf Color.surfaceSecondary
+- [x] D126 Gewicht-Verlauf und Hilfe: Grautexte auf Color.surfaceSecondary
+- [x] D127 Erinnerungen-, Einstellungen- und Apple-Health-Seiten: Grautexte auf Color.surfaceSecondary
+- [x] D128 Fotolauf: Bild „Alle Wiegungen“ (Gewicht-Verlauf) in die private Fotoliste aufnehmen, falls es fehlt (nur GainPlate-Dateien)
+- [x] D129 Fotoliste: „Eigene Lebensmittel“ auf der neuen Oberfläche (Suche, Reiter Lebensmittel) als privates Bild
+- [x] D130 Fotoliste: Erinnerungen-Seite auf der neuen Oberfläche als privates Bild (Vorschau-Karte D89 prüfen)
+- [x] D131 Fotolauf D114 (mit n20–n22) auswerten: Wiegungen-Liste, Reiter Lebensmittel, Erinnerungen-Vorschau (Fotolauf 42ef4b22 ausgewertet)
+- [x] D132 Fotoliste: Apple-Health-Seite neue Oberfläche (-adPage health) als privates Bild
+- [x] D133 Fotoliste: Einstellungen-Seite (Einheiten-Vorschau D85) auf neuer Oberfläche als privates Bild
+- [x] D134 Fotoliste: Hilfe-Center neue Oberfläche (-showHelpCenter) als privates Bild
+- [x] D135 Fotoliste: Mahlzeit-Detail neue Oberfläche (-shotDetail) als privates Bild, Tageszeile D86 prüfen
+- [x] D136 Fotoliste: Portionsblatt neue Oberfläche (-shotPortion) als privates Bild, Delta-Kopf D75 prüfen
+- [x] D137 Fotoliste: Gewicht-eintragen-Blatt (neue Oberfläche) als privates Bild
+- [x] D138 Fotoliste: Training-eintragen-Blatt (neue Oberfläche) als privates Bild
+- [x] D139 Fotoliste: Fortschritt in dunkler Darstellung als privates Bild
+- [x] D140 Fotoliste: Profil in dunkler Darstellung als privates Bild
+- [x] D141 Fotolauf D114 (n20–n30) Seite für Seite auswerten und Funde als neue D-Aufgaben eintragen (Fotolauf 42ef4b22 ausgewertet)
+- [x] D142 Hilfe-Artikel zur neuen Oberfläche: „Rückgängig nach Löschen“ (5 Sekunden) kurz erklären (DE+EN)
+- [x] D143 Hilfe: Artikel „Wochenleiste“ (Ring = Ziel erreicht, Punkt = Einträge) für die neue Oberfläche
+- [x] D144 Hilfe: Artikel-Suche findet „Rückgängig“, „Wochenleiste“, „Lesezeichen“ (Suchwörter prüfen, nur GainPlate-Hilfe) (Suche liest den Artikeltext, der die Wörter auf der neuen Oberfläche enthält)
+- [x] D145 Portionsblatt: Schnellwahl-Knöpfe (½, 1, 2 Portionen) mindestens 44 pt hoch und mit Vorlesetext
+- [x] D146 Mengen-Blatt eigener Lebensmittel (AmountSheet): Schnellwahl-Knöpfe 44 pt und „ausgewählt“ für VoiceOver
+- [x] D147 Fotolauf: Bild n31 Portionsblatt prüfen (gewählter Knopf dunkel, Kopf mit Delta) (Fotolauf 42ef4b22 ausgewertet)
+- [x] D148 Foto-Ergebnis: Knöpfe „Alles / Etwa die Hälfte / Menge ändern“ auf neuer Oberfläche: gewählt dunkel (wie D145), 44 pt (schon erfüllt: 44 pt, gewählt dunkel über gpChoice, Fotolauf n08)
+- [x] D149 Fotolauf n29: Training-Blatt prüfen (Ring nach Speichern D74, Knopf schwarz) (Fotolauf 42ef4b22 ausgewertet)
+- [ ] D150 UI-Rundgang (Schema GainPlateUITests) einmal über screenshots.yml-ähnlichen Weg oder Mac laufen lassen; bis dahin nur vorbereitet | Z2 | Paket GP-0014 (nur vorbereiten)
+  - Stand 5.12. (Z2, Zweig claude/zugang2-gainplate-D150): Beschriftungen im Test am Code geprüft, alle vorhanden. Ohne CI-Änderung kein Lauf möglich (kein Ablauf startet das Schema). Vorschlag an Z1 (neuer Ablauf `ui-rundgang.yml`, nur von Hand) in `docs/D150-ui-rundgang.md`. Offen: Lauf.
+- [x] D151 Tests: NewSearchTab-Werte (all, dishes, foods, saved) und WeightLogLogic.delta mit ausgeblendeten Einträgen (Rückgängig D111) | Z1 begonnen, erledigt 5.12. (NewSurfaceLogicTests)
+- [x] D152 Tests: ReminderTimes.nextMeal um Mitternacht und nach dem Abendessen (nächster Tag) | Z1 begonnen, erledigt 5.12. (NewSurfaceLogicTests)
+- [x] D153 FASSUNGEN.md: Änderungen D103–D146 der nahen Fassung kurz nachtragen (was, Schalter, alte Fassung bleibt) | Z1 begonnen, erledigt 5.12.
+- [x] D154 Englische ns.*-Texte von heute (D104–D146) gegenlesen: natürlich, kurz, gleiche Bedeutung | Z1 begonnen, erledigt 5.12. (gegengelesen; Knopfnamen in Hilfe-Texten wie auf den Knöpfen)
+- [x] D155 Stufe-2-Vorschlagsliste (nur Liste, kein Bau): Rückgängig-Leiste, Kontrast-Grau, Schnellwahl-Knöpfe als Vorschläge mit Begründung | Z2
+- [x] D156 Neue Oberfläche bei größter Schrift: feste Breiten/Höhen in New*-Ansichten suchen und mit ScaledMetric oder Obergrenze lösen (wie D113) | Z1 begonnen, erledigt 5.12. (Eingabefelder Strichcode-Menge und Training-kcal mit ScaledMetric; übrige feste Größen sind Symbole/Ringe)
+- [x] D157 Heute: Makro-Kacheln mit einem Vorlesetext je Kachel („Eiweiß, 98 von 119 Gramm“) prüfen und ergänzen | Z1 begonnen, erledigt 5.12.
+- [x] D114 Fotolauf nach D113 (42ef4b22, n01–n31): größte Schrift Kalorienkarte jetzt ganz lesbar; Funde D158–D161
+- [x] D121 schwarze Hauptknöpfe (n08 Ergebnis, n27, n29) bestätigt
+- [x] D161 Portionsblatt-Bild (n31) öffnete nicht: zweites Blatt zu früh; jetzt 1 s nach dem Suchblatt
+- [x] D158 Heute bei größter Schrift: Makro-Kacheln abgeschnitten („98 von…“, n18): bei Bedienungshilfen-Größen untereinander statt nebeneinander | Z1 begonnen, erledigt 5.12. (ab Bedienungshilfen-Größe untereinander)
+- [x] D159 Neue Oberfläche: orange Kern-Akzent in Blättern (Schließen/Abbrechen, +/−, Lesezeichen, Hilfe-Themen; n20, n25, n26, n27) auf Oberflächen-Farbe (schwarz) umstellen, nur hinter dem Schalter | Z1 begonnen, erledigt 5.12. (Farbe für die ganze neue Oberfläche, Fotolauf prüft)
+- [x] D160 Hilfe „So hängt GainPlate zusammen“ (n25) nennt Tagebuch und Plan, die es auf der neuen Oberfläche nicht gibt: eigene Fassung für Heute / Fortschritt / Profil (DE+EN) | Z1 begonnen, erledigt 5.12. (neue Oberfläche: 4 Bereiche, eigene Texte, Reihen Tagebuch/Plan ausgeblendet)
+- [x] D162 Fotolauf nach D157–D160 (3a0070c8) auswerten: n18 Kacheln untereinander, n20/n25–n27 ohne Orange, n25 Hilfe-Karte mit vier Bereichen | Z2 | Z1 erledigt 5.12.: n18 Kacheln untereinander, n25 vier Bereiche, n26 ohne Orange; Fund D166
+- [x] D163 Hilfe-Suche: „Profil“ und „Ziel ändern“ finden auf der neuen Oberfläche den Karten-Artikel (Suchwörter in ns.help3.map.body prüfen) | Z1 begonnen, erledigt 5.12. (Kartentext „Ziel ändern“, Test)
+- [x] D164 Tabbar-Farbe nach D159: gewählter Reiter schwarz, Foto-Knopf behält seine Farbe? Im Fotolauf prüfen, bei Bedarf Foto-Knopf ausdrücklich färben | Z2 | Z1 erledigt 5.12.: Fotolauf 02b99b39 zeigt gewählten Reiter schwarz, Foto-Knopf bleibt farbig, Lesezeichen schwarz
+- [x] D165 Weitere Hilfe-Artikel auf „Tagebuch“/„Plan“-Wörter durchsuchen und für die neue Oberfläche eigene Fassung anlegen (wie D160) | Z1 begonnen, erledigt 5.12. („wo“-Zeilen range, logging, diary, weekly, expenditure)
+- [x] D166 Hilfe-Karte neue Oberfläche: Profil-Symbol Person statt Zielscheibe, Fortschritt-Zeile ohne „Einblicke“ (Fund D162) | Z1 5.12.
+- [x] D167 Hilfe-Artikeltexte (help3.*.body: diary, weekly, data, subscription, tips.footer) nennen Tagebuch/Plan: eigene ns.-Fassung für die neue Oberfläche (wie D165) | Z1 begonnen, erledigt 5.12. (diary Titel+Text, logging Text; weekly passt schon)
+- [x] D168 Hilfe-Karte: Einstellungs-Zeile unter Profil ist sehr lang (n25); auf der neuen Oberfläche kürzen oder weglassen (Profil hat eigene Zeilen) | Z1 begonnen, erledigt 5.12. (Zeilen auf neuer Oberfläche ausgeblendet)
+- [x] D169 Tests: AppMapView-Reiterliste der neuen Oberfläche (vier Bereiche) und neue Hilfe-„wo“-Zeilen ohne „Tagebuch“/„Plan“ (DE+EN) | Z1 begonnen, erledigt 5.12. (HelpMapNewSurfaceTests)
+- [x] D170 Fotolauf nach D166–D168 (Hilfe-Karte n25, Artikel „Einträge ändern“) auswerten; Hilfe-Artikel-Bild der neuen Oberfläche in die private Liste, falls es fehlt | Z1 erledigt 5.12.: Fotolauf f342d95c-Vorstand, n25 zeigt vier Bereiche mit Person-Symbol, kurze Zeilen; Foto-Symbol bleibt farbig wie der Foto-Knopf
+- [x] D171 Hilfe-Artikel „Abkürzungen“ (shortcuts) und „Daten“ (data) auf der neuen Oberfläche gegen die echten Wege prüfen (Profil › Export und Sicherung) | Z1 begonnen, erledigt 5.12. (wo-Zeilen data, shortcuts, subscription)
+- [x] D172 Hilfe „Schutz“ (protection.where „Plan: Hinweis ganz oben“) auf der neuen Oberfläche: echte Stelle des Hinweises suchen und eigene wo-Zeile anlegen | Z1 begonnen, erledigt 5.12.
+- [ ] D173 Nach 12.12.: Hilfe „Abo“ (subscription.body) nennt „Plan › App und Daten › Premium und Gutschein“; eigene Fassung für die neue Oberfläche (Bezahl-Nähe, darum erst nach 12.12.) | Z2
+- [x] D174 Neue Oberfläche bei größter Schrift: Fortschritt-Diagramme (Höhe 140/160) und Foto-Schnellblätter (150×150) im Fotolauf mit größter Schrift prüfen | Z2 | Paket GP-0004 (Z2), übernommen 6.12. 00:25 UTC
+- [x] D175 Deutsche ns.-Texte von heute (D157–D172) gegenlesen: einfach, kurz, gleiche Knopfnamen wie in der App | Z1 begonnen, erledigt 5.12. (gegengelesen, keine Änderung nötig)
+- [x] D176 Hilfe-Themen-Knöpfe (Eintragen, Ziele, Abo, Daten) auf der neuen Oberfläche: findet jeder Knopf zuerst einen passenden Artikel der neuen Fassung? Reihenfolge prüfen, Test ergänzen | Z1 begonnen, erledigt 5.12. (Test auf neuer Oberfläche; Reihenfolge im nächsten Fotolauf ansehen)
+- [ ] D177 Fotolauf: Hilfe mit Suchwort „Foto“ auf der neuen Oberfläche als privates Bild (Reihenfolge der Treffer prüfen, D176) | Z2
+- [x] D178 Hilfe-Text „Schutz“ (protection.body) nennt „Vorplanen und Notizen“, die es auf der neuen Oberfläche nicht gibt: eigene Fassung | Z1 begonnen, erledigt 5.12.
+- [x] D179 Hilfe P8-Artikel (HelpArticlesP8.swift) auf „Tagebuch“/„Plan“-Wege durchsehen und für die neue Oberfläche eigene wo-Zeilen anlegen (wie D165) | Z2 | belegt Z2 06.12. 01:34 UTC | geliefert PR 38 (CI grün): 17 P8-Artikel mit eigener wo-Zeile für die neue Oberfläche, Verpasste Tage eigener Text. Offen: training/programStyles/weekBudget/weekPlan haben dort keine Seite – ausblenden? (Entscheidung Z1) (Z2 übernommen 6.12.)
+- [x] D180 Hilfe „Abkürzungen“ (shortcuts.body) und „Grundlagen ansehen“ auf der neuen Oberfläche gegen die echten Schnellaktionen prüfen (Namen der drei Wege) | Z2 | belegt Z2 06.12. 01:34 UTC | geliefert PR 38 (CI grün): shortcuts.body stimmt (nur Test ergänzt); Grundlagen-Lernseite verweist auf neuer Oberfläche auf „Profil › Hilfe“ (Z2 übernommen 6.12.)
+- [ ] D181 Fotolauf nach Übernahme GP-0003/GP-0004/D72 (Kopf nach 00dde5b3): Kontrast-Grau, größte Schrift Fortschritt und Schnellblätter, Wochen-Umschalter auswerten | Z2
+- [ ] D182 Grundlebensmittel-Liste (GP-0008, grundlebensmittel.json) in der Suche der neuen Oberfläche nutzen, falls noch nicht eingebunden; Test mit 10 Alltagsbegriffen | Z2
+- [x] D183 Suche-Prüfsatz (docs/suche-pruefsatz.json, 250 Begriffe) als Test gegen die Suche laufen lassen; Trefferquote in AUFGABEN.md festhalten | Z2 | belegt Z2 06.12. 01:34 UTC | geliefert PR 39 (CI grün): Platz 1 115/250 = 46,0 %, Top 3 50,4 %; gemessen an BasicFoods.search (BLS-Daten fehlen, D20). Größte Lücken: ae/oe/ue nicht als Umlaut, Tippfehler, Wortanfang vor Grundlebensmittel, Mehrzahl (Z2 übernommen 6.12.)
+- [x] D184 Hilfe-Artikel der neuen Oberfläche (ns.help3.*) auf Länge prüfen: höchstens 4 kurze Sätze, sonst kürzen (DE+EN) | Z2 | Paket GP-0011 (Z2) | übernommen 6.12.
+- [x] D185 Tests: Profil-Zeilen der neuen Oberfläche (NewProfileRows.order) und Schutz-Fall „Hilfe oben“ mit Hilfe-Text D172 abgleichen | Z2 | Paket GP-0012 (Z2) | übernommen 6.12.
+- [x] D186 FASSUNGEN.md: Übernahmen von Zugang 2 (GP-0003/0004/0008, D72, D179/D180, D183) kurz nachtragen | Z2 | Paket GP-0013 (Z2) | übernommen 6.12. (PR 60)
+- [x] D187 PRUEFLISTE.md an die neue Oberfläche angleichen (Entscheid Z1 6.12.: der Code gilt): P3 Wasser-Karte auf Heute, P5 sechs Kacheln mit „Gespeichert“, P6 Suchen-Blatt mit Reitern, P7 „Gericht anlegen“ in der neuen Suche (Gegenlese-Bericht docs/abstimmung/gegenlesen-z1-2026-12-06.md auf cznay1) | Z2 | Paket GP-0009 (Z2) | übernommen 6.12. (PR 63)
+- [x] D188 Schnellwahl-Knöpfe in FoodLookupSection und OwnFoodViews auf der neuen Oberfläche mindestens 44 pt hoch (jetzt 36, Gegenlese-Bericht); Test oder Fotolauf n31 | Z2 | Paket GP-0010 (Z2) | übernommen 6.12.
+- [x] D189 Wasser-Karte auf Heute (NewTodayView, showsWater) zusätzlich an EverydaySettings.waterOn binden; Knöpfe buchen in Glasgröße und zeigen dieselbe Menge (Befund PR 63, P3); Test dazu | Z2 | Paket GP-0015 (Z2) | übernommen 6.12.
+
+## Stufe 2 „eigenes Aussehen“ (Niels 6.12. 04:21 UTC freigegeben)
+Bedingungen des Inhabers: mindestens die gleichen Funktionen (nichts fällt weg) und das Aussehen muss besser sein, auf keinen Fall schlechter.
+Regeln: Stufe 1 bleibt als Fassung 3 erhalten (FASSUNGEN.md). Aussehen nur über `SurfaceStyle.stage2` und Schalter `surfaceStage2` (Startargument `-surfaceStage2 YES`, ab Werk AUS). Wo Stufe 2 im Vergleich nicht klar gewinnt, bleibt der Stufe-1-Wert. Grundlage: docs/stufe2-vorschlaege.md (Nr. 1–24), docs/D155-stufe2-liste.md. Kein Kern, keine Bezahlseite vor 12.12., kein Estimate.swift.
+- [x] D190 Schalter Stufe 2 (`SurfaceStyle.current(defaults:)`, Test-Schalter auf Profil, Test) | Z1 6.12.
+- [x] D191 Werte in `stage2`: Nr. 1 Nährwert-Farben, Nr. 2 Grundfläche „Papier“ und Hauptknopf Tiefgrün, dunkles Design Anthrazit, Nr. 3 Formen (abgerundet-eckig, Rand statt Schatten), D155 Nr. 2 Kontrast-Grau; SurfaceContrastTests müssen für stage2 bestehen | Z2 | Paket GP-0016 (Z2) | übernommen 6.12.
+- [ ] D192 Vorher-Nachher-Bilder: Fotolauf je Hauptbildschirm (Heute, Eintragen-Blatt, Foto-Ergebnis, Suche, Strichcode, Fortschritt, Profil) einmal Stufe 1 und einmal mit `-surfaceStage2 YES`, hell und dunkel, als Paare nebeneinander (privat, nicht offen ins Repo) | Z2 | Paket GP-0017 (Z2)
+- [ ] D193 Unabhängiges Urteil je Bildschirm-Paar (Prüfer bzw. Astra, im Kostenrahmen): Lesbarkeit, Bedienbarkeit, Ruhe, Eigenständigkeit; Ergebnis „Stufe 2 besser / gleich / schlechter“ mit Grund. Bei „schlechter“ Wert zurück auf Stufe 1 | Z2 | Paket GP-0018 (Z2)
+- [x] D194 Funktions-Gleichstand: Liste aller Funktionen der nahen Fassung gegen Stufe 2 (PRUEFLISTE, Tests); nichts darf fehlen | Z2 | Paket GP-0019 (Z2) | übernommen 6.12.
+- [x] D195 Nr. 7 Wochenleiste (Montag zuerst, deutsche Kürzel, Punkt für Tage mit Einträgen) und Nr. 23 Zahlen in gerundeter Schrift, nur bei Stufe 2 | Z2 | Paket GP-0020 (Z2) | übernommen 6.12.
+- [x] D196 Nr. 17 „Tage mit Einträgen: 5 von 7“ statt Serie, ohne Kauf; schließt zugleich Inventar Nr. 45 | Z2 | Paket GP-0021 (Z2) | übernommen 6.12.
+- [ ] D197 Nr. 9 Spanne und Herkunft im Foto-Ergebnis (nur Anzeige aus vorhandenen Werten, Estimate.swift nicht anfassen) | Z2 | Paket GP-0022 (Z2)
+- [ ] D198 Nr. 12 Herkunfts-Etikett je Suchtreffer (Grundlebensmittel, Packung, eigene Werte, geschätzt) | Z2 | Paket GP-0023 (Z2)
+- [x] D199 D155 Nr. 1 eine Rückgängig-Leiste für alles, 8 Sekunden, auch beim Ändern; Hilfe-Text D142 mitziehen | Z2 | Paket GP-0024 (Z2) | übernommen 6.12.
+- [ ] D200 Nr. 11 und 13: Wortwahl im Eintragen-Blatt als Tätigkeit, überall „Merken/Gemerkt“ | Z2 | Paket GP-0025 (Z2)
+- [ ] D201 Nr. 21 Profil in Gruppen (Ich, Ziele, Daten, Hilfe) mit einheitlicher Symbolfamilie; Nr. 20 Datenkarte nur mit ehrlichem Satz (Fotos gehen zur Auswertung, Einträge bleiben auf dem iPhone) | Z2 | Paket GP-0026 (Z2)
+- [ ] D202 Stufe 2 in TestFlight ab Werk an, sobald D193 keinen Bildschirm „schlechter“ meldet und D194 vollständig ist | Z1
+- Später (nach D193): Nr. 4, 5, 6, 8, 10, 14, 15, 16, 18, 19, 24 einzeln prüfen und als Pakete geben.

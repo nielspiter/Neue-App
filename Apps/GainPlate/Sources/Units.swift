@@ -56,6 +56,11 @@ enum Units {
 
     // MARK: Fertige Texte
 
+    /// D85: Beispielzeile unter der Einheiten-Wahl („Beispiel: 72,5 kg · 175,0 cm · 2.450 kcal“).
+    static func previewLine(mass: Mass, length: Length, energy: Energy) -> String {
+        T("ns.units.preview", massText(72.5, mass) + " · " + lengthText(175, length) + " · " + energyText(2450, energy))
+    }
+
     /// „72,5 kg“ oder „159,8 lb“.
     static func massText(_ kg: Double, signed: Bool = false, _ unit: Mass = Units.mass) -> String {
         "\(number(displayMass(kg, unit), decimals: 1, signed: signed)) \(symbol(unit))"

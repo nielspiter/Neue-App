@@ -68,6 +68,18 @@ struct P1AmountTools: View {
                         .frame(width: 70)
                     Text(T(unit.titleKey)).foregroundStyle(.secondary)
                 }
+                // D53 (Leitbild Nr. 62): schnelle Anzahl in halben Schritten.
+                HStack(spacing: 8) {
+                    ForEach([0.5, 1, 1.5, 2], id: \.self) { value in
+                        Button(value.formatted(.number.precision(.fractionLength(0...1)))) {
+                            quantity = value
+                            Haptics.tick()
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(abs((quantity ?? 0) - value) < 0.001 ? theme.accent : .secondary)
+                        .font(.subheadline)
+                    }
+                }
                 if unit == .piece {
                     HStack {
                         Text(T("p1.unit.pieceWeight"))

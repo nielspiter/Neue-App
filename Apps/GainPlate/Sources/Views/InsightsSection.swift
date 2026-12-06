@@ -265,7 +265,7 @@ struct InsightsSection: View {
         let trend = data.trend.filter { $0.date >= start }
         let dots = data.weights.filter { $0.date >= start }
         return InsightTile(title: InsightMetric.weightTrend.title, period: T("insight.period.month"),
-                           value: data.trend.last.map { $0.kg.oneDecimal } ?? InsightFormat.dash(), unit: "kg") {
+                           value: data.trend.last.map { Units.massNumber($0.kg) } ?? InsightFormat.dash(), unit: Units.symbol(Units.mass)) {
             if dots.isEmpty {
                 Text(T("insight.notEnough")).font(GPText.caption.font).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

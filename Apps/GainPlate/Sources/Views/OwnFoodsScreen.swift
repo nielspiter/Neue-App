@@ -25,6 +25,9 @@ struct OwnFoodsScreen: View {
     @State private var creatingDish = false
     /// Gericht aus Foto oder Text (80): erst prüfen, dann speichern.
     @State private var importingDish = false
+    /// D112: auf der neuen Oberfläche bleibt ein gelöschtes Lebensmittel oder Gericht 5 Sekunden zurückholbar.
+    @State private var pendingFood: OwnFood?
+    @State private var pendingDish: OwnDish?
 
     init(filter: OwnLibrary.Filter = .foods) {
         _filter = State(initialValue: filter)
@@ -48,7 +51,7 @@ struct OwnFoodsScreen: View {
             }
             Section {
                 HStack {
-                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    Image(systemName: "magnifyingglass").foregroundStyle(Color.surfaceSecondary)
                         .accessibilityHidden(true)
                     TextField(T("lib7.search.placeholder"), text: $query).autocorrectionDisabled()
                 }
@@ -59,6 +62,17 @@ struct OwnFoodsScreen: View {
             } footer: {
                 Text(filter.purpose)
             }
+            if pendingFood != nil || pendingDish != nil {
+                Section {
+                    HStack {
+                        Text(T(pendingDish != nil ? "ns.own.dishRemoved" : "ns.own.foodRemoved"))
+                        Spacer(minLength: 8)
+                        Button(T("ns.saved.undo")) { withAnimation { pendingFood = nil; pendingDish = nil } }
+                            .font(.subheadline.weight(.semibold))
+                            .buttonStyle(.borderless)
+                    }
+                }
+            }
             switch filter {
             case .foods: foodsSection
             case .dishes: dishesSection
@@ -67,7 +81,7 @@ struct OwnFoodsScreen: View {
             Section {
                 Text(T("own4.eig.tolerable.d"))
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } header: {
                 Text(T("own4.eig.tolerable"))
@@ -95,6 +109,7 @@ struct OwnFoodsScreen: View {
         .navigationDestination(isPresented: $creatingDish) { OwnDishEditor() }
         .navigationDestination(isPresented: $importingDish) { RecipeImportView() }
         .onChange(of: filter) { _, _ in favoritesEditMode = .inactive }
+        .onDisappear { commitPending() }
         .task {
             // Nur Bildschirmfotos: `-editDish YES` öffnet das erste Gericht (Bild 14g).
             if ScreenshotSupport.editsDish, editingDish == nil { editingDish = dishes.first }
@@ -106,7 +121,7 @@ struct OwnFoodsScreen: View {
     // MARK: Lebensmittel
 
     private var foodsSection: some View {
-        let list: [OwnFood] = foods.filter { !searching || LibrarySearch.matches($0.displayName, query: query) }
+        let list: [OwnFood] = foods.filter { $0 !== pendingFood && !UndoBar.shared.hides($0) }.filter { !searching || LibrarySearch.matches($0.displayName, query: query) }
         return Section {
             if list.isEmpty {
                 emptyRow(T(searching ? "lib7.search.none" : "lib7.foods.empty"), action: T("own4.eig.new.food")) {
@@ -141,7 +156,7 @@ struct OwnFoodsScreen: View {
     // MARK: Gerichte
 
     private var dishesSection: some View {
-        let list: [OwnDish] = dishes.filter { !searching || LibrarySearch.matches($0.name, query: query) }
+        let list: [OwnDish] = dishes.filter { $0 !== pendingDish && !UndoBar.shared.hides($0) }.filter { !searching || LibrarySearch.matches($0.name, query: query) }
         return Section {
             if list.isEmpty {
                 emptyRow(T(searching ? "lib7.search.none" : "dish.empty"), action: T("own4.eig.new.dish")) {
@@ -181,7 +196,7 @@ struct OwnFoodsScreen: View {
         return Section {
             if list.isEmpty {
                 Text(T(searching ? "lib7.search.none" : "log.lib.favorites.empty"))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Color.surfaceSecondary)
             }
             ForEach(list) { favorite in
                 objectRow(symbol: "star", title: favorite.name,
@@ -225,18 +240,18 @@ struct OwnFoodsScreen: View {
         let label = HStack(spacing: 10) {
             Image(systemName: symbol)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.surfaceSecondary)
                 .frame(width: 24)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).foregroundStyle(.primary).lineLimit(2)
                 if !detail.isEmpty {
-                    Text(detail).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    Text(detail).font(.caption.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
                 }
                 if tolerable {
                     Label(T("own4.eig.tolerable.badge"), systemImage: "leaf")
                         .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                 }
             }
             Spacer(minLength: 4)
@@ -268,7 +283,7 @@ struct OwnFoodsScreen: View {
 
     private func emptyRow(_ text: String, action: String, perform: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(text).font(.footnote).foregroundStyle(.secondary)
+            Text(text).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             if !searching {
                 Button(action: perform) { Label(action, systemImage: "plus") }
@@ -292,11 +307,37 @@ struct OwnFoodsScreen: View {
     }
 
     private func delete(_ food: OwnFood) {
-        EntryService(context: context).removeAndSave(food)
+        guard NewSurface.isOn else { EntryService(context: context).removeAndSave(food); return }
+        commitPending()
+        // D199: Stufe 2 nutzt die eine Leiste unten (8 Sekunden) statt der Zeile in der Liste.
+        if UndoBar.isActive() {
+            withAnimation { UndoBar.deleteLater([food], text: T("ns.own.foodRemoved"), in: context) }
+            return
+        }
+        withAnimation { pendingFood = food }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(5))
+            if pendingFood === food { commitPending() }
+        }
     }
 
     private func delete(_ dish: OwnDish) {
-        EntryService(context: context).removeAndSave(dish)
+        guard NewSurface.isOn else { EntryService(context: context).removeAndSave(dish); return }
+        commitPending()
+        if UndoBar.isActive() {
+            withAnimation { UndoBar.deleteLater([dish], text: T("ns.own.dishRemoved"), in: context) }
+            return
+        }
+        withAnimation { pendingDish = dish }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(5))
+            if pendingDish === dish { commitPending() }
+        }
+    }
+
+    private func commitPending() {
+        if let food = pendingFood { pendingFood = nil; EntryService(context: context).removeAndSave(food) }
+        if let dish = pendingDish { pendingDish = nil; EntryService(context: context).removeAndSave(dish) }
     }
 
     private func delete(_ favorite: FavoriteMeal) {

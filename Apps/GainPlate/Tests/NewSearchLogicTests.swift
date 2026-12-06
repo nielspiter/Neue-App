@@ -140,4 +140,25 @@ final class NewSearchLogicTests: XCTestCase {
         XCTAssertEqual(NewSearchLogic.localMatches(names: names, query: "gouda käse"), [0])
         XCTAssertEqual(NewSearchLogic.key("  Käse "), "käse")
     }
+
+    /// D21: Knopf nur, wenn mehr als 20 geladen sind; nach dem Tippen weg.
+    func testMoreOnlineCount() {
+        XCTAssertEqual(NewSearchLogic.moreOnlineCount(total: 12, showsAll: false), 0)
+        XCTAssertEqual(NewSearchLogic.moreOnlineCount(total: 20, showsAll: false), 0)
+        XCTAssertEqual(NewSearchLogic.moreOnlineCount(total: 47, showsAll: false), 27)
+        XCTAssertEqual(NewSearchLogic.moreOnlineCount(total: 47, showsAll: true), 0)
+    }
+
+    /// D87: heute ohne Tag, gestern mit „Gestern“, älter mit Datum.
+    func testRecentDetailDay() {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "UTC")!
+        let now = Date(timeIntervalSince1970: 1_796_428_800 + 12 * 3600)
+        XCTAssertEqual(NewSearchLogic.recentDetail(values: "x", date: now, now: now, calendar: cal), "x")
+        let yesterday = now.addingTimeInterval(-86_400)
+        XCTAssertEqual(NewSearchLogic.recentDetail(values: "x", date: yesterday, now: now, calendar: cal),
+                       T("ns.search.yesterday") + " · x")
+        let older = NewSearchLogic.recentDetail(values: "x", date: now.addingTimeInterval(-4 * 86_400), now: now, calendar: cal)
+        XCTAssertTrue(older.hasSuffix(" · x"))
+        XCTAssertNotEqual(older, T("ns.search.yesterday") + " · x")
+    }
 }

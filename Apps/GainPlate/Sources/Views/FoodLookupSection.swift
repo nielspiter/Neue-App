@@ -61,7 +61,7 @@ struct FoodLookupSection: View {
                 .tint(Color.primary)
             }
             HStack {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                Image(systemName: "magnifyingglass").foregroundStyle(Color.surfaceSecondary)
                 TextField(T("food.placeholder"), text: $query)
                     .focused($searchFocused)
                     .submitLabel(.search)
@@ -86,14 +86,14 @@ struct FoodLookupSection: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(product.name).foregroundStyle(.primary).lineLimit(2)
                             if !product.brand.isEmpty {
-                                Text(product.brand).font(GPText.caption.font).foregroundStyle(.secondary)
+                                Text(product.brand).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                             }
                         }
                         Spacer()
                         Text(product.unit == .milliliters
                              ? T("food.per100ml", Int(product.kcal100), Int(product.protein100.rounded()))
                              : T("food.per100", Int(product.kcal100), Int(product.protein100.rounded())))
-                            .font(GPText.caption.font.monospacedDigit()).foregroundStyle(.secondary)
+                            .font(GPText.caption.font.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
                             .multilineTextAlignment(.trailing)
                     }
                     .contentShape(Rectangle())
@@ -155,7 +155,7 @@ struct FoodLookupSection: View {
     }
 
     private func hint(_ text: String) -> some View {
-        Text(text).font(GPText.caption.font).foregroundStyle(.secondary)
+        Text(text).font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
     }
 
     private func search() async {
@@ -206,12 +206,15 @@ struct PortionSheet: View {
     private let onAddScanned: ((FoodProduct, Double) -> Void)?
     @State private var grams: Double?
     @State private var editingValues = false
+    /// D75: Ausgangsmenge für die Plakette am Kopf.
+    private let initialGrams: Double
 
     init(product: FoodProduct, onAdd: @escaping (Double) -> Void) {
         _product = State(initialValue: product)
         self.onAdd = onAdd
         self.onAddScanned = nil
         _grams = State(initialValue: product.defaultGrams)
+        initialGrams = product.defaultGrams
     }
 
     /// Nach einem Strichcode-Scan: Werte lassen sich auf diesem iPhone berichtigen (Entscheidung 2.12.2026).
@@ -220,6 +223,7 @@ struct PortionSheet: View {
         self.onAdd = { _ in }
         self.onAddScanned = onAdd
         _grams = State(initialValue: product.defaultGrams)
+        initialGrams = product.defaultGrams
     }
 
     private var showsCorrection: Bool { onAddScanned != nil && ProductCorrections.canCorrect(product) }
@@ -232,6 +236,16 @@ struct PortionSheet: View {
                 if booking != nil {
                     Section { BookingHeader() }
                 }
+                // D75 (Leitbild Nr. 61, 62): auf der neuen Oberfläche oben die Werte groß mit Änderungs-Plakette wie im
+                // Mengen-Blatt eigener Lebensmittel (D34, D56); Ballaststoffe, Zucker, Salz stehen weiter unten.
+                if NewSurface.isOn {
+                    Section {
+                        NewMealSummaryHeader(kcal: amount.kcal, protein: amount.protein, carbs: amount.carbs,
+                                             fat: amount.fat, isEstimate: false,
+                                             kcalDelta: amount.kcal - product.amount(grams: initialGrams).kcal)
+                            .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                    }
+                }
                 Section {
                     Text(product.displayName).font(GPText.section.font)
                     HStack {
@@ -241,7 +255,7 @@ struct PortionSheet: View {
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
                             .frame(width: 80)
-                        Text(product.unit.symbol).foregroundStyle(.secondary)
+                        Text(product.unit.symbol).foregroundStyle(Color.surfaceSecondary)
                     }
                     // Knöpfe aus `presetAmounts`: Portion laut Packung, 2 Portionen, 100 (G-13, getestet).
                     HStack(spacing: 8) {
@@ -254,7 +268,7 @@ struct PortionSheet: View {
                     // Was gebucht wird, in einer Zeile: Menge und Werte stimmen mit dem Tagebuch überein.
                     if let grams, grams > 0 {
                         Text(T("food.books", product.amountText(grams), Int(amount.kcal), Int(amount.protein)))
-                            .font(GPText.caption.font).foregroundStyle(.secondary)
+                            .font(GPText.caption.font).foregroundStyle(Color.surfaceSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } footer: {
@@ -265,12 +279,14 @@ struct PortionSheet: View {
                               per100: Nutrients(kcal: product.kcal100, protein: product.protein100,
                                                 carbs: product.carbs100, fat: product.fat100),
                               grams: $grams)
-                Section {
-                    HStack(spacing: 10) {
-                        GPMacroTile(nutrient: .kcal, value: "\(Int(amount.kcal)) kcal")
-                        GPMacroTile(nutrient: .protein, value: "\(Int(amount.protein)) g")
+                if !NewSurface.isOn {
+                    Section {
+                        HStack(spacing: 10) {
+                            GPMacroTile(nutrient: .kcal, value: "\(Int(amount.kcal)) kcal")
+                            GPMacroTile(nutrient: .protein, value: "\(Int(amount.protein)) g")
+                        }
+                        .listRowBackground(Color.clear)
                     }
-                    .listRowBackground(Color.clear)
                 }
                 nutrientSection
                 // Paket P2: Herkunft (USDA) bzw. Nutri-Score und „Bei Open Food Facts ergänzen oder Fehler melden“.
@@ -328,7 +344,7 @@ struct PortionSheet: View {
             if product.isUserCorrected {
                 Label(T("pcorr.mark"), systemImage: "pencil.circle")
                     .font(GPText.body.font)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
             }
             Button {
                 editingValues = true
@@ -386,10 +402,14 @@ struct PortionSheet: View {
     }
 
     private func chip(_ title: String, _ value: Double) -> some View {
-        Button(title) { grams = value }
+        Button { grams = value } label: {
+            // D145: mindestens 44 Punkte hoch antippbar.
+            Text(title).frame(minHeight: NewSurface.isOn ? QuickPickMetrics.minHeight : nil)
+        }
             .buttonStyle(.bordered)
-            .tint(grams == value ? theme.accent : .secondary)
+            .tint(grams == value ? (NewSurface.isOn ? SurfaceStyle.current.primaryText.color : theme.accent) : .secondary)
             .font(GPText.body.font)
+            .accessibilityAddTraits(grams == value ? .isSelected : [])
     }
 }
 

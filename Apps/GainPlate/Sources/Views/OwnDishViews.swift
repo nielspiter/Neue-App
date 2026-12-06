@@ -105,14 +105,14 @@ struct OwnDishEditor: View {
             }
             Section {
                 if items.isEmpty {
-                    Text(T("dish.noItems")).foregroundStyle(.secondary)
+                    Text(T("dish.noItems")).foregroundStyle(Color.surfaceSecondary)
                 }
                 ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.name)
                             Text(T("log.macros", item.kcal.whole, item.protein.whole, item.fat.whole, item.carbs.whole))
-                                .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                                .font(.caption.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
                         }
                         Spacer()
                         if item.grams > 0 {
@@ -121,7 +121,7 @@ struct OwnDishEditor: View {
                                 .multilineTextAlignment(.trailing)
                                 .frame(width: 64)
                                 .monospacedDigit()
-                            Text("g").foregroundStyle(.secondary)
+                            Text("g").foregroundStyle(Color.surfaceSecondary)
                         }
                     }
                 }
@@ -183,7 +183,7 @@ struct OwnDishEditor: View {
                         .keyboardType(.numberPad)
                         .multilineTextAlignment(.trailing)
                         .frame(width: 90)
-                    Text("g").foregroundStyle(.secondary)
+                    Text("g").foregroundStyle(Color.surfaceSecondary)
                 }
                 if rawGrams > 0 {
                     LabeledContent(T("lib7.dish.raw"), value: "\(rawGrams.whole) g")
@@ -303,7 +303,7 @@ struct OwnDishEditor: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text("\(number).")
                         .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                     TextField(T("p3.steps.placeholder"), text: $step.text, axis: .vertical)
                         .lineLimit(1...6)
                 }
@@ -405,7 +405,7 @@ struct IngredientPicker: View {
         Form {
             Section {
                 HStack {
-                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    Image(systemName: "magnifyingglass").foregroundStyle(Color.surfaceSecondary)
                     TextField(T("lib7.search.placeholder"), text: $query).autocorrectionDisabled()
                 }
                 Picker(T("log.lib.part"), selection: $source) {
@@ -463,6 +463,6 @@ struct IngredientPicker: View {
     }
 
     private var empty: some View {
-        Text(T("lib7.search.none")).font(.footnote).foregroundStyle(.secondary)
+        Text(T("lib7.search.none")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
     }
 }

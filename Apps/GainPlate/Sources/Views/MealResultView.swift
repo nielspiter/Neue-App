@@ -265,7 +265,7 @@ struct MealResultView: View {
     /// Buchungsbeleg: Platz, Anteil und Wert (mit „ca.“, Messlatte 38a), Herkunft „Foto-Schätzung, eingetragen“.
     /// Änderungen nur über „Eintrag berichtigen“ (öffnet den Eintrag im Tagebuch), keine aktiven Entwurfsregler mehr.
     private var receiptCard: some View {
-        Card(padding: GPSpace.outer) {
+        SurfaceOrCard(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 Label(savedSlotName.isEmpty ? T("astra1.result.logged") : T("astra2.res.receipt.title", savedSlotName),
                       systemImage: "checkmark.circle.fill")
@@ -415,7 +415,7 @@ struct MealResultView: View {
     /// „So viel haben wir angenommen“ und „Wie groß war die Portion?“: klein, mittel (wie angenommen), groß, weiß nicht.
     /// Nur Alltagswissen als Antwort, nie Gramm oder kcal (Prüfer-Bedingung). Die Antwort setzt den Portionsregler.
     private var portionQuestionCard: some View {
-        Card(padding: GPSpace.outer) {
+        SurfaceOrCard(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 if !includedItems.isEmpty {
                     Text(T("q.portion.assumed")).font(GPText.section.font)
@@ -500,7 +500,7 @@ struct MealResultView: View {
     /// „Wie groß war der Teller oder die Schüssel?“ (Rezept-Fassung 6): wenn die Größe auf dem Foto nicht zu sehen ist.
     /// Antwort nur aus Alltagswissen (klein, normal, groß), nie Gramm oder kcal. Sie setzt den Portionsregler.
     private var plateQuestionCard: some View {
-        Card(padding: GPSpace.outer) {
+        SurfaceOrCard(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     Image(systemName: "circle.circle").foregroundStyle(.secondary)
@@ -560,9 +560,20 @@ struct MealResultView: View {
 
     /// Eine Zahl je Wert mit „ca.“ und darunter die ruhige Circa-Zeile (geschätzt, nicht gewogen, ein Viertel bis
     /// ein Drittel). Keine Spanne, keine Stufe.
+    /// D119: auf der neuen Oberfläche dunkleres Grau (Kontrast über 4,5:1), sonst das System-Grau.
+    private var hintColor: Color { NewSurface.isOn ? SurfaceStyle.current.secondaryText.color : Color.secondary }
+
     private var approxNumbers: some View {
         VStack(spacing: 6) {
             approxFigure
+            // Stufe 2 (GP-0022, D197): Spanne und Herkunft aus den vorhandenen Werten; ohne Schalter nichts.
+            if let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn()) {
+                Text(rangeLine)
+                    .font(GPText.caption.font)
+                    .foregroundStyle(hintColor)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             // Eigener Knopf außerhalb der zusammengefassten Zahl, damit VoiceOver ihn erreicht.
             if smallShown && eaten != .custom { amountYourselfButton }
         }
@@ -573,7 +584,7 @@ struct MealResultView: View {
             // Hauptzeile bezogen auf den gewählten Anteil (Gegenlesen Aufgaben-2, 4): „Für deine gewählte Hälfte:“.
             Text(ResultWording.prefix(eaten: eaten, portion: portion) + ":")
                 .font(GPText.section.font)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(hintColor)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             // Die eine große Kennzahl des Bildschirms (Leitfaden: Kennzahl 32 halbfett, wächst mit der Schrift).
@@ -585,11 +596,11 @@ struct MealResultView: View {
             if showsVeryRough {
                 Label(T("one.rough"), systemImage: "exclamationmark.circle")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(hintColor)
             }
             Text(resultHint)
                 .font(GPText.caption.font)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(hintColor)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -616,7 +627,7 @@ struct MealResultView: View {
 
     /// „War Öl, Butter oder Soße dabei?“ – das größte Loch jeder Foto-Schätzung (Messlatte B1.1).
     private var fatCard: some View {
-        Card(padding: GPSpace.outer) {
+        SurfaceOrCard(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     Image(systemName: "drop.fill").foregroundStyle(.secondary)
@@ -663,7 +674,7 @@ struct MealResultView: View {
     /// Portion als Vielfaches der fotografierten Menge („1½ ×“) statt Prozent, mit Rastpunkten bei ½, 1, 1½ und 2
     /// (Urteil Astra 2, Punkt 4). Eine geänderte Menge bleibt eine Schätzung: Gespeichert wird sie wie jede Foto-Schätzung.
     private var portionCard: some View {
-        Card(padding: GPSpace.outer) {
+        SurfaceOrCard(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text(T("result.portion")).font(GPText.section.font)
@@ -720,7 +731,7 @@ struct MealResultView: View {
     }
 
     private var tipCard: some View {
-        Card(padding: GPSpace.outer) {
+        SurfaceOrCard(padding: GPSpace.outer) {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "lightbulb")
                     .foregroundStyle(.secondary)
@@ -742,7 +753,7 @@ struct MealResultView: View {
 
     /// Feste Zugaben zum Teller, mit einem Tipp dazu; die Schätzung des Fotos bleibt unverändert.
     private var boostCard: some View {
-        Card(padding: GPSpace.outer) {
+        SurfaceOrCard(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 Label(T("boost.title"), systemImage: "plus.circle")
                     .font(GPText.section.font)
@@ -773,7 +784,7 @@ struct MealResultView: View {
 
     /// Erkannte Posten: abwählen, was nicht gegessen wurde; Rest ergänzen und neu auswerten lassen.
     private var itemsCard: some View {
-        Card(padding: GPSpace.outer) {
+        SurfaceOrCard(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
                     Text(T("result.items")).font(GPText.section.font)
@@ -866,6 +877,9 @@ struct MealResultView: View {
         }
     }
 
+    /// Vorschau einer Erinnerung als Mitteilungs-Kachel (eigene Gestaltung, eigener Text).
+    private var reminderPreview: some View { ReminderPreviewCard() }
+
     private var actions: some View {
         VStack(spacing: 10) {
             if askReminder {
@@ -873,12 +887,14 @@ struct MealResultView: View {
                     Label(T("rem.ask"), systemImage: "bell.badge")
                         .font(GPText.section.font)
                         .fixedSize(horizontal: false, vertical: true)
+                    // D48 (Leitbild Nr. 25): so sieht eine Erinnerung aus, bevor das iPhone fragt.
+                    if NewSurface.isOn { reminderPreview }
                     HStack(spacing: 10) {
                         Button(T("rem.ask.no")) {
                             remindersAsked = true
                             scan.close()
                         }
-                        .buttonStyle(.secondary)
+                        .surfaceSecondaryButton()
                         Button(T("rem.ask.yes")) {
                             remindersAsked = true
                             Task {
@@ -886,7 +902,7 @@ struct MealResultView: View {
                                 scan.close()
                             }
                         }
-                        .buttonStyle(.primary)
+                        .surfacePrimaryButton()
                     }
                 }
             } else {
@@ -898,8 +914,8 @@ struct MealResultView: View {
                         TabRouter.shared.requestedTab = TabRouter.diaryTab
                         scan.close()
                     }
-                    .buttonStyle(.secondary)
-                    Button(T("result.done"), action: scan.close).buttonStyle(.primary)
+                    .surfaceSecondaryButton()
+                    Button(T("result.done"), action: scan.close).surfacePrimaryButton()
                 }
             } else {
                 // Genau eine Aktion bucht. Menge und Fettantwort ändern nur den Entwurf (Urteil Aufgaben-1, Abschnitt 6).
@@ -908,7 +924,7 @@ struct MealResultView: View {
                 } label: {
                     Label(T("book4.log"), systemImage: "plus")
                 }
-                .buttonStyle(.primary)
+                .surfacePrimaryButton()
             }
             }
         }

@@ -107,7 +107,7 @@ struct AppDataScreen: View {
         return List {
             if hits.isEmpty {
                 Text(T("plan3.search.none"))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
             } else {
                 Section {
                     ForEach(hits) { route in
@@ -118,7 +118,7 @@ struct AppDataScreen: View {
                                 Text(route.title).foregroundStyle(.primary)
                                 Text(route.path)
                                     .font(.footnote)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Color.surfaceSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -220,6 +220,8 @@ struct AppDataScreen: View {
         storedKeys += RolloverSettings.allKeys
         // Paket P8: Grundlagen gesehen, Health-Angebot nach dem Fragebogen gezeigt.
         storedKeys += P8Start.allKeys
+        // D66: Merker der neuen Oberfläche (Strichcode-Einweisung, übrig/gegessen).
+        storedKeys += NewSurfacePrefs.allKeys
         // P3 Nr. 18: Ziele je Mahlzeit (Schalter und beide Verteilungen).
         storedKeys += MealGoals.allKeys
         // Paket P5: Kacheln auf „Heute“ und Wochenbericht.
@@ -262,6 +264,12 @@ struct SettingsDestination: View {
     }
 
     var body: some View {
+        // D77: alle Unterseiten des Profils bekommen auf der neuen Oberfläche denselben Seitenhintergrund.
+        content.surfaceFormBackground()
+    }
+
+    @ViewBuilder
+    private var content: some View {
         switch page {
         case .appData: AppDataScreen()
         case .helpCenter: HelpCenterView()
@@ -364,6 +372,14 @@ struct RemindersSettingsView: View {
 
     var body: some View {
         SimpleSettingsPage(page: .reminders) {
+            if NewSurface.isOn {
+                // D89: Vorschau wie im Foto-Ergebnis (D48), damit klar ist, was ankommt.
+                Section {
+                    ReminderPreviewCard(weighOnly: weightReminder && !mealReminders)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
+                }
+            }
             Section {
                 Toggle(T("profile.rem.meals"), isOn: $mealReminders)
                     .onChange(of: mealReminders) { _, on in
@@ -372,6 +388,13 @@ struct RemindersSettingsView: View {
                 if mealReminders {
                     DatePicker(T("rem6.lunch"), selection: timeBinding($lunchMinutes), displayedComponents: .hourAndMinute)
                     DatePicker(T("rem6.dinner"), selection: timeBinding($dinnerMinutes), displayedComponents: .hourAndMinute)
+                    // D97: wann die nächste kommt (nur Anzeige, nicht während einer Pause).
+                    if NewSurface.isOn && !paused {
+                        let next: Date = ReminderTimes.nextMeal(lunch: lunchMinutes, dinner: dinnerMinutes)
+                        Text(T("ns.rem.next", next.formatted(.dateTime.weekday(.wide).hour().minute())))
+                            .font(.footnote)
+                            .foregroundStyle(Color.surfaceSecondary)
+                    }
                 }
                 // Schutzfall: keine Wiege-Mitteilungen (V3); die Wahl bleibt gespeichert.
                 if ProtectionGate.shows(.notifyWeigh, GateState.current(plan: planStore.plan)) {

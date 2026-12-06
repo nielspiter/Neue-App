@@ -71,7 +71,7 @@
 "plan.title" = "Your plan is ready";
 "plan.subtitle" = "If your weight rises as planned, you would be at %1$@ kg around %2$@. This is a calculation, not a promise: bodies don't follow plans.";
 "plan.daily" = "Your daily goal";
-"plan.path" = "Your chosen pace: about %@ kg per week";
+"plan.path" = "Your chosen pace: about %@ per week";
 "plan.weeks" = "About %d weeks to your goal. We'll adjust as you log your weight.";
 "plan.cta" = "Let's go";
 "safety.title" = "We want you to be well";
@@ -653,7 +653,7 @@
 "weekly.gaps" = "Too few days with entries for a suggestion.";
 "weekly.gaps.d" = "Usable days (meals logged, not marked as “not everything logged”): %1$@ of %2$@; GainPlate needs at least %3$@ for a suggestion. What was eaten on the other days is unknown. Your goal stays as it is.";
 "weekly.loss" = "No higher target this week";
-"weekly.loss.d" = "For several weeks the scale has shown about %@ kg less per week, although you want to gain or hold. So GainPlate will not raise your target on its own now. If you cannot explain the loss, please have it checked by a doctor.";
+"weekly.loss.d" = "For several weeks the scale has shown about %@ less per week, although you want to gain or hold. So GainPlate will not raise your target on its own now. If you cannot explain the loss, please have it checked by a doctor.";
 "weekly.weighIns" = "Not enough weigh-ins yet";
 "weekly.weighIns.d" = "%@ weigh-ins are logged in the last four weeks. GainPlate needs at least %@ for a suggestion. Ideally weigh yourself once a week at the same time.";
 "chart.plan" = "Plan";
@@ -2104,7 +2104,7 @@
 "intent.status.description" = "Tells you what is logged today without opening the app.";
 "intent.status.short" = "My day";
 "help3.subscription.title" = "Subscription";
-"help3.subscription.body" = "Diary, logging by hand, search, barcode, weight and history are always free. Estimates by photo or text, the week plan, goal adjustment in the weekly check and in-depth analyses are part of Premium; you can try Premium free for 14 days, and there is a fair limit of about 5 estimates a day in the trial and about 8 with Premium. Redeem a code under Plan › App and data › Premium and codes. before you buy, the line below the button shows when and how much you will first be charged. Cancelling before that costs nothing (in your iPhone settings under Subscriptions). If a purchase is cancelled, nothing changes; if it is waiting for approval, Premium turns on by itself afterwards. When the subscription ends, everything you logged stays readable, and search, barcode, label, your own numbers, export, backup and deleting stay free. “Restore purchases” only brings back the subscription, not the diary; that is what the backup is for.";
+"help3.subscription.body" = "Diary, logging by hand, search, barcode, weight and history are always free. Estimates by photo or text, the week plan, goal adjustment in the weekly check and in-depth analyses are part of Premium; you can try Premium free for 14 days, and there is a fair limit of about 5 estimates a day in the trial and about 8 with Premium. Redeem a code under Plan › App and data › Premium and codes. Before you buy, the line below the button shows when and how much you will first be charged. Cancelling before that costs nothing (in your iPhone settings under Subscriptions). If a purchase is cancelled, nothing changes; if it is waiting for approval, Premium turns on by itself afterwards. When the subscription ends, everything you logged stays readable, and search, barcode, label, your own numbers, export, backup and deleting stay free. “Restore purchases” only brings back the subscription, not the diary; that is what the backup is for.";
 "help3.subscription.where" = "Plan › App and data: subscription; Plan › App and data › Backup";
 "basis9.partial" = "at least %1$@ known, given for %2$d of %3$d entries";
 "basis9.complete" = "%1$@, given for all %2$d entries";
@@ -2203,7 +2203,7 @@
 "plan3.screen.noPlan" = "No plan yet. Answer the questionnaire and your goal appears here.";
 "plan3.head.target" = "Goal weight";
 "plan3.head.pace" = "Pace";
-"plan3.head.paceValue" = "+%@ kg/week";
+"plan3.head.paceValue" = "+%@/week";
 "plan3.head.date" = "Expected";
 "plan3.head.state.gain" = "Gaining";
 "plan3.head.change" = "Change goal and pace";
@@ -3442,9 +3442,9 @@
 "all1.phase.lose" = "Losing · week %d";
 
 /* Alle drei Ziele (3.12.2026) */
-"all1.head.paceValue.lose" = "−%@ kg/week";
-"all1.head.paceValue.hold" = "±0 kg/week";
-"all1.plan.path.lose" = "Your chosen pace: about %@ kg less per week";
+"all1.head.paceValue.lose" = "−%@/week";
+"all1.head.paceValue.hold" = "±0 %@/week";
+"all1.plan.path.lose" = "Your chosen pace: about %@ less per week";
 "all1.plan.subtitle.lose" = "If your weight drops as planned, you would be at %1$@ kg around %2$@. This is a calculation, not a promise: bodies don't follow plans.";
 "all1.plan.subtitle.hold" = "Your goal: hold about %@ kg. Your daily target sits at your estimated expenditure.";
 
@@ -4246,32 +4246,32 @@
 /* Paket P8 Neuaufbau Ende */
 /* Paket P12 Fortschritt Anfang */
 "np12.weight.title" = "Weight";
-"np12.weight.none" = "No weight entered yet.";
+"np12.weight.none" = "No weight logged yet.";
 "np12.weight.goal" = "Your goal: %@";
 "np12.weight.expected" = "Expected around %@";
-"np12.weight.chart.empty" = "With two weigh-ins your curve shows up here.";
+"np12.weight.chart.empty" = "Log two weigh-ins to see your trend here.";
 "np12.week.title" = "This week";
-"np12.week.sub" = "Eaten per day, dashed line is your daily target.";
-"np12.week.calm" = "The days on which you logged something.";
+"np12.week.sub" = "What you ate each day. The dashed line is your daily goal.";
+"np12.week.calm" = "Days you logged something.";
 "np12.streak.title" = "Streak";
-"np12.streak.none" = "Log something today and your streak begins.";
+"np12.streak.none" = "Log something today to start your streak.";
 "np12.streak.one" = "1 day in a row";
 "np12.streak.many" = "%d days in a row";
 /* Paket P12 Fortschritt Ende */
 /* Paket P13 Neuaufbau Profil */
 "np13.title" = "Profile";
 "np13.row.angaben" = "My details";
-"np13.row.angaben.d" = "Your name and the details about you.";
+"np13.row.angaben.d" = "Your name and info about you.";
 "np13.row.goals" = "My goals";
 "np13.row.goals.d" = "Target weight, pace and your daily targets.";
 "np13.row.reminders" = "Reminders";
-"np13.row.reminders.d" = "When the app reminds you to eat and to weigh in.";
+"np13.row.reminders.d" = "When to remind you to log meals and weigh in.";
 "np13.row.health" = "Apple Health";
 "np13.row.health.d" = "Share weight and steps with Apple Health.";
 "np13.row.subscription" = "Subscription";
 "np13.row.subscription.d" = "What Premium includes, redeem a code, cancel.";
 "np13.row.data" = "Export and backup";
-"np13.row.data.d" = "Save your data as a table or take it to another device.";
+"np13.row.data.d" = "Export your data as a spreadsheet or move it to a new device.";
 "np13.row.help" = "Help";
 "np13.row.help.d" = "Answers to common questions and contact.";
 "np13.row.legal" = "Legal";
@@ -4284,16 +4284,16 @@
 "np13.sub.get" = "Get Premium";
 "np13.sub.restore" = "Restore purchases";
 "np13.sub.manage" = "Manage or cancel subscription";
-"np13.sub.footer" = "You can cancel any time with one tap in your Apple settings.";
+"np13.sub.footer" = "You can cancel anytime in your Apple settings.";
 "np13.delete.confirmTitle" = "Delete all data?";
 "np13.delete.confirm" = "Delete everything";
 "np13.delete.cancel" = "Cancel";
-"np13.delete.message" = "All entries, your plan and your settings are removed from this device. This cannot be undone.";
+"np13.delete.message" = "All entries, your plan and your settings will be removed from this device. This can't be undone.";
 /* Paket P13 Neuaufbau Ende */
 /* Paket P14 Neuaufbau Anfang */
 "np14.training.title" = "Log a workout";
 "np14.training.duration" = "Duration";
-"np14.training.kcal" = "Rough estimate: about %d kcal";
+"np14.training.kcal" = "Estimate: about %d kcal";
 "np14.weight.title" = "Log your weight";
 "np14.weight.less" = "Less";
 "np14.weight.more" = "More";
@@ -4302,32 +4302,34 @@
 /* Paket P14 Neuaufbau Ende */
 /* Paket P11 Neuaufbau Anfang */
 "np11.title" = "Barcode";
-"np11.scan.hint" = "Point the camera at the barcode on the package. Only the number is sent to Open Food Facts.";
+"np11.scan.hint" = "Point your camera at the barcode. Only the number is sent to Open Food Facts.";
 "np11.loading" = "Looking up the product";
-"np11.invalid" = "That is not a valid barcode number.";
+"np11.invalid" = "That's not a valid barcode.";
 "np11.kcalUnit" = "kcal";
 "np11.macroG" = "%@ g";
 "np11.less" = "Less";
 "np11.more" = "More";
 "np11.serving.named" = "%@ (%@)";
 "np11.slot" = "Meal";
-"np11.add" = "Add";
+"np11.add" = "Log";
 "np11.again" = "Scan another code";
 "np11.retry" = "Try again";
-"np11.hand" = "Enter by hand";
-"np11.source.package" = "Nutrition values from the package, source Open Food Facts. Converted to the amount you chose.";
+"np11.hand" = "Enter manually";
+"np11.source.package" = "Nutrition facts from the package, via Open Food Facts. Scaled to the amount you chose.";
 "np11.source.corrected" = "Values you corrected, stored on this iPhone only.";
-"np11.source.own" = "Your own values, converted to the amount you chose.";
-"np11.unknown.title" = "We do not know this code yet";
-"np11.unknown.body" = "Read the values from the label or enter the food by hand. After that GainPlate recognizes the code right away.";
+"np11.source.own" = "Your own values, scaled to the amount you chose.";
+"np11.unknown.title" = "We don't know this code yet";
+"np11.unknown.body" = "Copy the values from the label or add the food yourself. GainPlate will know this code next time.";
 "np11.unknown.code" = "Code %@";
 "np11.offline.title" = "No connection";
-"np11.offline.body" = "Without a connection the product cannot be looked up. Try again in a moment or enter it by hand.";
+"np11.offline.body" = "Can't look this up without a connection. Try again in a moment or enter it manually.";
 /* Paket P11 Neuaufbau Ende */
 
 /* Test-Schalter nahe Fassung */
 "ns.test.switch" = "New layout (test)";
 "ns.test.switch.d" = "Test version only: switch between the previous and the new layout. Your entries stay the same.";
+"ns.test.stage2" = "Own look (test)";
+"ns.test.stage2.d" = "Test version only: new colours and shapes instead of the current look. Applies after the next app launch. Your entries stay the same.";
 
 /* Auflage Angaben und Kennzeichen */
 "pd1.sex" = "Sex";
@@ -4433,3 +4435,194 @@
 "ns.search.saved.empty" = "Nothing saved yet. Tap the bookmark on an entry.";
 "ns.water.add.a11y" = "Log %d millilitres of water";
 "ns.week.average" = "Avg %@ kcal on days with entries";
+"ns.bmi.title" = "BMI";
+"ns.bmi.band0" = "below the usual range";
+"ns.bmi.band1" = "within the usual range";
+"ns.bmi.band2" = "above the usual range";
+"ns.bmi.band3" = "well above";
+"ns.bmi.note" = "From your latest weight and your height. Only a rough guide, says nothing about muscle or health and is not a diagnosis.";
+"np13.row.settings" = "Settings";
+"np13.row.settings.d" = "Units, widgets and the Today layout.";
+"ns.day.title" = "Day overview";
+"ns.day.of" = "%@ of %@ %@";
+"ns.day.reached" = "Goal reached";
+"ns.day.open" = "Still open";
+"ns.day.note" = "Shows how far along you are with each value today. A new day starts at midnight. No rating and no medical advice.";
+"ns.search.more" = "Show %d more results";
+"ns.week.dayA11y" = "%@, %@ of %@ kcal";
+"ns.week.dayA11y.none" = "%@, nothing logged";
+"ns.rings.title" = "What the colors mean";
+"ns.rings.kcal" = "The big ring shows how much of your calorie target you have eaten today. Full means target reached.";
+"ns.rings.macro" = "The small ring shows how much of your daily target for this nutrient you have eaten. It never goes past full.";
+"ns.rings.week.title" = "The week bar at the top";
+"ns.rings.week" = "A dot means something is logged on that day. The outlined day is today, the filled one is the day you are looking at.";
+"ns.rings.note" = "The colors do not judge. There is no red for too little or too much, they only show where you are.";
+"ns.weight.history" = "All weigh-ins";
+"ns.language" = "Language";
+"ns.language.d" = "Opens the iPhone settings for this app. There you can change the language for GainPlate only.";
+"ns.plan.adjustNow" = "Adjust values now";
+"nq41.diet.title" = "How do you eat?";
+"nq41.diet.sub" = "Just for you, it does not change your plan.";
+"nq41.diet.classic" = "Everything";
+"nq41.diet.pescetarian" = "Fish, no meat";
+"nq41.diet.vegetarian" = "Vegetarian";
+"nq41.diet.vegan" = "Vegan";
+"nq41.wish.title" = "What else would you like to reach?";
+"nq41.wish.sub" = "Pick what fits. Stays on your iPhone.";
+"nq41.wish.healthier" = "Eat more balanced";
+"nq41.wish.energy" = "More energy in daily life";
+"nq41.wish.routine" = "Stick with it";
+"nq41.wish.strength" = "Get stronger";
+"ns.diet.none" = "Not set";
+"rem.preview" = "Lunchtime. Want to quickly log what you ate?";
+"rem.preview.a11y" = "Sample reminder:";
+"ns.changes.title" = "Weight changes";
+"ns.changes.days" = "%d days";
+"ns.changes.all" = "All time";
+"ns.changes.note" = "Measured on your smoothed trend, not single weigh-ins.";
+"ns.weigh.today" = "Today is your weigh-in day.";
+"ns.weigh.next" = "Next weigh-in: %@, in %d days.";
+"ns.weigh.tomorrow" = "Next weigh-in: tomorrow, %@.";
+"ns.training.manual" = "Your own value";
+"ns.training.manualCap" = "Will be saved as %d kcal.";
+"ns.detail.editValues" = "Jumps to the values, where you can change the numbers.";
+"ns.help.topics" = "Topics";
+"ns.help.topic.log" = "Logging";
+"ns.help.topic.log.q" = "photo";
+"ns.help.topic.goals" = "Goals";
+"ns.help.topic.goals.q" = "goal";
+"ns.help.topic.sub" = "Subscription";
+"ns.help.topic.sub.q" = "subscription";
+"ns.help.topic.data" = "Data";
+"ns.help.topic.data.q" = "backup";
+"ns.week.this" = "This";
+"ns.week.last" = "Last";
+"ns.week.ago2" = "2 ago";
+"ns.week.ago3" = "3 ago";
+"ns.week.cardTitle" = "Daily calories";
+"ns.barcode.intro.title" = "How to scan";
+"ns.barcode.intro.ok" = "Got it";
+"ns.health.guide.title" = "How to allow access";
+"ns.health.guide.step1" = "Turn on the values you want below.";
+"ns.health.guide.step2" = "In the Apple Health window, tap “Turn On All” or choose one by one.";
+"ns.health.guide.step3" = "To change it later: Settings > Apps > Health > Data Access > GainPlate.";
+"ns.health.guide.button" = "Open iPhone Settings";
+"ns.health.guide.footer" = "Apple asks only once. If you declined, change it in the iPhone Settings.";
+"ns.changes.a11y.up" = "%@: %@ more";
+"ns.changes.a11y.down" = "%@: %@ less";
+"ns.changes.a11y.same" = "%@: about the same";
+"ns.week.pickerA11y" = "Choose week";
+"ns.energy.title" = "Changes in energy expenditure";
+"ns.energy.value" = "%@ kcal";
+"ns.energy.note" = "Estimated from scale and diary, only where there is enough data. Small changes are normal.";
+"ns.energy.a11y.up" = "%@: %@ calories more expenditure";
+"ns.energy.a11y.down" = "%@: %@ calories less expenditure";
+"ns.energy.a11y.same" = "%@: expenditure about the same";
+"ns.photoIntro.1.title" = "Whole plate in the frame";
+"ns.photoIntro.1.text" = "Take the photo from slightly above so everything on the plate is visible.";
+"ns.photoIntro.2.title" = "Good light helps";
+"ns.photoIntro.2.text" = "In daylight or bright light the analysis recognises ingredients better.";
+"ns.photoIntro.3.title" = "Check it briefly";
+"ns.photoIntro.3.text" = "The result is an estimate. You can adjust amount and ingredients afterwards.";
+"ns.photoIntro.next" = "Next";
+"ns.photoIntro.done" = "Got it";
+"ns.training.saved" = "Workout logged";
+"ns.training.savedLine" = "%@ · %d min";
+"ns.training.done" = "Done";
+"ns.weight.saved" = "Weight logged";
+"np45.choice.saved" = "Saved";
+"np45.choice.saved.d" = "Bookmarked meals and foods";
+"ns.saved.removed" = "Removed from “Saved”";
+"ns.saved.undo" = "Undo";
+"ns.help.energy.where" = "Progress › Changes in energy expenditure";
+"ns.help.energy.extra" = "Under Progress you can see how your estimated expenditure changed over the last 3 to 90 days. The card only appears once scale and diary have enough data.";
+"ns.help.ownFoods.where" = "Plus › Saved, or Search › Saved tab";
+"ns.help.ownFoods.extra" = "You set a bookmark at the top right of an entry. If you remove it in search, you can undo it for a few seconds. The same applies when you delete a meal, a workout, a weigh-in or one of your own foods: “Undo” appears for 5 seconds.";
+"ns.help.undoBar.extra" = "You set a bookmark at the top right of an entry. When you remove it in search, delete a meal, a workout, a weigh-in or one of your own foods, or change the amount of a meal, a bar with “Undo” appears at the bottom for 8 seconds. With VoiceOver it stays until you close it.";
+"ns.undo.amountChanged" = "Amount changed";
+"ns.undo.a11y" = "%@. You can undo until you close the bar.";
+"ns.week.empty" = "Nothing logged this week yet. Once you log something, the bars appear here.";
+"ns.units.preview" = "Example: %@";
+"ns.detail.dayLine" = "Logged for %@";
+"ns.search.yesterday" = "Yesterday";
+"ns.rem.preview.weigh" = "Good morning. Today is weigh-in day, if you like.";
+"ns.rem.next" = "Next reminder: %@";
+"ns.profile.version" = "%1$@ %2$@ (build %3$@)";
+"ns.portion.half" = "½ serving";
+"ns.portion.oneHalf" = "1½ servings";
+"ns.goal.remaining" = "%@ to go";
+"ns.week.hint" = "Shows the entries for this day.";
+"ns.range.a11y" = "Weight, period %@: change %@, latest %@";
+"ns.search.createNamed" = "Add as your own food";
+"ns.today.mealRemoved" = "Meal deleted";
+"ns.today.exerciseRemoved" = "Workout deleted";
+"ns.weight.removed" = "Weigh-in deleted";
+"ns.own.foodRemoved" = "Food deleted";
+"ns.own.dishRemoved" = "Dish deleted";
+"ns.help.missedDays.extra" = "The week strip at the top of “Today” shows this at a glance: a dot under a day means there are entries; where numbers are shown, the ring around the date shows how far the calorie goal was reached that day. Tap a day to view it.";
+
+// D160: Hilfe-Karte der neuen Oberfläche
+"ns.help3.map.body" = "GainPlate has four areas at the bottom. “Today” is the start: where the day stands, with the week at the top and today’s entries below; the plus button logs food (search, barcode, saved). “Photo” snaps your plate and “Progress” shows weight, calories and nutrients over longer periods. Under “Profile” you can change your goal and find help, subscription, reminders and your data; every subpage says in one sentence at the top what it is for.";
+"ns.help3.map.where" = "In the bar at the bottom: Today, Photo, Progress, Profile";
+"ns.help3.mapSection.footer" = "Top to bottom: log, take a photo, understand the trend, goal and settings.";
+"ns.help3.map.profile" = "Your goal, help, subscription, reminders and your data.";
+
+// D157: Vorlesetext je Makro-Kachel
+"ns.tile.a11y.of" = "%@, %@ of %@ grams";
+"ns.tile.a11y.only" = "%@, %@ grams";
+
+// D165: „Wo finde ich das“ auf der neuen Oberfläche
+"ns.help3.range.where" = "Result after the photo and daily values on “Today”";
+"ns.help3.logging.where" = "“Today”: plus button with Photo, Barcode, Search and Saved";
+"ns.help3.diary.where" = "“Today”: tap an entry, swipe it sideways or press and hold";
+"ns.help3.weekly.where" = "Progress; set your goal under Profile › My goals";
+"ns.help3.expenditure.where" = "Progress: card “Changes in energy expenditure”, once there is enough data";
+
+// D166
+"ns.help3.map.progress" = "Weight, calories and nutrients over longer periods.";
+
+// D167: Hilfe-Artikel der neuen Oberfläche
+"ns.help3.diary.title" = "Edit, save and repeat entries";
+"ns.help3.diary.body" = "On “Today”, tap an entry to see and change its amount and values. Swipe right: “Save” or “Log again”. Swipe left: delete; for a few seconds you can bring it back with “Undo”. Press and hold offers the same actions; pick another day in the week bar at the top.";
+"ns.help3.logging.body" = "Use the plus button on “Today”: Photo, Barcode, Search and Saved, plus Workout and Weight. Search finds foods from the database and your own foods and dishes. Only what you photograph or describe for an estimate is sent to the AI service.";
+
+// D171: „Wo“-Zeilen der neuen Oberfläche
+"ns.help3.data.where" = "Profile › Export and backup; “Delete all data” at the bottom of Profile";
+"ns.help3.shortcuts.where" = "Home Screen: press and hold the app icon; Siri and the Shortcuts app";
+"ns.help3.subscription.where" = "Profile › Subscription";
+
+// D172
+"ns.help3.protection.where" = "“Today”: notice below the week bar; in Profile, “Help” then moves to the top";
+
+// D163: Suchbeispiel (nur Tests)
+"ns.help3.search.goal" = "change goal";
+
+// D178
+"ns.help3.protection.body" = "If you stated a history of an eating disorder in the questionnaire or your weight is very low, GainPlate becomes calmer: no remaining numbers, no streaks, no food ideas and no suggestions to eat more. You find help contacts in Profile under “Help”. GainPlate does not replace medical care.";
+
+/* D179/D180: Hilfe P8 und Grundlagen auf der neuen Oberfläche */
+"ns.help.protein.where" = "Profile › My goals";
+"ns.help.macros.where" = "Profile › My goals";
+"ns.help.weighing.where" = "Progress: log weight; reminder under Profile › Reminders";
+"ns.help.goalGain.where" = "Profile › My goals";
+"ns.help.goalMaintain.where" = "Profile › My goals";
+"ns.help.goalLose.where" = "Profile › My goals";
+"ns.help.loseSafety.where" = "Profile › My goals";
+"ns.help.appetite.where" = "You log meals on “Today”";
+"ns.help.training.where" = "Not part of the new interface; you log workouts with the plus button on “Today”";
+"ns.help.programStyles.where" = "Not part of the new interface";
+"ns.help.weekBudget.where" = "Not part of the new interface";
+"ns.help.weekPlan.where" = "Not part of the new interface";
+"ns.help.barcode.where" = "“Today”: plus button › Barcode";
+"ns.help.health.where" = "Profile › Apple Health";
+"ns.help.reminders.where" = "Profile › Reminders";
+"ns.help.backup.where" = "Profile › Export and backup";
+"ns.help.missedDays.where" = "“Today”: pick the day in the week strip and add entries";
+"ns.help.missedDays.body" = "It happens to everyone. A day without entries does not count as 0 in the weekly check, it is simply missing. You can add meals later on “Today”, even roughly with “approx.”. If a day with few entries looks incomplete, “Today” asks once, calmly. With “No, not everything” that day does not count in the weekly check, and your target stays as it is while there are too few usable days. It is about the average over weeks, not a perfect day.";
+"ns.p8.basics.calm.body" = "For you, numbers move into the background: no remaining amounts, no streaks, no pressure. Eating regularly and having good support matter more than any number. You can find help contacts in Profile under “Help” at any time. The app does not replace medical or therapeutic care.";
+/* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
+"z2.range.line" = "Usually between %1$@ and %2$@ kcal";
+"z2.range.origin" = "estimated from your photo";
+"z2.range.joined" = "%1$@ · %2$@";
+"s2.days.title" = "Days with entries: %d of %d";
+"s2.days.note" = "The last 7 days. A day off is not a setback.";

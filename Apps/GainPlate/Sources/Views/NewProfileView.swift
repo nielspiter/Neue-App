@@ -47,7 +47,7 @@ enum NewProfileRows {
     }
 
     enum Row: String, CaseIterable, Identifiable {
-        case angaben, goals, reminders, health, subscription, data, help, legal, deleteAll
+        case angaben, goals, reminders, health, settings, subscription, data, help, legal, deleteAll
 
         var id: String { rawValue }
         var titleKey: String { "np13.row." + rawValue }
@@ -59,6 +59,8 @@ enum NewProfileRows {
             case .goals: return .pages([.goalEditor, .dailyTargets])
             case .reminders: return .page(.reminders)
             case .health: return .page(.health)
+            // Einstellungen wie im Leitbild (D31): Einheiten, Widgets, Aufbau von Heute.
+            case .settings: return .pages([.units, .widgets, .todayLayout])
             case .subscription: return .subscription
             case .data: return .pages([.export, .backup])
             case .help: return .page(.helpCenter)
@@ -75,6 +77,7 @@ enum NewProfileRows {
             case .goals: return "scope"
             case .reminders: return "bell"
             case .health: return "heart"
+            case .settings: return "gearshape"
             case .subscription: return "sparkles"
             case .data: return "tray.and.arrow.up"
             case .help: return "questionmark.circle"
@@ -94,7 +97,7 @@ enum NewProfileRows {
     }
 
     /// Feste Reihenfolge.
-    static let order: [Row] = [.angaben, .goals, .reminders, .health, .subscription, .data, .help, .legal, .deleteAll]
+    static let order: [Row] = [.angaben, .goals, .reminders, .health, .settings, .subscription, .data, .help, .legal, .deleteAll]
 
     /// Seiten des alten Plan-Reiters, die auf der neuen Oberfläche nicht als Zeile stehen.
     static let hiddenOldPages: [SettingsPage] = [
@@ -151,6 +154,13 @@ struct NewProfileView: View {
                     if DepthTestLog.isAvailable && !NewSurface.released {
                         TestSurfaceSwitch().surfaceCard()
                     }
+                    // D99: Fassung unten klein (hilft bei Rückmeldungen aus TestFlight), wie im Leitbild.
+                    Text(T("ns.profile.version", AppName.display, HelpCenter.appVersion,
+                           (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "–"))
+                        .font(.caption)
+                        .foregroundColor(style.secondaryText.color)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, style.spacing.m)
                 }
                 .padding(.horizontal, style.spacing.m)
                 .padding(.vertical, style.spacing.m)
@@ -167,6 +177,8 @@ struct NewProfileView: View {
             // Bilder: dieselben Startargumente wie im alten Plan (`-showTargets YES` öffnet die Tagesziele).
             .onAppear {
                 if settingsTarget == nil, let route = ScreenshotSupport.planRoute { settingsTarget = route }
+                // D130: `-adPage reminders` usw. öffnet eine Einstellungsseite direkt (nur Bildschirmfotos).
+                if settingsTarget == nil, let page = ScreenshotSupport.appDataPageArgument { settingsTarget = SettingsRoute(page: page) }
             }
             .confirmationDialog(T("np13.delete.confirmTitle"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("np13.delete.confirm"), role: .destructive) { deleteEverything() }
@@ -223,7 +235,7 @@ struct NewProfileView: View {
         case .page(let page):
             SettingsDestination(page: page, anchor: nil)
         case .pages(let pages):
-            NewProfileSubpage(title: T(row.titleKey), pages: pages)
+            NewProfileSubpage(title: T(row.titleKey), pages: pages, showsLanguage: row == .settings)
         case .subscription:
             NewProfileSubscriptionPage()
         case .legal:
@@ -248,6 +260,9 @@ struct NewProfileView: View {
 private struct NewProfileSubpage: View {
     let title: String
     let pages: [SettingsPage]
+    /// D43: Zeile „Sprache“ (Leitbild Nr. 95). Öffnet die iPhone-Einstellungen dieser App, dort gibt es die Sprache je App.
+    var showsLanguage: Bool = false
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         List {
@@ -257,6 +272,14 @@ private struct NewProfileSubpage: View {
                 } label: {
                     PurposeRow(title: page.title, purpose: page.purpose, systemImage: page.symbol)
                 }
+            }
+            if showsLanguage, let url = URL(string: UIApplication.openSettingsURLString) {
+                Button {
+                    openURL(url)
+                } label: {
+                    PurposeRow(title: T("ns.language"), purpose: T("ns.language.d"), systemImage: "globe")
+                }
+                .buttonStyle(.plain)
             }
         }
         .navigationTitle(title)

@@ -96,7 +96,7 @@ enum BasicsLesson: String, CaseIterable, Identifiable {
         case .protein: return T("p8.basics.protein.body")
         case .trend: return T("p8.basics.trend.body")
         case .estimate: return T("p8.basics.estimate.body")
-        case .calm: return T("p8.basics.calm.body")
+        case .calm: return NewSurface.isOn ? T("ns.p8.basics.calm.body") : T("p8.basics.calm.body")
         case .goal:
             switch BasicsLesson.goalText(plan: plan) {
             case .gain: return T("p8.basics.goal.gain")

@@ -160,4 +160,13 @@ final class NewTodayTests: XCTestCase {
         XCTAssertEqual(macros.map(\.key), ["protein", "carbs", "fat"])
         XCTAssertEqual(macros.map(\.text), ["22 g", "8 g", "0 g"])
     }
+
+    /// D58: Ohne Namen gilt die Mahlzeit nach Tageszeit; ein Name bleibt, wie er ist.
+    func testDisplayNameFallsBackToSlot() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC")!
+        let noon = Date(timeIntervalSince1970: 1_796_428_800 + 12 * 3600)
+        XCTAssertEqual(NewTodayRows.displayName("  ", date: noon, slots: MealSlots.standard, calendar: cal), T("slot.lunch"))
+        XCTAssertEqual(NewTodayRows.displayName("Skyr", date: noon, slots: MealSlots.standard, calendar: cal), "Skyr")
+    }
 }

@@ -311,3 +311,55 @@ privat-n17-profil-schutz -shotStage 2 -seedDemo YES -seedED YES -newSurface YES 
 privat-n18-heute-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 privat-n19-heute-dunkel -shotStage 2 -seedDemo YES -newSurface YES
+light
+privat-n20-alle-wiegungen -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -showWeighIns YES
+privat-n21-eigene-lebensmittel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotSearchTab foods
+privat-n22-erinnerungen -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -adPage reminders
+privat-n23-apple-health -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -adPage health
+privat-n24-einheiten -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -adPage units
+privat-n25-hilfe -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -adPage helpCenter
+privat-n26-mahlzeit-detail -shotStage 2 -seedDemo YES -newSurface YES -shotNewDetail YES
+privat-n27-gewicht-eintragen -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -shotNewWeight YES
+dark
+privat-n28-fortschritt-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab progress
+light
+privat-n29-training-eintragen -shotStage 2 -seedDemo YES -newSurface YES -shotNewTraining YES
+dark
+privat-n30-profil-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile
+light
+privat-n31-portion -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -shotNewPortion Banane
+privat-n32-fortschritt-energie -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -shotEnergy YES -scrollTo energy
+
+# GP-0017 (D192) Vorher-Nachher: je Hauptbildschirm Stufe 1 (s1) gegen -surfaceStage2 YES (s2), hell und dunkel.
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-s2-]
+light
+privat-s2-heute-s1-hell -shotStage 2 -seedDemo YES -newSurface YES
+privat-s2-heute-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
+privat-s2-eintragen-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES
+privat-s2-eintragen-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 YES
+privat-s2-foto-ergebnis-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
+privat-s2-foto-ergebnis-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES
+privat-s2-suche-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES
+privat-s2-suche-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -surfaceStage2 YES
+privat-s2-strichcode-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES
+privat-s2-strichcode-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES -surfaceStage2 YES
+privat-s2-fortschritt-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab progress
+privat-s2-fortschritt-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 YES
+privat-s2-profil-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile
+privat-s2-profil-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES
+dark
+privat-s2-heute-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES
+privat-s2-heute-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
+privat-s2-eintragen-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES
+privat-s2-eintragen-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 YES
+privat-s2-foto-ergebnis-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
+privat-s2-foto-ergebnis-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES
+privat-s2-suche-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES
+privat-s2-suche-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -surfaceStage2 YES
+privat-s2-strichcode-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES
+privat-s2-strichcode-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES -surfaceStage2 YES
+privat-s2-fortschritt-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab progress
+privat-s2-fortschritt-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 YES
+privat-s2-profil-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile
+privat-s2-profil-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES
+light

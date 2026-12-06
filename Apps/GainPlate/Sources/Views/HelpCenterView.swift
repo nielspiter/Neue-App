@@ -14,20 +14,40 @@ struct HelpCenterView: View {
         // Paket P8: Artikel für alle drei Ziele; Abnehmen und Schutzfall regelt `P8Help.isVisible`.
         let results = HelpCenter.search(query, plan: planStore.plan)
         List {
+            // D61 (Leitbild Nr. 44): Themen-Knöpfe füllen die Suche mit einem Stichwort.
+            if query.isEmpty && NewSurface.isOn {
+                Section {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(HelpTopics.all, id: \.word) { topic in
+                                Button {
+                                    query = topic.word
+                                } label: {
+                                    Label(topic.title, systemImage: topic.symbol)
+                                        .font(.subheadline)
+                                }
+                                .buttonStyle(.bordered)
+                            }
+                        }
+                    }
+                } header: {
+                    Text(T("ns.help.topics"))
+                }
+            }
             if query.isEmpty {
                 Section {
                     AppMapView()
                 } header: {
                     Text(T("help3.mapSection"))
                 } footer: {
-                    Text(T("help3.mapSection.footer"))
+                    Text(NewSurface.isOn ? T("ns.help3.mapSection.footer") : T("help3.mapSection.footer"))
                 }
                 BasicsHelpSection()
             }
             Section {
                 if results.isEmpty {
                     Text(T("help3.noResults"))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                 } else {
                     ForEach(results) { article in
                         NavigationLink {
@@ -38,12 +58,12 @@ struct HelpCenterView: View {
                                     Text(article.title)
                                     Text(article.whereToFind)
                                         .font(.footnote)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(Color.surfaceSecondary)
                                         .lineLimit(2)
                                 }
                             } icon: {
                                 Image(systemName: article.symbol)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Color.surfaceSecondary)
                             }
                         }
                     }
@@ -57,6 +77,8 @@ struct HelpCenterView: View {
                 Section {
                     Button {
                         HelpTips.reset()
+                        // D82: auf der neuen Oberfläche auch die Foto-Kurzanleitung und die Strichcode-Einweisung.
+                        if NewSurface.isOn { NewSurfacePrefs.resetIntros() }
                         Haptics.success()
                         withAnimation { tipsReset = true }
                     } label: {
@@ -72,6 +94,7 @@ struct HelpCenterView: View {
             // Nur Bildschirmfotos (`-p8HelpQuery Eiweiß`): Suche schon ausgefüllt.
             if query.isEmpty, let shot = P8Start.helpQueryShot { query = shot }
         }
+        .surfaceFormBackground()
         .navigationTitle(T("help3.title"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -137,11 +160,12 @@ struct HelpArticleView: View {
             Section {
                 Label(article.whereToFind, systemImage: "arrow.turn.down.right")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.surfaceSecondary)
             } header: {
                 Text(T("help3.whereHeader"))
             }
         }
+        .surfaceFormBackground()
         .navigationTitle(article.title)
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -161,14 +185,27 @@ struct AppMapView: View {
         return names.isEmpty ? nil : T("plan3.map.areas", names.joined(separator: ", "))
     }
 
+    /// D166: Zweck-Zeilen der neuen Oberfläche (ohne Einblicke, Profil statt Plan).
+    private func purpose(_ tab: SettingsIndex.Tab) -> String {
+        guard NewSurface.isOn else { return tab.purpose }
+        switch tab {
+        case .plan: return T("ns.help3.map.profile")
+        case .progress: return T("ns.help3.map.progress")
+        default: return tab.purpose
+        }
+    }
+
     var body: some View {
         let audience: SettingsAudience = SettingsAudience.current(plan: planStore.plan)
-        let tabs: [SettingsIndex.Tab] = SettingsIndex.Tab.allCases
+        // D160: Die neue Oberfläche hat nur Heute, Foto, Fortschritt und Profil.
+        let tabs: [SettingsIndex.Tab] = NewSurface.isOn
+            ? [.today, .photo, .progress, .plan]
+            : SettingsIndex.Tab.allCases
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(tabs.enumerated()), id: \.offset) { index, tab in
                 HStack(alignment: .top, spacing: 12) {
                     VStack(spacing: 0) {
-                        Image(systemName: tab.symbol)
+                        Image(systemName: NewSurface.isOn && tab == .plan ? "person.crop.circle" : tab.symbol)
                             .font(.body.weight(.medium))
                             .foregroundStyle(tab == .photo ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.primary))
                             .frame(width: 32, height: 32)
@@ -180,15 +217,16 @@ struct AppMapView: View {
                         }
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(tab.title).font(.subheadline.weight(.semibold))
-                        Text(tab.purpose)
+                        Text(NewSurface.isOn && tab == .plan ? T("ns.tab.profile") : tab.title)
+                            .font(.subheadline.weight(.semibold))
+                        Text(purpose(tab))
                             .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.surfaceSecondary)
                             .fixedSize(horizontal: false, vertical: true)
-                        if let line = areaLine(tab, audience) {
+                        if !NewSurface.isOn, let line = areaLine(tab, audience) { // D168: Profil hat eigene Zeilen
                             Text(line)
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Color.surfaceSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -198,5 +236,21 @@ struct AppMapView: View {
             }
         }
         .padding(.vertical, 6)
+    }
+}
+
+/// D61: Themen im Hilfe-Zentrum; das Stichwort geht in die vorhandene Suche.
+enum HelpTopics {
+    struct Topic {
+        let title: String
+        let word: String
+        let symbol: String
+    }
+
+    static var all: [Topic] {
+        [Topic(title: T("ns.help.topic.log"), word: T("ns.help.topic.log.q"), symbol: "plus.circle"),
+         Topic(title: T("ns.help.topic.goals"), word: T("ns.help.topic.goals.q"), symbol: "scope"),
+         Topic(title: T("ns.help.topic.sub"), word: T("ns.help.topic.sub.q"), symbol: "sparkles"),
+         Topic(title: T("ns.help.topic.data"), word: T("ns.help.topic.data.q"), symbol: "tray.and.arrow.up")]
     }
 }
