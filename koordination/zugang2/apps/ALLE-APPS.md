@@ -19,3 +19,9 @@ Gilt zusätzlich zu `../ALLGEMEIN.md`. Grundlage: `CLAUDE.md` im Projekt (gemein
 
 ## Apps
 Je App eine Datei in diesem Ordner (`<App>.md`) mit eigenen Regeln, Zweig und Stand. Kommt eine neue App dazu, wird ihre Datei beim ersten Auftrag angelegt.
+
+## Video-Recherche mit Gemini (gemeldet vom Chat „Apotheke · Gehirn · Teil 1“ am 6.12.2026 23:29 UTC, Wunsch von Niels; noch nicht von Niels in diesem Bereich bestätigt)
+- Wunsch: Für Intensivrecherchen, besonders Vorführ- und Schulungsvideos von Branchenführern, Gemini nutzen und daraus Aufbau, Design und Arbeitsweise lernen.
+- Technik: OpenAI-kompatibler Endpunkt `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`, Bearer-Schlüssel, Modell `gemini-3.5-flash`, YouTube-Link als `image_url`. Vorlage `werkzeuge/video_gemini.py` und `docs/Recherche_mit_Gemini.md` im Repo nielspiter/apotheken-gehirn.
+- Schlüssel: fehlt in der Apps-Umgebung; erst bei konkretem Bedarf per Schlüssel-Formular (request_credential, Host generativelanguage.googleapis.com) bei Niels anfragen. Nie ins Repo oder in den Chat.
+- Grenzen: nur öffentliche Videos; keine Personen- oder Nutzerdaten an Gemini; Ergebnisse in eigenen Worten; keine fremden Bilder oder Texte übernehmen.
