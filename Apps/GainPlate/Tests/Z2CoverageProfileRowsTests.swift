@@ -140,7 +140,7 @@ final class Z2CoverageProfileRowsTests: XCTestCase {
         let groups = NewProfileRows.grouped(NewProfileRows.order, protection: false)
         XCTAssertEqual(groups.map { $0.group.rawValue }, ["me", "goals", "data", "help"])
         XCTAssertEqual(groups.map { $0.rows.map(\.rawValue) },
-                       [["angaben", "health", "settings", "subscription"], ["goals", "reminders"],
+                       [["angaben", "settings", "subscription"], ["goals", "reminders", "health"],
                         ["data", "deleteAll"], ["help", "legal"]])
     }
 

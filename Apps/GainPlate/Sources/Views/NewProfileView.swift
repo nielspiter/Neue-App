@@ -126,8 +126,9 @@ enum NewProfileRows {
     /// Reine Zuordnung Zeile → Gruppe. Jede Zeile gehört genau einer Gruppe.
     static func group(of row: Row) -> Group {
         switch row {
-        case .angaben, .health, .settings, .subscription: return .me
-        case .goals, .reminders: return .goals
+        case .angaben, .settings, .subscription: return .me
+        // GP-0132 (Nr. 97): Apple Health steht wie die übrigen Tracking-Zeilen in „Ziele und Tracking“.
+        case .goals, .reminders, .health: return .goals
         case .data, .deleteAll: return .data
         case .help, .legal: return .help
         }
@@ -196,8 +197,10 @@ struct NewProfileView: View {
     /// Direktlink auf eine Einstellungsseite (wie im alten Plan).
     @State private var settingsTarget: SettingsRoute?
     @State private var confirmDelete = false
-    /// D232: Öffnet „Ringfarben erklärt“ aus der Hilfe-Gruppe (nur Stufe 2).
-    @State private var showRings = false
+    /// GP-0132: Zusatzseite aus „Ziele und Tracking“ oder „Support und Rechtliches“ (Ringfarben, PDF-Bericht; Stufe 2).
+    @State private var extraPage: Z2ProfileExtras.Extra?
+    /// GP-0132 (Nr. 97): Gewichtsverlauf als Blatt, wie aus dem Fortschritt.
+    @State private var showWeightLog = false
     /// GP-0099 (D269): Die Sprach-Zeile öffnet die App-Einstellungen von iOS.
     @Environment(\.openURL) private var openURL
 
@@ -243,8 +246,11 @@ struct NewProfileView: View {
             .navigationDestination(item: $settingsTarget) { route in
                 SettingsDestination(page: route.page, anchor: route.anchor)
             }
-            .navigationDestination(isPresented: $showRings) {
-                NewRingsExplainedView()
+            .navigationDestination(item: $extraPage) { extra in
+                extraDestination(extra)
+            }
+            .sheet(isPresented: $showWeightLog) {
+                NavigationStack { WeightLogView() }
             }
             // Bilder: dieselben Startargumente wie im alten Plan (`-showTargets YES` öffnet die Tagesziele).
             .onAppear {
@@ -288,7 +294,11 @@ struct NewProfileView: View {
                 }
                 if entry.group == .me && Z2LanguageRow.isShown() { languageCard }
                 if entry.group == .me && Z2Units.isOn() { Z2UnitsCardView() }
-                if entry.group == .help && NewProfileRingsLink.isShown() { ringsCard }
+                // GP-0132: Gewichtsverlauf und Ringfarben in „Ziele und Tracking“; Vorschlag, Support und Bericht unter
+                // „Support und Rechtliches“ (D232: Ringfarben vorher unter Hilfe).
+                ForEach(Z2ProfileExtras.extras(in: entry.group, gate: gate)) { extra in
+                    extraCard(extra)
+                }
             }
         }
     }
@@ -356,27 +366,27 @@ struct NewProfileView: View {
         .accessibilityHint(T("gp99.language.hint"))
     }
 
-    /// D232: Zeile „Ringfarben erklärt“ in der Hilfe-Gruppe; gleicher Aufbau wie `rowCard`, Stufe 2 ohne Löschweg.
-    private var ringsCard: some View {
+    /// GP-0132: Zusatzzeile (gleicher Aufbau wie `rowCard`). Mail-Zeilen öffnen nur die Mail-App (Pfeil nach außen).
+    private func extraCard(_ extra: Z2ProfileExtras.Extra) -> some View {
         Button {
-            showRings = true
+            openExtra(extra)
         } label: {
             HStack(spacing: style.spacing.m) {
-                Image(systemName: "circle.dotted")
+                Image(systemName: extra.symbol)
                     .font(.body.weight(.regular))
                     .foregroundStyle(style.kcalAccent.color)
                     .z2IconSlot(28)
                 VStack(alignment: .leading, spacing: style.spacing.xs) {
-                    Text(T("ns.rings.row"))
+                    Text(T(extra.titleKey))
                         .font(.body.weight(.semibold))
                         .foregroundStyle(style.primaryText.color)
-                    Text(T("ns.rings.row.d"))
+                    Text(T(extra.purposeKey))
                         .font(.footnote)
                         .foregroundStyle(style.secondaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: style.spacing.s)
-                Image(systemName: "chevron.right")
+                Image(systemName: extra.opensMail ? "arrow.up.forward" : "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(style.secondaryText.color)
             }
@@ -386,8 +396,26 @@ struct NewProfileView: View {
         }
         .buttonStyle(.plain)
         .surfaceCard()
-        .accessibilityLabel(T("ns.rings.row"))
-        .accessibilityHint(T("ns.rings.row.d"))
+        .accessibilityLabel(T(extra.titleKey))
+        .accessibilityHint(T(extra.purposeKey))
+    }
+
+    private func openExtra(_ extra: Z2ProfileExtras.Extra) {
+        switch extra {
+        case .weightHistory: showWeightLog = true
+        case .rings, .report: extraPage = extra
+        case .featureRequest: if let url = FeatureSuggestion.mailURL() { openURL(url) }
+        case .supportMail: if let url = SupportMail.mailURL() { openURL(url) }
+        }
+    }
+
+    @ViewBuilder
+    private func extraDestination(_ extra: Z2ProfileExtras.Extra) -> some View {
+        switch extra {
+        case .rings: NewRingsExplainedView()
+        case .report: Z2SummaryReportView()
+        case .weightHistory, .featureRequest, .supportMail: EmptyView()
+        }
     }
 
     /// Nr. 20: eigener Datenkarten-Text `gp26.dataCard.body` (alle Datenflüsse laut Datenblatt; `priv9.sentence` bleibt die Begrüßung).
@@ -501,6 +529,10 @@ private struct NewProfileSubpage: View {
             // GP-0063 (D233): Erscheinungsbild nur in der neuen Oberfläche mit Stufe 2.
             if showsLanguage, Z2Appearance.isActive() {
                 Z2AppearancePicker()
+            }
+            // GP-0132 (Nr. 94): Übertrag übriger Kalorien; zeigt sich nur in Stufe 2 und nie im Schutzfall.
+            if showsLanguage {
+                Z2RolloverSection()
             }
         }
         .navigationTitle(title)
