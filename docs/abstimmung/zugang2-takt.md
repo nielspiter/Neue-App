@@ -23,3 +23,4 @@ Zeit UTC | Auftrag | Modell | geliefert | Grund, falls nein
 2026-12-05 22:41 | A-2026-12-05-15 | Opus 5.5 | ja | 
 2026-12-05 22:41 | A-2026-12-05-14 | Sonnet 5.5 | nein | keine abrufbare Preisquelle (blockiert)
 2026-12-05 22:45 | A-18: D163, D167, D171, D156 | Sonnet 5.5, Opus 5.5 | ja | 
+2026-12-06 14:59 | WW-0033 | Sonnet | ja | 
