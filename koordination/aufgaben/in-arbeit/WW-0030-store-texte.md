@@ -7,8 +7,8 @@
 | Eingaben | Zweig `claude/project-thread-e4wcma` ab 3405fb80; `docs/MESSLATTE.md`. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2 (Sonnet-Helfer, Prüfung Opus), seit 6.12. 13:31 UTC; Prüfung und Übernahme Wiederwert-Strang |
-| Ergebnis | – |
+| Bearbeiter und Prüfer | Zugang 2 (Sonnet-Helfer, Prüfung Opus); Prüfung und Übernahme Wiederwert-Strang |
+| Ergebnis | PR 182 (ff5c4f0d), nach e4wcma, nicht gemergt. Nur Apps/Wiederwert/STORE.md ([skip ci], kein Bau nötig). Untertitel, Werbetext, Beschreibung, Stichworte DE+EN und 7 Bildtexte für die neue Oberfläche; gilt erst mit NewSurface.released = true (Tabelle „Nur mit neuer Oberfläche“). Jede Aussage gegen den Code geprüft; Datenschutz-Befunde aus WW-0028 eingebaut („Entwurf“, „in der App auf deinem iPhone“, Backup, Übertragung an OpenAI). Zeichengrenzen eingehalten (Zählung im PR; Beschreibung DE 3961/4000 – die alte lag mit 4125 darüber). Preise und Name unverändert. Rechtsfragen für Niels in STORE.md Punkt 13 und im PR. Offen: Prüfhinweise für Apple und Bezahlseite („fertigen Inserat“) nicht Teil des Pakets; Store-Bilder der neuen Oberfläche noch nicht aufgenommen. |
 
 **Regel (Wiederwert-Strang 6.12. 09:59 UTC):** Neue Stellen fragen nur `NewSurface.isOn` ab, kein `@AppStorage` und kein direktes Lesen des Schlüssels `newSurface`.
 
