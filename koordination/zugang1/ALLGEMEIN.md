@@ -56,4 +56,4 @@ Urteil: Die Regeln von Zugang 2 (ein Chat je Bereich, Wechsel nach der ersten au
 - Chrome-Zugriff auf Niels' Mac ist für Verwaltung freigegeben (Grenzen wie bisher: keine Passwörter, keine privaten Daten, Geld/Recht/Einreichen nur mit seinem Ja).
 - Technische Grenze (6.12.): Chats im alten Claude-Projekt „App bauen“ sind aus Claude Code nicht erreichbar (Nachricht und Wecker:
   „not found“). Darum werden ihre Aufgaben in Claude-Code-Chats überführt, nachdem ihr Projektordner ins Repo kopiert ist
-  (Ablage  auf cznay1).
+  (Ablage `koordination/projektordner/` auf cznay1).
