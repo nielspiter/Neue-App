@@ -4414,9 +4414,9 @@
 
 /* Test-Schalter nahe Fassung */
 "ns.test.switch" = "Neue Oberfläche (Test)";
-"ns.test.switch.d" = "Nur in der Test-Fassung: zwischen der bisherigen und der neuen Oberfläche wechseln. Deine Einträge bleiben gleich.";
+"ns.test.switch.d" = "Nur Test-Fassung: zwischen bisheriger und neuer Oberfläche wechseln.";
 "ns.test.stage2" = "Eigenes Aussehen (Test)";
-"ns.test.stage2.d" = "Nur in der Test-Fassung: neue Farben und Formen statt des bisherigen Aussehens. Gilt nach dem nächsten Start der App. Deine Einträge bleiben gleich.";
+"ns.test.stage2.d" = "Nur Test-Fassung: neue Farben und Formen, gilt ab dem nächsten Start.";
 
 /* Auflage Angaben und Kennzeichen */
 "pd1.sex" = "Geschlecht";
@@ -4455,7 +4455,7 @@
 "ns.search.recent" = "Zuletzt";
 "ns.search.describe" = "Mit Worten beschreiben";
 "ns.search.describe.d" = "Die Werte werden aus deinem Text geschätzt.";
-"ns.search.emptyIdle" = "Hier erscheinen deine gespeicherten und zuletzt gegessenen Lebensmittel. Such oben nach etwas, um zu beginnen.";
+"ns.search.emptyIdle" = "Hier erscheinen Gespeichertes und Zuletzt-Gegessenes. Such oben etwas.";
 "ns.search.tooShort" = "Gib mindestens zwei Buchstaben ein.";
 "ns.search.loading" = "Suche läuft …";
 "ns.search.empty" = "Nichts gefunden für „%@“. Beschreibe es mit Worten oder lege es von Hand an.";
@@ -4495,7 +4495,7 @@
 "ns.pending.remove" = "Entfernen";
 
 /* Neue Oberfläche: Tagesziele */
-"ns.goals.balance" = "Die Werte gehen immer auf: Änderst du Kalorien oder Eiweiß, passen sich die Kohlenhydrate an. Änderst du Kohlenhydrate oder Fett, passen sich die Kalorien an.";
+"ns.goals.balance" = "Die Werte gehen auf: Ändert sich einer, passen sich die anderen an.";
 "ns.goals.range" = "Möglich: %@ bis %@";
 "ns.goals.clamped" = "Wird als %@ gesichert.";
 "ns.goals.save" = "Sichern";
@@ -4509,7 +4509,7 @@
 "ns.goal.progress" = "%@ %% des Wegs zum Ziel";
 
 /* Neue Oberfläche: Ziel und Tempo beim Halten */
-"ns.goal.hold.info" = "Beim Halten und beim Körperumbau bleibt dein Gewicht etwa gleich. Darum gibt es hier kein Zielgewicht und kein Tempo. Kalorien und Nährwerte stellst du unter „Tagesziele“ ein.";
+"ns.goal.hold.info" = "Beim Halten bleibt dein Gewicht etwa gleich: kein Zielgewicht, kein Tempo.";
 /* P4: gesicherte Auswertung abgelaufen */
 "ns.pending.expired" = "Eine ältere Foto-Auswertung wurde nach 7 Tagen ohne Öffnen entfernt.";
 
@@ -4521,7 +4521,7 @@
 "ns.micro.ring.a11y.known" = "%@: %@ von %@, Ring zu %d Prozent gefüllt";
 "ns.micro.ring.a11y.plain" = "%@: %@";
 "ns.micro.ring.a11y.unknown" = "%@: nicht bekannt";
-"ns.micro.ring.note" = "Bei Ballaststoffen und Natrium zeigt der Ring den Stand zum Richtwert. Ein voller Ring bleibt voll.";
+"ns.micro.ring.note" = "Der Ring zeigt den Stand zum Richtwert. Voll bleibt voll.";
 "ns.pages.a11y" = "Karte %d von %d";
 "s2.today.more" = "Mehr Nährwerte";
 "s2.today.less" = "Weniger zeigen";
@@ -4535,7 +4535,7 @@
 "ns.search.tab.saved" = "Gespeichert";
 "ns.search.createDish" = "Mahlzeit erstellen";
 "ns.search.createFood" = "Lebensmittel anlegen";
-"ns.search.dishes.empty" = "Noch keine eigenen Mahlzeiten. Lege eine aus mehreren Zutaten an, dann trägst du sie mit einem Tipp ein.";
+"ns.search.dishes.empty" = "Noch keine eigenen Mahlzeiten. Lege eine aus Zutaten an.";
 "ns.search.foods.empty" = "Noch keine eigenen Lebensmittel. Lege eins mit den Werten von der Packung an.";
 "ns.search.saved.empty" = "Noch nichts gespeichert. Tippe bei einem Eintrag auf das Lesezeichen.";
 "ns.water.add.a11y" = "%d Milliliter Wasser eintragen";
@@ -4545,10 +4545,10 @@
 "ns.bmi.band1" = "im üblichen Bereich";
 "ns.bmi.band2" = "über dem üblichen Bereich";
 "ns.bmi.band3" = "deutlich darüber";
-"ns.bmi.note" = "Aus deinem letzten Gewicht und deiner Größe. Nur ein grober Richtwert, sagt nichts über Muskeln oder Gesundheit und ist keine Diagnose.";
+"ns.bmi.note" = "Aus letztem Gewicht und Größe. Grober Richtwert, keine Diagnose.";
 "z2.bmi.link" = "Was der BMI sagt";
 "z2.bmi.title" = "Was der BMI sagt";
-"z2.bmi.intro" = "Der BMI setzt dein Gewicht ins Verhältnis zu deiner Größe. Die Bereiche unten gelten für Erwachsene.";
+"z2.bmi.intro" = "Der BMI setzt Gewicht und Größe ins Verhältnis. Bereiche gelten für Erwachsene.";
 "z2.bmi.yours" = "Dein Wert";
 "z2.bmi.marker" = "Dein Bereich";
 "z2.bmi.range0" = "unter 18,5";
@@ -4563,7 +4563,7 @@
 "z2.bmi.limit2" = "Für Kinder und Jugendliche gelten andere Maßstäbe.";
 "z2.bmi.limit3" = "Bei Schwangeren, älteren Menschen und Sportlern ist er weniger aussagekräftig.";
 "z2.bmi.limit4" = "Er ist keine Diagnose. Für sich allein sagt er nichts darüber, wie es dir geht.";
-"z2.bmi.doctor" = "Bei Fragen zu deinem Gewicht oder deiner Gesundheit sprich mit deiner Ärztin oder deinem Arzt.";
+"z2.bmi.doctor" = "Bei Fragen zu Gewicht oder Gesundheit sprich mit deiner Ärztin oder deinem Arzt.";
 "z2.bmi.done" = "Fertig";
 "np13.row.settings" = "Einstellungen";
 "np13.row.settings.d" = "Einheiten, Widgets und Aufbau von Heute.";
@@ -4571,22 +4571,22 @@
 "ns.day.of" = "%@ von %@ %@";
 "ns.day.reached" = "Ziel erreicht";
 "ns.day.open" = "Noch offen";
-"ns.day.note" = "Zeigt, wie weit du heute bei jedem Wert bist. Um Mitternacht beginnt ein neuer Tag. Keine Bewertung und kein medizinischer Rat.";
+"ns.day.note" = "Zeigt den Stand heute je Wert. Neuer Tag ab Mitternacht. Keine Bewertung.";
 "ns.search.more" = "%d weitere Treffer zeigen";
 "ns.week.dayA11y" = "%@, %@ von %@ kcal";
 "ns.week.dayA11y.none" = "%@, nichts eingetragen";
 "ns.rings.title" = "Was die Farben bedeuten";
-"ns.rings.kcal" = "Der große Ring zeigt, wie viel von deinem Kalorienziel heute schon gegessen ist. Voll heißt: Ziel erreicht.";
+"ns.rings.kcal" = "Der große Ring zeigt, wie viel vom Kalorienziel heute gegessen ist.";
 "s2.rings.plate" = "Der Teller füllt sich mit jeder Mahlzeit. Jedes Stück ist eine Mahlzeit des Tages.";
-"ns.rings.macro" = "Der kleine Ring zeigt, wie viel von deinem Tagesziel für diesen Nährwert schon gegessen ist. Mehr als voll wird er nicht.";
+"ns.rings.macro" = "Der kleine Ring zeigt, wie viel vom Tagesziel für diesen Wert gegessen ist.";
 "ns.rings.week.title" = "Die Wochenleiste oben";
-"ns.rings.week" = "Ein Punkt heißt: an diesem Tag ist etwas eingetragen. Der umrandete Tag ist heute, der gefüllte ist der Tag, den du gerade ansiehst.";
-"ns.rings.note" = "Die Farben werten nicht. Es gibt kein Rot für zu wenig oder zu viel, sie zeigen nur den Stand.";
+"ns.rings.week" = "Punkt: etwas eingetragen. Umrandet: heute. Gefüllt: der Tag, den du ansiehst.";
+"ns.rings.note" = "Die Farben werten nicht. Sie zeigen nur den Stand.";
 "ns.rings.row" = "Ringfarben erklärt";
 "ns.rings.row.d" = "Was die Farben und Ringe auf Heute bedeuten. Keine Wertung.";
 "ns.weight.history" = "Alle Wiegungen";
 "ns.language" = "Sprache";
-"ns.language.d" = "Öffnet die iPhone-Einstellungen dieser App. Dort stellst du die Sprache nur für GainPlate um.";
+"ns.language.d" = "Öffnet die iPhone-Einstellungen. Dort stellst du die Sprache für GainPlate um.";
 "ns.appearance" = "Erscheinungsbild";
 "ns.appearance.d" = "Gilt nur für GainPlate. „System“ folgt deinem iPhone.";
 "ns.appearance.system" = "System";
@@ -4652,7 +4652,7 @@
 "ns.week.pickerA11y" = "Woche wählen";
 "ns.energy.title" = "Änderungen im Energieverbrauch";
 "ns.energy.value" = "%@ kcal";
-"ns.energy.note" = "Geschätzt aus Waage und Tagebuch, nur wo genug Daten da sind. Kleine Änderungen sind normal.";
+"ns.energy.note" = "Geschätzt aus Waage und Tagebuch, nur bei genug Daten. Kleine Änderungen sind normal.";
 "ns.energy.a11y.up" = "%@: %@ Kalorien mehr Verbrauch";
 "ns.energy.a11y.down" = "%@: %@ Kalorien weniger Verbrauch";
 "ns.energy.a11y.same" = "%@: Verbrauch etwa gleich";
@@ -4682,7 +4682,7 @@
 "ns.undo.valuesReset" = "Werte zurückgesetzt";
 "ns.detail.resetOrigin" = "Auf Ursprungswerte zurücksetzen";
 "ns.undo.a11y" = "%@. Rückgängig ist möglich, bis du die Leiste schließt.";
-"ns.week.empty" = "In dieser Woche ist noch nichts eingetragen. Sobald du etwas einträgst, erscheinen hier die Balken.";
+"ns.week.empty" = "Diese Woche ist noch nichts eingetragen. Dann erscheinen hier die Balken.";
 "ns.units.preview" = "Beispiel: %@";
 "ns.detail.dayLine" = "Eingetragen für %@";
 "ns.search.yesterday" = "Gestern";
@@ -4756,7 +4756,7 @@
 "ns.help.goalLose.where" = "Profil › Meine Ziele";
 "ns.help.loseSafety.where" = "Profil › Meine Ziele";
 "ns.help.appetite.where" = "Mahlzeiten trägst du auf „Heute“ ein";
-"ns.help.training.where" = "Gibt es auf der neuen Oberfläche nicht; Training trägst du über den Plus-Knopf auf „Heute“ ein";
+"ns.help.training.where" = "Gibt es hier nicht; Training trägst du über das Plus auf „Heute“ ein";
 "ns.help.programStyles.where" = "Gibt es auf der neuen Oberfläche nicht";
 "ns.help.weekBudget.where" = "Gibt es auf der neuen Oberfläche nicht";
 "ns.help.weekPlan.where" = "Gibt es auf der neuen Oberfläche nicht";

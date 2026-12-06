@@ -4414,9 +4414,9 @@
 
 /* Test-Schalter nahe Fassung */
 "ns.test.switch" = "New layout (test)";
-"ns.test.switch.d" = "Test version only: switch between the previous and the new layout. Your entries stay the same.";
+"ns.test.switch.d" = "Test version only: switch between the previous and new layout.";
 "ns.test.stage2" = "Own look (test)";
-"ns.test.stage2.d" = "Test version only: new colours and shapes instead of the current look. Applies after the next app launch. Your entries stay the same.";
+"ns.test.stage2.d" = "Test version only: new colours and shapes, applies after next launch.";
 
 /* Auflage Angaben und Kennzeichen */
 "pd1.sex" = "Sex";
@@ -4495,7 +4495,7 @@
 "ns.pending.remove" = "Remove";
 
 /* Neue Oberfläche: Tagesziele */
-"ns.goals.balance" = "The numbers always add up: change calories or protein and carbs adjust. Change carbs or fat and calories adjust.";
+"ns.goals.balance" = "The numbers add up: change one value and the others adjust.";
 "ns.goals.range" = "Allowed: %@ to %@";
 "ns.goals.clamped" = "Will be saved as %@.";
 "ns.goals.save" = "Save";
@@ -4509,7 +4509,7 @@
 "ns.goal.progress" = "%@%% of the way to your goal";
 
 /* Neue Oberfläche: Ziel und Tempo beim Halten */
-"ns.goal.hold.info" = "When maintaining or recomposing, your weight stays about the same, so there is no goal weight and no pace here. Set calories and macros under “Daily targets”.";
+"ns.goal.hold.info" = "When maintaining, weight stays about the same: no goal weight, no pace.";
 /* P4: gesicherte Auswertung abgelaufen */
 "ns.pending.expired" = "An older photo estimate was removed after 7 days without being opened.";
 
@@ -4521,7 +4521,7 @@
 "ns.micro.ring.a11y.known" = "%@: %@ of %@, ring %d percent full";
 "ns.micro.ring.a11y.plain" = "%@: %@";
 "ns.micro.ring.a11y.unknown" = "%@: not known";
-"ns.micro.ring.note" = "For fiber and sodium, the ring shows where you stand against the reference value. A full ring stays full.";
+"ns.micro.ring.note" = "The ring shows where you stand against the reference. Full stays full.";
 "ns.pages.a11y" = "Card %d of %d";
 "s2.today.more" = "More nutrients";
 "s2.today.less" = "Show less";
@@ -4545,7 +4545,7 @@
 "ns.bmi.band1" = "within the usual range";
 "ns.bmi.band2" = "above the usual range";
 "ns.bmi.band3" = "well above";
-"ns.bmi.note" = "From your latest weight and your height. Only a rough guide, says nothing about muscle or health and is not a diagnosis.";
+"ns.bmi.note" = "From latest weight and height. A rough guide, not a diagnosis.";
 "z2.bmi.link" = "What BMI tells you";
 "z2.bmi.title" = "What BMI tells you";
 "z2.bmi.intro" = "BMI puts your weight in relation to your height. The ranges below apply to adults.";
@@ -4571,22 +4571,22 @@
 "ns.day.of" = "%@ of %@ %@";
 "ns.day.reached" = "Goal reached";
 "ns.day.open" = "Still open";
-"ns.day.note" = "Shows how far along you are with each value today. A new day starts at midnight. No rating and no medical advice.";
+"ns.day.note" = "Shows today’s progress per value. New day at midnight. No rating.";
 "ns.search.more" = "Show %d more results";
 "ns.week.dayA11y" = "%@, %@ of %@ kcal";
 "ns.week.dayA11y.none" = "%@, nothing logged";
 "ns.rings.title" = "What the colors mean";
-"ns.rings.kcal" = "The big ring shows how much of your calorie target you have eaten today. Full means target reached.";
+"ns.rings.kcal" = "The big ring shows how much of your calorie target you ate today.";
 "s2.rings.plate" = "The plate fills with each meal. Each piece is one meal of the day.";
-"ns.rings.macro" = "The small ring shows how much of your daily target for this nutrient you have eaten. It never goes past full.";
+"ns.rings.macro" = "The small ring shows how much of today’s target for this value you ate.";
 "ns.rings.week.title" = "The week bar at the top";
-"ns.rings.week" = "A dot means something is logged on that day. The outlined day is today, the filled one is the day you are looking at.";
-"ns.rings.note" = "The colors do not judge. There is no red for too little or too much, they only show where you are.";
+"ns.rings.week" = "Dot: something logged. Outlined: today. Filled: the day you are viewing.";
+"ns.rings.note" = "The colors do not judge. They only show where you are.";
 "ns.rings.row" = "Ring colors explained";
 "ns.rings.row.d" = "What the colors and rings on Today mean. No judgement.";
 "ns.weight.history" = "All weigh-ins";
 "ns.language" = "Language";
-"ns.language.d" = "Opens the iPhone settings for this app. There you can change the language for GainPlate only.";
+"ns.language.d" = "Opens iPhone settings, where you change the language for GainPlate only.";
 "ns.appearance" = "Appearance";
 "ns.appearance.d" = "Applies to GainPlate only. “System” follows your iPhone.";
 "ns.appearance.system" = "System";
