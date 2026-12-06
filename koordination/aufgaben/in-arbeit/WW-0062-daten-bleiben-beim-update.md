@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` @ f8b5b8a0; Wunsch des Wiederwert-Strangs 6.12. 22:51 UTC. |
 | Klasse und Modell | O (Opus) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | genommen von Zugang 2, 2026-12-06 23:12 UTC (Teil 3); Zugang 2; Prüfung und Übernahme Wiederwert-Strang |
-| Ergebnis | |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 3, Opus-Helfer); geprüft von Zugang 2 (Diff nur ein neuer Test, Lauf-Zweig = PR-Kopf + nur aktive_apps.txt); Übernahme Wiederwert-Strang |
+| Ergebnis | Geliefert 2026-12-06 23:24 UTC: PR https://github.com/nielspiter/Neue-App/pull/276, nur Tests/WW0062UpdateKeepsDataTests.swift. Test legt echten Speicher mit altem ClosetItem (Stand c539ae5f) an und öffnet ihn mit heutigem Modell: alle Werte und Foto da, neue Felder leer, Modell-Kennung angepasst. Lauf https://github.com/nielspiter/Neue-App/actions/runs/47715045292: Executed 393 tests, 1 skipped, 0 failures. Grenze: deckt nur Felder mit Standardwert; Umbenennen/Entfernen braucht künftig VersionedSchema. |
 
 Angelegt von Zugang 1 am 6.12.2026 22:53 UTC. Eigener Zweig `claude/zugang2-ww-0062` von e4wcma f8b5b8a0, PR nach `claude/project-thread-e4wcma`.
