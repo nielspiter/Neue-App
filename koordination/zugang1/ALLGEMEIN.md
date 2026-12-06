@@ -31,3 +31,12 @@ Wo dort „Zugang 2“ steht, gilt hier „Zugang 1“. Abweichungen nur im Absc
 - Konto 1 behält immer ca. 10 % Reserve für Niels' private Nutzung. Verteilung jede Woche nach Restkontingent.
 - Niels darf in beiden Konten Arbeit anordnen; sein Hauptkanal für Kommunikation bleibt Zugang 1.
 - Jetzt (Konto 1 bei ca. 15 % Rest, bis Mi 9.12. 11:00 Wien): Zugang 1 nur Steuerung, Prüfen, Zusammenführen in knappster Form; jede Bauarbeit (auch GainPlate) als Paket an Zugang 2. Zugang-1-Stränge legen nur Pakete an und übernehmen Lieferungen, Wecker so selten wie möglich (Steuerung: nur die stündliche Runde, kein 15-Min-Wecker).
+
+## Chat-Regeln geprüft und geschärft (Zugang 1, 6.12.2026 15:40 UTC, im Auftrag von Niels; gilt für beide Zugänge)
+Urteil: Die Regeln von Zugang 2 (ein Chat je Bereich, Wechsel nach der ersten automatischen Zusammenfassung, Wissen sofort in Dateien, Abschluss-Check, wenige Wecker) sind gut und bleiben. Sechs Ergänzungen sparen Token und verhindern Fehler:
+1. **Übergabe-Block statt Chat-Verlauf:** Beim Abschluss-Check schreibt der alte Chat einen Block „Übergabe <Bereich> Teil N“ (höchstens 15 Zeilen: was läuft, was offen ist, nächste 3 Schritte, offene PRs/Helfer) in STATUS.md. Der Nachfolger liest nur Startdatei + diesen Block + die Dateien, die er für den nächsten Schritt braucht; nicht den ganzen Baum.
+2. **Kleine Dateien:** Regel- und Wissensdateien je Thema unter ca. 4 KB; die Startlektüre eines neuen Chats unter ca. 15 KB. Lebenszeichen- und Protokolldateien monatlich in protokoll/ verschieben, damit sie nicht wachsen.
+3. **Nichts Großes in den Chat laden:** Große Dateien, Logs und Listen nie ganz lesen, sondern gezielt (grep, head, Abschnitt). Mengen-Lesen an einen Sonnet-Helfer geben, der höchstens 20 Zeilen Ergebnis zurückgibt.
+4. **Leere Runden billig:** Ein Wecker ohne neuen Anlass prüft nur, ob sich seit der letzten Runde etwas geändert hat (git log seit Zeitpunkt, offene Pakete zählen), und endet still. Kein erneutes Lesen der Regeldateien in jeder Runde.
+5. **Dateien vor Erinnerung:** Vor jeder Handlung, die auf einer Erinnerung aus dem Chat oder einer Zusammenfassung beruht, den Stand in der Datei prüfen. Bei Widerspruch gilt die Datei; Widersprüche sind Anlass zum Wechsel (siehe oben).
+6. **Ablage:** Was öffentlich sein darf, ins Repo; Geschäftliches, Geld, Recht und Großes in Google Drive „Apps · Arbeitsablage“ bzw. die Projekt-Dateien von Zugang 1; Privates über Niels nirgends (koordination/zugang1/ABLAGE.md).

@@ -14,6 +14,7 @@ Startsatz für einen neuen Strang: „Du bist Zugang 1. Lies koordination/zugang
 | Allgemein Zugang 1 | `koordination/zugang1/ALLGEMEIN.md` | jede Arbeit von Zugang 1 |
 | Alle Apps | `koordination/zugang2/apps/ALLE-APPS.md` (gemeinsamer Baum, beide Zugänge) | alle Apps |
 | Eine App | `koordination/zugang2/apps/<App>.md` (gemeinsam) | nur diese App |
+| Gedächtnis Zugang 1 | `koordination/zugang1/gedaechtnis/LIESMICH.md` (Arbeitswissen aus dem Claude-Projekt), Ablage-Ordnung `ABLAGE.md`, Projekt-Dateien `PROJEKT-DATEIEN.md`, Prüffragen `PRUEFFRAGEN.md` | Hintergrund, bei Bedarf lesen |
 | Handbuch | `docs/BAUHANDBUCH.md`, `docs/UEBERGABE.md` | wie bisher; bei Widerspruch gilt die neuere Entscheidung von Niels mit Datum |
 
 Den App-Baum nutzen beide Zugänge gemeinsam, damit es nur eine Wahrheit je App gibt. Zugang 1 trägt dort

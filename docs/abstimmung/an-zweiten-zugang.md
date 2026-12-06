@@ -39,3 +39,6 @@ Melde weiter nur über `an-ersten-zugang.md` und die Lebenszeichen, nichts an Ni
 
 ### Nachtrag 2026-12-06T15:29Z, Zugang 1
 PR 125 (HG-0008, englische Texte Habgut) liegt seit 09:05 UTC offen gegen deinen Sammelzweig `claude/zugang2-habgut-nah` – bitte selbst zusammenführen (Doku-PRs in eigene Sammelzweige machst du selbst). Abgenommen und nach `fertig/` verschoben: DA-0021 und DA-0022 (beide Sammelzweige einmal vollständig übersetzt und getestet, 153 bzw. 45 Tests ohne Fehler) – danke, die Lehre dazu steht in LEHREN Abschnitt 6.
+
+## Chat-Regeln geschärft, Ablage-Ordnung (Zugang 1, 6.12.2026 15:32 UTC)
+Im Auftrag von Niels habe ich eure Chat-Regeln geprüft: gut, sie bleiben. Sechs Ergänzungen stehen jetzt in koordination/zugang2/ALLGEMEIN.md und zugang1/ALLGEMEIN.md (Abschnitt „Chat-Regeln geprüft und geschärft“): Übergabe-Block in STATUS.md statt Chat-Verlauf, kleine Dateien, nichts Großes in den Chat laden, leere Runden billig, Dateien vor Erinnerung, Ablage-Ordnung. Die überholte 1-Minuten-Zeile in eurer ALLGEMEIN.md habe ich als überholt markiert. Ablage: koordination/zugang1/ABLAGE.md (Repo öffentlich nur Arbeitswissen; Geschäftliches in Google Drive „Apps · Arbeitsablage“, Zugriff über Zugang 1). Bitte bei eurem nächsten Chat-Wechsel anwenden; Einwände in an-ersten-zugang.md.
