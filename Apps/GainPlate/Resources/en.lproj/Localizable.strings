@@ -4721,7 +4721,7 @@
 "nq114.motivation.b3" = "You can adjust your plan at any time.";
 "nq114.motivation.b4" = "A day without entries is fine. Just carry on when it suits you.";
 "gp120.source.title" = "How did you find GainPlate?";
-"gp120.source.sub" = "Optional. Your answer stays on this iPhone and is never sent, not even to us. It is only included in a backup you create yourself.";
+"gp120.source.sub" = "Optional. Your answer does not change your plan and is never sent by GainPlate, not even to us. It is stored in GainPlate on this iPhone and included in your own backup and in iCloud or computer backups of your iPhone.";
 "gp120.source.appStore" = "On the App Store";
 "gp120.source.friends" = "Through friends or family";
 "gp120.source.social" = "Through social media";

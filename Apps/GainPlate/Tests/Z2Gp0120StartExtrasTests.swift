@@ -163,8 +163,8 @@ final class Z2Gp0120StartExtrasTests: XCTestCase {
     }
 
     func testHonestAboutTheOwnBackup() throws {
-        // Der Text sagt: nur in einer Sicherung, die die Person selbst anlegt. Das stimmt, weil die Sicherung alle
-        // Fragebogen-Antworten mitnimmt.
+        // Der Text nennt die eigene Sicherung (sie nimmt alle Fragebogen-Antworten mit) und die iPhone-Sicherung
+        // (UserDefaults sind darin enthalten); keine Aussage „nur auf dem iPhone“.
         XCTAssertTrue(BackupSettings.includes(Z2StartExtras.coreAnswersKey))
         for language in ["de", "en"] {
             let url = try XCTUnwrap(Bundle.main.url(forResource: "Localizable", withExtension: "strings",
@@ -173,6 +173,8 @@ final class Z2Gp0120StartExtrasTests: XCTestCase {
             let sub: String = table["gp120.source.sub"] ?? ""
             XCTAssertTrue(sub.contains(language == "de" ? "Sicherung" : "backup"), sub)
             XCTAssertTrue(sub.contains(language == "de" ? "nie gesendet" : "never sent"), sub)
+            XCTAssertTrue(sub.contains(language == "de" ? "iCloud- oder Computer-Sicherung" : "iCloud or computer backups"), sub)
+            XCTAssertFalse(sub.contains(language == "de" ? "nur in einer Sicherung" : "only included"), sub)
         }
     }
 

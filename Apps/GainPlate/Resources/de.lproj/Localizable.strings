@@ -4721,7 +4721,7 @@
 "nq114.motivation.b3" = "Deinen Plan kannst du jederzeit anpassen.";
 "nq114.motivation.b4" = "Ein Tag ohne Eintrag ist kein Problem. Du machst einfach weiter, wenn es passt.";
 "gp120.source.title" = "Wie bist du auf GainPlate gekommen?";
-"gp120.source.sub" = "Freiwillig. Deine Antwort bleibt auf diesem iPhone und wird nie gesendet, auch nicht an uns. Sie steht nur in einer Sicherung, die du selbst anlegst.";
+"gp120.source.sub" = "Freiwillig. Deine Antwort ändert deinen Plan nicht und wird von GainPlate nie gesendet, auch nicht an uns. Sie liegt in GainPlate auf diesem iPhone und ist in deiner eigenen Sicherung und in der iCloud- oder Computer-Sicherung des iPhones enthalten.";
 "gp120.source.appStore" = "Im App Store";
 "gp120.source.friends" = "Über Freunde oder Familie";
 "gp120.source.social" = "Über soziale Netzwerke";

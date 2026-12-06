@@ -7,8 +7,8 @@ import PhotoCore
 ///
 /// Datenschutz: Beide Antworten liegen wie alle Fragebogen-Antworten nur in `OnboardingStore` auf dem iPhone. Sie gehen
 /// nie an den Vermittler (die Anfragen an die KI tragen nur Foto oder Text und `Recipe.analysisContext`, Test), stehen
-/// nicht im Plan und nicht im Export. Mitgenommen werden sie nur in einer Sicherung, die die Person selbst anlegt
-/// (`BackupSettings.coreKeys` enthält alle Fragebogen-Antworten); der Text der Seite sagt das.
+/// nicht im Plan und nicht im Export. Enthalten sind sie in der eigenen Sicherung (`BackupSettings.coreKeys` enthält alle
+/// Fragebogen-Antworten) und, wie alle App-Daten, in der iCloud- oder Computer-Sicherung des iPhones; der Text sagt beides.
 /// „Fragen neu beantworten“ und „Alles löschen“ setzen sie über `core.resetOnboarding()` mit zurück.
 ///
 /// Bitte um Bewertung nach dem fertigen Plan: nicht eingebaut. Der vorhandene Weg im Kern (`reviewPrompt(core:isBusy:)`)
