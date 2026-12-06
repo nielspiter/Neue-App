@@ -28,4 +28,58 @@ enum AfterShare {
     static func hintKey(textCopied: Bool) -> String {
         textCopied ? "result.open.hint" : "result.open.hint.photoOnly"
     }
+
+    // MARK: Eigene Seite „Übergeben, noch nicht online“ (Paket WW-0007, Bauplan WW-6; nur hinter `NewSurface.isOn`)
+
+    /// Die drei Knöpfe der Seite, in dieser Reihenfolge.
+    enum PageAction: CaseIterable, Equatable {
+        /// „Ja, ist online“: der einzige Knopf, der „online“ setzt, und nur auf Tipp des Nutzers.
+        case isOnline
+        /// „Nächstes offenes Teil“.
+        case nextOpen
+        /// „Weiter fotografieren“.
+        case keepScanning
+
+        /// Schlüssel des Knopftexts (alle drei Texte gibt es schon in beiden Sprachen).
+        var titleKey: String {
+            switch self {
+            case .isOnline: return "online.yes"
+            case .nextOpen: return "stack.nextOpen"
+            case .keepScanning: return "stack.keepScanning"
+            }
+        }
+
+        var systemImage: String {
+            switch self {
+            case .isOnline: return "checkmark.circle"
+            case .nextOpen: return "arrow.right.circle"
+            case .keepScanning: return "camera"
+            }
+        }
+
+        /// Setzt dieser Knopf den Stand „online“? Nur „Ja, ist online“, und nur durch den Nutzer.
+        var setsOnline: Bool { self == .isOnline }
+    }
+
+    /// Zeigt das Ergebnis die eigene Seite? Nur mit eingeschaltetem Schalter, nach der Übergabe, bei brauchbarer
+    /// Auswertung und solange der Nutzer nicht „Zurück zum Inserat“ gewählt hat. Schalter aus: nie (alte Fassung).
+    static func showsOwnPage(surfaceOn: Bool, handedOver: Bool, usable: Bool, backToListing: Bool) -> Bool {
+        surfaceOn && handedOver && usable && !backToListing
+    }
+
+    /// „Ja, ist online“ ist nur sinnvoll, solange das Teil noch nicht online (oder weiter) ist.
+    static func canMarkOnline(stage: SaleStage?) -> Bool {
+        guard let stage else { return false }
+        return stage < .listed
+    }
+
+    /// Schlüssel der Überschrift: ohne Bestätigung des Nutzers steht dort „noch nicht online“.
+    static func titleKey(stage: SaleStage?) -> String {
+        canMarkOnline(stage: stage) ? "afterShare.title" : "afterShare.title.online"
+    }
+
+    /// Schlüssel des Erklärtexts unter der Überschrift.
+    static func bodyKey(stage: SaleStage?) -> String {
+        canMarkOnline(stage: stage) ? "afterShare.body" : "afterShare.body.online"
+    }
 }
