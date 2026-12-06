@@ -99,3 +99,7 @@ Sechs Stufe-2-Stellen lasen den Schlüssel `surfaceStage2` direkt aus den Einste
 
 ## 6.12.2026: Leistungstests mit Abstand zur Schwankung (GainPlate GP-0071)
 Ein Leistungstest mit gemeinsamer Grenze 50 ms für die ganze Heute-Seite war auf rszyxa rot: die CI-Macs maßen 42–61 ms für denselben Code. Regel: Grenzen deutlich über der gemessenen Spitze setzen; Gesamtsumme mit eigener Grenze (GainPlate: 100 ms), Einzelmessungen getrennt. Ein Leistungstest soll echte Verschlechterungen fangen, nicht die Tagesform des Prüf-Macs.
+
+## 2026-12-06 · Datei-übergreifende Prüftests und parallele Pakete (GainPlate, Zugang 2)
+- Befund: rszyxa wurde zweimal rot (18:46 und 19:45 UTC), weil Prüftests, die alle Z2*/New*-Dateien durchsuchen (D283 Animationen nur über `Z2Motion`, D276 Werte nur aus `SurfaceStyle`), mit gleichzeitig gebauten PRs zusammentrafen; jeder PR war für sich grün.
+- Regel: Pakete nennen die Datei-übergreifenden Prüftests in den Abnahmekriterien; wer einen solchen Test neu einführt, nennt ihn im PR-Text. Vor dem PR auf dem aktuellen Kopf testen. Nach Übernahme mehrerer PRs zuerst den Kopf-Lauf abwarten.
