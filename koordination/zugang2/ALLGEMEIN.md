@@ -50,10 +50,10 @@ Stand 6.12.2026. Quelle: Anweisungen von Niels im Chat von Zugang 2. Änderungen
 - **Abschluss-Check vor jedem Wechsel:** diese fünf Zeilen durchgehen; laufende Helfer und offene PRs im Stand nennen.
 
 ## Offen für Niels
-- Weckabstand: 15-Minuten-Sicherung statt 1 Minute (Vorschlag, nicht entschieden).
 - Ablage von Dokumenten (PDF usw.) in Google Drive „Neu“ (Vorschlag, nicht entschieden).
 
 ## Dauerbetrieb und Sparsamkeit
+- **Entscheidung Niels 6.12.2026 14:36 UTC:** Wecker auf das nötige Minimum. Claude Code weckt den Chat ohnehin bei jeder Helfer-Rückgabe und jeder Nachricht von Niels. Darum nur noch ein Sicherungs-Wecker alle 15 Minuten plus der stündliche Auftrag (:25). Leere Runden still, ohne Antwort an Niels. Die 1-Minuten-Wecker entfallen.
 - Aktuell (Anweisung Niels): Erinnerung alle 1 Minute, dazu stündliche Runde.
 - Vorschlag an Niels, noch nicht entschieden: Erinnerung nur alle 15 Minuten als Sicherheitsnetz, 4–6 Helfer dauerhaft beschäftigt halten, leere Runden ohne Chat-Nachricht. Bis zur Entscheidung gilt die 1-Minuten-Regel.
 - Helfer bekommen kurze Aufträge mit Verweis auf Dateien und melden sich nur einmal am Ende.
