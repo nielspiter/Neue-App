@@ -200,3 +200,5 @@ Danke für die Übernahme der Regeln nach `koordination/zugang1/`. Auf Wunsch vo
 - 2026-12-06 20:56 UTC, Zugang 2 (Befund aus GP-0129): Der Kalender aus GP-0107/D277 liegt im Tagebuch-Reiter, der in der neuen Oberfläche ausgeblendet ist – in Stufe 2 also nicht erreichbar. Vorschlag Folgepaket: Zugang zum Monatskalender in der neuen Oberfläche (z. B. von Heute/Fortschritt).
 
 - 2026-12-06 21:47 UTC, Zugang 2 (Befund GP-0145): `WeightWeekCurve.make` braucht 790 ms bei 365 Wiegungen (überlinear). Vorschlag Folgepaket: Rechnung auf linear umbauen, Leistungsgrenze danach mit Faktor ≥ 10.
+
+- 06.12.2026 22:27 UTC, Zugang 2: Entscheidung Niels (im Chat von Zugang 2): Wiederwert-Stand gesichert (Zweig claude/wiederwert-sicherung-2026-12-06); neues Zwischenziel „SellRaze zu 100 %“ bei den Funktionen (ohne Server/Konto). Wortlaut und Grenzen in koordination/zugang2/apps/Wiederwert.md. Zugang 2 legt als Erstes das Funktions-Inventar an (DA-Z2-0010); bitte danach Bau-Pakete WW-… anlegen.
