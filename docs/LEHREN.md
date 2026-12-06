@@ -96,3 +96,6 @@ Apples Prüfung und aus den ersten echten Nutzern.
 
 ## 6.12.2026: Schalter mit Ab-Werk-Wert nie roh lesen (GainPlate Stufe 2)
 Sechs Stufe-2-Stellen lasen den Schlüssel `surfaceStage2` direkt aus den Einstellungen. Der Ab-Werk-Wert „an“ galt dort nicht, darum waren sie in TestFlight aus, obwohl alle Tests grün waren (gefunden beim Leitbild-Abgleich, abgleich-z2.md Befund B). Regel: Jeder Schalter bekommt genau eine Abfrage-Funktion, die den Ab-Werk-Wert kennt (GainPlate: `SurfaceStyle.isStage2(defaults:)`), plus einen Test für „Schlüssel nicht gesetzt“. Gilt für `NewSurface` in allen Apps.
+
+## 6.12.2026: Leistungstests mit Abstand zur Schwankung (GainPlate GP-0071)
+Ein Leistungstest mit gemeinsamer Grenze 50 ms für die ganze Heute-Seite war auf rszyxa rot: die CI-Macs maßen 42–61 ms für denselben Code. Regel: Grenzen deutlich über der gemessenen Spitze setzen; Gesamtsumme mit eigener Grenze (GainPlate: 100 ms), Einzelmessungen getrennt. Ein Leistungstest soll echte Verschlechterungen fangen, nicht die Tagesform des Prüf-Macs.
