@@ -23,7 +23,7 @@ struct ProfileScreen: View {
                 } header: {
                     Text(T("profile.safety"))
                 } footer: {
-                    Text(AppLock.isAvailable ? T("profile.safety.footer") : T("profile.lock.unavailable"))
+                    Text(ProfileFooter.text(lockAvailable: AppLock.isAvailable))
                 }
                 Section {
                     BadgeGrid(store: badges)
