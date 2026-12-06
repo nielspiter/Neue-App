@@ -2,6 +2,14 @@
 
 Steckbrief: Ziel, Zielgruppe, Varianten und Stand stehen in `SOLL.md` und `docs/VARIANTEN.md`.
 
+## Restrisiko ohne Rechtsprüfung (Regel „Standard-Rechtstexte statt Anwalt“, Bauhandbuch Teil E, 4.12.2026)
+
+Abnehmen ist gebaut, aber AUS (`LoseRules.released = false` in `Sources/GoalModes.swift`, einziger Schalter): Der Inhaber
+will keine Strafen riskieren, Abnehmen bleibt aus, bis jemand vom Fach es angesehen hat (Fragebogen 4.12. 11:48 UTC).
+Start mit Aufbauen, Halten und Körperumbau, ab 18. Kein Wort zum Abnehmen in Store, Stichwörtern, Bildern, Bezahlseite,
+Begrüßung, Mitteilungen (Test `NoLoseAdvertisingTests`). Offen bleibt, dass niemand vom Fach die Abgrenzung zum
+Medizinprodukt und die Gesundheitshinweise bestätigt hat; deshalb keine Tempo-, Ergebnis- oder Gesundheitsversprechen.
+
 ## Anzeige der Schätzung
 
 - Entscheidung Niels 2.12.2026: eine Zahl mit Circa-Hinweis. Foto- und Text-Schätzungen stehen überall als eine Zahl mit „ca.“ (`Shared/ApproxDisplay.swift`, `Sources/ApproxText.swift`), ohne Spanne und ohne Stufe; der Hinweis „aus dem Foto geschätzt, nicht gewogen, etwa ein Viertel bis ein Drittel“ steht auf dem Ergebnis. Gespeichert bleibt die Spanne.
@@ -12,7 +20,7 @@ Steckbrief: Ziel, Zielgruppe, Varianten und Stand stehen in `SOLL.md` und `docs/
 - `gainplate.premium.monthly` (5,99 €), 14 Tage gratis testen
 - Gratis-Test: alle Abos
 - Angebot „Gratis-Monat“ (1 Monat gratis) für beide Abos, nur für neue oder frühere Abonnenten, ersetzt den Test. Einlösbare Codes gibt es erst nach dem Start im App Store.
-- Bezahlmodell (Entscheidung 30.11.2026): ohne Abo für immer gratis, was keine KI braucht; Foto- und Text-Schätzung nur im Test und mit Premium (faire Grenze: im Test 5, im Abo 8 am Tag, nur auf dem iPhone gezählt; Festlegung 2.12.2026 zur Kostenbegrenzung, Hinweis erst ab der 4. bzw. 6.). Umsetzung: `Sources/PremiumGate.swift`.
+- Bezahlmodell (Entscheidung 30.11.2026): ohne Abo für immer gratis, was keine KI braucht; Foto- und Text-Schätzung nur im Test und mit Premium (faire Grenze: im Test 5, im Abo 8 am Tag, nur auf dem iPhone gezählt; Festlegung 2.12.2026 zur Kostenbegrenzung, Hinweis erst ab der 4. bzw. 6.). Umsetzung: `Sources/PremiumRules.swift`.
 - kein Wochenabo. Die StoreKit-Testdatei (`scripts/qa_storekit.py`) liest die Preise aus diesen Zeilen.
 
 ## Datenblatt (Messlatte 3.0): was das iPhone verlässt
@@ -33,7 +41,7 @@ Stand 2026-11-29, am gebauten Stand 2ab76a46 (hebc7k) gegen den Code geprüft, s
 | Foto-Art `scan_kind` (`menu`, `products` oder `recipe`, neu 30.11., `Sources/PhotoModes.swift`; seit Paket P2 auch `own_food`, `Sources/P2OwnFoodPhoto.swift`: Vorderseite und, freiwillig, Nährwert-Etikett eines Produkts, also 1 bis 2 Fotos); bei diesen Arten das Foto mit höchstens 2048 Pixeln (kleine Schrift), beim Rezept statt Foto auch ein Text (höchstens 600 Zeichen, `input = text`) | damit die KI eine Speisekarte, mehrere Packungen oder ein Rezept liest; gebucht wird nur, was der Nutzer einzeln bestätigt, ein Rezept wird vor dem Speichern geprüft | nur wenn der Nutzer unter „Foto/KI › Weitere Foto-Arten“, bei „Eigene Gerichte › Neu › Aus Foto oder Text“ oder (Paket P2) im Formular „Eigenes Lebensmittel“ auf „Aus Fotos lesen (KI)“ auswertet; dieselbe Zustimmung wie beim Teller; bei `own_food` keine Tageswerte, kein Gewicht, kein Ziel | wie oben |
 | Link zu einem Gericht (neu 2.12.2026, Entscheidung des Inhabers, `Sources/RecipeLink.swift`): nur die Adresse ohne den Teil nach „?“ und „#“ und ein kurzer Titel, falls mit eingefügt (zusammen höchstens 300 Zeichen), als `description`, dazu `scan_kind = recipe_link` und `input = text`; keine Tageswerte, kein Foto | Schätzung einer Portion aus dem Namen im Link (eine Zahl mit „ca.“); der Vermittler öffnet die Seite nicht und speichert nichts | nur wenn der Nutzer im Blatt „Schnell eintragen“ unter „Gericht aus Link“ auf Schätzen tippt; zählt wie eine Schätzung (Test/Premium, Tagesgrenze) | wie oben |
 | Tageswerte für die Uhr (neu 30.11., `Sources/WatchLink.swift`, `WatchShared/WatchSnapshot.swift`): heute gegessen mit „ca.“ (Entscheidung Niels 2.12.2026: eine Zahl mit Circa-Hinweis; die Spanne geht intern mit), Eiweiß, Tagesziel (nicht im Schutzfall), Namen, Uhrzeit und kcal der heutigen Einträge, bis zu 12 Favoriten (Name, kcal, Eiweiß), letzte eigene Wiegung (nicht bei Essstörung), gewählte Einheiten | damit die GainPlate-App auf der Apple Watch den Tag zeigt und eintragen kann | wenn sich die Werte ändern und nur, wenn eine gekoppelte Uhr mit der GainPlate-App da ist | nur an die eigene gekoppelte Apple Watch (WatchConnectivity von Apple, direkt zwischen iPhone und Uhr); kein Server, kein Vermittler, keine KI |
-| Suchbegriff (z. B. „Skyr“) oder Strichcode-Nummer, das Land als Filter (z. B. „en:germany“), die Liste der gewünschten Felder (seit Paket P2 auch `nutriscore_grade`, `OpenFoodFacts.fields`), dazu die App-Kennung „GainPlate/1.0 (iOS)“ | Nährwerte von der Packung nachschlagen | nur wenn der Nutzer im Blatt „Schnell eintragen“ sucht oder einen Strichcode scannt; kein Foto, keine Kennung des Geräts | direkt an Open Food Facts (gemeinnützige offene Datenbank, Frankreich); die Kamera liest den Strichcode auf dem iPhone |
+| Suchbegriff (z. B. „Skyr“) oder Strichcode-Nummer, das Land als Filter (z. B. „en:germany“), die Liste der gewünschten Felder (seit Paket P2 auch `nutriscore_grade`, `OpenFoodFacts.fields`), dazu die App-Kennung „GainPlate/1.0 (iOS)“ | Nährwerte von der Packung nachschlagen | nur wenn der Nutzer im Blatt „Schnell eintragen“ sucht oder einen Strichcode scannt; kein Foto, keine Kennung des Geräts | direkt an Open Food Facts (gemeinnützige offene Datenbank, Frankreich; seit 5.12.2026 zuerst die neue Suche search.openfoodfacts.org mit Suchwort, Land im Suchwort, Sprachen „de,en“, Anzahl und Feldern, bei Fehler die bisherige Suche); die Kamera liest den Strichcode auf dem iPhone |
 
 KI-Dienst als Empfänger: heute nur OpenAI. Ein zweiter Dienst (geplant: Google Gemini für kleine Portionen, Entscheidung
 des Inhabers 2.12.2026, noch offen) wird an drei Stellen ergänzt: diese Tabelle (Spalte „An wen“), `GainPrivacy.aiServices`
@@ -74,6 +82,7 @@ Bleibt auf dem Gerät (neu 29.11.):
 - **Einheiten** (neu 30.11., `Units.swift`): kg/lb, cm/in, kcal/kJ nur für Anzeige und Eingabe; gespeichert wird metrisch.
 - **Fortschrittsfotos** (`ProgressPhotos.swift`, Karte im Fortschritt): aus der Mediathek gewählt, ohne Ort und Kameradaten neu gerechnet (1280 px), als Datei im App-Ordner mit Dateischutz gespeichert; nie gesendet, nie ausgewertet. „Alle Daten löschen“ entfernt Einträge und Dateien (seit 29.11. auch Körpermaße und Widget-Zahlen; vorher blieben Körpermaße stehen).
 - **Eigene Gerichte und Trainingstage** (30.11.): Zutaten, Portionen und Trainings-Wochentage liegen nur auf dem iPhone (SwiftData bzw. Plan in den App-Einstellungen). Zutaten aus der Suche nutzen den schon genannten Weg zu Open Food Facts; sonst wird nichts gesendet.
+- **Fertige Foto-Auswertungen, noch nicht eingetragen** (neu 5.12.2026, P4, nur neue Oberfläche, `Sources/PendingStore.swift`): Ergebnis und Fotos einer fertigen Hintergrund-Auswertung liegen im App-Ordner „Application Support/PendingMeals“, nicht in iCloud-Sicherungen, geschützt bei gesperrtem iPhone. Gelöscht beim Eintragen, beim Entfernen der Karte, mit „Alle Daten löschen“ und nach 7 Tagen ohne Öffnen. Gesendet wird dadurch nichts zusätzlich.
 - **Favoriten** (30.11., `Favorites.swift`, Modell `FavoriteMeal`): gemerkte Portion mit Werten, Spanne, Herkunft und ggf. Foto, nur auf dem iPhone (SwiftData). Ein Tipp unter „Oft gegessen“ trägt sie ohne KI und ohne Senden ein. „Alle Daten löschen“ entfernt auch die Favoriten.
 - **Nährwert-Etikett lesen** (30.11., `NutritionLabel.swift`, `LabelScanner`): Texterkennung von Apple (VisionKit) läuft auf dem iPhone; Kamerabild und gelesener Text werden nicht gesendet. Einträge tragen die eigene Herkunft „Vom Etikett gelesen, bitte Werte prüfen“.
   Seit Paket P1 (3.12.2026, `Sources/P1Label.swift`) auch Etiketten nur je Portion und das US-Format „Nutrition Facts“ (umgerechnet auf 100 g), die Portion laut Etikett sowie Ballaststoffe, Zucker und Salz (aus Natrium). Ebenfalls nur auf dem iPhone.
@@ -168,3 +177,9 @@ Regeln in `LoseRules`). Abnehmen: nie in einem Schutzfall, Zielgewicht nie unter
 Kalorienziel nie unter der Untergrenze (`KcalFloor`), keine Feier und kein „Iss mehr“ außerhalb des Aufbaus, „im Ziel“ heißt
 dort ±10 % ums Tagesziel, Ideen auf „Heute“ nur, was noch ins Budget passt. Im Fragebogen erst sichtbar, wenn Prüfer und
 Inhaber zugestimmt haben (`LoseRules.offered`). Tests: `AllGoalsTests`.
+
+**Körperumbau als viertes Ziel (4.12.2026, Entscheidung des Inhabers):** im Fragebogen und unter „Phase“ wählbar, unabhängig von
+`LoseRules.released`. Rechnet genau wie Halten (Phase `maintain`, Tempo 0, Tagesziel beim Erhalt, Schutzregeln wie Halten);
+gespeichert ist nur der Merker `GainPlan.goalFocus = "recomp"`. Eiweiß auf der vorhandenen höheren Stufe (2,0 g je kg aus
+`TrainingExperience.experienced`, änderbar), Eiweiß und Maße stehen vorne, keine Zusage zu Fett oder Muskeln. Im Schutzfall sieht
+alles wie Halten aus. Code `Sources/RecompGoal.swift`, Tests `RecompGoalTests`. Nichts davon wird gesendet.

@@ -11,6 +11,12 @@ extension ApproxDisplay {
         return T("one.kcal", shown.whole)
     }
 
+    /// „690“ eines erkannten Bestandteils im Foto-Ergebnis als „700 kcal“: gerundet wie die große Zahl, ohne „ca.“
+    /// (das eine „ca.“ steht an der großen Zahl; Prüfer 5.12.2026: jede Foto-Zahl gerundet, auch je Bestandteil).
+    static func itemKcalText(_ value: Double) -> String {
+        "\(kcal(value).whole) kcal"
+    }
+
     /// „ca. 650“ ohne Einheit (für Ringe, Zeilen mit eigener Einheit).
     static func kcalNumber(_ value: Double) -> String {
         let shown: Double = kcal(value)
@@ -27,6 +33,14 @@ extension ApproxDisplay {
     static func proteinText(_ grams: Double) -> String {
         let shown: Double = protein(grams)
         return T("one.protein", shown.whole)
+    }
+
+    /// Eiweiß, Kohlenhydrate oder Fett als Kachel im Foto-Ergebnis: auf der neuen Oberfläche ohne „ca.“ (das eine „ca.“
+    /// steht an der großen Zahl), sonst wie `gramsText`.
+    static func tileGramsText(_ grams: Double) -> String {
+        guard NewSurface.isOn else { return gramsText(grams) }
+        let shown: Double = protein(grams)
+        return "\(shown.whole) g"
     }
 
     /// Kalorien je nach Herkunft: Schätzung mit „ca.“, sonst die feste Zahl.
@@ -52,10 +66,10 @@ extension ApproxDisplay {
     }
 
     /// Die ruhige Zeile unter den Zahlen im Foto-Ergebnis: geschätzt, nicht gewogen, etwa ein Viertel bis ein Drittel.
-    static var photoHint: String { T("one.hint") }
+    static var photoHint: String { T(NewSurfaceWording.key("one.hint")) }
 
     /// Gleiche Zeile für Schätzungen aus einer Beschreibung.
-    static var textHint: String { T("one.text.hint") }
+    static var textHint: String { T(NewSurfaceWording.key("one.text.hint")) }
 
     /// Sehr grobe Schätzung: Die angezeigte Stufe ist „niedrig“ (Spanne breit). Gezeigt statt einer Stufe.
     static func isVeryRough(_ shown: Confidence) -> Bool { shown == .low }
@@ -82,12 +96,12 @@ extension ApproxDisplay {
     /// Circa-Zeile zum Foto passend zur Zahl: unter 300 kcal ohne „ein Viertel bis ein Drittel“ (die Aussage hält
     /// bei kleinen Portionen nicht), immer mit dem Satz zu kleinen Portionen.
     static func photoHint(kcal kcalValue: Double) -> String {
-        isSmallShown(kcalValue) ? T("one.hint.small") : photoHint
+        isSmallShown(kcalValue) ? T(NewSurfaceWording.key("one.hint.small")) : photoHint
     }
 
     /// Gleiche Regel für Schätzungen aus einer Beschreibung.
     static func textHint(kcal kcalValue: Double) -> String {
-        isSmallShown(kcalValue) ? T("one.text.hint.small") : textHint
+        isSmallShown(kcalValue) ? T(NewSurfaceWording.key("one.text.hint.small")) : textHint
     }
 
     // MARK: Nachsehen 2.12.2026 (Prüfer, Abschnitt 1, Punkte 1 bis 7)

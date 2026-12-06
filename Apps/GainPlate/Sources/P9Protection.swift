@@ -20,6 +20,15 @@ enum EffectProtection {
     /// So viele Tage muss der Gewichtstrend mindestens umfassen, bevor gebremst wird.
     static let brakeMinDays = 14.0
     /// Unter diesem BMI kommt der Schutzfall dazu (wie beim Abnehmen, `LoseRules.adjusted`).
+    /// Quelle (Messlatte Nr. 38, `NumberSources.bmi`): Gewichtskriterium für Anorexia nervosa (F50.0) in WHO, The ICD-10
+    /// Classification of Mental and Behavioural Disorders: Diagnostic criteria for research (1993),
+    /// https://www.who.int/publications/i/item/9241544554 — „Quetelet's body-mass index is 17.5 or less“ (gelesen in
+    /// NICE CG9, 2004, https://www.ncbi.nlm.nih.gov/books/NBK49317, und Uher R, Rutter M. World Psychiatry.
+    /// 2012;11(2):80–92, doi:10.1016/j.wpsyc.2012.05.005). Untergewicht nach WHO beginnt schon unter 18,5
+    /// (https://www.who.int/data/nutrition/nlis/info/malnutrition-in-women, „BMI <18.5: underweight“); diese Grenze gilt
+    /// hier für Zielgewichte (`TargetWeightGuard`, `LoseRules.minBMI`), Ende des Definierens und die Bremse.
+    /// Hinweis für den Prüfer: ICD-11 nennt für Anorexia nervosa meist BMI < 18,5 (Claudino AM et al. BMC Med.
+    /// 2019;17:93, doi:10.1186/s12916-019-1327-4). Wert bewusst nicht geändert; Entscheidung beim Prüfer.
     static let protectionBelowBMI = 17.5
 
     /// Tagesziel liegt unter dem Verbrauch.
@@ -197,6 +206,8 @@ enum EffectProtection {
         let kg: Double = currentKg > 0 ? currentKg : plan.startWeight
         let floor: Double = lowestKcal(plan: plan, currentKg: kg)
         if Protection(plan: plan).isActive { return max(maintenanceKcal, floor) }
+        // Prüfer 4.12.2026: unter BMI 18,5 (WHO Untergewicht) kein Defizit in keinem Ziel, also auch kein Spielraum.
+        if GainPlan.bmi(weight: kg, heightCm: plan.heightCm) < LoseRules.minBMI { return max(maintenanceKcal, floor) }
         var wanted: Double = leewayKcal(maintenanceKcal: maintenanceKcal)
         if allowsHandDeficit(plan: plan, currentKg: kg, healthAnswer: healthAnswer, released: released) {
             let pace: Double = LoseRules.maxPace(weight: kg, heightCm: plan.heightCm)
@@ -233,10 +244,10 @@ enum EffectProtection {
         let reason: SafetyNotice.Reason
         if Protection(plan: plan).isActive {
             reason = .handProtected
-        } else if !released {
-            reason = .handLeeway
         } else if bmi < LoseRules.minBMI {
             reason = .handEnded
+        } else if !released {
+            reason = .handLeeway
         } else if bmi < LoseRules.startMinBMI {
             reason = .handNotAllowed
         } else if !allowsHandDeficit(plan: plan, currentKg: currentKg, healthAnswer: healthAnswer, released: released) {
@@ -252,19 +263,21 @@ enum EffectProtection {
     /// Ende an der Untergrenze für jedes Ziel, das wie Abnehmen wirkt: Unter BMI 18,5 endet ein Definieren (zurück zum
     /// Aufbau), unter BMI 17,5 kommt bei jedem Ziel der Schutzfall dazu (dann gelten alle Schutzregeln, ein Definieren
     /// endet sofort). Abnehmen regelt `LoseRules.adjusted`. nil, wenn sich nichts ändert.
-    static func adjusted(_ plan: GainPlan, trendKg: Double, now: Date = .now) -> GainPlan? {
+    static func adjusted(_ plan: GainPlan, trendKg: Double, now: Date = .now,
+                         released: Bool = LoseRules.offered) -> GainPlan? {
         guard !plan.isLosing, trendKg > 0, plan.heightCm > 0 else { return nil }
         let bmi: Double = GainPlan.bmi(weight: trendKg, heightCm: plan.heightCm)
         var p: GainPlan = plan
         if bmi < LoseRules.minBMI, p.checkedPacePerWeek < 0 { p = GoalModes.endDefining(p, now: now) }
         if bmi < protectionBelowBMI, !p.lowBMI { p.lowBMI = true }
-        if let left = GoalModes.leavingDefineIfProtected(p) { p = left }
+        if let left = GoalModes.leavingDefineIfProtected(p, released: released) { p = left }
         return p == plan ? nil : p
     }
 
-    /// Warum `adjusted` etwas geändert hat (für die ruhige Meldung).
-    static func adjustNotice(old: GainPlan, new: GainPlan) -> SafetyNotice.Reason? {
-        if old.isDefining && !new.isDefining { return .defineEnded }
+    /// Warum `adjusted` etwas geändert hat (für die ruhige Meldung). Ist der Schalter aus, endet Definieren deswegen
+    /// (`defineOff`), auch wenn der BMI dazu käme.
+    static func adjustNotice(old: GainPlan, new: GainPlan, released: Bool = LoseRules.offered) -> SafetyNotice.Reason? {
+        if old.isDefining && !new.isDefining { return released ? .defineEnded : .defineOff }
         if !old.lowBMI && new.lowBMI { return .lowBMI }
         return nil
     }
@@ -361,6 +374,9 @@ enum SafetyNotice {
         /// Abnehmen noch nicht freigegeben: Ein von Hand gesetztes Ziel weiter als 10 % unter dem Verbrauch wurde einmal
         /// auf diese Grenze angehoben.
         case handLeeway
+        /// Definieren ist ausgeschaltet (gleicher Schalter wie Abnehmen): Ein laufendes Definieren endete, der Plan ist
+        /// zurück beim Aufbau mit dem früheren Tagesziel.
+        case defineOff
     }
 
     /// Wann die Meldung „Zielgewicht nicht unter dem aktuellen Gewicht“ (Schutzfall) zuletzt gezeigt wurde.
@@ -401,6 +417,7 @@ enum SafetyNotice {
         case .handProtected: return "p9.notice.handProtected"
         case .handHealth: return "p9.notice.handHealth"
         case .handLeeway: return "p9.notice.handLeeway"
+        case .defineOff: return "p9.notice.defineOff"
         }
     }
 }

@@ -352,8 +352,7 @@ struct RepeatTodaySheet: View {
 
     private func save() {
         let copy = RepeatToday.make(from: meal, factor: factor, at: time)
-        context.insert(copy)
-        try? context.save()
+        EntryService(context: context).addAndSave(copy)
         Haptics.success()
         MealUndo.shared.registerSaved([copy])
         dismiss()

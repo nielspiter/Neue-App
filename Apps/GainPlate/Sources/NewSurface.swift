@@ -1,0 +1,41 @@
+import Foundation
+
+/// Neuaufbau nach Leitbild Cal AI (Inhaber 4.12.2026, Paket P0): Schalter für die neue, schmale Oberfläche.
+/// Alte Bereiche werden abgeschaltet, nicht gelöscht; Fassung 1 (454eb830) bleibt so jederzeit zurückholbar.
+/// App Store ab Werk aus, bis der Hauptablauf geprüft ist (Paket P16); TestFlight ab Werk ein (`testDefault`).
+/// Zum Ansehen in Entwicklungs-Läufen: Startargument `-newSurface YES`.
+enum NewSurface {
+    static let defaultsKey = "newSurface"
+    /// Freigabe für alle (P16). Bis dahin nur über das Startargument.
+    static let released = false
+
+    static var isOn: Bool { isOn(defaults: .standard) }
+
+    /// Ab Werk in der TestFlight-Fassung EIN (Koordinator 5.12.2026: Inhaber sah in Build 115 nur die alte Oberfläche),
+    /// der Schalter dient dort nur zum Zurückwechseln. App-Store-Fassung und Entwicklungs-Läufe (Tests, Bilder): AUS.
+    static var testDefault: Bool { testDefault(receipt: Bundle.main.appStoreReceiptURL) }
+
+    static func testDefault(receipt: URL?) -> Bool {
+        #if DEBUG
+        return false
+        #else
+        return receipt?.lastPathComponent == "sandboxReceipt"
+        #endif
+    }
+
+    static func isOn(defaults: UserDefaults, fallback: Bool = NewSurface.testDefault) -> Bool {
+        released || (defaults.object(forKey: defaultsKey) as? Bool ?? fallback)
+    }
+
+    /// Reiter der neuen Oberfläche: Heute, Fortschritt, Profil (Tagebuch geht in Heute auf).
+    static let tabs: [String] = ["today", "progress", "profile"]
+    /// Reiter der Fassung 1.
+    static let legacyTabs: [String] = ["today", "diary", "progress", "profile"]
+
+    static func visibleTabs(on: Bool) -> [String] { on ? tabs : legacyTabs }
+
+    /// Ein Sprung auf einen abgeschalteten Reiter landet auf „Heute“ (dort steht künftig die Eintragsliste).
+    static func resolvedTab(_ requested: String, on: Bool) -> String {
+        visibleTabs(on: on).contains(requested) ? requested : "today"
+    }
+}

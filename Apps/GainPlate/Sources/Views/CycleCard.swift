@@ -114,12 +114,8 @@ struct CycleCard: View {
 
     private func toggle(_ date: Date) {
         let start = calendar.startOfDay(for: date)
-        if let existing = days.first(where: { calendar.isDate($0.day, inSameDayAs: start) }) {
-            context.delete(existing)
-        } else {
-            context.insert(CycleDay(day: start))
-        }
-        try? context.save()
+        let existing = days.first(where: { calendar.isDate($0.day, inSameDayAs: start) })
+        EntryService(context: context).toggleCycleDay(start: start, existing: existing)
         Haptics.tick()
     }
 }

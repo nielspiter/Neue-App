@@ -25,6 +25,12 @@ struct SourcesMethodsView: View {
             entry(T("sources.goal.title"), "target", T("sources.goal.body"),
                   SourceNote(.calculated, source: T("plan.source")))
             entry(T("sources.protein.title"), "bolt.heart", T("sources.protein.body"), SourceNote(.calculated))
+            // Messlatte Nr. 38: Quelle für 2,0 g/kg (Trainingserfahrung „mehr als 2 Jahre“ und Körperumbau).
+            entry(T("recomp.q.title"), "figure.strengthtraining.traditional", T("sources.protein.recomp"),
+                  SourceNote(.calculated, source: RecompGoal.proteinSources))
+            // Messlatte Nr. 38 (4.12.2026): Quellen oder „eigene Festlegung“ für 1,6/1,8 g/kg, −75/+50 kcal und
+            // ±0,05 kg je Woche, 28 % Fett und die BMI-Schwellen 17,5/18,5 (`NumberSources`).
+            numberSources
             entry(T("nutrx.sources.methods.title"), "leaf", T("nutrx.sources.methods.body"),
                   SourceNote(.calculated, source: "DGE (D-A-CH) · EFSA · Open Food Facts (ODbL)"))
             // Schutzfall (G-14): nur neutral, dass die Waage gezeigt wird; kein Wort von Vorschlägen für ein neues Ziel.
@@ -43,6 +49,24 @@ struct SourcesMethodsView: View {
         }
         .navigationTitle(T("sources.title"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Messlatte Nr. 38 (4.12.2026): Eiweiß je kg, Überschuss und Tempo nach Trainingserfahrung, Fettanteil, BMI-Schutz.
+    @ViewBuilder private var numberSources: some View {
+        entry(T("sources.n38.protein.title"), "scalemass.fill", T("sources.n38.protein.body"),
+              SourceNote(.calculated, source: NumberSources.protein))
+        entry(T("sources.n38.training.title"), "dumbbell", T("sources.n38.training.body"),
+              SourceNote(.calculated, source: NumberSources.training))
+        entry(T("sources.n38.fat.title"), "drop", T("sources.n38.fat.body"),
+              SourceNote(.calculated, source: NumberSources.fat))
+        // Schutzfall: ohne Zahlen zu Gewichtsgrenzen (keine Schwelle, an der man sich messen könnte).
+        if Protection(plan: planStore.plan).isActive {
+            entry(T("sources.n38.bmi.title"), "heart.text.square", T("sources.n38.bmi.protected"),
+                  SourceNote(.calculated, source: NumberSources.bmiProtected))
+        } else {
+            entry(T("sources.n38.bmi.title"), "heart.text.square", T("sources.n38.bmi.body"),
+                  SourceNote(.calculated, source: NumberSources.bmi))
+        }
     }
 
     private func entry(_ title: String, _ symbol: String, _ body: String, _ note: SourceNote?) -> some View {

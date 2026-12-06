@@ -1,0 +1,53 @@
+# Wächter für den Dauerbetrieb (Inhaber 5.12.2026): läuft alle 5 Minuten auf einem kostenlosen Linux-Rechner, ganz ohne KI.
+# Jeder Arbeits-Zugang schreibt einen Puls auf seinen Puls-Zweig. Ist der Puls zu alt, schreibt der Wächter einen
+# Kommentar „Weckruf“ in die Weckruf-PR des Zugangs. Die Sitzung des Zugangs hat diese PR abonniert und wird dadurch geweckt.
+# Höchstens ein Weckruf je 10 Minuten und Zugang. Einstellungen: Liste WACHE unten (Puls-Zweige mit Komma | PR-Nummer | Minuten).
+name: Wächter
+
+on:
+  schedule:
+    - cron: '3-58/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: waechter
+  cancel-in-progress: false
+
+jobs:
+  wache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      WACHE: ${{ vars.WACHE }}
+    steps:
+      - name: Puls prüfen und wecken
+        run: |
+          set -u
+          now=$(date -u +%s)
+          # Standard, falls die Repo-Variable WACHE fehlt: Zeilen „Puls-Zweig|PR|Minuten“
+          liste="${WACHE:-}"
+          [ -z "$liste" ] && liste=$(printf '%s\n' "claude/project-thread-rszyxa,claude/puls-z1|6|15" "claude/puls-z2,claude/zugang2-puls|7|8")
+          echo "$liste" | while IFS='|' read -r zweig pr maxmin; do
+            [ -z "$zweig" ] && continue
+            [ "$pr" = "0" ] && { echo "$zweig: keine PR eingetragen, übersprungen"; continue; }
+            # mehrere Zweige mit Komma: der jüngste Commit zählt
+            alter=99999
+            for z in $(echo "$zweig" | tr ',' ' '); do
+              zeit=$(gh api "repos/$REPO/commits/$z" --jq '.commit.committer.date' 2>/dev/null || echo "")
+              [ -z "$zeit" ] && continue
+              a=$(( (now - $(date -u -d "$zeit" +%s)) / 60 ))
+              [ "$a" -lt "$alter" ] && alter=$a
+            done
+            echo "$zweig: Puls vor $alter Min (Grenze $maxmin)"
+            [ "$alter" -le "$maxmin" ] && continue
+            letzte=$(gh api "repos/$REPO/issues/$pr/comments?per_page=100" --jq '[.[] | select(.user.login=="github-actions[bot]")] | last | .created_at // empty' 2>/dev/null || echo "")
+            if [ -n "$letzte" ] && [ $(( (now - $(date -u -d "$letzte" +%s)) / 60 )) -lt 10 ]; then echo "  Weckruf erst kürzlich, warte"; continue; fi
+            gh api "repos/$REPO/issues/$pr/comments" -f body="Weckruf: Puls auf \`$zweig\` ist $alter Minuten alt. Bitte sofort weiterarbeiten: Wecker setzen, Puls schreiben, nächste Aufgabe nehmen. (Wächter, automatisch)" --jq '.html_url'
+          done

@@ -216,8 +216,6 @@ extension ScreenshotSupport {
         let bar = OwnFood(name: T("lib7.shot.bar"), per100: Nutrients(kcal: 410, protein: 30, carbs: 38, fat: 14),
                           servingGrams: 60, servingName: T("lib7.shot.bar.serving"), source: "label")
         let granola = OwnFood(name: T("lib7.shot.granola"), per100: Nutrients(kcal: 452, protein: 10, carbs: 58, fat: 19))
-        context.insert(bar)
-        context.insert(granola)
-        context.insert(FavoriteMeal(from: bar.meal(grams: bar.defaultGrams)))
+        EntryService(context: context).seedOwnFoods(bar: bar, granola: granola)
     }
 }

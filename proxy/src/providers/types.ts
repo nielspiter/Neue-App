@@ -15,6 +15,17 @@ export interface VisionRequest {
    * (Rezept und Sprache, z. B. "gainplate-de"). Enthält nie Nutzerdaten.
    */
   cacheKey?: string;
+  /** Wie viel das Modell vor der Antwort „denken" darf (kostet Token). Ohne Angabe: Standard des Anbieters. */
+  thinking?: Thinking;
+}
+
+/**
+ * Denk-Grenze. `level` für neuere Modelle, `budget` (Token) für ältere; der Anbieter rechnet das eine ins andere um,
+ * wenn das Modell nur das andere kennt. Bisher nur bei Google wirksam.
+ */
+export interface Thinking {
+  level?: "minimal" | "low" | "medium" | "high";
+  budget?: number;
 }
 
 /** Modelle, die `temperature` ablehnen (manche Denk-Modelle). Gemerkt, damit nicht jede Anfrage erst scheitert. */

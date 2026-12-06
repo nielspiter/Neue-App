@@ -616,7 +616,7 @@ struct DiaryMoveSheet: View {
                     Section {
                         Button {
                             meal.date = DiaryMove.toYesterday(meal.date)
-                            try? context.save()
+                            EntryService(context: context).save()
                             dismiss()
                         } label: {
                             Label(T("diary.move.yesterday"), systemImage: "arrow.uturn.backward")
@@ -635,7 +635,7 @@ struct DiaryMoveSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
                         meal.date = date
-                        try? context.save()
+                        EntryService(context: context).save()
                         dismiss()
                     }
                 }
@@ -658,7 +658,7 @@ struct DiaryEditSheet: View {
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button(T("common.save")) {
-                            try? context.save()
+                            EntryService(context: context).save()
                             DiaryFocus.shared.show(day: meal.date, highlight: [meal.id])
                             Haptics.success()
                             dismiss()

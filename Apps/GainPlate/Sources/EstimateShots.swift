@@ -6,14 +6,24 @@ enum EstimateShots {
     /// Welches Beispiel gezeigt wird; `nil` ohne Startargument.
     static var kind: String? {
         let raw: String = UserDefaults.standard.string(forKey: "shotEstimate") ?? ""
-        return raw == "plate" || raw == "protein" ? raw : nil
+        return raw == "plate" || raw == "protein" || raw == "small" ? raw : nil
     }
 
     /// Beispiel zum Demo-Foto (gegrillte Hähnchenschenkel):
     /// - `plate`: Tellergröße nicht zu sehen → „niedrig“ mit der Frage nach der Tellergröße (Rezept-Fassung 6).
     /// - `protein`: Kalorien „mittel“, Eiweiß mit eigener, niedrigerer Stufe.
+    /// - `small`: ein einzelner Schenkel unter 300 kcal (Absicherung K: „Sehr grobe Schätzung“, Prüfer 5.12.2026).
     static var sample: MealAnalysis? {
         guard let kind else { return nil }
+        if kind == "small" {
+            let one = MealItem(name: T("ns.shot.small.item"), grams: 110, kcal: 255, protein: 27, carbs: 0, fat: 16,
+                               household: T("ns.shot.small.measure"))
+            return MealAnalysis(isFood: true, mealName: T("ns.shot.small.name"), items: [one],
+                                total: Nutrients(kcal: 255, protein: 27, carbs: 0, fat: 16),
+                                confidence: "medium", gainTip: "", note: "", mixedDish: false, hiddenFat: "unlikely",
+                                confidenceReason: T("est6.shot.reason.protein"), mainUncertainty: "none",
+                                sizeAnchor: T("est6.shot.anchor"), proteinConfidence: "medium", amountVisible: true)
+        }
         let items: [MealItem] = [
             MealItem(name: T("est6.shot.item1"), grams: 300, kcal: 690, protein: 72, carbs: 0, fat: 45,
                      household: T("est6.shot.item1.measure")),

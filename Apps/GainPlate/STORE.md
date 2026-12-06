@@ -3,18 +3,21 @@
 # {APPNAME} (Arbeitsname GainPlate): Store-Angaben für alle Ziele (Entwurf, Stand 3.12.2026)
 
 Alles, was App Store Connect beim Einreichen abfragt, fertig zum Einfügen. Die App ist seit 3.12.2026 ein Kalorienzähler
-mit Foto-KI für drei Ziele: **aufbauen**, **halten** und **abnehmen**. Abnehmen ist gebaut, bleibt aber aus, bis die
-Rechtsprüfung durch ist (`LoseRules.released = false` in `Sources/GoalModes.swift`). Darum:
+mit Foto-KI für vier Ziele: **aufbauen**, **halten**, **Körperumbau** und **abnehmen**.
 
-- **Standard-Eintrag** (Abschnitte „Deutsch“ und „English“): beschreibt nur Aufbauen und Halten. Gilt, solange Abnehmen aus ist.
-- **Variante Abnehmen** (eigener Abschnitt unten): erst nach Freischaltung (Rechtsprüfung) verwenden.
+**Entscheidung des Inhabers 4.12.2026:** Start ohne Rechtsprüfung und ohne „Abnehmen“ als Werbewort. Abnehmen ist in der
+App als Ziel wählbar (mit allen Schutzregeln, `LoseRules`), aber Store-Texte, Bildschirmfotos, Bezahlseite und Werbung
+versprechen kein Abnehmen und machen keine Gesundheitsaussagen. Darum:
+
+- **Standard-Eintrag** (Abschnitte „Deutsch“ und „English“): beschreibt Aufbauen und Halten. Gilt für den Start.
+- **Variante Abnehmen** (eigener Abschnitt unten): zum Start NICHT verwenden. Nur, falls der Inhaber später anders entscheidet.
 
 Regeln für diesen Text:
 - keine Erfolgs-Versprechen: kein „X kg weniger“, kein „garantiert“, kein „am schnellsten“, keine Vorher-nachher-Bilder, keine Bestwerte
 - keine erfundenen Nutzerzahlen, Bewertungen oder Auszeichnungen
 - keine Gesundheits- oder Heilversprechen; Zielgruppe ausdrücklich Erwachsene, mit Hinweis auf ärztlichen Rat
 - Schätzungen aus Foto oder Text stehen als eine Zahl mit „ca.“ (Entscheidung des Inhabers 2.12.2026, siehe `APP.md`), die der Nutzer berichtigen kann; nie als genau, präzise oder exakt (Test `testAppStoreTextsMakeNoAccuracyPromise` in `Tests/EstimateHonestyTests.swift` prüft alles von „Deutsch“ bis „Datenschutz-Angaben“, also auch die Variante Abnehmen)
-- Bezahlmodell nur so, wie es in `APP.md` (Abschnitt Abos) und `Sources/PremiumGate.swift` steht
+- Bezahlmodell nur so, wie es in `APP.md` (Abschnitt Abos) und `Sources/PremiumRules.swift` steht
 - Datenschutz nur mit dem Satz aus A 9 (Tagebuch auf dem iPhone geführt; Fotos und Beschreibungen nur zur Auswertung gesendet, wenn gewählt und zugestimmt)
 - keine fremden Marken in den Stichwörtern (Richtlinie 2.3.7)
 - nur Funktionen, die es im Code gibt (am 3.12.2026 in `Sources` nachgesehen). Nicht erwähnt, obwohl gebaut: die Apple-Watch-App (wird noch nicht mit der iPhone-App ausgeliefert, siehe `project.yml`), „Kurz definieren“ (begrenzte Zeit unter dem Erhalt, siehe offene Punkte), Tiefensensor (Test-Schalter).
@@ -30,13 +33,14 @@ Beschreibung 4000 Zeichen. Die Zahlen in Klammern sind nachgezählt (Zeichen; be
 
 **Werbetext (147):** Essen fotografieren, eine Circa-Zahl sehen und mit einem Tipp berichtigen. Für alle, die Muskeln aufbauen, zunehmen oder ihr Gewicht halten wollen.
 
-**Beschreibung (3349):**
+**Beschreibung (3472):**
 
 {APPNAME} ist ein Kalorienzähler für Erwachsene, die Muskeln aufbauen, zunehmen oder ihr Gewicht halten wollen. Du fotografierst dein Essen, {APPNAME} schätzt die Nährwerte, und du siehst, wo du heute stehst. Ohne Konto: Dein Tagebuch wird auf deinem iPhone geführt.
 
 DEIN ZIEL
 • Aufbauen: ein Tagesziel mit kleinem Überschuss aus wenigen Fragen, mit der Formel dahinter. Trainingstage bekommen auf Wunsch einen Zuschlag obendrauf. Nach einer Foto-Schätzung schlägt „Teller aufwerten“ zwei passende Zugaben mit festen Werten vor, etwa einen Löffel Olivenöl zur Pasta.
 • Halten: ein Tagesziel bei deinem geschätzten Verbrauch, ohne Überschuss. Das Ziel lässt sich jederzeit wechseln oder sperren.
+• Körperumbau: ein Tagesziel wie beim Halten, Eiweiß und Maße stehen vorne. Keine Zusage, dass sich dein Körper verändert.
 
 ESSEN EINTRAGEN
 • Foto: {APPNAME} schätzt Kalorien, Eiweiß, Kohlenhydrate und Fett und zeigt eine Circa-Zahl, zum Beispiel „ca. 650 kcal“. Das ist geschätzt, nicht gewogen, und kann um etwa ein Viertel bis ein Drittel abweichen. Lebensmittel und Gramm passt du mit einem Tipp an.
@@ -74,13 +78,14 @@ GUT ZU WISSEN
 
 **Promotional text (142):** Snap your food, see an approximate number and correct it with one tap. For anyone who wants to build muscle, gain weight or keep their weight.
 
-**Description (3140):**
+**Description (3268):**
 
 {APPNAME} is a calorie counter for adults who want to build muscle, gain weight or keep their weight steady. Snap your food, {APPNAME} estimates the nutrition values, and you see where you stand today. No account: your diary is kept on your iPhone.
 
 YOUR GOAL
 • Build up: a daily goal with a small surplus from a few questions, with the formula behind it. Training days can get an extra on top. After a photo estimate, "Upgrade this plate" suggests two fitting add-ons with fixed values, such as a spoon of olive oil on your pasta.
 • Maintain: a daily goal at your estimated energy use, without a surplus. Switch or lock your goal at any time.
+• Body recomposition: a daily goal like maintaining, with protein and measurements up front. No promise that your body changes.
 
 LOG YOUR FOOD
 • Photo: {APPNAME} estimates calories, protein, carbs and fat and shows an approximate number, for example "approx. 650 kcal". It is estimated, not weighed, and can be off by about a quarter to a third. Adjust foods and grams with one tap.
@@ -110,10 +115,12 @@ GOOD TO KNOW
 
 **Keywords (92 bytes):** calories,protein,macros,gain weight,muscle,maintain weight,nutrition,food diary,barcode,bulk
 
-## Variante Abnehmen: erst nach Freischaltung (Rechtsprüfung)
+## Variante Abnehmen: zum Start nicht verwenden (Entscheidung 4.12.2026)
 
-**Nicht verwenden, solange `LoseRules.released = false` ist.** Erst wenn Rechtsprüfung und Inhaber zugestimmt haben und
-die App mit `released = true` eingereicht wird, ersetzen diese Bausteine die passenden Stellen im Standard-Eintrag.
+**GESPERRT – NICHT EINREICHEN: Abnehmen wird zum Start nicht beworben. Nur nach ausdrücklichem Ja des Inhabers zur Werbung (nicht nur zur Funktion) verwenden.**
+
+**Zum Start nicht verwenden:** Abnehmen ist in der App wählbar, wird aber nicht beworben. Nur falls der Inhaber später
+Abnehmen bewerben will, ersetzen diese Bausteine die passenden Stellen im Standard-Eintrag.
 Name und Untertitel bleiben gleich. Die Bildschirmfotos wechseln auf den Satz „Abnehmen“ (siehe unten).
 Die Zahlen in den Texten stammen aus `LoseRules` und den Texten `all1.lose.limits` und `all1.q.goal.lose.sub`; ändert
 sich dort etwas, muss es hier mit.
@@ -131,7 +138,7 @@ sich dort etwas, muss es hier mit.
 
 **Stichwörter (94 Bytes, ersetzen den Standard):** kalorien,eiweiß,makros,abnehmen,zunehmen,muskelaufbau,gewicht halten,ernährung,tagebuch,bulk
 
-Länge der ganzen Beschreibung mit diesen Bausteinen: 3870 Zeichen (Grenze 4000).
+Länge der ganzen Beschreibung mit diesen Bausteinen: 3993 Zeichen (Grenze 4000).
 
 ### Variante EN
 
@@ -146,7 +153,7 @@ Länge der ganzen Beschreibung mit diesen Bausteinen: 3870 Zeichen (Grenze 4000)
 
 **Keywords (99 bytes, replace the default):** calories,protein,macros,lose weight,gain weight,muscle,maintain weight,nutrition,food diary,barcode
 
-Length of the whole description with these parts: 3676 characters (limit 4000).
+Length of the whole description with these parts: 3804 characters (limit 4000).
 
 ## Datenschutz-Angaben in App Store Connect („App-Datenschutz“)
 
@@ -170,14 +177,14 @@ Achtung: Diese Seite sagt heute noch „liest nur das Gewicht, schreibt nichts i
 ## Altersfreigabe: Prüfliste für den Inhaber
 
 Nichts davon ist hier ausgefüllt. Der Inhaber beantwortet den Fragebogen in App Store Connect selbst (App-Informationen ›
-Altersfreigabe), die Rechtsprüfung entscheidet über die Grenze. Die Bezeichnungen der Fragen können in App Store Connect
+Altersfreigabe), Empfehlung 18+ (keine Rechtsprüfung, Entscheidung 4.12.). Die Bezeichnungen der Fragen können in App Store Connect
 leicht anders lauten. Neben jeder Frage steht, was in der App dazu gebaut ist.
 
 - [ ] **Medizinische oder Behandlungsinformationen:** Die App rechnet Kalorienziele aus, nennt BMI-Grenzen, verweist bei
   Untergewicht, Essstörung oder Vorerkrankungen auf Ärztin oder Arzt, zeigt Hilfe-Adressen und erstellt einen PDF-Bericht
   fürs Arztgespräch. Sie stellt keine Diagnose und behandelt nichts. Antwort: ______
 - [ ] **Gesundheits- oder Wellness-Themen** (Frage im neuen Fragebogen, falls angezeigt): Kalorien zählen, Körpergewicht,
-  Körpermaße, Körperfett, Zyklus-Tage (ab Werk aus), Essverhalten. Nach Freischaltung kommt Abnehmen dazu. Antwort: ______
+  Körpermaße, Körperfett, Zyklus-Tage (ab Werk aus), Essverhalten, Abnehmen mit Untergrenzen. Antwort: ______
 - [ ] **Von Nutzern erstellte Inhalte, Nachrichten, Chat:** keine. Kein Konto, kein Austausch zwischen Nutzern; Teilen nur
   über das Teilen-Menü des iPhones. Antwort: ______
 - [ ] **Werbung:** keine. Antwort: ______
@@ -188,7 +195,7 @@ leicht anders lauten. Neben jeder Frage steht, was in der App dazu gebaut ist.
   Hinweis: Alkohol kommt nur als Nährwert vor, der beim Eintragen mitgezählt werden kann (Bild `15e-eintragen-alkohol`);
   keine Werbung, keine Aufforderung. Der Inhaber sollte es bei der Frage nach Alkohol im Blick haben. Antwort: ______
 - [ ] **Altersgrenze gesamt:** bisheriger Entwurf 18+, weil die App Essverhalten und Körpergewicht berührt und nur für
-  Erwachsene gebaut ist. Endgültig nach Rechtsprüfung, vor allem für die Variante Abnehmen. Entscheidung: ______
+  Erwachsene gebaut ist. Ohne Rechtsprüfung (Entscheidung 4.12.): Empfehlung 18+ beibehalten. Entscheidung: ______
 
 ## Gesundheit: Prüfliste für den Inhaber
 
@@ -204,8 +211,8 @@ leicht anders lauten. Neben jeder Frage steht, was in der App dazu gebaut ist.
 - [ ] **Keine Mess-Versprechen** (Richtlinie 1.4.1): Der Text nennt Foto-Werte nur als Schätzung mit „ca.“. Prüfen, ob die
   Rechtsprüfung zusätzlich „kein Medizinprodukt“ im Text haben möchte (heute nicht drin).
 - [ ] **Kategorie:** Vorschlag „Gesundheit und Fitness“ als Hauptkategorie, „Essen und Trinken“ als zweite. Entscheidung: ______
-- [ ] **Variante Abnehmen:** Erst nach der Rechtsprüfung. Die Zahlen im Text (0,5 kg, 0,25 kg, 1.200/1.500 kcal, BMI 18,5,
-  BMI 20, 65 Jahre) mit der Rechtsprüfung abstimmen; sie müssen zu `LoseRules` passen.
+- [ ] **Variante Abnehmen:** zum Start nicht verwenden (4.12.). Abnehmen ist in der App wählbar; die Altersfreigabe und die
+  Gesundheits-Fragen in App Store Connect trotzdem so beantworten, als wäre Abnehmen drin (Apple prüft die App, nicht nur den Text).
 
 ## Hinweise für Apples Prüfer (App Review Information → Notes)
 
@@ -230,6 +237,25 @@ Mit Abnehmen (erst nach Freischaltung) zusätzlich:
 > Weight loss is offered only from BMI 20, never with an eating disorder history, never from age 65 or with the listed
 > health conditions. The pace is capped at 0.5 kg a week (0.25 kg below BMI 22), the calorie goal never goes below
 > 1,200 kcal (men 1,500 kcal), and the target weight never below BMI 18.5. Losing ends automatically at the target.
+
+## Store-Bildschirmfotos: erlaubt und ausgeschlossen
+
+Der Prüfer vergleicht diese Liste vor dem Einreichen mit den hochgeladenen Bildern. Namen wie in `screenshots.txt`.
+
+**Erlaubt** (Standard-Pläne „Aufbauen“ und „Halten“, siehe unten):
+- Aufbauen: `4-ergebnis`, `11a-heute`, `2-plan`, `15d-training-oben-drauf`, `3n-blatt-scannen`, `3e-wochenplan`,
+  `5f-abgleich-zaehler`, `11f-gewicht-detail`, `16d-bezahlseite-14-tage`.
+- Halten (zusätzlich): `3o-blatt-suchen`, `5d-woche-monat`.
+- Der Einstieg mit Zielwahl (`1-fragebogen`) ist ausgeschlossen. Ersatz: ein neues Bild der ersten Seite ohne die
+  Zielwahl aufnehmen, bis dahin Platz leer lassen. Keine anderen Bilder ohne Rücksprache.
+
+**Ausgeschlossen:**
+- `1-fragebogen`: zeigt Abnehmen als Auswahl.
+- Jede Datei mit `24` am Anfang des Namens (`24a-abnehmen-…` bis `24n-abnehmen-…` und die Dateien `24a-methodenleiste-…`
+  bis `24k-plan-schutz-kopf`: Abnehmen- und Schutz-Fälle, nur für Prüfer und Tests).
+- Jedes mit `-seedLose lose` oder `-shotLoseOffer YES` aufgenommene Bild. In `screenshots.txt` tragen `-shotLoseOffer YES`
+  nur `24j-abnehmen-abfrage-vor-start`; `-seedLose lose` kommt heute nicht vor. Die Abnehm-Bilder nutzen `-seedLose on`,
+  `over`, `under`, `underdays`, `goal` und `fast` und sind alle Dateien `24a` bis `24n-abnehmen-…`.
 
 ## Bildschirmfotos: ein Satz je Ziel
 
@@ -267,10 +293,12 @@ Fehlen (mit Halten-Plan neu aufnehmen; die Beispieldaten `-seedDemo` sind ein Au
 - Heute im Halten („Halten · Woche n“, Tagesziel beim Verbrauch)
 - Plan-Seite mit „Dein Ziel: etwa … kg halten“
 - Wochen-Abgleich im Halten (misst gegen ±0 kg je Woche)
-- Ziel-Seite „Halten und Sperre“ mit heutigem Text: `9j-halten-sperre` gibt es, zeigt aber noch den alten Text
+- Ziel-Seite „Halten und Sperre“: `9j-halten-sperre` neu aufnehmen; seit 4.12. ohne Definieren-Karte (Definieren aus hinter dem Abnehm-Schalter)
   „Zunehmen, halten, definieren“ und den Knopf „Definieren beginnen“; neu aufnehmen, bevor es in den Store geht
 
 ### Satz „Abnehmen“ (erst nach Freischaltung, 10)
+
+**GESPERRT – NICHT EINREICHEN: Abnehmen wird zum Start nicht beworben. Nur nach ausdrücklichem Ja des Inhabers zur Werbung (nicht nur zur Funktion) verwenden.**
 
 1. `1-fragebogen`
 2. `24i-abnehmen-foto-ergebnis`: Foto-Ergebnis beim Abnehmen
@@ -306,6 +334,6 @@ Lauf 46198174444). In TestFlight verlängert Apple stark beschleunigt, das Ende 
 - Store-Bildschirmfotos: Reihenfolge bestätigen, fehlende Bilder für „Halten“ aufnehmen, nach der Namenswahl alle neu.
 - Datenschutzseite veröffentlichen mit Name und Anschrift des Inhabers und dem heutigen Stand zu Apple Health.
 - „Kurz definieren“ ist in der App schon da (begrenzte Zeit leicht unter dem Erhalt, nie im Schutzfall) und steht bewusst
-  nicht im Store-Text. Klären, ob die Rechtsprüfung es wie Abnehmen behandelt.
-- Variante Abnehmen erst nach Rechtsprüfung und Ja des Inhabers.
+  nicht im Store-Text (wie Abnehmen: in der App, nicht beworben).
+- Variante Abnehmen zum Start nicht verwenden (4.12.); nur bei späterer Entscheidung des Inhabers.
 - Freigabetest mit dem Veröffentlichungs-Modell (braucht OpenAI-Guthaben und das Ja des Inhabers zur Modellwahl).

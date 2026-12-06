@@ -25,6 +25,8 @@ struct MealResultView: View {
     @State private var adjustSum: SheetDay?
     /// Gebuchte Einträge (für „Heute ansehen“).
     @State private var savedIDs: [UUID] = []
+    /// Neue Oberfläche: das eben eingetragene Gericht gleich merken (Lesezeichen, Branchenstandard).
+    @Query private var favorites: [FavoriteMeal]
 
     init(scan: ScanResult<MealAnalysis>) {
         self.scan = scan
@@ -248,8 +250,8 @@ struct MealResultView: View {
                 }
                 if showsNumbers { macroChips }
                 // Bei Essstörung kein „iss mehr“: weder Zunehm-Tipp noch „Teller aufwerten“ (G-14).
-                if !analysis.gainTip.isEmpty && Protection.allowsEatMoreNudges(plan: planStore.plan) { tipCard }
-                if showBoost && analysis.isFood && Protection.allowsEatMoreNudges(plan: planStore.plan) { boostCard }
+                if !analysis.gainTip.isEmpty && NewSurfaceWording.allowsEatMoreNudges(plan: planStore.plan, newSurface: NewSurface.isOn) { tipCard }
+                if showBoost && analysis.isFood && NewSurfaceWording.allowsEatMoreNudges(plan: planStore.plan, newSurface: NewSurface.isOn) { boostCard }
                 itemsCard
                 // Rückmeldung (Entscheidung 2.12.2026): ein Tipp, bleibt auf dem iPhone.
                 if analysis.isFood && !scan.isDemo {
@@ -280,6 +282,19 @@ struct MealResultView: View {
                     .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                if NewSurface.isOn, savedIDs.count == 1, let id = savedIDs.first,
+                   let meal = meals.first(where: { $0.id == id }) {
+                    let isSaved: Bool = Favorites.isFavorite(meal, in: favorites)
+                    Button {
+                        Favorites.toggle(meal, favorites: favorites, in: context)
+                    } label: {
+                        Label(isSaved ? T("ns.detail.unsave") : T("ns.detail.save"),
+                              systemImage: isSaved ? "bookmark.fill" : "bookmark")
+                            .frame(minHeight: 44)
+                    }
+                    .font(GPText.section.font)
+                    .foregroundStyle(.primary)
+                }
                 if let id = savedIDs.first {
                     Button {
                         DiaryFocus.shared.open(entry: id, day: draft.day)
@@ -639,9 +654,9 @@ struct MealResultView: View {
         HStack(spacing: GPSpace.tight) {
             // Eiweiß in der Nährwertzeile statt als zweite große Zahl (Gegenlesen Aufgaben-2, 4); alle mit „ca.“.
             // Feste Nährwert-Farben als Punkt (GPNutrient), Wert neutral.
-            GPMacroTile(nutrient: .protein, value: ApproxDisplay.gramsText(scaled.protein))
-            GPMacroTile(nutrient: .carbs, value: ApproxDisplay.gramsText(scaled.carbs))
-            GPMacroTile(nutrient: .fat, value: ApproxDisplay.gramsText(scaled.fat))
+            GPMacroTile(nutrient: .protein, value: ApproxDisplay.tileGramsText(scaled.protein))
+            GPMacroTile(nutrient: .carbs, value: ApproxDisplay.tileGramsText(scaled.carbs))
+            GPMacroTile(nutrient: .fat, value: ApproxDisplay.tileGramsText(scaled.fat))
         }
     }
 
@@ -803,7 +818,7 @@ struct MealResultView: View {
                         .disabled(!on || original.grams <= 0)
                         .accessibilityLabel(T("p1.grams.a11y", item.name, (item.grams * amount).whole))
                         if showsNumbers {
-                            Text("\((item.kcal * amount).whole) kcal")
+                            Text(ApproxDisplay.itemKcalText(item.kcal * amount))
                                 .font(GPText.body.font.monospacedDigit())
                                 .foregroundStyle(on ? .primary : .secondary)
                         }
@@ -1053,7 +1068,7 @@ struct MealResultView: View {
                     Label(T("result.share"), systemImage: "square.and.arrow.up")
                 }
             }
-            if analysis.isFood && !saved && Protection.allowsEatMoreNudges(plan: planStore.plan) {
+            if analysis.isFood && !saved && NewSurfaceWording.allowsEatMoreNudges(plan: planStore.plan, newSurface: NewSurface.isOn) {
                 Button {
                     withAnimation(.snappy) { showBoost = true }
                 } label: {

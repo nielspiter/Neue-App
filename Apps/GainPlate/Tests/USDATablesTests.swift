@@ -36,17 +36,17 @@ final class USDATablesTests: XCTestCase {
         }
     }
 
-    /// Häufige Extras in „Schnell eintragen“: Werte aus der Datei, Namen übersetzt.
-    func testQuickPresetsReadKcalAndProteinFromTheFile() throws {
+    /// Häufige Extras in „Schnell eintragen“: dieselben Zahlen wie die Ideen auf „Heute“ (ein Shake ist überall 600 kcal).
+    func testQuickPresetsUseTheSameNumbersAsTheTodayIdeas() throws {
         XCTAssertEqual(QuickPresets.all.count, QuickPresets.ids.count)
         for (entry, preset) in zip(QuickPresets.ids, QuickPresets.all) {
-            let usda = try XCTUnwrap(USDATables.suggestion(entry.id), entry.id)
-            XCTAssertEqual(usda.list, "QuickAddView.presets", entry.id)
+            let food = try XCTUnwrap(FillUpFood.all.first { $0.id == entry.fillID }, entry.fillID)
             XCTAssertEqual(preset.0, T(entry.textKey))
             XCTAssertNotEqual(preset.0, entry.textKey, "Text fehlt")
-            XCTAssertEqual(preset.1, usda.kcal, accuracy: 0.001, entry.id)
-            XCTAssertEqual(preset.2, usda.protein, accuracy: 0.001, entry.id)
+            XCTAssertEqual(preset.1, food.kcal, accuracy: 0.001, entry.id)
+            XCTAssertEqual(preset.2, food.protein, accuracy: 0.001, entry.id)
         }
+        XCTAssertEqual(QuickPresets.all.first?.1, 600)
     }
 
     /// Texte, die eine Menge nennen, passen zu den Gramm in der Datei.

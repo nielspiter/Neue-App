@@ -59,7 +59,7 @@ struct DiscoveryView: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(L("discovery.accessibility"))
         .onAppear {
-            withAnimation(.spring(response: 0.6, dampingFraction: 0.7)) { appeared = true }
+            withAnimation(reduceMotion ? .easeInOut(duration: Motion.select) : .spring(response: 0.6, dampingFraction: 0.7)) { appeared = true }
             guard !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true)) { animating = true }
         }
@@ -68,7 +68,7 @@ struct DiscoveryView: View {
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
                 if Task.isCancelled { return }
                 Haptics.tick()
-                withAnimation(.spring(response: 0.4)) { stepIndex = index }
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: Motion.select)) { stepIndex = index }
             }
             // Abbrechen erst anbieten, wenn es spürbar länger dauert.
             try? await Task.sleep(nanoseconds: 5_000_000_000)
@@ -208,7 +208,7 @@ struct DiscoveryView: View {
                                 Image(systemName: "checkmark.circle.fill")
                                     .font(.title3)
                                     .foregroundStyle(theme.accent)
-                                    .transition(.scale.combined(with: .opacity))
+                                    .transition(.opacity)
                             } else if index == stepIndex {
                                 ProgressView().tint(.white)
                             } else {
@@ -219,7 +219,8 @@ struct DiscoveryView: View {
                         }
                         .frame(width: 26, height: 26)
                         Text(step)
-                            .font(theme.font(.body, weight: index == stepIndex ? .semibold : .regular))
+                            // Gleiche Stärke in jeder Zeile: Ein Wechsel auf fett würde den Umbruch ändern und die Liste springen lassen.
+                            .font(theme.font(.body))
                             .foregroundStyle(.white.opacity(index <= stepIndex ? 1 : 0.45))
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)

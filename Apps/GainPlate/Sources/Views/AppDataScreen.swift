@@ -163,12 +163,24 @@ struct AppDataScreen: View {
     // MARK: Alle Daten löschen
 
     private func deleteAll() {
+        AppDataScreen.deleteAllData(context: context, planStore: planStore, badges: badges)
+        mealReminders = false
+        weightReminder = false
+        exclusionsRaw = ""
+        ideasPaused = false
+    }
+
+    /// Der eine Löschweg (auch vom neuen Profil benutzt, `NewProfileView`).
+    static func deleteAllData(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         // Jede gespeicherte Art aus `GainPlateStore.modelTypes`, auch die von einer Tagessumme ersetzten Einträge
         // (`ReplacedMeal`) und jede künftige Art (F9: nichts bleibt zurück).
         GainPlateStore.deleteAll(in: context)
         DiaryClipboard.shared.clear()
         TimeSuggestions.resetHidden()
         ProgressPhotoFiles.standard.removeAll()
+        // P4: gesicherte Foto-Auswertungen und offene Karten auf „Heute“.
+        PendingStore.standard.removeAll()
+        Task { @MainActor in PendingMeals.shared.removeAll() }
         GainWidgetValues.clear(GainWidget.store)
         GainWidget.clearExtras(GainWidget.store)
         WatchLink.clear()
@@ -215,12 +227,10 @@ struct AppDataScreen: View {
         DepthTestLog.clear()
         RestoreNotice.clear()
         storedKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
+        // Schalter, die die Seite sonst selbst zurücksetzt (Speicherschlüssel der @AppStorage-Werte).
+        ["gain.reminders.meals", "gain.reminders.weight"].forEach { UserDefaults.standard.removeObject(forKey: $0) }
         planStore.plan = nil
         badges.reset()
-        mealReminders = false
-        weightReminder = false
-        exclusionsRaw = ""
-        ideasPaused = false
         Reminders.cancel(MealReminders.ids + [MealReminders.weightID] + MealReminders.afterPauseMealIDs + MealReminders.afterPauseWeightIDs
                          + [WeeklyDigest.notificationID])
     }

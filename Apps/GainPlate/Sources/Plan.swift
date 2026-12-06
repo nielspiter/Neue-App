@@ -79,6 +79,9 @@ struct GainPlan: Codable, Equatable {
     var kcalFloorLevel: String? = nil
     /// Trainingserfahrung aus dem Fragebogen (Nr. 7, `TrainingExperience`); `nil` bei älteren Plänen.
     var trainingExperience: String? = nil
+    /// Fokus innerhalb der Phase Halten (Paket Körperumbau, 4.12.2026): „recomp“ = Körperumbau, `nil` = einfach halten.
+    /// Rechnet immer wie Halten (`RecompGoal`); fehlt bei älteren Plänen und Sicherungen.
+    var goalFocus: String? = nil
 
     /// Tagesziel für ein Datum: je nach Programmstil, im geführten Stil Grundziel plus Trainingstag-Zuschlag.
     func kcalTarget(on date: Date, calendar: Calendar = .current) -> Double {
@@ -129,7 +132,9 @@ struct GainPlan: Codable, Equatable {
     }
 
     static func make(from answers: OnboardingAnswers, now: Date = .now) -> GainPlan {
-        let chosen = Goal(rawValue: answers["goal"] ?? "") ?? .both
+        // Körperumbau (Paket Körperumbau): rechnet wie Halten, dazu Eiweiß auf der höheren Stufe (`RecompGoal`).
+        let recomp: Bool = answers["goal"] == RecompGoal.raw
+        let chosen = recomp ? Goal.maintain : Goal(rawValue: answers["goal"] ?? "") ?? .both
         let sex = Sex(rawValue: answers["sex"] ?? "") ?? .other
         let year = answers.int("birthYear") ?? Calendar.current.component(.year, from: now) - 25
         let age = max(18, AgeGate.age(birthYear: year, now: now))
@@ -139,6 +144,7 @@ struct GainPlan: Codable, Equatable {
         let ed = answers["edHistory"] == "yes" || answers["edHistory"] == "skip"
         // Abnehmen nur ohne Schutzfall und nur, wenn das Ziel über BMI 18,5 bleiben kann; sonst halten (V3).
         var goal: Goal = chosen
+        // BMI 17,5 = `EffectProtection.protectionBelowBMI` (Quelle dort, Messlatte Nr. 38: ICD-10 F50.0).
         if goal == .lose, !LoseRules.allowed(weight: weight, heightCm: height, lowBMI: bmi < 17.5, edCaution: ed, age: age,
                                              healthFlag: answers["loseHealth"] == LoseHealthCheck.applies) {
             goal = .maintain
@@ -197,10 +203,20 @@ struct GainPlan: Codable, Equatable {
         }
         // Beim Abnehmen zählt Eiweiß je kg höchstens bis zum Gewicht bei BMI 25 (sonst unrealistisch hoch bei viel Gewicht).
         let proteinKg: Double = goal == .lose ? min(weight, 25 * pow(height / 100, 2)) : weight
-        let protein = (proteinKg * effect.proteinPerKg).rounded()
+        // Körperumbau: Eiweiß je kg auf der vorhandenen höheren Stufe nur ohne Schutzfall, mit „Nichts davon“ bei der
+        // Gesundheitsfrage und unter BMI 30 (`RecompGoal.raisesProtein`); sonst wie Halten. kcal und Fett wie beim Halten.
+        // BMI 17,5 unten = `EffectProtection.protectionBelowBMI` (Quelle dort, Messlatte Nr. 38: ICD-10 F50.0).
+        let recompProtein: Bool = recomp && goal == .maintain
+            && RecompGoal.raisesProtein(weightKg: weight, heightCm: height, protected: bmi < 17.5 || ed,
+                                        healthAnswer: answers["loseHealth"])
+        let perKg: Double = recompProtein ? max(effect.proteinPerKg, RecompGoal.proteinPerKg) : effect.proteinPerKg
+        let protein = (proteinKg * perKg).rounded()
+        // 28 % Fett = `P8Questionnaire.defaultFatShare` (Quelle dort, Messlatte Nr. 38: EFSA 2010 20–35 %,
+        // doi:10.2903/j.efsa.2010.1461; DGE 2011 Richtwert 30 %; genauer Wert eigene Festlegung).
         let fat = (kcal * 0.28 / 9).rounded()
         let carbs = max(((kcal - protein * 4 - fat * 9) / 4).rounded(), 0)
 
+        // BMI 17,5 unten = `EffectProtection.protectionBelowBMI` (Quelle dort, Messlatte Nr. 38: ICD-10 F50.0).
         var plan = GainPlan(
             goal: goal, sex: sex, age: age, heightCm: height, startWeight: weight, targetWeight: target,
             activityFactor: factor, kcalTarget: kcal, proteinTarget: protein, carbsTarget: carbs, fatTarget: fat,
@@ -213,6 +229,7 @@ struct GainPlan: Codable, Equatable {
             plan.currentPhase = .maintain
             plan.phaseSince = now
             plan.maintainStartKcal = kcal
+            if recomp { plan.goalFocus = RecompGoal.raw }
         case .lose:
             plan.currentPhase = .lose
             plan.phaseSince = now
@@ -247,7 +264,10 @@ final class PlanStore {
     init() {
         if let data = UserDefaults.standard.data(forKey: Self.key) {
             // Schutz schlägt frühere Einstellungen (V3): im Schutzfall endet ein Definieren schon beim Laden.
-            plan = GoalModes.leavingDefineIfProtected(try? JSONDecoder().decode(GainPlan.self, from: data))
+            let decoded: GainPlan? = try? JSONDecoder().decode(GainPlan.self, from: data)
+            plan = GoalModes.leavingDefineIfProtected(decoded)
+            // Definieren ausgeschaltet (Prüfer 4.12.2026): einmal ruhig sagen, dass der Plan zurück beim Aufbau ist.
+            if let reason = GoalModes.defineOffNotice(old: decoded, new: plan) { SafetyNotice.save(reason) }
         }
         previous = plan
         ready = true
@@ -262,6 +282,7 @@ final class PlanStore {
         let loaded: GainPlan? = UserDefaults.standard.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(GainPlan.self, from: $0) }
         // Auch eingelesene Einstellungen: im Schutzfall kein Definieren (V3).
         var next: GainPlan? = GoalModes.leavingDefineIfProtected(loaded)
+        if let reason = GoalModes.defineOffNotice(old: loaded, new: next) { SafetyNotice.save(reason) }
         if let restored = next {
             let checked = TargetWeightGuard.validated(restored, currentKg: currentKg)
             if let reason = checked.reason { SafetyNotice.note(reason) }

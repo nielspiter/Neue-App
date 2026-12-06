@@ -522,14 +522,14 @@ struct ExpenditureSections: View {
                 set: { on in update { $0.anticipates = on ? true : nil } }
             ))
             if s.anticipatesGoal {
-                Text(extra > 0 ? T("dec5.ahead.now", extra.whole) : T("dec5.ahead.inactive"))
+                Text(extra > 0 ? T("dec5.ahead.now", extra.whole) : T(LoseRules.visibleKey("dec5.ahead.inactive")))
                     .font(.footnote).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         } header: {
             Text(T("dec5.ahead.title"))
         } footer: {
-            Text(T("dec5.ahead.d"))
+            Text(T(LoseRules.visibleKey("dec5.ahead.d")))
         }
     }
 }

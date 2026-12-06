@@ -1,0 +1,130 @@
+import SwiftUI
+import PhotoCore
+
+/// Wisch-Karten unter der Wochenleiste (D22, Leitbild Cal AI): 1 Kalorien + Makros, 2 Ballaststoffe/Zucker/Natrium,
+/// 3 Wasser. Punkte darunter zeigen die Seite. Karte 3 nur, wenn der Schutz Wasser zeigt.
+struct NewTodayPages<First: View>: View {
+    let meals: [Meal]
+    let showsWater: Bool
+    let isToday: Bool
+    let day: Date
+    @ViewBuilder let first: () -> First
+    @State private var page = 0
+    @State private var glasses = 0
+    @AppStorage(EverydaySettings.glassMlKey) private var glassMl = EverydaySettings.glassMl
+
+    private var style: SurfaceStyle { SurfaceStyle.current }
+    private var count: Int { showsWater ? 3 : 2 }
+
+    var body: some View {
+        VStack(spacing: style.spacing.s) {
+            TabView(selection: $page) {
+                first().frame(maxHeight: .infinity, alignment: .top).tag(0)
+                microPage.frame(maxHeight: .infinity, alignment: .top).tag(1)
+                if showsWater { waterPage.frame(maxHeight: .infinity, alignment: .top).tag(2) }
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .frame(height: 400)
+            HStack(spacing: 6) {
+                ForEach(0..<count, id: \.self) { index in
+                    Circle()
+                        .fill(index == page ? style.primaryText.color : style.cardBorder.color)
+                        .frame(width: 7, height: 7)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("ns.pages.a11y", page + 1, count))
+        }
+        .onAppear { glasses = EverydayLog.standard.glasses(on: day) }
+        .onChange(of: day) { _, new in glasses = EverydayLog.standard.glasses(on: new) }
+    }
+
+    // MARK: Karte 2
+
+    private var microPage: some View {
+        let micros = NewTodayMicros.make(meals: meals)
+        return VStack(alignment: .leading, spacing: style.spacing.s) {
+            HStack(spacing: style.spacing.s) {
+                ForEach(micros.values, id: \.key) { value in
+                    VStack(alignment: .leading, spacing: style.spacing.xs) {
+                        Text(NewTodayMicros.text(value))
+                            .font(.title3.weight(.semibold)).monospacedDigit()
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                            .foregroundColor(style.primaryText.color)
+                        Text(T(value.titleKey))
+                            .font(.caption).lineLimit(1).minimumScaleFactor(0.7)
+                            .foregroundColor(style.secondaryText.color)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .surfaceCard()
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            Text(T("ns.micro.note"))
+                .font(.footnote)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, style.spacing.xs)
+        }
+    }
+
+    // MARK: Karte 3
+
+    private var waterPage: some View {
+        let ml: Int = EverydayRules.milliliters(glasses: glasses, glassMl: glassMl)
+        return VStack(alignment: .leading, spacing: style.spacing.s) {
+            HStack(alignment: .firstTextBaseline) {
+                Label(T("alltag.water.title"), systemImage: "drop")
+                    .font(.headline)
+                    .foregroundColor(style.primaryText.color)
+                Spacer()
+                Text("\(ml) ml")
+                    .font(.title2.weight(.bold)).monospacedDigit()
+                    .foregroundColor(style.primaryText.color)
+            }
+            Text(T("alltag.water.glasses", glasses))
+                .font(.subheadline)
+                .foregroundColor(style.secondaryText.color)
+            if isToday {
+                HStack(spacing: style.spacing.s) {
+                    // Schnellknöpfe wie im Leitbild (D24): Glas, Flasche, große Flasche, in Gläsern gezählt.
+                    ForEach(NewWaterAmounts.quick, id: \.self) { ml in
+                        Button {
+                            change(NewWaterAmounts.glasses(ml: ml, glassMl: glassMl))
+                        } label: {
+                            Text("+\(ml) ml").font(.subheadline.weight(.semibold)).lineLimit(1)
+                                .minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(SurfacePrimaryButtonStyle())
+                        .accessibilityLabel(T("ns.water.add.a11y", ml))
+                    }
+                    Button {
+                        change(-1)
+                    } label: {
+                        Image(systemName: "minus").frame(width: 24)
+                    }
+                    .buttonStyle(SurfaceSecondaryButtonStyle())
+                    .disabled(glasses == 0)
+                    .accessibilityLabel(T("alltag.water.remove"))
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+    }
+
+    private func change(_ delta: Int) {
+        EverydayLog.standard.addGlass(delta, on: .now)
+        glasses = EverydayLog.standard.glasses(on: .now)
+        Haptics.success()
+    }
+}
+
+/// Schnellknöpfe für Wasser (D24). Gespeichert wird in Gläsern (`EverydayLog`), daher auf ganze Gläser gerundet.
+enum NewWaterAmounts {
+    static let quick: [Int] = [250, 500, 750]
+
+    static func glasses(ml: Int, glassMl: Int) -> Int {
+        max(Int((Double(ml) / Double(max(glassMl, 1))).rounded()), 1)
+    }
+}

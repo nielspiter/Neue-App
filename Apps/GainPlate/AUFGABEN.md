@@ -1,0 +1,115 @@
+# GainPlate Neuaufbau: Aufgabenliste (Weg B, Start 4.12.2026 19:50 UTC)
+
+Stand 4.12.2026. Grundlage: Plan https://claude.ai/artifact/C8PTozusPngDPEdjQNzAM7, Cal-AI-Inventar
+`calai-bildschirm-inventar.md`, Niels' 17 Punkte `niels-durchklick-4-12.md`, Bestand `logik-bestand.md`.
+Fassung 1 = 454eb830 (rszyxa) bzw. ba12e584 (hebc7k). Regeln: docs/UEBERGABE.md Abschnitt 2, Weg B.
+Z1 = erster Zugang (Kern, gemeinsame Dateien, Zusammenführen). Z2 = zweiter Zugang (eigene Dateien, eigener Zweig je Paket).
+
+Reihenfolge: P0–P2 zuerst (Tag 1–3), danach laufen die Pakete beider Zugänge parallel.
+
+## Kritischer Pfad (Z1)
+- [x] P0 Fassung 1 sichern (Zweig), Schalter „neue Oberfläche“ im Rezept, alte Bereiche abschalten statt löschen | Z1
+- [x] P1 Speicher-Dienst: die 21 selbst speichernden Ansichten auf einen Eintrags-Dienst umstellen (Voraussetzung für alles) | Z1
+- [x] P2 Gestaltung festlegen: eigene Farben (Makros üblich, aber nicht Cal-AI-Rot/Orange/Blau), eigene Symbole, Kartenform; im Kern-Theme. Zusatz Niels 4.12. 19:56 UTC: bewusst eigene kleine Abweichungen, wo die Bedienbarkeit kaum leidet (Knopfform rund/eckig, Anordnung waagerecht/senkrecht, Kachelform und -reihenfolge); Bedienbarkeit hat Vorrang, zeigen Tests die Cal-AI-Art klar besser, wird sie übernommen. Tests ohne Tracking in der App (kein Google Analytics, Zusage „keine Daten erfasst“) | Z1
+- [x] P3 Durchstich Foto → Ergebnis mit Korrektur (Gramm/Portion) → Speichern → Tageswert → Neustart | Z1
+  - Stand: NewTodayView + NewTodaySummary, Tests NewTodayTests; Foto-Ergebnis-Seite unverändert (Neugestaltung P4)
+- [x] P4 Heute-Seite neu (Kalorien übrig/gegessen, 3 Makros, Wochenleiste, Eintragsliste, Hintergrund-Schätzung) | Z1 — Hintergrund-Schätzung mit Kern-Haken handOff/resuming (hebc7k), Karte auf Heute (PendingMeals, PendingCardTests), 1a8f5fb6
+  - Stand: Wochenleiste (NewTodayWeek, Tageswechsel) fertig; Hintergrund-Schätzung offen: die Foto-Schätzung läuft im Vollbild-Ablauf des Kerns, die App sieht keinen laufenden Zustand (kein sauberer Haken)
+- [x] P5 Plus-Knopf mit Foto · Strichcode · Suchen · Training · Gewicht; drei Reiter Heute/Fortschritt/Profil | Z1
+  - Stand: Blatt „Eintragen“ (NewEntrySheet, NewEntryChoice) nur bei neuer Oberfläche, nutzt vorhandene Abläufe; Tests NewSurfaceP4P5Tests
+- [x] P6 Fragebogen + fertiger Plan nach Cal-AI-Inhalt (Ziel ab/halten/zu, Tempo mit Sofort-Folge), eigene Texte | Z1 (Kern)
+  - Stand: Fragebogen der neuen Oberfläche (NewQuestionnaire.swift, Recipe.questionsNewSurface) mit Tests angelegt; Tempo-Folge je Stufe als feste Zeile (kcal pro Tag, ca. kg im Monat); in der CI noch nicht gebaut, Häkchen erst danach
+- [x] P7 (Teil 1 fertig, grün) Bezahlseite: PremiumGate entflechten (Regeln von Ansichten trennen), Gratis-Teil unverändert | Z1
+  - Stand Teil 1: Regeln (PremiumRules.swift) von Ansichten (Views/PremiumViews.swift) getrennt, ohne Verhaltensänderung
+- [x] P8 Texte für alle drei Ziele, DE/EN, „ca.“ nur einmal, Zunehm-Reste raus | Z1 (gemeinsame Texte)
+  - Prüfer-Auflage ca./Kennzeichen: Stand 5.12. – `one.today.note.ns` sagt „ungefähr“; in „Heute eingetragen“ trägt jede Foto-/Text-Schätzung ein ruhiges Symbol (sparkles, Vorlesetext „geschätzt“, `NewTodayRows.isEstimated`); Tests ergänzt. Grün mit 6ac3936d.
+  - Stand: geprüft Heute, Eintragen-Blatt, Plan nach dem Fragebogen, Foto-Ergebnis; geändert nur auf der neuen Oberfläche (`NewSurfaceWording`, Schlüssel `.ns` / `nt8.*`, Tests `NewSurfaceWordingTests`): Rest-Beschriftung „noch offen“ nur beim Aufbauen, sonst „übrig“; „ca.“ höchstens einmal je Bildschirm (Heute: nur an „gegessen“, Foto-Ergebnis: nur an der großen Zahl, Kacheln ohne); Plan-Quelle ohne „Überschuss“ beim Halten/Körperumbau; „Tipp für mehr“ und „Teller aufwerten“ nur beim Aufbauen. Noch offen: Zeilen im Tagebuch/Detail der Mahlzeit und Wasser („ca. 0 ml“) nicht geprüft, Häkchen daher nicht gesetzt.
+
+## Planänderung 4.12. 20:00 UTC (Niels): zwei Stufen
+- **Stufe 1 „nahe Fassung“** (Ziel 7.–9.12.): Aufbau, Anordnung, Kachel- und Knopfstil bewusst nah an Cal AI, nur zur Kontrolle für Niels über interne TestFlight-Tester.
+- **Stufe 2 „Verfremdung“** (einreichbar 13.–17.12.): schrittweise eigene Farben, Knopfformen, Kacheln, Anordnungen; Bedienbarkeit hat Vorrang.
+- Harte Regeln Stufe 1: keine Cal-AI-Bilder, Logos, Symbole, Illustrationen, keine wörtlichen Texte (eigene Texte); alles Aussehen über zentrale Design-Werte der App (`Sources/Design/`, Kern bleibt unverändert: Farben, Eckenradius, Knopfform, Kartenstil, Abstände, Anordnungsvariante als Schalter), damit Stufe 2 überwiegend Umstellen ist; nahe Fassung nie an externe Tester; keine Bildschirmfotos mit `-newSurface` in `screenshots.txt` (öffentliches Repo).
+- Ergänzung Niels 20:02 UTC: Stufe 1 fertig und vom Prüfer-Strang durchgeklickt → Commit als „Fassung 2: nahe Fassung“ in docs/gainplate-fassungen.md sichern, Niels präsentieren (TestFlight intern + Liste „Das bitte ansehen“). **Stufe 2 erst nach seiner ausdrücklichen Freigabe**, bis dahin nur Vorschlagsliste. Stufe 2 ist kreativ: angenehme eigene Farben, bessere Abläufe, Cal-AI-Schwächen ausmerzen (englische Reste, US-Datenbank, Bezahlschranke, Tracking), ausgewählte Zusatzfunktionen aus Fassung 1 zurückholen, je mit benanntem Nutzen.
+- **P2 neu:** Design-Werte zentral anlegen, Stufe-1-Werte setzen.
+  - Stand: SurfaceStyle angelegt (Stufe-1-Werte), noch nicht verdrahtet
+
+## Parallel möglich (Z2, eigene Dateien)
+- [x] P9 (5.12. 11:40 UTC von Z2 an Z1 zurück, Z2 ohne Lieferung; Z1: Format, Skript, Suchlogik mit Tests, keine BLS-Daten) Deutsche Lebensmittel-Datenbank: BLS 4.0 (7.140 Lebensmittel, kostenlos, laut FAQ für Apps freigegeben, siehe bls-pruefung.md; Quellenangabe; Mitgabe im App-Paket per Anfrage beim MRI klären, nur mit Niels' Ja) aufbereiten, deutsche Reihenfolge der Treffer, englische Treffer raus; als Daten + Suchlogik mit Tests | Z1
+- [x] P10 Suchen-Blatt: Suche, „Gespeichert“ (Lesezeichen), „Zuletzt“, Text beschreiben → KI; ersetzt Favoriten/Meine Gerichte/Bibliothek/Verwalten | Z1 (5.12. von Z2 zurück)
+- [x] P11 (belegt Z1, 5.12. 04:31 UTC) Strichcode-Ablauf neu (ein Weg, Ergebnis wie P3) | Z2
+  - Stand: gebaut, noch nicht von der CI geprüft (kein Mac): `NewBarcodeFlowView` (Kamera, Ergebnis-Karte mit Name, kcal, drei Nährwerten, Menge in g/Portion, Mahlzeit, „Eintragen“ über `Booking.commit`; unbekannter Code: Etikett lesen oder von Hand anlegen; ohne Netz: Hinweis, nochmal oder von Hand), `NewBarcodeLogic` ohne Oberfläche, Texte `np11.*`, Tests `NewBarcodeTests`. „Strichcode“ im Blatt „Eintragen“ (`NewEntrySheet`) öffnet den Ablauf direkt, `RootView` unverändert. Abhaken nach grüner CI.
+- [x] P12 (belegt Z1, 5.12. 04:00 UTC, weil Z2 erst 7:23 Wien startet) Fortschritt-Seite: Gewichtskurve mit Zieldatum, Wochen-Kalorien, Serie; Wochen-Vorschlag des lernenden Verbrauchs | Z2
+  - Stand: NewProgressView + NewProgressSummary (Gewicht mit Kurve 90 Tage und Zielmonat, Wochen-Balken gegen Tagesziel, Serie, Wochen-Vorschlag nur wenn heute einer da ist), Reiter Fortschritt in RootView nur bei neuer Oberfläche; Tests NewProgressTests; nicht kompiliert (kein Mac), CI-Lauf offen
+- [x] P13 (belegt Z1, 5.12. 04:00 UTC) Profil schlank: Angaben, Ziele, Erinnerungen, Apple Health, Abo, Export/Sicherung, Hilfe, Rechtliches | Z2
+  - Prüfer-Auflage Angaben: Stand 5.12. – `NewPersonalDataView` (Geschlecht, Geburtsjahr ab 18, Größe), Neurechnung in `PersonalDataUpdate.apply` über `GainPlan.make` + Schutzprüfung, „Fragen neu beantworten“ mit Rückfrage, Name von dort erreichbar; Tests `PersonalDataUpdateTests`. Grün mit 6ac3936d.
+  - Stand: gebaut, noch nicht von der CI geprüft (kein Mac): `NewProfileView.swift` (neun Zeilen in Karten, `NewProfileRows` ohne Oberfläche), Reiter in `RootView` bei `NewSurface.isOn`, Texte `np13.*`, Tests `NewProfileTests`. Offen: Geburtsjahr, Größe und Geschlecht haben keine bestehende Änderungsseite (Zeile „Angaben“ öffnet vorerst den Profilnamen). Abhaken nach grüner CI.
+- [x] P14 (belegt Z1, 5.12. 04:31 UTC) Training- und Gewicht-Blätter | Z2
+  - Stand: gebaut, noch nicht von der CI geprüft (kein Mac): `NewQuickSheets.swift` (`NewTrainingSheet`, `NewWeightSheet`), Rechenlogik `NewQuickSheetsLogic`, Verdrahtung in `performEntryChoice` bei `NewSurface.isOn`, Texte `np14.*`, Tests `NewQuickSheetsTests`. Abhaken nach grüner CI.
+- [ ] P15 (erster Teil 5.12. 11:40 UTC von Z2 an Z1 zurück: PRUEFLISTE.md aus docs/durchklick-2026-12-04.md, UI-Rundgang-Gerüst) Tests: UI-Rundgang Hauptablauf in der CI, Bildschirmfotos aller neuen Seiten, Prüfliste Niels' 17 Punkte | Z1
+
+## Schluss (Z1)
+- [ ] P16 Zusammenführen, Gesamtprüfung (Prüfer-Strang), Abgleich Cal-AI-„nicht übernehmen“-Liste, TestFlight | Z1
+- [ ] P17 Gerätetest durch Niels als nummerierte Liste, Fehler beheben | Z1 + Z2
+
+## Zeit (Schätzung, Kalendertage ab Freigabe 5.12.)
+- Plan (eigenes Aussehen), nur Z1: Testfassung 14.–20.12.
+- Plan mit Z2 parallel: Testfassung ca. 11.–16.12. (P1 bleibt Engpass; Zusammenführen kostet etwa 1 Tag).
+- „Näher an Cal AI“: erste Ansicht 1–2 Tage früher, aber vor dem Einreichen 3–5 Tage Umgestaltung; insgesamt später fertig.
+
+## Messung des Testlaufs (je Paket)
+Spalten: Beginn (UTC) · zusammengeführt (Commit, UTC) · Nacharbeit ja/nein · Konflikte · Rückfragen an Niels.
+
+| Paket | Zugang | Beginn | Zusammengeführt | Nacharbeit | Konflikte | Rückfragen |
+|---|---|---|---|---|---|---|
+| Fehler aus Durchklick (5 Punkte) | Z1 | 4.12. 19:38 | 5b930d63, 19:41 (grün) | nein | keine | keine |
+| P0 Schalter neue Oberfläche | Z1 | 4.12. 19:52 | 1241f5b7, grün mit 82f7f7f2 | nein | keine | keine |
+| P1 Speicher-Dienst | Z1 | 4.12. 19:52 | f9f7f249, grün mit 82f7f7f2 | ja (Test-Kompilierfehler @MainActor, 1 Zeile) | keine | keine |
+| P9 Datenbank-Format | Z2 → Z1 | 5.12. (Z2 still ab 06:23 UTC, Z1 ab 11:40 UTC) | 8df0f8be, grün mit 044d94b4 | | keine | Spaltennamen BLS offen (MRI-Doku) |
+| P15 Prüfliste, Gerüst | Z2 → Z1 | 5.12. (Z2 still ab 06:23 UTC, Z1 ab 11:40 UTC) | 6a6d515e, 5.12. 11:46 | | keine | UI-Test-Ziel fehlt in project.yml |
+| P10 Suchen-Blatt | Z2 → Z1 | 5.12. 11:40 UTC | df4459ea, grün mit 044d94b4 | | 1 (Strings-Ende) | keine |
+| P2 Gestaltungswerte | Z1 | 4.12. 20:35 | daf87d1f, grün mit 8881d910 | nein | keine | keine |
+| P3 Durchstich (Heute neu) | Z1 | 4.12. 20:38 | 8881d910, grün | nein | keine | keine |
+| P4+P5 Heute fertig, Plus-Knopf | Z1 | 5.12. 03:00 | 3380205a, grün mit 0f327e59 | nein | 1 (Strings-Ende) | keine |
+| P6 Fragebogen | Z1 | 5.12. 03:05 | 7c43b6c2, grün mit 0f327e59 | ja (Test verglich ganzen Plan) | 1 (Strings-Ende) | keine |
+| P7 Teil 1 Bezahl-Regeln | Z1 | 5.12. 03:00 | d830c1c2, grün mit 0f327e59 | nein | keine | keine |
+| P8 Texte | Z1 | 5.12. 03:46 | 6e15e701, grün mit fad67726 | nein | keine | keine |
+| P12 Fortschritt | Z1 | 5.12. 04:00 | d59d2608 + cea4e7de (Serie aus wie Fassung 4.1), grün mit c6302b84 | ja (fehlender Import PhotoCore) | keine | keine |
+| P11 Strichcode | Z1 | 5.12. 04:31 | beec8030, grün mit c6302b84 | nein | 1 (Strings-Ende) | keine |
+| P14 Training/Gewicht | Z1 | 5.12. 04:31 | 6954e94a, grün mit c6302b84 | nein | keine | keine |
+| P13 Profil | Z1 | 5.12. 04:00 | b3aa1b63, grün mit c6302b84 | nein | 1 (Strings-Ende) | später an Niels: eigene Angaben-Seite (Größe, Geburtsjahr, Geschlecht) gibt es nicht |
+
+P0-Stand: `Sources/NewSurface.swift`, ab Werk aus; Ansehen mit Startargument `-newSurface YES`. Neue Oberfläche zeigt Heute, Fortschritt, Profil; Tagebuch abgeschaltet (nicht gelöscht), Sprünge dorthin landen auf Heute. Test `NewSurfaceTests`.
+
+## Dauer-Vorrat (Aufgaben ohne Ja, nie leer lassen; Stand 5.12. 14:00 UTC)
+
+- [x] D1 P4-Sicherung einmischen, sobald `PendingScan.restored` in hebc7k ist (lokaler Zweig p4-restore, 15e6f2db)
+- [x] D2 (Haken -shotPending und -showTargets fertig, Fotolauf nach grünem Bau) Fotolauf P4: Kartenzustände (fertig nach Neustart), Fortschritt mit Gewichtsveränderung und im Schutzfall ohne (Prüfer Punkt 5); Bild-Haken `-shotPending`
+- [x] D3 Datenblatt-Text (auf p4-restore) prüfen: lokale Sicherung fertiger Foto-Auswertungen (7 Tage, nicht in iCloud) erwähnen, falls das Datenblatt Speicherorte nennt
+- [x] D4 Tests ergänzen: NewTodaySummary mit Wechsel des Tages, NewSearchLogic Randfälle (leere Eingabe, Umlaute)
+- [x] D5 P8 Wortprüfung: Mahlzeit-Detail und Wasser-Karte auf „ca.“ ohne „ungefähr“ (PRUEFLISTE P3)
+- [ ] D6 P15 Teil 2: UI-Test-Ziel in project.yml vorbereiten (nur App-Datei, Kern unberührt)
+- [ ] D7 Cal-AI-Lücken hinter dem Schalter: Schritte-Karte auf Heute aus Apple Health (nur Anzeige), Verbrauch neben Tagesbilanz (PRUEFLISTE P17)
+- [ ] D8 Stufe-2-Vorschlagsliste mit Bildern der nahen Fassung ergänzen (nur Liste, kein Bau)
+- [x] D10 Foto-Ergebnis: nach dem Eintragen gleich „Merken“ (neue Oberfläche)
+- [x] D11 Englische ns.*-Texte gegenlesen (natürlich, kurz), Sonnet-Helfer
+- [x] D12 Prüfer-Paket: Bilder n11b, n16b plus Fortschritt nach Fotolauf ablegen und melden
+- [x] D13 VoiceOver: Ringe und Makro-Kacheln auf Heute und Tagesziele mit einer gesprochenen Zeile („Eiweiß, 80 von 150 Gramm“) (geprüft 5.12.: Ringe sind ausgeblendet, Kachel und Zeile werden als eine Zeile mit Wert, Ziel und Name gelesen; nichts zu ändern)
+- [x] D14 Leere Zustände der neuen Oberfläche prüfen (kein Plan, keine Mahlzeit, kein Gewicht) und Tests dazu (Heute hatte schon testEmptyDayShowsFullTarget; Fortschritt: zwei neue Tests)
+- [x] D15 Test: geänderte Tagesziele (NutritionGoalEdit.apply) wirken sofort auf Heute (NewTodaySummary-Ziele) und Fortschritt (Wochenbalken-Ziel) (Test testSavedGoalsReachToday; Fortschritt nutzt denselben Plan-Weg)
+- [x] D16 Tagesziel-Blatt: Eingabe außerhalb der Grenzen zeigt vor dem Speichern, auf welchen Wert gekappt wird (kein stilles Ändern) (Hinweis „Wird als … gesichert.“ unter der Eingabe)
+- [x] D17 Heute: Wisch-Aktionen (Merken, Noch einmal eintragen, Löschen) zusätzlich per langem Drücken (Kontextmenü), für Leute, die das Wischen nicht kennen
+- [ ] D18 Fortschritt: Wochenbalken für VoiceOver als eine Zeile je Tag („Montag, 2.100 von 2.800 kcal“)
+- [x] D19 Suche umfangreich (Inhaber 5.12.): neue Open-Food-Facts-Suche (search.openfoodfacts.org, Land zuerst, alte Suche als Rückfall), USDA-Grundlebensmittel in TestFlight an, 10 statt 5 Grundtreffer
+- [ ] D20 BLS 4.0 (7.140 deutsche Lebensmittel und Gerichte) einspielen, sobald Niels Ja sagt (Fragebogen-Karte: Download über Chrome + Anfrage MRI); GermanFoodSearch ist fertig
+- [ ] D21 Suche: „Mehr laden“ (zweite Seite der Open-Food-Facts-Treffer) und Reiter wie im Vorbild (Alle / Meine Mahlzeiten / Meine Lebensmittel / Gespeichert) prüfen
+Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/abgleich-calai-5-12.md), Reihenfolge = Bauplan, eigenes Ersetztes kommt hinter einen Schalter (FASSUNGEN.md):
+- [x] D22 Heute als Wisch-Karten (3 Seiten mit Punkten): Kalorien + Makros / Ballaststoffe, Zucker, Natrium / Schritte, Verbrannt, Wasser (Schritte folgen mit Training D26)
+- [x] D23 Umschalter „übrig / gegessen“ beim Antippen der Kalorienzahl
+- [x] D24 Wasser-Blatt (Schnellknöpfe Glas, Flasche, große Flasche, Zahlfeld) auf der neuen Oberfläche (als Schnellknöpfe auf der Wasser-Karte)
+- [x] D25 Suche mit Reitern Alle / Meine Mahlzeiten / Meine Lebensmittel / Gespeichert; „Lebensmittel anlegen“ und „Mahlzeit erstellen“ (mit Strichcode-Bestandteil) direkt erreichbar
+- [x] D26 Training erfassen (Art, Intensität, Dauer, Ergebnis) mit Eintrag in der Heute-Liste (Eintragen gab es schon; Tagesziel bleibt unverändert bis Niels zu D7 entscheidet)
+- [ ] D27 Foto-Ergebnis, Mahlzeit-Detail und Mengen-Blatt im Aufbau der neuen Oberfläche
+- [ ] D28 Fortschritt: Tageskalorien als Makro-Stapel mit Durchschnitt und Wochen-Umschalter, Wöchentliche Energie, BMI (im Schutzfall aus)
+- [ ] D29 Serie und Abzeichen-Blatt, Fortschrittsfotos auf der neuen Oberfläche (Schutzregeln bleiben)
+- [ ] D30 Tagesscore-Blatt mit Erklärseite (eigene Texte)
+- [ ] D31 Profil-Unterseiten (Einstellungen, Gewichtsverlauf, Ringfarben erklärt) und fehlende Fragebogen-Seiten

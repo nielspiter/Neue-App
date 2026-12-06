@@ -40,8 +40,7 @@ struct ExerciseDiarySection: View {
                     ExerciseRow(entry: entry, showsKcal: showsKcal)
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) {
-                                context.delete(entry)
-                                try? context.save()
+                                EntryService(context: context).removeAndSave(entry)
                             } label: {
                                 Label(T("p4.ex.delete"), systemImage: "trash")
                             }
@@ -73,11 +72,7 @@ struct ExerciseDiarySection: View {
         guard ExerciseRules.entries(existing, on: today).isEmpty else { return }
         let morning = calendar.date(bySettingHour: 7, minute: 30, second: 0, of: today) ?? today
         let evening = calendar.date(bySettingHour: 18, minute: 0, second: 0, of: today) ?? today
-        context.insert(ExerciseEntry(date: morning, kind: .walking, minutes: 30, intensity: .moderate,
-                                     kcal: ExerciseMET.kcal(kind: .walking, intensity: .moderate, minutes: 30, weightKg: 70)))
-        context.insert(ExerciseEntry(date: evening, kind: .strength, minutes: 45, intensity: .vigorous,
-                                     kcal: 290, source: ExerciseEntry.healthSource, healthID: "shot"))
-        try? context.save()
+        EntryService(context: context).seedExercises(morning: morning, evening: evening)
     }
 }
 
@@ -197,8 +192,7 @@ struct ExerciseAddSheet: View {
         let parts = calendar.dateComponents([.hour, .minute], from: time)
         let date = calendar.date(bySettingHour: parts.hour ?? 12, minute: parts.minute ?? 0, second: 0,
                                  of: calendar.startOfDay(for: day)) ?? day
-        context.insert(ExerciseEntry(date: date, kind: kind, minutes: Double(minutes), intensity: intensity, kcal: estimate))
-        try? context.save()
+        EntryService(context: context).addExercise(date: date, kind: kind, minutes: Double(minutes), intensity: intensity, kcal: estimate)
         Haptics.success()
         dismiss()
     }

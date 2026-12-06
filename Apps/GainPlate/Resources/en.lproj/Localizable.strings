@@ -364,6 +364,7 @@
 "food.placeholder" = "Search foods, e.g. skyr";
 "food.scan" = "Scan barcode";
 "food.empty" = "Nothing found. Try another word or describe it as text.";
+"food.empty.query" = "Nothing found for “%@”. Check the spelling or enter it by hand.";
 "food.notFound" = "This barcode is not in Open Food Facts yet. Describe it as text or enter your own numbers.";
 "food.offline" = "No connection to Open Food Facts. Please try again in a moment.";
 "food.per100" = "%d kcal · %d g\nper 100 g";
@@ -789,11 +790,23 @@
 "sources.goal.title" = "Daily goal (kcal)";
 "sources.goal.body" = "Resting energy use by the Mifflin-St Jeor formula (weight, height, age, sex), times an activity factor of 1.35 to 1.85 (plus 0.05 with 4 or more training days a week), plus a surplus per goal: 300 kcal (muscle), 375 kcal (both) or 450 kcal (weight). That plans 0.25 to 0.4 kg per week. GainPlate plans your target weight up to BMI 27 at most.";
 "sources.protein.title" = "Protein, fat, carbs";
-"sources.protein.body" = "Protein: 1.8 g per kg of starting weight. Fat: 28% of calories. Carbs: the rest of the daily goal.";
+"sources.protein.body" = "Protein per kg of starting weight depends on your answer about training experience: 1.6 g without strength training, 1.8 g with up to 2 years of training or without an answer, 2.0 g with more than 2 years. When losing weight, weight counts only up to BMI 25. If you choose “Rather more” or “Rather less” for protein, the value changes by 0.2 g per kg. Fat: 28% of calories (25% for mainly endurance training). Carbs: the rest of the daily goal. The sources are in the sections below.";
+"sources.protein.recomp" = "Body recomposition and more than 2 years of training: 2.0 g protein per kg. That is the upper end of the range 1.4 to 2.0 g per kg per day in the position stand of the International Society of Sports Nutrition (Jäger and others, 2017) and lies within 1.03 to 2.20 g per kg (break point 1.62) from an analysis of many studies (Morton and others, 2018). For body recomposition only without a protection case, when nothing applies in the question about pregnancy and medical conditions, and below BMI 30 (from 30 the WHO speaks of obesity; the studies do not adjust for a high body weight).";
 "sources.weekly.title" = "Weekly check-in";
 "sources.weekly.body" = "From your weigh-ins of the last 4 weeks GainPlate calculates a calm trend (at least 2 weigh-ins, 10 days apart). If it differs from the plan by 0.1 kg per week or more, the app suggests a new goal using the rule of thumb 1 kg ≈ 7,700 kcal: at most 250 kcal more or 200 kcal less per day, and never below 1.2 times your resting energy use. This only happens when meals are logged on at least every second day. You decide whether to take the suggestion.";
 "sources.weekly.protected" = "GainPlate shows what your scale showed over the last 4 weeks and on how many days meals were logged. GainPlate does not change your goal by itself.";
 "sources.footer" = "The math runs on your iPhone. Only for an estimate from a photo or text is something sent to the AI service, exactly what is listed when you agree to the AI analysis.";
+/* Quellen Nr. 38 (4.12.) */
+"sources.n38.protein.title" = "Protein per kg";
+"sources.n38.protein.body" = "1.8 g per kg lies in the middle of the range 1.4 to 2.0 g per kg per day for people who exercise (International Society of Sports Nutrition, Jäger and others 2017, doi:10.1186/s12970-017-0177-8), and just above the break point of 1.62 g per kg from an analysis of many strength training studies (Morton and others 2018, doi:10.1136/bjsports-2017-097608). Without strength training GainPlate plans a more cautious 1.6 g per kg: in the lower part of that range, because without strength training the stimulus is missing for which the higher values apply. 2.0 g per kg with more than 2 years of training is the upper end of the range.";
+"sources.n38.training.title" = "Surplus and pace by training experience";
+"sources.n38.training.body" = "Only when muscle is part of the goal: new to strength training 50 kcal more surplus and 0.05 kg more per week, more than 2 years of training 75 kcal less and 0.05 kg less per week. The direction follows a review: experienced lifters should be more conservative with surplus and pace; it gives about 10 to 20% above maintenance for novice and intermediate lifters, 5 to 10% for advanced ones (Iraki and others 2019, doi:10.3390/sports7070154). The exact steps of 50 kcal, 75 kcal and 0.05 kg are our own choice within the direction from Iraki and others 2019 (smaller surplus for advanced lifters): kept small on purpose so the plan shifts only slightly. Together they are 125 kcal apart, at 2,500 kcal maintenance as much as the smallest difference in the review.";
+"sources.n38.fat.title" = "Fat share";
+"sources.n38.fat.body" = "28% of calories as fat lies within the range of 20 to 35% from the European Food Safety Authority (EFSA 2010, doi:10.2903/j.efsa.2010.1461) and just below the German Nutrition Society (DGE) guide value of 30% (35% for physically active people; DGE position on guide values for energy from carbohydrates and fat, 2011). For mainly endurance training GainPlate plans 25%, also within the EFSA range. 28% and 25% are our own choice within 20–35% (EFSA 2010), just below the DGE guide value of 30%: a little below 30% so more calories are left for carbs around training.";
+"sources.n38.bmi.title" = "Protection at low weight";
+"sources.n38.bmi.body" = "GainPlate never plans a target weight below BMI 18.5; below that the WHO speaks of underweight (https://www.who.int/data/nutrition/nlis/info/malnutrition-in-women). Below BMI 17.5 the protection case applies as well: GainPlate then no longer suggests new goals and asks you to discuss changes with a doctor. 17.5 is the weight threshold for anorexia nervosa in the diagnostic criteria of the WHO ICD-10 (F50.0, 1993; as given by Uher and Rutter 2012, doi:10.1016/j.wpsyc.2012.05.005). ICD-11 uses a BMI below 18.5 for this (Claudino and others 2019, doi:10.1186/s12916-019-1327-4), and the WHO speaks of underweight below 18.5. GainPlate uses 17.5 for the protection case: people between 17.5 and 18.5 who want to gain weight healthily keep their numbers; 18.5 already limits target weight and deficits. GainPlate does not diagnose anything; the threshold only decides when the app becomes more careful.";
+"sources.n38.bmi.protected" = "The protection rules for low weight follow the WHO classification (https://www.who.int/data/nutrition/nlis/info/malnutrition-in-women) and its diagnostic guidelines (doi:10.1186/s12916-019-1327-4). GainPlate does not diagnose anything. Questions about your goal are best discussed with your doctor.";
+/* Ende */
 
 /* Widgets in profile (30.11.) */
 "widgets.title" = "Widgets";
@@ -2018,6 +2031,7 @@
 "g29.phase.maintain.manual" = "In the manual program your numbers stay as they are. The weekly check-in then measures against a stable weight.";
 "g29.phase.resume" = "Build again";
 "g29.phase.resume.d" = "Back to the surplus for your pace. If your expenditure shifted while maintaining, the surplus starts from the new value.";
+"g29.phase.maintain.underweight" = "Your weight is in the underweight range. Please talk to a doctor before you hold it.";
 "g29.phase.protected" = "GainPlate doesn’t offer maintaining here, so your targets never drop without support. You can pause the check-in at any time.";
 "g29.lock" = "Lock goal";
 "g29.lock.d" = "The weekly check-in never changes your targets while the lock is on. It still shows what scale and diary say. You can change everything yourself.";
@@ -2204,7 +2218,7 @@
 "plan3.goal.group" = "My goal";
 "plan3.goal.group.d" = "Where you want to go, how fast and with which daily targets.";
 "plan3.goal.targets" = "Daily targets";
-"plan3.goal.targets.row" = "Calories, protein, fat and carbs for every day.";
+"plan3.goal.targets.row" = "Calories and protein for every day.";
 "plan3.goal.targets.base" = "Base target";
 "plan3.goal.targets.inProgram" = "In your program the targets are set per weekday. Change them below under “Who sets the numbers”.";
 "plan3.goal.who" = "Who sets the numbers";
@@ -2279,7 +2293,7 @@
 "plan3.page.goalEditor" = "Goal and pace";
 "plan3.page.goalEditor.d" = "Where and how fast, without starting the questionnaire again.";
 "plan3.page.dailyTargets" = "Daily targets";
-"plan3.page.dailyTargets.d" = "Calories, protein, fat and carbs for every day.";
+"plan3.page.dailyTargets.d" = "Calories, protein, carbs and fat for every day.";
 "plan3.page.program" = "Program";
 "plan3.page.program.d" = "Who sets the numbers: guided, together or yourself.";
 "plan3.page.training" = "Training days";
@@ -2362,8 +2376,8 @@
 "plan3.idx.program.k" = "program guided together manual weekday";
 "plan3.idx.training" = "Training days and extra";
 "plan3.idx.training.k" = "training sport training day extra eat more on top";
-"plan3.idx.goalMode" = "Maintain, define, pause and lock goal";
-"plan3.idx.goalMode.k" = "maintain define mini cut pause lock holiday lose fat";
+"plan3.idx.goalMode" = "Maintain, pause and lock goal";
+"plan3.idx.goalMode.k" = "maintain pause lock holiday recomposition";
 "plan3.idx.goalHistory" = "Goal history";
 "plan3.idx.goalHistory.k" = "history earlier goals changes";
 "plan3.idx.budget" = "Week budget: move calories between days";
@@ -2728,7 +2742,7 @@
 "own4.idx.restore.k" = "backup move new iPhone restore read in import";
 "own4.idx.backupCreate" = "Create backup";
 "own4.idx.backupCreate.k" = "create backup encrypted file copy";
-"own4.validFrom" = "Applies from today, %@. Earlier days stay as they were.";
+"own4.validFrom" = "Applies from today (%@). Earlier days stay as they were.";
 "own4.zv.filter" = "Filter";
 "own4.zv.filter.all" = "All";
 "own4.zv.filter.dailyTargets" = "Daily target";
@@ -2923,12 +2937,15 @@
 "dec5.ahead.title" = "Think ahead to your goal";
 "dec5.ahead.toggle" = "Think ahead to your goal";
 "dec5.ahead.d" = "Off by default. When you gain, your energy use rises with your weight. When on: if the weekly check suggests more, it already plans this rise for the next four weeks, usually 10 to 40 kcal. You see this part in the suggestion. Never while maintaining or defining.";
+"dec5.ahead.d.off" = "Off by default. When you gain, your energy use rises with your weight. When on: if the weekly check suggests more, it already plans this rise for the next four weeks, usually 10 to 40 kcal. You see this part in the suggestion. Never while maintaining.";
 "dec5.ahead.now" = "At your pace, that's about %@ kcal more in a suggestion to raise.";
 "dec5.ahead.inactive" = "No effect right now: while maintaining or defining, GainPlate does not think ahead.";
+"dec5.ahead.inactive.off" = "No effect right now: while maintaining, GainPlate does not think ahead.";
 "dec5.weekly.ahead" = "Included: %@ kcal planned ahead for the next four weeks.";
 "dec5.floor.title" = "Lower limit";
 "dec5.floor.purpose" = "What for: your target never goes below this limit, whatever a suggestion says.";
 "dec5.floor.d" = "The lower limit is always on. You only choose how much distance it keeps from your resting energy use. Applies to the weekly check, \"Goal and pace\" and defining.";
+"dec5.floor.d.off" = "The lower limit is always on. You only choose how much distance it keeps from your resting energy use. Applies to the weekly check and \"Goal and pace\".";
 "dec5.floor.standard" = "Standard";
 "dec5.floor.standard.d" = "Never below 1.2 × your resting energy use.";
 "dec5.floor.higher" = "Higher";
@@ -3138,7 +3155,7 @@
 "alltag.water.purpose" = "How much you drank today, logged with one tap.";
 "alltag.water.today" = "Today";
 "alltag.water.glasses" = "%d glasses";
-"alltag.water.ml" = "about %d ml";
+"alltag.water.ml" = "%d ml";
 "alltag.water.goal" = "Goal: %d glasses";
 "alltag.water.ofGoal" = "%d of %d glasses";
 "alltag.water.add" = "+1 glass";
@@ -4136,12 +4153,13 @@
 "p9.measure.empty" = "No measurements entered yet.";
 "p9.fat.purpose" = "Your body fat appears here when you enter it yourself.";
 "p9.fat.empty" = "No value entered yet.";
-"p9.notice.handEnded" = "Your weight trend is below a BMI of 18.5. That is why the daily target you set yourself is now at most 10 percent below your estimated expenditure. If you have questions, talk to your doctor.";
+"p9.notice.handEnded" = "Your weight trend is below a BMI of 18.5. That is why the daily target you set yourself is no longer below your estimated expenditure. If you have questions, talk to your doctor.";
 "p9.notice.handNotAllowed" = "The daily target you set yourself was more than 10 percent below your estimated expenditure. Below a BMI of 20, GainPlate does not set a bigger gap, so it is now at that limit.";
 "p9.notice.handCapped" = "The daily target you set yourself was further below your estimated expenditure than GainPlate allows when losing weight. That's why GainPlate has raised it to that limit.";
 "p9.notice.handProtected" = "The daily target you set yourself was below your estimated expenditure. Because of what you told us at the start, it is now at your expenditure. Please discuss changes with your doctor or your care team.";
 "p9.notice.handHealth" = "The daily target you set yourself was more than 10 percent below your estimated expenditure. That counts as losing weight, and for that the short health question is missing, or your answer or your age does not allow it. That is why it is now at that limit.";
 "p9.notice.handLeeway" = "The daily target you set yourself was more than 10 percent below your estimated expenditure. That would be losing weight, which GainPlate does not offer yet. That is why GainPlate raised it once to that limit.";
+"p9.notice.defineOff" = "Defining is switched off for now. Your plan is back to building with your earlier daily target.";
 "p9.program.leeway" = "Your daily target can be up to 10 percent below your estimated expenditure. Further below would be losing weight, which GainPlate does not offer yet.";
 "p9.program.protected" = "Because of what you told us at the start, your daily target stays at or above your estimated expenditure.";
 "p9.program.healthIntro" = "Your daily target can be up to 10 percent below your estimated expenditure. Further below would be losing weight, so first one short question.";
@@ -4150,3 +4168,268 @@
 /* Paket USDA Anfang (neue Texte nur zwischen diesen Zeilen) */
 "usda.p2.sourceLine" = "Source: %@";
 /* Paket USDA Ende */
+/* Paket Körperumbau */
+"recomp.q.title" = "Body recomposition";
+"recomp.q.sub" = "Keep your weight, focus on strength training and protein";
+"recomp.line" = "Body recomposition: keep your weight, focus on strength training and protein";
+"recomp.fact" = "This goal keeps your weight. Whether your body changes shows in measurements and photos, not on the scale.";
+"recomp.phase" = "Recomposition · week %d";
+"recomp.status" = "Recomposition";
+"recomp.status.locked" = "Recomposition · locked";
+"recomp.badge" = "Recomposition: aiming for a stable weight";
+"recomp.now" = "Now: body recomposition. Your targets sit at your estimated expenditure, no surplus, just like maintaining.";
+"recomp.card.title" = "Body recomposition";
+"recomp.card.d" = "Calculates the same way as maintaining: daily target at your estimated expenditure, no surplus, no deficit. Protein and measurements move to the front.";
+"recomp.start" = "Start body recomposition";
+"recomp.switch" = "Switch to body recomposition";
+"recomp.end" = "Just maintain";
+"recomp.end.d" = "Your targets stay as they are. Protein and measurements just won’t be up front anymore.";
+"recomp.protein" = "Protein moves to the higher level GainPlate also uses for more than 2 years of training (2.0 g per kg). You can change it any time under “Daily targets”.";
+"recomp.protein.kept" = "Protein stays as for maintaining. If something applies in the question about pregnancy and medical conditions, the question is still open, or your BMI is 30 or higher, GainPlate does not raise it on its own. You can change it any time under “Daily targets”.";
+"recomp.history" = "Body recomposition from here";
+"recomp.progress.title" = "Measurements and photos";
+"recomp.progress.open" = "View body";
+"recomp.plan.subtitle" = "Your daily target sits at your estimated expenditure, just like maintaining. Whether your body changes shows in measurements and photos, not on the scale.";
+/* Paket Körperumbau Ende */
+/* Paket P3 Durchstich Heute (neue Oberfläche) */
+"nt3.left.gain" = "kcal to go for your goal";
+"nt3.left.budget" = "kcal left";
+"nt3.eaten" = "%@ kcal eaten";
+"nt3.goal" = "Goal: %@ kcal";
+"nt3.tile.of" = "%@ of %@ g";
+"nt3.tile.only" = "%@ g";
+"nt3.row.kcal" = "%@ kcal";
+"nt3.list.title" = "Logged today";
+"nt3.empty" = "Nothing logged yet. Tap the photo button and your first meal will show up here.";
+/* Paket P3 Ende */
+
+/* Paket P4/P5 (neue Oberfläche): Wochenleiste und Eintragen-Blatt */
+"np45.week.a11y" = "Week";
+"np45.day.entries" = "%@, entries logged";
+"np45.day.none" = "%@, nothing logged";
+"np45.day.today" = "%@, today";
+"np45.sheet.title" = "Log";
+"np45.choice.photo" = "Photo";
+"np45.choice.barcode" = "Barcode";
+"np45.choice.search" = "Search";
+"np45.choice.training" = "Workout";
+"np45.choice.weight" = "Weight";
+"np45.choice.photo.d" = "Snap a meal";
+"np45.choice.barcode.d" = "Scan a package";
+"np45.choice.search.d" = "Find a food";
+"np45.choice.training.d" = "Log activity";
+"np45.choice.weight.d" = "Log a weigh-in";
+/* Paket P4/P5 Ende */
+/* Paket P6 Neuaufbau Anfang */
+"nq6.goal.build" = "Build";
+"nq6.goal.build.sub" = "Gain steadily and gradually";
+"nq6.target.title" = "Your target weight";
+"nq6.pace.title" = "How fast do you want to go?";
+"nq6.pace.sub" = "You can change the pace at any time. These are rough guides, not promises.";
+"nq6.pace.slow" = "Slow";
+"nq6.pace.slow.sub" = "300 kcal more per day, ca. 1 kg a month";
+"nq6.pace.standard" = "Recommended";
+"nq6.pace.standard.sub" = "375 kcal more per day, ca. 1.3 kg a month";
+"nq6.pace.fast" = "Brisk";
+"nq6.pace.fast.sub" = "450 kcal more per day, ca. 1.7 kg a month";
+/* Paket P6 Neuaufbau Ende */
+
+/* Paket P8 Neuaufbau: Texte für alle drei Ziele (nur neue Oberfläche) */
+"one.hint.ns" = "Estimated from the photo, not weighed. Can be off by about a quarter to a third. For small portions the photo often guesses too high. You can adjust foods and grams.";
+"one.hint.small.ns" = "Estimated from the photo, not weighed. For small portions the photo often guesses too high. You can adjust foods and grams.";
+"one.text.hint.ns" = "Estimated from your description, not weighed. Can be off by about a quarter to a third. For small portions the estimate is often too high.";
+"one.text.hint.small.ns" = "Estimated from your description, not weighed. For small portions the estimate is often too high. If you know the amount, enter it by hand instead.";
+"one.today.note.ns" = "Today includes photo estimates. The numbers are approximate and rounded.";
+"nt8.eaten.est" = "approx. %@ kcal eaten";
+"nt8.left.build" = "kcal still open";
+"nt8.plan.source.hold" = "Mifflin-St-Jeor formula and your estimated energy use, no surplus";
+/* Paket P8 Neuaufbau Ende */
+/* Paket P12 Fortschritt Anfang */
+"np12.weight.title" = "Weight";
+"np12.weight.none" = "No weight entered yet.";
+"np12.weight.goal" = "Your goal: %@";
+"np12.weight.expected" = "Expected around %@";
+"np12.weight.chart.empty" = "With two weigh-ins your curve shows up here.";
+"np12.week.title" = "This week";
+"np12.week.sub" = "Eaten per day, dashed line is your daily target.";
+"np12.week.calm" = "The days on which you logged something.";
+"np12.streak.title" = "Streak";
+"np12.streak.none" = "Log something today and your streak begins.";
+"np12.streak.one" = "1 day in a row";
+"np12.streak.many" = "%d days in a row";
+/* Paket P12 Fortschritt Ende */
+/* Paket P13 Neuaufbau Profil */
+"np13.title" = "Profile";
+"np13.row.angaben" = "My details";
+"np13.row.angaben.d" = "Your name and the details about you.";
+"np13.row.goals" = "My goals";
+"np13.row.goals.d" = "Target weight, pace and your daily targets.";
+"np13.row.reminders" = "Reminders";
+"np13.row.reminders.d" = "When the app reminds you to eat and to weigh in.";
+"np13.row.health" = "Apple Health";
+"np13.row.health.d" = "Share weight and steps with Apple Health.";
+"np13.row.subscription" = "Subscription";
+"np13.row.subscription.d" = "What Premium includes, redeem a code, cancel.";
+"np13.row.data" = "Export and backup";
+"np13.row.data.d" = "Save your data as a table or take it to another device.";
+"np13.row.help" = "Help";
+"np13.row.help.d" = "Answers to common questions and contact.";
+"np13.row.legal" = "Legal";
+"np13.row.legal.d" = "Privacy, terms and where the numbers come from.";
+"np13.row.deleteAll" = "Delete all data";
+"np13.row.deleteAll.d" = "Removes everything stored on this device.";
+"np13.legal.privacy" = "Privacy policy";
+"np13.legal.terms" = "Terms of use";
+"np13.legal.sources" = "Sources and methods";
+"np13.sub.get" = "Get Premium";
+"np13.sub.restore" = "Restore purchases";
+"np13.sub.manage" = "Manage or cancel subscription";
+"np13.sub.footer" = "You can cancel any time with one tap in your Apple settings.";
+"np13.delete.confirmTitle" = "Delete all data?";
+"np13.delete.confirm" = "Delete everything";
+"np13.delete.cancel" = "Cancel";
+"np13.delete.message" = "All entries, your plan and your settings are removed from this device. This cannot be undone.";
+/* Paket P13 Neuaufbau Ende */
+/* Paket P14 Neuaufbau Anfang */
+"np14.training.title" = "Log a workout";
+"np14.training.duration" = "Duration";
+"np14.training.kcal" = "Rough estimate: about %d kcal";
+"np14.weight.title" = "Log your weight";
+"np14.weight.less" = "Less";
+"np14.weight.more" = "More";
+"np14.save" = "Save";
+"np14.cancel" = "Cancel";
+/* Paket P14 Neuaufbau Ende */
+/* Paket P11 Neuaufbau Anfang */
+"np11.title" = "Barcode";
+"np11.scan.hint" = "Point the camera at the barcode on the package. Only the number is sent to Open Food Facts.";
+"np11.loading" = "Looking up the product";
+"np11.invalid" = "That is not a valid barcode number.";
+"np11.kcalUnit" = "kcal";
+"np11.macroG" = "%@ g";
+"np11.less" = "Less";
+"np11.more" = "More";
+"np11.serving.named" = "%@ (%@)";
+"np11.slot" = "Meal";
+"np11.add" = "Add";
+"np11.again" = "Scan another code";
+"np11.retry" = "Try again";
+"np11.hand" = "Enter by hand";
+"np11.source.package" = "Nutrition values from the package, source Open Food Facts. Converted to the amount you chose.";
+"np11.source.corrected" = "Values you corrected, stored on this iPhone only.";
+"np11.source.own" = "Your own values, converted to the amount you chose.";
+"np11.unknown.title" = "We do not know this code yet";
+"np11.unknown.body" = "Read the values from the label or enter the food by hand. After that GainPlate recognizes the code right away.";
+"np11.unknown.code" = "Code %@";
+"np11.offline.title" = "No connection";
+"np11.offline.body" = "Without a connection the product cannot be looked up. Try again in a moment or enter it by hand.";
+/* Paket P11 Neuaufbau Ende */
+
+/* Test-Schalter nahe Fassung */
+"ns.test.switch" = "New layout (test)";
+"ns.test.switch.d" = "Test version only: switch between the previous and the new layout. Your entries stay the same.";
+
+/* Auflage Angaben und Kennzeichen */
+"pd1.sex" = "Sex";
+"pd1.birthYear" = "Year of birth";
+"pd1.height" = "Height";
+"pd1.footer" = "GainPlate uses these to work out your basal energy. Your goal, pace and target weight stay as they are. You enter your weight when you weigh in.";
+"pd1.save" = "Save";
+"pd1.saved" = "Saved. Your plan has been recalculated with the new details.";
+"pd1.underAge" = "GainPlate is for adults aged 18 and over. Please pick your correct year of birth.";
+"pd1.heightRange" = "Please enter a height between 140 and 220 cm.";
+"pd1.name" = "Name";
+"pd1.reanswer" = "Answer the questions again";
+"pd1.reanswer.confirmTitle" = "Answer the questions again?";
+"pd1.reanswer.message" = "You go through the questions once more and get a new plan. Your entries are kept.";
+"pd1.reanswer.confirm" = "Answer again";
+"pd1.estimated" = "estimated";
+
+/* Neue Oberfläche: Menüleiste */
+"ns.tab.profile" = "Profile";
+
+/* Neue Oberfläche: Bild-Beispiel kleine Portion (ein Schenkel) */
+"ns.shot.small.name" = "Grilled chicken thigh";
+"ns.shot.small.item" = "Chicken thigh with skin, grilled";
+"ns.shot.small.measure" = "1 thigh";
+
+/* Neue Oberfläche: Zeitraum der Gewichtskurve */
+"ns.range.title" = "Period";
+"ns.range.month" = "1 M";
+"ns.range.quarter" = "3 M";
+"ns.range.half" = "6 M";
+"ns.range.all" = "All";
+"bls.source" = "Nutrition data: Max Rubner Institute, German Nutrient Database (BLS) 4.0";
+"ns.search.title" = "Search";
+"ns.search.placeholder" = "Search foods";
+"ns.search.saved" = "Saved";
+"ns.search.recent" = "Recent";
+"ns.search.describe" = "Describe with words";
+"ns.search.describe.d" = "The values are estimated from your text.";
+"ns.search.emptyIdle" = "Your saved and recently eaten foods appear here. Search above to get started.";
+"ns.search.tooShort" = "Type at least two letters.";
+"ns.search.loading" = "Searching …";
+"ns.search.empty" = "Nothing found for “%@”. Describe it with words or add it by hand.";
+"ns.search.offline" = "No connection right now. Your own and saved foods still work.";
+"ns.search.offlineNote" = "No connection: only your own and basic foods.";
+"ns.search.hits" = "Results";
+"ns.search.mine" = "Your foods";
+"ns.search.save" = "Save";
+"ns.search.unsave" = "Remove from saved";
+
+/* Neue Oberfläche: Knopf im leeren Heute */
+"ns.today.add" = "Log a meal";
+
+/* Neue Oberfläche: Hinweis auf dem fertigen Plan */
+"ns.plan.editLater" = "You can adjust calories and nutrients any time under Profile › My goals.";
+
+/* Neue Oberfläche: Lesezeichen in der Eintrags-Ansicht */
+"ns.detail.save" = "Save";
+"ns.detail.unsave" = "Remove from saved";
+
+/* Neue Oberfläche: Veränderung im Zeitraum */
+"ns.range.change" = "%@ in this period";
+/* Neue Oberfläche P4: Auswertung im Hintergrund */
+"ns.pending.running" = "Estimating …";
+"ns.pending.running.d" = "You can carry on. The result will appear here.";
+"ns.pending.ready" = "Estimate ready";
+"ns.pending.open" = "Review and log";
+"ns.pending.rejected" = "This photo doesn’t fit";
+"ns.pending.failed" = "Estimate didn’t work";
+"ns.pending.retry" = "Try again";
+"ns.pending.remove" = "Remove";
+
+/* Neue Oberfläche: Tagesziele */
+"ns.goals.balance" = "The numbers always add up: change calories or protein and carbs adjust. Change carbs or fat and calories adjust.";
+"ns.goals.range" = "Allowed: %@ to %@";
+"ns.goals.clamped" = "Will be saved as %@.";
+"ns.goals.save" = "Save";
+"ns.goals.cancel" = "Cancel";
+
+/* Neue Oberfläche: Weg zum Ziel */
+"ns.goal.progress" = "%@%% of the way to your goal";
+
+/* Neue Oberfläche: Ziel und Tempo beim Halten */
+"ns.goal.hold.info" = "When maintaining or recomposing, your weight stays about the same, so there is no goal weight and no pace here. Set calories and macros under “Daily targets”.";
+/* P4: gesicherte Auswertung abgelaufen */
+"ns.pending.expired" = "An older photo estimate was removed after 7 days without being opened.";
+
+"ns.micro.fiber" = "Fiber";
+"ns.micro.sugar" = "Sugar";
+"ns.micro.sodium" = "Sodium";
+"ns.micro.note" = "From package and list values. Photo estimates don't include these.";
+"ns.pages.a11y" = "Card %d of %d";
+"ns.kcal.eatenBig" = "kcal eaten";
+"ns.kcal.toggle.hint" = "Switches between left and eaten";
+"ns.search.tabs" = "View";
+"ns.search.tab.all" = "All";
+"ns.search.tab.dishes" = "Meals";
+"ns.search.tab.foods" = "Foods";
+"ns.search.tab.saved" = "Saved";
+"ns.search.createDish" = "Create a meal";
+"ns.search.createFood" = "Add a food";
+"ns.search.dishes.empty" = "No meals of your own yet. Create one from several ingredients, then log it with one tap.";
+"ns.search.foods.empty" = "No foods of your own yet. Add one with the values from the package.";
+"ns.search.saved.empty" = "Nothing saved yet. Tap the bookmark on an entry.";
+"ns.water.add.a11y" = "Log %d millilitres of water";
+"ns.week.average" = "Avg %@ kcal on days with entries";

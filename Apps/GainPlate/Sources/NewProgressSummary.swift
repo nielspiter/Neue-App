@@ -1,0 +1,179 @@
+import Foundation
+import PhotoCore
+
+/// Daten der schlanken „Fortschritt“-Seite der neuen Oberfläche (Paket P12). Ohne SwiftUI, damit ohne Bildschirm
+/// testbar. Keine eigene Rechnung: Tagesziel aus `DayTargets` (Plan), Summe aus `[Meal].totals`, Serie aus
+/// `Streaks.compute`, Vorschlag aus `WeeklyCheck.evaluate`, Schutz aus `ProtectionGate` und `Protection`.
+struct NewProgressSummary: Equatable {
+    /// Ein Punkt der Gewichtskurve.
+    struct WeightPoint: Equatable, Identifiable {
+        var date: Date
+        var kg: Double
+        var id: Date { date }
+    }
+
+    /// Ein Balken der Woche.
+    struct DayBar: Equatable, Identifiable {
+        var date: Date
+        /// Gegessene Kalorien dieses Tages (0 ohne Eintrag).
+        var eaten: Double
+        /// Tagesziel aus dem Plan (ohne Plan der feste Ersatzwert aus `DayTargets`).
+        var target: Double
+        var hasEntries: Bool
+        var isToday: Bool
+        /// Gegessene Makros in Gramm (D28: Balken nach Eiweiß, Kohlenhydraten, Fett gestapelt).
+        var protein: Double = 0
+        var carbs: Double = 0
+        var fat: Double = 0
+        var id: Date { date }
+    }
+
+    /// Gewichtszahlen, Kurve und Zielmonat dürfen angezeigt werden (nicht im Schutzfall, nicht zahlenarm).
+    var showsWeightNumbers: Bool
+    /// Aktuelles Gewicht: letzte Wiegung. `nil` bei ausgeblendeten Zahlen oder ohne Wiegung.
+    var currentKg: Double?
+    /// Zielgewicht aus dem Plan. `nil` ohne Plan oder wenn Zahlen ausgeblendet sind.
+    var goalKg: Double?
+    /// Voraussichtlicher Zielmonat (Monatsanfang). `nil` ohne Ziel, im Schutzfall, zahlenarm oder beim Halten.
+    var targetMonth: Date?
+    /// Alle Wiegungen bis heute, älteste zuerst; die Kurve zeigt davon den gewählten Zeitraum (`WeightRange`).
+    /// Leer, wenn Zahlen ausgeblendet sind.
+    var weightPoints: [WeightPoint]
+    /// Kalorien-Zahlen und Ziel-Linie der Woche dürfen angezeigt werden.
+    var showsWeekNumbers: Bool
+    /// Wochenkarte überhaupt zeigen. Im Schutzfall aus: Punkte je Tag mit Eintrag wären eine Serie in anderer Form
+    /// (Prüfer 5.12.2026, Serien sind im Schutzfall aus).
+    var showsWeekCard: Bool
+    /// Sieben Tage, der letzte ist heute.
+    var week: [DayBar]
+    /// Serie (Tage in Folge). `nil`, wenn sie nicht gezeigt werden darf (Schutzfall, Pause).
+    /// Serien sind seit Fassung 4.1 überall aus („Serien offen“, `ProtectionGate` .streaks). Die Zahl wird berechnet,
+    /// aber erst gezeigt, wenn das entschieden ist.
+    static let showsStreaks = false
+    var streak: Int?
+    /// Es gibt heute einen Vorschlag des lernenden Verbrauchs zum Übernehmen (Erhöhen oder Senken, fällig).
+    var hasSuggestion: Bool
+    /// Anteil des Wegs vom Start- zum Zielgewicht (0…1), am Trend gemessen (`InsightMath.goalProgress`). `nil` beim Halten,
+    /// ohne Plan oder wenn Zahlen ausgeblendet sind.
+    var goalProgress: Double? = nil
+
+    /// Zeitraum der Gewichtskurve (Branchenstandard: Monat, drei Monate, halbes Jahr, alles). Vorwahl drei Monate.
+    enum WeightRange: String, CaseIterable, Identifiable {
+        case month, quarter, half, all
+        var id: String { rawValue }
+        /// Tage zurück ab heute; `nil` = alle Wiegungen.
+        var days: Int? {
+            switch self {
+            case .month: return 30
+            case .quarter: return 90
+            case .half: return 182
+            case .all: return nil
+            }
+        }
+        var titleKey: String { "ns.range.\(rawValue)" }
+    }
+
+    /// Punkte der Kurve im gewählten Zeitraum, älteste zuerst.
+    func rangePoints(_ range: WeightRange, now: Date = .now, calendar: Calendar = .current) -> [WeightPoint] {
+        guard let days = range.days,
+              let since = calendar.date(byAdding: .day, value: -days, to: calendar.startOfDay(for: now)) else { return weightPoints }
+        return weightPoints.filter { $0.date >= since }
+    }
+
+    /// Veränderung im Zeitraum als Trend (`WeightTrend`, ganze Vorgeschichte geglättet, dann der Zeitraum),
+    /// nicht aus zwei einzelnen Wiegungen; auf 0,1 kg gerundet. `nil` mit weniger als zwei Wiegungen im Zeitraum.
+    func rangeChange(_ range: WeightRange, now: Date = .now, calendar: Calendar = .current) -> Double? {
+        guard rangePoints(range, now: now, calendar: calendar).count >= 2 else { return nil }
+        let trend = WeightTrend.smooth(weightPoints.map { (date: $0.date, kg: $0.kg) })
+        let since: Date? = range.days.flatMap {
+            calendar.date(byAdding: .day, value: -$0, to: calendar.startOfDay(for: now))
+        }
+        let inRange = trend.filter { since == nil || $0.date >= since! }
+        guard let first = inRange.first, let last = inRange.last else { return nil }
+        return ((last.kg - first.kg) * 10).rounded() / 10
+    }
+
+    /// `gate`: Zustand der Schutzprüfung. `weeklyHandled`: Zeitpunkt des zuletzt bearbeiteten Abgleichs
+    /// (`WeeklyCheck.storageKey`).
+    static func make(plan: GainPlan?, weights: [WeightEntry], meals: [Meal], gate: GateState,
+                     checkSettings: WeeklyCheckSettings = WeeklyCheckSettings(),
+                     expenditure: ExpenditureSettings = ExpenditureSettings(),
+                     weeklyHandled: Double = 0, incompleteDays: Set<String> = [],
+                     now: Date = .now, calendar: Calendar = .current) -> NewProgressSummary {
+        let weightNumbers: Bool = ProtectionGate.showsNumbers(.progressTrend, gate)
+        let sorted: [WeightEntry] = weights.filter { $0.kg > 0 }.sorted { $0.date < $1.date }
+
+        // Gewicht
+        let points: [WeightPoint] = weightNumbers
+            ? sorted.filter { $0.date <= now }.map { WeightPoint(date: $0.date, kg: $0.kg) }
+            : []
+        let forecast: Bool = ProtectionGate.showsNumbers(.forecast, gate)
+        var month: Date?
+        if let plan, forecast, plan.currentPhase == .gain || plan.isLosing, plan.weeksToGoal > 0 {
+            month = calendar.date(from: calendar.dateComponents([.year, .month], from: plan.goalDate))
+        }
+
+        // Woche: sieben Tage bis heute
+        let today: Date = calendar.startOfDay(for: now)
+        let bars: [DayBar] = (0..<7).reversed().compactMap { back -> DayBar? in
+            guard let day = calendar.date(byAdding: .day, value: -back, to: today) else { return nil }
+            let dayMeals: [Meal] = meals.on(day, calendar: calendar)
+            let targets: DayTargets = DayTargets.make(plan: plan, on: day, calendar: calendar)
+            let totals: Nutrients = dayMeals.totals
+            return DayBar(date: day, eaten: totals.kcal, target: targets.kcal,
+                          hasEntries: !dayMeals.isEmpty, isToday: back == 0,
+                          protein: totals.protein, carbs: totals.carbs, fat: totals.fat)
+        }
+
+        // Serie: nie im Schutzfall und nie in der Pause (wie auf der alten Seite).
+        var streak: Int?
+        if Protection.showsStreak(plan: plan) && !gate.protection && !gate.paused {
+            streak = Streaks.compute(dates: meals.map(\.date), now: now, calendar: calendar).current
+        }
+
+        // Vorschlag: nur ohne zahlenarme Ansicht und ohne Schutzfall, nur wenn fällig und wirklich einer da ist.
+        var suggestion = false
+        if let plan, !gate.numberFree {
+            let list: [(date: Date, kg: Double)] = expenditure.weights(sorted.map { (date: $0.date, kg: $0.kg) })
+            let check: WeeklyCheck? = WeeklyCheck.evaluate(plan: plan, weights: list, mealDates: meals.map(\.date),
+                                                           incompleteDays: incompleteDays, settings: checkSettings,
+                                                           now: now, calendar: calendar)
+            let due: Bool = checkSettings.isDue(lastHandled: weeklyHandled, now: now, calendar: calendar)
+            suggestion = (check?.suggestsChange ?? false) && due
+        }
+
+        // Weg zum Ziel (Branchenstandard „Zielfortschritt“), nur mit Gewichtszahlen und echtem Ziel.
+        var progress: Double?
+        if weightNumbers, let plan, !sorted.isEmpty {
+            let trend = WeightTrend.smooth(sorted.map { (date: $0.date, kg: $0.kg) })
+            progress = InsightMath.goalProgress(plan: plan, trendKg: trend.last?.kg)
+        }
+
+        return NewProgressSummary(
+            showsWeightNumbers: weightNumbers,
+            currentKg: weightNumbers ? sorted.last?.kg : nil,
+            goalKg: weightNumbers ? plan?.targetWeight : nil,
+            targetMonth: weightNumbers ? month : nil,
+            weightPoints: points,
+            showsWeekNumbers: ProtectionGate.showsNumbers(.foodHistory, gate),
+            showsWeekCard: !gate.protection,
+            week: bars,
+            streak: streak,
+            hasSuggestion: suggestion,
+            goalProgress: progress)
+    }
+
+    /// Durchschnitt der Tage mit Einträgen (D28); nil ohne Eintrag. Leere Tage ziehen den Schnitt nicht herunter.
+    var weekAverage: Double? {
+        let days: [DayBar] = week.filter(\.hasEntries)
+        guard !days.isEmpty else { return nil }
+        return days.map(\.eaten).reduce(0, +) / Double(days.count)
+    }
+
+    /// Tage der Woche mit mindestens einem Eintrag.
+    var daysWithEntries: Int { week.filter(\.hasEntries).count }
+    /// Obergrenze für die Balkenachse: höchster Wert aus gegessen und Ziel.
+    var weekMax: Double {
+        max(week.map { max($0.eaten, $0.target, $0.protein * 4 + $0.carbs * 4 + $0.fat * 9) }.max() ?? 0, 1)
+    }
+}

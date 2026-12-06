@@ -1,0 +1,82 @@
+import Foundation
+
+/// Tageswerte für die schlanke „Heute“-Seite der neuen Oberfläche (Paket P3). Ohne SwiftUI, damit ohne Bildschirm
+/// testbar. Keine eigene Rechnung: Ziele aus `DayTargets` (Plan), Summe aus `[Meal].totals`, Rest aus `RemainingValue`
+/// (nie eine Minuszahl), Rundung der Schätzungen wie auf der alten Tageskarte.
+struct NewTodaySummary: Equatable {
+    var eaten: Nutrients
+    var targets: DayTargets
+    /// Rest an Kalorien; über dem Ziel steht „erreicht“, nie eine Minuszahl.
+    var left: RemainingValue
+    var hasEstimates: Bool
+    var mealCount: Int
+    /// Halten, Körperumbau, Definieren, Abnehmen: das Ziel ist ein Budget, kein Soll zum Auffüllen („übrig“).
+    var isBudget: Bool
+
+    static func make(plan: GainPlan?, meals: [Meal], day: Date, calendar: Calendar = .current) -> NewTodaySummary {
+        let dayMeals: [Meal] = meals.on(day, calendar: calendar)
+        let totals: Nutrients = dayMeals.totals
+        let targets: DayTargets = DayTargets.make(plan: plan, on: day, calendar: calendar)
+        let estimates: Bool = dayMeals.hasEstimates
+        let span = dayMeals.kcalSpan
+        // Rest aus der angezeigten Gegessen-Zahl (Prüfer 5.12.2026): Ziel minus „ca. gegessen“ ergibt genau den Rest,
+        // die Rechnung geht im Kopf auf. Gegessen ist bei Schätzungen gerundet wie überall (`ApproxDisplay`).
+        let shownEaten: Double = estimates ? ApproxDisplay.kcal(totals.kcal) : totals.kcal
+        let left: RemainingValue = RemainingValue.make(value: shownEaten, target: targets.kcal, low: span.low,
+                                                       high: span.high, step: 1)
+        let budget: Bool = (plan?.currentPhase ?? .gain) != .gain || RecompGoal.isActive(plan)
+        return NewTodaySummary(eaten: totals, targets: targets, left: left, hasEstimates: estimates,
+                               mealCount: dayMeals.count, isBudget: budget)
+    }
+
+    /// Gegessen eines Nährwerts (Eiweiß, Kohlenhydrate, Fett).
+    func eatenAmount(_ macro: SurfaceMacro) -> Double {
+        switch macro {
+        case .protein: return eaten.protein
+        case .carbs: return eaten.carbs
+        case .fat: return eaten.fat
+        }
+    }
+
+    /// Ziel eines Nährwerts; `nil` ohne Plan (dann nur „gegessen“).
+    func targetAmount(_ macro: SurfaceMacro) -> Double? {
+        switch macro {
+        case .protein: return targets.protein
+        case .carbs: return targets.carbs
+        case .fat: return targets.fat
+        }
+    }
+
+    /// Anteil für den Ring, 0…1.
+    var kcalProgress: Double { min(max(eaten.kcal / max(targets.kcal, 1), 0), 1) }
+}
+
+/// Wochenleiste der neuen „Heute“-Seite (Paket P4): die sieben Tage der Woche, in der ein Tag liegt, beginnend mit dem
+/// ersten Wochentag der Region (Montag in Deutschland, Sonntag in den USA). Ohne SwiftUI, damit ohne Bildschirm testbar.
+enum NewTodayWeek {
+    /// Sieben Tage (Tagesbeginn), erster Tag = erster Wochentag des Kalenders.
+    static func days(containing date: Date, calendar: Calendar = .current) -> [Date] {
+        let day: Date = calendar.startOfDay(for: date)
+        let weekday: Int = calendar.component(.weekday, from: day)
+        let back: Int = (weekday - calendar.firstWeekday + 7) % 7
+        let start: Date = calendar.date(byAdding: .day, value: -back, to: day) ?? day
+        return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: start) }
+    }
+
+    /// Hat dieser Tag mindestens einen Eintrag?
+    static func hasEntries(_ day: Date, meals: [Meal], calendar: Calendar = .current) -> Bool {
+        meals.contains { calendar.isDate($0.date, inSameDayAs: day) }
+    }
+
+    /// Anteil des Tagesziels an Kalorien (0…1) für den Ring um den Tag in der Wochenleiste (Branchenstandard
+    /// „Tagesringe“). Ohne Eintrag oder ohne Ziel 0. Rechnet mit `NewTodaySummary`, also wie die große Karte.
+    static func progress(_ day: Date, plan: GainPlan?, meals: [Meal], calendar: Calendar = .current) -> Double {
+        guard hasEntries(day, meals: meals, calendar: calendar) else { return 0 }
+        return NewTodaySummary.make(plan: plan, meals: meals, day: day, calendar: calendar).kcalProgress
+    }
+
+    /// Gewählter Tag oder, ohne Wahl, heute (immer als Tagesbeginn).
+    static func chosenDay(_ selected: Date?, today: Date = .now, calendar: Calendar = .current) -> Date {
+        calendar.startOfDay(for: selected ?? today)
+    }
+}

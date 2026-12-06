@@ -60,7 +60,7 @@ struct GoalFineTuneView: View {
                     groupHeader(T("dec5.floor.title"), T("dec5.floor.purpose"))
                         .id(Focus.floor.rawValue)
                 } footer: {
-                    Text(T("dec5.floor.d"))
+                    Text(T(LoseRules.visibleKey("dec5.floor.d")))
                 }
                 Section {
                     Button(T("profile.redo")) {
@@ -231,7 +231,10 @@ struct DailyTargetsView: View {
                 if plan.isGoalLocked {
                     Section { GoalLockNotice() }
                 }
-                if plan.style == .guided {
+                if plan.style == .guided && NewSurface.isOn {
+                    // Neue Oberfläche: vier Zeilen, die Rechnung geht immer auf (`NutritionGoalEdit`).
+                    NewNutritionGoalsSection(plan: plan)
+                } else if plan.style == .guided {
                     Section {
                         Stepper(value: Binding(
                             get: { plan.kcalTarget },
@@ -271,7 +274,21 @@ struct DailyTargetsView: View {
                     Text(ValidFrom.today())
                 }
             }
-            moreSection
+            if NewSurface.isOn && focus != "more" {
+                // Neue Oberfläche: die lange Nährstoffliste auf einer eigenen Seite statt direkt hier.
+                Section {
+                    NavigationLink {
+                        List { moreSection }
+                            .tint(theme.accent)
+                            .navigationTitle(T("own4.tz.more"))
+                            .navigationBarTitleDisplayMode(.inline)
+                    } label: {
+                        Text(T("own4.tz.more"))
+                    }
+                }
+            } else {
+                moreSection
+            }
             Section {
                 // Weiter: „Zielverlauf“ (C0 `PL-TZ`), gefiltert auf die Tagesziele.
                 NavigationLink {

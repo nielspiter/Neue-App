@@ -11,7 +11,14 @@ struct RootView: View {
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
 
     @State private var tab = "today"
+    /// Neu zeichnen, wenn der Test-Schalter die Oberfläche wechselt (`TestSurfaceSwitch`).
+    @AppStorage(NewSurface.defaultsKey) private var newSurfaceFlag = NewSurface.testDefault
     @State private var showScan = false
+    /// Neue Oberfläche (P4): Auswertungen im Hintergrund und die gerade geöffnete fertige Auswertung.
+    @State private var pendingMeals = PendingMeals.shared
+    @State private var resumeScan: PendingScan<MealAnalysis>?
+    /// Der Ablauf wurde nach dem Foto an „Heute“ übergeben: kein Rettungsweg beim Schließen.
+    @State private var handedOff = false
     @State private var showQuickAdd = false
     /// Womit „Eintragen“ startet: ab Werk wie bisher, nach einem Weg ohne KI am passenden Reiter (`NoEstimateWay`).
     @State private var quickAddStart: QuickAddView.Start = .all
@@ -32,6 +39,13 @@ struct RootView: View {
     @State private var showDailyCap = false
     /// „Zum Teller“ im Foto-Ergebnis: danach das Blatt „Eintragen“ mit dem offenen Teller.
     @State private var showPlateAdd = false
+    /// Neue Oberfläche (P5): Blatt „Eintragen“ mit fünf Wegen; die Wahl wird nach dem Schließen des Blatts ausgeführt.
+    @State private var showEntryChoice = false
+    @State private var pendingEntryChoice: NewEntryChoice?
+    @State private var showExerciseAdd = false
+    /// P14: schlanke Blätter der neuen Oberfläche (nur über „Eintragen“, nur bei `NewSurface.isOn`).
+    @State private var showNewTraining = false
+    @State private var showNewWeight = false
 
     /// Letzte Wiegung als Startwert, sonst Startgewicht aus dem Plan.
     private var latestWeight: Double {
@@ -51,22 +65,31 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "house") {
-                    TodayView(onScan: { openScan() }, onQuickAdd: { showQuickAdd = true })
+                    // Neue Oberfläche (P3): schlankes Heute; die alte Seite bleibt für Fassung 1 (abschalten statt löschen).
+                    if NewSurface.isOn {
+                        NewTodayView(onAdd: { showEntryChoice = true }, pendingMeals: pendingMeals,
+                                     onOpenPending: { if !pendingMeals.isBooked($0.id), resumeScan == nil { resumeScan = $0 } })
+                            // P4: gesicherte fertige Auswertungen nach einem Neustart wieder als Karte.
+                            .onAppear { pendingMeals.restore() }
+                    } else {
+                        TodayView(onScan: { openScan() }, onQuickAdd: { showQuickAdd = true })
+                    }
                 },
                 ShellTab(id: "diary", title: T("tab.diary"), systemImage: "book.closed") {
                     DiaryView(onScan: { openScan() })
                 },
                 ShellTab(id: "progress", title: T("tab.progress"), systemImage: "chart.line.uptrend.xyaxis") {
-                    ProgressScreen()
+                    if NewSurface.isOn { NewProgressView() } else { ProgressScreen() }
                 },
-                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "scope") {
-                    PlanScreen()
+                ShellTab(id: "profile", title: NewSurface.isOn ? T("ns.tab.profile") : T("tab.profile"), systemImage: NewSurface.isOn ? "person.crop.circle" : "scope") {
+                    if NewSurface.isOn { NewProfileView() } else { PlanScreen() }
                 }
-            ],
+            ].filter { NewSurface.visibleTabs(on: NewSurface.isOn).contains($0.id) },
+            // Neue Oberfläche (P0): Tagebuch abgeschaltet, nicht gelöscht (`NewSurface`).
             selection: $tab,
             scanLabel: showsPremiumMark ? T("pay5.scan.a11y") : T("scan.title"),
             scanTitle: showsPremiumMark ? T("pay5.scan.short") : T("scan.short"),
-            onScan: { openScan() }
+            onScan: { if NewSurface.isOn { showEntryChoice = true } else { openScan() } }
         )
         .badgeCelebration(store: badges)
         // Widgets (Woche, Schutz-Merker, Tipp-Adressen) und Apple Watch (Tageswerte hin, Einträge zurück).
@@ -75,7 +98,7 @@ struct RootView: View {
         .onChange(of: TabRouter.shared.requestedTab) { _, requested in
             guard let requested else { return }
             TabRouter.shared.requestedTab = nil
-            tab = requested
+            tab = NewSurface.resolvedTab(requested, on: NewSurface.isOn)
         }
         .fullScreenCover(isPresented: $showScan, onDismiss: {
             // Erst wenn die Kamera ganz zu ist, das Blatt öffnen (sonst geht das zweite Blatt verloren).
@@ -100,6 +123,12 @@ struct RootView: View {
                 // Kein Netz, Zeitüberschreitung oder unbrauchbares Foto: „Von Hand eintragen“ direkt auf dem Fehler-Bildschirm.
                 // Nichts ist gebucht und nichts gezählt; der Ersatzweg bucht unter dem Schlüssel desselben Entwurfs (G-24).
                 fallback: ScanFallback(title: T("pay5.manual"), action: { _ in manualAfterFailure() }),
+                // Neue Oberfläche: nach dem Foto zurück zu „Heute“, die Auswertung läuft dort als Karte weiter.
+                handOff: NewSurface.isOn ? { pending in
+                    pendingMeals.add(pending)
+                    handedOff = true
+                    tab = "today"
+                } : nil,
                 onClose: {
                     // Ohne Zustimmung geschlossen heißt: abgelehnt (der Kern schließt den Ablauf beim Ablehnen).
                     if !core.hasAIConsent && !UserDefaults.standard.bool(forKey: "shotScan") { quickAddAfterScan = true }
@@ -107,11 +136,29 @@ struct RootView: View {
                     // unbrauchbares Foto): gleich „Ohne Foto eintragen“ mit der Uhrzeit des Versuchs anbieten (G-16).
                     // Der Ersatzweg gehört zum selben Entwurf und bucht unter seinem Schlüssel (G-24).
                     let rescue = ScanRescue.shared.draft.closedRescue()
-                    if !quickAddAfterScan, !UserDefaults.standard.bool(forKey: "shotScan"), let rescue {
+                    let wasHandedOff = handedOff
+                    handedOff = false
+                    if !wasHandedOff, !quickAddAfterScan, !UserDefaults.standard.bool(forKey: "shotScan"), let rescue {
                         rescueDate = rescue.date
                         ScanRescue.shared.rescueKey = rescue.key
                     }
                     showScan = false
+                }
+            ) { scan in
+                MealResultView(scan: scan)
+            }
+        }
+        // P4: fertige Hintergrund-Auswertung direkt auf der Ergebnis-Seite öffnen (keine zweite Auswertung).
+        .fullScreenCover(item: $resumeScan) { pending in
+            ScanFlowView<MealAnalysis, MealResultView>(
+                config: rescuingConfig,
+                resuming: pending,
+                onClose: {
+                    // Nur eine eingetragene Mahlzeit nimmt die Karte weg (kein Doppel-Eintrag, kein Verlust beim Abbrechen).
+                    let saved: Bool = ScanRescue.shared.draft.saved
+                    _ = ScanRescue.shared.draft.closedRescue()
+                    pendingMeals.finishResume(pending.id, saved: saved)
+                    resumeScan = nil
                 }
             ) { scan in
                 MealResultView(scan: scan)
@@ -158,6 +205,26 @@ struct RootView: View {
                 tab = "today"
                 TabRouter.shared.showsNeutralNotice = true
             }
+        }
+        .sheet(isPresented: $showEntryChoice, onDismiss: {
+            guard let choice = pendingEntryChoice else { return }
+            pendingEntryChoice = nil
+            performEntryChoice(choice)
+        }) {
+            NewEntrySheet(
+                choices: NewEntryChoice.visible(
+                    exerciseOffered: ExerciseRules.showsSection(GateState.current(plan: planStore.plan)),
+                    weightOffered: Protection.offersWeightQuickAction(plan: planStore.plan)),
+                onPick: { pendingEntryChoice = $0 })
+        }
+        .sheet(isPresented: $showExerciseAdd) {
+            ExerciseAddSheet(day: .now, showsKcal: ExerciseRules.showsKcal(GateState.current(plan: planStore.plan)))
+        }
+        .sheet(isPresented: $showNewTraining) {
+            NewTrainingSheet(showsKcal: ExerciseRules.showsKcal(GateState.current(plan: planStore.plan)))
+        }
+        .sheet(isPresented: $showNewWeight) {
+            NewWeightSheet(initial: latestWeight)
         }
         .sheet(isPresented: $showWeightFromAction) {
             WeightEntrySheet(initial: latestWeight)
@@ -221,6 +288,8 @@ struct RootView: View {
         }
         .onAppear {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
+            // Bildschirmfotos der nahen Fassung: Blatt „Eintragen“ gleich offen (`-shotEntryChoice YES`).
+            if NewSurface.isOn && UserDefaults.standard.bool(forKey: "shotEntryChoice") { showEntryChoice = true }
             // Paket P4: Beispiel-Bewegung für Bildschirmfotos (`-p4SeedExercise YES`).
             ExerciseDiarySection.seedForScreenshot(context: context)
             // Reste früherer Aufnahmen (Band „Eingelesen“, Restaurant von heute) nur dort, wo sie hingehören.
@@ -285,6 +354,21 @@ struct RootView: View {
             case .plan: tab = "profile"
             default: tab = "today"
             }
+        }
+    }
+
+    /// Wahl aus dem Blatt „Eintragen“ (neue Oberfläche): öffnet den vorhandenen Ablauf, keine eigene Eintragslogik.
+    private func performEntryChoice(_ choice: NewEntryChoice) {
+        switch choice.action {
+        case .scan:
+            openScan()
+        case .quickAdd(let start):
+            quickAddStart = start
+            showQuickAdd = true
+        case .exercise:
+            if NewSurface.isOn { showNewTraining = true } else { showExerciseAdd = true }
+        case .weight:
+            if NewSurface.isOn { showNewWeight = true } else { showWeightFromAction = true }
         }
     }
 

@@ -108,6 +108,14 @@ struct GoalEditorView: View {
                     // Sperre (B5): nur lesen, mit Grund und „Sperre ansehen“.
                     if locked { Card(padding: GPSpace.outer) { GoalLockNotice() } }
                     if Protection.showsSafetyNote(plan: plan) { GoalSafetyCard(plan: plan) }
+                    if !NewSurfaceWording.showsGoalAndPace(plan: plan) {
+                        // Neue Oberfläche, Halten oder Körperumbau: kein Zielgewicht, kein Tempo (Prüfliste P16).
+                        Card(padding: GPSpace.outer) {
+                            Text(T("ns.goal.hold.info"))
+                                .font(.subheadline)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    } else {
                     Group {
                         targetCard(plan, current: current, preview: preview)
                         paceCard(plan, preview: preview)
@@ -125,6 +133,7 @@ struct GoalEditorView: View {
                         }
                         .buttonStyle(.primary)
                         .disabled(!changed(plan, preview))
+                    }
                     }
                 }
                 .padding(.horizontal, 16)
@@ -505,7 +514,7 @@ struct GoalHistoryView: View {
             return T("gx.history.trainingLine")
         case .phase:
             switch GoalPhase(rawValue: r.phase ?? "") ?? .gain {
-            case .maintain: return T("g29.history.maintainLine")
+            case .maintain: return r.focus == RecompGoal.raw ? T("recomp.history") : T("g29.history.maintainLine")
             case .define: return T("dec5.history.defineLine")
             case .gain: return T("g29.history.gainLine")
             case .lose: return T("all1.history.loseLine")

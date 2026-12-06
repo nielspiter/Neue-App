@@ -1,0 +1,606 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Paket P11: der eine Strichcode-Weg der neuen Oberfläche. Kamera, dann eine Ergebnis-Karte wie beim Foto (Name,
+/// Kalorien, drei Nährwerte für die gewählte Menge, Menge, Mahlzeit, „Eintragen“). Unbekannter Code: Werte vom Etikett
+/// lesen oder von Hand anlegen. Ohne Netz: klarer Hinweis und Handeingabe. Gebucht wird über `Booking.commit`
+/// (derselbe Weg wie im Blatt „Hinzufügen“), gerechnet über `NewBarcodeLogic`.
+struct NewBarcodeFlowView: View {
+    /// Nach dem Eintragen: auch das Blatt „Eintragen“ darunter schließen.
+    var onFinished: () -> Void = {}
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+    @Environment(\.openURL) private var openURL
+    @Environment(PlanStore.self) private var planStore
+    @Environment(BadgeStore.self) private var badges
+    @Query(sort: \OwnFood.name) private var ownFoods: [OwnFood]
+    @Query private var corrections: [ProductCorrection]
+    @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
+
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    /// Quelle der Werte: Datenbank-Produkt (ggf. von dir berichtigt) oder eigenes Lebensmittel.
+    enum Source {
+        case product(FoodProduct)
+        case own(OwnFood)
+    }
+
+    enum Phase {
+        case scanning
+        case loading
+        case result(Source)
+        case failed(code: String, failure: NewBarcodeLogic.Failure)
+        case label(code: String)
+    }
+
+    /// Anfrage für den Editor „Eigenes Lebensmittel“, Code und ggf. Etikett-Werte schon eingetragen.
+    struct ManualRequest: Identifiable {
+        let id = UUID()
+        let draft: OwnFoodDraft
+    }
+
+    @State private var phase: Phase = .scanning
+    @State private var code = ""
+    @State private var invalidCode = false
+    @State private var scannerToken = UUID()
+    @State private var grams: Double?
+    @State private var slots: [MealSlotDef] = MealSlots.load()
+    @State private var slotID: String
+    @State private var manual: ManualRequest?
+    @State private var savedFood: OwnFood?
+    @State private var conflict: BookingConflict?
+    @State private var pendingMeal: Meal?
+    @State private var adjustSum: SheetDay?
+    @FocusState private var codeFocused: Bool
+
+    init(onFinished: @escaping () -> Void = {}) {
+        self.onFinished = onFinished
+        _slotID = State(initialValue: BookingDraft().slotID)
+    }
+
+    private var language: String { Locale.current.language.languageCode?.identifier ?? "de" }
+    private var cameraAvailable: Bool { BarcodeScanner.isAvailable && CameraGate.access != .denied }
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                style.background.color.ignoresSafeArea()
+                content
+            }
+            .navigationTitle(T("np11.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.cancel")) { dismiss() }
+                }
+            }
+        }
+        .sheet(item: $manual, onDismiss: {
+            // Gespeichert: gleich die Menge wählen, wie im Blatt „Hinzufügen“.
+            if let food = savedFood {
+                savedFood = nil
+                show(.own(food))
+            }
+        }) { request in
+            NavigationStack {
+                OwnFoodEditor(food: nil, draft: request.draft) { saved in savedFood = saved }
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(T("common.cancel")) { manual = nil }
+                        }
+                    }
+            }
+        }
+        .sheet(item: $adjustSum) { target in
+            DaySummarySheet(day: target.day)
+        }
+        .bookingConflictDialog($conflict, onBook: { resolution in
+            guard let waiting = pendingMeal else { return }
+            pendingMeal = nil
+            book(waiting, resolution: resolution)
+        }, onAdjustSum: { day in
+            pendingMeal = nil
+            adjustSum = SheetDay(day: day)
+        })
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch phase {
+        case .scanning:
+            scanning
+        case .loading:
+            VStack(spacing: style.spacing.m) {
+                ProgressView()
+                Text(T("np11.loading"))
+                    .font(.subheadline)
+                    .foregroundColor(style.secondaryText.color)
+            }
+        case .result(let source):
+            resultCard(source)
+        case .failed(let failedCode, let failure):
+            failedCard(code: failedCode, failure: failure)
+        case .label(let labelCode):
+            labelScan(code: labelCode)
+        }
+    }
+
+    // MARK: Kamera
+
+    private var scanning: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: style.spacing.m) {
+                camera
+                Text(T("np11.scan.hint"))
+                    .font(.subheadline)
+                    .foregroundColor(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                numberEntry
+            }
+            .padding(style.spacing.m)
+        }
+    }
+
+    @ViewBuilder
+    private var camera: some View {
+        if BarcodeScanner.isAvailable && CameraGate.access == .denied {
+            VStack(alignment: .leading, spacing: style.spacing.s) {
+                Label(T("book4.cam.title"), systemImage: "camera.badge.ellipsis")
+                    .font(.headline)
+                    .foregroundColor(style.primaryText.color)
+                Text(T("book4.cam.scanner.body"))
+                    .font(.subheadline)
+                    .foregroundColor(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(T("book4.cam.settings")) {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+                .buttonStyle(SurfaceSecondaryButtonStyle())
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .surfaceCard()
+        } else if BarcodeScanner.isAvailable {
+            BarcodeScanner { found in
+                code = found
+                Task { await lookup(found) }
+            }
+            .id(scannerToken)
+            .overlay(alignment: .topTrailing) { TorchButton() }
+            .frame(height: 300)
+            .clipShape(RoundedRectangle(cornerRadius: style.cardRadius, style: .continuous))
+        } else {
+            VStack(spacing: style.spacing.s) {
+                Image(systemName: "barcode.viewfinder")
+                    .font(.largeTitle)
+                    .foregroundColor(style.secondaryText.color)
+                Text(T("log.scan.unavailable"))
+                    .font(.subheadline)
+                    .foregroundColor(style.secondaryText.color)
+                    .multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity, minHeight: 160)
+            .surfaceCard()
+        }
+    }
+
+    private var numberEntry: some View {
+        VStack(alignment: .leading, spacing: style.spacing.s) {
+            HStack(spacing: style.spacing.s) {
+                Image(systemName: "keyboard")
+                    .foregroundColor(style.secondaryText.color)
+                    .accessibilityHidden(true)
+                TextField(T("log.code.placeholder"), text: $code)
+                    .keyboardType(.numberPad)
+                    .focused($codeFocused)
+                    .onSubmit { Task { await lookup(code) } }
+            }
+            .frame(minHeight: 44)
+            .surfaceCard()
+            if invalidCode {
+                Text(T("np11.invalid"))
+                    .font(.footnote)
+                    .foregroundColor(style.secondaryText.color)
+            }
+            Button(T("log.code.lookup")) { Task { await lookup(code) } }
+                .buttonStyle(SurfacePrimaryButtonStyle())
+                .disabled(!OpenFoodFacts.isValidBarcode(OwnFoodBarcode.normalized(code)))
+        }
+    }
+
+    // MARK: Etikett
+
+    private func labelScan(code labelCode: String) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: style.spacing.m) {
+                if BarcodeScanner.isAvailable {
+                    LabelScanner { values in
+                        manual = ManualRequest(draft: BarcodeOutcome.newFoodDraft(code: labelCode, label: values))
+                    }
+                    .frame(height: 300)
+                    .clipShape(RoundedRectangle(cornerRadius: style.cardRadius, style: .continuous))
+                }
+                Text(T("label.hint"))
+                    .font(.subheadline)
+                    .foregroundColor(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(T("np11.again")) { restart() }
+                    .buttonStyle(SurfaceSecondaryButtonStyle())
+            }
+            .padding(style.spacing.m)
+        }
+    }
+
+    // MARK: Unbekannt oder ohne Netz
+
+    private func failedCard(code failedCode: String, failure: NewBarcodeLogic.Failure) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: style.spacing.m) {
+                VStack(alignment: .leading, spacing: style.spacing.s) {
+                    Text(failure == .offline ? T("np11.offline.title") : T("np11.unknown.title"))
+                        .font(.title3.weight(.bold))
+                        .foregroundColor(style.primaryText.color)
+                    Text(failure == .offline ? T("np11.offline.body") : T("np11.unknown.body"))
+                        .font(.subheadline)
+                        .foregroundColor(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(T("np11.unknown.code", failedCode))
+                        .font(.footnote.monospacedDigit())
+                        .foregroundColor(style.secondaryText.color)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .surfaceCard()
+                VStack(spacing: style.spacing.s) {
+                    ForEach(optionList(failure), id: \.self) { option in
+                        optionButton(option, code: failedCode, primary: option == optionList(failure).first)
+                    }
+                }
+            }
+            .padding(style.spacing.m)
+        }
+    }
+
+    private func optionList(_ failure: NewBarcodeLogic.Failure) -> [NewBarcodeLogic.Option] {
+        NewBarcodeLogic.options(for: failure, cameraAvailable: cameraAvailable)
+    }
+
+    @ViewBuilder
+    private func optionButton(_ option: NewBarcodeLogic.Option, code failedCode: String, primary: Bool) -> some View {
+        let title: String = optionTitle(option)
+        let action: () -> Void = {
+            switch option {
+            case .readLabel:
+                phase = .label(code: failedCode)
+            case .enterByHand:
+                manual = ManualRequest(draft: BarcodeOutcome.newFoodDraft(code: failedCode))
+            case .retry:
+                Task { await lookup(failedCode) }
+            case .scanAgain:
+                restart()
+            }
+        }
+        if primary {
+            Button(title, action: action).buttonStyle(SurfacePrimaryButtonStyle())
+        } else {
+            Button(title, action: action).buttonStyle(SurfaceSecondaryButtonStyle())
+        }
+    }
+
+    private func optionTitle(_ option: NewBarcodeLogic.Option) -> String {
+        switch option {
+        case .readLabel: return T("g25.unknown.label")
+        case .enterByHand: return T("np11.hand")
+        case .retry: return T("np11.retry")
+        case .scanAgain: return T("np11.again")
+        }
+    }
+
+    // MARK: Ergebnis-Karte
+
+    private func resultCard(_ source: Source) -> some View {
+        let effective: Double? = effectiveGrams
+        let shown: NewBarcodeLogic.Amount = amount(of: source, grams: effective ?? 0)
+        return ScrollView {
+            VStack(alignment: .leading, spacing: style.spacing.m) {
+                VStack(alignment: .leading, spacing: style.spacing.s) {
+                    Text(name(of: source))
+                        .font(.title3.weight(.bold))
+                        .foregroundColor(style.primaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
+                        Text(shown.kcal.whole)
+                            .font(.system(size: 44, weight: .bold, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundColor(style.kcalAccent.color)
+                        Text(T("np11.kcalUnit"))
+                            .font(.headline)
+                            .foregroundColor(style.secondaryText.color)
+                    }
+                    macroTiles(shown)
+                    Text(sourceNote(source))
+                        .font(.footnote)
+                        .foregroundColor(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .surfaceCard()
+
+                amountCard(source)
+                slotCard
+
+                Button(T("np11.add")) { requestBooking(source) }
+                    .buttonStyle(SurfacePrimaryButtonStyle())
+                    .disabled(effective == nil)
+                Button(T("np11.again")) { restart() }
+                    .buttonStyle(SurfaceSecondaryButtonStyle())
+            }
+            .padding(style.spacing.m)
+        }
+    }
+
+    private func macroTiles(_ shown: NewBarcodeLogic.Amount) -> some View {
+        HStack(spacing: style.spacing.s) {
+            ForEach(style.macroOrder, id: \.self) { macro in
+                VStack(alignment: .leading, spacing: style.spacing.xs) {
+                    Circle().fill(style.accent(for: macro).color).frame(width: 10, height: 10)
+                    Text(T("np11.macroG", macroValue(macro, shown)))
+                        .font(.subheadline.weight(.semibold))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .foregroundColor(style.primaryText.color)
+                    Text(macroName(macro))
+                        .font(.caption)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .foregroundColor(style.secondaryText.color)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func macroValue(_ macro: SurfaceMacro, _ shown: NewBarcodeLogic.Amount) -> String {
+        switch macro {
+        case .protein: return shown.protein.oneDecimal
+        case .carbs: return shown.carbs.oneDecimal
+        case .fat: return shown.fat.oneDecimal
+        }
+    }
+
+    private func macroName(_ macro: SurfaceMacro) -> String {
+        switch macro {
+        case .protein: return T("macro.protein")
+        case .carbs: return T("macro.carbs")
+        case .fat: return T("macro.fat")
+        }
+    }
+
+    private func amountCard(_ source: Source) -> some View {
+        let symbol: String = unitSymbol(of: source)
+        let serving: Double? = servingGrams(of: source)
+        return VStack(alignment: .leading, spacing: style.spacing.s) {
+            Text(T("food.amount"))
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(style.secondaryText.color)
+            HStack(spacing: style.spacing.s) {
+                Button {
+                    grams = NewBarcodeLogic.stepped(grams ?? 100, up: false)
+                    Haptics.tick()
+                } label: {
+                    Image(systemName: "minus.circle.fill").font(.title)
+                }
+                .accessibilityLabel(T("np11.less"))
+                Spacer(minLength: 0)
+                TextField("100", value: $grams, format: .number.precision(.fractionLength(0...1)))
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+                    .font(.title2.weight(.bold).monospacedDigit())
+                    .frame(width: 100)
+                Text(symbol)
+                    .font(.headline)
+                    .foregroundColor(style.secondaryText.color)
+                Spacer(minLength: 0)
+                Button {
+                    grams = NewBarcodeLogic.stepped(grams ?? 100, up: true)
+                    Haptics.tick()
+                } label: {
+                    Image(systemName: "plus.circle.fill").font(.title)
+                }
+                .accessibilityLabel(T("np11.more"))
+            }
+            .foregroundColor(style.primaryText.color)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: style.spacing.s) {
+                    ForEach(Array(NewBarcodeLogic.choices(servingGrams: serving).enumerated()), id: \.offset) { _, choice in
+                        let selected: Bool = NewBarcodeLogic.isSelected(choice, grams: effectiveGrams ?? 0)
+                        Button(choiceLabel(choice, source: source)) {
+                            grams = choice.grams
+                            Haptics.tick()
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, style.spacing.m)
+                        .frame(minHeight: 40)
+                        .foregroundColor(selected ? style.primaryButtonText.color : style.primaryText.color)
+                        .background(selected ? style.primaryButtonFill.color : style.secondaryButtonFill.color, in: Capsule())
+                        .overlay(Capsule().stroke(style.cardBorder.color, lineWidth: 1))
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+    }
+
+    private func choiceLabel(_ choice: NewBarcodeLogic.Choice, source: Source) -> String {
+        let text: String = amountText(of: source, grams: choice.grams)
+        switch choice.kind {
+        case .serving:
+            let named: String = servingName(of: source)
+            return named.isEmpty ? T("food.serving", text) : T("np11.serving.named", named, text)
+        case .twoServings: return T("food.servings2")
+        case .hundred: return text
+        }
+    }
+
+    private var slotCard: some View {
+        HStack {
+            Text(T("np11.slot"))
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(style.secondaryText.color)
+            Spacer(minLength: style.spacing.s)
+            Picker(T("np11.slot"), selection: $slotID) {
+                ForEach(slots) { slot in
+                    Text(MealSlots.title(slot)).tag(slot.id)
+                }
+            }
+            .pickerStyle(.menu)
+            .tint(style.primaryText.color)
+        }
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .surfaceCard()
+    }
+
+    // MARK: Werte je Quelle
+
+    private var effectiveGrams: Double? {
+        guard let grams, grams > 0, grams.isFinite else { return nil }
+        return NewBarcodeLogic.clamp(grams)
+    }
+
+    private func name(of source: Source) -> String {
+        switch source {
+        case .product(let product): return product.displayName
+        case .own(let food): return food.displayName
+        }
+    }
+
+    private func servingGrams(of source: Source) -> Double? {
+        switch source {
+        case .product(let product): return product.servingGrams
+        case .own(let food): return food.hasServing ? food.servingGrams : nil
+        }
+    }
+
+    private func servingName(of source: Source) -> String {
+        switch source {
+        case .product: return ""
+        case .own(let food): return food.servingName
+        }
+    }
+
+    private func unitSymbol(of source: Source) -> String {
+        switch source {
+        case .product(let product): return product.unit.symbol
+        case .own(let food): return food.unit.symbol
+        }
+    }
+
+    private func amountText(of source: Source, grams value: Double) -> String {
+        switch source {
+        case .product(let product): return product.amountText(value)
+        case .own(let food): return food.amountText(value)
+        }
+    }
+
+    private func sourceNote(_ source: Source) -> String {
+        switch source {
+        case .product(let product):
+            return product.isUserCorrected ? T("np11.source.corrected") : T("np11.source.package")
+        case .own:
+            return T("np11.source.own")
+        }
+    }
+
+    private func amount(of source: Source, grams value: Double) -> NewBarcodeLogic.Amount {
+        switch source {
+        case .product(let product):
+            return NewBarcodeLogic.scaled(NewBarcodeLogic.Per100(kcal: product.kcal100, protein: product.protein100,
+                                                                 carbs: product.carbs100, fat: product.fat100), grams: value)
+        case .own(let food):
+            let v: Nutrients = food.values(grams: value)
+            return NewBarcodeLogic.Amount(kcal: v.kcal, protein: v.protein, carbs: v.carbs, fat: v.fat)
+        }
+    }
+
+    private func makeMeal(_ source: Source, grams value: Double, date: Date) -> Meal {
+        switch source {
+        case .product(let product): return product.diaryMeal(amount: value, date: date)
+        case .own(let food): return food.meal(grams: value, date: date)
+        }
+    }
+
+    // MARK: Ablauf
+
+    private func show(_ source: Source) {
+        switch source {
+        case .product(let product): grams = NewBarcodeLogic.defaultGrams(servingGrams: product.servingGrams)
+        case .own(let food): grams = NewBarcodeLogic.defaultGrams(servingGrams: food.hasServing ? food.servingGrams : nil)
+        }
+        phase = .result(source)
+    }
+
+    private func restart() {
+        code = ""
+        invalidCode = false
+        grams = nil
+        scannerToken = UUID()
+        phase = .scanning
+    }
+
+    private func lookup(_ raw: String) async {
+        switch NewBarcodeLogic.step(code: raw, ownBarcodes: ownFoods.map(\.barcode)) {
+        case .invalid:
+            invalidCode = true
+        case .ownFood(let index):
+            // Eigene Lebensmittel zuerst: geht auch ohne Netz.
+            guard ownFoods.indices.contains(index) else { return }
+            invalidCode = false
+            Haptics.success()
+            show(.own(ownFoods[index]))
+        case .lookUp(let digits):
+            invalidCode = false
+            phase = .loading
+            do {
+                let found = try await OpenFoodFacts.product(code: digits, language: language)
+                Haptics.success()
+                // Eigene Berichtigung zu diesem Code gilt vor den Werten der Datenbank.
+                show(.product(ProductCorrections.apply(stored: corrections, to: found)))
+            } catch OpenFoodFacts.LookupError.notFound {
+                Haptics.warning()
+                phase = .failed(code: digits, failure: .unknown)
+            } catch {
+                phase = .failed(code: digits, failure: .offline)
+            }
+        }
+    }
+
+    /// Wie im Blatt „Hinzufügen“: Doppeltipp bucht einmal, Konfliktfälle am Zieltag zuerst klären.
+    private func requestBooking(_ source: Source) {
+        guard let value = effectiveGrams else { return }
+        let target = BookingDraft(slotID: slotID)
+        let day: Date = target.day
+        let meal: Meal = makeMeal(source, grams: value, date: target.date)
+        guard BookingGuard.shared.claimTap(meal.bookingTapKey) else { return }
+        let kind: DayConflict = DayConflict.check(dayMeals: meals.on(day))
+        if kind != .none {
+            pendingMeal = meal
+            conflict = BookingConflict(kind: kind, day: day)
+            return
+        }
+        book(meal, resolution: .none)
+    }
+
+    private func book(_ meal: Meal, resolution: Booking.Resolution) {
+        let draft = BookingDraft(slotID: slotID)
+        let booked: [Meal] = Booking.commit([meal], day: draft.day, slotID: draft.slotID, date: draft.date,
+                                            resolution: resolution, context: context)
+        guard !booked.isEmpty else { return }
+        Haptics.success()
+        Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
+        dismiss()
+        onFinished()
+    }
+}

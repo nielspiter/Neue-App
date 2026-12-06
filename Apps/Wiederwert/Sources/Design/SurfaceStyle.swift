@@ -1,0 +1,211 @@
+import SwiftUI
+import UIKit
+
+// Paket WW-0002 (Bauplan WW-1): zentrale Gestaltungswerte der nahen Fassung. Stufe 1 = nahe Fassung,
+// Stufe 2 = eigene Gestaltung (erst nach Niels' Ja). Alle Bausteine unten lesen nur aus `SurfaceStyle.current`.
+// Noch in keiner Ansicht verdrahtet; die bisherige Oberfläche bleibt unverändert.
+// Farbe: Violett wie das Wiederwert-Symbol (0x5B3DF5), nie Kleinanzeigen-Grün oder Vinted-Türkis (Leitbild, „Nie ähnlich“).
+
+/// Eine Farbe als Hex-Paar (hell, dunkel). Rein rechnend, damit sie vergleichbar und testbar bleibt.
+struct SurfaceColor: Equatable {
+    let light: UInt32
+    let dark: UInt32
+
+    init(light: UInt32, dark: UInt32) {
+        self.light = light
+        self.dark = dark
+    }
+
+    /// Passt sich hell und dunkel an.
+    var color: Color {
+        let light = self.light
+        let dark = self.dark
+        return Color(uiColor: UIColor { traits in
+            SurfaceColor.uiColor(traits.userInterfaceStyle == .dark ? dark : light)
+        })
+    }
+
+    private static func uiColor(_ hex: UInt32) -> UIColor {
+        UIColor(
+            red: CGFloat((hex >> 16) & 0xFF) / 255,
+            green: CGFloat((hex >> 8) & 0xFF) / 255,
+            blue: CGFloat(hex & 0xFF) / 255,
+            alpha: 1
+        )
+    }
+}
+
+/// Form der Haupt- und Nebenknöpfe.
+enum SurfaceButtonShape: String, CaseIterable, Equatable {
+    case capsule, rounded, square
+}
+
+/// Kartenstil: Schatten und/oder Rand.
+struct SurfaceCardStyle: Equatable {
+    var shadow: Bool
+    var border: Bool
+}
+
+/// Abstandsleiste, aufsteigend.
+struct SurfaceSpacing: Equatable {
+    var xs: CGFloat
+    var s: CGFloat
+    var m: CGFloat
+    var l: CGFloat
+    var xl: CGFloat
+
+    var scale: [CGFloat] { [xs, s, m, l, xl] }
+}
+
+struct SurfaceStyle: Equatable {
+    // Flächen
+    var background: SurfaceColor
+    var card: SurfaceColor
+    /// Rand und graue Fläche (Kapseln, Trennlinien).
+    var cardBorder: SurfaceColor
+    /// Zart violette Fläche, z. B. gewählte Preisart oder Hinweis.
+    var accentTint: SurfaceColor
+
+    // Akzent
+    /// Violett: Füllung des Hauptknopfs, Fortschritt, Auswahl.
+    var accent: SurfaceColor
+    /// Violett als Schrift (Verweise, „Ändern“) auf Karte, Grund und Grau-Fläche, mindestens 4,5:1.
+    var accentText: SurfaceColor
+    /// Schrift auf der zart violetten Fläche, mindestens 4,5:1.
+    var accentTextOnTint: SurfaceColor
+
+    // Knöpfe
+    var primaryButtonFill: SurfaceColor
+    var primaryButtonText: SurfaceColor
+    var secondaryButtonFill: SurfaceColor
+    var secondaryButtonText: SurfaceColor
+
+    // Schrift
+    var primaryText: SurfaceColor
+    var secondaryText: SurfaceColor
+    /// Nebentext auf der Grau-Fläche (`cardBorder`): kräftiger als `secondaryText`, mindestens 4,5:1.
+    var secondaryTextOnTint: SurfaceColor
+
+    // Formen
+    var cardRadius: CGFloat
+    var buttonRadius: CGFloat
+    var buttonShape: SurfaceButtonShape
+    var cardStyle: SurfaceCardStyle
+    var buttonHeight: CGFloat
+    /// Eckenradius der Vorschaubilder in der Fotoleiste (WW-2).
+    var thumbnailRadius: CGFloat
+
+    // Abstände
+    var spacing: SurfaceSpacing
+
+    // MARK: Fassungen
+
+    /// Stufe 1, nahe Fassung: helle, leicht violett getönte Fläche, weiße Karten, violetter Hauptknopf.
+    static let stage1 = SurfaceStyle(
+        background: SurfaceColor(light: 0xF5F4F8, dark: 0x000000),
+        card: SurfaceColor(light: 0xFFFFFF, dark: 0x1C1C1E),
+        cardBorder: SurfaceColor(light: 0xECEAF2, dark: 0x38383A),
+        accentTint: SurfaceColor(light: 0xEEEAFE, dark: 0x2A2342),
+        accent: SurfaceColor(light: 0x5B3DF5, dark: 0xA898FF),
+        accentText: SurfaceColor(light: 0x5B3DF5, dark: 0xA898FF),
+        accentTextOnTint: SurfaceColor(light: 0x4A2FD9, dark: 0xB9ADFF),
+        primaryButtonFill: SurfaceColor(light: 0x5B3DF5, dark: 0xA898FF),
+        primaryButtonText: SurfaceColor(light: 0xFFFFFF, dark: 0x14112B),
+        secondaryButtonFill: SurfaceColor(light: 0xFFFFFF, dark: 0x2C2C2E),
+        secondaryButtonText: SurfaceColor(light: 0x5B3DF5, dark: 0xA898FF),
+        primaryText: SurfaceColor(light: 0x15131C, dark: 0xFFFFFF),
+        secondaryText: SurfaceColor(light: 0x6B6B70, dark: 0xA1A1A6),
+        secondaryTextOnTint: SurfaceColor(light: 0x5C5C61, dark: 0xB0B0B5),
+        cardRadius: 16,
+        buttonRadius: 14,
+        buttonShape: .rounded,
+        cardStyle: SurfaceCardStyle(shadow: true, border: false),
+        buttonHeight: 52,
+        thumbnailRadius: 10,
+        spacing: SurfaceSpacing(xs: 4, s: 8, m: 16, l: 24, xl: 32)
+    )
+
+    /// Stufe 2: vorerst gleich Stufe 1; wird erst nach Niels' Ja umgestellt (eigene Gestaltung).
+    static let stage2 = stage1
+
+    /// Aktive Fassung. Vorerst immer Stufe 1.
+    static var current: SurfaceStyle { stage1 }
+
+    /// Alle Paare (Schrift, Fläche), die mindestens 4,5:1 erreichen müssen (Test `SurfaceContrastTests`).
+    var textPairs: [(name: String, text: SurfaceColor, on: SurfaceColor)] {
+        [
+            ("primaryText/card", primaryText, card),
+            ("primaryText/background", primaryText, background),
+            ("primaryText/cardBorder", primaryText, cardBorder),
+            ("secondaryText/card", secondaryText, card),
+            ("secondaryText/background", secondaryText, background),
+            ("secondaryTextOnTint/cardBorder", secondaryTextOnTint, cardBorder),
+            ("secondaryTextOnTint/card", secondaryTextOnTint, card),
+            ("accentText/card", accentText, card),
+            ("accentText/background", accentText, background),
+            ("accentText/cardBorder", accentText, cardBorder),
+            ("accentTextOnTint/accentTint", accentTextOnTint, accentTint),
+            ("primaryButtonText/primaryButtonFill", primaryButtonText, primaryButtonFill),
+            ("secondaryButtonText/secondaryButtonFill", secondaryButtonText, secondaryButtonFill),
+        ]
+    }
+}
+
+// MARK: - Bausteine (lesen nur aus den Werten; noch in keiner Ansicht verwendet)
+
+extension SurfaceStyle {
+    /// Knopfform für Hintergrund und Rand.
+    fileprivate var buttonClipShape: AnyShape {
+        switch buttonShape {
+        case .capsule: return AnyShape(Capsule())
+        case .rounded: return AnyShape(RoundedRectangle(cornerRadius: buttonRadius, style: .continuous))
+        case .square: return AnyShape(Rectangle())
+        }
+    }
+}
+
+private struct SurfaceCardModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        let style = SurfaceStyle.current
+        let shape = RoundedRectangle(cornerRadius: style.cardRadius, style: .continuous)
+        content
+            .padding(style.spacing.m)
+            .background(style.card.color, in: shape)
+            .overlay(
+                shape.strokeBorder(style.cardBorder.color, lineWidth: style.cardStyle.border ? 1 : 0)
+            )
+            .shadow(color: Color.black.opacity(style.cardStyle.shadow ? 0.06 : 0), radius: 8, x: 0, y: 2)
+    }
+}
+
+extension View {
+    /// Karte im Stil der nahen Fassung.
+    func surfaceCard() -> some View { modifier(SurfaceCardModifier()) }
+}
+
+/// Hauptknopf der nahen Fassung: breit, violett gefüllt.
+struct SurfacePrimaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        let style = SurfaceStyle.current
+        configuration.label
+            .font(.headline)
+            .foregroundColor(style.primaryButtonText.color)
+            .frame(maxWidth: .infinity, minHeight: style.buttonHeight)
+            .background(style.primaryButtonFill.color, in: style.buttonClipShape)
+            .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}
+
+/// Nebenknopf der nahen Fassung: helle Fläche, violette Schrift, gleiche Form.
+struct SurfaceSecondaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        let style = SurfaceStyle.current
+        configuration.label
+            .font(.headline)
+            .foregroundColor(style.secondaryButtonText.color)
+            .frame(maxWidth: .infinity, minHeight: style.buttonHeight)
+            .background(style.secondaryButtonFill.color, in: style.buttonClipShape)
+            .overlay(style.buttonClipShape.stroke(style.cardBorder.color, lineWidth: 1))
+            .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}

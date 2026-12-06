@@ -523,8 +523,7 @@ struct RecipeImportView: View {
 
     private func save(_ current: RecipeDraft) {
         guard RecipeImport.canSave(current) else { return }
-        context.insert(RecipeImport.dish(from: current))
-        try? context.save()
+        EntryService(context: context).addAndSave(RecipeImport.dish(from: current))
         Haptics.success()
         dismiss()
     }

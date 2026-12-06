@@ -5,6 +5,10 @@ import PhotoCore
 /// Kurzer Stand von Phase und Sperre für Zeilen („Halten · gesperrt“).
 enum GoalModeText {
     static func short(_ plan: GainPlan?) -> String? {
+        // Körperumbau rechnet wie Halten (gleicher Stand), heißt aber so, wie es gewählt wurde.
+        if RecompGoal.isActive(plan) {
+            return plan?.isGoalLocked == true ? T("recomp.status.locked") : T("recomp.status")
+        }
         switch GoalModes.status(plan) {
         case .none: return nil
         case .locked: return T("g29.status.locked")
@@ -15,6 +19,16 @@ enum GoalModeText {
         case .losing: return T("all1.status.lose")
         case .losingLocked: return T("all1.status.loseLocked")
         }
+    }
+}
+
+extension GoalModeText {
+    /// Ruhiger Hinweis zum Halten bei Untergewicht (BMI unter `LoseRules.minBMI`): ärztlichen Rat suchen, ohne Zahlen.
+    /// `nil`, wenn das Gewicht nicht im Bereich Untergewicht liegt oder Halten nicht zur Wahl steht.
+    static func maintainUnderweightHint(plan: GainPlan, currentKg: Double) -> String? {
+        guard plan.currentPhase == .gain || plan.isMaintaining else { return nil }
+        let bmi: Double = GainPlan.bmi(weight: currentKg, heightCm: plan.heightCm)
+        return bmi > 0 && bmi < LoseRules.minBMI ? T("g29.phase.maintain.underweight") : nil
     }
 }
 
@@ -35,6 +49,7 @@ struct GoalModeBadge: View {
     }
 
     private func badgeText(_ status: GoalModes.Status) -> String {
+        if status == .maintaining && RecompGoal.isActive(plan) { return T("recomp.badge") }
         switch status {
         case .maintaining: return T("g29.badge.maintain")
         case .locked: return T("g29.badge.locked")
@@ -91,8 +106,13 @@ struct GoalModeView: View {
                     PurposeHeader(text: T(LoseRules.offered || plan.isLosing ? "all1.g29.purpose" : "g29.purpose"))
                     if Protection.showsSafetyNote(plan: plan) { GoalSafetyCard(plan: plan) }
                     phaseCard(plan)
+                    // Körperumbau (4.12.2026): wo Halten angeboten wird, unabhängig von der Abnehm-Freigabe.
+                    if RecompGoal.offered(plan: plan) { recompCard(plan) }
                     // Definieren (Punkt 9): im Schutzfall weder sichtbar noch auslösbar (V3).
-                    if plan.currentPhase == .gain && ProtectionGate.shows(.defineMode, gate) {
+                    // Prüfer 4.12.2026: unter BMI 18,5 kein Defizit, also auch keine Karte. Dazu derselbe Schalter wie
+                    // Abnehmen (`LoseRules.offered`, in `allowsDefinePhase`): ist er aus, keine Karte.
+                    if plan.currentPhase == .gain && ProtectionGate.shows(.defineMode, gate)
+                        && Protection.allowsDefinePhase(plan: plan, currentKg: currentKg(plan)) {
                         defineCard(plan)
                     }
                     // Abnehmen (3.12.2026): gleiche Sperre wie Definieren, dazu Ziel nie unter BMI 18,5.
@@ -159,6 +179,11 @@ struct GoalModeView: View {
                     Text(T("g29.phase.protected")).font(.footnote).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if plan.isMaintaining {
+                    if let hint = GoalModeText.maintainUnderweightHint(plan: plan, currentKg: currentKg(plan)) {
+                        Label(hint, systemImage: "stethoscope")
+                            .font(.footnote).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     Text(T("g29.phase.resume.d")).font(.footnote).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Button(T("g29.phase.resume")) {
@@ -168,6 +193,11 @@ struct GoalModeView: View {
                     .buttonStyle(.bordered)
                     .tint(Color.primary)
                 } else {
+                    if let hint = GoalModeText.maintainUnderweightHint(plan: plan, currentKg: currentKg(plan)) {
+                        Label(hint, systemImage: "stethoscope")
+                            .font(.footnote).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if GoalModes.adjustsKcal(plan) && !calm {
                         LabeledContent(T("g29.phase.preview"),
                                        value: T("gx.goal.kcal.value", plan.kcalTarget.whole, maintenance.whole))
@@ -190,11 +220,72 @@ struct GoalModeView: View {
     private func phaseNowText(_ plan: GainPlan) -> String {
         switch plan.currentPhase {
         case .gain: return T("g29.phase.now.gain")
-        case .maintain: return T("g29.phase.now.maintain")
+        case .maintain: return RecompGoal.isActive(plan) ? T("recomp.now") : T("g29.phase.now.maintain")
         case .define:
             let days: Int = DefineRules.daysLeft(plan)
             return days > 0 ? T("dec5.define.now", days) : T("dec5.define.nowLast")
         case .lose: return T("all1.phase.now.lose")
+        }
+    }
+
+    /// Körperumbau als viertes Ziel: rechnet wie Halten, Eiweiß auf der höheren Stufe, sachlich ohne Versprechen.
+    private func recompCard(_ plan: GainPlan) -> some View {
+        let maintenance: Double = GoalModes.maintenanceKcal(plan: plan, currentKg: currentKg(plan),
+                                                            expenditureMid: expenditureMid(plan))
+        let active: Bool = plan.isRecomp
+        return Card(padding: GPSpace.outer) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("recomp.card.title")).font(theme.font(.headline, weight: .semibold))
+                Text(T("recomp.line")).font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("recomp.fact")).font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if active {
+                    Text(T("recomp.end.d")).font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(T("recomp.end")) {
+                        guard let current = planStore.plan else { return }
+                        planStore.plan = RecompGoal.end(current)
+                        Haptics.success()
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(Color.primary)
+                } else {
+                    Text(T("recomp.card.d")).font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    // Gesundheitsfrage vor dem Start (gleiche Antwort wie beim Abnehmen, `LoseHealthCheck`). Nur im
+                    // geführten Programm, denn nur dort ändert Körperumbau das Eiweiß.
+                    let asks: Bool = plan.style == .guided
+                        && loseHealth != LoseHealthCheck.none && loseHealth != LoseHealthCheck.applies
+                    if asks {
+                        Text(T("all1.q.health.title")).font(.subheadline.weight(.semibold))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(T("all1.q.health.sub")).font(.footnote).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        HStack {
+                            Button(T("all1.q.health.none")) { loseHealth = LoseHealthCheck.none }
+                            Button(T("all1.q.health.applies")) { loseHealth = LoseHealthCheck.applies }
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(Color.primary)
+                    } else {
+                        if plan.style == .guided {
+                            let raises: Bool = RecompGoal.raisesProtein(plan: plan, healthAnswer: loseHealth)
+                            Text(T(raises ? "recomp.protein" : "recomp.protein.kept"))
+                                .font(.footnote).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Button(plan.isMaintaining ? T("recomp.switch") : T("recomp.start")) {
+                            guard let current = planStore.plan else { return }
+                            planStore.plan = RecompGoal.start(current, maintenanceKcal: maintenance,
+                                                              healthAnswer: loseHealth)
+                            Haptics.success()
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(Color.primary)
+                    }
+                }
+            }
         }
     }
 

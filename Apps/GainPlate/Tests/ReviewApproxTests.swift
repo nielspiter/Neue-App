@@ -228,4 +228,13 @@ final class ReviewApproxTests: XCTestCase {
         XCTAssertFalse(TaskLeftovers.keepsRestaurant(taskShot: "b-saved"))
         XCTAssertFalse(TaskLeftovers.keepsRestaurant(taskShot: nil))
     }
+
+    // MARK: Prüfer 5.12.2026: auch Bestandteile gerundet
+
+    func testItemKcalRoundedLikeMainNumber() {
+        XCTAssertEqual(ApproxDisplay.itemKcalText(690), "700 kcal")
+        XCTAssertEqual(ApproxDisplay.itemKcalText(60), "50 kcal")
+        XCTAssertEqual(ApproxDisplay.itemKcalText(312), "300 kcal")
+        XCTAssertFalse(ApproxDisplay.itemKcalText(690).contains("690"))
+    }
 }

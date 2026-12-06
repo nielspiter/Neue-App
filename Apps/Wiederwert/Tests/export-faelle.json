@@ -985,5 +985,146 @@
         ]
       }
     }
+  ],
+  "_format_preisart": [
+    "WW-0005 Preisart. Eigene Liste, damit die Fälle oben unverändert bleiben und der Vermittler-Nachbau (proxy/test/export_text.ts, liest nur faelle) nicht betroffen ist. Geprüft von Apps/Wiederwert/Tests/ExportCasesTests.swift (testPriceKindCasesMatchListing).",
+    "preisart_faelle[]: basis = Name eines Falls in faelle; von dort kommen analysis, confirmed und shipping. platform und price wie oben. price_type = fixed | negotiable | giveaway | null (keine Preisart, Text wie bisher).",
+    "expect wie oben: genauer Titel und Text von Selling.listing(..., priceKind: price_type). Die Preisart steht nur im Kleinanzeigen-Text (Festpreis, VB, Zu verschenken); bei Vinted und eBay bleibt der Text wie ohne Preisart."
+  ],
+  "preisart_faelle": [
+    {
+      "name": "Festpreis (Kleinanzeigen)",
+      "basis": "Pullover mit Knötchen, eigener Preis (Vinted)",
+      "platform": "kleinanzeigen",
+      "price": 28,
+      "price_type": "fixed",
+      "expect": {
+        "title": "Lindholm Strick Aran-Pullover Zopfmuster grün",
+        "text": "Klassischer Aran-Pullover von Lindholm Strick mit Zopfmuster in Grün. Gepflegt, keine Löcher oder Flecken, nur leichte Knötchen an den Ärmeln. Privatverkauf, daher keine Rücknahme.\n\n{{listing.f.kind|Strickpullover}}\n{{listing.f.brand|Lindholm Strick}}\n{{listing.f.condition|@condition.very_good}}\n{{listing.f.flaws|Leichte Knötchen an den Ärmeln}}\n{{listing.f.price.fixed|@price}}",
+        "text_de": "Klassischer Aran-Pullover von Lindholm Strick mit Zopfmuster in Grün. Gepflegt, keine Löcher oder Flecken, nur leichte Knötchen an den Ärmeln. Privatverkauf, daher keine Rücknahme.\n\nArt: Strickpullover\nMarke: Lindholm Strick\nZustand: Sehr gut\nMängel: Leichte Knötchen an den Ärmeln\nPreis: 28 € Festpreis",
+        "contains": [
+          "{{listing.f.price.fixed|@price}}"
+        ],
+        "not_contains": [
+          "{{listing.f.price.negotiable|@price}}",
+          "{{listing.f.giveaway}}",
+          "#"
+        ]
+      }
+    },
+    {
+      "name": "Verhandlungsbasis (Kleinanzeigen)",
+      "basis": "Pullover mit Knötchen, eigener Preis (Vinted)",
+      "platform": "kleinanzeigen",
+      "price": 28,
+      "price_type": "negotiable",
+      "expect": {
+        "title": "Lindholm Strick Aran-Pullover Zopfmuster grün",
+        "text": "Klassischer Aran-Pullover von Lindholm Strick mit Zopfmuster in Grün. Gepflegt, keine Löcher oder Flecken, nur leichte Knötchen an den Ärmeln. Privatverkauf, daher keine Rücknahme.\n\n{{listing.f.kind|Strickpullover}}\n{{listing.f.brand|Lindholm Strick}}\n{{listing.f.condition|@condition.very_good}}\n{{listing.f.flaws|Leichte Knötchen an den Ärmeln}}\n{{listing.f.price.negotiable|@price}}",
+        "text_de": "Klassischer Aran-Pullover von Lindholm Strick mit Zopfmuster in Grün. Gepflegt, keine Löcher oder Flecken, nur leichte Knötchen an den Ärmeln. Privatverkauf, daher keine Rücknahme.\n\nArt: Strickpullover\nMarke: Lindholm Strick\nZustand: Sehr gut\nMängel: Leichte Knötchen an den Ärmeln\nPreis: 28 € VB",
+        "contains": [
+          "{{listing.f.price.negotiable|@price}}"
+        ],
+        "not_contains": [
+          "{{listing.f.price.fixed|@price}}",
+          "{{listing.f.giveaway}}",
+          "#"
+        ]
+      }
+    },
+    {
+      "name": "Zu verschenken (Kleinanzeigen)",
+      "basis": "Pullover mit Knötchen, eigener Preis (Vinted)",
+      "platform": "kleinanzeigen",
+      "price": null,
+      "price_type": "giveaway",
+      "expect": {
+        "title": "Lindholm Strick Aran-Pullover Zopfmuster grün",
+        "text": "Klassischer Aran-Pullover von Lindholm Strick mit Zopfmuster in Grün. Gepflegt, keine Löcher oder Flecken, nur leichte Knötchen an den Ärmeln. Privatverkauf, daher keine Rücknahme.\n\n{{listing.f.kind|Strickpullover}}\n{{listing.f.brand|Lindholm Strick}}\n{{listing.f.condition|@condition.very_good}}\n{{listing.f.flaws|Leichte Knötchen an den Ärmeln}}\n{{listing.f.giveaway}}",
+        "text_de": "Klassischer Aran-Pullover von Lindholm Strick mit Zopfmuster in Grün. Gepflegt, keine Löcher oder Flecken, nur leichte Knötchen an den Ärmeln. Privatverkauf, daher keine Rücknahme.\n\nArt: Strickpullover\nMarke: Lindholm Strick\nZustand: Sehr gut\nMängel: Leichte Knötchen an den Ärmeln\nZu verschenken",
+        "contains": [
+          "{{listing.f.giveaway}}"
+        ],
+        "not_contains": [
+          "{{listing.f.price|}}",
+          "€",
+          "#"
+        ]
+      }
+    },
+    {
+      "name": "Ohne Preisart wie bisher (Kleinanzeigen)",
+      "basis": "Pullover mit Knötchen, eigener Preis (Vinted)",
+      "platform": "kleinanzeigen",
+      "price": 28,
+      "price_type": null,
+      "expect": {
+        "title": "Lindholm Strick Aran-Pullover Zopfmuster grün",
+        "text": "Klassischer Aran-Pullover von Lindholm Strick mit Zopfmuster in Grün. Gepflegt, keine Löcher oder Flecken, nur leichte Knötchen an den Ärmeln. Privatverkauf, daher keine Rücknahme.\n\n{{listing.f.kind|Strickpullover}}\n{{listing.f.brand|Lindholm Strick}}\n{{listing.f.condition|@condition.very_good}}\n{{listing.f.flaws|Leichte Knötchen an den Ärmeln}}\n{{listing.f.price|@price}}",
+        "text_de": "Klassischer Aran-Pullover von Lindholm Strick mit Zopfmuster in Grün. Gepflegt, keine Löcher oder Flecken, nur leichte Knötchen an den Ärmeln. Privatverkauf, daher keine Rücknahme.\n\nArt: Strickpullover\nMarke: Lindholm Strick\nZustand: Sehr gut\nMängel: Leichte Knötchen an den Ärmeln\nPreis: 28 €",
+        "contains": [
+          "{{listing.f.price|@price}}"
+        ],
+        "not_contains": [
+          "{{listing.f.price.fixed|@price}}",
+          "{{listing.f.price.negotiable|@price}}",
+          "{{listing.f.giveaway}}"
+        ]
+      }
+    },
+    {
+      "name": "VB gewählt, Vinted-Text wie bisher",
+      "basis": "Pullover mit Knötchen, eigener Preis (Vinted)",
+      "platform": "vinted",
+      "price": 28,
+      "price_type": "negotiable",
+      "expect": {
+        "title": "Lindholm Strick Aran-Pullover Zopfmuster grün",
+        "text": "Klassischer Aran-Pullover von Lindholm Strick mit Zopfmuster in Grün. Gepflegt, keine Löcher oder Flecken, nur leichte Knötchen an den Ärmeln. Privatverkauf, daher keine Rücknahme.\n\n{{listing.f.kind|Strickpullover}}\n{{listing.f.brand|Lindholm Strick}}\n{{listing.f.condition|@condition.very_good}}\n{{listing.f.flaws|Leichte Knötchen an den Ärmeln}}\n{{listing.f.price|@price}}\n\n#aran #strickpullover #zopfmuster #winter",
+        "text_de": "Klassischer Aran-Pullover von Lindholm Strick mit Zopfmuster in Grün. Gepflegt, keine Löcher oder Flecken, nur leichte Knötchen an den Ärmeln. Privatverkauf, daher keine Rücknahme.\n\nArt: Strickpullover\nMarke: Lindholm Strick\nZustand: Sehr gut\nMängel: Leichte Knötchen an den Ärmeln\nPreis: 28 €\n\n#aran #strickpullover #zopfmuster #winter",
+        "contains": [
+          "{{listing.f.price|@price}}"
+        ],
+        "not_contains": [
+          "{{listing.f.price.negotiable|@price}}"
+        ]
+      }
+    },
+    {
+      "name": "Festpreis gewählt, eBay-Text wie bisher",
+      "basis": "Pullover mit Knötchen, eigener Preis (Vinted)",
+      "platform": "ebay",
+      "price": 28,
+      "price_type": "fixed",
+      "expect": {
+        "title": "Lindholm Strick Aran-Pullover Zopfmuster grün",
+        "text": "Klassischer Aran-Pullover von Lindholm Strick mit Zopfmuster in Grün. Gepflegt, keine Löcher oder Flecken, nur leichte Knötchen an den Ärmeln. Privatverkauf, daher keine Rücknahme.\n\n{{listing.f.kind|Strickpullover}}\n{{listing.f.brand|Lindholm Strick}}\n{{listing.f.condition|@condition.very_good}}\n{{listing.f.flaws|Leichte Knötchen an den Ärmeln}}\n{{listing.f.price|@price}}",
+        "text_de": "Klassischer Aran-Pullover von Lindholm Strick mit Zopfmuster in Grün. Gepflegt, keine Löcher oder Flecken, nur leichte Knötchen an den Ärmeln. Privatverkauf, daher keine Rücknahme.\n\nArt: Strickpullover\nMarke: Lindholm Strick\nZustand: Sehr gut\nMängel: Leichte Knötchen an den Ärmeln\nPreis: 28 €",
+        "contains": [
+          "{{listing.f.price|@price}}"
+        ],
+        "not_contains": [
+          "{{listing.f.price.fixed|@price}}",
+          "#"
+        ]
+      }
+    },
+    {
+      "name": "Zu verschenken gewählt, Vinted ohne Preis und ohne Verschenken-Zeile",
+      "basis": "Pullover mit Knötchen, eigener Preis (Vinted)",
+      "platform": "vinted",
+      "price": null,
+      "price_type": "giveaway",
+      "expect": {
+        "title": "Lindholm Strick Aran-Pullover Zopfmuster grün",
+        "text": "Klassischer Aran-Pullover von Lindholm Strick mit Zopfmuster in Grün. Gepflegt, keine Löcher oder Flecken, nur leichte Knötchen an den Ärmeln. Privatverkauf, daher keine Rücknahme.\n\n{{listing.f.kind|Strickpullover}}\n{{listing.f.brand|Lindholm Strick}}\n{{listing.f.condition|@condition.very_good}}\n{{listing.f.flaws|Leichte Knötchen an den Ärmeln}}\n\n#aran #strickpullover #zopfmuster #winter",
+        "text_de": "Klassischer Aran-Pullover von Lindholm Strick mit Zopfmuster in Grün. Gepflegt, keine Löcher oder Flecken, nur leichte Knötchen an den Ärmeln. Privatverkauf, daher keine Rücknahme.\n\nArt: Strickpullover\nMarke: Lindholm Strick\nZustand: Sehr gut\nMängel: Leichte Knötchen an den Ärmeln\n\n#aran #strickpullover #zopfmuster #winter",
+        "contains": [],
+        "not_contains": [
+          "{{listing.f.giveaway}}",
+          "€"
+        ]
+      }
+    }
   ]
 }

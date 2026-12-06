@@ -12,7 +12,7 @@ Merkmale man prüfen sollte und was es grob wert ist.
 |---|---|
 | Bundle-ID | `com.nielspiter.fundwert` |
 | Proxy-ID | `antique` (`proxy/src/recipes/antique.ts`) |
-| Abos | `fundwert.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `fundwert.premium.monthly` (7,99 €). Bewusst **kein Wochenabo**: in dieser Nische der häufigste Grund für Ärger (`docs/branche/05-besitz-zuhause.md`) |
+| Abos | `fundwert.premium.yearly` (34,99 €, 7 Tage gratis), `fundwert.premium.monthly` (7,99 €), entschieden am 4.12.2026 (umkehrbar, Einspruch im Durchlauf). Bewusst **kein Wochenabo**: in dieser Nische der häufigste Grund für Ärger (`docs/branche/05-besitz-zuhause.md`). Faire Grenze mit Abo: 10 Auswertungen am Tag, 100 im Monat, nur auf dem iPhone gezählt (`Sources/FairUse.swift`, entschieden am 4.12.2026, umkehrbar) |
 | Gratis | 3 Einschätzungen (unbrauchbare Fotos zählen nicht) |
 | Aufbau (Zeile „Welle 2“ in `docs/VARIANTEN.md`) | Menü klassisch, Fragebogen mit Balken und Kacheln, linksbündig, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse mit Scan-Strahl, Ecken-Rahmen, Fahrplan als Stufen, gefüllte Karten, abgerundete einfarbige Knöpfe, getönter Hintergrund, Serifenschrift sehr fett |
 | Farben | Ochsenblut `#7A2836`, Messing `#B8862E` |
@@ -109,7 +109,9 @@ den KI-Dienst (derzeit OpenAI). Der Vermittler speichert nichts.
 
 Nie gesendet: selbst nachgesehener Wert, Maße, Kaufpreis der Möbel, Notizen, gespeicherte Fragen und Antworten, Kaufpreis, Gutachten-Werte, Entscheidung, Sammlung, Belegfotos außer bei „Neu einschätzen“.
 „Verkaufte Stücke ansehen“ öffnet eBay in der App (Safari-Ansicht) mit dem Suchbegriff der Einschätzung; eBay sieht
-dabei nur diesen Suchbegriff wie bei jeder Suche im Browser, Fundwert schickt eBay nichts weiter.
+dabei nur diesen Suchbegriff wie bei jeder Suche im Browser, Fundwert schickt eBay nichts weiter. „Ähnliche Bilder suchen“
+öffnet ebenso die Google-Bildersuche mit demselben Suchbegriff als Text; das Foto wird dabei nicht gesendet.
+Bericht (PDF), Tabelle (CSV), Regale und Suche entstehen nur auf dem iPhone; weitergegeben wird nur, was der Besitzer selbst teilt.
 Offen (Kern/Test-Strang): Prüfung am gebauten Stand, dass vor der Zustimmung und nach Ablehnung kein Aufruf erfolgt.
 
 ## Bedarfsblatt (Messlatte 3.0)

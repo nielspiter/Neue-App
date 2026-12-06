@@ -23,6 +23,8 @@ enum Backup {
         var questionsData: Data?
         /// Ab Fassung 2: selbst nachgesehener Wert (fehlt in älteren Dateien).
         var checkedValue: Double?
+        /// Ab 4.12.: eigenes Regal (fehlt in älteren Dateien).
+        var shelf: String?
     }
 
     /// Möbelstück aus dem Bereich Möbel (alle eigenen Angaben, Foto, Einschätzung).
@@ -79,7 +81,7 @@ enum Backup {
               photo: find.photo, evidenceData: find.evidenceData, checkedRaw: find.checkedRaw, stageRaw: find.stageRaw,
               decisionRaw: find.decisionRaw, inCollection: find.inCollection, askingPrice: find.askingPrice,
               paidPrice: find.paidPrice, appraisedValue: find.appraisedValue, notes: find.notes, ownerFacts: find.ownerFacts,
-              questionsData: find.questionsData, checkedValue: find.checkedValue)
+              questionsData: find.questionsData, checkedValue: find.checkedValue, shelf: find.shelf)
     }
 
     static func encode(_ finds: [Find], pieces: [Piece] = [], now: Date = .now) throws -> Data {
@@ -141,6 +143,7 @@ enum Backup {
             find.ownerFacts = entry.ownerFacts
             find.questionsData = entry.questionsData
             find.checkedValue = entry.checkedValue ?? 0
+            find.shelf = entry.shelf ?? ""
             context.insert(find)
             added += 1
         }

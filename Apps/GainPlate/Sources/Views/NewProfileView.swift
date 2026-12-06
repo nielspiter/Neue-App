@@ -1,0 +1,314 @@
+import SwiftUI
+import SwiftData
+import StoreKit
+import PhotoCore
+
+/// Neue Oberfläche, Paket P13: das schlanke Profil. Eine kurze Liste in Karten; jede Zeile öffnet eine vorhandene Seite
+/// (keine neue Einstellungslogik). Trainingstage, Phase und Sperre, Feineinstellungen, Wochenplan und Rezepte stehen hier
+/// nicht (abgeschaltet, nicht gelöscht: sie bleiben im alten `PlanScreen`). Aussehen nur über `SurfaceStyle.current`.
+
+// MARK: - Zeilen (ohne Oberfläche, testbar)
+
+enum NewProfileRows {
+    /// Wohin eine Zeile führt.
+    enum Destination: Equatable {
+        /// Eine vorhandene Seite aus `SettingsPage` (`SettingsDestination`).
+        case page(SettingsPage)
+        /// Eine kurze Unterliste vorhandener Seiten.
+        case pages([SettingsPage])
+        case subscription
+        case legal
+        /// Eigene Angaben-Seite (`NewPersonalDataView`); der Profilname ist von dort erreichbar.
+        case personalData
+        /// Kein Ziel, sondern der vorhandene Löschweg mit Rückfrage.
+        case deleteAll
+
+        var id: String {
+            switch self {
+            case .page(let page): return "page:" + page.rawValue
+            case .pages(let pages): return "pages:" + pages.map { $0.rawValue }.joined(separator: "+")
+            case .subscription: return "subscription"
+            case .legal: return "legal"
+            case .personalData: return "personalData"
+            case .deleteAll: return "deleteAll"
+            }
+        }
+
+        /// Alle `SettingsPage`, die dahinter liegen.
+        var settingsPages: [SettingsPage] {
+            switch self {
+            case .page(let page): return [page]
+            case .pages(let pages): return pages
+            case .legal: return [.sources]
+            case .personalData: return [.profileName]
+            case .subscription, .deleteAll: return []
+            }
+        }
+    }
+
+    enum Row: String, CaseIterable, Identifiable {
+        case angaben, goals, reminders, health, subscription, data, help, legal, deleteAll
+
+        var id: String { rawValue }
+        var titleKey: String { "np13.row." + rawValue }
+        var purposeKey: String { "np13.row." + rawValue + ".d" }
+
+        var destination: Destination {
+            switch self {
+            case .angaben: return .personalData
+            case .goals: return .pages([.goalEditor, .dailyTargets])
+            case .reminders: return .page(.reminders)
+            case .health: return .page(.health)
+            case .subscription: return .subscription
+            case .data: return .pages([.export, .backup])
+            case .help: return .page(.helpCenter)
+            case .legal: return .legal
+            case .deleteAll: return .deleteAll
+            }
+        }
+
+        var destinationID: String { destination.id }
+
+        var symbol: String {
+            switch self {
+            case .angaben: return "person.crop.circle"
+            case .goals: return "scope"
+            case .reminders: return "bell"
+            case .health: return "heart"
+            case .subscription: return "sparkles"
+            case .data: return "tray.and.arrow.up"
+            case .help: return "questionmark.circle"
+            case .legal: return "doc.text"
+            case .deleteAll: return "trash"
+            }
+        }
+
+        /// Sichtbar nach der Schutzprüfung: dieselbe Regel wie die Zeilen von „App und Daten“ und „Mein Ziel“
+        /// (`FunctionRoute.isShown`). Eine Zeile ist sichtbar, wenn mindestens eine ihrer Seiten sichtbar ist.
+        func visibility(gate: GateState) -> Bool {
+            let pages: [SettingsPage] = destination.settingsPages
+            if pages.isEmpty || self == .legal { return true }
+            let audience = SettingsAudience(gate: gate)
+            return pages.contains { NewProfileRows.pageShown($0, for: audience) }
+        }
+    }
+
+    /// Feste Reihenfolge.
+    static let order: [Row] = [.angaben, .goals, .reminders, .health, .subscription, .data, .help, .legal, .deleteAll]
+
+    /// Seiten des alten Plan-Reiters, die auf der neuen Oberfläche nicht als Zeile stehen.
+    static let hiddenOldPages: [SettingsPage] = [
+        .training, .goalMode, .goalHistory, .goalFine, .program, .weekPlan, .recipes, .shopping, .fixedMeals,
+        .myFoods, .exclusions, .foodFine
+    ]
+
+    /// Zeilen für diesen Zustand. Im Schutzfall steht die Hilfe zuerst (wie die Hilfekarte oben im alten Plan).
+    static func rows(gate: GateState) -> [Row] {
+        var out: [Row] = order.filter { $0.visibility(gate: gate) }
+        if gate.protection, let index = out.firstIndex(of: .help), index > 0 {
+            out.remove(at: index)
+            out.insert(.help, at: 0)
+        }
+        return out
+    }
+
+    /// Eine Seite ist sichtbar, wenn eine ihrer Funktionen für die Zielgruppe sichtbar ist; ohne Funktion immer.
+    static func pageShown(_ page: SettingsPage, for audience: SettingsAudience) -> Bool {
+        let routes: [FunctionRoute] = FunctionRoute.all.filter { $0.editor == page }
+        if routes.isEmpty { return true }
+        return routes.contains { $0.isShown(for: audience) }
+    }
+}
+
+// MARK: - Seite
+
+struct NewProfileView: View {
+    @Environment(\.modelContext) private var context
+    @Environment(CoreServices.self) private var core
+    @Environment(PlanStore.self) private var planStore
+    @Environment(BadgeStore.self) private var badges
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    @State private var opened: NewProfileRows.Row?
+    /// Direktlink auf eine Einstellungsseite (wie im alten Plan).
+    @State private var settingsTarget: SettingsRoute?
+    @State private var confirmDelete = false
+
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    private var gate: GateState {
+        GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers,
+                  planLocked: planStore.plan?.isGoalLocked ?? false)
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: style.spacing.s) {
+                    ForEach(NewProfileRows.rows(gate: gate)) { row in
+                        rowCard(row)
+                    }
+                    // Nur Test-Fassung: zurück zu Fassung 1 (`TestSurfaceSwitch`).
+                    if DepthTestLog.isAvailable && !NewSurface.released {
+                        TestSurfaceSwitch().surfaceCard()
+                    }
+                }
+                .padding(.horizontal, style.spacing.m)
+                .padding(.vertical, style.spacing.m)
+            }
+            .background(style.background.color.ignoresSafeArea())
+            .navigationTitle(T("np13.title"))
+            .navigationBarTitleDisplayMode(.large)
+            .navigationDestination(item: $opened) { row in
+                destinationView(row)
+            }
+            .navigationDestination(item: $settingsTarget) { route in
+                SettingsDestination(page: route.page, anchor: route.anchor)
+            }
+            // Bilder: dieselben Startargumente wie im alten Plan (`-showTargets YES` öffnet die Tagesziele).
+            .onAppear {
+                if settingsTarget == nil, let route = ScreenshotSupport.planRoute { settingsTarget = route }
+            }
+            .confirmationDialog(T("np13.delete.confirmTitle"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button(T("np13.delete.confirm"), role: .destructive) { deleteEverything() }
+                Button(T("np13.delete.cancel"), role: .cancel) {}
+            } message: {
+                Text(T("np13.delete.message"))
+            }
+            .onChange(of: TabRouter.shared.requestedSettings, initial: true) { _, route in
+                guard let route else { return }
+                TabRouter.shared.requestedSettings = nil
+                settingsTarget = route
+            }
+        }
+    }
+
+    private func rowCard(_ row: NewProfileRows.Row) -> some View {
+        let destructive: Bool = row == .deleteAll
+        return Button {
+            if row == .deleteAll { confirmDelete = true } else { opened = row }
+        } label: {
+            HStack(spacing: style.spacing.m) {
+                Image(systemName: row.symbol)
+                    .font(.body)
+                    .foregroundStyle(destructive ? Color.red : style.secondaryText.color)
+                    .frame(width: 28)
+                VStack(alignment: .leading, spacing: style.spacing.xs) {
+                    Text(T(row.titleKey))
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(destructive ? Color.red : style.primaryText.color)
+                    Text(T(row.purposeKey))
+                        .font(.footnote)
+                        .foregroundStyle(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: style.spacing.s)
+                if !destructive {
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(style.secondaryText.color)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .surfaceCard()
+        .accessibilityLabel(T(row.titleKey))
+        .accessibilityHint(T(row.purposeKey))
+    }
+
+    @ViewBuilder
+    private func destinationView(_ row: NewProfileRows.Row) -> some View {
+        switch row.destination {
+        case .page(let page):
+            SettingsDestination(page: page, anchor: nil)
+        case .pages(let pages):
+            NewProfileSubpage(title: T(row.titleKey), pages: pages)
+        case .subscription:
+            NewProfileSubscriptionPage()
+        case .legal:
+            NewProfileLegalPage()
+        case .personalData:
+            NewPersonalDataView()
+        case .deleteAll:
+            EmptyView()
+        }
+    }
+
+    /// Derselbe Löschweg wie in „App und Daten“, danach beginnt der Fragebogen neu (wie `CoreSettingsView`).
+    private func deleteEverything() {
+        AppDataScreen.deleteAllData(context: context, planStore: planStore, badges: badges)
+        core.resetOnboarding()
+    }
+}
+
+// MARK: - Unterseiten (nur Listen vorhandener Seiten)
+
+/// Kurze Liste vorhandener Seiten, z. B. „Ziel und Tempo“ und „Tagesziele“.
+private struct NewProfileSubpage: View {
+    let title: String
+    let pages: [SettingsPage]
+
+    var body: some View {
+        List {
+            ForEach(pages) { page in
+                NavigationLink {
+                    SettingsDestination(page: page, anchor: nil)
+                } label: {
+                    PurposeRow(title: page.title, purpose: page.purpose, systemImage: page.symbol)
+                }
+            }
+        }
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Abo: Übersicht und Gutschein aus `PremiumSubscriptionSection`, dazu Kaufen, Wiederherstellen und Verwalten.
+private struct NewProfileSubscriptionPage: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(PlanStore.self) private var planStore
+    @State private var showManage = false
+
+    var body: some View {
+        let access: Bool = PremiumGate.hasAccess(core)
+        let hints: Bool = PremiumGate.showsPurchaseHints(GateState.current(plan: planStore.plan))
+        List {
+            PremiumSubscriptionSection()
+            Section {
+                if !access && hints {
+                    Button(T("np13.sub.get")) { core.isPaywallPresented = true }
+                }
+                Button(T("np13.sub.restore")) { Task { _ = await core.purchases.restore() } }
+                Button(T("np13.sub.manage")) { showManage = true }
+            } footer: {
+                Text(T("np13.sub.footer"))
+            }
+        }
+        .manageSubscriptionsSheet(isPresented: $showManage)
+        .navigationTitle(T("np13.row.subscription"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Rechtliches: Datenschutz, Nutzungsbedingungen und die Quellenliste (mit den Quellen der Zahlen).
+private struct NewProfileLegalPage: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        List {
+            Section {
+                Button(T("np13.legal.privacy")) { openURL(core.config.legal.privacy) }
+                Button(T("np13.legal.terms")) { openURL(core.config.legal.terms) }
+                NavigationLink {
+                    SettingsDestination(page: .sources, anchor: nil)
+                } label: {
+                    Text(T("np13.legal.sources"))
+                }
+            }
+        }
+        .navigationTitle(T("np13.row.legal"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

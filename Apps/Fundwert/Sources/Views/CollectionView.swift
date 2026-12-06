@@ -18,9 +18,15 @@ struct CollectionView: View {
     @State private var showImporter = false
     @State private var backupMessage: String?
     @State private var shotFind: Find?
+    @State private var searchText = ""
+    @AppStorage("fundwert.shelf") private var shelf = ""
+    @State private var exportItem: BackupItem?
 
     private var sortOrder: Valuation.SortOrder { Valuation.SortOrder(rawValue: sortRaw) ?? .newest }
     private var sortedFinds: [Find] { Valuation.sorted(finds, by: sortOrder) }
+    /// Was Zeitstrahl und Arten zeigen: nach Regal und Suche gefiltert.
+    private var visibleFinds: [Find] { Valuation.filtered(sortedFinds, shelf: shelf, search: searchText) }
+    private var shelves: [String] { Valuation.shelves(of: finds) }
     let onScan: () -> Void
     var onFurniture: () -> Void = {}
 
@@ -43,6 +49,11 @@ struct CollectionView: View {
                                 Text(T("collection.furniture")).tag("furniture")
                             }
                             .pickerStyle(.segmented)
+                            if mode != "furniture" { shelfBar }
+                            if mode != "furniture" && visibleFinds.isEmpty && !finds.isEmpty {
+                                Text(searchText.isEmpty ? T("search.none", shelf) : T("search.none", searchText))
+                                    .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                            }
                             switch mode {
                             case "category": categories
                             case "furniture": furniture
@@ -59,6 +70,8 @@ struct CollectionView: View {
             .screenBackground()
             .navigationTitle(T("tab.collection"))
             .solidHeader()
+            .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .automatic), prompt: T("search.prompt"))
+            .sheet(item: $exportItem) { item in ShareSheet(items: [item.url]) }
             .toolbar {
                 if mode != "furniture" && !(finds.isEmpty && pieces.isEmpty) {
                     // Aufnahme oben in der Leiste statt schwebend über der Liste (Möbel haben einen eigenen Knopf).
@@ -76,6 +89,8 @@ struct CollectionView: View {
                             ShareLink(item: Valuation.inventory(of: sortedFinds), subject: Text(T("inventory.subject"))) {
                                 Label(T("inventory.share"), systemImage: "list.bullet.rectangle.portrait")
                             }
+                            Button { exportPDF() } label: { Label(T("export.pdf.collection"), systemImage: "doc.richtext") }
+                            Button { exportCSV() } label: { Label(T("export.csv"), systemImage: "tablecells") }
                             Button { makeBackup() } label: { Label(T("backup.make"), systemImage: "externaldrive.badge.plus") }
                         }
                         Button { showImporter = true } label: { Label(T("backup.restore"), systemImage: "externaldrive.badge.checkmark") }
@@ -142,6 +157,45 @@ struct CollectionView: View {
         }
     }
 
+    /// Regale als ruhige Auswahl über der Liste (nur wenn es Regale gibt).
+    @ViewBuilder
+    private var shelfBar: some View {
+        if !shelves.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach([""] + shelves, id: \.self) { name in
+                        let selected = shelf == name
+                        Button { shelf = name } label: {
+                            Text(name.isEmpty ? T("shelf.all") : name)
+                                .font(theme.font(.subheadline, weight: selected ? .semibold : .regular))
+                                .padding(.horizontal, 14).padding(.vertical, 8)
+                                .frame(minHeight: 44)
+                                .foregroundStyle(selected ? theme.onAccent : .primary)
+                                .background(selected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.12)), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(selected ? .isSelected : [])
+                    }
+                }
+            }
+            .onAppear { if !shelf.isEmpty && !shelves.contains(shelf) { shelf = "" } }
+        }
+    }
+
+    private func exportPDF() {
+        if let url = PDFReport.collection(visibleFinds) { exportItem = BackupItem(url: url) } else { backupMessage = T("export.failed") }
+    }
+
+    private func exportCSV() {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(T("export.pdf.collection.file") + ".csv")
+        do {
+            try Valuation.csv(of: visibleFinds).write(to: url, atomically: true, encoding: .utf8)
+            exportItem = BackupItem(url: url)
+        } catch {
+            backupMessage = T("export.failed")
+        }
+    }
+
     private func makeBackup() {
         do { backupItem = BackupItem(url: try Backup.write(sortedFinds, pieces: pieces)) } catch { backupMessage = T("backup.failed") }
     }
@@ -165,7 +219,7 @@ struct CollectionView: View {
     /// Senkrechter Zeitstrahl: Jahrhundert als Marke links, Stücke rechts daneben.
     private var timeline: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(Valuation.eras(of: finds)) { era in
+            ForEach(Valuation.eras(of: visibleFinds)) { era in
                 HStack(alignment: .top, spacing: 14) {
                     VStack(spacing: 0) {
                         Circle().fill(AppRecipe.brass).frame(width: 14, height: 14)
@@ -225,7 +279,7 @@ struct CollectionView: View {
     }
 
     private var categories: some View {
-        let groups = Dictionary(grouping: sortedFinds) { $0.analysis?.object.category ?? "other" }
+        let groups = Dictionary(grouping: visibleFinds) { $0.analysis?.object.category ?? "other" }
         let keys: [String] = groups.keys.sorted { lhs, rhs in
             let l = groups[lhs]?.count ?? 0, r = groups[rhs]?.count ?? 0
             return l != r ? l > r : lhs < rhs

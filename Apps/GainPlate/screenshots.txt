@@ -216,6 +216,7 @@ light
 22b-vorschau-ohne-ersetzen -shotStage 0 -shotWelcome YES -shotRestore preview -taskShot e-empty
 22c-heute-eingelesen -shotStage 2 -taskShot e-today
 22d-frueherer-eintrag -shotStage 2 -startTab diary -taskShot e-diary
+# Seit 4.12. LoseRules.released = true: Abnehmen-Bilder aus dem echten Stand (Prüfer-Auflage d), nicht für den Store
 24a-abnehmen-heute-im-ziel -shotStage 2 -seedDemo YES -seedLose on
 24b-abnehmen-heute-darueber -shotStage 2 -seedDemo YES -seedLose over
 24c-abnehmen-heute-darunter -shotStage 2 -seedDemo YES -seedLose under
@@ -275,3 +276,38 @@ p8-hilfe-suche -shotStage 2 -seedDemo YES -startTab profile -showHelpCenter YES 
 25d-halten-fortschritt -shotStage 2 -seedDemo YES -seedLose maintain -startTab progress
 25e-halten-wochenplan -shotStage 2 -seedDemo YES -seedLose maintain -startTab profile -showWeekPlan YES
 # Paket Halten Ende
+# Paket Fehlerseiten (Kern b6e190e7): nichts wird verschickt
+26a-fehler-ohne-netz -shotStage 2 -seedDemo YES -shotScan YES -shotOffline YES
+26b-fehler-dienst -shotStage 2 -seedDemo YES -shotScan YES -shotError YES
+# Paket Fehlerseiten Ende
+# Paket Körperumbau (Store-Fotos für das Ziel Körperumbau, rechnet wie Halten)
+27a-koerperumbau-heute -shotStage 2 -seedDemo YES -seedLose recomp
+27b-koerperumbau-plan -shotStage 2 -seedDemo YES -seedLose recomp -startTab profile
+27c-koerperumbau-fortschritt -shotStage 2 -seedDemo YES -seedLose recomp -startTab progress
+# Paket Körperumbau Ende
+
+# Paket nahe Fassung (privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots)
+privat-n01-fragebogen-start -shotStage 0 -newSurface YES
+privat-n02-fragebogen-ziel -shotStage 0 -newSurface YES -shotQuestion 1
+privat-n03-fragebogen-alter -shotStage 0 -newSurface YES -shotQuestion 3
+privat-n04-fragebogen-bewegung -shotStage 0 -newSurface YES -shotQuestion 6
+privat-n05-fragebogen-training -shotStage 0 -newSurface YES -shotQuestion 7
+privat-n05b-fragebogen-gesundheit -shotStage 0 -newSurface YES -shotGoal recomp -shotQuestion 8
+privat-n06-fragebogen-essstoerung -shotStage 0 -newSurface YES -shotQuestion 8
+privat-n07-plan -shotStage 1 -seedDemo YES -newSurface YES
+privat-n08-foto-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
+privat-n09-foto-ergebnis-klein -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotEstimate small
+privat-n10-menge-korrigiert -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotPortion 1.5 -shotEaten custom
+privat-n11-heute -shotStage 2 -seedDemo YES -newSurface YES
+privat-n11b-heute-karte-fertig -shotStage 2 -seedDemo YES -newSurface YES -shotPending YES
+privat-n12-plus-blatt -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES
+privat-n13-strichcode -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES
+privat-n13b-suchen -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES
+privat-n14-fortschritt -shotStage 2 -seedDemo YES -newSurface YES -startTab progress
+privat-n15-fortschritt-schutz -shotStage 2 -seedDemo YES -seedED YES -newSurface YES -startTab progress
+privat-n16-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile
+privat-n16b-tagesziele -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -showTargets YES
+privat-n17-profil-schutz -shotStage 2 -seedDemo YES -seedED YES -newSurface YES -startTab profile
+privat-n18-heute-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+privat-n19-heute-dunkel -shotStage 2 -seedDemo YES -newSurface YES

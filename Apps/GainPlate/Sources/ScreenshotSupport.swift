@@ -7,6 +7,39 @@ import PhotoCore
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+
+    /// `-shotGoal recomp` (mit `-shotStage 0`): Ziel im Fragebogen vorbelegt, damit Fragen sichtbar werden, die nur bei
+    /// diesem Ziel kommen (Gesundheitsfrage beim Körperumbau, Prüfer 5.12.2026). Ohne das Argument wird eine frühere
+    /// Vorbelegung wieder entfernt, damit sie nicht in andere Bilder wandert.
+    static func seedOnboardingGoalIfRequested() {
+        let defaults = UserDefaults.standard
+        guard defaults.string(forKey: "shotStage") != nil else { return }
+        let markerKey = "shotGoalSeeded"
+        var answers = OnboardingStore.load()
+        if let goal = defaults.string(forKey: "shotGoal"), !goal.isEmpty {
+            answers["goal"] = goal
+            OnboardingStore.save(answers)
+            defaults.set(true, forKey: markerKey)
+        } else if defaults.bool(forKey: markerKey) {
+            answers["goal"] = nil
+            OnboardingStore.save(answers)
+            defaults.removeObject(forKey: markerKey)
+        }
+    }
+    /// `-shotPending YES` (mit `-shotStage`): eine fertige, gesicherte Foto-Auswertung, die nach dem Start als Karte
+    /// auf „Heute“ steht (P4, Bild für den Prüfer). Ohne das Argument werden Bild-Sicherungen wieder entfernt.
+    static func seedPendingIfRequested() {
+        let defaults = UserDefaults.standard
+        guard defaults.string(forKey: "shotStage") != nil else { return }
+        PendingStore.standard.removeAll()
+        guard defaults.bool(forKey: "shotPending"),
+              let json = Bundle.main.url(forResource: "DemoMeal", withExtension: "json").flatMap({ try? Data(contentsOf: $0) }),
+              let output = try? JSONDecoder().decode(MealAnalysis.self, from: json),
+              let photo = Bundle.main.url(forResource: "demo-scan", withExtension: "jpg").flatMap({ try? Data(contentsOf: $0) })
+        else { return }
+        PendingStore.standard.save(id: UUID(), started: Date().addingTimeInterval(-120), output: output, jpegs: [photo])
+    }
+
     /// `-scrollTo meals`: „Heute“ gleich bei den Mahlzeiten nach Tageszeit.
     static var scrollTarget: String? { UserDefaults.standard.string(forKey: "scrollTo") }
     /// `-showWeekPlan YES`: Wochenplan gleich offen.
@@ -180,6 +213,7 @@ enum ScreenshotSupport {
     /// `underdays`: drei Tage zuvor deutlich unter der Untergrenze (Karte „sehr wenig“). `fast`: 5 kg in 30 Tagen (Satz
     /// zu schneller Abnahme im Abgleich). `goal`: Ziel 88 kg, Trend schon darunter (Abnehmen endet von selbst).
     /// `maintain`: Plan „Halten“ ohne Gesundheits-Antwort (Abfrage vor dem Start, mit `-shotLoseOffer YES`).
+    /// `recomp`: wie `maintain`, mit dem Ziel Körperumbau (Paket Körperumbau).
     static var loseSituation: String? { UserDefaults.standard.string(forKey: "seedLose") }
     /// Merker, dass ein Plan aus `-seedLose` stammt (auch wenn er inzwischen auf Halten steht).
     static let loseSeededKey = "shot.loseSeeded"
@@ -189,13 +223,17 @@ enum ScreenshotSupport {
         let calendar = Calendar.current
         let year = calendar.component(.year, from: .now) - 34
         let start: Date = calendar.date(byAdding: .day, value: -30, to: .now) ?? .now
-        let maintain: Bool = situation == "maintain"
+        // `recomp` (Paket Körperumbau): wie `maintain`, nur mit dem Ziel Körperumbau.
+        let recomp: Bool = situation == RecompGoal.raw
+        let maintain: Bool = situation == "maintain" || recomp
         let target: String = situation == "goal" ? "88" : "80"
+        let goal: String = recomp ? RecompGoal.raw : (maintain ? "maintain" : "lose")
         var answers: [String: String] = [
-            "goal": maintain ? "maintain" : "lose", "sex": "male", "birthYear": String(year), "height": "180",
+            "goal": goal, "sex": "male", "birthYear": String(year), "height": "180",
             "weight": "90", "target": maintain ? "90" : target, "activity": "medium", "trainingDays": "2", "edHistory": "no"
         ]
-        if !maintain { answers["loseHealth"] = LoseHealthCheck.none }
+        // Körperumbau: Gesundheitsfrage wie im Fragebogen mit „Nichts davon“ beantwortet (Eiweiß auf der höheren Stufe).
+        if !maintain || recomp { answers["loseHealth"] = LoseHealthCheck.none }
         let plan = GainPlan.make(from: OnboardingAnswers(values: answers), now: start)
         planStore.plan = plan
         let defaults = UserDefaults.standard
@@ -204,7 +242,7 @@ enum ScreenshotSupport {
         defaults.removeObject(forKey: FastLossRaiseNote.storageKey)
         defaults.removeObject(forKey: SafetyNotice.storageKey)
         defaults.removeObject(forKey: SafetyNotice.belowCurrentShownKey)
-        if maintain {
+        if maintain && !recomp {
             defaults.removeObject(forKey: LoseHealthCheck.storageKey)
         } else {
             defaults.set(LoseHealthCheck.none, forKey: LoseHealthCheck.storageKey)

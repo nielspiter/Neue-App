@@ -25,6 +25,8 @@ struct ListingCheckCard: View {
     var shipping: Binding<ShippingSelection>? = nil
     /// Vorschlag für die Paketgröße aus der Art des Teils.
     var parcelSuggestion: ParcelSize = .unset
+    /// WW-0005: Preisart im Entwurf, dieselbe wie in der Übergabe (`Selling.inseratPriceKind`); `nil` = Text wie bisher.
+    var priceKind: PriceKind? = nil
     /// Wird beim Kopieren aufgerufen (Teil ablegen, Zeitpunkt merken).
     let onCopied: () -> Void
 
@@ -42,6 +44,7 @@ struct ListingCheckCard: View {
                     platform: $platform,
                     edits: $edits,
                     selection: selection,
+                    priceKind: priceKind,
                     onCopied: onCopied
                 )
                 Divider()
@@ -126,6 +129,8 @@ struct ListingDraftSection: View {
     /// Eigene Änderungen am Entwurf, Schlüssel "<plattform>.title" / "<plattform>.text".
     @Binding var edits: [String: String]
     var selection: ShippingSelection = ShippingSelection()
+    /// WW-0005: Preisart im Entwurf; `nil` = Text wie bisher.
+    var priceKind: PriceKind? = nil
     /// Wird beim Kopieren aufgerufen (Teil ablegen, Zeitpunkt merken).
     let onCopied: () -> Void
 
@@ -144,7 +149,8 @@ struct ListingDraftSection: View {
             }
             .pickerStyle(.segmented)
             let draft = Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping, confirmed: confirmed,
-                                        parcelLine: Selling.parcelListingLine(Selling.shippingPlan(selection, platform: platform), choice: Selling.shipping))
+                                        parcelLine: Selling.parcelListingLine(Selling.shippingPlan(selection, platform: platform), choice: Selling.shipping),
+                                        priceKind: priceKind)
             copyBlock(label: T("plan.listing.title"), key: platform.rawValue + ".title", draft: draft.title, isTitle: true)
             copyBlock(label: T("plan.listing.text"), key: platform.rawValue + ".text", draft: draft.text, isTitle: false)
             if let copied {
@@ -229,11 +235,17 @@ struct FactsCheckSection: View {
     let onChange: () -> Void
     /// Fehlende Angabe („Marke fehlt“) als Zeile; Tippen öffnet das Ergänzen.
     var missingTitle: String? = nil
+    /// WW-0004, nur mit `NewSurface.isOn`: gesetzt = Marke, Größe und Zustand als Auswahlzeilen (`FactPickRows`);
+    /// bekommt die gewählte Zustandsstufe. `nil` = bisherige Abhak-Liste unverändert.
+    var pickCondition: ((String) -> Void)? = nil
 
     /// Belege aufgeklappt; für Belegbilder mit `-shotFactsOpen YES` von Anfang an.
     @State private var proofsOpen = UserDefaults.standard.bool(forKey: "shotFactsOpen")
 
-    private var facts: [CheckedFact] { Selling.factsToConfirm(analysis) }
+    private var facts: [CheckedFact] {
+        // Mit Auswahlzeilen stehen Marke, Größe und Zustand dort, nicht noch einmal als Abhak-Zeile.
+        Selling.factsToConfirm(analysis).filter { pickCondition == nil || !FactPick.fieldIDs.contains($0.id) }
+    }
     /// Immer sichtbar: Zustand mit Mängeln und alles Unsichere.
     private var visible: [CheckedFact] { facts.filter { !$0.isInfo && ($0.id == "condition" || $0.isUnsure) } }
     /// Aufklappbar: sichere Angaben mit Fundstelle im Foto.
@@ -244,6 +256,9 @@ struct FactsCheckSection: View {
         VStack(alignment: .leading, spacing: 12) {
             Label(T("check.title.short"), systemImage: "checklist")
                 .font(theme.font(.body, weight: .semibold))
+            if let pickCondition {
+                FactPickRows(analysis: analysis, canCorrect: canCorrect, confirmed: $confirmed, onChange: onChange, onGrade: pickCondition)
+            }
             ForEach(visible) { fact in
                 toggleRow(fact)
             }
@@ -277,7 +292,8 @@ struct FactsCheckSection: View {
                     .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if let missingTitle {
+            // Mit Auswahlzeilen bietet die Zeile „Marke“ das Ergänzen selbst an.
+            if let missingTitle, pickCondition == nil {
                 Button(action: onChange) {
                     HStack(alignment: .top, spacing: 8) {
                         Image(systemName: "plus.circle").font(.title3).foregroundStyle(theme.accent).accessibilityHidden(true)

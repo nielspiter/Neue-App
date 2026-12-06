@@ -44,6 +44,10 @@ struct StackView: View {
     @State private var opened: ClosetItem?
     /// Nur für die Bildfolgen echter Aufgaben (`-taskShot c-plan | c-sheet | c-sold`): Fahrplan dieses Teils direkt öffnen.
     @State private var openedPlan: ClosetItem?
+    /// WW-0008: „Als verkauft eintragen“ aus dem Zeilenmenü öffnet den Fahrplan dieses Teils mit dem Blatt „Für wie viel …“.
+    @State private var soldPlan: ClosetItem?
+    /// Nahe Fassung (WW-0008): Stapel-Zeilen wie „meine Inserate“. Aus: alte Zeilen unverändert.
+    private var newSurface: Bool { NewSurface.isOn }
 
     /// „Inserat fertig“ zählt nur vollständige Übergaben; was noch auf die Plattform wartet, steht in einer eigenen Zeile darunter.
     private func count(_ status: StackStatus) -> Int {
@@ -91,15 +95,7 @@ struct StackView: View {
                                 .foregroundStyle(section.status == .toCheck || section.atPlatform ? Color.openText : Color.primary)
                                 .fixedSize(horizontal: false, vertical: true)
                             ForEach(section.items) { item in
-                                NavigationLink { StackItemView(item: item).id(item.id) } label: { StackRow(item: item, showPrice: showPrice) }
-                                    .buttonStyle(.plain)
-                                    .contextMenu {
-                                        Button(role: .destructive) {
-                                            deleteCandidate = item
-                                        } label: {
-                                            Label(T("plan.delete"), systemImage: "trash")
-                                        }
-                                    }
+                                stackRow(item)
                             }
                         }
                     }
@@ -111,6 +107,7 @@ struct StackView: View {
             .navigationTitle(T("stack.title"))
             .navigationDestination(item: $opened) { StackItemView(item: $0).id($0.id) }
             .navigationDestination(item: $openedPlan) { SellPlanView(item: $0) }
+            .navigationDestination(item: $soldPlan) { SellPlanView(item: $0, asksSold: true) }
             // Bildfolgen echter Aufgaben: Der Bestand wird beim Start neu angelegt; sobald er da ist, das Teil der Szene öffnen.
             .onChange(of: items.map(\.id), initial: true) { _, _ in
                 guard opened == nil, openedPlan == nil, let target = TaskShots.target(in: items) else { return }
@@ -158,6 +155,52 @@ struct StackView: View {
                     }
                 }
             }
+        }
+    }
+
+    /// Eine Zeile des Stapels. Schalter aus: die bisherige Zeile, unverändert.
+    /// WW-0008, Schalter an: Zeile wie „meine Inserate“; langes Drücken mit Bearbeiten, Als verkauft, Löschen.
+    @ViewBuilder
+    private func stackRow(_ item: ClosetItem) -> some View {
+        if newSurface {
+            NavigationLink { StackItemView(item: item).id(item.id) } label: {
+                SurfaceStackRow(content: StackRowContent(item: item, showPrice: showPrice))
+            }
+            .buttonStyle(.plain)
+            .contextMenu { surfaceMenu(item) }
+        } else {
+            NavigationLink { StackItemView(item: item).id(item.id) } label: { StackRow(item: item, showPrice: showPrice) }
+                .buttonStyle(.plain)
+                .contextMenu {
+                    Button(role: .destructive) {
+                        deleteCandidate = item
+                    } label: {
+                        Label(T("plan.delete"), systemImage: "trash")
+                    }
+                }
+        }
+    }
+
+    /// WW-0008: Menü beim langen Drücken auf eine Zeile der nahen Fassung. Nutzt nur, was es schon gibt:
+    /// Bearbeiten öffnet das Teil, „Als verkauft eintragen“ das Blatt im Fahrplan, Löschen die bestehende Rückfrage.
+    @ViewBuilder
+    private func surfaceMenu(_ item: ClosetItem) -> some View {
+        Button {
+            opened = item
+        } label: {
+            Label(T("stack.row.edit"), systemImage: "pencil")
+        }
+        if StackRowContent.canMarkSold(item) {
+            Button {
+                soldPlan = item
+            } label: {
+                Label(T("stack.row.sold"), systemImage: "banknote")
+            }
+        }
+        Button(role: .destructive) {
+            deleteCandidate = item
+        } label: {
+            Label(T("plan.delete"), systemImage: "trash")
         }
     }
 
@@ -436,6 +479,7 @@ struct StackItemView: View {
                         onChange: {},
                         shipping: $item.shippingSelection,
                         parcelSuggestion: Selling.suggestedParcel(for: analysis, profile: Selling.shipping),
+                        priceKind: Selling.inseratPriceKind(of: item, showPrice: showPrice),
                         onCopied: {
                             // Die Karte hat gerade den Text dieses Teils kopiert: merken, wem er gehört.
                             HandoverClipboard.noteCopied(owner: clipboardOwner)

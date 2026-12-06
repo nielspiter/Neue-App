@@ -26,11 +26,19 @@
 "scan.tip.1" = "Lege das Teil flach hin oder hänge es auf";
 "scan.tip.2" = "Tageslicht und ein ruhiger Hintergrund helfen";
 "scan.tip.3" = "Das ganze Teil sollte im Rahmen sein";
-"scan.describe" = "Optional: Marke, Größe oder Mängel";
+"scan.describe" = "Optional: Marke, Größe oder Mängel – tippen oder diktieren";
 "scan.extra.label" = "Jetzt das Etikett";
 "scan.extra.label.hint" = "Optional. Mit Etikett erkennen wir Marke, Größe und Material sicherer.";
 "scan.extra.flaw" = "Gibt es Mängel?";
 "scan.extra.flaw.hint" = "Optional. Fotografiere Flecken oder Schäden aus der Nähe, sonst tippe auf Auswerten.";
+
+/* WW-0003: Fotoleiste im Inserat-Formular (nahe Fassung) */
+"form.photos.title" = "Foto";
+"form.photo.item" = "Teil";
+"form.photo.label" = "Etikett";
+"form.photo.flaw" = "Mängel";
+"form.photo.enlarge" = "Zeigt das Foto groß.";
+
 "scan.step.1" = "Erkenne Marke und Modell …";
 "scan.step.2" = "Prüfe den Zustand …";
 "scan.step.3" = "Schätze den Wiederverkaufswert …";
@@ -647,3 +655,38 @@
 
 /* Agent R: Leitfaden Frage 20 (Monat ohne Verkauf in den Monatsbalken, für VoiceOver) */
 "months.none" = "Kein Verkauf";
+
+/* WW-0008: Stapel-Zeilen der nahen Fassung wie „meine Inserate“ (nur hinter dem Schalter newSurface) */
+"stack.row.priceOpen" = "Preis offen";
+"stack.row.noPrice" = "Ohne Preis";
+"stack.row.edit" = "Bearbeiten";
+"stack.row.sold" = "Als verkauft eintragen";
+"stack.row.menuHint" = "Lange drücken für Bearbeiten, Als verkauft eintragen oder Löschen.";
+/* WW-0007: eigene Seite nach der Übergabe (nur mit Schalter newSurface) */
+"afterShare.title" = "Übergeben, noch nicht online";
+"afterShare.title.online" = "Als online eingetragen";
+"afterShare.body" = "Dein Inserat liegt im Stapel. Online ist es erst, wenn du es bei %@ eingestellt hast und hier „Ja, ist online“ tippst.";
+"afterShare.body.online" = "Du hast bestätigt, dass das Inserat online ist. Wie es weitergeht, steht im Stapel.";
+"afterShare.noNext" = "Im Moment wartet kein weiteres Teil auf dich.";
+"afterShare.back" = "Zurück zum Inserat";
+"price.kind.title" = "Preisart";
+"price.kind.fixed" = "Festpreis";
+"price.kind.negotiable" = "VB";
+"price.kind.giveaway" = "Zu verschenken";
+"price.kind.note" = "Steht so im Text für Kleinanzeigen. Bei Vinted und eBay bleibt der Text wie bisher.";
+"price.kind.giveaway.choose" = "Zu verschenken";
+"price.kind.giveaway.set" = "Zu verschenken (steht im Text für Kleinanzeigen)";
+"listing.f.price.fixed" = "Preis: %@ Festpreis";
+"listing.f.price.negotiable" = "Preis: %@ VB";
+"listing.f.giveaway" = "Zu verschenken";
+"pick.choose" = "bitte wählen";
+"pick.brand.none" = "Ohne Marke";
+"pick.size.none" = "Ohne Größe";
+"pick.confirm" = "„%@“ übernehmen";
+"pick.unconfirm" = "Noch nicht bestätigen";
+"pick.change" = "Ändern oder ergänzen";
+"preview.title" = "So sieht dein Inserat aus";
+"preview.photo" = "Foto des Inserats";
+"preview.noPrice" = "Ohne Preis";
+"preview.hint" = "Das ist nur eine Vorschau. Geteilt wird genau dieser Inhalt für %@.";
+"preview.back" = "Zurück und ändern";

@@ -235,6 +235,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     let rejection: (Output) -> ScanRejection?
     let onFailure: ((ScanFailure) -> Void)?
     let fallback: ScanFallback?
+    let handOff: ((PendingScan<Output>) -> Void)?
     let onClose: () -> Void
     let result: (ScanResult<Output>) -> ResultContent
 
@@ -279,6 +280,11 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     ///     und dem Grund. Die App kann damit einen Entwurf behalten. Wiederholungen derselben Aufnahme haben dieselbe
     ///     `captureID`; klappt ein neuer Versuch, trägt das Ergebnis (`ScanResult.captureID`) dieselbe Kennung.
     ///   - fallback: zusätzlicher Knopf auf dem Fehler-Bildschirm (z. B. „Von Hand abschließen").
+    ///   - handOff: wenn angegeben, wartet der Ablauf nicht auf das Ergebnis: Nach dem Foto (und Prüfung/Schwärzen)
+    ///     schließt er sich, die Auswertung läuft als `PendingScan` weiter, und die App zeigt sie z. B. auf „Heute".
+    ///     Neu auswerten und Rückfragen laufen weiter im normalen Ablauf (mit `presetImages`).
+    ///   - resuming: eine fertige Hintergrund-Auswertung (`PendingScan` mit `.done`): Der Ablauf beginnt direkt mit
+    ///     der Ergebnis-Seite der App, ohne neue Auswertung. Neu auswerten, Rückfrage und neues Foto funktionieren wie sonst.
     ///   - result: Ergebnis-Ansicht der App.
     public init(
         config: ScanFlowConfig,
@@ -287,6 +293,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         rejection: @escaping (Output) -> ScanRejection? = { _ in nil },
         onFailure: ((ScanFailure) -> Void)? = nil,
         fallback: ScanFallback? = nil,
+        handOff: ((PendingScan<Output>) -> Void)? = nil,
+        resuming: PendingScan<Output>? = nil,
         onClose: @escaping () -> Void,
         @ViewBuilder result: @escaping (ScanResult<Output>) -> ResultContent
     ) {
@@ -297,7 +305,14 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         self.rejection = rejection
         self.onFailure = onFailure
         self.fallback = fallback
+        self.handOff = handOff
         self.onClose = onClose
+        if let resuming, case .done(let output) = resuming.state {
+            _phase = State(initialValue: .result(resuming.images, output))
+            _captureID = State(initialValue: resuming.id)
+            _depth = State(initialValue: resuming.depth)
+            _presetUsed = State(initialValue: true)
+        }
         self.result = result
     }
 
@@ -318,7 +333,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
 
     private var needsConsent: Bool {
         guard case .capture = phase else { return false }
-        return !core.hasAIConsent && !isShotScan
+        return !core.hasAIConsent && !isShotScan && UserDefaults.standard.string(forKey: "shotCamera") != "denied"
     }
 
     public var body: some View {
@@ -555,45 +570,30 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
             question = nil
             reanalysesLeft = ScanLimits.reanalyses
         }
+        let context = analysisContext()
+        // Auswertung im Hintergrund: Ablauf schließen, die App zeigt den Fortschritt selbst.
+        if let handOff, !reanalysis, !isShotScan {
+            handOff(pending(images, context: context))
+            onClose()
+            return
+        }
         phase = .analyzing(images)
         task = Task { @MainActor in
             // Wechselt der Nutzer kurz die App, darf die Auswertung noch zu Ende laufen.
             let grace = BackgroundGrace(name: "analysis")
             defer { grace.end() }
-            let started = Date()
-            let jpegs = images.compactMap { ImagePrep.uploadJPEG($0, fine: config.sendsFineDetail) }
-            guard jpegs.count == images.count else {
-                fail(images, .unreadable)
-                return
-            }
-            var context = config.context()
-            if let depth { context.merge(config.depthContext(depth)) { current, _ in current } }
-            let trimmed = userDescription.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !trimmed.isEmpty { context["description"] = trimmed }
-            if let correction = Corrections.text(corrections) { context[Corrections.contextKey] = correction }
-            if let question { context["user_question"] = question }
             do {
-                let (output, fromCache) = try await core.analysis.analyzeDetailed(Output.self, imagesJPEG: jpegs, context: context, recipeID: config.recipeID)
-                // Kein künstliches Warten: nur so lange, dass der Übergang nicht flackert.
-                let elapsed = Date().timeIntervalSince(started)
-                let minimum = 0.4
-                if elapsed < minimum { try await Task.sleep(nanoseconds: UInt64((minimum - elapsed) * 1_000_000_000)) }
-                try Task.checkCancellation()
-                if let rejected = rejection(output) {
+                switch try await analyze(images, context: context, reanalysis: reanalysis, minimumDuration: 0.4) {
+                case .rejected(let rejected):
                     Haptics.warning()
                     phase = .rejected(images, rejected)
                     onFailure?(failure(images, .rejected(rejected)))
-                    return
+                case .output(let output, let counted):
+                    if counted { countedScan = true }
+                    Haptics.success()
+                    phase = .result(images, output)
+                    ShotMarker.resultReady()
                 }
-                // Neu auswerten und schon gespeicherte Ergebnisse kosten keine Gratis-Auswertung.
-                if countsAsScan(output), !reanalysis {
-                    if !fromCache, !config.isFreeOfCharge { core.gate.recordSuccessfulScan() }
-                    core.noteSuccessfulScan()
-                    countedScan = true
-                }
-                Haptics.success()
-                phase = .result(images, output)
-                ShotMarker.resultReady()
             } catch is CancellationError {
                 return
             } catch let error as AnalysisError {
@@ -604,6 +604,77 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                 analysisFailed(images, .server(retryable: true), reanalysis: reanalysis)
             }
         }
+    }
+
+    private enum Outcome {
+        case output(Output, counted: Bool)
+        case rejected(ScanRejection)
+    }
+
+    /// Kontext für die Auswertung, beim Start festgehalten (die Auswertung kann die Ansicht überdauern).
+    private func analysisContext() -> [String: String] {
+        var context = config.context()
+        if let depth { context.merge(config.depthContext(depth)) { current, _ in current } }
+        let trimmed = userDescription.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmed.isEmpty { context["description"] = trimmed }
+        if let correction = Corrections.text(corrections) { context[Corrections.contextKey] = correction }
+        if let question { context["user_question"] = question }
+        return context
+    }
+
+    /// Fotos auswerten und (nur bei echten neuen Ergebnissen) die Gratis-Auswertung zählen.
+    /// Liest keinen Zustand der Ansicht, damit sie auch nach dem Schließen weiterlaufen kann.
+    private func analyze(_ images: [UIImage], context: [String: String], reanalysis: Bool, minimumDuration: Double) async throws -> Outcome {
+        let started = Date()
+        let jpegs = images.compactMap { ImagePrep.uploadJPEG($0, fine: config.sendsFineDetail) }
+        guard jpegs.count == images.count else { throw AnalysisError.unreadable }
+        let (output, fromCache) = try await core.analysis.analyzeDetailed(Output.self, imagesJPEG: jpegs, context: context, recipeID: config.recipeID)
+        // Kein künstliches Warten: nur so lange, dass der Übergang nicht flackert.
+        let elapsed = Date().timeIntervalSince(started)
+        if elapsed < minimumDuration { try await Task.sleep(nanoseconds: UInt64((minimumDuration - elapsed) * 1_000_000_000)) }
+        try Task.checkCancellation()
+        if let rejected = rejection(output) { return .rejected(rejected) }
+        // Neu auswerten und schon gespeicherte Ergebnisse kosten keine Gratis-Auswertung.
+        guard countsAsScan(output), !reanalysis else { return .output(output, counted: false) }
+        if !fromCache, !config.isFreeOfCharge { core.gate.recordSuccessfulScan() }
+        core.noteSuccessfulScan()
+        return .output(output, counted: true)
+    }
+
+    /// Auswertung, die nach dem Schließen des Ablaufs weiterläuft (`handOff`).
+    private func pending(_ images: [UIImage], context: [String: String]) -> PendingScan<Output> {
+        let id = captureID
+        let description = userDescription.trimmingCharacters(in: .whitespacesAndNewlines)
+        let report = onFailure
+        let offersPaywall = core.config.theme.layout.entry == .planThenPaywall
+        let core = core
+        let flow = self
+        let scan = PendingScan<Output>(id: id, images: images, depth: depth) {
+            func failure(_ reason: ScanFailure.Reason) -> ScanFailure {
+                ScanFailure(captureID: id, images: images, reason: reason, userDescription: description)
+            }
+            do {
+                switch try await flow.analyze(images, context: context, reanalysis: false, minimumDuration: 0) {
+                case .rejected(let rejected):
+                    Haptics.warning()
+                    report?(failure(.rejected(rejected)))
+                    return .rejected(rejected)
+                case .output(let output, let counted):
+                    Haptics.success()
+                    if counted, offersPaywall { core.offerPaywallAfterFirstResult() }
+                    return .done(output)
+                }
+            } catch {
+                let reason = (error as? AnalysisError) ?? .server(retryable: true)
+                if !(error is CancellationError) {
+                    Haptics.warning()
+                    report?(failure(.analysis(reason)))
+                }
+                return .failed(reason)
+            }
+        }
+        scan.start()
+        return scan
     }
 }
 

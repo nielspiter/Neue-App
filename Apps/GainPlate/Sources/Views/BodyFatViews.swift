@@ -158,8 +158,7 @@ struct BodyFatEntrySheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
-                        context.insert(BodyFatEntry(date: date, percent: (percent * 10).rounded() / 10, method: method))
-                        try? context.save()
+                        EntryService(context: context).addBodyFat(date: date, percent: percent, method: method)
                         Haptics.success()
                         dismiss()
                     }
@@ -190,8 +189,7 @@ struct BodyFatHistoryView: View {
                     }
                 }
                 .onDelete { offsets in
-                    for index in offsets { context.delete(entries[index]) }
-                    try? context.save()
+                    EntryService(context: context).removeAllAndSave(offsets.map { entries[$0] })
                 }
             } footer: {
                 Text(T("bodyx.fat.history.footer"))

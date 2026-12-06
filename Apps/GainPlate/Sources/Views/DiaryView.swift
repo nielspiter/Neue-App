@@ -14,6 +14,7 @@ struct DiaryView: View {
     @Query(sort: \PlannedMeal.date) private var planned: [PlannedMeal]
     @Query private var favorites: [FavoriteMeal]
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage(DiaryPrefs.viewKey) private var viewMode = DiaryPrefs.meals
     @AppStorage(DayNotes.storageKey) private var notesRaw = ""
     @AppStorage(DiaryPrefs.showThumbsKey) private var showThumbs = true
@@ -27,6 +28,8 @@ struct DiaryView: View {
     let onScan: () -> Void
 
     @State private var selectedDay = Calendar.current.startOfDay(for: .now)
+    /// Der Tag, auf dem das Tagebuch zuletzt „heute“ war: ändert sich der Kalendertag (App blieb offen), springt es auf heute.
+    @State private var openedToday = Calendar.current.startOfDay(for: .now)
     @State private var showCalendar = false
     @State private var showSettings = false
     @State private var summaryDay: SheetDay?
@@ -182,6 +185,14 @@ struct DiaryView: View {
                             }
                         }
                 }
+            }
+            .onChange(of: scenePhase) { _, phase in
+                guard phase == .active else { return }
+                let today = Calendar.current.startOfDay(for: .now)
+                if DiaryDayRollover.shouldJump(openedToday: openedToday, now: .now) {
+                    selectedDay = today
+                }
+                openedToday = today
             }
             .onChange(of: meals.isEmpty, initial: true) { _, empty in
                 if !empty { applyScreenshotState() }
@@ -736,14 +747,14 @@ struct DiaryView: View {
 
     private func moveToYesterday(_ meal: Meal) {
         withAnimation(.snappy) { meal.date = DiaryMove.toYesterday(meal.date) }
-        try? context.save()
+        EntryService(context: context).save()
         Haptics.success()
     }
 
     /// Anteil vom servierten Teller aus dem Menü der Zeile: gleiche Rechnung wie in der Einzelansicht (`ServedShare`).
     private func setShare(_ share: Double, of meal: Meal) {
         withAnimation(.snappy) { ServedShare.apply(share, to: meal) }
-        try? context.save()
+        EntryService(context: context).save()
         Haptics.success()
     }
 
@@ -933,6 +944,8 @@ struct MealDetailView: View {
     @Environment(PlanStore.self) private var planStore
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     @Bindable var meal: Meal
+    /// Neue Oberfläche: Lesezeichen in der Kopfzeile (Branchenstandard „Speichern“), Liste aus `FavoriteMeal`.
+    @Query private var favorites: [FavoriteMeal]
     /// Anteil beim Öffnen: „Bisher: Hälfte vom servierten Teller“, damit eine Berichtigung ihren Bezug zeigt.
     @State private var shareAtOpen: Double = 0
 
@@ -947,7 +960,8 @@ struct MealDetailView: View {
     private var servedPlateText: String? {
         guard meal.isEstimate, meal.servedShare > 0, meal.servedShare < 0.99 else { return nil }
         let whole: Double = meal.kcal / meal.servedShare
-        return ApproxDisplay.kcalText(whole, estimate: true)
+        // Neue Oberfläche: nur gerundet, das eine „ca.“ steht am Schätzwert darüber (Prüfliste P3).
+        return NewSurface.isOn ? ApproxDisplay.itemKcalText(whole) : ApproxDisplay.kcalText(whole, estimate: true)
     }
 
     /// Fußzeile des Anteils: vorher und jetzt, immer bezogen auf das, was serviert war.
@@ -994,7 +1008,7 @@ struct MealDetailView: View {
                         get: { ServedShare.nearest(meal.servedShare) },
                         set: { share in
                             ServedShare.apply(share, to: meal)
-                            try? context.save()
+                            EntryService(context: context).save()
                         }
                     )) {
                         ForEach(ServedShare.choices, id: \.self) { value in
@@ -1067,13 +1081,26 @@ struct MealDetailView: View {
             if let share = ScreenshotSupport.shareShot, abs(meal.servedShare - share) > 0.001 {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                     ServedShare.apply(share, to: meal)
-                    try? context.save()
+                    EntryService(context: context).save()
                 }
             }
         }
         }
         .navigationTitle(meal.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if NewSurface.isOn {
+                ToolbarItem(placement: .topBarTrailing) {
+                    let saved: Bool = Favorites.isFavorite(meal, in: favorites)
+                    Button {
+                        Favorites.toggle(meal, favorites: favorites, in: context)
+                    } label: {
+                        Image(systemName: saved ? "bookmark.fill" : "bookmark")
+                    }
+                    .accessibilityLabel(saved ? T("ns.detail.unsave") : T("ns.detail.save"))
+                }
+            }
+        }
     }
 
     /// Fußzeile der Herkunft: im Schutzfall und zahlenarm ohne Hinweis auf eine eigene Kalorienzahl.
@@ -1095,7 +1122,9 @@ struct MealDetailView: View {
                 .monospacedDigit()
         }
         if meal.proteinIsEstimate {
-            LabeledContent(T("detail.proteinSpan"), value: meal.proteinText)
+            // Neue Oberfläche: das eine „ca.“ steht an den Kalorien (Prüfliste P3), Eiweiß nur gerundet.
+            LabeledContent(T("detail.proteinSpan"),
+                           value: NewSurface.isOn ? ApproxDisplay.tileGramsText(meal.protein) : meal.proteinText)
                 .monospacedDigit()
             // Nur „sehr grob“ wird benannt, wenn das Eiweiß gröber ist als die Kalorien.
             if meal.proteinVeryRoughAlone {
@@ -1172,6 +1201,10 @@ struct MealDetailView: View {
 
     /// Posten: „ca. 120 g · ca. 300 kcal“ bei einer Schätzung, sonst die festen Zahlen.
     private func itemText(_ item: MealItem) -> String {
+        if meal.isEstimate && NewSurface.isOn {
+            // Neue Oberfläche: gerundet wie die große Zahl, ohne weiteres „ca.“ (Prüfliste P3).
+            return "\(ApproxDisplay.amount(item.grams).whole) g · " + ApproxDisplay.itemKcalText(item.kcal)
+        }
         if meal.isEstimate {
             let grams: String = T("one.g", ApproxDisplay.amount(item.grams).whole)
             return grams + " · " + ApproxDisplay.kcalText(item.kcal)
@@ -1183,7 +1216,7 @@ struct MealDetailView: View {
         HStack {
             Text(title)
             Spacer()
-            if approx {
+            if approx && !NewSurface.isOn {
                 Text(T("gp2.ca")).foregroundStyle(.secondary)
             }
             TextField("0", value: value, format: .number.precision(.fractionLength(0)))

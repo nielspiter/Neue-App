@@ -364,6 +364,7 @@
 "food.placeholder" = "Lebensmittel suchen, z. B. Skyr";
 "food.scan" = "Strichcode scannen";
 "food.empty" = "Nichts gefunden. Versuch einen anderen Begriff oder trag es per Text ein.";
+"food.empty.query" = "Nichts gefunden für „%@“. Prüfe die Schreibweise oder trag es von Hand ein.";
 "food.notFound" = "Dieser Strichcode ist bei Open Food Facts noch nicht eingetragen. Trag es per Text oder mit eigenen Zahlen ein.";
 "food.offline" = "Keine Verbindung zu Open Food Facts. Versuch es gleich noch einmal.";
 "food.per100" = "%d kcal · %d g\nje 100 g";
@@ -789,11 +790,23 @@
 "sources.goal.title" = "Tagesziel (kcal)";
 "sources.goal.body" = "Grundumsatz nach der Mifflin-St-Jeor-Formel (Gewicht, Größe, Alter, Geschlecht), mal Aktivitätsfaktor 1,35 bis 1,85 (plus 0,05 ab 4 Trainingstagen pro Woche), plus ein Überschuss je Ziel: 300 kcal (Muskeln), 375 kcal (beides) oder 450 kcal (Gewicht). Geplant sind damit 0,25 bis 0,4 kg pro Woche. Das Zielgewicht plant GainPlate höchstens bis BMI 27.";
 "sources.protein.title" = "Eiweiß, Fett, Kohlenhydrate";
-"sources.protein.body" = "Eiweiß: 1,8 g je kg Startgewicht. Fett: 28 % der Kalorien. Kohlenhydrate: der Rest des Tagesziels.";
+"sources.protein.body" = "Eiweiß je kg Startgewicht nach deiner Antwort zur Trainingserfahrung: 1,6 g ohne Krafttraining, 1,8 g bei bis zu 2 Jahren Training oder ohne Antwort, 2,0 g bei mehr als 2 Jahren. Beim Abnehmen zählt das Gewicht höchstens bis BMI 25. Wählst du beim Eiweiß „Eher mehr“ oder „Eher weniger“, ändert sich der Wert um 0,2 g je kg. Fett: 28 % der Kalorien (bei vor allem Ausdauer 25 %). Kohlenhydrate: der Rest des Tagesziels. Die Quellen stehen in den Abschnitten darunter.";
+"sources.protein.recomp" = "Körperumbau und mehr als 2 Jahre Training: 2,0 g Eiweiß je kg. Das ist das obere Ende der Spanne 1,4 bis 2,0 g je kg und Tag aus dem Positionspapier der International Society of Sports Nutrition (Jäger und andere, 2017) und liegt im Bereich 1,03 bis 2,20 g je kg (Knickpunkt 1,62) einer Auswertung vieler Studien (Morton und andere, 2018). Beim Körperumbau nur ohne Schutzfall, wenn bei der Frage zu Schwangerschaft und Erkrankungen nichts zutrifft, und unter BMI 30 (ab 30 spricht die WHO von Adipositas; die Studien rechnen nicht auf ein hohes Körpergewicht um).";
 "sources.weekly.title" = "Wochen-Abgleich";
 "sources.weekly.body" = "Aus deinen Wiegungen der letzten 4 Wochen rechnet GainPlate einen ruhigen Trend (mindestens 2 Wiegungen, 10 Tage auseinander). Weicht er um 0,1 kg pro Woche oder mehr vom Plan ab, schlägt die App ein neues Ziel vor, mit dem Faustwert 1 kg ≈ 7.700 kcal: höchstens 250 kcal mehr oder 200 kcal weniger am Tag und nie unter das 1,2-Fache deines Grundumsatzes. Das geht nur, wenn an mindestens jedem zweiten Tag Mahlzeiten erfasst sind. Du entscheidest, ob du den Vorschlag übernimmst.";
 "sources.weekly.protected" = "GainPlate zeigt, was deine Waage in den letzten 4 Wochen anzeigt und an wie vielen Tagen Mahlzeiten erfasst sind. Dein Ziel ändert GainPlate nicht selbst.";
 "sources.footer" = "Gerechnet wird auf deinem iPhone. Nur für die Schätzung aus Foto oder Text geht etwas an den KI-Dienst, und zwar genau das, was beim Zustimmen zur KI-Auswertung steht.";
+/* Quellen Nr. 38 (4.12.) */
+"sources.n38.protein.title" = "Eiweiß je kg";
+"sources.n38.protein.body" = "1,8 g je kg liegt in der Mitte der Spanne 1,4 bis 2,0 g je kg und Tag für Menschen, die trainieren (International Society of Sports Nutrition, Jäger und andere 2017, doi:10.1186/s12970-017-0177-8), und knapp über dem Knickpunkt 1,62 g je kg einer Auswertung vieler Krafttraining-Studien (Morton und andere 2018, doi:10.1136/bjsports-2017-097608). Ohne Krafttraining plant GainPlate vorsichtiger 1,6 g je kg: im unteren Teil dieser Spanne, weil ohne Krafttraining der Reiz fehlt, für den die höheren Werte gelten. 2,0 g je kg bei mehr als 2 Jahren Training ist das obere Ende der Spanne.";
+"sources.n38.training.title" = "Überschuss und Tempo nach Trainingserfahrung";
+"sources.n38.training.body" = "Nur wenn Muskeln Teil des Ziels sind: neu im Krafttraining 50 kcal mehr Überschuss und 0,05 kg mehr je Woche, mehr als 2 Jahre Training 75 kcal weniger und 0,05 kg weniger je Woche. Die Richtung folgt einer Übersichtsarbeit: Erfahrene sollen mit Überschuss und Tempo zurückhaltender sein; dort etwa 10 bis 20 % über dem Erhalt für Einsteiger und Fortgeschrittene, 5 bis 10 % für Erfahrene (Iraki und andere 2019, doi:10.3390/sports7070154). Die genauen Schritte von 50 kcal, 75 kcal und 0,05 kg sind eine eigene Festlegung innerhalb der Richtung aus Iraki u. a. 2019 (kleinerer Überschuss für Fortgeschrittene): bewusst klein, damit der Plan nur leicht verschoben wird. Zusammen sind es 125 kcal Abstand, bei 2.500 kcal Erhalt so viel wie der kleinste Unterschied in der Übersichtsarbeit.";
+"sources.n38.fat.title" = "Fettanteil";
+"sources.n38.fat.body" = "28 % der Kalorien als Fett liegt im Bereich 20 bis 35 % der Europäischen Behörde für Lebensmittelsicherheit (EFSA 2010, doi:10.2903/j.efsa.2010.1461) und knapp unter dem Richtwert der DGE von 30 % (35 % für körperlich Aktive; DGE-Position Richtwerte für die Energiezufuhr aus Kohlenhydraten und Fett, 2011). Bei vor allem Ausdauer plant GainPlate 25 %, ebenfalls im Bereich der EFSA. 28 % und 25 % sind eine eigene Festlegung innerhalb von 20–35 % (EFSA 2010), knapp unter dem DGE-Richtwert 30 %: etwas unter 30 %, damit mehr Kalorien für Kohlenhydrate rund ums Training bleiben.";
+"sources.n38.bmi.title" = "Schutz bei niedrigem Gewicht";
+"sources.n38.bmi.body" = "Zielgewichte plant GainPlate nie unter BMI 18,5; darunter spricht die WHO von Untergewicht (https://www.who.int/data/nutrition/nlis/info/malnutrition-in-women). Unter BMI 17,5 kommt der Schutzfall dazu: GainPlate schlägt dann keine neuen Ziele mehr vor und bittet, Änderungen ärztlich zu besprechen. 17,5 ist die Gewichtsgrenze für Anorexia nervosa in den Diagnose-Kriterien der ICD-10 der WHO (F50.0, 1993; wiedergegeben bei Uher und Rutter 2012, doi:10.1016/j.wpsyc.2012.05.005). Die ICD-11 nennt dafür einen BMI unter 18,5 (Claudino und andere 2019, doi:10.1186/s12916-019-1327-4), und die WHO spricht unter 18,5 von Untergewicht. GainPlate nimmt für den Schutzfall 17,5: Menschen zwischen 17,5 und 18,5, die gesund zunehmen wollen, behalten so ihre Zahlen; die 18,5 begrenzen Zielgewicht und Defizite ohnehin schon. GainPlate stellt keine Diagnose; die Schwelle bestimmt nur, ab wann die App vorsichtiger wird.";
+"sources.n38.bmi.protected" = "Die Schutzregeln für niedriges Gewicht folgen der Einteilung der WHO (https://www.who.int/data/nutrition/nlis/info/malnutrition-in-women) und ihren Diagnose-Leitlinien (doi:10.1186/s12916-019-1327-4). GainPlate stellt keine Diagnose. Fragen zu deinem Ziel besprichst du am besten mit deiner Ärztin oder deinem Arzt.";
+/* Ende */
 
 /* Widgets im Profil (30.11.) */
 "widgets.title" = "Widgets";
@@ -2018,6 +2031,7 @@
 "g29.phase.maintain.manual" = "Im manuellen Programm bleiben deine Zahlen, wie sie sind. Der Wochen-Abgleich misst dann gegen ein stabiles Gewicht.";
 "g29.phase.resume" = "Wieder aufbauen";
 "g29.phase.resume.d" = "Zurück zum Überschuss für dein Tempo. Hat sich dein Verbrauch beim Halten verschoben, geht der Überschuss vom neuen Wert aus.";
+"g29.phase.maintain.underweight" = "Dein Gewicht liegt im Bereich Untergewicht. Sprich bitte mit einer Ärztin oder einem Arzt, bevor du es hältst.";
 "g29.phase.protected" = "Halten bietet GainPlate hier nicht an, damit deine Ziele nicht ohne Begleitung sinken. Eine Pause des Abgleichs geht jederzeit.";
 "g29.lock" = "Ziel sperren";
 "g29.lock.d" = "Der Wochen-Abgleich ändert deine Ziele nie, solange die Sperre an ist. Er zeigt weiter, was Waage und Tagebuch sagen. Selbst ändern kannst du alles.";
@@ -2204,7 +2218,7 @@
 "plan3.goal.group" = "Mein Ziel";
 "plan3.goal.group.d" = "Wohin du willst, wie schnell und mit welchen Tageszielen.";
 "plan3.goal.targets" = "Tagesziele";
-"plan3.goal.targets.row" = "Kalorien, Eiweiß, Fett und Kohlenhydrate für jeden Tag.";
+"plan3.goal.targets.row" = "Kalorien und Eiweiß für jeden Tag.";
 "plan3.goal.targets.base" = "Grundziel";
 "plan3.goal.targets.inProgram" = "In deinem Programm stehen die Ziele je Wochentag. Du änderst sie unten unter „Wer die Zahlen festlegt“.";
 "plan3.goal.who" = "Wer die Zahlen festlegt";
@@ -2279,7 +2293,7 @@
 "plan3.page.goalEditor" = "Ziel und Tempo";
 "plan3.page.goalEditor.d" = "Wohin und wie schnell, ohne den Fragebogen neu zu beginnen.";
 "plan3.page.dailyTargets" = "Tagesziele";
-"plan3.page.dailyTargets.d" = "Kalorien, Eiweiß, Fett und Kohlenhydrate für jeden Tag.";
+"plan3.page.dailyTargets.d" = "Kalorien, Eiweiß, Kohlenhydrate und Fett für jeden Tag.";
 "plan3.page.program" = "Programm";
 "plan3.page.program.d" = "Wer die Zahlen festlegt: geführt, gemeinsam oder selbst.";
 "plan3.page.training" = "Trainingstage";
@@ -2362,8 +2376,8 @@
 "plan3.idx.program.k" = "Programm geführt gemeinsam manuell selbst Wochentag";
 "plan3.idx.training" = "Trainingstage und Zuschlag";
 "plan3.idx.training.k" = "Training Sport Trainingstag Zuschlag mehr essen oben drauf";
-"plan3.idx.goalMode" = "Halten, Definieren, Pause und Ziel sperren";
-"plan3.idx.goalMode.k" = "Halten Definieren Mini-Cut Pause sperren Sperre Urlaub erhalten Fett abbauen";
+"plan3.idx.goalMode" = "Halten, Pause und Ziel sperren";
+"plan3.idx.goalMode.k" = "Halten Pause sperren Sperre Urlaub erhalten Körperumbau";
 "plan3.idx.goalHistory" = "Zielverlauf";
 "plan3.idx.goalHistory.k" = "Verlauf frühere Ziele Änderungen";
 "plan3.idx.budget" = "Wochenbudget: Kalorien zwischen Tagen verschieben";
@@ -2728,7 +2742,7 @@
 "own4.idx.restore.k" = "Backup umziehen neues iPhone wiederherstellen einlesen importieren";
 "own4.idx.backupCreate" = "Sicherung erstellen";
 "own4.idx.backupCreate.k" = "Sicherung Backup erstellen verschlüsselt Datei Kopie";
-"own4.validFrom" = "Gilt ab heute, %@. Frühere Tage bleiben, wie sie waren.";
+"own4.validFrom" = "Gilt ab heute (%@). Frühere Tage bleiben, wie sie waren.";
 "own4.zv.filter" = "Filter";
 "own4.zv.filter.all" = "Alle";
 "own4.zv.filter.dailyTargets" = "Tagesziel";
@@ -2923,12 +2937,15 @@
 "dec5.ahead.title" = "Ziel vorausdenken";
 "dec5.ahead.toggle" = "Ziel vorausdenken";
 "dec5.ahead.d" = "Ab Werk aus. Beim Zunehmen steigt dein Verbrauch mit dem Gewicht. Wenn an: Schlägt der Wochen-Abgleich mehr vor, plant er diesen Anstieg für die nächsten vier Wochen schon mit ein, meist 10 bis 40 kcal. Du siehst den Anteil im Vorschlag. Nie beim Halten oder Definieren.";
+"dec5.ahead.d.off" = "Ab Werk aus. Beim Zunehmen steigt dein Verbrauch mit dem Gewicht. Wenn an: Schlägt der Wochen-Abgleich mehr vor, plant er diesen Anstieg für die nächsten vier Wochen schon mit ein, meist 10 bis 40 kcal. Du siehst den Anteil im Vorschlag. Nie beim Halten.";
 "dec5.ahead.now" = "Bei deinem Tempo sind das etwa %@ kcal mehr in einem Vorschlag zum Erhöhen.";
 "dec5.ahead.inactive" = "Gerade ohne Wirkung: Beim Halten und Definieren denkt GainPlate nicht voraus.";
+"dec5.ahead.inactive.off" = "Gerade ohne Wirkung: Beim Halten denkt GainPlate nicht voraus.";
 "dec5.weekly.ahead" = "Darin enthalten: %@ kcal vorausgedacht für die nächsten vier Wochen.";
 "dec5.floor.title" = "Untergrenze";
 "dec5.floor.purpose" = "Wozu: Dein Ziel geht nie unter diese Grenze, egal was ein Vorschlag sagt.";
 "dec5.floor.d" = "Die Untergrenze bleibt immer an. Du wählst nur, wie viel Abstand sie zu deinem Grundumsatz hält. Gilt für den Wochen-Abgleich, „Ziel und Tempo“ und Definieren.";
+"dec5.floor.d.off" = "Die Untergrenze bleibt immer an. Du wählst nur, wie viel Abstand sie zu deinem Grundumsatz hält. Gilt für den Wochen-Abgleich und „Ziel und Tempo“.";
 "dec5.floor.standard" = "Standard";
 "dec5.floor.standard.d" = "Nie unter 1,2 × deinem Grundumsatz.";
 "dec5.floor.higher" = "Höher";
@@ -3138,7 +3155,7 @@
 "alltag.water.purpose" = "Wie viel du heute getrunken hast, mit einem Tipp eingetragen.";
 "alltag.water.today" = "Heute";
 "alltag.water.glasses" = "%d Gläser";
-"alltag.water.ml" = "ca. %d ml";
+"alltag.water.ml" = "%d ml";
 "alltag.water.goal" = "Ziel: %d Gläser";
 "alltag.water.ofGoal" = "%d von %d Gläsern";
 "alltag.water.add" = "+1 Glas";
@@ -4136,12 +4153,13 @@
 "p9.measure.empty" = "Noch keine Maße eingetragen.";
 "p9.fat.purpose" = "Hier steht dein Körperfett, wenn du es selbst einträgst.";
 "p9.fat.empty" = "Noch kein Wert eingetragen.";
-"p9.notice.handEnded" = "Dein Gewichtstrend liegt unter einem BMI von 18,5. Darum liegt dein selbst gesetztes Tagesziel jetzt höchstens 10 Prozent unter deinem geschätzten Verbrauch. Bei Fragen sprich mit deiner Ärztin oder deinem Arzt.";
+"p9.notice.handEnded" = "Dein Gewichtstrend liegt unter einem BMI von 18,5. Darum liegt dein selbst gesetztes Tagesziel jetzt nicht mehr unter deinem geschätzten Verbrauch. Bei Fragen sprich mit deiner Ärztin oder deinem Arzt.";
 "p9.notice.handNotAllowed" = "Dein selbst gesetztes Tagesziel lag mehr als 10 Prozent unter deinem geschätzten Verbrauch. Unter einem BMI von 20 setzt GainPlate kein größeres Minus beim Essen, darum liegt es jetzt an dieser Grenze.";
 "p9.notice.handCapped" = "Dein selbst gesetztes Tagesziel lag weiter unter deinem geschätzten Verbrauch, als GainPlate beim Abnehmen erlaubt. Darum hat GainPlate es auf diese Grenze angehoben.";
 "p9.notice.handProtected" = "Dein selbst gesetztes Tagesziel lag unter deinem geschätzten Verbrauch. Wegen deiner Angaben beim Start liegt es jetzt bei deinem Verbrauch. Besprich Änderungen bitte mit deiner Ärztin, deinem Arzt oder deinem Behandlungsteam.";
 "p9.notice.handHealth" = "Dein selbst gesetztes Tagesziel lag mehr als 10 Prozent unter deinem geschätzten Verbrauch. Das gilt wie Abnehmen, und dafür fehlt die kurze Gesundheitsfrage, oder deine Antwort oder dein Alter lassen es nicht zu. Darum liegt es jetzt an dieser Grenze.";
 "p9.notice.handLeeway" = "Dein selbst gesetztes Tagesziel lag mehr als 10 Prozent unter deinem geschätzten Verbrauch. Das wäre Abnehmen, und das bietet GainPlate noch nicht an. Darum hat GainPlate es einmal auf diese Grenze angehoben.";
+"p9.notice.defineOff" = "Definieren ist im Moment ausgeschaltet. Dein Plan ist zurück beim Aufbau mit deinem früheren Tagesziel.";
 "p9.program.leeway" = "Dein Tagesziel kann bis zu 10 Prozent unter deinem geschätzten Verbrauch liegen. Weiter darunter wäre Abnehmen, und das bietet GainPlate noch nicht an.";
 "p9.program.protected" = "Wegen deiner Angaben beim Start liegt dein Tagesziel nicht unter deinem geschätzten Verbrauch.";
 "p9.program.healthIntro" = "Dein Tagesziel kann bis zu 10 Prozent unter deinem geschätzten Verbrauch liegen. Weiter darunter wäre Abnehmen, dafür zuerst eine kurze Frage.";
@@ -4150,3 +4168,268 @@
 /* Paket USDA Anfang (neue Texte nur zwischen diesen Zeilen) */
 "usda.p2.sourceLine" = "Quelle: %@";
 /* Paket USDA Ende */
+/* Paket Körperumbau */
+"recomp.q.title" = "Körperumbau";
+"recomp.q.sub" = "Gewicht halten, Fokus auf Krafttraining und Eiweiß";
+"recomp.line" = "Körperumbau: Gewicht halten, Fokus auf Krafttraining und Eiweiß";
+"recomp.fact" = "Das Ziel hält dein Gewicht. Ob sich dein Körper verändert, zeigen Maße und Fotos, nicht die Waage.";
+"recomp.phase" = "Körperumbau · Woche %d";
+"recomp.status" = "Körperumbau";
+"recomp.status.locked" = "Körperumbau · gesperrt";
+"recomp.badge" = "Körperumbau: Ziel ist ein stabiles Gewicht";
+"recomp.now" = "Gerade: Körperumbau. Deine Ziele liegen beim geschätzten Verbrauch, ohne Überschuss, wie beim Halten.";
+"recomp.card.title" = "Körperumbau";
+"recomp.card.d" = "Rechnet wie Halten: Tagesziel beim geschätzten Verbrauch, kein Überschuss, kein Minus. Eiweiß und Maße stehen weiter vorne.";
+"recomp.start" = "Körperumbau beginnen";
+"recomp.switch" = "Zu Körperumbau wechseln";
+"recomp.end" = "Nur halten";
+"recomp.end.d" = "Deine Ziele bleiben, wie sie sind. Eiweiß und Maße stehen dann nur nicht mehr vorne.";
+"recomp.protein" = "Eiweiß geht auf die höhere Stufe, die GainPlate auch bei mehr als 2 Jahren Training nutzt (2,0 g je kg). Ändern kannst du es jederzeit unter „Tagesziele“.";
+"recomp.protein.kept" = "Eiweiß bleibt wie beim Halten. Wenn bei der Frage zu Schwangerschaft und Erkrankungen etwas zutrifft, sie offen ist oder dein BMI bei 30 oder höher liegt, erhöht GainPlate es nicht von selbst. Ändern kannst du es jederzeit unter „Tagesziele“.";
+"recomp.history" = "Ab hier Körperumbau";
+"recomp.progress.title" = "Maße und Fotos";
+"recomp.progress.open" = "Körper ansehen";
+"recomp.plan.subtitle" = "Dein Tagesziel liegt bei deinem geschätzten Verbrauch, wie beim Halten. Ob sich dein Körper verändert, zeigen Maße und Fotos, nicht die Waage.";
+/* Paket Körperumbau Ende */
+/* Paket P3 Durchstich Heute (neue Oberfläche) */
+"nt3.left.gain" = "kcal noch bis zum Ziel";
+"nt3.left.budget" = "kcal übrig";
+"nt3.eaten" = "%@ kcal gegessen";
+"nt3.goal" = "Ziel: %@ kcal";
+"nt3.tile.of" = "%@ von %@ g";
+"nt3.tile.only" = "%@ g";
+"nt3.row.kcal" = "%@ kcal";
+"nt3.list.title" = "Heute eingetragen";
+"nt3.empty" = "Noch nichts eingetragen. Tippe auf den Foto-Knopf, dann steht hier deine erste Mahlzeit.";
+/* Paket P3 Ende */
+
+/* Paket P4/P5 (neue Oberfläche): Wochenleiste und Eintragen-Blatt */
+"np45.week.a11y" = "Woche";
+"np45.day.entries" = "%@, Einträge vorhanden";
+"np45.day.none" = "%@, nichts eingetragen";
+"np45.day.today" = "%@, heute";
+"np45.sheet.title" = "Eintragen";
+"np45.choice.photo" = "Foto";
+"np45.choice.barcode" = "Strichcode";
+"np45.choice.search" = "Suchen";
+"np45.choice.training" = "Training";
+"np45.choice.weight" = "Gewicht";
+"np45.choice.photo.d" = "Mahlzeit fotografieren";
+"np45.choice.barcode.d" = "Packung einscannen";
+"np45.choice.search.d" = "Lebensmittel finden";
+"np45.choice.training.d" = "Bewegung eintragen";
+"np45.choice.weight.d" = "Wiegung eintragen";
+/* Paket P4/P5 Ende */
+/* Paket P6 Neuaufbau Anfang */
+"nq6.goal.build" = "Aufbauen";
+"nq6.goal.build.sub" = "Langsam und gleichmäßig zulegen";
+"nq6.target.title" = "Dein Zielgewicht";
+"nq6.pace.title" = "Wie schnell möchtest du vorankommen?";
+"nq6.pace.sub" = "Du kannst das Tempo später jederzeit ändern. Das sind Richtwerte, keine Zusagen.";
+"nq6.pace.slow" = "Langsam";
+"nq6.pace.slow.sub" = "300 kcal mehr am Tag, ca. 1 kg im Monat";
+"nq6.pace.standard" = "Empfohlen";
+"nq6.pace.standard.sub" = "375 kcal mehr am Tag, ca. 1,3 kg im Monat";
+"nq6.pace.fast" = "Zügig";
+"nq6.pace.fast.sub" = "450 kcal mehr am Tag, ca. 1,7 kg im Monat";
+/* Paket P6 Neuaufbau Ende */
+
+/* Paket P8 Neuaufbau: Texte für alle drei Ziele (nur neue Oberfläche) */
+"one.hint.ns" = "Aus dem Foto geschätzt, nicht gewogen. Kann um etwa ein Viertel bis ein Drittel abweichen. Bei kleinen Portionen schätzt das Foto oft zu hoch. Lebensmittel und Gramm kannst du anpassen.";
+"one.hint.small.ns" = "Aus dem Foto geschätzt, nicht gewogen. Bei kleinen Portionen schätzt das Foto oft zu hoch. Lebensmittel und Gramm kannst du anpassen.";
+"one.text.hint.ns" = "Aus deiner Beschreibung geschätzt, nicht gewogen. Kann um etwa ein Viertel bis ein Drittel abweichen. Bei kleinen Portionen ist die Schätzung oft zu hoch.";
+"one.text.hint.small.ns" = "Aus deiner Beschreibung geschätzt, nicht gewogen. Bei kleinen Portionen ist die Schätzung oft zu hoch. Wenn du die Menge kennst, trag sie lieber von Hand ein.";
+"one.today.note.ns" = "Heute sind Foto-Schätzungen dabei. Die Zahlen sind ungefähr und gerundet.";
+"nt8.eaten.est" = "ca. %@ kcal gegessen";
+"nt8.left.build" = "kcal noch offen";
+"nt8.plan.source.hold" = "Mifflin-St-Jeor-Formel und dein geschätzter Verbrauch, ohne Überschuss";
+/* Paket P8 Neuaufbau Ende */
+/* Paket P12 Fortschritt Anfang */
+"np12.weight.title" = "Gewicht";
+"np12.weight.none" = "Noch kein Gewicht eingetragen.";
+"np12.weight.goal" = "Dein Ziel: %@";
+"np12.weight.expected" = "Voraussichtlich ca. %@";
+"np12.weight.chart.empty" = "Mit zwei Wiegungen siehst du hier deine Kurve.";
+"np12.week.title" = "Diese Woche";
+"np12.week.sub" = "Gegessen pro Tag, gestrichelt dein Tagesziel.";
+"np12.week.calm" = "Die Tage, an denen du etwas eingetragen hast.";
+"np12.streak.title" = "Serie";
+"np12.streak.none" = "Trag heute etwas ein, dann beginnt deine Serie.";
+"np12.streak.one" = "1 Tag in Folge";
+"np12.streak.many" = "%d Tage in Folge";
+/* Paket P12 Fortschritt Ende */
+/* Paket P13 Neuaufbau Profil */
+"np13.title" = "Profil";
+"np13.row.angaben" = "Meine Angaben";
+"np13.row.angaben.d" = "Dein Name und die Angaben zu dir.";
+"np13.row.goals" = "Meine Ziele";
+"np13.row.goals.d" = "Zielgewicht, Tempo und deine Tagesziele.";
+"np13.row.reminders" = "Erinnerungen";
+"np13.row.reminders.d" = "Wann die App dich ans Essen und Wiegen erinnert.";
+"np13.row.health" = "Apple Health";
+"np13.row.health.d" = "Gewicht und Schritte mit Apple Health austauschen.";
+"np13.row.subscription" = "Abo";
+"np13.row.subscription.d" = "Was Premium enthält, Gutschein einlösen, kündigen.";
+"np13.row.data" = "Export und Sicherung";
+"np13.row.data.d" = "Deine Daten als Tabelle sichern oder auf ein anderes Gerät mitnehmen.";
+"np13.row.help" = "Hilfe";
+"np13.row.help.d" = "Antworten auf häufige Fragen und Kontakt.";
+"np13.row.legal" = "Rechtliches";
+"np13.row.legal.d" = "Datenschutz, Bedingungen und woher die Zahlen kommen.";
+"np13.row.deleteAll" = "Alle Daten löschen";
+"np13.row.deleteAll.d" = "Entfernt alles, was auf diesem Gerät gespeichert ist.";
+"np13.legal.privacy" = "Datenschutzerklärung";
+"np13.legal.terms" = "Nutzungsbedingungen";
+"np13.legal.sources" = "Quellen und Methoden";
+"np13.sub.get" = "Premium holen";
+"np13.sub.restore" = "Käufe wiederherstellen";
+"np13.sub.manage" = "Abo verwalten oder kündigen";
+"np13.sub.footer" = "Kündigen geht jederzeit mit einem Fingertipp in den Einstellungen von Apple.";
+"np13.delete.confirmTitle" = "Alle Daten löschen?";
+"np13.delete.confirm" = "Alles löschen";
+"np13.delete.cancel" = "Abbrechen";
+"np13.delete.message" = "Alle Einträge, dein Plan und deine Einstellungen werden von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.";
+/* Paket P13 Neuaufbau Ende */
+/* Paket P14 Neuaufbau Anfang */
+"np14.training.title" = "Training eintragen";
+"np14.training.duration" = "Dauer";
+"np14.training.kcal" = "Richtwert: etwa %d kcal";
+"np14.weight.title" = "Gewicht eintragen";
+"np14.weight.less" = "Weniger";
+"np14.weight.more" = "Mehr";
+"np14.save" = "Speichern";
+"np14.cancel" = "Abbrechen";
+/* Paket P14 Neuaufbau Ende */
+/* Paket P11 Neuaufbau Anfang */
+"np11.title" = "Strichcode";
+"np11.scan.hint" = "Halte die Kamera auf den Strichcode der Packung. Gesendet wird nur die Nummer an Open Food Facts.";
+"np11.loading" = "Produkt wird gesucht";
+"np11.invalid" = "Das ist keine gültige Strichcode-Nummer.";
+"np11.kcalUnit" = "kcal";
+"np11.macroG" = "%@ g";
+"np11.less" = "Weniger";
+"np11.more" = "Mehr";
+"np11.serving.named" = "%@ (%@)";
+"np11.slot" = "Mahlzeit";
+"np11.add" = "Eintragen";
+"np11.again" = "Anderen Code scannen";
+"np11.retry" = "Noch einmal versuchen";
+"np11.hand" = "Von Hand anlegen";
+"np11.source.package" = "Nährwerte laut Packung, Quelle Open Food Facts. Auf die gewählte Menge umgerechnet.";
+"np11.source.corrected" = "Von dir berichtigte Werte, nur auf diesem iPhone gespeichert.";
+"np11.source.own" = "Deine eigenen Werte, auf die gewählte Menge umgerechnet.";
+"np11.unknown.title" = "Diesen Code kennen wir noch nicht";
+"np11.unknown.body" = "Lies die Werte vom Etikett ab oder leg das Lebensmittel von Hand an. Danach erkennt GainPlate den Code sofort.";
+"np11.unknown.code" = "Code %@";
+"np11.offline.title" = "Keine Verbindung";
+"np11.offline.body" = "Ohne Netz kann das Produkt nicht nachgeschlagen werden. Versuch es gleich noch einmal oder leg es von Hand an.";
+/* Paket P11 Neuaufbau Ende */
+
+/* Test-Schalter nahe Fassung */
+"ns.test.switch" = "Neue Oberfläche (Test)";
+"ns.test.switch.d" = "Nur in der Test-Fassung: zwischen der bisherigen und der neuen Oberfläche wechseln. Deine Einträge bleiben gleich.";
+
+/* Auflage Angaben und Kennzeichen */
+"pd1.sex" = "Geschlecht";
+"pd1.birthYear" = "Geburtsjahr";
+"pd1.height" = "Größe";
+"pd1.footer" = "Daraus rechnet GainPlate deinen Grundumsatz. Dein Ziel, dein Tempo und dein Zielgewicht bleiben. Dein Gewicht trägst du beim Wiegen ein.";
+"pd1.save" = "Speichern";
+"pd1.saved" = "Gespeichert. Dein Plan ist mit den neuen Angaben neu gerechnet.";
+"pd1.underAge" = "GainPlate ist für Erwachsene ab 18 Jahren. Bitte wähle dein richtiges Geburtsjahr.";
+"pd1.heightRange" = "Bitte gib eine Größe zwischen 140 und 220 cm an.";
+"pd1.name" = "Name";
+"pd1.reanswer" = "Fragen neu beantworten";
+"pd1.reanswer.confirmTitle" = "Fragen neu beantworten?";
+"pd1.reanswer.message" = "Du gehst die Fragen noch einmal durch und bekommst einen neuen Plan. Deine Einträge bleiben erhalten.";
+"pd1.reanswer.confirm" = "Neu beantworten";
+"pd1.estimated" = "geschätzt";
+
+/* Neue Oberfläche: Menüleiste */
+"ns.tab.profile" = "Profil";
+
+/* Neue Oberfläche: Bild-Beispiel kleine Portion (ein Schenkel) */
+"ns.shot.small.name" = "Gegrillter Hähnchenschenkel";
+"ns.shot.small.item" = "Hähnchenschenkel mit Haut, gegrillt";
+"ns.shot.small.measure" = "1 Schenkel";
+
+/* Neue Oberfläche: Zeitraum der Gewichtskurve */
+"ns.range.title" = "Zeitraum";
+"ns.range.month" = "1 M";
+"ns.range.quarter" = "3 M";
+"ns.range.half" = "6 M";
+"ns.range.all" = "Alles";
+"bls.source" = "Nährwerte: Max Rubner-Institut, Bundeslebensmittelschlüssel 4.0";
+"ns.search.title" = "Suchen";
+"ns.search.placeholder" = "Lebensmittel suchen";
+"ns.search.saved" = "Gespeichert";
+"ns.search.recent" = "Zuletzt";
+"ns.search.describe" = "Mit Worten beschreiben";
+"ns.search.describe.d" = "Die Werte werden aus deinem Text geschätzt.";
+"ns.search.emptyIdle" = "Hier erscheinen deine gespeicherten und zuletzt gegessenen Lebensmittel. Such oben nach etwas, um zu beginnen.";
+"ns.search.tooShort" = "Gib mindestens zwei Buchstaben ein.";
+"ns.search.loading" = "Suche läuft …";
+"ns.search.empty" = "Nichts gefunden für „%@“. Beschreibe es mit Worten oder lege es von Hand an.";
+"ns.search.offline" = "Gerade keine Verbindung. Eigenes und Gespeichertes findest du trotzdem.";
+"ns.search.offlineNote" = "Keine Verbindung: nur Eigenes und Grundlebensmittel.";
+"ns.search.hits" = "Treffer";
+"ns.search.mine" = "Deine Lebensmittel";
+"ns.search.save" = "Speichern";
+"ns.search.unsave" = "Nicht mehr speichern";
+
+/* Neue Oberfläche: Knopf im leeren Heute */
+"ns.today.add" = "Mahlzeit eintragen";
+
+/* Neue Oberfläche: Hinweis auf dem fertigen Plan */
+"ns.plan.editLater" = "Kalorien und Nährwerte kannst du jederzeit unter Profil › Meine Ziele anpassen.";
+
+/* Neue Oberfläche: Lesezeichen in der Eintrags-Ansicht */
+"ns.detail.save" = "Merken";
+"ns.detail.unsave" = "Nicht mehr merken";
+
+/* Neue Oberfläche: Veränderung im Zeitraum */
+"ns.range.change" = "%@ in diesem Zeitraum";
+/* Neue Oberfläche P4: Auswertung im Hintergrund */
+"ns.pending.running" = "Wird ausgewertet …";
+"ns.pending.running.d" = "Du kannst weitermachen. Das Ergebnis erscheint hier.";
+"ns.pending.ready" = "Fertig ausgewertet";
+"ns.pending.open" = "Ansehen und eintragen";
+"ns.pending.rejected" = "Dieses Foto passt nicht";
+"ns.pending.failed" = "Auswertung hat nicht geklappt";
+"ns.pending.retry" = "Noch einmal";
+"ns.pending.remove" = "Entfernen";
+
+/* Neue Oberfläche: Tagesziele */
+"ns.goals.balance" = "Die Werte gehen immer auf: Änderst du Kalorien oder Eiweiß, passen sich die Kohlenhydrate an. Änderst du Kohlenhydrate oder Fett, passen sich die Kalorien an.";
+"ns.goals.range" = "Möglich: %@ bis %@";
+"ns.goals.clamped" = "Wird als %@ gesichert.";
+"ns.goals.save" = "Sichern";
+"ns.goals.cancel" = "Abbrechen";
+
+/* Neue Oberfläche: Weg zum Ziel */
+"ns.goal.progress" = "%@ %% des Wegs zum Ziel";
+
+/* Neue Oberfläche: Ziel und Tempo beim Halten */
+"ns.goal.hold.info" = "Beim Halten und beim Körperumbau bleibt dein Gewicht etwa gleich. Darum gibt es hier kein Zielgewicht und kein Tempo. Kalorien und Nährwerte stellst du unter „Tagesziele“ ein.";
+/* P4: gesicherte Auswertung abgelaufen */
+"ns.pending.expired" = "Eine ältere Foto-Auswertung wurde nach 7 Tagen ohne Öffnen entfernt.";
+
+"ns.micro.fiber" = "Ballaststoffe";
+"ns.micro.sugar" = "Zucker";
+"ns.micro.sodium" = "Natrium";
+"ns.micro.note" = "Aus Packungs- und Listenwerten. Foto-Schätzungen nennen diese Werte nicht.";
+"ns.pages.a11y" = "Karte %d von %d";
+"ns.kcal.eatenBig" = "kcal gegessen";
+"ns.kcal.toggle.hint" = "Wechselt zwischen offen und gegessen";
+"ns.search.tabs" = "Ansicht";
+"ns.search.tab.all" = "Alle";
+"ns.search.tab.dishes" = "Mahlzeiten";
+"ns.search.tab.foods" = "Lebensmittel";
+"ns.search.tab.saved" = "Gespeichert";
+"ns.search.createDish" = "Mahlzeit erstellen";
+"ns.search.createFood" = "Lebensmittel anlegen";
+"ns.search.dishes.empty" = "Noch keine eigenen Mahlzeiten. Lege eine aus mehreren Zutaten an, dann trägst du sie mit einem Tipp ein.";
+"ns.search.foods.empty" = "Noch keine eigenen Lebensmittel. Lege eins mit den Werten von der Packung an.";
+"ns.search.saved.empty" = "Noch nichts gespeichert. Tippe bei einem Eintrag auf das Lesezeichen.";
+"ns.water.add.a11y" = "%d Milliliter Wasser eintragen";
+"ns.week.average" = "Ø %@ kcal an Tagen mit Einträgen";

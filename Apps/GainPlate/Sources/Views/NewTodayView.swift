@@ -1,0 +1,619 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Schlankes „Heute“ der neuen Oberfläche (Paket P3): Kopf mit Datum, eine Karte mit Kalorien (Zahl, gegessen, Ziel, Ring),
+/// drei Nährwert-Kacheln, darunter „Heute eingetragen“. Aussehen nur über `SurfaceStyle.current`.
+/// Schutzfall und zahlenarme Ansicht: wie auf der alten Tageskarte keine Zahlen (`ProtectionGate`).
+struct NewTodayView: View {
+    /// Öffnet das Blatt „Eintragen“ (wie der Mittelknopf); für den Knopf im leeren Zustand.
+    var onAdd: (() -> Void)? = nil
+    /// P4: Foto-Auswertungen im Hintergrund (Karten oben in „Heute eingetragen“) und Öffnen einer fertigen.
+    var pendingMeals: PendingMeals? = nil
+    var onOpenPending: ((PendingScan<MealAnalysis>) -> Void)? = nil
+    @Environment(\.modelContext) private var context
+    @Environment(PlanStore.self) private var planStore
+    @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
+    /// Gespeicherte Mahlzeiten (Lesezeichen), damit ein Foto-Gericht ohne Zutaten gemerkt werden kann (Durchklick P7).
+    @Query private var favorites: [FavoriteMeal]
+    @Query(sort: \ExerciseEntry.date) private var exercises: [ExerciseEntry]
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+
+    private var style: SurfaceStyle { SurfaceStyle.current }
+    @AppStorage("ns.kcalShowsEaten") private var showsEatenBig = false
+    /// Gewählter Tag der Wochenleiste; `nil` = heute.
+    @State private var selectedDay: Date?
+    private var day: Date { NewTodayWeek.chosenDay(selectedDay) }
+    private var isToday: Bool { Calendar.current.isDateInToday(day) }
+    private var todayMeals: [Meal] { meals.on(day) }
+    private var summary: NewTodaySummary { NewTodaySummary.make(plan: planStore.plan, meals: meals, day: day) }
+    private var gate: GateState {
+        GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
+    }
+    private var showsNumbers: Bool { ProtectionGate.display(.todayDayCard, gate).showsNumbers }
+    private var rowsShowNumbers: Bool { EntryNumbers.inRows(gate) }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                header
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                weekStrip
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                // Schutz-Hinweis wie auf der alten Seite (z. B. nach geänderten Angaben, Definieren ausgeschaltet).
+                SafetyNoticeCard()
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                if showsNumbers {
+                    // Wisch-Karten wie im Leitbild (D22): Kalorien + Makros, weitere Nährwerte, Wasser.
+                    NewTodayPages(meals: todayMeals, showsWater: ProtectionGate.shows(.waterSteps, gate), isToday: isToday,
+                                  day: day) {
+                        VStack(spacing: style.spacing.s) {
+                            kcalCard
+                            macroTiles
+                        }
+                    }
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                } else {
+                    kcalCard
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
+                Text(T("nt3.list.title"))
+                    .font(.headline)
+                    .foregroundColor(style.primaryText.color)
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                if let pendingMeals, pendingMeals.expiredCount > 0 {
+                    // Ruhiger Hinweis: eine gesicherte Foto-Auswertung lag zu lange ungeöffnet (Prüfer-Bedingung, 7 Tage).
+                    HStack(alignment: .top, spacing: style.spacing.s) {
+                        Text(T("ns.pending.expired"))
+                            .font(.footnote)
+                            .foregroundColor(style.secondaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Button {
+                            pendingMeals.expiredCount = 0
+                        } label: {
+                            Image(systemName: "xmark")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundColor(style.secondaryText.color)
+                                .frame(width: 32, height: 32)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("ns.pending.remove"))
+                    }
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
+                if let pendingMeals {
+                    ForEach(pendingMeals.scans) { pending in
+                        pendingCard(pending, store: pendingMeals)
+                            .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    }
+                }
+                // Training in derselben Liste wie im Leitbild (D26). Ändert das Tagesziel nicht (Entscheidung offen).
+                if ExerciseRules.showsSection(gate) {
+                    ForEach(ExerciseRules.entries(exercises, on: day)) { entry in
+                        ExerciseRow(entry: entry, showsKcal: ExerciseRules.showsKcal(gate))
+                            .foregroundColor(style.primaryText.color)
+                            .surfaceCard()
+                            .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button(role: .destructive) {
+                                    context.delete(entry)
+                                    try? context.save()
+                                } label: {
+                                    Text(T("common.delete"))
+                                }
+                            }
+                    }
+                }
+                if todayMeals.isEmpty && (pendingMeals?.scans.isEmpty ?? true) {
+                    // Leerer Zustand mit einem Satz und einem Knopf (Branchenstandard).
+                    VStack(alignment: .leading, spacing: style.spacing.s) {
+                        Text(T("nt3.empty"))
+                            .font(.subheadline)
+                            .foregroundColor(style.secondaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let onAdd {
+                            Button(action: onAdd) {
+                                Label(T("ns.today.add"), systemImage: "plus")
+                            }
+                            .buttonStyle(SurfaceSecondaryButtonStyle())
+                        }
+                    }
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                } else {
+                    ForEach(todayMeals) { meal in
+                        NavigationLink {
+                            MealDetailView(meal: meal)
+                        } label: {
+                            mealRow(meal)
+                        }
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                            let saved: Bool = Favorites.isFavorite(meal, in: favorites)
+                            Button {
+                                Favorites.toggle(meal, favorites: favorites, in: context)
+                            } label: {
+                                Label(saved ? T("ns.detail.unsave") : T("ns.detail.save"),
+                                      systemImage: saved ? "bookmark.slash" : "bookmark")
+                            }
+                            .tint(style.kcalAccent.color)
+                            // Dieselbe Mahlzeit gleich noch einmal (Branchenstandard „nochmal eintragen“).
+                            Button {
+                                EntryService(context: context).repeatMeal(meal)
+                                Haptics.success()
+                            } label: {
+                                Label(T("meal.again"), systemImage: "arrow.counterclockwise")
+                            }
+                            .tint(style.secondaryText.color)
+                        }
+                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                            Button(role: .destructive) {
+                                EntryService(context: context).removeAndSave(meal)
+                            } label: {
+                                Text(T("common.delete"))
+                            }
+                        }
+                        // Dieselben Aktionen per langem Drücken, für alle, die das Wischen nicht kennen (D17).
+                        .contextMenu {
+                            let saved: Bool = Favorites.isFavorite(meal, in: favorites)
+                            Button {
+                                Favorites.toggle(meal, favorites: favorites, in: context)
+                            } label: {
+                                Label(saved ? T("ns.detail.unsave") : T("ns.detail.save"),
+                                      systemImage: saved ? "bookmark.slash" : "bookmark")
+                            }
+                            Button {
+                                EntryService(context: context).repeatMeal(meal)
+                                Haptics.success()
+                            } label: {
+                                Label(T("meal.again"), systemImage: "arrow.counterclockwise")
+                            }
+                            Button(role: .destructive) {
+                                EntryService(context: context).removeAndSave(meal)
+                            } label: {
+                                Label(T("common.delete"), systemImage: "trash")
+                            }
+                        }
+                    }
+                }
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .background(style.background.color)
+            .toolbar(.hidden, for: .navigationBar)
+        }
+    }
+
+    private var rowInsets: EdgeInsets {
+        EdgeInsets(top: style.spacing.s, leading: style.spacing.m, bottom: style.spacing.s, trailing: style.spacing.m)
+    }
+
+    // MARK: Kopf
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: style.spacing.xs) {
+            Text(isToday ? T("today.today") : day.formatted(.dateTime.weekday(.wide)))
+                .font(.largeTitle.weight(.bold))
+                .foregroundColor(style.primaryText.color)
+            Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                .font(.subheadline)
+                .foregroundColor(style.secondaryText.color)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Wochenleiste
+
+    /// Sieben Tage der Woche; Punkt = Tag hat Einträge, Ring = heute, gefüllt = gewählter Tag. Zeigt keine Zahlen.
+    private var weekStrip: some View {
+        HStack(spacing: style.spacing.xs) {
+            ForEach(NewTodayWeek.days(containing: .now), id: \.self) { d in
+                weekDay(d)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        // Sieben Kreise passen bei Bedienungshilfen-Schriftgrößen nicht nebeneinander; jeder Tag hat einen eigenen Vorlesetext.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(T("np45.week.a11y"))
+    }
+
+    private func weekDay(_ d: Date) -> some View {
+        let selected: Bool = Calendar.current.isDate(d, inSameDayAs: day)
+        let today: Bool = Calendar.current.isDateInToday(d)
+        let has: Bool = NewTodayWeek.hasEntries(d, meals: meals)
+        let name: String = d.formatted(.dateTime.weekday(.wide).day().month(.wide))
+        let label: String = today ? T("np45.day.today", name) : (has ? T("np45.day.entries", name) : T("np45.day.none", name))
+        return Button {
+            selectedDay = today ? nil : d
+        } label: {
+            VStack(spacing: style.spacing.xs) {
+                Text(d.formatted(.dateTime.weekday(.narrow)))
+                    .font(.caption)
+                    .foregroundColor(style.secondaryText.color)
+                ZStack {
+                    Circle()
+                        .fill(selected ? style.primaryButtonFill.color : Color.clear)
+                    Circle()
+                        .strokeBorder(today ? style.kcalAccent.color : style.cardBorder.color, lineWidth: today ? 2 : 1)
+                    // Tagesring: wie weit das Kalorienziel an diesem Tag erreicht ist; nur wo Zahlen gezeigt werden.
+                    if showsNumbers && has {
+                        Circle()
+                            .trim(from: 0, to: NewTodayWeek.progress(d, plan: planStore.plan, meals: meals))
+                            .stroke(style.kcalAccent.color, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                            .padding(1.5)
+                    }
+                    Text(d.formatted(.dateTime.day()))
+                        .font(.subheadline.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundColor(selected ? style.primaryButtonText.color : style.primaryText.color)
+                }
+                .frame(width: 36, height: 36)
+                Circle()
+                    .fill(has ? style.kcalAccent.color : Color.clear)
+                    .frame(width: 6, height: 6)
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    // MARK: Hintergrund-Auswertung (P4)
+
+    private func pendingCard(_ pending: PendingScan<MealAnalysis>, store: PendingMeals) -> some View {
+        let card: PendingCard = PendingCard.make(pending.state)
+        return HStack(alignment: .top, spacing: style.spacing.s) {
+            if let image = pending.images.first {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 56, height: 56)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: style.spacing.xs) {
+                HStack(spacing: style.spacing.xs) {
+                    if card == .running { ProgressView().controlSize(.small) }
+                    Text(T(card.titleKey))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(style.primaryText.color)
+                }
+                switch card {
+                case .running:
+                    Text(T("ns.pending.running.d"))
+                        .font(.footnote)
+                        .foregroundColor(style.secondaryText.color)
+                case .ready:
+                    Button(T("ns.pending.open")) { onOpenPending?(pending) }
+                        .buttonStyle(SurfaceSecondaryButtonStyle())
+                case .rejected(let tip):
+                    Text(tip)
+                        .font(.footnote)
+                        .foregroundColor(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                case .failed:
+                    Button(T("ns.pending.retry")) { store.retry(pending.id) }
+                        .buttonStyle(SurfaceSecondaryButtonStyle())
+                }
+            }
+            Spacer(minLength: 0)
+            Button {
+                store.remove(pending.id)
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(style.secondaryText.color)
+                    .frame(width: 32, height: 32)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("ns.pending.remove"))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .contentShape(Rectangle())
+        .onTapGesture { if card == .ready { onOpenPending?(pending) } }
+    }
+
+    // MARK: Kalorien-Karte
+
+    @ViewBuilder
+    private var kcalCard: some View {
+        if showsNumbers {
+            kcalContent
+        } else {
+            calmCard
+        }
+    }
+
+    /// Ohne Zahlen: nur die Anzahl der Einträge, wie `TodayDayCard.calmContent`.
+    private var calmCard: some View {
+        let count: Int = todayMeals.count
+        let title: String = count == 0 ? T("prot4.today.none") : (count == 1 ? T("prot4.today.one") : T("prot4.today.meals", count))
+        return VStack(alignment: .leading, spacing: style.spacing.xs) {
+            Text(title)
+                .font(.title3.weight(.semibold))
+                .foregroundColor(style.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(gate.protection ? T("prot4.today.calm.d") : T("astra1.today.fewNumbers"))
+                .font(.footnote)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
+    }
+
+    private var kcalContent: some View {
+        let s: NewTodaySummary = summary
+        return VStack(alignment: .leading, spacing: style.spacing.s) {
+            HStack(spacing: style.spacing.m) {
+                VStack(alignment: .leading, spacing: style.spacing.xs) {
+                    // Antippen der großen Zahl wechselt zwischen „übrig“ und „gegessen“ (D23, Leitbild).
+                    Button {
+                        showsEatenBig.toggle()
+                        Haptics.tap()
+                    } label: {
+                        if showsEatenBig { eatenBig(s) } else { leftText(s) }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(T("ns.kcal.toggle.hint"))
+                    if !showsEatenBig {
+                        Text(T(NewSurfaceWording.eatenKey(estimate: s.hasEstimates), kcalString(s.eaten.kcal, estimate: s.hasEstimates)))
+                            .font(.subheadline)
+                            .foregroundColor(style.secondaryText.color)
+                    }
+                    Text(T("nt3.goal", s.targets.kcal.whole))
+                        .font(.subheadline)
+                        .foregroundColor(style.secondaryText.color)
+                }
+                Spacer(minLength: style.spacing.s)
+                ring(progress: s.kcalProgress)
+            }
+            if s.hasEstimates {
+                Text(T(NewSurfaceWording.key("one.today.note")))
+                    .font(.footnote)
+                    .foregroundColor(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Große Zahl mit Beschriftung. Bei Halten und Körperumbau „übrig“ (Budget), beim Aufbau „noch bis zum Ziel“.
+    @ViewBuilder
+    private func leftText(_ s: NewTodaySummary) -> some View {
+        switch s.left {
+        case .open(let value):
+            VStack(alignment: .leading, spacing: 0) {
+                Text(value.whole)
+                    .font(.system(size: 44, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .foregroundColor(style.primaryText.color)
+                Text(T(NewSurfaceWording.leftKey(plan: planStore.plan, budget: s.isBudget)))
+                    .font(.subheadline)
+                    .foregroundColor(style.secondaryText.color)
+            }
+        case .likely:
+            Text(s.isBudget ? T("all1.dash.likelyFull") : T("dash.likely"))
+                .font(.title2.weight(.bold))
+                .foregroundColor(style.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        case .reached:
+            Text(s.isBudget ? T("all1.dash.full") : T("dash.reached"))
+                .font(.title2.weight(.bold))
+                .foregroundColor(style.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Große Zahl „gegessen“ (Schätzungen gerundet wie überall).
+    private func eatenBig(_ s: NewTodaySummary) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(kcalString(s.eaten.kcal, estimate: s.hasEstimates))
+                .font(.system(size: 44, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .foregroundColor(style.primaryText.color)
+            Text(T("ns.kcal.eatenBig"))
+                .font(.subheadline)
+                .foregroundColor(style.secondaryText.color)
+        }
+    }
+
+    private func ring(progress: Double) -> some View {
+        ZStack {
+            Circle().stroke(style.cardBorder.color, lineWidth: 10)
+            Circle()
+                .trim(from: 0, to: CGFloat(progress))
+                .stroke(style.kcalAccent.color, style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+        }
+        .frame(width: 84, height: 84)
+        .accessibilityHidden(true)
+    }
+
+    /// Schätzungen gerundet wie auf der alten Tageskarte, feste Werte unverändert.
+    private func kcalString(_ value: Double, estimate: Bool) -> String {
+        let shown: Double = estimate ? ApproxDisplay.kcal(value) : value
+        return shown.whole
+    }
+
+    // MARK: Nährwert-Kacheln
+
+    @ViewBuilder
+    private var macroTiles: some View {
+        let s: NewTodaySummary = summary
+        switch style.tileArrangement {
+        case .horizontal:
+            HStack(spacing: style.spacing.s) {
+                ForEach(style.macroOrder, id: \.self) { macro in tile(macro, s) }
+            }
+        case .vertical:
+            VStack(spacing: style.spacing.s) {
+                ForEach(style.macroOrder, id: \.self) { macro in tile(macro, s) }
+            }
+        case .grid:
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: style.spacing.s),
+                                GridItem(.flexible(), spacing: style.spacing.s)],
+                      spacing: style.spacing.s) {
+                ForEach(style.macroOrder, id: \.self) { macro in tile(macro, s) }
+            }
+        }
+    }
+
+    private func macroName(_ macro: SurfaceMacro) -> String {
+        switch macro {
+        case .protein: return T("macro.protein")
+        case .carbs: return T("macro.carbs")
+        case .fat: return T("macro.fat")
+        }
+    }
+
+    private func tile(_ macro: SurfaceMacro, _ s: NewTodaySummary) -> some View {
+        let eaten: String = s.eatenAmount(macro).whole
+        let line: String
+        if let target = s.targetAmount(macro) {
+            line = T("nt3.tile.of", eaten, target.whole)
+        } else {
+            line = T("nt3.tile.only", eaten)
+        }
+        return VStack(alignment: .leading, spacing: style.spacing.xs) {
+            if let target = s.targetAmount(macro), target > 0 {
+                // Kleiner Ring je Nährwert (Branchenstandard): Anteil gegessen am Tagesziel, höchstens voll.
+                let share: Double = min(max(s.eatenAmount(macro) / target, 0), 1)
+                ZStack {
+                    Circle().stroke(style.accent(for: macro).color.opacity(0.2), lineWidth: 4)
+                    Circle()
+                        .trim(from: 0, to: CGFloat(share))
+                        .stroke(style.accent(for: macro).color, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                }
+                .frame(width: 28, height: 28)
+                .accessibilityHidden(true)
+            } else {
+                Circle().fill(style.accent(for: macro).color).frame(width: 10, height: 10)
+            }
+            Text(line)
+                .font(.subheadline.weight(.semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundColor(style.primaryText.color)
+            Text(macroName(macro))
+                .font(.caption)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundColor(style.secondaryText.color)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Liste
+
+    private func mealRow(_ meal: Meal) -> some View {
+        HStack(spacing: style.spacing.s) {
+            // Vorschaubild des Fotos (Branchenstandard), nur wenn es eins gibt.
+            if let data = meal.photo, let image = UIImage(data: data) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 56, height: 56)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: style.spacing.xs) {
+                Text(meal.name)
+                    .font(.body.weight(.semibold))
+                    .foregroundColor(style.primaryText.color)
+                    .lineLimit(2)
+                if rowsShowNumbers {
+                    macroLine(meal)
+                }
+                Text(meal.date.formatted(date: .omitted, time: .shortened))
+                    .font(.caption)
+                    .foregroundColor(style.secondaryText.color)
+            }
+            Spacer(minLength: style.spacing.s)
+            if NewTodayRows.isEstimated(meal) {
+                Image(systemName: "sparkles")
+                    .font(.caption)
+                    .foregroundColor(style.secondaryText.color)
+                    .accessibilityLabel(T("pd1.estimated"))
+            }
+            if rowsShowNumbers {
+                Text(T("nt3.row.kcal", kcalString(meal.kcal, estimate: meal.isEstimate)))
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundColor(style.primaryText.color)
+            }
+        }
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension NewTodayView {
+    /// Eiweiß, Kohlenhydrate, Fett einer Zeile mit Farbpunkt; Schätzungen nur gerundet, ohne weiteres „ca.“.
+    fileprivate func macroLine(_ meal: Meal) -> some View {
+        let style = SurfaceStyle.current
+        return HStack(spacing: style.spacing.s) {
+            ForEach(NewTodayRows.macros(meal), id: \.key) { macro in
+                HStack(spacing: 3) {
+                    Circle().fill(macroColor(macro.key)).frame(width: 6, height: 6).accessibilityHidden(true)
+                    Text(macro.text)
+                        .font(.caption)
+                        .monospacedDigit()
+                        .foregroundColor(style.secondaryText.color)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T(macro.titleKey) + " " + macro.text)
+            }
+        }
+    }
+
+    private func macroColor(_ key: String) -> Color {
+        let style = SurfaceStyle.current
+        switch key {
+        case "protein": return style.proteinAccent.color
+        case "carbs": return style.carbsAccent.color
+        default: return style.fatAccent.color
+        }
+    }
+}
+
+/// Kennzeichen „geschätzt“ in der Liste „Heute eingetragen“: nur Werte aus einer Foto- oder Text-Schätzung
+/// (`Meal.isEstimate`), nicht eingetippte, Packungs-, Listen- oder bestätigte Werte.
+enum NewTodayRows {
+    static func isEstimated(_ meal: Meal) -> Bool { meal.isEstimate }
+
+    struct Macro: Equatable {
+        var key: String
+        var titleKey: String
+        var text: String
+    }
+
+    /// Zeile unter dem Namen: Eiweiß, Kohlenhydrate, Fett in g. Bei einer Schätzung gerundet wie die Kacheln.
+    static func macros(_ meal: Meal) -> [Macro] {
+        func grams(_ value: Double) -> String {
+            meal.isEstimate ? ApproxDisplay.tileGramsText(value) : "\(value.whole) g"
+        }
+        return [
+            Macro(key: "protein", titleKey: "macro.protein", text: grams(meal.protein)),
+            Macro(key: "carbs", titleKey: "macro.carbs", text: grams(meal.carbs)),
+            Macro(key: "fat", titleKey: "macro.fat", text: grams(meal.fat))
+        ]
+    }
+}
