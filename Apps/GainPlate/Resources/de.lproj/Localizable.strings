@@ -4692,6 +4692,7 @@
 "z2.origin.package" = "Packung";
 "z2.origin.own" = "eigene Werte";
 "z2.origin.estimated" = "geschätzt";
+"z2.origin.a11y" = "Herkunft der Werte: %@";
 
 /* GP-0025 (D200, Stufe 2): Tätigkeitswörter im Blatt „Eintragen“ und „Merken/Gemerkt“; gewählt, wenn `surfaceStage2` an ist (`Stage2Wording`). */
 "s2.np45.choice.photo" = "Foto machen";
@@ -4741,5 +4742,6 @@
 "s2.weekReview.days" = "Tage mit Einträgen";
 "s2.weekReview.daysValue" = "%d von 7";
 "s2.weekReview.weight" = "Gewicht (Trend)";
+"s2.weekReview.approxSpoken" = "etwa %@";
 "s2.weekReview.most" = "An den meisten Tagen war etwas eingetragen. So sind die Zahlen verlässlicher.";
 "s2.weekReview.few" = "An einigen Tagen fehlt noch etwas. Die Zahlen sind deshalb nur ein grober Hinweis.";

@@ -68,7 +68,9 @@ struct WeekReviewCard: View {
                 .accessibilityAddTraits(.isHeader)
             if content.showsNumbers {
                 let avg: Double = content.averageKcal.insightStep(50)
-                line(T("s2.weekReview.average"), (content.hasEstimates ? "≈ " : "") + Units.energyText(avg))
+                // GP-0054: „≈“ wird sonst als „ungefähr gleich“ vorgelesen; Vorlesetext „etwa …“.
+                line(T("s2.weekReview.average"), (content.hasEstimates ? "≈ " : "") + Units.energyText(avg),
+                     spoken: content.hasEstimates ? T("s2.weekReview.approxSpoken", Units.energyText(avg)) : nil)
                 line(T("s2.weekReview.days"), T("s2.weekReview.daysValue", content.loggedDays))
                 if let change = content.weightChangeKg {
                     line(T("s2.weekReview.weight"), Units.massText(change, signed: true))
@@ -84,11 +86,12 @@ struct WeekReviewCard: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func line(_ label: String, _ value: String) -> some View {
+    private func line(_ label: String, _ value: String, spoken: String? = nil) -> some View {
         HStack {
             Text(label).foregroundColor(style.secondaryText.color)
             Spacer(minLength: style.spacing.s)
             Text(value).monospacedDigit().foregroundColor(style.primaryText.color)
+                .accessibilityLabel(spoken ?? value)
         }
         .font(.subheadline)
     }
