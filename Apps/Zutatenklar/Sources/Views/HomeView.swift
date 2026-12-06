@@ -75,7 +75,7 @@ struct HomeView: View {
             }
             .buttonStyle(.primary)
             if !core.purchases.hasAccess {
-                Text(T("home.free", core.gate.freeScansLeft))
+                Text(core.gate.freeScansLeft == 1 ? T("home.free.one") : T("home.free", core.gate.freeScansLeft))
                     .font(theme.font(.footnote)).foregroundStyle(.secondary)
             }
         }

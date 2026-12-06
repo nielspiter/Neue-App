@@ -232,7 +232,7 @@ struct CheckResultContent: View {
             }
             FlowLayout(spacing: 8) {
                 ReadabilityPill(readable: reading.readable)
-                InfoPill(T("result.count", reading.ingredients.count), systemImage: "list.bullet", tint: .secondary)
+                InfoPill(reading.ingredients.count == 1 ? T("result.count.one") : T("result.count", reading.ingredients.count), systemImage: "list.bullet", tint: .secondary)
                 InfoPill(T("result.local"), systemImage: "iphone", tint: .secondary)
             }
         }
