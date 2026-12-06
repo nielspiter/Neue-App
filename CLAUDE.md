@@ -34,5 +34,5 @@ bauen, testen, übertragen, Messlatte anheben). Marktberichte: `docs/branche/`, 
 Freigaberegel der Messlatte (Fassung 3.1 Nr. 11) und mit dem Ja des Inhabers, kein Zeitdruck. Welche Apps es gibt, welche
 zusammengelegt oder zurückgestellt sind und welche die Pilot-App ist: `docs/PORTFOLIO.md` (einzige gültige Liste).
 
-Zweiter Zugang (zweites Abo, eigenes Projekt am selben Repo): zuerst `docs/ERSTER_TAG.md`, dann `docs/UEBERGABE.md`. Absprache zwischen den Zugängen nur über `docs/abstimmung/`.
+Zweiter Zugang (zweites Abo, eigenes Projekt am selben Repo): zuerst `koordination/SOLL.md` und `koordination/STATUS.md`, dann `docs/ERSTER_TAG.md` und `docs/UEBERGABE.md`. Absprache zwischen den Zugängen über `koordination/` (Pakete, Lebenszeichen) und `docs/abstimmung/` (Meldungen); beides liegt nur auf `claude/project-thread-cznay1`.
 Regelwerke liegen auf `claude/project-thread-cznay1`; nur lesen (`git show origin/claude/project-thread-cznay1:docs/BAUHANDBUCH.md`), nie in App-Zweige einmischen.

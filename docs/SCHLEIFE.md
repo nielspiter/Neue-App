@@ -21,6 +21,10 @@ Arbeitsstrang, der an einer App, am Kern oder an den Tests arbeitet.
 
 ## Reihenfolge
 
+*Überholt für Apps mit Leitbild (Inhaber 4.12.2026 abends):* Statt „beste Vorlage“ gilt dort die Leitbild-Methode
+(Handbuch Teil E, „Geltende Entscheidungen“). Wo unten und in den Abschnitten „Dauerauftrag und Ende“ und „‚Fertig‘
+heißt für die erste App“ (Punkt 1) das Vorlagen-Blatt steht, gilt für diese Apps das Bildschirm-Inventar des Leitbilds.
+
 **Oberste Priorität (Inhaber, 28.11. spät, Messlatte 3.2):** Gearbeitet wird nach der Methode „beste Vorlage“
 (Nr. 34): die besten ähnlichen Apps als Vorlage, Summe ihrer Vorteile übernehmen, Nachteile weglassen, dann Eigenes.
 Jede App muss erstens bei der KI-Leistung mindestens so gut sein wie dasselbe Foto in ChatGPT oder Claude und dabei
@@ -242,7 +246,8 @@ Grenzwerte: bei Dauer, Kosten, Abstürzen, Tipps und Ähnlichkeit ist weniger be
 ## Produktionsstraße und Überwachung
 
 Vorgabe des Inhabers (28.11.): Die Arbeit läuft aus eigener Initiative weiter und stoppt nicht von selbst; er wird
-ein- bis zweimal am Tag kurz informiert, was neu dazugekommen ist.
+einmal am Tag kurz informiert, was neu dazugekommen ist (Tagesbericht unten; *überholt:* „ein- bis zweimal“). Seit
+5.12. ist das nur Information, nichts wartet darauf (Handbuch Teil E, „Dauerbetrieb ohne Inhaber“).
 - Nachschub neuer Ideen: `docs/NACHSCHUB.md`, Stufenplan: `docs/PRODUKTIONSSTRASSE.md` (Strang „Ideen-Nachschub“).
   Eine Idee wird nur gezogen, wenn sie Anspruch, Bedarfsblatt, skizzierten Freigabetest und Datenblatt hat, und darf
   auch als Funktion in einer bestehenden App landen. Bau-Tempo ist nicht Einreich-Tempo (`docs/EINREICHEN.md`).
@@ -277,8 +282,9 @@ ein- bis zweimal am Tag kurz informiert, was neu dazugekommen ist.
 
 ## Selbstlauf: die nächste Runde startet von allein
 
-**Takt überholt:** Die Schleife läuft nicht mehr alle zwei Stunden, sondern um 7:21 und 13:21 Wien, dazu die tägliche
-Prüfung um 18:37 Wien (`docs/ERFAHRUNG.md` „Verweise“, Handbuch Teil E „Fertigungsstraße“).
+**Takt überholt (5.12.2026, Dauerbetrieb):** Den Takt beider Zugänge regelt nur noch `koordination/STATUS.md`
+(„Wachsein“). Für den führenden Strang bleiben die tägliche Prüfung um 18:37 Wien und die große Überplanung (Handbuch
+Teil E „Fertigungsstraße“). Früher: alle zwei Stunden, danach 7:21 und 13:21 Wien. Der Absatz unten ist Geschichte.
 
 - Eine wiederkehrende Aufgabe weckt den Strang „Apps zum Branchenführer optimieren“ alle zwei Stunden. Er holt den
   Stand, liest den Markt nach, schreibt die Messlatte fort, bewertet geänderte Apps neu, verteilt Aufträge und

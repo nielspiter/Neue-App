@@ -6,7 +6,7 @@ Es gilt die Tabelle „Alle Apps heute“; ältere Abschnitte weiter unten sind 
 
 ## Alle Apps heute (Stand 4.12.2026)
 
-**Beschluss des Inhabers 4.12.2026 abends:** Bis etwa 9.12. sind alle Apps außer GainPlate pausiert. GainPlate wird neu aufgebaut mit Cal AI als Leitbild (Weg B, beide Zugänge, Aufgabenliste `Apps/GainPlate/AUFGABEN.md` auf dem Sammelzweig, Fassung 1 = Commit 454eb830, vermerkt in `docs/gainplate-fassungen.md` auf dem Sammelzweig). Danach startet Zugang 2 mit Wiederwert nach derselben Leitbild-Methode, Habgut folgt gestaffelt. Die CI baut bis dahin nur GainPlate (`scripts/aktive_apps.txt` auf dem Sammelzweig, 78d5a94e); der tägliche Wiederwert-TestFlight ist ausgesetzt.
+**Beschluss des Inhabers 4.12.2026 abends:** Bis etwa 9.12. sind alle Apps außer GainPlate pausiert. GainPlate wird neu aufgebaut mit Cal AI als Leitbild (Weg B, beide Zugänge, Aufgabenliste `Apps/GainPlate/AUFGABEN.md` auf dem GainPlate-Zweig `claude/project-thread-rszyxa`, Fassung 1 = Commit 454eb830, vermerkt in `docs/gainplate-fassungen.md` auf dem Sammelzweig). Danach startet Zugang 2 mit Wiederwert nach derselben Leitbild-Methode (Handbuch Teil E), Habgut folgt gestaffelt. Die CI baut bis dahin nur GainPlate (`scripts/aktive_apps.txt` auf dem Sammelzweig, 78d5a94e); der tägliche Wiederwert-TestFlight ist ausgesetzt.
 
 Fokus bis Monatsende (gilt nach der Pause weiter): GainPlate, Wiederwert, Zutatenklar. Neue Apps erst nach dem Plan der großen Überplanung am 7.12.2026 (Handbuch Teil E, Zeile „Neue Apps und Takt“). Das sind die **Prioritäts-Apps** im Sinn der
 Kontingent-Bremse (Handbuch Teil E). Zwei Rollen sind getrennt:
@@ -18,20 +18,20 @@ Kontingent-Bremse (Handbuch Teil E). Zwei Rollen sind getrennt:
 Status: **aktiv** (wird gebaut), **wartet** (gebaut, nicht im Fokus), **pausiert** (auf Wunsch des Inhabers mit
 Bedingung), **ausgenommen** (von der Schleife ausgenommen), **vorbereitet** (Konzept, noch nicht gebaut),
 **ruht** (seit 3.12. keine Arbeit), **aufgegangen** (Teil einer anderen App). „Zurückgestellt“ ist kein beschlossener
-Status, nur ein Vorschlag des Gegenlesers (Tabelle weiter unten). Zugang: welcher Zugang die App führt
-(`docs/UEBERGABE.md` Abschnitt 2, Weg A); ein Wechsel zu Zugang 2 wird hier eingetragen.
+Status, nur ein Vorschlag des Gegenlesers (Tabelle weiter unten). Zugang: welcher Zugang die App von Anfang bis Ende
+verantwortet (`docs/UEBERGABE.md` Abschnitt 2, „Ein Zugang je App“); ein vorübergehender Vertreter steht in der Bemerkung.
 
 | App | Status | Seit, Quelle | Zugang | Bemerkung |
 |---|---|---|---|---|
 | GainPlate (Kalorienzähler) | aktiv, **Vorrang**, Neuaufbau | 4.12. abends (Inhaber) | 1 (Zugang 2 nur Pakete, Weg B) | Neuaufbau nach Leitbild Cal AI, Aufgabenliste `Apps/GainPlate/AUFGABEN.md`, Fassung 1 = 454eb830 |
-| Wiederwert (mit Verkaufsklar, Kaufradar) | pausiert bis ca. 9.12., **Pilot** (erste Einreichung) | 4.12. abends (Inhaber) | 2 ab ca. 9.12. | danach Neuaufbau nach Leitbild-Methode durch Zugang 2; marktreif bis 31.12.; Auftrag A-2026-12-04-1 an Zugang 2 offen (nur neue Datei, `docs/UEBERGABE.md` Abschnitt 2) |
-| Zutatenklar | pausiert bis ca. 9.12. | 4.12. abends (Inhaber) | 1 | marktreif bis 31.12.; Auftrag A-2026-12-04-2 an Zugang 2 offen (nur neue Datei) |
+| Wiederwert (mit Verkaufsklar, Kaufradar) | pausiert bis ca. 9.12., **Pilot** (erste Einreichung) | 4.12. abends (Inhaber) | 2 ab ca. 9.12. | Neuaufbau nach Leitbild-Methode durch Zugang 2; marktreif bis 31.12.; Vorarbeit geliefert (A-2026-12-05-5, WW-0001), Pakete WW-0002 bis WW-0009 in `koordination/aufgaben/`; Auftrag A-2026-12-04-1 ersetzt |
+| Zutatenklar | pausiert bis ca. 9.12. | 4.12. abends (Inhaber); Zugang 6.12.2026 | 2 | marktreif bis 31.12.; Leitbild-Vorarbeit und Pakete ZK-… durch Zugang 2 (koordination/aufgaben/); Auftrag A-2026-12-04-2 überholt |
 | Fundwert (mit Möbelwert) | wartet | 4.12. | 1 | gebaut, nicht im Fokus |
 | Fangbuch | wartet | 4.12. | 1 | gebaut, nicht im Fokus |
 | Kartenwert | pausiert | 30.11. (Inhaber) | 1 | bis GainPlate und Wiederwert fertig sind |
 | Fahrtenbuch (Art N) | vorbereitet | 4.12. | 1 | Konzept liegt vor, Steuerberater-Prüfung nötig, noch nicht gebaut (kein Ordner unter `Apps/`) |
 | Rotstift | ausgenommen | 30.11. (Inhaber) | 1 | von der Schleife ausgenommen, Rechtsfrage Kinderarbeiten |
-| Habgut | ruht | 3.12.; 4.12. abends (Inhaber) | der zuerst freie | folgt gestaffelt nach Wiederwert |
+| Habgut | ruht | 3.12.; 4.12. abends (Inhaber); Zugang 6.12.2026 | 2 | folgt gestaffelt nach Wiederwert; Bauplan und Pakete HG-… durch Zugang 2 |
 | Briefklar, Wandklar, Bauchgefühl, Rasenrat, Handfest, Stilfaden, Farbsaison, Haarbild, Spurenfrei, Ketoblick, Menüwahl | ruht | 3.12. | 1 | Gegenleser: verkleinern oder zusammenlegen (Vorschlag) |
 | Grünteller, Restlos, Formwerk, Pfotencheck, Haltungscheck, Entdeckerfuchs, Leichtraum, Lächelcheck | ruht | 3.12. | 1 | Gegenleser: zurückstellen (Vorschlag, nicht beschlossen) |
 | Verkaufsklar, Kaufradar | aufgegangen in Wiederwert | 28.11. (Inhaber) | keiner | keine eigene Store-Seite; Ordner `Apps/Verkaufsklar` bleibt als Quelle |
@@ -173,7 +173,8 @@ und Fundwert aufgegangen.
 
 Ziel je App: so gut wie die besten ähnlichen Apps bei Funktionen, Design und Nutzererlebnis (Messlatte Nr. 34, 33, 31).
 „Abdeckung“ = Anteil der Punkte des Vorlagen-Blatts, die gebaut und belegt sind; gültig ist die Zahl des Prüfers.
-An keiner App wird angehalten.
+An keiner App wird angehalten. Für Apps mit Leitbild (GainPlate: Cal AI; weitere laut `Apps/<Name>/SOLL.md`) ist die
+Zeile hier Geschichte; dort gilt das Bildschirm-Inventar (Handbuch Teil E, Leitbild-Methode).
 
 | App | Vorlage-Apps benannt | Vorlagen-Blatt im Soll | Abdeckung (Strang) | Abdeckung (Prüfer) | Größte Lücke |
 |---|---|---|---|---|---|
