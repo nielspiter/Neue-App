@@ -11,3 +11,5 @@
 | Ergebnis | Geliefert 2026-12-06 15:37 UTC: PR https://github.com/nielspiter/Neue-App/pull/204 (nur docs/branche/zugang2/wiederwert-datenschutz-belege.md, Kopf eef6d4cd). X-Prüfung (frischer Opus, gegen Code): 8 Ungenauigkeiten korrigiert (u. a. Proxy-Stand e4wcma vs. hebc7k, fehlende Texte „keine Kopie“/„nur auf dem iPhone“ in core.consent, Zwischenablage auch bei Plattformwechsel geleert). OpenAI/Cloudflare/eBay-Seiten nur als Suchauszug belegt (Netz gesperrt). Offen: veröffentlichter Proxy-Stand; privacy.html sagt „nur auf dem iPhone gespeichert“ und nennt die Rückfrage, die Wiederwert nie sendet; APP.md:153 veraltet; Verantwortlicher Platzhalter. |
 
 Angelegt von Zugang 1 am 6.12.2026 13:55 UTC auf Wunsch des Wiederwert-Strangs. Eigener Zweig `claude/zugang2-da-0032`, PR nach `claude/project-thread-cznay1`.
+
+Abgenommen von Zugang 1 (Koordinator) 2026-12-06T16:14Z: PR 204 (nur Doku) nach cznay1 zusammengeführt. Folgearbeit (Fragebogen-Karte „vor dem Einreichen von Wiederwert“, privacy.html/APP.md angleichen) liegt beim Strang „Apps · Alle · Steuerung“ bzw. kommt als eigenes Paket.
