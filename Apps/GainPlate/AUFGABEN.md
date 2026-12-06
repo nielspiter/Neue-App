@@ -189,7 +189,7 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D104 Heute: Wochenleiste, jeder Tag mindestens 44 Punkte breit und hoch antippbar (contentShape/frame prüfen), VoiceOver-Name je Tag
 - [x] D105 Fortschritt: Wochenbalken (Kalorien je Tag) mit Vorlesetext je Balken (Tag + Wert in Worten) (war schon durch D18 erledigt)
 - [x] D106 Suche: Leerer Suchtreffer zeigt Knopf „Eigenes Lebensmittel anlegen“ mit übernommenem Suchwort
-- [ ] D107 Profil: Zeile „Daten exportieren“ zeigt vorab, was in der Datei steht (Mahlzeiten, Gewicht, Einstellungen) | Paket GP-0007 (Z2), vor Zusammenführen Schlussprüfung Klasse X
+- [x] D107 Profil: Zeile „Daten exportieren“ zeigt vorab, was in der Datei steht (Mahlzeiten, Gewicht, Einstellungen) | Paket GP-0007 (Z2), vor Zusammenführen Schlussprüfung Klasse X | übernommen 6.12. (GP-0007, nach XP-0001)
 - [x] D108 Heute: nach Löschen einer Mahlzeit 5 Sekunden „Rückgängig“ (wie D79 in der Suche)
 - [x] D109 Eigene Lebensmittel: Liste mit Suchfeld ab 10 Einträgen (Suchfeld gibt es schon in „Eigene Lebensmittel und Gerichte“)
 - [x] D110 Heute: Training löschen ebenfalls mit 5 Sekunden „Rückgängig“
@@ -282,14 +282,17 @@ Regeln: Stufe 1 bleibt als Fassung 3 erhalten (FASSUNGEN.md). Aussehen nur über
 - [x] D190 Schalter Stufe 2 (`SurfaceStyle.current(defaults:)`, Test-Schalter auf Profil, Test) | Z1 6.12.
 - [x] D191 Werte in `stage2`: Nr. 1 Nährwert-Farben, Nr. 2 Grundfläche „Papier“ und Hauptknopf Tiefgrün, dunkles Design Anthrazit, Nr. 3 Formen (abgerundet-eckig, Rand statt Schatten), D155 Nr. 2 Kontrast-Grau; SurfaceContrastTests müssen für stage2 bestehen | Z2 | Paket GP-0016 (Z2) | übernommen 6.12.
 - [ ] D192 Vorher-Nachher-Bilder: Fotolauf je Hauptbildschirm (Heute, Eintragen-Blatt, Foto-Ergebnis, Suche, Strichcode, Fortschritt, Profil) einmal Stufe 1 und einmal mit `-surfaceStage2 YES`, hell und dunkel, als Paare nebeneinander (privat, nicht offen ins Repo) | Z2 | Paket GP-0017 (Z2)
-- [ ] D193 Unabhängiges Urteil je Bildschirm-Paar (Prüfer bzw. Astra, im Kostenrahmen): Lesbarkeit, Bedienbarkeit, Ruhe, Eigenständigkeit; Ergebnis „Stufe 2 besser / gleich / schlechter“ mit Grund. Bei „schlechter“ Wert zurück auf Stufe 1 | Z2 | Paket GP-0018 (Z2)
+- [x] D193 Unabhängiges Urteil je Bildschirm-Paar (Prüfer bzw. Astra, im Kostenrahmen): Lesbarkeit, Bedienbarkeit, Ruhe, Eigenständigkeit; Ergebnis „Stufe 2 besser / gleich / schlechter“ mit Grund. Bei „schlechter“ Wert zurück auf Stufe 1 | Z2 | Paket GP-0018 (Z2) | erledigt 6.12.
 - [x] D194 Funktions-Gleichstand: Liste aller Funktionen der nahen Fassung gegen Stufe 2 (PRUEFLISTE, Tests); nichts darf fehlen | Z2 | Paket GP-0019 (Z2) | übernommen 6.12.
 - [x] D195 Nr. 7 Wochenleiste (Montag zuerst, deutsche Kürzel, Punkt für Tage mit Einträgen) und Nr. 23 Zahlen in gerundeter Schrift, nur bei Stufe 2 | Z2 | Paket GP-0020 (Z2) | übernommen 6.12.
 - [x] D196 Nr. 17 „Tage mit Einträgen: 5 von 7“ statt Serie, ohne Kauf; schließt zugleich Inventar Nr. 45 | Z2 | Paket GP-0021 (Z2) | übernommen 6.12.
 - [ ] D197 Nr. 9 Spanne und Herkunft im Foto-Ergebnis (nur Anzeige aus vorhandenen Werten, Estimate.swift nicht anfassen) | Z2 | Paket GP-0022 (Z2)
-- [ ] D198 Nr. 12 Herkunfts-Etikett je Suchtreffer (Grundlebensmittel, Packung, eigene Werte, geschätzt) | Z2 | Paket GP-0023 (Z2)
+- [x] D198 Nr. 12 Herkunfts-Etikett je Suchtreffer (Grundlebensmittel, Packung, eigene Werte, geschätzt) | Z2 | Paket GP-0023 (Z2) | erledigt 6.12.
 - [x] D199 D155 Nr. 1 eine Rückgängig-Leiste für alles, 8 Sekunden, auch beim Ändern; Hilfe-Text D142 mitziehen | Z2 | Paket GP-0024 (Z2) | übernommen 6.12.
-- [ ] D200 Nr. 11 und 13: Wortwahl im Eintragen-Blatt als Tätigkeit, überall „Merken/Gemerkt“ | Z2 | Paket GP-0025 (Z2)
-- [ ] D201 Nr. 21 Profil in Gruppen (Ich, Ziele, Daten, Hilfe) mit einheitlicher Symbolfamilie; Nr. 20 Datenkarte nur mit ehrlichem Satz (Fotos gehen zur Auswertung, Einträge bleiben auf dem iPhone) | Z2 | Paket GP-0026 (Z2)
-- [ ] D202 Stufe 2 in TestFlight ab Werk an, sobald D193 keinen Bildschirm „schlechter“ meldet und D194 vollständig ist | Z1
+- [x] D200 Nr. 11 und 13: Wortwahl im Eintragen-Blatt als Tätigkeit, überall „Merken/Gemerkt“ | Z2 | Paket GP-0025 (Z2) | erledigt 6.12.
+- [x] D201 Nr. 21 Profil in Gruppen (Ich, Ziele, Daten, Hilfe) mit einheitlicher Symbolfamilie; Nr. 20 Datenkarte nur mit ehrlichem Satz (Fotos gehen zur Auswertung, Einträge bleiben auf dem iPhone) | Z2 | Paket GP-0026 (Z2) | erledigt 6.12.
+- [x] D202 Stufe 2 in TestFlight ab Werk an, sobald D193 keinen Bildschirm „schlechter“ meldet und D194 vollständig ist | Z1 | erledigt 6.12.
 - Später (nach D193): Nr. 4, 5, 6, 8, 10, 14, 15, 16, 18, 19, 24 einzeln prüfen und als Pakete geben.
+  - D193 Ergebnis (6.12. 06:40 UTC, Blindvergleich durch eigenen Prüfer, Fassungen nur als A/B gezeigt): Stufe 2 in 12 von 14 Bildpaaren besser, 2 gleich (Profil), keins schlechter; Bericht /mnt/project-files/gainplate/neuaufbau/stufe2-urteil-6-12.md. Darauf D202: Stufe 2 in TestFlight ab Werk an.
+- [ ] D203 Foto-Ergebnis Stufe 2: Kopfzeile „Für den ganzen Teller“, große kcal-Zahl und Erklärtext kräftiger (mind. 4,5:1, Zahl am stärksten, hell und dunkel); Karte „War Öl, Butter …“ darf mit der neuen Spanne nicht unter der unteren Leiste verschwinden („Weiß ich nicht“ abgeschnitten); Knöpfe „Etwa die Hälfte“/„Menge ändern“ luftiger. Estimate.swift nicht anfassen | Z2
+- [ ] D204 Heute Stufe 2: Fett-Ring (Oliv) kräftiger bzw. Restspur deutlicher, hell und besonders dunkel; Kontrast-Test für Ringfarbe gegen Spur | Z2

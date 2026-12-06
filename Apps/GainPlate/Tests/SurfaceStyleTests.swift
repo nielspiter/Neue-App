@@ -44,7 +44,10 @@ final class SurfaceStyleTests: XCTestCase {
     func testStage2SwitchSelectsStyle() {
         let defaults = UserDefaults(suiteName: "SurfaceStage2Test")!
         defaults.removePersistentDomain(forName: "SurfaceStage2Test")
-        XCTAssertEqual(SurfaceStyle.current(defaults: defaults), SurfaceStyle.stage1)
+        XCTAssertEqual(SurfaceStyle.current(defaults: defaults, fallback: false), SurfaceStyle.stage1)
+        XCTAssertEqual(SurfaceStyle.current(defaults: defaults, fallback: true), SurfaceStyle.stage2)
+        defaults.set(false, forKey: SurfaceStyle.stage2DefaultsKey)
+        XCTAssertEqual(SurfaceStyle.current(defaults: defaults, fallback: true), SurfaceStyle.stage1)
         defaults.set(true, forKey: SurfaceStyle.stage2DefaultsKey)
         XCTAssertEqual(SurfaceStyle.current(defaults: defaults), SurfaceStyle.stage2)
         defaults.removePersistentDomain(forName: "SurfaceStage2Test")

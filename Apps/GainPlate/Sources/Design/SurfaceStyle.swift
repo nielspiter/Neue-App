@@ -155,11 +155,16 @@ struct SurfaceStyle: Equatable {
     /// ist; Startargument `-surfaceStage2 YES` für Bilder. Stufe 1 bleibt als Fassung erhalten (FASSUNGEN.md, Fassung 3).
     static let stage2DefaultsKey = "surfaceStage2"
 
-    /// Aktive Fassung: Stufe 2 nur, wenn der Schalter an ist.
+    /// D202 (6.12.2026): Blindvergleich D193 ergab Stufe 2 in 12 von 14 Bildpaaren besser, 2 gleich, keins schlechter.
+    /// Darum in der TestFlight-Fassung ab Werk an (wie die neue Oberfläche); App Store, Tests und Bilder: aus.
+    static var stage2Default: Bool { NewSurface.testDefault }
+
+    /// Aktive Fassung: Stufe 2, wenn der Schalter an ist; ohne gespeicherte Wahl gilt der Ab-Werk-Wert.
     static var current: SurfaceStyle { current(defaults: .standard) }
 
-    static func current(defaults: UserDefaults) -> SurfaceStyle {
-        defaults.bool(forKey: stage2DefaultsKey) ? stage2 : stage1
+    static func current(defaults: UserDefaults, fallback: Bool = SurfaceStyle.stage2Default) -> SurfaceStyle {
+        let on = defaults.object(forKey: stage2DefaultsKey) == nil ? fallback : defaults.bool(forKey: stage2DefaultsKey)
+        return on ? stage2 : stage1
     }
 }
 
