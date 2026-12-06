@@ -33,14 +33,14 @@ jobs:
           now=$(date -u +%s)
           # Standard, falls die Repo-Variable WACHE fehlt: Zeilen „Puls-Zweig|PR|Minuten“
           liste="${WACHE:-}"
-          [ -z "$liste" ] && liste=$(printf '%s\n' "claude/project-thread-rszyxa,claude/puls-z1|6|15" "claude/puls-z2,claude/zugang2-puls|7|8")
+          [ -z "$liste" ] && liste=$(printf '%s\n' "claude/project-thread-rszyxa,claude/puls-z1|6|15" "claude/puls-z2|7|8")
           echo "$liste" | while IFS='|' read -r zweig pr maxmin; do
             [ -z "$zweig" ] && continue
             [ "$pr" = "0" ] && { echo "$zweig: keine PR eingetragen, übersprungen"; continue; }
             # mehrere Zweige mit Komma: der jüngste Commit zählt
             alter=99999
             for z in $(echo "$zweig" | tr ',' ' '); do
-              zeit=$(gh api "repos/$REPO/commits/$z" --jq '.commit.committer.date' 2>/dev/null || echo "")
+              zeit=$(gh api "repos/$REPO/commits/$z" --jq '.commit.committer.date' 2>/dev/null | grep -E '^[0-9]{4}-' || true)
               [ -z "$zeit" ] && continue
               a=$(( (now - $(date -u -d "$zeit" +%s)) / 60 ))
               [ "$a" -lt "$alter" ] && alter=$a
