@@ -7,3 +7,4 @@
 - 2026-12-06T01:14Z · Koordinations-Runde: 6 offen, 18 in Arbeit; Restkontingent nicht ablesbar
 - 2026-12-06T02:14Z · Koordinations-Runde: 10 offen, 16 in Arbeit; Restkontingent nicht ablesbar
 - 2026-12-06T03:14Z · Koordinations-Runde: 14 offen (5 ohne Abhängigkeit), 22 in Arbeit; Restkontingent nicht ablesbar
+- 2026-12-06T04:14Z · Koordinations-Runde: Wächter von Hand gestartet; 10 offen (2 frei), 22 in Arbeit; Restkontingent nicht ablesbar
