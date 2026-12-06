@@ -19,6 +19,8 @@ struct NewTodayView: View {
     /// Gespeicherte Mahlzeiten (Lesezeichen), damit ein Foto-Gericht ohne Zutaten gemerkt werden kann (Durchklick P7).
     @Query private var favorites: [FavoriteMeal]
     @Query(sort: \ExerciseEntry.date) private var exercises: [ExerciseEntry]
+    /// GP-0115 (G-A1, G-A6): letzte Wiegung für die Untergrenze beim Abnehmen (wie auf der alten Seite).
+    @Query(sort: \WeightEntry.date, order: .reverse) private var weights: [WeightEntry]
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
 
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -57,6 +59,18 @@ struct NewTodayView: View {
                 // Schutz-Hinweis wie auf der alten Seite (z. B. nach geänderten Angaben, Definieren ausgeschaltet).
                 SafetyNoticeCard()
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                // GP-0115: Abnehmen ist über den neuen Fragebogen wählbar, darum hier dieselben Schutz-Karten wie auf der
+                // alten Seite: Ende am Ziel oder an der Untergrenze ohne Feier (G-A1), mehrere Tage unter der
+                // Untergrenze ruhig und mit Hilfe (G-A6).
+                LoseEndedCard()
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                if let plan = planStore.plan,
+                   LoseRules.showsUnderFloorHint(plan: plan, meals: meals, marks: DayCompleteness.load(),
+                                                 currentKg: weights.first?.kg ?? plan.startWeight) {
+                    UnderFloorHintCard(maintenanceKcal: GoalModes.maintenanceKcal(
+                        plan: plan, currentKg: weights.first?.kg ?? plan.startWeight))
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
                 if showsNumbers {
                     // Wisch-Karten wie im Leitbild (D22): Kalorien + Makros, weitere Nährwerte, Wasser.
                     NewTodayPages(meals: todayMeals, showsWater: NewWaterAmounts.showsCard(protectionShows: ProtectionGate.shows(.waterSteps, gate), waterOn: waterOn), isToday: isToday,

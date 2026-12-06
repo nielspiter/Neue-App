@@ -210,4 +210,35 @@ final class Z2Gp0115LoseGoalTests: XCTestCase {
         // Über 65 (G-A5): Halten.
         XCTAssertEqual(plan(answers(birthYear: Calendar.current.component(.year, from: start) - 70)).goal, .maintain)
     }
+
+    // MARK: Prüfer Klasse X: Abzeichen und Warnzeichen auf dem neuen Weg
+
+    func testNoWeightBadgeWhileOrAfterLosing() {
+        let losing: GainPlan = plan(answers())
+        XCTAssertTrue(losing.isLosing)
+        // Gewicht über dem Ziel: ohne diese Regel wäre „Zielgewicht erreicht“ am ersten Tag erfüllt (G-A1, G-A6).
+        XCTAssertFalse(Achievements.weightBadgesAllowed(plan: losing))
+        // Nach dem Ende (Halten am Ziel oder an der Untergrenze): keine Feier rund ums Gewicht.
+        XCTAssertFalse(Achievements.weightBadgesAllowed(plan: GoalModes.endLosing(losing)))
+        // Aufbauen bleibt, wie es war.
+        var build: OnboardingAnswers = answers(weight: 70, target: 75)
+        build["goal"] = NewQuestionnaire.buildRaw
+        XCTAssertTrue(Achievements.weightBadgesAllowed(plan: plan(build)))
+    }
+
+    func testThreeDaysBelowTheFloorShowTheCalmHintOnThePlanFromTheNewQuestionnaire() throws {
+        let losing: GainPlan = plan(answers())
+        let calendar: Calendar = .current
+        let today: Date = calendar.startOfDay(for: .now)
+        let meals: [Meal] = try (1...3).map { offset in
+            let day: Date = try XCTUnwrap(calendar.date(byAdding: .day, value: -offset, to: today))
+            return Meal(date: day.addingTimeInterval(12 * 3_600), name: "Teller", kcal: 900, protein: 40)
+        }
+        // Als vollständig bestätigt (G-A11: lückenhafte Tage zählen nicht).
+        var marks: [String: Bool] = [:]
+        for meal in meals { marks[DayCompleteness.dayKey(calendar.startOfDay(for: meal.date), calendar: calendar)] = true }
+        XCTAssertTrue(LoseRules.showsUnderFloorHint(plan: losing, meals: meals, marks: marks, currentKg: 90))
+        // Unbestätigt und sehr wenig: kein Hinweis aus Lücken.
+        XCTAssertFalse(LoseRules.showsUnderFloorHint(plan: losing, meals: meals, marks: [:], currentKg: 90))
+    }
 }

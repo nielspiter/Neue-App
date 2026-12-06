@@ -30,11 +30,20 @@ enum Achievements {
             let today = meals.on(.now).totals
             gate.evaluate("kcal_goal", when: today.kcal >= plan.kcalTarget(on: .now))
             gate.evaluate("protein_goal", when: today.protein >= plan.proteinTarget(on: .now))
-            if let latest = weights.last?.kg {
+            if weightBadgesAllowed(plan: plan), let latest = weights.last?.kg {
                 gate.evaluate("gained_1", when: latest - plan.startWeight >= 1)
                 gate.evaluate("goal_reached", when: latest >= plan.targetWeight)
             }
         }
+    }
+}
+
+extension Achievements {
+    /// GP-0115 (G-A1, G-A6): Gewichts-Abzeichen („1 kg zugenommen“, „Zielgewicht erreicht“) nur beim Aufbau und Halten.
+    /// Beim Abnehmen und nach seinem Ende gibt es kein Abzeichen und keine Feier rund ums Gewicht; sonst wäre
+    /// „Zielgewicht erreicht“ schon am ersten Tag erfüllt (Gewicht über dem Ziel).
+    nonisolated static func weightBadgesAllowed(plan: GainPlan) -> Bool {
+        plan.goal != .lose && !plan.isLosing
     }
 }
 
