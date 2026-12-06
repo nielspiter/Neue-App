@@ -11,7 +11,7 @@ FAT_EN = "Made from fatty acids, which can come from plant fat or animal fat, in
 def fat(id, e, keys, de, en):
     add(id, e, keys, de, en, ["plant", "animal_unspecified"], UN, UN, UN, UN, FAT_DE, FAT_EN,
         f"Stammt {de} ({e}) in Ihrem Produkt aus pflanzlichen oder aus tierischen Fetten, und wenn tierisch, von welchem Tier?",
-        f"Is the {en} ({e}) in your product made from plant or animal fats, and if animal, from which animal?")
+        f"Is the ingredient “{en}” ({e}) in your product made from plant or animal fats, and if animal, from which animal?")
 
 add("e120", "E120", ["karmin", "karminsäure", "echtes karmin", "cochenille", "carmine", "cochineal", "carminic acid"],
     "Karmin (Echtes Karmin)", "Carmine (cochineal)", ["insect"], US, NO, NO, NO,
