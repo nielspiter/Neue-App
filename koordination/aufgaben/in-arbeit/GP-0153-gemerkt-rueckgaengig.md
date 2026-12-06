@@ -7,5 +7,5 @@
 | Eingaben | rszyxa Kopf; PR 261 |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | genommen von Zugang 2, 2026-12-06 23:12 UTC (Teil 3); |
 | Ergebnis | |
