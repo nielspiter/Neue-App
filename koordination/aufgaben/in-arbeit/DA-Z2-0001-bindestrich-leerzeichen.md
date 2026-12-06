@@ -7,7 +7,7 @@
 | Eingaben | Zweig vom Sammelzweig `claude/zugang2-zutatenklar-nah`, PR dorthin. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | ZK-0001 (gleiche Datei `Lexicon.swift`, schon im Sammelzweig) |
-| Bearbeiter und Prüfer | Zugang 2, seit 6.12.2026 03:40 UTC |
-| Ergebnis | |
+| Bearbeiter und Prüfer | geliefert, wartet auf Prüfung und Zusammenführen durch Zugang 1. Zugang 2, seit 6.12.2026 03:36 UTC |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/56, schon in `claude/zugang2-zutatenklar-nah` zusammengeführt (d62b2ec8). `Lexicon.fold` zieht „ -“ vor Leerzeichen/Textende zu „-“ zusammen; „Mono - und Diglyceride von Speisefettsäuren“ → E471 statt E570. Bei der Prüfung fiel auf, dass Ester-Texte („Essigsäureester von Mono- und Diglyceriden“) über das längere Suchwort bei E471 landeten – daher volle Suchwörter für E472a/b/c ergänzt, sie bleiben jetzt E472a–c. Test `testHyphenWithSpaceBeforeStillMatches` mit Ester-Fällen. Python-Nachbau über 754 Texte: nur Fälle mit „Wort - und“ ändern sich. Nicht abgedeckt: „Mono -und“. Nicht kompiliert (Zutatenklar pausiert). |
 
 Angelegt von Zugang 2 am 6.12.2026 03:40 UTC nach der Regel „kein Paket frei → DA-Z2-Paket der Klasse S“.
