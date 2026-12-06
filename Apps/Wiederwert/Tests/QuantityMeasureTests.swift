@@ -105,7 +105,8 @@ final class QuantityMeasureTests: XCTestCase {
         XCTAssertTrue(on.text.contains(line))
         let off = try XCTUnwrap(Selling.handoverPayload(for: item, platform: .kleinanzeigen, newSurface: false))
         XCTAssertFalse(off.text.contains(line), "alte Oberfläche: Übergabe unverändert")
-        XCTAssertEqual(off.text, plain.text.isEmpty ? off.text : try XCTUnwrap(Selling.handoverPayload(for: try self.item(), platform: .kleinanzeigen, newSurface: false)).text)
+        let untouched = try XCTUnwrap(Selling.handoverPayload(for: try self.item(), platform: .kleinanzeigen, newSurface: false))
+        XCTAssertEqual(off.text, untouched.text)
     }
 
     func testClearingAFieldRemovesTheDimension() throws {
