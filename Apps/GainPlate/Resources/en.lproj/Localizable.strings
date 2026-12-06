@@ -4794,6 +4794,9 @@
 "ns.undo.valuesReset" = "Values reset";
 "z2.save.done" = "Saved";
 "z2.save.removed" = "Removed from saved";
+"z2.save.failed.title" = "Couldn't be saved";
+"z2.save.failed.body" = "Nothing was saved. Your entries are still here. Try again.";
+"z2.save.failed.retry" = "Try again";
 "z2.save.hint" = "Saves this meal under Saved. Undo shows briefly at the bottom.";
 "ns.detail.resetOrigin" = "Reset to original values";
 "ns.undo.a11y" = "%@. You can undo until you close the bar.";
