@@ -128,6 +128,16 @@ enum PriceStep {
         return T(needsConfirm ? "result.cta.confirmShare" : "result.cta.share")
     }
 
+    /// WW-0046 (nur neue Oberfläche): Führt der feste Knopf „Inserat ohne Preis teilen“ erst zum Preis-Schritt?
+    /// Ja, wenn die Oberfläche an ist, der Preis-Schritt gezeigt wird, noch kein Preis im Inserat steht, nichts Bewusstes
+    /// gewählt ist (weder „ohne Preis“ noch „zu verschenken“) und der Preis-Schritt noch nicht gesehen wurde.
+    /// Der Weg ohne Preis bleibt offen: Nach dem Hinführen (oder dem Sehen) teilt der nächste Tipp wie bisher.
+    static func leadsToPriceFirst(surfaceOn: Bool, showPrice: Bool, decision: PriceDecision?, listingPrice: Double?, seen: Bool) -> Bool {
+        guard surfaceOn, showPrice, !seen, listingPrice == nil else { return false }
+        if decision?.kind == .giveaway || decision?.origin == PriceOrigin.none { return false }
+        return true
+    }
+
     /// Zeile über dem Knopf: was der Tipp bestätigt. Der Zustand steht mit seinen Mängeln da, nicht nur „Sehr gut“.
     static func confirmSummary(_ analysis: ResaleAnalysis) -> String {
         // Eine Quelle für die Zeile: dieselbe wie über dem Sammel-Knopf, mit dem Mangel.
