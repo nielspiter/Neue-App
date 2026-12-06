@@ -7,8 +7,8 @@
 | Eingaben | `Apps/Habgut/docs/en-pruefung-2026-12-05.md` (Zweig `claude/zugang2-hg-0001`, PR 22); Sprachdateien unter `Apps/Habgut/Resources/` (hebc7k) |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | HG-5 (gleiche Datei); PR 22 zusammengeführt |
-| Bearbeiter und Prüfer | Zugang 2 (Helfer Sonnet), seit 6.12.2026 09:04 UTC (keine WW-/ZK-Pakete frei; ZK-5/6/9 warten auf ZK-1) |
-| Ergebnis | |
+| Bearbeiter und Prüfer | geliefert, wartet auf Prüfung und Zusammenführen durch Zugang 1 (Sammelzweig habgut-nah). Zugang 2, seit 6.12.2026 09:08 UTC |
+| Ergebnis | PR 125 (Basis `claude/zugang2-habgut-nah`). 36 von 36 Vorschlägen umgesetzt, keiner abgelehnt (`profile.lock.unavailable` ausgenommen, HG-5). Zeilen an Ort und Stelle ersetzt. `search.count` EN neutral „Results: %@“ (Mehrzahl per .stringsdict bräuchte Code-Änderung), DE unverändert „%@ Treffer“. `series.nocamera` DE+EN nennt jetzt den echten Knopf-Text („Nur Fotos ablegen, später ordnen“ = `roomdetail.quick`). Folgezeilen vereinheitlicht („items“, „serve as evidence“). Nicht angefasst: „price paid“ (`source.purchase` u. a.), nicht in der Tabelle. Diff: en 42 Zeilen, de 1 Zeile. check_strings grün; App-Bau übersprungen (Habgut nicht aktiv), bei reinen Texten ok. |
 
 Quelle: Bauplan `docs/branche/zugang2/Habgut-bauplan.md` auf Zweig `claude/zugang2-hg-0002` (Abschnitt 1, Paket HG-6; Tabelle Zeile H26). Habgut-Bau startet etwa am 24.12.2026; vorher nicht nehmen. Kern (`Packages/PhotoCore`) unverändert. Kennung vergibt Zugang 1.
 
