@@ -4302,6 +4302,10 @@
 "np14.training.title" = "Log a workout";
 "np14.training.duration" = "Duration";
 "np14.training.kcal" = "Estimate: about %d kcal";
+/* GP-0035 (D206, Stufe 2): Ergebniszeile im Blatt Training; Bewegung ändert das Tagesziel nie. */
+"s2.training.result" = "About %d kcal, your daily goal stays the same.";
+"s2.training.resultNoNumber" = "Your daily goal stays the same.";
+"s2.training.otherKinds" = "More";
 "np14.weight.title" = "Log your weight";
 "np14.weight.less" = "Less";
 "np14.weight.more" = "More";

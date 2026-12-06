@@ -24,6 +24,9 @@ struct NewTrainingSheet: View {
     @State private var manualKcal: Int?
     /// D74 (Leitbild Nr. 53): nach dem Speichern kurze Bestätigung statt sofort zu schließen.
     @State private var savedKcal: Double?
+    /// GP-0035: bisherige Arten für die Reihenfolge der großen Knöpfe (nur Stufe 2).
+    @Query(sort: \ExerciseEntry.date, order: .reverse) private var pastExercises: [ExerciseEntry]
+    private var stage2: Bool { Stage2Training.isActive() }
 
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var weightKg: Double { weights.first?.kg ?? planStore.plan?.startWeight ?? ExerciseMET.fallbackKg }
@@ -81,14 +84,19 @@ struct NewTrainingSheet: View {
                 Text(T("np14.training.title"))
                     .font(.title2.weight(.bold))
                     .foregroundColor(style.primaryText.color)
+                if stage2 { bigKindButtons }
                 kindPicker
                 durationCard
                 intensityCard
-                if let shownKcal {
+                if stage2 {
+                    resultLine
+                } else if let shownKcal {
                     Text(T("np14.training.kcal", shownKcal))
                         .font(.subheadline)
                         .monospacedDigit()
                         .foregroundColor(style.secondaryText.color)
+                }
+                if let shownKcal {
                     HStack {
                         Text(T("ns.training.manual"))
                             .foregroundColor(style.primaryText.color)
@@ -117,10 +125,80 @@ struct NewTrainingSheet: View {
         .presentationDetents([.large])
     }
 
+    private var history: [String] { pastExercises.map(\.kind) }
+
+    /// GP-0035: Ergebnis in einer Zeile; folgt dem eigenen Wert, falls einer eingetippt ist.
+    @ViewBuilder private var resultLine: some View {
+        let kcal = shownKcal.map { Int(NewQuickSheetsLogic.savedKcal(estimate: Double($0), manual: manualKcal)) }
+        if let line = Stage2Training.resultLine(kcal: kcal) {
+            Text(line)
+                .font(.headline)
+                .monospacedDigit()
+                .foregroundColor(style.primaryText.color)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// GP-0035: die häufigsten Arten als große Knöpfe oben.
+    private var bigKindButtons: some View {
+        HStack(spacing: style.spacing.s) {
+            ForEach(Stage2Training.bigKinds(history: history)) { k in
+                Button {
+                    kind = k
+                } label: {
+                    VStack(spacing: style.spacing.xs) {
+                        Image(systemName: k.symbol).font(.title)
+                        Text(k.title).font(.subheadline.weight(.semibold))
+                    }
+                    .foregroundColor(kind == k ? style.primaryButtonText.color : style.primaryText.color)
+                    .frame(maxWidth: .infinity, minHeight: max(style.buttonHeight, CGFloat(Stage2Training.minButtonHeight)))
+                    .padding(.vertical, style.spacing.s)
+                    .background(kind == k ? style.primaryButtonFill.color : style.card.color,
+                                in: RoundedRectangle(cornerRadius: style.cardRadius))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(kind == k ? .isSelected : [])
+            }
+        }
+    }
+
+    private var durationChoiceRow: some View {
+        HStack(spacing: style.spacing.s) {
+            ForEach(Stage2Training.durationChoices, id: \.self) { m in
+                Button {
+                    minutes = m
+                } label: {
+                    Text(String(m))
+                        .font(.subheadline.weight(.semibold))
+                        .monospacedDigit()
+                        .accessibilityLabel(T("p4.ex.minutesValue", m))
+                        .foregroundColor(minutes == m ? style.primaryButtonText.color : style.primaryText.color)
+                        .frame(maxWidth: .infinity, minHeight: CGFloat(Stage2Training.minButtonHeight))
+                        .background(minutes == m ? style.primaryButtonFill.color : style.card.color,
+                                    in: RoundedRectangle(cornerRadius: style.cardRadius))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(minutes == m ? .isSelected : [])
+            }
+        }
+    }
+
     private var kindPicker: some View {
+        let kinds = stage2 ? Stage2Training.otherKinds(history: history) : NewQuickSheetsLogic.trainingKinds
+        return VStack(alignment: .leading, spacing: style.spacing.xs) {
+            if stage2 {
+                Text(T("s2.training.otherKinds"))
+                    .font(.subheadline)
+                    .foregroundColor(style.secondaryText.color)
+            }
+            kindScroll(kinds)
+        }
+    }
+
+    private func kindScroll(_ kinds: [ExerciseKind]) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: style.spacing.s) {
-                ForEach(NewQuickSheetsLogic.trainingKinds) { k in
+                ForEach(kinds) { k in
                     Button {
                         kind = k
                     } label: {
@@ -155,6 +233,7 @@ struct NewTrainingSheet: View {
                 Text(T("np14.training.duration"))
             }
             .labelsHidden()
+            if stage2 { durationChoiceRow }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .surfaceCard()

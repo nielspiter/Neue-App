@@ -4302,6 +4302,10 @@
 "np14.training.title" = "Training eintragen";
 "np14.training.duration" = "Dauer";
 "np14.training.kcal" = "Richtwert: etwa %d kcal";
+/* GP-0035 (D206, Stufe 2): Ergebniszeile im Blatt Training; Bewegung ändert das Tagesziel nie. */
+"s2.training.result" = "Etwa %d kcal, dein Tagesziel bleibt gleich.";
+"s2.training.resultNoNumber" = "Dein Tagesziel bleibt gleich.";
+"s2.training.otherKinds" = "Weitere";
 "np14.weight.title" = "Gewicht eintragen";
 "np14.weight.less" = "Weniger";
 "np14.weight.more" = "Mehr";
