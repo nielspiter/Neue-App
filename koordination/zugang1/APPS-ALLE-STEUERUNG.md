@@ -17,7 +17,7 @@ Stand 2026-12-06T14:46Z. Wechsel wegen Regel „nach der ersten automatischen Zu
 - PR 125 (HG-0008) wartet seit Stunden auf Zugang 2 (Sammelzweig habgut-nah), ggf. erinnern.
 - **DA-0032** (Belege zu 5 Datenschutz-Fragen Wiederwert): wenn fertig, daraus **eine** Fragebogen-Karte „vor dem Einreichen von Wiederwert“ (was belegt ist, was Niels tun/entscheiden muss; Cloudflare-Standardvertrag annehmen; Training/Vorhaltezeit des KI-Dienstes mit Link und Datum). Antwort an den Wiederwert-Strang.
 - Fragebogen-Antworten weitergeben, wenn sie kommen: soll-vorrang, BLS, Name, Firmenname.
-- Mi 9.12. 11:00 Wien: Sammelzweige nach hebc7k (Zusammenführen ist aus diesem Strang gesperrt, vorher klären).
+- Mi 9.12. 11:00 Wien: Sammelzweige nach hebc7k (Zusammenführen ist aus diesem Strang gesperrt, vorher klären). Dabei mitnehmen (Koordinator 6.12. 15:05 UTC): PR 191 / WW-0033, Änderung in `proxy/src/recipes/resale.ts` und `proxy/test/resale.test.ts` (e4wcma eb37cf41), danach prüfen, dass „Proxy veröffentlichen“ grün ist, und dem Wiederwert-Strang melden.
 - Regeln an Zugang 2 weitergegeben (STATUS.md): `SurfaceStyle.isStage2` statt Roh-Schlüssel; `NewSurface.isOn` bei Wiederwert; Leistungsgrenzen mit Abstand zur CI-Schwankung.
 
 ## Geplante Aufgaben dieses Strangs (seit 6.12. 14:48 UTC, Sitzung session_01MbRKuBYLritiTcWFmyQTcG)
