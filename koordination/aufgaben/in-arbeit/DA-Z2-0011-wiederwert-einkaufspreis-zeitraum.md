@@ -7,5 +7,5 @@
 | Eingaben | e4wcma d11e8d22; Inventar PR 264 |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | Zugang 2 (Teil 2), angelegt und genommen 2026-12-06 22:38 UTC |
-| Ergebnis | |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2): Sonnet-Helfer gebaut, Zugang 2 geprüft 22:56 UTC |
+| Ergebnis | PR 269 (Basis e4wcma, nur Apps/Wiederwert). Wegwerf-Lauf claude/zugang2-da-z2-0011-lauf c676574a: App bauen (Wiederwert) grün, Executed 383 tests, 1 skipped, 0 failures; Übersetzungen grün. Einkaufspreis freiwillig (lokal, nie übertragen, APP.md ergänzt), Zeitraum-Karte Woche/Monat/Jahr/Alles, Gewinn nur bei beiden Preisen, ohne Gebühren/Porto benannt. Offen: Gerätetest mit altem Bestand; Konflikte mit 266/268 in Models.swift/Localizable beim Zusammenführen. |
