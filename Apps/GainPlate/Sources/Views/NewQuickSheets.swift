@@ -9,6 +9,9 @@ struct NewTrainingSheet: View {
     /// D156: Eingabefeld wächst mit der Schrift.
     @ScaledMetric(relativeTo: .body) private var kcalFieldWidth: CGFloat = 90
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .largeTitle) private var symbolSize: CGFloat = 52
+    private var ringSide: CGFloat { NewTypeScaling.ringSide(size: typeSize) }
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
@@ -44,9 +47,9 @@ struct NewTrainingSheet: View {
             ZStack {
                 Circle()
                     .stroke(style.kcalAccent.color, lineWidth: 10)
-                    .frame(width: 150, height: 150)
+                    .frame(width: ringSide, height: ringSide)
                 Image(systemName: kind.symbol)
-                    .font(.system(size: 52))
+                    .font(.system(size: symbolSize))
                     .foregroundColor(style.primaryText.color)
             }
             .accessibilityHidden(true)
@@ -186,6 +189,9 @@ struct NewTrainingSheet: View {
 /// Paket P14: schlankes Blatt „Gewicht“ der neuen Oberfläche. Speichert über `EntryService.saveWeight`.
 /// Wird nur geöffnet, wenn `Protection.offersWeightQuickAction` das Wiegen anbietet (Filter in `NewEntryChoice.visible`).
 struct NewWeightSheet: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .largeTitle) private var symbolSize: CGFloat = 52
+    private var ringSide: CGFloat { NewTypeScaling.ringSide(size: typeSize) }
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
@@ -221,9 +227,9 @@ struct NewWeightSheet: View {
             ZStack {
                 Circle()
                     .stroke(style.kcalAccent.color, lineWidth: 10)
-                    .frame(width: 150, height: 150)
+                    .frame(width: ringSide, height: ringSide)
                 Image(systemName: "scalemass")
-                    .font(.system(size: 52))
+                    .font(.system(size: symbolSize))
                     .foregroundColor(style.primaryText.color)
             }
             .accessibilityHidden(true)

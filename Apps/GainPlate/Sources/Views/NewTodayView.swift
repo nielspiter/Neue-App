@@ -27,6 +27,8 @@ struct NewTodayView: View {
     /// Blatt „Tagesübersicht“ (D30, Leitbild „Tagesscore“ ohne Punktzahl): Antippen des Rings.
     @State private var showsDaySheet = false
     private var day: Date { NewTodayWeek.chosenDay(selectedDay) }
+    /// D189: Wasser-Karte nur, wenn „Wasser erfassen“ eingeschaltet ist.
+    @AppStorage(EverydaySettings.waterOnKey) private var waterOn = EverydaySettings.waterOn
     private var isToday: Bool { Calendar.current.isDateInToday(day) }
     /// D108: gelöschte Mahlzeit bleibt 5 Sekunden zurückholbar, bevor sie wirklich entfernt wird.
     @State private var pendingMealRemoval: Meal?
@@ -34,7 +36,8 @@ struct NewTodayView: View {
     @State private var shotMeal: Meal?
     /// D110: dasselbe für Training.
     @State private var pendingExerciseRemoval: ExerciseEntry?
-    private var visibleMeals: [Meal] { meals.filter { $0 !== pendingMealRemoval } }
+    /// D199: bei Stufe 2 blendet die eine Rückgängig-Leiste (`UndoBar`) gelöschte Einträge bis zum Ablauf aus.
+    private var visibleMeals: [Meal] { meals.filter { $0 !== pendingMealRemoval && !UndoBar.shared.hides($0) } }
     private var todayMeals: [Meal] { visibleMeals.on(day) }
     private var summary: NewTodaySummary { NewTodaySummary.make(plan: planStore.plan, meals: visibleMeals, day: day) }
     private var gate: GateState {
@@ -55,7 +58,7 @@ struct NewTodayView: View {
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 if showsNumbers {
                     // Wisch-Karten wie im Leitbild (D22): Kalorien + Makros, weitere Nährwerte, Wasser.
-                    NewTodayPages(meals: todayMeals, showsWater: ProtectionGate.shows(.waterSteps, gate), isToday: isToday,
+                    NewTodayPages(meals: todayMeals, showsWater: NewWaterAmounts.showsCard(protectionShows: ProtectionGate.shows(.waterSteps, gate), waterOn: waterOn), isToday: isToday,
                                   day: day) {
                         VStack(spacing: style.spacing.s) {
                             kcalCard
@@ -100,7 +103,7 @@ struct NewTodayView: View {
                 }
                 // Training in derselben Liste wie im Leitbild (D26). Ändert das Tagesziel nicht (Entscheidung offen).
                 if ExerciseRules.showsSection(gate) {
-                    ForEach(ExerciseRules.entries(exercises, on: day).filter { $0 !== pendingExerciseRemoval }) { entry in
+                    ForEach(ExerciseRules.entries(exercises, on: day).filter { $0 !== pendingExerciseRemoval && !UndoBar.shared.hides($0) }) { entry in
                         ExerciseRow(entry: entry, showsKcal: ExerciseRules.showsKcal(gate))
                             .foregroundColor(style.primaryText.color)
                             .surfaceCard()
@@ -237,6 +240,11 @@ struct NewTodayView: View {
     private func removeMealLater(_ meal: Meal) {
         commitMealRemoval()
         commitExerciseRemoval()
+        // D199: Stufe 2 nutzt die eine Leiste unten (8 Sekunden) statt der Zeile in der Liste.
+        if UndoBar.isActive() {
+            withAnimation { UndoBar.deleteLater([meal], text: T("ns.today.mealRemoved"), in: context) }
+            return
+        }
         withAnimation { pendingMealRemoval = meal }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(5))
@@ -253,6 +261,10 @@ struct NewTodayView: View {
     private func removeExerciseLater(_ entry: ExerciseEntry) {
         commitMealRemoval()
         commitExerciseRemoval()
+        if UndoBar.isActive() {
+            withAnimation { UndoBar.deleteLater([entry], text: T("ns.today.exerciseRemoved"), in: context) }
+            return
+        }
         withAnimation { pendingExerciseRemoval = entry }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(5))
@@ -288,10 +300,13 @@ struct NewTodayView: View {
 
     // MARK: Wochenleiste
 
+    /// Stufe 2 (D195): Montag zuerst, Kürzel „Mo Di …“, gerundete Zahlen.
+    private var isStage2: Bool { style == SurfaceStyle.stage2 }
+
     /// Sieben Tage der Woche; Punkt = Tag hat Einträge, Ring = heute, gefüllt = gewählter Tag. Zeigt keine Zahlen.
     private var weekStrip: some View {
         HStack(spacing: style.spacing.xs) {
-            ForEach(NewTodayWeek.days(containing: .now), id: \.self) { d in
+            ForEach(NewTodayWeek.stripDays(containing: .now, stage2: isStage2), id: \.self) { d in
                 weekDay(d)
             }
         }
@@ -312,8 +327,10 @@ struct NewTodayView: View {
             selectedDay = today ? nil : d
         } label: {
             VStack(spacing: style.spacing.xs) {
-                Text(d.formatted(.dateTime.weekday(.narrow)))
+                Text(isStage2 ? NewTodayWeek.weekdayLabel(d) : d.formatted(.dateTime.weekday(.narrow)))
                     .font(.caption)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .foregroundColor(style.secondaryText.color)
                 ZStack {
                     Circle()
@@ -329,7 +346,7 @@ struct NewTodayView: View {
                             .padding(1.5)
                     }
                     Text(d.formatted(.dateTime.day()))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.system(.subheadline, design: style.numberDesign).weight(.semibold))
                         .monospacedDigit()
                         .foregroundColor(selected ? style.primaryButtonText.color : style.primaryText.color)
                 }

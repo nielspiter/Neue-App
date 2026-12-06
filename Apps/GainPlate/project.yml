@@ -201,6 +201,9 @@ targets:
       - path: ../../qa/StoreTests
       - path: Config/Store.storekit
         buildPhase: resources
+      # D183: Suche-Prüfsatz (250 Begriffe) für Tests/SearchCheckSetTests.swift.
+      - path: docs/suche-pruefsatz.json
+        buildPhase: resources
     dependencies:
       - target: GainPlate
     settings:

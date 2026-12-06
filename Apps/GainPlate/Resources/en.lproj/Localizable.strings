@@ -2104,7 +2104,7 @@
 "intent.status.description" = "Tells you what is logged today without opening the app.";
 "intent.status.short" = "My day";
 "help3.subscription.title" = "Subscription";
-"help3.subscription.body" = "Diary, logging by hand, search, barcode, weight and history are always free. Estimates by photo or text, the week plan, goal adjustment in the weekly check and in-depth analyses are part of Premium; you can try Premium free for 14 days, and there is a fair limit of about 5 estimates a day in the trial and about 8 with Premium. Redeem a code under Plan › App and data › Premium and codes. before you buy, the line below the button shows when and how much you will first be charged. Cancelling before that costs nothing (in your iPhone settings under Subscriptions). If a purchase is cancelled, nothing changes; if it is waiting for approval, Premium turns on by itself afterwards. When the subscription ends, everything you logged stays readable, and search, barcode, label, your own numbers, export, backup and deleting stay free. “Restore purchases” only brings back the subscription, not the diary; that is what the backup is for.";
+"help3.subscription.body" = "Diary, logging by hand, search, barcode, weight and history are always free. Estimates by photo or text, the week plan, goal adjustment in the weekly check and in-depth analyses are part of Premium; you can try Premium free for 14 days, and there is a fair limit of about 5 estimates a day in the trial and about 8 with Premium. Redeem a code under Plan › App and data › Premium and codes. Before you buy, the line below the button shows when and how much you will first be charged. Cancelling before that costs nothing (in your iPhone settings under Subscriptions). If a purchase is cancelled, nothing changes; if it is waiting for approval, Premium turns on by itself afterwards. When the subscription ends, everything you logged stays readable, and search, barcode, label, your own numbers, export, backup and deleting stay free. “Restore purchases” only brings back the subscription, not the diary; that is what the backup is for.";
 "help3.subscription.where" = "Plan › App and data: subscription; Plan › App and data › Backup";
 "basis9.partial" = "at least %1$@ known, given for %2$d of %3$d entries";
 "basis9.complete" = "%1$@, given for all %2$d entries";
@@ -4328,6 +4328,8 @@
 /* Test-Schalter nahe Fassung */
 "ns.test.switch" = "New layout (test)";
 "ns.test.switch.d" = "Test version only: switch between the previous and the new layout. Your entries stay the same.";
+"ns.test.stage2" = "Own look (test)";
+"ns.test.stage2.d" = "Test version only: new colours and shapes instead of the current look. Applies after the next app launch. Your entries stay the same.";
 
 /* Auflage Angaben und Kennzeichen */
 "pd1.sex" = "Sex";
@@ -4536,6 +4538,9 @@
 "ns.help.energy.extra" = "Under Progress you can see how your estimated expenditure changed over the last 3 to 90 days. The card only appears once scale and diary have enough data.";
 "ns.help.ownFoods.where" = "Plus › Saved, or Search › Saved tab";
 "ns.help.ownFoods.extra" = "You set a bookmark at the top right of an entry. If you remove it in search, you can undo it for a few seconds. The same applies when you delete a meal, a workout, a weigh-in or one of your own foods: “Undo” appears for 5 seconds.";
+"ns.help.undoBar.extra" = "You set a bookmark at the top right of an entry. When you remove it in search, delete a meal, a workout, a weigh-in or one of your own foods, or change the amount of a meal, a bar with “Undo” appears at the bottom for 8 seconds. With VoiceOver it stays until you close it.";
+"ns.undo.amountChanged" = "Amount changed";
+"ns.undo.a11y" = "%@. You can undo until you close the bar.";
 "ns.week.empty" = "Nothing logged this week yet. Once you log something, the bars appear here.";
 "ns.units.preview" = "Example: %@";
 "ns.detail.dayLine" = "Logged for %@";
@@ -4557,7 +4562,7 @@
 "ns.help.missedDays.extra" = "The week strip at the top of “Today” shows this at a glance: a dot under a day means there are entries; where numbers are shown, the ring around the date shows how far the calorie goal was reached that day. Tap a day to view it.";
 
 // D160: Hilfe-Karte der neuen Oberfläche
-"ns.help3.map.body" = "GainPlate has four areas at the bottom. “Today” is the start: see where the day stands, with the week at the top and today’s entries below; the plus button logs food (search, barcode, saved). “Photo” snaps your plate. “Progress” shows weight, calories and nutrients over longer periods. Under “Profile” you can change your goal and find help, subscription, reminders and your data. Every subpage says in one sentence at the top what it is for.";
+"ns.help3.map.body" = "GainPlate has four areas at the bottom. “Today” is the start: where the day stands, with the week at the top and today’s entries below; the plus button logs food (search, barcode, saved). “Photo” snaps your plate and “Progress” shows weight, calories and nutrients over longer periods. Under “Profile” you can change your goal and find help, subscription, reminders and your data; every subpage says in one sentence at the top what it is for.";
 "ns.help3.map.where" = "In the bar at the bottom: Today, Photo, Progress, Profile";
 "ns.help3.mapSection.footer" = "Top to bottom: log, take a photo, understand the trend, goal and settings.";
 "ns.help3.map.profile" = "Your goal, help, subscription, reminders and your data.";
@@ -4578,7 +4583,7 @@
 
 // D167: Hilfe-Artikel der neuen Oberfläche
 "ns.help3.diary.title" = "Edit, save and repeat entries";
-"ns.help3.diary.body" = "On “Today”, tap an entry to see and change its amount and values. Swipe right: “Save” or “Log again”. Swipe left: delete; for a few seconds you can bring it back with “Undo”. Press and hold does the same. Pick another day in the week bar at the top.";
+"ns.help3.diary.body" = "On “Today”, tap an entry to see and change its amount and values. Swipe right: “Save” or “Log again”. Swipe left: delete; for a few seconds you can bring it back with “Undo”. Press and hold offers the same actions; pick another day in the week bar at the top.";
 "ns.help3.logging.body" = "Use the plus button on “Today”: Photo, Barcode, Search and Saved, plus Workout and Weight. Search finds foods from the database and your own foods and dishes. Only what you photograph or describe for an estimate is sent to the AI service.";
 
 // D171: „Wo“-Zeilen der neuen Oberfläche
@@ -4601,3 +4606,29 @@
 "gp7.preview.empty" = "Nothing to export yet: no meals and no weight.";
 "gp7.area.meals" = "Meals";
 "gp7.area.weights" = "Weight entries";
+/* D179/D180: Hilfe P8 und Grundlagen auf der neuen Oberfläche */
+"ns.help.protein.where" = "Profile › My goals";
+"ns.help.macros.where" = "Profile › My goals";
+"ns.help.weighing.where" = "Progress: log weight; reminder under Profile › Reminders";
+"ns.help.goalGain.where" = "Profile › My goals";
+"ns.help.goalMaintain.where" = "Profile › My goals";
+"ns.help.goalLose.where" = "Profile › My goals";
+"ns.help.loseSafety.where" = "Profile › My goals";
+"ns.help.appetite.where" = "You log meals on “Today”";
+"ns.help.training.where" = "Not part of the new interface; you log workouts with the plus button on “Today”";
+"ns.help.programStyles.where" = "Not part of the new interface";
+"ns.help.weekBudget.where" = "Not part of the new interface";
+"ns.help.weekPlan.where" = "Not part of the new interface";
+"ns.help.barcode.where" = "“Today”: plus button › Barcode";
+"ns.help.health.where" = "Profile › Apple Health";
+"ns.help.reminders.where" = "Profile › Reminders";
+"ns.help.backup.where" = "Profile › Export and backup";
+"ns.help.missedDays.where" = "“Today”: pick the day in the week strip and add entries";
+"ns.help.missedDays.body" = "It happens to everyone. A day without entries does not count as 0 in the weekly check, it is simply missing. You can add meals later on “Today”, even roughly with “approx.”. If a day with few entries looks incomplete, “Today” asks once, calmly. With “No, not everything” that day does not count in the weekly check, and your target stays as it is while there are too few usable days. It is about the average over weeks, not a perfect day.";
+"ns.p8.basics.calm.body" = "For you, numbers move into the background: no remaining amounts, no streaks, no pressure. Eating regularly and having good support matter more than any number. You can find help contacts in Profile under “Help” at any time. The app does not replace medical or therapeutic care.";
+/* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
+"z2.range.line" = "Usually between %1$@ and %2$@ kcal";
+"z2.range.origin" = "estimated from your photo";
+"z2.range.joined" = "%1$@ · %2$@";
+"s2.days.title" = "Days with entries: %d of %d";
+"s2.days.note" = "The last 7 days. A day off is not a setback.";

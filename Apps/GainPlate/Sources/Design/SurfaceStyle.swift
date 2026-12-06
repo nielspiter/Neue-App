@@ -62,6 +62,8 @@ struct SurfaceStyle: Equatable {
     var secondaryButtonText: SurfaceColor
     var primaryText: SurfaceColor
     var secondaryText: SurfaceColor
+    /// Nebentext auf der Grau-Fläche der Kapseln (`cardBorder`): dunkler/heller als `secondaryText`, mindestens 4,5:1.
+    var secondaryTextOnTint: SurfaceColor
     var kcalAccent: SurfaceColor
     var proteinAccent: SurfaceColor
     var carbsAccent: SurfaceColor
@@ -78,6 +80,9 @@ struct SurfaceStyle: Equatable {
     var spacing: SurfaceSpacing
     var tileArrangement: TileArrangement
     var macroOrder: [SurfaceMacro]
+
+    /// Schriftart der Zahlen (D195, Nr. 23): Stufe 1 Standard, Stufe 2 gerundet.
+    var numberDesign: Font.Design = .default
 
     /// Farbe eines Nährwerts.
     func accent(for macro: SurfaceMacro) -> SurfaceColor {
@@ -101,6 +106,7 @@ struct SurfaceStyle: Equatable {
         secondaryButtonText: SurfaceColor(light: 0x111111, dark: 0xFFFFFF),
         primaryText: SurfaceColor(light: 0x111111, dark: 0xFFFFFF),
         secondaryText: SurfaceColor(light: 0x6B6B70, dark: 0xA1A1A6),
+        secondaryTextOnTint: SurfaceColor(light: 0x5C5C61, dark: 0xB0B0B5),
         kcalAccent: SurfaceColor(light: 0x111111, dark: 0xFFFFFF),
         proteinAccent: SurfaceColor(light: 0xD9534F, dark: 0xFF7A75),
         carbsAccent: SurfaceColor(light: 0xE0A030, dark: 0xF2B94E),
@@ -115,33 +121,46 @@ struct SurfaceStyle: Equatable {
         macroOrder: [.protein, .carbs, .fat]
     )
 
-    /// Stufe 2: vorerst eine Kopie von Stufe 1. wird in Stufe 2 umgestellt (eigene Farben, Knopfformen, Kacheln, Anordnung).
+    /// Stufe 2, eigenes Aussehen (D191): warmes „Papier“ statt kühlem Grau, Tiefgrün als Hauptknopf, Anthrazit statt Schwarz,
+    /// eigene Nährwert-Farben (Petrol, Ocker, Oliv), abgerundet-eckige Formen mit feinem Rand statt Schatten, dunkleres
+    /// Nebentext-Grau. Abstände, Anordnung und Reihenfolge bleiben wie in Stufe 1. Kontraste: `SurfaceContrastTests`.
     static let stage2 = SurfaceStyle(
-        background: stage1.background,
-        card: stage1.card,
-        cardBorder: stage1.cardBorder,
-        primaryButtonFill: stage1.primaryButtonFill,
-        primaryButtonText: stage1.primaryButtonText,
-        secondaryButtonFill: stage1.secondaryButtonFill,
-        secondaryButtonText: stage1.secondaryButtonText,
-        primaryText: stage1.primaryText,
-        secondaryText: stage1.secondaryText,
-        kcalAccent: stage1.kcalAccent,
-        proteinAccent: stage1.proteinAccent,
-        carbsAccent: stage1.carbsAccent,
-        fatAccent: stage1.fatAccent,
-        cardRadius: stage1.cardRadius,
-        buttonRadius: stage1.buttonRadius,
-        buttonShape: stage1.buttonShape,
-        cardStyle: stage1.cardStyle,
-        buttonHeight: stage1.buttonHeight,
+        background: SurfaceColor(light: 0xF6F4EF, dark: 0x1C1D20),
+        card: SurfaceColor(light: 0xFFFFFF, dark: 0x26282C),
+        cardBorder: SurfaceColor(light: 0xE3DFD6, dark: 0x3A3D42),
+        primaryButtonFill: SurfaceColor(light: 0x1E4D3A, dark: 0x8FD1AE),
+        primaryButtonText: SurfaceColor(light: 0xFFFFFF, dark: 0x0F2A1E),
+        secondaryButtonFill: SurfaceColor(light: 0xFFFFFF, dark: 0x32353A),
+        secondaryButtonText: SurfaceColor(light: 0x1B1B19, dark: 0xF2F2EF),
+        primaryText: SurfaceColor(light: 0x1B1B19, dark: 0xF2F2EF),
+        secondaryText: SurfaceColor(light: 0x5E5B55, dark: 0xB4B6BA),
+        secondaryTextOnTint: SurfaceColor(light: 0x55524C, dark: 0xC2C4C8),
+        kcalAccent: SurfaceColor(light: 0x1E4D3A, dark: 0x8FD1AE),
+        proteinAccent: SurfaceColor(light: 0x1F7A80, dark: 0x5CBFC5),
+        carbsAccent: SurfaceColor(light: 0xB07A10, dark: 0xE0B450),
+        fatAccent: SurfaceColor(light: 0x6B7F3F, dark: 0xA3B872),
+        cardRadius: 16,
+        buttonRadius: 14,
+        buttonShape: .rounded,
+        cardStyle: CardStyle(shadow: false, border: true),
+        buttonHeight: 52,
         spacing: stage1.spacing,
         tileArrangement: stage1.tileArrangement,
-        macroOrder: stage1.macroOrder
+        macroOrder: stage1.macroOrder,
+        numberDesign: .rounded
     )
 
-    /// Aktive Fassung. Später umschaltbar; vorerst immer Stufe 1.
-    static var current: SurfaceStyle { stage1 }
+    /// Schalter für Stufe 2 „eigenes Aussehen“ (Inhaber 6.12.2026: freigegeben, „mindestens die gleichen Funktionen,
+    /// besser, auf keinen Fall schlechter“). Ab Werk AUS, bis Vorher-Nachher-Bilder belegen, dass Stufe 2 nicht schlechter
+    /// ist; Startargument `-surfaceStage2 YES` für Bilder. Stufe 1 bleibt als Fassung erhalten (FASSUNGEN.md, Fassung 3).
+    static let stage2DefaultsKey = "surfaceStage2"
+
+    /// Aktive Fassung: Stufe 2 nur, wenn der Schalter an ist.
+    static var current: SurfaceStyle { current(defaults: .standard) }
+
+    static func current(defaults: UserDefaults) -> SurfaceStyle {
+        defaults.bool(forKey: stage2DefaultsKey) ? stage2 : stage1
+    }
 }
 
 // MARK: - Bausteine (lesen nur aus den Werten)

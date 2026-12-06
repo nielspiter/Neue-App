@@ -16,6 +16,8 @@ struct NewProgressView: View {
     @AppStorage(WeeklyCheck.storageKey) private var weeklyHandled: Double = 0
     @AppStorage(WeeklyCheckSettings.storageKey) private var checkSettingsData = Data()
     @AppStorage(ExpenditureSettings.storageKey) private var expSettingsData = Data()
+    /// GP-0004: Diagrammhöhen wachsen mit der Schrift (Achsenbeschriftung bleibt ganz sichtbar).
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showWeight = false
     @State private var showWeightLog = false
     /// D63: 0 = diese Woche, 1 = letzte, 2 und 3 = vor 2 und 3 Wochen.
@@ -40,6 +42,7 @@ struct NewProgressView: View {
     var body: some View {
         let data: NewProgressSummary = summary
         NavigationStack {
+            ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: style.spacing.m) {
                     Text(T("tab.progress"))
@@ -50,7 +53,7 @@ struct NewProgressView: View {
                         let changes = data.changes()
                         if !changes.isEmpty { changesCard(changes) }
                         let energy = energyChanges()
-                        if !energy.isEmpty { energyCard(energy) }
+                        if !energy.isEmpty { energyCard(energy).id("energy") }
                     } else {
                         // Schutzfall und zahlenarm: die ruhige Karte der alten Seite, ohne Zahl und ohne Kurve.
                         WeightHeaderCard()
@@ -59,7 +62,12 @@ struct NewProgressView: View {
                     if let bmi = data.bmi { bmiCard(bmi) }
                     // Fortschrittsfotos wie im Leitbild (D29), nie im Schutzfall; Fotos bleiben nur auf dem iPhone.
                     if ProtectionGate.shows(.bodyPhotos, gate) { ProgressPhotosCard() }
-                    if NewProgressSummary.showsStreaks, let days = data.streak { streakCard(days) }
+                    if UserDefaults.standard.bool(forKey: SurfaceStyle.stage2DefaultsKey) {
+                        // Stufe 2 (D196): Tage mit Einträgen statt Serie, ohne Kauf und ohne Zurückholen.
+                        if let days = data.recentEntryDays { daysWithEntriesCard(days) }
+                    } else if NewProgressSummary.showsStreaks, let days = data.streak {
+                        streakCard(days)
+                    }
                     if data.hasSuggestion { WeeklyCheckCard() }
                 }
                 .padding(.horizontal, style.spacing.m)
@@ -69,6 +77,13 @@ struct NewProgressView: View {
             .background(style.background.color)
             .toolbar(.hidden, for: .navigationBar)
             .progressDestinations()
+            .onAppear {
+                // D72: nur Bildschirmfotos (`-scrollTo energy`): Karte „Änderungen im Energieverbrauch“ ins Bild holen.
+                if ScreenshotSupport.scrollTarget == "energy" {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("energy", anchor: .top) }
+                }
+            }
+            }
         }
         .sheet(isPresented: $showWeight) {
             WeightEntrySheet(initial: weights.last?.kg ?? planStore.plan?.startWeight ?? 70)
@@ -160,7 +175,7 @@ struct NewProgressView: View {
                     .symbolSize(20)
             }
             .chartYScale(domain: .automatic(includesZero: false))
-            .frame(height: 140)
+            .frame(height: NewTypeScaling.chartHeight(base: 140, size: typeSize))
             .accessibilityHidden(true)
             if let change = data.rangeChange(weightRange) {
                 // Veränderung im gewählten Zeitraum (Branchenstandard), ohne Wertung.
@@ -226,7 +241,9 @@ struct NewProgressView: View {
 
     /// Stände des gerechneten Verbrauchs heute und vor 3 bis 90 Tagen (nur aus Waage und Tagebuch, nie aus der Formel).
     private func energyChanges() -> [(days: Int, kcal: Double)] {
-        let intake = IntakeDay.make(meals: meals, incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()))
+        let logged = IntakeDay.make(meals: meals, incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()))
+        // D72: nur Bildschirmfotos (`-shotEnergy YES`): Beispieltage nur im Speicher, damit die Karte im Fotolauf erscheint.
+        let intake = NewProgressSummary.showsEnergySample ? NewProgressSummary.energySampleIntake(logged) : logged
         let basis = ExpenditureSettings.decode(expSettingsData)
             .filter(intake: intake, weights: weights.map { (date: $0.date, kg: $0.kg) })
         return NewProgressSummary.energyChanges { date in
@@ -305,6 +322,12 @@ struct NewProgressView: View {
                 .font(.headline)
                 .foregroundColor(style.primaryText.color)
             if data.showsWeekNumbers {
+                // D72: Erklärsatz unter den Titel, Umschalter direkt über das Diagramm, wie der Zeitraum-Umschalter der
+                // Gewichtskarte (gleicher Abstand `spacing.s` zum Diagramm).
+                Text(T("np12.week.sub"))
+                    .font(.footnote)
+                    .foregroundColor(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
                 Picker(T("np12.week.title"), selection: $weeksBack) {
                     Text(T("ns.week.this")).tag(0)
                     Text(T("ns.week.last")).tag(1)
@@ -313,10 +336,6 @@ struct NewProgressView: View {
                 }
                 .pickerStyle(.segmented)
                 .accessibilityLabel(T("ns.week.pickerA11y"))
-                Text(T("np12.week.sub"))
-                    .font(.footnote)
-                    .foregroundColor(style.secondaryText.color)
-                    .fixedSize(horizontal: false, vertical: true)
                 if data.week.contains(where: { $0.hasEntries }) {
                     weekChart(data)
                 } else {
@@ -370,7 +389,7 @@ struct NewProgressView: View {
             }
         }
         .chartYScale(domain: 0...(data.weekMax * 1.1))
-        .frame(height: 160)
+        .frame(height: NewTypeScaling.chartHeight(base: 160, size: typeSize))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("np12.week.title"))
         // D18: eine gesprochene Zeile je Tag („Montag, 2.100 von 2.800 kcal“).
@@ -427,6 +446,30 @@ struct NewProgressView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("np12.week.calm"))
+    }
+
+    // MARK: Tage mit Einträgen (Stufe 2)
+
+    private func daysWithEntriesCard(_ days: Int) -> some View {
+        HStack(spacing: style.spacing.s) {
+            Image(systemName: "checkmark.circle")
+                .font(.title2)
+                .foregroundColor(style.kcalAccent.color)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: style.spacing.xs) {
+                Text(T("s2.days.title", days, DaysWithEntries.windowDays))
+                    .font(.headline)
+                    .foregroundColor(style.primaryText.color)
+                Text(T("s2.days.note"))
+                    .font(.subheadline)
+                    .foregroundColor(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Serie

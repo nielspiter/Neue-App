@@ -4328,6 +4328,8 @@
 /* Test-Schalter nahe Fassung */
 "ns.test.switch" = "Neue Oberfläche (Test)";
 "ns.test.switch.d" = "Nur in der Test-Fassung: zwischen der bisherigen und der neuen Oberfläche wechseln. Deine Einträge bleiben gleich.";
+"ns.test.stage2" = "Eigenes Aussehen (Test)";
+"ns.test.stage2.d" = "Nur in der Test-Fassung: neue Farben und Formen statt des bisherigen Aussehens. Gilt nach dem nächsten Start der App. Deine Einträge bleiben gleich.";
 
 /* Auflage Angaben und Kennzeichen */
 "pd1.sex" = "Geschlecht";
@@ -4536,6 +4538,9 @@
 "ns.help.energy.extra" = "Unter Fortschritt siehst du, wie sich der geschätzte Verbrauch in den letzten 3 bis 90 Tagen verändert hat. Die Karte erscheint erst, wenn Waage und Tagebuch genug Daten haben.";
 "ns.help.ownFoods.where" = "Plus › Gespeichert, oder Suchen › Reiter Gespeichert";
 "ns.help.ownFoods.extra" = "Ein Lesezeichen setzt du im Eintrag oben rechts. Entfernst du es in der Suche, kannst du es einige Sekunden lang rückgängig machen. Das gilt auch, wenn du eine Mahlzeit, ein Training, eine Wiegung oder ein eigenes Lebensmittel löschst: Für 5 Sekunden erscheint „Rückgängig“.";
+"ns.help.undoBar.extra" = "Ein Lesezeichen setzt du im Eintrag oben rechts. Entfernst du es in der Suche, löschst du eine Mahlzeit, ein Training, eine Wiegung oder ein eigenes Lebensmittel oder änderst du die Menge einer Mahlzeit, erscheint unten 8 Sekunden lang eine Leiste mit „Rückgängig“. Mit VoiceOver bleibt sie stehen, bis du sie schließt.";
+"ns.undo.amountChanged" = "Menge geändert";
+"ns.undo.a11y" = "%@. Rückgängig ist möglich, bis du die Leiste schließt.";
 "ns.week.empty" = "In dieser Woche ist noch nichts eingetragen. Sobald du etwas einträgst, erscheinen hier die Balken.";
 "ns.units.preview" = "Beispiel: %@";
 "ns.detail.dayLine" = "Eingetragen für %@";
@@ -4557,7 +4562,7 @@
 "ns.help.missedDays.extra" = "Die Wochenleiste oben auf „Heute“ zeigt es auf einen Blick: Ein Punkt unter dem Tag heißt, es gibt Einträge; wo Zahlen gezeigt werden, zeigt der Ring um die Zahl, wie weit das Kalorienziel an dem Tag erreicht ist. Tippe einen Tag an, um ihn anzusehen.";
 
 // D160: Hilfe-Karte der neuen Oberfläche
-"ns.help3.map.body" = "GainPlate hat unten vier Bereiche. „Heute“ ist der Start: sehen, wo der Tag steht, mit der Woche oben und den heutigen Einträgen darunter; mit dem Plus trägst du ein (Suchen, Strichcode, Gespeichertes). „Foto“ fotografiert deinen Teller. „Fortschritt“ zeigt Gewicht, Kalorien und Nährwerte über längere Zeit. Unter „Profil“ kannst du dein Ziel ändern und findest Hilfe, Abo, Erinnerungen und deine Daten. Jede Unterseite sagt oben in einem Satz, wozu sie da ist.";
+"ns.help3.map.body" = "GainPlate hat unten vier Bereiche. „Heute“ ist der Start: der Stand des Tages mit der Woche oben und den heutigen Einträgen darunter; mit dem Plus trägst du ein (Suchen, Strichcode, Gespeichertes). „Foto“ fotografiert deinen Teller, „Fortschritt“ zeigt Gewicht, Kalorien und Nährwerte über längere Zeit. Unter „Profil“ kannst du dein Ziel ändern und findest Hilfe, Abo, Erinnerungen und deine Daten; jede Unterseite sagt oben in einem Satz, wozu sie da ist.";
 "ns.help3.map.where" = "Unten in der Leiste: Heute, Foto, Fortschritt, Profil";
 "ns.help3.mapSection.footer" = "Von oben nach unten: eintragen, fotografieren, Entwicklung verstehen, Ziel und Einstellungen.";
 "ns.help3.map.profile" = "Dein Ziel, Hilfe, Abo, Erinnerungen und deine Daten.";
@@ -4578,7 +4583,7 @@
 
 // D167: Hilfe-Artikel der neuen Oberfläche
 "ns.help3.diary.title" = "Einträge ändern, merken, wiederholen";
-"ns.help3.diary.body" = "Tippe auf „Heute“ einen Eintrag an, um Menge und Werte zu sehen und zu ändern. Nach rechts wischen: „Merken“ oder „Noch einmal eintragen“. Nach links wischen: löschen; ein paar Sekunden lang kannst du das mit „Rückgängig“ zurückholen. Dasselbe geht mit langem Drücken. Oben in der Wochenleiste wählst du einen anderen Tag.";
+"ns.help3.diary.body" = "Tippe auf „Heute“ einen Eintrag an, um Menge und Werte zu sehen und zu ändern. Nach rechts wischen: „Merken“ oder „Noch einmal eintragen“. Nach links wischen: löschen; ein paar Sekunden lang kannst du das mit „Rückgängig“ zurückholen. Langes Drücken bietet dieselben Aktionen; oben in der Wochenleiste wählst du einen anderen Tag.";
 "ns.help3.logging.body" = "Über den Plus-Knopf auf „Heute“: Foto, Strichcode, Suchen und Gespeichert, dazu Training und Gewicht. Die Suche findet Lebensmittel aus der Datenbank, deine eigenen Lebensmittel und Gerichte. Zur Schätzung an den KI-Dienst geht nur, was du dafür fotografierst oder beschreibst.";
 
 // D171: „Wo“-Zeilen der neuen Oberfläche
@@ -4601,3 +4606,29 @@
 "gp7.preview.empty" = "Noch nichts zum Exportieren: keine Mahlzeiten und kein Gewicht.";
 "gp7.area.meals" = "Mahlzeiten";
 "gp7.area.weights" = "Gewichtseinträge";
+/* D179/D180: Hilfe P8 und Grundlagen auf der neuen Oberfläche */
+"ns.help.protein.where" = "Profil › Meine Ziele";
+"ns.help.macros.where" = "Profil › Meine Ziele";
+"ns.help.weighing.where" = "Fortschritt: Gewicht eintragen; Erinnerung unter Profil › Erinnerungen";
+"ns.help.goalGain.where" = "Profil › Meine Ziele";
+"ns.help.goalMaintain.where" = "Profil › Meine Ziele";
+"ns.help.goalLose.where" = "Profil › Meine Ziele";
+"ns.help.loseSafety.where" = "Profil › Meine Ziele";
+"ns.help.appetite.where" = "Mahlzeiten trägst du auf „Heute“ ein";
+"ns.help.training.where" = "Gibt es auf der neuen Oberfläche nicht; Training trägst du über den Plus-Knopf auf „Heute“ ein";
+"ns.help.programStyles.where" = "Gibt es auf der neuen Oberfläche nicht";
+"ns.help.weekBudget.where" = "Gibt es auf der neuen Oberfläche nicht";
+"ns.help.weekPlan.where" = "Gibt es auf der neuen Oberfläche nicht";
+"ns.help.barcode.where" = "„Heute“: Plus-Knopf › Strichcode";
+"ns.help.health.where" = "Profil › Apple Health";
+"ns.help.reminders.where" = "Profil › Erinnerungen";
+"ns.help.backup.where" = "Profil › Export und Sicherung";
+"ns.help.missedDays.where" = "„Heute“: Tag in der Wochenleiste wählen und nachtragen";
+"ns.help.missedDays.body" = "Das passiert jedem. Ein Tag ohne Eintrag zählt im Wochen-Abgleich nicht als 0, er fehlt einfach. Du kannst Mahlzeiten auf „Heute“ nachtragen, auch grob mit „ca.“. Wirkt ein Tag mit wenigen Einträgen unvollständig, fragt „Heute“ einmal ruhig nach. Mit „Nein, nicht alles“ zählt der Tag im Wochen-Abgleich nicht mit, und dein Ziel bleibt, wie es ist, solange zu wenige brauchbare Tage da sind. Es geht um den Schnitt über Wochen, nicht um einen perfekten Tag.";
+"ns.p8.basics.calm.body" = "Für dich treten Zahlen in den Hintergrund: keine Restzahlen, keine Serien, kein Druck. Regelmäßig zu essen und gut begleitet zu sein ist wichtiger als jede Zahl. Hilfe-Adressen findest du jederzeit im Profil unter „Hilfe“. Die App ersetzt keine ärztliche oder therapeutische Begleitung.";
+/* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
+"z2.range.line" = "Meist zwischen %1$@ und %2$@ kcal";
+"z2.range.origin" = "geschätzt aus deinem Foto";
+"z2.range.joined" = "%1$@ · %2$@";
+"s2.days.title" = "Tage mit Einträgen: %d von %d";
+"s2.days.note" = "Die letzten 7 Tage. Ein freier Tag ist kein Rückschritt.";

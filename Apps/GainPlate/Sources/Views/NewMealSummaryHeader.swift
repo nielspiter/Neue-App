@@ -41,7 +41,7 @@ struct NewMealSummaryHeader: View {
                     Text(label)
                         .font(.caption.weight(.semibold))
                         .monospacedDigit()
-                        .foregroundColor(style.secondaryText.color)
+                        .foregroundColor(style.secondaryTextOnTint.color)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)
                         .background(Capsule().fill(style.cardBorder.color))

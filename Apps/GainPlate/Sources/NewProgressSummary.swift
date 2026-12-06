@@ -64,6 +64,9 @@ struct NewProgressSummary: Equatable {
     /// aber erst gezeigt, wenn das entschieden ist.
     static let showsStreaks = false
     var streak: Int?
+    /// Stufe 2 (D196): Tage mit Einträgen in den letzten 7 Tagen (0 bis 7). `nil` im Schutzfall und in der Pause,
+    /// wie die Serie. Gezeigt wird die Zahl nur bei eingeschalteter Stufe 2.
+    var recentEntryDays: Int? = nil
     /// Es gibt heute einen Vorschlag des lernenden Verbrauchs zum Übernehmen (Erhöhen oder Senken, fällig).
     var hasSuggestion: Bool
     /// Anteil des Wegs vom Start- zum Zielgewicht (0…1), am Trend gemessen (`InsightMath.goalProgress`). `nil` beim Halten,
@@ -149,6 +152,24 @@ struct NewProgressSummary: Equatable {
         }
     }
 
+    /// D72: nur Bildschirmfotos (`-shotEnergy YES`), damit die Energie-Karte (D68) im Fotolauf zu sehen ist.
+    static var showsEnergySample: Bool { UserDefaults.standard.bool(forKey: "shotEnergy") }
+
+    /// D72: ergänzt Tage 6 bis 40 vor heute, an denen nichts eingetragen ist, um feste Beispiel-Tagessummen.
+    /// Nur im Speicher für die Rechnung, nie gespeichert; eingetragene Tage bleiben unverändert.
+    static func energySampleIntake(_ intake: [IntakeDay], now: Date = .now, calendar: Calendar = .current) -> [IntakeDay] {
+        let filled: Set<Date> = Set(intake.map { calendar.startOfDay(for: $0.day) })
+        let extra: [IntakeDay] = (6...40).compactMap { offset in
+            guard let date = calendar.date(byAdding: .day, value: -offset, to: now) else { return nil }
+            let day: Date = calendar.startOfDay(for: date)
+            guard !filled.contains(day) else { return nil }
+            let kcal: Double = offset % 3 == 0 ? 2700 : 2550
+            return IntakeDay(day: day, kcal: kcal, kcalLow: kcal, kcalHigh: kcal,
+                             protein: 130, carbs: 330, fat: 80, hasEstimates: false)
+        }
+        return (intake + extra).sorted { $0.day < $1.day }
+    }
+
     /// D50 (Leitbild Nr. 77): Zeiträume der Liste „Gewichtsveränderungen“, `nil` = gesamt.
     static let changeDays: [Int?] = [3, 7, 14, 30, 90, nil]
 
@@ -200,6 +221,10 @@ struct NewProgressSummary: Equatable {
             streak = Streaks.compute(dates: meals.map(\.date), now: now, calendar: calendar).current
         }
 
+        // Stufe 2: Tage mit Einträgen der letzten 7 Tage, mit denselben Schutzregeln wie die Serie.
+        let entryDays: Int? = DaysWithEntries.shown(dates: meals.map(\.date), plan: plan, gate: gate,
+                                                    now: now, calendar: calendar)
+
         // Vorschlag: nur ohne zahlenarme Ansicht und ohne Schutzfall, nur wenn fällig und wirklich einer da ist.
         var suggestion = false
         if let plan, !gate.numberFree {
@@ -228,6 +253,7 @@ struct NewProgressSummary: Equatable {
             showsWeekCard: !gate.protection,
             week: bars,
             streak: streak,
+            recentEntryDays: entryDays,
             hasSuggestion: suggestion,
             goalProgress: progress,
             bmi: weightNumbers ? NewProgressSummary.bmi(kg: sorted.last?.kg, heightCm: plan?.heightCm) : nil)
