@@ -11,3 +11,5 @@
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 6.12.2026 04:20 UTC. Vorrang vor ZK- und HG-Paketen (Inhaber fragte 6.12. nach dem Wiederwert-Stand). PR in den Sammelzweig; Zusammenführen nach `hebc7k` macht Zugang 1 ab Mi 9.12. 11:00 Wien.
+
+Stand 6.12. 04:43 UTC (Wiederwert-Strang): Sammelzweig ist in e4wcma (db10a7d4) eingemischt, TestFlight Build 116 übersetzt (Archiv grün), neue Oberfläche in TestFlight ab Werk an. Privater Fotolauf w01–w07 macht der Wiederwert-Strang. **Rest für dieses Paket:** Wiederwert-Tests der neuen Teile (ResultFormTests, FactPickTests, ListingPreviewTests, StackRowContentTests u. a.) einmal in der CI laufen lassen (Wiederwert ist in aktive_apps.txt pausiert: auf eigenem Zweig von e4wcma nur für diesen Lauf aufnehmen, nicht zusammenführen), Fehler beheben (PR nach e4wcma), Liste „Das bitte ansehen“ und Eintrag „Fassung nahe“. Abgleich Leitbild: /mnt/project-files/wiederwert/neue-fassung/abgleich-leitbild-6-12.md (nur im Projekt, Zugang 1 gibt Auszug bei Bedarf).

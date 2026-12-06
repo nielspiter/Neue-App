@@ -92,3 +92,4 @@ Apples Prüfung und aus den ersten echten Nutzern.
   ist Abnehmen, egal wie das Ziel heißt.
 - Fragen an den Inhaber werden je Strang gesammelt und höchstens einmal am Tag in den Fragebogen gegeben; wächst der
   Bogen an einem Abend mehrfach, verliert er den Überblick.
+- Ein Sammelzweig mit Paketen gilt erst als „baut“, wenn er übersetzt wurde (CI-Bau oder TestFlight-Archiv). Pausierte Apps baut die CI nicht (`aktive_apps.txt`), dann sind Pakete ungeprüft. Das Archiv ersetzt die Tests nicht: Tests der neuen Teile eigens laufen lassen (Wiederwert 6.12.: WW-0004 bis WW-0006 waren nie übersetzt, Build 116 grün, Tests offen).
