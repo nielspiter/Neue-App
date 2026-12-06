@@ -3271,7 +3271,7 @@
 "z2.water.sheet.count.a11y" = "%d glasses, %d millilitres in total";
 "z2.water.sheet.less" = "One glass less";
 "z2.water.sheet.more" = "One glass more";
-"z2.water.sheet.full" = "That is the most glasses possible for today. No more can be logged.";
+"z2.water.sheet.full" = "That is the most you can log today. No more glasses can be added.";
 "z2.water.sheet.add" = "Log %d ml";
 "z2.water.sheet.close" = "Done";
 "z2.water.sheet.note" = "The glass size applies to all of today's glasses and is kept.";
@@ -4579,7 +4579,7 @@
 "ns.goals.clamped" = "Will be saved as %@.";
 "ns.goals.save" = "Save";
 "ns.goals.cancel" = "Cancel";
-"z2.goals.approx" = "Daily goals are approx. guides, not a must. Single days can differ.";
+"z2.goals.approx" = "Daily goals are approx. guides, not a must. Individual days can differ.";
 "z2.goals.saved" = "Goals saved";
 "z2.goals.less" = "Decrease %@";
 "z2.goals.more" = "Increase %@";
@@ -4614,7 +4614,7 @@
 "ns.search.tab.saved" = "Saved";
 "ns.search.createDish" = "Create a meal";
 "ns.search.createFood" = "Add a food";
-"ns.search.dishes.empty" = "No meals of your own yet. Create one from several ingredients, then log it with one tap.";
+"ns.search.dishes.empty" = "No meals of your own yet. Create one from ingredients.";
 "ns.search.foods.empty" = "No foods of your own yet. Add one with the values from the package.";
 "ns.search.saved.empty" = "Nothing saved yet. Tap the bookmark on an entry.";
 "ns.water.add.a11y" = "Log %d millilitres of water";
@@ -4680,7 +4680,7 @@
 "ns.rings.row.d" = "What the colors and rings on Today mean. No judgement.";
 "ns.weight.history" = "All weigh-ins";
 "ns.language" = "Language";
-"ns.language.d" = "Opens iPhone settings, where you change the language for GainPlate only.";
+"ns.language.d" = "Opens iPhone Settings, where you change the language for GainPlate.";
 "gp99.language.spoken" = "Language, %@";
 "gp99.language.hint" = "Opens the iOS settings for GainPlate, where you change the language.";
 "gp111.units.hint" = "Applies to every number in the app. Data is still stored in metric units, so no values are lost when you switch.";
@@ -4857,7 +4857,7 @@
 "ns.help.missedDays.extra" = "The week strip at the top of “Today” shows this at a glance: a dot under a day means there are entries; where numbers are shown, the ring around the date shows how far the calorie goal was reached that day. Tap a day to view it.";
 
 // D160: Hilfe-Karte der neuen Oberfläche
-"ns.help3.map.body" = "GainPlate has four areas at the bottom. “Today” is the start: where the day stands, with the week at the top and today’s entries below; the plus button logs food (search, barcode, saved). “Photo” snaps your plate and “Progress” shows weight, calories and nutrients over longer periods. Under “Profile” you can change your goal and find help, subscription, reminders and your data; every subpage says in one sentence at the top what it is for.";
+"ns.help3.map.body" = "GainPlate has four areas at the bottom. “Today” is the start: where the day stands, with the week at the top and today’s entries below; the plus button logs food (search, barcode, saved). “Photo” photographs your plate and “Progress” shows weight, calories and nutrients over longer periods. Under “Profile” you can change your goal and find help, subscription, reminders and your data; every subpage says in one sentence at the top what it is for.";
 "ns.help3.map.where" = "In the bar at the bottom: Today, Photo, Progress, Profile";
 "ns.help3.mapSection.footer" = "Top to bottom: log, take a photo, understand the trend, goal and settings.";
 "ns.help3.map.profile" = "Your goal, help, subscription, reminders and your data.";
