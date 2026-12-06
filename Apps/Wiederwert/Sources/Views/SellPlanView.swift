@@ -15,6 +15,9 @@ struct SellPlanView: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Bindable var item: ClosetItem
+    /// WW-0008: aus dem Zeilenmenü „Als verkauft eintragen“ geöffnet: das Blatt „Für wie viel …“ gleich zeigen (einmal).
+    var asksSold = false
+    @State private var askedSold = false
 
     @State private var soldPriceText = ""
     @State private var showSoldSheet = false
@@ -48,6 +51,12 @@ struct SellPlanView: View {
             // Nur für die Bildfolgen echter Aufgaben (`-taskShot c-sheet`): Blatt „Für wie viel hast du verkauft?“ mit Betrag.
             if TaskShots.showsSoldSheet, item.stage == .listed, !showSoldSheet {
                 soldPriceText = TaskShots.soldPriceText
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showSoldSheet = true }
+            }
+            // Gleiches Blatt wie der Knopf im Schritt „Warten“, mit demselben vorbelegten Preis.
+            if asksSold, !askedSold, item.stage == .listed, !showSoldSheet {
+                askedSold = true
+                soldPriceText = Selling.stackPrice(of: item).map { String(Int($0.price.rounded())) } ?? ""
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showSoldSheet = true }
             }
         }

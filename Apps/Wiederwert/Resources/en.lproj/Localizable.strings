@@ -647,3 +647,10 @@
 
 /* Agent R: guide question 20 (month without a sale in the earnings bars, read aloud) */
 "months.none" = "No sale";
+
+/* WW-0008: stack rows of the near version like "my listings" (only behind the newSurface switch) */
+"stack.row.priceOpen" = "Price open";
+"stack.row.noPrice" = "No price";
+"stack.row.edit" = "Edit";
+"stack.row.sold" = "Mark as sold";
+"stack.row.menuHint" = "Press and hold to edit, mark as sold or delete.";
