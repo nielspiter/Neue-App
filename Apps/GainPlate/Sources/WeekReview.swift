@@ -65,6 +65,7 @@ struct WeekReviewCard: View {
             Text(T("p5.report.title"))
                 .font(.headline)
                 .foregroundColor(style.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
             if content.showsNumbers {
                 let avg: Double = content.averageKcal.insightStep(50)
                 line(T("s2.weekReview.average"), (content.hasEstimates ? "≈ " : "") + Units.energyText(avg))
