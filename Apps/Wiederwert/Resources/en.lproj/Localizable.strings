@@ -25,7 +25,9 @@
 "q.goal.patient.sub" = "I can wait until someone pays more";
 "q.finish" = "Photograph your first item";
 "scan.title" = "Photograph an item";
+"scan.title.new" = "Photograph an item";
 "scan.button" = "Capture";
+"scan.button.new" = "Photograph";
 "scan.tip.1" = "Lay the item flat or hang it up";
 "scan.tip.2" = "Daylight and a plain background help";
 "scan.tip.3" = "The whole item should be inside the frame";
@@ -46,6 +48,7 @@
 "scan.step.1" = "Identifying brand and model …";
 "scan.step.2" = "Checking the condition …";
 "scan.step.3" = "Estimating the resale value …";
+"scan.step.3.new" = "Estimating a rough price guide …";
 "scan.step.4" = "Writing your listing …";
 "result.none.title" = "We could not value this";
 "result.none.body" = "Nothing in this photo looks sellable as a used item.";
@@ -255,6 +258,7 @@
 "stack.filter.title" = "Filter by stage";
 "stack.filter.empty" = "No items in this stage right now. Tap “All” to see everything again.";
 "stack.scan.first" = "Photograph first item";
+"stack.scan.first.new" = "Photograph an item";
 "stack.scan.next" = "Photograph next item";
 "stack.hint" = "One item per photo. Go straight to the next one; you can check the details later.";
 "stack.empty.title" = "Nothing in your stack yet";

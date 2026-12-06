@@ -384,7 +384,8 @@ struct StackView: View {
             // Er ist neutral (Leitfaden Fragen 2 und 14): Die eine Akzent-Taste der Ansicht bleibt die Kamera in der Menüleiste.
             if items.isEmpty {
                 Button(action: onScan) {
-                    Label(T("stack.scan.first"), systemImage: "camera")
+                    // WW-0049: neue Oberfläche „Teil fotografieren“, alte wie bisher.
+                    Label(NewSurface.isOn ? T("stack.scan.first.new") : T("stack.scan.first"), systemImage: "camera")
                 }
                 .buttonStyle(.secondary)
                 Text(T("stack.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
