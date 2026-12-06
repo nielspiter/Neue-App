@@ -647,3 +647,11 @@
 
 /* Agent R: Leitfaden Frage 20 (Monat ohne Verkauf in den Monatsbalken, für VoiceOver) */
 "months.none" = "Kein Verkauf";
+
+/* WW-0007: eigene Seite nach der Übergabe (nur mit Schalter newSurface) */
+"afterShare.title" = "Übergeben, noch nicht online";
+"afterShare.title.online" = "Als online eingetragen";
+"afterShare.body" = "Dein Inserat liegt im Stapel. Online ist es erst, wenn du es bei %@ eingestellt hast und hier „Ja, ist online“ tippst.";
+"afterShare.body.online" = "Du hast bestätigt, dass das Inserat online ist. Wie es weitergeht, steht im Stapel.";
+"afterShare.noNext" = "Im Moment wartet kein weiteres Teil auf dich.";
+"afterShare.back" = "Zurück zum Inserat";

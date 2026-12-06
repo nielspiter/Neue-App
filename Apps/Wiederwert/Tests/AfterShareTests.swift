@@ -37,6 +37,61 @@ final class AfterShareTests: XCTestCase {
     }
 }
 
+/// Paket WW-0007: Die eigene Seite „Übergeben, noch nicht online“ (nur hinter `NewSurface.isOn`).
+final class AfterSharePageTests: XCTestCase {
+    func testDreiKnoepfeInDerRichtigenReihenfolge() {
+        XCTAssertEqual(AfterShare.PageAction.allCases, [.isOnline, .nextOpen, .keepScanning])
+        XCTAssertEqual(AfterShare.PageAction.allCases.map(\.titleKey), ["online.yes", "stack.nextOpen", "stack.keepScanning"])
+        for action in AfterShare.PageAction.allCases {
+            XCTAssertNotEqual(T(action.titleKey), action.titleKey, "Knopftext fehlt: \(action.titleKey)")
+            XCTAssertFalse(action.systemImage.isEmpty)
+        }
+    }
+
+    func testNurJaIstOnlineSetztOnline() {
+        XCTAssertEqual(AfterShare.PageAction.allCases.filter(\.setsOnline), [.isOnline])
+    }
+
+    func testDieSeiteSagtNochNichtOnlineBisDerNutzerBestaetigt() {
+        for stage in [SaleStage.valued, .priced] {
+            XCTAssertTrue(AfterShare.canMarkOnline(stage: stage))
+            XCTAssertEqual(AfterShare.titleKey(stage: stage), "afterShare.title")
+            XCTAssertEqual(AfterShare.bodyKey(stage: stage), "afterShare.body")
+        }
+        for stage in [SaleStage.listed, .sold, .done] {
+            XCTAssertFalse(AfterShare.canMarkOnline(stage: stage))
+            XCTAssertEqual(AfterShare.titleKey(stage: stage), "afterShare.title.online")
+        }
+        XCTAssertFalse(AfterShare.canMarkOnline(stage: nil))
+        XCTAssertTrue(T("afterShare.title").localizedCaseInsensitiveContains("noch nicht online") || T("afterShare.title").localizedCaseInsensitiveContains("not online"))
+    }
+
+    func testSeiteNurMitSchalterNachUebergabeUndBrauchbarerAuswertung() {
+        XCTAssertTrue(AfterShare.showsOwnPage(surfaceOn: true, handedOver: true, usable: true, backToListing: false))
+        // Schalter aus: immer die alte Fassung.
+        XCTAssertFalse(AfterShare.showsOwnPage(surfaceOn: false, handedOver: true, usable: true, backToListing: false))
+        XCTAssertFalse(AfterShare.showsOwnPage(surfaceOn: true, handedOver: false, usable: true, backToListing: false))
+        XCTAssertFalse(AfterShare.showsOwnPage(surfaceOn: true, handedOver: true, usable: false, backToListing: false))
+        XCTAssertFalse(AfterShare.showsOwnPage(surfaceOn: true, handedOver: true, usable: true, backToListing: true))
+    }
+
+    func testSchalterIstAbWerkAus() {
+        let suite = "AfterSharePageTests"
+        let defaults = UserDefaults(suiteName: suite)!
+        defaults.removePersistentDomain(forName: suite)
+        XCTAssertFalse(NewSurface.isOn(defaults: defaults))
+        XCTAssertFalse(AfterShare.showsOwnPage(surfaceOn: NewSurface.isOn(defaults: defaults), handedOver: true, usable: true, backToListing: false))
+        defaults.removePersistentDomain(forName: suite)
+    }
+
+    func testNeueTexteSindUebersetzt() {
+        for key in ["afterShare.title", "afterShare.title.online", "afterShare.body", "afterShare.body.online",
+                    "afterShare.noNext", "afterShare.back"] {
+            XCTAssertNotEqual(T(key, "Vinted"), key, key)
+        }
+    }
+}
+
 /// Bildfolgen echter Aufgaben (`-taskShot`): Jede Szene aus `screenshots.txt` ist bekannt und beschreibt den richtigen Stand.
 final class TaskSceneTests: XCTestCase {
     func testJedeSzeneIstBekannt() {

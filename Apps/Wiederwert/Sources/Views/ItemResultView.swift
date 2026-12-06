@@ -61,6 +61,10 @@ struct ItemResultView: View {
     /// Nach der Übergabe die App verlassen (z. B. zu Vinted): bei der Rückkehr fragen, ob das Inserat online ist.
     @State private var leftAfterHandover = false
     @State private var askOnline = false
+    /// WW-0007 (nur mit `NewSurface.isOn`): „Zurück zum Inserat“ von der Seite nach der Übergabe; das nächste Übergeben zeigt sie wieder.
+    @State private var afterShareBack = false
+    /// WW-0007: „Nächstes offenes Teil“ von der Seite nach der Übergabe.
+    @State private var nextOpenItem: ClosetItem?
     @Environment(\.scenePhase) private var scenePhase
     @State private var edits: [String: String] = [:]
     @State private var shareItems: [Any]?
@@ -97,7 +101,11 @@ struct ItemResultView: View {
         NavigationStack {
             Group {
                 if analysis.isUsable {
-                    content
+                    if showsAfterSharePage {
+                        afterSharePage
+                    } else {
+                        content
+                    }
                 } else {
                     notRecognised
                 }
@@ -135,6 +143,9 @@ struct ItemResultView: View {
                     }
                 }
             }
+            .navigationDestination(item: $nextOpenItem) { next in
+                StackItemView(item: next).id(next.id)
+            }
             .navigationDestination(isPresented: $showPlan) {
                 if let savedItem { SellPlanView(item: savedItem) }
             }
@@ -154,6 +165,28 @@ struct ItemResultView: View {
                 }
             }
         }
+    }
+
+    /// WW-0007: Die eigene Seite nach der Übergabe gibt es nur mit eingeschaltetem Schalter; sonst bleibt alles wie bisher.
+    private var showsAfterSharePage: Bool {
+        AfterShare.showsOwnPage(surfaceOn: NewSurface.isOn, handedOver: handedOver, usable: analysis.isUsable, backToListing: afterShareBack)
+    }
+
+    private var afterSharePage: some View {
+        let next = Selling.nextOpen(allItems, after: savedItem, showPrice: showPrice)
+        return AfterSharePage(
+            image: listingImage,
+            platformName: platform.name,
+            stage: savedItem?.stage,
+            hasNextOpen: next != nil,
+            canUndo: savedItem.map { ResultUndo.allowed(stage: $0.stage) } ?? false,
+            // „Online“ setzt nur dieser Tipp des Nutzers, nie etwas von selbst.
+            onOnline: { if let savedItem { markOnline(savedItem, context: context) } },
+            onNextOpen: { nextOpenItem = next },
+            onKeepScanning: { onRetake() },
+            onUndo: { undoHandover() },
+            onBack: { afterShareBack = true }
+        )
     }
 
     private var notRecognised: some View {
@@ -621,6 +654,7 @@ struct ItemResultView: View {
         shareItems = ListingHandover.items(title: text.title, text: text.text, photo: listingImage, owner: clipboardOwner)
         sharedOwner = clipboardOwner
         photoMissing = false
+        afterShareBack = false
         handedOver = true
     }
 

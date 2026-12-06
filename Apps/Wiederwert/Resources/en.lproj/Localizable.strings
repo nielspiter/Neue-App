@@ -647,3 +647,11 @@
 
 /* Agent R: guide question 20 (month without a sale in the earnings bars, read aloud) */
 "months.none" = "No sale";
+
+/* WW-0007: own page after handover (only with the newSurface switch) */
+"afterShare.title" = "Handed over, not online yet";
+"afterShare.title.online" = "Marked as online";
+"afterShare.body" = "Your listing is in your pile. It only counts as online once you have posted it on %@ and tap “Yes, it is online” here.";
+"afterShare.body.online" = "You confirmed that the listing is online. What comes next is shown in your pile.";
+"afterShare.noNext" = "No other item is waiting for you right now.";
+"afterShare.back" = "Back to the listing";
