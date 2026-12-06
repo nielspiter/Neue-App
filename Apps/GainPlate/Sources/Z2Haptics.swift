@@ -1,3 +1,4 @@
+import Foundation
 import PhotoCore
 
 /// GP-0085 (D255, Stufe 2): leichte Haptik bei Speichern, Rückgängig und Löschen. Die Zuordnung Aktion → Haptik steht
