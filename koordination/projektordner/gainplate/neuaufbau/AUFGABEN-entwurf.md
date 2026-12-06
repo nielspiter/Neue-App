@@ -1,0 +1,37 @@
+# GainPlate Neuaufbau: Aufgabenliste (Entwurf für Apps/GainPlate/AUFGABEN.md, Weg B)
+
+Stand 4.12.2026. Grundlage: Plan https://claude.ai/artifact/C8PTozusPngDPEdjQNzAM7, Cal-AI-Inventar
+`calai-bildschirm-inventar.md`, Niels' 17 Punkte `niels-durchklick-4-12.md`, Bestand `logik-bestand.md`.
+Fassung 1 = 454eb830 (rszyxa) bzw. ba12e584 (hebc7k). Regeln: docs/UEBERGABE.md Abschnitt 2, Weg B.
+Z1 = erster Zugang (Kern, gemeinsame Dateien, Zusammenführen). Z2 = zweiter Zugang (eigene Dateien, eigener Zweig je Paket).
+
+Reihenfolge: P0–P2 zuerst (Tag 1–3), danach laufen die Pakete beider Zugänge parallel.
+
+## Kritischer Pfad (Z1)
+- [ ] P0 Fassung 1 sichern (Zweig), Schalter „neue Oberfläche“ im Rezept, alte Bereiche abschalten statt löschen | Z1
+- [ ] P1 Speicher-Dienst: die 21 selbst speichernden Ansichten auf einen Eintrags-Dienst umstellen (Voraussetzung für alles) | Z1
+- [ ] P2 Gestaltung festlegen: eigene Farben (Makros üblich, aber nicht Cal-AI-Rot/Orange/Blau), eigene Symbole, Kartenform; im Kern-Theme | Z1
+- [ ] P3 Durchstich Foto → Ergebnis mit Korrektur (Gramm/Portion) → Speichern → Tageswert → Neustart | Z1
+- [ ] P4 Heute-Seite neu (Kalorien übrig/gegessen, 3 Makros, Wochenleiste, Eintragsliste, Hintergrund-Schätzung) | Z1
+- [ ] P5 Plus-Knopf mit Foto · Strichcode · Suchen · Training · Gewicht; drei Reiter Heute/Fortschritt/Profil | Z1
+- [ ] P6 Fragebogen + fertiger Plan nach Cal-AI-Inhalt (Ziel ab/halten/zu, Tempo mit Sofort-Folge), eigene Texte | Z1 (Kern)
+- [ ] P7 Bezahlseite: PremiumGate entflechten (Regeln von Ansichten trennen), Gratis-Teil unverändert | Z1
+- [ ] P8 Texte für alle drei Ziele, DE/EN, „ca.“ nur einmal, Zunehm-Reste raus | Z1 (gemeinsame Texte)
+
+## Parallel möglich (Z2, eigene Dateien)
+- [ ] P9 Deutsche Lebensmittel-Datenbank: BLS 4.0 (7.140 Lebensmittel, kostenlos, laut FAQ für Apps freigegeben, siehe bls-pruefung.md; Quellenangabe; Mitgabe im App-Paket per Anfrage beim MRI klären, nur mit Niels' Ja) aufbereiten, deutsche Reihenfolge der Treffer, englische Treffer raus; als Daten + Suchlogik mit Tests | Z2
+- [ ] P10 Suchen-Blatt: Suche, „Gespeichert“ (Lesezeichen), „Zuletzt“, Text beschreiben → KI; ersetzt Favoriten/Meine Gerichte/Bibliothek/Verwalten | Z2
+- [ ] P11 Strichcode-Ablauf neu (ein Weg, Ergebnis wie P3) | Z2
+- [ ] P12 Fortschritt-Seite: Gewichtskurve mit Zieldatum, Wochen-Kalorien, Serie; Wochen-Vorschlag des lernenden Verbrauchs | Z2
+- [ ] P13 Profil schlank: Angaben, Ziele, Erinnerungen, Apple Health, Abo, Export/Sicherung, Hilfe, Rechtliches | Z2
+- [ ] P14 Training- und Gewicht-Blätter | Z2
+- [ ] P15 Tests: UI-Rundgang Hauptablauf in der CI, Bildschirmfotos aller neuen Seiten, Prüfliste Niels' 17 Punkte | Z2
+
+## Schluss (Z1)
+- [ ] P16 Zusammenführen, Gesamtprüfung (Prüfer-Strang), Abgleich Cal-AI-„nicht übernehmen“-Liste, TestFlight | Z1
+- [ ] P17 Gerätetest durch Niels als nummerierte Liste, Fehler beheben | Z1 + Z2
+
+## Zeit (Schätzung, Kalendertage ab Freigabe 5.12.)
+- Plan (eigenes Aussehen), nur Z1: Testfassung 14.–20.12.
+- Plan mit Z2 parallel: Testfassung ca. 11.–16.12. (P1 bleibt Engpass; Zusammenführen kostet etwa 1 Tag).
+- „Näher an Cal AI“: erste Ansicht 1–2 Tage früher, aber vor dem Einreichen 3–5 Tage Umgestaltung; insgesamt später fertig.
