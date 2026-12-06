@@ -50,3 +50,14 @@ CI-Fehler, Steuerung); alles andere an Zugang 2.
 - Doku-PRs von Zugang 2 nach cznay1 prüft und übernimmt der Strang „Beide Zugänge im Dauerbetrieb nutzen“ (Koordinator 6.12. 08:22 UTC); Zugang 1 meldet sie ihm.
 - 2026-12-06T10:00Z REGEL GainPlate Stufe 2 (vom GainPlate-Strang): Neue Stufe-2-Stellen fragen nur `SurfaceStyle.isStage2(defaults:)` ab (kennt den Ab-Werk-Wert), nie den Schlüssel `surfaceStage2` direkt. Grund: sechs Stellen lasen den Schlüssel roh und waren darum in TestFlight aus (Befund B, abgleich-z2.md). Offene PRs vor dem Einreichen darauf prüfen.
 - 2026-12-06T12:41Z REGEL Leistungstests (vom GainPlate-Strang): Grenzen nie knapp an der Messung setzen. Die CI-Macs schwanken stark (GP-0071: 42–61 ms bei Grenze 50 ms, Lauf rot). Gesamtmessungen bekommen eine eigene, großzügige Grenze (etwa das Doppelte der Einzelgrenze), Einzelmessungen mit Abstand zur gemessenen Spitze.
+
+## Stränge Zugang 1 (Stand 6.12.2026 15:00 UTC, Abschluss-Check vor Umzug)
+| Strang | Aufgabe | geplante Aufgaben |
+|---|---|---|
+| Apps · GainPlate · Eigenes Aussehen fertig machen (cmsg_01CJj8g4D8aoGsqAKApq3tKoKYU2dxYUigDRauSBP4u52S) | GainPlate bauen/prüfen, PR 6 abonniert | stündlich trig_01Kk4Xw2g4i7xRfQ2EFzpz29, 15-Min-Wecker |
+| Apps · Alle · Steuerung (cmsg_01CJj8g4D8aoGsqAKApq3tKo7FbzGWscMgbDXcADmwxRBe) | Pakete, Überplanung, Berichte (Nachfolger „ALT · Branchenführer“) | trig_0169C55iXX5srZdbKKRdB5zh, trig_014SYzMb21HBp4vAB8k2PH8U, trig_014pQogu3ABeypgB7ouFRPLS, trig_01WMFZ9hwsxRXoxQGmEwbiU1 |
+| Wiederwert bis zur Einreichung fertigstellen (cmsg_01CJj8g4D8aoGsqAKApq3tKoGwiSC9ou88BTvyHZbCbe6C) | Wiederwert, Sammelzweig e4wcma | eigene |
+| Beide Zugänge im Dauerbetrieb nutzen (session_01MbRKuCsWKKZZoKg6pYeg7c) | Koordinations-Runde stündlich, Wochenberichte | trig_01C6fVuNXuVmjE3qnvpinNtr, trig_01U5gb5Aijss2NFcXHr4hPDG, trig_01K6DTJvz6WtZPaHxwW3tNZ6 – gehen an den neuen Koordinator, dann schließt der Strang |
+| Projekt-Koordinator | Dauerkontrolle (Kette, nächster trig_01GqsxGHFtzoNiK7StxE73a6) | löscht er, sobald der neue Chat läuft |
+Umzug: koordination/zugang1/UMZUG-CLAUDE-CODE.md (gültig), UMZUG.md (Übergabe-Tabelle), PROJEKT-KONTEXT.md.
+Offene PRs nach cznay1: keine (15:00 UTC). Erkenntnisse dieses Strangs: Wächter-Zeitplan von GitHub läuft nie → Handstart; Zugang 2 braucht ≥ 5 freie Pakete; Weckruf über PR 7 wirkt.
