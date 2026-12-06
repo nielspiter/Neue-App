@@ -7,7 +7,7 @@
 | Eingaben | Zweig `claude/project-thread-cznay1` (nur lesen bis zum PR); Dateien `docs/BAUHANDBUCH.md`, `docs/MESSLATTE.md`, `docs/SCHLEIFE.md`, `docs/PORTFOLIO.md`, `docs/UEBERGABE.md`, `docs/ERSTER_TAG.md` u. a. wie im Vorschlagsdokument genannt. |
 | Klasse und Modell | S (Sonnet), Prüfung durch Zugang 1 (Opus) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2, seit 6.12.2026 04:49 UTC |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 6.12.2026 04:48 UTC. Ausnahme von der Regel „Regelwerke schreibt nur Zugang 1“: Zugang 2 bereitet nur den PR vor, Zugang 1 prüft und führt zusammen (bleibt damit einziger Schreiber). Eigener Zweig `claude/zugang2-da-0018` von `claude/project-thread-cznay1`, PR nach `claude/project-thread-cznay1`.

@@ -7,7 +7,7 @@
 | Eingaben | `Apps/GainPlate/Resources/en.lproj/Localizable.strings`, Vorbild `Apps/Wiederwert/docs/en-pruefung-2026-12-05.md`. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2, seit 6.12.2026 04:49 UTC |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 6.12.2026 04:45 UTC (Vorrat). Eigener Zweig `claude/zugang2-da-0015`, PR nach `claude/project-thread-rszyxa`. Zusammenführen macht Zugang 1.
