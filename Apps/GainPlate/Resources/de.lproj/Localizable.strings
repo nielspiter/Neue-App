@@ -4803,6 +4803,7 @@
 "s2.ns.detail.save" = "Merken";
 "s2.ns.detail.unsave" = "Nicht mehr merken";
 "s2.ns.search.saved.empty" = "Noch nichts gemerkt. Tippe bei einem Eintrag auf das Lesezeichen.";
+"s2.ns.search.recent.empty" = "Noch nichts eingetragen. Hier erscheint, was du zuletzt gegessen hast.";
 "s2.ns.saved.removed" = "Aus „Gemerkt“ entfernt";
 "s2.ns.help.ownFoods.where" = "„Foto“ › Gemerkte wählen, oder „Foto“ › Suchen › Gemerkt";
 "s2.ns.help.ownFoods.extra" = "Gemerkt wird mit dem Lesezeichen im Eintrag oben rechts. Nimmst du es in der Suche wieder heraus, kannst du das einige Sekunden lang rückgängig machen. Das gilt auch, wenn du eine Mahlzeit, ein Training, eine Wiegung oder ein eigenes Lebensmittel löschst: Dann erscheint kurz „Rückgängig“.";

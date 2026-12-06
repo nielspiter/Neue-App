@@ -35,7 +35,7 @@ enum Z2EmptyStates {
     ]
 
     /// Alle Schlüssel der leeren Zustände (für die Prüfung der „ca.“-Zahl und der Schutzregeln).
-    static let keys: [String] = ["s2.nt3.empty", "s2.days.empty", "s2.weekReview.empty", "s2.ns.search.saved.empty"]
+    static let keys: [String] = ["s2.nt3.empty", "s2.days.empty", "s2.weekReview.empty", "s2.ns.search.saved.empty", "s2.ns.search.recent.empty"]
 }
 
 extension ScreenshotSupport {

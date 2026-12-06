@@ -4803,6 +4803,7 @@
 "s2.ns.detail.save" = "Keep";
 "s2.ns.detail.unsave" = "Remove from kept";
 "s2.ns.search.saved.empty" = "Nothing kept yet. Tap the bookmark on an entry.";
+"s2.ns.search.recent.empty" = "Nothing logged yet. What you ate recently appears here.";
 "s2.ns.saved.removed" = "Removed from “Kept”";
 "s2.ns.help.ownFoods.where" = "“Photo” › Pick from kept, or “Photo” › Search › Kept";
 "s2.ns.help.ownFoods.extra" = "You keep an entry with the bookmark at the top right. If you remove it in search, you can undo it for a few seconds. The same applies when you delete a meal, a workout, a weigh-in or one of your own foods: “Undo” appears briefly.";

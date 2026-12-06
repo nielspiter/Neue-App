@@ -44,6 +44,8 @@ struct NewSearchSheet: View {
     @State private var pendingMeal: Meal?
     @State private var adjustSum: SheetDay?
     @FocusState private var searchFocused: Bool
+    /// D257 (nur Stufe 2): gewählter Chip „Zuletzt“ oder „Gespeichert“ über der Liste; nil = beide Abschnitte wie bisher.
+    @State private var chip: Z2SearchChip?
 
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var language: String { Locale.current.language.languageCode?.identifier ?? "de" }
@@ -210,9 +212,16 @@ struct NewSearchSheet: View {
     private var idleContent: some View {
         let saved: [FavoriteMeal] = savedFavorites
         let recent: [Meal] = recentMeals
-        let sections: [NewSearchLogic.Section] = NewSearchLogic.idleSections(
-            savedCount: saved.count, recentCount: recent.count, describeOffered: true)
+        let chipsShown: Bool = Z2SearchChip.isShown()
+        let selected: Z2SearchChip? = chipsShown ? chip : nil
+        let sections: [NewSearchLogic.Section] = chipsShown
+            ? Z2SearchChip.sections(selected: selected, savedCount: saved.count, recentCount: recent.count, describeOffered: true)
+            : NewSearchLogic.idleSections(savedCount: saved.count, recentCount: recent.count, describeOffered: true)
+        if chipsShown { chipRow }
         if pendingRemoval != nil { undoRow }
+        if let empty = Z2SearchChip.emptyChip(selected: selected, savedCount: saved.count, recentCount: recent.count) {
+            chipEmptyState(empty)
+        }
         ForEach(sections, id: \.self) { section in
             switch section {
             case .saved: savedCard(saved)
@@ -220,12 +229,53 @@ struct NewSearchSheet: View {
             case .describe: describeRow
             }
         }
-        if NewSearchLogic.showsEmptyHint(savedCount: saved.count, recentCount: recent.count) {
+        if selected == nil, NewSearchLogic.showsEmptyHint(savedCount: saved.count, recentCount: recent.count) {
             Text(T(Stage2Wording.key("ns.search.emptyIdle")))
                 .font(.subheadline)
                 .foregroundColor(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// D257: die zwei Chips; Tippfläche mindestens 44 pt, wächst mit großer Schrift, Auswahl für VoiceOver.
+    private var chipRow: some View {
+        HStack(spacing: style.spacing.s) {
+            ForEach(Z2SearchChip.allCases) { item in
+                let on: Bool = chip == item
+                Button {
+                    withAnimation { chip = Z2SearchChip.toggled(chip, tapped: item) }
+                } label: {
+                    Text(T(Stage2Wording.key(item.titleKey)))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(on ? style.background.color : style.primaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, style.spacing.m)
+                        .frame(minHeight: 44)
+                        .background(Capsule().fill(on ? style.primaryText.color : style.secondaryText.color.opacity(0.15)))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    /// D257: leerer Zustand eines Chips, gleiche Gestalt wie der leere Zustand der Liste „Gemerkt“ (D62/D248).
+    private func chipEmptyState(_ item: Z2SearchChip) -> some View {
+        VStack(spacing: style.spacing.s) {
+            Image(systemName: item.emptySymbol)
+                .font(.system(size: 36))
+                .foregroundColor(style.secondaryText.color)
+                .accessibilityHidden(true)
+            Text(T(item.emptyKey))
+                .font(.subheadline)
+                .foregroundColor(style.secondaryText.color)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, style.spacing.l)
     }
 
     // MARK: Reiter
