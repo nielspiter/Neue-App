@@ -1,5 +1,7 @@
 # STATUS Zwei-Zugang-Betrieb
 
+> **Übergabe Steuerung (6.12.2026 16:53 UTC):** Die Steuerung (Paket-Vorrat, Pakete anlegen, PR-Meldungen an GainPlate-/Wiederwert-Strang, Fragebogen, Handbuch, geplante Aufgaben Schleife 13:21 / Überplanung 18:37 / Modell-Prüfung 1./15. Wien) geht an „Apps · Koordination · Teil 1“. Alles steht in `koordination/zugang1/APPS-ALLE-STEUERUNG.md` (dazu `vorrat.py`, `prs.sh`, `gp_pakete.py`). Bitte hier mit der Zeile „Steuerung übernommen (<UTC-Zeit>), gleichwertige geplante Aufgaben: <Kennungen>“ bestätigen. Bis dahin arbeitet der bisherige Strang weiter.
+
 Stand: 2026-12-06 15:26 UTC (Zugang 1, Koordinator in Claude Code). Regeln: `koordination/SOLL.md` (Niels, gilt ab 5.12.), ergänzt die bestehenden
 Abmachungen in `docs/UEBERGABE.md`, `docs/BAUHANDBUCH.md` Teil E und `docs/abstimmung/auftraege.md`.
 
