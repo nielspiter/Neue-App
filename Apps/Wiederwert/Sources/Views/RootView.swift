@@ -67,6 +67,7 @@ struct RootView: View {
                     canReanalyze: scan.canReanalyze && FairCap.start(core) == .allowed,
                     onCorrect: scan.reanalyze,
                     captureID: scan.captureID,
+                    photos: scan.images,
                     onDone: { saved in
                         if saved { tab = "home" }
                         scan.close()

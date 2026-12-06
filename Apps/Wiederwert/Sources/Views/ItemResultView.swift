@@ -27,6 +27,9 @@ struct ItemResultView: View {
     var onCorrect: ([String: String]) -> Void = { _ in }
     /// Kennung der Aufnahme aus dem Kern (`ScanResult.captureID`): bleibt bei einer Neubewertung derselben Fotos gleich.
     var captureID: UUID? = nil
+    /// Alle Fotos der Aufnahme (`ScanResult.images`), das erste ist das Hauptfoto. Nur für die Fotoleiste der nahen
+    /// Fassung (WW-0003); leer = nur `image`.
+    var photos: [UIImage] = []
     /// Schließen; `true`, wenn das Teil gespeichert wurde.
     let onDone: (Bool) -> Void
 
@@ -80,6 +83,11 @@ struct ItemResultView: View {
     /// Paketgröße und „Versand inklusive“ für dieses Teil (wird mit dem Teil gespeichert).
     @State private var shipping = ShippingSelection()
     @Query private var allItems: [ClosetItem]
+    /// Nahe Fassung (WW-0003): in der Fotoleiste angetipptes Foto, groß gezeigt.
+    @State private var enlargedPhoto: Int?
+
+    /// Schalter der nahen Fassung (WW-0002). Aus: bisherige Ansicht unverändert.
+    private var newSurface: Bool { NewSurface.isOn }
 
     /// Auswertung mit der vom Verkäufer ergänzten Größe: Grundlage für Entwürfe, Angaben, Suche und das abgelegte Teil.
     private var current: ResaleAnalysis { PriceStep.withSize(analysis, size: typedSize) }
@@ -178,95 +186,50 @@ struct ItemResultView: View {
         ScrollViewReader { reader in
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                // Astra 4, E4: Foto und Name → Plattformreiter → Titel und erste Zeilen → offene Pflichtfrage → Preis → Rest.
-                header
-                if let template {
-                    Label(template.note, systemImage: "plus.square.on.square")
-                        .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if handedOver { openPlatformCard }
-                if undone { undoneNote }
-                if autoSaved, !handedOver { autoSavedNote }
-                Card(padding: 16) {
-                    ListingDraftSection(
-                        analysis: current,
-                        price: listingPrice,
-                        confirmed: confirmed,
-                        platform: $platform,
-                        edits: $edits,
-                        selection: shipping,
-                        onCopied: {
-                            // Die Karte hat gerade den Text dieses Teils kopiert: ablegen, dann merken, wem er gehört.
-                            markCopied()
-                            HandoverClipboard.noteCopied(owner: clipboardOwner)
-                            sharedOwner = clipboardOwner
-                        }
-                    )
-                }
-                .id("listing")
-                if sizeQuestionOpen { sizeQuestion.id("question") }
-                if showPrice { priceStep.id("price") }
-                Card(padding: 16) {
-                    FactsCheckSection(
-                        analysis: current,
-                        canCorrect: canReanalyze,
-                        confirmed: $confirmed,
-                        onChange: { showCorrection = true },
-                        missingTitle: missingTitle
-                    )
-                }
-                .id("facts")
-                if !shippingInPriceStep {
+                if newSurface {
+                    // WW-0003: Inserat-Formular, Reihenfolge aus `ResultForm.sections` (Test `ResultFormTests`).
+                    ForEach(formSections, id: \.self) { section in
+                        formSection(section)
+                    }
+                } else {
+                    // Astra 4, E4: Foto und Name → Plattformreiter → Titel und erste Zeilen → offene Pflichtfrage → Preis → Rest.
+                    header
+                    statusNotes
                     Card(padding: 16) {
-                        ShippingSection(selection: $shipping, suggestion: parcelSuggestion, platform: platform)
-                    }
-                }
-                if analysis.needsAuthenticityCheck || Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
-                    FakeChecklist()
-                }
-                // Mangel- oder Stoff-Nahaufnahme ohne Gesamtbild: Übersichtsfoto statt Ablehnung (Astra-Urteil 2, Nr. 4).
-                if analysis.closeUp == true {
-                    Button(action: onRetake) {
-                        HStack(spacing: 12) {
-                            Image(systemName: "viewfinder").font(.title3).foregroundStyle(.orange).accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(T("result.closeUp.title")).font(theme.font(.body, weight: .semibold))
-                                Text(T("result.closeUp.body")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
-                                    .fixedSize(horizontal: false, vertical: true)
+                        ListingDraftSection(
+                            analysis: current,
+                            price: listingPrice,
+                            confirmed: confirmed,
+                            platform: $platform,
+                            edits: $edits,
+                            selection: shipping,
+                            onCopied: {
+                                // Die Karte hat gerade den Text dieses Teils kopiert: ablegen, dann merken, wem er gehört.
+                                markCopied()
+                                HandoverClipboard.noteCopied(owner: clipboardOwner)
+                                sharedOwner = clipboardOwner
                             }
-                            Spacer(minLength: 0)
-                            Image(systemName: "camera.fill").font(.footnote.weight(.bold)).foregroundStyle(theme.accent).accessibilityHidden(true)
+                        )
+                    }
+                    .id("listing")
+                    if sizeQuestionOpen { sizeQuestion.id("question") }
+                    if showPrice { priceStep.id("price") }
+                    Card(padding: 16) {
+                        FactsCheckSection(
+                            analysis: current,
+                            canCorrect: canReanalyze,
+                            confirmed: $confirmed,
+                            onChange: { showCorrection = true },
+                            missingTitle: missingTitle
+                        )
+                    }
+                    .id("facts")
+                    if !shippingInPriceStep {
+                        Card(padding: 16) {
+                            ShippingSection(selection: $shipping, suggestion: parcelSuggestion, platform: platform)
                         }
-                        .padding(16)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
                     }
-                    .buttonStyle(.plain)
-                }
-                if showPrice { reliabilitySection }
-                if !analysis.tips.isEmpty { TipsCard(tips: analysis.tips) }
-                if !analysis.note.isEmpty {
-                    Label(analysis.note, systemImage: "info.circle")
-                        .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
-                }
-                if isDemo { DemoPill() }
-                Text(T("result.disclaimer")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
-                    .fixedSize(horizontal: false, vertical: true)
-                // Bei sehr großer Schrift stehen die Hinweise zum Knopf hier ungekürzt, damit die feste Leiste klein bleibt (W-A17).
-                if !handedOver, dynamicTypeSize.isAccessibilitySize { handoverNotes(compact: false) }
-                // Urteil 3, Punkt 7: nur ein fester Knopf unten; „Im Stapel ablegen und nächstes Teil“ steht am Ende der Seite.
-                if !handedOver {
-                    Button {
-                        saveOnly()
-                        onRetake()
-                    } label: {
-                        Label(T("result.next"), systemImage: "camera")
-                            .font(theme.font(.body, weight: .semibold))
-                            .frame(maxWidth: .infinity, minHeight: 32)
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(theme.accent)
+                    moreSections
                 }
             }
             .padding(.horizontal, 16)
@@ -334,7 +297,7 @@ struct ItemResultView: View {
                     } label: {
                         Label(T("result.next.only"), systemImage: "camera.fill")
                     }
-                    .buttonStyle(.primary)
+                    .modifier(ResultPrimaryButton(newSurface: newSurface))
                 } else {
                     // Ein Knopf: bestätigt alle sicheren Angaben, die darüber genannt sind (mit Mangel), und nennt, was folgt.
                     // W-13: Davor steht, was der gewählten Plattform im Inserat noch fehlt.
@@ -345,7 +308,7 @@ struct ItemResultView: View {
                         Label(PriceStep.handoverTitle(hasPrice: listingPrice != nil, needsConfirm: !requiredConfirmed), systemImage: "square.and.arrow.up")
                             .lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
                     }
-                    .buttonStyle(.primary)
+                    .modifier(ResultPrimaryButton(newSurface: newSurface))
                 }
             }
             .padding(.horizontal, 16)
@@ -422,6 +385,230 @@ struct ItemResultView: View {
             if let shareItems {
                 ShareSheet(items: shareItems) { _ in }
                     .presentationDetents([.medium, .large])
+            }
+        }
+    }
+
+    /// Kurze Zeilen zum Stand über dem Inserat: Vorlage übernommen, übergeben, rückgängig, gesichert.
+    @ViewBuilder
+    private var statusNotes: some View {
+        if let template {
+            Label(template.note, systemImage: "plus.square.on.square")
+                .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        if handedOver { openPlatformCard }
+        if undone { undoneNote }
+        if autoSaved, !handedOver { autoSavedNote }
+    }
+
+    /// Alles unter Angaben, Preis und Versand, in beiden Fassungen gleich.
+    @ViewBuilder
+    private var moreSections: some View {
+        if analysis.needsAuthenticityCheck || Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
+            FakeChecklist()
+        }
+        // Mangel- oder Stoff-Nahaufnahme ohne Gesamtbild: Übersichtsfoto statt Ablehnung (Astra-Urteil 2, Nr. 4).
+        if analysis.closeUp == true {
+            Button(action: onRetake) {
+                HStack(spacing: 12) {
+                    Image(systemName: "viewfinder").font(.title3).foregroundStyle(.orange).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(T("result.closeUp.title")).font(theme.font(.body, weight: .semibold))
+                        Text(T("result.closeUp.body")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "camera.fill").font(.footnote.weight(.bold)).foregroundStyle(theme.accent).accessibilityHidden(true)
+                }
+                .padding(16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+            }
+            .buttonStyle(.plain)
+        }
+        if showPrice { reliabilitySection }
+        if !analysis.tips.isEmpty { TipsCard(tips: analysis.tips) }
+        if !analysis.note.isEmpty {
+            Label(analysis.note, systemImage: "info.circle")
+                .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+        }
+        if isDemo { DemoPill() }
+        Text(T("result.disclaimer")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+            .fixedSize(horizontal: false, vertical: true)
+        // Bei sehr großer Schrift stehen die Hinweise zum Knopf hier ungekürzt, damit die feste Leiste klein bleibt (W-A17).
+        if !handedOver, dynamicTypeSize.isAccessibilitySize { handoverNotes(compact: false) }
+        // Urteil 3, Punkt 7: nur ein fester Knopf unten; „Im Stapel ablegen und nächstes Teil“ steht am Ende der Seite.
+        if !handedOver {
+            Button {
+                saveOnly()
+                onRetake()
+            } label: {
+                Label(T("result.next"), systemImage: "camera")
+                    .font(theme.font(.body, weight: .semibold))
+                    .frame(maxWidth: .infinity, minHeight: 32)
+            }
+            .buttonStyle(.bordered)
+            .tint(theme.accent)
+        }
+    }
+
+    // MARK: Nahe Fassung (WW-0003): Inserat-Formular
+
+    private var formSections: [ResultForm.Section] {
+        ResultForm.sections(showPrice: showPrice, sizeQuestionOpen: sizeQuestionOpen, shippingInPriceStep: shippingInPriceStep)
+    }
+
+    /// Ein Abschnitt des Formulars. Die Bausteine sind dieselben wie in der bisherigen Fassung, nur neu gereiht.
+    @ViewBuilder
+    private func formSection(_ section: ResultForm.Section) -> some View {
+        switch section {
+        case .photos:
+            photoStrip
+        case .status:
+            statusNotes
+        case .listing:
+            Card(padding: 16) {
+                ListingDraftSection(
+                    analysis: current,
+                    price: listingPrice,
+                    confirmed: confirmed,
+                    platform: $platform,
+                    edits: $edits,
+                    selection: shipping,
+                    onCopied: {
+                        // Wie in der bisherigen Fassung: ablegen, dann merken, wem der kopierte Text gehört.
+                        markCopied()
+                        HandoverClipboard.noteCopied(owner: clipboardOwner)
+                        sharedOwner = clipboardOwner
+                    }
+                )
+            }
+            .id("listing")
+        case .sizeQuestion:
+            sizeQuestion.id("question")
+        case .facts:
+            Card(padding: 16) {
+                FactsCheckSection(
+                    analysis: current,
+                    canCorrect: canReanalyze,
+                    confirmed: $confirmed,
+                    onChange: { showCorrection = true },
+                    missingTitle: missingTitle
+                )
+            }
+            .id("facts")
+        case .price:
+            priceStep.id("price")
+        case .shipping:
+            Card(padding: 16) {
+                ShippingSection(selection: $shipping, suggestion: parcelSuggestion, platform: platform)
+            }
+        case .more:
+            moreSections
+        }
+    }
+
+    /// Fotos der Leiste: das Foto für die Übergabe (ggf. freigestellt), danach Etikett und Mängel.
+    private var stripPhotos: [UIImage] {
+        ResultForm.stripPhotos(main: listingImage, all: photos)
+    }
+
+    /// Fotoleiste oben im Formular: alle Fotos der Aufnahme nebeneinander, Antippen vergrößert. Darunter wie bisher
+    /// „Freistellen“ und die Wahl des Fotos für die Übergabe.
+    private var photoStrip: some View {
+        let style = SurfaceStyle.current
+        let shots = stripPhotos
+        let labels = ResultForm.photoLabels(count: shots.count)
+        let shape = RoundedRectangle(cornerRadius: style.thumbnailRadius, style: .continuous)
+        return VStack(alignment: .leading, spacing: style.spacing.s) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: style.spacing.s) {
+                    ForEach(Array(shots.enumerated()), id: \.offset) { index, shot in
+                        Button {
+                            Haptics.tick()
+                            enlargedPhoto = index
+                        } label: {
+                            VStack(alignment: .leading, spacing: style.spacing.xs) {
+                                Image(uiImage: shot)
+                                    .resizable().scaledToFill()
+                                    // Leitfaden Frage 19: derselbe Ausschnitt wie in Liste, Fahrplan und Stapel-Karte.
+                                    .frame(width: StackDrop.photoWidth, height: StackDrop.photoWidth * ItemPhoto.aspect)
+                                    .clipShape(shape)
+                                    .overlay(shape.strokeBorder(style.cardBorder.color, lineWidth: 1))
+                                if index < labels.count {
+                                    Text(labels[index])
+                                        .font(theme.font(.footnote))
+                                        .foregroundStyle(style.secondaryText.color)
+                                        .lineLimit(1)
+                                }
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(index < labels.count ? labels[index] : T("form.photos.title"))
+                        .accessibilityHint(T("form.photo.enlarge"))
+                    }
+                }
+                .padding(.vertical, style.spacing.xs)
+            }
+            HStack(spacing: style.spacing.s) {
+                Button {
+                    showStudio = true
+                } label: {
+                    Label(T("result.studio"), systemImage: "wand.and.stars")
+                        .font(theme.font(.footnote))
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .frame(minHeight: 32)
+                }
+                .buttonStyle(.bordered)
+                .tint(style.accent.color)
+                .accessibilityLabel(T("result.studio.a11y"))
+                if studioImage != nil {
+                    Picker(T("photo.choice"), selection: $useStudio) {
+                        Text(T("photo.choice.original")).tag(false)
+                        Text(T("photo.choice.studio")).tag(true)
+                    }
+                    .pickerStyle(.menu)
+                    .font(theme.font(.footnote))
+                    .tint(style.accent.color)
+                    .onChange(of: useStudio) { _, _ in applyStudio() }
+                }
+            }
+        }
+        .padding(.top, 8)
+        .sheet(isPresented: $showStudio) {
+            PhotoStudioView(image: image) { cleaned in
+                // W-A9 wie in der bisherigen Fassung: Das Original bleibt, das freigestellte Bild kommt dazu.
+                studioImage = cleaned
+                useStudio = true
+                applyStudio()
+            }
+        }
+        .sheet(isPresented: Binding(get: { enlargedPhoto != nil }, set: { if !$0 { enlargedPhoto = nil } })) {
+            enlargedPhotoSheet(shots: shots, labels: labels)
+        }
+    }
+
+    /// Ein Foto der Leiste groß, mit „Schließen“.
+    private func enlargedPhotoSheet(shots: [UIImage], labels: [String]) -> some View {
+        let index = min(max(enlargedPhoto ?? 0, 0), max(shots.count - 1, 0))
+        return NavigationStack {
+            Group {
+                if shots.indices.contains(index) {
+                    Image(uiImage: shots[index])
+                        .resizable().scaledToFit()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .padding(16)
+                        .accessibilityLabel(index < labels.count ? labels[index] : T("form.photos.title"))
+                }
+            }
+            .navigationTitle(index < labels.count ? labels[index] : T("form.photos.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.close")) { enlargedPhoto = nil }
+                }
             }
         }
     }
@@ -1204,5 +1391,19 @@ enum ResultClose {
     /// legt die App es nicht von selbst wieder ab.
     static func shouldKeepOnBackground(usable: Bool, isDemo: Bool, saved: Bool, storable: Bool, undone: Bool) -> Bool {
         shouldAsk(usable: usable, isDemo: isDemo, saved: saved, storable: storable) && !undone
+    }
+}
+
+/// Fester Knopf unten: in der nahen Fassung (WW-0003) im Stil `SurfacePrimaryButtonStyle`, sonst wie bisher.
+private struct ResultPrimaryButton: ViewModifier {
+    let newSurface: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if newSurface {
+            content.buttonStyle(SurfacePrimaryButtonStyle())
+        } else {
+            content.buttonStyle(.primary)
+        }
     }
 }

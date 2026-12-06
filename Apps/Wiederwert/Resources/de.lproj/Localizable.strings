@@ -31,6 +31,14 @@
 "scan.extra.label.hint" = "Optional. Mit Etikett erkennen wir Marke, Größe und Material sicherer.";
 "scan.extra.flaw" = "Gibt es Mängel?";
 "scan.extra.flaw.hint" = "Optional. Fotografiere Flecken oder Schäden aus der Nähe, sonst tippe auf Auswerten.";
+
+/* WW-0003: Fotoleiste im Inserat-Formular (nahe Fassung) */
+"form.photos.title" = "Foto";
+"form.photo.item" = "Teil";
+"form.photo.label" = "Etikett";
+"form.photo.flaw" = "Mängel";
+"form.photo.enlarge" = "Zeigt das Foto groß.";
+
 "scan.step.1" = "Erkenne Marke und Modell …";
 "scan.step.2" = "Prüfe den Zustand …";
 "scan.step.3" = "Schätze den Wiederverkaufswert …";

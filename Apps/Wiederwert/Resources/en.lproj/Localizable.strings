@@ -31,6 +31,14 @@
 "scan.extra.label.hint" = "Optional. The label helps us read brand, size and material.";
 "scan.extra.flaw" = "Any flaws?";
 "scan.extra.flaw.hint" = "Optional. Take a close-up of stains or damage, otherwise tap Analyze.";
+
+/* WW-0003: photo strip in the listing form (close version) */
+"form.photos.title" = "Photo";
+"form.photo.item" = "Item";
+"form.photo.label" = "Label";
+"form.photo.flaw" = "Flaws";
+"form.photo.enlarge" = "Shows the photo large.";
+
 "scan.step.1" = "Identifying brand and model …";
 "scan.step.2" = "Checking the condition …";
 "scan.step.3" = "Estimating the resale value …";
