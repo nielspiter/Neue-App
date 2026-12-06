@@ -7,6 +7,8 @@ import PhotoCore
 struct StackView: View {
     @Environment(\.dynamicTypeSize) private var stackTypeSize
     @AppStorage(Selling.showPriceKey) private var showPrice = true
+    /// WW-0054: Ladenhüter-Hinweis der neuen Oberfläche nur bei eingeschalteter Erinnerung (Profil).
+    @AppStorage(Selling.staleReminderKey) private var staleReminder = false
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
@@ -81,7 +83,12 @@ struct StackView: View {
                     hero
                     if newSurface, let failureNotice { QuietNoticeCard(notice: failureNotice, onAction: onFailureNotice) }
                     if let hint = seasonHint { seasonCard(hint) }
-                    if showPrice, let item = stale.first, let lower = Selling.staleSuggestion(of: item) {
+                    if newSurface {
+                        if let item = stale.first,
+                           let notice = QuietNotice.stale(of: item, wanted: staleReminder, showPrice: showPrice, withAction: true) {
+                            QuietNoticeCard(notice: notice, surfaced: true, onAction: { _ in opened = item })
+                        }
+                    } else if showPrice, let item = stale.first, let lower = Selling.staleSuggestion(of: item) {
                         NavigationLink { StackItemView(item: item).id(item.id) } label: {
                             Card(padding: 16) {
                                 HStack(spacing: 12) {
@@ -454,6 +461,8 @@ private struct StackRow: View {
 /// als online bestätigen (Astra 4, E1 und E9).
 struct StackItemView: View {
     @AppStorage(Selling.showPriceKey) private var showPrice = true
+    /// WW-0054: Ladenhüter-Hinweis der neuen Oberfläche nur bei eingeschalteter Erinnerung (Profil).
+    @AppStorage(Selling.staleReminderKey) private var staleReminder = false
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
@@ -510,6 +519,10 @@ struct StackItemView: View {
                             .foregroundStyle(Selling.isOpenInStack(item, showPrice: showPrice) ? AnyShapeStyle(Color.openText) : AnyShapeStyle(.secondary))
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                }
+                // WW-0054: „liegt lange, Preis senken?“ im Teil, nur mit der neuen Oberfläche und eingeschalteter Erinnerung.
+                if NewSurface.isOn, let notice = QuietNotice.stale(of: item, wanted: staleReminder, showPrice: showPrice, withAction: false) {
+                    QuietNoticeCard(notice: notice, surfaced: true, onAction: { _ in })
                 }
                 if let analysis = item.analysis {
                     ListingCheckCard(

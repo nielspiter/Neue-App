@@ -312,6 +312,7 @@
 "stack.search" = "Teil oder Marke suchen";
 "stale.title" = "Ladenhüter";
 "stale.body" = "%1$@ ist seit 14 Tagen online. Auf etwa %2$@ senken?";
+"stale.action" = "Teil ansehen";
 "stale.push.title" = "Seit 14 Tagen online";
 "stale.push.body" = "%@ hat noch keinen Käufer. Ein etwas niedrigerer Preis hilft oft.";
 "profile.evening" = "Abend-Runde um 19 Uhr";
