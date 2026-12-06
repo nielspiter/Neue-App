@@ -7,7 +7,7 @@
 | Eingaben | `Apps/Habgut/Sources/Views/RoomsView.swift`, `Apps/Habgut/Sources/Search.swift`, Sprachdateien unter `Apps/Habgut/Resources/` (hebc7k) |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | HG-1 |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2, seit 6.12.2026 02:15 UTC |
 | Ergebnis | |
 
 Quelle: Bauplan `docs/branche/zugang2/Habgut-bauplan.md` auf Zweig `claude/zugang2-hg-0002` (Abschnitt 1, Paket HG-2; Tabelle Zeilen H5 und H7). Habgut-Bau startet etwa am 24.12.2026; vorher nicht nehmen. Kern (`Packages/PhotoCore`) unverändert. Kennung vergibt Zugang 1.

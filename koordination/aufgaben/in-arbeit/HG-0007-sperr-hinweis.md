@@ -7,7 +7,7 @@
 | Eingaben | Sprachdateien unter `Apps/Habgut/Resources/` (Z. 253–255), `Apps/Habgut/Sources/Views/ProfileScreen.swift` (hebc7k); Fund aus PR 22 `Apps/Habgut/docs/en-pruefung-2026-12-05.md` (Zweig `claude/zugang2-hg-0001`) |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Zugang 2, seit 6.12.2026 02:15 UTC |
 | Ergebnis | |
 
 Quelle: Bauplan `docs/branche/zugang2/Habgut-bauplan.md` auf Zweig `claude/zugang2-hg-0002` (Abschnitt 1, Paket HG-5). Kleines Paket, etwa 30 Min. Habgut-Bau startet etwa am 24.12.2026; als Fehlerbehebung ohne Schalter auf Wunsch von Zugang 1 auch früher. Kern (`Packages/PhotoCore`) unverändert. Kennung vergibt Zugang 1.
