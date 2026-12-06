@@ -8,6 +8,8 @@ struct NewTodayPages<First: View>: View {
     let showsWater: Bool
     let isToday: Bool
     let day: Date
+    /// GP-0049: Richtwerte unter den Ringen nur, wenn der Schutz Nährwert-Ziele zeigt (sonst nur die Zahl).
+    var showsTargets: Bool = true
     @ViewBuilder let first: () -> First
     @State private var page = 0
     @State private var glasses = 0
@@ -53,23 +55,32 @@ struct NewTodayPages<First: View>: View {
     private var microPage: some View {
         let micros = NewTodayMicros.make(meals: meals)
         return VStack(alignment: .leading, spacing: style.spacing.s) {
-            HStack(spacing: style.spacing.s) {
-                ForEach(micros.values, id: \.key) { value in
-                    VStack(alignment: .leading, spacing: style.spacing.xs) {
-                        Text(NewTodayMicros.text(value))
-                            .font(.title3.weight(.semibold)).monospacedDigit()
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                            .foregroundColor(style.primaryText.color)
-                        Text(T(value.titleKey))
-                            .font(.caption).lineLimit(1).minimumScaleFactor(0.7)
-                            .foregroundColor(style.secondaryText.color)
+            if Z2MicroRings.isOn() {
+                // GP-0049 (D219): drei kleine Ringe statt reiner Zahlen, nur in Stufe 2.
+                HStack(alignment: .top, spacing: style.spacing.s) {
+                    ForEach(Z2MicroRings.rings(from: micros, showsTargets: showsTargets), id: \.key) { ring in
+                        Z2MicroRingView(ring: ring, style: style)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .surfaceCard()
-                    .accessibilityElement(children: .combine)
+                }
+            } else {
+                HStack(spacing: style.spacing.s) {
+                    ForEach(micros.values, id: \.key) { value in
+                        VStack(alignment: .leading, spacing: style.spacing.xs) {
+                            Text(NewTodayMicros.text(value))
+                                .font(.title3.weight(.semibold)).monospacedDigit()
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                                .foregroundColor(style.primaryText.color)
+                            Text(T(value.titleKey))
+                                .font(.caption).lineLimit(1).minimumScaleFactor(0.7)
+                                .foregroundColor(style.secondaryText.color)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .surfaceCard()
+                        .accessibilityElement(children: .combine)
+                    }
                 }
             }
-            Text(T("ns.micro.note"))
+            Text(Z2MicroRings.isOn() && showsTargets ? T("ns.micro.note") + " " + T("ns.micro.ring.note") : T("ns.micro.note"))
                 .font(.footnote)
                 .foregroundColor(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)

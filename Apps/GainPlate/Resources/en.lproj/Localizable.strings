@@ -4445,6 +4445,11 @@
 "ns.micro.sugar" = "Sugar";
 "ns.micro.sodium" = "Sodium";
 "ns.micro.note" = "From package and list values. Photo estimates don't include these.";
+"ns.micro.ring.of" = "of %@";
+"ns.micro.ring.a11y.known" = "%@: %@ of %@, ring %d percent full";
+"ns.micro.ring.a11y.plain" = "%@: %@";
+"ns.micro.ring.a11y.unknown" = "%@: not known";
+"ns.micro.ring.note" = "The rings show how far the day is toward a reference value. A full ring stays full, without judgement.";
 "ns.pages.a11y" = "Card %d of %d";
 "s2.today.more" = "More nutrients";
 "s2.today.less" = "Show less";
