@@ -3452,7 +3452,7 @@
 "gp132.report.mail" = "Als Mail-Entwurf öffnen";
 "gp132.report.mail.hint" = "Öffnet einen Mail-Entwurf an %@ mit dem PDF im Anhang.";
 "gp132.report.share" = "PDF teilen";
-"gp132.report.footer" = "Der Bericht entsteht auf diesem iPhone und wird nirgends gespeichert. Er geht nur dorthin, wohin du ihn selbst teilst oder schickst.";
+"gp132.report.footer" = "Der Bericht entsteht auf diesem iPhone; die App legt ihn nicht in deinen Daten ab. Beim Teilen liegt kurz eine Kopie im Zwischenspeicher der App, den iOS selbst leert. Er geht nur dorthin, wohin du ihn selbst teilst oder schickst.";
 "gp132.report.empty" = "Noch keine Einträge und keine Wiegung: Es gibt noch nichts zusammenzufassen.";
 /* G-43: Gerichte ohne Fleisch, Fisch, Milch und Ei */
 "dish.milletbowl" = "Hirseflocken mit Sojadrink, Banane und Erdnussbutter";

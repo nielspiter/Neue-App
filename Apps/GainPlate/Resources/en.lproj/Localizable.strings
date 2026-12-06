@@ -3452,7 +3452,7 @@
 "gp132.report.mail" = "Open as mail draft";
 "gp132.report.mail.hint" = "Opens a mail draft to %@ with the PDF attached.";
 "gp132.report.share" = "Share PDF";
-"gp132.report.footer" = "The report is created on this iPhone and is not saved anywhere. It only goes where you share or send it yourself.";
+"gp132.report.footer" = "The report is created on this iPhone; the app does not keep it with your data. When you share it, a copy sits briefly in the app's temporary storage, which iOS clears on its own. It only goes where you share or send it yourself.";
 "gp132.report.empty" = "No entries and no weigh-in yet: there is nothing to summarize.";
 /* G-43: Gerichte ohne Fleisch, Fisch, Milch und Ei */
 "dish.milletbowl" = "Millet flakes with soy drink, banana and peanut butter";
