@@ -13,6 +13,13 @@ enum Stage2Wording {
                  "ns.help.ownFoods.where", "ns.help.ownFoods.extra",
                  "ns.help3.map.body", "ns.help3.logging.where", "ns.help3.logging.body",
                  "ns.help3.diary.title", "ns.help3.diary.body"]
+        // GP-0058 (D228): Wo-Zeilen mit den Profil-Gruppen und dem Weg über „Foto › Eintragen“, Hilfe-Texte mit Merken/Gemerkt.
+        keys += ["ns.help3.diary.where", "ns.help3.weekly.where", "ns.help3.data.where", "ns.help3.subscription.where",
+                 "ns.help3.protection.where", "help3.shortcuts.body",
+                 "ns.help.protein.where", "ns.help.macros.where", "ns.help.weighing.where", "ns.help.goalGain.where",
+                 "ns.help.goalMaintain.where", "ns.help.goalLose.where", "ns.help.loseSafety.where",
+                 "ns.help.training.where", "ns.help.barcode.where", "ns.help.health.where", "ns.help.reminders.where",
+                 "ns.help.backup.where", "p8.help.reminders.body", "p8.help.ownFoods.title", "p8.help.ownFoods.body"]
         return keys
     }()
 
