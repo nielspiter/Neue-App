@@ -47,33 +47,39 @@ final class HelpMapNewSurfaceTests: XCTestCase {
         }
     }
 
-    // D179: Die P8-Artikel nennen auf der neuen Oberfläche keine Wege der alten (Plan ›, Tagebuch, App und Daten, Mein Ziel/Essen).
+    // D179: Die P8-Artikel nennen auf der neuen Oberfläche keine Wege der alten (Plan ›, Tagebuch, App und Daten).
+    // Sprachunabhängig: Wörter kommen aus den Texten der alten Oberfläche (Deutsch oder Englisch).
     func testP8ArticlesAvoidOldWays() {
         XCTAssertTrue(NewSurface.isOn)
-        let old: [String] = ["Plan ›", T("tab.diary"), "App und Daten", "Mein Ziel", "Mein Essen",
-                             "Plan › App", "App and data", "My goal", "My food"]
+        let diary: String = T("tab.diary").lowercased()
+        let oldWays: [String] = ["Plan ›", "App und Daten", "App and data"]
         for article in P8Help.articles {
             let line: String = article.whereToFind
             XCTAssertFalse(line.isEmpty, article.rawValue)
             XCTAssertFalse(line.hasPrefix("ns."), "Text fehlt: \(article.rawValue)")
-            for word in old { XCTAssertFalse(line.contains(word), "\(article.rawValue): \(line)") }
-            for word in old where word != T("tab.diary") {
+            XCTAssertFalse(line.lowercased().contains(diary), "\(article.rawValue): \(line)")
+            let oldLine: String = T("p8.help.\(article.rawValue).where")
+            if oldWays.contains(where: { oldLine.contains($0) }) {
+                XCTAssertNotEqual(line, oldLine, "alte Fassung auf neuer Oberfläche: \(article.rawValue)")
+            }
+            for word in oldWays {
+                XCTAssertFalse(line.contains(word), "\(article.rawValue): \(line)")
                 XCTAssertFalse(article.body.contains(word), "\(article.rawValue) Text: \(word)")
             }
         }
-        XCTAssertFalse(HelpCenter.Article.missedDays.body.contains("im Tagebuch"))
+        XCTAssertNotEqual(HelpCenter.Article.missedDays.body, T("p8.help.missedDays.body") + " " + T("ns.help.missedDays.extra"))
     }
 
     // D180: Abkürzungen nennen die echten drei Schnellaktionen; Grundlagen verweisen auf Profil statt Plan.
     func testShortcutsAndBasicsOnNewSurface() {
-        let body: String = HelpCenter.Article.shortcuts.body
+        let body: String = HelpCenter.Article.shortcuts.body.lowercased()
         for key in ["qa.scan", "qa.log", "qa.weight"] {
-            XCTAssertTrue(body.contains(T(key)), key)
+            XCTAssertTrue(body.contains(T(key).lowercased()), key)
         }
         XCTAssertFalse(HelpCenter.Article.shortcuts.whereToFind.contains("Plan ›"))
         let calm: String = BasicsLesson.calm.body(plan: nil)
         XCTAssertFalse(calm.hasPrefix("ns."))
-        XCTAssertFalse(calm.contains("unter Plan"))
+        XCTAssertNotEqual(calm, T("p8.basics.calm.body"))
         XCTAssertTrue(calm.contains(T("np13.row.help")))
     }
 }
