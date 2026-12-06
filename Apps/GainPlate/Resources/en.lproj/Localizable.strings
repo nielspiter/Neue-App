@@ -4627,6 +4627,7 @@
 "gp26.group.data" = "Data";
 "gp26.group.help" = "Help";
 "gp26.dataCard.title" = "Your data";
+"gp26.dataCard.body" = "Your diary is kept on this iPhone. Photos and descriptions of your food (plate, menu, package, recipe) and, for a plate, rounded open day values (kcal and protein) are only sent for analysis if you choose that and have agreed. With the online food search and the barcode scan, the search term or barcode number goes to Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
 "z2.range.line" = "Usually between %1$@ and %2$@ kcal";
 "z2.range.origin" = "estimated from your photo";

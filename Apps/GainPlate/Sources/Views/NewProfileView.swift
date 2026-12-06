@@ -272,13 +272,13 @@ struct NewProfileView: View {
         }
     }
 
-    /// Nr. 20: nur der ehrliche Satz aus dem Datenblatt (`GainPrivacy.sentence`, Text `priv9.sentence`).
+    /// Nr. 20: eigener Datenkarten-Text `gp26.dataCard.body` (alle Datenflüsse laut Datenblatt; `priv9.sentence` bleibt die Begrüßung).
     private var dataCard: some View {
         VStack(alignment: .leading, spacing: style.spacing.xs) {
             Text(T("gp26.dataCard.title"))
                 .font(.body.weight(.semibold))
                 .foregroundStyle(style.primaryText.color)
-            Text(GainPrivacy.sentence)
+            Text(T("gp26.dataCard.body"))
                 .font(.footnote)
                 .foregroundStyle(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)

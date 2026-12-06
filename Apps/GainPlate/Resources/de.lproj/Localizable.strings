@@ -4627,6 +4627,7 @@
 "gp26.group.data" = "Daten";
 "gp26.group.help" = "Hilfe";
 "gp26.dataCard.title" = "Deine Daten";
+"gp26.dataCard.body" = "Dein Tagebuch wird auf diesem iPhone geführt. Fotos und Beschreibungen deines Essens (Teller, Speisekarte, Packung, Rezept) und beim Teller gerundete offene Tageswerte (kcal und Eiweiß) werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast. Bei der Online-Lebensmittelsuche und beim Strichcode gehen Suchbegriff oder Strichcode-Nummer an Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
 "z2.range.line" = "Meist zwischen %1$@ und %2$@ kcal";
 "z2.range.origin" = "geschätzt aus deinem Foto";

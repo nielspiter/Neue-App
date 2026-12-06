@@ -163,8 +163,20 @@ final class Z2CoverageProfileRowsTests: XCTestCase {
         for symbol in symbols { XCTAssertFalse(symbol.hasSuffix(".fill"), symbol) }
     }
 
-    func testDataCardUsesDataSheetSentence() {
+    /// X-Befund PR 80: Die Datenkarte hat einen eigenen Text und nennt alle Datenflüsse (Tageswerte, Open Food Facts).
+    func testDataCardBodyNamesAllDataFlowsInBothLanguages() throws {
         XCTAssertEqual(GainPrivacy.sentence, T("priv9.sentence"))
         XCTAssertFalse(T("gp26.dataCard.title").hasPrefix("gp26."))
+        XCTAssertFalse(T("gp26.dataCard.body").hasPrefix("gp26."))
+        XCTAssertNotEqual(T("gp26.dataCard.body"), GainPrivacy.sentence)
+        let bundle = Bundle(for: PlanStore.self)
+        for (lang, dayValues) in [("de", "Tageswerte"), ("en", "day values")] {
+            let path = try XCTUnwrap(bundle.path(forResource: lang, ofType: "lproj"), lang)
+            let table = try XCTUnwrap(Bundle(path: path), lang)
+            let body = table.localizedString(forKey: "gp26.dataCard.body", value: "__fehlt__", table: nil)
+            XCTAssertNotEqual(body, "__fehlt__", lang)
+            XCTAssertTrue(body.contains("Open Food Facts"), lang)
+            XCTAssertTrue(body.contains(dayValues), lang)
+        }
     }
 }
