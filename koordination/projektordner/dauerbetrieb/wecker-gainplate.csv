@@ -1,0 +1,336 @@
+zeit_utc;anlass;was
+2026-12-05T13:59:06Z;anstoss;Dauerbetrieb eingerichtet, CI c7e05283 läuft, nächstes: Dauer-Vorrat in AUFGABEN.md
+2026-12-05T13:59:31Z;ereignis;D3 Datenblatt-Eintrag auf p4-restore
+2026-12-05T14:00:09Z;ereignis;CI c7e05283 Ergebnis
+2026-12-05T14:00:57Z;ereignis;D5 Detail ca. einmal, CI läuft
+2026-12-05T14:01:10Z;wecker;D4 Tests NewSearchLogic Randfälle
+2026-12-05T14:03:46Z;wecker;D2 Bild-Haken shotPending auf p4-restore
+2026-12-05T14:06:32Z;wecker;CI fe1e829f prüfen, Vorrat pflegen
+2026-12-05T14:09:10Z;ereignis;CI fe1e829f fertig
+2026-12-05T14:09:37Z;anstoss;Übersicht meldet fe1e829f in hebc7k; nächste Lücke Fortschritt
+2026-12-05T14:10:14Z;ereignis;Weg zum Ziel im Fortschritt (lokal)
+2026-12-05T14:10:19Z;wecker;Kern-Haken prüfen, CI 090f
+2026-12-05T14:12:30Z;wecker;CI 090f prüfen, nächste Lücke
+2026-12-05T14:14:41Z;wecker;CI 090f prüfen
+2026-12-05T14:16:26Z;ereignis;CI 090f fertig
+2026-12-05T14:16:41Z;wecker;D9 Kalorienkarte antippen: übrig/gegessen
+2026-12-05T14:18:31Z;wecker;P16 Aufbau-Wörter auf Meine Ziele
+2026-12-05T14:19:38Z;ereignis;CI 7ae199c4 fertig
+2026-12-05T14:21:26Z;wecker;Kern-Haken prüfen, Fotolauf vorbereiten
+2026-12-05T14:21:54Z;anstoss;Kern-Haken in hebc7k, D1 einmischen
+2026-12-05T14:23:31Z;wecker;D10 Merken auf Foto-Ergebnis nach Eintragen
+2026-12-05T14:25:22Z;wecker;D11 englische ns-Texte
+2026-12-05T14:27:26Z;wecker;CI 4ca9 prüfen
+2026-12-05T14:27:59Z;ereignis;CI 672de17 fertig
+2026-12-05T14:29:38Z;wecker;wartet auf CI 88426ee9, danach Fotolauf
+2026-12-05T14:31:41Z;wecker;Gewichts-Blatt prüfen
+2026-12-05T14:33:36Z;wecker;wartet auf CI 88426ee9 (Vorrat: D12 nach Bau, D6/D7/D8 brauchen Entscheid oder Bilder)
+2026-12-05T14:35:28Z;wecker;wartet auf CI 88426ee9
+2026-12-05T14:37:39Z;wecker;wartet auf CI 88426ee9
+2026-12-05T14:39:36Z;wecker;wartet auf CI 88426ee9
+2026-12-05T14:42:40Z;wecker;CI 88426ee9 rot, Log lesen
+2026-12-05T14:42:55Z;wecker;88426ee9 grün, c9a728e5 gepusht, Fotolauf privat gestartet
+2026-12-05T14:43:12Z;wecker;D13 geprüft, nächste D14 leere Zustände
+2026-12-05T14:45:53Z;wecker;D14 leere Zustände
+2026-12-05T14:46:16Z;wecker;D14 gepusht c91311c69e27404aa4a7fe27d1fc21de2cbd4bec
+2026-12-05T14:48:23Z;wecker;D15 Test Tagesziele wirken
+2026-12-05T14:48:44Z;wecker;D15 gepusht b5a484f623a2a329fe4c15873175f57cdb1d34ba
+2026-12-05T14:49:01Z;niels;TestFlight zeigt altes Design prüfen
+2026-12-05T14:50:11Z;niels;Antwort TestFlight-Schalter gesendet
+2026-12-05T14:50:24Z;wecker;D16 Grenzen-Hinweis Tagesziel-Blatt
+2026-12-05T14:51:04Z;ereignis;TestFlight ab Werk neue Oberfläche, gepusht 259454da23a92af8a46b4087eec0917efcf22210
+2026-12-05T14:52:44Z;wecker;wartet CI 259454da + Fotolauf; Vorrat auffüllen
+2026-12-05T14:53:01Z;wecker;D17 lokal, Push erst nach Grün von 259454da
+2026-12-05T14:53:20Z;wecker;D18 Wochenbalken VoiceOver
+2026-12-05T14:53:23Z;niels;Abgleich Cal AI Prozent
+2026-12-05T14:54:00Z;niels;Backup-Fassungen in FASSUNGEN.md
+2026-12-05T14:54:25Z;niels;Lebensmittel-Datenbank umfangreich
+2026-12-05T14:56:16Z;niels;Suche D19 gepusht 802fe374efdfa72a181d439b9e4c80d940ab9b7c
+2026-12-05T14:56:25Z;ereignis;Fotolauf fertig, gemischt, gepusht 6b2829812e62fb3d4505b4f58bd818eb7c448714
+2026-12-05T14:56:41Z;wecker;D2/D12 Fotos entschlüsseln
+2026-12-05T14:58:49Z;ereignis;Abgleich fertig, D22-D31 in Vorrat
+2026-12-05T14:58:58Z;wecker;D22/D23 Heute Wisch-Karten
+2026-12-05T14:59:02Z;netz;Weiter-Takt offen, Arbeit läuft
+2026-12-05T15:00:10Z;wecker;D23 übrig/gegessen
+2026-12-05T15:02:36Z;wecker;CI prüfen, dann D25 Suche Reiter
+2026-12-05T15:03:19Z;wecker;D25 lokal
+2026-12-05T15:05:45Z;wecker;D26 Training
+2026-12-05T15:08:46Z;wecker;D24 lokal, CI 6b28 läuft
+2026-12-05T15:10:41Z;wecker;D28 Fortschritt Wochen-Energie/BMI
+2026-12-05T15:11:56Z;wecker;CI rot 6b28 (2 Tests), behoben, gepusht 000811ddce957c9b9cb2b2343c31ed7b4c8eae1c
+2026-12-05T15:14:36Z;wecker;D28 Teil 2 BMI
+2026-12-05T15:17:39Z;wecker;D29 Serie/Abzeichen/Fortschrittsfotos
+2026-12-05T15:18:01Z;wecker;Fragen 6+7 an Niels ergänzt
+2026-12-05T15:20:34Z;wecker;D27 Foto-Ergebnis Stil prüfen
+2026-12-05T15:20:46Z;ereignis;000811dd grün an Übersicht, gepusht 8828ecc94aa64da78a8bf99e142e7a21955126ae
+2026-12-05T15:22:41Z;wecker;D27 Mahlzeit-Detail
+2026-12-05T15:25:33Z;wecker;D31 Profil Gewichtsverlauf/Ringfarben
+2026-12-05T15:28:51Z;wecker;8828ecc9 grün, gepusht c3c98e0a6a021be5df023a09fd20194c62288bbb; nächste D30 Tagesscore
+2026-12-05T15:31:48Z;wecker;D21 Mehr laden
+2026-12-05T15:35:31Z;wecker;CI c3c98e0a prüfen, D27/D31
+2026-12-05T15:38:43Z;wecker;D33 Ringfarben
+2026-12-05T15:41:49Z;wecker;D32 Gewichtsverlauf
+2026-12-05T15:44:42Z;wecker;D35 Suche-Reiter
+2026-12-05T15:47:48Z;wecker;D34 Mengen-Blatt
+2026-12-05T15:50:39Z;wecker;D37 Strichcode-Kopf
+2026-12-05T15:53:32Z;wecker;D40 Uhrzeit
+2026-12-05T15:56:34Z;wecker;D43 Sprache
+2026-12-05T15:58:23Z;wecker;D42 Plan-Seite
+2026-12-05T15:58:46Z;netz;Kette ok (Takt 16:00 offen)
+2026-12-05T16:00:42Z;wecker;D41 Fragebogen
+2026-12-05T16:03:35Z;wecker;D44 Meine Angaben
+2026-12-05T16:06:52Z;wecker;D45 Ernährungsform Suche
+2026-12-05T16:09:38Z;wecker;D46 Online nach Ernährungsform
+2026-12-05T16:12:49Z;wecker;CI 8018a369, D6 prüfen
+2026-12-05T16:15:41Z;anstoss;PR3/PR4 Zugang 2 übernehmen
+2026-12-05T16:18:40Z;wecker;D48 Mitteilungs-Vorschau
+2026-12-05T16:21:29Z;wecker;D49 Selbstprüfung
+2026-12-05T16:23:39Z;wecker;D50 Gewichtsveränderungen
+2026-12-05T16:26:35Z;wecker;D51 Nächstes Wiegen
+2026-12-05T16:29:36Z;wecker;D52 Training kcal
+2026-12-05T16:32:27Z;wecker;D53 Portionen prüfen
+2026-12-05T16:34:44Z;wecker;D56 Plakette
+2026-12-05T16:38:01Z;wecker;D58 Mahlzeit-Name
+2026-12-05T16:40:54Z;wecker;D57 leere Karte
+2026-12-05T16:43:36Z;wecker;D62 leer Gespeichert
+2026-12-05T16:46:37Z;wecker;D61 Hilfe-Themen
+2026-12-05T16:49:36Z;wecker;D63 Wochen-Umschalter
+2026-12-05T16:52:33Z;wecker;D64 Barcode-Einweisung
+2026-12-05T16:54:25Z;wecker;D66 Merker
+2026-12-05T16:56:37Z;wecker;D65 Health-Anleitung
+2026-12-05T16:58:32Z;netz;Takt offen
+2026-12-05T16:59:00Z;netz;D67 VoiceOver
+2026-12-05T16:59:39Z;wecker;D54 Foto-Kurzanleitung
+2026-12-05T17:02:43Z;wecker;D70 Mahlzeit-Detail
+2026-12-05T17:05:49Z;wecker;D68 Energie-Karte
+2026-12-05T17:08:38Z;wecker;D71 PlanReveal
+2026-12-05T17:11:25Z;wecker;D54 Foto-Kurzanleitung
+2026-12-05T17:14:35Z;wecker;D75 Mengen-Blatt Naehrwerte
+2026-12-05T17:17:47Z;wecker;D74 Training-Ergebnis
+2026-12-05T17:20:35Z;wecker;D76 Gewicht-Bestaetigung
+2026-12-05T17:23:56Z;wecker;D78 Plus-Blatt Gespeichert
+2026-12-05T17:26:36Z;wecker;D79 Gespeichert wischen
+2026-12-05T17:29:26Z;wecker;D59 Wiederwert-Vorrat
+2026-12-05T17:31:33Z;wecker;D80 Hilfe-Artikel
+2026-12-05T17:34:35Z;wecker;D82 Kurzanleitung erneut
+2026-12-05T17:37:24Z;wecker;D84 leere Fortschritt-Karten
+2026-12-05T17:39:40Z;wecker;D85 Einheiten-Vorschau
+2026-12-05T17:41:41Z;wecker;D86 Zum Tag springen
+2026-12-05T17:44:32Z;wecker;D87 Zuletzt mit Tag
+2026-12-05T17:48:10Z;wecker;D88 Gewichtsverlauf
+2026-12-05T17:50:35Z;wecker;D91 Diagramme lb
+2026-12-05T17:53:26Z;wecker;D93 kg-Texte
+2026-12-05T17:55:38Z;wecker;D89 Erinnerung-Vorschau
+2026-12-05T17:58:30Z;netz;Takt lief
+2026-12-05T17:58:30Z;wecker;D96 Vorschau-Text
+2026-12-05T18:00:40Z;wecker;D97 Naechste Erinnerung
+2026-12-05T18:04:37Z;wecker;CI pruefen, D81
+2026-12-05T18:08:04Z;wecker;D100 Portionsknoepfe
+2026-12-05T18:10:33Z;wecker;D102 Gericht halbe Portion
+2026-12-05T18:13:31Z;wecker;D104
+2026-12-05T18:15:44Z;wecker;D103
+2026-12-05T18:18:25Z;wecker;D105
+2026-12-05T18:20:40Z;wecker;D108
+2026-12-05T18:23:27Z;wecker;D110
+2026-12-05T18:25:21Z;wecker;D111
+2026-12-05T18:27:43Z;wecker;D109
+2026-12-05T18:30:35Z;wecker;D109
+2026-12-05T18:33:38Z;wecker;D116
+2026-12-05T18:36:44Z;wecker;D118
+2026-12-05T18:39:48Z;wecker;D119
+2026-12-05T18:42:45Z;wecker;D122
+2026-12-05T18:45:26Z;wecker;D125
+2026-12-05T18:47:35Z;wecker;D127
+2026-12-05T18:50:28Z;wecker;D129
+2026-12-05T18:52:50Z;wecker;D132
+2026-12-05T18:55:37Z;wecker;D135
+2026-12-05T18:57:29Z;wecker;D137
+2026-12-05T18:58:36Z;netz;ok
+2026-12-05T18:59:30Z;wecker;D140
+2026-12-05T19:01:34Z;wecker;D142
+2026-12-05T19:03:42Z;wecker;D143
+2026-12-05T19:05:59Z;wecker;D144
+2026-12-05T19:08:41Z;wecker;D145
+2026-12-05T19:11:38Z;wecker;D146
+2026-12-05T19:13:32Z;wecker;D148
+2026-12-05T19:15:49Z;wecker;D6
+2026-12-05T19:18:33Z;wecker;D6
+2026-12-05T19:21:38Z;wecker;D72
+2026-12-05T19:23:35Z;wecker;D114
+2026-12-05T19:25:43Z;wecker;D114
+2026-12-05T19:26:21Z;anstoss;waechter-einrichten
+2026-12-05T19:26:53Z;anstoss;puls-push-verweigert
+2026-12-05T19:27:42Z;anstoss;z2-markieren
+2026-12-05T19:28:04Z;wecker;D114-warten
+2026-12-05T19:33:32Z;wecker;D114
+2026-12-05T19:39:28Z;wecker;D114
+2026-12-05T19:40:12Z;wecker;D114-ausgewertet
+2026-12-05T19:45:30Z;wecker;push
+2026-12-05T19:56:30Z;wecker;push
+2026-12-05T19:58:22Z;netz;ok
+2026-12-05T20:08:11Z;wecker;ci
+2026-12-05T20:19:36Z;wecker;z2-pruefen
+2026-12-05T20:30:25Z;wecker;z2-pruefen
+2026-12-05T20:41:39Z;wecker;z2-pruefen
+2026-12-05T20:52:43Z;wecker;z2-pruefen
+2026-12-05T20:58:31Z;netz;ok
+2026-12-05T21:03:32Z;wecker;z2-pruefen
+2026-12-05T21:16:53Z;anstoss;D160
+2026-12-05T21:18:17Z;anstoss;D160
+2026-12-05T21:19:09Z;anstoss;D158-D159
+2026-12-05T21:19:29Z;wecker;D150
+2026-12-05T21:26:37Z;wecker;ci-pruefen
+2026-12-05T21:27:17Z;anstoss;D151-D152,vorrat
+2026-12-05T21:34:27Z;wecker;ci-foto
+2026-12-05T21:34:58Z;anstoss;D165
+2026-12-05T21:45:49Z;wecker;foto
+2026-12-05T21:46:19Z;anstoss;D162-D166
+2026-12-05T21:56:39Z;wecker;ci
+2026-12-05T21:57:01Z;anstoss;D169
+2026-12-05T21:58:36Z;netz;takt-offen
+2026-12-05T22:08:01Z;wecker;ci
+2026-12-05T22:08:30Z;anstoss;D167
+2026-12-05T22:19:28Z;wecker;ci
+2026-12-05T22:19:52Z;anstoss;D171
+2026-12-05T22:30:32Z;wecker;foto
+2026-12-05T22:30:59Z;anstoss;D156
+2026-12-05T22:41:43Z;wecker;foto
+2026-12-05T22:42:09Z;anstoss;D154,D170
+2026-12-05T22:52:30Z;wecker;ci
+2026-12-05T22:52:49Z;anstoss;D163
+2026-12-05T22:58:32Z;netz;takt-offen
+2026-12-05T23:03:30Z;wecker;ci
+2026-12-05T23:03:48Z;anstoss;D175-D176
+2026-12-05T23:14:25Z;anstoss;sparmodus
+2026-12-05T23:14:34Z;wecker;ci
+2026-12-05T23:15:33Z;ereignis;branchenfuehrer-pakete
+2026-12-05T23:25:39Z;wecker;ci
+2026-12-05T23:36:44Z;wecker;ci
+2026-12-05T23:48:17Z;wecker;z2-pruefen
+2026-12-05T23:58:29Z;netz;takt-offen
+2026-12-05T23:59:26Z;wecker;z2-pruefen
+2026-12-06T00:10:33Z;wecker;z2-pruefen
+2026-12-06T00:21:31Z;wecker;z2-pruefen
+2026-12-06T00:22:05Z;ereignis;z2-uebernahme GP-0003/0004/0008
+2026-12-06T00:32:40Z;wecker;ci
+2026-12-06T00:33:14Z;ereignis;z2-uebernahme D72/D150/D155/suche/store
+2026-12-06T00:43:59Z;wecker;ci
+2026-12-06T00:54:36Z;wecker;z2-pruefen
+2026-12-06T00:58:38Z;netz;takt-offen
+2026-12-06T01:05:43Z;wecker;z2-pruefen
+2026-12-06T01:16:32Z;wecker;z2-pruefen
+2026-12-06T01:27:35Z;wecker;z2-pruefen
+2026-12-06T01:38:33Z;wecker;z2-pruefen
+2026-12-06T01:49:36Z;wecker;z2-pruefen
+2026-12-06T01:55:18Z;waechter;sparmodus-takt-offen
+2026-12-06T01:58:36Z;netz;takt-offen
+2026-12-06T02:00:36Z;wecker;z2-pruefen
+2026-12-06T02:00:58Z;ereignis;z2-uebernahme D179/D180/D183
+2026-12-06T02:11:43Z;wecker;ci
+2026-12-06T02:22:28Z;wecker;z2-pruefen
+2026-12-06T02:33:37Z;wecker;z2-pruefen
+2026-12-06T02:44:35Z;wecker;z2-pruefen
+2026-12-06T02:55:38Z;wecker;z2-pruefen
+2026-12-06T02:58:26Z;netz;takt-offen
+2026-12-06T03:06:33Z;wecker;z2-pruefen
+2026-12-06T03:14:05Z;waechter;sparmodus-takt-offen
+2026-12-06T03:17:49Z;wecker;z2-pruefen
+2026-12-06T03:28:26Z;wecker;z2-pruefen
+2026-12-06T03:35:29Z;ereignis;gegenlese-bericht
+2026-12-06T03:39:29Z;wecker;z2-pruefen
+2026-12-06T03:50:50Z;wecker;ci
+2026-12-06T03:58:27Z;netz;takt-offen
+2026-12-06T04:01:30Z;wecker;ci
+2026-12-06T04:12:47Z;wecker;ci
+2026-12-06T04:14:50Z;ereignis;pakete-GP9-13
+2026-12-06T04:23;wecker;Takt: CI c2228252, Z2-Zweige
+2026-12-06T04:34;wecker;Takt: CI-Kopf, Z2-Zweige
+2026-12-06T04:45;wecker;Takt: CI-Kopf, Z2-Zweige
+2026-12-06T04:56;wecker;Takt: CI-Kopf, Z2-Zweige
+2026-12-06T04:58;netz;Takt offen bis 05:07
+2026-12-06T05:07;wecker;Takt: CI-Kopf, Z2-Zweige
+2026-12-06T05:18;wecker;Takt: CI-Kopf, Z2-Zweige
+2026-12-06T05:29;wecker;Takt: CI-Kopf, Z2-Zweige
+2026-12-06T05:40;wecker;Takt: CI-Kopf, Z2-Zweige, Vorrat
+2026-12-06T05:51;wecker;Takt: CI-Kopf, Z2-Zweige
+2026-12-06T05:53;ereignis;Fotolauf privat rszyxa für D192 Vorher-Nachher
+2026-12-06T05:58;netz;Takt offen bis 06:02, Fotolauf läuft
+2026-12-06T06:02;wecker;Takt: CI-Kopf, Fotolauf
+2026-12-06T06:13;wecker;Takt: Fotolauf
+2026-12-06T06:14;waechter;PR 6 Weckruf (Pausiert wegen Fotolauf, Takt offen)
+2026-12-06T06:24;wecker;Takt: Fotolauf
+2026-12-06T06:35;wecker;Takt: Fotolauf
+2026-12-06T06:46;wecker;Takt: CI-Kopf; Build 118 gemeldet
+2026-12-06T06:57;wecker;Takt: CI-Kopf
+2026-12-06T06:58;netz;Takt offen bis 07:08
+2026-12-06T07:08;wecker;Takt: CI-Kopf, PRs
+2026-12-06T07:14;waechter;PR 6 Weckruf (Takt offen bis 07:19)
+2026-12-06T07:19;wecker;Takt: CI-Kopf, PRs
+2026-12-06T07:30;wecker;Takt: PR 92 eben übernommen, CI läuft
+2026-12-06T07:41;wecker;Takt: CI-Kopf, PRs
+2026-12-06T07:52;wecker;Takt: CI-Kopf nach PR 93/94/99/101/104
+2026-12-06T07:58;netz;Takt offen bis 08:03
+2026-12-06T08:03;wecker;Takt: CI-Kopf
+2026-12-06T08:14;waechter;PR 6 Weckruf (Takt offen)
+2026-12-06T08:14;wecker;Takt: CI-Kopf
+2026-12-06T08:25;wecker;Takt: CI-Kopf
+2026-12-06T08:36;wecker;Takt: CI-Kopf
+2026-12-06T08:47;wecker;Takt: CI-Kopf
+2026-12-06T08:58;netz;Takt offen
+2026-12-06T08:58;wecker;Takt: CI-Kopf
+2026-12-06T09:09;wecker;Takt: CI-Kopf
+2026-12-06T09:20;wecker;Takt: CI-Kopf
+2026-12-06T09:31;wecker;Takt: CI-Kopf
+2026-12-06T09:42;wecker;Takt: CI-Kopf
+2026-12-06T09:53;wecker;Takt: CI-Kopf
+2026-12-06T09:58;netz;Takt offen bis 10:04
+2026-12-06T10:04;wecker;Takt: CI-Kopf (Befund-B-Fix)
+2026-12-06T10:15;wecker;Takt: CI-Kopf
+2026-12-06T10:26;wecker;Takt: CI-Kopf
+2026-12-06T10:37;wecker;Takt: CI-Kopf
+2026-12-06T10:48;wecker;Takt: CI-Kopf nach PR 150
+2026-12-06T10:58;netz;Takt offen bis 10:59
+2026-12-06T10:59Z;wecker;CI-Kopf pruefen
+2026-12-06T11:11Z;wecker;CI-Kopf dd22456a, PRs 151/154/155
+2026-12-06T11:22Z;wecker;CI-Kopf 9d8c1eb4, PRs 151/155
+2026-12-06T11:33Z;wecker;CI-Kopf 25321076, PRs 151/156
+2026-12-06T11:44Z;wecker;CI-Kopf 96615f35, PR 156
+2026-12-06T11:55Z;anstoss;PR 159/160 gemeldet
+2026-12-06T11:55Z;wecker;CI-Kopf c52dc369
+2026-12-06T11:58Z;netz;Weiter-Takt offen (12:06)
+2026-12-06T12:06Z;wecker;CI-Kopf c52dc369, PR 161
+2026-12-06T12:14Z;waechter;PR 6
+2026-12-06T12:17Z;wecker;CI-Kopf c52dc369, PR 161/163
+2026-12-06T12:27Z;anstoss;PR 165 + Nachschub
+2026-12-06T12:28Z;wecker;CI-Kopf 037ba154
+2026-12-06T12:39Z;wecker;CI-Kopf 037ba154, PR 167
+2026-12-06T12:48Z;anstoss;PR 167
+2026-12-06T12:50Z;wecker;CI 037ba154/d4bb93ec/3e7be1d6
+2026-12-06T12:58Z;netz;Weiter-Takt offen (13:01)
+2026-12-06T13:01Z;wecker;CI 3e7be1d6, PR 168
+2026-12-06T13:12Z;wecker;CI 2221f1db
+2026-12-06T13:23Z;wecker;PRs 171/172/175
+2026-12-06T13:34Z;wecker;CI 053e33d6, PRs
+2026-12-06T13:45Z;wecker;CI 43575ce6, PRs 177-180
+2026-12-06T13:52Z;anstoss;PR 180 + Nachschub
+2026-12-06T13:56Z;wecker;CI 50cf008c/370db90c
+2026-12-06T13:58Z;netz;Weiter-Takt offen (14:07)
+2026-12-06T14:08Z;wecker;CI 370db90c
+2026-12-06T14:14Z;waechter;PR 6
+2026-12-06T14:19Z;wecker;PRs pruefen
+2026-12-06T14:30Z;wecker;PRs 185-187
+2026-12-06T14:41Z;wecker;CI f5884fe6, PR 187
+2026-12-06T14:45Z;niels;Regeln Zugang 1 uebernommen, Wecker 15 Min, Uebergabe angefragt
+2026-12-06T14:45Z;anstoss;Nachfolger gestartet, weiter bis Bestaetigung
+2026-12-06T14:46Z;ende;Uebergabe an Nachfolger, Wecker geloescht
+2026-12-06T14:49Z;anfrage;Nachschub D268-D275 an Steuerung (a2c2a323)
+2026-12-06T15:01Z;wecker;CI a2c2a323 laeuft (ed7f4ad9 abgeloest)
+2026-12-06T15:05Z;pr;PR 188 (D264) uebernommen
+2026-12-06T15:17Z;wecker;CI ef30fda1 gruen (inkl. PR 188)
+2026-12-06T15:19Z;regel;Sparmodus 15 %: 15-Min-Wecker geloescht, nur stuendliche Runde (trig_01Kk4Xw2, Min 45), kein Selbstbau
+2026-12-06T15:28Z;waechter;PR 6 Weckruf (Puls 23 Min), protokolliert, Sparmodus: stuendliche Runde reicht
+2026-12-06T15:45Z;stunde;CI ef30fda1 gruen, Z2-Vorrat 23 offen, keine PR-Meldung
+2026-12-06T15:50Z;pr;PR 192,193,194,195,197,198,199,202 uebernommen, Nachschub D276-D283
+2026-12-06T16:14Z;waechter;PR 6 Weckruf protokolliert; CI 5a70b8a6 (inkl. 8 PRs) gruen
+2026-12-06T16:45Z;stunde;CI 5a70b8a6 gruen, Z2-Vorrat 23, keine PR-Meldung
+2026-12-06T16:50Z;pr;PR 203,206(Konflikt Gleichstand-Test geloest),210,211,214 uebernommen, Nachschub D284-D291

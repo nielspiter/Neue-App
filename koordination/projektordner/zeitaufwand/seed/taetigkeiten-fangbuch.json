@@ -1,0 +1,271 @@
+[
+ {
+  "id": "f-c-luecken",
+  "app": "Fangbuch",
+  "wer": "claude",
+  "datum": "2026-12-04",
+  "dauer": "4 Std",
+  "titel": "Drei Lücken zur Konkurrenz schließen",
+  "was": "1. „Heute ohne Fang eintragen“ mit Erfolgsquote (Tage mit Fang gegen alle Angeltage). 2. „Deine Gewässer“: Fänge, Angeltage, häufigste Art, auf Tipp in Apple Karten. 3. Das ganze Fangbuch als Tabelle für Excel oder Numbers, ohne Ort.",
+  "wozu": "Das beste private Fangbuch im deutschen Store hat genau das. Die Tabelle hilft bei der Fangmeldung im Verein.",
+  "ergebnis": "Gebaut, Tests grün, Bildschirmfoto „Angeltage und Gewässer“.",
+  "stand": "geschrieben am 4.12., Bau läuft"
+ },
+ {
+  "id": "f-c-grenze",
+  "app": "Fangbuch",
+  "wer": "claude",
+  "datum": "2026-12-04",
+  "dauer": "2 Std",
+  "titel": "Faire Obergrenze statt „unbegrenzt“",
+  "was": "Im Abo bis zu 20 Fänge am Tag und 150 im Monat per Foto bestimmen. Darüber ein ruhiger Satz ohne Kaufhinweis und daneben „Von Hand eintragen“. Die Bezahlseite sagt nicht mehr „unbegrenzt“.",
+  "wozu": "Jedes Foto kostet uns etwa 0,6 Cent. So macht auch ein Vielnutzer im Jahresabo kein Minus.",
+  "ergebnis": "Grenze im Code, automatischer Test dafür grün.",
+  "stand": "vorläufig eingebaut am 4.12."
+ },
+ {
+  "id": "f-c-quellen",
+  "app": "Fangbuch",
+  "wer": "claude",
+  "datum": "2026-12-05",
+  "dauer": "3 Std",
+  "titel": "Schonzeiten und Schonmaße gegen die amtlichen Texte prüfen lassen",
+  "was": "Die Verordnungen von Bayern, Baden-Württemberg, Hessen, Niedersachsen und NRW werden als Auszug im Repo gespeichert. Ein Prüfwerkzeug vergleicht jede Zahl in der App mit dem amtlichen Text.",
+  "wozu": "Ein falsches Schonmaß kann einen Angler ein Bußgeld kosten. Keine Zahl soll nur abgetippt sein.",
+  "ergebnis": "Prüfbericht je Land, jede Abweichung behoben.",
+  "stand": "läuft seit 4.12."
+ },
+ {
+  "id": "f-n-fragen",
+  "app": "Fangbuch",
+  "wer": "niels",
+  "datum": "2026-12-11",
+  "dauer": "3 Min",
+  "titel": "Preis für Fangbuch bestätigen",
+  "was": "Karte im Fragebogen: 24,99 € im Jahr mit 7 Tagen gratis, 3,49 € im Monat (bis zu 10 % unter dem deutschen Marktführer).",
+  "wozu": "Ohne Preis kann die Store-Seite nicht fertig werden.",
+  "ergebnis": "Deine Wahl im Fragebogen; ohne Antwort gilt die Vorauswahl ab 11.12.",
+  "stand": "Karte liegt bei dir",
+  "links": [
+   [
+    "Zum Fragebogen",
+    "https://claude.ai/artifact/BffxDx4sMr9bX7HM8BgENY"
+   ]
+  ]
+ },
+ {
+  "id": "f-n-tf",
+  "app": "Fangbuch",
+  "wer": "niels",
+  "datum": "2026-12-09",
+  "dauer": "1 Min",
+  "titel": "Ja zu TestFlight für Fangbuch",
+  "was": "Im Fragebogen: Testfassungen von Fangbuch automatisch auf dein iPhone, höchstens einmal am Tag, wie bei GainPlate.",
+  "wozu": "Ohne dein Ja kommt keine Testfassung auf dein iPhone.",
+  "ergebnis": "Dein Ja im Fragebogen.",
+  "stand": "kommt in Durchlauf 7 (spätestens ab 6.12.)",
+  "blockt": true,
+  "links": [
+   [
+    "Zum Fragebogen",
+    "https://claude.ai/artifact/BffxDx4sMr9bX7HM8BgENY"
+   ]
+  ]
+ },
+ {
+  "id": "f-c-laender1",
+  "app": "Fangbuch",
+  "wer": "claude",
+  "datum": "2026-12-08",
+  "dauer": "1 Tag",
+  "titel": "Rheinland-Pfalz, Sachsen und Thüringen eintragen",
+  "was": "Schonzeiten und Schonmaße aus den drei Landesverordnungen, mit Quelle, Fassung und Prüfdatum, mit dem Prüfwerkzeug erzeugt und geprüft.",
+  "wozu": "Dann gilt die Ampel in 8 von 16 Ländern. Die anderen zeigen weiter ehrlich „nicht geprüft“.",
+  "ergebnis": "Drei neue Länder in der App, Prüfbericht grün.",
+  "stand": "noch nicht begonnen"
+ },
+ {
+  "id": "f-c-folgen",
+  "app": "Fangbuch",
+  "wer": "claude",
+  "datum": "2026-12-09",
+  "dauer": "1 Tag",
+  "titel": "5 echte Abläufe als Bildfolgen aufnehmen und abnehmen",
+  "was": "Im Simulator mit denselben Beispieldaten: (a) Hecht fotografieren, Länge nachmessen, eintragen, (b) unsichere Art bestätigen, (c) Tag ohne Fang eintragen und Quote ansehen, (d) Schonzeiten-Kalender, (e) Tabelle für den Verein teilen. Danach die 30 Fragen des Design-Leitfadens.",
+  "wozu": "Abgenommen wird an echten Abläufen, nicht an Einzelbildern.",
+  "ergebnis": "Bildfolgen im Repo, mindestens 26 von 30 Ja.",
+  "stand": "noch nicht begonnen"
+ },
+ {
+  "id": "f-c-kiplan",
+  "app": "Fangbuch",
+  "wer": "claude",
+  "datum": "2026-12-10",
+  "dauer": "1 Std",
+  "titel": "Kostenplan für den KI-Test: 3 € fest",
+  "was": "Ein verdeckter Lauf mit gemeinfreien Fischfotos bekannter Art und Länge (etwa 25 Fotos, je dreimal, etwa 0,50 €), eine Wiederholung als Reserve. Danach ist Schluss.",
+  "wozu": "Deine Kosten-Regel: immer eine Gesamtsumme mit festem Ende.",
+  "ergebnis": "Plan im Repo, Summe in der Kostenübersicht.",
+  "stand": "noch nicht begonnen"
+ },
+ {
+  "id": "f-n-kiplan",
+  "app": "Fangbuch",
+  "wer": "niels",
+  "datum": "2026-12-11",
+  "dauer": "1 Min",
+  "titel": "Ja zum KI-Test von Fangbuch (3 €)",
+  "was": "Im Fragebogen Ja oder Nein zum Kostenplan.",
+  "wozu": "Ohne den Test wissen wir nicht, wie oft die App die Fischart richtig erkennt.",
+  "ergebnis": "Dein Ja im Fragebogen.",
+  "stand": "kommt nach dem Plan in den Fragebogen",
+  "blockt": true,
+  "links": [
+   [
+    "Zum Fragebogen",
+    "https://claude.ai/artifact/BffxDx4sMr9bX7HM8BgENY"
+   ]
+  ]
+ },
+ {
+  "id": "f-c-tf",
+  "app": "Fangbuch",
+  "wer": "claude",
+  "datum": "2026-12-12",
+  "dauer": "1 Std",
+  "titel": "Erste Testfassung von Fangbuch hochladen",
+  "was": "Bau mit allen Änderungen, Hochladen zu Apple, Freigabe für dich als Tester.",
+  "wozu": "Damit du Fangbuch auf deinem iPhone testen kannst.",
+  "ergebnis": "Fangbuch erscheint in deiner TestFlight-App.",
+  "stand": "wartet auf dein Ja zu TestFlight"
+ },
+ {
+  "id": "f-c-lauf",
+  "app": "Fangbuch",
+  "wer": "claude",
+  "datum": "2026-12-15",
+  "dauer": "2 Std",
+  "titel": "Verdeckter KI-Lauf am fertigen Stand",
+  "was": "Fotos mit bekannter Art und Länge, je dreimal. Geprüft wird: nie Grün bei falscher oder unsicherer Art, Länge als Spanne, die die echte Länge enthält.",
+  "wozu": "Beweist, dass die Ampel keinen Angler in die Irre führt.",
+  "ergebnis": "Messbericht im Repo.",
+  "stand": "wartet auf dein Ja zum Kostenplan"
+ },
+ {
+  "id": "f-n-test",
+  "app": "Fangbuch",
+  "wer": "niels",
+  "datum": "2026-12-19",
+  "dauer": "20 Min",
+  "titel": "Fangbuch am iPhone testen",
+  "was": "Mit der Testfassung: einen Fisch (ein Foto aus dem Internet am Bildschirm genügt) fotografieren und eintragen, die Wetter-Erlaubnis einmal erlauben, „Heute ohne Fang“ antippen, die Tabelle in Numbers öffnen, die Bezahlseite mit dem Test-Konto prüfen (Preis und erste Abbuchung wie im Kauf-Fenster von Apple). Was komisch ist, notieren.",
+  "wozu": "Kamera, Wetter und Kauf lassen sich nur am echten iPhone prüfen.",
+  "ergebnis": "Deine Notizen im Chat.",
+  "stand": "geplant",
+  "blockt": true
+ },
+ {
+  "id": "f-c-einbau",
+  "app": "Fangbuch",
+  "wer": "claude",
+  "datum": "2026-12-22",
+  "dauer": "1 Tag",
+  "titel": "Deine Testbefunde einbauen",
+  "was": "Alles, was du notiert hast, wird behoben. Danach kommt eine neue Testfassung.",
+  "wozu": "Keine bekannte Schwäche geht mit in den Store.",
+  "ergebnis": "Neue Testfassung mit Liste der Änderungen.",
+  "stand": "wartet auf deinen Test"
+ },
+ {
+  "id": "f-c-laender2",
+  "app": "Fangbuch",
+  "wer": "claude",
+  "datum": "2027-01-04",
+  "dauer": "2 Tage",
+  "titel": "Weitere Bundesländer, Österreich als Nächstes prüfen",
+  "was": "Brandenburg, Sachsen-Anhalt, Schleswig-Holstein, Mecklenburg-Vorpommern und Saarland aus den amtlichen Texten; Stadtstaaten danach.",
+  "wozu": "Je mehr Länder geprüft sind, desto mehr Angler bekommen eine Ampel statt „nicht geprüft“.",
+  "ergebnis": "Weitere Länder in der App, Prüfbericht grün.",
+  "stand": "geplant"
+ },
+ {
+  "id": "f-c-abnahme",
+  "app": "Fangbuch",
+  "wer": "claude",
+  "datum": "2027-01-06",
+  "dauer": "1 Tag",
+  "titel": "Abnahme durch unabhängige Prüfer",
+  "was": "Die 30 Fragen des Design-Leitfadens am neuen Stand, Urteil des unabhängigen Prüfers, eine Runde des zweiten KI-Modells.",
+  "wozu": "Nur deren Punktzahl zählt, nicht meine eigene.",
+  "ergebnis": "Prüfer-Punktzahl über der Schwelle, Bericht im Repo.",
+  "stand": "zuletzt 85,7 Punkte am 30.11."
+ },
+ {
+  "id": "f-c-store",
+  "app": "Fangbuch",
+  "wer": "claude",
+  "datum": "2027-01-07",
+  "dauer": "3 Std",
+  "titel": "Store-Seite von Fangbuch fertig machen",
+  "was": "Entwurf steht schon (Apps/Fangbuch/STORE.md). Dazu: Datenschutzseite Satz für Satz gegen die App geprüft, dein Name als Verantwortlicher, gewählter Preis, Bilder mit Zeilen auf Deutsch und Englisch.",
+  "wozu": "Ohne vollständige Store-Seite nimmt Apple die App nicht an.",
+  "ergebnis": "Alles in App Store Connect eingetragen.",
+  "stand": "Entwurf am 4.12."
+ },
+ {
+  "id": "f-n-ja",
+  "app": "Fangbuch",
+  "wer": "niels",
+  "datum": "2027-01-08",
+  "dauer": "5 Min",
+  "titel": "Ja zum Einreichen von Fangbuch",
+  "was": "Du siehst die Abnahme und den Satz „Regeln ohne Gewähr, Gewässerordnung geht vor“ und gibst im Fragebogen dein Ja oder Nein.",
+  "wozu": "Ohne dein Ja wird nichts eingereicht. Der Satz zur Gewähr ist eine rechtliche Frage, darum entscheidest du.",
+  "ergebnis": "Dein Ja im Fragebogen.",
+  "stand": "geplant",
+  "recht": true,
+  "blockt": true,
+  "links": [
+   [
+    "Zum Fragebogen",
+    "https://claude.ai/artifact/BffxDx4sMr9bX7HM8BgENY"
+   ]
+  ]
+ },
+ {
+  "id": "f-c-einreichen",
+  "app": "Fangbuch",
+  "wer": "claude",
+  "datum": "2027-01-11",
+  "dauer": "30 Min",
+  "titel": "Fangbuch bei Apple einreichen",
+  "was": "Länder wie bei Wiederwert: zuerst außerhalb der EU, die EU nach Apples Bestätigung deines Händlerstatus. Höchstens zwei Einreichungen je Woche über alle Apps.",
+  "wozu": "Rechtzeitig vor dem Saisonstart im März.",
+  "ergebnis": "Status „Wird geprüft“ in App Store Connect.",
+  "stand": "geplant"
+ },
+ {
+  "id": "f-a-pruef",
+  "app": "Fangbuch",
+  "wer": "apple",
+  "datum": "2027-01-12",
+  "dauer": "ca. 1 Woche",
+  "titel": "Apple prüft Fangbuch",
+  "was": "Kommen Rückfragen, beantworte ich sie. Dich frage ich nur, wenn es um Recht oder Geld geht.",
+  "wozu": "",
+  "ergebnis": "Freigabe per E-Mail.",
+  "stand": "geplant"
+ },
+ {
+  "id": "f-s",
+  "app": "Fangbuch",
+  "wer": "store",
+  "datum": "2027-01-19",
+  "dauer": "",
+  "titel": "Fangbuch im Store",
+  "was": "Rechtzeitig vor dem Saisonstart im Frühjahr, damit Angler die App dann schon kennen.",
+  "wozu": "",
+  "ergebnis": "",
+  "stand": "geplant"
+ }
+]

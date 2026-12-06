@@ -1,0 +1,292 @@
+[
+ {
+  "id": "gp-c-p1p9",
+  "wer": "claude",
+  "datum": "2026-12-03",
+  "dauer": "1,5 Tage",
+  "titel": "Neun Funktions-Pakete P1 bis P9 bauen",
+  "was": "Eintragen (mehrere Fotos, Haushaltsmaße, Sprache), Lebensmittel-Daten, Rezepte, Bewegung, Übersicht, Körper, Geräte, Start-Hilfen und Schutz für alle drei Ziele.",
+  "wozu": "Voller Funktionsumfang wie der Marktführer, wie du es am 3.12. verlangt hast.",
+  "ergebnis": "39 von 53 Punkten fertig und an, alle Tests grün (Stand 59d5793b).",
+  "stand": "erledigt",
+  "erledigt": true,
+  "app": "GainPlate"
+ },
+ {
+  "id": "gp-c-fotos",
+  "wer": "claude",
+  "datum": "2026-12-04",
+  "dauer": "1 Std",
+  "titel": "Bildschirmfotos mit neuem ruhigeren Aussehen erneuern",
+  "was": "Fotos der Halten-Ansichten und der Fehlerseiten (ohne Netz, Dienstfehler) aufgenommen; Fehler im Foto-Ablauf gefunden und beheben lassen.",
+  "wozu": "Damit du und der Prüfer den echten Stand seht.",
+  "ergebnis": "Fotos im Repo, Ablauf repariert.",
+  "stand": "erledigt",
+  "erledigt": true,
+  "app": "GainPlate"
+ },
+ {
+  "id": "gp-n-usda",
+  "wer": "niels",
+  "datum": "2026-12-07",
+  "dauer": "2 Min",
+  "titel": "Fragebogen: Nährwerte der Auffüll-Vorschläge aus USDA ja/nein",
+  "was": "Frage zu den Auffüll-Vorschlägen (z. B. Shake, Honig, Avocado): 10 von 28 Werten weichen um mehr als 10 % von der amtlichen US-Datenbank ab. Empfehlung: Ja, alle Werte aus der amtlichen Datei übernehmen.",
+  "wozu": "Keine Zahl ohne prüfbare Quelle (Messlatte Nr. 38). Heute schätzt die App z. B. Honig dreimal zu hoch.",
+  "ergebnis": "Nach deinem Ja stelle ich die Werte in einem Tag um. Ohne Antwort bis 7.12. gilt die Empfehlung nicht, weil es den Kern der Schätzung betrifft.",
+  "stand": "offen, im Fragebogen",
+  "links": [
+   [
+    "Zum Fragebogen",
+    "https://claude.ai/artifact/BffxDx4sMr9bX7HM8BgENY"
+   ]
+  ],
+  "anl": "1. Tippe oben auf den Link „Zum Fragebogen“. Die Seite öffnet sich im Browser.\n2. Scrolle zur genannten Frage (die Frage-Kennung steht fett links über der Frage).\n3. Tippe auf das Kästchen der Antwort, die du willst. Die empfohlene Antwort ist mit „Empfehlung“ markiert.\n4. Fertig: Unter der Frage steht jetzt „gespeichert“.",
+  "blockt": true,
+  "app": "GainPlate"
+ },
+ {
+  "id": "gp-n-abgleich",
+  "wer": "niels",
+  "datum": "2026-12-07",
+  "dauer": "1 Min",
+  "titel": "Fragebogen: Ja zum Abgleich-Lauf der Grundlebensmittel",
+  "was": "Ein kostenloser Lauf auf GitHub erzeugt die Liste der 465 Grundlebensmittel noch einmal aus der amtlichen Datei und vergleicht sie mit der App.",
+  "wozu": "Erst wenn der Vergleich passt, darf der Prüfer die Liste freigeben und sie geht in der App an (Apfel, Reis gekocht, auch ohne Netz).",
+  "ergebnis": "Lauf grün, Grundlebensmittel in der App eingeschaltet.",
+  "stand": "offen, im Fragebogen",
+  "links": [
+   [
+    "Zum Fragebogen",
+    "https://claude.ai/artifact/BffxDx4sMr9bX7HM8BgENY"
+   ]
+  ],
+  "anl": "1. Tippe oben auf den Link „Zum Fragebogen“. Die Seite öffnet sich im Browser.\n2. Scrolle zur genannten Frage (die Frage-Kennung steht fett links über der Frage).\n3. Tippe auf das Kästchen der Antwort, die du willst. Die empfohlene Antwort ist mit „Empfehlung“ markiert.\n4. Fertig: Unter der Frage steht jetzt „gespeichert“.",
+  "blockt": true,
+  "app": "GainPlate"
+ },
+ {
+  "id": "gp-c-abgleich",
+  "wer": "claude",
+  "datum": "2026-12-08",
+  "dauer": "1 Std",
+  "titel": "Grundlebensmittel nach dem Abgleich einschalten",
+  "was": "Ergebnis des Abgleich-Laufs prüfen, Schalter umlegen, Prüfer informieren.",
+  "wozu": "Suche funktioniert dann auch ohne Internet.",
+  "ergebnis": "465 Lebensmittel mit Quelle in der App.",
+  "stand": "wartet auf dein Ja",
+  "app": "GainPlate"
+ },
+ {
+  "id": "gp-n-dl6",
+  "wer": "niels",
+  "datum": "2026-12-08",
+  "dauer": "15 Min",
+  "titel": "Einspruch möglich: keine Zusatz-Funktionen vor dem Start",
+  "was": "Entschieden nach deiner Autonomie-Regel (4.12.): keine der neun Zusatz-Funktionen vor dem Start. Rezept aus Link und Kalender-Ansicht kommen als erstes Update danach. Automatische iCloud-Sicherung nur mit deinem eigenen Ja, weil sie deine Regel „Daten nur auf dem iPhone“ berührt.",
+  "wozu": "Start bleibt Anfang Januar, ohne 8 Tage Zusatzbau.",
+  "ergebnis": "Ohne Einspruch bis 8.12. gilt es so.",
+  "stand": "entschieden, Einspruch bis 8.12.",
+  "links": [
+   [
+    "Zum Fragebogen",
+    "https://claude.ai/artifact/BffxDx4sMr9bX7HM8BgENY"
+   ]
+  ],
+  "anl": "1. Tippe oben auf den Link „Zum Fragebogen“. Die Seite öffnet sich im Browser.\n2. Scrolle zur genannten Frage (die Frage-Kennung steht fett links über der Frage).\n3. Tippe auf das Kästchen der Antwort, die du willst. Die empfohlene Antwort ist mit „Empfehlung“ markiert.\n4. Fertig: Unter der Frage steht jetzt „gespeichert“.",
+  "blockt": false,
+  "app": "GainPlate"
+ },
+ {
+  "id": "gp-c-dl6",
+  "wer": "claude",
+  "datum": "2026-12-04",
+  "dauer": "1 Tag",
+  "titel": "Viertes Ziel „Körperumbau“ bauen",
+  "was": "Körperumbau: Gewicht halten, Fokus auf Krafttraining und Eiweiß. Rechnet wie Halten, Eiweiß und Maße vorn, kein verstecktes Defizit, kein Versprechen.",
+  "wozu": "Dein Wunsch vom 3.12.",
+  "ergebnis": "Viertes Ziel wählbar, Tests grün.",
+  "stand": "in Arbeit",
+  "app": "GainPlate"
+ },
+ {
+  "id": "gp-c-klein",
+  "wer": "claude",
+  "datum": "2026-12-10",
+  "dauer": "1 Tag",
+  "titel": "Kleine Portionen unter 300 kcal genauer schätzen",
+  "was": "KI-Anweisung für kleine Teller schärfen, Ergebnis gegen 10 kleine Teller mit bekanntem Gewicht messen.",
+  "wozu": "Heute schätzt jedes Modell kleine Portionen zu hoch. Für Halten und Abnehmen ist das der wichtigste Fehler.",
+  "ergebnis": "Kalorien-Prüfung für kleine Teller bestanden oder klarer Hinweis in der App.",
+  "stand": "wartet auf Modell-Messung",
+  "app": "GainPlate"
+ },
+ {
+  "id": "gp-c-bau-fertig",
+  "wer": "claude",
+  "datum": "2026-12-17",
+  "dauer": "—",
+  "titel": "Alles gebaut",
+  "was": "Alle entschiedenen Punkte der Restliste gebaut und grün.",
+  "wozu": "Danach nur noch Zusammenführen und Testen.",
+  "ergebnis": "Stand für die Testfassung.",
+  "stand": "geplant",
+  "app": "GainPlate"
+ },
+ {
+  "id": "gp-c-zusammen",
+  "wer": "claude",
+  "datum": "2026-12-18",
+  "dauer": "2 Tage",
+  "titel": "Zusammenführen, alle Bildschirmfotos, Prüfer",
+  "was": "Alles im Sammelzweig zusammenführen, kompletten Foto-Satz aufnehmen, Prüfer liest gegen.",
+  "wozu": "Ein geprüfter Stand für dein iPhone.",
+  "ergebnis": "Prüfer ohne Sperrpunkte.",
+  "stand": "geplant 18.–19.12.",
+  "app": "GainPlate"
+ },
+ {
+  "id": "gp-c-tf",
+  "wer": "claude",
+  "datum": "2026-12-20",
+  "dauer": "1 Std",
+  "titel": "Testfassung auf dein iPhone schicken",
+  "was": "Neue Testfassung über TestFlight (automatisch, höchstens einmal am Tag, wie du es erlaubt hast).",
+  "wozu": "Damit du alles am echten Gerät prüfen kannst.",
+  "ergebnis": "TestFlight meldet „Neue Version verfügbar“.",
+  "stand": "geplant",
+  "app": "GainPlate"
+ },
+ {
+  "id": "gp-n-test",
+  "wer": "niels",
+  "datum": "2026-12-21",
+  "dauer": "ca. 2 Std, verteilt",
+  "titel": "GainPlate am iPhone testen: Fotos, Kauf, Widget, Uhr",
+  "was": "Mit der Prüfliste: drei echte Mahlzeiten fotografieren, Strichcode scannen, Test-Abo abschließen (kostet nichts), Widget aufs Display, Uhr ausprobieren, Wiegen. Auffälliges mit dem Knopf „Feedback“ in TestFlight melden.",
+  "wozu": "Kauf, Kamera, Widget und Uhr lassen sich nur am echten Gerät prüfen.",
+  "ergebnis": "Deine Rückmeldungen liegen vor, ich behebe sie bis 28.12.",
+  "stand": "geplant 21.–28.12.",
+  "anl": "1. Öffne auf dem iPhone die App „TestFlight“ (blaues Symbol mit Propeller).\n2. Tippe in der Liste auf „GainPlate“ und dann rechts auf „Aktualisieren“ oder „Öffnen“.\n3. Arbeite die Prüfliste ab, die ich dir am 20.12. hier schicke.\n4. Für eine Rückmeldung: in GainPlate ein Bildschirmfoto machen (Seitentaste + Lauter-Taste), dann unten links auf das kleine Bild tippen, oben rechts auf „Fertig“ und „Mit Beta-Feedback teilen“, kurz beschreiben, „Senden“.\n5. Fertig, wenn alle Punkte der Prüfliste abgehakt sind.",
+  "blockt": true,
+  "app": "GainPlate"
+ },
+ {
+  "id": "gp-c-fix",
+  "wer": "claude",
+  "datum": "2026-12-22",
+  "dauer": "bis 28.12.",
+  "titel": "Deine Rückmeldungen beheben",
+  "was": "Jede Rückmeldung aus TestFlight beheben und mit neuer Testfassung bestätigen.",
+  "wozu": "Nichts Bekanntes geht in den Store.",
+  "ergebnis": "Alle Rückmeldungen erledigt.",
+  "stand": "geplant",
+  "app": "GainPlate"
+ },
+ {
+  "id": "gp-n-name",
+  "wer": "niels",
+  "datum": "2026-12-22",
+  "dauer": "10 Min",
+  "titel": "Endgültigen Namen wählen",
+  "was": "Nach deiner Umfrage den Namen festlegen. Ich prüfe vorher Store und Verwechslung (wie bei Nutriscope).",
+  "wozu": "Store-Texte und Bildschirmfotos werden erst danach endgültig gemacht. Bleibt es GainPlate, ist das auch fertig.",
+  "ergebnis": "Name in der App mit einem Befehl getauscht.",
+  "stand": "offen",
+  "blockt": true,
+  "app": "GainPlate"
+ },
+ {
+  "id": "gp-n-recht",
+  "wer": "niels",
+  "datum": "2026-12-23",
+  "dauer": "1 Min",
+  "titel": "Rechtstexte-Abo abschließen (ein Tipp, gilt für alle Apps)",
+  "was": "Ich vergleiche 2 bis 3 Rechtstexte-Abos von Kanzleien mit echten Preisen und lege dir das beste als Ein-Tipp-Karte vor. Kein Anwalt nötig: GainPlate startet ohne das Wort „Abnehmen“ in der Werbung, eigene Geschäftsbedingungen ersetzt Apples Standard.",
+  "wozu": "Datenschutz und Impressum aller Apps bleiben aktuell, die Kanzlei haftet meist für Fehler.",
+  "ergebnis": "Abo läuft, Texte in allen Apps eingebunden.",
+  "stand": "offen",
+  "app": "GainPlate",
+  "geld": true
+ },
+ {
+  "id": "gp-n-modell",
+  "wer": "niels",
+  "datum": "2026-12-28",
+  "dauer": "5 Min",
+  "titel": "KI-Modell für den Start wählen und Guthaben aufladen",
+  "was": "Ich lege dir Genauigkeit und Kosten je Foto der Modelle vor, du wählst eins und lädst Guthaben für den Freigabe-Lauf (ca. 1–2 €).",
+  "wozu": "Der Freigabe-Lauf misst mit genau dem Modell, das Kunden bekommen.",
+  "ergebnis": "Modell steht fest, Lauf kann starten.",
+  "stand": "geplant",
+  "blockt": true,
+  "app": "GainPlate"
+ },
+ {
+  "id": "gp-c-freigabe",
+  "wer": "claude",
+  "datum": "2026-12-29",
+  "dauer": "2 Tage",
+  "titel": "Freigabetest, Direktvergleich, Store-Fotos",
+  "was": "Freigabe-Lauf mit 45 festen Fällen und 16 verdeckten Tellern, Direktvergleich mit 10 Tellern, Store-Texte mit endgültigem Namen, Store-Bildschirmfotos.",
+  "wozu": "Eingereicht wird nur nach bestandener Freigaberegel.",
+  "ergebnis": "Prüfer-Urteil liegt vor.",
+  "stand": "vorbereitet (feste Fälle seit 4.12.)",
+  "app": "GainPlate"
+ },
+ {
+  "id": "gp-n-ja",
+  "wer": "niels",
+  "datum": "2027-01-04",
+  "dauer": "5 Min",
+  "titel": "Ja zum Einreichen bei Apple",
+  "was": "Ich schicke dir Prüfer-Urteil, Modell und Kosten je Nutzer auf einer Seite. Du sagst ja oder nein.",
+  "wozu": "Ohne dein Ja wird nichts eingereicht.",
+  "ergebnis": "Einreichung freigegeben.",
+  "stand": "geplant",
+  "blockt": true,
+  "app": "GainPlate",
+  "links": [
+   [
+    "Zum Fragebogen",
+    "https://claude.ai/artifact/BffxDx4sMr9bX7HM8BgENY"
+   ]
+  ]
+ },
+ {
+  "id": "gp-c-einreichen",
+  "wer": "claude",
+  "datum": "2027-01-05",
+  "dauer": "1 Std",
+  "titel": "GainPlate bei Apple einreichen",
+  "was": "Fassung, Texte, Fotos und Datenschutz-Angaben in App Store Connect, dann „Zur Prüfung einreichen“.",
+  "wozu": "Start im Store.",
+  "ergebnis": "Status „Wartet auf Prüfung“.",
+  "stand": "geplant",
+  "app": "GainPlate"
+ },
+ {
+  "id": "gp-a-pruefung",
+  "wer": "apple",
+  "datum": "2027-01-06",
+  "dauer": "1–3 Tage",
+  "titel": "Apple prüft GainPlate",
+  "was": "Apple testet die App. Bei Rückfragen antworte ich sofort.",
+  "wozu": "Pflicht für jeden Store-Start.",
+  "ergebnis": "„Bereit zum Verkauf“.",
+  "stand": "geplant",
+  "app": "GainPlate"
+ },
+ {
+  "id": "gp-s-start",
+  "wer": "store",
+  "datum": "2027-01-08",
+  "dauer": "—",
+  "titel": "GainPlate im App Store (außerhalb der EU zuerst)",
+  "was": "Verkauf startet, in der EU erst nach Apples Prüfung deines Händlerstatus (hängt an deinem Gewerbe ab 16./17.12.).",
+  "wozu": "Erster echter Umsatz.",
+  "ergebnis": "App im Store auffindbar.",
+  "stand": "geplant",
+  "app": "GainPlate"
+ }
+]

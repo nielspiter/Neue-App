@@ -1,0 +1,213 @@
+{
+ "tempo-schmal": {
+  "idx": 0,
+  "text": "GainPlate ist laut Plan fast fertig; bleib dort beim Beschluss. Bei den nächsten Apps testest du mit einer geprüften Kernfunktion früher, ob jemand dafür zahlt; die Zahl der Starts ist nur geschätzt.",
+  "claude_idx": 0,
+  "optionen": [
+   "Ja, für alle Apps außer dem Kalorienzähler",
+   "Nein, wie bisher mit vollem Umfang",
+   "Ja, auch für den Kalorienzähler"
+  ]
+ },
+ "kapazitaet-2": {
+  "idx": 3,
+  "text": "Laut Auftrag hat dich das Kontingent noch nie gestoppt. Gib erst Geld frei, wenn du weißt, welcher Start sich dadurch verzögert und was es kostet, die Wartezeit zu vermeiden.",
+  "claude_idx": 0,
+  "optionen": [
+   "Deckel 300 € im Monat, Dezember bis Februar",
+   "Deckel 100 € im Monat, Dezember bis April",
+   "Zusätzlich ein zweites Abo",
+   "Erst einmal nichts"
+  ]
+ },
+ "mac-mini": {
+  "idx": 1,
+  "text": "Miss im Dezember, wie viel Wartezeit dir das MacBook spart. Vergleiche im Januar die verbleibenden Baukosten im privaten Repo mit dem Kaufpreis; auch ein Mac mini garantiert keine fehlerfreien Läufe.",
+  "claude_idx": 0,
+  "optionen": [
+   "Ja, ich kaufe einen Mac mini",
+   "Erst das MacBook mitbauen lassen, im Januar neu entscheiden",
+   "Nein"
+  ]
+ },
+ "filmwoche": {
+  "idx": 0,
+  "text": "Reserviere die Woche, aber filme erst nach der öffentlichen Recherche und zuerst für die nächsten drei Apps. So nutzt du deine Zeit für offene Fragen statt für vollständige Rundgänge.",
+  "claude_idx": 0,
+  "optionen": [
+   "Ja, Filmwoche 7. bis 13.12.",
+   "Lieber feste Blocktage"
+  ]
+ },
+ "videos-ki": {
+  "idx": 0,
+  "text": "Prüfe vorab, ob du die Zusatzausgaben tatsächlich auf 10 $ begrenzen kannst; 10 € sind damit nicht garantiert. Teste eine App und mach nur weiter, wenn dir die Auswertung eigene Aufnahmen erspart.",
+  "claude_idx": 0,
+  "optionen": [
+   "Ja, Grenze bei OpenRouter um 10 $ anheben",
+   "Warten, bis der Google-Schlüssel da ist",
+   "Ohne Videos"
+  ]
+ },
+ "datendienst": {
+  "idx": 0,
+  "text": "Laut Stresstest bleiben dieselben vier Apps vorn. Buche erst, wenn du sagen kannst, welcher Befund deine nächste Bauentscheidung ändern würde.",
+  "claude_idx": 0,
+  "optionen": [
+   "Nein, nichts buchen",
+   "Appfigures für einen Monat",
+   "AppTweak für einen Monat"
+  ]
+ },
+ "usda-extras": {
+  "idx": 0,
+  "text": "Vergleiche erst Lebensmittel, Zubereitung und Gramm je Portion; ein anderer Shake belegt keinen Fehler. Korrigiere nur belegte Abweichungen und teste mit denselben Fotos, ob die Schätzung gleich bleibt.",
+  "claude_idx": 0,
+  "optionen": [
+   "Ja: Werte aus der Datenbank lesen, Schätzlogik unberührt",
+   "Nein, Datei bleibt unangetastet"
+  ]
+ },
+ "abgleich-lauf": {
+  "idx": 0,
+  "text": "Gib den wiederholten Vergleich mit derselben USDA-Version frei, nicht pauschal neue Downloads. Gleiche Dateien zeigen dir, dass der Nachbau klappt, nicht dass jede Portionsgröße stimmt.",
+  "claude_idx": 0,
+  "optionen": [
+   "Ja, dieser Abgleich darf jederzeit laufen",
+   "Ja, aber nur ein einziges Mal",
+   "Nein"
+  ]
+ },
+ "zusatz": {
+  "idx": 3,
+  "text": "Eine automatische iCloud-Sicherung widerspricht deiner Zusage, dass Nutzerdaten auf dem iPhone bleiben. Nutze den Puffer für Tests der Fotoauswertung und der Bezahlseite.",
+  "claude_idx": 0,
+  "optionen": [
+   "Meine Auswahl: drei ohne Risiko",
+   "Zusätzlich Fasten-Uhr und verbrannte Kalorien",
+   "Alle neun",
+   "Keine davon vor dem Start (Astras Rat)"
+  ]
+ },
+ "koerperumbau": {
+  "idx": 1,
+  "text": "Du rechnest wie beim Halten und misst keinen Muskelzuwachs. Mach den Fokus auf Krafttraining und Eiweiß beim Halten gut sichtbar, statt dafür ein viertes Ziel anzulegen.",
+  "claude_idx": 0,
+  "optionen": [
+   "Als viertes Ziel sichtbar, gerechnet wie Halten",
+   "Kein eigener Knopf, nur Schwerpunkt beim Halten",
+   "Viertes Ziel mit leichtem Defizit"
+  ]
+ },
+ "mac-bauer": {
+  "idx": 1,
+  "text": "Für den Versuch brauchst du keinen GitHub-Schlüssel auf deinem MacBook. Baue nur selbst freigegebene Arbeitsstände in einem getrennten Benutzerkonto ohne Zugriff auf private Dateien.",
+  "claude_idx": 0,
+  "optionen": [
+   "Ja, einrichten",
+   "Ja, aber ohne GitHub-Schlüssel",
+   "Nein, nur GitHub baut"
+  ]
+ },
+ "test-kontakt": {
+  "idx": 0,
+  "text": "Trag Name und Telefon selbst bei Apple ein. Nimm für die sichtbare Kontaktadresse eine Support-Adresse statt der Anmeldeadresse deines KI-Kontos.",
+  "claude_idx": 0,
+  "optionen": [
+   "Ich trage sie selbst bei Apple ein",
+   "Doch kein öffentlicher Link"
+  ]
+ },
+ "wiederwert-grenze": {
+  "idx": 0,
+  "text": "Bei geschätzt 1 Cent je Teil kosten dich 150 Teile rund 1,50 € im Monat; 25 an einem Tag bleiben möglich. Zeig Tages-, Monats- und Testgrenze auf der Bezahlseite.",
+  "claude_idx": 0,
+  "optionen": [
+   "Abo 25 am Tag und 150 im Monat, Test 10 am Tag",
+   "Wie GainPlate: Abo 8 am Tag, Test 5",
+   "15 am Tag ohne Monatsgrenze",
+   "Keine Grenze"
+  ]
+ },
+ "wiederwert-preis": {
+  "idx": 1,
+  "text": "Bei 4,49 € brauchst du rechnerisch rund 11 % mehr Monatskäufe als bei 4,99 € für denselben Bruttoumsatz. Ob der Rabatt so viele Käufer bringt, weißt du noch nicht.",
+  "claude_idx": 0,
+  "optionen": [
+   "Jahr 39,99 € mit 7 Tagen Test, Monat 4,49 €",
+   "Jahr 39,99 €, Monat 4,99 €",
+   "Jahr 34,99 €, Monat 4,49 €",
+   "Wie bisher angenommen: Jahr 30,99 €, Monat 4,99 €"
+  ]
+ },
+ "zk-strichcode": {
+  "idx": 1,
+  "text": "Starte mit dem Foto der aktuellen Packung. Ergänze den Strichcode erst, wenn du bei deutschen Produkten geprüft hast, wie oft die Datenbank einen Treffer mit der richtigen Zutatenliste liefert.",
+  "claude_idx": 0,
+  "optionen": [
+   "Ja, als zweiter Weg neben dem Foto",
+   "Später als Update",
+   "Nein, nur Foto"
+  ]
+ },
+ "zk-schulen": {
+  "idx": 0,
+  "text": "Lass Nutzer strittige Punkte selbst wählen, statt ihnen ohne Fachprüfung eine Schulmeinung zuzuschreiben. Ist die Herkunft einer Zutat nicht erkennbar, zeigst du „unklar“ statt „halal“.",
+  "claude_idx": 0,
+  "optionen": [
+   "Nein, einzelne Fragen zu den strittigen Punkten",
+   "Zusätzlich Schulen als Voreinstellung"
+  ]
+ },
+ "zk-preis": {
+  "idx": 0,
+  "text": "Teste das Abo, bevor du einen Einmalkauf baust. Ob der Preis trägt, zeigen dir die Kosten je aktivem Abo und die bezahlten Verlängerungen, nicht Wünsche in fremden Bewertungen.",
+  "claude_idx": 0,
+  "optionen": [
+   "19,99 € im Jahr, 2,99 € im Monat, 7 Tage Test",
+   "Zusätzlich ein Einmalkauf statt Abo"
+  ]
+ },
+ "test-budget-2": {
+  "idx": 1,
+  "text": "Für Wiederwert fehlt dir eine Kostenschätzung; setz 20 € als Obergrenze für beide Apps, nicht als Ausgabeziel.",
+  "claude_idx": 0,
+  "optionen": [
+   "Zusammen höchstens 10 € bis zur Marktreife beider Apps",
+   "Zusammen höchstens 20 €",
+   "Vorerst nichts"
+  ]
+ },
+ "film-buendel": {
+  "idx": 0,
+  "text": "Nutze einen gemeinsamen Block nur für die Abläufe, die in öffentlichen Videos fehlen. So sparst du Rüstzeit, ohne jeden Bildschirm filmen zu müssen."
+ },
+ "geraetetest-ohne-niels": {
+  "idx": 0,
+  "text": "Teste Kauf, Kamera und Teilen auf dem iPhone, sobald die jeweilige App fertig ist. Der Gewinnverlust je Wartetag ist nur geschätzt; für den Test brauchst du die zweite App nicht."
+ },
+ "zk-lexikon": {
+  "idx": 1,
+  "text": "Bezahle jemanden mit nachweisbarer Fachkunde zu Halal-Regeln und Zutatenherkunft. Lass auch prüfen, wann du aus der Zutatenliste kein sicheres Urteil ableiten kannst."
+ },
+ "ust-form": {
+  "idx": 2,
+  "text": "Lass beide Varianten mit deinem erwarteten Umsatz, deinen Kosten und den Apple-Abrechnungen vergleichen. Ohne diese Zahlen weißt du nicht, welche Variante sich für dich lohnt."
+ },
+ "repo-privat": {
+  "idx": 0,
+  "text": "Schalte das Projekt jetzt privat und baue auf deinem Mac. Bereits gezogene Kopien holst du damit nicht zurück; bis zum Store-Start muss der Code nicht weiter offenliegen."
+ },
+ "gp-modell": {
+  "idx": 1,
+  "text": "Wähle Gemini nur, wenn es kleine Portionen im Vergleich mit gewogenen Mengen besser trifft und die Kosten je aktivem Nutzer tragbar sind."
+ },
+ "e-gewerbe-form": {
+  "idx": 0,
+  "text": "Starte per Post, wenn du die persönliche Haftung akzeptierst und die Geschäftsanschrift geklärt hast. Der frühere Antrag gibt dir Puffer; 13 Tage Vorsprung und 880 € Mehrgewinn sind nur Schätzungen."
+ },
+ "e-anschrift": {
+  "idx": 0,
+  "text": "Vergleiche die Gesamtpreise und buche erst, wenn du die Adresse fürs Impressum nutzen kannst, förmliche Zustellungen dort ankommen und du einen für Apple geeigneten Adressnachweis bekommst."
+ }
+}

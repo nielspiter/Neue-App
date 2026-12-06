@@ -1,0 +1,666 @@
+<meta charset="utf-8">
+<title>App-Lücken Europa</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: Atlas-Bericht. Schmale Lesespalte, breite Datentafeln mit eigenem Scrollen, Wärmekarte Markt x Land. */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#14202e; --muted:#5b6878; --line:#dde2e8;
+  --accent:#1f5f8b; --accent-soft:#e3eef6;
+  --gap:#1f8a5b; --gap-soft:#dcf2e6; --mid:#c98a12; --mid-soft:#fbf0d6; --full:#8a94a0; --full-soft:#eceff2; --over:#b5473a; --over-soft:#f7e1de;
+  --f-head:"Sora",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-num:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --panel:#161e27; --ink:#e6ebf0; --muted:#9aa7b5; --line:#2a3542; --accent:#6fb1dc; --accent-soft:#1b2c3a;
+  --gap:#4cc38a; --gap-soft:#173528; --mid:#e2b04a; --mid-soft:#3a2f17; --full:#8995a3; --full-soft:#232c36; --over:#e07a6c; --over-soft:#3d221f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --panel:#161e27; --ink:#e6ebf0; --muted:#9aa7b5; --line:#2a3542; --accent:#6fb1dc; --accent-soft:#1b2c3a;
+  --gap:#4cc38a; --gap-soft:#173528; --mid:#e2b04a; --mid-soft:#3a2f17; --full:#8995a3; --full-soft:#232c36; --over:#e07a6c; --over-soft:#3d221f; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:34px}
+h1,h2,h3{font-family:var(--f-head);text-wrap:balance;margin:0;line-height:1.25}
+h1{font-size:clamp(1.7rem,4vw,2.5rem)} h2{font-size:1.4rem} h3{font-size:1.08rem}
+p{margin:0;max-width:72ch} .muted{color:var(--muted)} .small{font-size:.86rem}
+.eyebrow{font:600 .74rem/1 var(--f-body);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+section{display:grid;gap:14px;min-width:0}
+.lead{font-size:1.06rem}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:grid;gap:10px;min-width:0}
+.rec{border-left:4px solid var(--gap)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:4px}
+.kpi b{font:600 1.5rem/1.1 var(--f-num)}
+.tag{display:inline-block;font:600 .72rem/1 var(--f-body);padding:4px 7px;border-radius:5px;white-space:nowrap}
+.t-m{background:var(--accent-soft);color:var(--accent)} .t-g{background:var(--full-soft);color:var(--muted)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--muted);background:var(--panel);position:sticky;top:0;white-space:nowrap;cursor:default}
+th.sort{cursor:pointer;text-decoration:underline dotted}
+td.n,th.n{text-align:right;font-family:var(--f-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--accent-soft)} tr.sel td{background:var(--accent-soft)}
+.score{display:inline-block;min-width:38px;text-align:center;font:600 .82rem/1 var(--f-num);padding:5px 6px;border-radius:6px}
+.s-hi{background:var(--gap-soft);color:var(--gap)} .s-md{background:var(--mid-soft);color:var(--mid)} .s-lo{background:var(--full-soft);color:var(--muted)}
+.heat td.c{padding:0;text-align:center;font:500 .72rem/26px var(--f-num);min-width:34px}
+.h0{background:var(--gap);color:#fff} .h1{background:var(--gap-soft);color:var(--gap)} .h2{background:var(--mid-soft);color:var(--mid)} .h3{background:var(--full-soft);color:var(--muted)} .h4{background:var(--over-soft);color:var(--over)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.8rem}
+.legend span{padding:3px 8px;border-radius:5px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 .84rem var(--f-body);border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 11px;border-radius:7px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);color:var(--panel);border-color:var(--accent)}
+button:focus-visible,tr.click:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fc{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.fc table td,.fc table th{padding:6px 8px}
+ul{margin:0;padding-left:1.2em;display:grid;gap:6px;max-width:75ch}
+.note{font-size:.84rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.ours{background:var(--accent-soft);color:var(--accent)} .d-run{background:var(--gap);color:var(--panel)} .d-take{background:var(--gap-soft);color:var(--gap)} .d-new{background:var(--accent);color:var(--panel)} .d-func{background:var(--mid-soft);color:var(--mid)} .d-later{background:var(--full-soft);color:var(--muted)} .d-no{background:var(--over-soft);color:var(--over)}
+.legend span.d-run,.legend span.d-take,.legend span.d-func,.legend span.d-later,.legend span.d-no{font-weight:600}
+tr.ourrow td{background:color-mix(in srgb,var(--accent-soft) 55%,transparent)} tr.top10 td:first-child{font-weight:700;color:var(--gap)}
+td.gc{padding:0;min-width:30px;height:24px;border-left:2px solid var(--panel)} td.gc.build{background:var(--mid-soft)} td.gc.live{background:var(--gap)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px} .sw.build{background:var(--mid-soft);border:1px solid var(--mid)} .sw.live{background:var(--gap)}
+.lg::before{content:"";display:inline-block;width:18px;height:3px;margin-right:6px;vertical-align:middle;border-radius:2px} .l0::before{background:var(--accent);height:4px} .l1::before{background:var(--gap)} .l2::before{background:var(--muted)} .l3::before{background:var(--over)}
+.tip{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.8rem;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.12);min-width:170px}
+.tap{cursor:pointer} .tap:hover td{background:var(--accent-soft)} td.c{cursor:pointer}
+.pop{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 24px));max-height:70vh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:16px 18px;display:grid;gap:8px}
+.pop[hidden]{display:none}
+.pop #popx{justify-self:end;font-size:.8rem;padding:4px 10px} .pop h3{font-size:1rem} .pop table{font-size:.82rem} .pop .ex{font-size:.78rem;color:var(--muted)}
+.hint{font-size:.8rem;color:var(--accent);font-weight:600}
+</style>
+
+<div class="wrap">
+
+<header style="display:grid;gap:12px">
+  <div class="eyebrow">Branchenreport · Fassung 3 · Stand 3. Dezember 2026</div>
+  <h1>Was in den USA Geld bringt und in Europa fehlt</h1>
+  <p class="lead">Grundlage sind Apples eigene Umsatz-Ranglisten von heute: USA und 28 Länder Europas, je 22 App-Kategorien, zusammen rund 64.000 Ranglistenplätze. Daraus habe ich 40 Märkte gebildet, ihren Umsatz geschätzt und für jedes Land berechnet, wie viel dort zu erwarten wäre und wie viel tatsächlich passiert.</p>
+</header>
+
+<section class="box rec">
+  <div class="eyebrow">Kurzfassung</div>
+  <h2>Ja zum Weg, aber gezielt: drei Märkte prüfen, nicht hundert Apps nachbauen</h2>
+  <ul>
+    <li><b>Der Weg funktioniert dort, wo eine deutsche Regel oder Sprache die US-Firmen fernhält.</b> Genau dort gewinnen in Europa heute örtliche Apps: Finanzguru statt Rocket Money, Yazio statt MyFitnessPal, komoot statt AllTrails. Das beweist, dass „US-Idee, europäisch gebaut“ trägt.</li>
+    <li><b>Echte Lücken mit Geld dahinter:</b> Krafttraining nach Plan (US 186 Mio. $, Europa nur zu etwa 60 % gefüllt), Jagd- und Revierkarte (US rund 90 Mio. $ nur Jagd, in Deutschland kaum ein Angebot), Fahrtenbuch fürs Finanzamt (klein, aber leicht und fast leer), getrennte Eltern (US 49 Mio. $, Europa praktisch null).</li>
+    <li><b>Viele „fehlende“ US-Apps fehlen zu Recht.</b> Bibel-Apps, Sammelklagen, Kredit-Score, Personensuche, Führerschein der US-Behörde: Diese Bedürfnisse gibt es hier so nicht.</li>
+    <li><b>Wichtig für die Erwartung:</b> Nach Bevölkerung und Kaufkraft müsste Europa so viel für Apps ausgeben wie die USA. Tatsächlich sind es nur etwa 41 %. Jede Prognose unten rechnet deshalb mit dem echten Ausgabeverhalten, nicht mit der reinen Kaufkraft.</li>
+    <li><b>Meine Empfehlung fürs nächste halbe Jahr:</b> GainPlate fertig machen und früh nach Italien und Spanien bringen. Daneben <b>Krafttraining-Pläne</b> als Schwester-App zu GainPlate und das <b>Fahrtenbuch</b> als schnelle, sichere App bauen. Die <b>Jagd-App</b> als dritten, größeren Wurf ab Februar vorbereiten (Saison ab Mai).</li>
+    <li><b>Neu (Teil 2, unten):</b> Gesamtliste aller Möglichkeiten nach Rest-Markt, unsere 27 Apps darin markiert und eingeordnet, dazu ein Stufenplan bis Ende 2029 mit Kosten und Gewinnkurve. Von unseren Apps übernehmen: GainPlate, Fangbuch, Kartenwert, Handfest (umgebaut zu Angebot und E-Rechnung), Rotstift, Fundwert, Bauchgefühl; Wiederwert und Zutatenklar starten ohnehin. Vier gehen als Funktion in andere Apps, vier später, neun eher nicht.</li>
+    <li><b>Neu (Teil 3, unten):</b> Die 1.000 umsatzstärksten Apps in USA und Europa, auch Spiele, mit Suche und Filtern; dazu sechs Blickwinkel (US-Erfolge ohne Europa, Europa-Erfolge für weitere Länder, Neulinge seit 2025, Download-Trends, Einmalkauf). Ergebnis: Krafttraining, Jagd und Fahrtenbuch bestätigt; neu dazu <b>Lkw-Navigation</b> (zwei US-Apps mit zusammen ≈ 35 Mio. $, in Europa keine). Splash zeigt einen zweiten Weg: Trend aus Social Media statt Lücke. Bezahlte Daten: jetzt nicht nötig, beste Option wäre AppTweak für ≈ 520 € einen Monat (Frage im Fragebogen).</li>
+  </ul>
+</section>
+
+<section class="box rec" id="astra">
+  <div class="eyebrow">Gegenprüfung durch Astra (OpenAI) · 3.12.2026</div>
+  <h2>Was der Prüfer einwendet und was ich übernehme</h2>
+  <p class="small">Astra hat die Methode gelesen (Kosten 0,11 $). Urteil: Die Dollarbeträge hängen an ungeprüften Annahmen, und aus einer Ranglisten-Lücke folgt noch kein Umsatz für eine neue App. Das stimmt. Die Reihenfolge der Ideen hält aber, das habe ich nachgerechnet.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Einwand</th><th>Übernommen?</th><th>Was jetzt gilt</th></tr></thead>
+    <tbody>
+      <tr><td>„Lücke“ misst keine unbediente Nachfrage, nur einen Unterschied in den Ranglisten.</td><td><span class="tag d-take">ja</span></td><td>Lies „Lücke“ und „Rest-Markt“ ab jetzt als <b>Ranglisten-Unterschied</b>: ein Grund zu prüfen, kein Beweis. Vor jedem Bau prüfe ich je Land Zielgruppe (z. B. Zahl der Jagdscheine), Angebote auch im Web und bei Android, Kosten für Daten und Rechte.</td></tr>
+      <tr><td>Umsatzkurve (Platz 1 ≈ 4 Mio. $/Tag, Abfall −0,9) ist nicht belegt.</td><td><span class="tag d-take">ja, nachgerechnet</span></td><td>Ich habe die Rechnung mit flacherer (−0,7) und steilerer Kurve (−1,1) sowie mit 30 % kleineren und größeren Länder-Anteilen wiederholt. Ergebnis in der Tabelle unten: Die ersten vier Plätze bleiben in allen fünf Fällen dieselben.</td></tr>
+      <tr><td>Kategorie-Platz → Gesamtplatz ist unsicher, gerade bei kleinen Nischen (Faktor bis 8).</td><td><span class="tag d-take">ja</span></td><td>Dollarbeträge kleiner Apps sind Obergrenzen, nicht Werte. Für Entscheidungen zählen die Plätze selbst.</td></tr>
+      <tr><td>Jahr-3-Prognose hat keine Brücke vom Markt zur eigenen App.</td><td><span class="tag d-take">ja</span></td><td>Die Prognose-Beträge nicht zur Auswahl benutzen. Stattdessen rückwärts rechnen (Tabelle unten): Wie viele Zahler und neue Kunden pro Monat braucht ein Ziel?</td></tr>
+      <tr><td>Zwölf Wochen täglich Ranglisten sammeln statt eines Stichtags.</td><td><span class="tag d-later">teilweise</span></td><td>Das geht nur über den Browser auf deinem Mac. Ich sammle einmal pro Woche, wenn der Mac an ist, und zeige dann Schwankungen statt eines Tages.</td></tr>
+      <tr><td>Datendienst nur kaufen, wenn sich die Auswahl bei anderen Annahmen ändert.</td><td><span class="tag d-take">ja</span></td><td>Sie ändert sich nicht (siehe unten). Darum bleibt die Empfehlung: kein Kauf. Geld lieber für einen kleinen Markttest im Zielland.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Stresstest: die besten Plätze unter anderen Annahmen</h3>
+  <div class="scroll"><table><thead><tr><th>Annahme</th><th>Rangfolge (Punkte)</th></tr></thead><tbody><tr><td>Kurve -0,7</td><td>1. Getrennte Eltern (73) · 2. Jagd (61) · 3. Fahrtenbuch (61) · 4. Krafttraining (60) · 5. Astrologie (56) · 6. Schnäppchen (53)</td></tr><tr><td>Kurve -0,9 (Basis)</td><td>1. Getrennte Eltern (71) · 2. Jagd (61) · 3. Krafttraining (59) · 4. Fahrtenbuch (58) · 5. Astrologie (55) · 6. Familie orten (52)</td></tr><tr><td>Kurve -1,1</td><td>1. Getrennte Eltern (69) · 2. Jagd (60) · 3. Krafttraining (59) · 4. Fahrtenbuch (56) · 5. Familie orten (53) · 6. Astrologie (53)</td></tr><tr><td>Länder 30 % kleiner</td><td>1. Getrennte Eltern (70) · 2. Jagd (59) · 3. Krafttraining (55) · 4. Fahrtenbuch (55) · 5. Astrologie (51) · 6. Scanner (48)</td></tr><tr><td>Länder 30 % größer</td><td>1. Getrennte Eltern (72) · 2. Krafttraining (63) · 3. Jagd (62) · 4. Fahrtenbuch (62) · 5. Astrologie (57) · 6. Familie orten (55)</td></tr></tbody></table></div>
+  <p class="note">Gerechnet aus den in jedem Land gemessenen Apps je Markt. Die Punkte enthalten auch die von Hand vergebenen Werte (Nachfrage, Machbarkeit, Wettbewerb, Risiko), die bei allen Annahmen gleich bleiben.</p>
+  <h3>Rückwärts gerechnet: was eine App für 100.000 € im Jahr bräuchte</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>App</th><th class="n">Preis pro Jahr (Annahme)</th><th class="n">Nötige zahlende Kunden</th><th class="n">Neue Zahler pro Monat (bei 50 % Kündigung im Jahr)</th><th class="n">Downloads pro Monat (bei 3 % werden Zahler)</th></tr></thead>
+    <tbody>
+      <tr><td>Krafttraining-Pläne</td><td class="n">45 €</td><td class="n">≈ 2.200</td><td class="n">≈ 95</td><td class="n">≈ 3.200</td></tr>
+      <tr><td>Jagd-Karte</td><td class="n">60 €</td><td class="n">≈ 1.700</td><td class="n">≈ 70</td><td class="n">≈ 2.300</td></tr>
+      <tr><td>Fahrtenbuch</td><td class="n">30 €</td><td class="n">≈ 3.300</td><td class="n">≈ 140</td><td class="n">≈ 4.700</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">100.000 € Kundenzahlungen brutto. Zum Vergleich: In Deutschland gibt es über 400.000 Jagdscheininhaber; 1.700 Zahler wären 0,4 %. Die entscheidende offene Annahme ist, ob wir ohne Werbebudget 2.000–5.000 Downloads im Monat bekommen. Das prüfen wir mit der ersten App, bevor wir die nächste festlegen.</p>
+</section>
+
+<section>
+  <div class="kpis">
+    <div class="kpi"><span class="muted small">Ranglisten abgerufen (gemessen)</span><b>29 Länder</b><span class="small muted">je 22 Kategorien, Top 100</span></div>
+    <div class="kpi"><span class="muted small">Europa gibt für Apps aus (geschätzt)</span><b>≈ 41 %</b><span class="small muted">der USA. Nach Kaufkraft wären es 107 %.</span></div>
+    <div class="kpi"><span class="muted small">US-Apps, die es in Europa gar nicht gibt</span><b>45</b><span class="small muted">aus den US-Kategorie-Top-40 sind in keinem von 8 geprüften EU-Ländern erhältlich, 12 weitere nur in Großbritannien</span></div>
+    <div class="kpi"><span class="muted small">Neueinsteiger ohne Werbegeld</span><b>≈ 15 %</b><span class="small muted">Chance auf den „guten“ Verlauf je App (Schätzung)</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">So wurde gerechnet</div>
+  <h2>Was gemessen ist und was geschätzt</h2>
+  <div class="grid2">
+    <div class="box">
+      <h3><span class="tag t-m">gemessen</span> Ranglisten und Verfügbarkeit</h3>
+      <p class="small">Apples öffentliche Liste „Umsatzstärkste Apps“ je Land und Kategorie, abgerufen am 3.12.2026. Dazu Apples Suchschnittstelle: Ist eine US-App in Deutschland, Österreich, Großbritannien, Frankreich, Italien, Spanien, Polen und den Niederlanden überhaupt erhältlich?</p>
+    </div>
+    <div class="box">
+      <h3><span class="tag t-g">geschätzt</span> Umsatz aus dem Rang</h3>
+      <p class="small">Apple nennt keine Beträge. Ich rechne den Rang in Umsatz um: Platz 1 in den USA ≈ 4 Mio. $ am Tag, nach hinten fallend wie bei allen bekannten Ranglisten. Geeicht an ChatGPT (3,4 Mrd. $ In-App-Umsatz 2025 weltweit) und den 60 Mrd. $ Gesamtausgaben der USA. Andere Länder werden mit ihrem Anteil an den App-Ausgaben verkleinert. Genauigkeit: etwa halb bis doppelt so viel.</p>
+    </div>
+    <div class="box">
+      <h3><span class="tag t-g">geschätzt</span> Potenzial je Land</h3>
+      <p class="small"><b>Nach deiner Formel:</b> US-Umsatz × Bevölkerung × Kaufkraft im Verhältnis zu den USA. <b>Realistisch:</b> US-Umsatz × Anteil des Landes an den App-Ausgaben. Die Lücke ist realistisch minus Ist. Märkte bilde ich über Namen der Apps; örtliche Apps mit ganz anderem Namen können fehlen, die Lücke wirkt dann größer als sie ist.</p>
+    </div>
+  </div>
+  <p class="note">Nur iPhone-Umsatz (Apple-Ranglisten). Android kommt in Europa etwa dazu, ist aber oft weniger zahlungsbereit. Alle Beträge sind Kundenzahlungen brutto pro Jahr; bei dir kommen nach Apple-Anteil (15 %) und Mehrwertsteuer etwa 70 % an.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Tabelle 1 · 40 Märkte, sortiert nach US-Umsatz</div>
+  <h2>Welche Märkte in Europa unterversorgt sind</h2>
+  <p class="small muted">Zeile antippen zeigt unten die Rechnung je Land mit den führenden Apps; dort jede Zeile antippen für Details. Punkte 0–100: US-Größe 20 %, Lücke in Europa 25 %, passt das Bedürfnis zu Europa 15 %, für dich baubar 15 %, Konkurrenz vor Ort schwach 15 %, wenig Risiko (Recht, Apple) 10 %.</p>
+  <div class="btns" role="group" aria-label="Sortierung">
+    <button id="s-us" aria-pressed="true">nach US-Umsatz</button>
+    <button id="s-pt" aria-pressed="false">nach Punkten</button>
+    <button id="s-gap" aria-pressed="false">nach Lücke in €</button>
+  </div>
+  <div class="scroll" style="max-height:640px">
+    <table id="mt"><thead><tr>
+      <th>Markt</th><th class="n">US Umsatz</th><th>Größte US-Apps (Mio. $/Jahr)</th><th class="n">Europa Ist</th><th class="n">Europa realistisch</th><th class="n">Erfüllt</th><th class="n">Lücke</th><th class="n">Punkte</th><th>Urteil</th>
+    </tr></thead><tbody></tbody></table>
+  </div>
+  <p class="note">Beträge in Mio. $ pro Jahr, nur iPhone. „Erfüllt“ = Ist ÷ realistisch, Länder mit Überversorgung zählen höchstens mit 100 %, damit ein starkes Land die Lücken anderer nicht verdeckt.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Tabelle 2 · Wärmekarte Markt × Land</div>
+  <h2>Wo in Europa wie viel vom erwartbaren Umsatz passiert</h2>
+  <div class="legend">
+    <span class="h0">unter 25 % · große Lücke</span><span class="h1">25–50 %</span><span class="h2">50–80 %</span><span class="h3">80–130 % · normal versorgt</span><span class="h4">über 130 % · örtlicher Champion</span>
+  </div>
+  <div class="scroll"><table class="heat" id="ht"></table></div>
+  <p class="hint">Tipp: Jede Zelle antippen zeigt die Apps im Land mit Platz und Schätzung.</p>
+  <p class="note">Kleine Länder (Baltikum, Slowenien, Kroatien) haben sehr kleine Ranglisten-Umsätze; dort sind die Prozente nur grob.</p>
+</section>
+
+<section id="detail">
+  <div class="eyebrow">Rechnung je Land</div>
+  <h2 id="d-title">Krafttraining & Fitnesspläne</h2>
+  <p class="small muted" id="d-sub"></p>
+  <div class="scroll"><table id="dt"></table></div>
+</section>
+
+<section>
+  <div class="eyebrow">Tabelle 3 · Die 100 umsatzstärksten Apps der USA heute</div>
+  <h2>Wer oben steht und wie stark in Europa</h2>
+  <p class="small muted">Rang gemessen, Umsatz geschätzt. Spiele und Unterhaltungsdienste sind für dich nicht nachbaubar und grau. „EU-Länder“ = in wie vielen von 28 Ländern die App unter den 100 umsatzstärksten ist.</p>
+  <div class="scroll" style="max-height:560px"><table id="tt"><thead><tr><th class="n">Rang US</th><th>App</th><th>Kategorie</th><th class="n">US Mio. $</th><th class="n">Rang DE</th><th class="n">EU-Länder</th><th class="n">Europa Mio. $</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">Ganz oben stehen fast nur Konzerne. Für dich interessant ist die zweite Reihe in den Kategorien (Tabelle 1): dort verdienen kleine Firmen 5–50 Mio. $ im Jahr mit einer einzigen App, zum Beispiel LADDER (Krafttraining), onX Hunt (Jagd), Cleanup (Speicher), MileIQ (Fahrtenbuch), TalkingParents (getrennte Eltern).</p>
+</section>
+
+<section>
+  <div class="eyebrow">Prognose für einen Neueinsteiger</div>
+  <h2>Was eine neue App nach 1, 2 und 3 Jahren bringen kann</h2>
+  <p class="small"><b>Achtung nach der Gegenprüfung:</b> Diese Beträge sind Bilder für die Größenordnung, keine Grundlage für die Auswahl. Für die Auswahl gilt die Rückwärtsrechnung im Abschnitt „Gegenprüfung“.</p>
+  <p class="small">Nicht der ganze Markt, sondern dein möglicher Anteil, ohne Werbebudget, mit einer guten App. Kundenzahlungen brutto pro Jahr in €. „Mittel“ heißt: am Ende von Jahr 1 etwa Platz 60–80 der Kategorie in Deutschland, Jahr 2 Platz 30 und zwei weitere Länder, Jahr 3 Platz 15 und mehrere Länder. Die Wahrscheinlichkeiten sind meine Schätzung; bei neuen Abo-Apps verdient gut die Hälfte im ersten Jahr unter 1.000 $ im Monat (Adapty).</p>
+  <div class="fc" id="fc"></div>
+  <p class="note">Gegenprobe Deckel: Der Gesamtmarkt Fahrtenbuch in Europa liegt realistisch bei etwa 8 Mio. €; 0,8 Mio. € in Jahr 3 wären 10 % davon. Bei Krafttraining wäre der „gute“ Verlauf in Jahr 3 etwa 4 % des europäischen Marktes.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Meine ehrliche Meinung</div>
+  <h2>Ist das schneller als die 27 Foto-Apps?</h2>
+  <div class="grid2">
+    <div class="box">
+      <h3>Was für den neuen Weg spricht</h3>
+      <ul class="small">
+        <li>Der Bedarf ist bewiesen: In den USA zahlen Menschen schon Millionen. Wir raten nicht mehr, ob jemand die App will.</li>
+        <li>Die Messung zeigt klare, große Lücken, die keine KI-Foto-App brauchen: Krafttraining, Jagd, Fahrtenbuch, getrennte Eltern.</li>
+        <li>Die Gewinner in Europa sind fast immer örtliche Apps mit deutscher Sprache und deutschen Regeln. Genau das kannst du günstig liefern.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Was die Daten über die Foto-Apps sagen</h3>
+      <ul class="small">
+        <li>Die Märkte unserer Foto-Apps sind entweder klein oder voll: Wiederverkauf-Helfer nur 13 Mio. $ in den USA, Einrichten mit KI 32 Mio. $, Pflanzen bestimmen 53 Mio. $ und in Europa schon gut versorgt.</li>
+        <li>Kalorien (GainPlate) ist ein großer, bewiesener Markt (150 Mio. $). In Deutschland ist er mit Yazio gut gefüllt, in Spanien nur zu 35 % und in Italien zu 61 %. Das ist ein Argument, GainPlate früh dorthin zu bringen.</li>
+        <li>Für Halal-Zutaten (Zutatenklar) gibt es in keiner der 29 Ranglisten einen erkennbaren Umsatzmarkt. Das heißt nicht, dass es keinen gibt, aber er ist nicht bewiesen.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="box">
+    <h3>Mein Urteil</h3>
+    <p>Der neue Weg ist der schnellere, wenn wir ihn mit Disziplin gehen: nur Märkte, die in den USA groß sind, in Europa nachweislich unterversorgt, und wo eine örtliche Regel uns einen Vorteil gibt. Die 27 Foto-Apps nicht alle weiterpflegen. GainPlate bleibt, weil sein Markt groß ist. Bei den übrigen Foto-Apps sollte jede erst diesen Markttest bestehen, bevor wieder Bauzeit hineinfließt. Das spart mehr Zeit, als neue Apps kosten.</p>
+    <p class="small muted">Der Kern (Bezahlseite, Fragebogen, Design, Schutz, Einstellungen) passt auch für Apps ohne Foto. Er ist also nicht verloren.</p>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Empfehlung · Dezember 2026 bis Mai 2027</div>
+  <h2>Wo das nächste halbe Jahr hineingehen sollte</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Reihenfolge</th><th>App</th><th>Warum</th><th>Zeitpunkt</th><th class="n">Jahr 1 mittel</th><th class="n">Jahr 3 mittel</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><b>GainPlate</b> (läuft)</td><td>Größter bewiesener Markt unserer Apps; Spanien und Italien unterversorgt.</td><td>Start Januar, ES/IT ab März</td><td class="n">bestehender Plan</td><td class="n">+ 0,1–0,3 Mio. € aus ES/IT</td></tr>
+      <tr><td>2</td><td><b>Krafttraining nach Plan</b> (Art LADDER, Hevy)</td><td>US 186 Mio. $, in DE/FR/IT/ES/PL nur 35–65 % gefüllt. Gleiche Kundschaft wie GainPlate, beide Apps werben füreinander.</td><td>Bau ab Januar, Start März</td><td class="n">≈ 60.000 €</td><td class="n">≈ 0,9 Mio. €</td></tr>
+      <tr><td>3</td><td><b>Fahrtenbuch</b> fürs Finanzamt</td><td>Kleinster Aufwand, klare deutsche Regel, nur eine nennenswerte Konkurrenz. FR/IT/ES nur 15–30 % gefüllt. Stand schon oben in der Nachschub-Liste.</td><td>Bau Januar, Start Februar</td><td class="n">≈ 40.000 €</td><td class="n">≈ 0,3 Mio. €</td></tr>
+      <tr><td>4</td><td><b>Jagd- und Revierkarte</b> (Art onX Hunt)</td><td>In den USA eine der umsatzstärksten Apps überhaupt (Platz 40). In Schweden ist eine solche App Nummer 1 der Navigation, in Deutschland gibt es nur kleine Angebote. Aufwand höher (Karten, Flurstücke, Jagdzeiten je Bundesland).</td><td>Vorbereitung Februar, Start vor Saison im Mai</td><td class="n">≈ 50.000 €</td><td class="n">≈ 0,6 Mio. €</td></tr>
+      <tr><td>Reserve</td><td>Getrennte Eltern · E-Rechnung für Handwerker</td><td>Getrennte Eltern hat die meisten Punkte, weil Europa fast leer ist. Der Bedarf ist hier aber kleiner, weil Gerichte die App nicht vorschreiben wie in den USA; billig zu bauen, guter vierter Kandidat. E-Rechnung: Pflicht ab 2027/2028 schafft Nachfrage, aber starke deutsche Anbieter.</td><td>nach Messung der ersten drei</td><td class="n">20–40.000 €</td><td class="n">0,2–0,5 Mio. €</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Gleichzeitig höchstens zwei neue Apps im Bau, damit GainPlate nicht leidet. Jede neue App bekommt vor dem Bau das übliche Soll-Konzept mit den zwei besten Vorbildern (Pizza-Regel), eigener Name, eigenes Aussehen.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Teil 2 · Gesamtliste mit unseren Apps</div>
+  <h2>Alle Möglichkeiten, sortiert nach Rest-Markt in Europa</h2>
+  <p class="small">Rest-Markt = was in Europa realistisch zu erwarten wäre, minus was dort schon umgesetzt wird. Unsere schon angefangenen Apps sind <span class="tag ours">unsere</span> markiert. Restaufwand in Bauwochen mit heutiger Kapazität; „€ je Bauwoche“ = Jahr-3-Umsatz (mittel) geteilt durch Restaufwand. Hier zählt dein Gedanke: Eine fast fertige App mit kleinem Markt kann je Bauwoche mehr bringen als eine große neue.</p>
+  <div class="scroll" style="max-height:640px"><table id="gt"><thead><tr><th>Möglichkeit</th><th>Unsere App</th><th class="n">USA</th><th class="n">Europa realistisch</th><th class="n">Rest-Markt</th><th class="n">Erfüllt</th><th class="n">Restaufwand</th><th class="n">Jahr 3 mittel</th><th class="n">€ je Bauwoche</th><th>Entscheidung</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">USA, Europa und Rest-Markt in Mio. $ pro Jahr (iPhone, geschätzt). Jahr 3 in Tsd. € Kundenzahlungen. „läuft“ = wird ohnehin bis Monatsende fertig.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Unsere 27 Apps eingeordnet</div>
+  <h2>Die besten 10 und was mit den übrigen passiert</h2>
+  <div class="legend">
+    <span class="d-run">startet sowieso</span><span class="d-take">übernehmen</span><span class="d-func">als Funktion in anderer App</span><span class="d-later">später mitnehmen</span><span class="d-no">eher nicht</span>
+  </div>
+  <div class="scroll"><table id="ot"><thead><tr><th class="n">Platz</th><th>App</th><th class="n">Messlatte</th><th>Gemessener Markt</th><th>Entscheidung</th><th>Start</th><th>Begründung</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">Messlatte = heutige Note aus der Fortschritts-Seite (0–100). „Unter Messschwelle“ heißt: In keinem der 29 Länder steht eine solche App unter den 100 umsatzstärksten ihrer Kategorie. In den USA liegt diese Schwelle je nach Kategorie bei etwa 1–4 Mio. $ im Jahr je App. Der Markt kann trotzdem existieren, ist aber nicht bewiesen.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Stufenplan Dezember 2026 bis Dezember 2029</div>
+  <h2>Wann welche App startet, damit der Gewinn steil wächst</h2>
+  <p class="small">Regel für die Reihenfolge: zuerst, was fast fertig ist oder großen Rest-Markt hat und wenig Bauzeit braucht; Apps mit gemeinsamen Bausteinen direkt nacheinander (Angeln und Jagd teilen Karten und Regeln je Bundesland; Kalorien und Krafttraining teilen Kundschaft und Körperdaten). Höchstens zwei neue Apps gleichzeitig im Bau, ab Juni drei.</p>
+  <div class="scroll"><table id="gantt"></table></div>
+  <div class="box">
+    <h3>Gewinn pro Monat (nach Apple-Anteil, Mehrwertsteuer und allen Kosten, vor Einkommensteuer)</h3>
+    <div class="legend"><span class="lg l0">Gewinn gemischt: jede dritte App trifft (meine Erwartung)</span><span class="lg l1">Gewinn, wenn alle Apps mittel laufen</span><span class="lg l2">Gewinn, wenn alle schwach laufen</span><span class="lg l3">Kosten (gemischt)</span></div>
+    <div id="chart" style="position:relative"></div>
+    <div class="kpis" id="pk"></div>
+  </div>
+  <div class="grid2">
+    <div class="box">
+      <h3>Kosten, die im Lauf dazukommen</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Posten</th><th>Ab wann</th><th class="n">€ pro Monat</th></tr></thead>
+        <tbody>
+          <tr><td>Claude-Abo (heute)</td><td>läuft</td><td class="n">200</td></tr>
+          <tr><td>Zweites Claude-Abo</td><td>Januar 2027</td><td class="n">+200</td></tr>
+          <tr><td>Drittes Abo (drei Apps parallel im Bau)</td><td>Juni 2027</td><td class="n">+200</td></tr>
+          <tr><td>Viertes Abo (Pflege von über 10 Apps)</td><td>Januar 2028</td><td class="n">+200</td></tr>
+          <tr><td>Steuerberatung / Buchhaltung (mit Gewerbe)</td><td>Januar 2027</td><td class="n">150</td></tr>
+          <tr><td>Mac mini als Bau-Rechner, einmalig (Repo wird vor dem Store-Start privat, dann sind die freien Bau-Rechner weg)</td><td>März 2027</td><td class="n">≈ 1.000 einmalig</td></tr>
+          <tr><td>KI-Kosten für Fotos (wächst mit Nutzern)</td><td>ab Start</td><td class="n">≈ 6 % vom Umsatz</td></tr>
+          <tr><td>Apple-Mitgliedschaft</td><td>läuft</td><td class="n">≈ 8</td></tr>
+          <tr><td>Freier Mitarbeiter (Kundenfragen, Store-Pflege, Werbung), etwa 25 Std. im Monat</td><td>sobald Gewinn &gt; 8.000 €/Monat</td><td class="n">≈ 2.000</td></tr>
+          <tr><td>Werbung für die besten Apps</td><td>Januar 2028</td><td class="n">10 % vom Umsatz</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="box">
+      <h3>Deine Zeit und unsere Bau-Kapazität</h3>
+      <ul class="small">
+        <li><b>Deine Zeit:</b> je Start etwa 2–4 Stunden (TestFlight prüfen, Store-Freigabe, rechtlicher Blick), danach etwa 1 Stunde im Monat je App. Bei 15 Apps sind das rund 15 Stunden im Monat; ab dann übernimmt der freie Mitarbeiter einen Teil.</li>
+        <li><b>Unsere Kapazität:</b> Mit einem Abo schaffen wir eine neue App und eine Fertigstellung gleichzeitig. Mit zwei Abos zwei neue Apps. Mehr Abos helfen nur, wenn die Bau-Rechner mithalten; deshalb der Mac mini im März.</li>
+        <li><b>Engpass:</b> Nicht das Bauen, sondern Apples Prüfung (Regel 4.3 gegen ähnliche Apps) und die Pflege. Darum nicht alle 27 starten, sondern die Apps mit bewiesenem Markt.</li>
+        <li><b>Weitere Sprachen:</b> Jede erfolgreiche App bekommt nach etwa sechs Monaten Englisch, Französisch, Italienisch und Spanisch, je etwa eine Bauwoche. Das steckt in den Werten für Jahr 2 und 3.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">„Alle mittel“: jede App erreicht die Werte „mittel“ von oben, zwischen den Jahren gleichmäßig wachsend. Das ist zu optimistisch, weil „mittel“ je App nur in etwa jedem dritten Fall eintritt. „Gemischt“ (meine Erwartung): ein Drittel der Apps trifft, der Rest bleibt klein, zusammen etwa 40 % davon. „Alle schwach“: 15 %. Einkommensteuer ist nicht abgezogen.</p>
+</section>
+
+<section id="teil3">
+  <div class="eyebrow">Teil 3 · Große Ausweitung</div>
+  <h2>Die 1.000 umsatzstärksten Apps in den USA und Europa, auch Spiele</h2>
+  <p class="small">Aus 22.666 Apps in Apples Ranglisten (29 Länder, alle Kategorien, auch Spiele, Gratis- und Kauf-Listen) habe ich für 18.142 Apps einen Umsatz je Land geschätzt. Hier die 1.000 größten nach USA + Europa zusammen. <span class="hint">Zeile antippen: Umsatz und Platz in jedem Land.</span></p>
+  <div class="btns" id="wf">
+    <button data-f="all" aria-pressed="true">Alle</button><button data-f="app">Ohne Spiele</button><button data-f="game">Nur Spiele</button><button data-f="gap">US stark, Europa schwach</button><button data-f="eu">Nur Europa, nicht USA</button><button data-f="new">Neu seit 2025</button>
+  </div>
+  <div class="btns"><input id="wq" type="search" placeholder="App oder Kategorie suchen, z. B. Party, Jagd, Fitness" style="flex:1;min-width:200px;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink)"><span class="small muted" id="wn"></span></div>
+  <div class="scroll" style="max-height:620px"><table id="wt"><thead><tr><th class="n">#</th><th>App</th><th>Kategorie</th><th class="n">Seit</th><th class="n">USA</th><th class="n">Europa</th><th class="n">EU-Länder</th><th class="n">Europa ÷ erwartet</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">USA und Europa in Mio. $ pro Jahr (nur iPhone, geschätzt, halb bis doppelt). EU-Länder = in wie vielen der 28 Länder die App in einer Umsatz-Liste steht. „Europa ÷ erwartet“: Europa-Umsatz geteilt durch das, was nach US-Umsatz zu erwarten wäre (41 % der USA). Unter 25 % heißt: in Europa kaum angekommen. Beträge ab Platz 101 der Gesamtliste sind Obergrenzen.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Teil 3 · Sechs Blickwinkel</div>
+  <h2>Wo neue Chancen sichtbar werden</h2>
+  <div class="btns" id="lv">
+    <button data-l="uso" aria-pressed="true">US-Erfolge, die in Europa fehlen</button><button data-l="euc">Europa-Erfolge für weitere Länder</button><button data-l="neu">Neulinge seit 2025 (Apps)</button><button data-l="neug">Neulinge seit 2025 (Spiele)</button><button data-l="free">Download-Trends (Gratis-Listen)</button><button data-l="paid">Einmalkauf-Neulinge</button>
+  </div>
+  <p class="small" id="lvx"></p>
+  <div class="scroll" style="max-height:560px"><table id="lt"><thead></thead><tbody></tbody></table></div>
+</section>
+
+<section>
+  <div class="eyebrow">Teil 3 · Was davon für uns baubar ist</div>
+  <h2>Meine Auswahl aus den 1.000 Apps</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Idee</th><th>Beweis in den Daten</th><th>Für uns</th><th>Einordnung</th></tr></thead>
+    <tbody>
+      <tr><td><b>Krafttraining-Pläne</b></td><td>LADDER ≈ 47 Mio. $ USA, Europa kaum; MCI ≈ 2 Mio. $ nur in DACH</td><td><span class="tag d-take">bestätigt</span></td><td>Zweifach bewiesen: US-Erfolg plus deutscher Erfolg, der in FR/IT/ES fehlt. Bleibt Empfehlung Nr. 1 nach GainPlate.</td></tr>
+      <tr><td><b>Jagd-Karte und Jagd-Wetter</b></td><td>onX Hunt ≈ 53, HuntWise und DeerCast je ≈ 11–23 Mio. $ USA, in Europa nirgends gelistet</td><td><span class="tag d-take">bestätigt</span></td><td>Drei US-Apps, null in Europa. Start vor der Saison im Mai.</td></tr>
+      <tr><td><b>Fahrtenbuch</b></td><td>MileIQ ≈ 23 Mio. $ USA, in Europa 1 Land</td><td><span class="tag d-take">bestätigt</span></td><td>Klein, aber schnell gebaut.</td></tr>
+      <tr><td><b>Lkw-Navigation und Rastplätze</b></td><td>Trucker Path ≈ 23, Hammer ≈ 12 Mio. $ USA; in Europa keine Lkw-App in den Listen</td><td><span class="tag d-later">neu, prüfen</span></td><td>Neu entdeckt. Europa hat über 3 Mio. Lkw-Fahrer. Braucht Kartendaten mit Lkw-Regeln (Höhe, Gewicht), das ist der Aufwand.</td></tr>
+      <tr><td><b>Kühlschrank-Rezepte</b></td><td>„Rezepte – Was kann ich essen?“ ≈ 1,8 Mio. $ in 7 Ländern</td><td><span class="tag d-func">als Funktion</span></td><td>Unsere Idee ist bewiesen, aber klein. Als Funktion in GainPlate oder einer Rezept-App.</td></tr>
+      <tr><td><b>Führerschein-Theorie</b></td><td>Ornikar FR ≈ 2, zwei GB-Apps je ≈ 2 Mio. $</td><td><span class="tag d-later">später</span></td><td>Jedes Land hat eigene amtliche Fragen; in DE lizenzpflichtig. Eher FR/GB als DE.</td></tr>
+      <tr><td><b>Partyspiele (wie Splash)</b></td><td>Splash ≈ 2,7 Mio. $ in 14 Ländern, in DE erst seit April 2025; TopTop (Party) ≈ 23 Mio. $ USA</td><td><span class="tag d-later">Versuch möglich</span></td><td>Sehr wenig Bauaufwand, keine KI-Kosten. Erfolg hängt aber an Social Media (Videos), nicht am Produkt. Siehe Kasten unten.</td></tr>
+      <tr><td><b>Schnarch-Rekorder (Einmalkauf)</b></td><td>AutoSnore neu seit Nov. 2025, Kauf-Liste USA Platz 4 Medizin, GB Platz 11</td><td><span class="tag d-later">klein</span></td><td>Klein, aber billig zu bauen; Einmalkauf statt Abo.</td></tr>
+      <tr><td><b>Kurzserien, KI-Geschichten, Puzzle-Spiele</b></td><td>VibeShort, ReelyGo, Whispy; Jelly Busters, Colony Flow (je 30–50 Mio. $)</td><td><span class="tag d-no">eher nicht</span></td><td>Wachsen schnell, leben aber von Werbebudgets in Millionenhöhe und Inhalten. Nicht unser Vorteil.</td></tr>
+      <tr><td><b>Haushaltsbuch, zweite Rufnummer, Fernsehen</b></td><td>Copilot, Rocket Money, TextNow, Peacock: groß in USA, fehlen in Europa</td><td><span class="tag d-no">nicht</span></td><td>Bankzugang, Telefon-Lizenz oder Senderechte nötig. Die Lücke hat einen Grund.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="grid2">
+    <div class="box">
+      <h3>Das Beispiel Splash: was es zeigt</h3>
+      <ul class="small">
+        <li>Ein deutsches Partyspiel, seit April 2025 im Store, heute in Deutschland Platz 28 der umsatzstärksten Unterhaltungs-Apps und in 14 europäischen Ländern gelistet. Meine Schätzung: ≈ 2,7 Mio. $ pro Jahr in Europa; Adapty nennt ≈ 100.000 $ im Monat.</li>
+        <li>In den USA ist es nicht in den Listen. Es ist also <b>kein</b> US-Erfolg, der nach Europa kam, sondern ein europäischer Erfolg aus Social Media (kurze Videos), der jetzt in andere Länder wächst.</li>
+        <li>Darum taucht es in einer reinen US→Europa-Suche nicht auf. Deshalb gibt es jetzt den Blickwinkel „Europa-Erfolge für weitere Länder“ und „Neulinge seit 2025“.</li>
+        <li>Lehre: Neue Kategorien entstehen oft aus einem Trend, nicht aus einer Lücke. Solche Apps sind schnell gebaut, aber der Erfolg hängt an Reichweite in Social Media, die wir heute nicht haben.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Offizielle Zahlen zum Abgleich</h3>
+      <ul class="small">
+        <li><b>Welt 2025:</b> 167 Mrd. $ In-App-Umsatz (+10,6 %), Apps erstmals vor Spielen; Spiele ≈ 82 Mrd. $ (+1,3 %), Apps +21 %. KI-Apps über 5 Mrd. $ (Sensor Tower).</li>
+        <li><b>USA:</b> knapp 60 Mrd. $ (iPhone und Android, Sensor Tower). Meine Listen erfassen davon ≈ 25 Mrd. $ (nur iPhone, nur gelistete Apps).</li>
+        <li><b>Deutschland 2025:</b> ≈ 2,2 Mrd. € App-Umsatz, +2,3 % (Bitkom). Meine Listen ergeben ≈ 1,9 Mrd. $ allein fürs iPhone. Da das iPhone in DE nur gut die Hälfte ausmacht, schätze ich Deutschland wohl <b>bis zu einem Drittel zu hoch</b>. Die Rangfolge der Lücken ändert das nicht, die Euro-Beträge für DE schon.</li>
+        <li><b>Apple 2025:</b> App-Store-Ökosystem 1,4 Bio. $, davon digitale Güter 149 Mrd. $; USA und Europa haben sich seit 2019 mehr als verdreifacht.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Teil 3 · Bezahlte Daten</div>
+  <h2>Was Branchendaten kosten</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Dienst</th><th>Preis</th><th>Laufzeit</th><th>Was wir bekämen</th><th>Urteil</th></tr></thead>
+    <tbody>
+      <tr><td><b>AppTweak „Scale“</b></td><td class="n">549 $ / Monat</td><td>monatlich kündbar</td><td>Download- und Umsatzschätzungen für 100+ Länder, 24 Monate Verlauf</td><td><span class="tag d-take">beste Option, falls kaufen</span></td></tr>
+      <tr><td>AppTweak „Essential/Grow“</td><td class="n">83 / 274 $ / Monat</td><td>monatlich kündbar</td><td>Suchbegriffe und Store-Optimierung, keine Umsatzschätzungen</td><td>für Store-Texte später nützlich</td></tr>
+      <tr><td>Appfigures</td><td class="n">150–1.400 $ / Monat</td><td>monatlich, Jahr ≈ 20 % billiger</td><td>„Umsatzschätzungen“ genannt, Umfang je Stufe unklar; Testphase für eine Stufe</td><td>erst kostenlos testen</td></tr>
+      <tr><td>Sensor Tower</td><td class="n">≈ 30.000–70.000 $ / Jahr</td><td>Jahresvertrag</td><td>der Branchenstandard, Android und iPhone</td><td><span class="tag d-no">zu teuer</span></td></tr>
+      <tr><td>AppMagic</td><td>nur auf Anfrage</td><td>Abo</td><td>Umsatz ohne Apple-Anteil, 74 Länder; unter ≈ 30.000 $/Monat ungenau</td><td>Preis offen</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small"><b>Meine Empfehlung:</b> jetzt nichts kaufen. Die kostenlosen Ranglisten zeigen die Richtung klar (Krafttraining, Jagd, Fahrtenbuch). Einen Monat AppTweak Scale (≈ 520 €, festes Ende nach 30 Tagen) lohnt sich erst, wenn wir zwischen zwei gleich starken Ideen schwanken oder die Euro-Prognose für eine Bau-Entscheidung genau brauchen. Die Frage steht im Fragebogen; ohne dein Ja wird nichts gebucht.</p>
+  <p class="note">Astra hat die Methode geprüft, siehe Abschnitt „Gegenprüfung“ oben: Die Auswahl ändert sich unter anderen Annahmen nicht, ein Datendienst würde sie also kaum verändern.</p>
+</section>
+
+
+<section>
+  <div class="eyebrow">Quellen</div>
+  <ul class="small">
+    <li>Apple, Ranglisten „Umsatzstärkste Apps“ je Land und Kategorie, abgerufen 3.12.2026 (itunes.apple.com/…/rss/topgrossingapplications) und Apple Suchschnittstelle (itunes.apple.com/lookup).</li>
+    <li><a href="https://sensortower.com/blog/state-of-mobile-2026" target="_blank" rel="noopener">Sensor Tower, State of Mobile 2026</a>: 167 Mrd. $ weltweit, USA knapp 60 Mrd. $.</li>
+    <li><a href="https://techcrunch.com/2026/01/21/consumers-spent-more-on-mobile-apps-than-games-in-2025-driven-by-ai-app-adoption/" target="_blank" rel="noopener">TechCrunch, 21.1.2026</a>: ChatGPT 3,4 Mrd. $ In-App-Umsatz 2025, Apps ohne Spiele 85 Mrd. $.</li>
+    <li><a href="https://sensortower.com/blog/this-is-how-dominant-us-top-grossing-ios-apps-really-are" target="_blank" rel="noopener">Sensor Tower</a>: Verteilung des Umsatzes über die Ranglistenplätze (für die Kurvenform).</li>
+    <li><a href="https://appradar.com/blog/top-grossing-apps-app-store" target="_blank" rel="noopener">AppRadar</a>: US-Rangliste August 2026 zum Abgleich.</li>
+    <li>Bevölkerung und Kaufkraft je Kopf: gerundete Werte nach IWF 2025 (Irland und Luxemburg gedämpft). Länder-Anteile an App-Ausgaben: meine Schätzung aus öffentlichen Berichten, als Spanne lesen.</li>
+    <li>Apple, Ranglisten „Kostenlose Apps“ und „Kauf-Apps“ je Kategorie für 10 Länder, 3.12.2026.</li>
+    <li><a href="https://www.apple.com/newsroom/2026/06/app-store-ecosystem-reaches-1-point-4-trillion-usd-as-developers-thrive-globally/" target="_blank" rel="noopener">Apple Newsroom, Juni 2026</a>: App-Store-Ökosystem 1,4 Bio. $ 2025.</li>
+    <li><a href="https://www.bitkom.org/Presse/Presseinformation/Durchschnittlich-42-Apps-auf-Smartphones" target="_blank" rel="noopener">Bitkom, 5.6.2025</a>: App-Umsatz Deutschland 2025 ≈ 2,2 Mrd. €.</li>
+    <li><a href="https://www.pocketgamer.biz/global-mobile-in-app-purchase-revenue-hit-167bn-in-2025" target="_blank" rel="noopener">PocketGamer.biz</a>: Spiele vs. Apps 2025.</li>
+    <li>Preise: <a href="https://www.apptweak.com/pricing" target="_blank" rel="noopener">AppTweak</a>, <a href="https://appfigures.com/platform/pricing" target="_blank" rel="noopener">Appfigures</a>, Sensor Tower nach <a href="https://www.spendhound.com/marketplace/sensor-tower-pricing" target="_blank" rel="noopener">SpendHound</a> (keine öffentliche Preisliste), AppMagic nur auf Anfrage.</li>
+  </ul>
+</section>
+
+</div>
+
+<div id="pop" class="pop" hidden role="dialog" aria-live="polite"><button id="popx" aria-label="Schließen">Schließen</button><div id="popc"></div></div>
+
+<script>
+const C=['de','at','ch','gb','ie','fr','it','es','pt','nl','be','lu','pl','cz','sk','hu','ro','bg','hr','si','gr','se','dk','no','fi','ee','lv','lt'];
+const CN={de:'Deutschland',at:'Österreich',ch:'Schweiz',gb:'Großbritannien',ie:'Irland',fr:'Frankreich',it:'Italien',es:'Spanien',pt:'Portugal',nl:'Niederlande',be:'Belgien',lu:'Luxemburg',pl:'Polen',cz:'Tschechien',sk:'Slowakei',hu:'Ungarn',ro:'Rumänien',bg:'Bulgarien',hr:'Kroatien',si:'Slowenien',gr:'Griechenland',se:'Schweden',dk:'Dänemark',no:'Norwegen',fi:'Finnland',ee:'Estland',lv:'Lettland',lt:'Litauen'};
+let CELL=null,curK='kraft';
+const CI=['us',...C];const CNX={...CN,us:'USA'};
+const cellApps=(k,c)=>{if(!CELL||!CELL[k])return null;const v=CELL[k][CI.indexOf(c)];return v?v.split(';').map(x=>x.split('~')):[]};
+const SP={us:60,gb:5.0,de:4.5,fr:3.0,it:1.9,es:1.7,nl:1.2,ch:1.0,se:0.8,pl:0.7,be:0.6,at:0.6,no:0.6,dk:0.5,fi:0.35,ie:0.35,pt:0.3,cz:0.3,ro:0.25,gr:0.2,hu:0.2,sk:0.08,bg:0.08,hr:0.07,si:0.05,lt:0.06,lv:0.04,ee:0.04,lu:0.06};
+const POP={us:342,de:84,at:9.2,ch:9.0,gb:69,ie:5.4,fr:68.6,it:59,es:48.6,pt:10.7,nl:18,be:11.8,lu:0.67,pl:36.6,cz:10.9,sk:5.4,hu:9.6,ro:19,bg:6.4,hr:3.9,si:2.1,gr:10.4,se:10.6,dk:6.0,no:5.6,fi:5.6,ee:1.37,lv:1.87,lt:2.88};
+const PPP={us:89,de:69,at:73,ch:92,gb:60,ie:85,fr:62,it:60,es:55,pt:47,nl:78,be:70,lu:95,pl:50,cz:55,sk:45,hu:45,ro:47,bg:37,hr:47,si:56,gr:41,se:69,dk:80,no:85,fi:62,ee:49,lv:40,lt:51};
+// [key, Name, US Mio$, Ist je Land (Tsd $), US-Top, DE-Top, Nachfrage, Machbar, Wettbewerb schwach, Risiko niedrig, Urteil]
+const M=[
+['ki','KI-Chat-Assistenten',2095.8,[166253,21559,38580,164575,11432,108564,70418,60093,10581,42805,21704,2222,23703,10256,2811,6348,8903,2826,2493,1727,7051,27082,15925,20919,11447,1416,1330,2186],'ChatGPT 1460 · Claude 291 · Grok 80','ChatGPT 110 · Claude 31',10,1,1,5,'Konzern-Markt, nicht angreifbar'],
+['edit','Foto- & Video-Bearbeitung',1411.4,[119999,15875,23943,134448,9564,73820,54444,48367,9044,29306,16809,1247,22066,7715,2405,5978,8794,2739,2292,1448,5257,17782,8789,14145,8089,1165,1325,1599],'CapCut 136 · Picsart 74 · Lightroom 68','CapCut 14 · Facetune 7',9,3,1,7,'voll, große Konzerne'],
+['dating','Partnersuche',770.2,[67467,8469,16670,86209,6628,43524,24398,21076,3989,15743,7969,840,7924,3010,841,2136,1615,628,711,532,2850,13541,5402,9571,4990,459,390,407],'Tinder 78 · Grindr 60 · Hinge 45','Tinder 17 · Hinge 7',9,2,1,5,'voll, Netzwerk-Effekt'],
+['scan','Scanner, PDF & Fax',548.9,[43372,5564,11467,63011,3175,25998,19562,17901,3032,18039,5805,777,5490,3154,899,1661,2127,704,719,414,1693,12434,9408,9282,3566,370,314,511],'CamScanner 72 · Speechify 27 · iScanner 26','Goodnotes 3 · CamScanner 3',9,8,1,8,'voll versorgt'],
+['vpn','VPN, Passwörter & Sicherheit',366.8,[24803,2917,6307,52977,2230,24913,8661,8333,1322,9714,3334,330,3856,1597,467,739,1282,410,297,352,1082,4043,2607,3524,2010,282,246,487],'VPN 59 · Keeper 34 · 1Password 21','1Password 2,5 · NordVPN 2,1',8,2,1,6,'voll, Vertrauensmarkt'],
+['notiz','Diktat, Notizen & Mitschrift',208.2,[13119,1605,2805,17384,918,7092,8730,7941,1051,7816,2952,283,2243,1041,346,612,563,138,203,146,460,3439,1696,1731,1122,184,102,156],'Summary 38 · Otter 30 · Evernote 24','Goodnotes 3,2 · Plaud 3,0',8,6,3,7,'gut versorgt'],
+['sprach','Sprachen lernen',207.9,[33127,3674,7651,19769,1318,16235,10016,9296,1573,7576,3446,354,6473,5205,698,1640,876,358,280,269,979,3071,2072,3087,2529,298,204,331],'Duolingo 87 · Learna AI 44 · Pimsleur 18','Duolingo 19 · Babbel 2',9,3,1,7,'überversorgt'],
+['jagd','Jagd, Angeln & Gelände-Karten',205.7,[3347,324,432,1626,119,1602,4015,1532,113,2799,124,27,310,134,59,120,89,53,66,59,147,1320,322,737,241,26,32,49],'onX Hunt 53 · LandGlide 22 · HuntWise 17','Jagdgefährte 0,7 · Fish Deeper 0,5',5,4,8,7,'große Lücke, Schweden beweist Nachfrage'],
+['kraft','Krafttraining & Fitnesspläne',185.8,[9281,1305,3020,20528,776,4084,3010,1866,657,1586,996,129,826,786,170,665,249,85,132,123,424,734,1366,1205,1344,128,86,5],'LADDER 47 · Peloton 22 · Hevy 12','MCI 2,0 · Hevy 0,7',8,6,6,7,'Lücke außer UK, passt zu GainPlate'],
+['clean','Handy-Speicher aufräumen',159,[8807,811,2508,15404,990,8063,4151,3971,832,2981,1132,174,1663,555,219,297,324,178,181,78,316,1722,1054,1569,562,58,81,131],'Cleanup 52 · Swipewipe 13 · AI Cleaner 12','Cleanup 1,5 · Swipewipe 0,9',8,8,1,4,'gleiche US-Apps sind überall'],
+['kal','Kalorien & Ernährung',150.2,[13181,1640,3400,18131,1268,6620,2917,1488,648,2272,1531,146,1637,1014,183,976,295,152,181,124,356,1333,1399,1117,809,138,159,45],'MyFitnessPal 46 · Cal AI 14 · MacroFactor 13','Yazio 7,7 · MyFitnessPal 0,9',8,8,3,6,'DE voll, ES und IT mit Lücke (GainPlate)'],
+['schlaf','Schlaf & Meditation',137,[5658,618,2023,15911,1504,3899,1088,891,478,2292,883,73,685,419,61,232,108,39,41,50,98,906,1059,1027,479,68,22,9],'Calm 20 · Hatch 17 · Headspace 13','Napper 1,4 · Headspace 1,0',5,6,3,8,'Lücke eher Kultur als Angebot'],
+['tv','TV-Fernbedienung & Bildschirm teilen',134.4,[4136,413,615,12449,844,5082,1567,1501,272,1012,560,49,661,349,171,298,256,87,94,88,217,796,267,706,157,37,28,64],'TV Remote 24 · UniRemote 9','Bosman 0,6',6,8,2,5,'Massenware, lebt von Werbung'],
+['ortung','Familie orten',121.5,[2171,343,508,8094,485,2295,2163,825,386,1136,478,44,839,281,66,140,234,111,100,40,265,710,344,520,354,49,47,51],'Life360 94 · Find Air 10','Life360 1,2 · Findmykids 0,7',4,6,4,5,'Lücke, aber Datenschutz-Kultur'],
+['zyklus','Zyklus, Schwangerschaft & Baby',120.6,[11005,1323,2311,15497,1194,5455,3128,2687,647,2955,1324,116,1138,492,102,377,360,139,115,118,254,1071,1687,1624,848,153,79,128],'Flo 26 · Huckleberry 21 · Clue 12','Flo 3,1 · Clue 1,6',8,5,2,5,'gut versorgt'],
+['glaube','Bibel & Glaube',112.4,[3866,233,480,6938,319,1012,400,812,146,563,180,23,271,49,26,38,114,8,13,19,28,172,169,243,106,15,0,23],'Scroll The Bible 22 · Bible Chat 18','Scroll The Bible 1,9',1,7,4,8,'US-Bedürfnis, in Europa klein'],
+['rechn','Rechnungen & Angebote Selbständige',106.9,[6300,530,1077,41627,931,6918,801,2908,101,3048,1256,69,510,175,83,24,76,42,10,16,65,513,224,85,84,19,27,24],'QuickBooks 35 · Invoice Maker 13 · Invoice Simple 12','Accountable 1,7 · Billdu 0,8',7,6,4,5,'E-Rechnung 2027/28 als Anlass'],
+['rezept','Rezepte & Essensplanung',97.3,[9086,989,1388,8772,581,8233,2585,5450,507,1094,769,81,5730,381,77,319,341,108,73,54,321,827,730,673,418,62,57,74],'ReciMe 21 · NYT Cooking 11 · Whipp 8','mise 1,6 · Keto Rezepte 1,2',7,7,3,9,'gut versorgt'],
+['boerse','Börse & Geldanlage-Info',95.5,[16246,1152,3936,8555,443,3531,3746,2981,498,2517,1517,87,1085,450,122,509,423,119,79,271,404,1410,5158,786,471,147,30,120],'TradingView 21 · CNBC 17','TradingView 2,8 · getquin 1,3',7,4,2,4,'überversorgt'],
+['uebers','Übersetzer',90.4,[7151,1019,2523,4748,567,5568,4510,4197,661,1679,1306,151,1914,973,240,668,578,177,190,90,518,1535,1092,1167,692,71,52,125],'iTranslate 20 · Translator GO 17','iTranslate 1,5',8,6,1,8,'überversorgt'],
+['musik','Instrument lernen',80.2,[10727,1216,1789,8382,585,6233,2785,2227,271,4769,1079,105,1032,637,91,270,250,80,108,85,183,1514,1606,1993,1074,72,67,67],'Ultimate Guitar 25 · GuitarTuna 15','Ultimate Guitar 2,3',6,3,2,8,'überversorgt'],
+['gesundheit','Blutdruck, Puls & Gesundheitswerte',77.3,[2257,420,1028,4433,356,964,1525,796,182,243,283,86,271,191,46,107,130,23,53,17,108,316,114,255,108,21,26,28],'Blood Pressure Log 10 · Heart Beat 8','Hilo 0,9',6,6,5,2,'Lücke, aber Medizinprodukte-Recht'],
+['schule','Schule, Lernen & KI-Tutor',72.7,[11411,1412,1863,3148,438,4194,2470,2249,457,2394,1013,82,2358,1540,138,589,374,82,152,196,295,412,162,843,300,39,36,85],'Quizlet 22 · Gauth 7','Knowunity 5,2',8,5,3,7,'örtliche Champions'],
+['sammel','Sammeln: Münzen, Karten, Antik',72.2,[2890,376,334,3338,89,1226,1925,845,118,2670,388,32,226,233,49,76,55,37,35,16,155,401,394,257,94,17,0,14],'Card Ladder 13 · CollX 7','CoinIn 0,7 · Card Ladder 0,4',6,6,5,6,'mittlere Lücke (Kartenwert)'],
+['budget','Haushaltsbuch & Budget',65.4,[18730,982,1594,3968,352,3973,3544,2134,349,1835,1952,57,1550,337,101,860,364,112,82,246,383,601,3906,437,336,106,69,162],'Copilot 10 · Rocket Money 9 · YNAB 7','Finanzguru 5,5 · bonify 2,1',7,3,2,4,'US-Apps fehlen, örtliche gewinnen'],
+['lauf','Laufen, Rad & Outdoor-Sport',61.1,[13997,1747,3098,20282,1443,8297,3432,3040,639,5581,2489,165,1138,578,133,593,121,36,135,176,187,1818,1664,1899,699,88,54,47],'Strava 24 · AllTrails 16 · Runna 10','komoot 4,1 · Strava 2,5',8,3,1,8,'Europa stärker als USA'],
+['natur','Pflanzen & Natur bestimmen',52.7,[2121,288,810,3663,141,1254,1245,715,177,690,236,64,463,210,37,54,44,28,25,13,127,339,316,388,199,21,6,20],'PictureThis 29 · PlantIn 6','PictureThis 1,0',6,8,2,8,'halb gefüllt, gleiche Anbieter'],
+['coparent','Getrennte Eltern (Co-Parenting)',48.5,[0,0,116,1698,59,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,186,0,0,0,3,0,0],'TalkingParents 26 · OurFamilyWizard 22','kein Angebot in den Listen',4,8,9,7,'fast leer, Bedarf hier kleiner'],
+['flug','Flug-Tracker',48.4,[3077,405,626,4276,287,1204,1406,1277,249,889,256,27,459,116,57,161,156,43,39,38,196,660,360,333,288,25,23,31],'Flighty 10 · Flightradar24 7','Flightradar24 1,4',6,5,2,8,'gut versorgt'],
+['astro','Astrologie',39.8,[1360,234,370,1684,237,258,248,153,121,486,203,25,247,71,48,28,153,43,40,42,148,373,296,344,334,23,24,26],'CHANI 15 · Co–Star 8','Co–Star 0,3',4,7,5,8,'Lücke in FR/IT/ES, unsichere Nachfrage'],
+['medfach','Medizin-Wissen für Fachleute',33.9,[2216,372,286,841,67,935,681,455,110,263,246,31,591,95,16,80,83,47,28,30,109,114,94,117,138,21,0,22],'epocrates 11','AMBOSS 1,6',6,3,4,3,'Fachverlage, Haftung'],
+['paket','Paket-Verfolgung',33,[4247,537,494,4413,293,2757,2256,1350,335,1395,808,67,727,206,55,120,142,72,62,38,99,925,554,651,364,35,34,13],'Package Tracker 11','My Package 1,6',6,7,2,8,'überversorgt'],
+['wohn','Wohnen & Einrichten mit KI',31.7,[2210,171,375,1752,194,1345,774,1266,212,169,392,23,268,187,25,73,148,22,63,15,114,440,184,307,110,9,8,21],'AI Decor 5 · AI Home Design 5','magicplan 0,9',6,7,4,8,'klein, normal versorgt'],
+['erstatt','Geld zurückholen (Sammelklagen, Abos)',27.9,[237,0,40,435,46,84,0,178,22,0,90,0,0,0,7,39,46,0,0,0,14,0,214,44,0,7,2,0],'Collect 4 · Settlemate 4','–',3,5,6,3,'US-Recht, hier anders'],
+['km','Fahrtenbuch & Kilometer',22.8,[1347,103,325,1261,47,333,112,199,19,342,97,2,93,48,7,40,9,0,5,6,0,253,1034,54,164,4,1,0],'MileIQ 13 · Everlance 4','Driversnote 1,0 · Kilometra 0,2',7,9,7,7,'klein, aber leicht und halb leer'],
+['schnaeppchen','Schnäppchen & Preisalarme',20.7,[124,11,7,503,26,0,845,71,32,7,34,1,49,26,7,39,34,5,7,5,19,0,30,0,0,0,0,0],'Airclub 4 · Scavenger 3','MarkenDetektive 0,1',4,5,5,6,'US-Handel, hier Prospekt-Apps'],
+['fuehr','Führerschein-Theorie',14.3,[637,0,1016,3820,336,4062,161,0,0,479,293,0,357,0,0,0,0,0,0,0,15,15,0,0,0,0,0,0],'DMV Practice 5 · Zutobi 5','ClickClick 0,2',7,6,3,3,'amtliche Fragen in DE lizenzpflichtig'],
+['kfz','Auto: Fahrzeug-Check & Kauf',14.3,[438,146,174,32,0,1036,1342,14,17,225,270,17,71,42,8,26,74,21,19,4,41,6,0,3,19,0,2,6],'CARFAX 11','carVertical 0,4',6,3,5,6,'braucht Fahrzeugdaten'],
+['resale','Verkaufen & Wiederverkauf',12.5,[592,52,22,781,79,186,105,86,20,120,44,8,76,60,28,28,51,3,9,11,9,152,131,15,20,2,2,0],'SellRaze 5 · ThriftAI 2','SellRaze 0,2',6,7,4,7,'kleiner Markt (Wiederwert)']
+];
+const EUSP=C.reduce((s,c)=>s+SP[c],0);
+const fmt=(x,d=1)=>x>=100?Math.round(x).toLocaleString('de-DE'):x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const rows=M.map(m=>{
+  const [k,nm,us,ist,ut,dt,N,Mb,W,R,urt]=m;
+  let istSum=0,cap=0,real=0;
+  C.forEach((c,i)=>{const r=us*SP[c]/60;const v=ist[i]/1000;real+=r;istSum+=v;cap+=Math.min(v,r)});
+  const fill=cap/real;const gap=Math.max(0,real-cap);
+  const G=Math.min(10,3*Math.log10(Math.max(us,1)));const L=10*(1-fill);
+  const pts=Math.round(10*(0.20*G+0.25*L+0.15*N+0.15*Mb+0.15*W+0.10*R));
+  return {k,nm,us,ist,ut,dt,urt,istSum,real,fill,gap,pts};
+});
+function cls(p){return p>=60?'s-hi':p>=48?'s-md':'s-lo'}
+function draw(by){
+  const r=[...rows].sort((a,b)=>by=='pt'?b.pts-a.pts:by=='gap'?b.gap-a.gap:b.us-a.us);
+  document.querySelector('#mt tbody').innerHTML=r.map(x=>`<tr class="click" tabindex="0" data-k="${x.k}"><td><b>${x.nm}</b></td><td class="n">${fmt(x.us)}</td><td class="small">${x.ut}</td><td class="n">${fmt(x.istSum)}</td><td class="n">${fmt(x.real)}</td><td class="n">${Math.round(100*x.fill)} %</td><td class="n">${fmt(x.gap)}</td><td class="n"><span class="score ${cls(x.pts)}">${x.pts}</span></td><td class="small">${x.urt}</td></tr>`).join('');
+  ['us','pt','gap'].forEach(b=>document.getElementById('s-'+b).setAttribute('aria-pressed',b==by));
+  bind();
+}
+function hc(p){return p<25?'h0':p<50?'h1':p<80?'h2':p<=130?'h3':'h4'}
+function heat(){
+  const r=[...rows].sort((a,b)=>b.pts-a.pts);
+  let h='<thead><tr><th>Markt (nach Punkten)</th>'+C.map(c=>`<th class="n" title="${CN[c]}">${c.toUpperCase()}</th>`).join('')+'</tr></thead><tbody>';
+  h+=r.map(x=>'<tr class="click" tabindex="0" data-k="'+x.k+'"><td style="white-space:nowrap"><span class="score '+cls(x.pts)+'">'+x.pts+'</span> '+x.nm+'</td>'+C.map((c,i)=>{const re=x.us*SP[c]/60;const p=re>0?Math.round(100*(x.ist[i]/1000)/re):0;return `<td class="c ${hc(p)}" data-pk="${x.k}" data-c="${c}" title="${CN[c]}: ${p} %">${p}</td>`}).join('')+'</tr>').join('');
+  document.getElementById('ht').innerHTML=h+'</tbody>';
+  bind();
+}
+function detail(k){
+  const x=rows.find(r=>r.k==k);if(!x)return;curK=k;
+  document.getElementById('d-title').textContent=x.nm;
+  document.getElementById('d-sub').textContent=`USA: ${fmt(x.us)} Mio. $ pro Jahr (geschätzt). Größte US-Apps: ${x.ut}. In Deutschland vorn: ${x.dt}.`;
+  let h='<thead><tr><th>Land</th><th class="n">Einwohner (Mio.)</th><th class="n">Kaufkraft je Kopf (Tsd. $)</th><th class="n">Potenzial nach Formel</th><th class="n">Potenzial realistisch</th><th class="n">Ist (geschätzt)</th><th class="n">Erfüllt</th><th class="n">Lücke</th><th>Führende Apps im Land (Platz)</th></tr></thead><tbody>';
+  let t=[0,0,0,0];
+  h+=C.map((c,i)=>{const tr0='';const f=x.us*POP[c]/POP.us*PPP[c]/PPP.us;const r=x.us*SP[c]/60;const v=x.ist[i]/1000;const p=r?Math.round(100*v/r):0;t[0]+=f;t[1]+=r;t[2]+=v;t[3]+=Math.max(0,r-v);
+    return `<tr class="tap" data-pk="${k}" data-c="${c}"><td>${CN[c]}</td><td class="n">${fmt(POP[c])}</td><td class="n">${PPP[c]}</td><td class="n">${fmt(f,2)}</td><td class="n">${fmt(r,2)}</td><td class="n">${fmt(v,2)}</td><td class="n"><span class="score ${hc(p)}">${p} %</span></td><td class="n">${fmt(Math.max(0,r-v),2)}</td><td class="small">${appsShort(k,c)}</td></tr>`}).join('');
+  h+=`<tr><td><b>Europa gesamt</b></td><td></td><td></td><td class="n"><b>${fmt(t[0])}</b></td><td class="n"><b>${fmt(t[1])}</b></td><td class="n"><b>${fmt(t[2])}</b></td><td></td><td class="n"><b>${fmt(t[3])}</b></td><td></td></tr>`;
+  document.getElementById('dt').innerHTML=h+'</tbody>';
+  document.querySelectorAll('tr[data-k]').forEach(tr=>tr.classList.toggle('sel',tr.dataset.k==k));
+}
+function bind(){document.querySelectorAll('tr.click').forEach(tr=>{tr.onclick=()=>{detail(tr.dataset.k);document.getElementById('detail').scrollIntoView({behavior:'smooth',block:'start'})};tr.onkeydown=e=>{if(e.key=='Enter')tr.onclick()}})}
+['us','pt','gap'].forEach(b=>document.getElementById('s-'+b).onclick=()=>draw(b));
+draw('us');heat();detail('kraft');
+// Top 100 USA: [Name, Kategorie, US Mio$, Rang DE, EU-Länder, Europa Mio$]
+const T=[["ChatGPT","KI/Produktivität",1460,1,28,597],["TikTok","Unterhaltung",883,2,28,297],["YouTube","Video",790,3,28,209],["Instagram","Foto",419,6,28,131],["Peacock TV","Streaming",445,0,0,0],["Claude","KI/Produktivität",318,4,28,132],["Snapchat","Foto",266,5,27,140],["Paramount+","Streaming",298,0,0,0],["MONOPOLY GO!","Spiel",202,65,20,22],["Crunchyroll","Streaming",224,20,28,33],["LinkedIn","Business",169,12,28,93],["YouTube Music","Musik",170,36,28,34],["Gmail","Produktivität",213,46,28,44],["CapCut","Video",200,10,28,83],["Facebook","Sozial",132,87,28,23],["HBO Max","Streaming",180,0,17,26],["Roblox","Spiel",114,27,28,36],["Pandora","Musik",108,0,0,0],["Gossip Harbor","Spiel",103,11,28,53],["Disney+","Streaming",150,29,28,56],["Life360","Familie orten",94,0,5,12],["Royal Match","Spiel",90,14,28,41],["Duolingo","Sprachen",87,7,28,72],["Kingshot","Spiel",84,15,28,31],["Candy Crush Saga","Spiel",81,31,28,37],["Tinder","Partnersuche",78,8,28,92],["Whiteout Survival","Spiel",75,42,27,18],["X","Nachrichten",73,0,19,12],["Royal Kingdom","Spiel",71,48,27,18],["Grok","KI",160,35,28,29],["Google Photos","Foto",161,68,28,28],["Audible","Hörbücher",65,9,25,52],["Pokémon GO","Spiel",63,45,23,19],["Amazon Prime Video","Streaming",129,13,28,54],["Grindr","Partnersuche",66,50,28,24],["Telegram","Sozial",58,16,28,40],["Hulu","Streaming",113,0,0,0],["Dropbox","Produktivität",128,47,25,20],["Canva","Foto/Design",134,33,28,29],["onX Hunt","Jagd-Karten",53,0,0,0],["Cleanup","Speicher aufräumen",52,0,20,13],["Discord","Sozial",51,67,26,14],["Last Z","Spiel",49,57,26,14],["Toon Blast","Spiel",48,62,24,12],["DramaBox","Kurzserien",100,51,28,23],["LADDER","Krafttraining",51,0,0,3],["MyFitnessPal","Kalorien",46,0,6,8],["Hinge","Partnersuche",46,21,17,41],["Amazon Music","Musik",57,24,6,22],["Gardenscapes","Spiel",43,26,28,25],["Facetune","Foto",115,0,15,23],["ReelShort","Kurzserien",90,0,26,18],["Clapper","Sozial",43,0,0,8],["Township","Spiel",40,56,28,16],["Free Fire x NARUTO","Spiel",40,0,7,3],["Zenless Zone Zero","Spiel",39,0,3,2],["Tasty Travels","Spiel",38,64,28,15],["Jelly Busters","Spiel",38,98,5,5],["Last War","Spiel",37,43,23,21],["Match Factory!","Spiel",37,0,0,0],["DramaWave","Kurzserien",82,70,25,15],["ViX","Streaming",75,0,0,0],["Colony Flow!","Spiel",35,0,5,1],["SoundCloud","Musik",43,38,13,21],["Suno","KI-Musik",35,49,27,15],["FaceApp","Foto",101,32,26,28],["NYTimes","Nachrichten",39,0,0,5],["Perplexity","KI",107,82,10,16],["Twitch","Video",90,44,18,18],["Wyze","Smart Home",34,0,0,0],["Cowboy+","Sport-TV",36,0,0,1],["Homescapes","Spiel",31,58,28,15],["DRAGON BALL LEGENDS","Spiel",31,0,5,7],["NetShort","Kurzserien",70,71,24,15],["ESPN","Sport-TV",30,0,0,0],["The Zeus Network","Streaming",65,0,0,3],["Bus Traffic Fever!","Spiel",29,0,2,1],["Bumble","Partnersuche",29,25,23,23],["Clash of Clans","Spiel",29,23,28,26],["Lightning Link Casino","Spiel",28,0,0,0],["Total Battle","Spiel",28,76,15,8],["Blink Home Monitor","Smart Home",30,0,0,0],["Pixel Flow!","Spiel",27,0,1,0],["Block Out!","Spiel",27,0,5,3],["Umamusume","Spiel",27,0,1,0],["STARZ","Streaming",61,0,0,0],["Skylight","Fotorahmen",81,0,0,3],["Fishdom","Spiel",26,52,26,12],["Flo","Zyklus",28,53,22,15],["Coin Master","Spiel",25,18,28,40],["PUBG MOBILE","Spiel",25,17,27,26],["EA SPORTS FC Mobile","Spiel",25,93,20,9],["Feeld","Partnersuche",25,0,3,10],["NYT Games","Spiel",24,0,2,2],["Google Gemini","KI",92,0,16,20],["Strava","Sport",24,66,26,26],["Acrobat Reader","PDF",53,0,9,22],["Disney Solitaire","Spiel",24,59,14,13],["Cashman Casino","Spiel",23,0,0,0],["Screwdom","Spiel",23,0,1,0]];
+const grey=/Spiel|Streaming|Sozial|Nachrichten|Sport-TV|Kurzserien|Musik$|Video$|Smart Home|Fotorahmen/;
+document.querySelector('#tt tbody').innerHTML=T.map((t,i)=>`<tr data-ti="${i}" class="tap${grey.test(t[1])?' muted':''}"><td class="n">${i+1}</td><td>${t[0]}</td><td>${t[1]}</td><td class="n">${t[2]}</td><td class="n">${t[3]||'–'}</td><td class="n">${t[4]}</td><td class="n">${t[5]}</td></tr>`).join('');
+// Prognosen (Tsd. € brutto/Jahr): vorsichtig, mittel, gut je Jahr 1-3; Chance mittel/gut
+const F=[
+ ['Krafttraining nach Plan','DE, AT, CH zuerst, dann IT, ES, FR, PL',[5,20,40],[60,350,900],[200,1200,3000],'35 %','15 %'],
+ ['Fahrtenbuch fürs Finanzamt','DE, AT, CH, dann FR, IT, ES',[5,20,40],[40,150,300],[100,400,800],'40 %','15 %'],
+ ['Jagd- und Revierkarte','DE, AT, CH, dann SE, FR, PL',[5,20,40],[50,250,600],[150,800,2000],'30 %','12 %'],
+ ['E-Rechnung für Handwerker','DE, AT, dann FR, IT',[5,15,30],[40,200,500],[120,700,1500],'30 %','12 %'],
+ ['Getrennte Eltern','DE, AT, CH',[3,10,20],[20,80,180],[60,250,500],'35 %','15 %']
+];
+const e=v=>v>=1000?(v/1000).toLocaleString('de-DE',{maximumFractionDigits:1})+' Mio. €':v+'.000 €';
+document.getElementById('fc').innerHTML=F.map(f=>`<div class="box"><h3>${f[0]}</h3><p class="small muted">${f[1]}</p><table><thead><tr><th>Verlauf</th><th class="n">Jahr 1</th><th class="n">Jahr 2</th><th class="n">Jahr 3</th></tr></thead><tbody>
+<tr><td>vorsichtig <span class="small muted">(häufigster Fall)</span></td>${f[2].map(v=>`<td class="n">${e(v)}</td>`).join('')}</tr>
+<tr><td>mittel <span class="small muted">(${f[5]})</span></td>${f[3].map(v=>`<td class="n"><b>${e(v)}</b></td>`).join('')}</tr>
+<tr><td>gut <span class="small muted">(${f[6]})</span></td>${f[4].map(v=>`<td class="n">${e(v)}</td>`).join('')}</tr></tbody></table></div>`).join('');
+
+// ===== Teil 2 =====
+const PLAN={kal:['GainPlate, Ketoblick, Grünteller, Menüwahl',0,400,'run','startet sowieso · Jan 2027, ES/IT ab März'],kraft:['Haltungscheck (als Baustein)',10,900,'new','neu bauen · Start Apr 2027'],jagd:['',12,600,'new','neu bauen · Start Mai 2027'],km:['',5,300,'new','neu bauen · Start Feb 2027'],coparent:['',6,180,'new','neu bauen · Start Okt 2027'],rechn:['Handfest (umbauen)',8,500,'take','Handfest umbauen zu Angebot und E-Rechnung · Sep 2027'],sammel:['Kartenwert',3,150,'take','übernehmen, sobald Preisquelle steht · Jun 2027'],schule:['Rotstift',3,100,'take','übernehmen nach Rechtsprüfung · Jul 2027'],resale:['Wiederwert',0,40,'run','startet sowieso · Jan 2027'],natur:['',0,0,'no','nicht geplant']};
+const EXTRA=[
+ {k:'x_angeln',nm:'Angeln: Fänge, Regeln, Spots',us:25.9,real:10.6,fill:69,ours:'Fangbuch',w:2,y3:150,d:'take',dt:'übernehmen · März 2027 (Saisonbeginn)'},
+ {k:'x_menu',nm:'Speisekarte: gesund bestellen',us:6.9,real:2.8,fill:0,ours:'Menüwahl',w:1,y3:0,d:'func',dt:'als Funktion in GainPlate'},
+ {k:'x_zutat',nm:'Zutaten-Scanner (Yuka-Art)',us:9.9,real:4.0,fill:70,ours:'Zutatenklar, Spurenfrei',w:0,y3:20,d:'run',dt:'startet sowieso · Spurenfrei als Funktion'},
+ {k:'x_antik',nm:'Antiquitäten bestimmen und bewerten',us:4.7,real:1.9,fill:44,ours:'Fundwert',w:3,y3:40,d:'take',dt:'übernehmen · Aug 2027'},
+ {k:'x_schw',nm:'Schwangerschaft',us:15.4,real:6.3,fill:86,ours:'Bauchgefühl',w:3,y3:40,d:'take',dt:'übernehmen, klein · Aug 2027'},
+ {k:'x_garten',nm:'Garten und Rasen',us:4.9,real:2.0,fill:74,ours:'Rasenrat',w:3,y3:0,d:'no',dt:'eher nicht'},
+ {k:'x_kuehl',nm:'Kühlschrank-Rezepte',us:1.6,real:0.6,fill:26,ours:'Restlos',w:4,y3:0,d:'no',dt:'eher nicht'}
+];
+const all=rows.map(r=>{const p=PLAN[r.k];return {k:r.k,nm:r.nm,us:r.us,real:r.real,gap:r.gap,fill:Math.round(100*r.fill),ours:p?p[0]:'',w:p&&p[1]!==undefined&&p[3]!='no'?p[1]:null,y3:p?p[2]:0,d:p?p[3]:'',dt:p?p[4]:'nicht geplant'}});
+EXTRA.forEach(e=>all.push({...e,gap:e.real*(1-e.fill/100)}));
+const dcls={run:'d-run',take:'d-take',func:'d-func',later:'d-later',no:'d-no',new:'d-new'};
+document.querySelector('#gt tbody').innerHTML=all.sort((a,b)=>b.gap-a.gap).map(x=>{const pw=x.y3&&x.w!==null?(x.w===0?'läuft':Math.round(x.y3/x.w)+' Tsd.'):'–';
+ return `<tr data-pk="${x.k}" class="tap${x.ours?' ourrow':''}"><td><b>${x.nm}</b></td><td>${x.ours?'<span class="tag ours">unsere</span> '+x.ours:''}</td><td class="n">${fmt(x.us)}</td><td class="n">${fmt(x.real)}</td><td class="n"><b>${fmt(x.gap)}</b></td><td class="n">${x.fill} %</td><td class="n">${x.w===null?'–':x.w===0?'läuft':x.w+' Wo.'}</td><td class="n">${x.y3?x.y3.toLocaleString('de-DE'):'–'}</td><td class="n">${pw}</td><td>${x.d?`<span class="tag ${dcls[x.d]}">${x.dt}</span>`:'<span class="small muted">nicht geplant</span>'}</td></tr>`}).join('');
+// Unsere 27
+const O=[
+ ['GainPlate',92,'Kalorien: USA 150 Mio. $, Europa zu 87 % gefüllt, ES 35 %, IT 61 %','run','Jan 2027','Größter bewiesener Markt. Früh nach Spanien und Italien.'],
+ ['Fangbuch',87,'Angeln: USA 26 Mio. $, Europa zu 69 % gefüllt, in DE nur kleine Apps','take','März 2027','Fast fertig, Saison ab März, teilt Karten und Regeln mit der Jagd-App.'],
+ ['Kartenwert',82,'Sammelkarten und Münzen: USA 72 Mio. $, Europa zu 51 % gefüllt','take','Juni 2027','Größte Lücke unter unseren Apps. Nur mit erlaubter Euro-Preisquelle.'],
+ ['Handfest',56,'Angebote und Rechnungen: USA 107 Mio. $, IT/PL/Osteuropa kaum gefüllt','take','Sep 2027','Umbau: vom Kunden-Prüfer zum Angebots- und E-Rechnungs-Werkzeug für Handwerker (Pflicht ab 2027/28).'],
+ ['Rotstift',89,'Lernen und KI-Tutor: USA 73 Mio. $, Europa zu 86 % gefüllt','take','Juli 2027','Note hoch, Eltern-Nische neu. Erst nach der Rechtsfrage.'],
+ ['Wiederwert',87,'Wiederverkauf: USA 12,5 Mio. $, Europa zu 52 % gefüllt','run','Jan 2027','Läuft, aber kleiner Markt und Kleinanzeigen hat die Funktion gratis.'],
+ ['Haltungscheck',83,'unter Messschwelle als eigene App','func','April 2027','Wird Baustein der Krafttraining-App (Technik prüfen).'],
+ ['Bauchgefühl',66,'Schwangerschaft: USA 15 Mio. $, Europa zu 86 % gefüllt','take','Aug 2027','Eigener Blickwinkel (Essen nach deutschen Regeln). Fachliche Prüfung nötig.'],
+ ['Zutatenklar',86,'Zutaten-Scanner: USA 10 Mio. $ (fast nur Yuka), Halal unter Messschwelle','run','Jan 2027','Läuft nach deiner Wahl. Bewiesener Markt nur für allgemeine Zutaten-Scanner.'],
+ ['Fundwert',85,'Antiquitäten: USA 4,7 Mio. $, Europa zu 44 % gefüllt','take','Aug 2027','Fast fertig, Lücke vorhanden, Markt klein.'],
+ ['Ketoblick',82,'Keto: USA unter Messschwelle, in DE eine Keto-Rezept-App mit ≈ 1,2 Mio. $','func','mit GainPlate','Als Ernährungsform in GainPlate.'],
+ ['Grünteller',81,'Vegan: unter Messschwelle','func','mit GainPlate','Als Ernährungsform in GainPlate.'],
+ ['Menüwahl',45,'Speisekarte: USA 7 Mio. $ (MenuFit), Europa leer','func','mit GainPlate','Als Funktion „Im Restaurant“ in GainPlate.'],
+ ['Spurenfrei',72,'Allergien: USA 1,3 Mio. $','func','mit Zutatenklar','Als Profil in Zutatenklar.'],
+ ['Haarbild',86,'Haarausfall unter Messschwelle (Frisuren-Apps 17 Mio. $ sind etwas anderes)','later','2028','Fast fertig. Mitnehmen, wenn Kapazität frei ist.'],
+ ['Habgut',79,'Hausrat-Inventar: USA 0,4 Mio. $','later','2028','Fast fertig, kleiner Markt.'],
+ ['Wandklar',79,'Schimmel: unter Messschwelle','later','2028','Echter Bedarf in DE, aber kein bewiesener Zahlungsmarkt.'],
+ ['Briefklar',51,'Behördenbriefe: unter Messschwelle','later','2028','Großer Bedarf, aber ChatGPT kostenlos; erst mit klarem Vorteil.'],
+ ['Stilfaden',81,'Kleiderschrank: unter Messschwelle','no','–','Gratis-Konkurrenz (Whering, Alta).'],
+ ['Formwerk',56,'Körper-Analyse: unter Messschwelle','no','–','Apple streng bei Körperfotos.'],
+ ['Pfotencheck',59,'Tier-Gesundheit: unter Messschwelle','no','–','Viele Apps, kein Zahlungsbeleg.'],
+ ['Rasenrat',56,'Garten: USA 4,9 Mio. $, Europa zu 74 % gefüllt','no','–','Klein und gut versorgt.'],
+ ['Restlos',47,'Kühlschrank-Rezepte: USA 1,6 Mio. $','no','–','SuperCook gratis.'],
+ ['Leichtraum',70,'Ausmisten: unter Messschwelle','no','–','Putz-Apps leben ohne Foto.'],
+ ['Farbsaison',68,'Farbtyp: unter Messschwelle','no','–','Sehr viele Apps.'],
+ ['Lächelcheck',73,'Zähne: unter Messschwelle','no','–','Keine App mit Nutzerschaft.'],
+ ['Entdeckerfuchs',69,'Kinder: unter Messschwelle','no','–','Kinder-Regeln streng, kein Zahlungsbeleg.']
+];
+const dl={run:'startet sowieso',take:'übernehmen',func:'als Funktion',later:'später mitnehmen',no:'eher nicht'};
+const OK={"GainPlate": "kal", "Fangbuch": "x_angeln", "Kartenwert": "sammel", "Handfest": "rechn", "Rotstift": "schule", "Wiederwert": "resale", "Haltungscheck": "kraft", "Bauchgefühl": "x_schw", "Zutatenklar": "x_zutat", "Fundwert": "x_antik", "Ketoblick": "kal", "Grünteller": "kal", "Menüwahl": "x_menu", "Spurenfrei": "x_zutat", "Rasenrat": "x_garten", "Restlos": "x_kuehl"};
+document.querySelector('#ot tbody').innerHTML=O.map((o,i)=>`<tr data-pk="${OK[o[0]]||''}" data-app="${o[0]}" class="tap${i<10?' top10':''}"><td class="n">${i<10?i+1:'–'}</td><td><b>${o[0]}</b></td><td class="n">${o[1]}</td><td class="small">${o[2]}</td><td><span class="tag ${dcls[o[3]]}">${dl[o[3]]}</span></td><td class="small">${o[4]}</td><td class="small">${o[5]}</td></tr>`).join('');
+// Stufenplan: [Name, Baubeginn (Monat ab Dez 2026 = 0), Start, J1, J2, J3 (Tsd. € brutto), neu?]
+const P=[
+ ['GainPlate',0,1,30,150,400,0],['Wiederwert',0,1,5,20,40,0],['Zutatenklar',0,1,3,10,20,0],
+ ['Fahrtenbuch',1,2,40,150,300,1],['Fangbuch',1,3,15,60,150,0],['Krafttraining',1,4,60,350,900,1],
+ ['Jagd- und Revierkarte',2,5,50,250,600,1],['Kartenwert',5,6,15,60,150,0],['Rotstift',6,7,10,40,100,0],
+ ['Fundwert',7,8,5,20,40,0],['Bauchgefühl',7,8,5,20,40,0],['E-Rechnung (aus Handfest)',7,9,40,200,500,1],
+ ['Getrennte Eltern',8,10,20,80,180,1],['Haarbild, Habgut, Wandklar, Briefklar',13,14,12,40,80,0]
+];
+const MN=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+const ml=i=>{const m=(11+i)%12,y=2026+Math.floor((11+i)/12);return MN[m]+' '+String(y).slice(2)};
+let g='<thead><tr><th>App</th>'+Array.from({length:19},(_,i)=>`<th class="n small">${ml(i)}</th>`).join('')+'</tr></thead><tbody>';
+g+=P.map(p=>'<tr><td style="white-space:nowrap">'+(p[6]?'<span class="tag d-new">neu</span> ':'<span class="tag ours">unsere</span> ')+p[0]+'</td>'+Array.from({length:19},(_,i)=>`<td class="gc ${i>=p[2]?'live':i>=p[1]?'build':''}"></td>`).join('')+'</tr>').join('');
+document.getElementById('gantt').innerHTML=g+'</tbody><tfoot><tr><td colspan="20" class="small muted"><span class="sw build"></span> im Bau &nbsp; <span class="sw live"></span> im Store</td></tr></tfoot>';
+function rr(p,k){const r1=2*p[3],r2=Math.max(r1,2*p[4]-r1),r3=Math.max(r2,2*p[5]-r2);if(k<=0)return 0;if(k<=12)return r1*k/12;if(k<=24)return r1+(r2-r1)*(k-12)/12;if(k<=36)return r2+(r3-r2)*(k-24)/12;return r3}
+const N=37,series={m:[],g:[],s:[],c:[]};const st={m:false,g:false,s:false};
+for(let i=0;i<N;i++){
+ const gross=P.reduce((s,p)=>s+rr(p,i-p[2])*1000/12,0);
+ const fix=(i==0?200:i<6?400:i<13?600:800)+(i>=1?150:0)+8+(i==3?1000:0);
+ [['m',1],['g',0.4],['s',0.15]].forEach(([k,f])=>{const gr=gross*f;const c=fix+0.06*gr+(st[k]?2000:0)+(i>=13?0.10*gr:0);const p=0.714*gr-c;if(p>8000)st[k]=true;series[k].push(p);if(k=='g')series.c.push(c)});
+}
+const W=900,H=300,pl=62,pr2=12,pt=12,pb=34;const all3=[...series.m,...series.g,...series.s,...series.c];
+const ymax=Math.ceil(Math.max(...all3)/20000)*20000,ymin=Math.min(0,Math.floor(Math.min(...all3)/5000)*5000);
+const X=i=>pl+(W-pl-pr2)*i/(N-1),Y=v=>pt+(H-pt-pb)*(ymax-v)/(ymax-ymin);
+let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gewinn pro Monat">`;
+for(let v=ymin;v<=ymax;v+=20000){s+=`<line x1="${pl}" x2="${W-pr2}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${(v/1000).toLocaleString('de-DE')} Tsd. €</text>`}
+s+=`<line x1="${pl}" x2="${W-pr2}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)" stroke-width="1"/>`;
+for(let i=0;i<N;i+=6)s+=`<text x="${X(i)}" y="${H-12}" text-anchor="middle" font-size="11" fill="var(--muted)">${ml(i)}</text>`;
+const path=(a,col,w,dash)=>`<path d="${a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" ${dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round"/>`;
+s+=path(series.c,'var(--over)',2,true)+path(series.s,'var(--muted)',2)+path(series.g,'var(--accent)',2.5)+path(series.m,'var(--gap)',2);
+s+=`<circle cx="${X(N-1)}" cy="${Y(series.g[N-1])}" r="4" fill="var(--accent)"/><line id="hx" x1="0" x2="0" y1="${pt}" y2="${H-pb}" stroke="var(--muted)" stroke-width="1" visibility="hidden"/><rect x="${pl}" y="${pt}" width="${W-pl-pr2}" height="${H-pt-pb}" fill="transparent" id="hit"/></svg><div id="tip" class="tip" hidden></div>`;
+document.getElementById('chart').innerHTML=s;
+const svg=document.querySelector('#chart svg'),tip=document.getElementById('tip'),hx=document.getElementById('hx');
+const eur=v=>Math.round(v).toLocaleString('de-DE')+' €';
+svg.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect();const x=(e.clientX-r.left)*W/r.width;const i=Math.max(0,Math.min(N-1,Math.round((x-pl)/(W-pl-pr2)*(N-1))));hx.setAttribute('x1',X(i));hx.setAttribute('x2',X(i));hx.setAttribute('visibility','visible');tip.hidden=false;tip.innerHTML=`<b>${ml(i)}</b><br>Alle Apps mittel: ${eur(series.m[i])}<br>Gemischt: ${eur(series.g[i])}<br>Alle schwach: ${eur(series.s[i])}<br>Kosten (gemischt): ${eur(series.c[i])}`;const px=X(i)*r.width/W;tip.style.left=Math.min(px+10,r.width-190)+'px';tip.style.top='10px'});
+svg.addEventListener('pointerleave',()=>{tip.hidden=true;hx.setAttribute('visibility','hidden')});
+const yr=(a,y)=>a.slice(1+12*(y-1),13+12*(y-1)).reduce((s,v)=>s+v,0);
+const fm=(k,y)=>(yr(series[k],y)/1000).toLocaleString('de-DE',{maximumFractionDigits:0})+' Tsd. €';
+const firstPos=k=>{const i=series[k].findIndex((v,j)=>j>3&&v>0);return i<0?'nicht bis Ende 2029':ml(i)};
+document.getElementById('pk').innerHTML=[1,2,3].map(y=>`<div class="kpi"><span class="muted small">Gewinn ${2026+y}, gemischt</span><b>${fm('g',y)}</b><span class="small muted">alle mittel: ${fm('m',y)} · alle schwach: ${fm('s',y)}</span></div>`).join('')+`<div class="kpi"><span class="muted small">Jeden Monat im Plus ab</span><b>${firstPos('g')}</b><span class="small muted">alle mittel: ${firstPos('m')} · alle schwach: ${firstPos('s')}</span></div>`;
+
+// ===== Antippen: Zusatzinfos =====
+const NAMES={x_angeln:'Angeln',x_menu:'Speisekarte',x_zutat:'Zutaten- und Allergie-Scanner',x_antik:'Antiquitäten',x_schw:'Schwangerschaft',x_garten:'Garten und Rasen',x_kuehl:'Kühlschrank-Rezepte'};
+const mname=k=>(rows.find(r=>r.k==k)||{}).nm||NAMES[k]||k;
+function appsShort(k,c){const a=cellApps(k,c);if(a===null)return '…';if(!a.length)return '<span class="muted">keine in den Top 100</span>';return a.map(x=>`${x[0]} <span class="muted">(${x[1]})</span>`).join(' · ')}
+function appTable(k,c){const a=cellApps(k,c);if(a===null)return '<p class="ex">Daten laden noch …</p>';if(!a.length)return `<p class="small">In ${CNX[c]} steht keine passende App unter den 100 umsatzstärksten ihrer Kategorie. Das heißt: Umsatz je App dort unter der Messschwelle, oder die App heißt anders als erwartet.</p>`;
+ return '<table><thead><tr><th>App</th><th>Platz in Apples Rangliste</th><th class="n">≈ $ pro Jahr</th></tr></thead><tbody>'+a.map(x=>`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td class="n">${Number(x[2]).toLocaleString('de-DE')}.000</td></tr>`).join('')+'</tbody></table>'}
+const EXPL='<p class="ex">Platz: gemessen in Apples Liste „Umsatzstärkste Apps“ des Landes, 3.12.2026. Betrag: geschätzt aus dem Platz (Kategorieplatz → vergleichbarer Gesamtplatz → Umsatzkurve, Platz 1 USA ≈ 4 Mio. $/Tag, verkleinert mit dem Anteil des Landes an den App-Ausgaben). Nur iPhone, Genauigkeit etwa halb bis doppelt.</p>';
+function show(html){document.getElementById('popc').innerHTML=html;document.getElementById('pop').hidden=false}
+document.getElementById('popx').onclick=()=>{document.getElementById('pop').hidden=true};
+document.addEventListener('keydown',e=>{if(e.key=='Escape')document.getElementById('pop').hidden=true});
+function marketPop(k,c){const x=rows.find(r=>r.k==k);let h=`<h3>${mname(k)} · ${CNX[c]}</h3>`;
+ if(x&&c!='us'){const i=C.indexOf(c);const re=x.us*SP[c]/60,v=x.ist[i]/1000;h+=`<p class="small">Erwartbar realistisch ≈ ${fmt(re,2)} Mio. $, Ist ≈ ${fmt(v,2)} Mio. $, also ${re?Math.round(100*v/re):0} % erfüllt. Lücke ≈ ${fmt(Math.max(0,re-v),2)} Mio. $ pro Jahr.</p>`}
+ h+=appTable(k,c);if(c!='us'){h+='<p class="small"><b>Zum Vergleich USA:</b></p>'+appTable(k,'us')}return h+EXPL}
+document.addEventListener('click',e=>{
+ const td=e.target.closest('td[data-c],tr[data-c]');if(td&&td.dataset.pk){e.stopPropagation();curK=td.dataset.pk;show(marketPop(td.dataset.pk,td.dataset.c));return}
+ const tr=e.target.closest('tr[data-pk]');if(tr&&tr.closest('#gt,#ot')){const k=tr.dataset.pk;if(!k){const nm=tr.dataset.app;show(`<h3>${nm}</h3><p class="small">Für diese Idee steht in keinem der 29 Länder eine passende App unter den 100 umsatzstärksten ihrer Kategorie. Ein Markt ist damit nicht bewiesen.</p>`+EXPL);return}
+  show(`<h3>${mname(k)}${tr.dataset.app?' · unsere App '+tr.dataset.app:''}</h3><p class="small"><b>USA:</b></p>${appTable(k,'us')}<p class="small"><b>Deutschland:</b></p>${appTable(k,'de')}<p class="small"><b>Österreich:</b></p>${appTable(k,'at')}<p class="ex">Alle Länder: in der Wärmekarte die Zelle antippen.</p>`+EXPL);return}
+ const t=e.target.closest('tr[data-ti]');if(t){const a=T[+t.dataset.ti];show(`<h3>${a[0]}</h3><table><tbody><tr><td>Kategorie</td><td>${a[1]}</td></tr><tr><td>Platz USA (gesamt, gemessen)</td><td>${+t.dataset.ti+1}</td></tr><tr><td>Umsatz USA (geschätzt)</td><td>≈ ${a[2]} Mio. $ pro Jahr</td></tr><tr><td>Platz Deutschland (gesamt)</td><td>${a[3]||'nicht unter den Top 100'}</td></tr><tr><td>In wie vielen von 28 EU-Ländern unter den Top 100</td><td>${a[4]}</td></tr><tr><td>Europa zusammen (geschätzt)</td><td>≈ ${a[5]} Mio. $ pro Jahr</td></tr></tbody></table>`+EXPL)}
+},true);
+fetch('zellen.json').then(r=>r.json()).then(j=>{CELL=j;detail(curK)}).catch(()=>{});
+// ===== Teil 3 =====
+let WD=null,wf='all',lv='uso';
+const CNW={...CNX};
+const wfmt=x=>x>=10?Math.round(x).toLocaleString('de-DE'):x.toLocaleString('de-DE',{maximumFractionDigits:1});
+function wRows(){if(!WD)return[];const q=(document.getElementById('wq').value||'').toLowerCase();
+ return WD.top.map((a,i)=>({a,i})).filter(({a})=>{const g=a[2]=='Spiele';const ex=a[4]?a[5]/(a[4]*0.41):9;
+  if(wf=='app'&&g)return false;if(wf=='game'&&!g)return false;if(wf=='gap'&&!(a[4]>=3&&ex<0.25))return false;if(wf=='eu'&&a[4]>0)return false;if(wf=='new'&&a[3]<'2025')return false;
+  return !q||(a[0]+' '+a[1]+' '+a[2]).toLowerCase().includes(q)})}
+function wRender(){const r=wRows();document.getElementById('wn').textContent=WD?r.length+' Apps':'lädt …';
+ document.querySelector('#wt tbody').innerHTML=r.map(({a,i})=>{const ex=a[4]?Math.round(100*a[5]/(a[4]*0.41))+' %':'nur Europa';
+  return `<tr class="tap" data-wi="${i}"><td class="n">${i+1}</td><td><b>${a[0]}</b><br><span class="muted small">${a[1]}</span></td><td>${a[2]}</td><td class="n">${a[3].slice(0,4)}</td><td class="n">${a[4]?wfmt(a[4]):'–'}</td><td class="n">${wfmt(a[5])}</td><td class="n">${a[6]}</td><td class="n">${ex}</td></tr>`}).join('')}
+const LX={uso:'US-Apps mit mindestens 4 Mio. $ pro Jahr, die in höchstens 2 der 28 Länder in einer Umsatz-Liste stehen (ohne Spiele). Vieles davon ist US-gebunden (Fernsehen, Banken); die baubaren Ideen stehen in der Auswahl darunter.',
+ euc:'Apps mit mindestens 0,8 Mio. $ in Europa, nicht in den US-Listen und in höchstens 10 Ländern: örtliche Erfolge, die man in weitere Länder bringen kann (deine „Nische 2“).',
+ neu:'Apps (ohne Spiele), die seit Januar 2025 erschienen sind, nach Umsatz USA + Europa. Zeigt, welche neuen Kategorien gerade Geld verdienen.',
+ neug:'Spiele seit Januar 2025. Puzzle-Spiele dominieren; sie leben von großen Werbebudgets.',
+ free:'Neue Apps seit 2025, die in den Gratis-Listen (Downloads) von 10 Ländern weit oben stehen. Frühe Trends, bevor Umsatz sichtbar ist. Punkte: je Liste 25 für Platz 1 bis 1 für Platz 25.',
+ paid:'Neue Apps seit 2025 in den Kauf-Listen (Einmalkauf statt Abo), 10 Länder.'};
+function lRender(){document.querySelectorAll('#lv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==lv));document.getElementById('lvx').textContent=LX[lv];
+ const th=document.querySelector('#lt thead'),tb=document.querySelector('#lt tbody');if(!WD){tb.innerHTML='<tr><td>lädt …</td></tr>';return}
+ const L=WD[lv];
+ if(lv=='free'||lv=='paid'){th.innerHTML='<tr><th>App</th><th>Kategorie</th><th class="n">Seit</th><th class="n">Punkte</th><th>Wo (Land, Kategorie, Platz)</th></tr>';
+  tb.innerHTML=L.map(a=>`<tr><td><b>${a[0]}</b><br><span class="muted small">${a[1]}</span></td><td>${a[2]}</td><td class="n">${a[3]}</td><td class="n">${a[4]}</td><td class="small">${a[5].split(';').map(x=>{const p=x.split('~');return CNW[p[0]]+' '+p[1]+' '+p[2]}).join(' · ')}</td></tr>`).join('');return}
+ th.innerHTML='<tr><th>App</th><th>Kategorie</th><th class="n">Seit</th><th class="n">USA</th><th class="n">Europa</th><th class="n">EU-Länder</th></tr>';
+ tb.innerHTML=L.map((a,i)=>`<tr class="tap" data-li="${i}"><td><b>${a[0]}</b><br><span class="muted small">${a[1]}</span></td><td>${a[2]}</td><td class="n">${a[3]}</td><td class="n">${a[4]?wfmt(a[4]):'–'}</td><td class="n">${a[5]?wfmt(a[5]):'–'}</td><td class="n">${a[6]}</td></tr>`).join('')}
+function wPop(a){const det=a[7].split(';').map(x=>x.split('~'));
+ const miss=CI.filter(c=>!det.some(d=>d[0]==c)).map(c=>CNW[c]);
+ return `<h3>${a[0]}</h3><p class="small muted">${a[1]} · ${a[2]} · im Store seit ${a[3]}</p><p class="small">USA ≈ ${a[4]?wfmt(a[4]):0} Mio. $, Europa ≈ ${wfmt(a[5])} Mio. $ pro Jahr.</p><table><thead><tr><th>Land</th><th>Platz in Apples Liste</th><th class="n">≈ $ pro Jahr</th></tr></thead><tbody>`+det.sort((x,y)=>y[1]-x[1]).map(d=>`<tr><td>${CNW[d[0]]}</td><td>${d[2]}</td><td class="n">${Number(d[1]).toLocaleString('de-DE')}.000</td></tr>`).join('')+`</tbody></table>`+(miss.length?`<p class="small"><b>Nicht in den Umsatz-Listen:</b> ${miss.join(', ')}</p>`:'')+EXPL}
+document.getElementById('wf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wf=b.dataset.f;document.querySelectorAll('#wf button').forEach(x=>x.setAttribute('aria-pressed',x==b));wRender()});
+document.getElementById('wq').addEventListener('input',wRender);
+document.getElementById('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lv=b.dataset.l;lRender()});
+document.addEventListener('click',e=>{const t=e.target.closest('tr[data-wi]');if(t){show(wPop(WD.top[+t.dataset.wi]));return}const l=e.target.closest('tr[data-li]');if(l){show(wPop(WD[lv][+l.dataset.li]))}});
+wRender();lRender();
+fetch('welt.json').then(r=>r.json()).then(j=>{WD=j;wRender();lRender()}).catch(()=>{document.getElementById('wn').textContent='Daten konnten nicht geladen werden'});
+</script>

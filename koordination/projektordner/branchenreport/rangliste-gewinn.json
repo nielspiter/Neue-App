@@ -1,0 +1,1046 @@
+{
+"kennzahl": "Gewinn bis Ende 2029 je Agententag (Erwartung)",
+"gruppen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"apps": [
+{
+"key": "gainplate",
+"name": "GainPlate (Kalorien)",
+"unsere": true,
+"markt": "kal",
+"aehnlichkeit": "hoch",
+"hinweis": "Kalorien: DACH voll, Lücke in ES/IT",
+"bau_agententage": 15,
+"agententage_gesamt": 27,
+"einmalig": 3000,
+"laufend": 55,
+"ki": true,
+"laender": {
+"DACH": {
+"umsatz_reif_mittel": 92721,
+"gewinn_bis_2029": 36653,
+"uebersetzung_at": 0
+},
+"Englisch (GB, IE)": {
+"umsatz_reif_mittel": 81321,
+"gewinn_bis_2029": 27302,
+"uebersetzung_at": 2
+},
+"Süden (FR, IT, ES, PT)": {
+"umsatz_reif_mittel": 366972,
+"gewinn_bis_2029": 101411,
+"uebersetzung_at": 4
+},
+"Rest Europa (NL, BE, PL, Nordländer u. a.)": {
+"umsatz_reif_mittel": 187971,
+"gewinn_bis_2029": 38739,
+"uebersetzung_at": 6
+}
+},
+"ausrollen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"gewinn_bis_2029": 200700,
+"gewinn_je_agententag": 7433,
+"roi": 58.9,
+"plan_platz": 1,
+"empfehlung": "läuft",
+"warum": "startet Januar"
+},
+{
+"key": "kartenwert",
+"name": "Kartenwert (Sammelkarten)",
+"unsere": true,
+"markt": "sammel",
+"aehnlichkeit": "hoch",
+"hinweis": "Link zu echten Verkäufen statt Preisquelle",
+"bau_agententage": 15,
+"agententage_gesamt": 30,
+"einmalig": 1000,
+"laufend": 25,
+"ki": true,
+"laender": {
+"DACH": {
+"umsatz_reif_mittel": 236274,
+"gewinn_bis_2029": 96222,
+"uebersetzung_at": 0
+},
+"Englisch (GB, IE)": {
+"umsatz_reif_mittel": 194574,
+"gewinn_bis_2029": 66584,
+"uebersetzung_at": 3
+},
+"Süden (FR, IT, ES, PT)": {
+"umsatz_reif_mittel": 265297,
+"gewinn_bis_2029": 73286,
+"uebersetzung_at": 5
+},
+"Rest Europa (NL, BE, PL, Nordländer u. a.)": {
+"umsatz_reif_mittel": 226433,
+"gewinn_bis_2029": 47175,
+"uebersetzung_at": 7
+}
+},
+"ausrollen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"gewinn_bis_2029": 281817,
+"gewinn_je_agententag": 9394,
+"roi": 194.4,
+"plan_platz": 2,
+"empfehlung": "bauen",
+"warum": "unsere, fast fertig"
+},
+{
+"key": "gesundheit",
+"name": "Blutdruck- und Werte-Tagebuch",
+"unsere": false,
+"markt": "gesundheit",
+"aehnlichkeit": "niedrig",
+"hinweis": "nur Tagebuch, keine Diagnose (sonst Medizinprodukt)",
+"bau_agententage": 20,
+"agententage_gesamt": 35,
+"einmalig": 3000,
+"laufend": 0,
+"ki": false,
+"laender": {
+"DACH": {
+"umsatz_reif_mittel": 207975,
+"gewinn_bis_2029": 93056,
+"uebersetzung_at": 0
+},
+"Englisch (GB, IE)": {
+"umsatz_reif_mittel": 124617,
+"gewinn_bis_2029": 46666,
+"uebersetzung_at": 3
+},
+"Süden (FR, IT, ES, PT)": {
+"umsatz_reif_mittel": 262423,
+"gewinn_bis_2029": 79420,
+"uebersetzung_at": 5
+},
+"Rest Europa (NL, BE, PL, Nordländer u. a.)": {
+"umsatz_reif_mittel": 260862,
+"gewinn_bis_2029": 59838,
+"uebersetzung_at": 7
+}
+},
+"ausrollen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"gewinn_bis_2029": 275455,
+"gewinn_je_agententag": 7870,
+"roi": 78.1,
+"plan_platz": 3,
+"empfehlung": "bauen",
+"warum": "neu; nur Tagebuch, keine Diagnose"
+},
+{
+"key": "coparent",
+"name": "Getrennte Eltern",
+"unsere": false,
+"markt": "coparent",
+"aehnlichkeit": "niedrig",
+"hinweis": "DE-Konkurrenz schwach bewertet; Teilen über iCloud",
+"bau_agententage": 30,
+"agententage_gesamt": 45,
+"einmalig": 3000,
+"laufend": 25,
+"ki": false,
+"laender": {
+"DACH": {
+"umsatz_reif_mittel": 315860,
+"gewinn_bis_2029": 140716,
+"uebersetzung_at": 0
+},
+"Englisch (GB, IE)": {
+"umsatz_reif_mittel": 185655,
+"gewinn_bis_2029": 69379,
+"uebersetzung_at": 3
+},
+"Süden (FR, IT, ES, PT)": {
+"umsatz_reif_mittel": 291622,
+"gewinn_bis_2029": 88097,
+"uebersetzung_at": 5
+},
+"Rest Europa (NL, BE, PL, Nordländer u. a.)": {
+"umsatz_reif_mittel": 252846,
+"gewinn_bis_2029": 57774,
+"uebersetzung_at": 7
+}
+},
+"ausrollen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"gewinn_bis_2029": 352291,
+"gewinn_je_agententag": 7829,
+"roi": 95.9,
+"plan_platz": 4,
+"empfehlung": "bauen",
+"warum": "neu"
+},
+{
+"key": "notiz",
+"name": "Gesprächs-Mitschrift auf dem Gerät",
+"unsere": false,
+"markt": "notiz",
+"aehnlichkeit": "niedrig",
+"hinweis": "Plaud, Otter; Vorteil: alles lokal, keine KI-Kosten",
+"bau_agententage": 30,
+"agententage_gesamt": 45,
+"einmalig": 2000,
+"laufend": 20,
+"ki": false,
+"laender": {
+"DACH": {
+"umsatz_reif_mittel": 207246,
+"gewinn_bis_2029": 92240,
+"uebersetzung_at": 0
+},
+"Englisch (GB, IE)": {
+"umsatz_reif_mittel": 98690,
+"gewinn_bis_2029": 36724,
+"uebersetzung_at": 3
+},
+"Süden (FR, IT, ES, PT)": {
+"umsatz_reif_mittel": 211545,
+"gewinn_bis_2029": 63746,
+"uebersetzung_at": 5
+},
+"Rest Europa (NL, BE, PL, Nordländer u. a.)": {
+"umsatz_reif_mittel": 149665,
+"gewinn_bis_2029": 33747,
+"uebersetzung_at": 7
+}
+},
+"ausrollen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"gewinn_bis_2029": 223782,
+"gewinn_je_agententag": 4973,
+"roi": 83.7,
+"plan_platz": 5,
+"empfehlung": "bauen",
+"warum": "neu; Aufnahme bleibt auf dem Gerät"
+},
+{
+"key": "party",
+"name": "Partyspiel (wie Splash)",
+"unsere": false,
+"markt": null,
+"aehnlichkeit": "niedrig",
+"hinweis": "Erfolg hängt an Social-Media-Reichweite",
+"bau_agententage": 15,
+"agententage_gesamt": 30,
+"einmalig": 500,
+"laufend": 0,
+"ki": false,
+"laender": {
+"DACH": {
+"umsatz_reif_mittel": 150000,
+"gewinn_bis_2029": 67116,
+"uebersetzung_at": 0
+},
+"Englisch (GB, IE)": {
+"umsatz_reif_mittel": 60000,
+"gewinn_bis_2029": 22367,
+"uebersetzung_at": 3
+},
+"Süden (FR, IT, ES, PT)": {
+"umsatz_reif_mittel": 120000,
+"gewinn_bis_2029": 36032,
+"uebersetzung_at": 5
+},
+"Rest Europa (NL, BE, PL, Nordländer u. a.)": {
+"umsatz_reif_mittel": 80000,
+"gewinn_bis_2029": 17654,
+"uebersetzung_at": 7
+}
+},
+"ausrollen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"gewinn_bis_2029": 142219,
+"gewinn_je_agententag": 4741,
+"roi": 149.7,
+"plan_platz": 6,
+"empfehlung": "Versuch",
+"warum": "neu; billig, Erfolg hängt an Social Media"
+},
+{
+"key": "kraftlog",
+"name": "Trainings-Tagebuch (ohne Trainer)",
+"unsere": false,
+"markt": "kraft",
+"aehnlichkeit": "niedrig",
+"hinweis": "gegen Hevy (26 €/Jahr), Alpha Progression",
+"bau_agententage": 30,
+"agententage_gesamt": 45,
+"einmalig": 5000,
+"laufend": 75,
+"ki": false,
+"laender": {
+"DACH": {
+"umsatz_reif_mittel": 152138,
+"gewinn_bis_2029": 66235,
+"uebersetzung_at": 0
+},
+"Englisch (GB, IE)": {
+"umsatz_reif_mittel": 55820,
+"gewinn_bis_2029": 20076,
+"uebersetzung_at": 3
+},
+"Süden (FR, IT, ES, PT)": {
+"umsatz_reif_mittel": 275665,
+"gewinn_bis_2029": 82801,
+"uebersetzung_at": 5
+},
+"Rest Europa (NL, BE, PL, Nordländer u. a.)": {
+"umsatz_reif_mittel": 208947,
+"gewinn_bis_2029": 47145,
+"uebersetzung_at": 7
+}
+},
+"ausrollen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"gewinn_bis_2029": 210582,
+"gewinn_je_agententag": 4680,
+"roi": 37.1,
+"plan_platz": 7,
+"empfehlung": "bauen",
+"warum": "neu; Tagebuch ohne Trainer und Videos"
+},
+{
+"key": "ortung",
+"name": "Familie orten (datensparsam)",
+"unsere": false,
+"markt": "ortung",
+"aehnlichkeit": "niedrig",
+"hinweis": "Life360 da, Apple „Wo ist?“ gratis, Datenschutz-Kultur; Standort-Austausch über iCloud",
+"bau_agententage": 35,
+"agententage_gesamt": 50,
+"einmalig": 3000,
+"laufend": 250,
+"ki": false,
+"laender": {
+"DACH": {
+"umsatz_reif_mittel": 237462,
+"gewinn_bis_2029": 100125,
+"uebersetzung_at": 0
+},
+"Englisch (GB, IE)": {
+"umsatz_reif_mittel": 85545,
+"gewinn_bis_2029": 29573,
+"uebersetzung_at": 3
+},
+"Süden (FR, IT, ES, PT)": {
+"umsatz_reif_mittel": 222016,
+"gewinn_bis_2029": 64935,
+"uebersetzung_at": 5
+},
+"Rest Europa (NL, BE, PL, Nordländer u. a.)": {
+"umsatz_reif_mittel": 183706,
+"gewinn_bis_2029": 39893,
+"uebersetzung_at": 7
+}
+},
+"ausrollen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"gewinn_bis_2029": 230776,
+"gewinn_je_agententag": 4616,
+"roi": 61.5,
+"plan_platz": 8,
+"empfehlung": "bauen",
+"warum": "neu; Datenschutz als Vorteil"
+},
+{
+"key": "jagd",
+"name": "Jagd-Karte",
+"unsere": false,
+"markt": "jagd",
+"aehnlichkeit": "niedrig",
+"hinweis": "Waidly gratis, Revierwelt stark; Markt enthält auch Angeln/Gelände",
+"bau_agententage": 45,
+"agententage_gesamt": 81,
+"einmalig": 4000,
+"laufend": 200,
+"ki": false,
+"laender": {
+"DACH": {
+"umsatz_reif_mittel": 327377,
+"gewinn_bis_2029": 141582,
+"uebersetzung_at": 0
+},
+"Englisch (GB, IE)": {
+"umsatz_reif_mittel": 94963,
+"gewinn_bis_2029": 33490,
+"uebersetzung_at": 10
+},
+"Süden (FR, IT, ES, PT)": {
+"umsatz_reif_mittel": 164359,
+"gewinn_bis_2029": 47700,
+"uebersetzung_at": 12
+},
+"Rest Europa (NL, BE, PL, Nordländer u. a.)": {
+"umsatz_reif_mittel": 174653,
+"gewinn_bis_2029": 38066,
+"uebersetzung_at": 14
+}
+},
+"ausrollen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"gewinn_bis_2029": 255623,
+"gewinn_je_agententag": 3156,
+"roi": 49.0,
+"plan_platz": 9,
+"empfehlung": "bauen",
+"warum": "neu; Konkurrenz Waidly/Revierwelt"
+},
+{
+"key": "schlaf",
+"name": "Schlaf (ohne Meditations-Inhalte)",
+"unsere": false,
+"markt": "schlaf",
+"aehnlichkeit": "niedrig",
+"hinweis": "Calm/Headspace leben von Inhalten; ohne Inhalte nur Teilmarkt",
+"bau_agententage": 30,
+"agententage_gesamt": 45,
+"einmalig": 2000,
+"laufend": 0,
+"ki": false,
+"laender": {
+"DACH": {
+"umsatz_reif_mittel": 114621,
+"gewinn_bis_2029": 51286,
+"uebersetzung_at": 0
+},
+"Englisch (GB, IE)": {
+"umsatz_reif_mittel": 29670,
+"gewinn_bis_2029": 10962,
+"uebersetzung_at": 3
+},
+"Süden (FR, IT, ES, PT)": {
+"umsatz_reif_mittel": 173160,
+"gewinn_bis_2029": 52227,
+"uebersetzung_at": 5
+},
+"Rest Europa (NL, BE, PL, Nordländer u. a.)": {
+"umsatz_reif_mittel": 114070,
+"gewinn_bis_2029": 25601,
+"uebersetzung_at": 7
+}
+},
+"ausrollen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"gewinn_bis_2029": 137401,
+"gewinn_je_agententag": 3053,
+"roi": 51.4,
+"plan_platz": 10,
+"empfehlung": "bauen",
+"warum": "neu; ohne gekaufte Inhalte"
+},
+{
+"key": "rotstift",
+"name": "Rotstift (Hausaufgaben)",
+"unsere": true,
+"markt": "schule",
+"aehnlichkeit": "hoch",
+"hinweis": "Schulstoff je Land anders",
+"bau_agententage": 15,
+"agententage_gesamt": 33,
+"einmalig": 2250,
+"laufend": 15,
+"ki": true,
+"laender": {
+"DACH": {
+"umsatz_reif_mittel": 35903,
+"gewinn_bis_2029": 14347,
+"uebersetzung_at": 0
+},
+"Englisch (GB, IE)": {
+"umsatz_reif_mittel": 115027,
+"gewinn_bis_2029": 39266,
+"uebersetzung_at": 4
+},
+"Süden (FR, IT, ES, PT)": {
+"umsatz_reif_mittel": 40612,
+"gewinn_bis_2029": 10662,
+"uebersetzung_at": 6
+},
+"Rest Europa (NL, BE, PL, Nordländer u. a.)": {
+"umsatz_reif_mittel": 69732,
+"gewinn_bis_2029": 13760,
+"uebersetzung_at": 8
+}
+},
+"ausrollen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"gewinn_bis_2029": 75290,
+"gewinn_je_agententag": 2282,
+"roi": 27.4,
+"plan_platz": 11,
+"empfehlung": "bauen",
+"warum": "unsere"
+},
+{
+"key": "fang",
+"name": "Fangbuch (Angeln)",
+"unsere": true,
+"markt": "x_angeln",
+"aehnlichkeit": "mittel",
+"hinweis": "fast fertig, Regeln je Land",
+"bau_agententage": 12,
+"agententage_gesamt": 36,
+"einmalig": 2000,
+"laufend": 100,
+"ki": true,
+"laender": {
+"DACH": {
+"umsatz_reif_mittel": 60103,
+"gewinn_bis_2029": 22182,
+"uebersetzung_at": 0
+},
+"Englisch (GB, IE)": {
+"umsatz_reif_mittel": 52713,
+"gewinn_bis_2029": 16956,
+"uebersetzung_at": 6
+},
+"Süden (FR, IT, ES, PT)": {
+"umsatz_reif_mittel": 67985,
+"gewinn_bis_2029": 17530,
+"uebersetzung_at": 8
+},
+"Rest Europa (NL, BE, PL, Nordländer u. a.)": {
+"umsatz_reif_mittel": 60891,
+"gewinn_bis_2029": 11179,
+"uebersetzung_at": 10
+}
+},
+"ausrollen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"gewinn_bis_2029": 65307,
+"gewinn_je_agententag": 1814,
+"roi": 25.7,
+"plan_platz": 12,
+"empfehlung": "bauen",
+"warum": "unsere"
+},
+{
+"key": "wiederwert",
+"name": "Wiederwert",
+"unsere": true,
+"markt": "resale",
+"aehnlichkeit": "hoch",
+"hinweis": "kleiner Markt",
+"bau_agententage": 8,
+"agententage_gesamt": 23,
+"einmalig": 750,
+"laufend": 10,
+"ki": true,
+"laender": {
+"DACH": {
+"umsatz_reif_mittel": 34160,
+"gewinn_bis_2029": 13755,
+"uebersetzung_at": 0
+},
+"Englisch (GB, IE)": {
+"umsatz_reif_mittel": 18790,
+"gewinn_bis_2029": 6181,
+"uebersetzung_at": 3
+},
+"Süden (FR, IT, ES, PT)": {
+"umsatz_reif_mittel": 53392,
+"gewinn_bis_2029": 14287,
+"uebersetzung_at": 5
+},
+"Rest Europa (NL, BE, PL, Nordländer u. a.)": {
+"umsatz_reif_mittel": 32309,
+"gewinn_bis_2029": 5820,
+"uebersetzung_at": 7
+}
+},
+"ausrollen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"gewinn_bis_2029": 38948,
+"gewinn_je_agententag": 1693,
+"roi": 35.6,
+"plan_platz": 13,
+"empfehlung": "läuft",
+"warum": "unsere"
+},
+{
+"key": "erech",
+"name": "E-Rechnung (aus Handfest)",
+"unsere": true,
+"markt": "rechn",
+"aehnlichkeit": "niedrig",
+"hinweis": "jedes Land eigenes Format (IT, PL, FR)",
+"bau_agententage": 30,
+"agententage_gesamt": 60,
+"einmalig": 3500,
+"laufend": 55,
+"ki": false,
+"laender": {
+"DACH": {
+"umsatz_reif_mittel": 140408,
+"gewinn_bis_2029": 61476,
+"uebersetzung_at": 0
+},
+"Englisch (GB, IE)": {
+"umsatz_reif_mittel": 14364,
+"gewinn_bis_2029": 4604,
+"uebersetzung_at": 8
+},
+"Süden (FR, IT, ES, PT)": {
+"umsatz_reif_mittel": 45812,
+"gewinn_bis_2029": 12878,
+"uebersetzung_at": 10
+},
+"Rest Europa (NL, BE, PL, Nordländer u. a.)": {
+"umsatz_reif_mittel": 66650,
+"gewinn_bis_2029": 14036,
+"uebersetzung_at": 12
+}
+},
+"ausrollen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"gewinn_bis_2029": 88594,
+"gewinn_je_agententag": 1477,
+"roi": 20.1,
+"plan_platz": 14,
+"empfehlung": "bauen",
+"warum": "unsere, umbauen"
+},
+{
+"key": "fahrtenbuch",
+"name": "Fahrtenbuch",
+"unsere": false,
+"markt": "km",
+"aehnlichkeit": "niedrig",
+"hinweis": "Finanzamt-Regeln je Land, im Ausland schwächer",
+"bau_agententage": 25,
+"agententage_gesamt": 46,
+"einmalig": 1750,
+"laufend": 15,
+"ki": false,
+"laender": {
+"DACH": {
+"umsatz_reif_mittel": 55783,
+"gewinn_bis_2029": 24592,
+"uebersetzung_at": 0
+},
+"Englisch (GB, IE)": {
+"umsatz_reif_mittel": 31672,
+"gewinn_bis_2029": 11541,
+"uebersetzung_at": 5
+},
+"Süden (FR, IT, ES, PT)": {
+"umsatz_reif_mittel": 42313,
+"gewinn_bis_2029": 12205,
+"uebersetzung_at": 7
+},
+"Rest Europa (NL, BE, PL, Nordländer u. a.)": {
+"umsatz_reif_mittel": 25897,
+"gewinn_bis_2029": 4888,
+"uebersetzung_at": 9
+}
+},
+"ausrollen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"gewinn_bis_2029": 50786,
+"gewinn_je_agententag": 1104,
+"roi": 20.8,
+"plan_platz": 15,
+"empfehlung": "bauen",
+"warum": "neu; kleiner Markt"
+},
+{
+"key": "zutat",
+"name": "Zutatenklar",
+"unsere": true,
+"markt": "x_zutat",
+"aehnlichkeit": "hoch",
+"hinweis": "Yuka gratis-lastig",
+"bau_agententage": 10,
+"agententage_gesamt": 25,
+"einmalig": 1500,
+"laufend": 10,
+"ki": true,
+"laender": {
+"DACH": {
+"umsatz_reif_mittel": 10167,
+"gewinn_bis_2029": 3922,
+"uebersetzung_at": 0
+},
+"Englisch (GB, IE)": {
+"umsatz_reif_mittel": 8917,
+"gewinn_bis_2029": 2780,
+"uebersetzung_at": 3
+},
+"Süden (FR, IT, ES, PT)": {
+"umsatz_reif_mittel": 11501,
+"gewinn_bis_2029": 2597,
+"uebersetzung_at": 5
+},
+"Rest Europa (NL, BE, PL, Nordländer u. a.)": {
+"umsatz_reif_mittel": 10301,
+"gewinn_bis_2029": 1118,
+"uebersetzung_at": 7
+}
+},
+"ausrollen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"gewinn_bis_2029": 8542,
+"gewinn_je_agententag": 342,
+"roi": 4.6,
+"plan_platz": 16,
+"empfehlung": "läuft",
+"warum": "unsere, nach deiner Wahl"
+},
+{
+"key": "fundwert",
+"name": "Fundwert (Antiquitäten)",
+"unsere": true,
+"markt": "x_antik",
+"aehnlichkeit": "hoch",
+"hinweis": "klein",
+"bau_agententage": 8,
+"agententage_gesamt": 23,
+"einmalig": 750,
+"laufend": 10,
+"ki": true,
+"laender": {
+"DACH": {
+"umsatz_reif_mittel": 16512,
+"gewinn_bis_2029": 6522,
+"uebersetzung_at": 0
+},
+"Englisch (GB, IE)": {
+"umsatz_reif_mittel": 14482,
+"gewinn_bis_2029": 4697,
+"uebersetzung_at": 3
+},
+"Süden (FR, IT, ES, PT)": {
+"umsatz_reif_mittel": 18677,
+"gewinn_bis_2029": 4600,
+"uebersetzung_at": 5
+},
+"Rest Europa (NL, BE, PL, Nordländer u. a.)": {
+"umsatz_reif_mittel": 16728,
+"gewinn_bis_2029": 2491,
+"uebersetzung_at": 7
+}
+},
+"ausrollen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"gewinn_bis_2029": 17215,
+"gewinn_je_agententag": 748,
+"roi": 15.7,
+"plan_platz": 17,
+"empfehlung": "bauen",
+"warum": "unsere, klein"
+},
+{
+"key": "tv",
+"name": "TV-Fernbedienung",
+"unsere": false,
+"markt": "tv",
+"aehnlichkeit": "mittel",
+"hinweis": "Massenware, Apple-Kategorie gilt als voll (Regel 4.3)",
+"bau_agententage": 25,
+"agententage_gesamt": 40,
+"einmalig": 500,
+"laufend": 0,
+"ki": false,
+"laender": {
+"DACH": {
+"umsatz_reif_mittel": 195566,
+"gewinn_bis_2029": 87504,
+"uebersetzung_at": 0
+},
+"Englisch (GB, IE)": {
+"umsatz_reif_mittel": 35722,
+"gewinn_bis_2029": 13238,
+"uebersetzung_at": 3
+},
+"Süden (FR, IT, ES, PT)": {
+"umsatz_reif_mittel": 174203,
+"gewinn_bis_2029": 52544,
+"uebersetzung_at": 5
+},
+"Rest Europa (NL, BE, PL, Nordländer u. a.)": {
+"umsatz_reif_mittel": 186012,
+"gewinn_bis_2029": 42380,
+"uebersetzung_at": 7
+}
+},
+"ausrollen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"gewinn_bis_2029": 194566,
+"gewinn_je_agententag": 4864,
+"roi": 176.9,
+"plan_platz": 18,
+"empfehlung": "später",
+"warum": "Apple sieht die Kategorie als voll (Regel 4.3)"
+},
+{
+"key": "clean",
+"name": "Handy-Speicher aufräumen",
+"unsere": false,
+"markt": "clean",
+"aehnlichkeit": "mittel",
+"hinweis": "gleiche US-Apps überall, Kategorie voll",
+"bau_agententage": 20,
+"agententage_gesamt": 35,
+"einmalig": 500,
+"laufend": 0,
+"ki": false,
+"laender": {
+"DACH": {
+"umsatz_reif_mittel": 97674,
+"gewinn_bis_2029": 43703,
+"uebersetzung_at": 0
+},
+"Englisch (GB, IE)": {
+"umsatz_reif_mittel": 32869,
+"gewinn_bis_2029": 12165,
+"uebersetzung_at": 3
+},
+"Süden (FR, IT, ES, PT)": {
+"umsatz_reif_mittel": 63526,
+"gewinn_bis_2029": 18828,
+"uebersetzung_at": 5
+},
+"Rest Europa (NL, BE, PL, Nordländer u. a.)": {
+"umsatz_reif_mittel": 84529,
+"gewinn_bis_2029": 18710,
+"uebersetzung_at": 7
+}
+},
+"ausrollen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"gewinn_bis_2029": 92381,
+"gewinn_je_agententag": 2639,
+"roi": 90.1,
+"plan_platz": null,
+"empfehlung": "nicht",
+"warum": "Kategorie voll, Regel 4.3"
+},
+{
+"key": "astro",
+"name": "Astrologie",
+"unsere": false,
+"markt": "astro",
+"aehnlichkeit": "niedrig",
+"hinweis": "Apple nennt Wahrsagen ausdrücklich als volle Kategorie (4.3)",
+"bau_agententage": 20,
+"agententage_gesamt": 35,
+"einmalig": 500,
+"laufend": 30,
+"ki": true,
+"laender": {
+"DACH": {
+"umsatz_reif_mittel": 65603,
+"gewinn_bis_2029": 26152,
+"uebersetzung_at": 0
+},
+"Englisch (GB, IE)": {
+"umsatz_reif_mittel": 52995,
+"gewinn_bis_2029": 17770,
+"uebersetzung_at": 3
+},
+"Süden (FR, IT, ES, PT)": {
+"umsatz_reif_mittel": 108026,
+"gewinn_bis_2029": 29358,
+"uebersetzung_at": 5
+},
+"Rest Europa (NL, BE, PL, Nordländer u. a.)": {
+"umsatz_reif_mittel": 46799,
+"gewinn_bis_2029": 8759,
+"uebersetzung_at": 7
+}
+},
+"ausrollen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"gewinn_bis_2029": 81014,
+"gewinn_je_agententag": 2315,
+"roi": 79.0,
+"plan_platz": null,
+"empfehlung": "nicht",
+"warum": "Apple nennt Wahrsagen ausdrücklich (Regel 4.3)"
+},
+{
+"key": "natur",
+"name": "Pflanzen bestimmen",
+"unsere": false,
+"markt": "natur",
+"aehnlichkeit": "hoch",
+"hinweis": "PictureThis überall",
+"bau_agententage": 15,
+"agententage_gesamt": 30,
+"einmalig": 500,
+"laufend": 30,
+"ki": true,
+"laender": {
+"DACH": {
+"umsatz_reif_mittel": 54932,
+"gewinn_bis_2029": 21778,
+"uebersetzung_at": 0
+},
+"Englisch (GB, IE)": {
+"umsatz_reif_mittel": 30312,
+"gewinn_bis_2029": 9958,
+"uebersetzung_at": 3
+},
+"Süden (FR, IT, ES, PT)": {
+"umsatz_reif_mittel": 66693,
+"gewinn_bis_2029": 17824,
+"uebersetzung_at": 5
+},
+"Rest Europa (NL, BE, PL, Nordländer u. a.)": {
+"umsatz_reif_mittel": 55516,
+"gewinn_bis_2029": 10621,
+"uebersetzung_at": 7
+}
+},
+"ausrollen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"gewinn_bis_2029": 59231,
+"gewinn_je_agententag": 1974,
+"roi": 62.3,
+"plan_platz": null,
+"empfehlung": "nicht",
+"warum": "voll, Foto-KI wie unsere anderen"
+},
+{
+"key": "bauch",
+"name": "Bauchgefühl (Schwangerschaft)",
+"unsere": true,
+"markt": "x_schw",
+"aehnlichkeit": "hoch",
+"hinweis": "Markt zu 86 % gefüllt",
+"bau_agententage": 15,
+"agententage_gesamt": 33,
+"einmalig": 2250,
+"laufend": 10,
+"ki": true,
+"laender": {
+"DACH": {
+"umsatz_reif_mittel": 11546,
+"gewinn_bis_2029": 4487,
+"uebersetzung_at": 0
+},
+"Englisch (GB, IE)": {
+"umsatz_reif_mittel": 10127,
+"gewinn_bis_2029": 3182,
+"uebersetzung_at": 4
+},
+"Süden (FR, IT, ES, PT)": {
+"umsatz_reif_mittel": 13061,
+"gewinn_bis_2029": 3017,
+"uebersetzung_at": 6
+},
+"Rest Europa (NL, BE, PL, Nordländer u. a.)": {
+"umsatz_reif_mittel": 11698,
+"gewinn_bis_2029": 1401,
+"uebersetzung_at": 8
+}
+},
+"ausrollen": [
+"DACH",
+"Englisch (GB, IE)",
+"Süden (FR, IT, ES, PT)",
+"Rest Europa (NL, BE, PL, Nordländer u. a.)"
+],
+"gewinn_bis_2029": 9342,
+"gewinn_je_agententag": 283,
+"roi": 3.4,
+"plan_platz": null,
+"empfehlung": "nicht",
+"warum": "zu klein"
+}
+],
+"hinweise": "Erwartung = 40 % der Modellwerte; Modell: erreichbarer Anteil am Restmarkt je Land (2,4–7,2 % je nach Wettbewerb) plus kleiner Anteil am gefüllten Markt, kalibriert auf frühere Schätzungen (Faktor 0,6). Start DACH Feb 27, Englisch +3 Monate, Süden +6, Rest +9. Abo-Kosten 15 € je Agententag. Gemeinsame Kosten (Mac mini, Steuerberatung, Grundabo) nicht enthalten."
+}

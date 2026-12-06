@@ -1,0 +1,264 @@
+[
+{
+"id": "z-c-bezahl",
+"app": "Zutatenklar",
+"wer": "claude",
+"datum": "2026-12-04",
+"dauer": "3 Std",
+"titel": "Bezahlmodell nach deiner Regel einbauen",
+"was": "7 Tage gratis testen, danach Foto-Prüfungen nur im Abo, höchstens 5 am Tag, Hinweis ab der vierten. Lexikon, Regal, Einkaufsliste und Hersteller-Fragen bleiben ohne Abo frei.",
+"wozu": "Wer nicht zahlt, kostet uns nach dem Test nichts. Ein Vielnutzer im Jahresabo macht kein Minus.",
+"ergebnis": "Eingebaut, automatischer Test grün, Bau grün.",
+"stand": "erledigt",
+"erledigt": true
+},
+{
+"id": "z-c-tippen",
+"app": "Zutatenklar",
+"wer": "claude",
+"datum": "2026-12-04",
+"dauer": "2 Std",
+"titel": "Weg „Zutaten eintippen“ ohne KI",
+"was": "Zutaten abtippen oder einfügen, der Abgleich läuft nur auf dem iPhone. Kein Foto, kein Senden, kein Abo nötig.",
+"wozu": "Kostet uns nichts und hilft auch ohne Abo und ohne Netz.",
+"ergebnis": "Eingebaut, Bau grün.",
+"stand": "erledigt",
+"erledigt": true
+},
+{
+"id": "z-c-store",
+"app": "Zutatenklar",
+"wer": "claude",
+"datum": "2026-12-04",
+"dauer": "2 Std",
+"titel": "Store-Texte DE/EN und Datenschutzseite entwerfen",
+"was": "Name, Untertitel, Beschreibung, Stichwörter in Deutsch und Englisch; Datenschutzseite um das Nachfragen ergänzt.",
+"wozu": "Damit am Ende nur noch Bilder und Preis fehlen.",
+"ergebnis": "Entwurf in Apps/Zutatenklar/STORE.md.",
+"stand": "erledigt",
+"erledigt": true
+},
+{
+"id": "z-c-design",
+"app": "Zutatenklar",
+"wer": "claude",
+"datum": "2026-12-05",
+"dauer": "1 Tag",
+"titel": "Design ruhig machen und neue Bilder erzeugen",
+"was": "Strenge Gestaltung wie bei Wiederwert: eine Haupttaste je Seite, Systemschrift, gut lesbare Farben, Packungsfoto im Ergebnis. Danach alle Bildschirmfotos neu.",
+"wozu": "Erst mit 26 von 30 Fragen des Design-Leitfadens gilt die App als fertig gestaltet (heute 10 von 30 am Code, Umbau läuft).",
+"ergebnis": "Neue Bilder und neue Zählung der 30 Fragen.",
+"stand": "Bau läuft"
+},
+{
+"id": "z-n-videos",
+"app": "Zutatenklar",
+"wer": "niels",
+"datum": "2026-12-08",
+"dauer": "15 Min",
+"titel": "Zwei Halal-Apps kurz filmen",
+"was": "Bildschirmaufnahme von „Halal Scanner (TagHalal)“ und „Halal AI“, je ein Video. Nichts kaufen, nur zeigen.",
+"wozu": "So sehe ich, was der Marktführer und die beste Umsetzung anders machen, und übernehme das Beste ohne zu kopieren.",
+"ergebnis": "Zwei Videos im Chat oder im Google-Drive-Ordner.",
+"stand": "steht auch im Fragebogen als Erledigung",
+"anl": [
+"Lade im App Store „Halal Scanner“ (von TagHalal) und „Halal AI“ (beide gratis zu laden).",
+"iPhone: Wische von oben rechts nach unten (Kontrollzentrum) und tippe auf den runden Aufnahme-Knopf. Nach 3 Sekunden läuft die Aufnahme.",
+"Öffne die erste App und tippe dich vom ersten Start bis zum ersten Ergebnis durch. Bei der Bezahlseite nichts kaufen, nur kurz zeigen und schließen.",
+"Fotografiere die Zutatenliste von Gummibärchen (oder etwas anderem mit Gelatine). Falls es einen Strichcode-Knopf gibt, scanne zusätzlich den Strichcode.",
+"Scrolle das Ergebnis ganz nach unten und tippe auf jede Zutat, die eine Erklärung hat.",
+"Tippe einmal durch Verlauf, Favoriten und Einstellungen.",
+"Aufnahme beenden: oben links auf die rote Zeit tippen, dann „Stopp“. Das Video liegt in deinen Fotos.",
+"Dasselbe mit der zweiten App. Schick beide Videos hier in den Chat. Geschafft."
+]
+},
+{
+"id": "z-n-fragen",
+"app": "Zutatenklar",
+"wer": "niels",
+"datum": "2026-12-08",
+"dauer": "5 Min",
+"titel": "Drei Zutatenklar-Entscheidungen ansehen (Einspruch möglich)",
+"was": "Für dich entschieden: schmal starten (Foto und Eintippen, Strichcode als erstes Update), keine Rechtsschulen mit Namen, Preis 19,99 € im Jahr und 2,99 € im Monat mit 7 Tagen Test.",
+"wozu": "Ohne Antwort baue ich nach der Empfehlung; danach ändern kostet einen weiteren Bau.",
+"ergebnis": "Nichts tun heißt einverstanden. Einspruch bis 8.12. im Fragebogen.",
+"stand": "entschieden, Einspruch bis 8.12.",
+"links": [
+[
+"Zum Fragebogen",
+"https://claude.ai/artifact/BffxDx4sMr9bX7HM8BgENY"
+]
+]
+},
+{
+"id": "z-n-budget",
+"app": "Zutatenklar",
+"wer": "niels",
+"datum": "2026-12-10",
+"dauer": "2 Min",
+"titel": "Ja zur Foto-Messung für Zutatenklar (höchstens 5 €)",
+"was": "Im Fragebogen die Frage „test-budget-2“: Darf ich für die Messung mit echten Packungsfotos bis zu 5 € OpenAI-Guthaben verbrauchen?",
+"wozu": "Nur so weiß ich, wie zuverlässig die App Zutatenlisten liest, bevor Kunden sie nutzen. Ohne Messung kein Einreichen.",
+"ergebnis": "Dein Ja im Fragebogen.",
+"stand": "offen",
+"blockt": true,
+"links": [
+[
+"Zum Fragebogen",
+"https://claude.ai/artifact/BffxDx4sMr9bX7HM8BgENY"
+]
+]
+},
+{
+"id": "z-c-strichcode",
+"app": "Zutatenklar",
+"wer": "claude",
+"datum": "2026-12-10",
+"dauer": "1 Tag",
+"titel": "Rückgängig und ruhiger Regal-Moment einbauen",
+"was": "Nach dem Speichern „Rückgängig“, und ein ruhiger Moment, wenn ein Produkt ins Regal wandert. Der Strichcode kommt als erstes Update nach dem Start.",
+"wozu": "Zwei der 30 Design-Fragen hängen daran.",
+"ergebnis": "Eingebaut, automatischer Test und Bau grün.",
+"stand": "geplant"
+},
+{
+"id": "z-n-tf",
+"app": "Zutatenklar",
+"wer": "niels",
+"datum": "2026-12-10",
+"dauer": "1 Min",
+"titel": "Ja zu TestFlight für Zutatenklar",
+"was": "Wie bei GainPlate und Wiederwert: automatisch, höchstens einmal am Tag eine neue Testfassung.",
+"wozu": "Ohne dein Ja kommt keine Testfassung auf dein iPhone, und der Test am 16.12. fällt aus.",
+"ergebnis": "Dein Ja im Fragebogen.",
+"stand": "offen",
+"blockt": true,
+"links": [
+[
+"Zum Fragebogen",
+"https://claude.ai/artifact/BffxDx4sMr9bX7HM8BgENY"
+]
+]
+},
+{
+"id": "z-c-messung",
+"app": "Zutatenklar",
+"wer": "claude",
+"datum": "2026-12-12",
+"dauer": "2 Tage",
+"titel": "Foto-Messung mit echten Packungen",
+"was": "Etwa 45 Zutatenlisten in drei getrennten Sätzen (Einstellen, Wertung, verdeckt), jede dreimal. Kosten vorher mit einem Aufruf hochrechnen, Deckel 5 €.",
+"wozu": "Zeigt, ob die App kritische Zutaten wie Gelatine, Alkohol im Aroma oder Karmin sicher erkennt.",
+"ergebnis": "Bericht mit Trefferquote je Satz.",
+"stand": "wartet auf dein Ja zum Guthaben"
+},
+{
+"id": "z-n-iphone",
+"app": "Zutatenklar",
+"wer": "niels",
+"datum": "2026-12-16",
+"dauer": "20 Min",
+"titel": "Zutatenklar am iPhone prüfen: Bezahlseite, Tagesgrenze, Eintippen",
+"was": "Mit der Testfassung aus TestFlight und einem Test-Konto (kostet nichts): Test starten, eine Packung fotografieren, Zutaten eintippen, Bezahlseite ansehen.",
+"wozu": "Kauf und Test lassen sich nur am echten iPhone prüfen.",
+"ergebnis": "Kurze Rückmeldung: was hakt, was gut ist.",
+"stand": "Test-Konto legt Claude vorher an",
+"blockt": true
+},
+{
+"id": "z-c-pruefer",
+"app": "Zutatenklar",
+"wer": "claude",
+"datum": "2026-12-16",
+"dauer": "2 Tage",
+"titel": "Unabhängige Prüfung und Mängel beheben",
+"was": "Ein eigener Prüfer bewertet die neuen Bilder und den Freigabe-Satz nach der Messlatte, ich behebe, was er findet.",
+"wozu": "Eingereicht wird nur nach der Freigaberegel.",
+"ergebnis": "Punktzahl des Prüfers und Liste der behobenen Mängel.",
+"stand": "zuletzt 85,6 Punkte"
+},
+{
+"id": "z-n-anschrift",
+"app": "Gemeinsam",
+"wer": "niels",
+"datum": "2026-12-17",
+"dauer": "5 Min",
+"titel": "Name und Anschrift für die Datenschutzseiten (gilt für alle Apps)",
+"was": "Apple und das Gesetz verlangen auf der Datenschutzseite, wer verantwortlich ist. Das ist derselbe Eintrag wie bei Wiederwert und hängt an deinem Gewerbe.",
+"wozu": "Ohne verantwortliche Person darf die App nicht in den Store.",
+"ergebnis": "Ich trage es auf der Seite ein.",
+"stand": "kommt am 18.12. in den Fragebogen",
+"blockt": true,
+"fuer": [
+"Wiederwert",
+"Zutatenklar"
+]
+},
+{
+"id": "z-n-lexikon",
+"app": "Zutatenklar",
+"wer": "niels",
+"datum": "2026-12-17",
+"dauer": "10 Min",
+"titel": "Jemanden fragen, der das Zutaten-Lexikon gegenliest",
+"was": "Eine Person, die sich mit halal oder koscher auskennt, liest die Liste der strittigen Zutaten (etwa 20 Zeilen) und sagt, ob etwas falsch eingeordnet ist. Ich schicke dir die Liste als Seite zum Weitergeben.",
+"wozu": "Die Einordnung stammt aus allgemeinem Fachwissen. Ein Blick von außen schützt vor peinlichen Fehlern.",
+"ergebnis": "Anmerkungen der Person, ich arbeite sie ein.",
+"stand": "noch nicht begonnen"
+},
+{
+"id": "z-c-bilder",
+"app": "Zutatenklar",
+"wer": "claude",
+"datum": "2026-12-19",
+"dauer": "1 Tag",
+"titel": "Store-Bilder DE/EN und Endfassung für TestFlight",
+"was": "Sechs Store-Bilder je Sprache mit kurzen Überschriften, Preis nach deiner Wahl eintragen, letzte Testfassung hochladen.",
+"wozu": "Alles für das Einreichen liegt bereit.",
+"ergebnis": "Einreich-Vorschlag an dich.",
+"stand": "geplant"
+},
+{
+"id": "z-n-ja",
+"app": "Zutatenklar",
+"wer": "niels",
+"datum": "2026-12-20",
+"dauer": "2 Min",
+"titel": "Ja zum Einreichen von Zutatenklar",
+"was": "Du bekommst eine Karte mit Punktzahl, Bildern und Preis und sagst Ja oder Nein.",
+"wozu": "Ohne dein Ja wird nichts an Apple geschickt.",
+"ergebnis": "Ich reiche ein.",
+"stand": "geplant",
+"blockt": true,
+"links": [
+[
+"Zum Fragebogen",
+"https://claude.ai/artifact/BffxDx4sMr9bX7HM8BgENY"
+]
+]
+},
+{
+"id": "z-a-pruef",
+"app": "Zutatenklar",
+"wer": "apple",
+"datum": "2026-12-22",
+"dauer": "ca. 2 Wochen",
+"titel": "Apple prüft Zutatenklar",
+"was": "Über die Feiertage arbeitet Apple langsamer. Kommen Rückfragen, beantworte ich sie. Dich frage ich nur, wenn es um Recht oder Geld geht.",
+"wozu": "",
+"ergebnis": "Freigabe per E-Mail.",
+"stand": "geplant"
+},
+{
+"id": "z-s",
+"app": "Zutatenklar",
+"wer": "store",
+"datum": "2027-01-05",
+"dauer": "",
+"titel": "Zutatenklar im Store",
+"was": "Zu kaufen in der Schweiz, in Großbritannien und in den USA. Die EU folgt nach Apples Bestätigung deines Händlerstatus.",
+"wozu": "",
+"ergebnis": "",
+"stand": "geplant"
+}
+]

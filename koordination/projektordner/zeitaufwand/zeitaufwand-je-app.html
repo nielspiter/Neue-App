@@ -1,0 +1,461 @@
+<title>Niels' Zeit je App</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: eine ruhige Lesespalte, oben die Antwort, dann Ablauf in Blöcken, dann Tabellen. Farbe nur für die sechs Kategorien. */
+:root{
+  --bg:#f6f7f9; --paper:#ffffff; --fg:#1b1f27; --muted:#5d6573; --line:#e1e4ea; --accent:#1f5fbf;
+  --c-film:#b4531a; --c-film-bg:#fbeee4;
+  --c-ent:#1f5fbf;  --c-ent-bg:#e7effb;
+  --c-ios:#2f7d4f;  --c-ios-bg:#e5f3ea;
+  --c-key:#6a4bb5;  --c-key-bg:#efeafa;
+  --c-law:#b02d4a;  --c-law-bg:#fae6eb;
+  --c-store:#0f7c86;--c-store-bg:#e1f4f5;
+  --ok:#2f7d4f; --open:#b4531a;
+  --f-head:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Instrument Sans", -apple-system, "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12151b; --paper:#1a1e26; --fg:#e8ebf1; --muted:#a2aab8; --line:#2c323d; --accent:#7eaaf0;
+  --c-film:#f0a070; --c-film-bg:#3a2518; --c-ent:#8db4f2; --c-ent-bg:#1c2a42; --c-ios:#7fcf9c; --c-ios-bg:#173025;
+  --c-key:#b9a3ef; --c-key-bg:#2a2340; --c-law:#f08aa0; --c-law-bg:#3d1c25; --c-store:#6fd0d8; --c-store-bg:#123336;
+  --ok:#7fcf9c; --open:#f0a070; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151b; --paper:#1a1e26; --fg:#e8ebf1; --muted:#a2aab8; --line:#2c323d; --accent:#7eaaf0;
+  --c-film:#f0a070; --c-film-bg:#3a2518; --c-ent:#8db4f2; --c-ent-bg:#1c2a42; --c-ios:#7fcf9c; --c-ios-bg:#173025;
+  --c-key:#b9a3ef; --c-key-bg:#2a2340; --c-law:#f08aa0; --c-law-bg:#3d1c25; --c-store:#6fd0d8; --c-store-bg:#123336;
+  --ok:#7fcf9c; --open:#f0a070; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.55}
+.wrap{max-width:1060px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:40px}
+h1,h2,h3{font-family:var(--f-head);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(1.7rem,4vw,2.4rem)}
+h2{font-size:1.4rem}
+h3{font-size:1.05rem}
+p{margin:0;max-width:68ch}
+section{display:grid;gap:14px;min-width:0}
+.lead{color:var(--muted);font-size:1.05rem}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:4px;align-content:start}
+.tile b{font-family:var(--f-head);font-size:1.8rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile span{color:var(--muted);font-size:.9rem}
+.note{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:var(--muted);font-size:.92rem;max-width:none}
+.note strong{color:var(--fg)}
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;counter-reset:b}
+.blk{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:6px;align-content:start}
+.blk .num{font-family:var(--f-head);font-size:.8rem;color:var(--accent);font-weight:700}
+.blk .due{font-size:.88rem;color:var(--muted)}
+.blk .min{font-variant-numeric:tabular-nums;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:600;white-space:nowrap}
+.k-film{color:var(--c-film);background:var(--c-film-bg)}
+.k-ent{color:var(--c-ent);background:var(--c-ent-bg)}
+.k-ios{color:var(--c-ios);background:var(--c-ios-bg)}
+.k-key{color:var(--c-key);background:var(--c-key-bg)}
+.k-law{color:var(--c-law);background:var(--c-law-bg)}
+.k-store{color:var(--c-store);background:var(--c-store-bg)}
+.st-ok{color:var(--ok);font-weight:600}
+.st-open{color:var(--open);font-weight:600}
+.tag{display:inline-block;padding:1px 8px;border-radius:6px;font-size:.78rem;font-weight:600;border:1px solid currentColor}
+.t-ours{color:var(--c-ios)}
+.t-new{color:var(--c-film)}
+.scroll{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--bg)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.blockrow td{background:var(--bg);font-family:var(--f-head);font-weight:700;font-size:.95rem;padding-top:12px}
+tr.sum td{font-weight:700;border-bottom:none}
+.small{font-size:.85rem;color:var(--muted)}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ul{margin:0;padding-left:1.2em;display:grid;gap:6px;max-width:72ch}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.two>div{min-width:0;display:grid;gap:10px;align-content:start}
+.cal{font-size:.8rem}
+.cal th,.cal td{padding:6px 4px;text-align:center;border-left:1px solid var(--line)}
+.cal th:first-child,.cal td:first-child{text-align:left;white-space:nowrap;padding-left:12px;border-left:none;position:sticky;left:0;background:var(--paper);z-index:1}
+.cal thead th:first-child{background:var(--bg)}
+.cal td.ph{min-width:38px;font-weight:600;font-size:.75rem}
+.p-R{background:var(--c-key-bg);color:var(--c-key)}
+.p-B{background:var(--c-ent-bg);color:var(--c-ent)}
+.p-T{background:var(--c-ios-bg);color:var(--c-ios)}
+.p-A{background:var(--c-store-bg);color:var(--c-store)}
+.p-S{background:repeating-linear-gradient(135deg,var(--c-ios-bg) 0 6px,transparent 6px 12px);color:var(--c-ios)}
+.cal tr.ctx td{opacity:.7}
+.cal tr.load td{font-variant-numeric:tabular-nums;background:var(--bg)}
+.cal td.hot{outline:2px solid var(--c-law);outline-offset:-2px;color:var(--c-law);font-weight:700}
+.cal .hol{color:var(--c-law)}
+</style>
+
+<div class="wrap">
+
+<header style="display:grid;gap:10px">
+  <div class="eyebrow">Schätzung · Stand 3. Dezember 2026</div>
+  <h1>Zehn Apps bis zur Marktreife: deine Zeit, unsere Zeit, der Plan</h1>
+  <p class="lead">Annahme: Wir nehmen je App einen amerikanischen oder europäischen Marktführer als Vorlage. Claude und Gemini sammeln vorher alles, was öffentlich ist. Du filmst nur noch die Lücken. Claude baut, gestaltet, denkt sich den Namen aus und übersetzt. Alle Zahlen hier sind Schätzungen aus der Erfahrung mit GainPlate, keine Messungen.</p>
+</header>
+
+<section>
+  <h2>Die kurze Antwort</h2>
+  <h3>Deine Zeit</h3>
+  <div class="tiles" id="tiles"></div>
+  <h3>Unsere Zeit (Claude-Agenten, Bau-Rechner, KI-Kosten)</h3>
+  <div class="tiles" id="tiles2"></div>
+  <p class="note"><strong>Was das heißt:</strong> Wenn zwei bis drei Apps gleichzeitig laufen, legen wir gleiche Blöcke zusammen. Du kannst das als Abende alle ein bis zwei Wochen (60 bis 90 Minuten) erledigen oder, wie du es dir wünschst, in <strong>zwei vollen und drei halben Tagen</strong> (Tabelle unten). Bei GainPlate war es deutlich mehr, weil die Einrichtung, sechs Fragebogen-Durchläufe, lange Videos und viele Grundsatzfragen dazukamen. Das fällt bei den nächsten Apps größtenteils weg.</p>
+</section>
+
+<section>
+  <h2>Deine Arbeit in wenigen vollen Tagen</h2>
+  <p>Statt vieler kleiner Abende kannst du alles in zwei volle Tage im Dezember und drei halbe Tage bis Ende März legen, zusammen etwa so viel wie vier volle Arbeitstage. Dazwischen arbeiten wir im Hintergrund. Nur die kurzen Ja-Klicks zum Einreichen und Veröffentlichen kommen einzeln aufs Handy, damit keine fertige App wartet.</p>
+  <div class="scroll"><table id="days"><thead><tr><th>Tag</th><th>Wann</th><th>Was du an diesem Tag machst</th><th class="n">Stunden</th></tr></thead><tbody></tbody></table></div>
+  <p class="small">Preis der vollen Tage: Wird eine Testfassung zwischen zwei Tagen fertig, wartet sie bis zum nächsten Tag. Das kostet eine App höchstens etwa zwei Wochen. Die Rechts- und Vertragsfragen aller Apps ziehen wir auf Tag 1 vor, damit sie später nichts aufhalten.</p>
+</section>
+
+<section>
+  <h2>Zuerst: KI-Konten für die Fremdvergabe</h2>
+  <p>Neue Regel: Was andere KIs genauso gut können, geben wir an sie ab. Gemini sieht Videos an, günstige Modelle sammeln und sortieren vor, Claude führt und prüft. Dafür brauchen wir Konten und Schlüssel. Das ist dein erster Block. Zahlungsdaten und Bedingungen gibst du selbst ein, die Schlüssel trägst du direkt bei GitHub als Geheimnis ein, nie im Chat.</p>
+  <div class="scroll"><table id="ki"><thead><tr><th>Dienst</th><th>Wofür</th><th>Stand</th><th>Feste Summe (Vorschlag)</th><th class="n">Minuten</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section>
+  <h2>Der Plan: wann was passiert</h2>
+  <p>Wochen von links nach rechts, Apps von oben nach unten. Ein Punkt ● heißt: In dieser Woche ist ein Block für dich fällig. Unten siehst du, wie viele Agenten gleichzeitig arbeiten und wie viele Minuten du in der Woche brauchst. Rot umrandet ist eine Woche mit Engpass.</p>
+  <div class="legend" id="plegend"></div>
+  <div class="scroll"><table id="cal" class="cal"></table></div>
+  <p class="note"><strong>So kommen die 10 Apps am schnellsten raus:</strong> Zuerst die Apps, die fast fertig sind (Wiederwert, Zutatenklar, Fundwert), dann die mit Saison (Fangbuch vor März, Jagd vor Mai). Recherche und Soll-Konzept laufen schon vorher, weil sie kaum Bau-Rechner brauchen. Apps mit offener Rechts- oder Vertragsfrage (Kartenwert, Rotstift) kommen erst in den Bau, wenn die Frage geklärt ist. So wartet nie ein Agent. Die letzte der 10 Apps wäre <span id="lastlive"></span> im Store, wenn die Engpässe unten gelöst werden.</p>
+</section>
+
+<section>
+  <h2>Engpässe und wie wir sie lösen</h2>
+  <div class="scroll"><table id="eng"><thead><tr><th>Engpass</th><th>Wann</th><th>Was passiert sonst</th><th>Was ihn aufhebt</th><th>Kosten</th><th>Wer</th></tr></thead><tbody></tbody></table></div>
+  <p class="small">Kosten sind feste Summen, wo es sie gibt. Wo noch kein Angebot da ist, steht „Angebot einholen“: Dann legt Claude im Fragebogen eine Gesamtsumme mit Obergrenze vor.</p>
+</section>
+
+<section>
+  <h2>Einmal machen, für alle 10 Apps nutzen</h2>
+  <p>Diese Vorbereitung lohnt sich am meisten, weil jede App davon profitiert. Was bei GainPlate entstanden ist, nutzen die nächsten Apps mit.</p>
+  <div class="scroll"><table id="prep"><thead><tr><th>Was</th><th>Wer</th><th>Stand</th><th>Was es jeder App spart</th><th>Kosten</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section>
+  <h2>Unser Aufwand je App</h2>
+  <p>Gerechnet in <strong>Agenten-Tagen</strong>: so viel, wie ein Claude-Agent an einem Tag schafft, mit zwei bis vier Bau-Läufen. Ein Agenten-Tag sind etwa 7 Stunden Arbeit. Grundlage sind die echten Zahlen von GainPlate (Restliste 48 Agenten-Tage für den vollen MacroFactor-Umfang) und die Pläne für Wiederwert (bereit zum Einreichen am 18.12.) und Zutatenklar (20.12.). Die Größe richtet sich nach der Vorlage-App: Je mehr der Marktführer kann, desto länger dauert es.</p>
+  <div class="scroll"><table id="claude"><thead><tr><th>App</th><th>Größe</th><th class="n">Recherche, Soll</th><th class="n">Bauen bis Marktführer</th><th class="n">Design, Eigenes</th><th class="n">KI-Messung, Prüfer</th><th class="n">Store, Rechtstexte</th><th class="n">Testfehler</th><th class="n">Summe Tage</th><th class="n">Stunden</th><th class="n">Wochen mit 2 Agenten</th><th class="n">Mac-Bau</th><th class="n">KI-Kosten</th></tr></thead><tbody></tbody></table></div>
+  <p class="small">Zum Vergleich GainPlate: rund 80 Agenten-Tage insgesamt, weil MacroFactor über 200 Funktionen hat. Die 10 Apps hier haben kleinere Vorlagen. Stunden sind Arbeitszeit der Agenten, die im Abo enthalten ist. Für dich zählt die Kalenderzeit, und die hängt davon ab, wie viele Agenten gleichzeitig laufen können.</p>
+</section>
+
+<section>
+  <h2>Der Ablauf einer App in fünf Blöcken</h2>
+  <p>Statt Tag 1 bis 14 gibt es fünf Blöcke. Claude meldet dir, wenn ein Block fällig ist, gebündelt im Fragebogen. Dazwischen arbeitet Claude allein weiter und wartet nie auf dich.</p>
+  <div class="blocks" id="blocks"></div>
+</section>
+
+<section>
+  <h2>Deine Tätigkeiten je App</h2>
+  <div class="legend" id="legend"></div>
+  <p class="small">„Neu“ = App, die wir ganz neu anfangen. „Angefangen“ = eine unserer 27 Apps, bei der Konzept, Datenschutzseite und oft der Apple-Eintrag schon da sind.</p>
+  <div class="scroll"><table id="acts"><thead><tr><th>Kategorie</th><th>Tätigkeit</th><th>Kurz erklärt</th><th class="n">Neu</th><th class="n">Angef.</th><th>Link / Stand</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section>
+  <h2>Die 10 Apps, für die wir das annehmen</h2>
+  <p>Ausgewählt nach dem <a href="https://claude.ai/artifact/UDwGQyqAw2Vqfa5o8EFvcL" target="_blank" rel="noopener">Branchenreport</a> (Rest-Markt in Europa, Nische, Startmonat aus dem Stufenplan). GainPlate fehlt hier, weil es schon fast fertig ist und als Muster dient. Die Vorlage-App ist ein Vorschlag und wird in Block 1 bestätigt.</p>
+  <div class="scroll"><table id="apps"><thead><tr><th>#</th><th>App</th><th>Unsere 27?</th><th>Vorlage (Vorschlag)</th><th>Warum diese App</th><th>Start laut Report</th><th>Extra nur bei dieser App</th><th class="n">Extra</th><th class="n">Summe</th></tr></thead><tbody></tbody></table></div>
+  <p class="small">Krafttraining ist nicht mehr dabei: Die genaue Prüfung von LADDER und MCI zeigt Hunderte Übungsvideos, Trainer und Gemeinschaft, das ist für uns zu groß. Höchstens später als schmale Funktion in GainPlate. Dafür ist Fundwert aufgerückt. Laut neuer Rangfolge im Branchenreport sind Lkw-Navigation und E-Rechnung für Handwerker in Reserve; für E-Rechnung ist darum Bauchgefühl (fast fertig, kleiner Markt) nachgerückt. Wiederwert und Zutatenklar laufen schon, dort sind einzelne Blöcke bereits erledigt.</p>
+</section>
+
+<section>
+  <h2>Was nur einmal anfällt</h2>
+  <p>Das machst du einmal für alle Apps zusammen. Am besten früh als ein Block, dann ist der Weg für alle zehn Apps frei.</p>
+  <div class="scroll"><table id="once"><thead><tr><th>Kategorie</th><th>Tätigkeit</th><th>Kurz erklärt</th><th>Stand</th><th class="n">Minuten</th></tr></thead><tbody></tbody></table></div>
+  <p class="small">Dazu kommen Wartezeiten, in denen du nichts tun musst, zum Beispiel Post vom Amt oder Apples Prüfung des Händlerstatus.</p>
+</section>
+
+<section>
+  <h2>Was je Sprache wiederkehrt</h2>
+  <div class="scroll"><table id="lang"><thead><tr><th>Kategorie</th><th>Tätigkeit</th><th>Kurz erklärt</th><th>Wie oft</th><th class="n">Minuten</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" id="langex"></p>
+</section>
+
+<section class="two">
+  <div>
+    <h2>Was Claude allein übernimmt</h2>
+    <ul>
+      <li>Vorab-Recherche mit Gemini: Funktionen, Hilfeseiten, Store-Bilder, Testberichte, Videos mit Mitschrift. Bei MacroFactor waren die Funktionen fast vollständig öffentlich, die Bildschirme nur etwa zur Hälfte. Darum filmst du nur noch die Lücken.</li>
+      <li>Design abwandeln und eigene Akzente setzen. Das kann Claude selbst. Wichtig ist, dass genug Eigenes drin ist: eigene Texte, Bilder, Namen und Abläufe, damit Apple die App nicht als Kopie ablehnt (Regel 4.3).</li>
+      <li>Namen ausdenken und prüfen, ob er im Store und als Marke frei ist. Du kreuzt nur einen von drei Vorschlägen an.</li>
+      <li>Apple-Einträge, Store-Texte, Bildschirmfotos, Übersetzungen, Datenschutzseite, Tests am Simulator, Einreichen vorbereiten.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Was bei dir bleibt, und warum</h2>
+    <ul>
+      <li><strong>Dein iPhone und deine Apple-ID:</strong> Testabos der Konkurrenz, Filmen, Käufe und Kamera am echten Gerät.</li>
+      <li><strong>Geld:</strong> Preise, bezahlte Datenquellen, Steuerberater oder Anwalt, falls nötig.</li>
+      <li><strong>Recht:</strong> Hinweise, Datenschutz-Angaben und das Einreichen laufen unter deinem Namen.</li>
+      <li><strong>Sparweg:</strong> Wenn du die Tests am iPhone weglässt, sinkt dein Anteil auf etwa <span id="spar"></span> je App. Dann merken wir Fehler bei Kauf oder Kamera aber erst nach dem Start.</li>
+    </ul>
+  </div>
+</section>
+
+<p class="small">Grundlagen: Lehren aus GainPlate, Gegenprobe MacroFactor (Video gegen öffentliche Quellen), TestFlight-Prüfliste GainPlate, Branchenreport und Liste der 27 Apps. Alle Minuten sind gerundete Schätzungen.</p>
+</div>
+
+<script>
+const K={film:['k-film','Konkurrenz filmen'],ent:['k-ent','Entscheiden'],ios:['k-ios','Am iPhone prüfen'],key:['k-key','Konten und Schlüssel'],law:['k-law','Geld, Recht, Verträge'],store:['k-store','Store und Einreichen']};
+const chip=k=>`<span class="chip ${K[k][0]}">${K[k][1]}</span>`;
+const FB='<a href="https://claude.ai/artifact/BffxDx4sMr9bX7HM8BgENY" target="_blank" rel="noopener">Fragebogen</a>';
+
+// Blöcke: [Name, fällig wann]
+const B=[
+ ['Auftakt','In der ersten Woche, sobald Claude die Vorab-Recherche fertig hat.'],
+ ['Richtung','Etwa 2 Wochen später, wenn Funktionsliste und erste Bildschirme stehen.'],
+ ['Erster Test','Etwa Woche 3 bis 4, sobald die Testfassung in TestFlight ist.'],
+ ['Freigabe','Etwa Woche 5 bis 6, wenn Claude „bereit zum Einreichen“ meldet.'],
+ ['Start','1 bis 7 Tage nach dem Einreichen, wenn Apple antwortet.'],
+ ['Jederzeit','Kommt selten und unangekündigt.']
+];
+// Tätigkeiten: [Block-Index, Kategorie, Tätigkeit, Beschreibung, Min neu, Min angefangen, Link/Stand]
+const A=[
+ [0,'ent','Auftakt-Fragen ankreuzen','Vorlage-App, Name (einer von drei Vorschlägen), Preis und Start-Länder. Empfehlung ist vorausgewählt.',10,5,FB],
+ [0,'film','Testabo der Vorlage-App starten','Im App Store mit deiner Apple-ID. Claude sagt genau, welche App und welches Abo.',5,5,'kommt mit Block 1'],
+ [0,'film','Gezielt filmen nach Drehliste','Bildschirmaufnahme am iPhone, nur was öffentlich fehlt: meist erster Start, Bezahlseite, Bewegungen. Etwa 5 Minuten Aufnahme statt 20.',10,10,'Drehliste kommt je App'],
+ [0,'film','Video ablegen und Abo kündigen','Video in den Google-Drive-Ordner, Freigabe „Jeder mit dem Link“. Abo gleich kündigen, der Test läuft trotzdem bis zum Ende.',5,5,'Ordner wie bei GainPlate'],
+ [1,'ent','Umfang und Design ankreuzen','Funktionsliste, Bildschirm-Entwürfe und das Eigene der App ansehen, ja oder anders ankreuzen.',15,10,FB],
+ [1,'key','Apple-Anmeldung bestätigen','Wenn Claude die App bei Apple anlegt, kommt manchmal ein Code auf dein iPhone.',3,1,'bei angefangenen Apps oft schon erledigt'],
+ [1,'ent','Zwischenstand ansehen','Bildschirmfotos der App durchblättern. Freiwillig, aber hilfreich.',5,5,'Fortschrittsseite'],
+ [2,'ios','Testfassung prüfen','App aus TestFlight installieren und Prüfliste durchgehen.',15,15,'Muster: Prüfliste GainPlate'],
+ [2,'ios','Was nur am echten Gerät geht','Kauf im Testmodus (kostet nichts), Kamera, Widget, Mitteilungen.',10,10,'in der Prüfliste'],
+ [2,'ent','Rückmeldung geben','Stichworte oder Sprachnachricht in den Chat.',5,5,'Projekt-Chat'],
+ [3,'ios','Letzte Testfassung kurz prüfen','Nur die Stellen, die sich seit Block 3 geändert haben.',10,10,'Liste kommt mit Block 4'],
+ [3,'store','Store-Seite ansehen','Symbol, Bilder, Texte und Preis so, wie Kunden sie sehen.',8,8,'Entwurf kommt mit Block 4'],
+ [3,'law','Rechtliches bestätigen','Datenschutz-Angaben bei Apple, Altersfreigabe, Hinweise in der App, Abo-Bedingungen. Claude füllt alles vor.',10,8,'Muster: GainPlate'],
+ [3,'law','Preise bestätigen','Monat und Jahr, Testzeit, in allen Ländern.',3,3,FB],
+ [3,'store','Ja zum Einreichen','Ein Kreuz. Claude drückt dann den Knopf bei Apple.',2,2,FB],
+ [4,'store','Ja zum Veröffentlichen','Wenn Apple zustimmt.',2,2,'Projekt-Chat'],
+ [4,'store','Rückfrage von Apple','Nur wenn Apple etwas wissen will, das nur du beantworten kannst. Oft gar nicht, sonst 20 bis 30 Minuten. Hier als Durchschnitt.',8,8,'nur bei Bedarf'],
+ [5,'key','Unvorhergesehenes','Abgelaufene Anmeldung, neue Apple-Vereinbarung bestätigen, kurze Rückfrage.',15,15,'Puffer']
+];
+const sumN=A.reduce((s,a)=>s+a[4],0), sumA=A.reduce((s,a)=>s+a[5],0);
+const h=m=>{const x=m/60;return (x<1?Math.round(m)+' Min':(Math.round(x*10)/10).toString().replace('.',',')+' Std')};
+
+// Apps: [App, unsere?, Vorlage, Warum, Start, Extra-Beschreibung, Extra-Min, Basis ('n'|'a')]
+const P=[
+ ['Wiederwert',1,'Vinted (Verkaufen-Ablauf)','Wiederverkauf: USA 12,5 Mio. $, Europa zu 52 % gefüllt. Läuft schon.','Jan 2027','Verkaufen bei der Vorlage geht nur mit Konto: dein Konto zum Filmen nutzen.',10,'a'],
+ ['Zutatenklar',1,'Yuka','Zutaten-Scanner: USA 10 Mio. $, fast nur Yuka. Läuft nach deiner Wahl.','Jan 2027','Halal-Hinweistexte bestätigen.',10,'a'],
+ ['Fahrtenbuch',0,'MileIQ (USA), Vimcar (DE)','Kleiner, aber sicherer Markt, Pflicht fürs Finanzamt.','Feb 2027','Ja oder Nein, ob ein Steuerberater die Finanzamt-Regeln gegenliest (Geld).',15,'n'],
+ ['Fangbuch',1,'Fishbrain','Angeln: USA 26 Mio. $, Europa zu 69 % gefüllt, in DE nur kleine Apps.','März 2027','Regeln je Bundesland mit Quelle und Haftungshinweis bestätigen.',10,'a'],
+ ['Fundwert',1,'WorthPoint, Antik-Erkenner-Apps','Antiquitäten: USA 4,7 Mio. $, Europa zu 44 % gefüllt. Fast fertig, darum früher als im Report.','Feb 2027','Hinweis „kein Kaufaufruf, Preis nur mit Vergleichsverkäufen“ bestätigen.',10,'a'],
+ ['Jagd- und Revierkarte',0,'onX Hunt','USA rund 90 Mio. $, in Deutschland kaum ein Angebot.','Mai 2027','Kartendaten: Konto, Schlüssel und Vertrag beim Kartenanbieter (Geld), Jagdrecht-Hinweis.',40,'n'],
+ ['Kartenwert',1,'Collectr oder Ludex (wird geprüft)','Sammelkarten: USA 72 Mio. $, Europa zu 51 % gefüllt, größte Lücke unter unseren Apps.','Jun 2027','Erlaubte Euro-Preisquelle: Vertrag und Schlüssel (Geld, Recht).',40,'a'],
+ ['Rotstift',1,'Gauth, Photomath','Lernen: USA 73 Mio. $. Eltern-Nische neu.','Jul 2027','Rechtsfrage Kinderdaten und Schule: Entscheidung, ob ein Anwalt prüft (Geld).',45,'a'],
+ ['Bauchgefühl',1,'Pregnancy+, Ovia','Schwangerschaft: USA 15 Mio. $, Europa zu 86 % gefüllt. Fast fertig, eigener Blickwinkel: Essen nach deutschen Regeln.','Aug 2027','Fachliche Prüfung der Ernährungsregeln, z. B. durch eine Hebamme oder Ernährungsfachkraft (Geld).',30,'a'],
+ ['Getrennte Eltern',0,'OurFamilyWizard','Größte Ranglisten-Lücke, Europa fast leer, Bedarf kleiner als in den USA.','Jun 2027','Hinweise zu Familienrecht und Kinderdaten bestätigen.',15,'n']
+];
+const tot=p=>(p[7]==='n'?sumN:sumA)+p[6];
+const all=P.reduce((s,p)=>s+tot(p),0);
+const ours=P.filter(p=>p[1]), neu=P.filter(p=>!p[1]);
+const avg=a=>a.reduce((s,p)=>s+tot(p),0)/a.length;
+
+// Einmalig: [Kategorie, Tätigkeit, Beschreibung, erledigt?, Minuten]
+const O=[
+ ['key','Apple-Entwicklerkonto','Angemeldet und bezahlt.',1,0],
+ ['law','Bank, Steuerformulare und Bezahl-Vertrag bei Apple','Ausgefüllt.',1,0],
+ ['key','OpenAI-Schlüssel und GitHub','Eingetragen.',1,0],
+ ['key','Mac vorbereitet','macOS-Update und Xcode.',1,0],
+ ['law','Gewerbe anmelden','Beim zuständigen Amt, meist online. Gebühr je nach Ort.',0,45],
+ ['law','Steuerliche Anmeldung beim Finanzamt','Fragebogen zur Anmeldung, Frage nach Kleinunternehmer.',0,60],
+ ['key','Ausweis-PIN neu anfordern','Für Behördengänge online. Brief kommt per Post.',0,15],
+ ['law','EU-Händlerstatus bei Apple','Pflicht für den Verkauf in der EU. Braucht öffentliche Adresse, Telefon und E-Mail.',0,15],
+ ['law','Öffentliche Kontaktdaten festlegen','Support-Mail, Telefon, Anschrift. Eventuell ein Dienst für eine Geschäftsadresse (Geld).',0,20],
+ ['law','Name und Anschrift auf Datenschutzseiten','Einmal bestätigen, Claude setzt sie in alle Apps ein.',0,10],
+ ['law','Small Business Program bei Apple','Apple nimmt 15 % statt 30 %.',0,10],
+ ['key','Mac als Bau-Rechner','Schlüssel anlegen und Ruhezustand am Netzteil ausschalten, falls du im Fragebogen Ja sagst.',0,15],
+ ['key','Google-Bezahlkonto für Gemini','Nur falls wir auf Gemini umstellen.',0,15],
+ ['ent','Repo privat schalten','Ein Ja kurz vor dem ersten Start, Claude erledigt den Rest.',0,2]
+];
+const onceSum=O.reduce((s,o)=>s+o[4],0);
+
+// Je Sprache: [Kategorie, Tätigkeit, Beschreibung, wie oft, Minuten]
+const L=[
+ ['ent','Neue Sprache freigeben','Länder und Preise ankreuzen, Besonderheiten des Landes bestätigen.','einmal je Sprache',15],
+ ['store','Store-Seite in der Sprache durchblättern','Du musst die Sprache nicht können: nur schauen, ob Bilder vollständig sind und nichts abgeschnitten ist.','je App und Sprache',5],
+ ['ios','App in der Sprache kurz öffnen','iPhone auf die Sprache stellen, drei Bildschirme ansehen.','je App und Sprache',5],
+ ['law','Landesregeln bestätigen','Nur bei Apps mit Landesrecht: Fahrtenbuch, Jagd, Fangbuch, Getrennte Eltern.','je solche App und Sprache',15]
+];
+const ex=2*15+2*10*10+2*4*15;
+
+
+// ---------- KI-Konten: [Dienst, wofür, Stand, Summe, Minuten]
+const KI=[
+ ['Google AI Studio (Gemini)','Videos ansehen, Bildschirme beschreiben, günstige Foto-Schätzung','Google-Konto da, Bezahl-Schlüssel offen','Ausgabengrenze 20 € im Monat',20],
+ ['OpenRouter','viele Modelle über einen Zugang zum Vergleichen und Vorsortieren','Konto da, ca. 2 € Guthaben übrig','einmalig 20 $ aufladen, keine automatische Aufladung',5],
+ ['OpenAI','Gegenlesen mit dem stärksten Modell, App-Fotos','eingerichtet','bestehender Deckel 50 € im Monat',0],
+ ['Claude Zusatznutzung','Spitzenwochen mit mehr als 6 Agenten','offen (ein zweites Konto hilft laut Support nicht)','höchstens 100 € im Monat, Januar bis April',10],
+ ['Schlüssel bei GitHub eintragen','damit die Bau- und Prüfläufe die Dienste nutzen dürfen','offen','0 €',10]
+];
+const kiSum=KI.reduce((s,k)=>s+k[4],0);
+// ---------- Unser Aufwand: [App, angefangen?, Größe, Recherche, Bauen, Design, KI, Store, Testfehler, Foto-App?]
+const C=[
+ ['Wiederwert',1,'klein, fast fertig',0.5,6,1.5,2,1,1,1],
+ ['Zutatenklar',1,'mittel',2,9,2.5,2.5,2,2,1],
+ ['Fundwert',1,'klein, fast fertig',1,4,1.5,1.5,1,1,1],
+ ['Fahrtenbuch',0,'mittel',3,12,3,1,1.5,1.5,0],
+ ['Fangbuch',1,'mittel',1.5,11,2.5,2,1.5,1.5,1],
+ ['Kartenwert',1,'mittel',1.5,9,2,2.5,1.5,1.5,1],
+ ['Rotstift',1,'mittel',1.5,7,2,2.5,1.5,1.5,1],
+ ['Jagd- und Revierkarte',0,'groß',3.5,21,3.5,1.5,2,3.5,0],
+ ['Bauchgefühl',1,'klein bis mittel',1.5,7,2,2,1.5,1.5,1],
+ ['Getrennte Eltern',0,'mittel',3,14,3,1,2,2,0]
+];
+const cd=c=>c.slice(3,9).reduce((s,x)=>s+x,0);
+const macH=c=>cd(c)*35/60+3;
+const kiE=c=>c[9]?4:1.5;
+const cAll=C.reduce((s,c)=>s+cd(c),0), cMac=C.reduce((s,c)=>s+macH(c),0), cKi=C.reduce((s,c)=>s+kiE(c),0);
+const cAv=a=>a.reduce((s,c)=>s+cd(c),0)/a.length;
+const de=(x,d=1)=>(Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toString().replace('.',',');
+
+// ---------- Plan: Wochen ab Mo 7.12.2026
+const W=Array.from({length:20},(_,i)=>{const d=new Date(Date.UTC(2026,11,7+7*i));return d.getUTCDate()+'.'+(d.getUTCMonth()+1)+'.'});
+const PH={R:['p-R','Vorarbeit: Recherche, Soll-Konzept, Drehliste'],B:['p-B','Bauen'],T:['p-T','Testen und Freigabe'],A:['p-A','Apple prüft'],S:['p-S','Im Store']};
+const LOAD={R:.5,B:2,T:1,A:0,S:.15};
+// [App, angefangen?, Basis Niels ('n'|'a'), Extra-Min, Phasen [Phase,von,bis], Kontext?]
+const R=[
+ ['GainPlate (läuft)',1,'a',0,[['B',0,1],['T',2,3],['A',4,4],['S',5,19]],1],
+ ['Wiederwert',1,'a',10,[['B',0,1],['T',2,2],['A',3,4],['S',5,19]]],
+ ['Zutatenklar',1,'a',10,[['B',0,1],['T',2,2],['A',3,4],['S',5,19]]],
+ ['Fundwert',1,'a',10,[['R',2,3],['B',4,5],['T',6,6],['A',7,7],['S',8,19]]],
+ ['Fahrtenbuch',0,'n',15,[['R',2,3],['B',4,6],['T',7,7],['A',8,8],['S',9,19]]],
+ ['Fangbuch',1,'a',10,[['R',3,4],['B',5,7],['T',8,8],['A',9,9],['S',10,19]]],
+ ['Kartenwert',1,'a',40,[['R',4,6],['B',7,9],['T',10,10],['A',11,11],['S',12,19]]],
+ ['Rotstift',1,'a',45,[['R',5,7],['B',8,10],['T',11,11],['A',12,12],['S',13,19]]],
+ ['Jagd- und Revierkarte',0,'n',40,[['R',6,7],['B',8,12],['T',13,13],['A',14,14],['S',15,19]]],
+ ['Bauchgefühl',1,'a',30,[['R',9,10],['B',11,13],['T',14,14],['A',15,15],['S',16,19]]],
+ ['Getrennte Eltern',0,'n',15,[['R',10,11],['B',12,15],['T',16,16],['A',17,17],['S',18,19]]]
+];
+const CAP=6;
+const blk=(i,t)=>A.filter(a=>a[0]===i).reduce((s,a)=>s+(t==='n'?a[4]:a[5]),0);
+const phaseAt=(r,w)=>{for(const p of r[4]) if(w>=p[1]&&w<=p[2]) return p[0]; return ''};
+const first=(r,ph)=>{const p=r[4].find(p=>p[0]===ph);return p?p[1]:-1};
+function niels(r){ // Minuten je Woche für eine App
+  const m=Array(20).fill(0), t=r[2];
+  if(r[5]){m[2]+=30;m[3]+=33;m[4]+=10;return m}
+  const fR=first(r,'R'), fB=first(r,'B'), fT=first(r,'T'), fA=first(r,'A');
+  if(fR>=0) m[fR]+=blk(0,t)+r[3];
+  if(fR>=0) m[fB]+=blk(1,t);
+  m[fT]+=blk(2,t)+blk(3,t);
+  m[fA]+=blk(4,t)+blk(5,t);
+  if(fR<0) m[fT]+=r[3];
+  return m;
+}
+const NM=R.map(niels);
+const once=Array(20).fill(0); once[0]=Math.round(onceSum/2); once[1]=onceSum-once[0];
+const loadW=W.map((_,w)=>R.reduce((s,r)=>{const p=phaseAt(r,w);if(!p)return s;return s+(r[5]?({B:5,T:2,A:0,S:.15}[p]):LOAD[p])},0));
+const nW=W.map((_,w)=>NM.reduce((s,m)=>s+m[w],0)+once[w]);
+
+// ---------- Engpässe
+const E=[
+ ['Bau-Rechner (Mac)','jetzt, und ab Januar, wenn 6 bis 8 Agenten bauen','Bau-Läufe warten oder brechen ab (am 3.12. brachen 3 von 7 ab). Jede App rutscht um Tage.','1. Mac-Bauer auf deinem MacBook einschalten. 2. Ab Januar ein Mac mini als fester Bau-Rechner, läuft Tag und Nacht. 3. Bau-Läufe bündeln, Fotos nur gezielt.','1: 0 €. 2: einmalig ca. 1.049 € (Mac mini, Preis vom 2.12.; mit Bildungsrabatt ca. 929 €). 3: 0 €.','du: Ja und Kauf · Claude: Einrichtung'],
+ ['Claude-Kontingent','die rot umrandeten Wochen im Plan (mehr als 6 Agenten)','Agenten stoppen am Limit, Arbeit verschiebt sich.','Zusatznutzung zum Abo mit festem Monatsdeckel (laut Support der vorgesehene Weg). Die 2 kostenlosen Fable-Zurücksetzungen (gültig bis 9.3.) in Spitzenwochen nutzen. Routine-Arbeit mit Opus.','Vorschlag: höchstens 100 € im Monat, Januar bis April, zusammen höchstens 400 €.','du: Ja im Fragebogen'],
+ ['Gewerbe und EU-Händlerstatus','vor dem ersten Start Anfang Januar','Ohne Händlerstatus verkauft Apple die Apps nicht in der EU.','Den Einmal-Block (unten) bis Mitte Dezember erledigen. Claude bereitet jeden Schritt mit Klick-Anleitung vor.','Gewerbe-Gebühr je nach Ort, sonst 0 €.','du'],
+ ['Apple-Prüfung und Feiertage','21.12. bis 3.1.','Apple prüft über Weihnachten langsamer. Ein neues Konto wird genauer geprüft.','Wiederwert und Zutatenklar bis 19.12. einreichen oder bewusst ab 28.12. Danach höchstens 1 bis 2 Einreichungen je Woche, damit Apple keine Serie ähnlicher Apps sieht (Regel 4.3).','0 €','Claude'],
+ ['Deine Antworten','jeder Block','Der Bau wartet auf eine Entscheidung.','Blöcke mehrerer Apps an einem Abend bündeln (unterste Zeile im Plan). Nach der Frist gilt die Empfehlung, außer bei Geld und Recht.','0 €','du'],
+ ['Rechts- und Vertragsfragen','Dezember und Januar','Kartenwert (Preisquelle), Rotstift (Kinderdaten), Jagd (Kartendaten), Fahrtenbuch (Steuerregeln), Bauchgefühl (fachliche Prüfung) können sonst nicht fertig werden.','Alle Fragen schon im Dezember in den Fragebogen. Claude holt Angebote ein. Diese Apps kommen erst nach der Klärung in den Bau (im Plan schon so gelegt).','Angebot einholen, dann Gesamtsumme mit Obergrenze im Fragebogen.','du entscheidest · Claude holt Angebote'],
+ ['OpenAI-Deckel 50 € im Monat','Februar und März, wenn 3 bis 4 Apps gleichzeitig messen','Foto-Messungen müssten warten.','Messungen staffeln, günstige Modelle für Routine, das teure Modell nur bei der Freigabe.','Innerhalb der 50 € im Monat, etwa '+Math.round(cKi)+' € für alle 10 Apps.','Claude'],
+ ['Gemeinsamer Kern','immer, wenn mehrere Apps etwas am Kern brauchen','Jede Kern-Änderung baut alle Apps neu und belegt die Bau-Rechner.','Kern-Wünsche sammeln und einmal je Woche einspielen.','0 €','Claude'],
+ ['Getrennte Eltern: Daten teilen','ab der Vorarbeit im Februar','Zwei Eltern brauchen dieselben Daten, wir speichern aber nichts auf eigenen Servern.','Teilen über iCloud von Apple statt eigenem Server. Wird in der Vorarbeit geprüft.','0 €','Claude']
+];
+// ---------- Gemeinsame Vorbereitung: [Was, Wer, Stand, Nutzen, Kosten]
+const V=[
+ ['Fremdvergabe an andere KIs: Videos ansehen (Gemini), Sammeln und Vorsortieren (günstige Modelle), Bilder und Entwürfe umwandeln; Claude führt und prüft','Claude','neu ab Dezember, braucht die KI-Konten','Spart Claude-Kontingent und Zeit. Geschätzt 15 bis 20 % weniger Claude-Arbeit je App.','siehe KI-Konten'],
+ ['Gemeinsamer Kern: Fragebogen, Bezahlseite, Kamera, Schutz, Profil, Menüleiste','Claude','steht, wird mit GainPlate besser','Jede App spart etwa 5 bis 8 Agenten-Tage.','0 €'],
+ ['Lehren aus GainPlate','Claude','läuft, wird jede Runde ergänzt','Fehler von GainPlate passieren nicht noch einmal.','0 €'],
+ ['Recherche-Programm für Konkurrenz-Apps: Store, Hilfeseiten, Video-Mitschriften, Drehliste','Claude','in Arbeit, <a href="https://claude.ai/artifact/ECzxKDeMNJwkZkvEFqZLak" target="_blank" rel="noopener">Ergebnisse</a>','Du filmst nur noch etwa 5 statt 20 Minuten. Recherche in Stunden statt Tagen.','ca. 8 € für alle 10 Apps, höchstens 10 €'],
+ ['Store-Vorlagen: Texte, Bildschirmfoto-Rahmen, Ablauf fürs App-Symbol','Claude','entsteht gerade bei GainPlate','etwa 1 Agenten-Tag je App','0 €'],
+ ['Rechtstexte-Vorlage: Datenschutz, Impressum, Abo-Bedingungen, Hinweise','Claude füllt, du bestätigst einmal','Muster von GainPlate','Dein Block 4 wird kürzer.','0 €'],
+ ['Bezahlmodell-Regel: Test, Tagesgrenze, Kostenrechnung je Nutzer','entschieden','steht','Keine neue Grundsatzfrage je App.','0 €'],
+ ['Mess- und Prüfverfahren: Fotosätze, unabhängiger Prüfer, Messlatte','Claude','steht','KI-Qualität in 2 Tagen statt Wochen.','0 €'],
+ ['Bau-Tempo: gezielte Fotos, Mac-Bauer, Mac mini','Claude und du','Fotos schon schneller, Mac-Bauer wartet auf dein Ja','mehr Bau-Läufe am Tag für alle Apps','siehe Engpass 1'],
+ ['Übersetzung: alle Texte über eine Liste mit Prüfprogramm','Claude','steht','Neue Sprache je App etwa 1,5 Agenten-Tage.','0 €'],
+ ['Bausteine für App-Paare: Karten und Regeln (Fangbuch und Jagd), Steuerregeln (Fahrtenbuch, später E-Rechnung), Preise (Wiederwert, Fundwert, Kartenwert)','Claude','entsteht bei der ersten App jedes Paares','Die zweite App spart etwa 20 bis 30 %.','0 €'],
+ ['Deine Einmal-Aufgaben: Gewerbe, Händlerstatus, Kontaktdaten, Small Business','du','offen, Tabelle unten','Ohne sie kein Start in der EU.','siehe unten']
+];
+
+// Rendern
+document.getElementById('tiles2').innerHTML=[
+ [de(cAll,0)+' Tage','Agenten-Tage für alle 10 Apps, etwa '+Math.round(cAll*7/10)*10+' Stunden'],
+ [de(cAv(C.filter(c=>c[1])))+' Tage','je angefangene App (7 Apps), etwa '+Math.round(cAv(C.filter(c=>c[1]))*7)+' Stunden'],
+ [de(cAv(C.filter(c=>!c[1])))+' Tage','je ganz neue App (3 Apps), etwa '+Math.round(cAv(C.filter(c=>!c[1]))*7)+' Stunden'],
+ [Math.round(cMac)+' Std','Mac-Bauzeit für alle 10 Apps'],
+ [Math.round(cKi+8)+' €','KI-Kosten für alle 10 Apps, mit Recherche-Programm'],
+ [W[R.reduce((m,r)=>Math.max(m,first(r,'S')),0)],'letzte der 10 Apps im Store, wenn die Engpässe gelöst sind']
+].map(t=>`<div class="tile"><b>${t[0]}</b><span>${t[1]}</span></div>`).join('');
+
+document.querySelector('#claude tbody').innerHTML=C.map(c=>`<tr><td><b>${c[0]}</b><br>${c[1]?'<span class="tag t-ours">angefangen</span>':'<span class="tag t-new">neu</span>'}</td><td class="small">${c[2]}</td>${c.slice(3,9).map(x=>`<td class="n">${de(x)}</td>`).join('')}<td class="n"><b>${de(cd(c))}</b></td><td class="n">${Math.round(cd(c)*7)}</td><td class="n">${de(cd(c)/10.5)}</td><td class="n">${Math.round(macH(c))} Std</td><td class="n">${de(kiE(c))} €</td></tr>`).join('')
+ +`<tr class="sum"><td>Alle 10</td><td></td><td colspan="6"></td><td class="n">${de(cAll)}</td><td class="n">${Math.round(cAll*7)}</td><td></td><td class="n">${Math.round(cMac)} Std</td><td class="n">${de(cKi)} €</td></tr>`;
+
+document.getElementById('plegend').innerHTML=Object.keys(PH).map(k=>`<span class="chip ${PH[k][0]}">${PH[k][1]}</span>`).join('')+' <span class="chip k-law">● Block für dich</span>';
+const hol=[2,3];
+let cal='<thead><tr><th>App</th>'+W.map((w,i)=>`<th class="${hol.includes(i)?'hol':''}">${w}</th>`).join('')+'</tr></thead><tbody>';
+cal+=R.map((r,ri)=>`<tr class="${r[5]?'ctx':''}"><td><b>${r[0]}</b> ${r[5]?'':r[1]?'<span class="tag t-ours">angef.</span>':'<span class="tag t-new">neu</span>'}</td>`+W.map((_,w)=>{const p=phaseAt(r,w);return `<td class="ph ${p?'p-'+p:''}" title="${p?PH[p][1]:''}">${p&&p!=='S'?p==='R'?'Vor':p==='B'?'Bau':p==='T'?'Test':'Apple':''}${NM[ri][w]?' ●':''}</td>`}).join('')+'</tr>').join('');
+cal+=`<tr class="load"><td>Agenten gleichzeitig (Ziel höchstens ${CAP})</td>`+loadW.map(l=>`<td class="${l>CAP?'hot':''}">${de(l)}</td>`).join('')+'</tr>';
+cal+=`<tr class="load"><td>Deine Minuten je Woche, falls du Abende statt voller Tage nimmst</td>`+nW.map(n=>`<td>${n?Math.round(n):''}</td>`).join('')+'</tr>';
+cal+='</tbody>';
+document.getElementById('cal').innerHTML=cal;
+document.getElementById('lastlive').textContent='ab etwa '+W[R.reduce((m,r)=>Math.max(m,first(r,'S')),0)]+'2027';
+
+document.querySelector('#eng tbody').innerHTML=E.map((e,i)=>`<tr><td><b>${i+1}. ${e[0]}</b></td><td class="small">${e[1]}</td><td>${e[2]}</td><td>${e[3]}</td><td class="small">${e[4]}</td><td class="small">${e[5]}</td></tr>`).join('');
+document.querySelector('#prep tbody').innerHTML=V.map(v=>`<tr><td><b>${v[0]}</b></td><td class="small">${v[1]}</td><td class="small">${v[2]}</td><td>${v[3]}</td><td class="small">${v[4]}</td></tr>`).join('');
+
+
+document.querySelector('#ki tbody').innerHTML=KI.map(k=>`<tr><td><b>${k[0]}</b></td><td>${k[1]}</td><td class="small">${k[2]}</td><td class="small">${k[3]}</td><td class="n">${k[4]||'–'}</td></tr>`).join('')+`<tr class="sum"><td>Zusammen</td><td></td><td></td><td></td><td class="n">${kiSum} Min</td></tr>`;
+// Volle Tage
+const RA=R.filter(r=>!r[5]);
+const byName=n=>R.find(r=>r[0].startsWith(n));
+const bsum=(names,blocks)=>names.reduce((s,n)=>{const r=byName(n);return s+blocks.reduce((t,b)=>t+blk(b,r[2]),0)},0);
+const allNames=RA.map(r=>r[0]);
+const wave2=['Fundwert','Fahrtenbuch','Fangbuch'], wave3a=['Kartenwert','Rotstift'], wave3b=['Jagd','Bauchgefühl','Getrennte'];
+const extras=RA.reduce((s,r)=>s+r[3],0);
+const D=[
+ ['Tag 1','bis etwa 13.12.','KI-Konten einrichten, alle Einmal-Aufgaben (Gewerbe, Händlerstatus, Kontaktdaten, Small Business), Rechts- und Vertragsfragen aller 10 Apps entscheiden.',kiSum+onceSum+extras],
+ ['Tag 2','etwa 19. bis 20.12.','Auftakt für alle 10 Apps auf einmal: Fragebogen, Testabos, gezielt filmen nach Drehliste. Dazu die Testfassungen von GainPlate, Wiederwert und Zutatenklar prüfen und freigeben.',bsum(allNames,[0])+3*(blk(2,'a')+blk(3,'a'))],
+ ['Halber Tag 3','etwa 23. bis 24.1.','Fundwert, Fahrtenbuch und Fangbuch testen und freigeben. Richtung ankreuzen für Kartenwert, Rotstift und Jagd.',bsum(wave2,[1,2,3])+bsum([...wave3a,'Jagd'],[1])],
+ ['Halber Tag 4','etwa 27. bis 28.2.','Kartenwert und Rotstift testen und freigeben. Richtung für Bauchgefühl und Getrennte Eltern.',bsum(wave3a,[2,3])+bsum(['Bauchgefühl','Getrennte'],[1])],
+ ['Halber Tag 5','etwa 27. bis 28.3.','Jagd, Bauchgefühl und Getrennte Eltern testen und freigeben.',bsum(wave3b,[2,3])],
+ ['Nebenbei','wenn Apple antwortet','Ja zum Einreichen und Veröffentlichen, Rückfragen von Apple, Unvorhergesehenes. Am Handy, meist 2 bis 5 Minuten.',RA.length*(blk(4,'a')+blk(5,'a'))]
+];
+const dSum=D.reduce((s,d)=>s+d[3],0);
+document.querySelector('#days tbody').innerHTML=D.map(d=>`<tr><td><b>${d[0]}</b></td><td class="small">${d[1]}</td><td>${d[2]}</td><td class="n">${de(d[3]/60)}</td></tr>`).join('')+`<tr class="sum"><td>Zusammen</td><td></td><td class="small">ohne weitere Sprachen</td><td class="n">${de(dSum/60)}</td></tr>`;
+document.getElementById('tiles').innerHTML=[
+ [h(avg(P)),'im Schnitt je App bis Marktreife (Deutsch und Englisch)'],
+ [h(avg(ours)),'je App, die zu unseren 27 gehört ('+ours.length+' Apps)'],
+ [h(avg(neu)),'je ganz neue App ('+neu.length+' Apps)'],
+ [h(all),'für alle 10 Apps zusammen'],
+ [h(onceSum),'einmalig, für alle Apps gemeinsam'],
+ ['10 Min','je App und weiterer Sprache']
+].map(t=>`<div class="tile"><b>${t[0]}</b><span>${t[1]}</span></div>`).join('');
+
+document.getElementById('blocks').innerHTML=B.map((b,i)=>{const n=A.filter(a=>a[0]===i).reduce((s,a)=>s+a[4],0),m=A.filter(a=>a[0]===i).reduce((s,a)=>s+a[5],0);
+ return `<div class="blk"><span class="num">${i<5?'Block '+(i+1):'Nebenbei'}</span><h3>${b[0]}</h3><span class="due">${b[1]}</span><span class="min">ca. ${n} Min neu · ${m} Min angefangen</span></div>`}).join('');
+
+document.getElementById('legend').innerHTML=Object.keys(K).map(chip).join('');
+
+let rows='';B.forEach((b,i)=>{const r=A.filter(a=>a[0]===i);
+ rows+=`<tr class="blockrow"><td colspan="6">${i<5?'Block '+(i+1)+': ':''}${b[0]}</td></tr>`;
+ rows+=r.map(a=>`<tr><td>${chip(a[1])}</td><td><b>${a[2]}</b></td><td>${a[3]}</td><td class="n">${a[4]}</td><td class="n">${a[5]}</td><td class="small">${a[6]}</td></tr>`).join('');});
+rows+=`<tr class="sum"><td></td><td>Summe je App ohne Extras</td><td></td><td class="n">${sumN} Min</td><td class="n">${sumA} Min</td><td class="small">${h(sumN)} · ${h(sumA)}</td></tr>`;
+document.querySelector('#acts tbody').innerHTML=rows;
+
+document.querySelector('#apps tbody').innerHTML=P.map((p,i)=>`<tr><td class="n">${i+1}</td><td><b>${p[0]}</b></td><td>${p[1]?'<span class="tag t-ours">ja, angefangen</span>':'<span class="tag t-new">neu</span>'}</td><td>${p[2]}</td><td class="small">${p[3]}</td><td>${p[4]}</td><td class="small">${p[5]}</td><td class="n">${p[6]}</td><td class="n"><b>${tot(p)} Min</b><br><span class="small">${h(tot(p))}</span></td></tr>`).join('')
+ +`<tr class="sum"><td></td><td>Alle 10</td><td colspan="6" class="small">Schnitt ${h(avg(P))} je App</td><td class="n">${all} Min<br><span class="small">${h(all)}</span></td></tr>`;
+
+document.querySelector('#once tbody').innerHTML=O.map(o=>`<tr><td>${chip(o[0])}</td><td><b>${o[1]}</b></td><td>${o[2]}</td><td>${o[3]?'<span class="st-ok">erledigt</span>':'<span class="st-open">offen</span>'}</td><td class="n">${o[3]?'–':o[4]}</td></tr>`).join('')
+ +`<tr class="sum"><td></td><td>Summe offen</td><td></td><td></td><td class="n">${onceSum} Min<br><span class="small">${h(onceSum)}</span></td></tr>`;
+
+document.querySelector('#lang tbody').innerHTML=L.map(l=>`<tr><td>${chip(l[0])}</td><td><b>${l[1]}</b></td><td>${l[2]}</td><td class="small">${l[3]}</td><td class="n">${l[4]}</td></tr>`).join('');
+document.getElementById('langex').innerHTML=`<strong>Beispiel:</strong> Alle 10 Apps zusätzlich auf Spanisch und Italienisch: 2 Sprachen freigeben (30 Min), 20 Mal Store-Seite und App ansehen (200 Min), 4 Apps mit Landesregeln in 2 Sprachen (120 Min). Zusammen etwa <strong>${h(ex)}</strong>. Übersetzen selbst macht Claude.`;
+
+document.getElementById('spar').textContent=h(avg(P)-40);
+</script>

@@ -1,0 +1,263 @@
+<title>Innovations-Rangliste</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: Lesespalte; oben Fazit + Feld Innovation gegen Markt, dann drei Tabellen mit Farbzellen, unten Herleitung */
+:root{
+  --bg:#f5f7f7; --surface:#ffffff; --fg:#142020; --muted:#596a68; --line:#d9e2e1;
+  --accent:#0f6e6a; --accent-soft:#e0efee;
+  --l0-bg:#f6dcd8; --l0-fg:#8a2a1e;
+  --l1-bg:#f8e6cf; --l1-fg:#8a4d0c;
+  --l2-bg:#f4efc6; --l2-fg:#6b5c05;
+  --l3-bg:#dcefd6; --l3-fg:#2c6a22;
+  --l4-bg:#bfe3c8; --l4-fg:#11512a;
+  --flag:#a2361f;
+  --font-display:"Space Grotesk",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1514; --surface:#162020; --fg:#e3ebe9; --muted:#9aaba8; --line:#2a3735;
+  --accent:#5cc4bd; --accent-soft:#15302e;
+  --l0-bg:#43201b; --l0-fg:#f2b0a4; --l1-bg:#41301a; --l1-fg:#f0c48c;
+  --l2-bg:#3a3618; --l2-fg:#e8dc8a; --l3-bg:#1f3a22; --l3-fg:#a8dca0;
+  --l4-bg:#14452a; --l4-fg:#9ee8b5; --flag:#f19a85; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1514; --surface:#162020; --fg:#e3ebe9; --muted:#9aaba8; --line:#2a3735;
+  --accent:#5cc4bd; --accent-soft:#15302e;
+  --l0-bg:#43201b; --l0-fg:#f2b0a4; --l1-bg:#41301a; --l1-fg:#f0c48c;
+  --l2-bg:#3a3618; --l2-fg:#e8dc8a; --l3-bg:#1f3a22; --l3-fg:#a8dca0;
+  --l4-bg:#14452a; --l4-fg:#9ee8b5; --flag:#f19a85; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:36px}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2rem} h2{font-size:1.35rem} h3{font-size:1.05rem}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.lead{max-width:70ch;margin:8px 0 0}
+section{display:grid;gap:14px;min-width:0}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 22px;display:grid;gap:12px}
+.box ul{margin:0;padding-left:1.2em;display:grid;gap:8px;max-width:80ch}
+.note{font-size:.88rem;color:var(--muted);max-width:80ch;margin:0}
+.rec{background:var(--accent-soft);border-radius:10px;padding:14px 16px}
+.rec ol{margin:6px 0 0;padding-left:1.3em;display:grid;gap:4px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.8rem;color:var(--muted)}
+.sw{display:inline-block;padding:2px 9px;border-radius:6px;font-weight:600;font-size:.78rem}
+.lv0{background:var(--l0-bg);color:var(--l0-fg)} .lv1{background:var(--l1-bg);color:var(--l1-fg)}
+.lv2{background:var(--l2-bg);color:var(--l2-fg)} .lv3{background:var(--l3-bg);color:var(--l3-fg)}
+.lv4{background:var(--l4-bg);color:var(--l4-fg)}
+/* Feld */
+.matrix{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px;min-width:0}
+.matrix .ax{font-size:.75rem;color:var(--muted);font-weight:600;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px}
+.matrix .cell{border-radius:10px;padding:10px;min-height:84px;font-size:.86rem;font-weight:600;display:flex;flex-wrap:wrap;gap:4px 10px;align-content:flex-start}
+.matrix .cell span{white-space:nowrap}
+.matrix .yl{writing-mode:vertical-rl;transform:rotate(180deg)}
+@media (max-width:560px){.matrix .cell{font-size:.78rem;min-height:70px}}
+/* Tabellen */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:.88rem}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:none}
+th{font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--surface);position:sticky;top:0}
+td.r{font-family:var(--font-display);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;width:36px}
+td.n{font-weight:600;white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.score{display:inline-block;min-width:44px;text-align:center;padding:3px 8px;border-radius:6px;font-weight:700;font-variant-numeric:tabular-nums}
+.why{color:var(--muted);font-size:.84rem}
+.flag{color:var(--flag);font-size:.8rem;font-weight:600}
+.slider{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.slider input{width:min(320px,100%);accent-color:var(--accent)}
+.slider output{font-variant-numeric:tabular-nums;font-weight:600}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.presets button{font:inherit;font-size:.82rem;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer}
+.presets button[aria-pressed="true"]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.presets button:focus-visible,.slider input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:720px){.cmp{grid-template-columns:1fr}}
+.cmp .box{padding:14px 16px;gap:6px}
+.cmp ol{margin:0;padding-left:1.4em;font-size:.88rem;display:grid;gap:2px}
+.bar{display:inline-block;height:8px;border-radius:4px;background:var(--accent);vertical-align:middle;margin-right:8px}
+a{color:var(--accent)}
+.src{font-size:.8rem;color:var(--muted);columns:2;column-gap:28px;margin:0;padding-left:1.1em}
+.src li{break-inside:avoid;margin-bottom:4px}
+@media (max-width:640px){.src{columns:1}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">27 Apps · Stand 3. Dezember 2026</div>
+    <h1>Welche App ist neu, und welche hat Markt?</h1>
+    <p class="lead">Drei Ranglisten: nach Innovation, nach Marktpotenzial in Euro (Deutschland und weltweit) und nach beidem zusammen. Grün heißt gut, Rot heißt schwach.</p>
+  </header>
+
+  <section class="box">
+    <h2>Das Wichtigste in Kürze</h2>
+    <ul>
+      <li><b>Am innovativsten:</b> Rotstift (8), Fangbuch (7,5), Wandklar (7,5). Fast jede andere Foto-Idee hat 2026 schon 5 bis 15 Nachahmer.</li>
+      <li><b>Größter Markt:</b> GainPlate (weltweit mehrere hundert Mio € im Jahr), dann Kartenwert, Ketoblick und Formwerk.</li>
+      <li><b>Beides zusammen am besten (Gewichtung 50 : 50):</b> Fangbuch, Rotstift, dann GainPlate und Kartenwert.</li>
+      <li><b>Euro-Zahlen sind Schätzungen.</b> Die Marktgröße zeigt, was alle Apps einer Nische zusammen im Jahr einnehmen. Unser eigener Umsatz im ersten Jahr ist viel kleiner und steht in einer eigenen Spalte.</li>
+    </ul>
+    <div class="rec"><b>Vorschlag für die Reihenfolge</b> (Gewichtung 50 : 50, gesperrte Apps übersprungen):
+      <ol>
+        <li>GainPlate, Wiederwert, Zutatenklar: laufen schon bis Ende Dezember.</li>
+        <li><b>Fangbuch</b> als nächste App, Start vor der Angelsaison im März.</li>
+        <li><b>Rotstift</b>, sobald die Rechtsfrage zu Fotos von Kinderarbeiten geklärt ist.</li>
+        <li>Danach Fundwert, Habgut und Handfest.</li>
+      </ol>
+      Übersprungen: Kartenwert (keine erlaubte Euro-Preisquelle), Ketoblick (gehört als Ziel in GainPlate).</div>
+  </section>
+
+  <section>
+    <h2>Innovation gegen Markt auf einen Blick</h2>
+    <div class="matrix" id="matrix"></div>
+    <p class="note">Oben rechts ist das Ziel: neu und großer Markt. Grenzen: Innovation hoch ab 6, Markt groß ab 7 Punkten.</p>
+  </section>
+
+  <section>
+    <h2>Tabelle 1: Innovation</h2>
+    <div class="legend">Note 0 bis 10: <span class="sw lv0">0–2</span><span class="sw lv1">2,5–3,5</span><span class="sw lv2">4–5</span><span class="sw lv3">5,5–6,5</span><span class="sw lv4">7–10</span></div>
+    <div class="tw"><table id="t1"></table></div>
+    <p class="note">10 heißt: Den ganzen Ablauf gibt es so noch nicht. 0 heißt: Es gibt Dutzende gleiche Apps. Die Note ist meine Einschätzung nach einer Suche im App Store und im Netz am 3.12.2026.</p>
+  </section>
+
+  <section>
+    <h2>Tabelle 2: Marktpotenzial</h2>
+    <div class="legend">Punkte nach Weltmarkt: <span class="sw lv0">1–2</span><span class="sw lv1">3</span><span class="sw lv2">4–5</span><span class="sw lv3">6–7</span><span class="sw lv4">8–10</span></div>
+    <div class="tw"><table id="t2"></table></div>
+    <p class="note">Markt = geschätzter Jahresumsatz aller Apps der Nische. Punkte: 10 ab 200 Mio €, 9 ab 100, 8 ab 50, 7 ab 30, 6 ab 15, 5 ab 8, 4 ab 4, 3 ab 2, 2 ab 1, 1 darunter (Mitte der Spanne).</p>
+  </section>
+
+  <section>
+    <h2>Tabelle 3: Kombination</h2>
+    <div class="slider">
+      <label for="w">Gewicht Innovation</label>
+      <input id="w" type="range" min="0" max="100" step="10" value="50">
+      <output id="wout" for="w">50 % Innovation · 50 % Markt</output>
+      <div class="presets" id="presets">
+        <button type="button" data-w="30">Geld zuerst (30 : 70)</button>
+        <button type="button" data-w="50" aria-pressed="true">Ausgewogen (50 : 50)</button>
+        <button type="button" data-w="70">Neuheit zuerst (70 : 30)</button>
+      </div>
+    </div>
+    <div class="tw"><table id="t3"></table></div>
+    <h3>So ändert sich die Spitze je nach Gewichtung</h3>
+    <div class="cmp" id="cmp"></div>
+    <p class="note">Mein Vorschlag ist 50 : 50. Bei „Geld zuerst“ landen fast nur volle Märkte oben, in denen wir gegen große Anbieter antreten. Bei „Neuheit zuerst“ stehen kleine deutsche Nischen oben, die wenig einbringen. Die Mitte verbindet beides.</p>
+  </section>
+
+  <section class="box">
+    <h2>So ist gerechnet</h2>
+    <p class="note"><b>Marktgröße weltweit:</b> aus Umsatzschätzungen der größten Apps der Nische (ScreensDesign, Superwall, Appfigures) und Bewertungszahlen, siehe docs/ZAHLUNGSBEREITSCHAFT.md. Wo es keine Umsatzzahl gibt, ist die Spanne meine Schätzung aus Bewertungszahlen und Preisen.</p>
+    <p class="note"><b>Marktgröße Deutschland:</b> Deutschland macht grob 3 bis 5 % der weltweiten App-Store-Ausgaben aus. Diese Regel gilt, wenn es keinen deutschen Beleg gibt. Bei rein deutschen Themen (Briefe vom Amt, Schonmaße, Schimmel im Mietrecht) ist der deutsche Anteil höher.</p>
+    <p class="note"><b>Unser Umsatz im 1. Jahr:</b> ohne Werbung, Deutschland zuerst. Laut Adapty bleiben 57,7 % aller neuen Abo-Apps unter 1.000 $ Umsatz, die besten 10 % nehmen 94,5 % ein. Deshalb beginnt fast jede Spanne nahe null.</p>
+    <p class="note">Alle Euro-Zahlen sind Schätzungen mit großer Unsicherheit, keine Messungen. Für eine echte Entscheidung sollten die besten fünf mit einem bezahlten Marktdienst (Sensor Tower, Appfigures) nachgeprüft werden. Das kostet Geld und braucht dein Ja. OpenAI/Astra wurde nicht genutzt.</p>
+  </section>
+
+  <section>
+    <h2>Quellen (Auswahl, am 3.12. geprüft)</h2>
+    <ul class="src">
+      <li><a href="https://apps.apple.com/DE/app/id1666853528" target="_blank" rel="noopener">Fishbuddy im deutschen Store</a></li>
+      <li><a href="https://www.alleangeln.de/forum/wünsche-und-verbesserungsvorschläge/schonzeit-und-schonmasse-hinterlegen-20331" target="_blank" rel="noopener">Anglerforum: Wunsch nach Schonzeiten und Schonmaßen</a></li>
+      <li><a href="https://apps.apple.com/ca/app/snapgrade/id6751105395" target="_blank" rel="noopener">Snapgrade (Korrektur für Lehrer)</a></li>
+      <li><a href="https://apps.apple.com/us/app/homework-scanner-math-solver/id1615750260" target="_blank" rel="noopener">GradeUp (Schüler)</a></li>
+      <li><a href="https://www.mobiflip.de/?p=495467" target="_blank" rel="noopener">Kleinanzeigen: KI-Anzeige und Preisermittlung</a></li>
+      <li><a href="https://www.gegen-hartz.de/news/ki-ueberlastung-in-jobcentern-bezieher-der-grundsicherung-fluten-erfolgreich-aemter-mit-widerspruechen" target="_blank" rel="noopener">KI-Widersprüche bei Jobcentern 2026</a></li>
+      <li><a href="https://apps.apple.com/app/id6746147849" target="_blank" rel="noopener">SafeMom (Schwangerschaft, USA)</a></li>
+      <li><a href="https://apps.apple.com/app/id6758681599" target="_blank" rel="noopener">Muka (Schwangerschaft, USA)</a></li>
+      <li><a href="https://apps.apple.com/app/id6798872394" target="_blank" rel="noopener">Homvi (KI-Hausrat, USA)</a></li>
+      <li><a href="https://apps.apple.com/app/id6670619664" target="_blank" rel="noopener">SimplyWise Cost Estimator (für Handwerker)</a></li>
+      <li><a href="https://apps.apple.com/app/id6742569850" target="_blank" rel="noopener">Lawn AI (Rasen, USA)</a></li>
+      <li><a href="https://apps.apple.com/app/id6755793400" target="_blank" rel="noopener">PawScan AI (Haustier)</a></li>
+      <li><a href="https://apps.apple.com/app/id6757100915" target="_blank" rel="noopener">Declutter: AI Home Organizer</a></li>
+      <li><a href="https://apps.apple.com/us/app/-/id6756155635" target="_blank" rel="noopener">WhiteSmile (Zahnfarbe)</a></li>
+      <li><a href="https://apps.apple.com/app/id6754806274" target="_blank" rel="noopener">Wonder Snap (Kinder entdecken)</a></li>
+      <li><a href="https://apps.apple.com/us/app/-/id6736508970" target="_blank" rel="noopener">FoodPickAI (Speisekarte)</a></li>
+      <li><a href="https://apps.apple.com/us/app/id6768689338" target="_blank" rel="noopener">Haqify (Halal-Scanner)</a></li>
+      <li><a href="https://apps.apple.com/app/id6756277026" target="_blank" rel="noopener">Tofu (vegane Nährstoffe)</a></li>
+      <li><a href="https://apps.apple.com/app/id6756815264" target="_blank" rel="noopener">FormLens (Übungshaltung)</a></li>
+      <li><a href="https://apps.apple.com/us/app/-/id6761551603" target="_blank" rel="noopener">HairKit (Haarausfall)</a></li>
+      <li>Umsatz- und Bewertungszahlen: docs/ZAHLUNGSBEREITSCHAFT.md im Projekt (Stand 28.11.2026)</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+// name, Innovation, Grund, nächster Konkurrent, Markt-Punkte, Welt [von,bis] Mio €, DE [von,bis] Mio €, unser Jahr 1, Herleitung, Sperre
+const A=[
+["Rotstift",8,"Eltern prüfen eine benotete Klassenarbeit; Erklärung und Übungen fürs Kind. Gibt es nur für Schüler oder Lehrer.","GradeUp, Snapgrade",5,[5,20],[0.5,2],"1.000 – 15.000 €","Nachhilfe in DE laut älteren Studien rund 1 Mrd € im Jahr; Anteil für Eltern-Apps unbelegt.","Rechtsfrage Kinderarbeiten"],
+["Fangbuch",7.5,"Foto bis „Darf ich ihn mitnehmen?“ mit geprüften Regeln aller 16 Bundesländer. Fehlt am Markt, Angler wünschen es.","Fishbuddy, Angel App",7,[20,40],[0.5,2],"2.000 – 15.000 €","Fishbrain weltweit (Schätzung); Fishbuddy DE 793 Bewertungen bei 44,99 €/Jahr.",""],
+["Wandklar",7.5,"Schimmel vom Foto bis zur Mängelanzeige an den Vermieter. Keine deutsche App gefunden.","MoldIQ (USA)",3,[1,4],[0.1,0.5],"500 – 5.000 €","Größte Schimmel-App hat 112 Bewertungen.",""],
+["Handfest",7,"Angebot vom Handwerker für den Kunden prüfen. Fast alle Apps sind für Handwerker.","SimplyWise",4,[2,8],[0.1,0.5],"500 – 5.000 €","Kunden-Apps höchstens 7 Bewertungen; bisher zahlt nur der Handwerker.",""],
+["Briefklar",6.5,"Brief vom Amt mit Frist und geprüfter Antwort-Vorlage. Kleine Konkurrenz, aber ChatGPT gratis.","Brief verstanden, Amtwise",4,[2,10],[0.5,3],"1.000 – 10.000 €","Fast nur deutscher Markt; drei Konkurrenten mit zusammen 2 Bewertungen; Bedarf sehr groß.",""],
+["Habgut",6,"Raumfoto wird Hausrat-Liste für die Versicherung. In den USA viele, auf Deutsch kaum.","Home Contents, Homvi",5,[5,15],[0.2,0.6],"1.000 – 8.000 €","Home Contents DE 6,99 € einmalig; viele neue US-Apps.",""],
+["Bauchgefühl",6,"Schwangerschaft: Essen nach deutschen Empfehlungen prüfen. USA voll, Deutschland leer.","SafeMom, MomEats",4,[3,10],[0.2,0.6],"2.000 – 15.000 €","Vier US-Apps mit 75–215 Bewertungen bei 35–189 $.","Regeln fachlich prüfen"],
+["Rasenrat",5,"Rasen-Ursachen per Foto mit Saisonplan. USA voll, Deutschland fast leer.","PictureThis, Lawn AI",5,[5,15],[0.3,1],"1.000 – 10.000 €","Reine Rasen-Apps klein (95 und 78 Bewertungen in DE).",""],
+["Fundwert",5,"Antiquität bestimmen und in Euro bewerten. Curio und Relic machen das auf Englisch.","Curio, Relic",6,[10,30],[0.3,1],"3.000 – 30.000 €","Curio ca. 1,2–1,6 Mio $/Jahr (Fremdschätzung), dazu Relic, WorthPoint.",""],
+["Entdeckerfuchs",4.5,"Kinder erklären lassen, was sie fotografieren. Mehrere neue Apps und eine eigene Kinder-KI-Kamera.","Seek, Wonder Snap",3,[1,5],[0.05,0.2],"0 – 3.000 €","Seek gratis; bezahlte Kinder-KI-Apps fast ohne Nutzer.","Strenge Kinder-Regeln"],
+["Grünteller",4,"Vegane Nährstofflücken per Foto. Tofu, FillGap und andere gibt es schon.","Cronometer, Tofu",3,[2,5],[0.2,0.5],"500 – 5.000 €","Vegane Spezial-Apps ohne Zahlungsbeleg.",""],
+["Menüwahl",4,"Speisekarte fotografieren, passendes Gericht. Über 10 neue Apps.","FoodPickAI",2,[0.5,2],[0.02,0.1],"0 – 2.000 €","Fünf Konkurrenten haben zusammen 8 Bewertungen.","Besser in GainPlate"],
+["Pfotencheck",4,"Haustier-Haut und -Auge mit Verlauf. Über 15 neue Apps.","PawScan AI, Everfur",5,[5,15],[0.2,0.6],"500 – 5.000 €","Viele Apps, kaum Bewertungen; Tierarzt per Video kostet ca. 23 €.",""],
+["Kartenwert",3.5,"Sammelkarten-Wert. Collectr und Ludex können fast alles.","Collectr, Ludex",8,[30,80],[1,3],"1.000 – 15.000 €","Collectr 71.000, Ludex 28.000 Bewertungen, bis 240 $/Jahr.","Keine Euro-Preisquelle"],
+["Zutatenklar",3.5,"Halal-Prüfung der Zutatenliste. Über 10 KI-Halal-Scanner.","CodeCheck, Haqify",4,[2,8],[0.1,0.4],"500 – 5.000 €","CodeCheck DE 8,99–19,99 €/Jahr; Halal-Scanner sehr billig.",""],
+["Leichtraum",3.5,"Ausmist-Plan aus dem Zimmerfoto. Mehrere neue KI-Ausmist-Apps.","Sweepy, Declutter AI",3,[1,4],[0.1,0.3],"500 – 5.000 €","Sweepy und Tody je 11.000 Bewertungen, Foto-Teil klein.",""],
+["Ketoblick",3,"Netto-Kohlenhydrate per Foto. Carb Manager und viele Zähler können das.","Carb Manager",8,[40,80],[1,2],"1.000 – 10.000 €","Carb Manager 737.000 Bewertungen bei ca. 40 $/Jahr.","Besser in GainPlate"],
+["Spurenfrei",3,"Allergene in der Zutatenliste. Fig, Soosee und viele andere.","Fig, Soosee",5,[5,15],[0.3,1],"500 – 8.000 €","Fig 17.000 Bewertungen; Soosee 13,99 $ einmalig.",""],
+["Haarbild",3,"Haarausfall im Verlauf. Über 15 neue Apps.","HairKit, Hair Loss AI",5,[5,15],[0.2,0.5],"1.000 – 10.000 €","Hair Loss AI 44,99 $/Jahr; kleine Bewertungszahlen.",""],
+["Haltungscheck",3,"Übungshaltung per Foto. Viele Apps, meist sogar mit Video.","FormLens, FormFix",4,[3,8],[0.1,0.3],"0 – 3.000 €","FormCheck AI 114 Bewertungen.",""],
+["Lächelcheck",2.5,"Zahnfarbe beim Bleichen. Viele neue Apps, keine mit Nutzerschaft.","WhiteSmile",2,[0.5,2],[0.02,0.1],"0 – 3.000 €","Keine App mit mehr als 15 Bewertungen.",""],
+["Wiederwert",2.5,"Preis und Inserat per Foto. Kleinanzeigen hat das jetzt gratis eingebaut.","ThriftAI, Kleinanzeigen",6,[10,30],[0.5,1.5],"2.000 – 20.000 €","ThriftAI ca. 0,5–0,8 Mio $/Jahr (Fremdschätzung).",""],
+["Formwerk",2.5,"Körperverlauf per Foto. Viele Aussehen-Apps mit KI-Noten.","Umax, MuscleMax",7,[20,60],[1,2],"3.000 – 30.000 €","Umax DE 4.024 Bewertungen mit Wochenabo; Körper-Teil geschätzt.","Apple streng bei Körperfotos"],
+["Stilfaden",2,"Kleiderschrank aus Fotos. Alta und Whering gratis.","Acloset, Whering",5,[5,15],[0.3,0.8],"500 – 8.000 €","Acloset ca. 0,24–0,35 Mio $/Jahr (Fremdschätzung).",""],
+["Restlos",2,"Rezepte aus dem Kühlschrankfoto. SuperCook gratis, viele KI-Kochhelfer.","SuperCook",3,[2,5],[0.1,0.3],"0 – 2.000 €","SuperCook gratis; Restegourmet 11,99 €/Jahr.",""],
+["Farbsaison",1.5,"Farbtyp per Selfie. Sehr viele Apps.","Dressika",6,[10,25],[0.5,1],"1.000 – 10.000 €","Dressika ca. 0,35–0,54 Mio $/Jahr (Fremdschätzung).",""],
+["GainPlate",1.5,"Kalorien per Foto. Cal AI, Yazio und Hunderte Nachbauten; neu nur im Drumherum.","Cal AI, Yazio",10,[300,600],[15,30],"5.000 – 60.000 €","Cal AI ca. 40 Mio $/Jahr (Superwall), dazu MyFitnessPal, Yazio, Lose It.",""]
+];
+const D=A.map(a=>({n:a[0],i:a[1],ig:a[2],k:a[3],m:a[4],w:a[5],de:a[6],j1:a[7],mg:a[8],f:a[9]}));
+const fmt=x=>x<1?String(x).replace(".",","):String(x).replace(".",",");
+const rng=r=>`${fmt(r[0])} – ${fmt(r[1])}`;
+const lvI=s=>s>=7?4:s>=5.5?3:s>=4?2:s>=2.5?1:0;
+const lvM=s=>s>=8?4:s>=6?3:s>=4?2:s>=3?1:0;
+const lvC=s=>s>=6.5?4:s>=5.5?3:s>=4.5?2:s>=3.5?1:0;
+const sc=(v,l)=>`<span class="score lv${l}">${fmt(v)}</span>`;
+const fl=f=>f?`<div class="flag">⚠ ${f}</div>`:"";
+
+// Tabelle 1
+const t1=[...D].sort((a,b)=>b.i-a.i||b.m-a.m);
+document.getElementById("t1").innerHTML=`<thead><tr><th>#</th><th>App</th><th>Note</th><th>Warum</th><th>Nächster Konkurrent</th></tr></thead><tbody>`+
+t1.map((d,x)=>`<tr><td class="r">${x+1}</td><td class="n">${d.n}</td><td>${sc(d.i,lvI(d.i))}</td><td class="why">${d.ig}</td><td>${d.k}</td></tr>`).join("")+`</tbody>`;
+
+// Tabelle 2
+const t2=[...D].sort((a,b)=>b.m-a.m||(b.w[0]+b.w[1])-(a.w[0]+a.w[1]));
+document.getElementById("t2").innerHTML=`<thead><tr><th>#</th><th>App</th><th>Punkte</th><th class="num">Markt weltweit<br>Mio € / Jahr</th><th class="num">Markt Deutschland<br>Mio € / Jahr</th><th class="num">Unser Umsatz<br>1. Jahr</th><th>Herleitung</th></tr></thead><tbody>`+
+t2.map((d,x)=>`<tr><td class="r">${x+1}</td><td class="n">${d.n}</td><td>${sc(d.m,lvM(d.m))}</td><td class="num">${rng(d.w)}</td><td class="num">${rng(d.de)}</td><td class="num">${d.j1}</td><td class="why">${d.mg}${fl(d.f)}</td></tr>`).join("")+`</tbody>`;
+
+// Feld
+const bi=s=>s>=6?2:s>=4?1:0, bm=s=>s>=7?2:s>=4?1:0;
+const cellLv=[[0,1,2],[1,2,3],[2,3,4]];
+let mh=`<div></div><div class="ax">Innovation niedrig<br>(unter 4)</div><div class="ax">Innovation mittel<br>(4 bis 5,5)</div><div class="ax">Innovation hoch<br>(ab 6)</div>`;
+[[2,"Markt groß"],[1,"Markt mittel"],[0,"Markt klein"]].forEach(([r,lab])=>{
+  mh+=`<div class="ax yl">${lab}</div>`;
+  for(let c=0;c<3;c++){
+    const names=D.filter(d=>bm(d.m)===r&&bi(d.i)===c).map(d=>`<span>${d.n}</span>`).join("");
+    mh+=`<div class="cell lv${cellLv[r][c]}">${names||"<span style='font-weight:400'>keine</span>"}</div>`;
+  }
+});
+document.getElementById("matrix").innerHTML=mh;
+
+// Tabelle 3
+function ranked(w){const wi=w/100;return [...D].map(d=>({...d,c:Math.round((d.i*wi+d.m*(1-wi))*100)/100})).sort((a,b)=>b.c-a.c||b.m-a.m);}
+function draw(w){
+  document.getElementById("wout").textContent=`${w} % Innovation · ${100-w} % Markt`;
+  document.querySelectorAll("#presets button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.w===w)));
+  const r=ranked(w);
+  document.getElementById("t3").innerHTML=`<thead><tr><th>#</th><th>App</th><th>Gesamt</th><th>Innovation</th><th>Markt</th><th class="num">Markt weltweit<br>Mio € / Jahr</th><th class="num">Markt DE<br>Mio € / Jahr</th><th>Hinweis</th></tr></thead><tbody>`+
+  r.map((d,x)=>`<tr><td class="r">${x+1}</td><td class="n">${d.n}</td><td>${sc(d.c.toFixed(1),lvC(d.c))}</td><td>${sc(d.i,lvI(d.i))}</td><td>${sc(d.m,lvM(d.m))}</td><td class="num">${rng(d.w)}</td><td class="num">${rng(d.de)}</td><td>${fl(d.f)||'<span class="why">frei</span>'}</td></tr>`).join("")+`</tbody>`;
+}
+const W=document.getElementById("w");
+W.addEventListener("input",()=>draw(+W.value));
+document.querySelectorAll("#presets button").forEach(b=>b.addEventListener("click",()=>{W.value=b.dataset.w;draw(+b.dataset.w);}));
+draw(50);
+
+// Vergleich der Gewichtungen
+document.getElementById("cmp").innerHTML=[[30,"Geld zuerst (30 : 70)"],[50,"Ausgewogen (50 : 50)"],[70,"Neuheit zuerst (70 : 30)"]].map(([w,t])=>
+  `<div class="box"><h3>${t}</h3><ol>${ranked(w).slice(0,8).map(d=>`<li>${d.n} <span class="why">(${fmt(d.c.toFixed(1))})</span></li>`).join("")}</ol></div>`).join("");
+</script>

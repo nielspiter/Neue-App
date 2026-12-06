@@ -1,0 +1,7 @@
+# Prüfer-Urteil für die Abschluss-Karte GainPlate (4.12.2026 12:06 UTC, wörtlich)
+
+Ja, ich trage eine gelockerte Start-Grenze für kleine Portionen mit. Sie steht schon als „Absicherung K“ in docs/qualitaet/gegenpruefung.md und gilt statt der 1,25: bei Tellern unter 300 kcal Median höchstens 1,5, mittlere Abweichung höchstens 50 %, mittlerer Fehler höchstens 125 kcal, kein Teller dreimal weit daneben. Gemessen 1,43 (mit Korrektur 1,36) liegt darin. Begründung: Bei kleinen Portionen ist der Fehler in Kalorien klein (im Schnitt unter einer Scheibe Brot), und kein geprüftes Modell schafft 1,25; ehrlicher ist, die Schwäche zu sagen, statt weiter zu messen.
+
+Auflagen: 1) Am Ergebnis immer sichtbar „Bei kleinen Portionen schätzt das Foto oft zu hoch.“ 2) Unter 300 kcal angezeigt „Sehr grobe Schätzung“ und Menge mit einem Tipp änderbar; keine Pflichtfrage. 3) Für diesen Teil gibt es keine Genauigkeitspunkte und keine Werbeaussage zur Genauigkeit. 4) Für große Teller bleibt Fassung d unverändert. 5) Die Korrektur für kleine Portionen nur einschalten, wenn sie große Teller nicht verschlechtert (im selben Lauf ablesen, kein neuer Lauf). 6) Ein Wertungslauf auf 20 frischen Tellern mal 3 mit dem gewählten Modell bleibt Pflicht vor dem Einreichen (etwa 0,40 €), danach kein bezahlter Lauf ohne Anlass. 7) Nachmessung mit Niels' 20 gewogenen Tellern spätestens 8 Wochen nach Start; bleibt der Median dann über 1,5, kommt die Portionsfrage unter 300 kcal als Pflicht.
+
+Modell festlegen einverstanden; „Preview“-Modelle nur mit fester Reserve.

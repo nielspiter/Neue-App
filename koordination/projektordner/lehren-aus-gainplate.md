@@ -1,0 +1,93 @@
+# Lehren aus GainPlate für alle weiteren Apps
+
+Stand 2.12.2026. Diese Datei sammelt laufend, was sich bei GainPlate bewährt hat oder schiefging, damit jede weitere
+App es von Anfang an übernimmt. Sie wird in jeder Schleifen-Runde fortgeschrieben. Verbindlich bleibt die Messlatte
+(`docs/MESSLATTE.md`); hier steht die Kurzfassung mit dem Warum und dem Ort, an dem die Lehre umgesetzt ist.
+Kennzeichnung: **fest** (entschieden und erprobt), **vorläufig** (entschieden, aber noch nicht an GainPlate bestanden).
+
+## 1. Vorgehen
+- **fest** Erst eine App bis zur Marktreife, dann zwei, dann die übrigen. Bauen weiterer Apps erst, wenn Foto-Messung,
+  Menü-Aufbau und Design an der ersten App bestanden sind. Vorarbeit (Markt, Soll, Videos) läuft vorher.
+- **fest** Ein vollständiges Video der führenden Konkurrenz-App bringt mehr als jede Textrecherche. Vor dem Soll-Konzept
+  einer App: Video des Marktführers und eines kleinen Mitbewerbers lückenlos auswerten (Funktionen, Wege, Bewegung).
+- **fest** Maßstab ist der volle Funktionsumfang des Marktführers plus die besten Einzelideen der Nische plus eine eigene
+  Alleinstellung. Nichts wegen Aufwand kürzen. Darstellung, Namen und Abläufe eigenständig.
+- **fest** Entscheidungen des Inhabers laufen über eine Liste mit Empfehlung, Alternativen, Folgen und Frist, nie als
+  Zwischenfrage. Laufende Kosten werden je Nutzer und Monat gegen den Abopreis gezeigt.
+- **fest** Unabhängiger Prüfer legt Kriterien vor der Messung fest und friert sie ein. Nur sein Urteil zählt für die
+  Freigabe. Ein zweites KI-Modell liest Konzepte und Bildschirmfotos gegen.
+
+## 2. Foto-Schätzung
+- **fest** Ein Foto allein trägt bei Mengen etwa ±30 %. Ein teureres Modell ändert das nicht (gemessen). Deshalb kein
+  Genauigkeitsversprechen, in keiner App.
+- **vorläufig** Darstellung: eine gerundete Zahl mit „ca.“, Hinweis mit Größenordnung direkt am Ergebnis; „ca.“ bleibt auch
+  nach dem Eintragen überall (Tagebuch, Summen, Export, Widget), fest sind nur selbst eingegebene Werte, Packung und
+  Listen-Einträge (Messlatte 38a, G-15 Fassung d). Für andere Apps (Preis, Maße) dieselbe Logik: Schätzung sichtbar als
+  Schätzung; das Eintragen macht sie nicht zur Messung.
+- **fest** Messen nur an Fällen mit bekannter Wahrheit. Drei Sätze: Einstellen, Wertung (frisch), verdeckt. An Wertung
+  und verdeckt wird nie nachgestellt. Mindestens dreifach wiederholen, weil dasselbe Foto streut.
+- **fest** Schwachstellen liegen an den Rändern (bei GainPlate kleine Portionen). Jede App braucht eine eigene Prüfung
+  ihrer Randfälle und eine gezielte Rückfrage dafür.
+- **fest** Messen kostet wenig, aber nur nach einer Änderung. Kostenaufteilung je Aufruf mitschreiben.
+
+## 3. Kosten und Bezahlmodell
+- **fest** Wer nicht zahlt, darf nach dem Test keine KI-Kosten verursachen. Gratis bleibt nur, was nichts kostet.
+- **fest** Tagesgrenze so, dass auch ein Vielnutzer im Jahresabo kein Minus macht (GainPlate: Test 5, Abo 8 Fotos).
+  Rechnung: Kosten je Foto mal Grenze mal 30 gegen den Netto-Erlös des Jahresabos je Monat.
+- **fest** Gleichbleibenden Teil der KI-Anweisung wortgleich nach vorne, alles Wechselnde hinter das Bild; Kennung für
+  den Zwischenspeicher je Rezept und Sprache (Kern, vw10q6 b671b7c8).
+- **vorläufig** Günstigere Anbieter werden an denselben Fällen verglichen; Wechsel nur bei gleicher Güte.
+- **fest** Wege ohne KI (Strichcode, Suche, Verlauf, „noch einmal dasselbe“) sind der größte Kostenhebel und zugleich
+  der schnellste Weg für den Nutzer. Jede App braucht ihre Entsprechung.
+
+## 4. Aufbau und Bedienung
+- **fest** Kaskaden-Prinzip (Messlatte 41): drei Ebenen, jede Funktion genau ein Stammplatz, Tiefe wird mit Inhalt
+  angekündigt, Voreinstellungen machen Ebene 3 unnötig.
+- **fest** Eine Navigationskarte auf Papier reicht nicht als Nachweis. Abgenommen wird an lückenlosen Bildfolgen echter
+  Aufgaben mit demselben Datenbestand, vom Einstieg bis zum Rücksprung (Urteil frage-aufgaben-1).
+- **fest** Jede Aktion nennt ihr Ziel, bestätigt mit dem konkreten Ergebnis und bietet den nächsten Schritt an
+  (Muster: „Gespeichert für …“, „Im Wochen-Abgleich ansehen“).
+- **fest** Texte dürfen nichts versprechen, was der Tipp nicht tut („trägt ein“ gegen „öffnet“).
+- **fest** Schutz-Ansichten müssen auch Vorschauzeilen, Widgets, Export und Sicherung filtern, nicht nur die Zielseite.
+  Schutz und zahlenarm sind zwei sichtbar verschiedene Zustände.
+
+## 5. Design
+- **fest** Premium-Leitfaden (`docs/design/PREMIUM_LEITFADEN.md`): ruhig, Systemschrift, Farbe nur mit Bedeutung, ein
+  Signatur-Moment je App, Bewegungsregeln B-1 bis B-10. Wirkt wie ein großer Anbieter, ohne erfundene Zahlen.
+- **fest** Blätter über Inhalt deckend, Titel nie abgeschnitten, Entscheidendes vor der Haupttaste sichtbar.
+
+## 6. Technik und Ablauf
+- **fest** Nutzerdaten nur lokal; übertragen wird nur, was im Datenblatt steht. Konto-Funktionen des Marktführers als
+  gleichwertige lokale Lösung (Sicherung mit Schlüssel statt Cloud-Konto).
+- **fest** Während eine App im Mittelpunkt steht, baut die CI nur Kern und diese App. Danach einmal alle Apps gegen den
+  neuen Kern bauen und Brüche beheben, bevor weitergebaut wird.
+- **fest** Was nur am echten Gerät prüfbar ist (Kauf, Widget, Tiefensensor), früh als Schritt für den Inhaber einplanen.
+
+- **Zeitfresser messen, bevor man optimiert, und zwar von Anfang an.** Bei GainPlate liefen Bau und Bildschirmfotos wochenlang in einem Lauf (40 bis 55 Minuten, davon 30 bis 45 nur Fotos). Aufgefallen ist es erst, als jemand die Dauer je Schritt angesehen hat. Jede neue App startet mit getrennten Läufen (bauen und testen schnell, Fotos auf Abruf) und jede Runde prüft zuerst die Laufzeiten.
+- **Bezahlte Tests nur nach Gesamtplan.** Zweck, Anzahl, Summe bis zur Marktreife und ein festes Ende, dazu Kosten je Test-Nutzer und je Abonnent gegen den erwarteten Umsatz (etwa 5 $ je Nutzer und Monat). Für GainPlate: 15 € fest. Jede weitere App: etwa 3 bis 5 €.
+- **Fragen an den Inhaber als Fragebogen zum Ankreuzen** mit vorausgewählter Empfehlung und eigenem Textfeld, höchstens ein Durchlauf am Tag, keine langen Listen.
+
+- **Modellwahl einmal messen, dann Schluss.** Sieben Modelle auf denselben 20 Tellern kosteten zusammen etwa 0,20 €, der Bestätigungslauf 0,40 €. Ergebnis: Kein Modell schafft kleine Portionen sauber; ein günstiges Google-Modell ist bei Kalorien gleich gut, bei Eiweiß schlechter. Erst klein vergleichen, dann nur den Besten bestätigen, und eine Anpassung vorab an gespeicherten Antworten prüfen, bevor ein Lauf bezahlt wird.
+- **Grenzen des Fotos ehrlich kennzeichnen statt wegrechnen.** Was kein Modell kann (kleine Portionen), bekommt in der App einen klaren Hinweis und einen schnellen Weg zur eigenen Eingabe. Rechen-Korrekturen, die nur an den Einstell-Fotos bestehen, sind auswendig gelernt.
+
+## Noch offen (wird nachgetragen)
+Ergebnis der Wertung nach Fassung d, Abnahme G-44 an Bildfolgen, Modell-Vergleich günstiger Anbieter, Erfahrungen aus
+Apples Prüfung und aus den ersten echten Nutzern.
+
+- (2.12.) Fragen, die nach einer Abgabe entstehen, nie in den abgegebenen Durchlauf nachschieben. Sie kommen in einen neuen, kurzen Durchlauf, sonst sieht der Inhaber sie nicht.
+- (2.12.) Eine Messung zählt nur über den Weg, den die App später nimmt. Ein Modell über einen Vermittler zu messen und dann direkt beim Anbieter zu nutzen, braucht einen eigenen Lauf.
+- (2.12.) Vor jedem Modell-Test erst EIN Aufruf je Modell und die Kosten daraus hochrechnen; Nachdenk-Token begrenzen. Ein Modell, das je Foto mehr als 1 Cent kostet, fliegt sofort raus, statt den ganzen Satz zu laufen.
+- (3.12.) Eine leere Antwort eines Modells kostet trotzdem, wenn es die Ausgabe fürs Nachdenken verbraucht. Leere Antworten nie wiederholen, Grund und abgerechnete Kosten protokollieren, und Kosten nie als „nahe 0“ melden, solange sie nicht abgelesen sind.
+
+## Lehre vom 3.12.2026: Parallele Agenten und Zahlen aus dem Gedächtnis
+
+- Wenn viele Agenten gleichzeitig Funktionen bauen, füllen sie Datentabellen gern „von Hand“ (Nährwerte, Gramm je
+  Löffel, Kalorien je Sportart). Das sind Scheinzahlen nach Messlatte Nr. 38, auch wenn sie plausibel sind.
+- Regel für jede App: Jede Tabelle mit Zahlen wird von einem Werkzeug aus einer benannten Quelldatei erzeugt
+  (Quelle, Kennnummer und Datenstand je Zeile), nie getippt. Ist die Quelle im Arbeitsraum gesperrt, läuft das
+  Werkzeug auf einem Linux-Rechner bei GitHub. Bis dahin bleibt die Funktion hinter einem Schalter aus.
+- Der Bau-Strang fragt jeden Agenten bei der Rückgabe ausdrücklich: „Welche Zahlen stammen nicht aus einer Datei?“
+- Schutz-Regeln hängen an der Wirkung, nicht am Namen einer Funktion: Ein von Hand gesetztes Ziel unter dem Verbrauch
+  ist Abnehmen, egal wie das Ziel heißt.
+- Fragen an den Inhaber werden je Strang gesammelt und höchstens einmal am Tag in den Fragebogen gegeben; wächst der
+  Bogen an einem Abend mehrfach, verliert er den Überblick.

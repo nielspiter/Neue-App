@@ -1,0 +1,316 @@
+[
+ {
+  "id": "w-n-tf",
+  "app": "Wiederwert",
+  "wer": "niels",
+  "datum": "2026-12-04",
+  "dauer": "1 Min",
+  "titel": "Ja zu TestFlight für Wiederwert",
+  "was": "Du hast gewählt: wie GainPlate, also automatisch, höchstens einmal am Tag eine neue Testfassung.",
+  "wozu": "Ohne dein Ja kommt keine Testfassung auf dein iPhone.",
+  "ergebnis": "Erledigt am 4.12.",
+  "stand": "erledigt",
+  "erledigt": true,
+  "links": [
+   [
+    "Zum Fragebogen",
+    "https://claude.ai/artifact/BffxDx4sMr9bX7HM8BgENY"
+   ]
+  ]
+ },
+ {
+  "id": "w-n-grenze",
+  "app": "Wiederwert",
+  "wer": "niels",
+  "datum": "2026-12-07",
+  "dauer": "2 Min",
+  "titel": "Obergrenze im Fragebogen ankreuzen",
+  "was": "Im Fragebogen die Frage „wiederwert-grenze“: Wie viele Teile darf ein Kunde am Tag auswerten lassen? Empfehlung: im Abo 25 am Tag und 150 im Monat, in der Testwoche 10 am Tag und 30 insgesamt.",
+  "wozu": "Jedes ausgewertete Foto kostet uns etwa 0,6 Cent. Ein Jahres-Abo bringt nach Steuer und Apple 1,84 € im Monat. Ohne Grenze macht ein Vielnutzer ab etwa 11 Teilen am Tag Verlust.",
+  "ergebnis": "Deine Wahl steht im Fragebogen. Antwortest du bis 7.12. nicht, gilt die Empfehlung.",
+  "stand": "offen, Frist 7.12.",
+  "links": [
+   [
+    "Zum Fragebogen",
+    "https://claude.ai/artifact/BffxDx4sMr9bX7HM8BgENY"
+   ]
+  ]
+ },
+ {
+  "id": "w-c-grenze",
+  "app": "Wiederwert",
+  "wer": "claude",
+  "datum": "2026-12-07",
+  "dauer": "2 Std",
+  "titel": "Obergrenze nach deiner Antwort festziehen",
+  "was": "Die Zähler je Tag und Monat sind schon vorläufig eingebaut. Ich setze die Zahlen auf deine Wahl, und Neubewertungen und „Angebot prüfen“ zählen mit. An der Grenze steht ein ruhiger Satz ohne Kaufhinweis: „Für heute sind 25 Teile ausgewertet. Morgen geht es weiter.“",
+  "wozu": "Kein Kunde soll mehr kosten, als er zahlt.",
+  "ergebnis": "Grenze im Code, automatischer Test dafür grün.",
+  "stand": "vorläufig eingebaut am 3.12."
+ },
+ {
+  "id": "w-c-testplan",
+  "app": "Wiederwert",
+  "wer": "claude",
+  "datum": "2026-12-07",
+  "dauer": "1 Std",
+  "titel": "Kostenplan für bezahlte KI-Tests: 4 € fest",
+  "was": "Ein verdeckter Lauf am fertigen Stand (28 Fotos, je dreimal, etwa 0,50 €), eine Wiederholung als Reserve, eine Gegenlese-Runde durch das zweite KI-Modell. Danach ist Schluss.",
+  "wozu": "Deine Kosten-Regel: immer eine Gesamtsumme mit festem Ende, nie „so lange, bis es passt“.",
+  "ergebnis": "Plan im Repo, Summe in der Kostenübersicht.",
+  "stand": "noch nicht begonnen"
+ },
+ {
+  "id": "w-c-folgen",
+  "app": "Wiederwert",
+  "wer": "claude",
+  "datum": "2026-12-08",
+  "dauer": "1 Tag",
+  "titel": "5 echte Abläufe als Bildfolgen aufnehmen",
+  "was": "Im Simulator, immer mit denselben Beispieldaten, vom ersten bis zum letzten Bildschirm: (a) Teil fotografieren bis geteilt und zurück im Stapel, (b) ohne Preis teilen, Preis bei Vinted ergänzen, „Ja, ist online“, (c) Verkauf eintragen und in den Einnahmen wiederfinden, (d) Angebot prüfen und unter „Zuletzt geprüft“ wiederfinden, (e) nach 3 Gratis-Teilen die Bezahlseite.",
+  "wozu": "Prüfer urteilen an ganzen Abläufen, nicht an Einzelbildern. Das war eine der wichtigsten Lehren aus GainPlate.",
+  "ergebnis": "5 Bildfolgen im Repo, der Prüfer liest sie in der Abnahme.",
+  "stand": "noch nicht begonnen (die alte Folge vom 28.11. ist veraltet)"
+ },
+ {
+  "id": "w-c-reste",
+  "app": "Wiederwert",
+  "wer": "claude",
+  "datum": "2026-12-09",
+  "dauer": "3 Std",
+  "titel": "Zwei Lücken schließen: Hinweis nach Vinted und Foto-Meldung",
+  "was": "1. Nach dem Teilen und dem Wechsel zu Vinted kommt beim Zurückkommen ein kurzer Hinweis: „Ist das Inserat online?“. 2. Wenn das Foto nicht in deine Fotos gesichert werden konnte, sagt die App das klar, statt still weiterzumachen.",
+  "wozu": "Sonst weiß der Kunde nicht, ob alles geklappt hat.",
+  "ergebnis": "Beides sichtbar in der nächsten Testfassung.",
+  "stand": "noch nicht begonnen"
+ },
+ {
+  "id": "w-c-navi",
+  "app": "Wiederwert",
+  "wer": "claude",
+  "datum": "2026-12-09",
+  "dauer": "2 Std",
+  "titel": "Jede Funktion bekommt genau einen festen Platz",
+  "was": "„Preis festlegen“ und „Übergabe an Vinted“ stehen heute doppelt: am Teil im Stapel und im Fahrplan. Künftig nur am Teil, im Fahrplan steht ein Verweis dorthin. Dazu eine Navigationskarte als Nachweis.",
+  "wozu": "Wer etwas sucht, findet es immer am selben Ort. So steht es in unserer Messlatte (Nr. 41).",
+  "ergebnis": "Navigationskarte im Repo, Fahrplan ohne Doppelungen.",
+  "stand": "noch nicht begonnen"
+ },
+ {
+  "id": "w-c-tf",
+  "app": "Wiederwert",
+  "wer": "claude",
+  "datum": "2026-12-10",
+  "dauer": "1 Std",
+  "titel": "Erste Testfassung zu TestFlight hochladen",
+  "was": "Bau mit allen Änderungen dieser Woche, Hochladen zu Apple, Freigabe für dich als Tester.",
+  "wozu": "Damit du Wiederwert am Samstag auf deinem iPhone testen kannst.",
+  "ergebnis": "Wiederwert erscheint in deiner TestFlight-App mit einem blauen „Installieren“.",
+  "stand": "Bau ist seit 4.12. grün",
+  "links": [
+   [
+    "TestFlight-App",
+    "https://apps.apple.com/app/testflight/id899247664"
+   ]
+  ]
+ },
+ {
+  "id": "w-c-kern",
+  "app": "Wiederwert",
+  "wer": "claude",
+  "datum": "2026-12-11",
+  "dauer": "2 Std",
+  "titel": "Zwei Korrekturen im gemeinsamen Kern",
+  "was": "1. Die Liste endet über der Menüleiste, nichts scheint mehr durch. 2. „Neu bewerten“ zählt zu den 3 Gratis-Teilen (heute sind so bis zu 12 Auswertungen gratis).",
+  "wozu": "Sieht sauberer aus und schließt ein Kostenloch. Hilft allen Apps.",
+  "ergebnis": "Im Kern eingemischt, in allen Apps sichtbar.",
+  "stand": "an den Kern-Strang übergeben"
+ },
+ {
+  "id": "w-n-film",
+  "app": "Wiederwert",
+  "wer": "niels",
+  "datum": "2026-12-12",
+  "dauer": "5 Min",
+  "titel": "Kurz filmen: Vinted-Verkaufsformular",
+  "was": "Bildschirmaufnahme auf dem iPhone, alles gratis, nichts absenden.",
+  "wozu": "Zeigt, welche Felder Vinted in welcher Reihenfolge will. Danach richtet sich unser fertiges Inserat.",
+  "ergebnis": "Video in den Chat oder in den Google-Drive-Ordner.",
+  "stand": "steht auch im Fragebogen als Erledigung",
+  "anl": [
+   "iPhone: Wische von oben rechts nach unten (Kontrollzentrum) und tippe auf den runden Aufnahme-Knopf. Nach 3 Sekunden läuft die Aufnahme.",
+   "Öffne Vinted (kostenloses Konto genügt). Tippe unten in der Mitte auf das Plus „Verkaufen“.",
+   "Mach ein Foto von einem Kleidungsstück und scrolle das Formular langsam bis „Hochladen“ durch. Tippe einmal auf das Preisfeld und auf die Paketgröße. Nicht absenden.",
+   "Tippe unten rechts auf dein Profil und scrolle die Liste einmal ganz durch.",
+   "Falls du VintSnap oder „AI Listing Assistant“ hast: ein Teil fotografieren und das Ergebnis zeigen. Sonst weglassen.",
+   "Aufnahme beenden: oben links auf die rote Zeit tippen, dann „Stopp“. Das Video liegt in deinen Fotos.",
+   "Schick das Video hier in den Chat. Geschafft."
+  ]
+ },
+ {
+  "id": "w-n-uebergabe",
+  "app": "Wiederwert",
+  "wer": "niels",
+  "datum": "2026-12-12",
+  "dauer": "20 Min",
+  "titel": "Gerätetest: Inserat an Vinted, Kleinanzeigen und eBay übergeben",
+  "was": "Mit der Testfassung je zwei Kleidungsstücke an jede der drei Plattformen übergeben und prüfen, ob Foto und Text dort ankommen. Nichts veröffentlichen.",
+  "wozu": "Das kann nur ein echtes iPhone zeigen. Es ist eine Pflicht vor dem Einreichen (W-12).",
+  "ergebnis": "Deine Notiz hier: was geklappt hat und was nicht.",
+  "stand": "wartet auf die Testfassung am 10.12.",
+  "anl": [
+   "Öffne die TestFlight-App, tippe bei Wiederwert auf „Öffnen“.",
+   "Tippe unten in der Mitte auf die Kamera und fotografiere ein Kleidungsstück.",
+   "Warte auf das Ergebnis. Tippe unten auf „Inserat für Vinted teilen“.",
+   "Wähle im Teilen-Fenster Vinted. Prüfe: Sind Foto und Text im Vinted-Formular? Nicht absenden, oben links abbrechen.",
+   "Mach dasselbe mit einem zweiten Teil. Dann je zwei Teile mit Kleinanzeigen und eBay.",
+   "Schreib hier im Notizfeld kurz, was nicht geklappt hat, und tippe „Erledigt“."
+  ],
+  "blockt": true
+ },
+ {
+  "id": "w-n-kauf",
+  "app": "Wiederwert",
+  "wer": "niels",
+  "datum": "2026-12-12",
+  "dauer": "10 Min",
+  "titel": "Bezahlseite am iPhone mit dem Test-Konto prüfen",
+  "was": "Prüfen, ob Preis und Datum der ersten Abbuchung auf unserer Bezahlseite genau so im Kauf-Fenster von Apple stehen. Mit dem Test-Konto kostet der Kauf nichts.",
+  "wozu": "Apple lehnt Apps ab, deren Bezahlseite etwas anderes sagt als das Kauf-Fenster. Ehrliche Bezahlseite ist unsere Regel.",
+  "ergebnis": "Deine Notiz: stimmt / stimmt nicht.",
+  "stand": "Test-Konto legt Claude vorher an",
+  "anl": [
+   "iPhone: Einstellungen öffnen, nach unten zu „App Store“ scrollen und antippen.",
+   "Ganz unten unter „Sandbox-Account“ mit dem Test-Konto anmelden, das ich dir schicke.",
+   "In Wiederwert unten rechts „Profil“, dann „Premium“ antippen.",
+   "Sieht es dort anders aus als beschrieben: Bildschirmfoto in den Chat, nicht raten.",
+   "Vergleiche Preis und Datum mit dem Apple-Fenster, das nach „Testen“ erscheint. Kauf bestätigen kostet nichts.",
+   "Notiz hier, dann „Erledigt“."
+  ],
+  "blockt": true
+ },
+ {
+  "id": "w-n-vo",
+  "app": "Wiederwert",
+  "wer": "niels",
+  "datum": "2026-12-12",
+  "dauer": "10 Min",
+  "titel": "Vorlesen für Blinde kurz prüfen (VoiceOver)",
+  "was": "VoiceOver einschalten und prüfen, ob jeder Knopf auf der Startseite und im Ergebnis mit einem sinnvollen Namen vorgelesen wird.",
+  "wozu": "5 der 30 Punkte im Design-Leitfaden lassen sich nur am echten iPhone prüfen.",
+  "ergebnis": "Deine Notiz: welche Knöpfe stumm oder unklar sind.",
+  "stand": "25 von 30 Punkten am Rechner erfüllt",
+  "anl": [
+   "Sag „Hey Siri, VoiceOver einschalten“.",
+   "Öffne Wiederwert. Wische mit einem Finger nach rechts: Jeder Knopf wird vorgelesen.",
+   "Doppeltippen öffnet, was gerade umrandet ist. Prüfe Startseite und ein Ergebnis.",
+   "Sag „Hey Siri, VoiceOver ausschalten“.",
+   "Notiz hier, dann „Erledigt“."
+  ],
+  "blockt": true
+ },
+ {
+  "id": "w-c-einbau",
+  "app": "Wiederwert",
+  "wer": "claude",
+  "datum": "2026-12-14",
+  "dauer": "1 Tag",
+  "titel": "Deine Testbefunde einbauen",
+  "was": "Alles, was du am 12.12. notiert hast, wird behoben. Danach kommt eine neue Testfassung.",
+  "wozu": "Keine bekannte Schwäche geht mit in den Store.",
+  "ergebnis": "Neue Testfassung mit Liste der Änderungen.",
+  "stand": "wartet auf deinen Test"
+ },
+ {
+  "id": "w-c-lauf",
+  "app": "Wiederwert",
+  "wer": "claude",
+  "datum": "2026-12-15",
+  "dauer": "2 Std",
+  "titel": "Verdeckter KI-Lauf am fertigen Stand",
+  "was": "28 Fotos mit bekannter Wahrheit, je dreimal. Geprüft wird der ausgegebene Text: kein erfundenes Merkmal, kein verschwiegener Mangel. Kosten etwa 0,50 €.",
+  "wozu": "Beweist, dass die KI verlässlich ist, bevor Kunden sie nutzen.",
+  "ergebnis": "Messbericht, mindestens 26 von 28 ohne Sperrfehler.",
+  "stand": "zuletzt 26 von 28 (29.11.), seither verbessert"
+ },
+ {
+  "id": "w-c-abnahme",
+  "app": "Wiederwert",
+  "wer": "claude",
+  "datum": "2026-12-16",
+  "dauer": "1 Tag",
+  "titel": "Abnahme durch unabhängige Prüfer",
+  "was": "Die 30 Fragen des Design-Leitfadens am neuen Stand, Urteil des unabhängigen Prüfers, eine Runde des zweiten KI-Modells.",
+  "wozu": "Nur deren Punktzahl zählt, nicht meine eigene.",
+  "ergebnis": "Prüfer-Punktzahl über der Schwelle, Bericht im Repo.",
+  "stand": "zuletzt 85,5 Punkte"
+ },
+ {
+  "id": "w-c-store",
+  "app": "Wiederwert",
+  "wer": "claude",
+  "datum": "2026-12-17",
+  "dauer": "3 Std",
+  "titel": "Store-Seite fertig machen",
+  "was": "Datenschutzseite mit deinem Namen als Verantwortlichem, echte Preise (etwa 10 % unter der Konkurrenz), Bilder und Texte auf Deutsch und Englisch.",
+  "wozu": "Ohne vollständige Store-Seite nimmt Apple die App nicht an.",
+  "ergebnis": "Alles in App Store Connect eingetragen.",
+  "stand": "englische Bilder fertig (4.12.)"
+ },
+ {
+  "id": "w-n-ja",
+  "app": "Wiederwert",
+  "wer": "niels",
+  "datum": "2026-12-18",
+  "dauer": "5 Min",
+  "titel": "Ja zum Einreichen von Wiederwert",
+  "was": "Du siehst die Abnahme in einem Satz und gibst im Fragebogen dein Ja oder Nein.",
+  "wozu": "Ohne dein Ja wird nichts eingereicht.",
+  "ergebnis": "Dein Ja im Fragebogen.",
+  "stand": "kommt am 18.12. in den Fragebogen",
+  "recht": true,
+  "links": [
+   [
+    "Zum Fragebogen",
+    "https://claude.ai/artifact/BffxDx4sMr9bX7HM8BgENY"
+   ]
+  ],
+  "blockt": true
+ },
+ {
+  "id": "w-c-einreichen",
+  "app": "Wiederwert",
+  "wer": "claude",
+  "datum": "2026-12-21",
+  "dauer": "30 Min",
+  "titel": "Bei Apple einreichen",
+  "was": "Zuerst nur für Länder außerhalb der EU (Schweiz, Großbritannien, USA). Die EU kommt dazu, sobald Apple deinen Händlerstatus bestätigt hat.",
+  "wozu": "Damit wir nicht auf die Gewerbe-Prüfung warten müssen.",
+  "ergebnis": "Status „Wird geprüft“ in App Store Connect.",
+  "stand": "geplant"
+ },
+ {
+  "id": "w-a-pruef",
+  "app": "Wiederwert",
+  "wer": "apple",
+  "datum": "2026-12-22",
+  "dauer": "ca. 2 Wochen",
+  "titel": "Apple prüft Wiederwert",
+  "was": "Über die Feiertage arbeitet Apple langsamer. Kommen Rückfragen, beantworte ich sie. Dich frage ich nur, wenn es um Recht oder Geld geht.",
+  "wozu": "",
+  "ergebnis": "Freigabe per E-Mail.",
+  "stand": "geplant"
+ },
+ {
+  "id": "w-s",
+  "app": "Wiederwert",
+  "wer": "store",
+  "datum": "2027-01-04",
+  "dauer": "",
+  "titel": "Wiederwert im Store",
+  "was": "Zu kaufen in der Schweiz, in Großbritannien und in den USA. Die EU folgt nach Apples Bestätigung deines Händlerstatus.",
+  "wozu": "",
+  "ergebnis": "",
+  "stand": "geplant"
+ }
+]

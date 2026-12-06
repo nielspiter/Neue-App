@@ -1,0 +1,253 @@
+<title>Bau-Varianten im Vergleich</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: eine ruhige Lesespalte, oben Befund + Empfehlung, dann Übersichtstabelle, dann Varianten mit Unterpunkten */
+:root{
+  --bg:#f7f8fa; --panel:#ffffff; --fg:#16191f; --muted:#5b6270; --line:#e2e5ea;
+  --accent:#1f6feb; --good:#1a7f37; --warn:#9a6700; --bad:#b42318; --chip:#eef2f7;
+  --sans:"Inter",-apple-system,"Segoe UI",Roboto,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1115; --panel:#171a20; --fg:#e8eaee; --muted:#9aa3b2; --line:#2a2f38;
+  --accent:#58a6ff; --good:#3fb950; --warn:#d29922; --bad:#f85149; --chip:#20252e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --panel:#171a20; --fg:#e8eaee; --muted:#9aa3b2; --line:#2a2f38;
+  --accent:#58a6ff; --good:#3fb950; --warn:#d29922; --bad:#f85149; --chip:#20252e; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.55}
+.wrap{max-width:980px;margin:0 auto;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+h1{font-size:1.75rem;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:1.2rem;margin:0 0 10px;text-wrap:balance}
+h3{font-size:1.02rem;margin:0}
+p{margin:0}
+.sub{color:var(--muted);margin-top:6px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:grid;gap:10px;min-width:0}
+.befund{border-left:4px solid var(--warn)}
+.emp{border-left:4px solid var(--good)}
+.eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:860px;font-size:.9rem}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;background:var(--chip)}
+tr:last-child td{border-bottom:none}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.id{font-family:var(--mono);font-weight:500;color:var(--accent)}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.78rem;font-weight:600;background:var(--chip);white-space:nowrap}
+.p-good{color:var(--good)} .p-warn{color:var(--warn)} .p-bad{color:var(--bad)}
+.var{display:grid;gap:12px}
+.var .kopf{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline}
+.subs{display:grid;gap:8px}
+.sv{border-top:1px solid var(--line);padding-top:8px;display:grid;gap:4px}
+.sv b.id{margin-right:6px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 16px;font-size:.88rem}
+.kv div{min-width:0}
+.kv span{color:var(--muted);display:block;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em}
+.plus{color:var(--good)} .minus{color:var(--bad)}
+.quellen{font-size:.82rem;color:var(--muted)}
+.quellen a{color:var(--accent)}
+.note{font-size:.85rem;color:var(--muted)}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Stand 2. Dezember 2026 · für Niels</div>
+  <h1>Wie bauen wir die Apps schneller?</h1>
+  <p class="sub">Alle Wege im Vergleich: Tempo, Kosten, Aufwand für dich, Sicherheit. Nichts davon ist gekauft oder umgestellt.</p>
+</header>
+
+<section class="box befund">
+  <div class="eyebrow">Wichtigster Befund (heute gemessen)</div>
+  <p>Der eigentliche Bau ist gar nicht langsam. Bei den letzten vier GainPlate-Läufen dauerte <b>Bauen und Testen nur 4 bis 9 Minuten</b>. Danach macht derselbe Lauf noch <b>Bildschirmfotos, und die dauern 28 bis 45 Minuten</b>. Gewartet in der Schlange wurde fast gar nicht (unter 1 Minute).</p>
+  <p>Das heißt: Die größte Bremse ist unser eigener Ablauf, nicht der Mac. Den können wir kostenlos umbauen (Variante B).</p>
+  <p class="note">Gemessen an den Läufen vom 30.11. und 2.12. (GainPlate, Zweig rszyxa). Ein Lauf heute: Start 12:08, Bau fertig 12:17, Fotos fertig 13:02.</p>
+</section>
+
+<section class="box emp">
+  <div class="eyebrow">Meine Empfehlung</div>
+  <ul>
+    <li><b>Sofort: B (Ablauf beschleunigen).</b> Kostet nichts, du musst nichts tun. Rückmeldung nach etwa 10 statt 40 bis 55 Minuten.</li>
+    <li><b>Wenn das Repo privat wird (spätestens beim Einreichen): D2.</b> Dein MacBook Pro baut, wenn es an ist. Ist es aus, springt GitHub ein, mit fester Ausgaben-Grenze.</li>
+    <li><b>Jetzt nichts kaufen.</b> Kein Mac mini, kein MacBook Air. Erst ansehen, wenn ab Mitte Dezember 2 bis 3 Apps gleichzeitig laufen und das Pro oft unterwegs ist (dann F1).</li>
+  </ul>
+  <p class="note">Warum: B holt den größten Teil des Tempos gratis. Danach ist dein Claude-Wochenkontingent die Grenze, nicht der Bau. Mehr Hardware bringt dann nur noch wenige Tage.</p>
+</section>
+
+<section>
+  <h2>Übersicht</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Variante</th><th>Minuten bis Rückmeldung</th><th>GainPlate fertig ca.</th><th>Einmalig</th><th>Monatlich</th><th>Aufwand für dich</th><th>Code-Schutz</th></tr></thead>
+    <tbody>
+      <tr><td><span class="id">A</span> Heute: GitHub, Repo öffentlich</td><td class="n">40–55</td><td class="n">20.–30.12.</td><td class="n">0 €</td><td class="n">0 €</td><td><span class="pill p-good">keiner</span></td><td><span class="pill p-bad">jeder sieht den Code</span></td></tr>
+      <tr><td><span class="id">B</span> Ablauf beschleunigen</td><td class="n">8–12</td><td class="n">17.–26.12.</td><td class="n">0 €</td><td class="n">0 €</td><td><span class="pill p-good">keiner</span></td><td><span class="pill p-bad">wie A</span></td></tr>
+      <tr><td><span class="id">C</span> Repo privat, GitHub-Minuten bezahlen</td><td class="n">8–12 (mit B)</td><td class="n">wie B</td><td class="n">0 €</td><td class="n">ca. 300–450 $</td><td><span class="pill p-warn">Ja zu Kosten</span></td><td><span class="pill p-good">geschützt</span></td></tr>
+      <tr><td><span class="id">D</span> Dein MacBook Pro baut</td><td class="n">3–6</td><td class="n">15.–23.12.</td><td class="n">0 €</td><td class="n">0–30 €</td><td><span class="pill p-warn">1× 15 Min, Mac an lassen</span></td><td><span class="pill p-good">geschützt</span></td></tr>
+      <tr><td><span class="id">E</span> Xcode Cloud (Apple)</td><td class="n">15–30</td><td class="n">eher später</td><td class="n">0 €</td><td class="n">0 € bis 25 Std., dann ab 50 $</td><td><span class="pill p-good">keiner</span></td><td><span class="pill p-good">geschützt</span></td></tr>
+      <tr><td><span class="id">F</span> Mac mini kaufen</td><td class="n">3–5</td><td class="n">15.–22.12.</td><td class="n">ca. 900–1.050 €</td><td class="n">ca. 3–5 € Strom</td><td><span class="pill p-warn">kaufen, aufstellen</span></td><td><span class="pill p-good">geschützt</span></td></tr>
+      <tr><td><span class="id">G</span> MacBook Air dazu</td><td class="n">wie D</td><td class="n">wie D</td><td class="n">ca. 1.200–1.300 €</td><td class="n">0 €</td><td><span class="pill p-warn">kaufen</span></td><td><span class="pill p-good">geschützt</span></td></tr>
+      <tr><td><span class="id">H</span> Mac in der Cloud mieten</td><td class="n">4–8</td><td class="n">16.–24.12.</td><td class="n">0 €</td><td class="n">ca. 10–150 €</td><td><span class="pill p-warn">Ja zu Kosten</span></td><td><span class="pill p-warn">Anbieter hat Zugriff</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note" style="margin-top:8px">„Minuten bis Rückmeldung“ = wie lange ein Claude-Strang nach dem Hochladen auf Grün/Rot wartet. Fertig-Daten sind Schätzungen; die Grenze dahinter ist dein Claude-Kontingent. Dollarpreise ohne Steuer, 1 $ ≈ 0,86 €.</p>
+</section>
+
+<section class="var box">
+  <div class="kopf"><h2>A · So wie heute</h2><span class="pill">GitHub-Mac, Repo öffentlich</span></div>
+  <p>GitHub stellt für öffentliche Repos kostenlos einen kleinen Mac (M1, 3 Kerne) pro Lauf. Jeder Lauf baut, testet und macht danach alle Bildschirmfotos.</p>
+  <div class="subs">
+    <div class="sv"><h3><b class="id">A1</b> Unverändert lassen</h3>
+      <div class="kv"><div><span>Tempo</span>40–55 Min je Lauf</div><div><span>Kosten</span>0 €</div><div><span>Aufwand</span>keiner</div><div><span>Sicherheit</span>Code öffentlich lesbar</div></div>
+      <p><span class="plus">+</span> gratis, läuft schon, nichts zu tun. <span class="minus">−</span> langsam; jeder kann den Code kopieren; endet spätestens beim Einreichen (Repo wird privat).</p></div>
+  </div>
+</section>
+
+<section class="var box">
+  <div class="kopf"><h2>B · Ablauf beschleunigen, ohne Geld</h2><span class="pill p-good">größter Gewinn</span></div>
+  <p>Alles Umbauten in unseren eigenen Bau-Dateien. Claude macht das selbst, an einem Tag. Jeder Schritt lässt sich rückgängig machen. Gilt auch für alle späteren Varianten.</p>
+  <div class="subs">
+    <div class="sv"><h3><b class="id">B1</b> Bildschirmfotos aus dem Prüf-Lauf herausnehmen</h3>
+      <p>Der Prüf-Lauf baut und testet nur (4–9 Min). Die Fotos laufen getrennt: nur auf Abruf, einmal abends oder nur, wenn sich eine Ansicht geändert hat.</p>
+      <p><span class="plus">+</span> Rückmeldung 30–45 Min früher, jede Runde. <span class="minus">−</span> Fotos kommen etwas später.</p></div>
+    <div class="sv"><h3><b class="id">B2</b> Fotos selbst schneller machen</h3>
+      <p>Heute wartet das Foto-Skript bei jedem Bild feste Sekunden. Stattdessen auf das „fertig“-Zeichen der App warten, mehrere Bilder in einem App-Start, nur geänderte Ansichten neu fotografieren.</p>
+      <p><span class="plus">+</span> Foto-Lauf schätzungsweise 10–20 statt 30–45 Min. <span class="minus">−</span> etwas Umbau, kleines Risiko für verwackelte Fotos am Anfang.</p></div>
+    <div class="sv"><h3><b class="id">B3</b> Zwischenspeicher</h3>
+      <p>Bau-Zwischenstände und Werkzeuge (XcodeGen, Pakete) zwischen Läufen aufheben.</p>
+      <p><span class="plus">+</span> 1–3 Min je Lauf. <span class="minus">−</span> selten ein Fehlalarm durch alten Speicher; dann einmal leeren.</p></div>
+    <div class="sv"><h3><b class="id">B4</b> Nur Geändertes bauen</h3>
+      <p>Läuft schon: Nur GainPlate wird gebaut. Neu: Kern-Tests nur bei Kern-Änderung, reine Text-Änderungen ohne Mac prüfen.</p>
+      <p><span class="plus">+</span> weniger Läufe. <span class="minus">−</span> kaum.</p></div>
+    <div class="sv"><h3><b class="id">B5</b> Tests aufteilen</h3>
+      <p>Lange Testgruppen auf zwei Macs gleichzeitig verteilen.</p>
+      <p><span class="plus">+</span> 1–3 Min. <span class="minus">−</span> lohnt erst, wenn die Tests länger werden. Heute nicht nötig.</p></div>
+    <div class="sv"><h3><b class="id">B6</b> Weniger Läufe</h3>
+      <p>Änderungen bündeln statt einzeln hochladen; alte Läufe werden schon abgebrochen.</p>
+      <p><span class="plus">+</span> spart Wartezeit und später Geld. <span class="minus">−</span> Fehler zeigen sich etwas später.</p></div>
+  </div>
+  <div class="kv"><div><span>Tempo gesamt</span>8–12 Min statt 40–55</div><div><span>Gewinn</span>ca. 3–5 Tage</div><div><span>Kosten</span>0 €</div><div><span>Aufwand für dich</span>keiner</div></div>
+</section>
+
+<section class="var box">
+  <div class="kopf"><h2>C · Repo privat, Bau-Minuten bei GitHub</h2><span class="pill">GitHub-Mac, privat</span></div>
+  <p>Sobald das Repo privat ist, kostet jeder GitHub-Mac-Minute 0,062 $. Mit dem heutigen Ablauf (ca. 15 Läufe à 45 Min am Tag) wären das rund 1.250 $ im Monat, mit B noch etwa 300–450 $.</p>
+  <div class="subs">
+    <div class="sv"><h3><b class="id">C1</b> Privat, nur Gratis-Kontingent</h3>
+      <p>Im Gratis-Konto ist ein kleines Kontingent dabei; Mac-Minuten zählen dabei mehrfach. Reicht für wenige Läufe im Monat (ungenau, GitHub hat die Abrechnung 2026 umgestellt).</p>
+      <p><span class="plus">+</span> 0 €. <span class="minus">−</span> nach 1–2 Tagen aufgebraucht, dann steht der Bau.</p></div>
+    <div class="sv"><h3><b class="id">C2</b> Privat + Studenten-Paket (GitHub Pro gratis)</h3>
+      <p>Mit Uni-Bonn-Nachweis bekommst du GitHub Pro kostenlos, mit etwas mehr Kontingent (grob 300 Mac-Minuten im Monat, Wert unsicher).</p>
+      <p><span class="plus">+</span> gratis, 10 Min Antrag. <span class="minus">−</span> reicht nur für 1–2 Tage Bauen; gut als Zugabe zu D, nicht allein.</p></div>
+    <div class="sv"><h3><b class="id">C3</b> Privat + Minuten bezahlen</h3>
+      <p>0,062 $ je Minute, mit Monats-Obergrenze einstellbar.</p>
+      <p><span class="plus">+</span> gleiches Tempo wie B, Code geschützt. <span class="minus">−</span> ca. 300–450 $ im Monat; zu teuer als Dauerlösung.</p></div>
+    <div class="sv"><h3><b class="id">C4</b> Größere GitHub-Macs (M2 Pro)</h3>
+      <p>0,102 $ je Minute. Nur für Organisationen mit bezahltem Team-Plan (4 $ je Person), auch bei öffentlichen Repos nie gratis.</p>
+      <p><span class="plus">+</span> etwa 1,5- bis 2-mal schneller (Schätzung). <span class="minus">−</span> teuerste Minuten, Umzug in eine Organisation nötig. Nicht empfohlen.</p></div>
+  </div>
+</section>
+
+<section class="var box">
+  <div class="kopf"><h2>D · Dein MacBook Pro baut selbst</h2><span class="pill p-good">empfohlen ab „privat“</span></div>
+  <p>Ein kleines GitHub-Programm läuft auf deinem MacBook Pro (18 GB, vermutlich M3 Pro) und übernimmt die Läufe. Es ist deutlich schneller als der kleine GitHub-Mac und behält Zwischenstände. Nur bei privatem Repo, sonst könnten Fremde über das öffentliche Repo Befehle auf deinem Mac starten. GitHubs geplante Gebühr dafür (0,002 $/Min) ist verschoben, ohne neues Datum.</p>
+  <div class="subs">
+    <div class="sv"><h3><b class="id">D1</b> Nur das MacBook Pro</h3>
+      <p><span class="plus">+</span> 0 €, 3–6 Min je Lauf. <span class="minus">−</span> Ist der Mac zu, zugeklappt oder unterwegs, steht der Bau komplett.</p></div>
+    <div class="sv"><h3><b class="id">D2</b> MacBook Pro + GitHub springt ein</h3>
+      <p>Ist dein Mac nicht erreichbar, baut automatisch der GitHub-Mac. Mit B und Obergrenze ca. 0–30 € im Monat (plus Studenten-Kontingent aus C2).</p>
+      <p><span class="plus">+</span> schnell, wenn du da bist; läuft immer weiter. <span class="minus">−</span> Unterwegs langsamer und kostet dann ein wenig.</p></div>
+    <div class="sv"><h3><b class="id">D3</b> MacBook Pro + Xcode Cloud springt ein</h3>
+      <p>Apples 25 Gratis-Stunden im Monat als Ersatz.</p>
+      <p><span class="plus">+</span> 0 €. <span class="minus">−</span> Xcode Cloud braucht einen zweiten, eigenen Bau-Ablauf; Fotos und unsere Prüfungen dort schwerer. Mehr Pflege.</p></div>
+  </div>
+  <div class="kv"><div><span>Gewinn</span>ca. 1–3 Tage mehr als B</div><div><span>Einmalig für dich</span>Mac-Zugriff freigeben, eigenes Benutzerkonto für den Bau (ca. 15 Min, Claude macht den Rest)</div><div><span>Laufend</span>Mac an und mit Strom lassen, Ruhezustand aus</div><div><span>Risiko</span>Lüfter läuft öfter; Mac kurz langsamer während eines Laufs</div></div>
+</section>
+
+<section class="var box">
+  <div class="kopf"><h2>E · Xcode Cloud allein</h2><span class="pill">Apple</span></div>
+  <p>25 Bau-Stunden im Monat sind in deinem Entwickler-Konto schon bezahlt. Mehr: 100 Std. für 49,99 $, 250 Std. für 99,99 $ im Monat.</p>
+  <div class="subs">
+    <div class="sv"><h3><b class="id">E1</b> Nur die 25 Gratis-Stunden</h3>
+      <p><span class="plus">+</span> 0 €, sehr sicher, lädt direkt zu TestFlight. <span class="minus">−</span> Bei heutigem Takt nach 3–4 Tagen aufgebraucht, mit B nach etwa einer Woche.</p></div>
+    <div class="sv"><h3><b class="id">E2</b> 100 Stunden für 49,99 $</h3>
+      <p><span class="plus">+</span> reicht für einen Monat mit B. <span class="minus">−</span> Apple-Macs dort nicht schneller (15–30 Min je Lauf, Schätzung); alles muss umgebaut werden; Claude sieht Ergebnisse umständlicher.</p></div>
+    <div class="sv"><h3><b class="id">E3</b> Nur für TestFlight-Uploads</h3>
+      <p><span class="plus">+</span> gute Ergänzung, falls GitHub beim Hochladen hakt. <span class="minus">−</span> bringt kein Tempo. Heute nicht nötig, TestFlight läuft über GitHub.</p></div>
+  </div>
+</section>
+
+<section class="var box">
+  <div class="kopf"><h2>F · Mac mini kaufen</h2><span class="pill">steht immer zu Hause</span></div>
+  <p>Ein eigener Bau-Mac, der rund um die Uhr läuft. Danach wie D, nur ohne dein MacBook zu belegen. Achtung: Apple hat das günstige 256-GB-Modell gestrichen und die Preise im Herbst angehoben.</p>
+  <div class="subs">
+    <div class="sv"><h3><b class="id">F1</b> Mac mini M6, 16 GB, 256 GB</h3>
+      <p>Apple 1.049 €, Bildungspreis 929 €, im Handel ab ca. 899 € (8.11.). Reicht für unsere Bauten.</p>
+      <p><span class="plus">+</span> 3–5 Min je Lauf, 24/7, unabhängig von dir. <span class="minus">−</span> 900 € auf einmal; Speicher knapp, wenn viele Apps gleichzeitig.</p></div>
+    <div class="sv"><h3><b class="id">F2</b> Mac mini M6, 16 GB, 512 GB</h3>
+      <p>Apple 1.269 €, Handel ab ca. 1.096 €.</p>
+      <p><span class="plus">+</span> Platz für viele Apps und Simulatoren. <span class="minus">−</span> 200 € mehr.</p></div>
+    <div class="sv"><h3><b class="id">F3</b> Mac mini M5 Pro, 24 GB, 512 GB</h3>
+      <p>Apple 1.999 €, Handel ab ca. 1.699 €.</p>
+      <p><span class="plus">+</span> mehrere Apps gleichzeitig. <span class="minus">−</span> für unser Tempo übertrieben.</p></div>
+    <div class="sv"><h3><b class="id">F4</b> Gebrauchter Mac mini (M1/M2)</h3>
+      <p>Grob 350–550 € (nicht geprüft).</p>
+      <p><span class="plus">+</span> billig. <span class="minus">−</span> etwa so schnell wie dein Pro; Apple stellt Software für alte Geräte zuerst ein (ab April 2027 ist Xcode 27 Pflicht).</p></div>
+  </div>
+  <div class="kv"><div><span>Gewinn</span>wie D, plus nachts und unterwegs</div><div><span>Aufwand</span>kaufen, an Strom und WLAN, einmal einrichten (ca. 30 Min)</div><div><span>Sicherheit</span>gut, steht bei dir</div></div>
+</section>
+
+<section class="var box">
+  <div class="kopf"><h2>G · MacBook Air für unterwegs dazu</h2><span class="pill">für dich, nicht für den Bau</span></div>
+  <p>Das Air baut nicht selbst. Es lohnt nur, damit das Pro zu Hause als Bau-Mac (D) dauerhaft an bleibt.</p>
+  <div class="subs">
+    <div class="sv"><h3><b class="id">G1</b> Pro zu Hause bauen lassen + Air unterwegs</h3>
+      <p>MacBook Air 13" M5 Bildungspreis ca. 1.289 € (laut Vergleichsseite, nicht von Apple geprüft).</p>
+      <p><span class="plus">+</span> D läuft fast immer. <span class="minus">−</span> teurer als ein Mac mini (F1) bei gleichem Effekt für den Bau.</p></div>
+    <div class="sv"><h3><b class="id">G2</b> Mac mini + Air</h3>
+      <p>Zusammen ca. 2.200–2.300 €.</p>
+      <p><span class="plus">+</span> maximale Freiheit. <span class="minus">−</span> für das Tempo nicht nötig.</p></div>
+    <div class="sv"><h3><b class="id">G3</b> Nichts kaufen, Pro zu Hause lassen, unterwegs Handy</h3>
+      <p>Du steuerst unterwegs über die Claude-App am Handy; dafür brauchst du keinen Mac.</p>
+      <p><span class="plus">+</span> 0 €. <span class="minus">−</span> unterwegs kein eigener Rechner.</p></div>
+  </div>
+</section>
+
+<section class="var box">
+  <div class="kopf"><h2>H · Mac in der Cloud mieten</h2><span class="pill">fremde Rechenzentren</span></div>
+  <div class="subs">
+    <div class="sv"><h3><b class="id">H1</b> Bau-Dienste mit Minutenpreis</h3>
+      <p>Schnellere Macs (M4 und neuer), die einfach an GitHub angehängt werden: NoMac ca. 0,015 $/Min, Bitrise 0,03 $, Namespace 0,06 $, Depot/WarpBuild/Blacksmith 0,08 $. Ein Anbieter-Test zeigte etwa 2,7-mal schneller als der GitHub-Mac.</p>
+      <p><span class="plus">+</span> mit B schätzungsweise 10–60 € im Monat, kein Gerät. <span class="minus">−</span> junge Firmen (Cirrus hat 2026 dicht gemacht); Code liegt beim Anbieter; Konto mit Zahlungsmittel nötig.</p></div>
+    <div class="sv"><h3><b class="id">H2</b> Mac mini fest mieten (Monatspreis)</h3>
+      <p>Scaleway (Paris) M4 16 GB 149 €/Monat; MacStadium M4 149 $; RentAMac M4 119 $; My Remote Mac M4 85 $.</p>
+      <p><span class="plus">+</span> 24/7, wie ein eigener Mac mini. <span class="minus">−</span> nach 6–7 Monaten teurer als F1 gekauft.</p></div>
+    <div class="sv"><h3><b class="id">H3</b> Stunden-Mac (Scaleway, AWS)</h3>
+      <p>Scaleway ab 0,22 €/Std., mindestens 24 Std.; AWS deutlich teurer (M4 ca. 1,23 $/Std., ca. 900 $/Monat).</p>
+      <p><span class="plus">+</span> nur bei Spitzen. <span class="minus">−</span> 24-Std.-Mindestzeit, umständlich. Nicht empfohlen.</p></div>
+  </div>
+</section>
+
+<section class="var box">
+  <div class="kopf"><h2>Kombinationen</h2></div>
+  <div class="subs">
+    <div class="sv"><h3><b class="id">K1</b> B allein (bis zum Einreichen)</h3><p>0 €, 8–12 Min. Code bleibt öffentlich.</p></div>
+    <div class="sv"><h3><b class="id">K2</b> B + D2 + C2 <span class="pill p-good">empfohlen</span></h3><p>Repo privat, Pro baut, GitHub mit Studenten-Kontingent und kleiner Obergrenze springt ein. ca. 0–30 €/Monat, 3–6 Min am Pro.</p></div>
+    <div class="sv"><h3><b class="id">K3</b> B + D2 + H1</h3><p>Wie K2, aber ein billiger Minuten-Dienst springt ein statt GitHub. Etwas günstiger, ein Konto mehr.</p></div>
+    <div class="sv"><h3><b class="id">K4</b> B + F1 + GitHub als Reserve</h3><p>Für später, wenn 2–3 Apps gleichzeitig laufen. Ca. 900 € einmalig, danach fast 0 €.</p></div>
+  </div>
+</section>
+
+<section class="quellen box">
+  <div class="eyebrow">Quellen (gelesen am 2.12.2026)</div>
+  <ul>
+    <li>GitHub-Preise je Minute: <a href="https://docs.github.com/en/billing/reference/actions-runner-pricing">docs.github.com</a></li>
+    <li>Gebühr für eigene Bau-Macs verschoben: <a href="https://www.techzine.eu/news/devops/137396/github-bends-to-criticism-and-delays-paid-self-hosting-of-runners/">techzine.eu</a></li>
+    <li>Xcode Cloud Stunden und Preise: <a href="https://developer.apple.com/xcode-cloud/get-started/">developer.apple.com</a></li>
+    <li>Mac-Bau-Dienste und Messung: <a href="https://nomac.app/blog/best-macos-runners-github-actions">nomac.app</a> (Anbieter-Seite, eigene Werbung)</li>
+    <li>Mac mini M6 Preise: <a href="https://www.monsterdealz.de/magazin/mac-mini-m6">monsterdealz.de</a>, Einstiegsmodell gestrichen: <a href="https://borncity.com/news/apple-streicht-guenstigsten-mac-mini-einstiegspreis-steigt-auf-799-euro/">borncity.com</a></li>
+    <li>Bildungsrabatt: <a href="https://www.monsterdealz.de/magazin/apple-bildungsrabatt">monsterdealz.de</a></li>
+    <li>Cloud-Macs: <a href="https://www.scaleway.com/en/pricing/apple-silicon/">scaleway.com</a>, <a href="https://macswarm.com/compare/cloud-mac-pricing/">macswarm.com</a>, AWS: <a href="https://macyou.co/blog/aws-ec2-mac-pricing-explained">macyou.co</a> (nicht selbst gelesen)</li>
+    <li>Bauzeiten: eigene GitHub-Läufe dieses Projekts (30.11. und 2.12.)</li>
+  </ul>
+  <p>Unsicher und gekennzeichnet: GitHub-Gratis-Kontingente nach der Umstellung 2026, gebrauchte Mac-Preise, Tempo-Schätzungen für fremde Macs und Fertig-Daten.</p>
+</section>
+</div>

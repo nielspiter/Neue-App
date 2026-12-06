@@ -1,0 +1,89 @@
+{
+ "stand": "2026-12-04T10:40:00Z",
+ "straenge": [
+  {
+   "titel": "Niels' Zeitaufwand je App bis Marktreife schätzen",
+   "app": "Portfolio-Plan",
+   "schritt": "Plan auf fast autonomes System umstellen",
+   "am": "2026-12-04T10:38:19Z",
+   "zustand": "working"
+  },
+  {
+   "titel": "Apps zum Branchenführer optimieren",
+   "app": "Alle Apps",
+   "schritt": "Fragebogen, Astra-Läufe, Bauhandbuch",
+   "am": "2026-12-04T10:37:38Z",
+   "zustand": "working"
+  },
+  {
+   "titel": "Angel-App Fangbuch bauen",
+   "app": "Fangbuch",
+   "schritt": "Bauen bis TestFlight",
+   "am": "2026-12-04T10:32:18Z",
+   "zustand": "working"
+  },
+  {
+   "titel": "Alle 30 Apps fertigstellen und Fortschritt zeigen",
+   "app": "Alle Apps",
+   "schritt": "Fortschrittsseite",
+   "am": "2026-12-04T10:32:09Z",
+   "zustand": "review_ready"
+  },
+  {
+   "titel": "Antiquitäten-App Fundwert bauen",
+   "app": "Fundwert",
+   "schritt": "Bauen bis TestFlight",
+   "am": "2026-12-04T10:29:57Z",
+   "zustand": "working"
+  },
+  {
+   "titel": "Halal-App Zutatenklar bauen",
+   "app": "Zutatenklar",
+   "schritt": "Bauen, Foto-Messung vorbereitet",
+   "am": "2026-12-04T10:20:53Z",
+   "zustand": "review_ready"
+  },
+  {
+   "titel": "GainPlate zum Marktführer ausbauen",
+   "app": "GainPlate",
+   "schritt": "Wartet auf Entscheidungen im Fragebogen",
+   "am": "2026-12-04T10:05:01Z",
+   "zustand": "blocked"
+  },
+  {
+   "titel": "Kern auf die Messlatte bringen",
+   "app": "Kern",
+   "schritt": "Gemeinsamer Kern aller Apps",
+   "am": "2026-12-04T10:02:26Z",
+   "zustand": "review_ready"
+  },
+  {
+   "titel": "Wiederwert bis zur Einreichung fertigstellen",
+   "app": "Wiederwert",
+   "schritt": "Einreichbereit bis auf Gerätetests",
+   "am": "2026-12-04T10:01:17Z",
+   "zustand": "review_ready"
+  },
+  {
+   "titel": "Testen automatisieren und Startstrategie bewerten",
+   "app": "Alle Apps",
+   "schritt": "Automatische Tests",
+   "am": "2026-12-04T06:25:52Z",
+   "zustand": "review_ready"
+  },
+  {
+   "titel": "Apps unabhängig gegenprüfen",
+   "app": "Alle Apps",
+   "schritt": "Wartet auf Antwort",
+   "am": "2026-12-03T19:53:34Z",
+   "zustand": "blocked"
+  },
+  {
+   "titel": "GainPlate-Ausrichtung gegen Cal AI prüfen",
+   "app": "GainPlate",
+   "schritt": "Wartet auf Antwort",
+   "am": "2026-12-03T18:47:32Z",
+   "zustand": "blocked"
+  }
+ ]
+}

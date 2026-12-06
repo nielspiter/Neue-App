@@ -1,0 +1,258 @@
+[
+ {
+  "id": "fw-c-runde",
+  "app": "Fundwert",
+  "wer": "claude",
+  "datum": "2026-12-04",
+  "dauer": "1 Tag",
+  "titel": "Fundwert auf Marktführer-Stand bringen",
+  "was": "Neu gebaut: Regale nach Ort oder Thema, Suche in der Sammlung, Bericht als PDF (Stück und Sammlung), Liste als Tabelle, 7 Leitfäden ohne Internet, „Ähnliche Bilder suchen“. Ruhigeres Design nach unserem Leitfaden, faire Obergrenze im Abo, Store-Text auf Deutsch und Englisch.",
+  "wozu": "Die beiden stärksten Konkurrenz-Apps können Sammlungen, PDF und Export. Fundwert soll alles davon können und dazu ehrlicher sein.",
+  "ergebnis": "Bau grün, Bildschirmfotos im Repo.",
+  "stand": "Bau läuft (4.12.)"
+ },
+ {
+  "id": "fw-n-grenze",
+  "app": "Fundwert",
+  "wer": "niels",
+  "datum": "2026-12-07",
+  "dauer": "2 Min",
+  "titel": "Preis und Obergrenze für Fundwert ankreuzen",
+  "was": "Im Fragebogen: Wie viele Stücke darf ein Kunde mit Abo auswerten lassen? Empfehlung: 10 am Tag und 100 im Monat, Fragen zum Stück eingerechnet. Dazu der Preis: bisher 34,99 € im Jahr mit 7 Tagen gratis und 7,99 € im Monat.",
+  "wozu": "Ein Stück mit bis zu vier Fotos kostet uns etwa 1 Cent. Ein Jahres-Abo bringt nach Steuer und Apple etwa 2 € im Monat. Ohne Grenze macht ein Vielnutzer Verlust.",
+  "ergebnis": "Deine Wahl steht im Fragebogen. Antwortest du nicht, gilt die Empfehlung, außer beim Preis: den bestätigst du.",
+  "stand": "vorläufig eingebaut am 4.12.",
+  "links": [
+   [
+    "Zum Fragebogen",
+    "https://claude.ai/artifact/BffxDx4sMr9bX7HM8BgENY"
+   ]
+  ],
+  "blockt": true
+ },
+ {
+  "id": "fw-n-ja",
+  "app": "Fundwert",
+  "wer": "niels",
+  "datum": "2026-12-07",
+  "dauer": "1 Min",
+  "titel": "Ja zu Testfassung und neuer KI-Anweisung für Fundwert",
+  "was": "Zwei Freigaben im Fragebogen: (1) Fundwert kommt als Testfassung auf dein iPhone, wie bei GainPlate höchstens einmal am Tag. (2) Die verbesserte KI-Anweisung für Fundwert (Marke zeigen, Preisstufen) geht auf unseren Vermittler.",
+  "wozu": "Ohne dein Ja gibt es keine Testfassung und die App nutzt noch die alte KI-Anweisung.",
+  "ergebnis": "Dein Ja im Fragebogen.",
+  "stand": "kommt in den nächsten Durchlauf",
+  "links": [
+   [
+    "Zum Fragebogen",
+    "https://claude.ai/artifact/BffxDx4sMr9bX7HM8BgENY"
+   ]
+  ],
+  "blockt": true
+ },
+ {
+  "id": "fw-c-folgen",
+  "app": "Fundwert",
+  "wer": "claude",
+  "datum": "2026-12-08",
+  "dauer": "1 Tag",
+  "titel": "5 echte Abläufe als Bildfolgen aufnehmen",
+  "was": "Im Simulator mit denselben Beispieldaten: (a) Stück fotografieren bis in der Sammlung, (b) am Flohmarkt Preis eingeben bis Urteil, (c) Stück ins Regal legen und als PDF teilen, (d) verkaufte Stücke ansehen und eigenen Wert eintragen, (e) nach 3 Gratis-Einschätzungen die Bezahlseite.",
+  "wozu": "Prüfer urteilen an ganzen Abläufen, nicht an Einzelbildern.",
+  "ergebnis": "5 Bildfolgen im Repo.",
+  "stand": "noch nicht begonnen"
+ },
+ {
+  "id": "fw-c-testplan",
+  "app": "Fundwert",
+  "wer": "claude",
+  "datum": "2026-12-08",
+  "dauer": "1 Std",
+  "titel": "Kostenplan für bezahlte KI-Tests: 3 € fest",
+  "was": "Ein Lauf mit deinen Teststücken (je dreimal) und den Fotos mit bekannter Wahrheit aus unserer Fall-Liste, eine Wiederholung als Reserve, eine Gegenlese-Runde durch das zweite KI-Modell. Danach ist Schluss.",
+  "wozu": "Deine Kosten-Regel: immer eine Gesamtsumme mit festem Ende.",
+  "ergebnis": "Plan im Repo, Summe in der Kostenübersicht.",
+  "stand": "noch nicht begonnen"
+ },
+ {
+  "id": "fw-c-tf",
+  "app": "Fundwert",
+  "wer": "claude",
+  "datum": "2026-12-10",
+  "dauer": "1 Std",
+  "titel": "Erste Testfassung von Fundwert hochladen",
+  "was": "Bau mit allen Änderungen, Hochladen zu Apple, Freigabe für dich als Tester. Nur nach deinem Ja vom 7.12.",
+  "wozu": "Damit du Fundwert am 13.12. auf deinem iPhone testen kannst.",
+  "ergebnis": "Fundwert erscheint in deiner TestFlight-App mit „Installieren“.",
+  "stand": "wartet auf dein Ja",
+  "links": [
+   [
+    "TestFlight-App",
+    "https://apps.apple.com/app/testflight/id899247664"
+   ]
+  ]
+ },
+ {
+  "id": "fw-n-fotos",
+  "app": "Fundwert",
+  "wer": "niels",
+  "datum": "2026-12-12",
+  "dauer": "20 Min",
+  "titel": "10 Stücke mit bekanntem Wert fotografieren",
+  "was": "Zehn bis fünfzehn Dinge bei dir zu Hause, deren Wert du ungefähr kennst (Kaufbeleg, Schätzung, Erbschaft): Porzellan mit Marke, Silber, ein Bild, ein Möbel, etwas Alltägliches. Je ein Foto vom ganzen Stück und eins von der Marke oder Unterseite.",
+  "wozu": "Nur mit echten Stücken und bekanntem Wert lässt sich messen, ob Fundwert richtig liegt. Das kann niemand außer dir.",
+  "ergebnis": "Fotos im Google-Drive-Ordner, dazu je eine Zeile: was es ist und was es wert ist.",
+  "stand": "noch nicht begonnen",
+  "blockt": true,
+  "anl": [
+   "Leg die Stücke nacheinander auf einen hellen Tisch am Fenster, ohne Blitz.",
+   "Fotografiere mit der normalen Kamera-App erst das ganze Stück, dann die Marke, Signatur oder Unterseite aus der Nähe.",
+   "Öffne die Google-Drive-App, tippe unten rechts auf das Plus, dann „Hochladen“, und wähle die Fotos. Ordner wie bei den Zunehm-Videos, neuer Unterordner „Fundwert Testfotos“.",
+   "Schreib hier in den Chat je Stück eine Zeile: Foto-Nummer, was es ist, was es wert ist und woher du das weißt. Geschafft."
+  ]
+ },
+ {
+  "id": "fw-n-film",
+  "app": "Fundwert",
+  "wer": "niels",
+  "datum": "2026-12-12",
+  "dauer": "4 Min",
+  "titel": "Kurz filmen: zwei Antiquitäten-Apps",
+  "was": "Bildschirmaufnahme in den Gratis-Versuchen zweier Konkurrenz-Apps, kein Abo nötig. Am besten mit einem der Teststücke von oben.",
+  "wozu": "Zeigt die deutschen Preise und Wörter der Konkurrenz und liefert den Vergleich am selben Stück.",
+  "ergebnis": "Video in den Chat oder in den Google-Drive-Ordner.",
+  "stand": "Filmliste fertig",
+  "anl": [
+   "iPhone: Wische von oben rechts nach unten (Kontrollzentrum) und tippe auf den runden Aufnahme-Knopf. Nach 3 Sekunden läuft die Aufnahme.",
+   "App Store öffnen, „Curio“ suchen und laden. Öffnen, durch die Einführung wischen, die Bezahlseite kurz zeigen und oben links mit dem X schließen. Kein Abo abschließen.",
+   "Ein Teststück fotografieren und das Ergebnis langsam von oben bis unten scrollen.",
+   "Dasselbe mit der App „AntiqSnap“: Bezahlseite zeigen und schließen, dasselbe Stück fotografieren, Ergebnis scrollen.",
+   "Aufnahme beenden: oben links auf die rote Zeit tippen, dann „Stopp“. Das Video liegt in deinen Fotos.",
+   "Schick das Video hier in den Chat. Geschafft."
+  ]
+ },
+ {
+  "id": "fw-n-geraet",
+  "app": "Fundwert",
+  "wer": "niels",
+  "datum": "2026-12-13",
+  "dauer": "20 Min",
+  "titel": "Fundwert am iPhone prüfen: Kamera, PDF, Bezahlseite, Vorlesen",
+  "was": "Mit der Testfassung ein Stück fotografieren, den Bericht als PDF an dich selbst schicken, die Bezahlseite mit dem Test-Konto ansehen und VoiceOver kurz einschalten.",
+  "wozu": "Das kann nur ein echtes iPhone zeigen. 7 der 30 Design-Punkte sind nur dort prüfbar.",
+  "ergebnis": "Deine Notiz: was geklappt hat und was nicht.",
+  "stand": "wartet auf die Testfassung",
+  "blockt": true,
+  "anl": [
+   "Öffne die TestFlight-App, tippe bei Fundwert auf „Öffnen“.",
+   "Tippe oben auf „Stück einschätzen“ und fotografiere ein Teststück.",
+   "Tippe im Ergebnis auf „In die Sammlung“, öffne das Stück, tippe oben rechts auf die drei Punkte und dann „Bericht als PDF“. Schick ihn dir per Mail.",
+   "Tippe unten rechts auf „Profil“, dann „Premium“. Vergleiche Preis und Datum mit dem Apple-Fenster nach „Testen“. Mit dem Test-Konto kostet das nichts.",
+   "Sag „Hey Siri, VoiceOver einschalten“, wische auf der Startseite mit einem Finger nach rechts und hör zu. Dann „Hey Siri, VoiceOver ausschalten“.",
+   "Notiz hier, dann „Erledigt“."
+  ]
+ },
+ {
+  "id": "fw-c-lauf",
+  "app": "Fundwert",
+  "wer": "claude",
+  "datum": "2026-12-14",
+  "dauer": "2 Std",
+  "titel": "KI-Messung mit deinen Teststücken",
+  "was": "Deine 10 bis 15 Stücke, je dreimal ausgewertet. Geprüft wird: Liegt der bekannte Wert in unserer Spanne? Sagt die App „noch nicht bestimmt“, wenn sie es nicht weiß? Kosten unter 3 €.",
+  "wozu": "Beweist, dass Fundwert verlässlich ist, bevor Kunden es nutzen.",
+  "ergebnis": "Messbericht im Repo.",
+  "stand": "wartet auf deine Fotos"
+ },
+ {
+  "id": "fw-c-einbau",
+  "app": "Fundwert",
+  "wer": "claude",
+  "datum": "2026-12-15",
+  "dauer": "1 Tag",
+  "titel": "Deine Testbefunde und die Messung einbauen",
+  "was": "Alles aus deinem Test und dem Messbericht wird behoben. Danach eine neue Testfassung.",
+  "wozu": "Keine bekannte Schwäche geht mit in den Store.",
+  "ergebnis": "Neue Testfassung mit Liste der Änderungen.",
+  "stand": "wartet auf deinen Test"
+ },
+ {
+  "id": "fw-c-abnahme",
+  "app": "Fundwert",
+  "wer": "claude",
+  "datum": "2026-12-17",
+  "dauer": "1 Tag",
+  "titel": "Abnahme durch unabhängige Prüfer",
+  "was": "Die 30 Fragen des Design-Leitfadens am neuen Stand (Schwelle 26), Urteil des unabhängigen Prüfers, eine Runde des zweiten KI-Modells.",
+  "wozu": "Nur deren Punktzahl zählt, nicht meine eigene.",
+  "ergebnis": "Prüfer-Punktzahl über der Schwelle, Bericht im Repo.",
+  "stand": "zuletzt 82,4 Punkte (30.11.)"
+ },
+ {
+  "id": "fw-c-store",
+  "app": "Fundwert",
+  "wer": "claude",
+  "datum": "2026-12-18",
+  "dauer": "3 Std",
+  "titel": "Store-Seite von Fundwert fertig machen",
+  "was": "Datenschutzseite mit deinem Namen als Verantwortlichem, Preise nach deiner Wahl, Bilder und Texte auf Deutsch und Englisch in App Store Connect.",
+  "wozu": "Ohne vollständige Store-Seite nimmt Apple die App nicht an.",
+  "ergebnis": "Alles in App Store Connect eingetragen.",
+  "stand": "Text-Entwurf fertig (4.12.)"
+ },
+ {
+  "id": "fw-n-einreichen-ja",
+  "app": "Fundwert",
+  "wer": "niels",
+  "datum": "2026-12-28",
+  "dauer": "5 Min",
+  "titel": "Ja zum Einreichen von Fundwert",
+  "was": "Du siehst die Abnahme in einem Satz und gibst im Fragebogen dein Ja oder Nein.",
+  "wozu": "Ohne dein Ja wird nichts eingereicht. Höchstens zwei Apps je Woche gehen zu Apple; Wiederwert ist die Woche davor dran.",
+  "ergebnis": "Dein Ja im Fragebogen.",
+  "stand": "geplant",
+  "recht": true,
+  "links": [
+   [
+    "Zum Fragebogen",
+    "https://claude.ai/artifact/BffxDx4sMr9bX7HM8BgENY"
+   ]
+  ],
+  "blockt": true
+ },
+ {
+  "id": "fw-c-einreichen",
+  "app": "Fundwert",
+  "wer": "claude",
+  "datum": "2026-12-29",
+  "dauer": "30 Min",
+  "titel": "Fundwert bei Apple einreichen",
+  "was": "Zuerst nur für Länder außerhalb der EU (Schweiz, Großbritannien, USA). Die EU kommt dazu, sobald Apple deinen Händlerstatus bestätigt hat.",
+  "wozu": "Damit wir nicht auf die Gewerbe-Prüfung warten müssen.",
+  "ergebnis": "Status „Wird geprüft“ in App Store Connect.",
+  "stand": "geplant"
+ },
+ {
+  "id": "fw-a-pruef",
+  "app": "Fundwert",
+  "wer": "apple",
+  "datum": "2026-12-30",
+  "dauer": "ca. 2 Wochen",
+  "titel": "Apple prüft Fundwert",
+  "was": "Über die Feiertage arbeitet Apple langsamer. Kommen Rückfragen, beantworte ich sie. Dich frage ich nur, wenn es um Recht oder Geld geht.",
+  "wozu": "",
+  "ergebnis": "Freigabe per E-Mail.",
+  "stand": "geplant"
+ },
+ {
+  "id": "fw-s",
+  "app": "Fundwert",
+  "wer": "store",
+  "datum": "2027-01-12",
+  "dauer": "",
+  "titel": "Fundwert im Store",
+  "was": "Zu kaufen in der Schweiz, in Großbritannien und in den USA. Die EU folgt nach Apples Bestätigung deines Händlerstatus.",
+  "wozu": "",
+  "ergebnis": "",
+  "stand": "geplant"
+ }
+]

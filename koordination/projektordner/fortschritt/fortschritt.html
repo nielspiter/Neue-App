@@ -1,0 +1,361 @@
+<title>Fortschritt 27 Foto-Apps</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: Kopf mit Gesamtzahlen, darunter Raster App × Etappe (wie eine Werkstatt-Tafel), dann Zeitplan und nächste Schritte */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --fg:#17202b; --muted:#5d6876; --line:#e1e5ea;
+  --accent:#2156d9; --done:#1f9d63; --part:#e3a21a; --run:#2156d9; --none:#e9edf1; --warn:#c2412d;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10151c; --panel:#18202a; --fg:#e8edf3; --muted:#9aa6b4; --line:#2a3541;
+  --accent:#6f9bff; --done:#34c17f; --part:#f0b43a; --run:#6f9bff; --none:#222c37; --warn:#ff7a62; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151c; --panel:#18202a; --fg:#e8edf3; --muted:#9aa6b4; --line:#2a3541;
+  --accent:#6f9bff; --done:#34c17f; --part:#f0b43a; --run:#6f9bff; --none:#222c37; --warn:#ff7a62; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:28px}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-size:2rem;line-height:1.15}
+h2{font-size:1.3rem}
+p{margin:0}
+.muted{color:var(--muted)}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:6px}
+.kpi b{font-family:var(--display);font-size:2rem;font-variant-numeric:tabular-nums;line-height:1}
+.bar{height:8px;border-radius:4px;background:var(--none);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.85rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
+.scroll{overflow-x:auto;margin:0 -4px;padding:0 4px}
+table{border-collapse:separate;border-spacing:3px;font-size:.82rem;min-width:980px;width:100%}
+th{font-weight:600;color:var(--muted);text-align:left;vertical-align:bottom;padding:4px}
+th.st{writing-mode:vertical-rl;transform:rotate(180deg);height:128px;font-size:.78rem;white-space:nowrap}
+td{padding:0}
+td.name{padding:4px 8px 4px 0;white-space:nowrap}
+td.name b{display:block;font-size:.88rem}
+td.name small{color:var(--muted)}
+td.pct{font-variant-numeric:tabular-nums;font-weight:700;text-align:right;padding-right:6px;width:44px}
+.cell{width:100%;min-width:30px;height:30px;border-radius:5px;background:var(--none);position:relative;overflow:hidden}
+.cell i{position:absolute;left:0;bottom:0;right:0;background:var(--done)}
+.cell.p i{background:var(--part)}
+.cell.r{outline:2px solid var(--run);outline-offset:-2px}
+.cell span{position:absolute;inset:0;display:grid;place-items:center;font-size:.7rem;font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums}
+tr.group td{padding:14px 0 4px;font-family:var(--display);font-weight:700;font-size:.95rem}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.two>*{min-width:0}
+.tl{display:grid;gap:0;list-style:none;padding:0;margin:0}
+.tl li{display:grid;grid-template-columns:22px 1fr;gap:10px;padding-bottom:16px;position:relative}
+.tl li::before{content:"";position:absolute;left:10px;top:20px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--panel);margin-top:1px}
+.dot.d{background:var(--done);border-color:var(--done)}
+.dot.r{border-color:var(--run);box-shadow:inset 0 0 0 4px var(--panel);background:var(--run)}
+.tl b{display:block}
+.tl .when{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:.72rem;font-weight:600;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+.pill.d{background:color-mix(in srgb,var(--done) 18%,transparent);color:var(--done)}
+.pill.r{background:color-mix(in srgb,var(--run) 18%,transparent);color:var(--run)}
+.pill.o{background:var(--none);color:var(--muted)}
+.pill.w{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+ol.steps{margin:0;padding-left:1.2em;display:grid;gap:8px}
+ul.plain{margin:0;padding-left:1.1em;display:grid;gap:6px}
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.blk{border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:6px;align-content:start}
+.blk h3{margin:0;font-family:var(--display);font-size:1rem}
+.blk ul{margin:0;padding-left:1.1em;font-size:.88rem}
+.core{display:grid;gap:10px}
+.core div{display:grid;grid-template-columns:minmax(120px,190px) 1fr 44px;gap:10px;align-items:center;font-size:.9rem}
+.core div span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+@media (max-width:520px){h1{font-size:1.6rem}.core div{grid-template-columns:1fr 44px}.core div .bar{grid-column:1/-1;order:3}}
+.rel{display:grid;gap:6px}
+.rel .row{display:grid;grid-template-columns:minmax(110px,150px) minmax(120px,1fr) 46px minmax(0,auto);gap:10px;align-items:center;font-size:.88rem;padding:4px 0;border-bottom:1px solid var(--line)}
+.rel .row:last-child{border-bottom:0}
+.rel .row b{font-weight:600}
+.rel .p{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:.7rem;border-radius:999px;padding:1px 7px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip.d{background:color-mix(in srgb,var(--done) 16%,transparent);border-color:transparent;color:var(--done)}
+.chip.run{border-color:var(--run);color:var(--run)}
+.rel h3{margin:10px 0 2px;font-family:var(--display);font-size:.95rem}
+.mstable{width:100%;min-width:0;border-collapse:collapse;font-size:.85rem}
+.mstable td{padding:5px 8px 5px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.mstable td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+@media (max-width:640px){.rel .row{grid-template-columns:1fr 46px}.rel .row .bar{grid-column:1/-1;order:3}.rel .row .chips{grid-column:1/-1;order:4}}
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:8px">
+    <span class="eyebrow">App-Familie „Foto rein, KI-Auswertung raus“</span>
+    <h1>Fortschritt aller 27 Apps</h1>
+    <p class="muted" style="font-size:.9rem">Seit 28.11., 20:00 Uhr: aus 30 werden 27 Apps. Verkaufsklar und Kaufradar sind jetzt Bereiche in Wiederwert, Möbelwert ist ein Bereich in Fundwert. Ihre Arbeit geht dort weiter.</p>
+    <p class="muted" id="stand"></p>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="panel" style="display:grid;gap:14px">
+    <h2>Wie weit ist jede App bis zur Veröffentlichung?</h2>
+    <p class="muted">100 % heißt: Die App könnte heute bei Apple eingereicht und verkauft werden. Gerechnet wird mit acht Meilensteinen und festen Gewichten (Tabelle unten). Die Qualität nach der Messlatte zählt am meisten, weil eine gebaute, aber mittelmäßige App nicht veröffentlichbar ist.</p>
+    <div class="legend"><span><i class="sw" style="background:color-mix(in srgb,var(--done) 30%,transparent)"></i>erreicht</span><span><i class="sw" style="outline:2px solid var(--run);outline-offset:-2px"></i>läuft gerade</span><span><i class="sw"></i>offen</span></div>
+    <div class="rel" id="rel"></div>
+    <table class="mstable" id="mstable"></table>
+    <div id="metrics"></div>
+  </section>
+
+  <section class="panel" style="display:grid;gap:14px">
+    <h2>Gemeinsame Grundlage</h2>
+    <p class="muted">Diese Teile nutzen alle Apps. Sie werden einmal gebaut und tragen jede neue App mit.</p>
+    <div class="core" id="core"></div>
+  </section>
+
+  <section class="panel" style="display:grid;gap:14px">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:end">
+      <h2>Jede App, jede Etappe</h2>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--done)"></i>fertig</span>
+        <span><i class="sw" style="background:var(--part)"></i>teilweise (Füllhöhe = Anteil)</span>
+        <span><i class="sw" style="background:var(--none);outline:2px solid var(--run);outline-offset:-2px"></i>läuft gerade</span>
+        <span><i class="sw" style="background:var(--none)"></i>noch nicht begonnen</span>
+      </div>
+    </div>
+    <div class="scroll"><table id="grid"></table></div>
+    <p class="muted" style="font-size:.85rem">Prozent je App sind gewichtet: die Bildschirme und Abläufe zählen am meisten (20 %), Konzept am wenigsten (5 %). Gewichte stehen über den Spalten. Einschätzung aus dem Stand im Code, in der automatischen Prüfung und bei Apple, nicht geschönt. „Messlatte“ ist die strenge Qualitätsnote im Vergleich zu den besten Apps der Branche (0 bis 100): ab 70 Grundniveau, ab 85 bereit zur Einreichung. Die meisten offenen Punkte liegen im gemeinsamen Kern (Zustimmung vor dem Foto-Versand, Bezahlseite, Kündigen) und heben alle Apps auf einmal.</p>
+  </section>
+
+  <section class="two">
+    <div class="panel" style="display:grid;gap:14px">
+      <h2>Meilensteine</h2>
+      <ol class="tl" id="tl"></ol>
+      <p class="muted" style="font-size:.85rem">Zeiten nach Wiener Zeit. Alles nach heute ist Plan und hängt an Apples Wartezeiten und an deinen offenen Schritten.</p>
+    </div>
+    <div class="panel" style="display:grid;gap:16px;align-content:start">
+      <h2>So geht es weiter</h2>
+      <ol class="steps" id="next"></ol>
+      <h2 style="margin-top:6px">Damit Apple sie nicht als Kopien sieht</h2>
+      <ul class="plain">
+        <li>Jede App bekommt eine eigene, fest zugeteilte Kombination aus Menü, Fragebogen, Bezahlseite, Analyse-Moment, Fahrplan, Schrift und Farben. Keine zwei Apps teilen dieselbe.</li>
+        <li>Jede App hat eigene Ergebnis-, Start- und Verlaufsansichten und einen eigenen echten Nutzen. Die Funktion wird dafür nie schlechter gemacht.</li>
+        <li>Gefährdet sind vor allem die sechs Essens-Apps (Zunehmen, Vegan, Keto, Allergie, Schwangerschaft, Halal). Sie bekommen besonders unterschiedliche Abläufe und werden mit Abstand eingereicht.</li>
+        <li>Eingereicht wird gestaffelt, etwa drei Apps pro Woche, nicht alle auf einmal.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="panel" style="display:grid;gap:14px">
+    <h2>Welle 2 in vier Blöcken</h2>
+    <p class="muted">Je Block bauen fünf Apps gleichzeitig, zwei Blöcke überlappen. Ist ein Block fertig, startet sofort der nächste. Mehr als etwa zehn gleichzeitig staut die Mac-Bauserver bei GitHub.</p>
+    <div class="blocks" id="blocks"></div>
+  </section>
+
+  <section class="panel" style="display:grid;gap:12px">
+    <h2>Was nur du machen kannst</h2>
+    <p class="muted">Gebündelt, damit du es auf einmal erledigen kannst. Eine genaue Klick-Anleitung bekommst du, sobald es dran ist.</p>
+    <ul class="plain" id="you"></ul>
+  </section>
+</div>
+
+<script>
+const DATA = {
+  // Selbstnoten der App-Stränge gelten als vorläufig, bis ein unabhängiger Prüfer sie bestätigt (Messlatte 2.0)
+  selfScored: [],
+  // Kennzahlen aus dem Test-Strang je App (folgen): z. B. {"Restlos":{"Testfotos":"9/10","Rundgang":"ok"}}
+  // Messlatten-Fassung je Punktzahl; ab Fassung 3.0 gibt nur eine 3.0-Zahl etwas frei
+  scoreVersion: {"GainPlate":"3.2","Fundwert":"3.2","Haarbild":"3.2","Leichtraum":"3.2","Habgut":"3.2","Ketoblick":"3.2","Haltungscheck":"3.2","Kartenwert":"3.2","Wiederwert":"3.2","Lächelcheck":"3.0","Farbsaison":"3.0","Zutatenklar":"3.2","Stilfaden":"3.2","Spurenfrei":"3.0","Fangbuch":"3.2","Entdeckerfuchs":"3.0","Grünteller":"3.2","Bauchgefühl":"3.0","Rotstift":"3.2","Wandklar":"3.2"}, scoreVersionDefault: "2.0",
+  metrics: {},
+  // Erlebnis-Zahl je App (Messlatte 2.2, vom unabhängigen Prüfer), 0–100
+  erlebnis: {},
+  release: {
+    // Meilensteine bis "veröffentlichbar": [Name, Gewicht, Erklärung]
+    ms: [
+      ["Gebaut",20,"Erste vollständige Fassung, automatische Prüfung grün"],
+      ["Im Sammelzweig",5,"Mit allen anderen Apps zusammengeführt, Prüfung weiter grün"],
+      ["Soll-Konzept",5,"Bauvorgabe aus dem Branchenvergleich übernommen"],
+      ["Messlatte",35,"Qualitätsnote im Vergleich zu den Branchenbesten; volle Punkte ab 85"],
+      ["Kern-Runde",10,"Gemeinsame Pflichtteile: Zustimmung vor dem Foto-Versand, ehrliche Bezahlseite, Kündigen erklärt"],
+      ["Bildschirmfotos",5,"Alle Ansichten automatisch fotografiert und durchgesehen"],
+      ["TestFlight",10,"Auf einem echten iPhone installierbar und mit echten Fotos geprüft"],
+      ["Dein Teil",10,"Gewerbe, Name und Anschrift auf den Datenschutzseiten, rechtlicher Blick bei Körper- und Gesundheitsfotos"]
+    ],
+    // Werte je App: 1 = erreicht, "r" = läuft, 0 = offen; Messlatte kommt aus score
+    apps: {
+      "GainPlate":[1,1,1,0,0,1,1,0],"Restlos":[1,1,1,0,0,1,1,0],
+      "Formwerk":[1,1,1,0,0,1,1,0],"Rotstift":[1,1,1,0,0,1,1,0],"Briefklar":[1,1,1,0,0,1,1,0],
+      "Kartenwert":[1,1,1,0,0,1,1,0],"Pfotencheck":[1,1,1,0,0,1,1,0],"Handfest":[1,1,1,0,0,1,1,0],
+      "Wiederwert":[1,1,1,0,0,1,1,0],"Menüwahl":[1,1,1,0,0,"r",0,0],"Wandklar":[1,1,1,0,0,"r",1,0],
+      "Grünteller":[1,1,1,0,0,1,1,0],"Stilfaden":[1,1,1,0,0,1,1,0],"Fundwert":[1,1,1,0,0,1,1,0],
+      "Haarbild":[1,1,1,0,0,"r",1,0],"Bauchgefühl":[1,1,1,0,1,1,1,0],"Leichtraum":[1,1,1,0,0,1,0,0],
+      "Haltungscheck":[1,1,1,0,0,1,1,0],"Ketoblick":[1,1,1,0,0,1,1,0],"Spurenfrei":[1,1,1,0,0,1,1,0],
+      "Farbsaison":[1,1,1,0,0,1,1,0],"Fangbuch":[1,1,1,0,0,0,1,0],
+      "Rasenrat":[1,1,1,0,0,"r",1,0],"Entdeckerfuchs":[1,1,1,0,0,1,1,0],"Zutatenklar":[1,1,1,0,0,1,1,0],
+      "Habgut":[1,1,1,0,0,1,1,0],"Lächelcheck":[1,1,1,0,0,1,1,0]
+    }
+  },
+  stand: "05.12.2026, 19:00 Uhr · GainPlate wird mit Cal AI als Leitbild neu aufgebaut, die neue Oberfläche liegt hinter einem Test-Schalter, Fassung 1 ist gesichert · Wiederwert und Zutatenklar ruhen bis ca. 9.12. · TestFlight 115 heute mit der nahen Fassung · OpenAI Dezember etwa 5,30 € von 50 €",
+  stages: [
+    ["Konzept",5],["Kern angebunden",10],["Bildschirme & Ablauf",20],["Eigene Optik",10],
+    ["Echte KI-Auswertung",10],["Bezahlseite",8],["Texte & Datenschutz",8],["Symbol & Bildschirmfotos",7],
+    ["App-ID & App Store Connect",7],["TestFlight",8],["Bei Apple eingereicht",7]
+  ],
+  // Werte je Etappe 0–100; "r" am Ende = läuft gerade
+  wave1: [
+    ["GainPlate","Zunehmen & Muskelaufbau, 18+",[100,100,85,90,85,75,75,65,60,"0",0]],
+    ["Restlos","Kühlschrank-Foto → Rezepte · Start-App",[100,100,"85r",90,85,75,75,65,60,"0",0]],
+    ["Formwerk","Körperbau-Analyse, 18+",[100,100,85,90,85,75,70,65,60,"0",0]],
+    ["Rotstift","Korrekturhilfe Eltern & Lehrer",[100,100,85,90,85,75,75,65,60,"0",0]],
+    ["Briefklar","Behördenbriefe erklärt",[100,100,90,90,85,75,75,65,60,"0",0]],
+    ["Kartenwert","Wert von Sammelkarten",[100,100,85,90,85,75,75,65,60,"0",0]],
+    ["Pfotencheck","Haustier-Gesundheit",[100,100,90,90,85,75,75,65,60,"0",0]],
+    ["Handfest","Handwerker-Kosten & Selbermachen",[100,100,85,90,85,75,75,65,60,"0",0]],
+    ["Wiederwert","Verkaufen: Wert schätzen, Inserat schreiben (aus Verkaufsklar), Angebot prüfen (aus Kaufradar) · Start-App",[100,100,85,90,85,75,75,65,60,"0",0]]
+  ],
+  wave2: [
+    ["Grünteller","Vegan-Coach per Foto","A"],["Menüwahl","Speisekarten-Coach","A"],["Wandklar","Schimmel & Bauschaden","A"],
+    ["Stilfaden","Outfit & Kleiderschrank","A"],["Fundwert","Antiquitäten, Kunst und Möbel (aus Möbelwert)","A"],
+    ["Haarbild","Haaranalyse & Haarausfall","B"],["Bauchgefühl","Schwangerschaft: darf ich das essen?","B"],["Leichtraum","Ausmisten-Coach","B"],
+    ["Haltungscheck","Übungs-Technik per Foto","B"],["Ketoblick","Keto & Low-Carb","B"],
+    ["Spurenfrei","Allergie & Unverträglichkeit","C"],["Farbsaison","Farbtyp-Analyse","C"],
+    ["Fangbuch","Angeln: Fischart & Schonmaß","C"],["Rasenrat","Rasen & Unkraut","C"],
+    ["Entdeckerfuchs","Kinder-Entdecker","D"],["Zutatenklar","Halal & Koscher","D"],["Habgut","Hausrat-Inventar für Versicherung","D"],
+    ["Lächelcheck","Zähne & Lächeln","D"]
+  ],
+  wave2Values: [50,0,0,0,0,0,0,0,0,0,0],
+  score: {"Leichtraum":70,"Ketoblick":82,"Lächelcheck":73,"Farbsaison":68,"Zutatenklar":86,"Spurenfrei":72,"Fangbuch":87,"Entdeckerfuchs":69,"Grünteller":81,"Pfotencheck":59,"Handfest":56,"Formwerk":56,"Wiederwert":87,"GainPlate":92,"Wandklar":79,"Briefklar":51,"Rotstift":89,"Kartenwert":82,"Restlos":47,"Menüwahl":45,"Haarbild":86,"Stilfaden":81,"Fundwert":85,"Rasenrat":56,"Habgut":79,"Haltungscheck":83,"Bauchgefühl":66},
+  wave2Done: {"Leichtraum":[100,100,90,90,85,75,75,"40r",0,0,0],"Habgut":[100,100,90,90,85,75,75,"40r",0,0,0],"Ketoblick":[100,100,90,90,85,75,75,"40r",0,0,0],"Haltungscheck":[100,100,90,90,85,75,75,"40r",0,0,0],"Lächelcheck":[100,100,90,90,85,75,75,"40r",0,0,0],"Farbsaison":[100,100,90,90,85,75,75,"40r",0,0,0],"Zutatenklar":[100,100,90,90,85,75,75,"40r",0,0,0],"Entdeckerfuchs":[100,100,90,90,85,75,75,"40r",0,0,0],"Fangbuch":[100,100,90,90,85,75,75,"40r",0,0,0],"Spurenfrei":[100,100,90,90,85,75,75,"40r",0,0,0],"Grünteller":[100,100,90,90,85,75,75,"40r",0,0,0],"Bauchgefühl":[100,100,90,90,85,75,80,65,0,0,0],"Haarbild":[100,100,90,90,85,75,75,"40r",0,0,0],"Rasenrat":[100,100,90,90,60,75,75,"40r",0,0,0],"Fundwert":[100,100,90,90,60,75,75,65,0,0,0],"Stilfaden":[100,100,90,90,60,75,75,"40r",0,0,0],"Menüwahl":[100,100,85,90,60,75,70,65,0,0,0],"Wandklar":[100,100,85,90,60,75,70,65,0,0,0]},
+  wave2Running: {A:[50,"0r","0r","0r","0r",0,0,0,0,0,0],B:[50,"0r","0r","0r","0r",0,0,0,0,0,0],C:[50,"0r","0r","0r","0r",0,0,0,0,0,0],D:[50,"0r","0r","0r","0r",0,0,0,0,0,0]},
+  core: [
+    ["Verbesserungsschleife: Marktberichte für alle Nischen, Soll-Konzept je App, gemeinsame Messlatte",80],
+    ["Verbesserungsrunden Welle 1 (drei Stränge: Wiederwert (mit Verkaufsklar)/Kartenwert · GainPlate/Restlos/Formwerk · Rotstift/Briefklar/Wandklar)",15],
+    ["Kern auf die Messlatte bringen (Zustimmung vor dem Foto-Versand, ehrliche Bezahlseite, Kündigen erklärt)",20],
+    ["Gemeinsamer Kern (Fragebogen, Kamera, Bezahlseite, Fahrplan, Abzeichen, Schutz)",90],
+    ["KI-Vermittler bei Cloudflare (echte Auswertung über OpenAI)",95],
+    ["Automatische Prüfung und Bildschirmfotos bei GitHub (nur geänderte Apps, Fotos im selben Lauf: halbiert die Last auf den Mac-Servern)",100],
+    ["Apple-Einrichtung (Konto ✓, App-IDs und App-Einträge Welle 1 ✓, Upload-Schlüssel ✓, Vertrag/Bank/Steuer ✓, EU-Händlerstatus offen)",85],
+    ["Automatischer Upload zu TestFlight",60]
+  ],
+  milestones: [
+    ["d","27.11.","Marktanalyse und Konzept","67 Ideen bewertet, 30 ausgewählt, Bauplan steht (am 28.11. auf 27 zusammengelegt)"],
+    ["d","28.11., 03:30","Kern und Welle 1 als erste Fassungen","10 Apps gebaut, automatische Prüfung grün"],
+    ["d","28.11., 05:15","Echte Foto-Auswertung läuft","Vermittler veröffentlicht, Probelauf für alle 10 Apps erfolgreich"],
+    ["d","28.11., 16:05","App-IDs und App-Einträge für Welle 1","Alle 10 Apps bei Apple angelegt, Upload-Schlüssel hinterlegt"],
+    ["r","29.11. früh","Welle 2, Block A fertig","5 Apps: Grünteller, Menüwahl, Wandklar, Stilfaden, Fundwert"],
+    ["o","30.11.","Welle 1 auf deinem iPhone (TestFlight)","Erst GainPlate, dann die übrigen"],
+    ["r","29.11.","Welle 2, Block B fertig (läuft parallel zu A)","Haarbild, Bauchgefühl, Leichtraum, Haltungscheck, Ketoblick"],
+    ["r","29.11.","Welle 2, Block C fertig (gestartet 16:45)","Spurenfrei, Farbsaison, Fangbuch, Rasenrat (Kaufradar jetzt in Wiederwert)"],
+    ["r","29.11.","Welle 2, Block D fertig (gestartet 18:25)","Entdeckerfuchs, Zutatenklar, Habgut, Lächelcheck (Möbelwert jetzt in Fundwert)"],
+    ["o","2. bis 4.12.","Feinschliff-Runde","Bekannte Kern-Wünsche, Fotos umsortieren, letzte Lücken in jeder App"],
+    ["o","wenn dein Gewerbe steht","Erste Apps bei Apple eingereicht","Bis dahin werden alle Apps nach einer festen Messlatte optimiert (70 Punkte Grundniveau, 85 bereit)"],
+    ["o","danach","Gestaffelt alle 27 eingereicht","etwa drei pro Woche, die besten nach Messlatte zuerst"]
+  ],
+  next: [
+    "Jetzt: für die 20 neuen Apps Namen, eigene Optik und Aufgabe je App festlegen und im Projekt ablegen.",
+    "Danach Block A mit fünf Apps gleichzeitig bauen, jede in ihrem eigenen Arbeitsstrang. Jede App muss die automatische Prüfung bestehen und bekommt Bildschirmfotos.",
+    "Sobald die Apple-Einrichtung steht: Welle 1 nacheinander zu TestFlight hochladen und echte Fotos prüfen.",
+    "Blöcke B bis D nacheinander, je etwa ein halber bis ganzer Tag.",
+    "Feinschliff-Runde über alle Apps, dann die gestaffelte Einreichung vorbereiten (Store-Texte, Suchbegriffe, Bildschirmfotos im App-Store-Format).",
+    "Diese Übersicht aktualisiere ich nach jedem fertigen Block."
+  ],
+  you: [
+    [1,"Vertrag für kostenpflichtige Apps in App Store Connect angenommen (28.11.)"],
+    [1,"Bankkonto eingetragen (28.11., Apple prüft es noch)"],
+    [1,"Steuerformulare ausgefüllt (28.11.)"],
+    [1,"Entschieden: Start als Privatperson, später Wechsel auf eine Firma"],
+    [0,"Gewerbe anmelden (hast du dir vorgenommen)"],
+    [0,"EU-Händlerstatus angeben: roter Kasten „Compliance-Anforderungen einhalten“ auf appstoreconnect.apple.com/business"],
+    [0,"Small Business Program beantragen (15 % statt 30 % Gebühr)"],
+    [0,"Öffentliche E-Mail-Adresse und Telefonnummer für den App Store festlegen"],
+    [0,"Name und Anschrift für die Datenschutz- und Hilfeseiten (Frage läuft: dieselben Angaben wie bei Apple?)"],
+    [0,"App-Namen ansehen und sagen, ob dir welche nicht gefallen (Markenprüfung bereite ich vor)"],
+    [0,"Rechtlich prüfen lassen: Einwilligung bei Körper- und Gesundheitsfotos (Formwerk, GainPlate, Haarbild, Lächelcheck, Bauchgefühl) und kurzer Check bei Briefklar"],
+    [0,"Entscheidung zur Kinder-App Entdeckerfuchs (die Auswahlkarte liegt bei dir)"],
+    [0,"Vor dem Start: Monatsgrenze im OpenAI-Konto setzen, damit niemand hohe Kosten verursachen kann"]
+  ]
+};
+
+const relVal0 = (name) => { const R=DATA.release, v = R.apps[name]||[0,0,0,0,0,0,0,0];
+  return R.ms.reduce((a,[n,w],i)=>{ if (n==="Messlatte"){ const sc=DATA.score[name]; return a + (sc==null?0:w*Math.min(sc,85)/85); }
+    const x=v[i]; return a + (x===1?w:x==="r"?w*0.5:0); },0); };
+const num = v => typeof v === "number" ? v : parseInt(v,10);
+const runs = v => typeof v === "string" && v.endsWith("r");
+const weights = DATA.stages.map(s=>s[1]);
+const pct = vals => Math.round(vals.reduce((a,v,i)=>a+num(v)*weights[i],0)/100);
+
+const w1 = DATA.wave1.map(a=>({name:a[0],sub:a[1],vals:a[2]}));
+const w2 = DATA.wave2.map(a=>({name:a[0],sub:a[1]+" · Block "+a[2],vals:(DATA.wave2Done[a[0]]||DATA.wave2Running[a[2]]||DATA.wave2Values)}));
+const all = [...w1,...w2];
+const avg = list => Math.round(list.reduce((a,x)=>a+pct(x.vals),0)/list.length);
+
+document.getElementById("stand").textContent = "Stand: " + DATA.stand + " · wird nach jedem fertigen Block aktualisiert";
+
+const N = DATA.wave1.length + DATA.wave2.length;
+const k = [
+  ["Alle "+N+" Apps", avg(all)+" %", avg(all)],
+  ["Welle 1 ("+DATA.wave1.length+" Apps)", avg(w1)+" %", avg(w1)],
+  ["Welle 2 ("+DATA.wave2.length+" Apps)", avg(w2)+" %", avg(w2)],
+  ["Apps mit erster Fassung", (w1.length+Object.keys(DATA.wave2Done).length)+" von "+N, Math.round((w1.length+Object.keys(DATA.wave2Done).length)/N*100)],
+  ["Ø bis veröffentlichbar", Math.round([...DATA.wave1,...DATA.wave2].reduce((a,x)=>a+relVal0(x[0]),0)/N)+" %", Math.round([...DATA.wave1,...DATA.wave2].reduce((a,x)=>a+relVal0(x[0]),0)/N)],
+  ["Bei Apple eingereicht", "0 von "+N, 0],
+  ["Freigabe nach Messlatte 3.0 (85+)", Object.values(DATA.score).filter(v=>v>=85).length+" von "+N, Math.round(Object.values(DATA.score).filter(v=>v>=85).length/N*100)]
+];
+document.getElementById("kpis").innerHTML = k.map(([l,v,p])=>
+  `<div class="kpi"><span class="eyebrow">${l}</span><b>${v}</b><div class="bar"><i style="width:${p}%"></i></div></div>`).join("");
+
+document.getElementById("core").innerHTML = DATA.core.map(([l,p])=>
+  `<div><span>${l}</span><div class="bar"><i style="width:${p}%;background:${p===100?'var(--done)':'var(--accent)'}"></i></div><span>${p} %</span></div>`).join("");
+
+const sc = n => { const v = DATA.score[n]; if (v==null) return `<td class="pct muted" title="noch nicht bewertet">–</td>`;
+  const c = v>=85?'var(--done)':v>=70?'var(--part)':'var(--warn)'; const vl = DATA.selfScored.includes(n); const fv = DATA.scoreVersion[n]||DATA.scoreVersionDefault; return `<td class="pct" style="color:${c}" title="Messlatte Fassung ${fv}: 70 Grundniveau, 85 bereit${vl?' · vorläufig (Selbstnote)':''}${fv!=='3.0'?' · nicht nach Fassung 3.0 bewertet':''}">${v}${vl?'*':''}<small class="muted" style="font-weight:400;font-size:.65rem;display:block">F${fv}</small></td>`; };
+const ex = n => { const v = DATA.erlebnis[n]; return v==null ? `<td class="pct muted" title="Erlebnis-Zahl folgt vom Prüfer">–</td>` : `<td class="pct" title="Erlebnis-Zahl (Prüfer)">${v}</td>`; };
+const head = `<tr><th>App</th><th style="text-align:right">Gesamt</th><th style="text-align:right" title="0–100 Punkte, 70 Grundniveau, 85 bereit zur Einreichung">Messlatte</th><th style="text-align:right" title="Erlebnis-Zahl vom unabhängigen Prüfer (Messlatte 2.2)">Erlebnis</th>${DATA.stages.map(s=>`<th class="st">${s[0]} · ${s[1]} %</th>`).join("")}</tr>`;
+const cell = v => {
+  const n = num(v); const cls = (n>=100?"":"p") + (runs(v)?" r":"");
+  return `<td><div class="cell ${cls}" title="${n} %"><i style="height:${n}%"></i>${n>0&&n<100?`<span>${n}</span>`:""}</div></td>`;
+};
+const row = a => `<tr><td class="name"><b>${a.name}</b><small>${a.sub}</small></td><td class="pct">${pct(a.vals)} %</td>${sc(a.name)}${ex(a.name)}${a.vals.map(cell).join("")}</tr>`;
+document.getElementById("grid").innerHTML = head +
+  `<tr class="group"><td colspan="15">Welle 1 · erste Fassungen fertig · ${avg(w1)} %</td></tr>` + w1.map(row).join("") +
+  `<tr class="group"><td colspan="15">Welle 2 · 7 fertig (Menüwahl, Wandklar, Stilfaden, Fundwert, Rasenrat, Haarbild, Bauchgefühl), 11 weitere als Fassung auf eigenem Zweig (Prüfung wartet auf Mac-Server), Lächelcheck im Bau · ${avg(w2)} %</td></tr>` + w2.map(row).join("");
+
+const lab = {d:["d","erledigt"],r:["r","läuft"],o:["o","geplant"]};
+document.getElementById("tl").innerHTML = DATA.milestones.map(([s,w,t,d])=>
+  `<li><span class="dot ${s}"></span><div><span class="when">${w}</span><b>${t}<span class="pill ${lab[s][0]}">${lab[s][1]}</span></b><span class="muted" style="font-size:.88rem">${d}</span></div></li>`).join("");
+
+document.getElementById("next").innerHTML = DATA.next.map(x=>`<li>${x}</li>`).join("");
+document.getElementById("you").innerHTML = DATA.you.map(([d,x])=>`<li style="${d?"list-style:none;margin-left:-1.1em;color:var(--muted)":""}">${d?`<span style="color:var(--done);font-weight:700">✓</span> <s>${x}</s>`:x}</li>`).join("");
+
+const blk = {A:"läuft",B:"läuft",C:"läuft",D:"läuft"};
+document.getElementById("blocks").innerHTML = Object.keys(blk).map(b=>
+  `<div class="blk"><h3>Block ${b} <span class="pill o">${blk[b]}</span></h3><ul>${DATA.wave2.filter(a=>a[2]===b).map(a=>`<li><b>${a[0]}</b> · ${a[1]}</li>`).join("")}</ul></div>`).join("");
+
+// Kennzahlen aus den Tests (folgen vom Test-Strang)
+(() => { const m = DATA.metrics, names = Object.keys(m);
+  const el = document.getElementById("metrics");
+  if (!names.length) { el.innerHTML = `<p class="muted" style="font-size:.85rem"><b>Kennzahlen aus Tests:</b> folgen. Der Test-Strang misst je App z. B. wie viele Testfotos richtig erkannt werden und ob ein Rundgang durch alle Bildschirme ohne Fehler klappt. Sie erscheinen hier, sobald sie da sind.</p>`; return; }
+  const cols = [...new Set(names.flatMap(n=>Object.keys(m[n])))];
+  el.innerHTML = `<h3 style="margin:8px 0 4px;font-family:var(--display);font-size:.95rem">Kennzahlen aus Tests</h3><div class="scroll"><table class="mstable"><tr><td><b>App</b></td>${cols.map(c=>`<td><b>${c}</b></td>`).join("")}</tr>${names.map(n=>`<tr><td>${n}</td>${cols.map(c=>`<td>${m[n][c]??"–"}</td>`).join("")}</tr>`).join("")}</table></div>`; })();
+// Weg zur Veröffentlichung
+const R = DATA.release;
+const relVal = (name) => { const v = R.apps[name]||[0,0,0,0,0,0,0,0];
+  return R.ms.reduce((a,[n,w],i)=>{ if (n==="Messlatte"){ const sc=DATA.score[name]; return a + (sc==null?0:w*Math.min(sc,85)/85); }
+    const x=v[i]; return a + (x===1?w:x==="r"?w*0.5:0); },0); };
+const relRows = DATA.wave1.map(a=>a[0]).concat(DATA.wave2.map(a=>a[0]));
+const relRow = n => { const v = R.apps[n]||[]; const p = Math.round(relVal(n));
+  const chips = R.ms.map(([m],i)=>{ let c="", t=m;
+    if (m==="Messlatte"){ const sc=DATA.score[n]; if (sc!=null){ t="Messlatte "+sc+" · F"+(DATA.scoreVersion[n]||DATA.scoreVersionDefault)+(DATA.selfScored.includes(n)?" (vorläufig)":""); c= sc>=85?"d":"run"; } }
+    else c = v[i]===1?"d":v[i]==="r"?"run":"";
+    return `<span class="chip ${c}">${c==="d"&&m!=="Messlatte"?"✓ ":""}${t}</span>`; }).join("") + (DATA.erlebnis[n]!=null?`<span class="chip run">Erlebnis ${DATA.erlebnis[n]}</span>`:"");
+  return `<div class="row"><b>${n}</b><div class="bar"><i style="width:${p}%;background:${p>=100?'var(--done)':'var(--accent)'}"></i></div><span class="p">${p} %</span><div class="chips">${chips}</div></div>`; };
+const relAvg = l => Math.round(l.reduce((a,n)=>a+relVal(n),0)/l.length);
+const w1n = DATA.wave1.map(a=>a[0]), w2n = DATA.wave2.map(a=>a[0]);
+document.getElementById("rel").innerHTML =
+  `<h3>Welle 1 · im Schnitt ${relAvg(w1n)} % bis veröffentlichbar</h3>` + w1n.map(relRow).join("") +
+  `<h3>Welle 2 · im Schnitt ${relAvg(w2n)} %</h3>` + w2n.map(relRow).join("");
+document.getElementById("mstable").innerHTML = `<tr><td><b>Meilenstein</b></td><td class="muted"><b>Was dahinter steckt</b></td><td><b>Gewicht</b></td></tr>` +
+  R.ms.map(([n,w,d])=>`<tr><td>${n}</td><td class="muted">${d}</td><td>${w} %</td></tr>`).join("") +
+  `<tr><td colspan="3" class="muted" style="text-align:left;font-weight:400">„Läuft“ zählt halb. Die Messlatte zählt anteilig (z. B. 60 von 85 Punkten = 25 von 35 %). „vorläufig“ (in der Etappen-Tabelle mit *) heißt: Die App hat sich selbst bewertet, ein unabhängiger Prüfer hat noch nicht bestätigt. Über 85 zählt nur mit Beleg. „F2.0“ usw. ist die Fassung der Messlatte, nach der bewertet wurde. Seit Fassung 3.0 (Freigabetest, enger Anspruch, Datenblatt, Bedarfsblatt) gelten ältere Zahlen nur als Richtwert und geben nichts frei. <b>Wichtig:</b> Die Zahlen nach 3.0 messen Ehrlichkeit, Belege, Bezahlseite, Datenschutz und Anzeige, aber noch nicht, ob die App besser ist als ein normaler ChatGPT-Chat, und nicht Umfang, Tiefe und eigenen Aufbau. Das prüft erst Fassung 3.2 (F3.2); der Prüfer bewertet jede App beim nächsten Stand danach neu.</td></tr>`;
+</script>

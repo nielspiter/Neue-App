@@ -1,0 +1,1870 @@
+{
+ "stand": "2026-12-04",
+ "kennzahl": "Gewinn in den ersten 24 Monaten je Bau-Tag (Erwartung), nur Apps ohne Kapital",
+ "gruppen": [
+  "DACH",
+  "Englisch (GB, IE)",
+  "Süden (FR, IT, ES, PT)",
+  "Rest Europa"
+ ],
+ "apps": [
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "sammel",
+   "markt": "Sammeln: Münzen, Karten, Antik",
+   "idee": "Sammelkarten & Münzen bewerten",
+   "kapital": "0",
+   "grund": "Link zu echten Verkäufen statt Preisquelle",
+   "us_mio": 72.2,
+   "unsere": "Kartenwert",
+   "W": 6.7,
+   "de_bewertungen": 18807,
+   "de_schnitt": 4.68,
+   "de_apps": [
+    "CoinIn: Münzen Erkennen, Wert",
+    "Card Ladder",
+    "CoinSnap: Münzwert bestimmen"
+   ],
+   "us_fuehrer": "Card Ladder",
+   "us_fuehrer_deutsch": false,
+   "bau_tage": 15,
+   "bau_tage_mit_sprachen": 22,
+   "foto_ki": true,
+   "laender": {
+    "DACH": {
+     "reif_mittel": 213366,
+     "gewinn_24": 36281,
+     "gewinn_2029": 87446,
+     "eingeplant": true
+    },
+    "Englisch (GB, IE)": {
+     "reif_mittel": 175773,
+     "gewinn_24": 26042,
+     "gewinn_2029": 64360,
+     "eingeplant": true
+    },
+    "Süden (FR, IT, ES, PT)": {
+     "reif_mittel": 239584,
+     "gewinn_24": 30263,
+     "gewinn_2029": 77269,
+     "eingeplant": true
+    },
+    "Rest Europa": {
+     "reif_mittel": 204545,
+     "gewinn_24": 21344,
+     "gewinn_2029": 57016,
+     "eingeplant": true
+    }
+   },
+   "gewinn_24_monate": 113704,
+   "gewinn_bis_2029": 285866,
+   "je_bautag_24": 5168,
+   "je_bautag_2029": 12994,
+   "rang": 1
+  },
+  {
+   "abdeckung": 0.8,
+   "abdeckung_grund": "nur Tagebuch",
+   "w_grund": "",
+   "key": "gesundheit",
+   "markt": "Blutdruck, Puls & Gesundheitswerte",
+   "idee": "Blutdruck- und Werte-Tagebuch",
+   "kapital": "0",
+   "grund": "nur Tagebuch, keine Diagnose",
+   "us_mio": 77.3,
+   "unsere": null,
+   "W": 6.9,
+   "de_bewertungen": 5181,
+   "de_schnitt": 4.48,
+   "de_apps": [
+    "Hilo Blutdruck-Begleiter",
+    "Herzfrequenzmesser",
+    "PMcardio for Individuals"
+   ],
+   "us_fuehrer": "Herzfrequenzmesser",
+   "us_fuehrer_deutsch": true,
+   "bau_tage": 20,
+   "bau_tage_mit_sprachen": 27,
+   "foto_ki": false,
+   "laender": {
+    "DACH": {
+     "reif_mittel": 191187,
+     "gewinn_24": 35492,
+     "gewinn_2029": 85545,
+     "eingeplant": true
+    },
+    "Englisch (GB, IE)": {
+     "reif_mittel": 114873,
+     "gewinn_24": 18576,
+     "gewinn_2029": 45916,
+     "eingeplant": true
+    },
+    "Süden (FR, IT, ES, PT)": {
+     "reif_mittel": 241091,
+     "gewinn_24": 33250,
+     "gewinn_2029": 84892,
+     "eingeplant": true
+    },
+    "Rest Europa": {
+     "reif_mittel": 239530,
+     "gewinn_24": 27304,
+     "gewinn_2029": 72910,
+     "eingeplant": true
+    }
+   },
+   "gewinn_24_monate": 114322,
+   "gewinn_bis_2029": 288963,
+   "je_bautag_24": 4234,
+   "je_bautag_2029": 10702,
+   "rang": 2
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "kal",
+   "markt": "Kalorien & Ernährung",
+   "idee": "Kalorienzähler",
+   "kapital": "0",
+   "grund": "ohne Abnehmen-Funktion bis Rechtsprüfung",
+   "us_mio": 150.2,
+   "unsere": "GainPlate",
+   "W": 0.6,
+   "de_bewertungen": 614874,
+   "de_schnitt": 4.56,
+   "de_apps": [
+    "Yazio: Kalorien Zähler & Diät",
+    "MyFitnessPal: Kalorien Tracker",
+    "Lifesum: Kalorienzähler AI"
+   ],
+   "us_fuehrer": "MyFitnessPal: Kalorien Tracker",
+   "us_fuehrer_deutsch": true,
+   "bau_tage": 10,
+   "bau_tage_mit_sprachen": 17,
+   "foto_ki": true,
+   "laender": {
+    "DACH": {
+     "reif_mittel": 52828,
+     "gewinn_24": 8983,
+     "gewinn_2029": 21651,
+     "eingeplant": true
+    },
+    "Englisch (GB, IE)": {
+     "reif_mittel": 46333,
+     "gewinn_24": 6853,
+     "gewinn_2029": 16954,
+     "eingeplant": true
+    },
+    "Süden (FR, IT, ES, PT)": {
+     "reif_mittel": 225043,
+     "gewinn_24": 28424,
+     "gewinn_2029": 72578,
+     "eingeplant": true
+    },
+    "Rest Europa": {
+     "reif_mittel": 113321,
+     "gewinn_24": 11798,
+     "gewinn_2029": 31561,
+     "eingeplant": true
+    }
+   },
+   "gewinn_24_monate": 55909,
+   "gewinn_bis_2029": 142594,
+   "je_bautag_24": 3289,
+   "je_bautag_2029": 8388,
+   "rang": 3
+  },
+  {
+   "abdeckung": 0.6,
+   "abdeckung_grund": "Mitschrift ist Teil des Notiz-Markts",
+   "w_grund": "Goodnotes zählt nicht als Konkurrenz; Mitschrift-Apps in DE: Plaud, Summary",
+   "key": "notiz",
+   "markt": "Diktat, Notizen & Mitschrift",
+   "idee": "Gesprächs-Mitschrift auf dem Gerät",
+   "kapital": "0",
+   "grund": "Sprache-zu-Text läuft auf dem iPhone, keine KI-Kosten",
+   "us_mio": 208.2,
+   "unsere": null,
+   "W": 5.5,
+   "de_bewertungen": 382519,
+   "de_schnitt": 4.73,
+   "de_apps": [
+    "Goodnotes: KI Notizen, PDF app",
+    "Plaud: KI-Arbeitsbegleiter",
+    "Wispr Flow"
+   ],
+   "us_fuehrer": "Summary - KI-Notizen",
+   "us_fuehrer_deutsch": true,
+   "bau_tage": 30,
+   "bau_tage_mit_sprachen": 37,
+   "foto_ki": false,
+   "laender": {
+    "DACH": {
+     "reif_mittel": 220610,
+     "gewinn_24": 40954,
+     "gewinn_2029": 98710,
+     "eingeplant": true
+    },
+    "Englisch (GB, IE)": {
+     "reif_mittel": 107215,
+     "gewinn_24": 17337,
+     "gewinn_2029": 42854,
+     "eingeplant": true
+    },
+    "Süden (FR, IT, ES, PT)": {
+     "reif_mittel": 225782,
+     "gewinn_24": 31137,
+     "gewinn_2029": 79499,
+     "eingeplant": true
+    },
+    "Rest Europa": {
+     "reif_mittel": 160885,
+     "gewinn_24": 18319,
+     "gewinn_2029": 48952,
+     "eingeplant": true
+    }
+   },
+   "gewinn_24_monate": 107297,
+   "gewinn_bis_2029": 269565,
+   "je_bautag_24": 2900,
+   "je_bautag_2029": 7286,
+   "rang": 4
+  },
+  {
+   "abdeckung": 0.3,
+   "abdeckung_grund": "Tagebuch deckt nur einen Teil ab; der Restmarkt kommt von Trainer-Apps wie LADDER",
+   "w_grund": "",
+   "key": "kraft",
+   "markt": "Krafttraining & Fitnesspläne",
+   "idee": "Trainings-Tagebuch ohne Trainer",
+   "kapital": "0",
+   "grund": "ohne Videos/Trainer",
+   "us_mio": 185.8,
+   "unsere": "Haltungscheck",
+   "W": 6.8,
+   "de_bewertungen": 17557,
+   "de_schnitt": 4.68,
+   "de_apps": [
+    "MCI - Personal Training AI",
+    "Hevy - Gym & Trainingstagebuch",
+    "Pushing Limits Club"
+   ],
+   "us_fuehrer": "LADDER Strength Training Plans",
+   "us_fuehrer_deutsch": false,
+   "bau_tage": 30,
+   "bau_tage_mit_sprachen": 37,
+   "foto_ki": false,
+   "laender": {
+    "DACH": {
+     "reif_mittel": 147804,
+     "gewinn_24": 27438,
+     "gewinn_2029": 66133,
+     "eingeplant": true
+    },
+    "Englisch (GB, IE)": {
+     "reif_mittel": 56080,
+     "gewinn_24": 9061,
+     "gewinn_2029": 22408,
+     "eingeplant": true
+    },
+    "Süden (FR, IT, ES, PT)": {
+     "reif_mittel": 265344,
+     "gewinn_24": 36598,
+     "gewinn_2029": 93435,
+     "eingeplant": true
+    },
+    "Rest Europa": {
+     "reif_mittel": 201689,
+     "gewinn_24": 22981,
+     "gewinn_2029": 61382,
+     "eingeplant": true
+    }
+   },
+   "gewinn_24_monate": 95628,
+   "gewinn_bis_2029": 242909,
+   "je_bautag_24": 2585,
+   "je_bautag_2029": 6565,
+   "rang": 5
+  },
+  {
+   "abdeckung": 0.5,
+   "abdeckung_grund": "Markt enthält Angeln/Gelände; ohne Flurstücke",
+   "w_grund": "",
+   "key": "jagd",
+   "markt": "Jagd, Angeln & Gelände-Karten",
+   "idee": "Jagd-Karte (Apple-Karten, ohne Flurstücke)",
+   "kapital": "0",
+   "grund": "Apple MapKit kostenlos; Jagdzeiten sammeln wir",
+   "us_mio": 205.7,
+   "unsere": null,
+   "W": 5.9,
+   "de_bewertungen": 10987,
+   "de_schnitt": 4.65,
+   "de_apps": [
+    "Jagdgefährte: Offline Karten",
+    "Fish Deeper - Angel App",
+    "ALLE ANGELN - App für Angler"
+   ],
+   "us_fuehrer": null,
+   "us_fuehrer_deutsch": null,
+   "bau_tage": 40,
+   "bau_tage_mit_sprachen": 47,
+   "foto_ki": false,
+   "laender": {
+    "DACH": {
+     "reif_mittel": 332353,
+     "gewinn_24": 61698,
+     "gewinn_2029": 148708,
+     "eingeplant": true
+    },
+    "Englisch (GB, IE)": {
+     "reif_mittel": 96442,
+     "gewinn_24": 15593,
+     "gewinn_2029": 38546,
+     "eingeplant": true
+    },
+    "Süden (FR, IT, ES, PT)": {
+     "reif_mittel": 166773,
+     "gewinn_24": 22991,
+     "gewinn_2029": 58714,
+     "eingeplant": true
+    },
+    "Rest Europa": {
+     "reif_mittel": 177208,
+     "gewinn_24": 20184,
+     "gewinn_2029": 53925,
+     "eingeplant": true
+    }
+   },
+   "gewinn_24_monate": 119867,
+   "gewinn_bis_2029": 299293,
+   "je_bautag_24": 2550,
+   "je_bautag_2029": 6368,
+   "rang": 6
+  },
+  {
+   "abdeckung": 0.8,
+   "abdeckung_grund": "Bedarf kleiner als in den USA",
+   "w_grund": "",
+   "key": "coparent",
+   "markt": "Getrennte Eltern (Co-Parenting)",
+   "idee": "Getrennte Eltern",
+   "kapital": "0",
+   "grund": "Teilen über iCloud; keine Aussage „gerichtsfest“",
+   "us_mio": 48.5,
+   "unsere": null,
+   "W": 10,
+   "de_bewertungen": 0,
+   "de_schnitt": null,
+   "de_apps": [],
+   "us_fuehrer": "TalkingParents: Co-Parent App",
+   "us_fuehrer_deutsch": false,
+   "bau_tage": 30,
+   "bau_tage_mit_sprachen": 37,
+   "foto_ki": false,
+   "laender": {
+    "DACH": {
+     "reif_mittel": 170739,
+     "gewinn_24": 31696,
+     "gewinn_2029": 76395,
+     "eingeplant": true
+    },
+    "Englisch (GB, IE)": {
+     "reif_mittel": 100406,
+     "gewinn_24": 16235,
+     "gewinn_2029": 40131,
+     "eingeplant": true
+    },
+    "Süden (FR, IT, ES, PT)": {
+     "reif_mittel": 157634,
+     "gewinn_24": 21730,
+     "gewinn_2029": 55495,
+     "eingeplant": true
+    },
+    "Rest Europa": {
+     "reif_mittel": 136678,
+     "gewinn_24": 15554,
+     "gewinn_2029": 41578,
+     "eingeplant": true
+    }
+   },
+   "gewinn_24_monate": 84764,
+   "gewinn_bis_2029": 213149,
+   "je_bautag_24": 2291,
+   "je_bautag_2029": 5761,
+   "rang": 7
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "x_angeln",
+   "markt": "Angeln: Fänge, Regeln, Spots",
+   "idee": "Angeln: Fänge, Regeln, Spots",
+   "kapital": "0",
+   "grund": "Regeln je Land",
+   "us_mio": 25.9,
+   "unsere": "Fangbuch",
+   "W": 7.4,
+   "de_bewertungen": 10971,
+   "de_schnitt": 4.64,
+   "de_apps": [
+    "Fish Deeper - Angel App",
+    "ALLE ANGELN - App für Angler",
+    "Fishbuddy: Angeln & Gewässer"
+   ],
+   "us_fuehrer": "Fishbrain - Fishing App",
+   "us_fuehrer_deutsch": false,
+   "bau_tage": 12,
+   "bau_tage_mit_sprachen": 19,
+   "foto_ki": true,
+   "laender": {
+    "DACH": {
+     "reif_mittel": 77739,
+     "gewinn_24": 13219,
+     "gewinn_2029": 31861,
+     "eingeplant": true
+    },
+    "Englisch (GB, IE)": {
+     "reif_mittel": 68181,
+     "gewinn_24": 10092,
+     "gewinn_2029": 24956,
+     "eingeplant": true
+    },
+    "Süden (FR, IT, ES, PT)": {
+     "reif_mittel": 87934,
+     "gewinn_24": 11088,
+     "gewinn_2029": 28341,
+     "eingeplant": true
+    },
+    "Rest Europa": {
+     "reif_mittel": 78758,
+     "gewinn_24": 8181,
+     "gewinn_2029": 21917,
+     "eingeplant": true
+    }
+   },
+   "gewinn_24_monate": 42401,
+   "gewinn_bis_2029": 106894,
+   "je_bautag_24": 2232,
+   "je_bautag_2029": 5626,
+   "rang": 8
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "rechn",
+   "markt": "Rechnungen & Angebote Selbständige",
+   "idee": "Angebote & E-Rechnung",
+   "kapital": "0",
+   "grund": "jedes Land eigenes Format",
+   "us_mio": 106.9,
+   "unsere": "Handfest",
+   "W": 7.2,
+   "de_bewertungen": 12937,
+   "de_schnitt": 4.72,
+   "de_apps": [
+    "Accountable für Selbstständige",
+    "Billdu - Rechnung Schreiben",
+    "BillMore - Rechnung schreiben"
+   ],
+   "us_fuehrer": "Intuit QuickBooks for Business",
+   "us_fuehrer_deutsch": false,
+   "bau_tage": 30,
+   "bau_tage_mit_sprachen": 37,
+   "foto_ki": false,
+   "laender": {
+    "DACH": {
+     "reif_mittel": 253990,
+     "gewinn_24": 47151,
+     "gewinn_2029": 113645,
+     "eingeplant": true
+    },
+    "Englisch (GB, IE)": {
+     "reif_mittel": 26696,
+     "gewinn_24": 4306,
+     "gewinn_2029": 10659,
+     "eingeplant": true
+    },
+    "Süden (FR, IT, ES, PT)": {
+     "reif_mittel": 82929,
+     "gewinn_24": 11418,
+     "gewinn_2029": 29181,
+     "eingeplant": true
+    },
+    "Rest Europa": {
+     "reif_mittel": 119810,
+     "gewinn_24": 13627,
+     "gewinn_2029": 36439,
+     "eingeplant": true
+    }
+   },
+   "gewinn_24_monate": 76051,
+   "gewinn_bis_2029": 189475,
+   "je_bautag_24": 2055,
+   "je_bautag_2029": 5121,
+   "rang": 9
+  },
+  {
+   "abdeckung": 0.6,
+   "abdeckung_grund": "Apple „Wo ist?“ gratis",
+   "w_grund": "",
+   "key": "ortung",
+   "markt": "Familie orten",
+   "idee": "Familie orten, datensparsam",
+   "kapital": "0",
+   "grund": "Austausch über iCloud, kein Server",
+   "us_mio": 121.5,
+   "unsere": null,
+   "W": 4.1,
+   "de_bewertungen": 43863,
+   "de_schnitt": 4.45,
+   "de_apps": [
+    "Life360 Finde Familie, Freunde",
+    "Findmykids: GPS Standort App",
+    "Handy Orten: Live Standort App"
+   ],
+   "us_fuehrer": "Life360 Finde Familie, Freunde",
+   "us_fuehrer_deutsch": true,
+   "bau_tage": 35,
+   "bau_tage_mit_sprachen": 42,
+   "foto_ki": false,
+   "laender": {
+    "DACH": {
+     "reif_mittel": 143917,
+     "gewinn_24": 26717,
+     "gewinn_2029": 64394,
+     "eingeplant": true
+    },
+    "Englisch (GB, IE)": {
+     "reif_mittel": 51866,
+     "gewinn_24": 8379,
+     "gewinn_2029": 20723,
+     "eingeplant": true
+    },
+    "Süden (FR, IT, ES, PT)": {
+     "reif_mittel": 134563,
+     "gewinn_24": 18545,
+     "gewinn_2029": 47369,
+     "eingeplant": true
+    },
+    "Rest Europa": {
+     "reif_mittel": 111347,
+     "gewinn_24": 12660,
+     "gewinn_2029": 33861,
+     "eingeplant": true
+    }
+   },
+   "gewinn_24_monate": 65776,
+   "gewinn_bis_2029": 165822,
+   "je_bautag_24": 1566,
+   "je_bautag_2029": 3948,
+   "rang": 10
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "schule",
+   "markt": "Schule, Lernen & KI-Tutor",
+   "idee": "Hausaufgaben-Hilfe",
+   "kapital": "0",
+   "grund": "Lehrpläne je Land",
+   "us_mio": 72.7,
+   "unsere": "Rotstift",
+   "W": 2.5,
+   "de_bewertungen": 148926,
+   "de_schnitt": 4.67,
+   "de_apps": [
+    "Knowunity: KI-Lern-App",
+    "Praktika - Englisch sprechen",
+    "Astra AI: Lernen für Prüfungen"
+   ],
+   "us_fuehrer": "Quizlet: Karteikarten mit KI",
+   "us_fuehrer_deutsch": true,
+   "bau_tage": 15,
+   "bau_tage_mit_sprachen": 22,
+   "foto_ki": true,
+   "laender": {
+    "DACH": {
+     "reif_mittel": 40645,
+     "gewinn_24": 6911,
+     "gewinn_2029": 16658,
+     "eingeplant": true
+    },
+    "Englisch (GB, IE)": {
+     "reif_mittel": 131734,
+     "gewinn_24": 19513,
+     "gewinn_2029": 48231,
+     "eingeplant": true
+    },
+    "Süden (FR, IT, ES, PT)": {
+     "reif_mittel": 22988,
+     "gewinn_24": 2877,
+     "gewinn_2029": 7387,
+     "eingeplant": true
+    },
+    "Rest Europa": {
+     "reif_mittel": 39773,
+     "gewinn_24": 4102,
+     "gewinn_2029": 11038,
+     "eingeplant": true
+    }
+   },
+   "gewinn_24_monate": 33178,
+   "gewinn_bis_2029": 83089,
+   "je_bautag_24": 1508,
+   "je_bautag_2029": 3777,
+   "rang": 11
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "glaube",
+   "markt": "Bibel & Glaube",
+   "idee": "Bibel & Glaube",
+   "kapital": "0",
+   "grund": "in DE wenig Nachfrage",
+   "us_mio": 112.4,
+   "unsere": null,
+   "W": 8.2,
+   "de_bewertungen": 5712,
+   "de_schnitt": 4.72,
+   "de_apps": [
+    "Scroll The Bible",
+    "Online Bibel",
+    "Bible Chat - Die Bibel Deutsch"
+   ],
+   "us_fuehrer": "Scroll The Bible",
+   "us_fuehrer_deutsch": false,
+   "bau_tage": 20,
+   "bau_tage_mit_sprachen": 27,
+   "foto_ki": false,
+   "laender": {
+    "DACH": {
+     "reif_mittel": 72346,
+     "gewinn_24": 13430,
+     "gewinn_2029": 32370,
+     "eingeplant": true
+    },
+    "Englisch (GB, IE)": {
+     "reif_mittel": 37220,
+     "gewinn_24": 6009,
+     "gewinn_2029": 14867,
+     "eingeplant": true
+    },
+    "Süden (FR, IT, ES, PT)": {
+     "reif_mittel": 52286,
+     "gewinn_24": 7188,
+     "gewinn_2029": 18387,
+     "eingeplant": true
+    },
+    "Rest Europa": {
+     "reif_mittel": 94167,
+     "gewinn_24": 10698,
+     "gewinn_2029": 28627,
+     "eingeplant": true
+    }
+   },
+   "gewinn_24_monate": 37024,
+   "gewinn_bis_2029": 93952,
+   "je_bautag_24": 1371,
+   "je_bautag_2029": 3480,
+   "rang": 12
+  },
+  {
+   "abdeckung": 0.4,
+   "abdeckung_grund": "ohne Meditations-Inhalte nur Teilmarkt",
+   "w_grund": "",
+   "key": "schlaf",
+   "markt": "Schlaf & Meditation",
+   "idee": "Schlaf-Tagebuch und Wecker (ohne Meditations-Inhalte)",
+   "kapital": "0",
+   "grund": "Inhalte wären Kapital",
+   "us_mio": 137,
+   "unsere": null,
+   "W": 3.0,
+   "de_bewertungen": 97931,
+   "de_schnitt": 4.77,
+   "de_apps": [
+    "Napper: Schlafplan & Geräusche",
+    "Headspace: Schlaf & Meditation",
+    "Calm: Meditation und Schlaf"
+   ],
+   "us_fuehrer": "Calm: Meditation und Schlaf",
+   "us_fuehrer_deutsch": true,
+   "bau_tage": 30,
+   "bau_tage_mit_sprachen": 37,
+   "foto_ki": false,
+   "laender": {
+    "DACH": {
+     "reif_mittel": 71954,
+     "gewinn_24": 13358,
+     "gewinn_2029": 32195,
+     "eingeplant": true
+    },
+    "Englisch (GB, IE)": {
+     "reif_mittel": 18635,
+     "gewinn_24": 3001,
+     "gewinn_2029": 7436,
+     "eingeplant": true
+    },
+    "Süden (FR, IT, ES, PT)": {
+     "reif_mittel": 108697,
+     "gewinn_24": 14974,
+     "gewinn_2029": 38257,
+     "eingeplant": true
+    },
+    "Rest Europa": {
+     "reif_mittel": 71609,
+     "gewinn_24": 8121,
+     "gewinn_2029": 21755,
+     "eingeplant": true
+    }
+   },
+   "gewinn_24_monate": 39004,
+   "gewinn_bis_2029": 99194,
+   "je_bautag_24": 1054,
+   "je_bautag_2029": 2681,
+   "rang": 13
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "zyklus",
+   "markt": "Zyklus, Schwangerschaft & Baby",
+   "idee": "Zyklus & Baby",
+   "kapital": "0",
+   "grund": "voll versorgt",
+   "us_mio": 120.6,
+   "unsere": null,
+   "W": 1.4,
+   "de_bewertungen": 342330,
+   "de_schnitt": 4.72,
+   "de_apps": [
+    "Flo Zyklus- & Periodenkalender",
+    "Clue Perioden Kalender",
+    "Napper: Schlafplan & Geräusche"
+   ],
+   "us_fuehrer": "Flo Zyklus- & Periodenkalender",
+   "us_fuehrer_deutsch": true,
+   "bau_tage": 35,
+   "bau_tage_mit_sprachen": 42,
+   "foto_ki": false,
+   "laender": {
+    "DACH": {
+     "reif_mittel": 52746,
+     "gewinn_24": 9792,
+     "gewinn_2029": 23601,
+     "eingeplant": true
+    },
+    "Englisch (GB, IE)": {
+     "reif_mittel": 46261,
+     "gewinn_24": 7472,
+     "gewinn_2029": 18482,
+     "eingeplant": true
+    },
+    "Süden (FR, IT, ES, PT)": {
+     "reif_mittel": 113614,
+     "gewinn_24": 15653,
+     "gewinn_2029": 39989,
+     "eingeplant": true
+    },
+    "Rest Europa": {
+     "reif_mittel": 89787,
+     "gewinn_24": 10197,
+     "gewinn_2029": 27293,
+     "eingeplant": true
+    }
+   },
+   "gewinn_24_monate": 42589,
+   "gewinn_bis_2029": 108840,
+   "je_bautag_24": 1014,
+   "je_bautag_2029": 2591,
+   "rang": 14
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "x_antik",
+   "markt": "Antiquitäten bestimmen",
+   "idee": "Antiquitäten bestimmen",
+   "kapital": "0",
+   "grund": "klein",
+   "us_mio": 4.7,
+   "unsere": "Fundwert",
+   "W": 10,
+   "de_bewertungen": 403,
+   "de_schnitt": 4.4,
+   "de_apps": [
+    "AntiqSnap: Antik-Erkenner"
+   ],
+   "us_fuehrer": "WorthPoint",
+   "us_fuehrer_deutsch": false,
+   "bau_tage": 8,
+   "bau_tage_mit_sprachen": 15,
+   "foto_ki": true,
+   "laender": {
+    "DACH": {
+     "reif_mittel": 26535,
+     "gewinn_24": 4512,
+     "gewinn_2029": 10875,
+     "eingeplant": true
+    },
+    "Englisch (GB, IE)": {
+     "reif_mittel": 23272,
+     "gewinn_24": 3435,
+     "gewinn_2029": 8508,
+     "eingeplant": true
+    },
+    "Süden (FR, IT, ES, PT)": {
+     "reif_mittel": 30015,
+     "gewinn_24": 3765,
+     "gewinn_2029": 9654,
+     "eingeplant": true
+    },
+    "Rest Europa": {
+     "reif_mittel": 26883,
+     "gewinn_24": 2753,
+     "gewinn_2029": 7441,
+     "eingeplant": true
+    }
+   },
+   "gewinn_24_monate": 14345,
+   "gewinn_bis_2029": 36358,
+   "je_bautag_24": 956,
+   "je_bautag_2029": 2424,
+   "rang": 15
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "Kleinanzeigen und Vinted haben KI-Inserat und Preisvorschlag gratis eingebaut",
+   "key": "resale",
+   "markt": "Verkaufen & Wiederverkauf",
+   "idee": "Wiederverkauf",
+   "kapital": "0",
+   "grund": "klein",
+   "us_mio": 12.5,
+   "unsere": "Wiederwert",
+   "W": 4,
+   "de_bewertungen": 248,
+   "de_schnitt": 4.7,
+   "de_apps": [
+    "SellRaze: List, sell, earn",
+    "Vintly: Kleidung verkaufen",
+    "PreLoved AI: Vinted Listings"
+   ],
+   "us_fuehrer": "SellRaze: List, sell, earn",
+   "us_fuehrer_deutsch": true,
+   "bau_tage": 8,
+   "bau_tage_mit_sprachen": 15,
+   "foto_ki": true,
+   "laender": {
+    "DACH": {
+     "reif_mittel": 25620,
+     "gewinn_24": 4356,
+     "gewinn_2029": 10500,
+     "eingeplant": true
+    },
+    "Englisch (GB, IE)": {
+     "reif_mittel": 14092,
+     "gewinn_24": 2074,
+     "gewinn_2029": 5146,
+     "eingeplant": true
+    },
+    "Süden (FR, IT, ES, PT)": {
+     "reif_mittel": 40044,
+     "gewinn_24": 5033,
+     "gewinn_2029": 12890,
+     "eingeplant": true
+    },
+    "Rest Europa": {
+     "reif_mittel": 24232,
+     "gewinn_24": 2476,
+     "gewinn_2029": 6702,
+     "eingeplant": true
+    }
+   },
+   "gewinn_24_monate": 13819,
+   "gewinn_bis_2029": 35118,
+   "je_bautag_24": 921,
+   "je_bautag_2029": 2341,
+   "rang": 16
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "wohn",
+   "markt": "Wohnen & Einrichten mit KI",
+   "idee": "Einrichten mit KI",
+   "kapital": "0",
+   "grund": "klein, viele Anbieter",
+   "us_mio": 31.7,
+   "unsere": null,
+   "W": 5.0,
+   "de_bewertungen": 22254,
+   "de_schnitt": 4.32,
+   "de_apps": [
+    "magicplan",
+    "Planner 5D: Haus & Raumplaner",
+    "KI - Wohnungsdesign, DecAI®"
+   ],
+   "us_fuehrer": "AI Decor – KI Hausdesigner",
+   "us_fuehrer_deutsch": true,
+   "bau_tage": 20,
+   "bau_tage_mit_sprachen": 27,
+   "foto_ki": true,
+   "laender": {
+    "DACH": {
+     "reif_mittel": 36247,
+     "gewinn_24": 6163,
+     "gewinn_2029": 14856,
+     "eingeplant": true
+    },
+    "Englisch (GB, IE)": {
+     "reif_mittel": 48606,
+     "gewinn_24": 7190,
+     "gewinn_2029": 17786,
+     "eingeplant": true
+    },
+    "Süden (FR, IT, ES, PT)": {
+     "reif_mittel": 38962,
+     "gewinn_24": 4896,
+     "gewinn_2029": 12541,
+     "eingeplant": true
+    },
+    "Rest Europa": {
+     "reif_mittel": 50212,
+     "gewinn_24": 5194,
+     "gewinn_2029": 13951,
+     "eingeplant": true
+    }
+   },
+   "gewinn_24_monate": 23144,
+   "gewinn_bis_2029": 58834,
+   "je_bautag_24": 857,
+   "je_bautag_2029": 2179,
+   "rang": 17
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "rezept",
+   "markt": "Rezepte & Essensplanung",
+   "idee": "Rezepte & Wochenplan",
+   "kapital": "0",
+   "grund": "gut versorgt",
+   "us_mio": 97.3,
+   "unsere": null,
+   "W": 0.7,
+   "de_bewertungen": 592977,
+   "de_schnitt": 4.61,
+   "de_apps": [
+    "mise – Essensplaner",
+    "Keto Diät Rezepte - Low Carb",
+    "Die Thermomix® Cookidoo® App"
+   ],
+   "us_fuehrer": "ReciMe: Rezepte & Essensplaner",
+   "us_fuehrer_deutsch": true,
+   "bau_tage": 25,
+   "bau_tage_mit_sprachen": 32,
+   "foto_ki": false,
+   "laender": {
+    "DACH": {
+     "reif_mittel": 35115,
+     "gewinn_24": 6519,
+     "gewinn_2029": 15712,
+     "eingeplant": true
+    },
+    "Englisch (GB, IE)": {
+     "reif_mittel": 26659,
+     "gewinn_24": 4299,
+     "gewinn_2029": 10644,
+     "eingeplant": true
+    },
+    "Süden (FR, IT, ES, PT)": {
+     "reif_mittel": 44402,
+     "gewinn_24": 6099,
+     "gewinn_2029": 15610,
+     "eingeplant": true
+    },
+    "Rest Europa": {
+     "reif_mittel": 79819,
+     "gewinn_24": 9059,
+     "gewinn_2029": 24256,
+     "eingeplant": true
+    }
+   },
+   "gewinn_24_monate": 25601,
+   "gewinn_bis_2029": 65847,
+   "je_bautag_24": 800,
+   "je_bautag_2029": 2058,
+   "rang": 18
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "x_zutat",
+   "markt": "Zutaten-Scanner",
+   "idee": "Zutaten-Scanner",
+   "kapital": "0",
+   "grund": "Yuka stark",
+   "us_mio": 9.9,
+   "unsere": "Zutatenklar",
+   "W": 5.8,
+   "de_bewertungen": 11827,
+   "de_schnitt": 4.82,
+   "de_apps": [
+    "Yuka - Produkt Scanner",
+    "KosherScan App",
+    "Tanjas glutenfrei"
+   ],
+   "us_fuehrer": "Yuka - Produkt Scanner",
+   "us_fuehrer_deutsch": true,
+   "bau_tage": 10,
+   "bau_tage_mit_sprachen": 17,
+   "foto_ki": true,
+   "laender": {
+    "DACH": {
+     "reif_mittel": 24672,
+     "gewinn_24": 4195,
+     "gewinn_2029": 10111,
+     "eingeplant": true
+    },
+    "Englisch (GB, IE)": {
+     "reif_mittel": 21638,
+     "gewinn_24": 3193,
+     "gewinn_2029": 7910,
+     "eingeplant": true
+    },
+    "Süden (FR, IT, ES, PT)": {
+     "reif_mittel": 27907,
+     "gewinn_24": 3499,
+     "gewinn_2029": 8974,
+     "eingeplant": true
+    },
+    "Rest Europa": {
+     "reif_mittel": 24995,
+     "gewinn_24": 2555,
+     "gewinn_2029": 6915,
+     "eingeplant": true
+    }
+   },
+   "gewinn_24_monate": 13292,
+   "gewinn_bis_2029": 33760,
+   "je_bautag_24": 782,
+   "je_bautag_2029": 1986,
+   "rang": 19
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "x_schw",
+   "markt": "Schwangerschaft",
+   "idee": "Schwangerschaft",
+   "kapital": "0",
+   "grund": "voll",
+   "us_mio": 15.4,
+   "unsere": "Bauchgefühl",
+   "W": 7.6,
+   "de_bewertungen": 9402,
+   "de_schnitt": 4.72,
+   "de_apps": [
+    "Schwangerschafts-App für Mama"
+   ],
+   "us_fuehrer": "Nara Baby & Pregnancy Tracker",
+   "us_fuehrer_deutsch": false,
+   "bau_tage": 15,
+   "bau_tage_mit_sprachen": 22,
+   "foto_ki": true,
+   "laender": {
+    "DACH": {
+     "reif_mittel": 30830,
+     "gewinn_24": 5242,
+     "gewinn_2029": 12635,
+     "eingeplant": true
+    },
+    "Englisch (GB, IE)": {
+     "reif_mittel": 27039,
+     "gewinn_24": 3993,
+     "gewinn_2029": 9888,
+     "eingeplant": true
+    },
+    "Süden (FR, IT, ES, PT)": {
+     "reif_mittel": 34873,
+     "gewinn_24": 4379,
+     "gewinn_2029": 11222,
+     "eingeplant": true
+    },
+    "Rest Europa": {
+     "reif_mittel": 31234,
+     "gewinn_24": 3208,
+     "gewinn_2029": 8656,
+     "eingeplant": true
+    }
+   },
+   "gewinn_24_monate": 16598,
+   "gewinn_bis_2029": 42175,
+   "je_bautag_24": 754,
+   "je_bautag_2029": 1917,
+   "rang": 20
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "paket",
+   "markt": "Paket-Verfolgung",
+   "idee": "Paket-Verfolgung",
+   "kapital": "0",
+   "grund": "überversorgt",
+   "us_mio": 33,
+   "unsere": null,
+   "W": 7.9,
+   "de_bewertungen": 7567,
+   "de_schnitt": 4.4,
+   "de_apps": [
+    "Paket - Paketverfolgung App",
+    "Sendungsverfolgung - pkge app",
+    "Parcel"
+   ],
+   "us_fuehrer": "Sendungsverfolgung - pkge app",
+   "us_fuehrer_deutsch": false,
+   "bau_tage": 20,
+   "bau_tage_mit_sprachen": 27,
+   "foto_ki": false,
+   "laender": {
+    "DACH": {
+     "reif_mittel": 31422,
+     "gewinn_24": 5833,
+     "gewinn_2029": 14060,
+     "eingeplant": true
+    },
+    "Englisch (GB, IE)": {
+     "reif_mittel": 25248,
+     "gewinn_24": 4071,
+     "gewinn_2029": 10080,
+     "eingeplant": true
+    },
+    "Süden (FR, IT, ES, PT)": {
+     "reif_mittel": 32563,
+     "gewinn_24": 4465,
+     "gewinn_2029": 11440,
+     "eingeplant": true
+    },
+    "Rest Europa": {
+     "reif_mittel": 30624,
+     "gewinn_24": 3438,
+     "gewinn_2029": 9269,
+     "eingeplant": true
+    }
+   },
+   "gewinn_24_monate": 17508,
+   "gewinn_bis_2029": 44549,
+   "je_bautag_24": 648,
+   "je_bautag_2029": 1650,
+   "rang": 21
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "km",
+   "markt": "Fahrtenbuch & Kilometer",
+   "idee": "Fahrtenbuch",
+   "kapital": "0",
+   "grund": "Finanzamt-Regeln je Land",
+   "us_mio": 22.8,
+   "unsere": null,
+   "W": 5.9,
+   "de_bewertungen": 10702,
+   "de_schnitt": 4.62,
+   "de_apps": [
+    "Fahrtenbuch von Driversnote",
+    "Kilometra – Fahrtenbuch",
+    "Fahrtenbuch"
+   ],
+   "us_fuehrer": null,
+   "us_fuehrer_deutsch": null,
+   "bau_tage": 25,
+   "bau_tage_mit_sprachen": 32,
+   "foto_ki": false,
+   "laender": {
+    "DACH": {
+     "reif_mittel": 43518,
+     "gewinn_24": 8079,
+     "gewinn_2029": 19472,
+     "eingeplant": true
+    },
+    "Englisch (GB, IE)": {
+     "reif_mittel": 24738,
+     "gewinn_24": 3989,
+     "gewinn_2029": 9876,
+     "eingeplant": true
+    },
+    "Süden (FR, IT, ES, PT)": {
+     "reif_mittel": 33107,
+     "gewinn_24": 4540,
+     "gewinn_2029": 11632,
+     "eingeplant": true
+    },
+    "Rest Europa": {
+     "reif_mittel": 20240,
+     "gewinn_24": 2252,
+     "gewinn_2029": 6106,
+     "eingeplant": true
+    }
+   },
+   "gewinn_24_monate": 18485,
+   "gewinn_bis_2029": 46711,
+   "je_bautag_24": 578,
+   "je_bautag_2029": 1460,
+   "rang": 22
+  }
+ ],
+ "backup": [
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "dating",
+   "markt": "Partnersuche",
+   "idee": "Partnersuche",
+   "kapital": "B",
+   "grund": "braucht viele Nutzer = Werbegeld",
+   "us_mio": 770.2,
+   "unsere": null,
+   "W": 2.1,
+   "de_bewertungen": 427907,
+   "de_schnitt": 4.2,
+   "de_apps": [
+    "Tinder Dating App: Chat & Date",
+    "Hinge Dating App: Date & Meet",
+    "Bumble: Dating & Partnersuche"
+   ],
+   "us_fuehrer": "Tinder Dating App: Chat & Date",
+   "us_fuehrer_deutsch": true
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "vpn",
+   "markt": "VPN, Passwörter & Sicherheit",
+   "idee": "VPN",
+   "kapital": "B",
+   "grund": "Server kosten Geld",
+   "us_mio": 366.8,
+   "unsere": null,
+   "W": 2.6,
+   "de_bewertungen": 138433,
+   "de_schnitt": 4.56,
+   "de_apps": [
+    "1Password: Password Manager",
+    "NordVPN: Wähle das Premium VPN",
+    "VPN - Super Unlimited Proxy ™"
+   ],
+   "us_fuehrer": "VPN - Super Unlimited Proxy ™",
+   "us_fuehrer_deutsch": true
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "sprach",
+   "markt": "Sprachen lernen",
+   "idee": "Sprachen lernen",
+   "kapital": "B",
+   "grund": "braucht viele Inhalte",
+   "us_mio": 207.9,
+   "unsere": null,
+   "W": 0,
+   "de_bewertungen": 1313752,
+   "de_schnitt": 4.68,
+   "de_apps": [
+    "Duolingo: Sprachen und Schach",
+    "Englisch Sprechen mit Loora KI",
+    "Babbel – Sprachen lernen"
+   ],
+   "us_fuehrer": "Duolingo: Sprachen und Schach",
+   "us_fuehrer_deutsch": true
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "boerse",
+   "markt": "Börse & Geldanlage-Info",
+   "idee": "Börse",
+   "kapital": "B",
+   "grund": "Kursdaten kosten Lizenz",
+   "us_mio": 95.5,
+   "unsere": null,
+   "W": 3.6,
+   "de_bewertungen": 61786,
+   "de_schnitt": 4.62,
+   "de_apps": [
+    "TradingView - Börse & Aktien",
+    "Investing.com: Aktien & Börse",
+    "getquin - Portfolio Tracker"
+   ],
+   "us_fuehrer": "TradingView - Börse & Aktien",
+   "us_fuehrer_deutsch": true
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "musik",
+   "markt": "Instrument lernen",
+   "idee": "Instrument lernen",
+   "kapital": "B",
+   "grund": "Inhalte",
+   "us_mio": 80.2,
+   "unsere": null,
+   "W": 4.5,
+   "de_bewertungen": 97242,
+   "de_schnitt": 4.67,
+   "de_apps": [
+    "Ultimate Guitar: Chords & Tabs",
+    "GuitarTuna: Gitarre Stimmgerät",
+    "Simply Piano: Klavier lernen"
+   ],
+   "us_fuehrer": "Ultimate Guitar: Chords & Tabs",
+   "us_fuehrer_deutsch": false
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "budget",
+   "markt": "Haushaltsbuch & Budget",
+   "idee": "Haushaltsbuch",
+   "kapital": "B",
+   "grund": "Bankanbindung kostet Lizenz",
+   "us_mio": 65.4,
+   "unsere": null,
+   "W": 2.4,
+   "de_bewertungen": 159349,
+   "de_schnitt": 4.33,
+   "de_apps": [
+    "Finanzguru - Konten & Verträge",
+    "bonify Finanzmanager",
+    "Outbank: Banking & Finanzen"
+   ],
+   "us_fuehrer": null,
+   "us_fuehrer_deutsch": null
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "flug",
+   "markt": "Flug-Tracker",
+   "idee": "Flug-Tracker",
+   "kapital": "B",
+   "grund": "Flugdaten kosten Lizenz",
+   "us_mio": 48.4,
+   "unsere": null,
+   "W": 6.6,
+   "de_bewertungen": 20368,
+   "de_schnitt": 4.58,
+   "de_apps": [
+    "Flighty – Live Flight Tracker",
+    "Flugzeuge Live - Flugradar"
+   ],
+   "us_fuehrer": "Flighty – Live Flight Tracker",
+   "us_fuehrer_deutsch": false
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "medfach",
+   "markt": "Medizin-Wissen für Fachleute",
+   "idee": "Medizin-Wissen",
+   "kapital": "B",
+   "grund": "Fachinhalte, Haftung",
+   "us_mio": 33.9,
+   "unsere": null,
+   "W": 4.0,
+   "de_bewertungen": 47949,
+   "de_schnitt": 4.74,
+   "de_apps": [
+    "AMBOSS Medizin- & Pflegewissen",
+    "Atlas der Humananatomie 2027",
+    "NYSORA Nerve Blocks"
+   ],
+   "us_fuehrer": null,
+   "us_fuehrer_deutsch": null
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "schnaeppchen",
+   "markt": "Schnäppchen & Preisalarme",
+   "idee": "Preisalarme",
+   "kapital": "B",
+   "grund": "Händlerdaten",
+   "us_mio": 20.7,
+   "unsere": null,
+   "W": 8.6,
+   "de_bewertungen": 1333,
+   "de_schnitt": 4.43,
+   "de_apps": [
+    "MarkenDetektive: Clever sparen"
+   ],
+   "us_fuehrer": null,
+   "us_fuehrer_deutsch": null
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "fuehr",
+   "markt": "Führerschein-Theorie",
+   "idee": "Führerschein-Theorie",
+   "kapital": "B",
+   "grund": "amtliche Fragen lizenzpflichtig",
+   "us_mio": 14.3,
+   "unsere": null,
+   "W": 4.9,
+   "de_bewertungen": 72043,
+   "de_schnitt": 4.81,
+   "de_apps": [
+    "Führerschein ClickClickDrive",
+    "Führerschein 2026 GOLD",
+    "Verkehrsguru - Theorie-App"
+   ],
+   "us_fuehrer": "DMV Practice Test 2026 myDMV",
+   "us_fuehrer_deutsch": false
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "kfz",
+   "markt": "Auto: Fahrzeug-Check & Kauf",
+   "idee": "Fahrzeug-Check",
+   "kapital": "B",
+   "grund": "Fahrzeugdaten kosten",
+   "us_mio": 14.3,
+   "unsere": null,
+   "W": 10,
+   "de_bewertungen": 0,
+   "de_schnitt": 4.72,
+   "de_apps": [
+    "carVertical: Check Car History"
+   ],
+   "us_fuehrer": null,
+   "us_fuehrer_deutsch": null
+  }
+ ],
+ "nicht": [
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "ki",
+   "markt": "KI-Chat-Assistenten",
+   "idee": "KI-Chat",
+   "kapital": "X",
+   "grund": "Konzern-Markt",
+   "us_mio": 2095.8,
+   "unsere": null,
+   "W": 0,
+   "de_bewertungen": 2113969,
+   "de_schnitt": 4.71,
+   "de_apps": [
+    "ChatGPT",
+    "Claude by Anthropic",
+    "Grok"
+   ],
+   "us_fuehrer": "ChatGPT",
+   "us_fuehrer_deutsch": true
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "edit",
+   "markt": "Foto- & Video-Bearbeitung",
+   "idee": "Foto-/Video-Bearbeitung",
+   "kapital": "X",
+   "grund": "voll, Konzerne",
+   "us_mio": 1411.4,
+   "unsere": null,
+   "W": 5.1,
+   "de_bewertungen": 61893,
+   "de_schnitt": 4.55,
+   "de_apps": [
+    "CapCut: Video- und Fotoeditor",
+    "Facetune: KI Foto Video Editor",
+    "Lightroom Foto & Video-Editor"
+   ],
+   "us_fuehrer": "CapCut: Video- und Fotoeditor",
+   "us_fuehrer_deutsch": false
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "scan",
+   "markt": "Scanner, PDF & Fax",
+   "idee": "Scanner & PDF",
+   "kapital": "X",
+   "grund": "voll, Kategorie gesättigt",
+   "us_mio": 548.9,
+   "unsere": null,
+   "W": 0.7,
+   "de_bewertungen": 568949,
+   "de_schnitt": 4.57,
+   "de_apps": [
+    "Goodnotes: KI Notizen, PDF app",
+    "CamScanner - PDF Scanner App",
+    "Acrobat Reader: PDF converter"
+   ],
+   "us_fuehrer": "CamScanner - PDF Scanner App",
+   "us_fuehrer_deutsch": true
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "clean",
+   "markt": "Handy-Speicher aufräumen",
+   "idee": "Handy-Speicher aufräumen",
+   "kapital": "X",
+   "grund": "Kategorie voll (Regel 4.3)",
+   "us_mio": 159,
+   "unsere": null,
+   "W": 3.7,
+   "de_bewertungen": 57208,
+   "de_schnitt": 4.41,
+   "de_apps": [
+    "Cleanup: Speicher-Reiniger",
+    "Swipewipe: Galerie Bereinigen",
+    "Cleaner Kit: Speicher Reinigen"
+   ],
+   "us_fuehrer": "Cleanup: Speicher-Reiniger",
+   "us_fuehrer_deutsch": true
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "tv",
+   "markt": "TV-Fernbedienung & Bildschirm teilen",
+   "idee": "TV-Fernbedienung",
+   "kapital": "X",
+   "grund": "Kategorie voll (Regel 4.3)",
+   "us_mio": 134.4,
+   "unsere": null,
+   "W": 9.2,
+   "de_bewertungen": 2697,
+   "de_schnitt": 4.42,
+   "de_apps": [
+    "Bosman – SoundTouch Remote",
+    "Universal Fernbedienung: iMote",
+    "Universal TV-Fernbedienung +"
+   ],
+   "us_fuehrer": "Smart Fernbedienung Universal",
+   "us_fuehrer_deutsch": false
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "uebers",
+   "markt": "Übersetzer",
+   "idee": "Übersetzer",
+   "kapital": "X",
+   "grund": "Apple Übersetzen gratis, voll",
+   "us_mio": 90.4,
+   "unsere": null,
+   "W": 3.1,
+   "de_bewertungen": 95089,
+   "de_schnitt": 4.37,
+   "de_apps": [
+    "Übersetzer iTranslate",
+    "Live Übersetzer: KI Übersetzen",
+    "Übersetzer GO: KI Übersetzen"
+   ],
+   "us_fuehrer": "Übersetzer iTranslate",
+   "us_fuehrer_deutsch": true
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "lauf",
+   "markt": "Laufen, Rad & Outdoor-Sport",
+   "idee": "Laufen & Rad",
+   "kapital": "X",
+   "grund": "Europa überversorgt",
+   "us_mio": 61.1,
+   "unsere": null,
+   "W": 1.0,
+   "de_bewertungen": 450377,
+   "de_schnitt": 4.61,
+   "de_apps": [
+    "komoot - Wandern und Radfahren",
+    "Strava: Laufen & Radfahren",
+    "Zwift: Indoor-Cycling zu Hause"
+   ],
+   "us_fuehrer": "Strava: Laufen & Radfahren",
+   "us_fuehrer_deutsch": true
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "natur",
+   "markt": "Pflanzen & Natur bestimmen",
+   "idee": "Pflanzen bestimmen",
+   "kapital": "X",
+   "grund": "voll, Foto-KI",
+   "us_mio": 52.7,
+   "unsere": null,
+   "W": 2.9,
+   "de_bewertungen": 111614,
+   "de_schnitt": 4.58,
+   "de_apps": [
+    "PictureThis: Blumen und Bäume",
+    "Planta: Pflanzen-Gartenpflege",
+    "Plant Parent - Der Pflegeguide"
+   ],
+   "us_fuehrer": "PictureThis: Blumen und Bäume",
+   "us_fuehrer_deutsch": true
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "astro",
+   "markt": "Astrologie",
+   "idee": "Astrologie",
+   "kapital": "X",
+   "grund": "Apple nennt Wahrsagen als voll (4.3)",
+   "us_mio": 39.8,
+   "unsere": null,
+   "W": 10,
+   "de_bewertungen": 0,
+   "de_schnitt": 4.56,
+   "de_apps": [
+    "Co–Star Personalized Astrology",
+    "CHANI: Your Astrology Guide",
+    "The Pattern"
+   ],
+   "us_fuehrer": "CHANI: Your Astrology Guide",
+   "us_fuehrer_deutsch": false
+  },
+  {
+   "abdeckung": 1.0,
+   "abdeckung_grund": "",
+   "w_grund": "",
+   "key": "erstatt",
+   "markt": "Geld zurückholen (Sammelklagen, Abos)",
+   "idee": "Sammelklagen",
+   "kapital": "X",
+   "grund": "US-Recht",
+   "us_mio": 27.9,
+   "unsere": null,
+   "W": 10,
+   "de_bewertungen": 0,
+   "de_schnitt": null,
+   "de_apps": [
+    "Settlemate: Claim Savings"
+   ],
+   "us_fuehrer": null,
+   "us_fuehrer_deutsch": null
+  }
+ ],
+ "plan_grenze": 20,
+ "hinweise": {
+  "Bibel & Glaube": "Unsicher: in DE wenig Zahlungsbereitschaft, YouVersion gratis. Nur als günstiger Versuch.",
+  "Blutdruck- und Werte-Tagebuch": "Nur Tagebuch und Verlauf, keine Diagnose, damit kein Medizinprodukt.",
+  "Getrennte Eltern": "Braucht Teilen über iCloud zwischen zwei Eltern (Ausnahme von „nur lokal“).",
+  "Sammelkarten & Münzen bewerten": "Statt gekaufter Preisdaten: Link zu echten verkauften Angeboten.",
+  "Kalorienzähler": "DE ist voll; Gewinn kommt vor allem aus Spanien und Italien.",
+  "Wiederverkauf": "Kleinanzeigen und Vinted bieten die Funktion gratis. Wird nur fertig gemacht, weil fast fertig.",
+  "Zutaten-Scanner": "Klein, Yuka gratis. Wird nur fertig gemacht, weil fast fertig."
+ },
+ "unsere_einordnung": [
+  {
+   "app": "GainPlate",
+   "klasse": "plan",
+   "markt": "Kalorienzähler",
+   "warum": "Platz 3. DE voll, Lücke in Spanien und Italien."
+  },
+  {
+   "app": "Kartenwert",
+   "klasse": "plan",
+   "markt": "Sammelkarten & Münzen bewerten",
+   "warum": "Platz 1. Zuerst bauen."
+  },
+  {
+   "app": "Haltungscheck",
+   "klasse": "funktion",
+   "markt": "Trainings-Tagebuch ohne Trainer",
+   "warum": "Wird Baustein des neuen Trainings-Tagebuchs (Platz 5)."
+  },
+  {
+   "app": "Fangbuch",
+   "klasse": "plan",
+   "markt": "Angeln: Fänge, Regeln, Spots",
+   "warum": "Platz 8. Saison ab März."
+  },
+  {
+   "app": "Handfest",
+   "klasse": "plan",
+   "markt": "Angebote & E-Rechnung",
+   "warum": "Platz 9. Umbau zu Angebot und E-Rechnung."
+  },
+  {
+   "app": "Rotstift",
+   "klasse": "plan",
+   "markt": "Hausaufgaben-Hilfe",
+   "warum": "Platz 11. Starke Konkurrenz, aber großer Markt."
+  },
+  {
+   "app": "Fundwert",
+   "klasse": "plan",
+   "markt": "Antiquitäten bestimmen",
+   "warum": "Platz 15. Kleiner Markt, aber kaum Konkurrenz und fast fertig."
+  },
+  {
+   "app": "Wiederwert",
+   "klasse": "fertig",
+   "markt": "Wiederverkauf",
+   "warum": "Platz 16. Nur fertig machen (wenig Restarbeit), danach keine Extra-Arbeit."
+  },
+  {
+   "app": "Zutatenklar",
+   "klasse": "fertig",
+   "markt": "Zutaten-Scanner",
+   "warum": "Platz 19. Nur fertig machen, danach keine Extra-Arbeit."
+  },
+  {
+   "app": "Bauchgefühl",
+   "klasse": "plan",
+   "markt": "Schwangerschaft",
+   "warum": "Platz 20. Letzter Platz im Plan; fachliche Prüfung nötig."
+  },
+  {
+   "app": "Ketoblick",
+   "klasse": "funktion",
+   "markt": null,
+   "warum": "Als Ernährungsform in GainPlate."
+  },
+  {
+   "app": "Grünteller",
+   "klasse": "funktion",
+   "markt": null,
+   "warum": "Als Ernährungsform in GainPlate."
+  },
+  {
+   "app": "Menüwahl",
+   "klasse": "funktion",
+   "markt": null,
+   "warum": "Als Funktion „Im Restaurant“ in GainPlate."
+  },
+  {
+   "app": "Spurenfrei",
+   "klasse": "funktion",
+   "markt": null,
+   "warum": "Als Allergie-Profil in Zutatenklar."
+  },
+  {
+   "app": "Haarbild",
+   "klasse": "backup",
+   "markt": null,
+   "warum": "Kein bewiesener Zahlungsmarkt. Nur wenn Bau-Zeit frei ist."
+  },
+  {
+   "app": "Habgut",
+   "klasse": "backup",
+   "markt": null,
+   "warum": "Markt sehr klein (USA 0,4 Mio. $)."
+  },
+  {
+   "app": "Wandklar",
+   "klasse": "backup",
+   "markt": null,
+   "warum": "Schimmel: kein bewiesener Zahlungsmarkt."
+  },
+  {
+   "app": "Briefklar",
+   "klasse": "backup",
+   "markt": null,
+   "warum": "ChatGPT kann das gratis; erst mit klarem Vorteil."
+  },
+  {
+   "app": "Stilfaden",
+   "klasse": "raus",
+   "markt": null,
+   "warum": "Gratis-Konkurrenz."
+  },
+  {
+   "app": "Formwerk",
+   "klasse": "raus",
+   "markt": null,
+   "warum": "Apple streng bei Körperfotos."
+  },
+  {
+   "app": "Pfotencheck",
+   "klasse": "raus",
+   "markt": null,
+   "warum": "Kein Zahlungsbeleg."
+  },
+  {
+   "app": "Rasenrat",
+   "klasse": "raus",
+   "markt": null,
+   "warum": "Klein und gut versorgt."
+  },
+  {
+   "app": "Restlos",
+   "klasse": "raus",
+   "markt": null,
+   "warum": "SuperCook gratis."
+  },
+  {
+   "app": "Leichtraum",
+   "klasse": "raus",
+   "markt": null,
+   "warum": "Kein Zahlungsbeleg."
+  },
+  {
+   "app": "Farbsaison",
+   "klasse": "raus",
+   "markt": null,
+   "warum": "Sehr viele Apps."
+  },
+  {
+   "app": "Lächelcheck",
+   "klasse": "raus",
+   "markt": null,
+   "warum": "Keine App mit Nutzerschaft."
+  },
+  {
+   "app": "Entdeckerfuchs",
+   "klasse": "raus",
+   "markt": null,
+   "warum": "Kinder-Regeln streng, kein Zahlungsbeleg."
+  }
+ ],
+ "naechste_pruefung": "wöchentlich, montags"
+}

@@ -1,0 +1,79 @@
+{
+ "stand": "2026-12-04",
+ "quelle": "Portfolio-Plan",
+ "hinweis": "Nur Plan-Punkte ohne Fragebogen-Karte und mit echter Auswahl; reine Ja/Nein-Freigaben weggelassen.",
+ "fragen": [
+  {
+   "id": "film-buendel",
+   "frage": "Wie sollen die Konkurrenz-Apps gefilmt werden (Fundwert, Fangbuch, Zutatenklar, Wiederwert)?",
+   "optionen": [
+    "Ein Film-Block für alle Apps zusammen (ca. 30 Min, 12.12.)",
+    "Einzeln je App am jeweiligen Tag",
+    "Nicht filmen: Claude wertet nur öffentliche Quellen und Videos aus"
+   ],
+   "claude_idx": 0,
+   "claude_grund": "Ein Block spart Rüstzeit und Testabos; öffentliche Quellen decken laut Prüfung vom 3.12. Funktionen fast ganz, Bildschirme nur etwa zur Hälfte ab.",
+   "kontext": "Niels' Zeit ist der Engpass; ca. 2,6 Std je App."
+  },
+  {
+   "id": "geraetetest-ohne-niels",
+   "frage": "Sollen die iPhone-Tests vor dem Einreichen von Niels gemacht werden oder nur maschinell?",
+   "optionen": [
+    "Niels testet am geplanten Tag (ca. 20–40 Min je App)",
+    "Niels testet gebündelt für zwei Apps an einem Tag",
+    "Ohne Niels: nur Simulator und automatische Tests"
+   ],
+   "claude_idx": 1,
+   "claude_grund": "Kauf, Kamera und Teilen lassen sich im Simulator nicht sicher prüfen; Bündeln spart Wege, kostet höchstens 1–3 Tage bei einer App.",
+   "kontext": "Jeder Tag Verzug: GainPlate ca. 110 €, Fangbuch ca. 40 €, Wiederwert ca. 14 € Gewinn (Schätzung)."
+  },
+  {
+   "id": "zk-lexikon",
+   "frage": "Wer liest das Zutaten-Lexikon von Zutatenklar (Halal) gegen?",
+   "optionen": [
+    "Niels fragt eine kundige Person im Bekanntenkreis",
+    "Bezahlter Gegenleser (Kosten vorher genannt)",
+    "Ohne Gegenleser starten, deutlicher Hinweis in der App"
+   ],
+   "claude_idx": 1,
+   "claude_grund": "Fehler bei religiösen Speiseregeln schaden dem Vertrauen stark; ein Gegenleser kostet wenig im Vergleich zum Risiko schlechter Bewertungen.",
+   "kontext": "App zeigt, ob Zutaten halal sind; Lexikon von Claude erstellt."
+  },
+  {
+   "id": "ust-form",
+   "frage": "Wie meldet sich Niels beim Finanzamt an (nach dem Gewerbe)?",
+   "optionen": [
+    "Kleinunternehmer (keine Umsatzsteuer, Grenze 25.000 € im Vorjahr / 100.000 € im laufenden Jahr)",
+    "Normal mit Umsatzsteuer",
+    "Erst rechnen lassen, dann entscheiden"
+   ],
+   "claude_idx": 2,
+   "claude_grund": "Apple führt Umsatzsteuer in der EU selbst ab; ob Kleinunternehmer lohnt, hängt an erwarteten Einnahmen und Vorsteuer. Erst mit Zahlen entscheiden.",
+   "kontext": "Geld und Recht: Niels entscheidet selbst."
+  },
+  {
+   "id": "repo-privat",
+   "frage": "Wann wird das GitHub-Projekt privat geschaltet?",
+   "optionen": [
+    "Jetzt",
+    "Kurz vor dem ersten Store-Start (dann bauen eigener Mac / Xcode Cloud)",
+    "Erst wenn kostenlose Bau-Minuten nicht mehr reichen"
+   ],
+   "claude_idx": 1,
+   "claude_grund": "Öffentlich gibt es kostenlose Mac-Bauserver; vor dem Start schützt privat Code und Ideen.",
+   "kontext": "Bau-Lauf bisher 40–55 Min; MacBook baut mit, sobald privat."
+  },
+  {
+   "id": "gp-modell",
+   "frage": "Welches KI-Modell nutzt GainPlate zum Start?",
+   "optionen": [
+    "Bisheriges günstiges Modell (Terra)",
+    "Gemini, falls der Messlauf kleine Portionen besser trifft",
+    "Teureres Modell nur für schwierige Fotos"
+   ],
+   "claude_idx": 0,
+   "claude_grund": "Messung G-15 zeigte zu hohe Werte bei kleinen Portionen; Entscheidung nach Gemini-Lauf mit Zahlen. Bis dahin das günstige Modell.",
+   "kontext": "Kosten je Nutzer gegen ca. 5 $ Umsatz."
+  }
+ ]
+}

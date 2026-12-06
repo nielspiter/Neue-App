@@ -1,0 +1,487 @@
+<title>Foto-KI Marktmatrix</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: Arbeitsblatt eines Marktscouts. Kopf mit Fazit, dann Stellschrauben, Wellenplan, große Heatmap, Detailkarte, Länder-Rollout, Methode. */
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --ink:#151a24; --muted:#5b6474; --line:#dde1e8;
+  --accent:#2747b8; --accent-soft:#e6ebfa;
+  --h0:#f1f3f6; --h1:#d9e1f6; --h2:#aebfee; --h3:#7c96e0; --h4:#4a69cc; --h5:#2747b8; --hink:#ffffff;
+  --good:#1f7a4d; --good-bg:#e3f3ea; --warn:#9a6400; --warn-bg:#fbf0d9; --bad:#a83232; --bad-bg:#f8e3e3;
+  --f-display:"Archivo",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10131a; --surface:#171b24; --ink:#e7eaf0; --muted:#9aa3b4; --line:#2a303c;
+  --accent:#8ea6ff; --accent-soft:#1f2741;
+  --h0:#1b1f29; --h1:#1f2a4a; --h2:#2a3d78; --h3:#3a56a8; --h4:#5574d4; --h5:#8ea6ff; --hink:#0d1020;
+  --good:#6fd39f; --good-bg:#14301f; --warn:#f0c062; --warn-bg:#33270f; --bad:#f08f8f; --bad-bg:#3a1a1a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10131a; --surface:#171b24; --ink:#e7eaf0; --muted:#9aa3b4; --line:#2a303c;
+  --accent:#8ea6ff; --accent-soft:#1f2741;
+  --h0:#1b1f29; --h1:#1f2a4a; --h2:#2a3d78; --h3:#3a56a8; --h4:#5574d4; --h5:#8ea6ff; --hink:#0d1020;
+  --good:#6fd39f; --good-bg:#14301f; --warn:#f0c062; --warn-bg:#33270f; --bad:#f08f8f; --bad-bg:#3a1a1a; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1240px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(28px,4.4vw,44px);font-weight:800;line-height:1.08}
+h2{font-size:24px;font-weight:700}
+h3{font-size:17px;font-weight:700}
+p{margin:0;max-width:72ch}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.muted{color:var(--muted)}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+section{display:grid;gap:16px;min-width:0}
+.lead{display:grid;gap:14px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:4px;min-width:0}
+.fact b{font-family:var(--f-display);font-size:16px}
+.weights{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 24px}
+.weights label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13.5px}
+.weights input{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,select{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible,tr:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.on{background:var(--accent);color:var(--hink);border-color:var(--accent)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:12px;color:var(--muted);white-space:nowrap;position:sticky;top:0;background:var(--surface)}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--accent-soft)}
+tr.sel td{background:var(--accent-soft)}
+.heat td.c{text-align:center;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:12.5px;padding:7px 4px;min-width:42px}
+.heat td.name{min-width:230px}
+.heat th.cc{text-align:center}
+.chip{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.w1{background:var(--good-bg);color:var(--good)} .w2{background:var(--accent-soft);color:var(--accent)} .w3{background:var(--warn-bg);color:var(--warn)} .w0{background:var(--bad-bg);color:var(--bad)}
+.ev{font-family:var(--f-mono);font-size:11px;padding:1px 6px;border-radius:4px;border:1px solid var(--line);color:var(--muted)}
+.ev.R{color:var(--good);border-color:var(--good)} .ev.T{color:var(--accent);border-color:var(--accent)}
+.detail{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:16px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+@media (max-width:820px){.detail{grid-template-columns:1fr}}
+.bars{display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:minmax(120px,1.3fr) 2fr 34px;gap:10px;align-items:center;font-size:13px}
+.bar .t{height:8px;border-radius:4px;background:var(--h0);overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--accent)}
+.apps{display:grid;gap:5px;font-size:13.5px}
+.apps div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.dots{font-family:var(--f-mono);color:var(--accent);letter-spacing:2px;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);align-items:center}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid var(--line)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:10px;min-width:0}
+ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.small{font-size:13px}
+a{color:var(--accent)}
+@media (prefers-reduced-motion: no-preference){.bar .t i{transition:width .3s}}
+</style>
+<div class="wrap">
+<header class="lead">
+  <span class="eyebrow">Marktanalyse · Stand 27.11.2026</span>
+  <h1>Foto-KI Marktmatrix: 67 App-Ideen × 15 Länder</h1>
+  <p>Jede Idee folgt dem gleichen Prinzip: Foto rein, KI-Bewertung raus. Gebaut wird alles mit Claude auf einem gemeinsamen Kern, ohne bezahlte Entwickler und zunächst ohne Werbung. Für jede Kombination aus Idee und Land gibt es eine Nutzwert-Note von 0 bis 10. 10 heißt: großer Markt, wenig oder schwache Konkurrenz mit wenig Werbung, bewiesene Zahlungsbereitschaft, häufige Nutzung, billig zu bauen, geringes Risiko. Die Gewichte kannst du unten selbst verschieben, dann rechnet die ganze Seite neu.</p>
+  <div class="facts">
+    <div class="fact"><span class="eyebrow">Ganz vorne</span><b id="f1"></b><span class="small muted" id="f1t"></span></div>
+    <div class="fact"><span class="eyebrow">Großer Markt, aber zu</span><b>Kalorien, Pflanzen, Hausaufgaben</b><span class="small muted">Riesige Umsätze, aber Cal AI, PictureThis, Photomath und Gauth haben die Märkte mit starken Apps und viel Werbegeld besetzt. Nur über Nischen (Zunehmen, Keto, Vegan) angreifen.</span></div>
+    <div class="fact"><span class="eyebrow">Deine Stärke</span><b>Deutsch und lokale Plattformen</b><span class="small muted">Fast alle Konkurrenz-Apps sind englisch und auf US-Preise gebaut. Vinted, Kleinanzeigen, Cardmarket und deutsche Behördenbriefe sind Lücken, die US-Anbieter selten füllen.</span></div>
+    <div class="fact"><span class="eyebrow">Belastbarkeit</span><b>Meist Schätzung</b><span class="small muted">Recherchierte Zahlen sind mit <span class="ev R">R</span> markiert, Anker plus Schätzung mit <span class="ev T">T</span>, reine Schätzung mit <span class="ev">S</span>. Für eine echte Entscheidung die Top 10 vorher mit Sensor Tower oder Appfigures nachprüfen.</span></div>
+  </div>
+</header>
+
+<section>
+  <h2>Was eine App wirklich kostet</h2>
+  <p>Du baust alles mit Claude im eigenen Abo, ohne bezahlte Entwickler, und schiebst Werbung erst mal auf. Dann bleiben pro App nur wenige Euro an echtem Geld. In der ersten Fassung hatte ich mit Entwickler-Preisen (3.000 bis 30.000 € pro App), bezahlten Übersetzern und einem Werbetest von 2.500 bis 8.500 € <i>pro Land</i> gerechnet und das über bis zu 15 Länder addiert. So kamen 50.000 bis 125.000 € zustande. Für deinen Weg war das falsch.</p>
+  <div class="scroll"><table><thead><tr><th>Posten</th><th>Was es ist</th><th>Betrag</th><th>Pro App</th></tr></thead><tbody>
+    <tr><td><b>Apple-Entwicklerkonto</b></td><td>Einmal pro Jahr, gilt für alle deine Apps</td><td class="num">99 €/Jahr</td><td class="num">ca. 5 € bei 20 Apps</td></tr>
+    <tr><td><b>KI-Erkennung pro Foto</b></td><td>Bild + Anweisung an ein KI-Modell. Kleines Modell (z. B. Claude Haiku 5.5: 0,10 $ pro Mio. Eingabe-Token) ca. 0,04 ct, mittleres Modell (Claude Sonnet 5.5: 2 $) ca. 0,8 ct. Ich rechne mit 0,3 ct im Mittel.</td><td class="num">0,04–1 ct pro Foto</td><td class="num">2–5 € pro zahlendem Kunden und Jahr</td></tr>
+    <tr><td><b>Apple-Provision</b></td><td>15 % im Small Business Program (unter 1 Mio. $ Umsatz im Jahr). Wird nur vom Umsatz abgezogen, kostet also nie mehr, als reinkommt.</td><td class="num">15 % vom Umsatz</td><td class="num">6 € von 39,99 €</td></tr>
+    <tr><td><b>Marketing</b></td><td>Zunächst 0 €: gute Store-Texte und Suchbegriffe (App Store Optimization), eigene kurze Videos auf TikTok/Instagram. Bezahlte Werbung erst, wenn eine App nachweislich verkauft.</td><td class="num">0 €</td><td class="num">0 €</td></tr>
+    <tr><td><b>Claude / Programmierung</b></td><td>Dein Abo. Gerechnet in Arbeitssitzungen à 1 bis 2 Stunden. Bei Max (ca. 100 $/Monat, rund 40 Sitzungen) etwa 2,50 € pro Sitzung. Mit Pro (20 $/Monat) ähnlich pro Sitzung, aber nur etwa 8 bis 10 Sitzungen im Monat, also langsamer.</td><td class="num">ca. 2,50 €/Sitzung</td><td class="num">2–7 Sitzungen = 5–20 € auf dem fertigen Kern</td></tr>
+    <tr><td><b>Gemeinsamer Kern (einmalig)</b></td><td>Login, Kamera, KI-Anbindung, Abo/Paywall, Verlauf, Fahrplan-Ansicht, Gamification, Länder-Dateien. Wird einmal gebaut, alle Apps nutzen ihn.</td><td class="num">ca. 20–30 Sitzungen</td><td class="num">50–75 €, verteilt auf alle Apps</td></tr>
+    <tr><td><b>Kleinkram</b></td><td>Firebase (bis zu einer gewissen Nutzung gratis), RevenueCat für Abos (bis 2.500 $ Monatsumsatz gratis), Datenschutzseite über GitHub Pages (gratis). Preisdaten: eBay-API gratis mit Limit, manche Quellen (z. B. Cardmarket) nur auf Antrag.</td><td class="num">meist 0 €</td><td class="num">0–10 €/Monat</td></tr>
+  </tbody></table></div>
+  <div class="two">
+    <div class="card small"><h3>Was das heißt</h3><ul>
+      <li>Echtes Geld pro App: rund 10 bis 25 € (Claude-Anteil + Apple-Konto-Anteil). Schon 1 zahlender Jahreskunde (ca. 30 € netto) deckt das meist.</li>
+      <li>Der Engpass ist nicht Geld, sondern deine Zeit und die Claude-Kontingente pro Woche. Deshalb ist die Reihenfolge danach sortiert, was ohne Werbung im ersten Jahr am meisten bringt.</li>
+      <li>Ohne Werbung kommen Kunden nur über die App-Store-Suche und eigene Inhalte. Das klappt am besten, wo die Konkurrenz wenig Werbung schaltet und die Suche in deiner Sprache leer ist.</li>
+    </ul></div>
+    <div class="card small"><h3>Zwei Haken, die echtes Geld oder Zeit kosten können</h3><ul>
+      <li><b>Öffentliches GitHub-Projekt:</b> Die Mac-Bauserver von GitHub sind nur bei öffentlichen Projekten gratis. Dann kann jeder deinen Code sehen und kopieren. Privat kostet Mac-Bauzeit Geld (Mac-Minuten zählen zehnfach, das Gratis-Kontingent reicht für etwa 10 bis 20 Builds im Monat). Alternative: Builds auf deinem MacBook.</li>
+      <li><b>Apple-Regel 4.3 (Spam/Kopien):</b> Viele sehr ähnliche Apps vom selben Konto werden abgelehnt. Jede App braucht echten eigenen Nutzen, eigenes Design und eigene Inhalte. Das kostet pro App etwas mehr Arbeit als nur ein neues Logo.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>Gewichtung der Nutzwertanalyse</h2>
+  <p class="muted small">Zwei Blickwinkel: „Schnellster Cashflow ohne Werbung“ (Standard) sortiert nach dem, was ohne Werbegeld im ersten Jahr am meisten bringt, und betont freie Märkte und wenig Konkurrenz-Werbung. „Mit Werbebudget“ betont großes Marktvolumen. Die Regler kannst du zusätzlich verschieben.</p>
+  <div class="row"><button id="mCash" class="on">Schnellster Cashflow ohne Werbung</button><button id="mAd">Mit Werbebudget</button></div>
+  <div class="weights" id="weights"></div>
+</section>
+
+<section>
+  <h2>Wellenplan: in welcher Reihenfolge bauen</h2>
+  <p class="muted small">Sortiert nach Gewinn im 1. Jahr ohne Werbung (nach Apple-Provision und KI-Kosten), in allen Ländern, in denen die Idee mindestens Note 6 hat. Welle 1 = Plätze 1 bis 10, Welle 2 = 11 bis 30, Welle 3 = 31 bis 50 (eher als Zusatzmodul in einer bestehenden App), danach lohnt es sich nicht. Die Umsatzzahlen sind grobe Schätzungen mit großer Unsicherheit, gut zum Vergleichen der Ideen untereinander, nicht als Versprechen. Zeile anklicken für Details und den Bauaufwand.</p>
+  <div class="scroll"><table id="waves"><thead><tr><th>#</th><th>Idee</th><th>Welle</th><th>Note bestes Land</th><th>Länder</th><th>Gewinn Jahr 1 ohne Werbung</th><th>Claude-Aufwand inkl. aller Länder</th><th>Echte Kosten</th><th>Gewinnschwelle ab</th><th>Zahl</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="detailSec">
+  <h2 id="dTitle"></h2>
+  <div class="detail" id="detail"></div>
+</section>
+
+<section>
+  <h2>Matrix: Nutzwert je Idee und Land</h2>
+  <div class="row">
+    <select id="cluster" aria-label="Bereich filtern"></select>
+    <select id="sortBy" aria-label="Sortierung"></select>
+    <select id="mode" aria-label="Anzeige">
+      <option value="score">Nutzwert-Note 0–10</option>
+      <option value="pot">Marktvolumen (Mio. $/Jahr)</option>
+      <option value="sat">Marktabdeckung 1–5</option>
+      <option value="y1">Umsatz Jahr 1 ohne Werbung (Tsd. €)</option>
+    </select>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="scroll" style="max-height:78vh"><table class="heat" id="heat"><thead></thead><tbody></tbody></table></div>
+</section>
+
+<section>
+  <h2>Top 40 Kombinationen: Idee × Land</h2>
+  <p class="muted small">Das Ranking quer über alle Ideen und Länder. Hier siehst du, wo eine Idee in einem bestimmten Land am meisten bringt.</p>
+  <div class="scroll"><table id="combos"><thead><tr><th>#</th><th>Idee</th><th>Land</th><th>Note</th><th>Markt/Jahr</th><th>Abdeckung</th><th>Konkurrenz-App</th><th>Konkurrenz-Werbung</th><th>Jahr 1 ohne Werbung</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section>
+  <h2>Was sich nicht lohnt</h2>
+  <div class="two">
+    <div class="card"><h3>Ganz unten im Ranking</h3><ul id="skip" class="small"></ul></div>
+    <div class="card"><h3>Warum diese nicht</h3><ul class="small">
+      <li><b>Gratis gelöst:</b> Google Lens, Google Translate, Merlin, PlantNet, Ankaufportale. Niemand zahlt für etwas, das kostenlos gut funktioniert.</li>
+      <li><b>Haftung:</b> Pilze, Medikamente, Echtheits-Urteile, Diabetes-Dosierung. Ein Fehler kann teuer oder gefährlich werden.</li>
+      <li><b>Platzhirsch:</b> Hausaufgaben (Google, ByteDance), Etikett-Scanner (Yuka), Wein (Vivino). Zu teuer, dort Marktanteile abzunehmen.</li>
+      <li><b>Einmal-Nutzung:</b> Hunderasse, Frisur, Gebrauchtwagen. Kein Grund für ein Abo, höchstens Einmalkauf.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>Aufwand, wenn eine App in weitere Länder geht</h2>
+  <div class="scroll"><table><thead><tr><th>Stufe</th><th>Länder</th><th>Was zu tun ist</th><th>Aufwand pro App und Land (Schätzung)</th></tr></thead><tbody>
+    <tr><td><span class="chip w1">1 · fast gratis</span></td><td>USA, UK, Kanada, Australien, Deutschland</td><td>Englisch und Deutsch baust du ohnehin. Store-Texte, Screenshots, Preise in Landeswährung. Bei Resell/Sammeln: Preisquellen je Land (eBay.com vs. eBay.de).</td><td class="num">0–1 Claude-Sitzung, ca. 0–3 €</td></tr>
+    <tr><td><span class="chip w2">2 · Übersetzung</span></td><td>Frankreich, Italien, Brasilien, Mexiko, Türkei, Indonesien, Indien</td><td>Übersetzung durch Claude, kurzer Check durch Muttersprachler empfohlen. KI-Anweisung in Landessprache, lokale Plattformen (Vinted FR/IT, Mercado Libre, Trendyol), lokale Kaufpreise.</td><td class="num">1–2 Sitzungen (ca. 5 €), optional Muttersprachler-Check 30–80 €</td></tr>
+    <tr><td><span class="chip w3">3 · echte Lokalisierung</span></td><td>Japan, Südkorea, Saudi-Arabien</td><td>Eigene Schrift und Leserichtung (Arabisch von rechts nach links), anderer Design-Geschmack, lokale Konkurrenz (Mercari, Asken, Hwahae), Zahlungsgewohnheiten. Muttersprachler für Texte und Werbung nötig.</td><td class="num">2–4 Sitzungen (ca. 10 €), Muttersprachler-Check empfohlen 100–300 €</td></tr>
+    <tr><td><span class="chip w0">nicht empfohlen</span></td><td>China, Russland</td><td>China: eigene Stores, Lizenz für KI-Dienste, Apple-Abos eingeschränkt. Russland: Sanktionen, keine Auszahlung über Apple.</td><td class="num">–</td></tr>
+  </tbody></table></div>
+  <div class="card small">
+    <h3>So machst du es am besten</h3>
+    <ul>
+      <li>Von Anfang an alle Texte, Preise, Plattformen und KI-Anweisungen pro Land in eine Datei legen statt in den Code. Ein neues Land ist dann eine neue Datei.</li>
+      <li>Reihenfolge pro App: Deutschland und USA zuerst, nach 4 bis 6 Wochen mit Daten (Testphase zu Abo, Kündigungen) Stufe 1 ausrollen, Stufe 2 nur bei funktionierenden Zahlen.</li>
+      <li>Werbung erst, wenn eine App ohne Werbung schon verkauft. Dann klein testen (z. B. 100 bis 300 € über Apple Search Ads) und nur weitermachen, wenn ein Kunde weniger kostet, als er einbringt.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>Länderdaten</h2>
+  <div class="scroll"><table id="ctab"><thead><tr><th>Land</th><th>Anteil am Abo-Umsatz (Schätzung)</th><th>Mittlerer 1-Jahres-Wert pro Kunde <span class="ev R">R</span></th><th>Preisniveau ggü. USA <span class="ev R">R</span></th><th>Lokalisierungs-Stufe</th></tr></thead><tbody></tbody></table></div>
+  <p class="small muted">Anteile aus den Regionsanteilen von Adapty abgeleitet (Nordamerika 55,6 %, Europa 21,3 %, Asien-Pazifik 9,9 %, Lateinamerika 6,9 %, Nahost/Afrika 6,2 % des Abo-Umsatzes 2025) und auf Länder verteilt. Die Verteilung innerhalb der Regionen ist geschätzt. Leere Felder: keine Zahl gefunden.</p>
+</section>
+
+<section>
+  <h2>Methode und Belastbarkeit</h2>
+  <div class="two">
+    <div class="card small"><h3>Wie die Note entsteht</h3><ul>
+      <li><b>Marktvolumen:</b> geschätzter Jahresumsatz der App-Kategorie weltweit, verteilt nach Länderanteil und Länderfaktor (z. B. Halal in Saudi-Arabien ×4, Sammelkarten in Japan ×2,5).</li>
+      <li><b>Freier Markt:</b> 5 minus Marktabdeckung. Die Abdeckung startet bei USA- bzw. Europa-Wert, sinkt in Ländern mit anderer Sprache, wenn die Idee viel Lokalwissen braucht, und steigt bei starken lokalen Apps.</li>
+      <li><b>Schwäche der Konkurrenz:</b> beste Konkurrenz-App (Note 1–5, meine Einschätzung), in anderen Sprachräumen abgewertet.</li>
+      <li><b>Konkurrenz-Werbung:</b> 1–5, geschätzt aus sichtbarer Werbung (Search Ads, TikTok, Influencer). Cal AI hat z. B. über 2.600 US-Suchbegriffe gebucht.</li>
+      <li><b>Zahlungsbereitschaft bewiesen:</b> Gibt es irgendwo schon zahlende Kunden? Leere Märkte sind frei, aber unbewiesen.</li>
+      <li><b>Entwicklungsaufwand:</b> wie gut die Idee auf den gemeinsamen Kern passt, minus Lokalisierungsaufwand im Land.</li>
+      <li><b>Nutzungshäufigkeit:</b> täglich (Essen) bis einmalig (Hunderasse). Häufige Nutzung trägt ein Abo.</li>
+      <li><b>Risiko:</b> Haftung, Medizin-Regeln, Ethik, App-Store-Ablehnung.</li>
+      <li><b>Umsatz Jahr 1:</b> realistischer Anteil für einen Neueinsteiger von 0,2 bis 2 % des Markts, je nach Abdeckung und Konkurrenz. Ohne Werbung davon 10 bis 60 %, weniger wo die Konkurrenz viel wirbt. Gerechnet mit einem Jahresabo für 39,99 €.</li><li><b>Bauaufwand:</b> Claude-Sitzungen aus den Bausteinen, die eine App über den Kern hinaus braucht (Preisdaten, Bilderzeugung, Sicherheitstexte, Übersetzung). Ohne deine eigene Zeit.</li>
+    </ul></div>
+    <div class="card small"><h3>Was recherchiert ist und was nicht</h3><ul>
+      <li><span class="ev R">R</span> Erkennungs-Apps: 27 Mio. $ Umsatz pro Monat in 1.328 Apps, davon Pflanzen ca. 21 Mio. $, Münzen 3,5 Mio. $, Steine gut 1 Mio. $, Vögel, Insekten und Pilze je unter 1 Mio. $ (<a href="https://appfigures.com/resources/insights/20250509?f=1" target="_blank" rel="noopener">Appfigures, Mai 2025</a>).</li>
+      <li><span class="ev T">T</span> Cal AI: 2 Mio. $ im Februar 2025, 15 Mio.+ Downloads, ca. 30–40 Mio. $ Jahresumsatz, an MyFitnessPal verkauft (<a href="https://appfigures.com/resources/insights/20250228?f=4" target="_blank" rel="noopener">Appfigures</a>, <a href="https://letsdatascience.com/news/cal-ai-sells-to-myfitnesspal-after-rapid-growth-f789c949" target="_blank" rel="noopener">LetsDataScience</a>, <a href="https://adapty.io/paywall-library/cal-ai-food-calorie-tracker" target="_blank" rel="noopener">Adapty</a>). Der Gesamtmarkt Kalorien ist geschätzt.</li>
+      <li><span class="ev R">R</span> Länderwerte pro Kunde und Preisniveaus (<a href="https://adapty.io/blog/fastest-growing-app-markets-2026/" target="_blank" rel="noopener">Adapty 2026</a>).</li>
+      <li><span class="ev T">T</span> Resell: Im App Store gibt es seit 2025 viele neue kleine Resell-Scanner (Resell AI, Value Scan, RKFY, ThriftFlip, ResalePal), fast alle englisch (App-Store-Suche heute). Umsätze nicht öffentlich.</li>
+      <li><span class="ev">S</span> Alle anderen Marktgrößen, Noten der Konkurrenz-Apps und Werbe-Einschätzungen sind meine Schätzungen aus Wissen bis Mitte 2026, heute nicht einzeln geprüft.</li>
+      <li>Überall gilt: ChatGPT, Gemini und Google Lens können vieles davon kostenlos ungefähr. Spezialisierte Apps gewinnen über Tempo, Spezial-Daten (lokale Preise), Verlauf und ein gutes Erlebnis.</li>
+    </ul></div>
+  </div>
+</section>
+</div>
+<script>
+/*DATA_START*/
+const COUNTRIES = [
+ // w = geschätzter Anteil am weltweiten Abo-Umsatz in Apps (%), abgeleitet aus Adapty-Regionsanteilen 2025
+ {k:'US',n:'USA',w:48,g:'en',ltv:19.9,px:1.0},
+ {k:'JP',n:'Japan',w:5,g:'asia',ltv:23.4,px:0.8},
+ {k:'UK',n:'Großbritannien',w:5.5,g:'uk',ltv:23.6,px:1.2},
+ {k:'DE',n:'Deutschland',w:4.5,g:'eu',ltv:null,px:1.2},
+ {k:'CA',n:'Kanada',w:4.5,g:'en',ltv:20.9,px:null},
+ {k:'FR',n:'Frankreich',w:3,g:'eu',ltv:null,px:1.2},
+ {k:'AU',n:'Australien',w:2.5,g:'en',ltv:21.5,px:0.8},
+ {k:'BR',n:'Brasilien',w:2.2,g:'em',ltv:null,px:null},
+ {k:'KR',n:'Südkorea',w:1.8,g:'asia',ltv:null,px:null},
+ {k:'MX',n:'Mexiko',w:1.8,g:'em',ltv:17.6,px:null},
+ {k:'IT',n:'Italien',w:1.6,g:'eu',ltv:null,px:1.2},
+ {k:'SA',n:'Saudi-Arabien',w:1.0,g:'em',ltv:null,px:1.0},
+ {k:'IN',n:'Indien',w:0.9,g:'in',ltv:null,px:0.6},
+ {k:'TR',n:'Türkei',w:0.6,g:'em',ltv:null,px:0.7},
+ {k:'ID',n:'Indonesien',w:0.5,g:'em',ltv:null,px:0.7}
+];
+
+// n Name, c Bereich, d Was die App macht, t Verwandtschaft (Gegenteil/Nische), a Top-Apps [Name, Funktionsnote 1-5],
+// su Sättigung USA 1-5, se Sättigung Europa 1-5, gm geschätzter weltweiter Jahresumsatz der Kategorie in Mio. $,
+// ev Belastbarkeit gm (R recherchiert, T Anker recherchiert + Schätzung, S Schätzung), ld Lokalbezug 0-1 (Sprache, lokale Plattformen/Daten),
+// b Passt zum gemeinsamen Kern 1-5, r Risiko (Haftung, Regulierung, Ethik) 1-5, f Länder-Faktor Nachfrage, s Sättigungs-Korrektur je Land, x Kommentar
+const V = [
+// ---------- Ernährung
+{n:'Kalorien per Foto (Abnehmen)',c:'Ernährung',d:'Foto vom Teller → Kalorien, Makros, Tagesziel, Streak',t:'Grundmodell (Cal AI)',a:[['Cal AI',5],['MyFitnessPal (kaufte Cal AI)',4],['Lose It! Snap It',4],['Yazio (DE)',4],['Foodvisor (FR)',3],['SnapCalorie',3]],su:5,se:4,gm:600,ev:'T',ld:.5,b:5,r:2,f:{},s:{JP:1.5,KR:1,BR:.8,MX:1},x:'Cal AI: 15 Mio.+ Downloads, ca. 30–40 Mio. $ Jahresumsatz, an MyFitnessPal verkauft. Asken dominiert Japan, Fitia ist in Lateinamerika stark. In USA und Europa sehr voll und mit viel Werbegeld besetzt.'},
+{n:'Zunehmen & Muskelaufbau (Protein-Foto)',c:'Ernährung',d:'Foto → Protein, Kalorienüberschuss, Bulk-Plan für Kraftsportler',t:'Gegenteil von Abnehmen',a:[['MacroFactor (ohne Fotofokus)',4],['Cal AI (Protein nur nebenbei)',3],['Fitia',3]],su:3,se:2,gm:40,ev:'S',ld:.4,b:5,r:1,f:{BR:1.6,US:1.2,IN:1.3,MX:1.2,TR:1.2},s:{},x:'Alle großen Apps sind aufs Abnehmen gebaut. Kraftsport-Ton, Masse-Ziele und Supplement-Logik fehlen meist.'},
+{n:'Vegan-Coach per Foto',c:'Ernährung',d:'Foto → Nährstofflücken (B12, Eisen, Protein, Omega-3), Ersatzvorschläge',t:'Nische von Kalorien',a:[['Cronometer (ohne Foto-KI)',4],['Yazio (Vegan-Filter)',3],['Veganized / kleine Apps',2]],su:2,se:2,gm:15,ev:'S',ld:.5,b:5,r:2,f:{DE:1.6,UK:1.6,IN:1.5,US:1.0,JP:.5,BR:.8,SA:.4,TR:.6,ID:.6},s:{},x:'Kleine, treue Zielgruppe mit hoher Zahlungsbereitschaft. Deutschland und UK haben die höchsten Vegan-Anteile in Europa.'},
+{n:'Diabetes: Kohlenhydrate per Foto',c:'Ernährung',d:'Foto → Kohlenhydrate/BE/KE, Insulin-Hinweis (ohne Dosierung)',t:'Nische von Kalorien',a:[['SNAQ (CH)',4],['mySugr (Roche)',4],['Undermyfork',3]],su:3,se:3,gm:60,ev:'S',ld:.5,b:4,r:4,f:{SA:1.8,MX:1.6,TR:1.3,IN:1.5,ID:1.3},s:{},x:'Hoher Nutzen, aber nah an Medizinprodukt (MDR/FDA). Nur als Schätzhilfe ohne Dosierung positionieren.'},
+{n:'Keto / Low-Carb per Foto',c:'Ernährung',d:'Foto → Netto-Kohlenhydrate, Ketose-Ampel',t:'Nische von Kalorien',a:[['Carb Manager',4],['Senza',3],['Cal AI (Low-Carb-Modus)',3]],su:4,se:2,gm:50,ev:'S',ld:.4,b:5,r:2,f:{US:1.3,MX:1.2,JP:.5,IN:.5,ID:.5},s:{},x:'In den USA gut belegt, in Europa kaum spezialisiert.'},
+{n:'Allergie- & Unverträglichkeits-Check',c:'Ernährung',d:'Foto von Teller, Zutatenliste oder Speisekarte → Risiko für Gluten, Laktose, Nüsse',t:'Nische von Etikett-Scanner',a:[['Fig',3],['Spokin',3],['Yuka (nur Etikett)',3]],su:3,se:2,gm:25,ev:'S',ld:.7,b:4,r:4,f:{US:1.3,UK:1.3,AU:1.2},s:{},x:'Haftungsrisiko bei Fehlern. Zutatenlisten in Landessprache sind ein Vorteil für lokale Anbieter.'},
+{n:'Halal-/Koscher-Zutatencheck',c:'Ernährung',d:'Foto der Zutatenliste → E-Nummern und Zutaten bewertet',t:'Nische von Etikett-Scanner',a:[['Scan Halal',2],['Halal Check',2]],su:2,se:2,gm:8,ev:'S',ld:.9,b:4,r:3,f:{SA:4,TR:4,ID:6,UK:1.5,FR:1.5,DE:1.5,US:.4,JP:.2,KR:.2,BR:.2,MX:.1,IT:.5,AU:.6,CA:.7,IN:1.2},s:{},x:'Große Gemeinschaft, schwache Apps, aber geringe Abo-Bereitschaft. Glaubwürdigkeit braucht anerkannte Zertifizierer.'},
+{n:'Einkaufs-Etikett: Gesundheitsnote',c:'Ernährung',d:'Foto vom Produkt → Note für Zucker, Zusatzstoffe, Alternativen',t:'Gegenteil: Kaufen statt Essen',a:[['Yuka (FR, sehr stark)',5],['CodeCheck (DE)',4],['Open Food Facts',3],['Fooducate',3]],su:4,se:5,gm:60,ev:'S',ld:.8,b:4,r:2,f:{},s:{FR:.5,DE:.3},x:'Yuka ist in Frankreich und Europa Platzhirsch, dazu kostenlose Alternativen. Kaum Platz.'},
+{n:'Baby- & Kleinkind-Ernährung',c:'Ernährung',d:'Foto vom Brei/Teller → Portion, Erstickungsrisiko-Hinweis, Nährstoffe',t:'Nische von Kalorien',a:[['Solid Starts',4],['Yummly Baby / kleine Apps',2]],su:3,se:2,gm:20,ev:'S',ld:.6,b:4,r:4,f:{},s:{},x:'Eltern zahlen gern, aber Haftung bei Gesundheitsaussagen.'},
+{n:'Schwangerschaft: Darf ich das essen?',c:'Ernährung',d:'Foto vom Essen → erlaubt / mit Vorsicht / meiden',t:'Nische von Kalorien',a:[['Can I Eat This (klein)',2],['Schwangerschafts-Apps (Textlisten)',3]],su:2,se:1,gm:8,ev:'S',ld:.7,b:5,r:4,f:{},s:{},x:'Kurze Nutzungsdauer (9 Monate), eher als Zusatz zu einer Schwangerschafts-App.'},
+{n:'Speisekarten-Coach',c:'Ernährung',d:'Foto der Speisekarte → beste Wahl für dein Ziel (Diät, Protein, Allergie)',t:'Gegenteil: vor dem Bestellen statt danach',a:[['Kaum spezialisierte Apps',1],['ChatGPT/Gemini (allgemein)',3]],su:2,se:1,gm:10,ev:'S',ld:.7,b:5,r:2,f:{},s:{},x:'Gut als Zusatzfunktion einer Ernährungs-App, allein eher schwach.'},
+{n:'Kühlschrank-Foto → Rezepte',c:'Ernährung',d:'Foto vom Kühlschrank → was kochen, Reste verwerten, Einkaufsliste',t:'Gegenteil: Kochen statt Zählen',a:[['SuperCook',3],['ChefGPT',3],['Too Good To Go (anderes Prinzip)',3]],su:3,se:2,gm:30,ev:'S',ld:.6,b:4,r:1,f:{DE:1.2},s:{},x:'Viel Interesse, aber niedrige Zahlungsbereitschaft. Rezepte müssen lokal passen.'},
+// ---------- Körper & Beauty
+{n:'Körper & Physique (Bodybuilding)',c:'Körper & Beauty',d:'Foto vom Körper → Körperfett-Schätzung, Fortschritt, Schwachstellen',t:'Gegenteil von Abnehmen',a:[['Physiq / Bodyscan-Apps',3],['Umax (Body-Modus)',3],['Fitness-Tracker mit Fotos',2]],su:3,se:2,gm:40,ev:'S',ld:.3,b:5,r:3,f:{BR:1.8,US:1.2,MX:1.3,SA:1.2,TR:1.2},s:{},x:'Starkes Erlebnis (Vorher/Nachher). Vorsicht bei Essstörungen und Minderjährigen.'},
+{n:'Gesichts-Score / Looksmaxxing',c:'Körper & Beauty',d:'Selfie → Attraktivitäts-Score, Tipps zu Haut, Frisur, Kiefer',t:'Nische von Haut',a:[['Umax',4],['LooksMax AI',3],['RIZZ / Glow-Up-Apps',3]],su:4,se:3,gm:60,ev:'S',ld:.3,b:5,r:4,f:{KR:1.4,BR:1.3},s:{},x:'Viral über TikTok, aber ethisch heikel (Selbstwert, Jugendliche) und Store-Ablehnungsrisiko.'},
+{n:'Hautanalyse & Pflegeroutine',c:'Körper & Beauty',d:'Selfie → Hautzustand, Routine, Produkte',t:'Grundmodell Beauty',a:[['Skan',4],['Lovi',4],['TroveSkin',3],['YouCam Skin',4]],su:4,se:3,gm:120,ev:'S',ld:.4,b:5,r:3,f:{KR:1.6,JP:1.3},s:{KR:1.2,JP:.5},x:'Viele Apps seit 2024, gutes Abo-Geschäft. Korea hat starke lokale Beauty-Apps (z. B. Hwahae).'},
+{n:'Kosmetik-Inhaltsstoff-Scanner',c:'Körper & Beauty',d:'Foto vom Produkt → INCI bewertet, passt zu deiner Haut?',t:'Gegenteil: Produkt statt Haut',a:[['Yuka (Kosmetik)',4],['INCI Beauty (FR)',4],['CodeCheck (DE)',4],['Think Dirty',3]],su:4,se:4,gm:25,ev:'S',ld:.7,b:4,r:2,f:{KR:1.4},s:{},x:'Gut besetzt, oft kostenlos.'},
+{n:'Haaranalyse & Haarausfall',c:'Körper & Beauty',d:'Foto vom Kopf → Haardichte, Verlauf, Optionen',t:'Nische von Haut',a:[['Hims/Keeps Tools (Lead-Funnel)',3],['Kleine Haar-Apps',2]],su:2,se:2,gm:15,ev:'S',ld:.4,b:5,r:3,f:{TR:1.5,SA:1.3,KR:1.2},s:{},x:'Spannend als Lead-Kanal für Kliniken (Türkei ist Hochburg für Haartransplantation).'},
+{n:'Zähne & Lächeln',c:'Körper & Beauty',d:'Foto vom Lächeln → Verfärbung, Ausrichtung, Aligner-Hinweis',t:'Nische von Haut',a:[['Aligner-Anbieter-Tools',2],['Kaum eigene Apps',1]],su:2,se:1,gm:5,ev:'S',ld:.4,b:4,r:4,f:{},s:{},x:'Eher B2B-Lead-Geschäft, medizinisch heikel.'},
+{n:'Übungs-Technik per Foto/Video',c:'Körper & Beauty',d:'Foto/Clip der Übung → Haltung, Fehler, Korrektur',t:'Gegenteil: Bewegung statt Essen',a:[['Tempo / Kemtai',3],['Form-Check-Funktionen in Gym-Apps',2]],su:3,se:2,gm:30,ev:'S',ld:.3,b:3,r:2,f:{},s:{},x:'Video statt Foto, technisch aufwendiger für den Kern.'},
+// ---------- Kaufen & Verkaufen
+{n:'Resell-Wert: Kleidung & Mode',c:'Kaufen & Verkaufen',d:'Foto → Marke, Zustand, realistischer Verkaufspreis auf Vinted/eBay',t:'Grundmodell Resell',a:[['Resell AI',3],['Value Scan',3],['RKFY Profit Identifier',2],['ThriftFlip',2],['ResalePal',2]],su:3.5,se:2,gm:30,ev:'T',ld:.9,b:5,r:1,f:{FR:1.6,DE:1.4,UK:1.3,IT:1.2,JP:1.3},s:{JP:1.5},x:'Seit 2025 viele neue kleine Apps, fast alle englisch und US-Preise. Lokale Preise (Vinted, Kleinanzeigen) sind die Lücke. Japan: Mercari hat eigene KI.'},
+{n:'Schnäppchen-Käufer (Gegenteil)',c:'Kaufen & Verkaufen',d:'Foto im Laden/Flohmarkt → ist das ein guter Preis? Wo günstiger?',t:'Gegenteil von Resell',a:[['Google Lens (kostenlos)',4],['Amazon Lens',3],['idealo (DE, Preisvergleich)',4]],su:3,se:3,gm:20,ev:'S',ld:.8,b:5,r:1,f:{DE:1.2},s:{},x:'Gratis-Konkurrenz von Google. Mehrwert nur mit Gebrauchtpreisen und Verhandlungstipps.'},
+{n:'Inserat-Generator (Foto → fertige Anzeige)',c:'Kaufen & Verkaufen',d:'Fotos → Titel, Beschreibung, Preis, Kategorie, direkt für Vinted/eBay/Kleinanzeigen',t:'Ausbau von Resell (Verkäufer)',a:[['eBay Magical Listing (eingebaut)',4],['Vendoo / List Perfectly (Crosslisting)',4],['Sell AI',3]],su:4,se:2,gm:60,ev:'S',ld:.9,b:5,r:2,f:{FR:1.5,DE:1.4,UK:1.2,IT:1.2,JP:1.2},s:{JP:1.5},x:'In Europa fehlt ein gutes Tool für Vinted + Kleinanzeigen. Kein offizielles Vinted-API: Text kopieren statt automatisch posten.'},
+{n:'Echtheits-Check Sneaker & Luxus',c:'Kaufen & Verkaufen',d:'Fotos → echt/fake-Einschätzung, Merkmale',t:'Käufer-Schutz zu Resell',a:[['Legit App',4],['CheckCheck',4],['Entrupy (mit Gerät)',5]],su:4,se:3,gm:40,ev:'S',ld:.3,b:4,r:4,f:{KR:1.4,JP:1.3,SA:1.5,US:1.1},s:{},x:'Gute Anbieter mit menschlichen Prüfern. Reine KI ohne Experten wirkt unglaubwürdig, Haftungsrisiko.'},
+{n:'Gebrauchtwagen-Check',c:'Kaufen & Verkaufen',d:'Fotos von Auto/Inserat → fairer Preis, sichtbare Mängel, Fragen an Verkäufer',t:'Käufer-App',a:[['mobile.de Preisbewertung',3],['CARFAX',4],['Kaum Foto-KI',1]],su:3,se:3,gm:20,ev:'S',ld:.8,b:4,r:3,f:{DE:1.4,US:1.2},s:{},x:'Hohe Kaufsumme, aber seltener Bedarf (Einmalkauf statt Abo).'},
+{n:'Autoschaden-Kostenschätzer',c:'Kaufen & Verkaufen',d:'Foto vom Schaden → Reparaturkosten, Werkstatt- oder Versicherungsweg',t:'Gegenteil von Gebrauchtwagen',a:[['Tractable (B2B Versicherer)',5],['Kaum Endkunden-Apps',1]],su:2,se:1,gm:8,ev:'S',ld:.7,b:4,r:3,f:{DE:1.3},s:{},x:'Technik existiert bei Versicherern, Endkunden-Lücke. Seltener Bedarf.'},
+{n:'Elektronik-Ankaufswert',c:'Kaufen & Verkaufen',d:'Foto vom Handy/Konsole → Ankaufpreis, beste Plattform',t:'Nische von Resell',a:[['rebuy / Back Market / Swappie (gratis)',4]],su:4,se:4,gm:3,ev:'S',ld:.7,b:4,r:1,f:{},s:{},x:'Ankaufportale zeigen Preise kostenlos.'},
+{n:'Hausrat-Inventar für Versicherung',c:'Kaufen & Verkaufen',d:'Fotos der Wohnung → Gegenstände und Wert für Hausratversicherung',t:'Gegenteil: behalten statt verkaufen',a:[['Sortly',3],['Encircle (B2B)',3]],su:2,se:1,gm:6,ev:'S',ld:.6,b:4,r:2,f:{DE:1.4},s:{},x:'Nützlich, aber selten genutzt. Partner: Versicherer.'},
+{n:'Ausmisten-Coach',c:'Kaufen & Verkaufen',d:'Foto vom Zimmer → behalten, spenden, verkaufen (mit Preis)',t:'Kombi aus Aufräumen + Resell',a:[['Kaum Apps',1],['Declutter-Apps ohne KI',2]],su:1.5,se:1,gm:5,ev:'S',ld:.8,b:5,r:1,f:{DE:1.2,JP:1.3},s:{},x:'Guter Einstieg in den Resell-Trichter, emotionales Thema.'},
+// ---------- Sammeln & Werte
+{n:'Sammelkarten-Wert (Pokémon, Sport, Magic)',c:'Sammeln & Werte',d:'Foto → Karte, Zustand (Grading-Schätzung), Marktpreis',t:'Grundmodell Sammeln',a:[['Collectr',4],['Ludex',4],['CardMavin',3],['TCGplayer App',4]],su:4,se:3,gm:80,ev:'S',ld:.5,b:5,r:1,f:{JP:2.5,US:1.3,KR:1.2,DE:1.0},s:{JP:-.5},x:'Großer Boom. In Europa fehlen Cardmarket-Preise in den meisten Apps.'},
+{n:'Münzen-Wert',c:'Sammeln & Werte',d:'Foto → Münze, Jahr, Fehlprägung, Wert',t:'Sammeln',a:[['CoinSnap',4],['Coin ID / CoinScan',3],['Numista (Datenbank)',4]],su:4,se:3,gm:42,ev:'R',ld:.5,b:5,r:1,f:{US:1.2,DE:1.2},s:{},x:'Recherchiert: ca. 3,5 Mio. $ Umsatz pro Monat in der Kategorie (Appfigures, 2025). Zielgruppe zahlt gut.'},
+{n:'Briefmarken-Wert',c:'Sammeln & Werte',d:'Foto → Marke, Katalognummer, Wert',t:'Sammeln',a:[['Stamp Identifier-Apps',3],['Colnect',3]],su:3,se:2,gm:6,ev:'S',ld:.6,b:5,r:1,f:{DE:1.6,UK:1.3,JP:1.2},s:{},x:'Ältere Zielgruppe, zahlungskräftig, schrumpfend.'},
+{n:'Antiquitäten & Kunst',c:'Sammeln & Werte',d:'Foto → Epoche, Herkunft, Schätzwert, Auktionsweg',t:'Sammeln',a:[['Antique Identifier-Apps',3],['Smartify (Museum, gratis)',3]],su:3,se:2,gm:15,ev:'S',ld:.6,b:5,r:2,f:{UK:1.4,FR:1.3,US:1.1},s:{},x:'Erbschaften und Haushaltsauflösungen sind ein guter Anlass.'},
+{n:'Vintage-Möbel & Designklassiker',c:'Sammeln & Werte',d:'Foto → Designer, Original oder Nachbau, Wiederverkaufswert',t:'Nische von Resell',a:[['Kaum Apps',1],['Pamono/1stDibs (Marktplätze)',3]],su:2,se:1,gm:5,ev:'S',ld:.7,b:5,r:2,f:{DE:1.3,IT:1.3},s:{},x:'Kleine, aber wertvolle Nische.'},
+{n:'Uhren-Wert',c:'Sammeln & Werte',d:'Foto → Modell, Referenz, Marktwert',t:'Sammeln',a:[['Chrono24 (Scanner eingebaut)',4],['WatchCharts',3]],su:3,se:3,gm:8,ev:'S',ld:.4,b:5,r:2,f:{JP:1.3,DE:1.2,SA:1.4},s:{},x:'Chrono24 deckt viel ab, kostenlos.'},
+{n:'Bücher, Platten & Spiele',c:'Sammeln & Werte',d:'Foto vom Regal → Wertvolle Stücke finden',t:'Nische von Resell',a:[['Discogs',4],['BookScouter',3],['PriceCharting',3],['momox (Ankauf)',3]],su:3,se:2,gm:8,ev:'S',ld:.7,b:5,r:1,f:{DE:1.2,JP:1.2},s:{},x:'Regal-Scan (viele Objekte in einem Foto) wäre ein echtes Plus.'},
+{n:'LEGO & Spielzeug',c:'Sammeln & Werte',d:'Foto → Set, Vollständigkeit, Wert, was baue ich daraus',t:'Sammeln + Bauen',a:[['Brickit',4],['BrickEconomy',3]],su:3,se:2,gm:8,ev:'S',ld:.4,b:4,r:1,f:{DE:1.3},s:{},x:'Brickit ist stark beim Bauen, schwach beim Wert.'},
+// ---------- Natur & Tiere
+{n:'Pflanzen bestimmen & pflegen',c:'Natur & Tiere',d:'Foto → Art, Pflege, Gießplan',t:'Grundmodell Erkennen',a:[['PictureThis',5],['Planta',4],['PlantNet (gratis)',4],['Flora Incognita (DE, gratis)',4]],su:5,se:5,gm:250,ev:'R',ld:.3,b:5,r:1,f:{},s:{},x:'Recherchiert: ca. 21 Mio. $ Umsatz pro Monat, 78 % aller Erkennungs-Apps (Appfigures, 2025). Sehr voll.'},
+{n:'Pflanzendoktor & Garten/Landwirtschaft',c:'Natur & Tiere',d:'Foto vom Blatt → Krankheit, Schädling, Behandlung',t:'Gegenteil: kranke statt neue Pflanze',a:[['Plantix (IN, sehr stark bei Bauern)',5],['PictureThis Diagnose',4],['Agrio',3]],su:4,se:3,gm:30,ev:'S',ld:.6,b:5,r:2,f:{IN:3,BR:2,ID:1.5},s:{IN:1.5},x:'Hobbygärtner gut versorgt. Landwirtschaft ist B2B mit wenig Geld pro Nutzer.'},
+{n:'Rasen & Unkraut',c:'Natur & Tiere',d:'Foto vom Rasen → Probleme, Plan, Produkte',t:'Nische von Pflanzen',a:[['Scotts My Lawn',3],['Kleine Apps',2]],su:3,se:2,gm:10,ev:'S',ld:.5,b:5,r:1,f:{US:1.4,UK:1.2,DE:1.1},s:{},x:'Saisonal, aber kaufkräftige Hausbesitzer.'},
+{n:'Pilze bestimmen',c:'Natur & Tiere',d:'Foto → Art, Verwechslungsgefahr',t:'Nische von Pflanzen',a:[['Picture Mushroom',3],['123Pilze / Pilzator (DE)',3]],su:3,se:3,gm:6,ev:'R',ld:.5,b:5,r:5,f:{DE:1.5,IT:1.8,FR:1.6,US:.8,JP:1.2},s:{},x:'Recherchiert: Kategorie unter 1 Mio. $ pro Monat. Lebensgefahr bei Fehlern, hohes Haftungsrisiko.'},
+{n:'Vögel & Wildtiere',c:'Natur & Tiere',d:'Foto/Ton → Art, Infos, Sammelbuch',t:'Erkennen',a:[['Merlin (Cornell, gratis)',5],['Picture Bird',3],['iNaturalist (gratis)',4]],su:4,se:4,gm:8,ev:'R',ld:.3,b:5,r:1,f:{},s:{},x:'Recherchiert: unter 1 Mio. $ pro Monat. Starke Gratis-Apps.'},
+{n:'Insekten, Spinnen & Zecken',c:'Natur & Tiere',d:'Foto → Art, gefährlich? Stich/Biss-Hinweis',t:'Erkennen',a:[['Picture Insect',3],['iNaturalist',4]],su:3,se:3,gm:6,ev:'R',ld:.3,b:5,r:3,f:{AU:1.5},s:{},x:'Recherchiert: unter 1 Mio. $ pro Monat.'},
+{n:'Steine, Mineralien & Kristalle',c:'Natur & Tiere',d:'Foto → Gestein, Wert, Sammlung',t:'Erkennen',a:[['Rock Identifier',4],['Rock Identifier (weitere Klone)',3]],su:4,se:3,gm:12,ev:'R',ld:.3,b:5,r:1,f:{},s:{},x:'Recherchiert: knapp über 1 Mio. $ pro Monat.'},
+{n:'Haustier-Gesundheit',c:'Natur & Tiere',d:'Foto von Haut, Auge, Kot, Figur → Einschätzung, Tierarzt nötig?',t:'Gegenteil: Tier statt Mensch',a:[['Petriage / Vet-Chat-Apps',3],['Pawp',3],['Kleine KI-Apps',2]],su:3,se:2,gm:25,ev:'S',ld:.5,b:5,r:3,f:{US:1.2,UK:1.2,BR:1.2},s:{},x:'Tierhalter zahlen viel. Gute Partnerschaft mit Online-Tierärzten möglich.'},
+{n:'Hunde- & Katzenrasse',c:'Natur & Tiere',d:'Foto → Rasse/Mischling, Charakter',t:'Erkennen',a:[['Dog Scanner',4],['Cat Scanner',3]],su:4,se:3,gm:6,ev:'S',ld:.2,b:5,r:1,f:{},s:{},x:'Spaß-App, kaum Abo-Bindung.'},
+{n:'Tierfutter-Scanner',c:'Natur & Tiere',d:'Foto der Zutatenliste → Qualität, Alternativen',t:'Gegenteil: Futter statt Tier',a:[['Kaum Apps',1],['Dog Food Advisor (Web)',3]],su:2,se:1,gm:4,ev:'S',ld:.8,b:4,r:2,f:{},s:{},x:'Lücke, aber geringe Zahlungsbereitschaft.'},
+{n:'Angeln: Fischart & Schonmaß',c:'Natur & Tiere',d:'Foto vom Fang → Art, Länge, Schonzeit, Regeln',t:'Erkennen',a:[['Fishbrain',4],['FishVerify',3]],su:4,se:2,gm:30,ev:'S',ld:.8,b:4,r:2,f:{US:1.5,AU:1.6,CA:1.5,DE:.8},s:{},x:'Fishbrain stark in USA. Regeln sind lokal (Länder/Bundesländer), das schützt.'},
+// ---------- Haus & Alltag
+{n:'Schimmel & Bauschaden',c:'Haus & Alltag',d:'Foto → Schimmel/Feuchte/Riss, wie schlimm, wer hilft',t:'Gegenteil: Wohnung statt Körper',a:[['Kaum Apps',1]],su:1.5,se:1,gm:6,ev:'S',ld:.6,b:5,r:3,f:{DE:1.5,UK:1.4},s:{},x:'Mieter-Thema in DE/UK. Guter Lead-Kanal für Handwerker.'},
+{n:'Handwerker-Kostenschätzer & DIY',c:'Haus & Alltag',d:'Foto vom Problem → Kosten, selbst machen oder Profi',t:'Gegenteil: reparieren statt verkaufen',a:[['Angi / Thumbtack (Vermittlung)',3],['MyHammer (DE)',3]],su:2,se:1,gm:15,ev:'S',ld:.7,b:5,r:2,f:{DE:1.3,US:1.1},s:{},x:'Lücke bei Preis-Einschätzung. Geld über Vermittlung statt Abo möglich.'},
+{n:'Einrichtung & Raumdesign',c:'Haus & Alltag',d:'Foto vom Raum → neue Gestaltung, Möbel kaufen',t:'Erkennen + Erzeugen',a:[['Interior AI',4],['RoomGPT',3],['Planner 5D',4],['IKEA Kreativ',4]],su:4,se:3,gm:80,ev:'S',ld:.3,b:3,r:1,f:{},s:{},x:'Bildgenerierung statt Bewertung, teurer im Betrieb.'},
+{n:'Flecken & Reinigung',c:'Haus & Alltag',d:'Foto vom Fleck/Stoff → so bekommst du es weg',t:'Alltag',a:[['Kaum Apps',1]],su:1,se:1,gm:1,ev:'S',ld:.5,b:5,r:1,f:{},s:{},x:'Netter Nutzen, aber selten und kostenlos per ChatGPT.'},
+{n:'Werkzeug, Teile & Warnleuchten',c:'Haus & Alltag',d:'Foto → Was ist das Teil? Was bedeutet die Lampe? Wo kaufen?',t:'Alltag',a:[['Dashboard-Light-Apps',2],['Google Lens',4]],su:2,se:2,gm:4,ev:'S',ld:.4,b:5,r:2,f:{},s:{},x:'Google Lens deckt viel ab.'},
+// ---------- Mode & Stil
+{n:'Outfit-Bewertung & Kleiderschrank',c:'Mode & Stil',d:'Foto vom Outfit → Note, Tipps, Kombinationen aus dem Schrank',t:'Gegenteil von Resell (behalten)',a:[['Whering',4],['Acloset',4],['Indyx',3]],su:3,se:3,gm:40,ev:'S',ld:.3,b:4,r:1,f:{KR:1.3},s:{},x:'Natürliche Brücke zu Resell: was du nie trägst, verkaufen.'},
+{n:'Farbtyp-Analyse',c:'Mode & Stil',d:'Selfie → Farbtyp (Frühling/Sommer...), passende Farben',t:'Nische von Outfit',a:[['Dressika / Colorwise',3],['Viele kleine Apps',2]],su:3,se:2,gm:30,ev:'S',ld:.3,b:5,r:1,f:{KR:2,JP:1.4},s:{KR:.8},x:'Großer TikTok-Trend, Korea ist Ursprung des Booms.'},
+{n:'Frisur-Vorschau',c:'Mode & Stil',d:'Selfie → passende Frisuren, Vorschau',t:'Erzeugen',a:[['YouCam / Hairstyle-Apps',4],['Hair AI',3]],su:4,se:3,gm:30,ev:'S',ld:.2,b:3,r:1,f:{},s:{},x:'Bildgenerierung, gut belegt.'},
+{n:'Make-up & Brillen-Beratung',c:'Mode & Stil',d:'Selfie → Gesichtsform, passende Brille/Make-up',t:'Nische von Haut',a:[['YouCam Makeup (Perfect Corp)',5],['Brillen-Händler-Tools',3]],su:4,se:4,gm:50,ev:'S',ld:.3,b:4,r:1,f:{KR:1.3},s:{},x:'Große Anbieter, B2B-Lizenzen an Marken.'},
+{n:'Tattoo-Vorschau & Design',c:'Mode & Stil',d:'Foto vom Körper + Idee → Vorschau, Design',t:'Erzeugen',a:[['Inkhunter',3],['Tattoo-AI-Apps',3]],su:3,se:3,gm:15,ev:'S',ld:.2,b:3,r:1,f:{BR:1.3,US:1.2},s:{},x:'Bildgenerierung, eher Einmalnutzung.'},
+{n:'Dating-Profilfoto-Check',c:'Mode & Stil',d:'Fotos → welches Bild wirkt am besten, Tipps',t:'Nische von Gesichts-Score',a:[['Photofeeler',4],['ROAST / RIZZ',3]],su:3,se:2,gm:30,ev:'S',ld:.3,b:5,r:2,f:{US:1.2,BR:1.2},s:{},x:'Hohe Kaufbereitschaft in kurzen Phasen.'},
+// ---------- Lernen & Papierkram
+{n:'Hausaufgaben-Löser',c:'Lernen & Papierkram',d:'Foto der Aufgabe → Lösungsweg',t:'Grundmodell Lernen',a:[['Photomath (Google)',5],['Gauth (ByteDance)',5],['Brainly',4],['Question.AI',4]],su:5,se:5,gm:900,ev:'S',ld:.5,b:4,r:2,f:{IN:2,ID:2},s:{},x:'Riesig, aber von Google und ByteDance dominiert. Nicht angreifbar.'},
+{n:'Korrektur-Helfer für Eltern & Lehrer',c:'Lernen & Papierkram',d:'Foto der Klassenarbeit/Hausaufgabe → Korrektur, Erklärung, Note',t:'Gegenteil vom Löser',a:[['CoGrader (Web, USA)',3],['Kaum deutsche Apps',1]],su:2,se:1,gm:15,ev:'S',ld:.9,b:5,r:2,f:{DE:1.5,FR:1.2,JP:1.2},s:{},x:'Lehrpläne und Sprache sind lokal: guter Schutz vor US-Konkurrenz.'},
+{n:'Behördenbrief erklärt',c:'Lernen & Papierkram',d:'Foto vom Brief (Finanzamt, Jobcenter, Vermieter) → was steht drin, Frist, nächster Schritt, Antwortentwurf',t:'Alltag',a:[['Kaum Apps',1],['ChatGPT (allgemein)',3]],su:2,se:1,gm:15,ev:'S',ld:.95,b:5,r:3,f:{DE:3,FR:1.5,IT:1.5,JP:1.3,US:.5,UK:.6,CA:.6,AU:.6},s:{},x:'Deutschland ist das Land der Briefe. Riesige Zielgruppe inkl. Zugewanderte. Rechtsberatungsgrenze beachten.'},
+{n:'Belege & Steuer',c:'Lernen & Papierkram',d:'Foto vom Kassenbon → Kategorie, Haushaltsbuch, Steuer-Hinweis',t:'Papierkram',a:[['Expensify',4],['Taxfix (DE)',4],['Finanzguru (DE)',4]],su:4,se:3,gm:20,ev:'S',ld:.8,b:4,r:2,f:{DE:1.3},s:{},x:'Gut besetzt durch Banking- und Steuer-Apps.'},
+{n:'Medikament & Beipackzettel',c:'Lernen & Papierkram',d:'Foto der Packung → einfach erklärt, Wechselwirkung-Hinweis',t:'Papierkram',a:[['Medisafe',4],['Apotheken-Apps',3]],su:3,se:2,gm:10,ev:'S',ld:.8,b:4,r:5,f:{DE:1.2,JP:1.2},s:{},x:'Hohes Haftungs- und Regulierungsrisiko.'},
+// ---------- Genuss & Reisen
+{n:'Wein-, Bier- & Whisky-Scanner',c:'Genuss & Reisen',d:'Foto vom Etikett → Bewertung, Preis, passendes Essen',t:'Genuss',a:[['Vivino (sehr stark)',5],['Distiller',4],['Untappd',4]],su:5,se:4,gm:40,ev:'S',ld:.5,b:5,r:1,f:{FR:1.3,IT:1.5,DE:1.2},s:{},x:'Vivino dominiert.'},
+{n:'Sehenswürdigkeit & Kunstwerk erklärt',c:'Genuss & Reisen',d:'Foto → Geschichte, Audioguide',t:'Reisen',a:[['Smartify',3],['Google Lens',4]],su:3,se:3,gm:10,ev:'S',ld:.4,b:4,r:1,f:{},s:{},x:'Kostenlose Alternativen.'},
+{n:'Speisekarte im Ausland',c:'Genuss & Reisen',d:'Foto der Karte → Übersetzung, Gericht erklärt, Bild',t:'Reisen',a:[['Google Translate (gratis)',5],['Papago (KR)',4]],su:4,se:4,gm:5,ev:'S',ld:.3,b:5,r:1,f:{},s:{},x:'Gratis gelöst.'},
+{n:'Kinder-Entdecker-App',c:'Genuss & Reisen',d:'Kind fotografiert Dinge → kindgerechte Erklärung, Sammelalbum, Quiz',t:'Gegenteil: Lernspiel statt Werkzeug',a:[['Kaum Apps',1],['Seek by iNaturalist (Natur)',4]],su:2,se:1,gm:10,ev:'S',ld:.8,b:4,r:3,f:{DE:1.2,JP:1.3,KR:1.3},s:{},x:'Eltern zahlen. Kinderschutz-Regeln (COPPA, DSGVO) beachten.'}
+];
+/*DATA_END*/
+const MK=[5,2,1,3,3,2,1,3,2,1,1,2, 2,4,4,2,2,1,2, 2,2,3,3,3,1,3,1,1, 3,3,1,2,1,3,2,2, 5,3,2,2,2,2,3,2,2,1,3, 1,2,3,1,1, 2,3,3,3,2,3, 5,1,1,3,2, 3,2,2,1];
+const U=[5,5,4,5,5,3,3,3,3,3,2,3, 3,2,3,2,2,1,3, 4,3,4,2,1,1,1,1,2, 4,3,2,2,2,2,2,2, 3,2,2,2,2,1,2,2,1,1,3, 1,1,2,1,1, 4,1,1,2,1,2, 5,4,2,4,2, 2,1,1,3];
+V.forEach((v,i)=>{v.mk=MK[i];v.u=U[i];v.q=Math.max(...v.a.map(a=>a[1]));});
+const MKF={en:.85,uk:.8,eu:.6,asia:.6,em:.5,in:.6};
+const QGAP={en:0,uk:0,eu:1,asia:1.2,em:1.2,in:.5};
+const LOC={US:0,UK:0,CA:0,AU:0,DE:0,IN:.3,FR:.5,IT:.5,BR:.5,MX:.5,TR:.6,ID:.6,JP:1,KR:1,SA:1};
+const DEFW={vol:25,open:15,qual:10,mkt:10,proof:10,dev:10,use:10,risk:10};
+const CRIT=[['vol','Marktvolumen'],['open','Freier Markt'],['qual','Schwäche der Konkurrenz-Apps'],['mkt','Wenig Konkurrenz-Werbung'],['dev','Geringer Entwicklungsaufwand'],['use','Nutzungshäufigkeit (Abo-Bindung)'],['risk','Geringes Risiko'],['proof','Zahlungsbereitschaft bewiesen']];
+const cl=(x,a=0,b=10)=>Math.max(a,Math.min(b,x));
+function satOf(v,c){let b;switch(c.g){case 'en':b=c.k==='US'?v.su:.85*v.su+.15*v.se;break;case 'uk':b=.6*v.su+.4*v.se;break;case 'eu':b=v.se;break;case 'asia':b=v.se-.8*v.ld;break;case 'em':b=v.se-v.ld;break;default:b=(v.su+v.se)/2-.5*v.ld}
+ b+=(v.s[c.k]||0);return cl(b,1,5);}
+function cell(v,c){const W=COUNTRIES.reduce((a,c)=>a+c.w,0)/0.84;
+ const pot=v.gm*c.w*(v.f[c.k]??1)/W; const s=satOf(v,c);
+ const so=v.s[c.k]||0; const qc=cl(v.q-(so>0?0:QGAP[c.g]*v.ld)+Math.max(0,so)*.5,1,5);
+ const mc=cl(v.mk*(c.k==='US'?1:MKF[c.g])+Math.max(0,so)*.5,1,5);
+ const sc={vol:cl(10*Math.log10(Math.max(pot,0.1)/0.1)/3.3),open:10*(5-s)/4,qual:10*(5-qc)/4,mkt:10*(5-mc)/4,dev:cl(2*v.b-v.ld*LOC[c.k]*2.5),use:2*v.u,risk:10-(v.r-1)*2.5,proof:10*(Math.max(v.su,v.se)-1)/4};
+ const open=Math.pow((5.5-s)/4.5,2);
+ const share=.002+.018*open*(sc.qual+sc.mkt)/20; // realistischer Anteil im 1. Jahr
+ return {k:c.k,pot,s,qc,mc,sc,un:pot*open,y1:pot*share};}
+function score(sc,w){let t=0,ws=0;for(const k in w){t+=sc[k]*w[k];ws+=w[k]}return ws?t/ws:0;}
+// Kosten-Schätzung (EUR) für eine weitere App auf dem gemeinsamen Kern + Start in einem Land
+function costOf(v,c,x){const dev={5:3000,4:6000,3:12000,2:20000,1:30000}[Math.round(v.b)];const loc=LOC[c.k]*3000+v.ld*(c.k==='US'||c.k==='DE'?500:2000);const mkt=1000+x.mc*1500;return {dev,loc,mkt,total:dev+loc+mkt};}
+// ---- Neues Kostenmodell (Stand 27.11.2026): keine bezahlten Entwickler, Bau mit Claude-Abo, Werbung zunächst 0
+const ORGW={vol:20,open:25,qual:10,mkt:15,proof:10,dev:10,use:5,risk:5};
+const ECON={price:39.99, apple:0.15, appleAcct:99, appsShare:20, eurPerSession:2.5, ctPerPhoto:0.3};
+const PHOTOS={5:4,4:2,3:1,2:0.4,1:0.1}; // Fotos pro Tag je zahlendem Nutzer
+function buildOf(v,c){
+  const parts=[['Grundpaket: KI-Anweisung, Ergebnis-Ansicht, Name/Farben/Icon, Paywall- und Store-Texte DE+EN',2]];
+  if(v.c==='Kaufen & Verkaufen'||v.c==='Sammeln & Werte')parts.push(['Preisdaten-Anbindung (z. B. eBay-Verkaufspreise, Cardmarket)',2]);
+  if(v.b<=3)parts.push(['Bilderzeugung oder Video statt nur Bewertung',3]);
+  else if(v.b===4)parts.push(['Zusatzmodul (Datenbank, Mehrfach-Erkennung o. Ä.)',1]);
+  if(v.r>=4)parts.push(['Sicherheits- und Haftungstexte, vorsichtige KI-Anweisung',1]);
+  const locS=Math.round(LOC[c.k]*v.ld*4*10)/10; if(locS>0)parts.push(['Land: Übersetzung, lokale Plattformen und Preise',locS]);
+  const sessions=parts.reduce((a,p)=>a+p[1],0);
+  return {parts,sessions,claudeEur:sessions*ECON.eurPerSession};
+}
+function econOf(v){const aiYear=PHOTOS[v.u]*365*ECON.ctPerPhoto/100;const net=ECON.price*(1-ECON.apple)-aiYear;return {aiYear,net};}
+function organic(x){return x.y1*(0.1+0.5*(5-x.mc)/4);} // ohne eigene Werbung: weniger Reichweite, stärker gebremst wo Konkurrenz viel wirbt
+
+const TIER={US:1,UK:1,CA:1,AU:1,DE:1,FR:2,IT:2,BR:2,MX:2,TR:2,ID:2,IN:2,JP:3,KR:3,SA:3};
+const ADW={vol:30,open:20,qual:10,mkt:15,proof:5,dev:15,use:5,risk:0};
+let W=Object.assign({},ORGW), selId=null, selC=null, RANKMODE='cash', MINNOTE=6;
+const $=s=>document.querySelector(s);
+const fmtM=x=>x>=10?x.toFixed(0):x>=1?x.toFixed(1):x.toFixed(2);
+const fmtE=x=>Math.round(x).toLocaleString('de-DE')+' €';
+const round500=x=>Math.round(x/500)*500;
+const cname=k=>COUNTRIES.find(c=>c.k===k).n;
+const locPart=b=>(b.parts.find(p=>p[0].startsWith('Land'))||[0,0])[1];
+function heatVar(r){return r<.15?'--h0':r<.35?'--h1':r<.55?'--h2':r<.72?'--h3':r<.88?'--h4':'--h5';}
+
+function computeAll(){
+  const rows=V.map((v,id)=>{
+    const cells=COUNTRIES.map(c=>{const x=cell(v,c);x.sum=score(x.sc,W);x.b=buildOf(v,c);x.org=organic(x);return x});
+    const sorted=cells.slice().sort((a,b)=>b.sum-a.sum);
+    const pot=cells.reduce((a,x)=>a+x.pot,0);
+    const act=cells.filter(x=>x.sum>=MINNOTE); const used=act.length?act:[sorted[0]];
+    const sessions=used[0].b.sessions-locPart(used[0].b)+used.reduce((a,x)=>a+locPart(x.b),0);
+    const claude=sessions*ECON.eurPerSession, appleShare=ECON.appleAcct/ECON.appsShare;
+    const e=econOf(v);
+    const revOrg=used.reduce((a,x)=>a+x.org,0)*1e6*0.92*(1-ECON.apple); // € nach Apple-Anteil
+    const aiCost=revOrg/ECON.price*e.aiYear/(1-ECON.apple);
+    const cash=appleShare; const total=claude+cash;
+    const breakeven=Math.max(1,Math.ceil(total/e.net));
+    return {id,v,cells,sorted,best:sorted[0],pot,used,sessions,claude,cash,total,e,revOrg,net:revOrg-aiCost,breakeven,roi:(revOrg-aiCost)/total};
+  });
+  rows.sort((a,b)=>RANKMODE==='cash'?b.net-a.net:b.best.sum-a.best.sum); rows.forEach((r,i)=>r.rank=i+1);
+  return rows;
+}
+function wave(rank){return rank<=10?['Welle 1','w1']:rank<=30?['Welle 2','w2']:rank<=50?['Welle 3','w3']:['lohnt nicht','w0'];}
+
+function renderWeights(){
+  const box=$('#weights'); box.innerHTML='';
+  const tot=Object.values(W).reduce((a,b)=>a+b,0)||1;
+  CRIT.forEach(([k,l])=>{const lab=document.createElement('label');lab.htmlFor='w_'+k;
+    lab.innerHTML=`<span>${l}</span><span class="num">${Math.round(W[k]/tot*100)} %</span><input type="range" min="0" max="40" step="1" id="w_${k}" value="${W[k]}">`;
+    lab.querySelector('input').addEventListener('input',e=>{W[k]=+e.target.value;renderAll(false)});box.appendChild(lab);});
+}
+function updateWeightLabels(){const tot=Object.values(W).reduce((a,b)=>a+b,0)||1;CRIT.forEach(([k])=>{const i=$('#w_'+k);if(i)i.previousElementSibling.textContent=Math.round(W[k]/tot*100)+' %'});}
+
+let ROWS=[];
+function renderWaves(){
+  const tb=$('#waves tbody'); tb.innerHTML='';
+  ROWS.forEach(r=>{const [wl,wc]=wave(r.rank);const tr=document.createElement('tr');tr.tabIndex=0;if(r.id===selId)tr.className='sel';
+    tr.innerHTML=`<td class="num">${r.rank}</td><td><b>${r.v.n}</b><div class="small muted">${r.v.c} · ${r.v.t}</div></td><td><span class="chip ${wc}">${wl}</span></td><td class="num">${r.best.sum.toFixed(1)}</td><td>${r.used.length>3?r.used.length+' Länder, v. a. '+r.sorted.slice(0,3).map(x=>x.k).join(', '):r.used.map(x=>x.k).join(', ')}</td><td class="num">${fmtE(round500(r.net))}</td><td class="num">${String(Math.round(r.sessions)).replace('.',',')} Sitzungen</td><td class="num">${fmtE(r.total)}</td><td class="num">${r.breakeven} ${r.breakeven===1?'Kunde':'Kunden'}</td><td><span class="ev ${r.v.ev}">${r.v.ev}</span></td>`;
+    tr.addEventListener('click',()=>select(r.id,r.best.k));tr.addEventListener('keydown',e=>{if(e.key==='Enter')select(r.id,r.best.k)});tb.appendChild(tr);});
+  const t=ROWS[0]; $('#f1').textContent=t.v.n; $('#f1t').textContent=(RANKMODE==='cash'?`Grob ${fmtE(round500(t.net))} im 1. Jahr ohne Werbung. `:`Note ${t.best.sum.toFixed(1)} in ${cname(t.best.k)}. `)+`Danach: ${ROWS.slice(1,4).map(r=>r.v.n).join(', ')}.`;
+  $('#skip').innerHTML=ROWS.slice(-12).reverse().map(r=>`<li>${r.v.n} <span class="muted">(Note ${r.best.sum.toFixed(1)}, Jahr 1 ca. ${fmtE(round500(r.net))})</span></li>`).join('');
+}
+
+function renderHeat(){
+  const mode=$('#mode').value, cl=$('#cluster').value, sb=$('#sortBy').value;
+  let rows=ROWS.filter(r=>cl==='all'||r.v.c===cl);
+  if(sb==='rank')rows.sort((a,b)=>a.rank-b.rank);else rows.sort((a,b)=>b.cells.find(x=>x.k===sb).sum-a.cells.find(x=>x.k===sb).sum);
+  const val=x=>mode==='score'?x.sum:mode==='pot'?x.pot:mode==='sat'?x.s:x.org*1000*0.92;
+  let max=0; rows.forEach(r=>r.cells.forEach(x=>{max=Math.max(max,val(x))}));
+  $('#heat thead').innerHTML='<tr><th>#</th><th>Idee</th>'+COUNTRIES.map(c=>`<th class="cc" title="${c.n}">${c.k}</th>`).join('')+'</tr>';
+  const tb=$('#heat tbody'); tb.innerHTML='';
+  rows.forEach(r=>{const tr=document.createElement('tr');if(r.id===selId)tr.className='sel';
+    let h=`<td class="num">${r.rank}</td><td class="name"><b>${r.v.n}</b></td>`;
+    r.cells.forEach(x=>{const v=val(x);let rel;
+      if(mode==='score')rel=Math.max(0,(v-4.5)/(Math.max(max,7.5)-4.5));else if(mode==='sat')rel=(v-1)/4;else rel=Math.log10(1+v*10)/Math.log10(1+max*10);
+      const dark=rel>=.72;
+      const txt=mode==='score'||mode==='sat'?v.toFixed(1):mode==='pot'?fmtM(v):Math.round(v);
+      h+=`<td class="c" data-k="${x.k}" style="background:var(${heatVar(rel)});color:${dark?'var(--hink)':'var(--ink)'}" title="${cname(x.k)}: Note ${x.sum.toFixed(1)}, Markt ${fmtM(x.pot)} Mio. $, Abdeckung ${x.s.toFixed(1)}/5">${txt}</td>`});
+    tr.innerHTML=h;
+    tr.addEventListener('click',e=>{const k=e.target.closest('td.c')?.dataset.k||r.best.k;select(r.id,k)});tb.appendChild(tr);});
+  const lg={score:'Nutzwert-Note (dunkler = höhere Priorität)',pot:'Marktvolumen der Kategorie im Land, Mio. $ pro Jahr',sat:'Marktabdeckung (dunkler = voller)',y1:'Umsatz-Chance im 1. Jahr ohne Werbung, Tsd. €'}[mode];
+  $('#legend').innerHTML=`<span>${lg}</span>`+['--h0','--h1','--h2','--h3','--h4','--h5'].map(v=>`<span><span class="sw" style="background:var(${v})"></span></span>`).join('');
+}
+
+function renderCombos(){
+  const all=[];ROWS.forEach(r=>r.cells.forEach(x=>all.push({r,x})));all.sort((a,b)=>b.x.sum-a.x.sum);
+  const tb=$('#combos tbody');tb.innerHTML='';
+  all.slice(0,40).forEach(({r,x},i)=>{const tr=document.createElement('tr');tr.tabIndex=0;
+    tr.innerHTML=`<td class="num">${i+1}</td><td>${r.v.n}</td><td>${cname(x.k)}</td><td class="num"><b>${x.sum.toFixed(1)}</b></td><td class="num">${fmtM(x.pot)} Mio. $</td><td class="num">${x.s.toFixed(1)} / 5</td><td class="num">${x.qc.toFixed(1)} / 5</td><td class="num">${x.mc.toFixed(1)} / 5</td><td class="num">${fmtE(round500(x.org*1e6*0.92*(1-ECON.apple)))}</td>`;
+    tr.addEventListener('click',()=>select(r.id,x.k));tb.appendChild(tr);});
+}
+
+function renderDetail(){
+  const r=ROWS.find(r=>r.id===selId)||ROWS[0]; const k=selC||r.best.k; const x=r.cells.find(c=>c.k===k);
+  const [wl,wc]=wave(r.rank);
+  $('#dTitle').textContent='Detail: '+r.v.n;
+  const opts=COUNTRIES.map(c=>`<option value="${c.k}" ${c.k===k?'selected':''}>${c.n} (${r.cells.find(z=>z.k===c.k).sum.toFixed(1)})</option>`).join('');
+  $('#detail').innerHTML=`
+  <div style="display:grid;gap:12px;min-width:0">
+    <div class="row"><span class="chip ${wc}">${wl} · Platz ${r.rank}</span><span class="small muted">${r.v.c} · ${r.v.t}</span></div>
+    <p><b>Was die App macht:</b> ${r.v.d}</p>
+    <p class="small">${r.v.x}</p>
+    <div><h3 style="margin-bottom:6px">Bestehende Apps und ihre Funktionalität</h3><div class="apps">${r.v.a.map(a=>`<div><span>${a[0]}</span><span class="dots" aria-label="${a[1]} von 5">${'●'.repeat(a[1])}${'○'.repeat(5-a[1])}</span></div>`).join('')}</div>
+    <p class="small muted" style="margin-top:6px">Funktionsnoten sind meine Einschätzung. Marktgröße: <span class="ev ${r.v.ev}">${r.v.ev}</span> ${({R:'recherchiert',T:'Anker recherchiert, Rest geschätzt',S:'geschätzt'})[r.v.ev]}.</p></div>
+    <div><h3 style="margin-bottom:6px">Bauaufwand mit Claude (${cname(k)})</h3><div class="apps">${x.b.parts.map(p=>`<div><span>${p[0]}</span><span class="num">${String(p[1]).replace('.',',')} Sitz.</span></div>`).join('')}<div><b>Summe</b><span class="num"><b>${String(Math.round(x.b.sessions*10)/10).replace('.',',')} Sitzungen ≈ ${fmtE(x.b.claudeEur)}</b></span></div></div></div>
+  </div>
+  <div style="display:grid;gap:12px;align-content:start;min-width:0">
+    <div class="row"><label for="dc" class="small muted">Land</label><select id="dc">${opts}</select></div>
+    <div class="row" style="gap:18px"><div><div class="eyebrow">Note</div><div class="num" style="font-size:28px;font-weight:600">${x.sum.toFixed(1)}</div></div>
+      <div><div class="eyebrow">Marktvolumen</div><div class="num">${fmtM(x.pot)} Mio. $/Jahr</div></div>
+      <div><div class="eyebrow">Abgedeckt</div><div class="num">${Math.round((x.s-1)/4*100)} %</div></div>
+      <div><div class="eyebrow">Jahr 1 ohne Werbung</div><div class="num">${fmtE(round500(x.org*1e6*0.92*(1-ECON.apple)))}</div></div></div>
+    <div class="bars">${CRIT.map(([c,l])=>`<div class="bar"><span>${l}</span><span class="t"><i style="width:${x.sc[c]*10}%"></i></span><span class="num">${x.sc[c].toFixed(1)}</span></div>`).join('')}</div>
+    <div class="card small" style="padding:12px"><b>Pro zahlendem Kunden und Jahr</b>
+      <div class="apps"><div><span>Jahresabo</span><span class="num">${ECON.price.toLocaleString('de-DE')} €</span></div>
+      <div><span>Apple-Provision 15 %</span><span class="num">−${(ECON.price*ECON.apple).toLocaleString('de-DE',{maximumFractionDigits:2})} €</span></div>
+      <div><span>KI-Kosten (${String(PHOTOS[r.v.u]).replace('.',',')} Fotos/Tag × 0,3 ct)</span><span class="num">−${r.e.aiYear.toLocaleString('de-DE',{maximumFractionDigits:2})} €</span></div>
+      <div><b>Bleibt dir</b><span class="num"><b>${r.e.net.toLocaleString('de-DE',{maximumFractionDigits:2})} €</b></span></div></div></div>
+  </div>`;
+  $('#dc').addEventListener('change',e=>{selC=e.target.value;renderDetail();renderHeat()});
+}
+function select(id,k){selId=id;selC=k;renderDetail();renderWaves();renderHeat();$('#detailSec').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}
+
+function renderCountries(){
+  $('#ctab tbody').innerHTML=COUNTRIES.map(c=>`<tr><td>${c.n}</td><td class="num">${c.w.toLocaleString('de-DE')} %</td><td class="num">${c.ltv?c.ltv.toLocaleString('de-DE')+' $':'–'}</td><td class="num">${c.px?c.px.toLocaleString('de-DE')+'×':'–'}</td><td><span class="chip ${['','w1','w2','w3'][TIER[c.k]]}">Stufe ${TIER[c.k]}</span></td></tr>`).join('');
+}
+function setMode(m){RANKMODE=m;W=Object.assign({},m==='cash'?ORGW:ADW);$('#mCash').classList.toggle('on',m==='cash');$('#mAd').classList.toggle('on',m==='ad');renderAll(true);}
+function renderAll(first){ROWS=computeAll(); if(first){renderWeights()}else updateWeightLabels(); renderWaves(); renderHeat(); renderCombos(); renderDetail();}
+
+(function init(){
+  const cls=[...new Set(V.map(v=>v.c))];
+  $('#cluster').innerHTML='<option value="all">Alle Bereiche</option>'+cls.map(c=>`<option>${c}</option>`).join('');
+  $('#sortBy').innerHTML='<option value="rank">Sortiert nach Gesamtrang</option>'+COUNTRIES.map(c=>`<option value="${c.k}">Sortiert nach ${c.n}</option>`).join('');
+  ['#cluster','#sortBy','#mode'].forEach(s=>$(s).addEventListener('change',renderHeat));
+  $('#mCash').addEventListener('click',()=>setMode('cash'));
+  $('#mAd').addEventListener('click',()=>setMode('ad'));
+  renderCountries(); renderAll(true);
+})();
+</script>
