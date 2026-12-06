@@ -14,6 +14,14 @@ liegen im Repo; der Projektordner ist nur noch Ablage für Bilder und Rohdaten.
 | Artifacts (claude.ai) | Fragebogen https://claude.ai/artifact/BffxDx4sMr9bX7HM8BgENY (DB `bogen/aktuell`, nur mit url= veröffentlichen), Plan https://claude.ai/artifact/UpJbarSTJiyNhgkHrevoQQ, Zeitplan https://claude.ai/artifact/BXffZGtGD6DfkXHNfY26Vi, GainPlate-Neuaufbau https://claude.ai/artifact/C8PTozusPngDPEdjQNzAM7 |
 | Steuerung | `koordination/zugang1/APPS-ALLE-STEUERUNG.md`, Pakete `koordination/aufgaben/`, Skripte `koordination/zugang1/{vorrat.py,prs.sh,gp_pakete.py}` |
 
+## Wissen aus Chats und Gedächtnis
+- Gedächtnis von Zugang 1 als Dateien: `koordination/zugang1/gedaechtnis/` (Einstieg `LIESMICH.md` dort; geprüft 6.12. 17:10 UTC: deckt die Notizen ab, Geschäftliches/Geld/Recht nur in Drive).
+- Regeln und Entscheidungen von heute (Reserve 10 % Konto 1, Lastverteilung, ein Fenster je Bereich, Pakete nur ein Strang): `koordination/zugang1/ALLGEMEIN.md`, `koordination/zugang2/ALLGEMEIN.md`, `koordination/STATUS.md`.
+- Offene Punkte der Steuerung: `koordination/zugang1/APPS-ALLE-STEUERUNG.md` (u. a. DA-0032-Fragebogen-Karte, PR 191 beim Einmischen Mi 9.12., Wiederwert-Preise 11.12.).
+- Termine (aus STATUS.md/Plan): GainPlate gebaut 17.12., Test-Fassung 20.12. (externer TestFlight-Test, Vorbereitung ab 15.12., Einreichen nur mit Niels' Ja), 31.12.
+- Apotheke: `apotheke/LIESMICH.md` (für „Apotheke · Gehirn · Teil 1“).
+- App-Stränge: `gainplate/LIESMICH.md`, `wiederwert/LIESMICH.md` (je mit geplanten Aufgaben).
+
 ## Geplante Aufgaben (Stand 6.12. 17:05 UTC, alle im Claude-Projekt „App bauen“)
 Strang „Apps · Alle · Steuerung“ (Sitzung session_01MbRKuBYLritiTcWFmyQTcG) – werden gelöscht, sobald „Apps · Koordination · Teil 1“ in STATUS.md „Steuerung übernommen“ bestätigt:
 - trig_0169C55iXX5srZdbKKRdB5zh Optimierungs-Schleife, täglich 13:21 Wien (Fragebogen auswerten, Termine, eigene Punkte: Cal-AI-Original Drive 1y_LCbT806JkHO4gso6w8GLdK0Hb8PRNQ, Geschäftsadresse-Karte bis 14.12., Gewerbe-Anleitung bis 15.12., Übergabe 15/15)
