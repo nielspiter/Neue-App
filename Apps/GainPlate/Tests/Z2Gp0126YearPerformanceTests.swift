@@ -9,9 +9,10 @@ import PhotoCore
 /// Gemessen wird der Median aus 5 Läufen nach einem Aufwärmlauf. Die Grenze liegt mit großem Abstand über dem
 /// gemessenen Wert (Lehre 6.12.: eine knappe 50-ms-Grenze scheiterte auf den geteilten CI-Macs mit 51 bis 65 ms).
 final class Z2Gp0126YearPerformanceTests: XCTestCase {
-    /// Grenze je Seite und für alle zusammen (Millisekunden).
-    private let pageLimitMs: Double = 2000
-    private let combinedLimitMs: Double = 5000
+    /// Grenze je Seite und für alle zusammen (Millisekunden). Gemessen auf der CI (6.12.): Heute 8,4 ms, Verlauf 2,1 ms,
+    /// Fortschritt 34,5 ms, Summe 45,1 ms; die Grenzen liegen mehr als Faktor 10 darüber.
+    private let pageLimitMs: Double = 500
+    private let combinedLimitMs: Double = 1000
     static var results: [String: Double] = [:]
     private let days = 365
     private let mealsPerDay = 4
