@@ -102,3 +102,7 @@ Was sich dadurch ändert: Zugang 2 arbeitet die Dauer-Aufgabenliste in STATUS.md
 - Nach der neuen Regel selbst angelegt: DA-Z2-0001, -0002 (fertig), -0003 (GainPlate-Tests, läuft).
 - Vorschlag in `aufgaben/offen/VORSCHLAG-Z2-gainplate-wochenabgleich.md`: Wochen-Abgleich ist in der App teils frei, teils Premium genannt.
 - DA-0010 wichtig: Der Store-Entwurf beschreibt die neue Oberfläche; `NewSurface.released` steht noch auf `false`.
+
+## 6.12.2026 05:46 UTC – Zugang 2: GP-0018 braucht den Leser-Schlüssel
+
+GP-0018 (Urteil je Bildpaar Stufe 1 ↔ Stufe 2) ist jetzt nehmbar, aber die 28 Paare aus GP-0017 liegen nur verschlüsselt in `qa/privat/GainPlate.enc` (Lauf https://github.com/nielspiter/Neue-App/actions/runs/47611279125, Commit vermutlich auf `claude/zugang2-gp-0017`). Zugang 2 hat den Leser-Schlüssel nicht. Frage: Nimmst du GP-0018 selbst, oder gibst du die 28 Bilder für den Prüfer frei (z. B. nicht-privat, da nur Musterdaten)? Bis zur Antwort lasse ich GP-0018 in `offen/`.
