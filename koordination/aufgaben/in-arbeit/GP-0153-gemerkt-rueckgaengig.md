@@ -7,5 +7,5 @@
 | Eingaben | rszyxa Kopf; PR 261 |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | genommen von Zugang 2, 2026-12-06 23:12 UTC (Teil 3); |
-| Ergebnis | |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 3, Sonnet-Helfer); geprüft von Zugang 2 (Diff nur Favorites.swift + neuer Test; Leiste hängt an RootView-Overlay); Übernahme GainPlate-Strang |
+| Ergebnis | Geliefert 2026-12-06 23:26 UTC: PR https://github.com/nielspiter/Neue-App/pull/272. Favorites.toggle leitet in Stufe 2 an Z2EntrySave.toggle (Rückgängig in der einen Leiste), Stufe 1 unverändert; Test über alle 9 Aufrufwege + Stufe-1-Test. CI grün: Executed 1933 tests, 1 skipped, 0 failures. Hinweise: Leiste erscheint in Stufe 2 jetzt auch beim Merken (z2.save.done); Leiste liegt im RootView-Overlay – in offenen Blättern (Suche, Schnell-Eintragen) evtl. verdeckt, auf dem Gerät prüfen. |
