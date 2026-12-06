@@ -206,7 +206,7 @@ struct AppDataScreen: View {
         storedKeys += ProtectionDefaults.allKeys
         // F7–F9: Mahlzeitenplätze, Nährstoffziele mit Verlauf, angeheftete Nährstoffe, Wahl im Willkommen.
         storedKeys += [MealSlots.storageKey, NutrientTargets.storageKey, NutrientTargets.historyKey, NutrientPins.storageKey,
-                       FirstStart.chosenKey]
+                       FirstStart.chosenKey, Z2StartName.askedKey, Z2StartPace.doneKey]
         // Entscheidung 30.11.2026: Profilname, gemerkter Schritte-Schnitt und die Alkohol-Schalter.
         storedKeys += [ProfileName.storageKey, StepsActivity.averageKey, StepsActivity.averageDateKey,
                        NutrientPrefs.alcoholFieldKey, NutrientPrefs.alcoholShownKey]

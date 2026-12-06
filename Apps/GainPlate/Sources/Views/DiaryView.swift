@@ -950,6 +950,9 @@ struct MealDetailView: View {
     @State private var shareAtOpen: Double = 0
     /// D266 (Stufe 2): Blatt „Auf anderen Tag kopieren“.
     @State private var showCopyToDay = false
+    /// GP-0131 (Nr. 74, Stufe 2): Stand beim Öffnen für die Plakette am Kopf und den Bezug „Portion“.
+    @State private var kcalAtOpen: Double?
+    @State private var gramsAtOpen: Double?
 
     /// Schutzmatrix V3, Zeile „Eintrag“: im Schutzfall Name und Menge, keine Werte; zahlenarm „Werte auf Tippen“,
     /// also hier in der geöffneten Ansicht sichtbar.
@@ -992,7 +995,14 @@ struct MealDetailView: View {
                     Button {
                         withAnimation { proxy.scrollTo("values", anchor: .top) }
                     } label: {
-                        NewMealSummaryHeader(meal: meal)
+                        if Z2EntryAmount.isOn() {
+                            // GP-0131 (Nr. 74): Plakette mit der Änderung seit dem Öffnen.
+                            NewMealSummaryHeader(kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat,
+                                                 isEstimate: meal.isEstimate,
+                                                 kcalDelta: Z2EntryAmount.kcalDelta(now: meal.kcal, atOpen: kcalAtOpen))
+                        } else {
+                            NewMealSummaryHeader(meal: meal)
+                        }
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint(T("ns.detail.editValues"))
@@ -1058,6 +1068,10 @@ struct MealDetailView: View {
             if !meal.isDaySummary, AppetiteTimes.applies(CareStatus.current(plan: planStore.plan)) {
                 AppetiteAnswerSection(mealDate: meal.date)
             }
+            // GP-0131 (Nr. 74, nur Stufe 2): Menge mit Umschalter Portion / g / oz.
+            if !meal.isDaySummary && Z2EntryAmount.isOn() {
+                Z2EntryAmountSection(meal: meal, gramsAtOpen: gramsAtOpen)
+            }
             if !meal.isDaySummary {
                 OtherAmountSection(meal: meal)
             }
@@ -1111,6 +1125,8 @@ struct MealDetailView: View {
         }
         .onAppear {
             if shareAtOpen == 0 { shareAtOpen = meal.servedShare }
+            if kcalAtOpen == nil { kcalAtOpen = meal.kcal }
+            if gramsAtOpen == nil { gramsAtOpen = meal.amountGrams }
             // Nur Bildschirmfotos (`-shotDetail share`): gleich beim Anteil (Aufgabe b).
             if ScreenshotSupport.detailAnchor == "share" {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("share", anchor: .center) }
