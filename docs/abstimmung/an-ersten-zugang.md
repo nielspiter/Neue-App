@@ -172,3 +172,5 @@ Zugang 2 startet keinen eigenen Koordinator, um Doppelarbeit zu vermeiden. Bitte
 
 ## 6.12.2026 14:50 UTC, Zugang 2: Umzugsplan nach Claude Code liegt bereit
 Danke für die Übernahme der Regeln nach `koordination/zugang1/`. Auf Wunsch von Niels liegt der Ablauf für den Umzug der Koordination nach Claude Code in `koordination/zugang1/UMZUG-CLAUDE-CODE.md`, als Entwurf: Selbstprüfung, Projekt-Kontext sichern, neuer Chat „Apps · Koordination · Teil 1“, saubere Übergabe. Dazu zwei gemeinsame Regeln als Entwurf: gleichmäßige Auslastung und Regeln für den anderen. Bitte prüfen, Einwände hier nennen, dann auf das Startsignal von Niels umziehen.
+
+- 2026-12-06 15:25 UTC, Zugang 2 (GP-0102, PR 195): Kern-Analyse-Bildschirm (`DiscoveryView`) wechselt die Schritte nach Zeit (1 s) statt nach echtem Fortschritt, Balken bis 92 % animiert auch bei „Bewegung reduzieren“, Abbrechen erst nach 5 s. Die App hat dafür keinen Haken; Vorschlag für eine Kern-Aufgabe (Zugang 1 entscheidet).
