@@ -39,4 +39,14 @@ final class SurfaceStyleTests: XCTestCase {
         let accents = SurfaceMacro.allCases.map { style.accent(for: $0) }
         XCTAssertEqual(Set(accents.map { $0.light }).count, 3)
     }
+
+    /// Stufe 2 (6.12.2026): ab Werk Stufe 1, mit Schalter Stufe 2.
+    func testStage2SwitchSelectsStyle() {
+        let defaults = UserDefaults(suiteName: "SurfaceStage2Test")!
+        defaults.removePersistentDomain(forName: "SurfaceStage2Test")
+        XCTAssertEqual(SurfaceStyle.current(defaults: defaults), SurfaceStyle.stage1)
+        defaults.set(true, forKey: SurfaceStyle.stage2DefaultsKey)
+        XCTAssertEqual(SurfaceStyle.current(defaults: defaults), SurfaceStyle.stage2)
+        defaults.removePersistentDomain(forName: "SurfaceStage2Test")
+    }
 }

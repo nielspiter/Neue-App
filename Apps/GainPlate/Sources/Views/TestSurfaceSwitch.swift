@@ -5,6 +5,7 @@ import SwiftUI
 /// App-Store-Fassung nie sichtbar (`DepthTestLog.isAvailable`, Sandbox-Beleg).
 struct TestSurfaceSwitch: View {
     @AppStorage(NewSurface.defaultsKey) private var on = NewSurface.testDefault
+    @AppStorage(SurfaceStyle.stage2DefaultsKey) private var stage2 = false
 
     var body: some View {
         if DepthTestLog.isAvailable && !NewSurface.released {
@@ -12,6 +13,14 @@ struct TestSurfaceSwitch: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("ns.test.switch"))
                     Text(T("ns.test.switch.d")).font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            if on {
+                Toggle(isOn: $stage2) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("ns.test.stage2"))
+                        Text(T("ns.test.stage2.d")).font(.footnote).foregroundStyle(.secondary)
+                    }
                 }
             }
         }

@@ -4328,6 +4328,8 @@
 /* Test-Schalter nahe Fassung */
 "ns.test.switch" = "New layout (test)";
 "ns.test.switch.d" = "Test version only: switch between the previous and the new layout. Your entries stay the same.";
+"ns.test.stage2" = "Own look (test)";
+"ns.test.stage2.d" = "Test version only: new colours and shapes instead of the current look. Applies after the next app launch. Your entries stay the same.";
 
 /* Auflage Angaben und Kennzeichen */
 "pd1.sex" = "Sex";

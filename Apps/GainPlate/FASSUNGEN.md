@@ -8,6 +8,7 @@ von `claude/project-thread-rszyxa` jederzeit zurückholbar (`git checkout <Stand
 |---|---|---|---|
 | 1 „bisherige Oberfläche“ | 454eb830 (rszyxa) / ba12e584 (hebc7k) | Vier Reiter (Heute, Tagebuch, Fortschritt, Plan), alle eigenen Bereiche | Weiter im Code, in der Test-Fassung über den Schalter „Neue Oberfläche (Test)“ auf Profil |
 | 2 „nahe Fassung, Stand vor 1:1-Nachbau“ | 2cbfbed7 (rszyxa) | Neue Oberfläche Stufe 1 mit eigenen Ergänzungen (Tagesziele mit Ringen, Merken, Sicherung, Ziel-Fortschritt, langes Drücken) | Dieser Stand; Ergänzungen, die beim Nachbau ersetzt werden, bekommen einen eigenen Schalter statt gelöscht zu werden |
+| 3 „nahe Fassung Stufe 1, vor eigenem Aussehen“ | 0499b496 (rszyxa) | Neue Oberfläche Stufe 1 nach dem 1:1-Nachbau (D1–D189) | Dieser Stand; danach bleibt sie über `SurfaceStyle.stage1` erreichbar (Test-Schalter „Eigenes Aussehen (Test)“ aus) |
 
 Regel für den Nachbau: Wird ein eigenes Element durch das Cal-AI-Vorbild ersetzt, steht es hier mit Datei und Stand,
 und es bleibt hinter einem Schalter oder in der alten Fassung erreichbar.

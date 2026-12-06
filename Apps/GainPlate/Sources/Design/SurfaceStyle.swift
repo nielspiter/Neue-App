@@ -144,8 +144,17 @@ struct SurfaceStyle: Equatable {
         macroOrder: stage1.macroOrder
     )
 
-    /// Aktive Fassung. Später umschaltbar; vorerst immer Stufe 1.
-    static var current: SurfaceStyle { stage1 }
+    /// Schalter für Stufe 2 „eigenes Aussehen“ (Inhaber 6.12.2026: freigegeben, „mindestens die gleichen Funktionen,
+    /// besser, auf keinen Fall schlechter“). Ab Werk AUS, bis Vorher-Nachher-Bilder belegen, dass Stufe 2 nicht schlechter
+    /// ist; Startargument `-surfaceStage2 YES` für Bilder. Stufe 1 bleibt als Fassung erhalten (FASSUNGEN.md, Fassung 3).
+    static let stage2DefaultsKey = "surfaceStage2"
+
+    /// Aktive Fassung: Stufe 2 nur, wenn der Schalter an ist.
+    static var current: SurfaceStyle { current(defaults: .standard) }
+
+    static func current(defaults: UserDefaults) -> SurfaceStyle {
+        defaults.bool(forKey: stage2DefaultsKey) ? stage2 : stage1
+    }
 }
 
 // MARK: - Bausteine (lesen nur aus den Werten)
