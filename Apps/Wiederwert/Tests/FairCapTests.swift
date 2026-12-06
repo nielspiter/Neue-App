@@ -122,4 +122,51 @@ final class FairCapTests: XCTestCase {
         let sub = T("paywall.sub", FairCap.trialDaily, FairCap.subscriptionDaily, FairCap.subscriptionMonthly)
         XCTAssertTrue(sub.contains("10") && sub.contains("25") && sub.contains("150"))
     }
+
+    // MARK: Paket WW-0042: ruhiger Hinweis an der Grenze (neue Oberfläche)
+
+    private func berlin() -> Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        return calendar
+    }
+
+    /// Tagesgrenze: Zeitpunkt ist der Beginn des nächsten Kalendertags; Zahl aus `FairCap`.
+    func testNoticeForDayCap() throws {
+        let calendar = berlin()
+        let now = date("2026-12-03T10:00:00Z")
+        let resume = try XCTUnwrap(FairCap.resumeDate(.dayCapReached, now: now, calendar: calendar))
+        XCTAssertEqual(resume, date("2026-12-03T23:00:00Z"))
+        let notice = try XCTUnwrap(QuietNotice.capReached(.dayCapReached, inTrial: false, now: now, calendar: calendar,
+                                                          locale: Locale(identifier: "de_DE")))
+        XCTAssertEqual(notice.action, .stack)
+        XCTAssertEqual(notice.actionTitle, T("cap.toStack"))
+        XCTAssertFalse(notice.body.hasPrefix("cap."), "Übersetzung fehlt: \(notice.body)")
+        XCTAssertTrue(notice.body.contains(String(FairCap.subscriptionDaily)))
+        XCTAssertTrue(notice.body.contains(FairCap.resumeText(resume, calendar: calendar, locale: Locale(identifier: "de_DE"))))
+        let trial = try XCTUnwrap(QuietNotice.capReached(.dayCapReached, inTrial: true, now: now, calendar: calendar))
+        XCTAssertTrue(trial.body.contains(String(FairCap.trialDaily)))
+    }
+
+    /// Monatsgrenze: Zeitpunkt ist der Beginn des nächsten Kalendermonats (auch über den Jahreswechsel).
+    func testNoticeForMonthCap() throws {
+        let calendar = berlin()
+        let now = date("2026-12-20T10:00:00Z")
+        let resume = try XCTUnwrap(FairCap.resumeDate(.monthCapReached, now: now, calendar: calendar))
+        XCTAssertEqual(resume, date("2026-12-31T23:00:00Z"))
+        let notice = try XCTUnwrap(QuietNotice.capReached(.monthCapReached, inTrial: false, now: now, calendar: calendar))
+        XCTAssertEqual(notice.action, .stack)
+        XCTAssertFalse(notice.body.hasPrefix("cap."), "Übersetzung fehlt: \(notice.body)")
+        XCTAssertTrue(notice.body.contains(String(FairCap.subscriptionMonthly)))
+    }
+
+    /// Testzeit-Grenze hat keinen Zeitpunkt; nichts gesperrt gibt keinen Hinweis.
+    func testNoticeWithoutTime() throws {
+        let now = date("2026-12-03T10:00:00Z")
+        XCTAssertNil(FairCap.resumeDate(.trialCapReached, now: now, calendar: berlin()))
+        let notice = try XCTUnwrap(QuietNotice.capReached(.trialCapReached, inTrial: true, now: now, calendar: berlin()))
+        XCTAssertTrue(notice.body.contains(String(FairCap.trialTotal)))
+        XCTAssertFalse(notice.body.hasPrefix("cap."))
+        XCTAssertNil(QuietNotice.capReached(.allowed, inTrial: false, now: now, calendar: berlin()))
+    }
 }

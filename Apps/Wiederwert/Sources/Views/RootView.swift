@@ -171,20 +171,25 @@ struct CapReachedSheet: View {
                     .font(.largeTitle)
                     .foregroundStyle(Color.quietText)
                     .accessibilityHidden(true)
-                Text(T("cap.title"))
-                    .font(theme.heading(.largeTitle))
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(FairCap.reachedText(start))
-                    .font(theme.font(.body))
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(T("cap.stillWorks"))
-                    .font(theme.font(.footnote))
-                    .foregroundStyle(Color.quietText)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button(action: onStack) {
-                    Label(T("cap.toStack"), systemImage: "square.stack.3d.up.fill")
+                if NewSurface.isOn, let notice = QuietNotice.capReached(start, inTrial: WiederwertTrial.isInTrial) {
+                    // Paket WW-0042: ruhiger Hinweis mit Zeitpunkt und Weg zum Stapel.
+                    QuietNoticeCard(notice: notice, onAction: { _ in onStack() })
+                } else {
+                    Text(T("cap.title"))
+                        .font(theme.heading(.largeTitle))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(FairCap.reachedText(start))
+                        .font(theme.font(.body))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(T("cap.stillWorks"))
+                        .font(theme.font(.footnote))
+                        .foregroundStyle(Color.quietText)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(action: onStack) {
+                        Label(T("cap.toStack"), systemImage: "square.stack.3d.up.fill")
+                    }
+                    .buttonStyle(.primary)
                 }
-                .buttonStyle(.primary)
                 Spacer(minLength: 0)
             }
             .padding(16)

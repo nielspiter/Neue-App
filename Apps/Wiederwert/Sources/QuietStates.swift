@@ -12,6 +12,8 @@ struct QuietNotice: Equatable {
         case scan
         /// Hinweis schließen, nichts weiter.
         case dismiss
+        /// Zum Stapel wechseln (faire Grenze erreicht).
+        case stack
     }
 
     let title: String
@@ -29,6 +31,16 @@ struct QuietNotice: Equatable {
     static func noEarnings() -> QuietNotice {
         QuietNotice(title: T("quiet.earn.title"), body: T("quiet.earn.body"),
                     actionTitle: T("quiet.first.action"), action: .scan)
+    }
+
+    /// Paket WW-0042: faire Grenze erreicht (`FairCap`). Zahlen und Zeitpunkt nur aus `FairCap`; der Weg ist der Stapel.
+    /// `nil`, wenn nichts gesperrt ist.
+    static func capReached(_ start: AnalysisStart, inTrial: Bool, now: Date = .now,
+                           calendar: Calendar = .current, locale: Locale = .current) -> QuietNotice? {
+        guard start != .allowed else { return nil }
+        return QuietNotice(title: T("cap.title"),
+                           body: FairCap.noticeText(start, inTrial: inTrial, now: now, calendar: calendar, locale: locale),
+                           actionTitle: T("cap.toStack"), action: .stack)
     }
 
     /// Hinweis nach einer fehlgeschlagenen Auswertung. `nil`, wo der Kern schon vorher fragt (fehlende Zustimmung).
