@@ -336,7 +336,7 @@
 "bargain.next" = "Nächstes Angebot prüfen";
 "bargain.none.body" = "Auf dem Foto ist kein Teil zu erkennen, das sich schätzen lässt. Fotografiere das Teil oder die Anzeige ganz.";
 "bargain.disclaimer" = "KI-Schätzung aus dem Foto, kein Gutachten. Echtheit lässt sich per Foto nicht prüfen. Nur auf diesem iPhone gespeichert.";
-"bargain.disclaimer.new" = "KI-Schätzung aus dem Foto, kein Gutachten. Echtheit lässt sich per Foto nicht prüfen. Das Foto wurde zur Auswertung übertragen; das Ergebnis wird nur auf diesem iPhone gespeichert.";
+"bargain.disclaimer.new" = "KI-Schätzung aus dem Foto, kein Gutachten. Echtheit lässt sich per Foto nicht prüfen. Das Foto wurde zur Auswertung übertragen; das Ergebnis bleibt in der App auf diesem iPhone.";
 "bargain.verdict.great" = "Deutlich unter dem Vergleich";
 "bargain.verdict.fair" = "Bis zum Vergleichspreis";
 "bargain.verdict.pricey" = "Etwas über dem Vergleich";

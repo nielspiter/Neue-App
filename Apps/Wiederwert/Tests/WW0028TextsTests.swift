@@ -30,9 +30,10 @@ final class WW0028TextsTests: XCTestCase {
         XCTAssertEqual(T("core.settings.privacy.body.new").components(separatedBy: "%@").count - 1, 1)
         XCTAssertFalse(T("q.welcome.b3.new").contains(" nur Sprache"), "Liste der mitgesendeten Angaben nicht als vollständig ausgeben")
         XCTAssertFalse(T("q.welcome.b3.new").contains("only language"), "Liste der mitgesendeten Angaben nicht als vollständig ausgeben")
-        for key in ["core.consent.stays.title.new", "core.settings.privacy.title.new"] {
-            XCTAssertFalse(T(key).contains("nur auf dem iPhone"), key)
-            XCTAssertFalse(T(key).contains("only on your iPhone"), key)
+        for key in ["core.consent.stays.title.new", "core.settings.privacy.title.new", "bargain.disclaimer.new"] {
+            for phrase in ["nur auf dem iPhone", "nur auf diesem iPhone", "only on your iPhone", "only on this iPhone", "saved only"] {
+                XCTAssertFalse(T(key).contains(phrase), key)
+            }
         }
     }
 

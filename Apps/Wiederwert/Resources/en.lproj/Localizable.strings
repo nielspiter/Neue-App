@@ -336,7 +336,7 @@
 "bargain.next" = "Check next offer";
 "bargain.none.body" = "No item that can be valued is visible. Photograph the whole item or listing.";
 "bargain.disclaimer" = "AI estimate from the photo, not an appraisal. Authenticity cannot be checked from a photo. Saved only on this iPhone.";
-"bargain.disclaimer.new" = "AI estimate from the photo, not an appraisal. Authenticity cannot be checked from a photo. The photo was sent for the analysis; the result is saved only on this iPhone.";
+"bargain.disclaimer.new" = "AI estimate from the photo, not an appraisal. Authenticity cannot be checked from a photo. The photo was sent for the analysis; the result stays in the app on this iPhone.";
 "bargain.verdict.great" = "Well below comparison";
 "bargain.verdict.fair" = "Up to the comparison price";
 "bargain.verdict.pricey" = "A bit above comparison";
