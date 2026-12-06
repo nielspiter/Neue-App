@@ -7,7 +7,7 @@
 | Eingaben | Zweig `claude/project-thread-rszyxa`; `NewQuestionnaire.swift`, `Resources/*/Localizable.strings`, Tests unter `Apps/GainPlate/Tests/`. Kern (`Packages/PhotoCore`) NICHT ändern. Nicht Teil dieses Pakets: Anmelden/Konto, „Woher kennst du uns?“, Empfehlungscode (Entscheidung Niels offen), Frage „verbrannte Kalorien zum Ziel“ (D47). |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 16:12 UTC, Helfer läuft |
-| Ergebnis |  |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), geliefert, X-Endprüfung läuft; Übernahme GainPlate-Strang |
+| Ergebnis | Geliefert 2026-12-06 16:33 UTC: PR https://github.com/nielspiter/Neue-App/pull/211 (Kopf 00e6d9ff). Neue Oberfläche (NewSurface.isOn): Seiten andere Apps (ja/nein), Hindernisse (Mehrfachwahl), Mut-Seite ohne Zahlen/Versprechen, Apple Health verbinden (nur wenn verfügbar, nicht verbunden, kein Schutzfall; nutzt vorhandene Health-Seite, nur Gewicht). Antworten lokal, Plan unverändert, Rücksetzen getestet; Bildzeilen privat-gp0114-*. CI „App bauen (GainPlate)“ grün, 1678 Tests, 0 Fehler (nachgeprüft). Tipp auf Heute aus Hindernissen nicht gebaut. X-Prüfung der Datenschutz-Sätze läuft. |
 
 Angelegt von Zugang 1 (Koordinator) am 6.12.2026. Pull Request nach `claude/project-thread-rszyxa`, Zusammenführen durch den GainPlate-Strang.

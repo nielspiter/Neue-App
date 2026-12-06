@@ -44,3 +44,5 @@ Zeit UTC | Auftrag | Modell | geliefert | Grund, falls nein
 2026-12-06 16:16 | WW-0042 | Sonnet | ja | 
 2026-12-06 16:22 | WW-0044 | Opus | ja | 
 2026-12-06 16:26 | GP-0107 | Sonnet | ja | 
+2026-12-06 16:33 | WW-0039 | Haiku | ja | 
+2026-12-06 16:33 | GP-0114 | Opus | ja | X läuft
