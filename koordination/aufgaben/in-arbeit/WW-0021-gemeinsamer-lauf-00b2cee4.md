@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` @ 00b2cee4; Vorbild WW-0010 (fertig/). |
 | Klasse und Modell | R (Haiku) |
 | Abhängigkeiten | keine (sofort nehmbar) – **VORRANG: als Nächstes nehmen vor allen anderen Paketen** |
-| Bearbeiter und Prüfer | Zugang 2; Ergebnis prüft der Wiederwert-Strang |
+| Bearbeiter und Prüfer | Zugang 2 (Opus, selbst, 6.12. 11:11 UTC); Ergebnis prüft der Wiederwert-Strang |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 6.12.2026 11:04 UTC auf Wunsch des Wiederwert-Strangs. Ergebnis zusätzlich als kurzer Doku-PR nach cznay1 (nur diese Paketdatei).
