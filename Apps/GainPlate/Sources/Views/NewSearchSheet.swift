@@ -597,7 +597,7 @@ struct NewSearchSheet: View {
                         Text(T(origin.textKey))
                             .font(.caption2.weight(.semibold))
                             .foregroundColor(style.secondaryText.color)
-                            .padding(.horizontal, 8)
+                            .padding(.horizontal, style.spacing.s)
                             .padding(.vertical, 2)
                             .overlay(Capsule().stroke(style.secondaryText.color.opacity(0.5), lineWidth: 1))
                             .accessibilityLabel(T("z2.origin.a11y", T(origin.textKey)))

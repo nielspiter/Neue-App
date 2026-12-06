@@ -7,6 +7,7 @@ import PhotoCore
 /// gespeichert wird wie bisher mit „Übernehmen“.
 struct Z2PaceCard: View {
     @Environment(\.theme) private var theme
+    private var style: SurfaceStyle { SurfaceStyle.current }
     let plan: GainPlan
     let preview: GoalChange.Preview
     let currentKg: Double
@@ -18,9 +19,9 @@ struct Z2PaceCard: View {
         let reach: Z2Pace.Reach = Z2Pace.reach(currentKg: currentKg, targetKg: preview.targetWeight,
                                                paceKgPerWeek: preview.pace)
         Card(padding: GPSpace.outer) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: style.spacing.m) {
                 Text(T("gx.goal.pace")).font(GPText.section.font).foregroundStyle(.secondary)
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
                     Text(Z2Pace.paceText(preview.pace))
                         .font(theme.font(.largeTitle, weight: .bold))
                         .monospacedDigit()
@@ -50,7 +51,7 @@ struct Z2PaceCard: View {
     private func reachBox(_ reach: Z2Pace.Reach) -> some View {
         switch reach {
         case .date(let date, _):
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: style.spacing.xs) {
                 Text(T("s2.pace.reach", preview.targetWeight.oneDecimal))
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)

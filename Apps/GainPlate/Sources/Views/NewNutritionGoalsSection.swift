@@ -25,7 +25,7 @@ struct NewNutritionGoalsSection: View {
         } header: {
             Text(T("plan3.goal.targets.base"))
         } footer: {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: style.spacing.xs) {
                 Text(T("ns.goals.balance"))
                 if Protection.showsSafetyNote(plan: plan) { Text(T("protect.profile.footer")) }
             }
@@ -123,7 +123,7 @@ struct NewGoalValueSheet: View {
                         Text(field == .kcal ? "kcal" : "g").foregroundStyle(.secondary)
                     }
                 } footer: {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: style.spacing.xs) {
                         Text(T("ns.goals.range", plain(field.range.lowerBound), plain(field.range.upperBound)))
                         // Außerhalb der Grenzen: vor dem Sichern sagen, welcher Wert gespeichert wird (nichts still ändern).
                         if let parsed, NutritionGoalEdit.clamp(parsed, field) != parsed {

@@ -123,9 +123,9 @@ struct Z2UnitsCardView: View {
                             .font(.body.weight(chosen ? .bold : .regular))
                             .foregroundStyle(style.primaryText.color)
                             .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(RoundedRectangle(cornerRadius: 10)
+                            .background(RoundedRectangle(cornerRadius: style.buttonRadius)
                                 .fill(chosen ? style.kcalAccent.color.opacity(0.18) : Color.clear))
-                            .overlay(RoundedRectangle(cornerRadius: 10)
+                            .overlay(RoundedRectangle(cornerRadius: style.buttonRadius)
                                 .strokeBorder(chosen ? style.kcalAccent.color : style.cardBorder.color, lineWidth: chosen ? 2 : 1))
                             .contentShape(Rectangle())
                     }
