@@ -210,13 +210,13 @@ final class MealUndo {
     }
 
     /// Löscht einen Eintrag und merkt ihn sich für „Rückgängig“.
-    func delete(_ meals: [Meal], in context: ModelContext) {
+    func delete(_ meals: [Meal], in context: ModelContext, defaults: UserDefaults = .standard, bar: UndoBar = .shared) {
         guard let first = meals.first else { return }
         let snapshots = meals.map(MealSnapshot.init)
         let text = meals.count == 1 ? T("undo.deleted", first.name) : T("undo.deletedMany", meals.count)
         for meal in meals { context.delete(meal) }
         try? context.save()
-        publish(Pending(kind: .deleted, text: text, savedIDs: [], deleted: snapshots))
+        publish(Pending(kind: .deleted, text: text, savedIDs: [], deleted: snapshots), defaults: defaults, bar: bar)
     }
 
     func delete(_ meal: Meal, in context: ModelContext) { delete([meal], in: context) }
