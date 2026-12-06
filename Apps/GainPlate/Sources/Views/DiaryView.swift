@@ -1179,6 +1179,8 @@ struct MealDetailView: View {
             set: { (entered: Double) in
                 let shown: Double = ApproxDisplay.fieldValue(meal.kcal, estimate: meal.isEstimate, isKcal: true)
                 guard ApproxDisplay.fieldChanged(entered, shown: shown) else { return }
+                let before = MealSnapshot(meal)
+                defer { Z2EntryDetail.valuesChanged(meal, before: before) }
                 meal.kcal = entered
                 meal.confirmed = true
             }
@@ -1192,6 +1194,8 @@ struct MealDetailView: View {
             set: { (entered: Double) in
                 let shown: Double = ApproxDisplay.fieldValue(meal.protein, estimate: meal.proteinIsEstimate, isKcal: false)
                 guard ApproxDisplay.fieldChanged(entered, shown: shown) else { return }
+                let before = MealSnapshot(meal)
+                defer { Z2EntryDetail.valuesChanged(meal, before: before) }
                 meal.protein = entered
                 meal.proteinLow = entered
                 meal.proteinHigh = entered
@@ -1206,6 +1210,8 @@ struct MealDetailView: View {
             set: { (entered: Double) in
                 let shown: Double = ApproxDisplay.fieldValue(meal.carbs, estimate: meal.isEstimate, isKcal: false)
                 guard ApproxDisplay.fieldChanged(entered, shown: shown) else { return }
+                let before = MealSnapshot(meal)
+                defer { Z2EntryDetail.valuesChanged(meal, before: before) }
                 meal.carbs = entered
             }
         )
@@ -1218,6 +1224,8 @@ struct MealDetailView: View {
             set: { (entered: Double) in
                 let shown: Double = ApproxDisplay.fieldValue(meal.fat, estimate: meal.isEstimate, isKcal: false)
                 guard ApproxDisplay.fieldChanged(entered, shown: shown) else { return }
+                let before = MealSnapshot(meal)
+                defer { Z2EntryDetail.valuesChanged(meal, before: before) }
                 meal.fat = entered
             }
         )

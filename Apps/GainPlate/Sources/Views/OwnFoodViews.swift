@@ -299,10 +299,10 @@ struct OwnFoodEditor: View {
     }
 
     private var canSave: Bool {
-        (kcal ?? 0) > 0 && (basis == .per100 || (servingGrams ?? 0) > 0)
+        OwnFormRules.canSaveFood(kcal: kcal, perPortion: basis == .perPortion, servingGrams: servingGrams)
     }
 
-    var body: some View {
+    private var legacyForm: some View {
         Form {
             Section {
                 TextField(T("lib7.food.name"), text: $name)
@@ -388,11 +388,22 @@ struct OwnFoodEditor: View {
                 }
             }
         }
-        .navigationTitle(food == nil ? T("lib7.food.new") : T("lib7.food.edit"))
+    }
+
+    /// GP-0047 (D217): neue Oberfläche mit Stufe 2 zeigt das Karten-Formular, sonst bleibt das alte Formular.
+    private var useNewForm: Bool { OwnFormRules.usesNewForm() }
+
+    var body: some View {
+        Group {
+            if useNewForm { newForm } else { legacyForm }
+        }
+        .navigationTitle(food == nil ? (useNewForm ? T("gp47.food.title") : T("lib7.food.new")) : T("lib7.food.edit"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button(T("common.save")) { save() }.disabled(!canSave)
+            if !useNewForm {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("common.save")) { save() }.disabled(!canSave)
+                }
             }
             if food != nil {
                 ToolbarItem(placement: .secondaryAction) {
@@ -433,6 +444,120 @@ struct OwnFoodEditor: View {
                 }
             }
         }
+    }
+
+    // MARK: Neue Oberfläche (GP-0047, D217)
+
+    /// Karten statt Liste, Zahlenfelder mit Einheit, Hauptknopf unten. Gleiche Felder, Prüfungen und Speicherung wie das alte Formular.
+    private var newForm: some View {
+        let style = SurfaceStyle.current
+        return Form {
+            Section {
+                TextField(T("lib7.food.name"), text: $name).frame(minHeight: 44)
+                TextField(T("lib7.food.brand"), text: $brand).frame(minHeight: 44)
+                Toggle(T("lib7.food.liquid"), isOn: $isLiquid).frame(minHeight: 44)
+                HStack {
+                    Image(systemName: "barcode").foregroundStyle(Color.surfaceSecondary)
+                        .accessibilityHidden(true)
+                    TextField(T("g25.food.barcode"), text: $barcode)
+                        .keyboardType(.numberPad)
+                        .frame(minHeight: 44)
+                        .accessibilityLabel(T("g25.food.barcode"))
+                }
+            } header: {
+                Text(T("gp47.food.header"))
+            } footer: {
+                Text(barcode.isEmpty ? T("lib7.food.purpose") : T("g25.food.barcode.d"))
+            }
+            .newFormCard()
+            if BarcodeScanner.isAvailable {
+                Section {
+                    Button {
+                        showLabel = true
+                    } label: {
+                        Label(T("lib7.food.scanLabel"), systemImage: "text.viewfinder")
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    }
+                } footer: {
+                    Text(T("lib7.food.scanLabel.footer"))
+                }
+                .newFormCard()
+            }
+            OwnFoodPhotoSection { draft in applyPhoto(draft) }
+                .newFormCard()
+            Section {
+                Picker(T("lib7.food.basis"), selection: $basis) {
+                    Text(T("lib7.food.basis.per100", unit)).tag(Basis.per100)
+                    Text(T("lib7.food.basis.portion")).tag(Basis.perPortion)
+                }
+                .pickerStyle(.segmented)
+                NewUnitField(title: T("macro.kcal"), value: $kcal, unit: "kcal")
+                NewUnitField(title: T("macro.protein"), value: $protein, unit: "g")
+                NewUnitField(title: T("macro.carbs"), value: $carbs, unit: "g")
+                NewUnitField(title: T("macro.fat"), value: $fat, unit: "g")
+            } header: {
+                Text(T("lib7.food.values"))
+            } footer: {
+                if OwnFormRules.showsImplausibleHint(canSave: canSave, per100: per100) {
+                    Label(T("lib7.food.implausible"), systemImage: "exclamationmark.triangle")
+                }
+            }
+            .newFormCard()
+            Section {
+                TextField(T("lib7.food.servingName"), text: $servingName).frame(minHeight: 44)
+                NewUnitField(title: T("lib7.food.servingGrams"), value: $servingGrams, unit: unit)
+            } header: {
+                Text(T("lib7.food.serving"))
+            } footer: {
+                Text(basis == .perPortion ? T("lib7.food.serving.needed") : T("lib7.food.serving.footer"))
+            }
+            .newFormCard()
+            if canSave {
+                Section(T("lib7.food.result")) {
+                    LabeledContent(T("lib7.food.result.per100", unit),
+                                   value: T("log.macros", per100.kcal.whole, per100.protein.whole, per100.fat.whole, per100.carbs.whole))
+                    if let g = servingGrams, g > 0 {
+                        let p = OwnFoodMath.amount(per100: per100, grams: g)
+                        LabeledContent(T("lib7.food.result.portion", g.oneDecimal, unit),
+                                       value: T("log.macros", p.kcal.whole, p.protein.whole, p.fat.whole, p.carbs.whole))
+                    }
+                }
+                .monospacedDigit()
+                .newFormCard()
+            }
+            Section {
+                Toggle(T("own4.eig.tolerable"), isOn: $tolerable).frame(minHeight: 44)
+            } footer: {
+                Text(T("own4.eig.tolerable.d"))
+            }
+            .newFormCard()
+            if let food {
+                Section {
+                    Button {
+                        duplicate(food)
+                    } label: {
+                        Label(T("lib7.duplicate"), systemImage: "plus.square.on.square")
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    }
+                    Button(role: .destructive) {
+                        confirmDelete = true
+                    } label: {
+                        Label(T("common.delete"), systemImage: "trash")
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    }
+                }
+                .newFormCard()
+            }
+        }
+        .newFormPage()
+        .safeAreaInset(edge: .bottom) {
+            NewFormMainButton(
+                title: T("common.save"), enabled: canSave,
+                hint: OwnFormRules.foodHintKey(OwnFormRules.foodIssue(kcal: kcal, perPortion: basis == .perPortion,
+                                                                      servingGrams: servingGrams)).map { T($0) },
+                action: save)
+        }
+        .tint(style.primaryButtonFill.color)
     }
 
     private func numberField(_ title: String, value: Binding<Double?>, unit: String) -> some View {

@@ -512,6 +512,9 @@
 "dish.empty" = "Koch etwas öfter? Lege es einmal aus Zutaten an, dann trägst du eine Portion mit einem Tipp ein.";
 "dish.portionOf" = "1 von %@ Portionen";
 "dish.name" = "Name, z. B. Chili con Carne";
+"gp47.dish.title" = "Eigene Mahlzeit";
+"gp47.dish.header" = "Mahlzeit";
+"gp47.dish.hint.items" = "Zum Sichern fehlt noch mindestens eine Zutat.";
 "dish.defaultName" = "Mein Gericht";
 "dish.portions" = "Portionen";
 "dish.items" = "Zutaten";
@@ -523,6 +526,9 @@
 "dish.manual.kcal100" = "kcal je 100 g";
 "dish.manual.protein100" = "Eiweiß je 100 g";
 "dish.manual.add" = "Zutat hinzufügen";
+"gp47.dish.manual.amount" = "Menge";
+"gp47.dish.manual.kcal" = "Kalorien";
+"gp47.dish.manual.optional" = "Menge und Kalorien sind nötig, die übrigen Werte sind freiwillig.";
 "dish.total" = "Ganzes Gericht";
 "dish.perPortion" = "Eine Portion";
 "dish.footer" = "Gerechnet auf dem iPhone aus Packungswerten und deinen Zahlen, ohne KI und ohne Auswertung.";
@@ -1610,6 +1616,10 @@
 "lib7.dishes.footer" = "Gedrückt halten oder wischen: bearbeiten, duplizieren, als Favorit merken, löschen. Ein Gericht kann auch Zutat in einem anderen sein.";
 "lib7.food.new" = "Lebensmittel anlegen";
 "lib7.food.edit" = "Lebensmittel bearbeiten";
+"gp47.food.title" = "Eigenes Lebensmittel";
+"gp47.food.header" = "Lebensmittel";
+"gp47.food.hint.kcal" = "Zum Sichern fehlen noch die Kalorien.";
+"gp47.food.hint.serving" = "Zum Sichern fehlt noch das Gewicht der Portion.";
 "lib7.food.name" = "Name, z. B. Proteinriegel Erdnuss";
 "lib7.food.brand" = "Marke (optional)";
 "lib7.food.defaultName" = "Mein Lebensmittel";
@@ -4527,6 +4537,12 @@
 "ns.help.topic.sub.q" = "Abo";
 "ns.help.topic.data" = "Daten";
 "ns.help.topic.data.q" = "Sicherung";
+"gp48.faq.header" = "Häufige Fragen";
+"gp48.faq.logging.q" = "Wie trage ich eine Mahlzeit ein?";
+"gp48.faq.diary.q" = "Wie ändere oder lösche ich einen Eintrag?";
+"gp48.faq.reminders.q" = "Wie funktionieren die Erinnerungen?";
+"gp48.faq.shortcuts.q" = "Was kann ich über das App-Symbol starten?";
+"gp48.faq.open" = "Zum Artikel";
 "ns.week.this" = "Diese";
 "ns.week.last" = "Letzte";
 "ns.week.ago2" = "Vor 2";
@@ -4572,6 +4588,7 @@
 "ns.help.ownFoods.extra" = "Ein Lesezeichen setzt du im Eintrag oben rechts. Entfernst du es in der Suche, kannst du es einige Sekunden lang rückgängig machen. Das gilt auch, wenn du eine Mahlzeit, ein Training, eine Wiegung oder ein eigenes Lebensmittel löschst: Für 5 Sekunden erscheint „Rückgängig“.";
 "ns.help.undoBar.extra" = "Gemerkt wird mit dem Lesezeichen im Eintrag oben rechts. Nimmst du es in der Suche wieder heraus, löschst du eine Mahlzeit, ein Training, eine Wiegung oder ein eigenes Lebensmittel oder änderst du die Menge einer Mahlzeit, erscheint unten 8 Sekunden lang eine Leiste mit „Rückgängig“. Mit VoiceOver bleibt sie stehen, bis du sie schließt.";
 "ns.undo.amountChanged" = "Menge geändert";
+"ns.undo.valuesChanged" = "Werte geändert";
 "ns.undo.a11y" = "%@. Rückgängig ist möglich, bis du die Leiste schließt.";
 "ns.week.empty" = "In dieser Woche ist noch nichts eingetragen. Sobald du etwas einträgst, erscheinen hier die Balken.";
 "ns.units.preview" = "Beispiel: %@";
