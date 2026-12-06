@@ -17,3 +17,5 @@ Stand 6.12. 04:43 UTC (Wiederwert-Strang): Sammelzweig ist in e4wcma (db10a7d4) 
 Nachtrag 6.12. 06:55 UTC (Wiederwert-Strang): Basis jetzt `claude/project-thread-e4wcma` 024d78f8 (Build 117, Vorschau-Fix). Testzweig von 024d78f8 abzweigen; Fehler NICHT selbst beheben, sondern Lauf-Link und Fehlerliste im Ergebnis eintragen; der Wiederwert-Strang behebt sie auf e4wcma.
 
 Nachtrag 6.12. 07:54 UTC: Basis jetzt e4wcma **ba71046e** (enthält WW-0011, WW-0012, DA-0023, WW-0013). Testzweig genau von ba71046e abzweigen. Vorrang vor allen anderen Paketen: der Wiederwert-Strang wartet darauf mit neuer Arbeit.
+
+Nachtrag 6.12. 08:23 UTC: PR 113 ist in e4wcma (**9a6a80d3**). Bitte den Lauf auf dem Wegwerf-Zweig genau auf 9a6a80d3 wiederholen (Wiederwert in aktive_apps.txt), Testfehler mit Datei/Zeile im Ergebnis eintragen; grün → Ergebnis „grün“ eintragen, dann lädt der Wiederwert-Strang Build 118 hoch. Vorrang vor allen anderen Paketen.
