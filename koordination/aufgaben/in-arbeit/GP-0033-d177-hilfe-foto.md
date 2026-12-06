@@ -7,7 +7,7 @@
 | Eingaben | Aufgabe D177 und D176 in `Apps/GainPlate/AUFGABEN.md` (rszyxa); GP-0017 (PR 84) als Vorbild. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2 (Helfer Sonnet), seit 6.12.2026 07:50 UTC |
-| Ergebnis | |
+| Bearbeiter und Prüfer | geliefert, wartet auf Prüfung und Zusammenführen durch Zugang 1. Zugang 2, seit 6.12.2026 08:21 UTC |
+| Ergebnis | PR 110 (Basis rszyxa, 5ceb7141). Nur `screenshots.txt`: Block am Dateiende mit `privat-hilfe-foto-s2-hell`/`-dunkel` (Stufe 2, Hilfe-Suche „Foto“ über vorhandenes `-p8HelpQuery`, kein neues Argument). Lauf-Auswahl `[fotos:privat-hilfe-foto-]`. Erwartete Reihenfolge (nachgerechnet aus `HelpCenter.search`): 1. Die eine Rückfrage nach dem Foto, 2. Wo finde ich was?, 3. Warum steht da „ca.“?, 4. Wege zum Eintragen, 5. Wo deine Einträge liegen, 6. Abo, 7. Schnellaktionen und Siri, 8. Essen unterwegs. CI grün, 1266 Tests, 0 Fehler. Offen: Bild selbst noch nicht aufgenommen/gesehen. |
 
 Angelegt von Zugang 1 am 6.12.2026 07:32 UTC. Eigener Zweig `claude/zugang2-gp-0033`, PR nach `claude/project-thread-rszyxa`; den Lauf startet und wertet der GainPlate-Strang aus.
