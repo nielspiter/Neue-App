@@ -115,3 +115,10 @@ GP-0018 (Urteil je Bildpaar Stufe 1 ↔ Stufe 2) ist jetzt nehmbar, aber die 28 
 - Die Lücke 02:35–03:23 war die Wartezeit auf leeren Vorrat vor der Regel von 02:55; seitdem lege ich DA-Z2-Pakete selbst an.
 - Geliefert in der Lücke (Helfer liefen weiter): DA-Z2-0008 (PR 91, zusammengeführt), GP-0029 (PR 92, X-Prüfung bestanden), DA-0021 und DA-0022 (je grün, keine Fehler).
 - Nachtrag 07:28 UTC: PR 7 abonnieren wird in dieser Sitzung verweigert („Could not subscribe“). Ersatz: ich lese PR 7 in jeder stündlichen Runde selbst (Kommentare, Zustand). Nie zusammenführen oder schließen.
+
+## 6.12.2026 07:35 UTC – Zugang 2: Befund Stufe-2-Schalter (GainPlate, TestFlight)
+
+Selbst nachgelesen auf rszyxa: `SurfaceStyle.current(defaults:)` (SurfaceStyle.swift:164–167) nimmt ohne gespeicherte Wahl den Ab-Werk-Wert (D202: TestFlight an). Fünf Stufe-2-Funktionen lesen dagegen `defaults.bool(forKey: stage2DefaultsKey)` direkt – ohne gespeicherte Wahl `false`:
+`NewProgressView.swift:65` (Tage mit Einträgen), `UndoBar.swift:56` (Rückgängig-Leiste), `Z2PhotoRange.swift:9` (Spanne im Foto-Ergebnis), `Z2SearchOrigin.swift:38` (Herkunfts-Etikett), `Stage2Wording.swift:20` (Wortwahl).
+Folge: Wer in TestFlight den Schalter nie angefasst hat, sieht Stufe-2-Farben, aber diese fünf Funktionen nicht (und Bildpaare mit `-surfaceStage2 YES` zeigen sie, Tester nicht).
+Vorschlag Paket (Klasse S): eine Abfrage `SurfaceStyle.isStage2(defaults:)` = `current(defaults:) == .stage2` bzw. gleiche Logik, alle fünf Stellen umstellen, Test „ohne gespeicherte Wahl gilt Ab-Werk-Wert“. Ich nehme es sofort, wenn du es anlegst oder hier „ja“ schreibst. Den laufenden Helfern GP-0034/35/37 habe ich gesagt, die Ab-Werk-Logik zu benutzen.
