@@ -445,7 +445,20 @@ extension Selling {
 
     /// Eingetippter Preis („24,50“, „24 €“) als Zahl; `nil`, wenn leer oder nicht größer null.
     static func parsePrice(_ text: String) -> Double? {
-        let cleaned = text.replacingOccurrences(of: ",", with: ".").filter { $0.isNumber || $0 == "." }
+        // Erlaubt "12,50", "12.50", "1.250", "1.250,00", "1,250.00" und "1 250 €".
+        var cleaned = text.filter { $0.isNumber || $0 == "." || $0 == "," }
+        let lastDot = cleaned.lastIndex(of: "."), lastComma = cleaned.lastIndex(of: ",")
+        if let d = lastDot, let c = lastComma {
+            // Beide Zeichen: das letzte ist das Dezimalzeichen, das andere trennt Tausender.
+            let thousands: Character = d > c ? "," : "."
+            cleaned.removeAll { $0 == thousands }
+        } else if lastDot != nil, cleaned.range(of: #"^\d{1,3}(\.\d{3})+$"#, options: .regularExpression) != nil {
+            cleaned.removeAll { $0 == "." }           // "1.250" = eintausendzweihundertfünfzig
+        } else if lastComma != nil, cleaned.range(of: #"^\d{1,3}(,\d{3})+$"#, options: .regularExpression) != nil,
+                  cleaned.filter({ $0 == "," }).count > 1 {
+            cleaned.removeAll { $0 == "," }           // "1,250,000"
+        }
+        cleaned = cleaned.replacingOccurrences(of: ",", with: ".")
         guard let value = Double(cleaned), value > 0 else { return nil }
         return value
     }

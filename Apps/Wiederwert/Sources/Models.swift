@@ -94,7 +94,11 @@ struct ListingText: Codable, Equatable {
 
     /// Text zum Einfügen in ein Inserat.
     var fullText: String {
-        let tags = hashtags.map { "#" + $0.replacingOccurrences(of: " ", with: "") }.joined(separator: " ")
+        let tags = hashtags
+            .map { String($0.replacingOccurrences(of: " ", with: "").drop(while: { $0 == "#" })) }   // "#retro" nicht "##retro"
+            .filter { !$0.isEmpty }
+            .map { "#" + $0 }
+            .joined(separator: " ")
         return [description, tags].filter { !$0.isEmpty }.joined(separator: "\n\n")
     }
 }
