@@ -533,3 +533,15 @@ privat-s2-xxl-eintragen -shotStage 2 -seedDemo YES -newSurface YES -shotEntryCho
 privat-s2-xxl-fortschritt -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-s2-xxl-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-s2-xxl-bmi -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -z2BmiSheet YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+
+# GP-0104 (D274) Dunkler Modus Feinschliff Stufe 2: Kartenrand und Trennlinien im Dunkeln. Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-d274-]
+dark
+privat-d274-profil-s2-dunkel-erscheinung -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -z2Appearance dark
+privat-d274-fortschritt-s2-dunkel-gross -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab progress -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+privat-d274-mahlzeit-detail-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotNewDetail YES
+privat-d274-gewicht-eintragen-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab progress -shotNewWeight YES
+privat-d274-wiegungen-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab progress -showWeighIns YES
+privat-d274-training-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotNewTraining YES
+privat-d274-portion-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotEntryChoice YES -shotSearch YES -shotNewPortion Banane
+privat-d274-fotoseite-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab progress -shotPhotoPrivacy YES
+light
