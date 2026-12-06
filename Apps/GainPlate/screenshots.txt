@@ -348,6 +348,9 @@ privat-s2-strichcode-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEnt
 privat-s2-strichcode-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES -surfaceStage2 YES
 privat-s2-fortschritt-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab progress
 privat-s2-fortschritt-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 YES
+# GP-0061 (D231): Seite vor dem ersten Fortschrittsfoto; s1 ohne Seite (Karte wie bisher), s2 mit Seite.
+privat-s2-fotoseite-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -shotPhotoPrivacy YES
+privat-s2-fotoseite-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -shotPhotoPrivacy YES -surfaceStage2 YES
 privat-s2-profil-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile
 privat-s2-profil-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES
 privat-d232-profil-ringfarben-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile
