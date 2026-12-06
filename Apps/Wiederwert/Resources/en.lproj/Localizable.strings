@@ -155,7 +155,7 @@
 "profile.redo" = "Restart the introduction";
 "profile.independent" = "Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay. The rough price guide is not a prediction.";
 "paywall.headline" = "Photograph and list more items";
-"paywall.sub" = "Without a subscription you add 3 items for free, with no trial period and no expiration date. During the trial it is up to %d a day, with a subscription up to %d a day and %d a month.";
+"paywall.sub" = "Without a subscription you can add 3 items for free, with no trial and no expiry. During the trial it is up to %d a day; with a subscription, up to %d a day and %d a month.";
 "paywall.b.scans" = "Items added";
 "paywall.b.markets" = "A way to real sold prices";
 "paywall.b.listing" = "Ready-made listing text";
@@ -186,7 +186,7 @@
 "verdict.donate" = "Probably hardly worth it";
 "verdict.donate.d" = "By the rough guide it likely brings less than about €5. Donate it, give it away or add it to a large bundle. Check sold items if you are unsure.";
 "result.fakes" = "This brand is often counterfeited. Wiederwert cannot check authenticity from a photo; the price only applies to a genuine item.";
-"result.keep" = "On Vinted, Kleinanzeigen and eBay private sellers usually pay no fee and the buyer pays shipping. So you keep almost the whole price, minus some packaging.";
+"result.keep" = "On Vinted, Kleinanzeigen and eBay, private sellers usually pay no fee and the buyer pays shipping. So you keep almost the full price, minus a little for packaging.";
 "correct.title" = "Change details";
 "correct.button" = "Change details and re-estimate";
 "correct.brand" = "Brand";
@@ -251,7 +251,7 @@
 "quiet.earn.title" = "No sales yet";
 "quiet.earn.body" = "What you have earned will show up here once you mark an item as sold.";
 "quiet.offline.title" = "No connection right now";
-"quiet.offline.body" = "Wiederwert needs the internet for the analysis. This attempt does not count. Your stack and sale plan are still there. Photograph the item again once you are back online.";
+"quiet.offline.body" = "Wiederwert needs the internet for the analysis. This attempt does not count. Your stack and selling plan are still there. Photograph the item again once you are back online.";
 "quiet.failed.title" = "The analysis did not work";
 "quiet.failed.body" = "This attempt does not count, and nothing was saved. Photograph the item again.";
 "quiet.paused.title" = "The analysis is taking a short break";
@@ -356,7 +356,7 @@
 "result.soldProof" = "See sold items";
 "correct.kind.ph" = "e.g. knit sweater";
 "result.labelHint.title" = "Brand or size missing";
-"result.labelHint.body" = "On the label? Type it in and the listing and the search for sold items fit better. This does not use up an analysis.";
+"result.labelHint.body" = "On the label? Type it in and the listing and the sold-items search will fit better. This does not use up an analysis.";
 "months.title" = "Earnings per month";
 "bargain.margin.explain" = "%@ comparison price minus %@ purchase price";
 "bargain.delta.below" = "%@ below the comparison price";
@@ -417,7 +417,7 @@
 "result.handover.summary" = "You confirm: %@";
 "verdict.line.worthIt" = "Worth listing: probably on its own";
 "verdict.line.bundle" = "Worth listing: probably only in a bundle";
-"verdict.line.donate" = "Probably hardly worth listing: consider donating";
+"verdict.line.donate" = "Probably not worth listing: consider donating";
 "stack.next.check" = "Next: check and hand over items (%d)";
 "stack.next.list" = "Next: post ready listings (%d)";
 "stack.next.sold" = "Next: record your sales";
@@ -695,7 +695,7 @@
 "price.kind.fixed" = "Fixed price";
 "price.kind.negotiable" = "Negotiable";
 "price.kind.giveaway" = "Free";
-"price.kind.note" = "Appears like this in the Kleinanzeigen text. On Vinted and eBay the text stays as before.";
+"price.kind.note" = "Shown like this in the Kleinanzeigen text. The Vinted and eBay text stays unchanged.";
 "price.kind.giveaway.choose" = "Give away for free";
 "price.kind.giveaway.set" = "Free (appears in the Kleinanzeigen text)";
 "listing.f.price.fixed" = "Price: %@ fixed";
@@ -722,12 +722,12 @@
 "pcat.for.girls" = "Section: Girls";
 "pcat.for.boys" = "Section: Boys";
 "pcat.kind.jeans" = "Jeans";
-"pcat.kind.trousers" = "Trousers";
+"pcat.kind.trousers" = "Pants";
 "pcat.kind.dress" = "Dresses";
 "pcat.kind.skirt" = "Skirts";
 "pcat.kind.top" = "Shirts and tops";
 "pcat.kind.shirt_blouse" = "Shirts and blouses";
-"pcat.kind.knit" = "Jumpers and knitwear";
+"pcat.kind.knit" = "Sweaters and knitwear";
 "pcat.kind.jacket_coat" = "Jackets and coats";
 "pcat.kind.blazer_suit" = "Blazers and suits";
 "pcat.kind.sportswear" = "Sportswear";
@@ -746,7 +746,7 @@
 "reply.price.title" = "Last price";
 "reply.price.title.giveaway" = "Price";
 "reply.price.fixed" = "Hi, thanks for your interest. The price is %@, and it is fixed.";
-"reply.price.negotiable" = "Hi, thanks for your interest. The price is %@ or nearest offer. Feel free to send me a proposal.";
+"reply.price.negotiable" = "Hi, thanks for your interest. The price is %@ or best offer. Feel free to send me a proposal.";
 "reply.price.plain" = "Hi, thanks for your interest. My price is %@. Feel free to tell me what you have in mind.";
 "reply.price.none" = "Hi, thanks for your interest. I have not set a fixed price yet. What do you have in mind?";
 "reply.price.giveaway" = "Hi, it is free to a good home, so you pay nothing for it.";
