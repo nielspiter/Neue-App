@@ -509,4 +509,310 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
                                     registerUndo: false)
         XCTAssertEqual(booked.count, 1)
     }
+
+    // MARK: GP-0144 (D298) Neue Wege aus GP-0114 bis GP-0134 – eigener Block, damit ein Abgleich mit anderen Änderungen einfach bleibt
+
+    /// Neue Wege, die im Stand von rszyxa vorhanden sind (Einstieg, Training, Kalender, Vorschläge, Serie, Tageswertung,
+    /// Schritte/Verbrannt, Gewichtsverlauf, Suche, Eintrag-Menge, Einstellungen). Plus-Menü-Kacheln (GP-0101) und
+    /// Gespeichert-Karten (GP-0108) stehen oben in eigenen Blöcken, Suchtreffer (GP-0124) ebenso. Nicht aufgenommen:
+    /// Training „beschreiben“ (gibt es nicht, der Vermittler kann kein Training) und alles aus noch offenen PRs
+    /// (Seite „So rechnet GainPlate“, Wasser-Zahlfeld, Profil-Gruppen/Support/PDF-Bericht, Live-Aktivität, Ziel „Abnehmen“,
+    /// Mahlzeiten auf Heute, Speichern schlägt fehl, Leere Zustände, Kontrast, Begriffe).
+    enum NewParityAction: String, CaseIterable {
+        case startPages, startLanguageSource, startNameAndPace, training, calendar, ideas, streak, dayScore, activity
+        case weightHistory, searchExtras, entryAmount, settingsCards
+    }
+
+    struct NewRoute {
+        let action: NewParityAction
+        let stage1: String
+        let stage2: String
+        let screen: any View.Type
+        let check: @MainActor (Env) throws -> [String]
+    }
+
+    /// Wege, die in beiden Stufen dieselben sind (nur neue Oberfläche, kein Stufe-2-Teil); sie prüfen den Stufe-1-Weg mit.
+    static let newSameInBothStages: Set<NewParityAction> = [.startPages]
+
+    var newRoutes: [NewRoute] {
+        [
+            NewRoute(action: .startPages,
+                     stage1: "Fragebogen der neuen Oberfläche: Mut-Seite, andere Apps, Hindernisse, Apple Health (GP-0114)",
+                     stage2: "gleich; dieselben Seiten in Stufe 2 (NewQuestionnaire)",
+                     screen: OnboardingFlow.self, check: Self.checkStartPages),
+            NewRoute(action: .startLanguageSource,
+                     stage1: "Fragebogen ohne die Seiten „Sprache“ und „Woher kennst du uns?“",
+                     stage2: "Fragebogen mit Seite „Sprache“ (iPhone-Einstellungen) und „Woher kennst du uns?“ (Z2StartExtras)",
+                     screen: OnboardingFlow.self, check: Self.checkStartExtras),
+            NewRoute(action: .startNameAndPace,
+                     stage1: "Start ohne Vorname-Seite, Tempo als Frage mit drei Stufen",
+                     stage2: "Seite „Vorname“ (Z2StartNameView), Tempo-Schieber (Z2StartPaceView), Erinnerungs-Vorschau (Z2StartRemindersView)",
+                     screen: Z2StartNameView.self, check: Self.checkStartNameAndPace),
+            NewRoute(action: .training,
+                     stage1: "Eintragen → Training → NewTrainingSheet (Dauer, Stärke)",
+                     stage2: "Eintragen → Training (Kachel im Plus-Blatt) → NewTrainingSheet mit „Mit Zeit“ und „Selbst eintragen“ (Z2TrainingModes)",
+                     screen: NewTrainingSheet.self, check: Self.checkTraining),
+            NewRoute(action: .calendar,
+                     stage1: "Heute → Kalender → DiaryCalendarSheet, Tag wählen",
+                     stage2: "gleich; ruhiger Punkt je Tag mit Eintrag (Z2MonthDots)",
+                     screen: DiaryCalendarSheet.self, check: Self.checkCalendar),
+            NewRoute(action: .ideas,
+                     stage1: "Heute → Karte „Nächster Schritt“ mit Ideen (TodayNextStepCard)",
+                     stage2: "Heute → Karte „Essensvorschläge“ (NewTodayIdeasCard), höchstens zwei, im Schutzfall keine",
+                     screen: NewTodayIdeasCard.self, check: Self.checkIdeas),
+            NewRoute(action: .streak,
+                     stage1: "Abzeichen mit Serie über aufeinanderfolgende Tage (Streaks)",
+                     stage2: "Heute → Serien-Zähler → Blatt mit Woche, ein freier Tag wird überbrückt (Z2StreakSheet)",
+                     screen: Z2StreakSheet.self, check: Self.checkStreak),
+            NewRoute(action: .dayScore,
+                     stage1: "Tagesübersicht ohne Wertung (NewDaySheet)",
+                     stage2: "Tagesübersicht → Tageswertung 1 bis 10 mit Erklärung (NewDayScoreCard), nicht im Schutzfall",
+                     screen: NewDayScoreCard.self, check: Self.checkDayScore),
+            NewRoute(action: .activity,
+                     stage1: "Heute ohne Schritte- und Verbrannt-Karte",
+                     stage2: "Heute → Schritte- und Verbrannt-Karte (Z2ActivityCards), nur mit Apple Health, im Schutzfall aus",
+                     screen: Z2ActivityCards.self, check: Self.checkActivity),
+            NewRoute(action: .weightHistory,
+                     stage1: "Fortschritt → Gewichtsverlauf (NewProgressView)",
+                     stage2: "Fortschritt → Gewichtsverlauf mit Trend und Zeitraum-Chips (Z2WeightHistoryView)",
+                     screen: Z2WeightHistoryView.self, check: Self.checkWeightHistory),
+            NewRoute(action: .searchExtras,
+                     stage1: "Suche ohne Vorschläge, Portionen nur als Dezimalzahl",
+                     stage2: "Suche mit Vorschlägen und Portionen als Bruch (Z2SearchExtras, Z2PortionCountRow)",
+                     screen: Z2PortionCountRow.self, check: Self.checkSearchExtras),
+            NewRoute(action: .entryAmount,
+                     stage1: "Eintrag-Detail → Menge in g (MealDetailView)",
+                     stage2: "Eintrag-Detail → Menge in Portion, g oder oz (Z2EntryAmountSection)",
+                     screen: Z2EntryAmountSection.self, check: Self.checkEntryAmount),
+            NewRoute(action: .settingsCards,
+                     stage1: "Profil → Erinnerungen, Sprache, Export in der bisherigen Form",
+                     stage2: "Profil → Erinnerungen als Karten (Z2ReminderCardsSection), Zeile Sprache (Z2LanguageRow), Export als Karte (Z2ExportCardView)",
+                     screen: Z2ReminderCardsSection.self, check: Self.checkSettingsCards)
+        ]
+    }
+
+    private static let newT0 = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private static func newAnswers(goal: String = NewQuestionnaire.buildRaw, ed: String = "no") -> OnboardingAnswers {
+        var values: [String: String] = [
+            "goal": goal, "sex": "male", "birthYear": "1990", "height": "180", "weight": "70",
+            "activity": "medium", "trainingDays": "4", "edHistory": ed
+        ]
+        if goal == NewQuestionnaire.buildRaw { values["target"] = "75" }
+        return OnboardingAnswers(values: values)
+    }
+
+    private static func newPlan(ed: String = "no") -> GainPlan {
+        let answers = newAnswers(ed: ed)
+        return P8Questionnaire.adjust(GainPlan.make(from: NewQuestionnaire.planAnswers(answers), now: newT0), answers: answers)
+    }
+
+    static func checkStartPages(_ env: Env) throws -> [String] {
+        var p = stageProblems(env)
+        let answers = newAnswers()
+        let ids: [String] = Recipe.questionsNewSurface.map(\.id)
+        let old: [String] = Recipe.questions.map(\.id)
+        for id in [NewQuestionnaire.motivationID, NewQuestionnaire.otherAppsID, NewQuestionnaire.hurdlesID] {
+            if !ids.contains(id) { p.append("Einstieg: Seite \(id) fehlt in der neuen Oberfläche") }
+            if Recipe.questionsNewSurface.first(where: { $0.id == id })?.isVisible(answers) != true {
+                p.append("Einstieg: Seite \(id) nicht sichtbar")
+            }
+            if old.contains(id) { p.append("Einstieg: Seite \(id) ändert die alte Oberfläche") }
+        }
+        // Schutzfall: Apple-Health-Seite weg, Fragebogen sonst erreichbar.
+        let health = NewQuestionnaire.healthPage(available: { true }, anyOn: { false })
+        if !health.isVisible(answers) { p.append("Einstieg: Apple-Health-Seite fehlt") }
+        if health.isVisible(newAnswers(ed: "yes")) { p.append("Einstieg: Apple-Health-Seite im Schutzfall") }
+        return p
+    }
+
+    static func checkStartExtras(_ env: Env) throws -> [String] {
+        var p = stageProblems(env)
+        let answers = newAnswers()
+        if !Z2StartExtras.isActive(defaults: env.stage2) { p.append("Einstieg: Sprache/Woher in Stufe 2 aus") }
+        if Z2StartExtras.isActive(defaults: env.stage1) { p.append("Einstieg: Sprache/Woher in Stufe 1 an") }
+        let on2 = Z2StartExtras.isActive(defaults: env.stage2)
+        let on1 = Z2StartExtras.isActive(defaults: env.stage1)
+        if !Z2StartExtras.languagePage(active: { on2 }).isVisible(answers) { p.append("Einstieg: Sprache-Seite fehlt in Stufe 2") }
+        if !Z2StartExtras.sourcePage(active: { on2 }).isVisible(answers) { p.append("Einstieg: Woher-Seite fehlt in Stufe 2") }
+        if Z2StartExtras.languagePage(active: { on1 }).isVisible(answers) { p.append("Einstieg: Sprache-Seite in Stufe 1 sichtbar") }
+        if Z2StartExtras.sourcePage(active: { on1 }).isVisible(answers) { p.append("Einstieg: Woher-Seite in Stufe 1 sichtbar") }
+        return p
+    }
+
+    static func checkStartNameAndPace(_ env: Env) throws -> [String] {
+        var p = stageProblems(env)
+        if !Z2Start.isOn(defaults: env.stage2) { p.append("Einstieg: neuer Start in Stufe 2 aus") }
+        if Z2Start.isOn(defaults: env.stage1) { p.append("Einstieg: neuer Start in Stufe 1 an") }
+        let on2 = Z2Start.isOn(defaults: env.stage2)
+        let on1 = Z2Start.isOn(defaults: env.stage1)
+        if !Z2StartName.shows(on: on2, stage: 0, chosen: true, asked: false, onboardingIndex: 0) { p.append("Einstieg: Vorname-Seite fehlt in Stufe 2") }
+        if Z2StartName.shows(on: on1, stage: 0, chosen: true, asked: false, onboardingIndex: 0) { p.append("Einstieg: Vorname-Seite in Stufe 1") }
+        if !Z2StartPace.replacesQuestion(defaults: env.stage2) { p.append("Einstieg: Tempo-Schieber in Stufe 2 aus") }
+        if Z2StartPace.replacesQuestion(defaults: env.stage1) { p.append("Einstieg: Tempo-Schieber in Stufe 1 an") }
+        let plan = newPlan()
+        let gate = GateState.current(plan: plan, defaults: env.stage2, now: newT0)
+        if !Z2StartPace.shows(plan: plan, state: gate, on: on2, doneMark: 0) { p.append("Einstieg: Tempo-Seite nicht erreichbar") }
+        if Z2StartPace.shows(plan: plan, state: gate, on: on1, doneMark: 0) { p.append("Einstieg: Tempo-Seite in Stufe 1") }
+        // Der Name bleibt freiwillig: Überspringen speichert nichts.
+        let d = try XCTUnwrap(UserDefaults(suiteName: "z2gp0144-" + UUID().uuidString))
+        Z2StartName.skip(defaults: d)
+        if d.string(forKey: ProfileName.storageKey) != nil { p.append("Einstieg: Überspringen speichert einen Namen") }
+        return p
+    }
+
+    static func checkTraining(_ env: Env) throws -> [String] {
+        var p = stageProblems(env)
+        let all = NewEntryChoice.visible(exerciseOffered: true, weightOffered: true)
+        if !all.contains(.training) { p.append("Training: Weg im Plus-Blatt nicht sichtbar") }
+        if !Z2PlusSheet.tiles(from: all).contains(.training) { p.append("Training: Kachel fehlt") }
+        if !Z2TrainingModes.isOn(defaults: env.stage2) { p.append("Training: Auswahl in Stufe 2 aus") }
+        if Z2TrainingModes.isOn(defaults: env.stage1) { p.append("Training: Stufe-2-Auswahl in Stufe 1 an") }
+        if Z2TrainingModes.modes(showsKcal: true) != [.timed, .manual] { p.append("Training: nicht beide Arten") }
+        if Z2TrainingModes.modes(showsKcal: false) != [.timed] { p.append("Training: Schutzfall zeigt Selbst eintragen") }
+        if !Z2TrainingModes.canSave(mode: .timed, manual: nil) { p.append("Training: Speichern mit Zeit geht nicht") }
+        if Z2TrainingModes.canSave(mode: .manual, manual: nil) { p.append("Training: Selbst eintragen ohne Wert speicherbar") }
+        return p
+    }
+
+    static func checkCalendar(_ env: Env) throws -> [String] {
+        var p = stageProblems(env)
+        let cal = Calendar.current
+        if Z2MonthDots.mark(stage2: Z2MonthDots.isStage2(defaults: env.stage2), hasEntry: true) != .dot { p.append("Kalender: Punkt fehlt in Stufe 2") }
+        if Z2MonthDots.mark(stage2: Z2MonthDots.isStage2(defaults: env.stage1), hasEntry: true) != .legacy { p.append("Kalender: Stufe 1 geändert") }
+        if Z2MonthDots.daysWithEntries(dates: [newT0], month: newT0, calendar: cal).count != 1 { p.append("Kalender: Tag mit Eintrag fehlt") }
+        let days = Z2MonthDots.grid(month: newT0, calendar: cal).compactMap { $0 }
+        if days.count < 28 { p.append("Kalender: nicht alle Tage wählbar") }
+        return p
+    }
+
+    static func checkIdeas(_ env: Env) throws -> [String] {
+        var p = stageProblems(env)
+        let own = [TodayIdeas.Own(id: "fav:porridge", name: "Porridge", kcal: 450, protein: 15)]
+        func state(_ defaults: UserDefaults, protection: Protection = .none) -> NewTodayIdeas.State {
+            NewTodayIdeas.state(stage2: SurfaceStyle.isStage2(defaults: defaults), isToday: true, own: own, list: FillUpFood.all,
+                                remainingKcal: 900, withinBudget: false, paused: false, skippedDay: "", now: newT0,
+                                protection: protection)
+        }
+        if state(env.stage2) == .hidden { p.append("Vorschläge: Karte fehlt in Stufe 2") }
+        if state(env.stage1) != .hidden { p.append("Vorschläge: Karte in Stufe 1") }
+        if state(env.stage2, protection: .edCaution) != .hidden { p.append("Vorschläge: Karte im Schutzfall") }
+        return p
+    }
+
+    static func checkStreak(_ env: Env) throws -> [String] {
+        var p = stageProblems(env)
+        let plan = newPlan()
+        let gate = GateState()
+        if !Z2Streak.shows(stage2: Z2Streak.isStage2(defaults: env.stage2), plan: plan, gate: gate) { p.append("Serie: Zähler fehlt in Stufe 2") }
+        if Z2Streak.shows(stage2: Z2Streak.isStage2(defaults: env.stage1), plan: plan, gate: gate) { p.append("Serie: Zähler in Stufe 1") }
+        if Z2Streak.shows(stage2: true, plan: plan, gate: GateState(protection: true)) { p.append("Serie: Zähler im Schutzfall") }
+        // Ein freier Tag wird in Stufe 2 überbrückt, Stufe 1 zählt streng wie bisher.
+        let cal = Calendar.current
+        let dates = [newT0, cal.date(byAdding: .day, value: -2, to: newT0) ?? newT0]
+        if Z2Streak.badgeCount(dates: dates, stage2: true, now: newT0, calendar: cal) != 2 { p.append("Serie: Überbrückung fehlt in Stufe 2") }
+        if Z2Streak.badgeCount(dates: dates, stage2: false, now: newT0, calendar: cal) != 1 { p.append("Serie: Stufe-1-Zählung geändert") }
+        return p
+    }
+
+    static func checkDayScore(_ env: Env) throws -> [String] {
+        var p = stageProblems(env)
+        if !NewDayScore.isStage2(defaults: env.stage2) { p.append("Tageswertung: Stufe 2 aus") }
+        if NewDayScore.isStage2(defaults: env.stage1) { p.append("Tageswertung: Stufe 1 an") }
+        if !NewDayScore.isShown(stage2: NewDayScore.isStage2(defaults: env.stage2), gate: GateState()) { p.append("Tageswertung: Karte fehlt in Stufe 2") }
+        if NewDayScore.isShown(stage2: NewDayScore.isStage2(defaults: env.stage1), gate: GateState()) { p.append("Tageswertung: Karte in Stufe 1") }
+        if NewDayScore.isShown(stage2: true, gate: GateState(protection: true)) { p.append("Tageswertung: Karte im Schutzfall") }
+        return p
+    }
+
+    static func checkActivity(_ env: Env) throws -> [String] {
+        var p = stageProblems(env)
+        let on2 = Z2Activity.isActive(defaults: env.stage2, fallback: false)
+        let on1 = Z2Activity.isActive(defaults: env.stage1, fallback: false)
+        if !Z2Activity.showsCards(active: on2, healthAvailable: true, gate: GateState()) { p.append("Schritte: Karten fehlen in Stufe 2") }
+        if Z2Activity.showsCards(active: on1, healthAvailable: true, gate: GateState()) { p.append("Schritte: Karten in Stufe 1") }
+        if Z2Activity.showsCards(active: on2, healthAvailable: true, gate: GateState(protection: true)) { p.append("Schritte: Karten im Schutzfall") }
+        // Ohne Antwort „Ja“ keine Zielerhöhung.
+        if Z2Activity.goalBonus(burnedKcal: 400, optedIn: false, protection: false, active: on2) != 0 { p.append("Schritte: Zielerhöhung ohne Ja") }
+        return p
+    }
+
+    static func checkWeightHistory(_ env: Env) throws -> [String] {
+        var p = stageProblems(env)
+        if !Z2WeightHistory.isOn(defaults: env.stage2) { p.append("Gewichtsverlauf: Stufe 2 aus") }
+        if Z2WeightHistory.isOn(defaults: env.stage1) { p.append("Gewichtsverlauf: Stufe 1 an") }
+        if Z2WeightHistory.Range.allCases != [.week, .month, .year, .all] { p.append("Gewichtsverlauf: Zeiträume fehlen") }
+        let cal = Calendar.current
+        let list: [(date: Date, kg: Double)] = [0, 3, 6].map { (date: cal.date(byAdding: .day, value: -$0, to: newT0) ?? newT0, kg: 72.0 + Double($0)) }
+        let model = Z2WeightHistory.make(weights: list, range: .month, goalKg: 80, showsGoal: true, now: newT0, calendar: cal)
+        if model.points.count != 3 { p.append("Gewichtsverlauf: Wiegungen fehlen") }
+        let none = Z2WeightHistory.make(weights: [], range: .all, goalKg: 80, showsGoal: false, now: newT0, calendar: cal)
+        if none.goalKg != nil || !none.points.isEmpty { p.append("Gewichtsverlauf: Schutzfall zeigt Ziel oder Punkte") }
+        return p
+    }
+
+    static func checkSearchExtras(_ env: Env) throws -> [String] {
+        var p = stageProblems(env)
+        if !Z2SearchExtras.isOn(defaults: env.stage2) { p.append("Suche: Zusätze in Stufe 2 aus") }
+        if Z2SearchExtras.isOn(defaults: env.stage1) { p.append("Suche: Zusätze in Stufe 1 an") }
+        if Z2SearchExtras.suggestions(from: BasicFoods.load(), diet: nil).isEmpty { p.append("Suche: keine Vorschläge") }
+        if Z2SearchExtras.grams(servings: 2, serving: 30) != 60 { p.append("Suche: Portionen in Gramm falsch") }
+        return p
+    }
+
+    static func checkEntryAmount(_ env: Env) throws -> [String] {
+        var p = stageProblems(env)
+        if !Z2EntryAmount.isOn(defaults: env.stage2) { p.append("Menge: Einheiten in Stufe 2 aus") }
+        if Z2EntryAmount.isOn(defaults: env.stage1) { p.append("Menge: Einheiten in Stufe 1 an") }
+        if Z2EntryAmount.units(amountGrams: 150, isLiquid: false) != [.portion, .grams, .ounces] { p.append("Menge: Portion, g und oz fehlen") }
+        if Z2EntryAmount.factor(.grams, entered: 300, grams: 150, portions: 1) != 2 { p.append("Menge: Umrechnung in g falsch") }
+        return p
+    }
+
+    static func checkSettingsCards(_ env: Env) throws -> [String] {
+        var p = stageProblems(env)
+        if !Z2ReminderCards.isOn(defaults: env.stage2) { p.append("Einstellungen: Erinnerungs-Karten in Stufe 2 aus") }
+        if Z2ReminderCards.isOn(defaults: env.stage1) { p.append("Einstellungen: Erinnerungs-Karten in Stufe 1 an") }
+        if Z2ReminderCards.kinds(gate: GateState()) != [.meals, .weigh] { p.append("Einstellungen: Erinnerungen fehlen") }
+        if !Z2LanguageRow.isShown(defaults: env.stage2) { p.append("Einstellungen: Zeile Sprache in Stufe 2 aus") }
+        if Z2LanguageRow.isShown(defaults: env.stage1) { p.append("Einstellungen: Zeile Sprache in Stufe 1 an") }
+        if !Z2ExportCard.isOn(defaults: env.stage2) { p.append("Einstellungen: Export-Karte in Stufe 2 aus") }
+        if Z2ExportCard.isOn(defaults: env.stage1) { p.append("Einstellungen: Export-Karte in Stufe 1 an") }
+        return p
+    }
+
+    /// Jeder neue Weg hat genau einen Eintrag in der Tabelle.
+    func testGp0144EveryNewActionHasExactlyOneRoute() {
+        let listed: [NewParityAction] = newRoutes.map(\.action)
+        for action in NewParityAction.allCases {
+            XCTAssertEqual(listed.filter { $0 == action }.count, 1, action.rawValue)
+        }
+        XCTAssertEqual(listed.count, NewParityAction.allCases.count)
+        XCTAssertEqual(NewParityAction.allCases.count, 13)
+        for route in newRoutes {
+            XCTAssertFalse(route.stage1.isEmpty, route.action.rawValue)
+            XCTAssertFalse(route.stage2.isEmpty, route.action.rawValue)
+            XCTAssertFalse(String(describing: route.screen).isEmpty, route.action.rawValue)
+        }
+    }
+
+    /// Jeder neue Weg liefert in Stufe 2, was er soll, und der Stufe-1-Weg bleibt.
+    func testGp0144EveryNewStage2RouteWorks() throws {
+        for route in newRoutes {
+            let env = try makeEnv()
+            let problems = try route.check(env)
+            XCTAssertEqual(problems, [], "\(route.action.rawValue): \(problems.joined(separator: "; "))")
+        }
+    }
+
+    /// Die Prüfungen schlagen an: bei vertauschten Stufen melden alle Wege mit eigenem Stufe-2-Teil eine Abweichung.
+    func testGp0144ChecksDetectMissingStage2() throws {
+        for route in newRoutes where !Self.newSameInBothStages.contains(route.action) {
+            let real = try makeEnv()
+            let swapped = Env(stage1: real.stage2, stage2: real.stage1, context: real.context)
+            let problems = try route.check(swapped)
+            let beyondStage = problems.filter { !Self.stageProblems(swapped).contains($0) }
+            XCTAssertFalse(beyondStage.isEmpty, "\(route.action.rawValue): Prüfung merkt fehlende Stufe 2 nicht")
+        }
+    }
 }
