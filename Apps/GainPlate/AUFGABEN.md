@@ -332,8 +332,8 @@ Gleiche Regeln wie D205 ff.: nur neue Oberfläche, Stufe-1-Weg bleibt, Bildpaar 
 ## Nachschub Z2 (6.12. 09:35 UTC, Z1): weitere „anders“-Bildschirme (abgleich-calai-6-12.md)
 Gleiche Regeln wie D205 ff. (neue Oberfläche, Stufe-1-Weg bleibt, Bildpaar privat, Test, kein Kern, nichts was D7/D20/D47 vorgreift).
 - [x] D229 Inventar Nr. 48 Wasser: eigenes kleines Blatt „Wasser eintragen“ (Menge wählen, Glasgröße, heutige Summe) zusätzlich zu den Schnellknöpfen auf der Karte | Z2 | Paket GP-0059 (Z2) | übernommen 6.12.
-- [ ] D230 Inventar Nr. 84 BMI-Erklärung als eigene kleine Seite (Bereiche mit Farbleiste, Hinweis auf Grenzen des BMI), im Schutzfall aus | Z2 | Paket GP-0060 (Z2)
-- [ ] D231 Inventar Nr. 79 eigene kurze Seite vor dem ersten Fortschrittsfoto (wo die Fotos liegen, wer sie sieht, wie man löscht) – ehrlich und ohne Pauschalsatz (MESSLATTE A17) | Z2 | Paket GP-0061 (Z2)
+- [x] D230 Inventar Nr. 84 BMI-Erklärung als eigene kleine Seite (Bereiche mit Farbleiste, Hinweis auf Grenzen des BMI), im Schutzfall aus | Z2 | Paket GP-0060 (Z2)
+- [x] D231 Inventar Nr. 79 eigene kurze Seite vor dem ersten Fortschrittsfoto (wo die Fotos liegen, wer sie sieht, wie man löscht) – ehrlich und ohne Pauschalsatz (MESSLATTE A17) | Z2 | Paket GP-0061 (Z2)
 - [x] D232 Inventar Nr. 101 „Ringfarben erklärt“ zusätzlich im Profil unter Hilfe erreichbar | Z2 | Paket GP-0062 (Z2) | übernommen 6.12.
 - [x] D233 Inventar Nr. 94 Einstellungen: Erscheinungsbild Hell/Dunkel/System als eigene Wahl (nur App, Systemwert bleibt Standard) | Z2 | Paket GP-0063 (Z2) | übernommen 6.12.
 - [x] D234 Inventar Nr. 1 Willkommen: ruhige Vorführ-Animation aus eigenen Elementen (Teller-Foto → Zahl), „Bewegung reduzieren“ beachtet; nur App-Dateien, sonst Vorschlag | Z2 | Paket GP-0064 (Z2) | übernommen 6.12.
