@@ -3098,11 +3098,11 @@
 "dec5.name.greeting" = "Hi, %@";
 "dec5.name.placeholder" = "Your first name (optional)";
 "dec5.name.remove" = "Remove name";
-"dec5.name.footer" = "Only for the greeting on “Today”. The name is kept only on this iPhone, is never sent for analysis and is not part of the export. Only your own backup file includes it.";
+"dec5.name.footer" = "Only for the greeting on “Today”. GainPlate stores the name on this iPhone, never sends it for analysis and does not put it in the export. It is included in your own backup file and, if turned on, in your iPhone’s iCloud or computer backup.";
 "z2s.name.title" = "What should we call you?";
 "z2s.name.sub" = "Your first name then appears above your plan. This is optional.";
 "z2s.name.placeholder" = "First name";
-"z2s.name.privacy" = "Your first name is kept only on this iPhone. It is never sent for analysis and is not part of the export. Only your own backup file includes it.";
+"z2s.name.privacy" = "GainPlate stores your first name on this iPhone and never sends it for analysis. It is not part of the export. It is included in your own backup file and, if turned on, in your iPhone’s iCloud or computer backup.";
 "dec5.area.logging" = "Logging";
 "dec5.page.profileName" = "Your name";
 "dec5.page.profileName.d" = "How GainPlate greets you on “Today”. Optional.";

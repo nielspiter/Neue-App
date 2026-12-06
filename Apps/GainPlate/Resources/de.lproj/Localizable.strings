@@ -3098,11 +3098,11 @@
 "dec5.name.greeting" = "Hallo, %@";
 "dec5.name.placeholder" = "Dein Vorname (freiwillig)";
 "dec5.name.remove" = "Name entfernen";
-"dec5.name.footer" = "Nur für die Anrede auf „Heute“. Der Name liegt nur auf diesem iPhone, wird nie zur Auswertung gesendet und steht nicht im Export. Nur deine eigene Sicherung nimmt ihn mit.";
+"dec5.name.footer" = "Nur für die Anrede auf „Heute“. GainPlate speichert den Namen auf diesem iPhone, sendet ihn nie zur Auswertung und schreibt ihn nicht in den Export. Enthalten ist er in deiner eigenen Sicherungsdatei und, wenn sie an ist, in der iCloud- oder Computer-Sicherung deines iPhones.";
 "z2s.name.title" = "Wie dürfen wir dich nennen?";
 "z2s.name.sub" = "Dein Vorname steht dann über deinem Plan. Das ist freiwillig.";
 "z2s.name.placeholder" = "Vorname";
-"z2s.name.privacy" = "Dein Vorname bleibt nur auf diesem iPhone. Er wird nie zur Auswertung gesendet und steht nicht im Export. Nur deine eigene Sicherung nimmt ihn mit.";
+"z2s.name.privacy" = "GainPlate speichert deinen Vornamen auf diesem iPhone und sendet ihn nie zur Auswertung. Er steht nicht im Export. Enthalten ist er in deiner eigenen Sicherungsdatei und, wenn sie an ist, in der iCloud- oder Computer-Sicherung deines iPhones.";
 "dec5.area.logging" = "Eintragen";
 "dec5.page.profileName" = "Dein Name";
 "dec5.page.profileName.d" = "Wie GainPlate dich auf „Heute“ anspricht. Freiwillig.";
