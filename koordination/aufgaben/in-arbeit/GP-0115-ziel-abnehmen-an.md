@@ -7,7 +7,7 @@
 | Eingaben | Zweig `claude/project-thread-rszyxa`, nur `Apps/GainPlate/`. Kern (`Packages/PhotoCore`), Bezahlseite und `Estimate.swift` nicht ändern; braucht es den Kern, nur Vorschlag in `docs/abstimmung/an-ersten-zugang.md`. Regel „Abnehmen/Definieren bleiben aus“ in `koordination/zugang2/apps/GainPlate.md` ist für Abnehmen damit aufgehoben (Niels 6.12.). |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | leer |
-| Ergebnis | |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 17:04 UTC, Helfer läuft |
+| Ergebnis |  |
 
 Angelegt von Zugang 1 (Koordinator) am 2026-12-06 16:23 UTC. Pull Request nach `claude/project-thread-rszyxa`, Zusammenführen durch den GainPlate-Strang.

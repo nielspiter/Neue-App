@@ -7,7 +7,7 @@
 | Eingaben | Zweig `claude/project-thread-rszyxa`, nur `Apps/GainPlate/`. Kern (`Packages/PhotoCore`), Bezahlseite und `Estimate.swift` nicht ändern; braucht es den Kern, nur Vorschlag in `docs/abstimmung/an-ersten-zugang.md`. `TodayIdeas.swift`, `TodayNextStepCard.swift` als Vorlage. |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 16:50 UTC, Helfer läuft |
-| Ergebnis |  |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), geliefert; Übernahme GainPlate-Strang |
+| Ergebnis | Geliefert 2026-12-06 17:04 UTC: PR https://github.com/nielspiter/Neue-App/pull/219 (Kopf 6c6b2b2e). Stufe 2: Karte mit höchstens zwei Essensideen unter der Eintragsliste (eigene Speisen zuerst), Antippen öffnet „Portion bestätigen“; „Heute nichts vorschlagen“ bis morgen, Pause; im Schutzfall nie; zahlenarm nur Namen. Logik nach TodayIdeasSources.swift verlagert, alte Karte nutzt sie mit. CI „App bauen (GainPlate)“ grün, 1711 Tests, 0 Fehler (nachgeprüft). Zu bestätigen (Strang): Knopf „Wieder einschalten“ auf der Pause-Zeile, weil die Feineinstellungen in der neuen Oberfläche ausgeblendet sind. |
 
 Angelegt von Zugang 1 (Koordinator) am 2026-12-06 16:23 UTC. Pull Request nach `claude/project-thread-rszyxa`, Zusammenführen durch den GainPlate-Strang.
