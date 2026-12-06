@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` @ ffef5929; Wunsch des Wiederwert-Strangs 6.12. 14:48 UTC. |
 | Klasse und Modell | O (Opus) |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2 (Teil 2), genommen 2026-12-06 14:57 UTC, Helfer läuft |
-| Ergebnis |  |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 2), geliefert; Prüfung und Übernahme Wiederwert-Strang |
+| Ergebnis | Geliefert 2026-12-06 15:29 UTC: PR https://github.com/nielspiter/Neue-App/pull/201 (Kopf 76a4a753). Mit NewSurface.isOn Filter Alle / Angaben prüfen / Übergeben / Online / Verkauft mit Zahl aus StackDigest; VoiceOver Name+Zahl, ≥44 pt, große Schrift untereinander; Logik in StackFilter.swift testbar. Lauf claude/zugang2-ww-0036-lauf (1a07976a, nur aktive_apps.txt, nachgeprüft): „App bauen (Wiederwert)“ grün, 277 Tests, 0 Fehler. 500 Teile: 0,016 s je Neuzeichnen bei Grenze 0,1 s (Faktor 6). Hinweis: Zahl „Übergeben“ (ready + atPlatform) weicht von der Kopfzahl des Stapels ab. |
 
 Angelegt von Zugang 1 am 6.12.2026 14:51 UTC. Eigener Zweig `claude/zugang2-ww-0036` von e4wcma ffef5929, PR nach `claude/project-thread-e4wcma`.
