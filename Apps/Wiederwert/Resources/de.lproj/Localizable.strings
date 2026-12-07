@@ -143,6 +143,7 @@
 "sold.soldOn" = "Verkauft auf";
 "sold.stillOnline" = "Noch online auf";
 "sold.stillOnline.hint" = "Nur zur Erinnerung: Danach zeigt dir die App, wo du die Anzeige noch löschen musst.";
+"sold.stillOnline.fromListed" = "Vorausgewählt: wo du im Assistenten „eingestellt“ abgehakt hast.";
 "sold.stillOnline.a11y" = "Noch online auf %@";
 "sold.remove.title" = "Noch online? Dort löschen";
 "sold.remove.hint" = "Die App öffnet nur die Seite der Plattform. Melde dich dort selbst an und lösche die Anzeige; es wird nichts mitgeschickt.";
