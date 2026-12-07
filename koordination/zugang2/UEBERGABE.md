@@ -100,3 +100,5 @@ Stand 6.12.2026, 14:55 UTC. Geschrieben vom alten Chat „Apps · Alle · Zugang
 - Offen nehmbar: GP-0138, GP-0141–0145 (neu), GP-0112 (Fotoliste, nach 0129), GP-0095 (Aufräumen – erst nach dem Zusammenführen).
 - Offen für Niels: Support-Adresse für GainPlate; Ja zur Rechtsprüfung „Abnehmen“; stündliche Runde (create_trigger vom System abgelehnt).
 - Werkzeuge: `/tmp/claude-0/s/639542758142/scratchpad/bin` (gp_auftrag.txt/ww_auftrag.txt enthalten jetzt iCloud-Sicherungs-Regel und 45-Min-Regel).
+
+- 7.12.2026 11:35 UTC, Gespräch mit Niels (bestätigt, wörtlich): „Versuche Wiederwert jetzt so schnell wie möglich fertig zu kriegen. Das hat noch vor GainPlate Priorität. Punkt.“ Als Paket-Wunsch in STATUS.md. Offen: GainPlate ganz pausieren? Apotheke pausieren? (Fragen von Niels, Antwort im Chat)
