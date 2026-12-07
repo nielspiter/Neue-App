@@ -1,2 +1,2 @@
 "NSCameraUsageDescription" = "Wiederwert takes photos of your item to read its type, brand and condition and to prepare a listing.";
-"NSPhotoLibraryAddUsageDescription" = "Wiederwert saves your listing photos to your library when you ask it to, and puts them in a “Wiederwert” album for listing. It only adds photos and never reads any.";
+"NSPhotoLibraryAddUsageDescription" = "Wiederwert saves your listing photos to your library when you ask it to, as your newest pictures when you list, so you find them at the top in the marketplace. It only adds photos and never reads any.";
