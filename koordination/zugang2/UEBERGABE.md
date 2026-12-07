@@ -27,6 +27,7 @@
   - Heute-Seite Kalender (10:05): anders als Cal AI; nicht nur eine Woche, sondern hin und her bewegen und zoomen Woche ↔ Monat ↔ Jahr (Jahreskalender). Heute: Wochenstreifen Z2WeekRings ohne Blättern, Monatspunkte Z2MonthDots nur im Tagebuch.
   - Heute-Seite Dashboard (10:10, Niels in der echten App): Kacheln-Bereich (3 wischbare Seiten) zu gedrängt + Leerraum darunter, unstimmig. Seite 1 Eiweiß/KH/Fett ok (Gestaltung überarbeiten). Seite 2 Zucker/Ballaststoffe/Natrium ungleich groß, Natrium raus. Seite 3 Bewegung (Apple Health) + Wasser = Durcheinander, Wasser fraglich. Kalender: Gesamtkalender leicht einblenden. Will Vorschläge/Varianten, welche Dashboard-Werte wirklich wichtig sind.
   - Plus-Blatt/Eintragen (10:15): nur Mahlzeiten (Foto, Strichcode, Suchen, Gemerkte). Training eintragen und Gewicht (auch Zielgewicht) gehören woanders hin. Trainingsbereich selbst gut (Dauer/Stärke, Gehen, Laufen, Rad, Sonstiges, kcal selbst).
+  - Fortschritt (10:30): Soll-Kurve + Ist-Kurve, Abstand schraffiert, Zukunft sichtbar; Körperfett mitführen, Phasen (erst Fett runter, dann Muskeln rauf, z. B. 95 kg/20 % → 85 kg/14 % → 95 kg/14 %). Frage Gesundheits-App/Lizenzen/Recht. Prototyp (Artifact, Beispielwerte): https://claude.ai/artifact/UtxcMFp1X58dwDWPCwUErL. Nachricht von Niels brach mitten im Satz ab.
 
 # Übergabe Apps · Alle Teil 2 → Teil 3 (6.12.2026, 23:15 UTC)
 
