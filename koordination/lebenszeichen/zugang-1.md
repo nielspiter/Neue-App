@@ -58,3 +58,4 @@
 - 2026-12-07T08:48Z · Steuerung: Vorrat 7 sofort; keine neuen PRs; Übernahme-Bestätigung offen
 2026-12-07 09:14 UTC | Runde: Wächter gestartet; ruhig, Zugang 2 seit 06:30 ohne Lebenszeichen (unter 4 Std.) | Vorrat SOFORT 7 | nicht ablesbar
 - 2026-12-07T09:48Z · Steuerung: Vorrat 7 sofort; keine neuen PRs; Übernahme-Bestätigung offen
+2026-12-07 10:14 UTC | Runde: Wächter gestartet; Zugang 2 wieder aktiv (Recherche Plattformen); Regel „keine Testaufträge an Niels“ in ALLGEMEIN.md | Vorrat SOFORT 7 | nicht ablesbar

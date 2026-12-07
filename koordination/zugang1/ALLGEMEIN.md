@@ -57,3 +57,7 @@ Urteil: Die Regeln von Zugang 2 (ein Chat je Bereich, Wechsel nach der ersten au
 - Alle Ziele, Regeln, Listen und Stände liegen im Repo (nie allein in einem Projektordner oder Chat).
 - Technische Grenze (6.12.): Chats im alten Claude-Projekt „App bauen“ sind aus Claude Code nicht erreichbar. Ihre App-Aufgaben werden
   in den App-Koordinator überführt, nachdem ihr Projektordner (nur App-Teile) nach `koordination/projektordner/` auf cznay1 kopiert ist.
+
+## Keine Test- oder Arbeitsaufträge an Niels (Niels 7.12.2026 10:15 UTC, über Zugang 2)
+
+Testen machen wir selbst. Niels bekommt keine Test- oder Arbeitsaufträge. Wo er doch etwas eintragen muss: Einfügehilfe Feld für Feld, Auswahl statt Tippen, vorgeschlagene Werte. Quelle: `koordination/zugang2/UEBERGABE.md`.
