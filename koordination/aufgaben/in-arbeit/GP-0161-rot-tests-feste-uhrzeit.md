@@ -7,7 +7,7 @@
 | Eingaben | rszyxa @ dd3a09ca; Befund GainPlate-Strang 7.12. 00:14 UTC. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) – **VORRANG: als Nächstes nehmen vor allen anderen Paketen** |
-| Bearbeiter und Prüfer | Zugang 2, Übernahme durch den GainPlate-Strang |
+| Bearbeiter und Prüfer | genommen von Zugang 2, 2026-12-07 00:20 UTC (Teil 3); Zugang 2, Übernahme durch den GainPlate-Strang |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 07.12.2026 00:14 UTC. Eigener Zweig `claude/zugang2-gp-0161` von rszyxa dd3a09ca, PR nach `claude/project-thread-rszyxa`.

@@ -7,7 +7,7 @@
 | Eingaben | e4wcma-Kopf nach Übernahme von 271–276 (6.12. 23:51 UTC); Wunsch des Wiederwert-Strangs. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) – Vorrang |
-| Bearbeiter und Prüfer | Zugang 2; Prüfung und Übernahme Wiederwert-Strang |
+| Bearbeiter und Prüfer | genommen von Zugang 2, 2026-12-07 00:20 UTC (Teil 3); Zugang 2; Prüfung und Übernahme Wiederwert-Strang |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 6.12.2026 23:54 UTC. PR 270 (DA-Z2-0015, Fragebogen länger) bleibt offen, aber **zurückgestellt** bis zur Überarbeitung nach dem Leitbild ab 9.12. (Fragebogen höchstens drei Seiten; vorher klären, dass neue Antworten nie übertragen werden).

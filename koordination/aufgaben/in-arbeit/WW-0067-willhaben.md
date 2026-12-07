@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` @ f8b5b8a0 (oder aktueller Kopf); Paket-Wunsch Zugang 2 in STATUS.md, 6.12. 23:13 UTC. |
 | Klasse und Modell | S (Sonnet), nur lesen/recherchieren |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2; Prüfung und Übernahme Wiederwert-Strang |
+| Bearbeiter und Prüfer | genommen von Zugang 2, 2026-12-07 00:20 UTC (Teil 3); Zugang 2; Prüfung und Übernahme Wiederwert-Strang |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 6.12.2026 23:52 UTC. Eigener Zweig `claude/zugang2-ww-0067`, PR nach `claude/project-thread-e4wcma`.
