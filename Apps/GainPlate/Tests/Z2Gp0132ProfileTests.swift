@@ -134,12 +134,18 @@ final class Z2Gp0132ProfileTests: XCTestCase {
 
     // MARK: Nr. 106: PDF-Bericht
 
+    /// Fester Zeitpunkt am heutigen Tag, 20 Uhr: `day(0)` (12 Uhr) liegt so nie in der Zukunft,
+    /// egal zu welcher Uhrzeit die CI läuft (Lauf um 00:02 UTC war rot).
+    private var fixedNow: Date {
+        calendar.date(byAdding: .hour, value: 20, to: calendar.startOfDay(for: Date()))!
+    }
+
     private func day(_ offset: Int, now: Date) -> Date {
         calendar.date(byAdding: .hour, value: 12, to: calendar.date(byAdding: .day, value: -offset, to: calendar.startOfDay(for: now))!)!
     }
 
     func testPeriodDays() {
-        let now = Date()
+        let now = fixedNow
         XCTAssertEqual(SummaryReport.Period.week.days(earliest: nil, now: now), 7)
         XCTAssertEqual(SummaryReport.Period.month.days(earliest: nil, now: now), 30)
         XCTAssertEqual(SummaryReport.Period.all.days(earliest: nil, now: now), 1)
@@ -149,7 +155,7 @@ final class Z2Gp0132ProfileTests: XCTestCase {
     }
 
     func testReportWithNumbersHasMealsWeightAndExercise() throws {
-        let now = Date()
+        let now = fixedNow
         let meals = [Meal(date: day(0, now: now), name: "a", kcal: 800, protein: 40, carbs: 90, fat: 20),
                      Meal(date: day(0, now: now), name: "b", kcal: 700, protein: 30, carbs: 80, fat: 25),
                      Meal(date: day(2, now: now), name: "c", kcal: 2_000, protein: 100),
@@ -172,7 +178,7 @@ final class Z2Gp0132ProfileTests: XCTestCase {
 
     /// Schutzfall: keine Kalorien, keine Zielwerte, kein Gewicht, keine Bewegung; nur, an welchen Tagen etwas eingetragen ist.
     func testReportInProtectionHasNoTargetsNoWeightNoNumbers() {
-        let now = Date()
+        let now = fixedNow
         let meals = [Meal(date: day(0, now: now), name: "a", kcal: 800, protein: 40)]
         let weights = [WeightEntry(date: day(1, now: now), kg: 50)]
         let report = SummaryReport.make(meals: meals, weights: weights, exercises: [(date: day(1, now: now), minutes: 30)],
