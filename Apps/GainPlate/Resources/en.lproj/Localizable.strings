@@ -5269,3 +5269,7 @@
 "gp171.quiet" = "You log body measurements and body fat in the “Body” area.";
 "gp171.all" = "All body values";
 "gp171.all.hint" = "Opens the “Body” area with all body values.";
+
+/* GP-0176: Taille zu Größe (Stufe 2) */
+"gp176.ratio" = "Waist ÷ height";
+"gp176.ratio.d" = "Waist divided by height. A rough hint about waist size, not a diagnosis.";

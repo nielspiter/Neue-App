@@ -30,6 +30,8 @@ enum Z2BodyValues {
         /// Veränderung der Taille seit der ersten Messung in cm, auf 0,1 gerundet; nur mit zwei Messungen.
         let waistChangeCm: Double?
         let fat: Fat?
+        /// GP-0176: Taille geteilt durch Körpergröße (zwei Nachkommastellen), nur mit Taille und gültiger Größe.
+        var waistToHeight: Double? = nil
         /// Noch nichts eingetragen: ruhiger Satz statt Zahlen.
         var isEmpty: Bool { waistCm == nil && fat == nil }
     }
@@ -40,7 +42,7 @@ enum Z2BodyValues {
     ///   - gate: Schutz-Zustand; `numberFree` blendet alle Zahlen aus.
     ///   - showsChanges: Regel der alten Seite (`Protection.showsMeasureProgress`).
     static func model(waists: [(date: Date, cm: Double)], fats: [(date: Date, percent: Double, method: String, source: String)],
-                      gate: GateState, showsChanges: Bool) -> Model {
+                      gate: GateState, showsChanges: Bool, heightCm: Double? = nil) -> Model {
         guard !gate.numberFree else {
             return Model(showsNumbers: false, waistCm: nil, waistChangeCm: nil, fat: nil)
         }
@@ -52,8 +54,23 @@ enum Z2BodyValues {
         }
         let validFats = fats.filter { BodyMath.bodyFatRange.contains($0.percent) }.sorted { $0.date < $1.date }
         let fat: Fat? = validFats.last.map { Fat(percent: $0.percent, method: $0.method, fromHealth: $0.source == "health") }
-        return Model(showsNumbers: true, waistCm: lastWaist, waistChangeCm: change, fat: fat)
+        return Model(showsNumbers: true, waistCm: lastWaist, waistChangeCm: change, fat: fat,
+                     waistToHeight: waistToHeight(waistCm: lastWaist, heightCm: heightCm))
     }
+
+    // MARK: Taille zu Größe (GP-0176)
+
+    /// Sinnvolle Körpergröße für die Rechnung (cm); außerhalb keine Zahl.
+    static let heightRange: ClosedRange<Double> = 100...250
+
+    /// GP-0176 (Empfehlung Fortschritt/Körperfett 5.2 „Mittel“: Taille-zu-Größe): Taille geteilt durch Körpergröße,
+    /// auf zwei Nachkommastellen gerundet. Nur eine Zahl mit Erklärung, keine Grenzwerte, keine Wertung, keine Diagnose.
+    static func waistToHeight(waistCm: Double?, heightCm: Double?) -> Double? {
+        guard let waistCm, waistCm > 0, let heightCm, heightRange.contains(heightCm) else { return nil }
+        return (waistCm / heightCm * 100).rounded() / 100
+    }
+
+    static func ratioText(_ ratio: Double) -> String { Units.number(ratio, decimals: 2, signed: false) }
 
     // MARK: Texte
 
@@ -71,5 +88,5 @@ enum Z2BodyValues {
 
     /// Alle Schlüssel dieses Pakets (für Tests).
     static let keys: [String] = ["gp171.title", "gp171.waist", "gp171.fat", "gp171.since", "gp171.empty", "gp171.quiet",
-                                 "gp171.all", "gp171.all.hint"]
+                                 "gp171.all", "gp171.all.hint", "gp176.ratio", "gp176.ratio.d"]
 }
