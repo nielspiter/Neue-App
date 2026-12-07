@@ -565,7 +565,7 @@ struct StackItemView: View {
                     }
                     // WW-0012: feste Antwort-Bausteine für Käufer, nur mit der neuen Oberfläche; Preis nur der gewählte.
                     if NewSurface.isOn {
-                        BuyerRepliesCard(templates: BuyerReplies.templates(
+                        BuyerRepliesCard(clipboardOwner: clipboardOwner, templates: BuyerReplies.templates(
                             price: price,
                             kind: Selling.inseratPriceKind(of: item, showPrice: showPrice),
                             shipping: item.shippingSelection,

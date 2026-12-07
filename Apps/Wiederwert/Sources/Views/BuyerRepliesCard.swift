@@ -7,6 +7,8 @@ struct BuyerRepliesCard: View {
     @Environment(\.theme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let templates: [ReplyTemplate]
+    /// WW-0076: Teil und Plattform, zu denen der kopierte Text gehört (`Selling.clipboardOwner`), für die W-12-Regel.
+    let clipboardOwner: String
     @State private var copiedID: String?
 
     var body: some View {
