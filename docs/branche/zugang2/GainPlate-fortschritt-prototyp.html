@@ -1,0 +1,162 @@
+<title>Soll-Ist Fortschritt</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap">
+<style>
+/* VOICE work: Prototyp einer App-Seite zum Besprechen
+   IDEA Trainings-Tagebuch: Soll-Plan gegen gemessene Ist-Werte, in Phasen
+   PICTURE große Gewichtskurve Soll/Ist mit schraffierter Lücke, Phasengrenze, Zukunft gestrichelt
+   COLOUR weiß, Tinte fast schwarz, Soll blau, Lücke orange, Körperfett petrol
+   TYPE Inter 800 + Inter
+   LAYOUT Laptop: Diagramm links breit, Kennzahlen + Regler rechts; Telefon: Titel, Diagramm, Kennzahlen, Regler */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#111318,#eceef2);--mut:light-dark(#5d6470,#9aa1ad);--line:light-dark(#e3e6eb,#262a33);--soll:light-dark(#2563eb,#6d9bff);--gap:light-dark(#f59e0b,#f5b13b);--fat:light-dark(#0f766e,#3cc7b8);--lean:light-dark(#7c3aed,#a78bfa);--panel:light-dark(#f6f7f9,#171a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:800}
+h2{font-size:20px;margin:0 0 8px;letter-spacing:-.01em}
+.lead{color:var(--mut);margin:0 0 18px;max-width:70ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}}
+.fig{position:relative;min-height:340px;height:42vh;max-height:460px}.fig.small{min-height:220px;height:240px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-bottom:14px}
+.kpi b{display:block;font-size:24px;letter-spacing:-.02em;white-space:nowrap}.kpi span{font-size:13px;color:var(--mut)}
+label{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-top:10px}
+label output{font-weight:600;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--soll);height:28px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{font:14px Inter,sans-serif;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:6px 0}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.note{font-size:13px;color:var(--mut)}
+.warn{border-left:3px solid var(--gap);padding:8px 12px;margin-top:12px;font-size:14px;background:color-mix(in srgb,var(--gap) 10%,transparent)}
+.bars{display:grid;gap:8px;margin:8px 0 4px}.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}.bar>div{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar>div>i{display:block;height:100%;background:var(--soll)}.bar b{text-align:right;white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:760px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+
+<div class="band">
+  <h1>Fortschritt nach Körper, nicht nur nach Waage</h1>
+  <p class="lead">Prototyp für die Fortschritt-Seite. Oben der Fortschritt zum Körper-Ziel: halb Körperfett-Ziel, halb Muskel-Ziel. Er steigt durchgehend, obwohl das Gewicht erst fällt und dann wieder steigt. Darunter Gewicht und Körperfett als Soll und Ist. Alle Werte sind Beispiele und frei einstellbar.</p>
+
+  <div class="grid">
+    <div>
+      <h2>Fortschritt zum Körper-Ziel</h2>
+      <div class="legend"><span><i style="background:var(--soll)"></i>Plan</span><span><i style="background:var(--ink)"></i>erreicht</span></div>
+      <div class="fig small" id="fP"></div>
+      <div class="bars" id="bars"></div>
+      <h2 id="gTitle" style="margin-top:18px">Gewicht</h2>
+      <div class="legend"><span><i style="background:var(--soll)"></i>Soll (Plan)</span><span><i style="background:var(--ink)"></i>Ist (gemessen)</span><span><i style="background:var(--gap);opacity:.5;height:10px"></i>Abstand Soll/Ist</span></div>
+      <div class="fig" id="fW"></div>
+      <div class="two" id="bfBlock">
+        <div><h2>Körperfett</h2><div class="fig small" id="fB"></div></div>
+        <div><h2>Fett und Muskeln (fettfreie Masse)</h2><div class="legend"><span><i style="background:var(--fat)"></i>Fettmasse</span><span><i style="background:var(--lean)"></i>fettfreie Masse</span></div><div class="fig small" id="fM"></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <div class="kpis" id="kpis"></div>
+        <div id="msg"></div>
+        <label for="now">Heute: Monat <output id="oNow"></output></label><input id="now" type="range" min="0" max="30" value="7">
+        <div class="row"><button id="bBad" aria-pressed="false">Warnfall: nur Muskeln verloren</button><button id="bProt" aria-pressed="false">Essstörungs-Schutz an</button><button id="bSex" aria-pressed="false">Frau</button><button id="bReset">Zurücksetzen</button></div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <h2>Plan</h2>
+        <label for="w0">Start-Gewicht <output id="ow0"></output></label><input id="w0" type="range" min="50" max="150" value="95">
+        <label for="b0">Start-Körperfett <output id="ob0"></output></label><input id="b0" type="range" min="8" max="45" value="20">
+        <label for="w1">Phase 1 Ziel-Gewicht <output id="ow1"></output></label><input id="w1" type="range" min="45" max="150" value="85">
+        <label for="b1">Phase 1 Ziel-Körperfett <output id="ob1"></output></label><input id="b1" type="range" min="5" max="40" value="14">
+        <label for="m1">Phase 1 Dauer <output id="om1"></output></label><input id="m1" type="range" min="2" max="18" value="8">
+        <label for="w2">Phase 2 Ziel-Gewicht <output id="ow2"></output></label><input id="w2" type="range" min="45" max="150" value="95">
+        <label for="m2">Phase 2 Dauer <output id="om2"></output></label><input id="m2" type="range" min="2" max="24" value="20">
+        <p class="note">Phase 2 hält das Körperfett aus Phase 1. Das Mehrgewicht soll also Muskeln sein.</p>
+      </div>
+    </div>
+  </div>
+  <p class="note">Beispielwerte, keine echten Messungen. Die Ist-Kurve ist simuliert: Sie hinkt dem Plan anfangs hinterher und holt dann auf.</p>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ids=['w0','b0','w1','b1','m1','w2','m2','now'];
+const def={};ids.forEach(i=>def[i]=+$(i).value);
+let prot=false,female=false,bad=false;
+const v=i=>+$(i).value;
+function plan(){
+  const p={W0:v('w0'),B0:v('b0'),W1:v('w1'),B1:v('b1'),m1:v('m1'),W2:v('w2'),m2:v('m2')};
+  p.T=p.m1+p.m2;p.now=Math.min(v('now'),p.T);
+  const ease=x=>x<0?0:x>1?1:(1-Math.cos(Math.PI*x))/2;
+  p.sollW=t=>t<=p.m1?p.W0+(p.W1-p.W0)*ease(t/p.m1):p.W1+(p.W2-p.W1)*ease((t-p.m1)/p.m2);
+  p.sollB=t=>t<=p.m1?p.B0+(p.B1-p.B0)*ease(t/p.m1):p.B1;
+  let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647-.5;
+  const noise=[];for(let i=0;i<=p.T*4;i++)noise.push(rnd());
+  const lag=t=>{const x=t/p.T;return Math.sin(Math.PI*Math.min(1,x*1.15))*0.9};
+  p.istW=t=>{const d=p.sollW(t)-p.W0,gw=Math.abs(p.W1-p.W0)+Math.abs(p.W2-p.W1);return p.sollW(t)+Math.sign(p.W1-p.W0||1)*-1*lag(t)*Math.min(3,gw*.18)+noise[Math.round(t*4)]*0.8};
+  p.istB=t=>bad?p.B0+t*0.15+noise[Math.round(t*4)]*0.4:p.sollB(t)+lag(t)*Math.min(2.5,Math.abs(p.B1-p.B0)*.35)+noise[Math.round(t*4)]*0.4;
+  return p;
+}
+function chart(box,o){
+  const W=box.clientWidth,H=box.clientHeight,m={l:46,r:18,t:14,b:28};
+  const iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const X=t=>m.l+t/o.T*iw,Y=y=>m.t+(1-(y-o.lo)/(o.hi-o.lo))*ih;
+  const path=(f,a,b,st=.25)=>{let d='';for(let t=a;t<=b+1e-9;t+=st)d+=(d?'L':'M')+X(t).toFixed(1)+','+Y(f(t)).toFixed(1);return d};
+  let g='';
+  const step=Math.max(1,Math.round((o.hi-o.lo)/5));
+  for(let y=Math.ceil(o.lo/step)*step;y<=o.hi;y+=step)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/>`+(o.hideNums?'':`<text x="${m.l-8}" y="${Y(y)+4}" text-anchor="end">${y}${o.unit}</text>`);
+  const tk=W<520?6:3;for(let t=0;t<=o.T;t+=tk)g+=`<text x="${X(t)}" y="${H-8}" text-anchor="middle">${t===0?'Start':'M'+t}</text>`;
+  g+=`<line x1="${X(o.m1)}" x2="${X(o.m1)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--mut)" stroke-dasharray="2 4"/><text x="${X(o.m1)+6}" y="${m.t+12}">Phase 2</text><text x="${m.l+6}" y="${m.t+12}">Phase 1</text>`;
+  if(o.ist){let d='M'+X(0)+','+Y(o.soll(0));for(let t=0;t<=o.now;t+=.25)d+='L'+X(t)+','+Y(o.ist(t));for(let t=o.now;t>=0;t-=.25)d+='L'+X(t)+','+Y(o.soll(t));g+=`<path d="${d}Z" fill="var(--gap)" opacity=".28"/>`}
+  g+=`<path d="${path(o.soll,0,o.now)}" fill="none" stroke="var(--soll)" stroke-width="3"/><path d="${path(o.soll,o.now,o.T)}" fill="none" stroke="var(--soll)" stroke-width="3" stroke-dasharray="6 6" opacity=".7"/>`;
+  if(o.ist)g+=`<path d="${path(o.ist,0,o.now)}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${X(o.now)}" cy="${Y(o.ist(o.now))}" r="5" fill="var(--ink)"/>`;
+  if(o.stack)g+=o.stack(X,Y);
+  g+=`<line x1="${X(o.now)}" x2="${X(o.now)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" opacity=".25"/><text x="${X(o.now)}" y="${m.t+28}" text-anchor="middle" fill="var(--ink)">heute</text>`;
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+function draw(){
+  const p=plan();
+  ids.forEach(i=>{const o=$('o'+i.replace(/^(.)/,'$1').replace('now','Now'));});
+  const fmt=(x,d=1)=>x.toFixed(d).replace('.',',');
+  $('ow0').textContent=p.W0+' kg';$('ob0').textContent=p.B0+' %';$('ow1').textContent=p.W1+' kg';$('ob1').textContent=p.B1+' %';$('om1').textContent=p.m1+' Monate';$('ow2').textContent=p.W2+' kg';$('om2').textContent=p.m2+' Monate';
+  $('now').max=p.T;$('oNow').textContent=p.now+' von '+p.T;
+  const ws=[p.W0,p.W1,p.W2,p.istW(0)];const lo=Math.floor(Math.min(...ws)-4),hi=Math.ceil(Math.max(...ws)+4);
+  chart($('fW'),{T:p.T,m1:p.m1,now:p.now,lo,hi,unit:'',soll:p.sollW,ist:p.istW,hideNums:prot});
+  const cl=x=>Math.max(0,Math.min(1,x));
+  const leanT=p.W2*(1-p.B1/100),lean0=p.W0*(1-p.B0/100);
+  const lean1b=Math.min(lean0,p.W1*(1-p.B1/100));
+  const prog=(w,b,t)=>{const base=t<=p.m1?lean0:lean1b;const pb=p.B0===p.B1?1:cl((p.B0-b)/(p.B0-p.B1));const pl=leanT<=base?1:cl((w*(1-b/100)-base)/(leanT-base));return [pb,pl,100*(pb+pl)/2]};
+  chart($('fP'),{T:p.T,m1:p.m1,now:p.now,lo:0,hi:100,unit:'%',soll:t=>prog(p.sollW(t),p.sollB(t),t)[2],ist:t=>prog(p.istW(t),p.istB(t),t)[2],hideNums:prot});
+  const [pb,pl,pt]=prog(p.istW(p.now),p.istB(p.now),p.now);
+  $('bars').innerHTML=prot?'':[['Körperfett-Ziel',pb],['Muskel-Ziel',pl],['Gesamt',pt/100]].map(([n,x])=>`<div class="bar"><span>${n}</span><div><i style="width:${(x*100).toFixed(0)}%"></i></div><b>${(x*100).toFixed(0)} %</b></div>`).join('');
+  $('bfBlock').hidden=prot;
+  if(!prot){
+    chart($('fB'),{T:p.T,m1:p.m1,now:p.now,lo:Math.floor(Math.min(p.B0,p.B1)-3),hi:Math.ceil(Math.max(p.B0,p.B1)+4),unit:'%',soll:p.sollB,ist:p.istB});
+    const fat=t=>p.sollW(t)*p.sollB(t)/100,lean=t=>p.sollW(t)-fat(t);
+    chart($('fM'),{T:p.T,m1:p.m1,now:p.now,lo:0,hi:Math.ceil(Math.max(lean(0),lean(p.T))+10),unit:'',soll:lean,stack:(X,Y)=>{let d='';for(let t=0;t<=p.T+1e-9;t+=.25)d+=(d?'L':'M')+X(t)+','+Y(fat(t));return `<path d="${d}" fill="none" stroke="var(--fat)" stroke-width="3"/>`}});
+    $('fM').querySelector('path[stroke="var(--soll)"]')?.setAttribute('stroke','var(--lean)');
+    $('fM').querySelectorAll('path[stroke="var(--soll)"]').forEach(e=>e.setAttribute('stroke','var(--lean)'));
+  }
+  const gapW=p.istW(p.now)-p.sollW(p.now),toGoal=p.istW(p.now)-(p.now<=p.m1?p.W1:p.W2);
+  const lean1=p.W1*(1-p.B1/100),lean2=p.W2*(1-p.B1/100);
+  const k=$('kpis'),msg=$('msg');
+  if(prot){k.innerHTML=`<div class="kpi"><b>Du bleibst dran</b><span>Die Kurven nähern sich an</span></div>`;msg.innerHTML='<p class="note">Im Essstörungs-Schutz: keine Kilo, kein Körperfett, kein Abstand, kein Datum.</p>';return}
+  k.innerHTML=[[fmt(p.istW(p.now))+' kg','Gewicht heute'],[(gapW>0?'+':'')+fmt(gapW)+' kg','Abstand zum Plan'],[fmt(p.istB(p.now))+' %','Körperfett heute'],[(lean2-lean0>0?'+':'')+fmt(lean2-lean0)+' kg','Muskeln am Ende (Plan)']].map(([a,b])=>`<div class="kpi"><b>${a}</b><span>${b}</span></div>`).join('');
+  const minB=female?18:10,perM=(lean2-lean1)/p.m2;let w='';
+  if(bad)w+=`<div class="warn">Das Gewicht sinkt nach Plan, das Körperfett aber nicht. Nach reiner Waage sähe das wie Erfolg aus, der Körper-Fortschritt zeigt die Wahrheit: Es gehen Muskeln verloren. Die App würde auf Eiweiß und Krafttraining hinweisen.</div>`;
+  if(p.B1<minB)w+=`<div class="warn">Ziel-Körperfett ${p.B1} % liegt unter ${minB} %. Die App würde das nicht zulassen und ein höheres Ziel vorschlagen.</div>`;
+  if(perM>1)w+=`<div class="warn">Phase 2 plant ${fmt(perM)} kg Muskeln pro Monat. Realistisch ohne Doping sind etwa 0,25 bis 1 kg. Die App würde die Dauer verlängern.</div>`;
+  msg.innerHTML=w||`<p class="note">Plan: ${fmt(lean0)} kg fettfreie Masse am Start, ${fmt(lean1)} kg nach Phase 1, ${fmt(lean2)} kg am Ende.</p>`;
+}
+ids.forEach(i=>$(i).addEventListener('input',draw));
+$('bBad').onclick=e=>{bad=!bad;e.target.setAttribute('aria-pressed',bad);draw()};
+$('bProt').onclick=e=>{prot=!prot;e.target.setAttribute('aria-pressed',prot);draw()};
+$('bSex').onclick=e=>{female=!female;e.target.setAttribute('aria-pressed',female);draw()};
+$('bReset').onclick=()=>{ids.forEach(i=>$(i).value=def[i]);prot=false;female=false;bad=false;$('bBad').setAttribute('aria-pressed',false);$('bProt').setAttribute('aria-pressed',false);$('bSex').setAttribute('aria-pressed',false);draw()};
+const ro=new ResizeObserver(draw);ro.observe($('fW'));
+draw();
+}
+</script>
