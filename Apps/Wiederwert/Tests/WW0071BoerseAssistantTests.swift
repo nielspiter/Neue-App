@@ -212,19 +212,19 @@ final class WW0071BoerseAssistantTests: XCTestCase {
 
     func testOeffnenErstAppDannSafari() async {
         var calls: [(URL, Bool)] = []
-        let app = await PlatformOpening.open(Boerse.vinted) { url, appOnly in calls.append((url, appOnly)); return appOnly }
+        let app = await PlatformOpening.open(boerse: Boerse.vinted) { url, appOnly in calls.append((url, appOnly)); return appOnly }
         XCTAssertEqual(app, .app)
         XCTAssertEqual(calls.first?.0, Boerse.vinted.appLink)
         XCTAssertEqual(calls.first?.1, true)
 
         calls = []
-        let web = await PlatformOpening.open(Boerse.kleinanzeigen) { url, appOnly in calls.append((url, appOnly)); return !appOnly }
+        let web = await PlatformOpening.open(boerse: Boerse.kleinanzeigen) { url, appOnly in calls.append((url, appOnly)); return !appOnly }
         XCTAssertEqual(web, .web)
         XCTAssertEqual(calls.count, 2)
         XCTAssertNotNil(Boerse.kleinanzeigen.appStoreLink, "Hinweis auf den App Store möglich")
 
         calls = []
-        let failed = await PlatformOpening.open(Boerse.willhaben) { url, appOnly in calls.append((url, appOnly)); return false }
+        let failed = await PlatformOpening.open(boerse: Boerse.willhaben) { url, appOnly in calls.append((url, appOnly)); return false }
         XCTAssertEqual(failed, .failed)
         XCTAssertEqual(calls.count, 2, "willhaben: App-Link und Startseite sind dieselbe Adresse")
     }

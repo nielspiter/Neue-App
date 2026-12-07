@@ -192,7 +192,7 @@ struct BoerseAssistantView: View {
         Task { @MainActor in
             // Anschluss WW-0072: Fotos vorbereiten, bevor die Börse das erste Mal öffnet. Bis dahin nicht angeschlossen.
             if first, let prepare = BoersePhotoHook.prepare { await prepare(item, boerse) }
-            let result = await PlatformOpening.openOnDevice(boerse)
+            let result = await PlatformOpening.openOnDevice(boerse: boerse)
             opening = result
         }
     }
