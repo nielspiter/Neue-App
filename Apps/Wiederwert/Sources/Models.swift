@@ -143,6 +143,8 @@ final class ClosetItem {
     @Attribute(.externalStorage) var studioPhoto: Data?
     /// Der Verkäufer hat das freigestellte Bild für die Übergabe gewählt. Standard: das Original.
     var useStudioPhoto: Bool = false
+    /// DA-Z2-0013: zugeschnittene Fassung des Originals, nur zusätzlich (W-A9). `nil` = nicht zugeschnitten; Zurücksetzen löscht sie.
+    @Attribute(.externalStorage) var croppedPhoto: Data?
     var stageRaw: Int = 0
     var strategyRaw: String = "fair"
     /// Preis, zu dem das Teil inseriert wird.
@@ -170,6 +172,13 @@ final class ClosetItem {
     /// DA-Z2-0011: Einkaufspreis, freiwillig, nur lokal am Teil (0 = nicht eingetragen). Geht nie in eine Anfrage, ein Inserat oder die CSV;
     /// er speist nur den Gewinn unter Einnahmen (`EarningsPeriods`).
     var purchasePrice: Double = 0
+    /// DA-Z2-0014: Plattformen, auf denen das Teil beim Verkauf zusätzlich noch online war (Kennungen wie "ebay", mit Komma getrennt).
+    /// Nur lokal; mit Standardwert, damit ältere Daten ohne Verlust weiterlaufen (leichte Migration).
+    var onlinePlatformsRaw: String = ""
+    /// Plattform, auf der verkauft wurde (leer = nicht angegeben, dann gilt `marketplace`).
+    var soldPlatformRaw: String = ""
+    /// Plattformen, bei denen der Verkäufer „dort gelöscht“ abgehakt hat.
+    var removedPlatformsRaw: String = ""
 
     init(analysis: ResaleAnalysis, photo: Data?, strategy: PriceStrategy) {
         // Belegregel: Schon der gespeicherte Name nennt kein unbelegtes Material und keine unbelegte Marke.
@@ -201,7 +210,8 @@ final class ClosetItem {
     }
 
     /// Foto für die Übergabe: das Original, außer der Verkäufer hat das freigestellte Bild gewählt (und es gibt eines).
-    var handoverPhoto: Data? { useStudioPhoto ? (studioPhoto ?? photo) : photo }
+    /// Mit Zuschnitt (DA-Z2-0013) die zugeschnittene Fassung statt des Originals; das freigestellte Bild geht vor.
+    var handoverPhoto: Data? { useStudioPhoto ? (studioPhoto ?? croppedPhoto ?? photo) : (croppedPhoto ?? photo) }
 
     /// Herkunft des Inseratspreises; leer (ältere Teile) zählt als eingetippt.
     var origin: PriceOrigin { PriceOrigin(rawValue: priceOrigin) ?? .own }

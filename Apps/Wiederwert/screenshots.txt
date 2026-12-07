@@ -142,6 +142,14 @@ privat-w16d-fahrplan-verkauft -shotStage 2 -seedDemo YES -newSurface YES -startT
 privat-w16e-ax3-fahrplan-warten -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-plan -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
 privat-w17a-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile
 privat-w17-ax3-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
+# WW-0058: Store-Bilder der neuen Oberfläche vorbereiten (privat, nie nach docs/screenshots; Reihenfolge und Überschriften: STORE.md, Abschnitt „Store-Bilder für die neue Oberfläche“, Bild 1 bis 6).
+# Gleiche Schalter wie privat-w01 bis w06 (alle im Code vorhanden). Bild 7 (Einnahmen) ist schon privat-w16a-einnahmen. Eine Ansteuerung für Bild 7 mit Sparziel gibt es nicht, nichts gebaut.
+privat-store-1-ergebnis-formular -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
+privat-store-2-angaben-zeilen -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo facts
+privat-store-3-preis-preisart -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo price -shotOwnPrice 30
+privat-store-4-vorschau-inserat -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOwnPrice 30 -shotSize M -shotPreview YES
+privat-store-5-erfolgsmoment-uebergabe -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotSize M -shotOwnPrice 30 -taskShot a-shared
+privat-store-6-stapel-arbeitsliste -shotStage 2 -seedDemo YES -newSurface YES -startTab home
 # WW-0051: Dunkelmodus der neuen Oberfläche (privat, wie w01 bis w17): Ergebnis, Stapel, Vorschau, Einnahmen, Profil.
 privat-w51a-dunkel-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -AppleInterfaceStyle Dark
 privat-w51b-dunkel-ergebnis-preis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo price -shotOwnPrice 30 -AppleInterfaceStyle Dark
@@ -149,3 +157,6 @@ privat-w51c-dunkel-stapel -shotStage 2 -seedDemo YES -newSurface YES -startTab h
 privat-w51d-dunkel-vorschau-inserat -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOwnPrice 30 -shotSize M -shotPreview YES -AppleInterfaceStyle Dark
 privat-w51e-dunkel-einnahmen -shotStage 2 -seedDemo YES -newSurface YES -startTab earnings -AppleInterfaceStyle Dark
 privat-w51f-dunkel-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -AppleInterfaceStyle Dark
+# WW-0063: Verkauf eintragen mit „Verkauft auf / Noch online auf“ (privat, wie w01 bis w17): normale Schrift und AX3. Die Karte „Noch online? Dort löschen“ braucht einen Bestand mit weiteren Plattformen; dafür gibt es keinen Schalter, nichts gebaut.
+privat-w63a-verkauf-blatt -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-sheet
+privat-w63b-ax3-verkauf-blatt -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-sheet -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL

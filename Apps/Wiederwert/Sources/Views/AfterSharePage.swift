@@ -28,6 +28,8 @@ struct AfterSharePage: View {
     var hasExtraPhoto: Bool = false
     /// WW-0048: Ist die Plattform nach „Foto sichern“ wirklich offen? Nur nach gelungenem Sichern.
     @State private var photoMissing = false
+    /// WW-0059: ruhiger Hinweis, wenn die App der Plattform fehlt (Webseite geöffnet) oder der Fotozugriff verweigert ist.
+    @State private var notice: QuietNotice?
 
     var body: some View {
         let style = SurfaceStyle.current
@@ -83,12 +85,18 @@ struct AfterSharePage: View {
                     }
                 }
 
+                if let notice {
+                    QuietNoticeCard(notice: notice, surfaced: true) { action in
+                        if action == .openSettings { ShareFailure.openSettings() } else { self.notice = nil }
+                    }
+                }
+
                 if let platform {
                     VStack(spacing: style.spacing.s) {
                         if photoMissing {
                             Text(T("result.photo.missing", platform.name))
                             Button(T("result.open.withoutPhoto", platform.name)) {
-                                Task { await UIApplication.shared.open(platform.sellURL) }
+                                Task { await openSellPage(platform) }
                             }
                             .textRole(.bodyStrong)
                             .foregroundColor(style.accentText.color)
@@ -134,11 +142,19 @@ struct AfterSharePage: View {
             switch AfterShare.afterSave(saved: saved) {
             case .openPlatform:
                 photoMissing = false
-                await UIApplication.shared.open(platform.sellURL)
+                await openSellPage(platform)
             case .reportMissing:
                 Haptics.warning()
+                // WW-0059: Verweigerter Fotozugriff bekommt den Hinweis mit dem Weg in die Einstellungen.
+                notice = ShareFailure.afterSaveFailed()?.notice(platformName: platform.name)
                 photoMissing = true
             }
         }
+    }
+
+    /// WW-0059: Fehlt die App der Plattform, öffnet die Webseite und der Hinweis sagt das. Die Seite hängt an `NewSurface.isOn`.
+    private func openSellPage(_ platform: ListingPlatform) async {
+        let opened = await PlatformOpening.openOnDevice(platform)
+        notice = opened.failure()?.notice(platformName: platform.name)
     }
 }
