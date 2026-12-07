@@ -4,6 +4,7 @@ import PhotoCore
 @testable import Wiederwert
 
 /// Paket WW-0040: Mit neuer Oberfläche gehen alle Fotos des Teils mit (Teil, Etikett, Mängel), Vorschau zeigt dieselben.
+@MainActor
 final class WW0040SharePhotosTests: XCTestCase {
     func testOnePhoto() {
         XCTAssertEqual(ResultForm.sharePhotos(main: "A", all: ["A"], surfaceOn: true), ["A"])

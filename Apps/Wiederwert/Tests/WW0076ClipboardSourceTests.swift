@@ -3,6 +3,7 @@ import XCTest
 
 /// Paket WW-0076: Jedes Kopieren läuft über `BoerseClipboard` (nur dieses Gerät, 10 Minuten Ablauf).
 /// Der Test liest den Quelltext: Außerhalb von `BoerseAssistant.swift` darf kein Code an `UIPasteboard` rühren.
+@MainActor
 final class WW0076ClipboardSourceTests: XCTestCase {
     private let helperFile = "BoerseAssistant.swift"
 
@@ -17,11 +18,11 @@ final class WW0076ClipboardSourceTests: XCTestCase {
         return files
     }
 
-    /// Kommentare (`//`, `///`) zählen nicht.
+    /// Kommentare (`//`, `///`) zählen nicht. Steht vor dem `//` ein Anführungszeichen (Adresse im Text), bleibt die Zeile ganz.
     private func code(_ text: String) -> String {
         text.split(separator: "\n", omittingEmptySubsequences: false)
             .map { line -> String in
-                if let range = line.range(of: "//") { return String(line[..<range.lowerBound]) }
+                if let range = line.range(of: "//"), !line[..<range.lowerBound].contains("\"") { return String(line[..<range.lowerBound]) }
                 return String(line)
             }
             .joined(separator: "\n")
@@ -32,12 +33,17 @@ final class WW0076ClipboardSourceTests: XCTestCase {
         for file in files where file.name != helperFile {
             let body = code(file.text)
             XCTAssertFalse(body.contains("UIPasteboard"), "\(file.name): Zwischenablage nur über BoerseClipboard")
-            XCTAssertFalse(body.contains(".setValue("), "\(file.name): kein setValue")
-            XCTAssertFalse(body.contains("pasteboard"), "\(file.name): kein eigener Zugriff auf die Zwischenablage")
+            for line in body.split(separator: "\n") where line.lowercased().contains("pasteboard") {
+                XCTFail("\(file.name): kein eigener Zugriff auf die Zwischenablage: \(line)")
+            }
+            // Auch „Text markieren und kopieren“ (Menü des Systems) umgeht Ablauf und localOnly: Dafür gibt es die Kopieren-Knöpfe.
+            XCTAssertFalse(body.contains(".textSelection("), "\(file.name): keine freie Textauswahl")
         }
         let helper = try XCTUnwrap(files.first { $0.name == helperFile }).text
         let body = code(helper)
         // Im Helfer genau eine Schreibstelle (setItems mit Optionen) und eine Löschstelle; keine ungeschützte Zuweisung.
+        // Erwartet genau vier Stellen: Optionen-Typ, Schreiben, Leeren, Zählerstand.
+        XCTAssertEqual(body.components(separatedBy: "UIPasteboard").count - 1, 4)
         XCTAssertEqual(body.components(separatedBy: "UIPasteboard.general.setItems(").count - 1, 1)
         XCTAssertEqual(body.components(separatedBy: "UIPasteboard.general.items = []").count - 1, 1)
         XCTAssertFalse(body.contains("UIPasteboard.general.string"))
@@ -57,6 +63,16 @@ final class WW0076ClipboardSourceTests: XCTestCase {
         XCTAssertTrue(stack.contains("BoerseClipboard.write(text)"))
         XCTAssertTrue(stack.contains("BoerseClipboard.clear()"))
         XCTAssertTrue(stack.contains("BoerseClipboard.changeCount"))
+    }
+
+    /// M1: Beim Öffnen der Plattform wird der Text neu kopiert, damit der Hinweis „kopierten Text einfügen“ nach 10 Minuten stimmt.
+    func testOeffnenKopiertNeu() throws {
+        let files = try sourceFiles()
+        let result = code(try XCTUnwrap(files.first { $0.name == "ItemResultView.swift" }).text)
+        XCTAssertTrue(result.contains("recopyShared()"))
+        let page = code(try XCTUnwrap(files.first { $0.name == "AfterSharePage.swift" }).text)
+        XCTAssertTrue(page.contains("recopy()"))
+        XCTAssertEqual(ListingHandover.clipboardText(title: "T", text: "X"), "T\n\nX")
     }
 
     func testAblaufUndNurDiesesGeraetBleibenFest() {

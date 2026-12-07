@@ -1080,6 +1080,7 @@ struct NextUpCard: View {
 /// liegt noch dieser alte Text darin, wird die Zwischenablage geleert: So landet kein Titel des vorigen Teils im neuen
 /// Entwurf. Die Zwischenablage wird dafür nie gelesen (kein Einfüge-Hinweis des iPhones), nur ihr Zählerstand verglichen;
 /// was der Verkäufer inzwischen anderswo kopiert hat, bleibt unberührt.
+@MainActor
 enum HandoverClipboard {
     private static var note: ClipboardNote?
 

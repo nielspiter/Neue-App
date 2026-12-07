@@ -388,6 +388,7 @@ struct FactsCheckSection: View {
 }
 
 /// Übergabe an die Plattform: Text in die Zwischenablage (manche Apps übernehmen nur das Foto) und Teilen-Menü.
+@MainActor
 enum ListingHandover {
     /// `owner`: Teil und Plattform, zu denen der Text gehört (`Selling.clipboardOwner`), damit er beim nächsten Teil
     /// nicht in einem fremden Entwurf landet (W-12).
@@ -395,10 +396,13 @@ enum ListingHandover {
         items(title: title, text: text, photos: photo.map { [$0] } ?? [], owner: owner)
     }
 
+    /// WW-0076: Der Text, der in der Zwischenablage liegt (und beim Öffnen der Plattform neu kopiert wird).
+    static func clipboardText(title: String, text: String) -> String { title + "\n\n" + text }
+
     /// WW-0040: mehrere Fotos, in dieser Reihenfolge vor dem Text. Mit einem Foto genau wie bisher.
     static func items(title: String, text: String, photos: [UIImage], owner: String) -> [Any] {
-        HandoverClipboard.copy(title + "\n\n" + text, owner: owner)
-        let items: [Any] = photos + [title + "\n\n" + text]
+        HandoverClipboard.copy(clipboardText(title: title, text: text), owner: owner)
+        let items: [Any] = photos + [clipboardText(title: title, text: text)]
         return items
     }
 }

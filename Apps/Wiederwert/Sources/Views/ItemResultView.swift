@@ -57,6 +57,9 @@ struct ItemResultView: View {
     /// Für welches Teil und welche Plattform zuletzt geteilt oder kopiert wurde (`Selling.clipboardOwner`). Nach einem
     /// Plattformwechsel ist die Zwischenablage geleert: Dann spricht die Karte nicht mehr vom „kopierten Text“.
     @State private var sharedOwner: String?
+    /// WW-0076: Titel und Text der letzten Übergabe. Beim Tipp auf „… öffnen“ werden sie neu kopiert (Frist von 10 Minuten
+    /// beginnt neu), damit der Hinweis „Dort den kopierten Text einfügen“ nie einen abgelaufenen Text meint.
+    @State private var sharedText: String?
     /// Das Foto ließ sich nicht in Fotos sichern: Die Plattform wurde nicht geöffnet, die Karte sagt das.
     @State private var photoMissing = false
     /// WW-0059 (nur mit `NewSurface.isOn`): ruhiger Hinweis nach abgebrochenem Teilen, fehlender Plattform-App oder verweigertem Fotozugriff.
@@ -245,7 +248,8 @@ struct ItemResultView: View {
             platform: platform,
             gaps: gaps,
             flawsText: Selling.flawsText(current),
-            hasExtraPhoto: photos.count > 1
+            hasExtraPhoto: photos.count > 1,
+            recopy: { recopyShared() }
         )
         // WW-0026: Das Teilen-Menü hängt an der Seite, die nach der Übergabe sichtbar ist. Am Inhalt allein ginge es mit
         // dem Wechsel auf diese Seite verloren (`handOver()` setzt Teilen-Inhalt und Seitenwechsel im selben Schritt).
@@ -1035,6 +1039,7 @@ struct ItemResultView: View {
         shareItems = ListingHandover.items(title: text.title, text: text.text, photos: ResultForm.sharePhotos(main: listingImage, all: photos, surfaceOn: newSurface),
                                            owner: clipboardOwner)
         sharedOwner = clipboardOwner
+        sharedText = ListingHandover.clipboardText(title: text.title, text: text.text)
         photoMissing = false
         afterShareBack = false
         handedOver = true
@@ -1050,8 +1055,15 @@ struct ItemResultView: View {
         shareNotice = failure.notice(platformName: platform.name)
     }
 
+    /// WW-0076: Liegt der Text dieses Teils und dieser Plattform noch als „kopiert“ vor, wird er beim Öffnen neu kopiert.
+    private func recopyShared() {
+        guard AfterShare.textStillCopied(copiedFor: sharedOwner, current: clipboardOwner), let sharedText else { return }
+        HandoverClipboard.copy(sharedText, owner: clipboardOwner)
+    }
+
     /// WW-0059: Plattform öffnen; fehlt die App, öffnet die Webseite und ein Hinweis sagt das (nur neue Oberfläche).
     private func openSellPage() async {
+        recopyShared()
         if NewSurface.isOn {
             let opened = await PlatformOpening.openOnDevice(platform)
             shareNotice = opened.failure()?.notice(platformName: platform.name)
@@ -1074,6 +1086,7 @@ struct ItemResultView: View {
         askOnline = false
         shareItems = nil
         sharedOwner = nil
+        sharedText = nil
         photoMissing = false
         autoSaved = false
         if let snapshot = beforeHandover {
