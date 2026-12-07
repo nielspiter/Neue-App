@@ -11,3 +11,5 @@
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 07.12.2026 17:01 UTC. Eigener Zweig `claude/zugang2-ww-0081`, PR nach `claude/project-thread-e4wcma`.
+
+**Nachtrag 7.12. ~23:35 UTC (Konto 1 Dauerlauf Wiederwert):** Vorarbeit ohne Oberfläche und ohne Vermittler als WW-0093 abgespalten (Anfragen bauen, Zustands-Tabelle, Ablauf mit Attrappe). WW-0081 nutzt sie.
