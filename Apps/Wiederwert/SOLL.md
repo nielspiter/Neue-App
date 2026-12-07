@@ -481,3 +481,26 @@ pausiert, nicht kompiliert).
 - **KI-Preis später:** nicht gebaut, nur nach besserer Messung (6 von 20 an neuen Teilen).
 - **Freigabe für alle** der nahen Fassung und der Preis im App Store Connect: Sache des Inhabers.
 - **Nicht bewertet:** keine Punktzahl für die nahe Fassung; kein gültiger Freigabe-Lauf am neuen Stand.
+
+## 17. Stand gegen das Soll-Konzept Fassung 3 (Dauerlauf Konto 1, ab 7.12.2026)
+
+Maßgeblich: `docs/branche/zugang2/Wiederwert-soll-vermittler.html` (Fassung 3, von Niels bestätigt) und der Fahrplan
+`docs/branche/zugang2/Wiederwert-fahrplan.html` (beide auf `cznay1`). Je Paket eine Zeile; „PR“ heißt gebaut und grün im
+Wegwerf-Lauf, aber noch nicht zusammengeführt. Am Gerät ist nichts davon belegt.
+
+| Fahrplan-Punkt | Paket | Stand |
+| --- | --- | --- |
+| Häkchen „eingestellt“ füllt „noch online bei …“ | WW-0075 | PR 305, Lauf grün (517 Tests) |
+| Galerie / bis 10 Fotos je Teil: Speicher | WW-0077 | PR 307, Lauf grün (520 Tests); Galerie-Auswahl folgt in WW-0088 |
+| Gemeinsamer Lauf auf e7639be3 | WW-0078 | grün (510 Tests) |
+| Kleinpunkte aus Niels' Video, „Inserat weitergeben“, Preis vorgewählt | WW-0079 | gebaut, Lauf läuft |
+| Recherche automatische Weitergabe und Rückmeldung | WW-0080 | Bericht `docs/branche/zugang2/Wiederwert-weitergabe-automatisch.md` |
+| Hinweis, Zustimmung, Tagesgrenze, Ausschalter, Notschalter | WW-0084 | gebaut, Lauf läuft |
+| Preismodell und Prüfliste Informatiker | WW-0087 | Bericht `docs/branche/zugang2/Wiederwert-preismodell-pruefliste.md`; Geld entscheidet Niels |
+| Flinkanzeigen anbinden, Mail-Entwurf | WW-0089 | Börse gebaut (wählbar, nicht vorausgewählt), Lauf läuft; Mail nur Entwurf |
+| Eigene Text-Fassung je Börse von der KI | WW-0090 | Rezept und App gebaut, Proxy-Tests grün, Lauf läuft |
+| Preise für mehrere senken oder erhöhen | WW-0091 | gebaut, Lauf läuft |
+| Alle prüfen | WW-0092 | angelegt, wartet auf WW-0079 |
+
+Offen und nicht ohne Niels: echtes iPhone für den Foto-Weg, eBay-Entwicklerkonto und Schlüssel (WW-0081), Rechtstexte-Abo,
+Versand der Mail an Flinkanzeigen, Preis-Entscheidung, Ja zum Einreichen.
