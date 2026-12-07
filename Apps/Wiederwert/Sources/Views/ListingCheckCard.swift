@@ -195,7 +195,8 @@ struct ListingDraftSection: View {
                 // VoiceOver: „Titel: Ändern“ statt zweimal nur „Ändern“.
                 .accessibilityLabel(label + ": " + (isEditing ? T("check.done") : T("check.edit")))
                 Button {
-                    UIPasteboard.general.string = text
+                    // WW-0076: nur dieses Gerät, mit Ablauf; den Besitzer (Teil und Plattform) merkt `onCopied`.
+                    BoerseClipboard.write(text)
                     Haptics.tick()
                     onCopied()
                     copied = T("plan.copied", label)

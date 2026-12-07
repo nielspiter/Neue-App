@@ -27,7 +27,9 @@ struct BuyerRepliesCard: View {
                                 .fixedSize(horizontal: false, vertical: true)
                             if !dynamicTypeSize.isAccessibilitySize { Spacer() }
                             Button {
-                                UIPasteboard.general.string = template.text
+                                // WW-0076: nur dieses Gerät, mit Ablauf (wie alle Felder des Assistenten).
+                                BoerseClipboard.write(template.text)
+                                HandoverClipboard.noteCopied(owner: "replies")
                                 Haptics.tick()
                                 copiedID = template.id
                                 Task {

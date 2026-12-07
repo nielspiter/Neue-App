@@ -1083,28 +1083,28 @@ struct NextUpCard: View {
 enum HandoverClipboard {
     private static var note: ClipboardNote?
 
-    /// Text dieses Teils kopieren und merken, wem er gehört.
+    /// Text dieses Teils kopieren und merken, wem er gehört. WW-0076: über `BoerseClipboard` (nur dieses Gerät, 10 Minuten).
     static func copy(_ text: String, owner: String) {
-        UIPasteboard.general.string = text
+        BoerseClipboard.write(text)
         noteCopied(owner: owner)
     }
 
     /// Gerade wurde an anderer Stelle der App etwas für `owner` kopiert.
     static func noteCopied(owner: String) {
-        note = ClipboardNote(owner: owner, changeCount: UIPasteboard.general.changeCount)
+        note = ClipboardNote(owner: owner, changeCount: BoerseClipboard.changeCount)
     }
 
     /// WW-0071: „Alle Daten löschen“ leert die Zwischenablage, wenn darin noch steht, was Wiederwert zuletzt kopiert hat.
     static func clearIfOwn() {
-        guard BoerseClipboard.stillOwn(note: note, changeCount: UIPasteboard.general.changeCount) else { return }
-        UIPasteboard.general.items = []
+        guard BoerseClipboard.stillOwn(note: note, changeCount: BoerseClipboard.changeCount) else { return }
+        BoerseClipboard.clear()
         note = nil
     }
 
     /// Ein Teil oder eine Plattform wird geöffnet: Alten eigenen Text eines anderen Teils entfernen.
     static func enter(owner: String) {
-        guard Selling.clipboardIsStale(note: note, currentOwner: owner, changeCount: UIPasteboard.general.changeCount) else { return }
-        UIPasteboard.general.items = []
+        guard Selling.clipboardIsStale(note: note, currentOwner: owner, changeCount: BoerseClipboard.changeCount) else { return }
+        BoerseClipboard.clear()
         note = nil
     }
 }
