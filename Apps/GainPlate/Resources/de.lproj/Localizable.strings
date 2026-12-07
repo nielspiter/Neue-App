@@ -193,6 +193,9 @@
 "z2.copy.purpose" = "Der Eintrag wird mit seiner Uhrzeit auf die gewählten Tage kopiert. Das Original bleibt.";
 "z2.copy.days" = "Tage";
 "z2.copy.confirm" = "Kopieren";
+"z2.share.action" = "Eintrag teilen";
+"z2.share.hint" = "Öffnet das Teilen-Blatt. Es wird nichts automatisch gesendet.";
+"z2.share.line" = "%1$@ · Eiweiß %2$@ · Kohlenhydrate %3$@ · Fett %4$@";
 "z2.copy.done.one" = "Eintrag kopiert";
 "z2.copy.done.many" = "%d Einträge kopiert";
 "weight.health" = "Aus Apple Health übernehmen";
