@@ -5,7 +5,7 @@ Je Projekt gibt es genau einen Masterplan. Er ist die einzige gültige Grundlage
 | Projekt | Neueste Fassung | Artefakt (immer neueste) | Führt |
 |---|---|---|---|
 | Wiederwert | `Wiederwert-Masterplan.html` (Nr. 1, 7.12.2026 23:50) | https://claude.ai/artifact/NLmbDpbXzzXMARJgxyVbQq | Zugang 2, Chat „Apps · Alle · Teil 4“ |
-| GainPlate | `GainPlate-Masterplan.html` (noch anzulegen, Nr. 1 aus der finalen Auswertung von Niels vom 7.12.) | – | Zugang 1, GainPlate-Strang |
+| GainPlate | `GainPlate-Masterplan.html` (Nr. 1, 8.12.2026 00:55) | https://claude.ai/artifact/Bx8DuMP7tSFcZY3gxEsEx6 | Zugang 1, GainPlate-Strang |
 | Apotheke | `Apotheke-Masterplan.html` (noch anzulegen) | – | Zugang 2, Apotheke-Chat |
 
 Regeln
@@ -24,5 +24,5 @@ Drei Ebenen je Projekt (Niels 7.12.2026)
 | Projekt | Fragebogen aktuell |
 |---|---|
 | Wiederwert | Durchlauf 1, https://claude.ai/artifact/JFaw5C1DrfSCcMAYbQv5nq, Spanne 9.–13.12. |
-| GainPlate | von Zugang 1 anzulegen |
+| GainPlate | Durchlauf 1 (F1–F12) wird von Zugang 1 bis 9.12. angelegt |
 | Apotheke | vom Apotheke-Chat anzulegen |
