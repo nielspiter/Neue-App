@@ -5012,6 +5012,7 @@
 "ns.week.hint" = "Shows the entries for this day.";
 "ns.range.a11y" = "Weight, period %@: change %@, latest %@";
 "ns.search.createNamed" = "Add as your own food";
+"ns.today.edit" = "Edit";
 "ns.today.mealRemoved" = "Meal deleted";
 "ns.today.exerciseRemoved" = "Workout deleted";
 "ns.weight.removed" = "Weigh-in deleted";

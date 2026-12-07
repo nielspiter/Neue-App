@@ -35,6 +35,8 @@ struct NewTodayView: View {
     @State private var pendingMealRemoval: Meal?
     /// D135: nur Bildschirmfotos (`-shotNewDetail YES`): erste Mahlzeit des Tages gleich im Detail offen.
     @State private var shotMeal: Meal?
+    /// GP-0159 (D311): „Bearbeiten“ per Wischen (nur Stufe 2) öffnet den Eintrag im Detail, wo die Werte änderbar sind.
+    @State private var editMeal: Meal?
     /// GP-0125 (D287): Plus an einer Mahlzeit öffnet „Eintragen“ mit diesem Platz.
     @State private var mealAdd: Z2MealGroups.AddTarget?
     @AppStorage(MealSlots.storageKey) private var slotsRaw = ""
@@ -162,6 +164,7 @@ struct NewTodayView: View {
             .toolbar(.hidden, for: .navigationBar)
             .onDisappear { commitMealRemoval(); commitExerciseRemoval() }
             .navigationDestination(item: $shotMeal) { meal in MealDetailView(meal: meal) }
+            .navigationDestination(item: $editMeal) { meal in MealDetailView(meal: meal) }
             .task {
                 if UserDefaults.standard.bool(forKey: "shotNewDetail"), shotMeal == nil { shotMeal = todayMeals.first }
             }
@@ -709,6 +712,14 @@ struct NewTodayView: View {
                         removeMealLater(meal)
                     } label: {
                         Text(T("common.delete"))
+                    }
+                    if Z2TodaySwipe.offersEdit(isStage2: isStage2, meal: meal) {
+                        Button {
+                            editMeal = meal
+                        } label: {
+                            Label(T(Z2TodaySwipe.editKey), systemImage: "pencil")
+                        }
+                        .tint(style.secondaryText.color)
                     }
                 }
                 // Dieselben Aktionen per langem Drücken, für alle, die das Wischen nicht kennen (D17).
