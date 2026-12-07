@@ -241,6 +241,13 @@ struct ProfileScreen: View {
                             ProfileToggleLabel(title: T("profile.boersen"), note: boersenNote)
                         }
                         .profileRow()
+                        // WW-0084: Sicherheitsrahmen für das Verbinden (Notschalter, Ausschalter, Zustimmung, Tagesgrenze).
+                        NavigationLink {
+                            BoerseSafetyView()
+                        } label: {
+                            ProfileToggleLabel(title: T("safety.title"), note: T("safety.profile.note"))
+                        }
+                        .profileRow()
                         // WW-0094: fester Satz am Ende jedes Inserats.
                         SignatureSettingRow()
                             .profileRow()
@@ -311,6 +318,8 @@ struct ProfileScreen: View {
         BoerseSetup.reset()
         // WW-0071: Fortschritt des Assistenten und eigener Text in der Zwischenablage gehören ebenfalls dazu.
         BoerseProgress.reset()
+        // WW-0084: Zustimmungen, Schalter und Zähler fürs Verbinden.
+        BoerseSafety.reset()
         // WW-0094: fester Satz gehört zu den eigenen Daten.
         ListingSignature.reset()
         HandoverClipboard.clearIfOwn()
