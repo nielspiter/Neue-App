@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma`; Fahrplan To-do „Stapel: „Alle prüfen“, „Alle inserieren““. |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | nach WW-0079 (Stapel-Kopf geändert, sonst Konflikte in StackView) |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 07.12. ~23:25 UTC, Einstieg nur über „Mehr“, daher ohne Konflikt mit WW-0079); Wiederwert-Strang |
 | Ergebnis | |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 07.12.2026 ~23:20 UTC (Auftrag Koordinator: Pakete aus Fahrplan und Soll ableiten).
