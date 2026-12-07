@@ -143,6 +143,7 @@
 "sold.soldOn" = "Sold on";
 "sold.stillOnline" = "Still listed on";
 "sold.stillOnline.hint" = "Just a reminder: afterwards the app shows you where you still need to delete the listing.";
+"sold.stillOnline.fromListed" = "Preselected: where you ticked “listed” in the assistant.";
 "sold.stillOnline.a11y" = "Still listed on %@";
 "sold.remove.title" = "Still listed? Delete it there";
 "sold.remove.hint" = "The app only opens the platform's page. Sign in there yourself and delete the listing; nothing is sent along.";
