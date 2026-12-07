@@ -502,6 +502,17 @@ struct StackItemView: View {
 
     private var clipboardOwner: String { Selling.clipboardOwner(itemID: item.id, platform: platform) }
 
+    /// WW-0012: Antwort-Bausteine für Käufer (eigene Funktion, damit der Körper der Ansicht schnell übersetzt wird).
+    private func repliesCard(_ analysis: ResaleAnalysis) -> BuyerRepliesCard {
+        let templates = BuyerReplies.templates(
+            price: price,
+            kind: Selling.inseratPriceKind(of: item, showPrice: showPrice),
+            shipping: item.shippingSelection,
+            platform: platform,
+            currency: analysis.price.normalized.currency)
+        return BuyerRepliesCard(clipboardOwner: clipboardOwner, templates: templates)
+    }
+
     /// Eingaben eines anderen Teils verwerfen (eigene Textänderungen, Preisfeld, Teilen-Inhalt).
     private func resetIfOtherItem() {
         guard stateOwner != item.id else { return }
@@ -565,12 +576,7 @@ struct StackItemView: View {
                     }
                     // WW-0012: feste Antwort-Bausteine für Käufer, nur mit der neuen Oberfläche; Preis nur der gewählte.
                     if NewSurface.isOn {
-                        BuyerRepliesCard(clipboardOwner: clipboardOwner, templates: BuyerReplies.templates(
-                            price: price,
-                            kind: Selling.inseratPriceKind(of: item, showPrice: showPrice),
-                            shipping: item.shippingSelection,
-                            platform: platform,
-                            currency: analysis.price.normalized.currency))
+                        repliesCard(analysis)
                     }
                     if item.stage < .listed {
                         if showPrice { priceCard(analysis) }
