@@ -321,7 +321,7 @@ enum BoersePhotoHook {
 extension PlatformOpening {
     /// Zuerst nur die App der Börse (universeller Link `appLink`), sonst dieselbe Adresse in Safari, zuletzt die Startseite.
     /// Nur feste Adressen aus `Boerse`, nie Daten des Verkäufers. `opener(url, nurApp)`.
-    static func open(_ boerse: Boerse, opener: (URL, Bool) async -> Bool) async -> PlatformOpening {
+    static func open(boerse: Boerse, opener: (URL, Bool) async -> Bool) async -> PlatformOpening {
         if await opener(boerse.appLink, true) { return .app }
         if await opener(boerse.appLink, false) { return .web }
         if boerse.webLink != boerse.appLink, await opener(boerse.webLink, false) { return .web }
@@ -329,8 +329,8 @@ extension PlatformOpening {
     }
 
     @MainActor
-    static func openOnDevice(_ boerse: Boerse) async -> PlatformOpening {
-        await open(boerse) { url, appOnly in
+    static func openOnDevice(boerse: Boerse) async -> PlatformOpening {
+        await open(boerse: boerse) { url, appOnly in
             await UIApplication.shared.open(url, options: appOnly ? [.universalLinksOnly: true] : [:])
         }
     }
