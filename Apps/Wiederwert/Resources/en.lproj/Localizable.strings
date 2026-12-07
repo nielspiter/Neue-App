@@ -143,6 +143,7 @@
 "sold.soldOn" = "Sold on";
 "sold.stillOnline" = "Still listed on";
 "sold.stillOnline.hint" = "Just a reminder: afterwards the app shows you where you still need to delete the listing.";
+"sold.stillOnline.fromListed" = "Preselected: where you ticked “listed” in the assistant.";
 "sold.stillOnline.a11y" = "Still listed on %@";
 "sold.remove.title" = "Still listed? Delete it there";
 "sold.remove.hint" = "The app only opens the platform's page. Sign in there yourself and delete the listing; nothing is sent along.";
@@ -924,6 +925,31 @@
 "reply.pickup.text" = "Hi, pickup is possible by arrangement. Let me know when suits you.";
 "reply.pickup.only" = "Hi, pickup is possible. Let me know when suits you.";
 
+/* WW-0084: Sicherheitsrahmen fürs Verbinden mit Börsen */
+"safety.title" = "Connect to marketplaces";
+"safety.profile.note" = "Emergency switch, per-marketplace switch, consent and daily limit";
+"safety.allOff" = "Connecting fully off (emergency switch)";
+"safety.allOff.note" = "Wiederwert then fills in nothing on any marketplace. Copying and sharing still work.";
+"safety.lead" = "Wiederwert fills in the marketplace form in a window inside the app. At most %d listings a day per marketplace.";
+"safety.perBoerse" = "Per marketplace";
+"safety.privacy" = "Consent, switches and counters stay in the app on this device. None of it is transferred.";
+"safety.consent.given" = "Agreed on %@";
+"safety.remaining" = "%1$d of %2$d left today";
+"safety.consent.revoke" = "Withdraw consent";
+"safety.consent.read" = "Read notice and agree";
+"safety.consent.title" = "Connect to %@: at your own risk";
+"safety.consent.risk" = "%@ does not expressly allow automatic filling. In the worst case the marketplace can block your account. You use this at your own risk and can switch it off at any time.";
+"safety.consent.agree" = "Understood, I agree";
+"safety.point.login" = "You sign in to %@ yourself in a window inside the app.";
+"safety.point.password" = "Wiederwert does not read or store your password; Wiederwert has no server for it.";
+"safety.point.publish" = "A listing is only published when you tap “Publish” on %@ yourself.";
+"safety.point.limit" = "At most %d listings a day per marketplace, no item twice on the same marketplace.";
+"safety.point.off" = "In your profile you can switch off each marketplace or everything at once.";
+"safety.block.allOff" = "Connecting is switched off in your profile (emergency switch).";
+"safety.block.off" = "Connecting to this marketplace is switched off in your profile.";
+"safety.block.consent" = "Please read the notice and agree first.";
+"safety.block.limit" = "Today’s limit of %d listings on this marketplace is reached. You can continue tomorrow.";
+"safety.block.duplicate" = "This item has already been passed on to this marketplace.";
 /* WW-0094: Deine Handschrift */
 "signature.ask.title" = "A fixed sentence at the end of every listing?";
 "signature.ask.body" = "For example “Pet-free, non-smoking home.” Wiederwert will add it to every text from now on. You can change it in your profile.";
