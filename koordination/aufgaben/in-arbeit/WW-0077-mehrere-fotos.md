@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` @ 5af85d46 bzw. aktueller Kopf; Paket-Wunsch Zugang 2 in STATUS.md, 7.12. 14:30 UTC. |
 | Klasse und Modell | M (Opus), Endprüfung X |
 | Abhängigkeiten | nach WW-0073 auf dem Kopf (PR 301); bis dahin WARTEN – **VORRANG vor GainPlate-Paketen** |
-| Bearbeiter und Prüfer | Zugang 2; Prüfung und Übernahme Wiederwert-Strang |
+| Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 07.12. ~23:55 UTC); Prüfung und Übernahme Wiederwert-Strang |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 07.12.2026 14:49 UTC. Eigener Zweig `claude/zugang2-ww-0077`, PR nach `claude/project-thread-e4wcma`.
