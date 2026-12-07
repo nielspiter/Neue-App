@@ -5,7 +5,7 @@ import Foundation
 // Zustand, Versand und Preisart, App-Link und Web-Link. Quelle: docs/branche/zugang2/Wiederwert-assistent-schnittstellen.md
 // (Teil C.1, D.2) auf cznay1. eBay ist hier eine Börse wie die anderen (Weg 1): keine Verbindung, keine Anmeldung.
 // Vinted, Kleinanzeigen und eBay nutzen die schon vorhandene `ListingPlatform` (Gebühren, Porto, Einstell-Adresse) mit;
-// willhaben, Ricardo und tutti gibt es dort (noch) nicht, sie stehen nur hier.
+// Flinkanzeigen (WW-0089), willhaben, Ricardo und tutti gibt es dort (noch) nicht, sie stehen nur hier.
 //
 // Ehrlichkeit: Was nicht sicher belegt ist, steht in `unverified` und im Kommentar als
 // „unbelegt, vor Start am Gerät prüfen“. Unbekannte Wörter bleiben `nil` statt erfunden; die Kopier-Knöpfe (WW-0071)
@@ -98,7 +98,7 @@ struct BoerseWords: Equatable {
 struct Boerse: Identifiable, Equatable {
     /// Feste Kennung; bei Vinted, Kleinanzeigen und eBay gleich `ListingPlatform.rawValue`.
     enum ID: String, CaseIterable {
-        case kleinanzeigen, vinted, ebay, willhaben, ricardo, tutti
+        case kleinanzeigen, vinted, ebay, flinkanzeigen, willhaben, ricardo, tutti
     }
 
     let id: ID
@@ -122,7 +122,7 @@ struct Boerse: Identifiable, Equatable {
     var platform: ListingPlatform? { ListingPlatform(rawValue: id.rawValue) }
 
     /// Alle Börsen in fester Reihenfolge (so stehen sie auch in der Auswahl).
-    static let all: [Boerse] = [kleinanzeigen, vinted, ebay, willhaben, ricardo, tutti]
+    static let all: [Boerse] = [kleinanzeigen, vinted, ebay, flinkanzeigen, willhaben, ricardo, tutti]
 
     static func find(_ id: ID) -> Boerse { all.first { $0.id == id }! }
 
@@ -194,6 +194,21 @@ struct Boerse: Identifiable, Equatable {
         unverified: [.fieldOrder, .conditionWords, .shippingWords, .priceWords, .appLink])
 
     /// willhaben (AT).
+    /// WW-0089: Flinkanzeigen (DE), vierte Börse der Deutschland-Fassung (Entscheidung Niels 7.12.: Kleinanzeigen, eBay,
+    /// Flinkanzeigen, Vinted). Wählbar, aber nicht vorausgewählt, bis die Anbindung geprüft ist. Belegt ist nur, dass es
+    /// eine allgemeine Kleinanzeigen-Seite ist (GIGA, „5 Alternativen zu Kleinanzeigen“, abgerufen 7.12.2026); Formular,
+    /// Wörter, App und Länder sind unbelegt, darum alles in `unverified` und keine Börsen-Wörter (Kopier-Knöpfe zeigen
+    /// den eigenen Text von Wiederwert). Adresse nur die feste Startseite.
+    static let flinkanzeigen = Boerse(
+        id: .flinkanzeigen, name: "Flinkanzeigen", countries: [.de],
+        // Reihenfolge unbelegt (wie Kleinanzeigen angenommen), vor Start am Gerät prüfen.
+        fields: [.photos, .title, .category, .price, .description, .condition, .shipping, .location],
+        words: BoerseWords(),
+        appLink: URL(string: "https://www.flinkanzeigen.de")!,
+        webLink: URL(string: "https://www.flinkanzeigen.de")!,
+        appStoreLink: nil,
+        unverified: [.fieldOrder, .conditionWords, .shippingWords, .priceWords, .appLink, .countries])
+
     static let willhaben = Boerse(
         id: .willhaben, name: "willhaben", countries: [.at],
         // Reihenfolge unbelegt, vor Start am Gerät prüfen.
