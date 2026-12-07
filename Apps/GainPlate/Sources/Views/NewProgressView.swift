@@ -64,6 +64,8 @@ struct NewProgressView: View {
                     if let bmi = data.bmi { bmiCard(bmi) }
                     // Fortschrittsfotos wie im Leitbild (D29), nie im Schutzfall; Fotos bleiben nur auf dem iPhone.
                     if ProtectionGate.shows(.bodyPhotos, gate) { ProgressPhotosCard() }
+                    // GP-0171: Körperwerte (Taille, Körperfett) mit Weg zum Bereich „Körper“, nur Stufe 2.
+                    if Z2BodyValues.isOn() { Z2BodyValuesCard(gate: gate) }
                     if SurfaceStyle.isStage2() {
                         // Stufe 2 (D196): Tage mit Einträgen statt Serie, ohne Kauf und ohne Zurückholen.
                         if let days = data.recentEntryDays { daysWithEntriesCard(days) }
