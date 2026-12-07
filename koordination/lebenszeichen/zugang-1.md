@@ -68,3 +68,4 @@
 - 2026-12-07T13:50Z · Steuerung: Vorrat 9 sofort; PR 299 Wegwerf-Lauf 83c8618b grün gemeldet
 2026-12-07 14:14 UTC | Runde: Wächter gestartet; Wiederwert: WW-0071 fertig, 0073/0076 geliefert, 0074 genommen; CI-Vorrang wartet auf Niels | Vorrat SOFORT 8 | nicht ablesbar
 - 2026-12-07T14:49Z · Steuerung: Vorrat 8 sofort; PR 301/302 Läufe grün gemeldet; WW-0077 aus Paket-Wunsch
+2026-12-07 15:13 UTC | Runde: Wächter gestartet; Wiederwert: WW-0073/0074 fertig, 0076 geliefert, 0077 angelegt, Projektplan-Entwurf von Zugang 2; CI-Vorrang wartet auf Niels | Vorrat SOFORT 9 | nicht ablesbar
