@@ -176,8 +176,7 @@ struct DayWidgetView: View {
 
     /// Schutzprüfung der App (F5): zahlenarm und Schutzfall überall ohne Zahlen; Sperrbildschirm nur nach Wahl.
     private var hidesNumbers: Bool {
-        if entry.numberFree { return true }
-        return isLockScreen && !entry.lockNumbers
+        GainWidget.hidesNumbers(numberFree: entry.numberFree, lockNumbers: entry.lockNumbers, isLockScreen: isLockScreen)
     }
 
     @ViewBuilder private var content: some View {

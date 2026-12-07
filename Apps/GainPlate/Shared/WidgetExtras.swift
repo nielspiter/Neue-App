@@ -48,6 +48,12 @@ extension GainWidget {
         }
     }
 
+    /// Zeigt das Widget keine Zahlen? Zahlenarm und Schutzfall überall; der Sperrbildschirm nur nach Wahl (V3, V4).
+    /// Gemeinsam für Widget und Tests, damit beide dieselbe Regel nehmen.
+    static func hidesNumbers(numberFree: Bool, lockNumbers: Bool, isLockScreen: Bool) -> Bool {
+        numberFree || (isLockScreen && !lockNumbers)
+    }
+
     /// Fehlt der Merker (ältere Ablage), gilt: Zahlen auf dem Startbildschirm wie bisher.
     static func readNumberFree(from store: SharedSnapshot) -> Bool {
         (store.int(ExtraKey.numberFree) ?? 0) == 1

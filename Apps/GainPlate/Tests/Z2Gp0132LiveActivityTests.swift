@@ -69,3 +69,74 @@ final class Z2Gp0132LiveActivityTests: XCTestCase {
         }
     }
 }
+
+/// GP-0155 (D307): Live-Aktivität und Widgets im Schutzfall und in der zahlenarmen Ansicht: keine Zielzahlen, keine
+/// Wertung. Prüft alle Zustände; Stufe 2 nur über `SurfaceStyle.isStage2`.
+final class Z2Gp0155WidgetProtectionTests: XCTestCase {
+    private var defaults: UserDefaults!
+    private var suite: String!
+
+    override func setUp() {
+        super.setUp()
+        suite = "gp0155.\(UUID().uuidString)"
+        defaults = UserDefaults(suiteName: suite)
+        defaults.set(true, forKey: NewSurface.defaultsKey)
+        defaults.set(true, forKey: SurfaceStyle.stage2DefaultsKey)
+    }
+
+    override func tearDown() {
+        defaults.removePersistentDomain(forName: suite)
+        defaults = nil
+        super.tearDown()
+    }
+
+    /// Die App schreibt für die Widgets genau diese zwei Merker (`ProtectionRefresh.apply`).
+    private func written(_ gate: GateState, lockStored: Bool) -> (numberFree: Bool, lock: Bool) {
+        (!ProtectionGate.showsNumbers(.homeWidget, gate), ProtectionGate.lockScreenNumbers(stored: lockStored, gate))
+    }
+
+    func testWidgetsShowNoNumbersInProtectionOrFewNumbers() {
+        XCTAssertTrue(SurfaceStyle.isStage2(defaults: defaults))
+        for gate in GateState.allCombinations {
+            for lockStored in [false, true] {
+                for isLockScreen in [false, true] {
+                    let w = written(gate, lockStored: lockStored)
+                    let hides = GainWidget.hidesNumbers(numberFree: w.numberFree, lockNumbers: w.lock, isLockScreen: isLockScreen)
+                    if gate.protection || gate.numberFree {
+                        XCTAssertTrue(hides, "\(gate) lock=\(lockStored) lockScreen=\(isLockScreen)")
+                    }
+                    if isLockScreen && !lockStored { XCTAssertTrue(hides, "\(gate)") }
+                    if !isLockScreen && !gate.protection && !gate.numberFree { XCTAssertFalse(hides, "\(gate)") }
+                }
+            }
+        }
+    }
+
+    func testLiveActivityNeverRunsWithoutNumbersInAnyState() {
+        defaults.set(true, forKey: Z2LiveActivity.defaultsKey)
+        for gate in GateState.allCombinations {
+            let allowed = Z2LiveActivity.isAllowed(gate: gate, defaults: defaults)
+            if gate.protection || gate.numberFree {
+                XCTAssertFalse(allowed, "\(gate)")
+                XCTAssertFalse(Z2LiveActivity.isWanted(gate: gate, hasPlan: true, defaults: defaults), "\(gate)")
+            }
+            // Gleiche Regel wie das Sperrbildschirm-Widget: nie Live-Aktivität, wo dessen Zahlen ausgeblendet sind.
+            if !ProtectionGate.showsNumbers(.lockWidget, gate) { XCTAssertFalse(allowed, "\(gate)") }
+        }
+    }
+
+    func testNeutralWidgetTextsHaveNoNumbersAndNoJudgement() throws {
+        let widgetDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Widget")
+        for lang in ["de", "en"] {
+            let url = widgetDir.appendingPathComponent("\(lang).lproj/Localizable.strings")
+            guard let table = NSDictionary(contentsOf: url) as? [String: String] else { continue }
+            for key in ["prot4.widget.neutral", "prot4.widget.neutral.short"] {
+                let text = try XCTUnwrap(table[key], "\(lang): \(key)")
+                XCTAssertFalse(text.isEmpty)
+                XCTAssertNil(text.rangeOfCharacter(from: .decimalDigits), "\(lang): \(key)")
+                XCTAssertFalse(text.lowercased().contains("kcal"), "\(lang): \(key)")
+            }
+        }
+    }
+}
