@@ -22,6 +22,7 @@
   - Angebot: Entscheidungsseite zum Abhaken (Antwort offen).
   - Nachtrag 09:35–09:45: Zähler bis zum ersten Wochenabgleich ja. Rabatt-Trick ja (Hinweis gegeben: nur ehrlich, Apple-Angebote). „Kündigen schwer machen“ gewünscht → Hinweis: geht nicht (Apple), Verstecken verboten; Vorschlag „Abo verwalten“ unauffällig, aber vorhanden (Bestätigung offen). Tageswertung 1–10: bleibt weg, später neu entscheiden.
   - „Bewusst nicht“: Freunde/Gruppen jetzt nicht (evtl. später); Werbung anfangs nicht (evtl. später); verbrannte Kalorien NICHT aufs Essen draufrechnen (getrennt); Vitaminlisten nein; Noten fürs Essen nein; Fasten nicht als eigene Kategorie.
+  - Je Bestandteil (09:50): Foto = genau + schnell + einfach, Öl/Zutaten selbst erkennen, Rückfrage NUR wenn komplett notwendig (Ausnahme). Einstieg: etwas kürzer als Cal AI, Ton NEUTRAL für alle Ziele (ab, halten, Rekomposition, zu) – passt zu PORTFOLIO „Kalorienzähler für alle Ziele“. Bezahlseite nicht vor der Anmeldung; „erst testen (Testzeit), dann bezahlen“. KEIN Probe-Foto/Demo-Test mit bekanntem Lebensmittel („kritisches Testen gegen uns“) – ersetzt das frühere Ja zum Probe-Foto.
 
 # Übergabe Apps · Alle Teil 2 → Teil 3 (6.12.2026, 23:15 UTC)
 
