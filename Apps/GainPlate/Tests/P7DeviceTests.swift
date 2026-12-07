@@ -147,7 +147,13 @@ final class P7DeviceTests: XCTestCase {
         XCTAssertFalse(calm.waterOn)
         XCTAssertEqual(calm.glasses, 0)
         XCTAssertTrue(calm.countedWaterIDs.isEmpty)
-        let back = try XCTUnwrap(WatchDaySnapshot.decode(calm.withWater(allowed: true, glasses: 3, countedIDs: ["y"]).encoded()))
+        // GP-0166: Im Schutzfall (`calm`) geht keine Gläserzahl zur Uhr, auch wenn Wasser erlaubt wäre.
+        let calmBack = try XCTUnwrap(WatchDaySnapshot.decode(calm.withWater(allowed: true, glasses: 3, countedIDs: ["y"]).encoded()))
+        XCTAssertEqual(calmBack.glasses, 0)
+        XCTAssertTrue(calmBack.countedWaterIDs.isEmpty)
+        let plain = WatchDaySnapshot(day: Date(), kcal: 0, kcalLow: 0, kcalHigh: 0, estimated: false, protein: 0, proteinLow: 0,
+                                     proteinHigh: 0, kcalTarget: 0, proteinTarget: 0, calm: false)
+        let back = try XCTUnwrap(WatchDaySnapshot.decode(plain.withWater(allowed: true, glasses: 3, countedIDs: ["y"]).encoded()))
         XCTAssertEqual(back.glasses, 3)
         XCTAssertEqual(back.countedWaterIDs, ["y"])
     }

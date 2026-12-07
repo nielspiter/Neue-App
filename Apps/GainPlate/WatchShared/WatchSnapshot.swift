@@ -102,7 +102,8 @@ struct WatchDaySnapshot: Codable, Equatable {
         lastWeightKg = try c.decodeIfPresent(Double.self, forKey: .lastWeightKg)
         meals = (try? c.decodeIfPresent([WatchMeal].self, forKey: .meals)) ?? []
         favorites = (try? c.decodeIfPresent([WatchFavorite].self, forKey: .favorites)) ?? []
-        numberFree = try c.decodeIfPresent(Bool.self, forKey: .numberFree) ?? false
+        // GP-0166: Ältere iPhone-App ohne Merker: im Zweifel Schutz, also ohne Zahlen, Namen und Zahleneingabe.
+        numberFree = try c.decodeIfPresent(Bool.self, forKey: .numberFree) ?? true
         // Paket P7: ältere iPhone-App ohne Wasser-Angaben → kein Wasser auf der Uhr.
         waterOn = try c.decodeIfPresent(Bool.self, forKey: .waterOn) ?? false
         glasses = max(try c.decodeIfPresent(Int.self, forKey: .glasses) ?? 0, 0)
@@ -114,13 +115,20 @@ struct WatchDaySnapshot: Codable, Equatable {
     /// dem Schalter „Zahlen auf dem Sperrbildschirm“, nie zahlenarm oder im Schutzfall.
     var complicationShowsNumbers: Bool { lockNumbers && !numberFree }
 
+    /// GP-0166: Schutz auf der Uhr: zahlenarm, Schutzfall oder ruhiger Zustand (`calm`). Fehlt ein Merker (ältere
+    /// iPhone-App), gilt er beim Lesen als gesetzt; im Zweifel also Schutz.
+    var isGuarded: Bool { numberFree || calm }
+
     /// GP-0164: Mahlzeitnamen („Nochmal“, Favoriten) auf der Uhr. Im Schutzfall und zahlenarm vorerst ausgeblendet,
     /// wie bei den Widgets (GP-0163); die Uhr prüft das selbst, auch wenn eine ältere iPhone-App noch Namen schickt.
-    var showsMealNames: Bool { !numberFree }
+    /// GP-0166: auch bei `calm`.
+    var showsMealNames: Bool { !isGuarded }
     /// GP-0164: Favoriten nur mit Namen, sonst wären sie nicht zu unterscheiden.
-    var showsFavorites: Bool { !numberFree }
-    /// GP-0164: Gläserzahl („Heute 3 Gläser“) nie zahlenarm oder im Schutzfall; „+1 Glas“ bleibt.
-    var showsGlassCount: Bool { !numberFree }
+    var showsFavorites: Bool { !isGuarded }
+    /// GP-0164: Gläserzahl („Heute 3 Gläser“) nie zahlenarm oder im Schutzfall; „+1 Glas“ bleibt. GP-0166: auch bei `calm`.
+    var showsGlassCount: Bool { !isGuarded }
+    /// GP-0166: Eigene Zahlen eingeben (kcal-Schnellwert, Gewicht) nur ohne Schutz; im Schutzfall gar nicht erst anbieten.
+    var showsNumberEntry: Bool { !isGuarded }
 
     /// GP-0164: Was die Uhr im Schutzfall und zahlenarm nicht zeigt, gar nicht erst schicken. Es bleiben Tag, Einheiten,
     /// Schutz-Merker und je heutige Mahlzeit nur Kennung und Uhrzeit (für die Zahl der Mahlzeiten und „Nochmal“).

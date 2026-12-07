@@ -23,13 +23,16 @@ struct WatchHomeView: View {
                     } label: {
                         WatchRow(title: WT("p7.watch.voice.title"), subtitle: WT("p7.watch.voice.why"), symbol: "mic")
                     }
-                    NavigationLink {
-                        WatchQuickKcalView()
-                    } label: {
-                        WatchRow(title: WT("watch.quick.title"), subtitle: WT("watch.quick.why"), symbol: "plus.circle")
+                    // GP-0166: kcal-Schnellwert und Gewicht nur ohne Schutz (fehlender Stand = Schutz).
+                    if showsNumberEntry {
+                        NavigationLink {
+                            WatchQuickKcalView()
+                        } label: {
+                            WatchRow(title: WT("watch.quick.title"), subtitle: WT("watch.quick.why"), symbol: "plus.circle")
+                        }
                     }
                     // GP-0164: Favoriten nur mit Namen; im Schutzfall und zahlenarm vorerst ausgeblendet.
-                    if store.today?.showsFavorites ?? true {
+                    if store.today?.showsFavorites ?? false {
                         NavigationLink {
                             WatchFavoritesView()
                         } label: {
@@ -41,10 +44,12 @@ struct WatchHomeView: View {
                     } label: {
                         WatchRow(title: WT("watch.day.title"), subtitle: WT("watch.day.why"), symbol: "list.bullet")
                     }
-                    NavigationLink {
-                        WatchWeightView()
-                    } label: {
-                        WatchRow(title: WT("watch.weight.title"), subtitle: WT("watch.weight.why"), symbol: "scalemass")
+                    if showsNumberEntry {
+                        NavigationLink {
+                            WatchWeightView()
+                        } label: {
+                            WatchRow(title: WT("watch.weight.title"), subtitle: WT("watch.weight.why"), symbol: "scalemass")
+                        }
                     }
                 }
                 // Paket P7: Wasser, nur wenn auf dem iPhone eingeschaltet (nie im Schutzfall).
@@ -63,6 +68,18 @@ struct WatchHomeView: View {
             .navigationTitle("GainPlate")
         }
         .onAppear { store.refreshWaiting() }
+    }
+
+    private var showsNumberEntry: Bool { store.today?.showsNumberEntry ?? false }
+}
+
+/// GP-0166: Statt einer Zahleneingabe im Schutzfall (falls die Seite noch offen war, als der Schutz kam).
+struct WatchGuardedNote: View {
+    var body: some View {
+        Text(WT("prot4.watch.calm"))
+            .font(.footnote).foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -229,6 +246,8 @@ struct WatchQuickKcalView: View {
         Group {
             if sent {
                 WatchSentView()
+            } else if !(store.today?.showsNumberEntry ?? false) {
+                WatchGuardedNote()
             } else {
                 VStack(spacing: 6) {
                     Text(WatchFormat.whole(value))
@@ -266,6 +285,8 @@ struct WatchWeightView: View {
         Group {
             if sent {
                 WatchSentView()
+            } else if !(store.today?.showsNumberEntry ?? false) {
+                WatchGuardedNote()
             } else {
                 VStack(spacing: 6) {
                     Text(value.formatted(.number.precision(.fractionLength(1))))
@@ -284,7 +305,8 @@ struct WatchWeightView: View {
         }
         .navigationTitle(WT("watch.weight.title"))
         .onAppear {
-            guard value == 0 else { return }
+            // GP-0166: Im Schutzfall keine Zahl vorschlagen (die Seite zeigt dann ohnehin keine Eingabe).
+            guard value == 0, store.today?.showsNumberEntry ?? false else { return }
             let kg = store.today?.lastWeightKg ?? 70
             value = unit == "lb" ? (kg * WatchFormat.poundsPerKg * 10).rounded() / 10 : (kg * 10).rounded() / 10
         }
@@ -298,7 +320,7 @@ struct WatchFavoritesView: View {
     var body: some View {
         List {
             // GP-0164: Im Schutzfall und zahlenarm keine Namen, also keine Favoriten (auch wenn ein älteres iPhone sie schickt).
-            let favorites = (store.today?.showsFavorites ?? true) ? (store.today?.favorites ?? []) : []
+            let favorites = (store.today?.showsFavorites ?? false) ? (store.today?.favorites ?? []) : []
             if favorites.isEmpty {
                 Text(WT("watch.favorites.empty")).font(.footnote).foregroundStyle(.secondary)
             }
@@ -308,7 +330,7 @@ struct WatchFavoritesView: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(favorite.name).lineLimit(2)
-                        if !(store.today?.calm ?? true) && !(store.today?.numberFree ?? false) {
+                        if !(store.today?.isGuarded ?? true) {
                             Text(WatchFormat.favorite(favorite, factor: 1, unit: store.today?.energyUnit ?? "kcal") + " "
                                  + (store.today?.energyUnit ?? "kcal"))
                                 .font(.caption2).foregroundStyle(.secondary)
@@ -351,7 +373,7 @@ struct WatchDayListView: View {
     }
 
     /// GP-0164: Im Schutzfall und zahlenarm ohne Mahlzeitnamen (vorerst, wie bei den Widgets); „Nochmal“ bleibt.
-    private var showsNames: Bool { store.today?.showsMealNames ?? true }
+    private var showsNames: Bool { store.today?.showsMealNames ?? false }
 
     /// Name der Mahlzeit, ohne Namen „Mahlzeit um 12:30“.
     private func mealTitle(_ meal: WatchMeal) -> String {
@@ -362,7 +384,7 @@ struct WatchDayListView: View {
     /// Uhrzeit, ohne Schutz-Einschränkung dazu die kcal.
     private func mealLine(_ meal: WatchMeal) -> String {
         let time: String = meal.date.formatted(date: .omitted, time: .shortened)
-        if store.today?.numberFree ?? false { return time }
+        if store.today?.isGuarded ?? true { return time }
         let unit: String = store.today?.energyUnit ?? "kcal"
         return time + " · " + WatchFormat.meal(meal, unit: unit) + " " + unit
     }
@@ -396,7 +418,7 @@ struct WatchPortionView: View {
                             }
                         }
                         .frame(height: 50)
-                        if let favorite, !(store.today?.calm ?? true) && !(store.today?.numberFree ?? false) {
+                        if let favorite, !(store.today?.isGuarded ?? true) {
                             let unit = store.today?.energyUnit ?? "kcal"
                             Text(WatchFormat.favorite(favorite, factor: factor, unit: unit) + " " + unit)
                                 .font(.footnote).foregroundStyle(.secondary)
