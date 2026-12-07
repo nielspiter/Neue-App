@@ -285,7 +285,11 @@ final class DataSheetTests: XCTestCase {
         // WW-0059: Weg in die iPhone-Einstellungen, wenn der Fotozugriff verweigert ist: feste Adresse des Systems, keine Daten.
         ("ShareFailure.swift", "UIApplication.shared.open", "openSettingsURLString", 1),
         // DA-Z2-0014: nach dem Verkauf „dort löschen“ bei den anderen Plattformen, gleiche feste Adresse, kein Login, keine Daten.
-        ("SellPlanView.swift", "UIApplication.shared.open", "sellURL", 1)
+        ("SellPlanView.swift", "UIApplication.shared.open", "sellURL", 1),
+        // WW-0071: Einstell-Assistent öffnet die Börse (feste Adressen aus `Boerse`, erst nur die App, dann Safari) und, wenn
+        // die App fehlt, auf Wunsch ihren App-Store-Eintrag. Keine Daten in der Adresse, keine Anmeldung.
+        ("BoerseAssistant.swift", "UIApplication.shared.open", "Boerse.appLink", 1),
+        ("BoerseAssistantView.swift", "UIApplication.shared.open", "Boerse.appStoreLink", 1)
     ]
 
     /// Kein Weg ins Netz an dieser Prüfung vorbei: In den Quellen von Wiederwert schickt nichts selbst eine Anfrage, es

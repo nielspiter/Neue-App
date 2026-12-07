@@ -331,6 +331,7 @@ extension PlatformOpening {
     @MainActor
     static func openOnDevice(boerse: Boerse) async -> PlatformOpening {
         await open(boerse: boerse) { url, appOnly in
+            // Nur feste Adressen aus `Boerse.appLink` und `Boerse.webLink`, nie Daten des Verkäufers.
             await UIApplication.shared.open(url, options: appOnly ? [.universalLinksOnly: true] : [:])
         }
     }
