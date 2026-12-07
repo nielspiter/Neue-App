@@ -187,6 +187,14 @@ struct DayWidgetView: View {
                                 standByLike: standByLike)
     }
 
+    /// GP-0163: Mahlzeitname nur ohne StandBy, Schutzfall und zahlenarme Ansicht.
+    private var hidesMealName: Bool {
+        !GainWidget.showsMealName(standByLike: standByLike, numberFree: entry.numberFree)
+    }
+
+    /// GP-0163: Gläserzahl nur ohne Schutzfall und zahlenarme Ansicht.
+    private var hidesGlassCount: Bool { !GainWidget.showsGlassCount(numberFree: entry.numberFree) }
+
     @ViewBuilder private var content: some View {
         if entry.values != nil && hidesNumbers {
             neutral
@@ -235,9 +243,11 @@ struct DayWidgetView: View {
                 Spacer(minLength: 0)
                 Text(W("prot4.widget.neutral")).font(.headline)
                 Spacer(minLength: 0)
-                // Paket P7: auch ohne Zahlen eintragen (Knöpfe ohne Zahl zu Kalorien).
+                // Paket P7: auch ohne Zahlen eintragen (Knöpfe ohne Zahl zu Kalorien). Schutzfall und zahlenarm
+                // (GP-0163): ohne Mahlzeitnamen und ohne Gläserzahl.
                 if family == .systemLarge, !entry.buttons.isEmpty {
-                    WidgetActionButtons(info: entry.buttons, vertical: true, hidesMealName: standByLike)
+                    WidgetActionButtons(info: entry.buttons, vertical: true, hidesMealName: hidesMealName,
+                                        hidesGlassCount: hidesGlassCount)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -445,7 +455,7 @@ struct DayWidgetView: View {
             Spacer(minLength: 0)
             HStack(spacing: 6) {
                 if !entry.buttons.isEmpty {
-                    WidgetActionButtons(info: entry.buttons, hidesMealName: standByLike)
+                    WidgetActionButtons(info: entry.buttons, hidesMealName: hidesMealName, hidesGlassCount: hidesGlassCount)
                 }
                 Spacer(minLength: 0)
                 if entry.photoButton {

@@ -41,11 +41,15 @@ struct WatchDaySnapshot: Codable, Equatable {
     /// Paket P7: Kennungen der Uhr-Gläser, die das iPhone heute schon gezählt hat. Die Uhr zählt nur ihre übrigen
     /// gesendeten Gläser dazu, damit nichts doppelt erscheint.
     var countedWaterIDs: [String] = []
+    /// GP-0163: Zahlen in den Komplikationen, nur nach Wahl wie auf dem Sperrbildschirm des iPhones (Schalter „Zahlen auf
+    /// dem Sperrbildschirm“) und nie zahlenarm oder im Schutzfall. Fehlt der Wert (ältere iPhone-App): ohne Zahlen.
+    var lockNumbers: Bool = false
 
     init(day: Date, kcal: Double, kcalLow: Double, kcalHigh: Double, estimated: Bool, protein: Double, proteinLow: Double,
          proteinHigh: Double, kcalTarget: Double, proteinTarget: Double, calm: Bool, massUnit: String = "kg",
          energyUnit: String = "kcal", lastWeightKg: Double? = nil, meals: [WatchMeal] = [], favorites: [WatchFavorite] = [],
-         numberFree: Bool = false, waterOn: Bool = false, glasses: Int = 0, countedWaterIDs: [String] = []) {
+         numberFree: Bool = false, waterOn: Bool = false, glasses: Int = 0, countedWaterIDs: [String] = [],
+         lockNumbers: Bool = false) {
         self.day = day
         self.kcal = kcal
         self.kcalLow = kcalLow
@@ -66,11 +70,13 @@ struct WatchDaySnapshot: Codable, Equatable {
         self.waterOn = waterOn
         self.glasses = glasses
         self.countedWaterIDs = countedWaterIDs
+        self.lockNumbers = lockNumbers
     }
 
     private enum CodingKeys: String, CodingKey {
         case day, kcal, kcalLow, kcalHigh, estimated, protein, proteinLow, proteinHigh, kcalTarget, proteinTarget, calm,
-             massUnit, energyUnit, lastWeightKg, meals, favorites, numberFree, waterOn, glasses, countedWaterIDs
+             massUnit, energyUnit, lastWeightKg, meals, favorites, numberFree, waterOn, glasses, countedWaterIDs,
+             lockNumbers
     }
 
     /// Fehlende Felder (andere App-Version auf iPhone oder Uhr) mit sicheren Werten füllen; im Zweifel Schutzfall.
@@ -99,7 +105,12 @@ struct WatchDaySnapshot: Codable, Equatable {
         waterOn = try c.decodeIfPresent(Bool.self, forKey: .waterOn) ?? false
         glasses = max(try c.decodeIfPresent(Int.self, forKey: .glasses) ?? 0, 0)
         countedWaterIDs = (try? c.decodeIfPresent([String].self, forKey: .countedWaterIDs)) ?? []
+        lockNumbers = try c.decodeIfPresent(Bool.self, forKey: .lockNumbers) ?? false
     }
+
+    /// GP-0163: Zeigen die Komplikationen Zahlen? Das Zifferblatt ist wie ein Sperrbildschirm immer mitlesbar: nur mit
+    /// dem Schalter „Zahlen auf dem Sperrbildschirm“, nie zahlenarm oder im Schutzfall.
+    var complicationShowsNumbers: Bool { lockNumbers && !numberFree }
 
     var hasRange: Bool { estimated && kcalHigh > kcalLow }
     var proteinHasRange: Bool { estimated && proteinHigh > proteinLow }

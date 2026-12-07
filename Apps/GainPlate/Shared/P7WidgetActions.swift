@@ -23,6 +23,15 @@ struct WidgetLastMeal: Codable, Equatable {
     var proteinHigh: Double
     /// Ist eine Schätzung (Foto oder Text, nicht bestätigt): dann zählt das Widget mit Spanne und „ca.“.
     var estimated: Bool
+
+    /// GP-0163: Was die App für „Nochmal“ in der App-Gruppe ablegen darf. Im Schutzfall und in der zahlenarmen Ansicht
+    /// (`hidesName`) ohne Namen: Der Name kommt gar nicht erst in die Ablage, ein schon abgelegter wird beim Wechsel
+    /// überschrieben. Der Knopf bleibt nutzbar, denn die App findet die Mahlzeit über die Kennung.
+    static func storable(_ meal: WidgetLastMeal?, hidesName: Bool) -> WidgetLastMeal? {
+        guard var meal else { return nil }
+        if hidesName { meal.name = "" }
+        return meal
+    }
 }
 
 /// Ein Auftrag aus einem Widget-Knopf, der auf die App wartet.

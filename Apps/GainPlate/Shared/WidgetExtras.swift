@@ -64,7 +64,11 @@ extension GainWidget {
     }
 
     /// Mahlzeitnamen („Nochmal: …“) zeigt das Widget in StandBy-ähnlicher Anzeige nie, unabhängig von der Zahlen-Wahl.
-    static func showsMealName(standByLike: Bool) -> Bool { !standByLike }
+    /// GP-0163: Im Schutzfall und in der zahlenarmen Ansicht (`numberFree`) zeigt kein Widget einen Mahlzeitnamen.
+    static func showsMealName(standByLike: Bool, numberFree: Bool = false) -> Bool { !standByLike && !numberFree }
+
+    /// GP-0163: Gläserzahl am Knopf „+1 Glas“ nur ohne Schutzfall und ohne zahlenarme Ansicht. Der Knopf selbst bleibt.
+    static func showsGlassCount(numberFree: Bool) -> Bool { !numberFree }
 
     /// Fehlt der Merker (ältere Ablage), gilt: Zahlen auf dem Startbildschirm wie bisher.
     static func readNumberFree(from store: SharedSnapshot) -> Bool {

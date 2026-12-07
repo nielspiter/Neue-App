@@ -3,7 +3,8 @@ import SwiftUI
 
 /// Komplikationen auf dem Zifferblatt (Zeile 192 des Abgleichs): heute gegessen (mit Spanne) und Eiweiß.
 /// Liest nur die Ablage, die die Uhr-App aus den Werten des iPhones schreibt. Kein Netz.
-/// Schutzfall: kein Füllstand gegen ein Ziel, keine Restzahl.
+/// Schutzfall: kein Füllstand gegen ein Ziel, keine Restzahl. GP-0163: Zahlen nur nach Wahl wie auf dem Sperrbildschirm
+/// des iPhones (`complicationShowsNumbers`), nie zahlenarm oder im Schutzfall; dann nur der Weg zum Eintragen.
 @main
 struct GainPlateWatchWidgetBundle: WidgetBundle {
     var body: some Widget { WatchDayComplication() }
@@ -42,7 +43,7 @@ struct WatchDayProvider: TimelineProvider {
 extension WatchDaySnapshot {
     static let sample = WatchDaySnapshot(day: Date(), kcal: 2100, kcalLow: 1800, kcalHigh: 2400, estimated: true,
                                          protein: 110, proteinLow: 85, proteinHigh: 135, kcalTarget: 3100,
-                                         proteinTarget: 150, calm: false)
+                                         proteinTarget: 150, calm: false, lockNumbers: true)
 }
 
 struct WatchDayComplication: Widget {
@@ -62,8 +63,8 @@ struct WatchComplicationView: View {
     let entry: WatchDayEntry
 
     var body: some View {
-        if let day = entry.day, day.numberFree {
-            // Zahlenarm oder Schutzfall: ohne Zahlen, nur der Weg zum Eintragen.
+        if let day = entry.day, !day.complicationShowsNumbers {
+            // Zahlenarm, Schutzfall oder Sperrbildschirm ohne Zahlen (GP-0163): ohne Zahlen, nur der Weg zum Eintragen.
             switch family {
             case .accessoryInline: Text(WW("prot4.complication.neutral"))
             case .accessoryRectangular:

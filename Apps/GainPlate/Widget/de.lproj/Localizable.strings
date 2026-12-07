@@ -64,6 +64,8 @@
 "p7.widget.repeat.hidden.a11y" = "Letzte Mahlzeit noch einmal eintragen";
 "p7.widget.water" = "+1 Glas · %d";
 "p7.widget.water.a11y" = "Ein Glas Wasser eintragen, heute %d Gläser";
+"p7.widget.water.plain" = "+1 Glas";
+"p7.widget.water.plain.a11y" = "Ein Glas Wasser eintragen";
 "p7.widget.sampleMeal" = "Haferflocken mit Skyr";
 "p7.widget.actions.name" = "Schnell eintragen";
 "p7.widget.actions.description" = "Letzte Mahlzeit nochmal und ein Glas Wasser, mit einem Tipp.";

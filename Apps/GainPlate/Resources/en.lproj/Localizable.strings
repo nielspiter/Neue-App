@@ -2614,7 +2614,7 @@
 "prot4.help.link" = "Help and support";
 "prot4.widget.calm" = "Log";
 "prot4.widget.lock" = "Numbers on the Lock Screen";
-"prot4.widget.lock.d" = "Off by default. With protection or fewer numbers, “Your day” shows no calorie or protein numbers, only “Log food”; but the “Again” button shows the name of your last meal and, with fewer numbers, “+1 glass” shows the number of glasses. On a locked iPhone, widgets show calorie and protein numbers only if you turn this on. In StandBy they hide the meal name, but not the number of glasses. If iOS does not reveal StandBy in daylight, a widget may show numbers and the name of your last meal there: then use the fewer-numbers view and no widget with buttons. The Live Activity has its own switch.";
+"prot4.widget.lock.d" = "Off by default. With protection or fewer numbers, GainPlate widgets and Apple Watch complications show no calorie or protein numbers, no meal name and no number of glasses; the “Again” and “+1 glass” buttons stay, without name or number. On a locked iPhone and on the Apple Watch face, they show calorie and protein numbers only if you turn this on. In StandBy, widgets hide the meal name, but not the number of glasses. If iOS does not reveal StandBy in daylight, a widget may show numbers and the name of your last meal there: then use the fewer-numbers view. The Live Activity has its own switch.";
 "prot4.siri.none" = "Nothing logged today yet.";
 "prot4.siri.one" = "One meal logged today.";
 "prot4.siri.meals" = "%d meals logged today.";

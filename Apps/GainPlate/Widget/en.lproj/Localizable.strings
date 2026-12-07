@@ -64,6 +64,8 @@
 "p7.widget.repeat.hidden.a11y" = "Log the last meal again";
 "p7.widget.water" = "+1 glass · %d";
 "p7.widget.water.a11y" = "Log a glass of water, %d glasses today";
+"p7.widget.water.plain" = "+1 glass";
+"p7.widget.water.plain.a11y" = "Log a glass of water";
 "p7.widget.sampleMeal" = "Oats with skyr";
 "p7.widget.actions.name" = "Quick log";
 "p7.widget.actions.description" = "Repeat your last meal and add a glass of water with one tap.";

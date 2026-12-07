@@ -205,6 +205,14 @@ extension WatchDaySnapshot {
         out.countedWaterIDs = allowed ? countedIDs : []
         return out
     }
+
+    /// GP-0163: Zahlen in den Komplikationen nach derselben Regel wie der Sperrbildschirm des iPhones
+    /// (`ProtectionGate.lockScreenNumbers`): nur nach Wahl, nie zahlenarm oder im Schutzfall.
+    func withLockNumbers(stored: Bool, gate: GateState) -> WatchDaySnapshot {
+        var out: WatchDaySnapshot = self
+        out.lockNumbers = ProtectionGate.lockScreenNumbers(stored: stored, gate)
+        return out
+    }
 }
 
 /// Heutige Gläser und die schon gezählten Uhr-Gläser, wie `DeviceSync` sie an Uhr und Widget weitergibt.
