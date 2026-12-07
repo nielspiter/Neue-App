@@ -176,7 +176,8 @@ struct HealthSettingsView: View {
                 Text(T("bodyx.health.read.footer"))
             }
             // GP-0116 (D47): dieselbe Wahl wie im Fragebogen; nur Stufe 2, nie im Schutzfall.
-            if Z2Activity.isActive(), HealthBridge.isAvailable, !Protection(plan: Rollover.storedPlan(defaults: .standard)).isActive {
+            // GP-0178: Wahl entfällt, solange verbrannte Kalorien nicht aufs Ziel zählen (Masterplan Nr. 1, E10).
+            if Z2Activity.addsToGoal, Z2Activity.isActive(), HealthBridge.isAvailable, !Protection(plan: Rollover.storedPlan(defaults: .standard)).isActive {
                 Section {
                     Toggle(isOn: Binding(
                         get: { burnedToGoal },

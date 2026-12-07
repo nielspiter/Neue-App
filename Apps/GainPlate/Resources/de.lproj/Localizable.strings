@@ -5269,3 +5269,6 @@
 "gp171.quiet" = "Körpermaße und Körperfett trägst du im Bereich „Körper“ ein.";
 "gp171.all" = "Alle Körperwerte";
 "gp171.all.hint" = "Öffnet den Bereich „Körper“ mit allen Körperwerten.";
+
+/* GP-0178: verbrannte Kalorien getrennt (Masterplan Nr. 1, E10) */
+"gp178.bonus.separate" = "Zählt nicht zum Tagesziel. Bewegung und Essen bleiben getrennt.";

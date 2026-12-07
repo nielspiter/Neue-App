@@ -81,6 +81,8 @@ struct Z2ActivityCards: View {
     /// Satz unter den Kacheln: was die verbrannten Kalorien mit dem Tagesziel machen (nur mit Zahlen-Karte).
     private var bonusLine: String? {
         guard showsBurned && readEnergy else { return nil }
+        // GP-0178: verbrannte Kalorien zählen nie zum Tagesziel (Masterplan Nr. 1, E10).
+        guard Z2Activity.addsToGoal else { return T("gp178.bonus.separate") }
         guard store.optedIn else { return T("gp116.bonus.off") }
         let bonus: Double = Z2Activity.goalBonus(burnedKcal: store.burnedKcal(on: day), optedIn: true, protection: false, active: true)
         guard bonus > 0 else { return nil }

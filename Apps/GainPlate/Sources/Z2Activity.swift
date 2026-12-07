@@ -60,11 +60,17 @@ enum Z2Activity {
         return (min(burned, maxBonusKcal) / bonusStep).rounded(.down) * bonusStep
     }
 
+    /// GP-0178 (GainPlate · Masterplan Nr. 1, E10): Verbrannte Kalorien werden NICHT aufs Tagesziel gerechnet
+    /// (getrennt). Die Karte „Verbrannt“ bleibt als reine Anzeige; die Wahl im Profil entfällt. Die Regel oben bleibt im
+    /// Code, wirksam wird sie nur, wenn ein späterer Masterplan das beschließt.
+    static let addsToGoal = false
+
     /// Dasselbe mit dem, was die Karten zuletzt aus Apple Health gelesen haben.
     @MainActor
     static func goalBonus(day: Date, gate: GateState, store: Z2ActivityStore = .shared,
-                          defaults: UserDefaults = .standard) -> Double {
-        goalBonus(burnedKcal: store.burnedKcal(on: day), optedIn: store.optedIn, protection: gate.protection,
+                          defaults: UserDefaults = .standard, enabled: Bool = Z2Activity.addsToGoal) -> Double {
+        guard enabled else { return 0 }
+        return goalBonus(burnedKcal: store.burnedKcal(on: day), optedIn: store.optedIn, protection: gate.protection,
                   active: isActive(defaults: defaults) && HealthBridge.isAvailable)
     }
 
