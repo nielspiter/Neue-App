@@ -898,7 +898,7 @@
 "gp154.preview.title" = "Preview";
 "gp154.preview.sample" = "Sample numbers. Your widgets show your own values.";
 "gp154.day.name" = "Your day";
-"gp154.day.d" = "Shows what is still open today, what you have eaten, your protein or the week. You choose which. Small, medium, large and on the Lock Screen.";
+"gp154.day.d" = "Shows what is still open today, what you have eaten, your protein or the week. You choose which. Small, medium, large and on the Lock Screen, where it shows no numbers by default.";
 "gp154.photo.name" = "Photo";
 "gp154.photo.d" = "One tap opens the camera. Small and on the Lock Screen.";
 "gp154.photo.cta" = "Photograph a meal";
@@ -912,7 +912,7 @@
 "gp154.step.3" = "Search for “GainPlate” and pick a widget and a size.";
 "gp154.step.4" = "Tap “Add Widget”. Done.";
 "gp154.step.a11y" = "Step %1$d: %2$@";
-"gp154.note" = "Widgets only show what GainPlate already knows, and load nothing from the internet.";
+"gp154.note" = "Widgets only show what GainPlate already knows, and load nothing from the internet. Anyone who sees your screen can see what a widget shows, even when your iPhone is locked.";
 
 /* Siri and Shortcuts (30.11.) */
 "siri.title" = "Siri Shortcuts";
