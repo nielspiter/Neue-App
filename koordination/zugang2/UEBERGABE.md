@@ -1,3 +1,12 @@
+# Übergabe Apps · Alle Teil 3 → Teil 4 (7.12.2026, 06:05 UTC)
+
+1. Sofort: alten Chat „ALT · Apps · Alle · Teil 3“ (session_017o49zBBMwmLbB9K5uA6A2o) archivieren; eigenen Chat „Apps · Alle · Teil 4“ nennen, Schlagwort `apps`; Wecker 15 Min (send_later). Werkzeuge aus `werkzeuge/` (inkl. `video_gemini.py`) in den Scratchpad kopieren, Pfade anpassen.
+2. Keine Helfer laufen. Alle Pakete von Teil 3 sind geprüft und eingetragen. Gemergt: PR 268, 269, 271–293. Offen nur noch PR 270 (DA-Z2-0015, nach e4wcma).
+3. Nächste Schritte: (a) **offen/GP-0166 (VORRANG)** nehmen: Uhr im Schutzfall, Rest (Gewicht/kcal-Schnellwert ausblenden, fehlendes `numberFree` = geschützt). X-Prüfung Pflicht, Uhr-Code wird in der CI nicht gebaut. (b) WW-0068 Teil 2 (gemeinsamer Lauf) ist jetzt möglich, 268/269 sind gemergt. (c) DA-Z2-0017 erst nach PR 270. (d) GP-0165 (Privatfotos aufteilen) ändert CI → nur mit Ja von Niels. GP-0160 blockiert (Artefakt-Host gesperrt), GP-0156 wartet auf „Gesundheitswert“.
+4. Gemini-Videorecherche: Schlüssel liegt in der Umgebung „Neue-App“ (Projekt „Apps“, 20 € Prepay). Ein Video je Aufruf, Videos über 20 Min meiden. Verbrauch bisher ≈ 10–12 USD; nach ca. 3 Wochen an Niels melden. Konkurrenz-Vergleiche: PR 287 (Wiederwert), 288 (GainPlate), Grafiken https://claude.ai/artifact/Jb7JF94ofpzhV1HtuBj3yp und https://claude.ai/artifact/6wTrJVGKWkmUkUYkKNpH8L. SOLL.md erst nach Niels' Ja ändern.
+5. Offen für Niels: echtes Probe-Foto GainPlate; Tageswertung 1–10/Gesundheitswert weglassen?; willhaben jetzt oder später; drei Preis-Knöpfe vs. „kein Preisurteil“; Mahlzeitnamen auf der Watch im Schutzfall; CI-Ausnahme GP-0165; dazu die älteren Punkte in ALLGEMEIN.md.
+6. Erkenntnis: Tests nie mit `Date()` plus fester Uhrzeit (PR 281). Helfer-Aussagen „schon richtig“ immer mit X-Prüfung gegenchecken (GP-0155).
+
 # Übergabe Apps · Alle Teil 2 → Teil 3 (6.12.2026, 23:15 UTC)
 
 1. Sofort: alten Chat „ALT · Apps · Alle · Teil 2“ (session_017o49zCHVafGeLyw13t11Vj) archivieren; eigenen Chat „Apps · Alle · Teil 3“ nennen, Schlagwort `apps`; Wecker 15 Min (send_later); stündlicher Auftrag :25 war in Teil 2 vom Klassifizierer abgelehnt (nicht erneut ohne Niels). Werkzeuge aus `werkzeuge/` (Pfade anpassen).
