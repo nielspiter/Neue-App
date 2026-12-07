@@ -85,3 +85,4 @@
 - 2026-12-07T21:48Z · Steuerung: Vorrat 19 sofort; keine neuen PRs; Rest Konto 1 knapp
 2026-12-07 22:13 UTC | Runde: Wächter gestartet; Stränge laufen | Vorrat SOFORT 19 | nicht ablesbar
 2026-12-07 22:47 UTC | Konto 1 Dauerlauf Wiederwert: WW-0075 fertig (PR 305, Lauf grün 517/0); in Arbeit WW-0077, WW-0078, WW-0079, WW-0080, WW-0084 (Läufe in der CI) | Vorrat SOFORT WW 5 | Rest: nicht ablesbar
+2026-12-07 23:25 UTC | Konto 1 Dauerlauf GainPlate: GP-0168 fertig (PR 303 grün, 2059 Tests, 0 Fehler); PR 304 (GP-0169) und 306 (GP-0156) in der CI; GP-0171/0172/0173 gebaut, warten auf CI-Platz
