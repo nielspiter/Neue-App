@@ -25,6 +25,8 @@ struct StackView: View {
     @State private var seasonOnly = false
     /// WW-0036 (nahe Fassung): gewählter Filter nach Stand über der Liste, wie „Meine Anzeigen“.
     @State private var stageFilter: StackFilter = .all
+    /// WW-0094: Karte „Deine Handschrift“ noch zeigen (nach Antwort sofort weg).
+    @State private var signatureAsk = true
     /// WW-0032 (nahe Fassung): Je Teil einmal gerechnet und gemerkt, damit der Stapel mit vielen Teilen flott bleibt.
     @State private var cache = StackDerivedCache()
     private var seasonHint: SeasonHint? { newSurface ? cache.season() : Selling.seasonHint(items) }
@@ -83,6 +85,10 @@ struct StackView: View {
                     hero
                     if newSurface, let failureNotice { QuietNoticeCard(notice: failureNotice, onAction: onFailureNotice) }
                     if let hint = seasonHint { seasonCard(hint) }
+                    // WW-0094: einmal nach dem festen Satz am Ende jedes Inserats fragen (ab dem 3. übergebenen Teil).
+                    if signatureAsk, ListingSignature.shouldAsk(handedOver: ListingSignature.handedOverCount(items), surfaceOn: newSurface) {
+                        SignatureCard { signatureAsk = false }
+                    }
                     if newSurface {
                         if let item = stale.first,
                            let notice = QuietNotice.stale(of: item, wanted: staleReminder, showPrice: showPrice, withAction: true) {

@@ -241,6 +241,9 @@ struct ProfileScreen: View {
                             ProfileToggleLabel(title: T("profile.boersen"), note: boersenNote)
                         }
                         .profileRow()
+                        // WW-0094: fester Satz am Ende jedes Inserats.
+                        SignatureSettingRow()
+                            .profileRow()
                     }
                     Toggle(T("profile.evening"), isOn: $eveningRound)
                         .onChange(of: eveningRound) { _, on in
@@ -308,6 +311,8 @@ struct ProfileScreen: View {
         BoerseSetup.reset()
         // WW-0071: Fortschritt des Assistenten und eigener Text in der Zwischenablage gehören ebenfalls dazu.
         BoerseProgress.reset()
+        // WW-0094: fester Satz gehört zu den eigenen Daten.
+        ListingSignature.reset()
         HandoverClipboard.clearIfOwn()
     }
 }

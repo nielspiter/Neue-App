@@ -923,3 +923,12 @@
 "reply.pickup.title" = "Abholung";
 "reply.pickup.text" = "Hallo, Abholen ist nach Absprache möglich. Schreib mir, wann es dir passt.";
 "reply.pickup.only" = "Hallo, Abholung ist möglich. Schreib mir, wann es dir passt.";
+
+/* WW-0094: Deine Handschrift */
+"signature.ask.title" = "Ein fester Satz am Ende jedes Inserats?";
+"signature.ask.body" = "Zum Beispiel „Tierfreier Nichtraucherhaushalt.“ Wiederwert hängt ihn künftig an jeden Text an. Ändern kannst du ihn im Profil.";
+"signature.placeholder" = "Dein Satz (freiwillig)";
+"signature.save" = "Übernehmen";
+"signature.none" = "Kein Satz";
+"signature.profile" = "Fester Satz am Ende";
+"signature.profile.note" = "Steht am Ende jedes Inseratstexts. Bleibt in der App auf diesem Gerät und geht nicht zur KI-Auswertung.";
