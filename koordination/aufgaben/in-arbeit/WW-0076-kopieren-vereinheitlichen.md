@@ -11,3 +11,5 @@
 | Ergebnis | Zwischenstand: PR 300 (Kopf a2bd9c7d, nur Apps/Wiederwert, 5 Dateien). Lauf 47837229842 auf e8dfce7b (= PR-Kopf + nur aktive_apps.txt): grün, 498 Tests, 0 Fehler. Alle UIPasteboard-Zugriffe über BoerseClipboard (localOnly, 10 Min.); gilt auch für alte Oberfläche. |
 
 Angelegt von Zugang 1 am 07.12.2026 12:51 UTC. Eigener Zweig `claude/zugang2-ww-0076`, PR nach `claude/project-thread-e4wcma`.
+
+**Nachtrag Steuerung 7.12. 14:52 UTC (VORRANG):** PR 301/302 sind in e4wcma (Kopf 59847093). PR 300 bitte auf 59847093 bringen (Kopf einmischen, kein Force-Push) und den Wegwerf-Lauf neu; der nächste TestFlight-Bau des Wiederwert-Strangs folgt nach PR 300.
