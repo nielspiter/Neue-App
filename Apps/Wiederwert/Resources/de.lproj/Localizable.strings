@@ -925,6 +925,31 @@
 "reply.pickup.text" = "Hallo, Abholen ist nach Absprache möglich. Schreib mir, wann es dir passt.";
 "reply.pickup.only" = "Hallo, Abholung ist möglich. Schreib mir, wann es dir passt.";
 
+/* WW-0084: Sicherheitsrahmen fürs Verbinden mit Börsen */
+"safety.title" = "Verbinden mit Börsen";
+"safety.profile.note" = "Notschalter, Ausschalter je Börse, Zustimmung und Tagesgrenze";
+"safety.allOff" = "Verbinden ganz aus (Notschalter)";
+"safety.allOff.note" = "Wiederwert füllt dann bei keiner Börse mehr etwas aus. Kopieren und Teilen gehen weiter.";
+"safety.lead" = "Wiederwert füllt das Formular der Börse in einem Fenster in der App aus. Höchstens %d Anzeigen am Tag je Börse.";
+"safety.perBoerse" = "Je Börse";
+"safety.privacy" = "Zustimmung, Schalter und Zähler bleiben in der App auf diesem Gerät. Nichts davon wird übertragen.";
+"safety.consent.given" = "Zugestimmt am %@";
+"safety.remaining" = "Heute noch %1$d von %2$d";
+"safety.consent.revoke" = "Zustimmung zurücknehmen";
+"safety.consent.read" = "Hinweis lesen und zustimmen";
+"safety.consent.title" = "Bei %@ verbinden: auf eigene Verantwortung";
+"safety.consent.risk" = "%@ erlaubt automatisches Ausfüllen nicht ausdrücklich. Im schlimmsten Fall kann die Börse dein Konto sperren. Du nutzt das auf eigene Verantwortung und kannst es jederzeit ausschalten.";
+"safety.consent.agree" = "Verstanden, ich stimme zu";
+"safety.point.login" = "Du meldest dich in einem Fenster in der App selbst bei %@ an.";
+"safety.point.password" = "Wiederwert liest dein Passwort nicht und speichert es nicht; es gibt keinen Server von Wiederwert dafür.";
+"safety.point.publish" = "Veröffentlicht wird nur, wenn du selbst bei %@ auf „Veröffentlichen“ tippst.";
+"safety.point.limit" = "Höchstens %d Anzeigen am Tag je Börse, kein Teil doppelt bei derselben Börse.";
+"safety.point.off" = "Im Profil kannst du jede Börse einzeln oder alles auf einmal ausschalten.";
+"safety.block.allOff" = "Verbinden ist im Profil ausgeschaltet (Notschalter).";
+"safety.block.off" = "Verbinden mit dieser Börse ist im Profil ausgeschaltet.";
+"safety.block.consent" = "Bitte zuerst den Hinweis lesen und zustimmen.";
+"safety.block.limit" = "Für heute ist die Grenze von %d Anzeigen bei dieser Börse erreicht. Morgen geht es weiter.";
+"safety.block.duplicate" = "Dieses Teil ist bei dieser Börse schon weitergegeben.";
 /* WW-0088: Galerie mit Mehrfachwahl */
 "photos.card.title" = "Fotos (%1$d von %2$d)";
 "photos.main" = "Haupt";
