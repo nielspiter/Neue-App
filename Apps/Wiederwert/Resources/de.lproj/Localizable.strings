@@ -929,3 +929,6 @@
 "reply.pickup.title" = "Abholung";
 "reply.pickup.text" = "Hallo, Abholen ist nach Absprache möglich. Schreib mir, wann es dir passt.";
 "reply.pickup.only" = "Hallo, Abholung ist möglich. Schreib mir, wann es dir passt.";
+
+/* WW-0096: eine große Zahl */
+"stack.ready.money" = "liegen bereit (deine bestätigten Preise, noch nicht verkauft)";

@@ -307,6 +307,14 @@ struct StackView: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 16) {
+            // WW-0096 (Soll Fassung 3, „eine große Zahl“): oben, was bereitliegt (nur selbst bestätigte Preise).
+            if newSurface, showPrice, let total = confirmedTotal {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(total).textRole(.figure).monospacedDigit()
+                    Text(T("stack.ready.money")).textRole(.note).foregroundStyle(Color.quietText)
+                }
+                .accessibilityElement(children: .combine)
+            }
             // Astra 4, E9: eine Zeile, die sagt, wie viele Teile jetzt jemanden brauchen. Antippen öffnet das erste davon.
             if items.isEmpty {
                 Text(T("stack.hero.empty"))
@@ -365,13 +373,16 @@ struct StackView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if showPrice, let total = confirmedTotal {
-                Divider()
-                HStack(alignment: .firstTextBaseline) {
-                    Text(T("stack.total")).font(theme.font(.body)).foregroundStyle(Color.quietText)
-                    Spacer()
-                    Text(total).font(theme.font(.body, weight: .semibold)).monospacedDigit()
+                // WW-0096: In der neuen Oberfläche steht die Summe schon groß oben; hier nur noch der Hinweis zu offenen Preisen.
+                if !newSurface {
+                    Divider()
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(T("stack.total")).font(theme.font(.body)).foregroundStyle(Color.quietText)
+                        Spacer()
+                        Text(total).font(theme.font(.body, weight: .semibold)).monospacedDigit()
+                    }
+                    .accessibilityElement(children: .combine)
                 }
-                .accessibilityElement(children: .combine)
                 // Nur Teile, deren Preis wirklich noch offen ist; „bewusst ohne Preis“ ist nicht offen.
                 let openPrices = newSurface ? cache.current.openPriceCount : items.filter { !$0.stage.isSold && Selling.priceUnconfirmed($0) }.count
                 if openPrices > 0 {
