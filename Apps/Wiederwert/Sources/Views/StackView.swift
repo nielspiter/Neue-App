@@ -82,7 +82,7 @@ struct StackView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     hero
                     if newSurface, let failureNotice { QuietNoticeCard(notice: failureNotice, onAction: onFailureNotice) }
-                    if let hint = seasonHint { seasonCard(hint) }
+                    if let hint = seasonHint, hint.season.showsCard(surfaceOn: newSurface) { seasonCard(hint) }
                     if newSurface {
                         if let item = stale.first,
                            let notice = QuietNotice.stale(of: item, wanted: staleReminder, showPrice: showPrice, withAction: true) {
@@ -118,10 +118,9 @@ struct StackView: View {
                         }
                     }
                     if newSurface, !items.isEmpty {
-                        // WW-0036: Filter nach Stand, Zahlen aus dem gemerkten Überblick (`StackDigest`).
-                        StackFilterBar(counts: StackFilter.counts(in: cache.current), selection: stageFilter) { stageFilter = $0 }
+                        // WW-0036/WW-0079: Filter nach Stand sitzen jetzt in den Zahlen im Kopf (`StackCountFilters`).
                         if stageFilter != .all, sections.isEmpty, search.trimmingCharacters(in: .whitespaces).isEmpty {
-                            Text(T("stack.filter.empty")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                            Text(T("stack.filter.empty.again")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -337,7 +336,10 @@ struct StackView: View {
                     .font(theme.font(.body))
                     .foregroundStyle(Color.quietText)
             }
-            if !items.isEmpty {
+            if !items.isEmpty, newSurface {
+                // WW-0079: Zahlen sind die Filter (Zahlen aus dem gemerkten Überblick, `StackDigest`).
+                StackCountFilters(counts: StackFilter.counts(in: cache.current), selection: stageFilter) { stageFilter = $0 }
+            } else if !items.isEmpty {
                 // Bei sehr großer Schrift untereinander, sonst brechen die Wörter mitten im Wort um (Bild 16d, 4.12.).
                 let large = stackTypeSize.isAccessibilitySize
                 let rows = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 0))

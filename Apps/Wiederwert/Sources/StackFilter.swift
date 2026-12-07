@@ -48,6 +48,13 @@ enum StackFilter: Int, CaseIterable, Identifiable, Hashable {
         Dictionary(uniqueKeysWithValues: allCases.map { ($0, $0.count(in: digest)) })
     }
 
+    /// WW-0079 (Niels' Video 7.12., 00:52): Die Zahlen im Kopf des Stapels sind selbst die Filter; die zweite Reihe Reiter
+    /// darunter entfällt. „Alle“ hat keine eigene Zahl: dieselbe Zahl noch einmal antippen zeigt wieder alles.
+    static let heroFilters: [StackFilter] = [.toCheck, .ready, .online, .sold]
+
+    /// Antippen einer Zahl: wählt diesen Stand; ist er schon gewählt, wieder alle.
+    func tapped(current: StackFilter) -> StackFilter { current == self ? .all : self }
+
     /// Nur die Abschnitte dieses Stands; Reihenfolge und Inhalt bleiben, wie `StackDigest.sections` sie liefert.
     func apply(_ sections: [StackSection]) -> [StackSection] {
         guard let status else { return sections }

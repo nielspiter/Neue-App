@@ -52,17 +52,24 @@ struct BoerseSetupView: View {
                         .textRole(.bodyStrong)
                         .foregroundColor(style.primaryText.color)
                         .accessibilityAddTraits(.isHeader)
-                    TextField(T("boerse.setup.zip.placeholder"), text: Binding(
-                        get: { setup.zip },
-                        set: { setup.zip = BoerseSetup.cleanZip($0) }))
-                        .keyboardType(.numberPad)
-                        .textContentType(.postalCode)
-                        .focused($zipFocused)
-                        .textRole(.body)
-                        .padding(style.spacing.s)
-                        .overlay(RoundedRectangle(cornerRadius: style.thumbnailRadius, style: .continuous)
-                            .stroke(style.cardBorder.color, lineWidth: 1))
-                        .accessibilityLabel(T("boerse.setup.zip"))
+                    // WW-0079: nur, wenn eine gewählte Börse einen Ort braucht, mit kurzem Grund.
+                    let zipBoersen = BoerseSetup.zipNeededBy(setup.chosen)
+                    if !zipBoersen.isEmpty {
+                        TextField(T("boerse.setup.zip.placeholder"), text: Binding(
+                            get: { setup.zip },
+                            set: { setup.zip = BoerseSetup.cleanZip($0) }))
+                            .keyboardType(.numberPad)
+                            .textContentType(.postalCode)
+                            .focused($zipFocused)
+                            .textRole(.body)
+                            .padding(style.spacing.s)
+                            .overlay(RoundedRectangle(cornerRadius: style.thumbnailRadius, style: .continuous)
+                                .stroke(style.cardBorder.color, lineWidth: 1))
+                            .accessibilityLabel(T("boerse.setup.zip"))
+                        Text(T("boerse.setup.zip.why", zipBoersen.map(\.name).joined(separator: ", ")))
+                            .textRole(.note)
+                            .foregroundColor(style.secondaryText.color)
+                    }
                     Text(T("boerse.setup.shipping"))
                         .textRole(.note)
                         .foregroundColor(style.secondaryText.color)
