@@ -132,13 +132,66 @@ final class SearchCheckSetTests: XCTestCase {
                                     "Trefferquote Platz 1 unter der Untergrenze; Fehltreffer stehen im Log (D183)")
     }
 
+    /// DA-0026: Zusatzmessung derselben 250 Fälle gegen `GermanFoodSearch.rank` (die deutsche Suche, die nach GP-0002
+    /// Grundlebensmittel vor Wortanfang-Treffern zeigt). BLS-Daten fehlen (D20); als Ersatz dienen die deutschen Namen aus
+    /// `BasicFoods.json` (nur Name, keine Suchwörter) als Datensatz. Einmal ohne, einmal mit der Grundlebensmittel-Liste
+    /// (`Resources/grundlebensmittel.json`). Nur Ausgabe (Zeilen beginnen mit „DA0026“), keine Mindestquote.
+    func testHitRateGermanFoodSearchMeasurement() throws {
+        let cases = try checkSet()
+        let list = try foods()
+        let entries = list.map { GermanFood(id: $0.id, name: $0.de) }
+        let url = Bundle(for: PlanStore.self).url(forResource: Grundlebensmittel.dateiname, withExtension: "json")
+            ?? Bundle.main.url(forResource: Grundlebensmittel.dateiname, withExtension: "json")
+        let basics = try Grundlebensmittel.laden(aus: try Data(contentsOf: try XCTUnwrap(url, "grundlebensmittel.json fehlt")))
+        var out: [String] = []
+        for (label, signal) in [("ohne Liste", [Grundlebensmittel]()), ("mit Liste", basics)] {
+            var misses: [String] = []
+            var top1 = 0
+            var top3 = 0
+            var groups: [String: (total: Int, top1: Int, top3: Int)] = [:]
+            for item in cases {
+                let accepted = Set((Self.accepted[item.id] ?? "").split(separator: " ").map(String.init))
+                let hits = GermanFoodSearch.rank(item.begriff, in: entries, limit: 3, grundlebensmittel: signal)
+                let first = hits.first.map { accepted.contains($0.id) } ?? false
+                let inTop3 = hits.contains { accepted.contains($0.id) }
+                if first { top1 += 1 }
+                if inTop3 { top3 += 1 }
+                let g = groups[item.gruppe] ?? (0, 0, 0)
+                groups[item.gruppe] = (g.total + 1, g.top1 + (first ? 1 : 0), g.top3 + (inTop3 ? 1 : 0))
+                if !first {
+                    let shown = hits.isEmpty ? "keine Treffer" : hits.map { $0.name }.joined(separator: " / ")
+                    if !accepted.isEmpty { misses.append("\(item.id) \(item.begriff) → \(hits.first?.name ?? "nichts")") }
+                    _ = shown
+                }
+            }
+            out.append(String(format: "DA0026 GermanFoodSearch %@: Platz 1 %d von %d = %.1f %%, Top 3 %d = %.1f %%", label, top1,
+                              cases.count, Double(top1) / Double(cases.count) * 100, top3,
+                              Double(top3) / Double(cases.count) * 100))
+            out.append("DA0026 " + label + " Gruppen (Platz 1/Top 3 von n): " + groups.keys.sorted().map { name in
+                let g = groups[name] ?? (0, 0, 0)
+                return "\(name) \(g.top1)/\(g.top3) von \(g.total)"
+            }.joined(separator: "; "))
+            if label == "mit Liste" {
+                out.append("DA0026 Fehltreffer mit Lebensmittel in der Liste (\(misses.count)):")
+                var index = 0
+                while index < misses.count {
+                    out.append("DA0026   " + misses[index..<min(index + 5, misses.count)].joined(separator: " | "))
+                    index += 5
+                }
+            }
+        }
+        for line in out { print(line) }
+        SummaryAtEnd.shared.extra = out
+    }
+
     /// Druckt die Zusammenfassung, wenn alle Tests des Pakets fertig sind (damit sie im gekürzten CI-Log steht).
     private final class SummaryAtEnd: NSObject, XCTestObservation {
         static let shared = SummaryAtEnd()
         var lines: [String] = []
+        var extra: [String] = []
 
         func testBundleDidFinish(_ testBundle: Bundle) {
-            for line in lines { print(line) }
+            for line in lines + extra { print(line) }
         }
     }
 

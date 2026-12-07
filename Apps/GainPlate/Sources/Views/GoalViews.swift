@@ -116,10 +116,19 @@ struct GoalEditorView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     } else {
+                    // GP-0065 (D235): Stufe 2 mit `-z2Pace YES` zeigt Tempo als Zahl mit Schieber und Kasten „etwa am …“;
+                    // ohne Argument, in Stufe 1, im Schutzfall und außerhalb des Aufbauens bleibt alles wie bisher.
+                    let z2Pace: Bool = Z2Pace.shows(plan: plan, state: GateState.current(plan: plan), on: Z2Pace.isOn())
                     Group {
                         targetCard(plan, current: current, preview: preview)
-                        paceCard(plan, preview: preview)
-                        resultCard(plan, preview: preview)
+                        if z2Pace {
+                            Z2PaceCard(plan: plan, preview: preview, currentKg: current,
+                                       value: Binding(get: { preview.pace }, set: { pace = $0 }))
+                        } else {
+                            paceCard(plan, preview: preview)
+                        }
+                        resultCard(plan, preview: preview,
+                                   showsEta: Z2Pace.showsEta(z2Pace: z2Pace, stage2: SurfaceStyle.isStage2(), plan: plan))
                         restartCard(current: current)
                     }
                     .disabled(locked)
@@ -250,13 +259,16 @@ struct GoalEditorView: View {
         }
     }
 
-    private func resultCard(_ plan: GainPlan, preview: GoalChange.Preview) -> some View {
+    /// `showsEta`: aus, wenn die Tempo-Karte von Stufe 2 das Datum schon im Kasten zeigt (GP-0065).
+    private func resultCard(_ plan: GainPlan, preview: GoalChange.Preview, showsEta: Bool = true) -> some View {
         Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(T("gx.goal.result")).font(GPText.section.font)
-                LabeledContent(T("gx.goal.eta"),
-                               value: T("gx.goal.eta.value", preview.weeks,
-                                        preview.goalDate.formatted(.dateTime.month(.wide).year())))
+                if showsEta {
+                    LabeledContent(T("gx.goal.eta"),
+                                   value: T("gx.goal.eta.value", preview.weeks,
+                                            preview.goalDate.formatted(.dateTime.month(.wide).year())))
+                }
                 if !Protection.goalChangeAdjustsKcal(plan: plan) {
                     Text(T("gx.goal.kcal.protected")).font(GPText.caption.font).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -303,6 +315,8 @@ struct PaceTrack: View {
     @Binding var value: Double
     let range: ClosedRange<Double>
     let recommended: ClosedRange<Double>
+    /// Vorlesehinweis (nur Stufe 2, D251); leer = unverändert wie Stufe 1.
+    var hint: String = ""
 
     var body: some View {
         VStack(spacing: 4) {
@@ -321,6 +335,7 @@ struct PaceTrack: View {
                 .tint(theme.accent)
                 .accessibilityLabel(T("gx.goal.pace"))
                 .accessibilityValue(T("gx.goal.pace.a11y", value.formatted(.number.precision(.fractionLength(2)))))
+                .accessibilityHint(hint)
         }
     }
 }

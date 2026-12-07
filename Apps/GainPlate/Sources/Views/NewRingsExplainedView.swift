@@ -8,7 +8,7 @@ struct NewRingsExplainedView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: style.spacing.m) {
-                item(color: style.kcalAccent.color, title: T("macro.kcal"), text: T("ns.rings.kcal"))
+                item(color: style.kcalAccent.color, title: T("macro.kcal"), text: T(Z2Plate.isOn() ? "s2.rings.plate" : "ns.rings.kcal"))
                 item(color: style.accent(for: .protein).color, title: T("macro.protein"), text: T("ns.rings.macro"))
                 item(color: style.accent(for: .carbs).color, title: T("macro.carbs"), text: T("ns.rings.macro"))
                 item(color: style.accent(for: .fat).color, title: T("macro.fat"), text: T("ns.rings.macro"))

@@ -220,6 +220,8 @@ struct MealRecord: Codable {
     var slotID: String?
     var plateID: String?
     var proteinConfidence: String?
+    /// D245: gemerkte Ursprungswerte (Zurücksetzen im Mahlzeit-Detail); in älteren Sicherungen nicht vorhanden.
+    var originValuesData: Data?
 
     init() {}
 
@@ -230,6 +232,7 @@ struct MealRecord: Codable {
         confirmed = m.confirmed; isDaySummary = m.isDaySummary; isFastingDay = m.isFastingDay; microsData = m.microsData
         amount = m.amount; unit = m.unit; servedShare = m.servedShare; slotID = m.slotID; plateID = m.plateID
         proteinConfidence = m.proteinConfidence
+        originValuesData = m.originValuesData
     }
 
     func model() -> Meal {
@@ -255,6 +258,7 @@ struct MealRecord: Codable {
         m.slotID = slotID ?? ""
         m.plateID = plateID ?? ""
         m.proteinConfidence = proteinConfidence ?? ""
+        m.originValuesData = originValuesData
         return m
     }
 }

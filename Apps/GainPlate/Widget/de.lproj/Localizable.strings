@@ -38,6 +38,10 @@
 "widget.photo.description" = "Ein Tipp öffnet gleich die Kamera.";
 "widget.photo.button" = "Foto";
 "widget.photo.hint" = "Mahlzeit fotografieren";
+"live.left" = "noch offen";
+"live.kcal" = "%@ kcal";
+"live.eaten" = "%1$@ von %2$@ kcal gegessen · Eiweiß %3$@ g";
+"live.a11y" = "Noch %@ kcal offen";
 
 /* Schutz und Voreinstellungen (Navigationskarte 4.1, F5): Widget ohne Zahlen */
 "prot4.widget.neutral" = "Eintragen";
@@ -56,8 +60,12 @@
 "p7.widget.repeat" = "Nochmal: %@";
 "p7.widget.repeat.done" = "Vorgemerkt";
 "p7.widget.repeat.a11y" = "%@ noch einmal eintragen";
+"p7.widget.repeat.hidden" = "Nochmal";
+"p7.widget.repeat.hidden.a11y" = "Letzte Mahlzeit noch einmal eintragen";
 "p7.widget.water" = "+1 Glas · %d";
 "p7.widget.water.a11y" = "Ein Glas Wasser eintragen, heute %d Gläser";
+"p7.widget.water.plain" = "+1 Glas";
+"p7.widget.water.plain.a11y" = "Ein Glas Wasser eintragen";
 "p7.widget.sampleMeal" = "Haferflocken mit Skyr";
 "p7.widget.actions.name" = "Schnell eintragen";
 "p7.widget.actions.description" = "Letzte Mahlzeit nochmal und ein Glas Wasser, mit einem Tipp.";

@@ -13,6 +13,7 @@
 "watch.day.title" = "Today";
 "watch.day.why" = "What you logged today, log it again";
 "watch.day.empty" = "Nothing logged today yet.";
+"gp164.watch.meal.at" = "Meal at %@";
 "watch.weight.title" = "Weight";
 "watch.weight.why" = "Weigh-in for the diary on your iPhone";
 "watch.add" = "Log";

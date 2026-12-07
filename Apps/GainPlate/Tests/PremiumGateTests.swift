@@ -114,4 +114,49 @@ final class PremiumGateTests: XCTestCase {
         XCTAssertFalse(note.contains("3 Fotos"))
         XCTAssertFalse(note.contains("3 photos"))
     }
+
+    // MARK: Wochen-Abgleich: Texte und Schalter im Code sagen dasselbe (GP-0029)
+
+    private func localizedTable(_ language: String) throws -> [String: String] {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "Localizable", withExtension: "strings",
+                                                subdirectory: nil, localization: language), language)
+        return try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: String], language)
+    }
+
+    /// Im Code (`ProgressAreas.swift`, `PremiumGate.hasAccess`) ist der Vorschlag für ein neues Tagesziel Premium;
+    /// der Abgleich selbst (Ist gegen Plan) und das Ziel von Hand bleiben gratis. Die Texte müssen das genauso sagen.
+    func testWeeklyAdjustSuggestionIsPremiumAndTheTextsSayExactlyThat() throws {
+        // Schalter im Code: ohne Zugang gesperrt, mit Zugang offen; gehört zu den Planungs-Teilen von Premium.
+        XCTAssertFalse(PremiumGate.isUnlocked(.weeklyAdjust, hasAccess: false))
+        XCTAssertTrue(PremiumGate.isUnlocked(.weeklyAdjust, hasAccess: true))
+        XCTAssertEqual(PremiumFeature.weeklyAdjust.promise, .plan)
+        XCTAssertFalse(PremiumFeature.weeklyAdjust.callsAI)
+
+        for language in ["de", "en"] {
+            let strings = try localizedTable(language)
+            let premium = "Premium"
+            let weekly = language == "de" ? "Wochen-Abgleich" : "weekly check"
+            let suggestion = language == "de" ? "Vorschlag für ein neues Tagesziel" : "suggestion for a new daily goal"
+            let free = try XCTUnwrap(strings["paywall.free"], language)
+            let help = try XCTUnwrap(strings["help3.subscription.body"], language)
+            let freeNote = try XCTUnwrap(strings["pay5.free.note"], language)
+
+            for (key, text) in [("paywall.free", free), ("help3.subscription.body", help)] {
+                // Nennt den Wochen-Abgleich und macht den Vorschlag ausdrücklich zu Premium.
+                XCTAssertTrue(text.contains(weekly), "\(language) \(key)")
+                XCTAssertTrue(text.contains(suggestion), "\(language) \(key)")
+                XCTAssertTrue(text.contains(premium), "\(language) \(key)")
+                // Der Satz zum Vorschlag steht bei Premium, nicht in der Liste des für immer Freien.
+                let afterSuggestion = try XCTUnwrap(text.range(of: suggestion), key)
+                let tail = String(text[afterSuggestion.upperBound...].prefix(100))
+                XCTAssertTrue(tail.contains(premium), "\(language) \(key): \(tail)")
+            }
+            // Die Liste „für immer gratis“ der Bezahlseite nennt den Abgleich nicht als freie Funktion.
+            XCTAssertFalse(freeNote.contains(weekly), language)
+            XCTAssertTrue(strings["pay5.b.weekly"]?.lowercased().contains(weekly.lowercased()) ?? false, language)
+            // Kein Gratis-Kontingent mehr in den Texten (`PremiumGate.freeEstimates == 0`).
+            XCTAssertEqual(PremiumGate.freeEstimates, 0)
+            XCTAssertFalse(free.contains("%d"), "\(language) paywall.free")
+        }
+    }
 }

@@ -1,8 +1,12 @@
 import SwiftUI
+import SwiftData
 
 /// Blatt „Eintragen“ der neuen Oberfläche (Paket P5): fünf große Wege. Das Blatt meldet nur die Wahl und schließt sich;
 /// `RootView` öffnet danach den vorhandenen Ablauf (erst nach dem Schließen, damit kein zweites Blatt verloren geht).
 struct NewEntrySheet: View {
+    /// GP-0101 (D271): für „Zuletzt“ in der Stufe-2-Fassung (nur gelesen, nichts geändert).
+    @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
+
     let choices: [NewEntryChoice]
     let onPick: (NewEntryChoice) -> Void
 
@@ -22,23 +26,21 @@ struct NewEntrySheet: View {
                 .font(.title2.weight(.bold))
                 .foregroundColor(style.primaryText.color)
             ScrollView {
+                if Z2PlusSheet.isOn() {
+                    Z2PlusSheetContent(choices: choices, recentNames: z2RecentNames,
+                                       onPick: { pick($0) },
+                                       onRecent: { pick(.search) })
+                } else {
                 VStack(spacing: style.spacing.s) {
                     ForEach(choices) { choice in
                         Button {
-                            if choice == .barcode {
-                                showBarcode = true
-                            } else if (choice == .search || choice == .saved) && NewSurface.isOn {
-                                searchTab = choice == .saved ? .saved : .all
-                                showSearch = true
-                            } else {
-                                onPick(choice)
-                                dismiss()
-                            }
+                            pick(choice)
                         } label: {
                             row(choice)
                         }
                         .buttonStyle(.plain)
                     }
+                }
                 }
             }
         }
@@ -60,18 +62,37 @@ struct NewEntrySheet: View {
         }
     }
 
+    /// Wahl eines Wegs (gleich für Stufe 1 und Stufe 2).
+    private func pick(_ choice: NewEntryChoice) {
+        if choice == .barcode {
+            showBarcode = true
+        } else if (choice == .search || choice == .saved) && NewSurface.isOn {
+            searchTab = choice == .saved ? .saved : .all
+            showSearch = true
+        } else {
+            onPick(choice)
+            dismiss()
+        }
+    }
+
+    /// GP-0101: zuletzt Eingetragenes wie „Zuletzt“ in der Suche (ohne Tagessummen); leer, wenn es nichts gibt.
+    private var z2RecentNames: [String] {
+        let logged: [Meal] = meals.filter { !$0.isDaySummary }
+        return Z2PlusSheet.recentNames(names: logged.map { $0.name }, dates: logged.map { $0.date })
+    }
+
     private func row(_ choice: NewEntryChoice) -> some View {
         HStack(spacing: style.spacing.m) {
             Image(systemName: choice.systemImage)
                 .font(.title2)
                 .foregroundColor(style.kcalAccent.color)
-                .frame(width: 36)
+                .z2IconSlot(36)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: style.spacing.xs) {
-                Text(T(choice.titleKey))
+                Text(T(Stage2Wording.key(choice.titleKey)))
                     .font(.headline)
                     .foregroundColor(style.primaryText.color)
-                Text(T(choice.detailKey))
+                Text(T(Stage2Wording.key(choice.detailKey)))
                     .font(.subheadline)
                     .foregroundColor(style.secondaryText.color)
             }

@@ -13,6 +13,7 @@ struct NewBarcodeFlowView: View {
     var onFinished: () -> Void = {}
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
     @Environment(PlanStore.self) private var planStore
@@ -62,6 +63,10 @@ struct NewBarcodeFlowView: View {
     init(onFinished: @escaping () -> Void = {}) {
         self.onFinished = onFinished
         _slotID = State(initialValue: BookingDraft().slotID)
+        // GP-0056: nur Bildschirmfotos (`-shotErrorState barcode|barcodeOffline`), ab Werk wirkungslos.
+        if let failure = Z2ErrorStates.shotBarcodeFailure() {
+            _phase = State(initialValue: .failed(code: "4001234567890", failure: failure))
+        }
     }
 
     private var language: String { Locale.current.language.languageCode?.identifier ?? "de" }
@@ -254,13 +259,21 @@ struct NewBarcodeFlowView: View {
     // MARK: Unbekannt oder ohne Netz
 
     private func failedCard(code failedCode: String, failure: NewBarcodeLogic.Failure) -> some View {
-        ScrollView {
+        // GP-0056 (D226): in Stufe 2 eigene Texte mit klarem nächsten Schritt (`Z2ErrorStates`).
+        let kind: Z2ErrorKind? = Z2ErrorStates.isOn() ? Z2ErrorStates.kind(for: failure) : nil
+        return ScrollView {
             VStack(alignment: .leading, spacing: style.spacing.m) {
                 VStack(alignment: .leading, spacing: style.spacing.s) {
-                    Text(failure == .offline ? T("np11.offline.title") : T("np11.unknown.title"))
+                    if let kind {
+                        Image(systemName: Z2ErrorStates.symbol(kind))
+                            .font(.title2)
+                            .foregroundColor(style.secondaryText.color)
+                            .accessibilityHidden(true)
+                    }
+                    Text(kind.map { T(Z2ErrorStates.titleKey($0)) } ?? (failure == .offline ? T("np11.offline.title") : T("np11.unknown.title")))
                         .font(.title3.weight(.bold))
                         .foregroundColor(style.primaryText.color)
-                    Text(failure == .offline ? T("np11.offline.body") : T("np11.unknown.body"))
+                    Text(kind.map { T(Z2ErrorStates.bodyKey($0, barcode: true)) } ?? (failure == .offline ? T("np11.offline.body") : T("np11.unknown.body")))
                         .font(.subheadline)
                         .foregroundColor(style.secondaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
@@ -307,6 +320,7 @@ struct NewBarcodeFlowView: View {
     }
 
     private func optionTitle(_ option: NewBarcodeLogic.Option) -> String {
+        if Z2ErrorStates.isOn() { return T(Z2ErrorStates.buttonKey(Z2ErrorStates.step(for: option))) }
         switch option {
         case .readLabel: return T("g25.unknown.label")
         case .enterByHand: return T("np11.hand")
@@ -327,16 +341,28 @@ struct NewBarcodeFlowView: View {
                         .font(.title3.weight(.bold))
                         .foregroundColor(style.primaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
-                    HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
-                        Text(shown.kcal.whole)
-                            .font(.system(size: 44, weight: .bold, design: .rounded))
-                            .monospacedDigit()
-                            .foregroundColor(style.kcalAccent.color)
-                        Text(T("np11.kcalUnit"))
-                            .font(.headline)
-                            .foregroundColor(style.secondaryText.color)
+                    if stage2Card {
+                        // GP-0082 (D252): Stufe 2 zeigt denselben Kopf wie das Foto-Ergebnis.
+                        NewMealSummaryHeader(kcal: shown.kcal, protein: shown.protein, carbs: shown.carbs, fat: shown.fat,
+                                             isEstimate: false,
+                                             kcalDelta: Z2BarcodeResult.kcalDelta(grams: effective, values: shown,
+                                                                                   baseValues: amount(of: source, grams: baseGrams(of: source))))
+                    } else {
+                        HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
+                            Text(shown.kcal.whole)
+                                .font(.system(size: 44, weight: .bold, design: .rounded))
+                                .monospacedDigit()
+                                .foregroundColor(style.kcalAccent.color)
+                            Text(T("np11.kcalUnit"))
+                                .font(.headline)
+                                .foregroundColor(style.secondaryText.color)
+                        }
+                        macroTiles(shown)
                     }
-                    macroTiles(shown)
+                    // GP-0057 (D227): im Schutzfall ohne die zusätzlichen Spalten „Je 100 g“ und „Deine Menge“.
+                    if NewBarcodeLogic.showsCompareColumns(stage2: isStage2, gate: GateState.current(plan: planStore.plan)) {
+                        compareColumns(source, shown: shown)
+                    }
                     Text(sourceNote(source))
                         .font(.footnote)
                         .foregroundColor(style.secondaryText.color)
@@ -359,26 +385,90 @@ struct NewBarcodeFlowView: View {
     }
 
     private func macroTiles(_ shown: NewBarcodeLogic.Amount) -> some View {
-        HStack(spacing: style.spacing.s) {
-            ForEach(style.macroOrder, id: \.self) { macro in
-                VStack(alignment: .leading, spacing: style.spacing.xs) {
-                    Circle().fill(style.accent(for: macro).color).frame(width: 10, height: 10)
-                    Text(T("np11.macroG", macroValue(macro, shown)))
-                        .font(.subheadline.weight(.semibold))
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .foregroundColor(style.primaryText.color)
-                    Text(macroName(macro))
-                        .font(.caption)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .foregroundColor(style.secondaryText.color)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+        // GP-0053 (D223): nur Stufe 2 und nur bei den größten Schriftstufen untereinander; sonst unverändert.
+        let stacked: Bool = isStage2 && typeSize.isAccessibilitySize
+        let tiles = ForEach(style.macroOrder, id: \.self) { macro in
+            VStack(alignment: .leading, spacing: style.spacing.xs) {
+                Circle().fill(style.accent(for: macro).color).frame(width: 10, height: 10)
+                Text(T("np11.macroG", macroValue(macro, shown)))
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+                    .lineLimit(stacked ? nil : 1)
+                    .minimumScaleFactor(0.7)
+                    .foregroundColor(style.primaryText.color)
+                Text(macroName(macro))
+                    .font(.caption)
+                    .lineLimit(stacked ? nil : 1)
+                    .minimumScaleFactor(0.7)
+                    .foregroundColor(style.secondaryText.color)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        return Group {
+            if stacked {
+                VStack(spacing: style.spacing.s) { tiles }
+            } else {
+                HStack(spacing: style.spacing.s) { tiles }
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var isStage2: Bool { SurfaceStyle.current == SurfaceStyle.stage2 }
+
+    /// GP-0082 (D252): neue Oberfläche und Stufe 2, nur über `SurfaceStyle.isStage2`.
+    private var stage2Card: Bool { Z2BarcodeResult.isOn() }
+
+    private func baseGrams(of source: Source) -> Double {
+        Z2BarcodeResult.baseGrams(servingGrams: servingGrams(of: source))
+    }
+
+    /// Stufe 2: „Je 100 g“ neben „Deine Menge“, ohne Ampel und ohne Wertung.
+    private func compareColumns(_ source: Source, shown: NewBarcodeLogic.Amount) -> some View {
+        let symbol: String = unitSymbol(of: source)
+        let per100: NewBarcodeLogic.Amount = amount(of: source, grams: 100)
+        let mine: String = effectiveGrams.map { amountText(of: source, grams: $0) } ?? "–"
+        func column(_ title: String, _ value: NewBarcodeLogic.Amount) -> some View {
+            VStack(alignment: .leading, spacing: style.spacing.xs) {
+                Text(title).font(.caption.weight(.semibold)).foregroundColor(style.secondaryText.color)
+                Text("\(value.kcal.whole) \(T("np11.kcalUnit"))").font(.subheadline.weight(.semibold)).monospacedDigit()
+                ForEach(style.macroOrder, id: \.self) { macro in
+                    Text("\(macroName(macro)) \(T("np11.macroG", macroValue(macro, value)))")
+                        .font(.caption).monospacedDigit()
+                }
+            }
+            .foregroundColor(style.primaryText.color)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: style.spacing.m) {
+                column(T("s2.barcode.per100", symbol), per100)
+                column(T("s2.barcode.yourAmount"), shown)
+            }
+            VStack(alignment: .leading, spacing: style.spacing.s) {
+                column(T("s2.barcode.per100", symbol), per100)
+                column(T("s2.barcode.yourAmount"), shown)
+            }
+        }
+        .padding(style.spacing.s)
+        .background(style.background.color.opacity(0.6), in: RoundedRectangle(cornerRadius: style.cardRadius))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(T("s2.barcode.compare.a11y", name(of: source), symbol,
+                              "\(per100.kcal.whole) \(T("np11.kcalUnit"))", "\(shown.kcal.whole) \(T("np11.kcalUnit")), \(mine)"))
+    }
+
+    /// Menge vom letzten Mal aus dem lokalen Verlauf (nur Stufe 2); nil für ein noch nie eingetragenes Produkt.
+    private func lastGrams(of source: Source) -> Double? {
+        guard isStage2 else { return nil }
+        let productName: String
+        switch source {
+        case .product(let product): productName = product.name
+        case .own(let food): productName = food.name
+        }
+        let history = meals.map { meal in
+            NewBarcodeLogic.HistoryEntry(name: meal.name, grams: meal.items.first?.grams ?? 0, date: meal.date, origin: meal.origin)
+        }
+        return NewBarcodeLogic.lastAmount(productName: productName, history: history)
     }
 
     private func macroValue(_ macro: SurfaceMacro, _ shown: NewBarcodeLogic.Amount) -> String {
@@ -410,6 +500,9 @@ struct NewBarcodeFlowView: View {
                     Haptics.tick()
                 } label: {
                     Image(systemName: "minus.circle.fill").font(.title)
+                        // DA-0027: Stufe 2 mindestens 44 x 44 pt Tippfläche.
+                        .frame(minWidth: isStage2 ? 44 : nil, minHeight: isStage2 ? 44 : nil)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel(T("np11.less"))
                 Spacer(minLength: 0)
@@ -427,13 +520,15 @@ struct NewBarcodeFlowView: View {
                     Haptics.tick()
                 } label: {
                     Image(systemName: "plus.circle.fill").font(.title)
+                        .frame(minWidth: isStage2 ? 44 : nil, minHeight: isStage2 ? 44 : nil)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel(T("np11.more"))
             }
             .foregroundColor(style.primaryText.color)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: style.spacing.s) {
-                    ForEach(Array(NewBarcodeLogic.choices(servingGrams: serving).enumerated()), id: \.offset) { _, choice in
+                    ForEach(Array(NewBarcodeLogic.choices(servingGrams: serving, lastGrams: lastGrams(of: source)).enumerated()), id: \.offset) { _, choice in
                         let selected: Bool = NewBarcodeLogic.isSelected(choice, grams: effectiveGrams ?? 0)
                         Button(choiceLabel(choice, source: source)) {
                             grams = choice.grams
@@ -441,12 +536,25 @@ struct NewBarcodeFlowView: View {
                         }
                         .font(.subheadline.weight(.semibold))
                         .padding(.horizontal, style.spacing.m)
-                        .frame(minHeight: 40)
+                        .frame(minHeight: isStage2 ? 44 : 40)
                         .foregroundColor(selected ? style.primaryButtonText.color : style.primaryText.color)
                         .background(selected ? style.primaryButtonFill.color : style.secondaryButtonFill.color, in: Capsule())
                         .overlay(Capsule().stroke(style.cardBorder.color, lineWidth: 1))
+                        // DA-0027: nur Stufe 2 sagt zusätzlich „ausgewählt“.
+                        .accessibilityAddTraits(isStage2 && selected ? .isSelected : [])
                     }
                 }
+            }
+            // GP-0082 (D252, Stufe 2): wie im Foto-Ergebnis Weniger/Passt/Mehr und eine Summenzeile.
+            if stage2Card {
+                let base: Double = baseGrams(of: source)
+                Z2NudgeRow(itemName: name(of: source), selected: Z2BarcodeResult.selection(base: base, amount: grams),
+                           enabled: base > 0) { pick in
+                    Haptics.tick()
+                    grams = Z2BarcodeResult.amount(base: base, step: pick)
+                }
+                Z2ItemSumRow(sum: Z2BarcodeResult.sum(grams: effectiveGrams, values: amount(of: source, grams: effectiveGrams ?? 0)), showsNumbers: true,
+                             unit: symbol)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -456,6 +564,7 @@ struct NewBarcodeFlowView: View {
     private func choiceLabel(_ choice: NewBarcodeLogic.Choice, source: Source) -> String {
         let text: String = amountText(of: source, grams: choice.grams)
         switch choice.kind {
+        case .lastTime: return T("s2.barcode.lastTime", text)
         case .serving:
             let named: String = servingName(of: source)
             return named.isEmpty ? T("food.serving", text) : T("np11.serving.named", named, text)
@@ -617,7 +726,7 @@ struct NewBarcodeFlowView: View {
         let booked: [Meal] = Booking.commit([meal], day: draft.day, slotID: draft.slotID, date: draft.date,
                                             resolution: resolution, context: context)
         guard !booked.isEmpty else { return }
-        Haptics.success()
+        if !UndoBar.isActive() { Haptics.success() }  // GP-0085 (D255): Stufe 2 meldet das Speichern über Z2Haptics
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
         dismiss()
         onFinished()

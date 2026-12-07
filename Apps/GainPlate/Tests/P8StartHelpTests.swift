@@ -152,7 +152,8 @@ final class P8StartHelpTests: XCTestCase {
         XCTAssertFalse(de.isEmpty)
         XCTAssertFalse(en.isEmpty)
         for article in HelpCenter.Article.allCases {
-            let prefix: String = P8Help.articles.contains(article) ? "p8.help." : "help3."
+            // GP-0093: die Artikel der Stufe 2 liegen unter `ns.help3.<id>` (eigener Test in Z2Gp0093HelpArticlesTests).
+            let prefix: String = P8Help.articles.contains(article) ? "p8.help." : (Z2Help.articles.contains(article) ? "ns.help3." : "help3.")
             for part in ["title", "body", "where"] {
                 let key = "\(prefix)\(article.rawValue).\(part)"
                 XCTAssertFalse((de[key] ?? "").isEmpty, "de: \(key)")

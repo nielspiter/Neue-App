@@ -51,9 +51,9 @@ final class UndoBar {
     /// doppelt erscheint und auch über einem Blatt sichtbar ist.
     private(set) var hosts: [UUID] = []
 
-    /// Stufe 2 und neue Oberfläche an: dann gilt diese Leiste.
-    static func isActive(defaults: UserDefaults = .standard) -> Bool {
-        NewSurface.isOn(defaults: defaults) && defaults.bool(forKey: SurfaceStyle.stage2DefaultsKey)
+    /// Stufe 2 und neue Oberfläche an: dann gilt diese Leiste. Ohne gespeicherte Wahl gilt `fallback` (D246: Test mit `true`).
+    static func isActive(defaults: UserDefaults = .standard, fallback: Bool = SurfaceStyle.stage2Default) -> Bool {
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults, fallback: fallback)
     }
 
     /// Hilfe-Text D142: Stufe 2 nennt die eine Leiste mit 8 Sekunden, Stufe 1 bleibt beim alten Satz (5 Sekunden).
@@ -87,6 +87,7 @@ final class UndoBar {
         pending = Action(token: token, kind: kind, text: text, startedAt: now,
                          deadline: now.addingTimeInterval(Self.seconds), hidden: hidden, mergeKey: mergeKey,
                          secondaryTitle: secondaryTitle, secondary: secondary, undo: undoAction, commit: commitAction)
+        Z2Haptics.play(kind == .deleted ? .delete : .save)  // GP-0085 (D255): eine Zeile, Haptik bei Speichern/Löschen
         return token
     }
 

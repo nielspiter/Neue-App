@@ -189,7 +189,7 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D104 Heute: Wochenleiste, jeder Tag mindestens 44 Punkte breit und hoch antippbar (contentShape/frame prüfen), VoiceOver-Name je Tag
 - [x] D105 Fortschritt: Wochenbalken (Kalorien je Tag) mit Vorlesetext je Balken (Tag + Wert in Worten) (war schon durch D18 erledigt)
 - [x] D106 Suche: Leerer Suchtreffer zeigt Knopf „Eigenes Lebensmittel anlegen“ mit übernommenem Suchwort
-- [ ] D107 Profil: Zeile „Daten exportieren“ zeigt vorab, was in der Datei steht (Mahlzeiten, Gewicht, Einstellungen) | Paket GP-0007 (Z2), vor Zusammenführen Schlussprüfung Klasse X
+- [x] D107 Profil: Zeile „Daten exportieren“ zeigt vorab, was in der Datei steht (Mahlzeiten, Gewicht, Einstellungen) | Paket GP-0007 (Z2), vor Zusammenführen Schlussprüfung Klasse X | übernommen 6.12. (GP-0007, nach XP-0001)
 - [x] D108 Heute: nach Löschen einer Mahlzeit 5 Sekunden „Rückgängig“ (wie D79 in der Suche)
 - [x] D109 Eigene Lebensmittel: Liste mit Suchfeld ab 10 Einträgen (Suchfeld gibt es schon in „Eigene Lebensmittel und Gerichte“)
 - [x] D110 Heute: Training löschen ebenfalls mit 5 Sekunden „Rückgängig“
@@ -262,12 +262,12 @@ Lücken aus dem Cal-AI-Abgleich 5.12. (/mnt/project-files/gainplate/neuaufbau/ab
 - [x] D174 Neue Oberfläche bei größter Schrift: Fortschritt-Diagramme (Höhe 140/160) und Foto-Schnellblätter (150×150) im Fotolauf mit größter Schrift prüfen | Z2 | Paket GP-0004 (Z2), übernommen 6.12. 00:25 UTC
 - [x] D175 Deutsche ns.-Texte von heute (D157–D172) gegenlesen: einfach, kurz, gleiche Knopfnamen wie in der App | Z1 begonnen, erledigt 5.12. (gegengelesen, keine Änderung nötig)
 - [x] D176 Hilfe-Themen-Knöpfe (Eintragen, Ziele, Abo, Daten) auf der neuen Oberfläche: findet jeder Knopf zuerst einen passenden Artikel der neuen Fassung? Reihenfolge prüfen, Test ergänzen | Z1 begonnen, erledigt 5.12. (Test auf neuer Oberfläche; Reihenfolge im nächsten Fotolauf ansehen)
-- [ ] D177 Fotolauf: Hilfe mit Suchwort „Foto“ auf der neuen Oberfläche als privates Bild (Reihenfolge der Treffer prüfen, D176) | Z2
+- [x] D177 Fotolauf: Hilfe mit Suchwort „Foto“ auf der neuen Oberfläche als privates Bild (Reihenfolge der Treffer prüfen, D176) | Z2 | übernommen 6.12.
 - [x] D178 Hilfe-Text „Schutz“ (protection.body) nennt „Vorplanen und Notizen“, die es auf der neuen Oberfläche nicht gibt: eigene Fassung | Z1 begonnen, erledigt 5.12.
 - [x] D179 Hilfe P8-Artikel (HelpArticlesP8.swift) auf „Tagebuch“/„Plan“-Wege durchsehen und für die neue Oberfläche eigene wo-Zeilen anlegen (wie D165) | Z2 | belegt Z2 06.12. 01:34 UTC | geliefert PR 38 (CI grün): 17 P8-Artikel mit eigener wo-Zeile für die neue Oberfläche, Verpasste Tage eigener Text. Offen: training/programStyles/weekBudget/weekPlan haben dort keine Seite – ausblenden? (Entscheidung Z1) (Z2 übernommen 6.12.)
 - [x] D180 Hilfe „Abkürzungen“ (shortcuts.body) und „Grundlagen ansehen“ auf der neuen Oberfläche gegen die echten Schnellaktionen prüfen (Namen der drei Wege) | Z2 | belegt Z2 06.12. 01:34 UTC | geliefert PR 38 (CI grün): shortcuts.body stimmt (nur Test ergänzt); Grundlagen-Lernseite verweist auf neuer Oberfläche auf „Profil › Hilfe“ (Z2 übernommen 6.12.)
 - [ ] D181 Fotolauf nach Übernahme GP-0003/GP-0004/D72 (Kopf nach 00dde5b3): Kontrast-Grau, größte Schrift Fortschritt und Schnellblätter, Wochen-Umschalter auswerten | Z2
-- [ ] D182 Grundlebensmittel-Liste (GP-0008, grundlebensmittel.json) in der Suche der neuen Oberfläche nutzen, falls noch nicht eingebunden; Test mit 10 Alltagsbegriffen | Z2
+- [x] D182 Grundlebensmittel-Liste (GP-0008, grundlebensmittel.json) in der Suche der neuen Oberfläche nutzen, falls noch nicht eingebunden; Test mit 10 Alltagsbegriffen | Z2 | Paket GP-0044 (Z2) | geliefert PR 114 (CI grün): war nicht eingebunden (die Suche der neuen Oberfläche nutzte BasicFoods.search ohne Liste, GermanFoodSearch lief nur in Tests); jetzt NewSearchLogic.basicSearch mit der Liste, 10 Alltagsbegriffe auf Platz 1 (Z2SucheAlltagsbegriffeTests)
 - [x] D183 Suche-Prüfsatz (docs/suche-pruefsatz.json, 250 Begriffe) als Test gegen die Suche laufen lassen; Trefferquote in AUFGABEN.md festhalten | Z2 | belegt Z2 06.12. 01:34 UTC | geliefert PR 39 (CI grün): Platz 1 115/250 = 46,0 %, Top 3 50,4 %; gemessen an BasicFoods.search (BLS-Daten fehlen, D20). Größte Lücken: ae/oe/ue nicht als Umlaut, Tippfehler, Wortanfang vor Grundlebensmittel, Mehrzahl (Z2 übernommen 6.12.)
 - [x] D184 Hilfe-Artikel der neuen Oberfläche (ns.help3.*) auf Länge prüfen: höchstens 4 kurze Sätze, sonst kürzen (DE+EN) | Z2 | Paket GP-0011 (Z2) | übernommen 6.12.
 - [x] D185 Tests: Profil-Zeilen der neuen Oberfläche (NewProfileRows.order) und Schutz-Fall „Hilfe oben“ mit Hilfe-Text D172 abgleichen | Z2 | Paket GP-0012 (Z2) | übernommen 6.12.
@@ -282,14 +282,159 @@ Regeln: Stufe 1 bleibt als Fassung 3 erhalten (FASSUNGEN.md). Aussehen nur über
 - [x] D190 Schalter Stufe 2 (`SurfaceStyle.current(defaults:)`, Test-Schalter auf Profil, Test) | Z1 6.12.
 - [x] D191 Werte in `stage2`: Nr. 1 Nährwert-Farben, Nr. 2 Grundfläche „Papier“ und Hauptknopf Tiefgrün, dunkles Design Anthrazit, Nr. 3 Formen (abgerundet-eckig, Rand statt Schatten), D155 Nr. 2 Kontrast-Grau; SurfaceContrastTests müssen für stage2 bestehen | Z2 | Paket GP-0016 (Z2) | übernommen 6.12.
 - [ ] D192 Vorher-Nachher-Bilder: Fotolauf je Hauptbildschirm (Heute, Eintragen-Blatt, Foto-Ergebnis, Suche, Strichcode, Fortschritt, Profil) einmal Stufe 1 und einmal mit `-surfaceStage2 YES`, hell und dunkel, als Paare nebeneinander (privat, nicht offen ins Repo) | Z2 | Paket GP-0017 (Z2)
-- [ ] D193 Unabhängiges Urteil je Bildschirm-Paar (Prüfer bzw. Astra, im Kostenrahmen): Lesbarkeit, Bedienbarkeit, Ruhe, Eigenständigkeit; Ergebnis „Stufe 2 besser / gleich / schlechter“ mit Grund. Bei „schlechter“ Wert zurück auf Stufe 1 | Z2 | Paket GP-0018 (Z2)
+- [x] D193 Unabhängiges Urteil je Bildschirm-Paar (Prüfer bzw. Astra, im Kostenrahmen): Lesbarkeit, Bedienbarkeit, Ruhe, Eigenständigkeit; Ergebnis „Stufe 2 besser / gleich / schlechter“ mit Grund. Bei „schlechter“ Wert zurück auf Stufe 1 | Z2 | Paket GP-0018 (Z2) | erledigt 6.12.
 - [x] D194 Funktions-Gleichstand: Liste aller Funktionen der nahen Fassung gegen Stufe 2 (PRUEFLISTE, Tests); nichts darf fehlen | Z2 | Paket GP-0019 (Z2) | übernommen 6.12.
 - [x] D195 Nr. 7 Wochenleiste (Montag zuerst, deutsche Kürzel, Punkt für Tage mit Einträgen) und Nr. 23 Zahlen in gerundeter Schrift, nur bei Stufe 2 | Z2 | Paket GP-0020 (Z2) | übernommen 6.12.
 - [x] D196 Nr. 17 „Tage mit Einträgen: 5 von 7“ statt Serie, ohne Kauf; schließt zugleich Inventar Nr. 45 | Z2 | Paket GP-0021 (Z2) | übernommen 6.12.
 - [ ] D197 Nr. 9 Spanne und Herkunft im Foto-Ergebnis (nur Anzeige aus vorhandenen Werten, Estimate.swift nicht anfassen) | Z2 | Paket GP-0022 (Z2)
-- [ ] D198 Nr. 12 Herkunfts-Etikett je Suchtreffer (Grundlebensmittel, Packung, eigene Werte, geschätzt) | Z2 | Paket GP-0023 (Z2)
+- [x] D198 Nr. 12 Herkunfts-Etikett je Suchtreffer (Grundlebensmittel, Packung, eigene Werte, geschätzt) | Z2 | Paket GP-0023 (Z2) | erledigt 6.12.
 - [x] D199 D155 Nr. 1 eine Rückgängig-Leiste für alles, 8 Sekunden, auch beim Ändern; Hilfe-Text D142 mitziehen | Z2 | Paket GP-0024 (Z2) | übernommen 6.12.
-- [ ] D200 Nr. 11 und 13: Wortwahl im Eintragen-Blatt als Tätigkeit, überall „Merken/Gemerkt“ | Z2 | Paket GP-0025 (Z2)
-- [ ] D201 Nr. 21 Profil in Gruppen (Ich, Ziele, Daten, Hilfe) mit einheitlicher Symbolfamilie; Nr. 20 Datenkarte nur mit ehrlichem Satz (Fotos gehen zur Auswertung, Einträge bleiben auf dem iPhone) | Z2 | Paket GP-0026 (Z2)
-- [ ] D202 Stufe 2 in TestFlight ab Werk an, sobald D193 keinen Bildschirm „schlechter“ meldet und D194 vollständig ist | Z1
+- [x] D200 Nr. 11 und 13: Wortwahl im Eintragen-Blatt als Tätigkeit, überall „Merken/Gemerkt“ | Z2 | Paket GP-0025 (Z2) | erledigt 6.12.
+- [x] D201 Nr. 21 Profil in Gruppen (Ich, Ziele, Daten, Hilfe) mit einheitlicher Symbolfamilie; Nr. 20 Datenkarte nur mit ehrlichem Satz (Fotos gehen zur Auswertung, Einträge bleiben auf dem iPhone) | Z2 | Paket GP-0026 (Z2) | erledigt 6.12.
+- [x] D202 Stufe 2 in TestFlight ab Werk an, sobald D193 keinen Bildschirm „schlechter“ meldet und D194 vollständig ist | Z1 | erledigt 6.12.
 - Später (nach D193): Nr. 4, 5, 6, 8, 10, 14, 15, 16, 18, 19, 24 einzeln prüfen und als Pakete geben.
+  - D193 Ergebnis (6.12. 06:40 UTC, Blindvergleich durch eigenen Prüfer, Fassungen nur als A/B gezeigt): Stufe 2 in 12 von 14 Bildpaaren besser, 2 gleich (Profil), keins schlechter; Bericht /mnt/project-files/gainplate/neuaufbau/stufe2-urteil-6-12.md. Darauf D202: Stufe 2 in TestFlight ab Werk an.
+- [x] D203 Foto-Ergebnis Stufe 2: Kopfzeile „Für den ganzen Teller“, große kcal-Zahl und Erklärtext kräftiger (mind. 4,5:1, Zahl am stärksten, hell und dunkel); Karte „War Öl, Butter …“ darf mit der neuen Spanne nicht unter der unteren Leiste verschwinden („Weiß ich nicht“ abgeschnitten); Knöpfe „Etwa die Hälfte“/„Menge ändern“ luftiger. Estimate.swift nicht anfassen | Z2 | Paket GP-0031 (Z2) | übernommen 6.12.
+- [x] D204 Heute Stufe 2: Fett-Ring (Oliv) kräftiger bzw. Restspur deutlicher, hell und besonders dunkel; Kontrast-Test für Ringfarbe gegen Spur | Z2 | Paket GP-0032 (Z2) | übernommen 6.12.
+
+## Nachschub Z2 (6.12. 07:35 UTC, Z1): Stufe 2 Teil 2 und fehlende Bildschirme
+Regeln wie oben: nur hinter `surfaceStage2` bzw. nur neue Oberfläche, Stufe-1-Weg bleibt, jede Änderung mit Bildpaar s1/s2 (privat) und Test; kein Kern (Fragebogen liegt im Kern: dort nur Vorschlag mit Begründung, kein Bau). D7, D20, D47 warten weiter auf Niels.
+- [x] D205 Nr. 8 „Heute eingetragen“ nach Tageszeit gruppiert (Frühstück, Mittag, Abend, Zwischendurch) mit Summe je Gruppe | Z2 | Paket GP-0034 (Z2) | übernommen 6.12.
+- [x] D206 Nr. 24 Training-Blatt: Ergebnis in einer Zeile („etwa 250 kcal, dein Tagesziel bleibt gleich“), häufige Arten als große Knöpfe oben; dazu D155 Nr. 3 Schnellwahl für Dauer (15/30/45/60/90) | Z2 | Paket GP-0035 (Z2) | übernommen 6.12.
+- [x] D207 Nr. 14 Strichcode-Ergebnis: „je 100 g“ und „deine Menge“ nebeneinander; bei bekanntem Produkt „Wie letztes Mal: 150 g“ | Z2 | Paket GP-0036 (Z2) | übernommen 6.12.
+- [x] D208 Nr. 18 Gewichtskurve: geglätteter Wochenwert mit hellem Band für Tagesschwankung und ein Satz zur Richtung (ohne Versprechen) | Z2 | Paket GP-0037 (Z2) | übernommen 6.12.
+- [x] D209 Nr. 15 Plan als kurzer Satz oben (Ziel-kcal, Eiweiß, Richtung), Zahlen darunter; nur Anzeige aus vorhandenen Werten | Z2 | Paket GP-0038 (Z2) | übernommen 6.12.
+- [x] D210 Nr. 6 Wisch-Karten auf Heute als eine Karte mit „Mehr Nährwerte“ zum Aufklappen – erst als Bildpaar-Vorschlag, Bau nur wenn klar besser (Blindurteil wie D193) | Z2 | Paket GP-0039 (Z2) | übernommen 6.12.
+- [x] D211 Nr. 19 Wochenrückblick-Karte auf Fortschritt (Ø kcal, Tage mit Einträgen, Gewichtsänderung, ein Satz), ohne Mitteilung, im Schutzfall ohne Zahlen | Z2 | Paket GP-0040 (Z2) | übernommen 6.12.
+- [x] D212 Inventar Nr. 104 „Funktion vorschlagen“ im Profil unter Hilfe: öffnet die Mail-App mit vorausgefülltem Betreff, ohne Daten mitzuschicken | Z2 | Paket GP-0041 (Z2) | übernommen 6.12.
+- [x] D213 Fehlende Fragebogen-Seiten (Inventar Nr. 3, 8, 12, 15, 18): prüfen, was das App-Rezept ohne Kern-Änderung kann; Ergebnis als kurzer Vorschlag in docs/, kein Kern-Bau | Z2 | Paket GP-0042 (Z2) | übernommen 6.12.
+- [ ] D214 Zweites Blindurteil nach D203/D204/D205–D211: neue Bildpaare, Prüfer ohne Wissen über die Fassungen; „schlechter“ → zurück | Z2 | Paket GP-0043 (Z2)
+
+## Nachschub Z2 (6.12. 08:25 UTC, Z1): „anders“ gezählte Bildschirme an das Leitbild heranführen (abgleich-calai-6-12.md)
+Gleiche Regeln wie D205 ff.: nur neue Oberfläche, Stufe-1-Weg bleibt, Bildpaar s1/s2 privat, Test; kein Kern, kein Estimate.swift.
+- [x] D215 Inventar Nr. 61–63 Mengen-Blatt im Stil der neuen Oberfläche (Bestandteile als Liste mit Gramm-Feld, Schnellwahl weniger/passt/mehr = Stufe-2-Nr. 10), Summe rechnet mit | Z2 | Paket GP-0045 (Z2) | übernommen 6.12.
+- [x] D216 Inventar Nr. 74 Eintrag-Detail (Antippen eines Eintrags auf Heute) im Stil der neuen Oberfläche: Kopf mit kcal und Makros, Bestandteile, Ändern/Löschen mit der einen Rückgängig-Leiste | Z2 | Paket GP-0046 (Z2) | übernommen 6.12.
+- [x] D217 Inventar Nr. 64 und 67: „Eigene Mahlzeit“ und „Eigenes Lebensmittel“ als Formulare der neuen Oberfläche (Karten, Felder mit Einheit, Hauptknopf unten) statt des alten Formulars | Z2 | Paket GP-0047 (Z2) | übernommen 6.12.
+- [x] D218 Inventar Nr. 44 Hilfe/FAQ: häufige Fragen aufklappbar unter den Themen-Knöpfen (Texte aus vorhandenen Hilfe-Artikeln, keine neuen Versprechen) | Z2 | Paket GP-0048 (Z2) | übernommen 6.12.
+- [x] D219 Inventar Nr. 46 Weitere Nährwerte: drei kleine Ringe (Ballaststoffe, Zucker, Natrium) statt reiner Zahlen; im Schutzfall ohne Zielwerte | Z2 | Paket GP-0049 (Z2) | übernommen 6.12.
+- [x] D220 Stufe-2-Nr. 16 Tagesübersicht (Antippen des Kalorienbereichs): je Nährwert „erreicht“/„noch offen“ mit Haken, ohne Punktzahl | Z2 | Paket GP-0050 (Z2) | übernommen 6.12.
+- [x] D221 Stufe-2-Nr. 5 „Teller“ statt Ring als Bildpaar-Vorschlag hinter Startargument (ab Werk aus); Bau nur, wenn Blindurteil klar besser | Z2 | Paket GP-0051 (Z2) | übernommen 6.12.
+- [x] D222 Abgleich neu zählen (Methode wie abgleich-calai-6-12.md) nach D215–D221, Ergebnis als abgleich-calai-7-12.md in /mnt/project-files/gainplate/neuaufbau/ (Z2 schreibt es als docs/abgleich-z2.md, Z1 legt es ab) | Z2 | Paket GP-0052 (Z2) | erledigt 6.12. (abgleich-calai-6-12b.md; Befund B behoben)
+
+## Nachschub Z2 (6.12. 08:45 UTC, Z1): Stufe 2 gegen Randfälle absichern
+- [x] D223 Große Schrift: Bildpaare s1/s2 der 7 Hauptbildschirme mit Schriftgröße „AX3“ (privat); abgeschnittene oder überlappende Stellen in Stufe 2 beheben | Z2 | übernommen 6.12.
+- [x] D224 VoiceOver: alle neuen Stufe-2-Elemente (Herkunfts-Etikett, Tage mit Einträgen, Wochenrückblick, Tagesübersicht, Gruppen im Profil) mit sinnvoller Beschriftung; Test, der die Beschriftungs-Schlüssel prüft (DE+EN) | Z2 | übernommen 6.12.
+- [x] D225 Leere Zustände in Stufe 2 (erster Start ohne Einträge): Heute, Fortschritt, Suche „Gemerkt“, Wochenrückblick; Bildpaare und freundliche Hinweise ohne Druck | Z2 | übernommen 6.12.
+- [x] D226 Fehlerzustände in Stufe 2 (kein Netz, Foto-Auswertung fehlgeschlagen, Strichcode unbekannt) im Stil der neuen Oberfläche, mit klarem nächsten Schritt; Bildpaare | Z2 | übernommen 6.12.
+- [ ] D227 Schutzfall in Stufe 2: Bildpaare mit eingeschaltetem Schutz (keine Restzahlen, keine Serie, keine Ziel-Ringe); jede Stufe-2-Neuerung (D196, D211, D219, D220) auf Schutz prüfen; Test | Z2
+- [x] D228 Hilfe-Texte an Stufe-2-Wortwahl angleichen („Merken/Gemerkt“, Tätigkeitswörter, Profil-Gruppen), DE+EN, wo-Zeilen stimmen mit dem Weg überein | Z2 | übernommen 6.12.
+
+## Nachschub Z2 (6.12. 09:35 UTC, Z1): weitere „anders“-Bildschirme (abgleich-calai-6-12.md)
+Gleiche Regeln wie D205 ff. (neue Oberfläche, Stufe-1-Weg bleibt, Bildpaar privat, Test, kein Kern, nichts was D7/D20/D47 vorgreift).
+- [x] D229 Inventar Nr. 48 Wasser: eigenes kleines Blatt „Wasser eintragen“ (Menge wählen, Glasgröße, heutige Summe) zusätzlich zu den Schnellknöpfen auf der Karte | Z2 | Paket GP-0059 (Z2) | übernommen 6.12.
+- [x] D230 Inventar Nr. 84 BMI-Erklärung als eigene kleine Seite (Bereiche mit Farbleiste, Hinweis auf Grenzen des BMI), im Schutzfall aus | Z2 | Paket GP-0060 (Z2)
+- [x] D231 Inventar Nr. 79 eigene kurze Seite vor dem ersten Fortschrittsfoto (wo die Fotos liegen, wer sie sieht, wie man löscht) – ehrlich und ohne Pauschalsatz (MESSLATTE A17) | Z2 | Paket GP-0061 (Z2)
+- [x] D232 Inventar Nr. 101 „Ringfarben erklärt“ zusätzlich im Profil unter Hilfe erreichbar | Z2 | Paket GP-0062 (Z2) | übernommen 6.12.
+- [x] D233 Inventar Nr. 94 Einstellungen: Erscheinungsbild Hell/Dunkel/System als eigene Wahl (nur App, Systemwert bleibt Standard) | Z2 | Paket GP-0063 (Z2) | übernommen 6.12.
+- [x] D234 Inventar Nr. 1 Willkommen: ruhige Vorführ-Animation aus eigenen Elementen (Teller-Foto → Zahl), „Bewegung reduzieren“ beachtet; nur App-Dateien, sonst Vorschlag | Z2 | Paket GP-0064 (Z2) | übernommen 6.12.
+- [x] D235 Inventar Nr. 16 Wöchentliches Tempo: Zahl mit Schieber und Kasten „erreichst du etwa am …“ als Bildpaar-Vorschlag (ohne Versprechen, Abnehmen bleibt aus); nur wenn im App-Rezept möglich, sonst Vorschlag | Z2 | Paket GP-0065 (Z2)
+- [x] D236 Inventar Nr. 30 Fertiger Plan: kurze Zusammenfassung „Deine Angaben“ unter den Zielwerten (nur Anzeige) | Z2 | Paket GP-0066 (Z2) | übernommen 6.12.
+
+## Nachschub Z2 (6.12. 10:20 UTC, Z1): Qualität und Einheitlichkeit nach dem Stufe-2-Ausbau
+Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie den Schlüssel roh.
+- [x] D237 Prüf-Test: kein Quelltext außer SurfaceStyle.swift liest `surfaceStage2` roh (Test durchsucht Sources nach dem Schlüssel; @AppStorage nur mit `stage2Default`) | Z2 | übernommen 6.12.
+- [ ] D238 Einheitliche Abstände/Radien: alle New*- und Z2*-Ansichten nutzen `style.spacing`/`style.cardRadius` statt fester Zahlen; Liste der Ausreißer und Angleichung | Z2
+- [x] D239 Einheitliche Knöpfe: Hauptknöpfe der neuen Oberfläche über eine gemeinsame Knopf-Ansicht (Form, Höhe ≥ 44 pt, Farbe aus `style`), Ausreißer angleichen | Z2
+- [x] D240 Texte Stufe 2 Gegenlesen: alle neuen DE/EN-Texte seit 6.12. auf Länge (≤ 2 Zeilen auf iPhone SE), Ton (du, ruhig), keine Versprechen, „ca.“-Regel (DA-0028) | Z2
+- [x] D241 Leistung: Heute-Seite mit 60 Einträgen und 90 Tagen Verlauf – Test, der die Berechnungen (Summen, Tage mit Einträgen, Wochenrückblick) unter 50 ms hält | Z2
+- [ ] D242 Fotoliste aufräumen: screenshots.txt-Blöcke der Stufe-2-Pakete zu einem Satz „privat-s2-*“ zusammenführen, doppelte Zeilen raus, Auswahl-Präfixe dokumentiert | Z2
+- [ ] D243 Gesamt-Bildpaare für D214 vorbereiten: eine Fotoliste mit allen Hauptbildschirmen und den neuen Stufe-2-Seiten (Wasser, BMI, Fotos-Datenschutz, Wochenrückblick, Tagesübersicht, Eintrag-Detail, eigene Formulare), hell/dunkel | Z2
+
+### Nachschub Z2 (6.12. 11:15 UTC, Stufe 2, ohne Niels' Ja; Grundlage abgleich-calai-6-12b „Größte Lücken“)
+- [x] D244 Inventar Nr. 61 Lebensmittel-Detail aus der Suche: Mengen-Blatt wie D215 (Gramm-Feld, Weniger/Passt/Mehr, Summenzeile), nur Stufe 2 über `SurfaceStyle.isStage2` | Z2
+- [x] D245 Inventar Nr. 63 Mahlzeit-Detail: „Auf Ursprungswert zurücksetzen“ (Ursprungswerte beim ersten Ändern lokal am Eintrag merken, D55), nur Stufe 2, mit Test | Z2
+- [x] D246 Inventar Nr. 74 Eintrag-Detail: prüfen, dass die eine Rückgängig-Leiste (D199/D216) nach Befund-B-Fix in Stufe 2 ab Werk erscheint, auch beim Löschen; Test mit `fallback: true` | Z2
+- [ ] D247 Inventar Nr. 45 Fortschritt: „Tage mit Einträgen“ in Stufe 2 als neutrale Zahl zeigen (ohne Serie, ohne Druck, im Schutzfall aus), Test | Z2
+- [x] D248 Leere Zustände Stufe 2: Heute ohne Eintrag, Suche ohne Treffer, Fortschritt ohne Gewicht, Verlauf leer – je ein ruhiger Satz plus ein Knopf, DE/EN | Z2
+- [x] D249 Kontrast-Test Stufe 2: alle Text-/Hintergrund-Paare aus `SurfaceStyle.stage2` hell und dunkel ≥ 4,5:1 (große Zahlen ≥ 3:1), Ausreißer nur in Apps/GainPlate angleichen | Z2
+- [x] D250 Größte Schrift Stufe 2: Heute, Eintragen-Blatt, Fortschritt, Profil, BMI, Wasser ohne abgeschnittene Zahlen; Fotoliste „privat-s2-xxl-*“ und Anpassungen | Z2
+- [x] D251 VoiceOver Stufe 2: Beschriftungen für Ringe, Tempo-Schieber, BMI-Farbleiste, Wasser-Knöpfe, Makro-Kacheln (DE/EN, Zahlen mit „ca.“-Regel) | Z2
+
+### Nachschub Z2 (6.12. 12:30 UTC, Stufe 2, ohne Niels' Ja)
+- [x] D252 Strichcode-Ergebnis Stufe 2: gleiche Karte wie Foto-Ergebnis (Kopf mit kcal/Makros, Mengen-Blatt D215/D244), nur über `SurfaceStyle.isStage2`, Test | Z2
+- [x] D253 Gewicht eintragen Stufe 2: großes Feld mit −/+ 0,1-Knöpfen, letzter Wert vorbelegt, Einheit aus Profil, Rückgängig über die eine Leiste, Test | Z2
+- [x] D254 Wochenstreifen auf Heute (Stufe 2): sieben Tage mit kleinem Ring je Tag, antippbar zum Tag, ohne Serie und ohne Wertung, im Schutzfall ohne Ziel-Ring | Z2
+- [x] D255 Bestätigungen Stufe 2: leichte Haptik bei Speichern/Rückgängig/Löschen, nur wenn System-Haptik an; zentral in einer Hilfsfunktion, Test der Zuordnung | Z2
+- [x] D256 Bewegung Stufe 2: Ringe und Balken füllen weich; bei „Bewegung reduzieren“ ohne Animation; Test, dass alle Stufe-2-Animationen über eine Stelle laufen | Z2
+- [x] D257 Suche Stufe 2: „Zuletzt“ und „Gespeichert“ als Chips über der Liste (vorhandene Daten), leerer Zustand aus D248 wiederverwenden, Test | Z2
+- [x] D258 Ziele bearbeiten Stufe 2: Ziel-Zahlen im Profil als Karten mit Einheit und Hinweis „ca.“, Speichern unten, Rückgängig; Abnehmen/Definieren bleiben aus | Z2
+- [x] D259 Funktions-Gleichstand als Test (zu D194): Liste aller Stufe-1-Aktionen (Eintragen, Ändern, Löschen, Suchen, Strichcode, Foto, Gewicht, Ziele, Export, Hilfe) und je Aktion der Weg in Stufe 2; Test schlägt fehl, wenn ein Weg fehlt | Z2
+
+### Nachschub Z2 (6.12. 13:55 UTC, Stufe 2, ohne Niels' Ja)
+- [x] D260 Schutzfall-Sammeltest Stufe 2: im Schutzfall auf allen neuen Seiten (Heute, Wochenstreifen, Tempo, BMI, Ziele, Fortschritt, Wasser) keine Ziel-Ringe, keine Prognose, keine Wertung; ein Test über alle Seiten-Modelle | Z2
+- [x] D261 Texte-Prüftest zu D240: jeder Stufe-2-Schlüssel (ns.*, z2.*) in DE und EN vorhanden, nicht leer, höchstens 90 Zeichen je Zeile, kein „garantiert“/„guaranteed“ | Z2
+- [x] D262 Profil-Übersicht Stufe 2: Kopf mit kurzer Ziel-Zusammenfassung (ca.-Werte), Abschnitte als Karten, Abstände aus `style`; nur über `SurfaceStyle.isStage2`, Test | Z2
+- [x] D263 Hilfe Stufe 2: kurze Artikel zu neuen Funktionen (Wochenstreifen, Ursprungswert, Tempo, BMI, Fotos-Datenschutz) aus vorhandener Hilfe-Struktur, DE/EN, ehrlich ohne Versprechen | Z2
+- [x] D264 Daten-Export Stufe 2: Export-Seite als Karte mit Liste, was genau in der Datei steht, und Hinweis, dass sie auf dem Gerät erstellt wird (ohne Pauschalsatz, MESSLATTE A17), DE/EN | Z2
+- [ ] D265 Aufräumen ohne Verhaltensänderung: Z2*-Hilfsdateien, die dasselbe berechnen (z. B. Tages-Summen, Wochentage), auf eine Stelle zusammenführen; alle Tests bleiben grün | Z2
+- [x] D266 Eintrag kopieren Stufe 2: „Auf anderen Tag kopieren“ und „Gestern wiederholen“ (falls in Stufe 1 vorhanden) in Stufe 2 sichtbar machen, Rückgängig über die eine Leiste, Funktions-Gleichstand-Test D259 ergänzen | Z2
+- [x] D267 Fotoliste für D214 ergänzen: alle seit D244 neuen Stufe-2-Seiten (Mengen-Blatt Suche, Ursprungswert, Gewicht, Wochenstreifen, Strichcode-Karte, Ziele-Karten, leere Zustände) als s1/s2-Paare hell/dunkel, privat | Z2
+
+### Nachschub Z2 (6.12. 14:49 UTC, Stufe 2, ohne Niels' Ja; Grundlage abgleich-calai-6-12b, fehlende/„anders“-Bildschirme)
+- [x] D268 Inventar Nr. 61 Lebensmittel-Detail aus der Suche (Stufe 2): Kopf wie Foto-Ergebnis, zweite wischbare Karte Ballaststoffe/Zucker/Natrium (Z2MicroRings wiederverwenden), im Schutzfall ohne Richtwerte; nur über `SurfaceStyle.isStage2`, Test | Z2
+- [x] D269 Inventar Nr. 2 Sprache (Stufe 2): Profil-Zeile „Sprache“ zeigt die aktuelle App-Sprache und öffnet die App-Einstellungen von iOS (`openSettingsURLString`), kein Eingriff in den Kern, DE/EN, Test der Zeile | Z2
+- [x] D270 Inventar Nr. 104 Funktion vorschlagen (Stufe 2): Profil → Hilfe → „Wunsch schicken“ öffnet einen Mail-Entwurf an die schon in der App hinterlegte Support-Adresse (keine fremde Seite, keine Daten angehängt außer App-Version); ohne Adresse ausgeblendet; DE/EN, Test | Z2
+- [x] D271 Plus-Blatt Stufe 2: eigene Kachelform für Foto, Strichcode, Suche, Gespeichert plus Zeile „Zuletzt“; jeder Weg aus Stufe 1 bleibt erreichbar, Funktions-Gleichstand-Test D259 ergänzen | Z2
+- [x] D272 Foto-Analyse läuft (Stufe 2): ruhige Schrittanzeige (Erkennen, Mengen, Nährwerte) ohne erfundene Prozentzahl, Abbrechen-Knopf, bei „Bewegung reduzieren“ ohne Animation (D256-Stelle), DE/EN, Test | Z2
+- [x] D273 Fehlerzustände Stufe 2: kein Netz, Foto unklar, Tagesgrenze erreicht – je Karte mit einem ehrlichen Satz und einem nächsten Schritt (nochmal, suchen, von Hand), keine Wertung, DE/EN, Test je Fall | Z2
+- [x] D274 Dunkler Modus Feinschliff Stufe 2: Kartenrand und Trennlinien im Dunkeln sichtbar, aber ruhig; Prüftest, dass jede Farbe aus `SurfaceStyle.stage2` eine eigene Dunkel-Fassung hat; Fotoliste ergänzen (privat) | Z2
+- [x] D275 Eintrag-Detail Stufe 2: „Als Mahlzeit speichern“ und „Zu Gespeichert“ (falls in Stufe 1 vorhanden) gleich sichtbar wie Ändern/Löschen, Rückgängig über die eine Leiste, D259 ergänzen | Z2
+
+### Nachschub Z2 (6.12. 15:49 UTC, Stufe 2, ohne Niels' Ja)
+- [x] D276 Einheitlichkeitstest Stufe 2: alle Z2*/New*-Seiten nutzen nur Farben, Abstände, Radien und Schriften aus `SurfaceStyle.stage2` (keine festen Werte im Code); Test sucht feste Werte, Ausreißer angleichen | Z2
+- [x] D277 Verlauf/Kalender Stufe 2: Monatsansicht mit einem ruhigen Punkt je Tag mit Eintrag (vorhandene Daten), antippbar zum Tag, ohne Serie und ohne Wertung; im Schutzfall ohne Ziel-Bezug; DE/EN, Test | Z2
+- [x] D278 Gespeichert Stufe 2: gespeicherte Mahlzeiten und eigene Lebensmittel als Karten mit kcal/Makros, Bearbeiten und Löschen, Rückgängig über die eine Leiste; D259 ergänzen | Z2
+- [x] D279 Schnell-Eintrag von Hand Stufe 2 (falls in Stufe 1 vorhanden): Karte mit großem kcal-Feld, Makros optional aufklappbar, Mahlzeit-Wahl als Chips, Speichern unten; Test | Z2
+- [x] D280 Erinnerungen Stufe 2 (falls in Stufe 1 vorhanden): vorhandene Erinnerungen als Karten mit Uhrzeit und Schalter, ruhige Texte ohne Druck, DE/EN, Test | Z2
+- [x] D281 Einheiten Stufe 2: Profil-Karte für vorhandene Einheiten-Wahl (z. B. kg/lb), Werte auf allen Stufe-2-Seiten folgen der Wahl; Test über Heute, Gewicht, Fortschritt, Export-Karte | Z2
+- [ ] D282 Funktions-Gleichstand D259 und Fotoliste D214 um alle Wege aus D268–D281 ergänzen (s1/s2-Paare hell/dunkel, privat) | Z2
+- [x] D283 Übergänge Stufe 2: Blätter und Karten öffnen mit einer gemeinsamen, kurzen Bewegung (D256-Stelle), bei „Bewegung reduzieren“ ohne; Test, dass keine Stufe-2-Seite eigene Animationswerte hat | Z2
+
+### Nachschub Z2 (6.12. 16:50 UTC, Stufe 2, ohne Niels' Ja)
+- [x] D284 Einstieg Rest (zu GP-0114): Inventar Nr. 3, 8, 12, 15, 18 prüfen; was ohne Kern-Änderung in der App geht, nach dem Muster von GP-0114 umsetzen (nur neue Oberfläche, Antworten nur auf dem iPhone, Schutzfall beachten); Rest mit Grund in AUFGABEN.md | Z2
+- [x] D285 Gewichtsverlauf Stufe 2: Diagramm mit geglättetem Trend, Zeitraum-Chips Woche/Monat/Jahr/Alles, im Schutzfall ohne Ziel-Linie und ohne Prognose; Werte folgen D281-Einheit; Test | Z2
+- [x] D286 Suche Treffer Stufe 2: Zeile mit Portion und kcal, Antippen öffnet das D268-Detail, Plus-Knopf fügt direkt hinzu mit Rückgängig über die eine Leiste; D259 ergänzen | Z2
+- [x] D287 Mahlzeiten auf Heute Stufe 2 (falls in Stufe 1 vorhanden): Frühstück/Mittag/Abend/Snack als ruhige Kopfzeilen mit Summe, leere Mahlzeit mit kleinem Plus; Test | Z2
+- [x] D288 Leistungstest Stufe 2: Heute, Verlauf (D277) und Fortschritt mit 1 Jahr Einträgen; Berechnung der Seiten-Modelle unter großzügiger Summen-Grenze (Lehre 6.12.: nie knapp messen) | Z2
+- [x] D289 Englische Texte Stufe 2 gegenlesen: alle z2.*/ns.*-Schlüssel EN natürlich, kurz, gleicher Inhalt wie DE; keine Pauschal-Datenschutzsätze (A17); Änderungsliste im PR | Z2
+- [x] D290 Speichern schlägt fehl (Stufe 2): ehrliche Karte „Konnte nicht gespeichert werden“ mit „Nochmal“, Eingaben bleiben erhalten; zentral in einer Hilfsfunktion; DE/EN, Test | Z2
+- [x] D291 Fotoliste D214 um D276–D290 und GP-0114 ergänzen (s1/s2-Paare hell/dunkel, privat), damit das zweite Blindurteil alles sieht | Z2
+
+> Hinweis (6.12. 17:50 UTC): Seit Niels' Entscheidung 6.12. 16:45 UTC gilt das Zwischenziel „Cal AI zu 100 %“ (`koordination/zugang2/apps/GainPlate.md` auf cznay1). Offene Z2-Zeilen D276–D291 nur so umsetzen, dass das Aussehen Cal AI nah bleibt (keine eigene Farbwelt, keine eckigen Formen, kein „Teller“); Funktionen, Tests, Lesbarkeit, Haptik, ruhige Bewegung bleiben erwünscht. D276 prüft dann die Stil-Werte der nahen Fassung statt `SurfaceStyle.stage2`.
+
+### Nachschub Z2 (6.12. 20:50 UTC, Zwischenziel „Cal AI zu 100 %“, ohne Niels' Ja; Datei-übergreifende Prüftests D237, D276, D283 beachten)
+- [x] D292 Abgleich neu zählen: `docs/calai-test-2026-12-06.md` (cznay1) nach GP-0114–GP-0137 fortschreiben (ganz/teilweise/fehlt je Funktion mit Code-Beleg), neue Datei `Apps/GainPlate/docs/calai-test-<Datum>.md` auf rszyxa | Z2
+- [x] D293 (schon mit GP-0120/PR 243 erledigt, gestrichen) Inventar A11 „Woher kennst du uns?“ im Einstieg der neuen Oberfläche: Auswahl wie im Leitbild, überspringbar, Antwort nur auf dem iPhone, wird nirgends übertragen, mit „Fragen neu beantworten“ zurücksetzbar; Test | Z2
+- [ ] D294 (zurückgestellt bis nach Mi 9.12.: braucht Kern-Baustein `reviewPromptOnce`, Vorschlag in PR 243; Kern pflegt Zugang 1) Inventar A19 Bitte um Bewertung: einmal nach dem fertigen Plan über Apples Bewertungs-Abfrage (vorhandene CoreServices-Stelle), nie im Schutzfall, nie öfter als Apple erlaubt; Test der Bedingungen | Kern
+- [x] D295 Kontrast nach GP-0121 (Stil zurück zu Cal AI): Kontrast-Test D249 auf die heutigen Stil-Werte hell und dunkel anwenden (≥ 4,5:1, große Zahlen ≥ 3:1), Ausreißer nur in Apps/GainPlate angleichen | Z2
+- [x] D296 Einheitliche Begriffe: Prüftest, dass DE/EN-Texte der neuen Oberfläche je Begriff nur eine Benennung nutzen (z. B. Eiweiß/Protein, Kohlenhydrate/Carbs, Mahlzeit/Essen), Abweichungen angleichen | Z2
+- [x] D297 Leere Zustände und Fehlerkarten (D248, D273) an den Cal-AI-nahen Stil nach GP-0121 angleichen, Verhalten gleich; Test | Z2
+- [x] D298 Funktions-Gleichstand D259 um alle neuen Wege aus GP-0114–GP-0134 ergänzen (Einstieg, Plus-Menü, Training beschreiben, Gespeichert, Kalender, Vorschläge, Einstellungen) | Z2
+- [x] D299 Leistungstest Start: Aufbau der Seiten-Modelle von „Heute“ mit allen neuen Karten bei 1 Jahr Daten unter großzügiger Summen-Grenze (Lehre 6.12.) | Z2
+
+### Nachschub Z2 (6.12. 21:50 UTC, Cal AI 100 %, Qualität der neuen Seiten aus GP-0114–GP-0145, ohne Niels' Ja; Prüftests D237, D276, D283 beachten)
+- [x] D300 Schutzfall-Sammeltest D260 um die neuen Seiten erweitern (Einstieg-Extras, Kalender, Gewichtsverlauf, Essensvorschläge, Training beschreiben, Einstellungen): keine Zielwerte, keine Prognose, keine Wertung | Z2
+- [x] D301 Rückgängig-Sammeltest: jeder Lösch- und Änderungsweg der neuen Seiten nutzt die eine Leiste (UndoBar) und stellt den alten Stand vollständig her; Test je Weg | Z2
+- [x] D302 VoiceOver für die neuen Seiten (Einstieg-Extras, Plus-Menü-Kacheln, Kalender, Gewichtsverlauf, Vorschläge): Beschriftungen DE/EN, Zahlen mit „ca.“-Regel; Test der Beschriftungen | Z2
+- [x] D303 Größte Schrift für die neuen Seiten: nichts abgeschnitten (Kacheln, Kalender, Diagramm-Achsen, Einstieg); Anpassungen und private Fotoliste „privat-xxl-*“ | Z2
+- [x] D304 Englische Texte der Schlüssel aus GP-0114–GP-0145 gegenlesen: natürlich, kurz, gleicher Inhalt wie DE, keine Pauschal-Datenschutzsätze (A17); Änderungsliste im PR | Z2
+- [x] D305 Fotoliste D214 um alle Seiten aus GP-0114–GP-0145 ergänzen (hell/dunkel, privat), damit Niels' Durchklick und das zweite Urteil alles sehen | Z2
+
+### Nachschub Z2 (6.12. 23:50 UTC, Cal AI 100 %, ohne Niels' Ja; Prüftests D237, D276, D283 beachten)
+- [x] D306 Inventar Nr. 102 Profil-Seite „Widgets“ (neue Oberfläche): Vorschau der vorhandenen Widgets (ohne Serie), „Wie hinzufügen?“ in kurzen Schritten, DE/EN; D298 ergänzen | Z2
+- [x] D307 Live-Aktivität (GP-0132 b) und Widgets im Schutzfall und in der zahlenarmen Ansicht: keine Zielzahlen, keine Wertung; Test, sonst angleichen | Z2
+- [ ] D308 Gesundheitswert je Mahlzeit (DA-Z2-0016) in die Sammeltests aufnehmen (Schutzfall D300, VoiceOver D302) und kurzen Hilfe-Artikel „Wie entsteht der Gesundheitswert?“ (ehrlich, grobe Orientierung), DE/EN | Z2
+- [x] D309 PDF-Bericht (Inventar Profil): vorhandenen Bericht (SummaryReport/DoctorReport) in der neuen Oberfläche im Profil erreichbar machen, Inhalt unverändert; D298 ergänzen | Z2
+- [x] D310 Eintrag teilen (Inventar „Teilen“): im Eintrag-Detail der neuen Oberfläche Teilen über das iOS-Teilen-Blatt (Name, kcal, Makros als Text; nichts wird automatisch gesendet); D298 ergänzen | Z2
+- [x] D311 Einträge auf „Heute“ (neue Oberfläche): Wischen zum Löschen und Bearbeiten wie im Leitbild, Rückgängig über die eine Leiste; Test, falls schon vorhanden nur Test ergänzen | Z2
+- [ ] D312 Zweites Blindurteil (D214): Fotolauf screenshots.yml auf rszyxa (privat) mit der Liste aus D305, Paare alt/neu, blinder Sonnet-Prüfer (besser/gleich/schlechter, Cal-AI-Nähe gegen Inventar-Texte); Ergebnis als `Apps/GainPlate/docs/blindurteil-2.md`, „schlechter“ als neue Z2-Zeilen | Z2

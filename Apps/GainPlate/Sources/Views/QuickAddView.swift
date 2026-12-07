@@ -372,7 +372,11 @@ struct QuickAddView: View {
                      onBook: { list, asPlate in insertConfirmed(list, asPlate: asPlate) },
                      onWay: { way in showWay(way) }) { meal in insert(meal, close: true) }
         case .quick:
-            LogQuickTab(date: date) { meal in insert(meal, close: true) }
+            if Z2QuickEntry.isOn() {
+                Z2QuickEntryView(date: date) { meal in insert(meal, close: true) }
+            } else {
+                LogQuickTab(date: date) { meal in insert(meal, close: true) }
+            }
         case .library:
             LogLibraryTab(date: date) { meal, close in insert(meal, close: close) }
         }
@@ -453,7 +457,7 @@ struct QuickAddView: View {
                                     planItemID: draft.planItemID, planDay: draft.planDay, asPlate: asPlate,
                                     resolution: resolution, context: context)
         guard !booked.isEmpty else { return }
-        Haptics.success()
+        if !UndoBar.isActive() { Haptics.success() }  // GP-0085 (D255): Stufe 2 meldet das Speichern über Z2Haptics
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
         if asPlate {
             plate.clear()
@@ -1161,11 +1165,9 @@ struct LogQuickTab: View {
                         .font(GPText.body.font)
                 }
                 Button(BookingLabel.confirm(booking, fallback: T("quick.add"))) {
-                    let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
-                    let meal = Meal(date: date, name: title.isEmpty ? T("quick.defaultName") : title, kcal: Units.kcal(fromDisplay: kcal ?? 0).rounded(),
-                                    protein: protein ?? 0, carbs: carbs ?? 0, fat: fat ?? 0, origin: .own)
-                    // Alkohol als eigener Wert (Nährstoff-Übersicht); leer = nicht bekannt, nie 0.
-                    if tracksAlcohol, let grams = alcohol, grams >= 0 { meal.micros = [NutrientCatalog.alcohol.key: grams] }
+                    // Ein gemeinsamer Weg mit Stufe 2 (`Z2QuickEntry.meal`, D279): keine zweite Wahrheit.
+                    let meal = Z2QuickEntry.meal(date: date, name: name, kcalShown: kcal, protein: protein, carbs: carbs, fat: fat,
+                                                 alcohol: alcohol, tracksAlcohol: tracksAlcohol, defaultName: T("quick.defaultName"))
                     onAdd(meal)
                 }
                 .fontWeight(.semibold)

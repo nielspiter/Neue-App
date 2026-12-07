@@ -198,11 +198,21 @@ enum P7Water {
 
 extension WatchDaySnapshot {
     /// Paket P7: Wasser für die Uhr dazulegen. Nicht erlaubt (aus oder Schutzfall): kein Wasser, keine Zahl.
+    /// GP-0164: zahlenarm „+1 Glas“ ohne Gläserzahl, darum geht die Zahl dann gar nicht erst zur Uhr.
     func withWater(allowed: Bool, glasses: Int, countedIDs: [String]) -> WatchDaySnapshot {
         var out: WatchDaySnapshot = self
+        let count: Bool = allowed && showsGlassCount
         out.waterOn = allowed
-        out.glasses = allowed ? max(glasses, 0) : 0
-        out.countedWaterIDs = allowed ? countedIDs : []
+        out.glasses = count ? max(glasses, 0) : 0
+        out.countedWaterIDs = count ? countedIDs : []
+        return out
+    }
+
+    /// GP-0163: Zahlen in den Komplikationen nach derselben Regel wie der Sperrbildschirm des iPhones
+    /// (`ProtectionGate.lockScreenNumbers`): nur nach Wahl, nie zahlenarm oder im Schutzfall.
+    func withLockNumbers(stored: Bool, gate: GateState) -> WatchDaySnapshot {
+        var out: WatchDaySnapshot = self
+        out.lockNumbers = ProtectionGate.lockScreenNumbers(stored: stored, gate)
         return out
     }
 }

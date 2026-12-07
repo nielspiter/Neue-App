@@ -212,7 +212,8 @@ extension Meal {
 
 extension WatchDaySnapshot {
     /// Tageswerte für die Uhr aus denselben Quellen wie Widget und „Heute“. Im Schutzfall ohne Ziel und ohne Restzahl;
-    /// bei Essstörung ohne letzte Wiegung als Zahl.
+    /// bei Essstörung ohne letzte Wiegung als Zahl. GP-0164: zahlenarm oder Schutzfall nur Kennung und Uhrzeit je
+    /// Mahlzeit (`dataSparse()`).
     static func make(todayMeals: [Meal], favorites: [FavoriteMeal], weights: [WeightEntry], plan: GainPlan?,
                      gate: GateState? = nil, now: Date = .now, calendar: Calendar = .current) -> WatchDaySnapshot {
         let protection = Protection(plan: plan)
@@ -238,6 +239,7 @@ extension WatchDaySnapshot {
             return WatchFavorite(id: f.key, name: f.name, kcal: f.kcal.rounded(), low: low.rounded(), high: high.rounded(),
                                  protein: f.protein.rounded())
         }
+        // GP-0164: Im Schutzfall und zahlenarm nur, was die Uhr zeigt (keine kcal, keine Summen, keine Namen).
         return WatchDaySnapshot(
             day: calendar.startOfDay(for: now),
             kcal: totals.kcal.rounded(), kcalLow: span.low.rounded(), kcalHigh: span.high.rounded(),
@@ -246,6 +248,6 @@ extension WatchDaySnapshot {
             kcalTarget: calm ? 0 : targets.kcal.rounded(), proteinTarget: calm ? 0 : targets.protein.rounded(),
             calm: calm, massUnit: Units.symbol(Units.mass), energyUnit: Units.symbol(Units.energy),
             lastWeightKg: lastWeight, meals: Array(meals), favorites: Array(favs), numberFree: numberFree
-        )
+        ).dataSparse()
     }
 }

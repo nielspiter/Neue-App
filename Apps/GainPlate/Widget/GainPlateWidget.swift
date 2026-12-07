@@ -17,6 +17,8 @@ struct GainPlateWidgetBundle: WidgetBundle {
         DayWidget()
         PhotoWidget()
         ActionsWidget()
+        // GP-0132 (Nr. 94): Live-Aktivität „Noch offen heute“ (startet nur die App, nur nach eigener Wahl).
+        KcalLiveActivity()
     }
 }
 
@@ -154,6 +156,8 @@ struct DayWidget: Widget {
 
 struct DayWidgetView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.isLuminanceReduced) private var luminanceReduced
+    @Environment(\.showsWidgetContainerBackground) private var showsContainerBackground
     let entry: DayEntry
 
     static let accent = Color(red: 1, green: 0.353, blue: 0.122)
@@ -172,11 +176,24 @@ struct DayWidgetView: View {
         family == .accessoryInline || family == .accessoryCircular || family == .accessoryRectangular
     }
 
+    /// StandBy/gedimmt: Zahlen wie auf dem Sperrbildschirm (GP-0162).
+    private var standByLike: Bool {
+        GainWidget.isStandByLike(luminanceReduced: luminanceReduced, showsContainerBackground: showsContainerBackground)
+    }
+
     /// Schutzprüfung der App (F5): zahlenarm und Schutzfall überall ohne Zahlen; Sperrbildschirm nur nach Wahl.
     private var hidesNumbers: Bool {
-        if entry.numberFree { return true }
-        return isLockScreen && !entry.lockNumbers
+        GainWidget.hidesNumbers(numberFree: entry.numberFree, lockNumbers: entry.lockNumbers, isLockScreen: isLockScreen,
+                                standByLike: standByLike)
     }
+
+    /// GP-0163: Mahlzeitname nur ohne StandBy, Schutzfall und zahlenarme Ansicht.
+    private var hidesMealName: Bool {
+        !GainWidget.showsMealName(standByLike: standByLike, numberFree: entry.numberFree)
+    }
+
+    /// GP-0163: Gläserzahl nur ohne Schutzfall und zahlenarme Ansicht.
+    private var hidesGlassCount: Bool { !GainWidget.showsGlassCount(numberFree: entry.numberFree) }
 
     @ViewBuilder private var content: some View {
         if entry.values != nil && hidesNumbers {
@@ -226,9 +243,11 @@ struct DayWidgetView: View {
                 Spacer(minLength: 0)
                 Text(W("prot4.widget.neutral")).font(.headline)
                 Spacer(minLength: 0)
-                // Paket P7: auch ohne Zahlen eintragen (Knöpfe ohne Zahl zu Kalorien).
+                // Paket P7: auch ohne Zahlen eintragen (Knöpfe ohne Zahl zu Kalorien). Schutzfall und zahlenarm
+                // (GP-0163): ohne Mahlzeitnamen und ohne Gläserzahl.
                 if family == .systemLarge, !entry.buttons.isEmpty {
-                    WidgetActionButtons(info: entry.buttons, vertical: true)
+                    WidgetActionButtons(info: entry.buttons, vertical: true, hidesMealName: hidesMealName,
+                                        hidesGlassCount: hidesGlassCount)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -436,7 +455,7 @@ struct DayWidgetView: View {
             Spacer(minLength: 0)
             HStack(spacing: 6) {
                 if !entry.buttons.isEmpty {
-                    WidgetActionButtons(info: entry.buttons)
+                    WidgetActionButtons(info: entry.buttons, hidesMealName: hidesMealName, hidesGlassCount: hidesGlassCount)
                 }
                 Spacer(minLength: 0)
                 if entry.photoButton {

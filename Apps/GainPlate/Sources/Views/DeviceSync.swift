@@ -19,6 +19,8 @@ struct DeviceSync: ViewModifier {
     private var week: [GainWidgetDay] { GainWidgetDay.week(meals: meals, plan: planStore.plan) }
     /// Zahlenarm (AD-ZAHL): gelesen, damit die Uhr bei jedem Wechsel neu bekommt, was sie zeigen darf (F5).
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    /// GP-0163: Schalter „Zahlen auf dem Sperrbildschirm“ gilt auch für die Komplikationen der Uhr.
+    @AppStorage(ProtectionDefaults.lockNumbersKey) private var lockNumbers = ProtectionDefaults.lockNumbers
     /// Paket P7: Wasser für Uhr und Widget-Knopf „+1 Glas“.
     @AppStorage(EverydaySettings.waterOnKey) private var waterOn = EverydaySettings.waterOn
     /// Paket P7: heutige Gläser und die schon gezählten Uhr-Gläser (liegen in einer Tabelle, darum neu gelesen bei
@@ -36,10 +38,15 @@ struct DeviceSync: ViewModifier {
         WatchDaySnapshot.make(todayMeals: meals.on(.now), favorites: favorites, weights: Array(weights.prefix(1)),
                               plan: planStore.plan, gate: gate)
             .withWater(allowed: waterAllowed, glasses: water.glasses, countedIDs: water.countedIDs)
+            .withLockNumbers(stored: lockNumbers, gate: gate)
     }
 
     /// Paket P7: letzte Mahlzeit für den Widget-Knopf „Nochmal“.
-    private var lastMeal: WidgetLastMeal? { WidgetLastMeal.latest(in: Array(meals.prefix(40))) }
+    /// GP-0163: Im Schutzfall und zahlenarm ohne Namen; ändert sich der Zustand, wird die Ablage neu geschrieben und ein
+    /// schon abgelegter Name damit gelöscht.
+    private var lastMeal: WidgetLastMeal? {
+        WidgetLastMeal.storable(WidgetLastMeal.latest(in: Array(meals.prefix(40))), hidesName: gate.numberFree)
+    }
 
     /// Paket P7: Was das Widget über Wasser weiß (eingeschaltet und erlaubt, heutige Gläser).
     private var widgetWater: [Int] { [waterAllowed ? 1 : 0, water.glasses] }

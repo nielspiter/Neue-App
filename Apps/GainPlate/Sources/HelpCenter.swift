@@ -10,6 +10,8 @@ enum HelpCenter {
         case energy, protein, macros, weightTrend, weighing, goalGain, goalMaintain, goalLose, loseSafety, appetite
         case training, programStyles, weekBudget, barcode, ownFoods, weekPlan, health, reminders, backup, missedDays
         case eatingOut
+        // GP-0093 (D263): Artikel zu den neuen Funktionen der Stufe 2; Texte und Sichtbarkeit in `Z2HelpArticles.swift`.
+        case weekStrip, originValues, pace, bmi, photoPrivacy
 
         var id: String { rawValue }
 
@@ -36,7 +38,7 @@ enum HelpCenter {
             case .range: return T("help3.range.title")
             case .question: return T("help3.question.title")
             case .logging: return T("help3.logging.title")
-            case .diary: return NewSurface.isOn ? T("ns.help3.diary.title") : T("help3.diary.title")
+            case .diary: return NewSurface.isOn ? T(Stage2Wording.key("ns.help3.diary.title")) : T("help3.diary.title")
             case .weekly: return T("help3.weekly.title")
             case .expenditure: return T("help3.expenditure.title")
             case .protection: return T("help3.protection.title")
@@ -49,17 +51,17 @@ enum HelpCenter {
 
         var body: String {
             switch self {
-            case .map: return NewSurface.isOn ? T("ns.help3.map.body") : T("help3.map.body")
+            case .map: return NewSurface.isOn ? T(Stage2Wording.key("ns.help3.map.body")) : T("help3.map.body")
             case .range: return T("help3.range.body")
             case .question: return T("help3.question.body")
-            case .logging: return NewSurface.isOn ? T("ns.help3.logging.body") : T("help3.logging.body")
-            case .diary: return NewSurface.isOn ? T("ns.help3.diary.body") : T("help3.diary.body")
+            case .logging: return NewSurface.isOn ? T(Stage2Wording.key("ns.help3.logging.body")) : T("help3.logging.body")
+            case .diary: return NewSurface.isOn ? T(Stage2Wording.key("ns.help3.diary.body")) : T("help3.diary.body")
             case .weekly: return T("help3.weekly.body")
             case .expenditure: return T("help3.expenditure.body")
             case .protection: return NewSurface.isOn ? T("ns.help3.protection.body") : T("help3.protection.body")
             case .data: return T("help3.data.body")
             case .subscription: return T("help3.subscription.body")
-            case .shortcuts: return T("help3.shortcuts.body")
+            case .shortcuts: return NewSurface.isOn ? T(Stage2Wording.key("help3.shortcuts.body")) : T("help3.shortcuts.body")
             default: return P8Help.body(self)
             }
         }
@@ -70,13 +72,13 @@ enum HelpCenter {
             case .map: return NewSurface.isOn ? T("ns.help3.map.where") : T("help3.map.where")
             case .range: return NewSurface.isOn ? T("ns.help3.range.where") : T("help3.range.where")
             case .question: return T("help3.question.where")
-            case .logging: return NewSurface.isOn ? T("ns.help3.logging.where") : T("help3.logging.where")
-            case .diary: return NewSurface.isOn ? T("ns.help3.diary.where") : T("help3.diary.where")
-            case .weekly: return NewSurface.isOn ? T("ns.help3.weekly.where") : T("help3.weekly.where")
+            case .logging: return NewSurface.isOn ? T(Stage2Wording.key("ns.help3.logging.where")) : T("help3.logging.where")
+            case .diary: return NewSurface.isOn ? T(Stage2Wording.key("ns.help3.diary.where")) : T("help3.diary.where")
+            case .weekly: return NewSurface.isOn ? T(Stage2Wording.key("ns.help3.weekly.where")) : T("help3.weekly.where")
             case .expenditure: return NewSurface.isOn ? T("ns.help3.expenditure.where") : T("help3.expenditure.where")
-            case .protection: return NewSurface.isOn ? T("ns.help3.protection.where") : T("help3.protection.where")
-            case .data: return NewSurface.isOn ? T("ns.help3.data.where") : T("help3.data.where")
-            case .subscription: return NewSurface.isOn ? T("ns.help3.subscription.where") : T("help3.subscription.where")
+            case .protection: return NewSurface.isOn ? T(Stage2Wording.key("ns.help3.protection.where")) : T("help3.protection.where")
+            case .data: return NewSurface.isOn ? T(Stage2Wording.key("ns.help3.data.where")) : T("help3.data.where")
+            case .subscription: return NewSurface.isOn ? T(Stage2Wording.key("ns.help3.subscription.where")) : T("help3.subscription.where")
             case .shortcuts: return NewSurface.isOn ? T("ns.help3.shortcuts.where") : T("help3.shortcuts.where")
             default: return P8Help.whereToFind(self)
             }

@@ -5,6 +5,8 @@ import PhotoCore
 /// Rot für „zu wenig“ oder „zu viel“ (Schutz vor Druck); nur sichtbar, wo Zahlen gezeigt werden dürfen.
 struct NewDaySheet: View {
     let summary: NewTodaySummary
+    /// GP-0118: Plan für die Tageswertung (Stufe 2). Ohne Plan gibt es keine Wertung (keine Ersatz-Ziele).
+    var plan: GainPlan? = nil
     @Environment(\.dismiss) private var dismiss
     private var style: SurfaceStyle { SurfaceStyle.current }
 
@@ -12,6 +14,10 @@ struct NewDaySheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: style.spacing.m) {
+                    // GP-0118: Tageswertung nur Stufe 2 und nie im Schutzfall (dort bleibt „erreicht/noch offen“).
+                    if showsScore {
+                        NewDayScoreCard(score: NewDayScore.score(summary: summary, hasPlan: plan != nil))
+                    }
                     row(T("macro.kcal"), eaten: shownKcal, target: summary.targets.kcal, unit: "kcal",
                         color: style.kcalAccent.color)
                     ForEach(style.macroOrder, id: \.self) { macro in
@@ -25,8 +31,10 @@ struct NewDaySheet: View {
                     } label: {
                         Label(T("ns.rings.title"), systemImage: "info.circle")
                             .font(.subheadline)
+                            // DA-0027: Stufe 2 mindestens 44 pt Tippfläche.
+                            .frame(minHeight: NewDayStatus.isStage2() ? 44 : nil, alignment: .leading)
                     }
-                    Text(T("ns.day.note"))
+                    Text(T(showsScore ? "ns.day.score.note" : "ns.day.note"))
                         .font(.footnote)
                         .foregroundColor(style.secondaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
@@ -40,6 +48,10 @@ struct NewDaySheet: View {
                 ToolbarItem(placement: .confirmationAction) { Button(T("common.close")) { dismiss() } }
             }
         }
+    }
+
+    private var showsScore: Bool {
+        NewDayScore.isShown(stage2: NewDayScore.isStage2(), gate: GateState.current(plan: plan))
     }
 
     private var shownKcal: Double {
@@ -56,11 +68,11 @@ struct NewDaySheet: View {
 
     private func row(_ title: String, eaten: Double, target: Double, unit: String, color: Color) -> some View {
         let share: Double = target > 0 ? min(max(eaten / target, 0), 1) : 0
-        let reached: Bool = target > 0 && eaten >= target * 0.95
+        let reached: Bool = NewDayStatus.reached(eaten: eaten, target: target)
         return VStack(alignment: .leading, spacing: style.spacing.xs) {
-            HStack {
+            Z2TwoPart(minGap: 0) {
                 Text(title).font(.headline).foregroundColor(style.primaryText.color)
-                Spacer()
+            } trailing: {
                 Text(T("ns.day.of", eaten.whole, target.whole, unit))
                     .font(.subheadline).monospacedDigit()
                     .foregroundColor(style.secondaryText.color)
@@ -73,9 +85,18 @@ struct NewDaySheet: View {
             }
             .frame(height: 8)
             .accessibilityHidden(true)
-            Text(reached ? T("ns.day.reached") : T("ns.day.open"))
-                .font(.caption)
-                .foregroundColor(style.secondaryText.color)
+            HStack(spacing: style.spacing.xs) {
+                // D220 (Stufe 2): Haken statt Farbe; der Text sagt es schon, darum für Vorlesen ausgeblendet.
+                if let symbol = NewDayStatus.symbol(reached: reached, stage2: NewDayStatus.isStage2()) {
+                    Image(systemName: symbol)
+                        .font(.caption)
+                        .foregroundColor(style.primaryText.color)
+                        .accessibilityHidden(true)
+                }
+                Text(reached ? T("ns.day.reached") : T("ns.day.open"))
+                    .font(.caption)
+                    .foregroundColor(style.secondaryText.color)
+            }
         }
         .surfaceCard()
         .accessibilityElement(children: .combine)

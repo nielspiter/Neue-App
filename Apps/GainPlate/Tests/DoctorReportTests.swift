@@ -13,13 +13,19 @@ final class DoctorReportTests: XCTestCase {
         ]))
     }
 
+    /// Fester Zeitpunkt am heutigen Tag, 20 Uhr: `day(0)` (12 Uhr) liegt so nie in der Zukunft,
+    /// egal zu welcher Uhrzeit die CI läuft.
+    private var fixedNow: Date {
+        calendar.date(byAdding: .hour, value: 20, to: calendar.startOfDay(for: Date()))!
+    }
+
     private func day(_ offset: Int, hour: Int = 12, now: Date) -> Date {
         let start = calendar.startOfDay(for: now)
         return calendar.date(byAdding: .hour, value: hour, to: calendar.date(byAdding: .day, value: -offset, to: start)!)!
     }
 
     func testLowIncompleteAndNotLoggedAreKeptApart() {
-        let now = Date()
+        let now = fixedNow
         let p = plan()
         let full = p.kcalTarget(on: day(0, now: now))
         let meals = [
@@ -38,7 +44,7 @@ final class DoctorReportTests: XCTestCase {
     }
 
     func testWeightTrendNeedsAWeekBetweenWeighIns() {
-        let now = Date()
+        let now = fixedNow
         let weights = [WeightEntry(date: day(14, now: now), kg: 60), WeightEntry(date: day(0, hour: 0, now: now), kg: 61)]
         let report = DoctorReport.make(meals: [], weights: weights, plan: nil, marks: [:], days: 28,
                                        includeNumbers: true, now: now)
@@ -51,7 +57,7 @@ final class DoctorReportTests: XCTestCase {
     }
 
     func testWithoutConsentNoCaloriesOrProteinAppear() {
-        let now = Date()
+        let now = fixedNow
         let meals = [Meal(date: day(0, now: now), name: "a", kcal: 900, protein: 50)]
         let report = DoctorReport.make(meals: meals, weights: [], plan: plan(), marks: [:], days: 14,
                                        includeNumbers: false, now: now)

@@ -3,44 +3,97 @@ import PhotoCore
 
 /// Wisch-Karten unter der Wochenleiste (D22, Leitbild Cal AI): 1 Kalorien + Makros, 2 Ballaststoffe/Zucker/Natrium,
 /// 3 Wasser. Punkte darunter zeigen die Seite. Karte 3 nur, wenn der Schutz Wasser zeigt.
+/// GP-0116: In Stufe 2 mit Apple Health stehen auf Karte 3 oben „Schritte“ und „Verbrannt“ (`Z2ActivityCards`), Wasser darunter.
 struct NewTodayPages<First: View>: View {
     let meals: [Meal]
     let showsWater: Bool
     let isToday: Bool
     let day: Date
+    /// GP-0049: Richtwerte unter den Ringen nur, wenn der Schutz Nährwert-Ziele zeigt (sonst nur die Zahl).
+    var showsTargets: Bool = true
     @ViewBuilder let first: () -> First
     @State private var page = 0
     @State private var glasses = 0
+    /// GP-0059 (D229): Blatt „Wasser eintragen“, nur Stufe 2.
+    @State private var showsWaterSheet = false
     @AppStorage(EverydaySettings.glassMlKey) private var glassMl = EverydaySettings.glassMl
+    // GP-0116: Schutz-Zustand für die Karten „Schritte“ und „Verbrannt“ (wie auf `NewTodayView`).
+    @Environment(PlanStore.self) private var planStore
+    @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    @AppStorage(HealthSettings.readSteps) private var readSteps = false
+    @AppStorage(HealthSettings.readActiveEnergy) private var readEnergy = false
+    private var activityGate: GateState {
+        GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
+    }
+    private var showsActivity: Bool {
+        Z2Activity.showsCards(active: Z2Activity.isActive(), healthAvailable: HealthBridge.isAvailable, gate: activityGate)
+    }
+    private var showsThird: Bool { showsWater || showsActivity }
 
     private var style: SurfaceStyle { SurfaceStyle.current }
-    private var count: Int { showsWater ? 3 : 2 }
+    private var count: Int { showsThird ? 3 : 2 }
     /// D113: Höhe wächst mit der Schriftgröße, damit Texte in den Karten nicht abgeschnitten werden (Fotolauf n18).
     @ScaledMetric(relativeTo: .body) private var pageHeight: CGFloat = 400
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// GP-0080 (D250): Stufe 2 bei größter Schrift: alle Karten untereinander statt Wischen in fester Höhe (nichts wird abgeschnitten).
+    private var xxl: Bool { Z2XxlLayout.stacked(for: typeSize, stage2: SurfaceStyle.isStage2()) }
 
     var body: some View {
         VStack(spacing: style.spacing.s) {
-            TabView(selection: $page) {
-                first().frame(maxHeight: .infinity, alignment: .top).tag(0)
-                microPage.frame(maxHeight: .infinity, alignment: .top).tag(1)
-                if showsWater { waterPage.frame(maxHeight: .infinity, alignment: .top).tag(2) }
-            }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            .frame(height: pageHeight)
-            HStack(spacing: 6) {
-                ForEach(0..<count, id: \.self) { index in
-                    Circle()
-                        .fill(index == page ? style.primaryText.color : style.cardBorder.color)
-                        .frame(width: 7, height: 7)
+            if xxl {
+                first()
+                microPage
+                if showsThird { thirdPage }
+            } else if Z2TodayOneCard.isOn() {
+                // GP-0039: eine Karte mit „Mehr Nährwerte“ (nur Stufe 2 und Startargument -todayOneCard YES).
+                Z2TodayOneCardLayout(showsWater: showsThird, first: first, micro: { microPage }, water: { thirdPage })
+            } else {
+                TabView(selection: $page) {
+                    first().frame(maxHeight: .infinity, alignment: .top).tag(0)
+                    microPage.frame(maxHeight: .infinity, alignment: .top).tag(1)
+                    if showsThird { thirdPage.frame(maxHeight: .infinity, alignment: .top).tag(2) }
                 }
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                .frame(height: pageHeight)
+                HStack(spacing: 6) {
+                    ForEach(0..<count, id: \.self) { index in
+                        Circle()
+                            .fill(index == page ? style.primaryText.color : style.cardBorder.color)
+                            .frame(width: 7, height: 7)
+                    }
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("ns.pages.a11y", page + 1, count))
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("ns.pages.a11y", page + 1, count))
         }
         // D113: über „Bedienungshilfen 1“ werden große Zahl und Ring nicht weiter vergrößert (wie die Wochenleiste).
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .onAppear { glasses = EverydayLog.standard.glasses(on: day) }
+        .onAppear {
+            glasses = EverydayLog.standard.glasses(on: day)
+            if showsWater && isToday && Z2WaterSheet.opensAtStart() { showsWaterSheet = true }
+        }
+        .sheet(isPresented: $showsWaterSheet, onDismiss: { glasses = EverydayLog.standard.glasses(on: day) }) {
+            Z2WaterSheetView(day: day)
+        }
         .onChange(of: day) { _, new in glasses = EverydayLog.standard.glasses(on: new) }
+        // GP-0116: Werte aus Apple Health lesen, auch ohne Wischen (das Tagesziel braucht sie schon auf Karte 1).
+        .task(id: "\(HealthMerge.dayKey(day))|\(readSteps)|\(readEnergy)|\(scenePhase == .active)|\(showsActivity)") {
+            guard showsActivity, scenePhase == .active else { return }
+            await Z2ActivityStore.shared.load(day: day)
+        }
+    }
+
+    // MARK: Karte 3 (GP-0116: Bewegung oben, Wasser darunter)
+
+    @ViewBuilder
+    private var thirdPage: some View {
+        VStack(alignment: .leading, spacing: style.spacing.s) {
+            if showsActivity {
+                Z2ActivityCards(day: day, isToday: isToday, showsBurned: Z2Activity.showsBurned(activityGate))
+            }
+            if showsWater { waterPage }
+        }
     }
 
     // MARK: Karte 2
@@ -48,23 +101,32 @@ struct NewTodayPages<First: View>: View {
     private var microPage: some View {
         let micros = NewTodayMicros.make(meals: meals)
         return VStack(alignment: .leading, spacing: style.spacing.s) {
-            HStack(spacing: style.spacing.s) {
-                ForEach(micros.values, id: \.key) { value in
-                    VStack(alignment: .leading, spacing: style.spacing.xs) {
-                        Text(NewTodayMicros.text(value))
-                            .font(.title3.weight(.semibold)).monospacedDigit()
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                            .foregroundColor(style.primaryText.color)
-                        Text(T(value.titleKey))
-                            .font(.caption).lineLimit(1).minimumScaleFactor(0.7)
-                            .foregroundColor(style.secondaryText.color)
+            if Z2MicroRings.isOn() {
+                // GP-0049 (D219): drei kleine Ringe statt reiner Zahlen, nur in Stufe 2.
+                Z2XxlStack(alignment: .top, spacing: style.spacing.s) {
+                    ForEach(Z2MicroRings.rings(from: micros, showsTargets: showsTargets), id: \.key) { ring in
+                        Z2MicroRingView(ring: ring, style: style)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .surfaceCard()
-                    .accessibilityElement(children: .combine)
+                }
+            } else {
+                HStack(spacing: style.spacing.s) {
+                    ForEach(micros.values, id: \.key) { value in
+                        VStack(alignment: .leading, spacing: style.spacing.xs) {
+                            Text(NewTodayMicros.text(value))
+                                .font(.title3.weight(.semibold)).monospacedDigit()
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                                .foregroundColor(style.primaryText.color)
+                            Text(T(value.titleKey))
+                                .font(.caption).lineLimit(1).minimumScaleFactor(0.7)
+                                .foregroundColor(style.secondaryText.color)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .surfaceCard()
+                        .accessibilityElement(children: .combine)
+                    }
                 }
             }
-            Text(T("ns.micro.note"))
+            Text(Z2MicroRings.isOn() && showsTargets ? T("ns.micro.note") + " " + T("ns.micro.ring.note") : T("ns.micro.note"))
                 .font(.footnote)
                 .foregroundColor(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
@@ -77,31 +139,35 @@ struct NewTodayPages<First: View>: View {
     private var waterPage: some View {
         let ml: Int = EverydayRules.milliliters(glasses: glasses, glassMl: glassMl)
         return VStack(alignment: .leading, spacing: style.spacing.s) {
-            HStack(alignment: .firstTextBaseline) {
-                Label(T("alltag.water.title"), systemImage: "drop")
-                    .font(.headline)
-                    .foregroundColor(style.primaryText.color)
-                Spacer()
-                Text("\(ml) ml")
-                    .font(.title2.weight(.bold)).monospacedDigit()
-                    .foregroundColor(style.primaryText.color)
+            VStack(alignment: .leading, spacing: style.spacing.s) {
+                Z2TwoPart(alignment: .firstTextBaseline, minGap: 0) {
+                    Label(T("alltag.water.title"), systemImage: "drop")
+                        .font(.headline)
+                        .foregroundColor(style.primaryText.color)
+                } trailing: {
+                    Text("\(ml) ml")
+                        .font(.title2.weight(.bold)).monospacedDigit()
+                        .foregroundColor(style.primaryText.color)
+                }
+                Text(T("alltag.water.glasses", glasses))
+                    .font(.subheadline)
+                    .foregroundColor(style.secondaryText.color)
             }
-            Text(T("alltag.water.glasses", glasses))
-                .font(.subheadline)
-                .foregroundColor(style.secondaryText.color)
+            .modifier(Z2VoiceSummary(label: Z2Voice.isOn() ? T("s2.voice.water.summary", ml, glasses) : nil))
             if isToday {
-                HStack(spacing: style.spacing.s) {
+                Z2XxlStack(spacing: style.spacing.s) {
                     // Schnellknöpfe wie im Leitbild (D24): Glas, Flasche, große Flasche, in Gläsern gezählt.
                     ForEach(NewWaterAmounts.quickGlasses, id: \.self) { count in
                         let ml: Int = NewWaterAmounts.milliliters(glasses: count, glassMl: glassMl)
                         Button {
                             change(count)
                         } label: {
-                            Text("+\(ml) ml").font(.subheadline.weight(.semibold)).lineLimit(1)
-                                .minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+                            Text("+\(ml) ml").font(.subheadline.weight(.semibold))
+                                .z2NumberLine(minScale: 0.7).frame(maxWidth: .infinity)
                         }
                         .buttonStyle(SurfacePrimaryButtonStyle())
                         .accessibilityLabel(T("ns.water.add.a11y", ml))
+                        .accessibilityHint(Z2Voice.isOn() ? T("s2.voice.water.add.hint") : "")
                     }
                     Button {
                         change(-1)
@@ -111,6 +177,17 @@ struct NewTodayPages<First: View>: View {
                     .buttonStyle(SurfaceSecondaryButtonStyle())
                     .disabled(glasses == 0)
                     .accessibilityLabel(T("alltag.water.remove"))
+                    .accessibilityHint(Z2Voice.isOn() ? T("s2.voice.water.remove.hint") : "")
+                }
+                if Z2WaterSheet.isOn() {
+                    Button {
+                        showsWaterSheet = true
+                    } label: {
+                        Label(T("z2.water.sheet.open"), systemImage: "drop.circle")
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(SurfaceSecondaryButtonStyle())
+                    .accessibilityHint(T("z2.water.sheet.open.hint"))
                 }
             }
         }

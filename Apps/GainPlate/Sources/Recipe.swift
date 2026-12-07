@@ -104,7 +104,7 @@ enum Recipe {
             title: T("scan.title"),
             // Ein fester Hinweis statt drei wechselnder: Größenbezug im Bild (G-15-Hebel 2), die KI nennt ihn als `size_anchor`.
             tips: [T("scan.tip.anchor")],
-            analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
+            analyzingSteps: Z2AnalysisSteps.coreStepKeys(stage2: Z2AnalysisSteps.isOn()).map { T($0) },
             descriptionPrompt: T("scan.describe"),
             // Paket P1 Nr. 1: bis zu drei weitere Fotos derselben Mahlzeit (Packung, Soße, andere Seite), nur mit der
             // Einstellung unter Plan › App und Daten › Eintragen (ab Werk aus, `EntryPrefs.extraPhotos`).

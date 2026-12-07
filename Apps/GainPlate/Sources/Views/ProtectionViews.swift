@@ -230,7 +230,9 @@ struct ProtectedPlaceholder: View {
 // MARK: - AD-WIDG Zahlen auf dem Sperrbildschirm
 
 /// App und Daten › Widgets: Sperrbildschirm ab Werk ohne Zahlen (V4); Zahlen nur nach Wahl und nur, wenn der Zustand sie
-/// erlaubt. In der zahlenarmen Ansicht und im Schutzfall zeigen alle Widgets nur „Eintragen“.
+/// erlaubt; der Schalter gilt auch für die Komplikationen der Uhr (GP-0163). In der zahlenarmen Ansicht und im Schutzfall
+/// zeigt „Dein Tag“ statt Zahlen „Eintragen“; die Knöpfe „Nochmal“ und „+1 Glas“ (großes Widget, „Schnell eintragen“)
+/// bleiben, aber ohne Mahlzeitnamen und ohne Gläserzahl; der Name wird dann gar nicht erst in der App-Gruppe abgelegt.
 struct WidgetNumbersSection: View {
     @Environment(PlanStore.self) private var planStore
     @AppStorage(ProtectionDefaults.lockNumbersKey) private var lockNumbers = ProtectionDefaults.lockNumbers

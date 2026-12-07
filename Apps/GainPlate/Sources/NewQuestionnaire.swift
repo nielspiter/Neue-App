@@ -2,9 +2,10 @@ import Foundation
 import PhotoCore
 
 /// Paket P6 des Neuaufbaus: kurzer Fragebogen der neuen Oberfläche, eine Frage je Seite.
-/// Reihenfolge: Start, Ziel (Aufbauen, Halten, Körperumbau), Geschlecht, Geburtsjahr (ab 18), Größe, Gewicht,
-/// Zielgewicht (nur Aufbauen), Alltag, Training, Tempo (nur Aufbauen, mit Folge je Stufe), Gesundheit (nur Körperumbau),
-/// Essstörungs-Frage. Danach folgen wie bisher die Zustimmung zur KI-Auswertung und der fertige Plan (Kern, `CoreRoot`).
+/// Reihenfolge: Start, Ziel (Aufbauen, Halten, Körperumbau), Mut-Seite (GP-0114), Geschlecht, Geburtsjahr (ab 18), Größe,
+/// Gewicht, Zielgewicht (nur Aufbauen), Alltag, Training, Tempo (nur Aufbauen, mit Folge je Stufe), andere Apps und
+/// Hindernisse (GP-0114), Ernährungsform, Wünsche, Gesundheit (nur Körperumbau), Essstörungs-Frage, Apple Health
+/// (GP-0114, nur wenn Health da ist und kein Schutzfall gilt). Danach folgen wie bisher die Zustimmung zur KI-Auswertung und der fertige Plan (Kern, `CoreRoot`).
 /// Der Kern bleibt unverändert; die Rechnung bleibt `GainPlan.make` (keine neue Mathematik).
 /// Weggefallen (Standard, wenn nicht beantwortet): Appetit (Plan wie „mittel“), Trainingsart (Plan wie bisher),
 /// Trainingserfahrung (Standard 1,8 g Eiweiß je kg, keine Änderung an Überschuss und Tempo), Eiweiß-Vorliebe (Standard).
@@ -16,6 +17,90 @@ enum NewQuestionnaire {
     static let wishesID = "wishes"
     static let dietRaws: [String] = ["classic", "pescetarian", "vegetarian", "vegan"]
     static let wishRaws: [String] = ["healthier", "energy", "routine", "strength"]
+
+    // MARK: GP-0114: Seiten wie beim ersten Start von Cal AI, nur mit vorhandenen Fragearten des Kerns.
+    // Die Antworten liegen wie alle anderen nur in `OnboardingStore` auf dem iPhone und ändern den Plan nicht.
+    // „Fragen neu beantworten“ und „Alles löschen“ setzen sie über `core.resetOnboarding()` mit zurück.
+    static let motivationID = "motivation"
+    static let otherAppsID = "otherApps"
+    static let hurdlesID = "hurdles"
+    static let healthID = "healthConnect"
+    static let hurdleRaws: [String] = ["time", "complicated", "appetite", "whatToEat", "results"]
+    /// Neue Antworten dieses Pakets (die Mut-Seite hat keine Antwort).
+    static let gp0114AnswerIDs: [String] = [otherAppsID, hurdlesID, healthID]
+
+    enum HealthChoice {
+        static let connect = "connect"
+        static let later = "later"
+    }
+
+    /// Seite „Apple Health verbinden“: dieselbe Regel wie das bisherige Angebot nach dem Fragebogen
+    /// (`P8Start.offersHealth`): nur wenn Health auf dem Gerät da ist, noch nichts eingeschaltet ist und kein Schutzfall gilt
+    /// (niedriger BMI aus Größe und Gewicht, Essstörungs-Antwort „ja“ oder „möchte ich nicht sagen“).
+    static func showsHealthPage(_ answers: OnboardingAnswers, available: Bool, anyOn: Bool) -> Bool {
+        guard available, !anyOn else { return false }
+        return P8Start.offersHealth(plan: GainPlan.make(from: planAnswers(answers)), available: available, anyOn: anyOn)
+    }
+
+    /// Die Antwort steuert den vorhandenen Weg (`P8StartSteps`, `HealthStartOfferView`): „Verbinden“ zeigt nach den
+    /// Grundlagen die Health-Seite, die gleich Apples Erlaubnis-Abfrage startet; „Später“ überspringt sie. Ohne Antwort
+    /// (alte Oberfläche, Seite nicht gezeigt) bleibt alles wie bisher.
+    static func applyHealthChoice(_ answers: OnboardingAnswers, defaults: UserDefaults = .standard) {
+        switch answers[healthID] {
+        case HealthChoice.connect: defaults.set(false, forKey: P8Start.healthAskedKey)
+        case HealthChoice.later: defaults.set(true, forKey: P8Start.healthAskedKey)
+        default: break
+        }
+    }
+
+    /// Nach „Verbinden“ im Fragebogen startet die Health-Seite die Abfrage selbst (kein zweites Tippen auf „Verbinden“).
+    static func connectsHealthRightAway(_ answers: OnboardingAnswers) -> Bool { answers[healthID] == HealthChoice.connect }
+
+    static var motivationPage: OnboardingQuestion {
+        OnboardingQuestion(
+            id: motivationID, title: T("nq114.motivation.title"), subtitle: T("nq114.motivation.sub"),
+            kind: .info(systemImage: "hand.thumbsup", bullets: [
+                T("nq114.motivation.b1"), T("nq114.motivation.b2"), T("nq114.motivation.b3"), T("nq114.motivation.b4")
+            ])
+        )
+    }
+
+    static var otherAppsPage: OnboardingQuestion {
+        OnboardingQuestion(
+            id: otherAppsID, title: T("nq114.apps.title"), subtitle: T("nq114.apps.sub"),
+            kind: .choice([
+                OnboardingOption("yes", title: T("nq114.apps.yes"), systemImage: "checkmark"),
+                OnboardingOption("no", title: T("nq114.apps.no"), systemImage: "xmark")
+            ]),
+            isSkippable: true
+        )
+    }
+
+    static var hurdlesPage: OnboardingQuestion {
+        OnboardingQuestion(
+            id: hurdlesID, title: T("nq114.hurdles.title"), subtitle: T("nq114.hurdles.sub"),
+            kind: .multiChoice([
+                OnboardingOption("time", title: T("nq114.hurdles.time"), systemImage: "clock"),
+                OnboardingOption("complicated", title: T("nq114.hurdles.complicated"), systemImage: "questionmark.circle"),
+                OnboardingOption("appetite", title: T("nq114.hurdles.appetite"), systemImage: "fork.knife"),
+                OnboardingOption("whatToEat", title: T("nq114.hurdles.whatToEat"), systemImage: "takeoutbag.and.cup.and.straw"),
+                OnboardingOption("results", title: T("nq114.hurdles.results"), systemImage: "chart.line.flattrend.xyaxis")
+            ]),
+            isSkippable: true
+        )
+    }
+
+    static func healthPage(available: @escaping () -> Bool = { HealthBridge.isAvailable },
+                           anyOn: @escaping () -> Bool = { HealthSettings.anyOn }) -> OnboardingQuestion {
+        OnboardingQuestion(
+            id: healthID, title: T("p8.health.title"), subtitle: T("nq114.health.sub"),
+            kind: .choice([
+                OnboardingOption(HealthChoice.connect, title: T("p8.health.connect"), systemImage: "heart.text.square"),
+                OnboardingOption(HealthChoice.later, title: T("p8.health.later"), systemImage: "clock.arrow.circlepath")
+            ]),
+            isVisible: { answers in showsHealthPage(answers, available: available(), anyOn: anyOn()) }
+        )
+    }
 
     static func dietTitle(_ raw: String) -> String {
         switch raw {
@@ -90,7 +175,13 @@ enum NewQuestionnaire {
         let buildOnly: (OnboardingAnswers) -> Bool = { answers in answers["goal"] == buildRaw }
         return [
             Recipe.questions[0],
+            // GP-0120 (Anfang): Seite „Sprache“ direkt nach dem Willkommen, nur Stufe 2 (`Z2StartExtras`).
+            Z2StartExtras.languagePage(),
+            // GP-0120 (Ende)
             OnboardingQuestion(id: "goal", title: T("q.goal.title"), kind: .choice(goalOptions)),
+            // GP-0114: Mut-Seite nach dem Ziel. Ohne Zahlen, ohne Versprechen, ohne Gewicht und Ziel: Die Essstörungs-Frage
+            // kommt erst am Ende, die Seite muss darum auch im Schutzfall passen.
+            motivationPage,
             OnboardingQuestion(
                 id: "sex", title: T("q.sex.title"), subtitle: T("q.sex.sub"),
                 kind: .choice([
@@ -145,8 +236,15 @@ enum NewQuestionnaire {
                     OnboardingOption(Pace.standard.rawValue, title: T("nq6.pace.standard"), subtitle: T("nq6.pace.standard.sub"), systemImage: "gauge.with.dots.needle.50percent"),
                     OnboardingOption(Pace.fast.rawValue, title: T("nq6.pace.fast"), subtitle: T("nq6.pace.fast.sub"), systemImage: "gauge.with.dots.needle.100percent")
                 ]),
-                isVisible: buildOnly
+                // GP-0133 (Nr. 16): In Stufe 2 ersetzt die eigene Seite mit Schieber diese Frage (`Z2StartPace`).
+                isVisible: { answers in buildOnly(answers) && !Z2StartPace.replacesQuestion() }
             ),
+            // GP-0120 (Anfang): „Wie bist du auf GainPlate gekommen?“, nur Stufe 2, nur auf dem iPhone, nie gesendet.
+            Z2StartExtras.sourcePage(),
+            // GP-0120 (Ende)
+            // GP-0114: andere Apps und Hindernisse. Nur auf dem iPhone, ändern den Plan nicht, überspringbar.
+            otherAppsPage,
+            hurdlesPage,
             // D41 (Leitbild Nr. 19 und 20): Ernährungsform und Wünsche. Bleiben nur auf dem iPhone und ändern den Plan nicht.
             OnboardingQuestion(
                 id: dietID, title: T("nq41.diet.title"), subtitle: T("nq41.diet.sub"),
@@ -182,7 +280,13 @@ enum NewQuestionnaire {
                     OnboardingOption("yes", title: T("q.ed.yes")),
                     OnboardingOption("skip", title: T("q.ed.skip"))
                 ])
-            )
+            ),
+            // GP-0114: Apple Health mit „Später“, nach der Essstörungs-Frage, damit der Schutzfall die Seite ausblendet.
+            // Die Mitteilungs-Frage kommt erst nach dem ersten Foto (D48), diese Seite steht also davor.
+            healthPage(),
+            // GP-0116 (D47): „Verbrannte Kalorien zum Tagesziel?“, Standard „Nein“; nur Stufe 2 mit Apple Health und ohne
+            // Schutzfall (`Z2Activity.burnedPage`). Steht nach der Essstörungs-Frage, damit der Schutzfall sie ausblendet.
+            Z2Activity.burnedPage()
         ]
     }
 }

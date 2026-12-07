@@ -853,7 +853,7 @@ Quelle: /mnt/project-files/gainplate/calai-video-auswertung.md, Abschnitt 7 (15 
 | Eigene Vorschau vor der Mitteilungs-Frage | Erinnerungen fragen erst beim Einschalten | nach dem Start prüfen (Kern-Baustein, nicht in diesem Strang) |
 | Ladeseite mit abgehakter Liste | Analyse-Moment aus dem Kern, ohne künstliches Warten | bleibt so |
 | Englische Reste in der deutschen App | GainPlate durchgehend DE/EN, Prüfung `check_strings.py` | Vorteil, schon erledigt |
-| 3 Tage Probe, 34,99 € im Jahr | 14 Tage Test, 31,99 € im Jahr (Einspruchsfrist 11.12.) | nicht anfassen vor 11.12.; 31,99 € liegt ca. 8,6 % unter 34,99 € und damit innerhalb der Preisregel |
+| 3 Tage Probe, 34,99 € im Jahr, 9,99 € im Monat | 14 Tage Test, 29,99 € im Jahr, 8,99 € im Monat (Entscheidung Niels 6.12. 15:56 UTC; Regel: mindestens 10 % unter Cal AI, Endung ,99) | Umsetzung erst mit dem Bezahlseiten-Block ab 12.12.; Beleg Cal AI: Niels' Aufnahme (Inventar Nr. 35/36, „34,99 € billed annually“, „save 71 %“ ⇒ Monat 9,99 €) |
 | Tracking und Werbepartner | Daten nur auf dem iPhone, kein Tracking (PrivacyInfo) | Satz „Kein Tracking, keine Werbung“ auf der Bezahlseite erst nach 11.12. (Bezahlseite bis dahin unverändert) |
 | Tagesscore, Serien, Abzeichen | Serien und Abzeichen aus dem Kern, im Schutzfall aus | kein Tagesscore (wertet Essen, passt nicht zu „ohne Druck“) |
 | Quellen-Seite | Über › Quellen mit Nachweis je Zahl (Nr. 38) | schon erledigt |

@@ -137,6 +137,8 @@ struct WeightEntrySheet: View {
     /// Nach dem Speichern (F-A 4): Datum der gespeicherten Wiegung; dann immer „Im Wochen-Abgleich ansehen“.
     @State private var savedDate: Date?
     @State private var showBasis = false
+    /// GP-0128 (D290): Stufe 2: Speichern hat nicht geklappt; die Eingaben bleiben, die Karte bietet „Nochmal“.
+    @State private var saveFailed = false
 
     init(initial: Double, entry: WeightEntry? = nil) {
         self.entry = entry
@@ -144,7 +146,8 @@ struct WeightEntrySheet: View {
             _kg = State(initialValue: (entry.kg * 10).rounded() / 10)
             _date = State(initialValue: entry.date)
         } else {
-            _kg = State(initialValue: (initial * 2).rounded() / 2)
+            // GP-0083 (D253): Stufe 2 belegt mit dem letzten Wert auf 0,1 vor, sonst wie bisher auf 0,5.
+            _kg = State(initialValue: Z2WeightEntry.isOn() ? Z2WeightEntry.startKg(last: initial) : (initial * 2).rounded() / 2)
         }
     }
 
@@ -169,6 +172,8 @@ struct WeightEntrySheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        // GP-0083 (D253): Stufe 2 zeigt die eine Rückgängig-Leiste auch in diesem Blatt; sonst unverändert.
+        .undoBarInSheet()
         // Paket P7 (Nr. 37): auf dem iPad ein kompaktes Formular in der Mitte statt einer großen Seite.
         .gpFormSheet()
         // Deckende, ruhige Lesefläche (Gegenlesen Aufgaben-2, Bilder 20a/20c): nichts scheint durch.
@@ -232,17 +237,22 @@ struct WeightEntrySheet: View {
 
     private var editor: some View {
             VStack(spacing: 24) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(Units.massNumber(kg))
-                        .font(.system(size: 60, weight: .bold, design: theme.fontDesign))
-                        .monospacedDigit()
-                        .contentTransition(.numericText(value: kg))
-                    Text(Units.massSymbol).font(theme.font(.title2, weight: .semibold)).foregroundStyle(.secondary)
-                }
-                HStack(spacing: 18) {
-                    stepper("minus", -0.1)
-                    Slider(value: $kg, in: 35...200, step: 0.1).tint(Color.primary)
-                    stepper("plus", 0.1)
+                if Z2WeightEntry.isOn() {
+                    // GP-0083 (D253): Stufe 2: großes Feld mit −/+ 0,1.
+                    Z2WeightField(kg: $kg)
+                } else {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(Units.massNumber(kg))
+                            .font(.system(size: 60, weight: .bold, design: theme.fontDesign))
+                            .monospacedDigit()
+                            .contentTransition(.numericText(value: kg))
+                        Text(Units.massSymbol).font(theme.font(.title2, weight: .semibold)).foregroundStyle(.secondary)
+                    }
+                    HStack(spacing: 18) {
+                        stepper("minus", -0.1)
+                        Slider(value: $kg, in: 35...200, step: 0.1).tint(Color.primary)
+                        stepper("plus", 0.1)
+                    }
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     DatePicker(T("weight.date"), selection: $date, in: ...Date(), displayedComponents: .date)
@@ -255,14 +265,8 @@ struct WeightEntrySheet: View {
                 if HealthReader.isAvailable { healthButton }
                 Text(T("weight.hint")).font(GPText.caption.font).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 Spacer()
-                Button(T("common.save")) {
-                    let value = (kg * 10).rounded() / 10
-                    let stored: Date = date
-                    EntryService(context: context).saveWeight(existing: entry, date: stored, kg: value)
-                    Haptics.success()
-                    Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
-                    withAnimation(.snappy) { savedDate = stored }
-                }
+                if saveFailed { Z2SaveFailedCard { saveWeight() } }
+                Button(T("common.save")) { saveWeight() }
                 .surfacePrimaryButton()
                 if let entry {
                     Button(T("common.delete"), role: .destructive) {
@@ -275,6 +279,23 @@ struct WeightEntrySheet: View {
                 }
             }
             .padding(24)
+    }
+
+    private func saveWeight() {
+        let stored: Date = date
+        if Z2WeightEntry.isOn() {
+            // GP-0083 (D253): Stufe 2: Rückgängig über die eine Leiste. GP-0128 (D290): Fehler zeigt eine ehrliche Karte.
+            let value = Z2WeightEntry.storedKg(kg: kg)
+            let state = Z2WeightEntry.commit(existing: entry, date: stored, kg: value, in: context)
+            Z2Motion.change { saveFailed = state == .failed }
+            guard state == .saved else { return }
+        } else {
+            let value = (kg * 10).rounded() / 10
+            EntryService(context: context).saveWeight(existing: entry, date: stored, kg: value)
+        }
+        Haptics.success()
+        Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
+        withAnimation(.snappy) { savedDate = stored }
     }
 
     /// Letztes Gewicht aus Apple Health übernehmen (nur lesen, nur auf Tippen). Der Wert landet wie ein

@@ -28,10 +28,13 @@ struct WatchHomeView: View {
                     } label: {
                         WatchRow(title: WT("watch.quick.title"), subtitle: WT("watch.quick.why"), symbol: "plus.circle")
                     }
-                    NavigationLink {
-                        WatchFavoritesView()
-                    } label: {
-                        WatchRow(title: WT("watch.favorites.title"), subtitle: WT("watch.favorites.why"), symbol: "star")
+                    // GP-0164: Favoriten nur mit Namen; im Schutzfall und zahlenarm vorerst ausgeblendet.
+                    if store.today?.showsFavorites ?? true {
+                        NavigationLink {
+                            WatchFavoritesView()
+                        } label: {
+                            WatchRow(title: WT("watch.favorites.title"), subtitle: WT("watch.favorites.why"), symbol: "star")
+                        }
                     }
                     NavigationLink {
                         WatchDayListView()
@@ -47,7 +50,7 @@ struct WatchHomeView: View {
                 // Paket P7: Wasser, nur wenn auf dem iPhone eingeschaltet (nie im Schutzfall).
                 if store.today?.waterOn == true {
                     Section {
-                        WatchWaterRow()
+                        WatchWaterRow(showsCount: store.today?.showsGlassCount ?? false)
                     }
                 }
                 if store.waiting > 0 {
@@ -188,8 +191,10 @@ struct WatchVoiceView: View {
 }
 
 /// Wasser: heute in Gläsern und „+1 Glas“. Ohne Ziel und ohne Aufforderung, wie auf dem iPhone.
+/// GP-0164: Zahlenarm nur „+1 Glas“, ohne „Heute 3 Gläser“.
 struct WatchWaterRow: View {
     @EnvironmentObject private var store: WatchStore
+    var showsCount: Bool = true
     @State private var taps = 0
 
     var body: some View {
@@ -200,13 +205,15 @@ struct WatchWaterRow: View {
                 Image(systemName: "drop.fill").foregroundStyle(accent)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(WT("p7.watch.water.add")).font(.body)
-                    Text(WT("p7.watch.water.today", store.shownGlasses))
-                        .font(.caption2).foregroundStyle(.secondary).monospacedDigit()
+                    if showsCount {
+                        Text(WT("p7.watch.water.today", store.shownGlasses))
+                            .font(.caption2).foregroundStyle(.secondary).monospacedDigit()
+                    }
                 }
             }
         }
         .sensoryFeedback(.success, trigger: taps)
-        .accessibilityHint(WT("p7.watch.water.today", store.shownGlasses))
+        .accessibilityHint(showsCount ? WT("p7.watch.water.today", store.shownGlasses) : "")
     }
 }
 
@@ -290,7 +297,8 @@ struct WatchFavoritesView: View {
 
     var body: some View {
         List {
-            let favorites = store.today?.favorites ?? []
+            // GP-0164: Im Schutzfall und zahlenarm keine Namen, also keine Favoriten (auch wenn ein älteres iPhone sie schickt).
+            let favorites = (store.today?.showsFavorites ?? true) ? (store.today?.favorites ?? []) : []
             if favorites.isEmpty {
                 Text(WT("watch.favorites.empty")).font(.footnote).foregroundStyle(.secondary)
             }
@@ -325,17 +333,30 @@ struct WatchDayListView: View {
             }
             ForEach(meals.reversed()) { meal in
                 NavigationLink {
-                    WatchPortionView(title: meal.name, kind: .repeatMeal, refID: meal.id, favorite: nil)
+                    WatchPortionView(title: mealTitle(meal), kind: .repeatMeal, refID: meal.id, favorite: nil)
                 } label: {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(meal.name).lineLimit(2)
-                        Text(mealLine(meal))
-                            .font(.caption2).foregroundStyle(.secondary)
+                    if showsNames {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(meal.name).lineLimit(2)
+                            Text(mealLine(meal))
+                                .font(.caption2).foregroundStyle(.secondary)
+                        }
+                    } else {
+                        Text(mealTitle(meal)).lineLimit(2)
                     }
                 }
             }
         }
         .navigationTitle(WT("watch.day.title"))
+    }
+
+    /// GP-0164: Im Schutzfall und zahlenarm ohne Mahlzeitnamen (vorerst, wie bei den Widgets); „Nochmal“ bleibt.
+    private var showsNames: Bool { store.today?.showsMealNames ?? true }
+
+    /// Name der Mahlzeit, ohne Namen „Mahlzeit um 12:30“.
+    private func mealTitle(_ meal: WatchMeal) -> String {
+        guard showsNames else { return WT("gp164.watch.meal.at", meal.date.formatted(date: .omitted, time: .shortened)) }
+        return meal.name
     }
 
     /// Uhrzeit, ohne Schutz-Einschränkung dazu die kcal.

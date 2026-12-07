@@ -22,6 +22,8 @@ enum P8Help {
     ]
 
     static func isVisible(_ article: HelpCenter.Article, plan: GainPlan?, loseOffered: Bool = LoseRules.offered) -> Bool {
+        // GP-0093: Artikel der Stufe 2 nur in Stufe 2 und nur, wo es die Funktion gibt.
+        guard Z2Help.isVisible(article, plan: plan) else { return false }
         let protected: Bool = Protection(plan: plan).isActive
         if loseArticles.contains(article) {
             let losing: Bool = plan?.isLosing ?? false
@@ -54,7 +56,7 @@ enum P8Help {
         case .backup: return "lock.doc"
         case .missedDays: return "calendar.badge.exclamationmark"
         case .eatingOut: return "menucard"
-        default: return "questionmark.circle"
+        default: return Z2Help.symbol(article)
         }
     }
 
@@ -74,14 +76,14 @@ enum P8Help {
         case .programStyles: return T("p8.help.programStyles.title")
         case .weekBudget: return T("p8.help.weekBudget.title")
         case .barcode: return T("p8.help.barcode.title")
-        case .ownFoods: return T("p8.help.ownFoods.title")
+        case .ownFoods: return NewSurface.isOn ? T(Stage2Wording.key("p8.help.ownFoods.title")) : T("p8.help.ownFoods.title")
         case .weekPlan: return T("p8.help.weekPlan.title")
         case .health: return T("p8.help.health.title")
         case .reminders: return T("p8.help.reminders.title")
         case .backup: return T("p8.help.backup.title")
         case .missedDays: return T("p8.help.missedDays.title")
         case .eatingOut: return T("p8.help.eatingOut.title")
-        default: return ""
+        default: return Z2Help.title(article)
         }
     }
 
@@ -103,19 +105,19 @@ enum P8Help {
         case .weekBudget: return T("p8.help.weekBudget.body")
         case .barcode: return T("p8.help.barcode.body")
         case .ownFoods:
-            // D142, D199: Stufe 2 erklärt die eine Rückgängig-Leiste (8 Sekunden, auch beim Ändern der Menge).
+            // D142, D199, D200: Stufe 2 erklärt die eine Rückgängig-Leiste (8 Sekunden, auch beim Ändern der Menge), Wortwahl Merken/Gemerkt.
             return NewSurface.isOn
-                ? T("p8.help.ownFoods.body") + " " + T(UndoBar.helpExtraKey(active: UndoBar.isActive()))
+                ? T(Stage2Wording.key("p8.help.ownFoods.body")) + " " + T(UndoBar.helpExtraKey(active: UndoBar.isActive()))
                 : T("p8.help.ownFoods.body")
         case .weekPlan: return T("p8.help.weekPlan.body")
         case .health: return T("p8.help.health.body")
-        case .reminders: return T("p8.help.reminders.body")
+        case .reminders: return NewSurface.isOn ? T(Stage2Wording.key("p8.help.reminders.body")) : T("p8.help.reminders.body")
         case .backup: return T("p8.help.backup.body")
         case .missedDays:
             // D143: auf der neuen Oberfläche erklärt ein Satz die Wochenleiste auf „Heute“.
             return NewSurface.isOn ? T("ns.help.missedDays.body") + " " + T("ns.help.missedDays.extra") : T("p8.help.missedDays.body")
         case .eatingOut: return T("p8.help.eatingOut.body")
-        default: return ""
+        default: return Z2Help.body(article)
         }
     }
 
@@ -123,27 +125,27 @@ enum P8Help {
         switch article {
         // D80: auf der neuen Oberfläche liegen Energieverbrauch und Gespeichertes an anderen Stellen.
         case .energy: return NewSurface.isOn ? T("ns.help.energy.where") : T("p8.help.energy.where")
-        case .protein: return NewSurface.isOn ? T("ns.help.protein.where") : T("p8.help.protein.where")
-        case .macros: return NewSurface.isOn ? T("ns.help.macros.where") : T("p8.help.macros.where")
+        case .protein: return NewSurface.isOn ? T(Stage2Wording.key("ns.help.protein.where")) : T("p8.help.protein.where")
+        case .macros: return NewSurface.isOn ? T(Stage2Wording.key("ns.help.macros.where")) : T("p8.help.macros.where")
         case .weightTrend: return T("p8.help.weightTrend.where")
-        case .weighing: return NewSurface.isOn ? T("ns.help.weighing.where") : T("p8.help.weighing.where")
-        case .goalGain: return NewSurface.isOn ? T("ns.help.goalGain.where") : T("p8.help.goalGain.where")
-        case .goalMaintain: return NewSurface.isOn ? T("ns.help.goalMaintain.where") : T("p8.help.goalMaintain.where")
-        case .goalLose: return NewSurface.isOn ? T("ns.help.goalLose.where") : T("p8.help.goalLose.where")
-        case .loseSafety: return NewSurface.isOn ? T("ns.help.loseSafety.where") : T("p8.help.loseSafety.where")
+        case .weighing: return NewSurface.isOn ? T(Stage2Wording.key("ns.help.weighing.where")) : T("p8.help.weighing.where")
+        case .goalGain: return NewSurface.isOn ? T(Stage2Wording.key("ns.help.goalGain.where")) : T("p8.help.goalGain.where")
+        case .goalMaintain: return NewSurface.isOn ? T(Stage2Wording.key("ns.help.goalMaintain.where")) : T("p8.help.goalMaintain.where")
+        case .goalLose: return NewSurface.isOn ? T(Stage2Wording.key("ns.help.goalLose.where")) : T("p8.help.goalLose.where")
+        case .loseSafety: return NewSurface.isOn ? T(Stage2Wording.key("ns.help.loseSafety.where")) : T("p8.help.loseSafety.where")
         case .appetite: return NewSurface.isOn ? T("ns.help.appetite.where") : T("p8.help.appetite.where")
-        case .training: return NewSurface.isOn ? T("ns.help.training.where") : T("p8.help.training.where")
+        case .training: return NewSurface.isOn ? T(Stage2Wording.key("ns.help.training.where")) : T("p8.help.training.where")
         case .programStyles: return NewSurface.isOn ? T("ns.help.programStyles.where") : T("p8.help.programStyles.where")
         case .weekBudget: return NewSurface.isOn ? T("ns.help.weekBudget.where") : T("p8.help.weekBudget.where")
-        case .barcode: return NewSurface.isOn ? T("ns.help.barcode.where") : T("p8.help.barcode.where")
-        case .ownFoods: return NewSurface.isOn ? T("ns.help.ownFoods.where") : T("p8.help.ownFoods.where")
+        case .barcode: return NewSurface.isOn ? T(Stage2Wording.key("ns.help.barcode.where")) : T("p8.help.barcode.where")
+        case .ownFoods: return NewSurface.isOn ? T(Stage2Wording.key("ns.help.ownFoods.where")) : T("p8.help.ownFoods.where")
         case .weekPlan: return NewSurface.isOn ? T("ns.help.weekPlan.where") : T("p8.help.weekPlan.where")
-        case .health: return NewSurface.isOn ? T("ns.help.health.where") : T("p8.help.health.where")
-        case .reminders: return NewSurface.isOn ? T("ns.help.reminders.where") : T("p8.help.reminders.where")
-        case .backup: return NewSurface.isOn ? T("ns.help.backup.where") : T("p8.help.backup.where")
+        case .health: return NewSurface.isOn ? T(Stage2Wording.key("ns.help.health.where")) : T("p8.help.health.where")
+        case .reminders: return NewSurface.isOn ? T(Stage2Wording.key("ns.help.reminders.where")) : T("p8.help.reminders.where")
+        case .backup: return NewSurface.isOn ? T(Stage2Wording.key("ns.help.backup.where")) : T("p8.help.backup.where")
         case .missedDays: return NewSurface.isOn ? T("ns.help.missedDays.where") : T("p8.help.missedDays.where")
         case .eatingOut: return T("p8.help.eatingOut.where")
-        default: return ""
+        default: return Z2Help.whereToFind(article)
         }
     }
 }

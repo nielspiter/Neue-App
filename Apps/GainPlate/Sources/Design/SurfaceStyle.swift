@@ -1,7 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-// Zentrale Gestaltungswerte der neuen Oberfläche (Paket P2). Stufe 1 = nahe Fassung, Stufe 2 = eigene Verfremdung.
+// Zentrale Gestaltungswerte der neuen Oberfläche (Paket P2). Stufe 1 = nahe Fassung, Stufe 2 = Stufe 1 mit kleinen
+// Verbesserungen und allen Stufe-2-Funktionen (GP-0121).
 // Alle Bausteine unten lesen nur aus `SurfaceStyle.current`; Stufe 2 stellt daher überwiegend Werte um.
 // Noch in keiner Ansicht verdrahtet (das ist Paket P4).
 
@@ -84,6 +85,32 @@ struct SurfaceStyle: Equatable {
     /// Schriftart der Zahlen (D195, Nr. 23): Stufe 1 Standard, Stufe 2 gerundet.
     var numberDesign: Font.Design = .default
 
+    /// D204: Deckkraft der Restspur des Fett-Rings (Anteil der Ringfarbe über der Karte). Stufe 1 wie bisher 0,2;
+    /// Eiweiß und Kohlenhydrate behalten 0,2.
+    var fatRingTrackOpacity: Double = 0.2
+
+    /// D295: Warnfarbe für Schrift (Löschen-Zeile). Stufe 1 bleibt beim System-Rot (`Color.red`, hier nur als Vergleichswert);
+    /// Stufe 2 nimmt hell ein etwas dunkleres Rot (gleicher Farbton), damit die Schrift auf Karte und Grund 4,5:1 erreicht
+    /// (System-Rot hell: 3,5:1).
+    var destructiveText: SurfaceColor = SurfaceColor(light: 0xFF3B30, dark: 0xFF453A)
+
+    func ringTrackOpacity(for macro: SurfaceMacro) -> Double { macro == .fat ? fatRingTrackOpacity : 0.2 }
+
+    /// Restspur als feste Farbe (Ringfarbe über Karte gemischt), damit sie rechnend prüfbar ist.
+    func ringTrack(for macro: SurfaceMacro) -> SurfaceColor {
+        let accent = accent(for: macro)
+        return SurfaceColor(light: SurfaceStyle.mix(accent.light, over: card.light, opacity: ringTrackOpacity(for: macro)),
+                            dark: SurfaceStyle.mix(accent.dark, over: card.dark, opacity: ringTrackOpacity(for: macro)))
+    }
+
+    static func mix(_ top: UInt32, over base: UInt32, opacity: Double) -> UInt32 {
+        func channel(_ shift: UInt32) -> UInt32 {
+            let t = Double((top >> shift) & 0xFF), b = Double((base >> shift) & 0xFF)
+            return UInt32((t * opacity + b * (1 - opacity)).rounded()) << shift
+        }
+        return channel(16) | channel(8) | channel(0)
+    }
+
     /// Farbe eines Nährwerts.
     func accent(for macro: SurfaceMacro) -> SurfaceColor {
         switch macro {
@@ -121,33 +148,40 @@ struct SurfaceStyle: Equatable {
         macroOrder: [.protein, .carbs, .fat]
     )
 
-    /// Stufe 2, eigenes Aussehen (D191): warmes „Papier“ statt kühlem Grau, Tiefgrün als Hauptknopf, Anthrazit statt Schwarz,
-    /// eigene Nährwert-Farben (Petrol, Ocker, Oliv), abgerundet-eckige Formen mit feinem Rand statt Schatten, dunkleres
-    /// Nebentext-Grau. Abstände, Anordnung und Reihenfolge bleiben wie in Stufe 1. Kontraste: `SurfaceContrastTests`.
+    /// Stufe 2 (GP-0121, Entscheidung Niels 6.12.2026 „Cal AI zu 100 %“, gilt vor D191/D204/D274): Aussehen wieder wie
+    /// Stufe 1 (helle Fläche, weiße runde Karten mit Schatten, schwarzer Kapsel-Knopf, Nährwert-Farben wie Stufe 1).
+    /// Die Funktionen hinter Stufe 2 bleiben; aus Stufe 2 bleiben nur kleine Verbesserungen:
+    /// - gerundete Zahlen (`numberDesign .rounded`), dadurch bleibt `stage2 != stage1` (Schalter-Vergleiche greifen weiter);
+    /// - Nebentext-Grau hell etwas dunkler (0x65656A statt 0x6B6B70), damit es auch auf dem Kapselgrau 4,5:1 erreicht;
+    /// - Kohlenhydrat-Farbe hell etwas dunkler (gleicher Farbton), damit Ring und Punkte auf Karte und Grund 3:1 erreichen.
+    /// Die Fett-Restspur bleibt wie Stufe 1 (0,2): Ring gegen Spur liegt damit hell und dunkel über 3:1.
+    /// Kontraste: `SurfaceContrastTests`, `Z2Gp0079ContrastTests`.
     static let stage2 = SurfaceStyle(
-        background: SurfaceColor(light: 0xF6F4EF, dark: 0x1C1D20),
-        card: SurfaceColor(light: 0xFFFFFF, dark: 0x26282C),
-        cardBorder: SurfaceColor(light: 0xE3DFD6, dark: 0x3A3D42),
-        primaryButtonFill: SurfaceColor(light: 0x1E4D3A, dark: 0x8FD1AE),
-        primaryButtonText: SurfaceColor(light: 0xFFFFFF, dark: 0x0F2A1E),
-        secondaryButtonFill: SurfaceColor(light: 0xFFFFFF, dark: 0x32353A),
-        secondaryButtonText: SurfaceColor(light: 0x1B1B19, dark: 0xF2F2EF),
-        primaryText: SurfaceColor(light: 0x1B1B19, dark: 0xF2F2EF),
-        secondaryText: SurfaceColor(light: 0x5E5B55, dark: 0xB4B6BA),
-        secondaryTextOnTint: SurfaceColor(light: 0x55524C, dark: 0xC2C4C8),
-        kcalAccent: SurfaceColor(light: 0x1E4D3A, dark: 0x8FD1AE),
-        proteinAccent: SurfaceColor(light: 0x1F7A80, dark: 0x5CBFC5),
-        carbsAccent: SurfaceColor(light: 0xB07A10, dark: 0xE0B450),
-        fatAccent: SurfaceColor(light: 0x6B7F3F, dark: 0xA3B872),
-        cardRadius: 16,
-        buttonRadius: 14,
-        buttonShape: .rounded,
-        cardStyle: CardStyle(shadow: false, border: true),
-        buttonHeight: 52,
+        background: stage1.background,
+        card: stage1.card,
+        cardBorder: stage1.cardBorder,
+        primaryButtonFill: stage1.primaryButtonFill,
+        primaryButtonText: stage1.primaryButtonText,
+        secondaryButtonFill: stage1.secondaryButtonFill,
+        secondaryButtonText: stage1.secondaryButtonText,
+        primaryText: stage1.primaryText,
+        secondaryText: SurfaceColor(light: 0x65656A, dark: stage1.secondaryText.dark),
+        secondaryTextOnTint: stage1.secondaryTextOnTint,
+        kcalAccent: stage1.kcalAccent,
+        proteinAccent: stage1.proteinAccent,
+        carbsAccent: SurfaceColor(light: 0xBA801C, dark: stage1.carbsAccent.dark),
+        fatAccent: stage1.fatAccent,
+        cardRadius: stage1.cardRadius,
+        buttonRadius: stage1.buttonRadius,
+        buttonShape: stage1.buttonShape,
+        cardStyle: stage1.cardStyle,
+        buttonHeight: stage1.buttonHeight,
         spacing: stage1.spacing,
         tileArrangement: stage1.tileArrangement,
         macroOrder: stage1.macroOrder,
-        numberDesign: .rounded
+        numberDesign: .rounded,
+        fatRingTrackOpacity: stage1.fatRingTrackOpacity,
+        destructiveText: SurfaceColor(light: 0xD13027, dark: stage1.destructiveText.dark)
     )
 
     /// Schalter für Stufe 2 „eigenes Aussehen“ (Inhaber 6.12.2026: freigegeben, „mindestens die gleichen Funktionen,
@@ -155,17 +189,33 @@ struct SurfaceStyle: Equatable {
     /// ist; Startargument `-surfaceStage2 YES` für Bilder. Stufe 1 bleibt als Fassung erhalten (FASSUNGEN.md, Fassung 3).
     static let stage2DefaultsKey = "surfaceStage2"
 
-    /// Aktive Fassung: Stufe 2 nur, wenn der Schalter an ist.
+    /// D202 (6.12.2026): Blindvergleich D193 ergab Stufe 2 in 12 von 14 Bildpaaren besser, 2 gleich, keins schlechter.
+    /// Darum in der TestFlight-Fassung ab Werk an (wie die neue Oberfläche); App Store, Tests und Bilder: aus.
+    static var stage2Default: Bool { NewSurface.testDefault }
+
+    /// Aktive Fassung: Stufe 2, wenn der Schalter an ist; ohne gespeicherte Wahl gilt der Ab-Werk-Wert.
     static var current: SurfaceStyle { current(defaults: .standard) }
 
-    static func current(defaults: UserDefaults) -> SurfaceStyle {
-        defaults.bool(forKey: stage2DefaultsKey) ? stage2 : stage1
+    static func current(defaults: UserDefaults, fallback: Bool = SurfaceStyle.stage2Default) -> SurfaceStyle {
+        isStage2(defaults: defaults, fallback: fallback) ? stage2 : stage1
+    }
+
+    /// Ist Stufe 2 aktiv? Ohne gespeicherte Wahl gilt der Ab-Werk-Wert (TestFlight an). Alle Stufe-2-Stellen fragen hier,
+    /// nie den Schlüssel roh ab (Befund B, abgleich-z2.md 6.12.2026: sechs Stellen waren ab Werk aus).
+    static func isStage2(defaults: UserDefaults = .standard, fallback: Bool = SurfaceStyle.stage2Default) -> Bool {
+        defaults.object(forKey: stage2DefaultsKey) == nil ? fallback : defaults.bool(forKey: stage2DefaultsKey)
     }
 }
 
 // MARK: - Bausteine (lesen nur aus den Werten)
 
 extension SurfaceStyle {
+    /// D239: Hauptknöpfe sind nie niedriger als 44 pt (Tippfläche), auch wenn ein Stil weniger vorgibt.
+    static let minButtonHeight: CGFloat = 44
+
+    /// Höhe, die Haupt- und Nebenknopf wirklich verwenden: der Wert aus `buttonHeight`, mindestens `minButtonHeight`.
+    var effectiveButtonHeight: CGFloat { max(buttonHeight, SurfaceStyle.minButtonHeight) }
+
     /// Knopfform für Hintergrund und Rand.
     fileprivate var buttonClipShape: AnyShape {
         switch buttonShape {
@@ -202,7 +252,7 @@ struct SurfacePrimaryButtonStyle: ButtonStyle {
         configuration.label
             .font(.headline)
             .foregroundColor(style.primaryButtonText.color)
-            .frame(maxWidth: .infinity, minHeight: style.buttonHeight)
+            .frame(maxWidth: .infinity, minHeight: style.effectiveButtonHeight)
             .background(style.primaryButtonFill.color, in: style.buttonClipShape)
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
@@ -215,7 +265,7 @@ struct SurfaceSecondaryButtonStyle: ButtonStyle {
         configuration.label
             .font(.headline)
             .foregroundColor(style.secondaryButtonText.color)
-            .frame(maxWidth: .infinity, minHeight: style.buttonHeight)
+            .frame(maxWidth: .infinity, minHeight: style.effectiveButtonHeight)
             .background(style.secondaryButtonFill.color, in: style.buttonClipShape)
             .overlay(style.buttonClipShape.stroke(style.cardBorder.color, lineWidth: 1))
             .opacity(configuration.isPressed ? 0.8 : 1)

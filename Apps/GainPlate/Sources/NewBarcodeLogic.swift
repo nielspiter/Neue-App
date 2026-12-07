@@ -50,20 +50,56 @@ enum NewBarcodeLogic {
 
     /// Schnellwahl der Menge unter dem Regler.
     struct Choice: Equatable {
-        enum Kind: Equatable { case serving, twoServings, hundred }
+        enum Kind: Equatable { case lastTime, serving, twoServings, hundred }
         let kind: Kind
         let grams: Double
     }
 
     /// Knöpfe: Portion und zwei Portionen, nur wenn die Packung eine nennt, dazu 100, falls nicht schon eine der beiden 100 ist.
-    static func choices(servingGrams: Double?) -> [Choice] {
+    /// Mit `lastGrams` (Stufe 2, bekanntes Produkt) steht „Wie letztes Mal“ vorn, außer die Menge gibt es schon als andere Wahl.
+    static func choices(servingGrams: Double?, lastGrams: Double? = nil) -> [Choice] {
         var list: [Choice] = []
         if let serving = validServing(servingGrams) {
             list.append(Choice(kind: .serving, grams: serving))
             if serving * 2 <= maxGrams { list.append(Choice(kind: .twoServings, grams: serving * 2)) }
         }
         if !list.contains(where: { abs($0.grams - 100) < 0.01 }) { list.append(Choice(kind: .hundred, grams: 100)) }
+        if let last = lastGrams, last.isFinite, last >= minGrams, last <= maxGrams,
+           !list.contains(where: { abs($0.grams - last) < 0.01 }) {
+            list.insert(Choice(kind: .lastTime, grams: last), at: 0)
+        }
         return list
+    }
+
+    /// Ein früherer Tagebuch-Eintrag, nur das, was für „Wie letztes Mal“ nötig ist (ohne Ablage testbar).
+    struct HistoryEntry: Equatable {
+        var name: String
+        var grams: Double
+        var date: Date
+        var origin: Meal.Origin
+    }
+
+    /// Menge vom letzten Mal: jüngster Eintrag mit Herkunft Packung, Liste, Etikett oder eigene Zahl, dessen Name
+    /// „Produkt (Menge)“ lautet. Nur aus dem lokalen Verlauf, kein neues Feld. Unbekanntes Produkt oder ungültige Menge: nil.
+    static func lastAmount(productName: String, history: [HistoryEntry]) -> Double? {
+        let name: String = productName.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty else { return nil }
+        let prefix: String = name + " ("
+        let allowed: [Meal.Origin] = [.package, .list, .label, .own]
+        let hits = history.filter { entry in
+            guard allowed.contains(entry.origin), entry.name.hasPrefix(prefix), entry.name.hasSuffix(")") else { return false }
+            // „Riegel (Schoko) (30 g)“ gehört nicht zu „Riegel“: nach dem Namen nur noch die Menge.
+            return !entry.name.dropFirst(prefix.count).contains("(")
+        }
+        guard let latest = hits.max(by: { $0.date < $1.date }),
+              latest.grams.isFinite, latest.grams >= minGrams, latest.grams <= maxGrams else { return nil }
+        return latest.grams
+    }
+
+    /// GP-0057 (D227): Stufe 2 zeigt „Je 100 g“ neben „Deine Menge“. Im Schutzfall nicht: dort keine zusätzlichen
+    /// Zahlen über die Fassung 1 hinaus (wie die Werte im geöffneten Eintrag, `EntryNumbers.inDetail`). Stufe 1: nie.
+    static func showsCompareColumns(stage2: Bool, gate: GateState) -> Bool {
+        stage2 && EntryNumbers.inDetail(gate)
     }
 
     /// Ist diese Schnellwahl gerade die eingestellte Menge?

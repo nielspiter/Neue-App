@@ -41,6 +41,12 @@ enum ResultWording {
     /// Wert im Beleg: immer mit „ca.“, auch nach der Buchung (Messlatte 38a).
     static func receiptValue(kcal: Double) -> String { ApproxDisplay.kcalText(kcal) }
 
+    /// Statuszeile oben nach der Buchung. Stufe 2 (DA-0028, „ca.“ höchstens einmal je Bildschirm): der Beleg darunter
+    /// trägt schon das „ca.“ am Wert, darum steht in der Statuszeile nur der Platz. Stufe 1 bleibt wie bisher.
+    static func savedStatusKey(showsNumbers: Bool, stage2: Bool) -> String {
+        showsNumbers && !stage2 ? "astra1.result.loggedInKcal" : "astra1.result.loggedIn"
+    }
+
     /// Herkunft einer gebuchten Foto-Schätzung, nie „bestätigt“.
     static var bookedOrigin: String { T("gp2.origin.photo") }
 }

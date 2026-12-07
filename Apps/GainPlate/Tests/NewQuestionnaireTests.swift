@@ -68,8 +68,11 @@ final class NewQuestionnaireTests: XCTestCase {
 
     func testOrderAndDroppedQuestions() {
         let ids: [String] = Recipe.questionsNewSurface.map { $0.id }
-        XCTAssertEqual(ids, ["welcome", "goal", "sex", "birthYear", "height", "weight", "target", "activity",
-                             "trainingDays", "pace", "diet", "wishes", "loseHealth", "edHistory"])
+        // GP-0114: Mut-Seite nach dem Ziel, andere Apps und Hindernisse vor der Ernährungsform, Apple Health am Ende.
+        // GP-0120: „Sprache“ nach dem Willkommen, „Woher“ vor den anderen Apps (beide nur Stufe 2).
+        XCTAssertEqual(ids, ["welcome", Z2StartExtras.languageID, "goal", "motivation", "sex", "birthYear", "height", "weight",
+                             "target", "activity", "trainingDays", "pace", Z2StartExtras.sourceID, "otherApps", "hurdles",
+                             "diet", "wishes", "loseHealth", "edHistory", "healthConnect", Z2Activity.burnedAnswerID])
         for dropped in ["appetite", "trainingExperience", P8Questionnaire.trainingTypeID, P8Questionnaire.proteinPreferenceID] {
             XCTAssertFalse(ids.contains(dropped))
         }

@@ -210,22 +210,25 @@ final class MealUndo {
     }
 
     /// Löscht einen Eintrag und merkt ihn sich für „Rückgängig“.
-    func delete(_ meals: [Meal], in context: ModelContext) {
+    func delete(_ meals: [Meal], in context: ModelContext, defaults: UserDefaults = .standard, bar: UndoBar = .shared,
+                fallback: Bool = SurfaceStyle.stage2Default) {
         guard let first = meals.first else { return }
         let snapshots = meals.map(MealSnapshot.init)
         let text = meals.count == 1 ? T("undo.deleted", first.name) : T("undo.deletedMany", meals.count)
         for meal in meals { context.delete(meal) }
         try? context.save()
-        publish(Pending(kind: .deleted, text: text, savedIDs: [], deleted: snapshots))
+        publish(Pending(kind: .deleted, text: text, savedIDs: [], deleted: snapshots), defaults: defaults, bar: bar,
+                fallback: fallback)
     }
 
     func delete(_ meal: Meal, in context: ModelContext) { delete([meal], in: context) }
 
     /// Neue Aktion merken. Stufe 2 (D199): dieselbe Aktion erscheint in der einen Rückgängig-Leiste (`UndoBar`);
     /// schließt die Leiste ohne Rückgängig, ist auch hier nichts mehr offen. Stufe 1: nur `pending` wie bisher.
-    private func publish(_ new: Pending, defaults: UserDefaults = .standard, bar: UndoBar = .shared) {
+    private func publish(_ new: Pending, defaults: UserDefaults = .standard, bar: UndoBar = .shared,
+                         fallback: Bool = SurfaceStyle.stage2Default) {
         pending = new
-        guard UndoBar.isActive(defaults: defaults) else { return }
+        guard UndoBar.isActive(defaults: defaults, fallback: fallback) else { return }
         let token: UUID = new.token
         let kind: UndoBar.Kind
         switch new.kind {
