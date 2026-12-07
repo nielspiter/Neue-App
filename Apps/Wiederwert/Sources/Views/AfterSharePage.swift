@@ -26,6 +26,8 @@ struct AfterSharePage: View {
     var flawsText: String = ""
     /// WW-0048: Gibt es neben dem Hauptfoto ein weiteres Foto (etwa vom Mangel)?
     var hasExtraPhoto: Bool = false
+    /// WW-0076: Kopiert Titel und Text vor dem Öffnen neu (Frist von 10 Minuten beginnt neu).
+    var recopy: () -> Void = {}
     /// WW-0048: Ist die Plattform nach „Foto sichern“ wirklich offen? Nur nach gelungenem Sichern.
     @State private var photoMissing = false
     /// WW-0059: ruhiger Hinweis, wenn die App der Plattform fehlt (Webseite geöffnet) oder der Fotozugriff verweigert ist.
@@ -154,6 +156,7 @@ struct AfterSharePage: View {
 
     /// WW-0059: Fehlt die App der Plattform, öffnet die Webseite und der Hinweis sagt das. Die Seite hängt an `NewSurface.isOn`.
     private func openSellPage(_ platform: ListingPlatform) async {
+        recopy()
         let opened = await PlatformOpening.openOnDevice(platform)
         notice = opened.failure()?.notice(platformName: platform.name)
     }

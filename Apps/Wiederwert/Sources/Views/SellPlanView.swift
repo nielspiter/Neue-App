@@ -404,7 +404,6 @@ struct SellPlanView: View {
                     Divider()
                     Text(message)
                         .font(theme.font(.body))
-                        .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                     if dropApplied {
                         Label(T("plan.drop.applied", Money.format(price, currency: currency)), systemImage: "checkmark.circle.fill")

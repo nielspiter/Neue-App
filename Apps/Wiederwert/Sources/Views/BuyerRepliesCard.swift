@@ -29,7 +29,7 @@ struct BuyerRepliesCard: View {
                             Button {
                                 // WW-0076: nur dieses Gerät, mit Ablauf (wie alle Felder des Assistenten).
                                 BoerseClipboard.write(template.text)
-                                HandoverClipboard.noteCopied(owner: "replies")
+                                HandoverClipboard.noteCopied(owner: clipboardOwner)
                                 Haptics.tick()
                                 copiedID = template.id
                                 Task {
