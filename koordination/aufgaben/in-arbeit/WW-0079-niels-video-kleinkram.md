@@ -8,7 +8,7 @@
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine (sofort nehmbar) – **VORRANG vor GainPlate-Paketen** |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 07.12. ~22:40 UTC); Prüfung und Übernahme Wiederwert-Strang |
-| Ergebnis | |
+| Ergebnis | PR 317 (https://github.com/nielspiter/Neue-App/pull/317), Zweig claude/konto1-ww-0079, Opus. Wegwerf-Lauf 47938765609 grün, 518 Tests, 0 Fehler; neu WW0079VideoKleinkramTests (8). Je Punkt im PR: 9 umgesetzt, „Angebot prüfen automatisch“ bewusst nicht (Astra 4 Nr. 7), Preis-Vorliebe je Börse als Folgepaket. |
 
 Angelegt von Zugang 1 am 07.12.2026 16:59 UTC. Eigener Zweig `claude/zugang2-ww-0079`, PR nach `claude/project-thread-e4wcma`.
 
