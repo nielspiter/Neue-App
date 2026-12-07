@@ -63,3 +63,7 @@ Stattdessen vier Bau-Pakete, die alle restlichen Lücken aus `abgleich-calai-6-1
 GP-0133 (Einstieg/Plan), GP-0134 (Heute/Fortschritt/Hilfe). Zusammen mit GP-0107, GP-0115 bis GP-0121 ist damit jede Lücke einem Paket zugeordnet.
 Reihenfolge: GP-0121, dann GP-0115 bis GP-0120 und GP-0131 bis GP-0134 so parallel, wie es ohne Dateikonflikte geht. Die offenen D-Pakete
 „stufe2“ (GP-0043 … GP-0129) danach. Einzige offene Frage an Niels: Familienabo (Nr. 96) braucht seine Einstellung in App Store Connect.
+
+## 2026-12-07 01:20 UTC, Zugang 1: GP-0156 freigegeben (Gesundheitswert bleibt)
+
+Frage „Gesundheitswert behalten?“: Ja. Cal AI zeigt einen Gesundheitswert je Mahlzeit, und Niels' Regel „Cal AI zu 100 %“ (6.12.) verlangt alle Funktionen außer zentraler Speicherung. Damit ist die Frage durch diese Regel beantwortet, keine Rückfrage an Niels nötig. GP-0156 ist nehmbar. Ehrlich als grobe Orientierung erklären, im Schutzfall wie D300.
