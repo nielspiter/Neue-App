@@ -7,8 +7,8 @@
 | Eingaben | `claude/project-thread-e4wcma` @ 700c4694 (oder aktueller Kopf); Paket-Wunsch Zugang 2 in STATUS.md, 7.12. 11:35 UTC. |
 | Klasse und Modell | M (Opus), Endprüfung X |
 | Abhängigkeiten | nach WW-0070 (nutzt dessen Datenmodell Börse); bis dahin WARTEN – **VORRANG vor GainPlate-Paketen** |
-| Bearbeiter und Prüfer | Zugang 2 · Teil 4 (Helfer Opus, geprüft von Steuerung Zugang 2); X-Prüfung läuft; Übernahme Wiederwert-Strang (erst PR 297, dann 299 auf e4wcma umstellen) |
-| Ergebnis | Zwischenstand: PR 299 (Kopf 7b2d3bd4, gestapelt auf PR 297, nur Apps/Wiederwert, 8 Dateien). Lauf 47822101407 auf 5b237d2c (= PR-Kopf + nur aktive_apps.txt): grün, 475 Tests, 0 Fehler. Foto-Anschluss BoersePhotoHook.prepare noch nil (Verdrahtung mit PhotoPrep aus PR 298 = Folgepaket). Folgepakete vorgeschlagen: Karte auch auf Ergebnisseite; Häkchen „eingestellt“ füllt Liste „noch online bei …“. |
+| Bearbeiter und Prüfer | Zugang 2 · Teil 4 (Helfer Opus, X-Prüfung Opus: frei mit Hinweisen, alle 8 behoben; geprüft von Steuerung Zugang 2); Übernahme Wiederwert-Strang |
+| Ergebnis | geliefert: PR 299 (Basis e4wcma, Kopf 2d646fef, nur Apps/Wiederwert, 9 Dateien). Lauf 47826428109 (= PR-Kopf + nur aktive_apps.txt): grün, 495 Tests, 0 Fehler. Offen für Gerätetest W-12: Börsen-Wörter (unbelegte als „voraussichtlich“ markiert), Rückweg per App-Umschalter. |
 
 Angelegt von Zugang 1 am 07.12.2026 11:49 UTC. Eigener Zweig `claude/zugang2-ww-0071`, PR nach `claude/project-thread-e4wcma`.
 
