@@ -510,7 +510,7 @@ struct StackItemView: View {
             shipping: item.shippingSelection,
             platform: platform,
             currency: analysis.price.normalized.currency)
-        return BuyerRepliesCard(clipboardOwner: clipboardOwner, templates: templates)
+        return BuyerRepliesCard(templates: templates, clipboardOwner: clipboardOwner)
     }
 
     /// Eingaben eines anderen Teils verwerfen (eigene Textänderungen, Preisfeld, Teilen-Inhalt).
