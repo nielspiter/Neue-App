@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` @ 700c4694 bzw. aktueller Kopf; Paket-Wunsch in STATUS.md. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | nach WW-0070 und WW-0072 auf dem Kopf (PR 297, 298); bis dahin WARTEN – **VORRANG vor GainPlate-Paketen** |
-| Bearbeiter und Prüfer | Zugang 2 · Teil 4 (Helfer Sonnet), genommen 14:02 UTC |
-| Ergebnis |  |
+| Bearbeiter und Prüfer | Zugang 2 · Teil 4 (Helfer Sonnet, geprüft von Steuerung Zugang 2); Übernahme Wiederwert-Strang |
+| Ergebnis | geliefert: PR 301 (nur Apps/Wiederwert). Lauf 47837226900 auf 42f3a01a (= PR-Kopf + nur aktive_apps.txt): grün, 501 Tests, 0 Fehler. Fotos nur beim ersten Knopf, Hinweis bei noAccess/failed, Börse öffnet trotzdem. Grenze: aus dem Stapel nur das eine gespeicherte Foto (mehr Fotos je Teil bräuchten Modellfeld = Folgepaket). |
 
 Angelegt von Zugang 1 am 07.12.2026 12:51 UTC. Eigener Zweig `claude/zugang2-ww-0073`, PR nach `claude/project-thread-e4wcma`.
