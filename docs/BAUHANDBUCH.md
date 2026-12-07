@@ -197,6 +197,8 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
   Swift 6.3.3 stürzte nur in Release ab („verification error … OwnershipModelEliminator“, Wiederwert
   `SellPlanView.stepBack`, Animations-Abschluss mit Änderung am SwiftData-Teil; Build 124 gescheitert trotz grünem
   WW-0061, umgangen in e4wcma 6ea55883 mit eigener Funktion). Gemeinsame Läufe bauen darum zusätzlich Release.
+- **fest** Tests nie mit der echten Uhrzeit (`Date()`), immer fester Zeitpunkt und feste Zeitzone: GainPlate-Kopf
+  dd3a09ca wurde um 00:03 UTC rot, weil „heute 12:00“ kurz nach Mitternacht in der Zukunft lag.
 - **fest** Datei-übergreifende Prüftests (z. B. GainPlate D237, D276, D283) stehen in jedem Paket; nach Übernahme
   mehrerer PRs zuerst den Kopf-Lauf abwarten (rszyxa 6.12. zweimal rot, obwohl jeder PR für sich grün war).
 - **fest** Bauen mit mehreren Helfern: jeder in eigener Arbeitskopie, aus dem Repo-Ordner gestartet, Commit ohne Push,

@@ -22,7 +22,7 @@ for i,d in enumerate(range(d0,d1+1)):
 | Feld | Inhalt |
 | --- | --- |
 | Ziel | {txt} |
-| Abnahmekriterien | {abn} Datei-übergreifende Prüftests beachten und vor dem PR auf dem aktuellen rszyxa-Kopf laufen lassen: D237 (`SurfaceStyle.isStage2`), D283 (Animationen nur über `Z2Motion`), D276 (Werte nur aus `SurfaceStyle`); neue solche Tests im PR-Text nennen. |
+| Abnahmekriterien | {abn} Datei-übergreifende Prüftests beachten und vor dem PR auf dem aktuellen rszyxa-Kopf laufen lassen: D237 (`SurfaceStyle.isStage2`), D283 (Animationen nur über `Z2Motion`), D276 (Werte nur aus `SurfaceStyle`); neue solche Tests im PR-Text nennen. Tests nie mit der echten Uhrzeit (`Date()`), immer fester Zeitpunkt und feste Zeitzone. |
 | Eingaben | Aufgabe D{d} in `Apps/GainPlate/AUFGABEN.md` (rszyxa {H[:8]}), letzter Abschnitt „Nachschub Z2“. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) |

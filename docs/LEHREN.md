@@ -108,3 +108,7 @@ Ein Leistungstest mit gemeinsamer Grenze 50 ms für die ganze Heute-Seite war au
 - Befund: Gemeinsamer Lauf WW-0061 auf f8b5b8a0 grün (392 Tests), TestFlight-Bau trotzdem gescheitert: Swift 6.3.3 „verification error … OwnershipModelEliminator“ nur im optimierten Bau, in `SellPlanView.stepBack` (Abschluss von `WWMotion.change` mit Änderungen am SwiftData-Teil).
 - Umgehung: Rumpf in eigene Funktion (e4wcma 6ea55883).
 - Regel: Gemeinsame Läufe vor TestFlight bauen zusätzlich `-configuration Release` (Simulator reicht). Handbuch Teil C, Schritt 5.
+
+## 2026-12-07 · Tests mit echter Uhrzeit kippen um Mitternacht (GainPlate)
+- Befund: `Z2Gp0132ProfileTests` nahm `Date()` und legte Mahlzeiten auf „heute 12:00“; Lauf um 00:03 UTC → in der Zukunft → rot (rszyxa dd3a09ca).
+- Regel: Tests immer mit festem Zeitpunkt und fester Zeitzone; steht in jedem GP-Paket (gp_pakete.py) und im Handbuch Teil C, Schritt 5.
