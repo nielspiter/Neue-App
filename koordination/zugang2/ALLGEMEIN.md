@@ -53,6 +53,7 @@ Stand 6.12.2026. Quelle: Anweisungen von Niels im Chat von Zugang 2. Änderungen
 - GainPlate: Heißt der neue Wert je Mahlzeit „Gesundheitswert“ oder neutraler, z. B. „Ausgewogenheit“? (PR 267, gefragt 6.12.2026 23:10 UTC)
 - GainPlate: Support-Adresse fehlt (HelpCenter.supportEmail ist leer); ohne sie sind „Wunsch schicken“ und Kontakt-Zeilen unsichtbar (gemeldet 6.12.2026).
 - Ablage von Dokumenten (PDF usw.) in Google Drive „Neu“ (Vorschlag, nicht entschieden).
+- GainPlate: Sollen im Essstörungs-Schutz auf der Apple Watch die Namen der eigenen Mahlzeiten („Nochmal“, Favoriten) sichtbar bleiben? (X-Prüfung PR 292, gefragt 7.12.2026)
 
 ## Dauerbetrieb und Sparsamkeit
 - **Entscheidung Niels 6.12.2026 14:36 UTC:** Wecker auf das nötige Minimum. Claude Code weckt den Chat ohnehin bei jeder Helfer-Rückgabe und jeder Nachricht von Niels. Darum nur noch ein Sicherungs-Wecker alle 15 Minuten plus der stündliche Auftrag (:25). Leere Runden still, ohne Antwort an Niels. Die 1-Minuten-Wecker entfallen.
