@@ -1,4 +1,4 @@
-# GP-0165 GainPlate: Uhr im Schutzfall, Rest (VORRANG)
+# GP-0166 GainPlate: Uhr im Schutzfall, Rest (VORRANG)
 
 | Feld | Inhalt |
 | --- | --- |
@@ -10,4 +10,4 @@
 | Bearbeiter und Prüfer | Zugang 2, Übernahme durch den GainPlate-Strang |
 | Ergebnis | |
 
-Angelegt von Zugang 1 am 07.12.2026 05:49 UTC. Eigener Zweig `claude/zugang2-gp-0165`, PR nach `claude/project-thread-rszyxa`.
+Angelegt von Zugang 1 am 07.12.2026 05:49 UTC. Eigener Zweig `claude/zugang2-gp-0166`, PR nach `claude/project-thread-rszyxa`.
