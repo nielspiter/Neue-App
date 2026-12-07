@@ -12,6 +12,8 @@ enum HelpCenter {
         case eatingOut
         // GP-0093 (D263): Artikel zu den neuen Funktionen der Stufe 2; Texte und Sichtbarkeit in `Z2HelpArticles.swift`.
         case weekStrip, originValues, pace, bmi, photoPrivacy
+        // GP-0156 (D308): „Wie entsteht der Gesundheitswert?“ (Stufe 2, Texte und Sichtbarkeit in `Z2HelpArticles.swift`).
+        case mealScore
 
         var id: String { rawValue }
 

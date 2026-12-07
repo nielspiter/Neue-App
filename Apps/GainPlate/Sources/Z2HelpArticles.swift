@@ -8,7 +8,7 @@ import Foundation
 /// Zielwert, kein Tempo, kein BMI. Höchstens vier Sätze je Artikel, keine Zusagen, kein „ca.“.
 enum Z2Help {
     /// Die Artikel dieses Pakets in fester Reihenfolge.
-    static let articles: [HelpCenter.Article] = [.weekStrip, .originValues, .pace, .bmi, .photoPrivacy]
+    static let articles: [HelpCenter.Article] = [.weekStrip, .originValues, .pace, .bmi, .photoPrivacy, .mealScore]
 
     /// Stufe 2 der neuen Oberfläche, nur über `NewSurface.isOn` und `SurfaceStyle.isStage2`.
     static func isStage2(defaults: UserDefaults = .standard) -> Bool {
@@ -26,6 +26,8 @@ enum Z2Help {
         case .originValues: return !gate.protection && ProtectionGate.showsNumbers(.entryValues, gate)
         case .pace: return Z2Pace.shows(plan: plan, state: gate, on: Z2Pace.isOn(defaults: defaults))
         case .bmi: return Z2BmiExplain.isAvailable(gate: gate, defaults: defaults)
+        // GP-0156: nur wo es den Gesundheitswert gibt (nie im Schutzfall, nie zahlenarm), gleiche Regel wie die Karte.
+        case .mealScore: return Z2MealScore.isAvailable(.entryValues, gate: gate, defaults: defaults)
         default: return true
         }
     }
@@ -37,6 +39,7 @@ enum Z2Help {
         case .pace: return "speedometer"
         case .bmi: return "ruler"
         case .photoPrivacy: return "lock.shield"
+        case .mealScore: return "chart.bar"
         default: return "questionmark.circle"
         }
     }
