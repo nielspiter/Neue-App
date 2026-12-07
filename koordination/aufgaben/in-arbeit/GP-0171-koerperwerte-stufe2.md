@@ -8,6 +8,6 @@
 | Klasse und Modell | S |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (seit 07.12.2026 22:55 UTC), Prüfer: GainPlate-Strang |
-| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/309 (Zweig `claude/gp-0171-koerperwerte`), 7 Tests `Z2Gp0171BodyValuesTests`; CI läuft. Konto 1 Dauerlauf, Opus |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/309 (Zweig `claude/gp-0171-koerperwerte`), 7 Tests `Z2Gp0171BodyValuesTests`; CI grün (PR-Lauf 2066 Tests, 0 Fehler). Konto 1 Dauerlauf, Opus |
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 07.12.2026 aus SOLL/AUFGABEN (Befund bei GP-0168: Körperwerte ohne Weg in der neuen Oberfläche). Zweig `claude/gp-0171-koerperwerte`, PR nach `claude/project-thread-rszyxa`.

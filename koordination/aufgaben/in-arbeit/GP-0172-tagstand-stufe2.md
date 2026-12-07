@@ -8,6 +8,6 @@
 | Klasse und Modell | S |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (seit 07.12.2026 23:10 UTC), Prüfer: GainPlate-Strang |
-| Ergebnis | |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/310 (Zweig `claude/gp-0172-tagstand`), 4 Tests `Z2Gp0172DayStatusTests`; CI läuft. Konto 1 Dauerlauf, Opus |
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 07.12.2026 (Befund aus GP-0168). Zweig `claude/gp-0172-tagstand`, PR nach `claude/project-thread-rszyxa`.
