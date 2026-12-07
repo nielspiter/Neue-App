@@ -502,6 +502,17 @@ struct StackItemView: View {
 
     private var clipboardOwner: String { Selling.clipboardOwner(itemID: item.id, platform: platform) }
 
+    /// WW-0012: Antwort-Bausteine für Käufer (eigene Funktion, damit der Körper der Ansicht schnell übersetzt wird).
+    private func repliesCard(_ analysis: ResaleAnalysis) -> BuyerRepliesCard {
+        let templates = BuyerReplies.templates(
+            price: price,
+            kind: Selling.inseratPriceKind(of: item, showPrice: showPrice),
+            shipping: item.shippingSelection,
+            platform: platform,
+            currency: analysis.price.normalized.currency)
+        return BuyerRepliesCard(templates: templates, clipboardOwner: clipboardOwner)
+    }
+
     /// Eingaben eines anderen Teils verwerfen (eigene Textänderungen, Preisfeld, Teilen-Inhalt).
     private func resetIfOtherItem() {
         guard stateOwner != item.id else { return }
@@ -565,12 +576,7 @@ struct StackItemView: View {
                     }
                     // WW-0012: feste Antwort-Bausteine für Käufer, nur mit der neuen Oberfläche; Preis nur der gewählte.
                     if NewSurface.isOn {
-                        BuyerRepliesCard(templates: BuyerReplies.templates(
-                            price: price,
-                            kind: Selling.inseratPriceKind(of: item, showPrice: showPrice),
-                            shipping: item.shippingSelection,
-                            platform: platform,
-                            currency: analysis.price.normalized.currency))
+                        repliesCard(analysis)
                     }
                     if item.stage < .listed {
                         if showPrice { priceCard(analysis) }
@@ -1080,31 +1086,32 @@ struct NextUpCard: View {
 /// liegt noch dieser alte Text darin, wird die Zwischenablage geleert: So landet kein Titel des vorigen Teils im neuen
 /// Entwurf. Die Zwischenablage wird dafür nie gelesen (kein Einfüge-Hinweis des iPhones), nur ihr Zählerstand verglichen;
 /// was der Verkäufer inzwischen anderswo kopiert hat, bleibt unberührt.
+@MainActor
 enum HandoverClipboard {
     private static var note: ClipboardNote?
 
-    /// Text dieses Teils kopieren und merken, wem er gehört.
+    /// Text dieses Teils kopieren und merken, wem er gehört. WW-0076: über `BoerseClipboard` (nur dieses Gerät, 10 Minuten).
     static func copy(_ text: String, owner: String) {
-        UIPasteboard.general.string = text
+        BoerseClipboard.write(text)
         noteCopied(owner: owner)
     }
 
     /// Gerade wurde an anderer Stelle der App etwas für `owner` kopiert.
     static func noteCopied(owner: String) {
-        note = ClipboardNote(owner: owner, changeCount: UIPasteboard.general.changeCount)
+        note = ClipboardNote(owner: owner, changeCount: BoerseClipboard.changeCount)
     }
 
     /// WW-0071: „Alle Daten löschen“ leert die Zwischenablage, wenn darin noch steht, was Wiederwert zuletzt kopiert hat.
     static func clearIfOwn() {
-        guard BoerseClipboard.stillOwn(note: note, changeCount: UIPasteboard.general.changeCount) else { return }
-        UIPasteboard.general.items = []
+        guard BoerseClipboard.stillOwn(note: note, changeCount: BoerseClipboard.changeCount) else { return }
+        BoerseClipboard.clear()
         note = nil
     }
 
     /// Ein Teil oder eine Plattform wird geöffnet: Alten eigenen Text eines anderen Teils entfernen.
     static func enter(owner: String) {
-        guard Selling.clipboardIsStale(note: note, currentOwner: owner, changeCount: UIPasteboard.general.changeCount) else { return }
-        UIPasteboard.general.items = []
+        guard Selling.clipboardIsStale(note: note, currentOwner: owner, changeCount: BoerseClipboard.changeCount) else { return }
+        BoerseClipboard.clear()
         note = nil
     }
 }

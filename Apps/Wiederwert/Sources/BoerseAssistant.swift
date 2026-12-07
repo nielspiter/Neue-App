@@ -323,9 +323,27 @@ enum BoerseClipboard {
     /// (`HandoverClipboard.enter`) auch für Felder aus dem Assistenten.
     @MainActor
     static func copy(_ text: String, owner: String, now: Date = .now) {
-        UIPasteboard.general.setItems(items(text), options: options(now: now))
+        write(text, now: now)
         HandoverClipboard.noteCopied(owner: owner)
     }
+
+    /// WW-0076: Der EINE Weg, Text in die Zwischenablage zu legen (nur dieses Gerät, mit Ablauf, nur reiner Text).
+    /// Außerhalb dieser Datei greift kein Code auf `UIPasteboard` zu (Test `WW0076ClipboardSourceTests`).
+    /// Wer den Besitzer selbst merkt (`HandoverClipboard.noteCopied`), nimmt diese Funktion; sonst `copy`.
+    @MainActor
+    static func write(_ text: String, now: Date = .now) {
+        UIPasteboard.general.setItems(items(text), options: options(now: now))
+    }
+
+    /// Leert die Zwischenablage (W-12 und „Alle Daten löschen“).
+    @MainActor
+    static func clear() {
+        UIPasteboard.general.items = []
+    }
+
+    /// Zählerstand der Zwischenablage: ändert sich bei jedem Kopieren; der Inhalt wird dabei nie gelesen.
+    @MainActor
+    static var changeCount: Int { UIPasteboard.general.changeCount }
 }
 
 // MARK: Fortschritt (dauerhaft, mit Ablauf)
