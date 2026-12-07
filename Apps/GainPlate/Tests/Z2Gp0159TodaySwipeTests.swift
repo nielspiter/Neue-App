@@ -28,19 +28,36 @@ final class Z2Gp0159TodaySwipeTests: XCTestCase {
         XCTAssertFalse(Z2TodaySwipe.offersEdit(isStage2: SurfaceStyle.isStage2(defaults: defaults(stage2: false), fallback: false), meal: meal))
     }
 
-    func testDeleteShowsBarAndUndoRestoresInStage2() throws {
+    /// Der Weg aus `NewTodayView.removeMealLater`: sofort ausgeblendet, „Rückgängig“ holt den Eintrag unverändert zurück.
+    func testDeleteShowsBarAndUndoKeepsMealInStage2() throws {
+        XCTAssertTrue(SurfaceStyle.isStage2(defaults: defaults(stage2: true), fallback: true))
         let ctx = try context()
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
         let meal = Meal(name: "Skyr", kcal: 300, protein: 30)
         ctx.insert(meal)
         try ctx.save()
         let bar = UndoBar()
-        Z2EntryDetail.delete(meal, in: ctx, defaults: defaults(stage2: true), bar: bar, undo: MealUndo(), fallback: true)
-        XCTAssertEqual(try ctx.fetch(FetchDescriptor<Meal>()).count, 0)
-        XCTAssertNotNil(bar.pending)
+        UndoBar.deleteLater([meal], text: T("ns.today.mealRemoved"), in: ctx, bar: bar, now: t0)
+        XCTAssertEqual(bar.pending?.kind, .deleted)
+        XCTAssertTrue(bar.hides(meal))
         bar.undo(in: ctx)
+        XCTAssertFalse(bar.hides(meal))
+        XCTAssertFalse(bar.expire(now: t0.addingTimeInterval(60)))
         let back = try ctx.fetch(FetchDescriptor<Meal>())
         XCTAssertEqual(back.count, 1)
         XCTAssertEqual(back.first?.kcal, 300)
+    }
+
+    func testDeleteCommitsAfterDeadline() throws {
+        let ctx = try context()
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        let meal = Meal(name: "Skyr", kcal: 300, protein: 30)
+        ctx.insert(meal)
+        try ctx.save()
+        let bar = UndoBar()
+        UndoBar.deleteLater([meal], text: T("ns.today.mealRemoved"), in: ctx, bar: bar, now: t0)
+        XCTAssertTrue(bar.expire(now: t0.addingTimeInterval(60)))
+        XCTAssertEqual(try ctx.fetch(FetchDescriptor<Meal>()).count, 0)
     }
 
     func testEditLabelExistsInGermanAndEnglish() {
