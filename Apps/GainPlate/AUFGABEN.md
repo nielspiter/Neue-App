@@ -376,7 +376,7 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 - [x] D262 Profil-Übersicht Stufe 2: Kopf mit kurzer Ziel-Zusammenfassung (ca.-Werte), Abschnitte als Karten, Abstände aus `style`; nur über `SurfaceStyle.isStage2`, Test | Z2
 - [x] D263 Hilfe Stufe 2: kurze Artikel zu neuen Funktionen (Wochenstreifen, Ursprungswert, Tempo, BMI, Fotos-Datenschutz) aus vorhandener Hilfe-Struktur, DE/EN, ehrlich ohne Versprechen | Z2
 - [x] D264 Daten-Export Stufe 2: Export-Seite als Karte mit Liste, was genau in der Datei steht, und Hinweis, dass sie auf dem Gerät erstellt wird (ohne Pauschalsatz, MESSLATTE A17), DE/EN | Z2
-- [ ] D265 Aufräumen ohne Verhaltensänderung: Z2*-Hilfsdateien, die dasselbe berechnen (z. B. Tages-Summen, Wochentage), auf eine Stelle zusammenführen; alle Tests bleiben grün | Z2
+- [x] D265 Aufräumen ohne Verhaltensänderung: Z2*-Hilfsdateien, die dasselbe berechnen (z. B. Tages-Summen, Wochentage), auf eine Stelle zusammenführen; alle Tests bleiben grün | Z2
 - [x] D266 Eintrag kopieren Stufe 2: „Auf anderen Tag kopieren“ und „Gestern wiederholen“ (falls in Stufe 1 vorhanden) in Stufe 2 sichtbar machen, Rückgängig über die eine Leiste, Funktions-Gleichstand-Test D259 ergänzen | Z2
 - [x] D267 Fotoliste für D214 ergänzen: alle seit D244 neuen Stufe-2-Seiten (Mengen-Blatt Suche, Ursprungswert, Gewicht, Wochenstreifen, Strichcode-Karte, Ziele-Karten, leere Zustände) als s1/s2-Paare hell/dunkel, privat | Z2
 
@@ -397,7 +397,7 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 - [x] D279 Schnell-Eintrag von Hand Stufe 2 (falls in Stufe 1 vorhanden): Karte mit großem kcal-Feld, Makros optional aufklappbar, Mahlzeit-Wahl als Chips, Speichern unten; Test | Z2
 - [x] D280 Erinnerungen Stufe 2 (falls in Stufe 1 vorhanden): vorhandene Erinnerungen als Karten mit Uhrzeit und Schalter, ruhige Texte ohne Druck, DE/EN, Test | Z2
 - [x] D281 Einheiten Stufe 2: Profil-Karte für vorhandene Einheiten-Wahl (z. B. kg/lb), Werte auf allen Stufe-2-Seiten folgen der Wahl; Test über Heute, Gewicht, Fortschritt, Export-Karte | Z2
-- [ ] D282 Funktions-Gleichstand D259 und Fotoliste D214 um alle Wege aus D268–D281 ergänzen (s1/s2-Paare hell/dunkel, privat) | Z2
+- [x] D282 Funktions-Gleichstand D259 und Fotoliste D214 um alle Wege aus D268–D281 ergänzen (s1/s2-Paare hell/dunkel, privat) | Z2
 - [x] D283 Übergänge Stufe 2: Blätter und Karten öffnen mit einer gemeinsamen, kurzen Bewegung (D256-Stelle), bei „Bewegung reduzieren“ ohne; Test, dass keine Stufe-2-Seite eigene Animationswerte hat | Z2
 
 ### Nachschub Z2 (6.12. 16:50 UTC, Stufe 2, ohne Niels' Ja)
