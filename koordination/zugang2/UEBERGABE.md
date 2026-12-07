@@ -26,6 +26,7 @@
   - Wöchentliche Zielanpassung: OFFENER PUNKT, Niels will durchdiskutieren (wie MacroFactor es macht vs. GainPlate WeeklyCheck.swift: 28 Tage, ±0,1 kg/Woche Toleranz, max +250/−200 kcal, Vorschlag zum Übernehmen).
   - Heute-Seite Kalender (10:05): anders als Cal AI; nicht nur eine Woche, sondern hin und her bewegen und zoomen Woche ↔ Monat ↔ Jahr (Jahreskalender). Heute: Wochenstreifen Z2WeekRings ohne Blättern, Monatspunkte Z2MonthDots nur im Tagebuch.
   - Heute-Seite Dashboard (10:10, Niels in der echten App): Kacheln-Bereich (3 wischbare Seiten) zu gedrängt + Leerraum darunter, unstimmig. Seite 1 Eiweiß/KH/Fett ok (Gestaltung überarbeiten). Seite 2 Zucker/Ballaststoffe/Natrium ungleich groß, Natrium raus. Seite 3 Bewegung (Apple Health) + Wasser = Durcheinander, Wasser fraglich. Kalender: Gesamtkalender leicht einblenden. Will Vorschläge/Varianten, welche Dashboard-Werte wirklich wichtig sind.
+  - Plus-Blatt/Eintragen (10:15): nur Mahlzeiten (Foto, Strichcode, Suchen, Gemerkte). Training eintragen und Gewicht (auch Zielgewicht) gehören woanders hin. Trainingsbereich selbst gut (Dauer/Stärke, Gehen, Laufen, Rad, Sonstiges, kcal selbst).
 
 # Übergabe Apps · Alle Teil 2 → Teil 3 (6.12.2026, 23:15 UTC)
 
