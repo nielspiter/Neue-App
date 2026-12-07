@@ -46,3 +46,4 @@
 2026-12-07 03:14 UTC | Runde: Wächter gestartet; Stränge laufen | Vorrat SOFORT 9 | nicht ablesbar
 - 2026-12-07T03:48Z · Steuerung: Vorrat 10 sofort; rszyxa 8702b1dd grün; GP-0163 (Schutzfall, Vorrang) aus Paket-Wunsch; Ablösung noch offen
 2026-12-07 04:14 UTC | Runde: Wächter gestartet; Stränge laufen | Vorrat SOFORT 9 | nicht ablesbar
+- 2026-12-07T04:48Z · Steuerung: Vorrat 10 sofort; PR 292 grün gemeldet; GP-0164 (Uhr im Schutzfall) aus Paket-Wunsch; Ablösung noch offen
