@@ -103,3 +103,8 @@ Ein Leistungstest mit gemeinsamer Grenze 50 ms für die ganze Heute-Seite war au
 ## 2026-12-06 · Datei-übergreifende Prüftests und parallele Pakete (GainPlate, Zugang 2)
 - Befund: rszyxa wurde zweimal rot (18:46 und 19:45 UTC), weil Prüftests, die alle Z2*/New*-Dateien durchsuchen (D283 Animationen nur über `Z2Motion`, D276 Werte nur aus `SurfaceStyle`), mit gleichzeitig gebauten PRs zusammentrafen; jeder PR war für sich grün.
 - Regel: Pakete nennen die Datei-übergreifenden Prüftests in den Abnahmekriterien; wer einen solchen Test neu einführt, nennt ihn im PR-Text. Vor dem PR auf dem aktuellen Kopf testen. Nach Übernahme mehrerer PRs zuerst den Kopf-Lauf abwarten.
+
+## 2026-12-06 · Release-Bau kann abstürzen, wo Debug grün ist (Wiederwert, Build 124)
+- Befund: Gemeinsamer Lauf WW-0061 auf f8b5b8a0 grün (392 Tests), TestFlight-Bau trotzdem gescheitert: Swift 6.3.3 „verification error … OwnershipModelEliminator“ nur im optimierten Bau, in `SellPlanView.stepBack` (Abschluss von `WWMotion.change` mit Änderungen am SwiftData-Teil).
+- Umgehung: Rumpf in eigene Funktion (e4wcma 6ea55883).
+- Regel: Gemeinsame Läufe vor TestFlight bauen zusätzlich `-configuration Release` (Simulator reicht). Handbuch Teil C, Schritt 5.

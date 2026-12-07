@@ -193,6 +193,12 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
 - **fest** Foto-Lauf erst nach grüner Bau-Prüfung als eigener Commit, mit gezielter Auswahl „[fotos:xy]“. Danach
   prüfen, dass der Job „Fotos“ wirklich lief und ein Commit „Bildschirmfotos aktualisiert“ kam; der Lauf kann grün
   sein, ohne ein Bild gemacht zu haben (55f52c75, 7aaccb13; behoben hebc7k 7a0f1e1f).
+- **fest** Vor jedem TestFlight-Hochladen auch einen optimierten Bau (Release) prüfen, nicht nur den Testlauf (Debug):
+  Swift 6.3.3 stürzte nur in Release ab („verification error … OwnershipModelEliminator“, Wiederwert
+  `SellPlanView.stepBack`, Animations-Abschluss mit Änderung am SwiftData-Teil; Build 124 gescheitert trotz grünem
+  WW-0061, umgangen in e4wcma 6ea55883 mit eigener Funktion). Gemeinsame Läufe bauen darum zusätzlich Release.
+- **fest** Datei-übergreifende Prüftests (z. B. GainPlate D237, D276, D283) stehen in jedem Paket; nach Übernahme
+  mehrerer PRs zuerst den Kopf-Lauf abwarten (rszyxa 6.12. zweimal rot, obwohl jeder PR für sich grün war).
 - **fest** Bauen mit mehreren Helfern: jeder in eigener Arbeitskopie, aus dem Repo-Ordner gestartet, Commit ohne Push,
   einer mischt zusammen. In gemeinsamen Dateien (Texte, Bildliste, Daten-Seite) bekommt jedes Paket einen eigenen
   markierten Block; Konflikte lösen mit „beide Seiten behalten“. Neun Pakete liefen so in etwa 1,5 Tagen.
