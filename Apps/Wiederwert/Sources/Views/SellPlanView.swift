@@ -674,9 +674,8 @@ struct SellPlanView: View {
         guard let previous = SaleStage(rawValue: item.stage.rawValue - 1) else { return }
         // Eigene Funktion statt Rumpf im Abschluss: Swift 6.3.3 stürzt sonst beim optimierten Bauen (TestFlight) ab
         // („verification error … OwnershipModelEliminator“ in stepBack, Build 124). Verhalten unverändert.
-        withAnimation(WWMotion.animation(reduceMotion: UIAccessibility.isReduceMotionEnabled, surfaceOn: NewSurface.isOn)) {
-            applyStepBack(to: previous)
-        }
+        // Über WWMotion (dort @inline(never)), nicht withAnimation direkt: WW0055QuietMotionTests verlangt das für diese Datei.
+        WWMotion.change { applyStepBack(to: previous) }
         save()
     }
 
