@@ -14,3 +14,15 @@ Regeln
 3. Die neueste Fassung liegt unter dem festen Dateinamen; jede Fassung zusätzlich in `verlauf/` mit Nummer und Zeitstempel. Das Artefakt wird unter demselben Link aktualisiert.
 4. Niels bekommt nach jeder neuen Fassung die Nummer genannt und in einem Satz, was sich geändert hat.
 5. Ältere Konzepte, Vermerke und Chat-Diskussionen gelten nur, soweit sie im Masterplan aufgenommen sind.
+
+Drei Ebenen je Projekt (Niels 7.12.2026)
+- **Masterplan** (für Niels, anschaulich): die Vereinbarung. Darüber wird gesprochen.
+- **Fragebogen** (für Niels, interaktiv, `fragebogen/<Projekt>-Durchlauf-NN.html` + Artefakt): Karten mit worum, warum jetzt, dafür/dagegen, Empfehlung, Auswahl, Kommentar per Text oder Sprache, Wahl „Noch offen, bleibt stehen“. Spanne zum Beantworten mit 1–3 Wochen Vorlauf. Beantwortet → nächster Masterplan.
+- **Umsetzungsplan** (intern, `intern/<Projekt>-Umsetzung.md`): wie Claude den Masterplan in Pakete übersetzt. Niels sieht ihn nicht und muss ihn nicht kennen.
+- Verantwortung für Fortschritt liegt bei Claude: Projekte dürfen nicht stillstehen, Niels muss nicht erinnern.
+
+| Projekt | Fragebogen aktuell |
+|---|---|
+| Wiederwert | Durchlauf 1, https://claude.ai/artifact/JFaw5C1DrfSCcMAYbQv5nq, Spanne 9.–13.12. |
+| GainPlate | von Zugang 1 anzulegen |
+| Apotheke | vom Apotheke-Chat anzulegen |

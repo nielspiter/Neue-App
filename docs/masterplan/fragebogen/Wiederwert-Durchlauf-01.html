@@ -1,0 +1,111 @@
+<title>Wiederwert Fragebogen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+<style>
+/* VOICE work: Fragebogen für den Inhaber
+   IDEA Karten zum Antippen; jede Antwort wird sofort gespeichert und führt zum nächsten Masterplan
+   PICTURE Kopf mit Fortschritt; je Frage eine Karte: worum, warum jetzt, Vor/Nachteile, Empfehlung, Wahl, Kommentar mit Mikrofon
+   COLOUR weiß, Tinte, App-Violett für gewählte Antwort, Grün für gespeichert
+   TYPE Inter 800 + Inter
+   LAYOUT schmale Spalte, Karten untereinander */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101216);--ink:light-dark(#111318,#eceef2);--mut:light-dark(#5a606b,#9ba2ad);--line:light-dark(#e4e6eb,#272b33);--panel:light-dark(#f5f6f8,#181b21);--v:light-dark(#5b3df5,#8f7bff);--vs:light-dark(#efecff,#221c45);--ok:light-dark(#176b3a,#6fd39a);--okS:light-dark(#e6f4ec,#14281d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+main{max-width:760px;margin:0 auto;padding-block:clamp(24px,4vw,48px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.1;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mut);margin:0 0 16px}
+.prog{height:10px;border-radius:5px;background:var(--panel);overflow:hidden;margin:6px 0 4px}.prog i{display:block;height:100%;background:var(--v);width:0;transition:width .3s}
+.pt{font-size:14px;color:var(--mut)}
+#msg{font-size:14px;margin:10px 0 0;color:var(--mut)}
+.card{border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0;background:var(--bg)}
+.card.done{border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
+.card h2{margin:0 0 4px;font-size:19px;line-height:1.3}
+.nr{font-size:12px;font-weight:700;color:var(--v);letter-spacing:.04em}
+.why{font-size:14.5px;color:var(--mut);margin:6px 0 10px}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px;margin:0 0 10px}
+@media(max-width:560px){.pc{grid-template-columns:1fr}}
+.pc div{background:var(--panel);border-radius:10px;padding:10px 12px}.pc b{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}
+.rec{font-size:14.5px;background:var(--vs);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer}
+.opt i{width:18px;height:18px;border-radius:50%;border:2px solid var(--mut);flex:none;margin-top:2px}
+.opt.on{border-color:var(--v);background:var(--vs)}.opt.on i{border-color:var(--v);background:var(--v);box-shadow:inset 0 0 0 3px var(--vs)}
+.opt small{display:block;color:var(--mut);font-size:12.5px}
+.com{margin-top:12px;display:flex;gap:8px;align-items:flex-start}
+textarea{flex:1;font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:72px;resize:vertical}
+.mic{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+.mic.live{background:var(--v);color:#fff;border-color:var(--v)}
+.saved{font-size:12.5px;color:var(--ok);margin-top:6px;min-height:1em}
+</style>
+<main>
+<h1>Fragebogen Wiederwert · Durchlauf 1</h1>
+<p class="sub">Gehört zu Masterplan Nr. 1 · bitte beantworten zwischen 9. und 13.12.2026 · etwa 10 Minuten. Jede Antwort wird sofort gespeichert. Sind alle beantwortet, entsteht daraus Masterplan Nr. 2.</p>
+<div class="prog"><i id="bar"></i></div><div class="pt" id="pt">0 von 5 beantwortet</div>
+<p id="msg"></p>
+<div id="cards"></div>
+</main>
+<script>
+{
+const Q=[
+{id:"F1",t:"Eine App für alle Länder oder eine App je Land?",why:"Davon hängt ab, wie Österreich und die Schweiz gebaut werden. Die Grundlage dafür entsteht schon in der ersten Fassung.",pro:"Eine App: 35 bis 53 Tage weniger Arbeit, weniger Pflege, ein Abo gilt überall, geringeres Risiko bei Apple.",con:"Eine App: Entfernt Apple sie einmal, sind alle Länder zugleich betroffen.",rec:"Eine App mit Ländereinstellung. Der Store-Eintrag darf je Land trotzdem einen eigenen Namen haben.",o:[["Eine App mit Ländereinstellung","Empfehlung"],["Eine eigene App je Land",""],["Noch offen, bleibt stehen",""]]},
+{id:"F2",t:"Erste Fassung nur mit Kleinanzeigen und eBay?",why:"So kann die erste Fassung Anfang Januar eingereicht werden. Flinkanzeigen und Vinted kämen etwa vier Wochen später als Update.",pro:"Früher im Store, früher echte Bewertungen und Zahlen.",con:"Zum Start fehlen Flinkanzeigen und Vinted.",rec:"Ja, schmal starten.",o:[["Ja, erst Kleinanzeigen und eBay","Empfehlung"],["Nein, erst einreichen, wenn alle vier Börsen dabei sind","etwa 4 Wochen später"],["Noch offen, bleibt stehen",""]]},
+{id:"F3",t:"Was soll das Abo kosten?",why:"Die Bezahlseite wird für die erste Fassung gebaut. clasify ist für Privatleute kostenlos, deshalb braucht es einen guten Gratis-Teil.",pro:"Mit Gratis-Teil: Nutzer probieren ohne Hürde, gute Bewertungen.",con:"Zu viel gratis: kaum Einnahmen, die KI-Kosten laufen trotzdem.",rec:"4,99 € im Monat oder 29,99 € im Jahr, 3 Inserate im Monat gratis. Das ist meine Schätzung, keine Marktmessung.",o:[["4,99 € im Monat oder 29,99 € im Jahr, 3 Inserate im Monat gratis","Empfehlung"],["Zum Start ganz kostenlos, Abo später",""],["Anders, siehe Kommentar",""],["Noch offen, bleibt stehen",""]]},
+{id:"F4",t:"Wann fragen wir bei Kleinanzeigen und willhaben um Erlaubnis?",why:"Eine Erlaubnis würde das automatische Hochladen der Fotos sicher machen. Ein ausdrückliches Nein würde das Weitermachen riskanter machen.",pro:"Nach der ersten Fassung: Wir zeigen ein fertiges, gutes Produkt.",con:"Bis dahin arbeiten wir ohne Erlaubnis, auf Verantwortung der Nutzer.",rec:"Nach der ersten Fassung, Anfang Februar. Den Entwurf schreibe ich, raus geht er nur mit deinem Ja.",o:[["Nach der ersten Fassung","Empfehlung"],["Jetzt sofort, vor dem Start",""],["Gar nicht fragen",""],["Noch offen, bleibt stehen",""]]},
+{id:"F5",t:"Wann eine Firma mit beschränkter Haftung und eine Versicherung?",why:"Sobald Nutzer zahlen und mit den Börsen verbunden sind, haftest du sonst mit deinem Privatvermögen.",pro:"Später: keine Kosten, solange nichts verdient wird.",con:"Später: in der Anfangszeit haftest du privat.",rec:"Klären, sobald die erste Fassung im Store ist. Einmal mit Steuerberater besprechen.",o:[["Wenn die erste Fassung im Store ist","Empfehlung"],["Jetzt schon gründen",""],["Noch offen, bleibt stehen",""]]}];
+const state={};let db=null,dict=null,active=null,timer=null;
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+const cards=document.getElementById("cards");
+function progress(){const n=Q.filter(q=>state[q.id]&&state[q.id].wahl&&!/^Noch offen/.test(state[q.id].wahl)).length;document.getElementById("bar").style.width=(n/Q.length*100)+"%";document.getElementById("pt").textContent=n+" von "+Q.length+" beantwortet"+(n===Q.length?" · danach entsteht Masterplan Nr. 2":"");}
+function render(){
+ cards.textContent="";
+ Q.forEach(q=>{
+  const s=state[q.id]||{};const c=el("div","card"+(s.wahl&&!/^Noch offen/.test(s.wahl)?" done":""));
+  c.append(el("div","nr",q.id),el("h2",null,q.t),el("p","why",q.why));
+  const pc=el("div","pc");const a=el("div");a.append(el("b",null,"Dafür"),document.createTextNode(q.pro));const b=el("div");b.append(el("b",null,"Dagegen"),document.createTextNode(q.con));pc.append(a,b);c.append(pc);
+  const r=el("div","rec");r.append(el("b",null,"Empfehlung: "),document.createTextNode(q.rec));c.append(r);
+  const os=el("div","opts");
+  q.o.forEach(([lab,hint])=>{const bt=el("button","opt"+(s.wahl===lab?" on":""));bt.type="button";bt.append(el("i"));const sp=el("span",null,lab);if(hint)sp.append(el("small",null,hint));bt.append(sp);bt.onclick=()=>save(q.id,{wahl:lab});os.append(bt)});
+  c.append(os);
+  const cm=el("div","com");const ta=el("textarea");ta.placeholder="Kommentar, Wunsch oder Bedingung (tippen oder 🎤 sprechen)";ta.value=s.kommentar||"";ta.id="ta-"+q.id;
+  ta.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>save(q.id,{kommentar:ta.value}),900)};
+  cm.append(ta);
+  if(dict){const m=el("button","mic"+(active===q.id?" live":""),"🎤");m.type="button";m.title="Sprechen";m.onclick=()=>toggleMic(q.id);cm.append(m)}
+  c.append(cm);c.append(el("div","saved",s.zeit?"gespeichert "+new Date(s.zeit).toLocaleString("de-DE",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}):""));
+  cards.append(c);
+ });
+ progress();
+}
+async function save(id,patch){
+ state[id]=Object.assign({},state[id],patch,{zeit:Date.now()});
+ if(patch.wahl)render();
+ if(!db){document.getElementById("msg").textContent="Speichern ist in dieser Ansicht nicht möglich. Bitte im Apps-Chat antworten.";return}
+ try{await db.collection("antworten").doc(id).set({frage:id,wahl:state[id].wahl||"",kommentar:state[id].kommentar||"",zeit:state[id].zeit});
+  const s=document.querySelector("#ta-"+id)?.closest(".card")?.querySelector(".saved");if(s)s.textContent="gespeichert";}
+ catch(e){document.getElementById("msg").textContent="Speichern ging gerade nicht ("+(e&&e.code||"Fehler")+"). Bitte später erneut tippen.";}
+}
+function toggleMic(id){
+ if(!dict)return;
+ if(active===id){dict.stop().catch(()=>{});return}
+ if(active){dict.stop().catch(()=>{})}
+ active=id;
+ dict.start({language:"de"}).catch(e=>{active=null;render();if(e&&e.code==="not_granted"){dict=null;render()}});
+ render();
+}
+render();
+(async()=>{
+ try{dict=await claude.use("dictation");}catch(e){dict=null}
+ if(dict){
+  dict.onFinal(({text})=>{if(!active)return;const ta=document.getElementById("ta-"+active);const v=((ta?ta.value:(state[active]||{}).kommentar||"")+" "+text).trim();if(ta)ta.value=v;save(active,{kommentar:v})});
+  dict.onState(({state:st})=>{if(st==="idle"&&active){active=null;render()}});
+  render();
+ }
+})();
+(async()=>{
+ const t=setTimeout(()=>{if(!db)document.getElementById("msg").textContent="Gespeicherte Antworten konnten nicht geladen werden. Neue Antworten werden trotzdem versucht zu speichern."},10000);
+ try{db=await claude.use("db");}catch(e){db=null}
+ if(!db){clearTimeout(t);document.getElementById("msg").textContent="Speichern ist in dieser Ansicht nicht möglich. Bitte im Apps-Chat antworten.";return}
+ db.collection("antworten").onSnapshot(snap=>{clearTimeout(t);snap.docs.forEach(d=>{const x=d.data()||{};state[d.id]={wahl:String(x.wahl||""),kommentar:String(x.kommentar||""),zeit:Number(x.zeit)||0}});const focus=document.activeElement&&document.activeElement.tagName==="TEXTAREA";if(!focus)render();else progress();},e=>{clearTimeout(t);document.getElementById("msg").textContent="Antworten konnten nicht geladen werden."});
+})();
+}
+</script>
