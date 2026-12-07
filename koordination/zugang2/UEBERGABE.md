@@ -20,6 +20,8 @@
   - Ohne Abo / Gratis-Phase: Idee kostenlose KI für Massenstart 3–6 Monate; Vorschlag: günstiges Modell + Obergrenze + Enddatum, vorher Modellvergleich (Genauigkeit/Preis). Keine fremde Werbung, eigene Angebote ok. „ca.“: Frage offen.
   - Genauigkeit messen: ja, ohne Niels' Zeit (öffentlicher Foto-Satz, z. B. Nutrition5k, Lizenz prüfen). Probe-Foto vor Bezahlseite: ja. KEINE Rückfragen der KI, „knallhart reduzieren“ (Fett-Frage: weg oder Knopf? offen).
   - Angebot: Entscheidungsseite zum Abhaken (Antwort offen).
+  - Nachtrag 09:35–09:45: Zähler bis zum ersten Wochenabgleich ja. Rabatt-Trick ja (Hinweis gegeben: nur ehrlich, Apple-Angebote). „Kündigen schwer machen“ gewünscht → Hinweis: geht nicht (Apple), Verstecken verboten; Vorschlag „Abo verwalten“ unauffällig, aber vorhanden (Bestätigung offen). Tageswertung 1–10: bleibt weg, später neu entscheiden.
+  - „Bewusst nicht“: Freunde/Gruppen jetzt nicht (evtl. später); Werbung anfangs nicht (evtl. später); verbrannte Kalorien NICHT aufs Essen draufrechnen (getrennt); Vitaminlisten nein; Noten fürs Essen nein; Fasten nicht als eigene Kategorie.
 
 # Übergabe Apps · Alle Teil 2 → Teil 3 (6.12.2026, 23:15 UTC)
 
