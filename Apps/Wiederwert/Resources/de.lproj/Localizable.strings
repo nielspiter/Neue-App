@@ -295,7 +295,7 @@
 "stack.filter.hint.again" = "Zeigt wieder alle Teile.";
 "stack.filter.title" = "Nach Stand filtern";
 "stack.filter.empty" = "In diesem Stand ist gerade kein Teil. Tippe auf „Alle“, um wieder alles zu sehen.";
-"stack.filter.empty.new" = "In diesem Stand ist gerade kein Teil. Tippe noch einmal auf die Zahl, um wieder alles zu sehen.";
+"stack.filter.empty.again" = "In diesem Stand ist gerade kein Teil. Tippe noch einmal auf die Zahl, um wieder alles zu sehen.";
 "stack.scan.first" = "Erstes Teil fotografieren";
 "stack.scan.first.new" = "Teil fotografieren";
 "stack.scan.next" = "Nächstes Teil fotografieren";

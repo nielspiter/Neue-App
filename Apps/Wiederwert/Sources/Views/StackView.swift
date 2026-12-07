@@ -120,7 +120,7 @@ struct StackView: View {
                     if newSurface, !items.isEmpty {
                         // WW-0036/WW-0079: Filter nach Stand sitzen jetzt in den Zahlen im Kopf (`StackCountFilters`).
                         if stageFilter != .all, sections.isEmpty, search.trimmingCharacters(in: .whitespaces).isEmpty {
-                            Text(T("stack.filter.empty.new")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                            Text(T("stack.filter.empty.again")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
