@@ -1100,6 +1100,8 @@ struct MealDetailView: View {
             }
             // D275: nur Stufe 2, „Merken“ als sichtbare Zeile, Rückgängig in der einen Leiste.
             Z2EntrySaveSection(meal: meal)
+            // D310: nur Stufe 2, Teilen über das iOS-Teilen-Blatt.
+            Z2EntryShareSection(meal: meal)
             Section {
                 Button {
                     repeatMeal(meal, in: context)

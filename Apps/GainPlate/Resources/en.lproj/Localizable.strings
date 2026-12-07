@@ -193,6 +193,9 @@
 "z2.copy.purpose" = "The entry is copied to the chosen days at its time. The original stays.";
 "z2.copy.days" = "Days";
 "z2.copy.confirm" = "Copy";
+"z2.share.action" = "Share entry";
+"z2.share.hint" = "Opens the share sheet. Nothing is sent automatically.";
+"z2.share.line" = "%1$@ · Protein %2$@ · Carbs %3$@ · Fat %4$@";
 "z2.copy.done.one" = "Entry copied";
 "z2.copy.done.many" = "%d entries copied";
 "weight.health" = "Use Apple Health";
