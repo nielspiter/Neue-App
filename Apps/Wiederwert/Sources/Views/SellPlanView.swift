@@ -660,12 +660,19 @@ struct SellPlanView: View {
 
     private func stepBack() {
         guard let previous = SaleStage(rawValue: item.stage.rawValue - 1) else { return }
-        WWMotion.change {
-            item.stage = previous
-            if previous < .sold { item.soldPrice = 0; item.soldAt = nil }
-            if previous < .listed { item.listedAt = nil }
-        }
+        // Eigene Funktion statt Rumpf im Abschluss: Swift 6.3.3 stürzt sonst beim optimierten Bauen (TestFlight) ab
+        // („verification error … OwnershipModelEliminator“ in stepBack, Build 124). Verhalten unverändert.
+        WWMotion.change { applyStepBack(to: previous) }
         save()
+    }
+
+    private func applyStepBack(to previous: SaleStage) {
+        item.stage = previous
+        if previous < .sold {
+            item.soldPrice = 0
+            item.soldAt = nil
+        }
+        if previous < .listed { item.listedAt = nil }
     }
 
     private func save() {
