@@ -40,3 +40,4 @@
 2026-12-07 00:14 UTC | Runde: Wächter gestartet; Stränge laufen | Vorrat SOFORT 17 | nicht ablesbar
 - 2026-12-07T00:49Z · Steuerung: Vorrat 12 sofort; rszyxa rot (Fix PR 281 grün), 268/269 grün gemeldet; Ablösung noch offen
 2026-12-07 01:14 UTC | Runde: Wächter gestartet; Stränge laufen | Vorrat SOFORT 9 | nicht ablesbar
+- 2026-12-07T01:49Z · Steuerung: Vorrat 10 sofort; rszyxa 9c27280f grün; 4 GP-PRs gemeldet; GP-0162 aus Paket-Wunsch; Ablösung noch offen
