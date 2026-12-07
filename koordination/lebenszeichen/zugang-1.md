@@ -91,3 +91,4 @@
 2026-12-07 23:00 UTC | Konto 1 Dauerlauf GainPlate: GP-0169 fertig (PR 304 grün, 2054 Tests, 0 Fehler); GP-0171 PR 309 in der CI; GP-0156 PR 306 in der CI; GP-0172/0173/0174 gebaut
 2026-12-07 22:57 UTC | Konto 1 Dauerlauf Wiederwert: gebaut, Läufe in der CI (Mac-Warteschlange): WW-0079 (Fix WW-0057-Prüfung), 0084, 0089, 0090, 0091, 0093, 0094; offen PR 305, 307, 308 (SOLL-Stand); neu angelegt WW-0091–0094 aus Fahrplan/Soll | Vorrat nehmbar WW: 0 (Rest wartet auf Zusammenführen: 0081, 0088, 0092, DA-Z2-0017) | Rest: nicht ablesbar
 2026-12-07 23:15 UTC | Konto 1 Dauerlauf GainPlate: GP-0156 (PR 306, 2068 Tests) und GP-0171 (PR 309, 2066 Tests) grün, an Koordinator gemeldet; GP-0172 PR 310 und GP-0173 PR 311 in der CI; GP-0174 gebaut
+2026-12-07 23:13 UTC | Runde: Wächter gestartet; Dauerlauf GP läuft (PR 310/311 in CI), WW-Dauerlauf stand still → weitergeschickt; eingemischt GP 304/306/309, WW 305/307/308 | nicht ablesbar
