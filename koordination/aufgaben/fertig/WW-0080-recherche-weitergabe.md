@@ -8,7 +8,7 @@
 | Klasse und Modell | M (Opus) für die Recherche, Gegenlesen der Empfehlung mit Fable (wirkt lange nach) |
 | Abhängigkeiten | keine (sofort nehmbar) – **VORRANG** |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 07.12. ~22:43 UTC); Übernahme Wiederwert-Strang und Steuerung (Karte an Niels) |
-| Ergebnis | |
+| Ergebnis | Bericht `docs/branche/zugang2/Wiederwert-weitergabe-automatisch.md` (cznay1), Opus (Helfer), 36 Webquellen + 6 Grundlagen, Abruf 7.12.2026; viele Börsenseiten hier gesperrt, dort nur Suchauszüge (gekennzeichnet). Kern: Kleinanzeigen im App-Fenster zuerst, Fotos über das Datei-Feld ab iOS 18.4 (WKWebView-Foto-Weg), Test auf echtem iPhone ohne eigene Browser-Kennung; dann eBay über Schnittstelle (einzige Börse mit automatischer Rückmeldung „verkauft“), dann Flinkanzeigen mit Bitte um Erlaubnis, Vinted zuletzt. Karte an Niels in Abschnitt 7. Gegenlesen mit Fable steht aus. |
 
 Angelegt von Zugang 1 am 07.12.2026 16:59 UTC.
 
