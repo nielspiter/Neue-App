@@ -88,3 +88,4 @@
 | 2026-12-04 19:30 UTC | Konzept-Gegenlesen | 1 | 0.13 $ |
 | 2026-12-04 19:43 UTC | Konzept-Gegenlesen | 1 | 0.08 $ |
 | 2026-12-04 19:44 UTC | Konzept-Gegenlesen | 1 | 0.09 $ |
+| Ton-Abschrift ww-niels-1207 | whisper-1 | 16.7 Min | ca. 0.1 $ |
