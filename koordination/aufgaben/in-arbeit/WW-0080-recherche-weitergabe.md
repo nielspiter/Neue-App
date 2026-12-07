@@ -7,7 +7,7 @@
 | Eingaben | Video-Auswertung `koordination/zugang2/apps/video-niels-2026-12-07.md`; vorhandene Recherchen in `docs/branche/zugang2/`. |
 | Klasse und Modell | M (Opus) für die Recherche, Gegenlesen der Empfehlung mit Fable (wirkt lange nach) |
 | Abhängigkeiten | keine (sofort nehmbar) – **VORRANG** |
-| Bearbeiter und Prüfer | Zugang 2; Übernahme Wiederwert-Strang und Steuerung (Karte an Niels) |
+| Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~00:45 UTC); Übernahme Wiederwert-Strang und Steuerung (Karte an Niels) |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 07.12.2026 16:59 UTC.
