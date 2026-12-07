@@ -7,8 +7,10 @@
 
 ## Kurz für Niels
 
-1. **Heute liegt alles nur auf dem iPhone.** Es gibt keine iCloud-Berechtigung (`Config/GainPlate.entitlements`: nur
-   Apple Health und die App-Gruppe für Widgets/Uhr) und keinen Abgleich im Code.
+1. **Heute gleicht GainPlate nichts über iCloud ab.** Es gibt keine iCloud-Berechtigung (`Config/GainPlate.entitlements`: nur
+   Apple Health und die App-Gruppe für Widgets/Uhr) und keinen Abgleich im Code. Ehrlich dazu: Ist die iCloud- oder
+   Computer-Sicherung des iPhones an, sind die App-Daten darin wie bei jeder App enthalten (so steht es schon im Hilfe-Artikel
+   „Fotos und Datenschutz“, `ns.help3.photoPrivacy.body`). Das ist eine Sicherung des ganzen iPhones, kein Abgleich mit iPad oder Mac.
 2. **In die iCloud dürften:** eigene Einträge, eigene Gerichte und Lebensmittel, Ziele und Einstellungen, Merkliste, selbst
    eingetragenes Gewicht. **Nie in die iCloud:** alles, was aus Apple Health kommt (Apple-Regel 5.1.3). Das ist heute im
    selben Speicher gemischt und müsste zuerst getrennt werden. Das ist der größte Teil der Arbeit.
