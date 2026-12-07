@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` nach WW-0077; Fahrplan To-do „Galerie mit Mehrfachwahl, bis 10 Fotos in voller Größe“. |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | WW-0077 |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 07.12. ~23:00 UTC); Wiederwert-Strang |
 | Ergebnis | |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 07.12.2026 ~22:55 UTC (Auftrag Koordinator: Pakete aus Fahrplan und Soll ableiten).
