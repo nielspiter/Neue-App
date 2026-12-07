@@ -1,0 +1,13 @@
+# WW-0081 Wiederwert: eBay-Weitergabe über die offizielle Schnittstelle (Weg 2, VORRANG)
+
+| Feld | Inhalt |
+| --- | --- |
+| Ziel | Niels (Video 7.12.): eBay per Schnittstelle statt Kopieren. eBay-Anmeldung des Nutzers (OAuth, Systemfenster) mit Zeichen nur auf dem Gerät (Schlüsselbund); Code-Tausch über den Vermittler (`proxy/`) ohne Speichern; Inserat über die Sell-Schnittstellen (Inventory Item, Offer, Publish) mit Fotos, Kategorie, Zustand, Preis, Versand aus der Einrichtung; Rückmeldung „eingestellt/verkauft“ abfragen und am Teil zeigen. Prüfen, ob das Konto Rahmenbedingungen (Versand/Rückgabe) nutzen kann; sonst Trading API mit Angaben im Angebot (Teil C.2/D.2 in `docs/branche/zugang2/Wiederwert-assistent-schnittstellen.md`). Anzeige „verbunden bis …“ und Knopf „trennen“. Kopier-Knöpfe bleiben Rückfall. |
+| Abnahmekriterien | App: nur `Apps/Wiederwert`, alles hinter `NewSurface.isOn`, Bewegung über `WWMotion`, Texte DE + EN, Tests mit Attrappe der eBay-Antworten (fester Zeitpunkt/Zeitzone), keine Zeichen außerhalb des Schlüsselbunds, nichts auf dem Server gespeichert; Datenblatt/Datenschutzseite um eBay ergänzt; X-Prüfung (Datenschutz, Sicherheit). Vermittler-Teil: eigener Rezept-/Routen-Teil mit Tests (`proxy`-Tests grün), **Einmischen in hebc7k erst mit dem gebündelten Einmischen nach Mi 9.12.** Ohne eBay-Schlüssel: Sandbox-/Attrappen-Modus, App zeigt ehrlich „eBay noch nicht verfügbar“. Wegwerf-Lauf `claude/zugang2-ww-0081-lauf` grün vor dem PR. |
+| Eingaben | `claude/project-thread-e4wcma` @ e7639be3; Wunsch Wiederwert-Strang 7.12. 17:00 UTC; Schlüssel (eBay App-ID/Cert-ID/RuName) trägt nur Niels bei GitHub ein (Fragebogen-Karte e-ebay). |
+| Klasse und Modell | L (Opus), Endprüfung X mit Fable |
+| Abhängigkeiten | nach WW-0079 (Vorrang-Reihenfolge); Echtbetrieb erst mit Niels' eBay-Schlüssel – Bau mit Attrappen geht sofort |
+| Bearbeiter und Prüfer | Zugang 2; Prüfung und Übernahme Wiederwert-Strang; Vermittler-Einmischen Zugang 1 |
+| Ergebnis | |
+
+Angelegt von Zugang 1 am 07.12.2026 17:01 UTC. Eigener Zweig `claude/zugang2-ww-0081`, PR nach `claude/project-thread-e4wcma`.

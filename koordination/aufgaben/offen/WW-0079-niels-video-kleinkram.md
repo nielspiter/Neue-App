@@ -11,3 +11,5 @@
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 07.12.2026 16:59 UTC. Eigener Zweig `claude/zugang2-ww-0079`, PR nach `claude/project-thread-e4wcma`.
+
+**Nachtrag 7.12. 17:05 UTC (Wiederwert-Strang):** „Es passiert nichts“ (Video 11:26–11:42) ist sehr wahrscheinlich WW-0046: ohne Preis springt der erste Tipp nur zum Preis-Schritt (ItemResultView handOverOrPreview, PriceStep.leadsToPriceFirst). Ändern: Knopf heißt „Inserat weitergeben“, Preis ist schon vorgewählt (Preis-Vorliebe aus der Einrichtung: etwas günstiger / gleich / etwas teurer als der Marktwert, neue Einstellung in WW-0070-Einrichtung), und der Tipp führt immer sichtbar weiter, zum Assistenten mit den gewählten Börsen statt nur zum Teilen-Blatt. Test dafür.
