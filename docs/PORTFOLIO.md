@@ -8,6 +8,8 @@ Es gilt die Tabelle „Alle Apps heute“; ältere Abschnitte weiter unten sind 
 
 **Beschluss des Inhabers 4.12.2026 abends:** Bis etwa 9.12. sind alle Apps außer GainPlate pausiert. GainPlate wird neu aufgebaut mit Cal AI als Leitbild (Weg B, beide Zugänge, Aufgabenliste `Apps/GainPlate/AUFGABEN.md` auf dem GainPlate-Zweig `claude/project-thread-rszyxa`, Fassung 1 = Commit 454eb830, vermerkt in `docs/gainplate-fassungen.md` auf dem Sammelzweig). Danach startet Zugang 2 mit Wiederwert nach derselben Leitbild-Methode (Handbuch Teil E), Habgut folgt gestaffelt. Die CI baut bis dahin nur GainPlate (`scripts/aktive_apps.txt` auf dem Sammelzweig, 78d5a94e); der tägliche Wiederwert-TestFlight ist ausgesetzt.
 
+**Beschluss des Inhabers 7.12.2026 11:35 UTC:** Wiederwert ist sofort wieder aktiv und hat Vorrang vor GainPlate („Versuche Wiederwert jetzt so schnell wie möglich fertig zu kriegen. Das hat noch vor GainPlate Priorität. Punkt.“). Wiederwert-Pakete zuerst; laufende GainPlate-Pakete laufen weiter, aber nach Wiederwert. Ob GainPlate ganz pausiert, ist bei Niels offen.
+
 Fokus bis Monatsende (gilt nach der Pause weiter): GainPlate, Wiederwert, Zutatenklar. Neue Apps erst nach dem Plan der großen Überplanung am 7.12.2026 (Handbuch Teil E, Zeile „Neue Apps und Takt“). Das sind die **Prioritäts-Apps** im Sinn der
 Kontingent-Bremse (Handbuch Teil E). Zwei Rollen sind getrennt:
 
@@ -24,7 +26,7 @@ verantwortet (`docs/UEBERGABE.md` Abschnitt 2, „Ein Zugang je App“); ein vor
 | App | Status | Seit, Quelle | Zugang | Bemerkung |
 |---|---|---|---|---|
 | GainPlate (Kalorienzähler) | aktiv, **Vorrang**, Neuaufbau | 4.12. abends (Inhaber) | 1 (Zugang 2 nur Pakete, Weg B) | Neuaufbau nach Leitbild Cal AI, Aufgabenliste `Apps/GainPlate/AUFGABEN.md`, Fassung 1 = 454eb830 |
-| Wiederwert (mit Verkaufsklar, Kaufradar) | pausiert bis ca. 9.12., **Pilot** (erste Einreichung) | 4.12. abends (Inhaber) | 2 ab ca. 9.12. | Neuaufbau nach Leitbild-Methode durch Zugang 2; marktreif bis 31.12.; Vorarbeit geliefert (A-2026-12-05-5, WW-0001), Pakete WW-0002 bis WW-0009 in `koordination/aufgaben/`; Auftrag A-2026-12-04-1 ersetzt |
+| Wiederwert (mit Verkaufsklar, Kaufradar) | **aktiv, Vorrang** (vor GainPlate), **Pilot** (erste Einreichung) | 7.12. 11:35 UTC (Inhaber: „so schnell wie möglich fertig … vor GainPlate. Punkt.“) | 2 ab ca. 9.12. | Neuaufbau nach Leitbild-Methode durch Zugang 2; marktreif bis 31.12.; Vorarbeit geliefert (A-2026-12-05-5, WW-0001), Pakete WW-0002 bis WW-0009 in `koordination/aufgaben/`; Auftrag A-2026-12-04-1 ersetzt |
 | Zutatenklar | pausiert bis ca. 9.12. | 4.12. abends (Inhaber); Zugang 6.12.2026 | 2 | marktreif bis 31.12.; Leitbild-Vorarbeit und Pakete ZK-… durch Zugang 2 (koordination/aufgaben/); Auftrag A-2026-12-04-2 überholt |
 | Fundwert (mit Möbelwert) | wartet | 4.12. | 1 | gebaut, nicht im Fokus |
 | Fangbuch | wartet | 4.12. | 1 | gebaut, nicht im Fokus |
