@@ -64,7 +64,8 @@ struct WatchComplicationView: View {
 
     var body: some View {
         if let day = entry.day, !day.complicationShowsNumbers {
-            // Zahlenarm, Schutzfall oder Sperrbildschirm ohne Zahlen (GP-0163): ohne Zahlen, nur der Weg zum Eintragen.
+            // Zahlenarm, Schutzfall (auch `calm`, GP-0166) oder Sperrbildschirm ohne Zahlen (GP-0163): ohne Zahlen, nur der
+            // Weg zum Eintragen.
             switch family {
             case .accessoryInline: Text(WW("prot4.complication.neutral"))
             case .accessoryRectangular:

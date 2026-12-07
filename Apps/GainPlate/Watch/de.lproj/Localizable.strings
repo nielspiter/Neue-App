@@ -27,7 +27,7 @@
 
 /* Schutz und Voreinstellungen (Navigationskarte 4.1, F5): Uhr ohne Zahlen */
 "prot4.watch.meals" = "Heute %d Mahlzeiten eingetragen";
-"prot4.watch.calm" = "Ohne Zahlen, wie auf dem iPhone eingestellt.";
+"prot4.watch.calm" = "Hier ohne Zahlen. Öffne GainPlate auf dem iPhone, um die Ansicht anzupassen.";
 
 /* Paket P7 */
 "p7.watch.voice.title" = "Sprechen";

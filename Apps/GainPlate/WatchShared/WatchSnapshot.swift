@@ -112,8 +112,11 @@ struct WatchDaySnapshot: Codable, Equatable {
     }
 
     /// GP-0163: Zeigen die Komplikationen Zahlen? Das Zifferblatt ist wie ein Sperrbildschirm immer mitlesbar: nur mit
-    /// dem Schalter „Zahlen auf dem Sperrbildschirm“, nie zahlenarm oder im Schutzfall.
-    var complicationShowsNumbers: Bool { lockNumbers && !numberFree }
+    /// dem Schalter „Zahlen auf dem Sperrbildschirm“, nie zahlenarm oder im Schutzfall. GP-0166: auch nie bei `calm`.
+    var complicationShowsNumbers: Bool { lockNumbers && !isGuarded }
+
+    /// GP-0166: Tageskarte der Uhr mit kcal und Eiweiß nur ohne Schutz (zahlenarm, Schutzfall, `calm`).
+    var showsDayNumbers: Bool { !isGuarded }
 
     /// GP-0166: Schutz auf der Uhr: zahlenarm, Schutzfall oder ruhiger Zustand (`calm`). Fehlt ein Merker (ältere
     /// iPhone-App), gilt er beim Lesen als gesetzt; im Zweifel also Schutz.

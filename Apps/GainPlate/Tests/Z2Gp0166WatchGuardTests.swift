@@ -75,8 +75,36 @@ final class Z2Gp0166WatchGuardTests: XCTestCase {
                 XCTAssertEqual(day.showsFavorites, open, label)
                 XCTAssertEqual(day.showsGlassCount, open, label)
                 XCTAssertEqual(day.showsNumberEntry, open, label)
+                XCTAssertEqual(day.showsDayNumbers, open, label)
             }
         }
+    }
+
+    // MARK: Komplikation
+
+    func testComplicationShowsNoNumbersWhenCalmEvenWithSwitchOn() throws {
+        var day = snapshot(calm: true, numberFree: false)
+        day.lockNumbers = true
+        XCTAssertFalse(day.complicationShowsNumbers)
+        XCTAssertFalse(day.showsDayNumbers)
+        let back = try XCTUnwrap(WatchDaySnapshot.decode(day.encoded()))
+        XCTAssertFalse(back.complicationShowsNumbers)
+        // Ohne Schutz und mit Schalter: Zahlen wie bisher.
+        var open = snapshot(calm: false, numberFree: false)
+        open.lockNumbers = true
+        XCTAssertTrue(open.complicationShowsNumbers)
+        XCTAssertTrue(open.showsDayNumbers)
+        // Älteres iPhone ohne Merker `numberFree`, aber mit Schalter: keine Zahlen.
+        let old = #"{"day":0,"kcal":900,"calm":false,"lockNumbers":true}"#
+        XCTAssertFalse(try XCTUnwrap(WatchDaySnapshot.decode(Data(old.utf8))).complicationShowsNumbers)
+    }
+
+    func testComplicationViewUsesTheGuardedRule() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("WatchWidget").appendingPathComponent("GainPlateWatchWidget.swift")
+        let text = squeezed(codeLines(try String(contentsOf: url, encoding: .utf8)).joined(separator: "\n"))
+        XCTAssertTrue(text.contains(squeezed("if let day = entry.day, !day.complicationShowsNumbers {")))
+        XCTAssertFalse(text.contains("numberFree"))
     }
 
     // MARK: (a) Zahleneingabe auf der Uhr nach der Schutzprüfung des iPhones
@@ -103,9 +131,14 @@ final class Z2Gp0166WatchGuardTests: XCTestCase {
         return try String(contentsOf: url, encoding: .utf8)
     }
 
-    /// Zeilen ohne reine Kommentarzeilen.
+    /// Zeilen ohne reine Kommentarzeilen, jede ohne Leerraum am Rand.
     private func codeLines(_ text: String) -> [String] {
-        text.components(separatedBy: .newlines).filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
+        text.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.hasPrefix("//") }
+    }
+
+    /// Ohne jeden Leerraum, damit Einrückung und Umbrüche den Vergleich nicht stören.
+    private func squeezed(_ text: String) -> String {
+        text.components(separatedBy: .whitespacesAndNewlines).joined()
     }
 
     func testWatchHomeOffersQuickKcalAndWeightOnlyWithoutProtection() throws {
@@ -113,27 +146,30 @@ final class Z2Gp0166WatchGuardTests: XCTestCase {
         for view in ["WatchQuickKcalView()", "WatchWeightView()"] {
             let index = try XCTUnwrap(lines.firstIndex { $0.contains(view) }, view)
             // Der Weg dorthin steht direkt in `if showsNumberEntry { NavigationLink { … } }`.
-            let before = lines[max(index - 3, 0)..<index].joined(separator: "\n")
-            XCTAssertTrue(before.contains("if showsNumberEntry {"), view)
+            let before = squeezed(lines[max(index - 3, 0)..<index].joined(separator: "\n"))
+            XCTAssertTrue(before.contains(squeezed("if showsNumberEntry {")), view)
         }
-        let text = lines.joined(separator: "\n")
-        XCTAssertTrue(text.contains("private var showsNumberEntry: Bool { store.today?.showsNumberEntry ?? false }"))
+        let text = squeezed(lines.joined(separator: "\n"))
+        XCTAssertTrue(text.contains(squeezed("private var showsNumberEntry: Bool { store.today?.showsNumberEntry ?? false }")))
     }
 
     func testEntryViewsShowNoInputAndNoSuggestionInProtection() throws {
-        let text = codeLines(try watchViews()).joined(separator: "\n")
-        for view in ["struct WatchQuickKcalView", "struct WatchWeightView"] {
-            let start = try XCTUnwrap(text.range(of: view), view)
+        let lines = codeLines(try watchViews())
+        let text = squeezed(lines.joined(separator: "\n"))
+        for view in ["WatchQuickKcalView", "WatchWeightView"] {
+            let start = try XCTUnwrap(text.range(of: "struct" + view + ":View{"), view)
             let rest = String(text[start.upperBound...])
-            let body = rest.components(separatedBy: "\nstruct ").first ?? rest
-            XCTAssertTrue(body.contains("} else if !(store.today?.showsNumberEntry ?? false) {\n                WatchGuardedNote()"), view)
+            let body = rest.components(separatedBy: "struct").first ?? rest
+            XCTAssertTrue(body.contains(squeezed("} else if !(store.today?.showsNumberEntry ?? false) { WatchGuardedNote()")), view)
         }
         // Kein „70 kg“-Vorschlag ohne Freigabe.
-        XCTAssertTrue(text.contains("guard value == 0, store.today?.showsNumberEntry ?? false else { return }"))
+        XCTAssertTrue(text.contains(squeezed("guard value == 0, store.today?.showsNumberEntry ?? false else { return }")))
+        // Tageskarte mit Zahlen nur ohne Schutz.
+        XCTAssertTrue(text.contains(squeezed("if !day.showsDayNumbers {")))
         // Fehlender Stand = Schutz: keine Weiche fällt bei fehlendem Stand auf „zeigen“.
         for loose in ["showsFavorites ?? true", "showsMealNames ?? true", "showsGlassCount ?? true", "showsNumberEntry ?? true",
-                      "numberFree ?? false", "isGuarded ?? false"] {
-            XCTAssertFalse(text.contains(loose), loose)
+                      "numberFree ?? false", "isGuarded ?? false", "day.numberFree"] {
+            XCTAssertFalse(text.contains(squeezed(loose)), loose)
         }
     }
 }

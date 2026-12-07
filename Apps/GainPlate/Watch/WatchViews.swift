@@ -106,8 +106,8 @@ struct WatchDayCard: View {
     private var energyUnit: String { day.energyUnit }
 
     var body: some View {
-        if day.numberFree {
-            // Zahlenarm oder Schutzfall (Schutzprüfung der App): Mahlzeiten statt Zahlen.
+        if !day.showsDayNumbers {
+            // GP-0166: zahlenarm, Schutzfall oder `calm` (Schutzprüfung der App): Mahlzeiten statt Zahlen.
             VStack(alignment: .leading, spacing: 3) {
                 Text(WT("prot4.watch.meals", day.meals.count))
                     .font(.headline)
