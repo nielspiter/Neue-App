@@ -425,16 +425,16 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 ### Nachschub Z2 (6.12. 21:50 UTC, Cal AI 100 %, Qualität der neuen Seiten aus GP-0114–GP-0145, ohne Niels' Ja; Prüftests D237, D276, D283 beachten)
 - [x] D300 Schutzfall-Sammeltest D260 um die neuen Seiten erweitern (Einstieg-Extras, Kalender, Gewichtsverlauf, Essensvorschläge, Training beschreiben, Einstellungen): keine Zielwerte, keine Prognose, keine Wertung | Z2
 - [x] D301 Rückgängig-Sammeltest: jeder Lösch- und Änderungsweg der neuen Seiten nutzt die eine Leiste (UndoBar) und stellt den alten Stand vollständig her; Test je Weg | Z2
-- [ ] D302 VoiceOver für die neuen Seiten (Einstieg-Extras, Plus-Menü-Kacheln, Kalender, Gewichtsverlauf, Vorschläge): Beschriftungen DE/EN, Zahlen mit „ca.“-Regel; Test der Beschriftungen | Z2
+- [x] D302 VoiceOver für die neuen Seiten (Einstieg-Extras, Plus-Menü-Kacheln, Kalender, Gewichtsverlauf, Vorschläge): Beschriftungen DE/EN, Zahlen mit „ca.“-Regel; Test der Beschriftungen | Z2
 - [x] D303 Größte Schrift für die neuen Seiten: nichts abgeschnitten (Kacheln, Kalender, Diagramm-Achsen, Einstieg); Anpassungen und private Fotoliste „privat-xxl-*“ | Z2
 - [ ] D304 Englische Texte der Schlüssel aus GP-0114–GP-0145 gegenlesen: natürlich, kurz, gleicher Inhalt wie DE, keine Pauschal-Datenschutzsätze (A17); Änderungsliste im PR | Z2
 - [x] D305 Fotoliste D214 um alle Seiten aus GP-0114–GP-0145 ergänzen (hell/dunkel, privat), damit Niels' Durchklick und das zweite Urteil alles sehen | Z2
 
 ### Nachschub Z2 (6.12. 23:50 UTC, Cal AI 100 %, ohne Niels' Ja; Prüftests D237, D276, D283 beachten)
 - [ ] D306 Inventar Nr. 102 Profil-Seite „Widgets“ (neue Oberfläche): Vorschau der vorhandenen Widgets (ohne Serie), „Wie hinzufügen?“ in kurzen Schritten, DE/EN; D298 ergänzen | Z2
-- [ ] D307 Live-Aktivität (GP-0132 b) und Widgets im Schutzfall und in der zahlenarmen Ansicht: keine Zielzahlen, keine Wertung; Test, sonst angleichen | Z2
+- [x] D307 Live-Aktivität (GP-0132 b) und Widgets im Schutzfall und in der zahlenarmen Ansicht: keine Zielzahlen, keine Wertung; Test, sonst angleichen | Z2
 - [ ] D308 Gesundheitswert je Mahlzeit (DA-Z2-0016) in die Sammeltests aufnehmen (Schutzfall D300, VoiceOver D302) und kurzen Hilfe-Artikel „Wie entsteht der Gesundheitswert?“ (ehrlich, grobe Orientierung), DE/EN | Z2
 - [ ] D309 PDF-Bericht (Inventar Profil): vorhandenen Bericht (SummaryReport/DoctorReport) in der neuen Oberfläche im Profil erreichbar machen, Inhalt unverändert; D298 ergänzen | Z2
-- [ ] D310 Eintrag teilen (Inventar „Teilen“): im Eintrag-Detail der neuen Oberfläche Teilen über das iOS-Teilen-Blatt (Name, kcal, Makros als Text; nichts wird automatisch gesendet); D298 ergänzen | Z2
+- [x] D310 Eintrag teilen (Inventar „Teilen“): im Eintrag-Detail der neuen Oberfläche Teilen über das iOS-Teilen-Blatt (Name, kcal, Makros als Text; nichts wird automatisch gesendet); D298 ergänzen | Z2
 - [ ] D311 Einträge auf „Heute“ (neue Oberfläche): Wischen zum Löschen und Bearbeiten wie im Leitbild, Rückgängig über die eine Leiste; Test, falls schon vorhanden nur Test ergänzen | Z2
 - [ ] D312 Zweites Blindurteil (D214): Fotolauf screenshots.yml auf rszyxa (privat) mit der Liste aus D305, Paare alt/neu, blinder Sonnet-Prüfer (besser/gleich/schlechter, Cal-AI-Nähe gegen Inventar-Texte); Ergebnis als `Apps/GainPlate/docs/blindurteil-2.md`, „schlechter“ als neue Z2-Zeilen | Z2
