@@ -7,7 +7,7 @@
 | Eingaben | rszyxa @ 8702b1dd; Paket-Wunsch in STATUS.md. |
 | Klasse und Modell | M (Opus), Endprüfung X |
 | Abhängigkeiten | keine (sofort nehmbar, VORRANG vor anderen GP-Paketen) |
-| Bearbeiter und Prüfer | Zugang 2, Übernahme durch den GainPlate-Strang |
+| Bearbeiter und Prüfer | genommen von Zugang 2, 2026-12-07 03:51 UTC (Teil 3); Zugang 2, Übernahme durch den GainPlate-Strang |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 07.12.2026 03:48 UTC. Eigener Zweig `claude/zugang2-gp-0163`, PR nach `claude/project-thread-rszyxa`.
