@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma`; Fahrplan To-do „Flinkanzeigen anbinden, vorher Mail-Entwurf“; Entscheidung Niels 7.12. 23:00 (Reihenfolge DE). |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 07.12. ~22:56 UTC); Wiederwert-Strang |
 | Ergebnis | |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 07.12.2026 ~22:55 UTC (Auftrag Koordinator: Pakete aus Fahrplan und Soll ableiten).
