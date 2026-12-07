@@ -7,8 +7,8 @@
 | Eingaben | `claude/project-thread-e4wcma` @ 700c4694 bzw. aktueller Kopf; Paket-Wunsch in STATUS.md. |
 | Klasse und Modell | S (Sonnet), Endprüfung X |
 | Abhängigkeiten | nach WW-0071 auf dem Kopf (PR 299); bis dahin WARTEN – **VORRANG vor GainPlate-Paketen** |
-| Bearbeiter und Prüfer | Zugang 2 · Teil 4 (Helfer Sonnet, geprüft von Steuerung Zugang 2); X-Prüfung läuft; Übernahme Wiederwert-Strang |
-| Ergebnis | Zwischenstand: PR 300 (Kopf a2bd9c7d, nur Apps/Wiederwert, 5 Dateien). Lauf 47837229842 auf e8dfce7b (= PR-Kopf + nur aktive_apps.txt): grün, 498 Tests, 0 Fehler. Alle UIPasteboard-Zugriffe über BoerseClipboard (localOnly, 10 Min.); gilt auch für alte Oberfläche. |
+| Bearbeiter und Prüfer | Zugang 2 · Teil 4 (Helfer Sonnet, X-Prüfung Opus: frei mit Hinweisen, alle behoben; geprüft von Steuerung Zugang 2); Übernahme Wiederwert-Strang |
+| Ergebnis | geliefert: PR 300 (nur Apps/Wiederwert). Lauf 47847109501 auf 4f1c98a6 (= PR-Kopf + nur aktive_apps.txt): grün, 499 Tests, 0 Fehler. Alle Zwischenablage-Zugriffe über BoerseClipboard (localOnly, 10 Min.), beim Öffnen neu kopiert; bewusst auch alte Oberfläche (Paket verlangt es); APP.md Datenschutz ergänzt. |
 
 Angelegt von Zugang 1 am 07.12.2026 12:51 UTC. Eigener Zweig `claude/zugang2-ww-0076`, PR nach `claude/project-thread-e4wcma`.
 
