@@ -12,6 +12,8 @@ struct BoerseAssistantCard: View {
     let confirmed: Set<String>
     let edits: [String: String]
     let editsOwner: UUID?
+    /// WW-0074: weitere Aufnahme-Fotos (Ergebnisseite); aus dem Stapel heraus leer.
+    var extraPhotos: [Data] = []
     /// Damit sich die Karte nach „Börsen ändern“ auffrischt (nur zum Beobachten, gelesen wird über `BoerseSetup.load`).
     @AppStorage(BoerseSetup.chosenKey) private var chosenRaw = ""
     @AppStorage(BoerseSetup.doneKey) private var setupDone = false
@@ -32,7 +34,7 @@ struct BoerseAssistantCard: View {
                     ForEach(setup.boersen) { boerse in
                         NavigationLink {
                             BoerseAssistantView(boerse: boerse, item: item, confirmed: confirmed, edits: edits,
-                                                editsOwner: editsOwner)
+                                                editsOwner: editsOwner, extraPhotos: extraPhotos)
                         } label: {
                             row(boerse)
                         }

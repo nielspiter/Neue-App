@@ -283,6 +283,12 @@ struct ItemResultView: View {
                     // WW-0003: Inserat-Formular, Reihenfolge aus `ResultForm.sections` (Test `ResultFormTests`).
                     ForEach(formSections, id: \.self) { section in
                         formSection(section)
+                        // WW-0074: direkt nach dem Inserat die Karte „Bei den Börsen einstellen“, sobald das Teil gespeichert ist.
+                        if section == .listing, let savedItem,
+                           BoerseResultCard.shows(surfaceOn: NewSurface.isOn, usable: analysis.isUsable, saved: true, stage: savedItem.stage) {
+                            BoerseAssistantCard(item: savedItem, confirmed: confirmed, edits: edits, editsOwner: savedItem.id,
+                                                extraPhotos: BoerseResultCard.extraPhotos(from: photos, surfaceOn: NewSurface.isOn))
+                        }
                     }
                 } else {
                     // Astra 4, E4: Foto und Name → Plattformreiter → Titel und erste Zeilen → offene Pflichtfrage → Preis → Rest.
