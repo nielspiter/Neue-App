@@ -1,4 +1,1 @@
-# Pause des Inhabers (30.11.2026, erneuert 4.12.2026): nur diese Apps werden in der CI gebaut, auch bei Kern-Änderungen.
-# Bis etwa 9.12.2026 nur GainPlate (Neuaufbau mit Cal AI als Leitbild); danach Wiederwert wieder dazu.
-# Datei leeren oder löschen hebt die Pause auf.
-GainPlate
+Wiederwert
