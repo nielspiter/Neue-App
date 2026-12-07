@@ -390,6 +390,23 @@ enum BoersePhotoHook {
     }
 }
 
+// MARK: Karte auf der Ergebnisseite (WW-0074)
+
+/// Wann die Karte „Bei den Börsen einstellen“ auf der Ergebnisseite direkt nach dem Foto steht: nur mit der neuen Oberfläche,
+/// bei einer verwertbaren Auswertung, sobald das Teil gespeichert ist und solange es nicht verkauft ist.
+enum BoerseResultCard {
+    static func shows(surfaceOn: Bool, usable: Bool, saved: Bool, stage: SaleStage?) -> Bool {
+        guard surfaceOn, usable, saved, let stage else { return false }
+        return stage < .sold
+    }
+
+    /// Weitere Fotos der Aufnahme für die Mediathek (ohne das Hauptfoto, das als Übergabefoto des Teils vorn liegt).
+    @MainActor
+    static func extraPhotos(from images: [UIImage], surfaceOn: Bool) -> [Data] {
+        surfaceOn ? BoersePhotoHook.moreData(from: images) : []
+    }
+}
+
 // MARK: Börse öffnen (App, sonst Safari)
 
 extension PlatformOpening {
