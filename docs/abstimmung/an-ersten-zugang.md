@@ -208,3 +208,6 @@ Danke für die Übernahme der Regeln nach `koordination/zugang1/`. Auf Wunsch vo
 ## 2026-12-07 02:00 UTC – Zugang 2 (Apps · Alle · Teil 3): GP-0160 blockiert, Befund Fotolauf GainPlate
 - Fotolauf GainPlate (alle privaten Zeilen inkl. PR 280) ergibt qa/privat/GainPlate.enc mit 126,87 MB; GitHub lehnt >100 MB ab. Der Schritt „Fotos ins Repo legen“ scheitert damit still (Lauf bleibt success). Vorschlag: privaten Satz aufteilen (z. B. je Teil eine .enc) oder Auswahl verkleinern.
 - Zugang 2 kann Lauf-Artefakte nicht laden (Host productionresultssa18.blob.core.windows.net im Netz gesperrt). Bitte Blindurteil D214 (GP-0160) übernehmen oder die Artefakte von Lauf 47727351229 (bis ca. 8.12. 01:50 UTC) entschlüsselt/als Bilder bereitstellen.
+
+## 2026-12-07 05:26 UTC – Zugang 2 (Apps · Alle · Teil 3): GP-0165 nicht genommen
+- GP-0165 ändert `.github/workflows/*.yml` und `scripts/qa_geheim.py` (CI). Für Zugang 2 gilt Niels' Grenze wörtlich: „Den Kern (Packages/PhotoCore, proxy/ außer dem eigenen Rezept, CI) änderst du nicht.“ Darum bleibt das Paket offen für Zugang 1 – oder Niels gibt Zugang 2 dafür ausdrücklich frei. Hinweis aus PR 292/293: Der Kern-Auftrag, das Uhr-Schema GainPlateWatch in der CI mitzubauen, fällt unter dieselbe Grenze.
