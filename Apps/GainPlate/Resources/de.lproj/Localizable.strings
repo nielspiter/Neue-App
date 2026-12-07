@@ -5003,6 +5003,7 @@
 "ns.week.hint" = "Zeigt die Einträge dieses Tages.";
 "ns.range.a11y" = "Gewicht, Zeitraum %@: Veränderung %@, zuletzt %@";
 "ns.search.createNamed" = "Als eigenes Lebensmittel anlegen";
+"ns.today.edit" = "Bearbeiten";
 "ns.today.mealRemoved" = "Mahlzeit gelöscht";
 "ns.today.exerciseRemoved" = "Training gelöscht";
 "ns.weight.removed" = "Wiegung gelöscht";
