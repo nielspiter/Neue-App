@@ -295,7 +295,7 @@
 "stack.filter.hint.again" = "Shows all items again.";
 "stack.filter.title" = "Filter by stage";
 "stack.filter.empty" = "No items in this stage right now. Tap “All” to see everything again.";
-"stack.filter.empty.new" = "There is no item in this stage right now. Tap the number again to see everything.";
+"stack.filter.empty.again" = "There is no item in this stage right now. Tap the number again to see everything.";
 "stack.scan.first" = "Photograph first item";
 "stack.scan.first.new" = "Photograph an item";
 "stack.scan.next" = "Photograph next item";

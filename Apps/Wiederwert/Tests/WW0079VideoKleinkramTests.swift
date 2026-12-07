@@ -42,7 +42,7 @@ final class WW0079VideoKleinkramTests: XCTestCase {
 
     func testNeueTexteInBeidenSprachen() throws {
         for lang in ["de", "en"] {
-            for key in ["stack.filter.empty.new", "stack.filter.hint.again", "price.step.none.new", "result.cta.passOn",
+            for key in ["stack.filter.empty.again", "stack.filter.hint.again", "price.step.none.new", "result.cta.passOn",
                         "result.price.preselected", "boerse.setup.zip.why"] {
                 XCTAssertFalse(try text(key, lang).isEmpty)
             }
