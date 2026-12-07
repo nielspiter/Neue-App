@@ -10,6 +10,7 @@
 ## Teil 4 (session_017o49zBK9GkH6q8PwmNNHbr), Start 7.12.2026 06:01 UTC
 - Teil 3 archiviert; Name/Schlagwort waren gesetzt; Wecker 15 Min; Werkzeuge in /tmp/claude-0/s/921776009577/scratchpad/bin (Pfade/Sitzung angepasst).
 - Genommen, Helfer laufen: GP-0166 (Uhr Schutzfall, Opus), WW-0068 Teil 2 (gemeinsamer Lauf auf e4wcma-Kopf, Sonnet), GP-0112 (Gleichstand/Fotoliste, Sonnet), GP-0095 (Aufräumen, Sonnet).
+- Stand 07.12.2026 07:00 UTC: geliefert und geprüft PR 294 (GP-0095), 295 (GP-0166, X bestanden, Hinweise nachgearbeitet), 296 (GP-0112), alle grün, warten auf GainPlate-Strang. WW-0068 Teil 2: Lauf rot (1 Test WW0055 vs. c2f306b9), Paket-Wunsch in STATUS.md. Keine Helfer laufen. Nichts nehmbar: DA-Z2-0017 nach PR 270; GP-0156 wartet „Gesundheitswert“; GP-0165 Ja Niels; Z2-Zeilen in AUFGABEN.md nur nach 12.12./Mac/Leser-Schlüssel.
 
 # Übergabe Apps · Alle Teil 2 → Teil 3 (6.12.2026, 23:15 UTC)
 
