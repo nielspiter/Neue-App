@@ -5259,3 +5259,13 @@
 "s2.weekReview.most" = "Something was logged on most days, so the numbers are more reliable.";
 "s2.weekReview.empty" = "Nothing is logged for last week yet, and that is fine.";
 "s2.weekReview.few" = "Some days have no entries yet, so the numbers are only a rough guide.";
+
+/* GP-0171: Körperwerte auf Fortschritt (Stufe 2) */
+"gp171.title" = "Body";
+"gp171.waist" = "Waist";
+"gp171.fat" = "Body fat";
+"gp171.since" = "%@ since the first measurement";
+"gp171.empty" = "Waist and body fat show change beyond the scale. Both are optional.";
+"gp171.quiet" = "You log body measurements and body fat in the “Body” area.";
+"gp171.all" = "All body values";
+"gp171.all.hint" = "Opens the “Body” area with all body values.";

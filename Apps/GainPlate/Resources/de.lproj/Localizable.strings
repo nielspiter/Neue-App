@@ -5259,3 +5259,13 @@
 "s2.weekReview.most" = "An den meisten Tagen war etwas eingetragen. So sind die Zahlen verlässlicher.";
 "s2.weekReview.empty" = "Für die letzte Woche ist noch nichts eingetragen. Das ist in Ordnung.";
 "s2.weekReview.few" = "An einigen Tagen fehlt noch etwas. Die Zahlen sind deshalb nur ein grober Hinweis.";
+
+/* GP-0171: Körperwerte auf Fortschritt (Stufe 2) */
+"gp171.title" = "Körper";
+"gp171.waist" = "Taille";
+"gp171.fat" = "Körperfett";
+"gp171.since" = "%@ seit der ersten Messung";
+"gp171.empty" = "Taille und Körperfett zeigen Veränderung jenseits der Waage. Beides ist freiwillig.";
+"gp171.quiet" = "Körpermaße und Körperfett trägst du im Bereich „Körper“ ein.";
+"gp171.all" = "Alle Körperwerte";
+"gp171.all.hint" = "Öffnet den Bereich „Körper“ mit allen Körperwerten.";
