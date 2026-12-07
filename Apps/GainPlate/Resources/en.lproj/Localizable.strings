@@ -5269,3 +5269,8 @@
 "gp171.quiet" = "You log body measurements and body fat in the “Body” area.";
 "gp171.all" = "All body values";
 "gp171.all.hint" = "Opens the “Body” area with all body values.";
+
+/* GP-0180: Plus-Blatt nur Mahlzeiten, Training auf Fortschritt (Masterplan Nr. 1, E13) */
+"gp180.training.title" = "Activity";
+"gp180.training.d" = "Log a workout with duration, type and intensity.";
+"gp180.training.add" = "Log workout";

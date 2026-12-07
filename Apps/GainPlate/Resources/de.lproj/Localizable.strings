@@ -5269,3 +5269,8 @@
 "gp171.quiet" = "Körpermaße und Körperfett trägst du im Bereich „Körper“ ein.";
 "gp171.all" = "Alle Körperwerte";
 "gp171.all.hint" = "Öffnet den Bereich „Körper“ mit allen Körperwerten.";
+
+/* GP-0180: Plus-Blatt nur Mahlzeiten, Training auf Fortschritt (Masterplan Nr. 1, E13) */
+"gp180.training.title" = "Bewegung";
+"gp180.training.d" = "Training mit Dauer, Art und Stärke eintragen.";
+"gp180.training.add" = "Training eintragen";
