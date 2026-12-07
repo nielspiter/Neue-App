@@ -8,6 +8,6 @@
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 07.12. ~22:56 UTC); Wiederwert-Strang |
-| Ergebnis | |
+| Ergebnis | PR 315 (https://github.com/nielspiter/Neue-App/pull/315), Zweig claude/konto1-ww-0089, Opus. Wegwerf-Lauf 47937875520 grün, 514 Tests, 0 Fehler; neu WW0089FlinkanzeigenTests (4). Mail-Entwurf docs/branche/zugang2/Wiederwert-flinkanzeigen-mail-entwurf.md (Versand nur Niels). |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 07.12.2026 ~22:55 UTC (Auftrag Koordinator: Pakete aus Fahrplan und Soll ableiten).
