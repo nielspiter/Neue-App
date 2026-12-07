@@ -1,0 +1,159 @@
+<title>Projektplan Wiederwert Start</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+<style>
+/* VOICE work: Projektplan für den Inhaber
+   IDEA Bauzeitenplan mit Bahnen je Beteiligtem, wie auf einer Baustelle
+   PICTURE Zeitleiste 7.12.–Mitte Januar, vier Bahnen (Claude, Zugang 1, Wiederwert-Strang, Niels), Meilensteine als Rauten
+   COLOUR weiß, Tinte, Bahnfarben: Violett Claude, Blau Zugang 1, Grün Strang, Gold Niels; Rot für Blocker
+   TYPE Inter 800 + Inter
+   LAYOUT Befund-Titel, Kennzahlen, Zeitleiste volle Breite, dann „Dein Teil“ als Abhakliste, Phasen-Tabelle, Entscheidungen, Risiken */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111418);--ink:light-dark(#111318,#eceef2);--mut:light-dark(#59606b,#9ba2ad);--line:light-dark(#e3e6eb,#262b33);--panel:light-dark(#f6f7f9,#171a20);--c:light-dark(#6d4bd8,#a48bff);--z:light-dark(#2557d6,#7ea2ff);--s:light-dark(#1f8a4c,#4cc47f);--n:light-dark(#c99700,#f2c94c);--r:light-dark(#d23a2a,#ff6b5b);--no:light-dark(#fbe7e4,#331a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+main{max-width:1240px;margin:0 auto;padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(30px,4.5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800;max-width:24ch}
+h2{font-size:22px;margin:44px 0 6px}
+h2+p{color:var(--mut);margin:0 0 14px;max-width:80ch}
+.lead{color:var(--mut);max-width:82ch;margin:0 0 20px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12em),1fr));gap:12px;margin:0 0 24px}
+.kpi div{border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.kpi span{font-size:14px;color:var(--mut)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:0 0 10px}
+.legend span{display:flex;gap:6px;align-items:center}.legend i{width:16px;height:10px;border-radius:3px;display:inline-block}
+.scroll{overflow-x:auto}
+.gantt{position:relative;min-width:900px;border:1px solid var(--line);border-radius:14px;padding:10px 12px 14px}
+.ghead{display:grid;grid-template-columns:10em minmax(0,1fr);font-size:12px;color:var(--mut);margin-bottom:6px}
+.weeks{position:relative;height:18px}
+.weeks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.lane{display:grid;grid-template-columns:10em minmax(0,1fr);align-items:start;border-top:1px solid var(--line);padding:8px 0}
+.lane b{font-size:14px;padding-top:2px}
+.track{position:relative}
+.bar{position:absolute;height:24px;border-radius:6px;font-size:12px;line-height:24px;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.ms{position:absolute;width:14px;height:14px;transform:translate(-50%,0) rotate(45deg);background:var(--ink);top:5px}
+.mslab{position:absolute;font-size:12px;white-space:nowrap;top:22px;transform:translateX(-50%);font-weight:600}
+.today{position:absolute;top:0;bottom:0;width:2px;background:var(--r)}
+.check{display:grid;gap:8px}
+.ci{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.ci input{width:20px;height:20px;margin-top:2px}
+.ci .t{font-weight:600}.ci .d{font-size:14px;color:var(--mut)}
+.ci .m{font-size:13px;white-space:nowrap;font-weight:600;color:var(--n)}
+.ci.done{opacity:.55}
+.ci.warn{background:var(--no);border-color:transparent}
+.sum{font-weight:700;margin:10px 0 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;border-bottom:2px solid var(--ink);padding:8px;vertical-align:bottom}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.ph{min-width:820px}
+.who{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;color:#fff;white-space:nowrap;margin:1px 2px 1px 0}
+.st{font-size:12px;font-weight:600;white-space:nowrap}
+.st.e{color:var(--s)}.st.l{color:var(--z)}.st.o{color:var(--mut)}.st.b{color:var(--r)}
+.dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));gap:12px}
+.dc{border:1px solid var(--line);border-left:4px solid var(--n);border-radius:10px;padding:12px 14px}
+.dc b{display:block}.dc span{font-size:14px;color:var(--mut)}
+.risk li{margin:6px 0}
+.note{font-size:13px;color:var(--mut)}
+</style>
+<main>
+<h1>Wiederwert bis zum Start: Bau bis Mitte Dezember, Einreichen Anfang Januar</h1>
+<p class="lead">Stand 7.12.2026. Aufgebaut wie der Fortschritts-Plan von Zugang 1 (Etappen, Meilensteine, „Dein Teil“), dazu für jeden Schritt: wer, wann, wie lange für dich. Wiederwert hat Vorrang und ist die erste Einreichung; GainPlate folgt danach. Dein Teil ist bewusst klein gehalten: knapp 2 Stunden insgesamt, verteilt auf mehrere Tage.</p>
+<div class="kpi">
+<div><b>87</b><span>Messlatte Wiederwert (Ziel ≥ 85 und alle Pflichtpunkte)</span></div>
+<div><b>6</b><span>Teile Einstell-Assistent fertig, alle Prüfungen grün</span></div>
+<div><b id="kmin">–</b><span>Minuten für dich bis zum Start, offen</span></div>
+<div><b>31.12.</b><span>marktreif (Ziel aus dem Portfolio)</span></div>
+</div>
+
+<h2>Zeitleiste</h2>
+<p>Jede Bahn ist ein Beteiligter. Die rote Linie ist heute.</p>
+<div class="legend"><span><i style="background:var(--c)"></i>Claude (Zugang 2)</span><span><i style="background:var(--z)"></i>Zugang 1 / Steuerung</span><span><i style="background:var(--s)"></i>Wiederwert-Strang</span><span><i style="background:var(--n)"></i>du</span></div>
+<div class="scroll"><div class="gantt" id="gantt"></div></div>
+
+<h2>Dein Teil, zum Abhaken</h2>
+<p>Alles, was nur du machen kannst, mit Minuten. Ich frage jeden Punkt einzeln ab, wenn er dran ist, mit Schritt-für-Schritt-Anleitung. Häkchen merkt sich nur dein Browser.</p>
+<div class="check" id="check"></div>
+<p class="sum" id="sum"></p>
+
+<h2>Offene Entscheidungen</h2>
+<p>Diese brauche ich von dir, am besten in dieser Reihenfolge.</p>
+<div class="dec" id="dec"></div>
+
+<h2>Alle Etappen im Detail</h2>
+<p>Gegliedert nach den Etappen von Zugang 1.</p>
+<div class="scroll"><table class="ph"><thead><tr><th>Etappe</th><th>Was</th><th>Wer</th><th>Bis</th><th>Stand</th></tr></thead><tbody id="ph"></tbody></table></div>
+
+<h2>Risiken, ehrlich</h2>
+<ul class="risk">
+<li><b>Gerätetest mit echten Börsen-Apps:</b> Ist Pflicht vor dem Start (sonst darf im Store nicht „fertiges Inserat“ stehen). Im Simulator geht er nicht. Mein Vorschlag: einmal 15 Minuten auf deinem iPhone mit TestFlight, ich führe dich. Alternative: Store-Text vorsichtiger formulieren.</li>
+<li><b>Preise widersprechen sich</b> in den Unterlagen (Monat 4,49 / 4,99 / 7,99 €). Entscheidung bis 11.12., sonst gilt der Vorschlag 7,99 € / 39,99 €.</li>
+<li><b>Gewerbe oder privat starten:</b> Für Wiederwert reicht laut Handbuch zunächst der Start als Privatperson; Impressum und Support-Adresse brauchst du trotzdem. GainPlate braucht wegen Apple-Regel 5.1.1(ix) eine Firma.</li>
+<li><b>Datenschutzseite</b> ist noch nicht im Netz (GitHub Pages aus). Ohne Adresse kein Einreichen.</li>
+<li><b>Zugang 1 ist bis Mi 9.12. 11 Uhr gesperrt:</b> Kern-Lücken (Monatsgrenze auf der Bezahlseite, Sicherung) und das Zusammenführen warten bis dahin.</li>
+<li><b>Apple-Prüfung:</b> Erste App allein einreichen; bei einer Ablehnung wegen Ähnlichkeit (4.3) stoppen alle weiteren. Der Proxy muss während der Prüfung laufen.</li>
+</ul>
+<p class="note">Quellen: Fortschritt-Seite und Steuerungsnotizen von Zugang 1, docs/EINREICHEN.md, docs/MESSLATTE.md, Apps/Wiederwert APP.md, SOLL.md, STORE.md, Paketliste. Minuten für dich sind Schätzungen.</p>
+</main>
+<script>
+{
+const D0=new Date(2026,11,7),D1=new Date(2027,0,17),span=(D1-D0)/864e5;
+const pos=(m,d,y=2026)=>((new Date(y,m-1,d)-D0)/864e5/span*100);
+const L=[
+["Claude (Zugang 2)","--c",[[7,12,13,12,"Assistent fertig, Folgepakete, Mac-Sichtprüfung"],[14,12,20,12,"Store-Bilder neue Oberfläche, Datenschutzseite"],[21,12,31,12,"Freigabetest vorbereiten, Feinschliff"]]],
+["Zugang 1 / Steuerung","--z",[[9,12,12,12,"Kern-Lücken, Zusammenführen, Preise"],[14,12,18,12,"Kern-Runde, CI"]]],
+["Wiederwert-Strang","--s",[[7,12,18,12,"Übernahmen, Leitbild-Neuaufbau"],[19,12,30,12,"TestFlight, Messlatte-Freigabe"],[4,1,8,1,"Einreichen, Prüfung läuft",2027]]],
+["Du","--n",[[8,12,11,12,"Preise, Namen"],[14,12,17,12,"Adresse, Mail, Gewerbe/Privat"],[22,12,23,12,"Gerätetest 15 Min."],[2,1,3,1,"Ja zum Einreichen",2027]]]];
+const MS=[[17,12,"GainPlate gebaut"],[31,12,"Wiederwert marktreif"],[5,1,"eingereicht",2027],[12,1,"im Store (Ziel)",2027]];
+const weeks=[[7,12],[14,12],[21,12],[28,12],[4,1,2027],[11,1,2027]];
+let h=`<div class="ghead"><span></span><div class="weeks">${weeks.map(w=>`<span style="left:${pos(w[1],w[0],w[2]||2026)}%">${w[0]}.${w[1]}.</span>`).join("")}</div></div>`;
+L.forEach(([n,c,bs])=>{h+=`<div class="lane"><b>${n}</b><div class="track" style="height:${bs.length>3?62:34}px">`+bs.map((b,i)=>{const y=b[5]||2026,y2=b[5]||2026;const a=pos(b[1],b[0],y),e=pos(b[3],b[2],y2)+100/span;const row=bs.length>3&&i%2?30:0;return `<div class="bar" style="left:${a}%;width:${Math.max(e-a,3.2)}%;top:${row}px;background:var(${c})" title="${b[4]}">${b[4]}</div>`}).join("")+`<div class="today" style="left:0"></div></div></div>`});
+h+=`<div class="lane"><b>Meilensteine</b><div class="track" style="height:46px">`+MS.map(m=>`<div class="ms" style="left:${pos(m[1],m[0],m[3]||2026)}%"></div><div class="mslab" style="left:${pos(m[1],m[0],m[3]||2026)}%">${m[2]}</div>`).join("")+`</div></div>`;
+document.getElementById("gantt").innerHTML=h;
+// bars without year arg for 2027 handled above via b[5]
+const C=[
+["apple","Apple-Konto, Vertrag, Bank, Steuer","erledigt am 28.11. (Bank wird von Apple geprüft)",0,1],
+["preis","Preise festlegen","Jahr 39,99 € (Einspruch bis 8.12.), Monat 7,99 € oder 4,99 € (bis 11.12.)",3,0],
+["name","App-Namen freigeben","„Wiederwert: Inserat aus Foto“, Markenprüfung ansehen",5,0],
+["bilder","Store-Bilder und Beispielmarke ansehen","ich zeige dir die fertigen Bilder, du sagst ja oder ändern",10,0],
+["adresse","Name, Anschrift, Support-Mail","für Impressum, Datenschutz- und Hilfeseite (Pflicht bei Apple)",10,0],
+["pages","Datenschutzseite freischalten","ein Schalter in GitHub, ich führe dich (oder: Seite in Cloudflare, dann ohne dich)",5,0],
+["eu","EU-Händlerstatus und Small Business Program","roter Kasten in App Store Connect, 15 % statt 30 % Gebühr",15,0],
+["gewerbe","Gewerbe anmelden oder privat starten","Entscheidung; Anmeldung per Post ca. 30–60 Min.",45,0],
+["openai","Monatsgrenze für KI-Kosten setzen","Schutz vor Überraschungen beim Start",5,0],
+["geraet","Gerätetest auf deinem iPhone","einmal 15 Min. mit TestFlight: zwei Teile an Vinted/Kleinanzeigen geben, ich führe dich",15,0,1],
+["abo","Abo-Probe in TestFlight","zweimal 5 Min. mit einem Tag Abstand",10,0],
+["ja","Ja zum Einreichen","nach Freigabe der Messlatte",2,0]];
+let st={};try{st=JSON.parse(localStorage.getItem("ww-plan")||"{}")}catch(e){}
+const draw=()=>{document.getElementById("check").innerHTML=C.map(c=>{const d=c[4]||st[c[0]];return `<label class="ci${d?" done":""}${c[5]?" warn":""}"><input type="checkbox" data-k="${c[0]}"${d?" checked":""}${c[4]?" disabled":""}><div><div class="t">${c[1]}</div><div class="d">${c[2]}</div></div><span class="m">${c[3]} Min.</span></label>`}).join("");
+const open=C.filter(c=>!(c[4]||st[c[0]])).reduce((a,c)=>a+c[3],0);document.getElementById("sum").textContent=`Offen für dich: ${open} Minuten (ca. ${(open/60).toFixed(1).replace(".",",")} Std.), verteilt auf mehrere Tage.`;document.getElementById("kmin").textContent=open;
+document.querySelectorAll("#check input").forEach(i=>i.onchange=()=>{st[i.dataset.k]=i.checked;try{localStorage.setItem("ww-plan",JSON.stringify(st))}catch(e){}draw()})};
+draw();
+const DE=[
+["bis 8.12. / 11.12.","Preise","Jahr 39,99 €, Monat 7,99 € (Vorschlag) oder 4,99 €?"],
+["bis 14.12.","Gewerbe oder privat starten","Wiederwert ginge privat; GainPlate braucht später eine Firma."],
+["bis 14.12.","Geschäftsadresse und Support-Mail","welche Adresse und Mail öffentlich stehen dürfen"],
+["bis 20.12.","Gerätetest","15 Min. selbst mit Anleitung, oder Store-Text vorsichtiger?"],
+["bis 20.12.","Gratis-Umfang","zählt „Angebot prüfen“ als Gratis-Teil?"],
+["vor dem Start","Projekt privat schalten","nötig ab dem Store-Start (Name wird bekannt); Mac mini oder Mac-Werkstatt als Prüfrechner"],
+["später","Österreich/Schweiz, eBay-Konto","willhaben-Version gewollt; eBay und Partner erst mit Firma"]];
+document.getElementById("dec").innerHTML=DE.map(d=>`<div class="dc"><span>${d[0]}</span><b>${d[1]}</b><span>${d[2]}</span></div>`).join("");
+const W={c:["Claude","--c"],z:["Zugang 1","--z"],s:["Strang","--s"],n:["du","--n"]};
+const who=k=>k.split("").map(x=>`<span class="who" style="background:var(${W[x][1]})">${W[x][0]}</span>`).join("");
+const SL={e:"erledigt",l:"läuft",o:"offen",b:"blockiert"};
+const P=[
+["Bildschirme & Ablauf","Einstell-Assistent: Börsen wählen, Kopier-Knöpfe, Fotos, Karte nach dem Foto, Zwischenablage","c","13.12.","l"],
+["Bildschirme & Ablauf","„eingestellt“ füllt „noch online bei“, bis 8 Fotos je Teil, Profil, Preis nicht übersehen","cs","18.12.","o"],
+["Bildschirme & Ablauf","willhaben / Österreich-Version","cs","nach Start","b"],
+["Eigene Optik","Leitbild-Neuaufbau, Sichtprüfung am Mac (Dunkelmodus, große Schrift)","cs","18.12.","l"],
+["Echte KI-Auswertung","Proxy-Erweiterung (PR 191) ausrollen, Modellwahl","z","12.12.","o"],
+["Bezahlseite","Monatsgrenze 150 sichtbar, „Abo verwalten“, Preise in App Store Connect","zn","11.12.","o"],
+["Texte & Datenschutz","Datenschutz-Karte (5 Fragen), Datenschutzseite gegen Code, Hilfeseite, Adresse","zcn","20.12.","o"],
+["Symbol & Bildschirmfotos","Store-Texte DE/EN, Bilder neue Oberfläche (am Mac in Minuten)","cn","20.12.","l"],
+["App-ID & App Store Connect","Name, Abos, Altersfreigabe, Datenschutz-Etikett, EU-Händlerstatus","zn","22.12.","o"],
+["TestFlight","neuer Bau mit neuer Oberfläche, Abo-Probe, Gerätetest","sn","23.12.","o"],
+["Freigabe","Messlatte ≥ 85 mit Pflichtpunkten, verdeckter Freigabetest, Dienst läuft (P14)","s","31.12.","o"],
+["Bei Apple eingereicht","Einreichen mit deinem Ja, App allein, Prüfung ca. 1–3 Tage","zn","5.1.","o"]];
+document.getElementById("ph").innerHTML=P.map(p=>`<tr><td><b>${p[0]}</b></td><td>${p[1]}</td><td>${who(p[2])}</td><td style="white-space:nowrap">${p[3]}</td><td><span class="st ${p[4]}">${SL[p[4]]}</span></td></tr>`).join("");
+}
+</script>
