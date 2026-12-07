@@ -37,3 +37,7 @@ Stand 2026-12-06T14:46Z. Wechsel wegen Regel „nach der ersten automatischen Zu
 ### Nachtrag 7.12. 04:50 UTC
 - Kern/CI nach Mi 9.12.: CI baut das Uhr-Ziel von GainPlate (Schema GainPlateWatch) nicht. Prüfweg in ci.yml ergänzen (zusammen mit der Release-Bau-Option).
 - Fragebogen-Karte nach Mi 9.12.: Mahlzeitnamen in der Uhr-App („Nochmal“, Favoriten) im Schutzfall zeigen? Vorerst ausgeblendet (GP-0164), Empfehlung: ausgeblendet lassen.
+
+### Nachtrag 7.12. 17:10 UTC – Fragebogen-Karte e-ebay (mit DA-0032 am Mi 9.12. nach 11:00 Wien)
+- Inhalt: eBay-Entwicklerkonto in Niels' Namen anlegen (developer.ebay.com, Lizenzbedingungen = sein Ja), danach erledigt Claude im Chrome-Profil „Apps“: Production-Keyset, RuName (Rücksprung-Adresse), Pflicht „Marketplace Account Deletion“ (Ausnahme beantragen, da kein eBay-Nutzerdatum gespeichert wird; ohne das sperrt eBay das Keyset als „Non Compliant“), Schlüssel trägt Niels bei GitHub ein (EBAY_APP_ID, EBAY_CERT_ID, EBAY_RUNAME). Volle Klick-Anleitung in der Karte, vorher aktuellen Ablauf prüfen (developer.ebay.com/api-docs/static/gs_create-the-ebay-api-keysets.html).
+- Grund für Mi: Fragebogen-Änderung braucht vollständiges Neuschreiben des Dokuments (Kontingent Konto 1); WW-0081 baut bis dahin mit Attrappen.
