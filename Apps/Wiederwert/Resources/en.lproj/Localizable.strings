@@ -924,3 +924,13 @@
 "reply.pickup.title" = "Pickup";
 "reply.pickup.text" = "Hi, pickup is possible by arrangement. Let me know when suits you.";
 "reply.pickup.only" = "Hi, pickup is possible. Let me know when suits you.";
+
+/* WW-0092: Alle prüfen */
+"allcheck.title" = "Check all";
+"allcheck.progress" = "Item %1$d of %2$d";
+"allcheck.unsure" = "Unsure: only tick if it is right";
+"allcheck.note" = "Ticked details count as confirmed and may go into the listing.";
+"allcheck.skip" = "Skip";
+"allcheck.confirm" = "Confirm and next";
+"allcheck.done.one" = "Done: 1 item checked.";
+"allcheck.done.many" = "Done: %d items checked.";

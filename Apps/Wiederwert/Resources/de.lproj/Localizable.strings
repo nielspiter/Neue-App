@@ -924,3 +924,13 @@
 "reply.pickup.title" = "Abholung";
 "reply.pickup.text" = "Hallo, Abholen ist nach Absprache möglich. Schreib mir, wann es dir passt.";
 "reply.pickup.only" = "Hallo, Abholung ist möglich. Schreib mir, wann es dir passt.";
+
+/* WW-0092: Alle prüfen */
+"allcheck.title" = "Alle prüfen";
+"allcheck.progress" = "Teil %1$d von %2$d";
+"allcheck.unsure" = "Unsicher: nur ankreuzen, wenn es stimmt";
+"allcheck.note" = "Angekreuzte Angaben gelten als bestätigt und dürfen ins Inserat.";
+"allcheck.skip" = "Überspringen";
+"allcheck.confirm" = "Bestätigen und weiter";
+"allcheck.done.one" = "Fertig: 1 Teil geprüft.";
+"allcheck.done.many" = "Fertig: %d Teile geprüft.";

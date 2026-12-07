@@ -25,6 +25,8 @@ struct StackView: View {
     @State private var seasonOnly = false
     /// WW-0036 (nahe Fassung): gewählter Filter nach Stand über der Liste, wie „Meine Anzeigen“.
     @State private var stageFilter: StackFilter = .all
+    /// WW-0092: Reihenfolge für „Alle prüfen“ (`nil` = Blatt zu).
+    @State private var allCheckQueue: [ClosetItem]?
     /// WW-0032 (nahe Fassung): Je Teil einmal gerechnet und gemerkt, damit der Stapel mit vielen Teilen flott bleibt.
     @State private var cache = StackDerivedCache()
     private var seasonHint: SeasonHint? { newSurface ? cache.season() : Selling.seasonHint(items) }
@@ -177,6 +179,12 @@ struct StackView: View {
                         Menu {
                             ShareLink(item: newSurface ? cache.csv() : Selling.csv(items), preview: SharePreview(T("csv.share"))) {
                                 Label(T("csv.export"), systemImage: "square.and.arrow.up")
+                            }
+                            if AllCheck.offered(items, surfaceOn: newSurface) {
+                                // WW-0092: Teile mit offenen Angaben nacheinander prüfen.
+                                Button { allCheckQueue = AllCheck.queue(items) } label: {
+                                    Label(T("allcheck.title"), systemImage: "checklist")
+                                }
                             }
                         } label: {
                             Label(T("stack.more"), systemImage: "ellipsis.circle")
@@ -660,6 +668,9 @@ struct StackItemView: View {
         .onChange(of: item.id) { _, _ in
             resetIfOtherItem()
             HandoverClipboard.enter(owner: clipboardOwner)
+        }
+        .sheet(isPresented: Binding(get: { allCheckQueue != nil }, set: { if !$0 { allCheckQueue = nil } })) {
+            AllCheckSheet(queue: allCheckQueue ?? [])
         }
         .sheet(isPresented: $showBoerseSetup, onDismiss: {
             // WW-0070: Erst nach dem Schließen teilen, sonst kollidieren die zwei Blätter. Abbrechen teilt nicht.
