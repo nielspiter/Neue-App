@@ -33,13 +33,15 @@ struct ResaleAnalysis: Codable, Equatable {
     var knownModel: String? = nil
     /// Gruppe des Teils aus der Preistabelle (z. B. "jacket_coat"); dient nur dem Vorschlag der Paketgröße. `nil` = ältere Antwort.
     var itemGroup: String? = nil
+    /// WW-0090: eigene Fassung von Titel und Text je Marktplatz (Schlüssel wie `ListingPlatform.rawValue`). `nil` = ältere Antwort.
+    var listingVariants: [String: ListingVariant]? = nil
 
     enum CodingKeys: String, CodingKey {
         case isFashionItem = "is_fashion_item", item, brandConfidence = "brand_confidence", condition, price, markets
         case bestMarket = "best_market", listing, tips, searchQuery = "search_query", note
         case brandClues = "brand_clues", materialBasis = "material_basis", tagsAttached = "tags_attached", closeUp = "close_up"
         case luxurySuspected = "luxury_suspected", newPrice = "new_price", notable, askingPriceSeen = "asking_price_seen", priceReason = "price_reason", evidence, priceSource = "price_source", knownModel = "known_model"
-        case itemGroup = "item_group"
+        case itemGroup = "item_group", listingVariants = "listing_variants"
     }
 
     /// Echtheit prüfen lassen, bevor verkauft wird.
@@ -85,6 +87,12 @@ struct Condition: Codable, Equatable {
     }
 
     var title: String { T("condition.\(["new_with_tags", "very_good", "good", "fair", "poor"].contains(grade) ? grade : "good")") }
+}
+
+/// WW-0090: Titel und Text für einen Marktplatz (gleiche Belegregel wie `listing`, im Vermittler schon geprüft).
+struct ListingVariant: Codable, Equatable {
+    var title: String
+    var description: String
 }
 
 struct ListingText: Codable, Equatable {
