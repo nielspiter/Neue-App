@@ -315,11 +315,6 @@ final class WW0071BoerseAssistantTests: XCTestCase {
         }
     }
 
-    @MainActor
-    func testFotoAnschlussIstOhneWW0072Leer() {
-        XCTAssertNil(BoersePhotoHook.prepare)
-    }
-
     // MARK: Häkchen „eingestellt“
 
     func testHaekchenText() {

@@ -369,15 +369,25 @@ enum BoerseProgress {
     }
 }
 
-// MARK: Anschluss für WW-0072 (Fotos vor dem Öffnen der Börse vorbereiten)
+// MARK: Fotos vor dem Öffnen der Börse vorbereiten (WW-0073, verdrahtet mit WW-0072)
 
 /// Wird aufgerufen, bevor der Assistent die Börse zum ersten Mal öffnet (erster großer Knopf), damit die Fotos des Teils
-/// schon bereitliegen (z. B. ganz oben in der Bildauswahl). Bis WW-0072 ist nichts angeschlossen (`nil`): Dann öffnet die Börse sofort, wie bisher.
-/// Verdrahtung mit `PhotoPrep.preparePhotos(for:more:)` (WW-0072) folgt im eigenen Paket WW-0073; sie setzt hier ihre Funktion,
-/// ohne den Assistenten zu ändern.
+/// schon als neueste Bilder in der Mediathek liegen (ganz oben in der Bildauswahl der Börsen-App). Ablauf und Regeln
+/// (nur „hinzufügen“, nichts doppelt innerhalb von 10 Minuten) stehen in `PhotoPrep`. Die Börse öffnet in jedem Fall weiter;
+/// bei `.noAccess` und `.failed` zeigt die Seite einen ruhigen Hinweis. Nur mit `NewSurface.isOn` (sonst `.skipped`).
 @MainActor
 enum BoersePhotoHook {
-    static var prepare: ((ClosetItem, Boerse) async -> Void)?
+    /// Legt das Übergabefoto des Teils zuerst, danach die weiteren Aufnahme-Fotos (`more`, falls vorhanden) ab.
+    static func prepare(item: ClosetItem, more: [Data] = [], now: Date = Date(), library: PhotoLibrary = PhotosLibrary(),
+                        defaults: UserDefaults = .standard, surfaceOn: Bool = NewSurface.isOn) async -> PhotoPrep.Outcome {
+        await PhotoPrep.preparePhotos(for: item, more: more, now: now, library: library, defaults: defaults, surfaceOn: surfaceOn)
+    }
+
+    /// Weitere Fotos einer Aufnahme (`ScanResult.images`, das erste ist das Hauptfoto) als Daten. Das Hauptfoto kommt nicht
+    /// noch einmal dazu: Es steht schon als Übergabefoto des Teils vorn (`ClosetItem.handoverPhoto`).
+    static func moreData(from images: [UIImage]) -> [Data] {
+        images.dropFirst().compactMap { $0.jpegData(compressionQuality: 0.9) }
+    }
 }
 
 // MARK: Börse öffnen (App, sonst Safari)
