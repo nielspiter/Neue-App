@@ -471,12 +471,17 @@ struct StackItemView: View {
     @State private var confirmed: Set<String> = []
     @State private var platform: ListingPlatform = .vinted
     @State private var shareItems: [Any]?
+    /// WW-0059 (nur mit `NewSurface.isOn`): ruhiger Hinweis nach abgebrochenem Teilen; Stand „Inserat fertig“ vor dem Teilen.
+    @State private var shareNotice: QuietNotice?
+    @State private var readyBeforeShare: Date?
     @State private var edits: [String: String] = [:]
     @State private var priceText = ""
     @State private var editingPrice = false
     @FocusState private var priceFocused: Bool
     /// Zu welchem Teil die Eingaben dieser Ansicht gehören (W-12): Wechselt das Teil, wird alles verworfen.
     @State private var stateOwner: UUID?
+    /// DA-Z2-0013: Zuschnitt-Ansicht (nur mit `NewSurface.isOn`).
+    @State private var showCrop = false
 
     /// Ins Inserat nur ein selbst festgelegter Preis (die Tabelle ist nur grobe Orientierung), und nur bei eingeschalteter Preisanzeige.
     private var price: Double? { Selling.inseratPrice(of: item, showPrice: showPrice) }
@@ -518,6 +523,11 @@ struct StackItemView: View {
                             .font(theme.font(.body))
                             .foregroundStyle(Selling.isOpenInStack(item, showPrice: showPrice) ? AnyShapeStyle(Color.openText) : AnyShapeStyle(.secondary))
                             .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                if NewSurface.isOn, let shareNotice {
+                    QuietNoticeCard(notice: shareNotice, surfaced: true) { action in
+                        if action == .openSettings { ShareFailure.openSettings() } else { self.shareNotice = nil }
                     }
                 }
                 // WW-0054: „liegt lange, Preis senken?“ im Teil, nur mit der neuen Oberfläche und eingeschalteter Erinnerung.
@@ -640,7 +650,8 @@ struct StackItemView: View {
         }
         .sheet(isPresented: Binding(get: { shareItems != nil }, set: { if !$0 { shareItems = nil } })) {
             if let shareItems {
-                ShareSheet(items: shareItems).presentationDetents([.medium, .large])
+                ShareSheet(items: shareItems) { completed in shareClosed(completed: completed) }
+                    .presentationDetents([.medium, .large])
             }
         }
     }
@@ -760,6 +771,34 @@ struct StackItemView: View {
                 }
                 .pickerStyle(.segmented)
             }
+            // DA-Z2-0013: Foto zuschneiden. Das Original bleibt gespeichert, der Zuschnitt lässt sich zurücksetzen.
+            if NewSurface.isOn, let data = item.photo, let original = UIImage(data: data) {
+                HStack(spacing: 12) {
+                    Button { showCrop = true } label: {
+                        Label(T("crop.button"), systemImage: "crop").font(theme.font(.footnote))
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityLabel(T("crop.button.a11y"))
+                    if item.croppedPhoto != nil {
+                        Button {
+                            item.croppedPhoto = nil
+                            try? context.save()
+                        } label: {
+                            Label(T("crop.reset"), systemImage: "arrow.uturn.backward").font(theme.font(.footnote))
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                }
+                Text(T(item.croppedPhoto != nil ? "crop.state.cropped" : "crop.state.original"))
+                    .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .sheet(isPresented: $showCrop) {
+                        PhotoCropView(image: original) { result in
+                            item.croppedPhoto = ImagePrep.thumbnailJPEG(result)
+                            try? context.save()
+                        }
+                    }
+            }
             // W-A8: Der Mangel steht im Text; das Foto davon lädt der Verkäufer bei der Plattform selbst hoch.
             let flaws = Selling.flawsText(analysis)
             if !flaws.isEmpty {
@@ -820,6 +859,8 @@ struct StackItemView: View {
     /// „Angaben stimmen, Inserat für … teilen“: zählt als Bestätigung aller sicheren Angaben (der Knopf nennt sie darüber).
     private func handOver(_ analysis: ResaleAnalysis) {
         Haptics.success()
+        readyBeforeShare = item.listingReadyAt
+        shareNotice = nil
         let all = Selling.bulkConfirm(analysis, alreadyConfirmed: confirmed)
         confirmed = all
         lastPlatform = platform.rawValue
@@ -834,6 +875,17 @@ struct StackItemView: View {
         var share: [Any] = [handover.shareText]
         if let photo = handover.photo.flatMap(UIImage.init(data:)) { share.insert(photo, at: 0) }
         shareItems = share
+    }
+
+    /// WW-0059: Das Teilen-Menü ist zu. Nur mit neuer Oberfläche: Nach Abbruch gilt „Inserat fertig“ wie vorher, mit ruhigem Hinweis.
+    /// Der Stand des Teils (`stage`) ändert das Teilen nie.
+    private func shareClosed(completed: Bool) {
+        let outcome = ShareFailure.afterShare(completed: completed, wasHandedOver: true)
+        guard let failure = outcome.failure else { return }
+        item.listingReadyAt = ShareFailure.readyAt(previous: readyBeforeShare, current: item.listingReadyAt, completed: completed)
+        try? context.save()
+        shareItems = nil
+        shareNotice = failure.notice(platformName: platform.name)
     }
 
     private func markReady() {
@@ -862,6 +914,8 @@ struct HandoverSteps: View {
 
     @State private var done: Set<String> = []
     @State private var photoFailed = false
+    /// WW-0059 (nur mit `NewSurface.isOn`): ruhiger Hinweis bei fehlender Plattform-App oder verweigertem Fotozugriff.
+    @State private var notice: QuietNotice?
 
     var body: some View {
         Card(padding: 16) {
@@ -891,13 +945,26 @@ struct HandoverSteps: View {
                                 done.insert("photo")
                             } else {
                                 Haptics.warning()
+                                notice = ShareFailure.afterSaveFailed()?.notice(platformName: platform.name)
                                 photoFailed = true
                             }
                         }
                     }
                 }
                 step("open", label: T("plan.open", platform.name), systemImage: "arrow.up.forward.app", locked: false) {
-                    openURL(platform.sellURL)
+                    if NewSurface.isOn {
+                        Task {
+                            let opened = await PlatformOpening.openOnDevice(platform)
+                            notice = opened.failure()?.notice(platformName: platform.name)
+                        }
+                    } else {
+                        openURL(platform.sellURL)
+                    }
+                }
+                if NewSurface.isOn, let notice {
+                    QuietNoticeCard(notice: notice, surfaced: true) { action in
+                        if action == .openSettings { ShareFailure.openSettings() } else { self.notice = nil }
+                    }
                 }
             }
         }

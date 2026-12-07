@@ -277,10 +277,15 @@ final class DataSheetTests: XCTestCase {
         ("ItemResultView.swift", "SafariView(url:", "soldURL", 1),
         ("ItemResultView.swift", "SFSafari", "SafariView", 2),
         // Verkaufsseite der Plattform öffnen: feste Adresse ohne Daten (`ListingPlatform.sellURL`).
-        ("ItemResultView.swift", "UIApplication.shared.open", "sellURL", 2),
+        // WW-0059: Mit neuer Oberfläche laufen alle Öffnen-Wege über `PlatformOpening` (ein Aufruf, dieselbe feste Adresse,
+        // erst nur die App, dann die Webseite); in `ItemResultView` bleibt der eine Aufruf der alten Oberfläche.
+        ("ItemResultView.swift", "UIApplication.shared.open", "sellURL", 1),
         ("StackView.swift", "openURL(", "sellURL", 1),
-        // WW-0048: Seite nach der Übergabe, gleiche feste Adresse (mit und ohne Foto).
-        ("AfterSharePage.swift", "UIApplication.shared.open", "sellURL", 2)
+        ("PlatformOpening.swift", "UIApplication.shared.open", "sellURL", 1),
+        // WW-0059: Weg in die iPhone-Einstellungen, wenn der Fotozugriff verweigert ist: feste Adresse des Systems, keine Daten.
+        ("ShareFailure.swift", "UIApplication.shared.open", "openSettingsURLString", 1),
+        // DA-Z2-0014: nach dem Verkauf „dort löschen“ bei den anderen Plattformen, gleiche feste Adresse, kein Login, keine Daten.
+        ("SellPlanView.swift", "UIApplication.shared.open", "sellURL", 1)
     ]
 
     /// Kein Weg ins Netz an dieser Prüfung vorbei: In den Quellen von Wiederwert schickt nichts selbst eine Anfrage, es
