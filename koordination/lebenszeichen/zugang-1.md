@@ -89,3 +89,4 @@
 - 2026-12-07T22:48Z · Steuerung: Vorrat 10 sofort; PR 304/305/306 in Arbeit
 2026-12-07 23:15 UTC | Konto 1 Dauerlauf Wiederwert: fertig WW-0078 (Lauf grün 510/0), WW-0077 (PR 307, 520/0), WW-0080 und WW-0087 (Berichte); neu angelegt WW-0088–0090; in Arbeit WW-0079, 0084, 0089, 0090 (Läufe) | Rest: nicht ablesbar
 2026-12-07 23:00 UTC | Konto 1 Dauerlauf GainPlate: GP-0169 fertig (PR 304 grün, 2054 Tests, 0 Fehler); GP-0171 PR 309 in der CI; GP-0156 PR 306 in der CI; GP-0172/0173/0174 gebaut
+2026-12-07 22:57 UTC | Konto 1 Dauerlauf Wiederwert: gebaut, Läufe in der CI (Mac-Warteschlange): WW-0079 (Fix WW-0057-Prüfung), 0084, 0089, 0090, 0091, 0093, 0094; offen PR 305, 307, 308 (SOLL-Stand); neu angelegt WW-0091–0094 aus Fahrplan/Soll | Vorrat nehmbar WW: 0 (Rest wartet auf Zusammenführen: 0081, 0088, 0092, DA-Z2-0017) | Rest: nicht ablesbar
