@@ -66,3 +66,4 @@
 - 2026-12-07T12:51Z · Steuerung: PR 297/298 Wegwerf-Läufe grün, 299 läuft; WW-0073–WW-0076 aus Paket-Wunsch
 2026-12-07 13:14 UTC | Runde: Wächter gestartet; Wiederwert läuft schnell (WW-0070/0072 fertig, 0071 geliefert, 0073–0076 angelegt); CI-Vorrang wartet auf Niels | Vorrat SOFORT 9 | nicht ablesbar
 - 2026-12-07T13:50Z · Steuerung: Vorrat 9 sofort; PR 299 Wegwerf-Lauf 83c8618b grün gemeldet
+2026-12-07 14:14 UTC | Runde: Wächter gestartet; Wiederwert: WW-0071 fertig, 0073/0076 geliefert, 0074 genommen; CI-Vorrang wartet auf Niels | Vorrat SOFORT 8 | nicht ablesbar
