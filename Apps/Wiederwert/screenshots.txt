@@ -117,7 +117,9 @@ light
 privat-w01-ergebnis-formular -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
 privat-w02-ergebnis-angaben-zeilen -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo facts
 privat-w03-ergebnis-preis-preisart -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo price -shotOwnPrice 30
-privat-w04-vorschau-inserat -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOwnPrice 30 -shotSize M -shotPreview YES
+privat-w04-vorschau-inserat -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOwnPrice 30 -shotSize M -shotPreview YES -wiederwert.boerse.done YES
+# WW-0070: einmalige Einrichtung der Börsen vor dem ersten Weitergeben (Vorauswahl nach Land des Simulators).
+privat-w04a-einrichtung-boersen -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOwnPrice 30 -shotBoerseSetup YES
 privat-w05-erfolgsmoment-uebergabe -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotSize M -shotOwnPrice 30 -taskShot a-shared
 privat-w06-stapel-meine-inserate -shotStage 2 -seedDemo YES -newSurface YES -startTab home
 privat-w07-stapel-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -128,7 +130,7 @@ privat-w34b-angebot-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotSca
 privat-w08-ax3-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
 privat-w09-ax3-ergebnis-angaben -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo facts -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
 privat-w10-ax3-ergebnis-preis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo price -shotOwnPrice 30 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
-privat-w11-ax3-vorschau-inserat -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOwnPrice 30 -shotSize M -shotPreview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
+privat-w11-ax3-vorschau-inserat -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOwnPrice 30 -shotSize M -shotPreview YES -wiederwert.boerse.done YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
 privat-w12-ax3-erfolgsmoment-uebergabe -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotSize M -shotOwnPrice 30 -taskShot a-shared -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
 privat-w13-ax3-stapel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
 privat-w14-ax3-teil-im-stapel -shotStage 2 -seedDemo YES -newSurface YES -shotStackItem YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
@@ -147,14 +149,14 @@ privat-w17-ax3-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profi
 privat-store-1-ergebnis-formular -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
 privat-store-2-angaben-zeilen -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo facts
 privat-store-3-preis-preisart -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo price -shotOwnPrice 30
-privat-store-4-vorschau-inserat -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOwnPrice 30 -shotSize M -shotPreview YES
+privat-store-4-vorschau-inserat -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOwnPrice 30 -shotSize M -shotPreview YES -wiederwert.boerse.done YES
 privat-store-5-erfolgsmoment-uebergabe -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotSize M -shotOwnPrice 30 -taskShot a-shared
 privat-store-6-stapel-arbeitsliste -shotStage 2 -seedDemo YES -newSurface YES -startTab home
 # WW-0051: Dunkelmodus der neuen Oberfläche (privat, wie w01 bis w17): Ergebnis, Stapel, Vorschau, Einnahmen, Profil.
 privat-w51a-dunkel-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -AppleInterfaceStyle Dark
 privat-w51b-dunkel-ergebnis-preis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo price -shotOwnPrice 30 -AppleInterfaceStyle Dark
 privat-w51c-dunkel-stapel -shotStage 2 -seedDemo YES -newSurface YES -startTab home -AppleInterfaceStyle Dark
-privat-w51d-dunkel-vorschau-inserat -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOwnPrice 30 -shotSize M -shotPreview YES -AppleInterfaceStyle Dark
+privat-w51d-dunkel-vorschau-inserat -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotOwnPrice 30 -shotSize M -shotPreview YES -wiederwert.boerse.done YES -AppleInterfaceStyle Dark
 privat-w51e-dunkel-einnahmen -shotStage 2 -seedDemo YES -newSurface YES -startTab earnings -AppleInterfaceStyle Dark
 privat-w51f-dunkel-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -AppleInterfaceStyle Dark
 # WW-0063: Verkauf eintragen mit „Verkauft auf / Noch online auf“ (privat, wie w01 bis w17): normale Schrift und AX3. Die Karte „Noch online? Dort löschen“ braucht einen Bestand mit weiteren Plattformen; dafür gibt es keinen Schalter, nichts gebaut.

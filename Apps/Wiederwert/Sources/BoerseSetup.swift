@@ -1,0 +1,112 @@
+import Foundation
+
+/// Paket WW-0070 (Einstell-Assistent Etappe 1a): einmalige Einrichtung beim ersten „Weitergeben“ (nicht beim App-Start).
+/// Ein Bildschirm: Börsen wählen (nach Land vorausgewählt), dann einmal PLZ, Versand ja/nein, VB ja/nein.
+/// Alles bleibt in der App auf dem Gerät (UserDefaults), wird nie übertragen und ist im Profil änderbar.
+/// Kein Server, keine Anmeldung bei Börsen, keine Passwörter. Nur mit `NewSurface.isOn`.
+struct BoerseSetup: Equatable {
+    /// Gewählte Börsen, in der Reihenfolge von `Boerse.all`.
+    var chosen: [Boerse.ID]
+    /// Postleitzahl, nur Ziffern (DE 5, AT und CH 4 Stellen); leer = nicht angegeben.
+    var zip: String
+    /// Versand ja/nein; `nil` = nicht beantwortet. Gespeichert in der vorhandenen Versandart (`Selling.shippingKey`).
+    var ships: Bool?
+    /// Verhandlungsbasis ja/nein; `nil` = nicht beantwortet.
+    var negotiable: Bool?
+
+    static let doneKey = "wiederwert.boerse.done"
+    static let chosenKey = "wiederwert.boerse.chosen"
+    static let zipKey = "wiederwert.boerse.zip"
+    static let negotiableKey = "wiederwert.boerse.negotiable"
+
+    /// Die Tipper der Einrichtung, wenn die Vorauswahl passt: PLZ-Feld, Versand, VB, „Fertig“. Börsen sind schon
+    /// vorausgewählt (0 Tipper, jede Änderung 1 Tipper). Abnahme WW-0070: höchstens ca. 5.
+    enum Step: CaseIterable { case zip, shipping, negotiable, finish }
+
+    /// Neue Einrichtung für ein Land: Börsen vorausgewählt, sonst nichts beantwortet.
+    static func fresh(country: BoerseCountry, shipping: ShippingChoice = .unset) -> BoerseSetup {
+        BoerseSetup(chosen: ordered(Boerse.preselected(for: country)), zip: "", ships: ships(from: shipping), negotiable: nil)
+    }
+
+    // MARK: Speichern und Laden (nur lokal)
+
+    /// Ist die Einrichtung schon einmal abgeschlossen?
+    static func isDone(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: doneKey) }
+
+    /// Vor dem ersten Weitergeben fragen? Nur mit neuer Oberfläche und nur, solange die Einrichtung nicht abgeschlossen ist.
+    static func needsSetup(surfaceOn: Bool = NewSurface.isOn, defaults: UserDefaults = .standard) -> Bool {
+        surfaceOn && !isDone(defaults: defaults)
+    }
+
+    /// Gespeicherte Einrichtung; vor dem ersten Speichern die Vorauswahl für das Land.
+    static func load(defaults: UserDefaults = .standard, country: BoerseCountry = .current) -> BoerseSetup {
+        let shipping = ShippingChoice(rawValue: defaults.string(forKey: Selling.shippingKey) ?? "") ?? .unset
+        guard isDone(defaults: defaults) else { return fresh(country: country, shipping: shipping) }
+        let stored = (defaults.string(forKey: chosenKey) ?? "").split(separator: ",").compactMap { Boerse.ID(rawValue: String($0)) }
+        let answer = defaults.string(forKey: negotiableKey)
+        let negotiable: Bool? = answer == "yes" ? true : (answer == "no" ? false : nil)
+        return BoerseSetup(chosen: ordered(stored), zip: cleanZip(defaults.string(forKey: zipKey) ?? ""),
+                           ships: ships(from: shipping), negotiable: negotiable)
+    }
+
+    /// Speichert die Einrichtung und vermerkt sie als abgeschlossen. Versand geht in die vorhandene Versandart des Profils.
+    func save(defaults: UserDefaults = .standard) {
+        defaults.set(Self.ordered(chosen).map(\.rawValue).joined(separator: ","), forKey: Self.chosenKey)
+        defaults.set(Self.cleanZip(zip), forKey: Self.zipKey)
+        switch negotiable {
+        case true?: defaults.set("yes", forKey: Self.negotiableKey)
+        case false?: defaults.set("no", forKey: Self.negotiableKey)
+        case nil: defaults.removeObject(forKey: Self.negotiableKey)
+        }
+        let current = ShippingChoice(rawValue: defaults.string(forKey: Selling.shippingKey) ?? "") ?? .unset
+        defaults.set(Self.shippingChoice(ships: ships, current: current).rawValue, forKey: Selling.shippingKey)
+        defaults.set(true, forKey: Self.doneKey)
+    }
+
+    /// „Alle Daten löschen“: Einrichtung vergessen (Börsen, PLZ, VB); beim nächsten Weitergeben wird wieder gefragt.
+    /// Die Versandart gehört zum Profil und bleibt wie bisher.
+    static func reset(defaults: UserDefaults = .standard) {
+        for key in [doneKey, chosenKey, zipKey, negotiableKey] { defaults.removeObject(forKey: key) }
+    }
+
+    // MARK: Regeln
+
+    /// Kann „Fertig“ getippt werden? Mindestens eine Börse muss gewählt sein; PLZ, Versand und VB dürfen offen bleiben.
+    var canFinish: Bool { !chosen.isEmpty }
+
+    /// Börse an- oder abwählen; die Reihenfolge bleibt die von `Boerse.all`.
+    mutating func toggle(_ id: Boerse.ID) {
+        chosen = chosen.contains(id) ? chosen.filter { $0 != id } : Self.ordered(chosen + [id])
+    }
+
+    /// Gewählte Börsen als Modell (für WW-0071).
+    var boersen: [Boerse] { chosen.map(Boerse.find) }
+
+    static func ordered(_ ids: [Boerse.ID]) -> [Boerse.ID] {
+        Boerse.ID.allCases.filter { ids.contains($0) }
+    }
+
+    /// Nur Ziffern, höchstens 5 Stellen (DE 5, AT und CH 4).
+    static func cleanZip(_ text: String) -> String {
+        String(text.filter(\.isASCII).filter(\.isNumber).prefix(5))
+    }
+
+    /// Versandart des Profils → Versand ja/nein. „Nicht angeben“ = noch nicht beantwortet.
+    static func ships(from choice: ShippingChoice) -> Bool? {
+        switch choice {
+        case .ship, .both: return true
+        case .pickup: return false
+        case .unset: return nil
+        }
+    }
+
+    /// Versand ja/nein → Versandart des Profils. „Ja“ lässt „Nur Versand“ oder „Versand oder Abholung“ stehen, sonst
+    /// „Versand oder Abholung“; „Nein“ heißt „Nur Abholung“; offen lässt die bisherige Wahl unverändert.
+    static func shippingChoice(ships: Bool?, current: ShippingChoice) -> ShippingChoice {
+        switch ships {
+        case true?: return current == .ship || current == .both ? current : .both
+        case false?: return .pickup
+        case nil: return current
+        }
+    }
+}

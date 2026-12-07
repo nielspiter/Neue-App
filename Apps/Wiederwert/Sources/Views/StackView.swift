@@ -471,6 +471,9 @@ struct StackItemView: View {
     @State private var confirmed: Set<String> = []
     @State private var platform: ListingPlatform = .vinted
     @State private var shareItems: [Any]?
+    /// WW-0070 (nur mit `NewSurface.isOn`): einmalige Einrichtung der Börsen vor dem ersten Weitergeben.
+    @State private var showBoerseSetup = false
+    @State private var boerseSetupFinished = false
     /// WW-0059 (nur mit `NewSurface.isOn`): ruhiger Hinweis nach abgebrochenem Teilen; Stand „Inserat fertig“ vor dem Teilen.
     @State private var shareNotice: QuietNotice?
     @State private var readyBeforeShare: Date?
@@ -648,6 +651,20 @@ struct StackItemView: View {
             resetIfOtherItem()
             HandoverClipboard.enter(owner: clipboardOwner)
         }
+        .sheet(isPresented: $showBoerseSetup, onDismiss: {
+            // WW-0070: Erst nach dem Schließen teilen, sonst kollidieren die zwei Blätter. Abbrechen teilt nicht.
+            if boerseSetupFinished, let analysis = item.analysis {
+                boerseSetupFinished = false
+                handOver(analysis)
+            }
+            boerseSetupFinished = false
+        }) {
+            NavigationStack {
+                BoerseSetupView(onFinish: { boerseSetupFinished = true; showBoerseSetup = false },
+                                onCancel: { showBoerseSetup = false })
+            }
+            .presentationDetents([.large])
+        }
         .sheet(isPresented: Binding(get: { shareItems != nil }, set: { if !$0 { shareItems = nil } })) {
             if let shareItems {
                 ShareSheet(items: shareItems) { completed in shareClosed(completed: completed) }
@@ -813,7 +830,12 @@ struct StackItemView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Button {
-                handOver(analysis)
+                // WW-0070: Beim ersten Weitergeben einmal die Börsen einrichten; danach geht es von selbst weiter.
+                if BoerseSetup.needsSetup() {
+                    showBoerseSetup = true
+                } else {
+                    handOver(analysis)
+                }
             } label: {
                 Label(handoverLabel(ready: ready, withoutPrice: withoutPrice), systemImage: "square.and.arrow.up")
                     .lineLimit(3).minimumScaleFactor(0.8).multilineTextAlignment(.center)
