@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma`; Fahrplan To-do „Eigene Text-Fassung je Börse von der KI“. |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 07.12. ~23:05 UTC); Wiederwert-Strang |
 | Ergebnis | |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 07.12.2026 ~22:55 UTC (Auftrag Koordinator: Pakete aus Fahrplan und Soll ableiten).
