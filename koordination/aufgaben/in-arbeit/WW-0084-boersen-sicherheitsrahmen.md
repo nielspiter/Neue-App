@@ -8,6 +8,6 @@
 | Klasse und Modell | M (Opus), Endprüfung X |
 | Abhängigkeiten | keine (sofort nehmbar) – Wiederwert vor GainPlate bei Engpass |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 07.12. ~22:43 UTC); Wiederwert-Strang |
-| Ergebnis | |
+| Ergebnis | PR 312 (https://github.com/nielspiter/Neue-App/pull/312), Zweig claude/konto1-ww-0084, Opus. Wegwerf-Lauf 47937309676 grün, 517 Tests, 0 Fehler, 1 übersprungen; neu WW0084BoerseSafetyTests (7). Tagesgrenze 10 als Annahme. X-Prüfung offen. |
 
 Angelegt von Zugang 1 am 07.12.2026 20:49 UTC. Eigener Zweig `claude/zugang2-ww-0084`, PR nach `claude/project-thread-e4wcma`.
