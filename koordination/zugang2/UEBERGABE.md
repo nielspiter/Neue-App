@@ -24,6 +24,7 @@
   - „Bewusst nicht“: Freunde/Gruppen jetzt nicht (evtl. später); Werbung anfangs nicht (evtl. später); verbrannte Kalorien NICHT aufs Essen draufrechnen (getrennt); Vitaminlisten nein; Noten fürs Essen nein; Fasten nicht als eigene Kategorie.
   - Je Bestandteil (09:50): Foto = genau + schnell + einfach, Öl/Zutaten selbst erkennen, Rückfrage NUR wenn komplett notwendig (Ausnahme). Einstieg: etwas kürzer als Cal AI, Ton NEUTRAL für alle Ziele (ab, halten, Rekomposition, zu) – passt zu PORTFOLIO „Kalorienzähler für alle Ziele“. Bezahlseite nicht vor der Anmeldung; „erst testen (Testzeit), dann bezahlen“. KEIN Probe-Foto/Demo-Test mit bekanntem Lebensmittel („kritisches Testen gegen uns“) – ersetzt das frühere Ja zum Probe-Foto.
   - Wöchentliche Zielanpassung: OFFENER PUNKT, Niels will durchdiskutieren (wie MacroFactor es macht vs. GainPlate WeeklyCheck.swift: 28 Tage, ±0,1 kg/Woche Toleranz, max +250/−200 kcal, Vorschlag zum Übernehmen).
+  - Heute-Seite Kalender (10:05): anders als Cal AI; nicht nur eine Woche, sondern hin und her bewegen und zoomen Woche ↔ Monat ↔ Jahr (Jahreskalender). Heute: Wochenstreifen Z2WeekRings ohne Blättern, Monatspunkte Z2MonthDots nur im Tagebuch.
 
 # Übergabe Apps · Alle Teil 2 → Teil 3 (6.12.2026, 23:15 UTC)
 
