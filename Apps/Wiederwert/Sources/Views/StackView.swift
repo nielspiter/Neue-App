@@ -140,6 +140,10 @@ struct StackView: View {
             .screenBackground()
             .navigationTitle(T("stack.title"))
             .navigationDestination(item: $opened) { StackItemView(item: $0).id($0.id) }
+            // WW-0091: „Preise anpassen“.
+            .sheet(isPresented: $showBulkPrice) {
+                BulkPriceSheet(items: items, now: .now)
+            }
             .navigationDestination(item: $openedPlan) { SellPlanView(item: $0) }
             .navigationDestination(item: $soldPlan) { SellPlanView(item: $0, asksSold: true) }
             // Bildfolgen echter Aufgaben: Der Bestand wird beim Start neu angelegt; sobald er da ist, das Teil der Szene öffnen.
@@ -668,9 +672,6 @@ struct StackItemView: View {
         .onChange(of: item.id) { _, _ in
             resetIfOtherItem()
             HandoverClipboard.enter(owner: clipboardOwner)
-        }
-        .sheet(isPresented: $showBulkPrice) {
-            BulkPriceSheet(items: items, now: .now)
         }
         .sheet(isPresented: $showBoerseSetup, onDismiss: {
             // WW-0070: Erst nach dem Schließen teilen, sonst kollidieren die zwei Blätter. Abbrechen teilt nicht.
