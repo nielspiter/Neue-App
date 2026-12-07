@@ -48,6 +48,28 @@ extension GainWidget {
         }
     }
 
+    /// Zeigt das Widget keine Zahlen? Zahlenarm und Schutzfall überall; der Sperrbildschirm nur nach Wahl (V3, V4).
+    /// Gemeinsam für Widget und Tests, damit beide dieselbe Regel nehmen.
+    /// `standByLike`: StandBy oder gedimmte Anzeige (GP-0162), dort behandelt das Widget Zahlen wie der Sperrbildschirm.
+    static func hidesNumbers(numberFree: Bool, lockNumbers: Bool, isLockScreen: Bool, standByLike: Bool = false) -> Bool {
+        numberFree || ((isLockScreen || standByLike) && !lockNumbers)
+    }
+
+    /// Kann das Widget bei gesperrtem iPhone mitlesbar sein (StandBy, Ladeansicht)? WidgetKit sagt das nicht direkt.
+    /// Verlässlich erkennbar sind nur zwei Zeichen: gedimmte Anzeige (`isLuminanceReduced`, StandBy bei Nacht und
+    /// Always-on) und fehlender Widget-Hintergrund (`showsWidgetContainerBackground == false`, so zeigt StandBy
+    /// Widgets). StandBy bei Tag mit Hintergrund lässt sich nicht sicher erkennen. Im Zweifel gilt „ausblenden“.
+    static func isStandByLike(luminanceReduced: Bool, showsContainerBackground: Bool) -> Bool {
+        luminanceReduced || !showsContainerBackground
+    }
+
+    /// Mahlzeitnamen („Nochmal: …“) zeigt das Widget in StandBy-ähnlicher Anzeige nie, unabhängig von der Zahlen-Wahl.
+    /// GP-0163: Im Schutzfall und in der zahlenarmen Ansicht (`numberFree`) zeigt kein Widget einen Mahlzeitnamen.
+    static func showsMealName(standByLike: Bool, numberFree: Bool = false) -> Bool { !standByLike && !numberFree }
+
+    /// GP-0163: Gläserzahl am Knopf „+1 Glas“ nur ohne Schutzfall und ohne zahlenarme Ansicht. Der Knopf selbst bleibt.
+    static func showsGlassCount(numberFree: Bool) -> Bool { !numberFree }
+
     /// Fehlt der Merker (ältere Ablage), gilt: Zahlen auf dem Startbildschirm wie bisher.
     static func readNumberFree(from store: SharedSnapshot) -> Bool {
         (store.int(ExtraKey.numberFree) ?? 0) == 1

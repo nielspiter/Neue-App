@@ -4,7 +4,8 @@ import AppIntents
 import PhotoCoreShared
 
 // Paket P7 (Restliste Nr. 40): Knöpfe im Widget über App Intents (iOS 17): „Nochmal“ (letzte Mahlzeit noch einmal)
-// und „+1 Glas“ (nur wenn Wasser in der App eingeschaltet ist, nie im Schutzfall). Ein Knopf läuft im Widget, ohne die
+// und „+1 Glas“ (nur wenn Wasser in der App eingeschaltet ist, nie im Schutzfall). Schutzfall und zahlenarm (GP-0163):
+// kein Mahlzeitname, keine Gläserzahl, in allen Widgets mit Knöpfen. Ein Knopf läuft im Widget, ohne die
 // App zu öffnen: Er legt nur einen Auftrag in der App-Gruppe ab (`WidgetActionStore`). Die App übernimmt ihn beim
 // nächsten Öffnen ins Tagebuch; bis dahin zählt das Widget ihn schon mit. Kein Netz, keine Zahl im Knopf.
 
@@ -80,24 +81,30 @@ struct WidgetButtonsInfo: Equatable {
 struct WidgetActionButtons: View {
     let info: WidgetButtonsInfo
     var vertical: Bool = false
+    /// StandBy/gedimmt (GP-0162), Schutzfall und zahlenarm (GP-0163): „Nochmal“ ohne Mahlzeitnamen.
+    var hidesMealName: Bool = false
+    /// Schutzfall und zahlenarm (GP-0163): „+1 Glas“ ohne Gläserzahl.
+    var hidesGlassCount: Bool = false
 
     var body: some View {
         let layout = vertical ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 6))
         layout {
             if let meal = info.lastMeal {
+                // Ohne Namen in der Ablage (Schutzfall, GP-0163) nie „Nochmal: “ mit leerem Namen.
+                let hideName: Bool = hidesMealName || meal.name.isEmpty
                 Button(intent: RepeatLastMealIntent(mealID: meal.id)) {
-                    chip(info.repeatDone ? W("p7.widget.repeat.done") : W("p7.widget.repeat", meal.name),
+                    chip(info.repeatDone ? W("p7.widget.repeat.done") : (hideName ? W("p7.widget.repeat.hidden") : W("p7.widget.repeat", meal.name)),
                          symbol: info.repeatDone ? "checkmark" : "arrow.counterclockwise")
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(W("p7.widget.repeat.a11y", meal.name))
+                .accessibilityLabel(hideName ? W("p7.widget.repeat.hidden.a11y") : W("p7.widget.repeat.a11y", meal.name))
             }
             if info.waterOn {
                 Button(intent: AddWaterGlassIntent()) {
-                    chip(W("p7.widget.water", info.glasses), symbol: "drop.fill")
+                    chip(hidesGlassCount ? W("p7.widget.water.plain") : W("p7.widget.water", info.glasses), symbol: "drop.fill")
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(W("p7.widget.water.a11y", info.glasses))
+                .accessibilityLabel(hidesGlassCount ? W("p7.widget.water.plain.a11y") : W("p7.widget.water.a11y", info.glasses))
             }
         }
     }
@@ -136,6 +143,8 @@ struct ActionsWidget: Widget {
 struct ActionsEntry: TimelineEntry {
     let date: Date
     let info: WidgetButtonsInfo
+    /// Schutzfall oder zahlenarm (Merker der App, GP-0163): ohne Mahlzeitnamen und ohne Gläserzahl.
+    var numberFree: Bool = false
 }
 
 struct ActionsProvider: TimelineProvider {
@@ -143,7 +152,8 @@ struct ActionsProvider: TimelineProvider {
 
     func getSnapshot(in context: Context, completion: @escaping (ActionsEntry) -> Void) {
         let info = WidgetButtonsInfo.read()
-        completion(ActionsEntry(date: .now, info: context.isPreview && info.isEmpty ? .sample : info))
+        completion(ActionsEntry(date: .now, info: context.isPreview && info.isEmpty ? .sample : info,
+                                numberFree: GainWidget.readNumberFree(from: GainWidget.store)))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<ActionsEntry>) -> Void) {
@@ -152,17 +162,20 @@ struct ActionsProvider: TimelineProvider {
         // Nach Mitternacht beginnen die Gläser bei null; nach zwei Minuten verschwindet „Vorgemerkt“.
         let midnight = calendar.startOfDay(for: calendar.date(byAdding: .day, value: 1, to: now) ?? now)
         let info = WidgetButtonsInfo.read(now: now)
-        var entries = [ActionsEntry(date: now, info: info)]
+        let numberFree: Bool = GainWidget.readNumberFree(from: GainWidget.store)
+        var entries = [ActionsEntry(date: now, info: info, numberFree: numberFree)]
         if info.repeatDone, let later = calendar.date(byAdding: .minute, value: 2, to: now), later < midnight {
-            entries.append(ActionsEntry(date: later, info: WidgetButtonsInfo.read(now: later)))
+            entries.append(ActionsEntry(date: later, info: WidgetButtonsInfo.read(now: later), numberFree: numberFree))
         }
-        entries.append(ActionsEntry(date: midnight, info: WidgetButtonsInfo.read(now: midnight)))
+        entries.append(ActionsEntry(date: midnight, info: WidgetButtonsInfo.read(now: midnight), numberFree: numberFree))
         completion(Timeline(entries: entries, policy: .after(midnight)))
     }
 }
 
 struct ActionsWidgetView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.isLuminanceReduced) private var luminanceReduced
+    @Environment(\.showsWidgetContainerBackground) private var showsContainerBackground
     let entry: ActionsEntry
 
     var body: some View {
@@ -174,7 +187,11 @@ struct ActionsWidgetView: View {
             if entry.info.isEmpty {
                 Text(W("p7.widget.actions.empty")).font(.footnote).foregroundStyle(.secondary).lineLimit(3)
             } else {
-                WidgetActionButtons(info: entry.info, vertical: family == .systemSmall)
+                WidgetActionButtons(info: entry.info, vertical: family == .systemSmall,
+                                    hidesMealName: !GainWidget.showsMealName(standByLike: GainWidget.isStandByLike(
+                                        luminanceReduced: luminanceReduced, showsContainerBackground: showsContainerBackground),
+                                                                             numberFree: entry.numberFree),
+                                    hidesGlassCount: !GainWidget.showsGlassCount(numberFree: entry.numberFree))
             }
             if family == .systemMedium {
                 Link(destination: GainWidget.Link.scan) {

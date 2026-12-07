@@ -27,18 +27,25 @@ struct GainPlateApp: App {
                 questions: Recipe.activeQuestions,
                 onAnswers: { answers in
                     LoseHealthCheck.save(answers["loseHealth"])
+                    // GP-0114: Antwort „Apple Health verbinden“ aus dem Fragebogen steuert das vorhandene Angebot danach.
+                    NewQuestionnaire.applyHealthChoice(answers)
+                    // GP-0116: „Ja“ bei „Verbrannte Kalorien zum Tagesziel?“ schaltet das Lesen der aktiven Energie ein.
+                    Z2Activity.applyAnswer(answers)
                     // Paket P8 (Nr. 43): Trainingsart und Eiweiß-Vorliebe verfeinern den Plan.
                     planStore.plan = P8Questionnaire.adjust(GainPlan.make(from: NewQuestionnaire.planAnswers(answers)), answers: answers)
                 },
                 plan: { _, next in
                     // Paket P8: vor dem Plan die Grundlagen (überspringbar) und einmal das Angebot „Apple Health verbinden“.
                     P8StartSteps {
+                        // GP-0133: in Stufe 2 vor dem Plan das Tempo als Schieber (Nr. 16) und die Mitteilungs-Vorschau (Nr. 25).
+                        Z2StartSteps {
                         // Nach dem Plan sofort das erste Foto. Ohne Test und Premium zeigt `RootView.openScan` statt der Kamera
                         // einmal die Erklärung mit Beispiel und „Von Hand eintragen“ (Bezahlmodell 30.11.2026, `PremiumGate`).
                         PlanRevealView(onContinue: {
                             if !core.purchases.hasAccess { core.wantsImmediateScan = true }
                             next()
                         })
+                        }
                     }
                 },
                 main: {
@@ -50,6 +57,10 @@ struct GainPlateApp: App {
             .environment(planStore)
             .environment(badges)
             .environment(\.theme, Recipe.theme)
+            // GP-0120: „Sprache ändern“ im Fragebogen öffnet die iPhone-Einstellungen der App.
+            .z2LanguageStepOpener()
+            // GP-0063 (D233): eigene Hell/Dunkel-Wahl, nur Stufe 2; sonst System.
+            .z2AppearanceRoot()
             // Design Etappe 2 „Orange nur für das Wichtigste“: Schalter in der ruhigen Systemfarbe statt im Orange.
             .toggleStyle(SwitchToggleStyle(tint: Color(.systemGreen)))
         }

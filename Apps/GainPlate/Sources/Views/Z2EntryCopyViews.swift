@@ -1,0 +1,56 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// GP-0096 (D266): Blatt „Auf anderen Tag kopieren“ im Eintrag-Detail (nur Stufe 2, Knopf in `MealDetailView`).
+/// Ein oder mehrere Tage wählen, Uhrzeit bleibt wie im Original. Nach „Kopieren“ steht „Rückgängig“ in der einen Leiste.
+struct Z2CopyToDaySheet: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    let meal: Meal
+    @State private var days: Set<DateComponents> = []
+
+    private var chosenDays: [Date] {
+        days.compactMap { Calendar.current.date(from: $0) }
+            .map { Calendar.current.startOfDay(for: $0) }
+            .sorted()
+    }
+
+    private var futureCount: Int { chosenDays.filter { DiaryPlanning.isFutureDay($0) }.count }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Label(meal.name, systemImage: "doc.on.doc")
+                        .fixedSize(horizontal: false, vertical: true)
+                } footer: {
+                    Text(T("z2.copy.purpose"))
+                }
+                Section {
+                    MultiDatePicker(T("z2.copy.days"), selection: $days, in: Date.distantPast..<DiaryPlanning.lastMoment())
+                } header: {
+                    Text(T("z2.copy.days"))
+                } footer: {
+                    if futureCount > 0 { Text(T("plan3.paste.futureHint")) }
+                }
+            }
+            .navigationTitle(T("z2.copy.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.cancel")) { dismiss() }
+                        .frame(minHeight: 44)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("z2.copy.confirm")) {
+                        Z2EntryCopy.copy(meal, onto: chosenDays, in: context)
+                        dismiss()
+                    }
+                    .frame(minHeight: 44)
+                    .disabled(chosenDays.isEmpty)
+                }
+            }
+        }
+    }
+}

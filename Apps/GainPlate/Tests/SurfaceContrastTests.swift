@@ -77,4 +77,43 @@ final class SurfaceContrastTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(ratio(accent.dark, style.card.dark), 3.0)
         }
     }
+
+    /// D204: Fett-Ring gegen seine Restspur mindestens 3:1 (Grafik, WCAG 1.4.11), hell und dunkel; Ring auf Karte und
+    /// Grund ebenso. GP-0121: Stufe 2 nutzt wieder die Stufe-1-Farben und die Stufe-1-Spur (0,2); die frühere Bedingung
+    /// „Spur deutlicher als Stufe 1“ (für Oliv) gilt nicht mehr, die Spur ist mindestens so sichtbar wie in Stufe 1.
+    func testStage2FatRingAgainstTrack() {
+        let style = SurfaceStyle.stage2
+        let ring = style.accent(for: .fat)
+        let track = style.ringTrack(for: .fat)
+        XCTAssertGreaterThanOrEqual(ratio(ring.light, track.light), 3.0)
+        XCTAssertGreaterThanOrEqual(ratio(ring.dark, track.dark), 3.0)
+        for fill in [style.card, style.background] {
+            XCTAssertGreaterThanOrEqual(ratio(ring.light, fill.light), 3.0)
+            XCTAssertGreaterThanOrEqual(ratio(ring.dark, fill.dark), 3.0)
+        }
+        // Spur gegen Karte: mindestens so sichtbar wie in Stufe 1 und klar von der Karte zu unterscheiden.
+        let stage1 = SurfaceStyle.stage1
+        let stage1Track = stage1.ringTrack(for: .fat)
+        XCTAssertGreaterThanOrEqual(ratio(track.light, style.card.light), ratio(stage1Track.light, stage1.card.light) - 0.001)
+        XCTAssertGreaterThanOrEqual(ratio(track.dark, style.card.dark), ratio(stage1Track.dark, stage1.card.dark) - 0.001)
+        XCTAssertGreaterThanOrEqual(ratio(track.light, style.card.light), 1.2)
+        XCTAssertGreaterThanOrEqual(ratio(track.dark, style.card.dark), 1.2)
+    }
+
+    /// D204: Eiweiß- und Kohlenhydrat-Ring bleiben unverändert (Spur 0,2); Schutz vor Verschlechterung:
+    /// Spur-Kontrast mindestens 3:1 (dunkel) bzw. 2,5:1 (hell; Kohlenhydrate liegen unverändert bei rund 2,96:1).
+    func testStage2AllRingsAgainstTrack() {
+        let style = SurfaceStyle.stage2
+        for macro in SurfaceMacro.allCases {
+            let ring = style.accent(for: macro)
+            let track = style.ringTrack(for: macro)
+            XCTAssertGreaterThanOrEqual(ratio(ring.light, track.light), 2.5, "\(macro) hell")
+            XCTAssertGreaterThanOrEqual(ratio(ring.dark, track.dark), 3.0, "\(macro) dunkel")
+        }
+    }
+
+    /// Stufe 1 bleibt unverändert (Spur 0,2).
+    func testStage1TrackOpacityUnchanged() {
+        XCTAssertEqual(SurfaceStyle.stage1.fatRingTrackOpacity, 0.2)
+    }
 }

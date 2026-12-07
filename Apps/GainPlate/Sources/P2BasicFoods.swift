@@ -139,12 +139,47 @@ enum BasicFoods {
         let de: String
         let en: String
         let keywords: String
+        /// Länge der Namen in `normalized`-Schreibweise (für „kürzerer Name zuerst“, unabhängig von ae/oe/ue).
+        let deLength: Int
+        let enLength: Int
     }
 
     private static let index: [Indexed] = all.map(indexed)
 
     private static func indexed(_ food: BasicFood) -> Indexed {
-        Indexed(food: food, de: normalized(food.de), en: normalized(food.en), keywords: normalized(food.keywords ?? ""))
+        Indexed(food: food, de: searchKey(food.de), en: searchKey(food.en), keywords: searchKey(food.keywords ?? ""),
+                deLength: normalized(food.de).count, enLength: normalized(food.en).count)
+    }
+
+    /// DA-Z2-0009: Vergleichsschreibweise der Suche, auf beiden Seiten gleich (Name und Eingabe): wie `normalized`, dazu
+    /// ae/oe/ue wie ä/ö/ü, also „Kaese“ und „Käse“ beide „kase“, „Muesli“ und „Müsli“ beide „musli“. Nur für die Suche;
+    /// `normalized` (Symbole in Listen) bleibt unverändert.
+    static func searchKey(_ text: String) -> String {
+        normalized(text)
+            .replacingOccurrences(of: "ae", with: "a")
+            .replacingOccurrences(of: "oe", with: "o")
+            .replacingOccurrences(of: "ue", with: "u")
+    }
+
+    static func searchWords(_ text: String) -> [String] {
+        searchKey(text).split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
+    }
+
+    /// DA-Z2-0009: einfache Mehrzahl-Regel, nur als Rückfall. Gibt die Wörter der Suche mit abgeschnittener Endung zurück
+    /// („tomaten“ → „tomate“, „eier“ → „ei“), je Regel eine Fassung, in fester Reihenfolge. Nur Wörter ab 4 Zeichen, der
+    /// Rest muss mindestens 2 Zeichen lang bleiben.
+    static func singularVariants(_ terms: [String]) -> [[String]] {
+        var out: [[String]] = []
+        for cut in ["n", "en", "er", "e", "s"] {
+            var changed = false
+            let variant = terms.map { term -> String in
+                guard term.count >= 4, term.hasSuffix(cut), term.count - cut.count >= 2 else { return term }
+                changed = true
+                return String(term.dropLast(cut.count))
+            }
+            if changed, !out.contains(variant) { out.append(variant) }
+        }
+        return out
     }
 
     /// Klein, ohne Akzente und Umlaut-Punkte, ß als ss: „Äpfel“ findet „Apfel“, „Strasse“ findet „Straße“.
@@ -176,13 +211,51 @@ enum BasicFoods {
         foods.filter { fits($0.group, diet: diet) } + foods.filter { !fits($0.group, diet: diet) }
     }
 
+    /// GP-0044 (D182): mit `grundlebensmittel` rückt der Eintrag nach vorn, der das gemeinte Grundlebensmittel ist (Name vor
+    /// dem ersten Komma bzw. der ersten Klammer oder ein Suchwort ist Name oder Suchwort desselben Eintrags der Liste,
+    /// z. B. „butter“ → „Butter, gesalzen“ statt „Butterkekse“). Es kommen keine neuen Treffer dazu; ohne Liste gilt die
+    /// bisherige Reihenfolge.
     static func search(_ query: String, in foods: [BasicFood]? = nil, language: String = appLanguage,
-                       limit: Int = 8) -> [BasicFood] {
-        let terms = words(query)
-        let whole = normalized(query)
-        guard whole.count >= 2, !terms.isEmpty else { return [] }
+                       limit: Int = 8, grundlebensmittel: [Grundlebensmittel] = []) -> [BasicFood] {
+        guard normalized(query).count >= 2, !searchWords(query).isEmpty else { return [] }
         let list: [Indexed] = foods.map { $0.map(indexed) } ?? index
-        var scored: [(score: Int, length: Int, name: String, food: BasicFood)] = []
+        func meantSet(_ text: String) -> Set<String> {
+            grundlebensmittel.isEmpty ? [] : Grundlebensmittel.gemeinte(text, in: grundlebensmittel)
+        }
+        var scored = rank(searchWords(query), whole: searchKey(query), in: list, language: language, meant: meantSet(query))
+        // DA-Z2-0009: Mehrzahl nur als Rückfall. Heißt kein Eintrag genau so wie die Eingabe (Stufe 0), kommen Einzahl-Treffer
+        // davor: ein Eintrag, der genau so heißt („Tomaten“ → „Tomate“, „Birnen“ → „Birne“), immer; ein Name, der so beginnt
+        // oder ein Wort so enthält („Eier“ → „Ei, roh“ statt „Eiernudeln“), nur wenn die Eingabe selbst keinen solchen
+        // Treffer hat und kein Wort mit ihr endet („Nüsse“ → „Walnüsse“ bleibt vorn). Der erste Schnitt, der etwas findet,
+        // gilt; die Treffer der Eingabe selbst bleiben dahinter.
+        if !scored.contains(where: { $0.raw == 0 }) {
+            let strong = scored.contains { $0.raw <= 2 || $0.tail }
+            for variant in singularVariants(searchWords(query)) {
+                let text = variant.joined(separator: " ")
+                let extra = rank(variant, whole: text, in: list, language: language, meant: meantSet(text))
+                    .filter { $0.raw == 0 || (!strong && $0.raw <= 2) }
+                if extra.isEmpty { continue }
+                let known = Set(extra.map { $0.food.id })
+                scored = extra + scored.filter { !known.contains($0.food.id) }
+                break
+            }
+        }
+        scored.sort { a, b in
+            if a.score != b.score { return a.score < b.score }
+            if a.length != b.length { return a.length < b.length }
+            return a.name < b.name
+        }
+        return scored.prefix(max(limit, 0)).map { $0.food }
+    }
+
+    private typealias Scored = (score: Int, raw: Int, tail: Bool, length: Int, name: String, food: BasicFood)
+
+    /// Stufen 0 bis 5 (siehe oben) je Eintrag, der alle Wörter enthält; `score` ist die Ordnungszahl mit dem
+    /// Grundlebensmittel-Signal (GP-0044), `raw` die Stufe ohne dieses Signal.
+    private static func rank(_ terms: [String], whole: String, in list: [Indexed], language: String,
+                             meant: Set<String>) -> [Scored] {
+        guard !terms.isEmpty else { return [] }
+        var scored: [Scored] = []
         for entry in list {
             let shown = language == "en" ? entry.en : entry.de
             let other = language == "en" ? entry.de : entry.en
@@ -191,7 +264,7 @@ enum BasicFoods {
             let first = terms[0]
             let shownWords = shown.split(whereSeparator: { !$0.isLetter && !$0.isNumber })
             let otherWords = other.split(whereSeparator: { !$0.isLetter && !$0.isNumber })
-            let score: Int
+            var score: Int
             if shown == whole || other == whole {
                 score = 0
             } else if startsWithWord(shown, whole) || startsWithWord(other, whole) {
@@ -205,14 +278,22 @@ enum BasicFoods {
             } else {
                 score = 5
             }
-            scored.append((score, shown.count, shown, entry.food))
+            let raw = score
+            let tail = (shownWords + otherWords).contains { $0.hasSuffix(first) }
+            // GP-0044: das gemeinte Grundlebensmittel vor allen Wortanfang-Treffern; sonst bleibt die Reihenfolge (Stufen x2).
+            score = score > 0 && !meant.isEmpty && isMeant(entry.food, entry.keywords, meant) ? 1 : score * 2
+            scored.append((score, raw, tail, language == "en" ? entry.enLength : entry.deLength, shown, entry.food))
         }
-        scored.sort { a, b in
-            if a.score != b.score { return a.score < b.score }
-            if a.length != b.length { return a.length < b.length }
-            return a.name < b.name
-        }
-        return scored.prefix(max(limit, 0)).map { $0.food }
+        return scored
+    }
+
+    /// Ist der Eintrag das gemeinte Grundlebensmittel? Name vor dem ersten Komma bzw. der ersten Klammer oder ein einzelnes
+    /// Suchwort (z. B. „mischbrot“ bei Roggenbrot) steht in `meant` (GP-0044).
+    private static func isMeant(_ food: BasicFood, _ keywords: String, _ meant: Set<String>) -> Bool {
+        let head = food.de.split(maxSplits: 1, omittingEmptySubsequences: false) { $0 == "," || $0 == "(" }.first
+            .map(String.init) ?? food.de
+        if meant.contains(Grundlebensmittel.schluessel(head)) { return true }
+        return keywords.split(separator: " ").contains { meant.contains(Grundlebensmittel.schluessel(String($0))) }
     }
 
     /// Beginnt der Name mit der Suche als ganzem Wort („reis, weiss“ ja, „reisnudeln“ nein)?

@@ -20,6 +20,8 @@ struct NewProgressView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showWeight = false
     @State private var showWeightLog = false
+    /// GP-0060 (D230): Seite „Was der BMI sagt“, nur Stufe 2 und nie im Schutzfall.
+    @State private var showBmiExplain = false
     /// D63: 0 = diese Woche, 1 = letzte, 2 und 3 = vor 2 und 3 Wochen.
     @State private var weeksBack: Int = 0
     @State private var weightRange: NewProgressSummary.WeightRange = .quarter
@@ -62,11 +64,17 @@ struct NewProgressView: View {
                     if let bmi = data.bmi { bmiCard(bmi) }
                     // Fortschrittsfotos wie im Leitbild (D29), nie im Schutzfall; Fotos bleiben nur auf dem iPhone.
                     if ProtectionGate.shows(.bodyPhotos, gate) { ProgressPhotosCard() }
-                    if UserDefaults.standard.bool(forKey: SurfaceStyle.stage2DefaultsKey) {
+                    if SurfaceStyle.isStage2() {
                         // Stufe 2 (D196): Tage mit Einträgen statt Serie, ohne Kauf und ohne Zurückholen.
                         if let days = data.recentEntryDays { daysWithEntriesCard(days) }
                     } else if NewProgressSummary.showsStreaks, let days = data.streak {
                         streakCard(days)
+                    }
+                    // GP-0040 (D211): ruhiger Wochenrückblick, nur Stufe 2, nur am Wochenende, ohne Mitteilung.
+                    if WeekReview.isAvailable(), WeekReview.shows(now: .now) || ScreenshotSupport.showsWeekReviewAnyDay {
+                        WeekReviewCard(content: WeekReview.content(
+                            meals: meals, weights: weights.map { (date: $0.date, kg: $0.kg) }, plan: planStore.plan,
+                            state: gate, incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()), now: .now))
                     }
                     if data.hasSuggestion { WeeklyCheckCard() }
                 }
@@ -91,11 +99,15 @@ struct NewProgressView: View {
         // D128: nur Bildschirmfotos (`-showWeighIns YES`): „Alle Wiegungen“ gleich offen.
         .task {
             if ScreenshotSupport.showsWeighIns { showWeightLog = true }
+            if summary.bmi != nil, Z2BmiExplain.opensAtStart(gate: gate) { showBmiExplain = true }
             // D137: nur Bildschirmfotos (`-shotNewWeight YES`): Gewicht-eintragen-Blatt gleich offen.
             if UserDefaults.standard.bool(forKey: "shotNewWeight") { showWeight = true }
         }
         .sheet(isPresented: $showWeightLog) {
             NavigationStack { WeightLogView() }
+        }
+        .sheet(isPresented: $showBmiExplain) {
+            if let bmi = summary.bmi, Z2BmiExplain.isAvailable(gate: gate) { Z2BmiExplainView(bmi: bmi) }
         }
     }
 
@@ -159,6 +171,10 @@ struct NewProgressView: View {
 
     @ViewBuilder private func weightChart(_ data: NewProgressSummary) -> some View {
         let shown: [NewProgressSummary.WeightPoint] = data.rangePoints(weightRange)
+        if Z2WeightHistory.isOn() {
+            // GP-0123 (D285, nur Stufe 2): Chips Woche/Monat/Jahr/Alles, Wiegungen und geglätteter Trend.
+            Z2WeightHistoryView(data: data, showsGoal: ProtectionGate.showsNumbers(.forecast, gate))
+        } else {
         if data.weightPoints.count >= 2 {
             Picker(T("ns.range.title"), selection: $weightRange) {
                 ForEach(NewProgressSummary.WeightRange.allCases) { r in Text(T(r.titleKey)).tag(r) }
@@ -193,6 +209,7 @@ struct NewProgressView: View {
                 .foregroundColor(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        }
     }
 
     /// D51: Wiegetag aus den Erinnerungen (ab Werk Montag), ohne Druck formuliert.
@@ -215,10 +232,10 @@ struct NewProgressView: View {
                 .foregroundColor(style.primaryText.color)
             ForEach(Array(changes.enumerated()), id: \.offset) { offset, item in
                 if offset > 0 { Divider() }
-                HStack {
+                Z2TwoPart(minGap: style.spacing.s) {
                     Text(item.days.map { T("ns.changes.days", $0) } ?? T("ns.changes.all"))
                         .foregroundColor(style.primaryText.color)
-                    Spacer(minLength: style.spacing.s)
+                } trailing: {
                     Text(Units.massText(item.kg, signed: true))
                         .monospacedDigit()
                         .foregroundColor(style.secondaryText.color)
@@ -258,10 +275,10 @@ struct NewProgressView: View {
                 .foregroundColor(style.primaryText.color)
             ForEach(Array(changes.enumerated()), id: \.offset) { offset, item in
                 if offset > 0 { Divider() }
-                HStack {
+                Z2TwoPart(minGap: style.spacing.s) {
                     Text(T("ns.changes.days", item.days))
                         .foregroundColor(style.primaryText.color)
-                    Spacer(minLength: style.spacing.s)
+                } trailing: {
                     Text(NewProgressSummary.energyText(item.kcal))
                         .monospacedDigit()
                         .foregroundColor(style.secondaryText.color)
@@ -285,10 +302,11 @@ struct NewProgressView: View {
         let band: Int = NewProgressSummary.bmiBand(bmi)
         let names: [String] = ["ns.bmi.band0", "ns.bmi.band1", "ns.bmi.band2", "ns.bmi.band3"]
         return VStack(alignment: .leading, spacing: style.spacing.s) {
+            VStack(alignment: .leading, spacing: style.spacing.s) {
             Text(T("ns.bmi.title"))
                 .font(.headline)
                 .foregroundColor(style.primaryText.color)
-            HStack(alignment: .firstTextBaseline, spacing: style.spacing.s) {
+            Z2XxlStack(alignment: .firstTextBaseline, spacing: style.spacing.s) {
                 Text(bmi.formatted(.number.precision(.fractionLength(1))))
                     .font(.title.weight(.bold)).monospacedDigit()
                     .foregroundColor(style.primaryText.color)
@@ -308,10 +326,21 @@ struct NewProgressView: View {
                 .font(.footnote)
                 .foregroundColor(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+            // GP-0060 (D230): Zugang zur kleinen Erklärseite, nur Stufe 2, nie im Schutzfall.
+            if Z2BmiExplain.isAvailable(gate: gate) {
+                Button { showBmiExplain = true } label: {
+                    Text(T("z2.bmi.link"))
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+                .foregroundColor(style.primaryText.color)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .surfaceCard()
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: Woche
@@ -342,9 +371,9 @@ struct NewProgressView: View {
                     // D84: ohne Eintrag in dieser Woche kein leeres Diagramm, sondern ein Satz mit Symbol.
                     emptyLine(symbol: "chart.bar", text: T("ns.week.empty"))
                 }
-                HStack(spacing: style.spacing.m) {
+                Z2XxlStack(spacing: style.spacing.m) {
                     ForEach([SurfaceMacro.protein, .carbs, .fat], id: \.self) { macro in
-                        HStack(spacing: 4) {
+                        HStack(spacing: style.spacing.xs) {
                             Circle().fill(style.accent(for: macro).color).frame(width: 8, height: 8)
                             Text(macroTitle(macro)).font(.caption).foregroundColor(style.secondaryText.color)
                         }
@@ -368,6 +397,9 @@ struct NewProgressView: View {
         .surfaceCard()
     }
 
+    /// D281 (Stufe 2): Diagrammwerte in der gewählten Energie-Einheit; sonst kcal wie bisher.
+    private func energyValue(_ kcal: Double) -> Double { Z2Units.isOn() ? Z2Units.chartEnergy(kcal) : kcal }
+
     private func dayLabel(_ date: Date) -> String {
         date.formatted(.dateTime.weekday(.abbreviated))
     }
@@ -377,18 +409,18 @@ struct NewProgressView: View {
             // Gestapelt nach Nährwert wie im Leitbild (D28): Eiweiß, Kohlenhydrate, Fett in kcal.
             ForEach(data.week) { day in
                 ForEach(stack(day), id: \.macro) { part in
-                    BarMark(x: .value("Tag", dayLabel(day.date)), y: .value("kcal", part.kcal))
+                    BarMark(x: .value("Tag", dayLabel(day.date)), y: .value("kcal", energyValue(part.kcal)))
                         .foregroundStyle(style.accent(for: part.macro).color.opacity(day.isToday ? 1 : 0.8))
                 }
             }
             ForEach(data.week) { day in
-                LineMark(x: .value("Tag", dayLabel(day.date)), y: .value("Ziel", day.target),
+                LineMark(x: .value("Tag", dayLabel(day.date)), y: .value("Ziel", energyValue(day.target)),
                          series: .value("Reihe", "ziel"))
                     .foregroundStyle(style.secondaryText.color)
                     .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
             }
         }
-        .chartYScale(domain: 0...(data.weekMax * 1.1))
+        .chartYScale(domain: 0...(energyValue(data.weekMax) * 1.1))
         .frame(height: NewTypeScaling.chartHeight(base: 160, size: typeSize))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("np12.week.title"))
@@ -444,6 +476,8 @@ struct NewProgressView: View {
                 .frame(maxWidth: .infinity)
             }
         }
+        // GP-0080 (D250): sieben Spalten passen bei den größten Schriften nicht; Stufe 2 begrenzt die Schrift hier.
+        .dynamicTypeSize(Z2XxlLayout.cappedRange(stage2: SurfaceStyle.isStage2()))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("np12.week.calm"))
     }
@@ -457,7 +491,7 @@ struct NewProgressView: View {
                 .foregroundColor(style.kcalAccent.color)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: style.spacing.xs) {
-                Text(T("s2.days.title", days, DaysWithEntries.windowDays))
+                Text(Z2EmptyStates.showsDaysEmptyHint(days: days) ? T("s2.days.empty") : T("s2.days.title", days, DaysWithEntries.windowDays))
                     .font(.headline)
                     .foregroundColor(style.primaryText.color)
                 Text(T("s2.days.note"))

@@ -97,6 +97,8 @@ struct RootView: View {
         .badgeCelebration(store: badges)
         // Widgets (Woche, Schutz-Merker, Tipp-Adressen) und Apple Watch (Tageswerte hin, Einträge zurück).
         .deviceSync()
+        // GP-0132 (Nr. 94): Live-Aktivität (nur Stufe 2, nur nach eigener Wahl, nie im Schutzfall).
+        .z2LiveActivitySync()
         // Reiterwechsel aus einer Seite heraus, z. B. „Alle im Tagebuch“ auf „Heute“ (Navigationskarte Fassung 3, B1).
         .onChange(of: TabRouter.shared.requestedTab) { _, requested in
             guard let requested else { return }
@@ -301,6 +303,7 @@ struct RootView: View {
         }
         .onAppear {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
+            ScreenshotSupport.emptyEntriesIfRequested(context: context)
             // Bildschirmfotos der nahen Fassung: Blatt „Eintragen“ gleich offen (`-shotEntryChoice YES`).
             if NewSurface.isOn && UserDefaults.standard.bool(forKey: "shotEntryChoice") { showEntryChoice = true }
             // D138: Bildschirmfotos: Training-Blatt gleich offen (`-shotNewTraining YES`).

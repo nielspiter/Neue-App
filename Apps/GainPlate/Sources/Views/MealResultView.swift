@@ -201,7 +201,7 @@ struct MealResultView: View {
                 }
             }
             .padding(.horizontal, GPSpace.outer)
-            .padding(.bottom, GPSpace.section)
+            .padding(.bottom, Z2PhotoContrast.bottomPadding(base: GPSpace.section, stage2: Z2PhotoContrast.isStage2))
             // Paket P7 (Nr. 37): Ergebnis im Foto-Ablauf des Kerns auf dem iPad als lesbare Spalte (eigene Ansicht der App).
             .gpReadableWidth()
         }
@@ -223,7 +223,7 @@ struct MealResultView: View {
                     if showsNumbers {
                         approxNumbers
                             // Bis zur Antwort blasser: die Zahl ist noch grob, solange die Frage offen ist (Prüfer-Bedingung).
-                            .opacity(questionOpen ? 0.5 : 1)
+                            .opacity(Z2PhotoContrast.figureOpacity(questionOpen: questionOpen, stage2: Z2PhotoContrast.isStage2))
                     }
                     if questionOpen {
                         Label(T("q.open.hint"), systemImage: "arrow.down.circle")
@@ -249,6 +249,13 @@ struct MealResultView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if showsNumbers { macroChips }
+                // DA-Z2-0016: Gesundheitswert je Mahlzeit (nur Stufe 2; nie im Schutzfall, nie zahlenarm).
+                if analysis.isFood,
+                   Z2MealScore.isAvailable(.photoResult, gate: GateState(status: CareStatus.current(plan: planStore.plan),
+                                                                         fewNumbersChosen: fewNumbers)),
+                   let result = Z2MealScore.score(Z2MealScore.input(scaled)) {
+                    Z2MealScoreCard(result: result)
+                }
                 // Bei Essstörung kein „iss mehr“: weder Zunehm-Tipp noch „Teller aufwerten“ (G-14).
                 if !analysis.gainTip.isEmpty && NewSurfaceWording.allowsEatMoreNudges(plan: planStore.plan, newSurface: NewSurface.isOn) { tipCard }
                 if showBoost && analysis.isFood && NewSurfaceWording.allowsEatMoreNudges(plan: planStore.plan, newSurface: NewSurface.isOn) { boostCard }
@@ -288,7 +295,7 @@ struct MealResultView: View {
                     Button {
                         Favorites.toggle(meal, favorites: favorites, in: context)
                     } label: {
-                        Label(isSaved ? T("ns.detail.unsave") : T("ns.detail.save"),
+                        Label(isSaved ? T(Stage2Wording.key("ns.detail.unsave")) : T(Stage2Wording.key("ns.detail.save")),
                               systemImage: isSaved ? "bookmark.fill" : "bookmark")
                             .frame(minHeight: 44)
                     }
@@ -386,11 +393,11 @@ struct MealResultView: View {
             .accessibilityElement(children: .combine)
     }
 
-    /// „Eingetragen in Mittag · ca. 360 kcal“; zahlenarm und im Schutzfall ohne Zahl.
+    /// „Eingetragen in Mittag · ca. 360 kcal“; zahlenarm, im Schutzfall und in Stufe 2 ohne Zahl (der Beleg hat sie).
     private var savedStatusText: String {
         if savedSlotName.isEmpty { return T("astra1.result.logged") }
-        guard showsNumbers else { return T("astra1.result.loggedIn", savedSlotName) }
-        return T("astra1.result.loggedInKcal", savedSlotName, resultKcalText)
+        let key: String = ResultWording.savedStatusKey(showsNumbers: showsNumbers, stage2: Z2PhotoContrast.isStage2)
+        return key == "astra1.result.loggedInKcal" ? T(key, savedSlotName, resultKcalText) : T(key, savedSlotName)
     }
 
     /// Die eine Frage des Tellers, oder nichts.
@@ -561,7 +568,19 @@ struct MealResultView: View {
     /// Eine Zahl je Wert mit „ca.“ und darunter die ruhige Circa-Zeile (geschätzt, nicht gewogen, ein Viertel bis
     /// ein Drittel). Keine Spanne, keine Stufe.
     /// D119: auf der neuen Oberfläche dunkleres Grau (Kontrast über 4,5:1), sonst das System-Grau.
-    private var hintColor: Color { NewSurface.isOn ? SurfaceStyle.current.secondaryText.color : Color.secondary }
+    private var hintColor: Color {
+        if Z2PhotoContrast.isStage2 { return Z2PhotoContrast.hintColor(SurfaceStyle.stage2).color }
+        return NewSurface.isOn ? SurfaceStyle.current.secondaryText.color : Color.secondary
+    }
+
+    /// GP-0031 (D203): in Stufe 2 Kopfzeile, Zahl und Erklärtext mit den geprüften Farben (mind. 4,5:1), sonst wie bisher.
+    private var headerColor: Color {
+        Z2PhotoContrast.isStage2 ? Z2PhotoContrast.headerColor(SurfaceStyle.stage2).color : hintColor
+    }
+
+    private var figureColor: Color {
+        Z2PhotoContrast.isStage2 ? Z2PhotoContrast.figureColor(SurfaceStyle.stage2).color : Color.primary
+    }
 
     private var approxNumbers: some View {
         VStack(spacing: 6) {
@@ -584,12 +603,13 @@ struct MealResultView: View {
             // Hauptzeile bezogen auf den gewählten Anteil (Gegenlesen Aufgaben-2, 4): „Für deine gewählte Hälfte:“.
             Text(ResultWording.prefix(eaten: eaten, portion: portion) + ":")
                 .font(GPText.section.font)
-                .foregroundStyle(hintColor)
+                .foregroundStyle(headerColor)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             // Die eine große Kennzahl des Bildschirms (Leitfaden: Kennzahl 32 halbfett, wächst mit der Schrift).
             Text(resultKcalText)
                 .textRole(.figure)
+                .foregroundStyle(figureColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .contentTransition(.numericText())
@@ -812,6 +832,13 @@ struct MealResultView: View {
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(on ? .isSelected : [])
                         // Paket P1 Nr. 2: Gramm je Zutat direkt ändern; Werte rechnen anteilig mit.
+                        if stage2Amounts {
+                            // GP-0045 (D215): Stufe 2 mit Gramm-Feld direkt in der Zeile.
+                            Z2GramField(shownGrams: item.grams * amount, itemName: item.name,
+                                        enabled: on && original.grams > 0) { typed in
+                                commitShownGrams(typed, at: index)
+                            }
+                        } else {
                         Button {
                             gramTarget = index
                             gramText = String(Int((item.grams * amount).rounded()))
@@ -828,13 +855,28 @@ struct MealResultView: View {
                         .buttonStyle(.borderless)
                         .disabled(!on || original.grams <= 0)
                         .accessibilityLabel(T("p1.grams.a11y", item.name, (item.grams * amount).whole))
+                        }
                         if showsNumbers {
                             Text(ApproxDisplay.itemKcalText(item.kcal * amount))
                                 .font(GPText.body.font.monospacedDigit())
                                 .foregroundStyle(on ? .primary : .secondary)
                         }
                     }
+                    if stage2Amounts {
+                        Z2NudgeRow(itemName: item.name,
+                                   selected: Z2ItemAmounts.selection(original: original.grams, edit: gramEdits[index]),
+                                   enabled: on && original.grams > 0) { pick in
+                            Haptics.tick()
+                            withAnimation(.snappy) {
+                                gramEdits[index] = Z2ItemAmounts.edit(original: original.grams, step: pick)
+                            }
+                        }
+                    }
                     Divider()
+                }
+                if stage2Amounts {
+                    Z2ItemSumRow(sum: Z2ItemAmounts.total(items: analysis.items, edits: gramEdits, excluded: excluded, amount: amount),
+                                 showsNumbers: showsNumbers)
                 }
                 if scan.canReanalyze {
                     Button {
@@ -864,17 +906,34 @@ struct MealResultView: View {
     private func saveGrams() {
         guard analysis.items.indices.contains(gramTarget), let shown = ItemGrams.parse(gramText) else { return }
         Haptics.tick()
+        applyShownGrams(shown, at: gramTarget)
+    }
+
+    private func applyShownGrams(_ shown: Double, at index: Int) {
         if shown <= 0 {
-            excluded.insert(gramTarget)
+            excluded.insert(index)
             return
         }
         guard let base = ItemGrams.baseGrams(shown: shown, amount: amount) else { return }
-        let original: MealItem = analysis.items[gramTarget]
+        let original: MealItem = analysis.items[index]
         if abs(base - original.grams) < 0.5 {
-            gramEdits[gramTarget] = nil
+            gramEdits[index] = nil
         } else {
-            gramEdits[gramTarget] = base
+            gramEdits[index] = base
         }
+    }
+
+    /// GP-0045 (D215): Stufe 2 und neue Oberfläche, Mengen-Blatt mit Gramm-Feld, Schnellwahl und Summe.
+    private var stage2Amounts: Bool { Z2ItemAmounts.isStage2() }
+
+    /// Eingabe aus dem Gramm-Feld: Änderung nur, wenn sie sich vom Gezeigten unterscheidet; 0 g wählt ab.
+    private func commitShownGrams(_ typed: Double?, at index: Int) {
+        guard let typed, analysis.items.indices.contains(index) else { return }
+        let original: MealItem = analysis.items[index]
+        let current: Double = (gramEdits[index] ?? original.grams) * amount
+        guard abs(typed - current) >= 0.5 else { return }
+        Haptics.tick()
+        applyShownGrams(typed, at: index)
     }
 
     /// Vorschau einer Erinnerung als Mitteilungs-Kachel (eigene Gestaltung, eigener Text).
@@ -978,7 +1037,7 @@ struct MealResultView: View {
         let title: String = small ? T("rob.small.title") : T("astra1.result.eatenTitle")
         let titleFont: Font = small ? GPText.section.font : GPText.caption.font
         let fill: Color = small ? Color.cardBackground : Color.clear
-        return VStack(alignment: .leading, spacing: 6) {
+        return VStack(alignment: .leading, spacing: Z2PhotoContrast.chipRowSpacing(stage2: Z2PhotoContrast.isStage2)) {
             Text(title).font(titleFont)
                 .foregroundStyle(small ? AnyShapeStyle(Color.primary) : AnyShapeStyle(.secondary))
                 .fixedSize(horizontal: false, vertical: true)
@@ -1030,7 +1089,7 @@ struct MealResultView: View {
 
     /// Alles · Etwa die Hälfte · Menge ändern, je ein Tipp.
     private var eatenChips: some View {
-            HStack(spacing: 8) {
+            HStack(spacing: Z2PhotoContrast.chipSpacing(stage2: Z2PhotoContrast.isStage2)) {
                 ForEach(EatenShare.allCases) { option in
                     let on = eaten == option
                     Button {
@@ -1163,7 +1222,7 @@ struct MealResultView: View {
         savedKcalText = ResultWording.receiptValue(kcal: scaled.kcal)
         // Kein Rettungsweg mehr nach dem Speichern (kein Doppeleintrag, G-16).
         ScanRescue.shared.draft.mealSaved()
-        Haptics.success()
+        if !UndoBar.isActive() { Haptics.success() }  // GP-0085 (D255): Stufe 2 meldet das Speichern über Z2Haptics
         withAnimation(.spring) { saved = true }
 
         // Feiern nur, wenn auch das untere Ende der Spannen das Ziel erreicht (gleiche Regel wie im Tagebuch).

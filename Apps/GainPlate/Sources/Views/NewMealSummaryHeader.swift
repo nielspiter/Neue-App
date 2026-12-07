@@ -26,6 +26,15 @@ struct NewMealSummaryHeader: View {
         self.isEstimate = isEstimate
     }
     private var style: SurfaceStyle { SurfaceStyle.current }
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// GP-0053 (D223): nur Stufe 2 und nur bei den größten Schriftstufen untereinander; sonst unverändert.
+    private var stacked: Bool { SurfaceStyle.isStage2() && typeSize.isAccessibilitySize }
+
+    @ViewBuilder private var parts: some View {
+        part(.protein, protein, T("macro.protein"))
+        part(.carbs, carbs, T("macro.carbs"))
+        part(.fat, fat, T("macro.fat"))
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: style.spacing.s) {
@@ -42,15 +51,15 @@ struct NewMealSummaryHeader: View {
                         .font(.caption.weight(.semibold))
                         .monospacedDigit()
                         .foregroundColor(style.secondaryTextOnTint.color)
-                        .padding(.horizontal, 8)
+                        .padding(.horizontal, style.spacing.s)
                         .padding(.vertical, 2)
                         .background(Capsule().fill(style.cardBorder.color))
                 }
             }
-            HStack(spacing: style.spacing.s) {
-                part(.protein, protein, T("macro.protein"))
-                part(.carbs, carbs, T("macro.carbs"))
-                part(.fat, fat, T("macro.fat"))
+            if stacked {
+                VStack(spacing: style.spacing.s) { parts }
+            } else {
+                HStack(spacing: style.spacing.s) { parts }
             }
         }
         .accessibilityElement(children: .combine)
@@ -63,9 +72,9 @@ struct NewMealSummaryHeader: View {
 
     private func part(_ macro: SurfaceMacro, _ grams: Double, _ title: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 4) {
+            HStack(spacing: style.spacing.xs) {
                 Circle().fill(style.accent(for: macro).color).frame(width: 8, height: 8)
-                Text(title).font(.caption).foregroundColor(style.secondaryText.color).lineLimit(1)
+                Text(title).font(.caption).foregroundColor(style.secondaryText.color).lineLimit(stacked ? nil : 1)
             }
             Text(isEstimate ? ApproxDisplay.tileGramsText(grams) : "\(grams.whole) g")
                 .font(.headline).monospacedDigit()

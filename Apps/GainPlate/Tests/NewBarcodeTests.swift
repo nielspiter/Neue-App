@@ -106,4 +106,62 @@ final class NewBarcodeTests: XCTestCase {
         let draft = BarcodeOutcome.newFoodDraft(code: "4008 4004-02222")
         XCTAssertEqual(draft.barcode, "4008400402222")
     }
+
+    // MARK: GP-0036 (Nr. 14): je 100 g neben deiner Menge, „Wie letztes Mal“
+
+    private func entry(_ name: String, _ grams: Double, day: Int, origin: Meal.Origin = .package) -> NewBarcodeLogic.HistoryEntry {
+        NewBarcodeLogic.HistoryEntry(name: name, grams: grams, date: Date(timeIntervalSince1970: Double(day) * 86_400), origin: origin)
+    }
+
+    func testPer100AndPortionValuesDiffer() {
+        let hundred = NewBarcodeLogic.scaled(per100, grams: 100)
+        let portion = NewBarcodeLogic.scaled(per100, grams: 150)
+        XCTAssertEqual(hundred.kcal, 540)
+        XCTAssertEqual(portion.kcal, 810)
+        XCTAssertEqual(hundred.protein, 6)
+        XCTAssertEqual(portion.protein, 9)
+        XCTAssertEqual(hundred.fat, 31)
+        XCTAssertEqual(portion.fat, 47)
+    }
+
+    func testLastAmountTakesNewestMatchingEntry() {
+        let history = [entry("Skyr (150 g)", 150, day: 5), entry("Skyr (200 g)", 200, day: 9), entry("Skyr (100 g)", 100, day: 2)]
+        XCTAssertEqual(NewBarcodeLogic.lastAmount(productName: "Skyr", history: history), 200)
+    }
+
+    func testLastAmountNilForUnknownProduct() {
+        let history = [entry("Skyr (150 g)", 150, day: 5)]
+        XCTAssertNil(NewBarcodeLogic.lastAmount(productName: "Quark", history: history))
+        XCTAssertNil(NewBarcodeLogic.lastAmount(productName: "Sky", history: history))
+        XCTAssertNil(NewBarcodeLogic.lastAmount(productName: "Skyr", history: []))
+        XCTAssertNil(NewBarcodeLogic.lastAmount(productName: "", history: history))
+    }
+
+    func testLastAmountIgnoresPhotoAndLongerNames() {
+        let history = [entry("Skyr (300 g)", 300, day: 9, origin: .photo), entry("Skyr (Vanille) (120 g)", 120, day: 8)]
+        XCTAssertNil(NewBarcodeLogic.lastAmount(productName: "Skyr", history: history))
+        XCTAssertEqual(NewBarcodeLogic.lastAmount(productName: "Skyr (Vanille)", history: history), 120)
+    }
+
+    func testLastAmountRejectsInvalidGrams() {
+        XCTAssertNil(NewBarcodeLogic.lastAmount(productName: "Skyr", history: [entry("Skyr (0 g)", 0, day: 1)]))
+        XCTAssertNil(NewBarcodeLogic.lastAmount(productName: "Skyr", history: [entry("Skyr (9999 g)", 9999, day: 1)]))
+        XCTAssertNil(NewBarcodeLogic.lastAmount(productName: "Skyr", history: [entry("Skyr (? g)", .nan, day: 1)]))
+    }
+
+    func testChoicesPutLastTimeFirstWithoutDuplicates() {
+        let list = NewBarcodeLogic.choices(servingGrams: 45, lastGrams: 150)
+        XCTAssertEqual(list.map(\.kind), [.lastTime, .serving, .twoServings, .hundred])
+        XCTAssertEqual(list.first?.grams, 150)
+        // Gleiche Menge wie eine vorhandene Wahl: kein zweiter Knopf.
+        XCTAssertEqual(NewBarcodeLogic.choices(servingGrams: 45, lastGrams: 100).map(\.kind), [.serving, .twoServings, .hundred])
+        XCTAssertEqual(NewBarcodeLogic.choices(servingGrams: 45, lastGrams: 90).map(\.kind), [.serving, .twoServings, .hundred])
+        // Nichts vorausgewählt: bei der Standardmenge ist „letztes Mal“ nicht gewählt.
+        XCTAssertFalse(NewBarcodeLogic.isSelected(list[0], grams: NewBarcodeLogic.defaultGrams(servingGrams: 45)))
+    }
+
+    func testChoicesWithoutLastTimeUnchanged() {
+        XCTAssertEqual(NewBarcodeLogic.choices(servingGrams: 45, lastGrams: nil), NewBarcodeLogic.choices(servingGrams: 45))
+        XCTAssertEqual(NewBarcodeLogic.choices(servingGrams: nil, lastGrams: 0).map(\.kind), [.hundred])
+    }
 }

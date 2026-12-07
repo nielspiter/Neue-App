@@ -30,6 +30,21 @@ struct Grundlebensmittel: Codable, Equatable {
             .trimmingCharacters(in: .whitespaces)
     }
 
+    /// Einmal geladen (GP-0044): die mitgelieferte Liste für die Suche der neuen Oberfläche.
+    static let alle: [Grundlebensmittel] = laden()
+
+    /// GP-0044 (D182): Namen und Suchwörter (Vergleichsschreibweise) aller Grundlebensmittel, bei denen die Eingabe selbst
+    /// Name oder Suchwort ist („milch“ → Vollmilch, Milch, Kuhmilch, …). Leer, wenn die Eingabe kein Grundlebensmittel meint.
+    static func gemeinte(_ eingabe: String, in liste: [Grundlebensmittel]) -> Set<String> {
+        let key = schluessel(eingabe)
+        guard !key.isEmpty else { return [] }
+        var out: Set<String> = []
+        for eintrag in liste where eintrag.alleSchluessel.contains(key) {
+            out.formUnion(eintrag.alleSchluessel)
+        }
+        return out
+    }
+
     /// Alle Namen und Suchwörter dieses Eintrags in Vergleichsschreibweise.
     var alleSchluessel: Set<String> {
         Set(([name] + synonyme).map(Grundlebensmittel.schluessel))

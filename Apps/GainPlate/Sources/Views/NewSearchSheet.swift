@@ -29,6 +29,8 @@ struct NewSearchSheet: View {
     /// D106: Suchwort, das beim Anlegen aus einem leeren Treffer als Name übernommen wird.
     @State private var createFoodName = ""
     @State private var createDish = false
+    /// GP-0108 (D278): eigenes Lebensmittel aus der Karte „Gemerkt“ im vorhandenen Editor bearbeiten (nur Stufe 2).
+    @State private var editingSavedFood: OwnFood?
 
     @State private var query = ""
     @State private var results: [FoodProduct] = []
@@ -44,6 +46,8 @@ struct NewSearchSheet: View {
     @State private var pendingMeal: Meal?
     @State private var adjustSum: SheetDay?
     @FocusState private var searchFocused: Bool
+    /// D257 (nur Stufe 2): gewählter Chip „Zuletzt“ oder „Gespeichert“ über der Liste; nil = beide Abschnitte wie bisher.
+    @State private var chip: Z2SearchChip?
 
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var language: String { Locale.current.language.languageCode?.identifier ?? "de" }
@@ -70,7 +74,7 @@ struct NewSearchSheet: View {
     /// Grundlebensmittel ohne Netz (wie in der bisherigen Suche), nur wenn die Tabelle freigegeben ist.
     private var basicHits: [FoodProduct] {
         guard BasicFoods.isEnabled, NewSearchLogic.canSearchOnline(query) else { return [] }
-        let hits: [BasicFood] = BasicFoods.search(NewSearchLogic.trimmed(query), limit: 10)
+        let hits: [BasicFood] = NewSearchLogic.basicSearch(query, limit: 10)
         return BasicFoods.dietOrdered(hits, diet: OnboardingStore.load()[NewQuestionnaire.dietID]).map { $0.product() }
     }
 
@@ -117,7 +121,7 @@ struct NewSearchSheet: View {
                             typingContent
                         } else {
                             Picker(T("ns.search.tabs"), selection: $tab) {
-                                ForEach(NewSearchTab.allCases) { item in Text(T(item.titleKey)).tag(item) }
+                                ForEach(NewSearchTab.allCases) { item in Text(T(Stage2Wording.key(item.titleKey))).tag(item) }
                             }
                             .pickerStyle(.segmented)
                             switch tab {
@@ -134,6 +138,7 @@ struct NewSearchSheet: View {
             }
             .navigationDestination(isPresented: $createFood) { OwnFoodEditor(food: nil, draft: createFoodName.isEmpty ? nil : OwnFoodDraft(name: createFoodName)) }
             .navigationDestination(isPresented: $createDish) { OwnDishEditor() }
+            .navigationDestination(item: $editingSavedFood) { food in OwnFoodEditor(food: food) }
             .navigationTitle(T("ns.search.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -202,6 +207,31 @@ struct NewSearchSheet: View {
         }
         .frame(minHeight: 44)
         .surfaceCard()
+        .toolbar {
+            // GP-0131 (Nr. 57, nur Stufe 2): über der Tastatur „Selbst anlegen“ und „Einsprechen“ (vorhandene Wege).
+            if Z2SearchExtras.isOn() {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Button {
+                        searchFocused = false
+                        createFoodName = NewSearchLogic.trimmed(query)
+                        createFood = true
+                    } label: {
+                        Label(T("gp131.keyboard.manual"), systemImage: "square.and.pencil")
+                            .labelStyle(.titleAndIcon)
+                            .frame(minHeight: Z2SearchExtras.minTap)
+                    }
+                    Spacer()
+                    Button {
+                        searchFocused = false
+                        showDescribe = true
+                    } label: {
+                        Label(T("gp131.keyboard.voice"), systemImage: "mic")
+                            .labelStyle(.titleAndIcon)
+                            .frame(minHeight: Z2SearchExtras.minTap)
+                    }
+                }
+            }
+        }
     }
 
     // MARK: Leeres Feld
@@ -210,9 +240,16 @@ struct NewSearchSheet: View {
     private var idleContent: some View {
         let saved: [FavoriteMeal] = savedFavorites
         let recent: [Meal] = recentMeals
-        let sections: [NewSearchLogic.Section] = NewSearchLogic.idleSections(
-            savedCount: saved.count, recentCount: recent.count, describeOffered: true)
+        let chipsShown: Bool = Z2SearchChip.isShown()
+        let selected: Z2SearchChip? = chipsShown ? chip : nil
+        let sections: [NewSearchLogic.Section] = chipsShown
+            ? Z2SearchChip.sections(selected: selected, savedCount: saved.count, recentCount: recent.count, describeOffered: true)
+            : NewSearchLogic.idleSections(savedCount: saved.count, recentCount: recent.count, describeOffered: true)
+        if chipsShown { chipRow }
         if pendingRemoval != nil { undoRow }
+        if let empty = Z2SearchChip.emptyChip(selected: selected, savedCount: saved.count, recentCount: recent.count) {
+            chipEmptyState(empty)
+        }
         ForEach(sections, id: \.self) { section in
             switch section {
             case .saved: savedCard(saved)
@@ -220,12 +257,115 @@ struct NewSearchSheet: View {
             case .describe: describeRow
             }
         }
-        if NewSearchLogic.showsEmptyHint(savedCount: saved.count, recentCount: recent.count) {
-            Text(T("ns.search.emptyIdle"))
+        if selected == nil, NewSearchLogic.showsEmptyHint(savedCount: saved.count, recentCount: recent.count) {
+            Text(T(Stage2Wording.key("ns.search.emptyIdle")))
                 .font(.subheadline)
                 .foregroundColor(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        // GP-0131 (Nr. 57, nur Stufe 2): Vorschläge aus der Grundlebensmittel-Tabelle, nur lokal.
+        if selected == nil, Z2SearchExtras.isOn() {
+            suggestionsCard
+        }
+    }
+
+    /// GP-0131 (Nr. 57): Vorschläge mit üblicher Portion und kcal; ein Tipp öffnet das Lebensmittel-Detail (gebucht
+    /// wird dort, nie blind).
+    @ViewBuilder
+    private var suggestionsCard: some View {
+        let foods: [BasicFood] = BasicFoods.isEnabled
+            ? Z2SearchExtras.suggestions(from: BasicFoods.all, diet: OnboardingStore.load()[NewQuestionnaire.dietID])
+            : []
+        if !foods.isEmpty {
+            VStack(alignment: .leading, spacing: style.spacing.s) {
+                sectionTitle(T("gp131.suggest.title"))
+                VStack(spacing: 0) {
+                    ForEach(Array(foods.enumerated()), id: \.element.id) { offset, food in
+                        if offset > 0 { Divider() }
+                        suggestionRow(food.product())
+                    }
+                }
+                .surfaceCard()
+            }
+        }
+    }
+
+    private func suggestionRow(_ product: FoodProduct) -> some View {
+        let detail: String = Z2SearchExtras.suggestionDetail(product)
+        return Button {
+            searchFocused = false
+            selected = product
+        } label: {
+            HStack(spacing: style.spacing.s) {
+                VStack(alignment: .leading, spacing: style.spacing.xs) {
+                    Text(product.name)
+                        .font(.body.weight(.semibold))
+                        .foregroundColor(style.primaryText.color)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(detail)
+                        .font(.footnote.monospacedDigit())
+                        .foregroundColor(style.secondaryText.color)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: style.spacing.s)
+                Image(systemName: "plus.circle.fill")
+                    .font(.title2)
+                    .foregroundColor(style.kcalAccent.color)
+                    .frame(minWidth: Z2SearchExtras.minTap, minHeight: Z2SearchExtras.minTap)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, minHeight: Z2SearchExtras.minTap, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.vertical, style.spacing.xs)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(product.name + ", " + detail)
+        .accessibilityHint(T("gp131.suggest.a11y"))
+        .accessibilityAddTraits(.isButton)
+    }
+
+    /// D257: die zwei Chips; Tippfläche mindestens 44 pt, wächst mit großer Schrift, Auswahl für VoiceOver.
+    private var chipRow: some View {
+        HStack(spacing: style.spacing.s) {
+            ForEach(Z2SearchChip.allCases) { item in
+                let on: Bool = chip == item
+                Button {
+                    Z2Motion.change { chip = Z2SearchChip.toggled(chip, tapped: item) }
+                } label: {
+                    Text(T(Stage2Wording.key(item.titleKey)))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(on ? style.background.color : style.primaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, style.spacing.m)
+                        .frame(minHeight: 44)
+                        .background(Capsule().fill(on ? style.primaryText.color : style.secondaryText.color.opacity(0.15)))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    /// D257: leerer Zustand eines Chips, gleiche Gestalt wie der leere Zustand der Liste „Gemerkt“ (D62/D248).
+    private func chipEmptyState(_ item: Z2SearchChip) -> some View {
+        VStack(spacing: style.spacing.s) {
+            Image(systemName: item.emptySymbol)
+                .font(.system(size: 36))
+                .foregroundColor(style.secondaryText.color)
+                .accessibilityHidden(true)
+            Text(T(item.emptyKey))
+                .font(.subheadline)
+                .foregroundColor(style.secondaryText.color)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, style.spacing.l)
     }
 
     // MARK: Reiter
@@ -283,15 +423,26 @@ struct NewSearchSheet: View {
     @ViewBuilder
     private var savedContent: some View {
         let all: [FavoriteMeal] = FavoriteOrder.sorted(favorites).filter { $0 !== pendingRemoval && !UndoBar.shared.hides($0) }
+        let savedFoods: [OwnFood] = ownFoods.filter { !UndoBar.shared.hides($0) }
         if pendingRemoval != nil { undoRow }
-        if all.isEmpty {
+        if Z2SavedCards.isOn(), !all.isEmpty || !savedFoods.isEmpty {
+            // GP-0108 (D278): Stufe 2 zeigt Karten mit Werten; Löschen über die eine Leiste (UndoBar).
+            Z2SavedCardsView(meals: all, foods: savedFoods,
+                             onChooseMeal: { portion = FavoriteTap.portion(for: $0, date: BookingDraft().date) },
+                             onDeleteMeal: { removeLater($0) },
+                             onChooseFood: { amountFood = $0 },
+                             onEditFood: { editingSavedFood = $0 },
+                             onDeleteFood: { food in
+                                 Z2Motion.change { UndoBar.deleteLater([food], text: T("ns.own.foodRemoved"), in: context) }
+                             })
+        } else if all.isEmpty {
             // D62 (Leitbild Nr. 56): leerer Zustand mit Symbol, damit klar ist, wo man speichert.
             VStack(spacing: style.spacing.s) {
                 Image(systemName: "bookmark")
                     .font(.system(size: 36))
                     .foregroundColor(style.secondaryText.color)
                     .accessibilityHidden(true)
-                Text(T("ns.search.saved.empty"))
+                Text(T(Stage2Wording.key("ns.search.saved.empty")))
                     .font(.subheadline)
                     .foregroundColor(style.secondaryText.color)
                     .multilineTextAlignment(.center)
@@ -306,7 +457,7 @@ struct NewSearchSheet: View {
 
     private func savedCard(_ saved: [FavoriteMeal]) -> some View {
         VStack(alignment: .leading, spacing: style.spacing.s) {
-            sectionTitle(T("ns.search.saved"))
+            sectionTitle(T(Stage2Wording.key("ns.search.saved")))
             VStack(spacing: 0) {
                 ForEach(Array(saved.enumerated()), id: \.element.persistentModelID) { offset, favorite in
                     if offset > 0 { Divider() }
@@ -324,12 +475,12 @@ struct NewSearchSheet: View {
     /// D79: Zeile „Entfernt · Rückgängig“ über der Liste, solange das Löschen noch aussteht.
     private var undoRow: some View {
         HStack {
-            Text(T("ns.saved.removed"))
+            Text(T(Stage2Wording.key("ns.saved.removed")))
                 .font(.subheadline)
                 .foregroundColor(style.primaryText.color)
             Spacer(minLength: style.spacing.s)
             Button(T("ns.saved.undo")) {
-                withAnimation { pendingRemoval = nil }
+                Z2Motion.change { pendingRemoval = nil }
             }
             .font(.subheadline.weight(.semibold))
         }
@@ -340,10 +491,10 @@ struct NewSearchSheet: View {
         commitRemoval()
         // D199: Stufe 2 nutzt die eine Leiste unten (8 Sekunden) statt der Zeile über der Liste.
         if UndoBar.isActive() {
-            withAnimation { UndoBar.deleteLater([favorite], text: T("ns.saved.removed"), in: context) }
+            Z2Motion.change { UndoBar.deleteLater([favorite], text: T("ns.saved.removed"), in: context) }
             return
         }
-        withAnimation { pendingRemoval = favorite }
+        Z2Motion.change { pendingRemoval = favorite }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(5))
             if pendingRemoval === favorite { commitRemoval() }
@@ -433,7 +584,7 @@ struct NewSearchSheet: View {
                 createFood = true
             }
         case .offline:
-            note(T("ns.search.offline"))
+            note(T(Stage2Wording.key("ns.search.offline")))
         }
         if NewSearchLogic.offersDescribeInResults(current) {
             describeRow
@@ -450,7 +601,7 @@ struct NewSearchSheet: View {
                 ForEach(Array(own.enumerated()), id: \.element.persistentModelID) { offset, food in
                     if offset > 0 { Divider() }
                     foodRow(title: food.displayName, detail: food.per100Text, isSaved: nil,
-                            onTap: { amountFood = food }, onBookmark: nil)
+                            onTap: { amountFood = food }, onBookmark: nil, origin: .forOwn())
                 }
                 // Platz für die deutsche Lebensmittel-Suche (Paket P9): ihre Treffer kommen hier vor den Treffern
                 // aus Open Food Facts hinein, in deutscher Reihenfolge.
@@ -483,7 +634,21 @@ struct NewSearchSheet: View {
         }
     }
 
+    @ViewBuilder
     private func productRow(_ product: FoodProduct) -> some View {
+        if Z2SearchHit.isOn() {
+            // GP-0124 (D286, nur Stufe 2): Zeile mit Portion und kcal, Plus trägt direkt ein.
+            let meal: Meal = savedCandidate(product)
+            Z2SearchHitRow(product: product, isSaved: isSaved(name: meal.name),
+                           onOpen: { searchFocused = false; selected = product },
+                           onAdd: { quickAdd(product) },
+                           onBookmark: { Favorites.toggle(meal, favorites: favorites, in: context) })
+        } else {
+            stage1ProductRow(product)
+        }
+    }
+
+    private func stage1ProductRow(_ product: FoodProduct) -> some View {
         let detail: String = product.unit == .milliliters
             ? T("food.per100ml", Int(product.kcal100), Int(product.protein100.rounded()))
             : T("food.per100", Int(product.kcal100), Int(product.protein100.rounded()))
@@ -491,7 +656,8 @@ struct NewSearchSheet: View {
         let meal: Meal = savedCandidate(product)
         return foodRow(title: product.name, detail: subtitle, isSaved: isSaved(name: meal.name),
                        onTap: { selected = product },
-                       onBookmark: { Favorites.toggle(meal, favorites: favorites, in: context) })
+                       onBookmark: { Favorites.toggle(meal, favorites: favorites, in: context) },
+                       origin: .forProduct(id: product.id))
     }
 
     // MARK: Bausteine
@@ -513,7 +679,7 @@ struct NewSearchSheet: View {
 
     /// Eine Zeile: Name, eine Zeile Werte, rechts das Lesezeichen (nil = ohne Lesezeichen).
     private func foodRow(title: String, detail: String, isSaved: Bool?, onTap: @escaping () -> Void,
-                         onBookmark: (() -> Void)?) -> some View {
+                         onBookmark: (() -> Void)?, origin: Z2SearchOrigin? = nil) -> some View {
         HStack(spacing: style.spacing.s) {
             Button(action: onTap) {
                 VStack(alignment: .leading, spacing: style.spacing.xs) {
@@ -527,6 +693,16 @@ struct NewSearchSheet: View {
                         .foregroundColor(style.secondaryText.color)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
+                    // GP-0023: Herkunfts-Etikett, nur mit Schalter Stufe 2.
+                    if let origin, Z2SearchOrigin.isShown() {
+                        Text(T(origin.textKey))
+                            .font(.caption2.weight(.semibold))
+                            .foregroundColor(style.secondaryText.color)
+                            .padding(.horizontal, style.spacing.s)
+                            .padding(.vertical, 2)
+                            .overlay(Capsule().stroke(style.secondaryText.color.opacity(0.5), lineWidth: 1))
+                            .accessibilityLabel(T("z2.origin.a11y", T(origin.textKey)))
+                    }
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
@@ -541,7 +717,7 @@ struct NewSearchSheet: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(isSaved ? T("ns.search.unsave") : T("ns.search.save"))
+                .accessibilityLabel(isSaved ? T(Stage2Wording.key("ns.search.unsave")) : T(Stage2Wording.key("ns.search.save")))
             }
         }
         .padding(.vertical, style.spacing.xs)
@@ -651,12 +827,28 @@ struct NewSearchSheet: View {
         book(meal, resolution: .none)
     }
 
+    /// GP-0124 (D286): Plus in der Trefferzeile. Gleicher Weg wie die Mengen-Auswahl (Doppeltipp-Schutz, Konfliktfälle,
+    /// `Booking.commit`); ohne Konflikt bleibt das Blatt offen, Rückgängig steht in der einen Leiste.
+    private func quickAdd(_ product: FoodProduct) {
+        let target = BookingDraft()
+        let meal: Meal = Z2SearchHit.quickMeal(product, date: target.date)
+        guard DayConflict.check(dayMeals: meals.on(target.day)) == .none else {
+            requestBooking(meal)
+            return
+        }
+        guard BookingGuard.shared.claimTap(meal.bookingTapKey) else { return }
+        let booked: [Meal] = Booking.commit([meal], day: target.day, slotID: target.slotID, date: target.date,
+                                            resolution: .none, context: context)
+        guard !booked.isEmpty else { return }
+        Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
+    }
+
     private func book(_ meal: Meal, resolution: Booking.Resolution) {
         let draft = BookingDraft()
         let booked: [Meal] = Booking.commit([meal], day: draft.day, slotID: draft.slotID, date: draft.date,
                                             resolution: resolution, context: context)
         guard !booked.isEmpty else { return }
-        Haptics.success()
+        if !UndoBar.isActive() { Haptics.success() }  // GP-0085 (D255): Stufe 2 meldet das Speichern über Z2Haptics
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
         dismiss()
         onFinished()

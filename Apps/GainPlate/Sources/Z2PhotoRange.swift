@@ -6,7 +6,7 @@ import Foundation
 enum Z2PhotoRange {
     /// Schalter wie in `SurfaceStyle.current(defaults:)`.
     static func isOn(defaults: UserDefaults = .standard) -> Bool {
-        defaults.bool(forKey: SurfaceStyle.stage2DefaultsKey)
+        SurfaceStyle.isStage2(defaults: defaults)
     }
 
     /// Grenzen als ganze Zahlen, oder nil, wenn eine Spanne nichts sagen würde (keine Breite, keine Zahl, Unsinn).

@@ -206,7 +206,7 @@ struct AppDataScreen: View {
         storedKeys += ProtectionDefaults.allKeys
         // F7–F9: Mahlzeitenplätze, Nährstoffziele mit Verlauf, angeheftete Nährstoffe, Wahl im Willkommen.
         storedKeys += [MealSlots.storageKey, NutrientTargets.storageKey, NutrientTargets.historyKey, NutrientPins.storageKey,
-                       FirstStart.chosenKey]
+                       FirstStart.chosenKey, Z2StartName.askedKey, Z2StartPace.doneKey]
         // Entscheidung 30.11.2026: Profilname, gemerkter Schritte-Schnitt und die Alkohol-Schalter.
         storedKeys += [ProfileName.storageKey, StepsActivity.averageKey, StepsActivity.averageDateKey,
                        NutrientPrefs.alcoholFieldKey, NutrientPrefs.alcoholShownKey]
@@ -222,6 +222,8 @@ struct AppDataScreen: View {
         storedKeys += P8Start.allKeys
         // D66: Merker der neuen Oberfläche (Strichcode-Einweisung, übrig/gegessen).
         storedKeys += NewSurfacePrefs.allKeys
+        // GP-0061: Seite vor dem ersten Fortschrittsfoto kommt nach dem Löschen wieder.
+        storedKeys += Z2PhotoPrivacy.deleteAllKeys
         // P3 Nr. 18: Ziele je Mahlzeit (Schalter und beide Verteilungen).
         storedKeys += MealGoals.allKeys
         // Paket P5: Kacheln auf „Heute“ und Wochenbericht.
@@ -280,7 +282,12 @@ struct SettingsDestination: View {
         case .watch: WatchInfoView()
         case .widgets:
             SimpleSettingsPage(page: .widgets) {
-                Section { WidgetShowcase() }
+                // GP-0154 (D306): Stufe 2 mit Vorschau und „Wie hinzufügen?“; Stufe 1 bleibt die bisherige Seite.
+                if Z2WidgetsPage.isOn() {
+                    Z2WidgetsPageView()
+                } else {
+                    Section { WidgetShowcase() }
+                }
                 WidgetNumbersSection()
             }
         case .siri: SimpleSettingsPage(page: .siri) { Section { ShortcutsInfo() } }
@@ -289,6 +296,14 @@ struct SettingsDestination: View {
         case .units: SimpleSettingsPage(page: .units) { UnitsSettingsSection() }
         case .export:
             SimpleSettingsPage(page: .export) {
+                // D264 (GP-0094): nur Stufe 2: was in der Datei steht und dass sie auf dem Gerät erstellt wird.
+                if Z2ExportCard.isOn() {
+                    Section {
+                        Z2ExportCardView()
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+                    }
+                }
                 Section {
                     ExportOptions(meals: meals, weights: weights)
                 } footer: {
@@ -380,6 +395,16 @@ struct RemindersSettingsView: View {
                         .listRowInsets(EdgeInsets())
                 }
             }
+            Group {
+            if Z2ReminderCards.isOn() {
+                // D280 (Stufe 2): dieselben Werte und Planung, nur als Karten.
+                Z2ReminderCardsSection(
+                    mealReminders: $mealReminders, weightReminder: $weightReminder,
+                    lunchMinutes: $lunchMinutes, dinnerMinutes: $dinnerMinutes,
+                    weighDay: $weighDay, weighHour: $weighHour,
+                    onMealsChanged: { on in Task { await updateMealReminders(on) } },
+                    onWeightChanged: { on in Task { await updateWeightReminder(on) } })
+            } else {
             Section {
                 Toggle(T("profile.rem.meals"), isOn: $mealReminders)
                     .onChange(of: mealReminders) { _, on in
@@ -418,6 +443,8 @@ struct RemindersSettingsView: View {
                 }
             } footer: {
                 Text(T("profile.reminders.footer") + " " + T("prot4.rem.defaults"))
+            }
+            }
             }
             .onChange(of: lunchMinutes) { _, _ in rescheduleMeals() }
             .onChange(of: dinnerMinutes) { _, _ in rescheduleMeals() }

@@ -13,6 +13,7 @@
 "watch.day.title" = "Heute";
 "watch.day.why" = "Was du heute eingetragen hast, nochmal eintragen";
 "watch.day.empty" = "Heute ist noch nichts eingetragen.";
+"gp164.watch.meal.at" = "Mahlzeit um %@";
 "watch.weight.title" = "Gewicht";
 "watch.weight.why" = "Wiegung ins Tagebuch auf dem iPhone";
 "watch.add" = "Eintragen";

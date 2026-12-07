@@ -14,6 +14,8 @@ import PhotoCore
 struct FirstStartGate<Content: View>: View {
     @AppStorage(FirstStart.coreStageKey) private var stage = 0
     @AppStorage(FirstStart.chosenKey) private var chosen = false
+    /// GP-0133 (Nr. 3): Seite „Vorname“ nach „Neu starten“ gezeigt (nur Stufe 2).
+    @AppStorage(Z2StartName.askedKey) private var nameAsked = false
     @ViewBuilder let content: () -> Content
 
     var body: some View {
@@ -26,6 +28,11 @@ struct FirstStartGate<Content: View>: View {
                 withAnimation(.easeInOut) { chosen = true }
             })
             .transition(.opacity)
+        } else if Z2StartName.shows(on: Z2Start.isOn(), stage: stage, chosen: chosen, asked: nameAsked,
+                                    onboardingIndex: index, screenshotRun: shotRun) {
+            Z2StartNameView(onDone: {
+                Z2Motion.change { nameAsked = true }
+            })
         } else {
             content()
         }
@@ -56,6 +63,8 @@ struct WelcomeStartView: View {
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                // D234: ruhige Vorführung, nur neue Oberfläche und Stufe 2.
+                if WelcomeDemo.isOn(defaults: .standard) { WelcomeDemoView() }
                 Text(GainPrivacy.sentence)
                     .font(.footnote)
                     .foregroundStyle(.secondary)

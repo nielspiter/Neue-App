@@ -227,7 +227,7 @@ struct RecipeDetailView: View {
                         Label(logged ? T("recipe.logged") : T("week.log"),
                               systemImage: logged ? "checkmark.circle.fill" : "plus.circle.fill")
                     }
-                    .buttonStyle(PrimaryButtonStyle())
+                    .surfacePrimaryButton()
                     .disabled(logged)
                 }
                 Text(T("recipe.tagsNote")).font(.caption).foregroundStyle(.secondary)

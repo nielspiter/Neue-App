@@ -198,6 +198,8 @@ struct PortionSheet: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(BookingDraft.self) private var booking: BookingDraft?
+    /// GP-0098 (D268): Schutzstand für die Ringe (Richtwerte nur ohne Schutzfall); fehlt der Speicher, gilt der Stand ohne Plan.
+    @Environment(PlanStore.self) private var planStore: PlanStore?
     @Environment(\.modelContext) private var context
     /// Angezeigtes Produkt; nach „Werte berichtigen“ mit den eigenen Werten.
     @State private var product: FoodProduct
@@ -226,6 +228,9 @@ struct PortionSheet: View {
         initialGrams = product.defaultGrams
     }
 
+    /// Nur das Detail aus der Suche (nicht nach einem Scan), nur Stufe 2.
+    private var stage2Amounts: Bool { onAddScanned == nil && Z2SearchAmount.isOn() }
+
     private var showsCorrection: Bool { onAddScanned != nil && ProductCorrections.canCorrect(product) }
 
     private var amount: FoodProduct.Amount { product.amount(grams: grams ?? 0) }
@@ -240,10 +245,17 @@ struct PortionSheet: View {
                 // Mengen-Blatt eigener Lebensmittel (D34, D56); Ballaststoffe, Zucker, Salz stehen weiter unten.
                 if NewSurface.isOn {
                     Section {
-                        NewMealSummaryHeader(kcal: amount.kcal, protein: amount.protein, carbs: amount.carbs,
-                                             fat: amount.fat, isEstimate: false,
-                                             kcalDelta: amount.kcal - product.amount(grams: initialGrams).kcal)
-                            .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                        let head = NewMealSummaryHeader(kcal: amount.kcal, protein: amount.protein, carbs: amount.carbs,
+                                                        fat: amount.fat, isEstimate: false,
+                                                        kcalDelta: amount.kcal - product.amount(grams: initialGrams).kcal)
+                        if stage2Amounts {
+                            // GP-0098 (D268, Stufe 2): zweite wischbare Karte Ballaststoffe/Zucker/Natrium.
+                            Z2FoodDetailHeader(head: head, micros: product.micros(amount: grams ?? 0), grams: grams,
+                                               showsTargets: ProtectionGate.showsNumbers(.nutrients, GateState.current(plan: planStore?.plan)))
+                                .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                        } else {
+                            head.listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                        }
                     }
                 }
                 Section {
@@ -264,6 +276,20 @@ struct PortionSheet: View {
                             chip(T("food.servings2"), serving * 2)
                         }
                         chip(product.amountText(100), 100)
+                    }
+                    // GP-0074 (D244, Stufe 2): wie im Foto-Ergebnis (D215) Weniger/Passt/Mehr und eine Summenzeile.
+                    if stage2Amounts {
+                        Z2NudgeRow(itemName: product.name, selected: Z2SearchAmount.selection(base: initialGrams, amount: grams),
+                                   enabled: initialGrams > 0) { pick in
+                            Haptics.tick()
+                            grams = Z2SearchAmount.amount(base: initialGrams, step: pick)
+                        }
+                        Z2ItemSumRow(sum: Z2SearchAmount.sum(product: product, amount: grams), showsNumbers: true,
+                                     unit: product.unit.symbol)
+                        // GP-0131 (Nr. 62): Anzahl Portionen als Bruch oder Dezimalzahl (nur mit Portion laut Packung).
+                        if let serving = product.servingGrams, serving > 0 {
+                            Z2PortionCountRow(grams: $grams, serving: serving, unitSymbol: product.unit.symbol)
+                        }
                     }
                     // Was gebucht wird, in einer Zeile: Menge und Werte stimmen mit dem Tagebuch überein.
                     if let grams, grams > 0 {
@@ -288,15 +314,19 @@ struct PortionSheet: View {
                         .listRowBackground(Color.clear)
                     }
                 }
-                nutrientSection
+                // GP-0131 (Nr. 61, nur Stufe 2 im Detail der Suche): alle Nährwerte hinter „Weitere Nährwerte“.
+                if stage2Amounts {
+                    Z2MoreNutrientsLink {
+                        nutrientSection
+                        microSection
+                    }
+                } else {
+                    nutrientSection
+                }
                 // Paket P2: Herkunft (USDA) bzw. Nutri-Score und „Bei Open Food Facts ergänzen oder Fehler melden“.
                 P2ProductInfoSection(product: product)
                 if showsCorrection { correctionSection }
-                if !product.nutrients(in: .micro).isEmpty {
-                    Section(T("nutr.micro")) {
-                        ForEach(product.nutrients(in: .micro)) { n in row(n.label, n.text(amount: grams ?? 0), sub: false) }
-                    }
-                }
+                if !stage2Amounts { microSection }
                 // Eigene Kopie (Datenbank) oder Etikett als eigenes Lebensmittel merken, zum Ändern und Wiederfinden.
                 Section {
                     NavigationLink {
@@ -334,6 +364,16 @@ struct PortionSheet: View {
                 ProductCorrections.save(values, code: product.id, context: context)
                 product = ProductCorrections.apply(values, to: product)
                 Haptics.success()
+            }
+        }
+    }
+
+    /// Vitamine und Mineralstoffe, nur wenn die Daten welche nennen.
+    @ViewBuilder
+    private var microSection: some View {
+        if !product.nutrients(in: .micro).isEmpty {
+            Section(T("nutr.micro")) {
+                ForEach(product.nutrients(in: .micro)) { n in row(n.label, n.text(amount: grams ?? 0), sub: false) }
             }
         }
     }

@@ -34,6 +34,43 @@ struct HelpCenterView: View {
                     Text(T("ns.help.topics"))
                 }
             }
+            // GP-0048 (D218, Nr. 44): häufige Fragen aufklappbar; Antwort = vorhandener Artikel.
+            let faq = query.isEmpty ? HelpFAQ.items(plan: planStore.plan) : []
+            if !faq.isEmpty {
+                Section {
+                    ForEach(faq) { item in
+                        DisclosureGroup {
+                            Text(item.answer)
+                                .font(.body)
+                                .fixedSize(horizontal: false, vertical: true)
+                            NavigationLink {
+                                HelpArticleView(article: item.article)
+                            } label: {
+                                Text(T("gp48.faq.open"))
+                            }
+                            .frame(minHeight: 44)
+                        } label: {
+                            Text(item.question)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(minHeight: 44, alignment: .leading)
+                        }
+                    }
+                } header: {
+                    Text(T("gp48.faq.header"))
+                }
+            }
+            // GP-0134 (Nr. 43): „So rechnet GainPlate“, nur Stufe 2.
+            if query.isEmpty && Z2Science.isOn() {
+                Section {
+                    NavigationLink {
+                        Z2SciencePage()
+                    } label: {
+                        Label(T("z2.science.row"), systemImage: "function")
+                            .frame(minHeight: 44, alignment: .leading)
+                    }
+                    .accessibilityHint(T("z2.science.row.hint"))
+                }
+            }
             if query.isEmpty {
                 Section {
                     AppMapView()
@@ -119,19 +156,32 @@ struct HelpCenterView: View {
     private var contactSection: some View {
         let wish = HelpCenter.mailURL(.wish)
         let bug = HelpCenter.mailURL(.bug)
+        let suggest = FeatureSuggestion.isVisible() ? FeatureSuggestion.mailURL() : nil
         return Section {
-            Button {
-                if let wish { openURL(wish) }
-            } label: {
-                Label(T("help3.wish"), systemImage: "lightbulb.max")
+            // Stufe 2 mit Adresse: „Wunsch schicken“ ersetzt die gleichartige Zeile „Wunsch senden“ (D270).
+            if suggest == nil {
+                Button {
+                    if let wish { openURL(wish) }
+                } label: {
+                    Label(T("help3.wish"), systemImage: "lightbulb.max")
+                }
+                .disabled(wish == nil)
             }
-            .disabled(wish == nil)
             Button {
                 if let bug { openURL(bug) }
             } label: {
                 Label(T("help3.bug"), systemImage: "ladybug")
             }
             .disabled(bug == nil)
+            // GP-0041 (D212): nur Stufe 2 und nur mit hinterlegter Adresse; ohne Adresse bleibt die Zeile weg.
+            if let suggest {
+                Button {
+                    openURL(suggest)
+                } label: {
+                    Label(T("gp41.suggest"), systemImage: "sparkles")
+                }
+                .accessibilityHint(T("gp41.suggest.footer"))
+            }
             if let support = Recipe.config.legal.support {
                 Link(destination: support) {
                     Label(T("help3.supportPage"), systemImage: "safari")

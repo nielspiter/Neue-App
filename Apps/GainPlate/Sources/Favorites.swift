@@ -102,7 +102,15 @@ enum Favorites {
     }
 
     /// Merkt die Portion dieser Mahlzeit oder nimmt den Favoriten wieder heraus.
-    static func toggle(_ meal: Meal, favorites: [FavoriteMeal], in context: ModelContext) {
+    /// GP-0153: In Stufe 2 (neue Oberfläche) läuft jeder Weg über `Z2EntrySave.toggle`, das Herausnehmen zeigt dann
+    /// „Rückgängig“ in der einen Leiste. Stufe 1 und alte Oberfläche bleiben wie bisher (ohne Leiste).
+    static func toggle(_ meal: Meal, favorites: [FavoriteMeal], in context: ModelContext,
+                       defaults: UserDefaults = .standard, fallback: Bool = SurfaceStyle.stage2Default,
+                       bar: UndoBar = .shared) {
+        if Z2EntrySave.isOn(defaults: defaults, fallback: fallback) {
+            Z2EntrySave.toggle(meal, favorites: favorites, in: context, defaults: defaults, fallback: fallback, bar: bar)
+            return
+        }
         let k = key(meal.name)
         let existing = favorites.filter { $0.key == k }
         if existing.isEmpty {

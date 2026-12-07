@@ -136,7 +136,10 @@ final class DeviceSyncTests: XCTestCase {
         XCTAssertFalse(calm.reached)
         // Bei Essstörung keine letzte Wiegung als Zahl auf der Uhr.
         XCTAssertNil(calm.lastWeightKg)
-        XCTAssertEqual(calm.kcal, 500)
+        // GP-0164: Im Schutzfall gehen keine kcal zur Uhr; die Mahlzeit zählt nur als Eintrag (ohne Namen).
+        XCTAssertEqual(calm.kcal, 0)
+        XCTAssertEqual(calm.meals.count, 1)
+        XCTAssertEqual(calm.meals.first?.name, "")
     }
 
     func testWatchEntriesBecomeMealsAndWeights() {

@@ -119,4 +119,64 @@ final class Z2CoverageProfileRowsTests: XCTestCase {
             }
         }
     }
+
+    // MARK: Stufe 2: Gruppen (GP-0026, Nr. 21)
+
+    func testEveryRowBelongsToExactlyOneGroupAndNoneIsLost() {
+        for gate in GateState.allCombinations {
+            let rows = NewProfileRows.rows(gate: gate)
+            let groups = NewProfileRows.grouped(rows, protection: gate.protection)
+            let flat = groups.flatMap { $0.rows }
+            XCTAssertEqual(flat.count, rows.count, "\(gate)")
+            XCTAssertEqual(Set(flat), Set(rows), "\(gate)")
+            for entry in groups {
+                XCTAssertFalse(entry.rows.isEmpty)
+                for row in entry.rows { XCTAssertEqual(NewProfileRows.group(of: row), entry.group) }
+            }
+        }
+    }
+
+    func testGroupsInNormalCaseAreIchZieleDatenHilfe() {
+        let groups = NewProfileRows.grouped(NewProfileRows.order, protection: false)
+        XCTAssertEqual(groups.map { $0.group.rawValue }, ["me", "goals", "data", "help"])
+        XCTAssertEqual(groups.map { $0.rows.map(\.rawValue) },
+                       [["angaben", "settings", "subscription"], ["goals", "reminders", "health"],
+                        ["data", "deleteAll"], ["help", "legal"]])
+    }
+
+    func testProtectionPutsHelpGroupFirstAndKeepsHelpRowFirst() {
+        let gate = GateState.protectionCase
+        let groups = NewProfileRows.grouped(NewProfileRows.rows(gate: gate), protection: true)
+        XCTAssertEqual(groups.first?.group, .help)
+        XCTAssertEqual(groups.first?.rows.first, .help)
+        XCTAssertEqual(groups.filter { $0.group == .help }.count, 1)
+    }
+
+    func testGroupTitlesExistAndStage2SymbolsAreUniqueOutlineSymbols() {
+        for group in NewProfileRows.Group.allCases {
+            let name = T(group.titleKey)
+            XCTAssertFalse(name.isEmpty)
+            XCTAssertFalse(name.hasPrefix("gp26."), "Text fehlt: \(group.rawValue)")
+        }
+        let symbols = NewProfileRows.Row.allCases.map(\.stage2Symbol)
+        XCTAssertEqual(Set(symbols).count, symbols.count, "Symbol doppelt")
+        for symbol in symbols { XCTAssertFalse(symbol.hasSuffix(".fill"), symbol) }
+    }
+
+    /// X-Befund PR 80: Die Datenkarte hat einen eigenen Text und nennt alle Datenflüsse (Tageswerte, Open Food Facts).
+    func testDataCardBodyNamesAllDataFlowsInBothLanguages() throws {
+        XCTAssertEqual(GainPrivacy.sentence, T("priv9.sentence"))
+        XCTAssertFalse(T("gp26.dataCard.title").hasPrefix("gp26."))
+        XCTAssertFalse(T("gp26.dataCard.body").hasPrefix("gp26."))
+        XCTAssertNotEqual(T("gp26.dataCard.body"), GainPrivacy.sentence)
+        let bundle = Bundle(for: PlanStore.self)
+        for (lang, dayValues) in [("de", "Tageswerte"), ("en", "day values")] {
+            let path = try XCTUnwrap(bundle.path(forResource: lang, ofType: "lproj"), lang)
+            let table = try XCTUnwrap(Bundle(path: path), lang)
+            let body = table.localizedString(forKey: "gp26.dataCard.body", value: "__fehlt__", table: nil)
+            XCTAssertNotEqual(body, "__fehlt__", lang)
+            XCTAssertTrue(body.contains("Open Food Facts"), lang)
+            XCTAssertTrue(body.contains(dayValues), lang)
+        }
+    }
 }

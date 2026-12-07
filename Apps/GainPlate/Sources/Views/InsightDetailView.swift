@@ -318,7 +318,8 @@ struct InsightDetailView: View {
                    lines: [InsightFormat.dates(start, data.today),
                            dots.count == 1 ? T("insight.weighins.one") : T("insight.weighins", dots.count)])
             header(T("insight.weight.change"),
-                   change.map { ($0 >= 0 ? "+" : "") + $0.oneDecimal } ?? InsightFormat.dash(), unit: change == nil ? "" : "kg", lines: [])
+                   change.map { ($0 >= 0 ? "+" : "") + (Z2Units.isOn() ? Units.displayMass($0) : $0).oneDecimal } ?? InsightFormat.dash(),
+                   unit: change == nil ? "" : (Z2Units.isOn() ? Units.massSymbol : "kg"), lines: [])
         }
         chartCard(readout: weightReadout, selectable: trend.count >= 2) {
             if dots.isEmpty {

@@ -220,9 +220,27 @@ struct DailyCapSheet: View {
                     .font(.largeTitle)
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
-                Text(T("pay5.cap"))
-                    .font(GPText.body.font)
-                    .fixedSize(horizontal: false, vertical: true)
+                // GP-0103 (D273): in Stufe 2 Karte mit Überschrift und einem ehrlichen Satz (`Z2ErrorStates`), sonst wie bisher.
+                if Z2ErrorStates.isOn() {
+                    // GP-0143 (D297): Stufe 2 als Karte mit Schatten im Cal-AI-Stil, Sätze unverändert.
+                    VStack(alignment: .leading, spacing: SurfaceStyle.current.spacing.s) {
+                        Text(T(Z2ErrorStates.titleKey(.dailyLimit)))
+                            .font(GPText.section.font)
+                            .foregroundColor(SurfaceStyle.current.primaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(T(Z2ErrorStates.bodyKey(.dailyLimit)))
+                            .font(GPText.body.font)
+                            .foregroundColor(SurfaceStyle.current.secondaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .surfaceCard()
+                } else {
+                    Text(T("pay5.cap"))
+                        .font(GPText.body.font)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let onWay {
                     NoEstimateWaysView { (chosen: NoEstimateWay) in
                         dismiss()

@@ -7,6 +7,7 @@ import PhotoCore
 struct WeightLogView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(PlanStore.self) private var planStore
     @Query(sort: \WeightEntry.date, order: .reverse) private var weights: [WeightEntry]
 
     @State private var editing: WeightEntry?
@@ -30,8 +31,18 @@ struct WeightLogView: View {
                 }
             }
             if shown.isEmpty {
-                Text(T("weight.list.empty"))
-                    .foregroundStyle(Color.surfaceSecondary)
+                let stage2: Bool = SurfaceStyle.isStage2()
+                if stage2 {
+                    // GP-0143 (D297): Stufe 2 als Karte im Cal-AI-Stil; Satz und Knopf wie in D248.
+                    let showsButton: Bool = Z2EmptyStates.historyShowsButton(gate: GateState.current(plan: planStore.plan))
+                    Z2EmptyStateCard(symbol: "scalemass", sentence: T(Z2EmptyStates.historyKey(stage2: true)),
+                                     buttonTitle: showsButton ? T("weight.add") : nil, buttonSymbol: "scalemass",
+                                     action: showsButton ? { adding = true } : nil)
+                        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16)).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                } else {
+                    Text(T(Z2EmptyStates.historyKey(stage2: false)))
+                        .foregroundStyle(Color.surfaceSecondary)
+                }
             } else {
                 Section {
                     ForEach(Array(shown.enumerated()), id: \.element.persistentModelID) { index, entry in

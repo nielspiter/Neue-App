@@ -14,6 +14,7 @@ struct NewTodayView: View {
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
     /// Gespeicherte Mahlzeiten (Lesezeichen), damit ein Foto-Gericht ohne Zutaten gemerkt werden kann (Durchklick P7).
     @Query private var favorites: [FavoriteMeal]
@@ -34,12 +35,20 @@ struct NewTodayView: View {
     @State private var pendingMealRemoval: Meal?
     /// D135: nur Bildschirmfotos (`-shotNewDetail YES`): erste Mahlzeit des Tages gleich im Detail offen.
     @State private var shotMeal: Meal?
+    /// GP-0159 (D311): „Bearbeiten“ per Wischen (nur Stufe 2) öffnet den Eintrag im Detail, wo die Werte änderbar sind.
+    @State private var editMeal: Meal?
+    /// GP-0125 (D287): Plus an einer Mahlzeit öffnet „Eintragen“ mit diesem Platz.
+    @State private var mealAdd: Z2MealGroups.AddTarget?
+    @AppStorage(MealSlots.storageKey) private var slotsRaw = ""
     /// D110: dasselbe für Training.
     @State private var pendingExerciseRemoval: ExerciseEntry?
     /// D199: bei Stufe 2 blendet die eine Rückgängig-Leiste (`UndoBar`) gelöschte Einträge bis zum Ablauf aus.
     private var visibleMeals: [Meal] { meals.filter { $0 !== pendingMealRemoval && !UndoBar.shared.hides($0) } }
     private var todayMeals: [Meal] { visibleMeals.on(day) }
-    private var summary: NewTodaySummary { NewTodaySummary.make(plan: planStore.plan, meals: visibleMeals, day: day) }
+    /// GP-0116: bei „Ja“ wächst das Kalorienziel um die verbrannten Kalorien aus Apple Health (begrenzt, nie im Schutzfall).
+    private var summary: NewTodaySummary {
+        NewTodaySummary.make(plan: planStore.plan, meals: visibleMeals, day: day, extraKcal: Z2Activity.goalBonus(day: day, gate: gate))
+    }
     private var gate: GateState {
         GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
     }
@@ -49,7 +58,7 @@ struct NewTodayView: View {
     var body: some View {
         NavigationStack {
             List {
-                header
+                headerWithStreak
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 weekStrip
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
@@ -59,7 +68,7 @@ struct NewTodayView: View {
                 if showsNumbers {
                     // Wisch-Karten wie im Leitbild (D22): Kalorien + Makros, weitere Nährwerte, Wasser.
                     NewTodayPages(meals: todayMeals, showsWater: NewWaterAmounts.showsCard(protectionShows: ProtectionGate.shows(.waterSteps, gate), waterOn: waterOn), isToday: isToday,
-                                  day: day) {
+                                  day: day, showsTargets: ProtectionGate.showsNumbers(.nutrients, gate)) {
                         VStack(spacing: style.spacing.s) {
                             kcalCard
                             macroTiles
@@ -95,6 +104,11 @@ struct NewTodayView: View {
                     }
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
+                // GP-0056: nur Bildschirmfotos (`-shotErrorState offline|photo`): Fehlerkarte ohne echte Auswertung.
+                if let sample = Z2ErrorStates.shotPhotoError() {
+                    pendingRow(image: Z2ErrorStates.sampleImage(), card: .failed, error: sample, onOpen: {}, onRetry: {}, onRemove: {})
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
                 if let pendingMeals {
                     ForEach(pendingMeals.scans) { pending in
                         pendingCard(pending, store: pendingMeals)
@@ -123,86 +137,26 @@ struct NewTodayView: View {
                 }
                 if todayMeals.isEmpty && (pendingMeals?.scans.isEmpty ?? true) {
                     // Leerer Zustand mit einem Satz und einem Knopf (Branchenstandard).
-                    // D83: als Karte mit Symbol, wie die übrigen Karten auf Heute.
-                    VStack(alignment: .leading, spacing: style.spacing.s) {
-                        HStack(alignment: .top, spacing: style.spacing.m) {
-                            Image(systemName: "fork.knife")
-                                .font(.title2)
-                                .foregroundColor(style.secondaryText.color)
-                                .frame(width: 44, height: 44)
-                                .background(style.background.color, in: RoundedRectangle(cornerRadius: 10))
-                                .accessibilityHidden(true)
-                            Text(T("nt3.empty"))
-                                .font(.subheadline)
-                                .foregroundColor(style.secondaryText.color)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        if let onAdd {
-                            Button(action: onAdd) {
-                                Label(T("ns.today.add"), systemImage: "plus")
-                            }
-                            .buttonStyle(SurfaceSecondaryButtonStyle())
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .surfaceCard()
+                    // D83: als Karte mit Symbol, wie die übrigen Karten auf Heute (GP-0143: gemeinsame Karte).
+                    Z2EmptyStateCard(symbol: "fork.knife", sentence: T(Z2EmptyStates.todayKey(stage2: isStage2)),
+                                     buttonTitle: onAdd == nil ? nil : T("ns.today.add"), buttonSymbol: "plus", action: onAdd)
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 } else {
-                    ForEach(todayMeals) { meal in
-                        NavigationLink {
-                            MealDetailView(meal: meal)
-                        } label: {
-                            mealRow(meal)
+                    if isStage2 {
+                        // GP-0034 (D205): Stufe 2 gruppiert nach Tageszeit, je Gruppe eine Kopfzeile mit Summe.
+                        // GP-0125 (D287): auch leere Mahlzeiten als Kopfzeile, mit kleinem Plus (`Z2MealGroups`).
+                        ForEach(Z2MealGroups.rows(of: todayMeals)) { group in
+                            groupHeader(group)
+                                .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                            ForEach(group.meals) { meal in mealEntry(meal) }
                         }
-                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
-                        .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                            let saved: Bool = Favorites.isFavorite(meal, in: favorites)
-                            Button {
-                                Favorites.toggle(meal, favorites: favorites, in: context)
-                            } label: {
-                                Label(saved ? T("ns.detail.unsave") : T("ns.detail.save"),
-                                      systemImage: saved ? "bookmark.slash" : "bookmark")
-                            }
-                            .tint(style.kcalAccent.color)
-                            // Dieselbe Mahlzeit gleich noch einmal (Branchenstandard „nochmal eintragen“).
-                            Button {
-                                EntryService(context: context).repeatMeal(meal)
-                                Haptics.success()
-                            } label: {
-                                Label(T("meal.again"), systemImage: "arrow.counterclockwise")
-                            }
-                            .tint(style.secondaryText.color)
-                        }
-                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                            Button(role: .destructive) {
-                                removeMealLater(meal)
-                            } label: {
-                                Text(T("common.delete"))
-                            }
-                        }
-                        // Dieselben Aktionen per langem Drücken, für alle, die das Wischen nicht kennen (D17).
-                        .contextMenu {
-                            let saved: Bool = Favorites.isFavorite(meal, in: favorites)
-                            Button {
-                                Favorites.toggle(meal, favorites: favorites, in: context)
-                            } label: {
-                                Label(saved ? T("ns.detail.unsave") : T("ns.detail.save"),
-                                      systemImage: saved ? "bookmark.slash" : "bookmark")
-                            }
-                            Button {
-                                EntryService(context: context).repeatMeal(meal)
-                                Haptics.success()
-                            } label: {
-                                Label(T("meal.again"), systemImage: "arrow.counterclockwise")
-                            }
-                            Button(role: .destructive) {
-                                removeMealLater(meal)
-                            } label: {
-                                Label(T("common.delete"), systemImage: "trash")
-                            }
-                        }
+                    } else {
+                        ForEach(todayMeals) { meal in mealEntry(meal) }
                     }
                 }
+                // GP-0119: Ideen unter der Eintragsliste (nur Stufe 2, heute, nie im Schutzfall; Regel `NewTodayIdeas`).
+                NewTodayIdeasCard(allMeals: meals, dayMeals: todayMeals, isToday: isToday, stage2: isStage2,
+                                  showsNumbers: rowsShowNumbers)
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
@@ -210,11 +164,15 @@ struct NewTodayView: View {
             .toolbar(.hidden, for: .navigationBar)
             .onDisappear { commitMealRemoval(); commitExerciseRemoval() }
             .navigationDestination(item: $shotMeal) { meal in MealDetailView(meal: meal) }
+            .navigationDestination(item: $editMeal) { meal in MealDetailView(meal: meal) }
             .task {
                 if UserDefaults.standard.bool(forKey: "shotNewDetail"), shotMeal == nil { shotMeal = todayMeals.first }
             }
+            .sheet(item: $mealAdd) { target in
+                QuickAddView(day: target.day, slotID: target.slotID)
+            }
             .sheet(isPresented: $showsDaySheet) {
-                NewDaySheet(summary: summary)
+                NewDaySheet(summary: summary, plan: planStore.plan)
                     .presentationDetents([.medium, .large])
             }
         }
@@ -229,7 +187,7 @@ struct NewTodayView: View {
                 .foregroundColor(style.primaryText.color)
             Spacer(minLength: style.spacing.s)
             Button(T("ns.saved.undo")) {
-                withAnimation { pendingMealRemoval = nil; pendingExerciseRemoval = nil }
+                Z2Motion.change { pendingMealRemoval = nil; pendingExerciseRemoval = nil }
             }
             .font(.subheadline.weight(.semibold))
             .buttonStyle(.borderless)
@@ -242,10 +200,10 @@ struct NewTodayView: View {
         commitExerciseRemoval()
         // D199: Stufe 2 nutzt die eine Leiste unten (8 Sekunden) statt der Zeile in der Liste.
         if UndoBar.isActive() {
-            withAnimation { UndoBar.deleteLater([meal], text: T("ns.today.mealRemoved"), in: context) }
+            Z2Motion.change { UndoBar.deleteLater([meal], text: T("ns.today.mealRemoved"), in: context) }
             return
         }
-        withAnimation { pendingMealRemoval = meal }
+        Z2Motion.change { pendingMealRemoval = meal }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(5))
             if pendingMealRemoval === meal { commitMealRemoval() }
@@ -262,10 +220,10 @@ struct NewTodayView: View {
         commitMealRemoval()
         commitExerciseRemoval()
         if UndoBar.isActive() {
-            withAnimation { UndoBar.deleteLater([entry], text: T("ns.today.exerciseRemoved"), in: context) }
+            Z2Motion.change { UndoBar.deleteLater([entry], text: T("ns.today.exerciseRemoved"), in: context) }
             return
         }
-        withAnimation { pendingExerciseRemoval = entry }
+        Z2Motion.change { pendingExerciseRemoval = entry }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(5))
             if pendingExerciseRemoval === entry { commitExerciseRemoval() }
@@ -298,16 +256,33 @@ struct NewTodayView: View {
         .accessibilityElement(children: .combine)
     }
 
+    // MARK: Serie (GP-0117)
+
+    /// Kopf mit dem Serien-Zähler rechts (nur Stufe 2, nie im Schutzfall und in der Pause; Regel in `Z2Streak`).
+    @ViewBuilder private var headerWithStreak: some View {
+        if Z2Streak.shows(stage2: Z2Streak.isStage2(), plan: planStore.plan, gate: gate) {
+            HStack(alignment: .top, spacing: style.spacing.s) {
+                header
+                Z2StreakChip(dates: visibleMeals.map(\.date))
+            }
+        } else {
+            header
+        }
+    }
+
     // MARK: Wochenleiste
 
     /// Stufe 2 (D195): Montag zuerst, Kürzel „Mo Di …“, gerundete Zahlen.
-    private var isStage2: Bool { style == SurfaceStyle.stage2 }
+    private var isStage2: Bool { SurfaceStyle.isStage2() }
 
     /// Sieben Tage der Woche; Punkt = Tag hat Einträge, Ring = heute, gefüllt = gewählter Tag. Zeigt keine Zahlen.
     private var weekStrip: some View {
-        HStack(spacing: style.spacing.xs) {
-            ForEach(NewTodayWeek.stripDays(containing: .now, stage2: isStage2), id: \.self) { d in
-                weekDay(d)
+        // D241: Punkt und Ring aller sieben Tage in einem Durchgang über die Einträge.
+        let days: [Date] = NewTodayWeek.stripDays(containing: .now, stage2: isStage2)
+        let info = NewTodayWeek.stripInfo(for: days, plan: planStore.plan, meals: meals)
+        return HStack(spacing: style.spacing.xs) {
+            ForEach(Array(days.enumerated()), id: \.element) { index, d in
+                weekDay(d, has: info[index].has, progress: info[index].progress)
             }
         }
         .frame(maxWidth: .infinity)
@@ -317,10 +292,9 @@ struct NewTodayView: View {
         .accessibilityLabel(T("np45.week.a11y"))
     }
 
-    private func weekDay(_ d: Date) -> some View {
+    private func weekDay(_ d: Date, has: Bool, progress: Double) -> some View {
         let selected: Bool = Calendar.current.isDate(d, inSameDayAs: day)
         let today: Bool = Calendar.current.isDateInToday(d)
-        let has: Bool = NewTodayWeek.hasEntries(d, meals: meals)
         let name: String = d.formatted(.dateTime.weekday(.wide).day().month(.wide))
         let label: String = today ? T("np45.day.today", name) : (has ? T("np45.day.entries", name) : T("np45.day.none", name))
         return Button {
@@ -337,13 +311,20 @@ struct NewTodayView: View {
                         .fill(selected ? style.primaryButtonFill.color : Color.clear)
                     Circle()
                         .strokeBorder(today ? style.kcalAccent.color : style.cardBorder.color, lineWidth: today ? 2 : 1)
-                    // Tagesring: wie weit das Kalorienziel an diesem Tag erreicht ist; nur wo Zahlen gezeigt werden.
-                    if showsNumbers && has {
-                        Circle()
-                            .trim(from: 0, to: NewTodayWeek.progress(d, plan: planStore.plan, meals: meals))
-                            .stroke(style.kcalAccent.color, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                            .rotationEffect(.degrees(-90))
-                            .padding(1.5)
+                    // Tagesring: wie weit das Kalorienziel an diesem Tag erreicht ist; nur wo Zahlen gezeigt werden (D254).
+                    if let ring = Z2WeekRings.ring(stage2: isStage2, showsNumbers: showsNumbers, has: has, progress: progress) {
+                        if ring.showsTrack {
+                            Circle()
+                                .stroke(style.kcalAccent.color.opacity(0.18), lineWidth: 3)
+                                .padding(1.5)
+                        }
+                        if let fill = ring.fill {
+                            Circle()
+                                .trim(from: 0, to: fill)
+                                .stroke(style.kcalAccent.color, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                                .rotationEffect(.degrees(-90))
+                                .padding(1.5)
+                        }
                     }
                     Text(d.formatted(.dateTime.day()))
                         .font(.system(.subheadline, design: style.numberDesign).weight(.semibold))
@@ -368,9 +349,20 @@ struct NewTodayView: View {
     // MARK: Hintergrund-Auswertung (P4)
 
     private func pendingCard(_ pending: PendingScan<MealAnalysis>, store: PendingMeals) -> some View {
-        let card: PendingCard = PendingCard.make(pending.state)
+        var error: AnalysisError?
+        if case .failed(let reason) = pending.state { error = reason }
+        return pendingRow(image: pending.images.first, card: PendingCard.make(pending.state), error: error,
+                          onOpen: { onOpenPending?(pending) }, onRetry: { store.retry(pending.id) },
+                          onRemove: { store.remove(pending.id) })
+    }
+
+    private func pendingRow(image: UIImage?, card: PendingCard, error: AnalysisError?,
+                            onOpen: @escaping () -> Void, onRetry: @escaping () -> Void,
+                            onRemove: @escaping () -> Void) -> some View {
+        // GP-0056 (D226): bei einem Fehler in Stufe 2 eigener Text mit klarem nächsten Schritt (`Z2ErrorStates`).
+        let kind: Z2ErrorKind? = (card == .failed && Z2ErrorStates.isOn()) ? Z2ErrorStates.kind(for: error ?? .server(retryable: true)) : nil
         return HStack(alignment: .top, spacing: style.spacing.s) {
-            if let image = pending.images.first {
+            if let image {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
@@ -380,8 +372,16 @@ struct NewTodayView: View {
             }
             VStack(alignment: .leading, spacing: style.spacing.xs) {
                 HStack(spacing: style.spacing.xs) {
-                    if card == .running { ProgressView().controlSize(.small) }
-                    Text(T(card.titleKey))
+                    if card == .running {
+                        // GP-0102 (D272): ohne „Bewegung reduzieren“ dreht sich die Anzeige, sonst steht ein ruhiges Zeichen.
+                        if Z2AnalysisSteps.isOn() && !Z2AnalysisSteps.spins(reduceMotion: reduceMotion) {
+                            Image(systemName: "ellipsis").font(.footnote).foregroundColor(style.secondaryText.color)
+                                .accessibilityHidden(true)
+                        } else {
+                            ProgressView().controlSize(.small)
+                        }
+                    }
+                    Text(T(kind.map { Z2ErrorStates.titleKey($0) } ?? card.titleKey))
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(style.primaryText.color)
                 }
@@ -390,8 +390,24 @@ struct NewTodayView: View {
                     Text(T("ns.pending.running.d"))
                         .font(.footnote)
                         .foregroundColor(style.secondaryText.color)
+                    if Z2AnalysisSteps.isOn() {
+                        // GP-0102 (D272): nur WAS ausgewertet wird, kein „erledigt“, keine Prozentzahl (Fortschritt unbekannt).
+                        VStack(alignment: .leading, spacing: 2) {
+                            ForEach(Z2AnalysisSteps.Step.allCases, id: \.self) { step in
+                                Text("• " + T(step.titleKey))
+                                    .font(.footnote)
+                                    .foregroundColor(style.secondaryText.color)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Z2AnalysisSteps.Step.allCases.map { T($0.titleKey) }.joined(separator: " "))
+                        Button(T("z2.analysis.cancel"), action: onRemove)
+                            .buttonStyle(SurfaceSecondaryButtonStyle())
+                            .frame(minHeight: Z2AnalysisSteps.cancelMinHeight)
+                    }
                 case .ready:
-                    Button(T("ns.pending.open")) { onOpenPending?(pending) }
+                    Button(T("ns.pending.open"), action: onOpen)
                         .buttonStyle(SurfaceSecondaryButtonStyle())
                 case .rejected(let tip):
                     Text(tip)
@@ -399,14 +415,25 @@ struct NewTodayView: View {
                         .foregroundColor(style.secondaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
                 case .failed:
-                    Button(T("ns.pending.retry")) { store.retry(pending.id) }
-                        .buttonStyle(SurfaceSecondaryButtonStyle())
+                    if let kind {
+                        Text(T(Z2ErrorStates.bodyKey(kind)))
+                            .font(.footnote)
+                            .foregroundColor(style.secondaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                        ForEach(Z2ErrorStates.photoSteps(kind), id: \.self) { step in
+                            Button(T(Z2ErrorStates.buttonKey(step))) {
+                                if step == .retry { onRetry() } else { onAdd?() }
+                            }
+                            .buttonStyle(SurfaceSecondaryButtonStyle())
+                        }
+                    } else {
+                        Button(T("ns.pending.retry"), action: onRetry)
+                            .buttonStyle(SurfaceSecondaryButtonStyle())
+                    }
                 }
             }
             Spacer(minLength: 0)
-            Button {
-                store.remove(pending.id)
-            } label: {
+            Button(action: onRemove) {
                 Image(systemName: "xmark")
                     .font(.footnote.weight(.semibold))
                     .foregroundColor(style.secondaryText.color)
@@ -418,7 +445,7 @@ struct NewTodayView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .surfaceCard()
         .contentShape(Rectangle())
-        .onTapGesture { if card == .ready { onOpenPending?(pending) } }
+        .onTapGesture { if card == .ready { onOpen() } }
     }
 
     // MARK: Kalorien-Karte
@@ -454,7 +481,7 @@ struct NewTodayView: View {
     private var kcalContent: some View {
         let s: NewTodaySummary = summary
         return VStack(alignment: .leading, spacing: style.spacing.s) {
-            HStack(spacing: style.spacing.m) {
+            Z2TwoPart(spacing: style.spacing.m, minGap: style.spacing.s) {
                 VStack(alignment: .leading, spacing: style.spacing.xs) {
                     // Antippen der großen Zahl wechselt zwischen „übrig“ und „gegessen“ (D23, Leitbild).
                     Button {
@@ -474,10 +501,24 @@ struct NewTodayView: View {
                         .font(.subheadline)
                         .foregroundColor(style.secondaryText.color)
                 }
-                Spacer(minLength: style.spacing.s)
-                Button { showsDaySheet = true } label: { ring(progress: s.kcalProgress) }
+            } trailing: {
+                Button { showsDaySheet = true } label: {
+                    if Z2Plate.isOn() {
+                        // GP-0051: nur mit Startargument -z2Plate YES und Stufe 2; sonst bleibt der Ring.
+                        Z2PlateView(slices: Z2Plate.slices(meals: todayMeals, targetKcal: s.targets.kcal))
+                    } else {
+                        ring(progress: s.kcalProgress)
+                    }
+                }
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("ns.day.title"))
+                    .accessibilityValue(Z2Plate.isOn()
+                        ? Z2Plate.spoken(eatenKcal: s.eaten.kcal, targetKcal: s.targets.kcal,
+                                         slices: Z2Plate.slices(meals: todayMeals, targetKcal: s.targets.kcal))
+                        : (Z2Voice.isOn()
+                            ? Z2Voice.ringValue(eatenKcal: s.eaten.kcal, targetKcal: s.targets.kcal, estimate: s.hasEstimates)
+                            : ""))
+                    .accessibilityHint(Z2Voice.isOn() ? T("s2.voice.ring.hint") : "")
             }
             if s.hasEstimates {
                 Text(T(NewSurfaceWording.key("one.today.note")))
@@ -497,13 +538,12 @@ struct NewTodayView: View {
         switch s.left {
         case .open(let value):
             VStack(alignment: .leading, spacing: 0) {
-                Text(value.whole)
+                Text(Z2Units.isOn() ? Z2Units.energyNumber(value) : value.whole)
                     .font(.system(size: 44, weight: .bold, design: .rounded))
                     .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .z2NumberLine(minScale: 0.6)
                     .foregroundColor(style.primaryText.color)
-                Text(T(NewSurfaceWording.leftKey(plan: planStore.plan, budget: s.isBudget)))
+                Text(bigLabel(T(NewSurfaceWording.leftKey(plan: planStore.plan, budget: s.isBudget))))
                     .font(.subheadline)
                     .foregroundColor(style.secondaryText.color)
             }
@@ -523,13 +563,12 @@ struct NewTodayView: View {
     /// Große Zahl „gegessen“ (Schätzungen gerundet wie überall).
     private func eatenBig(_ s: NewTodaySummary) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(kcalString(s.eaten.kcal, estimate: s.hasEstimates))
+            Text(bigKcalString(s.eaten.kcal, estimate: s.hasEstimates))
                 .font(.system(size: 44, weight: .bold, design: .rounded))
                 .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .z2NumberLine(minScale: 0.6)
                 .foregroundColor(style.primaryText.color)
-            Text(T("ns.kcal.eatenBig"))
+            Text(bigLabel(T("ns.kcal.eatenBig")))
                 .font(.subheadline)
                 .foregroundColor(style.secondaryText.color)
         }
@@ -542,12 +581,21 @@ struct NewTodayView: View {
                 .trim(from: 0, to: CGFloat(progress))
                 .stroke(style.kcalAccent.color, style: StrokeStyle(lineWidth: 10, lineCap: .round))
                 .rotationEffect(.degrees(-90))
+                .z2FillAnimation(value: progress)
         }
         .frame(width: 84, height: 84)
         .accessibilityHidden(true)
     }
 
     /// Schätzungen gerundet wie auf der alten Tageskarte, feste Werte unverändert.
+    /// D281 (Stufe 2): große Zahl und Beschriftung folgen der gewählten Energie-Einheit; sonst wie bisher.
+    private func bigKcalString(_ value: Double, estimate: Bool) -> String {
+        guard Z2Units.isOn() else { return kcalString(value, estimate: estimate) }
+        return Z2Units.energyNumber(estimate ? ApproxDisplay.kcal(value) : value)
+    }
+
+    private func bigLabel(_ text: String) -> String { Z2Units.isOn() ? Z2Units.relabel(text) : text }
+
     private func kcalString(_ value: Double, estimate: Bool) -> String {
         let shown: Double = estimate ? ApproxDisplay.kcal(value) : value
         return shown.whole
@@ -587,6 +635,8 @@ struct NewTodayView: View {
 
     private func tile(_ macro: SurfaceMacro, _ s: NewTodaySummary) -> some View {
         let eaten: String = s.eatenAmount(macro).whole
+        // D251: in Stufe 2 liest VoiceOver Schätzungen mit „ca.“ vor.
+        let spokenEaten: String = Z2Voice.isOn() ? Z2Voice.number(eaten, estimate: s.hasEstimates) : eaten
         let line: String
         if let target = s.targetAmount(macro) {
             line = T("nt3.tile.of", eaten, target.whole)
@@ -598,11 +648,12 @@ struct NewTodayView: View {
                 // Kleiner Ring je Nährwert (Branchenstandard): Anteil gegessen am Tagesziel, höchstens voll.
                 let share: Double = min(max(s.eatenAmount(macro) / target, 0), 1)
                 ZStack {
-                    Circle().stroke(style.accent(for: macro).color.opacity(0.2), lineWidth: 4)
+                    Circle().stroke(style.accent(for: macro).color.opacity(style.ringTrackOpacity(for: macro)), lineWidth: 4)
                     Circle()
                         .trim(from: 0, to: CGFloat(share))
                         .stroke(style.accent(for: macro).color, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                         .rotationEffect(.degrees(-90))
+                        .z2FillAnimation(value: share)
                 }
                 .frame(width: 28, height: 28)
                 .accessibilityHidden(true)
@@ -612,60 +663,172 @@ struct NewTodayView: View {
             Text(line)
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .z2NumberLine(minScale: 0.7)
                 .foregroundColor(style.primaryText.color)
             Text(macroName(macro))
                 .font(.caption)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .z2NumberLine(minScale: 0.7)
                 .foregroundColor(style.secondaryText.color)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .surfaceCard()
         .accessibilityElement(children: .ignore)
         // D157: ein Vorlesetext je Kachel mit „Gramm“ ausgeschrieben.
-        .accessibilityLabel(s.targetAmount(macro).map { T("ns.tile.a11y.of", macroName(macro), eaten, $0.whole) }
-                            ?? T("ns.tile.a11y.only", macroName(macro), eaten))
+        .accessibilityLabel(s.targetAmount(macro).map { T("ns.tile.a11y.of", macroName(macro), spokenEaten, $0.whole) }
+                            ?? T("ns.tile.a11y.only", macroName(macro), spokenEaten))
     }
 
     // MARK: Liste
 
-    private func mealRow(_ meal: Meal) -> some View {
-        HStack(spacing: style.spacing.s) {
-            // Vorschaubild des Fotos (Branchenstandard), nur wenn es eins gibt.
-            if let data = meal.photo, let image = UIImage(data: data) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 56, height: 56)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .accessibilityHidden(true)
-            }
-            VStack(alignment: .leading, spacing: style.spacing.xs) {
-                Text(NewTodayRows.displayName(meal.name, date: meal.date))
-                    .font(.body.weight(.semibold))
-                    .foregroundColor(style.primaryText.color)
-                    .lineLimit(2)
-                if rowsShowNumbers {
-                    macroLine(meal)
+    /// Eine Mahlzeit in der Liste mit allen Wisch- und Druck-Aktionen (unverändert aus der bisherigen Liste).
+    @ViewBuilder
+    private func mealEntry(_ meal: Meal) -> some View {
+                NavigationLink {
+                    MealDetailView(meal: meal)
+                } label: {
+                    mealRow(meal)
                 }
-                Text(meal.date.formatted(date: .omitted, time: .shortened))
-                    .font(.caption)
-                    .foregroundColor(style.secondaryText.color)
-            }
-            Spacer(minLength: style.spacing.s)
-            if NewTodayRows.isEstimated(meal) {
-                Image(systemName: "sparkles")
-                    .font(.caption)
-                    .foregroundColor(style.secondaryText.color)
-                    .accessibilityLabel(T("pd1.estimated"))
-            }
-            if rowsShowNumbers {
-                Text(T("nt3.row.kcal", kcalString(meal.kcal, estimate: meal.isEstimate)))
+                .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                    let saved: Bool = Favorites.isFavorite(meal, in: favorites)
+                    Button {
+                        Favorites.toggle(meal, favorites: favorites, in: context)
+                    } label: {
+                        Label(saved ? T(Stage2Wording.key("ns.detail.unsave")) : T(Stage2Wording.key("ns.detail.save")),
+                              systemImage: saved ? "bookmark.slash" : "bookmark")
+                    }
+                    .tint(style.kcalAccent.color)
+                    // Dieselbe Mahlzeit gleich noch einmal (Branchenstandard „nochmal eintragen“).
+                    Button {
+                        EntryService(context: context).repeatMeal(meal)
+                        Haptics.success()
+                    } label: {
+                        Label(T("meal.again"), systemImage: "arrow.counterclockwise")
+                    }
+                    .tint(style.secondaryText.color)
+                }
+                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                    Button(role: .destructive) {
+                        removeMealLater(meal)
+                    } label: {
+                        Text(T("common.delete"))
+                    }
+                    if Z2TodaySwipe.offersEdit(isStage2: isStage2, meal: meal) {
+                        Button {
+                            editMeal = meal
+                        } label: {
+                            Label(T(Z2TodaySwipe.editKey), systemImage: "pencil")
+                        }
+                        .tint(style.secondaryText.color)
+                    }
+                }
+                // Dieselben Aktionen per langem Drücken, für alle, die das Wischen nicht kennen (D17).
+                .contextMenu {
+                    let saved: Bool = Favorites.isFavorite(meal, in: favorites)
+                    Button {
+                        Favorites.toggle(meal, favorites: favorites, in: context)
+                    } label: {
+                        Label(saved ? T(Stage2Wording.key("ns.detail.unsave")) : T(Stage2Wording.key("ns.detail.save")),
+                              systemImage: saved ? "bookmark.slash" : "bookmark")
+                    }
+                    Button {
+                        EntryService(context: context).repeatMeal(meal)
+                        Haptics.success()
+                    } label: {
+                        Label(T("meal.again"), systemImage: "arrow.counterclockwise")
+                    }
+                    Button(role: .destructive) {
+                        removeMealLater(meal)
+                    } label: {
+                        Label(T("common.delete"), systemImage: "trash")
+                    }
+                }
+    }
+
+    /// GP-0034: Kopfzeile einer Tageszeit-Gruppe (Name links, Summe rechts; ohne Zahlen im Schutzfall).
+    private func groupHeader(_ group: TodayTimeGroups.Group) -> some View {
+        HStack(alignment: .center, spacing: style.spacing.xs) {
+            Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
+                Text(T(group.kind.titleKey))
                     .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
                     .foregroundColor(style.primaryText.color)
+            } trailing: {
+                if Z2MealGroups.showsSum(group, showsNumbers: rowsShowNumbers) {
+                    Text(T("nt3.row.kcal", ApproxDisplay.kcalNumber(group.totalKcal, estimate: group.hasEstimate)))
+                        .font(.subheadline)
+                        .monospacedDigit()
+                        .foregroundColor(style.secondaryText.color)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(groupSpoken(group))
+            .accessibilityAddTraits(.isHeader)
+            if Z2MealGroups.showsPlus(day: day) {
+                Button {
+                    mealAdd = Z2MealGroups.addTarget(for: group.kind, day: day, slots: MealSlots.decode(slotsRaw))
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.footnote.weight(.bold))
+                        .foregroundColor(style.secondaryText.color)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T(Z2MealGroups.addA11yKey, T(group.kind.titleKey)))
+            }
+        }
+        .padding(.top, style.spacing.s)
+    }
+
+    /// Vorlesetext einer Gruppe: „Frühstück, 2 Einträge, zusammen 520 kcal“ (Zahl nur, wenn Zahlen gezeigt werden).
+    private func groupSpoken(_ group: TodayTimeGroups.Group) -> String {
+        let count = group.meals.isEmpty ? T(Z2MealGroups.emptyCountKey)
+            : T(group.meals.count == 1 ? "z2.group.count.one" : "z2.group.count.many", String(group.meals.count))
+        guard rowsShowNumbers else { return T("z2.group.spoken.plain", T(group.kind.titleKey), count) }
+        let sum = T("nt3.row.kcal", ApproxDisplay.kcalNumber(group.totalKcal, estimate: group.hasEstimate))
+        return T("z2.group.spoken", T(group.kind.titleKey), count, sum)
+    }
+
+    private func mealRow(_ meal: Meal) -> some View {
+        // GP-0080 (D250): bei größter Schrift in Stufe 2 steht die Kalorienzahl unter dem Namen statt daneben.
+        Z2TwoPart(spacing: style.spacing.s, minGap: style.spacing.s) {
+            HStack(spacing: style.spacing.s) {
+                // Vorschaubild des Fotos (Branchenstandard), nur wenn es eins gibt.
+                if let data = meal.photo, let image = UIImage(data: data) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 56, height: 56)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: style.spacing.xs) {
+                    Text(NewTodayRows.displayName(meal.name, date: meal.date))
+                        .font(.body.weight(.semibold))
+                        .foregroundColor(style.primaryText.color)
+                        .lineLimit(2)
+                    if rowsShowNumbers {
+                        macroLine(meal)
+                    }
+                    Text(meal.date.formatted(date: .omitted, time: .shortened))
+                        .font(.caption)
+                        .foregroundColor(style.secondaryText.color)
+                }
+            }
+        } trailing: {
+            HStack(spacing: style.spacing.s) {
+                if NewTodayRows.isEstimated(meal) {
+                    Image(systemName: "sparkles")
+                        .font(.caption)
+                        .foregroundColor(style.secondaryText.color)
+                        .accessibilityLabel(T("pd1.estimated"))
+                }
+                if rowsShowNumbers {
+                    Text(T("nt3.row.kcal", kcalString(meal.kcal, estimate: meal.isEstimate)))
+                        .font(.subheadline.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundColor(style.primaryText.color)
+                }
             }
         }
         .surfaceCard()
@@ -677,7 +840,7 @@ extension NewTodayView {
     /// Eiweiß, Kohlenhydrate, Fett einer Zeile mit Farbpunkt; Schätzungen nur gerundet, ohne weiteres „ca.“.
     fileprivate func macroLine(_ meal: Meal) -> some View {
         let style = SurfaceStyle.current
-        return HStack(spacing: style.spacing.s) {
+        return Z2XxlStack(spacing: style.spacing.s) {
             ForEach(NewTodayRows.macros(meal), id: \.key) { macro in
                 HStack(spacing: 3) {
                     Circle().fill(macroColor(macro.key)).frame(width: 6, height: 6).accessibilityHidden(true)

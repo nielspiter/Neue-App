@@ -38,6 +38,10 @@
 "widget.photo.description" = "One tap opens the camera.";
 "widget.photo.button" = "Photo";
 "widget.photo.hint" = "Snap a meal";
+"live.left" = "still open";
+"live.kcal" = "%@ kcal";
+"live.eaten" = "%1$@ of %2$@ kcal eaten · protein %3$@ g";
+"live.a11y" = "%@ kcal still open";
 
 /* Protection and defaults (navigation map 4.1, F5): widget without numbers */
 "prot4.widget.neutral" = "Log food";
@@ -56,8 +60,12 @@
 "p7.widget.repeat" = "Again: %@";
 "p7.widget.repeat.done" = "Noted";
 "p7.widget.repeat.a11y" = "Log %@ again";
+"p7.widget.repeat.hidden" = "Again";
+"p7.widget.repeat.hidden.a11y" = "Log the last meal again";
 "p7.widget.water" = "+1 glass · %d";
 "p7.widget.water.a11y" = "Log a glass of water, %d glasses today";
+"p7.widget.water.plain" = "+1 glass";
+"p7.widget.water.plain.a11y" = "Log a glass of water";
 "p7.widget.sampleMeal" = "Oats with skyr";
 "p7.widget.actions.name" = "Quick log";
 "p7.widget.actions.description" = "Repeat your last meal and add a glass of water with one tap.";

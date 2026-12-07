@@ -948,6 +948,11 @@ struct MealDetailView: View {
     @Query private var favorites: [FavoriteMeal]
     /// Anteil beim Öffnen: „Bisher: Hälfte vom servierten Teller“, damit eine Berichtigung ihren Bezug zeigt.
     @State private var shareAtOpen: Double = 0
+    /// D266 (Stufe 2): Blatt „Auf anderen Tag kopieren“.
+    @State private var showCopyToDay = false
+    /// GP-0131 (Nr. 74, Stufe 2): Stand beim Öffnen für die Plakette am Kopf und den Bezug „Portion“.
+    @State private var kcalAtOpen: Double?
+    @State private var gramsAtOpen: Double?
 
     /// Schutzmatrix V3, Zeile „Eintrag“: im Schutzfall Name und Menge, keine Werte; zahlenarm „Werte auf Tippen“,
     /// also hier in der geöffneten Ansicht sichtbar.
@@ -990,7 +995,14 @@ struct MealDetailView: View {
                     Button {
                         withAnimation { proxy.scrollTo("values", anchor: .top) }
                     } label: {
-                        NewMealSummaryHeader(meal: meal)
+                        if Z2EntryAmount.isOn() {
+                            // GP-0131 (Nr. 74): Plakette mit der Änderung seit dem Öffnen.
+                            NewMealSummaryHeader(kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat,
+                                                 isEstimate: meal.isEstimate,
+                                                 kcalDelta: Z2EntryAmount.kcalDelta(now: meal.kcal, atOpen: kcalAtOpen))
+                        } else {
+                            NewMealSummaryHeader(meal: meal)
+                        }
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint(T("ns.detail.editValues"))
@@ -1000,6 +1012,13 @@ struct MealDetailView: View {
                     if !Calendar.current.isDateInToday(meal.date) {
                         Text(T("ns.detail.dayLine", meal.date.formatted(date: .complete, time: .omitted)))
                     }
+                }
+            }
+            // DA-Z2-0016: Gesundheitswert je Mahlzeit (nur Stufe 2; nie im Schutzfall, nie zahlenarm, nicht für Tages-Summen).
+            if Z2MealScore.isAvailable(.entryValues, gate: GateState.current(plan: planStore.plan)),
+               let input = Z2MealScore.input(meal), let result = Z2MealScore.score(input) {
+                Section {
+                    Z2MealScoreCard(result: result, inForm: true)
                 }
             }
             Section {
@@ -1056,6 +1075,10 @@ struct MealDetailView: View {
             if !meal.isDaySummary, AppetiteTimes.applies(CareStatus.current(plan: planStore.plan)) {
                 AppetiteAnswerSection(mealDate: meal.date)
             }
+            // GP-0131 (Nr. 74, nur Stufe 2): Menge mit Umschalter Portion / g / oz.
+            if !meal.isDaySummary && Z2EntryAmount.isOn() {
+                Z2EntryAmountSection(meal: meal, gramsAtOpen: gramsAtOpen)
+            }
             if !meal.isDaySummary {
                 OtherAmountSection(meal: meal)
             }
@@ -1075,6 +1098,10 @@ struct MealDetailView: View {
                     }
                 }
             }
+            // D275: nur Stufe 2, „Merken“ als sichtbare Zeile, Rückgängig in der einen Leiste.
+            Z2EntrySaveSection(meal: meal)
+            // D310: nur Stufe 2, Teilen über das iOS-Teilen-Blatt.
+            Z2EntryShareSection(meal: meal)
             Section {
                 Button {
                     repeatMeal(meal, in: context)
@@ -1084,6 +1111,17 @@ struct MealDetailView: View {
                 }
             } footer: {
                 Text(T("meal.again.hint"))
+            }
+            // D266: nur Stufe 2 und nur für echte Einträge; Rückgängig in der einen Leiste.
+            if Z2EntryCopy.isOffered(for: meal) {
+                Section {
+                    Button {
+                        showCopyToDay = true
+                    } label: {
+                        Label(T("z2.copy.action"), systemImage: "doc.on.doc")
+                            .frame(minHeight: 44, alignment: .leading)
+                    }
+                }
             }
             Section {
                 Button(T("common.delete"), role: .destructive) {
@@ -1096,6 +1134,8 @@ struct MealDetailView: View {
         }
         .onAppear {
             if shareAtOpen == 0 { shareAtOpen = meal.servedShare }
+            if kcalAtOpen == nil { kcalAtOpen = meal.kcal }
+            if gramsAtOpen == nil { gramsAtOpen = meal.amountGrams }
             // Nur Bildschirmfotos (`-shotDetail share`): gleich beim Anteil (Aufgabe b).
             if ScreenshotSupport.detailAnchor == "share" {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("share", anchor: .center) }
@@ -1110,6 +1150,7 @@ struct MealDetailView: View {
         }
         .surfaceFormBackground()
         }
+        .sheet(isPresented: $showCopyToDay) { Z2CopyToDaySheet(meal: meal) }
         .navigationTitle(meal.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -1121,7 +1162,7 @@ struct MealDetailView: View {
                     } label: {
                         Image(systemName: saved ? "bookmark.fill" : "bookmark")
                     }
-                    .accessibilityLabel(saved ? T("ns.detail.unsave") : T("ns.detail.save"))
+                    .accessibilityLabel(saved ? T(Stage2Wording.key("ns.detail.unsave")) : T(Stage2Wording.key("ns.detail.save")))
                 }
             }
         }
@@ -1170,6 +1211,15 @@ struct MealDetailView: View {
         numberRow(T("macro.protein"), value: proteinBinding, unit: "g", approx: meal.proteinIsEstimate)
         numberRow(T("macro.carbs"), value: carbsBinding, unit: "g", approx: meal.isEstimate)
         numberRow(T("macro.fat"), value: fatBinding, unit: "g", approx: meal.isEstimate)
+        // D245: nur Stufe 2 und nur, wenn der Eintrag von den Ursprungswerten abweicht.
+        if Z2EntryDetail.isOn() && Z2EntryDetail.canReset(meal) {
+            Button {
+                Z2EntryDetail.resetToOrigin(meal)
+            } label: {
+                Label(T("ns.detail.resetOrigin"), systemImage: "arrow.uturn.backward")
+                    .frame(minHeight: 44, alignment: .leading)
+            }
+        }
     }
 
     private var kcalBinding: Binding<Double> {
@@ -1179,6 +1229,8 @@ struct MealDetailView: View {
             set: { (entered: Double) in
                 let shown: Double = ApproxDisplay.fieldValue(meal.kcal, estimate: meal.isEstimate, isKcal: true)
                 guard ApproxDisplay.fieldChanged(entered, shown: shown) else { return }
+                let before = MealSnapshot(meal)
+                defer { Z2EntryDetail.valuesChanged(meal, before: before) }
                 meal.kcal = entered
                 meal.confirmed = true
             }
@@ -1192,6 +1244,8 @@ struct MealDetailView: View {
             set: { (entered: Double) in
                 let shown: Double = ApproxDisplay.fieldValue(meal.protein, estimate: meal.proteinIsEstimate, isKcal: false)
                 guard ApproxDisplay.fieldChanged(entered, shown: shown) else { return }
+                let before = MealSnapshot(meal)
+                defer { Z2EntryDetail.valuesChanged(meal, before: before) }
                 meal.protein = entered
                 meal.proteinLow = entered
                 meal.proteinHigh = entered
@@ -1206,6 +1260,8 @@ struct MealDetailView: View {
             set: { (entered: Double) in
                 let shown: Double = ApproxDisplay.fieldValue(meal.carbs, estimate: meal.isEstimate, isKcal: false)
                 guard ApproxDisplay.fieldChanged(entered, shown: shown) else { return }
+                let before = MealSnapshot(meal)
+                defer { Z2EntryDetail.valuesChanged(meal, before: before) }
                 meal.carbs = entered
             }
         )
@@ -1218,6 +1274,8 @@ struct MealDetailView: View {
             set: { (entered: Double) in
                 let shown: Double = ApproxDisplay.fieldValue(meal.fat, estimate: meal.isEstimate, isKcal: false)
                 guard ApproxDisplay.fieldChanged(entered, shown: shown) else { return }
+                let before = MealSnapshot(meal)
+                defer { Z2EntryDetail.valuesChanged(meal, before: before) }
                 meal.fat = entered
             }
         )
