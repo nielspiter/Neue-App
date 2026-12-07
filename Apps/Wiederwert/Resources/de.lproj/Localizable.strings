@@ -929,3 +929,9 @@
 "reply.pickup.title" = "Abholung";
 "reply.pickup.text" = "Hallo, Abholen ist nach Absprache möglich. Schreib mir, wann es dir passt.";
 "reply.pickup.only" = "Hallo, Abholung ist möglich. Schreib mir, wann es dir passt.";
+
+/* WW-0097: Preis-Vorliebe */
+"pricePref.title" = "Vorgewählter Preis";
+"pricePref.lower" = "Etwas günstiger";
+"pricePref.same" = "Marktwert";
+"pricePref.higher" = "Etwas teurer";

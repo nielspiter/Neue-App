@@ -929,3 +929,9 @@
 "reply.pickup.title" = "Pickup";
 "reply.pickup.text" = "Hi, pickup is possible by arrangement. Let me know when suits you.";
 "reply.pickup.only" = "Hi, pickup is possible. Let me know when suits you.";
+
+/* WW-0097: Preis-Vorliebe */
+"pricePref.title" = "Preselected price";
+"pricePref.lower" = "A bit lower";
+"pricePref.same" = "Market value";
+"pricePref.higher" = "A bit higher";
