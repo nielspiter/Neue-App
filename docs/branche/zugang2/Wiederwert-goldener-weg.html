@@ -1,0 +1,97 @@
+<title>Goldener Weg Wiederwert</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+<style>
+/* VOICE work: Entscheidungsbild für den Inhaber
+   IDEA Landkarte der Wege zur Börse, unser Weg als goldene Linie
+   PICTURE Matrix Anbieter × Weg (vier Spalten von sicher bis verboten), Wiederwert-Zeile golden
+   COLOUR weiß, Tinte, Zonen grün/gelb/rot hell, Gold #c99700 für unseren Weg
+   TYPE Inter 800 + Inter
+   LAYOUT oben Matrix volle Breite, darunter der Weg in drei Etappen und Börse für Börse */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111418);--ink:light-dark(#111318,#eceef2);--mut:light-dark(#59606b,#9ba2ad);--line:light-dark(#e3e6eb,#262b33);--gz:light-dark(#e8f5ed,#15291e);--yz:light-dark(#fbf1df,#2e2614);--rz:light-dark(#fbe7e4,#331a17);--gold:light-dark(#c99700,#f2c94c);--goldbg:light-dark(#fff6d6,#2f2810);--dot:light-dark(#3b4250,#c9ced6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+main{max-width:1240px;margin:0 auto;padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(30px,4.5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:800}
+h2{font-size:22px;margin:34px 0 12px}
+.lead{color:var(--mut);max-width:78ch;margin:0 0 22px}
+.scroll{overflow-x:auto}
+.map{display:grid;grid-template-columns:minmax(9em,1.1fr) repeat(4,minmax(7.5em,1fr));min-width:700px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.map>div{padding:9px 10px;border-bottom:1px solid var(--line);font-size:14px;display:flex;align-items:center;gap:8px}
+.hd{font-weight:600;font-size:13px!important;align-items:flex-start!important;flex-direction:column}
+.hd small{font-weight:400;color:var(--mut)}
+.z1{background:var(--gz)}.z2{background:var(--gz)}.z3{background:var(--yz)}.z4{background:var(--rz)}
+.name{font-weight:600}
+.name small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.d{width:14px;height:14px;border-radius:50%;background:var(--dot);flex:none}
+.cell{flex-wrap:wrap;font-size:12px!important;color:var(--mut)}
+.us>div{background:var(--goldbg)!important;border-top:2px solid var(--gold);border-bottom:2px solid var(--gold)}
+.us .d{background:var(--gold);width:18px;height:18px}
+.us .name{color:var(--ink)}
+.steps{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:820px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.step{border:2px solid var(--gold);border-radius:14px;padding:16px;background:var(--goldbg)}
+.step b{font-size:13px;color:var(--mut);display:block}
+.step h3{margin:2px 0 8px;font-size:19px}
+.step p{margin:0;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;border-bottom:2px solid var(--ink);padding:8px}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.tg{background:var(--gz)}.ty{background:var(--yz)}
+.note{font-size:13px;color:var(--mut)}
+</style>
+<main>
+<h1>Unser goldener Weg zu allen Börsen</h1>
+<p class="lead">Wer welchen Weg geht, von sicher (links) bis verboten (rechts). Wiederwert nimmt beide grünen Wege für alle Börsen, geht den gelben Weg nur mit Zusage der Börse und lässt den roten aus. So kommen wir auf die meisten Börsen, ohne dass Konten unserer Nutzer gesperrt werden.</p>
+
+<div class="scroll"><div class="map" role="table">
+  <div class="hd">Anbieter</div>
+  <div class="hd z1">1 Assistent<small>vorbereiten, kopieren, Nutzer stellt selbst ein</small></div>
+  <div class="hd z2">2 Offizielle Schnittstelle<small>Konto verbinden, per Knopf</small></div>
+  <div class="hd z3">3 Mit Zusage der Börse<small>Partner, PRO-Konto, geduldet</small></div>
+  <div class="hd z4">4 Fernsteuerung<small>Bots, Passwörter, verboten</small></div>
+
+  <div class="name">Kleidio<small>DE · 14,99 €/Monat</small></div><div class="cell z1"><span class="d"></span>füllt vor, Nutzer klickt</div><div class="z2"></div><div class="z3"></div><div class="z4"></div>
+  <div class="name">List Perfectly<small>US</small></div><div class="cell z1"><span class="d"></span>füllt vor</div><div class="cell z2"><span class="d"></span>eBay</div><div class="z3"></div><div class="z4"></div>
+  <div class="name">Listed AI<small>DE · iPhone</small></div><div class="cell z1"><span class="d"></span>Texte, Kopieren</div><div class="z2"></div><div class="z3"></div><div class="z4"></div>
+  <div class="name">SellRaze<small>US · Vorbild</small></div><div class="z1"></div><div class="cell z2"><span class="d"></span>eBay</div><div class="z3"></div><div class="cell z4"><span class="d"></span>Facebook, Mercari, Poshmark</div>
+  <div class="name">Closo<small>US</small></div><div class="z1"></div><div class="cell z2"><span class="d"></span>eBay</div><div class="z3"></div><div class="cell z4"><span class="d"></span>übrige Börsen</div>
+  <div class="name">clasify<small>DE · wichtigster Wettbewerber</small></div><div class="z1"></div><div class="z2"></div><div class="cell z3"><span class="d"></span>Kleinanzeigen nur mit PRO, willhaben im Versuch</div><div class="cell z4"><span class="d"></span>Vinted (Login im Fenster)</div>
+  <div class="name">Vendoo<small>US</small></div><div class="z1"></div><div class="cell z2"><span class="d"></span>eBay (vermutlich)</div><div class="z3"></div><div class="cell z4"><span class="d"></span>Erweiterung; Vinted-Sperren</div>
+  <div class="name">Crosslist<small>UK/US</small></div><div class="z1"></div><div class="z2"></div><div class="z3"></div><div class="cell z4"><span class="d"></span>Erweiterung; Vinted eingestellt</div>
+  <div class="name">Nifty, PrimeLister<small>US</small></div><div class="z1"></div><div class="z2"></div><div class="z3"></div><div class="cell z4"><span class="d"></span>Bots auf dem Server</div>
+  <div class="name">„Crosslisting“<small>iOS-App</small></div><div class="z1"></div><div class="z2"></div><div class="z3"></div><div class="cell z4"><span class="d"></span>Login in der App</div>
+  <div class="name">FlowDino, Flyp<small>FR, US</small></div><div class="z1"></div><div class="z2"></div><div class="z3"></div><div class="cell z4"><span class="d"></span>Automatik ohne Vertrag</div>
+
+  <div class="name us-name" style="background:var(--goldbg);border-top:2px solid var(--gold);border-bottom:2px solid var(--gold)">Wiederwert<small>unser Weg</small></div>
+  <div class="cell" style="background:var(--goldbg);border-top:2px solid var(--gold);border-bottom:2px solid var(--gold)"><span class="d" style="background:var(--gold)"></span><b style="color:var(--ink)">alle Börsen</b></div>
+  <div class="cell" style="background:var(--goldbg);border-top:2px solid var(--gold);border-bottom:2px solid var(--gold)"><span class="d" style="background:var(--gold)"></span><b style="color:var(--ink)">eBay DE, AT, CH</b></div>
+  <div class="cell" style="background:var(--goldbg);border-top:2px solid var(--gold);border-bottom:2px solid var(--gold)"><span class="d" style="background:var(--gold)"></span><b style="color:var(--ink)">nur nach Zusage: Ricardo, willhaben, Kleinanzeigen, Etsy</b></div>
+  <div class="cell" style="background:var(--goldbg);border-top:2px solid var(--gold);border-bottom:2px solid var(--gold)"><b style="color:var(--ink)">nie</b></div>
+</div></div>
+<p class="note">Zuordnung nach den beiden Recherchen (Quellen dort). „Verboten“ heißt: gegen die Nutzungsbedingungen der Börse, Folge Kontosperre. Keine Rechtsberatung.</p>
+
+<h2>Der Weg in drei Etappen</h2>
+<div class="steps">
+  <div class="step"><b>Etappe 1 · sofort, ohne Server</b><h3>Einstell-Assistent</h3><p>Für jede Börse: Felder passend, Auswahl statt Tippen, Fotos als Album, Kopier-Knöpfe in Formular-Reihenfolge, Knopf „Börse öffnen“, Häkchen „eingestellt“. Ziel: unter 2 Minuten je Börse. Besser als Kleidio, weil direkt auf dem iPhone statt am Computer.</p></div>
+  <div class="step"><b>Etappe 2 · mit kleinem Server</b><h3>eBay per Knopf</h3><p>eBay-Konto einmal verbinden, dann direkt einstellen. Vorher fragen, bevor wir etwas im eBay-Konto anlegen; das unterscheidet uns von SellRaze.</p></div>
+  <div class="step"><b>Etappe 3 · nach Gesprächen</b><h3>Partner werden</h3><p>Ricardo, willhaben, Kleinanzeigen und Etsy anfragen. Jede Zusage macht aus dem Assistenten einen Knopf. So überholen wir clasify, ohne PRO-Konto für die Nutzer.</p></div>
+</div>
+
+<h2>Börse für Börse</h2>
+<div class="scroll"><table>
+<thead><tr><th>Börse</th><th>Land</th><th>Jetzt</th><th>Ziel</th></tr></thead>
+<tbody>
+<tr><td>eBay</td><td>DE AT CH</td><td><span class="tag tg">Assistent</span></td><td><span class="tag tg">per Knopf</span></td></tr>
+<tr><td>Kleinanzeigen</td><td>DE</td><td><span class="tag tg">Assistent</span></td><td><span class="tag ty">Knopf nach Zusage</span></td></tr>
+<tr><td>Vinted</td><td>DE AT CH</td><td><span class="tag tg">Assistent</span></td><td><span class="tag tg">Assistent</span> (keine Schnittstelle für Privatleute)</td></tr>
+<tr><td>willhaben</td><td>AT</td><td><span class="tag tg">Assistent</span></td><td><span class="tag ty">Knopf nach Zusage</span></td></tr>
+<tr><td>Ricardo</td><td>CH</td><td><span class="tag tg">Assistent</span></td><td><span class="tag ty">Knopf nach Partnervertrag</span></td></tr>
+<tr><td>tutti.ch, anibis</td><td>CH</td><td><span class="tag tg">Assistent</span></td><td><span class="tag tg">Assistent</span></td></tr>
+<tr><td>Facebook Marketplace, Shpock, markt.de</td><td>DE AT</td><td><span class="tag tg">Assistent</span></td><td><span class="tag tg">Assistent</span></td></tr>
+<tr><td>Etsy (Vintage)</td><td>alle</td><td><span class="tag tg">Assistent</span></td><td><span class="tag ty">Knopf nach Freigabe*</span></td></tr>
+</tbody></table></div>
+<p class="note">* eigener Kenntnisstand, noch zu prüfen.</p>
+</main>

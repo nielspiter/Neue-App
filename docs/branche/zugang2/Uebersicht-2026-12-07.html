@@ -1,0 +1,145 @@
+<title>Übersicht 7. Dezember</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+<style>
+/* VOICE work: Übersicht für den Inhaber
+   IDEA Besprechungsprotokoll mit Ampel je Punkt
+   PICTURE zwei Spalten GainPlate / Wiederwert mit farbigen Statusmarken, oben die offenen Entscheidungen
+   COLOUR weiß, Tinte, grün = entschieden, gelb = offen, blau = Unterlage
+   TYPE Inter 800 + Inter
+   LAYOUT oben offene Fragen als Liste, darunter zwei App-Spalten, unten Unterlagen */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111418);--ink:light-dark(#111318,#eceef2);--mut:light-dark(#59606b,#9ba2ad);--line:light-dark(#e3e6eb,#262b33);--ok:light-dark(#1f8a4c,#4cc47f);--open:light-dark(#b7791f,#f0b44a);--link:light-dark(#2557d6,#7ea2ff);--panel:light-dark(#f6f7f9,#171a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+main{max-width:1240px;margin:0 auto;padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(30px,4.5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:800}
+h2{font-size:22px;margin:0 0 12px}
+h3{font-size:16px;margin:18px 0 6px;color:var(--mut)}
+.lead{color:var(--mut);max-width:75ch;margin:0 0 22px}
+.open{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--open);border-radius:12px;padding:18px;margin-bottom:28px}
+.open ol{margin:0;padding-left:22px}.open li{margin:6px 0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+@media(min-width:860px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+ul.s{list-style:none;margin:0;padding:0}
+ul.s li{padding:7px 0 7px 26px;border-bottom:1px solid var(--line);position:relative;font-size:15px}
+ul.s li::before{content:"";position:absolute;left:4px;top:13px;width:11px;height:11px;border-radius:50%}
+li.ok::before{background:var(--ok)}li.op::before{background:var(--open)}
+.legend{display:flex;gap:18px;font-size:14px;color:var(--mut);margin-bottom:14px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.l1::before{background:var(--ok)}.l2::before{background:var(--open)}
+a{color:var(--link)}
+.docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin-top:10px}
+.docs a{display:block;padding:14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink)}
+.docs a b{display:block}.docs a span{font-size:14px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut)}
+</style>
+<main>
+<h1>Was wir heute besprochen haben</h1>
+<p class="lead">Stand 7.12.2026, mittags. Alles, was du heute zu GainPlate und Wiederwert gesagt hast, mit dem Stand je Punkt. Grün heißt: deine Richtung ist klar. Gelb heißt: wartet noch auf dich. Eingetragen und in Aufträge verwandelt wird erst nach deinem Ja.</p>
+
+<div class="open">
+<h2>Offen: deine Entscheidungen</h2>
+<ol>
+<li>GainPlate: den eingebauten „Gesundheitswert“ wieder ausbauen?</li>
+<li>GainPlate: Abnehmen freigeben (für „alle Ziele“ nötig)?</li>
+<li>GainPlate: Fett-Frage nach dem Foto ganz weg (Öl still einrechnen) oder kleiner Knopf „+ Öl“?</li>
+<li>GainPlate: „ca.“ vor den Zahlen lassen oder Zahl ohne „ca.“, Spanne beim Antippen?</li>
+<li>GainPlate: Wochenanpassung des Ziels automatisch umstellen oder nur vorschlagen? (besprechen)</li>
+<li>GainPlate: Dashboard-Variante A, B oder C? (Bilder dazu baue ich auf Wunsch)</li>
+<li>GainPlate: Fortschritt-Variante „Mittel“ (Phasen, Taille, Körperfett freiwillig)?</li>
+<li>Beide: Gratis-Phase mit Enddatum und Foto-Obergrenze, vorher Modell-Vergleich (Genauigkeit, Preis)?</li>
+<li>Beide: Online-Konto später? (iCloud-Weg fällt weg, Apple erlaubt dort keine Gesundheitsdaten)</li>
+<li>Wiederwert: Ampel-Weg so (Assistent für alle Börsen, eBay direkt, keine Automatik bei Kleinanzeigen und Vinted)?</li>
+<li>Wiederwert: eBay-Kontoverbindung bauen (kleiner Server, eBay-Vertrag)?</li>
+<li>Wiederwert: Partner-Anfragen bei Ricardo, willhaben, Kleinanzeigen, Etsy? Schweiz als Zielmarkt?</li>
+<li>Wiederwert: Sicherung der Teile-Liste als Datei?</li>
+<li>Apple Watch: Mahlzeitnamen im Essstörungs-Schutz (bleibt vorerst offen)</li>
+</ol>
+</div>
+
+<div class="legend"><span class="l1">Richtung klar</span><span class="l2">offen</span></div>
+<div class="cols">
+<section>
+<h2>GainPlate</h2>
+<h3>Grundsätzliches</h3>
+<ul class="s">
+<li class="ok">Ton neutral für alle Ziele: abnehmen, halten, Körper umbauen, zunehmen</li>
+<li class="ok">Ziel gleich am Anfang klären; Einstieg etwas kürzer als Cal AI</li>
+<li class="ok">Kein Gesundheitswert, keine Tageswertung, keine Noten fürs Essen</li>
+<li class="ok">Nicht dabei: Freunde und Gruppen, Werbung (vorerst), Vitamin-Listen, Fasten als eigene Kategorie</li>
+<li class="ok">Verbrannte Kalorien nicht aufs Essen draufrechnen</li>
+<li class="ok">Nie private Fotos von dir; Internet-Fotos nur frei nutzbare, passend zur App</li>
+</ul>
+<h3>Foto und Ergebnis</h3>
+<ul class="s">
+<li class="ok">Genau, schnell, einfach; Öl, Soße und Zutaten selbst erkennen</li>
+<li class="ok">Rückfragen nur im Ausnahmefall</li>
+<li class="ok">Genauigkeit messen ohne deine Zeit (öffentliche Test-Fotos)</li>
+<li class="ok">Kein Beispiel-Test vor der Bezahlseite</li>
+<li class="op">Fett-Frage, „ca.“</li>
+</ul>
+<h3>Heute-Seite und Eintragen</h3>
+<ul class="s">
+<li class="ok">Kalender zoombar: Woche, Monat, Jahr</li>
+<li class="ok">Natrium raus, Wasser ausschaltbar, Bewegung nicht aufs Dashboard</li>
+<li class="ok">Plus-Fenster nur für Mahlzeiten; Gewicht und Training auf die Fortschritt-Seite</li>
+<li class="op">Dashboard-Variante</li>
+</ul>
+<h3>Fortschritt</h3>
+<ul class="s">
+<li class="ok">Soll- und Ist-Kurve, Abstand sichtbar, motivierend</li>
+<li class="ok">Zähler bis zum ersten Wochenabgleich</li>
+<li class="ok">Fortschritt nicht nur nach Waage (Körperfett, Taille, Phasen)</li>
+<li class="op">Variante „Mittel“, Wochenanpassung</li>
+</ul>
+<h3>Bezahlen</h3>
+<ul class="s">
+<li class="ok">Testzeit 7 Tage (später evtl. 5 oder 3), Rabatt-Angebote ja</li>
+<li class="ok">„Abo verwalten“ sichtbar im Profil, nichts verstecken</li>
+<li class="ok">Lebensmittel: alle deutschen Produkte und Strichcodes über freie Quellen</li>
+</ul>
+</section>
+<section>
+<h2>Wiederwert</h2>
+<h3>Rolle</h3>
+<ul class="s">
+<li class="ok">Wiederwert ist Vermittler: hilft beim Einstellen, Kauf läuft über die Börse</li>
+<li class="ok">Hinweis „Privatverkauf, keine Rücknahme“</li>
+<li class="ok">Kein Konto als Vorteil (später neu überlegen)</li>
+</ul>
+<h3>Erfassen</h3>
+<ul class="s">
+<li class="ok">3 Fotos je Teil</li>
+<li class="ok">Marke, Größe, Zustand abhaken, viel automatisch, Auswahl statt Tippen</li>
+<li class="ok">Text spart Zeit; Preis als guter Vorschlag</li>
+<li class="ok">Drei Preis-Knöpfe: schnell weg, fair, geduldig</li>
+</ul>
+<h3>An die Börsen geben</h3>
+<ul class="s">
+<li class="ok">Muss funktionieren; Einfügehilfe Feld für Feld</li>
+<li class="ok">willhaben-Version, zugleich Österreich-Version</li>
+<li class="op">Ampel-Weg, eBay direkt, Partner-Anfragen, Schweiz</li>
+</ul>
+<h3>Übersicht und Geld</h3>
+<ul class="s">
+<li class="ok">Liste aller Teile, dazu neu der Bestandswert</li>
+<li class="ok">Einnahmen und Gewinn</li>
+<li class="ok">Kein Abbuchen ohne Erinnerung; alle Grenzen vor dem Kauf sichtbar</li>
+<li class="op">Sicherung als Datei</li>
+</ul>
+</section>
+</div>
+
+<h2 style="margin-top:36px">Unterlagen von heute</h2>
+<div class="docs">
+<a href="https://claude.ai/artifact/6wTrJVGKWkmUkUYkKNpH8L"><b>GainPlate im Vergleich</b><span>Cal AI, MacroFactor, Yazio, MyFitnessPal</span></a>
+<a href="https://claude.ai/artifact/UtxcMFp1X58dwDWPCwUErL"><b>Fortschritt nach Körper</b><span>Testversion Soll/Ist mit Körperfett</span></a>
+<a href="https://claude.ai/artifact/9WanPzn34Wj3JxZzJpdMUz"><b>Fortschritt jenseits der Waage</b><span>Recherche Körperfett, Sicherheit, Recht</span></a>
+<a href="https://claude.ai/artifact/Jb7JF94ofpzhV1HtuBj3yp"><b>Wiederwert im Vergleich</b><span>SellRaze, Kleinanzeigen, Vinted, eBay</span></a>
+<a href="https://claude.ai/artifact/332DCzNpfjzXiKY74uaDNr"><b>Börsen-Ampel</b><span>was wir machen, was nur nach Klärung, was nie</span></a>
+<a href="https://claude.ai/artifact/Jz2r5iXJhoDTjT9mnNjbdg"><b>Anzeigen übergeben</b><span>Recherche Teil 1: Schnittstellen und Regeln</span></a>
+<a href="https://claude.ai/artifact/YH1EyANudES1aympUrt8Zm"><b>Vermittler im Vergleich</b><span>Recherche Teil 2: SellRaze, DACH, Schweiz</span></a>
+</div>
+<p class="note">Die Unterlagen liegen auch im Projekt unter docs/branche/zugang2/.</p>
+</main>
