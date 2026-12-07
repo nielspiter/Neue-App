@@ -88,7 +88,7 @@ Koordination stündlich :13 UTC, keine Doppelarbeit.
 Weiter laufende Stränge Zugang 1 (arbeiten wie bisher, Nachfolger startet nur der Koordinator, Namen `Apps · <App> · Teil N`):
 | Strang | Aufgabe | geplante Aufgaben |
 |---|---|---|
-| Apps · GainPlate · Eigenes Aussehen fertig machen (`session_01MbRKuDkfKoBQ4xS7SVrcoJ`) | GainPlate bauen/prüfen, Zusammenführen nach rszyxa, PR 6 abonniert | `trig_01Kk4Xw2g4i7xRfQ2EFzpz29` (stündlich :45) |
+| ~~Apps · GainPlate · Eigenes Aussehen fertig machen~~ (`session_01MbRKuDkfKoBQ4xS7SVrcoJ`) | BEENDET 8.12. 00:00 UTC: Zusammenführen nach rszyxa macht Zugang 1 (Koordination Teil 1), Bauen die Dauerlauf-Sitzung GainPlate; Vorrat D313–D317 und Schätzung `Apps/GainPlate/MARKTSTART.md` auf rszyxa; PR 6 nicht mehr abonniert | gelöscht |
 | Apps · Alle · Steuerung (`session_01MbRKuBYLritiTcWFmyQTcG`) | Pakete, Vorrat, PRs melden, Fragebogen, Handbuch | `trig_014pQogu3ABeypgB7ouFRPLS`, `trig_0169C55iXX5srZdbKKRdB5zh`, `trig_014SYzMb21HBp4vAB8k2PH8U`, `trig_01WMFZ9hwsxRXoxQGmEwbiU1` |
 | Wiederwert bis zur Einreichung fertigstellen (`session_01MbRKuCApLJqqqEr8Tb2Ved`) | Wiederwert, Sammelzweig e4wcma | eigene, `trig_01SDuRmovRgJC9XzZsbrsR69` (11.12. Preise) |
 
