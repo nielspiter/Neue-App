@@ -1,0 +1,169 @@
+<title>Wiederwert Aufwand und Wege</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+<style>
+/* VOICE work: Aufwandsschätzung für den Inhaber
+   IDEA Zeitleiste in Wochen; daneben drei Wege zum Mac/PC mit Preisschild
+   PICTURE Wochenbalken der vier Bauabschnitte; drei Wege-Karten; Aufgabenlisten mit Tagen
+   COLOUR weiß, Tinte, App-Violett für Balken; Grün/Gelb/Rot nur für Urteile
+   TYPE Inter 800 + Inter
+   LAYOUT Befund-Titel, Kennzahlen, Zeitleiste, Aufgaben, Wege-Vergleich, Datenbank-Aufgaben, Datenschutz, Kosten, Empfehlung */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101216);--ink:light-dark(#111318,#eceef2);--mut:light-dark(#5a606b,#9ba2ad);--line:light-dark(#e4e6eb,#272b33);--panel:light-dark(#f5f6f8,#181b21);--v:light-dark(#5b3df5,#8f7bff);--vs:light-dark(#efecff,#221c45);--ok:light-dark(#e6f4ec,#14281d);--mid:light-dark(#fbf1dc,#2e2613);--no:light-dark(#fbe6e3,#331a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+main{max-width:1240px;margin:0 auto;padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(28px,4.2vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;font-weight:800;max-width:26ch}
+h2{font-size:24px;line-height:1.2;margin:52px 0 6px;font-weight:800}
+h2+p{color:var(--mut);margin:0 0 16px;max-width:80ch}
+.lead{color:var(--mut);max-width:80ch;margin:0 0 22px;font-size:17px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr));gap:12px}
+.big div{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.big b{display:block;font-size:clamp(24px,3.4vw,36px);line-height:1.1;font-weight:800;color:var(--v)}
+.big span{font-size:14px;color:var(--mut)}
+.tl{display:grid;gap:8px}
+.tr{display:grid;grid-template-columns:minmax(9em,17em) minmax(0,1fr);gap:12px;align-items:center}
+@media(max-width:700px){.tr{grid-template-columns:minmax(0,1fr);gap:2px}}
+.tr h3{margin:0;font-size:15px}.tr h3 small{display:block;font-weight:400;color:var(--mut);font-size:12.5px}
+.track{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;background:var(--panel);border-radius:8px;padding:3px}
+.track i{height:22px;border-radius:5px;background:var(--v);display:block}
+.track i.s{background:var(--vs)}
+.wk{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;font-size:11px;color:var(--mut);text-align:center;padding:0 3px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;border-bottom:2px solid var(--ink);padding:9px 8px;vertical-align:bottom;font-size:13px}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.sum td{border-top:2px solid var(--ink);font-weight:800;border-bottom:0}
+.cmp{min-width:860px}.cmp td{border:2px solid var(--bg)}
+.y{background:var(--ok)}.m{background:var(--mid)}.n{background:var(--no)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));gap:14px}
+.box{border-radius:14px;padding:16px 18px;border:1px solid var(--line)}
+.box.rec{border:2px solid var(--v);background:var(--vs)}
+.box h3{margin:0 0 8px;font-size:17px}.box ul{margin:0;padding-left:18px;font-size:15px}.box li{margin:5px 0}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--v);color:#fff;margin-bottom:6px}
+.note{font-size:13px;color:var(--mut);max-width:82ch}
+</style>
+<main>
+<h1>Erste Fassung in 6 bis 8 Wochen. Der Mac geht auch ohne eigene Datenbank</h1>
+<p class="lead">Schätzung vom 7.12.2026 für das Soll-Konzept Fassung 3, jetzt mit allen Börsen (auch Vinted, willhaben, Schweiz). Alle Zeiten sind Arbeitstage in unserer Arbeitsweise einschließlich Prüfung, mit etwa 30 % Unsicherheit. Am unsichersten sind die Börsen-Verbindungen: Wie stark sich eine Börse wehrt, sieht man erst beim Bauen.</p>
+<div class="big">
+<div><b>6–8 Wochen</b><span>neuer Kern, neues Aussehen, Verbinden mit Kleinanzeigen, eBay, Flinkanzeigen</span></div>
+<div><b>3–4 Monate</b><span>bis alle Börsen laufen: plus willhaben, Vinted, Ricardo, tutti</span></div>
+<div><b>+2–3 Wochen</b><span>Mac-Fassung über iCloud, ohne eigene Datenbank</span></div>
+<div><b>+8–12 Wochen</b><span>zentrale Datenbank mit Konto und Fassung für Windows-PC</span></div>
+</div>
+
+<h2>Zeitplan des Soll-Konzepts</h2>
+<p>Ein Kästchen ist eine Woche. Abschnitt 2 und 3 laufen teilweise gleichzeitig, weil Helfer parallel arbeiten.</p>
+<div class="tl">
+<div class="tr"><span></span><div class="wk"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span></div></div>
+<div class="tr"><h3>1 · Kern und Aussehen<small>3 Schritte, Preis gesetzt, Galerie, neues Design</small></h3><div class="track"><i></i><i></i><i></i></div></div>
+<div class="tr"><h3>2 · Verbinden Deutschland<small>Kleinanzeigen, eBay, Flinkanzeigen</small></h3><div class="track"><i class="s" style="grid-column:1/3;visibility:hidden"></i><i></i><i></i><i></i><i></i><i></i><i class="s"></i></div></div>
+<div class="tr"><h3>3 · Kaskade<small>Stapel, Häkchen-Tafel, Preise, verkauft</small></h3><div class="track"><i style="grid-column:1/5;visibility:hidden"></i><i></i><i></i><i></i></div></div>
+<div class="tr"><h3>Einreichen bei Apple<small>nur mit deinem Ja</small></h3><div class="track"><i style="grid-column:1/8;visibility:hidden"></i><i class="s"></i><i class="s"></i></div></div>
+<div class="tr"><h3>4 · Weitere Börsen<small>willhaben, Vinted, Ricardo, tutti</small></h3><div class="track"><i style="grid-column:1/9;visibility:hidden"></i><i></i><i></i><i></i><i></i><i></i><i class="s"></i></div></div>
+<div class="tr"><h3>5 · Mac über iCloud<small>empfohlen, kann auch früher</small></h3><div class="track"><i style="grid-column:1/11;visibility:hidden"></i><i></i><i></i><i class="s"></i></div></div>
+</div>
+<p class="note">Helle Kästchen sind Puffer. Der Plan gilt, wenn Wiederwert Vorrang vor GainPlate behält.</p>
+
+<h2>Einzelaufgaben Soll-Konzept</h2>
+<div class="scroll"><table><thead><tr><th>Aufgabe</th><th>Was dabei entsteht</th><th class="r">Tage</th><th>Braucht dich</th></tr></thead><tbody>
+<tr><td>Kern in 3 Schritten</td><td>Preis automatisch gesetzt, Galerie mit Mehrfachwahl, bis 10 Fotos in voller Größe, Einrichtungsfragen weg</td><td class="r">4–6</td><td>nein</td></tr>
+<tr><td>Neues Aussehen</td><td>Start mit antippbaren Kacheln, Ergebnisseite, Blatt „Wo inserieren?“</td><td class="r">4–6</td><td>Bildschirme ansehen</td></tr>
+<tr><td>KI erweitern</td><td>eigene Fassung je Börse, Fotostapel zu Artikeln sortieren</td><td class="r">3–5</td><td>nein</td></tr>
+<tr><td>Verbinden, Grundgerüst</td><td>Anmeldefenster, Hinweis zur Eigenverantwortung, Tagesgrenze, Ausschalter je Börse</td><td class="r">5–8</td><td>Ja zum Hinweistext</td></tr>
+<tr><td>Kleinanzeigen</td><td>ausfüllen, veröffentlichen, ändern, löschen</td><td class="r">5–8</td><td>Testkonto</td></tr>
+<tr><td>eBay (offizieller Weg)</td><td>Freigabe durch den Nutzer, veröffentlichen, ändern, beenden</td><td class="r">8–12</td><td>eBay-Entwicklerkonto (kostenlos), Schlüssel hinterlegen</td></tr>
+<tr><td>Flinkanzeigen</td><td>wie Kleinanzeigen, einfacher</td><td class="r">3–5</td><td>Testkonto</td></tr>
+<tr><td>Stapel und Häkchen-Tafel</td><td>„Alle prüfen“, „Alle inserieren“, Artikel mal Börsen</td><td class="r">4–6</td><td>nein</td></tr>
+<tr><td>Preise, Verkauft, Abgleich</td><td>Preise für mehrere senken oder erhöhen, „verkauft, überall weg“, Änderungen gehen an die Börsen</td><td class="r">5–8</td><td>nein</td></tr>
+<tr><td>Prüfung am echten iPhone, Apple-Unterlagen</td><td>Durchlauf mit echten Konten, Datenblatt, Bilder</td><td class="r">4–6</td><td>Ja zum Einreichen</td></tr>
+<tr class="sum"><td>Erste Fassung</td><td></td><td class="r">45–70</td><td></td></tr>
+<tr><td>willhaben (AT)</td><td>verbinden und veröffentlichen</td><td class="r">4–6</td><td>Testkonto</td></tr>
+<tr><td>Vinted</td><td>verbinden und veröffentlichen. Die schwierigste Börse: starker Schutz gegen Automatik</td><td class="r">6–10</td><td>Testkonto</td></tr>
+<tr><td>Ricardo, tutti (CH)</td><td>verbinden und veröffentlichen, Franken</td><td class="r">8–12</td><td>Testkonten</td></tr>
+<tr class="sum"><td>Alle Börsen</td><td></td><td class="r">63–98</td><td></td></tr>
+</tbody></table></div>
+<p class="note">Dazu kommt Pflege: Jede Börse ändert ihre Seiten von Zeit zu Zeit, dann muss die Verbindung nachgezogen werden. Rechne mit 2 bis 4 Tagen im Monat für alle Börsen zusammen. Bei Vinted ist das Risiko am größten, dass eine Verbindung zeitweise ausfällt oder Konten gesperrt werden; Vinted verbietet solche Werkzeuge ausdrücklich. Der Ausschalter je Börse ist dafür da.</p>
+
+<h2>Am Mac oder PC arbeiten: drei Wege</h2>
+<p>Dein Beispiel: im Keller fotografieren, am Rechner in Ruhe fertig machen. Dafür braucht es nicht zwingend eine eigene Datenbank.</p>
+<div class="cols">
+<div class="box"><h3>A · Nur iPhone</h3><ul><li>Stand des Soll-Konzepts</li><li>Alles bleibt auf dem iPhone</li><li>Kein Mac, kein PC</li><li>Mehraufwand: keiner</li></ul></div>
+<div class="box rec"><span class="tag">Empfehlung</span><h3>B · iCloud und Mac-Fassung</h3><ul><li>Deine Fotos sind über iCloud ohnehin schon am Mac</li><li>Die Artikel-Liste gleicht sich über die iCloud des Nutzers ab. Wir haben keinen eigenen Rechner und sehen nichts</li><li>Kein Konto, keine Anmeldung: Es gilt die Apple-ID</li><li>Läuft auf iPhone, iPad und Mac, aber nicht auf Windows</li><li>Mehraufwand: 2 bis 3 Wochen</li></ul></div>
+<div class="box"><h3>C · Zentrale Datenbank wie clasify</h3><ul><li>Nutzer legt ein Konto bei uns an</li><li>Artikel und Fotos liegen auf unseren Rechnern</li><li>Läuft überall, auch Windows und im Browser</li><li>Erlaubt später Dinge im Hintergrund, etwa Preise nach Plan senken</li><li>Mehraufwand: 8 bis 12 Wochen, dazu Datenschutz und Dauerbetrieb</li></ul></div>
+</div>
+<div class="scroll" style="margin-top:16px"><table class="cmp"><thead><tr><th></th><th>A · Nur iPhone</th><th>B · iCloud und Mac</th><th>C · Zentrale Datenbank</th></tr></thead><tbody>
+<tr><td>Dein Keller-Beispiel am Mac</td><td class="n">geht nicht</td><td class="y">geht</td><td class="y">geht</td></tr>
+<tr><td>Windows-PC</td><td class="n">nein</td><td class="n">nein</td><td class="y">ja, im Browser</td></tr>
+<tr><td>Verbinden mit den Börsen am Rechner</td><td>–</td><td class="y">wie am iPhone, gleiche Technik</td><td class="m">im Browser anders: braucht einen Browser-Zusatz (eigenes Stück Arbeit)</td></tr>
+<tr><td>Mehraufwand</td><td class="y">0</td><td class="y">12–18 Tage</td><td class="n">55–85 Tage</td></tr>
+<tr><td>Laufende Kosten</td><td class="y">0 €</td><td class="y">0 € (im Apple-Entwicklerkonto enthalten)</td><td class="m">anfangs unter 50 € im Monat, wächst mit den Nutzern</td></tr>
+<tr><td>Datenschutz-Aufwand</td><td class="y">sehr klein</td><td class="y">klein</td><td class="n">deutlich, dauerhaft</td></tr>
+<tr><td>Projektregel „Nutzerdaten nur auf dem Gerät“</td><td class="y">erfüllt</td><td class="m">kleine Anpassung: „oder in der iCloud des Nutzers“</td><td class="n">muss von dir geändert werden</td></tr>
+<tr><td>Wenn bei uns etwas ausfällt</td><td class="y">nichts betroffen</td><td class="y">nichts betroffen</td><td class="n">App steht für alle</td></tr>
+</tbody></table></div>
+
+<h2>Einzelaufgaben Weg B (iCloud und Mac)</h2>
+<div class="scroll"><table><thead><tr><th>Aufgabe</th><th>Was dabei entsteht</th><th class="r">Tage</th></tr></thead><tbody>
+<tr><td>Abgleich über iCloud</td><td>Artikel, Fotos und Voreinstellungen erscheinen auf allen Geräten des Nutzers</td><td class="r">5–8</td></tr>
+<tr><td>Mac-Fassung</td><td>große Häkchen-Tafel, Tippen mit Tastatur, Fotos aus der Mac-Mediathek, Verbinden wie am iPhone</td><td class="r">6–8</td></tr>
+<tr><td>Prüfung und Unterlagen</td><td>zwei Geräte gegeneinander testen, Datenblatt ergänzen</td><td class="r">1–2</td></tr>
+<tr class="sum"><td>Summe</td><td></td><td class="r">12–18</td></tr>
+</tbody></table></div>
+<p class="note">Eine Abkürzung gibt es auch: Auf Macs mit Apple-Chip läuft die iPhone-App fast ohne Umbau (1 bis 2 Tage). Das sieht aus wie ein iPhone-Fenster, reicht aber zum Ausprobieren.</p>
+
+<h2>Einzelaufgaben Weg C (zentrale Datenbank)</h2>
+<div class="scroll"><table><thead><tr><th>Aufgabe</th><th>Was dabei entsteht</th><th class="r">Tage</th><th>Kosten außer Arbeit</th></tr></thead><tbody>
+<tr><td>Konto</td><td>Anmelden mit Apple oder E-Mail, Passwort vergessen, Geräte verwalten</td><td class="r">4–6</td><td>–</td></tr>
+<tr><td>Datenbank und Server</td><td>Speicher für Artikel in der EU, Zugriff nur für den Besitzer</td><td class="r">6–10</td><td>ca. 5–30 € im Monat</td></tr>
+<tr><td>Foto-Speicher</td><td>Fotos hochladen, verkleinern, ausliefern</td><td class="r">3–5</td><td>ca. 15 € im Monat je 1.000 GB</td></tr>
+<tr><td>Abgleich App und Server</td><td>funktioniert auch ohne Netz, löst Widersprüche zwischen zwei Geräten</td><td class="r">8–12</td><td>–</td></tr>
+<tr><td>Fassung für den Browser</td><td>die ganze App noch einmal als Webseite für Windows und Mac</td><td class="r">12–20</td><td>–</td></tr>
+<tr><td>Browser-Zusatz fürs Verbinden</td><td>damit das Veröffentlichen auch am PC geht (so machen es Vendoo und Crosslist)</td><td class="r">10–15</td><td>Chrome-Entwicklerkonto 5 $ einmalig</td></tr>
+<tr><td>Konto löschen, Daten herausgeben</td><td>Pflicht bei Apple und nach Datenschutzrecht</td><td class="r">3–4</td><td>–</td></tr>
+<tr><td>Sicherheit</td><td>Verschlüsselung, Schutz vor fremdem Zugriff, Sicherungen, Prüfung</td><td class="r">4–6</td><td>–</td></tr>
+<tr><td>Datenschutz-Unterlagen</td><td>neue Datenschutzerklärung, Verzeichnis, Verträge mit den Dienstleistern, Löschplan, Apple-Datenblatt</td><td class="r">3–5</td><td>Anwalt, geschätzt 1.500–4.000 € einmalig</td></tr>
+<tr><td>Betrieb einrichten</td><td>Überwachung, Alarm bei Ausfall, Plan für Pannen</td><td class="r">2–3</td><td>–</td></tr>
+<tr class="sum"><td>Summe</td><td></td><td class="r">55–85</td><td></td></tr>
+</tbody></table></div>
+<p class="note">Die Preise für Server und Anwalt sind meine Schätzung, keine Angebote. Die Arbeit selbst kostet kein zusätzliches Geld, sie läuft über deine bestehenden Zugänge, aber sie kostet Zeit, die dann bei anderen Apps fehlt.</p>
+
+<h2>Hat das viel mit Datenschutz zu tun?</h2>
+<p>Bei Weg B kaum. Bei Weg C ja, und zwar auf Dauer.</p>
+<div class="cols">
+<div class="box"><h3>Weg B</h3><ul>
+<li>Die Daten liegen in der iCloud des Nutzers, bei Apple. Wir können sie nicht lesen</li>
+<li>Ein Satz mehr in der Datenschutzerklärung und im Apple-Datenblatt</li>
+<li>Keine neuen Pflichten für dich</li>
+</ul></div>
+<div class="box"><h3>Weg C: neue Pflichten für dich als Anbieter</h3><ul>
+<li>Du bist verantwortlich für alles, was bei uns liegt: Fotos aus Wohnungen, Postleitzahl, E-Mail, Namen der Börsen-Konten</li>
+<li>Auskunft und Löschung auf Anfrage, innerhalb eines Monats</li>
+<li>Eine Datenpanne muss binnen 72 Stunden der Behörde gemeldet werden</li>
+<li>Verträge mit jedem Dienstleister, Server in der EU</li>
+<li>Haftung, wenn Daten abfließen</li>
+<li>Die Projektregel „nur auf dem Gerät“ und das Werbeversprechen dazu fallen weg</li>
+</ul></div>
+<div class="box"><h3>Wichtig bei beiden Wegen</h3><ul>
+<li>Die Anmeldung bei den Börsen bleibt immer auf dem Gerät des Nutzers. Sie kommt nie in eine Datenbank von uns</li>
+<li>clasify speichert Zugangsdaten verschlüsselt auf eigenen Rechnern. Das ist ihr größtes Risiko und wäre unseres auch</li>
+</ul></div>
+</div>
+
+<h2>Empfehlung</h2>
+<div class="cols">
+<div class="box rec"><h3>Reihenfolge</h3><ul>
+<li>Jetzt: erste Fassung fürs iPhone (6 bis 8 Wochen)</li>
+<li>Danach: weitere Börsen und Weg B für den Mac</li>
+<li>Weg C erst, wenn Nutzer wirklich nach Windows fragen oder wir Dinge im Hintergrund brauchen</li>
+<li>Die App wird so gebaut, dass Weg C später ohne Neuanfang möglich bleibt</li>
+</ul></div>
+<div class="box"><h3>Deine Entscheidungen</h3><ul>
+<li>Weg B als Ziel für den Mac, Weg C zurückgestellt?</li>
+<li>Die vier Sicherheitsregeln beim Verbinden so? (kein Passwort bei uns, nur auf Tipp, Tagesgrenze, Ausschalter je Börse)</li>
+</ul></div>
+</div>
+</main>
