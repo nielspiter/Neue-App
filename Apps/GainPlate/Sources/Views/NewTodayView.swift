@@ -109,6 +109,11 @@ struct NewTodayView: View {
                     pendingRow(image: Z2ErrorStates.sampleImage(), card: .failed, error: sample, onOpen: {}, onRetry: {}, onRemove: {})
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
+                // GP-0112 (D282): nur Bildschirmfotos (`-shotErrorState running`): Karte „Wird ausgewertet“ ohne echte Auswertung.
+                if Z2ErrorStates.shotsRunningCard() {
+                    pendingRow(image: Z2ErrorStates.sampleImage(), card: .running, error: nil, onOpen: {}, onRetry: {}, onRemove: {})
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
                 if let pendingMeals {
                     ForEach(pendingMeals.scans) { pending in
                         pendingCard(pending, store: pendingMeals)
