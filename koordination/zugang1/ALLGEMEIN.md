@@ -64,3 +64,7 @@ Testen machen wir selbst. Niels bekommt keine Test- oder Arbeitsaufträge. Wo er
 
 ## Entscheidungen Niels, zwei Türen, Kontingent (Niels 7.12.2026 abends, über Zugang 2)
 Gültige Fassung: `koordination/STATUS.md` Abschnitt „Entscheidungen Niels“ (jede Runde zuerst lesen). Kurz: zwei gleichwertige Türen (Zugang 1 „Steuerung“, Zugang 2 „Apps · Alle · Teil 4“); jede Änderung sofort in STATUS und UEBERGABE; Reststand des Kontingents ins Lebenszeichen, schwere Arbeit nimmt der Zugang mit mehr Rest; Niels' Handgriffe 1–3 Wochen vorher ankündigen.
+
+## Langfristplan: beide Soll-Konzepte fertigstellen (Niels 7.12.2026 22:40 UTC)
+
+Niels: „die beiden Soll-Konzepte … weitermachen beziehungsweise fertigstellen. Das ist ein Langfristplan, mach den.“ Ziel der Dauerlauf-Bau-Sitzungen ist das vollständige Soll, nicht nur vorhandene Pakete. Wiederwert: `docs/branche/zugang2/Wiederwert-soll-vermittler.html` (Fassung 3, bestätigt), `Wiederwert-fahrplan.html`, `Apps/Wiederwert/SOLL.md`. GainPlate: `Apps/GainPlate/SOLL.md` + „Cal AI zu 100 %“ (`koordination/zugang2/apps/GainPlate.md`, Inventar). Gehen Pakete aus, leiten die Bau-Sitzungen die nächsten selbst aus Soll und Fahrplan ab. Stand je App in `SOLL.md` (Abschnitt Stand).
