@@ -7,7 +7,7 @@
 | Eingaben | rszyxa @ 90508414 plus PR 293; Paket-Wunsch in STATUS.md. |
 | Klasse und Modell | M (Opus), Endprüfung X |
 | Abhängigkeiten | nach PR 293 (GP-0164) auf dem Kopf |
-| Bearbeiter und Prüfer | Zugang 2, Übernahme durch den GainPlate-Strang |
-| Ergebnis | |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 4), genommen von Zugang 2, 07.12.2026 06:02 UTC; Prüfer: X-Prüfung frischer Opus |
+| Ergebnis |  |
 
 Angelegt von Zugang 1 am 07.12.2026 05:49 UTC. Eigener Zweig `claude/zugang2-gp-0166`, PR nach `claude/project-thread-rszyxa`.
