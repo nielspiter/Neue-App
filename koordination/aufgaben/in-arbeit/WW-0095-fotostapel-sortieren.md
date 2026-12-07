@@ -8,6 +8,6 @@
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine (neue Dateien) |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 07.12. ~23:15 UTC); Wiederwert-Strang |
-| Ergebnis | |
+| Ergebnis | PR 316 (https://github.com/nielspiter/Neue-App/pull/316), Zweig claude/konto1-ww-0095, Opus. Wegwerf-Lauf 47942490856 grün, 534 Tests, 0 Fehler; neu WW0095PhotoGroupingTests (7). Schwellen als Annahme, vor Start eichen. |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 07.12.2026 ~23:15 UTC (Auftrag Koordinator: Pakete aus Fahrplan und Soll ableiten).
