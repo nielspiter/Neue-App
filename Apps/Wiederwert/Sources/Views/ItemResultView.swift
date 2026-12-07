@@ -73,6 +73,10 @@ struct ItemResultView: View {
     /// WW-0006: Vorschau wie für Käufer vor dem Teilen (nur mit `NewSurface.isOn`).
     @State private var preview: ListingPreview?
     @State private var previewShare = false
+    /// WW-0070 (nur mit `NewSurface.isOn`): einmalige Einrichtung (Börsen, PLZ, Versand, VB) vor dem ersten Weitergeben.
+    @State private var showBoerseSetup = false
+    /// WW-0070: Einrichtung abgeschlossen; nach dem Schließen des Blatts geht das Weitergeben weiter.
+    @State private var boerseSetupFinished = false
     /// WW-0007: „Nächstes offenes Teil“ von der Seite nach der Übergabe.
     @State private var nextOpenItem: ClosetItem?
     @Environment(\.scenePhase) private var scenePhase
@@ -376,6 +380,10 @@ struct ItemResultView: View {
                     if !handedOver, preview == nil { handOverOrPreview() }
                 }
             }
+            // Nur für Belegbilder der nahen Fassung (`-shotBoerseSetup YES`): WW-0070, Einrichtung der Börsen öffnet von selbst.
+            if defaults.bool(forKey: "shotBoerseSetup"), newSurface {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { showBoerseSetup = true }
+            }
             if TaskShots.showsShared, !handedOver {
                 handOver()
                 shareItems = nil
@@ -498,6 +506,16 @@ struct ItemResultView: View {
                 ListingPreviewSheet(preview: shown, onShare: { previewShare = true; preview = nil }, onBack: { preview = nil })
                     .presentationDetents([.large])
             }
+        }
+        .sheet(isPresented: $showBoerseSetup, onDismiss: {
+            // WW-0070: Erst nach dem Schließen weiter, sonst kollidieren die zwei Blätter. Abbrechen teilt nicht.
+            if boerseSetupFinished { boerseSetupFinished = false; handOverOrPreview() }
+        }) {
+            NavigationStack {
+                BoerseSetupView(onFinish: { boerseSetupFinished = true; showBoerseSetup = false },
+                                onCancel: { showBoerseSetup = false })
+            }
+            .presentationDetents([.large])
         }
         // Mit eigener Seite nach der Übergabe (nur neue Oberfläche) zeigt diese das Teilen-Menü; alte Oberfläche wie bisher.
         .sheet(isPresented: Binding(get: { shareItems != nil && !showsAfterSharePage }, set: { if !$0 { shareItems = nil } })) {
@@ -949,6 +967,11 @@ struct ItemResultView: View {
                                        listingPrice: listingPrice, seen: priceSeen) {
             priceSeen = true
             scrollToPriceTick += 1
+            return
+        }
+        // WW-0070: Beim ersten Weitergeben einmal die Börsen einrichten; danach geht es von selbst weiter.
+        if BoerseSetup.needsSetup(surfaceOn: newSurface) {
+            showBoerseSetup = true
             return
         }
         // Bei ausgeschaltetem Schalter nichts vorbereiten: das Verhalten bleibt wie bisher.

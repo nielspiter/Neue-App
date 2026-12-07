@@ -332,6 +332,25 @@
 "listing.f.shipping.pickup" = "Pickup only";
 "listing.f.shipping.both" = "Shipping or pickup available";
 "profile.shipping" = "Shipping in listing";
+"profile.boersen" = "Marketplaces and details";
+"profile.boersen.none" = "Not set up yet. Wiederwert asks once, the first time you share.";
+"boerse.setup.title" = "Where do you sell?";
+"boerse.setup.lead" = "Set this up once and Wiederwert won't ask again. Preselected for %@. You only sign in to the marketplace apps, never to Wiederwert.";
+"boerse.country.de" = "Germany";
+"boerse.country.at" = "Austria";
+"boerse.country.ch" = "Switzerland";
+"boerse.setup.none" = "Choose at least one marketplace.";
+"boerse.setup.once" = "Asked once instead of every time";
+"boerse.setup.zip" = "Postcode";
+"boerse.setup.zip.placeholder" = "Postcode (optional)";
+"boerse.setup.shipping" = "Shipping";
+"boerse.setup.ship.yes" = "With shipping";
+"boerse.setup.ship.no" = "Pickup only";
+"boerse.setup.price" = "Price";
+"boerse.setup.vb.yes" = "Negotiable";
+"boerse.setup.vb.no" = "Fixed price";
+"boerse.setup.privacy" = "Wiederwert keeps your marketplaces, postcode, shipping and price choice in the app on your device, like your items; an iPhone or computer backup includes them. They are not sent with the photos for the AI analysis. You can change them in your profile.";
+"boerse.setup.finish" = "Done";
 
 /* Haggle, list */
 "result.haggle" = "Listing price %1$@. For haggling: accept offers from about %2$@, roughly 10%% below. How far you go is up to you.";

@@ -332,6 +332,25 @@
 "listing.f.shipping.pickup" = "Nur Abholung";
 "listing.f.shipping.both" = "Versand oder Abholung möglich";
 "profile.shipping" = "Versandart im Inserat";
+"profile.boersen" = "Börsen und Angaben";
+"profile.boersen.none" = "Noch nicht eingerichtet. Wiederwert fragt einmal beim ersten Weitergeben.";
+"boerse.setup.title" = "Wo stellst du ein?";
+"boerse.setup.lead" = "Einmal einrichten, danach fragt Wiederwert nicht mehr. Vorausgewählt für %@. Anmelden musst du dich nur in den Apps der Börsen, nie in Wiederwert.";
+"boerse.country.de" = "Deutschland";
+"boerse.country.at" = "Österreich";
+"boerse.country.ch" = "die Schweiz";
+"boerse.setup.none" = "Wähle mindestens eine Börse.";
+"boerse.setup.once" = "Einmal fragen statt jedes Mal";
+"boerse.setup.zip" = "Postleitzahl";
+"boerse.setup.zip.placeholder" = "Postleitzahl (freiwillig)";
+"boerse.setup.shipping" = "Versand";
+"boerse.setup.ship.yes" = "Mit Versand";
+"boerse.setup.ship.no" = "Nur Abholung";
+"boerse.setup.price" = "Preis";
+"boerse.setup.vb.yes" = "VB";
+"boerse.setup.vb.no" = "Festpreis";
+"boerse.setup.privacy" = "Börsen, Postleitzahl, Versand und VB speichert Wiederwert in der App auf deinem Gerät, wie deine Teile; eine iPhone- oder Computer-Sicherung enthält sie mit. Sie gehen nicht mit den Fotos zur KI-Auswertung. Ändern kannst du sie im Profil.";
+"boerse.setup.finish" = "Fertig";
 
 /* Verhandeln, Liste */
 "result.haggle" = "Einstellpreis %1$@. Zum Handeln: Angebote ab etwa %2$@ annehmen, rund 10 %% darunter. Wie weit du nachgibst, entscheidest du.";

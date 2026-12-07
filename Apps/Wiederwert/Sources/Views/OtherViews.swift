@@ -213,6 +213,9 @@ struct ProfileScreen: View {
     @AppStorage(Achievements.goalKey) private var goalStored: Double = 0
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @AppStorage(Selling.shippingKey) private var shippingRaw = ""
+    /// WW-0070: gewählte Börsen und ob die Einrichtung abgeschlossen ist (nur zum Anzeigen und Auffrischen der Zeile).
+    @AppStorage(BoerseSetup.chosenKey) private var boersenRaw = ""
+    @AppStorage(BoerseSetup.doneKey) private var boersenDone = false
     @AppStorage("wiederwert.eveningRound") private var eveningRound = false
     /// Erinnerung an Ladenhüter: nur auf Wunsch, Standard aus.
     @AppStorage(Selling.staleReminderKey) private var staleReminder = false
@@ -230,6 +233,15 @@ struct ProfileScreen: View {
                         ForEach(ShippingChoice.allCases) { Text($0.title).tag($0.rawValue) }
                     }
                     .profileRow()
+                    if NewSurface.isOn {
+                        // WW-0070: Börsen, PLZ, Versand und VB aus der einmaligen Einrichtung ändern.
+                        NavigationLink {
+                            BoerseSetupView()
+                        } label: {
+                            ProfileToggleLabel(title: T("profile.boersen"), note: boersenNote)
+                        }
+                        .profileRow()
+                    }
                     Toggle(T("profile.evening"), isOn: $eveningRound)
                         .onChange(of: eveningRound) { _, on in
                             Task {
@@ -279,10 +291,20 @@ struct ProfileScreen: View {
         }
     }
 
+    /// WW-0070: gewählte Börsen als Zeile, oder dass die Einrichtung noch beim ersten Weitergeben kommt.
+    private var boersenNote: String {
+        guard boersenDone else { return T("profile.boersen.none") }
+        let names = BoerseSetup.ordered(boersenRaw.split(separator: ",").compactMap { Boerse.ID(rawValue: String($0)) })
+            .map { Boerse.find($0).name }
+        return names.isEmpty ? T("profile.boersen.none") : names.joined(separator: ", ")
+    }
+
     private func deleteAll() {
         try? context.delete(model: ClosetItem.self)
         try? context.save()
         badges.reset()
         goalStored = 0
+        // WW-0070: PLZ und Börsen-Wahl gehören zu den eigenen Daten.
+        BoerseSetup.reset()
     }
 }
