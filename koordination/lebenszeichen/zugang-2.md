@@ -166,3 +166,4 @@ GP-0090 bis GP-0094 und WW-0031/0032 geliefert. Keine Helfer mehr offen. Chat-We
 2026-12-07 06:30 UTC | GP-0166 geliefert PR 295 grün, X bestanden; keine Helfer laufen
 
 - 7.12.2026 11:2x UTC: WW-0069 grün (Lauf 47804886393, 437 Tests, 0 Fehler). Niels: Fragen zu Kleinanzeigen-PRO (nur Gewerbe, sehr wahrscheinlich), clasify seit 2024, Kleinanzeigen-eigene KI-Hilfe; Vorschlag Wiederwert wieder aktiv schalten wartet auf sein Ja.
+2026-12-07 12:15 UTC | WW-0070 geliefert (PR 297, 458 Tests grün), WW-0071 genommen (gestapelt auf 297)

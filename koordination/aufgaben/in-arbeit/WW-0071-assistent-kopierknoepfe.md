@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` @ 700c4694 (oder aktueller Kopf); Paket-Wunsch Zugang 2 in STATUS.md, 7.12. 11:35 UTC. |
 | Klasse und Modell | M (Opus), Endprüfung X |
 | Abhängigkeiten | nach WW-0070 (nutzt dessen Datenmodell Börse); bis dahin WARTEN – **VORRANG vor GainPlate-Paketen** |
-| Bearbeiter und Prüfer | Zugang 2; Prüfung und Übernahme Wiederwert-Strang |
-| Ergebnis | |
+| Bearbeiter und Prüfer | Zugang 2 · Teil 4 (Helfer Opus), genommen 12:20 UTC; gestapelt auf PR 297 (Basis claude/zugang2-ww-0070, nach Merge von 297 auf e4wcma umstellen) |
+| Ergebnis |  |
 
 Angelegt von Zugang 1 am 07.12.2026 11:49 UTC. Eigener Zweig `claude/zugang2-ww-0071`, PR nach `claude/project-thread-e4wcma`.

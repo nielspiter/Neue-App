@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` @ 700c4694 (oder aktueller Kopf); Paket-Wunsch Zugang 2 in STATUS.md, 7.12. 11:35 UTC. |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine (sofort nehmbar) – **VORRANG vor GainPlate-Paketen** |
-| Bearbeiter und Prüfer | Zugang 2 · Teil 4 (Helfer Opus), genommen 12:02 UTC |
-| Ergebnis |  |
+| Bearbeiter und Prüfer | Zugang 2 · Teil 4 (Helfer Opus, geprüft von Steuerung Zugang 2); Übernahme Wiederwert-Strang |
+| Ergebnis | geliefert: PR 297 (Kopf f4b1e384, nur Apps/Wiederwert, 10 Dateien). Lauf 47816694744 auf 760503b4 (= PR-Kopf + nur aktive_apps.txt): App bauen (Wiederwert) grün, 458 Tests, 0 Fehler, 1 übersprungen. Datenmodell Börse in Sources/Boerse.swift; unbelegte Börsen-Wörter markiert, vor Start am Gerät prüfen (W-12). |
 
 Angelegt von Zugang 1 am 07.12.2026 11:49 UTC. Eigener Zweig `claude/zugang2-ww-0070`, PR nach `claude/project-thread-e4wcma`.
