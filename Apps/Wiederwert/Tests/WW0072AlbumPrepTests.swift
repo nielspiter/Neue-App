@@ -109,7 +109,7 @@ final class WW0072AlbumPrepTests: XCTestCase {
         for lang in ["de", "en"] {
             let text = try String(contentsOf: base.appendingPathComponent("Resources/\(lang).lproj/InfoPlist.strings"), encoding: .utf8)
             XCTAssertTrue(text.contains("NSPhotoLibraryAddUsageDescription"))
-            XCTAssertTrue(text.contains("Wiederwert\u{201C} album") || text.contains("Album \u{201E}Wiederwert\u{201C}"), lang)
+            XCTAssertTrue(text.contains("Wiederwert\u{201D} album") || text.contains("Album \u{201E}Wiederwert\u{201C}"), lang)
         }
     }
 }
