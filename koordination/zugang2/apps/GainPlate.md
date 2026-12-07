@@ -26,3 +26,5 @@ Sammelzweig: `claude/project-thread-rszyxa` (GainPlate-Strang führt zusammen). 
 - Zuletzt fertig (alle CI grün, beim Strang zur Übernahme): Haptik (PR 172), Gewichtsfeld (171), Wochenstreifen (175), Such-Chips (176), Strichcode-Karte (177), weiche Bewegung (178), Gleichstand-Test (179), Ziele als Karten (180).
 - Offen bei Zugang 1: Frage, ob Tagesziele im Schutzfall Zahlen zeigen sollen.
 - Nicht nehmbar (warten auf andere): GP-0043, -0068, -0072, -0073.
+
+- Erkenntnis 2026-12-07 00:30 UTC: Z2Gp0132ProfileTests (PDF-Bericht) war vor 12 Uhr UTC rot, weil Mahlzeiten auf „heute 12 Uhr“ mit `now = Date()` gerechnet wurden. Reparatur PR 281 (fester Zeitpunkt 20 Uhr). Tests nie mit „heute + feste Uhrzeit“ gegen die echte Uhrzeit rechnen.
