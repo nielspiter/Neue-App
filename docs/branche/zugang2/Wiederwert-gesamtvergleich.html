@@ -1,0 +1,159 @@
+<title>Wiederwert Gesamtvergleich</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+<style>
+/* VOICE work: Entscheidungsbild für den Inhaber, gleiche Sprache wie „Goldener Weg“
+   IDEA Testbericht einer Verbraucherzeitschrift: Anbieter in Spalten, Kriterien als Zeilen, unser Platz golden
+   PICTURE große Punkt-Matrix 10 Anbieter × 12 Funktionen, Wiederwert-Spalte golden
+   COLOUR weiß, Tinte, Gold #c99700 für uns, grün/gelb/rot hell nur für Recht
+   TYPE Inter 800 + Inter
+   LAYOUT Titel mit Befund, darunter Matrix volle Breite; dann Wege, Preise, Übergabe, Beste der Welten, Stufenplan */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111418);--ink:light-dark(#111318,#eceef2);--mut:light-dark(#59606b,#9ba2ad);--line:light-dark(#e3e6eb,#262b33);--gz:light-dark(#e8f5ed,#15291e);--yz:light-dark(#fbf1df,#2e2614);--rz:light-dark(#fbe7e4,#331a17);--gold:light-dark(#c99700,#f2c94c);--goldbg:light-dark(#fff6d6,#2f2810);--dot:light-dark(#2b3140,#d5d9e0);--panel:light-dark(#f6f7f9,#171a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+main{max-width:1240px;margin:0 auto;padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(30px,4.5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800;max-width:22ch}
+h2{font-size:22px;margin:40px 0 10px;line-height:1.2}
+.lead{color:var(--mut);max-width:80ch;margin:0 0 20px}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px;margin:0 0 26px}
+.key{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel)}
+.key b{display:block;font-size:15px;margin-bottom:4px}.key span{font-size:14px;color:var(--mut)}
+.key.us{border:2px solid var(--gold);background:var(--goldbg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;border-bottom:2px solid var(--ink);padding:8px;vertical-align:bottom}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.mx{min-width:860px}
+.mx th{font-size:13px;text-align:center}.mx th:first-child{text-align:left}
+.mx td{text-align:center;vertical-align:middle}.mx td:first-child{text-align:left;font-weight:600}
+.mx th small{display:block;font-weight:400;color:var(--mut)}
+.mx .u{background:var(--goldbg)}
+.mx th.u{border-bottom:2px solid var(--gold)}
+.p{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle}
+.p1{background:var(--dot)}.p2{background:linear-gradient(90deg,var(--dot) 50%,transparent 50%);border:1.5px solid var(--dot)}.p0{border:1.5px solid var(--line)}
+.u .p1{background:var(--gold)}.u .p2{background:linear-gradient(90deg,var(--gold) 50%,transparent 50%);border-color:var(--gold)}
+.mx td small{display:block;font-size:12px;color:var(--mut);font-weight:400;white-space:nowrap}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:10px 0 0}
+.legend span{display:flex;gap:6px;align-items:center}
+.note{font-size:13px;color:var(--mut)}
+.map{display:grid;grid-template-columns:minmax(9em,1.1fr) repeat(4,minmax(7.5em,1fr));min-width:720px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.map>div{padding:9px 10px;border-bottom:1px solid var(--line);font-size:13px}
+.map .hd{font-weight:600}.map .hd small{display:block;font-weight:400;color:var(--mut)}
+.z1,.z2{background:var(--gz)}.z3{background:var(--yz)}.z4{background:var(--rz)}
+.map .n{font-weight:600}.map .n small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.map .us{background:var(--goldbg)!important;border-top:2px solid var(--gold);border-bottom:2px solid var(--gold);font-weight:600}
+.best{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:12px}
+.best div{border:1px solid var(--line);border-radius:12px;padding:14px}
+.best b{display:block}.best span{font-size:14px;color:var(--mut)}
+.stages{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:860px){.stages{grid-template-columns:1.3fr 1fr 1fr}}
+.st{border:2px solid var(--gold);border-radius:14px;padding:16px;background:var(--goldbg)}
+.st.no{border-color:var(--line);background:var(--rz)}
+.st h3{margin:0 0 8px;font-size:18px}.st ol,.st ul{margin:0;padding-left:20px;font-size:15px}.st li{margin:5px 0}
+.st small{color:var(--mut)}
+.nw{white-space:nowrap}
+.open{border-left:4px solid var(--gold);background:var(--panel);padding:14px 16px;border-radius:10px;margin-top:14px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+<main>
+<h1>Die Übergabe an die Börse entscheidet, und dort ist das Feld noch frei</h1>
+<p class="lead">21 Anbieter verglichen, 15 davon im Detail, 9 Videos ausgewertet (Stand 7.12.2026). Die härtesten Gegner sind die Börsen selbst mit eingebauter KI und drei kleine deutschsprachige iPhone-Apps. Kein iPhone-Anbieter füllt die Felder der Börse in deren eigenen Wörtern vor. Genau dort kann Wiederwert der Beste werden, ganz ohne Verträge.</p>
+
+<div class="keys">
+<div class="key"><b>Börsen selbst</b><span>Kleinanzeigen: ein Foto reicht seit 11/2026, mit Preis. eBay: „Kamera zuerst“. Gratis, aber nur je eine Börse.</span></div>
+<div class="key"><b>Kleine iPhone-Apps</b><span>FlipFast 4,76 ★, Listed AI 4,62 ★, Vendly 4,64 ★: Text zum Kopieren, Preisvorschlag, teils Bestand und Gewinn.</span></div>
+<div class="key"><b>clasify</b><span>Direktester Gegner. Stellt bei Kleinanzeigen nur mit gewerblichem PRO-Konto ein (belegt in der clasify-Hilfe).</span></div>
+<div class="key us"><b>Wiederwert</b><span>Vorne: kein Konto, nichts Erfundenes, „Dir bleiben“, ehrlichste Bezahlseite, günstig. Hinten: nur DE, 3 Fotos, keine Preisknöpfe, Übergabe nicht Feld für Feld.</span></div>
+</div>
+
+<h2>Wer kann was</h2>
+<div class="scroll"><table class="mx">
+<thead><tr><th>Funktion</th><th class="u">Wiederwert<small>heute</small></th><th>clasify<small>DE</small></th><th>Kleidio<small>DE, Computer</small></th><th>Listed AI<small>iPhone</small></th><th>FlipFast<small>iPhone</small></th><th>Vendly<small>iPhone</small></th><th>Kleinanz.-KI<small>in der Börse</small></th><th>eBay-KI<small>in der Börse</small></th><th>SellRaze<small>US</small></th><th>Vendoo<small>US</small></th></tr></thead>
+<tbody id="mx"></tbody></table></div>
+<div class="legend"><span><i class="p p1"></i>ja</span><span><i class="p p2"></i>teilweise</span><span><i class="p p0"></i>nein</span></div>
+
+<h2>Welchen Weg zur Börse jeder geht</h2>
+<p class="lead">Links sicher, rechts verboten. Berichtigt: eBay braucht keine Einzel-Zustimmung, nur eine Anmeldung als Entwickler und das Einhalten der Regeln. Die machen wir erst, wenn es eine Firma gibt.</p>
+<div class="scroll"><div class="map">
+<div class="hd">Anbieter</div><div class="hd z1">1 Assistent<small>vorbereiten, Nutzer stellt selbst ein</small></div><div class="hd z2">2 Offizielle Schnittstelle<small>Konto verbinden</small></div><div class="hd z3">3 Nur mit Zusage<small>PRO-Konto, Partner, geduldet</small></div><div class="hd z4">4 Fernsteuerung<small>Login in der App, Bots</small></div>
+<div id="ways" style="display:contents"></div>
+<div class="n us">Wiederwert<small>unser Weg</small></div><div class="us">alle Börsen, Feld für Feld</div><div class="us">eBay DE, AT, CH, nach Firmengründung</div><div class="us">nur mit schriftlicher Zusage</div><div class="us">nie</div>
+</div></div>
+
+<h2>Was es kostet</h2>
+<div class="scroll"><table>
+<thead><tr><th>Anbieter</th><th>Gratis</th><th>Bezahlt</th></tr></thead>
+<tbody id="price"></tbody></table></div>
+<p class="note">Wiederwert ist günstiger als jeder US-Crosslister und so teuer wie die iPhone-Kopier-Apps, ohne Wochenabo und ohne zehn Stufen. Angaben mit * sind unsicher.</p>
+
+<h2>Übergabe an die Börse, Schritt für Schritt</h2>
+<div class="scroll"><table>
+<thead><tr><th>Anbieter</th><th>So läuft es</th><th>Tipper je Börse</th><th>Hürde</th></tr></thead>
+<tbody id="steps"></tbody></table></div>
+<p class="note">Von Hand dauert ein Inserat 5 bis 15 Minuten je Börse. Mit gutem Assistenten geschätzt 1 bis 2 Minuten; das messen wir am echten iPhone.</p>
+
+<h2>Das Beste aus allen Welten</h2>
+<div class="best" id="best"></div>
+
+<h2>Soll-Konzept: was wir in welcher Reihenfolge bauen</h2>
+<div class="stages">
+<div class="st"><h3>Stufe 1 · sofort, ohne Firma und ohne Verträge</h3><ol>
+<li><b>Übergabe am echten iPhone prüfen</b>, Zeit je Börse messen (Ziel unter 2 Min.)</li>
+<li><b>Monatszähler</b> „noch 120 von 150“ und „Abo verwalten“ gut sichtbar</li>
+<li><b>Drei Preisknöpfe</b> schnell weg · fair · geduldig, mit sichtbarer Quelle</li>
+<li><b>Einstell-Assistent Feld für Feld</b>: Werte wörtlich wie bei der Börse, Reihenfolge wie das Formular, Fotos als Album, Häkchen je Feld</li>
+<li><b>„Meine Sätze“</b> und <b>„ähnliches Teil“</b></li>
+<li><b>Österreich und Schweiz</b>: willhaben, Shpock, Ricardo, tutti, anibis, Porto und Franken</li>
+<li>Bezahlseite mit gemessener Zeitersparnis; Paket ohne Abo prüfen</li>
+<li>mehrere Teile hintereinander, Sicherung als Datei, mehr Fotos, Mikrofon-Knopf, Erinnerung „dort löschen“</li>
+</ol></div>
+<div class="st"><h3>Stufe 2 · nach Gründung der Firma</h3><ul>
+<li><b>eBay direkt</b> per offizieller Schnittstelle (3 bis 5 Wochen)</li>
+<li>eBay-Verkäufe automatisch in die Liste „dort löschen“</li>
+<li>schriftliche Anfragen an Kleinanzeigen, willhaben, Ricardo</li>
+<li>Datenschutz-Erklärung auf die Firma</li>
+</ul><small>Später: Android, Ricardo direkt, Strichcode.</small></div>
+<div class="st no"><h3>Nie</h3><ul>
+<li>Börsen-Login oder Passwörter in der App</li>
+<li>automatisch absenden, Bots</li>
+<li>Mängel wegretuschieren, KI-Models</li>
+<li>KI-Preis ohne Quelle, Wochenabo, Upgrade-Aufdringlichkeit</li>
+</ul></div>
+</div>
+
+<div class="open"><b>Noch offen, klären wir ohne dich:</b> ob die neue clasify-App Privatleute bei Kleinanzeigen doch verbinden kann. Belegt ist bisher nur: Die clasify-Hilfe verlangt ein gewerbliches PRO-Konto, eine Ausnahme wurde nirgends gefunden. Ein privates Konto lässt sich bei Kleinanzeigen nicht auf gewerblich umstellen.</div>
+<p class="note">Quellen: App-Store-Daten 7.12.2026, Hilfeseiten der Anbieter, Presse (mobiflip, t3n, Händlerbund), 9 Anleitungs-Videos; Einzelnachweise im Bericht docs/branche/zugang2/Wiederwert-gesamtvergleich.md. Keine Rechtsberatung.</p>
+</main>
+<script>
+{
+const M=[
+["Foto in der App",[[1,"1–3"],[1,"bis 10"],[2,"am PC"],[1,"2–4"],[1,"4–6"],[1,""],[1,"bis 20"],[1,""],[1,""],[1,"bis 25"]]],
+["Hintergrund verbessern",[[1,""],[1,""],[0,"?"],[1,""],[1,""],[1,""],[0,""],[0,""],[0,"?"],[1,""]]],
+["KI erkennt Teil, Marke, Zustand",[[1,"belegt"],[1,""],[1,""],[1,""],[1,""],[1,""],[1,""],[1,""],[1,""],[0,""]]],
+["Preisvorschlag",[[2,"grob"],[1,""],[1,""],[1,"Spanne"],[1,"3 Stile"],[1,""],[1,"neu"],[1,"Skala"],[1,""],[0,""]]],
+["Felder der Börse vorausfüllen",[[2,""],[1,"Login"],[1,""],[0,""],[0,""],[0,""],[1,""],[1,""],[1,""],[1,""]]],
+["Mehrere Börsen",[[1,"3, nur DE"],[1,""],[1,"4"],[2,"Kopie"],[2,"Kopie"],[2,"Kopie"],[0,""],[0,""],[1,"US"],[1,"US"]]],
+["Bestand aller Teile",[[1,""],[1,""],[1,""],[0,""],[1,""],[1,""],[2,"nur eigene"],[2,"nur eigene"],[1,""],[1,""]]],
+["Verkauft: überall löschen",[[2,"Liste"],[0,"?"],[1,""],[0,""],[0,""],[0,""],[0,""],[0,""],[2,""],[1,""]]],
+["Einnahmen und Gewinn",[[1,""],[2,"Zeit"],[0,"?"],[0,""],[1,""],[1,""],[0,""],[2,""],[1,""],[1,""]]],
+["Mehrere Teile auf einmal",[[2,"nacheinander"],[1,""],[1,""],[1,"15"],[2,"Pro"],[2,""],[0,""],[1,""],[1,""],[1,""]]],
+["Ohne Konto nutzbar",[[1,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""],[0,""]]],
+["Keine Daten beim Anbieter",[[1,""],[0,""],[2,""],[0,"Tracking"],[0,"Tracking"],[0,""],[0,""],[0,""],[0,""],[0,""]]]];
+document.getElementById("mx").innerHTML=M.map(([f,c])=>"<tr><td>"+f+"</td>"+c.map(([v,t],i)=>"<td"+(i?"":" class=u")+"><i class='p p"+v+"'></i>"+(t?"<small>"+t+"</small>":"")+"</td>").join("")+"</tr>").join("");
+const W=[
+["clasify","DE · App neu (Beta)","","","Kleinanzeigen nur mit PRO-Konto; Flinkanzeigen","Login der Börse in der App; Vinted, willhaben im Versuch"],
+["Kleinanzeigen-KI","in der Börse","","eigene Börse direkt","",""],
+["Kleidio","DE · Computer","füllt im Browser vor, Mensch klickt","","",""],
+["Listed AI, FlipFast, Vendly","iPhone","kopieren und Börse öffnen","","",""],
+["SellRaze, Vendoo, Closo","US","","eBay","","übrige Börsen per Erweiterung"],
+["Crosslist, Nifty, Flyp","US/UK","","teils eBay","","Erweiterung, Bots; Vinted gestoppt"]];
+document.getElementById("ways").innerHTML=W.map(r=>"<div class=n>"+r[0]+"<small>"+r[1]+"</small></div>"+[2,3,4,5].map(k=>"<div class=z"+(k-1)+">"+r[k]+"</div>").join("")).join("");
+const P=[["<b>Wiederwert</b>","3 Teile, ohne Ablauf","<span class=nw>4,99 €/Monat</span>, <span class=nw>39,99 €/Jahr</span>, 7 Tage Test"],["Listed AI","mit Werbung","<span class=nw>4,99 €/Woche</span> oder <span class=nw>6,99 €/Monat</span>, <span class=nw>29,99–59,99 €/Jahr</span>"],["FlipFast","mit Werbung, Wartezeit","Pro <span class=nw>7,99 €</span>, Ultimate <span class=nw>19,99 €</span>"],["Vendly","1, dann 3 pro Monat","Paket 10 Inserate <span class=nw>4,99 €</span> einmalig; Abos <span class=nw>5,99–24,99 €/Monat</span>"],["Kleidio","?","<span class=nw>14,99 €/Monat</span>*"],["clasify","?","Kleinanzeigen-PRO <span class=nw>35–99 €/Monat</span> an Kleinanzeigen*; Shopify ab <span class=nw>69,90 $</span>"],["Kleinanzeigen-, eBay-KI","ganz","–"],["SellRaze","eingeschränkt","10 Stufen, <span class=nw>9,99–191,99 $</span>"],["Vendoo","5 Teile/Monat*","<span class=nw>14,99–59,99 $/Monat</span>*"],["List Perfectly","–","<span class=nw>29–69 $/Monat</span>"]];
+document.getElementById("price").innerHTML=P.map(r=>"<tr><td>"+r.join("</td><td>")+"</td></tr>").join("");
+const S=[["<b>Wiederwert heute</b>","Börse wählen, Titel und Text kopieren, Fotos sichern, Börse öffnen, dort einfügen und Felder wählen, zurück: „ist online“","2–5 bei uns, 13–24 in der Börse","Auswahlfelder von Hand; am iPhone ungeprüft"],["<b>Wiederwert Ziel</b>","ein Tipper „kopieren und öffnen“, Felder in Reihenfolge und in Börsenwörtern, Fotos als Album, Häkchen je Feld","Ziel unter 2 Min.","keine"],["clasify","„Inserieren“, Börse wählen, wird eingestellt","wenige","PRO-Konto mit Impressum, Login beim Anbieter"],["Listed AI, FlipFast, Vendly","kopieren und öffnen, einfügen","wie wir heute","kommt teils leer an"],["Kleidio","Erweiterung füllt Formular, Mensch klickt","wenige","nur am Computer"],["SellRaze, Hero","Schalter je Börse, „Veröffentlichen“","1–2","Verbinden scheitert oft (23 % der Klagen)"],["Vendoo","Börse antippen, Versand wählen, „List“","4–6","eBay-Meldungen"]];
+document.getElementById("steps").innerHTML=S.map(r=>"<tr><td>"+r.join("</td><td>")+"</td></tr>").join("");
+const B=[["Ein Foto, fertig","Kleinanzeigen-KI und eBay: Erkennen ohne Tippen"],["Drei Preisstile","eBay-Skala, FlipFast: schnell, normal, maximal; bei uns mit Quelle"],["Großer Start-Knopf und Sprache","clasify: „Magie starten“, „Noch was wichtig?“ per Mikrofon"],["Zähler „Zeit gespart“","clasify; bei uns nur ehrlich gemessen"],["Fotos in die Galerie","FlipFast: Bilder liegen bereit für die Börsen-App"],["Formular vorausfüllen, Mensch klickt","Kleidio am Computer; wir als Assistent am iPhone"],["Textbausteine","FlipFast, Crosslist: „Meine Sätze“"],["15 Teile auf einmal","Listed AI; bei uns im Hintergrund"],["Überall löschen nach Verkauf","Vendoo, Flyp; bei uns Erinnerung, eBay später automatisch"],["Kein Konto, keine Daten","nur Wiederwert; Datenschutz lobt bisher niemand im Feld"]];
+document.getElementById("best").innerHTML=B.map(b=>"<div><b>"+b[0]+"</b><span>"+b[1]+"</span></div>").join("");
+}
+</script>

@@ -102,3 +102,5 @@ Stand 6.12.2026, 14:55 UTC. Geschrieben vom alten Chat „Apps · Alle · Zugang
 - Werkzeuge: `/tmp/claude-0/s/639542758142/scratchpad/bin` (gp_auftrag.txt/ww_auftrag.txt enthalten jetzt iCloud-Sicherungs-Regel und 45-Min-Regel).
 
 - 7.12.2026 11:35 UTC, Gespräch mit Niels (bestätigt, wörtlich): „Versuche Wiederwert jetzt so schnell wie möglich fertig zu kriegen. Das hat noch vor GainPlate Priorität. Punkt.“ Als Paket-Wunsch in STATUS.md. Offen: GainPlate ganz pausieren? Apotheke pausieren? (Fragen von Niels, Antwort im Chat)
+
+- 7.12.2026 ~12:00 UTC: Gesamtvergleich Wiederwert fertig (docs/branche/zugang2/Wiederwert-gesamtvergleich.md/.html, Artefakt https://claude.ai/artifact/Mcbbp4kVMUcWoYnqbbzcQK). Befund: drei Preisknöpfe stehen NICHT im Code; Kleinanzeigen-KI (1 Foto + Preis seit 11/2026) eigener Gegner; FlipFast/Vendly neu; clasify-Kleinanzeigen nur PRO (belegt Hilfe). Niels: MacBook Pro M3 Pro 18 GB/1 TB, nicht dauernd an; Frage Mac per Remote Control + Cloud-Ausweichen.
