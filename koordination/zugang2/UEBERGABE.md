@@ -11,6 +11,15 @@
 - Teil 3 archiviert; Name/Schlagwort waren gesetzt; Wecker 15 Min; Werkzeuge in /tmp/claude-0/s/921776009577/scratchpad/bin (Pfade/Sitzung angepasst).
 - Genommen, Helfer laufen: GP-0166 (Uhr Schutzfall, Opus), WW-0068 Teil 2 (gemeinsamer Lauf auf e4wcma-Kopf, Sonnet), GP-0112 (Gleichstand/Fotoliste, Sonnet), GP-0095 (Aufräumen, Sonnet).
 - Stand 07.12.2026 07:00 UTC: geliefert und geprüft PR 294 (GP-0095), 295 (GP-0166, X bestanden, Hinweise nachgearbeitet), 296 (GP-0112), alle grün, warten auf GainPlate-Strang. WW-0068 Teil 2: Lauf rot (1 Test WW0055 vs. c2f306b9), Paket-Wunsch in STATUS.md. Keine Helfer laufen. Nichts nehmbar: DA-Z2-0017 nach PR 270; GP-0156 wartet „Gesundheitswert“; GP-0165 Ja Niels; Z2-Zeilen in AUFGABEN.md nur nach 12.12./Mac/Leser-Schlüssel.
+- Gespräch mit Niels 7.12.2026 09:20–09:35 UTC (Antworten im Chat, NOCH NICHT als Entscheidung bestätigt/abgelegt; vor dem Eintragen Ja einholen):
+  - „Gesundheitswert“ je Mahlzeit: will er nicht („Blödsinn“) → Vorschlag: wieder ausbauen (Bestätigung offen).
+  - Fotos: nie private Fotos von Niels nutzen; Internet-Fotos passend je App (Vorschlag: nur frei nutzbare). GP-0165 = verschlüsselte App-Bildschirmfotos, liegt bei Zugang 1.
+  - Preis-Knöpfe Wiederwert: missverstanden (er meinte Abo-Stufen) → Rückfrage offen; willhaben unbeantwortet; Watch-Namen offen; Support-Mail kommt später.
+  - Cal-AI-Schwächen: Ziel gleich am Anfang klären (zu/ab/Rekomposition); Testzeit 3→7 Tage (später evtl. 5/3), Kaufanreize gewollt (Grenze: ehrliche Bezahlseite); Öl/Soße/Genauigkeit verbessern, in Praxis testen; Anmelden/neues Handy durchdenken, langfristig evtl. Online-Konto (Grundregel „nur lokal“ → seine Entscheidung; Vorschlag iCloud zuerst); Kundendienst anfangs kaum; alle deutschen Lebensmittel + Strichcode, freie Quellen (OFF, BLS), später Länder.
+  - Wochen-Anpassung des Ziels: Fortschritt/Abstand zum Ziel schlank, schön, motivierend einbinden (Vorschlag 1–4, Schutzfall ohne Zahlen).
+  - Ohne Abo / Gratis-Phase: Idee kostenlose KI für Massenstart 3–6 Monate; Vorschlag: günstiges Modell + Obergrenze + Enddatum, vorher Modellvergleich (Genauigkeit/Preis). Keine fremde Werbung, eigene Angebote ok. „ca.“: Frage offen.
+  - Genauigkeit messen: ja, ohne Niels' Zeit (öffentlicher Foto-Satz, z. B. Nutrition5k, Lizenz prüfen). Probe-Foto vor Bezahlseite: ja. KEINE Rückfragen der KI, „knallhart reduzieren“ (Fett-Frage: weg oder Knopf? offen).
+  - Angebot: Entscheidungsseite zum Abhaken (Antwort offen).
 
 # Übergabe Apps · Alle Teil 2 → Teil 3 (6.12.2026, 23:15 UTC)
 
