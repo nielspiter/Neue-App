@@ -14,7 +14,9 @@ enum WWMotion {
     }
 
     /// Wie `withAnimation`, achtet aber auf „Bewegung reduzieren“. Werte lesen erst beim Aufruf.
-    @MainActor
+    /// `@inline(never)`: Swift 6.3.3 stürzt im optimierten Bau (TestFlight, Build 124/125) ab, wenn diese Funktion in
+    /// Aufrufer mit Änderungen an SwiftData-Teilen eingesetzt wird („verification error … OwnershipModelEliminator“).
+    @MainActor @inline(never)
     static func change(_ base: Animation? = valueChange,
                        reduceMotion: Bool = UIAccessibility.isReduceMotionEnabled,
                        surfaceOn: Bool = NewSurface.isOn,
