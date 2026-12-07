@@ -27,10 +27,12 @@ struct WidgetLastMeal: Codable, Equatable {
     /// GP-0163: Was die App für „Nochmal“ in der App-Gruppe ablegen darf. Im Schutzfall und in der zahlenarmen Ansicht
     /// (`hidesName`) ohne Namen: Der Name kommt gar nicht erst in die Ablage, ein schon abgelegter wird beim Wechsel
     /// überschrieben. Der Knopf bleibt nutzbar, denn die App findet die Mahlzeit über die Kennung.
+    /// GP-0164: Dann auch ohne kcal und Eiweiß (das Widget zeigt dort ohnehin keine Zahlen); nur die Kennung bleibt.
     static func storable(_ meal: WidgetLastMeal?, hidesName: Bool) -> WidgetLastMeal? {
-        guard var meal else { return nil }
-        if hidesName { meal.name = "" }
-        return meal
+        guard let meal else { return nil }
+        guard hidesName else { return meal }
+        return WidgetLastMeal(id: meal.id, name: "", kcal: 0, low: 0, high: 0, protein: 0, proteinLow: 0, proteinHigh: 0,
+                              estimated: false)
     }
 }
 

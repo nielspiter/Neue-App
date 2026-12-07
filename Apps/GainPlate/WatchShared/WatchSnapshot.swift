@@ -4,8 +4,10 @@ import Foundation
 /// Kein Server: Die Werte gehen nur vom iPhone zur eigenen, gekoppelten Uhr und zurück.
 /// Diese Datei gehört zur iPhone-App, zur Uhr-App und zu den Komplikationen; sie braucht nur Foundation.
 ///
-/// Regeln wie im Widget: Schätzungen bleiben Spannen mit „≈“. Im Schutzfall (`calm`) schickt das iPhone kein Ziel,
-/// keine Restzahl und keine Favoriten-Ideen mit; die Uhr zeigt dann nur, was gegessen ist.
+/// Regeln wie im Widget: Schätzungen bleiben Spannen mit „≈“. Im Schutzfall (`calm`) schickt das iPhone kein Ziel und
+/// keine Restzahl mit. GP-0164: Im Schutzfall und zahlenarm (`numberFree`) schickt es keine kcal, keine Tagessummen,
+/// keine Gläserzahl, keine Mahlzeitnamen und keine Favoriten (`dataSparse()`); die Uhr zeigt dann nur, wie viele
+/// Mahlzeiten heute eingetragen sind, und „Nochmal“ mit Uhrzeit.
 struct WatchDaySnapshot: Codable, Equatable {
     static let contextKey = "gain.watch.snapshot"
     /// Ablage auf der Uhr (App-Gruppe der Uhr), damit die Komplikationen dieselben Werte lesen.
@@ -111,6 +113,32 @@ struct WatchDaySnapshot: Codable, Equatable {
     /// GP-0163: Zeigen die Komplikationen Zahlen? Das Zifferblatt ist wie ein Sperrbildschirm immer mitlesbar: nur mit
     /// dem Schalter „Zahlen auf dem Sperrbildschirm“, nie zahlenarm oder im Schutzfall.
     var complicationShowsNumbers: Bool { lockNumbers && !numberFree }
+
+    /// GP-0164: Mahlzeitnamen („Nochmal“, Favoriten) auf der Uhr. Im Schutzfall und zahlenarm vorerst ausgeblendet,
+    /// wie bei den Widgets (GP-0163); die Uhr prüft das selbst, auch wenn eine ältere iPhone-App noch Namen schickt.
+    var showsMealNames: Bool { !numberFree }
+    /// GP-0164: Favoriten nur mit Namen, sonst wären sie nicht zu unterscheiden.
+    var showsFavorites: Bool { !numberFree }
+    /// GP-0164: Gläserzahl („Heute 3 Gläser“) nie zahlenarm oder im Schutzfall; „+1 Glas“ bleibt.
+    var showsGlassCount: Bool { !numberFree }
+
+    /// GP-0164: Was die Uhr im Schutzfall und zahlenarm nicht zeigt, gar nicht erst schicken. Es bleiben Tag, Einheiten,
+    /// Schutz-Merker und je heutige Mahlzeit nur Kennung und Uhrzeit (für die Zahl der Mahlzeiten und „Nochmal“).
+    /// Ohne Schutz unverändert. Alle Felder bleiben im Format, damit ältere Uhr-Versionen weiter lesen können.
+    func dataSparse() -> WatchDaySnapshot {
+        guard numberFree else { return self }
+        var out: WatchDaySnapshot = self
+        out.kcal = 0; out.kcalLow = 0; out.kcalHigh = 0; out.estimated = false
+        out.protein = 0; out.proteinLow = 0; out.proteinHigh = 0
+        out.kcalTarget = 0; out.proteinTarget = 0
+        out.lastWeightKg = nil
+        out.meals = meals.map { WatchMeal(id: $0.id, name: "", date: $0.date, kcal: 0, low: 0, high: 0) }
+        out.favorites = []
+        out.glasses = 0
+        out.countedWaterIDs = []
+        out.lockNumbers = false
+        return out
+    }
 
     var hasRange: Bool { estimated && kcalHigh > kcalLow }
     var proteinHasRange: Bool { estimated && proteinHigh > proteinLow }
