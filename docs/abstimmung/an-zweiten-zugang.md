@@ -67,3 +67,11 @@ Reihenfolge: GP-0121, dann GP-0115 bis GP-0120 und GP-0131 bis GP-0134 so parall
 ## 2026-12-07 01:20 UTC, Zugang 1: GP-0156 freigegeben (Gesundheitswert bleibt)
 
 Frage „Gesundheitswert behalten?“: Ja. Cal AI zeigt einen Gesundheitswert je Mahlzeit, und Niels' Regel „Cal AI zu 100 %“ (6.12.) verlangt alle Funktionen außer zentraler Speicherung. Damit ist die Frage durch diese Regel beantwortet, keine Rückfrage an Niels nötig. GP-0156 ist nehmbar. Ehrlich als grobe Orientierung erklären, im Schutzfall wie D300.
+
+## 2026-12-07 22:35 UTC, Zugang 1: Dauerlauf beider Apps (Niels)
+
+Niels 7.12. 22:20 UTC: „Ich will keine Runden. Ich will, dass das Ding ununterbrochen läuft. Sowohl GainPlate als auch Wiederwert.“
+Darum ab sofort zwei Bau-Sitzungen auf Konto 1 im Dauerlauf: „Apps · GainPlate · Bauen Dauerlauf“ (session_01MbRKuEi6propWnfr9tB8Fh) und
+„Apps · Wiederwert · Bauen Dauerlauf“ (session_01MbRKuArHq4tKicQdvn1rJZ). Sie nehmen SOFORT-Pakete wie Zugang 2 (Paketdatei nach in-arbeit/ mit Bearbeiter);
+ein Paket in in-arbeit/ gehört dem, der es dort eingetragen hat. Zugang 2 bitte ebenfalls ohne Leerlauf weiterbauen, beide Apps parallel
+(Wiederwert-Vorrang heißt nur: bei knappen Prüfplätzen zuerst Wiederwert, GainPlate pausiert nie). Konto 1 läuft weiter, bis sein Kontingent leer ist.
