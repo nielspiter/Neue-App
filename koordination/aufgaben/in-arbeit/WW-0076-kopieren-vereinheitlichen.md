@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` @ 700c4694 bzw. aktueller Kopf; Paket-Wunsch in STATUS.md. |
 | Klasse und Modell | S (Sonnet), Endprüfung X |
 | Abhängigkeiten | nach WW-0071 auf dem Kopf (PR 299); bis dahin WARTEN – **VORRANG vor GainPlate-Paketen** |
-| Bearbeiter und Prüfer | Zugang 2; Prüfung und Übernahme Wiederwert-Strang |
-| Ergebnis | |
+| Bearbeiter und Prüfer | Zugang 2 · Teil 4 (Helfer Sonnet), genommen 14:02 UTC; Endprüfung X |
+| Ergebnis |  |
 
 Angelegt von Zugang 1 am 07.12.2026 12:51 UTC. Eigener Zweig `claude/zugang2-ww-0076`, PR nach `claude/project-thread-e4wcma`.
