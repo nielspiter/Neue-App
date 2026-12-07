@@ -56,3 +56,4 @@
 - 2026-12-07T07:49Z · Steuerung: Vorrat 7 sofort; keine Übernahme-Bestätigung bis 8 Uhr Wien, Koordinator gemeldet
 2026-12-07 08:13 UTC | Runde: Wächter gestartet; keine neuen PRs, GainPlate-Testfassung 06:38 hochgeladen; 222 wartet auf Niels | Vorrat SOFORT 7 | nicht ablesbar
 - 2026-12-07T08:48Z · Steuerung: Vorrat 7 sofort; keine neuen PRs; Übernahme-Bestätigung offen
+2026-12-07 09:14 UTC | Runde: Wächter gestartet; ruhig, Zugang 2 seit 06:30 ohne Lebenszeichen (unter 4 Std.) | Vorrat SOFORT 7 | nicht ablesbar
