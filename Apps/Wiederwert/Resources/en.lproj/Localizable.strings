@@ -319,6 +319,10 @@
 "share.photoDenied.title" = "Wiederwert may not save photos";
 "share.photoDenied.body" = "The photo was not saved, so %1$@ has not been opened. Allow Wiederwert to add photos in the iPhone Settings under Photos. Or open %1$@ without the photo and choose it there yourself.";
 "share.photoDenied.action" = "Open Settings";
+"photoPrep.noAccess.title" = "Wiederwert may not add photos";
+"photoPrep.noAccess.body" = "The photos are not at the top of your library. Allow Wiederwert to add photos in the iPhone Settings under Photos. You can also open the marketplace as it is and choose the photos there yourself.";
+"photoPrep.failed.title" = "Photos not added";
+"photoPrep.failed.body" = "The iPhone did not accept the photos. You can still open the marketplace and choose the photos there yourself.";
 "stack.row.check" = "Confirm details";
 "stack.online" = "Mark as online";
 "stack.plan" = "Continue selling";
