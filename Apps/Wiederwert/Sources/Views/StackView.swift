@@ -25,6 +25,8 @@ struct StackView: View {
     @State private var seasonOnly = false
     /// WW-0036 (nahe Fassung): gewählter Filter nach Stand über der Liste, wie „Meine Anzeigen“.
     @State private var stageFilter: StackFilter = .all
+    /// WW-0091: Blatt „Preise anpassen“.
+    @State private var showBulkPrice = false
     /// WW-0032 (nahe Fassung): Je Teil einmal gerechnet und gemerkt, damit der Stapel mit vielen Teilen flott bleibt.
     @State private var cache = StackDerivedCache()
     private var seasonHint: SeasonHint? { newSurface ? cache.season() : Selling.seasonHint(items) }
@@ -177,6 +179,12 @@ struct StackView: View {
                         Menu {
                             ShareLink(item: newSurface ? cache.csv() : Selling.csv(items), preview: SharePreview(T("csv.share"))) {
                                 Label(T("csv.export"), systemImage: "square.and.arrow.up")
+                            }
+                            if newSurface, !BulkPrice.candidates(items).isEmpty {
+                                // WW-0091: Preise für mehrere Teile anpassen.
+                                Button { showBulkPrice = true } label: {
+                                    Label(T("bulkPrice.title"), systemImage: "tag")
+                                }
                             }
                         } label: {
                             Label(T("stack.more"), systemImage: "ellipsis.circle")
@@ -660,6 +668,9 @@ struct StackItemView: View {
         .onChange(of: item.id) { _, _ in
             resetIfOtherItem()
             HandoverClipboard.enter(owner: clipboardOwner)
+        }
+        .sheet(isPresented: $showBulkPrice) {
+            BulkPriceSheet(items: items, now: .now)
         }
         .sheet(isPresented: $showBoerseSetup, onDismiss: {
             // WW-0070: Erst nach dem Schließen teilen, sonst kollidieren die zwei Blätter. Abbrechen teilt nicht.
