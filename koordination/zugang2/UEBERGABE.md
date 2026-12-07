@@ -7,6 +7,10 @@
 5. Offen für Niels: echtes Probe-Foto GainPlate; Tageswertung 1–10/Gesundheitswert weglassen?; willhaben jetzt oder später; drei Preis-Knöpfe vs. „kein Preisurteil“; Mahlzeitnamen auf der Watch im Schutzfall; CI-Ausnahme GP-0165; dazu die älteren Punkte in ALLGEMEIN.md.
 6. Erkenntnis: Tests nie mit `Date()` plus fester Uhrzeit (PR 281). Helfer-Aussagen „schon richtig“ immer mit X-Prüfung gegenchecken (GP-0155).
 
+## Teil 4 (session_017o49zBK9GkH6q8PwmNNHbr), Start 7.12.2026 06:01 UTC
+- Teil 3 archiviert; Name/Schlagwort waren gesetzt; Wecker 15 Min; Werkzeuge in /tmp/claude-0/s/921776009577/scratchpad/bin (Pfade/Sitzung angepasst).
+- Genommen, Helfer laufen: GP-0166 (Uhr Schutzfall, Opus), WW-0068 Teil 2 (gemeinsamer Lauf auf e4wcma-Kopf, Sonnet), GP-0112 (Gleichstand/Fotoliste, Sonnet), GP-0095 (Aufräumen, Sonnet).
+
 # Übergabe Apps · Alle Teil 2 → Teil 3 (6.12.2026, 23:15 UTC)
 
 1. Sofort: alten Chat „ALT · Apps · Alle · Teil 2“ (session_017o49zCHVafGeLyw13t11Vj) archivieren; eigenen Chat „Apps · Alle · Teil 3“ nennen, Schlagwort `apps`; Wecker 15 Min (send_later); stündlicher Auftrag :25 war in Teil 2 vom Klassifizierer abgelehnt (nicht erneut ohne Niels). Werkzeuge aus `werkzeuge/` (Pfade anpassen).
