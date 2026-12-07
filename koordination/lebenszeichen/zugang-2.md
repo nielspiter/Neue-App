@@ -163,3 +163,4 @@ GP-0090 bis GP-0094 und WW-0031/0032 geliefert. Keine Helfer mehr offen. Chat-We
 2026-12-07 06:13 UTC | WW-0068 Teil 2 Ergebnis eingetragen (rot, 1 Test), Paket-Wunsch
 2026-12-07 06:14 UTC | GP-0095 geliefert PR 294 grün
 2026-12-07 06:23 UTC | GP-0112 geliefert PR 296 grün; GP-0166 PR 295 X bestanden mit Hinweisen, Nacharbeit läuft
+2026-12-07 06:30 UTC | GP-0166 geliefert PR 295 grün, X bestanden; keine Helfer laufen
