@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` @ 700c4694 (oder aktueller Kopf); Paket-Wunsch Zugang 2 in STATUS.md, 7.12. 11:35 UTC. |
 | Klasse und Modell | S (Sonnet), Endprüfung X |
 | Abhängigkeiten | keine (sofort nehmbar) – **VORRANG vor GainPlate-Paketen** |
-| Bearbeiter und Prüfer | Zugang 2 · Teil 4 (Helfer Sonnet), genommen 12:02 UTC |
-| Ergebnis |  |
+| Bearbeiter und Prüfer | Zugang 2 · Teil 4 (Helfer Sonnet, geprüft von Steuerung Zugang 2); X-Prüfung läuft; Übernahme Wiederwert-Strang |
+| Ergebnis | Zwischenstand: PR 298 (Kopf b98d95f0, nur Apps/Wiederwert). Lauf 47817493338 auf 7a3e701a (Baum = PR-Kopf + nur aktive_apps.txt): App bauen (Wiederwert) grün, 449 Tests, 0 Fehler. Offener Befund des Bearbeiters: addOnly kann vorhandenes Album nicht finden → jedes Mal neues Album „Wiederwert“; X-Prüfung bewertet. |
 
 Angelegt von Zugang 1 am 07.12.2026 11:49 UTC. Eigener Zweig `claude/zugang2-ww-0072`, PR nach `claude/project-thread-e4wcma`.
