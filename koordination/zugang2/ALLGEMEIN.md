@@ -93,3 +93,6 @@ Urteil: Die Regeln von Zugang 2 (ein Chat je Bereich, Wechsel nach der ersten au
 - Pakete (Nummern in `koordination/aufgaben/`, auch `auftraege.md`) legt nur der Strang „Apps · Alle · Steuerung“ (Zugang 1) an, immer mit der nächsten freien Nummer über alle Ordner (`koordination/zugang1/gp_pakete.py` für GainPlate).
 - Der Koordinator („Apps · Koordination · Teil N“) und andere Stränge schreiben Wünsche als Zeile in den Abschnitt „Paket-Wünsche“ in `koordination/STATUS.md`; die Steuerung macht daraus Pakete und streicht die Zeile mit Paketnummer.
 - Anlass: 6.12. 16:23 UTC doppelte Nummern GP-0115 bis GP-0121.
+
+## Entscheidungen Niels, zwei Türen, Kontingent (Niels 7.12.2026 abends, über Zugang 2)
+Gültige Fassung: `koordination/STATUS.md` Abschnitt „Entscheidungen Niels“ (jede Runde zuerst lesen). Kurz: zwei gleichwertige Türen (Zugang 1 „Steuerung“, Zugang 2 „Apps · Alle · Teil 4“); jede Änderung sofort in STATUS und UEBERGABE; Reststand des Kontingents ins Lebenszeichen, schwere Arbeit nimmt der Zugang mit mehr Rest; Niels' Handgriffe 1–3 Wochen vorher ankündigen.

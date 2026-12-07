@@ -80,3 +80,4 @@
 2026-12-07 19:13 UTC | Runde: Wächter gestartet; Stränge laufen, Wiederwert vorn; CI-Vorrang wartet auf Niels | Vorrat SOFORT 12 | nicht ablesbar
 - 2026-12-07T19:48Z · Steuerung: Vorrat 12 sofort; keine neuen PRs
 2026-12-07 20:13 UTC | Runde: Wächter gestartet; Stränge laufen, Wiederwert vorn; CI-Vorrang wartet auf Niels | Vorrat SOFORT 12 | nicht ablesbar
+- 2026-12-07T20:49Z · Steuerung: Rest Konto 1 knapp (Sparmodus bis Mi 11:00); Vorrat 15 sofort; Entscheidungen Niels 7.12. abends als Regeln abgelegt; WW-0083–0087 aus Fahrplan

@@ -61,3 +61,6 @@ Urteil: Die Regeln von Zugang 2 (ein Chat je Bereich, Wechsel nach der ersten au
 ## Keine Test- oder Arbeitsaufträge an Niels (Niels 7.12.2026 10:15 UTC, über Zugang 2)
 
 Testen machen wir selbst. Niels bekommt keine Test- oder Arbeitsaufträge. Wo er doch etwas eintragen muss: Einfügehilfe Feld für Feld, Auswahl statt Tippen, vorgeschlagene Werte. Quelle: `koordination/zugang2/UEBERGABE.md`.
+
+## Entscheidungen Niels, zwei Türen, Kontingent (Niels 7.12.2026 abends, über Zugang 2)
+Gültige Fassung: `koordination/STATUS.md` Abschnitt „Entscheidungen Niels“ (jede Runde zuerst lesen). Kurz: zwei gleichwertige Türen (Zugang 1 „Steuerung“, Zugang 2 „Apps · Alle · Teil 4“); jede Änderung sofort in STATUS und UEBERGABE; Reststand des Kontingents ins Lebenszeichen, schwere Arbeit nimmt der Zugang mit mehr Rest; Niels' Handgriffe 1–3 Wochen vorher ankündigen.
