@@ -27,7 +27,7 @@
 
 /* Protection and defaults (navigation map 4.1, F5): watch without numbers */
 "prot4.watch.meals" = "%d meals logged today";
-"prot4.watch.calm" = "Without numbers, as set on your iPhone.";
+"prot4.watch.calm" = "No numbers here. Open GainPlate on your iPhone to adjust the view.";
 
 /* Paket P7 */
 "p7.watch.voice.title" = "Speak";
