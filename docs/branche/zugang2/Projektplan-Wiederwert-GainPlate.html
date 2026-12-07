@@ -1,0 +1,118 @@
+<title>Projektplan Wiederwert GainPlate</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+<style>
+/* VOICE work: Projektplan für den Inhaber
+   IDEA Kalender mit wenigen Blöcken für ihn und langen freien Strecken
+   PICTURE zwei App-Spuren als Wochenbalken mit Meilensteinen; darüber eine Spur „Du“ mit fünf Blöcken, dazwischen grüne Frei-Strecken
+   COLOUR weiß, Tinte, App-Violett Wiederwert, Teal GainPlate, Gelb = deine Blöcke, Grün = frei
+   TYPE Inter 800 + Inter
+   LAYOUT Befund, Kalender, deine Blöcke als Karten, Meilensteine je App, was im Hintergrund läuft */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101216);--ink:light-dark(#111318,#eceef2);--mut:light-dark(#5a606b,#9ba2ad);--line:light-dark(#e4e6eb,#272b33);--panel:light-dark(#f5f6f8,#181b21);--ww:light-dark(#5b3df5,#8f7bff);--gp:light-dark(#0f8f86,#3fd0c4);--you:light-dark(#e3a21a,#f0bf55);--youS:light-dark(#fbf1dc,#2e2613);--free:light-dark(#e6f4ec,#14281d);--freeT:light-dark(#176b3a,#6fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+main{max-width:1240px;margin:0 auto;padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(28px,4.2vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;font-weight:800;max-width:24ch}
+h2{font-size:24px;line-height:1.2;margin:52px 0 6px;font-weight:800}
+h2+p{color:var(--mut);margin:0 0 16px;max-width:80ch}
+.lead{color:var(--mut);max-width:80ch;margin:0 0 22px;font-size:17px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));gap:12px}
+.big div{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.big b{display:block;font-size:clamp(22px,3vw,32px);line-height:1.15;font-weight:800}
+.big span{font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto}
+.cal{min-width:980px;display:grid;gap:6px}
+.row{display:grid;grid-template-columns:11em repeat(17,minmax(0,1fr));gap:2px;align-items:center}
+.row h3{margin:0;font-size:14px}.row h3 small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.row i{height:26px;border-radius:5px;display:block;font:600 11px/26px Inter;font-style:normal;color:#fff;text-align:center;overflow:hidden;white-space:nowrap}
+.ww{background:var(--ww)}.gp{background:var(--gp)}.you{background:var(--you);color:#111!important}.free{background:var(--free);color:var(--freeT)!important}
+.ms{background:var(--ink)!important;color:var(--bg)!important}
+.hd span{font-size:11px;color:var(--mut);text-align:center}.hd b{font-size:11px;text-align:center}
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:12px}
+.bl{border-radius:14px;padding:16px;background:var(--youS);border:1px solid color-mix(in srgb,var(--you) 50%,transparent)}
+.bl.f{background:var(--free);border-color:transparent}
+.bl h3{margin:0 0 2px;font-size:17px}.bl .d{font-weight:600;font-size:14px}.bl .t{font-size:13px;color:var(--mut);margin-bottom:8px}
+.bl ul{margin:0;padding-left:18px;font-size:14.5px}.bl li{margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;border-bottom:2px solid var(--ink);padding:9px 8px;font-size:13px}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.note{font-size:13px;color:var(--mut);max-width:82ch}
+.box{border:1px solid var(--line);border-radius:14px;padding:16px 18px}.box h3{margin:0 0 8px;font-size:17px}.box ul{margin:0;padding-left:18px;font-size:14.5px}.box li{margin:4px 0}
+</style>
+<main>
+<h1>Fünf kurze Blöcke für dich bis Anfang Februar, dazwischen frei</h1>
+<p class="lead">Projektplan für Wiederwert und GainPlate, Stand 7.12.2026. Alle Termine sind Schätzungen. Deine Aufgaben sind gebündelt und so früh wie möglich gelegt. Jeder Block hat eine Spanne: Du erledigst ihn irgendwann darin, nicht an einem festen Tag.</p>
+<div class="big">
+<div><b style="color:var(--you)">≈ 4 Std.</b><span>deine Zeit insgesamt bis Anfang Februar, verteilt auf fünf Blöcke</span></div>
+<div><b style="color:var(--freeT)">24.12.–1.1.</b><span>längste freie Strecke, nichts zu tun</span></div>
+<div><b style="color:var(--ww)">2.–6.1.</b><span>Wiederwert erste Fassung einreichen (Kleinanzeigen, eBay)</span></div>
+<div><b style="color:var(--gp)">15.–20.1.</b><span>GainPlate einreichen</span></div>
+</div>
+
+<h2>Kalender</h2>
+<p>Ein Kästchen ist eine Woche ab Montag. Gelb sind deine Blöcke, grün ist frei, schwarz sind Meilensteine.</p>
+<div class="scroll"><div class="cal" id="cal"></div></div>
+
+<h2>Deine Blöcke</h2>
+<p>Ich kündige jeden Block im Wochenstatus eine Woche vorher an, mit der fertigen Liste. Alles ist vorbereitet, wenn der Block beginnt.</p>
+<div class="blocks" id="blocks"></div>
+
+<h2>Meilensteine</h2>
+<div class="cols">
+<div><h3 style="margin:0 0 8px"><span class="dot" style="background:var(--ww)"></span>Wiederwert</h3><table><tbody id="mww"></tbody></table></div>
+<div><h3 style="margin:0 0 8px"><span class="dot" style="background:var(--gp)"></span>GainPlate</h3><table><tbody id="mgp"></tbody></table></div>
+</div>
+<p class="note">Wiederwert hängt an einem offenen Punkt: Kleinanzeigen nimmt das Foto noch nicht an. Klappt das bis Block 1 nicht, verschiebt sich die erste Fassung um etwa eine Woche oder startet zunächst mit eBay allein. Das sage ich dir im Wochenstatus.</p>
+
+<h2>Was ohne dich läuft</h2>
+<div class="cols">
+<div class="box"><h3>Im Hintergrund</h3><ul>
+<li>GainPlate: Zugang 1 baut stündlich weiter</li>
+<li>Steuerung von Zugang 1 verteilt Pakete und gleicht die Zugänge nach Kontingent aus</li>
+<li>Apotheke: das Gehirn trainiert stündlich weiter</li>
+<li>Wochenstatus jeden Montag 8:43 Uhr aufs Handy</li>
+<li>Wiederwert: Arbeitsrunden alle 2 Stunden, sobald du sie einmal erlaubt hast (siehe Block 0)</li>
+</ul></div>
+<div class="box"><h3>Bedingungen</h3><ul>
+<li>Mac an, Benutzer „Claude Arbeit“ angemeldet (nur wechseln, nicht abmelden)</li>
+<li>Arbeit am Mac selbst geschieht, wenn der Apps-Chat aktiv ist; alles andere baut in der Cloud weiter</li>
+<li>Änderungen von dir gelten ab der nächsten Arbeitsrunde, egal in welcher der beiden Türen du sie sagst</li>
+</ul></div>
+</div>
+</main>
+<script>
+{
+const W=["7.12.","14.12.","21.12.","28.12.","4.1.","11.1.","18.1.","25.1.","1.2.","8.2.","15.2.","22.2.","1.3.","8.3.","15.3.","22.3.","29.3."];
+const C=[
+["Du","Blöcke und frei",[[1,1,"you","1"],[2,2,"you","2"],[3,3,"free","frei"],[4,4,"you","3"],[5,5,"free","frei"],[6,6,"you","4"],[7,7,"free","frei"],[8,9,"you","5"],[10,17,"free","frei, nur Wochenstatus"]]],
+["Wiederwert","Probe, Kern, eBay",[[1,4,"ww","Kleinanzeigen, Kern, eBay"],[5,5,"ms","1. Fassung"]]],
+["","Ausbau Deutschland",[[5,8,"ww","Flinkanzeigen, Vinted, Aussehen, Stapel"],[9,9,"ms","voll DE"]]],
+["","Weitere",[[10,12,"ww","iPad, iCloud, Mac"],[13,14,"ww","Österreich"],[15,17,"ww","Schweiz"]]],
+["GainPlate","Bauen, Test",[[1,2,"gp","fertig bauen"],[3,3,"ms","Test-Fassung"]]],
+["","Fehler, Freigabe",[[3,6,"gp","Fehler, KI-Prüflauf, Store"],[7,7,"ms","einreichen"]]],
+["","Danach",[[8,10,"gp","Pflege, Verbesserungen"],[11,13,"gp","iPad, Mac (nach Soll)"]]]];
+let h=`<div class="row hd"><span></span>${W.map((w,i)=>`<b>${i+1}</b>`).join("")}</div><div class="row hd"><span></span>${W.map(w=>`<span>${w}</span>`).join("")}</div>`;
+h+=C.map(r=>{let c="",p=1;r[2].forEach(s=>{if(s[0]>p)c+=`<i style="grid-column:${p+1}/${s[0]+1};visibility:hidden"></i>`;c+=`<i class="${s[2]}" style="grid-column:${s[0]+1}/${s[1]+2}">${s[3]}</i>`;p=s[1]+1});return `<div class="row"><h3>${r[0]}${r[1]?`<small>${r[1]}</small>`:""}</h3>${c}</div>`}).join("");
+document.getElementById("cal").innerHTML=h;
+const B=[
+["Block 0","jetzt, einmalig","1 Minute",["Arbeitsrunden für Wiederwert erlauben: im Apps-Chat „Arbeitsrunden ja“ schreiben und einmal bestätigen"],0],
+["Block 1","Mi 9.12. bis So 13.12.","etwa 60 Minuten am Stück",["Wiederwert: im iPhone-Fenster einmal auf „Alle Foto-Varianten testen“ tippen (ich bereite das bis 9.12. vor)","eBay-Entwicklerkonto anlegen, mit meiner Anleitung","Rechtstexte-Abo auswählen (ich lege dir zwei Angebote hin)","Mail an Flinkanzeigen freigeben (Entwurf liegt bereit)","GainPlate: Guthaben für den KI-Prüflauf aufladen, Vorschlag 20 € (Schätzung)","Zwei Ja oder Nein: eine App mit Ländereinstellung; erste Fassung nur Kleinanzeigen und eBay"],0],
+["Block 2","Sa 19.12. bis Mi 23.12.","etwa 2 Stunden",["GainPlate: Test-Fassung auf dem iPhone nach nummerierter Liste durchklicken","GainPlate: KI-Modell für den Start wählen (ich lege die Zahlen hin)","Wiederwert: Test-Fassung auf dem iPhone, ein echtes Inserat veröffentlichen und wieder löschen"],0],
+["Frei","Do 24.12. bis Fr 1.1.","nichts zu tun",["Die Arbeit läuft weiter, du hörst nur den Wochenstatus"],1],
+["Block 3","Sa 2.1. bis Mi 6.1.","etwa 15 Minuten",["Wiederwert: Store-Bilder und Texte ansehen","Ja zum Einreichen der ersten Fassung"],0],
+["Frei","Do 7.1. bis Mi 14.1.","nichts zu tun",["Wiederwert-Ausbau und GainPlate-Prüflauf laufen"],1],
+["Block 4","Do 15.1. bis Di 20.1.","etwa 20 Minuten",["GainPlate: Ergebnis des KI-Prüflaufs ansehen (eine Seite)","Ja zum Einreichen von GainPlate"],0],
+["Frei","Mi 21.1. bis Do 28.1.","nichts zu tun",[""],1],
+["Block 5","Fr 29.1. bis Mi 4.2.","etwa 15 Minuten",["Wiederwert: Ja zum vollen Umfang Deutschland","Ob wir bei Kleinanzeigen und willhaben anfragen (Entwurf liegt bereit)"],0],
+["Frei","ab Do 5.2.","nur Wochenstatus",["iPad, Mac, Österreich, Schweiz laufen. Neue Blöcke kündige ich mindestens 2 Wochen vorher an"],1]];
+document.getElementById("blocks").innerHTML=B.map(b=>`<div class="bl ${b[4]?"f":""}"><h3>${b[0]}</h3><div class="d">${b[1]}</div><div class="t">${b[2]}</div>${b[3][0]?`<ul>${b[3].map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</div>`).join("");
+const MW=[["bis 14.12.","Probe: Foto geklärt, Formular voll ausgefüllt"],["2.–6.1.","Erste Fassung eingereicht: Kleinanzeigen, eBay"],["29.1.–4.2.","Voller Umfang Deutschland: plus Flinkanzeigen, Vinted, Aussehen, Stapel, Preise"],["bis 22.2.","iPad, iCloud, Mac"],["bis 8.3.","Österreich mit willhaben"],["bis 29.3.","Schweiz mit Ricardo, tutti"]];
+const MG=[["17.12.","Fertig gebaut"],["19.–23.12.","Test-Fassung auf deinem iPhone"],["bis 8.1.","Fehler aus deinem Test behoben"],["11.–14.1.","KI-Prüflauf mit verdeckten Fotos"],["15.–20.1.","Einreichen, im Store etwa Ende Januar"],["ab Februar","iPad und Mac nach demselben Muster wie Wiederwert"]];
+document.getElementById("mww").innerHTML=MW.map(m=>`<tr><td>${m[0]}</td><td>${m[1]}</td></tr>`).join("");
+document.getElementById("mgp").innerHTML=MG.map(m=>`<tr><td>${m[0]}</td><td>${m[1]}</td></tr>`).join("");
+}
+</script>
