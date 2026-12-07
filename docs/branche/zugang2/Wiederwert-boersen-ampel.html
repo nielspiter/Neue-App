@@ -1,0 +1,82 @@
+<title>Börsen-Ampel Wiederwert</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+<style>
+/* VOICE work: Entscheidungsvorlage für den Inhaber
+   IDEA Verkehrsampel: grün machen wir, gelb nach Klärung, rot nie
+   PICTURE die Ampel-Matrix Börse × Weg, farbige Felder
+   COLOUR weiß, Tinte, Ampelgrün/-gelb/-rot gedämpft
+   TYPE Inter 800 + Inter
+   LAYOUT oben drei Ampel-Spalten (was heißt grün/gelb/rot + wer macht es), darunter die Börsen-Tabelle, unten Stufenplan */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111418);--ink:light-dark(#111318,#eceef2);--mut:light-dark(#59606b,#9ba2ad);--line:light-dark(#e3e6eb,#262b33);--g:light-dark(#1f8a4c,#4cc47f);--y:light-dark(#b7791f,#f0b44a);--r:light-dark(#c0392b,#ff6b5b);--gb:light-dark(#e8f5ed,#15291e);--yb:light-dark(#fbf1df,#2e2614);--rb:light-dark(#fbe7e4,#331a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+main{max-width:1240px;margin:0 auto;padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(30px,4.5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:800}
+h2{font-size:22px;margin:36px 0 10px}
+.lead{color:var(--mut);max-width:75ch;margin:0 0 20px}
+.lights{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:820px){.lights{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{border-radius:14px;padding:18px;border:1px solid var(--line)}
+.card h3{margin:0 0 6px;font-size:19px;display:flex;gap:10px;align-items:center}
+.dot{width:16px;height:16px;border-radius:50%;flex:none}
+.g{background:var(--gb)}.y{background:var(--yb)}.r{background:var(--rb)}
+.g .dot{background:var(--g)}.y .dot{background:var(--y)}.r .dot{background:var(--r)}
+.card p{margin:0 0 8px;font-size:15px}.card ul{margin:0;padding-left:18px;font-size:15px}.who{font-size:14px;color:var(--mut);margin-top:10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;border-bottom:2px solid var(--ink);padding:8px}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.c{text-align:center;font-weight:600;white-space:nowrap}
+.pg{background:var(--gb)}.py{background:var(--yb)}.pr{background:var(--rb)}
+.note{font-size:13px;color:var(--mut)}
+ol li{margin:6px 0}
+</style>
+<main>
+<h1>Möglichst viele Börsen, ohne Kontosperren</h1>
+<p class="lead">Kurzfassung der beiden Recherchen für Wiederwert. Ein Weg funktioniert bei allen Börsen und ist sicher: der Einstell-Assistent, bei dem der Nutzer in seinem eigenen Konto selbst auf „Veröffentlichen“ tippt. Per Knopf direkt einstellen geht offiziell nur bei eBay, vielleicht später bei Ricardo und Etsy. Fernsteuerung des Browsers ist bei allen großen Börsen nach deren Regeln verboten.</p>
+
+<div class="lights">
+  <div class="card g"><h3><span class="dot"></span>Grün: machen wir</h3>
+    <p>Offiziell erlaubt und einfach.</p>
+    <ul><li><b>Einstell-Assistent für jede Börse:</b> Felder passend vorbereitet, Fotos als Album, Kopier-Knöpfe, Knopf „Börse öffnen“. Der Nutzer veröffentlicht selbst.</li><li><b>eBay per Kontoverbindung</b> über die offizielle Schnittstelle (DE, AT, CH)</li></ul>
+    <div class="who">So machen es: Kleidio (füllt vor, Nutzer klickt), List Perfectly, SellRaze und Closo bei eBay</div></div>
+  <div class="card y"><h3><span class="dot"></span>Gelb: nur nach Klärung</h3>
+    <p>Geduldet, ungeklärt oder nur mit Vertrag.</p>
+    <ul><li>Partner-Zugang bei Ricardo (CH), Etsy, Facebook (nur Firmen)</li><li>Kleinanzeigen per Knopf wie clasify: angeblich „abgestimmt“, nur mit gewerblichem PRO-Konto</li><li>eigene Wiederwert-Tastatur, die Felder nacheinander einfügt (Regeln dazu ungeklärt, Vinted streng)</li><li>willhaben: anfragen</li></ul>
+    <div class="who">So machen es: clasify (Kleinanzeigen, Vinted, willhaben „experimentell“)</div></div>
+  <div class="card r"><h3><span class="dot"></span>Rot: machen wir nicht</h3>
+    <p>Nach den Regeln der Börsen verboten, hohes Risiko für die Konten der Nutzer.</p>
+    <ul><li>Browser oder App der Börse fernsteuern (Bots)</li><li>Passwörter der Nutzer bei uns speichern und für sie einstellen</li><li>Daten oder Preise der Börsen automatisch auslesen</li></ul>
+    <div class="who">So machen es: Vendoo, Nifty, PrimeLister, FlowDino, die iOS-App „Crosslisting“, Flyp</div></div>
+</div>
+<p class="note">„Verboten“ heißt hier: Verstoß gegen die Nutzungsbedingungen der Börse, also Vertragsbruch mit Folge Kontosperre und möglichen Forderungen. Keine Rechtsberatung; vor dem Start einmal prüfen lassen.</p>
+
+<h2>Börse für Börse</h2>
+<div class="scroll"><table>
+<thead><tr><th>Börse</th><th>Land</th><th>Assistent</th><th>Direkt per Knopf</th><th>Automatik</th><th>Wer macht was</th></tr></thead>
+<tbody>
+<tr><td><b>eBay</b></td><td>DE AT CH</td><td class="c pg">grün</td><td class="c pg">grün (Schnittstelle, kleiner Server)</td><td class="c pr">rot</td><td>SellRaze und Closo per Schnittstelle; Vendoo per Erweiterung</td></tr>
+<tr><td><b>Kleinanzeigen</b></td><td>DE</td><td class="c pg">grün</td><td class="c py">gelb (nur PRO-Konto, Abstimmung)</td><td class="c pr">rot (Ziffer 5 der Regeln)</td><td>Kleidio füllt vor; clasify per Knopf mit PRO</td></tr>
+<tr><td><b>Vinted</b></td><td>DE AT CH u. a.</td><td class="c pg">grün</td><td class="c pr">nur gewerbliche Pro-Verkäufer</td><td class="c pr">rot (seit Okt. 2026 streng)</td><td>Crosslist hat sich zurückgezogen; Vendoo-Nutzer gesperrt</td></tr>
+<tr><td><b>willhaben</b></td><td>AT</td><td class="c pg">grün</td><td class="c py">gelb (anfragen)</td><td class="c pr">rot</td><td>clasify „experimentell“; Kleidio geplant</td></tr>
+<tr><td><b>Ricardo</b></td><td>CH</td><td class="c pg">grün</td><td class="c py">gelb (Partner-Schnittstelle, Vertrag)</td><td class="c pr">rot</td><td>Partner-Apps per Schnittstelle</td></tr>
+<tr><td><b>tutti.ch, anibis</b></td><td>CH</td><td class="c pg">grün</td><td class="c pr">keine Schnittstelle</td><td class="c pr">rot</td><td>–</td></tr>
+<tr><td><b>Facebook Marketplace</b></td><td>alle</td><td class="c pg">grün</td><td class="c py">gelb (nur Firmen-Partnerprogramm)</td><td class="c pr">rot</td><td>SellRaze, Vendoo, Flyp per Erweiterung</td></tr>
+<tr><td><b>Shpock</b></td><td>DE AT</td><td class="c pg">grün</td><td class="c pr">keine Schnittstelle</td><td class="c pr">rot</td><td>–</td></tr>
+<tr><td><b>Etsy</b> (Vintage, Handgemacht)</td><td>alle</td><td class="c pg">grün</td><td class="c py">gelb (Schnittstelle mit Freigabe)*</td><td class="c pr">rot</td><td>Vendoo, Flyp</td></tr>
+<tr><td><b>markt.de, Quoka</b></td><td>DE</td><td class="c pg">grün</td><td class="c py">ungeprüft*</td><td class="c pr">rot</td><td>–</td></tr>
+<tr><td><b>Hood.de</b></td><td>DE</td><td class="c pg">grün</td><td class="c py">Schnittstelle für Händler, ungeprüft*</td><td class="c pr">rot</td><td>–</td></tr>
+<tr><td><b>Amazon</b></td><td>DE</td><td class="c py">kaum für Privatleute</td><td class="c py">nur gewerblich*</td><td class="c pr">rot</td><td>–</td></tr>
+<tr><td><b>momox, rebuy</b> (Ankauf)</td><td>DE AT</td><td class="c pg">grün: Ankaufspreis vergleichen, Link öffnen*</td><td class="c pr">–</td><td class="c pr">rot</td><td>–</td></tr>
+</tbody></table></div>
+<p class="note">* nicht aus den beiden Recherchen, sondern eigener Kenntnisstand, noch zu prüfen. Alle anderen Angaben mit Quellen in den Recherche-Seiten.</p>
+
+<h2>Was wir machen, in drei Stufen</h2>
+<ol>
+<li><b>Sofort, ohne Server:</b> Einstell-Assistent für alle Börsen der Tabelle, je Land passend (DE: eBay, Kleinanzeigen, Vinted; AT: willhaben statt Kleinanzeigen; CH: Ricardo, tutti). Ziel unter 2 Minuten je Börse.</li>
+<li><b>Mit kleinem Server:</b> eBay-Konto verbinden und per Knopf einstellen. Vorher fragen, bevor wir etwas im eBay-Konto anlegen.</li>
+<li><b>Später, nach Gespräch:</b> Partner-Anfragen bei Ricardo, willhaben, Kleinanzeigen und Etsy. Jede Zusage macht aus Gelb ein Grün.</li>
+</ol>
+</main>
