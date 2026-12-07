@@ -2,3 +2,4 @@
 # Bis etwa 9.12.2026 nur GainPlate (Neuaufbau mit Cal AI als Leitbild); danach Wiederwert wieder dazu.
 # Datei leeren oder löschen hebt die Pause auf.
 GainPlate
+Wiederwert
