@@ -485,7 +485,7 @@ struct SellPlanView: View {
         .onAppear {
             guard NewSurface.isOn else { return }
             soldOn = SoldElsewhere.soldPlatform(item)
-            stillOnline = SoldElsewhere.others(of: item)
+            stillOnline = SoldElsewhere.prefill(of: item, soldOn: soldOn)
         }
     }
 
@@ -510,6 +510,10 @@ struct SellPlanView: View {
                     .accessibilityLabel(T("sold.stillOnline.a11y", platform.name))
                 }
             }
+            if NewSurface.isOn, !SoldElsewhere.listedPlatforms(of: item).isEmpty {
+                Text(T("sold.stillOnline.fromListed")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Text(T("sold.stillOnline.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -523,14 +527,24 @@ struct SellPlanView: View {
             }
             .pickerStyle(.menu)
             .accessibilityLabel(T("sold.soldOn"))
-            .onChange(of: soldOn) { _, new in stillOnline.removeAll { $0 == new } }
+            .onChange(of: soldOn) { old, new in soldOnChanged(from: old, to: new) }
         } else {
             Picker(T("sold.soldOn"), selection: $soldOn) {
                 ForEach(ListingPlatform.allCases) { Text($0.name).tag($0) }
             }
             .pickerStyle(.segmented)
             .accessibilityLabel(T("sold.soldOn"))
-            .onChange(of: soldOn) { _, new in stillOnline.removeAll { $0 == new } }
+            .onChange(of: soldOn) { old, new in soldOnChanged(from: old, to: new) }
+        }
+    }
+
+    /// WW-0075 (nur neue Oberfläche): Häkchen „eingestellt“ bleibt beim Umschalten der Verkaufs-Plattform erhalten.
+    private func soldOnChanged(from old: ListingPlatform, to new: ListingPlatform) {
+        if NewSurface.isOn {
+            stillOnline = SoldElsewhere.switched(online: stillOnline, from: old, to: new,
+                                                 listed: SoldElsewhere.listedPlatforms(of: item))
+        } else {
+            stillOnline.removeAll { $0 == new }
         }
     }
 
