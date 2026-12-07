@@ -7,7 +7,7 @@
 | Eingaben | rszyxa @ 8702b1dd plus PR 292; Paket-Wunsch in STATUS.md. |
 | Klasse und Modell | M (Opus), Endprüfung X |
 | Abhängigkeiten | nach PR 292 (GP-0163) auf dem Kopf; sonst sofort nehmbar |
-| Bearbeiter und Prüfer | Zugang 2 (Teil 3, Opus-Helfer); X-Prüfung (frischer Opus) läuft; Übernahme GainPlate-Strang |
-| Ergebnis | Geliefert 2026-12-07 05:09 UTC: PR https://github.com/nielspiter/Neue-App/pull/293 (Kopf df3d2d87). Schutzfall/zahlenarm: keine kcal/Summen/Eiweiß/Ziele/Gewicht/Gläserzahl an die Uhr (dataSparse), Mahlzeiten nur Kennung+Uhrzeit („Mahlzeit um 12:30“), Favoriten ausgeblendet (vorläufig, Frage an Niels), App-Group ohne Name/kcal/Eiweiß; Format kompatibel. 6 Tests. CI grün: Executed 2039 tests, 1 skipped, 0 failures. Uhr-Code nicht kompiliert (CI baut GainPlateWatch nicht). X läuft. |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 3, Opus-Helfer); X-Prüfung frischer Opus: bestanden ohne Textänderung; Übernahme GainPlate-Strang |
+| Ergebnis | Geliefert 2026-12-07 05:11 UTC: PR https://github.com/nielspiter/Neue-App/pull/293 (Kopf df3d2d87, CI grün: Executed 2039 tests, 0 failures). X bestanden: einziger Sendeweg updateApplicationContext, dataSparse leert alle Zahlen/Namen/Favoriten; Uhr-Anzeige ohne Zahlen/Namen; alte Formate lesbar; kein Compiler-Verdacht im Uhr-Code (nicht kompiliert). Hinweise → Paket-Wunsch. |
 
 Angelegt von Zugang 1 am 07.12.2026 04:48 UTC. Eigener Zweig `claude/zugang2-gp-0164`, PR nach `claude/project-thread-rszyxa`.
