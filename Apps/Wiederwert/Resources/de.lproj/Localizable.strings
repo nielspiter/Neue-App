@@ -319,6 +319,10 @@
 "share.photoDenied.title" = "Wiederwert darf keine Fotos sichern";
 "share.photoDenied.body" = "Das Foto wurde nicht gesichert, deshalb ist %1$@ noch zu. Erlaube Wiederwert in den iPhone-Einstellungen unter Fotos, Fotos hinzuzufügen. Oder öffne %1$@ ohne Foto und wähle es dort selbst aus.";
 "share.photoDenied.action" = "Einstellungen öffnen";
+"photoPrep.noAccess.title" = "Wiederwert darf keine Fotos ablegen";
+"photoPrep.noAccess.body" = "Die Fotos liegen nicht oben in deiner Mediathek. Erlaube Wiederwert in den iPhone-Einstellungen unter Fotos, Fotos hinzuzufügen. Du kannst die Börse auch so öffnen und die Fotos dort selbst auswählen.";
+"photoPrep.failed.title" = "Fotos nicht abgelegt";
+"photoPrep.failed.body" = "Das iPhone hat die Fotos nicht angenommen. Du kannst die Börse trotzdem öffnen und die Fotos dort selbst auswählen.";
 "stack.row.check" = "Angaben bestätigen";
 "stack.online" = "Ist online";
 "stack.plan" = "Verkauf weiter begleiten";
