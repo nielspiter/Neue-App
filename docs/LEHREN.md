@@ -106,7 +106,8 @@ Ein Leistungstest mit gemeinsamer Grenze 50 ms für die ganze Heute-Seite war au
 
 ## 2026-12-06 · Release-Bau kann abstürzen, wo Debug grün ist (Wiederwert, Build 124)
 - Befund: Gemeinsamer Lauf WW-0061 auf f8b5b8a0 grün (392 Tests), TestFlight-Bau trotzdem gescheitert: Swift 6.3.3 „verification error … OwnershipModelEliminator“ nur im optimierten Bau, in `SellPlanView.stepBack` (Abschluss von `WWMotion.change` mit Änderungen am SwiftData-Teil).
-- Umgehung: Rumpf in eigene Funktion (e4wcma 6ea55883).
+- Umgehung: Rumpf in eigene Funktion (e4wcma 6ea55883) reichte **nicht**. Gelöst (Build 126, e4wcma c2f306b9): `WWMotion.change` mit `@MainActor @inline(never)`, `stepBack` direkt mit `withAnimation(WWMotion.animation(...))`.
+- Regel zusätzlich: Hilfsfunktionen, die einen Abschluss mit Änderungen an SwiftData-Teilen in `withAnimation` geben, mit `@inline(never)` markieren.
 - Regel: Gemeinsame Läufe vor TestFlight bauen zusätzlich `-configuration Release` (Simulator reicht). Handbuch Teil C, Schritt 5.
 
 ## 2026-12-07 · Tests mit echter Uhrzeit kippen um Mitternacht (GainPlate)

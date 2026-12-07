@@ -196,7 +196,8 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
 - **fest** Vor jedem TestFlight-Hochladen auch einen optimierten Bau (Release) prüfen, nicht nur den Testlauf (Debug):
   Swift 6.3.3 stürzte nur in Release ab („verification error … OwnershipModelEliminator“, Wiederwert
   `SellPlanView.stepBack`, Animations-Abschluss mit Änderung am SwiftData-Teil; Build 124 gescheitert trotz grünem
-  WW-0061, umgangen in e4wcma 6ea55883 mit eigener Funktion). Gemeinsame Läufe bauen darum zusätzlich Release.
+  WW-0061; gelöst in e4wcma c2f306b9, Build 126). Gemeinsame Läufe bauen darum zusätzlich Release. Hilfsfunktionen, die
+  einen Abschluss mit SwiftData-Änderungen in `withAnimation` geben, bekommen `@MainActor @inline(never)`.
 - **fest** Tests nie mit der echten Uhrzeit (`Date()`), immer fester Zeitpunkt und feste Zeitzone: GainPlate-Kopf
   dd3a09ca wurde um 00:03 UTC rot, weil „heute 12:00“ kurz nach Mitternacht in der Zukunft lag.
 - **fest** Datei-übergreifende Prüftests (z. B. GainPlate D237, D276, D283) stehen in jedem Paket; nach Übernahme
