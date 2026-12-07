@@ -898,6 +898,24 @@
 "widgets.step.2" = "Tipp oben links auf „Bearbeiten“ und dann auf „Widget hinzufügen“ (bei älteren iOS-Versionen auf „+“).";
 "widgets.step.3" = "Such nach „GainPlate“, wähl eine Größe und tipp auf „Widget hinzufügen“.";
 "widgets.lock" = "Für den Sperrbildschirm: Sperrbildschirm lange drücken, „Anpassen“ und „Sperrbildschirm“ wählen, ins Feld für Widgets tippen und GainPlate wählen.";
+"gp154.preview.title" = "Vorschau";
+"gp154.preview.sample" = "Beispielzahlen. Deine Widgets zeigen deine eigenen Werte.";
+"gp154.day.name" = "Dein Tag";
+"gp154.day.d" = "Zeigt, was heute noch offen ist, was du gegessen hast, dein Eiweiß oder die Woche. Das wählst du selbst. Klein, mittel, groß und auf dem Sperrbildschirm, dort ab Werk ohne Zahlen.";
+"gp154.photo.name" = "Foto";
+"gp154.photo.d" = "Ein Tipp öffnet gleich die Kamera. Klein und auf dem Sperrbildschirm.";
+"gp154.photo.cta" = "Mahlzeit fotografieren";
+"gp154.quick.name" = "Schnell eintragen";
+"gp154.quick.d" = "Die letzte Mahlzeit nochmal und ein Glas Wasser, mit einem Tipp. Klein und mittel.";
+"gp154.quick.repeat" = "Nochmal";
+"gp154.quick.water" = "+1 Glas";
+"gp154.how.title" = "Wie hinzufügen?";
+"gp154.step.1" = "Halte auf dem Home-Bildschirm eine freie Stelle gedrückt.";
+"gp154.step.2" = "Tippe oben links auf „+“ oder auf „Bearbeiten“ und „Widget hinzufügen“.";
+"gp154.step.3" = "Suche „GainPlate“ und wähle ein Widget und eine Größe.";
+"gp154.step.4" = "Tippe auf „Widget hinzufügen“. Fertig.";
+"gp154.step.a11y" = "Schritt %1$d: %2$@";
+"gp154.note" = "Widgets zeigen nur, was GainPlate schon weiß, und laden nichts aus dem Internet. Was ein Widget zeigt, kann jeder sehen, der deinen Bildschirm sieht, auch bei gesperrtem iPhone.";
 
 /* Siri und Kurzbefehle (30.11.) */
 "siri.title" = "Siri-Kurzbefehle";

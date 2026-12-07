@@ -282,7 +282,12 @@ struct SettingsDestination: View {
         case .watch: WatchInfoView()
         case .widgets:
             SimpleSettingsPage(page: .widgets) {
-                Section { WidgetShowcase() }
+                // GP-0154 (D306): Stufe 2 mit Vorschau und „Wie hinzufügen?“; Stufe 1 bleibt die bisherige Seite.
+                if Z2WidgetsPage.isOn() {
+                    Z2WidgetsPageView()
+                } else {
+                    Section { WidgetShowcase() }
+                }
                 WidgetNumbersSection()
             }
         case .siri: SimpleSettingsPage(page: .siri) { Section { ShortcutsInfo() } }
