@@ -93,3 +93,4 @@
 2026-12-07 23:15 UTC | Konto 1 Dauerlauf GainPlate: GP-0156 (PR 306, 2068 Tests) und GP-0171 (PR 309, 2066 Tests) grün, an Koordinator gemeldet; GP-0172 PR 310 und GP-0173 PR 311 in der CI; GP-0174 gebaut
 2026-12-07 23:13 UTC | Runde: Wächter gestartet; Dauerlauf GP läuft (PR 310/311 in CI), WW-Dauerlauf stand still → weitergeschickt; eingemischt GP 304/306/309, WW 305/307/308 | nicht ablesbar
 2026-12-07 23:30 UTC | Konto 1 Dauerlauf GainPlate: GP-0173 grün (PR 311, 2065 Tests); GP-0172 (PR 310, neu nach Einmischen) und GP-0174 (PR 313) in der CI; GP-0175 gebaut; zusammengeführt bisher 303, 304, 306, 309
+- 2026-12-07T23:48Z · Steuerung: Übernahme durch Koordination Teil 1 bestätigt (00:05 UTC); stündliche Runde trig_014pQogu3ABeypgB7ouFRPLS gelöscht; Schleife/Überplanung/Modell-Prüfung bis Mi 11:00 Wien behalten
