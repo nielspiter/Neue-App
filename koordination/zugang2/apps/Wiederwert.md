@@ -24,3 +24,5 @@ Sammelzweig: `claude/project-thread-e4wcma` (Wiederwert-Strang führt zusammen).
 - In Arbeit: Datenblatt gegen Übertragung (PR 184, Nachbesserung nach Endprüfung), großer Stapel 500 Teile.
 - Gemeldet an Zugang 1: „Angebot prüfen“ – Modus erreicht die KI nicht (Rezept resale.ts).
 - Offene Rechtsfragen für Niels: App-Texte und Prüfhinweise für Apple enthalten noch Training/„speichert nichts“; IP-Adresse bei Cloudflare/eBay; Bildschirmfotos fremder Inserate an OpenAI.
+
+- 7.12.2026 ca. 01:55 UTC: Konkurrenz-Vergleich geliefert, PR 287 (Apps/Wiederwert/docs/konkurrenz-vergleich.md; SOLL.md unverändert). Maßstab SellRaze, dazu Kleinanzeigen, Vinted, eBay. Top-Schwäche SellRaze: Abo-Falle (101 von 238 kritischen Bewertungen). 8 Vorschläge (Gerätetest Übergabe, Einfügehilfe Feld für Feld, Monatszähler, „Abo verwalten“, „Ähnliches Teil“/Textbausteine, Sicherung als Datei, drei Preis-Knöpfe, willhaben). Offene Fragen an Niels: Abschnitt 8 (Einmal-Paket, willhaben jetzt/später, Gestaltung Stufe 2, Preis-Knöpfe vs. „kein Preisurteil“). Grafik-Seite als Artifact veröffentlicht. Videos: 32 neue (0,87 Mio. Tokens).
