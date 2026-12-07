@@ -175,6 +175,9 @@ final class ClosetItem {
     var lengthCm: Double = 0
     var widthCm: Double = 0
     var heightCm: Double = 0
+    /// DA-Z2-0011: Einkaufspreis, freiwillig, nur lokal am Teil (0 = nicht eingetragen). Geht nie in eine Anfrage, ein Inserat oder die CSV;
+    /// er speist nur den Gewinn unter Einnahmen (`EarningsPeriods`).
+    var purchasePrice: Double = 0
     /// DA-Z2-0014: Plattformen, auf denen das Teil beim Verkauf zusätzlich noch online war (Kennungen wie "ebay", mit Komma getrennt).
     /// Nur lokal; mit Standardwert, damit ältere Daten ohne Verlust weiterlaufen (leichte Migration).
     var onlinePlatformsRaw: String = ""
