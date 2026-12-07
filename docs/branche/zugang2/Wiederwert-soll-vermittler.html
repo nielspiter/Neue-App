@@ -1,149 +1,271 @@
-<title>Soll-Konzept Inserate Übergabe</title>
+<title>Wiederwert Soll-Konzept</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
 <style>
-/* VOICE work: Entscheidungsvorlage für den Inhaber
-   IDEA Landkarte der Brücken: welcher Vermittler kommt auf welchem Weg in welche Börse; Wiederwert sucht den besten erlaubten Weg
-   PICTURE Brücken-Leiter (von „offiziell“ bis „verboten“) mit allen Vermittlern als Marken, DE/EU vs. international; dazu Stufen 1–3 aus dem Video
-   COLOUR weiß, Tinte, Violett = Wiederwert, Ampel grün/gelb/rot für Recht, Grau für andere
+/* VOICE work: Soll-Konzept für den Inhaber, Entscheidungsvorlage
+   IDEA drei Tipper im Kern, alles Weitere klappt erst auf, wenn es gebraucht wird
+   PICTURE vier Telefon-Bildschirme des Kernablaufs; darunter die Kaskade als Treppe; dann Vergleich
+   COLOUR weiß, Tinte, Violett der App als Erkennungsfarbe; Grün/Gelb/Rot nur für Urteile
    TYPE Inter 800 + Inter
-   LAYOUT Befund, Brücken-Leiter, Zielbild je Land, Video-Anforderungen, Abwägung, Soll in Stufen, Entscheidungen */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111418);--ink:light-dark(#111318,#eceef2);--mut:light-dark(#59606b,#9ba2ad);--line:light-dark(#e3e6eb,#262b33);--v:light-dark(#5b3fd6,#a48bff);--vb:light-dark(#efeafe,#221a3f);--g:light-dark(#1f8a4c,#4cc47f);--y:light-dark(#b7791f,#f0b44a);--r:light-dark(#d23a2a,#ff6b5b);--gz:light-dark(#e8f5ed,#15291e);--yz:light-dark(#fbf1df,#2e2614);--rz:light-dark(#fbe7e4,#331a17);--panel:light-dark(#f6f7f9,#171a20);--chip:light-dark(#eef0f3,#22262e)}
+   LAYOUT Befund-Titel, Telefone volle Breite, Kaskade, Vergleichstabelle, Prüfstand, Börsen, offene Punkte */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101216);--ink:light-dark(#111318,#eceef2);--mut:light-dark(#5a606b,#9ba2ad);--line:light-dark(#e4e6eb,#272b33);--panel:light-dark(#f5f6f8,#181b21);--v:light-dark(#5b3df5,#8f7bff);--vs:light-dark(#efecff,#221c45);--onv:#fff;--ok:light-dark(#e6f4ec,#14281d);--okt:light-dark(#176b3a,#6fd39a);--mid:light-dark(#fbf1dc,#2e2613);--midt:light-dark(#8a5a00,#e5b85a);--no:light-dark(#fbe6e3,#331a17);--not:light-dark(#b3261a,#ff8a7c);--scr:light-dark(#fff,#0c0d10)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
 main{max-width:1240px;margin:0 auto;padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-h1{font-size:clamp(30px,4.5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800;max-width:26ch}
-h2{font-size:22px;margin:46px 0 6px}
-h2+p{color:var(--mut);margin:0 0 14px;max-width:82ch}
-.lead{color:var(--mut);max-width:84ch;margin:0 0 18px}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
-nav a{font-size:14px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none}
+h1{font-size:clamp(30px,4.6vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;font-weight:800;max-width:22ch}
+h2{font-size:24px;line-height:1.2;margin:56px 0 6px;font-weight:800;letter-spacing:-.01em}
+h2+p{color:var(--mut);margin:0 0 18px;max-width:78ch}
+.lead{color:var(--mut);max-width:78ch;margin:0 0 22px;font-size:17px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr));gap:12px}
+.big div{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.big b{display:block;font-size:clamp(26px,3.6vw,38px);line-height:1.1;font-weight:800;color:var(--v)}
+.big span{font-size:14px;color:var(--mut)}
+/* Telefone */
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:22px 18px;align-items:start}
+.step{display:grid;gap:10px;justify-items:center}
+.step p{margin:0;font-size:14px;color:var(--mut);max-width:30ch;text-align:center}
+.step h3{margin:0;font-size:16px;text-align:center}
+.ph{width:225px;height:440px;border:7px solid var(--ink);border-radius:34px;background:var(--scr);padding:16px 13px 12px;display:flex;flex-direction:column;gap:9px;font-size:12px;line-height:1.35;overflow:hidden}
+.ph .t{font-weight:800;font-size:17px;letter-spacing:-.01em}
+.ph .s{color:var(--mut);font-size:11px}
+.num{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.num small{font-size:12px;font-weight:600;color:var(--mut);letter-spacing:0}
+.tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.tiles div{background:var(--panel);border-radius:11px;padding:7px 6px;text-align:center}
+.tiles b{display:block;font-size:15px}.tiles span{font-size:9.5px;color:var(--mut)}
+.btn{background:var(--ink);color:var(--bg);border-radius:999px;padding:11px;text-align:center;font-weight:600;font-size:13px}
+.btn.v{background:var(--v);color:var(--onv)}
+.btn.g{background:var(--panel);color:var(--ink)}
+.sp{flex:1}
+.card{background:var(--panel);border-radius:13px;padding:9px 10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.chk{width:17px;height:17px;border-radius:6px;background:var(--v);color:var(--onv);display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}
+.chk.o{background:transparent;border:1.5px solid var(--line)}
+.pic{background:linear-gradient(135deg,var(--vs),var(--panel));border-radius:12px;height:92px;display:grid;place-items:center;color:var(--mut);font-size:11px}
+.grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.grid6 i{aspect-ratio:1;border-radius:8px;background:linear-gradient(135deg,var(--vs),var(--panel));position:relative;display:block}
+.grid6 i.on::after{content:"✓";position:absolute;right:3px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--v);color:var(--onv);font:800 9px/14px Inter;text-align:center}
+.pill{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--vs);color:var(--v)}
+.price{font-size:26px;font-weight:800;letter-spacing:-.02em}
+/* Kaskade */
+.casc{display:grid;gap:8px}
+.cs{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1.3fr) minmax(0,1fr);gap:14px;padding:13px 16px;border-radius:12px;background:var(--panel);align-items:start}
+.cs:nth-child(1){margin-right:0}
+@media(min-width:900px){.cs:nth-child(2){margin-left:2%}.cs:nth-child(3){margin-left:4%}.cs:nth-child(4){margin-left:6%}.cs:nth-child(5){margin-left:8%}.cs:nth-child(6){margin-left:10%}.cs:nth-child(7){margin-left:12%}}
+@media(max-width:760px){.cs{grid-template-columns:minmax(0,1fr);gap:4px}}
+.cs b{font-size:15px}.cs .w{font-size:12px;font-weight:600;color:var(--v);text-transform:uppercase;letter-spacing:.04em;display:block}
+.cs p{margin:0;font-size:14.5px}.cs .src{font-size:13px;color:var(--mut)}
+/* Tabellen */
 .scroll{overflow-x:auto}
-.ladder{min-width:860px;display:grid;grid-template-columns:15em minmax(0,1fr) minmax(0,1fr) 6.5em;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.ladder>div{padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}
-.ladder .hd{font-weight:700;font-size:13px;background:var(--panel)}
-.ladder .rung b{display:block}.ladder .rung small{color:var(--mut);font-size:12px}
-.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--chip);margin:2px 4px 2px 0;white-space:nowrap}
-.chip.us{background:var(--vb);color:var(--v);font-weight:700;border:1.5px solid var(--v)}
-.amp{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
-.ag{background:var(--gz)}.ay{background:var(--yz)}.ar{background:var(--rz)}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th{text-align:left;border-bottom:2px solid var(--ink);padding:8px;vertical-align:bottom}
-td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
-.wide{min-width:820px}
-.stufen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-@media(max-width:820px){.stufen{grid-template-columns:minmax(0,1fr)}}
-.sf{border:2px solid var(--v);background:var(--vb);border-radius:14px;padding:16px}
-.sf b{font-size:13px;color:var(--v)}.sf h3{margin:2px 0 8px;font-size:19px}.sf p{margin:0 0 8px;font-size:15px}.sf ul{margin:0;padding-left:18px;font-size:14px}
-.q{font-size:13px;color:var(--mut);font-style:italic}
-.crit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18em),1fr));gap:10px}
-.crit div{border:1px solid var(--line);border-left:4px solid var(--r);border-radius:10px;padding:10px 12px;font-size:14px}
-.crit div b{display:block}.crit div span{color:var(--mut);font-size:13px}
-.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-@media(max-width:820px){.opts{grid-template-columns:minmax(0,1fr)}}
-.op{border:1px solid var(--line);border-radius:14px;padding:16px}
-.op.rec{border:2px solid var(--v);background:var(--vb)}
-.op h3{margin:0 0 6px;font-size:18px}.op p{margin:0 0 6px;font-size:14px}
-.bar{display:grid;grid-template-columns:9em minmax(0,1fr) 6em;gap:10px;align-items:center;font-size:13px;margin:6px 0}
-.bar div{height:16px;border-radius:4px}.bar em{font-style:normal;text-align:right;white-space:nowrap}
-.dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));gap:12px}
-.dc{border:1px solid var(--line);border-left:4px solid var(--v);border-radius:10px;padding:12px 14px}
-.dc b{display:block;margin-bottom:4px}.dc p{margin:0;font-size:14px}
-.note{font-size:13px;color:var(--mut)}
-.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--v);color:#fff;white-space:nowrap}
-.pill.l{background:var(--mut)}
+th{text-align:left;border-bottom:2px solid var(--ink);padding:9px 8px;vertical-align:bottom;font-size:13px}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600}
+.cmp{min-width:980px}
+.cmp td{border:2px solid var(--bg)}
+.cmp th:last-child,.cmp td:last-child{background:var(--vs)}
+.y{background:var(--ok)}.m{background:var(--mid)}.n{background:var(--no)}
+.y u,.m u,.n u{text-decoration:none;font-weight:800;display:block;font-size:12px;letter-spacing:.03em}
+.y u{color:var(--okt)}.m u{color:var(--midt)}.n u{color:var(--not)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));gap:14px}
+.box{border-radius:14px;padding:16px 18px}
+.box h3{margin:0 0 8px;font-size:17px}.box ul{margin:0;padding-left:18px;font-size:15px}.box li{margin:5px 0}
+.box.b{border:1px solid var(--line)}
+.q{border-left:4px solid var(--v);padding:2px 0 2px 14px;margin:0}
+.q i{color:var(--mut);font-style:normal;font-size:13px}
+.note{font-size:13px;color:var(--mut);max-width:80ch}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.sw span{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 6px;font-size:13px}
+.sw i{width:22px;height:22px;border-radius:50%;display:block;border:1px solid var(--line)}
 </style>
 <main>
-<h1>Vollautomatisch kann es in DACH kein Vermittler, halbautomatisch können wir besser sein als alle</h1>
-<p class="lead">Neu aufgebaut nach deinem Video vom 7.12. und deiner Vorgabe: kein Vergleich mit den Börsen, nur mit Vermittler-Apps, die viele Teile für mehrere Börsen vorbereiten und weitergeben. Grundlage: über 40 Vermittler weltweit, 18 ausgewertete Videos, rund 30 App-Store-Seiten, Technik-Prüfung je Börse, dein Kommentar im Video (Zeitstempel unten).</p>
-<nav><a href="#leiter">Brücken aller Vermittler</a><a href="#land">Dein Zielbild je Land</a><a href="#video">Aus deinem Video</a><a href="#abw">Weitermachen oder einstellen</a><a href="#soll">Soll in drei Stufen</a><a href="#dec">Entscheidungen</a></nav>
-
-<h2 id="leiter">Wie kommen die Vermittler in die Börse?</h2>
-<p>Jede Zeile ist eine Brücke, oben sicher, unten verboten. In den Spalten: welche Vermittler sie nutzen, in Deutschland/Europa und international. Violett: wo Wiederwert hin will.</p>
-<div class="scroll"><div class="ladder" id="ladder"></div></div>
-<p class="note">Befund: Offiziell und für jeden nutzbar ist weltweit fast nur die eBay-Schnittstelle. Kooperationen (Vendoo mit Depop, Mercari) bekommen nur große Firmen, oft erst nach Monaten. Für Kleinanzeigen, willhaben und Vinted hat kein Vermittler eine iPhone-Brücke: keine Tastatur, keine Safari-Hilfe. Die deutschen Apps sind beim Text gut, bei der Übergabe aber nicht schneller als Handarbeit.</p>
-
-<h2 id="land">Dein Zielbild je Land, ehrlich geprüft</h2>
-<p>„Deutschland eBay vollautomatisch, Österreich willhaben automatisch“.</p>
-<div class="scroll"><table class="wide"><thead><tr><th>Land</th><th>Börse</th><th>Vollautomatisch?</th><th>Warum</th><th>Unser bester Weg</th></tr></thead><tbody id="landT"></tbody></table></div>
-
-<h2 id="video">Was du im Video sagst</h2>
-<p>Abschrift deines Kommentars (16:42 Min., automatisch erkannt, kleine Hörfehler möglich). Deine Stufen sind die Grundlage des Soll-Konzepts.</p>
-<div class="stufen">
-<div class="sf"><b>Stufe 1 · 07:02</b><h3>Ein Teil, vollautomatisch</h3><p>Ein Foto → komplett vorformuliertes Angebot: Titel, Beschreibung mit etwas Werbewirkung, Preis, Paket und Größe vorausgewählt. Übernehmen oder mit wenigen Tippern ändern.</p><p class="q">„Weg A: 100 % übernehmen, Weg B: ein bisschen ändern“ (02:16–05:32)</p></div>
-<div class="sf"><b>Stufe 2 · 07:24</b><h3>Mehrere Teile</h3><p>Mehrere Artikel markieren, für jeden ein Angebot in gleicher Qualität.</p><p class="q">„der Mehrwert überhaupt dieser App“</p></div>
-<div class="sf"><b>Stufe 3 · 08:13–10:51</b><h3>Königsklasse</h3><p>1–10 Teile auf 1–5 Börsen, per Haken frei je Teil (Teil 1 auf 5 Börsen, Teil 2 auf 4), Foto–Teil–Börse richtig zugeordnet.</p><p class="q">Alleinstellungsmerkmal, auch für die USA</p></div>
+<h1>So leicht wie clasify, mit mehr dahinter</h1>
+<p class="lead">Soll-Konzept für Wiederwert, Fassung 3 vom 7.12.2026. Grundlage: dein clasify-Test (Film 6, Ton und Bildschirme ausgewertet), dein Test von Wiederwert (Film 4), die Webseite und Geschäftsbedingungen von clasify und der Vergleich von rund 40 Vermittler-Apps aus Deutschland, Europa und den USA.</p>
+<div class="big">
+<div><b>3 Tipper</b><span>vom Foto bis zum fertigen Inserat (clasify: 4, gemessen in deinem Video)</span></div>
+<div><b>1 Tipper</b><span>zum Veröffentlichen auf allen verbundenen Börsen (Wiederwert heute: 30 bis 50 je Teil und Börse)</span></div>
+<div><b>0 Menüs</b><span>im Kern. Zusatzfunktionen erscheinen erst, wenn sie gebraucht werden</span></div>
+<div><b>30 Fotos</b><span>auf einmal aus der Galerie, die App sortiert sie selbst zu Artikeln</span></div>
 </div>
-<h3 style="margin:22px 0 8px;font-size:17px">Deine Kritik, alle Punkte</h3>
-<div class="crit" id="crit"></div>
 
-<h2 id="abw">Weitermachen oder einstellen?</h2>
-<p>Drei Möglichkeiten, nüchtern gegeneinander. Zeit je Teil und Börse, ab fertigem Entwurf.</p>
-<div class="opts">
-<div class="op"><h3>A · Einstellen</h3><p>Ehrlich, wenn wir nur Kopieren können: dann sind wir nicht besser als Listed AI, FlipFast oder Handarbeit, und die Börsen-KIs sind gratis.</p><p><span class="amp ar">kein Mehrwert</span></p></div>
-<div class="op rec"><h3>B · Weitermachen, halbautomatisch (Empfehlung)</h3><p>Stapel, fertige Inserate je Börse, Wiederwert-Tastatur in allen Börsen-Apps, Fotos ganz oben, eBay per Schnittstelle sobald geklärt. Das bietet in DACH niemand.</p><p><span class="amp ag">machbar ohne Vertrag</span></p></div>
-<div class="op"><h3>C · Erst Kooperationen</h3><p>Warten auf willhaben, Kleinanzeigen, Ricardo. Ohne Firma und Nutzerzahlen unrealistisch; als zweiter Schritt sinnvoll.</p><p><span class="amp ay">Monate, ungewiss</span></p></div>
+<h2>Der Kern: drei Schritte, sonst nichts</h2>
+<p>Das sieht jeder Nutzer, auch beim allerersten Mal. Kein Einrichten vorher, keine Fragen, kein Kopieren.</p>
+<div class="phones">
+<div class="step"><div class="ph">
+<div class="s">Wiederwert</div>
+<div class="num">135 € <small>liegen bereit</small></div>
+<div class="tiles"><div><b>6</b><span>Artikel</span></div><div><b>4</b><span>inseriert</span></div><div><b>2</b><span>verkauft</span></div></div>
+<div class="card"><div class="row"><span>Wasserkocher</span><b>8 €</b></div><div class="row"><span>Winterjacke</span><b>45 €</b></div><div class="row"><span>Kinderrad</span><b>60 €</b></div></div>
+<div class="sp"></div>
+<div class="btn">＋ Artikel fotografieren</div>
+<div class="s" style="text-align:center">oder aus der Galerie wählen</div>
+</div><h3>Start</h3><p>Eine große Zahl, ein Knopf. Jede Kachel lässt sich antippen und zeigt die passende Liste. Das fehlt bei clasify, du hast es bemängelt.</p></div>
+
+<div class="step"><div class="ph">
+<div class="t">Fotos wählen</div>
+<div class="s">Alle antippen, die du verkaufen willst</div>
+<div class="grid6"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i></div>
+<div class="card"><span class="pill">erkannt</span> 7 Fotos, 3 Artikel</div>
+<div class="sp"></div>
+<div class="btn">3 Inserate erstellen</div>
+</div><h3>1 · Fotos</h3><p>Kamera oder Galerie. Erst im Keller 30 Fotos machen, später in Ruhe auswählen. Welche Fotos zu welchem Artikel gehören, erkennt die App selbst.</p></div>
+
+<div class="step"><div class="ph">
+<div class="pic">Foto 1 von 3</div>
+<div class="t" style="font-size:14px">Medion Wasserkocher Glas 1,5 l</div>
+<div class="s">Haushaltsgeräte · gebraucht, gut</div>
+<div><span class="price">8 €</span> <span class="s">üblich 6 bis 10 € ⌄</span></div>
+<div class="s">Funktioniert einwandfrei, Glas ohne Kratzer. Abholung oder Versand …</div>
+<div class="sp"></div>
+<div class="btn v">Inserieren</div>
+<div class="btn g">Nächster Artikel ›</div>
+</div><h3>2 · Fertig</h3><p>Titel, Text, Kategorie und Preis stehen schon drin. Der Preis ist gesetzt, die Spanne und die Begründung klappen bei Bedarf auf. Ändern geht durch Antippen.</p></div>
+
+<div class="step"><div class="ph">
+<div class="t">Wo inserieren?</div>
+<div class="card">
+<div class="row"><span>Kleinanzeigen</span><span class="chk">✓</span></div>
+<div class="row"><span>eBay</span><span class="chk">✓</span></div>
+<div class="row"><span>Flinkanzeigen</span><span class="chk o"></span></div>
+<div class="row"><span>willhaben <span class="s">verbinden</span></span><span class="chk o"></span></div>
 </div>
-<div style="margin-top:16px" id="bars"></div>
-<p class="note"><b>Abbruch-Kriterium (Vorschlag):</b> Schafft der Gerätetest mit Tastatur bei Kleinanzeigen und Vinted nicht unter 2 Minuten je Teil und Börse (Hand: 5–15 Min.), stellen wir die Übergabe-Idee in Frage und reden über Einstellen.</p>
-
-<h2 id="soll">Soll-Konzept in drei Stufen</h2>
-<p>Deine Stufen, mit den Bausteinen dazu. Pflicht vor dem Start sind Stufe 1 und 2 und die halbautomatische Übergabe; Stufe 3 so weit wie möglich.</p>
-<div class="scroll"><table class="wide"><thead><tr><th>Stufe</th><th>Baustein</th><th>Behebt aus deinem Video</th><th>Aufwand</th><th>Wann</th></tr></thead><tbody id="sollT"></tbody></table></div>
-
-<h2 id="dec">Was ich von dir brauche</h2>
-<div class="dec">
-<div class="dc"><b>1. Weg B freigeben?</b><p>Halbautomatisch mit Tastatur, Stapel, fertigen Inseraten je Börse; Start dafür eher Mitte Januar.</p></div>
-<div class="dc"><b>2. eBay klären lassen</b><p>Ein privates eBay-Testkonto anlegen (ich führe dich, ca. 10 Min.) und eBay schriftlich fragen, ob Drittanbieter-Apps für Privatverkäufer erlaubt sind. Antwort entscheidet „eBay vollautomatisch“.</p></div>
-<div class="dc"><b>3. Kleinanzeigen und willhaben anschreiben?</b><p>Kurze, freundliche Anfrage, ob ein Ausfüll-Helfer geduldet wird. Kostet nichts; besser mit Firma im Rücken.</p></div>
-<div class="dc"><b>4. Zwei 5-Minuten-Tests am iPhone</b><p>Erscheint Kleinanzeigen im Teilen-Menü, und öffnet ein Link direkt das Anzeigen-Formular? Wenn ja, ist das noch schneller.</p></div>
+<div class="s">Deine Auswahl gilt beim nächsten Mal wieder.</div>
+<div class="sp"></div>
+<div class="btn v">Jetzt veröffentlichen</div>
+</div><h3>3 · Veröffentlichen</h3><p>Ein Tipp, die Inserate gehen an alle angehakten Börsen. Jede Börse bekommt ihre passende Fassung (Titellänge, Wörter, Kategorie).</p></div>
 </div>
-<p class="note">Quellen: vermittler-bruecken.md (über 40 Vermittler, Videos X1–X8, App-Store-Daten), erstellen-uebergeben.md, technik-uebergabe.md, Code-Analyse e4wcma, Abschrift deines Videos „Mein Film 4“ (VideoDB). eBay-Regel „Drittanbieter-Tools nur für gewerbliche Verkäufer“ stammt aus Suchauszügen der eBay.de-Hilfe und muss bestätigt werden. Tipper und Aufwände geschätzt. Keine Rechtsberatung.</p>
+
+<h2>Die Kaskade: mehr erscheint erst, wenn du es brauchst</h2>
+<p>Wie bei Cal AI: Der Start bleibt leer und ruhig. Jede Zusatzfunktion hat einen Auslöser. Vorher sieht man sie nicht, danach liegt sie genau dort, wo man gerade ist.</p>
+<div class="casc">
+<div class="cs"><div><span class="w">immer</span><b>Ein Artikel, eine Börse</b></div><p>Foto, fertiges Inserat, veröffentlichen. Deine Stufe 1.</p><p class="src">Vorbild: clasify</p></div>
+<div class="cs"><div><span class="w">ab 2 Artikeln</span><b>Stapel</b></div><p>„Alle prüfen“ zum Durchwischen und „Alle inserieren“ mit einem Tipp. Deine Stufe 2.</p><p class="src">Vorbild: SnapBot (sortiert Fotostapel selbst), Crosslist (12 Artikel mit 4 Klicks)</p></div>
+<div class="cs"><div><span class="w">ab 2 Börsen</span><b>Häkchen-Tafel</b></div><p>Artikel mal Börsen, frei anhaken. Deine Stufe 3. Wer nur eine Börse hat, sieht die Tafel nie.</p><p class="src">Vorbild: Vendoo, List Perfectly</p></div>
+<div class="cs"><div><span class="w">ab dem 1. aktiven Inserat</span><b>Preise bewegen</b></div><p>Mehrere anhaken, um Prozent oder Euro senken oder erhöhen. Dazu ein Vorschlag von selbst: „14 Tage ohne Anfrage. Um 10 % senken?“ Ein Tipp, und die Änderung geht an alle Börsen.</p><p class="src">Vorbild: clasify (Preise anpassen), Nifty (automatische Preissenkung)</p></div>
+<div class="cs"><div><span class="w">wenn etwas verkauft ist</span><b>Verkauft, überall weg</b></div><p>Ein Tipp auf „Verkauft“ nimmt das Inserat bei allen anderen Börsen heraus. Der Zähler „verkauft“ steigt.</p><p class="src">Vorbild: Vendoo, Crosslist. clasify zeigt das in der App nicht</p></div>
+<div class="cs"><div><span class="w">ab dem 3. Inserat</span><b>Deine Handschrift</b></div><p>Die App fragt einmal: „Immer mit Versand? Ein fester Satz am Ende?“ Vorher gelten vernünftige Standardwerte, niemand muss etwas einstellen.</p><p class="src">Vorbild: clasify (KI-Voreinstellungen), dort aber vor jedem Artikel sichtbar</p></div>
+<div class="cs"><div><span class="w">später, 2. Ausbau</span><b>Nachrichten und Auffrischen</b></div><p>Anfragen aller Börsen an einer Stelle, alte Inserate neu einstellen. Erst bauen, wenn der Kern läuft.</p><p class="src">Vorbild: clasify Business, Kleinanzeigen-Enhanced</p></div>
+</div>
+
+<h2>Der kritische Vergleich</h2>
+<p>Bewertet habe ich nur Vermittler-Apps, nicht die Börsen selbst. clasify nach deinem Video und der Webseite, Wiederwert nach dem heutigen Stand im Code.</p>
+<div class="scroll"><table class="cmp"><thead><tr><th></th><th>clasify (Test-App)</th><th>Wiederwert heute</th><th>Beste aus Deutschland<br><span style="font-weight:400">Kleidio, Listed AI, VintSnap, SnapBot</span></th><th>Beste international<br><span style="font-weight:400">Vendoo, Crosslist, List Perfectly, SellRaze, Nifty</span></th><th>Wiederwert Soll</th></tr></thead><tbody>
+<tr><td>Einfachheit</td><td class="y"><u>STARK</u>4 Tipper bis zum fertigen Artikel, ein klarer Weg</td><td class="n"><u>SCHWACH</u>viele Schritte, Preis fehlt erst, Einrichtung vor dem ersten Teilen</td><td class="m"><u>MITTEL</u>einfach, aber am Ende kopiert man selbst</td><td class="m"><u>MITTEL</u>mächtig, für Händler gebaut, viele Menüs</td><td>3 Tipper, ein Weg, Rest in der Kaskade</td></tr>
+<tr><td>Übergabe an die Börse</td><td class="y"><u>STARK</u>Konto verbinden, dann ein Tipp. Im Test nicht verbunden, also nicht gesehen</td><td class="n"><u>SCHWACH</u>Feld für Feld kopieren, 30 bis 50 Tipper</td><td class="n"><u>SCHWACH</u>fast alle nur Kopieren. SnapBot legt Entwürfe bei Vinted an</td><td class="m"><u>MITTEL</u>am Computer stark (Browser-Zusatz), am iPhone kaum</td><td>Konto verbinden wie clasify, Zugangsdaten bleiben auf dem iPhone</td></tr>
+<tr><td>Mehrere Artikel</td><td class="m"><u>MITTEL</u>nacheinander, Galerie-Auswahl vorhanden</td><td class="n"><u>SCHWACH</u>ein Teil je Runde</td><td class="m"><u>MITTEL</u>SnapBot sortiert Stapel, sonst einzeln</td><td class="y"><u>STARK</u>Stapel und Sammelaktionen sind Standard</td><td>Fotostapel, App sortiert, „Alle inserieren“</td></tr>
+<tr><td>Mehrere Börsen</td><td class="m"><u>MITTEL</u>4 gezeigt, 2 laufen sicher (Kleinanzeigen, Flinkanzeigen)</td><td class="m"><u>MITTEL</u>6 Börsen, aber nur als Kopierhilfe</td><td class="n"><u>SCHWACH</u>meist nur Vinted</td><td class="y"><u>STARK</u>10 und mehr, aber kaum deutsche</td><td>Kleinanzeigen, eBay, Flinkanzeigen, willhaben. Häkchen-Tafel</td></tr>
+<tr><td>Preis</td><td class="m"><u>MITTEL</u>eine nackte Zahl („5 €“), keine Begründung</td><td class="m"><u>MITTEL</u>Spanne mit Quelle und Vergleich je Börse, landet aber nicht im Inserat</td><td class="n"><u>SCHWACH</u>geschätzte Zahl</td><td class="m"><u>MITTEL</u>SellRaze mit echten Verkaufspreisen von eBay</td><td>Preis gesetzt, Spanne und Grund klappen auf</td></tr>
+<tr><td>Preise nachträglich</td><td class="y"><u>STARK</u>mehrere auf einmal, % oder €, in 3 Sekunden</td><td class="n"><u>SCHWACH</u>nur einzeln, geht nicht an die Börse</td><td class="n"><u>SCHWACH</u>fehlt</td><td class="y"><u>STARK</u>automatische Senkung nach Plan</td><td>wie clasify, plus Vorschlag von selbst</td></tr>
+<tr><td>Design</td><td class="m"><u>MITTEL</u>sauber, aber Abstände unruhig, Rosa überall</td><td class="m"><u>MITTEL</u>ordentliche Bausteine, zu voll</td><td class="m"><u>MITTEL</u>zweckmäßig</td><td class="m"><u>MITTEL</u>Werkzeug-Optik. Vorbild ist Cal AI, kein Vermittler</td><td>weiß, schwarz, große Zahlen, Violett als Erkennung</td></tr>
+<tr><td>Wartezeit der KI</td><td class="m"><u>MITTEL</u>19 bis 22 Sekunden mit Witz-Sprüchen</td><td class="m"><u>MITTEL</u>ähnlich</td><td class="m"><u>MITTEL</u>ähnlich</td><td class="y"><u>STARK</u>SellRaze unter 10 Sekunden</td><td>Inserat baut sich sichtbar Zeile für Zeile auf</td></tr>
+<tr><td>Anreiz, Spaß</td><td class="m"><u>MITTEL</u>Konfetti, Wert-Zähler. Du nanntest es hausbacken</td><td class="m"><u>MITTEL</u>Abzeichen und Serien</td><td class="n"><u>SCHWACH</u>fehlt</td><td class="n"><u>SCHWACH</u>fehlt</td><td>eine Zahl: „So viel Geld liegt bereit / ist verdient“</td></tr>
+<tr><td>Konto und Daten</td><td class="n"><u>SCHWACH</u>eigenes clasify-Konto nötig, Artikel auf deren Rechnern</td><td class="y"><u>STARK</u>kein Konto, alles auf dem iPhone</td><td class="m"><u>MITTEL</u>gemischt</td><td class="n"><u>SCHWACH</u>Konto und Wolke Pflicht</td><td>kein Konto, alles auf dem iPhone</td></tr>
+<tr><td>Nachrichten</td><td class="m"><u>MITTEL</u>Reiter vorhanden, im Test ohne Funktion</td><td class="n"><u>SCHWACH</u>fehlt</td><td class="n"><u>SCHWACH</u>fehlt</td><td class="m"><u>MITTEL</u>bei einzelnen</td><td>2. Ausbau</td></tr>
+<tr><td>Verfügbar am iPhone</td><td class="n"><u>SCHWACH</u>nur Test-Fassung, nicht im App Store</td><td class="m"><u>MITTEL</u>noch nicht eingereicht</td><td class="y"><u>STARK</u>im App Store</td><td class="m"><u>MITTEL</u>teils, Hauptarbeit am Computer</td><td>App Store, Verbinden abschaltbar</td></tr>
+</tbody></table></div>
+<p class="note">Fazit: clasify gewinnt bei Einfachheit und Übergabe. Die Internationalen gewinnen bei Stapel, Sammelaktionen und „verkauft, überall weg“. Wiederwert gewinnt heute nur beim ehrlichen Preis und beim Datenschutz. Das Soll nimmt von jedem das Beste und lässt den Rest weg.</p>
+
+<h2>Unsere heutigen Funktionen auf dem Prüfstand</h2>
+<p>Alles, was den Weg länger macht als bei clasify, muss sich rechtfertigen oder gehen.</p>
+<div class="cols">
+<div class="box n"><h3>Raus aus dem Hauptweg</h3><ul>
+<li>Kopier-Assistent Feld für Feld. Bleibt nur als Notweg für Börsen, die sich nicht verbinden lassen</li>
+<li>„Teilen“ als Hauptknopf. Der Hauptknopf heißt „Inserieren“</li>
+<li>Einrichtungsfragen vor dem ersten Inserat (heute rund 5 Tipper)</li>
+<li>Pflicht „Preis ergänzen“. Der Preis ist ab jetzt gesetzt</li>
+<li>Abzeichen und Serien</li>
+</ul></div>
+<div class="box m"><h3>Bleibt, aber eingeklappt</h3><ul>
+<li>Preisspanne, Sicherheitsstufe, Begründung, Quelle: ein Tipp auf den Preis öffnet sie</li>
+<li>Vergleich „welche Börse bringt mehr“: als kleine Zeile unter dem Preis</li>
+<li>Marke und Größe bestätigen: nur ein gelber Punkt „kurz prüfen“, hält nicht mehr auf</li>
+<li>Etikett- und Mangel-Foto: als Angebot, keine Pflicht</li>
+</ul></div>
+<div class="box y"><h3>Neu oder stärker</h3><ul>
+<li>Galerie mit Mehrfachwahl, bis 10 Fotos je Artikel in voller Größe</li>
+<li>Eine eigene Text-Fassung je Börse, von der KI</li>
+<li>Börsen verbinden und veröffentlichen</li>
+<li>Stapel, Häkchen-Tafel, Preise bewegen, „verkauft, überall weg“</li>
+<li>Änderungen am Inserat gehen von selbst an die Börsen</li>
+</ul></div>
+</div>
+
+<h2>Das Aussehen</h2>
+<p>Ruhiger und moderner als clasify, in der Art von Cal AI, mit eigener Erkennungsfarbe.</p>
+<div class="cols">
+<div class="box b"><h3>Regeln</h3><ul>
+<li>Weißer Grund, viel Luft, je Seite ein einziger Hauptknopf</li>
+<li>Große, fette Zahlen für Geld</li>
+<li>Hauptknopf schwarz, „Inserieren“ in Violett</li>
+<li>Runde Karten, keine Linien-Tabellen, keine bunten Symbole</li>
+<li>Dunkelmodus und große Schrift von Anfang an</li>
+</ul><div class="sw"><span><i style="background:#fff"></i>Weiß</span><span><i style="background:#111318"></i>Schwarz</span><span><i style="background:#5b3df5"></i>Wiederwert-Violett</span></div>
+<p class="note">Das Violett ist schon heute die Farbe der App. Es grenzt klar ab: clasify ist rosa, Kleinanzeigen grün, Vinted türkis, willhaben blau.</p></div>
+<div class="box b"><h3>Anreiz ohne Kitsch</h3><ul>
+<li>Eine Zahl oben: „135 € liegen bereit“, später „210 € verdient“</li>
+<li>Beim Warten baut sich das Inserat sichtbar auf, statt Sprüche über Affen an Schreibmaschinen</li>
+<li>Ein ruhiger Haken beim Veröffentlichen, kein Konfetti</li>
+<li>Meilensteine nur bei echtem Geld: erster Verkauf, 100 €, 500 €</li>
+</ul></div>
+</div>
+
+<h2>Welche Börse, welches Land</h2>
+<p>Verbinden heißt: Der Nutzer meldet sich in einem Fenster der App auf der echten Seite der Börse an und bestätigt vorher, dass er das auf eigene Verantwortung tut. So macht es clasify, so hast du es entschieden.</p>
+<div class="scroll"><table><thead><tr><th>Börse</th><th>Land</th><th>Weg</th><th>Einschätzung</th><th>Wann</th></tr></thead><tbody>
+<tr><td>Kleinanzeigen</td><td>DE</td><td>Verbinden über Anmeldung im App-Fenster</td><td class="m">ohne Erlaubnis der Börse. clasify sagt, Sperren allein wegen der Anmeldung seien nicht bekannt, nur bei übermäßigem Neu-Einstellen</td><td>1. Ausbau</td></tr>
+<tr><td>eBay</td><td>DE, AT, später USA</td><td>offizieller Weg mit Freigabe durch den Nutzer</td><td class="y">erlaubt. Offen ist nur, ob private Konten zugelassen sind</td><td>1. Ausbau</td></tr>
+<tr><td>Flinkanzeigen</td><td>DE</td><td>Verbinden, am besten als Partner</td><td class="y">clasify nennt es „offizielle Partnerschaft“. Kleine Börse, aber ohne Risiko</td><td>1. Ausbau</td></tr>
+<tr><td>willhaben</td><td>AT</td><td>Verbinden über Anmeldung im App-Fenster</td><td class="m">wie Kleinanzeigen. Bei clasify noch „experimentell“</td><td>2. Ausbau</td></tr>
+<tr><td>Vinted</td><td>DE, AT</td><td>vorerst nicht verbinden</td><td class="n">Vinted verbietet solche Werkzeuge seit 5.10.2026 ausdrücklich. clasify schreibt selbst: „Verbindung kann sich gelegentlich trennen“</td><td>deine Entscheidung</td></tr>
+<tr><td>Ricardo, tutti</td><td>CH</td><td>Ricardo nur mit Vertrag</td><td class="m">erst nach dem Start in DE und AT</td><td>später</td></tr>
+</tbody></table></div>
+<div class="cols" style="margin-top:14px">
+<div class="box b"><h3>Was wir sicherer machen als clasify</h3><ul>
+<li>Kein Passwort und keine Anmeldung auf unseren Rechnern. Alles bleibt auf dem iPhone</li>
+<li>Veröffentlicht wird nur, wenn der Nutzer tippt. Nichts läuft heimlich im Hintergrund</li>
+<li>Tagesgrenze und kleine Pausen, damit es wie normale Nutzung aussieht</li>
+<li>Ein Schalter, mit dem wir das Verbinden je Börse sofort abstellen können</li>
+</ul></div>
+<div class="box b"><h3>Ehrliche Risiken</h3><ul>
+<li>Apple kann Apps ablehnen, die fremde Dienste ohne Erlaubnis bedienen. clasify ist am iPhone bisher nur in der Test-Fassung. Darum bleibt das Verbinden abschaltbar, die App funktioniert auch ohne</li>
+<li>Eine Börse kann den Weg jederzeit technisch schließen</li>
+<li>Vor dem Start einmal Anwalt für den Hinweistext</li>
+</ul></div>
+</div>
+
+<h2>Was aus deinem Video im Konzept steckt</h2>
+<div class="cols">
+<p class="q">„Aus Galerie wählen ist gut … man macht 30 Aufnahmen, man klickt die alle an … Bitte übernehmen, alles!“<br><i>07:35 → Schritt 1, mit selbst sortiertem Stapel</i></p>
+<p class="q">„Gut wäre natürlich, wenn man hier raufklicken könnte … Das ist ein echter Schwachpunkt.“<br><i>07:03 → antippbare Kacheln auf dem Start</i></p>
+<p class="q">„… die Veränderungen, die man macht, dass die einfach übergeben werden.“<br><i>07:19 → Änderungen gehen von selbst an die Börsen</i></p>
+<p class="q">„Ich kann hier mehrere Preise verändern … Könnte man vielleicht machen.“<br><i>06:21 → Preise bewegen, plus Vorschlag von selbst</i></p>
+<p class="q">„Sollen die Leute aus Eigenverantwortung machen. Wir müssen das anbieten.“<br><i>08:10 → Verbinden mit Hinweis und Bestätigung</i></p>
+<p class="q">„Unsere Apple-like Sachen sind vielleicht besser … die Abstände nicht gut.“<br><i>00:16 → Aussehen nach Cal AI</i></p>
+</div>
+
+<h2>Reichen die Daten, oder brauchst du einen Zugang?</h2>
+<p>Für das Soll-Konzept und den Bau reicht, was da ist. Du musst nichts besorgen.</p>
+<div class="scroll"><table><thead><tr><th>Frage</th><th>Stand</th><th>Woher die Antwort kommt</th></tr></thead><tbody>
+<tr><td>Ablauf, Tipper, Wartezeit, Aussehen</td><td class="y">geklärt</td><td>dein Video</td></tr>
+<tr><td>Voreinstellungen, Preise anpassen, Galerie</td><td class="y">geklärt</td><td>dein Video</td></tr>
+<tr><td>Hinweistext zur Eigenverantwortung</td><td class="y">geklärt, Wortlaut liegt vor</td><td>dein Video, Geschäftsbedingungen</td></tr>
+<tr><td>Was die Händler-Fassung kann</td><td class="y">geklärt</td><td>Webseite (gespeicherte Seiten)</td></tr>
+<tr><td>Bildschirm nach dem Verbinden: Veröffentlichen, Nachrichten, Auffrischen</td><td class="m">nicht gesehen</td><td>brauchen wir nicht von clasify, das entwerfen wir selbst besser</td></tr>
+<tr><td>Geht ein privates Kleinanzeigen-Konto?</td><td class="m">offen</td><td>klärt sich in unserem eigenen Test mit einem Testkonto, sobald das Verbinden gebaut ist</td></tr>
+</tbody></table></div>
+
+<h2>Was ich von dir brauche</h2>
+<div class="cols">
+<div class="box b"><h3>Drei Ja oder Nein</h3><ul>
+<li>Dieses Soll-Konzept als Richtung für Wiederwert?</li>
+<li>Vinted vorerst nicht verbinden?</li>
+<li>Die vier Sicherheitsregeln beim Verbinden so?</li>
+</ul></div>
+<div class="box b"><h3>Danach mache ich</h3><ul>
+<li>Arbeitspakete in der Reihenfolge: Kern (3 Schritte, Preis gesetzt, Galerie), Aussehen, Verbinden mit eBay und Kleinanzeigen, Stapel, Preise</li>
+<li>Bildschirme zuerst am Mac zum Ansehen, bevor gebaut wird</li>
+</ul></div>
+</div>
 </main>
-<script>
-{
-const L=[
-["Offizielle Schnittstelle","Konto einmal verbinden, App stellt selbst ein","g","Underpriced AI (auch eBay.de)",["Vendoo","SellRaze","Nifty","GradeThread","VendorSnap","3Dsellers","Crosslist"],"eBay"],
-["Partnervertrag","nur große Firmen, Monate Wartezeit","g","",["Vendoo–Depop/Mercari","FlowLister (wartet)"],"Ricardo nach Firmengründung"],
-["Eigene Tastatur","Feld-Knöpfe direkt in der Börsen-App","g","",["Marketplace Manager"],"alle Börsen (neu in DACH)"],
-["Safari-Ausfüllhilfe","füllt das Formular in Safari, du tippst „veröffentlichen“","y","",["Ziplist Bridge","Ivy Crosslisting"],"Kleinanzeigen/willhaben nur mit Duldung"],
-["Kopieren, geführt","nächstes Feld bereit, Fotos ganz oben","g","Listed AI, FlipFast, Vendly, VintBay, Wiederwert heute",["VintSnap","PreLoved","YapLens"],"als Rückfall"],
-["Handy steuert, Computer führt aus","Chrome-Erweiterung am PC veröffentlicht","y","FillSell, Dropstitch, Kleidio, Kleinanzeigen-Enhanced",["Flip Press","List Perfectly","Crosslisty"],"nein (kein PC nötig sein)"],
-["Börsenseite im App-Browser","Login in der App, App füllt aus","r","SnapBot (Vinted-Entwürfe)",["GradeThread","Underpriced AI","Lista"],"nein"],
-["Server mit gespeicherter Anmeldung","Anbieter stellt im Hintergrund ein","r","clasify, Dotb, VintedCRM, FlowDino",["OneShop","PrimeLister","FLUF","Posh Sidekick"],"nie"]];
-const AM={g:["grün","ag"],y:["gelb","ay"],r:["rot","ar"]};
-const chips=(s,cls="")=>s?(Array.isArray(s)?s:s.split(", ")).map(x=>`<span class="chip${cls}">${x}</span>`).join(""):"–";
-let h=`<div class="hd">Brücke</div><div class="hd">Deutschland / Europa</div><div class="hd">International</div><div class="hd">Recht</div>`;
-L.forEach(r=>{h+=`<div class="rung"><b>${r[0]}</b><small>${r[1]}</small></div><div>${chips(r[3])}${r[5]&&!/^nein|^nie/.test(r[5])?`<span class="chip us">Wiederwert: ${r[5]}</span>`:""}</div><div>${chips(r[4])}</div><div><span class="amp ${AM[r[2]][1]}">${AM[r[2]][0]}</span></div>`});
-document.getElementById("ladder").innerHTML=h;
-const LA=[
-["DE","eBay","technisch ja","offizielle Schnittstelle offen; aber laut eBay.de-Regel sind Drittanbieter-Tools offenbar nur für gewerbliche Verkäufer – mit Privatkonto testen, eBay fragen","Schnittstelle, 2 Tipper, sobald geklärt; bis dahin Tastatur"],
-["DE","Kleinanzeigen","nein","keine Schnittstelle, kein Partnerprogramm; Händler-Feed nur für Werbekunden; Automatik verstößt gegen AGB","Tastatur + Fotos ganz oben (10–12 Tipper), Kleinanzeigen-KI für den Titel nutzen; Safari-Hilfe nur mit Duldung"],
-["AT","willhaben","nein","nur kostenpflichtige Händler-Schnittstelle fürs eigene Händlerkonto; kein Programm für Vermittler","Tastatur + Fotos (ca. 12–14 Tipper); Anfrage an willhaben"],
-["CH","Ricardo","nur mit Vertrag","Partner-Schnittstelle für fremde Konten, Prüfung „kommerzielles Potenzial“","nach Firmengründung anfragen; bis dahin Tastatur"],
-["CH","tutti, anibis","nein","keine Schnittstelle gefunden","Tastatur"],
-["alle","Vinted","nein","seit 5.10.2026 Werkzeuge verboten, Sperren; Pro-Zugang nur für ausgewählte Händler","Tastatur, nur Einfügen auf Tipp"],
-["alle","Facebook Marketplace","nein","Partnerprogramm nur für Börsen, Vermittler nutzen Erweiterungen","nicht verfolgen"]];
-document.getElementById("landT").innerHTML=LA.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("");
-const C=[
-["11:25 Weitergabe tut nichts","„dann passiert hier gar nichts“"],["11:56 nur Kopieren je App","„kompletter Müll“; 06:25 sonst App sein lassen"],["02:37 / 04:43 Felder nicht vorausgewählt","Paket, Größe sollen schon gewählt sein"],["14:32 keine Vorgaben je Börse","Preis günstiger/gleich/teurer per Tastendruck"],["04:53 Riesentext","mindert das Vertrauen in die Anzeige"],["05:12 Preis-Beschriftung unklar","„ohne Preis teilen“ unverständlich"],["01:18 „Angebot prüfen“ per Klick","soll automatisch laufen"],["00:16 „Zeit für Geschenke“","unklar, Kategorien doppelt, weglassen"],["13:30 „verkauft/eingestellt“-Rückmeldung","ohne echte Weitergabe sinnlos"],["16:05 Postleitzahl beim Verkaufen","Frage gehört nicht in den Ablauf"]];
-document.getElementById("crit").innerHTML=C.map(c=>`<div><b>${c[0]}</b><span>${c[1]}</span></div>`).join("");
-const B=[["von Hand",10,"var(--mut)","5–15 Min."],["Kopier-Apps heute",6,"var(--mut)","ca. 4–8 Min."],["Wiederwert Ziel (Tastatur)",1.5,"var(--v)","ca. 1–2 Min."],["eBay per Schnittstelle",.3,"var(--g)","Sekunden"]];
-document.getElementById("bars").innerHTML=B.map(b=>`<div class="bar"><span>${b[0]}</span><div style="width:${b[1]*10}%;background:${b[2]}"></div><em>${b[3]}</em></div>`).join("");
-const S=[
-["1","Fertiges Inserat je Börse von der KI: Titel, kurzer werbender Text mit Mängeln, Kategorie, Zustand, Farbe, Marke, Größe, Paketgröße – alles vorausgewählt","02:37, 04:43, 04:53","ca. 1 Woche","p"],
-["1","Vorgaben je Börse einmal festlegen: Preis günstiger / marktüblich / teurer, VB, Versand, Paket; Ort einmalig in den Vorgaben statt beim Verkaufen","14:32, 16:05","2–3 Tage","p"],
-["1","Preis automatisch aus marktüblichem Wert und Vorgabe; klare Beschriftung","05:12","2–3 Tage","p"],
-["1","Angebot prüfen automatisch, „Zeit für Geschenke“ und doppelte Kategorien weg","01:18, 00:16","1–2 Tage","p"],
-["2","Fotostapel: viele Teile hintereinander, automatisch in Teile sortiert, alle Fotos je Teil gespeichert","07:24","ca. 1 Woche","p"],
-["3","Teil × Börse per Haken frei wählen, Übersicht „bereit / eingestellt“ je Börse","08:13–10:51","3–4 Tage","p"],
-["Ü","Wiederwert-Tastatur: Felder per Antippen in jeder Börsen-App","11:25, 11:56","ca. 1 Woche","p"],
-["Ü","Geführte Übergabe direkt nach der Auswertung, Fotos ganz oben, „nächstes Teil / nächste Börse“","11:25","3–4 Tage","p"],
-["Ü","eBay per Schnittstelle (nach Klärung Privatkonto)","06:01, 12:23","3–5 Wochen, kleiner Server","s"],
-["Ü","Safari-Ausfüllhilfe Kleinanzeigen/willhaben (nach Duldung)","–","ca. 1 Woche + Pflege","s"],
-["Ü","„verkauft“ erst, wenn Weitergabe steht; dann „überall entfernen“-Liste","13:30","2 Tage","p"]];
-const W={p:["Pflicht vor Start",""],s:["nach Klärung"," l"]};
-document.getElementById("sollT").innerHTML=S.map(s=>`<tr><td><b>${s[0]}</b></td><td>${s[1]}</td><td>${s[2]}</td><td style="white-space:nowrap">${s[3]}</td><td><span class="pill${W[s[4]][1]}">${W[s[4]][0]}</span></td></tr>`).join("");
-}
-</script>
