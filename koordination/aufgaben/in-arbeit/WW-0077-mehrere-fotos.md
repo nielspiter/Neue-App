@@ -8,6 +8,6 @@
 | Klasse und Modell | M (Opus), Endprüfung X |
 | Abhängigkeiten | nach WW-0073 auf dem Kopf (PR 301); bis dahin WARTEN – **VORRANG vor GainPlate-Paketen** |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 07.12. ~22:37 UTC); Prüfung und Übernahme Wiederwert-Strang |
-| Ergebnis | |
+| Ergebnis | PR 307 (https://github.com/nielspiter/Neue-App/pull/307), Zweig claude/konto1-ww-0077, Opus. Wegwerf-Lauf claude/konto1-ww-0077-lauf: Lauf 47936073388 grün, 520 Tests, 0 Fehler, 1 übersprungen; neu WW0077ItemPhotosTests (10). Speicher: 2048 Pixel, JPEG 0,85, meist 1,5–3,5 MB je Teil, max. ~9 MB. X-Prüfung offen. |
 
 Angelegt von Zugang 1 am 07.12.2026 14:49 UTC. Eigener Zweig `claude/zugang2-ww-0077`, PR nach `claude/project-thread-e4wcma`.

@@ -8,6 +8,6 @@
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine (sofort nehmbar) – Wiederwert vor GainPlate bei Engpass |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 07.12. ~22:50 UTC); Steuerung (Karte) |
-| Ergebnis | |
+| Ergebnis | Bericht `docs/branche/zugang2/Wiederwert-preismodell-pruefliste.md` (cznay1), Opus (Helfer). Empfehlung Variante B: 8,99 €/Monat oder 62,99 €/Jahr (~10 % unter SellRaze), 7 Tage Test, 5 Teile/Monat gratis bei einer Börse, bezahlt wird nur das Mehrfach-Einstellen; falls SellRaze-Preis ein Wochenpreis ist, Variante C (5,99 €/49,99 €). Unsicher: Konkurrenzpreise nur aus Suchauszügen (vendoo, crosslist, listperfectly, App Store hier gesperrt). Teil 2: Prüfliste für den Informatiker. Karte an Niels im Bericht; Geld entscheidet Niels. |
 
 Angelegt von Zugang 1 am 07.12.2026 20:49 UTC. Eigener Zweig `claude/zugang2-ww-0087`, PR nach `claude/project-thread-e4wcma`.
