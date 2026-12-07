@@ -1,5 +1,7 @@
 # Bedarfsblatt: Zimmerpflanzen-Doktor
 
+> **Archiviert 7.12.2026 (Runde 3):** Kategorie nach Branchenreport voll (Apple 4.3). Bleibt nur als Begründung stehen.
+
 Stand 2026-11-30 · Nachschub-Runde 2 · Entwurf, Belege in `docs/NACHSCHUB.md` (Steckbrief). Wird erst wirksam, wenn
 die Zieh-Regel erfüllt ist. Gliederung nach Messlatte Nr. 8 und Nr. 20.
 

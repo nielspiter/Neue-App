@@ -1,11 +1,20 @@
 # Nachschub: Vorratsliste neuer App-Ideen
 
-Stand 2026-11-30 (Runde 2) · gepflegt vom Strang „Ideen-Nachschub für neue Apps aufbauen“ · abgestimmt mit dem Messlatten-Strang
+Stand 2026-12-07 (Runde 3) · gepflegt vom Strang „Ideen-Nachschub für neue Apps aufbauen“ · abgestimmt mit dem Messlatten-Strang
 („Apps zum Branchenführer optimieren“). Teil der Produktionsstraße: `docs/PRODUKTIONSSTRASSE.md`.
 
 Wozu: Der Inhaber soll App-Ideen nicht mehr einzeln besprechen müssen. Diese Liste wird ohne ihn gefüllt, bewertet und
 sortiert. Neue Apps werden von oben gezogen, sobald die Zieh-Regel erfüllt ist. **Bis dahin wird nichts davon gebaut:**
 die 27 Apps haben Vorrang.
+
+> **Seit 4.12.2026 gilt vor dieser Liste die Gewinn-Rangliste des Branchenreports** (Vorgabe des Inhabers 4.12., Teil 6:
+> nur Apps ohne Startkapital, Kennzahl Gewinn in 24 Monaten je Bau-Tag; Datei
+> `/mnt/project-files/branchenreport/rangliste-ohne-kapital.json`, Plan 6.5, Prüfung wöchentlich durch den Strang
+> „Erfolgreiche US-Apps für Europa finden“). Diese Liste ist ab Runde 3 nur noch **Zulieferer**: Sie sammelt Ideen, die
+> in der Rangliste fehlen, prüft sie gegen deren Regeln und gibt sie zur Aufnahme weiter. Sie zieht selbst keine Apps.
+> Abgleich: Abschnitt „Abgleich mit dem Branchenreport“.
+
+Stand 4.12.2026: Fokus bis 31.12. auf GainPlate, Wiederwert, Zutatenklar; neue Apps erst nach dem Plan der großen Überplanung am 7.12.2026. Die Zieh-Regel unten gilt bis 7.12.; ob und in welchem Takt danach neue Apps kommen, wird am 7.12. entschieden (Handbuch Teil E, Vorrang-Tabelle, Zeile „Neue Apps und Takt“).
 
 ## Kurzfassung
 
@@ -21,6 +30,35 @@ die 27 Apps haben Vorrang.
    Zimmerpflanzen-Doktor, Bildschirmzeit-Bremse, Fahrtenbuch fürs Finanzamt, Hundetraining.
 7. Die oberen 10 sind seit Runde 2 mit geöffneten Seiten des deutschen Stores belegt ([B]); weiter unten steht oft noch
    Wissen ohne geöffnete Quelle ([W]). Bedarfsblätter der oberen 5: `docs/nachschub/bedarf/`.
+
+## Abgleich mit dem Branchenreport (Runde 3, 7.12.)
+
+Ausschlussregeln des Branchenreports, die hier ab sofort auch gelten: **kein Startkapital** (keine gekauften Inhalte,
+Daten, Lizenzen, Fachleute, Server; Investition zählt als Kosten, kein Minus am Anfang) und **Kategorie voll nach
+Apple 4.3** (Speicher-Aufräumer, Scanner, Fernbedienung, Pflanzen bestimmen, Astrologie u. a.).
+
+| Idee dieser Liste | Im Branchenreport | Folge |
+|---|---|---|
+| Ehrlicher Speicher-Aufräumer (bisher Rang 1) | „nicht“: Kategorie voll (4.3) | **ins Archiv**; die Store-Belege (Cleanup 37.049 Bewertungen) bestätigen genau diese Sättigung |
+| Zimmerpflanzen-Doktor (Rang 2) | „nicht“: voll, Foto-KI | **ins Archiv** |
+| Fahrtenbuch fürs Finanzamt (Rang 4) | Plan-Platz 22 | dort geführt; Bedarfsblatt `docs/nachschub/bedarf/fahrtenbuch.md` geht als Vorarbeit an den Branchenreport |
+| Münzwert (Rang 7) | Platz 1 „Sammelkarten & Münzen“ (Kartenwert) | als Bereich in Kartenwert, keine eigene App |
+| Schnarch-Protokoll (Rang 8) | Platz 13 „Schlaf-Tagebuch und Wecker“ | als Teil dieser Idee weitergeben |
+| Baby-Tagebuch (Rang 10) | Platz 14 „Zyklus & Baby“ (voll versorgt) | dort geführt |
+| Krafttraining-Log | Platz 5 „Trainings-Tagebuch ohne Trainer“ | dort geführt |
+| Hundetraining (Rang 5) | fehlt | **Kandidat zur Aufnahme**, nur als Tagebuch und Übungsplan ohne gekaufte Videos (sonst Kapital) |
+| Bildschirmzeit-Bremse (Rang 3) | fehlt | **Kandidat zur Aufnahme**; Risiko Apples Sonderfreigabe |
+| Gewohnheit aufgeben (Rang 6) | fehlt | **Kandidat zur Aufnahme** (Rauchfrei 24.466 Bewertungen DE) |
+| Sportbootführerschein-Trainer (Rang 9) | fehlt | **Kandidat**, nur wenn der Fragenkatalog frei nutzbar ist (sonst Lizenz = Kapital, wie Führerschein-Theorie) |
+| Lernkarten aus Fotos | nahe Platz 11 „Hausaufgaben-Hilfe“ (Rotstift) | als Bereich dort vorschlagen |
+| Wein, Raumgestaltung, Hautpflege, Alte Fotos | Raumgestaltung = Platz 17; übrige fehlen, Beleg nur [W] | bleiben im Vorrat ohne Weitergabe |
+
+Neue Rangfolge dieser Liste (nur Ideen, die im Branchenreport fehlen und dessen Regeln erfüllen): 1. Gewohnheit
+aufgeben, 2. Hundetraining (ohne Videos), 3. Bildschirmzeit-Bremse, 4. Sportbootführerschein-Trainer (Lizenz klären).
+Die Punktetabelle unten bleibt als Begründung stehen; die Ränge 1 und 2 dort sind archiviert.
+
+Runde 3 ohne neue Web-Recherche (Kontingent sparen; der Branchenreport erhebt Märkte und deutsche Bewertungszahlen
+selbst wöchentlich). Kein OpenAI-Lauf.
 
 ## Leitplanken (gelten für jede Idee)
 
@@ -474,13 +512,16 @@ Beetplaner und Rasenrat liegen in der Gruppe Garten: nur eine davon zuerst. Lern
 Pilze (Lebensgefahr), Diabetes-Kohlenhydrate und Medikamente (Medizinprodukt), Gesichts-Score (Apple, Jugendschutz),
 Hausaufgaben-Löser (Riesen), Echtheits-Check (Haftung), Elektronik-Ankauf und Uhren (gratis gelöst), Kosmetik-Inhaltsstoffe
 (gratis gelöst, Etiketten-Gruppe voll), Frisur-Vorschau (Bilderzeugung, Gruppe Aussehen voll), Tattoo-Vorschau
-(einmalig, Bilderzeugung), Flecken-Ratgeber (kein Zahlgrund), Dokumenten-Scanner und Fax (gesättigt, Apple hat es
+(einmalig, Bilderzeugung), Flecken-Ratgeber (kein Zahlgrund), Speicher-Aufräumer und Pflanzen bestimmen (Runde 3: Kategorie voll nach Branchenreport, Apple 4.3),
+Dokumenten-Scanner und Fax (gesättigt, Apple hat es
 eingebaut), Fasten-Zähler und Wasser-Erinnerung (gesättigt), Stimmgerät (gratis), Gebetszeiten (starke Gratis-Apps),
 Führerschein-Theorie (Fragen lizenzpflichtig; zurück auf die Liste nur mit Ja des Inhabers zu Lizenzkosten), Hunderasse
 (Runde 2: kaum Zahlgrund, Zielort Pfotencheck zum Archiv vorgeschlagen).
 
 ## Änderungen je Runde
 
+- **Runde 3 (7.12.):** Liste dem Branchenreport (Teil 6, ohne Kapital) untergeordnet; Speicher-Aufräumer und
+  Pflanzen-Doktor archiviert (Kategorie voll); 4 Kandidaten zur Aufnahme weitergegeben; keine neue Recherche.
 - **Runde 2 (30.11.):** Gewichte an Kaufart und Messlatte 3.2 angepasst (neues Kriterium W, Nr. 23, 33, 34). 16
   Store-Seiten geöffnet, obere 10 auf [B] gebracht. Neu: Fahrtenbuch, Teststreifen-Leser, Zählerstand-Buch,
   Krafttraining-Log, Beetplaner, Belege für Kleinunternehmer, Übergabeprotokoll (als Bereich). Gestiegen:

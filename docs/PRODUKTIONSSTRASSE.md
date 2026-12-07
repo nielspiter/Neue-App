@@ -1,8 +1,14 @@
 # Produktionsstraße: schrittweise bis 100 Apps im Monat
 
-Stand 2026-11-30 · gepflegt vom Strang „Ideen-Nachschub für neue Apps aufbauen“ · abgestimmt mit dem Messlatten-Strang
+Stand 2026-12-07 · gepflegt vom Strang „Ideen-Nachschub für neue Apps aufbauen“ · abgestimmt mit dem Messlatten-Strang
 („Apps zum Branchenführer optimieren“). Ideen-Vorrat: `docs/NACHSCHUB.md`. Gültige App-Liste: `docs/PORTFOLIO.md`.
 Überwachung und Kennzahlen: `docs/SCHLEIFE.md`, Abschnitt „Produktionsstraße und Überwachung“.
+
+Stand 4.12.2026: Fokus bis 31.12. auf GainPlate, Wiederwert, Zutatenklar; neue Apps erst nach dem Plan der großen Überplanung am 7.12.2026. Die Zieh-Regel unten gilt bis 7.12.; ob und in welchem Takt danach neue Apps kommen, wird am 7.12. entschieden (Handbuch Teil E, Vorrang-Tabelle, Zeile „Neue Apps und Takt“).
+
+Welche neuen Apps in welcher Reihenfolge kommen, bestimmt seit 4.12. die Gewinn-Rangliste des Branchenreports (Plan 6.5,
+nur Apps ohne Startkapital, höchstens 1 neue App je Woche und 1 Foto-KI-App je Monat). Dieser Stufenplan beschreibt nur
+noch, **wann** hochgeschaltet wird; `docs/NACHSCHUB.md` liefert Ideen an die Rangliste zu.
 
 ## Ziel und Grundgedanke
 
