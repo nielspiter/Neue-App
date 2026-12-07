@@ -1,0 +1,118 @@
+<title>GainPlate Fragebogen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+<style>
+/* VOICE work: Fragebogen für den Inhaber
+   IDEA Karten zum Antippen; jede Antwort wird sofort gespeichert und führt zum nächsten Masterplan
+   PICTURE Kopf mit Fortschritt; je Frage eine Karte: worum, warum jetzt, Vor/Nachteile, Empfehlung, Wahl, Kommentar mit Mikrofon
+   COLOUR weiß, Tinte, App-Violett für gewählte Antwort, Grün für gespeichert
+   TYPE Inter 800 + Inter
+   LAYOUT schmale Spalte, Karten untereinander */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101216);--ink:light-dark(#111318,#eceef2);--mut:light-dark(#5a606b,#9ba2ad);--line:light-dark(#e4e6eb,#272b33);--panel:light-dark(#f5f6f8,#181b21);--v:light-dark(#5b3df5,#8f7bff);--vs:light-dark(#efecff,#221c45);--ok:light-dark(#176b3a,#6fd39a);--okS:light-dark(#e6f4ec,#14281d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+main{max-width:760px;margin:0 auto;padding-block:clamp(24px,4vw,48px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.1;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mut);margin:0 0 16px}
+.prog{height:10px;border-radius:5px;background:var(--panel);overflow:hidden;margin:6px 0 4px}.prog i{display:block;height:100%;background:var(--v);width:0;transition:width .3s}
+.pt{font-size:14px;color:var(--mut)}
+#msg{font-size:14px;margin:10px 0 0;color:var(--mut)}
+.card{border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0;background:var(--bg)}
+.card.done{border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
+.card h2{margin:0 0 4px;font-size:19px;line-height:1.3}
+.nr{font-size:12px;font-weight:700;color:var(--v);letter-spacing:.04em}
+.why{font-size:14.5px;color:var(--mut);margin:6px 0 10px}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px;margin:0 0 10px}
+@media(max-width:560px){.pc{grid-template-columns:1fr}}
+.pc div{background:var(--panel);border-radius:10px;padding:10px 12px}.pc b{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}
+.rec{font-size:14.5px;background:var(--vs);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer}
+.opt i{width:18px;height:18px;border-radius:50%;border:2px solid var(--mut);flex:none;margin-top:2px}
+.opt.on{border-color:var(--v);background:var(--vs)}.opt.on i{border-color:var(--v);background:var(--v);box-shadow:inset 0 0 0 3px var(--vs)}
+.opt small{display:block;color:var(--mut);font-size:12.5px}
+.com{margin-top:12px;display:flex;gap:8px;align-items:flex-start}
+textarea{flex:1;font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:72px;resize:vertical}
+.mic{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+.mic.live{background:var(--v);color:#fff;border-color:var(--v)}
+.saved{font-size:12.5px;color:var(--ok);margin-top:6px;min-height:1em}
+</style>
+<main>
+<h1>Fragebogen GainPlate · Durchlauf 1</h1>
+<p class="sub">Gehört zu Masterplan Nr. 1 · bitte beantworten zwischen 9. und 13.12.2026 · etwa 15 Minuten. Jede Antwort wird sofort gespeichert. Sind alle beantwortet, entsteht daraus Masterplan Nr. 2.</p>
+<div class="prog"><i id="bar"></i></div><div class="pt" id="pt">0 von 12 beantwortet</div>
+<p id="msg"></p>
+<div id="cards"></div>
+</main>
+<script>
+{
+const Q=[
+{"id": "F1", "t": "Gesundheitswert je Mahlzeit ganz ausbauen?", "why": "Du hast am 7.12. gesagt, den Gesundheitswert willst du nicht („Blödsinn“). Er ist gebaut, mit einem kurzen Hilfe-Artikel dazu.", "pro": "Ausbauen: weniger Zahlen, passt zu „keine Noten fürs Essen“.", "con": "Ausbauen: Cal AI hat so etwas; manche Nutzer mögen eine schnelle Einordnung.", "rec": "Ausbauen, samt Hilfe-Artikel.", "o": [["Ja, ganz ausbauen", "Empfehlung"], ["Behalten", ""], ["Noch offen, bleibt stehen", ""]]},
+{"id": "F2", "t": "Wie soll das Tagesziel jede Woche angepasst werden?", "why": "Heute schlägt GainPlate nach 28 Tagen einen neuen Wert vor, höchstens +250 oder −200 kcal, und du übernimmst ihn mit einem Tipp. MacroFactor passt laufend selbst an.", "pro": "Vorschlag zum Übernehmen: du behältst die Kontrolle, nichts ändert sich heimlich.", "con": "Laufend selbst: weniger Tippen, folgt dem Gewicht schneller.", "rec": "Vorschlag zum Übernehmen, aber jede Woche statt erst nach 28 Tagen, mit Zähler bis zum ersten Abgleich.", "o": [["Wöchentlicher Vorschlag zum Übernehmen", "Empfehlung"], ["Laufend selbst anpassen wie MacroFactor", ""], ["Lieber erst besprechen", ""], ["Noch offen, bleibt stehen", ""]]},
+{"id": "F3", "t": "Gratis-Phase zum Start mit kostenloser KI?", "why": "Du hattest die Idee, für einen Massenstart 3 bis 6 Monate kostenlos anzubieten. Die KI kostet je Foto Geld.", "pro": "Viele Nutzer schnell, viele Bewertungen.", "con": "Kosten ohne Einnahmen; ohne Obergrenze schwer planbar.", "rec": "Günstiges KI-Modell mit Obergrenze je Tag und festem Enddatum; vorher Genauigkeit und Preis der Modelle vergleichen (liegt in Block 2 bereit).", "o": [["Ja, mit Obergrenze und Enddatum", "Empfehlung"], ["Nein, normale Testzeit von 7 Tagen reicht", ""], ["Noch offen, bleibt stehen", ""]]},
+{"id": "F4", "t": "„ca.“ vor geschätzten Zahlen behalten?", "why": "Geschätzte Werte aus dem Foto stehen heute mit „ca.“, höchstens einmal je Seite.", "pro": "Ehrlich: zeigt, dass es eine Schätzung ist.", "con": "Wirkt unsicherer als bei Cal AI.", "rec": "Behalten, höchstens einmal je Seite.", "o": [["Behalten, einmal je Seite", "Empfehlung"], ["Weglassen", ""], ["Noch offen, bleibt stehen", ""]]},
+{"id": "F5", "t": "Öl und Fett nach dem Foto: Frage oder Knopf?", "why": "Du willst keine Rückfragen der KI. Öl und Fett sind aber die größte Fehlerquelle bei Fotos.", "pro": "Freiwilliger Knopf: keine Frage, wer will, ergänzt mit einem Tipp.", "con": "Ganz ohne: noch schneller, aber öfter zu niedrig geschätzt.", "rec": "Kleiner freiwilliger Knopf „mit Öl gebraten“, keine Frage.", "o": [["Freiwilliger Knopf", "Empfehlung"], ["Ganz ohne", ""], ["Noch offen, bleibt stehen", ""]]},
+{"id": "F6", "t": "„Abo verwalten“ im Profil: unauffällig, aber vorhanden?", "why": "Kündigen schwer zu machen erlaubt Apple nicht. Die Frage ist nur, wie sichtbar der Weg ist.", "pro": "Unauffällig: lenkt nicht ab.", "con": "Zu versteckt wäre ein Grund zur Ablehnung bei Apple.", "rec": "Unauffällig, aber vorhanden, im Profil unter Abo.", "o": [["Ja, unauffällig im Profil", "Empfehlung"], ["Gut sichtbar", ""], ["Noch offen, bleibt stehen", ""]]},
+{"id": "F7", "t": "Wasser auf der Heute-Seite behalten?", "why": "Du fandest die dritte Seite mit Bewegung und Wasser durcheinander. Die Kacheln werden ohnehin neu geordnet.", "pro": "Behalten: manche trinken bewusst mehr.", "con": "Weglassen: Heute wird ruhiger.", "rec": "Wasser nur, wenn jemand es im Profil einschaltet; ab Werk aus. Die Kachel-Varianten zeige ich dir dazu.", "o": [["Nur nach Einschalten, ab Werk aus", "Empfehlung"], ["Immer zeigen", ""], ["Ganz weg", ""], ["Noch offen, bleibt stehen", ""]]},
+{"id": "F8", "t": "Neues Handy: bleibt alles nur auf dem iPhone?", "why": "Ohne Konto liegen die Daten nur auf dem iPhone. Werte aus Apple Health dürfen nach Apples Regeln nie in die iCloud.", "pro": "Nur iPhone plus Sicherung als Datei: einfach, kein Konto.", "con": "Ohne iCloud kein automatischer Umzug aufs neue Handy.", "rec": "Jetzt nur iPhone und Sicherung als Datei; eigene Einträge später über deine iCloud, Health-Werte nie.", "o": [["Jetzt nur iPhone, iCloud später", "Empfehlung"], ["iCloud gleich zum Start", ""], ["Noch offen, bleibt stehen", ""]]},
+{"id": "F9", "t": "Was soll das Abo kosten, was bleibt gratis?", "why": "Die Bezahlseite kommt nach dem Einstieg, mit 7 Tagen Testzeit.", "pro": "Ein Jahrespreis lohnt sich für alle, die dranbleiben.", "con": "Zu teuer schreckt ab.", "rec": "29,99 € im Jahr oder 8,99 € im Monat. Gratis bleiben Eintragen ohne Foto und der Fortschritt. Das ist eine Schätzung, keine Marktmessung.", "o": [["29,99 € im Jahr, 8,99 € im Monat", "Empfehlung"], ["Anders, siehe Kommentar", ""], ["Noch offen, bleibt stehen", ""]]},
+{"id": "F10", "t": "Abnehmen einschalten, sobald die Rechtsprüfung durch ist?", "why": "Abnehmen ist fertig gebaut und wartet nur noch auf dein Ja. Der Schutz bei Essstörung bleibt.", "pro": "Kalorienzähler für alle Ziele, so wie beschlossen.", "con": "Abnehmen ist rechtlich heikler als Zunehmen.", "rec": "Ja, nach der Rechtsprüfung.", "o": [["Ja, nach der Rechtsprüfung", "Empfehlung"], ["Noch nicht", ""], ["Noch offen, bleibt stehen", ""]]},
+{"id": "F11", "t": "Körperfett und Taille im Fortschritt: freiwillig, als Spanne?", "why": "Du willst Körperfett mitführen. Messungen zu Hause schwanken um 3 bis 4 Prozentpunkte.", "pro": "Freiwillig und als Spanne: ehrlich, setzt niemanden unter Druck.", "con": "Eine genaue Zahl wirkt motivierender, wäre aber vorgetäuscht.", "rec": "Körperfett freiwillig als Spanne, Taille als Zusatz, nie im Schutzfall.", "o": [["Ja, freiwillig als Spanne mit Taille", "Empfehlung"], ["Nur Körperfett, keine Taille", ""], ["Noch offen, bleibt stehen", ""]]},
+{"id": "F12", "t": "Test-Fassung im Dezember: nur ansehen oder durchklicken?", "why": "Der Projektplan sieht vor, dass du die Test-Fassung nach einer Liste durchklickst. Du hast aber gesagt: Testen machen wir.", "pro": "Nur ansehen: kein Prüfauftrag für dich.", "con": "Ohne deinen Blick finden wir manches nicht, was dich stört.", "rec": "Nur ansehen, ohne Liste; was dir auffällt, sagst du einfach.", "o": [["Nur ansehen", "Empfehlung"], ["Nach Liste durchklicken", ""], ["Noch offen, bleibt stehen", ""]]}];
+const state={};let db=null,dict=null,active=null,timer=null;
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+const cards=document.getElementById("cards");
+function progress(){const n=Q.filter(q=>state[q.id]&&state[q.id].wahl&&!/^Noch offen/.test(state[q.id].wahl)).length;document.getElementById("bar").style.width=(n/Q.length*100)+"%";document.getElementById("pt").textContent=n+" von "+Q.length+" beantwortet"+(n===Q.length?" · danach entsteht Masterplan Nr. 2":"");}
+function render(){
+ cards.textContent="";
+ Q.forEach(q=>{
+  const s=state[q.id]||{};const c=el("div","card"+(s.wahl&&!/^Noch offen/.test(s.wahl)?" done":""));
+  c.append(el("div","nr",q.id),el("h2",null,q.t),el("p","why",q.why));
+  const pc=el("div","pc");const a=el("div");a.append(el("b",null,"Dafür"),document.createTextNode(q.pro));const b=el("div");b.append(el("b",null,"Dagegen"),document.createTextNode(q.con));pc.append(a,b);c.append(pc);
+  const r=el("div","rec");r.append(el("b",null,"Empfehlung: "),document.createTextNode(q.rec));c.append(r);
+  const os=el("div","opts");
+  q.o.forEach(([lab,hint])=>{const bt=el("button","opt"+(s.wahl===lab?" on":""));bt.type="button";bt.append(el("i"));const sp=el("span",null,lab);if(hint)sp.append(el("small",null,hint));bt.append(sp);bt.onclick=()=>save(q.id,{wahl:lab});os.append(bt)});
+  c.append(os);
+  const cm=el("div","com");const ta=el("textarea");ta.placeholder="Kommentar, Wunsch oder Bedingung (tippen oder 🎤 sprechen)";ta.value=s.kommentar||"";ta.id="ta-"+q.id;
+  ta.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>save(q.id,{kommentar:ta.value}),900)};
+  cm.append(ta);
+  if(dict){const m=el("button","mic"+(active===q.id?" live":""),"🎤");m.type="button";m.title="Sprechen";m.onclick=()=>toggleMic(q.id);cm.append(m)}
+  c.append(cm);c.append(el("div","saved",s.zeit?"gespeichert "+new Date(s.zeit).toLocaleString("de-DE",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}):""));
+  cards.append(c);
+ });
+ progress();
+}
+async function save(id,patch){
+ state[id]=Object.assign({},state[id],patch,{zeit:Date.now()});
+ if(patch.wahl)render();
+ if(!db){document.getElementById("msg").textContent="Speichern ist in dieser Ansicht nicht möglich. Bitte im Apps-Chat antworten.";return}
+ try{await db.collection("antworten").doc(id).set({frage:id,wahl:state[id].wahl||"",kommentar:state[id].kommentar||"",zeit:state[id].zeit});
+  const s=document.querySelector("#ta-"+id)?.closest(".card")?.querySelector(".saved");if(s)s.textContent="gespeichert";}
+ catch(e){document.getElementById("msg").textContent="Speichern ging gerade nicht ("+(e&&e.code||"Fehler")+"). Bitte später erneut tippen.";}
+}
+function toggleMic(id){
+ if(!dict)return;
+ if(active===id){dict.stop().catch(()=>{});return}
+ if(active){dict.stop().catch(()=>{})}
+ active=id;
+ dict.start({language:"de"}).catch(e=>{active=null;render();if(e&&e.code==="not_granted"){dict=null;render()}});
+ render();
+}
+render();
+(async()=>{
+ try{dict=await claude.use("dictation");}catch(e){dict=null}
+ if(dict){
+  dict.onFinal(({text})=>{if(!active)return;const ta=document.getElementById("ta-"+active);const v=((ta?ta.value:(state[active]||{}).kommentar||"")+" "+text).trim();if(ta)ta.value=v;save(active,{kommentar:v})});
+  dict.onState(({state:st})=>{if(st==="idle"&&active){active=null;render()}});
+  render();
+ }
+})();
+(async()=>{
+ const t=setTimeout(()=>{if(!db)document.getElementById("msg").textContent="Gespeicherte Antworten konnten nicht geladen werden. Neue Antworten werden trotzdem versucht zu speichern."},10000);
+ try{db=await claude.use("db");}catch(e){db=null}
+ if(!db){clearTimeout(t);document.getElementById("msg").textContent="Speichern ist in dieser Ansicht nicht möglich. Bitte im Apps-Chat antworten.";return}
+ db.collection("antworten").onSnapshot(snap=>{clearTimeout(t);snap.docs.forEach(d=>{const x=d.data()||{};state[d.id]={wahl:String(x.wahl||""),kommentar:String(x.kommentar||""),zeit:Number(x.zeit)||0}});const focus=document.activeElement&&document.activeElement.tagName==="TEXTAREA";if(!focus)render();else progress();},e=>{clearTimeout(t);document.getElementById("msg").textContent="Antworten konnten nicht geladen werden."});
+})();
+}
+</script>
