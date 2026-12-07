@@ -1,0 +1,191 @@
+<title>Wiederwert Fahrplan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+<style>
+/* VOICE work: Fahrplan für den Inhaber
+   IDEA ein Zeitstrahl bis zur Veröffentlichung, darunter wer was beisteuert, darunter die vollständige Liste
+   PICTURE Wochenbalken mit zwei Meilensteinen (erste Fassung, voller Umfang); Ressourcen als Balken je Beteiligtem; To-do in Spalten
+   COLOUR weiß, Tinte, App-Violett für Arbeit, Grün erledigt, Gelb wartet auf Inhaber, Rot blockiert
+   TYPE Inter 800 + Inter
+   LAYOUT Befund, Stand der Probe, Zeitstrahl, Ressourcen, To-do, Blocker */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101216);--ink:light-dark(#111318,#eceef2);--mut:light-dark(#5a606b,#9ba2ad);--line:light-dark(#e4e6eb,#272b33);--panel:light-dark(#f5f6f8,#181b21);--v:light-dark(#5b3df5,#8f7bff);--vs:light-dark(#efecff,#221c45);--ok:light-dark(#e6f4ec,#14281d);--okt:light-dark(#176b3a,#6fd39a);--mid:light-dark(#fbf1dc,#2e2613);--midt:light-dark(#8a5a00,#e5b85a);--no:light-dark(#fbe6e3,#331a17);--not:light-dark(#b3261a,#ff8a7c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+main{max-width:1240px;margin:0 auto;padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(28px,4.2vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;font-weight:800;max-width:26ch}
+h2{font-size:24px;line-height:1.2;margin:52px 0 6px;font-weight:800}
+h2+p{color:var(--mut);margin:0 0 16px;max-width:80ch}
+.lead{color:var(--mut);max-width:80ch;margin:0 0 22px;font-size:17px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));gap:12px}
+.big div{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.big b{display:block;font-size:clamp(22px,3vw,32px);line-height:1.15;font-weight:800}
+.big span{font-size:14px;color:var(--mut)}
+.g b{color:var(--okt)}.y b{color:var(--midt)}.r b{color:var(--not)}.p b{color:var(--v)}
+.scroll{overflow-x:auto}
+.gantt{min-width:900px;display:grid;gap:6px}
+.gr{display:grid;grid-template-columns:15em repeat(16,minmax(0,1fr));gap:2px;align-items:center}
+.gr h3{margin:0;font-size:14px;font-weight:600}.gr h3 small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.gr i{height:24px;border-radius:5px;background:var(--v);display:block}
+.gr i.d{background:var(--okt)}.gr i.m{background:var(--ink);border-radius:50%;width:16px;height:16px;justify-self:center}
+.gr i.s{background:var(--vs)}
+.gh span{font-size:11px;color:var(--mut);text-align:center}
+.gh b{font-size:11px;font-weight:600;text-align:center}
+.ms{font-size:13px;color:var(--mut);margin:10px 0 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;border-bottom:2px solid var(--ink);padding:9px 8px;vertical-align:bottom;font-size:13px}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600}
+.res{display:grid;gap:10px}
+.rr{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) minmax(8em,14em);gap:12px;align-items:center}
+@media(max-width:700px){.rr{grid-template-columns:minmax(0,1fr);gap:2px}}
+.rr h3{margin:0;font-size:15px}.rr h3 small{display:block;font-weight:400;color:var(--mut);font-size:12.5px}
+.bar{height:16px;border-radius:8px;background:var(--panel);overflow:hidden}.bar i{display:block;height:100%;background:var(--v);border-radius:8px}
+.rr em{font-style:normal;font-size:13px;color:var(--mut)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));gap:14px;align-items:start}
+.box{border-radius:14px;padding:16px 18px;border:1px solid var(--line)}
+.box h3{margin:0 0 8px;font-size:17px}.box ul{margin:0;padding-left:0;list-style:none;font-size:14.5px}
+.box li{margin:7px 0;padding-left:24px;position:relative}
+.box li::before{content:"";position:absolute;left:0;top:.35em;width:13px;height:13px;border-radius:4px;border:1.5px solid var(--mut)}
+.box li.done::before{background:var(--okt);border-color:var(--okt)}
+.box li.you::before{background:var(--midt);border-color:var(--midt)}
+.box li.stop::before{background:var(--not);border-color:var(--not)}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:0 0 14px}
+.key span{display:flex;align-items:center;gap:6px}.key i{width:13px;height:13px;border-radius:4px;display:block;border:1.5px solid var(--mut)}
+.blk{border-left:4px solid var(--not);background:var(--no);padding:14px 16px;border-radius:10px}
+.note{font-size:13px;color:var(--mut);max-width:82ch}
+</style>
+<main>
+<h1>Erste Fassung Anfang Januar, wenn das Foto klappt</h1>
+<p class="lead">Fahrplan für Wiederwert bis zur Veröffentlichung, Stand 7.12.2026 abends. Zeiten sind Schätzungen im normalen Betrieb mit etwa 30 % Unsicherheit. Grundlage ist die Probe von heute: Die App füllt das Formular von Kleinanzeigen in deinem angemeldeten Konto aus.</p>
+<div class="big">
+<div class="g"><b>geht</b><span>Anmelden, Titel, Beschreibung, Ort und Name. Kleinanzeigen schlägt die Kategorie selbst vor</span></div>
+<div class="y"><b>offen</b><span>Preis (Beispiel-Artikel hatte keinen), Kategorie und Preisart anwählen</span></div>
+<div class="r"><b>hakt</b><span>Foto: „Fehler beim Hochladen“. Ursache noch nicht geklärt</span></div>
+<div class="p"><b>0</b><span>veröffentlichte Anzeigen, gespeicherte Entwürfe, Passwörter bei uns</span></div>
+</div>
+
+<h2>Zeitplan</h2>
+<p>Ein Kästchen ist eine Woche, Woche 1 beginnt am 8.12.2026. Grün ist erledigt, die schwarzen Punkte sind Einreichungen bei Apple (nur mit deinem Ja).</p>
+<div class="scroll"><div class="gantt" id="gantt"></div></div>
+<p class="ms">Über Weihnachten und Neujahr läuft die Arbeit weiter, solange der Mac an ist. Die Prüfung durch Apple dauert meist wenige Tage und ist im Kästchen der Einreichung enthalten.</p>
+
+<h2>Ressourcenplan</h2>
+<p>Wer bis zur ersten Fassung (Woche 4) und bis zum vollen Umfang in Deutschland (Woche 8) was beisteuert.</p>
+<div class="res" id="res"></div>
+<div class="scroll" style="margin-top:18px"><table><thead><tr><th>Geld</th><th>bis zur ersten Fassung</th><th>danach laufend</th></tr></thead><tbody>
+<tr><td>Apple-Entwicklerkonto</td><td>vorhanden</td><td>etwa 8 € im Monat</td></tr>
+<tr><td>Rechtstexte im Abo</td><td>10–30 € im Monat ab Einreichung</td><td>10–30 € im Monat</td></tr>
+<tr><td>Vermittler-Rechner, Adresse, Postfach</td><td>2–15 € im Monat</td><td>2–15 € im Monat</td></tr>
+<tr><td>KI-Auswertung</td><td>Cent-Beträge in der Testphase</td><td>0,5–2 Cent je Inserat</td></tr>
+<tr><td>eBay-Entwicklerkonto</td><td>0 €</td><td>0 €</td></tr>
+<tr><td>Steuerberater</td><td>–</td><td>100–300 € im Monat, sobald Einnahmen fließen</td></tr>
+<tr><td><b>Summe</b></td><td><b>etwa 20–55 € im Monat</b></td><td><b>etwa 20–55 € plus KI-Gebühr, später Steuerberater</b></td></tr>
+</tbody></table></div>
+<p class="note">Beträge sind Schätzungen. Anwalt und bezahlte Technik-Prüfung sind nach deiner Entscheidung nicht eingeplant; die Prüfung übernimmt ein befreundeter Informatiker.</p>
+
+<h2>To-do-Liste</h2>
+<p>Alles, was aus der Probe, deinen Videos, dem Vergleich und unseren Gesprächen von heute folgt.</p>
+<div class="key"><span><i style="background:var(--okt);border-color:var(--okt)"></i>erledigt</span><span><i></i>mache ich</span><span><i style="background:var(--midt);border-color:var(--midt)"></i>braucht dich kurz</span><span><i style="background:var(--not);border-color:var(--not)"></i>blockiert</span></div>
+<div class="cols" id="todo"></div>
+
+<h2>Was gerade blockiert</h2>
+<div class="blk"><p style="margin:0 0 8px"><b>Der Mac lässt mich die Probe nicht selbst im angemeldeten Konto starten.</b> Die Sicherheitsprüfung des Macs hat den Start zweimal abgelehnt, seit dein Konto angemeldet ist. Ich umgehe das nicht.</p>
+<p style="margin:0">Zwei Wege, du entscheidest: (1) Du tippst im iPhone-Fenster selbst auf „Ausfüllen“, wenn ich eine neue Fassung bereitgelegt habe, etwa eine halbe Minute je Versuch. (2) Du stellst den Chat für diese Tests von „Auto“ auf Nachfragen um und erlaubst die Starts einzeln. Weg 1 ist einfacher und passt zur Regel, dass in deinem Konto nur du handelst.</p></div>
+</main>
+<script>
+{
+const W=["8.12.","15.12.","22.12.","29.12.","5.1.","12.1.","19.1.","26.1.","2.2.","9.2.","16.2.","23.2.","2.3.","9.3.","16.3.","23.3."];
+const G=[
+["Probe Kleinanzeigen","Text füllt, Foto offen",[[1,1,"d"]]],
+["Kleinanzeigen fertig","Foto, Kategorie, Preis, Hinweis, Tagesgrenze, Ausschalter",[[1,2,""]]],
+["Kern nach Soll-Konzept","3 Schritte, Preis gesetzt, Galerie",[[2,3,""]]],
+["eBay","offizieller Weg",[[2,4,""]]],
+["Erste Fassung einreichen","Kleinanzeigen und eBay",[[4,4,"m"]]],
+["Flinkanzeigen","",[[5,5,""]]],
+["Vinted","schwierigste Börse",[[5,6,""]]],
+["Neues Aussehen","Start, Ergebnis, „Wo inserieren?“",[[5,6,""]]],
+["Kaskade","Stapel, Häkchen-Tafel, Preise, verkauft",[[6,8,""]]],
+["Voller Umfang einreichen","Deutschland komplett am iPhone",[[8,8,"m"]]],
+["iPad, iCloud, Mac","Mac 1:1 wie iPad",[[9,11,""]]],
+["Österreich","willhaben, Länderschalter",[[12,13,""]]],
+["Schweiz","Ricardo, tutti, Franken",[[14,16,""]]]];
+let h=`<div class="gr gh"><span></span>${W.map((w,i)=>`<b>${i+1}</b>`).join("")}</div><div class="gr gh"><span></span>${W.map(w=>`<span>${w}</span>`).join("")}</div>`;
+h+=G.map(g=>{let c="";let pos=1;g[2].forEach(s=>{if(s[0]>pos)c+=`<i style="grid-column:${pos+1}/${s[0]+1};visibility:hidden"></i>`;c+=s[2]==="m"?`<i class="m" style="grid-column:${s[0]+1}"></i>`:`<i class="${s[2]}" style="grid-column:${s[0]+1}/${s[1]+2}"></i>`;pos=s[1]+1});return `<div class="gr"><h3>${g[0]}${g[1]?`<small>${g[1]}</small>`:""}</h3>${c}</div>`}).join("");
+document.getElementById("gantt").innerHTML=h;
+const R=[
+["Zugang 2 (dieser Chat)","baut, prüft, schreibt Texte",100,"Hauptarbeit, durchgehend"],
+["Dein Mac als Werkstatt","Bauen und Ansehen in Sekunden",85,"muss an sein, „Claude Arbeit“ angemeldet"],
+["GitHub","Aufbewahrung und offizielle Prüfung",35,"läuft von selbst"],
+["Zugang 1","zweiter Strang, wenn frei",25,"freiwillig, beschleunigt"],
+["Du","Anmelden, Test-Inserat, eBay-Konto, Bildschirme ansehen, Ja zum Einreichen",6,"etwa 1 bis 1,5 Stunden bis zur ersten Fassung"],
+["Befreundeter Informatiker","schaut vor dem Start einmal drüber",3,"etwa 1 bis 2 Stunden, mit meiner Liste"]];
+document.getElementById("res").innerHTML=R.map(r=>`<div class="rr"><h3>${r[0]}<small>${r[1]}</small></h3><div class="bar"><i style="width:${r[2]}%"></i></div><em>${r[3]}</em></div>`).join("");
+const T=[
+["Probe Kleinanzeigen (diese Woche)",[
+["done","Anmeldefenster in der App, Sitzung bleibt auf dem Gerät"],
+["done","Titel und Beschreibung ins Formular"],
+["done","Feldnamen des Formulars erfasst"],
+["","Foto-Fehler klären: echtes JPEG, Größe, Antwort der Börse lesen"],
+["","Kategorie-Vorschlag der Börse anwählen"],
+["","Preis und Preisart (Festpreis, Verhandlungsbasis) setzen"],
+["","Cookie-Abfrage der Börse beim ersten Mal sauber durchlassen"],
+["you","Ein echtes Test-Inserat selbst veröffentlichen und wieder löschen"],
+["","Prüfen, ob Anmelden mit Gesichtserkennung auf dem echten iPhone im App-Fenster geht"],
+["stop","Probe im angemeldeten Konto starten: vom Mac abgelehnt, Weg mit dir klären"]]],
+["Erste Fassung (Kleinanzeigen und eBay)",[
+["","Hinweis „auf eigene Verantwortung“ je Börse, ehrlicher als bei clasify, Zustimmung mit Datum merken"],
+["","Tagesgrenze, keine doppelten Anzeigen, Ausschalter je Börse"],
+["","Preis automatisch gesetzt, „Preis ergänzen“ als Pflicht entfällt"],
+["","Galerie mit Mehrfachwahl, bis 10 Fotos in voller Größe"],
+["","Inserat ändern und löschen, Änderungen gehen an die Börse"],
+["","Artikel und Anzeige im Speicher trennen, damit später Mac und Web ohne Neuanfang gehen"],
+["you","eBay-Entwicklerkonto anlegen, Schlüssel hinterlegen (etwa 20 Minuten)"],
+["","Klären, ob eBay private Konten über den offiziellen Weg zulässt"],
+["","Probe-Fassung auf dein echtes iPhone (Test-App von Apple)"],
+["","Preismodell gegen die Gratis-Konkurrenz vorschlagen"],
+["you","Rechtstexte-Abo auswählen"],
+["","Prüfliste für den befreundeten Informatiker schreiben"],
+["you","Ja zum Einreichen"]]],
+["Voller Umfang Deutschland",[
+["","Flinkanzeigen anbinden, vorher Mail-Entwurf für eine Partnerschaft"],
+["you","Mail an Flinkanzeigen freigeben"],
+["","Vinted anbinden, mit deutlicher Warnung und eigenem Ausschalter"],
+["","Neues Aussehen: große Zahl, antippbare Kacheln, ein Hauptknopf"],
+["","Eigene Text-Fassung je Börse von der KI"],
+["","Fotostapel selbst zu Artikeln sortieren"],
+["","Stapel: „Alle prüfen“, „Alle inserieren“"],
+["","Häkchen-Tafel Artikel mal Börsen"],
+["","Preise für mehrere senken oder erhöhen, Vorschlag von selbst"],
+["","„Verkauft, überall weg“"],
+["","Kopier-Assistent nur noch als Notweg"]]],
+["Danach",[
+["","iPad-Fassung, iCloud-Abgleich mit Anzeige „wird abgeglichen“, Mac 1:1 wie iPad"],
+["","Länderschalter, eine App für alle Länder"],
+["","Österreich mit willhaben"],
+["","Schweiz mit Ricardo und tutti, Franken"],
+["","Weitere Länder mit Sprache, Frankreich zuerst"],
+["","Nachrichten und Auffrischen alter Inserate"],
+["","Web und Händler-Fassung nur, wenn die App gut läuft"]]],
+["Entscheidungen bei dir",[
+["done","Soll-Konzept Fassung 3"],
+["done","Alle Börsen, auch Vinted und Schweiz"],
+["done","Sicherheitsregeln beim Verbinden"],
+["done","Erst Deutschland, dann iPad und Mac, dann Österreich und Schweiz"],
+["done","Zentrale Datenbank zurückgestellt"],
+["you","Eine App mit Ländereinstellung: bitte bestätigen"],
+["you","Erste Fassung schmal mit Kleinanzeigen und eBay: bitte bestätigen"],
+["you","GainPlate und Apotheke bei Zugang 2 solange pausieren?"],
+["you","Mac auch als Prüfcomputer für GitHub einrichten?"],
+["you","Wann bei Kleinanzeigen und willhaben anfragen: vor oder nach dem Start"],
+["you","Firma mit beschränkter Haftung und Versicherung, sobald Einnahmen fließen"]]],
+["Gemeldet und gelernt",[
+["done","Mac als Werkstatt läuft ohne Rückfragen fürs Bauen"],
+["done","Fehler „Mac nie vorgeschlagen“ an die Steuerung gemeldet, Berichtigung der Projektanweisung beantragt"],
+["done","In dieser Xcode-Version heißt das iPhone-Fenster „Device Hub“"],
+["done","clasify „abgestimmt“ ist höchstens Duldung, kein Rückenwind für Privatkonten"],
+["done","Bewertungen zählen je Land: eine App bringt nicht mehr Erlös, spart aber 35 bis 53 Tage"],
+["","Zugang 1 an den Mac anbinden (dein Wunsch, bei der Steuerung beantragt)"]]]];
+document.getElementById("todo").innerHTML=T.map(b=>`<div class="box"><h3>${b[0]}</h3><ul>${b[1].map(i=>`<li class="${i[0]}">${i[1]}</li>`).join("")}</ul></div>`).join("");
+}
+</script>
