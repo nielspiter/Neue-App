@@ -28,3 +28,4 @@ Sammelzweig: `claude/project-thread-rszyxa` (GainPlate-Strang führt zusammen). 
 - Nicht nehmbar (warten auf andere): GP-0043, -0068, -0072, -0073.
 
 - Erkenntnis 2026-12-07 00:30 UTC: Z2Gp0132ProfileTests (PDF-Bericht) war vor 12 Uhr UTC rot, weil Mahlzeiten auf „heute 12 Uhr“ mit `now = Date()` gerechnet wurden. Reparatur PR 281 (fester Zeitpunkt 20 Uhr). Tests nie mit „heute + feste Uhrzeit“ gegen die echte Uhrzeit rechnen.
+- 2026-12-07 00:17 UTC: PR 281 (Bericht-Test uhrzeitfest) beide Läufe grün, Executed 1991 tests, 1 skipped, 0 failures. Bitte vor PR 277/279 zusammenführen; danach 277 neu laufen lassen.
