@@ -7,7 +7,7 @@
 | Eingaben | e4wcma-Kopf nach Übernahme von 271–276 (6.12. 23:51 UTC); Wunsch des Wiederwert-Strangs. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine (sofort nehmbar) – Vorrang |
-| Bearbeiter und Prüfer | genommen von Zugang 2, 2026-12-07 00:20 UTC (Teil 3); Zugang 2; Prüfung und Übernahme Wiederwert-Strang |
-| Ergebnis | |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 3, Sonnet-Helfer); Teil 1 geprüft von Zugang 2 (Lauf-Zweige = PR-Kopf + nur aktive_apps.txt); Teil 2 offen bis Übernahme durch Wiederwert-Strang |
+| Ergebnis | Teil 1 grün 2026-12-07 00:39 UTC (e4wcma 6ea55883 eingemischt, kein Force-Push): PR 268 Kopf 31aa295d, Lauf https://github.com/nielspiter/Neue-App/actions/runs/47721899518 Executed 417 tests, 1 skipped, 0 failures (Konflikt Models.swift + SellPlanView soldContent gelöst). PR 269 Kopf 71aef9ee, Lauf https://github.com/nielspiter/Neue-App/actions/runs/47721902833 Executed 429 tests, 1 skipped, 0 failures. Teil 2 (gemeinsamer Lauf + Release-Bau) nach Übernahme beider PRs; Release-Bau braucht Workflow-Änderung → Frage an Zugang 1. |
 
 Angelegt von Zugang 1 am 6.12.2026 23:54 UTC. PR 270 (DA-Z2-0015, Fragebogen länger) bleibt offen, aber **zurückgestellt** bis zur Überarbeitung nach dem Leitbild ab 9.12. (Fragebogen höchstens drei Seiten; vorher klären, dass neue Antworten nie übertragen werden).
