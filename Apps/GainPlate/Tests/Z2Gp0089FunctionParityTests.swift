@@ -516,11 +516,11 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
     /// Schritte/Verbrannt, Gewichtsverlauf, Suche, Eintrag-Menge, Einstellungen). Plus-Menü-Kacheln (GP-0101) und
     /// Gespeichert-Karten (GP-0108) stehen oben in eigenen Blöcken, Suchtreffer (GP-0124) ebenso. Nicht aufgenommen:
     /// Training „beschreiben“ (gibt es nicht, der Vermittler kann kein Training) und alles aus noch offenen PRs
-    /// (Seite „So rechnet GainPlate“, Wasser-Zahlfeld, Profil-Gruppen/Support/PDF-Bericht, Live-Aktivität, Ziel „Abnehmen“,
+    /// (Seite „So rechnet GainPlate“, Wasser-Zahlfeld, Profil-Gruppen/Support, Live-Aktivität, Ziel „Abnehmen“,
     /// Mahlzeiten auf Heute, Speichern schlägt fehl, Leere Zustände, Kontrast, Begriffe).
     enum NewParityAction: String, CaseIterable {
         case startPages, startLanguageSource, startNameAndPace, training, calendar, ideas, streak, dayScore, activity
-        case weightHistory, searchExtras, entryAmount, settingsCards
+        case weightHistory, searchExtras, entryAmount, settingsCards, pdfReport
     }
 
     struct NewRoute {
@@ -587,7 +587,11 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
             NewRoute(action: .settingsCards,
                      stage1: "Profil → Erinnerungen, Sprache, Export in der bisherigen Form",
                      stage2: "Profil → Erinnerungen als Karten (Z2ReminderCardsSection), Zeile Sprache (Z2LanguageRow), Export als Karte (Z2ExportCardView)",
-                     screen: Z2ReminderCardsSection.self, check: Self.checkSettingsCards)
+                     screen: Z2ReminderCardsSection.self, check: Self.checkSettingsCards),
+            NewRoute(action: .pdfReport,
+                     stage1: "Einstellungen → Meine Daten → Bericht für die Ärztin oder den Arzt (DoctorReportSection)",
+                     stage2: "Profil → Support und Rechtliches → PDF-Bericht (Z2SummaryReportView), Zeitraum wählbar, Inhalt unverändert",
+                     screen: Z2SummaryReportView.self, check: Self.checkPdfReport)
         ]
     }
 
@@ -781,6 +785,16 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
         return p
     }
 
+    /// GP-0157 (D309): Der PDF-Bericht ist im Profil der Stufe 2 erreichbar (Gruppe „Hilfe“), in Stufe 1 nicht.
+    static func checkPdfReport(_ env: Env) throws -> [String] {
+        var p = stageProblems(env)
+        let on2 = Z2ProfileExtras.extras(in: .help, gate: GateState(), address: nil, defaults: env.stage2)
+        let on1 = Z2ProfileExtras.extras(in: .help, gate: GateState(), address: nil, defaults: env.stage1)
+        if !on2.contains(.report) { p.append("PDF-Bericht: Zeile im Profil der Stufe 2 fehlt") }
+        if on1.contains(.report) { p.append("PDF-Bericht: Zeile im Profil der Stufe 1 sichtbar") }
+        return p
+    }
+
     /// Jeder neue Weg hat genau einen Eintrag in der Tabelle.
     func testGp0144EveryNewActionHasExactlyOneRoute() {
         let listed: [NewParityAction] = newRoutes.map(\.action)
@@ -788,7 +802,7 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
             XCTAssertEqual(listed.filter { $0 == action }.count, 1, action.rawValue)
         }
         XCTAssertEqual(listed.count, NewParityAction.allCases.count)
-        XCTAssertEqual(NewParityAction.allCases.count, 13)
+        XCTAssertEqual(NewParityAction.allCases.count, 14)
         for route in newRoutes {
             XCTAssertFalse(route.stage1.isEmpty, route.action.rawValue)
             XCTAssertFalse(route.stage2.isEmpty, route.action.rawValue)
