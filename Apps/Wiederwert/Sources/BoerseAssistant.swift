@@ -373,7 +373,7 @@ enum BoerseProgress {
 
 /// Wird aufgerufen, bevor der Assistent die Börse zum ersten Mal öffnet (erster großer Knopf), damit die Fotos des Teils
 /// schon bereitliegen (z. B. ganz oben in der Bildauswahl). Bis WW-0072 ist nichts angeschlossen (`nil`): Dann öffnet die Börse sofort, wie bisher.
-/// WW-0072 setzt hier seine Funktion (z. B. `{ item, _ in await PhotoPrep.preparePhotos(for: item, more: []) }`),
+/// Verdrahtung mit `PhotoPrep.preparePhotos(for:more:)` (WW-0072) folgt im eigenen Paket WW-0073; sie setzt hier ihre Funktion,
 /// ohne den Assistenten zu ändern.
 @MainActor
 enum BoersePhotoHook {
