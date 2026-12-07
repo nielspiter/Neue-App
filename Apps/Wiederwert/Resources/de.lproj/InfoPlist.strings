@@ -1,2 +1,2 @@
 "NSCameraUsageDescription" = "Wiederwert fotografiert dein Teil, um Art, Marke und Zustand zu erkennen und ein Inserat vorzubereiten.";
-"NSPhotoLibraryAddUsageDescription" = "Wiederwert sichert deine Inserat-Fotos auf Wunsch in deiner Mediathek.";
+"NSPhotoLibraryAddUsageDescription" = "Wiederwert sichert deine Inserat-Fotos auf Wunsch in deiner Mediathek und legt sie für das Einstellen im Album „Wiederwert“ ab. Es werden nur Fotos hinzugefügt, nie welche gelesen.";
