@@ -79,11 +79,16 @@ struct BoerseAssistantView: View {
     let confirmed: Set<String>
     let edits: [String: String]
     let editsOwner: UUID?
+    /// Weitere Fotos der Aufnahme (ohne das Hauptfoto), wo sie noch vorliegen (WW-0073). Aus dem Stapel heraus gibt es sie nicht
+    /// mehr (ein Teil speichert nur ein Foto): Dann legt der Assistent das Übergabefoto des Teils ab.
+    var extraPhotos: [Data] = []
 
     /// Zuletzt mit dem großen Knopf kopiertes Feld (gespeichert in `BoerseProgress`, 24 Stunden).
     @State private var lastCopied: BoerseField?
     @State private var copiedField: BoerseField?
     @State private var opening: PlatformOpening?
+    /// WW-0073: ruhiger Hinweis, wenn die Fotos nicht abgelegt werden konnten (die Börse öffnet trotzdem).
+    @State private var photoNotice: QuietNotice?
 
     private var owner: String { boerse.clipboardOwner(itemID: item.id) }
 
@@ -115,6 +120,11 @@ struct BoerseAssistantView: View {
                         .textRole(.note)
                         .foregroundColor(style.secondaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
+                }
+                if let photoNotice {
+                    QuietNoticeCard(notice: photoNotice, surfaced: true) { action in
+                        if action == .openSettings { ShareFailure.openSettings() } else { self.photoNotice = nil }
+                    }
                 }
                 if let opening, opening != .app {
                     openingNotice(opening, style: style)
@@ -197,9 +207,11 @@ struct BoerseAssistantView: View {
         remember(step.field)
         let item = self.item
         let boerse = self.boerse
+        let more = extraPhotos
         Task { @MainActor in
-            // Anschluss WW-0072: Fotos vorbereiten, bevor die Börse das erste Mal öffnet. Bis dahin nicht angeschlossen.
-            if let prepare = BoersePhotoHook.prepare { await prepare(item, boerse) }
+            // WW-0073: Fotos vorbereiten, bevor die Börse das erste Mal öffnet. Hinweis nur bei Zugriff verweigert oder Fehler.
+            let outcome = await BoersePhotoHook.prepare(item: item, more: more)
+            photoNotice = outcome.notice()
             let result = await PlatformOpening.openOnDevice(boerse: boerse)
             opening = result
         }
