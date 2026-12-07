@@ -660,6 +660,39 @@ privat-gp0117-heute-s2 -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2
 privat-gp0117-serie-blatt-s2 -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotStreakSheet YES
 privat-gp0117-heute-schutz-s2 -shotStage 2 -seedDemo YES -newSurface YES -seedED YES -surfaceStage2 YES
 light
+# GP-0112 (D282) Fotoliste D214 um D268 bis D281: Lebensmittel-Detail (D268), Sprache im Profil (D269), Plus-Blatt (D271), Analyse läuft (D272),
+# Fehlerkarten unklares Foto und Tagesgrenze (D273) als Paare Stufe 1 (s1) / Stufe 2 (s2), hell und dunkel. Schon auf der Liste: Dunkel-Feinschliff (D274, privat-d274-),
+# Eintrag-Detail mit Merken (D275, privat-gp0152-eintrag-detail-), Gespeichert/Schnell-Eintrag/Erinnerungen/Einheiten (D278 bis D281, privat-d291-).
+# Nicht ansteuerbar: „Wunsch schicken“ (D270, ohne hinterlegte Support-Adresse ausgeblendet) und Kalender mit Punkt je Tag (D277, nur im Tagebuch, das in der neuen Oberfläche aus ist).
+# Das Lebensmittel-Detail nutzt wie 3s-naehrwerte die echte Antwort von Open Food Facts (Netz nötig). `-shotErrorState running|unclear|limit` wirkt nur mit `-shotStage`.
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-d282-]
+light
+privat-d282-lebensmittel-detail-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -showQuickAdd YES -logTab search -foodSearch Haferflocken -logDetail YES -surfaceStage2 NO
+privat-d282-lebensmittel-detail-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -showQuickAdd YES -logTab search -foodSearch Haferflocken -logDetail YES -surfaceStage2 YES
+privat-d282-sprache-profil-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 NO
+privat-d282-sprache-profil-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES
+privat-d282-plus-blatt-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 NO
+privat-d282-plus-blatt-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 YES
+privat-d282-analyse-laeuft-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState running -surfaceStage2 NO
+privat-d282-analyse-laeuft-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState running -surfaceStage2 YES
+privat-d282-fehler-foto-unklar-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState unclear -surfaceStage2 NO
+privat-d282-fehler-foto-unklar-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState unclear -surfaceStage2 YES
+privat-d282-fehler-tagesgrenze-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState limit -surfaceStage2 NO
+privat-d282-fehler-tagesgrenze-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState limit -surfaceStage2 YES
+dark
+privat-d282-lebensmittel-detail-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -showQuickAdd YES -logTab search -foodSearch Haferflocken -logDetail YES -surfaceStage2 NO
+privat-d282-lebensmittel-detail-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -showQuickAdd YES -logTab search -foodSearch Haferflocken -logDetail YES -surfaceStage2 YES
+privat-d282-sprache-profil-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 NO
+privat-d282-sprache-profil-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES
+privat-d282-plus-blatt-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 NO
+privat-d282-plus-blatt-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 YES
+privat-d282-analyse-laeuft-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState running -surfaceStage2 NO
+privat-d282-analyse-laeuft-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState running -surfaceStage2 YES
+privat-d282-fehler-foto-unklar-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState unclear -surfaceStage2 NO
+privat-d282-fehler-foto-unklar-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState unclear -surfaceStage2 YES
+privat-d282-fehler-tagesgrenze-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState limit -surfaceStage2 NO
+privat-d282-fehler-tagesgrenze-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState limit -surfaceStage2 YES
+light
 # GP-0129 (D291) Stufe-2-Seiten aus D277 bis D281 als Paare Stufe 1 (s1) / Stufe 2 (s2), hell und dunkel: Gespeichert als Karten (D278),
 # Schnell-Eintrag von Hand (D279), Erinnerungen als Karten (D280), Einheiten lb/kJ auf Heute und Profil (D281). Ansteuerung nur über vorhandene Startargumente.
 # Nicht ansteuerbar: Kalender mit Punkt je Tag (D277, nur im Tagebuch, das in der neuen Oberfläche aus ist). D282, D285 bis D290 sind im Quellstand noch nicht gebaut. GP-0114 steht schon unten (privat-gp0114-).
