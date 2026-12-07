@@ -8,6 +8,6 @@
 | Klasse und Modell | R |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (seit 07.12.2026 23:35 UTC), Prüfer: GainPlate-Strang |
-| Ergebnis | |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/313 (Zweig `claude/gp-0174-zahlenarm`), 3 Tests `Z2Gp0174FewNumbersLinkTests`; CI wartet auf freien Platz. Konto 1 Dauerlauf, Opus |
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 07.12.2026 (Abgleich Einstellungsseiten alt/neu). Zweig `claude/gp-0174-zahlenarm`. Weitere Befunde: Seiten ohne Zeile und ohne Eintrag in `hiddenOldPages`: watch, siri, trackedMeasures, bodySettings, diaryDisplay, weighIn, planMeal, diaryState (GP-0172), diarySum, dataSheet, restore, logSettings, edHelp; nur über Verknüpfungen (`TabRouter.requestedSettings`) erreichbar. Entscheidung je Seite beim GainPlate-Strang.
