@@ -37,24 +37,49 @@ final class WW0071BoerseAssistantTests: XCTestCase {
                        "Formular-Reihenfolge von Vinted; Fotos und Farbe ohne Zeile")
         let condition = steps.first { $0.field == .condition }
         XCTAssertEqual(condition?.value, "Sehr gut")
-        XCTAssertEqual(condition?.source, .boerseWord)
+        XCTAssertEqual(condition?.source, .boerseWordUnverified, "Vinted-Zustandswörter sind noch unbelegt")
+        XCTAssertEqual(steps.first { $0.field == .category }?.source, .boerseWordUnverified, "Kategoriepfade ungeprüft")
         XCTAssertEqual(steps.first { $0.field == .price }?.value, "30", "nur die Zahl")
         XCTAssertEqual(steps.first { $0.field == .parcelSize }?.source, .appText, "Paketgrößen-Wörter von Vinted unbelegt")
         XCTAssertEqual(BoerseAssistant.copySteps(steps).map(\.field), [.title, .description, .brand, .size, .price])
         XCTAssertNil(steps.first { $0.field == .priceKind }, "Vinted hat kein Feld Preisart")
     }
 
-    func testKleinanzeigenNurBeschreibungKopieren() {
+    func testKleinanzeigenOhneTitelPreisUndPlzKopierbar() {
         let steps = BoerseAssistant.steps(for: .kleinanzeigen, facts: facts())
         XCTAssertEqual(steps.map(\.field), [.category, .price, .priceKind, .description, .condition, .shipping, .location])
         XCTAssertFalse(steps.contains { $0.field == .title }, "Den Titel setzt die Kleinanzeigen-KI")
-        XCTAssertEqual(BoerseAssistant.copySteps(steps).map(\.field), [.description])
+        XCTAssertEqual(BoerseAssistant.copySteps(steps).map(\.field), [.price, .description, .location])
         XCTAssertEqual(steps.first { $0.field == .priceKind }?.value, "VB")
-        XCTAssertEqual(steps.first { $0.field == .priceKind }?.source, .boerseWord)
+        XCTAssertEqual(steps.first { $0.field == .priceKind }?.source, .boerseWord, "VB/Festpreis bei Kleinanzeigen belegt")
         XCTAssertEqual(steps.first { $0.field == .shipping }?.value, "Versand möglich")
+        XCTAssertEqual(steps.first { $0.field == .shipping }?.source, .boerseWordUnverified)
         XCTAssertEqual(steps.first { $0.field == .condition }?.value, "Sehr gut")
+        XCTAssertEqual(steps.first { $0.field == .condition }?.source, .boerseWordUnverified)
         for field in BoerseField.allCases {
-            XCTAssertEqual(BoerseAssistant.copies(field, on: .kleinanzeigen), field == .description, field.rawValue)
+            XCTAssertEqual(BoerseAssistant.copies(field, on: .kleinanzeigen),
+                           BoerseAssistant.copyFields.contains(field) && field != .title, field.rawValue)
+        }
+    }
+
+    /// X-Prüfung PR 299: Ein Wort aus einer Gruppe in `Boerse.unverified` erscheint nie als belegtes Börsen-Wort.
+    func testKeinUnbelegtesWortAlsBelegt() {
+        let groups: [BoerseFact: BoerseField] = [.conditionWords: .condition, .shippingWords: .shipping, .priceWords: .priceKind]
+        for boerse in Boerse.all {
+            for grade in ["new_with_tags", "very_good", "good", "fair", "poor"] {
+                for kind in PriceKind.allCases {
+                    for ships in [true, false] {
+                        var f = facts()
+                        f.conditionGrade = grade; f.priceKind = kind; f.ships = ships
+                        for step in BoerseAssistant.steps(for: boerse, facts: f) where step.source == .boerseWord {
+                            XCTAssertNotEqual(step.field, .category, "Kategorie ist ungeprüft: \(boerse.id)")
+                            for (fact, field) in groups where field == step.field {
+                                XCTAssertFalse(boerse.unverified.contains(fact), "\(boerse.id) \(field): \(step.value)")
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -115,25 +140,61 @@ final class WW0071BoerseAssistantTests: XCTestCase {
     func testGrosserKnopfFeldFuerFeld() {
         let steps = BoerseAssistant.steps(for: .vinted, facts: facts())
         let copy = BoerseAssistant.copySteps(steps)
-        XCTAssertEqual(BoerseAssistant.mainAction(steps: steps, next: 0, listed: false), .copyAndOpen(copy[0], first: true))
+        XCTAssertEqual(BoerseAssistant.mainAction(steps: steps, next: 0, listed: false), .copyAndOpen(copy[0]))
         XCTAssertEqual(copy[0].field, .title, "zuerst „Titel kopieren und Vinted öffnen“")
-        XCTAssertEqual(BoerseAssistant.mainAction(steps: steps, next: 1, listed: false), .copyAndOpen(copy[1], first: false))
+        XCTAssertEqual(BoerseAssistant.mainAction(steps: steps, next: 1, listed: false), .copyOnly(copy[1]),
+                       "weitere Felder nur kopieren, die Börse nicht neu öffnen")
         XCTAssertEqual(copy[1].field, .description, "nach der Rückkehr die Beschreibung")
         XCTAssertEqual(BoerseAssistant.mainAction(steps: steps, next: copy.count, listed: false), .markListed)
         XCTAssertEqual(BoerseAssistant.mainAction(steps: steps, next: 0, listed: true), .done)
-        for action in [BoerseAssistant.MainAction.copyAndOpen(copy[0], first: true), .copyAndOpen(copy[1], first: false),
-                       .markListed, .done] {
+        for action in [BoerseAssistant.MainAction.copyAndOpen(copy[0]), .markListed, .done] {
             XCTAssertTrue(BoerseAssistant.mainTitle(action, boerse: .vinted).contains("Vinted"))
         }
+        XCTAssertFalse(BoerseAssistant.mainTitle(.copyOnly(copy[1]), boerse: .vinted).isEmpty)
     }
 
-    func testKleinanzeigenErsterKnopfIstBeschreibung() {
+    func testKleinanzeigenKnoepfe() {
         let steps = BoerseAssistant.steps(for: .kleinanzeigen, facts: facts())
-        guard case .copyAndOpen(let step, true) = BoerseAssistant.mainAction(steps: steps, next: 0, listed: false) else {
+        guard case .copyAndOpen(let step) = BoerseAssistant.mainAction(steps: steps, next: 0, listed: false) else {
             return XCTFail("erster Knopf fehlt")
         }
-        XCTAssertEqual(step.field, .description)
-        XCTAssertEqual(BoerseAssistant.mainAction(steps: steps, next: 1, listed: false), .markListed)
+        XCTAssertEqual(step.field, .price)
+        guard case .copyOnly(let second) = BoerseAssistant.mainAction(steps: steps, next: 1, listed: false) else {
+            return XCTFail("zweiter Knopf fehlt")
+        }
+        XCTAssertEqual(second.field, .description)
+        XCTAssertEqual(BoerseAssistant.mainAction(steps: steps, next: 3, listed: false), .markListed)
+    }
+
+    // MARK: Fortschritt (dauerhaft, nach Feld-Name, 24 Stunden)
+
+    func testFortschrittNachFeldNameMitAblauf() throws {
+        let suite = "WW0071-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let owner = Boerse.vinted.clipboardOwner(itemID: UUID())
+        let now = Self.fixedNow
+        XCTAssertNil(BoerseProgress.lastCopied(owner: owner, now: now, defaults: defaults))
+        BoerseProgress.save(.description, owner: owner, now: now, defaults: defaults)
+        XCTAssertEqual(BoerseProgress.lastCopied(owner: owner, now: now.addingTimeInterval(23 * 3600), defaults: defaults), .description)
+        XCTAssertNil(BoerseProgress.lastCopied(owner: owner, now: now.addingTimeInterval(24 * 3600), defaults: defaults),
+                     "nach 24 Stunden von vorn")
+        XCTAssertNil(BoerseProgress.lastCopied(owner: Boerse.ebay.clipboardOwner(itemID: UUID()), now: now, defaults: defaults))
+        BoerseProgress.save(nil, owner: owner, now: now, defaults: defaults)
+        XCTAssertNil(BoerseProgress.lastCopied(owner: owner, now: now, defaults: defaults), "„von vorn“")
+        BoerseProgress.save(.title, owner: owner, now: now, defaults: defaults)
+        BoerseProgress.reset(defaults: defaults)
+        XCTAssertNil(BoerseProgress.lastCopied(owner: owner, now: now, defaults: defaults), "Alle Daten löschen")
+
+        // Nach Name, nicht nach Stelle: Fehlt die Marke inzwischen, geht es trotzdem nach der Beschreibung weiter.
+        let copy = BoerseAssistant.copySteps(BoerseAssistant.steps(for: .vinted, facts: facts()))
+        let order = Boerse.vinted.fields
+        XCTAssertEqual(BoerseProgress.nextIndex(copySteps: copy, lastCopied: nil, order: order), 0)
+        XCTAssertEqual(copy[BoerseProgress.nextIndex(copySteps: copy, lastCopied: .description, order: order)].field, .brand)
+        var noBrand = facts(); noBrand.brand = ""
+        let fewer = BoerseAssistant.copySteps(BoerseAssistant.steps(for: .vinted, facts: noBrand))
+        XCTAssertEqual(fewer[BoerseProgress.nextIndex(copySteps: fewer, lastCopied: .description, order: order)].field, .size)
+        XCTAssertEqual(BoerseProgress.nextIndex(copySteps: copy, lastCopied: .price, order: order), copy.count, "alles kopiert")
     }
 
     // MARK: Aus einem echten Teil
@@ -191,6 +252,11 @@ final class WW0071BoerseAssistantTests: XCTestCase {
         XCTAssertEqual(expiry.map { calendar.component(.minute, from: $0) }, 10)
         XCTAssertEqual(BoerseClipboard.lifetime, 600)
         XCTAssertEqual(options.count, 2)
+        // „Alle Daten löschen“ leert nur, solange der eigene Text noch darin liegt.
+        let note = ClipboardNote(owner: "x", changeCount: 7)
+        XCTAssertTrue(BoerseClipboard.stillOwn(note: note, changeCount: 7))
+        XCTAssertFalse(BoerseClipboard.stillOwn(note: note, changeCount: 8), "inzwischen anderswo kopiert")
+        XCTAssertFalse(BoerseClipboard.stillOwn(note: nil, changeCount: 7))
         let items = BoerseClipboard.items("Titel")
         XCTAssertEqual(items.count, 1)
         XCTAssertEqual(items.first?.count, 1, "nur reiner Text")
@@ -227,6 +293,26 @@ final class WW0071BoerseAssistantTests: XCTestCase {
         let failed = await PlatformOpening.open(boerse: Boerse.willhaben) { url, appOnly in calls.append((url, appOnly)); return false }
         XCTAssertEqual(failed, .failed)
         XCTAssertEqual(calls.count, 2, "willhaben: App-Link und Startseite sind dieselbe Adresse")
+    }
+
+    /// Alle Börsen: nur `appLink` und `webLink`, erst App-only, dann Safari; feste Adressen ohne Abfrage und Anker.
+    func testOeffnenAlleBoersenNurFesteAdressen() async {
+        for boerse in Boerse.all {
+            var calls: [(URL, Bool)] = []
+            let result = await PlatformOpening.open(boerse: boerse) { url, appOnly in calls.append((url, appOnly)); return false }
+            XCTAssertEqual(result, .failed)
+            XCTAssertEqual(calls.first?.0, boerse.appLink, "\(boerse.id)")
+            XCTAssertEqual(calls.first?.1, true, "zuerst nur die App: \(boerse.id)")
+            XCTAssertTrue(calls.dropFirst().allSatisfy { !$0.1 }, "danach Safari: \(boerse.id)")
+            XCTAssertTrue(calls.allSatisfy { [boerse.appLink, boerse.webLink].contains($0.0) }, "\(boerse.id)")
+            XCTAssertEqual(calls.count, boerse.appLink == boerse.webLink ? 2 : 3, "\(boerse.id)")
+            for url in [boerse.appLink, boerse.webLink] + (boerse.appStoreLink.map { [$0] } ?? []) {
+                let parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
+                XCTAssertNil(parts?.queryItems, "keine Daten in der Adresse: \(url)")
+                XCTAssertNil(parts?.fragment, "\(url)")
+                XCTAssertEqual(parts?.scheme, "https", "\(url)")
+            }
+        }
     }
 
     @MainActor

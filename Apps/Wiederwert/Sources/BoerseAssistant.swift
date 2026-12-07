@@ -15,8 +15,11 @@ import UniformTypeIdentifiers
 
 /// Woher ein gezeigter Wert stammt.
 enum BoerseValueSource: Equatable {
-    /// Wort der Börse aus `Boerse.words`, bzw. Kategorie-Vorschlag in den Wörtern der Börse (WW-0011, `PlatformCategory`).
+    /// Wort der Börse aus `Boerse.words`, belegt (nicht in `Boerse.unverified`): „genau dieses Wort antippen“.
     case boerseWord
+    /// Wort der Börse, aber noch nicht belegt (`Boerse.unverified`: Zustands-, Versand- oder Preiswörter) oder ein
+    /// Kategorie-Vorschlag (WW-0011, laut `PlatformCategory` nicht geprüft): „heißt voraussichtlich so, bitte vergleichen“.
+    case boerseWordUnverified
     /// Eigener Text von Wiederwert. Für Auswahlfelder heißt das: Das Wort der Börse ist unbelegt (Boerse.swift leer).
     case appText
 }
@@ -72,9 +75,15 @@ enum BoerseAssistant {
     /// Börse an; dafür steht dort das Wort der Börse.
     static let copyFields: Set<BoerseField> = [.title, .description, .brand, .size, .price, .location]
 
-    /// Wird dieses Feld bei dieser Börse kopiert? Bei Kleinanzeigen nur die Beschreibung (die Börsen-KI setzt den Titel).
+    /// Wird dieses Feld bei dieser Börse kopiert? Alle Textfelder; nur den Titel nicht, wo die Börse ihn selbst setzt
+    /// (Kleinanzeigen-KI). Preis und PLZ bleiben dort kopierbar (X-Prüfung PR 299).
     static func copies(_ field: BoerseField, on boerse: Boerse) -> Bool {
-        boerse.setsTitleItself ? field == .description : copyFields.contains(field)
+        copyFields.contains(field) && !(boerse.setsTitleItself && field == .title)
+    }
+
+    /// Quelle eines Börsen-Worts: belegt nur, wenn die Börse die Wortgruppe nicht in `unverified` führt.
+    static func wordSource(_ fact: BoerseFact, on boerse: Boerse) -> BoerseValueSource {
+        boerse.unverified.contains(fact) ? .boerseWordUnverified : .boerseWord
     }
 
     /// Alle Zeilen der Seite in der Reihenfolge des Formulars der Börse. Felder ohne Wert entfallen (nichts wird geraten):
@@ -100,24 +109,27 @@ enum BoerseAssistant {
         case .description:
             return (text: facts.description, source: .appText)
         case .category:
-            return facts.categoryPath.map { (text: $0, source: BoerseValueSource.boerseWord) }
+            // Kategoriepfade sind laut `PlatformCategory` (Prüfung WW-0016) noch nicht gegen die Börsen geprüft.
+            return facts.categoryPath.map { (text: $0, source: BoerseValueSource.boerseWordUnverified) }
         case .brand:
             return (text: facts.brand, source: .appText)
         case .size:
             return (text: facts.size, source: .appText)
         case .condition:
-            if let word = words.conditionWord(grade: facts.conditionGrade) { return (text: word, source: .boerseWord) }
+            if let word = words.conditionWord(grade: facts.conditionGrade) {
+                return (text: word, source: wordSource(.conditionWords, on: boerse))
+            }
             return (text: facts.conditionText, source: .appText)
         case .price:
             guard let price = facts.price, price > 0 else { return nil }
             return (text: priceCopyText(price), source: .appText)
         case .priceKind:
             guard let kind = facts.priceKind else { return nil }
-            if let word = words.priceWord(kind) { return (text: word, source: .boerseWord) }
+            if let word = words.priceWord(kind) { return (text: word, source: wordSource(.priceWords, on: boerse)) }
             return (text: kind.label, source: .appText)
         case .shipping:
             guard let ships = facts.ships else { return nil }
-            if let word = words.shippingWord(ships: ships) { return (text: word, source: .boerseWord) }
+            if let word = words.shippingWord(ships: ships) { return (text: word, source: wordSource(.shippingWords, on: boerse)) }
             return (text: ships ? T("boerse.setup.ship.yes") : T("boerse.setup.ship.no"), source: .appText)
         case .parcelSize:
             return facts.parcel.map { (text: $0, source: BoerseValueSource.appText) }
@@ -136,8 +148,11 @@ enum BoerseAssistant {
 
     /// Was der große Knopf gerade tut.
     enum MainAction: Equatable {
-        /// Feld kopieren und die Börse öffnen; `first` = erstes Feld („öffnen“), sonst „zurück zu“.
-        case copyAndOpen(BoerseStep, first: Bool)
+        /// Erstes Feld kopieren und die Börse öffnen.
+        case copyAndOpen(BoerseStep)
+        /// Weiteres Feld nur kopieren. Die Börse wird nicht erneut über den Einstell-Link geöffnet (sonst droht ein neues,
+        /// leeres Formular; vor Start im Gerätetest W-12 prüfen); der Verkäufer wechselt selbst zurück.
+        case copyOnly(BoerseStep)
         /// Alle Felder kopiert: „Bei <Börse> eingestellt“ abhaken.
         case markListed
         /// Schon als eingestellt abgehakt.
@@ -146,20 +161,21 @@ enum BoerseAssistant {
 
     static func copySteps(_ steps: [BoerseStep]) -> [BoerseStep] { steps.filter(\.copies) }
 
-    /// `next`: Zahl der schon kopierten Felder (dieser Besuch). `listed`: Häkchen „eingestellt“ für diese Börse.
+    /// `next`: Stelle des nächsten Kopier-Felds (`BoerseProgress.nextIndex`). `listed`: Häkchen „eingestellt“.
     static func mainAction(steps: [BoerseStep], next: Int, listed: Bool) -> MainAction {
         if listed { return .done }
         let copy = copySteps(steps)
         guard next >= 0, next < copy.count else { return .markListed }
-        return .copyAndOpen(copy[next], first: next == 0)
+        return next == 0 ? .copyAndOpen(copy[next]) : .copyOnly(copy[next])
     }
 
     /// Beschriftung des großen Knopfs, z. B. „Titel kopieren und Vinted öffnen“.
     static func mainTitle(_ action: MainAction, boerse: Boerse) -> String {
         switch action {
-        case .copyAndOpen(let step, let first):
-            return first ? T("boerse.assist.copyOpen", copyName(step.field), boerse.name)
-                : T("boerse.assist.copyBack", copyName(step.field), boerse.name)
+        case .copyAndOpen(let step):
+            return T("boerse.assist.copyOpen", copyName(step.field), boerse.name)
+        case .copyOnly(let step):
+            return T("boerse.assist.copyOnly", copyName(step.field))
         case .markListed:
             return T("boerse.assist.markListed", boerse.name)
         case .done:
@@ -296,12 +312,60 @@ enum BoerseClipboard {
         [[UTType.utf8PlainText.identifier: text]]
     }
 
+    /// „Alle Daten löschen“: Liegt in der Zwischenablage noch, was Wiederwert zuletzt selbst kopiert hat (Zählerstand
+    /// unverändert), wird sie geleert. Was der Verkäufer inzwischen anderswo kopiert hat, bleibt.
+    static func stillOwn(note: ClipboardNote?, changeCount: Int) -> Bool {
+        guard let note else { return false }
+        return note.changeCount == changeCount
+    }
+
     /// Kopiert ein Feld und merkt sich (nur im Arbeitsspeicher), wem es gehört: So greift die W-12-Regel
     /// (`HandoverClipboard.enter`) auch für Felder aus dem Assistenten.
     @MainActor
     static func copy(_ text: String, owner: String, now: Date = .now) {
         UIPasteboard.general.setItems(items(text), options: options(now: now))
         HandoverClipboard.noteCopied(owner: owner)
+    }
+}
+
+// MARK: Fortschritt (dauerhaft, mit Ablauf)
+
+/// Wie weit der Verkäufer bei einer Börse ist: das zuletzt mit dem großen Knopf kopierte Feld (als Name, nicht als
+/// Position, damit eine geänderte Feldliste nichts verschiebt), je Teil und Börse. Lokal in UserDefaults, verfällt nach
+/// 24 Stunden; „Alle Daten löschen“ entfernt alles.
+enum BoerseProgress {
+    static let key = "wiederwert.boerse.progress"
+    static let lifetime: TimeInterval = 24 * 60 * 60
+
+    /// Zuletzt kopiertes Feld, falls jünger als `lifetime`; sonst `nil` (von vorn).
+    static func lastCopied(owner: String, now: Date, defaults: UserDefaults = .standard) -> BoerseField? {
+        guard let entry = stored(defaults)[owner] else { return nil }
+        let parts = entry.split(separator: "|", maxSplits: 1).map(String.init)
+        guard parts.count == 2, let time = Double(parts[1]),
+              now.timeIntervalSince1970 - time < lifetime, now.timeIntervalSince1970 >= time else { return nil }
+        return BoerseField(rawValue: parts[0])
+    }
+
+    /// Merkt das zuletzt kopierte Feld (`nil` = von vorn). Abgelaufene Einträge anderer Teile fallen dabei weg.
+    static func save(_ field: BoerseField?, owner: String, now: Date, defaults: UserDefaults = .standard) {
+        var all = stored(defaults).filter { _, entry in
+            guard let time = entry.split(separator: "|").last.flatMap({ Double($0) }) else { return false }
+            return now.timeIntervalSince1970 - time < lifetime
+        }
+        all[owner] = field.map { "\($0.rawValue)|\(now.timeIntervalSince1970)" }
+        defaults.set(all, forKey: key)
+    }
+
+    static func reset(defaults: UserDefaults = .standard) { defaults.removeObject(forKey: key) }
+
+    /// Stelle des nächsten Kopier-Felds: das erste nach `lastCopied` in der Formular-Reihenfolge `order`.
+    static func nextIndex(copySteps: [BoerseStep], lastCopied: BoerseField?, order: [BoerseField]) -> Int {
+        guard let lastCopied, let position = order.firstIndex(of: lastCopied) else { return 0 }
+        return copySteps.firstIndex { (order.firstIndex(of: $0.field) ?? -1) > position } ?? copySteps.count
+    }
+
+    private static func stored(_ defaults: UserDefaults) -> [String: String] {
+        defaults.dictionary(forKey: key) as? [String: String] ?? [:]
     }
 }
 

@@ -1094,6 +1094,13 @@ enum HandoverClipboard {
         note = ClipboardNote(owner: owner, changeCount: UIPasteboard.general.changeCount)
     }
 
+    /// WW-0071: „Alle Daten löschen“ leert die Zwischenablage, wenn darin noch steht, was Wiederwert zuletzt kopiert hat.
+    static func clearIfOwn() {
+        guard BoerseClipboard.stillOwn(note: note, changeCount: UIPasteboard.general.changeCount) else { return }
+        UIPasteboard.general.items = []
+        note = nil
+    }
+
     /// Ein Teil oder eine Plattform wird geöffnet: Alten eigenen Text eines anderen Teils entfernen.
     static func enter(owner: String) {
         guard Selling.clipboardIsStale(note: note, currentOwner: owner, changeCount: UIPasteboard.general.changeCount) else { return }
