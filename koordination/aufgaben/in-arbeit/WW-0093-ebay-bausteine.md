@@ -8,6 +8,6 @@
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine (neue Dateien) |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 07.12. ~23:35 UTC); Wiederwert-Strang; WW-0081 baut darauf auf |
-| Ergebnis | |
+| Ergebnis | PR 319 (https://github.com/nielspiter/Neue-App/pull/319), Zweig claude/konto1-ww-0093, Opus. Wegwerf-Lauf 47939186102 grün, 517 Tests, 0 Fehler; neu WW0093EbaySellTests (7). Keine Leitung, keine Schlüssel; Unbelegtes markiert. |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 07.12.2026 ~23:35 UTC (Auftrag Koordinator: Pakete aus Fahrplan und Soll ableiten).
