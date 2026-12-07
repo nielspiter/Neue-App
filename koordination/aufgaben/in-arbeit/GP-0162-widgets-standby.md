@@ -7,7 +7,7 @@
 | Eingaben | rszyxa @ 9c27280f; Paket-Wunsch Zugang 2 in STATUS.md, 7.12. 01:09 UTC. |
 | Klasse und Modell | S (Sonnet), Endprüfung X |
 | Abhängigkeiten | keine (sofort nehmbar) |
-| Bearbeiter und Prüfer | Zugang 2, Übernahme durch den GainPlate-Strang |
+| Bearbeiter und Prüfer | genommen von Zugang 2, 2026-12-07 02:14 UTC (Teil 3); Zugang 2, Übernahme durch den GainPlate-Strang |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 07.12.2026 01:49 UTC. Eigener Zweig `claude/zugang2-gp-0162`, PR nach `claude/project-thread-rszyxa`.
