@@ -34,7 +34,7 @@ enum Selling {
         var averageSale: Double { soldCount > 0 ? earned / Double(soldCount) : 0 }
     }
 
-    static func summary(of items: [ClosetItem]) -> Summary {
+    static func summary(of items: [ClosetItem], newSurface: Bool = NewSurface.isOn) -> Summary {
         var result = Summary()
         for item in items {
             if item.stage.isSold {
@@ -44,7 +44,7 @@ enum Selling {
                 result.openCount += 1
                 if item.stage == .listed { result.listedCount += 1 }
                 // Dieselbe Regel wie „Bestätigte Inseratspreise“ im Stapel: nur Preise, die der Verkäufer gesetzt hat.
-                if let entry = stackPrice(of: item) { result.openValue += entry.price }
+                if let entry = stackPrice(of: item) { result.openValue += entry.price * Double(ItemQuantity.units(of: item, newSurface: newSurface)) }
             }
         }
         return result
@@ -304,7 +304,8 @@ extension Selling {
     /// `price` ist `nil`, wenn die Preis-Schätzung ausgeschaltet ist; dann steht kein Preis im Inserat.
     static func listing(_ analysis: ResaleAnalysis, for platform: ListingPlatform, price: Double?, shipping: ShippingChoice = .unset,
                         confirmed: Set<String> = [], parcelLine: String? = nil, priceKind: PriceKind? = nil,
-                        categoryLine: String? = nil, titleOverride: String? = nil) -> (title: String, text: String) {
+                        categoryLine: String? = nil, titleOverride: String? = nil,
+                        dimensionsLine: String? = nil) -> (title: String, text: String) {
         let unsure = Set(factsToConfirm(analysis).filter(\.isUnsure).map(\.id))
         /// Unsichere Angabe nur, wenn der Verkäufer sie einzeln bestätigt hat; sonst wie bisher nur mit Fundstelle.
         func include(_ id: String, _ value: String, _ evidence: String?) -> Bool {
@@ -324,6 +325,8 @@ extension Selling {
         if include("brand", item.brand, analysis.evidence?.brand) { lines.append(T("listing.f.brand", clean(item.brand))) }
         if include("size", item.size, analysis.evidence?.size) { lines.append(T("listing.f.size", clean(item.size))) }
         if include("material", item.material, analysis.evidence?.material) { lines.append(T("listing.f.material", clean(item.material))) }
+        // DA-Z2-0012: Maße nur, wenn der Verkäufer sie eingetragen hat (Belegregel: nie geschätzt).
+        if let dimensionsLine, !dimensionsLine.isEmpty { lines.append(dimensionsLine) }
         lines.append(T("listing.f.condition", analysis.condition.title))
         let flaws = analysis.condition.flaws.map(clean).filter { !$0.isEmpty }
         if !flaws.isEmpty { lines.append(T("listing.f.flaws", flaws.joined(separator: ", "))) }
@@ -612,8 +615,10 @@ extension Selling {
 
     /// „Bestätigte Inseratspreise“: Summe nur der Preise, die der Verkäufer gesetzt hat (own, chosen, lastSale),
     /// über die noch nicht verkauften Teile. Orientierung zählt nie, „ohne Preis“ zählt 0.
-    static func confirmedListingSum(_ items: [ClosetItem]) -> Double {
-        items.filter { !$0.stage.isSold }.compactMap { stackPrice(of: $0)?.price }.reduce(0, +)
+    static func confirmedListingSum(_ items: [ClosetItem], newSurface: Bool = NewSurface.isOn) -> Double {
+        items.filter { !$0.stage.isSold }.compactMap { item in
+            stackPrice(of: item).map { $0.price * Double(ItemQuantity.units(of: item, newSurface: newSurface)) }
+        }.reduce(0, +)
     }
 
     /// Preis, der ins Inserat darf: nur ein bestätigter, und nur wenn die Preisanzeige an ist.
@@ -1466,7 +1471,8 @@ extension Selling {
                             parcelLine: parcelListingLine(shippingPlan(item.shippingSelection, platform: platform), choice: shipping),
                             priceKind: kind,
                             categoryLine: newSurface ? PlatformCategory.listingLine(analysis, confirmed: facts, platform: platform) : nil,
-                            titleOverride: newSurface ? StackItemEdit.customTitle(of: item) : nil)
+                            titleOverride: newSurface ? StackItemEdit.customTitle(of: item) : nil,
+                            dimensionsLine: newSurface ? ItemDimensions.line(of: item) : nil)
         let own = editsOwner == item.id ? edits : [:]
         var result = applying(own, to: draft, platform: platform)
         result.text = ensuringFlaws(in: result.text, analysis: analysis, confirmed: facts, newSurface: newSurface)

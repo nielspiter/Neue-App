@@ -169,6 +169,12 @@ final class ClosetItem {
     var confirmedFactsRaw: String = ""
     /// WW-0005: Preisart (`PriceKind`: fixed, negotiable, giveaway); leer = keine (ältere Teile, Text wie bisher).
     var priceKindRaw: String = ""
+    /// DA-Z2-0012: Menge (gleiche Teile mehrfach). Standard 1; ältere Teile bleiben bei 1. Zählt nur mit `NewSurface.isOn`.
+    var quantity: Int = 1
+    /// DA-Z2-0012: Maße in cm, nur vom Verkäufer eingetragen; 0 = nicht angegeben (nie geschätzt).
+    var lengthCm: Double = 0
+    var widthCm: Double = 0
+    var heightCm: Double = 0
     /// DA-Z2-0014: Plattformen, auf denen das Teil beim Verkauf zusätzlich noch online war (Kennungen wie "ebay", mit Komma getrennt).
     /// Nur lokal; mit Standardwert, damit ältere Daten ohne Verlust weiterlaufen (leichte Migration).
     var onlinePlatformsRaw: String = ""

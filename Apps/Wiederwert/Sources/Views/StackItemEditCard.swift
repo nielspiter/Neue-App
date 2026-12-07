@@ -17,6 +17,9 @@ struct StackItemEditCard: View {
     @State private var titleText = ""
     @State private var titleOwner: UUID?
     @FocusState private var titleFocused: Bool
+    @State private var lengthText = ""
+    @State private var widthText = ""
+    @State private var heightText = ""
 
     private var shownTitle: String { Selling.safeTitle(of: item) }
 
@@ -61,6 +64,8 @@ struct StackItemEditCard: View {
                     Divider()
                     PlatformCategoryRow(analysis: analysis, platform: platform, confirmed: $confirmed)
                 }
+                Divider()
+                measureAndQuantity
                 Text(T("stackitem.edit.note")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -69,11 +74,54 @@ struct StackItemEditCard: View {
         .onChange(of: item.id) { _, _ in seedIfOtherItem() }
     }
 
+    /// DA-Z2-0012: Menge (nur solange nicht verkauft) und Maße, beides optional und nur vom Verkäufer eingetragen.
+    private var measureAndQuantity: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if item.stage < .sold {
+                Stepper(value: Binding(get: { ItemQuantity.units(of: item, newSurface: true) },
+                                       set: { ItemQuantity.setQuantity($0, on: item); save() }),
+                        in: 1...ItemQuantity.maxQuantity) {
+                    Text(T("stackitem.qty.label", ItemQuantity.units(of: item, newSurface: true)))
+                        .font(theme.font(.body))
+                }
+                Text(T("stackitem.qty.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text(T("stackitem.dims.title")).font(theme.font(.body, weight: .semibold))
+            HStack(spacing: 8) {
+                dimField("stackitem.dims.length", text: $lengthText)
+                dimField("stackitem.dims.width", text: $widthText)
+                dimField("stackitem.dims.height", text: $heightText)
+            }
+            Text(T("stackitem.dims.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func dimField(_ key: String, text: Binding<String>) -> some View {
+        TextField(T(key), text: text)
+            .font(theme.font(.body))
+            .keyboardType(.decimalPad)
+            .padding(.horizontal, 10).padding(.vertical, 10)
+            .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .accessibilityLabel(T(key))
+            .onChange(of: text.wrappedValue) { _, _ in commitDimensions() }
+    }
+
+    private func commitDimensions() {
+        guard titleOwner == item.id else { return }
+        ItemDimensions.apply(length: lengthText, width: widthText, height: heightText, to: item)
+        save()
+    }
+
     /// Wechselt das Teil, wird das Feld neu gefüllt (nichts vom vorigen Teil bleibt stehen, W-12).
     private func seedIfOtherItem() {
         guard titleOwner != item.id else { return }
         titleOwner = item.id
         titleText = shownTitle
+        lengthText = ItemDimensions.fieldText(item.lengthCm)
+        widthText = ItemDimensions.fieldText(item.widthCm)
+        heightText = ItemDimensions.fieldText(item.heightCm)
     }
 
     private func applyTitle() {
