@@ -539,6 +539,8 @@ struct StackItemView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+                // WW-0088: Fotos des Teils, mit Galerie-Mehrfachwahl bis 10.
+                if NewSurface.isOn { ItemPhotosCard(item: item) }
                 if NewSurface.isOn, let shareNotice {
                     QuietNoticeCard(notice: shareNotice, surfaced: true) { action in
                         if action == .openSettings { ShareFailure.openSettings() } else { self.shareNotice = nil }

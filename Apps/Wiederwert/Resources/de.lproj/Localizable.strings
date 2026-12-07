@@ -924,3 +924,13 @@
 "reply.pickup.title" = "Abholung";
 "reply.pickup.text" = "Hallo, Abholen ist nach Absprache möglich. Schreib mir, wann es dir passt.";
 "reply.pickup.only" = "Hallo, Abholung ist möglich. Schreib mir, wann es dir passt.";
+
+/* WW-0088: Galerie mit Mehrfachwahl */
+"photos.card.title" = "Fotos (%1$d von %2$d)";
+"photos.main" = "Haupt";
+"photos.toFront" = "Als Hauptfoto";
+"photos.remove" = "Entfernen";
+"photos.add" = "Fotos hinzufügen";
+"photos.note" = "Du wählst in der Galerie mehrere Bilder auf einmal; Wiederwert sieht nur diese. Sie bleiben in der App auf diesem Gerät, bis du sie bei einer Börse einstellst.";
+"photos.a11y" = "Foto %d";
+"photos.a11y.main" = "Foto %d, Hauptfoto";
