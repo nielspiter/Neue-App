@@ -156,6 +156,8 @@ struct DayWidget: Widget {
 
 struct DayWidgetView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.isLuminanceReduced) private var luminanceReduced
+    @Environment(\.showsWidgetContainerBackground) private var showsContainerBackground
     let entry: DayEntry
 
     static let accent = Color(red: 1, green: 0.353, blue: 0.122)
@@ -174,9 +176,15 @@ struct DayWidgetView: View {
         family == .accessoryInline || family == .accessoryCircular || family == .accessoryRectangular
     }
 
+    /// StandBy/gedimmt: Zahlen wie auf dem Sperrbildschirm (GP-0162).
+    private var standByLike: Bool {
+        GainWidget.isStandByLike(luminanceReduced: luminanceReduced, showsContainerBackground: showsContainerBackground)
+    }
+
     /// Schutzprüfung der App (F5): zahlenarm und Schutzfall überall ohne Zahlen; Sperrbildschirm nur nach Wahl.
     private var hidesNumbers: Bool {
-        GainWidget.hidesNumbers(numberFree: entry.numberFree, lockNumbers: entry.lockNumbers, isLockScreen: isLockScreen)
+        GainWidget.hidesNumbers(numberFree: entry.numberFree, lockNumbers: entry.lockNumbers, isLockScreen: isLockScreen,
+                                standByLike: standByLike)
     }
 
     @ViewBuilder private var content: some View {
@@ -229,7 +237,7 @@ struct DayWidgetView: View {
                 Spacer(minLength: 0)
                 // Paket P7: auch ohne Zahlen eintragen (Knöpfe ohne Zahl zu Kalorien).
                 if family == .systemLarge, !entry.buttons.isEmpty {
-                    WidgetActionButtons(info: entry.buttons, vertical: true)
+                    WidgetActionButtons(info: entry.buttons, vertical: true, hidesMealName: standByLike)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -437,7 +445,7 @@ struct DayWidgetView: View {
             Spacer(minLength: 0)
             HStack(spacing: 6) {
                 if !entry.buttons.isEmpty {
-                    WidgetActionButtons(info: entry.buttons)
+                    WidgetActionButtons(info: entry.buttons, hidesMealName: standByLike)
                 }
                 Spacer(minLength: 0)
                 if entry.photoButton {

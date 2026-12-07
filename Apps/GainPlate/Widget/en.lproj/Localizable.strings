@@ -60,6 +60,8 @@
 "p7.widget.repeat" = "Again: %@";
 "p7.widget.repeat.done" = "Noted";
 "p7.widget.repeat.a11y" = "Log %@ again";
+"p7.widget.repeat.hidden" = "Again";
+"p7.widget.repeat.hidden.a11y" = "Log the last meal again";
 "p7.widget.water" = "+1 glass · %d";
 "p7.widget.water.a11y" = "Log a glass of water, %d glasses today";
 "p7.widget.sampleMeal" = "Oats with skyr";

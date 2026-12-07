@@ -60,6 +60,8 @@
 "p7.widget.repeat" = "Nochmal: %@";
 "p7.widget.repeat.done" = "Vorgemerkt";
 "p7.widget.repeat.a11y" = "%@ noch einmal eintragen";
+"p7.widget.repeat.hidden" = "Nochmal";
+"p7.widget.repeat.hidden.a11y" = "Letzte Mahlzeit noch einmal eintragen";
 "p7.widget.water" = "+1 Glas · %d";
 "p7.widget.water.a11y" = "Ein Glas Wasser eintragen, heute %d Gläser";
 "p7.widget.sampleMeal" = "Haferflocken mit Skyr";

@@ -2596,7 +2596,7 @@
 "prot4.help.link" = "Hilfe und Unterstützung";
 "prot4.widget.calm" = "Eintragen";
 "prot4.widget.lock" = "Zahlen auf dem Sperrbildschirm";
-"prot4.widget.lock.d" = "Ab Werk aus. Im Schutzfall und in der zahlenarmen Ansicht zeigen alle Widgets nur „Eintragen“.";
+"prot4.widget.lock.d" = "Ab Werk aus. Im Schutzfall und in der zahlenarmen Ansicht zeigen alle Widgets nur „Eintragen“. Bei gesperrtem iPhone im StandBy zeigt ein Widget Zahlen nur, wenn du das hier einschaltest, und nie den Namen einer Mahlzeit. Erkennt iOS den StandBy bei Tageslicht nicht, kann ein Widget dort Zahlen zeigen: Dann lass „Zahlen auf dem Sperrbildschirm“ aus und nimm die zahlenarme Ansicht.";
 "prot4.siri.none" = "Heute ist noch nichts eingetragen.";
 "prot4.siri.one" = "Heute ist eine Mahlzeit eingetragen.";
 "prot4.siri.meals" = "Heute sind %d Mahlzeiten eingetragen.";

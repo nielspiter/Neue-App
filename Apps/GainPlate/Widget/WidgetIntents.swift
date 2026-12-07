@@ -80,17 +80,19 @@ struct WidgetButtonsInfo: Equatable {
 struct WidgetActionButtons: View {
     let info: WidgetButtonsInfo
     var vertical: Bool = false
+    /// StandBy/gedimmt (GP-0162): „Nochmal“ ohne Mahlzeitnamen.
+    var hidesMealName: Bool = false
 
     var body: some View {
         let layout = vertical ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 6))
         layout {
             if let meal = info.lastMeal {
                 Button(intent: RepeatLastMealIntent(mealID: meal.id)) {
-                    chip(info.repeatDone ? W("p7.widget.repeat.done") : W("p7.widget.repeat", meal.name),
+                    chip(info.repeatDone ? W("p7.widget.repeat.done") : (hidesMealName ? W("p7.widget.repeat.hidden") : W("p7.widget.repeat", meal.name)),
                          symbol: info.repeatDone ? "checkmark" : "arrow.counterclockwise")
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(W("p7.widget.repeat.a11y", meal.name))
+                .accessibilityLabel(hidesMealName ? W("p7.widget.repeat.hidden.a11y") : W("p7.widget.repeat.a11y", meal.name))
             }
             if info.waterOn {
                 Button(intent: AddWaterGlassIntent()) {
@@ -163,6 +165,8 @@ struct ActionsProvider: TimelineProvider {
 
 struct ActionsWidgetView: View {
     @Environment(\.widgetFamily) private var family
+    @Environment(\.isLuminanceReduced) private var luminanceReduced
+    @Environment(\.showsWidgetContainerBackground) private var showsContainerBackground
     let entry: ActionsEntry
 
     var body: some View {
@@ -174,7 +178,9 @@ struct ActionsWidgetView: View {
             if entry.info.isEmpty {
                 Text(W("p7.widget.actions.empty")).font(.footnote).foregroundStyle(.secondary).lineLimit(3)
             } else {
-                WidgetActionButtons(info: entry.info, vertical: family == .systemSmall)
+                WidgetActionButtons(info: entry.info, vertical: family == .systemSmall,
+                                    hidesMealName: !GainWidget.showsMealName(standByLike: GainWidget.isStandByLike(
+                                        luminanceReduced: luminanceReduced, showsContainerBackground: showsContainerBackground)))
             }
             if family == .systemMedium {
                 Link(destination: GainWidget.Link.scan) {
