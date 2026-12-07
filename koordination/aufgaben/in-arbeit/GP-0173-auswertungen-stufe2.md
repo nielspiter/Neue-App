@@ -8,6 +8,6 @@
 | Klasse und Modell | S |
 | Abhängigkeiten | keine (verträgt sich mit GP-0171) |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (seit 07.12.2026 23:20 UTC), Prüfer: GainPlate-Strang |
-| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/311 (Zweig `claude/gp-0173-auswertungen`), 4 Tests `Z2Gp0173MoreAreasTests`; CI läuft. Konto 1 Dauerlauf, Opus |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/311 (Zweig `claude/gp-0173-auswertungen`), 4 Tests `Z2Gp0173MoreAreasTests`; CI grün (2065 Tests, 0 Fehler). Konto 1 Dauerlauf, Opus |
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 07.12.2026 (Abgleich alte/neue Fortschritt-Seite). Zweig `claude/gp-0173-auswertungen`.
