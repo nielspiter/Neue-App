@@ -306,5 +306,8 @@ struct ProfileScreen: View {
         goalStored = 0
         // WW-0070: PLZ und Börsen-Wahl gehören zu den eigenen Daten.
         BoerseSetup.reset()
+        // WW-0071: Fortschritt des Assistenten und eigener Text in der Zwischenablage gehören ebenfalls dazu.
+        BoerseProgress.reset()
+        HandoverClipboard.clearIfOwn()
     }
 }

@@ -576,6 +576,10 @@ struct StackItemView: View {
                         if showPrice { priceCard(analysis) }
                         handoverSection(analysis)
                     }
+                    // WW-0071: je gewählter Börse Feld für Feld kopieren und die Börse öffnen; nur mit der neuen Oberfläche.
+                    if NewSurface.isOn, item.stage < .sold {
+                        BoerseAssistantCard(item: item, confirmed: confirmed, edits: edits, editsOwner: stateOwner)
+                    }
                 }
                 // Leitfaden Frage 14: eine Haupttaste (Teilen) und darunter eine ruhige Gruppe „Als Nächstes“ statt heller Tasten.
                 Card(padding: 16) {
@@ -1088,6 +1092,13 @@ enum HandoverClipboard {
     /// Gerade wurde an anderer Stelle der App etwas für `owner` kopiert.
     static func noteCopied(owner: String) {
         note = ClipboardNote(owner: owner, changeCount: UIPasteboard.general.changeCount)
+    }
+
+    /// WW-0071: „Alle Daten löschen“ leert die Zwischenablage, wenn darin noch steht, was Wiederwert zuletzt kopiert hat.
+    static func clearIfOwn() {
+        guard BoerseClipboard.stillOwn(note: note, changeCount: UIPasteboard.general.changeCount) else { return }
+        UIPasteboard.general.items = []
+        note = nil
     }
 
     /// Ein Teil oder eine Plattform wird geöffnet: Alten eigenen Text eines anderen Teils entfernen.

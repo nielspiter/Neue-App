@@ -1,0 +1,318 @@
+import SwiftUI
+import SwiftData
+import UIKit
+import PhotoCore
+
+/// WW-0071 (nur mit `NewSurface.isOn`): Karte im Teil aus dem Stapel. Je gewählter Börse (Einrichtung WW-0070) eine Zeile
+/// mit Häkchen „eingestellt“; ein Tipper öffnet die Assistenten-Seite dieser Börse. Darunter „Börsen ändern“.
+/// Ohne eigene Animationen (Bewegung nur über `WWMotion`; hier ändert sich nichts animiert).
+struct BoerseAssistantCard: View {
+    @Environment(\.theme) private var theme
+    @Bindable var item: ClosetItem
+    let confirmed: Set<String>
+    let edits: [String: String]
+    let editsOwner: UUID?
+    /// Damit sich die Karte nach „Börsen ändern“ auffrischt (nur zum Beobachten, gelesen wird über `BoerseSetup.load`).
+    @AppStorage(BoerseSetup.chosenKey) private var chosenRaw = ""
+    @AppStorage(BoerseSetup.doneKey) private var setupDone = false
+
+    var body: some View {
+        // Liest beide gespeicherten Werte, damit sich die Karte nach einer Änderung im Profil sicher neu zeichnet.
+        let _ = (chosenRaw, setupDone)
+        let setup = BoerseSetup.load()
+        Card(padding: 16) {
+            VStack(alignment: .leading, spacing: 12) {
+                Label(T("boerse.card.title"), systemImage: "doc.on.clipboard")
+                    .font(theme.font(.body, weight: .semibold))
+                    .accessibilityAddTraits(.isHeader)
+                Text(T("boerse.card.lead"))
+                    .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(setup.boersen) { boerse in
+                        NavigationLink {
+                            BoerseAssistantView(boerse: boerse, item: item, confirmed: confirmed, edits: edits,
+                                                editsOwner: editsOwner)
+                        } label: {
+                            row(boerse)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                NavigationLink {
+                    BoerseSetupView()
+                } label: {
+                    QuietRowLabel(title: T("boerse.card.change"), systemImage: "slider.horizontal.3")
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func row(_ boerse: Boerse) -> some View {
+        let listed = item.isListed(on: boerse.id)
+        return HStack(spacing: 12) {
+            Image(systemName: listed ? "checkmark.circle.fill" : "circle")
+                .foregroundStyle(listed ? theme.accent : Color.quietText)
+                .accessibilityHidden(true)
+            Text(boerse.name).font(theme.font(.body))
+            Spacer(minLength: 8)
+            Text(listed ? T("boerse.card.listed") : T("boerse.card.open"))
+                .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Color.quietText)
+                .accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// WW-0071 (nur mit `NewSurface.isOn`): Assistenten-Seite einer Börse. Oben der große Knopf („Titel kopieren und Vinted
+/// öffnen“), darunter alle Felder in der Reihenfolge des Formulars der Börse, Auswahlfelder in den Wörtern der Börse.
+/// Kopiert wird nur in die Zwischenablage dieses Geräts, mit Ablauf (`BoerseClipboard`); übertragen wird nichts.
+struct BoerseAssistantView: View {
+    @Environment(\.modelContext) private var context
+    @AppStorage(Selling.showPriceKey) private var showPrice = true
+    let boerse: Boerse
+    @Bindable var item: ClosetItem
+    let confirmed: Set<String>
+    let edits: [String: String]
+    let editsOwner: UUID?
+
+    /// Zuletzt mit dem großen Knopf kopiertes Feld (gespeichert in `BoerseProgress`, 24 Stunden).
+    @State private var lastCopied: BoerseField?
+    @State private var copiedField: BoerseField?
+    @State private var opening: PlatformOpening?
+
+    private var owner: String { boerse.clipboardOwner(itemID: item.id) }
+
+    private var steps: [BoerseStep] {
+        guard let facts = BoerseAssistant.facts(for: item, boerse: boerse, setup: BoerseSetup.load(), showPrice: showPrice,
+                                                confirmed: confirmed, edits: edits, editsOwner: editsOwner) else { return [] }
+        return BoerseAssistant.steps(for: boerse, facts: facts)
+    }
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        let steps = self.steps
+        let next = BoerseProgress.nextIndex(copySteps: BoerseAssistant.copySteps(steps), lastCopied: lastCopied,
+                                            order: boerse.fields)
+        let action = BoerseAssistant.mainAction(steps: steps, next: next, listed: item.isListed(on: boerse.id))
+        ScrollView {
+            VStack(alignment: .leading, spacing: style.spacing.m) {
+                Text(T("boerse.assist.title", boerse.name))
+                    .textRole(.title)
+                    .foregroundColor(style.primaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Text(T("boerse.assist.lead", boerse.name))
+                    .textRole(.note)
+                    .foregroundColor(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                if boerse.setsTitleItself {
+                    Text(T("boerse.assist.aiTitle", boerse.name))
+                        .textRole(.note)
+                        .foregroundColor(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let opening, opening != .app {
+                    openingNotice(opening, style: style)
+                }
+                mainButton(action, style: style)
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(steps.enumerated()), id: \.element.id) { index, step in
+                        if index > 0 { Divider() }
+                        stepRow(step, done: isCopied(step), style: style)
+                    }
+                }
+                .surfaceCard()
+                Toggle(isOn: Binding(get: { item.isListed(on: boerse.id) }, set: { setListed($0) })) {
+                    Text(T("boerse.assist.listedToggle", boerse.name))
+                        .textRole(.bodyStrong)
+                        .foregroundColor(style.primaryText.color)
+                }
+                .tint(style.accent.color)
+                .frame(minHeight: 44)
+                Text(T("boerse.assist.privacy", Int(BoerseClipboard.lifetime / 60)))
+                    .textRole(.note)
+                    .foregroundColor(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, style.spacing.m)
+            .padding(.vertical, style.spacing.l)
+        }
+        .background(style.background.color.ignoresSafeArea())
+        .navigationTitle(boerse.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            lastCopied = BoerseProgress.lastCopied(owner: owner, now: .now)
+            // W-12: Liegt noch ein eigener Text eines anderen Teils oder einer anderen Börse darin, wird er entfernt.
+            HandoverClipboard.enter(owner: owner)
+        }
+    }
+
+    // MARK: Großer Knopf
+
+    @ViewBuilder
+    private func mainButton(_ action: BoerseAssistant.MainAction, style: SurfaceStyle) -> some View {
+        switch action {
+        case .copyAndOpen(let step):
+            SurfacePrimaryButton(action: { copyAndOpen(step) }) {
+                Text(BoerseAssistant.mainTitle(action, boerse: boerse))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, style.spacing.s)
+            }
+        case .copyOnly(let step):
+            SurfacePrimaryButton(action: { copyNext(step) }) {
+                Text(BoerseAssistant.mainTitle(action, boerse: boerse))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, style.spacing.s)
+            }
+            // Kein erneutes Öffnen des Einstell-Links (neues, leeres Formular möglich): selbst zurückwechseln.
+            Text(T("boerse.assist.switchBack", boerse.name))
+                .textRole(.note)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        case .markListed:
+            SurfacePrimaryButton(action: { setListed(true) }) {
+                Label(BoerseAssistant.mainTitle(action, boerse: boerse), systemImage: "checkmark")
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, style.spacing.s)
+            }
+            TextButton(T("boerse.assist.again"), strong: false) { remember(nil) }
+        case .done:
+            Label(BoerseAssistant.mainTitle(action, boerse: boerse), systemImage: "checkmark.circle.fill")
+                .textRole(.bodyStrong)
+                .foregroundColor(style.accent.color)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        }
+    }
+
+    /// Erstes Feld: kopieren und die Börse öffnen (App, sonst Webseite).
+    private func copyAndOpen(_ step: BoerseStep) {
+        Haptics.tick()
+        copy(step)
+        // Das nächste Feld steht schon bereit, wenn der Verkäufer zurückkommt.
+        remember(step.field)
+        let item = self.item
+        let boerse = self.boerse
+        Task { @MainActor in
+            // Anschluss WW-0072: Fotos vorbereiten, bevor die Börse das erste Mal öffnet. Bis dahin nicht angeschlossen.
+            if let prepare = BoersePhotoHook.prepare { await prepare(item, boerse) }
+            let result = await PlatformOpening.openOnDevice(boerse: boerse)
+            opening = result
+        }
+    }
+
+    /// Weiteres Feld: nur kopieren. Eine Start-Adresse der Börsen-App ohne Formular ist nicht belegt, darum öffnet
+    /// Wiederwert hier nichts (Gerätetest W-12).
+    private func copyNext(_ step: BoerseStep) {
+        Haptics.tick()
+        copy(step)
+        remember(step.field)
+    }
+
+    private func copy(_ step: BoerseStep) {
+        BoerseClipboard.copy(step.value, owner: owner)
+        copiedField = step.field
+    }
+
+    private func remember(_ field: BoerseField?) {
+        lastCopied = field
+        BoerseProgress.save(field, owner: owner, now: .now)
+    }
+
+    private func isCopied(_ step: BoerseStep) -> Bool {
+        guard step.copies, let lastCopied, let last = boerse.fields.firstIndex(of: lastCopied),
+              let position = boerse.fields.firstIndex(of: step.field) else { return false }
+        return position <= last
+    }
+
+    private func setListed(_ listed: Bool) {
+        Haptics.tick()
+        item.listedBoersenRaw = BoerseListed.setting(item.listedBoersenRaw, boerse.id, listed: listed)
+        if listed, item.stage < .listed {
+            // Erstes „eingestellt“: das Teil gilt als online (wie „Ist das Inserat online?“), sonst nur speichern.
+            markOnline(item, context: context)
+        } else {
+            try? context.save()
+        }
+    }
+
+    // MARK: Zeilen
+
+    private func stepRow(_ step: BoerseStep, done: Bool, style: SurfaceStyle) -> some View {
+        VStack(alignment: .leading, spacing: style.spacing.xs) {
+            HStack(alignment: .firstTextBaseline, spacing: style.spacing.s) {
+                Text(BoerseAssistant.fieldName(step.field))
+                    .textRole(.note)
+                    .foregroundColor(style.secondaryText.color)
+                if done {
+                    Image(systemName: "checkmark")
+                        .font(.footnote)
+                        .foregroundColor(style.accent.color)
+                        .accessibilityLabel(T("boerse.assist.copiedMark"))
+                }
+                Spacer(minLength: 0)
+                if step.copies {
+                    TextButton(copiedField == step.field ? T("boerse.assist.copied") : T("plan.copy"), systemImage: "doc.on.doc") {
+                        Haptics.tick()
+                        copy(step)
+                    }
+                    .accessibilityLabel(T("plan.copy.a11y", BoerseAssistant.fieldName(step.field)))
+                }
+            }
+            Text(step.value)
+                .textRole(step.copies ? .body : .bodyStrong)
+                .foregroundColor(style.primaryText.color)
+                .lineLimit(step.field == .description ? 6 : nil)
+                .fixedSize(horizontal: false, vertical: true)
+            if !step.copies {
+                Text(hint(for: step))
+                    .textRole(.note)
+                    .foregroundColor(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, style.spacing.s)
+    }
+
+    /// Hinweis unter einem Feld, das nicht kopiert wird.
+    private func hint(for step: BoerseStep) -> String {
+        if BoerseAssistant.copyFields.contains(step.field) { return T("boerse.assist.notCopied", boerse.name) }
+        switch step.source {
+        case .boerseWord: return T("boerse.assist.tapWord", boerse.name)
+        case .boerseWordUnverified: return T("boerse.assist.probableWord", boerse.name)
+        case .appText: return T("boerse.assist.ownWord", boerse.name)
+        }
+    }
+
+    // MARK: App fehlt oder Öffnen klappte nicht
+
+    private func openingNotice(_ opening: PlatformOpening, style: SurfaceStyle) -> some View {
+        VStack(alignment: .leading, spacing: style.spacing.s) {
+            if opening == .web {
+                Text(T("boerse.assist.appNotOpened", boerse.name))
+                    .textRole(.bodyStrong)
+                    .foregroundColor(style.primaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let store = boerse.appStoreLink {
+                    // Nur die feste Adresse des App-Store-Eintrags (`Boerse.appStoreLink`), keine Daten.
+                    TextButton(T("boerse.assist.appStore"), systemImage: "arrow.down.app") {
+                        UIApplication.shared.open(store)
+                    }
+                }
+            } else {
+                Text(T("boerse.assist.openFailed", boerse.name))
+                    .textRole(.note)
+                    .foregroundColor(style.primaryText.color)
+            }
+            TextButton(T("quiet.ok"), strong: false) { self.opening = nil }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .surfaceCard()
+    }
+}
