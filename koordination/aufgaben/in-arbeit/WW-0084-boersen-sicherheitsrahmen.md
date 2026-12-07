@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` @ e7639be3 bzw. aktueller Kopf; Bitte Zugang 2 an die Steuerung 7.12. ~20:20 UTC. |
 | Klasse und Modell | M (Opus), Endprüfung X |
 | Abhängigkeiten | keine (sofort nehmbar) – Wiederwert vor GainPlate bei Engpass |
-| Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~00:45 UTC); Wiederwert-Strang |
+| Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 07.12. ~22:43 UTC); Wiederwert-Strang |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 07.12.2026 20:49 UTC. Eigener Zweig `claude/zugang2-ww-0084`, PR nach `claude/project-thread-e4wcma`.

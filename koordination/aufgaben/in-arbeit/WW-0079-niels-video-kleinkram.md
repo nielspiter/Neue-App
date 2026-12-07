@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` @ e7639be3; Video-Auswertung 7.12. |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine (sofort nehmbar) – **VORRANG vor GainPlate-Paketen** |
-| Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~00:10 UTC); Prüfung und Übernahme Wiederwert-Strang |
+| Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 07.12. ~22:40 UTC); Prüfung und Übernahme Wiederwert-Strang |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 07.12.2026 16:59 UTC. Eigener Zweig `claude/zugang2-ww-0079`, PR nach `claude/project-thread-e4wcma`.
