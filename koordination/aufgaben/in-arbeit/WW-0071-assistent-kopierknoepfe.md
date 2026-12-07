@@ -11,3 +11,5 @@
 | Ergebnis | Zwischenstand: PR 299 (Kopf 7b2d3bd4, gestapelt auf PR 297, nur Apps/Wiederwert, 8 Dateien). Lauf 47822101407 auf 5b237d2c (= PR-Kopf + nur aktive_apps.txt): grün, 475 Tests, 0 Fehler. Foto-Anschluss BoersePhotoHook.prepare noch nil (Verdrahtung mit PhotoPrep aus PR 298 = Folgepaket). Folgepakete vorgeschlagen: Karte auch auf Ergebnisseite; Häkchen „eingestellt“ füllt Liste „noch online bei …“. |
 
 Angelegt von Zugang 1 am 07.12.2026 11:49 UTC. Eigener Zweig `claude/zugang2-ww-0071`, PR nach `claude/project-thread-e4wcma`.
+
+**Nachtrag Steuerung 7.12. 12:55 UTC (VORRANG):** PR 297/298 sind in e4wcma (Kopf c4d0ce05), PR 299 zielt jetzt auf e4wcma. Bitte den PR-Zweig auf c4d0ce05 bringen (Kopf einmischen, kein Force-Push) und den Wegwerf-Lauf `claude/zugang2-ww-0071-lauf` neu (PR-Kopf plus nur `scripts/aktive_apps.txt`); bei Grün übernimmt der Wiederwert-Strang. Danach starten WW-0075/0076; WW-0073/0074 sind schon frei.
