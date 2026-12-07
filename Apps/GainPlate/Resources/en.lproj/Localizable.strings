@@ -5256,3 +5256,8 @@
 "s2.weekReview.most" = "Something was logged on most days, so the numbers are more reliable.";
 "s2.weekReview.empty" = "Nothing is logged for last week yet, and that is fine.";
 "s2.weekReview.few" = "Some days have no entries yet, so the numbers are only a rough guide.";
+
+
+/* GP-0172: Erfassungsstand vergangener Tage (Stufe 2) */
+"gp172.line" = "Logging status: %@";
+"gp172.hint" = "Opens “Logging status”: complete, incomplete or nothing eaten.";

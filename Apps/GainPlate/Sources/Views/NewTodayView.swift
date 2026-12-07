@@ -159,6 +159,11 @@ struct NewTodayView: View {
                         ForEach(todayMeals) { meal in mealEntry(meal) }
                     }
                 }
+                // GP-0172: Erfassungsstand nur an vergangenen Tagen (Stufe 2), öffnet `DayStatusSheet`.
+                if Z2DayStatusLink.shows(day: day, now: .now, on: isStage2) {
+                    Z2DayStatusRow(day: day, dayMeals: todayMeals)
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
                 // GP-0119: Ideen unter der Eintragsliste (nur Stufe 2, heute, nie im Schutzfall; Regel `NewTodayIdeas`).
                 NewTodayIdeasCard(allMeals: meals, dayMeals: todayMeals, isToday: isToday, stage2: isStage2,
                                   showsNumbers: rowsShowNumbers)
