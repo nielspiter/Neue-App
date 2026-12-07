@@ -576,6 +576,10 @@ struct StackItemView: View {
                         if showPrice { priceCard(analysis) }
                         handoverSection(analysis)
                     }
+                    // WW-0071: je gewählter Börse Feld für Feld kopieren und die Börse öffnen; nur mit der neuen Oberfläche.
+                    if NewSurface.isOn, item.stage < .sold {
+                        BoerseAssistantCard(item: item, confirmed: confirmed, edits: edits, editsOwner: stateOwner)
+                    }
                 }
                 // Leitfaden Frage 14: eine Haupttaste (Teilen) und darunter eine ruhige Gruppe „Als Nächstes“ statt heller Tasten.
                 Card(padding: 16) {

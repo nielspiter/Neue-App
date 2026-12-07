@@ -185,6 +185,9 @@ final class ClosetItem {
     var soldPlatformRaw: String = ""
     /// Plattformen, bei denen der Verkäufer „dort gelöscht“ abgehakt hat.
     var removedPlatformsRaw: String = ""
+    /// WW-0071: Börsen, bei denen der Verkäufer „eingestellt“ abgehakt hat (Kennungen `Boerse.ID`, mit Komma getrennt).
+    /// Nur lokal; mit Standardwert, damit ältere Daten ohne Verlust weiterlaufen (leichte Migration wie WW-0062).
+    var listedBoersenRaw: String = ""
 
     init(analysis: ResaleAnalysis, photo: Data?, strategy: PriceStrategy) {
         // Belegregel: Schon der gespeicherte Name nennt kein unbelegtes Material und keine unbelegte Marke.
