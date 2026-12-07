@@ -1448,6 +1448,8 @@
 "ideas.showAgain" = "Show anyway";
 "ideas.new.title" = "Ideas for today";
 "ideas.new.hint" = "Opens the amount. Nothing is logged until you confirm there.";
+"gp149.idea.a11y" = "%1$@, plus %2$@ calories, plus %3$@ grams of protein";
+"gp149.idea.own.a11y" = "%@, an idea from your own foods";
 "ideas.new.source" = "Values from your own foods or from the fixed GainPlate list with typical portions.";
 "ideas.new.sourceOwn" = "Values as saved in your own foods.";
 "ideas.new.paused" = "Ideas are paused.";
@@ -2810,6 +2812,7 @@
 "z2.month.day.has" = "%@, entries available";
 "z2.month.day.none" = "%@, no entries";
 "z2.month.legend" = "A dot means there is an entry on that day. Tap a day to open it in the diary.";
+"gp149.month.hint" = "Opens this day in the diary.";
 "z2.streak.title" = "Your streak";
 "z2.streak.count.one" = "1 day in your streak";
 "z2.streak.count.other" = "%d days in your streak";
@@ -4663,6 +4666,9 @@
 "gp123.range.year" = "Year";
 "gp123.range.all" = "All";
 "gp123.legend" = "Dots: single weigh-ins. Line: smoothed trend.";
+"gp149.weight.range.a11y" = "Period %@";
+"gp149.weight.chart.a11y" = "Weight chart, period %1$@: %2$d weigh-ins, first %3$@, latest %4$@.";
+"gp149.weight.chart.goal" = "Goal: %@.";
 "s2.weightCurve.legend" = "Line: average of the last 7 days. Light band: how much single days vary.";
 "s2.weightCurve.dir.up" = "Your weekly value has recently been going up.";
 "s2.weightCurve.dir.down" = "Your weekly value has recently been going down.";

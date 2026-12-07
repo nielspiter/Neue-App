@@ -1074,6 +1074,8 @@ struct DiaryCalendarSheet: View {
         .disabled(date > DiaryPlanning.lastMoment())
         .accessibilityLabel(stage2 ? Z2MonthDots.label(date: date, hasEntry: hasEntry)
                             : cellLabel(date, key: key, status: status, isFuture: isFuture, info: info))
+        .accessibilityHint(stage2 ? T("gp149.month.hint") : "")
+        .accessibilityAddTraits(stage2 && selected ? .isSelected : [])
     }
 
     private func cellLabel(_ date: Date, key: String, status: DayStatus, isFuture: Bool, info: DayInfo) -> String {
