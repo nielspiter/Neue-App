@@ -7,7 +7,7 @@
 | Eingaben | rszyxa @ 8702b1dd; Paket-Wunsch in STATUS.md. |
 | Klasse und Modell | M (Opus), Endprüfung X |
 | Abhängigkeiten | keine (sofort nehmbar, VORRANG vor anderen GP-Paketen) |
-| Bearbeiter und Prüfer | genommen von Zugang 2, 2026-12-07 03:51 UTC (Teil 3); Zugang 2, Übernahme durch den GainPlate-Strang |
-| Ergebnis | |
+| Bearbeiter und Prüfer | Zugang 2 (Teil 3, Opus-Helfer); X-Prüfung (frischer Opus) läuft; Übernahme GainPlate-Strang |
+| Ergebnis | Geliefert 2026-12-07 04:05 UTC: PR https://github.com/nielspiter/Neue-App/pull/292 (Kopf 72658558). Schutzfall/zahlenarm: „Nochmal“ ohne Namen, „+1 Glas“ ohne Zahl in Dein Tag und Schnell eintragen; Name nicht in App-Group (auch zahlenarm), beim Wechsel gelöscht; Uhr-Komplikation zeigt Zahlen nur mit Sperrbildschirm-Schalter, nie zahlenarm/Schutzfall; Text prot4.widget.lock.d angepasst; 6 Tests. CI grün: Executed 2033 tests, 1 skipped, 0 failures. Offen: Watch-Ziel nicht in CI kompiliert; Uhr-App bekommt im Schutzfall weiter Mahlzeitnamen (meals) – X-Prüfung läuft. |
 
 Angelegt von Zugang 1 am 07.12.2026 03:48 UTC. Eigener Zweig `claude/zugang2-gp-0163`, PR nach `claude/project-thread-rszyxa`.
