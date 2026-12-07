@@ -11,3 +11,5 @@
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 07.12.2026 16:59 UTC.
+
+**Nachtrag Steuerung 7.12. 17:55 UTC – Richtung von Niels bestätigt (koordination/zugang2/UEBERGABE.md, ~18:30 UTC laut Eintrag):** Übergabe wie clasify über die Anmeldung des Nutzers bei der Börse in einem App-Fenster, auf eigene Verantwortung des Nutzers, „nicht übertreiben“; zuerst Kleinanzeigen, eBay, Flinkanzeigen, willhaben; Vinted aus. Die Recherche konzentriert sich damit auf diesen Weg: Ablauf im App-Fenster (nur echte Börsenseite, keine Passwörter, kein Server, Nutzer tippt selbst „Veröffentlichen“), Obergrenze je Tag, Hinweis und Zustimmung, Notschalter, Apple-Regel 5.2.2 (abschaltbar) und was eine anwaltliche Prüfung vor dem Start klären muss (Recht entscheidet Niels). Ergebnis als Grundlage für die Bau-Pakete und eine Karte an Niels zu den offenen Einzelheiten.
