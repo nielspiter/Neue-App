@@ -32,3 +32,4 @@ Stand 2026-12-06T14:46Z. Wechsel wegen Regel „nach der ersten automatischen Zu
 - Kontakte: GainPlate-Strang und Wiederwert-Strang liegen im Claude-Projekt „App bauen“ (aus Claude Code laut ALLGEMEIN.md nicht erreichbar); Meldungen dann über Dateien bzw. den Projekt-Koordinator.
 - 20:52 UTC: GP-0139 (D293) gestrichen (mit GP-0120 erledigt). GP-0140 (D294 Bitte um Bewertung) nach blockiert/: braucht Kern-Baustein `reviewPromptOnce` (Vorschlag in PR 243), Kern-Aufgabe für Zugang 1 nach Mi 9.12.
 - 23:54 UTC: PR 270 (DA-Z2-0015) zurückgestellt bis Leitbild-Überarbeitung ab 9.12. (nicht schließen); WW-0066 blockiert (zurückgestellt); WW-0067 nur Konzeptnotiz; WW-0068 = 268/269 auf Kopf + gemeinsamer Lauf.
+- 00:50 UTC: Kern/CI-Aufgabe nach Mi 9.12.: Release-Bau (`-configuration Release`, Simulator) als Option im Wegwerf-/App-Lauf von ci.yml (Wunsch Wiederwert, Lehre Build 124). Bis dahin gilt der TestFlight-Bau als Release-Prüfung.
