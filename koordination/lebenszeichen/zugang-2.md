@@ -170,3 +170,4 @@ GP-0090 bis GP-0094 und WW-0031/0032 geliefert. Keine Helfer mehr offen. Chat-We
 2026-12-07 12:30 UTC | WW-0072 geliefert (PR 298, X-Befunde behoben, 454 Tests grün)
 2026-12-07 13:13 UTC | WW-0071 geliefert (PR 299, X-Hinweise behoben, 495 Tests grün)
 2026-12-07 14:08 UTC | WW-0076 Zwischenstand (PR 300, 498 Tests grün, X läuft); Mac-Werkstatt: Rückfragen-Ursache = Sitzungsmodus Manuell statt Auto
+2026-12-07 14:26 UTC | WW-0073 geliefert (PR 301, 501 Tests), WW-0074 geliefert (PR 302, 506 Tests), WW-0076 X-Hinweise in Arbeit (PR 300)

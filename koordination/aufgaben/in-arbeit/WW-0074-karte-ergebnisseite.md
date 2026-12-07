@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` @ 700c4694 bzw. aktueller Kopf; Paket-Wunsch in STATUS.md. |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | nach WW-0070 auf dem Kopf (PR 297); bis dahin WARTEN – **VORRANG vor GainPlate-Paketen** |
-| Bearbeiter und Prüfer | Zugang 2 · Teil 4 (Helfer Sonnet), genommen 14:32 UTC |
-| Ergebnis |  |
+| Bearbeiter und Prüfer | Zugang 2 · Teil 4 (Helfer Sonnet, geprüft von Steuerung Zugang 2); Übernahme Wiederwert-Strang (nach PR 301) |
+| Ergebnis | geliefert: PR 302 (gestapelt auf PR 301, nur Apps/Wiederwert). Lauf 47839175023 (= PR-Kopf + nur aktive_apps.txt): grün, 506 Tests, 0 Fehler. Karte auch auf Ergebnisseite (neue Oberfläche, Teil gespeichert), Aufnahme-Fotos als extraPhotos. |
 
 Angelegt von Zugang 1 am 07.12.2026 12:51 UTC. Eigener Zweig `claude/zugang2-ww-0074`, PR nach `claude/project-thread-e4wcma`.
