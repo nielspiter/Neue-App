@@ -7,7 +7,7 @@
 | Eingaben | Zweig, auf dem der Fotolauf läuft (rszyxa), Workflow-Änderung als PR; Zusammenführen durch den GainPlate-Strang. |
 | Klasse und Modell | S (Opus) |
 | Abhängigkeiten | keine; entsperrt GP-0160 |
-| Bearbeiter und Prüfer | leer |
+| Bearbeiter und Prüfer | Zugang 1 (CI gehört nicht zu Zugang 2), ab Mi 9.12. 11:00 Wien nach Sparmodus |
 | Ergebnis | |
 
 Angelegt von Zugang 1 (Koordinator) am 2026-12-07 05:14 UTC.

@@ -50,3 +50,4 @@
 2026-12-07 05:14 UTC | Runde: Wächter gestartet; Doku-PRs 264, 265 zusammengeführt; Paket GP-0165 (Fotosatz aufteilen, entsperrt GP-0160) | Vorrat SOFORT 9 | nicht ablesbar
 - 2026-12-07T05:49Z · Steuerung: Vorrat 10 sofort; PR 293 grün gemeldet; GP-0166 aus Paket-Wunsch; Ablösung noch offen
 - 2026-12-07T05:49Z · Steuerung: GP-0165 kam von Koordination Teil 1; ab jetzt keine neuen Pakete, Bestätigung in STATUS.md erbeten
+2026-12-07 06:14 UTC | Runde: Wächter gestartet; GP-0165 (CI) nach blockiert, macht Zugang 1 ab Mi; Stränge laufen (293 um 05:49 zusammengeführt) | Vorrat SOFORT 7 | nicht ablesbar
