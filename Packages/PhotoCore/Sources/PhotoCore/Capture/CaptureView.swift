@@ -26,6 +26,8 @@ struct CaptureView: View {
     var alternateEntry: AlternateEntry?
     /// Entfernung zum Motiv mitmessen (nur Geräte mit Sensor). Die Messung des Hauptfotos geht an `onDepth`.
     var measuresDepth = false
+    /// Eigener Datenschutz-Satz der App; `nil` = allgemeiner Satz des Kerns.
+    var privacyText: String?
     var onDepth: (DepthReading?) -> Void = { _ in }
     @Binding var userDescription: String
     /// Alle Fotos sind da (das erste ist das Hauptfoto).
@@ -134,8 +136,28 @@ struct CaptureView: View {
         }
     }
 
+    /// Nur für Bildschirmfotos im Simulator (`-shotCameraPreview YES`): Beispielfoto statt Kamerabild, ohne Kamera-Abfrage.
+    private var isShotPreview: Bool { UserDefaults.standard.bool(forKey: "shotCameraPreview") }
+
     @ViewBuilder
     private var cameraLayer: some View {
+        if isShotPreview {
+            Color.black
+                .overlay {
+                    Image(uiImage: QA.shotPhoto ?? ImagePrep.placeholder(color: .darkGray))
+                        .resizable()
+                        .scaledToFill()
+                }
+                .clipped()
+                .ignoresSafeArea()
+                .accessibilityHidden(true)
+        } else {
+            liveCameraLayer
+        }
+    }
+
+    @ViewBuilder
+    private var liveCameraLayer: some View {
         switch camera.status {
         case .ready:
             CameraPreview(session: camera.session, onLayer: { camera.attach(previewLayer: $0) }, onFocus: { camera.focus(at: $0) })
@@ -242,7 +264,7 @@ struct CaptureView: View {
     }
 
     private var privacyLine: some View {
-        Label(L("capture.private"), systemImage: "lock.fill")
+        Label(privacyText ?? L("capture.private"), systemImage: "lock.fill")
             .font(theme.font(.caption2, weight: .medium))
             .foregroundStyle(.white.opacity(0.85))
             .multilineTextAlignment(.center)
@@ -293,7 +315,7 @@ struct CaptureView: View {
                     }
                 }
                 .disabled(camera.status != .ready || isCapturing)
-                .opacity(camera.status == .ready ? 1 : 0.35)
+                .opacity(camera.status == .ready || isShotPreview ? 1 : 0.35)
                 .accessibilityLabel(L("capture.shutter"))
                 Spacer()
                 if shots.isEmpty {

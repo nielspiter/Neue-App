@@ -64,6 +64,10 @@ public struct ScanFlowConfig {
     public var redaction: RedactionConfig?
     /// Zusätzliche Angaben für die KI (z. B. Restkalorien des Tages).
     public var context: () -> [String: String]
+    /// Eigener Datenschutz-Satz der App an der Kamera (statt des allgemeinen Satzes des Kerns), z. B. genau nach dem
+    /// Datenblatt der App. Steht dort, wo der Aufbau der App ihn vorsieht (`theme.layout.privacyLine`).
+    /// `nil` (Standard) = allgemeiner Satz wie bisher.
+    public var capturePrivacyLine: String?
 
     public init(
         title: String,
@@ -84,7 +88,8 @@ public struct ScanFlowConfig {
         measuresDepth: Bool = false,
         depthContext: @escaping (DepthReading) -> [String: String] = { _ in [:] },
         redaction: RedactionConfig? = nil,
-        context: @escaping () -> [String: String] = { [:] }
+        context: @escaping () -> [String: String] = { [:] },
+        capturePrivacyLine: String? = nil
     ) {
         self.title = title
         self.tips = tips
@@ -105,6 +110,7 @@ public struct ScanFlowConfig {
         self.depthContext = depthContext
         self.redaction = redaction
         self.context = context
+        self.capturePrivacyLine = capturePrivacyLine
     }
 }
 
@@ -140,6 +146,9 @@ public struct ScanResult<Output> {
 
     public var image: UIImage { images[0] }
     public var canReanalyze: Bool { reanalysesLeft > 0 }
+    /// Nur für Bildschirmfotos (`-shotCorrect YES`): Die Ergebnis-Ansicht der App öffnet gleich ihr Korrektur-Blatt
+    /// (das, das `reanalyze` aufruft). Ohne das Startargument immer `false`.
+    public var opensCorrectionForShot: Bool { UserDefaults.standard.bool(forKey: "shotCorrect") && reanalysesLeft > 0 }
 }
 
 /// Anderer Weg ohne Foto auf dem Kamera-Bildschirm, z. B. „Anders eintragen".
@@ -334,6 +343,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     private var needsConsent: Bool {
         guard case .capture = phase else { return false }
         return !core.hasAIConsent && !isShotScan && UserDefaults.standard.string(forKey: "shotCamera") != "denied"
+            && !UserDefaults.standard.bool(forKey: "shotCameraPreview")
     }
 
     public var body: some View {
@@ -370,6 +380,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         showsLevel: config.showsLevel,
                         alternateEntry: config.alternateEntry,
                         measuresDepth: config.measuresDepth,
+                        privacyText: config.capturePrivacyLine,
                         onDepth: { depth = $0 },
                         userDescription: $userDescription,
                         onImages: { images in begin(images) },
