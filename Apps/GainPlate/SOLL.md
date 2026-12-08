@@ -199,14 +199,14 @@ Hauptaufgabe: eine Mahlzeit eintragen, mehrmals am Tag.
 
 | Messgröße | Stand | Beleg |
 | --- | --- | --- |
-| Tipper bis zum Eintrag (Foto) | Stufe 2 nach Code: Mitte der Menüleiste (öffnet das Plus-Blatt, `Views/RootView.swift:95`), „Foto“, Auslöser, „Eintragen“ = **4**. Alte Oberfläche: 3 (Pflichtpunkt G-23 im Verlauf: „höchstens drei Aktionen“). Am Gerät nicht gezählt | Code |
+| Tipper bis zum Eintrag (Foto) | Stufe 2 nach Code seit GP-0245: Mitte der Menüleiste öffnet direkt die Kamera, wenn eine Foto-Schätzung starten darf (`Z2MiddleCamera.swift`, `Views/RootView.swift` `middleTapped`), Auslöser, „Eintragen“ = **3** (G-23 „höchstens drei Aktionen“). Andere Wege (Strichcode, Suchen, Gemerkte) stehen als Reihe unter dem Auslöser: **2**. Ohne Test/Premium oder an der Tagesgrenze öffnet die Mitte das Plus-Blatt (freie Wege nie hinter Kaufhinweis). Vorher 4. Am Gerät nicht gezählt | Code, Test `Z2Gp0245MiddleCameraTests` |
 | Tipper beim zweiten Mal (gleiche Mahlzeit) | über „Gemerkte“ oder „Oft gegessen“ ohne KI; in Stufe 2 nicht neu gezählt | Code |
 | Zeit bis zum Eintrag gegen einen neuen KI-Chat | App: 20 bis 29 Sekunden ab dem zweiten Essen, gemessen am 29.11. im Simulator an der alten Oberfläche. Chat-Weg nur geschätzt (etwa 40 Sekunden), nicht gemessen | `docs/qualitaet/GainPlate/hauptablauf.md` (Verlauf) |
 | Übergabe an den nächsten Schritt | Ergebnis geht ohne Abtippen in Heute, Tagebuch, Woche, Widget und Uhr; auf Wunsch in Apple Health (Schalter, ab Werk aus); Export als Tabelle und PDF-Bericht, Teilen eines Eintrags | Code (`APP.md`, `Views/Z2EntryShareViews.swift`); nicht am Gerät geprüft |
 | Gemerkte Vorlieben | Ziel, Ausschlüsse, Stückgewichte, gemerkte Mahlzeiten; nichts wird zweimal gefragt | Code |
 
-Offen: Ob die Mitte der Menüleiste direkt die Kamera öffnen soll (3 Tipper) oder wie heute das Plus-Blatt (4 Tipper), sagt
-der Masterplan nicht; E13 regelt nur den Inhalt des Blatts.
+Erledigt 8.12.2026 (GP-0245, nach Kern-PR 488): Die Mitte öffnet in Stufe 2 die Kamera mit der Reihe der übrigen Wege;
+E13 (Inhalt des Plus-Blatts) bleibt unverändert. Verlauf der Prüfung:
 
 Prüfung 8.12.2026 (GP-0240, Auftrag Koordinator): E13 lautet „Plus-Blatt nur für Mahlzeiten: Foto, Strichcode, Suchen,
 Gemerkte. Training und Gewicht (auch Zielgewicht) kommen an einen anderen Ort.“ Es regelt den Inhalt, nicht, dass die Mitte
