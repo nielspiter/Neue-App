@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import Vision
 import PhotoCore
 
 /// Paket WW-0111 (Soll Fassung 3, nur mit `NewSurface.isOn`): Fotostapel aus der Galerie zu Artikeln sortieren.
@@ -61,6 +62,26 @@ enum PhotoStack {
     /// Fotos für die Auswertung: die ersten vier, verkleinert wie eine Aufnahme.
     static func scanImages(_ entry: Entry) -> [UIImage] {
         entry.photos.prefix(maxScanPhotos).compactMap { ImagePrep.downsampled(data: $0, maxSide: ItemPhotos.longEdge) }
+    }
+
+    /// WW-0121: Originale aus der Galerie sofort verkleinern (wie eine Aufnahme), die Aufnahmezeit vorher lesen.
+    /// So hält der Fotostapel nie 40 Originale im Speicher und speichert nur kleine Fotos.
+    static func prepared(_ original: Data) -> (photo: Data, date: Date?)? {
+        let date = PhotoGrouping.captureDate(of: original)
+        guard let image = ImagePrep.downsampled(data: original, maxSide: ItemPhotos.longEdge),
+              let jpeg = image.jpegData(compressionQuality: ItemPhotos.quality) else { return nil }
+        return (jpeg, date)
+    }
+
+    /// WW-0121: Gruppen aus verkleinerten Fotos und den vorher gelesenen Aufnahmezeiten.
+    static func groups(photos: [Data], dates: [Date?]) -> [PhotoGrouping.Group] {
+        let prints = photos.map(PhotoGrouping.featurePrint(of:))
+        return PhotoGrouping.groups(count: photos.count, dates: dates) { a, b in
+            guard let x = prints[a], let y = prints[b] else { return nil }
+            var value: Float = 0
+            guard (try? x.computeDistance(&value, to: y)) != nil else { return nil }
+            return value
+        }
     }
 
     /// Wie viele gewählte Fotos nicht geladen werden konnten (z. B. iCloud-Foto ohne Netz).
