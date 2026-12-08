@@ -10,8 +10,14 @@ struct EbayConnectCard: View {
     var config = EbayConnect.Config.fromBundle()
     var exchange: EbayConnect.Exchange = EbayProxyExchange()
     var store = EbayTokenStore()
+    /// WW-0100: Teil, das veröffentlicht werden kann (von der eBay-Seite des Assistenten); `nil` = nur verbinden.
+    var item: ClosetItem? = nil
+    @Environment(\.modelContext) private var context
+    @AppStorage(Selling.showPriceKey) private var showPrice = true
     @State private var tick = 0
     @State private var failed = false
+    @State private var publishing = false
+    @State private var outcome: EbayPublisher.Outcome?
 
     var body: some View {
         let _ = tick
@@ -24,6 +30,20 @@ struct EbayConnectCard: View {
                     case .connected(let until):
                         Text(T("ebay.connect.until", until.formatted(date: .abbreviated, time: .omitted)))
                             .textRole(.note).foregroundStyle(Color.quietText)
+                        if let item {
+                            if case .published(_, let url)? = outcome {
+                                Link(T("ebay.publish.done"), destination: url)
+                                    .frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
+                            } else {
+                                Button(T("ebay.publish.button")) { Task { await publish(item) } }
+                                    .buttonStyle(.borderedProminent)
+                                    .disabled(publishing || item.isListed(on: .ebay))
+                                    .frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
+                                if let outcome, let text = Self.message(outcome) {
+                                    Text(text).textRole(.note).foregroundStyle(Color.openText)
+                                }
+                            }
+                        }
                         Button(T("ebay.connect.disconnect"), role: .destructive) {
                             store.delete()
                             tick += 1
@@ -42,6 +62,34 @@ struct EbayConnectCard: View {
                 }
             }
         }
+    }
+
+    /// Kurzer Satz zum Ergebnis (Fehler); `nil` bei Erfolg.
+    static func message(_ outcome: EbayPublisher.Outcome) -> String? {
+        switch outcome {
+        case .published: return nil
+        case .notConnected: return T("ebay.publish.notConnected")
+        case .needsPrice: return T("ebay.publish.needsPrice")
+        case .photoFailed: return T("ebay.publish.photoFailed")
+        case .failed: return T("ebay.publish.failed")
+        }
+    }
+
+    /// WW-0100: nur auf diesen Tipp. Ungeprüft bis Sandbox.
+    @MainActor
+    private func publish(_ item: ClosetItem) async {
+        publishing = true
+        defer { publishing = false }
+        let line = EbayHTTPLine()
+        let token = await EbayPublisher.accessToken(store.load(), now: .now, exchange: exchange) { _ = store.save($0) }
+        let facts = BoerseAssistant.facts(for: item, boerse: .ebay, setup: BoerseSetup.load(), showPrice: showPrice,
+                                          confirmed: item.confirmedFacts)
+        let result = await EbayPublisher.publish(facts: facts, itemID: item.id, photos: item.boersePhotos(), quantity: item.quantity,
+                                                 token: token, uploader: line, line: line)
+        EbayPublisher.record(result, on: item, now: .now)
+        try? context.save()
+        outcome = result
+        tick += 1
     }
 
     @MainActor

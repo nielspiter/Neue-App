@@ -296,6 +296,8 @@ final class DataSheetTests: XCTestCase {
     /// „Code gegen eBay-Zeichen“ beim eigenen Vermittler; Inhalt nur Code bzw. Erneuerungs-Zeichen (APP.md, Datenblatt).
     private static let allowedNetwork: [(file: String, proof: String)] = [
         ("EbayProxyExchange.swift", ""),  // ganze Datei: enthält nur diesen einen Weg
+        // WW-0100: Inserat und Fotos dieses Teils an eBay, mit dem Zeichen des Nutzers, nur auf Tipp.
+        ("EbayHTTP.swift", ""),
     ]
 
     /// Kein Weg ins Netz an dieser Prüfung vorbei: In den Quellen von Wiederwert schickt nichts selbst eine Anfrage, es

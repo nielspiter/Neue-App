@@ -420,6 +420,13 @@
 "boerse.setup.privacy" = "Wiederwert keeps your marketplaces, postcode, shipping and price choice in the app on your device, like your items; an iPhone or computer backup includes them. They are not sent with the photos for the AI analysis. You can change them in your profile.";
 "boerse.setup.finish" = "Done";
 /* WW-0081: eBay verbinden */
+/* WW-0100: Bei eBay veröffentlichen */
+"ebay.publish.button" = "Publish on eBay";
+"ebay.publish.done" = "Live on eBay – view listing";
+"ebay.publish.notConnected" = "The eBay connection has expired. Please connect again.";
+"ebay.publish.needsPrice" = "eBay needs a price. Set a price first.";
+"ebay.publish.photoFailed" = "The photos could not be uploaded to eBay. Nothing was published.";
+"ebay.publish.failed" = "eBay did not accept the listing. The copy buttons below still work.";
 "ebay.connect.title" = "List directly on eBay";
 "ebay.connect.lead" = "Sign in to eBay once. You only enter your password at eBay; Wiederwert receives a permission that stays on this device only.";
 "ebay.connect.button" = "Connect to eBay";
