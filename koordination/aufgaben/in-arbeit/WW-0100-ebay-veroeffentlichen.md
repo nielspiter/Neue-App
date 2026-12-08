@@ -8,6 +8,6 @@
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | WW-0081, WW-0085 (PR erst nach deren Zusammenführen); Echtbetrieb erst mit eBay-Schlüsseln |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~01:25 UTC); Wiederwert-Strang |
-| Ergebnis | |
+| Ergebnis | PR 349 (https://github.com/nielspiter/Neue-App/pull/349), Zweig claude/konto1-ww-0100, Opus. Lauf 47976418555 grün, 624 Tests (`EbayPublisherTests` mit Attrappen). Echtbetrieb ungeprüft bis eBay-Schlüssel/Sandbox; ohne Schlüssel unsichtbar. |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026 ~01:25 UTC (vereinbart mit dem Koordinator).
