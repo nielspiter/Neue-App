@@ -5088,6 +5088,12 @@
 "ns.help3.pace.where" = "Profil › Ziele und Tracking › Meine Ziele";
 "ns.help3.pace.body" = "Auf „Ziel und Tempo“ stellst du mit dem Schieber ein, wie viel du pro Woche zunehmen möchtest; die hell hinterlegte Zone ist die für dein Ziel empfohlene Spanne, außerhalb davon steht ein Hinweis. Darunter steht, an welchem Tag du dein Zielgewicht bei gleichbleibendem Tempo etwa erreichst. Das ist eine grobe Rechnung und keine Zusage, denn dein Gewicht schwankt und der Tag kann sich verschieben. Gespeichert wird erst mit „Übernehmen“.";
 "ns.help3.bmi.title" = "Was der BMI sagt";
+/* GP-0183 */
+"gp183.title" = "Erster Wochen-Abgleich";
+"gp183.first" = "Startet mit deiner ersten Wiegung.";
+"gp183.one" = "Noch 1 Tag bis zum ersten Abgleich.";
+"gp183.days" = "Noch %d Tage bis zum ersten Abgleich.";
+"gp183.note" = "Dann prüft GainPlate, ob dein Tagesziel zu deinem Verlauf passt, und schlägt bei Bedarf einen neuen Wert vor.";
 "ns.help3.bmi.where" = "Fortschritt: Karte „BMI“, darunter „Was der BMI sagt“";
 "ns.help3.bmi.body" = "Der BMI setzt dein letztes Gewicht ins Verhältnis zu deiner Größe. Die Seite „Was der BMI sagt“ zeigt deinen Wert und die üblichen Bereiche für Erwachsene. Er sagt nichts über Muskeln oder darüber, wie das Körperfett verteilt ist, und er ist keine Diagnose. Bei Fragen zu deinem Gewicht oder deiner Gesundheit sprich mit deiner Ärztin oder deinem Arzt.";
 "ns.help3.photoPrivacy.title" = "Fotos und Datenschutz";
@@ -5269,10 +5275,3 @@
 "gp171.quiet" = "Körpermaße und Körperfett trägst du im Bereich „Körper“ ein.";
 "gp171.all" = "Alle Körperwerte";
 "gp171.all.hint" = "Öffnet den Bereich „Körper“ mit allen Körperwerten.";
-
-/* GP-0183: Zähler bis zum ersten Wochen-Abgleich (Masterplan Nr. 1, E15) */
-"gp183.title" = "Erster Wochen-Abgleich";
-"gp183.first" = "Startet mit deiner ersten Wiegung.";
-"gp183.one" = "Noch 1 Tag bis zum ersten Abgleich.";
-"gp183.days" = "Noch %d Tage bis zum ersten Abgleich.";
-"gp183.note" = "Dann prüft GainPlate, ob dein Tagesziel zu deinem Verlauf passt, und schlägt bei Bedarf einen neuen Wert vor.";
