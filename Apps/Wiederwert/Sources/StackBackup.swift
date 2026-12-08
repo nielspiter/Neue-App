@@ -175,7 +175,8 @@ enum StackBackup {
         try await Task.detached(priority: .userInitiated) {
             // WW-0142: nur die Kennungen holen; je `chunkSize` Teile ein frischer Kontext, damit geholte Teile
             // (samt Fotos) nicht bis zum Ende im Speicher bleiben.
-            let ids = try ModelContext(container).fetchIdentifiers(FetchDescriptor<ClosetItem>(sortBy: [SortDescriptor(\.createdAt)]))
+            // Kennungen in einem eigenen, gleich wieder freigegebenen Kontext (Fotos liegen außerhalb und werden nicht geladen).
+            let ids = try StackBackup.sortedIDs(container)
             var context = ModelContext(container)
             try StackBackup.writeStreaming(count: ids.count, createdAt: now, to: url) { index in
                 if index > 0, index % StackBackup.chunkSize == 0 { context = ModelContext(container) }
@@ -184,6 +185,12 @@ enum StackBackup {
             }
         }.value
         return url
+    }
+
+    /// WW-0142: Kennungen aller Teile in Erfassungs-Reihenfolge; der Kontext endet mit der Funktion.
+    static func sortedIDs(_ container: ModelContainer) throws -> [PersistentIdentifier] {
+        let context = ModelContext(container)
+        return try context.fetch(FetchDescriptor<ClosetItem>(sortBy: [SortDescriptor(\.createdAt)])).map(\.persistentModelID)
     }
 
     /// WW-0129: wie `writeStreaming(_:createdAt:to:)`, aber jedes Teil wird erst beim Schreiben geholt.
