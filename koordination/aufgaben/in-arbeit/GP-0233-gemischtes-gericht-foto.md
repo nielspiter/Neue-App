@@ -5,3 +5,4 @@
 - Zweig `claude/gp-0233-gemischtes-gericht-foto` (auf GP-0230), PR 470
 - Werte aus `BasicFoods` (USDA), Foto `demo-oats` (gemeinfrei)
 - 8.12.2026 16:20 UTC: PR offen, CI läuft. Nach Einmischen von 468 Basis nachziehen.
+- 15:25 UTC: Basis nachgezogen (GP-0230 eingemischt), Kopf 6c83c38c; nur ein PR-Lauf aktiv.
