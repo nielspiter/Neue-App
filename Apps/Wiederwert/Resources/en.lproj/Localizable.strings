@@ -706,8 +706,8 @@
 /* Agent C: Versand und Rückfrage */
 "parcel.title" = "Package size";
 "parcel.unset" = "Not chosen";
-"parcel.small" = "Päckchen S";
-"parcel.medium" = "Päckchen M";
+"parcel.small" = "Small parcel (DHL Päckchen S)";
+"parcel.medium" = "Medium parcel (DHL Päckchen M)";
 "parcel.parcel" = "Package up to 5 kg";
 "parcel.pickup" = "Pickup";
 "parcel.choose" = "Choose";
