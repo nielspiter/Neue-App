@@ -74,9 +74,9 @@ function resaleAnswer(overrides: Record<string, unknown> = {}) {
     best_market: "vinted",
     listing: { title: "Levi's 501 Lederjeans W32", description: "Schöne Jeans aus echtem Leder. Privatverkauf.", hashtags: ["levis", "leder"] },
     listing_variants: {
-      vinted: { title: "", description: "" },
-      kleinanzeigen: { title: "", description: "" },
-      ebay: { title: "", description: "" },
+      vinted: { title: "", description: "", category: "Herren > Jeans" },
+      kleinanzeigen: { title: "", description: "", category: "" },
+      ebay: { title: "", description: "", category: "" },
     },
     tips: ["Etikett fotografieren"],
     search_query: "Levi's 501",

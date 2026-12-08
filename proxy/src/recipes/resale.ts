@@ -575,6 +575,8 @@ Write all text in ${languageName(language)}. Keep brand names as they are.`,
   // Wiederwert-Soll 3: Beim Warten baut sich das Inserat sichtbar auf. Feste Reihenfolge; jedes Feld erst, wenn alles fertig
   // ist, was der Nachschritt dafür liest (Belegregel: item, brand_confidence, material_basis, evidence; Mängel-Satz:
   // condition; Preis nach Tabelle: Gruppe, Klasse, Zustand, Neupreis). So erscheint nur, was auch im Ergebnis steht.
+  // listing_variants (samt category, WW-0116) kommt nicht im Strom: Die Warte-Ansicht zeigt es nicht, und sein Nachschritt
+  // (ensureVariants) ändert keins der gemeldeten Felder. Das Schema bleibt unberührt.
   stream: {
     steps: [
       { path: "item.category", needs: STREAM_ITEM },
