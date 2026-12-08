@@ -1046,5 +1046,5 @@
 /* WW-0097: Preis-Vorliebe */
 "pricePref.title" = "Vorgewählter Preis";
 "pricePref.lower" = "Etwas günstiger";
-"pricePref.same" = "Marktwert";
+"pricePref.same" = "Mitte der Orientierung";
 "pricePref.higher" = "Etwas teurer";
