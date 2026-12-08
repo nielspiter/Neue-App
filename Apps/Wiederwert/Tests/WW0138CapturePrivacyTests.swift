@@ -12,7 +12,7 @@ final class WW0138CapturePrivacyTests: XCTestCase {
     func testPflichtZusatzDeutsch() throws {
         let line = try text("de")
         for part in ["nicht gespeichert", "nicht zum Training", "kurz vorhalten", "Zustimmung", "Vermittler", "Sprache", "Land",
-                     "eintippst", "ohne Orts- und Kameradaten", "%@"] {
+                     "eingibst", "ohne Orts- und Kameradaten", "%@"] {
             XCTAssertTrue(line.contains(part), part)
         }
     }
@@ -20,7 +20,7 @@ final class WW0138CapturePrivacyTests: XCTestCase {
     func testPflichtZusatzEnglisch() throws {
         let line = try text("en")
         for part in ["Not stored by us", "not used for training", "keep requests briefly", "consent", "relay", "language",
-                     "country", "type yourself", "%@"] {
+                     "country", "enter yourself", "%@"] {
             XCTAssertTrue(line.contains(part), part)
         }
     }
@@ -31,5 +31,14 @@ final class WW0138CapturePrivacyTests: XCTestCase {
         let addition = "nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten"
         XCTAssertTrue(welcome.contains(addition))
         XCTAssertTrue(try text("de").contains(addition), "überall gleich (A17)")
+    }
+
+    /// WW-0156: mehrere Fotos, jede Eingabe (auch Diktat), kurz genug für den Platz unter dem Auslöser.
+    func testKurzUndGenau() throws {
+        for lang in ["de", "en"] {
+            let line = try text(lang)
+            XCTAssertLessThanOrEqual(line.count, 280, lang)
+            XCTAssertTrue(line.hasPrefix("Fotos") || line.hasPrefix("Photos"), lang)
+        }
     }
 }

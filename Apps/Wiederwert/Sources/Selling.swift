@@ -145,6 +145,27 @@ extension Selling {
         }
     }
 
+    /// WW-0156 (A7/A8/A12): Sicherheitsstufe für einen Preis aus der Orientierung, mit dem Grund, der die Stufe wirklich
+    /// erklärt (Echtheit, breite Spanne, Hinweis, Marke). Höchstens „mittel“: Die Orientierung traf an neuen Teilen
+    /// 6 von 20 (SOLL, Messung); „recht sicher“ stünde an keinem Preis ehrlich.
+    static func priceConfidence(of analysis: ResaleAnalysis) -> (Confidence, String) {
+        let base = confidence(of: analysis)
+        let spread = analysis.price.low > 0 ? analysis.price.high / analysis.price.low : 99
+        let reason: String
+        if analysis.needsAuthenticityCheck {
+            reason = T("confidence.reason.authenticity")
+        } else if spread > 1.8 {
+            reason = T("confidence.reason.wide")
+        } else if !analysis.note.isEmpty {
+            reason = T("confidence.reason.note")
+        } else if base == .high {
+            reason = T("confidence.reason.rough")
+        } else {
+            reason = confidenceReason(of: analysis)
+        }
+        return (base == .high ? .medium : base, reason)
+    }
+
     /// Kurzer Grund für die Sicherheitsstufe, in Worten.
     static func confidenceReason(of analysis: ResaleAnalysis) -> String {
         if analysis.brandConfidence == "high" && !analysis.item.brand.isEmpty { return T("confidence.reason.label") }

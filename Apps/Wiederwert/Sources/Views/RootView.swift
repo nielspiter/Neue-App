@@ -178,10 +178,14 @@ struct RootView: View {
             let entries = photoStack
             let ticket = PhotoStackStore.ticket()
             photoStackSaved = signature
-            let grace = UIApplication.shared.beginBackgroundTask(withName: "photoStack", expirationHandler: nil)
-            Task {
+            // WW-0156: Läuft die Schonfrist ab, wird sie sauber beendet (sonst beendet iOS die App).
+            var grace = UIBackgroundTaskIdentifier.invalid
+            grace = UIApplication.shared.beginBackgroundTask(withName: "photoStack") {
+                if grace != .invalid { UIApplication.shared.endBackgroundTask(grace); grace = .invalid }
+            }
+            Task { @MainActor in
                 await PhotoStackStore.saveInBackground(entries, ticket: ticket)
-                if grace != .invalid { UIApplication.shared.endBackgroundTask(grace) }
+                if grace != .invalid { UIApplication.shared.endBackgroundTask(grace); grace = .invalid }
             }
         }
         // WW-0150: „Alle Daten löschen“ leert auch die offene Liste (sonst schriebe die nächste Änderung sie zurück).
