@@ -79,11 +79,11 @@ struct PhotoStackSheet: View {
                 }
             }
             .accessibilityHidden(true)
-            // WW-0124: Unsichere Gruppen lassen sich sichtbar prüfen, nicht nur über langes Drücken.
-            if entry.uncertain {
-                let layout = LargeType.stacks(dynamicTypeSize)
-                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 16))
-                layout {
+            // WW-0124/0127: Prüfen, Zusammenlegen und Entfernen sichtbar, nicht nur über langes Drücken.
+            let layout = LargeType.stacks(dynamicTypeSize)
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 16))
+            layout {
+                if entry.uncertain {
                     Button(T("photoStack.ok")) { change(PhotoStack.confirmed(entries, at: index)) }
                         .buttonStyle(.borderless)
                         .frame(minHeight: PremiumMetrics.tapTarget)
@@ -92,7 +92,15 @@ struct PhotoStackSheet: View {
                             .buttonStyle(.borderless)
                             .frame(minHeight: PremiumMetrics.tapTarget)
                     }
+                    if index + 1 < entries.count {
+                        Button(T("photoStack.mergeShort")) { change(PhotoStack.mergedWithNext(entries, at: index)) }
+                            .buttonStyle(.borderless)
+                            .frame(minHeight: PremiumMetrics.tapTarget)
+                    }
                 }
+                Button(T("photoStack.removeShort"), role: .destructive) { change(PhotoStack.removing(entry.id, from: entries)) }
+                    .buttonStyle(.borderless)
+                    .frame(minHeight: PremiumMetrics.tapTarget)
             }
             Button {
                 Haptics.tap()
@@ -149,7 +157,8 @@ struct PhotoStackSheet: View {
             let times = dates
             let groups = await Task.detached(priority: .userInitiated) { PhotoStack.groups(photos: small, dates: times) }.value
             failed = PhotoStack.failedCount(requested: items.count, loaded: small.count)
-            WWMotion.change { entries = PhotoStack.entries(photos: photos, groups: groups) }
+            // WW-0127: Neue Fotos kommen hinten dazu; die gespeicherte Liste wird nie still ersetzt.
+            WWMotion.change { entries = PhotoStack.appended(entries, PhotoStack.entries(photos: photos, groups: groups)) }
             // WW-0124: Ergebnis auch für VoiceOver.
             Announce.say(PhotoStack.summary(found: groups.count, failed: failed))
             picked = []

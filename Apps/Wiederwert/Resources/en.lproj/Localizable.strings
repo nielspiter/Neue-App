@@ -412,7 +412,7 @@
 "photoStack.title" = "Sort photos";
 "photoStack.lead" = "Choose up to %d photos from your library. Wiederwert sorts them into items: photos taken shortly after each other that look alike belong together.";
 "photoStack.pick" = "Choose photos";
-"photoStack.pickAgain" = "Choose other photos";
+"photoStack.pickAgain" = "Add more photos";
 "photoStack.sorting" = "Sorting photos …";
 "photoStack.failed" = "Not loaded: %d. If the photos are in iCloud, connect to the internet.";
 "photoStack.privacy" = "Sorting happens on this iPhone. Only when you analyse an item do its photos go to the AI service, as with any photo.";
@@ -426,6 +426,9 @@
 "photoStack.ok" = "Looks right";
 /* WW-0117 */
 "photoStack.remove" = "Remove from the list";
+/* WW-0127 */
+"photoStack.mergeShort" = "Merge";
+"photoStack.removeShort" = "Remove";
 /* WW-0124 */
 "photoStack.summary" = "%d items found.";
 "photoStack.summary.failed" = "%1$d items found, %2$d photos not loaded.";
