@@ -292,6 +292,12 @@ final class DataSheetTests: XCTestCase {
         ("BoerseAssistantView.swift", "UIApplication.shared.open", "boerse.appStoreLink", 1)
     ]
 
+    /// WW-0081: Erlaubter eigener Netzweg (Datei, Text in derselben oder den drei Zeilen darüber als Beleg). Nur der Tausch
+    /// „Code gegen eBay-Zeichen“ beim eigenen Vermittler; Inhalt nur Code bzw. Erneuerungs-Zeichen (APP.md, Datenblatt).
+    private static let allowedNetwork: [(file: String, proof: String)] = [
+        ("EbayProxyExchange.swift", ""),  // ganze Datei: enthält nur diesen einen Weg
+    ]
+
     /// Kein Weg ins Netz an dieser Prüfung vorbei: In den Quellen von Wiederwert schickt nichts selbst eine Anfrage, es
     /// gibt keine Rückfrage (`ask`, Feld `user_question`), und neu bewertet wird nur aus dem Korrektur-Blatt. Was eine
     /// Webseite öffnet, steht in `allowedOpens`. Preisart, Kategorie-Wahl und Größen-Rückfrage bleiben damit auf dem iPhone.
@@ -315,7 +321,9 @@ final class DataSheetTests: XCTestCase {
             for (index, line) in lines.enumerated() where !line.trimmingCharacters(in: .whitespaces).hasPrefix("//") {
                 let place = "\(file):\(index + 1)"
                 let around = lines[max(0, index - 3)...index].joined(separator: "\n")
-                if forbidden.contains(where: { line.contains($0) })
+                // WW-0081: einziger eigener Netzweg, nur zum eigenen Vermittler (`/v1/ebay/token`), im Datenblatt genannt.
+                let allowedNet = Self.allowedNetwork.contains { $0.file == file && ($0.proof.isEmpty || around.contains($0.proof)) }
+                if (!allowedNet && forbidden.contains(where: { line.contains($0) }))
                     || askLabel.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)) != nil {
                     found.append(place)
                 }
