@@ -91,7 +91,7 @@ die Zeilen lassen sich wörtlich hinter `xcrun simctl launch … com.nielspiter.
 Testfotos für die Foto-Auswertung liegen in `Resources/DemoPhotos` (`demo-scan.jpg`, `demo-oats.jpg`,
 `demo-chicken.jpg`, Lizenzen in `LIZENZEN.md`). Ohne Netz und ohne KI-Aufruf geht nur die Beispiel-Auswertung über
 `-shotPending YES`; eine echte Auswertung braucht den Proxy. Andere Fotos
-nie ins Repo legen; Bildpaare bleiben privat (`qa/privat/GainPlate.enc`).
+nie ins Repo legen; Bildpaare bleiben privat (`qa/privat/GainPlate-<n>.enc`, je Teil höchstens ~75 MB Fotos).
 
 ## 4. Fotos wie die CI, nur lokal
 
