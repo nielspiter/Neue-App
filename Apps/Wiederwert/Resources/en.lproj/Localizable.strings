@@ -555,6 +555,11 @@
 "stack.ready.money" = "ready to sell (your confirmed prices, not yet sold)";
 /* WW-0091: Preise für mehrere Teile */
 "bulkPrice.title" = "Adjust prices";
+/* WW-0113 */
+"bulkSuggest.title" = "%d items have been waiting a while";
+"bulkSuggest.body" = "Online for more than %d days without a sale. Look at the prices together? You see every new price before anything changes.";
+"bulkSuggest.open" = "Look at prices";
+"bulkSuggest.later" = "Not now";
 "bulkPrice.change" = "Change";
 "bulkPrice.none" = "None";
 "bulkPrice.suggest" = "Suggestion for slow sellers";
