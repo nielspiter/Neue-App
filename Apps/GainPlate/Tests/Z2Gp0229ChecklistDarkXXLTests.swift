@@ -11,7 +11,7 @@ final class Z2Gp0229ChecklistDarkXXLTests: XCTestCase {
             XCTAssertEqual(Set(list), Set(base), "Nr. \(n)")
             XCTAssertEqual(Set(list).count, list.count, "Nr. \(n) ohne Doppelte")
         }
-        XCTAssertEqual(Z2BelegChecklist.ohneListe, [3])
+        XCTAssertTrue(Z2BelegChecklist.ohneListe.isEmpty)  // GP-0234: auch Nr. 3 hat eine Liste
     }
 
     func testDarkAndXXLShotsCoverTheseNumbers() {
