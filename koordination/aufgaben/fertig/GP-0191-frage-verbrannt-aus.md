@@ -8,7 +8,8 @@
 | Klasse und Modell | S |
 | Abhängigkeiten | GP-0178 (eingemischt) |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (8.12.2026), Zweig `claude/gp-0191-frage-verbrannt-aus` |
-| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/354, CI läuft |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/354 zusammengeführt 8.12.2026 04:00 UTC. |
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 8.12.2026.
 - 8.12.2026: PR 354 grün, an Koordinator gemeldet.
+- 8.12.2026 04:00 UTC: PR 354 zusammengeführt.
