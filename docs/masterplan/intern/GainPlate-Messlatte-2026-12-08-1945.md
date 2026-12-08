@@ -7,7 +7,9 @@ Sichtprüfung der Fotos (Zugang 2).
 - **Code-Stand:** rszyxa, letzter App-Code `74ebc6ab` (GP-0245), danach `351ae5b6` (nur SOLL), Fotos `27b7fc55`, LIESMICH GP-0249.
 - **Fotos:** Lauf 48134594068, 101 Fotos; Bedingung 2 erfüllt, Bedingung 1 (angesehen) fehlt.
 - **CI:** PR 493 (48127997334) und PR 496 (48130575836) grün; Merge-Stand von 496 in App/Kern/Proxy gleich `74ebc6ab`.
-  Kern-Tests zu PR 488 liefen nicht (48111845785 übersprungen, 48111791193 abgebrochen) – Kern-Sache.
+  Kern-Tests zu PR 488: **Berichtigung (Koordinator, 19:46, nachgeprüft):** liefen grün auf dem eigenen Zweig
+  `claude/konto1-kern-ausweichwege-lauf` (Stand = PR-488-Kopf), Lauf 48126395776 „Kern-Tests“ success, inkl.
+  `AlternateEntriesTests`. Die Durchsicht hatte nur die PR- und Push-Läufe gesehen.
 
 ## Punkte
 
@@ -29,4 +31,4 @@ Sonst keine echten Bau-Lücken; Rest hängt an Fotos, Geld (G-15) oder Inhaber (
 ## Freigabe nach Nr. 11
 
 **Nein:** 46,3 < 85; A1/P6 offen; Freigabetest gesperrt; Fotos ungesehen; Technik-Rundgang, Datenblatt-Mitschnitt,
-Direktvergleich fehlen; kein Lauf auf dem zusammengeführten Stand, keine Kern-Tests zu 488; Stufe 2 im App Store aus; Ja des Inhabers fehlt.
+Direktvergleich fehlen; kein Lauf auf dem zusammengeführten Stand; Stufe 2 im App Store aus; Ja des Inhabers fehlt.
