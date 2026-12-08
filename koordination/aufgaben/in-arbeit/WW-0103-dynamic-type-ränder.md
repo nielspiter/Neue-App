@@ -8,6 +8,6 @@
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12., zwischen 02:50 und 03:40 UTC); Wiederwert-Strang |
-| Ergebnis | Zweig claude/konto1-ww-0103 (Opus), Tests `WW0103LargeTypeTests` (5); Wegwerf-Lauf läuft, PR folgt nach Grün. |
+| Ergebnis | PR 377 (https://github.com/nielspiter/Neue-App/pull/377), Zweig claude/konto1-ww-0103, Opus. Wegwerf-Lauf 47997335461 grün, 685 Tests (`WW0103LargeTypeTests`). |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026 ~03:20 UTC (Messlatte selbst angewandt, Auftrag Koordinator).
