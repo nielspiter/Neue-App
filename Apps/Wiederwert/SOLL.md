@@ -483,33 +483,49 @@ pausiert, nicht kompiliert).
 - **Freigabe für alle** der nahen Fassung und der Preis im App Store Connect: Sache des Inhabers.
 - **Nicht bewertet:** keine Punktzahl für die nahe Fassung; kein gültiger Freigabe-Lauf am neuen Stand.
 
-## 17. Stand gegen das Soll-Konzept Fassung 3 (Dauerlauf Konto 1, Stand 8.12.2026 früh)
+## 17. Stand gegen das Soll-Konzept Fassung 3 (Dauerlauf Konto 1, Stand 8.12.2026, 05:20 UTC)
 
 Maßgeblich: `docs/branche/zugang2/Wiederwert-soll-vermittler.html` (Fassung 3, von Niels bestätigt) und der Fahrplan
 `docs/branche/zugang2/Wiederwert-fahrplan.html` (beide auf `cznay1`). „Drin“ = in `e4wcma` zusammengeführt, Wegwerf-Lauf grün;
-„PR“ = gebaut und grün, noch nicht zusammengeführt. Am Gerät ist nichts davon belegt (W-12 offen).
+„gebaut“ = Zweig fertig, Nachweis-Lauf wartet auf den Mac. Am Gerät ist nichts davon belegt (W-12 offen).
 
 | Soll / Fahrplan | Paket | Stand |
 | --- | --- | --- |
 | Häkchen „eingestellt“ füllt „noch online bei …“ | WW-0075 | drin |
 | Bis 10 Fotos je Teil speichern; Galerie mit Mehrfachwahl | WW-0077, WW-0088 | drin |
-| Kleinpunkte aus Niels' Video, „Inserat weitergeben“, Preis vorgewählt | WW-0079 | drin |
-| Preis-Vorliebe (günstiger / Marktwert / teurer) | WW-0097 | drin |
+| Kleinpunkte aus Niels' Video, „Inserat weitergeben“, Preis vorgewählt | WW-0079 | drin; vorgewählter Preis bleibt „Preis offen“ bis zum eigenen Schritt (WW-0102, drin) |
+| Preis-Vorliebe (günstiger / Mitte der Orientierung / teurer) | WW-0097, WW-0102 | drin |
 | Hinweis, Zustimmung, Tagesgrenze, Ausschalter, Notschalter | WW-0084 | drin |
 | Flinkanzeigen als Börse (Mail-Entwurf für Niels) | WW-0089 | drin |
-| Eigene Text-Fassung je Börse von der KI | WW-0090 | PR 338 (wirkt nach Veröffentlichen des Vermittlers über hebc7k) |
-| Kaskade „Preise bewegen“ (mehrere, Vorschlag von selbst) | WW-0091 | drin |
+| Eigene Text-Fassung je Börse von der KI | WW-0090 | drin (wirkt nach Veröffentlichen des Vermittlers über hebc7k) |
+| Kaskade „Preise bewegen“ (mehrere, Vorschlag von selbst) | WW-0091, WW-0106, WW-0113 | drin (Blatt, Bestätigung, Rückgängig); Vorschlag-Karte ab 2 Ladenhütern gebaut (WW-0113) |
 | Kaskade „Alle prüfen“ | WW-0092, WW-0101 | drin |
 | eBay-Bausteine (Anfragen, Zustands-Tabelle) | WW-0093 | drin |
-| eBay verbinden (App-Teil, Zeichen im Schlüsselbund) | WW-0081 | PR 341; Vermittler-Route WW-0098 (PR 323) drin; Schlüssel fehlen (Niels) |
-| Bei eBay veröffentlichen (Fotos, Anlegen, Angebot) | WW-0100 | gebaut, ungeprüft bis Sandbox |
+| eBay verbinden (App-Teil, Zeichen im Schlüsselbund) | WW-0081, WW-0098 | drin; Schlüssel fehlen (Niels) |
+| Bei eBay veröffentlichen (Fotos, Anlegen, Angebot) | WW-0100 | drin, ungeprüft bis Sandbox |
 | Kaskade „Deine Handschrift“ | WW-0094 | drin |
-| Fotostapel selbst zu Artikeln sortieren (Baustein auf dem Gerät) | WW-0095 | drin; Oberfläche folgt |
+| Fotostapel selbst zu Artikeln sortieren | WW-0095, WW-0111 | drin (Baustein und Oberfläche „Fotos sortieren“); Schwellen an echten Stapeln zu eichen |
 | Start: eine große Zahl „liegen bereit“ | WW-0096 | drin |
-| Häkchen-Tafel Artikel × Börsen, „Alle inserieren“ | WW-0082 | PR 342 |
+| Häkchen-Tafel Artikel × Börsen, „Alle inserieren“ | WW-0082 | drin |
 | Artikel und Anzeige im Speicher trennen | WW-0085 | drin |
-| Geld-Ziel je Monat | DA-Z2-0017 | gebaut, Lauf läuft |
+| Geld-Ziel je Monat | DA-Z2-0017 | drin |
 | Recherchen: Weitergabe automatisch; Preismodell und Prüfliste | WW-0080, WW-0087 | Berichte auf cznay1 |
+| Verlauf nicht verlieren (F8): Sicherung als Datei, Einlesen | WW-0110 | gebaut |
+
+Messlatte selbst angewandt (8.12., `docs/branche/zugang2/Wiederwert-messlatte-2026-12-08.md` auf `cznay1`): 30 Lücken ohne
+Niels-Bezug, alle in Paketen.
+
+| Lücken | Paket | Stand |
+| --- | --- | --- |
+| 1, 2: vorgewählter Preis, „Marktwert“ | WW-0102 | drin |
+| 8, 16, 21, 22: Zustände (gesperrt, Laden/Fehler, Rückgängig, leerer Assistent) | WW-0106 | drin |
+| 13, 14, 27, 30: Kontrast | WW-0105 | drin; „Erhöhter Kontrast“ gebaut (WW-0112) |
+| 23: Vorschaubilder | WW-0108 | drin |
+| 24, 25, 28: Datenblatt, Abfang-Test mit neuer Oberfläche, Englisch | WW-0107, WW-0114 | drin; Datenschutzseite als PR 360 beim Inhaber |
+| 3–7, 9, 17: größte Schrift | WW-0103 | gebaut |
+| 10–12, 18–20, 29: VoiceOver | WW-0104 | gebaut |
+| 15: Zuschnitt mit VoiceOver | WW-0109 | gebaut |
+| 26: Sicherung | WW-0110 | gebaut |
 
 **Offen, braucht Niels, den Mac oder Schlüssel:** Kleinanzeigen-Fenster mit Foto-Weg auf dem echten iPhone (WW-0083), Inserat ändern
 und löschen an der Börse (WW-0086), eBay-Schlüssel und Sandbox-Prüfung, Vinted-Anbindung, Länderschalter (Entscheidung „eine App mit
