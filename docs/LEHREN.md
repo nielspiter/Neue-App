@@ -134,3 +134,5 @@ Die Recherche zeigte: Auf dem iPhone füllt kein Anbieter die Börsen vor; alle 
   auf einem Mac baute (9 solche Läufe zwischen 09 und 15 UTC). Macs sind knapp: Wiederwert-Prüfläufe warteten über eine Stunde.
 - Regel: Der Koordinator mischt mit „[skip ci]“ im Titel ein. Der PR-Lauf hat den Stand schon geprüft; der nächste PR-Lauf
   prüft das Zusammenspiel mit.
+- Nachtrag (GainPlate-Strang, 8.12.): Ein wartender Lauf („queued“, kein Mac) lässt sich mit normalem cancel nicht
+  beenden und belegt die Schlange weiter. `gh api -X POST repos/…/actions/runs/<id>/force-cancel` beendet ihn sofort.
