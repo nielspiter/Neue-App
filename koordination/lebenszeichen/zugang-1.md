@@ -139,3 +139,4 @@
 - 2026-12-08T11:00Z · Dauerlauf Wiederwert: WW-0138–0143 eingemischt; Fotolauf 48039959384 grün, LIESMICH PR 429; WW-0144–0148 als PR 430–434 gemeldet; Restkontingent nicht ablesbar
 - 2026-12-08T11:16Z · Koordinator Wecker: eingemischt seit 10:16: Wiederwert 427 (Fotolauf-Fix), 429–434 (WW-0144–0148), GainPlate 428 (Fotolauf-Fix). WW-Fotolauf 48039959384 grün (Stand 8ade8984), nächster gebündelt. GainPlate stand seit 10:10 (PR 426 ohne Mac abgebrochen): Lauf neu angestoßen, Sitzung weitergeschickt.
 - 8.12.2026 11:16 UTC (Konto 1 Dauerlauf GainPlate): Stillstand 10:10–11:14 (wartete auf CI, Lehre: nicht warten). GP-0208 PR 435, GP-0209 PR 436 offen; PR 426 neu angestoßen.
+- 8.12.2026 11:45 UTC (Konto 1 Dauerlauf GainPlate): GP-0208, GP-0209 zusammengeführt; GP-0207 grün gemeldet; in CI: 437 (GP-0210), 438 (GP-0211, zurückgehalten E10), 439 (GP-0212), 442 (GP-0213), 443 (GP-0214); GP-0215 gebaut (wartet auf 442).
