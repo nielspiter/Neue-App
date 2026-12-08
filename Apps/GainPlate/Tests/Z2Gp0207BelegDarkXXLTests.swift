@@ -2,7 +2,7 @@ import XCTest
 @testable import GainPlate
 
 /// GP-0207 (Neubewertung 8.12., Top 4): Pflichtfotos 7 (dunkel) und 8 (größte Schrift) decken nicht nur Heute und
-/// Ergebnis ab, sondern auch Zustimmung, Kamera, Ergebnis, Abo und Bezahlseite (Belegfotos 1, 2, 3, 5, 6).
+/// Ergebnis ab, sondern auch Zustimmung, Kamera, Ergebnis, Korrigieren, Abo und Bezahlseite (Belegfotos 1 bis 6).
 final class Z2Gp0207BelegDarkXXLTests: XCTestCase {
     private struct Shot { let name: String; let args: String; let dark: Bool }
 
@@ -42,7 +42,7 @@ final class Z2Gp0207BelegDarkXXLTests: XCTestCase {
     func testDarkAndXXLRepeatTheBrightScreen() throws {
         let all = try shots()
         let bright = Dictionary(uniqueKeysWithValues: all.filter { $0.name.hasPrefix("privat-s2-beleg-") }.map { ($0.name, $0) })
-        for (n, suffix) in [(1, "zustimmung"), (2, "kamera"), (5, "abo"), (6, "bezahlseite")] {
+        for (n, suffix) in [(1, "zustimmung"), (2, "kamera"), (4, "korrigieren"), (5, "abo"), (6, "bezahlseite")] {
             let base = try XCTUnwrap(bright["privat-s2-beleg-\(n)-\(suffix)"], "Grundfoto \(n)")
             let dark = try XCTUnwrap(bright["\(Z2BelegShots.darkPrefix)\(n)-\(suffix)"])
             XCTAssertEqual(dark.args, base.args, "dunkel = gleicher Bildschirm (\(n))")

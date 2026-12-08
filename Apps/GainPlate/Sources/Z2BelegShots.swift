@@ -13,17 +13,23 @@ enum Z2BelegShots {
         return NewProfileRows.Row(rawValue: raw)
     }
 
-    /// GP-0207: Belegfotos 1, 2, 3, 5, 6 noch einmal dunkel und in größter Schrift (Namensanfänge in `screenshots.txt`).
+    /// GP-0206: Korrektur-Blatt gleich offen? Nur, wenn der Kern-Schalter `-shotCorrect YES` greift und ein Fotolauf
+    /// (`-shotStage`) läuft. So kann ein vergessenes Startargument im Store-Betrieb nie ein Blatt öffnen.
+    static func opensCorrection(_ coreSwitch: Bool, defaults: UserDefaults = .standard) -> Bool {
+        coreSwitch && defaults.string(forKey: "shotStage") != nil
+    }
+
+    /// GP-0207: Belegfotos 1 bis 6 noch einmal dunkel und in größter Schrift (Namensanfänge in `screenshots.txt`).
     static let darkPrefix = "privat-s2-beleg-dunkel-"
     static let xxlPrefix = "privat-s2-beleg-xxl-"
-    static let alsoDarkAndXXL = [1, 2, 3, 5, 6]
+    static let alsoDarkAndXXL = [1, 2, 3, 4, 5, 6]
 
     /// Welche Fotos der Liste welches Pflicht-Belegfoto zeigen (Namensanfänge in `screenshots.txt`).
     static let pflichtfotos: [(nummer: Int, name: String, fotos: [String])] = [
         (1, "Zustimmung vor dem ersten Foto", ["privat-s2-beleg-1-zustimmung"]),
         (2, "Kamera mit Datenschutz-Satz", ["privat-s2-beleg-2-kamera"]),
         (3, "ganzes Ergebnis bis zum Ende", ["privat-s2-foto-ergebnis-s2-hell"]),
-        (4, "Ergebnis korrigieren", ["privat-gp0152-eintrag-detail-s2-hell"]),
+        (4, "Ergebnis korrigieren", ["privat-s2-beleg-4-korrigieren"]),
         (5, "Profil mit „Abo kündigen“", ["privat-s2-beleg-5-abo"]),
         (6, "Bezahlseite mit sichtbarem Preis", ["privat-s2-beleg-6-bezahlseite"]),
         (7, "dunkle Darstellung", ["privat-s2-foto-ergebnis-s2-dunkel", darkPrefix]),

@@ -295,7 +295,7 @@ p8-hilfe-suche -shotStage 2 -seedDemo YES -startTab profile -showHelpCenter YES 
 # Stufe-2-Seiten: privat-s2-fehler- privat-s2-leer- privat-s2-mengen- privat-s2-gewicht- privat-s2-verlauf- privat-s2-ziele- privat-s2-xxl-
 #   privat-teller- privat-tempo- privat-wasser- privat-bmi- privat-willkommen- privat-plan- privat-hilfe- privat-z2- privat-d232-
 # Große Schrift und Dunkel: privat-ax3- privat-xxl- privat-d274-
-# Pflicht-Belegfotos 1, 2, 5, 6 der neuen Oberfläche (GP-0199, GP-0201, Zuordnung in Z2BelegShots): privat-s2-beleg-
+# Pflicht-Belegfotos 1, 2, 4, 5, 6 der neuen Oberfläche (GP-0199, GP-0201, GP-0206, Zuordnung in Z2BelegShots): privat-s2-beleg-
 # Schutzfall: privat-schutz-
 # Sammel-Listen je Paket: privat-d282- privat-d291- privat-gp0114- privat-gp0117- privat-gp0120- privat-gp0121- privat-gp0152-
 # Nahe Fassung, je Nummer ein Bild: privat-n
@@ -757,24 +757,28 @@ privat-gp0120-sprache-hell -shotStage 0 -newSurface YES -surfaceStage2 YES -shot
 dark
 privat-gp0120-sprache-dunkel -shotStage 0 -newSurface YES -surfaceStage2 YES -shotQuestion 1
 light
-# GP-0199: Pflicht-Belegfotos (MESSLATTE „Belegfotos“) der neuen Oberfläche, Stufe 2, hell. 3, 4, 7, 8 stehen schon in der Liste
-# (privat-s2-foto-ergebnis-*, privat-gp0152-eintrag-detail-*, privat-s2-xxl-). Foto 2 (Kamera mit GainPlates eigenem
+# GP-0199: Pflicht-Belegfotos (MESSLATTE „Belegfotos“) der neuen Oberfläche, Stufe 2, hell. 3, 7, 8 stehen schon in der Liste
+# (privat-s2-foto-ergebnis-*, privat-s2-xxl-). Foto 4 (GP-0206): Korrektur-Blatt „Mahlzeit ergänzen“ (neu auswerten) über den
+# Kern-Schalter -shotCorrect. Foto 2 (Kamera mit GainPlates eigenem
 # Datenschutz-Satz, GP-0201) über den Kern-Schalter -shotCameraPreview. Privat: verschlüsselt nach qa/privat/, nie nach docs/screenshots.
 # Auswahl: [fotos:privat-s2-beleg-]
 privat-s2-beleg-1-zustimmung -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotConsent YES
 privat-s2-beleg-2-kamera -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCameraPreview YES
+privat-s2-beleg-4-korrigieren -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCorrect YES
 privat-s2-beleg-5-abo -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -npRow subscription
 privat-s2-beleg-6-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES
-# GP-0207: Belegfotos 1, 2, 3, 5, 6 auch dunkel (Pflichtfoto 7) und in größter Schrift (Pflichtfoto 8), Zuordnung in Z2BelegShots.
+# GP-0207: Belegfotos 1 bis 6 auch dunkel (Pflichtfoto 7) und in größter Schrift (Pflichtfoto 8), Zuordnung in Z2BelegShots.
 dark
 privat-s2-beleg-dunkel-1-zustimmung -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotConsent YES
 privat-s2-beleg-dunkel-2-kamera -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCameraPreview YES
 privat-s2-beleg-dunkel-3-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES
+privat-s2-beleg-dunkel-4-korrigieren -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCorrect YES
 privat-s2-beleg-dunkel-5-abo -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -npRow subscription
 privat-s2-beleg-dunkel-6-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES
 light
 privat-s2-beleg-xxl-1-zustimmung -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-s2-beleg-xxl-2-kamera -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCameraPreview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-s2-beleg-xxl-3-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-s2-beleg-xxl-4-korrigieren -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCorrect YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-s2-beleg-xxl-5-abo -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -npRow subscription -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-s2-beleg-xxl-6-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
