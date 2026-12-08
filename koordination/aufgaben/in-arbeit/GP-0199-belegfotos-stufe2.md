@@ -8,3 +8,4 @@
 | Offen | Foto 2 nach dem Kern-Schalter; danach Fotolauf `[fotos:privat-s2-beleg-,privat-s2-foto-ergebnis-,privat-gp0152-eintrag-detail-,privat-s2-xxl-]` und `docs/qualitaet/GainPlate/LIESMICH.md` (Fotoname, Teil, Code-Stand, Lauf-ID) durch den Zugang mit Leser-Schlüssel. Nebenbefund: `privat-gp0120-woher-*` (`-shotQuestion 10`) zeigt seit GP-0196 eine andere Seite, weil „Woher“ in Stufe 2 entfällt; Zeilen bei Gelegenheit streichen. |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (8.12.2026), Zweig `claude/gp-0199-belegfotos-stufe2` |
 | Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/407, CI läuft; Fotos `privat-gp0120-woher-*` entfernt |
+- 8.12.2026: PR 407 grün, an Koordinator gemeldet.
