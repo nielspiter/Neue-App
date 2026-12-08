@@ -6,3 +6,4 @@
 - Werte aus `BasicFoods` (USDA), Foto `demo-oats` (gemeinfrei)
 - 8.12.2026 16:20 UTC: PR offen, CI läuft. Nach Einmischen von 468 Basis nachziehen.
 - 15:25 UTC: Basis nachgezogen (GP-0230 eingemischt), Kopf 6c83c38c; nur ein PR-Lauf aktiv.
+- 8.12.2026 15:37 UTC: PR 470 grün (48093122530) und eingemischt. Fertig.
