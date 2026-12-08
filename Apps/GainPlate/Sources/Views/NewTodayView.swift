@@ -102,6 +102,9 @@ struct NewTodayView: View {
                                 .font(.footnote.weight(.semibold))
                                 .foregroundColor(style.secondaryText.color)
                                 .frame(width: 32, height: 32)
+                                // GP-0213: Tippfläche mindestens 44 pt, das Symbol bleibt klein.
+                                .frame(minWidth: Z2TodayRobust.minTap, minHeight: Z2TodayRobust.minTap)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(T("ns.pending.remove"))
@@ -495,6 +498,9 @@ struct NewTodayView: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundColor(style.secondaryText.color)
                     .frame(width: 32, height: 32)
+                    // GP-0213: Tippfläche mindestens 44 pt (die Karte selbst öffnet beim Antippen die Auswertung).
+                    .frame(minWidth: Z2TodayRobust.minTap, minHeight: Z2TodayRobust.minTap)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("ns.pending.remove"))

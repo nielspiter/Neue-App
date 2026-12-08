@@ -67,9 +67,11 @@ struct NewTodayPages<First: View>: View {
                     }
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(T("ns.pages.a11y", page + 1, count))
+                .accessibilityLabel(T("ns.pages.a11y", Z2TodayRobust.clampedPage(page, count: count) + 1, count))
             }
         }
+        // GP-0213: fällt die dritte Seite weg, bleibt die Auswahl auf einer vorhandenen Seite.
+        .onChange(of: showsThird) { _, _ in page = Z2TodayRobust.clampedPage(page, count: count) }
         // D113: über „Bedienungshilfen 1“ werden große Zahl und Ring nicht weiter vergrößert (wie die Wochenleiste).
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .onAppear {

@@ -15,8 +15,10 @@ struct NewProgressSummary: Equatable {
     /// Ein Balken der Woche.
     /// VoiceOver-Zeile eines Wochentags (D18). Ohne Eintrag sagt sie das, statt „0 kcal“.
     static func a11yDayLine(_ day: DayBar, weekday: String) -> String {
-        guard day.hasEntries else { return T("ns.week.dayA11y.none", weekday) }
-        return T("ns.week.dayA11y", weekday,
+        // GP-0213: „heute“ nicht nur über die Deckkraft des Balkens, sondern auch gesprochen.
+        let name: String = day.isToday ? T("gp213.week.today", weekday) : weekday
+        guard day.hasEntries else { return T("ns.week.dayA11y.none", name) }
+        return T("ns.week.dayA11y", name,
                  Int(day.eaten.rounded()).formatted(), Int(day.target.rounded()).formatted())
     }
 
