@@ -235,6 +235,9 @@ struct BoerseAssistantView: View {
             photoNotice = outcome.notice()
             let result = await PlatformOpening.openOnDevice(boerse: boerse)
             opening = result
+            // WW-0153 (A19): Ging die App der Börse nicht auf, hört VoiceOver den Hinweis.
+            if result == .web { Announce.say(T("boerse.assist.appNotOpened", boerse.name)) }
+            else if result != .app { Announce.say(T("boerse.assist.openFailed", boerse.name)) }
         }
     }
 

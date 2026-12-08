@@ -52,6 +52,7 @@ Gleich geblieben: Datenblatt, Zustimmung, faire Obergrenze, Gratis-Teile, Porto-
 - **KI-Preis später:** Die App schlägt keinen Preis vor und keine Preisart. Ein KI-Preis käme erst nach besserer Messung (die Preis-Orientierung traf an neuen Teilen 6 von 20), ist nicht gebaut.
 - Freigabe der nahen Fassung für alle (`NewSurface.released`) liegt beim Inhaber; bis dahin im App Store aus.
 - Gerätetest-Hinweis: Mit eingeschalteter nahen Fassung öffnet „Inserat für … teilen“ erst die Vorschau; der Teilen-Knopf steht darin.
+- Gerätetest-Punkt für den ersten TestFlight-Rundgang (WW-0142, WW-0151): Profil › „Sicherung“ › „Sicherung einlesen“ mit einer Datei aus einem anderen Stapel. Danach ohne Neustart zum Stapel wechseln: Erscheinen die neuen Teile sofort? Das Einlesen speichert über einen eigenen Datenkontext im Hintergrund; ob die Stapel-Ansicht das unter iOS 17 gleich zeigt, ist nur am Gerät prüfbar. Falls nicht: Ansicht nach dem Einlesen neu laden lassen.
 
 ## Zustand „In Wiederwert fertig, bei der Plattform ergänzen“ (W-13)
 

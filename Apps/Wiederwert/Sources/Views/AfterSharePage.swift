@@ -150,6 +150,8 @@ struct AfterSharePage: View {
                 // WW-0059: Verweigerter Fotozugriff bekommt den Hinweis mit dem Weg in die Einstellungen.
                 notice = ShareFailure.afterSaveFailed()?.notice(platformName: platform.name)
                 photoMissing = true
+                // WW-0153 (A19): ohne eigene Hinweis-Karte (die sich selbst ansagt) die stille Zeile ansagen.
+                if notice == nil { Announce.say(T("result.photo.missing", platform.name)) }
             }
         }
     }

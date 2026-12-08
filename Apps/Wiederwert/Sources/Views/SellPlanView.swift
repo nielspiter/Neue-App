@@ -420,6 +420,7 @@ struct SellPlanView: View {
                             item.priceOrigin = PriceOrigin.own.rawValue
                             dropApplied = true
                             save()
+                            Announce.say(T("plan.drop.applied", Money.format(price, currency: currency)))  // WW-0153
                         }
                     }
                 } else {
@@ -434,7 +435,9 @@ struct SellPlanView: View {
         }
     }
 
-    private func showToast(_ text: String) {
+    /// WW-0153 (A19): Der kurze Hinweis wird auch angesagt; nach dem Schließen eines Blatts erst nach dem Wechsel.
+    private func showToast(_ text: String, afterTransition: Bool = false) {
+        if afterTransition { Announce.sayAfterTransition(text) } else { Announce.say(text) }
         copied = text
         Task {
             try? await Task.sleep(nanoseconds: 1_800_000_000)
@@ -621,7 +624,7 @@ struct SellPlanView: View {
             context.insert(sold)
             core.notePositiveMoment()
             save()
-            showToast(T("sold.oneOfMany", ItemQuantity.units(of: item)))
+            showToast(T("sold.oneOfMany", ItemQuantity.units(of: item)), afterTransition: true)
             return
         }
         WWMotion.change {
@@ -636,6 +639,7 @@ struct SellPlanView: View {
         }
         core.notePositiveMoment()
         save()
+        Announce.sayAfterTransition(T("a11y.sold"))  // WW-0153: Blatt schließt, dann die Bestätigung
     }
 
     // MARK: Schritt 4: Versand
@@ -664,6 +668,7 @@ struct SellPlanView: View {
                     item.stage = .done
                 }
                 save()
+                Announce.say(T("a11y.shipped"))  // WW-0153
             } label: {
                 Label(T("plan.s4.action"), systemImage: "shippingbox.fill")
             }

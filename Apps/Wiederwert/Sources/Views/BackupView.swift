@@ -61,7 +61,9 @@ struct BackupView: View {
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
             switch result {
             case .success(let url): readBackup(url)
-            case .failure: note = T("backup.failed")
+            case .failure:
+                note = T("backup.failed")
+                Announce.say(T("backup.failed"))  // WW-0153
             }
         }
     }

@@ -34,6 +34,7 @@ struct BuyerRepliesCard: View {
                                 HandoverClipboard.noteCopied(owner: clipboardOwner)
                                 Haptics.tick()
                                 copiedID = template.id
+                                Announce.say(Announce.copiedText(field: template.title))  // WW-0153
                                 Task {
                                     try? await Task.sleep(nanoseconds: 1_800_000_000)
                                     if copiedID == template.id { copiedID = nil }

@@ -1040,11 +1040,13 @@ struct HandoverSteps: View {
                     // Kopiert ist immer nur eines: Der Haken am Text gilt nicht mehr.
                     done.remove("text")
                     onCopied()
+                    Announce.say(Announce.copiedText(field: T("plan.listing.title")))  // WW-0153
                 }
                 step("text", label: T("steps.copyText"), systemImage: "doc.on.doc") {
                     HandoverClipboard.copy(text, owner: owner)
                     done.remove("title")
                     onCopied()
+                    Announce.say(Announce.copiedText(field: T("plan.listing.text")))  // WW-0153
                 }
                 if let photo, Handover.canSaveToPhotos {
                     step("photo", label: T(photoFailed ? "steps.photoFailed" : "steps.savePhoto"), systemImage: "square.and.arrow.down", marksDone: false) {

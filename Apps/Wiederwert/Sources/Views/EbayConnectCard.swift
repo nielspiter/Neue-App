@@ -15,7 +15,10 @@ struct EbayConnectCard: View {
     @Environment(\.modelContext) private var context
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @State private var tick = 0
-    @State private var failed = false
+    @State private var failed = false {
+        // WW-0153 (A19): Fehler beim Verbinden auch für VoiceOver.
+        didSet { if failed, !oldValue { Announce.say(T("ebay.connect.failed")) } }
+    }
     @State private var publishing = false
     @State private var outcome: EbayPublisher.Outcome?
 

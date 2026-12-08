@@ -200,6 +200,8 @@ struct ListingDraftSection: View {
                     Haptics.tick()
                     onCopied()
                     copied = T("plan.copied", label)
+                    // WW-0153 (A19): auch VoiceOver hört, dass kopiert ist.
+                    Announce.say(Announce.copiedText(field: label))
                     Task {
                         try? await Task.sleep(nanoseconds: 1_800_000_000)
                         copied = nil
