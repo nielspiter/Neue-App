@@ -4859,6 +4859,14 @@
 "gp182.gap.below" = "Today %@ below plan.";
 "gp182.goal" = "Plan: %1$@ in %2$@. The dashed line shows the rest of the way.";
 "gp182.a11y" = "Plan and trend compared";
+"gp190.title" = "Consent to analysis";
+"gp190.given" = "You agreed that photos and descriptions of your food are sent to %@ for analysis when you choose to.";
+"gp190.none" = "No consent to analysis by %@. GainPlate asks again before the next photo.";
+"gp190.withdraw" = "Withdraw consent";
+"gp190.confirm.title" = "Withdraw consent?";
+"gp190.confirm.message" = "GainPlate then sends nothing for analysis until you agree again. Your entries stay.";
+"gp190.confirm.ok" = "Withdraw";
+"gp190.confirm.cancel" = "Cancel";
 "gp188.one" = "After your next weigh-in, your trend appears here next to your plan.";
 "gp188.two" = "After two weigh-ins, your trend appears here next to your plan.";
 "ns.language" = "Language";
