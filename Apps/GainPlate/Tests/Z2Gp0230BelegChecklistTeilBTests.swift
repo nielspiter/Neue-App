@@ -18,7 +18,7 @@ final class Z2Gp0230BelegChecklistTeilBTests: XCTestCase {
 
     func testEveryTeilBPhotoIsCovered() {
         let fotos = Set(Z2BelegShotsTeilB.belege.flatMap { $0.fotos })
-        let listed = Set(Z2BelegChecklistTeilB.mussZeigen.keys)
+        let listed = Set(Z2BelegChecklistTeilB.mussZeigen.keys).union(Z2BelegChecklistTeilB.darfNichtZeigen.keys)
         XCTAssertEqual(listed.union(Z2BelegChecklistTeilB.ohneListe), fotos)
         XCTAssertTrue(listed.isDisjoint(with: Z2BelegChecklistTeilB.ohneListe))
         for (name, keys) in Z2BelegChecklistTeilB.mussZeigen { XCTAssertFalse(keys.isEmpty, name) }
