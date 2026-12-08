@@ -1,0 +1,61 @@
+import Foundation
+
+// Paket WW-0082 (Niels' Video 7.12., 07:28–11:14; Soll Fassung 3 „Stapel“ und „Häkchen-Tafel“, nur mit `NewSurface.isOn`).
+// Konzept: (1) im Stapel mehrere Teile wählen, (2) Tafel Teile × gewählte Börsen mit Häkchen, vorausgewählt ist jede Börse,
+// bei der das Teil noch nicht eingestellt ist, (3) „Inserate erstellen“ geht die angehakten Paare nacheinander durch, je Paar
+// der bestmögliche heutige Weg (Einstell-Assistent der Börse: Fotos ablegen, Felder kopieren, Börse öffnen, Häkchen
+// „eingestellt“). Sobald eBay direkt verbunden ist (WW-0081), hängt sich dieser Weg für eBay-Paare ein. Gleiche Qualität wie
+// bei einem Teil, weil derselbe Assistent mit denselben Angaben arbeitet. Reine Regeln hier, ohne Oberfläche.
+
+/// Ein Kästchen der Tafel: Teil × Börse.
+struct BoardCell: Hashable {
+    let itemID: UUID
+    let boerse: Boerse.ID
+}
+
+enum BoerseBoard {
+    /// Teile, die auf die Tafel dürfen: nicht verkauft, mit brauchbarer Auswertung; älteste zuerst.
+    static func eligible(_ items: [ClosetItem]) -> [ClosetItem] {
+        items.filter { !$0.stage.isSold && ($0.analysis?.isUsable ?? false) }.sorted { $0.createdAt < $1.createdAt }
+    }
+
+    /// Vorauswahl: jede gewählte Börse, bei der das Teil noch nicht als eingestellt abgehakt ist.
+    static func preselected(items: [ClosetItem], boersen: [Boerse.ID]) -> Set<BoardCell> {
+        var cells = Set<BoardCell>()
+        for item in items {
+            for id in boersen where !item.isListed(on: id) { cells.insert(BoardCell(itemID: item.id, boerse: id)) }
+        }
+        return cells
+    }
+
+    static func toggled(_ cells: Set<BoardCell>, _ cell: BoardCell) -> Set<BoardCell> {
+        var copy = cells
+        if copy.contains(cell) { copy.remove(cell) } else { copy.insert(cell) }
+        return copy
+    }
+
+    /// Ganze Zeile (ein Teil) an oder aus; schon eingestellte Börsen bleiben unberührt.
+    static func toggledRow(_ cells: Set<BoardCell>, item: ClosetItem, boersen: [Boerse.ID]) -> Set<BoardCell> {
+        let row = boersen.filter { !item.isListed(on: $0) }.map { BoardCell(itemID: item.id, boerse: $0) }
+        let allOn = row.allSatisfy(cells.contains)
+        var copy = cells
+        for cell in row { if allOn { copy.remove(cell) } else { copy.insert(cell) } }
+        return copy
+    }
+
+    /// Reihenfolge der Arbeit: Teil für Teil (wie auf der Tafel), je Teil die Börsen in der Reihenfolge der Einrichtung.
+    /// Schon eingestellte Paare fallen weg (kein Teil doppelt bei derselben Börse).
+    static func queue(_ cells: Set<BoardCell>, items: [ClosetItem], boersen: [Boerse.ID]) -> [BoardCell] {
+        items.flatMap { item in
+            boersen.compactMap { id in
+                let cell = BoardCell(itemID: item.id, boerse: id)
+                return cells.contains(cell) && !item.isListed(on: id) ? cell : nil
+            }
+        }
+    }
+
+    /// Wie viele Paare je Börse angehakt sind (Kopf der Tafel).
+    static func counts(_ cells: Set<BoardCell>, boersen: [Boerse.ID]) -> [Boerse.ID: Int] {
+        Dictionary(uniqueKeysWithValues: boersen.map { id in (id, cells.filter { $0.boerse == id }.count) })
+    }
+}
