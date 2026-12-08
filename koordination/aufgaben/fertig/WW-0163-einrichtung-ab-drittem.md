@@ -8,6 +8,6 @@
 | Klasse und Modell | S (Opus) |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12.); Wiederwert-Strang |
-| Ergebnis | Sammel-PR 501 (mit WW-0164 aus der Bewertung 19:16), Wegwerf-Lauf 48145259004 grün (829 Tests); Zusammenführen durch den Wiederwert-Strang |
+| Ergebnis | Sammel-PR 501 (mit WW-0164 aus der Bewertung 19:16), Wegwerf-Lauf 48145259004 grün (829 Tests); eingemischt (08.12.) |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026.
