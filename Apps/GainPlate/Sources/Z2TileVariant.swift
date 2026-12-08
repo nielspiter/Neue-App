@@ -13,7 +13,7 @@ enum Z2TileVariant: String, CaseIterable {
     case a, b, c
 
     /// Die von Niels gewählte Variante; nil = bisherige Wisch-Karten. Je Antwort auf F7 ein vorgebauter Zweig setzt sie.
-    static let chosen: Z2TileVariant? = nil
+    static let chosen: Z2TileVariant? = .a
 
     static func isOn(defaults: UserDefaults = .standard) -> Bool {
         NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults)
