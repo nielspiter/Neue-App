@@ -956,3 +956,11 @@
 "safety.block.consent" = "Please read the notice and agree first.";
 "safety.block.limit" = "Today’s limit of %d listings on this marketplace is reached. You can continue tomorrow.";
 "safety.block.duplicate" = "This item has already been passed on to this marketplace.";
+
+/* WW-0081: eBay verbinden */
+"ebay.connect.title" = "List directly on eBay";
+"ebay.connect.lead" = "Sign in to eBay once. You only enter your password at eBay; Wiederwert receives a permission that stays on this device only.";
+"ebay.connect.button" = "Connect to eBay";
+"ebay.connect.until" = "Connected until %@";
+"ebay.connect.disconnect" = "Disconnect";
+"ebay.connect.failed" = "Connecting did not work. The copy buttons below still work.";

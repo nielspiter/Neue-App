@@ -956,3 +956,11 @@
 "safety.block.consent" = "Bitte zuerst den Hinweis lesen und zustimmen.";
 "safety.block.limit" = "Für heute ist die Grenze von %d Anzeigen bei dieser Börse erreicht. Morgen geht es weiter.";
 "safety.block.duplicate" = "Dieses Teil ist bei dieser Börse schon weitergegeben.";
+
+/* WW-0081: eBay verbinden */
+"ebay.connect.title" = "Direkt bei eBay einstellen";
+"ebay.connect.lead" = "Melde dich einmal bei eBay an. Dein Passwort gibst du nur bei eBay ein; Wiederwert bekommt eine Erlaubnis, die nur auf diesem Gerät liegt.";
+"ebay.connect.button" = "Mit eBay verbinden";
+"ebay.connect.until" = "Verbunden bis %@";
+"ebay.connect.disconnect" = "Trennen";
+"ebay.connect.failed" = "Die Verbindung hat nicht geklappt. Die Kopier-Knöpfe unten gehen weiter.";

@@ -162,6 +162,8 @@ Nicht übertragen: Name, Konto, gespeicherte Teile/Inserate/Karten, Verkaufsprei
 
 Einkaufspreis je Teil (DA-Z2-0011, nur neue Oberfläche): freiwillige Angabe, liegt nur in den App-Daten am Teil (`ClosetItem.purchasePrice`) und dient allein dem Gewinn unter Einnahmen. Er geht in keine Anfrage an den Vermittler, in kein Inserat und nicht in die CSV (belegt in `Tests/DAZ20011PurchasePeriodTests.swift`). Wie alle App-Daten kann er in einer Sicherung des Geräts (iCloud oder Computer) stecken.
 
+eBay-Verbindung (WW-0081, vorbereitet, noch nicht aktiv): Erst wenn eBay-Schlüssel hinterlegt sind und der Vermittler den Code tauschen kann, erscheint „Mit eBay verbinden“. Die Anmeldung läuft im Systemfenster bei eBay (Passwort nur bei eBay); der einmalige Code geht über den Vermittler an eBay (der speichert nichts), das Zeichen liegt nur im Schlüsselbund dieses Geräts (`EbayTokenStore`, „nur dieses Gerät“) und wird bei „Trennen“ und „Alle Daten löschen“ entfernt. Inserate gehen dann nur auf Tipp des Nutzers an eBay (`EbaySell`, WW-0093). Diese Zeile wird zur Tabellenzeile, sobald die Verbindung aktiv ist.
+
 Kopiertes bleibt nur auf diesem iPhone (kein Einfügen am Mac per Universeller Zwischenablage) und wird nach 10 Minuten entfernt (`BoerseClipboard`, WW-0076); „Kopieren“ im Teilen-Menü löst der Nutzer selbst aus. Nur auf dem iPhone, ohne Übertragung durch Wiederwert: die Zwischenablage (Titel und Text beim Kopieren; liegt beim iPhone, die Ziel-App liest sie erst beim Einfügen), das Teilen-Menü (der Nutzer wählt das Ziel selbst) und „Foto sichern“ (Mediathek des iPhones).
 
 

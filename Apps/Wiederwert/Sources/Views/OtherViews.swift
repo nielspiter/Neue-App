@@ -317,6 +317,8 @@ struct ProfileScreen: View {
         BoerseProgress.reset()
         // WW-0084: Zustimmungen, Schalter und Zähler fürs Verbinden.
         BoerseSafety.reset()
+        // WW-0081: eBay-Zeichen aus dem Schlüsselbund entfernen.
+        EbayTokenStore().delete()
         HandoverClipboard.clearIfOwn()
     }
 }
