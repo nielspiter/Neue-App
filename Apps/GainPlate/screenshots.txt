@@ -286,6 +286,19 @@ p8-hilfe-suche -shotStage 2 -seedDemo YES -startTab profile -showHelpCenter YES 
 27c-koerperumbau-fortschritt -shotStage 2 -seedDemo YES -seedLose recomp -startTab progress
 # Paket Körperumbau Ende
 
+# Fotoliste-Verzeichnis Anfang (GP-0072, D242): alle privaten Namensanfänge. Auswahl über [fotos:<Anfang>] in der Commit-Nachricht
+# oder SHOT_FILTER=<Anfang> am Mac (docs/MAC_WERKSTATT.md). Alles mit „privat-“ wird verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots.
+# Namen bleiben, wie sie sind: Paket-Texte und Prüfberichte verweisen auf diese Anfänge. Gleiche Startargumente unter zwei Namen sind
+# Absicht (Vergleichspaar je Paket, damit eine Auswahl vollständig ist), doppelte Namen gibt es keine (Test Z2Gp0072ShotListTests).
+# Stufe 1 gegen Stufe 2 je Hauptbildschirm (GP-0017, D192): privat-s2-heute- privat-s2-eintragen- privat-s2-foto- privat-s2-suche-
+#   privat-s2-strichcode- privat-s2-fortschritt- privat-s2-fotoseite- privat-s2-profil-
+# Stufe-2-Seiten: privat-s2-fehler- privat-s2-leer- privat-s2-mengen- privat-s2-gewicht- privat-s2-verlauf- privat-s2-ziele- privat-s2-xxl-
+#   privat-teller- privat-tempo- privat-wasser- privat-bmi- privat-willkommen- privat-plan- privat-hilfe- privat-z2- privat-d232-
+# Große Schrift und Dunkel: privat-ax3- privat-xxl- privat-d274-
+# Schutzfall: privat-schutz-
+# Sammel-Listen je Paket: privat-d282- privat-d291- privat-gp0114- privat-gp0117- privat-gp0120- privat-gp0121- privat-gp0152-
+# Nahe Fassung, je Nummer ein Bild: privat-n
+# Fotoliste-Verzeichnis Ende
 # Paket nahe Fassung (privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots)
 privat-n01-fragebogen-start -shotStage 0 -newSurface YES
 privat-n02-fragebogen-ziel -shotStage 0 -newSurface YES -shotQuestion 1
@@ -659,6 +672,39 @@ privat-gp0117-heute-s1 -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2
 privat-gp0117-heute-s2 -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
 privat-gp0117-serie-blatt-s2 -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotStreakSheet YES
 privat-gp0117-heute-schutz-s2 -shotStage 2 -seedDemo YES -newSurface YES -seedED YES -surfaceStage2 YES
+light
+# GP-0112 (D282) Fotoliste D214 um D268 bis D281: Lebensmittel-Detail (D268), Sprache im Profil (D269), Plus-Blatt (D271), Analyse läuft (D272),
+# Fehlerkarten unklares Foto und Tagesgrenze (D273) als Paare Stufe 1 (s1) / Stufe 2 (s2), hell und dunkel. Schon auf der Liste: Dunkel-Feinschliff (D274, privat-d274-),
+# Eintrag-Detail mit Merken (D275, privat-gp0152-eintrag-detail-), Gespeichert/Schnell-Eintrag/Erinnerungen/Einheiten (D278 bis D281, privat-d291-).
+# Nicht ansteuerbar: „Wunsch schicken“ (D270, ohne hinterlegte Support-Adresse ausgeblendet) und Kalender mit Punkt je Tag (D277, nur im Tagebuch, das in der neuen Oberfläche aus ist).
+# Das Lebensmittel-Detail nutzt wie 3s-naehrwerte die echte Antwort von Open Food Facts (Netz nötig). `-shotErrorState running|unclear|limit` wirkt nur mit `-shotStage`.
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-d282-]
+light
+privat-d282-lebensmittel-detail-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -showQuickAdd YES -logTab search -foodSearch Haferflocken -logDetail YES -surfaceStage2 NO
+privat-d282-lebensmittel-detail-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -showQuickAdd YES -logTab search -foodSearch Haferflocken -logDetail YES -surfaceStage2 YES
+privat-d282-sprache-profil-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 NO
+privat-d282-sprache-profil-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES
+privat-d282-plus-blatt-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 NO
+privat-d282-plus-blatt-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 YES
+privat-d282-analyse-laeuft-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState running -surfaceStage2 NO
+privat-d282-analyse-laeuft-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState running -surfaceStage2 YES
+privat-d282-fehler-foto-unklar-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState unclear -surfaceStage2 NO
+privat-d282-fehler-foto-unklar-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState unclear -surfaceStage2 YES
+privat-d282-fehler-tagesgrenze-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState limit -surfaceStage2 NO
+privat-d282-fehler-tagesgrenze-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState limit -surfaceStage2 YES
+dark
+privat-d282-lebensmittel-detail-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -showQuickAdd YES -logTab search -foodSearch Haferflocken -logDetail YES -surfaceStage2 NO
+privat-d282-lebensmittel-detail-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -showQuickAdd YES -logTab search -foodSearch Haferflocken -logDetail YES -surfaceStage2 YES
+privat-d282-sprache-profil-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 NO
+privat-d282-sprache-profil-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES
+privat-d282-plus-blatt-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 NO
+privat-d282-plus-blatt-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 YES
+privat-d282-analyse-laeuft-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState running -surfaceStage2 NO
+privat-d282-analyse-laeuft-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState running -surfaceStage2 YES
+privat-d282-fehler-foto-unklar-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState unclear -surfaceStage2 NO
+privat-d282-fehler-foto-unklar-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState unclear -surfaceStage2 YES
+privat-d282-fehler-tagesgrenze-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState limit -surfaceStage2 NO
+privat-d282-fehler-tagesgrenze-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState limit -surfaceStage2 YES
 light
 # GP-0129 (D291) Stufe-2-Seiten aus D277 bis D281 als Paare Stufe 1 (s1) / Stufe 2 (s2), hell und dunkel: Gespeichert als Karten (D278),
 # Schnell-Eintrag von Hand (D279), Erinnerungen als Karten (D280), Einheiten lb/kJ auf Heute und Profil (D281). Ansteuerung nur über vorhandene Startargumente.

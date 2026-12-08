@@ -41,7 +41,10 @@ struct NewTodayPages<First: View>: View {
 
     var body: some View {
         VStack(spacing: style.spacing.s) {
-            if xxl {
+            if let variant = Z2TileVariant.current() {
+                // GP-0189 (F7): vorgebaute Kachel-Variante, nur wenn Niels eine gewählt hat.
+                variantBody(variant)
+            } else if xxl {
                 first()
                 microPage
                 if showsThird { thirdPage }
@@ -84,6 +87,69 @@ struct NewTodayPages<First: View>: View {
         }
     }
 
+    // MARK: GP-0189 Kachel-Varianten (F7)
+
+    @ViewBuilder
+    private func variantBody(_ variant: Z2TileVariant) -> some View {
+        if variant.swipes && !xxl {
+            TabView(selection: $page) {
+                first().frame(maxHeight: .infinity, alignment: .top).tag(0)
+                microPage.frame(maxHeight: .infinity, alignment: .top).tag(1)
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .frame(height: pageHeight)
+            HStack(spacing: 6) {
+                ForEach(0..<2, id: \.self) { index in
+                    Circle()
+                        .fill(index == page ? style.primaryText.color : style.cardBorder.color)
+                        .frame(width: 7, height: 7)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("ns.pages.a11y", page + 1, 2))
+        } else {
+            first()
+            if variant.swipes { microPage }
+            if variant.showsMicroLine { microLine }
+            if variant.showsWaterRow(waterShown: showsWater) { waterRow }
+        }
+    }
+
+    /// B: Ballaststoffe und Zucker in einer dünnen Zeile.
+    private var microLine: some View {
+        let values = Z2TileVariant.slimMicros(NewTodayMicros.make(meals: meals))
+        return Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
+            Text(values.first.map(Z2TileVariant.microText) ?? "")
+        } trailing: {
+            Text(values.dropFirst().first.map(Z2TileVariant.microText) ?? "")
+        }
+        .font(.subheadline).monospacedDigit()
+        .foregroundColor(style.secondaryText.color)
+        .padding(.horizontal, style.spacing.xs)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// A und B: Wasser als schmale Zeile; Antippen öffnet das Wasser-Blatt (oder zählt ein Glas, wo es das Blatt nicht gibt).
+    private var waterRow: some View {
+        Button {
+            if Z2WaterSheet.isOn() { showsWaterSheet = true } else if isToday { change(1) }
+        } label: {
+            Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
+                Label(T("alltag.water.title"), systemImage: "drop")
+            } trailing: {
+                Text(T("alltag.water.glasses", glasses)).monospacedDigit()
+            }
+            .font(.subheadline)
+            .foregroundColor(style.secondaryText.color)
+            .frame(minHeight: 44)
+            .padding(.horizontal, style.spacing.xs)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("gp189.water.row", glasses))
+        .accessibilityHint(Z2WaterSheet.isOn() ? T("gp189.water.row.hint") : "")
+    }
+
     // MARK: Karte 3 (GP-0116: Bewegung oben, Wasser darunter)
 
     @ViewBuilder
@@ -104,7 +170,8 @@ struct NewTodayPages<First: View>: View {
             if Z2MicroRings.isOn() {
                 // GP-0049 (D219): drei kleine Ringe statt reiner Zahlen, nur in Stufe 2.
                 Z2XxlStack(alignment: .top, spacing: style.spacing.s) {
-                    ForEach(Z2MicroRings.rings(from: micros, showsTargets: showsTargets), id: \.key) { ring in
+                    // GP-0179: ohne Natrium (Masterplan Nr. 1, E12).
+                    ForEach(Z2MicroRings.todayRings(from: micros, showsTargets: showsTargets), id: \.key) { ring in
                         Z2MicroRingView(ring: ring, style: style)
                     }
                 }

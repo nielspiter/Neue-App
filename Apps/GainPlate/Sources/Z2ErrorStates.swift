@@ -43,6 +43,8 @@ enum Z2ErrorStates {
 
     enum Shot: String, Equatable {
         case offline, photo, barcode, barcodeOffline
+        /// GP-0112 (D282): Foto unklar, Tagesgrenze und „Analyse läuft“ für die Fotoliste (D214).
+        case unclear, limit, running
     }
 
     static func shot(defaults: UserDefaults = .standard) -> Shot? {
@@ -56,8 +58,15 @@ enum Z2ErrorStates {
         switch shot(defaults: defaults) {
         case .offline: return .offline
         case .photo: return .server(retryable: true)
+        case .unclear: return .unreadable
+        case .limit: return .rateLimited
         default: return nil
         }
+    }
+
+    /// `-shotErrorState running`: die Karte „Wird ausgewertet“ (D272) für das Bildschirmfoto, ohne echte Auswertung.
+    static func shotsRunningCard(defaults: UserDefaults = .standard) -> Bool {
+        shot(defaults: defaults) == .running
     }
 
     /// Fehler des Strichcode-Ablaufs für das Bildschirmfoto (`nil` = normaler Start mit Kamera).
