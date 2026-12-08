@@ -775,6 +775,8 @@ light
 # Datenschutz-Satz, GP-0201) über den Kern-Schalter -shotCameraPreview. Privat: verschlüsselt nach qa/privat/, nie nach docs/screenshots.
 # Auswahl: [fotos:privat-s2-beleg-]
 privat-s2-beleg-1-zustimmung -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotConsent YES
+# GP-0233 (B1.2): gemischtes Gericht (Haferbrei, Werte aus BasicFoods) mit Hinweis „Schätzung grober“.
+privat-s2-beleg-b2-gemischt -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -qaPhoto demo-oats -shotEstimate mixed
 privat-s2-beleg-2-kamera -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCameraPreview YES
 privat-s2-beleg-4-korrigieren -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCorrect YES
 privat-s2-beleg-5-abo -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -npRow subscription

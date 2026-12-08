@@ -5348,3 +5348,10 @@
 /* GP-0216: spoken summary of the plan-versus-actual card */
 "gp216.goal.spoken" = "Goal %1$@ in %2$@.";
 "gp216.phase.spoken" = "New phase since %@.";
+/* GP-0233: sample mixed dish (evidence photo B1.2) */
+"gp233.shot.name" = "Oatmeal with banana and peanut butter";
+"gp233.shot.reason" = "Everything is stirred together; how much milk and peanut butter is in it is hard to see in the photo.";
+"gp233.shot.measure.oats" = "8 tbsp";
+"gp233.shot.measure.milk" = "1 large mug";
+"gp233.shot.measure.banana" = "1 banana";
+"gp233.shot.measure.peanutbutter" = "2 tbsp";
