@@ -60,6 +60,10 @@ struct NewProgressView: View {
                         // Schutzfall und zahlenarm: die ruhige Karte der alten Seite, ohne Zahl und ohne Kurve.
                         WeightHeaderCard()
                     }
+                    // GP-0180: Training eintragen hier statt im Plus-Blatt (Masterplan Nr. 1, E13), nur Stufe 2.
+                    if Z2TrainingEntry.shows(on: Z2TrainingEntry.isOn(), gate: gate) {
+                        Z2TrainingEntryCard(showsKcal: ExerciseRules.showsKcal(gate))
+                    }
                     if data.showsWeekCard { weekCard(data) }
                     if let bmi = data.bmi { bmiCard(bmi) }
                     // Fortschrittsfotos wie im Leitbild (D29), nie im Schutzfall; Fotos bleiben nur auf dem iPhone.
