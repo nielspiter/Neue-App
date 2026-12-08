@@ -70,8 +70,8 @@ Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schli
 | F9 Preis | ja: 29,99 €/Jahr, 8,99 €/Monat | `claude/gp-0170-f9-preis-2999-899` | folgt (ohne eigenen Lauf möglich: nur Rezept, StoreKit-Datei, Texte) | gebaut; nicht vor 12.12.; Preise in App Store Connect |
 | F9 | anderer Preis | – | – | Zahl von Niels nötig, dann eine Zeile wie oben |
 | F9 Gratis-Umfang | „Vorschlag folgt in Block 1“ | – | – | erst nach dem Vorschlag; heute gratis: Tagebuch, Hand, Suche, Strichcode, Gewicht, Verlauf (STORE.md) |
-| F13 Vitamine | nur Listen weg, Detail bleibt | `claude/gp-0193-f13-listen-weg` | 363 (CI läuft) | gebaut (Liste „Mikronährstoffe“ auf Plan fertig aus) |
-| F13 | ganz weg (auch Lebensmittel-Detail, Stufe 2) | `claude/gp-0193-f13-ganz-weg` | folgt | gebaut, baut auf „Listen weg“ auf |
+| F13 Vitamine | nur Listen weg, Detail bleibt | `claude/gp-0193-f13-listen-weg` | 363 grün, zurückhalten | gebaut (Liste „Mikronährstoffe“ auf Plan fertig aus) |
+| F13 | ganz weg (auch Lebensmittel-Detail, Stufe 2) | `claude/gp-0193-f13-ganz-weg` | 364 (CI läuft) | gebaut, baut auf „Listen weg“ auf |
 | F13 | bleibt | – | – | nichts zu tun |
 | F2 Wochen-Anpassung | heute (28 Tage, +250/−200) | – | – | nichts zu tun |
 | F2 | laufend wie MacroFactor / beide nebeneinander | – | – | nicht vorgebaut: neue Rechenregel, ohne belegte Formel würden Zahlen erfunden; nach Antwort als eigenes Paket mit Quelle |
