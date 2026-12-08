@@ -680,6 +680,9 @@
 "result.price.preselected" = "Preselected: middle of the rough guide. Tap “Change” to set a different price.";
 /* WW-0118 */
 "result.price.confirmOnHandover" = "Tapping confirms the price %@.";
+/* WW-0119 */
+"result.price.preselected.lower" = "Preselected: about 10 percent below the middle of the rough guide (your setting “A bit lower”). Tap “Change” to set a different price.";
+"result.price.preselected.higher" = "Preselected: about 10 percent above the middle of the rough guide (your setting “A bit higher”). Tap “Change” to set a different price.";
 "result.ownPrice.useOrientation" = "Use guide: %@";
 "result.ownPrice.useLastSale" = "Like last sale: %@";
 "check.unsure" = "Uncertain: only goes into the listing if you tap it";

@@ -41,6 +41,15 @@ enum ResultPreselect {
         return T("result.price.confirmOnHandover", Money.format(decision.askingPrice, currency: currency))
     }
 
+    /// WW-0119 (Neubewertung Lücke 3, Nr. 38): Der Satz zum vorgewählten Preis nennt die Vorliebe, die ihn verschoben hat.
+    static func labelKey(_ preference: PricePreference) -> String {
+        switch preference {
+        case .same: return "result.price.preselected"
+        case .lower: return "result.price.preselected.lower"
+        case .higher: return "result.price.preselected.higher"
+        }
+    }
+
     /// Wohin der feste Knopf „Inserat weitergeben“ führt.
     enum Target: Equatable {
         /// Zur Karte „Bei den Börsen einstellen“ auf derselben Seite (Assistent je gewählter Börse).

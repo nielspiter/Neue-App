@@ -1456,7 +1456,7 @@ struct ItemResultView: View {
     private func chosenPrice(_ decision: PriceDecision, currency: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(pricePreselected && newSurface ? T("result.price.preselected") : decision.origin.label)
+                Text(pricePreselected && newSurface ? T(ResultPreselect.labelKey(PricePreference.load())) : decision.origin.label)
                     .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
                 if decision.hasPrice {
