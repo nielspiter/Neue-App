@@ -305,7 +305,8 @@ extension Selling {
     static func listing(_ analysis: ResaleAnalysis, for platform: ListingPlatform, price: Double?, shipping: ShippingChoice = .unset,
                         confirmed: Set<String> = [], parcelLine: String? = nil, priceKind: PriceKind? = nil,
                         categoryLine: String? = nil, titleOverride: String? = nil,
-                        dimensionsLine: String? = nil, useVariant: Bool = NewSurface.isOn) -> (title: String, text: String) {
+                        dimensionsLine: String? = nil, useVariant: Bool = NewSurface.isOn,
+                        signature: String = NewSurface.isOn ? ListingSignature.current() : "") -> (title: String, text: String) {
         // WW-0090 (nur neue Oberfläche): eigene Fassung der KI für diesen Marktplatz, sonst wie bisher `listing`.
         // Danach greifen dieselben Regeln (Belegregel, Titel-Länge, Angaben-Liste) wie für `listing`.
         let analysis = useVariant ? ListingVariants.applied(analysis, for: platform) : analysis
@@ -344,7 +345,8 @@ extension Selling {
         if platform.usesHashtags {
             blocks.append(safeHashtags(analysis, confirmed: confirmed).map { "#" + $0.replacingOccurrences(of: " ", with: "") }.joined(separator: " "))
         }
-        return (title, blocks.filter { !$0.isEmpty }.joined(separator: "\n\n"))
+        // WW-0094: „Deine Handschrift“ als letzter Absatz (nur neue Oberfläche; ohne gespeicherten Satz nichts).
+        return (title, ListingSignature.appended(to: blocks.filter { !$0.isEmpty }.joined(separator: "\n\n"), signature: signature))
     }
 
     /// „Privatverkauf“ gehört in jeden Inseratstext (W-A): Fehlt der Hinweis in der Beschreibung (oder ist sie leer),

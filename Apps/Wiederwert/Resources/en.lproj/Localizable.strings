@@ -14,6 +14,31 @@
 "q.markets.title" = "Where do you already sell?";
 "q.markets.sub" = "We will prefer these platforms in our recommendations.";
 "q.markets.none" = "Nowhere yet";
+"q.exp.title" = "How much experience do you have selling?";
+"q.exp.sub" = "The answer stays saved in the app and is not sent to the AI.";
+"q.exp.beginner" = "Beginner";
+"q.exp.beginner.sub" = "I am selling for the first time";
+"q.exp.sometimes" = "Now and then";
+"q.exp.sometimes.sub" = "I sell something every now and then";
+"q.exp.regular" = "Regularly";
+"q.exp.regular.sub" = "I keep selling again and again";
+"q.exp.pro" = "Pro";
+"q.exp.pro.sub" = "Selling is a fixed part of my life";
+"q.month.title" = "How much would you like to earn each month?";
+"q.month.sub" = "This becomes your goal in Earnings. It is a wish, not a promise. You can change it in Profile at any time.";
+"q.month.amount" = "€%d a month";
+"q.month.none" = "No goal";
+"q.month.none.sub" = "I will see how it goes first";
+"q.fills.title" = "What Wiederwert fills in";
+"q.fills.photo" = "from the photo";
+"q.fills.confirm" = "you confirm";
+"q.fills.title.row" = "Title";
+"q.fills.description.row" = "Description";
+"q.fills.brand.row" = "Brand";
+"q.fills.size.row" = "Size";
+"q.fills.condition.row" = "Condition";
+"q.fills.line" = "%1$@: %2$@";
+"q.fills.note" = "Anything the photo does not show stays empty until you choose it. The draft is a suggestion, you can change it freely.";
 "q.goal.title" = "What matters more to you when selling?";
 "q.goal.sub" = "This sets our price suggestion. You can change it for every item.";
 "q.goal.sub.new" = "This sets our price suggestion. You can change it for every item. Once you choose, you go on to your first photo.";
@@ -59,6 +84,15 @@
 "result.brandUnsure" = "Brand not identified with certainty";
 "result.condition" = "Condition";
 "result.markets" = "Where to sell?";
+/* WW-0088: Galerie mit Mehrfachwahl */
+"photos.card.title" = "Photos (%1$d of %2$d)";
+"photos.main" = "Main";
+"photos.toFront" = "Use as main photo";
+"photos.remove" = "Remove";
+"photos.add" = "Add photos";
+"photos.note" = "Pick several pictures at once in your gallery; Wiederwert only sees those. They stay in the app on this device until you list them on a marketplace.";
+"photos.a11y" = "Photo %d";
+"photos.a11y.main" = "Photo %d, main photo";
 "result.tips" = "How to get more out of it";
 "result.start" = "Start selling";
 "result.disclaimer" = "Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay.";
@@ -183,6 +217,14 @@
 "earn.badges" = "Badges";
 "profile.selling" = "Selling";
 "profile.goal" = "Savings goal";
+/* WW-0094: Deine Handschrift */
+"signature.ask.title" = "A fixed sentence at the end of every listing?";
+"signature.ask.body" = "For example “Pet-free, non-smoking home.” Wiederwert will add it to every text from now on. You can change it in your profile.";
+"signature.placeholder" = "Your sentence (optional)";
+"signature.save" = "Use it";
+"signature.none" = "No sentence";
+"signature.profile" = "Fixed sentence at the end";
+"signature.profile.note" = "Appears at the end of every listing text. Stays in the app on this device and is not sent for AI analysis.";
 "profile.redo" = "Restart the introduction";
 "profile.independent" = "Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay. The rough price guide is not a prediction.";
 "paywall.headline" = "Photograph and list more items";
@@ -451,6 +493,8 @@
 "result.open.platform" = "Save photo and open %@";
 "common.done" = "Done";
 "tab.bargain" = "Check offer";
+/* WW-0096: eine große Zahl */
+"stack.ready.money" = "ready to sell (your confirmed prices, not yet sold)";
 "stack.total" = "Confirmed listing prices";
 "paywall.free" = "Without a subscription, your stack, listings and sell plan for saved items stay available, even after the 3 free items.";
 "paywall.free.new" = "Without a subscription, your stack, drafts and sell plan for saved items stay available, even after the %d free items.";
@@ -965,3 +1009,9 @@
 "allcheck.confirm" = "Confirm and next";
 "allcheck.done.one" = "Done: 1 item checked.";
 "allcheck.done.many" = "Done: %d items checked.";
+"allcheck.empty" = "Nothing to check: all items already have confirmed details.";
+/* WW-0097: Preis-Vorliebe */
+"pricePref.title" = "Preselected price";
+"pricePref.lower" = "A bit lower";
+"pricePref.same" = "Market value";
+"pricePref.higher" = "A bit higher";
