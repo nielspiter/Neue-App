@@ -8,6 +8,6 @@
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~06:19 UTC); Wiederwert-Strang |
-| Ergebnis | |
+| Ergebnis | PR 382, Zweig claude/konto1-ww-0120, Opus. Wegwerf-Lauf 48001399554 grün, 699 Tests. |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026 (Neubewertung 06:15 UTC, Auftrag Koordinator).
