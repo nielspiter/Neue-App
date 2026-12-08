@@ -70,6 +70,12 @@ struct Z2PlanCourseCard: View {
             RuleMark(x: .value("Heute", model.today))
                 .foregroundStyle(style.cardBorder.color)
                 .lineStyle(StrokeStyle(lineWidth: 1))
+            // GP-0210: dünner Strich, wo die laufende Phase (Halten, Definieren) begann; ohne Wertung, ohne Farbe.
+            if let phaseStart = model.phaseStart {
+                RuleMark(x: .value("Phase", phaseStart))
+                    .foregroundStyle(style.secondaryText.color)
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
+            }
         }
         .chartYScale(domain: .automatic(includesZero: false))
     }
