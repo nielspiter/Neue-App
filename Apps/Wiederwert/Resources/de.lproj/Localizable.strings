@@ -475,6 +475,8 @@
 "boerse.assist.tapWord" = "Bei %@ genau dieses Wort antippen.";
 "boerse.assist.ownWord" = "Text von Wiederwert: Das passende Wort bei %@ wählst du selbst.";
 "boerse.assist.probableWord" = "Heißt bei %@ voraussichtlich so – bitte vergleichen.";
+/* WW-0116 */
+"boerse.assist.aiCategory" = "Vorschlag der KI für %@ – bitte prüfen und bei der Börse selbst wählen.";
 "boerse.assist.notCopied" = "Dieses Feld füllt %@ selbst aus.";
 "boerse.assist.appStore" = "App im App Store laden";
 "boerse.assist.appNotOpened" = "Die App von %@ hat sich nicht geöffnet, darum die Webseite.";

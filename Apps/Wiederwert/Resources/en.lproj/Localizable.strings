@@ -475,6 +475,8 @@
 "boerse.assist.tapWord" = "Tap exactly this word on %@.";
 "boerse.assist.ownWord" = "Wiederwert's wording: pick the matching option on %@ yourself.";
 "boerse.assist.probableWord" = "Probably called this on %@ – please compare.";
+/* WW-0116 */
+"boerse.assist.aiCategory" = "AI suggestion for %@ – please check and pick it yourself on the marketplace.";
 "boerse.assist.notCopied" = "%@ fills in this field itself.";
 "boerse.assist.appStore" = "Get the app on the App Store";
 "boerse.assist.appNotOpened" = "The %@ app did not open, so the website did.";

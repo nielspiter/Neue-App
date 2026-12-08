@@ -22,6 +22,8 @@ enum BoerseValueSource: Equatable {
     case boerseWordUnverified
     /// Eigener Text von Wiederwert. Für Auswahlfelder heißt das: Das Wort der Börse ist unbelegt (Boerse.swift leer).
     case appText
+    /// WW-0116: Kategorie-Vorschlag der KI aus der Fassung je Börse, unbelegt: „Vorschlag der KI, bitte prüfen“.
+    case aiSuggestion
 }
 
 /// Eine Zeile der Assistenten-Seite, in der Reihenfolge des Formulars der Börse.
@@ -59,6 +61,8 @@ struct BoerseItemFacts: Equatable {
     var parcel: String?
     /// Postleitzahl aus der Einrichtung; leer = keine Zeile.
     var zip: String = ""
+    /// WW-0116: `categoryPath` stammt aus dem Vorschlag der KI (kein eigener Pfad von Wiederwert für diese Börse).
+    var categoryFromAI: Bool = false
 }
 
 extension Boerse {
@@ -110,7 +114,7 @@ enum BoerseAssistant {
             return (text: facts.description, source: .appText)
         case .category:
             // Kategoriepfade sind laut `PlatformCategory` (Prüfung WW-0016) noch nicht gegen die Börsen geprüft.
-            return facts.categoryPath.map { (text: $0, source: BoerseValueSource.boerseWordUnverified) }
+            return facts.categoryPath.map { (text: $0, source: facts.categoryFromAI ? .aiSuggestion : BoerseValueSource.boerseWordUnverified) }
         case .brand:
             return (text: facts.brand, source: .appText)
         case .size:
@@ -248,19 +252,37 @@ enum BoerseAssistant {
         if kind == nil, price != nil, let negotiable = setup.negotiable { kind = negotiable ? .negotiable : .fixed }
         let parcel = item.shippingSelection.size
         let backing = Selling.backing(analysis, confirmed: confirmed)
+        let category = BoerseCategory.path(analysis, confirmed: confirmed, platform: boerse.platform, surfaceOn: newSurface)
         return BoerseItemFacts(
             title: title,
             description: text,
             conditionGrade: analysis.condition.grade,
             conditionText: analysis.condition.title,
-            categoryPath: boerse.platform.flatMap { PlatformCategory.path(analysis, confirmed: confirmed, platform: $0) },
+            categoryPath: category?.path,
             brand: Selling.safeBrand(analysis, confirmed: confirmed),
             size: backing.size ? analysis.item.size : "",
             price: price,
             priceKind: kind,
             ships: parcel == .pickup ? false : setup.ships,
             parcel: parcel == .unset || parcel == .pickup ? nil : parcel.title,
-            zip: setup.zip)
+            zip: setup.zip,
+            categoryFromAI: category?.fromAI ?? false)
+    }
+}
+
+/// WW-0116 (Soll Fassung 3: „Jede Börse bekommt ihre passende Fassung (… Kategorie)“): Kategorie je Börse. Zuerst der
+/// eigene Pfad von Wiederwert (`PlatformCategory`, Kleinanzeigen und Vinted); für andere Börsen (heute eBay) der Vorschlag
+/// der KI aus der Fassung für diese Börse (`ListingVariant.category`), nur mit neuer Oberfläche und immer als „Vorschlag der KI, bitte
+/// prüfen“ gekennzeichnet. Nie still übernommen: Die Kategorie wählt der Verkäufer bei der Börse selbst.
+enum BoerseCategory {
+    static func path(_ analysis: ResaleAnalysis, confirmed: Set<String>, platform: ListingPlatform?,
+                     surfaceOn: Bool) -> (path: String, fromAI: Bool)? {
+        guard let platform else { return nil }
+        if let own = PlatformCategory.path(analysis, confirmed: confirmed, platform: platform) { return (own, false) }
+        // Wo Wiederwert einen eigenen Pfad kennt (Kleinanzeigen, Vinted), heißt „kein Pfad“ bewusst „bitte wählen“ (WW-0011).
+        guard surfaceOn, !PlatformCategory.supports(platform), let suggestion = ListingVariants.variant(of: analysis, for: platform)?.category?
+            .trimmingCharacters(in: .whitespacesAndNewlines), !suggestion.isEmpty else { return nil }
+        return (suggestion, true)
     }
 }
 
