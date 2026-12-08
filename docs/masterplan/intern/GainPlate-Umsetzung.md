@@ -44,3 +44,11 @@ Bauzweig `claude/project-thread-rszyxa`, nur `Apps/GainPlate/`, Stufe 2 nur übe
 
 ## Ablauf Fragebogen → neuer Masterplan
 Wie Wiederwert: Antworten lesen, beantwortete Fragen als neue E-Nummern, Nummer +1 mit Zeitstempel, Verlauf-Kopie, Artefakt am selben Link, diese Datei anpassen, Niels Nummer und Änderung in einem Satz nennen.
+
+## Prüfung 8.12.2026 (Konto 1 Dauerlauf GainPlate): was ohne Antwort von Niels noch geht
+- E3 „Ziel gleich am Anfang“: erfüllt. Im Fragebogen der neuen Oberfläche (`NewQuestionnaire.questions`) steht `goal` direkt nach `welcome`. Der neutrale Titel kam mit GP-0184.
+- E4 „etwas kürzer als Cal AI“: nicht gebaut. Für einen Vergleich fehlt eine belegte Fragenzahl von Cal AI; eine erfundene Zahl wäre gegen die Regel. Mit dem Marktbericht nachholen.
+- E10 „keine Vitaminlisten“: nicht zurückgebaut. Der Rückbau in Abschnitt 3 nennt es nicht, und der Umfang ist offen. Vitamine stehen in der Nährstoff-Übersicht (`NutrientOverviewView`, Tagebuch und Fortschritt › Nährstoffe), im Lebensmittel-Detail (`FoodLookupSection`) und mit einer Zeile (Vitamin D) in den Mikronährstoffen auf „Plan fertig“ (`Z2PlanMicros`). **Vorschlag neue Frage F13** für den nächsten Fragebogen: „Vitamine: ganz raus oder nur keine langen Listen auf Heute und Fortschritt (Detail eines Lebensmittels bleibt)?“ Vorschlag: nur Listen raus, Detail bleibt.
+- EN-Texte: 5055 Schlüssel je Sprache. Keine deutschen Wörter in EN; 64 gleiche Werte sind Eigennamen oder Einheiten (Vitamin A, Apple Health, kcal).
+- `STORE.md`: kein Rückbau-Thema erwähnt (Tageswertung, verbrannt, Natrium, Plus). Offen bleiben dort nur Testzeit (14 statt 7 Tage, zusammen mit GP-0170/F9) und Abnehmen (F10).
+- Bedienungshilfen: Die neuen Karten aus GP-0171 bis GP-0183 haben VoiceOver-Beschriftungen.
