@@ -1,0 +1,5 @@
+# GP-0245: Mitte öffnet in Stufe 2 die Kamera (Foto = 3 Tipper)
+
+- Bearbeiter: Konto 1 Dauerlauf GainPlate
+- Auftrag Koordinator 16:50/18:07; baut auf Kern-PR 488 (alternateEntries)
+- Zweig `claude/gp-0245-mitte-kamera`, lokal fertig (dad9373b), Push erst nach Einmischen von 488
