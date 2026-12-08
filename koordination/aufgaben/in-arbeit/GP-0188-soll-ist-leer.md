@@ -13,3 +13,4 @@
 Angelegt von Konto 1 Dauerlauf GainPlate am 8.12.2026.
 
 - 8.12.2026: PR https://github.com/nielspiter/Neue-App/pull/344 offen, CI läuft (Lauf 47974035942).
+- 8.12.2026: PR 344 grün (App bauen GainPlate success), an Koordinator gemeldet.
