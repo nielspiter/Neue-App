@@ -20,7 +20,7 @@ final class WW0100EbayPublishTests: XCTestCase {
     private final class FakeUploader: EbayImageUploader {
         var fails = false
         var count = 0
-        func upload(_ jpeg: Data, token: String) async throws -> String {
+        func hostImage(_ jpeg: Data, token: String) async throws -> String {
             if fails { throw URLError(.badServerResponse) }
             count += 1
             return "https://i.ebayimg.example/\(count).jpg"

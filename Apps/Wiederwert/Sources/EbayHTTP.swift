@@ -18,7 +18,7 @@ struct EbayHTTPLine: EbaySell.Line, EbayImageUploader {
         return ((response as? HTTPURLResponse)?.statusCode ?? 0, data)
     }
 
-    func upload(_ jpeg: Data, token: String) async throws -> String {
+    func hostImage(_ jpeg: Data, token: String) async throws -> String {
         let boundary = "WW-\(UUID().uuidString)"
         var http = URLRequest(url: Self.mediaURL)
         http.httpMethod = "POST"

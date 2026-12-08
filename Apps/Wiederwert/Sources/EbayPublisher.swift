@@ -7,7 +7,7 @@ import Foundation
 
 /// Lädt ein Foto zu eBay hoch und gibt die Bild-Adresse bei eBay zurück. Austauschbar für Tests.
 protocol EbayImageUploader {
-    func upload(_ jpeg: Data, token: String) async throws -> String
+    func hostImage(_ jpeg: Data, token: String) async throws -> String
 }
 
 enum EbayPublisher {
@@ -42,7 +42,7 @@ enum EbayPublisher {
         guard let facts, (facts.price ?? 0) > 0 else { return .needsPrice }
         var urls: [String] = []
         for photo in photos.prefix(maxImages) {
-            guard let url = try? await uploader.upload(photo, token: token) else { return .photoFailed }
+            guard let url = try? await uploader.hostImage(photo, token: token) else { return .photoFailed }
             urls.append(url)
         }
         switch await EbaySell.publish(facts: facts, itemID: itemID, quantity: quantity, imageURLs: urls, token: token, line: line) {
