@@ -9,10 +9,18 @@ struct Z2CalendarSheet: View {
     let selected: Date
     let onPick: (Date) -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var zoom: Z2CalendarZoom.Zoom = .month
+    @State private var zoom: Z2CalendarZoom.Zoom
     @State private var anchor: Date = .now
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var cal: Calendar { Z2CalendarZoom.calendar() }
+
+    /// GP-0261: `startZoom` nur für Bildschirmfotos (`-shotCalendarZoom`); sonst wie bisher „Monat“.
+    init(dates: [Date], selected: Date, startZoom: Z2CalendarZoom.Zoom = .month, onPick: @escaping (Date) -> Void) {
+        self.dates = dates
+        self.selected = selected
+        self.onPick = onPick
+        _zoom = State(initialValue: startZoom)
+    }
 
     var body: some View {
         NavigationStack {
