@@ -1127,3 +1127,8 @@
 "pricePref.lower" = "A bit lower";
 "pricePref.same" = "Middle of the rough guide";
 "pricePref.higher" = "A bit higher";
+
+/* Goal 3: listing takes shape while waiting */
+"buildup.heading" = "Your listing is taking shape";
+"buildup.condition" = "Condition: %@";
+"buildup.price" = "Rough price guide: %@";

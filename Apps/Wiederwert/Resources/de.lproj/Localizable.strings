@@ -1127,3 +1127,8 @@
 "pricePref.lower" = "Etwas günstiger";
 "pricePref.same" = "Mitte der Orientierung";
 "pricePref.higher" = "Etwas teurer";
+
+/* Soll 3: Inserat baut sich beim Warten auf */
+"buildup.heading" = "Dein Inserat entsteht";
+"buildup.condition" = "Zustand: %@";
+"buildup.price" = "Grobe Preis-Orientierung: %@";

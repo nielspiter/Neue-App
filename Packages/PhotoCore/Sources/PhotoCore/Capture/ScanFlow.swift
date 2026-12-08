@@ -64,6 +64,11 @@ public struct ScanFlowConfig {
     public var redaction: RedactionConfig?
     /// Zusätzliche Angaben für die KI (z. B. Restkalorien des Tages).
     public var context: () -> [String: String]
+    /// Eigene Ansicht für die Wartezeit, die zeigt, was die Auswertung schon fertig gemeldet hat (z. B. Titel, dann Text,
+    /// dann Preis). Erscheint statt der Sätze aus `analyzingSteps`, sobald das erste Teil da ist; vorher und ohne Teile
+    /// bleibt alles wie bisher. Übertragen wird dasselbe. `nil` (Standard) = kein Aufbau, Auswertung wie bisher am Stück.
+    /// Die Teile kommen nur, wenn das Rezept im Vermittler eine Reihenfolge (`stream`) hat.
+    public var analyzingContent: ((PartialAnalysis) -> AnyView)?
 
     public init(
         title: String,
@@ -84,7 +89,8 @@ public struct ScanFlowConfig {
         measuresDepth: Bool = false,
         depthContext: @escaping (DepthReading) -> [String: String] = { _ in [:] },
         redaction: RedactionConfig? = nil,
-        context: @escaping () -> [String: String] = { [:] }
+        context: @escaping () -> [String: String] = { [:] },
+        analyzingContent: ((PartialAnalysis) -> AnyView)? = nil
     ) {
         self.title = title
         self.tips = tips
@@ -105,6 +111,7 @@ public struct ScanFlowConfig {
         self.depthContext = depthContext
         self.redaction = redaction
         self.context = context
+        self.analyzingContent = analyzingContent
     }
 }
 
@@ -267,6 +274,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     @State private var autoRetried = false
     /// Fotos, deren Auswertung bei der Rückkehr in die App fortgesetzt wird.
     @State private var resumeImages: [UIImage]?
+    /// Was die laufende Auswertung schon fertig gemeldet hat (nur mit `config.analyzingContent`).
+    @State private var partial: PartialAnalysis?
 
     /// - Parameters:
     ///   - presetImages: schon vorhandene Fotos (z. B. Standbild aus einem Video, altes Foto aus dem Verlauf).
@@ -377,7 +386,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                     )
                     .transition(.opacity)
                 case .analyzing(let images):
-                    DiscoveryView(image: images[0], steps: config.analyzingSteps, onCancel: {
+                    DiscoveryView(image: images[0], steps: config.analyzingSteps, partial: partial, partialContent: config.analyzingContent, onCancel: {
                         task?.cancel()
                         withAnimation { phase = .capture }
                     })
@@ -577,13 +586,14 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
             onClose()
             return
         }
+        partial = nil
         phase = .analyzing(images)
         task = Task { @MainActor in
             // Wechselt der Nutzer kurz die App, darf die Auswertung noch zu Ende laufen.
             let grace = BackgroundGrace(name: "analysis")
             defer { grace.end() }
             do {
-                switch try await analyze(images, context: context, reanalysis: reanalysis, minimumDuration: 0.4) {
+                switch try await analyze(images, context: context, reanalysis: reanalysis, minimumDuration: 0.4, onPartial: partialHandler()) {
                 case .rejected(let rejected):
                     Haptics.warning()
                     phase = .rejected(images, rejected)
@@ -606,6 +616,19 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         }
     }
 
+    /// Rückruf für Teil-Ergebnisse (nur mit `config.analyzingContent`). Teile nur während der laufenden Auswertung;
+    /// eine abgebrochene schreibt nichts mehr hinein.
+    private func partialHandler() -> (@MainActor (PartialAnalysis) -> Void)? {
+        guard config.analyzingContent != nil else { return nil }
+        let setPartial = $partial
+        let currentPhase = $phase
+        return { next in
+            guard !Task.isCancelled else { return }
+            guard case .analyzing = currentPhase.wrappedValue else { return }
+            setPartial.wrappedValue = next
+        }
+    }
+
     private enum Outcome {
         case output(Output, counted: Bool)
         case rejected(ScanRejection)
@@ -624,11 +647,23 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
 
     /// Fotos auswerten und (nur bei echten neuen Ergebnissen) die Gratis-Auswertung zählen.
     /// Liest keinen Zustand der Ansicht, damit sie auch nach dem Schließen weiterlaufen kann.
-    private func analyze(_ images: [UIImage], context: [String: String], reanalysis: Bool, minimumDuration: Double) async throws -> Outcome {
+    private func analyze(
+        _ images: [UIImage], context: [String: String], reanalysis: Bool, minimumDuration: Double,
+        onPartial: (@MainActor (PartialAnalysis) -> Void)? = nil
+    ) async throws -> Outcome {
         let started = Date()
         let jpegs = images.compactMap { ImagePrep.uploadJPEG($0, fine: config.sendsFineDetail) }
         guard jpegs.count == images.count else { throw AnalysisError.unreadable }
-        let (output, fromCache) = try await core.analysis.analyzeDetailed(Output.self, imagesJPEG: jpegs, context: context, recipeID: config.recipeID)
+        let analysis: (output: Output, fromCache: Bool)
+        if let onPartial {
+            // Gleiche Anfrage, nur mit Teil-Ergebnissen während des Wartens (Rückfall auf die Auswertung am Stück).
+            analysis = try await core.analysis.analyzeStreaming(
+                Output.self, imagesJPEG: jpegs, context: context, recipeID: config.recipeID, onPartial: onPartial
+            )
+        } else {
+            analysis = try await core.analysis.analyzeDetailed(Output.self, imagesJPEG: jpegs, context: context, recipeID: config.recipeID)
+        }
+        let (output, fromCache) = analysis
         // Kein künstliches Warten: nur so lange, dass der Übergang nicht flackert.
         let elapsed = Date().timeIntervalSince(started)
         if elapsed < minimumDuration { try await Task.sleep(nanoseconds: UInt64((minimumDuration - elapsed) * 1_000_000_000)) }

@@ -464,6 +464,9 @@ export function ensureVariants(raw: unknown): unknown {
   return { ...a, listing_variants: variants };
 }
 
+/** Felder, die die Belegregel für Art, Marke und Titel liest. */
+const STREAM_ITEM = ["is_fashion_item", "item", "brand_confidence", "material_basis", "evidence"];
+
 export const recipe: AnalysisRecipe = {
   id: "resale",
   schemaName: "resale_estimate",
@@ -569,4 +572,21 @@ Write all text in ${languageName(language)}. Keep brand names as they are.`,
   // (auch auf item.category: „Lederschuhe“ → „Schuhe“), dann das Art-Wort aus der gesäuberten Art (kann so kein
   // unbelegtes Material zurückbringen), zuletzt die Spanne nach fester Tabelle (shared/resale_table.ts).
   finalize: (result) => finalizeResale(ensureVariants(ensureItemWord(ensureEvidenceRule(ensureAuthenticityHint(result))))),
+  // Wiederwert-Soll 3: Beim Warten baut sich das Inserat sichtbar auf. Feste Reihenfolge; jedes Feld erst, wenn alles fertig
+  // ist, was der Nachschritt dafür liest (Belegregel: item, brand_confidence, material_basis, evidence; Mängel-Satz:
+  // condition; Preis nach Tabelle: Gruppe, Klasse, Zustand, Neupreis). So erscheint nur, was auch im Ergebnis steht.
+  // listing_variants (samt category, WW-0116) kommt nicht im Strom: Die Warte-Ansicht zeigt es nicht, und sein Nachschritt
+  // (ensureVariants) ändert keins der gemeldeten Felder. Das Schema bleibt unberührt.
+  stream: {
+    steps: [
+      { path: "item.category", needs: STREAM_ITEM },
+      { path: "item.brand", needs: STREAM_ITEM },
+      { path: "listing.title", needs: [...STREAM_ITEM, "listing"] },
+      { path: "listing.description", needs: [...STREAM_ITEM, "condition", "listing"] },
+      { path: "condition", needs: ["condition"] },
+      { path: "price", needs: ["is_fashion_item", "item_group", "price_class", "brand_confidence", "luxury_suspected", "new_price", "condition", "price"] },
+    ],
+    // Nur für ein Teil, das sich verkaufen lässt; sonst zeigt die App wie bisher ihre Sätze.
+    prepare: (partial) => (partial.is_fashion_item === true ? recipe.finalize!(partial, {}) : undefined),
+  },
 };

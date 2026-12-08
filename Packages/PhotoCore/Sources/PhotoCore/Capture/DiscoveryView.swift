@@ -7,6 +7,9 @@ struct DiscoveryView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let image: UIImage
     let steps: [String]
+    /// Was die Auswertung schon fertig gemeldet hat; mit `partialContent` erscheint es statt der Sätze.
+    let partial: PartialAnalysis?
+    let partialContent: ((PartialAnalysis) -> AnyView)?
     let onCancel: () -> Void
 
     @State private var stepIndex = 0
@@ -31,17 +34,22 @@ struct DiscoveryView: View {
 
             VStack(spacing: 30) {
                 Spacer()
-                switch theme.layout.discovery {
-                case .beam:
-                    beamFrame
-                    stepText
-                case .rings:
-                    ringFrame
-                    stepText
-                case .checklist:
-                    checklist
-                case .calm:
-                    calm
+                if let partial, !partial.isEmpty, let partialContent {
+                    building(partialContent(partial))
+                        .transition(.opacity)
+                } else {
+                    switch theme.layout.discovery {
+                    case .beam:
+                        beamFrame
+                        stepText
+                    case .rings:
+                        ringFrame
+                        stepText
+                    case .checklist:
+                        checklist
+                    case .calm:
+                        calm
+                    }
                 }
                 Spacer()
                 Button(L("discovery.cancel"), action: onCancel)
@@ -56,6 +64,7 @@ struct DiscoveryView: View {
             }
             .padding(.horizontal, 28)
         }
+        .animation(reduceMotion ? nil : .easeInOut(duration: Motion.select), value: partial?.isEmpty == false)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(L("discovery.accessibility"))
         .onAppear {
@@ -94,6 +103,28 @@ struct DiscoveryView: View {
             .animation(.spring, value: stepIndex)
         }
         .frame(height: 90)
+    }
+
+    // MARK: Aufbau aus Teil-Ergebnissen
+
+    /// Kleines Foto und darunter, was die Auswertung schon fertig hat (Ansicht der App). Kein Fortschrittsbalken:
+    /// Was fehlt, sieht man daran, dass es noch nicht da ist.
+    private func building(_ content: AnyView) -> some View {
+        VStack(spacing: 20) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: 112, height: 140)
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .shadow(color: .black.opacity(0.35), radius: 16, y: 8)
+                .accessibilityHidden(true)
+            ScrollView {
+                content
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(maxHeight: 420)
+        }
     }
 
     // MARK: Ruhig

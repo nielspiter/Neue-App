@@ -139,7 +139,10 @@ enum AppRecipe {
                 default: context["goal"] = "a fair price"
                 }
                 return context
-            }
+            },
+            // Soll 3 (neue Oberfläche): Beim Warten baut sich das Inserat aus den fertigen Teilen auf. Nicht beim Prüfen
+            // fremder Angebote (dort entsteht kein eigenes Inserat). Übertragen wird dasselbe wie ohne.
+            analyzingContent: NewSurface.isOn && !checkingOffer ? { AnyView(ListingBuildUp(partial: $0)) } : nil
         )
     }
 
