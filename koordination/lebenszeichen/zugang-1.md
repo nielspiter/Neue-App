@@ -171,3 +171,4 @@
 - 2026-12-08 22:16 UTC: eingemischt seit 21:16: CI 504 (WW wartet max. 10 Min), 506/508 (Fotolauf Zeitzeile, 75 Min), GP 505/507/509/510 (Store/TestFlight/Bilder/KI-Modell Entwürfe), WW 511 (WW-0165), 512 (Store/TestFlight Entwurf). WW-Fotolauf 48168484194 läuft, GP-Fotolauf danach (erster Versuch ohne Mac).
 - 8.12.2026 23:10 UTC (Dauerlauf GainPlate): Fotolauf 48175146681 geprüft, LIESMICH-PR 514 offen; sonst Warten auf Sichtprüfung.
 - 2026-12-08T23:06Z · Dauerlauf Wiederwert: Store-/TestFlight-Entwurf (512) und LIESMICH (513) eingemischt; Bewertung 22:24 abgelegt; WW-0166 PR 515 grün; Restkontingent nicht ablesbar
+- 2026-12-08 23:15 UTC: Wächter-Runde. GP+WW weitergeschickt; 517-Prüflauf wartet auf Mac, WW-Fotolauf 48183319006 läuft.
