@@ -76,3 +76,9 @@ Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schli
 - Allein in der App lösbar, offen: „Plan ›“-Wege in Texten der Stufe 2, Fragebogen-Seiten ohne Wirkung (A18).
 - Spanne „Meist zwischen“ im Ergebnis: hängt an F4.
 - `docs/VARIANTEN.md`, Zeile GainPlate, ist veraltet: Meldung an den Strang „Apps zum Branchenführer optimieren“.
+
+## Durchgang Barrierefreiheit 8.12.2026 (Auftrag Koordinator Nr. 3), Stand rszyxa-Kopf
+- VoiceOver: In allen Z2*/New*-Dateien kein Knopf, der nur ein Symbol und keinen vorlesbaren Namen hat (Suchlauf über `Button { … } label:` mit `Image(systemName:)` ohne Text, Label oder `accessibilityLabel`: 0 Treffer). Die neuen Karten GP-0171 bis GP-0190 haben Überschrift-Merkmale und zusammengefasste Elemente.
+- Dynamic Type: Alle 7 Stellen mit `lineLimit(1)` haben `minimumScaleFactor`. Feste Höhen gibt es nur bei Grafiken (BMI-Balken) und beim Kamera-Ausschnitt (Strichcode). Größte Schrift ist schon durch GP-0053, GP-0080 und GP-0150 (`Z2XxlLayout`) abgedeckt. Die Kachel-Varianten GP-0189 stehen bei größter Schrift untereinander.
+- Kontrast: Abgedeckt durch `SurfaceContrastTests`, `Z2Gp0079ContrastTests`, `Z2Gp0141ContrastTests` und `Z2PhotoContrastTests`.
+- Ergebnis: kein neues Paket nötig. Offen bleibt der Nachweis mit Fotos (XXL-Fotolauf der Stufe 2) nach dem Fotolauf des Koordinators (GP-0165/PR 347).
