@@ -241,7 +241,8 @@ struct StackView: View {
                                 .labelStyle(.titleAndIcon)
                         }
                         .accessibilityLabel(T("stack.more"))
-                        .accessibilityHint(T("csv.export"))
+                        // WW-0104: Der Hinweis nennt, was das Menü inzwischen enthält.
+                        .accessibilityHint(T(newSurface ? "stack.more.hint" : "csv.export"))
                     }
                 }
             }
@@ -258,6 +259,7 @@ struct StackView: View {
                     // Farbe nur mit Bedeutung: Orange heißt „offen“, alles andere steht in ruhigem Schwarz.
                     .foregroundStyle(section.status == .toCheck || section.atPlatform ? Color.openText : Color.primary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .sectionHeader()
                 ForEach(section.items) { item in
                     stackRow(item)
                 }
@@ -275,6 +277,8 @@ struct StackView: View {
             }
             .buttonStyle(.plain)
             .contextMenu { surfaceMenu(item) }
+            // WW-0104: Bearbeiten, Als verkauft und Löschen auch ohne langes Drücken (VoiceOver-Aktionen).
+            .accessibilityActions { surfaceMenu(item) }
         } else {
             NavigationLink { StackItemView(item: item).id(item.id) } label: { StackRow(item: item, showPrice: showPrice) }
                 .buttonStyle(.plain)

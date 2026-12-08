@@ -85,7 +85,12 @@ struct SellPlanView: View {
                         Label(T("plan.delete"), systemImage: "trash")
                     }
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    // WW-0104: in der neuen Oberfläche mit Wort.
+                    if NewSurface.isOn {
+                        Label(T("plan.more"), systemImage: "ellipsis.circle").wordedSymbol()
+                    } else {
+                        Image(systemName: "ellipsis.circle")
+                    }
                 }
                 .accessibilityLabel(T("plan.more"))
             }
@@ -644,6 +649,7 @@ struct SellPlanView: View {
                     ForEach([T("ship.t1"), T("ship.t2"), T("ship.t3"), T("ship.t4")], id: \.self) { tip in
                         HStack(alignment: .top, spacing: 8) {
                             Image(systemName: "checkmark.circle").foregroundStyle(theme.accent)
+                                .accessibilityHidden(true)
                             Text(tip).font(theme.font(.body))
                                 .fixedSize(horizontal: false, vertical: true)
                                 .frame(maxWidth: .infinity, alignment: .leading)

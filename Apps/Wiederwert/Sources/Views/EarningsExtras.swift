@@ -70,7 +70,8 @@ struct EarningsCurveCard: View {
                 }
                 .frame(height: 140)
                 .accessibilityLabel(T("curve.title"))
-                .accessibilityValue(points.last.map { Money.format($0.total) } ?? "")
+                // WW-0104: in der neuen Oberfläche der ganze Verlauf als Satz statt nur des letzten Werts.
+                .accessibilityValue(NewSurface.isOn ? Announce.curveSummary(points) : (points.last.map { Money.format($0.total) } ?? ""))
             }
         }
     }

@@ -137,6 +137,10 @@
 "items.sold.empty.body" = "Hier erscheinen Teile, die verkauft und verschickt sind.";
 "plan.title" = "Verkaufs-Fahrplan";
 "plan.more" = "Weitere Aktionen";
+/* WW-0104 */
+"a11y.copied" = "%@ kopiert";
+"a11y.curve.summary" = "Vom %1$@ bis %2$@: %3$d Verkäufe, zusammen %4$@";
+"stack.more.hint" = "Als Tabelle teilen, mehrere Börsen, alle prüfen, Preise anpassen";
 "plan.stepBack" = "Einen Schritt zurück";
 "plan.delete" = "Teil löschen";
 "plan.delete.confirm" = "Dieses Teil wirklich löschen?";

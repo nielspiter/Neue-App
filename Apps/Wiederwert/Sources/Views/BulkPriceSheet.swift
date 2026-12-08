@@ -109,5 +109,7 @@ struct BulkPriceSheet: View {
         try? context.save()
         Haptics.tap()
         doneNote = online > 0 ? T("bulkPrice.done.online", online) : T("bulkPrice.done")
+        // WW-0104: „Preise übernommen“ auch für VoiceOver.
+        Announce.say(doneNote ?? "")
     }
 }

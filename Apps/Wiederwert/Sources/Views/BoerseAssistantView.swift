@@ -249,6 +249,8 @@ struct BoerseAssistantView: View {
     private func copy(_ step: BoerseStep) {
         BoerseClipboard.copy(step.value, owner: owner)
         copiedField = step.field
+        // WW-0104: Wer nicht sieht, erfährt, dass kopiert wurde.
+        Announce.say(Announce.copiedText(field: BoerseAssistant.fieldName(step.field)))
     }
 
     private func remember(_ field: BoerseField?) {

@@ -16,7 +16,9 @@ struct BargainView: View {
                     BargainBox(padding: 16) {
                     VStack(alignment: .leading, spacing: 12) {
                         Image(systemName: "magnifyingglass.circle.fill")
-                            .font(.system(size: 40)).foregroundStyle(Color.quietText)
+                            .font(NewSurface.isOn ? .largeTitle : .system(size: 40)).foregroundStyle(Color.quietText)
+                            // WW-0104: Schmuck, VoiceOver liest nicht „Lupe“ vor; wächst mit der Schrift.
+                            .accessibilityHidden(true)
                         Text(T("bargain.hero.body")).font(theme.font(.body))
                             .fixedSize(horizontal: false, vertical: true)
                         // Leitfaden Fragen 2 und 14: Die eine Akzent-Taste dieser Ansicht ist die Kamera in der Menüleiste.

@@ -150,6 +150,7 @@ struct EarningsView: View {
                         PlanCard(padding: 16) {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(T("months.title")).font(theme.font(.body, weight: .semibold))
+                                    .sectionHeader()
                                 // WW-0103: Bei größter Schrift als Liste „Monat – Betrag“; Säulen und Beträge würden sich überlappen.
                                 if LargeType.stacks(dynamicTypeSize) {
                                     VStack(alignment: .leading, spacing: 8) {

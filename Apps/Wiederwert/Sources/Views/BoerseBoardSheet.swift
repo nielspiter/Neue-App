@@ -86,6 +86,7 @@ struct BoerseBoardSheet: View {
                         Text(Selling.safeTitle(of: item)).textRole(.bodyStrong)
                     }
                     .buttonStyle(.plain)
+                    .sectionHeader()
                     .accessibilityHint(T("board.row.hint"))
                 }
             }
@@ -111,6 +112,8 @@ struct BoerseBoardSheet: View {
             BoerseAssistantView(boerse: Boerse.find(queue[position].boerse), item: item, confirmed: item.confirmedFacts,
                                 edits: [:], editsOwner: item.id)
                 .id(queue[position])
+                // WW-0104: Fortschritt („2 von 6“) bei jedem Schritt ansagen.
+                .onAppear { Announce.say(T("board.progress", position + 1, queue.count)) }
                 .safeAreaInset(edge: .bottom) {
                     VStack(spacing: 4) {
                         Text(T("board.progress", position + 1, queue.count)).textRole(.note).foregroundStyle(Color.quietText)

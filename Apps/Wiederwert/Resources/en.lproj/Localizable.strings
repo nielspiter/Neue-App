@@ -137,6 +137,10 @@
 "items.sold.empty.body" = "Items that are sold and shipped appear here.";
 "plan.title" = "Selling plan";
 "plan.more" = "More actions";
+/* WW-0104 */
+"a11y.copied" = "%@ copied";
+"a11y.curve.summary" = "From %1$@ to %2$@: %3$d sales, %4$@ in total";
+"stack.more.hint" = "Share as table, several marketplaces, check all, adjust prices";
 "plan.stepBack" = "Go back one step";
 "plan.delete" = "Delete item";
 "plan.delete.confirm" = "Really delete this item?";
