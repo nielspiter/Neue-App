@@ -47,6 +47,6 @@ Zuordnung: `Sources/Z2BelegShotsTeilB.swift`, Test `Z2Gp0212BelegTeilBTests`.
   Inhalt zeigt, belegt erst das Ansehen durch einen Zugang mit Leseschlüssel (Prüfliste `mussZeigen`).
 - Für private Belegfotos fehlt in der Messlatte eine Ablageregel (nur verschlüsselt, nicht unter `docs/qualitaet/`); bis zur
   Klärung im Messlatten-Strang ist diese Datei der Verweis.
-- Jeder spätere Code, der einen dieser Bildschirme ändert, braucht einen neuen Lauf mit derselben Auswahl. Die nach dem
-  Lauf fertigen Pakete GP-0220 (Nährwerte aus Open Food Facts), GP-0221 (Schweizer Zahlen in kJ) und GP-0222
-  (Wochen-Abgleich) ändern keinen dieser Bildschirme.
+- Jeder spätere Code, der einen dieser Bildschirme ändert, braucht einen neuen Lauf mit derselben Auswahl. Für die Messlatte
+  zählt der Foto-Stand `6345e656`. Danach eingemischt: GP-0220 (PR 456, Nährwerte aus Open Food Facts), GP-0221
+  (PR 457, Schweizer Zahlen in kJ) und GP-0222 (PR 458, Wochen-Abgleich); keines ändert einen dieser Belegbildschirme.
