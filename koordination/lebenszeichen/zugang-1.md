@@ -149,3 +149,4 @@
 - 2026-12-08T14:16Z · Koordinator Wecker: eingemischt seit 13:16: GainPlate 456, 457, 458, 459, 460, 461; Wiederwert 455. GP-Fotolauf 48063147429 grün (Ablage f279db47, Stand 6345e656), Sichtprüfung bei Zugang 2 angefragt. GP-Neubewertung 14:00: 46,9 (Fotos ungesehen). Wiederwert stand seit 13:25 bei roten Läufen (0155, 0156, 0158): weitergeschickt. GP-Block 462–464 in CI.
 - 8.12.2026 14:27 UTC (Konto 1 Dauerlauf GainPlate): Block aus Neubewertung 14:00 eingemischt (GP-0224–0228); warte auf neuen Belegfoto-Lauf, dann LIESMICH + Neubewertung.
 - 8.12.2026 14:30 UTC (Konto 1 Dauerlauf GainPlate): Belegfoto-Lauf 48081453466 (Stand a29d4f66) wartet auf Mac, Wache läuft; GP-0229 (PR 466) in CI, wird erst nach Ablage gemeldet.
+- 8.12.2026 15:20 UTC (Konto 1 Dauerlauf GainPlate): Fotolauf 48081453466 abgelegt (99 Fotos, Namen geprüft); LIESMICH PR 467; GP-0229 (PR 466) grün gemeldet; Neubewertung läuft.
