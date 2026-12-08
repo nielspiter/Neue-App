@@ -28,6 +28,10 @@ on:
         description: "1 = dies ist schon der automatische zweite Versuch (dann kein weiterer)"
         required: false
         default: "0"
+      aus_lauf:
+        description: "Nur ablegen: Fotos aus diesem früheren Lauf (Lauf-Nummer) ins Repo legen, ohne Mac. Leer = normal fotografieren"
+        required: false
+        default: ""
 
 concurrency:
   group: shots-${{ github.ref }}
@@ -75,7 +79,7 @@ jobs:
   vorrang:
     name: Vorrang GainPlate abwarten
     needs: plan
-    if: needs.plan.outputs.apps != '[]' && !contains(needs.plan.outputs.apps, 'GainPlate') && github.ref_name != 'claude/project-thread-rszyxa'
+    if: inputs.aus_lauf == '' && needs.plan.outputs.apps != '[]' && !contains(needs.plan.outputs.apps, 'GainPlate') && github.ref_name != 'claude/project-thread-rszyxa'
     runs-on: ubuntu-latest
     timeout-minutes: 200
     permissions:
@@ -90,7 +94,7 @@ jobs:
   bauen:
     name: App für Fotos bauen
     needs: [plan, vorrang]
-    if: always() && needs.plan.result == 'success' && needs.vorrang.result != 'failure' && needs.vorrang.result != 'cancelled' && needs.plan.outputs.apps != '[]'
+    if: always() && inputs.aus_lauf == '' && needs.plan.result == 'success' && needs.vorrang.result != 'failure' && needs.vorrang.result != 'cancelled' && needs.plan.outputs.apps != '[]'
     runs-on: macos-26
     strategy:
       fail-fast: false
@@ -154,8 +158,12 @@ jobs:
   sammeln:
     name: Fotos ins Repo legen
     needs: [plan, shots]
-    if: always() && needs.plan.outputs.apps != '[]' && needs.shots.result != 'skipped'
+    # Mit „aus_lauf“ ohne Mac: Fotos eines früheren Laufs (Download hält 1 Tag) nur ablegen.
+    if: always() && needs.plan.outputs.apps != '[]' && (needs.shots.result != 'skipped' || inputs.aus_lauf != '')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -163,11 +171,13 @@ jobs:
           pattern: screenshots-*
           path: shots
           merge-multiple: true
+          run-id: ${{ inputs.aus_lauf || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Verkleinert ins Repo legen (zum Ansehen im Browser)
         env:
           APPS: ${{ needs.plan.outputs.apps }}
           AUSWAHL: ${{ inputs.auswahl }}
-          TEILE_OK: ${{ needs.shots.result }}
+          TEILE_OK: ${{ inputs.aus_lauf != '' && 'success' || needs.shots.result }}
           NUR_TEILE: ${{ inputs.nur_teile }}
         run: |
           ls shots/*.png >/dev/null 2>&1 || { echo "::warning::Keine Fotos entstanden."; exit 0; }
@@ -184,6 +194,8 @@ jobs:
             for app in $(ls "$RUNNER_TEMP/privat" | sed 's/-privat-.*//' | sort -u); do
               git rm -q --ignore-unmatch "qa/privat/$app.enc" "qa/privat/$app-"*.enc 2>/dev/null || true
               rm -f "qa/privat/$app.enc" "qa/privat/$app-"*.enc
+              # git rm löscht den Ordner, wenn er leer wird (8.12.: „No such file … GainPlate-1.enc“).
+              mkdir -p qa/privat
               teil=1; summe=0; liste=()
               pack() {
                 [ ${#liste[@]} -eq 0 ] && return
@@ -234,7 +246,7 @@ jobs:
           # Ein Foto namens „ergebnis" zeigte noch den Analyse-Moment (siehe scripts/screenshots.sh).
           fehlt=$(cat shots/ergebnis-fehlt*.txt 2>/dev/null | tr '\n' ' ' || true)
           if [ -n "${fehlt// /}" ]; then echo "::error::Ergebnis-Foto ohne Ergebnis: $fehlt"; exit 1; fi
-          [ "${{ needs.shots.result }}" = "success" ] || { echo "::error::Mindestens ein Foto-Teil ist fehlgeschlagen."; exit 1; }
+          [ -n "${{ inputs.aus_lauf }}" ] || [ "${{ needs.shots.result }}" = "success" ] || { echo "::error::Mindestens ein Foto-Teil ist fehlgeschlagen."; exit 1; }
 
   # GitHub bricht Mac-Jobs ab, die 15 Min keinen Mac bekommen (seit 2.12.2026 beobachtet, „cancelled“ ohne Mac).
   # Dann einmal automatisch neu starten, nur mit den betroffenen Teilen. Bei echten Fehlern (failure) nicht,
