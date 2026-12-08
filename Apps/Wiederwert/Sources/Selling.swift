@@ -922,6 +922,9 @@ enum SaleSeason: String, CaseIterable {
     }
 
     var title: String { T("season.\(rawValue).title") }
+
+    /// WW-0079 (Niels' Video 7.12., 00:21): „Zeit für Geschenke“ war unklar; in der neuen Oberfläche ohne Karte.
+    func showsCard(surfaceOn: Bool) -> Bool { !(surfaceOn && self == .gifts) }
     var systemImage: String {
         switch self {
         case .autumn: return "leaf.fill"
