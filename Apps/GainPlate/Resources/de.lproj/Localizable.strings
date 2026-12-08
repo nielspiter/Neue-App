@@ -5276,3 +5276,5 @@
 /* GP-0172: Erfassungsstand vergangener Tage (Stufe 2) */
 "gp172.line" = "Erfassungsstand: %@";
 "gp172.hint" = "Öffnet „Erfassungsstand“: vollständig, unvollständig oder nichts gegessen.";
+/* GP-0178: verbrannte Kalorien getrennt (Masterplan Nr. 1, E10) */
+"gp178.bonus.separate" = "Zählt nicht zum Tagesziel. Bewegung und Essen bleiben getrennt.";
