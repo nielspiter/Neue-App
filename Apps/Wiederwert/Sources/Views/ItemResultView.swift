@@ -452,7 +452,8 @@ struct ItemResultView: View {
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity)
             // Deckend mit feiner Trennlinie: kein Text scheint durch die Leiste (Design-Prüfung Punkt 2).
-            .background(Color(uiColor: .systemBackground).ignoresSafeArea(edges: .bottom))
+            // WW-0105: in der neuen Oberfläche im Seitengrund, ohne weiße Naht.
+            .background(ToneContrast.barBackground(surfaceOn: newSurface).ignoresSafeArea(edges: .bottom))
             .overlay(alignment: .top) { Divider() }
             }
         }
@@ -960,7 +961,8 @@ struct ItemResultView: View {
     /// Preiswahl am gespeicherten Teil merken (Betrag und Herkunft; „ohne Preis“ = 0 und „none“).
     private func applyDecision() {
         guard let savedItem, let decision else { return }
-        PriceStep.apply(decision, to: savedItem)
+        // WW-0102: Ein nur vorgewählter Preis bleibt am Teil ungeprüft, bis der Verkäufer selbst etwas tut.
+        PriceStep.apply(ResultPreselect.stored(decision, preselected: pricePreselected), to: savedItem)
         try? context.save()
     }
 
@@ -1006,6 +1008,8 @@ struct ItemResultView: View {
             showBoerseSetup = true
             return
         }
+        // WW-0102: Weitergeben ist der eigene Schritt; ab hier gilt der vorgewählte Preis als bewusst gewählt.
+        pricePreselected = false
         // Bei ausgeschaltetem Schalter nichts vorbereiten: das Verhalten bleibt wie bisher.
         // Die Vorschau braucht das abgelegte Teil; beim ersten Tipp ist es noch nicht abgelegt (Fehler 6.12.: die Vorschau
         // erschien nie, der Knopf teilte sofort). Ablegen ist ohnehin der erste Schritt von `handOver()`.
