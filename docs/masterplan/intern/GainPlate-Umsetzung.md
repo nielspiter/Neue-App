@@ -125,3 +125,9 @@ Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schli
 - Lehre 8.12. 12:10 (klein): Auch Daten-Dateien in `Sources/` (Fotozuordnungen) dürfen den Schalter der Stufe 2 nicht als
   Text nennen (D237, `Z2Gp0067RawKeyGuardTests` prüft jede Zeile auf `surfaceStage2` und `stage2DefaultsKey`). Startargument-
   Prüfungen mit diesem Schalter gehören in die Tests.
+- Prüfung 8.12.2026 16:50 UTC (Konto 1): Offener Punkt „Plan ›“-Wege in Texten der Stufe 2 ist erledigt. Alle 38 Texte mit
+  „Plan ›“ haben entweder eine `s2.`-Fassung (`Stage2Wording.switched`), werden in der neuen Oberfläche durch `ns.help.*`
+  ersetzt (`HelpArticlesP8.whereToFind`), sind ungenutzt (`g29.budget.training.gain`, `plan3.link.weekPlan`) oder nennen
+  beide Wege (`kern.consent.local.detail`: „Plan › App und Daten oder Profil › Daten“). Kein Paket nötig. Nach dem Block
+  aus der Bewertung 15:30 (GP-0230–0237, alle eingemischt) bleibt allein in der App nichts Belegbares offen: Rest hängt an
+  F1/F4/F9/F14/E5/E10 oder am Ansehen der Fotos.
