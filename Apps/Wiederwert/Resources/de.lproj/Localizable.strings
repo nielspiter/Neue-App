@@ -990,3 +990,8 @@
 "allcheck.confirm" = "Bestätigen und weiter";
 "allcheck.done.one" = "Fertig: 1 Teil geprüft.";
 "allcheck.done.many" = "Fertig: %d Teile geprüft.";
+
+/* DA-Z2-0017: Geld-Ziel je Monat */
+"earn.earned.month" = "Diesen Monat eingenommen";
+"earn.goal.month.left" = "Noch %1$@ bis zu deinem Ziel von %2$@ diesen Monat";
+"earn.goal.month.done" = "Ziel von %@ diesen Monat erreicht";
