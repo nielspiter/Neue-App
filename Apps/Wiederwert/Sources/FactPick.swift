@@ -15,7 +15,8 @@ enum FactPick {
     /// WW-0146 (Messlatte A8): kurze Begründung je Zeile, „weil …“: Fundstelle im Foto (Marke, Größe) oder beim Zustand,
     /// dass keine Mängel zu sehen sind. `nil` = nichts behauptet (Zeile zeigt „bitte wählen“) oder keine Fundstelle.
     static func because(_ field: Field, analysis: ResaleAnalysis, value: String?) -> String? {
-        guard value != nil else { return nil }
+        // WW-0149: „Ohne Marke/Größe“ ist die eigene Wahl des Verkäufers: keine Fundstelle daneben.
+        guard let value, value != noneTitle(field) else { return nil }
         switch field {
         case .brand, .size:
             let raw = field == .brand ? analysis.evidence?.brand : analysis.evidence?.size
@@ -23,7 +24,9 @@ enum FactPick {
             return spot.isEmpty ? nil : T("factpick.because", spot)
         case .condition:
             let flaws = analysis.condition.flaws.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-            return flaws.isEmpty ? T("factpick.because.noFlaws") : nil
+            // WW-0149: nur bei guten Stufen; „getragen“ oder „stark getragen“ ohne Mängel-Liste bekommt keinen Satz,
+            // der der Stufe widerspricht.
+            return flaws.isEmpty && goodGrades.contains(analysis.condition.grade) ? T("factpick.because.noFlaws") : nil
         }
     }
 
@@ -32,6 +35,8 @@ enum FactPick {
 
     /// Zustand als feste Liste der Plattform-Stufen, von neu bis stark getragen (dieselben Stufen wie `Condition.grade`).
     static let grades = ["new_with_tags", "very_good", "good", "fair", "poor"]
+    /// WW-0149: Stufen, zu denen „keine Mängel zu sehen“ passt.
+    static let goodGrades: Set<String> = ["new_with_tags", "very_good", "good"]
 
     /// Kennung für die bewusste Wahl „ohne Marke“ / „ohne Größe“. Zustand hat keine.
     static func noneID(_ field: Field) -> String { field.rawValue + ".none" }

@@ -31,3 +31,28 @@ final class WW0146FactBecauseTests: XCTestCase {
         for key in ["factpick.because", "factpick.because.noFlaws"] { XCTAssertNotEqual(T(key), key, key) }
     }
 }
+
+/// WW-0149: kein „weil“, das der eigenen Wahl oder der Stufe widerspricht.
+final class WW0149FactBecauseFixTests: XCTestCase {
+    private func demo() throws -> ResaleAnalysis {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoItem", withExtension: "json"))
+        return try JSONDecoder().decode(ResaleAnalysis.self, from: Data(contentsOf: url))
+    }
+
+    func testOhneMarkeOhneFundstelle() throws {
+        let analysis = try demo()
+        XCTAssertNil(FactPick.because(.brand, analysis: analysis, value: FactPick.noneTitle(.brand)))
+        XCTAssertNil(FactPick.because(.size, analysis: analysis, value: FactPick.noneTitle(.size)))
+    }
+
+    func testStarkGetragenOhneMaengelSatz() throws {
+        var analysis = try demo()
+        analysis.condition.flaws = []
+        for grade in ["fair", "poor"] {
+            analysis.condition.grade = grade
+            XCTAssertNil(FactPick.because(.condition, analysis: analysis, value: FactPick.gradeTitle(grade)), grade)
+        }
+        analysis.condition.grade = "good"
+        XCTAssertEqual(FactPick.because(.condition, analysis: analysis, value: FactPick.gradeTitle("good")), T("factpick.because.noFlaws"))
+    }
+}
