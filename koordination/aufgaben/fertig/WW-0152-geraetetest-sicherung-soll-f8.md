@@ -8,6 +8,6 @@
 | Klasse und Modell | S–M (Opus) |
 | Abhängigkeiten | keine; Basis von WW-0153 |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12.); Wiederwert-Strang |
-| Ergebnis | |
+| Ergebnis | PR 465 (WW-0152 und 0153 zusammen), Wegwerf-Lauf 48068330572 grün; eingemischt (08.12.) |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026.

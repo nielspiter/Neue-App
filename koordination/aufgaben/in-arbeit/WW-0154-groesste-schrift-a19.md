@@ -8,6 +8,6 @@
 | Klasse und Modell | S–M (Opus) |
 | Abhängigkeiten | auf WW-0153 gestapelt |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12.); Wiederwert-Strang |
-| Ergebnis | |
+| Ergebnis | PR 474, Wegwerf-Lauf 48093358817 (Stapel 0154–0158) grün (08.12.); Zusammenführen durch den Wiederwert-Strang |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026.
