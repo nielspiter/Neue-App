@@ -499,6 +499,18 @@
 "tab.bargain" = "Angebot prüfen";
 /* WW-0096: eine große Zahl */
 "stack.ready.money" = "liegen bereit (deine bestätigten Preise, noch nicht verkauft)";
+/* WW-0091: Preise für mehrere Teile */
+"bulkPrice.title" = "Preise anpassen";
+"bulkPrice.change" = "Änderung";
+"bulkPrice.none" = "Keine";
+"bulkPrice.suggest" = "Vorschlag für Ladenhüter";
+"bulkPrice.suggest.note" = "%d Teile sind seit mindestens 14 Tagen online. Wiederwert schlägt je einen etwas niedrigeren Preis vor.";
+"bulkPrice.lead" = "Wähle Teile und eine Änderung. Preise werden freundlich gerundet. Was schon online ist, änderst du danach auch bei der Börse.";
+"bulkPrice.from.to" = "%1$@ → %2$@";
+"bulkPrice.stale" = "Seit 14 Tagen online";
+"bulkPrice.apply" = "Übernehmen";
+"bulkPrice.done" = "Preise geändert.";
+"bulkPrice.done.online" = "Preise geändert. %d davon sind schon online: bitte dort auch ändern.";
 "stack.total" = "Bestätigte Inseratspreise";
 "paywall.free" = "Ohne Abo bleiben Stapel, Inserate und Verkaufsplan für deine gespeicherten Teile erhalten, auch nach den 3 Gratis-Teilen.";
 "paywall.free.new" = "Ohne Abo bleiben Stapel, Entwürfe und Verkaufsplan für deine gespeicherten Teile erhalten, auch nach den %d Gratis-Teilen.";
