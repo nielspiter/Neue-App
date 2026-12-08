@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` @ e7639be3; Wunsch Wiederwert-Strang 7.12. 17:00 UTC; Schlüssel (eBay App-ID/Cert-ID/RuName) trägt nur Niels bei GitHub ein (Fragebogen-Karte e-ebay). |
 | Klasse und Modell | L (Opus), Endprüfung X mit Fable |
 | Abhängigkeiten | nach WW-0079 (Vorrang-Reihenfolge); Echtbetrieb erst mit Niels' eBay-Schlüssel – Bau mit Attrappen geht sofort |
-| Bearbeiter und Prüfer | Zugang 2; Prüfung und Übernahme Wiederwert-Strang; Vermittler-Einmischen Zugang 1 |
+| Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~00:05 UTC; App-Teil, Vermittler-Route bleibt offen, da außerhalb des eigenen Rezepts); Prüfung und Übernahme Wiederwert-Strang; Vermittler-Einmischen Zugang 1 |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 07.12.2026 17:01 UTC. Eigener Zweig `claude/zugang2-ww-0081`, PR nach `claude/project-thread-e4wcma`.
