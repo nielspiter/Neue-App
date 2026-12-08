@@ -89,6 +89,8 @@ enum StackBackup {
         case unreadable
         /// Von einer neueren Wiederwert-Fassung.
         case tooNew
+        /// WW-0151: Abbruch beim Speichern, nachdem schon `saved` neue Teile im Stapel liegen (z. B. Speicher voll).
+        case partial(saved: Int)
     }
 
     /// Ergebnis des Einlesens.
@@ -242,8 +244,15 @@ enum StackBackup {
         return Outcome(added: added, skipped: file.items.count - added)
     }
 
+    /// WW-0151: Fehler beim Einlesen: mit schon gespeicherten Teilen ein Teilerfolg, sonst der Fehler selbst.
+    static func failure(after error: Error, saved: Int) -> Error {
+        saved > 0 ? Failure.partial(saved: saved) : error
+    }
+
     /// WW-0142: Einlesen ganz im Hintergrund: eigener Datenkontext, schrittweise speichern.
-    /// Die Ansichten sehen die neuen Teile über den gemeinsamen Speicher.
+    /// Die Ansichten sehen die neuen Teile über den gemeinsamen Speicher. Die Datei selbst wird dabei ganz gelesen
+    /// (`load`); in Schritten geht nur das Anlegen und Speichern.
+    /// WW-0151: Scheitert ein späterer Schritt, meldet `Failure.partial` die schon gespeicherten Teile.
     static func read(_ url: URL, container: ModelContainer) async throws -> Outcome {
         let file = try await load(url)
         return try await Task.detached(priority: .userInitiated) {
@@ -252,9 +261,13 @@ enum StackBackup {
             let existing = Set(try ModelContext(container).fetch(ids).map(\.id))
             // Nach jedem gespeicherten Schritt ein frischer Kontext: die angelegten Teile bleiben nicht im Speicher.
             let holder = ContextHolder(container)
-            return try StackBackup.restoreStreaming(file, existing: existing,
-                                                    insert: { holder.context.insert(StackBackup.item(from: $0)) },
-                                                    commit: { try holder.saveAndRenew() })
+            do {
+                return try StackBackup.restoreStreaming(file, existing: existing,
+                                                        insert: { holder.insert(StackBackup.item(from: $0)) },
+                                                        commit: { try holder.saveAndRenew() })
+            } catch {
+                throw StackBackup.failure(after: error, saved: holder.saved)
+            }
         }.value
     }
 }
@@ -269,8 +282,19 @@ private final class ContextHolder {
         context = ContextHolder.fresh(container)
     }
 
+    /// WW-0151: Teile, die schon gespeichert sind; `pending` = eingefügt, noch nicht gespeichert.
+    private(set) var saved = 0
+    private var pending = 0
+
+    func insert(_ item: ClosetItem) {
+        context.insert(item)
+        pending += 1
+    }
+
     func saveAndRenew() throws {
         try context.save()
+        saved += pending
+        pending = 0
         context = ContextHolder.fresh(container)
     }
 

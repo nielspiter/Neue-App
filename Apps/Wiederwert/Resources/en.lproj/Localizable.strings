@@ -1127,6 +1127,8 @@
 "backup.read.done" = "Read in: %1$d new, %2$d already there.";
 "backup.tooNew" = "This backup comes from a newer version of Wiederwert. Please update the app first.";
 "backup.failed" = "That did not work. Is it a Wiederwert backup? Please try again.";
+/* WW-0151 */
+"backup.partial" = "Stopped after %d items were read in (is storage full?). Those items stay in your stack. Read the file in again and only the rest will be added.";
 /* WW-0120 */
 "backup.making" = "Creating backup …";
 "backup.reading" = "Reading backup …";

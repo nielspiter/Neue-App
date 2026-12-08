@@ -94,6 +94,9 @@ struct BackupView: View {
                 Haptics.success()
             } catch StackBackup.Failure.tooNew {
                 note = T("backup.tooNew")
+            } catch StackBackup.Failure.partial(let saved) {
+                // WW-0151: Teilerfolg ehrlich melden; ein zweiter Versuch ergänzt nur, was fehlt.
+                note = T("backup.partial", saved)
             } catch {
                 note = T("backup.failed")
             }
