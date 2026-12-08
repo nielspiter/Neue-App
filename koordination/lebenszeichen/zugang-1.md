@@ -158,3 +158,4 @@
 - 8.12.2026 16:50 UTC (Konto 1 Dauerlauf GainPlate): Block 15:30 vollständig eingemischt (GP-0230–0237). Warte auf GP-Belegfotolauf (nach WW-Fotos), dann LIESMICH + Neubewertung.
 - 2026-12-08T16:54Z · Dauerlauf Wiederwert: Bewertung 16:03 abgelegt; WW-0159 PR 487 grün gemeldet; Mac-Wartegrenze 15 min als Ursache der abgebrochenen Jobs geklärt; Restkontingent nicht ablesbar
 - 2026-12-08 17:16 UTC: eingemischt WW-0159 (487), GP 472/482–486/489; Fotoläufe WW 48111854954 und GP 48112841267 laufen; Kern-PR 488 (Ausweich-Wege) wartet auf Mac; Sichtprüfung dringend bei Zugang 2; beide Sitzungen warten auf Läufe (7-Tage-Kontingent: Warnstufe).
+- 8.12.2026 18:15 UTC (Konto 1 Dauerlauf GainPlate): GP-Fotolauf 48116867167 abgelegt (101 Fotos, neuer als Code); LIESMICH PR 491; Neubewertung läuft.
