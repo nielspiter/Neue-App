@@ -117,4 +117,26 @@ enum PhotoStack {
     static func removing(_ id: UUID, from entries: [Entry]) -> [Entry] {
         entries.filter { $0.id != id }
     }
+
+    /// WW-0140: Was zuletzt entfernt wurde, damit „Rückgängig“ es an dieselbe Stelle zurücklegt.
+    struct Removed: Equatable {
+        let entry: Entry
+        let index: Int
+    }
+
+    /// WW-0140: Entfernen und merken, was und wo.
+    static func removingWithUndo(_ id: UUID, from entries: [Entry]) -> (entries: [Entry], removed: Removed?) {
+        guard let index = entries.firstIndex(where: { $0.id == id }) else { return (entries, nil) }
+        var list = entries
+        let entry = list.remove(at: index)
+        return (list, Removed(entry: entry, index: index))
+    }
+
+    /// WW-0140: Rückgängig: an die alte Stelle (oder ans Ende, wenn die Liste kürzer wurde), nie doppelt.
+    static func restoring(_ removed: Removed, into entries: [Entry]) -> [Entry] {
+        guard !entries.contains(where: { $0.id == removed.entry.id }) else { return entries }
+        var list = entries
+        list.insert(removed.entry, at: min(max(removed.index, 0), list.count))
+        return list
+    }
 }

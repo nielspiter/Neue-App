@@ -431,6 +431,10 @@
 /* WW-0127 */
 "photoStack.mergeShort" = "Merge";
 "photoStack.removeShort" = "Remove";
+/* WW-0140 */
+"photoStack.removed" = "Item %d removed.";
+"photoStack.undo" = "Undo";
+"photoStack.restored" = "The item is back in the list.";
 /* WW-0139 */
 "photoStack.full" = "The list is full (at most %1$d items). %2$d items did not fit; analyse some first, then choose those photos again.";
 /* WW-0124 */

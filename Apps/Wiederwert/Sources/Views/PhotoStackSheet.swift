@@ -17,6 +17,8 @@ struct PhotoStackSheet: View {
     @State private var failed = 0
     /// WW-0139: Artikel, die wegen der Obergrenze nicht mehr in die Liste passten.
     @State private var dropped = 0
+    /// WW-0140: zuletzt entfernter Artikel, solange „Rückgängig“ angeboten wird.
+    @State private var removed: PhotoStack.Removed?
 
     var body: some View {
         NavigationStack {
@@ -45,6 +47,15 @@ struct PhotoStackSheet: View {
                     }
                 } footer: {
                     Text(T("photoStack.privacy"))
+                }
+                // WW-0140: Entfernen lässt sich zurücknehmen.
+                if let removed {
+                    Section {
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 12) { removedLine(removed); Spacer(minLength: 0); undoButton(removed) }
+                            VStack(alignment: .leading, spacing: 4) { removedLine(removed); undoButton(removed) }
+                        }
+                    }
                 }
                 if !entries.isEmpty {
                     Section {
@@ -104,7 +115,7 @@ struct PhotoStackSheet: View {
                             .frame(minHeight: PremiumMetrics.tapTarget)
                     }
                 }
-                Button(T("photoStack.removeShort"), role: .destructive) { change(PhotoStack.removing(entry.id, from: entries)) }
+                Button(T("photoStack.removeShort"), role: .destructive) { remove(entry.id) }
                     .buttonStyle(.borderless)
                     .frame(minHeight: PremiumMetrics.tapTarget)
             }
@@ -136,18 +147,44 @@ struct PhotoStackSheet: View {
         }
         // WW-0117: Ein Artikel bleibt bis zum brauchbaren Ergebnis in der Liste; wer ihn nicht will, entfernt ihn hier.
         if entries.indices.contains(index) {
-            Button(T("photoStack.remove"), role: .destructive) { change(PhotoStack.removing(entries[index].id, from: entries)) }
+            Button(T("photoStack.remove"), role: .destructive) { remove(entries[index].id) }
         }
     }
 
     private func change(_ list: [PhotoStack.Entry]) {
         Haptics.tick()
         WWMotion.change { entries = list }
+        removed = nil
+    }
+
+    /// WW-0140: Entfernen mit Rückgängig.
+    private func remove(_ id: UUID) {
+        let result = PhotoStack.removingWithUndo(id, from: entries)
+        guard let gone = result.removed else { return }
+        change(result.entries)
+        removed = gone
+        Announce.say(T("photoStack.removed", gone.index + 1))
+    }
+
+    private func removedLine(_ gone: PhotoStack.Removed) -> some View {
+        Text(T("photoStack.removed", gone.index + 1)).textRole(.note).foregroundStyle(Color.quietText)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func undoButton(_ gone: PhotoStack.Removed) -> some View {
+        Button(T("photoStack.undo")) {
+            let list = PhotoStack.restoring(gone, into: entries)
+            change(list)
+            Announce.say(T("photoStack.restored"))
+        }
+        .buttonStyle(.borderless)
+        .frame(minHeight: PremiumMetrics.tapTarget)
     }
 
     private func sort(_ items: [PhotosPickerItem]) {
         sorting = true
         failed = 0
+        removed = nil
         Task { @MainActor in
             // WW-0121: jedes Original sofort im Hintergrund verkleinern; nur die kleinen Fotos bleiben.
             var photos: [Data] = []
