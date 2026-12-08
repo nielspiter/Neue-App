@@ -4,6 +4,7 @@ import PhotoCore
 /// WW-0094 (nur mit `NewSurface.isOn`): einmalige Frage im Stapel nach dem festen Satz am Ende jedes Inserats.
 /// Regeln in `ListingSignature`. Ohne eigene Animation; Wechsel über `WWMotion`.
 struct SignatureCard: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let onDone: () -> Void
     @State private var text = ""
     @FocusState private var focused: Bool
@@ -23,18 +24,19 @@ struct SignatureCard: View {
                     .onChange(of: text) { _, new in
                         if new.count > ListingSignature.maxLength { text = String(new.prefix(ListingSignature.maxLength)) }
                     }
-                HStack(spacing: 12) {
+                // WW-0131: Knöpfe der neuen Oberfläche, bei größter Schrift untereinander.
+                LargeType.buttonRow(dynamicTypeSize) {
                     Button(T("signature.save")) {
                         ListingSignature.save(text)
                         WWMotion.change { onDone() }
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(SurfacePrimaryButtonStyle())
                     .disabled(ListingSignature.clean(text).isEmpty)
                     Button(T("signature.none")) {
                         ListingSignature.decline()
                         WWMotion.change { onDone() }
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(SurfaceSecondaryButtonStyle())
                 }
                 .frame(minHeight: PremiumMetrics.tapTarget)
             }
@@ -45,16 +47,31 @@ struct SignatureCard: View {
 /// WW-0094: Zeile im Profil zum Ändern des Satzes.
 struct SignatureSettingRow: View {
     @AppStorage(ListingSignature.key) private var stored = ""
+    /// WW-0130: Beim Tippen nur Länge begrenzen (Leerzeichen am Ende bleiben, sonst lässt sich kein zweites Wort tippen);
+    /// bereinigt wird beim Verlassen des Felds.
+    @State private var draft: String?
+    @FocusState private var focused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(T("signature.profile")).textRole(.body)
-            TextField(T("signature.placeholder"), text: Binding(get: { stored },
-                                                                  set: { stored = ListingSignature.clean($0) }), axis: .vertical)
+            TextField(T("signature.placeholder"), text: Binding(get: { draft ?? stored },
+                                                                  set: { draft = ListingSignature.typing($0) }), axis: .vertical)
                 .lineLimit(1...3)
                 .textRole(.note)
+                .focused($focused)
+                .onChange(of: focused) { _, isFocused in
+                    if !isFocused { commit() }
+                }
+                .onDisappear(perform: commit)
             Text(T("signature.profile.note")).textRole(.note).foregroundStyle(Color.quietText)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private func commit() {
+        guard let draft else { return }
+        stored = ListingSignature.clean(draft)
+        self.draft = nil
     }
 }

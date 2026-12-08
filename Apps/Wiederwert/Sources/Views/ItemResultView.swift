@@ -354,6 +354,8 @@ struct ItemResultView: View {
                     }
                     moreSections
                 }
+                // WW-0137: Ankerpunkt für das Belegfoto „ganzes Ergebnis bis zum Ende“ (`-shotScrollTo end`).
+                Color.clear.frame(height: 1).id("resultEnd").accessibilityHidden(true)
             }
             .padding(.horizontal, 16)
             // Genug Luft, damit die letzte Karte ganz über der festen Leiste stehen kann (Design-Prüfung Punkt 2).
@@ -394,6 +396,9 @@ struct ItemResultView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("price", anchor: .top) }
             case "facts":
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("facts", anchor: .top) }
+            case "end":
+                // WW-0137: Belegfoto Nr. 3 der Messlatte, Ende des Ergebnisses.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("resultEnd", anchor: .bottom) }
             case "listingEnd":
                 // Alter Name: Ende des Preis-Schritts genau über der festen Leiste.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo(showPrice ? "price" : "facts", anchor: .bottom) }
@@ -560,7 +565,19 @@ struct ItemResultView: View {
         }
         .sheet(isPresented: $showBoerseSetup, onDismiss: {
             // WW-0070: Erst nach dem Schließen weiter, sonst kollidieren die zwei Blätter. Abbrechen teilt nicht.
-            if boerseSetupFinished { boerseSetupFinished = false; handOverOrPreview() }
+            guard boerseSetupFinished else { return }
+            boerseSetupFinished = false
+            // WW-0134: Die gerade gewählte Preis-Vorliebe gilt sofort für den noch vorgewählten Preis. Ändert er sich dadurch,
+            // geht es nicht still weiter: Der Verkäufer sieht den neuen Preis mit dem Satz darüber und tippt selbst erneut.
+            let updated = ResultPreselect.reapplied(decision, preselected: pricePreselected, analysis: current, showPrice: showPrice,
+                                                    surfaceOn: newSurface, preference: PricePreference.load())
+            if updated != decision {
+                decision = updated
+                applyDecision()
+                scrollToPriceTick += 1
+            } else {
+                handOverOrPreview()
+            }
         }) {
             NavigationStack {
                 BoerseSetupView(onFinish: { boerseSetupFinished = true; showBoerseSetup = false },

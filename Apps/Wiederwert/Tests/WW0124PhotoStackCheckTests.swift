@@ -14,7 +14,7 @@ final class WW0124PhotoStackCheckTests: XCTestCase {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Sources/Views/PhotoStackSheet.swift")
         let text = try String(contentsOf: url, encoding: .utf8)
-        let check = try XCTUnwrap(text.range(of: "if entry.uncertain {\n                let layout"))
+        let check = try XCTUnwrap(text.range(of: "WW-0124/0127: Prüfen, Zusammenlegen und Entfernen sichtbar"))
         let block = text[check.upperBound...].prefix(800)
         XCTAssertTrue(block.contains("photoStack.ok") && block.contains("photoStack.split"))
         XCTAssertTrue(text.contains("Announce.say(PhotoStack.summary(found: groups.count, failed: failed))"))

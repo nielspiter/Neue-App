@@ -414,7 +414,7 @@
 "photoStack.title" = "Fotos sortieren";
 "photoStack.lead" = "Wähle bis zu %d Fotos aus der Galerie. Wiederwert sortiert sie zu Artikeln: Fotos, die kurz hintereinander entstanden sind und sich ähneln, gehören zusammen.";
 "photoStack.pick" = "Fotos wählen";
-"photoStack.pickAgain" = "Andere Fotos wählen";
+"photoStack.pickAgain" = "Weitere Fotos hinzufügen";
 "photoStack.sorting" = "Fotos werden sortiert …";
 "photoStack.failed" = "Nicht geladen: %d. Liegen die Fotos in iCloud, hilft eine Verbindung zum Internet.";
 "photoStack.privacy" = "Das Sortieren geschieht auf diesem iPhone. Erst beim Auswerten gehen die Fotos eines Artikels wie bei jedem Foto an den KI-Dienst.";
@@ -428,6 +428,9 @@
 "photoStack.ok" = "Passt so";
 /* WW-0117 */
 "photoStack.remove" = "Aus der Liste entfernen";
+/* WW-0127 */
+"photoStack.mergeShort" = "Zusammenlegen";
+"photoStack.removeShort" = "Entfernen";
 /* WW-0124 */
 "photoStack.summary" = "%d Artikel gefunden.";
 "photoStack.summary.failed" = "%1$d Artikel gefunden, %2$d Fotos nicht geladen.";
@@ -456,6 +459,8 @@
 /* WW-0100: Bei eBay veröffentlichen */
 "ebay.publish.button" = "Bei eBay veröffentlichen";
 "ebay.publish.done" = "Bei eBay online – Anzeige ansehen";
+/* WW-0133 */
+"ebay.publish.running" = "Wird bei eBay veröffentlicht …";
 "ebay.publish.notConnected" = "Die Verbindung zu eBay ist abgelaufen. Bitte neu verbinden.";
 "ebay.publish.needsPrice" = "eBay braucht einen Preis. Lege zuerst einen Preis fest.";
 "ebay.publish.photoFailed" = "Die Fotos ließen sich nicht zu eBay hochladen. Nichts wurde veröffentlicht.";
@@ -1106,6 +1111,8 @@
 "backup.making" = "Sicherung wird erstellt …";
 "backup.reading" = "Sicherung wird eingelesen …";
 "backup.made" = "Sicherung erstellt.";
+/* WW-0129 */
+"backup.makeFailed" = "Die Sicherung konnte nicht erstellt werden. Ist auf dem iPhone genug Speicher frei? Versuch es noch einmal.";
 "safety.allOff" = "Verbinden ganz aus (Notschalter)";
 "safety.allOff.note" = "Wiederwert füllt dann bei keiner Börse mehr etwas aus. Kopieren und Teilen gehen weiter.";
 "safety.lead" = "Wiederwert füllt das Formular der Börse in einem Fenster in der App aus. Höchstens %d Anzeigen am Tag je Börse.";
