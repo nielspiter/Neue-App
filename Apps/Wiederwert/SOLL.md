@@ -143,7 +143,7 @@ Grundlage: Marktrunde 12/2026 („Der Platz von Wiederwert ist das, was die Plat
 | F9 | **Nachahmung des Leitbilds** (neu): Kleinanzeigen-Grün oder Vinted-Türkis als Hauptfarbe; Logos, Maskottchen, nachgemachte Symbole; Wörter „Anzeige aufgeben“, „Kleinanzeigen KI“, „Scanner“, „Pur“, „Top-Anzeige“; Startseite mit Suchfeld und Kategorienraster | Durchsicht Texte und Farben nach WW-1 bis WW-8 | Regel neu; Pakete gebaut (Farbe Violett in `SurfaceStyle.swift`), Durchsicht nicht belegt | Inventar Abschnitt 3 |
 | F10 | **Marktplatz-Muster** (neu): Konto, Standort, Chat, Merkliste, kostenpflichtige Extras | keine solche Funktion in der App | vermieden, bleibt „nie“ | Bauplan K1, K2, K11, K12, K16, K17 |
 | F11 | Schwankende Werte für dasselbe Foto | dasselbe Foto dreimal | vermieden (A9 erfüllt, 29.11.) | Prüf-Strang |
-| F12 | Künstliche Wartezeit (Kern hielt 28.11. jedes Ergebnis mindestens 2,4 s zurück) | Zeit bis zum Ergebnis | **nicht nachgeprüft** seit 28.11. | alte Fassung F2 |
+| F12 | Künstliche Wartezeit (Kern hielt 28.11. jedes Ergebnis mindestens 2,4 s zurück) | Zeit bis zum Ergebnis | vermieden (Code, nachgeprüft 8.12., WW-0148): Kern wartet nach der Antwort höchstens 0,4 s gegen Flackern (`ScanFlow.swift`, `minimumDuration: 0.4`), die App setzt keine eigene Mindestdauer; Kaufstellen nur Jahres- und Monats-Abo. Test `Tests/WW0148NoExtrasNoWaitTests.swift`; Zeit am Gerät unbelegt | alte Fassung F2 |
 
 ## 8. Datenblatt (auch in `APP.md`)
 
