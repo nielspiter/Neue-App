@@ -2,8 +2,8 @@ import XCTest
 import PhotoCore
 @testable import GainPlate
 
-/// F13-Listen-weg (Masterplan Nr. 1, E10): keine Vitamin- und Mineralstoff-Liste auf „Plan fertig“.
-/// Im Detail eines Lebensmittels bleiben die Werte hinter „Weitere Nährwerte“ (eine Ebene tiefer, GP-0131).
+/// F13-ganz-weg (Masterplan Nr. 1, E10): keine Vitamin- und Mineralstoff-Liste in Stufe 2, weder auf „Plan fertig“
+/// noch im Detail eines Lebensmittels.
 final class Z2Gp0193VitaminListsTests: XCTestCase {
     func testPlanRevealShowsNoMicroList() {
         XCTAssertFalse(Z2PlanMicros.enabled)
@@ -16,9 +16,10 @@ final class Z2Gp0193VitaminListsTests: XCTestCase {
         XCTAssertFalse(Z2PlanMicros.shows(plan: plan, on: true, defaults: d))
     }
 
-    func testFoodDetailKeepsMicrosOneLevelDeeper() throws {
+    func testFoodDetailShowsNoMicrosInStage2() throws {
         let source = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Sources/Views/FoodLookupSection.swift"), encoding: .utf8)
-        XCTAssertTrue(source.contains("Z2MoreNutrientsLink {"), "Detail: Werte hinter „Weitere Nährwerte“")
+        XCTAssertTrue(source.contains("if Z2Vitamins.showsInFoodDetail { microSection }"), "Stufe 2: Liste nur über die Regel")
+        XCTAssertFalse(Z2Vitamins.showsInFoodDetail, "F13 ganz weg: auch im Detail keine Liste")
     }
 }

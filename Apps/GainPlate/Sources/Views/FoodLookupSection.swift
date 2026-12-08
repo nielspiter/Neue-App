@@ -318,7 +318,8 @@ struct PortionSheet: View {
                 if stage2Amounts {
                     Z2MoreNutrientsLink {
                         nutrientSection
-                        microSection
+                        // F13-ganz-weg: keine Vitamin-/Mineralstoff-Liste in Stufe 2.
+                        if Z2Vitamins.showsInFoodDetail { microSection }
                     }
                 } else {
                     nutrientSection
