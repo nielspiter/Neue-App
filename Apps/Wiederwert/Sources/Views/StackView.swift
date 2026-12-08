@@ -29,6 +29,8 @@ struct StackView: View {
     @State private var allCheckQueue: [ClosetItem]?
     /// WW-0094: Karte „Deine Handschrift“ noch zeigen (nach Antwort sofort weg).
     @State private var signatureAsk = true
+    /// WW-0091: Blatt „Preise anpassen“.
+    @State private var showBulkPrice = false
     /// WW-0032 (nahe Fassung): Je Teil einmal gerechnet und gemerkt, damit der Stapel mit vielen Teilen flott bleibt.
     @State private var cache = StackDerivedCache()
     private var seasonHint: SeasonHint? { newSurface ? cache.season() : Selling.seasonHint(items) }
@@ -149,6 +151,10 @@ struct StackView: View {
             .sheet(isPresented: Binding(get: { allCheckQueue != nil }, set: { if !$0 { allCheckQueue = nil } })) {
                 AllCheckSheet(queue: allCheckQueue ?? [])
             }
+            // WW-0091: „Preise anpassen“.
+            .sheet(isPresented: $showBulkPrice) {
+                BulkPriceSheet(items: items, now: .now)
+            }
             .navigationDestination(item: $openedPlan) { SellPlanView(item: $0) }
             .navigationDestination(item: $soldPlan) { SellPlanView(item: $0, asksSold: true) }
             // Bildfolgen echter Aufgaben: Der Bestand wird beim Start neu angelegt; sobald er da ist, das Teil der Szene öffnen.
@@ -193,6 +199,12 @@ struct StackView: View {
                                 // WW-0092: Teile mit offenen Angaben nacheinander prüfen.
                                 Button { allCheckQueue = AllCheck.queue(items) } label: {
                                     Label(T("allcheck.title"), systemImage: "checklist")
+                                }
+                            }
+                            if newSurface, !BulkPrice.candidates(items).isEmpty {
+                                // WW-0091: Preise für mehrere Teile anpassen.
+                                Button { showBulkPrice = true } label: {
+                                    Label(T("bulkPrice.title"), systemImage: "tag")
                                 }
                             }
                         } label: {
