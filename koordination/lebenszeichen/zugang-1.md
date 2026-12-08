@@ -111,3 +111,4 @@
 2026-12-08 03:41 UTC | Konto 1 Dauerlauf Wiederwert: zusammengeführt DA-Z2-0017 (#346), WW-0100 (#349); grün gemeldet PR 350 (0102), 351 (0106), 352 (0105); im Lauf 0103, 0104, 0107–0111; WW-0111 (Fotostapel-Oberfläche) selbst angelegt
 2026-12-08 03:48 UTC | Konto 1 Dauerlauf GainPlate: GP-0189 (Grundpaket) und GP-0190 zusammengeführt; GP-0191 einziger GainPlate-Lauf (PR 354); danach F7-Zweige A/B/C als zurückgehaltene PRs; Testzeit 7 Tage gebaut (nicht vor 12.12.)
 - 2026-12-08 04:15 UTC Wecker: Wächter gestartet; seit 03:15 eingemischt GP 345/347(GP-0165)/348/354, WW 346/349/350–353/355/356; Fotolauf GainPlate 47980906195 läuft.
+2026-12-08 04:54 UTC | Konto 1 Dauerlauf GainPlate: GP-0191, GP-0192 zusammengeführt; F7-A/B/C grün und zurückgehalten (357/359/361); F13-Listen-weg in der CI (363); Tabelle F1–F14 nachgeführt; wartet auf Fotolauf für GP-0160
