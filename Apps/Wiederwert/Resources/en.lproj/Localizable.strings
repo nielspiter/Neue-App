@@ -387,6 +387,20 @@
 "profile.shipping" = "Shipping in listing";
 "profile.boersen" = "Marketplaces and details";
 "profile.boersen.none" = "Not set up yet. Wiederwert asks once, the first time you share.";
+/* WW-0082: Häkchen-Tafel */
+"board.menu" = "List on several marketplaces";
+"board.pick.title" = "Choose items";
+"board.pick.note" = "Next you choose the marketplaces for each item. Sold items are not shown here.";
+"board.empty" = "No item qualifies right now: sold or unrecognised items cannot be listed.";
+"board.pick.next" = "Next (%d)";
+"board.title" = "Where to list?";
+"board.listed" = "%@: already listed";
+"board.row.hint" = "Turns all marketplaces of this item on or off.";
+"board.create" = "Create listings (%d)";
+"board.progress" = "Listing %1$d of %2$d";
+"board.next" = "Next one";
+"board.finish" = "Done";
+"board.done" = "All listings are prepared.";
 "boerse.setup.title" = "Where do you sell?";
 "boerse.setup.lead" = "Set this up once and Wiederwert won't ask again. Preselected for %@. You only sign in to the marketplace apps, never to Wiederwert.";
 "boerse.country.de" = "Germany";
@@ -405,6 +419,13 @@
 "boerse.setup.vb.no" = "Fixed price";
 "boerse.setup.privacy" = "Wiederwert keeps your marketplaces, postcode, shipping and price choice in the app on your device, like your items; an iPhone or computer backup includes them. They are not sent with the photos for the AI analysis. You can change them in your profile.";
 "boerse.setup.finish" = "Done";
+/* WW-0081: eBay verbinden */
+"ebay.connect.title" = "List directly on eBay";
+"ebay.connect.lead" = "Sign in to eBay once. You only enter your password at eBay; Wiederwert receives a permission that stays on this device only.";
+"ebay.connect.button" = "Connect to eBay";
+"ebay.connect.until" = "Connected until %@";
+"ebay.connect.disconnect" = "Disconnect";
+"ebay.connect.failed" = "Connecting did not work. The copy buttons below still work.";
 "boerse.card.title" = "List on marketplaces";
 "boerse.card.lead" = "Copy field by field; the marketplace opens along with it (app or website). You post the listing yourself, with no sign-in in Wiederwert.";
 "boerse.card.change" = "Change marketplaces";

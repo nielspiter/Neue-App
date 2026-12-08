@@ -387,6 +387,20 @@
 "profile.shipping" = "Versandart im Inserat";
 "profile.boersen" = "Börsen und Angaben";
 "profile.boersen.none" = "Noch nicht eingerichtet. Wiederwert fragt einmal beim ersten Weitergeben.";
+/* WW-0082: Häkchen-Tafel */
+"board.menu" = "Bei mehreren Börsen einstellen";
+"board.pick.title" = "Teile wählen";
+"board.pick.note" = "Danach wählst du je Teil die Börsen. Verkaufte Teile stehen hier nicht.";
+"board.empty" = "Gerade kommt kein Teil infrage: Verkaufte oder nicht erkannte Teile lassen sich nicht einstellen.";
+"board.pick.next" = "Weiter (%d)";
+"board.title" = "Wo einstellen?";
+"board.listed" = "%@: schon eingestellt";
+"board.row.hint" = "Schaltet alle Börsen dieses Teils an oder aus.";
+"board.create" = "Inserate erstellen (%d)";
+"board.progress" = "Inserat %1$d von %2$d";
+"board.next" = "Weiter zum nächsten";
+"board.finish" = "Fertig";
+"board.done" = "Alle Inserate sind vorbereitet.";
 "boerse.setup.title" = "Wo stellst du ein?";
 "boerse.setup.lead" = "Einmal einrichten, danach fragt Wiederwert nicht mehr. Vorausgewählt für %@. Anmelden musst du dich nur in den Apps der Börsen, nie in Wiederwert.";
 "boerse.country.de" = "Deutschland";
@@ -405,6 +419,13 @@
 "boerse.setup.vb.no" = "Festpreis";
 "boerse.setup.privacy" = "Börsen, Postleitzahl, Versand und VB speichert Wiederwert in der App auf deinem Gerät, wie deine Teile; eine iPhone- oder Computer-Sicherung enthält sie mit. Sie gehen nicht mit den Fotos zur KI-Auswertung. Ändern kannst du sie im Profil.";
 "boerse.setup.finish" = "Fertig";
+/* WW-0081: eBay verbinden */
+"ebay.connect.title" = "Direkt bei eBay einstellen";
+"ebay.connect.lead" = "Melde dich einmal bei eBay an. Dein Passwort gibst du nur bei eBay ein; Wiederwert bekommt eine Erlaubnis, die nur auf diesem Gerät liegt.";
+"ebay.connect.button" = "Mit eBay verbinden";
+"ebay.connect.until" = "Verbunden bis %@";
+"ebay.connect.disconnect" = "Trennen";
+"ebay.connect.failed" = "Die Verbindung hat nicht geklappt. Die Kopier-Knöpfe unten gehen weiter.";
 "boerse.card.title" = "Bei den Börsen einstellen";
 "boerse.card.lead" = "Feld für Feld kopieren, die Börse öffnet sich dazu (App oder Webseite). Einstellen tust du selbst, ohne Anmeldung in Wiederwert.";
 "boerse.card.change" = "Börsen ändern";

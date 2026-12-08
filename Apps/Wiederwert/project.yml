@@ -41,6 +41,9 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
+        # WW-0081: eBay-Anmeldung. Werte nur aus den Einstellungen der CI (Niels trägt sie ein), nie im Repo.
+        EbayClientID: $(EBAY_CLIENT_ID)
+        EbayRuName: $(EBAY_RUNAME)
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.wiederwert
