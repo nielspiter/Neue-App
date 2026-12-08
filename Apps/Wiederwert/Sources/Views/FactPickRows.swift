@@ -86,6 +86,12 @@ struct FactPickRows: View {
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    // WW-0146 (A8): „weil …“ je Angabe.
+                    if let because = FactPick.because(row.field, analysis: analysis, value: row.value) {
+                        Text(because).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 if !large { Spacer(minLength: style.spacing.s) }
                 Text(row.shownValue)
@@ -106,7 +112,8 @@ struct FactPickRows: View {
         }
         .buttonStyle(.plain)
         // WW-0018: Mängel stehen sonst nur im Bild, nicht im Vorlesetext; der Hinweis sagt, was das Antippen tut.
-        .accessibilityLabel(row.label + ": " + row.shownValue + (row.field == .condition && !flaws.isEmpty ? ". " + T("factpick.flaws", flaws) : ""))
+        .accessibilityLabel(row.label + ": " + row.shownValue + (row.field == .condition && !flaws.isEmpty ? ". " + T("factpick.flaws", flaws) : "")
+                            + (FactPick.because(row.field, analysis: analysis, value: row.value).map { ". " + $0 } ?? ""))
         .accessibilityValue(row.isConfirmed ? T("check.ok") : T("check.tap"))
         .accessibilityHint(T("factpick.hint"))
     }

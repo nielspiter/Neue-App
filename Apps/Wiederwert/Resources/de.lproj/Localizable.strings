@@ -315,6 +315,9 @@
 "check.ok" = "Stimmt";
 "check.tap" = "Antippen";
 "factpick.hint" = "Öffnet die Auswahl.";
+/* WW-0146 */
+"factpick.because" = "Weil: %@";
+"factpick.because.noFlaws" = "Weil auf dem Foto keine Mängel zu sehen sind";
 "factpick.flaws" = "Mängel: %@";
 "check.change" = "Etwas stimmt nicht? Angaben ändern";
 "check.platform" = "Plattform";

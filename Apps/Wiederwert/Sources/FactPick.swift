@@ -12,6 +12,21 @@ enum FactPick {
         case brand, size, condition
     }
 
+    /// WW-0146 (Messlatte A8): kurze Begründung je Zeile, „weil …“: Fundstelle im Foto (Marke, Größe) oder beim Zustand,
+    /// dass keine Mängel zu sehen sind. `nil` = nichts behauptet (Zeile zeigt „bitte wählen“) oder keine Fundstelle.
+    static func because(_ field: Field, analysis: ResaleAnalysis, value: String?) -> String? {
+        guard value != nil else { return nil }
+        switch field {
+        case .brand, .size:
+            let raw = field == .brand ? analysis.evidence?.brand : analysis.evidence?.size
+            let spot = (raw ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            return spot.isEmpty ? nil : T("factpick.because", spot)
+        case .condition:
+            let flaws = analysis.condition.flaws.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            return flaws.isEmpty ? T("factpick.because.noFlaws") : nil
+        }
+    }
+
     /// Kennungen, die als Auswahlzeile erscheinen und darum nicht noch einmal als Abhak-Zeile.
     static let fieldIDs: Set<String> = Set(Field.allCases.map(\.rawValue))
 
