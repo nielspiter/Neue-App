@@ -4,12 +4,12 @@ Neue Oberfläche, Stufe 2 (`-newSurface YES -surfaceStage2 YES`), Beispieldaten,
 
 | Feld | Wert |
 | --- | --- |
-| Fotolauf | GitHub Actions „Bildschirmfotos“, Lauf 48081453466 (8.12.2026, abgelegt mit `0c60d894`) |
-| Code-Stand | `a29d4f66` auf `claude/project-thread-rszyxa` (nach GP-0220–0228, letzter App-Code vor den Fotos; kein App-Code zwischen Stand und Ablage) |
+| Fotolauf | GitHub Actions „Bildschirmfotos“, Lauf 48116867167 (8.12.2026, zweiter Anlauf nach 48112841267 ohne Mac; abgelegt mit `a8ac21d6`) |
+| Code-Stand | `33dadb47` auf `claude/project-thread-rszyxa` (nach GP-0230–0243; danach nur die Ablage, kein App-Code) |
 | Auswahl | `[fotos:privat-s2-beleg-,privat-s2-foto-ergebnis-,privat-s2-xxl-,privat-s2-eintragen-s2-hell,privat-schutz-,privat-gp0152-gewichtsverlauf-s2-,privat-d291-erinnerungen-s2-]` und die Bildpaare aus `Z2GesamtBildpaare.fotoAuswahl` |
-| Ablage | verschlüsselt: `qa/privat/GainPlate-auswahl-1.enc` (99 Fotos, ein Teil) (nicht veröffentlichte Oberfläche, nie nach `docs/screenshots`) |
-| Prüfstand | **Foto vorhanden, Inhalt ungeprüft.** Den Schlüssel zum Lesen hat dieser Zugang nicht. Was je Foto zu sehen sein muss: `Apps/GainPlate/Sources/Z2BelegChecklist.swift` (`mussZeigen`). |
-| Vorgänger | Lauf 48063147429 am Stand `6345e656` (abgelöst; damals ohne Quelle und Stand im Ergebnis (GP-0225), ohne Teil-A-Fotos (GP-0227), Ergebnis-Abschnitte nur hell (GP-0226); Belegfoto 8 nicht sicher am Stand); davor Lauf 48023305149 am Stand `d2d517e6` |
+| Ablage | verschlüsselt: `qa/privat/GainPlate-auswahl-1.enc` (101 Fotos, ein Teil) (nicht veröffentlichte Oberfläche, nie nach `docs/screenshots`) |
+| Prüfstand | **Foto vorhanden, Inhalt ungeprüft.** Den Schlüssel zum Lesen hat dieser Zugang nicht. Was je Foto zu sehen sein muss: `Apps/GainPlate/Sources/Z2BelegChecklist.swift` (`mussZeigen`, seit GP-0234 für alle Nummern 1–8; Kern-Texte in `kernZeigt`). Den Leseschlüssel hat Zugang 2; die Sichtprüfung ist dort beantragt. |
+| Vorgänger | Lauf 48081453466 am Stand `a29d4f66` (abgelöst; damals ohne `privat-s2-beleg-a-daten-gratis` (GP-0232) und `privat-s2-beleg-b2-gemischt` (GP-0233)); davor 48063147429 und 48023305149 |
 
 ## Pflichtfotos
 
@@ -34,15 +34,16 @@ Zuordnung: `Sources/Z2BelegShotsTeilA.swift`, Test `Z2Gp0227BelegTeilATests`.
 | --- | --- | --- |
 | A14 ein klarer Hauptschritt im Ergebnis | `privat-s2-foto-ergebnis-s2-hell`, `…-hell-3-ende` | Foto vorhanden, Inhalt ungeprüft |
 | A15 Verlauf und Erinnerung | `privat-gp0152-gewichtsverlauf-s2-hell`, `privat-d291-erinnerungen-s2-hell` | Foto vorhanden, Inhalt ungeprüft |
-| A17 Datenschutz-Satz vor dem Foto; Export ohne Abo | `privat-s2-beleg-2-kamera`, `privat-s2-beleg-a-daten` | Foto vorhanden, Inhalt ungeprüft |
+| A17 Datenschutz-Satz vor dem Foto; Export ohne Abo | `privat-s2-beleg-2-kamera`, `privat-s2-beleg-a-daten-gratis` (ohne Abo, GP-0232) | Foto vorhanden, Inhalt ungeprüft |
 | A21 Zustimmung vor dem ersten Foto, Rücknahme unter Daten | `privat-s2-beleg-1-zustimmung`, `privat-s2-beleg-a-daten` | Foto vorhanden, Inhalt ungeprüft |
 
 ## Teil B (B1)
 
-Zuordnung: `Sources/Z2BelegShotsTeilB.swift`, Test `Z2Gp0212BelegTeilBTests`.
+Zuordnung: `Sources/Z2BelegShotsTeilB.swift`, Test `Z2Gp0212BelegTeilBTests`; Prüfliste je Foto `Sources/Z2BelegChecklistTeilB.swift` (GP-0230).
 
 | Punkt | Fotos | Prüfstand |
 | --- | --- | --- |
+| B1.2 gemischte Gerichte unsicherer | `privat-s2-beleg-b2-gemischt` (Haferbrei, Werte aus `BasicFoods`, GP-0233) | Foto vorhanden, Inhalt ungeprüft |
 | B1.1 Fett-Frage, Portion | `privat-s2-foto-ergebnis-s2-hell`, `privat-s2-beleg-4-korrigieren` | Foto vorhanden, Inhalt ungeprüft |
 | B1.3 schnell nachtragen ohne Foto | `privat-s2-eintragen-s2-hell` | Foto vorhanden, Inhalt ungeprüft |
 | B1.4 Essstörungs-Hilfe (Schutzfall) | `privat-schutz-heute-s2`, `privat-schutz-foto-ergebnis-s2`, `privat-schutz-plan-s2` | Foto vorhanden, Inhalt ungeprüft |
@@ -59,8 +60,5 @@ Zuordnung: `Sources/Z2BelegShotsTeilB.swift`, Test `Z2Gp0212BelegTeilBTests`.
 - Für private Belegfotos fehlt in der Messlatte eine Ablageregel (nur verschlüsselt, nicht unter `docs/qualitaet/`); bis zur
   Klärung im Messlatten-Strang ist diese Datei der Verweis.
 - Jeder spätere Code, der einen dieser Bildschirme ändert, braucht einen neuen Lauf mit derselben Auswahl. Für die Messlatte
-  zählt der Foto-Stand `a29d4f66`. Er enthält GP-0220–0222 (darum ist die frühere Einschränkung zu Belegfoto 8 erledigt)
-  und GP-0225–0228. Nach den Fotos eingemischt: GP-0229 (PR 466, `5b123b89`, Prüfliste für 7 und 8); ändert keinen
-  Bildschirm. Nach Wortlaut der Messlatte ist der Satz damit knapp älter als der App-Code; der nächste Lauf mit derselben
-  Auswahl behebt das (dann mit `privat-s2-beleg-a-daten-gratis` aus GP-0232 und `privat-s2-beleg-b2-gemischt` aus GP-0233,
-  sobald eingemischt).
+  zählt der Foto-Stand `33dadb47`; zwischen ihm und der Ablage `a8ac21d6` liegt kein App-Code. Die Fotos sind damit neuer als
+  der letzte App-Code (Bedingung 2 der Messlatte „Belegfotos“ erfüllt), aber weiter ungesehen (Bedingung 1).
