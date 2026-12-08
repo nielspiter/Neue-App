@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma`; `Sources/PhotoGrouping.swift` (WW-0095); `SOLL.md` Abschnitt 17 („Oberfläche folgt“). |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine |
-| Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~03:50 UTC); Wiederwert-Strang |
+| Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~03:40 UTC); Wiederwert-Strang |
 | Ergebnis | |
 
-Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026 ~03:50 UTC (aus SOLL.md Abschnitt 17, Auftrag Koordinator: eigene Pakete aus Fahrplan/Soll).
+Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026 ~03:40 UTC (aus SOLL.md Abschnitt 17, Auftrag Koordinator: eigene Pakete aus Fahrplan/Soll).
