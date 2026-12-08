@@ -451,6 +451,8 @@
 "result.open.platform" = "Foto sichern und %@ öffnen";
 "common.done" = "Fertig";
 "tab.bargain" = "Angebot prüfen";
+/* WW-0096: eine große Zahl */
+"stack.ready.money" = "liegen bereit (deine bestätigten Preise, noch nicht verkauft)";
 "stack.total" = "Bestätigte Inseratspreise";
 "paywall.free" = "Ohne Abo bleiben Stapel, Inserate und Verkaufsplan für deine gespeicherten Teile erhalten, auch nach den 3 Gratis-Teilen.";
 "paywall.free.new" = "Ohne Abo bleiben Stapel, Entwürfe und Verkaufsplan für deine gespeicherten Teile erhalten, auch nach den %d Gratis-Teilen.";
@@ -970,5 +972,3 @@
 "pricePref.lower" = "Etwas günstiger";
 "pricePref.same" = "Marktwert";
 "pricePref.higher" = "Etwas teurer";
-/* WW-0096: eine große Zahl */
-"stack.ready.money" = "liegen bereit (deine bestätigten Preise, noch nicht verkauft)";
