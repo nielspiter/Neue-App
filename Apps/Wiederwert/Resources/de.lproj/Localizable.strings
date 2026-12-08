@@ -91,6 +91,11 @@
 "photos.remove" = "Entfernen";
 "photos.add" = "Fotos hinzufügen";
 "photos.note" = "Du wählst in der Galerie mehrere Bilder auf einmal; Wiederwert sieht nur diese. Sie bleiben in der App auf diesem Gerät, bis du sie bei einer Börse einstellst.";
+/* WW-0106 */
+"photos.loading" = "Fotos werden geladen …";
+"photos.failed.title" = "Nicht alle Fotos geladen";
+"photos.failed.body" = "Nicht geladen: %d. Liegen die Fotos in iCloud, hilft eine Verbindung zum Internet; dann noch einmal wählen.";
+"photos.failed.ok" = "Verstanden";
 "photos.a11y" = "Foto %d";
 "photos.a11y.main" = "Foto %d, Hauptfoto";
 "result.tips" = "So holst du mehr heraus";
@@ -398,6 +403,23 @@
 "board.row.hint" = "Schaltet alle Börsen dieses Teils an oder aus.";
 "board.create" = "Inserate erstellen (%d)";
 "board.progress" = "Inserat %1$d von %2$d";
+/* WW-0111 */
+"photoStack.menu" = "Fotos sortieren";
+"photoStack.title" = "Fotos sortieren";
+"photoStack.lead" = "Wähle bis zu %d Fotos aus der Galerie. Wiederwert sortiert sie zu Artikeln: Fotos, die kurz hintereinander entstanden sind und sich ähneln, gehören zusammen.";
+"photoStack.pick" = "Fotos wählen";
+"photoStack.pickAgain" = "Andere Fotos wählen";
+"photoStack.sorting" = "Fotos werden sortiert …";
+"photoStack.failed" = "Nicht geladen: %d. Liegen die Fotos in iCloud, hilft eine Verbindung zum Internet.";
+"photoStack.privacy" = "Das Sortieren geschieht auf diesem iPhone. Erst beim Auswerten gehen die Fotos eines Artikels wie bei jedem Foto an den KI-Dienst.";
+"photoStack.found" = "%d Artikel gefunden";
+"photoStack.note" = "In die Auswertung gehen die ersten %d Fotos eines Artikels. Langes Drücken: zusammenlegen oder trennen.";
+"photoStack.item" = "Artikel %1$d · %2$d Fotos";
+"photoStack.check" = "Bitte prüfen";
+"photoStack.analyze" = "Auswerten";
+"photoStack.merge" = "Mit dem nächsten zusammenlegen";
+"photoStack.split" = "Letztes Foto abtrennen";
+"photoStack.ok" = "Passt so";
 "board.next" = "Weiter zum nächsten";
 "board.finish" = "Fertig";
 "board.done" = "Alle Inserate sind vorbereitet.";
@@ -458,6 +480,10 @@
 "boerse.assist.appNotOpened" = "Die App von %@ hat sich nicht geöffnet, darum die Webseite.";
 "boerse.assist.openFailed" = "%@ ließ sich nicht öffnen. Das Feld liegt trotzdem in der Zwischenablage.";
 "boerse.assist.privacy" = "Kopierte Felder legt Wiederwert nur in die Zwischenablage dieses iPhones, nicht auf deine anderen Geräte. iOS entfernt sie nach %d Minuten. Dabei wird nichts übertragen, und Wiederwert meldet sich bei keiner Börse an.";
+/* WW-0106 */
+"boerse.assist.noFacts.title" = "Für dieses Teil fehlt die Auswertung";
+"boerse.assist.noFacts.body" = "Ohne Auswertung gibt es für %@ nichts zu kopieren. Fotografiere das Teil neu oder trage die Angaben im Stapel ein.";
+"boerse.assist.noFacts.back" = "Zurück";
 "boerse.field.photos" = "Fotos";
 "boerse.field.title" = "Titel";
 "boerse.field.category" = "Kategorie";
@@ -538,6 +564,11 @@
 "bulkPrice.stale" = "Seit 14 Tagen online";
 "bulkPrice.apply" = "Übernehmen";
 "bulkPrice.done" = "Preise geändert.";
+/* WW-0106 */
+"bulkPrice.confirm" = "Preise ändern (%d)?";
+"bulkPrice.confirm.yes" = "Ändern (%d)";
+"bulkPrice.undo" = "Rückgängig";
+"bulkPrice.undone" = "Preise wiederhergestellt.";
 "bulkPrice.done.online" = "Preise geändert. %d davon sind schon online: bitte dort auch ändern.";
 "stack.total" = "Bestätigte Inseratspreise";
 "paywall.free" = "Ohne Abo bleiben Stapel, Inserate und Verkaufsplan für deine gespeicherten Teile erhalten, auch nach den 3 Gratis-Teilen.";
@@ -1068,5 +1099,5 @@
 /* WW-0097: Preis-Vorliebe */
 "pricePref.title" = "Vorgewählter Preis";
 "pricePref.lower" = "Etwas günstiger";
-"pricePref.same" = "Marktwert";
+"pricePref.same" = "Mitte der Orientierung";
 "pricePref.higher" = "Etwas teurer";

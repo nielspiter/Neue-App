@@ -1,0 +1,129 @@
+import SwiftUI
+import PhotosUI
+import PhotoCore
+
+/// WW-0111 (nur mit `NewSurface.isOn`): Stapel › „Mehr“ › „Fotos sortieren“. Fotos aus der Galerie wählen (das System
+/// zeigt nur die gewählten), auf dem Gerät zu Artikeln sortieren, unsichere Gruppen prüfen, dann je Artikel auswerten.
+/// Regeln in `PhotoStack`. Ohne eigene Animation; Änderungen über `WWMotion`.
+struct PhotoStackSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Binding var entries: [PhotoStack.Entry]
+    /// Auswertung eines Artikels starten (öffnet den normalen Ablauf mit diesen Fotos).
+    let onAnalyze: (PhotoStack.Entry) -> Void
+
+    @State private var picked: [PhotosPickerItem] = []
+    @State private var sorting = false
+    @State private var failed = 0
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Text(T("photoStack.lead", PhotoStack.maxPhotos)).textRole(.body)
+                        .fixedSize(horizontal: false, vertical: true)
+                    PhotosPicker(selection: $picked, maxSelectionCount: PhotoStack.maxPhotos, matching: .images) {
+                        Label(entries.isEmpty ? T("photoStack.pick") : T("photoStack.pickAgain"), systemImage: "photo.stack")
+                            .frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
+                    }
+                    .disabled(sorting)
+                    if sorting {
+                        HStack(spacing: 8) {
+                            ProgressView()
+                            Text(T("photoStack.sorting")).textRole(.note).foregroundStyle(Color.quietText)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                    if failed > 0 {
+                        Text(T("photoStack.failed", failed)).textRole(.note).foregroundStyle(Color.openText)
+                    }
+                } footer: {
+                    Text(T("photoStack.privacy"))
+                }
+                if !entries.isEmpty {
+                    Section {
+                        ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
+                            row(entry, index: index)
+                        }
+                    } header: {
+                        Text(T("photoStack.found", entries.count))
+                    } footer: {
+                        Text(T("photoStack.note", PhotoStack.maxScanPhotos))
+                    }
+                }
+            }
+            .navigationTitle(T("photoStack.title"))
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+            }
+            .onChange(of: picked) { _, new in
+                guard !new.isEmpty else { return }
+                sort(new)
+            }
+        }
+    }
+
+    private func row(_ entry: PhotoStack.Entry, index: Int) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Text(T("photoStack.item", index + 1, entry.photos.count)).textRole(.bodyStrong)
+                if entry.uncertain {
+                    Text(T("photoStack.check")).textRole(.note).foregroundStyle(Color.openText)
+                }
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(Array(entry.photos.enumerated()), id: \.offset) { _, data in
+                        ItemThumb(data: data, size: 48)
+                    }
+                }
+            }
+            .accessibilityHidden(true)
+            Button {
+                Haptics.tap()
+                onAnalyze(entry)
+            } label: {
+                Label(T("photoStack.analyze"), systemImage: "sparkles")
+                    .frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
+            }
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .contain)
+        .contextMenu { actions(index) }
+        .accessibilityActions { actions(index) }
+    }
+
+    @ViewBuilder
+    private func actions(_ index: Int) -> some View {
+        if index + 1 < entries.count {
+            Button(T("photoStack.merge")) { change(PhotoStack.mergedWithNext(entries, at: index)) }
+        }
+        if entries.indices.contains(index), entries[index].photos.count > 1 {
+            Button(T("photoStack.split")) { change(PhotoStack.splitLast(entries, at: index)) }
+        }
+        if entries.indices.contains(index), entries[index].uncertain {
+            Button(T("photoStack.ok")) { change(PhotoStack.confirmed(entries, at: index)) }
+        }
+    }
+
+    private func change(_ list: [PhotoStack.Entry]) {
+        Haptics.tick()
+        WWMotion.change { entries = list }
+    }
+
+    private func sort(_ items: [PhotosPickerItem]) {
+        sorting = true
+        failed = 0
+        Task { @MainActor in
+            var photos: [Data] = []
+            for item in items {
+                if let data = try? await item.loadTransferable(type: Data.self) { photos.append(data) }
+            }
+            let loaded = photos
+            let groups = await Task.detached(priority: .userInitiated) { PhotoGrouping.groups(of: loaded) }.value
+            failed = PhotoStack.failedCount(requested: items.count, loaded: loaded.count)
+            WWMotion.change { entries = PhotoStack.entries(photos: photos, groups: groups) }
+            picked = []
+            sorting = false
+        }
+    }
+}
