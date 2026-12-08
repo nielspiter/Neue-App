@@ -33,7 +33,9 @@ Bauzweig `claude/project-thread-rszyxa`, nur `Apps/GainPlate/`, Stufe 2 nur übe
 | GP-0174 Zahlenarme Ansicht | passt (Schutz) |
 | GP-0175 Serie abschaltbar | passt |
 | GP-0115 / PR 222 Abnehmen | E3 + F10, zurückgehalten |
-| GP-0170 Preismodell | F9, nicht vor 12.12. |
+| GP-0170 Preismodell | F9, nicht vor 12.12.; dabei E5 umsetzen: Testzeit heute 14 Tage (`Recipe.swift:42` `trialDays: 14`, `Config/Store.storekit` `P2W`, Tests `CareStateTests:194`, `PremiumGateTests:109`) → 7 Tage, auch in App Store Connect |
+| E6 Probe-Foto | nichts zu tun: es gibt keinen Probe-Foto-Ablauf im Code (geprüft 8.12.) |
+| GP-0177–0182 | Rückbau E10/E12/E13 und Neubau E11/E14 (Kalender, Soll/Ist), gebaut 8.12., in CI-Reihenfolge |
 
 ## Vorbereitung der Blöcke
 - Block 1 (9.–13.12.): Fragebogen Durchlauf 1 mit F1–F12 (fertig: `docs/masterplan/fragebogen/GainPlate-Durchlauf-01.html`, Artefakt https://claude.ai/artifact/4kK17HVWn9vEr9CagcZR5m, Antworten in Sammlung `antworten`), Kachel-Varianten (E12), Vorschlag Wochen-Anpassung (F2), Preis-Vorschlag (F9), Hinweis Guthaben KI-Prüflauf.
