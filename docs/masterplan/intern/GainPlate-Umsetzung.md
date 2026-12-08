@@ -131,3 +131,6 @@ Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schli
   beide Wege (`kern.consent.local.detail`: „Plan › App und Daten oder Profil › Daten“). Kein Paket nötig. Nach dem Block
   aus der Bewertung 15:30 (GP-0230–0237, alle eingemischt) bleibt allein in der App nichts Belegbares offen: Rest hängt an
   F1/F4/F9/F14/E5/E10 oder am Ansehen der Fotos.
+- Lehre 8.12. 17:12 (klein): Aussage „Kern-Knopf erscheint nur ohne Kamera“ (GP-0240) war falsch, weil nur die ersten
+  Fundstellen gelesen wurden. Bei Aussagen „nur/nie“ über fremden Code immer alle Treffer der Datei prüfen
+  (`git grep -n <name> -- <datei>`), nicht die ersten zwei. Berichtigt in GP-0243.
