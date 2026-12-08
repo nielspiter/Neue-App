@@ -199,6 +199,16 @@ Hauptaufgabe: eine Mahlzeit eintragen, mehrmals am Tag.
 Offen: Ob die Mitte der Menüleiste direkt die Kamera öffnen soll (3 Tipper) oder wie heute das Plus-Blatt (4 Tipper), sagt
 der Masterplan nicht; E13 regelt nur den Inhalt des Blatts.
 
+Prüfung 8.12.2026 (GP-0240, Auftrag Koordinator): E13 lautet „Plus-Blatt nur für Mahlzeiten: Foto, Strichcode, Suchen,
+Gemerkte. Training und Gewicht (auch Zielgewicht) kommen an einen anderen Ort.“ Es regelt den Inhalt, nicht, dass die Mitte
+das Blatt öffnet. Der Umbau „Mitte öffnet die Kamera, die übrigen Wege als Reihe in der Kamera“ geht aber **nicht ohne
+Kern-Änderung**: Die Kamera (`Packages/PhotoCore/.../Capture/CaptureView.swift`) nimmt nur einen einzigen Ausweich-Knopf
+(`ScanConfig.alternateEntry`), und der erscheint nur, wenn die Kamera fehlt oder verweigert ist, nicht im normalen
+Aufnahme-Bild. Eine Reihe mit Strichcode, Suchen und Gemerkten bräuchte im Kern eine Liste solcher Wege, im Aufnahme-Bild
+sichtbar. Ohne sie würde „Mitte öffnet die Kamera“ die anderen Wege von 2 auf mindestens 3 Tipper verlängern. Darum nicht
+gebaut; Vorschlag an den Kern-Strang: `alternateEntries: [AlternateEntry]`, im Aufnahme-Bild als Reihe unter dem
+Auslöser. Danach ist der App-Teil klein (Mitte → Kamera, Reihe aus `Z2PlusSheet.tileOrder` ohne Foto).
+
 ## 8. Datenblatt (ausführlich in `APP.md`)
 
 Was das iPhone verlässt, nur nach der Zustimmung und nur beim Auswerten: Foto (ab Werk 1, höchstens 4, ohne Ort und
