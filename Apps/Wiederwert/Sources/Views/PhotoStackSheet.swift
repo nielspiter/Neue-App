@@ -30,7 +30,8 @@ struct PhotoStackSheet: View {
                         Label(entries.isEmpty ? T("photoStack.pick") : T("photoStack.pickAgain"), systemImage: "photo.stack")
                             .frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
                     }
-                    .disabled(sorting)
+                    // WW-0150: volle Liste: nicht erst sortieren und dann verwerfen.
+                    .disabled(sorting || PhotoStack.isFull(entries))
                     if sorting {
                         HStack(spacing: 8) {
                             ProgressView()
@@ -42,7 +43,11 @@ struct PhotoStackSheet: View {
                         Text(T("photoStack.failed", failed)).textRole(.note).foregroundStyle(Color.openText)
                     }
                     if dropped > 0 {
-                        Text(T("photoStack.full", PhotoStack.maxEntries, dropped)).textRole(.note).foregroundStyle(Color.openText)
+                        Text(T("photoStack.full", dropped)).textRole(.note).foregroundStyle(Color.openText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else if PhotoStack.isFull(entries), !sorting {
+                        Text(T("photoStack.fullNow", PhotoStack.maxEntries, PhotoStack.maxTotalPhotos)).textRole(.note)
+                            .foregroundStyle(Color.openText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } footer: {
@@ -203,10 +208,11 @@ struct PhotoStackSheet: View {
             // WW-0127: Neue Fotos kommen hinten dazu; die gespeicherte Liste wird nie still ersetzt.
             // WW-0139: höchstens `PhotoStack.maxEntries` Artikel; was nicht passt, sagt ein Hinweis.
             let result = PhotoStack.appendedLimited(entries, PhotoStack.entries(photos: photos, groups: groups))
+            let added = result.entries.count - entries.count
             WWMotion.change { entries = result.entries }
             dropped = result.dropped
-            // WW-0124: Ergebnis auch für VoiceOver.
-            Announce.say(PhotoStack.summary(found: groups.count, failed: failed))
+            // WW-0124: Ergebnis auch für VoiceOver. WW-0150: übernommene Zahl und, wenn etwas fehlt, der Hinweis.
+            Announce.say(PhotoStack.announcement(added: added, failed: failed, dropped: result.dropped))
             picked = []
             sorting = false
         }

@@ -443,7 +443,9 @@
 "photoStack.undo" = "Undo";
 "photoStack.restored" = "The item is back in the list.";
 /* WW-0139 */
-"photoStack.full" = "The list is full (at most %1$d items). %2$d items did not fit; analyse some first, then choose those photos again.";
+"photoStack.full" = "The list is full: %d items did not fit, the ones sorted last. Analyse some first, then choose the remaining photos.";
+/* WW-0150 */
+"photoStack.fullNow" = "The list is full (at most %1$d items or %2$d photos). Analyse some first, then you can choose more photos.";
 /* WW-0124 */
 "photoStack.summary" = "%d items found.";
 "photoStack.summary.failed" = "%1$d items found, %2$d photos not loaded.";

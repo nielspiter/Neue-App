@@ -165,7 +165,8 @@ struct RootView: View {
             guard photoStackLoaded, signature != photoStackSaved else { return }
             try? await Task.sleep(nanoseconds: PhotoStackStore.saveDelay)
             guard !Task.isCancelled else { return }
-            await PhotoStackStore.saveInBackground(photoStack)
+            await PhotoStackStore.saveInBackground(photoStack, ticket: PhotoStackStore.ticket())
+            guard !Task.isCancelled else { return }
             photoStackSaved = signature
         }
         // WW-0141: Beim Verlassen der App sofort sichern (die Wartezeit fürs Entprellen könnte sonst abgeschnitten werden).
@@ -173,8 +174,21 @@ struct RootView: View {
             guard phase == .background, photoStackLoaded else { return }
             let signature = PhotoStackStore.signature(photoStack)
             guard signature != photoStackSaved else { return }
-            PhotoStackStore.save(photoStack)
+            // WW-0150: im Hintergrund schreiben, mit Schonfrist von iOS; neuere Nummer gewinnt gegen ältere Aufträge.
+            let entries = photoStack
+            let ticket = PhotoStackStore.ticket()
             photoStackSaved = signature
+            let grace = UIApplication.shared.beginBackgroundTask(withName: "photoStack", expirationHandler: nil)
+            Task {
+                await PhotoStackStore.saveInBackground(entries, ticket: ticket)
+                if grace != .invalid { UIApplication.shared.endBackgroundTask(grace) }
+            }
+        }
+        // WW-0150: „Alle Daten löschen“ leert auch die offene Liste (sonst schriebe die nächste Änderung sie zurück).
+        .onReceive(NotificationCenter.default.publisher(for: PhotoStackStore.clearedNotification)) { _ in
+            photoStack = []
+            photoStackSaved = []
+            activePhotoEntry = nil
         }
         .reviewPrompt(core: core, isBusy: showScan || showBargain)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in

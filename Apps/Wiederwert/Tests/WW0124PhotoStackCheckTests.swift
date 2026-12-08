@@ -17,7 +17,7 @@ final class WW0124PhotoStackCheckTests: XCTestCase {
         let check = try XCTUnwrap(text.range(of: "WW-0124/0127: Prüfen, Zusammenlegen und Entfernen sichtbar"))
         let block = text[check.upperBound...].prefix(800)
         XCTAssertTrue(block.contains("photoStack.ok") && block.contains("photoStack.split"))
-        XCTAssertTrue(text.contains("Announce.say(PhotoStack.summary(found: groups.count, failed: failed))"))
+        XCTAssertTrue(text.contains("Announce.say(PhotoStack.announcement(added: added, failed: failed, dropped: result.dropped))"), "WW-0150: Ansage mit übernommener Zahl")
     }
 
     func testTexteZweisprachig() throws {

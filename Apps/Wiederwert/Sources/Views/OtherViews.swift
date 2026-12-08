@@ -358,8 +358,8 @@ struct ProfileScreen: View {
         ListingSignature.reset()
         // WW-0081: eBay-Zeichen aus dem Schlüsselbund entfernen.
         EbayTokenStore().delete()
-        // WW-0117: Warteschlange von „Fotos sortieren“.
-        PhotoStackStore.clear()
+        // WW-0117: Warteschlange von „Fotos sortieren“. WW-0150: auch die offene Liste, ältere Schreibaufträge verfallen.
+        PhotoStackStore.clearAll()
         HandoverClipboard.clearIfOwn()
     }
 }

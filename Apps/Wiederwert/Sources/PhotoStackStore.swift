@@ -41,9 +41,43 @@ enum PhotoStackStore {
         await Task.detached(priority: .utility) { PhotoStackStore.load(base: base) }.value
     }
 
-    /// WW-0128: außerhalb des Hauptfadens speichern.
-    static func saveInBackground(_ entries: [PhotoStack.Entry], base: URL? = nil) async {
-        await Task.detached(priority: .utility) { PhotoStackStore.save(entries, base: base) }.value
+    /// WW-0128: außerhalb des Hauptfadens speichern. WW-0150: mit `ticket` schreibt ein älterer Auftrag nie über einen neueren.
+    static func saveInBackground(_ entries: [PhotoStack.Entry], ticket: Int? = nil, base: URL? = nil) async {
+        await Task.detached(priority: .utility) {
+            if let ticket { PhotoStackStore.save(entries, ticket: ticket, base: base) } else { PhotoStackStore.save(entries, base: base) }
+        }.value
+    }
+
+    // MARK: WW-0150: Reihenfolge der Schreibaufträge
+
+    private static let order = NSLock()
+    private static var issued = 0
+    private static var written = 0
+
+    /// Nummer für den nächsten Schreibauftrag, in der Reihenfolge, in der die Ansicht ihn auslöst.
+    static func ticket() -> Int {
+        order.lock(); defer { order.unlock() }
+        issued += 1
+        return issued
+    }
+
+    /// Schreibt nur, wenn kein neuerer Auftrag schon geschrieben hat. Leere Liste = Datei entfernen.
+    /// Gibt zurück, ob geschrieben wurde.
+    @discardableResult
+    static func save(_ entries: [PhotoStack.Entry], ticket: Int, base: URL? = nil) -> Bool {
+        order.lock(); defer { order.unlock() }
+        guard ticket > written else { return false }
+        written = ticket
+        save(entries, base: base)
+        return true
+    }
+
+    /// WW-0150: „Alle Daten löschen“: Datei weg, ältere Schreibaufträge verfallen, die offene Liste leert sich.
+    static let clearedNotification = Notification.Name("wiederwert.photoStack.cleared")
+
+    static func clearAll() {
+        save([], ticket: ticket())
+        NotificationCenter.default.post(name: clearedNotification, object: nil)
     }
 
     static func clear(base: URL? = nil) {
