@@ -13,6 +13,10 @@ struct RootView: View {
     @State private var capReached: AnalysisStart?
     /// WW-0019 (nahe Fassung): letzte fehlgeschlagene Auswertung als ruhiger Hinweis auf dem Stapel.
     @State private var failureNotice: QuietNotice?
+    /// WW-0111: Fotostapel (Warteschlange der sortierten Artikel) und die Fotos für die nächste Auswertung.
+    @State private var photoStack: [PhotoStack.Entry] = []
+    @State private var showPhotoStack = false
+    @State private var scanPreset: [UIImage] = []
 
     var body: some View {
         TabShell(
@@ -21,7 +25,7 @@ struct RootView: View {
                     StackView(onScan: { openScan() }, failureNotice: failureNotice, onFailureNotice: { action in
                         failureNotice = nil
                         if action == .scan { openScan() }
-                    })
+                    }, onPhotoStack: NewSurface.isOn ? { showPhotoStack = true } : nil)
                 },
                 ShellTab(id: "bargain", title: T("tab.bargain"), systemImage: "magnifyingglass") {
                     BargainView(onCheck: { openScan(bargain: true) })
@@ -58,6 +62,8 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<ResaleAnalysis, ItemResultView>(
                 config: AppRecipe.scanConfig(answers: OnboardingStore.load()),
+                // WW-0111: Fotos eines sortierten Artikels aus dem Fotostapel statt der Kamera (sonst leer wie bisher).
+                presetImages: scanPreset,
                 // W-14: Als Gratis-Teil zählt nur ein brauchbares, echtes Ergebnis. Bei Netz-, Guthaben- oder Dienstfehlern
                 // zeigt der Kern die Fehlerseite mit „Noch einmal“ und zählt nichts; diese Stelle wird dann nie erreicht.
                 // Faire Obergrenze: Dieselbe Stelle zählt jede gelungene Auswertung für dieses iPhone (`FairCap.noteResult`).
@@ -105,6 +111,29 @@ struct RootView: View {
         // „Noch einmal so ein Teil“ gilt für eine Runde: Mit dem Schließen der Kamera endet die Vorlage.
         .onChange(of: showScan) { _, open in
             if !open { RepeatStore.pending = nil }
+            // WW-0111: Nach der Auswertung eines Artikels aus dem Fotostapel geht es mit den übrigen weiter.
+            if !open, !scanPreset.isEmpty {
+                scanPreset = []
+                if !photoStack.isEmpty {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showPhotoStack = true }
+                }
+            }
+        }
+        .sheet(isPresented: $showPhotoStack) {
+            PhotoStackSheet(entries: $photoStack) { entry in
+                showPhotoStack = false
+                let images = PhotoStack.scanImages(entry)
+                // Zwei Blätter gleichzeitig gehen verloren: erst schließen, dann den Ablauf öffnen.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    guard !images.isEmpty else { return }
+                    // An der fairen Grenze bleibt der Artikel in der Warteschlange; `openScan` zeigt den ruhigen Satz.
+                    if FairCap.start(core) == .allowed {
+                        photoStack = PhotoStack.removing(entry.id, from: photoStack)
+                        scanPreset = images
+                    }
+                    openScan()
+                }
+            }
         }
         .reviewPrompt(core: core, isBusy: showScan || showBargain)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
@@ -138,6 +167,7 @@ struct RootView: View {
         let start: AnalysisStart = FairCap.start(core)
         guard start == .allowed else {
             RepeatStore.pending = nil
+            scanPreset = []
             capReached = start
             return
         }
