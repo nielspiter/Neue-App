@@ -925,10 +925,11 @@ struct StackItemView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Button {
-                // WW-0070: Beim ersten Weitergeben einmal die Börsen einrichten; danach geht es von selbst weiter.
+                // WW-0070/0163: Beim dritten Weitergeben einmal die Börsen einrichten; vorher und danach geht es von selbst weiter.
                 if BoerseSetup.needsSetup() {
                     showBoerseSetup = true
                 } else {
+                    if NewSurface.isOn { BoerseSetup.noteHandover() }
                     handOver(analysis)
                 }
             } label: {

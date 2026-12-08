@@ -1066,11 +1066,12 @@ struct ItemResultView: View {
             scrollToPriceTick += 1
             return
         }
-        // WW-0070: Beim ersten Weitergeben einmal die Börsen einrichten; danach geht es von selbst weiter.
+        // WW-0070/0163: Beim dritten Weitergeben einmal die Börsen einrichten; vorher und danach geht es von selbst weiter.
         if BoerseSetup.needsSetup(surfaceOn: newSurface) {
             showBoerseSetup = true
             return
         }
+        if newSurface { BoerseSetup.noteHandover() }
         // WW-0102: Weitergeben ist der eigene Schritt; ab hier gilt der vorgewählte Preis als bewusst gewählt.
         pricePreselected = false
         // Bei ausgeschaltetem Schalter nichts vorbereiten: das Verhalten bleibt wie bisher.
