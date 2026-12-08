@@ -145,6 +145,9 @@
 "plan.more" = "Weitere Aktionen";
 /* WW-0104 */
 "a11y.copied" = "%@ kopiert";
+/* WW-0153 */
+"a11y.sold" = "Als verkauft eingetragen.";
+"a11y.shipped" = "Als verschickt eingetragen.";
 "a11y.curve.summary" = "Vom %1$@ bis %2$@: %3$d Verkäufe, zusammen %4$@";
 "stack.more.hint" = "Als Tabelle teilen, mehrere Börsen, alle prüfen, Preise anpassen";
 "plan.stepBack" = "Einen Schritt zurück";

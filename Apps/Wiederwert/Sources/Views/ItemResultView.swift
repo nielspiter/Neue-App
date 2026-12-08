@@ -950,6 +950,8 @@ struct ItemResultView: View {
                             // WW-0059: Verweigerter Fotozugriff bekommt den Hinweis mit dem Weg in die Einstellungen.
                             if let denied = ShareFailure.afterSaveFailed() {
                                 shareNotice = denied.notice(platformName: platform.name)
+                            } else {
+                                Announce.say(T("result.photo.missing", platform.name))  // WW-0153
                             }
                             photoMissing = true
                         }
@@ -1192,6 +1194,8 @@ struct ItemResultView: View {
         }
         beforeHandover = nil
         undone = true
+        // WW-0153 (A19): Der Knopf mit dem Fokus verschwindet; die Zeile darunter wird angesagt.
+        Announce.say(isDemo ? T("result.undo.done") : T("result.undo.done") + " " + T("result.undo.counted"))
         // W-12: Der eben kopierte Text gehörte zum entfernten Teil.
         HandoverClipboard.enter(owner: clipboardOwner)
     }

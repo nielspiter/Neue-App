@@ -145,6 +145,9 @@
 "plan.more" = "More actions";
 /* WW-0104 */
 "a11y.copied" = "%@ copied";
+/* WW-0153 */
+"a11y.sold" = "Marked as sold.";
+"a11y.shipped" = "Marked as shipped.";
 "a11y.curve.summary" = "From %1$@ to %2$@: %3$d sales, %4$@ in total";
 "stack.more.hint" = "Share as table, several marketplaces, check all, adjust prices";
 "plan.stepBack" = "Go back one step";

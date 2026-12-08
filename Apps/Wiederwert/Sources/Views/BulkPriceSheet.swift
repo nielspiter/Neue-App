@@ -100,6 +100,7 @@ struct BulkPriceSheet: View {
         Haptics.tick()
         self.before = nil
         doneNote = T("bulkPrice.undone")
+        Announce.say(T("bulkPrice.undone"))  // WW-0153
     }
 
     private func apply() {
