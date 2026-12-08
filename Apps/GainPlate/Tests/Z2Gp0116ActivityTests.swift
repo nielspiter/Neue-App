@@ -147,7 +147,8 @@ final class Z2Gp0116ActivityTests: XCTestCase {
         XCTAssertFalse(Z2Activity.showsBurned(.protectionCase))
         XCTAssertFalse(Z2Activity.showsBurned(.fewNumbersOnly))
         XCTAssertTrue(Z2Activity.showsBurned(.normal))
-        let page = Z2Activity.burnedPage(active: { true }, healthAvailable: { true })
+        // GP-0191: Regel weiter geprüft, als wäre `addsToGoal` an.
+        let page = Z2Activity.burnedPage(active: { true }, healthAvailable: { true }, enabled: { true })
         XCTAssertTrue(page.isVisible(base()))
         XCTAssertFalse(page.isVisible(base(ed: "yes")), "Essstörung: keine Ziel-Frage")
         XCTAssertFalse(page.isVisible(base(ed: "skip")))
