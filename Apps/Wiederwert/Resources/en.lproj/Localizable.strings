@@ -426,6 +426,9 @@
 "photoStack.ok" = "Looks right";
 /* WW-0117 */
 "photoStack.remove" = "Remove from the list";
+/* WW-0124 */
+"photoStack.summary" = "%d items found.";
+"photoStack.summary.failed" = "%1$d items found, %2$d photos not loaded.";
 "board.next" = "Next one";
 "board.finish" = "Done";
 "board.done" = "All listings are prepared.";
