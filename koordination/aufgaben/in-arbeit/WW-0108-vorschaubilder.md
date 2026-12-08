@@ -8,6 +8,6 @@
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12., zwischen 02:50 und 03:40 UTC); Wiederwert-Strang |
-| Ergebnis | Zweig claude/konto1-ww-0108 (Opus), Tests `WW0108ThumbCacheTests` (5, darunter 500 Teile × 10 Neuzeichnen); Wegwerf-Lauf läuft. |
+| Ergebnis | PR 353 (https://github.com/nielspiter/Neue-App/pull/353), Zweig claude/konto1-ww-0108, Opus. Wegwerf-Lauf 47979882848 grün, 633 Tests (`WW0108ThumbCacheTests`). |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026 ~03:20 UTC (Messlatte selbst angewandt, Auftrag Koordinator).
