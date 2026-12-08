@@ -116,3 +116,4 @@
 - 2026-12-08 05:46 UTC: GainPlate-Fotos abgelegt (3 Teile, 316 Fotos, Fix PR 369, Ablage ohne Mac); GP-0165 fertig, GP-0160 entsperrt; PR 366 (WW-0115) eingemischt; Kern-Sitzung Streaming gestartet.
 2026-12-08 05:44 UTC | Konto 1 Dauerlauf GainPlate: GP-0194 zusammengeführt; GP-0195 in der CI (374); zurückgehalten grün: F1 365, F7 357/359/361, F11 367, F13 363/364; GP-0160 blockiert (kein Leser-Schlüssel in dieser Umgebung)
 - 2026-12-08 05:56 UTC: eingemischt WW 371, 372, 373, 375 und GP 370; PR 360 um Sicherung ergänzt (bleibt zurückgehalten); GP-0160 an Zugang 2 (Leser-Schlüssel).
+2026-12-08 06:09 UTC | Konto 1 Dauerlauf Wiederwert: WW-0102 bis WW-0116 alle eingemischt (PR 350–378); Neubewertung Messlatte läuft
