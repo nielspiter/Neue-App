@@ -5004,7 +5004,7 @@
 "gp116.q.no" = "No, keep my goal";
 "gp116.q.no.sub" = "Your everyday activity from the questionnaire is already in your goal.";
 "gp116.q.yes" = "Yes, add them";
-"gp116.q.yes.sub" = "At most %d kcal a day, because watches often estimate the burn too high.";
+"gp116.q.yes.sub" = "At most %d kcal a day; the value from your watch or iPhone is itself an estimate.";
 "gp116.steps.title" = "Steps";
 "gp116.caption.today" = "today, from Apple Health";
 "gp116.caption.day" = "on this day, from Apple Health";
