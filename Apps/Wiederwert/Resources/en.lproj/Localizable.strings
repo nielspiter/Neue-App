@@ -417,13 +417,15 @@
 "photoStack.failed" = "Not loaded: %d. If the photos are in iCloud, connect to the internet.";
 "photoStack.privacy" = "Sorting happens on this iPhone. Only when you analyse an item do its photos go to the AI service, as with any photo.";
 "photoStack.found" = "%d items found";
-"photoStack.note" = "The analysis uses the first %d photos of an item. Long press: merge or split.";
+"photoStack.note" = "The analysis uses the first %d photos of an item. Long press: merge, split or remove. An item stays in the list until its analysis has worked.";
 "photoStack.item" = "Item %1$d · %2$d photos";
 "photoStack.check" = "Please check";
 "photoStack.analyze" = "Analyse";
 "photoStack.merge" = "Merge with the next one";
 "photoStack.split" = "Split off the last photo";
 "photoStack.ok" = "Looks right";
+/* WW-0117 */
+"photoStack.remove" = "Remove from the list";
 "board.next" = "Next one";
 "board.finish" = "Done";
 "board.done" = "All listings are prepared.";

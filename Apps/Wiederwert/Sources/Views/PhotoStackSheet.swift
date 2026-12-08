@@ -103,6 +103,10 @@ struct PhotoStackSheet: View {
         if entries.indices.contains(index), entries[index].uncertain {
             Button(T("photoStack.ok")) { change(PhotoStack.confirmed(entries, at: index)) }
         }
+        // WW-0117: Ein Artikel bleibt bis zum brauchbaren Ergebnis in der Liste; wer ihn nicht will, entfernt ihn hier.
+        if entries.indices.contains(index) {
+            Button(T("photoStack.remove"), role: .destructive) { change(PhotoStack.removing(entries[index].id, from: entries)) }
+        }
     }
 
     private func change(_ list: [PhotoStack.Entry]) {

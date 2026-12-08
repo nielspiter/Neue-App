@@ -17,6 +17,8 @@ struct RootView: View {
     @State private var photoStack: [PhotoStack.Entry] = []
     @State private var showPhotoStack = false
     @State private var scanPreset: [UIImage] = []
+    /// WW-0117: Eintrag des Fotostapels, der gerade ausgewertet wird; verlässt die Warteschlange erst mit brauchbarem Ergebnis.
+    @State private var activePhotoEntry: UUID?
 
     var body: some View {
         TabShell(
@@ -70,7 +72,12 @@ struct RootView: View {
                 // Der Kern ruft sie auch nach einer Neubewertung mit Ergänzungen auf (zählt dann kein Gratis-Teil).
                 countsAsScan: { output in
                     // WW-0019: Ein gelungenes Ergebnis ersetzt den Hinweis zum früheren Fehlversuch.
-                    DispatchQueue.main.async { failureNotice = nil }
+                    DispatchQueue.main.async {
+                        failureNotice = nil
+                        // WW-0117: Erst ein brauchbares Ergebnis nimmt den Artikel aus dem Fotostapel.
+                        photoStack = PhotoStack.afterResult(photoStack, active: activePhotoEntry, usable: output.isUsable)
+                        if output.isUsable { activePhotoEntry = nil }
+                    }
                     return FairCap.noteResult(output, isDemo: core.analysis.isDemo, inTrial: WiederwertTrial.isInTrial)
                 },
                 rejection: { ScanFailure.rejection($0, noItemBody: T("result.none.body")) },
@@ -114,6 +121,8 @@ struct RootView: View {
             // WW-0111: Nach der Auswertung eines Artikels aus dem Fotostapel geht es mit den übrigen weiter.
             if !open, !scanPreset.isEmpty {
                 scanPreset = []
+                // WW-0117: Ohne brauchbares Ergebnis (Fehler, Abbruch) bleibt der Artikel an seiner Stelle.
+                activePhotoEntry = nil
                 if !photoStack.isEmpty {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showPhotoStack = true }
                 }
@@ -128,13 +137,16 @@ struct RootView: View {
                     guard !images.isEmpty else { return }
                     // An der fairen Grenze bleibt der Artikel in der Warteschlange; `openScan` zeigt den ruhigen Satz.
                     if FairCap.start(core) == .allowed {
-                        photoStack = PhotoStack.removing(entry.id, from: photoStack)
+                        activePhotoEntry = entry.id
                         scanPreset = images
                     }
                     openScan()
                 }
             }
         }
+        // WW-0117: Warteschlange bleibt nach Beenden der App erhalten (nur auf diesem iPhone).
+        .onAppear { if NewSurface.isOn, photoStack.isEmpty { photoStack = PhotoStackStore.load() } }
+        .onChange(of: photoStack) { _, new in PhotoStackStore.save(new) }
         .reviewPrompt(core: core, isBusy: showScan || showBargain)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
