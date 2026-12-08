@@ -54,6 +54,6 @@ final class WW0108ThumbCacheTests: XCTestCase {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Sources/Views/SellPlanView.swift")
         let text = try String(contentsOf: url, encoding: .utf8)
-        XCTAssertTrue(text.contains("NewSurface.isOn ? ThumbCache.image(for: data, points: size) : UIImage(data: data)"))
+        XCTAssertTrue(text.contains("ThumbCache.cached(for: data, points: size) ?? loaded"), "WW-0121: nur nachsehen, Verkleinern im Hintergrund")
     }
 }

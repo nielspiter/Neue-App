@@ -118,13 +118,20 @@ struct PhotoStackSheet: View {
         sorting = true
         failed = 0
         Task { @MainActor in
+            // WW-0121: jedes Original sofort im Hintergrund verkleinern; nur die kleinen Fotos bleiben.
             var photos: [Data] = []
+            var dates: [Date?] = []
             for item in items {
-                if let data = try? await item.loadTransferable(type: Data.self) { photos.append(data) }
+                guard let original = try? await item.loadTransferable(type: Data.self) else { continue }
+                if let ready = await Task.detached(priority: .userInitiated, operation: { PhotoStack.prepared(original) }).value {
+                    photos.append(ready.photo)
+                    dates.append(ready.date)
+                }
             }
-            let loaded = photos
-            let groups = await Task.detached(priority: .userInitiated) { PhotoGrouping.groups(of: loaded) }.value
-            failed = PhotoStack.failedCount(requested: items.count, loaded: loaded.count)
+            let small = photos
+            let times = dates
+            let groups = await Task.detached(priority: .userInitiated) { PhotoStack.groups(photos: small, dates: times) }.value
+            failed = PhotoStack.failedCount(requested: items.count, loaded: small.count)
             WWMotion.change { entries = PhotoStack.entries(photos: photos, groups: groups) }
             picked = []
             sorting = false
