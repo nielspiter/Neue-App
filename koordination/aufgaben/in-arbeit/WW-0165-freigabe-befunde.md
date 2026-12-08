@@ -8,6 +8,6 @@
 | Klasse und Modell | S–M (Opus) |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12.); Wiederwert-Strang |
-| Ergebnis | gebaut auf `claude/konto1-ww-0165`, Lauf folgt gebündelt |
+| Ergebnis | PR 511, Wegwerf-Lauf 48155101041 grün (833 Tests); Zusammenführen durch den Wiederwert-Strang |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026.
