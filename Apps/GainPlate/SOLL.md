@@ -212,9 +212,12 @@ Prüfung 8.12.2026 (GP-0240, Auftrag Koordinator): E13 lautet „Plus-Blatt nur 
 Gemerkte. Training und Gewicht (auch Zielgewicht) kommen an einen anderen Ort.“ Es regelt den Inhalt, nicht, dass die Mitte
 das Blatt öffnet. Der Umbau „Mitte öffnet die Kamera, die übrigen Wege als Reihe in der Kamera“ geht aber **nicht ohne
 Kern-Änderung**: Die Kamera (`Packages/PhotoCore/.../Capture/CaptureView.swift`) nimmt nur einen einzigen Ausweich-Knopf
-(`ScanConfig.alternateEntry`), und der erscheint nur, wenn die Kamera fehlt oder verweigert ist, nicht im normalen
-Aufnahme-Bild. Eine Reihe mit Strichcode, Suchen und Gemerkten bräuchte im Kern eine Liste solcher Wege, im Aufnahme-Bild
-sichtbar. Ohne sie würde „Mitte öffnet die Kamera“ die anderen Wege von 2 auf mindestens 3 Tipper verlängern. Darum nicht
+(`ScanConfig.alternateEntry`). Er steht als Zeile unter dem Auslöser, solange noch kein Foto gemacht ist
+(`CaptureView.swift:349`), und zusätzlich, wenn die Kamera fehlt oder verweigert ist (Zeilen 180 und 191).
+**Berichtigung 8.12.2026 (GP-0243):** Hier stand zuerst, er erscheine nur ohne Kamera; das war falsch (Hinweis der
+Kern-Sitzung). Am Ergebnis ändert das nichts: Ein einzelner Knopf reicht nicht für drei Wege. Eine Reihe mit Strichcode,
+Suchen und Gemerkten braucht im Kern eine Liste solcher Wege; die Kern-Sitzung baut sie als PR 488
+(`alternateEntries`, Reihe unter dem Auslöser). Ohne sie würde „Mitte öffnet die Kamera“ die anderen Wege von 2 auf mindestens 3 Tipper verlängern. Darum nicht
 gebaut; Vorschlag an den Kern-Strang: `alternateEntries: [AlternateEntry]`, im Aufnahme-Bild als Reihe unter dem
 Auslöser. Danach ist der App-Teil klein (Mitte → Kamera, Reihe aus `Z2PlusSheet.tileOrder` ohne Foto).
 
