@@ -29,6 +29,29 @@ enum SoldElsewhere {
         others(online: platforms(item.onlinePlatformsRaw), soldOn: soldPlatform(item))
     }
 
+    /// WW-0075: Plattformen, bei denen das Teil im Einstell-Assistenten als „eingestellt“ abgehakt ist. Nur Börsen mit
+    /// eigener Verkaufs-Plattform (Vinted, Kleinanzeigen, eBay; gleiche Kennung laut `Boerse.ID`); willhaben, ricardo
+    /// und tutti haben hier keine Zeile und fallen weg.
+    static func listedPlatforms(of item: ClosetItem) -> [ListingPlatform] {
+        let listed = Set(item.listedBoersen.map(\.rawValue))
+        return ListingPlatform.allCases.filter { listed.contains($0.rawValue) }
+    }
+
+    /// WW-0075: Vorauswahl „noch online bei …“ im Verkaufs-Blatt: schon gespeicherte Plattformen plus die Häkchen
+    /// „eingestellt“, nie die Plattform, auf der verkauft wird. Nichts wird gespeichert, bis der Verkauf bestätigt ist.
+    static func prefill(of item: ClosetItem, soldOn: ListingPlatform) -> [ListingPlatform] {
+        others(online: platforms(item.onlinePlatformsRaw) + listedPlatforms(of: item), soldOn: soldOn)
+    }
+
+    /// WW-0075: Verkaufs-Plattform umgestellt: die neue fällt aus „noch online“ heraus; die alte kommt wieder hinein,
+    /// wenn sie als „eingestellt“ abgehakt ist (sonst ginge das Häkchen beim Umschalten verloren).
+    static func switched(online: [ListingPlatform], from old: ListingPlatform, to new: ListingPlatform,
+                         listed: [ListingPlatform]) -> [ListingPlatform] {
+        var list = online.filter { $0 != new }
+        if old != new, listed.contains(old), !list.contains(old) { list.append(old) }
+        return others(online: list, soldOn: new)
+    }
+
     /// Schaltet eine Plattform in der Liste ein oder aus.
     static func toggled(_ raw: String, _ platform: ListingPlatform) -> String {
         var list = platforms(raw)
