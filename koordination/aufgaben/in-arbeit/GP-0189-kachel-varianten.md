@@ -11,3 +11,4 @@
 | Ergebnis | Grundpaket PR https://github.com/nielspiter/Neue-App/pull/345 grün (8.12.). Antwort-Zweige: `claude/gp-0189-f7-a`, `claude/gp-0189-f7-b`, `claude/gp-0189-f7-c` (je ein Commit auf dem Grundpaket, PR folgt mit „[ZURÜCKHALTEN F7-…]“). |
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 8.12.2026.
+- 8.12.2026 03:18 UTC: Grundpaket PR 345 zusammengeführt (ab Werk aus). Paket bleibt in Arbeit, bis F7 beantwortet und der passende Antwort-Zweig eingemischt ist.
