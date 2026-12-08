@@ -398,6 +398,23 @@
 "board.row.hint" = "Schaltet alle Börsen dieses Teils an oder aus.";
 "board.create" = "Inserate erstellen (%d)";
 "board.progress" = "Inserat %1$d von %2$d";
+/* WW-0111 */
+"photoStack.menu" = "Fotos sortieren";
+"photoStack.title" = "Fotos sortieren";
+"photoStack.lead" = "Wähle bis zu %d Fotos aus der Galerie. Wiederwert sortiert sie zu Artikeln: Fotos, die kurz hintereinander entstanden sind und sich ähneln, gehören zusammen.";
+"photoStack.pick" = "Fotos wählen";
+"photoStack.pickAgain" = "Andere Fotos wählen";
+"photoStack.sorting" = "Fotos werden sortiert …";
+"photoStack.failed" = "Nicht geladen: %d. Liegen die Fotos in iCloud, hilft eine Verbindung zum Internet.";
+"photoStack.privacy" = "Das Sortieren geschieht auf diesem iPhone. Erst beim Auswerten gehen die Fotos eines Artikels wie bei jedem Foto an den KI-Dienst.";
+"photoStack.found" = "%d Artikel gefunden";
+"photoStack.note" = "In die Auswertung gehen die ersten %d Fotos eines Artikels. Langes Drücken: zusammenlegen oder trennen.";
+"photoStack.item" = "Artikel %1$d · %2$d Fotos";
+"photoStack.check" = "Bitte prüfen";
+"photoStack.analyze" = "Auswerten";
+"photoStack.merge" = "Mit dem nächsten zusammenlegen";
+"photoStack.split" = "Letztes Foto abtrennen";
+"photoStack.ok" = "Passt so";
 "board.next" = "Weiter zum nächsten";
 "board.finish" = "Fertig";
 "board.done" = "Alle Inserate sind vorbereitet.";
