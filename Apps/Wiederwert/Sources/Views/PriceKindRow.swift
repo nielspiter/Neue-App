@@ -21,7 +21,7 @@ struct PriceKindRow: View {
                     Text(kind.label).tag(Optional(kind))
                 }
             }
-            .pickerStyle(.segmented)
+            .adaptiveSegments()
             // WW-0018: Name und Hinweis am Schalter selbst (die sichtbare Überschrift darüber liest VoiceOver nicht doppelt).
             .accessibilityLabel(T("price.kind.title"))
             .accessibilityHint(T("price.kind.note"))

@@ -160,7 +160,7 @@ struct ListingDraftSection: View {
             Picker(T("check.platform"), selection: $platform) {
                 ForEach(ListingPlatform.allCases) { Text($0.name).tag($0) }
             }
-            .pickerStyle(.segmented)
+            .adaptiveSegments()
             let draft = Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping, confirmed: confirmed,
                                         parcelLine: Selling.parcelListingLine(Selling.shippingPlan(selection, platform: platform), choice: Selling.shipping),
                                         priceKind: priceKind,

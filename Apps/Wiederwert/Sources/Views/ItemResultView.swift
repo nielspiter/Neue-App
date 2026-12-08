@@ -266,15 +266,27 @@ struct ItemResultView: View {
     }
 
     private var notRecognised: some View {
-        VStack(spacing: 16) {
+        // WW-0103: In der neuen Oberfläche scrollt die Seite, damit „Neues Foto“ bei größter Schrift erreichbar bleibt.
+        GeometryReader { proxy in
+            notRecognisedStack
+                .frame(maxWidth: .infinity, minHeight: newSurface ? proxy.size.height : nil)
+                .scrollsOnSurface(newSurface)
+        }
+    }
+
+    private var notRecognisedStack: some View {
+        let side: CGFloat = LargeType.stacks(dynamicTypeSize, surfaceOn: newSurface) ? 96 : 152
+        return VStack(spacing: 16) {
             Spacer()
             Image(uiImage: image).resizable().scaledToFill()
                 .accessibilityHidden(true)
-                .frame(width: 152, height: 152 * ItemPhoto.aspect)
+                .frame(width: side, height: side * ItemPhoto.aspect)
                 .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
             Text(T("result.none.title")).font(theme.heading(.largeTitle)).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             Text(analysis.note.isEmpty ? T("result.none.body") : analysis.note)
                 .font(theme.font(.body)).foregroundStyle(Color.quietText).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             Text(T("result.none.free")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 .multilineTextAlignment(.center)
             Spacer()
@@ -949,6 +961,15 @@ struct ItemResultView: View {
         showPrice && listingPrice != nil
     }
 
+    /// WW-0103: Eingabefeld und Knopf nebeneinander, bei größter Schrift (neue Oberfläche) untereinander.
+    private var fieldRowLayout: AnyLayout {
+        LargeType.stacks(dynamicTypeSize, surfaceOn: newSurface)
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+    }
+
+    /// WW-0103: In der neuen Oberfläche sind die Knöpfe neben Feldern so groß wie jedes Tippziel.
+    private var fieldButtonHeight: CGFloat { newSurface ? PremiumMetrics.tapTarget : 32 }
+
     private func setDecision(_ value: PriceDecision) {
         Haptics.tick()
         pricePreselected = false
@@ -1265,7 +1286,8 @@ struct ItemResultView: View {
                     .font(theme.font(.body, weight: .semibold))
                 Text(T("check.missing.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 8) {
+                // WW-0103: Feld und Knopf bei größter Schrift untereinander.
+                fieldRowLayout {
                     TextField("M, 38, W32/L34", text: $sizeText)
                         .font(theme.font(.body, weight: .semibold))
                         .autocorrectionDisabled()
@@ -1276,7 +1298,7 @@ struct ItemResultView: View {
                         .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         .accessibilityLabel(T("check.size"))
                     Button(action: applySize) {
-                        Text(T("size.question.add")).frame(minHeight: 32)
+                        Text(T("size.question.add")).frame(minHeight: fieldButtonHeight)
                     }
                         .buttonStyle(.bordered)
                         .tint(theme.accent)
@@ -1328,7 +1350,7 @@ struct ItemResultView: View {
             .buttonStyle(.bordered)
             .tint(theme.accent)
         }
-        HStack(spacing: 8) {
+        fieldRowLayout {
             TextField(T("result.ownPrice.placeholder"), text: $ownPriceText)
                 .keyboardType(.decimalPad)
                 .font(theme.font(.body, weight: .semibold))
@@ -1338,7 +1360,7 @@ struct ItemResultView: View {
             Button {
                 if let choice = PriceStep.ownPrice(ownPriceText) { setDecision(choice) }
             } label: {
-                Text(T("result.ownPrice.take")).frame(minHeight: 32)
+                Text(T("result.ownPrice.take")).frame(minHeight: fieldButtonHeight)
             }
             .buttonStyle(.bordered)
             .tint(theme.accent)

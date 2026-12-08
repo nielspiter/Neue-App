@@ -449,6 +449,9 @@
 "boerse.assist.listedToggle" = "Listed on %@";
 "boerse.assist.again" = "Start over";
 "boerse.assist.copied" = "Copied";
+/* WW-0103 */
+"boerse.assist.more" = "Show more";
+"boerse.assist.less" = "Show less";
 "boerse.assist.copiedMark" = "copied";
 "boerse.assist.tapWord" = "Tap exactly this word on %@.";
 "boerse.assist.ownWord" = "Wiederwert's wording: pick the matching option on %@ yourself.";

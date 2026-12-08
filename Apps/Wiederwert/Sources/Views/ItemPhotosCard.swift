@@ -79,6 +79,7 @@ struct ItemPhotosCard: View {
 
 /// WW-0088: kleines Vorschaubild, einmal verkleinert und gemerkt (statt bei jedem Zeichnen ein 2048-Pixel-Foto zu entschlüsseln).
 private struct PhotoThumb: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let data: Data
     let isMain: Bool
     @State private var thumb: UIImage?
@@ -95,8 +96,16 @@ private struct PhotoThumb: View {
             .frame(width: 64, height: 64 * ItemPhoto.aspect)
             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             if isMain {
-                Text(T("photos.main")).textRole(.note).padding(.horizontal, 4)
-                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                // WW-0103: Bei größter Schrift passt das Wort nicht ins 64-pt-Bild: dann ein Stern (VoiceOver nennt das Hauptfoto an der Zeile).
+                Group {
+                    if LargeType.stacks(dynamicTypeSize) {
+                        Image(systemName: "star.fill").font(.caption).padding(4)
+                    } else {
+                        Text(T("photos.main")).textRole(.note).padding(.horizontal, 4)
+                    }
+                }
+                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                .accessibilityHidden(true)
             }
         }
         .task(id: data) {
