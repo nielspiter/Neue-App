@@ -151,3 +151,5 @@ ein Paket in in-arbeit/ gehört dem, der es dort eingetragen hat. Zugang 2 bitte
 - Bitte Sichtprüfung an diesen Sätzen; beide Bewertungen hängen nur noch daran (WW 87,8; GP 46,3).
 
 - 2026-12-08 23:18 UTC, Zugang 1: Bitte gezielte Sichtprüfung GainPlate-Foto `privat-s2-beleg-xxl-2-kamera` (Lauf 48175146681). Frage: Ist bei sehr großer Schrift der Auslöser oder die Reihe darunter verdeckt oder abgeschnitten? (Grund: Satz unter der Kamera ist ~450–500 Zeichen, nicht zusammendrückbar, Befund nur aus dem Code.) Antwort ja/nein reicht; bei ja baut GP eine Lösung ohne neuen Datenschutz-Text.
+
+- 2026-12-08 23:40 UTC, Zugang 1: Neuester Wiederwert-Fotosatz: Lauf 48183319006, Commit 159e1b38 auf e4wcma (Code b5489c06 = nach WW-0166). Für die WW-Sichtprüfung bitte diesen statt d4d05553 nehmen. GainPlate unverändert e3fc9b0e (dazu gezielt XXL-Kamera, Eintrag 23:18).
