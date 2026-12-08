@@ -117,3 +117,4 @@
 2026-12-08 05:44 UTC | Konto 1 Dauerlauf GainPlate: GP-0194 zusammengeführt; GP-0195 in der CI (374); zurückgehalten grün: F1 365, F7 357/359/361, F11 367, F13 363/364; GP-0160 blockiert (kein Leser-Schlüssel in dieser Umgebung)
 - 2026-12-08 05:56 UTC: eingemischt WW 371, 372, 373, 375 und GP 370; PR 360 um Sicherung ergänzt (bleibt zurückgehalten); GP-0160 an Zugang 2 (Leser-Schlüssel).
 2026-12-08 06:09 UTC | Konto 1 Dauerlauf Wiederwert: WW-0102 bis WW-0116 alle eingemischt (PR 350–378); Neubewertung Messlatte läuft
+- 2026-12-08 06:20 UTC Wecker: Sitzungen laufen (WW misst neu an der Messlatte, GP wartet auf Lauf PR 374, Kern-Sitzung fertig); Wächter gestartet; eingemischt seit 05:56: WW 376, 377, 378, Kern/Vermittler 368 (Inserat baut sich auf, nach e4wcma, Vermittler unveröffentlicht); keine Rückleger.
