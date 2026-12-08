@@ -8,6 +8,6 @@
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | nach WW-0079 (Stapel-Kopf geändert, sonst Konflikte in StackView) |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 07.12. ~23:25 UTC, Einstieg nur über „Mehr“, daher ohne Konflikt mit WW-0079); Wiederwert-Strang |
-| Ergebnis | |
+| Ergebnis | PR 320 (https://github.com/nielspiter/Neue-App/pull/320), Zweig claude/konto1-ww-0092, Opus. Wegwerf-Lauf 47945941136 grün, 539 Tests, 0 Fehler; neu WW0092AllCheckTests (5). |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 07.12.2026 ~23:20 UTC (Auftrag Koordinator: Pakete aus Fahrplan und Soll ableiten).
