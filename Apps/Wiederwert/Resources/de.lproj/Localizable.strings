@@ -1125,6 +1125,8 @@
 "backup.read.done" = "Eingelesen: %1$d neu, %2$d schon vorhanden.";
 "backup.tooNew" = "Diese Sicherung stammt von einer neueren Wiederwert-Fassung. Bitte zuerst die App aktualisieren.";
 "backup.failed" = "Das hat nicht geklappt. Ist es eine Wiederwert-Sicherung? Versuch es noch einmal.";
+/* WW-0151 */
+"backup.partial" = "Abgebrochen, nachdem %d Teile eingelesen waren (ist der Speicher voll?). Die eingelesenen bleiben im Stapel. Lies die Datei noch einmal ein, dann kommt nur der Rest dazu.";
 /* WW-0120 */
 "backup.making" = "Sicherung wird erstellt …";
 "backup.reading" = "Sicherung wird eingelesen …";
