@@ -4785,6 +4785,8 @@
 "z2.bmi.doctor" = "If you have questions about your weight or health, talk to your doctor.";
 "z2.bmi.done" = "Done";
 "np13.row.settings" = "Settings";
+"gp194.title" = "More settings";
+"gp194.d" = "Goal details, food and week plan, connections, logging";
 "np13.row.settings.d" = "Units, widgets and the Today layout.";
 /* GP-0181 */
 "gp181.title" = "Calendar";
