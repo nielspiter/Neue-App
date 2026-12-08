@@ -863,7 +863,7 @@ struct WeeklyCheckCard: View {
                 .fixedSize(horizontal: false, vertical: true)
         case .locked:
             // Ziel gesperrt (G-29): klar sagen, dass nichts geändert wird, und wo man es löst.
-            Text(T("g29.weekly.locked")).font(GPText.body.font)
+            Text(T(Stage2Wording.key("g29.weekly.locked"))).font(GPText.body.font)
                 .fixedSize(horizontal: false, vertical: true)
         case .paused:
             Text(T("gx.weekly.paused", (checkSettings.pausedUntil ?? .now).formatted(.dateTime.day().month(.wide))))

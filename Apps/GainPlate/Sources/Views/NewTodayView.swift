@@ -525,7 +525,7 @@ struct NewTodayView: View {
                 .font(.title3.weight(.semibold))
                 .foregroundColor(style.primaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(gate.protection ? T("prot4.today.calm.d") : T("astra1.today.fewNumbers"))
+            Text(gate.protection ? T("prot4.today.calm.d") : T(Stage2Wording.key("astra1.today.fewNumbers")))
                 .font(.footnote)
                 .foregroundColor(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
