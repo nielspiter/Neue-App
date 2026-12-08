@@ -457,6 +457,8 @@
 /* WW-0100: Bei eBay veröffentlichen */
 "ebay.publish.button" = "Bei eBay veröffentlichen";
 "ebay.publish.done" = "Bei eBay online – Anzeige ansehen";
+/* WW-0133 */
+"ebay.publish.running" = "Wird bei eBay veröffentlicht …";
 "ebay.publish.notConnected" = "Die Verbindung zu eBay ist abgelaufen. Bitte neu verbinden.";
 "ebay.publish.needsPrice" = "eBay braucht einen Preis. Lege zuerst einen Preis fest.";
 "ebay.publish.photoFailed" = "Die Fotos ließen sich nicht zu eBay hochladen. Nichts wurde veröffentlicht.";
@@ -1107,6 +1109,8 @@
 "backup.making" = "Sicherung wird erstellt …";
 "backup.reading" = "Sicherung wird eingelesen …";
 "backup.made" = "Sicherung erstellt.";
+/* WW-0129 */
+"backup.makeFailed" = "Die Sicherung konnte nicht erstellt werden. Ist auf dem iPhone genug Speicher frei? Versuch es noch einmal.";
 "safety.allOff" = "Verbinden ganz aus (Notschalter)";
 "safety.allOff.note" = "Wiederwert füllt dann bei keiner Börse mehr etwas aus. Kopieren und Teilen gehen weiter.";
 "safety.lead" = "Wiederwert füllt das Formular der Börse in einem Fenster in der App aus. Höchstens %d Anzeigen am Tag je Börse.";

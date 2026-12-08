@@ -85,5 +85,8 @@ struct AllCheckSheet: View {
         Haptics.tick()
         WWMotion.change { position += 1 }
         prepare()
+        // WW-0132: Fortschritt und Ende auch für VoiceOver.
+        Announce.say(AllCheck.announcement(position: position, count: queue.count, checked: checked,
+                                           title: current.map { Selling.safeTitle(of: $0) }))
     }
 }

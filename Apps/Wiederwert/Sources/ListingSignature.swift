@@ -30,6 +30,11 @@ enum ListingSignature {
     }
 
     /// Eine Zeile, ohne doppelte Leerzeichen, gekürzt auf `maxLength`.
+    /// WW-0130: Während des Tippens: nur Länge begrenzen und Zeilenumbrüche zu Leerzeichen, Leerzeichen bleiben stehen.
+    static func typing(_ text: String) -> String {
+        String(text.replacingOccurrences(of: "\n", with: " ").prefix(maxLength))
+    }
+
     static func clean(_ text: String) -> String {
         let one = text.components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }.joined(separator: " ")
         return String(one.prefix(maxLength))

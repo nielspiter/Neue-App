@@ -39,6 +39,14 @@ struct EbayConnectCard: View {
                                     .buttonStyle(.borderedProminent)
                                     .disabled(publishing || item.isListed(on: .ebay))
                                     .frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
+                                // WW-0133: Lade-Zustand während des Veröffentlichens.
+                                if publishing {
+                                    HStack(spacing: 8) {
+                                        ProgressView()
+                                        Text(T("ebay.publish.running")).textRole(.note).foregroundStyle(Color.quietText)
+                                    }
+                                    .accessibilityElement(children: .combine)
+                                }
                                 if let outcome, let text = Self.message(outcome) {
                                     Text(text).textRole(.note).foregroundStyle(Color.openText)
                                 }
@@ -90,6 +98,8 @@ struct EbayConnectCard: View {
         try? context.save()
         outcome = result
         tick += 1
+        // WW-0133: Ergebnis auch für VoiceOver.
+        Announce.say(Self.message(result) ?? T("ebay.publish.done"))
     }
 
     @MainActor
@@ -103,7 +113,8 @@ struct EbayConnectCard: View {
             let token = try await exchange.token(for: code, now: .now)
             failed = !store.save(token)
         } catch {
-            failed = true
+            // WW-0133: Abbrechen im Anmeldefenster ist kein Fehler.
+            failed = !EbayConnect.isCancel(error)
         }
         tick += 1
     }
