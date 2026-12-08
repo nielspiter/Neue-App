@@ -390,7 +390,7 @@
 "share.openFailed.title" = "Could not open %@";
 "share.openFailed.body" = "Neither the %1$@ app nor its website opened. Open %1$@ yourself and create the listing there.";
 "earn.noSalesYet" = "No sale recorded yet. As soon as you mark an item as sold, your earnings appear here.";
-"photoStack.unreadable" = "The photos of this item can no longer be read. Remove it and choose the photos again from your library.";
+"photoStack.unreadable" = "The photos of item %d can no longer be read. Remove it and choose the photos again from your library.";
 "share.photoDenied.title" = "Wiederwert may not save photos";
 "share.photoDenied.body" = "The photo was not saved, so %1$@ has not been opened. Allow Wiederwert to add photos in the iPhone Settings under Photos. Or open %1$@ without the photo and choose it there yourself.";
 "share.photoDenied.action" = "Open Settings";

@@ -84,7 +84,7 @@ struct ItemResultView: View {
     /// WW-0006: Vorschau wie für Käufer vor dem Teilen (nur mit `NewSurface.isOn`).
     @State private var preview: ListingPreview?
     @State private var previewShare = false
-    /// WW-0070 (nur mit `NewSurface.isOn`): einmalige Einrichtung (Börsen, PLZ, Versand, VB) vor dem ersten Weitergeben.
+    /// WW-0070 (nur mit `NewSurface.isOn`): einmalige Einrichtung (Börsen, PLZ, Versand, VB) beim dritten Weitergeben (WW-0163).
     @State private var showBoerseSetup = false
     /// WW-0070: Einrichtung abgeschlossen; nach dem Schließen des Blatts geht das Weitergeben weiter.
     @State private var boerseSetupFinished = false
@@ -1071,13 +1071,15 @@ struct ItemResultView: View {
             showBoerseSetup = true
             return
         }
-        if newSurface { BoerseSetup.noteHandover(item: savedItem?.id ?? handoverID) }  // WW-0166: je Teil einmal
         // WW-0102: Weitergeben ist der eigene Schritt; ab hier gilt der vorgewählte Preis als bewusst gewählt.
         pricePreselected = false
         // Bei ausgeschaltetem Schalter nichts vorbereiten: das Verhalten bleibt wie bisher.
         // Die Vorschau braucht das abgelegte Teil; beim ersten Tipp ist es noch nicht abgelegt (Fehler 6.12.: die Vorschau
         // erschien nie, der Knopf teilte sofort). Ablegen ist ohnehin der erste Schritt von `handOver()`.
         if newSurface { saveOnly() }
+        // WW-0166/0170: je Teil einmal zählen, und zwar mit der Kennung des abgelegten Teils. Vor dem Ablegen gäbe es nur
+        // eine Wegwerf-Kennung, und derselbe Teil zählte beim nächsten Tipp ein zweites Mal (Bewertung 23:38 Nr. 2).
+        if newSurface, let id = savedItem?.id { BoerseSetup.noteHandover(item: id) }
         // WW-0079 (Nachtrag 17:05): Mit gewählten Börsen sichtbar weiter zum Assistenten dieser Börsen.
         if ResultPreselect.target(surfaceOn: newSurface, chosen: BoerseSetup.load().chosen, usable: analysis.isUsable) == .boersen,
            savedItem != nil {
