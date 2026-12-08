@@ -138,19 +138,48 @@ enum StackBackup {
         return String(format: "Wiederwert-Sicherung-%04d-%02d-%02d.json", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 
-    /// Datei im Zwischenordner schreiben (für das Teilen-Menü). Gibt die Adresse zurück.
-    static func writeTemporary(_ items: [ClosetItem], now: Date) throws -> URL {
+    /// WW-0120: Datei Teil für Teil schreiben, damit nie der ganze Stapel samt Fotos auf einmal im Speicher liegt.
+    /// Ergebnis ist dieselbe JSON-Form wie `encode(_:)` (lesbar mit `decode(_:)`).
+    static func writeStreaming(_ entries: [Item], createdAt: Date, to url: URL) throws {
+        FileManager.default.createFile(atPath: url.path, contents: nil)
+        let handle = try FileHandle(forWritingTo: url)
+        defer { try? handle.close() }
+        let encoder = JSONEncoder()
+        let date = try encoder.encode(createdAt)
+        let app = try encoder.encode(appName)
+        try handle.write(contentsOf: Data(#"{"app":"#.utf8) + app + Data(#","version":\#(version),"createdAt":"#.utf8) + date
+                         + Data(#","items":["#.utf8))
+        for (index, entry) in entries.enumerated() {
+            try autoreleasepool {
+                if index > 0 { try handle.write(contentsOf: Data(",".utf8)) }
+                try handle.write(contentsOf: try encoder.encode(entry))
+            }
+        }
+        try handle.write(contentsOf: Data("]}".utf8))
+    }
+
+    /// Datei im Zwischenordner schreiben (für das Teilen-Menü), außerhalb des Hauptfadens. Gibt die Adresse zurück.
+    static func writeTemporary(_ entries: [Item], now: Date) async throws -> URL {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName(now: now))
-        try encode(make(items, now: now)).write(to: url, options: .atomic)
+        try await Task.detached(priority: .userInitiated) {
+            try StackBackup.writeStreaming(entries, createdAt: now, to: url)
+        }.value
         return url
     }
 
-    /// Einlesen in die App-Daten.
+    /// WW-0120: Datei außerhalb des Hauptfadens lesen und prüfen.
+    static func load(_ url: URL) async throws -> File {
+        try await Task.detached(priority: .userInitiated) {
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            return try StackBackup.decode(try Data(contentsOf: url, options: .mappedIfSafe))
+        }.value
+    }
+
+    /// Einlesen in die App-Daten (nur das Anlegen der Teile läuft im Hauptfaden).
     @MainActor
-    static func read(_ url: URL, into context: ModelContext) throws -> Outcome {
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        let file = try decode(try Data(contentsOf: url))
+    static func read(_ url: URL, into context: ModelContext) async throws -> Outcome {
+        let file = try await load(url)
         let existing = Set(((try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []).map(\.id))
         let result = restore(file, existing: existing, make: item(from:))
         result.items.forEach(context.insert)

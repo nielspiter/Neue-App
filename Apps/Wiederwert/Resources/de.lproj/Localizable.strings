@@ -417,13 +417,18 @@
 "photoStack.failed" = "Nicht geladen: %d. Liegen die Fotos in iCloud, hilft eine Verbindung zum Internet.";
 "photoStack.privacy" = "Das Sortieren geschieht auf diesem iPhone. Erst beim Auswerten gehen die Fotos eines Artikels wie bei jedem Foto an den KI-Dienst.";
 "photoStack.found" = "%d Artikel gefunden";
-"photoStack.note" = "In die Auswertung gehen die ersten %d Fotos eines Artikels. Langes Drücken: zusammenlegen oder trennen.";
+"photoStack.note" = "In die Auswertung gehen die ersten %d Fotos eines Artikels. Langes Drücken: zusammenlegen, trennen oder entfernen. Ein Artikel bleibt in der Liste, bis seine Auswertung geklappt hat.";
 "photoStack.item" = "Artikel %1$d · %2$d Fotos";
 "photoStack.check" = "Bitte prüfen";
 "photoStack.analyze" = "Auswerten";
 "photoStack.merge" = "Mit dem nächsten zusammenlegen";
 "photoStack.split" = "Letztes Foto abtrennen";
 "photoStack.ok" = "Passt so";
+/* WW-0117 */
+"photoStack.remove" = "Aus der Liste entfernen";
+/* WW-0124 */
+"photoStack.summary" = "%d Artikel gefunden.";
+"photoStack.summary.failed" = "%1$d Artikel gefunden, %2$d Fotos nicht geladen.";
 "board.next" = "Weiter zum nächsten";
 "board.finish" = "Fertig";
 "board.done" = "Alle Inserate sind vorbereitet.";
@@ -678,6 +683,11 @@
 "result.ownPrice.origin.chosen" = "Aus grober Orientierung von dir gewählt";
 "result.ownPrice.origin.none" = "Bewusst ohne Preis";
 "result.price.preselected" = "Vorgewählt: Mitte der groben Orientierung. Mit „Ändern“ legst du einen anderen Preis fest.";
+/* WW-0118 */
+"result.price.confirmOnHandover" = "Mit dem Tipp bestätigst du den Preis %@.";
+/* WW-0119 */
+"result.price.preselected.lower" = "Vorgewählt: etwa 10 Prozent unter der Mitte der groben Orientierung (deine Einstellung „Etwas günstiger“). Mit „Ändern“ legst du einen anderen Preis fest.";
+"result.price.preselected.higher" = "Vorgewählt: etwa 10 Prozent über der Mitte der groben Orientierung (deine Einstellung „Etwas teurer“). Mit „Ändern“ legst du einen anderen Preis fest.";
 "result.ownPrice.useOrientation" = "Orientierung nehmen: %@";
 "result.ownPrice.useLastSale" = "Wie letzter Verkauf: %@";
 "check.unsure" = "Unsicher: kommt nur ins Inserat, wenn du es antippst";
@@ -1090,6 +1100,10 @@
 "backup.read.done" = "Eingelesen: %1$d neu, %2$d schon vorhanden.";
 "backup.tooNew" = "Diese Sicherung stammt von einer neueren Wiederwert-Fassung. Bitte zuerst die App aktualisieren.";
 "backup.failed" = "Das hat nicht geklappt. Ist es eine Wiederwert-Sicherung? Versuch es noch einmal.";
+/* WW-0120 */
+"backup.making" = "Sicherung wird erstellt …";
+"backup.reading" = "Sicherung wird eingelesen …";
+"backup.made" = "Sicherung erstellt.";
 "safety.allOff" = "Verbinden ganz aus (Notschalter)";
 "safety.allOff.note" = "Wiederwert füllt dann bei keiner Börse mehr etwas aus. Kopieren und Teilen gehen weiter.";
 "safety.lead" = "Wiederwert füllt das Formular der Börse in einem Fenster in der App aus. Höchstens %d Anzeigen am Tag je Börse.";

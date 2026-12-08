@@ -207,7 +207,7 @@ final class DataSheetTests: XCTestCase {
         let general: Set<String> = ["Accept", "Accept-Language", "Accept-Encoding", "User-Agent", "Content-Length"]
         var covered: Set<String> = []
         var modes: Set<String> = []
-        for (photos, context) in [(3, item), (1, offer)] {
+        for (photos, context) in [(3, item), (4, item), (1, offer)] {  // WW-0122: 4 = Fotostapel (WW-0111)
             Recorder.requests = []
             _ = try? await client.analyze(ResaleAnalysis.self, imagesJPEG: (0..<photos).map { _ in photo() }, context: context)
             XCTAssertEqual(Recorder.requests.count, 1, "genau eine Anfrage je Auswertung")

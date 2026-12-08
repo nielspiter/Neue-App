@@ -719,11 +719,19 @@ struct ItemThumb: View {
     @Environment(\.theme) private var theme
     let data: Data?
     var size: CGFloat = 56
+    /// WW-0121: im Hintergrund verkleinertes Bild (neue Oberfläche).
+    @State private var loaded: UIImage?
+
+    private var shown: UIImage? {
+        guard let data else { return nil }
+        // WW-0108/0121: in der neuen Oberfläche aus dem Speicher oder im Hintergrund verkleinert, nie im Hauptfaden.
+        if NewSurface.isOn { return ThumbCache.cached(for: data, points: size) ?? loaded }
+        return UIImage(data: data)
+    }
 
     var body: some View {
         Group {
-            // WW-0108: in der neuen Oberfläche einmal verkleinert und gemerkt (`ThumbCache`).
-            if let data, let image = NewSurface.isOn ? ThumbCache.image(for: data, points: size) : UIImage(data: data) {
+            if let image = shown {
                 Image(uiImage: image).resizable().scaledToFill().accessibilityHidden(true)
             } else {
                 ZStack {
@@ -737,5 +745,9 @@ struct ItemThumb: View {
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         // Schmuckbild: Der Name des Teils steht daneben als Text (VoiceOver liest kein namenloses „Bild“).
         .accessibilityHidden(true)
+        .task(id: data.map { ThumbCache.key($0, pixels: size) }) {
+            guard NewSurface.isOn, let data else { return }
+            loaded = await ThumbCache.load(for: data, points: size)
+        }
     }
 }
