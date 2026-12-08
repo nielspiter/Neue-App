@@ -9,6 +9,8 @@ struct TodayCustomizeSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(PlanStore.self) private var planStore
     @AppStorage(TodayLayout.storageKey) private var layoutRaw = ""
+    /// GP-0175: Serie auf „Heute“ ausgeblendet.
+    @AppStorage(Z2StreakSwitch.hiddenKey) private var streakHidden = false
 
     /// Im Blatt mit „Fertig“; als Seite in einer Navigation (`TodayCustomizeEntry`) ohne eigene Navigation.
     var asSheet = true
@@ -52,6 +54,17 @@ struct TodayCustomizeSheet: View {
                 Text(T("layout.sections"))
             } footer: {
                 Text(T("casc3.layout.sections.footer") + (Protection(plan: planStore.plan).isActive ? " " + T("layout.sections.footer.protect") : ""))
+            }
+
+            // GP-0175: Serie auf „Heute“ (nur Stufe 2, nie im Schutzfall oder in der Pause).
+            if Z2StreakSwitch.isOn(), Protection.showsStreak(plan: planStore.plan) {
+                Section {
+                    Toggle(isOn: Binding(get: { !streakHidden }, set: { streakHidden = !$0 })) {
+                        Label(T("gp175.toggle"), systemImage: Z2Streak.symbol)
+                    }
+                } footer: {
+                    Text(T("gp175.toggle.d"))
+                }
             }
 
             // Paket P5 (Nr. 25, 26): Kacheln mit eigener Reihenfolge und Anzeige je Kachel.
