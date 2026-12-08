@@ -87,6 +87,12 @@ struct BoerseSetup: Equatable {
     }
 
     /// Nur Ziffern, höchstens 5 Stellen (DE 5, AT und CH 4).
+    /// WW-0079 (Video 15:58): Die Postleitzahl fragt die Einrichtung nur, wenn eine gewählte Börse einen Ort im Formular hat
+    /// (`BoerseField.location`, z. B. Kleinanzeigen); sonst entfällt die Frage. Reihenfolge wie `Boerse.all`.
+    static func zipNeededBy(_ chosen: [Boerse.ID]) -> [Boerse] {
+        ordered(chosen).map(Boerse.find).filter { $0.fields.contains(.location) }
+    }
+
     static func cleanZip(_ text: String) -> String {
         String(text.filter(\.isASCII).filter(\.isNumber).prefix(5))
     }

@@ -293,8 +293,10 @@
 "stack.filter.a11y.one" = "%@, 1 Teil";
 "stack.filter.a11y.many" = "%1$@, %2$d Teile";
 "stack.filter.hint" = "Zeigt nur die Teile in diesem Stand.";
+"stack.filter.hint.again" = "Zeigt wieder alle Teile.";
 "stack.filter.title" = "Nach Stand filtern";
 "stack.filter.empty" = "In diesem Stand ist gerade kein Teil. Tippe auf „Alle“, um wieder alles zu sehen.";
+"stack.filter.empty.again" = "In diesem Stand ist gerade kein Teil. Tippe noch einmal auf die Zahl, um wieder alles zu sehen.";
 "stack.scan.first" = "Erstes Teil fotografieren";
 "stack.scan.first.new" = "Teil fotografieren";
 "stack.scan.next" = "Nächstes Teil fotografieren";
@@ -348,6 +350,7 @@
 "boerse.setup.once" = "Einmal fragen statt jedes Mal";
 "boerse.setup.zip" = "Postleitzahl";
 "boerse.setup.zip.placeholder" = "Postleitzahl (freiwillig)";
+"boerse.setup.zip.why" = "Braucht %@ für den Ort im Inserat (nur der Ort wird gezeigt, keine Adresse).";
 "boerse.setup.shipping" = "Versand";
 "boerse.setup.ship.yes" = "Mit Versand";
 "boerse.setup.ship.no" = "Nur Abholung";
@@ -541,6 +544,7 @@
 "result.ownPrice.origin.lastSale" = "Wie dein letzter ähnlicher Verkauf";
 "result.ownPrice.origin.chosen" = "Aus grober Orientierung von dir gewählt";
 "result.ownPrice.origin.none" = "Bewusst ohne Preis";
+"result.price.preselected" = "Vorgewählt: Mitte der groben Orientierung. Mit „Ändern“ legst du einen anderen Preis fest.";
 "result.ownPrice.useOrientation" = "Orientierung nehmen: %@";
 "result.ownPrice.useLastSale" = "Wie letzter Verkauf: %@";
 "check.unsure" = "Unsicher: kommt nur ins Inserat, wenn du es antippst";
@@ -660,12 +664,14 @@
 "price.step.useMid" = "%@ als meinen Preis setzen";
 "price.step.sold" = "Verkäufe ansehen";
 "price.step.none" = "Ohne Preis weiter";
+"price.step.none.new" = "Preis erst bei der Börse eintragen";
 "price.step.none.set" = "Kein Preis im Inserat";
 "proceeds.keep.beforeShipping" = "Dir bleiben %@ vor Versandkosten";
 "result.cta.confirmShare" = "Angaben bestätigen und teilen";
 "result.cta.share" = "Inserat teilen";
 "result.cta.noPrice" = "Inserat ohne Preis teilen";
 "result.cta.noPrice.hint" = "Der Preis fehlt noch. Hier legst du ihn fest, oder du teilst ohne Preis.";
+"result.cta.passOn" = "Inserat weitergeben";
 "result.handover.summary.price" = "%1$@ · Preis %2$@";
 "size.question.add" = "Größe ergänzen";
 "size.question.skip" = "Ohne Größe weiter";
@@ -950,6 +956,15 @@
 "safety.block.consent" = "Bitte zuerst den Hinweis lesen und zustimmen.";
 "safety.block.limit" = "Für heute ist die Grenze von %d Anzeigen bei dieser Börse erreicht. Morgen geht es weiter.";
 "safety.block.duplicate" = "Dieses Teil ist bei dieser Börse schon weitergegeben.";
+/* WW-0092: Alle prüfen */
+"allcheck.title" = "Alle prüfen";
+"allcheck.progress" = "Teil %1$d von %2$d";
+"allcheck.unsure" = "Unsicher: nur ankreuzen, wenn es stimmt";
+"allcheck.note" = "Angekreuzte Angaben gelten als bestätigt und dürfen ins Inserat.";
+"allcheck.skip" = "Überspringen";
+"allcheck.confirm" = "Bestätigen und weiter";
+"allcheck.done.one" = "Fertig: 1 Teil geprüft.";
+"allcheck.done.many" = "Fertig: %d Teile geprüft.";
 /* WW-0088: Galerie mit Mehrfachwahl */
 "photos.card.title" = "Fotos (%1$d von %2$d)";
 "photos.main" = "Haupt";
