@@ -62,8 +62,8 @@ Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schli
 | F1 | nein, behalten | – (nichts zu tun) | – | – |
 | F7 Kacheln | Grundlage (ab Werk aus) | `claude/gp-0189-kachel-varianten` | 345 | zusammengeführt 8.12. |
 | F7 | Variante A | `claude/gp-0189-f7-a` | 357 | grün, zurückhalten |
-| F7 | Variante B | `claude/gp-0189-f7-b` | 359 | CI läuft, zurückhalten |
-| F7 | Variante C | `claude/gp-0189-f7-c` | folgt | gebaut, auf GP-0189 |
+| F7 | Variante B | `claude/gp-0189-f7-b` | 359 | grün, zurückhalten |
+| F7 | Variante C | `claude/gp-0189-f7-c` | 361 | CI läuft, zurückhalten |
 | F11 Körperfett/Taille | ja | `claude/gp-0176-taille-groesse` | folgt | gebaut |
 | F10 Abnehmen | ja | PR 222 (GP-0115, nicht von mir) | 222 | wartet |
 | E5 Testzeit (zu F9/GP-0170) | 7 Tage | `claude/gp-0170-testzeit-7` | folgt | gebaut; nicht vor 12.12.; App Store Connect: Einführungsangebot 1 Woche |
