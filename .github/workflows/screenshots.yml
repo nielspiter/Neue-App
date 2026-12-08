@@ -32,6 +32,9 @@ on:
         description: "Nur ablegen: Fotos aus diesem früheren Lauf (Lauf-Nummer) ins Repo legen, ohne Mac. Leer = normal fotografieren"
         required: false
         default: ""
+      pruefer:
+        description: "Nur mit aus_lauf: Fotos, deren Name dies enthält (Komma-Liste), mit qa/testfotos/koordinator.pub verschlüsselt auf einen eigenen Zweig legen (Sichtprüfung Zugang 1). Leer = normal"
+        default: ""
       vorlauf:
         description: "Setzt der automatische zweite Versuch: Lauf-Nummer des ersten Versuchs, dessen fertige Teile mit abgelegt werden. Leer = keiner"
         required: false
@@ -194,7 +197,32 @@ jobs:
           TEILE_OK: ${{ inputs.aus_lauf != '' && 'success' || needs.shots.result }}
           NUR_TEILE: ${{ inputs.nur_teile }}
           VORLAUF: ${{ inputs.vorlauf }}
+          PRUEFER: ${{ inputs.pruefer }}
         run: |
+          # Sichtprüfung: nur ausgewählte Fotos verschlüsselt auf einen eigenen Zweig, sonst nichts ablegen.
+          if [ -n "$PRUEFER" ]; then
+            python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q pillow cryptography
+            mkdir -p "$RUNNER_TEMP/pr"
+            IFS=',' read -ra MUSTER <<< "$PRUEFER"
+            for f in shots/*.png; do b=$(basename "$f"); for m in "${MUSTER[@]}"; do case "$b" in *"$m"*) cp "$f" "$RUNNER_TEMP/pr/";; esac; done; done
+            n=$(ls "$RUNNER_TEMP/pr" | wc -l); echo "Fotos für die Sichtprüfung: $n"; ls "$RUNNER_TEMP/pr"
+            [ "$n" -gt 0 ] || { echo "::error::Kein Foto passt."; exit 1; }
+            "$RUNNER_TEMP/v/bin/python" - "$RUNNER_TEMP/pr" <<'PY2'
+          import glob, os, sys
+          from PIL import Image
+          for f in glob.glob(os.path.join(sys.argv[1], "*.png")):
+              im = Image.open(f).convert("RGB"); im.thumbnail((1400, 1400))
+              im.save(f[:-4] + ".jpg", "JPEG", quality=82); os.remove(f)
+          PY2
+            tar -C "$RUNNER_TEMP/pr" -czf "$RUNNER_TEMP/pr.tgz" .
+            "$RUNNER_TEMP/v/bin/python" scripts/qa_geheim.py encrypt qa/testfotos/koordinator.pub "$RUNNER_TEMP/pr.tgz" "$RUNNER_TEMP/pruef.enc"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git checkout -q --orphan pruef && git rm -rfq . && cp "$RUNNER_TEMP/pruef.enc" pruef.enc && git add pruef.enc
+            git commit -qm "Sichtprüfung Lauf ${{ inputs.aus_lauf }} [skip ci]"
+            git push -f origin "HEAD:refs/heads/claude/pruef-fotos-${{ inputs.aus_lauf }}"
+            exit 0
+          fi
           # Fotos des ersten Versuchs ergänzen; die dieses Laufs gehen vor.
           if [ -d shots-vorlauf ]; then mkdir -p shots; cp -n shots-vorlauf/* shots/ 2>/dev/null || true; fi
           # Vollständig = alle Teile durchgelaufen (beim zweiten Versuch zusammen mit dem ersten).
