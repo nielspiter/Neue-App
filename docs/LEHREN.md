@@ -128,3 +128,9 @@ Die Recherche zeigte: Auf dem iPhone füllt kein Anbieter die Börsen vor; alle 
 - Regel (PR 427 e4wcma, 428 rszyxa): Verschlüsselte Fotos und Bild-Löschung nur bei vollständigem Satz. Der zweite
   Versuch prüft die einzelnen Jobs und holt per `vorlauf` die fertigen Teile des ersten Laufs dazu.
 - Während eines Fotolaufs keine Wegwerf-Läufe der Bau-Sitzungen starten: Sie nehmen die Macs weg.
+
+## Einmischen ohne zweiten Mac-Lauf (8.12.2026)
+- Jedes Einmischen per Squash ohne „[skip ci]“ startete auf rszyxa/e4wcma einen Push-Lauf, der GainPlate noch einmal
+  auf einem Mac baute (9 solche Läufe zwischen 09 und 15 UTC). Macs sind knapp: Wiederwert-Prüfläufe warteten über eine Stunde.
+- Regel: Der Koordinator mischt mit „[skip ci]“ im Titel ein. Der PR-Lauf hat den Stand schon geprüft; der nächste PR-Lauf
+  prüft das Zusammenspiel mit.
