@@ -108,3 +108,4 @@
 2026-12-08 03:03 UTC | Konto 1 Dauerlauf GainPlate: GP-0187, GP-0188 zusammengeführt; Stapel leer, nichts in der CI. Zurückgehalten GP-0185 (F1), GP-0176 (F11); weiter nach Fragebogen Block 1 (9.–13.12.)
 - 2026-12-08 03:15 UTC Wecker: Wächter gestartet; seit 02:15 eingemischt GP 335/339/340/344, WW 338/341/342/343; GainPlate: Antworten auf F1–F13 vorbauen (zurückgehalten), Messlatte, Barrierefreiheit.
 2026-12-08 03:25 UTC | Konto 1 Dauerlauf Wiederwert: grün gemeldet PR 346 (DA-Z2-0017), PR 349 (WW-0100); PR 350 (WW-0102) im Lauf; genommen WW-0103
+2026-12-08 03:41 UTC | Konto 1 Dauerlauf Wiederwert: zusammengeführt DA-Z2-0017 (#346), WW-0100 (#349); grün gemeldet PR 350 (0102), 351 (0106), 352 (0105); im Lauf 0103, 0104, 0107–0111; WW-0111 (Fotostapel-Oberfläche) selbst angelegt

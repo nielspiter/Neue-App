@@ -8,6 +8,6 @@
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~03:40 UTC); Wiederwert-Strang |
-| Ergebnis | |
+| Ergebnis | Zweig claude/konto1-ww-0111 (Opus), Tests `WW0111PhotoStackTests` (6); Wegwerf-Lauf läuft. |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026 ~03:40 UTC (aus SOLL.md Abschnitt 17, Auftrag Koordinator: eigene Pakete aus Fahrplan/Soll).
