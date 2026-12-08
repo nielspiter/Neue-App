@@ -566,7 +566,7 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
                      screen: Z2StreakSheet.self, check: Self.checkStreak),
             NewRoute(action: .dayScore,
                      stage1: "Tagesübersicht ohne Wertung (NewDaySheet)",
-                     stage2: "Tagesübersicht → Tageswertung 1 bis 10 mit Erklärung (NewDayScoreCard), nicht im Schutzfall",
+                     stage2: "Tagesübersicht ohne Wertung; Tageswertung 1 bis 10 ruht (GP-0177, Masterplan Nr. 1 E10)",
                      screen: NewDayScoreCard.self, check: Self.checkDayScore),
             NewRoute(action: .activity,
                      stage1: "Heute ohne Schritte- und Verbrannt-Karte",
@@ -723,7 +723,8 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
         var p = stageProblems(env)
         if !NewDayScore.isStage2(defaults: env.stage2) { p.append("Tageswertung: Stufe 2 aus") }
         if NewDayScore.isStage2(defaults: env.stage1) { p.append("Tageswertung: Stufe 1 an") }
-        if !NewDayScore.isShown(stage2: NewDayScore.isStage2(defaults: env.stage2), gate: GateState()) { p.append("Tageswertung: Karte fehlt in Stufe 2") }
+        if NewDayScore.isShown(stage2: NewDayScore.isStage2(defaults: env.stage2), gate: GateState()) { p.append("Tageswertung: sichtbar, obwohl Masterplan Nr. 1 E10 sie ausschließt") }
+        if !NewDayScore.isShown(stage2: NewDayScore.isStage2(defaults: env.stage2), gate: GateState(), enabled: true) { p.append("Tageswertung: Regel greift nicht") }
         if NewDayScore.isShown(stage2: NewDayScore.isStage2(defaults: env.stage1), gate: GateState()) { p.append("Tageswertung: Karte in Stufe 1") }
         if NewDayScore.isShown(stage2: true, gate: GateState(protection: true)) { p.append("Tageswertung: Karte im Schutzfall") }
         return p
