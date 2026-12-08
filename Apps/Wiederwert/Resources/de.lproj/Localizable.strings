@@ -956,5 +956,14 @@
 "safety.block.consent" = "Bitte zuerst den Hinweis lesen und zustimmen.";
 "safety.block.limit" = "Für heute ist die Grenze von %d Anzeigen bei dieser Börse erreicht. Morgen geht es weiter.";
 "safety.block.duplicate" = "Dieses Teil ist bei dieser Börse schon weitergegeben.";
+/* WW-0092: Alle prüfen */
+"allcheck.title" = "Alle prüfen";
+"allcheck.progress" = "Teil %1$d von %2$d";
+"allcheck.unsure" = "Unsicher: nur ankreuzen, wenn es stimmt";
+"allcheck.note" = "Angekreuzte Angaben gelten als bestätigt und dürfen ins Inserat.";
+"allcheck.skip" = "Überspringen";
+"allcheck.confirm" = "Bestätigen und weiter";
+"allcheck.done.one" = "Fertig: 1 Teil geprüft.";
+"allcheck.done.many" = "Fertig: %d Teile geprüft.";
 /* WW-0096: eine große Zahl */
 "stack.ready.money" = "liegen bereit (deine bestätigten Preise, noch nicht verkauft)";

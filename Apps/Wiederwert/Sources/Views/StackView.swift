@@ -25,6 +25,8 @@ struct StackView: View {
     @State private var seasonOnly = false
     /// WW-0036 (nahe Fassung): gewählter Filter nach Stand über der Liste, wie „Meine Anzeigen“.
     @State private var stageFilter: StackFilter = .all
+    /// WW-0092: Reihenfolge für „Alle prüfen“ (`nil` = Blatt zu).
+    @State private var allCheckQueue: [ClosetItem]?
     /// WW-0032 (nahe Fassung): Je Teil einmal gerechnet und gemerkt, damit der Stapel mit vielen Teilen flott bleibt.
     @State private var cache = StackDerivedCache()
     private var seasonHint: SeasonHint? { newSurface ? cache.season() : Selling.seasonHint(items) }
@@ -137,6 +139,10 @@ struct StackView: View {
             .screenBackground()
             .navigationTitle(T("stack.title"))
             .navigationDestination(item: $opened) { StackItemView(item: $0).id($0.id) }
+            // WW-0092: „Alle prüfen“.
+            .sheet(isPresented: Binding(get: { allCheckQueue != nil }, set: { if !$0 { allCheckQueue = nil } })) {
+                AllCheckSheet(queue: allCheckQueue ?? [])
+            }
             .navigationDestination(item: $openedPlan) { SellPlanView(item: $0) }
             .navigationDestination(item: $soldPlan) { SellPlanView(item: $0, asksSold: true) }
             // Bildfolgen echter Aufgaben: Der Bestand wird beim Start neu angelegt; sobald er da ist, das Teil der Szene öffnen.
@@ -176,6 +182,12 @@ struct StackView: View {
                         Menu {
                             ShareLink(item: newSurface ? cache.csv() : Selling.csv(items), preview: SharePreview(T("csv.share"))) {
                                 Label(T("csv.export"), systemImage: "square.and.arrow.up")
+                            }
+                            if AllCheck.offered(items, surfaceOn: newSurface) {
+                                // WW-0092: Teile mit offenen Angaben nacheinander prüfen.
+                                Button { allCheckQueue = AllCheck.queue(items) } label: {
+                                    Label(T("allcheck.title"), systemImage: "checklist")
+                                }
                             }
                         } label: {
                             Label(T("stack.more"), systemImage: "ellipsis.circle")
