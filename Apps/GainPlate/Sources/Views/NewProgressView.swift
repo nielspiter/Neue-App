@@ -60,6 +60,12 @@ struct NewProgressView: View {
                         // Schutzfall und zahlenarm: die ruhige Karte der alten Seite, ohne Zahl und ohne Kurve.
                         WeightHeaderCard()
                     }
+                    // GP-0182 (Masterplan Nr. 1, E14): Soll und Ist mit schraffiertem Abstand, nur Stufe 2 und mit Prognose-Zahlen.
+                    if Z2PlanCourse.isOn(), let course = Z2PlanCourse.model(
+                        plan: planStore.plan, weights: weights.map { (date: $0.date, kg: $0.kg) },
+                        showsNumbers: data.showsWeightNumbers && ProtectionGate.showsNumbers(.forecast, gate), now: .now) {
+                        Z2PlanCourseCard(model: course)
+                    }
                     // GP-0180: Training eintragen hier statt im Plus-Blatt (Masterplan Nr. 1, E13), nur Stufe 2.
                     if Z2TrainingEntry.shows(on: Z2TrainingEntry.isOn(), gate: gate) {
                         Z2TrainingEntryCard(showsKcal: ExerciseRules.showsKcal(gate))
