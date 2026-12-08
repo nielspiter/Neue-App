@@ -37,4 +37,12 @@ enum AllCheck {
     static func menuShown(itemCount: Int, surfaceOn: Bool) -> Bool {
         surfaceOn && itemCount >= 2
     }
+
+    /// WW-0132: Ansage nach jedem Schritt: nächstes Teil mit Nummer und Namen, am Ende das Ergebnis.
+    static func announcement(position: Int, count: Int, checked: Int, title: String?) -> String {
+        if position < count, let title {
+            return T("allcheck.progress", position + 1, count) + ": " + title
+        }
+        return checked == 1 ? T("allcheck.done.one") : T("allcheck.done.many", checked)
+    }
 }
