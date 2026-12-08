@@ -8,6 +8,6 @@
 | Klasse und Modell | S |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (8.12.2026), Zweig `claude/gp-0192-barrierefreiheit-pruefung` |
-| Ergebnis | lokal gebaut, wartet auf freien CI-Platz (nach F7-A/B/C) |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/362, CI läuft |
 
 Kontrast ist schon durch `SurfaceContrastTests`, `Z2Gp0079ContrastTests`, `Z2Gp0141ContrastTests` und `Z2PhotoContrastTests` geprüft; die größte Schrift durch GP-0053, GP-0080 und GP-0150.

@@ -12,3 +12,4 @@
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 8.12.2026.
 - 8.12.2026 03:18 UTC: Grundpaket PR 345 zusammengeführt (ab Werk aus). Paket bleibt in Arbeit, bis F7 beantwortet und der passende Antwort-Zweig eingemischt ist.
+- 8.12.2026: Antwort-PRs grün und zurückgehalten: F7-A PR 357, F7-B PR 359, F7-C PR 361.
