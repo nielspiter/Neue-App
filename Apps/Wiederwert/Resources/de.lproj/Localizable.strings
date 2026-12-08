@@ -91,6 +91,11 @@
 "photos.remove" = "Entfernen";
 "photos.add" = "Fotos hinzufügen";
 "photos.note" = "Du wählst in der Galerie mehrere Bilder auf einmal; Wiederwert sieht nur diese. Sie bleiben in der App auf diesem Gerät, bis du sie bei einer Börse einstellst.";
+/* WW-0106 */
+"photos.loading" = "Fotos werden geladen …";
+"photos.failed.title" = "Nicht alle Fotos geladen";
+"photos.failed.body" = "Nicht geladen: %d. Liegen die Fotos in iCloud, hilft eine Verbindung zum Internet; dann noch einmal wählen.";
+"photos.failed.ok" = "Verstanden";
 "photos.a11y" = "Foto %d";
 "photos.a11y.main" = "Foto %d, Hauptfoto";
 "result.tips" = "So holst du mehr heraus";
@@ -458,6 +463,10 @@
 "boerse.assist.appNotOpened" = "Die App von %@ hat sich nicht geöffnet, darum die Webseite.";
 "boerse.assist.openFailed" = "%@ ließ sich nicht öffnen. Das Feld liegt trotzdem in der Zwischenablage.";
 "boerse.assist.privacy" = "Kopierte Felder legt Wiederwert nur in die Zwischenablage dieses iPhones, nicht auf deine anderen Geräte. iOS entfernt sie nach %d Minuten. Dabei wird nichts übertragen, und Wiederwert meldet sich bei keiner Börse an.";
+/* WW-0106 */
+"boerse.assist.noFacts.title" = "Für dieses Teil fehlt die Auswertung";
+"boerse.assist.noFacts.body" = "Ohne Auswertung gibt es für %@ nichts zu kopieren. Fotografiere das Teil neu oder trage die Angaben im Stapel ein.";
+"boerse.assist.noFacts.back" = "Zurück";
 "boerse.field.photos" = "Fotos";
 "boerse.field.title" = "Titel";
 "boerse.field.category" = "Kategorie";
@@ -538,6 +547,11 @@
 "bulkPrice.stale" = "Seit 14 Tagen online";
 "bulkPrice.apply" = "Übernehmen";
 "bulkPrice.done" = "Preise geändert.";
+/* WW-0106 */
+"bulkPrice.confirm" = "Preise ändern (%d)?";
+"bulkPrice.confirm.yes" = "Ändern (%d)";
+"bulkPrice.undo" = "Rückgängig";
+"bulkPrice.undone" = "Preise wiederhergestellt.";
 "bulkPrice.done.online" = "Preise geändert. %d davon sind schon online: bitte dort auch ändern.";
 "stack.total" = "Bestätigte Inseratspreise";
 "paywall.free" = "Ohne Abo bleiben Stapel, Inserate und Verkaufsplan für deine gespeicherten Teile erhalten, auch nach den 3 Gratis-Teilen.";
