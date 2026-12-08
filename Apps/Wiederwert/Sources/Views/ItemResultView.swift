@@ -472,6 +472,7 @@ struct ItemResultView: View {
                 dropStaleAutoSave()
                 // WW-0079: Paketgröße und Preis vorauswählen (nur neue Oberfläche, nur wenn noch nichts gewählt ist).
                 shipping = ResultPreselect.parcel(current: shipping, suggestion: parcelSuggestion, surfaceOn: newSurface)
+                let preselected = ResultPreselect.price(decision: decision, analysis: current, showPrice: showPrice, surfaceOn: newSurface)
                 let preselected = ResultPreselect.price(decision: decision, analysis: current, showPrice: showPrice, surfaceOn: newSurface,
                                                        preference: PricePreference.load())
                 if preselected != decision {
@@ -1544,7 +1545,8 @@ struct ItemResultView: View {
         guard let item = ResultSave.store(
             existing: savedItem, analysis: current, photo: ImagePrep.thumbnailJPEG(image), strategy: strategy,
             studioPhoto: studioImage.flatMap { ImagePrep.thumbnailJPEG($0) }, useStudio: useStudio,
-            confirmed: confirmed, in: context
+            confirmed: confirmed, scanPhotos: NewSurface.isOn ? ItemPhotos.stored(from: [image] + Array(photos.dropFirst())) : [],
+            in: context
         ) else { return }
         savedItem = item
         undone = false
