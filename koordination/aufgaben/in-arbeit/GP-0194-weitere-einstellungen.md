@@ -8,6 +8,6 @@
 | Klasse und Modell | M |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (8.12.2026), Zweig `claude/gp-0194-wege-stufe2` |
-| Ergebnis | lokal gebaut, wartet auf freien CI-Platz (nach PR 367) |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/370, CI läuft |
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 8.12.2026.
