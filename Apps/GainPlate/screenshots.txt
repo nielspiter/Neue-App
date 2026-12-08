@@ -378,6 +378,8 @@ privat-s2-eintragen-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEn
 privat-s2-eintragen-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 YES
 privat-s2-foto-ergebnis-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
 privat-s2-foto-ergebnis-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES
+privat-s2-fotoseite-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -shotPhotoPrivacy YES
+privat-s2-fotoseite-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -shotPhotoPrivacy YES -surfaceStage2 YES
 privat-s2-suche-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES
 privat-s2-suche-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -surfaceStage2 YES
 privat-s2-strichcode-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES
@@ -630,10 +632,13 @@ privat-s2-ziele-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab p
 privat-s2-ziele-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -showGoalFine YES -surfaceStage2 YES
 light
 
+# GP-0073: Wasser und BMI dunkel standen ohne „dark“ und wurden hell aufgenommen.
+dark
 privat-wasser-vorher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES -gain.water.on YES
 privat-wasser-nachher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES -gain.water.on YES -z2WaterSheet YES
 privat-bmi-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 NO
 privat-bmi-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -z2BmiSheet YES
+light
 
 
 # GP-0066 (D236, Stufe-2-Nr. 30) „Deine Angaben“ unter den Zielwerten auf „Dein Plan ist fertig“, Stufe 1 (s1) und Stufe 2 (s2), hell und dunkel.
