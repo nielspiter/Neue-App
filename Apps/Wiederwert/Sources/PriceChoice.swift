@@ -69,6 +69,16 @@ enum PriceStep {
         [Selling.orientationRangeText(analysis), T("result.orientation.honest")].compactMap { $0 }.joined(separator: " · ")
     }
 
+    /// WW-0147 (Messlatte A7): Zur Zahl aus der Orientierung gehören Spanne und Sicherheitsstufe mit Grund,
+    /// z. B. „Spanne etwa 20–35 € · Sicherheit: mittel, Marke nicht sicher erkannt“.
+    /// Nur für Preise aus der Orientierung (vorgewählt oder mit einem Tipp übernommen), nicht für eigene Preise.
+    static func rangeLine(_ analysis: ResaleAnalysis, origin: PriceOrigin, preselected: Bool) -> String? {
+        guard preselected || origin == .chosen || origin == .orientation,
+              let range = Selling.orientationRangeText(analysis) else { return nil }
+        let confidence = Selling.confidence(of: analysis)
+        return T("price.range.line", range, confidence.title, Selling.confidenceReason(of: analysis))
+    }
+
     /// WW-0144 (Messlatte A13): Quelle und Stand der Orientierung, getrennt von belegten Werten.
     /// „geschätzt“ = KI aus Foto und Angaben; belegt sind nur eigene Verkäufe aus dem Stapel (`ownSales` > 0).
     static func sourceLine(date: Date, ownSales: Int, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
