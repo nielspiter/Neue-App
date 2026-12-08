@@ -4671,6 +4671,10 @@
 
 /* Neue Oberfläche: Knopf im leeren Heute */
 "ns.today.add" = "Mahlzeit eintragen";
+/* GP-0180 */
+"gp180.training.title" = "Bewegung";
+"gp180.training.d" = "Training mit Dauer, Art und Stärke eintragen.";
+"gp180.training.add" = "Training eintragen";
 
 /* Neue Oberfläche: Hinweis auf dem fertigen Plan */
 "ns.plan.editLater" = "Kalorien und Nährwerte kannst du jederzeit unter Profil › Meine Ziele anpassen.";
@@ -5282,3 +5286,5 @@
 /* GP-0172: Erfassungsstand vergangener Tage (Stufe 2) */
 "gp172.line" = "Erfassungsstand: %@";
 "gp172.hint" = "Öffnet „Erfassungsstand“: vollständig, unvollständig oder nichts gegessen.";
+/* GP-0178: verbrannte Kalorien getrennt (Masterplan Nr. 1, E10) */
+"gp178.bonus.separate" = "Zählt nicht zum Tagesziel. Bewegung und Essen bleiben getrennt.";
