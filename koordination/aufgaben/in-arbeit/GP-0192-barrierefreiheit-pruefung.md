@@ -11,3 +11,4 @@
 | Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/362, CI läuft |
 
 Kontrast ist schon durch `SurfaceContrastTests`, `Z2Gp0079ContrastTests`, `Z2Gp0141ContrastTests` und `Z2PhotoContrastTests` geprüft; die größte Schrift durch GP-0053, GP-0080 und GP-0150.
+- 8.12.2026: PR 362 grün, an Koordinator gemeldet.
