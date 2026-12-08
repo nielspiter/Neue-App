@@ -174,16 +174,35 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q pillow cryptography
           mkdir -p docs/screenshots
           # Fotos mit „privat-“ im Namen (z. B. unveröffentlichte Oberfläche) kommen nie offen ins Repo:
-          # je App als tar verschlüsselt mit dem Leser-Schlüssel (Prüfer/Test-Strang) nach qa/privat/<App>.enc.
+          # je App als tar verschlüsselt mit dem Leser-Schlüssel (Prüfer/Test-Strang) nach qa/privat/<App>-<n>.enc.
+          # GitHub nimmt keine Datei über 100 MB an (GainPlate kam am 7.12. auf 127 MB, der Push scheiterte):
+          # darum in Teile zu höchstens 75 MB Fotos. Jeder Teil ist ein eigenes tar und einzeln lesbar
+          # (qa_geheim.py decrypt <schlüssel> <teil>.enc <teil>.tgz, dann tar -xzf). Alte Dateien der App werden ersetzt.
           if ls shots/*-privat-*.png >/dev/null 2>&1; then
             mkdir -p qa/privat "$RUNNER_TEMP/privat"
             mv shots/*-privat-*.png "$RUNNER_TEMP/privat/"
             for app in $(ls "$RUNNER_TEMP/privat" | sed 's/-privat-.*//' | sort -u); do
-              tar -C "$RUNNER_TEMP/privat" -czf "$RUNNER_TEMP/$app-privat.tgz" $(cd "$RUNNER_TEMP/privat" && ls "$app"-privat-*.png)
-              "$RUNNER_TEMP/v/bin/python" scripts/qa_geheim.py encrypt qa/testfotos/freigabe.leser.pub \
-                "$RUNNER_TEMP/$app-privat.tgz" "qa/privat/$app.enc"
+              git rm -q --ignore-unmatch "qa/privat/$app.enc" "qa/privat/$app-"*.enc 2>/dev/null || true
+              rm -f "qa/privat/$app.enc" "qa/privat/$app-"*.enc
+              teil=1; summe=0; liste=()
+              pack() {
+                [ ${#liste[@]} -eq 0 ] && return
+                tar -C "$RUNNER_TEMP/privat" -czf "$RUNNER_TEMP/$app-privat-$teil.tgz" "${liste[@]}"
+                "$RUNNER_TEMP/v/bin/python" scripts/qa_geheim.py encrypt qa/testfotos/freigabe.leser.pub \
+                  "$RUNNER_TEMP/$app-privat-$teil.tgz" "qa/privat/$app-$teil.enc"
+                groesse=$(stat -c %s "qa/privat/$app-$teil.enc")
+                if [ "$groesse" -gt 95000000 ]; then echo "::error::qa/privat/$app-$teil.enc ist $groesse Bytes (über 95 MB)."; exit 1; fi
+                echo "qa/privat/$app-$teil.enc: ${#liste[@]} Fotos, $groesse Bytes"
+                teil=$((teil + 1)); summe=0; liste=()
+              }
+              for f in $(cd "$RUNNER_TEMP/privat" && ls "$app"-privat-*.png); do
+                g=$(stat -c %s "$RUNNER_TEMP/privat/$f")
+                if [ $((summe + g)) -gt 75000000 ]; then pack; fi
+                liste+=("$f"); summe=$((summe + g))
+              done
+              pack
             done
-            git add qa/privat
+            git add -A qa/privat
           fi
           # Alle Fotos neu: alte Bilder der App entfernen (falls Fotos weggefallen sind). Bei Auswahl nur ersetzen.
           # Nur wenn alle Teile durchliefen; sonst nur ersetzen, damit keine Bilder verloren gehen.
@@ -207,7 +226,9 @@ jobs:
             { git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" || { git rebase --abort 2>/dev/null; false; }; } && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
             sleep $((i * 5))
           done
-          echo "::warning::Bildschirmfotos konnten nicht hochgeladen werden (sie liegen als Download am Lauf)."
+          # Laut scheitern: Ein still grüner Lauf ohne hochgeladene Fotos hat am 7.12. die Bildpaare verschluckt.
+          echo "::error::Bildschirmfotos konnten nicht hochgeladen werden (sie liegen als Download am Lauf)."
+          exit 1
       - name: Wächter Ergebnis-Fotos
         run: |
           # Ein Foto namens „ergebnis" zeigte noch den Analyse-Moment (siehe scripts/screenshots.sh).

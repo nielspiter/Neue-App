@@ -18,7 +18,7 @@
 "macro.fat" = "Fat";
 
 /* Onboarding */
-"q.welcome.title" = "Snap your food. See what's still missing today.";
+"q.welcome.title" = "Snap your food. See where you stand today.";
 "q.welcome.sub" = "An example result from GainPlate:";
 "q.goal.title" = "What's your goal?";
 "q.goal.muscle" = "Build muscle";
@@ -4671,6 +4671,10 @@
 
 /* Neue Oberfläche: Knopf im leeren Heute */
 "ns.today.add" = "Log a meal";
+/* GP-0180 */
+"gp180.training.title" = "Activity";
+"gp180.training.d" = "Log a workout with duration, type and intensity.";
+"gp180.training.add" = "Log workout";
 
 /* Neue Oberfläche: Hinweis auf dem fertigen Plan */
 "ns.plan.editLater" = "You can adjust calories and nutrients any time under Profile › My goals.";
@@ -4782,6 +4786,17 @@
 "z2.bmi.done" = "Done";
 "np13.row.settings" = "Settings";
 "np13.row.settings.d" = "Units, widgets and the Today layout.";
+/* GP-0181 */
+"gp181.title" = "Calendar";
+"gp181.open" = "Calendar";
+"gp181.open.hint" = "Shows week, month or year. Tap a day to choose it.";
+"gp181.zoom.week" = "Week";
+"gp181.zoom.month" = "Month";
+"gp181.zoom.year" = "Year";
+"gp181.prev" = "Back";
+"gp181.next" = "Forward";
+"gp181.today" = "Today";
+"gp181.week.hint" = "Swipe left or right to move one week forward or back.";
 "ns.day.title" = "Day overview";
 "ns.day.of" = "%@ of %@ %@";
 "ns.day.reached" = "Goal reached";
@@ -4815,6 +4830,29 @@
 "ns.rings.row" = "Ring colors explained";
 "ns.rings.row.d" = "What the colors and rings on Today mean. No judgement.";
 "ns.weight.history" = "All weigh-ins";
+/* GP-0182 */
+"gp182.title" = "Plan and actual";
+"gp182.legend.soll" = "Plan";
+"gp182.legend.ist" = "Your trend";
+"gp182.gap.on" = "Today you are on plan.";
+"gp182.gap.above" = "Today %@ above plan.";
+"gp182.gap.below" = "Today %@ below plan.";
+"gp182.goal" = "Plan: %1$@ in %2$@. The dashed line shows the rest of the way.";
+"gp182.a11y" = "Plan and trend compared";
+"gp189.micro.value" = "%1$@ %2$@";
+"gp189.daysheet.micros" = "More nutrients";
+"gp189.water.row" = "Water: %d glasses";
+"gp189.water.row.hint" = "Opens “Log water”.";
+"gp190.title" = "Consent to analysis";
+"gp190.given" = "You agreed that photos and descriptions of your food are sent to %@ for analysis when you choose to.";
+"gp190.none" = "No consent to analysis by %@. GainPlate asks again before the next photo.";
+"gp190.withdraw" = "Withdraw consent";
+"gp190.confirm.title" = "Withdraw consent?";
+"gp190.confirm.message" = "GainPlate then sends nothing for analysis until you agree again. Your entries stay.";
+"gp190.confirm.ok" = "Withdraw";
+"gp190.confirm.cancel" = "Cancel";
+"gp188.one" = "After your next weigh-in, your trend appears here next to your plan.";
+"gp188.two" = "After two weigh-ins, your trend appears here next to your plan.";
 "ns.language" = "Language";
 "ns.language.d" = "Opens iPhone Settings, where you change the language for GainPlate.";
 "gp99.language.spoken" = "Language, %@";
@@ -5068,6 +5106,12 @@
 "ns.help3.pace.where" = "Profile › Goals and tracking › My goals";
 "ns.help3.pace.body" = "On “Goal and pace” you set with the slider how much you want to gain per week; the shaded zone is the range recommended for your goal, and outside it a note appears. Below it you see on which day you would roughly reach your goal weight at an unchanged pace. This is a rough calculation and not a promise, because your weight fluctuates and the day can shift. Nothing is saved until you tap “Apply”.";
 "ns.help3.bmi.title" = "What the BMI says";
+/* GP-0183 */
+"gp183.title" = "First weekly check";
+"gp183.first" = "Starts with your first weigh-in.";
+"gp183.one" = "1 day until your first check.";
+"gp183.days" = "%d days until your first check.";
+"gp183.note" = "Then GainPlate checks whether your daily goal fits your trend and suggests a new value if needed.";
 "ns.help3.bmi.where" = "Progress: the “BMI” card, below it “What the BMI says”";
 "ns.help3.bmi.body" = "The BMI puts your latest weight in relation to your height. The page “What the BMI says” shows your value and the usual ranges for adults. It says nothing about muscle or about how body fat is distributed, and it is not a diagnosis. If you have questions about your weight or health, talk to your doctor.";
 "ns.help3.photoPrivacy.title" = "Photos and privacy";
@@ -5246,3 +5290,12 @@
 "gp171.quiet" = "You log body measurements and body fat in the “Body” area.";
 "gp171.all" = "All body values";
 "gp171.all.hint" = "Opens the “Body” area with all body values.";
+
+/* GP-0175: Serie abschaltbar (Stufe 2) */
+"gp175.toggle" = "Show streak on “Today”";
+"gp175.toggle.d" = "Counts days with an entry. Hiding it changes nothing about your entries and badges.";
+/* GP-0172: Erfassungsstand vergangener Tage (Stufe 2) */
+"gp172.line" = "Logging status: %@";
+"gp172.hint" = "Opens “Logging status”: complete, incomplete or nothing eaten.";
+/* GP-0178: verbrannte Kalorien getrennt (Masterplan Nr. 1, E10) */
+"gp178.bonus.separate" = "Does not count toward your daily goal. Activity and food stay separate.";

@@ -21,7 +21,12 @@ enum Z2PlusSheet {
 
     /// Die Kachel-Wege in fester Reihenfolge. GP-0131 (Inventar Nr. 49): auch Training und Gewicht als Kacheln wie im
     /// Vorbild (vorher Zeilen); was der Schutz nicht anbietet, fehlt weiter (`NewEntryChoice.visible`).
-    static let tileOrder: [NewEntryChoice] = [.photo, .barcode, .search, .saved, .training, .weight]
+    /// GP-0180 (GainPlate · Masterplan Nr. 1, E13): Das Plus-Blatt ist nur für Mahlzeiten. Training und Gewicht stehen
+    /// nicht mehr darin, sondern auf „Fortschritt“ (Gewicht: Karte Gewicht, Training: Karte Bewegung, `Z2TrainingEntry`).
+    static let tileOrder: [NewEntryChoice] = [.photo, .barcode, .search, .saved]
+
+    /// Wege, die das Plus-Blatt bewusst nicht mehr zeigt (haben einen anderen Ort).
+    static let movedOut: [NewEntryChoice] = [.training, .weight]
 
     /// Kacheln aus den sichtbaren Wegen (Reihenfolge der Kacheln, nur sichtbare).
     static func tiles(from choices: [NewEntryChoice]) -> [NewEntryChoice] {
@@ -30,7 +35,7 @@ enum Z2PlusSheet {
 
     /// Alle übrigen sichtbaren Wege (Training, Gewicht) als Zeilen unter den Kacheln, in ihrer Reihenfolge.
     static func rows(from choices: [NewEntryChoice]) -> [NewEntryChoice] {
-        choices.filter { !tileOrder.contains($0) }
+        choices.filter { !tileOrder.contains($0) && !movedOut.contains($0) }
     }
 
     /// Kacheln untereinander statt zwei nebeneinander: ab den Bedienungshilfen-Größen.

@@ -41,6 +41,15 @@ enum Z2MicroRings {
         micros.values.map { ring(for: $0, showsTargets: showsTargets) }
     }
 
+    /// GP-0179 (GainPlate · Masterplan Nr. 1, E12): Auf den Kacheln von „Heute“ steht kein Natrium mehr, nur Ballaststoffe
+    /// und Zucker. Natrium bleibt gespeichert und im Lebensmittel- und Eintrag-Detail sichtbar.
+    static let todayKeys: [String] = ["fiber", "sugars"]
+
+    /// Ringe für die Kacheln von „Heute“ (ohne Natrium).
+    static func todayRings(from micros: NewTodayMicros, showsTargets: Bool) -> [Ring] {
+        rings(from: micros, showsTargets: showsTargets).filter { todayKeys.contains($0.key) }
+    }
+
     static func ring(for value: NewTodayMicros.Value, showsTargets: Bool) -> Ring {
         let reference: Double? = showsTargets ? Self.reference(for: value.key) : nil
         var fill: Double?

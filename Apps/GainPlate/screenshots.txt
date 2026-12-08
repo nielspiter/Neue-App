@@ -286,6 +286,19 @@ p8-hilfe-suche -shotStage 2 -seedDemo YES -startTab profile -showHelpCenter YES 
 27c-koerperumbau-fortschritt -shotStage 2 -seedDemo YES -seedLose recomp -startTab progress
 # Paket Körperumbau Ende
 
+# Fotoliste-Verzeichnis Anfang (GP-0072, D242): alle privaten Namensanfänge. Auswahl über [fotos:<Anfang>] in der Commit-Nachricht
+# oder SHOT_FILTER=<Anfang> am Mac (docs/MAC_WERKSTATT.md). Alles mit „privat-“ wird verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots.
+# Namen bleiben, wie sie sind: Paket-Texte und Prüfberichte verweisen auf diese Anfänge. Gleiche Startargumente unter zwei Namen sind
+# Absicht (Vergleichspaar je Paket, damit eine Auswahl vollständig ist), doppelte Namen gibt es keine (Test Z2Gp0072ShotListTests).
+# Stufe 1 gegen Stufe 2 je Hauptbildschirm (GP-0017, D192): privat-s2-heute- privat-s2-eintragen- privat-s2-foto- privat-s2-suche-
+#   privat-s2-strichcode- privat-s2-fortschritt- privat-s2-fotoseite- privat-s2-profil-
+# Stufe-2-Seiten: privat-s2-fehler- privat-s2-leer- privat-s2-mengen- privat-s2-gewicht- privat-s2-verlauf- privat-s2-ziele- privat-s2-xxl-
+#   privat-teller- privat-tempo- privat-wasser- privat-bmi- privat-willkommen- privat-plan- privat-hilfe- privat-z2- privat-d232-
+# Große Schrift und Dunkel: privat-ax3- privat-xxl- privat-d274-
+# Schutzfall: privat-schutz-
+# Sammel-Listen je Paket: privat-d282- privat-d291- privat-gp0114- privat-gp0117- privat-gp0120- privat-gp0121- privat-gp0152-
+# Nahe Fassung, je Nummer ein Bild: privat-n
+# Fotoliste-Verzeichnis Ende
 # Paket nahe Fassung (privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots)
 privat-n01-fragebogen-start -shotStage 0 -newSurface YES
 privat-n02-fragebogen-ziel -shotStage 0 -newSurface YES -shotQuestion 1
