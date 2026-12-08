@@ -495,6 +495,18 @@
 "tab.bargain" = "Check offer";
 /* WW-0096: eine große Zahl */
 "stack.ready.money" = "ready to sell (your confirmed prices, not yet sold)";
+/* WW-0091: Preise für mehrere Teile */
+"bulkPrice.title" = "Adjust prices";
+"bulkPrice.change" = "Change";
+"bulkPrice.none" = "None";
+"bulkPrice.suggest" = "Suggestion for slow sellers";
+"bulkPrice.suggest.note" = "%d items have been online for at least 14 days. Wiederwert suggests a slightly lower price for each.";
+"bulkPrice.lead" = "Choose items and a change. Prices are rounded to friendly amounts. For items already online, also change the price on the marketplace afterwards.";
+"bulkPrice.from.to" = "%1$@ → %2$@";
+"bulkPrice.stale" = "Online for 14 days";
+"bulkPrice.apply" = "Apply";
+"bulkPrice.done" = "Prices changed.";
+"bulkPrice.done.online" = "Prices changed. %d of them are already online: please change them there too.";
 "stack.total" = "Confirmed listing prices";
 "paywall.free" = "Without a subscription, your stack, listings and sell plan for saved items stay available, even after the 3 free items.";
 "paywall.free.new" = "Without a subscription, your stack, drafts and sell plan for saved items stay available, even after the %d free items.";
