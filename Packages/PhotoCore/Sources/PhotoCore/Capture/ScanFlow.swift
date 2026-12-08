@@ -592,13 +592,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
             // Wechselt der Nutzer kurz die App, darf die Auswertung noch zu Ende laufen.
             let grace = BackgroundGrace(name: "analysis")
             defer { grace.end() }
-            // Teile nur für die laufende Auswertung; eine abgebrochene schreibt nichts mehr hinein.
-            let showPartial: (@MainActor (PartialAnalysis) -> Void)? = config.analyzingContent == nil ? nil : { next in
-                guard !Task.isCancelled, case .analyzing = phase else { return }
-                partial = next
-            }
             do {
-                switch try await analyze(images, context: context, reanalysis: reanalysis, minimumDuration: 0.4, onPartial: showPartial) {
+                switch try await analyze(images, context: context, reanalysis: reanalysis, minimumDuration: 0.4, onPartial: partialHandler()) {
                 case .rejected(let rejected):
                     Haptics.warning()
                     phase = .rejected(images, rejected)
@@ -618,6 +613,19 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                 guard !Task.isCancelled else { return }
                 analysisFailed(images, .server(retryable: true), reanalysis: reanalysis)
             }
+        }
+    }
+
+    /// Rückruf für Teil-Ergebnisse (nur mit `config.analyzingContent`). Teile nur während der laufenden Auswertung;
+    /// eine abgebrochene schreibt nichts mehr hinein.
+    private func partialHandler() -> (@MainActor (PartialAnalysis) -> Void)? {
+        guard config.analyzingContent != nil else { return nil }
+        let setPartial = $partial
+        let currentPhase = $phase
+        return { next in
+            guard !Task.isCancelled else { return }
+            guard case .analyzing = currentPhase.wrappedValue else { return }
+            setPartial.wrappedValue = next
         }
     }
 
