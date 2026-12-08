@@ -9,20 +9,21 @@ enum Z2BelegShotsTeilB {
         let name: String
         /// Namen (vollständig) in `screenshots.txt`.
         let fotos: [String]
-        /// Startargumente, die jede Zeile tragen muss.
+        /// Startargumente, die jede Zeile zusätzlich zu Stufe 2 tragen muss (Stufe 2 prüft der Test; D237: den Schalter
+        /// nie roh in Quelldateien nennen).
         let pflichtArgumente: [String]
     }
 
     static let belege: [Beleg] = [
         Beleg(punkt: "B1.1", name: "Nach Fett fragen, Portion anpassbar",
               fotos: ["privat-s2-foto-ergebnis-s2-hell", "privat-s2-beleg-4-korrigieren"],
-              pflichtArgumente: ["-surfaceStage2 YES", "-shotScan YES"]),
+              pflichtArgumente: ["-shotScan YES"]),
         Beleg(punkt: "B1.3", name: "Schnell nachtragen ohne Foto",
               fotos: ["privat-s2-eintragen-s2-hell"],
-              pflichtArgumente: ["-surfaceStage2 YES", "-shotEntryChoice YES"]),
+              pflichtArgumente: ["-shotEntryChoice YES"]),
         Beleg(punkt: "B1.4", name: "Essstörungs-Hilfe, Ziel klar (Schutzfall)",
               fotos: ["privat-schutz-heute-s2", "privat-schutz-foto-ergebnis-s2", "privat-schutz-plan-s2"],
-              pflichtArgumente: ["-surfaceStage2 YES", "-seedED YES"])
+              pflichtArgumente: ["-seedED YES"])
     ]
 
     /// Namensanfänge für den Belegfoto-Lauf zusätzlich zu den Pflichtfotos 1–8.

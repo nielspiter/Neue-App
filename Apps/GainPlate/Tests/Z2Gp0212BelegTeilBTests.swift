@@ -21,6 +21,7 @@ final class Z2Gp0212BelegTeilBTests: XCTestCase {
             XCTAssertFalse(beleg.fotos.isEmpty, beleg.punkt)
             for name in beleg.fotos {
                 let args = try XCTUnwrap(photos[name], "\(beleg.punkt): \(name) fehlt in screenshots.txt")
+                XCTAssertTrue(args.contains("-surfaceStage2 YES"), "\(beleg.punkt): \(name) nicht in Stufe 2")
                 for arg in beleg.pflichtArgumente {
                     XCTAssertTrue(args.contains(arg), "\(beleg.punkt): \(name) ohne \(arg)")
                 }
