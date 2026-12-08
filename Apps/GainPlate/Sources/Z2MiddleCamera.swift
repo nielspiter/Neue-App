@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 import PhotoCore
 
 /// GP-0245 (SOLL.md „Hauptaufgabe mit Tippern“, G-23 „höchstens drei Aktionen“; Auftrag Koordinator 8.12.): In Stufe 2
@@ -24,9 +24,18 @@ enum Z2MiddleCamera {
         Z2PlusSheet.tiles(from: visible).filter { $0 != .photo }
     }
 
+    /// GP-0258 (Bewertung 8.12. 19:45, Lücke 3; Freigabe Koordinator 8.12.): Ab den Bedienungshilfen-Größen zeigt die
+    /// Kamera keine Reihe. Dort stehen die Knöpfe untereinander in voller Breite, zusammen mit dem langen Datenschutz-Satz
+    /// unter dem Auslöser wird es sonst höher als der Bildschirm. Ohne neuen Text und ohne Kern-Änderung: Die Wege bleiben
+    /// über das Plus-Blatt erreichbar (dann ein Tipp mehr, nur bei dieser Schrift). Bei normaler Schrift bleibt alles gleich.
+    static func showsRow(typeSize: DynamicTypeSize) -> Bool { !Z2XxlLayout.stacked(for: typeSize) }
+
     /// Knöpfe für den Kern; `pick` schließt den Foto-Ablauf und merkt den Weg (die App öffnet ihn nach dem Schließen).
-    static func entries(visible: [NewEntryChoice], pick: @escaping (NewEntryChoice) -> Void) -> [AlternateEntry] {
-        rowChoices(visible: visible).map { choice in
+    /// Bei den Bedienungshilfen-Größen leer (`showsRow`).
+    static func entries(visible: [NewEntryChoice], typeSize: DynamicTypeSize = .large,
+                        pick: @escaping (NewEntryChoice) -> Void) -> [AlternateEntry] {
+        guard showsRow(typeSize: typeSize) else { return [] }
+        return rowChoices(visible: visible).map { choice in
             AlternateEntry(title: T(Stage2Wording.key(choice.titleKey, on: true)), systemImage: choice.systemImage) {
                 pick(choice)
             }
