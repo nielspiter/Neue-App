@@ -36,6 +36,8 @@ enum Z2PlanCourse {
         let gapToday: Double?
         /// Soll-Gewicht heute (Übergang von durchgezogen zu gestrichelt).
         let sollToday: Double
+        /// GP-0210: Beginn der laufenden Phase (Halten, Definieren), für einen dünnen Strich ohne Wertung; sonst nil.
+        var phaseStart: Date? = nil
 
         /// Soll bis heute (durchgezogen) und ab heute (gestrichelt); der Punkt „heute“ steht in beiden.
         var sollPast: [Point] { soll.filter { $0.date < today } + [Point(date: today, kg: sollToday)] }
@@ -96,12 +98,31 @@ enum Z2PlanCourse {
             day = calendar.date(byAdding: .day, value: 7 * week, to: start) ?? end
         }
         soll.append(Point(date: end, kg: sollKg(plan: plan, at: end, calendar: calendar)))
+        // GP-0210: Knickpunkte der Phase (Beginn, beim Definieren das Ende) exakt auf die Linie legen.
+        let phaseStart: Date? = phaseStartDay(plan: plan, from: start, to: end, calendar: calendar)
+        var kinks: [Date] = phaseStart.map { [$0] } ?? []
+        if phaseStart != nil, plan.isDefining, let until = plan.defineUntil {
+            let u: Date = calendar.startOfDay(for: until)
+            if u > start && u < end { kinks.append(u) }
+        }
+        for k in kinks where !soll.contains(where: { $0.date == k }) {
+            soll.append(Point(date: k, kg: sollKg(plan: plan, at: k, calendar: calendar)))
+        }
+        soll.sort { $0.date < $1.date }
         let ist: [Point] = trend.map { Point(date: $0.date, kg: $0.kg) }
         let gaps: [Gap] = ist.map { Gap(date: $0.date, soll: sollKg(plan: plan, at: $0.date, calendar: calendar), ist: $0.kg) }
         let gapToday: Double? = ist.last.map { (($0.kg - sollKg(plan: plan, at: $0.date, calendar: calendar)) * 10).rounded() / 10 }
         return Model(soll: soll, ist: ist, gaps: gaps, today: calendar.startOfDay(for: now), goalKg: plan.targetWeight,
                      goalDate: goalDate, gapToday: gapToday,
-                     sollToday: sollKg(plan: plan, at: calendar.startOfDay(for: now), calendar: calendar))
+                     sollToday: sollKg(plan: plan, at: calendar.startOfDay(for: now), calendar: calendar),
+                     phaseStart: phaseStart)
+    }
+
+    /// Beginn der laufenden Phase, wenn es Halten oder Definieren ist und er im gezeigten Zeitraum liegt.
+    static func phaseStartDay(plan: GainPlan, from start: Date, to end: Date, calendar: Calendar = .current) -> Date? {
+        guard plan.isMaintaining || plan.isDefining, let since = plan.phaseSince else { return nil }
+        let day: Date = calendar.startOfDay(for: since)
+        return day > start && day < end ? day : nil
     }
 
     /// Satz unter der Kurve, ohne Wertung.

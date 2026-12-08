@@ -75,4 +75,20 @@ final class Z2Gp0210PlanPhasesTests: XCTestCase {
         XCTAssertEqual(Z2PlanCourse.sollKg(plan: back, at: day(70), calendar: cal),
                        Z2PlanCourse.planPathKg(plan: back, at: day(70), calendar: cal), accuracy: 0.0001)
     }
+
+    func testModelMarksThePhaseStartAndPutsTheKinkOnTheLine() throws {
+        var p = plan()
+        let hold = Z2PlanCourse.sollKg(plan: p, at: day(30), calendar: cal)
+        p.currentPhase = .maintain
+        p.phaseSince = day(30)
+        let weights: [(date: Date, kg: Double)] = (0...60).map { (date: day($0).addingTimeInterval(7 * 3600), kg: 70) }
+        let model = try XCTUnwrap(Z2PlanCourse.model(plan: p, weights: weights, showsNumbers: true, now: day(60), calendar: cal))
+        XCTAssertEqual(model.phaseStart, day(30))
+        let kink = try XCTUnwrap(model.soll.first { $0.date == day(30) }, "Knickpunkt fehlt auf der Soll-Linie")
+        XCTAssertEqual(kink.kg, hold, accuracy: 0.001)
+        XCTAssertEqual(model.soll.map(\.date), model.soll.map(\.date).sorted())
+        // Ohne Phase kein Strich.
+        let plain = try XCTUnwrap(Z2PlanCourse.model(plan: plan(), weights: weights, showsNumbers: true, now: day(60), calendar: cal))
+        XCTAssertNil(plain.phaseStart)
+    }
 }
