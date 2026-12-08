@@ -915,6 +915,18 @@
 "crop.hint" = "Drag the frame or a corner. The original is kept.";
 "crop.area.a11y" = "Section, drag to move";
 "crop.handle.a11y" = "Corner, drag to resize";
+/* WW-0109 */
+"crop.area.value" = "%1$d %% wide, %2$d %% high";
+"crop.area.hint" = "Swipe up or down: larger or smaller. More actions: move.";
+"crop.move.up" = "Move up";
+"crop.move.down" = "Move down";
+"crop.move.left" = "Move left";
+"crop.move.right" = "Move right";
+"crop.reset.area" = "Whole photo";
+"crop.corner.topLeft" = "Top left corner";
+"crop.corner.topRight" = "Top right corner";
+"crop.corner.bottomLeft" = "Bottom left corner";
+"crop.corner.bottomRight" = "Bottom right corner";
 "handover.flawPhoto" = "The text names the flaw: %1$@. Upload a photo of it on %2$@ too.";
 "profile.stale" = "Remind me of slow sellers";
 "profile.stale.note" = "Only if you switch this on: once, 14 days after you confirmed a listing as online.";
