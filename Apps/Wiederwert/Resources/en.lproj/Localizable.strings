@@ -1104,6 +1104,8 @@
 "backup.making" = "Creating backup …";
 "backup.reading" = "Reading backup …";
 "backup.made" = "Backup created.";
+/* WW-0129 */
+"backup.makeFailed" = "The backup could not be created. Is there enough free storage on the iPhone? Please try again.";
 "safety.allOff" = "Connecting fully off (emergency switch)";
 "safety.allOff.note" = "Wiederwert then fills in nothing on any marketplace. Copying and sharing still work.";
 "safety.lead" = "Wiederwert fills in the marketplace form in a window inside the app. At most %d listings a day per marketplace.";
