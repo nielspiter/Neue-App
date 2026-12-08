@@ -31,4 +31,10 @@ enum AllCheck {
     static func offered(_ items: [ClosetItem], surfaceOn: Bool) -> Bool {
         surfaceOn && queue(items).count >= 2
     }
+
+    /// WW-0101: Bedingung für den Menüpunkt, ohne eine Auswertung zu entschlüsseln (läuft bei jedem Neuzeichnen).
+    /// Ob es wirklich offene Angaben gibt, zeigt das Blatt selbst (leerer Zustand).
+    static func menuShown(itemCount: Int, surfaceOn: Bool) -> Bool {
+        surfaceOn && itemCount >= 2
+    }
 }

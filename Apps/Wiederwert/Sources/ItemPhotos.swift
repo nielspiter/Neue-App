@@ -63,6 +63,37 @@ enum ItemPhotos {
     }
 }
 
+// MARK: Galerie (WW-0088)
+
+extension ItemPhotos {
+    /// Wie viele Fotos noch dazu dürfen.
+    static func remaining(_ photos: [Data]) -> Int { max(maxPhotos - photos.count, 0) }
+
+    /// Fotos dazu (hinten angehängt), höchstens `maxPhotos`. Hat das Teil noch keine gespeicherte Aufnahme (ältere Teile),
+    /// steht das bisherige Übergabefoto vorn, damit das Hauptfoto bleibt.
+    static func adding(_ new: [Data], to stored: [Data], handover: Data?) -> [Data] {
+        let base = stored.isEmpty ? (handover.map { [$0] } ?? []) : stored
+        return Array((base + new.filter { !$0.isEmpty }).prefix(maxPhotos))
+    }
+
+    /// Foto entfernen; das letzte verbleibende Foto bleibt (ein Teil ohne Foto ließe sich nicht inserieren).
+    static func removing(at index: Int, from photos: [Data]) -> [Data] {
+        guard photos.indices.contains(index), photos.count > 1 else { return photos }
+        var list = photos
+        list.remove(at: index)
+        return list
+    }
+
+    /// Foto nach vorn: wird Hauptfoto.
+    static func toFront(_ index: Int, in photos: [Data]) -> [Data] {
+        guard photos.indices.contains(index), index > 0 else { return photos }
+        var list = photos
+        let photo = list.remove(at: index)
+        list.insert(photo, at: 0)
+        return list
+    }
+}
+
 extension ClosetItem {
     /// WW-0077: alle gespeicherten Fotos der Aufnahme (erstes = Hauptfoto in groß); leer bei älteren Teilen.
     var scanPhotos: [Data] {

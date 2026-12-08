@@ -159,9 +159,37 @@ enum AppRecipe {
         Badge(id: "goal", title: T("badge.goal"), detail: T("badge.goal.d"), systemImage: "target")
     ]
 
+    /// DA-Z2-0015 (nur neue Oberfläche): Erfahrung, Geld-Ziel je Monat und die Ausfüll-Liste. Alte Oberfläche: nichts.
+    static var newStartQuestions: [OnboardingQuestion] {
+        guard NewSurface.isOn else { return [] }
+        var monthOptions: [OnboardingOption] = MonthGoal.amounts.map { amount in
+            OnboardingOption(String(amount), title: T("q.month.amount", amount), systemImage: "eurosign.circle.fill")
+        }
+        monthOptions.append(OnboardingOption(MonthGoal.noneID, title: T("q.month.none"), subtitle: T("q.month.none.sub"), systemImage: "minus.circle.fill"))
+        return [
+            OnboardingQuestion(
+                id: SellerExperience.questionID, title: T("q.exp.title"), subtitle: T("q.exp.sub"),
+                kind: .choice([
+                    OnboardingOption(SellerExperience.beginner.rawValue, title: T("q.exp.beginner"), subtitle: T("q.exp.beginner.sub"), systemImage: "leaf.fill"),
+                    OnboardingOption(SellerExperience.sometimes.rawValue, title: T("q.exp.sometimes"), subtitle: T("q.exp.sometimes.sub"), systemImage: "calendar"),
+                    OnboardingOption(SellerExperience.regular.rawValue, title: T("q.exp.regular"), subtitle: T("q.exp.regular.sub"), systemImage: "repeat"),
+                    OnboardingOption(SellerExperience.pro.rawValue, title: T("q.exp.pro"), subtitle: T("q.exp.pro.sub"), systemImage: "briefcase.fill")
+                ])
+            ),
+            OnboardingQuestion(
+                id: MonthGoal.questionID, title: T("q.month.title"), subtitle: T("q.month.sub"),
+                kind: .choice(monthOptions)
+            ),
+            OnboardingQuestion(
+                id: "fills", title: T("q.fills.title"),
+                kind: .info(systemImage: "checklist", bullets: FillList.bullets)
+            )
+        ]
+    }
+
     /// Kurze Begrüßung: höchstens drei Seiten, dann direkt das erste Foto.
     static var questions: [OnboardingQuestion] {
-        [
+        let head: [OnboardingQuestion] = [
             OnboardingQuestion(
                 id: "welcome", title: (NewSurface.isOn ? T("q.welcome.title.new") : T("q.welcome.title")), subtitle: T("q.welcome.sub"),
                 // Echter Mustertext statt erklärender Zeilen (Astra 4, Nr. 8): Titel und erster Satz des Inserats, das die App
@@ -180,7 +208,9 @@ enum AppRecipe {
                     OnboardingOption("none", title: T("q.markets.none"), systemImage: "sparkles", isExclusive: true)
                 ]),
                 isSkippable: true
-            ),
+            )
+        ]
+        let tail: [OnboardingQuestion] = [
             OnboardingQuestion(
                 // WW-0044: Diese letzte Seite hat keinen Knopf, ein Tipp auf die Antwort führt weiter zum ersten Foto. Mit neuer
                 // Oberfläche sagt der Untertitel das vorher.
@@ -192,6 +222,7 @@ enum AppRecipe {
                 ])
             )
         ]
+        return head + newStartQuestions + tail
     }
 }
 
