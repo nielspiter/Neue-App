@@ -5348,3 +5348,5 @@
 /* GP-0216: spoken summary of the plan-versus-actual card */
 "gp216.goal.spoken" = "Goal %1$@ in %2$@.";
 "gp216.phase.spoken" = "New phase since %@.";
+/* GP-0235: AI service on the saved entry */
+"gp235.entry.source" = "Estimated with %@";
