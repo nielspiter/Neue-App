@@ -93,7 +93,8 @@ struct StackView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     hero
-                    if newSurface, let failureNotice { QuietNoticeCard(notice: failureNotice, onAction: onFailureNotice) }
+                    // WW-0135: Den Fehler hat die Fehlerseite schon gesagt; die Karte im Stapel bleibt still (sonst bei jeder Rückkehr neu).
+                    if newSurface, let failureNotice { QuietNoticeCard(notice: failureNotice, announces: false, onAction: onFailureNotice) }
                     if let hint = seasonHint, hint.season.showsCard(surfaceOn: newSurface) { seasonCard(hint) }
                     // WW-0094: einmal nach dem festen Satz am Ende jedes Inserats fragen (ab dem 3. übergebenen Teil).
                     if signatureAsk, ListingSignature.shouldAsk(handedOver: ListingSignature.handedOverCount(items), surfaceOn: newSurface) {

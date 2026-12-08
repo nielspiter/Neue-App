@@ -230,7 +230,9 @@ struct CapReachedSheet: View {
                     .accessibilityHidden(true)
                 if NewSurface.isOn, let notice = QuietNotice.capReached(start, inTrial: WiederwertTrial.isInTrial) {
                     // Paket WW-0042: ruhiger Hinweis mit Zeitpunkt und Weg zum Stapel.
-                    QuietNoticeCard(notice: notice, onAction: { _ in onStack() })
+                    // WW-0135: angesagt erst, wenn das Blatt steht (sonst geht die Ansage beim Erscheinen unter).
+                    QuietNoticeCard(notice: notice, announces: false, onAction: { _ in onStack() })
+                        .onAppear { Announce.sayAfterTransition(Announce.noticeText(notice)) }
                 } else {
                     Text(T("cap.title"))
                         .font(theme.heading(.largeTitle))
