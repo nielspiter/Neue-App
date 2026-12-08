@@ -932,7 +932,7 @@
 "crop.format.square" = "Square 1:1";
 "crop.format.fourThree" = "4:3";
 "crop.hint" = "Drag the frame or a corner. The original is kept.";
-"crop.area.a11y" = "Section, drag to move";
+"crop.area.a11y" = "Crop area";
 "crop.handle.a11y" = "Corner, drag to resize";
 /* WW-0109 */
 "crop.area.value" = "%1$d %% wide, %2$d %% high";

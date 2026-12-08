@@ -932,7 +932,7 @@
 "crop.format.square" = "Quadrat 1:1";
 "crop.format.fourThree" = "4:3";
 "crop.hint" = "Ziehe den Rahmen oder eine Ecke. Das Original bleibt erhalten.";
-"crop.area.a11y" = "Ausschnitt, ziehen zum Verschieben";
+"crop.area.a11y" = "Ausschnitt";
 "crop.handle.a11y" = "Ecke, ziehen zum Ändern der Größe";
 /* WW-0109 */
 "crop.area.value" = "%1$d %% breit, %2$d %% hoch";
