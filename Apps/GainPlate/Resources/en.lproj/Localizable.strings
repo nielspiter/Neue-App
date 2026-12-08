@@ -5345,3 +5345,6 @@
 "gp201.capture.privacy.fine" = "For analysis, the photo is re-encoded (at most 2048 pixels, without location or camera data) and sent via our relay to %@.";
 /* GP-0213: "today" in the spoken week line */
 "gp213.week.today" = "%@ (today)";
+/* GP-0216: spoken summary of the plan-versus-actual card */
+"gp216.goal.spoken" = "Goal %1$@ in %2$@.";
+"gp216.phase.spoken" = "New phase since %@.";

@@ -38,7 +38,11 @@ struct Z2PlanCourseCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .surfaceCard()
-        .accessibilityElement(children: .combine)
+        // GP-0216: eigener Satz für VoiceOver statt der sichtbaren Zeilen („gestrichelte Linie …“ hilft dort nicht).
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("gp182.title"))
+        .accessibilityHint(T("gp182.a11y"))
+        .accessibilityValue(Z2PlanCourse.spokenSummary(model))
     }
 
     private var chart: some View {

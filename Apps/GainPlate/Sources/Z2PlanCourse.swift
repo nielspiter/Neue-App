@@ -132,6 +132,19 @@ enum Z2PlanCourse {
         return gap > 0 ? T("gp182.gap.above", Units.massText(gap)) : T("gp182.gap.below", Units.massText(-gap))
     }
 
+    /// GP-0216: gesprochene Zusammenfassung der Karte für VoiceOver, ohne Hinweise auf Linien, die man nicht sieht:
+    /// Abstand heute, Ziel mit Monat, und seit wann die laufende Phase (Halten, Definieren) gilt.
+    static func spokenSummary(_ model: Model, monthYear: (Date) -> String = { $0.formatted(.dateTime.month(.wide).year()) },
+                              day: (Date) -> String = { $0.formatted(.dateTime.day().month(.wide)) }) -> String {
+        var parts: [String] = []
+        if let gap = gapLine(model.gapToday) { parts.append(gap) }
+        parts.append(T("gp216.goal.spoken", Units.massText(model.goalKg), monthYear(model.goalDate)))
+        if let phaseStart = model.phaseStart { parts.append(T("gp216.phase.spoken", day(phaseStart))) }
+        return parts.joined(separator: " ")
+    }
+
+    static let spokenKeys: [String] = ["gp182.a11y", "gp216.goal.spoken", "gp216.phase.spoken"]
+
     static let keys: [String] = ["gp182.title", "gp182.legend.soll", "gp182.legend.ist", "gp182.gap.on", "gp182.gap.above",
                                  "gp182.gap.below", "gp182.goal", "gp182.a11y"]
 }
