@@ -450,8 +450,10 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
         XCTAssertTrue(Z2PlusSheet.isOn(defaults: env.stage2))
         XCTAssertFalse(Z2PlusSheet.isOn(defaults: env.stage1))
         let all = NewEntryChoice.visible(exerciseOffered: true, weightOffered: true)
-        XCTAssertEqual(Set(Z2PlusSheet.tiles(from: all) + Z2PlusSheet.rows(from: all)), Set(NewEntryChoice.allCases))
-        XCTAssertEqual(Z2PlusSheet.tiles(from: all), [.photo, .barcode, .search, .saved, .training, .weight])
+        // GP-0180 (Masterplan Nr. 1, E13): Training und Gewicht haben einen anderen Ort, gehen aber nicht verloren.
+        XCTAssertEqual(Set(Z2PlusSheet.tiles(from: all) + Z2PlusSheet.rows(from: all) + Z2PlusSheet.movedOut),
+                       Set(NewEntryChoice.allCases))
+        XCTAssertEqual(Z2PlusSheet.tiles(from: all), [.photo, .barcode, .search, .saved])
         // Schutzfall: nicht angebotene Wege bleiben weg, die übrigen bleiben erreichbar.
         let protectedChoices = NewEntryChoice.visible(exerciseOffered: false, weightOffered: false)
         XCTAssertEqual(Z2PlusSheet.rows(from: protectedChoices), [])
@@ -669,7 +671,9 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
         var p = stageProblems(env)
         let all = NewEntryChoice.visible(exerciseOffered: true, weightOffered: true)
         if !all.contains(.training) { p.append("Training: Weg im Plus-Blatt nicht sichtbar") }
-        if !Z2PlusSheet.tiles(from: all).contains(.training) { p.append("Training: Kachel fehlt") }
+        // GP-0180: Training steht auf „Fortschritt“ (Karte Bewegung), nicht mehr im Plus-Blatt.
+        if Z2PlusSheet.tiles(from: all).contains(.training) { p.append("Training: noch im Plus-Blatt") }
+        if !Z2TrainingEntry.isOn(defaults: env.stage2) { p.append("Training: Karte auf Fortschritt aus") }
         if !Z2TrainingModes.isOn(defaults: env.stage2) { p.append("Training: Auswahl in Stufe 2 aus") }
         if Z2TrainingModes.isOn(defaults: env.stage1) { p.append("Training: Stufe-2-Auswahl in Stufe 1 an") }
         if Z2TrainingModes.modes(showsKcal: true) != [.timed, .manual] { p.append("Training: nicht beide Arten") }
