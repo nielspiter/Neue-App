@@ -15,6 +15,10 @@ struct PhotoStackSheet: View {
     @State private var picked: [PhotosPickerItem] = []
     @State private var sorting = false
     @State private var failed = 0
+    /// WW-0139: Artikel, die wegen der Obergrenze nicht mehr in die Liste passten.
+    @State private var dropped = 0
+    /// WW-0140: zuletzt entfernter Artikel, solange „Rückgängig“ angeboten wird.
+    @State private var removed: PhotoStack.Removed?
 
     var body: some View {
         NavigationStack {
@@ -37,8 +41,21 @@ struct PhotoStackSheet: View {
                     if failed > 0 {
                         Text(T("photoStack.failed", failed)).textRole(.note).foregroundStyle(Color.openText)
                     }
+                    if dropped > 0 {
+                        Text(T("photoStack.full", PhotoStack.maxEntries, dropped)).textRole(.note).foregroundStyle(Color.openText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 } footer: {
                     Text(T("photoStack.privacy"))
+                }
+                // WW-0140: Entfernen lässt sich zurücknehmen.
+                if let removed {
+                    Section {
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 12) { removedLine(removed); Spacer(minLength: 0); undoButton(removed) }
+                            VStack(alignment: .leading, spacing: 4) { removedLine(removed); undoButton(removed) }
+                        }
+                    }
                 }
                 if !entries.isEmpty {
                     Section {
@@ -98,7 +115,7 @@ struct PhotoStackSheet: View {
                             .frame(minHeight: PremiumMetrics.tapTarget)
                     }
                 }
-                Button(T("photoStack.removeShort"), role: .destructive) { change(PhotoStack.removing(entry.id, from: entries)) }
+                Button(T("photoStack.removeShort"), role: .destructive) { remove(entry.id) }
                     .buttonStyle(.borderless)
                     .frame(minHeight: PremiumMetrics.tapTarget)
             }
@@ -130,18 +147,44 @@ struct PhotoStackSheet: View {
         }
         // WW-0117: Ein Artikel bleibt bis zum brauchbaren Ergebnis in der Liste; wer ihn nicht will, entfernt ihn hier.
         if entries.indices.contains(index) {
-            Button(T("photoStack.remove"), role: .destructive) { change(PhotoStack.removing(entries[index].id, from: entries)) }
+            Button(T("photoStack.remove"), role: .destructive) { remove(entries[index].id) }
         }
     }
 
     private func change(_ list: [PhotoStack.Entry]) {
         Haptics.tick()
         WWMotion.change { entries = list }
+        removed = nil
+    }
+
+    /// WW-0140: Entfernen mit Rückgängig.
+    private func remove(_ id: UUID) {
+        let result = PhotoStack.removingWithUndo(id, from: entries)
+        guard let gone = result.removed else { return }
+        change(result.entries)
+        removed = gone
+        Announce.say(T("photoStack.removed", gone.index + 1))
+    }
+
+    private func removedLine(_ gone: PhotoStack.Removed) -> some View {
+        Text(T("photoStack.removed", gone.index + 1)).textRole(.note).foregroundStyle(Color.quietText)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func undoButton(_ gone: PhotoStack.Removed) -> some View {
+        Button(T("photoStack.undo")) {
+            let list = PhotoStack.restoring(gone, into: entries)
+            change(list)
+            Announce.say(T("photoStack.restored"))
+        }
+        .buttonStyle(.borderless)
+        .frame(minHeight: PremiumMetrics.tapTarget)
     }
 
     private func sort(_ items: [PhotosPickerItem]) {
         sorting = true
         failed = 0
+        removed = nil
         Task { @MainActor in
             // WW-0121: jedes Original sofort im Hintergrund verkleinern; nur die kleinen Fotos bleiben.
             var photos: [Data] = []
@@ -158,7 +201,10 @@ struct PhotoStackSheet: View {
             let groups = await Task.detached(priority: .userInitiated) { PhotoStack.groups(photos: small, dates: times) }.value
             failed = PhotoStack.failedCount(requested: items.count, loaded: small.count)
             // WW-0127: Neue Fotos kommen hinten dazu; die gespeicherte Liste wird nie still ersetzt.
-            WWMotion.change { entries = PhotoStack.appended(entries, PhotoStack.entries(photos: photos, groups: groups)) }
+            // WW-0139: höchstens `PhotoStack.maxEntries` Artikel; was nicht passt, sagt ein Hinweis.
+            let result = PhotoStack.appendedLimited(entries, PhotoStack.entries(photos: photos, groups: groups))
+            WWMotion.change { entries = result.entries }
+            dropped = result.dropped
             // WW-0124: Ergebnis auch für VoiceOver.
             Announce.say(PhotoStack.summary(found: groups.count, failed: failed))
             picked = []
