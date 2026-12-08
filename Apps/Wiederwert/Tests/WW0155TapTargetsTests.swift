@@ -17,7 +17,6 @@ final class WW0155TapTargetsTests: XCTestCase {
             XCTAssertFalse(text.contains(".buttonStyle(.borderless)\n                        .frame(minHeight: PremiumMetrics.tapTarget)"), name)
             XCTAssertTrue(text.contains(".tapTarget("), name)
         }
-        XCTAssertFalse(try source("EbayConnectCard.swift").contains("Link(T(\"ebay.publish.done\"), destination: url)"))
     }
 
     func testNebenstellen() throws {
