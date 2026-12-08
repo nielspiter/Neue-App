@@ -18,7 +18,10 @@ final class WW0123AnnounceOnlyNewTests: XCTestCase {
 
     func testFehlerWerdenWeiterAngesagt() throws {
         let stack = try source("StackView.swift")
-        XCTAssertTrue(stack.contains("QuietNoticeCard(notice: failureNotice, onAction: onFailureNotice)"), "Fehler: Standard = ansagen")
+        // WW-0135: Den Fehler sagt die Fehlerseite des Ablaufs; die Karte im Stapel bleibt still.
+        XCTAssertTrue(stack.contains("QuietNoticeCard(notice: failureNotice, announces: false, onAction: onFailureNotice)"))
+        XCTAssertTrue(try source("ItemPhotosCard.swift").contains("QuietNoticeCard(notice: failedNotice, surfaced: true)"),
+                      "neu entstehende Fehler: Standard = ansagen")
     }
 
     func testFortschrittNachDemWechsel() throws {
