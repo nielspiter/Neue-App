@@ -8,6 +8,6 @@
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~05:55 UTC); Wiederwert-Strang |
-| Ergebnis | |
+| Ergebnis | Zweig claude/konto1-ww-0108 (Opus), Tests `WW0108ThumbCacheTests` (5, darunter 500 Teile × 10 Neuzeichnen); Wegwerf-Lauf läuft. |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026 ~03:20 UTC (Messlatte selbst angewandt, Auftrag Koordinator).
