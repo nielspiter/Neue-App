@@ -59,6 +59,15 @@
 "result.brandUnsure" = "Marke nicht sicher erkannt";
 "result.condition" = "Zustand";
 "result.markets" = "Wo verkaufen?";
+/* WW-0088: Galerie mit Mehrfachwahl */
+"photos.card.title" = "Fotos (%1$d von %2$d)";
+"photos.main" = "Haupt";
+"photos.toFront" = "Als Hauptfoto";
+"photos.remove" = "Entfernen";
+"photos.add" = "Fotos hinzufügen";
+"photos.note" = "Du wählst in der Galerie mehrere Bilder auf einmal; Wiederwert sieht nur diese. Sie bleiben in der App auf diesem Gerät, bis du sie bei einer Börse einstellst.";
+"photos.a11y" = "Foto %d";
+"photos.a11y.main" = "Foto %d, Hauptfoto";
 "result.tips" = "So holst du mehr heraus";
 "result.start" = "Verkauf starten";
 "result.disclaimer" = "Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden.";
@@ -965,12 +974,3 @@
 "allcheck.confirm" = "Bestätigen und weiter";
 "allcheck.done.one" = "Fertig: 1 Teil geprüft.";
 "allcheck.done.many" = "Fertig: %d Teile geprüft.";
-/* WW-0088: Galerie mit Mehrfachwahl */
-"photos.card.title" = "Fotos (%1$d von %2$d)";
-"photos.main" = "Haupt";
-"photos.toFront" = "Als Hauptfoto";
-"photos.remove" = "Entfernen";
-"photos.add" = "Fotos hinzufügen";
-"photos.note" = "Du wählst in der Galerie mehrere Bilder auf einmal; Wiederwert sieht nur diese. Sie bleiben in der App auf diesem Gerät, bis du sie bei einer Börse einstellst.";
-"photos.a11y" = "Foto %d";
-"photos.a11y.main" = "Foto %d, Hauptfoto";
