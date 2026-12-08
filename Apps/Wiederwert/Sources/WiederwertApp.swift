@@ -19,7 +19,7 @@ struct WiederwertApp: App {
             CoreRoot(
                 questions: AppRecipe.questions,
                 finishTitle: T("q.finish"),
-                onAnswers: { _ in },
+                onAnswers: { answers in if NewSurface.isOn { MonthGoal.apply(answers) } },
                 // Bei diesem Einstieg gibt es keine Plan-Seite: nach der Begrüßung kommt sofort das erste Foto.
                 plan: { _, next in Color.clear.onAppear(perform: next) },
                 main: { RootView() }

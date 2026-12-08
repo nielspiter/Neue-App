@@ -14,6 +14,31 @@
 "q.markets.title" = "Wo verkaufst du schon?";
 "q.markets.sub" = "Wir empfehlen dann bevorzugt diese Plattformen.";
 "q.markets.none" = "Noch nirgends";
+"q.exp.title" = "Wie viel Erfahrung hast du mit dem Verkaufen?";
+"q.exp.sub" = "Die Antwort bleibt in der App gespeichert und geht nicht an die KI.";
+"q.exp.beginner" = "Anfänger";
+"q.exp.beginner.sub" = "Ich verkaufe zum ersten Mal";
+"q.exp.sometimes" = "Ab und zu";
+"q.exp.sometimes.sub" = "Ich verkaufe hin und wieder etwas";
+"q.exp.regular" = "Regelmäßig";
+"q.exp.regular.sub" = "Ich verkaufe immer wieder";
+"q.exp.pro" = "Profi";
+"q.exp.pro.sub" = "Verkaufen gehört bei mir fest dazu";
+"q.month.title" = "Wie viel möchtest du im Monat einnehmen?";
+"q.month.sub" = "Das wird dein Ziel bei den Einnahmen. Es ist ein Wunsch, kein Versprechen. Du kannst es im Profil jederzeit ändern.";
+"q.month.amount" = "%d € im Monat";
+"q.month.none" = "Kein Ziel";
+"q.month.none.sub" = "Ich schaue erst einmal, wie es läuft";
+"q.fills.title" = "Das füllt Wiederwert aus";
+"q.fills.photo" = "aus dem Foto";
+"q.fills.confirm" = "du bestätigst";
+"q.fills.title.row" = "Titel";
+"q.fills.description.row" = "Beschreibung";
+"q.fills.brand.row" = "Marke";
+"q.fills.size.row" = "Größe";
+"q.fills.condition.row" = "Zustand";
+"q.fills.line" = "%1$@: %2$@";
+"q.fills.note" = "Was im Foto nicht zu erkennen ist, bleibt leer, bis du es wählst. Der Entwurf ist ein Vorschlag, du änderst ihn frei.";
 "q.goal.title" = "Was ist dir beim Verkaufen wichtiger?";
 "q.goal.sub" = "Das bestimmt unseren Preisvorschlag. Du kannst es bei jedem Teil ändern.";
 "q.goal.sub.new" = "Das bestimmt unseren Preisvorschlag. Du kannst es bei jedem Teil ändern. Mit deiner Wahl geht es weiter zum ersten Foto.";
@@ -59,6 +84,15 @@
 "result.brandUnsure" = "Marke nicht sicher erkannt";
 "result.condition" = "Zustand";
 "result.markets" = "Wo verkaufen?";
+/* WW-0088: Galerie mit Mehrfachwahl */
+"photos.card.title" = "Fotos (%1$d von %2$d)";
+"photos.main" = "Haupt";
+"photos.toFront" = "Als Hauptfoto";
+"photos.remove" = "Entfernen";
+"photos.add" = "Fotos hinzufügen";
+"photos.note" = "Du wählst in der Galerie mehrere Bilder auf einmal; Wiederwert sieht nur diese. Sie bleiben in der App auf diesem Gerät, bis du sie bei einer Börse einstellst.";
+"photos.a11y" = "Foto %d";
+"photos.a11y.main" = "Foto %d, Hauptfoto";
 "result.tips" = "So holst du mehr heraus";
 "result.start" = "Verkauf starten";
 "result.disclaimer" = "Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden.";
@@ -183,6 +217,14 @@
 "earn.badges" = "Abzeichen";
 "profile.selling" = "Verkaufen";
 "profile.goal" = "Sparziel";
+/* WW-0094: Deine Handschrift */
+"signature.ask.title" = "Ein fester Satz am Ende jedes Inserats?";
+"signature.ask.body" = "Zum Beispiel „Tierfreier Nichtraucherhaushalt.“ Wiederwert hängt ihn künftig an jeden Text an. Ändern kannst du ihn im Profil.";
+"signature.placeholder" = "Dein Satz (freiwillig)";
+"signature.save" = "Übernehmen";
+"signature.none" = "Kein Satz";
+"signature.profile" = "Fester Satz am Ende";
+"signature.profile.note" = "Steht am Ende jedes Inseratstexts. Bleibt in der App auf diesem Gerät und geht nicht zur KI-Auswertung.";
 "profile.redo" = "Begrüßung neu starten";
 "profile.independent" = "Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Die grobe Preisorientierung ist keine Vorhersage.";
 "paywall.headline" = "Mehr Teile fotografieren und inserieren";
@@ -458,6 +500,8 @@
 "result.open.platform" = "Foto sichern und %@ öffnen";
 "common.done" = "Fertig";
 "tab.bargain" = "Angebot prüfen";
+/* WW-0096: eine große Zahl */
+"stack.ready.money" = "liegen bereit (deine bestätigten Preise, noch nicht verkauft)";
 "stack.total" = "Bestätigte Inseratspreise";
 "paywall.free" = "Ohne Abo bleiben Stapel, Inserate und Verkaufsplan für deine gespeicherten Teile erhalten, auch nach den 3 Gratis-Teilen.";
 "paywall.free.new" = "Ohne Abo bleiben Stapel, Entwürfe und Verkaufsplan für deine gespeicherten Teile erhalten, auch nach den %d Gratis-Teilen.";
@@ -972,6 +1016,7 @@
 "allcheck.confirm" = "Bestätigen und weiter";
 "allcheck.done.one" = "Fertig: 1 Teil geprüft.";
 "allcheck.done.many" = "Fertig: %d Teile geprüft.";
+"allcheck.empty" = "Nichts zu prüfen: Bei allen Teilen sind die Angaben schon bestätigt.";
 /* WW-0097: Preis-Vorliebe */
 "pricePref.title" = "Vorgewählter Preis";
 "pricePref.lower" = "Etwas günstiger";
