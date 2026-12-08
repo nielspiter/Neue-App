@@ -113,7 +113,9 @@ final class Z2Gp0116ActivityTests: XCTestCase {
         XCTAssertEqual(Z2Activity.goalBonus(day: now, gate: .normal, store: store, defaults: defaults), 0)
         // Mit Wert: Erhöhung nur, wo Apple Health da ist (iPhone).
         store.setForTesting(day: now, steps: 8000, burned: 640)
-        XCTAssertEqual(Z2Activity.goalBonus(day: now, gate: .normal, store: store, defaults: defaults),
+        // GP-0178: ab Werk zählt nichts zum Ziel (Masterplan Nr. 1, E10); die Regel selbst mit `enabled: true`.
+        XCTAssertEqual(Z2Activity.goalBonus(day: now, gate: .normal, store: store, defaults: defaults), 0)
+        XCTAssertEqual(Z2Activity.goalBonus(day: now, gate: .normal, store: store, defaults: defaults, enabled: true),
                        HealthBridge.isAvailable ? 500 : 0)
         XCTAssertEqual(Z2Activity.goalBonus(day: now, gate: .protectionCase, store: store, defaults: defaults), 0)
         // Anderer Tag: kein Wert.
@@ -145,7 +147,8 @@ final class Z2Gp0116ActivityTests: XCTestCase {
         XCTAssertFalse(Z2Activity.showsBurned(.protectionCase))
         XCTAssertFalse(Z2Activity.showsBurned(.fewNumbersOnly))
         XCTAssertTrue(Z2Activity.showsBurned(.normal))
-        let page = Z2Activity.burnedPage(active: { true }, healthAvailable: { true })
+        // GP-0191: Regel weiter geprüft, als wäre `addsToGoal` an.
+        let page = Z2Activity.burnedPage(active: { true }, healthAvailable: { true }, enabled: { true })
         XCTAssertTrue(page.isVisible(base()))
         XCTAssertFalse(page.isVisible(base(ed: "yes")), "Essstörung: keine Ziel-Frage")
         XCTAssertFalse(page.isVisible(base(ed: "skip")))

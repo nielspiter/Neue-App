@@ -18,7 +18,7 @@
 "macro.fat" = "Fett";
 
 /* Fragebogen */
-"q.welcome.title" = "Essen fotografieren. Sehen, was heute noch fehlt.";
+"q.welcome.title" = "Essen fotografieren. Sehen, wo du heute stehst.";
 "q.welcome.sub" = "Ein Beispiel-Ergebnis aus GainPlate:";
 "q.goal.title" = "Was ist dein Ziel?";
 "q.goal.muscle" = "Muskeln aufbauen";
@@ -4671,6 +4671,10 @@
 
 /* Neue Oberfläche: Knopf im leeren Heute */
 "ns.today.add" = "Mahlzeit eintragen";
+/* GP-0180 */
+"gp180.training.title" = "Bewegung";
+"gp180.training.d" = "Training mit Dauer, Art und Stärke eintragen.";
+"gp180.training.add" = "Training eintragen";
 
 /* Neue Oberfläche: Hinweis auf dem fertigen Plan */
 "ns.plan.editLater" = "Kalorien und Nährwerte kannst du jederzeit unter Profil › Meine Ziele anpassen.";
@@ -4782,6 +4786,17 @@
 "z2.bmi.done" = "Fertig";
 "np13.row.settings" = "Einstellungen";
 "np13.row.settings.d" = "Einheiten, Widgets und Aufbau von Heute.";
+/* GP-0181 */
+"gp181.title" = "Kalender";
+"gp181.open" = "Kalender";
+"gp181.open.hint" = "Zeigt Woche, Monat oder Jahr. Ein Tag wird mit Antippen gewählt.";
+"gp181.zoom.week" = "Woche";
+"gp181.zoom.month" = "Monat";
+"gp181.zoom.year" = "Jahr";
+"gp181.prev" = "Zurück";
+"gp181.next" = "Weiter";
+"gp181.today" = "Heute";
+"gp181.week.hint" = "Nach links oder rechts wischen blättert eine Woche weiter oder zurück.";
 "ns.day.title" = "Tagesübersicht";
 "ns.day.of" = "%@ von %@ %@";
 "ns.day.reached" = "Ziel erreicht";
@@ -4835,6 +4850,29 @@
 "ns.rings.row" = "Ringfarben erklärt";
 "ns.rings.row.d" = "Was die Farben und Ringe auf Heute bedeuten. Keine Wertung.";
 "ns.weight.history" = "Alle Wiegungen";
+/* GP-0182 */
+"gp182.title" = "Soll und Ist";
+"gp182.legend.soll" = "Plan";
+"gp182.legend.ist" = "Dein Verlauf";
+"gp182.gap.on" = "Heute liegst du im Plan.";
+"gp182.gap.above" = "Heute %@ über dem Plan.";
+"gp182.gap.below" = "Heute %@ unter dem Plan.";
+"gp182.goal" = "Plan: %1$@ im %2$@. Die gestrichelte Linie zeigt den restlichen Weg.";
+"gp182.a11y" = "Plan und Verlauf im Vergleich";
+"gp189.micro.value" = "%1$@ %2$@";
+"gp189.daysheet.micros" = "Weitere Nährwerte";
+"gp189.water.row" = "Wasser: %d Gläser";
+"gp189.water.row.hint" = "Öffnet „Wasser eintragen“.";
+"gp190.title" = "Zustimmung zur Auswertung";
+"gp190.given" = "Du hast zugestimmt, dass Fotos und Beschreibungen deines Essens zur Auswertung an %@ gesendet werden, wenn du das wählst.";
+"gp190.none" = "Keine Zustimmung zur Auswertung durch %@. Vor dem nächsten Foto fragt GainPlate wieder.";
+"gp190.withdraw" = "Zustimmung zurücknehmen";
+"gp190.confirm.title" = "Zustimmung zurücknehmen?";
+"gp190.confirm.message" = "Danach sendet GainPlate nichts mehr zur Auswertung, bis du wieder zustimmst. Deine Einträge bleiben.";
+"gp190.confirm.ok" = "Zurücknehmen";
+"gp190.confirm.cancel" = "Abbrechen";
+"gp188.one" = "Ab deiner nächsten Wiegung siehst du hier deinen Verlauf neben dem Plan.";
+"gp188.two" = "Nach zwei Wiegungen siehst du hier deinen Verlauf neben dem Plan.";
 "ns.language" = "Sprache";
 "ns.language.d" = "Öffnet die iPhone-Einstellungen. Dort stellst du die Sprache für GainPlate um.";
 "gp99.language.spoken" = "Sprache, %@";
@@ -5088,6 +5126,12 @@
 "ns.help3.pace.where" = "Profil › Ziele und Tracking › Meine Ziele";
 "ns.help3.pace.body" = "Auf „Ziel und Tempo“ stellst du mit dem Schieber ein, wie viel du pro Woche zunehmen möchtest; die hell hinterlegte Zone ist die für dein Ziel empfohlene Spanne, außerhalb davon steht ein Hinweis. Darunter steht, an welchem Tag du dein Zielgewicht bei gleichbleibendem Tempo etwa erreichst. Das ist eine grobe Rechnung und keine Zusage, denn dein Gewicht schwankt und der Tag kann sich verschieben. Gespeichert wird erst mit „Übernehmen“.";
 "ns.help3.bmi.title" = "Was der BMI sagt";
+/* GP-0183 */
+"gp183.title" = "Erster Wochen-Abgleich";
+"gp183.first" = "Startet mit deiner ersten Wiegung.";
+"gp183.one" = "Noch 1 Tag bis zum ersten Abgleich.";
+"gp183.days" = "Noch %d Tage bis zum ersten Abgleich.";
+"gp183.note" = "Dann prüft GainPlate, ob dein Tagesziel zu deinem Verlauf passt, und schlägt bei Bedarf einen neuen Wert vor.";
 "ns.help3.bmi.where" = "Fortschritt: Karte „BMI“, darunter „Was der BMI sagt“";
 "ns.help3.bmi.body" = "Der BMI setzt dein letztes Gewicht ins Verhältnis zu deiner Größe. Die Seite „Was der BMI sagt“ zeigt deinen Wert und die üblichen Bereiche für Erwachsene. Er sagt nichts über Muskeln oder darüber, wie das Körperfett verteilt ist, und er ist keine Diagnose. Bei Fragen zu deinem Gewicht oder deiner Gesundheit sprich mit deiner Ärztin oder deinem Arzt.";
 "ns.help3.photoPrivacy.title" = "Fotos und Datenschutz";
@@ -5270,6 +5314,14 @@
 "gp171.all" = "Alle Körperwerte";
 "gp171.all.hint" = "Öffnet den Bereich „Körper“ mit allen Körperwerten.";
 
+/* GP-0175: Serie abschaltbar (Stufe 2) */
+"gp175.toggle" = "Serie auf „Heute“ zeigen";
+"gp175.toggle.d" = "Zählt Tage mit Eintrag. Ausblenden ändert nichts an deinen Einträgen und Abzeichen.";
+/* GP-0172: Erfassungsstand vergangener Tage (Stufe 2) */
+"gp172.line" = "Erfassungsstand: %@";
+"gp172.hint" = "Öffnet „Erfassungsstand“: vollständig, unvollständig oder nichts gegessen.";
+/* GP-0178: verbrannte Kalorien getrennt (Masterplan Nr. 1, E10) */
+"gp178.bonus.separate" = "Zählt nicht zum Tagesziel. Bewegung und Essen bleiben getrennt.";
 /* GP-0176: Taille zu Größe (Stufe 2) */
 "gp176.ratio" = "Taille ÷ Größe";
 "gp176.ratio.d" = "Taille geteilt durch Körpergröße. Ein grober Hinweis auf den Bauchumfang, keine Diagnose.";

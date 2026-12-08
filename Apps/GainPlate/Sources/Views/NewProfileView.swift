@@ -518,6 +518,19 @@ private struct NewProfileSubpage: View {
                     }
                 }
             }
+            // GP-0190: Zustimmung zur KI-Auswertung zurücknehmen (unter Daten), nur Stufe 2.
+            if Z2ConsentLink.shows(pages: pages, on: Z2ConsentLink.isOn()) {
+                Z2ConsentSection()
+            }
+            // GP-0174: zahlenarme Ansicht (E-31) als eigene Zeile, nur Stufe 2 (vorher ohne Weg in der neuen Oberfläche).
+            if showsLanguage, Z2FewNumbersLink.isOn() {
+                NavigationLink {
+                    SettingsDestination(page: Z2FewNumbersLink.page, anchor: nil)
+                } label: {
+                    PurposeRow(title: Z2FewNumbersLink.page.title, purpose: Z2FewNumbersLink.page.purpose,
+                               systemImage: Z2FewNumbersLink.page.symbol)
+                }
+            }
             if showsLanguage, let url = URL(string: UIApplication.openSettingsURLString) {
                 Button {
                     openURL(url)

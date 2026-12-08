@@ -71,8 +71,9 @@ enum Z2Cascade {
         Item(id: "search", place: .plus, now: .whenNeeded, proposed: .whenNeeded),
         Item(id: "saved", place: .plus, now: .whenNeeded, proposed: .whenNeeded),
         Item(id: "quickEntry", place: .plus, now: .whenNeeded, proposed: .whenNeeded),
-        Item(id: "training", place: .plus, now: .whenNeeded, proposed: .whenNeeded),
-        Item(id: "weight", place: .plus, now: .whenNeeded, proposed: .whenNeeded),
+        // GP-0180 (Masterplan Nr. 1, E13): Training und Gewicht stehen auf „Fortschritt“, nicht mehr im Plus-Blatt.
+        Item(id: "training", place: .progress, now: .whenNeeded, proposed: .whenNeeded),
+        Item(id: "weight", place: .progress, now: .whenNeeded, proposed: .whenNeeded),
         Item(id: "recipes", place: .plus, now: .whenNeeded, proposed: .whenNeeded, isRare: true),
         // Fortschritt (eigener Reiter, alles eine Ebene tiefer als Heute)
         Item(id: "weightCurve", place: .progress, now: .whenNeeded, proposed: .whenNeeded),
@@ -100,7 +101,16 @@ enum Z2Cascade {
         Item(id: "help", place: .profile, now: .profileOnly, proposed: .profileOnly),
         // Vorschlag 3 (Befund): „Nichts gegessen / Fastentag“ hat in der neuen Oberfläche keinen sichtbaren Weg,
         // weil der Tagebuch-Reiter dort abgeschaltet ist. Vorschlag: erst wenn gebraucht in der Tagesübersicht vergangener Tage.
-        Item(id: "fastingDay", place: .profile, now: .profileOnly, proposed: .whenNeeded, isRare: true),
+        // GP-0172: umgesetzt, Zeile „Erfassungsstand“ an vergangenen Tagen auf Heute.
+        Item(id: "fastingDay", place: .today, now: .whenNeeded, proposed: .whenNeeded, isRare: true),
+        // GP-0181 (E11): ganzer Kalender (Woche, Monat, Jahr) über den Knopf im Kopf.
+        Item(id: "calendar", place: .today, now: .whenNeeded, proposed: .whenNeeded),
+        // GP-0175: Serie im Serien-Blatt und unter „Heute anpassen“ abschaltbar.
+        Item(id: "streakSwitch", place: .profile, now: .profileOnly, proposed: .profileOnly),
+        // GP-0173: weitere Auswertungen (Verbrauch, Alltag, Rückblick, Weg) unten auf Fortschritt.
+        Item(id: "moreAreas", place: .progress, now: .whenNeeded, proposed: .whenNeeded),
+        // GP-0171: Körperwerte (Taille, Körperfett) auf Fortschritt.
+        Item(id: "bodyValues", place: .progress, now: .whenNeeded, proposed: .whenNeeded),
     ]
 
     static func item(_ id: String) -> Item? { items.first { $0.id == id } }

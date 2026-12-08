@@ -19,7 +19,9 @@ final class Z2Gp0131TrainingTests: XCTestCase {
 
     func testPlusSheetTrainingIsATile() {
         let all = NewEntryChoice.visible(exerciseOffered: true, weightOffered: true)
-        XCTAssertTrue(Z2PlusSheet.tiles(from: all).contains(.training))
+        // GP-0180 (Masterplan Nr. 1, E13): Training nicht mehr im Plus-Blatt, sondern auf „Fortschritt“.
+        XCTAssertFalse(Z2PlusSheet.tiles(from: all).contains(.training))
+        XCTAssertTrue(Z2PlusSheet.movedOut.contains(.training))
         // Schutzfall: Training und Gewicht werden nicht angeboten, also auch keine Kachel.
         let protected = NewEntryChoice.visible(exerciseOffered: false, weightOffered: false)
         XCTAssertFalse(Z2PlusSheet.tiles(from: protected).contains(.training))
