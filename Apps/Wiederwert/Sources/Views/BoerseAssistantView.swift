@@ -75,6 +75,7 @@ struct BoerseAssistantCard: View {
 /// Kopiert wird nur in die Zwischenablage dieses Geräts, mit Ablauf (`BoerseClipboard`); übertragen wird nichts.
 struct BoerseAssistantView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismissView
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     let boerse: Boerse
     @Bindable var item: ClosetItem
@@ -133,6 +134,10 @@ struct BoerseAssistantView: View {
                 if let opening, opening != .app {
                     openingNotice(opening, style: style)
                 }
+                if steps.isEmpty {
+                    // WW-0106: Ohne Auswertung gibt es nichts zu kopieren: eigener Hinweis mit Weg zurück statt leerer Karte.
+                    QuietNoticeCard(notice: .assistantNoFacts(boerse: boerse.name), surfaced: true) { _ in dismissView() }
+                } else {
                 mainButton(action, style: style)
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(steps.enumerated()), id: \.element.id) { index, step in
@@ -141,6 +146,7 @@ struct BoerseAssistantView: View {
                     }
                 }
                 .surfaceCard()
+                }
                 Toggle(isOn: Binding(get: { item.isListed(on: boerse.id) }, set: { setListed($0) })) {
                     Text(T("boerse.assist.listedToggle", boerse.name))
                         .textRole(.bodyStrong)
