@@ -675,6 +675,9 @@
 "result.orientation" = "Rough guide";
 "result.orientation.range" = "about %@";
 "result.orientation.honest" = "Only a rough guide. Comparable sales can differ a lot.";
+/* WW-0144 */
+"price.source.estimate" = "Estimated by the AI from the photo and your details, as of %@. No real sales data.";
+"price.source.own" = "Only your own sales (%d) from the stack are confirmed.";
 "result.soldProof.query" = "eBay search, sold only: “%@”";
 "result.own" = "Your own sales of similar items: %@";
 "result.ownPrice.title" = "Your price";

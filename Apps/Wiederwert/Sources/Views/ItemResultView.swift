@@ -35,6 +35,8 @@ struct ItemResultView: View {
 
     @State private var strategy = AppRecipe.defaultStrategy(answers: OnboardingStore.load())
     @State private var savedItem: ClosetItem?
+    /// WW-0144: Zeitpunkt der Auswertung, solange das Teil noch nicht im Stapel liegt.
+    @State private var openedAt = Date()
     @State private var showPlan = false
     @State private var showCorrection = false
     /// Schließen vor dem Ablegen: nachfragen, statt eine schon gezählte Bewertung stillschweigend zu verwerfen.
@@ -1374,6 +1376,12 @@ struct ItemResultView: View {
             .foregroundStyle(legacy ? Color.openText : Color.primary)
         Text(PriceStep.helperLine(current)).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
             .fixedSize(horizontal: false, vertical: true)
+        if newSurface {
+            // WW-0144 (A13): Quelle und Stand sichtbar; geschätzt und belegt getrennt.
+            Label(PriceStep.sourceLine(date: savedItem?.createdAt ?? openedAt, ownSales: own.count), systemImage: "info.circle")
+                .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
         if let choice = PriceStep.chooseOrientation(current) {
             Button {
                 setDecision(choice)
