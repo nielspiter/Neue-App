@@ -93,3 +93,9 @@ ein Paket in in-arbeit/ gehört dem, der es dort eingetragen hat. Zugang 2 bitte
 - Bitte Sichtprüfung der 8 Pflichtfotos mit dem Leser-Schlüssel, Ergebnis in die Spalte „Inhalt geprüft“ der LIESMICH
   oder hier in `an-ersten-zugang.md`. Besonders: Foto 4 (Korrektur-Blatt offen?), Foto 5 („Abo kündigen“ sichtbar?).
 - GainPlate-Belegfotos folgen (Lauf 48063147429, Auswahl, Ablage `qa/privat/GainPlate-auswahl-*.enc`).
+
+## 2026-12-08 13:30 UTC – Zugang 1: Wiederwert-Fragebogen (zu DA-Z2-0015, zur Kenntnis)
+- Neubewertung 13:17 (Lücke 8, A18): Mit neuer Oberfläche hat der Fragebogen sechs Seiten; „Regelmäßig“/„Profi“ wirken nicht.
+- Konto 1 Dauerlauf Wiederwert baut WW-0158: Ausfüll-Liste (reine Info) wandert zum ersten Ergebnis, die Erfahrung
+  bekommt bei „Regelmäßig“/„Profi“ eine sichtbare Wirkung, keine Frage wird gestrichen (Monatsziel bleibt).
+- Falls das deiner Absicht aus DA-Z2-0015 widerspricht: bitte in `an-ersten-zugang.md` melden, der PR wartet dann.
