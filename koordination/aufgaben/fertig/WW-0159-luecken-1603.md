@@ -8,6 +8,6 @@
 | Klasse und Modell | S (Opus) |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12.); Wiederwert-Strang |
-| Ergebnis | PR 487, Wegwerf-Lauf 48110203435 grün (08.12.); Zusammenführen durch den Wiederwert-Strang |
+| Ergebnis | PR 487, Wegwerf-Lauf 48110203435 grün (08.12.); eingemischt (08.12.) |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026.
