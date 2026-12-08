@@ -446,6 +446,14 @@ struct ItemResultView: View {
                     // Ein Knopf: bestätigt alle sicheren Angaben, die darüber genannt sind (mit Mangel), und nennt, was folgt.
                     // W-13: Davor steht, was der gewählten Plattform im Inserat noch fehlt.
                     if !dynamicTypeSize.isAccessibilitySize { handoverNotes(compact: true) }
+                    // WW-0118: Der Tipp bestätigt den nur vorgewählten Preis; das steht mit Betrag direkt über dem Knopf
+                    // (auch bei größter Schrift).
+                    if let line = ResultPreselect.confirmLine(preselected: pricePreselected, surfaceOn: newSurface, decision: decision,
+                                                              currency: current.price.normalized.currency) {
+                        Text(line).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     // WW-0046: Nach dem Hinführen sagt eine ruhige Zeile, dass der nächste Tipp ohne Preis teilt.
                     if newSurface, priceSeen, listingPrice == nil, decision == nil, showPrice {
                         Text(T("result.cta.noPrice.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
@@ -1448,7 +1456,7 @@ struct ItemResultView: View {
     private func chosenPrice(_ decision: PriceDecision, currency: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(pricePreselected && newSurface ? T("result.price.preselected") : decision.origin.label)
+                Text(pricePreselected && newSurface ? T(ResultPreselect.labelKey(PricePreference.load())) : decision.origin.label)
                     .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
                 if decision.hasPrice {

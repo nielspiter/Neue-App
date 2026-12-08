@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Paket WW-0079 (Niels' Test-Video 7.12., nur mit `NewSurface.isOn`): Nach dem Foto steht mehr schon fest, und der feste
 /// Knopf führt sichtbar weiter. Reine Regeln ohne Oberfläche, damit Tests sie ohne Bildschirm prüfen.
@@ -31,6 +32,22 @@ enum ResultPreselect {
         var open = decision
         open.origin = .orientation
         return open
+    }
+
+    /// WW-0118 (Neubewertung Lücke 2, Nr. 37): Solange der Preis nur vorgewählt ist, sagt die Zeile über dem festen Knopf,
+    /// dass der Tipp ihn bestätigt, mit Betrag. `nil` = keine Zeile.
+    static func confirmLine(preselected: Bool, surfaceOn: Bool, decision: PriceDecision?, currency: String) -> String? {
+        guard surfaceOn, preselected, let decision, decision.hasPrice else { return nil }
+        return T("result.price.confirmOnHandover", Money.format(decision.askingPrice, currency: currency))
+    }
+
+    /// WW-0119 (Neubewertung Lücke 3, Nr. 38): Der Satz zum vorgewählten Preis nennt die Vorliebe, die ihn verschoben hat.
+    static func labelKey(_ preference: PricePreference) -> String {
+        switch preference {
+        case .same: return "result.price.preselected"
+        case .lower: return "result.price.preselected.lower"
+        case .higher: return "result.price.preselected.higher"
+        }
     }
 
     /// Wohin der feste Knopf „Inserat weitergeben“ führt.
