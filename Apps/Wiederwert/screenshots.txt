@@ -4,6 +4,8 @@
 3-start -shotStage 2 -seedDemo YES
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+# Belegfoto Nr. 3 der Messlatte („ganzes Ergebnis bis zum Ende“): zusammen mit 4-ergebnis, -angaben, -inserat, -versand.
+4-ergebnis-ende -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo end
 4-ergebnis-angaben -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo facts -shotFactsOpen YES
 4-ergebnis-inserat -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listing -shotOwnPrice 30
 # Rechnung, Porto-Quelle und andere Plattformen sind eingeklappt (Ruhe); -shotCalcOpen YES zeigt sie aufgeklappt.
@@ -162,3 +164,12 @@ privat-w51f-dunkel-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab p
 # WW-0063: Verkauf eintragen mit „Verkauft auf / Noch online auf“ (privat, wie w01 bis w17): normale Schrift und AX3. Die Karte „Noch online? Dort löschen“ braucht einen Bestand mit weiteren Plattformen; dafür gibt es keinen Schalter, nichts gebaut.
 privat-w63a-verkauf-blatt -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-sheet
 privat-w63b-ax3-verkauf-blatt -shotStage 2 -seedDemo YES -newSurface YES -startTab home -taskShot c-sheet -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXL
+# WW-0137: Belegfotos der Messlatte (Abschnitt „Belegfotos“, Nr. 1–8) in der neuen Oberfläche (privat wie w01–w63).
+# Nr. 2 „Kamera mit Datenschutz-Satz“ und Nr. 4 „Ergebnis korrigieren“ brauchen Schalter im Kern (gemeldet an den Koordinator).
+privat-beleg-1-zustimmung -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotConsent YES
+privat-beleg-3a-ergebnis-anfang -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
+privat-beleg-3b-ergebnis-ende -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo end
+privat-beleg-5-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile
+privat-beleg-6-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -showPaywall YES
+privat-beleg-7-dunkel-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -AppleInterfaceStyle Dark
+privat-beleg-8-groesste-schrift-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
