@@ -1497,6 +1497,11 @@ struct ItemResultView: View {
                         // Leitfaden Stufe B: ein gewöhnlicher Wert steht nie in Akzentfarbe.
                         .foregroundStyle(.primary).monospacedDigit()
                         .lineLimit(1).minimumScaleFactor(0.7)
+                    // WW-0147 (A7): keine scheingenaue Zahl allein: Spanne und Sicherheitsstufe gleich darunter.
+                    if newSurface, let line = PriceStep.rangeLine(current, origin: decision.origin, preselected: pricePreselected) {
+                        Text(line).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 } else {
                     Text(T(decision.kind == .giveaway ? "price.kind.giveaway.set" : "price.step.none.set")).font(theme.font(.body, weight: .semibold))
                         .fixedSize(horizontal: false, vertical: true)

@@ -682,6 +682,8 @@
 /* WW-0144 */
 "price.source.estimate" = "Estimated by the AI from the photo and your details, as of %@. No real sales data.";
 "price.source.own" = "Only your own sales (%d) from the stack are confirmed.";
+/* WW-0147 */
+"price.range.line" = "Range %1$@ · %2$@: %3$@";
 "result.soldProof.query" = "eBay search, sold only: “%@”";
 "result.own" = "Your own sales of similar items: %@";
 "result.ownPrice.title" = "Your price";
