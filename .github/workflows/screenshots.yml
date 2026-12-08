@@ -91,8 +91,10 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+      # Niels 7.12.: Bei Engpass hat Wiederwert Vorrang. Darum wartet ein Wiederwert-Lauf höchstens 10 Min auf GainPlate.
       - env:
           GH_TOKEN: ${{ github.token }}
+          VORRANG_MAX_MIN: "10"
         run: scripts/warte_auf_vorrang.sh
 
   bauen:
