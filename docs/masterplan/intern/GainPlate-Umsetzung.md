@@ -66,7 +66,7 @@ Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schli
 | F7 | Variante C | `claude/gp-0189-f7-c` | 361 | grün, zurückhalten |
 | F11 Körperfett/Taille | ja | `claude/gp-0176-taille-groesse` | 367 grün | zurückhalten |
 | F10 Abnehmen | ja | PR 222 (GP-0115, nicht von mir) | 222 | wartet |
-| E5 Testzeit (zu F9/GP-0170) | 7 Tage | `claude/gp-0170-testzeit-7` | folgt | gebaut; nicht vor 12.12.; App Store Connect: Einführungsangebot 1 Woche |
+| E5 Testzeit (zu F9/GP-0170) | 7 Tage | `claude/gp-0170-testzeit-7` | 390 (CI läuft) | gebaut; nicht vor 12.12.; App Store Connect: Einführungsangebot 1 Woche |
 | F9 Preis | ja: 29,99 €/Jahr, 8,99 €/Monat | `claude/gp-0170-f9-preis-2999-899` | folgt (ohne eigenen Lauf möglich: nur Rezept, StoreKit-Datei, Texte) | gebaut; nicht vor 12.12.; Preise in App Store Connect |
 | F9 | anderer Preis | – | – | Zahl von Niels nötig, dann eine Zeile wie oben |
 | F9 Gratis-Umfang | „Vorschlag folgt in Block 1“ | – | – | erst nach dem Vorschlag; heute gratis: Tagebuch, Hand, Suche, Strichcode, Gewicht, Verlauf (STORE.md) |
