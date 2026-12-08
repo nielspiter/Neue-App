@@ -417,13 +417,15 @@
 "photoStack.failed" = "Not loaded: %d. If the photos are in iCloud, connect to the internet.";
 "photoStack.privacy" = "Sorting happens on this iPhone. Only when you analyse an item do its photos go to the AI service, as with any photo.";
 "photoStack.found" = "%d items found";
-"photoStack.note" = "The analysis uses the first %d photos of an item. Long press: merge or split.";
+"photoStack.note" = "The analysis uses the first %d photos of an item. Long press: merge, split or remove. An item stays in the list until its analysis has worked.";
 "photoStack.item" = "Item %1$d · %2$d photos";
 "photoStack.check" = "Please check";
 "photoStack.analyze" = "Analyse";
 "photoStack.merge" = "Merge with the next one";
 "photoStack.split" = "Split off the last photo";
 "photoStack.ok" = "Looks right";
+/* WW-0117 */
+"photoStack.remove" = "Remove from the list";
 "board.next" = "Next one";
 "board.finish" = "Done";
 "board.done" = "All listings are prepared.";
@@ -1095,6 +1097,10 @@
 "backup.read.done" = "Read in: %1$d new, %2$d already there.";
 "backup.tooNew" = "This backup comes from a newer version of Wiederwert. Please update the app first.";
 "backup.failed" = "That did not work. Is it a Wiederwert backup? Please try again.";
+/* WW-0120 */
+"backup.making" = "Creating backup …";
+"backup.reading" = "Reading backup …";
+"backup.made" = "Backup created.";
 "safety.allOff" = "Connecting fully off (emergency switch)";
 "safety.allOff.note" = "Wiederwert then fills in nothing on any marketplace. Copying and sharing still work.";
 "safety.lead" = "Wiederwert fills in the marketplace form in a window inside the app. At most %d listings a day per marketplace.";
