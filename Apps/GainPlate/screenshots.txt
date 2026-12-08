@@ -356,6 +356,8 @@ privat-s2-eintragen-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntr
 privat-s2-eintragen-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 YES
 privat-s2-foto-ergebnis-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
 privat-s2-foto-ergebnis-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES
+privat-s2-foto-ergebnis-s2-hell-2-posten -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES -shotScrollTo items
+privat-s2-foto-ergebnis-s2-hell-3-ende -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES -shotScrollTo end
 privat-s2-suche-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES
 privat-s2-suche-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -surfaceStage2 YES
 privat-s2-strichcode-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES
