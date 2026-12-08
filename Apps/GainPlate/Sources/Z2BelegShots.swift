@@ -16,7 +16,7 @@ enum Z2BelegShots {
     /// Welche Fotos der Liste welches Pflicht-Belegfoto zeigen (Namensanfänge in `screenshots.txt`).
     static let pflichtfotos: [(nummer: Int, name: String, fotos: [String])] = [
         (1, "Zustimmung vor dem ersten Foto", ["privat-s2-beleg-1-zustimmung"]),
-        (2, "Kamera mit Datenschutz-Satz", []),
+        (2, "Kamera mit Datenschutz-Satz", ["privat-s2-beleg-2-kamera"]),
         (3, "ganzes Ergebnis bis zum Ende", ["privat-s2-foto-ergebnis-s2-hell"]),
         (4, "Ergebnis korrigieren", ["privat-gp0152-eintrag-detail-s2-hell"]),
         (5, "Profil mit „Abo kündigen“", ["privat-s2-beleg-5-abo"]),

@@ -5339,3 +5339,6 @@
 "gp172.hint" = "Öffnet „Erfassungsstand“: vollständig, unvollständig oder nichts gegessen.";
 /* GP-0178: verbrannte Kalorien getrennt (Masterplan Nr. 1, E10) */
 "gp178.bonus.separate" = "Zählt nicht zum Tagesziel. Bewegung und Essen bleiben getrennt.";
+/* GP-0201: Datenschutz-Satz auf dem Kamera-Bildschirm (wörtlich nach dem Datenblatt in APP.md) */
+"gp201.capture.privacy" = "Zur Auswertung geht das Foto neu gerechnet (höchstens 1280 Pixel, ohne Ort und Kameradaten) über unseren Vermittler an %@. Der Vermittler speichert nichts.";
+"gp201.capture.privacy.fine" = "Zur Auswertung geht das Foto neu gerechnet (höchstens 2048 Pixel, ohne Ort und Kameradaten) über unseren Vermittler an %@. Der Vermittler speichert nichts.";
