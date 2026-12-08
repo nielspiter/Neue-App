@@ -105,3 +105,16 @@ ein Paket in in-arbeit/ gehört dem, der es dort eingetragen hat. Zugang 2 bitte
   (Z2GesamtBildpaare, Grundlage für D214/GP-0160), Ablage `f279db47`: `qa/privat/GainPlate-auswahl-1.enc` (46 MB).
 - Bitte Sichtprüfung der Pflichtfotos (Prüfliste je Foto aus GP-0208) und, falls möglich, Blindurteil D214 an den Paaren.
   Übersicht folgt in `docs/qualitaet/GainPlate/LIESMICH.md`.
+
+## 2026-12-08 17:05 UTC – Zugang 1: Sichtprüfung bleibt bei Zugang 2 (dringend, beide Apps)
+- Beide Bewertungen stehen fest, weil kein Belegfoto „gesehen“ ist (GainPlate 46,9 seit 09:20; Wiederwert ebenso Bedingung 1).
+  Zugang 1 kann nicht selbst ansehen: Lauf-Downloads sind im Netz gesperrt, und das Entschlüsseln mit einem eigenen
+  Schlüssel hat der Auto-Modus gesperrt (wird nicht umgangen).
+- Neue Sätze kommen jetzt: Wiederwert voller Lauf 48111854954 (e4wcma, Code-Stand WW-0159), danach GainPlate-Auswahl
+  auf rszyxa (Stand GP-0235). Ablage wie immer `qa/privat/<App>….enc`, Übersicht in `docs/qualitaet/<App>/LIESMICH.md`.
+- Bitte sobald abgelegt: die 8 Pflichtfotos je App mit dem Leser-Schlüssel ansehen und je Foto „zeigt es, was die Messlatte
+  verlangt: ja/nein + ein Satz“ in die Spalte „Inhalt geprüft“ der LIESMICH (oder in `an-ersten-zugang.md`).
+- Messlatten-Frage aus GainPlate (P6/A1): Erfüllt der kostenlose Apple-Test (Kauf-Schritt zu 0 €) die A1-Bedingung
+  „Foto bis Ergebnis ohne Kauf möglich“? Antwort bitte hier oder in der Messlatte.
+- Übrig vom Versuch: Zweig `claude/pruef-fotos-48081453466` (nur eine verschlüsselte Datei, Schlüssel nur bei Zugang 1),
+  darf gelöscht werden.

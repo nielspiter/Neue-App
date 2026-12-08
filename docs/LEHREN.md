@@ -136,3 +136,7 @@ Die Recherche zeigte: Auf dem iPhone füllt kein Anbieter die Börsen vor; alle 
   prüft das Zusammenspiel mit.
 - Nachtrag (GainPlate-Strang, 8.12.): Ein wartender Lauf („queued“, kein Mac) lässt sich mit normalem cancel nicht
   beenden und belegt die Schlange weiter. `gh api -X POST repos/…/actions/runs/<id>/force-cancel` beendet ihn sofort.
+
+- 8.12. (Zugang 1): Belegfotos selbst ansehen geht in der Cloud-Sitzung nicht: Lauf-Downloads (blob.core.windows.net)
+  sind gesperrt, und das Entschlüsseln eines CI-Pakets mit eigenem Schlüssel sperrt der Auto-Modus. Nicht umgehen.
+  Die Sichtprüfung früh bei Zugang 2 (Leser-Schlüssel) anmelden, sonst bleibt die Punktzahl an Bedingung 1 hängen.
