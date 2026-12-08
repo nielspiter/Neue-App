@@ -58,6 +58,8 @@
 "scan.tip.3" = "The whole item should be inside the frame";
 "scan.tip.more" = "Want to show the label or flaws? Tap “More photos” before taking the photo.";
 "scan.describe" = "Optional: brand, size or flaws – type or dictate";
+/* Kern-Belege: Datenschutz-Satz an der Kamera (wie Datenblatt APP.md) */
+"capture.privacy.ww" = "Photos are only sent for analysis and only with your consent, through our relay, which stores nothing, to %@, without location or camera data.";
 "scan.extra.label" = "Now the label";
 "scan.extra.label.hint" = "Optional. The label helps us read brand, size and material.";
 "scan.extra.flaw" = "Any flaws?";

@@ -142,7 +142,9 @@ enum AppRecipe {
             },
             // Soll 3 (neue Oberfläche): Beim Warten baut sich das Inserat aus den fertigen Teilen auf. Nicht beim Prüfen
             // fremder Angebote (dort entsteht kein eigenes Inserat). Übertragen wird dasselbe wie ohne.
-            analyzingContent: NewSurface.isOn && !checkingOffer ? { AnyView(ListingBuildUp(partial: $0)) } : nil
+            analyzingContent: NewSurface.isOn && !checkingOffer ? { AnyView(ListingBuildUp(partial: $0)) } : nil,
+            // Belegfoto 2 (Messlatte): Datenschutz-Satz an der Kamera genau nach dem Datenblatt (APP.md).
+            capturePrivacyLine: T("capture.privacy.ww", AIService.fromInfoPlist().name)
         )
     }
 
