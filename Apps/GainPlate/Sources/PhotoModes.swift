@@ -58,7 +58,8 @@ extension Recipe {
             descriptionPrompt: mode == .recipe ? T("dec5.mode.recipe.describe") : nil,
             // Speisekarte, Packungen und Rezeptseiten haben kleine Schrift.
             sendsFineDetail: true,
-            context: { analysisContext(mode: mode) }
+            context: { analysisContext(mode: mode) },
+            capturePrivacyLine: Z2CapturePrivacy.line(fineDetail: true)
         )
     }
 }

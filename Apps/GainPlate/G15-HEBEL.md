@@ -129,3 +129,30 @@ Testtellern abgestimmt.
   unveränderten Eiweiß-Faktoren dieser Stufe; ohne das Feld bleibt alles wie in Fassung 5.
 - Für die Messung zusätzlich melden: Anzahl Teller mit `amount_visible` false, Art `plate` getrennt, Eiweiß-Treffer je
   Eiweiß-Stufe. Mehr „niedrig“ kann die G-15-Grenze (höchstens 3 von 10) reißen; das muss sichtbar sein.
+
+## Wiederholung am heutigen Rezept (Prüfung 8.12.2026, GP-0239): braucht Geld, darum nicht gestartet
+
+Auftrag: G-15 (gleiches Foto, gleiches Ergebnis; Genauigkeit an Tellern mit bekanntem Wert) wie am 30.11. verdeckt
+wiederholen, aber ohne neue Kosten oder Schlüssel. Ergebnis der Prüfung: **ohne Kosten nicht möglich.**
+
+- **Abstand zur alten Messung:** Gemessen wurde am 30.11. mit den Fassungen `gainplate@2` bis `@4` und dem Modell Terra
+  (`SOLL.md`, Abschnitt „G-15 mit Terra gemessen“). Heute gilt `gainplate@8` (`proxy/src/recipes/gainplate.ts`, für Gemini
+  „8h“), Standard-Modell laut `proxy/wrangler.toml` `gpt-5.4-mini` (Testmodell). Die alte Messung sagt über den heutigen
+  Stand also nichts Sicheres.
+- **Weg:** GitHub Actions „KI-Testfotos“ (`.github/workflows/ki-testfotos.yml`) von Hand starten mit
+  `recipes = teller`, `teller_satz = wertung` (20 frische Teller, G-15 Fassung d), `wiederholungen = 3`, `model` leer
+  oder das Modell der Entscheidung. Der Lauf ruft den KI-Anbieter über das Geheimnis `OPENAI_API_KEY` der CI auf.
+- **Kosten:** jeder Aufruf kostet Guthaben beim KI-Anbieter. Grobe Rechnung aus den Zahlen vom 30.11. (Terra etwa
+  6,40–6,60 € je 1.000 Fotos): 20 Teller × 3 Wiederholungen = 60 Aufrufe, also etwa 0,40 € mit Terra; mit einem
+  stärkeren Modell laut derselben Tabelle etwa 30–60 € je 1.000 Fotos, also etwa 2–4 €. Die Kostenbremse
+  (`scripts/qa_ki_eval.py`, 25 € im Monat als Anteil am Deckel von 50 €, Niels 28.11.2026) würde greifen; der Masterplan
+  Nr. 1 sieht für den KI-Prüflauf aber ausdrücklich ein Aufladen in Block 1 vor (Vorschlag 20 €).
+- **Verdeckt bleibt verdeckt nur einmal:** Ein Lauf mit `teller_satz = wertung` verbraucht den verdeckten Satz für diesen
+  Zweck. Ein Probelauf vor dem Rezept, das eingereicht werden soll, würde den Prüflauf vom 11.–14.1. (Masterplan,
+  Meilensteine) schwächen. Für Zwischenstände gehört `teller_satz = einstellen` (40 öffentliche Teller), das kostet etwa
+  doppelt so viel wie oben.
+- **Ohne Kosten machbar (erledigt bzw. bleibt):** Rechnung und Darstellung sind mit Tests abgesichert
+  (`EstimateHonestyTests`, `Z2Da0028ApproxRuleTests`); der Rezept-Text wird in den Proxy-Tests der CI geprüft. Das ersetzt
+  keine Messung.
+
+Entscheidung über einen bezahlten Lauf (wann, welches Modell, welcher Satz): Koordinator bzw. Inhaber (Block 1).

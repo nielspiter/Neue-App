@@ -625,7 +625,7 @@ struct LogSearchTab: View {
                 } header: {
                     Text(T("log.lib.favorites"))
                 } footer: {
-                    Text(T("lib7.search.favorites.footer"))
+                    Text(T(Stage2Wording.key("lib7.search.favorites.footer")))
                 }
             }
             if !suggestions.isEmpty {
@@ -1175,7 +1175,7 @@ struct LogQuickTab: View {
             } header: {
                 Text(T("quick.custom"))
             } footer: {
-                Text(T("log.quick.footer") + " " + (tracksAlcohol ? T("nutrx.quick.alcoholFooter") : T("dec5.quick.alcoholWhere")))
+                Text(T("log.quick.footer") + " " + (tracksAlcohol ? T("nutrx.quick.alcoholFooter") : T(Stage2Wording.key("dec5.quick.alcoholWhere"))))
             }
             Section(T("quick.presets")) {
                 ForEach(presets, id: \.0) { preset in
@@ -1327,7 +1327,7 @@ struct LogLibraryTab: View {
                 Button {
                     managing = true
                 } label: {
-                    PurposeRow(title: T("own4.ei.manage"), purpose: T("own4.ei.manage.d"), systemImage: "books.vertical")
+                    PurposeRow(title: T("own4.ei.manage"), purpose: T(Stage2Wording.key("own4.ei.manage.d")), systemImage: "books.vertical")
                 }
                 .buttonStyle(.plain)
             }

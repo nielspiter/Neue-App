@@ -49,13 +49,8 @@ final class Z2Gp0106UniformityTests: XCTestCase {
 
     /// Begründete Ausnahmen. Neue Einträge nur, wenn `SurfaceStyle` den Wert (noch) nicht hat; dann im PR vermerken.
     static let exceptions: [Exception] = [
-        // Anzeigezahlen und große Symbole: SurfaceStyle hat noch keine Schriftgrößen (nur `numberDesign`).
-        Exception(file: "NewBarcodeFlowView.swift", snippet: ".system(size: 44", reason: "Anzeigezahl, kein Größenwert in SurfaceStyle"),
-        Exception(file: "NewMealSummaryHeader.swift", snippet: ".system(size: 40", reason: "Anzeigezahl, kein Größenwert in SurfaceStyle"),
-        Exception(file: "NewTodayView.swift", snippet: ".system(size: 44", reason: "Anzeigezahl, kein Größenwert in SurfaceStyle"),
-        Exception(file: "NewProgressView.swift", snippet: ".system(size: 40", reason: "Anzeigezahl, kein Größenwert in SurfaceStyle"),
-        Exception(file: "NewQuickSheets.swift", snippet: ".system(size: 40", reason: "Anzeigezahl, kein Größenwert in SurfaceStyle"),
-        Exception(file: "NewQuickSheets.swift", snippet: ".system(size: 60", reason: "Anzeigezahl, kein Größenwert in SurfaceStyle"),
+        // Große Symbole: SurfaceStyle hat noch keine Schriftgrößen (nur `numberDesign`). Anzeigezahlen seit GP-0214 über
+        // `@ScaledMetric` (wachsen mit der Schriftgröße), darum keine Ausnahme mehr.
         Exception(file: "NewSearchSheet.swift", snippet: ".system(size: 36", reason: "Symbolgröße, kein Größenwert in SurfaceStyle"),
         Exception(file: "NewPhotoIntroView.swift", snippet: ".system(size: 56", reason: "Symbolgröße, kein Größenwert in SurfaceStyle"),
         Exception(file: "Z2PhotoPrivacyPage.swift", snippet: ".system(size: 44", reason: "Symbolgröße, kein Größenwert in SurfaceStyle"),

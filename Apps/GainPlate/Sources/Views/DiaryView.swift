@@ -1023,6 +1023,13 @@ struct MealDetailView: View {
             }
             Section {
                 Label(meal.originText, systemImage: meal.originSymbol)
+                // GP-0235 (A13): KI-Dienst wie im Foto-Ergebnis.
+                if let source = Z2EntrySource.line(isEstimate: meal.isEstimate) {
+                    Text(source)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if showsNumbers {
                     originNumbers
                 }

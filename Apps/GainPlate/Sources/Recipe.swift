@@ -113,7 +113,9 @@ enum Recipe {
                 : [],
             measuresDepth: measuresDepth,
             depthContext: depthContext,
-            context: { analysisContext(remainingKcal: remainingKcal, remainingProtein: remainingProtein) }
+            context: { analysisContext(remainingKcal: remainingKcal, remainingProtein: remainingProtein) },
+            // GP-0201: eigener Datenschutz-Satz auf dem Kamera-Bildschirm, wörtlich nach dem Datenblatt.
+            capturePrivacyLine: Z2CapturePrivacy.line(fineDetail: false)
         )
     }
 

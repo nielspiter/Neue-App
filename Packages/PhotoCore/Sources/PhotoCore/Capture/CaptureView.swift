@@ -24,8 +24,12 @@ struct CaptureView: View {
     var showsLevel = false
     /// Sichtbarer anderer Weg ohne Kamera (z. B. „Anders eintragen"). `nil` = keine Zeile.
     var alternateEntry: AlternateEntry?
+    /// Weitere Wege ohne Foto als Reihe unter dem Auslöser (leer = keine Reihe).
+    var alternateEntries: [AlternateEntry] = []
     /// Entfernung zum Motiv mitmessen (nur Geräte mit Sensor). Die Messung des Hauptfotos geht an `onDepth`.
     var measuresDepth = false
+    /// Eigener Datenschutz-Satz der App; `nil` = allgemeiner Satz des Kerns.
+    var privacyText: String?
     var onDepth: (DepthReading?) -> Void = { _ in }
     @Binding var userDescription: String
     /// Alle Fotos sind da (das erste ist das Hauptfoto).
@@ -134,8 +138,28 @@ struct CaptureView: View {
         }
     }
 
+    /// Nur für Bildschirmfotos im Simulator (`-shotCameraPreview YES`): Beispielfoto statt Kamerabild, ohne Kamera-Abfrage.
+    private var isShotPreview: Bool { UserDefaults.standard.bool(forKey: "shotCameraPreview") }
+
     @ViewBuilder
     private var cameraLayer: some View {
+        if isShotPreview {
+            Color.black
+                .overlay {
+                    Image(uiImage: QA.shotPhoto ?? ImagePrep.placeholder(color: .darkGray))
+                        .resizable()
+                        .scaledToFill()
+                }
+                .clipped()
+                .ignoresSafeArea()
+                .accessibilityHidden(true)
+        } else {
+            liveCameraLayer
+        }
+    }
+
+    @ViewBuilder
+    private var liveCameraLayer: some View {
         switch camera.status {
         case .ready:
             CameraPreview(session: camera.session, onLayer: { camera.attach(previewLayer: $0) }, onFocus: { camera.focus(at: $0) })
@@ -242,7 +266,7 @@ struct CaptureView: View {
     }
 
     private var privacyLine: some View {
-        Label(L("capture.private"), systemImage: "lock.fill")
+        Label(privacyText ?? L("capture.private"), systemImage: "lock.fill")
             .font(theme.font(.caption2, weight: .medium))
             .foregroundStyle(.white.opacity(0.85))
             .multilineTextAlignment(.center)
@@ -293,7 +317,7 @@ struct CaptureView: View {
                     }
                 }
                 .disabled(camera.status != .ready || isCapturing)
-                .opacity(camera.status == .ready ? 1 : 0.35)
+                .opacity(camera.status == .ready || isShotPreview ? 1 : 0.35)
                 .accessibilityLabel(L("capture.shutter"))
                 Spacer()
                 if shots.isEmpty {
@@ -335,10 +359,55 @@ struct CaptureView: View {
                         .background(.ultraThinMaterial, in: Capsule())
                 }
             }
+            // Weitere Wege ohne Foto als Reihe (z. B. Strichcode, Suchen, Gemerkte), ein Tipp bis zum Ziel.
+            if shots.isEmpty, !alternateEntries.isEmpty { alternateRow }
             // Datenschutz-Satz direkt an der Kamera (Messlatte A17); Platz je nach Aufbau der App.
             if theme.layout.privacyLine == .belowShutter { privacyLine }
         }
         .padding(.bottom, 14)
+    }
+
+    /// Reihe der Ausweich-Wege: nebeneinander, wenn alle in eine Zeile passen, sonst untereinander in voller Breite
+    /// (große Schrift). Jeder Knopf mindestens 44 Punkt hoch; VoiceOver liest den Titel.
+    private var alternateRow: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                ForEach(alternateEntries.indices, id: \.self) { index in
+                    alternateButton(alternateEntries[index], inLine: true)
+                }
+            }
+            VStack(spacing: 8) {
+                ForEach(alternateEntries.indices, id: \.self) { index in
+                    alternateButton(alternateEntries[index], inLine: false)
+                }
+            }
+        }
+        .padding(.horizontal, 20)
+    }
+
+    private func alternateButton(_ entry: AlternateEntry, inLine: Bool) -> some View {
+        Button {
+            Haptics.tap()
+            entry.action()
+        } label: {
+            Group {
+                if let symbol = entry.systemImage {
+                    Label(entry.title, systemImage: symbol)
+                } else {
+                    Text(entry.title)
+                }
+            }
+            .font(theme.font(.subheadline, weight: .semibold))
+            .lineLimit(inLine ? 1 : nil)
+            .fixedSize(horizontal: inLine, vertical: !inLine)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 14)
+            .padding(.vertical, inLine ? 0 : 8)
+            .frame(maxWidth: inLine ? nil : .infinity, minHeight: 44)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .accessibilityLabel(entry.title)
     }
 
     /// Freiwillig mehr Fotos, wenn sonst gleich nach dem ersten ausgewertet wird.

@@ -88,9 +88,10 @@ final class Z2Gp0114StartPagesTests: XCTestCase {
         for goal in [NewQuestionnaire.buildRaw, "maintain", RecompGoal.raw] {
             for ed in ["no", "yes", "skip"] {
                 let answers: OnboardingAnswers = base(goal: goal, ed: ed)
-                for id in [NewQuestionnaire.motivationID, NewQuestionnaire.otherAppsID, NewQuestionnaire.hurdlesID] {
-                    XCTAssertEqual(question(id)?.isVisible(answers), true, "\(id) \(goal) \(ed)")
-                }
+                XCTAssertEqual(question(NewQuestionnaire.motivationID)?.isVisible(answers), true, "motivation \(goal) \(ed)")
+                // GP-0196: in Stufe 2 ausgeblendet; die Regel selbst bleibt sichtbar für alle Ziele, wenn nicht gekürzt.
+                XCTAssertTrue(NewQuestionnaire.otherAppsPage(trimmed: { false }).isVisible(answers), "otherApps \(goal) \(ed)")
+                XCTAssertTrue(NewQuestionnaire.hurdlesPage(trimmed: { false }).isVisible(answers), "hurdles \(goal) \(ed)")
             }
         }
     }

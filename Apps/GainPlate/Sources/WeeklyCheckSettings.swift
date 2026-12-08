@@ -67,9 +67,11 @@ struct WeeklyCheckSettings: Codable, Equatable {
         return calendar.date(byAdding: .day, value: 7, to: last)
     }
 
-    /// Ist der Abgleich fällig? Ohne festen Wochentag wie bisher nach sieben Tagen (`WeeklyCheck.isDue`).
+    /// Ist der Abgleich fällig? Immer nach derselben Kalenderregel wie die Anzeige (`nextDue`, `daysUntilDue`): ab
+    /// Tagesbeginn des nächsten Abgleichstags. GP-0222: Ohne festen Wochentag galten vorher genau 7 × 24 Stunden ab der
+    /// Uhrzeit der letzten Erledigung; dann stand „heute fällig“, die Karte kam aber erst abends (und mit der
+    /// Zeitumstellung eine Stunde verschoben).
     func isDue(lastHandled: Double, now: Date = .now, calendar: Calendar = .current) -> Bool {
-        guard weekday != nil else { return WeeklyCheck.isDue(lastHandled: lastHandled, now: now) }
         guard let next = nextDue(lastHandled: lastHandled, calendar: calendar) else { return true }
         return now >= next
     }

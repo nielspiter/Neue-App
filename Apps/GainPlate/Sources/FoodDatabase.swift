@@ -182,6 +182,14 @@ enum OpenFoodFacts {
         }
     }
 
+    /// GP-0220: Eiweiß, Kohlenhydrate und Fett je 100 g nur, wenn der Wert endlich ist und zwischen 0 und 100 g liegt
+    /// (Tippfehler in der offenen Datenbank, z. B. Wert je kg statt je 100 g, negative Zahl, „nan“). Sonst 0 = unbekannt,
+    /// wie bei den Zusatz-Nährwerten (`extraNutrients`). Nichts wird geschätzt oder ergänzt.
+    static func macro(_ value: Double?) -> Double {
+        guard let value, value.isFinite, value >= 0, value <= 100 else { return 0 }
+        return value
+    }
+
     /// Ein Eintrag ohne Namen oder ohne Kalorien ist für das Tagebuch wertlos und fällt weg.
     static func product(from p: [String: Any], code: String, language: String) -> FoodProduct? {
         let names = ["product_name_\(language)", "product_name", "product_name_en"]
@@ -200,8 +208,8 @@ enum OpenFoodFacts {
         let quantity = (p["serving_quantity"] as? Double) ?? (p["serving_quantity"] as? String).flatMap(Double.init)
         return FoodProduct(
             id: code, name: name, brand: brand,
-            kcal100: kcal.rounded(), protein100: num("proteins_100g") ?? 0,
-            carbs100: num("carbohydrates_100g") ?? 0, fat100: num("fat_100g") ?? 0,
+            kcal100: kcal.rounded(), protein100: macro(num("proteins_100g")),
+            carbs100: macro(num("carbohydrates_100g")), fat100: macro(num("fat_100g")),
             servingGrams: servingGrams(p["serving_size"] as? String, quantity: quantity),
             unit: unit(servingSize: p["serving_size"] as? String, quantity: p["quantity"] as? String),
             extras: extraNutrients(n),

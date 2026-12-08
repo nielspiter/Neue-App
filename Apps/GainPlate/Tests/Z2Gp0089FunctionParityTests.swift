@@ -620,7 +620,9 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
         let old: [String] = Recipe.questions.map(\.id)
         for id in [NewQuestionnaire.motivationID, NewQuestionnaire.otherAppsID, NewQuestionnaire.hurdlesID] {
             if !ids.contains(id) { p.append("Einstieg: Seite \(id) fehlt in der neuen Oberfläche") }
-            if Recipe.questionsNewSurface.first(where: { $0.id == id })?.isVisible(answers) != true {
+            // GP-0196: „Andere Apps“ und „Hindernisse“ entfallen in Stufe 2 (E4, ohne Wirkung); die Regel bleibt prüfbar.
+            if id == NewQuestionnaire.motivationID,
+               Recipe.questionsNewSurface.first(where: { $0.id == id })?.isVisible(answers) != true {
                 p.append("Einstieg: Seite \(id) nicht sichtbar")
             }
             if old.contains(id) { p.append("Einstieg: Seite \(id) ändert die alte Oberfläche") }
@@ -640,7 +642,8 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
         let on2 = Z2StartExtras.isActive(defaults: env.stage2)
         let on1 = Z2StartExtras.isActive(defaults: env.stage1)
         if !Z2StartExtras.languagePage(active: { on2 }).isVisible(answers) { p.append("Einstieg: Sprache-Seite fehlt in Stufe 2") }
-        if !Z2StartExtras.sourcePage(active: { on2 }).isVisible(answers) { p.append("Einstieg: Woher-Seite fehlt in Stufe 2") }
+        if !Z2StartExtras.sourcePage(active: { on2 }, trimmed: { false }).isVisible(answers) { p.append("Einstieg: Woher-Seite fehlt in Stufe 2") }
+        if Z2StartExtras.sourcePage(active: { on2 }).isVisible(answers) { p.append("Einstieg: Woher-Seite trotz GP-0196 sichtbar") }
         if Z2StartExtras.languagePage(active: { on1 }).isVisible(answers) { p.append("Einstieg: Sprache-Seite in Stufe 1 sichtbar") }
         if Z2StartExtras.sourcePage(active: { on1 }).isVisible(answers) { p.append("Einstieg: Woher-Seite in Stufe 1 sichtbar") }
         return p
