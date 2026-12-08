@@ -196,6 +196,9 @@ final class ClosetItem {
     /// WW-0071: Börsen, bei denen der Verkäufer „eingestellt“ abgehakt hat (Kennungen `Boerse.ID`, mit Komma getrennt).
     /// Nur lokal; mit Standardwert, damit ältere Daten ohne Verlust weiterlaufen (leichte Migration wie WW-0062).
     var listedBoersenRaw: String = ""
+    /// WW-0077: alle Fotos der Aufnahme (bis 10, verkleinert auf 2048 Pixel, `ItemPhotos`), als ein Block. `nil` = keine
+    /// gespeichert (ältere Teile, alte Oberfläche). Nur lokal; mit Standardwert (leichte Migration wie WW-0062).
+    @Attribute(.externalStorage) var scanPhotosData: Data? = nil
 
     init(analysis: ResaleAnalysis, photo: Data?, strategy: PriceStrategy) {
         // Belegregel: Schon der gespeicherte Name nennt kein unbelegtes Material und keine unbelegte Marke.

@@ -96,6 +96,10 @@ struct ItemResultView: View {
     @State private var priceSeen = false
     /// WW-0046: Zähler, der das Ergebnis zum Preis-Schritt scrollen lässt (der feste Knopf liegt außerhalb des Scroll-Bereichs).
     @State private var scrollToPriceTick = 0
+    /// WW-0079: Der Knopf „Inserat weitergeben“ führt zur Karte „Bei den Börsen einstellen“.
+    @State private var scrollToBoersenTick = 0
+    /// WW-0079: Der Preis wurde beim Öffnen vorgewählt (nicht vom Verkäufer); bis zur ersten eigenen Wahl steht das dabei.
+    @State private var pricePreselected = false
     /// Vom Verkäufer getippte Größe: geht lokal in alle Entwürfe, ohne neue Auswertung (Astra 4, E6).
     @State private var typedSize = ""
     @State private var sizeText = ""
@@ -292,6 +296,7 @@ struct ItemResultView: View {
                            BoerseResultCard.shows(surfaceOn: NewSurface.isOn, usable: analysis.isUsable, saved: true, stage: savedItem.stage) {
                             BoerseAssistantCard(item: savedItem, confirmed: confirmed, edits: edits, editsOwner: savedItem.id,
                                                 extraPhotos: BoerseResultCard.extraPhotos(from: photos, surfaceOn: NewSurface.isOn))
+                                .id("boersen")
                         }
                     }
                 } else {
@@ -404,6 +409,9 @@ struct ItemResultView: View {
         .onChange(of: scrollToPriceTick) { _, _ in
             WWMotion.change(.default) { reader.scrollTo("price", anchor: .top) }
         }
+        .onChange(of: scrollToBoersenTick) { _, _ in
+            WWMotion.change(.default) { reader.scrollTo("boersen", anchor: .top) }
+        }
         .onChange(of: priceFocused) { _, focused in
             if focused, NewSurface.isOn { priceSeen = true }
         }
@@ -432,7 +440,9 @@ struct ItemResultView: View {
                     Button {
                         handOverOrPreview()
                     } label: {
-                        Label(PriceStep.handoverTitle(hasPrice: listingPrice != nil || listingKind == .giveaway, needsConfirm: !requiredConfirmed), systemImage: "square.and.arrow.up")
+                        Label(PriceStep.handoverTitle(hasPrice: listingPrice != nil || listingKind == .giveaway, needsConfirm: !requiredConfirmed,
+                                                     surfaceOn: newSurface),
+                              systemImage: newSurface ? "arrow.right.circle.fill" : "square.and.arrow.up")
                             .lineLimit(newSurface && dynamicTypeSize.isAccessibilitySize ? nil : 2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
                     }
                     .modifier(ResultPrimaryButton(newSurface: newSurface))
@@ -460,6 +470,13 @@ struct ItemResultView: View {
                     template = wanted
                 }
                 dropStaleAutoSave()
+                // WW-0079: Paketgröße und Preis vorauswählen (nur neue Oberfläche, nur wenn noch nichts gewählt ist).
+                shipping = ResultPreselect.parcel(current: shipping, suggestion: parcelSuggestion, surfaceOn: newSurface)
+                let preselected = ResultPreselect.price(decision: decision, analysis: current, showPrice: showPrice, surfaceOn: newSurface)
+                if preselected != decision {
+                    decision = preselected
+                    pricePreselected = true
+                }
             }
             // W-12: Liegt noch ein Text des vorigen Teils in der Zwischenablage, wird sie geleert.
             HandoverClipboard.enter(owner: clipboardOwner)
@@ -588,7 +605,10 @@ struct ItemResultView: View {
             .buttonStyle(.plain)
         }
         if showPrice { reliabilitySection }
-        if !analysis.tips.isEmpty { TipsCard(tips: analysis.tips) }
+        // WW-0079 (Video 04:51): Tipps in der neuen Oberfläche nur als leise, zugeklappte Zeile statt großer Karte.
+        if !analysis.tips.isEmpty {
+            if newSurface { quietTips } else { TipsCard(tips: analysis.tips) }
+        }
         if !analysis.note.isEmpty {
             Label(analysis.note, systemImage: "info.circle")
                 .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
@@ -930,6 +950,7 @@ struct ItemResultView: View {
 
     private func setDecision(_ value: PriceDecision) {
         Haptics.tick()
+        pricePreselected = false
         decision = value
         priceFocused = false
         applyDecision()
@@ -988,6 +1009,14 @@ struct ItemResultView: View {
         // Die Vorschau braucht das abgelegte Teil; beim ersten Tipp ist es noch nicht abgelegt (Fehler 6.12.: die Vorschau
         // erschien nie, der Knopf teilte sofort). Ablegen ist ohnehin der erste Schritt von `handOver()`.
         if newSurface { saveOnly() }
+        // WW-0079 (Nachtrag 17:05): Mit gewählten Börsen sichtbar weiter zum Assistenten dieser Börsen.
+        if ResultPreselect.target(surfaceOn: newSurface, chosen: BoerseSetup.load().chosen, usable: analysis.isUsable) == .boersen,
+           savedItem != nil {
+            applyDecision()
+            applyShipping()
+            scrollToBoersenTick += 1
+            return
+        }
         let payload = newSurface ? previewPayload() : nil
         guard ListingPreview.opens(surfaceOn: newSurface, hasPayload: payload != nil), let payload else { handOver(); return }
         let price = listingPrice.map { Money.format($0, currency: current.price.normalized.currency) }
@@ -1314,6 +1343,16 @@ struct ItemResultView: View {
             .tint(theme.accent)
             .disabled(PriceStep.ownPrice(ownPriceText) == nil)
         }
+        if newSurface {
+            // WW-0005: „Zu verschenken“ als eigene bewusste Wahl, ohne Betrag (passt zum Urteil „spenden“).
+            // WW-0079 (Video 04:25): direkt beim Preis, gleich unter dem Preisfeld.
+            Button {
+                setDecision(PriceStep.giveaway())
+            } label: {
+                quietChoice(T("price.kind.giveaway.choose"), systemImage: "gift")
+            }
+            .buttonStyle(.plain)
+        }
         if let last = own.first, let choice = PriceStep.lastSale(last) {
             Button {
                 setDecision(choice)
@@ -1339,18 +1378,10 @@ struct ItemResultView: View {
         Button {
             setDecision(PriceStep.withoutPrice())
         } label: {
-            quietChoice(T("price.step.none"), systemImage: "arrow.right")
+            // WW-0079 (Video 04:25): „Ohne Preis weiter“ war unverständlich; neue Oberfläche sagt, was passiert.
+            quietChoice(T(newSurface ? "price.step.none.new" : "price.step.none"), systemImage: "arrow.right")
         }
         .buttonStyle(.plain)
-        if newSurface {
-            // WW-0005: „Zu verschenken“ als eigene bewusste Wahl, ohne Betrag (passt zum Urteil „spenden“).
-            Button {
-                setDecision(PriceStep.giveaway())
-            } label: {
-                quietChoice(T("price.kind.giveaway.choose"), systemImage: "gift")
-            }
-            .buttonStyle(.plain)
-        }
         if !own.isEmpty {
             Text(T("result.own", own.map { Money.format($0, currency: currency) }.joined(separator: ", ")))
                 .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
@@ -1388,7 +1419,8 @@ struct ItemResultView: View {
     private func chosenPrice(_ decision: PriceDecision, currency: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(decision.origin.label).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                Text(pricePreselected && newSurface ? T("result.price.preselected") : decision.origin.label)
+                    .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
                 if decision.hasPrice {
                     Text(Money.format(decision.askingPrice, currency: currency))
@@ -1405,6 +1437,7 @@ struct ItemResultView: View {
             TextButton(T("result.ownPrice.change")) {
                 ownPriceText = decision.hasPrice ? decision.askingPrice.formatted(.number.precision(.fractionLength(0...2))) : ""
                 self.decision = nil
+                pricePreselected = false
             }
         }
         if decision.hasPrice {
@@ -1453,9 +1486,33 @@ struct ItemResultView: View {
             }
             .padding(.top, 8)
         } label: {
-            Text(T("result.reliable.title")).font(theme.font(.footnote)).frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
+            // WW-0079 (Video 04:51): in der neuen Oberfläche leise (Rolle „Zusatz“, graue Schrift) statt in Akzentfarbe.
+            if newSurface {
+                Text(T("result.reliable.title")).textRole(.note).foregroundStyle(Color.quietText)
+                    .frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
+            } else {
+                Text(T("result.reliable.title")).font(theme.font(.footnote)).frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
+            }
         }
-        .tint(theme.accent)
+        .tint(newSurface ? Color.quietText : theme.accent)
+    }
+
+    /// WW-0079: Tipps zugeklappt in einer leisen Zeile (gleiche Inhalte wie `TipsCard`).
+    private var quietTips: some View {
+        DisclosureGroup {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(analysis.tips, id: \.self) { tip in
+                    Text("• " + tip).textRole(.note).foregroundStyle(Color.quietText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 8)
+        } label: {
+            Text(T("result.tips")).textRole(.note).foregroundStyle(Color.quietText)
+                .frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
+        }
+        .tint(Color.quietText)
     }
 
     /// Was der Nutzer am Ergebnis ändern kann (Soll P3, P6).
@@ -1486,7 +1543,8 @@ struct ItemResultView: View {
         guard let item = ResultSave.store(
             existing: savedItem, analysis: current, photo: ImagePrep.thumbnailJPEG(image), strategy: strategy,
             studioPhoto: studioImage.flatMap { ImagePrep.thumbnailJPEG($0) }, useStudio: useStudio,
-            confirmed: confirmed, in: context
+            confirmed: confirmed, scanPhotos: NewSurface.isOn ? ItemPhotos.stored(from: [image] + Array(photos.dropFirst())) : [],
+            in: context
         ) else { return }
         savedItem = item
         undone = false
