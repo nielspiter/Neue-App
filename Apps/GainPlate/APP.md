@@ -116,6 +116,20 @@ Jede Stelle, an der Daten das iPhone verlassen, mit Fundstelle:
 
 **Abfang-Test am gebauten Stand (29.11. abends):** `Tests/DataSheetTests.swift` fängt jede Anfrage im Simulator ab, bevor sie hinausgeht, und vergleicht sie Feld für Feld mit dieser Liste: Foto-Auswertung (1 Bild, nur `remaining_kcal`, `remaining_protein`, `description`, `user_correction`; Kopfzeilen nur Content-Type, X-App-Secret, X-Device-Id), Text-Schätzung (kein Bild, `input = text`), Suche und Strichcode (nur Open Food Facts, nur Suchbegriff/Nummer, Land, Felder, Kennung „GainPlate/1.0 (iOS)“, keine Geräte-Kennung, kein Inhalt). Beide Wege nutzen dieselbe Funktion `Recipe.analysisContext`, die kein Gewicht, Alter oder Ziel kennt. Ein Mitschnitt am echten iPhone bleibt für die Freigabe.
 
+**Gerätetest-Punkte (Datenblatt-Prüfung 8.12.2026, GP-0250/GP-0251):** nur am echten iPhone bzw. an der Apple Watch prüfbar,
+Teil des Technik-Rundgangs vor der Freigabe (Messlatte Nr. 11), kein Auftrag an den Inhaber:
+
+1. Netz-Mitschnitt einer Foto-Auswertung, einer Text-Schätzung, einer Suche und eines Strichcodes: welche Kopfzeilen iOS selbst
+   beilegt (z. B. Sprache, Gerätetyp im User-Agent), und dass sonst nur die Felder dieses Datenblatts hinausgehen.
+2. Vor der Zustimmung zur KI: kein Aufruf an den Vermittler, auch nicht beim ersten Start, bei Siri/Kurzbefehl oder beim
+   Öffnen der Kamera über die Mitte der Menüleiste (im Simulator: `Z2Gp0250DataSheetConsentTests`).
+3. Suche in der neuen Oberfläche: Anfrage an Open Food Facts erst ab 2 Zeichen und nach der Tipp-Pause, nicht bei jedem Zeichen.
+4. Apple Watch: ob das Diktat auf der Uhr auf dem Gerät erkannt wird (`WatchViews.swift`), und dass nur Text und Werte ans
+   iPhone gehen (`WatchSnapshot.swift`, `WatchLink.swift`).
+5. Cloudflare-Konto des Vermittlers: ob Protokolle (Logs, Analytics) eingeschaltet sind und was sie enthalten; Ziel: keine
+   Aufbewahrung von Anfragen, nur der kurze Zähler für die Begrenzung.
+6. Geräte-Kennung: bleibt nach Löschen und Neuinstallation gleich (Schlüsselbund) – so wie hier beschrieben.
+
 Ergebnis: Zwei Lücken im Datenblatt geschlossen (Beschreibung zum Foto, App-Schlüssel); dazu das Land als Suchfilter. Kein Weg sendet Gewicht, Körpermaße, Alter, Ziel oder Tagebuch. Offen bis zur Freigabe: Mitschnitt am echten iPhone (Netzwerk-Protokoll) bestätigt die Liste.
 
 Wann: nur nach der Zustimmungs-Seite (beim Text: nach „Einverstanden, schätzen“, gleiche Zustimmung) (Kern-Runde 1) und nur beim Tippen auf Auslösen oder „neu auswerten“. Kein Aufruf
