@@ -22,6 +22,8 @@ struct RootView: View {
     /// WW-0128: erst nach dem Laden speichern (sonst würde eine leere Liste die gespeicherte überschreiben).
     @State private var photoStackLoaded = false
     @Environment(\.scenePhase) private var scenePhase
+    /// WW-0141: Kennung des zuletzt gesicherten (oder geladenen) Stands; gleiche Liste wird nicht noch einmal geschrieben.
+    @State private var photoStackSaved: [String] = []
 
     var body: some View {
         TabShell(
@@ -154,19 +156,25 @@ struct RootView: View {
             let loaded = await PhotoStackStore.loadInBackground()
             // WW-0141: Was vor Ende des Ladens schon dazukam, geht nicht verloren (und überschreibt die gespeicherte Liste nicht).
             photoStack = PhotoStack.mergedAfterLoad(stored: loaded, current: photoStack)
+            photoStackSaved = PhotoStackStore.signature(loaded)
             photoStackLoaded = true
         }
         // Kennung ohne Fotoinhalt, damit nicht bei jedem Zeichnen ganze Fotos verglichen werden.
         .task(id: PhotoStackStore.signature(photoStack)) {
-            guard photoStackLoaded else { return }
+            let signature = PhotoStackStore.signature(photoStack)
+            guard photoStackLoaded, signature != photoStackSaved else { return }
             try? await Task.sleep(nanoseconds: PhotoStackStore.saveDelay)
             guard !Task.isCancelled else { return }
             await PhotoStackStore.saveInBackground(photoStack)
+            photoStackSaved = signature
         }
         // WW-0141: Beim Verlassen der App sofort sichern (die Wartezeit fürs Entprellen könnte sonst abgeschnitten werden).
         .onChange(of: scenePhase) { _, phase in
             guard phase == .background, photoStackLoaded else { return }
+            let signature = PhotoStackStore.signature(photoStack)
+            guard signature != photoStackSaved else { return }
             PhotoStackStore.save(photoStack)
+            photoStackSaved = signature
         }
         .reviewPrompt(core: core, isBusy: showScan || showBargain)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in

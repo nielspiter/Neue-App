@@ -20,7 +20,7 @@ final class WW0128PhotoStackBackgroundTests: XCTestCase {
         XCTAssertFalse(text.contains("photoStack = PhotoStackStore.load()"), "nicht mehr beim Start im Hauptfaden")
         XCTAssertTrue(text.contains("PhotoStackStore.saveInBackground(photoStack)"))
         XCTAssertGreaterThan(PhotoStackStore.saveDelay, 0)
-        XCTAssertTrue(text.contains("guard photoStackLoaded else { return }"), "nie vor dem Laden speichern")
+        XCTAssertTrue(text.contains("guard photoStackLoaded, signature != photoStackSaved else { return }"), "nie vor dem Laden speichern (WW-0141: und nicht doppelt)")
     }
 
     func testKennungOhneFotoinhalt() {

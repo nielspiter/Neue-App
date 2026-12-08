@@ -30,5 +30,8 @@ final class WW0141PhotoStackLoadTests: XCTestCase {
         XCTAssertTrue(source.contains("PhotoStack.mergedAfterLoad(stored: loaded, current: photoStack)"))
         XCTAssertFalse(source.contains("if photoStack.isEmpty { photoStack = loaded }"))
         XCTAssertTrue(source.contains("phase == .background, photoStackLoaded"))
+        // Nach dem Laden wird dieselbe Liste nicht gleich wieder geschrieben.
+        XCTAssertTrue(source.contains("photoStackSaved = PhotoStackStore.signature(loaded)"))
+        XCTAssertTrue(source.contains("guard photoStackLoaded, signature != photoStackSaved"))
     }
 }
