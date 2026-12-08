@@ -104,3 +104,12 @@ Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schli
 - Lehre 8.12. (teurer Fehler, klein): PRs werden beim Einmischen zu einem Stand zusammengefasst. Zweige, die auf einem noch offenen PR aufbauen (hier F7-A/B/C auf GP-0189), haben danach add/add-Konflikte. Abhilfe: nach dem Einmischen rszyxa mit `-X theirs` einmischen und die eigene kleine Änderung neu setzen; vor jedem Push `git diff origin/claude/project-thread-rszyxa --stat` prüfen.
 - Lehre 8.12. (Prüfzeit): In der GainPlate-CI zeigt das Log nur die letzten 120 Zeilen; rote Testnamen fehlen. Bei PR 380 war 1 von 2169 Tests rot und die Wiederholung grün, der wacklige Test ist unbekannt. Vorschlag an den CI-Zuständigen: vor `tail -n 120` die Zeilen mit „error:“/„failed (“ ausgeben.
 - Befund 8.12. (für das Handbuch): `Store.storekit` mit Einführungsangebot `P1W` → im CI-Simulator zweimal genau 2 rote Tests (vermutlich `qa/StoreTests/StoreFlowTests`, Gratis-Tage Monat/Jahr); mit `P2W` grün. Darum PR 390: App 7 Tage, Test-Store-Datei vorerst `P2W`. Offen für Mac-Werkstatt: Verhalten von `SKTestSession` bei 1 Woche prüfen.
+
+## Prüfung Masterplan gegen Code (8.12.2026 11:20 UTC, Konto 1 Dauerlauf, Stand rszyxa `7581756f`)
+
+- E14 Phasen: Soll-Kurve rechnete beim Halten/Definieren weiter mit Aufbau-Tempo → GP-0210 (PR 437).
+- E10 „keine Noten fürs Essen“: Der Nutri-Score (A–E, Open Food Facts) steht in Stufe 2 noch im Mengen-Blatt
+  (`Views/FoodLookupSection.swift:326-327`, `Views/P2FoodViews.swift:105-117`) und als Abzeichen in Trefferzeilen
+  (`Views/QuickAddView.swift:793`). Ob eine fremde Kennzeichnung unter E10 fällt, ist eine Auslegung; nicht gebaut,
+  dem Koordinator gemeldet (Kandidat für den nächsten Fragebogen, Bau wäre wie GP-0177 mit Schalter).
+- Ohne Befund: E11, E12 (Rest an F7), E13, E15 (Art an F2), E16, E6; E3/E5/E7/E8/E9 hängen an F-Fragen, Kern oder Messungen.
