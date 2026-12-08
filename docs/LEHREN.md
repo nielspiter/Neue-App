@@ -120,3 +120,11 @@ Die Recherche zeigte: Auf dem iPhone füllt kein Anbieter die Börsen vor; alle 
 ## 2026-12-08 · StoreKit-Testdatei: 1 Woche Gratiszeit (P1W) macht Store-Tests im CI-Simulator rot (GainPlate, vorläufig)
 - Befund: Mit `"subscriptionPeriod": "P1W"` als Gratiszeit in `Config/Store.storekit` waren in zwei CI-Läufen genau 2 Tests rot (vermutlich `qa/StoreTests/StoreFlowTests`, Gratis-Tage Monat und Jahr); mit `P2W` grün, sonst unverändert. Quelle: PR 390 (Kommentar dort), GainPlate-Dauerlauf 8.12.
 - Vorläufige Regel: Testzeit in Rezept/Texten/Tests ändern, die lokale Store-Testdatei erst nach Prüfung von `SKTestSession` mit P1W umstellen. Die echte Testzeit kommt aus App Store Connect. Gilt für jede App mit 7 Tagen Testzeit.
+
+## Halber Fotolauf ersetzte die verschlüsselten Belegfotos (8.12.2026)
+- Lauf 48032125034 (Wiederwert): Teil 2 bekam 15 Min keinen Mac („cancelled“). „Fotos ins Repo legen“ löschte trotzdem
+  `qa/privat/Wiederwert.enc` und legte nur Teil 1 ab; der automatische zweite Versuch sprang nicht an, weil das
+  Matrix-Ergebnis „failure“ statt „cancelled“ lautete.
+- Regel (PR 427 e4wcma, 428 rszyxa): Verschlüsselte Fotos und Bild-Löschung nur bei vollständigem Satz. Der zweite
+  Versuch prüft die einzelnen Jobs und holt per `vorlauf` die fertigen Teile des ersten Laufs dazu.
+- Während eines Fotolaufs keine Wegwerf-Läufe der Bau-Sitzungen starten: Sie nehmen die Macs weg.
