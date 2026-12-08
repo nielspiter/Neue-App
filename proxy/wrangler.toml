@@ -28,6 +28,11 @@ GOOGLE_MODEL = ""
 RANDOMNESS = ""
 # Not-Schalter: App-Kennungen, deren Auswertung pausiert ist, mit Komma getrennt ("*" = alle). Leer = alles läuft.
 DISABLED_APPS = ""
+# Wiederwert, eBay-Anmeldung (WW-0098): App-ID und RuName aus dem eBay-Entwicklerkonto. Leer = eBay ausgeschaltet.
+# Die Cert-ID ist ein Geheimnis: nur per `wrangler secret put EBAY_CERT_ID`. "sandbox" = eBay-Testumgebung.
+EBAY_CLIENT_ID = ""
+EBAY_RUNAME = ""
+EBAY_ENV = ""
 
 # Schutz gegen Missbrauch: höchstens 30 Analysen pro Gerät und Minute.
 [[ratelimits]]
@@ -36,4 +41,5 @@ namespace_id = "1001"
 simple = { limit = 30, period = 60 }
 
 # Geheimnisse (nie hier eintragen, sondern per `wrangler secret put`):
-#   OPENAI_API_KEY, ANTHROPIC_API_KEY (optional), GOOGLE_API_KEY (optional), APP_SHARED_SECRET
+#   OPENAI_API_KEY, ANTHROPIC_API_KEY (optional), GOOGLE_API_KEY (optional), APP_SHARED_SECRET,
+#   EBAY_CERT_ID (optional, nur für die eBay-Anmeldung von Wiederwert)
