@@ -43,7 +43,9 @@ struct AllCheckSheet: View {
                         Text(T("allcheck.note")).textRole(.note).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
-                        Text(checked == 1 ? T("allcheck.done.one") : T("allcheck.done.many", checked)).textRole(.bodyStrong)
+                        // WW-0101: leerer Zustand, wenn beim Öffnen nichts offen war.
+                        Text(queue.isEmpty ? T("allcheck.empty")
+                             : (checked == 1 ? T("allcheck.done.one") : T("allcheck.done.many", checked))).textRole(.bodyStrong)
                     }
                 }
                 .padding(16)

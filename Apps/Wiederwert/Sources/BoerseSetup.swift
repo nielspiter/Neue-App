@@ -66,7 +66,7 @@ struct BoerseSetup: Equatable {
     /// „Alle Daten löschen“: Einrichtung vergessen (Börsen, PLZ, VB); beim nächsten Weitergeben wird wieder gefragt.
     /// Die Versandart gehört zum Profil und bleibt wie bisher.
     static func reset(defaults: UserDefaults = .standard) {
-        for key in [doneKey, chosenKey, zipKey, negotiableKey] { defaults.removeObject(forKey: key) }
+        for key in [doneKey, chosenKey, zipKey, negotiableKey, PricePreference.key] { defaults.removeObject(forKey: key) }
     }
 
     // MARK: Regeln

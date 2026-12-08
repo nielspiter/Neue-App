@@ -1,0 +1,106 @@
+import SwiftUI
+import PhotosUI
+import PhotoCore
+
+/// WW-0088 (nur mit `NewSurface.isOn`): Fotos eines Teils im Stapel. „Fotos hinzufügen“ öffnet die Galerie mit
+/// Mehrfachwahl (das System zeigt nur die gewählten Bilder, kein Vollzugriff auf die Mediathek), bis zusammen 10 Fotos.
+/// Gespeichert über `ItemPhotos` (2048 Pixel, nur lokal). Langes Drücken: als Hauptfoto oder entfernen.
+/// Ohne eigene Animation; Änderungen über `WWMotion`.
+struct ItemPhotosCard: View {
+    @Environment(\.modelContext) private var context
+    @Bindable var item: ClosetItem
+    @State private var picked: [PhotosPickerItem] = []
+    @State private var loading = false
+
+    private var photos: [Data] { item.scanPhotos.isEmpty ? (item.handoverPhoto.map { [$0] } ?? []) : item.scanPhotos }
+
+    var body: some View {
+        Card(padding: 16) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(T("photos.card.title", photos.count, ItemPhotos.maxPhotos)).textRole(.bodyStrong)
+                    .accessibilityAddTraits(.isHeader)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(Array(photos.enumerated()), id: \.offset) { index, data in
+                            PhotoThumb(data: data, isMain: index == 0)
+                                .contextMenu { actions(index) }
+                                // VoiceOver: eigenes Element mit Name und denselben Aktionen wie das lange Drücken.
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel(index == 0 ? T("photos.a11y.main", index + 1) : T("photos.a11y", index + 1))
+                                .accessibilityActions { actions(index) }
+                        }
+                    }
+                }
+                if ItemPhotos.remaining(photos) > 0 {
+                    PhotosPicker(selection: $picked, maxSelectionCount: ItemPhotos.remaining(photos), matching: .images) {
+                        Label(T("photos.add"), systemImage: "photo.on.rectangle.angled")
+                            .frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
+                    }
+                    .disabled(loading)
+                }
+                Text(T("photos.note")).textRole(.note).foregroundStyle(Color.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .onChange(of: picked) { _, new in
+            guard !new.isEmpty else { return }
+            loading = true
+            Task { @MainActor in
+                var images: [UIImage] = []
+                for entry in new {
+                    if let data = try? await entry.loadTransferable(type: Data.self),
+                       let image = ImagePrep.downsampled(data: data, maxSide: ItemPhotos.longEdge) {
+                        images.append(image)
+                    }
+                }
+                update(ItemPhotos.adding(ItemPhotos.stored(from: images), to: item.scanPhotos, handover: item.handoverPhoto))
+                picked = []
+                loading = false
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func actions(_ index: Int) -> some View {
+        if index > 0 {
+            Button(T("photos.toFront")) { update(ItemPhotos.toFront(index, in: photos)) }
+        }
+        if photos.count > 1 {
+            Button(T("photos.remove"), role: .destructive) { update(ItemPhotos.removing(at: index, from: photos)) }
+        }
+    }
+
+    private func update(_ list: [Data]) {
+        Haptics.tick()
+        WWMotion.change { item.scanPhotos = list }
+        try? context.save()
+    }
+}
+
+/// WW-0088: kleines Vorschaubild, einmal verkleinert und gemerkt (statt bei jedem Zeichnen ein 2048-Pixel-Foto zu entschlüsseln).
+private struct PhotoThumb: View {
+    let data: Data
+    let isMain: Bool
+    @State private var thumb: UIImage?
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Group {
+                if let thumb {
+                    Image(uiImage: thumb).resizable().scaledToFill()
+                } else {
+                    Color.secondary.opacity(0.1)
+                }
+            }
+            .frame(width: 64, height: 64 * ItemPhoto.aspect)
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            if isMain {
+                Text(T("photos.main")).textRole(.note).padding(.horizontal, 4)
+                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+            }
+        }
+        .task(id: data) {
+            thumb = ImagePrep.downsampled(data: data, maxSide: 192)
+        }
+    }
+}
