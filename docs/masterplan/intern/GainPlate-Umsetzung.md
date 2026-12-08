@@ -117,3 +117,8 @@ Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schli
   nach dem Squash-Einmischen auch die eigene Änderung in einer gemeinsam geänderten Zeile weg (hier
   `a11yDayLine(…, energy:)`). Nach jedem `-X theirs` den Diff gegen den Zielzweig auf vollständige Paketdateien prüfen
   (`git diff origin/<ziel> --stat`) und Fehlendes wieder einsetzen, bevor gepusht wird.
+- Textprüfung gegen das Soll (8.12.2026 12:05 UTC, Konto 1): (1) „Gesundheitswert 1 bis 10“ je Mahlzeit (`z2.mealscore.*`,
+  `ns.help3.mealScore.*`) ist eine Note fürs Essen (E10, MESSLATTE „Texte gegen das Soll“: hoch). Hängt an F1; Ausbau liegt
+  zurückgehalten als PR 365 (GP-0185). (2) `help3.question.body` mit Spanne und „Unsicher“ → GP-0217 (PR 449).
+  Abgeschaltet, beim Rückbau mit entfernen: `ns.day.score.*` (Tageswertung, `NewDayScore.enabled = false`),
+  `gp116.q.yes.sub` („Uhren schätzen oft zu hoch“, ohne Beleg; Frage aus, solange `Z2Activity.addsToGoal = false`).
