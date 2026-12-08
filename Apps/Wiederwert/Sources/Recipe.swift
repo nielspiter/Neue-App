@@ -164,7 +164,8 @@ enum AppRecipe {
         Badge(id: "goal", title: T("badge.goal"), detail: T("badge.goal.d"), systemImage: "target")
     ]
 
-    /// DA-Z2-0015 (nur neue Oberfläche): Erfahrung, Geld-Ziel je Monat und die Ausfüll-Liste. Alte Oberfläche: nichts.
+    /// DA-Z2-0015 (nur neue Oberfläche): Erfahrung und Geld-Ziel je Monat. Alte Oberfläche: nichts.
+    /// WW-0158: Die Ausfüll-Liste ist keine Frage mehr; sie steht beim ersten Ergebnis (`FillList.showsAtResult`).
     static var newStartQuestions: [OnboardingQuestion] {
         guard NewSurface.isOn else { return [] }
         var monthOptions: [OnboardingOption] = MonthGoal.amounts.map { amount in
@@ -184,15 +185,13 @@ enum AppRecipe {
             OnboardingQuestion(
                 id: MonthGoal.questionID, title: T("q.month.title"), subtitle: T("q.month.sub"),
                 kind: .choice(monthOptions)
-            ),
-            OnboardingQuestion(
-                id: "fills", title: T("q.fills.title"),
-                kind: .info(systemImage: "checklist", bullets: FillList.bullets)
             )
         ]
     }
 
-    /// Kurze Begrüßung: höchstens drei Seiten, dann direkt das erste Foto.
+    /// Kurze Begrüßung, dann direkt das erste Foto. Alte Oberfläche: drei Seiten (Begrüßung, Marktplätze, Ziel).
+    /// Neue Oberfläche (WW-0158): fünf Seiten, jede mit Wirkung: Marktplätze und Ziel gehen in Inserat und Preis-Vorwahl,
+    /// Erfahrung steuert Tipps und die Ausfüll-Liste beim ersten Ergebnis, das Geld-Ziel setzt das Sparziel.
     static var questions: [OnboardingQuestion] {
         let head: [OnboardingQuestion] = [
             OnboardingQuestion(

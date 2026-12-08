@@ -40,6 +40,9 @@ struct ItemResultView: View {
     /// WW-0145 (A18): Erfahrung aus dem Fragebogen steuert die Tipps (offen und Grundlagen bei wenig Erfahrung).
     @State private var experience = SellerExperience.from(OnboardingStore.load())
     @State private var tipsOpen = SellerExperience.tipsOpen(SellerExperience.from(OnboardingStore.load()))
+    /// WW-0158: Ausfüll-Liste beim ersten Ergebnis (nicht bei „regelmäßig“ und „Profi“).
+    @State private var showFillList = FillList.showsAtResult(experience: SellerExperience.from(OnboardingStore.load()),
+                                                             alreadyShown: UserDefaults.standard.bool(forKey: FillList.shownKey))
     @State private var showPlan = false
     @State private var showCorrection = false
     /// Schließen vor dem Ablegen: nachfragen, statt eine schon gezählte Bewertung stillschweigend zu verwerfen.
@@ -730,6 +733,8 @@ struct ItemResultView: View {
         case .sizeQuestion:
             sizeQuestion.id("question")
         case .facts:
+            // WW-0158: Ausfüll-Liste einmal beim ersten Ergebnis (früher eine Seite im Fragebogen).
+            if showFillList { fillListCard }
             Card(padding: 16) {
                 FactsCheckSection(
                     analysis: current,
@@ -804,14 +809,13 @@ struct ItemResultView: View {
                 }
                 .padding(.vertical, style.spacing.xs)
             }
-            HStack(spacing: style.spacing.s) {
+            LargeTypeRow(spacing: style.spacing.s) {  // WW-0154: bei größter Schrift untereinander, nichts läuft hinaus
                 Button {
                     showStudio = true
                 } label: {
                     Label(T("result.studio"), systemImage: "wand.and.stars")
                         .font(theme.font(.footnote))
-                        .lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false)
+                        .largeTypeLineLimit(1)
                         .frame(minHeight: PremiumMetrics.tapTarget)
                 }
                 .buttonStyle(.bordered)
@@ -1387,7 +1391,8 @@ struct ItemResultView: View {
             .fixedSize(horizontal: false, vertical: true)
         if newSurface {
             // WW-0144 (A13): Quelle und Stand sichtbar; geschätzt und belegt getrennt.
-            Label(PriceStep.sourceLine(date: savedItem?.createdAt ?? openedAt, ownSales: own.count), systemImage: "info.circle")
+            Label(PriceStep.sourceLine(date: savedItem?.createdAt ?? openedAt, ownSales: own.count,
+                                       fromTable: current.priceSource == "table"), systemImage: "info.circle")
                 .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -1465,7 +1470,7 @@ struct ItemResultView: View {
     private func choiceLabel(_ title: String) -> some View {
         Text(title)
             .font(theme.font(.body, weight: .semibold))
-            .lineLimit(2).multilineTextAlignment(.center)
+            .largeTypeLineLimit(2).multilineTextAlignment(.center)  // WW-0154
             .frame(maxWidth: .infinity, minHeight: 32)
     }
 
@@ -1490,7 +1495,7 @@ struct ItemResultView: View {
     /// Bei „ohne Preis“ nur die Wahl selbst, kein Betrag und kein Erlös.
     @ViewBuilder
     private func chosenPrice(_ decision: PriceDecision, currency: String) -> some View {
-        HStack(alignment: .firstTextBaseline) {
+        LargeTypeRow(alignment: .firstTextBaseline) {  // WW-0154
             VStack(alignment: .leading, spacing: 4) {
                 Text(pricePreselected && newSurface ? T(ResultPreselect.labelKey(PricePreference.load())) : decision.origin.label)
                     .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
@@ -1500,10 +1505,16 @@ struct ItemResultView: View {
                         .textRole(.figure)
                         // Leitfaden Stufe B: ein gewöhnlicher Wert steht nie in Akzentfarbe.
                         .foregroundStyle(.primary).monospacedDigit()
-                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .largeTypeLineLimit(1, minimumScale: 0.7)  // WW-0154
                     // WW-0147 (A7): keine scheingenaue Zahl allein: Spanne und Sicherheitsstufe gleich darunter.
                     if newSurface, let line = PriceStep.rangeLine(current, origin: decision.origin, preselected: pricePreselected) {
                         Text(line).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                            .fixedSize(horizontal: false, vertical: true)
+                        // WW-0156 (A13): Quelle und Stand auch beim vorgewählten oder übernommenen Preis.
+                        Text(PriceStep.sourceLine(date: savedItem?.createdAt ?? openedAt,
+                                                  ownSales: Selling.ownComparables(for: current, in: allItems).count,
+                                                  fromTable: current.priceSource == "table"))
+                            .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
@@ -1573,6 +1584,24 @@ struct ItemResultView: View {
             }
         }
         .tint(newSurface ? Color.quietText : theme.accent)
+    }
+
+    /// WW-0158: Ausfüll-Liste als leise Karte; einmal gesehen, kommt sie nicht wieder.
+    private var fillListCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(T("q.fills.title"), systemImage: "checklist").textRole(.bodyStrong)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(FillList.bullets, id: \.self) { line in
+                Text(line).textRole(.note).foregroundStyle(Color.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            TextButton(T("quiet.ok"), strong: false) {
+                WWMotion.change { showFillList = false }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .onAppear { UserDefaults.standard.set(true, forKey: FillList.shownKey) }
     }
 
     /// WW-0145: Tipps zum Teil und, je nach Erfahrung, Grundlagen.

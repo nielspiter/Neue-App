@@ -12,7 +12,8 @@ final class WW0141PhotoStackLoadTests: XCTestCase {
         XCTAssertEqual(PhotoStack.mergedAfterLoad(stored: stored, current: early).map(\.id), (stored + early).map(\.id))
         XCTAssertEqual(PhotoStack.mergedAfterLoad(stored: stored, current: stored + early).map(\.id), (stored + early).map(\.id))
         XCTAssertEqual(PhotoStack.mergedAfterLoad(stored: [], current: early).map(\.id), early.map(\.id))
-        XCTAssertEqual(PhotoStack.mergedAfterLoad(stored: entries(PhotoStack.maxEntries), current: early).count, PhotoStack.maxEntries)
+        // WW-0156: nichts still verwerfen; weitere Auswahl sperrt dann `isFull`.
+        XCTAssertEqual(PhotoStack.mergedAfterLoad(stored: entries(PhotoStack.maxEntries), current: early).count, PhotoStack.maxEntries + 1)
     }
 
     func testRundgangSpeicher() throws {

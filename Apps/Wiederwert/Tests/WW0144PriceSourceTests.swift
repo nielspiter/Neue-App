@@ -32,6 +32,6 @@ final class WW0144PriceSourceTests: XCTestCase {
         let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Sources/Views/ItemResultView.swift")
         let source = try String(contentsOf: file, encoding: .utf8)
-        XCTAssertTrue(source.contains("PriceStep.sourceLine(date: savedItem?.createdAt ?? openedAt, ownSales: own.count)"))
+        XCTAssertTrue(source.contains("PriceStep.sourceLine(date: savedItem?.createdAt ?? openedAt, ownSales: own.count,"))
     }
 }

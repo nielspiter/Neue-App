@@ -59,7 +59,7 @@
 "scan.tip.more" = "Etikett oder Mängel zeigen? Tippe vor dem Foto auf „Weitere Fotos“.";
 "scan.describe" = "Optional: Marke, Größe oder Mängel – tippen oder diktieren";
 /* Kern-Belege: Datenschutz-Satz an der Kamera (wie Datenblatt APP.md) */
-"capture.privacy.ww" = "Das Foto wird zur Auswertung übertragen: mit deiner Zustimmung über unseren Vermittler an %@, ohne Orts- und Kameradaten, dazu Sprache, Land, deine Antworten zu Marktplätzen und Ziel und ein Text, den du selbst eintippst. Von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten.";
+"capture.privacy.ww" = "Fotos gehen nur mit deiner Zustimmung über unseren Vermittler an %@, ohne Orts- und Kameradaten, dazu Sprache, Land, deine Antworten und ein Text, den du selbst eingibst. Von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten.";
 "scan.extra.label" = "Jetzt das Etikett";
 "scan.extra.label.hint" = "Optional. Mit Etikett erkennen wir Marke, Größe und Material sicherer.";
 "scan.extra.flaw" = "Gibt es Mängel?";
@@ -688,7 +688,13 @@
 "result.orientation.range" = "etwa %@";
 "result.orientation.honest" = "Nur grobe Orientierung. Vergleichsverkäufe können deutlich abweichen.";
 /* WW-0144 */
-"price.source.estimate" = "Geschätzt von der KI aus Foto und deinen Angaben, Stand %@. Keine echten Verkaufsdaten.";
+"price.source.estimate" = "Geschätzt von der KI mit Richtwerten aus eBay-Daten (Stand 29.11.2026), ausgewertet am %@. Keine echten Verkaufsdaten.";
+/* WW-0156 */
+"price.source.table" = "Geschätzt aus einer festen Preistabelle (Richtwerte aus eBay-Daten, Stand 29.11.2026), ausgewertet am %@. Keine echten Verkaufsdaten.";
+"confidence.reason.authenticity" = "Echtheit erst prüfen";
+"confidence.reason.wide" = "Spanne ist breit";
+"confidence.reason.note" = "KI hat einen Vorbehalt genannt";
+"confidence.reason.rough" = "Preis bleibt eine grobe Schätzung";
 "price.source.own" = "Belegt sind nur deine eigenen Verkäufe (%d) aus dem Stapel.";
 /* WW-0147 */
 "price.range.line" = "Spanne %1$@ · %2$@: %3$@";

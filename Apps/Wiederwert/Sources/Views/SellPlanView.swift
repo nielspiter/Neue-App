@@ -514,6 +514,7 @@ struct SellPlanView: View {
                         }
                     ))
                     .toggleStyle(.button)
+                    .controlSize(.large)  // WW-0155: Tippfläche
                     .tint(theme.accent)
                     .accessibilityLabel(T("sold.stillOnline.a11y", platform.name))
                 }
@@ -593,6 +594,7 @@ struct SellPlanView: View {
                                 }
                             ))
                             .toggleStyle(.button)
+                            .controlSize(.large)  // WW-0155: Tippfläche
                             .tint(theme.accent)
                             .accessibilityLabel(T("sold.remove.done.a11y", platform.name))
                         }

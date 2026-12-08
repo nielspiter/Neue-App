@@ -31,7 +31,7 @@ struct StackItemEditCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(T("stackitem.edit.name")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                         .accessibilityHidden(true)
-                    HStack(spacing: 8) {
+                    LargeTypeRow {  // WW-0154
                         TextField(T("stackitem.edit.name"), text: $titleText)
                             .font(theme.font(.body))
                             .focused($titleFocused)
@@ -90,7 +90,7 @@ struct StackItemEditCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text(T("stackitem.dims.title")).font(theme.font(.body, weight: .semibold))
-            HStack(spacing: 8) {
+            LargeTypeRow {  // WW-0154
                 dimField("stackitem.dims.length", text: $lengthText)
                 dimField("stackitem.dims.width", text: $widthText)
                 dimField("stackitem.dims.height", text: $heightText)

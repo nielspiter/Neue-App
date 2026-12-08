@@ -250,21 +250,25 @@ enum StackBackup {
     }
 
     /// WW-0142: Einlesen ganz im Hintergrund: eigener Datenkontext, schrittweise speichern.
-    /// Die Ansichten sehen die neuen Teile über den gemeinsamen Speicher. Die Datei selbst wird dabei ganz gelesen
-    /// (`load`); in Schritten geht nur das Anlegen und Speichern.
+    /// Die Ansichten sehen die neuen Teile über den gemeinsamen Speicher. WW-0157: Die Datei wird nur abgebildet und
+    /// Teil für Teil dekodiert (`scan`, `restoreScanned`).
     /// WW-0151: Scheitert ein späterer Schritt, meldet `Failure.partial` die schon gespeicherten Teile.
     static func read(_ url: URL, container: ModelContainer) async throws -> Outcome {
-        let file = try await load(url)
         return try await Task.detached(priority: .userInitiated) {
+            // WW-0157: Datei nur abbilden und Teil für Teil dekodieren (nicht mehr alles auf einmal).
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            let data = try Data(contentsOf: url, options: .alwaysMapped)
+            let scan = try StackBackup.scan(data)
             var ids = FetchDescriptor<ClosetItem>()
             ids.propertiesToFetch = [\.id]
             let existing = Set(try ModelContext(container).fetch(ids).map(\.id))
             // Nach jedem gespeicherten Schritt ein frischer Kontext: die angelegten Teile bleiben nicht im Speicher.
             let holder = ContextHolder(container)
             do {
-                return try StackBackup.restoreStreaming(file, existing: existing,
-                                                        insert: { holder.insert(StackBackup.item(from: $0)) },
-                                                        commit: { try holder.saveAndRenew() })
+                return try StackBackup.restoreScanned(data, scan: scan, existing: existing,
+                                                      insert: { holder.insert(StackBackup.item(from: $0)) },
+                                                      commit: { try holder.saveAndRenew() })
             } catch {
                 throw StackBackup.failure(after: error, saved: holder.saved)
             }

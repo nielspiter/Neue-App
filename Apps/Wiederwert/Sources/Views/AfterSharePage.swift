@@ -97,12 +97,13 @@ struct AfterSharePage: View {
                     VStack(spacing: style.spacing.s) {
                         if photoMissing {
                             Text(T("result.photo.missing", platform.name))
-                            Button(T("result.open.withoutPhoto", platform.name)) {
+                            Button {
                                 Task { await openSellPage(platform) }
+                            } label: {
+                                Text(T("result.open.withoutPhoto", platform.name)).tapTarget()  // WW-0155
                             }
                             .textRole(.bodyStrong)
                             .foregroundColor(style.accentText.color)
-                            .frame(minHeight: PremiumMetrics.tapTarget)
                         }
                         if let key = AfterShare.gapHintKey(gaps: gaps) {
                             Text(T(key, platform.name, Selling.gapText(gaps)))
@@ -118,15 +119,14 @@ struct AfterSharePage: View {
                 }
 
                 VStack(spacing: style.spacing.s) {
-                    Button(T("afterShare.back"), action: onBack)
+                    // WW-0155: Tippfläche im Etikett, nicht nur außen herum.
+                    Button(action: onBack) { Text(T("afterShare.back")).tapTarget() }
                         .textRole(.bodyStrong)
                         .foregroundColor(style.accentText.color)
-                        .frame(minHeight: PremiumMetrics.tapTarget)
                     if canUndo {
-                        Button(T("result.undo"), action: onUndo)
+                        Button(action: onUndo) { Text(T("result.undo")).tapTarget() }
                             .textRole(.bodyStrong)
                             .foregroundColor(style.accentText.color)
-                            .frame(minHeight: PremiumMetrics.tapTarget)
                             .accessibilityHint(T("result.undo.hint"))
                     }
                 }

@@ -28,6 +28,8 @@ struct PhotoCropView: View {
                         cropBox(in: frame)
                         ForEach(PhotoCrop.Corner.allCases, id: \.self) { corner in
                             cornerHandle(corner, in: frame)
+                                // WW-0155: nur zum Ziehen; VoiceOver bedient die Zuschnittfläche mit ihren Aktionen.
+                                .accessibilityHidden(true)
                         }
                     }
                     .frame(width: frame.width, height: frame.height)

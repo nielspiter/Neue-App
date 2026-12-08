@@ -59,7 +59,7 @@
 "scan.tip.more" = "Want to show the label or flaws? Tap “More photos” before taking the photo.";
 "scan.describe" = "Optional: brand, size or flaws – type or dictate";
 /* Kern-Belege: Datenschutz-Satz an der Kamera (wie Datenblatt APP.md) */
-"capture.privacy.ww" = "The photo is sent for analysis: with your consent, through our relay to %@, without location or camera data, together with language, country, your answers on marketplaces and goal, and any text you type yourself. Not stored by us and not used for training; the AI service may keep requests briefly.";
+"capture.privacy.ww" = "Photos go to %@ only with your consent, through our relay, without location or camera data, together with language, country, your answers and any text you enter yourself. Not stored by us and not used for training; the AI service may keep requests briefly.";
 "scan.extra.label" = "Now the label";
 "scan.extra.label.hint" = "Optional. The label helps us read brand, size and material.";
 "scan.extra.flaw" = "Any flaws?";
@@ -688,7 +688,13 @@
 "result.orientation.range" = "about %@";
 "result.orientation.honest" = "Only a rough guide. Comparable sales can differ a lot.";
 /* WW-0144 */
-"price.source.estimate" = "Estimated by the AI from the photo and your details, as of %@. No real sales data.";
+"price.source.estimate" = "Estimated by the AI with guide values from eBay data (as of 29 Nov 2026), analysed on %@. No real sales data.";
+/* WW-0156 */
+"price.source.table" = "Estimated from a fixed price table (guide values from eBay data, as of 29 Nov 2026), analysed on %@. No real sales data.";
+"confidence.reason.authenticity" = "Check authenticity first";
+"confidence.reason.wide" = "Range is wide";
+"confidence.reason.note" = "AI noted a reservation";
+"confidence.reason.rough" = "Price stays a rough estimate";
 "price.source.own" = "Only your own sales (%d) from the stack are confirmed.";
 /* WW-0147 */
 "price.range.line" = "Range %1$@ · %2$@: %3$@";

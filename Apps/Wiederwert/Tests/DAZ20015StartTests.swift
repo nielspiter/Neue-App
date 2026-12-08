@@ -72,7 +72,7 @@ final class DAZ20015StartTests: XCTestCase {
         let ids = AppRecipe.questions.map(\.id)
         XCTAssertEqual(ids.last, "goal")
         if NewSurface.isOn {
-            XCTAssertEqual(ids, ["welcome", "markets", "experience", "monthgoal", "fills", "goal"])
+            XCTAssertEqual(ids, ["welcome", "markets", "experience", "monthgoal", "goal"], "WW-0158: Ausfüll-Liste beim ersten Ergebnis")
         }
     }
 }

@@ -399,6 +399,7 @@ struct StackView: View {
                         Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Color.quietText)
                             .accessibilityHidden(true)
                     }
+                    .frame(minHeight: PremiumMetrics.tapTarget)  // WW-0155
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -771,7 +772,7 @@ struct StackItemView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(T("plan.listing.price")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 if let own, !editingPrice {
-                    HStack(alignment: .firstTextBaseline) {
+                    LargeTypeRow(alignment: .firstTextBaseline) {  // WW-0154
                         VStack(alignment: .leading, spacing: 4) {
                             Text(Money.format(own.price, currency: currency))
                                 .textRole(.figure)
@@ -808,7 +809,7 @@ struct StackItemView: View {
                         .buttonStyle(.bordered)
                         .tint(theme.accent)
                     }
-                    HStack(spacing: 8) {
+                    LargeTypeRow {  // WW-0154
                         TextField(T("stackitem.price.own"), text: $priceText)
                             .keyboardType(.decimalPad)
                             .font(theme.font(.body, weight: .semibold))
@@ -879,9 +880,10 @@ struct StackItemView: View {
             }
             // DA-Z2-0013: Foto zuschneiden. Das Original bleibt gespeichert, der Zuschnitt lässt sich zurücksetzen.
             if NewSurface.isOn, let data = item.photo, let original = UIImage(data: data) {
-                HStack(spacing: 12) {
+                LargeTypeRow(spacing: 12) {  // WW-0155: bei größter Schrift untereinander, je 44 pt hoch
                     Button { showCrop = true } label: {
                         Label(T("crop.button"), systemImage: "crop").font(theme.font(.footnote))
+                            .frame(minHeight: PremiumMetrics.tapTarget)
                     }
                     .buttonStyle(.bordered)
                     .accessibilityLabel(T("crop.button.a11y"))
@@ -891,6 +893,7 @@ struct StackItemView: View {
                             try? context.save()
                         } label: {
                             Label(T("crop.reset"), systemImage: "arrow.uturn.backward").font(theme.font(.footnote))
+                                .frame(minHeight: PremiumMetrics.tapTarget)
                         }
                         .buttonStyle(.bordered)
                     }
@@ -927,7 +930,7 @@ struct StackItemView: View {
                 }
             } label: {
                 Label(handoverLabel(ready: ready, withoutPrice: withoutPrice), systemImage: "square.and.arrow.up")
-                    .lineLimit(3).minimumScaleFactor(0.8).multilineTextAlignment(.center)
+                    .largeTypeLineLimit(3, minimumScale: 0.8).multilineTextAlignment(.center)  // WW-0154
             }
             .buttonStyle(.primary)
             HandoverSteps(platform: platform, title: current?.title ?? "", text: current?.text ?? "",
