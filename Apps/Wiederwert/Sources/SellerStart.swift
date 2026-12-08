@@ -19,6 +19,11 @@ enum SellerExperience: String, CaseIterable {
         experience == .beginner || experience == .sometimes
     }
 
+    /// WW-0158: Wer regelmäßig oder beruflich verkauft, braucht die Ausfüll-Liste beim ersten Ergebnis nicht.
+    static func showsFillList(_ experience: SellerExperience?) -> Bool {
+        experience != .regular && experience != .pro
+    }
+
     /// WW-0145: Grundlagen fürs erste Verkaufen, nur bei „zum ersten Mal“, hinter den Tipps zum Teil.
     static func basics(_ experience: SellerExperience?) -> [String] {
         experience == .beginner ? [T("tips.basic.light"), T("tips.basic.flaws"), T("tips.basic.ship")] : []
@@ -70,6 +75,13 @@ enum FillList {
 
     static func sourceText(_ source: Source) -> String {
         source == .photo ? T("q.fills.photo") : T("q.fills.confirm")
+    }
+
+    /// WW-0158: einmal beim ersten Ergebnis gezeigt (statt als Seite im Fragebogen).
+    static let shownKey = "wiederwert.fillList.shown"
+
+    static func showsAtResult(experience: SellerExperience?, alreadyShown: Bool, surfaceOn: Bool = NewSurface.isOn) -> Bool {
+        surfaceOn && !alreadyShown && SellerExperience.showsFillList(experience)
     }
 
     /// Zeilen der Info-Seite, z. B. „Marke: du bestätigst“.

@@ -40,6 +40,9 @@ struct ItemResultView: View {
     /// WW-0145 (A18): Erfahrung aus dem Fragebogen steuert die Tipps (offen und Grundlagen bei wenig Erfahrung).
     @State private var experience = SellerExperience.from(OnboardingStore.load())
     @State private var tipsOpen = SellerExperience.tipsOpen(SellerExperience.from(OnboardingStore.load()))
+    /// WW-0158: Ausfüll-Liste beim ersten Ergebnis (nicht bei „regelmäßig“ und „Profi“).
+    @State private var showFillList = FillList.showsAtResult(experience: SellerExperience.from(OnboardingStore.load()),
+                                                             alreadyShown: UserDefaults.standard.bool(forKey: FillList.shownKey))
     @State private var showPlan = false
     @State private var showCorrection = false
     /// Schließen vor dem Ablegen: nachfragen, statt eine schon gezählte Bewertung stillschweigend zu verwerfen.
@@ -730,6 +733,8 @@ struct ItemResultView: View {
         case .sizeQuestion:
             sizeQuestion.id("question")
         case .facts:
+            // WW-0158: Ausfüll-Liste einmal beim ersten Ergebnis (früher eine Seite im Fragebogen).
+            if showFillList { fillListCard }
             Card(padding: 16) {
                 FactsCheckSection(
                     analysis: current,
@@ -1579,6 +1584,24 @@ struct ItemResultView: View {
             }
         }
         .tint(newSurface ? Color.quietText : theme.accent)
+    }
+
+    /// WW-0158: Ausfüll-Liste als leise Karte; einmal gesehen, kommt sie nicht wieder.
+    private var fillListCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(T("q.fills.title"), systemImage: "checklist").textRole(.bodyStrong)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(FillList.bullets, id: \.self) { line in
+                Text(line).textRole(.note).foregroundStyle(Color.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            TextButton(T("quiet.ok"), strong: false) {
+                WWMotion.change { showFillList = false }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .onAppear { UserDefaults.standard.set(true, forKey: FillList.shownKey) }
     }
 
     /// WW-0145: Tipps zum Teil und, je nach Erfahrung, Grundlagen.
