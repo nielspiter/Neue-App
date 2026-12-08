@@ -103,6 +103,9 @@ struct BoerseAssistantView: View {
     @State private var opening: PlatformOpening?
     /// WW-0073: ruhiger Hinweis, wenn die Fotos nicht abgelegt werden konnten (die Börse öffnet trotzdem).
     @State private var photoNotice: QuietNotice?
+    /// WW-0161: Ansage zum Öffnen, die erst bei der Rückkehr in die App kommt (Webseite außerhalb geöffnet).
+    @State private var pendingOpenSay: String?
+    @Environment(\.scenePhase) private var scenePhase
 
     private var owner: String { boerse.clipboardOwner(itemID: item.id) }
 
@@ -175,6 +178,11 @@ struct BoerseAssistantView: View {
         }
         .background(style.background.color.ignoresSafeArea())
         .navigationTitle(boerse.name)
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active, let text = pendingOpenSay else { return }
+            pendingOpenSay = nil
+            Announce.sayAfterTransition(text)
+        }
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             lastCopied = BoerseProgress.lastCopied(owner: owner, now: .now)
@@ -236,9 +244,10 @@ struct BoerseAssistantView: View {
             let result = await PlatformOpening.openOnDevice(boerse: boerse)
             opening = result
             // WW-0153 (A19): Ging die App der Börse nicht auf, hört VoiceOver den Hinweis.
-            // WW-0159: nicht über die Foto-Hinweiskarte hinweg (sie sagt sich selbst an) und nur, solange die App vorn ist.
-            if photoNotice == nil, UIApplication.shared.applicationState == .active, result != .app {
-                Announce.say(T(result == .web ? "boerse.assist.appNotOpened" : "boerse.assist.openFailed", boerse.name))
+            // WW-0161: nach der Ansage der Foto-Hinweiskarte (Pause), und ist die App gerade nicht vorn, bei der Rückkehr.
+            if result != .app {
+                let text = T(result == .web ? "boerse.assist.appNotOpened" : "boerse.assist.openFailed", boerse.name)
+                if UIApplication.shared.applicationState == .active { Announce.sayAfterTransition(text) } else { pendingOpenSay = text }
             }
         }
     }

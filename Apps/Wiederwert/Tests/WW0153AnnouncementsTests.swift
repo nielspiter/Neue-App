@@ -19,7 +19,7 @@ final class WW0153AnnouncementsTests: XCTestCase {
     func testFehlerWerdenAngesagt() throws {
         XCTAssertTrue(try source("EbayConnectCard.swift").contains("Announce.say(T(\"ebay.connect.failed\"))"))
         XCTAssertTrue(try source("BackupView.swift").contains("Announce.say(T(\"backup.failed\"))"))
-        XCTAssertTrue(try source("BoerseAssistantView.swift").contains("Announce.say(T(result == .web ? \"boerse.assist.appNotOpened\" : \"boerse.assist.openFailed\", boerse.name))"), "WW-0159: eine Ansage, nicht über die Foto-Karte")
+        XCTAssertTrue(try source("BoerseAssistantView.swift").contains("let text = T(result == .web ? \"boerse.assist.appNotOpened\" : \"boerse.assist.openFailed\", boerse.name)"), "WW-0161: eine Ansage, nach der Karte oder bei der Rückkehr")
         XCTAssertTrue(try source("AfterSharePage.swift").contains("if notice == nil { Announce.say(T(\"result.photo.missing\""), "nie doppelt mit der Karte")
     }
 
