@@ -1,0 +1,119 @@
+import Foundation
+
+// Paket WW-0085 (Fahrplan „Erste Fassung“: Artikel und Anzeige im Speicher trennen). Der Artikel (`ClosetItem`: Teil, Fotos,
+// Angaben) bleibt, wie er ist; daneben je Börse eine Anzeige (`BoerseListing`: Stand, Datum, Kennung/Link der Börse,
+// Preis dort). Grundlage für „Inserat ändern und löschen“ (WW-0086), die Häkchen-Tafel (WW-0082) und später iPad/Mac über
+// iCloud. Gespeichert als ein Block am Teil (`ClosetItem.listingsData`, Standard `nil` = leichte Migration). Ältere Teile:
+// Die Anzeigen werden beim Lesen aus den bisherigen Feldern abgeleitet (Häkchen „eingestellt“, „noch online“, „verkauft
+// bei“, „dort gelöscht“); nichts geht verloren. Nur lokal, nichts wird übertragen.
+
+extension Boerse.ID: Codable {}
+
+/// Eine Anzeige eines Teils bei einer Börse.
+struct BoerseListing: Codable, Equatable, Identifiable {
+    enum Status: String, Codable, CaseIterable {
+        /// Vorbereitet (Assistent geöffnet), noch nicht bestätigt eingestellt.
+        case prepared
+        /// Bei der Börse eingestellt (vom Nutzer abgehakt oder von der Börse gemeldet).
+        case listed
+        /// Bei dieser Börse verkauft.
+        case sold
+        /// Dort gelöscht (nach Verkauf woanders).
+        case removed
+    }
+
+    var boerse: Boerse.ID
+    var status: Status
+    /// Wann zuletzt der Stand wechselte.
+    var updatedAt: Date?
+    /// Kennung der Anzeige bei der Börse (z. B. eBay-Angebotsnummer), sobald bekannt.
+    var externalID: String?
+    /// Adresse der Anzeige, sobald bekannt (nur feste Adresse der Börse).
+    var url: URL?
+    /// Preis bei dieser Börse, wenn er vom Preis des Teils abweicht.
+    var price: Double?
+
+    var id: String { boerse.rawValue }
+}
+
+enum BoerseListings {
+    static func encode(_ listings: [BoerseListing]) -> Data? {
+        listings.isEmpty ? nil : try? JSONEncoder().encode(ordered(listings))
+    }
+
+    static func decode(_ data: Data?) -> [BoerseListing]? {
+        guard let data else { return nil }
+        return try? JSONDecoder().decode([BoerseListing].self, from: data)
+    }
+
+    /// Eine Anzeige je Börse, Reihenfolge wie `Boerse.ID.allCases`.
+    static func ordered(_ listings: [BoerseListing]) -> [BoerseListing] {
+        Boerse.ID.allCases.compactMap { id in listings.last { $0.boerse == id } }
+    }
+
+    /// Ältere Teile: Anzeigen aus den bisherigen Feldern ableiten (ohne Datum, das gab es dort nicht).
+    static func derived(listed: [Boerse.ID], online: [ListingPlatform], soldOn: ListingPlatform?,
+                        removed: [ListingPlatform]) -> [BoerseListing] {
+        var byID: [Boerse.ID: BoerseListing.Status] = [:]
+        for id in listed { byID[id] = .listed }
+        for platform in online { if let id = Boerse.ID(rawValue: platform.rawValue) { byID[id] = .listed } }
+        for platform in removed { if let id = Boerse.ID(rawValue: platform.rawValue) { byID[id] = .removed } }
+        if let soldOn, let id = Boerse.ID(rawValue: soldOn.rawValue) { byID[id] = .sold }
+        return Boerse.ID.allCases.compactMap { id in byID[id].map { BoerseListing(boerse: id, status: $0) } }
+    }
+
+    /// Gespeichertes und Abgeleitetes zusammen: „verkauft“ und „gelöscht“ aus den bisherigen Feldern gehen vor; fehlt eine
+    /// Börse im Gespeicherten, kommt sie aus dem Abgeleiteten dazu.
+    static func merged(stored: [BoerseListing], derived: [BoerseListing]) -> [BoerseListing] {
+        var result = stored
+        for entry in derived {
+            if let index = result.firstIndex(where: { $0.boerse == entry.boerse }) {
+                if entry.status == .sold || entry.status == .removed { result[index].status = entry.status }
+            } else {
+                result.append(entry)
+            }
+        }
+        return ordered(result)
+    }
+
+    /// Stand einer Börse setzen (neu oder ersetzt), mit Zeitpunkt.
+    static func setting(_ listings: [BoerseListing], _ id: Boerse.ID, status: BoerseListing.Status, now: Date,
+                        externalID: String? = nil, url: URL? = nil) -> [BoerseListing] {
+        var list = listings.filter { $0.boerse != id }
+        var listing = listings.first { $0.boerse == id } ?? BoerseListing(boerse: id, status: status)
+        listing.status = status
+        listing.updatedAt = now
+        if let externalID { listing.externalID = externalID }
+        if let url { listing.url = url }
+        list.append(listing)
+        return ordered(list)
+    }
+
+    /// Anzeige entfernen (Häkchen „eingestellt“ zurückgenommen, solange nichts Weiteres bekannt ist).
+    static func removing(_ listings: [BoerseListing], _ id: Boerse.ID) -> [BoerseListing] {
+        listings.filter { $0.boerse != id }
+    }
+}
+
+extension ClosetItem {
+    /// Anzeigen dieses Teils. Gespeichertes (Datum, Kennung, Link) zusammen mit dem, was die bisherigen Felder sagen:
+    /// Bis „Inserat ändern und löschen“ (WW-0086) alles übernimmt, bleiben Verkauf und „dort gelöscht“ dort maßgeblich.
+    var listings: [BoerseListing] {
+        get {
+            let sold = (stage.isSold && !soldPlatformRaw.isEmpty) ? ListingPlatform(rawValue: soldPlatformRaw) : nil
+            let derived = BoerseListings.derived(listed: listedBoersen, online: SoldElsewhere.platforms(onlinePlatformsRaw),
+                                                 soldOn: sold, removed: SoldElsewhere.platforms(removedPlatformsRaw))
+            return BoerseListings.merged(stored: BoerseListings.decode(listingsData) ?? [], derived: derived)
+        }
+        set { listingsData = BoerseListings.encode(newValue) }
+    }
+
+    func listing(on id: Boerse.ID) -> BoerseListing? { listings.first { $0.boerse == id } }
+
+    /// WW-0085: Häkchen „eingestellt“ (WW-0071) auch als Anzeige festhalten, mit Zeitpunkt. Die bisherigen Felder bleiben
+    /// unverändert in Gebrauch; die Anzeigen kommen nur dazu.
+    func recordListed(_ id: Boerse.ID, listed: Bool, now: Date) {
+        listings = listed ? BoerseListings.setting(listings, id, status: .listed, now: now)
+                          : BoerseListings.removing(listings, id)
+    }
+}
