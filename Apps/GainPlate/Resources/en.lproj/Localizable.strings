@@ -5355,3 +5355,5 @@
 "gp233.shot.measure.milk" = "1 large mug";
 "gp233.shot.measure.banana" = "1 banana";
 "gp233.shot.measure.peanutbutter" = "2 tbsp";
+/* GP-0235: AI service on the saved entry */
+"gp235.entry.source" = "Estimated with %@";

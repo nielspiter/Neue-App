@@ -5355,3 +5355,5 @@
 "gp233.shot.measure.milk" = "1 großer Becher";
 "gp233.shot.measure.banana" = "1 Banane";
 "gp233.shot.measure.peanutbutter" = "2 EL";
+/* GP-0235: KI-Dienst im gespeicherten Eintrag */
+"gp235.entry.source" = "Geschätzt mit %@";
