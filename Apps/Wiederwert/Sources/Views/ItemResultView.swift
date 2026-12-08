@@ -472,7 +472,6 @@ struct ItemResultView: View {
                 dropStaleAutoSave()
                 // WW-0079: Paketgröße und Preis vorauswählen (nur neue Oberfläche, nur wenn noch nichts gewählt ist).
                 shipping = ResultPreselect.parcel(current: shipping, suggestion: parcelSuggestion, surfaceOn: newSurface)
-                let preselected = ResultPreselect.price(decision: decision, analysis: current, showPrice: showPrice, surfaceOn: newSurface)
                 let preselected = ResultPreselect.price(decision: decision, analysis: current, showPrice: showPrice, surfaceOn: newSurface,
                                                        preference: PricePreference.load())
                 if preselected != decision {

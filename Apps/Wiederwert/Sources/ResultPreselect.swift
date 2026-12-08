@@ -14,9 +14,6 @@ enum ResultPreselect {
     /// Preis vorauswählen (Video 03:34 und Nachtrag 17:05): die Mitte der groben Orientierung, solange noch nichts gewählt
     /// ist, der Preis-Schritt sichtbar ist und die Auswertung brauchbar ist. Bleibt mit „Ändern“ jederzeit änderbar; die
     /// Seite sagt dazu, dass der Preis vorgewählt ist (`result.price.preselected`).
-    static func price(decision: PriceDecision?, analysis: ResaleAnalysis, showPrice: Bool, surfaceOn: Bool) -> PriceDecision? {
-        guard surfaceOn, showPrice, decision == nil, analysis.isUsable else { return decision }
-        return PriceStep.chooseOrientation(analysis) ?? decision
     /// WW-0097: mit Preis-Vorliebe aus der Einrichtung (etwas günstiger / Marktwert / etwas teurer).
     static func price(decision: PriceDecision?, analysis: ResaleAnalysis, showPrice: Bool, surfaceOn: Bool,
                       preference: PricePreference = .same) -> PriceDecision? {
