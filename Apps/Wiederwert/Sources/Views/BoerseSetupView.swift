@@ -79,7 +79,7 @@ struct BoerseSetupView: View {
                         Text(T("boerse.setup.ship.yes")).tag(Bool?.some(true))
                         Text(T("boerse.setup.ship.no")).tag(Bool?.some(false))
                     }
-                    .pickerStyle(.segmented)
+                    .adaptiveSegments()
                     Text(T("boerse.setup.price"))
                         .textRole(.note)
                         .foregroundColor(style.secondaryText.color)
@@ -87,7 +87,7 @@ struct BoerseSetupView: View {
                         Text(T("boerse.setup.vb.yes")).tag(Bool?.some(true))
                         Text(T("boerse.setup.vb.no")).tag(Bool?.some(false))
                     }
-                    .pickerStyle(.segmented)
+                    .adaptiveSegments()
                     // WW-0097: Preis-Vorliebe für den vorgewählten Preis.
                     Text(T("pricePref.title"))
                         .textRole(.note)
@@ -95,7 +95,7 @@ struct BoerseSetupView: View {
                     Picker(T("pricePref.title"), selection: $pricePref) {
                         ForEach(PricePreference.allCases) { Text($0.label).tag($0.rawValue) }
                     }
-                    .pickerStyle(.segmented)
+                    .adaptiveSegments()
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .surfaceCard()

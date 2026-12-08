@@ -36,7 +36,7 @@ struct PhotoCropView: View {
                 Picker(T("crop.format"), selection: $format) {
                     ForEach(PhotoCrop.Format.allCases, id: \.self) { Text(T($0.titleKey)).tag($0) }
                 }
-                .pickerStyle(.segmented)
+                .adaptiveSegments()
                 .onChange(of: format) { _, new in
                     rect = PhotoCrop.fitted(rect, to: new, imageSize: image.size)
                 }

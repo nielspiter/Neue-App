@@ -235,7 +235,7 @@ struct SellPlanView: View {
                         Picker(T("plan.howFast"), selection: Binding(get: { item.strategy }, set: { item.strategy = $0 })) {
                             ForEach(PriceStrategy.allCases) { Text($0.title).tag($0) }
                         }
-                        .pickerStyle(.segmented)
+                        .adaptiveSegments()
                         Text(item.strategy.detail).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                         Divider()
@@ -532,7 +532,7 @@ struct SellPlanView: View {
             Picker(T("sold.soldOn"), selection: $soldOn) {
                 ForEach(ListingPlatform.allCases) { Text($0.name).tag($0) }
             }
-            .pickerStyle(.segmented)
+            .adaptiveSegments()
             .accessibilityLabel(T("sold.soldOn"))
             .onChange(of: soldOn) { old, new in soldOnChanged(from: old, to: new) }
         }

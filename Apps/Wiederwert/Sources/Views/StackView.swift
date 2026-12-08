@@ -870,7 +870,7 @@ struct StackItemView: View {
                     Text(T("photo.choice.original")).tag(false)
                     Text(T("photo.choice.studio")).tag(true)
                 }
-                .pickerStyle(.segmented)
+                .adaptiveSegments()
             }
             // DA-Z2-0013: Foto zuschneiden. Das Original bleibt gespeichert, der Zuschnitt lässt sich zurücksetzen.
             if NewSurface.isOn, let data = item.photo, let original = UIImage(data: data) {

@@ -471,6 +471,9 @@
 "boerse.assist.listedToggle" = "Bei %@ eingestellt";
 "boerse.assist.again" = "Noch einmal von vorn";
 "boerse.assist.copied" = "Kopiert";
+/* WW-0103 */
+"boerse.assist.more" = "Mehr zeigen";
+"boerse.assist.less" = "Weniger zeigen";
 "boerse.assist.copiedMark" = "kopiert";
 "boerse.assist.tapWord" = "Bei %@ genau dieses Wort antippen.";
 "boerse.assist.ownWord" = "Text von Wiederwert: Das passende Wort bei %@ wählst du selbst.";
