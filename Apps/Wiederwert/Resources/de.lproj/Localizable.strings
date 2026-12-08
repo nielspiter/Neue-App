@@ -360,6 +360,13 @@
 "boerse.setup.privacy" = "Börsen, Postleitzahl, Versand und VB speichert Wiederwert in der App auf deinem Gerät, wie deine Teile; eine iPhone- oder Computer-Sicherung enthält sie mit. Sie gehen nicht mit den Fotos zur KI-Auswertung. Ändern kannst du sie im Profil.";
 "boerse.setup.finish" = "Fertig";
 /* WW-0081: eBay verbinden */
+/* WW-0100: Bei eBay veröffentlichen */
+"ebay.publish.button" = "Bei eBay veröffentlichen";
+"ebay.publish.done" = "Bei eBay online – Anzeige ansehen";
+"ebay.publish.notConnected" = "Die Verbindung zu eBay ist abgelaufen. Bitte neu verbinden.";
+"ebay.publish.needsPrice" = "eBay braucht einen Preis. Lege zuerst einen Preis fest.";
+"ebay.publish.photoFailed" = "Die Fotos ließen sich nicht zu eBay hochladen. Nichts wurde veröffentlicht.";
+"ebay.publish.failed" = "eBay hat das Inserat nicht angenommen. Die Kopier-Knöpfe unten gehen weiter.";
 "ebay.connect.title" = "Direkt bei eBay einstellen";
 "ebay.connect.lead" = "Melde dich einmal bei eBay an. Dein Passwort gibst du nur bei eBay ein; Wiederwert bekommt eine Erlaubnis, die nur auf diesem Gerät liegt.";
 "ebay.connect.button" = "Mit eBay verbinden";
