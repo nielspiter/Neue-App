@@ -500,7 +500,7 @@
 "boerse.card.listed" = "listed";
 "boerse.card.open" = "open";
 "boerse.assist.title" = "List on %@";
-"boerse.assist.lead" = "The first tap copies a field and opens %@. Paste it there, then go back to Wiederwert: the next field is ready.";
+"boerse.assist.lead" = "The first tap puts the photos at the top of your photo library, copies a field and opens %@. Paste it there, then go back to Wiederwert: the next field is ready.";
 "boerse.assist.aiTitle" = "The %@ app suggests the title itself from the first photo. So Wiederwert copies no title, only the other fields, including the description with condition and measurements.";
 "boerse.assist.copyOpen" = "Copy %1$@ and open %2$@";
 "boerse.assist.copyOnly" = "Copy %@";
@@ -835,8 +835,8 @@
 "recent.orientation" = "Guide about %@";
 "profile.showPrice.note" = "Your own prices and sales stay unchanged.";
 "core.settings.freeLeft" = "Items you can still add free";
-"core.settings.freeLeft.banner" = "%d more items free to add";
-"core.capture.freeLeft" = "%d items free left";
+"core.settings.freeLeft.banner" = "Free to add: %d left";
+"core.capture.freeLeft" = "Free: %d left";
 "core.paywall.calm.charge" = "With a subscription: %d trial days free. First charge on %@, nothing before that.";
 "core.paywall.calm.free" = "Without a subscription: add %d items for free.";
 "core.onboarding.price" = "Without a subscription: add %1$d items for free. With a subscription: %2$@ per %3$@, cancel anytime.";
@@ -1140,6 +1140,7 @@
 "backup.lead" = "Save your whole stack as one file: all items with photos, prices, purchase prices and sales. On a new iPhone, read it back in here.";
 "backup.privacy" = "The file is only made when you tap and only goes where you put it from the share menu, e.g. in Files. Wiederwert does not receive it.";
 "backup.make" = "Create backup (%d items)";
+"backup.make.one" = "Create backup (1 item)";
 "backup.read" = "Read backup";
 "backup.read.note" = "Items already in your stack stay unchanged.";
 "backup.read.done" = "Read in: %1$d new, %2$d already there.";
@@ -1147,6 +1148,7 @@
 "backup.failed" = "That did not work. Is it a Wiederwert backup? Please try again.";
 /* WW-0151 */
 "backup.partial" = "Stopped after %d items were read in (is storage full?). Those items stay in your stack. Read the file in again and only the rest will be added.";
+"backup.partial.one" = "Stopped after 1 item was read in (is storage full?). It stays in your stack. Read the file in again and only the rest will be added.";
 /* WW-0120 */
 "backup.making" = "Creating backup …";
 "backup.reading" = "Reading backup …";

@@ -500,7 +500,7 @@
 "boerse.card.listed" = "eingestellt";
 "boerse.card.open" = "offen";
 "boerse.assist.title" = "Bei %@ einstellen";
-"boerse.assist.lead" = "Der erste Tipper kopiert ein Feld und öffnet %@. Dort einfügen, dann zurück zu Wiederwert: Das nächste Feld steht bereit.";
+"boerse.assist.lead" = "Der erste Tipper legt die Fotos oben in deine Mediathek, kopiert ein Feld und öffnet %@. Dort einfügen, dann zurück zu Wiederwert: Das nächste Feld steht bereit.";
 "boerse.assist.aiTitle" = "Den Titel schlägt die App von %@ aus dem ersten Foto selbst vor. Wiederwert kopiert darum keinen Titel, nur die übrigen Felder, darunter die Beschreibung mit Zustand und Maßen.";
 "boerse.assist.copyOpen" = "%1$@ kopieren und %2$@ öffnen";
 "boerse.assist.copyOnly" = "%@ kopieren";
@@ -835,8 +835,8 @@
 "recent.orientation" = "Orientierung etwa %@";
 "profile.showPrice.note" = "Deine eigenen Preise und Verkäufe bleiben unverändert.";
 "core.settings.freeLeft" = "Teile noch gratis erfassen";
-"core.settings.freeLeft.banner" = "Noch %d Teile gratis erfassen";
-"core.capture.freeLeft" = "Noch %d Teile gratis";
+"core.settings.freeLeft.banner" = "Gratis erfassen: noch %d";
+"core.capture.freeLeft" = "Gratis: noch %d";
 "core.paywall.calm.charge" = "Mit Abo: %d Testtage gratis. Erste Abbuchung am %@, vorher kostet es nichts.";
 "core.paywall.calm.free" = "Ohne Abo: %d Teile gratis erfassen.";
 "core.onboarding.price" = "Ohne Abo: %1$d Teile gratis erfassen. Mit Abo: %2$@ pro %3$@, jederzeit kündbar.";
@@ -1140,6 +1140,7 @@
 "backup.lead" = "Sichere deinen ganzen Stapel als eine Datei: alle Teile mit Fotos, Preisen, Einkaufspreisen und Verkäufen. Auf einem neuen iPhone liest du sie hier wieder ein.";
 "backup.privacy" = "Die Datei entsteht nur auf deinen Tipp und geht nur dorthin, wohin du sie im Teilen-Menü legst, z. B. in „Dateien“. Wiederwert bekommt sie nicht.";
 "backup.make" = "Sicherung erstellen (%d Teile)";
+"backup.make.one" = "Sicherung erstellen (1 Teil)";
 "backup.read" = "Sicherung einlesen";
 "backup.read.note" = "Teile, die schon im Stapel sind, bleiben unverändert.";
 "backup.read.done" = "Eingelesen: %1$d neu, %2$d schon vorhanden.";
@@ -1147,6 +1148,7 @@
 "backup.failed" = "Das hat nicht geklappt. Ist es eine Wiederwert-Sicherung? Versuch es noch einmal.";
 /* WW-0151 */
 "backup.partial" = "Abgebrochen, nachdem %d Teile eingelesen waren (ist der Speicher voll?). Die eingelesenen bleiben im Stapel. Lies die Datei noch einmal ein, dann kommt nur der Rest dazu.";
+"backup.partial.one" = "Abgebrochen, nachdem 1 Teil eingelesen war (ist der Speicher voll?). Es bleibt im Stapel. Lies die Datei noch einmal ein, dann kommt nur der Rest dazu.";
 /* WW-0120 */
 "backup.making" = "Sicherung wird erstellt …";
 "backup.reading" = "Sicherung wird eingelesen …";

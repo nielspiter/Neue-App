@@ -26,7 +26,7 @@ struct BackupView: View {
                 Button {
                     makeBackup()
                 } label: {
-                    Label(T("backup.make", items.count), systemImage: "square.and.arrow.up")
+                    Label(BackupView.makeLabel(count: items.count), systemImage: "square.and.arrow.up")
                 }
                 .disabled(items.isEmpty || busy != nil)
                 Button {
@@ -98,7 +98,7 @@ struct BackupView: View {
                 note = T("backup.tooNew")
             } catch StackBackup.Failure.partial(let saved) {
                 // WW-0151: Teilerfolg ehrlich melden; ein zweiter Versuch ergänzt nur, was fehlt.
-                note = T("backup.partial", saved)
+                note = BackupView.partialNote(saved: saved)
             } catch {
                 note = T("backup.failed")
             }
@@ -122,5 +122,16 @@ struct BackupSettingRow: View {
         } label: {
             ProfileToggleLabel(title: T("backup.title"), note: T("backup.profile.note"))
         }
+    }
+}
+
+// WW-0169: Einzahl statt „1 Teile“ (Bewertung 22:24 Nr. 8).
+extension BackupView {
+    static func makeLabel(count: Int) -> String {
+        count == 1 ? T("backup.make.one") : T("backup.make", count)
+    }
+
+    static func partialNote(saved: Int) -> String {
+        saved == 1 ? T("backup.partial.one") : T("backup.partial", saved)
     }
 }
