@@ -14,6 +14,9 @@ struct BulkPriceSheet: View {
     @State private var percent: Int? = nil
     @State private var useSuggestions = true
     @State private var doneNote: String?
+    /// WW-0106: Bestätigung vor dem Ändern und gemerkter Stand für „Rückgängig“.
+    @State private var confirming = false
+    @State private var before: [UUID: BulkPrice.Before]?
 
     private var candidates: [ClosetItem] { BulkPrice.candidates(items) }
     private var suggestions: [UUID: Double] { BulkPrice.suggestions(items, now: now) }
@@ -42,16 +45,25 @@ struct BulkPriceSheet: View {
                     }
                 }
                 if let doneNote {
-                    Section { Text(doneNote).textRole(.note) }
+                    Section {
+                        Text(doneNote).textRole(.note)
+                        if before != nil {
+                            Button(T("bulkPrice.undo")) { undo() }
+                        }
+                    }
                 }
             }
             .navigationTitle(T("bulkPrice.title"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(T("bulkPrice.apply")) { apply() }
+                    Button(T("bulkPrice.apply")) { confirming = true }
                         .disabled(selected.isEmpty || (percent == nil && !(useSuggestions && !suggestions.isEmpty)))
                 }
+            }
+            .confirmationDialog(T("bulkPrice.confirm", pendingCount), isPresented: $confirming, titleVisibility: .visible) {
+                Button(T("bulkPrice.confirm.yes", pendingCount)) { apply() }
+                Button(T("common.cancel"), role: .cancel) {}
             }
             .onAppear {
                 // Vorschlag von selbst: Ladenhüter vorausgewählt.
@@ -77,7 +89,21 @@ struct BulkPriceSheet: View {
         }
     }
 
+    private var pendingCount: Int {
+        BulkPrice.pending(in: items, selected: selected, percent: percent, suggestions: suggestions, useSuggestions: useSuggestions)
+    }
+
+    private func undo() {
+        guard let before else { return }
+        BulkPrice.undo(before, in: items)
+        try? context.save()
+        Haptics.tick()
+        self.before = nil
+        doneNote = T("bulkPrice.undone")
+    }
+
     private func apply() {
+        before = BulkPrice.snapshot(items, selected: selected)
         let online = BulkPrice.apply(to: items, selected: selected, percent: percent, suggestions: suggestions,
                                      useSuggestions: useSuggestions)
         try? context.save()

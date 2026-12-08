@@ -12,6 +12,9 @@ import UIKit
 // Datei neben dem Speicher (`externalStorage`), nur auf diesem Gerät. Nichts davon wird übertragen.
 
 enum ItemPhotos {
+    /// WW-0106: Wie viele gewählte Fotos nicht geladen werden konnten.
+    static func failedCount(requested: Int, loaded: Int) -> Int { max(requested - loaded, 0) }
+
     /// Höchstens so viele Fotos je Teil (Fahrplan 7.12.: bis 10).
     static let maxPhotos = 10
     /// Lange Kante beim Speichern, in Pixeln.

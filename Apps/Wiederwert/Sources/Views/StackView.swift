@@ -17,6 +17,8 @@ struct StackView: View {
     /// WW-0019 (nahe Fassung): ruhiger Hinweis nach einer fehlgeschlagenen Auswertung, mit nächstem Schritt.
     var failureNotice: QuietNotice? = nil
     var onFailureNotice: (QuietNotice.Action) -> Void = { _ in }
+    /// WW-0111: Fotostapel aus der Galerie sortieren (nur neue Oberfläche; `nil` = Eintrag fehlt).
+    var onPhotoStack: (() -> Void)? = nil
     @State private var search = ""
     /// Langer Druck auf eine Zeile › „Teil löschen“: erst nach Rückfrage (Leitfaden Frage 5, Löschen am Ort des Eintrags).
     @State private var deleteCandidate: ClosetItem?
@@ -211,6 +213,12 @@ struct StackView: View {
                                 // WW-0092: Teile mit offenen Angaben nacheinander prüfen.
                                 Button { allCheckQueue = AllCheck.queue(items) } label: {
                                     Label(T("allcheck.title"), systemImage: "checklist")
+                                }
+                            }
+                            if newSurface, let onPhotoStack {
+                                // WW-0111: viele Fotos aus der Galerie auf einmal, die App sortiert sie zu Artikeln.
+                                Button(action: onPhotoStack) {
+                                    Label(T("photoStack.menu"), systemImage: "photo.stack")
                                 }
                             }
                             if newSurface, !BulkPrice.candidates(items).isEmpty {

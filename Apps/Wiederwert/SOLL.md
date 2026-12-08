@@ -138,7 +138,7 @@ Grundlage: Marktrunde 12/2026 („Der Platz von Wiederwert ist das, was die Plat
 | F4 | Ein „Einstellen“ versprechen, das nicht ankommt | Gerätetest W-12 | Text vermieden („über das Teilen-Menü“); **Beweis offen** | `STORE.md`, `APP.md` |
 | F5 | KI-Text erfindet oder beschönigt | verdeckter Lauf, Export-Fälle | Regel gebaut; Lauf offen; Maße bei Kleidung fehlen | Marktrunde |
 | F6 | Konto-Zwang, Spam, Daten in der Wolke | kein Konto, Bestand nur auf dem iPhone, Abfang-Test | vermieden | `Tests/DataSheetTests.swift` |
-| F7 | Grenzen trotz Bezahlung, die vor dem Kauf nicht genannt sind | Bezahlseite nennt die Monatsgrenze 150 | **offen**: Monatsgrenze fehlt auf der Bezahlseite | Marktrunde, `APP.md` (faire Grenze vorläufig, Fragebogen 7.12.) |
+| F7 | Grenzen trotz Bezahlung, die vor dem Kauf nicht genannt sind | Bezahlseite nennt die Monatsgrenze 150 | erledigt (Code): Bezahlseite nennt die Monatsgrenze (`paywall.sub`, `paywall.sub.new`); Belegbild offen | Marktrunde, `APP.md` (faire Grenze vorläufig, Fragebogen 7.12.) |
 | F8 | Verlauf verschwindet bei App-Löschung oder neuem iPhone | Sicherung des Stapels | **offen** (Tabelle zum Teilen vorhanden, keine Sicherung) | Marktrunde |
 | F9 | **Nachahmung des Leitbilds** (neu): Kleinanzeigen-Grün oder Vinted-Türkis als Hauptfarbe; Logos, Maskottchen, nachgemachte Symbole; Wörter „Anzeige aufgeben“, „Kleinanzeigen KI“, „Scanner“, „Pur“, „Top-Anzeige“; Startseite mit Suchfeld und Kategorienraster | Durchsicht Texte und Farben nach WW-1 bis WW-8 | Regel neu; Pakete gebaut (Farbe Violett in `SurfaceStyle.swift`), Durchsicht nicht belegt | Inventar Abschnitt 3 |
 | F10 | **Marktplatz-Muster** (neu): Konto, Standort, Chat, Merkliste, kostenpflichtige Extras | keine solche Funktion in der App | vermieden, bleibt „nie“ | Bauplan K1, K2, K11, K12, K16, K17 |
@@ -156,8 +156,9 @@ den Vermittler. Nicht übertragen: Name, Konto, Teile, Inserate, Preise, Verkäu
 **Bauplan und Daten:** Im Code sendet keines der gebauten Pakete (WW-1 bis WW-8) etwas Neues an den Vermittler (gelesen,
 nicht gemessen). Die Preisart (WW-4) steht nur im Inseratstext (`Sources/PriceKind.swift`), der wie bisher über Teilen-Menü
 oder Zwischenablage geht (Ziel wählt der Nutzer). Die Vorschau (WW-5) wird aus derselben Quelle wie die Übergabe gebaut
-(`ListingPreview(payload:)`). Ort/Postleitzahl (K11) wird nie erfasst. **Offen:** den Abfang-Test (`Tests/DataSheetTests.swift`)
-am Stand der nahen Fassung erneut laufen lassen; ein Lauf ist nicht belegt.
+(`ListingPreview(payload:)`). Der Ort wird nie erfasst; die Postleitzahl (K11) nur freiwillig für den Börsen-Assistenten, lokal und nie gesendet
+(Datenblatt in `APP.md`). Der Abfang-Test (`Tests/DataSheetTests.swift`) läuft seit WW-0107 zusätzlich mit eingeschalteter
+neuer Oberfläche.
 
 | Tabelle | Quelle | Stand | Ablauf / Prüfen |
 | --- | --- | --- | --- |
