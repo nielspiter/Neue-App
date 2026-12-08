@@ -151,6 +151,21 @@ struct EarningsView: View {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(T("months.title")).font(theme.font(.body, weight: .semibold))
                                     .sectionHeader()
+                                // WW-0103: Bei größter Schrift als Liste „Monat – Betrag“; Säulen und Beträge würden sich überlappen.
+                                if LargeType.stacks(dynamicTypeSize) {
+                                    VStack(alignment: .leading, spacing: 8) {
+                                        ForEach(months) { month in
+                                            VStack(alignment: .leading, spacing: 2) {
+                                                Text(month.month.formatted(.dateTime.month(.wide)))
+                                                    .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                                                Text(month.earned > 0 ? Money.format(month.earned) : T("months.none"))
+                                                    .font(theme.font(.body)).monospacedDigit()
+                                                    .fixedSize(horizontal: false, vertical: true)
+                                            }
+                                            .accessibilityElement(children: .combine)
+                                        }
+                                    }
+                                } else {
                                 HStack(alignment: .bottom, spacing: 8) {
                                     ForEach(months) { month in
                                         VStack(spacing: 8) {
@@ -171,6 +186,7 @@ struct EarningsView: View {
                                     }
                                 }
                                 .frame(height: 130, alignment: .bottom)
+                                }
                             }
                         }
                         .id("months")
@@ -265,6 +281,9 @@ struct ProfileScreen: View {
                         .profileRow()
                         // WW-0094: fester Satz am Ende jedes Inserats.
                         SignatureSettingRow()
+                            .profileRow()
+                        // WW-0110: ganzen Stapel als Datei sichern und wieder einlesen.
+                        BackupSettingRow()
                             .profileRow()
                     }
                     Toggle(T("profile.evening"), isOn: $eveningRound)

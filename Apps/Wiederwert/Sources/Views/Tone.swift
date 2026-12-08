@@ -39,7 +39,10 @@ enum ToneUI {
     static let quiet = UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? UIColor.secondaryLabel.resolvedColor(with: traits)
-            : UIColor(red: 0.40, green: 0.40, blue: 0.42, alpha: 1)
+            // WW-0112: bei „Erhöhter Kontrast“ dunkler (≥ 7:1 auf Grund, Karte und Tönung); dunkel macht es das System selbst.
+            : (traits.accessibilityContrast == .high
+                ? UIColor(red: 0.29, green: 0.29, blue: 0.31, alpha: 1)
+                : UIColor(red: 0.40, green: 0.40, blue: 0.42, alpha: 1))
     }
 
     static let good = UIColor { traits in

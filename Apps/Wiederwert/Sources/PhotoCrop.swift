@@ -52,6 +52,62 @@ enum PhotoCrop {
         return (r.width * imageSize.width) / (r.height * imageSize.height)
     }
 
+    // MARK: WW-0109: Bedienung ohne Ziehen (VoiceOver)
+
+    /// Schrittweite beim Verschieben (Anteil des Bildes).
+    static let nudgeStep: CGFloat = 0.05
+    /// Faktor je Schritt beim Vergrößern und Verkleinern.
+    static let scaleStep: CGFloat = 1.1
+
+    enum Direction: CaseIterable, Equatable {
+        case up, down, left, right
+
+        var titleKey: String {
+            switch self {
+            case .up: return "crop.move.up"
+            case .down: return "crop.move.down"
+            case .left: return "crop.move.left"
+            case .right: return "crop.move.right"
+            }
+        }
+    }
+
+    /// Um einen Schritt verschieben; der Bildrand hält auf.
+    static func nudged(_ r: CGRect, _ direction: Direction) -> CGRect {
+        switch direction {
+        case .up: return moved(r, by: CGSize(width: 0, height: -nudgeStep))
+        case .down: return moved(r, by: CGSize(width: 0, height: nudgeStep))
+        case .left: return moved(r, by: CGSize(width: -nudgeStep, height: 0))
+        case .right: return moved(r, by: CGSize(width: nudgeStep, height: 0))
+        }
+    }
+
+    /// Um einen Schritt größer oder kleiner, Mitte und Seitenverhältnis bleiben (das gewählte Format gilt weiter).
+    static func scaled(_ r: CGRect, grow: Bool) -> CGRect {
+        guard r.width > 0, r.height > 0 else { return full }
+        let wanted = grow ? scaleStep : 1 / scaleStep
+        let lower = max(minSide / r.width, minSide / r.height)
+        let upper = min(1 / r.width, 1 / r.height)
+        let factor = min(max(wanted, lower), upper)
+        let w = r.width * factor, h = r.height * factor
+        return clamped(CGRect(x: r.midX - w / 2, y: r.midY - h / 2, width: w, height: h))
+    }
+
+    /// Ausschnitt als Prozent von Breite und Höhe (Wert für VoiceOver).
+    static func percentText(_ r: CGRect) -> String {
+        T("crop.area.value", Int((r.width * 100).rounded()), Int((r.height * 100).rounded()))
+    }
+
+    /// Name der Ecke für VoiceOver.
+    static func cornerKey(_ corner: Corner) -> String {
+        switch corner {
+        case .topLeft: return "crop.corner.topLeft"
+        case .topRight: return "crop.corner.topRight"
+        case .bottomLeft: return "crop.corner.bottomLeft"
+        case .bottomRight: return "crop.corner.bottomRight"
+        }
+    }
+
     /// Ausschnitt verschieben; Größe bleibt, der Rand des Bildes hält ihn auf.
     static func moved(_ r: CGRect, by delta: CGSize) -> CGRect {
         clamped(CGRect(x: r.origin.x + delta.width, y: r.origin.y + delta.height, width: r.width, height: r.height))

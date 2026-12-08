@@ -35,6 +35,8 @@ struct StackView: View {
     @State private var signatureAsk = true
     /// WW-0091: Blatt „Preise anpassen“.
     @State private var showBulkPrice = false
+    /// WW-0113: „Nicht jetzt“ beim Sammel-Vorschlag (14 Tage).
+    @State private var bulkSuggestDismissed = BulkSuggest.dismissedAt()
     /// WW-0032 (nahe Fassung): Je Teil einmal gerechnet und gemerkt, damit der Stapel mit vielen Teilen flott bleibt.
     @State private var cache = StackDerivedCache()
     private var seasonHint: SeasonHint? { newSurface ? cache.season() : Selling.seasonHint(items) }
@@ -97,7 +99,14 @@ struct StackView: View {
                     if signatureAsk, ListingSignature.shouldAsk(handedOver: ListingSignature.handedOverCount(items), surfaceOn: newSurface) {
                         SignatureCard { signatureAsk = false }
                     }
-                    if newSurface {
+                    // WW-0113: mehrere Ladenhüter: Vorschlag, die Preise auf einmal anzupassen (Kaskade „Preise bewegen“).
+                    if BulkSuggest.shows(staleCount: stale.count, surfaceOn: newSurface, showPrice: showPrice,
+                                         dismissedAt: bulkSuggestDismissed, now: .now) {
+                        BulkSuggestCard(count: stale.count, onOpen: { showBulkPrice = true }, onDismiss: {
+                            BulkSuggest.dismiss(now: .now)
+                            WWMotion.change { bulkSuggestDismissed = BulkSuggest.dismissedAt() }
+                        })
+                    } else if newSurface {
                         if let item = stale.first,
                            let notice = QuietNotice.stale(of: item, wanted: staleReminder, showPrice: showPrice, withAction: true) {
                             QuietNoticeCard(notice: notice, surfaced: true, onAction: { _ in opened = item })
@@ -865,7 +874,7 @@ struct StackItemView: View {
                     Text(T("photo.choice.original")).tag(false)
                     Text(T("photo.choice.studio")).tag(true)
                 }
-                .pickerStyle(.segmented)
+                .adaptiveSegments()
             }
             // DA-Z2-0013: Foto zuschneiden. Das Original bleibt gespeichert, der Zuschnitt lässt sich zurücksetzen.
             if NewSurface.isOn, let data = item.photo, let original = UIImage(data: data) {

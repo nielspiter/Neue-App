@@ -224,6 +224,8 @@ struct CapReachedSheet: View {
                 Spacer(minLength: 0)
             }
             .padding(16)
+            // WW-0103: scrollt in der neuen Oberfläche, damit bei größter Schrift nichts abgeschnitten wird.
+            .scrollsOnSurface()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { dismiss() }
