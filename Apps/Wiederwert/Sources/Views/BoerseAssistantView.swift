@@ -247,7 +247,8 @@ struct BoerseAssistantView: View {
             // WW-0153/0164 (A19): eine verbundene Ansage aus Foto-Hinweis und Öffnen-Ergebnis. Ging die Webseite außerhalb
             // der App auf, kommt sie bei der Rückkehr (die App meldet beim Absprung womöglich noch „aktiv“).
             if let text = BoerseAssistantAnnounce.text(notice: photoNotice.map(Announce.noticeText), opening: result, boerse: boerse.name) {
-                if result == .web { pendingOpenSay = text } else { Announce.say(text) }
+                // WW-0166: Ging App oder Webseite auf, verlässt man die App: Ansage bei der Rückkehr.
+                if result == .failed { Announce.say(text) } else { pendingOpenSay = text }
             }
         }
     }

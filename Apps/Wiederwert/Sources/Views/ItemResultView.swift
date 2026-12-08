@@ -1071,7 +1071,7 @@ struct ItemResultView: View {
             showBoerseSetup = true
             return
         }
-        if newSurface { BoerseSetup.noteHandover() }
+        if newSurface { BoerseSetup.noteHandover(item: savedItem?.id ?? handoverID) }  // WW-0166: je Teil einmal
         // WW-0102: Weitergeben ist der eigene Schritt; ab hier gilt der vorgewählte Preis als bewusst gewählt.
         pricePreselected = false
         // Bei ausgeschaltetem Schalter nichts vorbereiten: das Verhalten bleibt wie bisher.

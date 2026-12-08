@@ -93,8 +93,8 @@ struct StackView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     hero
-                    // WW-0135: Den Fehler hat die Fehlerseite schon gesagt; die Karte im Stapel bleibt still (sonst bei jeder Rückkehr neu).
-                    // (WW-0165 nachgeprüft: die App-eigene Fehlerseite sagt sich an, `RootView.swift`, `sayAfterTransition`.)
+                    // WW-0135/0166: Den Fehler sagt die App schon beim Erscheinen der Fehlerseite an (`RootView.failureHandler`);
+                    // die Karte im Stapel bleibt still (sonst bei jeder Rückkehr neu).
                     if newSurface, let failureNotice { QuietNoticeCard(notice: failureNotice, announces: false, onAction: onFailureNotice) }
                     if let hint = seasonHint, hint.season.showsCard(surfaceOn: newSurface) { seasonCard(hint) }
                     // WW-0094: einmal nach dem festen Satz am Ende jedes Inserats fragen (ab dem 3. übergebenen Teil).
@@ -930,7 +930,7 @@ struct StackItemView: View {
                 if BoerseSetup.needsSetup() {
                     showBoerseSetup = true
                 } else {
-                    if NewSurface.isOn { BoerseSetup.noteHandover() }
+                    if NewSurface.isOn { BoerseSetup.noteHandover(item: item.id) }  // WW-0166: je Teil einmal
                     handOver(analysis)
                 }
             } label: {
