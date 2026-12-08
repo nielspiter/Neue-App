@@ -790,7 +790,7 @@ struct ProductRow: View {
                             Text(product.brand.isEmpty ? product.amountText(grams) : "\(product.brand) · \(product.amountText(grams))")
                                 .font(GPText.caption.font)
                                 .foregroundStyle(.secondary)
-                            NutriScoreBadge(grade: product.nutriScore)
+                            NutriScoreBadge(grade: Z2NoFoodGrades.shown(product.nutriScore))
                         }
                     }
                 }

@@ -102,7 +102,8 @@ struct P2ProductInfoSection: View {
             }
         } else if let url = product.openFoodFactsURL {
             Section {
-                if let grade = product.nutriScore {
+                // GP-0211: Schalter für E10 (ab Werk unverändert sichtbar).
+                if let grade = Z2NoFoodGrades.shown(product.nutriScore) {
                     HStack {
                         Text(T("p2.nutriscore.title"))
                         Spacer()
@@ -121,7 +122,7 @@ struct P2ProductInfoSection: View {
                     Label(T("p2.off.button"), systemImage: "safari")
                 }
             } footer: {
-                Text(product.nutriScore == nil ? T("p2.off.footer") : T("p2.nutriscore.footer") + " " + T("p2.off.footer"))
+                Text(Z2NoFoodGrades.shown(product.nutriScore) == nil ? T("p2.off.footer") : T("p2.nutriscore.footer") + " " + T("p2.off.footer"))
             }
         }
     }
