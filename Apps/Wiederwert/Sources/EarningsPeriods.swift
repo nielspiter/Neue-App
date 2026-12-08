@@ -86,6 +86,11 @@ enum MonthEarnings {
         Selling.periodEarnings(entries: entries, period: .month, now: now, calendar: calendar).revenue
     }
 
+    /// Dasselbe direkt aus den Teilen (der Einkaufspreis bleibt in dieser Datei, DAZ20011-Regel).
+    static func earned(items: [ClosetItem], now: Date, calendar: Calendar = .current) -> Double {
+        Selling.periodEarnings(items, period: .month, now: now, calendar: calendar).revenue
+    }
+
     /// Fortschritt zum Ziel (0 bis 1); ohne Ziel (≤ 0) kein Fortschritt.
     static func progress(earned: Double, goal: Double) -> Double {
         guard goal > 0 else { return 0 }
