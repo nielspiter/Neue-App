@@ -52,7 +52,7 @@ tiefer (Wischen, Antippen, Plus-Blatt, eigener Reiter) · **Profil** = nur über
 
 ### Plus-Blatt (eine Ebene tiefer)
 
-Foto, Strichcode, Suchen, Gemerkt, Schnell (`Z2QuickEntry.swift`), Training, Gewicht (`Z2PlusSheet.swift`) und
+Foto, Strichcode, Suchen, Gemerkt, Schnell (`Z2QuickEntry.swift`) (`Z2PlusSheet.swift`) und
 **Rezepte** (Eigene Mahlzeit erstellen, aus der Suche: `Views/OwnDishViews.swift`): alle **bei Bedarf**, Vorschlag unverändert.
 
 ### Fortschritt (eigener Reiter)
@@ -92,3 +92,17 @@ Gewichtsverlauf, „Was die Farben bedeuten“, „So rechnet GainPlate“, Hilf
 - `Z2Gp0168CascadeTests`: eindeutige Kennungen; genau drei Stufen (keine Stufe „weg“); nach dem Vorschlag ist der Inhalt
   von Heute genau Tagesziel, Makros, Einträge, Plus; die sechs seltenen Funktionen sind nie „immer“; die drei Vorschläge
   stimmen mit diesem Bericht überein.
+
+## Nachtrag 8.12.2026 (GP-0186, GainPlate · Masterplan Nr. 1)
+
+Seit dieser Liste umgesetzt und in `Z2Cascade.swift` nachgeführt:
+
+- Vorschlag 3 umgesetzt (GP-0172): „Erfassungsstand“ mit „nichts gegessen“ an vergangenen Tagen auf Heute, **bei Bedarf**.
+- Plus-Blatt nur Mahlzeiten (GP-0180, E13): Training und Gewicht stehen auf **Fortschritt** (Karten Bewegung und Gewicht).
+- Kalender Woche, Monat, Jahr über den Knopf im Kopf von Heute (GP-0181, E11), **bei Bedarf**; Wochenleiste wischbar.
+- Serie abschaltbar (GP-0175), Schalter im Serien-Blatt und unter „Heute anpassen“ (**Profil**).
+- Kacheln auf Heute ohne Natrium (GP-0179, E12); Tageswertung aus (GP-0177, E10); verbrannte Kalorien nicht aufs Ziel (GP-0178, E10).
+- Fortschritt: Körperwerte (GP-0171) und weitere Auswertungen (GP-0173), beide **bei Bedarf**.
+
+Offen bleiben die Vorschläge 1 (Zeile „Wieder einschalten“ ins Profil) und 2 (leere Mahlzeit-Kopfzeilen nur bei Bedarf); sie hängen
+an den Kachel-Varianten (Frage F7 im Fragebogen).
