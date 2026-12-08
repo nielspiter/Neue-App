@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma`; `docs/abstimmung/an-ersten-zugang.md` Eintrag 08.12. 00:15 (WW-0081); `koordination/aufgaben/in-arbeit/WW-0081-ebay-schnittstelle.md`; `docs/branche/zugang2/Wiederwert-assistent-schnittstellen.md` C.2/D.2. |
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine für den Bau; Echtbetrieb braucht eBay-Schlüssel von Niels (Fragebogen-Karte e-ebay, Block 9.–13.12.) |
-| Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert; Prüfer Koordinator Zugang 1 |
-| Ergebnis | |
+| Bearbeiter und Prüfer | Koordinator Zugang 1 (Dauerlauf darf Proxy/CI laut Auftrag nicht ändern); Prüfer CI |
+| Ergebnis | PR 323 (https://github.com/nielspiter/Neue-App/pull/323), Zweig claude/konto1-ww-0098, beide Pakete zusammen. proxy npm test 100/100 grün, tsc sauber. Proxy NICHT veröffentlicht. Eingemischt 08.12. 00:12 UTC (Proxy-Prüfung grün). |
 
 Angelegt von Koordinator Zugang 1 am 08.12.2026 00:20 UTC.
