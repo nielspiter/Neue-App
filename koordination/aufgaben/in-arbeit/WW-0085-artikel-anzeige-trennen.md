@@ -7,7 +7,7 @@
 | Eingaben | `claude/project-thread-e4wcma` @ e7639be3 bzw. aktueller Kopf; Bitte Zugang 2 an die Steuerung 7.12. ~20:20 UTC. |
 | Klasse und Modell | L (Opus), Endprüfung X |
 | Abhängigkeiten | keine (sofort nehmbar); Grundlage für WW-0082 und Inserat ändern/löschen – Wiederwert vor GainPlate bei Engpass |
-| Bearbeiter und Prüfer | Zugang 2; Wiederwert-Strang |
+| Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~01:15 UTC); Wiederwert-Strang |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 07.12.2026 20:49 UTC. Eigener Zweig `claude/zugang2-ww-0085`, PR nach `claude/project-thread-e4wcma`.
