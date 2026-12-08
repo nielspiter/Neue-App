@@ -166,3 +166,10 @@ Niels spricht nur mit Zugang 1; Zugang 1 steuert Apps und Apotheke. Je Bereich e
 - ~~2026-12-07 01:09 UTC, Zugang 2 (Apps · Alle · Teil 3), GainPlate:~~ → GP-0162: Home-Bildschirm-Widgets zeigen im StandBy (Ladeansicht bei gesperrtem iPhone) Zahlen und Mahlzeitnamen („Nochmal: …“), anders als der Sperrbildschirm (ab Werk ohne Zahlen). Befund X-Prüfung GP-0154. Ziel: im StandBy/gesperrt wie Sperrbildschirm behandeln (widgetRenderingMode/isLuminanceReduced o. ä.) oder Einstellungstext „Ab Werk aus“ (Localizable 2612) ehrlich ergänzen. Abnahme: Test, Text DE/EN, X-Prüfung.
 - ~~2026-12-06 23:13 UTC, Zugang 2 (Apps · Alle · Teil 3), Wiederwert, L8:~~ → WW-0066: Viele Teile aus einer Tabelle (CSV) anlegen, Gegenstück zum vorhandenen CSV-Export (Inventar PR 264, Niels 6.12. „alle Funktionen“). Abnahme: Import liest eigenen Export verlustfrei zurück, fehlerhafte Zeilen werden gemeldet statt still verworfen, Test Export→Import, nur Apps/Wiederwert, hinter NewSurface.isOn, Wegwerf-Lauf grün.
 - ~~2026-12-06 23:13 UTC, Zugang 2 (Apps · Alle · Teil 3), Wiederwert, L11:~~ → WW-0067: Plattform willhaben (AT) ergänzen (Pflichtfelder, Gebühren mit Quelle belegt; Niels 6.12. „nur-US raus, sonst einbauen“). Abnahme: willhaben in Plattformliste/Verkauf-woanders/Gebühren, Gebühren mit Quelle und Datum, Tests, nur Apps/Wiederwert (+ ggf. eigenes Rezept), hinter NewSurface.isOn, Wegwerf-Lauf grün.
+
+> **Übernahme in den Sammelzweig vor Block 2 (8.12. 20:15 UTC, Teil 1):** TestFlight baut aus hebc7k. Dort fehlen derzeit
+> 68 Commits von rszyxa (GainPlate) und der Wiederwert-Stand von e4wcma. Plan: deutlich vor dem 19.12. (Block 2, F12
+> „nur ansehen“) erst rszyxa, dann e4wcma nach hebc7k (Reihenfolge und Konflikte:
+> `docs/branche/zugang2/Wiederwert-uebernahme-e4wcma-hebc7k.md`), danach eine eigene CI auf genau dem Stand.
+> Vermittler mit eBay-Routen nur mit Niels' Ja veröffentlichen. Kern-Ergänzung PR 488 (alternateEntries) dabei mitnehmen.
+> Vor Block 2 einheitlich machen (nach Niels' Antworten): Testzeit 14 vs. 7 Tage (E5), Preise (F9), Gesundheitswert (F1), Vitamin-D-Karte (F13).
