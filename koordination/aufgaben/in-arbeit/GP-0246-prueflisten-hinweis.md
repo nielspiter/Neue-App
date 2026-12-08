@@ -4,3 +4,4 @@
 - Quelle: Neubewertung 18:15, Lücken 1+2
 - PR 492, CI läuft
 - 18:20 UTC: in PR 493 eingestapelt (ein CI-Lauf 48127997334 für beide).
+- 18:30 UTC: PR 493 grün (48127997334) inkl. GP-0246, gemeldet.
