@@ -34,7 +34,7 @@ public struct AnalysisClient: Sendable {
     /// KI-Dienst, dem der Nutzer zugestimmt haben muss. Ohne Zustimmung verlässt kein Foto das iPhone,
     /// egal von wo die App die Auswertung startet. `nil` = keine Prüfung (nur für Tests).
     public let consentService: AIService?
-    private let session: URLSession
+    let session: URLSession
 
     public init(appID: String, proxy: ProxyConfig, demoResult: Data? = nil, consentService: AIService? = nil, session: URLSession = .shared) {
         self.consentService = consentService
@@ -128,18 +128,7 @@ public struct AnalysisClient: Sendable {
         // Letzte Schranke vor dem Versand: ohne Zustimmung geht nichts raus.
         if let consentService, !AIConsent.isGiven(for: consentService) { throw AnalysisError.consentMissing }
 
-        var request = URLRequest(url: baseURL.appendingPathComponent("v1/analyze"))
-        request.httpMethod = "POST"
-        request.timeoutInterval = 75
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue(proxy.sharedSecret, forHTTPHeaderField: "X-App-Secret")
-        request.setValue(DeviceID.value, forHTTPHeaderField: "X-Device-Id")
-        let body = RequestBody(
-            app: appID, locale: AppLanguage.current, region: AppLanguage.region, context: context,
-            images: images.map { $0.base64EncodedString() },
-            services: consentService.map { [$0.id] }
-        )
-        request.httpBody = try JSONEncoder().encode(body)
+        let request = try makeRequest(baseURL: baseURL, appID: appID, images: images, context: context, stream: false)
 
         var lastError: AnalysisError = .server(retryable: true)
         for attempt in 0..<2 {
@@ -181,6 +170,25 @@ public struct AnalysisClient: Sendable {
         throw lastError
     }
 
+    /// Die Anfrage an den Vermittler. `stream: true` bittet um Teil-Ergebnisse während des Wartens; sonst ist der
+    /// Inhalt genau wie bisher (das Feld `stream` fehlt dann ganz). Übertragen wird in beiden Fällen dasselbe.
+    func makeRequest(baseURL: URL, appID: String, images: [Data], context: [String: String], stream: Bool) throws -> URLRequest {
+        var request = URLRequest(url: baseURL.appendingPathComponent("v1/analyze"))
+        request.httpMethod = "POST"
+        request.timeoutInterval = 75
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(proxy.sharedSecret, forHTTPHeaderField: "X-App-Secret")
+        request.setValue(DeviceID.value, forHTTPHeaderField: "X-Device-Id")
+        let body = RequestBody(
+            app: appID, locale: AppLanguage.current, region: AppLanguage.region, context: context,
+            images: images.map { $0.base64EncodedString() },
+            services: consentService.map { [$0.id] },
+            stream: stream ? true : nil
+        )
+        request.httpBody = try JSONEncoder().encode(body)
+        return request
+    }
+
     static func decode<Output: Decodable>(_ type: Output.Type, from data: Data) throws -> Output {
         do {
             return try JSONDecoder().decode(Output.self, from: data)
@@ -197,9 +205,11 @@ public struct AnalysisClient: Sendable {
         let images: [String]
         /// Dienste, denen der Nutzer zugestimmt hat. Der Proxy sendet nur an diese.
         let services: [String]?
+        /// Nur gesetzt, wenn Teil-Ergebnisse gewünscht sind; `nil` wird nicht mitgeschickt.
+        let stream: Bool?
     }
 
-    private struct Envelope<T: Decodable>: Decodable {
+    struct Envelope<T: Decodable>: Decodable {
         let result: T
     }
 }

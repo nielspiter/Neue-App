@@ -1,4 +1,5 @@
 import type { Thinking } from "../providers/types.ts";
+import type { StreamStep } from "../stream.ts";
 
 /** Wer wertet aus? Anbieter ("openai", "anthropic", "google") und Modell. */
 export interface ModelTarget {
@@ -61,6 +62,16 @@ export interface AnalysisRecipe {
    * Das Ergebnis muss weiter zum Schema passen, das die App erwartet.
    */
   finalize?(result: unknown, context: Record<string, string>): unknown;
+  /**
+   * Teil-Ergebnisse während des Wartens (nur wenn die App `stream: true` schickt). `steps` ist die feste Reihenfolge der
+   * gemeldeten Felder; jedes Feld kommt erst, wenn seine Grundlage (`needs`) fertig ist, und läuft vorher durch
+   * `prepare` (Standard: `finalize`), damit nur Werte erscheinen, die so auch im Endergebnis stehen.
+   * `prepare` gibt `undefined` zurück, wenn (noch) nichts gezeigt werden soll. Ohne `stream`: Antwort wie bisher am Stück.
+   */
+  stream?: {
+    steps: StreamStep[];
+    prepare?(partial: Record<string, unknown>, context: Record<string, string>): unknown;
+  };
 }
 
 /** Hilfsfunktion: Objekt-Schema im strengen Format (alle Felder Pflicht, keine Extras). */

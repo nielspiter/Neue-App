@@ -9,6 +9,7 @@ import { AnthropicProvider } from "./providers/anthropic.ts";
 import { GoogleProvider } from "./providers/google.ts";
 import { ProviderError, type Thinking, type VisionProvider } from "./providers/types.ts";
 import type { ModelTarget } from "./recipes/types.ts";
+import { PartialEmitter } from "./stream.ts";
 import { handleEbayAuthPage, handleEbayToken, type EbayEnv } from "./ebay.ts";
 
 export interface Env extends EbayEnv {
@@ -57,6 +58,11 @@ interface AnalyzeBody {
   images?: string[];
   /** Ältere Schreibweise mit genau einem Foto. */
   image?: string;
+  /**
+   * `true` = Teil-Ergebnisse als Zeilen schicken, solange das Modell schreibt (NDJSON, siehe `streamResponse`).
+   * Nur wirksam bei Rezepten mit `stream` und Anbietern, die das können; sonst Antwort wie bisher am Stück.
+   */
+  stream?: unknown;
 }
 
 const MAX_IMAGE_BASE64 = 3_000_000; // ca. 2,2 MB JPEG
@@ -288,9 +294,9 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
     target = fallback;
   }
 
-  /** Ein Aufruf bei einem Modell, samt Nachschritt des Rezepts. */
-  const run = async (to: ModelTarget, p: VisionProvider): Promise<unknown> => {
-    const text = await p.analyze({
+  /** Ein Aufruf bei einem Modell, samt Nachschritt des Rezepts. `onText` bekommt den Antworttext Stück für Stück. */
+  const run = async (to: ModelTarget, p: VisionProvider, onText?: (delta: string) => void): Promise<unknown> => {
+    const request = {
       system: `${recipe.system(language, to)}\n\n${COMMON_RULES}`,
       userText: recipe.userText(context, language, to) + previousText(context) + correctionText(context) + questionText(context),
       imagesBase64: images,
@@ -302,7 +308,8 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
       // Ohne Zufall: dasselbe Foto soll dasselbe Ergebnis geben. Abschaltbar je Rezept oder mit RANDOMNESS = "on".
       deterministic: env.RANDOMNESS === "on" ? false : recipe.deterministic !== false,
       thinking: thinkingFor(env, body.app) ?? recipe.thinking?.(to),
-    });
+    } as const;
+    const text = onText && p.analyzeStream ? await p.analyzeStream(request, onText) : await p.analyze(request);
     let result: unknown;
     try {
       result = JSON.parse(text);
@@ -314,45 +321,116 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
     return result;
   };
 
-  try {
-    const p = provider ?? makeProvider(env, target.model, target.provider);
-    let result = await run(target, p);
-    let used = target;
-    let usedName = p.name;
-    // Zweite Meinung: nur wenn der Inhaber ein zweites Modell eingetragen hat, das Rezept sie für dieses Ergebnis
-    // verlangt und der Nutzer auch diesem Dienst zugestimmt hat. Scheitert sie, bleibt das erste Ergebnis.
-    const other = recipe.secondOpinion ? secondTargetFor(env, body.app) : undefined;
-    let secondUsed = false;
-    if (recipe.secondOpinion && other && consented.has(other.provider)
-      && !(other.provider === target.provider && other.model === target.model)
-      && safely(() => recipe.secondOpinion!.wanted(result, context))) {
-      try {
-        const p2 = secondProvider ?? makeProvider(env, other.model, other.provider);
-        const second = await run(other, p2);
-        result = recipe.secondOpinion.choose ? recipe.secondOpinion.choose(result, second, context) : second;
-        if (!recipe.secondOpinion.choose) {
-          used = other;
-          usedName = p2.name;
+  // Zweite Meinung: nur wenn der Inhaber ein zweites Modell eingetragen hat und der Nutzer auch diesem Dienst zugestimmt hat.
+  const other = recipe.secondOpinion ? secondTargetFor(env, body.app) : undefined;
+  const secondPossible = !!(recipe.secondOpinion && other && consented.has(other.provider)
+    && !(other.provider === target.provider && other.model === target.model));
+
+  /** Die ganze Auswertung; Antwort als Status und Inhalt (wie bisher). */
+  const produce = async (p: VisionProvider, onText?: (delta: string) => void): Promise<{ status: number; body: Record<string, unknown> }> => {
+    try {
+      let result = await run(target, p, onText);
+      let used = target;
+      let usedName = p.name;
+      // Zweite Meinung: nur wenn das Rezept sie für dieses Ergebnis verlangt. Scheitert sie, bleibt das erste Ergebnis.
+      let secondUsed = false;
+      if (secondPossible && other && safely(() => recipe.secondOpinion!.wanted(result, context))) {
+        try {
+          const p2 = secondProvider ?? makeProvider(env, other.model, other.provider);
+          const second = await run(other, p2);
+          result = recipe.secondOpinion!.choose ? recipe.secondOpinion!.choose(result, second, context) : second;
+          if (!recipe.secondOpinion!.choose) {
+            used = other;
+            usedName = p2.name;
+          }
+          secondUsed = true;
+        } catch {
+          // Erstes Ergebnis behalten.
         }
-        secondUsed = true;
-      } catch {
-        // Erstes Ergebnis behalten.
       }
+      // Herkunft des Ergebnisses: Die App speichert sie mit dem Ergebnis auf dem Gerät.
+      const recipeVersion = recipe.versionFor?.(used) ?? recipe.version ?? "1";
+      const meta: Record<string, unknown> = { provider: usedName, model: used.model, recipe: `${body.app}@${recipeVersion}` };
+      if (secondUsed && other) meta.second_opinion = { first: `${target.provider}:${target.model}`, second: `${other.provider}:${other.model}` };
+      return { status: 200, body: { result, provider: usedName, meta } };
+    } catch (err) {
+      return failure(err);
     }
-    // Herkunft des Ergebnisses: Die App speichert sie mit dem Ergebnis auf dem Gerät.
-    const recipeVersion = recipe.versionFor?.(used) ?? recipe.version ?? "1";
-    const meta: Record<string, unknown> = { provider: usedName, model: used.model, recipe: `${body.app}@${recipeVersion}` };
-    if (secondUsed && other) meta.second_opinion = { first: `${target.provider}:${target.model}`, second: `${other.provider}:${other.model}` };
-    return json(200, { result, provider: usedName, meta });
+  };
+
+  let p: VisionProvider;
+  try {
+    p = provider ?? makeProvider(env, target.model, target.provider);
   } catch (err) {
-    if (err instanceof BadOutput) return json(502, { error: "bad_model_output", retryable: true });
-    if (err instanceof ProviderError) {
-      // Guthaben beim Anbieter leer: wie eine Pause melden, damit die App freundlich erklärt und nichts abzieht.
-      if (err.paused) return json(423, { error: "paused", detail: err.message, retryable: false });
-      return json(err.retryable ? 503 : 502, { error: err.message, retryable: err.retryable });
-    }
-    return json(500, { error: "internal", retryable: true });
+    const { status, body: out } = failure(err);
+    return json(status, out);
   }
+  // Teil-Ergebnisse nur, wenn die App sie will, das Rezept sie beschreibt, der Anbieter sie liefern kann und keine zweite
+  // Meinung das erste Ergebnis noch ersetzen könnte (sonst wären die gezeigten Teile womöglich nicht das Endergebnis).
+  if (body.stream === true && recipe.stream && p.analyzeStream && !secondPossible) {
+    const steps = recipe.stream.steps;
+    const prepare = recipe.stream.prepare ?? ((partial: Record<string, unknown>) => (recipe.finalize ? recipe.finalize(partial, context) : partial));
+    return streamResponse(async (send) => {
+      const emitter = new PartialEmitter(steps, (partial) => prepare(partial, context), (path, value) => send({ type: "partial", path, value }));
+      const { status, body: out } = await produce(p, (delta) => emitter.feed(delta));
+      send(status === 200 ? { type: "result", ...out } : { type: "error", status, ...out });
+    });
+  }
+  const { status, body: out } = await produce(p);
+  return json(status, out);
+}
+
+/** Fehler als Status und Inhalt, wie die App sie seit jeher kennt. */
+function failure(err: unknown): { status: number; body: Record<string, unknown> } {
+  if (err instanceof BadOutput) return { status: 502, body: { error: "bad_model_output", retryable: true } };
+  if (err instanceof ProviderError) {
+    // Guthaben beim Anbieter leer: wie eine Pause melden, damit die App freundlich erklärt und nichts abzieht.
+    if (err.paused) return { status: 423, body: { error: "paused", detail: err.message, retryable: false } };
+    return { status: err.retryable ? 503 : 502, body: { error: err.message, retryable: err.retryable } };
+  }
+  return { status: 500, body: { error: "internal", retryable: true } };
+}
+
+/**
+ * Antwort als Zeilen (NDJSON, Status 200, nichts zwischengespeichert): beliebig viele
+ * `{"type":"partial","path":"…","value":…}`, zuletzt genau eine Zeile: entweder
+ * `{"type":"result","result":…,"provider":…,"meta":…}` (dasselbe Endergebnis wie ohne Strom) oder
+ * `{"type":"error","status":502,"error":"…","retryable":true}` (derselbe Fehler, der sonst als Status käme).
+ * Bricht die App ab, wird nichts mehr geschrieben.
+ */
+export function streamResponse(job: (send: (line: Record<string, unknown>) => void) => Promise<void>): Response {
+  const encoder = new TextEncoder();
+  let closed = false;
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      const send = (line: Record<string, unknown>) => {
+        if (closed) return;
+        try {
+          controller.enqueue(encoder.encode(JSON.stringify(line) + "\n"));
+        } catch {
+          closed = true;
+        }
+      };
+      void job(send)
+        .catch(() => send({ type: "error", status: 500, error: "internal", retryable: true }))
+        .finally(() => {
+          if (closed) return;
+          closed = true;
+          try {
+            controller.close();
+          } catch {
+            // schon zu
+          }
+        });
+    },
+    cancel() {
+      closed = true;
+    },
+  });
+  return new Response(stream, {
+    status: 200,
+    headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
+  });
 }
 
 /** Antwort des Modells passt nicht (kein JSON oder der Nachschritt des Rezepts scheitert). */

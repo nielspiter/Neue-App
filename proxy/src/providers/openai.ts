@@ -13,17 +13,26 @@ export class OpenAIProvider implements VisionProvider {
   }
 
   async analyze(req: VisionRequest): Promise<string> {
+    return this.withTemperatureFallback(req, (fixed) => this.call(req, fixed));
+  }
+
+  /** Wie `analyze`, liefert die Antwort aber Stück für Stück (`onText`), sobald OpenAI sie schickt. */
+  async analyzeStream(req: VisionRequest, onText: (delta: string) => void): Promise<string> {
+    return this.withTemperatureFallback(req, (fixed) => this.callStreaming(req, fixed, onText));
+  }
+
+  private async withTemperatureFallback(req: VisionRequest, call: (fixed: boolean) => Promise<string>): Promise<string> {
     const key = `openai:${this.model}`;
     const fixed = req.deterministic === true && !rejectsTemperature.has(key);
     try {
-      return await this.call(req, fixed);
+      return await call(fixed);
     } catch (err) {
       // Manche Modelle nehmen `temperature` nicht an (Antwort 400). Dann einmal ohne, und für später merken.
       if (fixed && err instanceof OpenAI.APIError && err.status === 400) {
         rejectsTemperature.add(key);
         console.warn("temperature abgelehnt: " + key);
         try {
-          return await this.call(req, false);
+          return await call(false);
         } catch (second) {
           throw this.wrap(second);
         }
@@ -41,7 +50,33 @@ export class OpenAIProvider implements VisionProvider {
   }
 
   private async call(req: VisionRequest, fixed: boolean): Promise<string> {
-    const response = await this.client.responses.create({
+    const response = await this.client.responses.create(this.params(req, fixed));
+    const text = response.output_text;
+    if (!text) throw new ProviderError("empty_response", true);
+    return text;
+  }
+
+  /** Gleiche Anfrage wie `call`, nur mit `stream: true`. Der fertige Text kommt aus dem Abschluss-Ereignis. */
+  private async callStreaming(req: VisionRequest, fixed: boolean, onText: (delta: string) => void): Promise<string> {
+    const stream = await this.client.responses.create({ ...this.params(req, fixed), stream: true });
+    let text = "";
+    for await (const event of stream) {
+      if (event.type === "response.output_text.delta") {
+        text += event.delta;
+        onText(event.delta);
+      } else if (event.type === "response.completed") {
+        const done = event.response.output_text;
+        if (done) text = done;
+      } else if (event.type === "response.incomplete" || event.type === "response.failed" || event.type === "error") {
+        throw new ProviderError(event.type === "response.incomplete" ? "openai_incomplete" : "openai_stream_failed", true);
+      }
+    }
+    if (!text) throw new ProviderError("empty_response", true);
+    return text;
+  }
+
+  private params(req: VisionRequest, fixed: boolean): OpenAI.Responses.ResponseCreateParamsNonStreaming {
+    return {
       model: this.model,
       instructions: req.system,
       input: [
@@ -62,10 +97,7 @@ export class OpenAIProvider implements VisionProvider {
       // Gleiche feste Anweisung, gleicher Zwischenspeicher: Der Anbieter rechnet den wiederholten Anfang günstiger ab.
       ...(req.cacheKey ? { prompt_cache_key: req.cacheKey } : {}),
       ...(fixed ? { temperature: 0 } : {}),
-    });
-    const text = response.output_text;
-    if (!text) throw new ProviderError("empty_response", true);
-    return text;
+    };
   }
 }
 
