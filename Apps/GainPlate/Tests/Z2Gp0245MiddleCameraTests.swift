@@ -33,7 +33,7 @@ final class Z2Gp0245MiddleCameraTests: XCTestCase {
         let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         let root = try String(contentsOf: app.appendingPathComponent("Sources/Views/RootView.swift"), encoding: .utf8)
         XCTAssertTrue(root.contains("onScan: { middleTapped() }"))
-        XCTAssertTrue(root.contains("config.alternateEntries = Z2MiddleCamera.entries(visible: visibleEntryChoices)"))
+        XCTAssertTrue(root.contains("config.alternateEntries = Z2MiddleCamera.entries(visible: visibleEntryChoices, typeSize: typeSize)"))
         XCTAssertTrue(root.contains("if let choice = cameraRowChoice"))
     }
 }

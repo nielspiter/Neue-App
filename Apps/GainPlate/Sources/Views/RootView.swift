@@ -8,6 +8,8 @@ struct RootView: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
+    /// GP-0258: Schriftgröße für die Reihe unter dem Auslöser (`Z2MiddleCamera.showsRow`).
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
 
     @State private var tab = "today"
@@ -346,9 +348,9 @@ struct RootView: View {
             remainingKcal: (planStore.plan?.kcalTarget(on: .now) ?? 2500) - todayTotals.kcal,
             remainingProtein: (planStore.plan?.proteinTarget(on: .now) ?? 120) - todayTotals.protein
         )
-        // GP-0245: Wege ohne Foto als Reihe unter dem Auslöser (nur Stufe 2).
+        // GP-0245: Wege ohne Foto als Reihe unter dem Auslöser (nur Stufe 2; GP-0258: nicht bei den Bedienungshilfen-Größen).
         if Z2MiddleCamera.isOn() {
-            config.alternateEntries = Z2MiddleCamera.entries(visible: visibleEntryChoices) { choice in
+            config.alternateEntries = Z2MiddleCamera.entries(visible: visibleEntryChoices, typeSize: typeSize) { choice in
                 cameraRowChoice = choice
                 showScan = false
             }
