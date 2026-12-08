@@ -24,5 +24,5 @@ Drei Ebenen je Projekt (Niels 7.12.2026)
 | Projekt | Fragebogen aktuell |
 |---|---|
 | Wiederwert | Durchlauf 1, https://claude.ai/artifact/JFaw5C1DrfSCcMAYbQv5nq, Spanne 9.–13.12. |
-| GainPlate | Durchlauf 1 (F1–F12, F15), https://claude.ai/artifact/4kK17HVWn9vEr9CagcZR5m, Spanne 9.–13.12. |
+| GainPlate | Durchlauf 1 (F1–F12, F15), https://claude.ai/artifact/4kK17HVWn9vEr9CagcZR5m, Spanne 9.–13.12.; Durchlauf 2 vorbereitet (`GainPlate-Durchlauf-02.html`: F16 Datenschutz-Angaben), noch ohne Artefakt |
 | Apotheke | vom Apotheke-Chat anzulegen |

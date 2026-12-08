@@ -145,3 +145,7 @@ Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schli
 - 8.12.2026 18:35 UTC (Konto 1, Auftrag Koordinator): Fragebogen Durchlauf 1 um Karte **F15** ergänzt („Genauigkeit jetzt
   schon einmal messen oder erst im Januar?“, aus GP-0239). Nummer F15, weil F13 (Vitaminlisten) und F14 (Apple-Test als
   Gratis-Auswertung) im SOLL schon als Vorschläge stehen. Datei und Artefakt (Version 3) gleich; Spanne 9.–13.12.
+- 8.12.2026 20:00 UTC (Konto 1, Auftrag Koordinator): Fragebogen **Durchlauf 2 vorbereitet** (`fragebogen/GainPlate-Durchlauf-02.html`)
+  mit Karte **F16** „Datenschutz-Angaben: was müssen wir bei Apple und im Datenblatt nennen?“ (aus der Datenblatt-Prüfung
+  GP-0250: Geräte-Kennung, offene kcal/Eiweiß, Suchwörter an Open Food Facts, IP-Adresse; Aufbewahrung bei OpenAI).
+  Empfehlung: alles nennen, vor dem Einreichen rechtlich prüfen lassen. Artefakt erst, wenn Durchlauf 2 startet.
