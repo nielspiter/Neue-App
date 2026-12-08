@@ -168,3 +168,4 @@
 - 2026-12-08 21:20 UTC: GP-Fotolauf 48149965094 nach 60 Min im Fotoschritt abgebrochen (sonst ~35, hielt WW-0165 an); PR 504 (e4wcma): WW-Läufe warten höchstens 10 Min auf GainPlate (Niels: WW-Vorrang). WW-0165 läuft.
 - 8.12.2026 21:20 UTC (Konto 1 Dauerlauf GainPlate): 502/503 eingemischt; Doku-PRs 505/507/509/510 offen; GP-Fotolauf 48149965094 vom Koordinator abgebrochen (hing), keine Ursache im App-Code.
 - 2026-12-08T21:43Z · Dauerlauf Wiederwert: Freigabe-Prüfung ohne Gerät abgelegt; WW-0165 PR 511 grün; Mac-Wartegrenze zweimal überbrückt; Restkontingent nicht ablesbar
+- 2026-12-08 22:16 UTC: eingemischt seit 21:16: CI 504 (WW wartet max. 10 Min), 506/508 (Fotolauf Zeitzeile, 75 Min), GP 505/507/509/510 (Store/TestFlight/Bilder/KI-Modell Entwürfe), WW 511 (WW-0165), 512 (Store/TestFlight Entwurf). WW-Fotolauf 48168484194 läuft, GP-Fotolauf danach (erster Versuch ohne Mac).
