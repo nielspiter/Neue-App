@@ -212,6 +212,11 @@ struct MealResultView: View {
         .onChange(of: portionFocus) { _, _ in
             withAnimation(.snappy) { proxy.scrollTo("portion", anchor: .center) }
         }
+        // GP-0209: nur im Fotolauf (`-shotScrollTo`), damit Belegfoto 3 das ganze Ergebnis bis zum Ende zeigt.
+        .onAppear {
+            guard let target = Z2ResultScrollShot.target() else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { proxy.scrollTo(target, anchor: .top) }
+        }
         }
     }
 
@@ -262,14 +267,14 @@ struct MealResultView: View {
                 // Bei Essstörung kein „iss mehr“: weder Zunehm-Tipp noch „Teller aufwerten“ (G-14).
                 if !analysis.gainTip.isEmpty && NewSurfaceWording.allowsEatMoreNudges(plan: planStore.plan, newSurface: NewSurface.isOn) { tipCard }
                 if showBoost && analysis.isFood && NewSurfaceWording.allowsEatMoreNudges(plan: planStore.plan, newSurface: NewSurface.isOn) { boostCard }
-                itemsCard
+                itemsCard.id(Z2ResultScrollShot.itemsID)
                 // Rückmeldung (Entscheidung 2.12.2026): ein Tipp, bleibt auf dem iPhone.
                 if analysis.isFood && !scan.isDemo {
                     EstimateFeedbackRow(kcalShown: scaled.kcal, question: question.rawValue)
                 }
                 // Bildschirmfotos (`-shotScan`) zeigen die App wie im echten Gebrauch; sonst ehrlich als Beispiel markiert.
                 if scan.isDemo && !UserDefaults.standard.bool(forKey: "shotScan") { DemoPill() }
-                MedicalDisclaimer()
+                MedicalDisclaimer().id(Z2ResultScrollShot.endID)
     }
 
     /// Buchungsbeleg: Platz, Anteil und Wert (mit „ca.“, Messlatte 38a), Herkunft „Foto-Schätzung, eingetragen“.

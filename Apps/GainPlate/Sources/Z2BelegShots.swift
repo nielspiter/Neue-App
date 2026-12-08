@@ -19,6 +19,11 @@ enum Z2BelegShots {
         coreSwitch && defaults.string(forKey: "shotStage") != nil
     }
 
+    /// GP-0207: Belegfotos 1 bis 6 noch einmal dunkel und in größter Schrift (Namensanfänge in `screenshots.txt`).
+    static let darkPrefix = "privat-s2-beleg-dunkel-"
+    static let xxlPrefix = "privat-s2-beleg-xxl-"
+    static let alsoDarkAndXXL = [1, 2, 3, 4, 5, 6]
+
     /// Welche Fotos der Liste welches Pflicht-Belegfoto zeigen (Namensanfänge in `screenshots.txt`).
     static let pflichtfotos: [(nummer: Int, name: String, fotos: [String])] = [
         (1, "Zustimmung vor dem ersten Foto", ["privat-s2-beleg-1-zustimmung"]),
@@ -27,7 +32,7 @@ enum Z2BelegShots {
         (4, "Ergebnis korrigieren", ["privat-s2-beleg-4-korrigieren"]),
         (5, "Profil mit „Abo kündigen“", ["privat-s2-beleg-5-abo"]),
         (6, "Bezahlseite mit sichtbarem Preis", ["privat-s2-beleg-6-bezahlseite"]),
-        (7, "dunkle Darstellung", ["privat-s2-foto-ergebnis-s2-dunkel"]),
-        (8, "größte Schrift", ["privat-s2-xxl-"])
+        (7, "dunkle Darstellung", ["privat-s2-foto-ergebnis-s2-dunkel", darkPrefix]),
+        (8, "größte Schrift", ["privat-s2-xxl-", xxlPrefix])
     ]
 }

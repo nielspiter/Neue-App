@@ -9,6 +9,8 @@ import PhotoCore
 /// Schutzfall und zahlenarme Ansicht: keine Gewichtszahlen, keine Kurve, keine Kalorien-Balken (`ProtectionGate`);
 /// dort steht die ruhige Gewichtskarte der alten Seite (`WeightHeaderCard`).
 struct NewProgressView: View {
+    /// GP-0214: große Anzeigezahl wächst mit der eingestellten Schriftgröße (vorher feste 40 pt).
+    @ScaledMetric(relativeTo: .largeTitle) private var gp214Big40: CGFloat = 40
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
@@ -145,7 +147,8 @@ struct NewProgressView: View {
                 .foregroundColor(style.primaryText.color)
             if let kg = data.currentKg {
                 Text(Units.massText(kg))
-                    .font(.system(size: 40, weight: .bold))
+                    .font(.system(size: gp214Big40, weight: .bold))
+                    .z2NumberLine(minScale: 0.6)
                     .monospacedDigit()
                     .foregroundColor(style.primaryText.color)
             } else {
@@ -406,7 +409,7 @@ struct NewProgressView: View {
                 }
                 .accessibilityHidden(true)
                 if let average = data.weekAverage {
-                    Text(T("ns.week.average", average.whole))
+                    Text(Z2Units.weekAverageText(average, on: Z2Units.isOn()))
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(style.primaryText.color)
                 }
@@ -451,7 +454,8 @@ struct NewProgressView: View {
         .accessibilityLabel(T("np12.week.title"))
         // D18: eine gesprochene Zeile je Tag („Montag, 2.100 von 2.800 kcal“).
         .accessibilityValue(data.week.map { day in
-            NewProgressSummary.a11yDayLine(day, weekday: day.date.formatted(.dateTime.weekday(.wide)))
+            NewProgressSummary.a11yDayLine(day, weekday: day.date.formatted(.dateTime.weekday(.wide)),
+                                           energy: Z2Units.isOn() ? Units.energy : nil)
         }.joined(separator: ". "))
     }
 

@@ -6,6 +6,8 @@ import PhotoCore
 /// drei Nährwert-Kacheln, darunter „Heute eingetragen“. Aussehen nur über `SurfaceStyle.current`.
 /// Schutzfall und zahlenarme Ansicht: wie auf der alten Tageskarte keine Zahlen (`ProtectionGate`).
 struct NewTodayView: View {
+    /// GP-0214: große Anzeigezahl wächst mit der eingestellten Schriftgröße (vorher feste 44 pt).
+    @ScaledMetric(relativeTo: .largeTitle) private var gp214Big44: CGFloat = 44
     /// Öffnet das Blatt „Eintragen“ (wie der Mittelknopf); für den Knopf im leeren Zustand.
     var onAdd: (() -> Void)? = nil
     /// P4: Foto-Auswertungen im Hintergrund (Karten oben in „Heute eingetragen“) und Öffnen einer fertigen.
@@ -102,6 +104,9 @@ struct NewTodayView: View {
                                 .font(.footnote.weight(.semibold))
                                 .foregroundColor(style.secondaryText.color)
                                 .frame(width: 32, height: 32)
+                                // GP-0213: Tippfläche mindestens 44 pt, das Symbol bleibt klein.
+                                .frame(minWidth: Z2TodayRobust.minTap, minHeight: Z2TodayRobust.minTap)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(T("ns.pending.remove"))
@@ -495,6 +500,9 @@ struct NewTodayView: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundColor(style.secondaryText.color)
                     .frame(width: 32, height: 32)
+                    // GP-0213: Tippfläche mindestens 44 pt (die Karte selbst öffnet beim Antippen die Auswertung).
+                    .frame(minWidth: Z2TodayRobust.minTap, minHeight: Z2TodayRobust.minTap)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("ns.pending.remove"))
@@ -596,7 +604,7 @@ struct NewTodayView: View {
         case .open(let value):
             VStack(alignment: .leading, spacing: 0) {
                 Text(Z2Units.isOn() ? Z2Units.energyNumber(value) : value.whole)
-                    .font(.system(size: 44, weight: .bold, design: .rounded))
+                    .font(.system(size: gp214Big44, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .z2NumberLine(minScale: 0.6)
                     .foregroundColor(style.primaryText.color)
@@ -621,7 +629,7 @@ struct NewTodayView: View {
     private func eatenBig(_ s: NewTodaySummary) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(bigKcalString(s.eaten.kcal, estimate: s.hasEstimates))
-                .font(.system(size: 44, weight: .bold, design: .rounded))
+                .font(.system(size: gp214Big44, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .z2NumberLine(minScale: 0.6)
                 .foregroundColor(style.primaryText.color)

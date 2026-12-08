@@ -5343,3 +5343,8 @@
 /* GP-0201: Datenschutz-Satz auf dem Kamera-Bildschirm (wörtlich nach dem Datenblatt in APP.md) */
 "gp201.capture.privacy" = "Zur Auswertung geht das Foto neu gerechnet (höchstens 1280 Pixel, ohne Ort und Kameradaten) über unseren Vermittler an %@.";
 "gp201.capture.privacy.fine" = "Zur Auswertung geht das Foto neu gerechnet (höchstens 2048 Pixel, ohne Ort und Kameradaten) über unseren Vermittler an %@.";
+/* GP-0213: „heute“ in der gesprochenen Wochenzeile */
+"gp213.week.today" = "%@ (heute)";
+/* GP-0216: gesprochene Zusammenfassung der Karte „Soll und Ist“ */
+"gp216.goal.spoken" = "Ziel %1$@ im %2$@.";
+"gp216.phase.spoken" = "Neue Phase seit %@.";
