@@ -106,3 +106,4 @@
 - 2026-12-08 02:15 UTC Wecker: Wächter gestartet; seit 01:20 eingemischt GP 328/329/332/333, WW 270/314/321/330/331/334/336/337; offen 335 (GP), 338 (WW); GainPlate angestoßen.
 2026-12-08 02:34 UTC | Konto 1 Dauerlauf GainPlate: GP-0167 und GP-0072 zusammengeführt; GP-0187 einziger GainPlate-Lauf (PR 340); gestapelt GP-0188; zurückgehalten GP-0185 (F1), GP-0176 (F11)
 2026-12-08 03:03 UTC | Konto 1 Dauerlauf GainPlate: GP-0187, GP-0188 zusammengeführt; Stapel leer, nichts in der CI. Zurückgehalten GP-0185 (F1), GP-0176 (F11); weiter nach Fragebogen Block 1 (9.–13.12.)
+- 2026-12-08 03:15 UTC Wecker: Wächter gestartet; seit 02:15 eingemischt GP 335/339/340/344, WW 338/341/342/343; GainPlate: Antworten auf F1–F13 vorbauen (zurückgehalten), Messlatte, Barrierefreiheit.
