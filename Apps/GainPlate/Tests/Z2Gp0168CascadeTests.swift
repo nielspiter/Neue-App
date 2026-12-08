@@ -44,7 +44,8 @@ final class Z2Gp0168CascadeTests: XCTestCase {
 
     func testChangesMatchReport() {
         // Drei Vorschläge im Bericht `docs/kaskade.md`; ändert sich die Zahl, Bericht mit anpassen.
-        XCTAssertEqual(Z2Cascade.changes.map(\.id), ["ideasPausedLine", "emptyMealHeaders", "fastingDay"])
+        // GP-0186: Vorschlag 3 (Fastentag) ist mit GP-0172 umgesetzt; offen sind die Vorschläge 1 und 2.
+        XCTAssertEqual(Z2Cascade.changes.map(\.id), ["ideasPausedLine", "emptyMealHeaders"])
         // Kein Vorschlag macht etwas sichtbarer als „erst wenn gebraucht“ auf Heute.
         XCTAssertFalse(Z2Cascade.changes.contains { $0.proposed == .always })
     }
