@@ -35,7 +35,7 @@ Was neu ist seit der letzten Liste (6.12.):
 
 4. Einstellen bei der Börse: Im Ergebnis gibt es „Bei den Börsen einstellen“. Die App kopiert ein Feld nach dem anderen und öffnet dazu die App der Börse. Die Fotos legt sie dafür in deine Bilder. Einstellen tust du dort selbst. Beim dritten Mal fragt die App einmal nach deinen Börsen.
 
-5. Viele Teile: Im Stapel unter „Mehr“ findest du „Bei mehreren Börsen einstellen“, „Alle prüfen“ und „Preise anpassen“.
+5. Viele Teile: Im Stapel unter „Mehr“ findest du „Alle prüfen“ und „Preise anpassen“; „Bei mehreren Börsen einstellen“ erscheint, sobald die Börsen eingerichtet sind (die App fragt danach beim dritten Weitergeben).
 
 6. Einnahmen: Zeitraum wählbar (Woche, Monat, Jahr). Trägst du beim Teil ein, was du bezahlt hast, siehst du den Gewinn.
 

@@ -107,7 +107,7 @@ SO GEHT'S
 • Ein Formular: Fotos, Titel, Text, Angaben, Preis, Versand. Marke, Größe und Zustand wählst du aus; was die App nicht sicher erkennt, steht als „bitte wählen“ da.
 • Preis: grobe Orientierung als Spanne, mit Sicherheitsstufe, Grund und Herkunft. Die Mitte ist vorgewählt und gilt erst, wenn du sie bestätigst oder änderst. Ein Tipp zeigt verkaufte Artikel bei eBay. Preisart: Festpreis, VB oder zu verschenken.
 • Versand: Paketgröße, Porto mit Quelle und Stand, und was dir nach Gebühren etwa bleibt.
-• Erst die Vorschau, dann die Einstell-Hilfe je Börse: Sie kopiert Feld für Feld in der Reihenfolge der Börse, öffnet deren App oder Webseite und legt auf deinen Tipp die Fotos in deiner Mediathek ab. Einstellen tust du selbst, etwa bei {BOERSEN}. {EBAY_DIREKT}
+• Mit gewählten Börsen führt der Knopf zur Einstell-Hilfe je Börse (die Vorschau bleibt über „Teilen“): Sie kopiert Feld für Feld in der Reihenfolge der Börse, öffnet deren App oder Webseite und legt auf deinen Tipp die Fotos in deiner Mediathek ab. Einstellen tust du selbst, etwa bei {BOERSEN}. {EBAY_DIREKT}
 • Danach steht das Teil als „Übergeben, noch nicht online“ im Stapel, online erst auf dein Wort.
 
 FÜR VIELE TEILE
@@ -128,7 +128,7 @@ WAS {APPNAME} NICHT TUT
 GUT ZU WISSEN
 • Kein Konto. Deine Teile, Entwürfe, Preise und Verkäufe liegen in der App auf deinem iPhone; ein iPhone-Backup kann sie enthalten.
 • Zur Auswertung gehen deine Fotos und bestimmte Angaben (Sprache, Land, deine Antworten zu Marktplätzen und Ziel, dein Text zum Foto, eine Korrektur beim Neu-Bewerten) über unseren Vermittler an {KI_DIENST}, dazu eine zufällige Gerätekennung gegen Missbrauch. Erst nach deiner Zustimmung; ohne sie wird nichts gesendet. {A17_ZUSATZ}
-• Nur bei „Verkaufte Artikel ansehen“ geht ein Suchbegriff an eBay, kein Foto. Kopiertes liegt nur in der Zwischenablage dieses iPhones.
+• Nur bei „Verkäufe ansehen“ (bei „Angebot prüfen“: „Verkaufte Artikel ansehen“) geht ein Suchbegriff an eBay, kein Foto. Kopiertes liegt nur in der Zwischenablage dieses iPhones.
 • {APPNAME} ist unabhängig und nicht mit den genannten Börsen verbunden.
 
 PREMIUM

@@ -135,6 +135,7 @@ struct RootView: View {
                 }
             }
         }
+        .onChange(of: showPhotoStack) { _, open in if !open { photoStackNotice = nil } }  // WW-0166
         .sheet(isPresented: $showPhotoStack) {
             PhotoStackSheet(entries: $photoStack, notice: photoStackNotice) { entry in
                 let images = PhotoStack.scanImages(entry)
@@ -215,7 +216,11 @@ struct RootView: View {
     private var failureHandler: ((PhotoCore.ScanFailure) -> Void)? {
         guard NewSurface.isOn else { return nil }
         return { info in
-            if case .analysis(let error) = info.reason { failureNotice = QuietNotice.failure(error) }
+            if case .analysis(let error) = info.reason {
+                failureNotice = QuietNotice.failure(error)
+                // WW-0166 (A19): Die Fehlerseite des Kerns sagt nichts an; die App sagt den Fehler einmal, wenn sie erscheint.
+                if let notice = failureNotice { Announce.sayAfterTransition(Announce.noticeText(notice)) }
+            }
         }
     }
 

@@ -41,9 +41,17 @@ struct BoerseSetup: Equatable {
 
     static func handovers(defaults: UserDefaults = .standard) -> Int { defaults.integer(forKey: handoversKey) }
 
-    /// Ein Weitergeben ohne Einrichtung zählen (bis zur Einrichtung).
-    static func noteHandover(defaults: UserDefaults = .standard) {
+    /// WW-0166: zuletzt gezählte Teile, damit zweimal Weitergeben am selben Teil nur einmal zählt.
+    static let handedItemsKey = "wiederwert.boerse.handedItems"
+
+    /// Ein Weitergeben ohne Einrichtung zählen (bis zur Einrichtung), je Teil nur einmal (`item` = Kennung des Teils).
+    static func noteHandover(item: UUID? = nil, defaults: UserDefaults = .standard) {
         guard !isDone(defaults: defaults) else { return }
+        if let item {
+            var seen = Set((defaults.string(forKey: handedItemsKey) ?? "").split(separator: ",").map(String.init))
+            guard seen.insert(item.uuidString).inserted else { return }
+            defaults.set(seen.sorted().joined(separator: ","), forKey: handedItemsKey)
+        }
         defaults.set(handovers(defaults: defaults) + 1, forKey: handoversKey)
     }
 
@@ -81,7 +89,7 @@ struct BoerseSetup: Equatable {
     /// „Alle Daten löschen“: Einrichtung vergessen (Börsen, PLZ, VB); beim nächsten Weitergeben wird wieder gefragt.
     /// Die Versandart gehört zum Profil und bleibt wie bisher.
     static func reset(defaults: UserDefaults = .standard) {
-        for key in [doneKey, chosenKey, zipKey, negotiableKey, PricePreference.key, handoversKey] { defaults.removeObject(forKey: key) }
+        for key in [doneKey, chosenKey, zipKey, negotiableKey, PricePreference.key, handoversKey, handedItemsKey] { defaults.removeObject(forKey: key) }
     }
 
     // MARK: Regeln
