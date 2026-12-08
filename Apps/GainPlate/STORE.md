@@ -60,7 +60,7 @@ PLANEN UND DRANBLEIBEN
 
 GRATIS UND PREMIUM
 • Für immer gratis: Tagebuch, Eintragen von Hand, Suche, Strichcode, Etikett, eigene Gerichte, Gewicht, Verlauf, Ziele, Erinnerungen, Widgets, Export und Sicherung.
-• Premium: Schätzen per Foto oder Text (auch Speisekarte und Rezept), Wochenplan, Wochen-Abgleich und tiefe Auswertungen. 14 Tage gratis testen, danach Monats- oder Jahresabo, jederzeit kündbar. Faire Tagesgrenze: im Test 5, im Abo 8 Schätzungen am Tag.
+• Premium: Schätzen per Foto oder Text (auch Speisekarte und Rezept), Wochenplan, Wochen-Abgleich und tiefe Auswertungen. 7 Tage gratis testen, danach Monats- oder Jahresabo, jederzeit kündbar. Faire Tagesgrenze: im Test 5, im Abo 8 Schätzungen am Tag.
 • Nach Test- oder Abo-Ende bleibt alles Eingetragene lesbar.
 
 GUT ZU WISSEN
@@ -105,7 +105,7 @@ PLAN AND STAY ON TRACK
 
 FREE AND PREMIUM
 • Free forever: diary, logging by hand, search, barcode, label, own dishes, weight, history, goals, reminders, widgets, export and backup.
-• Premium: estimates by photo or text (also menus and recipes), the week plan, the weekly check and in-depth analyses. Try it free for 14 days, then a monthly or yearly subscription, cancel any time. Fair daily limit: 5 estimates a day in the trial, 8 with the subscription.
+• Premium: estimates by photo or text (also menus and recipes), the week plan, the weekly check and in-depth analyses. Try it free for 7 days, then a monthly or yearly subscription, cancel any time. Fair daily limit: 5 estimates a day in the trial, 8 with the subscription.
 • After the trial or subscription ends, everything you logged stays readable.
 
 GOOD TO KNOW
@@ -220,7 +220,7 @@ Englisch, weil die Prüfer meist Englisch lesen. Standard (ohne Abnehmen):
 
 > {APPNAME} is a calorie counter for adults who want to build up or keep their weight. No account or login is needed.
 > To try the main feature: answer the short questionnaire, then tap the camera button in the tab bar. Photo and text
-> estimates are part of Premium with a 14-day free trial (free in the sandbox). You can also log food without a photo
+> estimates are part of Premium with a 7-day free trial (free in the sandbox). You can also log food without a photo
 > (barcode, food search, nutrition label, own numbers, own dishes); this is free forever.
 > AI: photos and typed descriptions are sent to our relay (Cloudflare Worker, stores nothing) and analysed by OpenAI,
 > only after the user agrees on the consent screen that names the provider. Results are shown as one approximate number
@@ -274,7 +274,7 @@ Reihenfolge ist ein Vorschlag; der Inhaber bestätigt sie. Für alle Sätze gilt
 7. `3e-wochenplan`: Wochenplan
 8. `5f-abgleich-zaehler`: Wochen-Abgleich
 9. `11f-gewicht-detail`: Gewicht mit Trend
-10. `16d-bezahlseite-14-tage`: ehrliche Bezahlseite mit 14 Tagen gratis
+10. `16d-bezahlseite-14-tage`: ehrliche Bezahlseite mit 7 Tagen gratis (Fotoname bleibt)
 
 Fehlt: ein Bild mit der Karte „Teller aufwerten“ (in `4-ergebnis` nicht zu sehen).
 
@@ -317,10 +317,10 @@ Fehlt: Fragebogen mit „Abnehmen“ ausgewählt und die Gesundheitsfrage davor 
 
 ## Prüfliste Abo am iPhone (TestFlight, ohne echtes Geld)
 
-Abos: `gainplate.premium.yearly` 30,99 € und `gainplate.premium.monthly` 5,99 €, beide mit 14 Tagen gratis (in App Store Connect angelegt,
+Abos: `gainplate.premium.yearly` 30,99 € und `gainplate.premium.monthly` 5,99 €, beide mit 7 Tagen gratis (Masterplan Nr. 1, E5; in App Store Connect von 2 Wochen auf 1 Woche ändern) (in App Store Connect angelegt,
 Lauf 46198174444). In TestFlight verlängert Apple stark beschleunigt, das Ende der Gratiszeit ist nach Minuten zu sehen.
 
-1. Ohne Abo auf den Foto-Knopf tippen: Statt der Kamera erscheint die Erklärung mit Beispiel und „Premium ansehen“. Auf der Bezahlseite prüfen: beide Preise, „14 Tage gratis“, Abbuchungstag, Schließen und Wiederherstellen sichtbar. Unter Plan › App und Daten › „Premium und Gutschein“ öffnet „Gutschein einlösen“ das Apple-Blatt (Codes erst nach dem Start im App Store).
+1. Ohne Abo auf den Foto-Knopf tippen: Statt der Kamera erscheint die Erklärung mit Beispiel und „Premium ansehen“. Auf der Bezahlseite prüfen: beide Preise, „7 Tage gratis“, Abbuchungstag, Schließen und Wiederherstellen sichtbar. Unter Plan › App und Daten › „Premium und Gutschein“ öffnet „Gutschein einlösen“ das Apple-Blatt (Codes erst nach dem Start im App Store).
 2. Jahresabo wählen und mit der TestFlight-Kaufbestätigung kaufen. Danach: Schätzungen bis zur Tagesgrenze (8 am Tag), keine Bezahlseite mehr.
 3. App löschen, aus TestFlight neu laden, Fragebogen kurz durchgehen, im Profil „Käufe wiederherstellen“ tippen. Erwartet: wieder voller Zugang ohne neuen Kauf.
 4. Im Profil „Abo verwalten“ öffnen und kündigen. Erwartet: Zugang bleibt bis zum Ende des Zeitraums.
