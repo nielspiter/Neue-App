@@ -8,9 +8,10 @@
 | Klasse und Modell | S |
 | Abhängigkeiten | GP-0182 (eingemischt) |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (8.12.2026), Zweig `claude/gp-0188-soll-ist-leer` |
-| Ergebnis | lokal gebaut, wartet auf freien CI-Platz |
+| Ergebnis | Leerer Zustand „Soll und Ist“ mit Test `Z2Gp0188PlanCourseWaitingTests`; PR 344 zusammengeführt 8.12.2026 03:03 UTC. |
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 8.12.2026.
 
 - 8.12.2026: PR https://github.com/nielspiter/Neue-App/pull/344 offen, CI läuft (Lauf 47974035942).
 - 8.12.2026: PR 344 grün (App bauen GainPlate success), an Koordinator gemeldet.
+- 8.12.2026 03:03 UTC: PR 344 zusammengeführt.
