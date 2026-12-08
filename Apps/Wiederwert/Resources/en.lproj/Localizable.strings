@@ -59,7 +59,7 @@
 "scan.tip.more" = "Want to show the label or flaws? Tap “More photos” before taking the photo.";
 "scan.describe" = "Optional: brand, size or flaws – type or dictate";
 /* Kern-Belege: Datenschutz-Satz an der Kamera (wie Datenblatt APP.md) */
-"capture.privacy.ww" = "Photos are only sent for analysis and only with your consent, through our relay, which stores nothing, to %@, without location or camera data.";
+"capture.privacy.ww" = "The photo is sent for analysis: with your consent, through our relay to %@, without location or camera data, together with language, country, your answers on marketplaces and goal, and any text you type yourself. Not stored by us and not used for training; the AI service may keep requests briefly.";
 "scan.extra.label" = "Now the label";
 "scan.extra.label.hint" = "Optional. The label helps us read brand, size and material.";
 "scan.extra.flaw" = "Any flaws?";
