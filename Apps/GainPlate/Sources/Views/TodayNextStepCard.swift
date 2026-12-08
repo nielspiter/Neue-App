@@ -176,7 +176,7 @@ struct TodayNextStepCard: View {
         } else if ideasPaused || skippedDay == TodayIdeas.dayKey(.now) {
             // Ruhig sagen, warum keine Idee kommt, und wie sie zurückkommt.
             HStack(spacing: 8) {
-                Text(ideasPaused ? T("ideas.paused") : T("ideas.skipped"))
+                Text(ideasPaused ? T(Stage2Wording.key("ideas.paused")) : T("ideas.skipped"))
                     .font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)

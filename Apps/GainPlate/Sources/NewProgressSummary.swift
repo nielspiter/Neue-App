@@ -14,9 +14,16 @@ struct NewProgressSummary: Equatable {
 
     /// Ein Balken der Woche.
     /// VoiceOver-Zeile eines Wochentags (D18). Ohne Eintrag sagt sie das, statt „0 kcal“.
-    static func a11yDayLine(_ day: DayBar, weekday: String) -> String {
-        guard day.hasEntries else { return T("ns.week.dayA11y.none", weekday) }
-        return T("ns.week.dayA11y", weekday,
+    /// GP-0215: `energy` (nur Stufe 2, `Z2Units.isOn()`) spricht Zahl und Einheit wie das Diagramm (z. B. kJ); nil = kcal.
+    static func a11yDayLine(_ day: DayBar, weekday: String, energy: Units.Energy? = nil) -> String {
+        // GP-0213: „heute“ nicht nur über die Deckkraft des Balkens, sondern auch gesprochen.
+        let name: String = day.isToday ? T("gp213.week.today", weekday) : weekday
+        guard day.hasEntries else { return T("ns.week.dayA11y.none", name) }
+        if let energy, energy != .kcal {
+            return Z2Units.relabel(T("ns.week.dayA11y", name, Z2Units.energyNumber(day.eaten, unit: energy),
+                                     Z2Units.energyNumber(day.target, unit: energy)), unit: energy)
+        }
+        return T("ns.week.dayA11y", name,
                  Int(day.eaten.rounded()).formatted(), Int(day.target.rounded()).formatted())
     }
 

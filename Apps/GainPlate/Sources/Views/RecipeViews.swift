@@ -90,7 +90,7 @@ struct RecipeListSection: View {
                 }
             }
             if hidden > 0 {
-                Text(T("recipes.hidden", hidden)).font(.caption).foregroundStyle(.secondary)
+                Text(T(Stage2Wording.key("recipes.hidden"), hidden)).font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text(T("recipe.tagsNote")).font(.caption).foregroundStyle(.secondary)

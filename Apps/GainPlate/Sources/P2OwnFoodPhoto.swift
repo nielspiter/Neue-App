@@ -25,7 +25,8 @@ enum OwnFoodPhoto {
             analyzingSteps: [T("p2.ai.step1"), T("p2.ai.step2")],
             extraShots: [ExtraShot(title: T("p2.ai.label.title"), hint: T("p2.ai.label.hint"))],
             sendsFineDetail: true,
-            context: { analysisContext() }
+            context: { analysisContext() },
+            capturePrivacyLine: Z2CapturePrivacy.line(fineDetail: true)
         )
     }
 

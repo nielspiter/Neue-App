@@ -97,7 +97,8 @@ final class Z2Gp0120StartExtrasTests: XCTestCase {
             for ed in ["no", "yes", "skip"] {
                 let answers: OnboardingAnswers = base(goal: goal, ed: ed)
                 XCTAssertTrue(Z2StartExtras.languagePage(active: { true }).isVisible(answers))
-                XCTAssertTrue(Z2StartExtras.sourcePage(active: { true }).isVisible(answers))
+                XCTAssertTrue(Z2StartExtras.sourcePage(active: { true }, trimmed: { false }).isVisible(answers))
+                XCTAssertFalse(Z2StartExtras.sourcePage(active: { true }, trimmed: { true }).isVisible(answers), "GP-0196")
                 XCTAssertFalse(Z2StartExtras.languagePage(active: { false }).isVisible(answers))
                 XCTAssertFalse(Z2StartExtras.sourcePage(active: { false }).isVisible(answers))
             }

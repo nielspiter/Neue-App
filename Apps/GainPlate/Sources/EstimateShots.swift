@@ -6,7 +6,7 @@ enum EstimateShots {
     /// Welches Beispiel gezeigt wird; `nil` ohne Startargument.
     static var kind: String? {
         let raw: String = UserDefaults.standard.string(forKey: "shotEstimate") ?? ""
-        return raw == "plate" || raw == "protein" || raw == "small" ? raw : nil
+        return raw == "plate" || raw == "protein" || raw == "small" || raw == "mixed" ? raw : nil
     }
 
     /// Beispiel zum Demo-Foto (gegrillte Hähnchenschenkel):
@@ -15,6 +15,8 @@ enum EstimateShots {
     /// - `small`: ein einzelner Schenkel unter 300 kcal (Absicherung K: „Sehr grobe Schätzung“, Prüfer 5.12.2026).
     static var sample: MealAnalysis? {
         guard let kind else { return nil }
+        // GP-0233: gemischtes Gericht (Haferbrei, Werte aus `BasicFoods`) für Belegfoto B1.2.
+        if kind == "mixed" { return Z2MixedShot.sample() }
         if kind == "small" {
             let one = MealItem(name: T("ns.shot.small.item"), grams: 110, kcal: 255, protein: 27, carbs: 0, fat: 16,
                                household: T("ns.shot.small.measure"))

@@ -65,18 +65,36 @@ enum NewQuestionnaire {
         )
     }
 
-    static var otherAppsPage: OnboardingQuestion {
+    /// GP-0202: in Stufe 2 ausgeblendet (`Z2StartTrim`). Die Antwort ändert weder Plan noch Anzeige; sie wird nur unter
+    /// „Meine Angaben“ zurückgezeigt und lässt sich dort freiwillig ausfüllen.
+    static func wishesPage(trimmed: @escaping () -> Bool = { Z2StartTrim.hidesNow() }) -> OnboardingQuestion {
+        OnboardingQuestion(
+            id: wishesID, title: T("nq41.wish.title"), subtitle: T("nq41.wish.sub"),
+            kind: .multiChoice([
+                OnboardingOption("healthier", title: T("nq41.wish.healthier"), systemImage: "heart"),
+                OnboardingOption("energy", title: T("nq41.wish.energy"), systemImage: "bolt"),
+                OnboardingOption("routine", title: T("nq41.wish.routine"), systemImage: "calendar"),
+                OnboardingOption("strength", title: T("nq41.wish.strength"), systemImage: "dumbbell")
+            ]),
+            isVisible: { _ in !trimmed() }
+        )
+    }
+
+    /// GP-0196: in Stufe 2 ausgeblendet (`Z2StartTrim`), Antwort ohne Wirkung.
+    static func otherAppsPage(trimmed: @escaping () -> Bool = { Z2StartTrim.hidesNow() }) -> OnboardingQuestion {
         OnboardingQuestion(
             id: otherAppsID, title: T("nq114.apps.title"), subtitle: T("nq114.apps.sub"),
             kind: .choice([
                 OnboardingOption("yes", title: T("nq114.apps.yes"), systemImage: "checkmark"),
                 OnboardingOption("no", title: T("nq114.apps.no"), systemImage: "xmark")
             ]),
-            isSkippable: true
+            isSkippable: true,
+            isVisible: { _ in !trimmed() }
         )
     }
 
-    static var hurdlesPage: OnboardingQuestion {
+    /// GP-0196: in Stufe 2 ausgeblendet (`Z2StartTrim`), Antwort ohne Wirkung.
+    static func hurdlesPage(trimmed: @escaping () -> Bool = { Z2StartTrim.hidesNow() }) -> OnboardingQuestion {
         OnboardingQuestion(
             id: hurdlesID, title: T("nq114.hurdles.title"), subtitle: T("nq114.hurdles.sub"),
             kind: .multiChoice([
@@ -86,7 +104,8 @@ enum NewQuestionnaire {
                 OnboardingOption("whatToEat", title: T("nq114.hurdles.whatToEat"), systemImage: "takeoutbag.and.cup.and.straw"),
                 OnboardingOption("results", title: T("nq114.hurdles.results"), systemImage: "chart.line.flattrend.xyaxis")
             ]),
-            isSkippable: true
+            isSkippable: true,
+            isVisible: { _ in !trimmed() }
         )
     }
 
@@ -243,9 +262,10 @@ enum NewQuestionnaire {
             Z2StartExtras.sourcePage(),
             // GP-0120 (Ende)
             // GP-0114: andere Apps und Hindernisse. Nur auf dem iPhone, ändern den Plan nicht, überspringbar.
-            otherAppsPage,
-            hurdlesPage,
+            otherAppsPage(),
+            hurdlesPage(),
             // D41 (Leitbild Nr. 19 und 20): Ernährungsform und Wünsche. Bleiben nur auf dem iPhone und ändern den Plan nicht.
+            // GP-0202: „Wünsche“ entfällt in Stufe 2 (`Z2StartTrim`), die Zeile unter „Meine Angaben“ bleibt.
             OnboardingQuestion(
                 id: dietID, title: T("nq41.diet.title"), subtitle: T("nq41.diet.sub"),
                 kind: .choice([
@@ -255,15 +275,7 @@ enum NewQuestionnaire {
                     OnboardingOption("vegan", title: T("nq41.diet.vegan"), systemImage: "leaf")
                 ])
             ),
-            OnboardingQuestion(
-                id: wishesID, title: T("nq41.wish.title"), subtitle: T("nq41.wish.sub"),
-                kind: .multiChoice([
-                    OnboardingOption("healthier", title: T("nq41.wish.healthier"), systemImage: "heart"),
-                    OnboardingOption("energy", title: T("nq41.wish.energy"), systemImage: "bolt"),
-                    OnboardingOption("routine", title: T("nq41.wish.routine"), systemImage: "calendar"),
-                    OnboardingOption("strength", title: T("nq41.wish.strength"), systemImage: "dumbbell")
-                ])
-            ),
+            wishesPage(),
             // Gesundheit und Schutz bleiben wie bisher (Eiweiß beim Körperumbau, Essstörungs-Hilfe).
             OnboardingQuestion(
                 id: "loseHealth", title: T("all1.q.health.title"), subtitle: T("all1.q.health.sub"),

@@ -5,6 +5,8 @@ import PhotoCore
 /// mit ihren Farben. Schätzungen gerundet, ohne „ca.“ (das eine „ca.“ steht unter „Herkunft“, Prüfliste P3).
 /// Auch im Mengen-Blatt (D34) mit festen Werten.
 struct NewMealSummaryHeader: View {
+    /// GP-0214: große Anzeigezahl wächst mit der eingestellten Schriftgröße (vorher feste 40 pt).
+    @ScaledMetric(relativeTo: .largeTitle) private var gp214Big40: CGFloat = 40
     let kcal: Double
     let protein: Double
     let carbs: Double
@@ -40,7 +42,8 @@ struct NewMealSummaryHeader: View {
         VStack(alignment: .leading, spacing: style.spacing.s) {
             HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
                 Text(kcalText)
-                    .font(.system(size: 40, weight: .bold, design: .rounded))
+                    .font(.system(size: gp214Big40, weight: .bold, design: .rounded))
+                    .z2NumberLine(minScale: 0.6)
                     .monospacedDigit()
                     .foregroundColor(style.primaryText.color)
                 Text("kcal")

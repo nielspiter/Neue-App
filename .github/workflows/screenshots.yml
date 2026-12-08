@@ -32,6 +32,10 @@ on:
         description: "Nur ablegen: Fotos aus diesem früheren Lauf (Lauf-Nummer) ins Repo legen, ohne Mac. Leer = normal fotografieren"
         required: false
         default: ""
+      vorlauf:
+        description: "Setzt der automatische zweite Versuch: Lauf-Nummer des ersten Versuchs, dessen fertige Teile mit abgelegt werden. Leer = keiner"
+        required: false
+        default: ""
 
 concurrency:
   group: shots-${{ github.ref }}
@@ -136,6 +140,8 @@ jobs:
           name: app-${{ matrix.app }}
           path: ${{ runner.temp }}/app
       - name: Bildschirmfotos (Teil ${{ matrix.teil }})
+        # Ein Teil braucht etwa 35 Min; hängt ein simctl-Aufruf, nach 75 Min abbrechen statt bis zu 6 Std. zu blockieren (8.12.).
+        timeout-minutes: 75
         env:
           SHOT_FILTER: ${{ inputs.auswahl }}
           ANZAHL: ${{ needs.plan.outputs.anzahl }}
@@ -173,13 +179,29 @@ jobs:
           merge-multiple: true
           run-id: ${{ inputs.aus_lauf || github.run_id }}
           github-token: ${{ github.token }}
+      # Zweiter Versuch (8.12.: Teil 2 bekam keinen Mac, die Ablage ersetzte den vollen Satz durch Teil 1):
+      # die fertigen Teile des ersten Versuchs dazuholen, damit wieder ein vollständiger Satz entsteht.
+      - uses: actions/download-artifact@v4
+        if: inputs.vorlauf != ''
+        with:
+          pattern: screenshots-*
+          path: shots-vorlauf
+          merge-multiple: true
+          run-id: ${{ inputs.vorlauf }}
+          github-token: ${{ github.token }}
       - name: Verkleinert ins Repo legen (zum Ansehen im Browser)
         env:
           APPS: ${{ needs.plan.outputs.apps }}
           AUSWAHL: ${{ inputs.auswahl }}
           TEILE_OK: ${{ inputs.aus_lauf != '' && 'success' || needs.shots.result }}
           NUR_TEILE: ${{ inputs.nur_teile }}
+          VORLAUF: ${{ inputs.vorlauf }}
         run: |
+          # Fotos des ersten Versuchs ergänzen; die dieses Laufs gehen vor.
+          if [ -d shots-vorlauf ]; then mkdir -p shots; cp -n shots-vorlauf/* shots/ 2>/dev/null || true; fi
+          # Vollständig = alle Teile durchgelaufen (beim zweiten Versuch zusammen mit dem ersten).
+          voll=0
+          if [ "$TEILE_OK" = "success" ] && { [ -z "$NUR_TEILE" ] || [ -n "$VORLAUF" ]; }; then voll=1; fi
           ls shots/*.png >/dev/null 2>&1 || { echo "::warning::Keine Fotos entstanden."; exit 0; }
           python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q pillow cryptography
           mkdir -p docs/screenshots
@@ -191,9 +213,22 @@ jobs:
           if ls shots/*-privat-*.png >/dev/null 2>&1; then
             mkdir -p qa/privat "$RUNNER_TEMP/privat"
             mv shots/*-privat-*.png "$RUNNER_TEMP/privat/"
+            # Nur ein vollständiger Satz ersetzt die verschlüsselten Fotos; sonst bleiben die alten unverändert.
+            if [ "$voll" != 1 ]; then
+              echo "::warning::Nicht alle Foto-Teile durchgelaufen: verschlüsselte Fotos (qa/privat) bleiben unverändert."
+              rm -rf "$RUNNER_TEMP/privat"; mkdir -p "$RUNNER_TEMP/privat"
+            fi
             for app in $(ls "$RUNNER_TEMP/privat" | sed 's/-privat-.*//' | sort -u); do
-              git rm -q --ignore-unmatch "qa/privat/$app.enc" "qa/privat/$app-"*.enc 2>/dev/null || true
-              rm -f "qa/privat/$app.enc" "qa/privat/$app-"*.enc
+              # Bei einer Auswahl nur die eigenen Auswahl-Teile ersetzen, der volle Satz bleibt (8.12.: Auswahl löschte 316 Fotos).
+              if [ -n "$AUSWAHL" ] && [ "$AUSWAHL" != "alle" ]; then
+                stamm="$app-auswahl"
+                git rm -q --ignore-unmatch "qa/privat/$stamm-"*.enc 2>/dev/null || true
+                rm -f "qa/privat/$stamm-"*.enc
+              else
+                stamm="$app"
+                git rm -q --ignore-unmatch "qa/privat/$app.enc" "qa/privat/$app-"*.enc 2>/dev/null || true
+                rm -f "qa/privat/$app.enc" "qa/privat/$app-"*.enc
+              fi
               # git rm löscht den Ordner, wenn er leer wird (8.12.: „No such file … GainPlate-1.enc“).
               mkdir -p qa/privat
               teil=1; summe=0; liste=()
@@ -201,10 +236,10 @@ jobs:
                 [ ${#liste[@]} -eq 0 ] && return
                 tar -C "$RUNNER_TEMP/privat" -czf "$RUNNER_TEMP/$app-privat-$teil.tgz" "${liste[@]}"
                 "$RUNNER_TEMP/v/bin/python" scripts/qa_geheim.py encrypt qa/testfotos/freigabe.leser.pub \
-                  "$RUNNER_TEMP/$app-privat-$teil.tgz" "qa/privat/$app-$teil.enc"
-                groesse=$(stat -c %s "qa/privat/$app-$teil.enc")
-                if [ "$groesse" -gt 95000000 ]; then echo "::error::qa/privat/$app-$teil.enc ist $groesse Bytes (über 95 MB)."; exit 1; fi
-                echo "qa/privat/$app-$teil.enc: ${#liste[@]} Fotos, $groesse Bytes"
+                  "$RUNNER_TEMP/$app-privat-$teil.tgz" "qa/privat/$stamm-$teil.enc"
+                groesse=$(stat -c %s "qa/privat/$stamm-$teil.enc")
+                if [ "$groesse" -gt 95000000 ]; then echo "::error::qa/privat/$stamm-$teil.enc ist $groesse Bytes (über 95 MB)."; exit 1; fi
+                echo "qa/privat/$stamm-$teil.enc: ${#liste[@]} Fotos, $groesse Bytes"
                 teil=$((teil + 1)); summe=0; liste=()
               }
               for f in $(cd "$RUNNER_TEMP/privat" && ls "$app"-privat-*.png); do
@@ -218,7 +253,7 @@ jobs:
           fi
           # Alle Fotos neu: alte Bilder der App entfernen (falls Fotos weggefallen sind). Bei Auswahl nur ersetzen.
           # Nur wenn alle Teile durchliefen; sonst nur ersetzen, damit keine Bilder verloren gehen.
-          if { [ -z "$AUSWAHL" ] || [ "$AUSWAHL" = "alle" ]; } && [ "$TEILE_OK" = "success" ] && [ -z "$NUR_TEILE" ]; then
+          if { [ -z "$AUSWAHL" ] || [ "$AUSWAHL" = "alle" ]; } && [ "$voll" = 1 ]; then
             for app in $(echo "$APPS" | jq -r '.[]'); do rm -f "docs/screenshots/$app-"*.jpg; done
           fi
           "$RUNNER_TEMP/v/bin/python" - <<'PY'
@@ -254,7 +289,10 @@ jobs:
   nochmal:
     name: Abgebrochene Teile einmal neu versuchen
     needs: [plan, bauen, shots, sammeln]
-    if: ${{ !cancelled() && inputs.wiederholung != '1' && needs.plan.outputs.apps != '[]' && (needs.bauen.result == 'cancelled' || needs.shots.result == 'cancelled') }}
+    # always() statt !cancelled(): Ein Mac-Job, der keinen Mac bekam, ließ cancelled() wahr werden (8.12., Lauf 48063147429).
+    # Ohne Bedingung auf needs.*.result: Auch mit always() blieb der Job übersprungen, obwohl ein Teil „cancelled“ war
+    # (8.12., Lauf 48095050814). Der Schritt selbst sucht abgebrochene Jobs und tut sonst nichts.
+    if: ${{ always() && inputs.wiederholung != '1' && needs.plan.outputs.apps != '[]' }}
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -267,7 +305,11 @@ jobs:
           ANZAHL: ${{ needs.plan.outputs.anzahl }}
           BAU_OK: ${{ needs.bauen.result }}
         run: |
+          # Hat ein neuerer Foto-Lauf auf diesem Zweig diesen abgelöst, nichts tun (sonst bricht der zweite Versuch ihn ab).
+          neuer=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/screenshots.yml/runs?branch=$GITHUB_REF_NAME&per_page=5" --jq "[.workflow_runs[] | select(.id > $RUN)] | length")
+          [ "$neuer" = "0" ] || { echo "Neuerer Foto-Lauf vorhanden, kein zweiter Versuch."; exit 0; }
           jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs?per_page=100" --jq '.jobs')
+          vor=""
           if [ "$BAU_OK" = "cancelled" ]; then
             # Bauen bekam keinen Mac: betroffene Apps komplett neu.
             apps=$(echo "$jobs" | jq -c '[.[] | select(.name|startswith("App für Fotos bauen (")) | select(.conclusion=="cancelled") | .name | capture("\\((?<a>[^)]+)\\)").a] | unique')
@@ -277,8 +319,11 @@ jobs:
             sel=$(echo "$jobs" | jq -c '[.[] | select(.name|startswith("Fotos (")) | select(.conclusion=="cancelled") | .name | capture("\\((?<a>[^,]+), (?<t>[0-9]+)\\)")]')
             apps=$(echo "$sel" | jq -c '[.[].a] | unique')
             nur=$(echo "$sel" | jq -c '[.[].t | tonumber] | unique')
+            # Fertige Teile dieses Laufs mitnehmen, wenn kein Teil echt fehlschlug (8.12.: Ergebnis-Teil 2 fehlte).
+            kaputt=$(echo "$jobs" | jq '[.[] | select(.name|startswith("Fotos (")) | select(.conclusion=="failure")] | length')
+            [ "$kaputt" = "0" ] && vor="$RUN"
           fi
           [ "$apps" = "[]" ] && { echo "Nichts neu zu versuchen."; exit 0; }
           echo "Zweiter Versuch: Apps $apps, Teile ${nur:-alle}"
           gh workflow run screenshots.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
-            -f auswahl="$AUSWAHL" -f teile="$ANZAHL" -f apps="$apps" -f nur_teile="$nur" -f wiederholung=1
+            -f auswahl="$AUSWAHL" -f teile="$ANZAHL" -f apps="$apps" -f nur_teile="$nur" -f wiederholung=1 -f vorlauf="$vor"

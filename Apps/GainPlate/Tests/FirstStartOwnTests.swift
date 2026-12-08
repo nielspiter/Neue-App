@@ -119,11 +119,12 @@ final class FirstStartOwnTests: XCTestCase {
     func testSearchProbesForFirstStartAndPlanning() {
         let normal = SettingsAudience()
         let protected = SettingsAudience(protection: true)
-        let fasting: Bool = SettingsIndex.search("Fastentag", for: normal).contains { $0.key == "nothingEaten" }
-            || SettingsIndex.search("fasting day", for: normal).contains { $0.key == "nothingEaten" }
-        XCTAssertTrue(fasting)
-        XCTAssertFalse(SettingsIndex.search("Fastentag", for: protected).contains { $0.key == "nothingEaten" })
-        XCTAssertFalse(SettingsIndex.search("fasting day", for: protected).contains { $0.key == "nothingEaten" })
+        // GP-0247 (E10, X8): Suchwort ohne „Fastentag“; der Eintrag heißt „nichts gegessen“.
+        let nothingEaten: Bool = SettingsIndex.search("nichts gegessen", for: normal).contains { $0.key == "nothingEaten" }
+            || SettingsIndex.search("ate nothing", for: normal).contains { $0.key == "nothingEaten" }
+        XCTAssertTrue(nothingEaten)
+        XCTAssertFalse(SettingsIndex.search("nichts gegessen", for: protected).contains { $0.key == "nothingEaten" })
+        XCTAssertFalse(SettingsIndex.search("ate nothing", for: protected).contains { $0.key == "nothingEaten" })
         let restaurant = SettingsIndex.search("Restaurant", for: normal)
         XCTAssertTrue(restaurant.contains { $0.key == "planAhead" && $0.editor == .planMeal })
         let moving: Bool = SettingsIndex.search("umziehen", for: normal).contains { $0.key == "restore" }

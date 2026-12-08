@@ -257,6 +257,8 @@ struct NewProfileView: View {
                 if settingsTarget == nil, let route = ScreenshotSupport.planRoute { settingsTarget = route }
                 // D130: `-adPage reminders` usw. öffnet eine Einstellungsseite direkt (nur Bildschirmfotos).
                 if settingsTarget == nil, let page = ScreenshotSupport.appDataPageArgument { settingsTarget = SettingsRoute(page: page) }
+                // GP-0199: Belegfoto 5 (`-npRow subscription`), nur im Fotolauf.
+                if opened == nil, let row = Z2BelegShots.profileRow() { opened = row }
             }
             .confirmationDialog(T("np13.delete.confirmTitle"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("np13.delete.confirm"), role: .destructive) { deleteEverything() }
