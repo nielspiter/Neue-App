@@ -1543,7 +1543,8 @@ struct ItemResultView: View {
         guard let item = ResultSave.store(
             existing: savedItem, analysis: current, photo: ImagePrep.thumbnailJPEG(image), strategy: strategy,
             studioPhoto: studioImage.flatMap { ImagePrep.thumbnailJPEG($0) }, useStudio: useStudio,
-            confirmed: confirmed, in: context
+            confirmed: confirmed, scanPhotos: NewSurface.isOn ? ItemPhotos.stored(from: [image] + Array(photos.dropFirst())) : [],
+            in: context
         ) else { return }
         savedItem = item
         undone = false
