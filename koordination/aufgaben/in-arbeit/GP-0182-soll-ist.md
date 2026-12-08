@@ -8,6 +8,6 @@
 | Klasse und Modell | M |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (seit 08.12.2026 00:35 UTC), Prüfer: GainPlate-Strang |
-| Ergebnis | gebaut auf Zweig `claude/gp-0182-soll-ist`, wartet auf CI-Platz. |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/328 (Zweig `claude/gp-0182-soll-ist`); CI läuft. Konto 1 Dauerlauf, Opus |
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 08.12.2026 aus dem Masterplan Nr. 1 (Neubau E14). Folgepakete: Phasen (Plan mit mehreren Abschnitten), Körperfett auf der Kurve (nach F11).
