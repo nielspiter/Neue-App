@@ -212,14 +212,38 @@ enum StackBackup {
         }.value
     }
 
-    /// Einlesen in die App-Daten (nur das Anlegen der Teile läuft im Hauptfaden).
-    @MainActor
-    static func read(_ url: URL, into context: ModelContext) async throws -> Outcome {
+    /// WW-0142: Teile je Speicher-Schritt beim Einlesen (kleine Schritte: wenig Speicher, nichts stockt).
+    static let chunkSize = 20
+
+    /// WW-0142: Neue Teile anlegen, ohne sie alle zu behalten: `insert` bekommt jedes neue Teil sofort,
+    /// `commit` wird nach je `chunk` Teilen und am Ende gerufen. Regeln wie `restore`.
+    static func restoreStreaming(_ file: File, existing: Set<UUID>, chunk: Int = chunkSize,
+                                 insert: (Item) -> Void, commit: () throws -> Void) rethrows -> Outcome {
+        var seen = existing
+        var added = 0
+        for entry in file.items where !seen.contains(entry.id) {
+            seen.insert(entry.id)
+            insert(entry)
+            added += 1
+            if added % max(chunk, 1) == 0 { try commit() }
+        }
+        if added % max(chunk, 1) != 0 { try commit() }
+        return Outcome(added: added, skipped: file.items.count - added)
+    }
+
+    /// WW-0142: Einlesen ganz im Hintergrund: eigener Datenkontext, schrittweise speichern.
+    /// Die Ansichten sehen die neuen Teile über den gemeinsamen Speicher.
+    static func read(_ url: URL, container: ModelContainer) async throws -> Outcome {
         let file = try await load(url)
-        let existing = Set(((try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []).map(\.id))
-        let result = restore(file, existing: existing, make: item(from:))
-        result.items.forEach(context.insert)
-        try context.save()
-        return result.outcome
+        return try await Task.detached(priority: .userInitiated) {
+            let context = ModelContext(container)
+            context.autosaveEnabled = false
+            var ids = FetchDescriptor<ClosetItem>()
+            ids.propertiesToFetch = [\.id]
+            let existing = Set(try context.fetch(ids).map(\.id))
+            return try StackBackup.restoreStreaming(file, existing: existing,
+                                                    insert: { context.insert(StackBackup.item(from: $0)) },
+                                                    commit: { try context.save() })
+        }.value
     }
 }
