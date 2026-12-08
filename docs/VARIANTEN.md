@@ -45,6 +45,8 @@ Kombination vor, die sich von jeder vergebenen Zeile beider Tabellen (durchgestr
 Schreiber, Handbuch A1); der zweite Zugang meldet seinen Vorschlag in `docs/abstimmung/an-ersten-zugang.md`. Noch ohne
 Zeile: Fahrtenbuch (vorbereitet, Art N).
 
+**Nachgeführt 8.12.2026 (Zugang 1):** Zeile GainPlate an `Theme.premium` + `Recipe.swift` (rszyxa) angeglichen; Abstand zu jeder vergebenen Zeile mindestens 7 von 15 (knappste: Haltungscheck, Handwerker-Kosten je 7).
+
 **Alte Namen in der ersten Tabelle** (zugeordnet nach `Apps/<Name>/Sources/Recipe.swift`, deren Einstellungen der
 Zeile entsprechen): Physique = Formwerk, Sammelkarten-Wert = Kartenwert, Haustier-Gesundheit = Pfotencheck,
 Handwerker-Kosten = Handfest, Inserat-Generator = Verkaufsklar (seit 28.11. in Wiederwert aufgegangen, Zeile nicht
@@ -52,7 +54,7 @@ mehr vergeben).
 
 | App | Menü | Fortschritt | Antworten | Titel | Einstieg | Bezahlseite | Analyse | Rahmen | Fahrplan | Karten | Knöpfe | Hintergrund | Schrift |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| GainPlate (Zunehmen) | dock | bar | rows | links | planThenMain (Plan, dann sofort erstes Foto) | timeline | beam | corners | timeline | filled | capsule, gradient | grouped | rounded, bold |
+| GainPlate (Zunehmen) | quiet | bar | rows | links | planThenMain (Plan, dann sofort erstes Foto) | calm | calm | corners | timeline | filled | rounded, solid | grouped | default, bold |
 | Restlos (Reste-Rezepte) | floating | segments | tiles | links | planThenMain | comparison | checklist | rounded | cards | outlined | rounded, solid | tinted | serif, bold |
 | Wiederwert (Verkaufen: Wert, Inserat, Angebot prüfen; Träger seit 28.11.) | dock | counter | rows | mittig | straightToScan | calm | calm | portrait | stepper | elevated | block, solid | plain | default, heavy |
 | Physique (Körper-Analyse) | floating | bar | tiles | mittig | planThenMain (Plan, dann Fahrplan-Start) | spotlight | rings | portrait | timeline | filled | rounded, gradient | plain | default, heavy |

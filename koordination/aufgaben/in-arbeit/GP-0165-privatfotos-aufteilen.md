@@ -7,7 +7,7 @@
 | Eingaben | Zweig, auf dem der Fotolauf läuft (rszyxa), Workflow-Änderung als PR; Zusammenführen durch den GainPlate-Strang. |
 | Klasse und Modell | S (Opus) |
 | Abhängigkeiten | keine; entsperrt GP-0160 |
-| Bearbeiter und Prüfer | Zugang 1 (CI gehört nicht zu Zugang 2), ab Mi 9.12. 11:00 Wien nach Sparmodus |
-| Ergebnis | |
+| Bearbeiter und Prüfer | Zugang 1 (Koordinator), vorgezogen 8.12. 03:25 UTC (Niels: keine Pausen; größter Hebel der Messlatte) |
+| Ergebnis | PR 347 (https://github.com/nielspiter/Neue-App/pull/347), Zweig claude/konto1-gp-0165. Teile ≤75 MB Fotos, Push-Fehler rot. Lokal mit Probedateien geprüft. |
 
 Angelegt von Zugang 1 (Koordinator) am 2026-12-07 05:14 UTC.
