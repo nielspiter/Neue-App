@@ -22,22 +22,12 @@ struct ItemPhotosCard: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(Array(photos.enumerated()), id: \.offset) { index, data in
-                            ItemThumb(data: data, size: 64)
-                                .overlay(alignment: .topLeading) {
-                                    if index == 0 {
-                                        Text(T("photos.main")).textRole(.note).padding(.horizontal, 4)
-                                            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
-                                    }
-                                }
-                                .contextMenu {
-                                    if index > 0 {
-                                        Button(T("photos.toFront")) { update(ItemPhotos.toFront(index, in: photos)) }
-                                    }
-                                    if photos.count > 1 {
-                                        Button(T("photos.remove"), role: .destructive) { update(ItemPhotos.removing(at: index, from: photos)) }
-                                    }
-                                }
+                            PhotoThumb(data: data, isMain: index == 0)
+                                .contextMenu { actions(index) }
+                                // VoiceOver: eigenes Element mit Name und denselben Aktionen wie das lange Drücken.
+                                .accessibilityElement(children: .ignore)
                                 .accessibilityLabel(index == 0 ? T("photos.a11y.main", index + 1) : T("photos.a11y", index + 1))
+                                .accessibilityActions { actions(index) }
                         }
                     }
                 }
@@ -70,9 +60,47 @@ struct ItemPhotosCard: View {
         }
     }
 
+    @ViewBuilder
+    private func actions(_ index: Int) -> some View {
+        if index > 0 {
+            Button(T("photos.toFront")) { update(ItemPhotos.toFront(index, in: photos)) }
+        }
+        if photos.count > 1 {
+            Button(T("photos.remove"), role: .destructive) { update(ItemPhotos.removing(at: index, from: photos)) }
+        }
+    }
+
     private func update(_ list: [Data]) {
         Haptics.tick()
         WWMotion.change { item.scanPhotos = list }
         try? context.save()
+    }
+}
+
+/// WW-0088: kleines Vorschaubild, einmal verkleinert und gemerkt (statt bei jedem Zeichnen ein 2048-Pixel-Foto zu entschlüsseln).
+private struct PhotoThumb: View {
+    let data: Data
+    let isMain: Bool
+    @State private var thumb: UIImage?
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Group {
+                if let thumb {
+                    Image(uiImage: thumb).resizable().scaledToFill()
+                } else {
+                    Color.secondary.opacity(0.1)
+                }
+            }
+            .frame(width: 64, height: 64 * ItemPhoto.aspect)
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            if isMain {
+                Text(T("photos.main")).textRole(.note).padding(.horizontal, 4)
+                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+            }
+        }
+        .task(id: data) {
+            thumb = ImagePrep.downsampled(data: data, maxSide: 192)
+        }
     }
 }
