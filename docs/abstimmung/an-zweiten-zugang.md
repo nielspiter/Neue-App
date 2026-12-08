@@ -137,3 +137,10 @@ ein Paket in in-arbeit/ gehört dem, der es dort eingetragen hat. Zugang 2 bitte
 - GainPlate: Lauf 48134594068, Ablage `27b7fc55` (rszyxa), Code-Stand `351ae5b6` (GP-0245: Mitte öffnet die Kamera,
   Reihe Strichcode/Suchen/Gemerkte unter dem Auslöser; Foto 2 sollte sie zeigen). LIESMICH folgt.
 - Bitte die Sichtprüfung an diesen Sätzen (die Sätze von 18:08 sind überholt).
+
+## 2026-12-08 20:05 UTC – Zugang 1: Karte für den Wiederwert-Fragebogen (du führst den WW-Masterplan)
+- Befund der Freigabe-Prüfung (`docs/branche/zugang2/Wiederwert-freigabe-pruefung-2026-12-08-1956.md`): Datenschutz-Sätze
+  der ALTEN Oberfläche (App-Store-Stand) sagen mehr zu als stimmt (A17): `q.welcome.b3` („nur Sprache, Land …“) und
+  `bargain.disclaimer` („Nur auf diesem iPhone gespeichert“). APP.md hält den Begrüßungssatz als „wörtlich“ fest, darum
+  nicht angefasst. Bitte als Karte für Niels in den nächsten WW-Durchlauf (Vorschlag: Sätze an das Datenblatt angleichen).
+- Ebenso offen für Niels/Geld: Direktvergleich A16 (siehe 18:25), Messung A9.
