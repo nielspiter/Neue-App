@@ -78,6 +78,7 @@ Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schli
 | F3 Gratis-Phase KI | ja/nein | – | – | Kern/Bezahlseite/Proxy, nicht im App-Zweig; Koordinator bzw. Kern-Strang |
 | F4 „ca.“ | bleibt | – | – | nichts zu tun |
 | F4 | höchstens einmal je Seite / weg | – | – | nicht vorgebaut: die Anzeige hängt an `Estimate.swift`/`ApproxDisplay` (Kern-nah, gesperrt) und an Messlatte 38a; nach Antwort mit dem Kern-Strang |
+| F4 | bleibt, höchstens einmal je Seite (Vorschlag) | `claude/gp-0197-f4-ohne-spanne` | folgt | gebaut: Spanne „Meist zwischen … kcal“ unter der ca.-Zahl entfällt (Stufe 2, Messlatte 38a/A12) |
 | F5 Öl | freiwilliger Knopf / ganz ohne Frage | – | – | nicht vorgebaut: die Rückfrage kommt aus dem Proxy-Rezept (`proxy/`), außerhalb `Apps/GainPlate`; Knopf bräuchte eine Öl-Menge mit Quelle |
 | F6 Abo verwalten | ja | – | – | schon da (`NewProfileView` `manageSubscriptionsSheet`) |
 | F8 nur iPhone + Datei | ja | – | – | Stand heute, Prüftest GP-0169 |
