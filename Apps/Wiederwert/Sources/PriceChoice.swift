@@ -123,7 +123,9 @@ enum PriceStep {
     // MARK: Fester Knopf und Bestätigungszeile
 
     /// Beschriftung des festen Knopfs: nennt, was wirklich folgt (Teilen-Menü, mit oder ohne Preis).
-    static func handoverTitle(hasPrice: Bool, needsConfirm: Bool) -> String {
+    static func handoverTitle(hasPrice: Bool, needsConfirm: Bool, surfaceOn: Bool = false) -> String {
+        // WW-0079 (Video 05:16, Nachtrag 17:05): ein Name für den Knopf, der immer sichtbar weiterführt.
+        if surfaceOn { return T("result.cta.passOn") }
         if !hasPrice { return T("result.cta.noPrice") }
         return T(needsConfirm ? "result.cta.confirmShare" : "result.cta.share")
     }

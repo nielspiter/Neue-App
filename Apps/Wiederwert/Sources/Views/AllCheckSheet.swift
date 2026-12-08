@@ -1,0 +1,87 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// WW-0092 (nur mit `NewSurface.isOn`): Stapel › „Mehr“ › „Alle prüfen“. Ein Teil nach dem anderen, je Teil nur die
+/// offenen Angaben; sichere vorausgewählt, unsichere nur mit eigenem Tipp. „Bestätigen und weiter“ oder „Überspringen“.
+/// Regeln in `AllCheck`. Ohne eigene Animation; Wechsel über `WWMotion`.
+struct AllCheckSheet: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    /// Reihenfolge beim Öffnen fest, damit sich die Liste beim Bestätigen nicht unter dem Finger verschiebt.
+    let queue: [ClosetItem]
+
+    @State private var position = 0
+    @State private var chosen: Set<String> = []
+    @State private var checked = 0
+
+    private var current: ClosetItem? { queue.indices.contains(position) ? queue[position] : nil }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    if let item = current {
+                        Text(T("allcheck.progress", position + 1, queue.count)).textRole(.note).foregroundStyle(Color.quietText)
+                        HStack(spacing: 12) {
+                            ItemThumb(data: item.photo, size: 72)
+                            Text(Selling.safeTitle(of: item)).textRole(.bodyStrong).fixedSize(horizontal: false, vertical: true)
+                        }
+                        ForEach(AllCheck.openFacts(of: item)) { fact in
+                            Toggle(isOn: Binding(get: { chosen.contains(fact.id) },
+                                                 set: { on in if on { chosen.insert(fact.id) } else { chosen.remove(fact.id) } })) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(fact.label).textRole(.note).foregroundStyle(Color.quietText)
+                                    Text(fact.value).textRole(.body).fixedSize(horizontal: false, vertical: true)
+                                    if fact.isUnsure {
+                                        Text(T("allcheck.unsure")).textRole(.note).foregroundStyle(Color.openText)
+                                    }
+                                }
+                            }
+                            .frame(minHeight: PremiumMetrics.tapTarget)
+                        }
+                        Text(T("allcheck.note")).textRole(.note).foregroundStyle(Color.quietText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Text(checked == 1 ? T("allcheck.done.one") : T("allcheck.done.many", checked)).textRole(.bodyStrong)
+                    }
+                }
+                .padding(16)
+            }
+            .navigationTitle(T("allcheck.title"))
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+            }
+            .safeAreaInset(edge: .bottom) {
+                if let item = current {
+                    HStack(spacing: 12) {
+                        Button(T("allcheck.skip")) { next() }
+                            .buttonStyle(.bordered)
+                        Button(T("allcheck.confirm")) {
+                            AllCheck.confirm(chosen, on: item)
+                            try? context.save()
+                            checked += 1
+                            next()
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(chosen.isEmpty)
+                    }
+                    .padding(16)
+                    .frame(maxWidth: .infinity)
+                    .background(Color(uiColor: .systemBackground))
+                }
+            }
+            .onAppear { prepare() }
+        }
+    }
+
+    private func prepare() {
+        chosen = current.map { AllCheck.preselected(AllCheck.openFacts(of: $0)) } ?? []
+    }
+
+    private func next() {
+        Haptics.tick()
+        WWMotion.change { position += 1 }
+        prepare()
+    }
+}

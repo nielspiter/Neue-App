@@ -25,6 +25,8 @@ struct StackView: View {
     @State private var seasonOnly = false
     /// WW-0036 (nahe Fassung): gewählter Filter nach Stand über der Liste, wie „Meine Anzeigen“.
     @State private var stageFilter: StackFilter = .all
+    /// WW-0092: Reihenfolge für „Alle prüfen“ (`nil` = Blatt zu).
+    @State private var allCheckQueue: [ClosetItem]?
     /// WW-0094: Karte „Deine Handschrift“ noch zeigen (nach Antwort sofort weg).
     @State private var signatureAsk = true
     /// WW-0032 (nahe Fassung): Je Teil einmal gerechnet und gemerkt, damit der Stapel mit vielen Teilen flott bleibt.
@@ -84,7 +86,7 @@ struct StackView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     hero
                     if newSurface, let failureNotice { QuietNoticeCard(notice: failureNotice, onAction: onFailureNotice) }
-                    if let hint = seasonHint { seasonCard(hint) }
+                    if let hint = seasonHint, hint.season.showsCard(surfaceOn: newSurface) { seasonCard(hint) }
                     // WW-0094: einmal nach dem festen Satz am Ende jedes Inserats fragen (ab dem 3. übergebenen Teil).
                     if signatureAsk, ListingSignature.shouldAsk(handedOver: ListingSignature.handedOverCount(items), surfaceOn: newSurface) {
                         SignatureCard { signatureAsk = false }
@@ -124,10 +126,9 @@ struct StackView: View {
                         }
                     }
                     if newSurface, !items.isEmpty {
-                        // WW-0036: Filter nach Stand, Zahlen aus dem gemerkten Überblick (`StackDigest`).
-                        StackFilterBar(counts: StackFilter.counts(in: cache.current), selection: stageFilter) { stageFilter = $0 }
+                        // WW-0036/WW-0079: Filter nach Stand sitzen jetzt in den Zahlen im Kopf (`StackCountFilters`).
                         if stageFilter != .all, sections.isEmpty, search.trimmingCharacters(in: .whitespaces).isEmpty {
-                            Text(T("stack.filter.empty")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                            Text(T("stack.filter.empty.again")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -144,6 +145,10 @@ struct StackView: View {
             .screenBackground()
             .navigationTitle(T("stack.title"))
             .navigationDestination(item: $opened) { StackItemView(item: $0).id($0.id) }
+            // WW-0092: „Alle prüfen“.
+            .sheet(isPresented: Binding(get: { allCheckQueue != nil }, set: { if !$0 { allCheckQueue = nil } })) {
+                AllCheckSheet(queue: allCheckQueue ?? [])
+            }
             .navigationDestination(item: $openedPlan) { SellPlanView(item: $0) }
             .navigationDestination(item: $soldPlan) { SellPlanView(item: $0, asksSold: true) }
             // Bildfolgen echter Aufgaben: Der Bestand wird beim Start neu angelegt; sobald er da ist, das Teil der Szene öffnen.
@@ -183,6 +188,12 @@ struct StackView: View {
                         Menu {
                             ShareLink(item: newSurface ? cache.csv() : Selling.csv(items), preview: SharePreview(T("csv.share"))) {
                                 Label(T("csv.export"), systemImage: "square.and.arrow.up")
+                            }
+                            if AllCheck.offered(items, surfaceOn: newSurface) {
+                                // WW-0092: Teile mit offenen Angaben nacheinander prüfen.
+                                Button { allCheckQueue = AllCheck.queue(items) } label: {
+                                    Label(T("allcheck.title"), systemImage: "checklist")
+                                }
                             }
                         } label: {
                             Label(T("stack.more"), systemImage: "ellipsis.circle")
@@ -343,7 +354,10 @@ struct StackView: View {
                     .font(theme.font(.body))
                     .foregroundStyle(Color.quietText)
             }
-            if !items.isEmpty {
+            if !items.isEmpty, newSurface {
+                // WW-0079: Zahlen sind die Filter (Zahlen aus dem gemerkten Überblick, `StackDigest`).
+                StackCountFilters(counts: StackFilter.counts(in: cache.current), selection: stageFilter) { stageFilter = $0 }
+            } else if !items.isEmpty {
                 // Bei sehr großer Schrift untereinander, sonst brechen die Wörter mitten im Wort um (Bild 16d, 4.12.).
                 let large = stackTypeSize.isAccessibilitySize
                 let rows = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 0))
