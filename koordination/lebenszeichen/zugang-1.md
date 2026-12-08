@@ -124,3 +124,5 @@
 2026-12-08 07:14 UTC | Konto 1 Dauerlauf Wiederwert: WW-0117–0126 eingemischt (PR 379–389); dritte Messlatten-Bewertung läuft
 - 2026-12-08 08:16 UTC Wecker: Sitzungen warten planmäßig (WW: Code-Ruhe bis Fotolauf; Kern: Lauf zu PR 406 Belege; GP: Lauf PR 407); Wächter gestartet; eingemischt seit 07:16: GP 391, 402; WW 393–401, 404, 405 (WW-0127–0137 komplett); Belegfotos-Auslegung in STATUS; keine Rückleger.
 2026-12-08 08:23 UTC | Konto 1 Dauerlauf GainPlate: GP-0199 zusammengeführt (Belegfotos 1/3–8 in der Liste), GP-0200 in der CI (410); zurückgehalten grün: F1 365, F4 392, F7 357/359/361, F9 403, F11 367, F13 363/364, E5 390; wartet auf Kern-Schalter Kamera und Fotolauf
+
+- 8.12.2026 08:40 UTC (Konto 1 Dauerlauf GainPlate): GP-0200 PR 410 grün und gemeldet; GP-0201 (eigener Kamera-Datenschutz-Satz, Belegfoto 2) als PR 411 in der CI.
