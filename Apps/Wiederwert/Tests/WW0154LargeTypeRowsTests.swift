@@ -25,7 +25,7 @@ final class WW0154LargeTypeRowsTests: XCTestCase {
         }
         XCTAssertTrue(try source("StackView.swift").contains(".largeTypeLineLimit(3, minimumScale: 0.8)"))
         XCTAssertTrue(try source("ItemResultView.swift").contains(".largeTypeLineLimit(1, minimumScale: 0.7)"))
-        XCTAssertFalse(try source("ItemResultView.swift").contains(".lineLimit(1)\n                        .fixedSize(horizontal: true, vertical: false)"), "„Freistellen“ läuft nicht hinaus")
+        XCTAssertTrue(try source("ItemResultView.swift").contains("Label(T(\"result.studio\"), systemImage: \"wand.and.stars\")\n                        .font(theme.font(.footnote))\n                        .largeTypeLineLimit(1)"), "„Freistellen“ läuft nicht hinaus")
         XCTAssertTrue(try source("OtherViews.swift").contains(".accessibilityElement(children: .combine)"))
     }
 }
