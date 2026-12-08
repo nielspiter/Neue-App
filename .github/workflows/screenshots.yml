@@ -140,6 +140,8 @@ jobs:
           name: app-${{ matrix.app }}
           path: ${{ runner.temp }}/app
       - name: Bildschirmfotos (Teil ${{ matrix.teil }})
+        # Ein Teil braucht etwa 35 Min; hängt ein simctl-Aufruf, nach 75 Min abbrechen statt bis zu 6 Std. zu blockieren (8.12.).
+        timeout-minutes: 75
         env:
           SHOT_FILTER: ${{ inputs.auswahl }}
           ANZAHL: ${{ needs.plan.outputs.anzahl }}

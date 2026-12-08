@@ -148,15 +148,17 @@ gewaehlt() {  # $1 = Fotoname; zählt mit und sagt, ob dieses Foto in diesem Lau
   [ $(( (NR - 1) % PART_N + 1 )) -eq "$PART_K" ]
 }
 
-while read -r name args; do
+# Liste über Kanal 3 lesen: ein simctl-Aufruf, der die Standardeingabe liest, kann sonst Zeilen verschlucken.
+while read -r name args <&3; do
   case "$name" in
     ""|\#*) continue ;;
     dark|light) xcrun simctl ui "$SIM" appearance "$name"; continue ;;
   esac
   gewaehlt "$name" || continue
+  echo "$(date +%H:%M:%S) Foto $name"  # Zeitzeile: zeigt, wo ein Lauf hängen bleibt
   # shellcheck disable=SC2086
   shot "$name" $args
-done < "$LIST"
+done 3< "$LIST"
 # Belegbild der Bezahlseite mit größter Schrift für jede App, auch wenn ihre eigene Liste keines hat
 # (Messlatte: beide Tarife und der Kaufknopf müssen erreichbar sein, nichts bricht mitten im Wort um).
 if ! grep -q "showPaywall.*ContentSizeCategory" "$LIST" && gewaehlt "bezahlseite-groesste-schrift"; then
