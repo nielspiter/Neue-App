@@ -36,7 +36,7 @@ struct EbayConnectCard: View {
                                     .frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
                             } else {
                                 Button(T("ebay.publish.button")) { Task { await publish(item) } }
-                                    .buttonStyle(.borderedProminent)
+                                    .buttonStyle(SurfacePrimaryButtonStyle())  // WW-0131
                                     .disabled(publishing || item.isListed(on: .ebay))
                                     .frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
                                 // WW-0133: Lade-Zustand während des Veröffentlichens.
@@ -61,7 +61,7 @@ struct EbayConnectCard: View {
                         Text(T("ebay.connect.lead")).textRole(.note).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                         Button(T("ebay.connect.button")) { Task { await connect() } }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(SurfacePrimaryButtonStyle())  // WW-0131
                             .frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
                         if failed {
                             Text(T("ebay.connect.failed")).textRole(.note).foregroundStyle(Color.openText)

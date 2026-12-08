@@ -4,6 +4,7 @@ import PhotoCore
 /// WW-0094 (nur mit `NewSurface.isOn`): einmalige Frage im Stapel nach dem festen Satz am Ende jedes Inserats.
 /// Regeln in `ListingSignature`. Ohne eigene Animation; Wechsel über `WWMotion`.
 struct SignatureCard: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let onDone: () -> Void
     @State private var text = ""
     @FocusState private var focused: Bool
@@ -23,18 +24,19 @@ struct SignatureCard: View {
                     .onChange(of: text) { _, new in
                         if new.count > ListingSignature.maxLength { text = String(new.prefix(ListingSignature.maxLength)) }
                     }
-                HStack(spacing: 12) {
+                // WW-0131: Knöpfe der neuen Oberfläche, bei größter Schrift untereinander.
+                LargeType.buttonRow(dynamicTypeSize) {
                     Button(T("signature.save")) {
                         ListingSignature.save(text)
                         WWMotion.change { onDone() }
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(SurfacePrimaryButtonStyle())
                     .disabled(ListingSignature.clean(text).isEmpty)
                     Button(T("signature.none")) {
                         ListingSignature.decline()
                         WWMotion.change { onDone() }
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(SurfaceSecondaryButtonStyle())
                 }
                 .frame(minHeight: PremiumMetrics.tapTarget)
             }

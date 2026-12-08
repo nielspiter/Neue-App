@@ -7,6 +7,7 @@ import PhotoCore
 /// Regeln in `AllCheck`. Ohne eigene Animation; Wechsel über `WWMotion`.
 struct AllCheckSheet: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.dismiss) private var dismiss
     /// Reihenfolge beim Öffnen fest, damit sich die Liste beim Bestätigen nicht unter dem Finger verschiebt.
     let queue: [ClosetItem]
@@ -56,21 +57,22 @@ struct AllCheckSheet: View {
             }
             .safeAreaInset(edge: .bottom) {
                 if let item = current {
-                    HStack(spacing: 12) {
+                    // WW-0131: Knöpfe der neuen Oberfläche, bei größter Schrift untereinander; Leiste im Seitengrund.
+                    LargeType.buttonRow(dynamicTypeSize) {
                         Button(T("allcheck.skip")) { next() }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(SurfaceSecondaryButtonStyle())
                         Button(T("allcheck.confirm")) {
                             AllCheck.confirm(chosen, on: item)
                             try? context.save()
                             checked += 1
                             next()
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(SurfacePrimaryButtonStyle())
                         .disabled(chosen.isEmpty)
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity)
-                    .background(Color(uiColor: .systemBackground))
+                    .background(ToneContrast.barBackground(surfaceOn: true))
                 }
             }
             .onAppear { prepare() }
