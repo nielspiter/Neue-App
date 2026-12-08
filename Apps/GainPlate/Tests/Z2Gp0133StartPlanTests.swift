@@ -256,9 +256,9 @@ final class Z2Gp0133StartPlanTests: XCTestCase {
         let changed = Z2PlanMicros.rows(plan: p, overridesRaw: own)
         XCTAssertFalse(changed.contains { $0.key == "salt" })
         XCTAssertEqual(changed.first { $0.key == "fiber" }?.value, NutrientTargets.text(NutrientTarget(low: 35, high: nil), unit: .g))
-        XCTAssertTrue(Z2PlanMicros.shows(plan: p, on: true, defaults: d))
+        XCTAssertTrue(Z2PlanMicros.shows(plan: p, on: true, defaults: d, enabled: true))
         XCTAssertFalse(Z2PlanMicros.shows(plan: p, on: false, defaults: d))
-        XCTAssertFalse(Z2PlanMicros.shows(plan: plan(ed: "yes"), on: true, defaults: d), "Schutzfall ohne Zahlen")
+        XCTAssertFalse(Z2PlanMicros.shows(plan: plan(ed: "yes"), on: true, defaults: d, enabled: true), "Schutzfall ohne Zahlen")
     }
 
     // MARK: Nr. 1 Willkommen
