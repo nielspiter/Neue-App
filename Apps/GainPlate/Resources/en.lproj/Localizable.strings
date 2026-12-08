@@ -58,7 +58,7 @@
 "q.appetite.sometimes" = "Sometimes";
 "q.appetite.easy" = "No, that's easy";
 "q.ed.title" = "Are you or have you been in treatment for an eating disorder?";
-"q.ed.sub" = "We ask so we can support you well. Your answer stays on your iPhone.";
+"q.ed.sub" = "We ask so we can support you well. Your answer is never sent for analysis. It is stored in GainPlate on this iPhone and included in your own backup and in iCloud or computer backups of your iPhone.";
 "q.ed.no" = "No";
 "q.ed.yes" = "Yes";
 "q.ed.skip" = "Prefer not to say";
@@ -4607,7 +4607,7 @@
 "np11.retry" = "Try again";
 "np11.hand" = "Enter manually";
 "np11.source.package" = "Nutrition facts from the package, via Open Food Facts. Scaled to the amount you chose.";
-"np11.source.corrected" = "Values you corrected, stored on this iPhone only.";
+"np11.source.corrected" = "Values you corrected, kept on this iPhone and in your backup.";
 "np11.source.own" = "Your own values, scaled to the amount you chose.";
 "np11.unknown.title" = "We don't know this code yet";
 "np11.unknown.body" = "Copy the values from the label or add the food yourself. GainPlate will know this code next time.";
@@ -4922,7 +4922,7 @@
 "nq41.diet.vegetarian" = "Vegetarian";
 "nq41.diet.vegan" = "Vegan";
 "nq41.wish.title" = "What else would you like to reach?";
-"nq41.wish.sub" = "Pick what fits. Stays on your iPhone.";
+"nq41.wish.sub" = "Pick what fits. Not sent for analysis; stored on this iPhone and in your backups.";
 "nq41.wish.healthier" = "Eat more balanced";
 "nq41.wish.energy" = "More energy in daily life";
 "nq41.wish.routine" = "Stick with it";
@@ -5023,7 +5023,7 @@
 "gp116.access.button" = "Allow Apple Health";
 "gp116.access.hint" = "Turns reading on. Apple then asks for your permission itself.";
 "gp116.health.readEnergy" = "Active energy (burned calories)";
-"gp116.health.readEnergy.d" = "“Burned” card on Today; only added to your daily goal if you turn that on below.";
+"gp116.health.readEnergy.d" = "“Burned” card on Today. Does not count toward your daily goal.";
 "gp116.health.toGoal" = "Add burned calories to daily goal";
 "gp116.health.toGoal.d" = "Your calorie goal grows by the active energy from Apple Health, by at most %d kcal a day. Protein, carbs and fat stay the same.";
 "ns.changes.a11y.up" = "%@: %@ more";

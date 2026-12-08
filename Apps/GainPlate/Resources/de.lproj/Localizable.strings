@@ -58,7 +58,7 @@
 "q.appetite.sometimes" = "Manchmal";
 "q.appetite.easy" = "Nein, das klappt gut";
 "q.ed.title" = "Bist du wegen einer Essstörung in Behandlung oder warst du es?";
-"q.ed.sub" = "Wir fragen, um dich gut zu unterstützen. Die Antwort bleibt auf deinem iPhone.";
+"q.ed.sub" = "Wir fragen, um dich gut zu unterstützen. Die Antwort wird nie zur Auswertung gesendet. Sie liegt in GainPlate auf diesem iPhone und ist in deiner eigenen Sicherung und in der iCloud- oder Computer-Sicherung des iPhones enthalten.";
 "q.ed.no" = "Nein";
 "q.ed.yes" = "Ja";
 "q.ed.skip" = "Möchte ich nicht sagen";
@@ -4607,7 +4607,7 @@
 "np11.retry" = "Noch einmal versuchen";
 "np11.hand" = "Von Hand anlegen";
 "np11.source.package" = "Nährwerte laut Packung, Quelle Open Food Facts. Auf die gewählte Menge umgerechnet.";
-"np11.source.corrected" = "Von dir berichtigte Werte, nur auf diesem iPhone gespeichert.";
+"np11.source.corrected" = "Von dir berichtigte Werte, auf diesem iPhone und in deiner Sicherung.";
 "np11.source.own" = "Deine eigenen Werte, auf die gewählte Menge umgerechnet.";
 "np11.unknown.title" = "Diesen Code kennen wir noch nicht";
 "np11.unknown.body" = "Lies die Werte vom Etikett ab oder leg das Lebensmittel von Hand an. Danach erkennt GainPlate den Code sofort.";
@@ -4922,7 +4922,7 @@
 "nq41.diet.vegetarian" = "Vegetarisch";
 "nq41.diet.vegan" = "Vegan";
 "nq41.wish.title" = "Was möchtest du noch erreichen?";
-"nq41.wish.sub" = "Wähle, was passt. Bleibt auf deinem iPhone.";
+"nq41.wish.sub" = "Wähle, was passt. Wird nicht zur Auswertung gesendet; liegt auf diesem iPhone und in deinen Sicherungen.";
 "nq41.wish.healthier" = "Ausgewogener essen";
 "nq41.wish.energy" = "Mehr Energie im Alltag";
 "nq41.wish.routine" = "Dranbleiben";
@@ -5023,7 +5023,7 @@
 "gp116.access.button" = "Apple Health freigeben";
 "gp116.access.hint" = "Schaltet das Lesen ein. Apple fragt danach selbst nach deiner Erlaubnis.";
 "gp116.health.readEnergy" = "Aktive Energie (verbrannte Kalorien)";
-"gp116.health.readEnergy.d" = "Karte „Verbrannt“ auf Heute; zählt nur zum Tagesziel, wenn du es unten einschaltest.";
+"gp116.health.readEnergy.d" = "Karte „Verbrannt“ auf Heute. Zählt nicht zum Tagesziel.";
 "gp116.health.toGoal" = "Verbrannte Kalorien zum Tagesziel";
 "gp116.health.toGoal.d" = "Dein Kalorienziel wächst um die aktive Energie aus Apple Health, höchstens um %d kcal am Tag. Eiweiß, Kohlenhydrate und Fett bleiben gleich.";
 "ns.changes.a11y.up" = "%@: %@ mehr";
