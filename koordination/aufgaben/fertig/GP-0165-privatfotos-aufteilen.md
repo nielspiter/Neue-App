@@ -11,3 +11,5 @@
 | Ergebnis | PR 347 (https://github.com/nielspiter/Neue-App/pull/347), Zweig claude/konto1-gp-0165. Teile ≤75 MB Fotos, Push-Fehler rot. Lokal mit Probedateien geprüft. |
 
 Angelegt von Zugang 1 (Koordinator) am 2026-12-07 05:14 UTC.
+
+- 8.12. 05:45 UTC, Zugang 1: erledigt. Lauf 47980906195 scheiterte beim Ablegen (git rm entfernte den leeren Ordner), behoben in PR 369; abgelegt ohne Mac mit Lauf 47996121281 (aus_lauf): qa/privat/GainPlate-1.enc 153 Fotos 68,3 MB, -2.enc 150 Fotos 68,5 MB, -3.enc 13 Fotos 7,0 MB.
