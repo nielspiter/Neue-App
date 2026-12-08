@@ -60,6 +60,12 @@ struct NewProgressView: View {
                         // Schutzfall und zahlenarm: die ruhige Karte der alten Seite, ohne Zahl und ohne Kurve.
                         WeightHeaderCard()
                     }
+                    // GP-0182 (Masterplan Nr. 1, E14): Soll und Ist mit schraffiertem Abstand, nur Stufe 2 und mit Prognose-Zahlen.
+                    if Z2PlanCourse.isOn(), let course = Z2PlanCourse.model(
+                        plan: planStore.plan, weights: weights.map { (date: $0.date, kg: $0.kg) },
+                        showsNumbers: data.showsWeightNumbers && ProtectionGate.showsNumbers(.forecast, gate), now: .now) {
+                        Z2PlanCourseCard(model: course)
+                    }
                     // GP-0180: Training eintragen hier statt im Plus-Blatt (Masterplan Nr. 1, E13), nur Stufe 2.
                     if Z2TrainingEntry.shows(on: Z2TrainingEntry.isOn(), gate: gate) {
                         Z2TrainingEntryCard(showsKcal: ExerciseRules.showsKcal(gate))
@@ -83,6 +89,12 @@ struct NewProgressView: View {
                             state: gate, incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()), now: .now))
                     }
                     if data.hasSuggestion { WeeklyCheckCard() }
+                    // GP-0183 (Masterplan Nr. 1, E15): Zähler bis zum ersten Wochen-Abgleich, nur Stufe 2.
+                    if Z2FirstCheck.isOn(), let first = Z2FirstCheck.state(
+                        hasPlan: planStore.plan != nil, weighIns: weights.map(\.date), alreadyHandled: weeklyHandled > 0,
+                        numberFree: gate.numberFree, now: .now) {
+                        Z2FirstCheckCard(state: first)
+                    }
                     // GP-0173: weitere Auswertungen der alten Seite (Verbrauch, Alltag, Rückblick, Weg), nur Stufe 2.
                     if Z2MoreAreas.isOn() { Z2MoreAreasCard(gate: gate) }
                 }
