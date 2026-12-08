@@ -4,12 +4,12 @@ Neue Oberfläche, Stufe 2 (`-newSurface YES -surfaceStage2 YES`), Beispieldaten,
 
 | Feld | Wert |
 | --- | --- |
-| Fotolauf | GitHub Actions „Bildschirmfotos“, Lauf 48134594068 (8.12.2026, abgelegt mit `27b7fc55`) |
-| Code-Stand | `351ae5b6` auf `claude/project-thread-rszyxa` (nach GP-0245 „Mitte öffnet die Kamera“ und GP-0246–0248; danach nur die Ablage, kein App-Code) |
+| Fotolauf | GitHub Actions „Bildschirmfotos“, Lauf 48175146681 (8.12.2026, abgelegt mit `e3fc9b0e`; erster Lauf mit Zeitzeile je Foto und höchstens 75 Min. je Teil, PR 506) |
+| Code-Stand | `5725ecac` auf `claude/project-thread-rszyxa` (nach GP-0250/0251 „Freigabe-Prüfungen“: ehrlichere Texte zu Sicherung und Health, Speichern mit Rückrollen, Datenschutz-Manifest; dazu die Entwürfe GP-0252–0255; danach nur die Ablage, kein App-Code) |
 | Auswahl | `[fotos:privat-s2-beleg-,privat-s2-foto-ergebnis-,privat-s2-xxl-,privat-s2-eintragen-s2-hell,privat-schutz-,privat-gp0152-gewichtsverlauf-s2-,privat-d291-erinnerungen-s2-]` und die Bildpaare aus `Z2GesamtBildpaare.fotoAuswahl` |
-| Ablage | verschlüsselt: `qa/privat/GainPlate-auswahl-1.enc` (101 Fotos, ein Teil) (nicht veröffentlichte Oberfläche, nie nach `docs/screenshots`) |
+| Ablage | verschlüsselt: `qa/privat/GainPlate-auswahl-1.enc` (101 Fotos, ein Teil; Anzahl und alle Belegnamen im Protokoll geprüft) (nicht veröffentlichte Oberfläche, nie nach `docs/screenshots`) |
 | Prüfstand | **Foto vorhanden, Inhalt ungeprüft.** Den Schlüssel zum Lesen hat dieser Zugang nicht. Was je Foto zu sehen sein muss: `Apps/GainPlate/Sources/Z2BelegChecklist.swift` (`mussZeigen`, seit GP-0234 für alle Nummern 1–8; Kern-Texte in `kernZeigt`). Den Leseschlüssel hat Zugang 2; die Sichtprüfung ist dort beantragt. |
-| Vorgänger | Lauf 48116867167 am Stand `33dadb47` (abgelöst; damals Kamera ohne Reihe der Wege ohne Foto, GP-0245); davor 48081453466, 48063147429, 48023305149 |
+| Vorgänger | Lauf 48134594068 am Stand `351ae5b6` (abgelöst; damals Texte vor GP-0250); davor 48116867167, 48081453466, 48063147429, 48023305149 |
 
 ## Pflichtfotos
 
@@ -60,5 +60,5 @@ Zuordnung: `Sources/Z2BelegShotsTeilB.swift`, Test `Z2Gp0212BelegTeilBTests`; Pr
 - Für private Belegfotos fehlt in der Messlatte eine Ablageregel (nur verschlüsselt, nicht unter `docs/qualitaet/`); bis zur
   Klärung im Messlatten-Strang ist diese Datei der Verweis.
 - Jeder spätere Code, der einen dieser Bildschirme ändert, braucht einen neuen Lauf mit derselben Auswahl. Für die Messlatte
-  zählt der Foto-Stand `351ae5b6`; zwischen ihm und der Ablage `27b7fc55` liegt kein App-Code. Die Fotos sind damit neuer als
+  zählt der Foto-Stand `5725ecac`; zwischen ihm und der Ablage `e3fc9b0e` liegt kein App-Code. Die Fotos sind damit neuer als
   der letzte App-Code (Bedingung 2 der Messlatte „Belegfotos“ erfüllt), aber weiter ungesehen (Bedingung 1).
