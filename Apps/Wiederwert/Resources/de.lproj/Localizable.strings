@@ -1022,6 +1022,17 @@
 /* WW-0084: Sicherheitsrahmen fürs Verbinden mit Börsen */
 "safety.title" = "Verbinden mit Börsen";
 "safety.profile.note" = "Notschalter, Ausschalter je Börse, Zustimmung und Tagesgrenze";
+/* WW-0110 */
+"backup.title" = "Sicherung";
+"backup.profile.note" = "Stapel als Datei sichern, z. B. für ein neues iPhone";
+"backup.lead" = "Sichere deinen ganzen Stapel als eine Datei: alle Teile mit Fotos, Preisen, Einkaufspreisen und Verkäufen. Auf einem neuen iPhone liest du sie hier wieder ein.";
+"backup.privacy" = "Die Datei entsteht nur auf deinen Tipp und geht nur dorthin, wohin du sie im Teilen-Menü legst, z. B. in „Dateien“. Wiederwert bekommt sie nicht.";
+"backup.make" = "Sicherung erstellen (%d Teile)";
+"backup.read" = "Sicherung einlesen";
+"backup.read.note" = "Teile, die schon im Stapel sind, bleiben unverändert.";
+"backup.read.done" = "Eingelesen: %1$d neu, %2$d schon vorhanden.";
+"backup.tooNew" = "Diese Sicherung stammt von einer neueren Wiederwert-Fassung. Bitte zuerst die App aktualisieren.";
+"backup.failed" = "Das hat nicht geklappt. Ist es eine Wiederwert-Sicherung? Versuch es noch einmal.";
 "safety.allOff" = "Verbinden ganz aus (Notschalter)";
 "safety.allOff.note" = "Wiederwert füllt dann bei keiner Börse mehr etwas aus. Kopieren und Teilen gehen weiter.";
 "safety.lead" = "Wiederwert füllt das Formular der Börse in einem Fenster in der App aus. Höchstens %d Anzeigen am Tag je Börse.";
