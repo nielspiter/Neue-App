@@ -74,7 +74,8 @@ Hinweise zu den Aussagen im Text (für Claude, nicht zum Einfügen):
 - „3 Tipper“, Kamera direkt: `Sources/Z2MiddleCamera.swift:18-20` (Kamera nur in Stufe 2 und nur, wenn eine Schätzung
   starten darf), Aufruf `Sources/Views/RootView.swift:445`. Ohne Testzeit oder Abo öffnet die Mitte das Plus-Blatt
   (`PremiumRules.swift:121-124`, `freeEstimates = 0` in `PremiumRules.swift:115`). Darum steht im Text, wie die Testzeit startet.
-- Reihe in der Kamera: `Z2MiddleCamera.swift:23-25`, eingehängt in `RootView.swift:350-351`.
+- Reihe in der Kamera: `Z2MiddleCamera.rowChoices`/`entries`, eingehängt in `RootView.rescuingConfig`. Seit GP-0258 nicht
+  bei den Bedienungshilfen-Schriftgrößen (`Z2MiddleCamera.showsRow`); dort bleiben die Wege im Plus-Blatt.
 - Fortschritt Soll/Ist: `Sources/Z2PlanCourse.swift:53-55`, Karte `Sources/Views/NewProgressView.swift:66-70`; solange
   Wiegungen fehlen, zeigt `Z2PlanCourseWaiting` eine Zeile („1 oder 2“ fehlende Wiegungen, Kopfkommentar der Datei).
   Braucht einen Plan mit Start- und Zielgewicht; im Schutzfall und in der zahlenarmen Ansicht keine Karte.
@@ -170,6 +171,10 @@ danach eigene CI auf genau diesem Stand.
    `claude/project-thread-hebc7k` zusammen (`docs/UEBERGABE.md` Abschnitt 0, cznay1). Alle bisherigen GainPlate-Läufe von
    „TestFlight“ liefen auf `hebc7k` (zuletzt Lauf-Nr. 131, 8.12.2026 06:38 UTC). Am 8.12. abends fehlen auf `hebc7k`
    68 Commits von `rszyxa` (111 Dateien unter `Apps/GainPlate` und `Packages/PhotoCore` verschieden). Erst einmischen, dann bauen.
+   **Stand 8.12.2026 23:34 UTC: erledigt.** PR 517 (rszyxa → hebc7k, mit GP-0258/PR 518) ist eingemischt, hebc7k `b27deabb`.
+   Push-Lauf 48187918103 grün: „Übersetzungen und Proxy“, „Kern-Tests“ (lief, nicht übersprungen), „App bauen (GainPlate)“ mit
+   Tests. Analyse: `docs/masterplan/intern/GainPlate-uebernahme-rszyxa-hebc7k.md` (cznay1). Alles, was danach auf `rszyxa`
+   dazukommt, braucht vor dem Bau eine neue Übernahme.
 2. **Schalter aus Abschnitt 2 nach den Antworten aus Block 1 umstellen** (mindestens E5 Testzeit angleichen, F1, F13; F10 nur
    nach Ja und Rechtsprüfung). Jede Umstellung als eigener PR mit grüner CI.
 3. **Grüne CI auf genau dem Stand, der gebaut wird.** Die letzten Einmisch-Commits auf `rszyxa` tragen `[skip ci]`; grün
