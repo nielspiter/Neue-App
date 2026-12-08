@@ -214,7 +214,10 @@ struct StackView: View {
                             ShareLink(item: newSurface ? cache.csv() : Selling.csv(items), preview: SharePreview(T("csv.share"))) {
                                 Label(T("csv.export"), systemImage: "square.and.arrow.up")
                             }
-                            if newSurface, !items.isEmpty, BoerseSetup.isDone(), !BoerseSetup.load().chosen.isEmpty {  // WW-0101: ohne Entschlüsseln
+                            // WW-0168: ab 2 Teilen und 2 Börsen (Masterplan), nicht erst nach der Einrichtung.
+                            // Ohne Entschlüsseln (WW-0101): nicht verkaufte Teile zählen; die Tafel filtert selbst genauer.
+                            if BoerseBoard.menuShown(eligibleCount: items.filter { !$0.stage.isSold }.count,
+                                                     boersenCount: BoerseSetup.load().chosen.count, surfaceOn: newSurface) {
                                 // WW-0082: mehrere Teile bei mehreren Börsen einstellen (Häkchen-Tafel).
                                 Button { showBoard = true } label: {
                                     Label(T("board.menu"), systemImage: "square.grid.3x3")
