@@ -769,3 +769,18 @@ privat-s2-beleg-2-kamera -shotStage 2 -seedDemo YES -newSurface YES -surfaceStag
 privat-s2-beleg-4-korrigieren -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCorrect YES
 privat-s2-beleg-5-abo -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -npRow subscription
 privat-s2-beleg-6-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES
+# GP-0207: Belegfotos 1 bis 6 auch dunkel (Pflichtfoto 7) und in größter Schrift (Pflichtfoto 8), Zuordnung in Z2BelegShots.
+dark
+privat-s2-beleg-dunkel-1-zustimmung -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotConsent YES
+privat-s2-beleg-dunkel-2-kamera -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCameraPreview YES
+privat-s2-beleg-dunkel-3-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES
+privat-s2-beleg-dunkel-4-korrigieren -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCorrect YES
+privat-s2-beleg-dunkel-5-abo -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -npRow subscription
+privat-s2-beleg-dunkel-6-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES
+light
+privat-s2-beleg-xxl-1-zustimmung -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-s2-beleg-xxl-2-kamera -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCameraPreview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-s2-beleg-xxl-3-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-s2-beleg-xxl-4-korrigieren -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCorrect YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-s2-beleg-xxl-5-abo -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -npRow subscription -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-s2-beleg-xxl-6-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
