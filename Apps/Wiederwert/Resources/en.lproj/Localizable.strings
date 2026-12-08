@@ -59,6 +59,15 @@
 "result.brandUnsure" = "Brand not identified with certainty";
 "result.condition" = "Condition";
 "result.markets" = "Where to sell?";
+/* WW-0088: Galerie mit Mehrfachwahl */
+"photos.card.title" = "Photos (%1$d of %2$d)";
+"photos.main" = "Main";
+"photos.toFront" = "Use as main photo";
+"photos.remove" = "Remove";
+"photos.add" = "Add photos";
+"photos.note" = "Pick several pictures at once in your gallery; Wiederwert only sees those. They stay in the app on this device until you list them on a marketplace.";
+"photos.a11y" = "Photo %d";
+"photos.a11y.main" = "Photo %d, main photo";
 "result.tips" = "How to get more out of it";
 "result.start" = "Start selling";
 "result.disclaimer" = "Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay.";
@@ -965,12 +974,3 @@
 "allcheck.confirm" = "Confirm and next";
 "allcheck.done.one" = "Done: 1 item checked.";
 "allcheck.done.many" = "Done: %d items checked.";
-/* WW-0088: Galerie mit Mehrfachwahl */
-"photos.card.title" = "Photos (%1$d of %2$d)";
-"photos.main" = "Main";
-"photos.toFront" = "Use as main photo";
-"photos.remove" = "Remove";
-"photos.add" = "Add photos";
-"photos.note" = "Pick several pictures at once in your gallery; Wiederwert only sees those. They stay in the app on this device until you list them on a marketplace.";
-"photos.a11y" = "Photo %d";
-"photos.a11y.main" = "Photo %d, main photo";
