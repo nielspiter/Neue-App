@@ -322,6 +322,8 @@ struct ProfileScreen: View {
         BoerseSafety.reset()
         // WW-0094: fester Satz gehört zu den eigenen Daten.
         ListingSignature.reset()
+        // WW-0081: eBay-Zeichen aus dem Schlüsselbund entfernen.
+        EbayTokenStore().delete()
         HandoverClipboard.clearIfOwn()
     }
 }

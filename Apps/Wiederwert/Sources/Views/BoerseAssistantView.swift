@@ -117,6 +117,8 @@ struct BoerseAssistantView: View {
                     .textRole(.note)
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
+                // WW-0081: Direkt bei eBay (nur sichtbar, wenn eBay-Schlüssel und Vermittler bereit sind).
+                if boerse.id == .ebay { EbayConnectCard() }
                 if boerse.setsTitleItself {
                     Text(T("boerse.assist.aiTitle", boerse.name))
                         .textRole(.note)
