@@ -49,7 +49,8 @@ struct BoerseBoardSheet: View {
                     }
                 }
             } footer: {
-                Text(T("board.pick.note")).textRole(.note)
+                // WW-0101: leerer Zustand, wenn kein Teil infrage kommt (erst beim Öffnen gerechnet).
+                Text(eligible.isEmpty ? T("board.empty") : T("board.pick.note")).textRole(.note)
             }
         }
         .navigationTitle(T("board.pick.title"))

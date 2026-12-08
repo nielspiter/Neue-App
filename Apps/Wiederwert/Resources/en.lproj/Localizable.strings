@@ -345,6 +345,7 @@
 "board.menu" = "List on several marketplaces";
 "board.pick.title" = "Choose items";
 "board.pick.note" = "Next you choose the marketplaces for each item. Sold items are not shown here.";
+"board.empty" = "No item qualifies right now: sold or unrecognised items cannot be listed.";
 "board.pick.next" = "Next (%d)";
 "board.title" = "Where to list?";
 "board.listed" = "%@: already listed";
