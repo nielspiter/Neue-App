@@ -161,3 +161,4 @@
 - 8.12.2026 18:15 UTC (Konto 1 Dauerlauf GainPlate): GP-Fotolauf 48116867167 abgelegt (101 Fotos, neuer als Code); LIESMICH PR 491; Neubewertung läuft.
 - 2026-12-08 18:16 UTC: Belegfotos beider Apps neu abgelegt (WW c2ab6688, GP a8ac21d6), LIESMICH 490/491 eingemischt; Bewertung WW 87,8, GP 45,4 (beide hängen an der Sichtprüfung durch Zugang 2); Kern-PR 488 grün im Bau, Kern-Tests warten auf Mac; WW-0161 und GP-0246 in CI. Nur ~2 Macs verfügbar.
 - 2026-12-08T18:20Z · Dauerlauf Wiederwert: LIESMICH PR 490 eingemischt; Bewertung 17:30 abgelegt; WW-0160/0161 Sammel-PR 494 grün gemeldet; Restkontingent nicht ablesbar
+- 2026-12-08 19:16 UTC: eingemischt seit 18:16: GP 488 (Kern Ausweich-Wege), 493 (+492), 496 (Foto = 3 Tipper), 498; WW 494 (WW-0160/0161), 495, 497 (Übernahme-Analyse). Fotoläufe WW 48130532753 (legt gerade ab) und GP 48134594068 laufen; danach LIESMICH und Neubewertung. GP-Fragebogen um F15 (Messung, Geld) ergänzt.
