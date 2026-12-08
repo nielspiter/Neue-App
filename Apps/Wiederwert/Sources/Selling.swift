@@ -305,8 +305,11 @@ extension Selling {
     static func listing(_ analysis: ResaleAnalysis, for platform: ListingPlatform, price: Double?, shipping: ShippingChoice = .unset,
                         confirmed: Set<String> = [], parcelLine: String? = nil, priceKind: PriceKind? = nil,
                         categoryLine: String? = nil, titleOverride: String? = nil,
-                        dimensionsLine: String? = nil,
+                        dimensionsLine: String? = nil, useVariant: Bool = NewSurface.isOn,
                         signature: String = NewSurface.isOn ? ListingSignature.current() : "") -> (title: String, text: String) {
+        // WW-0090 (nur neue Oberfläche): eigene Fassung der KI für diesen Marktplatz, sonst wie bisher `listing`.
+        // Danach greifen dieselben Regeln (Belegregel, Titel-Länge, Angaben-Liste) wie für `listing`.
+        let analysis = useVariant ? ListingVariants.applied(analysis, for: platform) : analysis
         let unsure = Set(factsToConfirm(analysis).filter(\.isUnsure).map(\.id))
         /// Unsichere Angabe nur, wenn der Verkäufer sie einzeln bestätigt hat; sonst wie bisher nur mit Fundstelle.
         func include(_ id: String, _ value: String, _ evidence: String?) -> Bool {
