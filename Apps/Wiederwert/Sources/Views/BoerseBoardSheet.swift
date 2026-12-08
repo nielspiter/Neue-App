@@ -113,7 +113,8 @@ struct BoerseBoardSheet: View {
                                 edits: [:], editsOwner: item.id)
                 .id(queue[position])
                 // WW-0104: Fortschritt („2 von 6“) bei jedem Schritt ansagen.
-                .onAppear { Announce.say(T("board.progress", position + 1, queue.count)) }
+                // WW-0123: nach dem Bildschirmwechsel, sonst verschluckt VoiceOver die Ansage.
+                .onAppear { Announce.sayAfterTransition(T("board.progress", position + 1, queue.count)) }
                 .safeAreaInset(edge: .bottom) {
                     VStack(spacing: 4) {
                         Text(T("board.progress", position + 1, queue.count)).textRole(.note).foregroundStyle(Color.quietText)

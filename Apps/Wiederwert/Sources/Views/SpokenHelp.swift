@@ -15,6 +15,15 @@ enum Announce {
         AccessibilityNotification.Announcement(text).post()
     }
 
+    /// WW-0123: Pause, bevor nach einem Bildschirmwechsel angesagt wird (VoiceOver liest sonst zuerst den neuen Titel).
+    static let transitionDelay: TimeInterval = 0.8
+
+    /// Ansage nach einem Bildschirmwechsel.
+    static func sayAfterTransition(_ text: String) {
+        guard speaks(text: text) else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + transitionDelay) { say(text) }
+    }
+
     /// „Beschreibung kopiert“.
     static func copiedText(field: String) -> String { T("a11y.copied", field) }
 

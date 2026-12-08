@@ -147,7 +147,7 @@ struct BoerseAssistantView: View {
                 }
                 if steps.isEmpty {
                     // WW-0106: Ohne Auswertung gibt es nichts zu kopieren: eigener Hinweis mit Weg zurück statt leerer Karte.
-                    QuietNoticeCard(notice: .assistantNoFacts(boerse: boerse.name), surfaced: true) { _ in dismissView() }
+                    QuietNoticeCard(notice: .assistantNoFacts(boerse: boerse.name), surfaced: true, announces: false) { _ in dismissView() }
                 } else {
                 mainButton(action, style: style)
                 VStack(alignment: .leading, spacing: 0) {

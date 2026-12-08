@@ -109,7 +109,7 @@ struct StackView: View {
                     } else if newSurface {
                         if let item = stale.first,
                            let notice = QuietNotice.stale(of: item, wanted: staleReminder, showPrice: showPrice, withAction: true) {
-                            QuietNoticeCard(notice: notice, surfaced: true, onAction: { _ in opened = item })
+                            QuietNoticeCard(notice: notice, surfaced: true, announces: false, onAction: { _ in opened = item })
                         }
                     } else if showPrice, let item = stale.first, let lower = Selling.staleSuggestion(of: item) {
                         NavigationLink { StackItemView(item: item).id(item.id) } label: {
@@ -130,7 +130,7 @@ struct StackView: View {
                     }
                     if items.isEmpty, newSurface {
                         // WW-0019: erster Start ohne Teile, mit dem ersten Schritt als Knopf.
-                        QuietNoticeCard(notice: .firstStart(), onAction: { _ in onScan() })
+                        QuietNoticeCard(notice: .firstStart(), announces: false, onAction: { _ in onScan() })
                     } else if items.isEmpty {
                         Card(padding: 16) {
                             VStack(alignment: .leading, spacing: 8) {
@@ -624,7 +624,7 @@ struct StackItemView: View {
                 }
                 // WW-0054: „liegt lange, Preis senken?“ im Teil, nur mit der neuen Oberfläche und eingeschalteter Erinnerung.
                 if NewSurface.isOn, let notice = QuietNotice.stale(of: item, wanted: staleReminder, showPrice: showPrice, withAction: false) {
-                    QuietNoticeCard(notice: notice, surfaced: true, onAction: { _ in })
+                    QuietNoticeCard(notice: notice, surfaced: true, announces: false, onAction: { _ in })
                 }
                 if let analysis = item.analysis {
                     ListingCheckCard(
