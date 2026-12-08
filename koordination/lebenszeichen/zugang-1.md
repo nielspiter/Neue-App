@@ -163,3 +163,4 @@
 - 2026-12-08T18:20Z · Dauerlauf Wiederwert: LIESMICH PR 490 eingemischt; Bewertung 17:30 abgelegt; WW-0160/0161 Sammel-PR 494 grün gemeldet; Restkontingent nicht ablesbar
 - 2026-12-08 19:16 UTC: eingemischt seit 18:16: GP 488 (Kern Ausweich-Wege), 493 (+492), 496 (Foto = 3 Tipper), 498; WW 494 (WW-0160/0161), 495, 497 (Übernahme-Analyse). Fotoläufe WW 48130532753 (legt gerade ab) und GP 48134594068 laufen; danach LIESMICH und Neubewertung. GP-Fragebogen um F15 (Messung, Geld) ergänzt.
 - 8.12.2026 19:45 UTC (Konto 1 Dauerlauf GainPlate): GP-0245–0248 eingemischt (Foto = 3 Tipper); Fotolauf 48134594068 abgelegt (27b7fc55); LIESMICH PR 500. Keine CI-Läufe aktiv.
+- 2026-12-08T19:49Z · Dauerlauf Wiederwert: SOLL-Abgleich (495) und Übernahme-Analyse (497) gemeldet; LIESMICH 499; Bewertung 19:16 abgelegt; WW-0163/0164 Sammel-PR 501 grün; Restkontingent nicht ablesbar
