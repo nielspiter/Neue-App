@@ -45,7 +45,7 @@ final class StreamingAnalysisTests: XCTestCase {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [Replay.self]
         return AnalysisClient(
-            appID: "stream-\(UUID().uuidString)",
+            appID: "teile-\(UUID().uuidString)",
             proxy: ProxyConfig(baseURL: URL(string: "https://proxy.invalid"), sharedSecret: "x"),
             session: URLSession(configuration: configuration)
         )
@@ -134,7 +134,7 @@ final class StreamingAnalysisTests: XCTestCase {
         XCTAssertEqual(item.title, "Zweiter Versuch")
         XCTAssertEqual(Replay.bodies.count, 2)
         // Der Rückfall fragt wie bisher, ohne Strom.
-        XCTAssertFalse(Replay.bodies[1].contains("stream"))
+        XCTAssertFalse(Replay.bodies[1].contains(#""stream":"#))
     }
 
     func testStreamWithoutFinalLineFallsBack() async throws {
@@ -168,6 +168,6 @@ final class StreamingAnalysisTests: XCTestCase {
     func testPlainAnalysisStillSendsNoStreamField() async throws {
         Replay.replies = [.init(status: 200, contentType: "application/json", body: #"{"result":{"title":"x"}}"#)]
         _ = try await client().analyze(Item.self, imageJPEG: Data([9]))
-        XCTAssertFalse(Replay.bodies[0].contains("stream"))
+        XCTAssertFalse(Replay.bodies[0].contains(#""stream":"#))
     }
 }
