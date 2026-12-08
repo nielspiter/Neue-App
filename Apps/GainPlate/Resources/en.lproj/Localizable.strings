@@ -4859,6 +4859,10 @@
 "gp182.gap.below" = "Today %@ below plan.";
 "gp182.goal" = "Plan: %1$@ in %2$@. The dashed line shows the rest of the way.";
 "gp182.a11y" = "Plan and trend compared";
+"gp189.micro.value" = "%1$@ %2$@";
+"gp189.daysheet.micros" = "More nutrients";
+"gp189.water.row" = "Water: %d glasses";
+"gp189.water.row.hint" = "Opens “Log water”.";
 "gp188.one" = "After your next weigh-in, your trend appears here next to your plan.";
 "gp188.two" = "After two weigh-ins, your trend appears here next to your plan.";
 "ns.language" = "Language";

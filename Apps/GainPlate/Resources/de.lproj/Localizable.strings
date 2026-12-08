@@ -4859,6 +4859,10 @@
 "gp182.gap.below" = "Heute %@ unter dem Plan.";
 "gp182.goal" = "Plan: %1$@ im %2$@. Die gestrichelte Linie zeigt den restlichen Weg.";
 "gp182.a11y" = "Plan und Verlauf im Vergleich";
+"gp189.micro.value" = "%1$@ %2$@";
+"gp189.daysheet.micros" = "Weitere Nährwerte";
+"gp189.water.row" = "Wasser: %d Gläser";
+"gp189.water.row.hint" = "Öffnet „Wasser eintragen“.";
 "gp188.one" = "Ab deiner nächsten Wiegung siehst du hier deinen Verlauf neben dem Plan.";
 "gp188.two" = "Nach zwei Wiegungen siehst du hier deinen Verlauf neben dem Plan.";
 "ns.language" = "Sprache";

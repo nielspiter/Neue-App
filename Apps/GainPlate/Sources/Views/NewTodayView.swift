@@ -186,7 +186,9 @@ struct NewTodayView: View {
                 QuickAddView(day: target.day, slotID: target.slotID)
             }
             .sheet(isPresented: $showsDaySheet) {
-                NewDaySheet(summary: summary, plan: planStore.plan)
+                NewDaySheet(summary: summary, plan: planStore.plan,
+                            micros: Z2TileVariant.current()?.showsMicrosInDaySheet == true
+                                ? Z2TileVariant.slimMicros(NewTodayMicros.make(meals: todayMeals)) : nil)
                     .presentationDetents([.medium, .large])
             }
         }
