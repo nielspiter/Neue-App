@@ -1,6 +1,6 @@
 # Soll-Konzept: Wiederwert
 
-Stand: 6.12.2026 (nahe Fassung nachgetragen; Rest 5.12.) · Messlatte-Fassung: 3.2 · Code-Stand: `claude/project-thread-e4wcma` @ `382c779e`
+Stand: 8.12.2026 (Abschnitt 0: Abgleich mit dem Masterplan Nr. 1); 6.12.2026 (nahe Fassung); Rest 5.12. · Messlatte-Fassung: 3.2 · Code-Stand: `claude/project-thread-e4wcma` @ `382c779e`
 (nur gelesen; TestFlight Build 116 laut Auftrag DA-0023, im Repo nicht belegt) · Punktzahl: zuletzt geprüft 86,5 von 100 (Prüf-Strang, F3.2, 30.11.2026 00:25 UTC, gegen die alte Fassung; diese
 Fassung ist **nicht bewertet**) · Vermerk: **Vorsprung ungeprüft** (nicht von Menschen bestätigt)
 
@@ -21,6 +21,66 @@ hinter dem Schalter `NewSurface` (`Sources/NewSurface.swift`): in TestFlight ab 
 Freigabe“; der Inhaber hat am 6.12. entschieden, die neue Fassung gleich in TestFlight anzusehen (Kommentar in
 `NewSurface.swift`). Die eigene Gestaltung (Stufe 2) bleibt erst nach dem Ja des Inhabers. Was sich dadurch geändert hat,
 steht in Abschnitt 16.
+
+## 0. Abgleich mit dem Masterplan Nr. 1 (WW-0162, 8.12.2026)
+
+Grundlage: `docs/masterplan/Wiederwert-Masterplan.html` Nr. 1 (7.12.2026, 23:50; Regelzweig `cznay1`), „die einzige gültige
+Grundlage; gebaut wird nur, was dort steht“. Code-Stand dieses Abgleichs: `claude/project-thread-e4wcma` @ `b0028aa6`
+(WW-0160/0161 eingemischt). Was der Masterplan festlegt und hier fehlte oder veraltet war, steht in 0.1; was am Inhaber
+hängt, steht in 0.2 mit beiden Fassungen; 0.3 trennt, was ohne Inhaber geht, von dem, was Inhaber, Geld oder Gerät braucht.
+Wo die Abschnitte 1 bis 17 dem widersprechen, gilt dieser Abschnitt.
+
+### 0.1 Masterplan gegen Soll und Code
+
+| Masterplan | Stand im Soll vorher | Stand im Code (Fundstelle) | Bewertung |
+| --- | --- | --- | --- |
+| Ziel: „die beste App fürs Weiterverkaufen am iPhone: Foto rein, fertiges Inserat raus, mit einem Tipp auf mehrere Börsen“, Cal-AI-ruhig mit Violett | Anspruch (Abschnitt 1) nennt Inseratsentwurf und Übergabe, nicht „mit einem Tipp auf mehrere Börsen“ | Stapel, Häkchen-Tafel Artikel × Börsen (`Views/BoerseBoardSheet.swift`), Börsen-Assistent je Börse (`Views/BoerseAssistantView.swift`); Violett `Design/SurfaceStyle.swift` | **nachgetragen:** Ziel ist ein Tipp auf mehrere Börsen; heute Übergabe je Börse mit Assistent, nicht automatisch |
+| E1 Wiederwert vor GainPlate bei Engpass | fehlte | CI: „Vorrang GainPlate abwarten“ (umgekehrt für Fotoläufe) | Arbeitsregel, kein App-Inhalt |
+| E2 Übergabe wie clasify: Anmelden im App-Fenster, eigene Verantwortung, kein Kopieren als Hauptweg | Abschnitt 13 nennt Kopieren und Teilen als Hauptweg | Kopier-Assistent ist heute der Hauptweg; App-Fenster (Kleinanzeigen) in Probe bei Zugang 2 (Paket WW-0083 offen) | **veraltet → nachgetragen:** Ziel App-Fenster; Kopieren wird Notweg (0.3) |
+| E3 alle Börsen: Kleinanzeigen, eBay, Flinkanzeigen, Vinted, willhaben, Ricardo, tutti | nur Vinted, Kleinanzeigen, eBay | alle sieben angelegt (`Sources/Boerse.swift:100-101`, je Land); Verbinden nur eBay über Schnittstelle (ohne Schlüssel unsichtbar) | nachgetragen |
+| E5 Sicherheit: kein Passwort bei uns, nur auf Tipp, Tagesgrenze, Ausschalter je Börse | fehlte | `Sources/BoerseSafety.swift` (Tagesgrenze 10 als Annahme, Ausschalter, Zustimmung mit Datum; WW-0084) | erfüllt im Code, Grenze 10 ist Annahme |
+| E6 Probe Kleinanzeigen im eigenen Konto | fehlte | Zugang 2 (Mac): Anmelden, Titel, Text, Preisart, Ort klappen; Foto wird abgelehnt | offen, nicht in diesem Zweig |
+| E7 Reihenfolge DE iPhone → iPad/Mac (iCloud) → AT → CH → weitere | fehlte | Länder-Auswahl vorbereitet (`BoerseCountry` de/at/ch) | nachgetragen; iPad/Mac/iCloud nicht gebaut |
+| E8 keine zentrale Datenbank, keine Web-Fassung | deckt sich (Bestand nur auf dem iPhone) | Datenblatt `APP.md` | erfüllt |
+| E10 Fotos automatisch an die Börse, ohne Schutz der Börse zu umgehen | fehlte | Fotos werden vor dem Öffnen in „Fotos“ abgelegt (`BoersePhotoHook`, WW-0073); Hochladen im App-Fenster offen (E6) | teilweise |
+| Kern: 3 Schritte (Fotos auch aus der Galerie, mehrere auf einmal; fertiges Inserat mit gesetztem Preis; veröffentlichen) | Galerie-Mehrfachwahl fehlte | „Fotos sortieren“ (`Views/PhotoStackSheet.swift`, bis 40 Artikel/120 Fotos); Preis vorgewählt aus der Orientierung mit Spanne und Stufe (`ResultPreselect.swift`, WW-0147); veröffentlichen nur eBay (Schlüssel) | teilweise (Veröffentlichen) |
+| Kaskade: Stapel ab 2, Häkchen-Tafel ab 2 Börsen, Preise mehrerer senken/erhöhen, „verkauft, überall weg“, Voreinstellungen ab dem 3. Inserat | Stapel ja, Rest fehlte | Stapel; Häkchen-Tafel; `BulkPrice`; „verkauft, überall weg“ (`SoldElsewhere`); **Voreinstellungen: Börsen-Einrichtung schon beim ersten Weitergeben** (`Views/ItemResultView.swift:1069-1071`, `BoerseSetup.needsSetup`) | Abweichung: Einrichtung zu früh (0.3, ohne Inhaber machbar) |
+| Aussehen: Start mit großer Zahl und antippbaren Kacheln, ein Hauptknopf je Seite, Violett | teilweise | Stapel-Kopf mit Zahl und Filtern (`StackCountFilters`); ein Hauptknopf (`SurfacePrimaryButtonStyle`) | im Code; am Gerät unbelegt |
+| Raus aus dem Hauptweg: Kopier-Assistent nur Notweg, Teilen als Hauptknopf, Einrichtungsfragen vor dem ersten Inserat, Pflicht „Preis ergänzen“ | fehlte | Teilen-Knopf ist Hauptknopf; Kopier-Assistent noch Hauptweg je Börse (bis App-Fenster da ist); Einrichtung vor dem ersten Weitergeben (siehe Kaskade); „Preis ergänzen“ entfällt durch vorgewählten Preis | teilweise |
+| Später: Nachrichten, Auffrischen, Web, Händler | deckt sich mit 13.2/13.3 | nicht gebaut | erfüllt (bewusst nicht) |
+| Meilensteine: Probe bis 14.12., erste Fassung 2.–6.1., voller Umfang DE 29.1.–4.2. | fehlte | – | nachgetragen, Schätzung des Masterplans |
+
+### 0.2 Offene Entscheidungen des Inhabers (beide Fassungen)
+
+| Nr. | Frage | Heute im Code | Vorschlag (nicht entschieden) |
+| --- | --- | --- | --- |
+| F1 | Eine App mit Ländereinstellung statt einer je Land | eine App, Länder de/at/ch vorbereitet | ja, eine App (Masterplan) |
+| F2 | Erste Fassung schmal mit Kleinanzeigen und eBay | Übergabe an Vinted, Kleinanzeigen, eBay per Teilen/Kopieren; eBay-Veröffentlichen nur mit Schlüssel | ja (Masterplan) |
+| F3 | Preis des Abos | Beispielpreise 4,99 €/Monat, 39,99 €/Jahr, 7 Tage Test (`Sources/Recipe.swift`, nur Bildschirmfotos) | Prüfliste `docs/branche/zugang2/Wiederwert-preismodell-pruefliste.md`: 8,99 €/Monat oder 62,99 €/Jahr (Variante B); offen |
+| F4 | Wann bei Kleinanzeigen und willhaben anfragen | – | nach der ersten Fassung (Masterplan) |
+| F5 | Firma und Versicherung | – | sobald Einnahmen fließen |
+| – | Neue Oberfläche für alle freigeben (`NewSurface.released`) | `false`: TestFlight ein, App Store aus (`Sources/NewSurface.swift:9`) | erst nach Freigaberegel der Messlatte und Ja |
+| – | Stärkeres KI-Modell (Messlatte Nr. 25) | kleines Modell scharf, stärkeres vorbereitet (`proxy/src/recipes/resale.ts`, Kommentar „Umstellen entscheidet der Inhaber“) | nach dem Direktvergleich (Prüfplan `docs/branche/zugang2/Wiederwert-direktvergleich-pruefplan.md`) mit Kosten je Auswertung vorlegen |
+| – | Datenschutzseite (A17) | Seite verlinkt, Inhalt beim Inhaber (Rechtstexte-Abo, E9) | Block 1 des Masterplans |
+| – | Tagesgrenze beim Veröffentlichen | 10 je Tag (Annahme, `BoerseSafety.dailyLimit`) | bestätigen oder ändern |
+
+### 0.3 Ohne Inhaber machbar gegen braucht Inhaber, Geld oder Gerät
+
+**Ohne Inhaber machbar (Code und Doku, nur `Apps/Wiederwert`):**
+- Börsen-Einrichtung erst ab dem dritten Inserat statt beim ersten Weitergeben (Masterplan „Voreinstellungen ab dem 3. Inserat“, „Einrichtungsfragen raus aus dem Hauptweg“); bis dahin sinnvolle Vorgaben (Land, gewählte Marktplätze aus dem Fragebogen).
+- Kopier-Assistent sichtbar als Notweg kennzeichnen, sobald ein App-Fenster je Börse da ist (hängt an E6, Zugang 2).
+- Belegfotos und Neubewertungen nach jedem Block (laufend).
+- Prüfpläne: Direktvergleich (A16, abgelegt), Wiederholungsmessung A9 (gleiches Foto zweimal) vorbereiten.
+
+**Braucht Zugang 2 oder Gerät (kein Auftrag an den Inhaber):**
+- Probe Kleinanzeigen im App-Fenster (WW-0083) und Ändern/Löschen (WW-0086), Foto-Hochladen (E10).
+- Sichtprüfung der verschlüsselten Belegfotos (Prüfvermerk in `docs/qualitaet/Wiederwert/LIESMICH.md`).
+- Direktvergleich mit allgemeiner KI (Vermittler-Schlüssel), Messung A9.
+- Gerätetests: W-12-Tabelle (`APP.md`), größte Schrift, VoiceOver, Sicherung einlesen unter iOS 17 (`APP.md`, „Noch offen“).
+
+**Braucht den Inhaber oder Geld (gebündelt in den Blöcken des Masterplans):**
+- F1 bis F5 (0.2), Abo-Preis in App Store Connect, Datenschutzseite/Rechtstexte-Abo, eBay-Entwicklerkonto und Schlüssel,
+  Modellwahl (Kosten), Freigabe der neuen Oberfläche, Ja zum Einreichen.
 
 ## 1. Anspruch (ein enger, prüfbarer Satz)
 
