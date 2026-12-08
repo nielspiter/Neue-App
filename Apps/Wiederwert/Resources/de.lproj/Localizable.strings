@@ -84,6 +84,15 @@
 "result.brandUnsure" = "Marke nicht sicher erkannt";
 "result.condition" = "Zustand";
 "result.markets" = "Wo verkaufen?";
+/* WW-0088: Galerie mit Mehrfachwahl */
+"photos.card.title" = "Fotos (%1$d von %2$d)";
+"photos.main" = "Haupt";
+"photos.toFront" = "Als Hauptfoto";
+"photos.remove" = "Entfernen";
+"photos.add" = "Fotos hinzufügen";
+"photos.note" = "Du wählst in der Galerie mehrere Bilder auf einmal; Wiederwert sieht nur diese. Sie bleiben in der App auf diesem Gerät, bis du sie bei einer Börse einstellst.";
+"photos.a11y" = "Foto %d";
+"photos.a11y.main" = "Foto %d, Hauptfoto";
 "result.tips" = "So holst du mehr heraus";
 "result.start" = "Verkauf starten";
 "result.disclaimer" = "Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden.";
@@ -212,6 +221,14 @@
 "earn.badges" = "Abzeichen";
 "profile.selling" = "Verkaufen";
 "profile.goal" = "Sparziel";
+/* WW-0094: Deine Handschrift */
+"signature.ask.title" = "Ein fester Satz am Ende jedes Inserats?";
+"signature.ask.body" = "Zum Beispiel „Tierfreier Nichtraucherhaushalt.“ Wiederwert hängt ihn künftig an jeden Text an. Ändern kannst du ihn im Profil.";
+"signature.placeholder" = "Dein Satz (freiwillig)";
+"signature.save" = "Übernehmen";
+"signature.none" = "Kein Satz";
+"signature.profile" = "Fester Satz am Ende";
+"signature.profile.note" = "Steht am Ende jedes Inseratstexts. Bleibt in der App auf diesem Gerät und geht nicht zur KI-Auswertung.";
 "profile.redo" = "Begrüßung neu starten";
 "profile.independent" = "Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Die grobe Preisorientierung ist keine Vorhersage.";
 "paywall.headline" = "Mehr Teile fotografieren und inserieren";
@@ -480,6 +497,8 @@
 "result.open.platform" = "Foto sichern und %@ öffnen";
 "common.done" = "Fertig";
 "tab.bargain" = "Angebot prüfen";
+/* WW-0096: eine große Zahl */
+"stack.ready.money" = "liegen bereit (deine bestätigten Preise, noch nicht verkauft)";
 "stack.total" = "Bestätigte Inseratspreise";
 "paywall.free" = "Ohne Abo bleiben Stapel, Inserate und Verkaufsplan für deine gespeicherten Teile erhalten, auch nach den 3 Gratis-Teilen.";
 "paywall.free.new" = "Ohne Abo bleiben Stapel, Entwürfe und Verkaufsplan für deine gespeicherten Teile erhalten, auch nach den %d Gratis-Teilen.";
@@ -994,6 +1013,7 @@
 "allcheck.confirm" = "Bestätigen und weiter";
 "allcheck.done.one" = "Fertig: 1 Teil geprüft.";
 "allcheck.done.many" = "Fertig: %d Teile geprüft.";
+"allcheck.empty" = "Nichts zu prüfen: Bei allen Teilen sind die Angaben schon bestätigt.";
 /* WW-0097: Preis-Vorliebe */
 "pricePref.title" = "Vorgewählter Preis";
 "pricePref.lower" = "Etwas günstiger";
