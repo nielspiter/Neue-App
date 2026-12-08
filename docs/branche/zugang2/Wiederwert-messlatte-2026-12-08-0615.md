@@ -13,7 +13,7 @@ Maßstab: `docs/MESSLATTE.md` Fassung 3.2 (Regelzweig `cznay1`, unverändert sei
 
 - **Von den 30 Lücken der ersten Bewertung:** 26 geschlossen, 4 teilweise (1, 23, 24, 26 mit neuer Leistungs-Lücke), 0 offen. Die Pakete haben fast alles getroffen, was vorgeschlagen war.
 - **Warum die gezählte Zahl kaum steigt:** Die Belegregel zählt „erfüllt“ nur aus Code als „teilweise“. Es gibt weiter **kein einziges gültiges Belegfoto** am Stand, und die CI baut Wiederwert noch immer nicht (`scripts/aktive_apps.txt`: nur GainPlate bis etwa 9.12.; `scripts/changed_apps.sh` filtert Wiederwert auch bei `workflow_dispatch` heraus). Gebaut und getestet wurde jedes Paket trotzdem: Für jedes gibt es einen grünen Nachweis-Lauf auf macOS auf einem Wegwerf-Zweig (`claude/konto1-ww-XXXX-lauf` = PR-Kopf, `scripts/aktive_apps.txt` nur auf „Wiederwert“ umgestellt), u. a. WW-0102 47978663713 (623 Tests), WW-0106 47979583298 (633), WW-0105 47979363798 (631), WW-0108 47979882848 (633), WW-0107 47979752655 (632), WW-0111 47980820147 (634), WW-0113 47985092927 (660), WW-0109 47982375646 (655), WW-0112 47981343840 (645), WW-0110 47982603016 (662), WW-0116 47993274642 (661), WW-0103 47997335461 (685), WW-0104 47997340401 (690, alle 0 Fehler). Laut Koordinator ist der Baum von e4wcma nach dem letzten Einmischen gleich dem Stand des Laufs 47997340401. Die Haupt-CI von e4wcma selbst baut Wiederwert wegen der Pause weiter nicht. (Korrektur von Konto 1 zur Aussage des Prüfers, der die Wegwerf-Läufe nicht kannte.) Viele der neuen Tests prüfen außerdem nur den Quelltext auf Wörter (`#filePath`-Tests), nicht das Verhalten.
-- **Sperrpunkte:** A12 ist im Code jetzt erfüllt (vorgewählter Preis bleibt am Teil offen). A19 bleibt teilweise (nie gebaut, neue Leistungs- und Datenverlust-Risiken, siehe Lücken 1, 4, 5). A21 und A20 sind im Code erfüllt, aber nicht fotografiert. **Freigabe: nein.**
+- **Sperrpunkte:** A12 ist im Code jetzt erfüllt (vorgewählter Preis bleibt am Teil offen). A19 bleibt teilweise (am Gerät unbelegt, neue Leistungs- und Datenverlust-Risiken, siehe Lücken 1, 4, 5). A21 und A20 sind im Code erfüllt, aber nicht fotografiert. **Freigabe: nein.**
 - **Code-Urteil 81,1 liegt weiter unter 85.** Die Stufe „Einreichbar“ fehlt also schon vor den Belegen.
 - **Wichtig:** Alle Barrierefreiheits-Verbesserungen gelten nur mit der neuen Oberfläche. Im App Store ist sie ab Werk aus (`Sources/NewSurface.swift`, `released = false`), dort bleibt alles wie am 8.12. früh.
 
@@ -39,7 +39,7 @@ Schema: 2 = erfüllt, 1 = teilweise, 0 = offen. „Code“ ist das Urteil aus de
 | A14 | 2 | 1 | Unverändert. | `Views/AfterSharePage.swift` |
 | A15 | 2 | 1 | Neu dazu: Sammel-Vorschlag „Preise ansehen“ bei mehreren Ladenhütern (WW-0113), Geld-Ziel je Monat. | `Views/StackView.swift:102-109`, `Views/OtherViews.swift:29-44` |
 | A16 | 1 | 1 | Direktvergleich fehlt (Nr. 24). | – |
-| A17 | 1 | 1 | Besser: PLZ im Datenblatt, Abfang-Test zusätzlich mit neuer Oberfläche. Aber: Test nie gelaufen; Datenblatt sagt „1 bis 3 Fotos“, der Fotostapel schickt bis zu 4 (Lücke 6); Datenschutzseite hat 4 falsche Sätze (`docs/DATENSCHUTZ_ABGLEICH.md`, wartet auf den Inhaber). | `Tests/WW0107DataSheetTests.swift:6-19`, `APP.md:148`, `Sources/PhotoStack.swift:13` |
+| A17 | 1 | 1 | Besser: PLZ im Datenblatt, Abfang-Test zusätzlich mit neuer Oberfläche. Aber: Test nur im Nachweis-Lauf, nicht in der Haupt-CI; Datenblatt sagt „1 bis 3 Fotos“, der Fotostapel schickt bis zu 4 (Lücke 6); Datenschutzseite hat 4 falsche Sätze (`docs/DATENSCHUTZ_ABGLEICH.md`, wartet auf den Inhaber). | `Tests/WW0107DataSheetTests.swift:6-19`, `APP.md:148`, `Sources/PhotoStack.swift:13` |
 | A21 ⛔ | 2 | 1 | Unverändert. | `Localizable.strings` `core.consent.*` |
 | A18 | 1 | 1 | Unverändert (Frage „Erfahrung“ ohne sichtbaren Nutzen). | `Sources/Recipe.swift:14-76` |
 | A19 ⛔ | 1 | 1 | Abgeschnittenes bei größter Schrift im Code weitgehend behoben (Lücken 3–9 der ersten Bewertung). Weiter teilweise: am Gerät unbelegt (nur Simulator-Tests im Nachweis-Lauf 47997340401), neue Risiken für Hänger/Absturz (Sicherung im Hauptfaden, Originalfotos im Fotostapel) und neue enge Stellen (Lücken 4, 5, 9). | `scripts/aktive_apps.txt`; Abschnitt 5 |
@@ -86,7 +86,7 @@ Code 46/62 → 29,7. Gezählt 28/62 → 18,1.
 | Einnahmen | Monatsliste bei AX-Größen, Kurve als Satz | – |
 | Fotos sortieren (`PhotoStackSheet`, neu) | Zeilen mit VoiceOver-Aktionen, Fortschritt sichtbar | Zusammenlegen/Trennen/„Passt so“ nur über langes Drücken; „Bitte prüfen“ ohne sichtbaren Weg; Ergebnis und Fehlzahl nicht angesagt – Lücke 8 |
 | Sicherung (`BackupView`, neu) | Systemformular mit Worten | Kein Lade-Zustand, Ergebnis nicht angesagt – Lücke 4 |
-| Ganze App | Ansagen, Erhöhter Kontrast, Layout-Regeln mit Tests | Alle Tests nur Regeln oder Quelltext-Suche; kein Lauf (CI-Pause) |
+| Ganze App | Ansagen, Erhöhter Kontrast, Layout-Regeln mit Tests | Alle Tests nur Regeln oder Quelltext-Suche; Läufe nur als Wegwerf-Nachweis (Haupt-CI pausiert) |
 
 ## 5. Lücken, die ohne Niels, Gerät, Schlüssel oder Geld im Code behebbar sind
 
