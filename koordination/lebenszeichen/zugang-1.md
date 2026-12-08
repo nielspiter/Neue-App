@@ -99,3 +99,4 @@
 2026-12-08 00:15 UTC | Konto 1 Dauerlauf Wiederwert: gebaut WW-0082 (Häkchen-Tafel), WW-0081 mit Vermittler-Tausch (Vertrag PR 323), DA-Z2-0017 (auf PR 270); Nachweis-Läufe für 0081, 0082, 0088, 0090, 0091, 0094, 0096, 0097, DA-Z2-0017, PR 270 in der CI | Rest: nicht ablesbar
 2026-12-08 00:25 UTC | Konto 1 Dauerlauf GainPlate: Masterplan Nr. 1 und Fragebogen Durchlauf 1 angelegt; GP-0175 grün (PR 322), GP-0172 Push grün (PR 310); GP-0178 PR 324 in der CI; gebaut 0179–0184, 0185 zurückgehalten bis F1
 - 2026-12-08 01:20 UTC Wecker: Wächter gestartet; PR 310, 322, 324–327 eingemischt; Mac-Engpass: GainPlate auf 1 PR gedrosselt, Wiederwert-Dauerlauf neu angestoßen.
+2026-12-08 01:35 UTC | Konto 1 Dauerlauf GainPlate: zusammengeführt seit Masterplan 0172, 0175, 0177–0182; GP-0183 grün (PR 329); GP-0184 PR 332 als einziger GainPlate-Lauf (Mac-Engpass, Wiederwert Vorrang); gebaut 0186, 0185 zurückgehalten bis F1
