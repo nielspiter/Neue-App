@@ -29,6 +29,8 @@ struct NewTodayView: View {
     @State private var showsDaySheet = false
     /// GP-0181: ganzer Kalender (Woche, Monat, Jahr).
     @State private var showsCalendar = false
+    /// GP-0175: Serie auf „Heute“ ausgeblendet.
+    @AppStorage(Z2StreakSwitch.hiddenKey) private var streakHidden = false
     private var day: Date { NewTodayWeek.chosenDay(selectedDay) }
     /// D189: Wasser-Karte nur, wenn „Wasser erfassen“ eingeschaltet ist.
     @AppStorage(EverydaySettings.waterOnKey) private var waterOn = EverydaySettings.waterOn
@@ -160,6 +162,11 @@ struct NewTodayView: View {
                     } else {
                         ForEach(todayMeals) { meal in mealEntry(meal) }
                     }
+                }
+                // GP-0172: Erfassungsstand nur an vergangenen Tagen (Stufe 2), öffnet `DayStatusSheet`.
+                if Z2DayStatusLink.shows(day: day, now: .now, on: isStage2) {
+                    Z2DayStatusRow(day: day, dayMeals: todayMeals)
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
                 // GP-0119: Ideen unter der Eintragsliste (nur Stufe 2, heute, nie im Schutzfall; Regel `NewTodayIdeas`).
                 NewTodayIdeasCard(allMeals: meals, dayMeals: todayMeals, isToday: isToday, stage2: isStage2,
@@ -296,7 +303,9 @@ struct NewTodayView: View {
 
     /// Kopf mit dem Serien-Zähler rechts (nur Stufe 2, nie im Schutzfall und in der Pause; Regel in `Z2Streak`).
     @ViewBuilder private var headerWithStreak: some View {
-        if Z2Streak.shows(stage2: Z2Streak.isStage2(), plan: planStore.plan, gate: gate) {
+        // GP-0175: Serie lässt sich ausblenden (Schalter im Serien-Blatt und unter „Heute anpassen“).
+        if Z2StreakSwitch.shows(streakAllowed: Z2Streak.shows(stage2: Z2Streak.isStage2(), plan: planStore.plan, gate: gate),
+                                hidden: streakHidden) {
             HStack(alignment: .top, spacing: style.spacing.s) {
                 header
                 Z2StreakChip(dates: visibleMeals.map(\.date))

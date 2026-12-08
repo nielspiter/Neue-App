@@ -5280,3 +5280,10 @@
 "gp171.quiet" = "Körpermaße und Körperfett trägst du im Bereich „Körper“ ein.";
 "gp171.all" = "Alle Körperwerte";
 "gp171.all.hint" = "Öffnet den Bereich „Körper“ mit allen Körperwerten.";
+
+/* GP-0175: Serie abschaltbar (Stufe 2) */
+"gp175.toggle" = "Serie auf „Heute“ zeigen";
+"gp175.toggle.d" = "Zählt Tage mit Eintrag. Ausblenden ändert nichts an deinen Einträgen und Abzeichen.";
+/* GP-0172: Erfassungsstand vergangener Tage (Stufe 2) */
+"gp172.line" = "Erfassungsstand: %@";
+"gp172.hint" = "Öffnet „Erfassungsstand“: vollständig, unvollständig oder nichts gegessen.";
