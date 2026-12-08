@@ -295,7 +295,7 @@ p8-hilfe-suche -shotStage 2 -seedDemo YES -startTab profile -showHelpCenter YES 
 # Stufe-2-Seiten: privat-s2-fehler- privat-s2-leer- privat-s2-mengen- privat-s2-gewicht- privat-s2-verlauf- privat-s2-ziele- privat-s2-xxl-
 #   privat-teller- privat-tempo- privat-wasser- privat-bmi- privat-willkommen- privat-plan- privat-hilfe- privat-z2- privat-d232-
 # Große Schrift und Dunkel: privat-ax3- privat-xxl- privat-d274-
-# Pflicht-Belegfotos 1, 5, 6 der neuen Oberfläche (GP-0199, Zuordnung in Z2BelegShots): privat-s2-beleg-
+# Pflicht-Belegfotos 1, 2, 5, 6 der neuen Oberfläche (GP-0199, GP-0201, Zuordnung in Z2BelegShots): privat-s2-beleg-
 # Schutzfall: privat-schutz-
 # Sammel-Listen je Paket: privat-d282- privat-d291- privat-gp0114- privat-gp0117- privat-gp0120- privat-gp0121- privat-gp0152-
 # Nahe Fassung, je Nummer ein Bild: privat-n
@@ -758,9 +758,10 @@ dark
 privat-gp0120-sprache-dunkel -shotStage 0 -newSurface YES -surfaceStage2 YES -shotQuestion 1
 light
 # GP-0199: Pflicht-Belegfotos (MESSLATTE „Belegfotos“) der neuen Oberfläche, Stufe 2, hell. 3, 4, 7, 8 stehen schon in der Liste
-# (privat-s2-foto-ergebnis-*, privat-gp0152-eintrag-detail-*, privat-s2-xxl-). Foto 2 (Kamera mit Datenschutz-Satz) braucht
-# den Kern-Schalter -shotCameraPreview (kommt aus dem Kern-Strang). Privat: verschlüsselt nach qa/privat/, nie nach docs/screenshots.
+# (privat-s2-foto-ergebnis-*, privat-gp0152-eintrag-detail-*, privat-s2-xxl-). Foto 2 (Kamera mit GainPlates eigenem
+# Datenschutz-Satz, GP-0201) über den Kern-Schalter -shotCameraPreview. Privat: verschlüsselt nach qa/privat/, nie nach docs/screenshots.
 # Auswahl: [fotos:privat-s2-beleg-]
 privat-s2-beleg-1-zustimmung -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotConsent YES
+privat-s2-beleg-2-kamera -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCameraPreview YES
 privat-s2-beleg-5-abo -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -npRow subscription
 privat-s2-beleg-6-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES

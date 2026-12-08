@@ -1,8 +1,8 @@
 import XCTest
 @testable import GainPlate
 
-/// GP-0199: Die acht Pflicht-Belegfotos der neuen Oberfläche sind in `screenshots.txt` vorhanden (außer Foto 2, das den
-/// Kern-Schalter für die Kamera braucht), und `-npRow` wirkt nur im Fotolauf.
+/// GP-0199: Die acht Pflicht-Belegfotos der neuen Oberfläche sind in `screenshots.txt` vorhanden (Foto 2 seit GP-0201),
+/// und `-npRow` wirkt nur im Fotolauf.
 final class Z2Gp0199BelegShotsTests: XCTestCase {
     private func list() throws -> [String: String] {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
@@ -18,7 +18,7 @@ final class Z2Gp0199BelegShotsTests: XCTestCase {
     func testEveryRequiredPhotoExistsInStage2() throws {
         let photos = try list()
         XCTAssertEqual(Z2BelegShots.pflichtfotos.map(\.nummer), Array(1...8))
-        for item in Z2BelegShots.pflichtfotos where item.nummer != 2 {
+        for item in Z2BelegShots.pflichtfotos {
             XCTAssertFalse(item.fotos.isEmpty, "Belegfoto \(item.nummer) ohne Foto")
             for prefix in item.fotos {
                 let hits = photos.filter { $0.key.hasPrefix(prefix) }
