@@ -142,3 +142,6 @@ Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schli
   Paket beheben soll. Nutzen ohne Punkt (Bewertung 18:15) und nur bei einem Anbieterwechsel nach dem Start sichtbar.
   Vorschlag: zusammen mit dem nächsten Datenmodell-Paket bauen oder sobald F3/Modellwahl (Block 2) einen Wechsel absehbar
   macht. Bis dahin nennt `Z2EntrySource` den Dienst aus der Info.plist; die Zeile sagt „Geschätzt mit …“, nicht „damals“.
+- 8.12.2026 18:35 UTC (Konto 1, Auftrag Koordinator): Fragebogen Durchlauf 1 um Karte **F15** ergänzt („Genauigkeit jetzt
+  schon einmal messen oder erst im Januar?“, aus GP-0239). Nummer F15, weil F13 (Vitaminlisten) und F14 (Apple-Test als
+  Gratis-Auswertung) im SOLL schon als Vorschläge stehen. Datei und Artefakt (Version 3) gleich; Spanne 9.–13.12.
