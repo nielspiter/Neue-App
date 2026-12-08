@@ -426,6 +426,9 @@
 "photoStack.ok" = "Passt so";
 /* WW-0117 */
 "photoStack.remove" = "Aus der Liste entfernen";
+/* WW-0124 */
+"photoStack.summary" = "%d Artikel gefunden.";
+"photoStack.summary.failed" = "%1$d Artikel gefunden, %2$d Fotos nicht geladen.";
 "board.next" = "Weiter zum nächsten";
 "board.finish" = "Fertig";
 "board.done" = "Alle Inserate sind vorbereitet.";

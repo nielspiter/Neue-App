@@ -84,6 +84,11 @@ enum PhotoStack {
         }
     }
 
+    /// WW-0124: Satz nach dem Sortieren („3 Artikel gefunden“, ggf. mit nicht geladenen Fotos).
+    static func summary(found: Int, failed: Int) -> String {
+        failed > 0 ? T("photoStack.summary.failed", found, failed) : T("photoStack.summary", found)
+    }
+
     /// Wie viele gewählte Fotos nicht geladen werden konnten (z. B. iCloud-Foto ohne Netz).
     static func failedCount(requested: Int, loaded: Int) -> Int { max(requested - loaded, 0) }
 
