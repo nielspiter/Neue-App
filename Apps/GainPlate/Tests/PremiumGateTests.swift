@@ -107,8 +107,8 @@ final class PremiumGateTests: XCTestCase {
     func testPricesAndTrialMatchTheDecision() {
         let subs = Recipe.config.subscriptions
         XCTAssertEqual(subs.trialDays, 14)
-        XCTAssertEqual(subs.sampleMonthlyPrice, 5.99, accuracy: 0.001)
-        XCTAssertEqual(subs.sampleYearlyPrice, 30.99, accuracy: 0.001)
+        XCTAssertEqual(subs.sampleMonthlyPrice, 8.99, accuracy: 0.001)
+        XCTAssertEqual(subs.sampleYearlyPrice, 29.99, accuracy: 0.001)
         // Die Bezahlseite nennt kein Gratis-Kontingent mehr.
         let note = Recipe.paywall().freeNote ?? ""
         XCTAssertFalse(note.contains("3 Fotos"))

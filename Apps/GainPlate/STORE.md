@@ -317,7 +317,7 @@ Fehlt: Fragebogen mit „Abnehmen“ ausgewählt und die Gesundheitsfrage davor 
 
 ## Prüfliste Abo am iPhone (TestFlight, ohne echtes Geld)
 
-Abos: `gainplate.premium.yearly` 30,99 € und `gainplate.premium.monthly` 5,99 €, beide mit 14 Tagen gratis (in App Store Connect angelegt,
+Abos: `gainplate.premium.yearly` 29,99 € und `gainplate.premium.monthly` 8,99 € (F9, in App Store Connect anpassen), beide mit 14 Tagen gratis (in App Store Connect angelegt,
 Lauf 46198174444). In TestFlight verlängert Apple stark beschleunigt, das Ende der Gratiszeit ist nach Minuten zu sehen.
 
 1. Ohne Abo auf den Foto-Knopf tippen: Statt der Kamera erscheint die Erklärung mit Beispiel und „Premium ansehen“. Auf der Bezahlseite prüfen: beide Preise, „14 Tage gratis“, Abbuchungstag, Schließen und Wiederherstellen sichtbar. Unter Plan › App und Daten › „Premium und Gutschein“ öffnet „Gutschein einlösen“ das Apple-Blatt (Codes erst nach dem Start im App Store).
