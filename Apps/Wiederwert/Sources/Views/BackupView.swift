@@ -70,13 +70,13 @@ struct BackupView: View {
         Haptics.tap()
         note = nil
         busy = T("backup.making")
-        // Nur das Abschreiben der Felder läuft hier; Kodieren und Schreiben Teil für Teil im Hintergrund (WW-0120).
-        let entries = items.map(StackBackup.Item.init)
+        // WW-0129: Lesen, Kodieren und Schreiben Teil für Teil im Hintergrund, mit eigenem Datenkontext.
+        let container = context.container
         Task { @MainActor in
             do {
-                shareURL = try await StackBackup.writeTemporary(entries, now: .now)
+                shareURL = try await StackBackup.writeTemporary(container: container, now: .now)
             } catch {
-                note = T("backup.failed")
+                note = T("backup.makeFailed")
             }
             busy = nil
             Announce.say(note ?? T("backup.made"))

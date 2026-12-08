@@ -1107,6 +1107,8 @@
 "backup.making" = "Sicherung wird erstellt …";
 "backup.reading" = "Sicherung wird eingelesen …";
 "backup.made" = "Sicherung erstellt.";
+/* WW-0129 */
+"backup.makeFailed" = "Die Sicherung konnte nicht erstellt werden. Ist auf dem iPhone genug Speicher frei? Versuch es noch einmal.";
 "safety.allOff" = "Verbinden ganz aus (Notschalter)";
 "safety.allOff.note" = "Wiederwert füllt dann bei keiner Börse mehr etwas aus. Kopieren und Teilen gehen weiter.";
 "safety.lead" = "Wiederwert füllt das Formular der Börse in einem Fenster in der App aus. Höchstens %d Anzeigen am Tag je Börse.";
