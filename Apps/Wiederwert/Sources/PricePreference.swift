@@ -3,7 +3,7 @@ import PhotoCore
 
 /// Paket WW-0097 (Nachtrag WW-0079, Niels' Video 03:34–04:17; nur mit `NewSurface.isOn`): Preis-Vorliebe aus der
 /// Einrichtung. Der im Ergebnis vorgewählte Preis (Mitte der groben Orientierung) wird danach etwas gesenkt oder erhöht.
-/// Nur lokal (UserDefaults), Standard „Marktwert“. Eine Wahl für alle Börsen; je Börse getrennt später.
+/// Nur lokal (UserDefaults), Standard „Mitte der Orientierung“. Eine Wahl für alle Börsen; je Börse getrennt später.
 enum PricePreference: String, CaseIterable, Identifiable {
     case lower, same, higher
 
