@@ -44,11 +44,11 @@ final class Z2Gp0195StagePathsTests: XCTestCase {
     }
 
     /// Der Zustimmungstext wird beim Start einmal in die Kern-Einstellungen geschrieben (`Recipe`, „consent.stays.lead“);
-    /// darum ein Wortlaut, der in beiden Oberflächen stimmt (GP-0190: Rücknahme unter Profil › Export und Sicherung).
+    /// darum ein Wortlaut, der in beiden Oberflächen stimmt (GP-0190: Rücknahme unter Profil › Daten › Export und Sicherung).
     func testConsentTextNamesBothWays() throws {
         let de = try table("de"), en = try table("en")
-        XCTAssertTrue(de["kern.consent.local.detail", default: ""].contains("Profil › Export und Sicherung"))
-        XCTAssertTrue(en["kern.consent.local.detail", default: ""].contains("Profile › Export and backup"))
+        XCTAssertTrue(de["kern.consent.local.detail", default: ""].contains("Profil › Daten › Export und Sicherung"))
+        XCTAssertTrue(en["kern.consent.local.detail", default: ""].contains("Profile › Data › Export and backup"))
     }
 
     func testOldSurfaceTextsUnchanged() {

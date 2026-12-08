@@ -283,7 +283,7 @@
 "kern.consent.send.title" = "For the estimate we send the meal photo or your text and rounded open day values";
 "kern.consent.send.detail" = "Open day values means: how many kcal and grams of protein you still need today, rounded to whole numbers. Encrypted, without location or camera data. Weight, age and goal are not sent.";
 "kern.consent.local.title" = "Your diary is kept on this iPhone";
-"kern.consent.local.detail" = "Photos and descriptions of your food (plate, menu, package, recipe) are only sent for analysis if you choose that and have agreed. No account. You can withdraw your consent anytime under Plan › App and data or Profile › Export and backup.";
+"kern.consent.local.detail" = "Photos and descriptions of your food (plate, menu, package, recipe) are only sent for analysis if you choose that and have agreed. No account. You can withdraw your consent anytime under Plan › App and data or Profile › Data › Export and backup.";
 "kern.consent.agree" = "Got it, snap my plate";
 "kern.capture.private" = "Your diary is kept on this iPhone. Photos and descriptions of your food (plate, menu, package, recipe) are only sent for analysis if you choose that and have agreed.";
 "export.button" = "Export diary as a table";
@@ -510,7 +510,7 @@
 "program.a11y.day" = "%1$@: %2$@ kcal, %3$@ g protein, %4$@ g fat, %5$@ g carbs";
 "program.guided.title" = "Your targets today";
 "program.guided.d" = "On training days the extra calories are added as carbs. You set training days under Plan › My goal › Training days.";
-"s2.program.guided.d" = "On training days the extra calories are added as carbs. You set training days under Profile › Settings › More settings › My goal › Training days.";
+"s2.program.guided.d" = "On training days the extra calories are added as carbs. You set training days under Profile › Me › Settings › More settings › My goal › Training days.";
 "program.days" = "Days";
 "program.same" = "Same targets every day";
 "program.perDay" = "Per weekday";
@@ -957,7 +957,7 @@
 "recipes.filter.without" = "No %@";
 "recipes.forGoal" = "%1$@ kcal · %2$@ g protein for your goal";
 "recipes.hidden" = "%d dishes hidden because of “Foods I don't eat” under Plan › My food.";
-"s2.recipes.hidden" = "%d dishes hidden because of “Foods I don't eat” under Profile › Settings › More settings › My food.";
+"s2.recipes.hidden" = "%d dishes hidden because of “Foods I don't eat” under Profile › Me › Settings › More settings › My food.";
 "recipes.intro" = "Simple dishes with exact amounts and steps. Filter by meal, time and ingredients.";
 "recipes.reset" = "Reset filters";
 "setup.budget" = "Budget";
@@ -971,7 +971,7 @@
 "setup.effort.footer" = "Applies to every dish. If no dish for a meal is that quick, the plan takes the next best one.";
 "setup.exclude" = "Foods I don't eat";
 "setup.exclude.body" = "Leave out meat, fish, dairy, gluten, nuts or eggs under Plan › My food › “Foods I don't eat”. The plan and recipes always follow it.";
-"s2.setup.exclude.body" = "Leave out meat, fish, dairy, gluten, nuts or eggs under Profile › Settings › More settings › My food › “Foods I don't eat”. The plan and recipes always follow it.";
+"s2.setup.exclude.body" = "Leave out meat, fish, dairy, gluten, nuts or eggs under Profile › Me › Settings › More settings › My food › “Foods I don't eat”. The plan and recipes always follow it.";
 "setup.footer" = "Your choices are saved only on this iPhone.";
 "setup.open" = "Adjust plan";
 "setup.other" = "Other plan";
@@ -1468,7 +1468,7 @@
 "ideas.more" = "More about ideas";
 "ideas.skipToday" = "No ideas today";
 "ideas.paused" = "Ideas are paused. Turn them back on under Plan › My food › Food fine-tuning.";
-"s2.ideas.paused" = "Ideas are paused. Turn them back on under Profile › Settings › More settings › Food fine-tuning.";
+"s2.ideas.paused" = "Ideas are paused. Turn them back on under Profile › Me › Settings › More settings › Food fine-tuning.";
 "ideas.skipped" = "No ideas today.";
 "ideas.showAgain" = "Show anyway";
 "ideas.new.title" = "Ideas for today";
@@ -1719,7 +1719,7 @@
 "lib7.search.none" = "Nothing found.";
 "lib7.search.mine" = "From your library";
 "lib7.search.favorites.footer" = "One tap opens the saved serving to confirm. Change the order under Plan › Own foods and dishes.";
-"s2.lib7.search.favorites.footer" = "One tap opens the saved serving to confirm. Change the order under Profile › Settings › More settings › My food.";
+"s2.lib7.search.favorites.footer" = "One tap opens the kept serving to confirm. Change the order under Profile › Me › Settings › More settings › My food.";
 "lib7.favorites.footer" = "To save one: press and hold a meal on Today, swipe right in the diary, or swipe a food or dish right here. Tap + to open the saved serving to confirm, without AI.";
 "lib7.foods.mine" = "My foods";
 "lib7.foods.empty" = "No foods of your own yet. Create one or save a scanned product as your own copy.";
@@ -2203,7 +2203,7 @@
 "g29.badge.maintain" = "Maintaining: aiming for a stable weight";
 "g29.badge.both" = "Maintaining, goal locked";
 "g29.weekly.locked" = "Your goal is locked. The check-in changes nothing; unlock it under Plan › Maintain and lock.";
-"s2.g29.weekly.locked" = "Your goal is locked. The check-in changes nothing; unlock it under Profile › Settings › More settings › My goal.";
+"s2.g29.weekly.locked" = "Your goal is locked. The check-in changes nothing; unlock it under Profile › Me › Settings › More settings › My goal.";
 "g29.history.k.phase" = "Phase";
 "g29.history.k.lock" = "Goal lock";
 "g29.history.maintainLine" = "Maintaining from here";
@@ -2957,7 +2957,7 @@
 "own4.eig.tolerable.off" = "No longer easy to eat";
 "own4.ei.manage" = "Manage";
 "own4.ei.manage.d" = "Create, change, sort and share under Plan › Own foods and dishes.";
-"s2.own4.ei.manage.d" = "Create, change, sort and share under Profile › Settings › More settings › My food.";
+"s2.own4.ei.manage.d" = "Create, change, sort and share under Profile › Me › Settings › More settings › My food.";
 "own4.ger.portions" = "Portions";
 "own4.ger.cooked" = "Finished total weight";
 "own4.ger.reorder" = "To sort, press and hold an ingredient and drag it.";
@@ -3095,7 +3095,7 @@
 "dec5.train.withShift" = "You have also chosen your own weekly distribution. On training days, the extra comes on top of the distributed daily target.";
 "dec5.budget.training.on" = "Training days get their extra separately on top. Training never redistributes your week; only you distribute here, if you want to.";
 "dec5.budget.training.off" = "Training never redistributes your week. For training days there is an extra on top under Plan › My goal › Training days.";
-"s2.dec5.budget.training.off" = "Training never redistributes your week. For training days there is an extra on top under Profile › Settings › More settings › My goal › Training days.";
+"s2.dec5.budget.training.off" = "Training never redistributes your week. For training days there is an extra on top under Profile › Me › Settings › More settings › My goal › Training days.";
 "dec5.q.exp.title" = "How long have you been lifting weights?";
 "dec5.q.exp.sub" = "Your answer changes your plan: protein and, if muscle is your goal, pace and surplus.";
 "dec5.q.exp.none" = "Not at all";
@@ -3159,7 +3159,7 @@
 "dec5.weekly.defineEnded" = "Your time for defining is over. GainPlate doesn't suggest a new target; it takes you back to building.";
 "dec5.history.defineLine" = "Started defining briefly";
 "dec5.quick.alcoholWhere" = "You can switch on alcohol as its own field under Plan › App and data › Logging.";
-"s2.dec5.quick.alcoholWhere" = "You can switch on alcohol as its own field under Profile › Settings › More settings › Logging.";
+"s2.dec5.quick.alcoholWhere" = "You can switch on alcohol as its own field under Profile › Me › Settings › More settings › Logging.";
 "dec5.name.greeting" = "Hi, %@";
 "dec5.name.placeholder" = "Your first name (optional)";
 "dec5.name.remove" = "Remove name";
@@ -3299,7 +3299,7 @@
 /* astra1: Urteil Aufgaben-1 (Schutz, Abläufe a–e, Foto-Entwurf) */
 "astra1.plan.words.protected" = "Your plan stays saved. Weight and pace are not rated here.";
 "astra1.today.fewNumbers" = "Fewer numbers view is on: no calories and no weight. Change it under Plan › App and data.";
-"s2.astra1.today.fewNumbers" = "Fewer numbers view is on: no calories and no weight. Change it under Profile › Settings › Fewer numbers.";
+"s2.astra1.today.fewNumbers" = "Fewer numbers view is on: no calories and no weight. Change it under Profile › Me › Settings › Fewer numbers.";
 "astra1.restore.warning" = "“Replace” deletes all entries on this iPhone and puts the backup in their place.";
 "astra1.result.draft" = "Photo draft · not logged yet";
 "astra1.result.logged" = "Logged";
@@ -4352,12 +4352,12 @@
 "p8.health.point.own" = "On days with your own weigh-in, your entry counts.";
 "p8.health.point.ai" = "What the app reads from Apple Health never goes to the AI service.";
 "p8.health.point.later" = "You can change this any time under Plan › App and data › Apple Health.";
-"s2.p8.health.point.later" = "You can change this any time under Profile › Apple Health.";
+"s2.p8.health.point.later" = "You can change this any time under Profile › Goals and tracking › Apple Health.";
 "p8.health.connect" = "Connect";
 "p8.health.later" = "Later";
 "p8.health.done" = "Weigh-ins taken over: %d";
 "p8.health.none" = "No weigh-ins taken over. Maybe Apple Health has none yet, or access is not allowed. You can change this under Plan › App and data › Apple Health.";
-"s2.p8.health.none" = "No weigh-ins taken over. Maybe Apple Health has none yet, or access is not allowed. You can change this under Profile › Apple Health.";
+"s2.p8.health.none" = "No weigh-ins taken over. Maybe Apple Health has none yet, or access is not allowed. You can change this under Profile › Goals and tracking › Apple Health.";
 "p8.health.continue" = "Continue to my plan";
 "p8.preset.title" = "Presets";
 "p8.preset.balanced" = "Balanced";
@@ -5281,10 +5281,10 @@
 "s2.ns.help.goalLose.where" = "Profile › Goals and tracking › My goals";
 "s2.ns.help.loseSafety.where" = "Profile › Goals and tracking › My goals";
 "s2.ns.help.weighing.where" = "Progress: Log weight; reminder under Profile › Goals and tracking › Reminders";
-"s2.ns.help.training.where" = "Progress: log workout; training days under Profile › Settings › More settings › My goal";
-"s2.ns.help.programStyles.where" = "Profile › Settings › More settings › My goal › Program";
-"s2.ns.help.weekBudget.where" = "Profile › Settings › More settings › Goal fine-tuning";
-"s2.ns.help.weekPlan.where" = "Profile › Settings › More settings › My food";
+"s2.ns.help.training.where" = "Progress: Log workout; training days under Profile › Me › Settings › More settings › My goal";
+"s2.ns.help.programStyles.where" = "Profile › Me › Settings › More settings › My goal › Program";
+"s2.ns.help.weekBudget.where" = "Profile › Me › Settings › More settings › Goal fine-tuning";
+"s2.ns.help.weekPlan.where" = "Profile › Me › Settings › More settings › My food";
 "s2.ns.help.barcode.where" = "“Photo” in the bar › Scan barcode";
 "s2.ns.help.health.where" = "Profile › Goals and tracking › Apple Health";
 "s2.ns.help.reminders.where" = "Profile › Goals and tracking › Reminders";
