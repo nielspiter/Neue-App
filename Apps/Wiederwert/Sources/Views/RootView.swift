@@ -21,6 +21,7 @@ struct RootView: View {
     @State private var activePhotoEntry: UUID?
     /// WW-0128: erst nach dem Laden speichern (sonst würde eine leere Liste die gespeicherte überschreiben).
     @State private var photoStackLoaded = false
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         TabShell(
@@ -151,7 +152,8 @@ struct RootView: View {
         .task {
             guard NewSurface.isOn else { return }
             let loaded = await PhotoStackStore.loadInBackground()
-            if photoStack.isEmpty { photoStack = loaded }
+            // WW-0141: Was vor Ende des Ladens schon dazukam, geht nicht verloren (und überschreibt die gespeicherte Liste nicht).
+            photoStack = PhotoStack.mergedAfterLoad(stored: loaded, current: photoStack)
             photoStackLoaded = true
         }
         // Kennung ohne Fotoinhalt, damit nicht bei jedem Zeichnen ganze Fotos verglichen werden.
@@ -160,6 +162,11 @@ struct RootView: View {
             try? await Task.sleep(nanoseconds: PhotoStackStore.saveDelay)
             guard !Task.isCancelled else { return }
             await PhotoStackStore.saveInBackground(photoStack)
+        }
+        // WW-0141: Beim Verlassen der App sofort sichern (die Wartezeit fürs Entprellen könnte sonst abgeschnitten werden).
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .background, photoStackLoaded else { return }
+            PhotoStackStore.save(photoStack)
         }
         .reviewPrompt(core: core, isBusy: showScan || showBargain)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
