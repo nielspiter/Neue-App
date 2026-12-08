@@ -65,3 +65,41 @@ extension LargeType {
         return layout { content() }
     }
 }
+
+/// WW-0154 (A19): Feld und Knopf nebeneinander, bei größter Schrift (neue Oberfläche) untereinander,
+/// damit Eingabefelder und Werte nicht auf wenige Zeichen gequetscht werden. Liest die Schriftgröße selbst.
+struct LargeTypeRow<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var size
+    var alignment: VerticalAlignment = .center
+    var spacing: CGFloat = 8
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        let layout = LargeType.stacks(size)
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: spacing))
+            : AnyLayout(HStackLayout(alignment: alignment, spacing: spacing))
+        layout { content() }
+    }
+}
+
+/// WW-0154 (A19): Zeilengrenze für Knopf-Texte; bei größter Schrift (neue Oberfläche) ohne Grenze und ohne Verkleinern.
+private struct LargeTypeLineLimit: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var size
+    let lines: Int
+    let minimumScale: CGFloat
+
+    func body(content: Content) -> some View {
+        if LargeType.stacks(size) {
+            content.lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+        } else {
+            content.lineLimit(lines).minimumScaleFactor(minimumScale)
+        }
+    }
+}
+
+extension View {
+    /// WW-0154: statt `.lineLimit(n)` an Knopf-Texten.
+    func largeTypeLineLimit(_ lines: Int, minimumScale: CGFloat = 1) -> some View {
+        modifier(LargeTypeLineLimit(lines: lines, minimumScale: minimumScale))
+    }
+}

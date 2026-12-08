@@ -771,7 +771,7 @@ struct StackItemView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(T("plan.listing.price")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 if let own, !editingPrice {
-                    HStack(alignment: .firstTextBaseline) {
+                    LargeTypeRow(alignment: .firstTextBaseline) {  // WW-0154
                         VStack(alignment: .leading, spacing: 4) {
                             Text(Money.format(own.price, currency: currency))
                                 .textRole(.figure)
@@ -808,7 +808,7 @@ struct StackItemView: View {
                         .buttonStyle(.bordered)
                         .tint(theme.accent)
                     }
-                    HStack(spacing: 8) {
+                    LargeTypeRow {  // WW-0154
                         TextField(T("stackitem.price.own"), text: $priceText)
                             .keyboardType(.decimalPad)
                             .font(theme.font(.body, weight: .semibold))
@@ -927,7 +927,7 @@ struct StackItemView: View {
                 }
             } label: {
                 Label(handoverLabel(ready: ready, withoutPrice: withoutPrice), systemImage: "square.and.arrow.up")
-                    .lineLimit(3).minimumScaleFactor(0.8).multilineTextAlignment(.center)
+                    .largeTypeLineLimit(3, minimumScale: 0.8).multilineTextAlignment(.center)  // WW-0154
             }
             .buttonStyle(.primary)
             HandoverSteps(platform: platform, title: current?.title ?? "", text: current?.text ?? "",

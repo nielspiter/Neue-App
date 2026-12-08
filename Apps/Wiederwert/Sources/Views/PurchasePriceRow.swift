@@ -20,7 +20,7 @@ struct PurchasePriceRow: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(T("purchase.title")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 .accessibilityHidden(true)
-            HStack(spacing: 8) {
+            LargeTypeRow {  // WW-0154
                 TextField(T("purchase.placeholder"), text: $text)
                     .font(theme.font(.body))
                     .keyboardType(.decimalPad)

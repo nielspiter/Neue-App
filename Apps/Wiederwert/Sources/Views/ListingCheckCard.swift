@@ -69,7 +69,7 @@ struct ListingCheckCard: View {
                                 Button(action: onConfirmPrice) {
                                     Text(T("price.step.useMid", Money.format(price, currency: analysis.price.normalized.currency)))
                                         .font(theme.font(.body, weight: .semibold))
-                                        .lineLimit(2).multilineTextAlignment(.center)
+                                        .largeTypeLineLimit(2).multilineTextAlignment(.center)  // WW-0154
                                         .frame(maxWidth: .infinity, minHeight: 32)
                                 }
                                 .buttonStyle(.bordered)
@@ -180,9 +180,9 @@ struct ListingDraftSection: View {
         // WW-0014: Mängel bleiben im kopierten Text, auch nach eigenen Änderungen (nur mit neuer Oberfläche).
         let text = isTitle || isEditing ? raw : Selling.ensuringFlaws(in: raw, analysis: analysis, confirmed: confirmed)
         return VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 12) {
+            LargeTypeRow(spacing: 12) {  // WW-0154
                 Text(label).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
-                Spacer()
+                Spacer(minLength: 0)
                 Button {
                     Haptics.tick()
                     if isEditing { editing = nil } else { editing = key; if edits[key] == nil { edits[key] = draft } }

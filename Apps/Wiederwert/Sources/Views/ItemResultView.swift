@@ -804,14 +804,13 @@ struct ItemResultView: View {
                 }
                 .padding(.vertical, style.spacing.xs)
             }
-            HStack(spacing: style.spacing.s) {
+            LargeTypeRow(spacing: style.spacing.s) {  // WW-0154: bei größter Schrift untereinander, nichts läuft hinaus
                 Button {
                     showStudio = true
                 } label: {
                     Label(T("result.studio"), systemImage: "wand.and.stars")
                         .font(theme.font(.footnote))
-                        .lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false)
+                        .largeTypeLineLimit(1)
                         .frame(minHeight: PremiumMetrics.tapTarget)
                 }
                 .buttonStyle(.bordered)
@@ -1465,7 +1464,7 @@ struct ItemResultView: View {
     private func choiceLabel(_ title: String) -> some View {
         Text(title)
             .font(theme.font(.body, weight: .semibold))
-            .lineLimit(2).multilineTextAlignment(.center)
+            .largeTypeLineLimit(2).multilineTextAlignment(.center)  // WW-0154
             .frame(maxWidth: .infinity, minHeight: 32)
     }
 
@@ -1490,7 +1489,7 @@ struct ItemResultView: View {
     /// Bei „ohne Preis“ nur die Wahl selbst, kein Betrag und kein Erlös.
     @ViewBuilder
     private func chosenPrice(_ decision: PriceDecision, currency: String) -> some View {
-        HStack(alignment: .firstTextBaseline) {
+        LargeTypeRow(alignment: .firstTextBaseline) {  // WW-0154
             VStack(alignment: .leading, spacing: 4) {
                 Text(pricePreselected && newSurface ? T(ResultPreselect.labelKey(PricePreference.load())) : decision.origin.label)
                     .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
@@ -1500,7 +1499,7 @@ struct ItemResultView: View {
                         .textRole(.figure)
                         // Leitfaden Stufe B: ein gewöhnlicher Wert steht nie in Akzentfarbe.
                         .foregroundStyle(.primary).monospacedDigit()
-                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .largeTypeLineLimit(1, minimumScale: 0.7)  // WW-0154
                     // WW-0147 (A7): keine scheingenaue Zahl allein: Spanne und Sicherheitsstufe gleich darunter.
                     if newSurface, let line = PriceStep.rangeLine(current, origin: decision.origin, preselected: pricePreselected) {
                         Text(line).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
