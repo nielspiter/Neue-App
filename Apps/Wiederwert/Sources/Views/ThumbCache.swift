@@ -4,8 +4,7 @@ import PhotoCore
 /// WW-0108 (Leistung bei vielen Teilen): Vorschaubilder im Stapel werden einmal verkleinert und gemerkt, statt bei jedem
 /// Zeichnen ein 640-Pixel-JPEG im Hauptfaden zu entschlüsseln. Schlüssel: Inhalt des Fotos und Größe; ein geändertes Foto
 /// bekommt so von selbst ein neues Bild. Nur im Speicher (nichts auf der Platte), das System leert ihn bei Bedarf.
-/// Nur mit `NewSurface.isOn` genutzt (`ItemThumb`).
-@MainActor
+/// Nur mit `NewSurface.isOn` genutzt (`ItemThumb`). `NSCache` ist fadensicher; der Zähler dient nur Tests.
 enum ThumbCache {
     private static let cache: NSCache<NSString, UIImage> = {
         let cache = NSCache<NSString, UIImage>()
