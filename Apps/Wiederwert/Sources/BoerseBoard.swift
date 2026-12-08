@@ -14,6 +14,13 @@ struct BoardCell: Hashable {
 }
 
 enum BoerseBoard {
+    /// WW-0168 (Masterplan Nr. 1, Kaskade: „Stapel ab 2 Artikeln, Häkchen-Tafel ab 2 Börsen“): Menüpunkt zeigen, sobald
+    /// mindestens zwei Teile auf die Tafel dürfen und mindestens zwei Börsen gewählt sind – auch vor der Einrichtung
+    /// (dann die Vorauswahl des Landes, `BoerseSetup.load`).
+    static func menuShown(eligibleCount: Int, boersenCount: Int, surfaceOn: Bool = NewSurface.isOn) -> Bool {
+        surfaceOn && eligibleCount >= 2 && boersenCount >= 2
+    }
+
     /// Teile, die auf die Tafel dürfen: nicht verkauft, mit brauchbarer Auswertung; älteste zuerst.
     static func eligible(_ items: [ClosetItem]) -> [ClosetItem] {
         items.filter { !$0.stage.isSold && ($0.analysis?.isUsable ?? false) }.sorted { $0.createdAt < $1.createdAt }
