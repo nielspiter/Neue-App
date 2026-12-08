@@ -144,3 +144,7 @@ Die Recherche zeigte: Auf dem iPhone füllt kein Anbieter die Börsen vor; alle 
 - 8.12. (Zugang 1): Am Abend bekamen wir praktisch nur 2 Macs gleichzeitig; jeder dritte Mac-Job wurde nach 15 Min
   ohne Mac abgebrochen (GP-Fotos 17:19, Kern-Tests 17:54). Regel: höchstens 2 Mac-Jobs zugleich planen, Fotolauf mit
   Auswahl braucht 2 nacheinander (Bauen, dann 1 Foto-Teil).
+
+- 8.12. (Zugang 1): Der Job „Vorrang GainPlate abwarten“ ließ Wiederwert bis zu 180 Min auf GainPlate-Fotoläufe warten,
+  gegen Niels' Regel „bei Engpass hat Wiederwert Vorrang“. Seit PR 504 höchstens 10 Min. Ein Fotolauf mit einem Teil
+  dauert etwa 35 Min; läuft er deutlich länger (60 Min), hängt vermutlich eine Fotozeile: abbrechen und Ursache suchen.

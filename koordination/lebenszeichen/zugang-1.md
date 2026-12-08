@@ -165,3 +165,4 @@
 - 8.12.2026 19:45 UTC (Konto 1 Dauerlauf GainPlate): GP-0245–0248 eingemischt (Foto = 3 Tipper); Fotolauf 48134594068 abgelegt (27b7fc55); LIESMICH PR 500. Keine CI-Läufe aktiv.
 - 2026-12-08T19:49Z · Dauerlauf Wiederwert: SOLL-Abgleich (495) und Übernahme-Analyse (497) gemeldet; LIESMICH 499; Bewertung 19:16 abgelegt; WW-0163/0164 Sammel-PR 501 grün; Restkontingent nicht ablesbar
 - 2026-12-08 20:16 UTC: eingemischt seit 19:16: WW 499, 501 (WW-0163/0164); GP 500, 502 (Freigabe-Prüfungen), 503. WW-Fotolauf zugunsten WW-0165 abgebrochen (ändert Bildschirme); GP-Fotolauf läuft. GP bereitet Store-Texte/TestFlight vor; Übernahme nach hebc7k vor 19.12. in STATUS.
+- 2026-12-08 21:20 UTC: GP-Fotolauf 48149965094 nach 60 Min im Fotoschritt abgebrochen (sonst ~35, hielt WW-0165 an); PR 504 (e4wcma): WW-Läufe warten höchstens 10 Min auf GainPlate (Niels: WW-Vorrang). WW-0165 läuft.
