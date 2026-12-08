@@ -780,6 +780,8 @@ privat-s2-beleg-4-korrigieren -shotStage 2 -seedDemo YES -newSurface YES -surfac
 privat-s2-beleg-5-abo -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -npRow subscription
 privat-s2-beleg-6-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES
 privat-s2-beleg-a-daten -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -npRow data
+# GP-0232 (Neubewertung 15:30, Lücke 1): dieselbe Seite ohne Abo (-shotFree YES), belegt A17 „Export ohne Abo“.
+privat-s2-beleg-a-daten-gratis -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotFree YES -startTab profile -npRow data
 # GP-0207: Belegfotos 1 bis 6 auch dunkel (Pflichtfoto 7) und in größter Schrift (Pflichtfoto 8), Zuordnung in Z2BelegShots.
 dark
 privat-s2-beleg-dunkel-1-zustimmung -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotConsent YES
