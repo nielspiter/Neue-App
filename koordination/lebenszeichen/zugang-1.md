@@ -102,3 +102,4 @@
 2026-12-08 01:35 UTC | Konto 1 Dauerlauf GainPlate: zusammengeführt seit Masterplan 0172, 0175, 0177–0182; GP-0183 grün (PR 329); GP-0184 PR 332 als einziger GainPlate-Lauf (Mac-Engpass, Wiederwert Vorrang); gebaut 0186, 0185 zurückgehalten bis F1
 2026-12-08 01:49 UTC | Konto 1 Dauerlauf GainPlate: GP-0068 erfüllt durch GP-0106 (Prüftest), nach fertig/. GP-0167 (Mac-Rezept) und GP-0072 (Fotoliste) lokal gebaut, warten hinter PR 333 (GP-0186, CI in der Warteschlange).
 2026-12-08 02:03 UTC | Konto 1 Dauerlauf GainPlate: GP-0186 zusammengeführt (PR 333); GP-0167 als einziger GainPlate-Lauf (PR 335); wartend GP-0072, GP-0187; zurückgehalten GP-0185 (F1), GP-0176 (F11)
+2026-12-08 02:10 UTC | Konto 1 Dauerlauf Wiederwert: zusammengeführt bisher 0075, 0077, 0079, 0084, 0088, 0089, 0091, 0092, 0093, 0094, 0095, 0096, 0097, 0101, 0085 + PR 270; offen PR 338 (0090); Läufe 0081, 0082, 0090, 0100, DA-Z2-0017 | Rest: nicht ablesbar
