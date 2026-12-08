@@ -128,7 +128,8 @@ final class DataSheetTests: XCTestCase {
     /// Erwartete Datenblatt-Zeile je gesendetem Feld: Merkmal aus der Spalte „Angabe“ und ob das Feld beim KI-Dienst
     /// ankommt. Ob der Vermittler ein Feld weitergibt, steht im Vermittler (nur gelesen): Bild und Nutzertext in
     /// `proxy/src/recipes/resale.ts` (`userText`: description, preferred_markets, goal, Land aus region) und
-    /// `proxy/src/index.ts` (Sprache aus locale, `correctionText`). `mode`, `app`, `services` und die Kopfzeilen bleiben beim Vermittler.
+    /// `proxy/src/index.ts` (Sprache aus locale, `correctionText`). `app`, `services`, `stream` und die Kopfzeilen bleiben beim Vermittler;
+    /// `mode` geht seit WW-0165 als feste Zeile an die KI.
     private struct Row {
         let marker: String
         let reachesAI: Bool
@@ -151,6 +152,9 @@ final class DataSheetTests: XCTestCase {
 
     /// Setzt nicht die App, sondern der Vermittler (`proxy/src/providers/openai.ts`, `prompt_cache_key`).
     private static let setByProxy: Set<String> = ["prompt_cache_key"]
+
+    /// WW-0171: Nur der Strom-Weg der neuen Oberfläche sendet `stream` (geprüft in `testStreamPathSendsSameFieldsPlusStream`).
+    private static let streamOnly: Set<String> = ["stream"]
 
     /// Schlüssel der Zustimmung im Kern (`AIConsent.key`, intern); hier nur, um den alten Zustand genau wiederherzustellen.
     private static let consentKey = "core.aiConsent.service"
@@ -257,6 +261,7 @@ final class DataSheetTests: XCTestCase {
                 guard let range = Range(match.range(at: 1), in: cell) else { continue }
                 let name = String(cell[range])
                 let known = Self.rowForField.keys.contains { $0.hasSuffix(".\(name)") } || modes.contains(name) || Self.setByProxy.contains(name)
+                    || Self.streamOnly.contains(name)
                 XCTAssertTrue(known, "Datenblatt nennt `\(name)` als gesendet, der Test kennt kein solches Feld")
             }
         }
@@ -265,6 +270,51 @@ final class DataSheetTests: XCTestCase {
         XCTAssertEqual(question[2], "niemand")
         XCTAssertTrue(question[1].contains("nie gesendet"))
         XCTAssertFalse(covered.contains("context.user_question"))
+    }
+
+    /// WW-0171 (Bewertung 23:38 Nr. 4): Der Strom-Weg der neuen Oberfläche (`analyzeStreaming`, Kern `ScanFlow`) schickt
+    /// dieselben Felder wie die Auswertung am Stück, nur `stream` kommt dazu; die Datenblatt-Zeile dafür sagt „Vermittler“.
+    func testStreamPathSendsSameFieldsPlusStream() async throws {
+        let rows = try dataSheetRows()
+        let service = AppRecipe.config.aiService
+        let defaults = UserDefaults.standard
+        let savedConsent = defaults.object(forKey: Self.consentKey)
+        defer {
+            if let savedConsent { defaults.set(savedConsent, forKey: Self.consentKey) } else { defaults.removeObject(forKey: Self.consentKey) }
+        }
+        AIConsent.give(for: service)
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [Recorder.self]
+        let client = AnalysisClient(appID: AppRecipe.config.id,
+                                    proxy: ProxyConfig(baseURL: URL(string: "https://vermittler.example")!, sharedSecret: "test-secret"),
+                                    consentService: service,
+                                    session: URLSession(configuration: config))
+        let answers = OnboardingAnswers(values: ["markets": "vinted", "goal": "quick", "age": "30", "name": "Test"])
+        var context = AppRecipe.scanConfig(answers: answers).context()
+        context["description"] = "Rock \(UUID().uuidString)"
+        context["user_correction"] = "\(T("correct.size")): S"
+
+        Recorder.requests = []
+        _ = try? await client.analyzeStreaming(ResaleAnalysis.self, imagesJPEG: [photo(), photo()], context: context,
+                                               onPartial: { _ in })
+        // Die feste Antwort (400) lässt den Kern danach einmal am Stück auswerten; geprüft wird die erste, die Strom-Anfrage.
+        let recorded = try XCTUnwrap(Recorder.requests.first, "keine Strom-Anfrage abgefangen")
+        let streamed = try XCTUnwrap(try JSONSerialization.jsonObject(with: recorded.body) as? [String: Any])
+        XCTAssertEqual(streamed["stream"] as? Bool, true)
+        XCTAssertEqual(Set(streamed.keys), ["app", "locale", "region", "context", "images", "services", "stream"])
+        XCTAssertEqual(streamed["context"] as? [String: String], context, "Zusammenhang wie am Stück, nichts kommt dazu")
+        XCTAssertEqual((streamed["images"] as? [String])?.count, 2)
+        XCTAssertEqual(streamed["services"] as? [String], [service.id])
+
+        Recorder.requests = []
+        _ = try? await client.analyze(ResaleAnalysis.self, imagesJPEG: [photo(), photo()], context: context)
+        let whole = try XCTUnwrap(try JSONSerialization.jsonObject(with: try XCTUnwrap(Recorder.requests.first).body) as? [String: Any])
+        XCTAssertNil(whole["stream"], "am Stück fehlt das Feld ganz")
+        XCTAssertEqual(Set(streamed.keys).subtracting(whole.keys), ["stream"])
+
+        let row = try XCTUnwrap(rows.first { $0[0].contains("`stream`") }, "Datenblatt-Zeile `stream` fehlt")
+        XCTAssertEqual(row[2], "Vermittler", "stream bleibt beim Vermittler")
+        XCTAssertTrue(row[1].contains("nicht bei „Angebot prüfen“"))
     }
 
     /// Erlaubte Stellen, an denen Wiederwert selbst etwas öffnet: Datei, Suchmuster, Text in derselben oder den drei Zeilen

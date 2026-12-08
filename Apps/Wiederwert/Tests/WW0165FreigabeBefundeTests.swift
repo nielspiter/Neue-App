@@ -27,7 +27,7 @@ final class WW0165FreigabeBefundeTests: XCTestCase {
 
     func testDatenblattUndManifest() throws {
         let app = try file("APP.md")
-        XCTAssertTrue(app.contains("`stream: true`"))
+        XCTAssertTrue(app.contains("`stream`, Wert true"))  // WW-0171: Schreibweise, die die Datenblatt-Prüfung erkennt
         XCTAssertTrue(app.contains("| Art der Auswertung (`mode` = `check_offer`) | nur bei „Angebot prüfen“ | Vermittler → KI-Dienst |"))
         let manifest = try file("Resources/PrivacyInfo.xcprivacy")
         for key in ["NSPrivacyAccessedAPICategoryFileTimestamp", "C617.1", "NSPrivacyCollectedDataTypeOtherUserContent",
