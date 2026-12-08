@@ -49,8 +49,11 @@ enum Z2Activity {
     static func showsBurned(_ gate: GateState) -> Bool { ExerciseRules.showsKcal(gate) }
 
     /// Fragebogen-Seite: Stufe 2, Apple Health da, kein Schutzfall nach den bisherigen Antworten.
-    static func showsQuestion(_ answers: OnboardingAnswers, active: Bool, healthAvailable: Bool) -> Bool {
-        guard active, healthAvailable else { return false }
+    /// GP-0191 (Masterplan Nr. 1, E10; Messlatte A18): Solange `addsToGoal` aus ist, hätte die Antwort keine Wirkung,
+    /// darum erscheint die Seite nicht (`enabled`). Tests prüfen die Regel weiter mit `enabled: true`.
+    static func showsQuestion(_ answers: OnboardingAnswers, active: Bool, healthAvailable: Bool,
+                              enabled: Bool = Z2Activity.addsToGoal) -> Bool {
+        guard enabled, active, healthAvailable else { return false }
         return !Protection(plan: GainPlan.make(from: NewQuestionnaire.planAnswers(answers))).isActive
     }
 
@@ -91,7 +94,8 @@ enum Z2Activity {
 
     /// Fragebogen-Seite (D47), Standard „Nein“ steht oben.
     static func burnedPage(active: @escaping () -> Bool = { Z2Activity.isActive() },
-                           healthAvailable: @escaping () -> Bool = { HealthBridge.isAvailable }) -> OnboardingQuestion {
+                           healthAvailable: @escaping () -> Bool = { HealthBridge.isAvailable },
+                           enabled: @escaping () -> Bool = { Z2Activity.addsToGoal }) -> OnboardingQuestion {
         OnboardingQuestion(
             id: burnedAnswerID, title: T("gp116.q.title"), subtitle: T("gp116.q.sub", Int(maxBonusKcal)),
             kind: .choice([
@@ -100,7 +104,9 @@ enum Z2Activity {
                                  systemImage: "plus")
             ]),
             isSkippable: true,
-            isVisible: { answers in showsQuestion(answers, active: active(), healthAvailable: healthAvailable()) }
+            isVisible: { answers in
+                showsQuestion(answers, active: active(), healthAvailable: healthAvailable(), enabled: enabled())
+            }
         )
     }
 }
