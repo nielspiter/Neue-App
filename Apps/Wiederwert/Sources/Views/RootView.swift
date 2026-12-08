@@ -19,6 +19,8 @@ struct RootView: View {
     @State private var scanPreset: [UIImage] = []
     /// WW-0117: Eintrag des Fotostapels, der gerade ausgewertet wird; verlässt die Warteschlange erst mit brauchbarem Ergebnis.
     @State private var activePhotoEntry: UUID?
+    /// WW-0128: erst nach dem Laden speichern (sonst würde eine leere Liste die gespeicherte überschreiben).
+    @State private var photoStackLoaded = false
 
     var body: some View {
         TabShell(
@@ -145,8 +147,20 @@ struct RootView: View {
             }
         }
         // WW-0117: Warteschlange bleibt nach Beenden der App erhalten (nur auf diesem iPhone).
-        .onAppear { if NewSurface.isOn, photoStack.isEmpty { photoStack = PhotoStackStore.load() } }
-        .onChange(of: photoStack) { _, new in PhotoStackStore.save(new) }
+        // WW-0128: Laden und Speichern im Hintergrund, Speichern entprellt (nie Stocken beim Bearbeiten der Liste).
+        .task {
+            guard NewSurface.isOn else { return }
+            let loaded = await PhotoStackStore.loadInBackground()
+            if photoStack.isEmpty { photoStack = loaded }
+            photoStackLoaded = true
+        }
+        // Kennung ohne Fotoinhalt, damit nicht bei jedem Zeichnen ganze Fotos verglichen werden.
+        .task(id: PhotoStackStore.signature(photoStack)) {
+            guard photoStackLoaded else { return }
+            try? await Task.sleep(nanoseconds: PhotoStackStore.saveDelay)
+            guard !Task.isCancelled else { return }
+            await PhotoStackStore.saveInBackground(photoStack)
+        }
         .reviewPrompt(core: core, isBusy: showScan || showBargain)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }

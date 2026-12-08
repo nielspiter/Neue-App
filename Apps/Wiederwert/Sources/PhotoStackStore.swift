@@ -28,6 +28,24 @@ enum PhotoStackStore {
         }
     }
 
+    /// WW-0128: Wartezeit vor dem Speichern; jede weitere Änderung startet sie neu.
+    static let saveDelay: UInt64 = 600_000_000
+
+    /// WW-0128: billige Kennung des Inhalts (Kennung, Zahl der Fotos, Prüfstand je Eintrag), ohne Fotos zu vergleichen.
+    static func signature(_ entries: [PhotoStack.Entry]) -> [String] {
+        entries.map { "\($0.id.uuidString)-\($0.photos.count)-\($0.uncertain)" }
+    }
+
+    /// WW-0128: außerhalb des Hauptfadens laden.
+    static func loadInBackground(base: URL? = nil) async -> [PhotoStack.Entry] {
+        await Task.detached(priority: .utility) { PhotoStackStore.load(base: base) }.value
+    }
+
+    /// WW-0128: außerhalb des Hauptfadens speichern.
+    static func saveInBackground(_ entries: [PhotoStack.Entry], base: URL? = nil) async {
+        await Task.detached(priority: .utility) { PhotoStackStore.save(entries, base: base) }.value
+    }
+
     static func clear(base: URL? = nil) {
         try? FileManager.default.removeItem(at: url(base: base))
     }
