@@ -49,6 +49,7 @@ struct Z2StreakSheet: View {
     @Environment(PlanStore.self) private var planStore
     @AppStorage(ProtectionDefaults.badgesKey) private var badgesStored = ProtectionDefaults.badges
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    @AppStorage(Z2StreakSwitch.hiddenKey) private var streakHidden = false
 
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var gate: GateState { GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers) }
@@ -81,6 +82,19 @@ struct Z2StreakSheet: View {
                         .font(.subheadline)
                         .foregroundColor(style.primaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
+                    // GP-0175: Serie auf „Heute“ ausblenden (wieder einschalten unter „Heute anpassen“).
+                    Toggle(isOn: Binding(get: { !streakHidden }, set: { streakHidden = !$0 })) {
+                        VStack(alignment: .leading, spacing: style.spacing.xs) {
+                            Text(T("gp175.toggle"))
+                                .font(.subheadline)
+                                .foregroundColor(style.primaryText.color)
+                            Text(T("gp175.toggle.d"))
+                                .font(.footnote)
+                                .foregroundColor(style.secondaryText.color)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .frame(minHeight: 44)
                     if ProtectionGate.badgesOn(stored: badgesStored, gate) {
                         Text(T("progress.badges"))
                             .font(.headline)
