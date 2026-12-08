@@ -43,7 +43,7 @@
 "q.goal.sub" = "Das bestimmt unseren Preisvorschlag. Du kannst es bei jedem Teil ändern.";
 "q.goal.sub.new" = "Das bestimmt unseren Preisvorschlag. Du kannst es bei jedem Teil ändern. Mit deiner Wahl geht es weiter zum ersten Foto.";
 "q.goal.quick" = "Schnell weg";
-"q.goal.quick.sub" = "Lieber etwas günstiger, dafür in wenigen Tagen verkauft";
+"q.goal.quick.sub" = "Lieber etwas günstiger, dafür eher schnell verkauft";
 "q.goal.fair" = "Fairer Preis";
 "q.goal.fair.sub" = "Der übliche Preis für solche Teile";
 "q.goal.patient" = "Bester Preis";
@@ -386,6 +386,11 @@
 "share.cancelled.body" = "Es wurde nichts übergeben, das Teil steht im Stapel wie vorher. Du kannst jederzeit noch einmal teilen.";
 "share.appMissing.title" = "Die App von %@ ist nicht auf diesem iPhone";
 "share.appMissing.body" = "Stattdessen wurde die Webseite von %@ geöffnet. Dort kannst du das Inserat ebenfalls einstellen.";
+/* WW-0165 */
+"share.openFailed.title" = "%@ ließ sich nicht öffnen";
+"share.openFailed.body" = "Weder die App noch die Webseite von %1$@ ging auf. Öffne %1$@ selbst und stell das Inserat dort ein.";
+"earn.noSalesYet" = "Noch kein Verkauf eingetragen. Sobald du ein Teil als verkauft markierst, stehen hier deine Einnahmen.";
+"photoStack.unreadable" = "Die Fotos dieses Artikels lassen sich nicht mehr lesen. Entferne ihn und wähle die Fotos noch einmal aus der Galerie.";
 "share.photoDenied.title" = "Wiederwert darf keine Fotos sichern";
 "share.photoDenied.body" = "Das Foto wurde nicht gesichert, deshalb ist %1$@ noch zu. Erlaube Wiederwert in den iPhone-Einstellungen unter Fotos, Fotos hinzuzufügen. Oder öffne %1$@ ohne Foto und wähle es dort selbst aus.";
 "share.photoDenied.action" = "Einstellungen öffnen";
@@ -407,7 +412,7 @@
 "listing.f.shipping.both" = "Versand oder Abholung möglich";
 "profile.shipping" = "Versandart im Inserat";
 "profile.boersen" = "Börsen und Angaben";
-"profile.boersen.none" = "Noch nicht eingerichtet. Wiederwert fragt einmal beim ersten Weitergeben.";
+"profile.boersen.none" = "Noch nicht eingerichtet. Wiederwert fragt einmal beim dritten Weitergeben; bis dahin gelten die üblichen Börsen deines Landes.";
 /* WW-0082: Häkchen-Tafel */
 "board.menu" = "Bei mehreren Börsen einstellen";
 "board.pick.title" = "Teile wählen";

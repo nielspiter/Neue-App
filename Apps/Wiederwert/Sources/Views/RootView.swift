@@ -21,6 +21,8 @@ struct RootView: View {
     @State private var activePhotoEntry: UUID?
     /// WW-0128: erst nach dem Laden speichern (sonst würde eine leere Liste die gespeicherte überschreiben).
     @State private var photoStackLoaded = false
+    /// WW-0165: Hinweis im Blatt „Fotos sortieren“ (z. B. Fotos eines Artikels nicht lesbar).
+    @State private var photoStackNotice: String?
     @Environment(\.scenePhase) private var scenePhase
     /// WW-0141: Kennung des zuletzt gesicherten (oder geladenen) Stands; gleiche Liste wird nicht noch einmal geschrieben.
     @State private var photoStackSaved: [String] = []
@@ -134,12 +136,18 @@ struct RootView: View {
             }
         }
         .sheet(isPresented: $showPhotoStack) {
-            PhotoStackSheet(entries: $photoStack) { entry in
-                showPhotoStack = false
+            PhotoStackSheet(entries: $photoStack, notice: photoStackNotice) { entry in
                 let images = PhotoStack.scanImages(entry)
+                // WW-0165: Fotos nicht lesbar: Blatt bleibt offen, ein Satz sagt warum (statt stillem Schließen).
+                guard !images.isEmpty else {
+                    photoStackNotice = T("photoStack.unreadable")
+                    Announce.say(T("photoStack.unreadable"))
+                    return
+                }
+                photoStackNotice = nil
+                showPhotoStack = false
                 // Zwei Blätter gleichzeitig gehen verloren: erst schließen, dann den Ablauf öffnen.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    guard !images.isEmpty else { return }
                     // An der fairen Grenze bleibt der Artikel in der Warteschlange; `openScan` zeigt den ruhigen Satz.
                     if FairCap.start(core) == .allowed {
                         activePhotoEntry = entry.id

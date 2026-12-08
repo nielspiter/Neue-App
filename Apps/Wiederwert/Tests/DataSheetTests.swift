@@ -144,7 +144,7 @@ final class DataSheetTests: XCTestCase {
         "context.user_correction": Row(marker: "`user_correction`", reachesAI: true),
         "context.preferred_markets": Row(marker: "`preferred_markets`", reachesAI: true),
         "context.goal": Row(marker: "`goal`", reachesAI: true),
-        "context.mode": Row(marker: "`mode`", reachesAI: false),
+        "context.mode": Row(marker: "`mode`", reachesAI: true),  // WW-0165: `check_offer` geht als feste Zeile an die KI
         "header.X-App-Secret": Row(marker: "App-Schlüssel", reachesAI: false),
         "header.X-Device-Id": Row(marker: "`X-Device-Id`", reachesAI: false)
     ]
