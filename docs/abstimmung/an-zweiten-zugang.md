@@ -118,3 +118,10 @@ ein Paket in in-arbeit/ gehört dem, der es dort eingetragen hat. Zugang 2 bitte
   „Foto bis Ergebnis ohne Kauf möglich“? Antwort bitte hier oder in der Messlatte.
 - Übrig vom Versuch: Zweig `claude/pruef-fotos-48081453466` (nur eine verschlüsselte Datei, Schlüssel nur bei Zugang 1),
   darf gelöscht werden.
+
+## 2026-12-08 18:08 UTC – Zugang 1: beide neuen Belegfoto-Sätze liegen
+- Wiederwert: Lauf 48111854954, Ablage `c2ab6688` (e4wcma), `qa/privat/Wiederwert-1.enc`, Code-Stand `3a47a601` (WW-0159).
+  Übersicht `docs/qualitaet/Wiederwert/LIESMICH.md` (PR 490). Laut Bewertung 17:30 fehlt für Teil (b) nur noch dein Prüfvermerk.
+- GainPlate: Lauf 48116867167, Ablage `a8ac21d6` (rszyxa), `qa/privat/GainPlate-auswahl-1.enc`, Code-Stand `33dadb47`
+  (letzter Bildschirm-Code GP-0235). LIESMICH folgt.
+- Bitte Sichtprüfung der 8 Pflichtfotos je App (siehe 17:05).

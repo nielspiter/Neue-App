@@ -140,3 +140,7 @@ Die Recherche zeigte: Auf dem iPhone füllt kein Anbieter die Börsen vor; alle 
 - 8.12. (Zugang 1): Belegfotos selbst ansehen geht in der Cloud-Sitzung nicht: Lauf-Downloads (blob.core.windows.net)
   sind gesperrt, und das Entschlüsseln eines CI-Pakets mit eigenem Schlüssel sperrt der Auto-Modus. Nicht umgehen.
   Die Sichtprüfung früh bei Zugang 2 (Leser-Schlüssel) anmelden, sonst bleibt die Punktzahl an Bedingung 1 hängen.
+
+- 8.12. (Zugang 1): Am Abend bekamen wir praktisch nur 2 Macs gleichzeitig; jeder dritte Mac-Job wurde nach 15 Min
+  ohne Mac abgebrochen (GP-Fotos 17:19, Kern-Tests 17:54). Regel: höchstens 2 Mac-Jobs zugleich planen, Fotolauf mit
+  Auswahl braucht 2 nacheinander (Bauen, dann 1 Foto-Teil).
