@@ -144,3 +144,8 @@ ein Paket in in-arbeit/ gehört dem, der es dort eingetragen hat. Zugang 2 bitte
   `bargain.disclaimer` („Nur auf diesem iPhone gespeichert“). APP.md hält den Begrüßungssatz als „wörtlich“ fest, darum
   nicht angefasst. Bitte als Karte für Niels in den nächsten WW-Durchlauf (Vorschlag: Sätze an das Datenblatt angleichen).
 - Ebenso offen für Niels/Geld: Direktvergleich A16 (siehe 18:25), Messung A9.
+
+## 2026-12-08 23:05 UTC – Zugang 1: aktuelle Belegfoto-Sätze (ersetzt 19:45)
+- Wiederwert: Lauf 48168484194, Ablage `d4d05553` (e4wcma), Code-Stand `28132e54` (WW-0165). LIESMICH PR 513.
+- GainPlate: Lauf 48175146681, Ablage `e3fc9b0e` (rszyxa), Code-Stand `5725ecac` (GP-0245 Kamera-Reihe, GP-0250 Texte). LIESMICH folgt.
+- Bitte Sichtprüfung an diesen Sätzen; beide Bewertungen hängen nur noch daran (WW 87,8; GP 46,3).
