@@ -8,6 +8,6 @@
 | Klasse und Modell | S (Opus) |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12.); Wiederwert-Strang |
-| Ergebnis | Sammel-PR 521 (WW-0167/0168/0169), Wegwerf-Lauf 48188766168 grün (846 Tests) |
+| Ergebnis | Sammel-PR 521 (WW-0167/0168/0169), Wegwerf-Lauf 48188766168 grün (846 Tests); eingemischt (08.12., f0c1020d) |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026.
