@@ -121,7 +121,8 @@ jobs:
         working-directory: Apps/${{ matrix.app }}
         run: |
           # Das gekürzte Protokoll oben zeigt rote Tests oft nicht (8.12.: 1 von 2169 rot, Name unsichtbar).
-          grep -E "error:|failed \(|\*\* TEST FAILED|Test Case .* failed" "$RUNNER_TEMP/test-${{ matrix.app }}.log" | head -n 60 || echo "Keine Fehlerzeilen gefunden."
+          # CoreData-Rauschen („Failed to stat path … default.store“) füllte die 60 Zeilen (8.12., Lauf 48049204801).
+          grep -E "error:|failed \(|\*\* TEST FAILED|Test Case .* failed" "$RUNNER_TEMP/test-${{ matrix.app }}.log" | grep -v "CoreData:" | head -n 60 || echo "Keine Fehlerzeilen gefunden."
 
   # Bildschirmfotos laufen nicht im Prüf-Lauf (Bau 4–9 Min, Fotos 30–45 Min). Steht „[fotos]“ oder „[fotos:3s,4-]“
   # in der Commit-Nachricht, stößt dieser kleine Job den eigenen Foto-Ablauf (screenshots.yml) an. Der verteilt
