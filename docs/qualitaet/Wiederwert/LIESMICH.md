@@ -7,25 +7,25 @@ neue Oberfläche. Ihre Fotos bleiben verschlüsselt (`privat-`, nie offen im Rep
 Leser-Schlüssel. Offene Fotos der alten Oberfläche liegen zusätzlich unter `docs/screenshots/`, zählen aber nicht als Beleg
 für die neue.
 
-- **Code-Stand der Fotos:** `claude/project-thread-e4wcma` @ `28132e54` (8.12.2026, 21:43 UTC, WW-0163 bis WW-0165 eingemischt).
+- **Code-Stand der Fotos:** `claude/project-thread-e4wcma` @ `b5489c06` (8.12.2026, PR 515, WW-0166 eingemischt).
   Das ist zugleich der letzte Code-Stand von `Apps/Wiederwert` (`git log -1 -- Apps/Wiederwert`); die Fotos sind neuer.
-- **Fotolauf:** `screenshots.yml`, Lauf [48168484194](https://github.com/nielspiter/Neue-App/actions/runs/48168484194)
-  (alle Jobs grün, zwei Foto-Teile), abgelegt mit Commit `d4d05553` (8.12.2026, 22:19 UTC).
-- **Verschlüsselter Teil:** `qa/privat/Wiederwert-1.enc` (36,3 MB; die Fotos beider Lauf-Teile zusammen abgelegt),
+- **Fotolauf:** `screenshots.yml`, Lauf [48183319006](https://github.com/nielspiter/Neue-App/actions/runs/48183319006)
+  (alle Jobs grün, zwei Foto-Teile), abgelegt mit Commit `159e1b38` (8.12.2026, 23:38 UTC).
+- **Verschlüsselter Teil:** `qa/privat/Wiederwert-1.enc` (36,5 MB; die Fotos beider Lauf-Teile zusammen abgelegt),
   Fotos `Wiederwert-privat-beleg-*.png`. Seit WW-0161 zusätzlich `privat-beleg-2b-kamera-groesste-schrift` (Kamera mit
   Datenschutz-Satz bei größter Schrift, zu Pflichtfoto 2).
 - **Schalter:** `Apps/Wiederwert/screenshots.txt`, Block „Belegfotos der Messlatte“ (WW-0137 und Kern-Belege, PR 405 und 406).
 
 | Nr. | Pflichtfoto (Messlatte) | Foto im verschlüsselten Teil | Code-Stand | Lauf | Inhalt geprüft (Zugang 2) |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Zustimmung vor dem ersten Foto | `privat-beleg-1-zustimmung` | `28132e54` | 48168484194 | offen |
-| 2 | Kamera mit Datenschutz-Satz (Satz seit WW-0138) | `privat-beleg-2-kamera`, `privat-beleg-2b-kamera-groesste-schrift` | `28132e54` | 48168484194 | offen |
-| 3 | ganzes Ergebnis bis zum Ende | `privat-beleg-3a-ergebnis-anfang`, `privat-beleg-3b-ergebnis-ende` | `28132e54` | 48168484194 | offen |
-| 4 | Ergebnis korrigieren | `privat-beleg-4-korrigieren` | `28132e54` | 48168484194 | offen |
-| 5 | Profil mit „Abo kündigen“ | `privat-beleg-5-profil` | `28132e54` | 48168484194 | offen |
-| 6 | Bezahlseite mit sichtbarem Preis | `privat-beleg-6-bezahlseite` | `28132e54` | 48168484194 | offen |
-| 7 | dunkle Darstellung | `privat-beleg-7-dunkel-ergebnis` | `28132e54` | 48168484194 | offen |
-| 8 | größte Schrift | `privat-beleg-8-groesste-schrift-ergebnis` | `28132e54` | 48168484194 | offen |
+| 1 | Zustimmung vor dem ersten Foto | `privat-beleg-1-zustimmung` | `b5489c06` | 48183319006 | offen |
+| 2 | Kamera mit Datenschutz-Satz (Satz seit WW-0138) | `privat-beleg-2-kamera`, `privat-beleg-2b-kamera-groesste-schrift` | `b5489c06` | 48183319006 | offen |
+| 3 | ganzes Ergebnis bis zum Ende | `privat-beleg-3a-ergebnis-anfang`, `privat-beleg-3b-ergebnis-ende` | `b5489c06` | 48183319006 | offen |
+| 4 | Ergebnis korrigieren | `privat-beleg-4-korrigieren` | `b5489c06` | 48183319006 | offen |
+| 5 | Profil mit „Abo kündigen“ | `privat-beleg-5-profil` | `b5489c06` | 48183319006 | offen |
+| 6 | Bezahlseite mit sichtbarem Preis | `privat-beleg-6-bezahlseite` | `b5489c06` | 48183319006 | offen |
+| 7 | dunkle Darstellung | `privat-beleg-7-dunkel-ergebnis` | `b5489c06` | 48183319006 | offen |
+| 8 | größte Schrift | `privat-beleg-8-groesste-schrift-ergebnis` | `b5489c06` | 48183319006 | offen |
 
 Bis zum Prüfvermerk von Zugang 2 gilt je Zeile: **Foto vorhanden, Inhalt ungeprüft.**
 
