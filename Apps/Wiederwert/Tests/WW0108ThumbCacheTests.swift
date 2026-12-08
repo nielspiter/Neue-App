@@ -3,9 +3,9 @@ import UIKit
 @testable import Wiederwert
 
 /// WW-0108: Vorschaubilder im Stapel einmal verkleinern und merken. Leistung mit 500 Teilen; keine Uhr beteiligt.
-@MainActor
 final class WW0108ThumbCacheTests: XCTestCase {
-    override func setUp() async throws {
+    override func setUp() {
+        super.setUp()
         ThumbCache.reset()
     }
 
