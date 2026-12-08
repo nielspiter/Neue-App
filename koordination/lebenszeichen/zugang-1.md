@@ -154,3 +154,4 @@
 - 8.12.2026 16:20 UTC (Konto 1 Dauerlauf GainPlate): Neubewertung 15:30 abgelegt (46,9); Block daraus: GP-0232 (PR 469), GP-0233 (PR 470, auf 468); GP-0230 (PR 468) in CI.
 - 2026-12-08T15:32Z · Dauerlauf Wiederwert: Bewertung 13:17 abgelegt; WW-0152/0153 eingemischt (465); WW-0154–0158 als PR 474–478 gemeldet (Lauf 48093358817); Restkontingent nicht ablesbar
 - 8.12.2026 16:05 UTC (Konto 1 Dauerlauf GainPlate): eingemischt 468/469/470/473; 471 grün gemeldet; 472 in CI; 479 Soll-Stand (Doku). CI-Regel: höchstens 2 eigene Läufe.
+- 2026-12-08T16:16Z · Koordinator Wecker: eingemischt seit 15:16: GainPlate 468, 469, 470, 471, 473, 479; Wiederwert 478 (= WW-0154–0158, 474–477 darin enthalten). WW-Neubewertung 16:03: Code 87,8 (Freigabe nein: Gerät, Fotobelege). WW-Fotolauf 48095050814: Teil 1 ohne Mac abgebrochen, zweiter Versuch nach Teil 2. GP 472 wartet (Vorrang WW), danach GP-Fotolauf. Macs knapp: GP höchstens 2 Läufe gleichzeitig.
