@@ -407,6 +407,23 @@
 "board.row.hint" = "Turns all marketplaces of this item on or off.";
 "board.create" = "Create listings (%d)";
 "board.progress" = "Listing %1$d of %2$d";
+/* WW-0111 */
+"photoStack.menu" = "Sort photos";
+"photoStack.title" = "Sort photos";
+"photoStack.lead" = "Choose up to %d photos from your library. Wiederwert sorts them into items: photos taken shortly after each other that look alike belong together.";
+"photoStack.pick" = "Choose photos";
+"photoStack.pickAgain" = "Choose other photos";
+"photoStack.sorting" = "Sorting photos …";
+"photoStack.failed" = "Not loaded: %d. If the photos are in iCloud, connect to the internet.";
+"photoStack.privacy" = "Sorting happens on this iPhone. Only when you analyse an item do its photos go to the AI service, as with any photo.";
+"photoStack.found" = "%d items found";
+"photoStack.note" = "The analysis uses the first %d photos of an item. Long press: merge or split.";
+"photoStack.item" = "Item %1$d · %2$d photos";
+"photoStack.check" = "Please check";
+"photoStack.analyze" = "Analyse";
+"photoStack.merge" = "Merge with the next one";
+"photoStack.split" = "Split off the last photo";
+"photoStack.ok" = "Looks right";
 "board.next" = "Next one";
 "board.finish" = "Done";
 "board.done" = "All listings are prepared.";
@@ -710,8 +727,8 @@
 /* Agent C: Versand und Rückfrage */
 "parcel.title" = "Package size";
 "parcel.unset" = "Not chosen";
-"parcel.small" = "Päckchen S";
-"parcel.medium" = "Päckchen M";
+"parcel.small" = "Small parcel (DHL Päckchen S)";
+"parcel.medium" = "Medium parcel (DHL Päckchen M)";
 "parcel.parcel" = "Package up to 5 kg";
 "parcel.pickup" = "Pickup";
 "parcel.choose" = "Choose";
