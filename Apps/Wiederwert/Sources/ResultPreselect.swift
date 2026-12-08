@@ -14,13 +14,23 @@ enum ResultPreselect {
     /// Preis vorauswählen (Video 03:34 und Nachtrag 17:05): die Mitte der groben Orientierung, solange noch nichts gewählt
     /// ist, der Preis-Schritt sichtbar ist und die Auswertung brauchbar ist. Bleibt mit „Ändern“ jederzeit änderbar; die
     /// Seite sagt dazu, dass der Preis vorgewählt ist (`result.price.preselected`).
-    /// WW-0097: mit Preis-Vorliebe aus der Einrichtung (etwas günstiger / Marktwert / etwas teurer).
+    /// WW-0097: mit Preis-Vorliebe aus der Einrichtung (etwas günstiger / Mitte der Orientierung / etwas teurer).
     static func price(decision: PriceDecision?, analysis: ResaleAnalysis, showPrice: Bool, surfaceOn: Bool,
                       preference: PricePreference = .same) -> PriceDecision? {
         guard surfaceOn, showPrice, decision == nil, analysis.isUsable else { return decision }
         guard var picked = PriceStep.chooseOrientation(analysis) else { return decision }
         picked.askingPrice = preference.applied(to: picked.askingPrice)
         return picked
+    }
+
+    /// WW-0102 (Messlatte Nr. 37, A12): Ein vorgewählter Preis ist ein Vorschlag, keine Bestätigung. Solange der Verkäufer
+    /// nichts getan hat (weder gewählt noch geändert noch weitergegeben), wird er am Teil als ungeprüft gemerkt: Das Teil
+    /// bleibt „Preis offen“ und zählt in keiner Summe. Erst ein eigener Schritt macht daraus die bewusste Wahl.
+    static func stored(_ decision: PriceDecision, preselected: Bool) -> PriceDecision {
+        guard preselected, decision.origin == .chosen else { return decision }
+        var open = decision
+        open.origin = .orientation
+        return open
     }
 
     /// Wohin der feste Knopf „Inserat weitergeben“ führt.

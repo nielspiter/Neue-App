@@ -42,14 +42,15 @@ struct StackCountFilters: View {
                     .foregroundStyle(filter == .toCheck && count > 0 ? Color.openText : Color.primary)
                 Text(filter.label)
                     .textRole(.note)
-                    .foregroundStyle(Color.quietText)
+                    .foregroundStyle(ToneContrast.labelOnFilter(selected: selected))
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: PremiumMetrics.tapTarget, alignment: .leading)
-            .background(shape.fill(selected ? AnyShapeStyle(theme.accent.opacity(0.18)) : AnyShapeStyle(Color.clear)))
+            // WW-0105: gewählte Fläche deckend getönt (Zusatztext sonst nur knapp 4:1).
+            .background(shape.fill(selected ? ToneContrast.selectedFill(accent: theme.accent) : AnyShapeStyle(Color.clear)))
             .overlay(shape.stroke(selected ? theme.accent : Color.clear, lineWidth: 1))
             .contentShape(shape)
         }

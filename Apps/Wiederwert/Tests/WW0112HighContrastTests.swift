@@ -53,4 +53,16 @@ final class WW0112HighContrastTests: XCTestCase {
             UITraitCollection(userInterfaceStyle: .light), UITraitCollection(accessibilityContrast: .high)]))
         XCTAssertNotEqual(normal, high)
     }
+
+    func testGrauerHinweistextBeiErhoehtemKontrast() {
+        let traits = UITraitCollection(traitsFrom: [UITraitCollection(userInterfaceStyle: .light),
+                                                    UITraitCollection(accessibilityContrast: .high)])
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        ToneUI.quiet.resolvedColor(with: traits).getRed(&r, green: &g, blue: &b, alpha: &a)
+        let hex = (UInt32((r * 255).rounded()) << 16) | (UInt32((g * 255).rounded()) << 8) | UInt32((b * 255).rounded())
+        let style = SurfaceStyle.current
+        for ground in [style.background.light, style.card.light, style.accentTint.light] {
+            XCTAssertGreaterThanOrEqual(ratio(hex, ground), 7, String(ground, radix: 16))
+        }
+    }
 }

@@ -207,14 +207,32 @@ extension View {
 }
 
 /// Hauptknopf der nahen Fassung: breit, violett gefüllt.
+/// WW-0106 (Nr. 40): eigenes Aussehen für „gesperrt“ und Innenabstand, damit lange Texte bei großer Schrift nicht anstoßen.
 struct SurfacePrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
+        SurfacePrimaryButtonBody(configuration: configuration)
+    }
+
+    /// Farben je Zustand (reine Regel für Tests): gesperrt Fläche `cardBorder`, Schrift `secondaryText`.
+    static func colors(enabled: Bool, style: SurfaceStyle = .current) -> (fill: SurfaceColor, text: SurfaceColor) {
+        enabled ? (style.primaryButtonFill, style.primaryButtonText) : (style.cardBorder, style.secondaryText)
+    }
+}
+
+private struct SurfacePrimaryButtonBody: View {
+    @Environment(\.isEnabled) private var isEnabled
+    let configuration: ButtonStyleConfiguration
+
+    var body: some View {
         let style = SurfaceStyle.current
+        let colors = SurfacePrimaryButtonStyle.colors(enabled: isEnabled, style: style)
         configuration.label
             .font(.headline)
-            .foregroundColor(style.primaryButtonText.color)
+            .multilineTextAlignment(.center)
+            .foregroundColor(colors.text.color)
+            .padding(.horizontal, style.spacing.m)
             .frame(maxWidth: .infinity, minHeight: style.effectiveButtonHeight)
-            .background(style.primaryButtonFill.color, in: style.buttonClipShape)
+            .background(colors.fill.color, in: style.buttonClipShape)
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
