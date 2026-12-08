@@ -4,12 +4,12 @@ Neue Oberfläche, Stufe 2 (`-newSurface YES -surfaceStage2 YES`), Beispieldaten,
 
 | Feld | Wert |
 | --- | --- |
-| Fotolauf | GitHub Actions „Bildschirmfotos“, Lauf 48116867167 (8.12.2026, zweiter Anlauf nach 48112841267 ohne Mac; abgelegt mit `a8ac21d6`) |
-| Code-Stand | `33dadb47` auf `claude/project-thread-rszyxa` (nach GP-0230–0243; danach nur die Ablage, kein App-Code) |
+| Fotolauf | GitHub Actions „Bildschirmfotos“, Lauf 48134594068 (8.12.2026, abgelegt mit `27b7fc55`) |
+| Code-Stand | `351ae5b6` auf `claude/project-thread-rszyxa` (nach GP-0245 „Mitte öffnet die Kamera“ und GP-0246–0248; danach nur die Ablage, kein App-Code) |
 | Auswahl | `[fotos:privat-s2-beleg-,privat-s2-foto-ergebnis-,privat-s2-xxl-,privat-s2-eintragen-s2-hell,privat-schutz-,privat-gp0152-gewichtsverlauf-s2-,privat-d291-erinnerungen-s2-]` und die Bildpaare aus `Z2GesamtBildpaare.fotoAuswahl` |
 | Ablage | verschlüsselt: `qa/privat/GainPlate-auswahl-1.enc` (101 Fotos, ein Teil) (nicht veröffentlichte Oberfläche, nie nach `docs/screenshots`) |
 | Prüfstand | **Foto vorhanden, Inhalt ungeprüft.** Den Schlüssel zum Lesen hat dieser Zugang nicht. Was je Foto zu sehen sein muss: `Apps/GainPlate/Sources/Z2BelegChecklist.swift` (`mussZeigen`, seit GP-0234 für alle Nummern 1–8; Kern-Texte in `kernZeigt`). Den Leseschlüssel hat Zugang 2; die Sichtprüfung ist dort beantragt. |
-| Vorgänger | Lauf 48081453466 am Stand `a29d4f66` (abgelöst; damals ohne `privat-s2-beleg-a-daten-gratis` (GP-0232) und `privat-s2-beleg-b2-gemischt` (GP-0233)); davor 48063147429 und 48023305149 |
+| Vorgänger | Lauf 48116867167 am Stand `33dadb47` (abgelöst; damals Kamera ohne Reihe der Wege ohne Foto, GP-0245); davor 48081453466, 48063147429, 48023305149 |
 
 ## Pflichtfotos
 
@@ -18,7 +18,7 @@ Zuordnung im Code: `Sources/Z2BelegShots.swift` (`pflichtfotos`), Tests `Z2Gp019
 | Nr. | Pflichtfoto | Fotos (Namen in `screenshots.txt`) | Prüfstand |
 | --- | --- | --- | --- |
 | 1 | Zustimmung vor dem ersten Foto | `privat-s2-beleg-1-zustimmung` | Foto vorhanden, Inhalt ungeprüft |
-| 2 | Kamera mit Datenschutz-Satz | `privat-s2-beleg-2-kamera` (Satz aus GP-0201/GP-0205: einheitlicher Satz, Datenblatt-Fakten, Zusatz zum KI-Dienst) | Foto vorhanden, Inhalt ungeprüft |
+| 2 | Kamera mit Datenschutz-Satz | `privat-s2-beleg-2-kamera` (Satz aus GP-0201/GP-0205: einheitlicher Satz, Datenblatt-Fakten, Zusatz zum KI-Dienst; seit GP-0245 mit der Reihe Strichcode, Suchen, Gemerkte unter dem Auslöser, sofern die Kamera-Vorschau des Kerns sie zeigt) | Foto vorhanden, Inhalt ungeprüft |
 | 3 | ganzes Ergebnis bis zum Ende | `privat-s2-foto-ergebnis-s2-hell`, `…-hell-2-posten`, `…-hell-3-ende` (GP-0209; Quelle und Stand am Ende seit GP-0225) | Foto vorhanden, Inhalt ungeprüft |
 | 4 | Ergebnis korrigieren | `privat-s2-beleg-4-korrigieren` (Blatt „Mahlzeit ergänzen“, GP-0206) | Foto vorhanden, Inhalt ungeprüft |
 | 5 | Profil mit „Abo kündigen“ | `privat-s2-beleg-5-abo` | Foto vorhanden, Inhalt ungeprüft |
@@ -60,5 +60,5 @@ Zuordnung: `Sources/Z2BelegShotsTeilB.swift`, Test `Z2Gp0212BelegTeilBTests`; Pr
 - Für private Belegfotos fehlt in der Messlatte eine Ablageregel (nur verschlüsselt, nicht unter `docs/qualitaet/`); bis zur
   Klärung im Messlatten-Strang ist diese Datei der Verweis.
 - Jeder spätere Code, der einen dieser Bildschirme ändert, braucht einen neuen Lauf mit derselben Auswahl. Für die Messlatte
-  zählt der Foto-Stand `33dadb47`; zwischen ihm und der Ablage `a8ac21d6` liegt kein App-Code. Die Fotos sind damit neuer als
+  zählt der Foto-Stand `351ae5b6`; zwischen ihm und der Ablage `27b7fc55` liegt kein App-Code. Die Fotos sind damit neuer als
   der letzte App-Code (Bedingung 2 der Messlatte „Belegfotos“ erfüllt), aber weiter ungesehen (Bedingung 1).
