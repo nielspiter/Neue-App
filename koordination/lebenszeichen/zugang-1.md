@@ -173,3 +173,4 @@
 - 2026-12-08T23:06Z · Dauerlauf Wiederwert: Store-/TestFlight-Entwurf (512) und LIESMICH (513) eingemischt; Bewertung 22:24 abgelegt; WW-0166 PR 515 grün; Restkontingent nicht ablesbar
 - 2026-12-08 23:15 UTC: Wächter-Runde. GP+WW weitergeschickt; 517-Prüflauf wartet auf Mac, WW-Fotolauf 48183319006 läuft.
 - 2026-12-08T23:16Z · Dauerlauf Wiederwert: WW-0166 eingemischt (515); WW-0167/0168 ohne Mac vorbereitet (gestapelt, Lauf nach Fotolauf 48183319006); Restkontingent nicht ablesbar
+- 8.12.2026 23:50 UTC (Konto 1 Dauerlauf GainPlate): Übernahme rszyxa→hebc7k grün (48187918103 inkl. Kern-Tests); GP-0258 fertig; Kern-Wunsch QA-Auslöser offen.
