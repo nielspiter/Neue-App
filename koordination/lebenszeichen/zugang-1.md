@@ -159,3 +159,4 @@
 - 2026-12-08T16:54Z · Dauerlauf Wiederwert: Bewertung 16:03 abgelegt; WW-0159 PR 487 grün gemeldet; Mac-Wartegrenze 15 min als Ursache der abgebrochenen Jobs geklärt; Restkontingent nicht ablesbar
 - 2026-12-08 17:16 UTC: eingemischt WW-0159 (487), GP 472/482–486/489; Fotoläufe WW 48111854954 und GP 48112841267 laufen; Kern-PR 488 (Ausweich-Wege) wartet auf Mac; Sichtprüfung dringend bei Zugang 2; beide Sitzungen warten auf Läufe (7-Tage-Kontingent: Warnstufe).
 - 8.12.2026 18:15 UTC (Konto 1 Dauerlauf GainPlate): GP-Fotolauf 48116867167 abgelegt (101 Fotos, neuer als Code); LIESMICH PR 491; Neubewertung läuft.
+- 2026-12-08 18:16 UTC: Belegfotos beider Apps neu abgelegt (WW c2ab6688, GP a8ac21d6), LIESMICH 490/491 eingemischt; Bewertung WW 87,8, GP 45,4 (beide hängen an der Sichtprüfung durch Zugang 2); Kern-PR 488 grün im Bau, Kern-Tests warten auf Mac; WW-0161 und GP-0246 in CI. Nur ~2 Macs verfügbar.
