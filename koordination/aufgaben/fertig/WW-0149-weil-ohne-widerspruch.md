@@ -8,6 +8,6 @@
 | Klasse und Modell | S (Opus) |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12.); Wiederwert-Strang |
-| Ergebnis | PR 440, Wegwerf-Lauf 48046499137 grün (08.12.); Zusammenführen durch den Wiederwert-Strang |
+| Ergebnis | PR 440, Wegwerf-Lauf 48046499137 grün (08.12.); vom Wiederwert-Strang eingemischt (08.12.) |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026 (Neubewertung nach der Runde).
