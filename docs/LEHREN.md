@@ -116,3 +116,7 @@ Ein Leistungstest mit gemeinsamer Grenze 50 ms für die ganze Heute-Seite war au
 
 ## 2026-12-07 · Grenze des Weges vorlegen, bevor ein Bau-Block startet (Wiederwert)
 Die Recherche zeigte: Auf dem iPhone füllt kein Anbieter die Börsen vor; alle lösen es mit Kopieren je Feld. Danach wurde der Einstell-Assistent als Kopier-Assistent gebaut (WW-0070–0076, ca. 4 Std. Zugang 2). Niels' Test-Video: reines Kopieren sei „kompletter Müll … dann können wir diese App komplett sein lassen“; er erwartet ein fertiges Inserat nach dem Foto und eine automatische oder halbautomatische Weitergabe. Regel: Ist der machbare Weg erkennbar schwächer als die ausdrückliche Erwartung des Inhabers oder als der Mehrwert, auf dem die App beruht, zuerst die Grenze mit Alternativen als Fragebogen-Karte vorlegen und parallel nur den sicheren Teil bauen. Der Kopier-Weg bleibt als Rückfall.
+
+## 2026-12-08 · StoreKit-Testdatei: 1 Woche Gratiszeit (P1W) macht Store-Tests im CI-Simulator rot (GainPlate, vorläufig)
+- Befund: Mit `"subscriptionPeriod": "P1W"` als Gratiszeit in `Config/Store.storekit` waren in zwei CI-Läufen genau 2 Tests rot (vermutlich `qa/StoreTests/StoreFlowTests`, Gratis-Tage Monat und Jahr); mit `P2W` grün, sonst unverändert. Quelle: PR 390 (Kommentar dort), GainPlate-Dauerlauf 8.12.
+- Vorläufige Regel: Testzeit in Rezept/Texten/Tests ändern, die lokale Store-Testdatei erst nach Prüfung von `SKTestSession` mit P1W umstellen. Die echte Testzeit kommt aus App Store Connect. Gilt für jede App mit 7 Tagen Testzeit.
