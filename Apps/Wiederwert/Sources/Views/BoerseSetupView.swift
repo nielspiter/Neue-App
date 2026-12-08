@@ -11,6 +11,8 @@ struct BoerseSetupView: View {
     private let country: BoerseCountry
     @State private var setup: BoerseSetup
     @FocusState private var zipFocused: Bool
+    /// WW-0097: Preis-Vorliebe (gespeichert sofort, nur lokal).
+    @AppStorage(PricePreference.key) private var pricePref = PricePreference.same.rawValue
     /// Nach dem Speichern; `nil` = einfach schließen (Profil).
     var onFinish: (() -> Void)?
     /// „Abbrechen“ im Blatt: nichts wird gespeichert; `nil` = kein solcher Knopf (Profil, dort gilt „Zurück“).
@@ -84,6 +86,14 @@ struct BoerseSetupView: View {
                     Picker(T("boerse.setup.price"), selection: $setup.negotiable) {
                         Text(T("boerse.setup.vb.yes")).tag(Bool?.some(true))
                         Text(T("boerse.setup.vb.no")).tag(Bool?.some(false))
+                    }
+                    .pickerStyle(.segmented)
+                    // WW-0097: Preis-Vorliebe für den vorgewählten Preis.
+                    Text(T("pricePref.title"))
+                        .textRole(.note)
+                        .foregroundColor(style.secondaryText.color)
+                    Picker(T("pricePref.title"), selection: $pricePref) {
+                        ForEach(PricePreference.allCases) { Text($0.label).tag($0.rawValue) }
                     }
                     .pickerStyle(.segmented)
                 }
