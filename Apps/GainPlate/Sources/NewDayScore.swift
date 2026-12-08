@@ -78,8 +78,12 @@ enum NewDayScore {
     /// Darf die Wertung erscheinen? Nur Stufe 2 der neuen Oberfläche und nur, wenn die Tageskarte volle Zahlen zeigt:
     /// nie im Schutzfall, nie zahlenarm, nicht bei wenig Appetit (sanfte Ansicht, kein Druck). Dort bleibt
     /// „erreicht/noch offen“ (D220).
-    static func isShown(stage2: Bool, gate: GateState) -> Bool {
-        stage2 && !gate.protection && !gate.numberFree
+    /// GP-0177 (GainPlate · Masterplan Nr. 1, E10): Tageswertung 1 bis 10 bleibt weg („später neu entscheiden“).
+    /// Die Regel bleibt im Code und in den Tests, sichtbar wird sie nur, wenn ein späterer Masterplan das beschließt.
+    static let enabled = false
+
+    static func isShown(stage2: Bool, gate: GateState, enabled: Bool = NewDayScore.enabled) -> Bool {
+        enabled && stage2 && !gate.protection && !gate.numberFree
             && ProtectionGate.display(.todayDayCard, gate) == .full
     }
 

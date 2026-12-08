@@ -91,7 +91,10 @@ final class Z2Gp0118DayScoreTests: XCTestCase {
     }
 
     func testOnlyStage2AndNeverInProtection() {
-        XCTAssertTrue(NewDayScore.isShown(stage2: true, gate: .normal))
+        // GP-0177 (Masterplan Nr. 1, E10): ab Werk aus; die Regel selbst wird mit `enabled: true` geprüft.
+        XCTAssertFalse(NewDayScore.enabled)
+        XCTAssertFalse(NewDayScore.isShown(stage2: true, gate: .normal))
+        XCTAssertTrue(NewDayScore.isShown(stage2: true, gate: .normal, enabled: true))
         XCTAssertFalse(NewDayScore.isShown(stage2: false, gate: .normal), "Stufe 1 unverändert")
         XCTAssertFalse(NewDayScore.isShown(stage2: true, gate: .protectionCase), "Schutzfall: erreicht/noch offen")
         XCTAssertFalse(NewDayScore.isShown(stage2: true, gate: .fewNumbersOnly))
