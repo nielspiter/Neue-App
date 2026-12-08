@@ -203,6 +203,11 @@ final class ClosetItem {
     /// gespeichert (ältere Teile, alte Oberfläche). Nur lokal; mit Standardwert (leichte Migration wie WW-0062).
     @Attribute(.externalStorage) var scanPhotosData: Data? = nil
 
+    /// WW-0110: leeres Teil zum Einlesen einer Sicherung; alle Felder schreibt danach `StackBackup.Item.write(to:)`.
+    init(restoringID id: UUID) {
+        self.id = id
+    }
+
     init(analysis: ResaleAnalysis, photo: Data?, strategy: PriceStrategy) {
         // Belegregel: Schon der gespeicherte Name nennt kein unbelegtes Material und keine unbelegte Marke.
         self.title = Selling.safeTitle(analysis)

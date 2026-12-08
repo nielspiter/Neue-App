@@ -1070,6 +1070,17 @@
 /* WW-0084: Sicherheitsrahmen fürs Verbinden mit Börsen */
 "safety.title" = "Connect to marketplaces";
 "safety.profile.note" = "Emergency switch, per-marketplace switch, consent and daily limit";
+/* WW-0110 */
+"backup.title" = "Backup";
+"backup.profile.note" = "Save your stack as a file, e.g. for a new iPhone";
+"backup.lead" = "Save your whole stack as one file: all items with photos, prices, purchase prices and sales. On a new iPhone, read it back in here.";
+"backup.privacy" = "The file is only made when you tap and only goes where you put it from the share menu, e.g. in Files. Wiederwert does not receive it.";
+"backup.make" = "Create backup (%d items)";
+"backup.read" = "Read backup";
+"backup.read.note" = "Items already in your stack stay unchanged.";
+"backup.read.done" = "Read in: %1$d new, %2$d already there.";
+"backup.tooNew" = "This backup comes from a newer version of Wiederwert. Please update the app first.";
+"backup.failed" = "That did not work. Is it a Wiederwert backup? Please try again.";
 "safety.allOff" = "Connecting fully off (emergency switch)";
 "safety.allOff.note" = "Wiederwert then fills in nothing on any marketplace. Copying and sharing still work.";
 "safety.lead" = "Wiederwert fills in the marketplace form in a window inside the app. At most %d listings a day per marketplace.";
