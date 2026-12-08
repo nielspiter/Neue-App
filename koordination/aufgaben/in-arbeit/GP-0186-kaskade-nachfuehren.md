@@ -11,3 +11,5 @@
 | Ergebnis | gebaut auf Zweig `claude/gp-0186-kaskade-nachfuehren`, wartet auf CI-Platz (ein GainPlate-PR gleichzeitig). |
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 08.12.2026.
+
+- 8.12.2026: PR https://github.com/nielspiter/Neue-App/pull/333 offen, CI läuft (Lauf 47964973808).
