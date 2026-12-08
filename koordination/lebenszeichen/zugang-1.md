@@ -126,3 +126,4 @@
 2026-12-08 08:23 UTC | Konto 1 Dauerlauf GainPlate: GP-0199 zusammengeführt (Belegfotos 1/3–8 in der Liste), GP-0200 in der CI (410); zurückgehalten grün: F1 365, F4 392, F7 357/359/361, F9 403, F11 367, F13 363/364, E5 390; wartet auf Kern-Schalter Kamera und Fotolauf
 
 - 8.12.2026 08:40 UTC (Konto 1 Dauerlauf GainPlate): GP-0200 PR 410 grün und gemeldet; GP-0201 (eigener Kamera-Datenschutz-Satz, Belegfoto 2) als PR 411 in der CI.
+- 8.12.2026 08:50 UTC (Konto 1 Dauerlauf GainPlate): GP-0200 fertig (PR 410 zusammengeführt); GP-0201 PR 411 grün und gemeldet.

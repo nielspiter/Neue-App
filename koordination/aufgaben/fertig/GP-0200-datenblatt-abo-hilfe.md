@@ -6,4 +6,4 @@
 | Umsetzung | APP.md-Absatz zu GP-0116 berichtigt; `s2.help3.subscription.body` (DE+EN) mit „Profil › Ich › Abo“, umgeschaltet über `Stage2Wording`; Test `Z2Gp0200DataSheetAndHelpTests`. |
 | Hinweis | PR 390 (Testzeit 7, zurückgehalten) ändert „14“ → „7“ im Grundtext; beim Einmischen von 390 die s2.-Fassung mitziehen. |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (8.12.2026), Zweig `claude/gp-0200-datenblatt-abo-hilfe` |
-| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/410, CI grün (Lauf 48019003391, 8.12. 08:35 UTC), gemeldet; wartet auf Zusammenführen |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/410, CI grün (Lauf 48019003391, 8.12. 08:35 UTC), zusammengeführt 8.12. 08:36 UTC |
