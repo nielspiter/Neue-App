@@ -75,15 +75,18 @@ enum PriceStep {
     static func rangeLine(_ analysis: ResaleAnalysis, origin: PriceOrigin, preselected: Bool) -> String? {
         guard preselected || origin == .chosen || origin == .orientation,
               let range = Selling.orientationRangeText(analysis) else { return nil }
-        let confidence = Selling.confidence(of: analysis)
-        return T("price.range.line", range, confidence.title, Selling.confidenceReason(of: analysis))
+        let (confidence, reason) = Selling.priceConfidence(of: analysis)
+        return T("price.range.line", range, confidence.title, reason)
     }
 
     /// WW-0144 (Messlatte A13): Quelle und Stand der Orientierung, getrennt von belegten Werten.
     /// „geschätzt“ = KI aus Foto und Angaben; belegt sind nur eigene Verkäufe aus dem Stapel (`ownSales` > 0).
-    static func sourceLine(date: Date, ownSales: Int, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
+    /// WW-0156: Tabellen-Preise heißen „aus einer festen Preistabelle“, nicht „von der KI“; beide nennen den Stand der
+    /// Richtwerte und getrennt das Datum der Auswertung (vorher widersprachen sich zwei „Stand“-Angaben).
+    static func sourceLine(date: Date, ownSales: Int, fromTable: Bool = false,
+                           locale: Locale = .current, timeZone: TimeZone = .current) -> String {
         let style = Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, timeZone: timeZone)
-        let estimate = T("price.source.estimate", date.formatted(style))
+        let estimate = T(fromTable ? "price.source.table" : "price.source.estimate", date.formatted(style))
         return ownSales > 0 ? estimate + " " + T("price.source.own", ownSales) : estimate
     }
 

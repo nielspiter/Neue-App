@@ -1386,7 +1386,8 @@ struct ItemResultView: View {
             .fixedSize(horizontal: false, vertical: true)
         if newSurface {
             // WW-0144 (A13): Quelle und Stand sichtbar; geschätzt und belegt getrennt.
-            Label(PriceStep.sourceLine(date: savedItem?.createdAt ?? openedAt, ownSales: own.count), systemImage: "info.circle")
+            Label(PriceStep.sourceLine(date: savedItem?.createdAt ?? openedAt, ownSales: own.count,
+                                       fromTable: current.priceSource == "table"), systemImage: "info.circle")
                 .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -1503,6 +1504,12 @@ struct ItemResultView: View {
                     // WW-0147 (A7): keine scheingenaue Zahl allein: Spanne und Sicherheitsstufe gleich darunter.
                     if newSurface, let line = PriceStep.rangeLine(current, origin: decision.origin, preselected: pricePreselected) {
                         Text(line).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                            .fixedSize(horizontal: false, vertical: true)
+                        // WW-0156 (A13): Quelle und Stand auch beim vorgewählten oder übernommenen Preis.
+                        Text(PriceStep.sourceLine(date: savedItem?.createdAt ?? openedAt,
+                                                  ownSales: Selling.ownComparables(for: current, in: allItems).count,
+                                                  fromTable: current.priceSource == "table"))
+                            .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {

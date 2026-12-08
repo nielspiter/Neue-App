@@ -147,8 +147,9 @@ enum PhotoStack {
     /// WW-0141: Gespeicherte Liste und das, was vor Ende des Ladens schon dazukam, zusammenführen
     /// (gespeicherte vorn, nichts doppelt, Obergrenze bleibt).
     static func mergedAfterLoad(stored: [Entry], current: [Entry]) -> [Entry] {
+        // WW-0156: nichts still verwerfen; über der Grenze sperrt `isFull` nur weitere Auswahl.
         let known = Set(stored.map(\.id))
-        return appended(stored, current.filter { !known.contains($0.id) })
+        return stored + current.filter { !known.contains($0.id) }
     }
 
     /// WW-0140: Was zuletzt entfernt wurde, damit „Rückgängig“ es an dieselbe Stelle zurücklegt.

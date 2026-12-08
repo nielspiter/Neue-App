@@ -20,8 +20,9 @@ final class WW0147PriceRangeLineTests: XCTestCase {
         let analysis = try demo()
         let line = try XCTUnwrap(PriceStep.rangeLine(analysis, origin: .chosen, preselected: false))
         XCTAssertTrue(line.contains(try XCTUnwrap(Selling.orientationRangeText(analysis))), line)
-        XCTAssertTrue(line.contains(Selling.confidence(of: analysis).title), line)
-        XCTAssertTrue(line.contains(Selling.confidenceReason(of: analysis)), line)
+        let (level, reason) = Selling.priceConfidence(of: analysis)
+        XCTAssertTrue(line.contains(level.title), line)
+        XCTAssertTrue(line.contains(reason), line)
     }
 
     func testOhneSpanneKeinSatz() throws {

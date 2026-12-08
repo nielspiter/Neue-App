@@ -36,7 +36,8 @@ enum FactPick {
     /// Zustand als feste Liste der Plattform-Stufen, von neu bis stark getragen (dieselben Stufen wie `Condition.grade`).
     static let grades = ["new_with_tags", "very_good", "good", "fair", "poor"]
     /// WW-0149: Stufen, zu denen „keine Mängel zu sehen“ passt.
-    static let goodGrades: Set<String> = ["new_with_tags", "very_good", "good"]
+    /// WW-0156: ohne „neu mit Etikett“ (dort begründet das Etikett, nicht das Fehlen von Mängeln).
+    static let goodGrades: Set<String> = ["very_good", "good"]
 
     /// Kennung für die bewusste Wahl „ohne Marke“ / „ohne Größe“. Zustand hat keine.
     static func noneID(_ field: Field) -> String { field.rawValue + ".none" }
