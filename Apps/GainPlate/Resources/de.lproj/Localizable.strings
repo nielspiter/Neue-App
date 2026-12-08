@@ -5348,5 +5348,12 @@
 /* GP-0216: gesprochene Zusammenfassung der Karte „Soll und Ist“ */
 "gp216.goal.spoken" = "Ziel %1$@ im %2$@.";
 "gp216.phase.spoken" = "Neue Phase seit %@.";
+/* GP-0233: Beispiel gemischtes Gericht (Belegfoto B1.2) */
+"gp233.shot.name" = "Haferbrei mit Banane und Erdnussbutter";
+"gp233.shot.reason" = "Alles ist verrührt; wie viel Milch und Erdnussbutter drin ist, ist auf dem Foto schwer zu sehen.";
+"gp233.shot.measure.oats" = "8 EL";
+"gp233.shot.measure.milk" = "1 großer Becher";
+"gp233.shot.measure.banana" = "1 Banane";
+"gp233.shot.measure.peanutbutter" = "2 EL";
 /* GP-0235: KI-Dienst im gespeicherten Eintrag */
 "gp235.entry.source" = "Geschätzt mit %@";

@@ -16,7 +16,7 @@ final class Z2Gp0212BelegTeilBTests: XCTestCase {
 
     func testEveryAssignedPhotoExistsWithItsArguments() throws {
         let photos = try list()
-        XCTAssertEqual(Z2BelegShotsTeilB.belege.map(\.punkt), ["B1.1", "B1.3", "B1.4"])
+        XCTAssertEqual(Z2BelegShotsTeilB.belege.map(\.punkt), ["B1.1", "B1.2", "B1.3", "B1.4"])
         for beleg in Z2BelegShotsTeilB.belege {
             XCTAssertFalse(beleg.fotos.isEmpty, beleg.punkt)
             for name in beleg.fotos {
