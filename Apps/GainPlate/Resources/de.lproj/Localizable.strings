@@ -283,7 +283,7 @@
 "kern.consent.send.title" = "Zur Schätzung senden wir das Essensfoto oder deinen Text und gerundete offene Tageswerte";
 "kern.consent.send.detail" = "Offene Tageswerte heißt: wie viele kcal und Gramm Eiweiß dir heute noch fehlen, auf ganze Zahlen gerundet. Verschlüsselt, ohne Ort und Kameradaten. Gewicht, Alter und Ziel gehen nicht mit.";
 "kern.consent.local.title" = "Dein Tagebuch wird auf diesem iPhone geführt";
-"kern.consent.local.detail" = "Fotos und Beschreibungen deines Essens (Teller, Speisekarte, Packung, Rezept) werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast. Ohne Konto. Die Zustimmung nimmst du jederzeit unter Plan › App und Daten zurück.";
+"kern.consent.local.detail" = "Fotos und Beschreibungen deines Essens (Teller, Speisekarte, Packung, Rezept) werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast. Ohne Konto. Die Zustimmung nimmst du jederzeit unter Plan › App und Daten oder Profil › Daten › Export und Sicherung zurück.";
 "kern.consent.agree" = "Passt, Teller fotografieren";
 "kern.capture.private" = "Dein Tagebuch wird auf diesem iPhone geführt. Fotos und Beschreibungen deines Essens (Teller, Speisekarte, Packung, Rezept) werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast.";
 "export.button" = "Tagebuch als Tabelle exportieren";
@@ -510,6 +510,7 @@
 "program.a11y.day" = "%1$@: %2$@ kcal, %3$@ g Eiweiß, %4$@ g Fett, %5$@ g Kohlenhydrate";
 "program.guided.title" = "Deine Ziele heute";
 "program.guided.d" = "An Trainingstagen kommen die zusätzlichen Kalorien als Kohlenhydrate dazu. Trainingstage stellst du unter Plan › Mein Ziel › Trainingstage ein.";
+"s2.program.guided.d" = "An Trainingstagen kommen die zusätzlichen Kalorien als Kohlenhydrate dazu. Trainingstage stellst du unter Profil › Ich › Einstellungen › Weitere Einstellungen › Mein Ziel › Trainingstage ein.";
 "program.days" = "Tage";
 "program.same" = "Gleiche Ziele jeden Tag";
 "program.perDay" = "Je Wochentag";
@@ -956,6 +957,7 @@
 "recipes.filter.without" = "Ohne %@";
 "recipes.forGoal" = "%1$@ kcal · %2$@ g Eiweiß für dein Ziel";
 "recipes.hidden" = "%d Gerichte ausgeblendet, weil du sie unter Plan › Mein Essen › „Das esse ich nicht“ gewählt hast.";
+"s2.recipes.hidden" = "%d Gerichte ausgeblendet, weil du sie unter Profil › Ich › Einstellungen › Weitere Einstellungen › Mein Essen › „Das esse ich nicht“ gewählt hast.";
 "recipes.intro" = "Einfache Gerichte mit genauen Mengen und Zubereitung. Filtere nach Mahlzeit, Zeit und Zutaten.";
 "recipes.reset" = "Filter zurücksetzen";
 "setup.budget" = "Budget";
@@ -969,6 +971,7 @@
 "setup.effort.footer" = "Gilt für jedes Gericht. Gibt es für eine Mahlzeit nichts so Schnelles, nimmt der Plan das nächstbeste.";
 "setup.exclude" = "Das esse ich nicht";
 "setup.exclude.body" = "Fleisch, Fisch, Milch, Gluten, Nüsse oder Eier weglassen: unter Plan › Mein Essen › „Das esse ich nicht“. Plan und Rezepte halten sich immer daran.";
+"s2.setup.exclude.body" = "Fleisch, Fisch, Milch, Gluten, Nüsse oder Eier weglassen: unter Profil › Ich › Einstellungen › Weitere Einstellungen › Mein Essen › „Das esse ich nicht“. Plan und Rezepte halten sich immer daran.";
 "setup.footer" = "Deine Auswahl wird nur auf diesem iPhone gespeichert.";
 "setup.open" = "Plan anpassen";
 "setup.other" = "Anderer Plan";
@@ -1465,6 +1468,7 @@
 "ideas.more" = "Mehr zu den Ideen";
 "ideas.skipToday" = "Heute nichts vorschlagen";
 "ideas.paused" = "Ideen sind pausiert. Unter Plan › Mein Essen › Feineinstellungen zum Essen schaltest du sie wieder ein.";
+"s2.ideas.paused" = "Ideen sind pausiert. Unter Profil › Ich › Einstellungen › Weitere Einstellungen › Feineinstellungen zum Essen schaltest du sie wieder ein.";
 "ideas.skipped" = "Heute keine Ideen.";
 "ideas.showAgain" = "Doch zeigen";
 "ideas.new.title" = "Ideen für heute";
@@ -1715,6 +1719,7 @@
 "lib7.search.none" = "Nichts gefunden.";
 "lib7.search.mine" = "Aus deiner Bibliothek";
 "lib7.search.favorites.footer" = "Ein Tipp öffnet die gemerkte Portion zum Bestätigen. Ordnen kannst du unter Plan › Eigene Lebensmittel und Gerichte.";
+"s2.lib7.search.favorites.footer" = "Ein Tipp öffnet die gemerkte Portion zum Bestätigen. Ordnen kannst du unter Profil › Ich › Einstellungen › Weitere Einstellungen › Mein Essen.";
 "lib7.favorites.footer" = "Merken: Mahlzeit auf „Heute“ gedrückt halten, im Tagebuch nach rechts wischen oder hier ein Lebensmittel bzw. Gericht nach rechts wischen. Ein Tipp auf + öffnet die gemerkte Portion zum Bestätigen, ohne KI.";
 "lib7.foods.mine" = "Meine Lebensmittel";
 "lib7.foods.empty" = "Noch keine eigenen Lebensmittel. Lege eines an oder speichere ein gescanntes Produkt als eigene Kopie.";
@@ -2198,6 +2203,7 @@
 "g29.badge.maintain" = "Halten: Ziel ist ein stabiles Gewicht";
 "g29.badge.both" = "Halten, Ziel gesperrt";
 "g29.weekly.locked" = "Dein Ziel ist gesperrt. Der Abgleich ändert nichts; lösen kannst du die Sperre unter Plan › Halten und Sperre.";
+"s2.g29.weekly.locked" = "Dein Ziel ist gesperrt. Der Abgleich ändert nichts; lösen kannst du die Sperre unter Profil › Ich › Einstellungen › Weitere Einstellungen › Mein Ziel.";
 "g29.history.k.phase" = "Phase";
 "g29.history.k.lock" = "Ziel-Sperre";
 "g29.history.maintainLine" = "Ab hier halten";
@@ -2951,6 +2957,7 @@
 "own4.eig.tolerable.off" = "Nicht mehr verträglich";
 "own4.ei.manage" = "Verwalten";
 "own4.ei.manage.d" = "Anlegen, ändern, ordnen und teilen unter Plan › Eigene Lebensmittel und Gerichte.";
+"s2.own4.ei.manage.d" = "Anlegen, ändern, ordnen und teilen unter Profil › Ich › Einstellungen › Weitere Einstellungen › Mein Essen.";
 "own4.ger.portions" = "Portionen";
 "own4.ger.cooked" = "Fertiges Gesamtgewicht";
 "own4.ger.reorder" = "Zum Ordnen eine Zutat gedrückt halten und ziehen.";
@@ -3088,6 +3095,7 @@
 "dec5.train.withShift" = "Du hast zusätzlich eine eigene Wochenverteilung gewählt. Der Zuschlag kommt an Trainingstagen auf das verteilte Tagesziel oben drauf.";
 "dec5.budget.training.on" = "Trainingstage bekommen ihren Zuschlag getrennt oben drauf. Training verteilt die Woche nie um; hier verteilst nur du, wenn du willst.";
 "dec5.budget.training.off" = "Training verteilt die Woche nie um. Für Trainingstage gibt es den Zuschlag oben drauf unter Plan › Mein Ziel › Trainingstage.";
+"s2.dec5.budget.training.off" = "Training verteilt die Woche nie um. Für Trainingstage gibt es den Zuschlag oben drauf unter Profil › Ich › Einstellungen › Weitere Einstellungen › Mein Ziel › Trainingstage.";
 "dec5.q.exp.title" = "Wie lange trainierst du schon mit Gewichten?";
 "dec5.q.exp.sub" = "Die Antwort ändert deinen Plan: Eiweiß und, wenn Muskeln dein Ziel sind, Tempo und Überschuss.";
 "dec5.q.exp.none" = "Gar nicht";
@@ -3151,6 +3159,7 @@
 "dec5.weekly.defineEnded" = "Deine Zeit zum Definieren ist um. GainPlate schlägt kein neues Ziel vor, sondern bringt dich zurück zum Aufbau.";
 "dec5.history.defineLine" = "Kurz definieren begonnen";
 "dec5.quick.alcoholWhere" = "Alkohol als eigenes Feld schaltest du unter Plan › App und Daten › Eintragen ein.";
+"s2.dec5.quick.alcoholWhere" = "Alkohol als eigenes Feld schaltest du unter Profil › Ich › Einstellungen › Weitere Einstellungen › Eintragen ein.";
 "dec5.name.greeting" = "Hallo, %@";
 "dec5.name.placeholder" = "Dein Vorname (freiwillig)";
 "dec5.name.remove" = "Name entfernen";
@@ -3290,6 +3299,7 @@
 /* astra1: Urteil Aufgaben-1 (Schutz, Abläufe a–e, Foto-Entwurf) */
 "astra1.plan.words.protected" = "Dein Plan bleibt gespeichert. Gewicht und Tempo werden hier nicht bewertet.";
 "astra1.today.fewNumbers" = "Zahlenarme Ansicht ist an: ohne Kalorien und Gewicht. Ändern unter Plan › App und Daten.";
+"s2.astra1.today.fewNumbers" = "Zahlenarme Ansicht ist an: ohne Kalorien und Gewicht. Ändern unter Profil › Ich › Einstellungen › Zahlenarme Ansicht.";
 "astra1.restore.warning" = "„Ersetzen“ löscht alle Einträge auf diesem iPhone und setzt die Sicherung an ihre Stelle.";
 "astra1.result.draft" = "Foto-Entwurf · noch nicht eingetragen";
 "astra1.result.logged" = "Eingetragen";
@@ -4342,10 +4352,12 @@
 "p8.health.point.own" = "An Tagen mit eigener Wiegung gilt deine Eingabe.";
 "p8.health.point.ai" = "Was die App aus Apple Health liest, geht nie an den KI-Dienst.";
 "p8.health.point.later" = "Jederzeit änderbar unter Plan › App und Daten › Apple Health.";
+"s2.p8.health.point.later" = "Jederzeit änderbar unter Profil › Ziele und Tracking › Apple Health.";
 "p8.health.connect" = "Verbinden";
 "p8.health.later" = "Später";
 "p8.health.done" = "Übernommene Wiegungen: %d";
 "p8.health.none" = "Keine Wiegungen übernommen. Vielleicht gibt es in Apple Health noch keine, oder der Zugriff ist nicht erlaubt. Ändern kannst du das unter Plan › App und Daten › Apple Health.";
+"s2.p8.health.none" = "Keine Wiegungen übernommen. Vielleicht gibt es in Apple Health noch keine, oder der Zugriff ist nicht erlaubt. Ändern kannst du das unter Profil › Ziele und Tracking › Apple Health.";
 "p8.health.continue" = "Weiter zum Plan";
 "p8.preset.title" = "Vorlagen";
 "p8.preset.balanced" = "Ausgewogen";
@@ -4785,6 +4797,8 @@
 "z2.bmi.doctor" = "Bei Fragen zu Gewicht oder Gesundheit sprich mit deiner Ärztin oder deinem Arzt.";
 "z2.bmi.done" = "Fertig";
 "np13.row.settings" = "Einstellungen";
+"gp194.title" = "Weitere Einstellungen";
+"gp194.d" = "Ziel im Detail, Essen und Wochenplan, Verbindungen, Eintragen";
 "np13.row.settings.d" = "Einheiten, Widgets und Aufbau von Heute.";
 /* GP-0181 */
 "gp181.title" = "Kalender";
@@ -4859,6 +4873,18 @@
 "gp182.gap.below" = "Heute %@ unter dem Plan.";
 "gp182.goal" = "Plan: %1$@ im %2$@. Die gestrichelte Linie zeigt den restlichen Weg.";
 "gp182.a11y" = "Plan und Verlauf im Vergleich";
+"gp189.micro.value" = "%1$@ %2$@";
+"gp189.daysheet.micros" = "Weitere Nährwerte";
+"gp189.water.row" = "Wasser: %d Gläser";
+"gp189.water.row.hint" = "Öffnet „Wasser eintragen“.";
+"gp190.title" = "Zustimmung zur Auswertung";
+"gp190.given" = "Du hast zugestimmt, dass Fotos und Beschreibungen deines Essens zur Auswertung an %@ gesendet werden, wenn du das wählst.";
+"gp190.none" = "Keine Zustimmung zur Auswertung durch %@. Vor dem nächsten Foto fragt GainPlate wieder.";
+"gp190.withdraw" = "Zustimmung zurücknehmen";
+"gp190.confirm.title" = "Zustimmung zurücknehmen?";
+"gp190.confirm.message" = "Danach sendet GainPlate nichts mehr zur Auswertung, bis du wieder zustimmst. Deine Einträge bleiben.";
+"gp190.confirm.ok" = "Zurücknehmen";
+"gp190.confirm.cancel" = "Abbrechen";
 "gp188.one" = "Ab deiner nächsten Wiegung siehst du hier deinen Verlauf neben dem Plan.";
 "gp188.two" = "Nach zwei Wiegungen siehst du hier deinen Verlauf neben dem Plan.";
 "ns.language" = "Sprache";
@@ -5255,7 +5281,10 @@
 "s2.ns.help.goalLose.where" = "Profil › Ziele und Tracking › Meine Ziele";
 "s2.ns.help.loseSafety.where" = "Profil › Ziele und Tracking › Meine Ziele";
 "s2.ns.help.weighing.where" = "Fortschritt: Gewicht eintragen; Erinnerung unter Profil › Ziele und Tracking › Erinnerungen";
-"s2.ns.help.training.where" = "Gibt es auf der neuen Oberfläche nicht; Training trägst du über „Foto“ › Training eintragen ein";
+"s2.ns.help.training.where" = "Fortschritt: Training eintragen; Trainingstage unter Profil › Ich › Einstellungen › Weitere Einstellungen › Mein Ziel";
+"s2.ns.help.programStyles.where" = "Profil › Ich › Einstellungen › Weitere Einstellungen › Mein Ziel › Programm";
+"s2.ns.help.weekBudget.where" = "Profil › Ich › Einstellungen › Weitere Einstellungen › Feineinstellungen zum Ziel";
+"s2.ns.help.weekPlan.where" = "Profil › Ich › Einstellungen › Weitere Einstellungen › Mein Essen";
 "s2.ns.help.barcode.where" = "„Foto“ in der Leiste › Strichcode scannen";
 "s2.ns.help.health.where" = "Profil › Ziele und Tracking › Apple Health";
 "s2.ns.help.reminders.where" = "Profil › Ziele und Tracking › Erinnerungen";

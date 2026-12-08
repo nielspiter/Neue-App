@@ -186,7 +186,9 @@ struct NewTodayView: View {
                 QuickAddView(day: target.day, slotID: target.slotID)
             }
             .sheet(isPresented: $showsDaySheet) {
-                NewDaySheet(summary: summary, plan: planStore.plan)
+                NewDaySheet(summary: summary, plan: planStore.plan,
+                            micros: Z2TileVariant.current()?.showsMicrosInDaySheet == true
+                                ? Z2TileVariant.slimMicros(NewTodayMicros.make(meals: todayMeals)) : nil)
                     .presentationDetents([.medium, .large])
             }
         }
@@ -523,7 +525,7 @@ struct NewTodayView: View {
                 .font(.title3.weight(.semibold))
                 .foregroundColor(style.primaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(gate.protection ? T("prot4.today.calm.d") : T("astra1.today.fewNumbers"))
+            Text(gate.protection ? T("prot4.today.calm.d") : T(Stage2Wording.key("astra1.today.fewNumbers")))
                 .font(.footnote)
                 .foregroundColor(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
