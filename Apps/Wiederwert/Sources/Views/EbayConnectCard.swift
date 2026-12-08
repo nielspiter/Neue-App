@@ -8,7 +8,7 @@ import PhotoCore
 struct EbayConnectCard: View {
     @Environment(\.webAuthenticationSession) private var authSession
     var config = EbayConnect.Config.fromBundle()
-    var exchange: EbayConnect.Exchange = EbayConnect.NoExchange()
+    var exchange: EbayConnect.Exchange = EbayProxyExchange()
     var store = EbayTokenStore()
     @State private var tick = 0
     @State private var failed = false

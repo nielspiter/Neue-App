@@ -85,13 +85,50 @@ enum EbayConnect {
     protocol Exchange {
         var isAvailable: Bool { get }
         func token(for code: String, now: Date) async throws -> Token
+        /// Zugriff erneuern; eBay gibt dabei kein neues Erneuerungs-Zeichen, das alte bleibt.
+        func refreshed(_ token: Token, now: Date) async throws -> Token
     }
 
-    /// Solange die Vermittler-Route fehlt: nicht verfügbar, nichts wird gesendet.
+    /// Ohne Vermittler-Adresse: nicht verfügbar, nichts wird gesendet.
     struct NoExchange: Exchange {
         struct Unavailable: Error {}
         var isAvailable: Bool { false }
         func token(for code: String, now: Date) async throws -> Token { throw Unavailable() }
+        func refreshed(_ token: Token, now: Date) async throws -> Token { throw Unavailable() }
+    }
+
+    /// Antworten des Vermittlers (Vertrag PR 323, `/v1/ebay/token`).
+    enum ExchangeError: Error, Equatable {
+        /// 503 `ebay_not_configured`: Route ohne eBay-Schlüssel, Karte bleibt unsichtbar.
+        case notConfigured
+        /// 400 `ebay_rejected`: neu anmelden.
+        case rejected
+        /// 503 sonst oder keine Antwort: später erneut.
+        case retry
+    }
+
+    /// Inhalt der Anfrage an den Vermittler: nur der einmalige Code oder das Erneuerungs-Zeichen, sonst nichts.
+    static func exchangeBody(code: String) -> [String: String] { ["grant": "code", "code": code] }
+    static func refreshBody(_ token: Token) -> [String: String] { ["grant": "refresh", "refresh_token": token.refreshToken] }
+
+    /// Antwort des Vermittlers lesen. Fehlt beim Erneuern das Erneuerungs-Zeichen, gilt das bisherige weiter.
+    /// Ohne Angabe zur Gültigkeit des Erneuerungs-Zeichens: 18 Monate (eBay-Standard, Annahme bis zur Sandbox-Prüfung).
+    static func token(status: Int, body: Data, now: Date, previous: Token?) -> Result<Token, ExchangeError> {
+        let json = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any] ?? [:]
+        switch status {
+        case 200..<300:
+            guard let access = json["access_token"] as? String, !access.isEmpty,
+                  let expiresIn = (json["expires_in"] as? NSNumber)?.doubleValue else { return .failure(.retry) }
+            let refresh = (json["refresh_token"] as? String) ?? previous?.refreshToken ?? ""
+            guard !refresh.isEmpty else { return .failure(.rejected) }
+            let refreshExpires = (json["refresh_token_expires_in"] as? NSNumber).map { now.addingTimeInterval($0.doubleValue) }
+                ?? previous?.refreshExpires ?? now.addingTimeInterval(18 * 30 * 86_400)
+            return .success(Token(accessToken: access, accessExpires: now.addingTimeInterval(expiresIn),
+                                  refreshToken: refresh, refreshExpires: refreshExpires))
+        case 400: return .failure(.rejected)
+        case 503 where (json["error"] as? String) == "ebay_not_configured": return .failure(.notConfigured)
+        default: return .failure(.retry)
+        }
     }
 }
 
