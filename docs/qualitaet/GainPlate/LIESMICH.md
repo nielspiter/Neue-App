@@ -62,3 +62,8 @@ Zuordnung: `Sources/Z2BelegShotsTeilB.swift`, Test `Z2Gp0212BelegTeilBTests`; Pr
 - Jeder spätere Code, der einen dieser Bildschirme ändert, braucht einen neuen Lauf mit derselben Auswahl. Für die Messlatte
   zählt der Foto-Stand `5725ecac`; zwischen ihm und der Ablage `e3fc9b0e` liegt kein App-Code. Die Fotos sind damit neuer als
   der letzte App-Code (Bedingung 2 der Messlatte „Belegfotos“ erfüllt), aber weiter ungesehen (Bedingung 1).
+- **Nachtrag 8.12.2026 (GP-0258, PR 518):** Nach dieser Ablage kam App-Code dazu. Ab den Bedienungshilfen-Schriftgrößen zeigt die
+  Kamera keine Reihe Strichcode, Suchen, Gemerkte mehr (`Z2MiddleCamera.showsRow`). Betroffen ist nur
+  `privat-s2-beleg-xxl-2-kamera`: Das abgelegte Foto zeigt noch den alten Stand mit Reihe. Für alle anderen Fotos gilt
+  Bedingung 2 weiter (die Änderung wirkt nur bei Bedienungshilfen-Größen und nur an der Kamera). Der nächste Fotolauf mit
+  derselben Auswahl erneuert das XXL-Kamerafoto.
