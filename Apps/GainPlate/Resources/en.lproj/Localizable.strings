@@ -2908,7 +2908,7 @@
 "own4.idx.nutrientHistory" = "Earlier nutrient targets";
 "own4.idx.nutrientHistory.k" = "history nutrient earlier reference";
 "own4.idx.nothingEaten" = "Ate nothing";
-"own4.idx.nothingEaten.k" = "fasting day ate nothing empty day looking back";
+"own4.idx.nothingEaten.k" = "ate nothing empty day no food looking back";
 "own4.idx.dayState" = "Logging status of a day";
 "own4.idx.dayState.k" = "complete incomplete status day logged";
 "own4.idx.daySum" = "Log a day total";

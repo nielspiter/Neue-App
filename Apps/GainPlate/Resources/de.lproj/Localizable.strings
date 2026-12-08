@@ -2908,7 +2908,7 @@
 "own4.idx.nutrientHistory" = "Frühere Nährstoffziele";
 "own4.idx.nutrientHistory.k" = "Verlauf Nährstoff früher Richtwert";
 "own4.idx.nothingEaten" = "Nichts gegessen";
-"own4.idx.nothingEaten.k" = "Fastentag nichts gegessen leerer Tag rückblickend";
+"own4.idx.nothingEaten.k" = "nichts gegessen leerer Tag ohne Essen rückblickend";
 "own4.idx.dayState" = "Erfassungsstand eines Tages";
 "own4.idx.dayState.k" = "vollständig unvollständig Stand Tag erfasst";
 "own4.idx.daySum" = "Tagessumme eintragen";
