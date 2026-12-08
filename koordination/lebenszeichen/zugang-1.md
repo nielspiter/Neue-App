@@ -135,3 +135,4 @@
 - 8.12.2026 09:25 UTC (Konto 1 Dauerlauf GainPlate): Neubewertung 46,9 unverändert (Fotos ungeprüft und älter als GP-0202); Befund A17 am Kamera-Satz → GP-0205 gebaut; GP-0203 PR 417 in CI.
 - 8.12.2026 09:40 UTC (Konto 1 Dauerlauf GainPlate): Top 1, 2, 4, 5 der Neubewertung gebaut (GP-0205 bis GP-0208, Zweige fertig, PRs nacheinander); PR 417 (GP-0203) wartet in der Warteschlange hinter Wiederwert-Läufen.
 - 8.12.2026 10:05 UTC (Konto 1 Dauerlauf GainPlate): GP-0205, GP-0206 zusammengeführt; GP-0207 als PR 426 in CI; danach GP-0208, GP-0209.
+- 2026-12-08T10:16Z · Koordinator Wecker: eingemischt seit 09:16: Wiederwert 418, 419, 421–424 (WW-0138–0143 komplett); GainPlate 417, 420, 425. Wiederwert-Fotolauf 48032125034 (Stand 8ade8984) läuft. Wiederwert baut WW-0144–0147, GainPlate GP-0207 (PR 426) in der CI. Keine Sperren.
