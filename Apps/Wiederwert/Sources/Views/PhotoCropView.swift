@@ -107,6 +107,22 @@ struct PhotoCropView: View {
             )
             .accessibilityElement()
             .accessibilityLabel(T("crop.area.a11y"))
+            // WW-0109: ohne Ziehen bedienbar. Wischen hoch/runter: größer/kleiner; Aktionen: verschieben.
+            .accessibilityValue(PhotoCrop.percentText(rect))
+            .accessibilityHint(T("crop.area.hint"))
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: rect = PhotoCrop.scaled(rect, grow: true)
+                case .decrement: rect = PhotoCrop.scaled(rect, grow: false)
+                @unknown default: break
+                }
+            }
+            .accessibilityActions {
+                ForEach(PhotoCrop.Direction.allCases, id: \.self) { direction in
+                    Button(T(direction.titleKey)) { rect = PhotoCrop.nudged(rect, direction) }
+                }
+                Button(T("crop.reset.area")) { rect = PhotoCrop.full }
+            }
     }
 
     private func cornerHandle(_ corner: PhotoCrop.Corner, in size: CGSize) -> some View {
@@ -137,7 +153,9 @@ struct PhotoCropView: View {
                     }
                     .onEnded { _ in moveStart = nil }
             )
-            .accessibilityLabel(T("crop.handle.a11y"))
+            // WW-0109: jede Ecke mit eigenem Namen.
+            .accessibilityLabel(T(PhotoCrop.cornerKey(corner)))
+            .accessibilityHint(T("crop.handle.a11y"))
     }
 
     private func cornerPoint(_ corner: PhotoCrop.Corner, of r: CGRect) -> CGPoint {
