@@ -238,8 +238,12 @@ final class Z2Gp0089FunctionParityTests: XCTestCase {
     static func checkPhoto(_ env: Env) throws -> [String] {
         var p = stageProblems(env)
         if NewEntryChoice.photo.action != .scan { p.append("Foto: Weg öffnet nicht die Kamera") }
-        if Z2PhotoRange.line(low: 520, high: 640, enabled: Z2PhotoRange.isOn(defaults: env.stage2)) == nil {
-            p.append("Foto: Spanne fehlt in Stufe 2")
+        // GP-0197 (F4): Spanne ab Werk aus; die Regel selbst liefert in Stufe 2 weiter eine Zeile.
+        if Z2PhotoRange.line(low: 520, high: 640, enabled: Z2PhotoRange.isOn(defaults: env.stage2, shown: true)) == nil {
+            p.append("Foto: Spanne-Regel liefert in Stufe 2 nichts")
+        }
+        if Z2PhotoRange.line(low: 520, high: 640, enabled: Z2PhotoRange.isOn(defaults: env.stage2)) != nil {
+            p.append("Foto: Spanne trotz GP-0197 sichtbar")
         }
         if Z2PhotoRange.line(low: 520, high: 640, enabled: Z2PhotoRange.isOn(defaults: env.stage1)) != nil {
             p.append("Foto: Stufe 1 zeigt die Stufe-2-Spanne")
