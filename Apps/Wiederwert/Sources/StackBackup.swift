@@ -138,7 +138,8 @@ enum StackBackup {
         return String(format: "Wiederwert-Sicherung-%04d-%02d-%02d.json", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 
-    /// WW-0120: Datei Teil für Teil schreiben, damit nie der ganze Stapel samt Fotos auf einmal im Speicher liegt.
+    /// WW-0120: Datei Teil für Teil schreiben (nie die ganze Datei auf einmal kodiert). Die Teile liegen hier schon vor;
+    /// für den ganzen Stapel aus dem Speicher gilt `writeTemporary(container:now:)`, das jedes Teil erst beim Schreiben holt.
     /// Ergebnis ist dieselbe JSON-Form wie `encode(_:)` (lesbar mit `decode(_:)`).
     static func writeStreaming(_ entries: [Item], createdAt: Date, to url: URL) throws {
         FileManager.default.createFile(atPath: url.path, contents: nil)
@@ -172,9 +173,12 @@ enum StackBackup {
     static func writeTemporary(container: ModelContainer, now: Date) async throws -> URL {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName(now: now))
         try await Task.detached(priority: .userInitiated) {
-            let context = ModelContext(container)
-            let ids = try context.fetch(FetchDescriptor<ClosetItem>(sortBy: [SortDescriptor(\.createdAt)])).map(\.persistentModelID)
+            // WW-0142: nur die Kennungen holen; je `chunkSize` Teile ein frischer Kontext, damit geholte Teile
+            // (samt Fotos) nicht bis zum Ende im Speicher bleiben.
+            let ids = try ModelContext(container).fetchIdentifiers(FetchDescriptor<ClosetItem>(sortBy: [SortDescriptor(\.createdAt)]))
+            var context = ModelContext(container)
             try StackBackup.writeStreaming(count: ids.count, createdAt: now, to: url) { index in
+                if index > 0, index % StackBackup.chunkSize == 0 { context = ModelContext(container) }
                 guard let item = context.model(for: ids[index]) as? ClosetItem else { return nil }
                 return Item(item)
             }
@@ -236,14 +240,36 @@ enum StackBackup {
     static func read(_ url: URL, container: ModelContainer) async throws -> Outcome {
         let file = try await load(url)
         return try await Task.detached(priority: .userInitiated) {
-            let context = ModelContext(container)
-            context.autosaveEnabled = false
             var ids = FetchDescriptor<ClosetItem>()
             ids.propertiesToFetch = [\.id]
-            let existing = Set(try context.fetch(ids).map(\.id))
+            let existing = Set(try ModelContext(container).fetch(ids).map(\.id))
+            // Nach jedem gespeicherten Schritt ein frischer Kontext: die angelegten Teile bleiben nicht im Speicher.
+            let holder = ContextHolder(container)
             return try StackBackup.restoreStreaming(file, existing: existing,
-                                                    insert: { context.insert(StackBackup.item(from: $0)) },
-                                                    commit: { try context.save() })
+                                                    insert: { holder.context.insert(StackBackup.item(from: $0)) },
+                                                    commit: { try holder.saveAndRenew() })
         }.value
+    }
+}
+
+/// WW-0142: Datenkontext fürs Einlesen, nach jedem gespeicherten Schritt erneuert.
+private final class ContextHolder {
+    private let container: ModelContainer
+    private(set) var context: ModelContext
+
+    init(_ container: ModelContainer) {
+        self.container = container
+        context = ContextHolder.fresh(container)
+    }
+
+    func saveAndRenew() throws {
+        try context.save()
+        context = ContextHolder.fresh(container)
+    }
+
+    private static func fresh(_ container: ModelContainer) -> ModelContext {
+        let context = ModelContext(container)
+        context.autosaveEnabled = false
+        return context
     }
 }

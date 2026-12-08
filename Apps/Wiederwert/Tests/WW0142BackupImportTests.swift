@@ -54,6 +54,33 @@ final class WW0142BackupImportTests: XCTestCase {
         XCTAssertEqual(count, 25)
     }
 
+    /// Echte Fotogrößen (je 300 KB), mehr Teile als ein Schritt: Hin und zurück über den Speicher ohne Verlust.
+    func testEchteFotogroessenHinUndZurueck() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let source = try ModelContainer(for: ClosetItem.self,
+                                        configurations: ModelConfiguration(url: folder.appendingPathComponent("a.store")))
+        let context = ModelContext(source)
+        for index in 0..<(StackBackup.chunkSize + 5) {
+            let item = ClosetItem(restoringID: UUID())
+            item.title = "Teil \(index)"
+            item.createdAt = now.addingTimeInterval(Double(index))
+            item.photo = Data(repeating: UInt8(index), count: 300_000)
+            context.insert(item)
+        }
+        try context.save()
+        let file = try await StackBackup.writeTemporary(container: source, now: now)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let target = try ModelContainer(for: ClosetItem.self,
+                                        configurations: ModelConfiguration(url: folder.appendingPathComponent("b.store")))
+        let outcome = try await StackBackup.read(file, container: target)
+        XCTAssertEqual(outcome, StackBackup.Outcome(added: StackBackup.chunkSize + 5, skipped: 0))
+        let back = try ModelContext(target).fetch(FetchDescriptor<ClosetItem>(sortBy: [SortDescriptor(\.createdAt)]))
+        XCTAssertEqual(back.map(\.title), (0..<(StackBackup.chunkSize + 5)).map { "Teil \($0)" })
+        XCTAssertEqual(back.last?.photo?.count, 300_000)
+    }
+
     func testAnsichtNutztHintergrund() throws {
         let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Sources/Views/BackupView.swift")
