@@ -965,6 +965,7 @@
 "allcheck.confirm" = "Bestätigen und weiter";
 "allcheck.done.one" = "Fertig: 1 Teil geprüft.";
 "allcheck.done.many" = "Fertig: %d Teile geprüft.";
+"allcheck.empty" = "Nichts zu prüfen: Bei allen Teilen sind die Angaben schon bestätigt.";
 /* WW-0097: Preis-Vorliebe */
 "pricePref.title" = "Vorgewählter Preis";
 "pricePref.lower" = "Etwas günstiger";

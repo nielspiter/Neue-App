@@ -183,7 +183,7 @@ struct StackView: View {
                             ShareLink(item: newSurface ? cache.csv() : Selling.csv(items), preview: SharePreview(T("csv.share"))) {
                                 Label(T("csv.export"), systemImage: "square.and.arrow.up")
                             }
-                            if AllCheck.offered(items, surfaceOn: newSurface) {
+                            if AllCheck.menuShown(itemCount: items.count, surfaceOn: newSurface) {
                                 // WW-0092: Teile mit offenen Angaben nacheinander prüfen.
                                 Button { allCheckQueue = AllCheck.queue(items) } label: {
                                     Label(T("allcheck.title"), systemImage: "checklist")
