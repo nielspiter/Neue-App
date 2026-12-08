@@ -8,6 +8,6 @@
 | Klasse und Modell | S (Opus) |
 | Abhängigkeiten | WW-0091, WW-0106 (drin) |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~04:15 UTC); Wiederwert-Strang |
-| Ergebnis | Zweig claude/konto1-ww-0113 (Opus), Tests `WW0113BulkSuggestTests` (4); Wegwerf-Lauf läuft. |
+| Ergebnis | PR 371 (https://github.com/nielspiter/Neue-App/pull/371), Zweig claude/konto1-ww-0113, Opus. Wegwerf-Lauf 47985092927 grün, 660 Tests (`WW0113BulkSuggestTests`). |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026 ~04:15 UTC (aus dem Soll-Konzept Fassung 3, Auftrag Koordinator).
