@@ -1,4 +1,5 @@
 import XCTest
+import PhotoCore
 @testable import Wiederwert
 
 /// WW-0155 (Messlatte A19): Die 44-pt-Tippfläche sitzt im Etikett des Knopfs, nicht nur außen herum;
