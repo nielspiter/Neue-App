@@ -288,7 +288,9 @@ jobs:
     name: Abgebrochene Teile einmal neu versuchen
     needs: [plan, bauen, shots, sammeln]
     # always() statt !cancelled(): Ein Mac-Job, der keinen Mac bekam, ließ cancelled() wahr werden (8.12., Lauf 48063147429).
-    if: ${{ always() && inputs.wiederholung != '1' && needs.plan.outputs.apps != '[]' && (needs.bauen.result == 'cancelled' || needs.shots.result == 'cancelled' || needs.shots.result == 'failure') }}
+    # Ohne Bedingung auf needs.*.result: Auch mit always() blieb der Job übersprungen, obwohl ein Teil „cancelled“ war
+    # (8.12., Lauf 48095050814). Der Schritt selbst sucht abgebrochene Jobs und tut sonst nichts.
+    if: ${{ always() && inputs.wiederholung != '1' && needs.plan.outputs.apps != '[]' }}
     runs-on: ubuntu-latest
     permissions:
       actions: write
