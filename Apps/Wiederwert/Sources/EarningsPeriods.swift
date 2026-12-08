@@ -76,3 +76,24 @@ extension Selling {
                        period: period, now: now, calendar: calendar)
     }
 }
+
+/// DA-Z2-0017 (nur mit `NewSurface.isOn`): Das Geld-Ziel aus dem Fragebogen heißt „im Monat“ (DA-Z2-0015); Ring und
+/// Text in den Einnahmen beziehen sich darum auf den laufenden Kalendermonat. Die Zahl kommt aus derselben Rechnung wie die
+/// Zeitraum-Karte (`Selling.periodEarnings`, Zeitraum `.month`), keine zweite Wahrheit. Alte Oberfläche: alles wie bisher.
+enum MonthEarnings {
+    /// Eingenommen im laufenden Kalendermonat.
+    static func earned(entries: [Selling.SaleEntry], now: Date, calendar: Calendar = .current) -> Double {
+        Selling.periodEarnings(entries: entries, period: .month, now: now, calendar: calendar).revenue
+    }
+
+    /// Dasselbe direkt aus den Teilen (der Einkaufspreis bleibt in dieser Datei, DAZ20011-Regel).
+    static func earned(items: [ClosetItem], now: Date, calendar: Calendar = .current) -> Double {
+        Selling.periodEarnings(items, period: .month, now: now, calendar: calendar).revenue
+    }
+
+    /// Fortschritt zum Ziel (0 bis 1); ohne Ziel (≤ 0) kein Fortschritt.
+    static func progress(earned: Double, goal: Double) -> Double {
+        guard goal > 0 else { return 0 }
+        return min(max(earned / goal, 0), 1)
+    }
+}

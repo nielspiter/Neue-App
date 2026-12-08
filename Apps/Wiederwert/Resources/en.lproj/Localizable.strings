@@ -203,6 +203,10 @@
 "earn.more.title" = "There is more to earn";
 "earn.more.body" = "Anything left in the closet? Photograph the next item.";
 "earn.period.title" = "Earnings by period";
+/* DA-Z2-0017: Geld-Ziel je Monat */
+"earn.earned.month" = "Earned this month";
+"earn.goal.month.left" = "%1$@ to go to your goal of %2$@ this month";
+"earn.goal.month.done" = "Goal of %@ reached this month";
 "earn.period.week" = "Week";
 "earn.period.month" = "Month";
 "earn.period.year" = "Year";

@@ -203,6 +203,10 @@
 "earn.more.title" = "Da geht noch mehr";
 "earn.more.body" = "Liegt noch etwas im Schrank? Fotografiere das nächste Teil.";
 "earn.period.title" = "Einnahmen im Zeitraum";
+/* DA-Z2-0017: Geld-Ziel je Monat */
+"earn.earned.month" = "Diesen Monat eingenommen";
+"earn.goal.month.left" = "Noch %1$@ bis zu deinem Ziel von %2$@ diesen Monat";
+"earn.goal.month.done" = "Ziel von %@ diesen Monat erreicht";
 "earn.period.week" = "Woche";
 "earn.period.month" = "Monat";
 "earn.period.year" = "Jahr";

@@ -26,6 +26,22 @@ struct EarningsView: View {
     @State private var period: EarningsPeriod = .month
     private var summary: Selling.Summary { NewSurface.isOn ? digestCache.current.summary : Selling.summary(of: items) }
     private var goal: Double { goalStored > 0 ? goalStored : 100 }
+    /// Zeile unter der Zahl: wie viel noch bis zum Ziel (neue Oberfläche: diesen Monat).
+    private var goalLine: String {
+        let earned = ringEarned
+        if NewSurface.isOn {
+            return earned >= goal ? T("earn.goal.month.done", Money.format(goal))
+                : T("earn.goal.month.left", Money.format(goal - earned), Money.format(goal))
+        }
+        return earned >= goal ? T("earn.goal.done", Money.format(goal))
+            : T("earn.goal.left", Money.format(goal - earned), Money.format(goal))
+    }
+
+    /// DA-Z2-0017: In der neuen Oberfläche zählt für Ring und Ziel nur der laufende Kalendermonat.
+    private var ringEarned: Double {
+        guard NewSurface.isOn else { return summary.earned }
+        return MonthEarnings.earned(items: items, now: .now)
+    }
 
     var body: some View {
         let _ = NewSurface.isOn ? digestCache.refresh(items) : nil
@@ -36,25 +52,23 @@ struct EarningsView: View {
                     PlanCard(padding: 16) {
                         HStack(spacing: 16) {
                             ZStack {
-                                ProgressRing(progress: summary.earned / goal, lineWidth: 12)
-                                Text((min(summary.earned / goal, 1)).formatted(.percent.precision(.fractionLength(0))))
+                                ProgressRing(progress: ringEarned / goal, lineWidth: 12)
+                                Text((min(ringEarned / goal, 1)).formatted(.percent.precision(.fractionLength(0))))
                                     .font(theme.font(.body, weight: .semibold)).monospacedDigit()
                             }
                             .frame(width: 92, height: 92)
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(T("earn.earned")).font(theme.font(.body, weight: .semibold)).foregroundStyle(Color.quietText)
+                                Text(NewSurface.isOn ? T("earn.earned.month") : T("earn.earned")).font(theme.font(.body, weight: .semibold)).foregroundStyle(Color.quietText)
                                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                                     // Bewegungsregel B-4: Die Zahl steht sofort, nur der Ring läuft zu seinem Wert.
-                                    Text(summary.earned.formatted(.number.precision(.fractionLength(0))))
+                                    Text(ringEarned.formatted(.number.precision(.fractionLength(0))))
                                         .textRole(.figure)
                                         .monospacedDigit()
                                     Text("€").font(theme.font(.body)).foregroundStyle(Color.quietText)
                                 }
                                 // Der Ring trägt das Violett; die Zahl selbst bleibt ruhig (Leitfaden Stufe B).
                                 .foregroundStyle(.primary)
-                                Text(summary.earned >= goal
-                                     ? T("earn.goal.done", Money.format(goal))
-                                     : T("earn.goal.left", Money.format(goal - summary.earned), Money.format(goal)))
+                                Text(goalLine)
                                     .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
