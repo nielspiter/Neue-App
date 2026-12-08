@@ -283,7 +283,7 @@
 "kern.consent.send.title" = "Zur Schätzung senden wir das Essensfoto oder deinen Text und gerundete offene Tageswerte";
 "kern.consent.send.detail" = "Offene Tageswerte heißt: wie viele kcal und Gramm Eiweiß dir heute noch fehlen, auf ganze Zahlen gerundet. Verschlüsselt, ohne Ort und Kameradaten. Gewicht, Alter und Ziel gehen nicht mit.";
 "kern.consent.local.title" = "Dein Tagebuch wird auf diesem iPhone geführt";
-"kern.consent.local.detail" = "Fotos und Beschreibungen deines Essens (Teller, Speisekarte, Packung, Rezept) werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast. Ohne Konto. Die Zustimmung nimmst du jederzeit unter Plan › App und Daten zurück.";
+"kern.consent.local.detail" = "Fotos und Beschreibungen deines Essens (Teller, Speisekarte, Packung, Rezept) werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast. Ohne Konto. Die Zustimmung nimmst du jederzeit unter Plan › App und Daten oder Profil › Export und Sicherung zurück.";
 "kern.consent.agree" = "Passt, Teller fotografieren";
 "kern.capture.private" = "Dein Tagebuch wird auf diesem iPhone geführt. Fotos und Beschreibungen deines Essens (Teller, Speisekarte, Packung, Rezept) werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast.";
 "export.button" = "Tagebuch als Tabelle exportieren";

@@ -283,7 +283,7 @@
 "kern.consent.send.title" = "For the estimate we send the meal photo or your text and rounded open day values";
 "kern.consent.send.detail" = "Open day values means: how many kcal and grams of protein you still need today, rounded to whole numbers. Encrypted, without location or camera data. Weight, age and goal are not sent.";
 "kern.consent.local.title" = "Your diary is kept on this iPhone";
-"kern.consent.local.detail" = "Photos and descriptions of your food (plate, menu, package, recipe) are only sent for analysis if you choose that and have agreed. No account. You can withdraw your consent anytime under Plan › App and data.";
+"kern.consent.local.detail" = "Photos and descriptions of your food (plate, menu, package, recipe) are only sent for analysis if you choose that and have agreed. No account. You can withdraw your consent anytime under Plan › App and data or Profile › Export and backup.";
 "kern.consent.agree" = "Got it, snap my plate";
 "kern.capture.private" = "Your diary is kept on this iPhone. Photos and descriptions of your food (plate, menu, package, recipe) are only sent for analysis if you choose that and have agreed.";
 "export.button" = "Export diary as a table";
