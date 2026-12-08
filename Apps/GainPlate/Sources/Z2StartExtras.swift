@@ -50,7 +50,9 @@ enum Z2StartExtras {
     }
 
     /// Seite „Wie bist du auf GainPlate gekommen?“: freiwillig, ändert den Plan nicht, wird nie gesendet.
-    static func sourcePage(active: @escaping () -> Bool = { Z2StartExtras.isActive() }) -> OnboardingQuestion {
+    /// GP-0196: Antwort ohne Wirkung, darum in Stufe 2 ausgeblendet, solange `Z2StartTrim` an ist.
+    static func sourcePage(active: @escaping () -> Bool = { Z2StartExtras.isActive() },
+                           trimmed: @escaping () -> Bool = { Z2StartTrim.hides(stage2: true) }) -> OnboardingQuestion {
         OnboardingQuestion(
             id: sourceID, title: T("gp120.source.title"), subtitle: T("gp120.source.sub"),
             kind: .choice([
@@ -62,7 +64,7 @@ enum Z2StartExtras {
                 OnboardingOption("other", title: T("gp120.source.other"), systemImage: "ellipsis.circle")
             ]),
             isSkippable: true,
-            isVisible: { _ in active() }
+            isVisible: { _ in active() && !trimmed() }
         )
     }
 
