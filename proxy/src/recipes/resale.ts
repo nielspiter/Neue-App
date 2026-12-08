@@ -435,6 +435,26 @@ export function ensureEvidenceRule(raw: unknown): unknown {
   return out;
 }
 
+/**
+ * WW-0090: eigene Text-Fassung je Börse (`listing_variants`). Jede Fassung läuft durch dieselben Nachschritte wie
+ * `listing` (Echtheitshinweis, Belegregel mit Mängel-Satz, Art-Wort im Titel, höchstens 60 Zeichen), damit keine Fassung
+ * etwas Unbelegtes nennt. Fehlt eine Fassung oder ist sie leer, bleibt sie leer: Die App nimmt dann `listing`.
+ */
+export function ensureVariants(raw: unknown): unknown {
+  const a = raw as EvidenceInput & { listing_variants?: Record<string, { title?: string; description?: string }> };
+  if (!a || typeof a !== "object" || a.is_fashion_item !== true || !a.listing_variants || typeof a.listing_variants !== "object") return raw;
+  const variants: Record<string, { title: string; description: string }> = {};
+  for (const market of MARKETS) {
+    const v = a.listing_variants[market];
+    const title = (v?.title ?? "").trim();
+    const description = (v?.description ?? "").trim();
+    if (!title && !description) { variants[market] = { title: "", description: "" }; continue; }
+    const one = ensureItemWord(ensureEvidenceRule({ ...a, listing: { title, description, hashtags: [] } })) as EvidenceInput;
+    variants[market] = { title: one.listing?.title ?? "", description: one.listing?.description ?? "" };
+  }
+  return { ...a, listing_variants: variants };
+}
+
 export const recipe: AnalysisRecipe = {
   id: "resale",
   schemaName: "resale_estimate",
@@ -474,6 +494,7 @@ export const recipe: AnalysisRecipe = {
     markets: marketQuotesSchema(...MARKETS),
     best_market: oneOf(...MARKETS),
     listing: obj({ title: str, description: str, hashtags: arr(str) }),
+    listing_variants: obj(Object.fromEntries(MARKETS.map((m) => [m, obj({ title: str, description: str })]))),
     tips: arr(str),
     search_query: str,
     note: str,
@@ -512,6 +533,7 @@ What to return:
 - markets: exactly one entry for each of ${MARKETS.join(", ")}. Vinted suits fashion brands and younger buyers; Kleinanzeigen suits local pickup, bundles, children's and outdoor wear and usually sells lower after haggling; eBay suits sought-after, vintage, collectible or expensive branded items. sell_days is your estimate for the typical price. note: one short sentence why this marketplace fits or not.
 - best_market: where this item will most likely sell well.
 - listing.title: at most 60 characters, brand + item + key detail + size. It must always contain the exact word from item.category, because buyers search for it. listing.description: 3 to 5 short honest sentences a private seller can paste: what it is, size and fit, material, condition including every flaw, "private sale". No emojis, no exaggeration, no invented facts (do not invent measurements or a purchase date). The seller confirms brand, size, material and condition in the app, and the app adds them as a list below the description, so do not repeat them as a list. Never mention a brand, size or material in the description that is empty in item. Never write a price in the description. listing.hashtags: 3 to 6 search words without the # sign.
+- listing_variants: one version of listing.title and listing.description for each of ${MARKETS.join(", ")}, written the way a good listing on that marketplace looks. Same facts and the same rules as listing (never anything unbacked, every flaw named, no price, no emojis, title at most 60 characters with the exact word from item.category). kleinanzeigen: friendly and a little persuasive, mention pick-up or shipping only in general words, 3 to 5 sentences. vinted: short and fashion-focused (fit, style, how it is worn), 2 to 4 sentences. ebay: factual and complete (item, model, condition, flaws, what is included), 3 to 5 sentences. If unsure, copy listing.
 - tips: 2 or 3 concrete things that raise the price or speed for THIS item (e.g. photograph the label, wash and steam, sell as a bundle, wait for the season).
 - search_query: 2 to 5 words to find comparable items on a marketplace (brand, model, item type).
 - note: one short sentence on what made the estimate uncertain, or an empty string.
@@ -537,5 +559,5 @@ Write all text in ${languageName(language)}. Keep brand names as they are.`,
   // Nachschritt: Echtheitshinweis (liest Marke und Titel, bevor Unbelegtes gestrichen wird), dann die Belegregel
   // (auch auf item.category: „Lederschuhe“ → „Schuhe“), dann das Art-Wort aus der gesäuberten Art (kann so kein
   // unbelegtes Material zurückbringen), zuletzt die Spanne nach fester Tabelle (shared/resale_table.ts).
-  finalize: (result) => finalizeResale(ensureItemWord(ensureEvidenceRule(ensureAuthenticityHint(result)))),
+  finalize: (result) => finalizeResale(ensureVariants(ensureItemWord(ensureEvidenceRule(ensureAuthenticityHint(result))))),
 };

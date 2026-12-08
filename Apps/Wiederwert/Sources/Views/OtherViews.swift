@@ -40,7 +40,7 @@ struct EarningsView: View {
     /// DA-Z2-0017: In der neuen Oberfläche zählt für Ring und Ziel nur der laufende Kalendermonat.
     private var ringEarned: Double {
         guard NewSurface.isOn else { return summary.earned }
-        return MonthEarnings.earned(entries: items.map { ($0.stage.isSold, $0.soldAt, $0.soldPrice, $0.purchasePrice) }, now: .now)
+        return MonthEarnings.earned(items: items, now: .now)
     }
 
     var body: some View {
