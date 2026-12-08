@@ -17,9 +17,14 @@ enum PlatformOpening: Equatable {
         return .failed
     }
 
-    /// Mit der neuen Oberfläche zeigt ein fehlender App-Fall den ruhigen Hinweis; sonst `nil`.
+    /// Mit der neuen Oberfläche zeigt ein fehlender App-Fall den ruhigen Hinweis; WW-0165: ging gar nichts auf, auch.
     func failure(surfaceOn: Bool = NewSurface.isOn) -> ShareFailure? {
-        surfaceOn && self == .web ? .appMissing : nil
+        guard surfaceOn else { return nil }
+        switch self {
+        case .app: return nil
+        case .web: return .appMissing
+        case .failed: return .openFailed
+        }
     }
 
     /// Auf dem Gerät öffnen.

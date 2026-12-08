@@ -94,6 +94,7 @@ struct StackView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     hero
                     // WW-0135: Den Fehler hat die Fehlerseite schon gesagt; die Karte im Stapel bleibt still (sonst bei jeder Rückkehr neu).
+                    // (WW-0165 nachgeprüft: die App-eigene Fehlerseite sagt sich an, `RootView.swift`, `sayAfterTransition`.)
                     if newSurface, let failureNotice { QuietNoticeCard(notice: failureNotice, announces: false, onAction: onFailureNotice) }
                     if let hint = seasonHint, hint.season.showsCard(surfaceOn: newSurface) { seasonCard(hint) }
                     // WW-0094: einmal nach dem festen Satz am Ende jedes Inserats fragen (ab dem 3. übergebenen Teil).

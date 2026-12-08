@@ -12,6 +12,8 @@ enum ShareFailure: Equatable {
     case appMissing
     /// „Fotos hinzufügen“ ist für Wiederwert ausgeschaltet; das Foto wurde nicht gesichert.
     case photoDenied
+    /// WW-0165: Weder App noch Webseite der Plattform ließen sich öffnen.
+    case openFailed
 
     /// Der Hinweis zum Fall. `nil`, wenn die neue Oberfläche aus ist (alte Fassung bleibt wie sie war).
     func notice(platformName: String, surfaceOn: Bool = NewSurface.isOn) -> QuietNotice? {
@@ -26,6 +28,9 @@ enum ShareFailure: Equatable {
         case .photoDenied:
             return QuietNotice(title: T("share.photoDenied.title"), body: T("share.photoDenied.body", platformName),
                                actionTitle: T("share.photoDenied.action"), action: .openSettings)
+        case .openFailed:
+            return QuietNotice(title: T("share.openFailed.title", platformName), body: T("share.openFailed.body", platformName),
+                               actionTitle: T("quiet.ok"), action: .dismiss)
         }
     }
 

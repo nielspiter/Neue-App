@@ -136,6 +136,10 @@ struct EarningsView: View {
                     // WW-0019 (nahe Fassung): noch keine Verkäufe, ruhiger Hinweis mit dem ersten Schritt.
                     if NewSurface.isOn, items.isEmpty {
                         QuietNoticeCard(notice: .noEarnings(), announces: false, onAction: { _ in onScan() })
+                    } else if NewSurface.isOn, summary.soldCount == 0 {
+                        // WW-0165: Teile da, aber noch kein Verkauf: sagen, wie hier Zahlen entstehen.
+                        Text(T("earn.noSalesYet")).textRole(.note).foregroundStyle(Color.quietText)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     // Ehrlicher Abgleich: grobe Orientierung gegen die eigenen, eingetragenen Erlöse (nur mit Preis-Orientierung an).
                     if showPrice, let accuracy = NewSurface.isOn ? digestCache.current.accuracy : Selling.orientationAccuracy(items) {

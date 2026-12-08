@@ -43,7 +43,7 @@
 "q.goal.sub" = "This sets our price suggestion. You can change it for every item.";
 "q.goal.sub.new" = "This sets our price suggestion. You can change it for every item. Once you choose, you go on to your first photo.";
 "q.goal.quick" = "Sell fast";
-"q.goal.quick.sub" = "A bit cheaper, but sold within days";
+"q.goal.quick.sub" = "A bit cheaper, aiming for a quicker sale";
 "q.goal.fair" = "Fair price";
 "q.goal.fair.sub" = "The usual price for items like this";
 "q.goal.patient" = "Best price";
@@ -386,6 +386,11 @@
 "share.cancelled.body" = "Nothing was handed over; the item is in your stack as before. You can share again any time.";
 "share.appMissing.title" = "The %@ app is not on this iPhone";
 "share.appMissing.body" = "The %@ website was opened instead. You can list the item there as well.";
+/* WW-0165 */
+"share.openFailed.title" = "Could not open %@";
+"share.openFailed.body" = "Neither the %1$@ app nor its website opened. Open %1$@ yourself and create the listing there.";
+"earn.noSalesYet" = "No sale recorded yet. As soon as you mark an item as sold, your earnings appear here.";
+"photoStack.unreadable" = "The photos of this item can no longer be read. Remove it and choose the photos again from your library.";
 "share.photoDenied.title" = "Wiederwert may not save photos";
 "share.photoDenied.body" = "The photo was not saved, so %1$@ has not been opened. Allow Wiederwert to add photos in the iPhone Settings under Photos. Or open %1$@ without the photo and choose it there yourself.";
 "share.photoDenied.action" = "Open Settings";
@@ -407,7 +412,7 @@
 "listing.f.shipping.both" = "Shipping or pickup available";
 "profile.shipping" = "Shipping in listing";
 "profile.boersen" = "Marketplaces and details";
-"profile.boersen.none" = "Not set up yet. Wiederwert asks once, the first time you share.";
+"profile.boersen.none" = "Not set up yet. Wiederwert asks once, the third time you share; until then the usual marketplaces of your country apply.";
 /* WW-0082: Häkchen-Tafel */
 "board.menu" = "List on several marketplaces";
 "board.pick.title" = "Choose items";

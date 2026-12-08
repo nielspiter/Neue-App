@@ -103,7 +103,8 @@ final class WW0059ShareFailureTests: XCTestCase {
     func testNichtsOeffnetSichMeldetFehlgeschlagen() async {
         let result = await PlatformOpening.open(.kleinanzeigen) { _, _ in false }
         XCTAssertEqual(result, .failed)
-        XCTAssertNil(result.failure(surfaceOn: true))
+        // WW-0165: nicht mehr still, eigener Hinweis.
+        XCTAssertEqual(result.failure(surfaceOn: true), .openFailed)
     }
 
     func testFehlendeAppZeigtRuhigenHinweisMitPlattformname() {
