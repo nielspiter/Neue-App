@@ -67,6 +67,24 @@ Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schli
 | F11 Körperfett/Taille | ja | `claude/gp-0176-taille-groesse` | folgt | gebaut |
 | F10 Abnehmen | ja | PR 222 (GP-0115, nicht von mir) | 222 | wartet |
 | E5 Testzeit (zu F9/GP-0170) | 7 Tage | `claude/gp-0170-testzeit-7` | folgt | gebaut; nicht vor 12.12.; App Store Connect: Einführungsangebot 1 Woche |
+| F9 Preis | ja: 29,99 €/Jahr, 8,99 €/Monat | `claude/gp-0170-f9-preis-2999-899` | folgt (ohne eigenen Lauf möglich: nur Rezept, StoreKit-Datei, Texte) | gebaut; nicht vor 12.12.; Preise in App Store Connect |
+| F9 | anderer Preis | – | – | Zahl von Niels nötig, dann eine Zeile wie oben |
+| F9 Gratis-Umfang | „Vorschlag folgt in Block 1“ | – | – | erst nach dem Vorschlag; heute gratis: Tagebuch, Hand, Suche, Strichcode, Gewicht, Verlauf (STORE.md) |
+| F13 Vitamine | nur Listen weg, Detail bleibt | `claude/gp-0193-f13-listen-weg` | folgt | gebaut (Liste „Mikronährstoffe“ auf Plan fertig aus) |
+| F13 | ganz weg (auch Lebensmittel-Detail, Stufe 2) | `claude/gp-0193-f13-ganz-weg` | folgt | gebaut, baut auf „Listen weg“ auf |
+| F13 | bleibt | – | – | nichts zu tun |
+| F2 Wochen-Anpassung | heute (28 Tage, +250/−200) | – | – | nichts zu tun |
+| F2 | laufend wie MacroFactor / beide nebeneinander | – | – | nicht vorgebaut: neue Rechenregel, ohne belegte Formel würden Zahlen erfunden; nach Antwort als eigenes Paket mit Quelle |
+| F3 Gratis-Phase KI | ja/nein | – | – | Kern/Bezahlseite/Proxy, nicht im App-Zweig; Koordinator bzw. Kern-Strang |
+| F4 „ca.“ | bleibt | – | – | nichts zu tun |
+| F4 | höchstens einmal je Seite / weg | – | – | nicht vorgebaut: die Anzeige hängt an `Estimate.swift`/`ApproxDisplay` (Kern-nah, gesperrt) und an Messlatte 38a; nach Antwort mit dem Kern-Strang |
+| F5 Öl | freiwilliger Knopf / ganz ohne Frage | – | – | nicht vorgebaut: die Rückfrage kommt aus dem Proxy-Rezept (`proxy/`), außerhalb `Apps/GainPlate`; Knopf bräuchte eine Öl-Menge mit Quelle |
+| F6 Abo verwalten | ja | – | – | schon da (`NewProfileView` `manageSubscriptionsSheet`) |
+| F8 nur iPhone + Datei | ja | – | – | Stand heute, Prüftest GP-0169 |
+| F8 | iCloud später | – | – | großes Paket, nach Antwort |
+| F12 Block 2 nur ansehen | ja/nein | – | – | kein Code |
+| F14 Apple-Test = Gratis | ja | – | – | nichts zu tun (`freeScans: 0`) |
+| F14 | nein (Gratis-Foto ohne Test) | – | – | nicht vorgebaut: Anzahl der Gratis-Fotos fehlt (keine Zahl erfinden); berührt `PremiumGate` und Bezahlseiten-Ablauf |
 
 ## Selbstbewertung Messlatte 8.12.2026 (vorläufig, `GainPlate-Messlatte-2026-12-08.md`)
 - Vorläufig 46,9: Teil A 18,1, Teil B 10,0, Soll 18,8. Das Soll ist veraltet, für den neuen Stand gibt es keine Belegfotos, darum zählt fast alles nur als „teilweise“. Mit aktuellen Fotos käme Teil A auf 28,6 und Teil B auf 17,5. Der größte Hebel ist ein Fotolauf der Stufe 2.
