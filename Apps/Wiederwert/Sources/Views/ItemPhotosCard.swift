@@ -11,6 +11,8 @@ struct ItemPhotosCard: View {
     @Bindable var item: ClosetItem
     @State private var picked: [PhotosPickerItem] = []
     @State private var loading = false
+    /// WW-0106: Hinweis, wenn Fotos nicht geladen werden konnten.
+    @State private var failedNotice: QuietNotice?
 
     private var photos: [Data] { item.scanPhotos.isEmpty ? (item.handoverPhoto.map { [$0] } ?? []) : item.scanPhotos }
 
@@ -38,6 +40,17 @@ struct ItemPhotosCard: View {
                     }
                     .disabled(loading)
                 }
+                // WW-0106: Laden und Fehler sichtbar (iCloud-Fotos können dauern oder ohne Netz fehlen).
+                if loading {
+                    HStack(spacing: 8) {
+                        ProgressView()
+                        Text(T("photos.loading")).textRole(.note).foregroundStyle(Color.quietText)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                if let failedNotice {
+                    QuietNoticeCard(notice: failedNotice, surfaced: true) { _ in self.failedNotice = nil }
+                }
                 Text(T("photos.note")).textRole(.note).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -45,6 +58,7 @@ struct ItemPhotosCard: View {
         .onChange(of: picked) { _, new in
             guard !new.isEmpty else { return }
             loading = true
+            failedNotice = nil
             Task { @MainActor in
                 var images: [UIImage] = []
                 for entry in new {
@@ -54,6 +68,7 @@ struct ItemPhotosCard: View {
                     }
                 }
                 update(ItemPhotos.adding(ItemPhotos.stored(from: images), to: item.scanPhotos, handover: item.handoverPhoto))
+                failedNotice = QuietNotice.photosFailed(ItemPhotos.failedCount(requested: new.count, loaded: images.count))
                 picked = []
                 loading = false
             }
