@@ -8,6 +8,6 @@
 | Klasse und Modell | L (Opus) |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12., zwischen 02:50 und 03:40 UTC); Wiederwert-Strang |
-| Ergebnis | Zweig claude/konto1-ww-0110 (Opus), Tests `WW0110BackupTests` (6, darunter Hin und zurück ohne Verlust und Feld-Abgleich mit `Models.swift`); Wegwerf-Lauf läuft. |
+| Ergebnis | PR 375 (https://github.com/nielspiter/Neue-App/pull/375), Zweig claude/konto1-ww-0110, Opus. Wegwerf-Lauf 47982603016 grün, 662 Tests (`WW0110BackupTests`). |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026 ~03:20 UTC (Messlatte selbst angewandt, Auftrag Koordinator).
