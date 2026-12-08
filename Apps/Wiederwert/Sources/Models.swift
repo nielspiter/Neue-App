@@ -93,6 +93,8 @@ struct Condition: Codable, Equatable {
 struct ListingVariant: Codable, Equatable {
     var title: String
     var description: String
+    /// WW-0116: Kategorie-Vorschlag der KI für diese Börse (unbelegt); fehlt bei älteren Antworten.
+    var category: String? = nil
 }
 
 struct ListingText: Codable, Equatable {
