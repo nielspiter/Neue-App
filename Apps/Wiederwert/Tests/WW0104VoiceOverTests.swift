@@ -1,4 +1,5 @@
 import XCTest
+import PhotoCore
 @testable import Wiederwert
 
 /// WW-0104: VoiceOver – Ansagen, Überschriften, Aktionen, Wörter an Symbolen. Feste Zeitpunkte, keine Uhr.
