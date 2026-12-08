@@ -45,7 +45,7 @@ tiefer (Wischen, Antippen, Plus-Blatt, eigener Reiter) · **Profil** = nur über
 | Leerer Tag: „Erste Mahlzeit eintragen“ | `Views/NewTodayView.swift:143` | bei Bedarf | bei Bedarf |
 | Rückgängig-Leiste | `UndoBar.swift` | bei Bedarf | bei Bedarf |
 | Tagesübersicht mit Haken (Kalorien-Karte antippen) | `Views/NewDaySheet.swift` | bei Bedarf | bei Bedarf |
-| Eintrag-Detail (Ändern, Kopieren, Teilen, Merken, Gesundheitswert) | `Z2EntryDetail.swift`, `Views/DiaryView.swift:1018` | bei Bedarf | bei Bedarf |
+| Eintrag-Detail (Ändern, Kopieren, Teilen, Merken; Gesundheitswert mit GP-0185 ausgebaut) | `Z2EntryDetail.swift`, `Views/DiaryView.swift:1018` | bei Bedarf | bei Bedarf |
 | Ideen „Was noch passt“ (nur heute, nur bei offener Lücke) | `Views/NewTodayIdeasCard.swift:36`, `TodayIdeasSources.swift:87` | bei Bedarf | bei Bedarf |
 | Zeile „Wieder einschalten“ bei pausierten Ideen | `TodayIdeasSources.swift:91` | **immer** (jeden Tag, solange pausiert) | **Profil** (Vorschlag 1) |
 | Leere Mahlzeit-Kopfzeilen (z. B. „Abend“ ohne Eintrag, mit kleinem Plus) | `Z2MealGroups.swift:13` (GP-0125) | **immer** | **bei Bedarf** (Vorschlag 2) |
