@@ -383,6 +383,20 @@
 "profile.shipping" = "Shipping in listing";
 "profile.boersen" = "Marketplaces and details";
 "profile.boersen.none" = "Not set up yet. Wiederwert asks once, the first time you share.";
+/* WW-0082: Häkchen-Tafel */
+"board.menu" = "List on several marketplaces";
+"board.pick.title" = "Choose items";
+"board.pick.note" = "Next you choose the marketplaces for each item. Sold items are not shown here.";
+"board.empty" = "No item qualifies right now: sold or unrecognised items cannot be listed.";
+"board.pick.next" = "Next (%d)";
+"board.title" = "Where to list?";
+"board.listed" = "%@: already listed";
+"board.row.hint" = "Turns all marketplaces of this item on or off.";
+"board.create" = "Create listings (%d)";
+"board.progress" = "Listing %1$d of %2$d";
+"board.next" = "Next one";
+"board.finish" = "Done";
+"board.done" = "All listings are prepared.";
 "boerse.setup.title" = "Where do you sell?";
 "boerse.setup.lead" = "Set this up once and Wiederwert won't ask again. Preselected for %@. You only sign in to the marketplace apps, never to Wiederwert.";
 "boerse.country.de" = "Germany";
