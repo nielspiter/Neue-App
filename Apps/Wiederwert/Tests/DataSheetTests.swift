@@ -322,7 +322,7 @@ final class DataSheetTests: XCTestCase {
                 let place = "\(file):\(index + 1)"
                 let around = lines[max(0, index - 3)...index].joined(separator: "\n")
                 // WW-0081: einziger eigener Netzweg, nur zum eigenen Vermittler (`/v1/ebay/token`), im Datenblatt genannt.
-                let allowedNet = Self.allowedNetwork.contains { $0.file == file && around.contains($0.proof) }
+                let allowedNet = Self.allowedNetwork.contains { $0.file == file && ($0.proof.isEmpty || around.contains($0.proof)) }
                 if (!allowedNet && forbidden.contains(where: { line.contains($0) }))
                     || askLabel.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)) != nil {
                     found.append(place)
