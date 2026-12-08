@@ -173,3 +173,9 @@ Niels spricht nur mit Zugang 1; Zugang 1 steuert Apps und Apotheke. Je Bereich e
 > `docs/branche/zugang2/Wiederwert-uebernahme-e4wcma-hebc7k.md`), danach eine eigene CI auf genau dem Stand.
 > Vermittler mit eBay-Routen nur mit Niels' Ja veröffentlichen. Kern-Ergänzung PR 488 (alternateEntries) dabei mitnehmen.
 > Vor Block 2 einheitlich machen (nach Niels' Antworten): Testzeit 14 vs. 7 Tage (E5), Preise (F9), Gesundheitswert (F1), Vitamin-D-Karte (F13).
+
+> **Kern-Ausnahme dokumentiert (8.12. 23:15 UTC, Teil 1):** Kern-Teile für GainPlate kamen über rszyxa, nicht über
+> hebc7k: PR 409 (Belege, Kamera-Satz) und PR 488 (`alternateEntries`, Standard leer; Kern-Tests grün in Lauf
+> 48126395776). Beide vom Koordinator beauftragt und von der Kern-Sitzung gebaut; die Regel „neue Apps ändern den Kern
+> nicht“ gilt für App-Stränge, nicht für beauftragte Kern-Arbeit. Übernahme nach hebc7k: PR 517 (rszyxa → hebc7k),
+> Nachweis auf `claude/konto1-uebernahme-gp-lauf` (Merge-Stand, Lauf 48183821403), danach e4wcma.
