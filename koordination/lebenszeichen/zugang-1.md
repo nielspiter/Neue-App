@@ -122,3 +122,4 @@
 2026-12-08 06:53 UTC | Konto 1 Dauerlauf GainPlate: GP-0194, 0195, 0196 zusammengeführt; nichts in der CI; zurückgehalten grün: F1 365, F7 357/359/361, F11 367, F13 363/364; Zweige ohne Lauf: Testzeit 7, F9-Preis; GP-0160 blockiert (Schlüssel)
 - 2026-12-08 07:16 UTC Wecker: beide Dauerläufe weitergeschickt (standen nach Meldung still); Wächter gestartet; eingemischt seit 06:20: GP 374, 380; WW 379, 381–389 (WW-0117–0126 komplett); Niels-Sammelliste im Chat vorgelegt (07:50 Wien); in-arbeit ohne Rückleger (GP-0176/0185 = zurückgehaltene PRs 367/365).
 2026-12-08 07:14 UTC | Konto 1 Dauerlauf Wiederwert: WW-0117–0126 eingemischt (PR 379–389); dritte Messlatten-Bewertung läuft
+- 2026-12-08 08:16 UTC Wecker: Sitzungen warten planmäßig (WW: Code-Ruhe bis Fotolauf; Kern: Lauf zu PR 406 Belege; GP: Lauf PR 407); Wächter gestartet; eingemischt seit 07:16: GP 391, 402; WW 393–401, 404, 405 (WW-0127–0137 komplett); Belegfotos-Auslegung in STATUS; keine Rückleger.
