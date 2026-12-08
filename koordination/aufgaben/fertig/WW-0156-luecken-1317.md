@@ -8,7 +8,7 @@
 | Klasse und Modell | S (Opus) |
 | Abhängigkeiten | auf WW-0155 gestapelt |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12.); Wiederwert-Strang |
-| Ergebnis | PR 476, Wegwerf-Lauf 48093358817 (Stapel 0154–0158) grün (08.12.); Zusammenführen durch den Wiederwert-Strang |
+| Ergebnis | PR 476, Wegwerf-Lauf 48093358817 (Stapel 0154–0158) grün (08.12.); eingemischt als Teil von PR 478 (Sammel-PR, 08.12.) |
 
 Offen aus 5b: Lücke 4 (Sicherungsdatei schrittweise dekodieren, M) und 8 (Fragebogen sechs Seiten, nur mit DA-Z2-0015 abgestimmt) – eigene Pakete.
 
