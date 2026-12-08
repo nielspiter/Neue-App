@@ -69,6 +69,14 @@ enum PriceStep {
         [Selling.orientationRangeText(analysis), T("result.orientation.honest")].compactMap { $0 }.joined(separator: " · ")
     }
 
+    /// WW-0144 (Messlatte A13): Quelle und Stand der Orientierung, getrennt von belegten Werten.
+    /// „geschätzt“ = KI aus Foto und Angaben; belegt sind nur eigene Verkäufe aus dem Stapel (`ownSales` > 0).
+    static func sourceLine(date: Date, ownSales: Int, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
+        let style = Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, timeZone: timeZone)
+        let estimate = T("price.source.estimate", date.formatted(style))
+        return ownSales > 0 ? estimate + " " + T("price.source.own", ownSales) : estimate
+    }
+
     // MARK: „Dir bleiben“
 
     /// Fehlt das Porto? Auf Vinted zahlt immer der Käufer an die Plattform; sonst steht es erst mit der Paketgröße fest.

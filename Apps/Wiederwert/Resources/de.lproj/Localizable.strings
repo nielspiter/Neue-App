@@ -669,6 +669,9 @@
 "result.orientation" = "Grobe Orientierung";
 "result.orientation.range" = "etwa %@";
 "result.orientation.honest" = "Nur grobe Orientierung. Vergleichsverkäufe können deutlich abweichen.";
+/* WW-0144 */
+"price.source.estimate" = "Geschätzt von der KI aus Foto und deinen Angaben, Stand %@. Keine echten Verkaufsdaten.";
+"price.source.own" = "Belegt sind nur deine eigenen Verkäufe (%d) aus dem Stapel.";
 "result.soldProof.query" = "Suche bei eBay, nur verkaufte: „%@“";
 "result.own" = "Deine eigenen Verkäufe ähnlicher Teile: %@";
 "result.ownPrice.title" = "Dein Preis";
