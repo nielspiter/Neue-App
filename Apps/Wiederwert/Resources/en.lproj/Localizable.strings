@@ -319,6 +319,9 @@
 "check.ok" = "Correct";
 "check.tap" = "Tap";
 "factpick.hint" = "Opens the choices.";
+/* WW-0146 */
+"factpick.because" = "Because: %@";
+"factpick.because.noFlaws" = "Because no flaws are visible in the photo";
 "factpick.flaws" = "Flaws: %@";
 "check.change" = "Something wrong? Change details";
 "check.platform" = "Platform";
