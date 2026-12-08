@@ -183,6 +183,14 @@
 "earn.badges" = "Abzeichen";
 "profile.selling" = "Verkaufen";
 "profile.goal" = "Sparziel";
+/* WW-0094: Deine Handschrift */
+"signature.ask.title" = "Ein fester Satz am Ende jedes Inserats?";
+"signature.ask.body" = "Zum Beispiel „Tierfreier Nichtraucherhaushalt.“ Wiederwert hängt ihn künftig an jeden Text an. Ändern kannst du ihn im Profil.";
+"signature.placeholder" = "Dein Satz (freiwillig)";
+"signature.save" = "Übernehmen";
+"signature.none" = "Kein Satz";
+"signature.profile" = "Fester Satz am Ende";
+"signature.profile.note" = "Steht am Ende jedes Inseratstexts. Bleibt in der App auf diesem Gerät und geht nicht zur KI-Auswertung.";
 "profile.redo" = "Begrüßung neu starten";
 "profile.independent" = "Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Die grobe Preisorientierung ist keine Vorhersage.";
 "paywall.headline" = "Mehr Teile fotografieren und inserieren";
@@ -965,11 +973,8 @@
 "allcheck.confirm" = "Bestätigen und weiter";
 "allcheck.done.one" = "Fertig: 1 Teil geprüft.";
 "allcheck.done.many" = "Fertig: %d Teile geprüft.";
-/* WW-0094: Deine Handschrift */
-"signature.ask.title" = "Ein fester Satz am Ende jedes Inserats?";
-"signature.ask.body" = "Zum Beispiel „Tierfreier Nichtraucherhaushalt.“ Wiederwert hängt ihn künftig an jeden Text an. Ändern kannst du ihn im Profil.";
-"signature.placeholder" = "Dein Satz (freiwillig)";
-"signature.save" = "Übernehmen";
-"signature.none" = "Kein Satz";
-"signature.profile" = "Fester Satz am Ende";
-"signature.profile.note" = "Steht am Ende jedes Inseratstexts. Bleibt in der App auf diesem Gerät und geht nicht zur KI-Auswertung.";
+/* WW-0097: Preis-Vorliebe */
+"pricePref.title" = "Vorgewählter Preis";
+"pricePref.lower" = "Etwas günstiger";
+"pricePref.same" = "Marktwert";
+"pricePref.higher" = "Etwas teurer";
