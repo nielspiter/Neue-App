@@ -143,6 +143,7 @@
 "sold.soldOn" = "Sold on";
 "sold.stillOnline" = "Still listed on";
 "sold.stillOnline.hint" = "Just a reminder: afterwards the app shows you where you still need to delete the listing.";
+"sold.stillOnline.fromListed" = "Preselected: where you ticked “listed” in the assistant.";
 "sold.stillOnline.a11y" = "Still listed on %@";
 "sold.remove.title" = "Still listed? Delete it there";
 "sold.remove.hint" = "The app only opens the platform's page. Sign in there yourself and delete the listing; nothing is sent along.";
@@ -292,8 +293,10 @@
 "stack.filter.a11y.one" = "%@, 1 item";
 "stack.filter.a11y.many" = "%1$@, %2$d items";
 "stack.filter.hint" = "Shows only the items in this stage.";
+"stack.filter.hint.again" = "Shows all items again.";
 "stack.filter.title" = "Filter by stage";
 "stack.filter.empty" = "No items in this stage right now. Tap “All” to see everything again.";
+"stack.filter.empty.again" = "There is no item in this stage right now. Tap the number again to see everything.";
 "stack.scan.first" = "Photograph first item";
 "stack.scan.first.new" = "Photograph an item";
 "stack.scan.next" = "Photograph next item";
@@ -347,6 +350,7 @@
 "boerse.setup.once" = "Asked once instead of every time";
 "boerse.setup.zip" = "Postcode";
 "boerse.setup.zip.placeholder" = "Postcode (optional)";
+"boerse.setup.zip.why" = "%@ needs it for the location in the listing (only the town is shown, no address).";
 "boerse.setup.shipping" = "Shipping";
 "boerse.setup.ship.yes" = "With shipping";
 "boerse.setup.ship.no" = "Pickup only";
@@ -540,6 +544,7 @@
 "result.ownPrice.origin.lastSale" = "Same as your last similar sale";
 "result.ownPrice.origin.chosen" = "Chosen by you from the rough guide";
 "result.ownPrice.origin.none" = "Deliberately without a price";
+"result.price.preselected" = "Preselected: middle of the rough guide. Tap “Change” to set a different price.";
 "result.ownPrice.useOrientation" = "Use guide: %@";
 "result.ownPrice.useLastSale" = "Like last sale: %@";
 "check.unsure" = "Uncertain: only goes into the listing if you tap it";
@@ -659,12 +664,14 @@
 "price.step.useMid" = "Set %@ as my price";
 "price.step.sold" = "See sold items";
 "price.step.none" = "Continue without a price";
+"price.step.none.new" = "Enter the price on the marketplace instead";
 "price.step.none.set" = "No price in the listing";
 "proceeds.keep.beforeShipping" = "You keep %@ before shipping costs";
 "result.cta.confirmShare" = "Confirm details and share";
 "result.cta.share" = "Share listing";
 "result.cta.noPrice" = "Share listing without a price";
 "result.cta.noPrice.hint" = "The price is still missing. Set it here, or share without one.";
+"result.cta.passOn" = "Pass on listing";
 "result.handover.summary.price" = "%1$@ · price %2$@";
 "size.question.add" = "Add size";
 "size.question.skip" = "Continue without size";
@@ -923,3 +930,38 @@
 "reply.pickup.title" = "Pickup";
 "reply.pickup.text" = "Hi, pickup is possible by arrangement. Let me know when suits you.";
 "reply.pickup.only" = "Hi, pickup is possible. Let me know when suits you.";
+
+/* WW-0084: Sicherheitsrahmen fürs Verbinden mit Börsen */
+"safety.title" = "Connect to marketplaces";
+"safety.profile.note" = "Emergency switch, per-marketplace switch, consent and daily limit";
+"safety.allOff" = "Connecting fully off (emergency switch)";
+"safety.allOff.note" = "Wiederwert then fills in nothing on any marketplace. Copying and sharing still work.";
+"safety.lead" = "Wiederwert fills in the marketplace form in a window inside the app. At most %d listings a day per marketplace.";
+"safety.perBoerse" = "Per marketplace";
+"safety.privacy" = "Consent, switches and counters stay in the app on this device. None of it is transferred.";
+"safety.consent.given" = "Agreed on %@";
+"safety.remaining" = "%1$d of %2$d left today";
+"safety.consent.revoke" = "Withdraw consent";
+"safety.consent.read" = "Read notice and agree";
+"safety.consent.title" = "Connect to %@: at your own risk";
+"safety.consent.risk" = "%@ does not expressly allow automatic filling. In the worst case the marketplace can block your account. You use this at your own risk and can switch it off at any time.";
+"safety.consent.agree" = "Understood, I agree";
+"safety.point.login" = "You sign in to %@ yourself in a window inside the app.";
+"safety.point.password" = "Wiederwert does not read or store your password; Wiederwert has no server for it.";
+"safety.point.publish" = "A listing is only published when you tap “Publish” on %@ yourself.";
+"safety.point.limit" = "At most %d listings a day per marketplace, no item twice on the same marketplace.";
+"safety.point.off" = "In your profile you can switch off each marketplace or everything at once.";
+"safety.block.allOff" = "Connecting is switched off in your profile (emergency switch).";
+"safety.block.off" = "Connecting to this marketplace is switched off in your profile.";
+"safety.block.consent" = "Please read the notice and agree first.";
+"safety.block.limit" = "Today’s limit of %d listings on this marketplace is reached. You can continue tomorrow.";
+"safety.block.duplicate" = "This item has already been passed on to this marketplace.";
+/* WW-0092: Alle prüfen */
+"allcheck.title" = "Check all";
+"allcheck.progress" = "Item %1$d of %2$d";
+"allcheck.unsure" = "Unsure: only tick if it is right";
+"allcheck.note" = "Ticked details count as confirmed and may go into the listing.";
+"allcheck.skip" = "Skip";
+"allcheck.confirm" = "Confirm and next";
+"allcheck.done.one" = "Done: 1 item checked.";
+"allcheck.done.many" = "Done: %d items checked.";

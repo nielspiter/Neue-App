@@ -143,6 +143,7 @@
 "sold.soldOn" = "Verkauft auf";
 "sold.stillOnline" = "Noch online auf";
 "sold.stillOnline.hint" = "Nur zur Erinnerung: Danach zeigt dir die App, wo du die Anzeige noch löschen musst.";
+"sold.stillOnline.fromListed" = "Vorausgewählt: wo du im Assistenten „eingestellt“ abgehakt hast.";
 "sold.stillOnline.a11y" = "Noch online auf %@";
 "sold.remove.title" = "Noch online? Dort löschen";
 "sold.remove.hint" = "Die App öffnet nur die Seite der Plattform. Melde dich dort selbst an und lösche die Anzeige; es wird nichts mitgeschickt.";
@@ -292,8 +293,10 @@
 "stack.filter.a11y.one" = "%@, 1 Teil";
 "stack.filter.a11y.many" = "%1$@, %2$d Teile";
 "stack.filter.hint" = "Zeigt nur die Teile in diesem Stand.";
+"stack.filter.hint.again" = "Zeigt wieder alle Teile.";
 "stack.filter.title" = "Nach Stand filtern";
 "stack.filter.empty" = "In diesem Stand ist gerade kein Teil. Tippe auf „Alle“, um wieder alles zu sehen.";
+"stack.filter.empty.again" = "In diesem Stand ist gerade kein Teil. Tippe noch einmal auf die Zahl, um wieder alles zu sehen.";
 "stack.scan.first" = "Erstes Teil fotografieren";
 "stack.scan.first.new" = "Teil fotografieren";
 "stack.scan.next" = "Nächstes Teil fotografieren";
@@ -347,6 +350,7 @@
 "boerse.setup.once" = "Einmal fragen statt jedes Mal";
 "boerse.setup.zip" = "Postleitzahl";
 "boerse.setup.zip.placeholder" = "Postleitzahl (freiwillig)";
+"boerse.setup.zip.why" = "Braucht %@ für den Ort im Inserat (nur der Ort wird gezeigt, keine Adresse).";
 "boerse.setup.shipping" = "Versand";
 "boerse.setup.ship.yes" = "Mit Versand";
 "boerse.setup.ship.no" = "Nur Abholung";
@@ -540,6 +544,7 @@
 "result.ownPrice.origin.lastSale" = "Wie dein letzter ähnlicher Verkauf";
 "result.ownPrice.origin.chosen" = "Aus grober Orientierung von dir gewählt";
 "result.ownPrice.origin.none" = "Bewusst ohne Preis";
+"result.price.preselected" = "Vorgewählt: Mitte der groben Orientierung. Mit „Ändern“ legst du einen anderen Preis fest.";
 "result.ownPrice.useOrientation" = "Orientierung nehmen: %@";
 "result.ownPrice.useLastSale" = "Wie letzter Verkauf: %@";
 "check.unsure" = "Unsicher: kommt nur ins Inserat, wenn du es antippst";
@@ -659,12 +664,14 @@
 "price.step.useMid" = "%@ als meinen Preis setzen";
 "price.step.sold" = "Verkäufe ansehen";
 "price.step.none" = "Ohne Preis weiter";
+"price.step.none.new" = "Preis erst bei der Börse eintragen";
 "price.step.none.set" = "Kein Preis im Inserat";
 "proceeds.keep.beforeShipping" = "Dir bleiben %@ vor Versandkosten";
 "result.cta.confirmShare" = "Angaben bestätigen und teilen";
 "result.cta.share" = "Inserat teilen";
 "result.cta.noPrice" = "Inserat ohne Preis teilen";
 "result.cta.noPrice.hint" = "Der Preis fehlt noch. Hier legst du ihn fest, oder du teilst ohne Preis.";
+"result.cta.passOn" = "Inserat weitergeben";
 "result.handover.summary.price" = "%1$@ · Preis %2$@";
 "size.question.add" = "Größe ergänzen";
 "size.question.skip" = "Ohne Größe weiter";
@@ -923,3 +930,38 @@
 "reply.pickup.title" = "Abholung";
 "reply.pickup.text" = "Hallo, Abholen ist nach Absprache möglich. Schreib mir, wann es dir passt.";
 "reply.pickup.only" = "Hallo, Abholung ist möglich. Schreib mir, wann es dir passt.";
+
+/* WW-0084: Sicherheitsrahmen fürs Verbinden mit Börsen */
+"safety.title" = "Verbinden mit Börsen";
+"safety.profile.note" = "Notschalter, Ausschalter je Börse, Zustimmung und Tagesgrenze";
+"safety.allOff" = "Verbinden ganz aus (Notschalter)";
+"safety.allOff.note" = "Wiederwert füllt dann bei keiner Börse mehr etwas aus. Kopieren und Teilen gehen weiter.";
+"safety.lead" = "Wiederwert füllt das Formular der Börse in einem Fenster in der App aus. Höchstens %d Anzeigen am Tag je Börse.";
+"safety.perBoerse" = "Je Börse";
+"safety.privacy" = "Zustimmung, Schalter und Zähler bleiben in der App auf diesem Gerät. Nichts davon wird übertragen.";
+"safety.consent.given" = "Zugestimmt am %@";
+"safety.remaining" = "Heute noch %1$d von %2$d";
+"safety.consent.revoke" = "Zustimmung zurücknehmen";
+"safety.consent.read" = "Hinweis lesen und zustimmen";
+"safety.consent.title" = "Bei %@ verbinden: auf eigene Verantwortung";
+"safety.consent.risk" = "%@ erlaubt automatisches Ausfüllen nicht ausdrücklich. Im schlimmsten Fall kann die Börse dein Konto sperren. Du nutzt das auf eigene Verantwortung und kannst es jederzeit ausschalten.";
+"safety.consent.agree" = "Verstanden, ich stimme zu";
+"safety.point.login" = "Du meldest dich in einem Fenster in der App selbst bei %@ an.";
+"safety.point.password" = "Wiederwert liest dein Passwort nicht und speichert es nicht; es gibt keinen Server von Wiederwert dafür.";
+"safety.point.publish" = "Veröffentlicht wird nur, wenn du selbst bei %@ auf „Veröffentlichen“ tippst.";
+"safety.point.limit" = "Höchstens %d Anzeigen am Tag je Börse, kein Teil doppelt bei derselben Börse.";
+"safety.point.off" = "Im Profil kannst du jede Börse einzeln oder alles auf einmal ausschalten.";
+"safety.block.allOff" = "Verbinden ist im Profil ausgeschaltet (Notschalter).";
+"safety.block.off" = "Verbinden mit dieser Börse ist im Profil ausgeschaltet.";
+"safety.block.consent" = "Bitte zuerst den Hinweis lesen und zustimmen.";
+"safety.block.limit" = "Für heute ist die Grenze von %d Anzeigen bei dieser Börse erreicht. Morgen geht es weiter.";
+"safety.block.duplicate" = "Dieses Teil ist bei dieser Börse schon weitergegeben.";
+/* WW-0092: Alle prüfen */
+"allcheck.title" = "Alle prüfen";
+"allcheck.progress" = "Teil %1$d von %2$d";
+"allcheck.unsure" = "Unsicher: nur ankreuzen, wenn es stimmt";
+"allcheck.note" = "Angekreuzte Angaben gelten als bestätigt und dürfen ins Inserat.";
+"allcheck.skip" = "Überspringen";
+"allcheck.confirm" = "Bestätigen und weiter";
+"allcheck.done.one" = "Fertig: 1 Teil geprüft.";
+"allcheck.done.many" = "Fertig: %d Teile geprüft.";
