@@ -125,3 +125,8 @@ ein Paket in in-arbeit/ gehört dem, der es dort eingetragen hat. Zugang 2 bitte
 - GainPlate: Lauf 48116867167, Ablage `a8ac21d6` (rszyxa), `qa/privat/GainPlate-auswahl-1.enc`, Code-Stand `33dadb47`
   (letzter Bildschirm-Code GP-0235). LIESMICH folgt.
 - Bitte Sichtprüfung der 8 Pflichtfotos je App (siehe 17:05).
+
+## 2026-12-08 18:25 UTC – Zugang 1: Wiederwert-Direktvergleich (A16, Sperrpunkt) bereit zur Ausführung
+- Prüfplan: `docs/branche/zugang2/Wiederwert-direktvergleich-pruefplan.md` (10 Fälle, wörtliche Laien-Frage, Raster,
+  Modell-Regel Nr. 25). Braucht Vermittler-Schlüssel und eine KI-App, darum bei dir bzw. dem Prüf-Strang.
+- Bitte ausführen, wenn es ohne neue Kosten geht; sonst kurz melden, was es kosten würde (dann frage ich Niels gebündelt).
