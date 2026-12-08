@@ -2,8 +2,8 @@ import Foundation
 import PhotoCore
 
 /// DA-Z2-0015 (nur neue Oberfläche): Erfahrung und Geld-Ziel im Fragebogen, dazu die Ausfüll-Liste.
-/// Alle Antworten bleiben lokal in `OnboardingStore`. Die Erfahrung wird nur gespeichert (sie steuert noch nichts) und
-/// geht nie an die KI (`AppRecipe.scanConfig` liest sie nicht). Das Geld-Ziel schreibt in das vorhandene Sparziel
+/// Alle Antworten bleiben lokal in `OnboardingStore`. Die Erfahrung steuert die Tipps im Ergebnis (WW-0145, Messlatte A18)
+/// und geht nie an die KI (`AppRecipe.scanConfig` liest sie nicht). Das Geld-Ziel schreibt in das vorhandene Sparziel
 /// (`Achievements.goalKey`), es gibt keine zweite Zahl.
 enum SellerExperience: String, CaseIterable {
     case beginner, sometimes, regular, pro
@@ -12,6 +12,22 @@ enum SellerExperience: String, CaseIterable {
 
     static func from(_ answers: OnboardingAnswers) -> SellerExperience? {
         answers[questionID].flatMap(SellerExperience.init(rawValue:))
+    }
+
+    /// WW-0145: Tipps im Ergebnis gleich offen (wer selten oder zum ersten Mal verkauft); sonst zugeklappt wie bisher.
+    static func tipsOpen(_ experience: SellerExperience?) -> Bool {
+        experience == .beginner || experience == .sometimes
+    }
+
+    /// WW-0145: Grundlagen fürs erste Verkaufen, nur bei „zum ersten Mal“, hinter den Tipps zum Teil.
+    static func basics(_ experience: SellerExperience?) -> [String] {
+        experience == .beginner ? [T("tips.basic.light"), T("tips.basic.flaws"), T("tips.basic.ship")] : []
+    }
+
+    /// WW-0145: Tipps zum Teil plus Grundlagen, ohne Doppelte.
+    static func tips(_ analysisTips: [String], experience: SellerExperience?) -> [String] {
+        var seen = Set<String>()
+        return (analysisTips + basics(experience)).filter { seen.insert($0).inserted }
     }
 }
 

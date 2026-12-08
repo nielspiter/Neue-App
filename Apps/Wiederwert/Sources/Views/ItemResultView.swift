@@ -37,6 +37,9 @@ struct ItemResultView: View {
     @State private var savedItem: ClosetItem?
     /// WW-0144: Zeitpunkt der Auswertung, solange das Teil noch nicht im Stapel liegt.
     @State private var openedAt = Date()
+    /// WW-0145 (A18): Erfahrung aus dem Fragebogen steuert die Tipps (offen und Grundlagen bei wenig Erfahrung).
+    @State private var experience = SellerExperience.from(OnboardingStore.load())
+    @State private var tipsOpen = SellerExperience.tipsOpen(SellerExperience.from(OnboardingStore.load()))
     @State private var showPlan = false
     @State private var showCorrection = false
     /// Schließen vor dem Ablegen: nachfragen, statt eine schon gezählte Bewertung stillschweigend zu verwerfen.
@@ -651,8 +654,10 @@ struct ItemResultView: View {
         }
         if showPrice { reliabilitySection }
         // WW-0079 (Video 04:51): Tipps in der neuen Oberfläche nur als leise, zugeklappte Zeile statt großer Karte.
-        if !analysis.tips.isEmpty {
-            if newSurface { quietTips } else { TipsCard(tips: analysis.tips) }
+        if newSurface, !shownTips.isEmpty {
+            quietTips
+        } else if !newSurface, !analysis.tips.isEmpty {
+            TipsCard(tips: analysis.tips)
         }
         if !analysis.note.isEmpty {
             Label(analysis.note, systemImage: "info.circle")
@@ -1561,11 +1566,14 @@ struct ItemResultView: View {
         .tint(newSurface ? Color.quietText : theme.accent)
     }
 
+    /// WW-0145: Tipps zum Teil und, je nach Erfahrung, Grundlagen.
+    private var shownTips: [String] { SellerExperience.tips(analysis.tips, experience: experience) }
+
     /// WW-0079: Tipps zugeklappt in einer leisen Zeile (gleiche Inhalte wie `TipsCard`).
     private var quietTips: some View {
-        DisclosureGroup {
+        DisclosureGroup(isExpanded: $tipsOpen) {
             VStack(alignment: .leading, spacing: 8) {
-                ForEach(analysis.tips, id: \.self) { tip in
+                ForEach(shownTips, id: \.self) { tip in
                     Text("• " + tip).textRole(.note).foregroundStyle(Color.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                 }

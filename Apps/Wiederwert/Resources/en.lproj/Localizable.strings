@@ -15,7 +15,7 @@
 "q.markets.sub" = "We will prefer these platforms in our recommendations.";
 "q.markets.none" = "Nowhere yet";
 "q.exp.title" = "How much experience do you have selling?";
-"q.exp.sub" = "The answer stays saved in the app and is not sent to the AI.";
+"q.exp.sub" = "The tips in your result follow this answer. It stays saved in the app and is not sent to the AI.";
 "q.exp.beginner" = "Beginner";
 "q.exp.beginner.sub" = "I am selling for the first time";
 "q.exp.sometimes" = "Now and then";
@@ -101,6 +101,10 @@
 "photos.a11y" = "Photo %d";
 "photos.a11y.main" = "Photo %d, main photo";
 "result.tips" = "How to get more out of it";
+/* WW-0145 */
+"tips.basic.light" = "Take photos in daylight against a plain background, with the whole item in the picture.";
+"tips.basic.flaws" = "Mention flaws openly and show them in a photo: it saves questions and trouble.";
+"tips.basic.ship" = "Ship promptly after the sale and keep the drop-off receipt.";
 "result.start" = "Start selling";
 "result.disclaimer" = "Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay.";
 "condition.new_with_tags" = "New with tags";
