@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import Vision
 import PhotoCore
 
 /// Paket WW-0111 (Soll Fassung 3, nur mit `NewSurface.isOn`): Fotostapel aus der Galerie zu Artikeln sortieren.
@@ -12,7 +13,7 @@ enum PhotoStack {
     /// Der Kern wertet höchstens so viele Fotos je Teil aus.
     static let maxScanPhotos = 4
 
-    struct Entry: Identifiable, Equatable {
+    struct Entry: Identifiable, Equatable, Codable {
         let id: UUID
         var photos: [Data]
         /// Mindestens eine Zuordnung war knapp: bitte prüfen.
@@ -63,10 +64,42 @@ enum PhotoStack {
         entry.photos.prefix(maxScanPhotos).compactMap { ImagePrep.downsampled(data: $0, maxSide: ItemPhotos.longEdge) }
     }
 
+    /// WW-0121: Originale aus der Galerie sofort verkleinern (wie eine Aufnahme), die Aufnahmezeit vorher lesen.
+    /// So hält der Fotostapel nie 40 Originale im Speicher und speichert nur kleine Fotos.
+    static func prepared(_ original: Data) -> (photo: Data, date: Date?)? {
+        let date = PhotoGrouping.captureDate(of: original)
+        guard let image = ImagePrep.downsampled(data: original, maxSide: ItemPhotos.longEdge),
+              let jpeg = image.jpegData(compressionQuality: ItemPhotos.quality) else { return nil }
+        return (jpeg, date)
+    }
+
+    /// WW-0121: Gruppen aus verkleinerten Fotos und den vorher gelesenen Aufnahmezeiten.
+    static func groups(photos: [Data], dates: [Date?]) -> [PhotoGrouping.Group] {
+        let prints = photos.map(PhotoGrouping.featurePrint(of:))
+        return PhotoGrouping.groups(count: photos.count, dates: dates) { a, b in
+            guard let x = prints[a], let y = prints[b] else { return nil }
+            var value: Float = 0
+            guard (try? x.computeDistance(&value, to: y)) != nil else { return nil }
+            return value
+        }
+    }
+
+    /// WW-0124: Satz nach dem Sortieren („3 Artikel gefunden“, ggf. mit nicht geladenen Fotos).
+    static func summary(found: Int, failed: Int) -> String {
+        failed > 0 ? T("photoStack.summary.failed", found, failed) : T("photoStack.summary", found)
+    }
+
     /// Wie viele gewählte Fotos nicht geladen werden konnten (z. B. iCloud-Foto ohne Netz).
     static func failedCount(requested: Int, loaded: Int) -> Int { max(requested - loaded, 0) }
 
-    /// Eintrag aus der Warteschlange nehmen, wenn seine Auswertung startet.
+    /// WW-0117: Nach einem Ergebnis: der gerade ausgewertete Eintrag verlässt die Warteschlange, aber nur bei brauchbarem
+    /// Ergebnis. Fehler, Abbruch, „Nicht jetzt“ oder „nicht erkannt“ lassen ihn an seiner Stelle.
+    static func afterResult(_ entries: [Entry], active: UUID?, usable: Bool) -> [Entry] {
+        guard usable, let active else { return entries }
+        return removing(active, from: entries)
+    }
+
+    /// Eintrag aus der Warteschlange nehmen (brauchbares Ergebnis oder „Entfernen“).
     static func removing(_ id: UUID, from entries: [Entry]) -> [Entry] {
         entries.filter { $0.id != id }
     }

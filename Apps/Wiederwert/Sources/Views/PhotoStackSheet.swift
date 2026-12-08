@@ -7,6 +7,7 @@ import PhotoCore
 /// Regeln in `PhotoStack`. Ohne eigene Animation; Änderungen über `WWMotion`.
 struct PhotoStackSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Binding var entries: [PhotoStack.Entry]
     /// Auswertung eines Artikels starten (öffnet den normalen Ablauf mit diesen Fotos).
     let onAnalyze: (PhotoStack.Entry) -> Void
@@ -78,6 +79,21 @@ struct PhotoStackSheet: View {
                 }
             }
             .accessibilityHidden(true)
+            // WW-0124: Unsichere Gruppen lassen sich sichtbar prüfen, nicht nur über langes Drücken.
+            if entry.uncertain {
+                let layout = LargeType.stacks(dynamicTypeSize)
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 16))
+                layout {
+                    Button(T("photoStack.ok")) { change(PhotoStack.confirmed(entries, at: index)) }
+                        .buttonStyle(.borderless)
+                        .frame(minHeight: PremiumMetrics.tapTarget)
+                    if entry.photos.count > 1 {
+                        Button(T("photoStack.split")) { change(PhotoStack.splitLast(entries, at: index)) }
+                            .buttonStyle(.borderless)
+                            .frame(minHeight: PremiumMetrics.tapTarget)
+                    }
+                }
+            }
             Button {
                 Haptics.tap()
                 onAnalyze(entry)
@@ -85,6 +101,7 @@ struct PhotoStackSheet: View {
                 Label(T("photoStack.analyze"), systemImage: "sparkles")
                     .frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
             }
+            .buttonStyle(.borderless)
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .contain)
@@ -103,6 +120,10 @@ struct PhotoStackSheet: View {
         if entries.indices.contains(index), entries[index].uncertain {
             Button(T("photoStack.ok")) { change(PhotoStack.confirmed(entries, at: index)) }
         }
+        // WW-0117: Ein Artikel bleibt bis zum brauchbaren Ergebnis in der Liste; wer ihn nicht will, entfernt ihn hier.
+        if entries.indices.contains(index) {
+            Button(T("photoStack.remove"), role: .destructive) { change(PhotoStack.removing(entries[index].id, from: entries)) }
+        }
     }
 
     private func change(_ list: [PhotoStack.Entry]) {
@@ -114,14 +135,23 @@ struct PhotoStackSheet: View {
         sorting = true
         failed = 0
         Task { @MainActor in
+            // WW-0121: jedes Original sofort im Hintergrund verkleinern; nur die kleinen Fotos bleiben.
             var photos: [Data] = []
+            var dates: [Date?] = []
             for item in items {
-                if let data = try? await item.loadTransferable(type: Data.self) { photos.append(data) }
+                guard let original = try? await item.loadTransferable(type: Data.self) else { continue }
+                if let ready = await Task.detached(priority: .userInitiated, operation: { PhotoStack.prepared(original) }).value {
+                    photos.append(ready.photo)
+                    dates.append(ready.date)
+                }
             }
-            let loaded = photos
-            let groups = await Task.detached(priority: .userInitiated) { PhotoGrouping.groups(of: loaded) }.value
-            failed = PhotoStack.failedCount(requested: items.count, loaded: loaded.count)
+            let small = photos
+            let times = dates
+            let groups = await Task.detached(priority: .userInitiated) { PhotoStack.groups(photos: small, dates: times) }.value
+            failed = PhotoStack.failedCount(requested: items.count, loaded: small.count)
             WWMotion.change { entries = PhotoStack.entries(photos: photos, groups: groups) }
+            // WW-0124: Ergebnis auch für VoiceOver.
+            Announce.say(PhotoStack.summary(found: groups.count, failed: failed))
             picked = []
             sorting = false
         }

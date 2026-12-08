@@ -12,6 +12,8 @@ struct BackupView: View {
     @State private var shareURL: URL?
     @State private var importing = false
     @State private var note: String?
+    /// WW-0120: läuft gerade Erstellen oder Einlesen (Lade-Zustand, Knöpfe gesperrt).
+    @State private var busy: String?
 
     var body: some View {
         Form {
@@ -26,14 +28,24 @@ struct BackupView: View {
                 } label: {
                     Label(T("backup.make", items.count), systemImage: "square.and.arrow.up")
                 }
-                .disabled(items.isEmpty)
+                .disabled(items.isEmpty || busy != nil)
                 Button {
                     importing = true
                 } label: {
                     Label(T("backup.read"), systemImage: "square.and.arrow.down")
                 }
+                .disabled(busy != nil)
             } footer: {
                 Text(T("backup.read.note"))
+            }
+            if let busy {
+                Section {
+                    HStack(spacing: 8) {
+                        ProgressView()
+                        Text(busy).textRole(.note).foregroundStyle(Color.quietText)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
             }
             if let note {
                 Section { Text(note).textRole(.note) }
@@ -55,24 +67,37 @@ struct BackupView: View {
     }
 
     private func makeBackup() {
-        do {
-            shareURL = try StackBackup.writeTemporary(items, now: .now)
-            note = nil
-        } catch {
-            note = T("backup.failed")
-        }
         Haptics.tap()
+        note = nil
+        busy = T("backup.making")
+        // Nur das Abschreiben der Felder läuft hier; Kodieren und Schreiben Teil für Teil im Hintergrund (WW-0120).
+        let entries = items.map(StackBackup.Item.init)
+        Task { @MainActor in
+            do {
+                shareURL = try await StackBackup.writeTemporary(entries, now: .now)
+            } catch {
+                note = T("backup.failed")
+            }
+            busy = nil
+            Announce.say(note ?? T("backup.made"))
+        }
     }
 
     private func readBackup(_ url: URL) {
-        do {
-            let outcome = try StackBackup.read(url, into: context)
-            note = T("backup.read.done", outcome.added, outcome.skipped)
-            Haptics.success()
-        } catch StackBackup.Failure.tooNew {
-            note = T("backup.tooNew")
-        } catch {
-            note = T("backup.failed")
+        note = nil
+        busy = T("backup.reading")
+        Task { @MainActor in
+            do {
+                let outcome = try await StackBackup.read(url, into: context)
+                note = T("backup.read.done", outcome.added, outcome.skipped)
+                Haptics.success()
+            } catch StackBackup.Failure.tooNew {
+                note = T("backup.tooNew")
+            } catch {
+                note = T("backup.failed")
+            }
+            busy = nil
+            Announce.say(note ?? "")
         }
     }
 }

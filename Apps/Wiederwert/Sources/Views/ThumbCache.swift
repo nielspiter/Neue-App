@@ -18,13 +18,28 @@ enum ThumbCache {
     /// Pixel der längeren Seite für eine Breite in Punkten (3-fache Bildschirmdichte, aufgerundet).
     static func pixels(for points: CGFloat) -> CGFloat { (points * 3).rounded(.up) }
 
-    /// Schlüssel aus Fotoinhalt, Länge und Größe.
+    /// Schlüssel aus Länge, Anfang und Ende des Fotos und der Größe. WW-0121: nicht mehr über das ganze Foto gerechnet
+    /// (lief bei jedem Zeichnen); JPEG-Dateien unterscheiden sich am Ende (Bilddaten) und in der Länge.
     static func key(_ data: Data, pixels: CGFloat) -> String {
         var hasher = Hasher()
-        hasher.combine(data)
+        hasher.combine(data.count)
+        hasher.combine(data.prefix(64))
+        hasher.combine(data.suffix(256))
         return "\(hasher.finalize())-\(data.count)-\(Int(pixels))"
     }
 
+    /// WW-0121: nur nachsehen, nie im Hauptfaden verkleinern.
+    static func cached(for data: Data, points: CGFloat) -> UIImage? {
+        cache.object(forKey: key(data, pixels: pixels(for: points)) as NSString)
+    }
+
+    /// WW-0121: außerhalb des Hauptfadens verkleinern und merken.
+    static func load(for data: Data, points: CGFloat) async -> UIImage? {
+        if let hit = cached(for: data, points: points) { return hit }
+        return await Task.detached(priority: .utility) { ThumbCache.image(for: data, points: points) }.value
+    }
+
+    /// Verkleinern (oder aus dem Speicher). Läuft in `load` im Hintergrund; direkt nur in Tests.
     static func image(for data: Data, points: CGFloat) -> UIImage? {
         let pixels = pixels(for: points)
         let key = key(data, pixels: pixels) as NSString

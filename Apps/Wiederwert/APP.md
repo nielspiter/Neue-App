@@ -30,7 +30,7 @@ Kleinanzeigen, eBay).
 
 ## Was sich mit der nahen Fassung geändert hat (Zweig `claude/project-thread-e4wcma`, TestFlight Build 116)
 
-Quelle der Nummer 116: Auftrag DA-0023; im Repo steht sie nicht (nicht nachgeprüft). Alles Folgende gilt nur, wenn die **nahe Fassung** eingeschaltet ist: in TestFlight ab Werk ein (Beleg der Quittung `sandboxReceipt`), im App Store und in Entwicklungs-Läufen (Tests, Bilder) ab Werk aus. Der Schalter `released` steht auf `false`, die Freigabe für alle gibt erst der Inhaber (`Sources/NewSurface.swift`, `Tests/NewSurfaceTests.swift`). In TestFlight lässt sich zurückwechseln; Startargument `-newSurface YES` schaltet ein. Ist der Schalter aus, bleibt die alte Oberfläche unverändert. Nichts davon ändert, was gesendet wird (Datenblatt unten gilt weiter; der Abfang-Test wurde für die nahe Fassung nicht neu gefahren, nicht nachgeprüft).
+Quelle der Nummer 116: Auftrag DA-0023; im Repo steht sie nicht (nicht nachgeprüft). Alles Folgende gilt nur, wenn die **nahe Fassung** eingeschaltet ist: in TestFlight ab Werk ein (Beleg der Quittung `sandboxReceipt`), im App Store und in Entwicklungs-Läufen (Tests, Bilder) ab Werk aus. Der Schalter `released` steht auf `false`, die Freigabe für alle gibt erst der Inhaber (`Sources/NewSurface.swift`, `Tests/NewSurfaceTests.swift`). In TestFlight lässt sich zurückwechseln; Startargument `-newSurface YES` schaltet ein. Ist der Schalter aus, bleibt die alte Oberfläche unverändert. Nichts davon ändert, was gesendet wird (Datenblatt unten gilt weiter; der Abfang-Test läuft seit WW-0107 zusätzlich mit eingeschalteter naher Fassung, grün im Nachweis-Lauf 47997340401; seit WW-0122 auch mit 4 Fotos und für den eBay-Weg).
 
 | Was | Wie es jetzt ist | Beleg |
 | --- | --- | --- |
@@ -145,7 +145,7 @@ Wortlaut in App, Store-Text und Datenschutzseite (B-3): „Dein Bestand wird nur
 
 | Angabe | Wann | An wen | Wofür |
 | --- | --- | --- | --- |
-| Fotos (in Wiederwert 1 bis 3: das Teil und bis zu zwei Zusatzfotos; der Kern lässt höchstens 4 zu; als JPEG neu gespeichert, ohne Ortsangaben) | bei „Auswerten“, erst nach der Zustimmung | Vermittler (Cloudflare Worker, speichert nichts) → KI-Dienst (OpenAI) | Auswertung |
+| Fotos (in Wiederwert 1 bis 4: von der Kamera das Teil und bis zu zwei Zusatzfotos, aus „Fotos sortieren“ bis zu vier Fotos eines Artikels (WW-0111); der Kern lässt höchstens 4 zu; als JPEG neu gespeichert, ohne Ortsangaben) | bei „Auswerten“, erst nach der Zustimmung | Vermittler (Cloudflare Worker, speichert nichts) → KI-Dienst (OpenAI) | Auswertung |
 | Sprache und Land des iPhones (z. B. „de“, „DE“) | mit jeder Auswertung | Vermittler → KI-Dienst | Sprache der Antwort, Währung und Marktplätze |
 | Optionaler Text des Nutzers zum Foto | nur wenn eingetippt | Vermittler → KI-Dienst | Auswertung |
 | Korrekturen des Nutzers (`user_correction`) | nur bei „neu bewerten“ | Vermittler → KI-Dienst | neue Auswertung derselben Fotos |
