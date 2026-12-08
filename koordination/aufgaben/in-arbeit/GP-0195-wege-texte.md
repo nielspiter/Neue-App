@@ -11,3 +11,4 @@
 | Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/374, CI läuft; Zustimmungstext neutral für beide Stufen ergänzt |
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 8.12.2026.
+- 8.12.2026: erster Lauf 2 rote Tests (s2-Text mit „saved“; Trainings-Wo-Zeile ohne wörtlichen Knopfnamen „Log workout“), behoben; zweiter Lauf grün, an Koordinator gemeldet.
