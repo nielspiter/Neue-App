@@ -301,24 +301,28 @@ nicht geprüft (nur als Suchtreffer gesehen). Größte Lücke laut Bericht: eine
 
 ## 3. Pflicht (ohne das wirkt die App unfertig)
 
+Stand der Spalten in 3 bis 5: 8.12.2026 (GP-0237), nach Code am Stand `claude/project-thread-rszyxa` und Belegfoto-Lauf
+48081453466; die Fotos sind verschlüsselt und noch nicht angesehen, darum zählt nichts, was nur ein Foto belegen kann,
+als erfüllt. Ältere Stände stehen in den Verlaufsabschnitten.
+
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
-| P1 | Foto ergibt in wenigen Sekunden Kalorien und Eiweiß | Echtes Testfoto liefert ein echtes Ergebnis; Zeit wird gemessen | **teilweise.** Ablauf ist da (`Views/MealResultView.swift`), aber das Foto `GainPlate-4-ergebnis.jpg` zeigt nur ein Beispiel; Tempo nicht gemessen |
-| P2 | Ergebnis mit einem Tipp korrigierbar: Portion, Öl oder Soße, einzelne Posten | Ergebnis-Seite hat Regler für Portion, eine Frage nach Fett und änderbare Posten | **teilweise.** Portion-Regler und Name änderbar; keine Fett-Frage, Posten nicht änderbar (`MealResultView.swift`) |
-| P3 | Tagesziel als Überschuss, Wortwahl „noch offen“ statt „übrig“ | Startseite zeigt Ziel über dem Bedarf und spricht von „fehlt noch“ | **teilweise.** Ziel mit Überschuss (`Plan.swift`), Karte „Noch 1.340 kcal bis zum Ziel“; im Ring steht aber „kcal übrig“ (`GainPlate-3-start.jpg`), das ist Abnehm-Sprache |
+| P1 | Foto ergibt in wenigen Sekunden Kalorien und Eiweiß | Echtes Testfoto liefert ein echtes Ergebnis; Zeit wird gemessen | **teilweise.** Ablauf mit echtem Foto (`Views/MealResultView.swift`), Belegfoto 3 im Lauf 48081453466 (ungesehen); Tempo nicht gemessen |
+| P2 | Ergebnis mit einem Tipp korrigierbar: Portion, Öl oder Soße, einzelne Posten | Ergebnis-Seite hat Regler für Portion, eine Frage nach Fett und änderbare Posten | **teilweise.** Im Code alles da: Menge („Gegessen“, Regler), eine Frage nach Fett oder Portion, Gramm je Posten (`p1.grams.*`), Blatt „Mahlzeit ergänzen“ (GP-0206); Belege Foto 3 und 4 ungesehen |
+| P3 | Tagesziel als Überschuss, Wortwahl „noch offen“ statt „übrig“ | Startseite zeigt Ziel über dem Bedarf und spricht von „fehlt noch“ | **teilweise.** Ziel mit Überschuss (`Plan.swift`), „noch offen“ in den Texten, kein „kcal übrig“ mehr in `de.lproj`; Heute-Foto der Stufe 2 ungesehen |
 | P4 | Verlauf, Gewichtskurve und Serie | Fotos Tagebuch und Fortschritt | **erfüllt.** `GainPlate-4-verlauf.jpg`, `GainPlate-5-fortschritt.jpg` |
-| P5 | Ausweg ohne Foto: Barcode oder Texteingabe | Eintrag ohne Kamera möglich, auch für verpackte Produkte | **teilweise.** „Schnell eintragen“ mit vier Vorlagen und eigener Zahl (`Views/DiaryView.swift`); kein Barcode, keine Text-Auswertung |
-| P6 | Erster Scan mit Ergebnis vor der Bezahlseite | Rundgang: vom Start bis zum Ergebnis erscheint keine Bezahlseite | **teilweise.** 3 Gratis-Fotos (`Recipe.swift`), aber die Bezahlseite kommt direkt nach dem Plan, vor dem ersten Foto (Einstieg „Plan, dann Bezahlseite“); sie lässt sich schließen |
+| P5 | Ausweg ohne Foto: Barcode oder Texteingabe | Eintrag ohne Kamera möglich, auch für verpackte Produkte | **teilweise.** Blatt „Eintragen“ mit Strichcode, Suche und Gemerktem (`Z2PlusSheet.swift`); Beleg `privat-s2-eintragen-s2-hell` (Prüfliste GP-0230) ungesehen |
+| P6 | Erster Scan mit Ergebnis vor der Bezahlseite | Rundgang: vom Start bis zum Ergebnis erscheint keine Bezahlseite | **offen.** `Recipe.swift` `freeScans: 0`; hängt an der Entscheidung des Inhabers (F14) |
 | P7 | Schutz: ab 18, Hinweis bei niedrigem Gewicht oder Essstörung | Alterstor im Fragebogen, Hilfe-Karte, kein Zielgewicht über gesundem Bereich | **erfüllt.** `Recipe.swift` (18+, Frage zur Essstörung), `Plan.swift` (Deckel bei BMI 27, Hinweis unter BMI 17,5), `Views/PlanRevealView.swift` (Hilfe-Karte) |
 
 ## 4. Vorsprung (zwei bis vier Punkte, sichtbar besser als die Konkurrenz)
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand |
 | --- | --- | --- | --- |
-| V1 | Vorschläge zum Auffüllen der Lücke mit Zahlen („leichte 500 kcal: Shake, Nüsse, Öl dazu“) | Startseite zeigt zur offenen Menge zwei bis drei passende Vorschläge mit Kalorien | **teilweise.** KI-Tipp je Mahlzeit und feste Vorlagen beim Schnell-Eintrag; die Startseite sagt nur „Fotografiere deine nächste Mahlzeit“ (`GainPlate-3-start.jpg`) |
-| V2 | Ehrliche Spanne („650 bis 800 kcal“) und die Frage „War Öl oder Butter dabei?“ | Ergebnis-Foto zeigt Spanne und Fett-Frage | **offen.** Eine einzelne Zahl „649 kcal“ (`GainPlate-4-ergebnis.jpg`) |
+| V1 | Vorschläge zum Auffüllen der Lücke mit Zahlen („leichte 500 kcal: Shake, Nüsse, Öl dazu“) | Startseite zeigt zur offenen Menge zwei bis drei passende Vorschläge mit Kalorien | **teilweise.** Ideen-Karte auf „Heute“ (`Views/NewTodayIdeasCard.swift`, nie im Schutzfall); am Foto ungesehen |
+| V2 | Ehrliche Schätzung: eine Zahl mit „ca.“ und Circa-Hinweis (Entscheidung Niels 2.12.2026, ersetzt die Spanne) und die Frage „War Öl oder Butter dabei?“ | Ergebnis-Foto zeigt „ca.“-Zahl, Hinweis und Fett-Frage | **teilweise.** Im Code und getestet (`EstimateHonestyTests`: `testKcalRoundsTo50From300And25Below`, `testResultTextIsOneApproxNumberWithoutRange`); „Meist zwischen …“ wartet auf F4; Foto ungesehen |
 | V3 | Gleiches Foto, gleiches Ergebnis; gleiche Mahlzeit wird wiedererkannt | Testfoto zweimal auswerten, Abweichung messen | **teilweise.** Gespeicherte Mahlzeiten bleiben unverändert; neue Auswertung desselben Fotos ist nicht abgesichert und nicht gemessen |
-| V4 | „Daten nur auf dem iPhone“ klar gesagt und Preis vor dem Fragebogen-Ende sichtbar | Fragebogen-Foto zeigt beide Aussagen | **teilweise.** Datensatz steht auf der ersten Seite (`GainPlate-1-fragebogen.jpg`); ein Preis wird nirgends vor der Bezahlseite genannt |
+| V4 | „Daten nur auf dem iPhone“ klar gesagt und Preis vor dem Fragebogen-Ende sichtbar | Fragebogen-Foto zeigt beide Aussagen | **teilweise.** Datenschutz-Satz vor dem Foto (`Z2CapturePrivacy.swift`); kein Preis vor der Bezahlseite (hängt an F9) |
 
 ## 5. Vermeiden (bekannte Fehler der Nische)
 
@@ -326,10 +330,10 @@ nicht geprüft (nur als Suchtreffer gesehen). Größte Lücke laut Bericht: eine
 
 | Nr. | Fehler | Woran ein Test ihn erkennt | Stand |
 | --- | --- | --- | --- |
-| F1 | Scheingenauigkeit (Nachkommastellen, aufs Kalorien genaue Zahl) | Keine Zahl wirkt genauer, als ein Foto sein kann | **teilweise.** Keine Nachkommastellen bei Kalorien, aber „649 kcal“ und im Plan „74,0 kg etwa am 6. Mai 2027“ (`GainPlate-2-plan.jpg`) |
-| F2 | Wochenpreis groß, Jahresbetrag klein; zweites Angebot nach „Nein“ | Foto der Bezahlseite mit Preisen; Rundgang nach Schließen | **teilweise.** Im Code ist der echte Betrag fett und das Jahresabo vorausgewählt (`PaywallView.swift`); das Foto `GainPlate-7-bezahlseite.jpg` zeigt aber keine Preise, also nicht belegt |
+| F1 | Scheingenauigkeit (Nachkommastellen, aufs Kalorien genaue Zahl) | Keine Zahl wirkt genauer, als ein Foto sein kann | **teilweise.** Schätzungen gerundet mit „ca.“ (ab 300 kcal auf 50, Eiweiß auf 5 g; Tests oben); Gesundheitswert wartet auf F1 (PR 365); ungesehen |
+| F2 | Wochenpreis groß, Jahresbetrag klein; zweites Angebot nach „Nein“ | Foto der Bezahlseite mit Preisen; Rundgang nach Schließen | **teilweise.** Bezahlseite aus dem Kern, kein zweites Angebot; Belegfoto 6 zeigt Beispielpreise (`Recipe.swift`), entschiedene Preise hängen an F9 (PR 403) |
 | F3 | Fragebogen ohne Zwischenspeichern; Hängen nach dem Kauf | App mitten im Fragebogen beenden und neu öffnen; Kauf im Test | **teilweise.** Antworten werden erst am Ende gespeichert (Kern, `CoreServices.swift`); nach dem Kauf schließt die Bezahlseite von selbst (Code), nicht getestet |
-| F4 | Abnehm-Wortwahl und Warnfarben bei „zu viel“ | Texte und Farben der Startseite | **teilweise.** Keine Warnfarben; „kcal übrig“ im Ring |
+| F4 | Abnehm-Wortwahl und Warnfarben bei „zu viel“ | Texte und Farben der Startseite | **teilweise.** Kein „kcal übrig“ mehr, keine Warnfarben im Code; Heute-Foto ungesehen |
 | F5 | Schutz vergessen (Alter, Essstörung) | Siehe P7 | **erfüllt.** |
 
 ## 6. Punktzahl
