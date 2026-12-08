@@ -166,3 +166,4 @@
 - 2026-12-08T19:49Z · Dauerlauf Wiederwert: SOLL-Abgleich (495) und Übernahme-Analyse (497) gemeldet; LIESMICH 499; Bewertung 19:16 abgelegt; WW-0163/0164 Sammel-PR 501 grün; Restkontingent nicht ablesbar
 - 2026-12-08 20:16 UTC: eingemischt seit 19:16: WW 499, 501 (WW-0163/0164); GP 500, 502 (Freigabe-Prüfungen), 503. WW-Fotolauf zugunsten WW-0165 abgebrochen (ändert Bildschirme); GP-Fotolauf läuft. GP bereitet Store-Texte/TestFlight vor; Übernahme nach hebc7k vor 19.12. in STATUS.
 - 2026-12-08 21:20 UTC: GP-Fotolauf 48149965094 nach 60 Min im Fotoschritt abgebrochen (sonst ~35, hielt WW-0165 an); PR 504 (e4wcma): WW-Läufe warten höchstens 10 Min auf GainPlate (Niels: WW-Vorrang). WW-0165 läuft.
+- 8.12.2026 21:20 UTC (Konto 1 Dauerlauf GainPlate): 502/503 eingemischt; Doku-PRs 505/507/509/510 offen; GP-Fotolauf 48149965094 vom Koordinator abgebrochen (hing), keine Ursache im App-Code.
