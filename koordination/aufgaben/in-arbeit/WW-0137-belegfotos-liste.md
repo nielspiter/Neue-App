@@ -8,6 +8,6 @@
 | Klasse und Modell | S (Opus) |
 | Abhängigkeiten | gestapelt auf WW-0134 (gleiche Datei) |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~07:27 UTC); Koordinator |
-| Ergebnis | Zweig claude/konto1-ww-0137 (Opus), Tests `WW0137BelegShotsTests` (2); Wegwerf-Lauf läuft. |
+| Ergebnis | PR 405, Opus. Wegwerf-Lauf 48010745987 grün, 728 Tests. |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026 ~07:27 UTC.

@@ -8,6 +8,6 @@
 | Klasse und Modell | S–M (Opus) |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~07:25 UTC); Wiederwert-Strang |
-| Ergebnis | Zweig claude/konto1-ww-0131 (Opus), Tests `WW0131ButtonRowsTests` (2); Wegwerf-Lauf läuft. |
+| Ergebnis | PR 404 (eingemischt), Opus. Wegwerf-Lauf 48013012921 grün, 746 Tests. |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026 (dritte Bewertung, Auftrag Koordinator).
