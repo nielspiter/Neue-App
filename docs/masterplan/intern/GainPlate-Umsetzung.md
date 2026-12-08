@@ -52,3 +52,17 @@ Wie Wiederwert: Antworten lesen, beantwortete Fragen als neue E-Nummern, Nummer 
 - EN-Texte: 5055 Schlüssel je Sprache. Keine deutschen Wörter in EN; 64 gleiche Werte sind Eigennamen oder Einheiten (Vitamin A, Apple Health, kcal).
 - `STORE.md`: kein Rückbau-Thema erwähnt (Tageswertung, verbrannt, Natrium, Plus). Offen bleiben dort nur Testzeit (14 statt 7 Tage, zusammen mit GP-0170/F9) und Abnehmen (F10).
 - Bedienungshilfen: Die neuen Karten aus GP-0171 bis GP-0183 haben VoiceOver-Beschriftungen.
+
+## Vorgebaute Antworten je Frage (Auftrag Koordinator 8.12.2026 03:03 UTC)
+Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schließen. PR-Titel „[ZURÜCKHALTEN F<n>-<Option>] …“, nicht zum Einmischen gemeldet.
+
+| Frage | Antwort | Zweig | PR | Stand |
+|---|---|---|---|---|
+| F1 Gesundheitswert | ja, ausbauen | `claude/gp-0185-gesundheitswert-aus` | folgt | gebaut |
+| F1 | nein, behalten | – (nichts zu tun) | – | – |
+| F7 Kacheln | Grundlage (ab Werk aus) | `claude/gp-0189-kachel-varianten` | 345 | CI läuft, darf ohne F7 eingemischt werden |
+| F7 | Variante A | `claude/gp-0189-f7-a` | folgt | gebaut, auf GP-0189 |
+| F7 | Variante B | `claude/gp-0189-f7-b` | folgt | gebaut, auf GP-0189 |
+| F7 | Variante C | `claude/gp-0189-f7-c` | folgt | gebaut, auf GP-0189 |
+| F11 Körperfett/Taille | ja | `claude/gp-0176-taille-groesse` | folgt | gebaut |
+| F10 Abnehmen | ja | PR 222 (GP-0115, nicht von mir) | 222 | wartet |
