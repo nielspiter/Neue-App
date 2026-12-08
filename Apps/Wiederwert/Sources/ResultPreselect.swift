@@ -41,6 +41,14 @@ enum ResultPreselect {
         return T("result.price.confirmOnHandover", Money.format(decision.askingPrice, currency: currency))
     }
 
+    /// WW-0134: Nach der ersten Börsen-Einrichtung: Ist der Preis noch nur vorgewählt, neu vorwählen mit der Vorliebe
+    /// von gerade eben. Eine eigene Wahl bleibt unangetastet.
+    static func reapplied(_ decision: PriceDecision?, preselected: Bool, analysis: ResaleAnalysis, showPrice: Bool,
+                          surfaceOn: Bool, preference: PricePreference) -> PriceDecision? {
+        guard preselected else { return decision }
+        return price(decision: nil, analysis: analysis, showPrice: showPrice, surfaceOn: surfaceOn, preference: preference) ?? decision
+    }
+
     /// WW-0119 (Neubewertung Lücke 3, Nr. 38): Der Satz zum vorgewählten Preis nennt die Vorliebe, die ihn verschoben hat.
     static func labelKey(_ preference: PricePreference) -> String {
         switch preference {

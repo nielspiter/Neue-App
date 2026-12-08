@@ -560,7 +560,19 @@ struct ItemResultView: View {
         }
         .sheet(isPresented: $showBoerseSetup, onDismiss: {
             // WW-0070: Erst nach dem Schließen weiter, sonst kollidieren die zwei Blätter. Abbrechen teilt nicht.
-            if boerseSetupFinished { boerseSetupFinished = false; handOverOrPreview() }
+            guard boerseSetupFinished else { return }
+            boerseSetupFinished = false
+            // WW-0134: Die gerade gewählte Preis-Vorliebe gilt sofort für den noch vorgewählten Preis. Ändert er sich dadurch,
+            // geht es nicht still weiter: Der Verkäufer sieht den neuen Preis mit dem Satz darüber und tippt selbst erneut.
+            let updated = ResultPreselect.reapplied(decision, preselected: pricePreselected, analysis: current, showPrice: showPrice,
+                                                    surfaceOn: newSurface, preference: PricePreference.load())
+            if updated != decision {
+                decision = updated
+                applyDecision()
+                scrollToPriceTick += 1
+            } else {
+                handOverOrPreview()
+            }
         }) {
             NavigationStack {
                 BoerseSetupView(onFinish: { boerseSetupFinished = true; showBoerseSetup = false },
