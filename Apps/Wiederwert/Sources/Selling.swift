@@ -158,6 +158,9 @@ extension Selling {
             reason = T("confidence.reason.wide")
         } else if !analysis.note.isEmpty {
             reason = T("confidence.reason.note")
+        } else if analysis.materialBasis == "unknown" && analysis.brandClues?.isEmpty != false {
+            // WW-0159: Das senkt die Stufe; der Grund muss es sagen (nicht „Marke am Etikett gut lesbar“).
+            reason = T("confidence.reason.material")
         } else if base == .high {
             reason = T("confidence.reason.rough")
         } else {

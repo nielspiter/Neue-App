@@ -94,6 +94,7 @@ struct BackupView: View {
                 let outcome = try await StackBackup.read(url, container: context.container)
                 note = T("backup.read.done", outcome.added, outcome.skipped)
                 Haptics.success()
+                if outcome.added > 0 { NotificationCenter.default.post(name: StackBackup.importedNotification, object: nil) }
             } catch StackBackup.Failure.tooNew {
                 note = T("backup.tooNew")
             } catch StackBackup.Failure.partial(let saved) {

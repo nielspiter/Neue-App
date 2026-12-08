@@ -59,7 +59,7 @@
 "scan.tip.more" = "Want to show the label or flaws? Tap “More photos” before taking the photo.";
 "scan.describe" = "Optional: brand, size or flaws – type or dictate";
 /* Kern-Belege: Datenschutz-Satz an der Kamera (wie Datenblatt APP.md) */
-"capture.privacy.ww" = "Photos go to %@ only with your consent, through our relay, without location or camera data, together with language, country, your answers and any text you enter yourself. Not stored by us and not used for training; the AI service may keep requests briefly.";
+"capture.privacy.ww" = "Photos go for analysis to %@ only with your consent, through our relay, without location or camera data, together with language, country, your answers on marketplaces and goal, and any text you enter yourself. Not stored by us and not used for training; the AI service may keep requests briefly.";
 "scan.extra.label" = "Now the label";
 "scan.extra.label.hint" = "Optional. The label helps us read brand, size and material.";
 "scan.extra.flaw" = "Any flaws?";
@@ -695,6 +695,10 @@
 "confidence.reason.wide" = "Range is wide";
 "confidence.reason.note" = "AI noted a reservation";
 "confidence.reason.rough" = "Price stays a rough estimate";
+/* WW-0159 */
+"confidence.reason.material" = "Material not recognisable";
+"check.proofs.done" = "all confirmed";
+"check.proofs.open" = "still open";
 "price.source.own" = "Only your own sales (%d) from the stack are confirmed.";
 /* WW-0147 */
 "price.range.line" = "Range %1$@ · %2$@: %3$@";

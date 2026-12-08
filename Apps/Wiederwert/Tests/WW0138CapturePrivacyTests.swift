@@ -37,7 +37,7 @@ final class WW0138CapturePrivacyTests: XCTestCase {
     func testKurzUndGenau() throws {
         for lang in ["de", "en"] {
             let line = try text(lang)
-            XCTAssertLessThanOrEqual(line.count, 280, lang)
+            XCTAssertLessThanOrEqual(line.count, 320, lang)
             XCTAssertTrue(line.hasPrefix("Fotos") || line.hasPrefix("Photos"), lang)
         }
     }

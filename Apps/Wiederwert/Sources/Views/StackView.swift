@@ -810,15 +810,18 @@ struct StackItemView: View {
                         .tint(theme.accent)
                     }
                     LargeTypeRow {  // WW-0154
-                        TextField(T("stackitem.price.own"), text: $priceText)
-                            .keyboardType(.decimalPad)
-                            .font(theme.font(.body, weight: .semibold))
-                            .focused($priceFocused)
-                            // Dasselbe ruhige Feld wie im Ergebnis, ohne Rahmen.
-                            .padding(.horizontal, 12).padding(.vertical, 12)
-                            .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                            .accessibilityLabel(T("stackitem.price.own"))
-                        Text(Selling.symbol(for: currency)).font(theme.font(.body)).foregroundStyle(Color.quietText)
+                        // WW-0159: Währung bleibt bei größter Schrift am Feld.
+                        HStack(spacing: 8) {
+                            TextField(T("stackitem.price.own"), text: $priceText)
+                                .keyboardType(.decimalPad)
+                                .font(theme.font(.body, weight: .semibold))
+                                .focused($priceFocused)
+                                // Dasselbe ruhige Feld wie im Ergebnis, ohne Rahmen.
+                                .padding(.horizontal, 12).padding(.vertical, 12)
+                                .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .accessibilityLabel(T("stackitem.price.own"))
+                            Text(Selling.symbol(for: currency)).font(theme.font(.body)).foregroundStyle(Color.quietText)
+                        }
                         TextButton(T("stackitem.price.apply")) {
                             if let value = Selling.parsePrice(priceText) { setPrice(value, origin: .own) }
                         }
