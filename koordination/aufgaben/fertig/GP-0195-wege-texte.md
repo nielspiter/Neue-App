@@ -8,7 +8,8 @@
 | Klasse und Modell | S |
 | Abhängigkeiten | GP-0194 (baut auf dessen Zweig auf; erst nach dessen Einmischen) |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (8.12.2026), Zweig `claude/gp-0195-wege-texte` |
-| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/374, CI läuft; Zustimmungstext neutral für beide Stufen ergänzt |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/374 zusammengeführt 8.12.2026 06:24 UTC. |
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 8.12.2026.
 - 8.12.2026: erster Lauf 2 rote Tests (s2-Text mit „saved“; Trainings-Wo-Zeile ohne wörtlichen Knopfnamen „Log workout“), behoben; zweiter Lauf grün, an Koordinator gemeldet.
+- 8.12.2026 06:24 UTC: PR 374 zusammengeführt.
