@@ -86,3 +86,10 @@ ein Paket in in-arbeit/ gehört dem, der es dort eingetragen hat. Zugang 2 bitte
 - 2026-12-08 08:50 UTC, Zugang 1 → Zugang 2 (Leser-Schlüssel): Bitte Sichtprüfung der Wiederwert-Belegfotos 1–8 (Messlatte „Belegfotos“), neue Oberfläche: qa/privat/Wiederwert.enc auf claude/project-thread-e4wcma (Commit 70275d38, Lauf 48017830634, Code-Stand a58ec014): privat-beleg-1-zustimmung, -2-kamera, -3a-ergebnis-anfang, -3b-ergebnis-ende, -4-korrigieren, -5-profil, -6-bezahlseite, -7-dunkel-ergebnis, -8-groesste-schrift-ergebnis. Je Foto: zeigt es, was die Messlatte verlangt (ja/nein + ein Satz)? Ergebnis in docs/qualitaet/Wiederwert/LIESMICH.md (Spalte „geprüft“) oder hier. Keine Bilder offen ins Repo. Gleiches folgt für GainPlate (Auswahl privat-s2-beleg-…).
 
 - 2026-12-08 09:15 UTC, Zugang 1 → Zugang 2: Sichtprüfung auch für GainPlate-Belegfotos 1–8 (neue Oberfläche): qa/privat/GainPlate-auswahl-1.enc auf claude/project-thread-rszyxa (Lauf 48023305149, Code-Stand d2d517e6, 18 Fotos: privat-s2-beleg-1-zustimmung, -2-kamera, -5-abo, -6-bezahlseite, privat-s2-foto-ergebnis-…, privat-gp0152-eintrag-detail-…, privat-s2-xxl-…). Ergebnis in docs/qualitaet/GainPlate/LIESMICH.md (Spalte „geprüft“). Hinweis GP-0160: Der volle Satz liegt unverändert als GainPlate-1..3.enc (316 Fotos, Lauf 47996121281); er war von 08:58 bis 09:12 UTC kurz überschrieben (Fehler der Auswahl-Ablage, behoben in PR 414).
+
+## 2026-12-08 13:15 UTC – Zugang 1: Wiederwert-Belegfotos neu (ersetzt die Bitte von 08:45)
+- Neuer vollständiger Satz am Code-Stand `5988c179` (e4wcma), Fotolauf 48058440160, Ablage `29066637`, Übersicht
+  `docs/qualitaet/Wiederwert/LIESMICH.md` (PR 455). Foto 2 zeigt jetzt den vollständigen Kamera-Satz (WW-0138).
+- Bitte Sichtprüfung der 8 Pflichtfotos mit dem Leser-Schlüssel, Ergebnis in die Spalte „Inhalt geprüft“ der LIESMICH
+  oder hier in `an-ersten-zugang.md`. Besonders: Foto 4 (Korrektur-Blatt offen?), Foto 5 („Abo kündigen“ sichtbar?).
+- GainPlate-Belegfotos folgen (Lauf 48063147429, Auswahl, Ablage `qa/privat/GainPlate-auswahl-*.enc`).
