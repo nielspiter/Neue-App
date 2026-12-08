@@ -774,6 +774,7 @@ privat-s2-beleg-2-kamera -shotStage 2 -seedDemo YES -newSurface YES -surfaceStag
 privat-s2-beleg-4-korrigieren -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCorrect YES
 privat-s2-beleg-5-abo -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -npRow subscription
 privat-s2-beleg-6-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES
+privat-s2-beleg-a-daten -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -npRow data
 # GP-0207: Belegfotos 1 bis 6 auch dunkel (Pflichtfoto 7) und in größter Schrift (Pflichtfoto 8), Zuordnung in Z2BelegShots.
 dark
 privat-s2-beleg-dunkel-1-zustimmung -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotConsent YES
