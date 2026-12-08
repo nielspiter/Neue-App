@@ -8,6 +8,6 @@
 | Klasse und Modell | S–M (Opus) |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12.); Wiederwert-Strang |
-| Ergebnis | PR 511, Wegwerf-Lauf 48155101041 grün (833 Tests); Zusammenführen durch den Wiederwert-Strang |
+| Ergebnis | PR 511, Wegwerf-Lauf 48155101041 grün (833 Tests); eingemischt (08.12.) |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026.
