@@ -61,7 +61,7 @@ Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schli
 | F1 Gesundheitswert | ja, ausbauen | `claude/gp-0185-gesundheitswert-aus` | folgt | gebaut |
 | F1 | nein, behalten | – (nichts zu tun) | – | – |
 | F7 Kacheln | Grundlage (ab Werk aus) | `claude/gp-0189-kachel-varianten` | 345 | zusammengeführt 8.12. |
-| F7 | Variante A | `claude/gp-0189-f7-a` | folgt | gebaut, auf GP-0189 |
+| F7 | Variante A | `claude/gp-0189-f7-a` | 357 | CI läuft, zurückhalten |
 | F7 | Variante B | `claude/gp-0189-f7-b` | folgt | gebaut, auf GP-0189 |
 | F7 | Variante C | `claude/gp-0189-f7-c` | folgt | gebaut, auf GP-0189 |
 | F11 Körperfett/Taille | ja | `claude/gp-0176-taille-groesse` | folgt | gebaut |
