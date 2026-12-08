@@ -202,10 +202,10 @@ struct HealthStartOfferView: View {
                     point(T("p8.health.point.weight"), "scalemass")
                     point(T("p8.health.point.own"), "hand.raised")
                     point(T("p8.health.point.ai"), "lock.shield")
-                    point(T("p8.health.point.later"), "gearshape")
+                    point(T(Stage2Wording.key("p8.health.point.later")), "gearshape")
                 }
                 if let imported {
-                    Text(imported > 0 ? T("p8.health.done", imported) : T("p8.health.none"))
+                    Text(imported > 0 ? T("p8.health.done", imported) : T(Stage2Wording.key("p8.health.none")))
                         .font(.subheadline.weight(.semibold))
                         .fixedSize(horizontal: false, vertical: true)
                 }
