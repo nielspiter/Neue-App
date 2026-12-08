@@ -84,9 +84,18 @@ enum PhotoStack {
         }
     }
 
-    /// WW-0127: Neu sortierte Artikel hinten anhängen (höchstens so viele Fotos insgesamt wie erlaubt bleiben je Artikel).
+    /// WW-0139: Höchstens so viele Artikel warten in der Liste (Speicher und Übersicht).
+    static let maxEntries = 40
+
+    /// WW-0127/0139: Neu sortierte Artikel hinten anhängen, bis zur Obergrenze; `dropped` = was nicht mehr passte.
+    static func appendedLimited(_ existing: [Entry], _ new: [Entry]) -> (entries: [Entry], dropped: Int) {
+        let room = max(maxEntries - existing.count, 0)
+        return (existing + new.prefix(room), max(new.count - room, 0))
+    }
+
+    /// WW-0127: wie `appendedLimited`, nur die Liste.
     static func appended(_ existing: [Entry], _ new: [Entry]) -> [Entry] {
-        existing + new
+        appendedLimited(existing, new).entries
     }
 
     /// WW-0124: Satz nach dem Sortieren („3 Artikel gefunden“, ggf. mit nicht geladenen Fotos).

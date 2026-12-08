@@ -18,7 +18,7 @@ final class WW0127PhotoStackAppendTests: XCTestCase {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Sources/Views/PhotoStackSheet.swift")
         let text = try String(contentsOf: url, encoding: .utf8)
-        XCTAssertTrue(text.contains("PhotoStack.appended(entries, PhotoStack.entries(photos: photos, groups: groups))"))
+        XCTAssertTrue(text.contains("PhotoStack.appendedLimited(entries, PhotoStack.entries(photos: photos, groups: groups))"), "WW-0139: anhängen bis zur Obergrenze")
         XCTAssertFalse(text.contains("entries = PhotoStack.entries(photos: photos, groups: groups)"), "kein stilles Ersetzen")
         XCTAssertTrue(text.contains("T(\"photoStack.removeShort\")"), "Entfernen sichtbar")
         XCTAssertTrue(text.contains("T(\"photoStack.mergeShort\")"), "Zusammenlegen sichtbar")
