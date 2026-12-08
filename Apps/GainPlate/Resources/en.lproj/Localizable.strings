@@ -4671,6 +4671,10 @@
 
 /* Neue Oberfläche: Knopf im leeren Heute */
 "ns.today.add" = "Log a meal";
+/* GP-0180 */
+"gp180.training.title" = "Activity";
+"gp180.training.d" = "Log a workout with duration, type and intensity.";
+"gp180.training.add" = "Log workout";
 
 /* Neue Oberfläche: Hinweis auf dem fertigen Plan */
 "ns.plan.editLater" = "You can adjust calories and nutrients any time under Profile › My goals.";
@@ -5276,7 +5280,3 @@
 /* GP-0172: Erfassungsstand vergangener Tage (Stufe 2) */
 "gp172.line" = "Logging status: %@";
 "gp172.hint" = "Opens “Logging status”: complete, incomplete or nothing eaten.";
-/* GP-0180: Plus-Blatt nur Mahlzeiten, Training auf Fortschritt (Masterplan Nr. 1, E13) */
-"gp180.training.title" = "Activity";
-"gp180.training.d" = "Log a workout with duration, type and intensity.";
-"gp180.training.add" = "Log workout";
