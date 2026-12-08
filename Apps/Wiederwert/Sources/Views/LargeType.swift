@@ -56,3 +56,12 @@ extension View {
     /// WW-0103: scrollt in der neuen Oberfläche.
     func scrollsOnSurface(_ on: Bool = NewSurface.isOn) -> some View { modifier(ScrollsOnSurface(on: on)) }
 }
+
+extension LargeType {
+    /// WW-0131: Zwei Knöpfe nebeneinander, bei größter Schrift (neue Oberfläche) untereinander.
+    static func buttonRow<Content: View>(_ size: DynamicTypeSize, spacing: CGFloat = 12,
+                                         @ViewBuilder content: () -> Content) -> some View {
+        let layout = stacks(size) ? AnyLayout(VStackLayout(spacing: spacing)) : AnyLayout(HStackLayout(spacing: spacing))
+        return layout { content() }
+    }
+}

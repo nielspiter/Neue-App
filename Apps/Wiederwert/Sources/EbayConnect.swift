@@ -163,3 +163,12 @@ struct EbayTokenStore {
     /// „Trennen“ und „Alle Daten löschen“.
     func delete() { SecItemDelete(query as CFDictionary) }
 }
+
+extension EbayConnect {
+    /// WW-0133: Der Nutzer hat das Anmeldefenster geschlossen (kein Fehler, kein roter Hinweis).
+    /// `ASWebAuthenticationSessionError.canceledLogin` hat Code 1 in dieser Fehler-Domäne.
+    static func isCancel(_ error: Error) -> Bool {
+        let ns = error as NSError
+        return ns.domain == "com.apple.AuthenticationServices.WebAuthenticationSession" && ns.code == 1
+    }
+}

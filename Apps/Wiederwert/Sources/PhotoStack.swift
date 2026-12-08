@@ -84,6 +84,11 @@ enum PhotoStack {
         }
     }
 
+    /// WW-0127: Neu sortierte Artikel hinten anhängen (höchstens so viele Fotos insgesamt wie erlaubt bleiben je Artikel).
+    static func appended(_ existing: [Entry], _ new: [Entry]) -> [Entry] {
+        existing + new
+    }
+
     /// WW-0124: Satz nach dem Sortieren („3 Artikel gefunden“, ggf. mit nicht geladenen Fotos).
     static func summary(found: Int, failed: Int) -> String {
         failed > 0 ? T("photoStack.summary.failed", found, failed) : T("photoStack.summary", found)
