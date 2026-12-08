@@ -54,8 +54,10 @@ final class WW0157BackupScanTests: XCTestCase {
         try StackBackup.writeStreaming(file.items, createdAt: now, to: json)
         let container = try ModelContainer(for: ClosetItem.self,
                                            configurations: ModelConfiguration(url: folder.appendingPathComponent("t.store")))
-        XCTAssertEqual(try await StackBackup.read(json, container: container), StackBackup.Outcome(added: 25, skipped: 0))
-        XCTAssertEqual(try await StackBackup.read(json, container: container), StackBackup.Outcome(added: 0, skipped: 25))
+        let first = try await StackBackup.read(json, container: container)
+        XCTAssertEqual(first, StackBackup.Outcome(added: 25, skipped: 0))
+        let second = try await StackBackup.read(json, container: container)
+        XCTAssertEqual(second, StackBackup.Outcome(added: 0, skipped: 25))
         let titles = try ModelContext(container).fetch(FetchDescriptor<ClosetItem>(sortBy: [SortDescriptor(\.createdAt)])).map(\.title)
         XCTAssertEqual(titles, file.items.map(\.title))
     }
