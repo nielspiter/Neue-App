@@ -4782,6 +4782,17 @@
 "z2.bmi.done" = "Done";
 "np13.row.settings" = "Settings";
 "np13.row.settings.d" = "Units, widgets and the Today layout.";
+/* GP-0181 */
+"gp181.title" = "Calendar";
+"gp181.open" = "Calendar";
+"gp181.open.hint" = "Shows week, month or year. Tap a day to choose it.";
+"gp181.zoom.week" = "Week";
+"gp181.zoom.month" = "Month";
+"gp181.zoom.year" = "Year";
+"gp181.prev" = "Back";
+"gp181.next" = "Forward";
+"gp181.today" = "Today";
+"gp181.week.hint" = "Swipe left or right to move one week forward or back.";
 "ns.day.title" = "Day overview";
 "ns.day.of" = "%@ of %@ %@";
 "ns.day.reached" = "Goal reached";
@@ -5269,15 +5280,3 @@
 "gp171.quiet" = "You log body measurements and body fat in the “Body” area.";
 "gp171.all" = "All body values";
 "gp171.all.hint" = "Opens the “Body” area with all body values.";
-
-/* GP-0181: Kalender Woche, Monat, Jahr auf Heute (Masterplan Nr. 1, E11) */
-"gp181.title" = "Calendar";
-"gp181.open" = "Calendar";
-"gp181.open.hint" = "Shows week, month or year. Tap a day to choose it.";
-"gp181.zoom.week" = "Week";
-"gp181.zoom.month" = "Month";
-"gp181.zoom.year" = "Year";
-"gp181.prev" = "Back";
-"gp181.next" = "Forward";
-"gp181.today" = "Today";
-"gp181.week.hint" = "Swipe left or right to move one week forward or back.";

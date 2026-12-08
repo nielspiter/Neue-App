@@ -4782,6 +4782,17 @@
 "z2.bmi.done" = "Fertig";
 "np13.row.settings" = "Einstellungen";
 "np13.row.settings.d" = "Einheiten, Widgets und Aufbau von Heute.";
+/* GP-0181 */
+"gp181.title" = "Kalender";
+"gp181.open" = "Kalender";
+"gp181.open.hint" = "Zeigt Woche, Monat oder Jahr. Ein Tag wird mit Antippen gewählt.";
+"gp181.zoom.week" = "Woche";
+"gp181.zoom.month" = "Monat";
+"gp181.zoom.year" = "Jahr";
+"gp181.prev" = "Zurück";
+"gp181.next" = "Weiter";
+"gp181.today" = "Heute";
+"gp181.week.hint" = "Nach links oder rechts wischen blättert eine Woche weiter oder zurück.";
 "ns.day.title" = "Tagesübersicht";
 "ns.day.of" = "%@ von %@ %@";
 "ns.day.reached" = "Ziel erreicht";
@@ -5269,15 +5280,3 @@
 "gp171.quiet" = "Körpermaße und Körperfett trägst du im Bereich „Körper“ ein.";
 "gp171.all" = "Alle Körperwerte";
 "gp171.all.hint" = "Öffnet den Bereich „Körper“ mit allen Körperwerten.";
-
-/* GP-0181: Kalender Woche, Monat, Jahr auf Heute (Masterplan Nr. 1, E11) */
-"gp181.title" = "Kalender";
-"gp181.open" = "Kalender";
-"gp181.open.hint" = "Zeigt Woche, Monat oder Jahr. Ein Tag wird mit Antippen gewählt.";
-"gp181.zoom.week" = "Woche";
-"gp181.zoom.month" = "Monat";
-"gp181.zoom.year" = "Jahr";
-"gp181.prev" = "Zurück";
-"gp181.next" = "Weiter";
-"gp181.today" = "Heute";
-"gp181.week.hint" = "Nach links oder rechts wischen blättert eine Woche weiter oder zurück.";
