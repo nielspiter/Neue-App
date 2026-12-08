@@ -682,6 +682,9 @@
 "result.price.preselected" = "Vorgewählt: Mitte der groben Orientierung. Mit „Ändern“ legst du einen anderen Preis fest.";
 /* WW-0118 */
 "result.price.confirmOnHandover" = "Mit dem Tipp bestätigst du den Preis %@.";
+/* WW-0119 */
+"result.price.preselected.lower" = "Vorgewählt: etwa 10 Prozent unter der Mitte der groben Orientierung (deine Einstellung „Etwas günstiger“). Mit „Ändern“ legst du einen anderen Preis fest.";
+"result.price.preselected.higher" = "Vorgewählt: etwa 10 Prozent über der Mitte der groben Orientierung (deine Einstellung „Etwas teurer“). Mit „Ändern“ legst du einen anderen Preis fest.";
 "result.ownPrice.useOrientation" = "Orientierung nehmen: %@";
 "result.ownPrice.useLastSale" = "Wie letzter Verkauf: %@";
 "check.unsure" = "Unsicher: kommt nur ins Inserat, wenn du es antippst";
