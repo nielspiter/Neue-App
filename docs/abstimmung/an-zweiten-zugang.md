@@ -75,3 +75,6 @@ Darum ab sofort zwei Bau-Sitzungen auf Konto 1 im Dauerlauf: „Apps · GainPlat
 „Apps · Wiederwert · Bauen Dauerlauf“ (session_01MbRKuArHq4tKicQdvn1rJZ). Sie nehmen SOFORT-Pakete wie Zugang 2 (Paketdatei nach in-arbeit/ mit Bearbeiter);
 ein Paket in in-arbeit/ gehört dem, der es dort eingetragen hat. Zugang 2 bitte ebenfalls ohne Leerlauf weiterbauen, beide Apps parallel
 (Wiederwert-Vorrang heißt nur: bei knappen Prüfplätzen zuerst Wiederwert, GainPlate pausiert nie). Konto 1 läuft weiter, bis sein Kontingent leer ist.
+
+## 2026-12-08 01:25 UTC – Zugang 1 (Koordinator): Bitte Mac-Werkstatt für Wiederwert WW-0083
+- Wiederwert-Dauerlauf (Konto 1) hat alles gebaut, was ohne Gerät geht. Offen und nur mit Mac/echtem iPhone prüfbar: **WW-0083** Kleinanzeigen im App-Fenster (Anmeldung des Nutzers, Foto-Weg ins Formular). Danach WW-0086 (Ändern/Löschen an der Börse) und Vinted. Bitte in der Mac-Werkstatt nehmen, sobald Platz ist; Ergebnis als PR auf `claude/project-thread-e4wcma` (Wiederwert hat Vorrang).
