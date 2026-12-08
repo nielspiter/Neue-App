@@ -8,6 +8,6 @@
 | Klasse und Modell | S |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (seit 08.12.2026 00:50 UTC), Prüfer: GainPlate-Strang |
-| Ergebnis | gebaut auf Zweig `claude/gp-0183-zaehler-abgleich`, wartet auf CI-Platz. |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/329 (Zweig `claude/gp-0183-zaehler-abgleich`); CI läuft. Konto 1 Dauerlauf, Opus |
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 08.12.2026 aus dem Masterplan Nr. 1 (E15).

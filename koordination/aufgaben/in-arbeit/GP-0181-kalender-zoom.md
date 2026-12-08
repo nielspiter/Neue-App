@@ -8,6 +8,6 @@
 | Klasse und Modell | M |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (seit 08.12.2026 00:20 UTC), Prüfer: GainPlate-Strang |
-| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/327 (Zweig `claude/gp-0181-kalender-zoom`); CI läuft. Konto 1 Dauerlauf, Opus |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/327 (Zweig `claude/gp-0181-kalender-zoom`); CI grün (2100 Tests, 0 Fehler). Konto 1 Dauerlauf, Opus |
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 08.12.2026 aus dem Masterplan Nr. 1 (Neubau E11).
