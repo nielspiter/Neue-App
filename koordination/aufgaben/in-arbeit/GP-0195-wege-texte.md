@@ -8,6 +8,6 @@
 | Klasse und Modell | S |
 | Abhängigkeiten | GP-0194 (baut auf dessen Zweig auf; erst nach dessen Einmischen) |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (8.12.2026), Zweig `claude/gp-0195-wege-texte` |
-| Ergebnis | lokal gebaut, wartet auf GP-0194 und freien CI-Platz |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/374, CI läuft; Zustimmungstext neutral für beide Stufen ergänzt |
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 8.12.2026.

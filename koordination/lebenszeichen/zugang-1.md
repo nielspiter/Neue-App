@@ -114,3 +114,4 @@
 2026-12-08 04:54 UTC | Konto 1 Dauerlauf GainPlate: GP-0191, GP-0192 zusammengeführt; F7-A/B/C grün und zurückgehalten (357/359/361); F13-Listen-weg in der CI (363); Tabelle F1–F14 nachgeführt; wartet auf Fotolauf für GP-0160
 - 2026-12-08 05:16 UTC Wecker: beide Dauerläufe weitergeschickt (WW stand seit 04:17, GP wartete auf PR 364); Wächter gestartet; nichts einzumischen (offen nur ZURÜCKHALTEN-PRs 357/359/360/361/363/364 und 222); Fotolauf GainPlate läuft noch; in-arbeit ohne Rückleger (GP-0115 = PR 222).
 - 2026-12-08 05:46 UTC: GainPlate-Fotos abgelegt (3 Teile, 316 Fotos, Fix PR 369, Ablage ohne Mac); GP-0165 fertig, GP-0160 entsperrt; PR 366 (WW-0115) eingemischt; Kern-Sitzung Streaming gestartet.
+2026-12-08 05:44 UTC | Konto 1 Dauerlauf GainPlate: GP-0194 zusammengeführt; GP-0195 in der CI (374); zurückgehalten grün: F1 365, F7 357/359/361, F11 367, F13 363/364; GP-0160 blockiert (kein Leser-Schlüssel in dieser Umgebung)
