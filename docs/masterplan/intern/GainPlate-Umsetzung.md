@@ -122,3 +122,6 @@ Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schli
   zurückgehalten als PR 365 (GP-0185). (2) `help3.question.body` mit Spanne und „Unsicher“ → GP-0217 (PR 449).
   Abgeschaltet, beim Rückbau mit entfernen: `ns.day.score.*` (Tageswertung, `NewDayScore.enabled = false`),
   `gp116.q.yes.sub` („Uhren schätzen oft zu hoch“, ohne Beleg; Frage aus, solange `Z2Activity.addsToGoal = false`).
+- Lehre 8.12. 12:10 (klein): Auch Daten-Dateien in `Sources/` (Fotozuordnungen) dürfen den Schalter der Stufe 2 nicht als
+  Text nennen (D237, `Z2Gp0067RawKeyGuardTests` prüft jede Zeile auf `surfaceStage2` und `stage2DefaultsKey`). Startargument-
+  Prüfungen mit diesem Schalter gehören in die Tests.
