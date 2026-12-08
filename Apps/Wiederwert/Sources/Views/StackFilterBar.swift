@@ -63,7 +63,7 @@ struct StackFilterBar: View {
             .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : nil, alignment: .leading)
             // WW-0060 (Leitfaden Frage 17): Tastenradius der nahen Fassung statt Kapsel (sonst ein vierter Radius).
             .background(
-                chipShape.fill(selected ? AnyShapeStyle(theme.accent.opacity(0.18)) : AnyShapeStyle(Color.primary.opacity(0.06)))
+                chipShape.fill(selected ? ToneContrast.selectedFill(accent: theme.accent) : AnyShapeStyle(Color.primary.opacity(0.06)))
             )
             .overlay(
                 chipShape.strokeBorder(selected ? theme.accent : Color.clear, lineWidth: 1.5)

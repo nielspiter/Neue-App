@@ -33,6 +33,19 @@ struct QuietNotice: Equatable {
                     actionTitle: T("quiet.first.action"), action: .scan)
     }
 
+    /// WW-0106: Börsen-Assistent ohne Auswertung des Teils (nichts zu kopieren): sagt es und führt zurück.
+    static func assistantNoFacts(boerse: String) -> QuietNotice {
+        QuietNotice(title: T("boerse.assist.noFacts.title"), body: T("boerse.assist.noFacts.body", boerse),
+                    actionTitle: T("boerse.assist.noFacts.back"), action: .dismiss)
+    }
+
+    /// WW-0106: Beim Hinzufügen konnten Fotos nicht geladen werden (z. B. iCloud-Foto ohne Netz).
+    static func photosFailed(_ count: Int) -> QuietNotice? {
+        guard count > 0 else { return nil }
+        return QuietNotice(title: T("photos.failed.title"), body: T("photos.failed.body", count),
+                           actionTitle: T("photos.failed.ok"), action: .dismiss)
+    }
+
     /// Noch keine Verkäufe (Reiter „Verdienst“): sagt, wann hier etwas steht, und führt zum ersten Foto.
     static func noEarnings() -> QuietNotice {
         QuietNotice(title: T("quiet.earn.title"), body: T("quiet.earn.body"),

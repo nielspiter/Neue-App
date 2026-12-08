@@ -722,7 +722,8 @@ struct ItemThumb: View {
 
     var body: some View {
         Group {
-            if let data, let image = UIImage(data: data) {
+            // WW-0108: in der neuen Oberfläche einmal verkleinert und gemerkt (`ThumbCache`).
+            if let data, let image = NewSurface.isOn ? ThumbCache.image(for: data, points: size) : UIImage(data: data) {
                 Image(uiImage: image).resizable().scaledToFill().accessibilityHidden(true)
             } else {
                 ZStack {
