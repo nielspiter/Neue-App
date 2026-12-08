@@ -40,7 +40,7 @@ final class WW0104VoiceOverTests: XCTestCase {
         XCTAssertTrue(try source("BoerseAssistantView.swift").contains("Announce.say(Announce.copiedText"))
         XCTAssertTrue(try source("Quiet.swift").contains("Announce.say(Announce.noticeText(notice))"))
         XCTAssertTrue(try source("BulkPriceSheet.swift").contains("Announce.say("))
-        XCTAssertTrue(try source("BoerseBoardSheet.swift").contains("Announce.say(T(\"board.progress\""))
+        XCTAssertTrue(try source("BoerseBoardSheet.swift").contains("(T(\"board.progress\""), "Fortschritt angesagt (seit WW-0123 nach dem Bildschirmwechsel)")
         XCTAssertTrue(try source("OtherViews.swift").contains(".sectionHeader()"))
         XCTAssertTrue(try source("BoerseSafetyView.swift").contains(".sectionHeader()"))
         XCTAssertTrue(try source("ItemResultView.swift").contains(".wordedSymbol()"))
