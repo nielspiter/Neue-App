@@ -5285,3 +5285,5 @@
 /* GP-0172: Erfassungsstand vergangener Tage (Stufe 2) */
 "gp172.line" = "Logging status: %@";
 "gp172.hint" = "Opens “Logging status”: complete, incomplete or nothing eaten.";
+/* GP-0178: verbrannte Kalorien getrennt (Masterplan Nr. 1, E10) */
+"gp178.bonus.separate" = "Does not count toward your daily goal. Activity and food stay separate.";
