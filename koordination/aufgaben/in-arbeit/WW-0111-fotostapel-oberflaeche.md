@@ -8,6 +8,6 @@
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~03:40 UTC); Wiederwert-Strang |
-| Ergebnis | Zweig claude/konto1-ww-0111 (Opus), Tests `WW0111PhotoStackTests` (6); Wegwerf-Lauf läuft. |
+| Ergebnis | PR 356 (https://github.com/nielspiter/Neue-App/pull/356), Zweig claude/konto1-ww-0111, Opus. Wegwerf-Lauf 47980820147 grün, 634 Tests (`WW0111PhotoStackTests`). Am Gerät ungeprüft (Schwellen von `PhotoGrouping` an echten Fotostapeln zu eichen). |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026 ~03:40 UTC (aus SOLL.md Abschnitt 17, Auftrag Koordinator: eigene Pakete aus Fahrplan/Soll).
