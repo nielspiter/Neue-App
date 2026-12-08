@@ -476,6 +476,8 @@
 "result.open.platform" = "Save photo and open %@";
 "common.done" = "Done";
 "tab.bargain" = "Check offer";
+/* WW-0096: eine große Zahl */
+"stack.ready.money" = "ready to sell (your confirmed prices, not yet sold)";
 "stack.total" = "Confirmed listing prices";
 "paywall.free" = "Without a subscription, your stack, listings and sell plan for saved items stay available, even after the 3 free items.";
 "paywall.free.new" = "Without a subscription, your stack, drafts and sell plan for saved items stay available, even after the %d free items.";
