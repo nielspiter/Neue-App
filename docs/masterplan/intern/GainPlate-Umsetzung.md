@@ -67,3 +67,12 @@ Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schli
 | F11 Körperfett/Taille | ja | `claude/gp-0176-taille-groesse` | folgt | gebaut |
 | F10 Abnehmen | ja | PR 222 (GP-0115, nicht von mir) | 222 | wartet |
 | E5 Testzeit (zu F9/GP-0170) | 7 Tage | `claude/gp-0170-testzeit-7` | folgt | gebaut; nicht vor 12.12.; App Store Connect: Einführungsangebot 1 Woche |
+
+## Selbstbewertung Messlatte 8.12.2026 (vorläufig, `GainPlate-Messlatte-2026-12-08.md`)
+- Vorläufig 46,9: Teil A 18,1, Teil B 10,0, Soll 18,8. Das Soll ist veraltet, für den neuen Stand gibt es keine Belegfotos, darum zählt fast alles nur als „teilweise“. Mit aktuellen Fotos käme Teil A auf 28,6 und Teil B auf 17,5. Der größte Hebel ist ein Fotolauf der Stufe 2.
+- Vorschlag **F14** (A1, Sperrpunkt): „Zählt der kostenlose Apple-Test als Gratis-Auswertung, oder braucht es ein Gratis-Foto ohne Test?“ Heute gilt `freeScans: 0`, ein Foto-Ergebnis gibt es nur im Test oder mit Abo.
+- Allein in der App lösbar, gebaut: GP-0190 (Zustimmung zurücknehmen).
+- Allein in der App lösbar, in Arbeit: GP-0191 (Frage „Verbrannte Kalorien zum Tagesziel?“ ausblenden, E10).
+- Allein in der App lösbar, offen: „Plan ›“-Wege in Texten der Stufe 2, Fragebogen-Seiten ohne Wirkung (A18).
+- Spanne „Meist zwischen“ im Ergebnis: hängt an F4.
+- `docs/VARIANTEN.md`, Zeile GainPlate, ist veraltet: Meldung an den Strang „Apps zum Branchenführer optimieren“.
