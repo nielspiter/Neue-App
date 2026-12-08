@@ -1094,6 +1094,10 @@
 "backup.read.done" = "Read in: %1$d new, %2$d already there.";
 "backup.tooNew" = "This backup comes from a newer version of Wiederwert. Please update the app first.";
 "backup.failed" = "That did not work. Is it a Wiederwert backup? Please try again.";
+/* WW-0120 */
+"backup.making" = "Creating backup …";
+"backup.reading" = "Reading backup …";
+"backup.made" = "Backup created.";
 "safety.allOff" = "Connecting fully off (emergency switch)";
 "safety.allOff.note" = "Wiederwert then fills in nothing on any marketplace. Copying and sharing still work.";
 "safety.lead" = "Wiederwert fills in the marketplace form in a window inside the app. At most %d listings a day per marketplace.";
