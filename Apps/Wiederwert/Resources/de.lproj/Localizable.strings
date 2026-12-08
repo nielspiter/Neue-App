@@ -341,6 +341,19 @@
 "profile.shipping" = "Versandart im Inserat";
 "profile.boersen" = "Börsen und Angaben";
 "profile.boersen.none" = "Noch nicht eingerichtet. Wiederwert fragt einmal beim ersten Weitergeben.";
+/* WW-0082: Häkchen-Tafel */
+"board.menu" = "Bei mehreren Börsen einstellen";
+"board.pick.title" = "Teile wählen";
+"board.pick.note" = "Danach wählst du je Teil die Börsen. Verkaufte Teile stehen hier nicht.";
+"board.pick.next" = "Weiter (%d)";
+"board.title" = "Wo einstellen?";
+"board.listed" = "%@: schon eingestellt";
+"board.row.hint" = "Schaltet alle Börsen dieses Teils an oder aus.";
+"board.create" = "Inserate erstellen (%d)";
+"board.progress" = "Inserat %1$d von %2$d";
+"board.next" = "Weiter zum nächsten";
+"board.finish" = "Fertig";
+"board.done" = "Alle Inserate sind vorbereitet.";
 "boerse.setup.title" = "Wo stellst du ein?";
 "boerse.setup.lead" = "Einmal einrichten, danach fragt Wiederwert nicht mehr. Vorausgewählt für %@. Anmelden musst du dich nur in den Apps der Börsen, nie in Wiederwert.";
 "boerse.country.de" = "Deutschland";
@@ -965,17 +978,3 @@
 "allcheck.confirm" = "Bestätigen und weiter";
 "allcheck.done.one" = "Fertig: 1 Teil geprüft.";
 "allcheck.done.many" = "Fertig: %d Teile geprüft.";
-
-/* WW-0082: Häkchen-Tafel */
-"board.menu" = "Bei mehreren Börsen einstellen";
-"board.pick.title" = "Teile wählen";
-"board.pick.note" = "Danach wählst du je Teil die Börsen. Verkaufte Teile stehen hier nicht.";
-"board.pick.next" = "Weiter (%d)";
-"board.title" = "Wo einstellen?";
-"board.listed" = "%@: schon eingestellt";
-"board.row.hint" = "Schaltet alle Börsen dieses Teils an oder aus.";
-"board.create" = "Inserate erstellen (%d)";
-"board.progress" = "Inserat %1$d von %2$d";
-"board.next" = "Weiter zum nächsten";
-"board.finish" = "Fertig";
-"board.done" = "Alle Inserate sind vorbereitet.";
