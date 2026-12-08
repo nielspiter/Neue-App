@@ -5,3 +5,4 @@
 - Zweig `claude/gp-0245-mitte-kamera`, lokal fertig (dad9373b), Push erst nach Einmischen von 488
 - 18:32 UTC: auf 493 + rszyxa (mit 488) gestapelt, PR 496, einziger GP-Lauf. Danach neuer GP-Fotolauf nötig.
 - 18:38 UTC: PR 496 grün (48130575836), gemeldet.
+- 8.12.2026 18:39 UTC: eingemischt. Fertig. Neuer GP-Fotolauf nötig.
