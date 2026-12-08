@@ -31,7 +31,7 @@ final class WW0117PhotoStackQueueTests: XCTestCase {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Sources/Views/RootView.swift")
         let root = try String(contentsOf: url, encoding: .utf8)
-        let start = try XCTUnwrap(root.range(of: "PhotoStackSheet(entries: $photoStack)"))
+        let start = try XCTUnwrap(root.range(of: "PhotoStackSheet(entries: $photoStack"))  // WW-0165: mit `notice:`
         let block = root[start.upperBound...].prefix(900)
         XCTAssertFalse(block.contains("PhotoStack.removing"), "beim Start bleibt der Artikel in der Warteschlange")
         XCTAssertTrue(root.contains("PhotoStack.afterResult(photoStack, active: activePhotoEntry, usable: output.isUsable)"))
