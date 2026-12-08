@@ -387,6 +387,8 @@ struct ItemResultView: View {
             // Nur für Belegbilder (`-shotScrollTo listing | price | facts`): direkt zu einer Karte.
             // `-shotHandoverAsk YES` hieß früher „Rückfrage vor der Übergabe“; das Fenster gibt es nicht mehr,
             // der Schalter zeigt jetzt den offenen Preis-Schritt mit den vier Möglichkeiten.
+            // Belegfoto Nr. 4 der Messlatte (`-shotCorrect YES`, Kern `ScanResult.opensCorrectionForShot`): Korrektur-Blatt offen.
+            if defaults.bool(forKey: "shotCorrect"), canReanalyze { showCorrection = true }
             var target = defaults.string(forKey: "shotScrollTo")
             if defaults.bool(forKey: "shotHandoverAsk") { target = "price" }
             switch target {

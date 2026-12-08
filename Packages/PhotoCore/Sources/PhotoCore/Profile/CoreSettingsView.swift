@@ -25,6 +25,20 @@ public struct CoreSettingsView<AppSection: View>: View {
     }
 
     public var body: some View {
+        ScrollViewReader { proxy in
+            settingsList
+                .task {
+                    // Nur für Bildschirmfotos (`-shotScrollTo subscription`): direkt zum Abo-Block mit „Abo kündigen“.
+                    guard UserDefaults.standard.string(forKey: "shotScrollTo") == "subscription" else { return }
+                    try? await Task.sleep(nanoseconds: 400_000_000)
+                    proxy.scrollTo(Self.subscriptionID, anchor: .center)
+                }
+        }
+    }
+
+    static var subscriptionID: String { "core.settings.subscription" }
+
+    private var settingsList: some View {
         List {
             // Reihenfolge und Aufbau des Abo-Blocks unterscheiden sich je App (`theme.resolvedProfile`).
             let appFirst = appSectionFirst ?? (theme.resolvedProfile == .banner)
@@ -94,6 +108,7 @@ public struct CoreSettingsView<AppSection: View>: View {
                     .foregroundStyle(.secondary)
             }
             Button(L("paywall.restore")) { Task { await core.purchases.restore() } }
+                .id(Self.subscriptionID)
             // Kündigen ist immer erklärt und einen Fingertipp entfernt (Messlatte A6).
             Button {
                 showManage = true

@@ -58,6 +58,8 @@
 "scan.tip.3" = "Das ganze Teil sollte im Rahmen sein";
 "scan.tip.more" = "Etikett oder Mängel zeigen? Tippe vor dem Foto auf „Weitere Fotos“.";
 "scan.describe" = "Optional: Marke, Größe oder Mängel – tippen oder diktieren";
+/* Kern-Belege: Datenschutz-Satz an der Kamera (wie Datenblatt APP.md) */
+"capture.privacy.ww" = "Fotos gehen erst zur Auswertung und nur mit deiner Zustimmung über unseren Vermittler, der nichts speichert, an %@, ohne Orts- und Kameradaten.";
 "scan.extra.label" = "Jetzt das Etikett";
 "scan.extra.label.hint" = "Optional. Mit Etikett erkennen wir Marke, Größe und Material sicherer.";
 "scan.extra.flaw" = "Gibt es Mängel?";

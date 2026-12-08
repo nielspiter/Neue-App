@@ -44,6 +44,8 @@ public final class CoreServices {
         if UserDefaults.standard.bool(forKey: "shotScan") { wantsImmediateScan = true }
         // `-shotCamera denied` öffnet die Kamera sofort, mit verweigerter Erlaubnis (nur Bildschirmfotos).
         if UserDefaults.standard.string(forKey: "shotCamera") == "denied" { wantsImmediateScan = true }
+        // `-shotCameraPreview YES` öffnet die Kamera sofort, mit Beispielfoto statt Kamerabild (nur Bildschirmfotos).
+        if UserDefaults.standard.bool(forKey: "shotCameraPreview") { wantsImmediateScan = true }
     }
 
     /// Von der App aufrufen, wenn dem Nutzer etwas gelungen ist (Ziel erreicht, Artikel verkauft ...).
