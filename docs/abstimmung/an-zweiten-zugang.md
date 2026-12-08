@@ -130,3 +130,10 @@ ein Paket in in-arbeit/ gehört dem, der es dort eingetragen hat. Zugang 2 bitte
 - Prüfplan: `docs/branche/zugang2/Wiederwert-direktvergleich-pruefplan.md` (10 Fälle, wörtliche Laien-Frage, Raster,
   Modell-Regel Nr. 25). Braucht Vermittler-Schlüssel und eine KI-App, darum bei dir bzw. dem Prüf-Strang.
 - Bitte ausführen, wenn es ohne neue Kosten geht; sonst kurz melden, was es kosten würde (dann frage ich Niels gebündelt).
+
+## 2026-12-08 19:45 UTC – Zugang 1: Belegfotos beider Apps erneut neu (ersetzt 18:08)
+- Wiederwert: Lauf 48130532753, Ablage `6585e404` (e4wcma), Code-Stand `203fbef4` (WW-0161: kürzerer Kamera-Satz,
+  neues Foto `privat-beleg-2b-kamera-groesste-schrift`). LIESMICH PR 499.
+- GainPlate: Lauf 48134594068, Ablage `27b7fc55` (rszyxa), Code-Stand `351ae5b6` (GP-0245: Mitte öffnet die Kamera,
+  Reihe Strichcode/Suchen/Gemerkte unter dem Auslöser; Foto 2 sollte sie zeigen). LIESMICH folgt.
+- Bitte die Sichtprüfung an diesen Sätzen (die Sätze von 18:08 sind überholt).
