@@ -452,7 +452,8 @@ struct ItemResultView: View {
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity)
             // Deckend mit feiner Trennlinie: kein Text scheint durch die Leiste (Design-Prüfung Punkt 2).
-            .background(Color(uiColor: .systemBackground).ignoresSafeArea(edges: .bottom))
+            // WW-0105: in der neuen Oberfläche im Seitengrund, ohne weiße Naht.
+            .background(ToneContrast.barBackground(surfaceOn: newSurface).ignoresSafeArea(edges: .bottom))
             .overlay(alignment: .top) { Divider() }
             }
         }
