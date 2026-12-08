@@ -9,6 +9,8 @@ import PhotoCore
 /// Schutzfall und zahlenarme Ansicht: keine Gewichtszahlen, keine Kurve, keine Kalorien-Balken (`ProtectionGate`);
 /// dort steht die ruhige Gewichtskarte der alten Seite (`WeightHeaderCard`).
 struct NewProgressView: View {
+    /// GP-0214: große Anzeigezahl wächst mit der eingestellten Schriftgröße (vorher feste 40 pt).
+    @ScaledMetric(relativeTo: .largeTitle) private var gp214Big40: CGFloat = 40
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
@@ -145,7 +147,8 @@ struct NewProgressView: View {
                 .foregroundColor(style.primaryText.color)
             if let kg = data.currentKg {
                 Text(Units.massText(kg))
-                    .font(.system(size: 40, weight: .bold))
+                    .font(.system(size: gp214Big40, weight: .bold))
+                    .z2NumberLine(minScale: 0.6)
                     .monospacedDigit()
                     .foregroundColor(style.primaryText.color)
             } else {

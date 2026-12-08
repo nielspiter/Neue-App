@@ -5,6 +5,8 @@ import PhotoCore
 /// Paket P14: schlankes Blatt „Training“ der neuen Oberfläche. Speichert über `EntryService.addExercise`.
 /// kcal nur, wenn `ExerciseRules.showsKcal` es erlaubt (`showsKcal` kommt von dort).
 struct NewTrainingSheet: View {
+    /// GP-0214: große Anzeigezahl wächst mit der eingestellten Schriftgröße (vorher feste 40 pt).
+    @ScaledMetric(relativeTo: .largeTitle) private var gp214Big40: CGFloat = 40
     let showsKcal: Bool
     /// D156: Eingabefeld wächst mit der Schrift.
     @ScaledMetric(relativeTo: .body) private var kcalFieldWidth: CGFloat = 90
@@ -436,7 +438,8 @@ struct NewTrainingSheet: View {
                 .font(.subheadline)
                 .foregroundColor(style.secondaryText.color)
             Text(T("p4.ex.minutesValue", minutes))
-                .font(.system(size: 40, weight: .bold))
+                .font(.system(size: gp214Big40, weight: .bold))
+                .z2NumberLine(minScale: 0.6)
                 .monospacedDigit()
                 .foregroundColor(style.primaryText.color)
             Stepper(value: $minutes,
@@ -497,6 +500,8 @@ struct NewTrainingSheet: View {
 /// Paket P14: schlankes Blatt „Gewicht“ der neuen Oberfläche. Speichert über `EntryService.saveWeight`.
 /// Wird nur geöffnet, wenn `Protection.offersWeightQuickAction` das Wiegen anbietet (Filter in `NewEntryChoice.visible`).
 struct NewWeightSheet: View {
+    /// GP-0214: große Anzeigezahl wächst mit der eingestellten Schriftgröße (vorher feste 60 pt).
+    @ScaledMetric(relativeTo: .largeTitle) private var gp214Big60: CGFloat = 60
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .largeTitle) private var symbolSize: CGFloat = 52
     private var ringSide: CGFloat { NewTypeScaling.ringSide(size: typeSize) }
@@ -568,7 +573,8 @@ struct NewWeightSheet: View {
                 VStack(spacing: style.spacing.s) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(Units.number(display, decimals: 1, signed: false))
-                            .font(.system(size: 60, weight: .bold))
+                            .font(.system(size: gp214Big60, weight: .bold))
+                            .z2NumberLine(minScale: 0.6)
                             .monospacedDigit()
                             .foregroundColor(style.primaryText.color)
                         Text(Units.symbol(unit))
