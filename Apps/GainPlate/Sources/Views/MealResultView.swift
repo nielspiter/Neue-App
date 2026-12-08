@@ -68,6 +68,8 @@ struct MealResultView: View {
     @State private var boosts: Set<String> = []
     @State private var celebrate = false
     @State private var showCorrection = false
+    /// GP-0225: Zeitpunkt, zu dem das Ergebnis vorlag (Stand der Schätzung).
+    @State private var analyzedAt = Date()
     @State private var shareImage: Image?
     /// Nach der ersten gespeicherten Mahlzeit einmal fragen, ob GainPlate erinnern soll (Urteil Runde 1, Punkt 7).
     @State private var askReminder = ScreenshotSupport.asksReminder
@@ -253,7 +255,8 @@ struct MealResultView: View {
                     }
                     // Der Regler erst nach „Menge ändern“: bei „Hälfte“ stünde sonst „Portion 1 ×“ daneben.
                     if eaten == .custom { portionCard.id("portion") }
-                    SourceNote(.estimated)
+                    // GP-0225 (A13): Quelle (KI-Dienst) und Stand (Zeitpunkt der Auswertung) bei „geschätzt“.
+                    SourceNote(.estimated, source: Z2ResultSource.source(), asOf: analyzedAt)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if showsNumbers { macroChips }
