@@ -8,9 +8,10 @@
 | Klasse und Modell | S |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (8.12.2026), Zweig `claude/gp-0187-lange-verlaeufe` |
-| Ergebnis | lokal gebaut, wartet auf freien CI-Platz |
+| Ergebnis | Test `Z2Gp0187LongHistoryPerformanceTests` grün, PR 340 zusammengeführt 8.12.2026 02:50 UTC. |
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 8.12.2026.
 
 - 8.12.2026: PR https://github.com/nielspiter/Neue-App/pull/340 offen, CI läuft (Lauf 47971924128).
 - 8.12.2026: PR 340 grün, an Koordinator gemeldet.
+- 8.12.2026 02:50 UTC: PR 340 zusammengeführt.
