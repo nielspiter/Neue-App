@@ -378,6 +378,8 @@ privat-s2-eintragen-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEn
 privat-s2-eintragen-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 YES
 privat-s2-foto-ergebnis-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
 privat-s2-foto-ergebnis-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES
+privat-s2-fotoseite-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -shotPhotoPrivacy YES
+privat-s2-fotoseite-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -shotPhotoPrivacy YES -surfaceStage2 YES
 privat-s2-suche-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES
 privat-s2-suche-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -surfaceStage2 YES
 privat-s2-strichcode-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES
