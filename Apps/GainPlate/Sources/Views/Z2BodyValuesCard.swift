@@ -15,7 +15,8 @@ struct Z2BodyValuesCard: View {
     private var model: Z2BodyValues.Model {
         Z2BodyValues.model(waists: measures.map { (date: $0.date, cm: $0.waist) },
                            fats: fats.map { (date: $0.date, percent: $0.percent, method: $0.method, source: $0.source) },
-                           gate: gate, showsChanges: Protection.showsMeasureProgress(plan: planStore.plan))
+                           gate: gate, showsChanges: Protection.showsMeasureProgress(plan: planStore.plan),
+                           heightCm: planStore.plan?.heightCm)
     }
 
     var body: some View {
@@ -33,6 +34,10 @@ struct Z2BodyValuesCard: View {
                 if let waist = m.waistCm {
                     row(title: T("gp171.waist"), value: Units.lengthText(waist),
                         detail: m.waistChangeCm.map { Z2BodyValues.changeText($0) })
+                }
+                // GP-0176: Taille geteilt durch Größe, nur Zahl mit Erklärung (keine Grenzwerte, keine Wertung).
+                if let ratio = m.waistToHeight {
+                    row(title: T("gp176.ratio"), value: Z2BodyValues.ratioText(ratio), detail: T("gp176.ratio.d"))
                 }
                 if let fat = m.fat {
                     row(title: T("gp171.fat"), value: Z2BodyValues.fatText(fat.percent), detail: Z2BodyValues.methodText(fat))

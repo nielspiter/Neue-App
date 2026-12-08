@@ -5322,3 +5322,6 @@
 "gp172.hint" = "Öffnet „Erfassungsstand“: vollständig, unvollständig oder nichts gegessen.";
 /* GP-0178: verbrannte Kalorien getrennt (Masterplan Nr. 1, E10) */
 "gp178.bonus.separate" = "Zählt nicht zum Tagesziel. Bewegung und Essen bleiben getrennt.";
+/* GP-0176: Taille zu Größe (Stufe 2) */
+"gp176.ratio" = "Taille ÷ Größe";
+"gp176.ratio.d" = "Taille geteilt durch Körpergröße. Ein grober Hinweis auf den Bauchumfang, keine Diagnose.";
