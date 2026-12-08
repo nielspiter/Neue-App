@@ -183,6 +183,14 @@
 "earn.badges" = "Badges";
 "profile.selling" = "Selling";
 "profile.goal" = "Savings goal";
+/* WW-0094: Deine Handschrift */
+"signature.ask.title" = "A fixed sentence at the end of every listing?";
+"signature.ask.body" = "For example “Pet-free, non-smoking home.” Wiederwert will add it to every text from now on. You can change it in your profile.";
+"signature.placeholder" = "Your sentence (optional)";
+"signature.save" = "Use it";
+"signature.none" = "No sentence";
+"signature.profile" = "Fixed sentence at the end";
+"signature.profile.note" = "Appears at the end of every listing text. Stays in the app on this device and is not sent for AI analysis.";
 "profile.redo" = "Restart the introduction";
 "profile.independent" = "Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay. The rough price guide is not a prediction.";
 "paywall.headline" = "Photograph and list more items";
@@ -965,11 +973,8 @@
 "allcheck.confirm" = "Confirm and next";
 "allcheck.done.one" = "Done: 1 item checked.";
 "allcheck.done.many" = "Done: %d items checked.";
-/* WW-0094: Deine Handschrift */
-"signature.ask.title" = "A fixed sentence at the end of every listing?";
-"signature.ask.body" = "For example “Pet-free, non-smoking home.” Wiederwert will add it to every text from now on. You can change it in your profile.";
-"signature.placeholder" = "Your sentence (optional)";
-"signature.save" = "Use it";
-"signature.none" = "No sentence";
-"signature.profile" = "Fixed sentence at the end";
-"signature.profile.note" = "Appears at the end of every listing text. Stays in the app on this device and is not sent for AI analysis.";
+/* WW-0097: Preis-Vorliebe */
+"pricePref.title" = "Preselected price";
+"pricePref.lower" = "A bit lower";
+"pricePref.same" = "Market value";
+"pricePref.higher" = "A bit higher";

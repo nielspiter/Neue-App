@@ -9,8 +9,9 @@ import { AnthropicProvider } from "./providers/anthropic.ts";
 import { GoogleProvider } from "./providers/google.ts";
 import { ProviderError, type Thinking, type VisionProvider } from "./providers/types.ts";
 import type { ModelTarget } from "./recipes/types.ts";
+import { handleEbayAuthPage, handleEbayToken, type EbayEnv } from "./ebay.ts";
 
-export interface Env {
+export interface Env extends EbayEnv {
   PROVIDER: string;
   OPENAI_MODEL: string;
   ANTHROPIC_MODEL: string;
@@ -370,6 +371,9 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/health") return json(200, { ok: true, provider: env.PROVIDER });
     if (url.pathname === "/v1/analyze" && request.method === "POST") return handleAnalyze(request, env);
+    // Wiederwert: eBay-Anmeldung (Annahme-Seite und Code-Tausch), siehe ebay.ts. Speichert nichts.
+    if (url.pathname === "/ebay/auth" && request.method === "GET") return handleEbayAuthPage(request, env);
+    if (url.pathname === "/v1/ebay/token" && request.method === "POST") return handleEbayToken(request, env);
     return json(404, { error: "not_found" });
   },
 };
