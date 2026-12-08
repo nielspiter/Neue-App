@@ -43,7 +43,8 @@ enum PhotoStack {
 
     /// Letztes Foto abtrennen: es wird ein eigener Artikel direkt danach.
     static func splitLast(_ entries: [Entry], at index: Int) -> [Entry] {
-        guard entries.indices.contains(index), entries[index].photos.count > 1 else { return entries }
+        // WW-0150: Abtrennen hebelt die Obergrenze für Artikel nicht aus.
+        guard entries.indices.contains(index), entries[index].photos.count > 1, entries.count < maxEntries else { return entries }
         var list = entries
         let last = list[index].photos.removeLast()
         list[index].uncertain = false
@@ -87,10 +88,29 @@ enum PhotoStack {
     /// WW-0139: Höchstens so viele Artikel warten in der Liste (Speicher und Übersicht).
     static let maxEntries = 40
 
-    /// WW-0127/0139: Neu sortierte Artikel hinten anhängen, bis zur Obergrenze; `dropped` = was nicht mehr passte.
+    /// WW-0150: Höchstens so viele Fotos insgesamt (Speicher und Zeit beim Sichern, bis 10 Fotos je Artikel).
+    static let maxTotalPhotos = 120
+
+    static func photoCount(_ entries: [Entry]) -> Int { entries.reduce(0) { $0 + $1.photos.count } }
+
+    /// WW-0150: Liste voll (Artikel oder Fotos): keine weitere Auswahl, Hinweis statt umsonst sortieren.
+    static func isFull(_ entries: [Entry]) -> Bool {
+        entries.count >= maxEntries || photoCount(entries) >= maxTotalPhotos
+    }
+
+    /// WW-0127/0139/0150: Neu sortierte Artikel hinten anhängen, bis zur Obergrenze für Artikel und Fotos;
+    /// `dropped` = Artikel, die nicht mehr passten (immer die zuletzt sortierten).
     static func appendedLimited(_ existing: [Entry], _ new: [Entry]) -> (entries: [Entry], dropped: Int) {
-        let room = max(maxEntries - existing.count, 0)
-        return (existing + new.prefix(room), max(new.count - room, 0))
+        var list = existing
+        var photos = photoCount(existing)
+        var taken = 0
+        for entry in new {
+            guard list.count < maxEntries, photos + entry.photos.count <= maxTotalPhotos else { break }
+            list.append(entry)
+            photos += entry.photos.count
+            taken += 1
+        }
+        return (list, new.count - taken)
     }
 
     /// WW-0127: wie `appendedLimited`, nur die Liste.
@@ -101,6 +121,12 @@ enum PhotoStack {
     /// WW-0124: Satz nach dem Sortieren („3 Artikel gefunden“, ggf. mit nicht geladenen Fotos).
     static func summary(found: Int, failed: Int) -> String {
         failed > 0 ? T("photoStack.summary.failed", found, failed) : T("photoStack.summary", found)
+    }
+
+    /// WW-0150: Ansage nach dem Sortieren: was in die Liste kam, plus Hinweis auf nicht Übernommenes.
+    static func announcement(added: Int, failed: Int, dropped: Int) -> String {
+        let base = summary(found: added, failed: failed)
+        return dropped > 0 ? base + " " + T("photoStack.full", dropped) : base
     }
 
     /// Wie viele gewählte Fotos nicht geladen werden konnten (z. B. iCloud-Foto ohne Netz).

@@ -36,7 +36,7 @@ final class WW0117PhotoStackQueueTests: XCTestCase {
         XCTAssertFalse(block.contains("PhotoStack.removing"), "beim Start bleibt der Artikel in der Warteschlange")
         XCTAssertTrue(root.contains("PhotoStack.afterResult(photoStack, active: activePhotoEntry, usable: output.isUsable)"))
         let other = try String(contentsOf: url.deletingLastPathComponent().appendingPathComponent("OtherViews.swift"), encoding: .utf8)
-        XCTAssertTrue(other.contains("PhotoStackStore.clear()"), "„Alle Daten löschen“ entfernt die Warteschlange")
+        XCTAssertTrue(other.contains("PhotoStackStore.clearAll()"), "„Alle Daten löschen“ entfernt die Warteschlange (WW-0150: auch die offene)")
     }
 
     func testTexteZweisprachig() throws {
