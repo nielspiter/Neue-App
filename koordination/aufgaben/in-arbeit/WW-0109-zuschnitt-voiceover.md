@@ -8,6 +8,6 @@
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~06:10 UTC); Wiederwert-Strang |
-| Ergebnis | |
+| Ergebnis | Zweig claude/konto1-ww-0109 (Opus), Tests `WW0109CropVoiceOverTests` (5); Wegwerf-Lauf läuft. |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026 ~03:20 UTC (Messlatte selbst angewandt, Auftrag Koordinator).
