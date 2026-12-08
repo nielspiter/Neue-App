@@ -7,5 +7,5 @@
 | Eingaben | e4wcma; PR 269 und PR 270 (erst nach deren Zusammenführung bauen) |
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | PR 269, PR 270 zusammengeführt |
-| Bearbeiter und Prüfer | |
+| Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~00:25 UTC; Zweig claude/konto1-da-z2-0017 auf PR 270 aufgebaut, PR erst nach dessen Zusammenführen); Wiederwert-Strang |
 | Ergebnis | |
