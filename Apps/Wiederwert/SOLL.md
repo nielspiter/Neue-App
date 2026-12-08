@@ -207,7 +207,7 @@ Grundlage: Marktrunde 12/2026 („Der Platz von Wiederwert ist das, was die Plat
 ## 8. Datenblatt (auch in `APP.md`)
 
 Maßgeblich ist das Datenblatt in `APP.md` (Stand 28.11./30.11., geprüft durch den Abfang-Test `Tests/DataSheetTests.swift`).
-Kurzfassung: Fotos (1 bis 3), Sprache und Land, optionaler Text, Korrekturen, Rückfrage, Fragebogen-Angaben und Art der
+Kurzfassung (WW-0167 an APP.md angeglichen): Fotos (1 bis 4), Sprache und Land, optionaler Text, Korrekturen, Fragebogen-Angaben und Art der
 Auswertung gehen nur bei einer Auswertung und erst nach der Zustimmung über den Vermittler an OpenAI; der Suchbegriff aus
 belegten Angaben geht nur beim Tipp auf „Verkaufte Artikel ansehen“ an eBay; App-Schlüssel und zufällige Gerätekennung an
 den Vermittler. Nicht übertragen: Name, Konto, Teile, Inserate, Preise, Verkäufe, Standort.
