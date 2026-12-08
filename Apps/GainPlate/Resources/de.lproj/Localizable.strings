@@ -5004,7 +5004,7 @@
 "gp116.q.no" = "Nein, Ziel bleibt gleich";
 "gp116.q.no.sub" = "Dein Alltag aus dem Fragebogen steckt schon im Ziel.";
 "gp116.q.yes" = "Ja, dazuzählen";
-"gp116.q.yes.sub" = "Höchstens %d kcal am Tag, weil Uhren den Verbrauch oft zu hoch schätzen.";
+"gp116.q.yes.sub" = "Höchstens %d kcal am Tag; der Wert von Uhr oder iPhone ist selbst eine Schätzung.";
 "gp116.steps.title" = "Schritte";
 "gp116.caption.today" = "heute, aus Apple Health";
 "gp116.caption.day" = "an diesem Tag, aus Apple Health";
