@@ -18,7 +18,7 @@
 "macro.fat" = "Fett";
 
 /* Fragebogen */
-"q.welcome.title" = "Essen fotografieren. Sehen, was heute noch fehlt.";
+"q.welcome.title" = "Essen fotografieren. Sehen, wo du heute stehst.";
 "q.welcome.sub" = "Ein Beispiel-Ergebnis aus GainPlate:";
 "q.goal.title" = "Was ist dein Ziel?";
 "q.goal.muscle" = "Muskeln aufbauen";

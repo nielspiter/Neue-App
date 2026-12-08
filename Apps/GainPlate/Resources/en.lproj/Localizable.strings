@@ -18,7 +18,7 @@
 "macro.fat" = "Fat";
 
 /* Onboarding */
-"q.welcome.title" = "Snap your food. See what's still missing today.";
+"q.welcome.title" = "Snap your food. See where you stand today.";
 "q.welcome.sub" = "An example result from GainPlate:";
 "q.goal.title" = "What's your goal?";
 "q.goal.muscle" = "Build muscle";
