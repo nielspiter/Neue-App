@@ -8,6 +8,6 @@
 | Klasse und Modell | M |
 | Abhängigkeiten | keine (Grundpaket); Antwort-Zweige: F7 |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (8.12.2026) |
-| Ergebnis | Grundpaket PR https://github.com/nielspiter/Neue-App/pull/345 (CI läuft). Antwort-Zweige: `claude/gp-0189-f7-a`, `claude/gp-0189-f7-b`, `claude/gp-0189-f7-c` (je ein Commit auf dem Grundpaket, PR folgt mit „[ZURÜCKHALTEN F7-…]“). |
+| Ergebnis | Grundpaket PR https://github.com/nielspiter/Neue-App/pull/345 grün (8.12.). Antwort-Zweige: `claude/gp-0189-f7-a`, `claude/gp-0189-f7-b`, `claude/gp-0189-f7-c` (je ein Commit auf dem Grundpaket, PR folgt mit „[ZURÜCKHALTEN F7-…]“). |
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 8.12.2026.

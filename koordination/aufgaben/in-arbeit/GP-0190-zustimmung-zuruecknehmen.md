@@ -8,6 +8,6 @@
 | Klasse und Modell | S |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (8.12.2026), Zweig `claude/gp-0190-zustimmung-zuruecknehmen` |
-| Ergebnis | lokal gebaut, wartet auf freien CI-Platz |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/348, CI läuft |
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 8.12.2026.
