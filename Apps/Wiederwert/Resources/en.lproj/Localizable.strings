@@ -457,6 +457,8 @@
 /* WW-0100: Bei eBay veröffentlichen */
 "ebay.publish.button" = "Publish on eBay";
 "ebay.publish.done" = "Live on eBay – view listing";
+/* WW-0133 */
+"ebay.publish.running" = "Publishing on eBay …";
 "ebay.publish.notConnected" = "The eBay connection has expired. Please connect again.";
 "ebay.publish.needsPrice" = "eBay needs a price. Set a price first.";
 "ebay.publish.photoFailed" = "The photos could not be uploaded to eBay. Nothing was published.";
