@@ -15,6 +15,8 @@ struct PhotoStackSheet: View {
     @State private var picked: [PhotosPickerItem] = []
     @State private var sorting = false
     @State private var failed = 0
+    /// WW-0139: Artikel, die wegen der Obergrenze nicht mehr in die Liste passten.
+    @State private var dropped = 0
 
     var body: some View {
         NavigationStack {
@@ -36,6 +38,10 @@ struct PhotoStackSheet: View {
                     }
                     if failed > 0 {
                         Text(T("photoStack.failed", failed)).textRole(.note).foregroundStyle(Color.openText)
+                    }
+                    if dropped > 0 {
+                        Text(T("photoStack.full", PhotoStack.maxEntries, dropped)).textRole(.note).foregroundStyle(Color.openText)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 } footer: {
                     Text(T("photoStack.privacy"))
@@ -158,7 +164,10 @@ struct PhotoStackSheet: View {
             let groups = await Task.detached(priority: .userInitiated) { PhotoStack.groups(photos: small, dates: times) }.value
             failed = PhotoStack.failedCount(requested: items.count, loaded: small.count)
             // WW-0127: Neue Fotos kommen hinten dazu; die gespeicherte Liste wird nie still ersetzt.
-            WWMotion.change { entries = PhotoStack.appended(entries, PhotoStack.entries(photos: photos, groups: groups)) }
+            // WW-0139: höchstens `PhotoStack.maxEntries` Artikel; was nicht passt, sagt ein Hinweis.
+            let result = PhotoStack.appendedLimited(entries, PhotoStack.entries(photos: photos, groups: groups))
+            WWMotion.change { entries = result.entries }
+            dropped = result.dropped
             // WW-0124: Ergebnis auch für VoiceOver.
             Announce.say(PhotoStack.summary(found: groups.count, failed: failed))
             picked = []
