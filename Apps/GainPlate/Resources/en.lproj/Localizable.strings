@@ -5269,3 +5269,13 @@
 "gp171.quiet" = "You log body measurements and body fat in the “Body” area.";
 "gp171.all" = "All body values";
 "gp171.all.hint" = "Opens the “Body” area with all body values.";
+
+/* GP-0182: Soll und Ist auf Fortschritt (Masterplan Nr. 1, E14) */
+"gp182.title" = "Plan and actual";
+"gp182.legend.soll" = "Plan";
+"gp182.legend.ist" = "Your trend";
+"gp182.gap.on" = "Today you are on plan.";
+"gp182.gap.above" = "Today %@ above plan.";
+"gp182.gap.below" = "Today %@ below plan.";
+"gp182.goal" = "Plan: %1$@ in %2$@. The dashed line shows the rest of the way.";
+"gp182.a11y" = "Plan and trend compared";
