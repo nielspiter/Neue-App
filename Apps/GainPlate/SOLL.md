@@ -134,6 +134,15 @@ Gratis-Fotos (Inhaber, Kosten) und Bau am Bezahlablauf.
 | P10 | Wochen-Anpassung schlank eingebunden, Zähler bis zum ersten Abgleich (E15) | Foto Fortschritt vor und nach dem ersten Abgleich | **teilweise**; Art der Anpassung hängt an **F2** | Code `Z2FirstCheck.swift` (GP-0183), `WeeklyCheck.swift:68-71` |
 | P11 | Alle deutschen Lebensmittel und Strichcodes aus freien Quellen (E9) | Suche nach 20 typischen deutschen Produkten und Grundlebensmitteln | **teilweise** | Code: Open Food Facts online (`FoodDatabase.swift`), 465 Grundlebensmittel aus USDA in der App (`APP.md`); Suche für den Bundeslebensmittelschlüssel gebaut, die Daten liegen nicht im Repo (`GermanFoodSearch.swift:12-13`) |
 
+Prüfung P9 (8.12.2026, GP-0241, Auftrag Koordinator): Eine geplante Folge von Phasen ist **nicht ohne den Inhaber
+baubar**, auch ohne Körperfett (F11). Das Beispiel aus E14 beginnt mit „erst Fett runter“; jede Phase mit sinkendem
+Gewicht ist Definieren oder Abnehmen, und beide hängen am selben Schalter `LoseRules.offered` (`GoalModes.swift:58-61`,
+`LoseRules.released = false`), also an F10. Ohne sie blieben nur Folgen aus Aufbau und Halten; dafür gibt es heute weder
+gespeicherte Folge-Phasen (der Plan kennt nur die laufende Phase: `phaseSince`, `defineUntil`) noch einen Ort zum
+Eingeben, und der Masterplan nennt keinen. Die Kurve selbst kann Phasen schon knicken (`Z2PlanCourse.sollKg`, GP-0210);
+eine Folge wäre dort eine Erweiterung um weitere Knickpunkte. Bauvorschlag nach F10: Folge-Phasen als eigene Liste
+(Art, Ziel in kg, Tempo aus den erlaubten Stufen), Kurve knickt je Phase, Eingabe unter Ziele; Schutzfall ohne Folge.
+
 ## 6. Vorsprung
 
 | Nr. | Punkt | Woran ein Test es erkennt | Stand | Beleg |
