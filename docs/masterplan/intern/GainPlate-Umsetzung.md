@@ -58,7 +58,7 @@ Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schli
 
 | Frage | Antwort | Zweig | PR | Stand |
 |---|---|---|---|---|
-| F1 Gesundheitswert | ja, ausbauen | `claude/gp-0185-gesundheitswert-aus` | folgt | gebaut |
+| F1 Gesundheitswert | ja, ausbauen | `claude/gp-0185-gesundheitswert-aus` | 365 (CI läuft) | auf aktuellem Stand, zurückhalten |
 | F1 | nein, behalten | – (nichts zu tun) | – | – |
 | F7 Kacheln | Grundlage (ab Werk aus) | `claude/gp-0189-kachel-varianten` | 345 | zusammengeführt 8.12. |
 | F7 | Variante A | `claude/gp-0189-f7-a` | 357 | grün, zurückhalten |
@@ -71,7 +71,7 @@ Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schli
 | F9 | anderer Preis | – | – | Zahl von Niels nötig, dann eine Zeile wie oben |
 | F9 Gratis-Umfang | „Vorschlag folgt in Block 1“ | – | – | erst nach dem Vorschlag; heute gratis: Tagebuch, Hand, Suche, Strichcode, Gewicht, Verlauf (STORE.md) |
 | F13 Vitamine | nur Listen weg, Detail bleibt | `claude/gp-0193-f13-listen-weg` | 363 grün, zurückhalten | gebaut (Liste „Mikronährstoffe“ auf Plan fertig aus) |
-| F13 | ganz weg (auch Lebensmittel-Detail, Stufe 2) | `claude/gp-0193-f13-ganz-weg` | 364 (CI läuft) | gebaut, baut auf „Listen weg“ auf |
+| F13 | ganz weg (auch Lebensmittel-Detail, Stufe 2) | `claude/gp-0193-f13-ganz-weg` | 364 grün, zurückhalten | gebaut, baut auf „Listen weg“ auf |
 | F13 | bleibt | – | – | nichts zu tun |
 | F2 Wochen-Anpassung | heute (28 Tage, +250/−200) | – | – | nichts zu tun |
 | F2 | laufend wie MacroFactor / beide nebeneinander | – | – | nicht vorgebaut: neue Rechenregel, ohne belegte Formel würden Zahlen erfunden; nach Antwort als eigenes Paket mit Quelle |
