@@ -8,6 +8,6 @@
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~07:22 UTC); Wiederwert-Strang |
-| Ergebnis | |
+| Ergebnis | PR 393, Opus. Wegwerf-Lauf 48010163430 grün, 726 Tests. Rest: Einlesen noch nicht stückweise. |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026 (dritte Bewertung, Auftrag Koordinator).

@@ -8,6 +8,6 @@
 | Klasse und Modell | S–M (Opus) |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~07:21 UTC); Wiederwert-Strang |
-| Ergebnis | |
+| Ergebnis | PR 395 (gestapelt auf 0127), Opus. Wegwerf-Lauf 48010050475 grün, 729 Tests. |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026 (dritte Bewertung, Auftrag Koordinator).
