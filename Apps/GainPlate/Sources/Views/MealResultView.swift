@@ -31,6 +31,9 @@ struct MealResultView: View {
     init(scan: ScanResult<MealAnalysis>) {
         self.scan = scan
         _draft = State(initialValue: BookingDraft(day: PhotoTarget.day, slotID: PhotoTarget.slotID))
+        // GP-0206 (Belegfoto 4 „Ergebnis korrigieren“): Nur im Fotolauf mit `-shotCorrect YES` (Kern-Schalter) gleich das
+        // Korrektur-Blatt „Mahlzeit ergänzen“ (neu auswerten) öffnen. Ohne das Startargument immer zu.
+        _showCorrection = State(initialValue: Z2BelegShots.opensCorrection(scan.opensCorrectionForShot))
     }
 
     private var image: UIImage { scan.image }
