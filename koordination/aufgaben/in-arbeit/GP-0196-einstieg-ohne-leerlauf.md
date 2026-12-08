@@ -8,6 +8,7 @@
 | Klasse und Modell | S |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (8.12.2026), Zweig `claude/gp-0196-einstieg-ohne-leerlauf` |
-| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/380, CI läuft |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/380 grün (zweiter Versuch), an Koordinator gemeldet |
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 8.12.2026.
+- 8.12.2026: Erster Lauf 1 roter Test (Name im gekürzten Log nicht sichtbar, kein Bezug zur Änderung gefunden), Wiederholung ohne Änderung grün.
