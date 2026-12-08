@@ -132,7 +132,7 @@ struct EarningsView: View {
                     }
                     // WW-0019 (nahe Fassung): noch keine Verkäufe, ruhiger Hinweis mit dem ersten Schritt.
                     if NewSurface.isOn, items.isEmpty {
-                        QuietNoticeCard(notice: .noEarnings(), onAction: { _ in onScan() })
+                        QuietNoticeCard(notice: .noEarnings(), announces: false, onAction: { _ in onScan() })
                     }
                     // Ehrlicher Abgleich: grobe Orientierung gegen die eigenen, eingetragenen Erlöse (nur mit Preis-Orientierung an).
                     if showPrice, let accuracy = NewSurface.isOn ? digestCache.current.accuracy : Selling.orientationAccuracy(items) {

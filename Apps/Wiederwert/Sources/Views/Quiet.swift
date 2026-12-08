@@ -85,6 +85,9 @@ struct QuietNoticeCard: View {
     let notice: QuietNotice
     /// WW-0054: Karte im Stil der nahen Fassung (`SurfaceStyle`) statt der Karte des Kerns. Nur mit der neuen Oberfläche setzen.
     var surfaced = false
+    /// WW-0123: nur neu entstehende Hinweise (Fehler, Ergebnis) ansagen; dauernde Karten (leerer Zustand, Ladenhüter) still,
+    /// sonst wiederholt VoiceOver sie bei jeder Rückkehr und jedem Scrollen.
+    var announces = true
     let onAction: (QuietNotice.Action) -> Void
 
     var body: some View {
@@ -93,7 +96,7 @@ struct QuietNoticeCard: View {
         }
         .accessibilityElement(children: .contain)
         // WW-0104: Ein Hinweis (auch ein Fehler) wird angesagt, sobald er erscheint.
-        .onAppear { Announce.say(Announce.noticeText(notice)) }
+        .onAppear { if announces { Announce.say(Announce.noticeText(notice)) } }
     }
 
     private var plainBody: some View {
