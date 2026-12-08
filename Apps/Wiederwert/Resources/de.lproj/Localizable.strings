@@ -59,7 +59,7 @@
 "scan.tip.more" = "Etikett oder Mängel zeigen? Tippe vor dem Foto auf „Weitere Fotos“.";
 "scan.describe" = "Optional: Marke, Größe oder Mängel – tippen oder diktieren";
 /* Kern-Belege: Datenschutz-Satz an der Kamera (wie Datenblatt APP.md) */
-"capture.privacy.ww" = "Fotos gehen erst zur Auswertung und nur mit deiner Zustimmung über unseren Vermittler, der nichts speichert, an %@, ohne Orts- und Kameradaten.";
+"capture.privacy.ww" = "Das Foto wird zur Auswertung übertragen: mit deiner Zustimmung über unseren Vermittler an %@, ohne Orts- und Kameradaten, dazu Sprache, Land, deine Antworten zu Marktplätzen und Ziel und ein Text, den du selbst eintippst. Von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten.";
 "scan.extra.label" = "Jetzt das Etikett";
 "scan.extra.label.hint" = "Optional. Mit Etikett erkennen wir Marke, Größe und Material sicherer.";
 "scan.extra.flaw" = "Gibt es Mängel?";

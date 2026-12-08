@@ -192,8 +192,16 @@ jobs:
             mkdir -p qa/privat "$RUNNER_TEMP/privat"
             mv shots/*-privat-*.png "$RUNNER_TEMP/privat/"
             for app in $(ls "$RUNNER_TEMP/privat" | sed 's/-privat-.*//' | sort -u); do
-              git rm -q --ignore-unmatch "qa/privat/$app.enc" "qa/privat/$app-"*.enc 2>/dev/null || true
-              rm -f "qa/privat/$app.enc" "qa/privat/$app-"*.enc
+              # Bei einer Auswahl nur die eigenen Auswahl-Teile ersetzen, der volle Satz bleibt (8.12.: Auswahl löschte 316 Fotos).
+              if [ -n "$AUSWAHL" ] && [ "$AUSWAHL" != "alle" ]; then
+                stamm="$app-auswahl"
+                git rm -q --ignore-unmatch "qa/privat/$stamm-"*.enc 2>/dev/null || true
+                rm -f "qa/privat/$stamm-"*.enc
+              else
+                stamm="$app"
+                git rm -q --ignore-unmatch "qa/privat/$app.enc" "qa/privat/$app-"*.enc 2>/dev/null || true
+                rm -f "qa/privat/$app.enc" "qa/privat/$app-"*.enc
+              fi
               # git rm löscht den Ordner, wenn er leer wird (8.12.: „No such file … GainPlate-1.enc“).
               mkdir -p qa/privat
               teil=1; summe=0; liste=()
@@ -201,10 +209,10 @@ jobs:
                 [ ${#liste[@]} -eq 0 ] && return
                 tar -C "$RUNNER_TEMP/privat" -czf "$RUNNER_TEMP/$app-privat-$teil.tgz" "${liste[@]}"
                 "$RUNNER_TEMP/v/bin/python" scripts/qa_geheim.py encrypt qa/testfotos/freigabe.leser.pub \
-                  "$RUNNER_TEMP/$app-privat-$teil.tgz" "qa/privat/$app-$teil.enc"
-                groesse=$(stat -c %s "qa/privat/$app-$teil.enc")
-                if [ "$groesse" -gt 95000000 ]; then echo "::error::qa/privat/$app-$teil.enc ist $groesse Bytes (über 95 MB)."; exit 1; fi
-                echo "qa/privat/$app-$teil.enc: ${#liste[@]} Fotos, $groesse Bytes"
+                  "$RUNNER_TEMP/$app-privat-$teil.tgz" "qa/privat/$stamm-$teil.enc"
+                groesse=$(stat -c %s "qa/privat/$stamm-$teil.enc")
+                if [ "$groesse" -gt 95000000 ]; then echo "::error::qa/privat/$stamm-$teil.enc ist $groesse Bytes (über 95 MB)."; exit 1; fi
+                echo "qa/privat/$stamm-$teil.enc: ${#liste[@]} Fotos, $groesse Bytes"
                 teil=$((teil + 1)); summe=0; liste=()
               }
               for f in $(cd "$RUNNER_TEMP/privat" && ls "$app"-privat-*.png); do
