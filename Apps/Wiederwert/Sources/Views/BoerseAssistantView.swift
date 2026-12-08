@@ -248,6 +248,8 @@ struct BoerseAssistantView: View {
     private func setListed(_ listed: Bool) {
         Haptics.tick()
         item.listedBoersenRaw = BoerseListed.setting(item.listedBoersenRaw, boerse.id, listed: listed)
+        // WW-0085: auch als Anzeige je Börse mit Zeitpunkt festhalten.
+        item.recordListed(boerse.id, listed: listed, now: .now)
         if listed, item.stage < .listed {
             // Erstes „eingestellt“: das Teil gilt als online (wie „Ist das Inserat online?“), sonst nur speichern.
             markOnline(item, context: context)
