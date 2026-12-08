@@ -678,6 +678,8 @@
 "result.ownPrice.origin.chosen" = "Chosen by you from the rough guide";
 "result.ownPrice.origin.none" = "Deliberately without a price";
 "result.price.preselected" = "Preselected: middle of the rough guide. Tap “Change” to set a different price.";
+/* WW-0118 */
+"result.price.confirmOnHandover" = "Tapping confirms the price %@.";
 "result.ownPrice.useOrientation" = "Use guide: %@";
 "result.ownPrice.useLastSale" = "Like last sale: %@";
 "check.unsure" = "Uncertain: only goes into the listing if you tap it";
