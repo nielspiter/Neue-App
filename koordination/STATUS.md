@@ -179,3 +179,5 @@ Niels spricht nur mit Zugang 1; Zugang 1 steuert Apps und Apotheke. Je Bereich e
 > 48126395776). Beide vom Koordinator beauftragt und von der Kern-Sitzung gebaut; die Regel „neue Apps ändern den Kern
 > nicht“ gilt für App-Stränge, nicht für beauftragte Kern-Arbeit. Übernahme nach hebc7k: PR 517 (rszyxa → hebc7k),
 > Nachweis auf `claude/konto1-uebernahme-gp-lauf` (Merge-Stand, Lauf 48183821403), danach e4wcma.
+
+> **Übernahme GainPlate erledigt (8.12. 23:46 UTC, Zugang 1):** PR 517 (rszyxa ce863b0c + GP-0258/PR 518) in hebc7k b27deabb. Push-Lauf 48187918103 grün inkl. Kern-Tests (core=true) und App bauen (GainPlate). Wiederwert (e4wcma → hebc7k) folgt erst nach Niels' Ja zum Vermittler mit eBay (Fragebogen-Karte e-ebay, Block 9.–13.12.): e4wcma bringt proxy/src/ebay.ts + stream.ts mit, hebc7k veröffentlicht den Proxy. Konflikt ScanFlow.swift dann wie in docs/masterplan/intern/GainPlate-uebernahme-rszyxa-hebc7k.md lösen; Wiederwert in aktive_apps.txt.
