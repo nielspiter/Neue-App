@@ -4859,6 +4859,8 @@
 "gp182.gap.below" = "Heute %@ unter dem Plan.";
 "gp182.goal" = "Plan: %1$@ im %2$@. Die gestrichelte Linie zeigt den restlichen Weg.";
 "gp182.a11y" = "Plan und Verlauf im Vergleich";
+"gp188.one" = "Ab deiner nächsten Wiegung siehst du hier deinen Verlauf neben dem Plan.";
+"gp188.two" = "Nach zwei Wiegungen siehst du hier deinen Verlauf neben dem Plan.";
 "ns.language" = "Sprache";
 "ns.language.d" = "Öffnet die iPhone-Einstellungen. Dort stellst du die Sprache für GainPlate um.";
 "gp99.language.spoken" = "Sprache, %@";

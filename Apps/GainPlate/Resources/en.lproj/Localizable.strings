@@ -4859,6 +4859,8 @@
 "gp182.gap.below" = "Today %@ below plan.";
 "gp182.goal" = "Plan: %1$@ in %2$@. The dashed line shows the rest of the way.";
 "gp182.a11y" = "Plan and trend compared";
+"gp188.one" = "After your next weigh-in, your trend appears here next to your plan.";
+"gp188.two" = "After two weigh-ins, your trend appears here next to your plan.";
 "ns.language" = "Language";
 "ns.language.d" = "Opens iPhone Settings, where you change the language for GainPlate.";
 "gp99.language.spoken" = "Language, %@";

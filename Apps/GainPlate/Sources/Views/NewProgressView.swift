@@ -65,6 +65,11 @@ struct NewProgressView: View {
                         plan: planStore.plan, weights: weights.map { (date: $0.date, kg: $0.kg) },
                         showsNumbers: data.showsWeightNumbers && ProtectionGate.showsNumbers(.forecast, gate), now: .now) {
                         Z2PlanCourseCard(model: course)
+                    } else if Z2PlanCourse.isOn(), let missing = Z2PlanCourseWaiting.missing(
+                        plan: planStore.plan, weights: weights.map { (date: $0.date, kg: $0.kg) },
+                        showsNumbers: data.showsWeightNumbers && ProtectionGate.showsNumbers(.forecast, gate)) {
+                        // GP-0188: leerer Zustand statt nichts, bis zwei Wiegungen seit dem Start da sind.
+                        Z2PlanCourseWaitingCard(missing: missing)
                     }
                     // GP-0180: Training eintragen hier statt im Plus-Blatt (Masterplan Nr. 1, E13), nur Stufe 2.
                     if Z2TrainingEntry.shows(on: Z2TrainingEntry.isOn(), gate: gate) {
