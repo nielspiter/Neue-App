@@ -89,6 +89,12 @@ struct NewProgressView: View {
                             state: gate, incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()), now: .now))
                     }
                     if data.hasSuggestion { WeeklyCheckCard() }
+                    // GP-0183 (Masterplan Nr. 1, E15): Zähler bis zum ersten Wochen-Abgleich, nur Stufe 2.
+                    if Z2FirstCheck.isOn(), let first = Z2FirstCheck.state(
+                        hasPlan: planStore.plan != nil, weighIns: weights.map(\.date), alreadyHandled: weeklyHandled > 0,
+                        numberFree: gate.numberFree, now: .now) {
+                        Z2FirstCheckCard(state: first)
+                    }
                     // GP-0173: weitere Auswertungen der alten Seite (Verbrauch, Alltag, Rückblick, Weg), nur Stufe 2.
                     if Z2MoreAreas.isOn() { Z2MoreAreasCard(gate: gate) }
                 }
