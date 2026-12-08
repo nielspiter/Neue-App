@@ -11,7 +11,8 @@ enum NewSurface {
     static var isOn: Bool { isOn(defaults: .standard) }
 
     /// TestFlight-Fassung ab Werk EIN (Inhaber 6.12.2026: neue Fassung gleich in TestFlight ansehen), wie bei GainPlate.
-    /// App Store und Entwicklungs-Läufe (Tests, Bilder): AUS. Der Schalter dient in TestFlight nur zum Zurückwechseln.
+    /// App Store und Entwicklungs-Läufe (Tests, Bilder): AUS. Einen Schalter in der App gibt es nicht; nur das Startargument
+    /// `-newSurface YES/NO` (Xcode, Bildschirmfoto-Läufe) setzt `defaultsKey` (WW-0166).
     static var testDefault: Bool { testDefault(receipt: Bundle.main.appStoreReceiptURL) }
 
     static func testDefault(receipt: URL?) -> Bool {
