@@ -21,6 +21,8 @@ struct RootView: View {
     @State private var activePhotoEntry: UUID?
     /// WW-0128: erst nach dem Laden speichern (sonst würde eine leere Liste die gespeicherte überschreiben).
     @State private var photoStackLoaded = false
+    /// WW-0159: Zähler, der die Stapel-Ansicht nach dem Einlesen einer Sicherung neu aufbaut.
+    @State private var stackGeneration = 0
     @Environment(\.scenePhase) private var scenePhase
     /// WW-0141: Kennung des zuletzt gesicherten (oder geladenen) Stands; gleiche Liste wird nicht noch einmal geschrieben.
     @State private var photoStackSaved: [String] = []
@@ -33,6 +35,11 @@ struct RootView: View {
                         failureNotice = nil
                         if action == .scan { openScan() }
                     }, onPhotoStack: NewSurface.isOn ? { showPhotoStack = true } : nil)
+                    // WW-0159: nach „Sicherung einlesen“ neu aufbauen, damit die neuen Teile sicher erscheinen.
+                    .id(stackGeneration)
+                    .onReceive(NotificationCenter.default.publisher(for: StackBackup.importedNotification)) { _ in
+                        stackGeneration += 1
+                    }
                 },
                 ShellTab(id: "bargain", title: T("tab.bargain"), systemImage: "magnifyingglass") {
                     BargainView(onCheck: { openScan(bargain: true) })

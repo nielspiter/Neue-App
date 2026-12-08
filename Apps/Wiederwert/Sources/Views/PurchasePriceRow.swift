@@ -21,15 +21,18 @@ struct PurchasePriceRow: View {
             Text(T("purchase.title")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 .accessibilityHidden(true)
             LargeTypeRow {  // WW-0154
-                TextField(T("purchase.placeholder"), text: $text)
-                    .font(theme.font(.body))
-                    .keyboardType(.decimalPad)
-                    .focused($focused)
-                    .padding(.horizontal, 12).padding(.vertical, 12)
-                    .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .accessibilityLabel(T("purchase.title"))
-                    .accessibilityHint(T("purchase.note"))
-                Text("€").font(theme.font(.body)).foregroundStyle(Color.quietText)
+                // WW-0159: „€“ bleibt bei größter Schrift am Feld.
+                HStack(spacing: 8) {
+                    TextField(T("purchase.placeholder"), text: $text)
+                        .font(theme.font(.body))
+                        .keyboardType(.decimalPad)
+                        .focused($focused)
+                        .padding(.horizontal, 12).padding(.vertical, 12)
+                        .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .accessibilityLabel(T("purchase.title"))
+                        .accessibilityHint(T("purchase.note"))
+                    Text("€").font(theme.font(.body)).foregroundStyle(Color.quietText)
+                }
                 TextButton(T("stackitem.price.apply"), action: apply)
                     .disabled(text.trimmingCharacters(in: .whitespaces) == stored)
             }

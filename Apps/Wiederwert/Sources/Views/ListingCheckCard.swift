@@ -311,7 +311,8 @@ struct FactsCheckSection: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    .accessibilityValue(proofs.allSatisfy { confirmed.contains($0.id) } ? T("check.ok") : T("check.tap"))
+                    // WW-0159: Stand der Belege, nicht „Antippen“ (der Tipp klappt nur auf).
+                    .accessibilityValue(proofs.allSatisfy { confirmed.contains($0.id) } ? T("check.proofs.done") : T("check.proofs.open"))
                 }
                 .tint(theme.accent)
             }

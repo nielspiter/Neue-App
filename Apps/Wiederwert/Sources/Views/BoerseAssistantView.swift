@@ -236,8 +236,10 @@ struct BoerseAssistantView: View {
             let result = await PlatformOpening.openOnDevice(boerse: boerse)
             opening = result
             // WW-0153 (A19): Ging die App der Börse nicht auf, hört VoiceOver den Hinweis.
-            if result == .web { Announce.say(T("boerse.assist.appNotOpened", boerse.name)) }
-            else if result != .app { Announce.say(T("boerse.assist.openFailed", boerse.name)) }
+            // WW-0159: nicht über die Foto-Hinweiskarte hinweg (sie sagt sich selbst an) und nur, solange die App vorn ist.
+            if photoNotice == nil, UIApplication.shared.applicationState == .active, result != .app {
+                Announce.say(T(result == .web ? "boerse.assist.appNotOpened" : "boerse.assist.openFailed", boerse.name))
+            }
         }
     }
 

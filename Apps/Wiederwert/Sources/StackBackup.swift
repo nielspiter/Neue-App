@@ -225,6 +225,10 @@ enum StackBackup {
         }.value
     }
 
+    /// WW-0159: Nach dem Einlesen zeichnet die App den Stapel neu (unter iOS 17 sieht `@Query` Änderungen aus einem
+    /// anderen Datenkontext sonst womöglich erst nach einem Neustart).
+    static let importedNotification = Notification.Name("wiederwert.backup.imported")
+
     /// WW-0142: Teile je Speicher-Schritt beim Einlesen (kleine Schritte: wenig Speicher, nichts stockt).
     static let chunkSize = 20
 
