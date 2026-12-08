@@ -965,3 +965,17 @@
 "allcheck.confirm" = "Confirm and next";
 "allcheck.done.one" = "Done: 1 item checked.";
 "allcheck.done.many" = "Done: %d items checked.";
+
+/* WW-0082: Häkchen-Tafel */
+"board.menu" = "List on several marketplaces";
+"board.pick.title" = "Choose items";
+"board.pick.note" = "Next you choose the marketplaces for each item. Sold items are not shown here.";
+"board.pick.next" = "Next (%d)";
+"board.title" = "Where to list?";
+"board.listed" = "%@: already listed";
+"board.row.hint" = "Turns all marketplaces of this item on or off.";
+"board.create" = "Create listings (%d)";
+"board.progress" = "Listing %1$d of %2$d";
+"board.next" = "Next one";
+"board.finish" = "Done";
+"board.done" = "All listings are prepared.";
