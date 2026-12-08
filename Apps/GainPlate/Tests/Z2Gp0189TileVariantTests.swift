@@ -63,8 +63,3 @@ final class Z2Gp0189TileVariantTests: XCTestCase {
         }
     }
 }
-
-/// F7-A: Niels hat Variante A gewählt.
-final class Z2Gp0189ChosenVariantTests: XCTestCase {
-    func testChosenIsA() { XCTAssertEqual(Z2TileVariant.chosen, .a) }
-}

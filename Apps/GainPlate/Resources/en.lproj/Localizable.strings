@@ -4863,6 +4863,14 @@
 "gp189.daysheet.micros" = "More nutrients";
 "gp189.water.row" = "Water: %d glasses";
 "gp189.water.row.hint" = "Opens “Log water”.";
+"gp190.title" = "Consent to analysis";
+"gp190.given" = "You agreed that photos and descriptions of your food are sent to %@ for analysis when you choose to.";
+"gp190.none" = "No consent to analysis by %@. GainPlate asks again before the next photo.";
+"gp190.withdraw" = "Withdraw consent";
+"gp190.confirm.title" = "Withdraw consent?";
+"gp190.confirm.message" = "GainPlate then sends nothing for analysis until you agree again. Your entries stay.";
+"gp190.confirm.ok" = "Withdraw";
+"gp190.confirm.cancel" = "Cancel";
 "gp188.one" = "After your next weigh-in, your trend appears here next to your plan.";
 "gp188.two" = "After two weigh-ins, your trend appears here next to your plan.";
 "ns.language" = "Language";

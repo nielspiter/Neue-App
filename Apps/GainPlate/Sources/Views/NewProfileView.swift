@@ -518,6 +518,10 @@ private struct NewProfileSubpage: View {
                     }
                 }
             }
+            // GP-0190: Zustimmung zur KI-Auswertung zurücknehmen (unter Daten), nur Stufe 2.
+            if Z2ConsentLink.shows(pages: pages, on: Z2ConsentLink.isOn()) {
+                Z2ConsentSection()
+            }
             // GP-0174: zahlenarme Ansicht (E-31) als eigene Zeile, nur Stufe 2 (vorher ohne Weg in der neuen Oberfläche).
             if showsLanguage, Z2FewNumbersLink.isOn() {
                 NavigationLink {
