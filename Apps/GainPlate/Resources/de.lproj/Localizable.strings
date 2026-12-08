@@ -4786,6 +4786,17 @@
 "z2.bmi.done" = "Fertig";
 "np13.row.settings" = "Einstellungen";
 "np13.row.settings.d" = "Einheiten, Widgets und Aufbau von Heute.";
+/* GP-0181 */
+"gp181.title" = "Kalender";
+"gp181.open" = "Kalender";
+"gp181.open.hint" = "Zeigt Woche, Monat oder Jahr. Ein Tag wird mit Antippen gewählt.";
+"gp181.zoom.week" = "Woche";
+"gp181.zoom.month" = "Monat";
+"gp181.zoom.year" = "Jahr";
+"gp181.prev" = "Zurück";
+"gp181.next" = "Weiter";
+"gp181.today" = "Heute";
+"gp181.week.hint" = "Nach links oder rechts wischen blättert eine Woche weiter oder zurück.";
 "ns.day.title" = "Tagesübersicht";
 "ns.day.of" = "%@ von %@ %@";
 "ns.day.reached" = "Ziel erreicht";
@@ -4839,6 +4850,15 @@
 "ns.rings.row" = "Ringfarben erklärt";
 "ns.rings.row.d" = "Was die Farben und Ringe auf Heute bedeuten. Keine Wertung.";
 "ns.weight.history" = "Alle Wiegungen";
+/* GP-0182 */
+"gp182.title" = "Soll und Ist";
+"gp182.legend.soll" = "Plan";
+"gp182.legend.ist" = "Dein Verlauf";
+"gp182.gap.on" = "Heute liegst du im Plan.";
+"gp182.gap.above" = "Heute %@ über dem Plan.";
+"gp182.gap.below" = "Heute %@ unter dem Plan.";
+"gp182.goal" = "Plan: %1$@ im %2$@. Die gestrichelte Linie zeigt den restlichen Weg.";
+"gp182.a11y" = "Plan und Verlauf im Vergleich";
 "ns.language" = "Sprache";
 "ns.language.d" = "Öffnet die iPhone-Einstellungen. Dort stellst du die Sprache für GainPlate um.";
 "gp99.language.spoken" = "Sprache, %@";
