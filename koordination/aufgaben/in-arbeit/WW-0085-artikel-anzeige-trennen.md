@@ -8,6 +8,6 @@
 | Klasse und Modell | L (Opus), Endprüfung X |
 | Abhängigkeiten | keine (sofort nehmbar); Grundlage für WW-0082 und Inserat ändern/löschen – Wiederwert vor GainPlate bei Engpass |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~01:15 UTC); Wiederwert-Strang |
-| Ergebnis | |
+| Ergebnis | PR 336 (https://github.com/nielspiter/Neue-App/pull/336), Zweig claude/konto1-ww-0085, Opus. Wegwerf-Lauf 47966051531 grün, 596 Tests, 0 Fehler; neu WW0085ListingsTests (4, mit Altbestand). X-Prüfung offen. |
 
 Angelegt von Zugang 1 am 07.12.2026 20:49 UTC. Eigener Zweig `claude/zugang2-ww-0085`, PR nach `claude/project-thread-e4wcma`.
