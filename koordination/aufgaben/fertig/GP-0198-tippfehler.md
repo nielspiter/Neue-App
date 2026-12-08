@@ -8,5 +8,5 @@
 | Klasse und Modell | R |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (8.12.2026), Zweig `claude/gp-0198-tippfehler` |
-| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/402, CI läuft |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/402 zusammengeführt 8.12.2026 07:56 UTC |
 - 8.12.2026: PR 402 grün, an Koordinator gemeldet.
