@@ -956,6 +956,15 @@
 "safety.block.consent" = "Please read the notice and agree first.";
 "safety.block.limit" = "Today’s limit of %d listings on this marketplace is reached. You can continue tomorrow.";
 "safety.block.duplicate" = "This item has already been passed on to this marketplace.";
+/* WW-0092: Alle prüfen */
+"allcheck.title" = "Check all";
+"allcheck.progress" = "Item %1$d of %2$d";
+"allcheck.unsure" = "Unsure: only tick if it is right";
+"allcheck.note" = "Ticked details count as confirmed and may go into the listing.";
+"allcheck.skip" = "Skip";
+"allcheck.confirm" = "Confirm and next";
+"allcheck.done.one" = "Done: 1 item checked.";
+"allcheck.done.many" = "Done: %d items checked.";
 
 /* WW-0081: eBay verbinden */
 "ebay.connect.title" = "List directly on eBay";
