@@ -9,3 +9,4 @@
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (8.12.2026), Zweig `claude/gp-0199-belegfotos-stufe2` |
 | Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/407, CI läuft; Fotos `privat-gp0120-woher-*` entfernt |
 - 8.12.2026: PR 407 grün, an Koordinator gemeldet.
+- 8.12.2026 08:22 UTC: PR 407 zusammengeführt. Paket bleibt in Arbeit bis Foto 2 (Kern-Schalter -shotCameraPreview) und dem Fotolauf.
