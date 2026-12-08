@@ -359,6 +359,13 @@
 "boerse.setup.vb.no" = "Festpreis";
 "boerse.setup.privacy" = "Börsen, Postleitzahl, Versand und VB speichert Wiederwert in der App auf deinem Gerät, wie deine Teile; eine iPhone- oder Computer-Sicherung enthält sie mit. Sie gehen nicht mit den Fotos zur KI-Auswertung. Ändern kannst du sie im Profil.";
 "boerse.setup.finish" = "Fertig";
+/* WW-0081: eBay verbinden */
+"ebay.connect.title" = "Direkt bei eBay einstellen";
+"ebay.connect.lead" = "Melde dich einmal bei eBay an. Dein Passwort gibst du nur bei eBay ein; Wiederwert bekommt eine Erlaubnis, die nur auf diesem Gerät liegt.";
+"ebay.connect.button" = "Mit eBay verbinden";
+"ebay.connect.until" = "Verbunden bis %@";
+"ebay.connect.disconnect" = "Trennen";
+"ebay.connect.failed" = "Die Verbindung hat nicht geklappt. Die Kopier-Knöpfe unten gehen weiter.";
 "boerse.card.title" = "Bei den Börsen einstellen";
 "boerse.card.lead" = "Feld für Feld kopieren, die Börse öffnet sich dazu (App oder Webseite). Einstellen tust du selbst, ohne Anmeldung in Wiederwert.";
 "boerse.card.change" = "Börsen ändern";
@@ -965,11 +972,8 @@
 "allcheck.confirm" = "Bestätigen und weiter";
 "allcheck.done.one" = "Fertig: 1 Teil geprüft.";
 "allcheck.done.many" = "Fertig: %d Teile geprüft.";
-
-/* WW-0081: eBay verbinden */
-"ebay.connect.title" = "Direkt bei eBay einstellen";
-"ebay.connect.lead" = "Melde dich einmal bei eBay an. Dein Passwort gibst du nur bei eBay ein; Wiederwert bekommt eine Erlaubnis, die nur auf diesem Gerät liegt.";
-"ebay.connect.button" = "Mit eBay verbinden";
-"ebay.connect.until" = "Verbunden bis %@";
-"ebay.connect.disconnect" = "Trennen";
-"ebay.connect.failed" = "Die Verbindung hat nicht geklappt. Die Kopier-Knöpfe unten gehen weiter.";
+/* WW-0097: Preis-Vorliebe */
+"pricePref.title" = "Vorgewählter Preis";
+"pricePref.lower" = "Etwas günstiger";
+"pricePref.same" = "Marktwert";
+"pricePref.higher" = "Etwas teurer";
