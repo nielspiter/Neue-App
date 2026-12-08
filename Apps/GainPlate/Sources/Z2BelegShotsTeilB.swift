@@ -18,6 +18,10 @@ enum Z2BelegShotsTeilB {
         Beleg(punkt: "B1.1", name: "Nach Fett fragen, Portion anpassbar",
               fotos: ["privat-s2-foto-ergebnis-s2-hell", "privat-s2-beleg-4-korrigieren"],
               pflichtArgumente: ["-shotScan YES"]),
+        // GP-0233: gemischtes Gericht mit dem Hinweis, dass die Schätzung grober ist.
+        Beleg(punkt: "B1.2", name: "Gemischte Gerichte unsicherer",
+              fotos: ["privat-s2-beleg-b2-gemischt"],
+              pflichtArgumente: ["-shotScan YES", "-shotEstimate mixed", "-qaPhoto demo-oats"]),
         Beleg(punkt: "B1.3", name: "Schnell nachtragen ohne Foto",
               fotos: ["privat-s2-eintragen-s2-hell"],
               pflichtArgumente: ["-shotEntryChoice YES"]),
@@ -27,5 +31,5 @@ enum Z2BelegShotsTeilB {
     ]
 
     /// Namensanfänge für den Belegfoto-Lauf zusätzlich zu den Pflichtfotos 1–8.
-    static let fotoAuswahl = ["privat-s2-eintragen-s2-hell", "privat-schutz-"]
+    static let fotoAuswahl = ["privat-s2-beleg-b2-", "privat-s2-eintragen-s2-hell", "privat-schutz-"]
 }
