@@ -262,6 +262,9 @@ struct ProfileScreen: View {
                             ProfileToggleLabel(title: T("safety.title"), note: T("safety.profile.note"))
                         }
                         .profileRow()
+                        // WW-0094: fester Satz am Ende jedes Inserats.
+                        SignatureSettingRow()
+                            .profileRow()
                     }
                     Toggle(T("profile.evening"), isOn: $eveningRound)
                         .onChange(of: eveningRound) { _, on in
@@ -331,6 +334,8 @@ struct ProfileScreen: View {
         BoerseProgress.reset()
         // WW-0084: Zustimmungen, Schalter und Zähler fürs Verbinden.
         BoerseSafety.reset()
+        // WW-0094: fester Satz gehört zu den eigenen Daten.
+        ListingSignature.reset()
         HandoverClipboard.clearIfOwn()
     }
 }
