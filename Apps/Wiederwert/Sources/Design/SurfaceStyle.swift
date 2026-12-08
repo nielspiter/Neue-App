@@ -10,18 +10,29 @@ import UIKit
 struct SurfaceColor: Equatable {
     let light: UInt32
     let dark: UInt32
+    /// WW-0112: Werte für „Erhöhter Kontrast“ (Bedienungshilfen). `nil` = wie sonst.
+    let lightHigh: UInt32?
+    let darkHigh: UInt32?
 
-    init(light: UInt32, dark: UInt32) {
+    init(light: UInt32, dark: UInt32, lightHigh: UInt32? = nil, darkHigh: UInt32? = nil) {
         self.light = light
         self.dark = dark
+        self.lightHigh = lightHigh
+        self.darkHigh = darkHigh
     }
 
-    /// Passt sich hell und dunkel an.
+    /// Wert für Erscheinungsbild und Kontrast-Einstellung (reine Regel für Tests).
+    func resolved(dark isDark: Bool, highContrast: Bool) -> UInt32 {
+        if isDark { return highContrast ? (darkHigh ?? dark) : dark }
+        return highContrast ? (lightHigh ?? light) : light
+    }
+
+    /// Passt sich hell und dunkel an; bei „Erhöhter Kontrast“ die kräftigeren Werte.
     var color: Color {
-        let light = self.light
-        let dark = self.dark
+        let value = self
         return Color(uiColor: UIColor { traits in
-            SurfaceColor.uiColor(traits.userInterfaceStyle == .dark ? dark : light)
+            SurfaceColor.uiColor(value.resolved(dark: traits.userInterfaceStyle == .dark,
+                                                highContrast: traits.accessibilityContrast == .high))
         })
     }
 
@@ -117,8 +128,9 @@ struct SurfaceStyle: Equatable {
         secondaryButtonFill: SurfaceColor(light: 0xFFFFFF, dark: 0x2C2C2E),
         secondaryButtonText: SurfaceColor(light: 0x5B3DF5, dark: 0xA898FF),
         primaryText: SurfaceColor(light: 0x15131C, dark: 0xFFFFFF),
-        secondaryText: SurfaceColor(light: 0x6B6B70, dark: 0xA1A1A6),
-        secondaryTextOnTint: SurfaceColor(light: 0x5C5C61, dark: 0xB0B0B5),
+        // WW-0112: Zweittext bei „Erhöhter Kontrast“ mindestens 7:1 auf allen Flächen.
+        secondaryText: SurfaceColor(light: 0x6B6B70, dark: 0xA1A1A6, lightHigh: 0x48484D, darkHigh: 0xD1D1D6),
+        secondaryTextOnTint: SurfaceColor(light: 0x5C5C61, dark: 0xB0B0B5, lightHigh: 0x404045, darkHigh: 0xD1D1D6),
         // WW-0026 (Leitfaden Frage 17): höchstens drei Eckenradien, dieselben wie im Kern (`PremiumMetrics`: Karte 16,
         // Taste 12, kleines Bild 8; vorher Taste 14 und Vorschaubild 10). Keine Schatten auf Listen: Karten mit feinem Rand.
         cardRadius: 16,
