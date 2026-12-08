@@ -8,6 +8,6 @@
 | Klasse und Modell | S |
 | Abhängigkeiten | GP-0178 (eingemischt) |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (8.12.2026), Zweig `claude/gp-0191-frage-verbrannt-aus` |
-| Ergebnis | lokal gebaut, wartet auf freien CI-Platz |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/354, CI läuft |
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 8.12.2026.
