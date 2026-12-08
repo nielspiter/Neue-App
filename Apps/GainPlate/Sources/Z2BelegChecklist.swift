@@ -35,7 +35,9 @@ enum Z2BelegChecklist {
     /// Ergebnis einer Mahlzeit die Zeile „Gegessen“ und die Zutaten (`MealResultView`), dazu aus dem Kern die Herkunft
     /// „KI-Schätzung aus dem Foto“ mit Quelle und Stand (GP-0225) und den Hinweis „keine medizinische Beratung“
     /// (`kernZeigt`, Texte des Kerns). Was die Auswertung selbst ergibt (Name, Zahlen, Grund), bleibt außen vor.
-    static let ergebnis: [String] = ["astra1.result.eatenTitle", "result.items"]
+    /// GP-0246 (Bewertung 18:15, Lücke 1): dazu der Circa-Hinweis der neuen Oberfläche (Messlatte Nr. 38a); das Beispiel
+    /// im Fotolauf liegt über 300 kcal, darum die lange Fassung (`ApproxDisplay.photoHint(kcal:)`).
+    static let ergebnis: [String] = ["astra1.result.eatenTitle", "result.items", "one.hint.ns"]
 
     /// Texte aus dem Kern (`PhotoCore`), die das Foto zeigen muss; der Kern ändert sich nicht.
     static let kernZeigt: [Int: [String]] = [3: ["trust.kind.estimated", "disclaimer.medical"]]
