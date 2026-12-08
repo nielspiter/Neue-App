@@ -20,20 +20,20 @@ final class DAZ20017MonthGoalTests: XCTestCase {
             (false, day(12, 4), 25, 0),   // nicht verkauft
             (true, nil, 15, 0),           // ohne Datum: keinem Monat zuzuordnen
         ]
-        XCTAssertEqual(MonthGoal.earned(entries: entries, now: day(12, 7), calendar: calendar), 40)
+        XCTAssertEqual(MonthEarnings.earned(entries: entries, now: day(12, 7), calendar: calendar), 40)
     }
 
     func testMonatswechselInBerlin() {
         // 30.11. 23:30 Berlin verkauft; am 1.12. 00:30 Berlin zählt er nicht mehr (in UTC wäre noch der 30.11.).
         let entries: [Selling.SaleEntry] = [(true, day(11, 30, hour: 23), 60, 0)]
-        XCTAssertEqual(MonthGoal.earned(entries: entries, now: day(11, 30, hour: 23), calendar: calendar), 60)
-        XCTAssertEqual(MonthGoal.earned(entries: entries, now: day(12, 1, hour: 0), calendar: calendar), 0)
+        XCTAssertEqual(MonthEarnings.earned(entries: entries, now: day(11, 30, hour: 23), calendar: calendar), 60)
+        XCTAssertEqual(MonthEarnings.earned(entries: entries, now: day(12, 1, hour: 0), calendar: calendar), 0)
     }
 
     func testFortschrittUndKeinZiel() {
-        XCTAssertEqual(MonthGoal.progress(earned: 50, goal: 100), 0.5)
-        XCTAssertEqual(MonthGoal.progress(earned: 300, goal: 100), 1)
-        XCTAssertEqual(MonthGoal.progress(earned: 50, goal: 0), 0, "kein Ziel: kein Fortschritt, kein Absturz")
+        XCTAssertEqual(MonthEarnings.progress(earned: 50, goal: 100), 0.5)
+        XCTAssertEqual(MonthEarnings.progress(earned: 300, goal: 100), 1)
+        XCTAssertEqual(MonthEarnings.progress(earned: 50, goal: 0), 0, "kein Ziel: kein Fortschritt, kein Absturz")
     }
 
     func testTexteZweisprachig() throws {
