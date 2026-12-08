@@ -475,6 +475,8 @@
 "boerse.assist.tapWord" = "Bei %@ genau dieses Wort antippen.";
 "boerse.assist.ownWord" = "Text von Wiederwert: Das passende Wort bei %@ wählst du selbst.";
 "boerse.assist.probableWord" = "Heißt bei %@ voraussichtlich so – bitte vergleichen.";
+/* WW-0116 */
+"boerse.assist.aiCategory" = "Vorschlag der KI für %@ – bitte prüfen und bei der Börse selbst wählen.";
 "boerse.assist.notCopied" = "Dieses Feld füllt %@ selbst aus.";
 "boerse.assist.appStore" = "App im App Store laden";
 "boerse.assist.appNotOpened" = "Die App von %@ hat sich nicht geöffnet, darum die Webseite.";
@@ -555,6 +557,11 @@
 "stack.ready.money" = "liegen bereit (deine bestätigten Preise, noch nicht verkauft)";
 /* WW-0091: Preise für mehrere Teile */
 "bulkPrice.title" = "Preise anpassen";
+/* WW-0113 */
+"bulkSuggest.title" = "%d Teile warten schon lange";
+"bulkSuggest.body" = "Seit über %d Tagen online ohne Verkauf. Preise gemeinsam ansehen? Du siehst jeden neuen Preis, bevor sich etwas ändert.";
+"bulkSuggest.open" = "Preise ansehen";
+"bulkSuggest.later" = "Nicht jetzt";
 "bulkPrice.change" = "Änderung";
 "bulkPrice.none" = "Keine";
 "bulkPrice.suggest" = "Vorschlag für Ladenhüter";
@@ -910,6 +917,18 @@
 "crop.hint" = "Ziehe den Rahmen oder eine Ecke. Das Original bleibt erhalten.";
 "crop.area.a11y" = "Ausschnitt, ziehen zum Verschieben";
 "crop.handle.a11y" = "Ecke, ziehen zum Ändern der Größe";
+/* WW-0109 */
+"crop.area.value" = "%1$d %% breit, %2$d %% hoch";
+"crop.area.hint" = "Nach oben oder unten wischen: größer oder kleiner. Weitere Aktionen: verschieben.";
+"crop.move.up" = "Nach oben verschieben";
+"crop.move.down" = "Nach unten verschieben";
+"crop.move.left" = "Nach links verschieben";
+"crop.move.right" = "Nach rechts verschieben";
+"crop.reset.area" = "Ganzes Foto";
+"crop.corner.topLeft" = "Ecke oben links";
+"crop.corner.topRight" = "Ecke oben rechts";
+"crop.corner.bottomLeft" = "Ecke unten links";
+"crop.corner.bottomRight" = "Ecke unten rechts";
 "handover.flawPhoto" = "Im Text steht der Mangel: %1$@. Lade bei %2$@ auch ein Foto davon hoch.";
 "profile.stale" = "An Ladenhüter erinnern";
 "profile.stale.note" = "Nur wenn du das einschaltest: einmal, 14 Tage nachdem du ein Inserat als online bestätigt hast.";
@@ -1053,6 +1072,17 @@
 /* WW-0084: Sicherheitsrahmen fürs Verbinden mit Börsen */
 "safety.title" = "Verbinden mit Börsen";
 "safety.profile.note" = "Notschalter, Ausschalter je Börse, Zustimmung und Tagesgrenze";
+/* WW-0110 */
+"backup.title" = "Sicherung";
+"backup.profile.note" = "Stapel als Datei sichern, z. B. für ein neues iPhone";
+"backup.lead" = "Sichere deinen ganzen Stapel als eine Datei: alle Teile mit Fotos, Preisen, Einkaufspreisen und Verkäufen. Auf einem neuen iPhone liest du sie hier wieder ein.";
+"backup.privacy" = "Die Datei entsteht nur auf deinen Tipp und geht nur dorthin, wohin du sie im Teilen-Menü legst, z. B. in „Dateien“. Wiederwert bekommt sie nicht.";
+"backup.make" = "Sicherung erstellen (%d Teile)";
+"backup.read" = "Sicherung einlesen";
+"backup.read.note" = "Teile, die schon im Stapel sind, bleiben unverändert.";
+"backup.read.done" = "Eingelesen: %1$d neu, %2$d schon vorhanden.";
+"backup.tooNew" = "Diese Sicherung stammt von einer neueren Wiederwert-Fassung. Bitte zuerst die App aktualisieren.";
+"backup.failed" = "Das hat nicht geklappt. Ist es eine Wiederwert-Sicherung? Versuch es noch einmal.";
 "safety.allOff" = "Verbinden ganz aus (Notschalter)";
 "safety.allOff.note" = "Wiederwert füllt dann bei keiner Börse mehr etwas aus. Kopieren und Teilen gehen weiter.";
 "safety.lead" = "Wiederwert füllt das Formular der Börse in einem Fenster in der App aus. Höchstens %d Anzeigen am Tag je Börse.";

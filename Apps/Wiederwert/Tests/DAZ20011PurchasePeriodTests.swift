@@ -186,7 +186,9 @@ final class DAZ20011PurchasePeriodTests: XCTestCase {
     /// im Inserat, in der Übergabe oder in der CSV.
     func testPurchasePriceAppearsOnlyInLocalFiles() throws {
         let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources")
-        let allowed: Set<String> = ["Models.swift", "StackDigest.swift", "StackItemEdit.swift", "EarningsPeriods.swift", "PurchasePriceRow.swift"]
+        let allowed: Set<String> = ["Models.swift", "StackDigest.swift", "StackItemEdit.swift", "EarningsPeriods.swift", "PurchasePriceRow.swift",
+                                    // WW-0110: Die Sicherung enthält den ganzen Bestand; sie entsteht nur auf Tipp, geht nirgends von selbst hin.
+                                    "StackBackup.swift"]
         let walker = try XCTUnwrap(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
         var found: Set<String> = []
         for case let url as URL in walker where url.pathExtension == "swift" {
