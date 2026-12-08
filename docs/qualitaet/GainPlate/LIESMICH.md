@@ -60,4 +60,4 @@ Zuordnung: `Sources/Z2BelegShotsTeilB.swift`, Test `Z2Gp0212BelegTeilBTests`.
   Klärung im Messlatten-Strang ist diese Datei der Verweis.
 - Jeder spätere Code, der einen dieser Bildschirme ändert, braucht einen neuen Lauf mit derselben Auswahl. Für die Messlatte
   zählt der Foto-Stand `a29d4f66`. Er enthält GP-0220–0222 (darum ist die frühere Einschränkung zu Belegfoto 8 erledigt)
-  und GP-0225–0228. Noch nicht eingemischt: GP-0229 (PR 466, Prüfliste für 7 und 8, ändert keinen Bildschirm).
+  und GP-0225–0228. Nach den Fotos eingemischt: GP-0229 (PR 466, Prüfliste für 7 und 8); ändert keinen Bildschirm.
