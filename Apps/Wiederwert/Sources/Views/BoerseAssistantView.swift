@@ -333,6 +333,7 @@ struct BoerseAssistantView: View {
         case .boerseWord: return T("boerse.assist.tapWord", boerse.name)
         case .boerseWordUnverified: return T("boerse.assist.probableWord", boerse.name)
         case .appText: return T("boerse.assist.ownWord", boerse.name)
+        case .aiSuggestion: return T("boerse.assist.aiCategory", boerse.name)
         }
     }
 

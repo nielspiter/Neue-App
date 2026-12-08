@@ -281,6 +281,9 @@ struct ProfileScreen: View {
                         // WW-0094: fester Satz am Ende jedes Inserats.
                         SignatureSettingRow()
                             .profileRow()
+                        // WW-0110: ganzen Stapel als Datei sichern und wieder einlesen.
+                        BackupSettingRow()
+                            .profileRow()
                     }
                     Toggle(T("profile.evening"), isOn: $eveningRound)
                         .onChange(of: eveningRound) { _, on in

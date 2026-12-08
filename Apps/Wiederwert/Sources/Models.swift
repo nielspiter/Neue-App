@@ -93,6 +93,8 @@ struct Condition: Codable, Equatable {
 struct ListingVariant: Codable, Equatable {
     var title: String
     var description: String
+    /// WW-0116: Kategorie-Vorschlag der KI für diese Börse (unbelegt); fehlt bei älteren Antworten.
+    var category: String? = nil
 }
 
 struct ListingText: Codable, Equatable {
@@ -202,6 +204,11 @@ final class ClosetItem {
     /// WW-0077: alle Fotos der Aufnahme (bis 10, verkleinert auf 2048 Pixel, `ItemPhotos`), als ein Block. `nil` = keine
     /// gespeichert (ältere Teile, alte Oberfläche). Nur lokal; mit Standardwert (leichte Migration wie WW-0062).
     @Attribute(.externalStorage) var scanPhotosData: Data? = nil
+
+    /// WW-0110: leeres Teil zum Einlesen einer Sicherung; alle Felder schreibt danach `StackBackup.Item.write(to:)`.
+    init(restoringID id: UUID) {
+        self.id = id
+    }
 
     init(analysis: ResaleAnalysis, photo: Data?, strategy: PriceStrategy) {
         // Belegregel: Schon der gespeicherte Name nennt kein unbelegtes Material und keine unbelegte Marke.
