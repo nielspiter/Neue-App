@@ -8,6 +8,6 @@
 | Klasse und Modell | S (Opus) |
 | Abhängigkeiten | auf WW-0145 gestapelt (gleiche Dateien) |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12.); Wiederwert-Strang |
-| Ergebnis | |
+| Ergebnis | PR 433, Wegwerf-Lauf 48032642938 grün (08.12.); Zusammenführen durch den Wiederwert-Strang |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026 (aus der Messlatte abgeleitet).
