@@ -44,4 +44,18 @@ final class Z2Gp0073GesamtBildpaareTests: XCTestCase {
         XCTAssertEqual(Set(Z2GesamtBildpaare.fotoAuswahl).count, Z2GesamtBildpaare.fotoAuswahl.count)
         XCTAssertFalse(Z2GesamtBildpaare.nichtAnsteuerbar.isEmpty)
     }
+
+    /// Jede Zeile „…-dunkel…“ steht im Block „dark“, jede „…-hell…“ nicht (8.12.: Wasser und BMI dunkel wurden hell
+    /// aufgenommen). Ausnahme mit Grund: die App wählt dort selbst „Dunkel“, der Simulator bleibt hell (GP-0063).
+    func testEveryNamedAppearanceMatchesItsBlock() throws {
+        let exceptions: Set<String> = ["privat-z2-erscheinung-dunkel-gewaehlt"]
+        for (name, shot) in try shots() where !exceptions.contains(name) {
+            if name.hasSuffix("-dunkel") || name.contains("-dunkel-") {
+                XCTAssertTrue(shot.dark, "\(name) wird hell aufgenommen (fehlt „dark“ davor?)")
+            }
+            if name.hasSuffix("-hell") || name.contains("-hell-") {
+                XCTAssertFalse(shot.dark, "\(name) wird dunkel aufgenommen")
+            }
+        }
+    }
 }
