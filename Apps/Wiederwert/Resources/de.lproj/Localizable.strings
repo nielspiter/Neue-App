@@ -390,7 +390,7 @@
 "share.openFailed.title" = "%@ ließ sich nicht öffnen";
 "share.openFailed.body" = "Weder die App noch die Webseite von %1$@ ging auf. Öffne %1$@ selbst und stell das Inserat dort ein.";
 "earn.noSalesYet" = "Noch kein Verkauf eingetragen. Sobald du ein Teil als verkauft markierst, stehen hier deine Einnahmen.";
-"photoStack.unreadable" = "Die Fotos dieses Artikels lassen sich nicht mehr lesen. Entferne ihn und wähle die Fotos noch einmal aus der Galerie.";
+"photoStack.unreadable" = "Die Fotos von Artikel %d lassen sich nicht mehr lesen. Entferne ihn und wähle die Fotos noch einmal aus der Galerie.";
 "share.photoDenied.title" = "Wiederwert darf keine Fotos sichern";
 "share.photoDenied.body" = "Das Foto wurde nicht gesichert, deshalb ist %1$@ noch zu. Erlaube Wiederwert in den iPhone-Einstellungen unter Fotos, Fotos hinzuzufügen. Oder öffne %1$@ ohne Foto und wähle es dort selbst aus.";
 "share.photoDenied.action" = "Einstellungen öffnen";

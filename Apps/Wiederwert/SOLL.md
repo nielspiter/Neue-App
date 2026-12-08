@@ -1,7 +1,7 @@
 # Soll-Konzept: Wiederwert
 
-Stand: 8.12.2026 (Abschnitt 0: Abgleich mit dem Masterplan Nr. 1); 6.12.2026 (nahe Fassung); Rest 5.12. · Messlatte-Fassung: 3.2 · Code-Stand: `claude/project-thread-e4wcma` @ `203fbef4`
-· Punktzahl: zuletzt unabhängig bewertet 87,8 (Code) / 48,7 (gezählt nach Belegregel) am 8.12.2026, 19:16 UTC (`docs/branche/zugang2/Wiederwert-messlatte-2026-12-08-1916.md` auf `cznay1`; ältere Zahl 86,5 vom 30.11. gegen die alte Fassung) · Vermerk: **Vorsprung ungeprüft** (nicht von Menschen bestätigt)
+Stand: 8.12.2026 (Abschnitt 0: Abgleich mit dem Masterplan Nr. 1); 6.12.2026 (nahe Fassung); Rest 5.12. · Messlatte-Fassung: 3.2 · Code-Stand: `claude/project-thread-e4wcma` @ `b5489c06`
+· Punktzahl: zuletzt unabhängig bewertet 87,8 (Code) / 48,7 (gezählt nach Belegregel) am 8.12.2026, 23:38 UTC (`docs/branche/zugang2/Wiederwert-messlatte-2026-12-08-2338.md` auf `cznay1`; ältere Zahl 86,5 vom 30.11. gegen die alte Fassung) · Vermerk: **Vorsprung ungeprüft** (nicht von Menschen bestätigt)
 
 Quellen: Leitbild und Bildschirm-Inventar `docs/branche/zugang2/Wiederwert-leitbild-inventar.md` (Auftrag A-2026-12-05-5)
 und Bauplan `docs/branche/zugang2/Wiederwert-bauplan.md` (Auftrag A-2026-12-05-10), beide auf Zweig
@@ -43,7 +43,7 @@ Wo die Abschnitte 1 bis 17 dem widersprechen, gilt dieser Abschnitt.
 | E8 keine zentrale Datenbank, keine Web-Fassung | deckt sich (Bestand nur auf dem iPhone) | Datenblatt `APP.md` | erfüllt |
 | E10 Fotos automatisch an die Börse, ohne Schutz der Börse zu umgehen | fehlte | Fotos werden vor dem Öffnen in „Fotos“ abgelegt (`BoersePhotoHook`, WW-0073); Hochladen im App-Fenster offen (E6) | teilweise |
 | Kern: 3 Schritte (Fotos auch aus der Galerie, mehrere auf einmal; fertiges Inserat mit gesetztem Preis; veröffentlichen) | Galerie-Mehrfachwahl fehlte | „Fotos sortieren“ (`Views/PhotoStackSheet.swift`, bis 40 Artikel/120 Fotos); Preis vorgewählt aus der Orientierung mit Spanne und Stufe (`ResultPreselect.swift`, WW-0147); veröffentlichen nur eBay (Schlüssel) | teilweise (Veröffentlichen) |
-| Kaskade: Stapel ab 2, Häkchen-Tafel ab 2 Börsen, Preise mehrerer senken/erhöhen, „verkauft, überall weg“, Voreinstellungen ab dem 3. Inserat | Stapel ja, Rest fehlte | Stapel; Häkchen-Tafel; `BulkPrice`; „verkauft, überall weg“ (`SoldElsewhere`); Voreinstellungen: Börsen-Einrichtung erst beim dritten Weitergeben (`BoerseSetup.needsSetup`, `noteHandover` je Teil; WW-0163/0166) | erfüllt im Code |
+| Kaskade: Stapel ab 2, Häkchen-Tafel ab 2 Börsen, Preise mehrerer senken/erhöhen, „verkauft, überall weg“, Voreinstellungen ab dem 3. Inserat | Stapel ja, Rest fehlte | Stapel; Häkchen-Tafel; `BulkPrice`; „verkauft, überall weg“ (`SoldElsewhere`); Voreinstellungen: Börsen-Einrichtung erst beim dritten Weitergeben (`BoerseSetup.needsSetup`, `noteHandover` je abgelegtem Teil; WW-0163/0166/0170); Häkchen-Tafel ab 2 Teilen und 2 Börsen (WW-0168) | im Code; am Gerät unbelegt |
 | Aussehen: Start mit großer Zahl und antippbaren Kacheln, ein Hauptknopf je Seite, Violett | teilweise | Stapel-Kopf mit Zahl und Filtern (`StackCountFilters`); ein Hauptknopf (`SurfacePrimaryButtonStyle`) | im Code; am Gerät unbelegt |
 | Raus aus dem Hauptweg (alles vier soll **weg** aus dem Hauptweg): Kopier-Assistent (nur Notweg), Teilen als Hauptknopf, Einrichtungsfragen vor dem ersten Inserat, Pflicht „Preis ergänzen“ | fehlte | Teilen ist heute noch der Hauptknopf, der Kopier-Assistent der Weg je Börse (beides bis das App-Fenster je Börse da ist, E2/E6); Einrichtung seit WW-0163 erst beim dritten Weitergeben (eingemischt, PR 501); „Preis ergänzen“ entfällt durch vorgewählten Preis | teilweise; Abschnitt 1, P4 und Abschnitte 11/13 beschreiben weiter Teilen/Kopieren als Übergabe und gelten bis zum App-Fenster (WW-0164: Lesefehler „Teilen als Hauptknopf“ berichtigt) |
 | Später: Nachrichten, Auffrischen, Web, Händler | deckt sich mit 13.2/13.3 | nicht gebaut | erfüllt (bewusst nicht) |
@@ -523,7 +523,7 @@ pausiert, nicht kompiliert).
 
 | Nr. | Vorher in dieser Datei | Jetzt im Code | Quelle |
 | --- | --- | --- | --- |
-| N1 | „Kein Bau vor der Freigabe“; Schalter ab Werk aus | Schalter in TestFlight ab Werk **ein** (Quittung `sandboxReceipt`), App Store und Entwicklungs-Läufe aus; `released = false`; zurückwechseln in TestFlight möglich | `Sources/NewSurface.swift`, `Tests/NewSurfaceTests.swift` |
+| N1 | „Kein Bau vor der Freigabe“; Schalter ab Werk aus | Schalter in TestFlight ab Werk **ein** (Quittung `sandboxReceipt`), App Store und Entwicklungs-Läufe aus; `released = false`; kein Schalter zum Zurückwechseln (WW-0166) | `Sources/NewSurface.swift`, `Tests/NewSurfaceTests.swift` |
 | N2 | WW-2: Formular geplant | gebaut: Fotoleiste (höchstens 3: Teil, Etikett, Mängel), Stand, Titel und Beschreibung, Rückfrage Größe (nur wenn offen), Angaben, Preis, Versand, Rest; fester Knopf unten | `Sources/ResultForm.swift`, `Views/ItemResultView.swift` |
 | N3 | WW-3: Auswahlzeilen geplant | gebaut: Marke, Größe, Zustand; ohne Beleg „bitte wählen“; „Ohne Marke“ und „Ohne Größe“ nur ohne Beleg im Foto; Zustand als feste Liste mit fünf Stufen | `Sources/FactPick.swift`, `Views/FactPickRows.swift` |
 | N4 | WW-4: Preisart geplant, Vinted/eBay „wo sinnvoll“ | gebaut: Festpreis, VB, zu verschenken; im Text **nur Kleinanzeigen**; bei Vinted und eBay Text wie bisher, „zu verschenken“ ersetzt dort die Pflichtangabe Preis nicht; die App wählt nie Preis oder Art | `Sources/PriceKind.swift`, `Views/PriceKindRow.swift`, `Sources/Selling.swift` (`platformGaps`) |

@@ -391,7 +391,7 @@ enum BoerseAssistantAnnounce {
         case .web: open = T("boerse.assist.appNotOpened", boerse)
         case .failed: open = T("boerse.assist.openFailed", boerse)
         }
-        let parts = [notice, open].compactMap { $0 }.filter { !$0.isEmpty }
-        return parts.isEmpty ? nil : parts.joined(separator: ". ")
+        let text = Announce.sentences([notice, open])  // WW-0170: kein doppelter Punkt
+        return text.isEmpty ? nil : text
     }
 }

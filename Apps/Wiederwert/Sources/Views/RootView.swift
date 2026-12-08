@@ -22,7 +22,8 @@ struct RootView: View {
     /// WW-0128: erst nach dem Laden speichern (sonst würde eine leere Liste die gespeicherte überschreiben).
     @State private var photoStackLoaded = false
     /// WW-0165: Hinweis im Blatt „Fotos sortieren“ (z. B. Fotos eines Artikels nicht lesbar).
-    @State private var photoStackNotice: String?
+    /// WW-0170: Artikel, dessen Fotos sich nicht lesen ließen (der Hinweis gilt nur, solange er in der Liste steht).
+    @State private var photoStackUnreadable: UUID?
     @Environment(\.scenePhase) private var scenePhase
     /// WW-0141: Kennung des zuletzt gesicherten (oder geladenen) Stands; gleiche Liste wird nicht noch einmal geschrieben.
     @State private var photoStackSaved: [String] = []
@@ -135,17 +136,17 @@ struct RootView: View {
                 }
             }
         }
-        .onChange(of: showPhotoStack) { _, open in if !open { photoStackNotice = nil } }  // WW-0166
+        .onChange(of: showPhotoStack) { _, open in if !open { photoStackUnreadable = nil } }  // WW-0166
         .sheet(isPresented: $showPhotoStack) {
-            PhotoStackSheet(entries: $photoStack, notice: photoStackNotice) { entry in
+            PhotoStackSheet(entries: $photoStack, unreadable: photoStackUnreadable) { entry in
                 let images = PhotoStack.scanImages(entry)
                 // WW-0165: Fotos nicht lesbar: Blatt bleibt offen, ein Satz sagt warum (statt stillem Schließen).
                 guard !images.isEmpty else {
-                    photoStackNotice = T("photoStack.unreadable")
-                    Announce.say(T("photoStack.unreadable"))
+                    photoStackUnreadable = entry.id
+                    if let text = PhotoStack.unreadableNotice(entry.id, in: photoStack) { Announce.say(text) }
                     return
                 }
-                photoStackNotice = nil
+                photoStackUnreadable = nil
                 showPhotoStack = false
                 // Zwei Blätter gleichzeitig gehen verloren: erst schließen, dann den Ablauf öffnen.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
@@ -179,6 +180,11 @@ struct RootView: View {
             photoStackSaved = signature
         }
         // WW-0141: Beim Verlassen der App sofort sichern (die Wartezeit fürs Entprellen könnte sonst abgeschnitten werden).
+        // WW-0170: Ansage, die beim Wechsel in eine andere App entstand (z. B. „App fehlt“), erst nach der Rückkehr sprechen.
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active, let text = ReturnSpeech.take() else { return }
+            Announce.sayAfterTransition(text)
+        }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .background, photoStackLoaded else { return }
             let signature = PhotoStackStore.signature(photoStack)
@@ -218,9 +224,10 @@ struct RootView: View {
         return { info in
             if case .analysis(let error) = info.reason {
                 failureNotice = QuietNotice.failure(error)
-                // WW-0166 (A19): Die Fehlerseite des Kerns sagt nichts an; die App sagt den Fehler einmal, wenn sie erscheint.
-                if let notice = failureNotice { Announce.sayAfterTransition(Announce.noticeText(notice)) }
             }
+            // WW-0166/0170 (A19): Fehler- und Ablehnungsseite des Kerns sagen nichts an; die App sagt sie einmal an,
+            // mit dem Titel, den Sehende sehen.
+            if let text = FailureAnnounce.text(reason: info.reason) { Announce.sayAfterTransition(text) }
         }
     }
 

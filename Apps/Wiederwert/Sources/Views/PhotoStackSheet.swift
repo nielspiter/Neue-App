@@ -9,8 +9,9 @@ struct PhotoStackSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Binding var entries: [PhotoStack.Entry]
-    /// WW-0165: Hinweis von außen (z. B. Fotos eines Artikels nicht lesbar).
-    var notice: String? = nil
+    /// WW-0165/0170: Artikel, dessen Fotos sich nicht lesen ließen. Der Hinweis nennt seine Nummer und verschwindet,
+    /// sobald der Artikel nicht mehr in der Liste steht (z. B. nach „Entfernen“).
+    var unreadable: UUID? = nil
     /// Auswertung eines Artikels starten (öffnet den normalen Ablauf mit diesen Fotos).
     let onAnalyze: (PhotoStack.Entry) -> Void
 
@@ -44,7 +45,7 @@ struct PhotoStackSheet: View {
                     if failed > 0 {
                         Text(T("photoStack.failed", failed)).textRole(.note).foregroundStyle(Color.openText)
                     }
-                    if let notice {
+                    if let notice = PhotoStack.unreadableNotice(unreadable, in: entries) {
                         Text(notice).textRole(.note).foregroundStyle(Color.openText)
                             .fixedSize(horizontal: false, vertical: true)
                     }

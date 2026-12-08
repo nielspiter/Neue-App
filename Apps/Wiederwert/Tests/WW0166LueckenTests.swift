@@ -34,10 +34,7 @@ final class WW0166LueckenTests: XCTestCase {
         XCTAssertNil(defaults.string(forKey: BoerseSetup.handedItemsKey))
     }
 
-    func testFehlerseiteWirdAngesagt() throws {
-        let root = try source("Sources/Views/RootView.swift")
-        XCTAssertTrue(root.contains("if let notice = failureNotice { Announce.sayAfterTransition(Announce.noticeText(notice)) }"))
-    }
+    // Die Fehler-Ansage prüft seit WW-0170 das Verhalten (`WW0170LueckenTests`, `FailureAnnounce`).
 
     func testBoersenAnsageBeiRueckkehr() throws {
         let view = try source("Sources/Views/BoerseAssistantView.swift")

@@ -36,9 +36,5 @@ final class WW0165FreigabeBefundeTests: XCTestCase {
         }
     }
 
-    func testFotosSortierenOhneSackgasse() throws {
-        let root = try file("Sources/Views/RootView.swift")
-        XCTAssertTrue(root.contains("photoStackNotice = T(\"photoStack.unreadable\")"))
-        XCTAssertTrue(root.contains("PhotoStackSheet(entries: $photoStack, notice: photoStackNotice)"))
-    }
+    // „Fotos sortieren ohne Sackgasse“ prüft seit WW-0170 das Verhalten (`WW0170LueckenTests.testHinweisNurSolangeArtikelDa`).
 }

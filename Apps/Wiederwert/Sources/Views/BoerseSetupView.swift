@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Paket WW-0070 (nur mit `NewSurface.isOn`): einmalige Einrichtung vor dem ersten „Weitergeben“ und im Profil.
+/// Paket WW-0070 (nur mit `NewSurface.isOn`): einmalige Einrichtung beim dritten „Weitergeben“ (WW-0163) und im Profil.
 /// Ein Bildschirm: Börsen (vorausgewählt nach Land), PLZ, Versand ja/nein, VB ja/nein, „Fertig“.
 /// Mit passender Vorauswahl genügen 4 Tipper (`BoerseSetup.Step`). Keine Anmeldung, keine Passwörter, nichts wird übertragen.
 /// Ohne eigene Animationen (Bewegung nur über `WWMotion`; hier ändert sich nichts animiert).

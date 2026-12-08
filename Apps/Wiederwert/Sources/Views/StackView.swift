@@ -553,7 +553,7 @@ struct StackItemView: View {
     @State private var confirmed: Set<String> = []
     @State private var platform: ListingPlatform = .vinted
     @State private var shareItems: [Any]?
-    /// WW-0070 (nur mit `NewSurface.isOn`): einmalige Einrichtung der Börsen vor dem ersten Weitergeben.
+    /// WW-0070 (nur mit `NewSurface.isOn`): einmalige Einrichtung der Börsen beim dritten Weitergeben (WW-0163).
     @State private var showBoerseSetup = false
     @State private var boerseSetupFinished = false
     /// WW-0059 (nur mit `NewSurface.isOn`): ruhiger Hinweis nach abgebrochenem Teilen; Stand „Inserat fertig“ vor dem Teilen.

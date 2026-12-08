@@ -24,7 +24,7 @@ enum ShareFailure: Equatable {
                                actionTitle: T("quiet.ok"), action: .dismiss)
         case .appMissing:
             return QuietNotice(title: T("share.appMissing.title", platformName), body: T("share.appMissing.body", platformName),
-                               actionTitle: T("quiet.ok"), action: .dismiss)
+                               actionTitle: T("quiet.ok"), action: .dismiss, speaksOnReturn: true)
         case .photoDenied:
             return QuietNotice(title: T("share.photoDenied.title"), body: T("share.photoDenied.body", platformName),
                                actionTitle: T("share.photoDenied.action"), action: .openSettings)
