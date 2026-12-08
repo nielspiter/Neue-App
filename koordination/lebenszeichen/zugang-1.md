@@ -112,3 +112,4 @@
 2026-12-08 03:48 UTC | Konto 1 Dauerlauf GainPlate: GP-0189 (Grundpaket) und GP-0190 zusammengeführt; GP-0191 einziger GainPlate-Lauf (PR 354); danach F7-Zweige A/B/C als zurückgehaltene PRs; Testzeit 7 Tage gebaut (nicht vor 12.12.)
 - 2026-12-08 04:15 UTC Wecker: Wächter gestartet; seit 03:15 eingemischt GP 345/347(GP-0165)/348/354, WW 346/349/350–353/355/356; Fotolauf GainPlate 47980906195 läuft.
 2026-12-08 04:54 UTC | Konto 1 Dauerlauf GainPlate: GP-0191, GP-0192 zusammengeführt; F7-A/B/C grün und zurückgehalten (357/359/361); F13-Listen-weg in der CI (363); Tabelle F1–F14 nachgeführt; wartet auf Fotolauf für GP-0160
+- 2026-12-08 05:16 UTC Wecker: beide Dauerläufe weitergeschickt (WW stand seit 04:17, GP wartete auf PR 364); Wächter gestartet; nichts einzumischen (offen nur ZURÜCKHALTEN-PRs 357/359/360/361/363/364 und 222); Fotolauf GainPlate läuft noch; in-arbeit ohne Rückleger (GP-0115 = PR 222).
