@@ -678,6 +678,8 @@
 "result.ownPrice.origin.chosen" = "Aus grober Orientierung von dir gewählt";
 "result.ownPrice.origin.none" = "Bewusst ohne Preis";
 "result.price.preselected" = "Vorgewählt: Mitte der groben Orientierung. Mit „Ändern“ legst du einen anderen Preis fest.";
+/* WW-0118 */
+"result.price.confirmOnHandover" = "Mit dem Tipp bestätigst du den Preis %@.";
 "result.ownPrice.useOrientation" = "Orientierung nehmen: %@";
 "result.ownPrice.useLastSale" = "Wie letzter Verkauf: %@";
 "check.unsure" = "Unsicher: kommt nur ins Inserat, wenn du es antippst";
