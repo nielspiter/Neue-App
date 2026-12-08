@@ -133,11 +133,12 @@ struct BoerseBoardSheet: View {
             Haptics.tick()
             WWMotion.change { action() }
         } label: {
-            Text(title).frame(maxWidth: .infinity, minHeight: PremiumMetrics.tapTarget)
+            Text(title)
         }
-        .buttonStyle(.borderedProminent)
+        // WW-0131: Hauptknopf der neuen Oberfläche (Innenabstand, Umbruch, „gesperrt“-Aussehen), Leiste im Seitengrund.
+        .buttonStyle(SurfacePrimaryButtonStyle())
         .disabled(disabled)
         .padding(16)
-        .background(Color(uiColor: .systemBackground))
+        .background(ToneContrast.barBackground(surfaceOn: true))
     }
 }
