@@ -7,7 +7,7 @@
 | Eingaben | Video-Auswertung `koordination/zugang2/apps/video-niels-2026-12-07.md`. |
 | Klasse und Modell | L (Opus) |
 | Abhängigkeiten | nach WW-0081 (eBay) und WW-0080; bis dahin WARTEN |
-| Bearbeiter und Prüfer | Zugang 2; Wiederwert-Strang |
+| Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~00:15 UTC; Tafel und Ablauf über die vorhandenen Wege, eBay-Schnittstelle hängt sich nach WW-0081 ein); Wiederwert-Strang |
 | Ergebnis | |
 
 Angelegt von Zugang 1 am 07.12.2026 17:01 UTC.
