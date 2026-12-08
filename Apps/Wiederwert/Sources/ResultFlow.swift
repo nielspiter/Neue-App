@@ -13,7 +13,8 @@ enum ResultSave {
     /// Aus einer unbrauchbaren Auswertung wird kein Teil (`nil`). Sonst wird genau ein Teil eingefügt und gesichert.
     @MainActor
     static func store(existing: ClosetItem?, analysis: ResaleAnalysis, photo: Data?, strategy: PriceStrategy,
-                      studioPhoto: Data?, useStudio: Bool, confirmed: Set<String>, in context: ModelContext) -> ClosetItem? {
+                      studioPhoto: Data?, useStudio: Bool, confirmed: Set<String>, scanPhotos: [Data] = [],
+                      in context: ModelContext) -> ClosetItem? {
         if let existing { return existing }
         // W-14: Aus einer unbrauchbaren Auswertung wird kein Teil im Stapel.
         guard Selling.mayStore(analysis) else { return nil }
@@ -22,6 +23,8 @@ enum ResultSave {
         item.useStudioPhoto = useStudio && studioPhoto != nil
         // Einzeln bestätigte Angaben (z. B. das Material) am Teil merken: Nur damit stehen sie später im Namen.
         item.confirmedFacts = confirmed
+        // WW-0077: alle Aufnahme-Fotos am Teil (nur neue Oberfläche, der Aufrufer gibt sonst eine leere Liste).
+        item.scanPhotos = scanPhotos
         context.insert(item)
         try? context.save()
         return item

@@ -218,7 +218,7 @@ enum BoerseAssistant {
     // MARK: Aus dem Teil
 
     /// Angaben eines Teils für eine Börse. Vinted, Kleinanzeigen und eBay bekommen genau den Übergabetext
-    /// (`Selling.handoverPayload`, mit eigenen Änderungen an diesem Teil). Für willhaben, Ricardo und tutti gibt es keine
+    /// (`Selling.handoverPayload`, mit eigenen Änderungen an diesem Teil). Für Flinkanzeigen, willhaben, Ricardo und tutti gibt es keine
     /// `ListingPlatform`: Dann der neutrale Wiederwert-Text ohne börsenspezifische Zeilen (keine Kategorie, kein Porto
     /// einer deutschen Tabelle, keine Preisart im Text, keine Suchwörter), Titel kurz gehalten (60 Zeichen).
     static func facts(for item: ClosetItem, boerse: Boerse, setup: BoerseSetup, showPrice: Bool, confirmed: Set<String>,

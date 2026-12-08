@@ -96,7 +96,8 @@ enum PhotoPrep {
     /// Für „Bei <Börse> einstellen“ (WW-0071): das Übergabefoto des Teils zuerst, danach die weiteren Fotos der Aufnahme (`more`).
     static func preparePhotos(for item: ClosetItem, more: [Data] = [], now: Date = Date(), library: PhotoLibrary = PhotosLibrary(),
                               defaults: UserDefaults = .standard, surfaceOn: Bool = NewSurface.isOn) async -> Outcome {
-        await preparePhotos(photos: photoList(main: item.handoverPhoto, more: more), itemID: item.id, now: now,
+        // WW-0077: gespeicherte Aufnahme-Fotos des Teils gehen vor (auch aus dem Stapel heraus); sonst wie bisher.
+        await preparePhotos(photos: item.boersePhotos(fresh: more), itemID: item.id, now: now,
                             library: library, defaults: defaults, surfaceOn: surfaceOn)
     }
 
