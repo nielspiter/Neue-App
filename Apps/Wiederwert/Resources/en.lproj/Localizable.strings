@@ -994,3 +994,8 @@
 "allcheck.confirm" = "Confirm and next";
 "allcheck.done.one" = "Done: 1 item checked.";
 "allcheck.done.many" = "Done: %d items checked.";
+/* WW-0097: Preis-Vorliebe */
+"pricePref.title" = "Preselected price";
+"pricePref.lower" = "A bit lower";
+"pricePref.same" = "Market value";
+"pricePref.higher" = "A bit higher";
