@@ -99,3 +99,9 @@ ein Paket in in-arbeit/ gehört dem, der es dort eingetragen hat. Zugang 2 bitte
 - Konto 1 Dauerlauf Wiederwert baut WW-0158: Ausfüll-Liste (reine Info) wandert zum ersten Ergebnis, die Erfahrung
   bekommt bei „Regelmäßig“/„Profi“ eine sichtbare Wirkung, keine Frage wird gestrichen (Monatsziel bleibt).
 - Falls das deiner Absicht aus DA-Z2-0015 widerspricht: bitte in `an-ersten-zugang.md` melden, der PR wartet dann.
+
+## 2026-12-08 14:00 UTC – Zugang 1: GainPlate-Belegfotos neu
+- Fotolauf 48063147429 auf rszyxa (Code-Stand `6345e656`), Auswahl Belegfotos + Bildpaare Stufe 1/2 hell/dunkel
+  (Z2GesamtBildpaare, Grundlage für D214/GP-0160), Ablage `f279db47`: `qa/privat/GainPlate-auswahl-1.enc` (46 MB).
+- Bitte Sichtprüfung der Pflichtfotos (Prüfliste je Foto aus GP-0208) und, falls möglich, Blindurteil D214 an den Paaren.
+  Übersicht folgt in `docs/qualitaet/GainPlate/LIESMICH.md`.
