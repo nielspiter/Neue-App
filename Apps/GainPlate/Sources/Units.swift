@@ -140,7 +140,8 @@ enum Units {
     /// Gruppen: 1 Vorzeichen, 2 erste Zahl, 3 Strich der Spanne oder „ / “ (z. B. „640 / 2.870 kcal“), 4 zweite Zahl, 5 Einheit.
     private static let pattern: NSRegularExpression = {
         // \u00A0 und \u202F: geschützte Leerzeichen, die Zahlenformate als Tausendertrenner oder vor der Einheit nutzen.
-        let num = #"\d[\d.,\u00A0\u202F]*\d|\d"#
+        // GP-0221: \u2019 und ' als Tausendertrenner der Schweiz („2’450 kcal“), sonst würde nur „450“ umgerechnet.
+        let num = #"\d[\d.,\u00A0\u202F\u2019']*\d|\d"#
         let source = #"(?<![\p{L}\d])([+\u2212-])?("# + num + #")(?:(\s?[\u2013/-]\s?)("# + num + #"))?[ \u00A0\u202F]?(kcal|kg|cm)(?![\p{L}])"#
         return try! NSRegularExpression(pattern: source)
     }()
@@ -152,6 +153,9 @@ enum Units {
         formatter.numberStyle = .decimal
         let cleaned = text.replacingOccurrences(of: "\u{202F}", with: formatter.groupingSeparator ?? "")
             .replacingOccurrences(of: "\u{00A0}", with: formatter.groupingSeparator ?? "")
+            // GP-0221: Schweizer Hochkomma in beiden Schreibweisen wie der Trenner der Sprache behandeln.
+            .replacingOccurrences(of: "\u{2019}", with: formatter.groupingSeparator ?? "")
+            .replacingOccurrences(of: "'", with: formatter.groupingSeparator ?? "")
         return formatter.number(from: cleaned)?.doubleValue
     }
 
