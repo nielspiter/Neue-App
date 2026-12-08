@@ -1,0 +1,8 @@
+# GP-0201 GainPlate: eigener Kamera-Datenschutz-Satz und Belegfoto 2 (Kamera)
+
+| Feld | Inhalt |
+| --- | --- |
+| Ziel | Belegfoto 2 (MESSLATTE „Belegfotos“): Kamera mit Datenschutz-Satz. Der Kern-Satz sagt „von uns nicht gespeichert“, GainPlate legt das Mahlzeit-Foto aber im Tagebuch ab. Eigener Satz nur mit Fakten aus dem Datenblatt `APP.md`. |
+| Umsetzung | `Sources/Z2CapturePrivacy.swift`; `capturePrivacyLine` (Kern-Feld `ScanFlowConfig`) in `Recipe.scanConfig` (1280 Pixel), `Recipe.scanConfig(mode:)` und `OwnFoodPhoto.scanConfig()` (2048 Pixel, `sendsFineDetail`); Texte `gp201.capture.privacy(.fine)` DE+EN; Fotozeile `privat-s2-beleg-2-kamera` (`-shotScan YES -shotCameraPreview YES`), `Z2BelegShots.pflichtfotos` Nr. 2; Test `Z2Gp0201CapturePrivacyTests`, `Z2Gp0199BelegShotsTests` prüft jetzt alle 8. Belegfoto 4 bleibt `privat-gp0152-eintrag-detail-` (GainPlate nutzt `-shotCorrect` nicht). |
+| Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (8.12.2026), Zweig `claude/gp-0201-kamera-datenschutz` |
+| Ergebnis | in Arbeit; PR erst, wenn PR 410 (GP-0200) aus der CI ist |
