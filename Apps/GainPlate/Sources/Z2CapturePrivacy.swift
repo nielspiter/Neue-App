@@ -15,7 +15,14 @@ enum Z2CapturePrivacy {
     static let platePixels = 1280
     static let finePixels = 2048
 
+    /// GP-0205 (MESSLATTE A17 „überall gleich“, nie „nicht gespeichert“ ohne Zusatz): Der Satz beginnt mit dem
+    /// einheitlichen Datenweg-Satz (`GainPrivacy.sentence`), nennt dann die Fakten aus dem Datenblatt und endet wortgleich
+    /// mit dem Zusatz der Zustimmung (`kern.consent.who.detail`: wir und der Vermittler speichern nichts, kein Training,
+    /// der Dienst kann Anfragen kurz vorhalten).
+    static let consentDetailKey = "kern.consent.who.detail"
+
     static func line(fineDetail: Bool, service: String = AIService.fromInfoPlist().name) -> String {
-        T(fineDetail ? fineKey : plateKey, service)
+        [GainPrivacy.sentence, T(fineDetail ? fineKey : plateKey, service), T(consentDetailKey, service)]
+            .joined(separator: " ")
     }
 }

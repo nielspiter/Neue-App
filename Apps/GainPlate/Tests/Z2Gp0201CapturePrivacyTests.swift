@@ -51,8 +51,8 @@ final class Z2Gp0201CapturePrivacyTests: XCTestCase {
                 let text = try XCTUnwrap(s[key], "\(key) fehlt in \(lang)")
                 XCTAssertEqual(text.components(separatedBy: "%@").count, 2, "\(key) in \(lang): genau ein Platzhalter")
                 let lower = text.lowercased()
-                // Keine Pauschal-Versprechen: das Foto bleibt im Tagebuch, nur der Vermittler speichert nichts.
-                for banned in ["nicht gespeichert", "not stored by us", "nur auf dem iphone", "stays on your", "training"] {
+                // Keine Pauschal-Versprechen; den Zusatz zum KI-Dienst hängt `Z2CapturePrivacy.line` an (GP-0205).
+                for banned in ["nicht gespeichert", "not stored by us", "nur auf dem iphone", "stays on your"] {
                     XCTAssertFalse(lower.contains(banned), "\(key) in \(lang) enthält „\(banned)“")
                 }
             }
