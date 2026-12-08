@@ -66,7 +66,7 @@ Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schli
 | F7 | Variante C | `claude/gp-0189-f7-c` | 361 | grün, zurückhalten |
 | F11 Körperfett/Taille | ja | `claude/gp-0176-taille-groesse` | 367 grün | zurückhalten |
 | F10 Abnehmen | ja | PR 222 (GP-0115, nicht von mir) | 222 | wartet |
-| E5 Testzeit (zu F9/GP-0170) | 7 Tage | `claude/gp-0170-testzeit-7` | 390 (CI läuft) | gebaut; nicht vor 12.12.; App Store Connect: Einführungsangebot 1 Woche |
+| E5 Testzeit (zu F9/GP-0170) | 7 Tage | `claude/gp-0170-testzeit-7` | 390 grün | gebaut; nicht vor 12.12.; App Store Connect: Einführungsangebot 1 Woche |
 | F9 Preis | ja: 29,99 €/Jahr, 8,99 €/Monat | `claude/gp-0170-f9-preis-2999-899` | folgt (ohne eigenen Lauf möglich: nur Rezept, StoreKit-Datei, Texte) | gebaut; nicht vor 12.12.; Preise in App Store Connect |
 | F9 | anderer Preis | – | – | Zahl von Niels nötig, dann eine Zeile wie oben |
 | F9 Gratis-Umfang | „Vorschlag folgt in Block 1“ | – | – | erst nach dem Vorschlag; heute gratis: Tagebuch, Hand, Suche, Strichcode, Gewicht, Verlauf (STORE.md) |
@@ -103,3 +103,4 @@ Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schli
 - Ergebnis: kein neues Paket nötig. Offen bleibt der Nachweis mit Fotos (XXL-Fotolauf der Stufe 2) nach dem Fotolauf des Koordinators (GP-0165/PR 347).
 - Lehre 8.12. (teurer Fehler, klein): PRs werden beim Einmischen zu einem Stand zusammengefasst. Zweige, die auf einem noch offenen PR aufbauen (hier F7-A/B/C auf GP-0189), haben danach add/add-Konflikte. Abhilfe: nach dem Einmischen rszyxa mit `-X theirs` einmischen und die eigene kleine Änderung neu setzen; vor jedem Push `git diff origin/claude/project-thread-rszyxa --stat` prüfen.
 - Lehre 8.12. (Prüfzeit): In der GainPlate-CI zeigt das Log nur die letzten 120 Zeilen; rote Testnamen fehlen. Bei PR 380 war 1 von 2169 Tests rot und die Wiederholung grün, der wacklige Test ist unbekannt. Vorschlag an den CI-Zuständigen: vor `tail -n 120` die Zeilen mit „error:“/„failed (“ ausgeben.
+- Befund 8.12. (für das Handbuch): `Store.storekit` mit Einführungsangebot `P1W` → im CI-Simulator zweimal genau 2 rote Tests (vermutlich `qa/StoreTests/StoreFlowTests`, Gratis-Tage Monat/Jahr); mit `P2W` grün. Darum PR 390: App 7 Tage, Test-Store-Datei vorerst `P2W`. Offen für Mac-Werkstatt: Verhalten von `SKTestSession` bei 1 Woche prüfen.
