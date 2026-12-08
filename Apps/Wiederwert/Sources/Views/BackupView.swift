@@ -88,7 +88,8 @@ struct BackupView: View {
         busy = T("backup.reading")
         Task { @MainActor in
             do {
-                let outcome = try await StackBackup.read(url, into: context)
+                // WW-0142: Anlegen und Speichern im Hintergrund, in Schritten.
+                let outcome = try await StackBackup.read(url, container: context.container)
                 note = T("backup.read.done", outcome.added, outcome.skipped)
                 Haptics.success()
             } catch StackBackup.Failure.tooNew {

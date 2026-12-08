@@ -84,9 +84,18 @@ enum PhotoStack {
         }
     }
 
-    /// WW-0127: Neu sortierte Artikel hinten anhängen (höchstens so viele Fotos insgesamt wie erlaubt bleiben je Artikel).
+    /// WW-0139: Höchstens so viele Artikel warten in der Liste (Speicher und Übersicht).
+    static let maxEntries = 40
+
+    /// WW-0127/0139: Neu sortierte Artikel hinten anhängen, bis zur Obergrenze; `dropped` = was nicht mehr passte.
+    static func appendedLimited(_ existing: [Entry], _ new: [Entry]) -> (entries: [Entry], dropped: Int) {
+        let room = max(maxEntries - existing.count, 0)
+        return (existing + new.prefix(room), max(new.count - room, 0))
+    }
+
+    /// WW-0127: wie `appendedLimited`, nur die Liste.
     static func appended(_ existing: [Entry], _ new: [Entry]) -> [Entry] {
-        existing + new
+        appendedLimited(existing, new).entries
     }
 
     /// WW-0124: Satz nach dem Sortieren („3 Artikel gefunden“, ggf. mit nicht geladenen Fotos).
@@ -107,5 +116,34 @@ enum PhotoStack {
     /// Eintrag aus der Warteschlange nehmen (brauchbares Ergebnis oder „Entfernen“).
     static func removing(_ id: UUID, from entries: [Entry]) -> [Entry] {
         entries.filter { $0.id != id }
+    }
+
+    /// WW-0141: Gespeicherte Liste und das, was vor Ende des Ladens schon dazukam, zusammenführen
+    /// (gespeicherte vorn, nichts doppelt, Obergrenze bleibt).
+    static func mergedAfterLoad(stored: [Entry], current: [Entry]) -> [Entry] {
+        let known = Set(stored.map(\.id))
+        return appended(stored, current.filter { !known.contains($0.id) })
+    }
+
+    /// WW-0140: Was zuletzt entfernt wurde, damit „Rückgängig“ es an dieselbe Stelle zurücklegt.
+    struct Removed: Equatable {
+        let entry: Entry
+        let index: Int
+    }
+
+    /// WW-0140: Entfernen und merken, was und wo.
+    static func removingWithUndo(_ id: UUID, from entries: [Entry]) -> (entries: [Entry], removed: Removed?) {
+        guard let index = entries.firstIndex(where: { $0.id == id }) else { return (entries, nil) }
+        var list = entries
+        let entry = list.remove(at: index)
+        return (list, Removed(entry: entry, index: index))
+    }
+
+    /// WW-0140: Rückgängig: an die alte Stelle (oder ans Ende, wenn die Liste kürzer wurde), nie doppelt.
+    static func restoring(_ removed: Removed, into entries: [Entry]) -> [Entry] {
+        guard !entries.contains(where: { $0.id == removed.entry.id }) else { return entries }
+        var list = entries
+        list.insert(removed.entry, at: min(max(removed.index, 0), list.count))
+        return list
     }
 }
