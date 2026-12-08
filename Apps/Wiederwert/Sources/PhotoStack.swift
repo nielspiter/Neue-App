@@ -12,7 +12,7 @@ enum PhotoStack {
     /// Der Kern wertet höchstens so viele Fotos je Teil aus.
     static let maxScanPhotos = 4
 
-    struct Entry: Identifiable, Equatable {
+    struct Entry: Identifiable, Equatable, Codable {
         let id: UUID
         var photos: [Data]
         /// Mindestens eine Zuordnung war knapp: bitte prüfen.
@@ -66,7 +66,14 @@ enum PhotoStack {
     /// Wie viele gewählte Fotos nicht geladen werden konnten (z. B. iCloud-Foto ohne Netz).
     static func failedCount(requested: Int, loaded: Int) -> Int { max(requested - loaded, 0) }
 
-    /// Eintrag aus der Warteschlange nehmen, wenn seine Auswertung startet.
+    /// WW-0117: Nach einem Ergebnis: der gerade ausgewertete Eintrag verlässt die Warteschlange, aber nur bei brauchbarem
+    /// Ergebnis. Fehler, Abbruch, „Nicht jetzt“ oder „nicht erkannt“ lassen ihn an seiner Stelle.
+    static func afterResult(_ entries: [Entry], active: UUID?, usable: Bool) -> [Entry] {
+        guard usable, let active else { return entries }
+        return removing(active, from: entries)
+    }
+
+    /// Eintrag aus der Warteschlange nehmen (brauchbares Ergebnis oder „Entfernen“).
     static func removing(_ id: UUID, from entries: [Entry]) -> [Entry] {
         entries.filter { $0.id != id }
     }
