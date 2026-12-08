@@ -8,6 +8,6 @@
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~08:51 UTC); Wiederwert-Strang |
-| Ergebnis | PR 424, Wegwerf-Lauf 48029467509 grün (08.12.); Zusammenführen durch den Wiederwert-Strang |
+| Ergebnis | PR 424, Wegwerf-Lauf 48029467509 grün (08.12.); vom Wiederwert-Strang eingemischt (08.12.) |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026 (vierte Bewertung).
