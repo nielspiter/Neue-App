@@ -744,3 +744,10 @@ Anlass: Inhaber am 3.12. 19:50 UTC: viel mehr Apps viel schneller, um das Gesch�
 - Synergie: Prüfwege für alle Apps im Kern bündeln (Release-Bau-Option und Uhr-Ziel in ci.yml, nach Mi 9.12. durch Zugang 1).
 - Kosten: Ton-Abschrift des Niels-Videos ca. 0,10 $ (whisper-1), sonst nichts Bezahltes.
 - Für den Tagesbericht: „Optimierung heute: Wiederwert hat Vorrang (Niels 11:35 UTC); 11 Wiederwert-Pakete in 6 Std., Niels' Video zeigt die Richtung: fertiges Inserat und echte Weitergabe statt Kopieren.“ Verbrauch (Schätzung): Konto 1 nahe der Reserve, nur Steuerung; Hauptlast Konto 2.
+
+## 2026-12-08 Kurze Überplanung (18:37 Wien)
+- Lage: Steuerung seit 00:05 UTC bei „Apps · Koordination · Teil 1“; 356 Commits auf cznay1 heute, Vorrat SOFORT 5 / WARTEN 2.
+- Größter Zeitfresser heute: Mac-Schlange. Einmischen ohne [skip ci] löste 9 doppelte GainPlate-Mac-Läufe aus, Wiederwert-Prüfläufe warteten über 1 Std.
+- Gegenmaßnahme (schon umgesetzt von Teil 1/GainPlate-Strang, jetzt im Handbuch Teil E): Einmischen immer mit [skip ci], wartende Läufe per force-cancel beenden.
+- Optimierung heute (Berichtszeile): „Einmischen ohne zweiten Mac-Lauf: spart bis zu 9 Mac-Läufe am Tag, Wiederwert-Prüfungen warten nicht mehr.“
+- Verbrauch (Schätzung): Konto 1 nahe Reserve bis Reset Mi 11:00 Wien; keine bezahlten KI-Läufe in dieser Runde.
