@@ -8,7 +8,8 @@
 | Klasse und Modell | S |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (8.12.2026), Zweig `claude/gp-0190-zustimmung-zuruecknehmen` |
-| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/348, CI läuft |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/348 zusammengeführt 8.12.2026 03:47 UTC. |
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 8.12.2026.
 - 8.12.2026: PR 348 grün (nach Text-Konflikt mit 345 neu geprüft), an Koordinator gemeldet.
+- 8.12.2026 03:47 UTC: PR 348 zusammengeführt.
