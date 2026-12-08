@@ -8,6 +8,6 @@
 | Klasse und Modell | S |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (seit 07.12.2026 23:20 UTC), Prüfer: GainPlate-Strang |
-| Ergebnis | |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/322 (Zweig `claude/gp-0175-serie-aus`), 4 Tests `Z2Gp0175StreakSwitchTests`; CI läuft. Konto 1 Dauerlauf, Opus |
 
 Angelegt von Konto 1 Dauerlauf GainPlate am 07.12.2026 aus SOLL.md (Abschnitt „Serie und Abzeichen“). Zweig `claude/gp-0175-serie-aus`.
