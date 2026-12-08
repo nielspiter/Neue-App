@@ -91,6 +91,11 @@
 "photos.remove" = "Remove";
 "photos.add" = "Add photos";
 "photos.note" = "Pick several pictures at once in your gallery; Wiederwert only sees those. They stay in the app on this device until you list them on a marketplace.";
+/* WW-0106 */
+"photos.loading" = "Loading photos …";
+"photos.failed.title" = "Not all photos loaded";
+"photos.failed.body" = "Not loaded: %d. If the photos are in iCloud, connect to the internet and choose them again.";
+"photos.failed.ok" = "Got it";
 "photos.a11y" = "Photo %d";
 "photos.a11y.main" = "Photo %d, main photo";
 "result.tips" = "How to get more out of it";
@@ -458,6 +463,10 @@
 "boerse.assist.appNotOpened" = "The %@ app did not open, so the website did.";
 "boerse.assist.openFailed" = "%@ could not be opened. The field is on the clipboard anyway.";
 "boerse.assist.privacy" = "Wiederwert puts copied fields only on this iPhone's clipboard, not on your other devices. iOS removes them after %d minutes. Nothing is sent in the process, and Wiederwert never signs in to a marketplace.";
+/* WW-0106 */
+"boerse.assist.noFacts.title" = "This item has no analysis yet";
+"boerse.assist.noFacts.body" = "Without an analysis there is nothing to copy for %@. Take a new photo of the item or add the details in your stack.";
+"boerse.assist.noFacts.back" = "Back";
 "boerse.field.photos" = "Photos";
 "boerse.field.title" = "Title";
 "boerse.field.category" = "Category";
@@ -538,6 +547,11 @@
 "bulkPrice.stale" = "Online for 14 days";
 "bulkPrice.apply" = "Apply";
 "bulkPrice.done" = "Prices changed.";
+/* WW-0106 */
+"bulkPrice.confirm" = "Change prices (%d)?";
+"bulkPrice.confirm.yes" = "Change (%d)";
+"bulkPrice.undo" = "Undo";
+"bulkPrice.undone" = "Prices restored.";
 "bulkPrice.done.online" = "Prices changed. %d of them are already online: please change them there too.";
 "stack.total" = "Confirmed listing prices";
 "paywall.free" = "Without a subscription, your stack, listings and sell plan for saved items stay available, even after the 3 free items.";
@@ -692,8 +706,8 @@
 /* Agent C: Versand und Rückfrage */
 "parcel.title" = "Package size";
 "parcel.unset" = "Not chosen";
-"parcel.small" = "Päckchen S";
-"parcel.medium" = "Päckchen M";
+"parcel.small" = "Small parcel (DHL Päckchen S)";
+"parcel.medium" = "Medium parcel (DHL Päckchen M)";
 "parcel.parcel" = "Package up to 5 kg";
 "parcel.pickup" = "Pickup";
 "parcel.choose" = "Choose";
@@ -1069,5 +1083,5 @@
 /* WW-0097: Preis-Vorliebe */
 "pricePref.title" = "Preselected price";
 "pricePref.lower" = "A bit lower";
-"pricePref.same" = "Market value";
+"pricePref.same" = "Middle of the rough guide";
 "pricePref.higher" = "A bit higher";

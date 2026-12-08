@@ -35,6 +35,37 @@ enum BulkPrice {
         return changed(item.askingPrice, percent: percent)
     }
 
+    /// WW-0106: alter Preis und alte Herkunft eines Teils, für „Rückgängig“.
+    struct Before: Equatable {
+        let price: Double
+        let origin: String
+    }
+
+    /// WW-0106: Wie viele Preise ein Tipp auf „Übernehmen“ ändern würde (für den Bestätigungssatz).
+    static func pending(in items: [ClosetItem], selected: Set<UUID>, percent: Int?, suggestions: [UUID: Double],
+                        useSuggestions: Bool) -> Int {
+        candidates(items).filter { item in
+            guard selected.contains(item.id) else { return false }
+            let price = newPrice(of: item, percent: percent, suggestion: useSuggestions ? suggestions[item.id] : nil)
+            return price > 0 && price != item.askingPrice
+        }.count
+    }
+
+    /// WW-0106: Stand vor dem Übernehmen merken.
+    static func snapshot(_ items: [ClosetItem], selected: Set<UUID>) -> [UUID: Before] {
+        Dictionary(uniqueKeysWithValues: candidates(items).filter { selected.contains($0.id) }
+            .map { ($0.id, Before(price: $0.askingPrice, origin: $0.priceOrigin)) })
+    }
+
+    /// WW-0106: „Rückgängig“ stellt die gemerkten Preise wieder her.
+    static func undo(_ before: [UUID: Before], in items: [ClosetItem]) {
+        for item in items {
+            guard let old = before[item.id] else { continue }
+            item.askingPrice = old.price
+            item.priceOrigin = old.origin
+        }
+    }
+
     /// Setzt die neuen Preise. Der Preis gilt danach als vom Verkäufer festgelegt (`own`), wie ein eingetippter.
     /// Gibt zurück, wie viele Teile schon online sind (dort muss der Preis auch bei der Börse geändert werden).
     @discardableResult

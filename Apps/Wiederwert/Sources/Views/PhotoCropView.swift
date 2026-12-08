@@ -42,7 +42,8 @@ struct PhotoCropView: View {
                 }
                 Text(T("crop.hint"))
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    // WW-0105: Zweittext mit mindestens 4,5:1 (System-Grau hell nur etwa 3,4:1).
+                    .foregroundStyle(NewSurface.isOn ? AnyShapeStyle(Color.quietText) : AnyShapeStyle(.secondary))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(16)
