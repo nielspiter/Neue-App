@@ -25,6 +25,8 @@ enum Stage2Wording {
                  "program.guided.d", "recipes.hidden", "setup.exclude.body", "ideas.paused", "lib7.search.favorites.footer",
                  "g29.weekly.locked", "own4.ei.manage.d", "dec5.budget.training.off", "dec5.quick.alcoholWhere",
                  "astra1.today.fewNumbers", "p8.health.point.later", "p8.health.none"]
+        // GP-0200: Hilfe-Artikel „Abo“ mit dem Weg der Stufe 2 (Gutschein unter Profil › Ich › Abo).
+        keys += ["help3.subscription.body"]
         return keys
     }()
 
