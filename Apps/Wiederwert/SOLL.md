@@ -482,25 +482,34 @@ pausiert, nicht kompiliert).
 - **Freigabe für alle** der nahen Fassung und der Preis im App Store Connect: Sache des Inhabers.
 - **Nicht bewertet:** keine Punktzahl für die nahe Fassung; kein gültiger Freigabe-Lauf am neuen Stand.
 
-## 17. Stand gegen das Soll-Konzept Fassung 3 (Dauerlauf Konto 1, ab 7.12.2026)
+## 17. Stand gegen das Soll-Konzept Fassung 3 (Dauerlauf Konto 1, Stand 8.12.2026 früh)
 
 Maßgeblich: `docs/branche/zugang2/Wiederwert-soll-vermittler.html` (Fassung 3, von Niels bestätigt) und der Fahrplan
-`docs/branche/zugang2/Wiederwert-fahrplan.html` (beide auf `cznay1`). Je Paket eine Zeile; „PR“ heißt gebaut und grün im
-Wegwerf-Lauf, aber noch nicht zusammengeführt. Am Gerät ist nichts davon belegt.
+`docs/branche/zugang2/Wiederwert-fahrplan.html` (beide auf `cznay1`). „Drin“ = in `e4wcma` zusammengeführt, Wegwerf-Lauf grün;
+„PR“ = gebaut und grün, noch nicht zusammengeführt. Am Gerät ist nichts davon belegt (W-12 offen).
 
-| Fahrplan-Punkt | Paket | Stand |
+| Soll / Fahrplan | Paket | Stand |
 | --- | --- | --- |
-| Häkchen „eingestellt“ füllt „noch online bei …“ | WW-0075 | PR 305, Lauf grün (517 Tests) |
-| Galerie / bis 10 Fotos je Teil: Speicher | WW-0077 | PR 307, Lauf grün (520 Tests); Galerie-Auswahl folgt in WW-0088 |
-| Gemeinsamer Lauf auf e7639be3 | WW-0078 | grün (510 Tests) |
-| Kleinpunkte aus Niels' Video, „Inserat weitergeben“, Preis vorgewählt | WW-0079 | gebaut, Lauf läuft |
-| Recherche automatische Weitergabe und Rückmeldung | WW-0080 | Bericht `docs/branche/zugang2/Wiederwert-weitergabe-automatisch.md` |
-| Hinweis, Zustimmung, Tagesgrenze, Ausschalter, Notschalter | WW-0084 | gebaut, Lauf läuft |
-| Preismodell und Prüfliste Informatiker | WW-0087 | Bericht `docs/branche/zugang2/Wiederwert-preismodell-pruefliste.md`; Geld entscheidet Niels |
-| Flinkanzeigen anbinden, Mail-Entwurf | WW-0089 | Börse gebaut (wählbar, nicht vorausgewählt), Lauf läuft; Mail nur Entwurf |
-| Eigene Text-Fassung je Börse von der KI | WW-0090 | Rezept und App gebaut, Proxy-Tests grün, Lauf läuft |
-| Preise für mehrere senken oder erhöhen | WW-0091 | gebaut, Lauf läuft |
-| Alle prüfen | WW-0092 | angelegt, wartet auf WW-0079 |
+| Häkchen „eingestellt“ füllt „noch online bei …“ | WW-0075 | drin |
+| Bis 10 Fotos je Teil speichern; Galerie mit Mehrfachwahl | WW-0077, WW-0088 | drin |
+| Kleinpunkte aus Niels' Video, „Inserat weitergeben“, Preis vorgewählt | WW-0079 | drin |
+| Preis-Vorliebe (günstiger / Marktwert / teurer) | WW-0097 | drin |
+| Hinweis, Zustimmung, Tagesgrenze, Ausschalter, Notschalter | WW-0084 | drin |
+| Flinkanzeigen als Börse (Mail-Entwurf für Niels) | WW-0089 | drin |
+| Eigene Text-Fassung je Börse von der KI | WW-0090 | PR 338 (wirkt nach Veröffentlichen des Vermittlers über hebc7k) |
+| Kaskade „Preise bewegen“ (mehrere, Vorschlag von selbst) | WW-0091 | drin |
+| Kaskade „Alle prüfen“ | WW-0092, WW-0101 | drin |
+| eBay-Bausteine (Anfragen, Zustands-Tabelle) | WW-0093 | drin |
+| eBay verbinden (App-Teil, Zeichen im Schlüsselbund) | WW-0081 | PR 341; Vermittler-Route WW-0098 (PR 323) drin; Schlüssel fehlen (Niels) |
+| Bei eBay veröffentlichen (Fotos, Anlegen, Angebot) | WW-0100 | gebaut, ungeprüft bis Sandbox |
+| Kaskade „Deine Handschrift“ | WW-0094 | drin |
+| Fotostapel selbst zu Artikeln sortieren (Baustein auf dem Gerät) | WW-0095 | drin; Oberfläche folgt |
+| Start: eine große Zahl „liegen bereit“ | WW-0096 | drin |
+| Häkchen-Tafel Artikel × Börsen, „Alle inserieren“ | WW-0082 | PR 342 |
+| Artikel und Anzeige im Speicher trennen | WW-0085 | drin |
+| Geld-Ziel je Monat | DA-Z2-0017 | gebaut, Lauf läuft |
+| Recherchen: Weitergabe automatisch; Preismodell und Prüfliste | WW-0080, WW-0087 | Berichte auf cznay1 |
 
-Offen und nicht ohne Niels: echtes iPhone für den Foto-Weg, eBay-Entwicklerkonto und Schlüssel (WW-0081), Rechtstexte-Abo,
-Versand der Mail an Flinkanzeigen, Preis-Entscheidung, Ja zum Einreichen.
+**Offen, braucht Niels, den Mac oder Schlüssel:** Kleinanzeigen-Fenster mit Foto-Weg auf dem echten iPhone (WW-0083), Inserat ändern
+und löschen an der Börse (WW-0086), eBay-Schlüssel und Sandbox-Prüfung, Vinted-Anbindung, Länderschalter (Entscheidung „eine App mit
+Ländereinstellung“), Rechtstexte-Abo, Preis-Entscheidung, Versand der Mail an Flinkanzeigen, Ja zum Einreichen.
