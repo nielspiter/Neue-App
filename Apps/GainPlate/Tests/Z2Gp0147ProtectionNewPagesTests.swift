@@ -175,8 +175,9 @@ final class Z2Gp0147ProtectionNewPagesTests: XCTestCase {
         for state in protectedGates {
             XCTAssertFalse(NewDayScore.isShown(stage2: true, gate: state), state.refreshKey)
         }
-        // Ohne Schutz erscheint sie (Gegenprobe), aber nie zahlenarm und nie bei wenig Appetit.
-        XCTAssertTrue(NewDayScore.isShown(stage2: true, gate: .normal))
+        // GP-0177: ab Werk aus (Masterplan Nr. 1, E10). Gegenprobe der Regel mit `enabled: true`.
+        XCTAssertFalse(NewDayScore.isShown(stage2: true, gate: .normal))
+        XCTAssertTrue(NewDayScore.isShown(stage2: true, gate: .normal, enabled: true))
         XCTAssertFalse(NewDayScore.isShown(stage2: true, gate: .fewNumbersOnly))
         XCTAssertFalse(NewDayScore.isShown(stage2: true, gate: .littleAppetiteOnly))
         XCTAssertFalse(NewDayScore.isShown(stage2: false, gate: .normal))

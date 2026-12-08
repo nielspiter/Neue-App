@@ -79,6 +79,8 @@ struct NewProgressView: View {
                             state: gate, incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()), now: .now))
                     }
                     if data.hasSuggestion { WeeklyCheckCard() }
+                    // GP-0173: weitere Auswertungen der alten Seite (Verbrauch, Alltag, Rückblick, Weg), nur Stufe 2.
+                    if Z2MoreAreas.isOn() { Z2MoreAreasCard(gate: gate) }
                 }
                 .padding(.horizontal, style.spacing.m)
                 .padding(.vertical, style.spacing.m)
