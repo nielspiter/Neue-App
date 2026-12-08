@@ -15,7 +15,7 @@
 "q.markets.sub" = "Wir empfehlen dann bevorzugt diese Plattformen.";
 "q.markets.none" = "Noch nirgends";
 "q.exp.title" = "Wie viel Erfahrung hast du mit dem Verkaufen?";
-"q.exp.sub" = "Die Antwort bleibt in der App gespeichert und geht nicht an die KI.";
+"q.exp.sub" = "Danach richten sich die Tipps im Ergebnis. Die Antwort bleibt in der App gespeichert und geht nicht an die KI.";
 "q.exp.beginner" = "Anfänger";
 "q.exp.beginner.sub" = "Ich verkaufe zum ersten Mal";
 "q.exp.sometimes" = "Ab und zu";
@@ -101,6 +101,10 @@
 "photos.a11y" = "Foto %d";
 "photos.a11y.main" = "Foto %d, Hauptfoto";
 "result.tips" = "So holst du mehr heraus";
+/* WW-0145 */
+"tips.basic.light" = "Fotografiere bei Tageslicht vor ruhigem Hintergrund, das Teil ganz im Bild.";
+"tips.basic.flaws" = "Nenne Mängel offen und zeig sie auf einem Foto: Das spart Rückfragen und Ärger.";
+"tips.basic.ship" = "Verschicke nach dem Verkauf zügig und heb den Einlieferungsbeleg auf.";
 "result.start" = "Verkauf starten";
 "result.disclaimer" = "Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden.";
 "condition.new_with_tags" = "Neu mit Etikett";
