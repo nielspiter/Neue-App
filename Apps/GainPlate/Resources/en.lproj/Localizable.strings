@@ -5341,8 +5341,8 @@
 /* GP-0178: verbrannte Kalorien getrennt (Masterplan Nr. 1, E10) */
 "gp178.bonus.separate" = "Does not count toward your daily goal. Activity and food stay separate.";
 /* GP-0201: privacy line on the camera screen (word for word from the data sheet in APP.md) */
-"gp201.capture.privacy" = "For analysis, the photo is re-encoded (at most 1280 pixels, without location or camera data) and sent via our relay to %@.";
-"gp201.capture.privacy.fine" = "For analysis, the photo is re-encoded (at most 2048 pixels, without location or camera data) and sent via our relay to %@.";
+"gp201.capture.privacy" = "For this, the photo is re-encoded (at most 1280 pixels, without location or camera data) and sent via our relay to %@.";
+"gp201.capture.privacy.fine" = "For this, the photo is re-encoded (at most 2048 pixels, without location or camera data) and sent via our relay to %@.";
 /* GP-0213: "today" in the spoken week line */
 "gp213.week.today" = "%@ (today)";
 /* GP-0216: spoken summary of the plan-versus-actual card */
