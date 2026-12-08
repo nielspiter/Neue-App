@@ -72,10 +72,12 @@ struct LargeTypeRow<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var size
     var alignment: VerticalAlignment = .center
     var spacing: CGFloat = 8
+    /// WW-0160: für Tests setzbar (sonst der Schalter der neuen Oberfläche).
+    var surfaceOn: Bool = NewSurface.isOn
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        let layout = LargeType.stacks(size)
+        let layout = LargeType.stacks(size, surfaceOn: surfaceOn)
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: spacing))
             : AnyLayout(HStackLayout(alignment: alignment, spacing: spacing))
         layout { content() }
@@ -87,9 +89,10 @@ private struct LargeTypeLineLimit: ViewModifier {
     @Environment(\.dynamicTypeSize) private var size
     let lines: Int
     let minimumScale: CGFloat
+    let surfaceOn: Bool
 
     func body(content: Content) -> some View {
-        if LargeType.stacks(size) {
+        if LargeType.stacks(size, surfaceOn: surfaceOn) {
             content.lineLimit(nil).fixedSize(horizontal: false, vertical: true)
         } else {
             content.lineLimit(lines).minimumScaleFactor(minimumScale)
@@ -99,7 +102,7 @@ private struct LargeTypeLineLimit: ViewModifier {
 
 extension View {
     /// WW-0154: statt `.lineLimit(n)` an Knopf-Texten.
-    func largeTypeLineLimit(_ lines: Int, minimumScale: CGFloat = 1) -> some View {
-        modifier(LargeTypeLineLimit(lines: lines, minimumScale: minimumScale))
+    func largeTypeLineLimit(_ lines: Int, minimumScale: CGFloat = 1, surfaceOn: Bool = NewSurface.isOn) -> some View {
+        modifier(LargeTypeLineLimit(lines: lines, minimumScale: minimumScale, surfaceOn: surfaceOn))
     }
 }

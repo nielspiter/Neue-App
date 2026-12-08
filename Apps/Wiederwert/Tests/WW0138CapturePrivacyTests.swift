@@ -12,7 +12,7 @@ final class WW0138CapturePrivacyTests: XCTestCase {
     func testPflichtZusatzDeutsch() throws {
         let line = try text("de")
         for part in ["nicht gespeichert", "nicht zum Training", "kurz vorhalten", "Zustimmung", "Vermittler", "Sprache", "Land",
-                     "eingibst", "ohne Orts- und Kameradaten", "%@"] {
+                     "dein Text", "ohne Orts- und Kameradaten", "%@"] {
             XCTAssertTrue(line.contains(part), part)
         }
     }
@@ -20,7 +20,7 @@ final class WW0138CapturePrivacyTests: XCTestCase {
     func testPflichtZusatzEnglisch() throws {
         let line = try text("en")
         for part in ["Not stored by us", "not used for training", "keep requests briefly", "consent", "relay", "language",
-                     "country", "enter yourself", "%@"] {
+                     "country", "your text", "%@"] {
             XCTAssertTrue(line.contains(part), part)
         }
     }
@@ -37,8 +37,8 @@ final class WW0138CapturePrivacyTests: XCTestCase {
     func testKurzUndGenau() throws {
         for lang in ["de", "en"] {
             let line = try text(lang)
-            XCTAssertLessThanOrEqual(line.count, 320, lang)
-            XCTAssertTrue(line.hasPrefix("Fotos") || line.hasPrefix("Photos"), lang)
+            XCTAssertLessThanOrEqual(line.count, 285, lang)
+            XCTAssertTrue(line.hasPrefix("Fotos") || line.hasPrefix("Photos"), lang)  // WW-0161: kürzer, Diktat zählt als „dein Text“
         }
     }
 }

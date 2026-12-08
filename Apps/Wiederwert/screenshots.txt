@@ -168,6 +168,7 @@ privat-w63b-ax3-verkauf-blatt -shotStage 2 -seedDemo YES -newSurface YES -startT
 # Nr. 2 und Nr. 4 nutzen die Kern-Schalter -shotCameraPreview und -shotCorrect; Nr. 5 springt mit -shotScrollTo subscription zu „Abo kündigen“.
 privat-beleg-1-zustimmung -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotConsent YES
 privat-beleg-2-kamera -shotStage 2 -seedDemo YES -newSurface YES -shotCameraPreview YES
+privat-beleg-2b-kamera-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -shotCameraPreview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-beleg-3a-ergebnis-anfang -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
 privat-beleg-3b-ergebnis-ende -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo end
 privat-beleg-4-korrigieren -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotCorrect YES
