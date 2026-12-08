@@ -5,4 +5,4 @@
 | Ziel | Prüfung Robustheit 8.12., Befund 2: In Stufe 2 mit kJ zeigten Balken und Achse kJ, der Satz „Ø … kcal“ und die gesprochene Tageszeile aber kcal. |
 | Umsetzung | `Z2Units.weekAverageText`; `NewProgressSummary.a11yDayLine(…, energy:)`; `NewProgressView` nutzt beides nur mit `Z2Units.isOn()`. Test `Z2Gp0215WeekEnergyUnitTests`. |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf GainPlate (8.12.2026), Zweig `claude/gp-0215-woche-einheit` (auf GP-0213 aufgebaut) |
-| Ergebnis | gebaut; PR nach dem Einmischen von PR 442 (GP-0213) |
+| Ergebnis | PR https://github.com/nielspiter/Neue-App/pull/444, CI läuft (nach `-X theirs` die Änderung an `NewProgressSummary` wieder eingesetzt) |
