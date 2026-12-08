@@ -14,6 +14,8 @@ struct EarningsPeriodCard: View {
         PlanCard(padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
                 Text(T("earn.period.title")).font(theme.font(.body, weight: .semibold))
+                    // WW-0136: Überschrift für den VoiceOver-Rotor.
+                    .sectionHeader()
                 segments(style: style)
                 VStack(alignment: .leading, spacing: 8) {
                     line(T("earn.period.revenue"), Money.format(result.revenue, cents: true))
@@ -40,9 +42,14 @@ struct EarningsPeriodCard: View {
     }
 
     private func line(_ label: String, _ value: String, strong: Bool = false) -> some View {
-        HStack(alignment: .firstTextBaseline) {
+        // WW-0136: bei größter Schrift Name und Betrag untereinander (sonst wird der Betrag gestaucht oder abgeschnitten).
+        let large = LargeType.stacks(typeSize)
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+        return layout {
             Text(label).font(theme.font(.body, weight: strong ? .semibold : .regular)).foregroundStyle(strong ? Color.primary : Color.quietText)
-            Spacer(minLength: 8)
+                .fixedSize(horizontal: false, vertical: true)
+            if !large { Spacer(minLength: 8) }
             Text(value).font(theme.font(.body, weight: .semibold)).monospacedDigit()
         }
     }
