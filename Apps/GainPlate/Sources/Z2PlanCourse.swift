@@ -4,7 +4,8 @@ import Foundation
 /// Plans vom Start (`GainPlan.startDate`, `startWeight`) mit dem geplanten Tempo (`weeklyGainKg`) bis zum Ziel
 /// (`targetWeight`, `goalDate`), danach gleichbleibend. Ist ist der geglättete Trend der Wiegungen (`WeightTrend.smooth`,
 /// eine Wahrheit). Der Abstand zwischen beiden wird schraffiert, der Weg nach heute bis zum Ziel bleibt sichtbar.
-/// Phasen und Körperfett auf derselben Kurve folgen in eigenen Paketen.
+/// GP-0210 (E14, Phasen): Beim Halten (auch Körperumbau) bleibt der Soll-Weg ab dem Phasenbeginn flach, beim Definieren
+/// folgt er dem kleinen Minus des Wochen-Abgleichs (`checkedPacePerWeek`) bis `defineUntil`. Körperfett folgt eigenem Paket.
 ///
 /// Schutz: nur mit Gewichtszahlen und erlaubter Prognose (`ProtectionGate` .forecast); im Schutzfall und zahlenarm gibt
 /// es keine Karte. Keine Wertung: der Satz nennt nur „über/unter dem Plan“ in kg, ohne Farbe für gut oder schlecht.
@@ -51,8 +52,24 @@ enum Z2PlanCourse {
         NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults)
     }
 
-    /// Soll-Gewicht an einem Tag: Start plus geplantes Tempo, nie über das Ziel hinaus; vor dem Start der Startwert.
+    /// Soll-Gewicht an einem Tag. Aufbau (und Abnehmen): Start plus geplantes Tempo, nie über das Ziel hinaus; vor dem
+    /// Start der Startwert. GP-0210: Halten und Definieren knicken ab `phaseSince` mit dem Tempo, gegen das auch der
+    /// Wochen-Abgleich misst (`checkedPacePerWeek`), damit Karte und Abgleich dasselbe sagen.
     static func sollKg(plan: GainPlan, at date: Date, calendar: Calendar = .current) -> Double {
+        guard plan.isMaintaining || plan.isDefining, let since = plan.phaseSince else {
+            return planPathKg(plan: plan, at: date, calendar: calendar)
+        }
+        let phaseStart: Date = calendar.startOfDay(for: since)
+        let day: Date = calendar.startOfDay(for: date)
+        guard day > phaseStart else { return planPathKg(plan: plan, at: date, calendar: calendar) }
+        var phaseEnd: Date = day
+        if plan.isDefining, let until = plan.defineUntil { phaseEnd = min(day, calendar.startOfDay(for: until)) }
+        let days: Double = Double(max(calendar.dateComponents([.day], from: phaseStart, to: phaseEnd).day ?? 0, 0))
+        return planPathKg(plan: plan, at: phaseStart, calendar: calendar) + plan.checkedPacePerWeek * days / 7
+    }
+
+    /// Der Weg des Plans ohne Phasen (bisherige Rechnung aus GP-0182).
+    static func planPathKg(plan: GainPlan, at date: Date, calendar: Calendar = .current) -> Double {
         let from: Date = calendar.startOfDay(for: plan.startDate)
         let to: Date = calendar.startOfDay(for: date)
         guard to > from, plan.weeklyGainKg > 0, plan.totalGain > 0 else { return plan.startWeight }
