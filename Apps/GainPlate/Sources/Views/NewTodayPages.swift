@@ -104,7 +104,8 @@ struct NewTodayPages<First: View>: View {
             if Z2MicroRings.isOn() {
                 // GP-0049 (D219): drei kleine Ringe statt reiner Zahlen, nur in Stufe 2.
                 Z2XxlStack(alignment: .top, spacing: style.spacing.s) {
-                    ForEach(Z2MicroRings.rings(from: micros, showsTargets: showsTargets), id: \.key) { ring in
+                    // GP-0179: ohne Natrium (Masterplan Nr. 1, E12).
+                    ForEach(Z2MicroRings.todayRings(from: micros, showsTargets: showsTargets), id: \.key) { ring in
                         Z2MicroRingView(ring: ring, style: style)
                     }
                 }
