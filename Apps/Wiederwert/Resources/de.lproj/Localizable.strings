@@ -965,5 +965,10 @@
 "allcheck.confirm" = "Bestätigen und weiter";
 "allcheck.done.one" = "Fertig: 1 Teil geprüft.";
 "allcheck.done.many" = "Fertig: %d Teile geprüft.";
+/* WW-0097: Preis-Vorliebe */
+"pricePref.title" = "Vorgewählter Preis";
+"pricePref.lower" = "Etwas günstiger";
+"pricePref.same" = "Marktwert";
+"pricePref.higher" = "Etwas teurer";
 /* WW-0096: eine große Zahl */
 "stack.ready.money" = "liegen bereit (deine bestätigten Preise, noch nicht verkauft)";
