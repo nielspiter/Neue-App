@@ -27,6 +27,8 @@ struct NewTodayView: View {
     @State private var selectedDay: Date?
     /// Blatt „Tagesübersicht“ (D30, Leitbild „Tagesscore“ ohne Punktzahl): Antippen des Rings.
     @State private var showsDaySheet = false
+    /// GP-0181: ganzer Kalender (Woche, Monat, Jahr).
+    @State private var showsCalendar = false
     /// GP-0175: Serie auf „Heute“ ausgeblendet.
     @AppStorage(Z2StreakSwitch.hiddenKey) private var streakHidden = false
     private var day: Date { NewTodayWeek.chosenDay(selectedDay) }
@@ -256,16 +258,45 @@ struct NewTodayView: View {
     // MARK: Kopf
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: style.spacing.xs) {
-            Text(isToday ? T("today.today") : day.formatted(.dateTime.weekday(.wide)))
-                .font(.largeTitle.weight(.bold))
-                .foregroundColor(style.primaryText.color)
-            Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                .font(.subheadline)
-                .foregroundColor(style.secondaryText.color)
+        HStack(alignment: .top, spacing: style.spacing.s) {
+            VStack(alignment: .leading, spacing: style.spacing.xs) {
+                Text(isToday ? T("today.today") : day.formatted(.dateTime.weekday(.wide)))
+                    .font(.largeTitle.weight(.bold))
+                    .foregroundColor(style.primaryText.color)
+                Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                    .font(.subheadline)
+                    .foregroundColor(style.secondaryText.color)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            // GP-0181 (Masterplan Nr. 1, E11): ganzer Kalender (Woche, Monat, Jahr) leicht einblenden, nur Stufe 2.
+            if calendarOn {
+                Button { showsCalendar = true } label: {
+                    Image(systemName: "calendar")
+                        .font(.title3)
+                        .foregroundColor(style.primaryText.color)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("gp181.open"))
+                .accessibilityHint(T("gp181.open.hint"))
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+        .sheet(isPresented: $showsCalendar) {
+            Z2CalendarSheet(dates: visibleMeals.map(\.date), selected: day) { picked in
+                selectedDay = Calendar.current.isDateInToday(picked) ? nil : Calendar.current.startOfDay(for: picked)
+            }
+        }
+    }
+
+    /// GP-0181: Kalender zum Zoomen und wochenweises Blättern der Leiste, nur Stufe 2.
+    private var calendarOn: Bool { Z2CalendarZoom.isOn() }
+
+    /// GP-0181: Wochenleiste um eine Woche verschieben (gleicher Wochentag, nie nach heute).
+    private func shiftStrip(_ weeks: Int) {
+        guard weeks != 0 else { return }
+        let moved: Date = Z2CalendarZoom.shiftWeek(day, by: weeks, today: .now)
+        Z2Motion.change { selectedDay = Calendar.current.isDateInToday(moved) ? nil : moved }
     }
 
     // MARK: Serie (GP-0117)
@@ -292,7 +323,8 @@ struct NewTodayView: View {
     /// Sieben Tage der Woche; Punkt = Tag hat Einträge, Ring = heute, gefüllt = gewählter Tag. Zeigt keine Zahlen.
     private var weekStrip: some View {
         // D241: Punkt und Ring aller sieben Tage in einem Durchgang über die Einträge.
-        let days: [Date] = NewTodayWeek.stripDays(containing: .now, stage2: isStage2)
+        // GP-0181: In Stufe 2 folgt die Leiste dem gewählten Tag (blättern per Wischen oder Kalender).
+        let days: [Date] = NewTodayWeek.stripDays(containing: calendarOn ? day : .now, stage2: isStage2)
         let info = NewTodayWeek.stripInfo(for: days, plan: planStore.plan, meals: meals)
         return HStack(spacing: style.spacing.xs) {
             ForEach(Array(days.enumerated()), id: \.element) { index, d in
@@ -302,8 +334,17 @@ struct NewTodayView: View {
         .frame(maxWidth: .infinity)
         // Sieben Kreise passen bei Bedienungshilfen-Schriftgrößen nicht nebeneinander; jeder Tag hat einen eigenen Vorlesetext.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .contentShape(Rectangle())
+        .simultaneousGesture(DragGesture(minimumDistance: 20).onEnded { value in
+            if calendarOn { shiftStrip(Z2CalendarZoom.swipeWeeks(translation: value.translation.width)) }
+        })
         .accessibilityElement(children: .contain)
         .accessibilityLabel(T("np45.week.a11y"))
+        .accessibilityHint(calendarOn ? T("gp181.week.hint") : "")
+        .accessibilityAdjustableAction { direction in
+            guard calendarOn else { return }
+            shiftStrip(direction == .increment ? 1 : -1)
+        }
     }
 
     private func weekDay(_ d: Date, has: Bool, progress: Double) -> some View {
