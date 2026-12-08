@@ -754,11 +754,8 @@ light
 # „Woher“ auch mit größter Schrift. Nummern mit Stufe 2 ohne gewähltes Ziel: 1 Sprache, 10 Woher.
 # Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-gp0120-]
 privat-gp0120-sprache-hell -shotStage 0 -newSurface YES -surfaceStage2 YES -shotQuestion 1
-privat-gp0120-woher-hell -shotStage 0 -newSurface YES -surfaceStage2 YES -shotQuestion 10
-privat-gp0120-woher-xxxl -shotStage 0 -newSurface YES -surfaceStage2 YES -shotQuestion 10 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 privat-gp0120-sprache-dunkel -shotStage 0 -newSurface YES -surfaceStage2 YES -shotQuestion 1
-privat-gp0120-woher-dunkel -shotStage 0 -newSurface YES -surfaceStage2 YES -shotQuestion 10
 light
 # GP-0199: Pflicht-Belegfotos (MESSLATTE „Belegfotos“) der neuen Oberfläche, Stufe 2, hell. 3, 4, 7, 8 stehen schon in der Liste
 # (privat-s2-foto-ergebnis-*, privat-gp0152-eintrag-detail-*, privat-s2-xxl-). Foto 2 (Kamera mit Datenschutz-Satz) braucht
