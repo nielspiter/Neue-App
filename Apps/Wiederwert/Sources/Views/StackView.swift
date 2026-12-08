@@ -27,6 +27,8 @@ struct StackView: View {
     @State private var stageFilter: StackFilter = .all
     /// WW-0092: Reihenfolge für „Alle prüfen“ (`nil` = Blatt zu).
     @State private var allCheckQueue: [ClosetItem]?
+    /// WW-0094: Karte „Deine Handschrift“ noch zeigen (nach Antwort sofort weg).
+    @State private var signatureAsk = true
     /// WW-0032 (nahe Fassung): Je Teil einmal gerechnet und gemerkt, damit der Stapel mit vielen Teilen flott bleibt.
     @State private var cache = StackDerivedCache()
     private var seasonHint: SeasonHint? { newSurface ? cache.season() : Selling.seasonHint(items) }
@@ -85,6 +87,10 @@ struct StackView: View {
                     hero
                     if newSurface, let failureNotice { QuietNoticeCard(notice: failureNotice, onAction: onFailureNotice) }
                     if let hint = seasonHint, hint.season.showsCard(surfaceOn: newSurface) { seasonCard(hint) }
+                    // WW-0094: einmal nach dem festen Satz am Ende jedes Inserats fragen (ab dem 3. übergebenen Teil).
+                    if signatureAsk, ListingSignature.shouldAsk(handedOver: ListingSignature.handedOverCount(items), surfaceOn: newSurface) {
+                        SignatureCard { signatureAsk = false }
+                    }
                     if newSurface {
                         if let item = stale.first,
                            let notice = QuietNotice.stale(of: item, wanted: staleReminder, showPrice: showPrice, withAction: true) {
@@ -183,7 +189,7 @@ struct StackView: View {
                             ShareLink(item: newSurface ? cache.csv() : Selling.csv(items), preview: SharePreview(T("csv.share"))) {
                                 Label(T("csv.export"), systemImage: "square.and.arrow.up")
                             }
-                            if AllCheck.offered(items, surfaceOn: newSurface) {
+                            if AllCheck.menuShown(itemCount: items.count, surfaceOn: newSurface) {
                                 // WW-0092: Teile mit offenen Angaben nacheinander prüfen.
                                 Button { allCheckQueue = AllCheck.queue(items) } label: {
                                     Label(T("allcheck.title"), systemImage: "checklist")
@@ -319,6 +325,14 @@ struct StackView: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 16) {
+            // WW-0096 (Soll Fassung 3, „eine große Zahl“): oben, was bereitliegt (nur selbst bestätigte Preise).
+            if newSurface, showPrice, let total = confirmedTotal {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(total).textRole(.figure).monospacedDigit()
+                    Text(T("stack.ready.money")).textRole(.note).foregroundStyle(Color.quietText)
+                }
+                .accessibilityElement(children: .combine)
+            }
             // Astra 4, E9: eine Zeile, die sagt, wie viele Teile jetzt jemanden brauchen. Antippen öffnet das erste davon.
             if items.isEmpty {
                 Text(T("stack.hero.empty"))
@@ -377,13 +391,16 @@ struct StackView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if showPrice, let total = confirmedTotal {
-                Divider()
-                HStack(alignment: .firstTextBaseline) {
-                    Text(T("stack.total")).font(theme.font(.body)).foregroundStyle(Color.quietText)
-                    Spacer()
-                    Text(total).font(theme.font(.body, weight: .semibold)).monospacedDigit()
+                // WW-0096: In der neuen Oberfläche steht die Summe schon groß oben; hier nur noch der Hinweis zu offenen Preisen.
+                if !newSurface {
+                    Divider()
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(T("stack.total")).font(theme.font(.body)).foregroundStyle(Color.quietText)
+                        Spacer()
+                        Text(total).font(theme.font(.body, weight: .semibold)).monospacedDigit()
+                    }
+                    .accessibilityElement(children: .combine)
                 }
-                .accessibilityElement(children: .combine)
                 // Nur Teile, deren Preis wirklich noch offen ist; „bewusst ohne Preis“ ist nicht offen.
                 let openPrices = newSurface ? cache.current.openPriceCount : items.filter { !$0.stage.isSold && Selling.priceUnconfirmed($0) }.count
                 if openPrices > 0 {
@@ -553,6 +570,8 @@ struct StackItemView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+                // WW-0088: Fotos des Teils, mit Galerie-Mehrfachwahl bis 10.
+                if NewSurface.isOn { ItemPhotosCard(item: item) }
                 if NewSurface.isOn, let shareNotice {
                     QuietNoticeCard(notice: shareNotice, surfaced: true) { action in
                         if action == .openSettings { ShareFailure.openSettings() } else { self.shareNotice = nil }
