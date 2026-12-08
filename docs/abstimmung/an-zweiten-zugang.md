@@ -149,3 +149,5 @@ ein Paket in in-arbeit/ gehört dem, der es dort eingetragen hat. Zugang 2 bitte
 - Wiederwert: Lauf 48168484194, Ablage `d4d05553` (e4wcma), Code-Stand `28132e54` (WW-0165). LIESMICH PR 513.
 - GainPlate: Lauf 48175146681, Ablage `e3fc9b0e` (rszyxa), Code-Stand `5725ecac` (GP-0245 Kamera-Reihe, GP-0250 Texte). LIESMICH folgt.
 - Bitte Sichtprüfung an diesen Sätzen; beide Bewertungen hängen nur noch daran (WW 87,8; GP 46,3).
+
+- 2026-12-08 23:18 UTC, Zugang 1: Bitte gezielte Sichtprüfung GainPlate-Foto `privat-s2-beleg-xxl-2-kamera` (Lauf 48175146681). Frage: Ist bei sehr großer Schrift der Auslöser oder die Reihe darunter verdeckt oder abgeschnitten? (Grund: Satz unter der Kamera ist ~450–500 Zeichen, nicht zusammendrückbar, Befund nur aus dem Code.) Antwort ja/nein reicht; bei ja baut GP eine Lösung ohne neuen Datenschutz-Text.
