@@ -287,7 +287,8 @@ jobs:
   nochmal:
     name: Abgebrochene Teile einmal neu versuchen
     needs: [plan, bauen, shots, sammeln]
-    if: ${{ !cancelled() && inputs.wiederholung != '1' && needs.plan.outputs.apps != '[]' && (needs.bauen.result == 'cancelled' || needs.shots.result == 'cancelled' || needs.shots.result == 'failure') }}
+    # always() statt !cancelled(): Ein Mac-Job, der keinen Mac bekam, ließ cancelled() wahr werden (8.12., Lauf 48063147429).
+    if: ${{ always() && inputs.wiederholung != '1' && needs.plan.outputs.apps != '[]' && (needs.bauen.result == 'cancelled' || needs.shots.result == 'cancelled' || needs.shots.result == 'failure') }}
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -300,6 +301,9 @@ jobs:
           ANZAHL: ${{ needs.plan.outputs.anzahl }}
           BAU_OK: ${{ needs.bauen.result }}
         run: |
+          # Hat ein neuerer Foto-Lauf auf diesem Zweig diesen abgelöst, nichts tun (sonst bricht der zweite Versuch ihn ab).
+          neuer=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/screenshots.yml/runs?branch=$GITHUB_REF_NAME&per_page=5" --jq "[.workflow_runs[] | select(.id > $RUN)] | length")
+          [ "$neuer" = "0" ] || { echo "Neuerer Foto-Lauf vorhanden, kein zweiter Versuch."; exit 0; }
           jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs?per_page=100" --jq '.jobs')
           vor=""
           if [ "$BAU_OK" = "cancelled" ]; then
