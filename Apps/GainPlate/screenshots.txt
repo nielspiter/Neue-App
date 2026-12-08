@@ -136,7 +136,7 @@ light
 14i-willkommen -shotStage 0 -shotWelcome YES
 14j-sicherung-vorschau -shotStage 0 -shotWelcome YES -shotRestore preview
 14k-sicherung-eingelesen -shotStage 2 -seedDemo YES -startTab profile -shotRestore done
-14k-suche-fastentag -shotStage 2 -seedDemo YES -startTab profile -settingsSearch Fastentag
+14k-suche-nichts-gegessen -shotStage 2 -seedDemo YES -startTab profile -settingsSearch gegessen
 16a-foto-knopf-premium -shotStage 2 -seedDemo YES -shotFree YES
 16b-foto-premium-erklaerung -shotStage 2 -seedDemo YES -shotFree YES -shotPremiumInfo photoEstimate
 16c-tagesgrenze-premium -shotStage 2 -seedDemo YES -shotDailyCap YES

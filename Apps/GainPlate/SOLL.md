@@ -164,7 +164,7 @@ eine Folge wäre dort eine Erweiterung um weitere Knickpunkte. Bauvorschlag nach
 | X5 | Rückfragen der KI, wo es ohne geht (E7) | Anteil der Ergebnisse mit Rückfrage im Messlauf | **teilweise**; hängt mit **F5** zusammen | Regel im Vermittler (höchstens eine, meist keine); Anteil nicht gemessen |
 | X6 | Konto, Freunde und Gruppen, fremde Werbung, Tracking (E2, E10) | Durchsicht, Datenblatt, Netz-Mitschnitt | **teilweise** | Datenblatt `APP.md` (keine Werbe- oder Analyse-Dienste); Mitschnitt am iPhone fehlt |
 | X7 | Vitaminlisten (E10) | Keine langen Vitaminlisten auf Heute und Fortschritt | **offen, Umfang als F13 vorgeschlagen** | Vitamine in `NutrientOverviewView` (`Views/NutrientViews.swift:52`) und auf „Plan fertig“ (`Z2PlanMicros`, `Views/PlanRevealView.swift:176`) |
-| X8 | Fasten als eigene Kategorie (E10) | Kein Fasten-Modus, kein Wort „Fastentag“ | **teilweise** | Umsetzungsplan, Prüfung 8.12. (nur „nichts gegessen“); nicht am Foto geprüft |
+| X8 | Fasten als eigene Kategorie (E10) | Kein Fasten-Modus, kein Wort „Fastentag“ | **erfüllt** | Kein Textwert DE/EN nennt Fasten (GP-0247, Wächter-Test `Z2Gp0247NoFastingWordTests`, grün in Lauf 48127997334); Eintrag heißt „Nichts gegessen“ |
 
 ## Vorlagen-Blatt (Messlatte Nr. 34)
 
