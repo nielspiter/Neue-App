@@ -378,6 +378,8 @@ privat-s2-eintragen-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEn
 privat-s2-eintragen-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 YES
 privat-s2-foto-ergebnis-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
 privat-s2-foto-ergebnis-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES
+privat-s2-foto-ergebnis-s2-dunkel-2-posten -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES -shotScrollTo items
+privat-s2-foto-ergebnis-s2-dunkel-3-ende -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES -shotScrollTo end
 privat-s2-fotoseite-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -shotPhotoPrivacy YES
 privat-s2-fotoseite-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -shotPhotoPrivacy YES -surfaceStage2 YES
 privat-s2-suche-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES
@@ -660,6 +662,9 @@ privat-s2-xxl-eintragen -shotStage 2 -seedDemo YES -newSurface YES -shotEntryCho
 privat-s2-xxl-fortschritt -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-s2-xxl-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-s2-xxl-bmi -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -z2BmiSheet YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-s2-xxl-ergebnis-1-oben -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-s2-xxl-ergebnis-2-posten -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES -shotScrollTo items -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-s2-xxl-ergebnis-3-ende -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES -shotScrollTo end -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # GP-0150 (D303) Größte Schrift auf den neuen Seiten: Kalender, Serien-Blatt, Zeitraum-Chips im Gewichtsverlauf, Tempo-Seite, Heute-Ideen. Hell, privat.
 privat-xxl-kalender -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab diary -openCalendar YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-xxl-serie-blatt -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotStreakSheet YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
