@@ -522,6 +522,14 @@ private struct NewProfileSubpage: View {
             if Z2ConsentLink.shows(pages: pages, on: Z2ConsentLink.isOn()) {
                 Z2ConsentSection()
             }
+            // GP-0194: alle übrigen Einstellungen der alten Oberfläche, eine Ebene tiefer (nur Stufe 2).
+            if showsLanguage, Z2MoreSettings.isOn() {
+                NavigationLink {
+                    Z2MoreSettingsView()
+                } label: {
+                    PurposeRow(title: T("gp194.title"), purpose: T("gp194.d"), systemImage: "slider.horizontal.3")
+                }
+            }
             // GP-0174: zahlenarme Ansicht (E-31) als eigene Zeile, nur Stufe 2 (vorher ohne Weg in der neuen Oberfläche).
             if showsLanguage, Z2FewNumbersLink.isOn() {
                 NavigationLink {
