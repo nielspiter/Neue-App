@@ -38,7 +38,7 @@ Bauzweig `claude/project-thread-rszyxa`, nur `Apps/GainPlate/`, Stufe 2 nur übe
 | GP-0177–0182 | Rückbau E10/E12/E13 und Neubau E11/E14 (Kalender, Soll/Ist), gebaut 8.12., in CI-Reihenfolge |
 
 ## Vorbereitung der Blöcke
-- Block 1 (9.–13.12.): Fragebogen Durchlauf 1 mit F1–F12 (fertig: `docs/masterplan/fragebogen/GainPlate-Durchlauf-01.html`, Artefakt https://claude.ai/artifact/4kK17HVWn9vEr9CagcZR5m, Antworten in Sammlung `antworten`), Kachel-Varianten (E12), Vorschlag Wochen-Anpassung (F2), Preis-Vorschlag (F9), Hinweis Guthaben KI-Prüflauf.
+- Block 1 (9.–13.12.): Fragebogen Durchlauf 1 mit F1–F12 (fertig: `docs/masterplan/fragebogen/GainPlate-Durchlauf-01.html`, Artefakt https://claude.ai/artifact/4kK17HVWn9vEr9CagcZR5m, Antworten in Sammlung `antworten`), Kachel-Varianten (E12, fertig: `docs/masterplan/fragebogen/GainPlate-Heute-Varianten.html`, Artefakt https://claude.ai/artifact/DLu5sL4BGxTZSMDay2ScLv, im Fragebogen als F7 A/B/C), Vorschlag Wochen-Anpassung (F2), Preis-Vorschlag (F9), Hinweis Guthaben KI-Prüflauf.
 - Block 2 (19.–23.12.): Test-Fassung (TestFlight), Modellvergleich für F3.
 - Block 4 (15.–20.1.): Ergebnis KI-Prüflauf auf einer Seite.
 
