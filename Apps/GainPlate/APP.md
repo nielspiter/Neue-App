@@ -16,8 +16,8 @@ Medizinprodukt und die Gesundheitshinweise bestätigt hat; deshalb keine Tempo-,
 
 ## Abos (in App Store Connect angelegt, Lauf 46198174444)
 
-- `gainplate.premium.yearly` (29,99 €; Monat 8,99 €, Niels 6.12.), 14 Tage gratis testen
-- `gainplate.premium.monthly` (5,99 €), 14 Tage gratis testen
+- `gainplate.premium.yearly` (29,99 €; Monat 8,99 €, Niels 6.12.), 7 Tage gratis testen (Masterplan Nr. 1, E5)
+- `gainplate.premium.monthly` (5,99 €), 7 Tage gratis testen (Masterplan Nr. 1, E5)
 - Gratis-Test: alle Abos
 - Angebot „Gratis-Monat“ (1 Monat gratis) für beide Abos, nur für neue oder frühere Abonnenten, ersetzt den Test. Einlösbare Codes gibt es erst nach dem Start im App Store.
 - Bezahlmodell (Entscheidung 30.11.2026): ohne Abo für immer gratis, was keine KI braucht; Foto- und Text-Schätzung nur im Test und mit Premium (faire Grenze: im Test 5, im Abo 8 am Tag, nur auf dem iPhone gezählt; Festlegung 2.12.2026 zur Kostenbegrenzung, Hinweis erst ab der 4. bzw. 6.). Umsetzung: `Sources/PremiumRules.swift`.

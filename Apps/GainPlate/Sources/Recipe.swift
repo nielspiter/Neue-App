@@ -38,8 +38,8 @@ enum Recipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "gainplate.premium.yearly",
             monthlyID: "gainplate.premium.monthly",
-            // 14 Tage Test (Entscheidung 30.11.2026); in App Store Connect als Einführungsangebot „2 Wochen gratis“.
-            trialDays: 14,
+            // 7 Tage Test (Masterplan Nr. 1, E5, 7.12.2026; vorher 14 Tage); in App Store Connect als Einführungsangebot „1 Woche gratis“.
+            trialDays: 7,
             // Beispielpreise nur für Bildschirmfotos, gleich wie in docs/PREISE.md (5,99 € Monat, 30,99 € Jahr).
             sampleYearlyPrice: 30.99,
             sampleMonthlyPrice: 5.99
