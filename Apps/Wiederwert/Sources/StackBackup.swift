@@ -1,0 +1,160 @@
+import Foundation
+import SwiftData
+
+/// WW-0110 (Soll F8, Fehlerliste „Daten einsperren“): Sicherung des ganzen Stapels als eine Datei, ohne Server.
+/// „Sicherung erstellen“ schreibt alle Teile mit Fotos, Preisen, Einkaufspreisen und Verkäufen in eine JSON-Datei, die der
+/// Nutzer selbst über das Teilen-Menü ablegt (z. B. in „Dateien“). „Sicherung einlesen“ liest so eine Datei wieder ein,
+/// etwa auf einem neuen iPhone. Nichts davon geht an Wiederwert oder den Vermittler. Reine Regeln, damit Tests sie prüfen.
+enum StackBackup {
+    static let appName = "Wiederwert"
+    static let version = 1
+
+    struct File: Codable, Equatable {
+        var app: String
+        var version: Int
+        var createdAt: Date
+        var items: [Item]
+    }
+
+    /// Alle gespeicherten Felder eines Teils (`ClosetItem`). Neue Felder am Modell gehören hierher; der Test
+    /// `WW0110BackupTests.testJedesFeldIstGesichert` vergleicht die Liste mit `Models.swift`.
+    struct Item: Codable, Equatable {
+        var id: UUID
+        var createdAt: Date
+        var title: String
+        var brand: String
+        var analysisData: Data?
+        var photo: Data?
+        var studioPhoto: Data?
+        var useStudioPhoto: Bool
+        var croppedPhoto: Data?
+        var stageRaw: Int
+        var strategyRaw: String
+        var askingPrice: Double
+        var priceOrigin: String
+        var marketplace: String
+        var listedAt: Date?
+        var soldAt: Date?
+        var soldPrice: Double
+        var shippedAt: Date?
+        var listingReadyAt: Date?
+        var parcelSize: String
+        var shippingIncluded: Bool
+        var confirmedFactsRaw: String
+        var priceKindRaw: String
+        var quantity: Int
+        var lengthCm: Double
+        var widthCm: Double
+        var heightCm: Double
+        var purchasePrice: Double
+        var onlinePlatformsRaw: String
+        var soldPlatformRaw: String
+        var removedPlatformsRaw: String
+        var listedBoersenRaw: String
+        var listingsData: Data?
+        var scanPhotosData: Data?
+
+        init(_ item: ClosetItem) {
+            id = item.id; createdAt = item.createdAt; title = item.title; brand = item.brand
+            analysisData = item.analysisData; photo = item.photo; studioPhoto = item.studioPhoto
+            useStudioPhoto = item.useStudioPhoto; croppedPhoto = item.croppedPhoto; stageRaw = item.stageRaw
+            strategyRaw = item.strategyRaw; askingPrice = item.askingPrice; priceOrigin = item.priceOrigin
+            marketplace = item.marketplace; listedAt = item.listedAt; soldAt = item.soldAt; soldPrice = item.soldPrice
+            shippedAt = item.shippedAt; listingReadyAt = item.listingReadyAt; parcelSize = item.parcelSize
+            shippingIncluded = item.shippingIncluded; confirmedFactsRaw = item.confirmedFactsRaw
+            priceKindRaw = item.priceKindRaw; quantity = item.quantity; lengthCm = item.lengthCm; widthCm = item.widthCm
+            heightCm = item.heightCm; purchasePrice = item.purchasePrice; onlinePlatformsRaw = item.onlinePlatformsRaw
+            soldPlatformRaw = item.soldPlatformRaw; removedPlatformsRaw = item.removedPlatformsRaw
+            listedBoersenRaw = item.listedBoersenRaw; listingsData = item.listingsData; scanPhotosData = item.scanPhotosData
+        }
+
+        /// Alle Felder auf ein Teil schreiben (auch Name und Auswertung, so wie gesichert).
+        func write(to item: ClosetItem) {
+            item.id = id; item.createdAt = createdAt; item.title = title; item.brand = brand
+            item.analysisData = analysisData; item.photo = photo; item.studioPhoto = studioPhoto
+            item.useStudioPhoto = useStudioPhoto; item.croppedPhoto = croppedPhoto; item.stageRaw = stageRaw
+            item.strategyRaw = strategyRaw; item.askingPrice = askingPrice; item.priceOrigin = priceOrigin
+            item.marketplace = marketplace; item.listedAt = listedAt; item.soldAt = soldAt; item.soldPrice = soldPrice
+            item.shippedAt = shippedAt; item.listingReadyAt = listingReadyAt; item.parcelSize = parcelSize
+            item.shippingIncluded = shippingIncluded; item.confirmedFactsRaw = confirmedFactsRaw
+            item.priceKindRaw = priceKindRaw; item.quantity = quantity; item.lengthCm = lengthCm; item.widthCm = widthCm
+            item.heightCm = heightCm; item.purchasePrice = purchasePrice; item.onlinePlatformsRaw = onlinePlatformsRaw
+            item.soldPlatformRaw = soldPlatformRaw; item.removedPlatformsRaw = removedPlatformsRaw
+            item.listedBoersenRaw = listedBoersenRaw; item.listingsData = listingsData; item.scanPhotosData = scanPhotosData
+        }
+    }
+
+    enum Failure: Error, Equatable {
+        /// Keine Wiederwert-Sicherung (andere Datei, kaputt).
+        case unreadable
+        /// Von einer neueren Wiederwert-Fassung.
+        case tooNew
+    }
+
+    /// Ergebnis des Einlesens.
+    struct Outcome: Equatable {
+        var added: Int
+        /// Schon vorhanden (gleiche Kennung): bleibt unverändert, nichts wird überschrieben.
+        var skipped: Int
+    }
+
+    static func make(_ items: [ClosetItem], now: Date) -> File {
+        File(app: appName, version: version, createdAt: now, items: items.map(Item.init))
+    }
+
+    static func encode(_ file: File) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return try encoder.encode(file)
+    }
+
+    static func decode(_ data: Data) throws -> File {
+        guard let file = try? JSONDecoder().decode(File.self, from: data), file.app == appName else { throw Failure.unreadable }
+        guard file.version <= version else { throw Failure.tooNew }
+        return file
+    }
+
+    /// Neue Teile anlegen; schon vorhandene (gleiche Kennung) bleiben, wie sie sind. Vorhandene Daten gehen nie verloren.
+    static func restore(_ file: File, existing: Set<UUID>, make: (Item) -> ClosetItem) -> (items: [ClosetItem], outcome: Outcome) {
+        var seen = existing
+        var created: [ClosetItem] = []
+        for entry in file.items where !seen.contains(entry.id) {
+            seen.insert(entry.id)
+            created.append(make(entry))
+        }
+        return (created, Outcome(added: created.count, skipped: file.items.count - created.count))
+    }
+
+    /// Ein Teil aus einem gesicherten Eintrag bauen.
+    static func item(from entry: Item) -> ClosetItem {
+        let item = ClosetItem(restoringID: entry.id)
+        entry.write(to: item)
+        return item
+    }
+
+    /// Dateiname mit Datum, z. B. „Wiederwert-Sicherung-2026-12-08.json“.
+    static func fileName(now: Date, calendar: Calendar = .current) -> String {
+        let c = calendar.dateComponents([.year, .month, .day], from: now)
+        return String(format: "Wiederwert-Sicherung-%04d-%02d-%02d.json", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    /// Datei im Zwischenordner schreiben (für das Teilen-Menü). Gibt die Adresse zurück.
+    static func writeTemporary(_ items: [ClosetItem], now: Date) throws -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName(now: now))
+        try encode(make(items, now: now)).write(to: url, options: .atomic)
+        return url
+    }
+
+    /// Einlesen in die App-Daten.
+    @MainActor
+    static func read(_ url: URL, into context: ModelContext) throws -> Outcome {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let file = try decode(try Data(contentsOf: url))
+        let existing = Set(((try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []).map(\.id))
+        let result = restore(file, existing: existing, make: item(from:))
+        result.items.forEach(context.insert)
+        try context.save()
+        return result.outcome
+    }
+}

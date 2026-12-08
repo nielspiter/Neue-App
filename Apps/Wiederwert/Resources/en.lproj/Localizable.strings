@@ -475,10 +475,15 @@
 "boerse.assist.listedToggle" = "Listed on %@";
 "boerse.assist.again" = "Start over";
 "boerse.assist.copied" = "Copied";
+/* WW-0103 */
+"boerse.assist.more" = "Show more";
+"boerse.assist.less" = "Show less";
 "boerse.assist.copiedMark" = "copied";
 "boerse.assist.tapWord" = "Tap exactly this word on %@.";
 "boerse.assist.ownWord" = "Wiederwert's wording: pick the matching option on %@ yourself.";
 "boerse.assist.probableWord" = "Probably called this on %@ – please compare.";
+/* WW-0116 */
+"boerse.assist.aiCategory" = "AI suggestion for %@ – please check and pick it yourself on the marketplace.";
 "boerse.assist.notCopied" = "%@ fills in this field itself.";
 "boerse.assist.appStore" = "Get the app on the App Store";
 "boerse.assist.appNotOpened" = "The %@ app did not open, so the website did.";
@@ -559,6 +564,11 @@
 "stack.ready.money" = "ready to sell (your confirmed prices, not yet sold)";
 /* WW-0091: Preise für mehrere Teile */
 "bulkPrice.title" = "Adjust prices";
+/* WW-0113 */
+"bulkSuggest.title" = "%d items have been waiting a while";
+"bulkSuggest.body" = "Online for more than %d days without a sale. Look at the prices together? You see every new price before anything changes.";
+"bulkSuggest.open" = "Look at prices";
+"bulkSuggest.later" = "Not now";
 "bulkPrice.change" = "Change";
 "bulkPrice.none" = "None";
 "bulkPrice.suggest" = "Suggestion for slow sellers";
@@ -914,6 +924,18 @@
 "crop.hint" = "Drag the frame or a corner. The original is kept.";
 "crop.area.a11y" = "Section, drag to move";
 "crop.handle.a11y" = "Corner, drag to resize";
+/* WW-0109 */
+"crop.area.value" = "%1$d %% wide, %2$d %% high";
+"crop.area.hint" = "Swipe up or down: larger or smaller. More actions: move.";
+"crop.move.up" = "Move up";
+"crop.move.down" = "Move down";
+"crop.move.left" = "Move left";
+"crop.move.right" = "Move right";
+"crop.reset.area" = "Whole photo";
+"crop.corner.topLeft" = "Top left corner";
+"crop.corner.topRight" = "Top right corner";
+"crop.corner.bottomLeft" = "Bottom left corner";
+"crop.corner.bottomRight" = "Bottom right corner";
 "handover.flawPhoto" = "The text names the flaw: %1$@. Upload a photo of it on %2$@ too.";
 "profile.stale" = "Remind me of slow sellers";
 "profile.stale.note" = "Only if you switch this on: once, 14 days after you confirmed a listing as online.";
@@ -1057,6 +1079,17 @@
 /* WW-0084: Sicherheitsrahmen fürs Verbinden mit Börsen */
 "safety.title" = "Connect to marketplaces";
 "safety.profile.note" = "Emergency switch, per-marketplace switch, consent and daily limit";
+/* WW-0110 */
+"backup.title" = "Backup";
+"backup.profile.note" = "Save your stack as a file, e.g. for a new iPhone";
+"backup.lead" = "Save your whole stack as one file: all items with photos, prices, purchase prices and sales. On a new iPhone, read it back in here.";
+"backup.privacy" = "The file is only made when you tap and only goes where you put it from the share menu, e.g. in Files. Wiederwert does not receive it.";
+"backup.make" = "Create backup (%d items)";
+"backup.read" = "Read backup";
+"backup.read.note" = "Items already in your stack stay unchanged.";
+"backup.read.done" = "Read in: %1$d new, %2$d already there.";
+"backup.tooNew" = "This backup comes from a newer version of Wiederwert. Please update the app first.";
+"backup.failed" = "That did not work. Is it a Wiederwert backup? Please try again.";
 "safety.allOff" = "Connecting fully off (emergency switch)";
 "safety.allOff.note" = "Wiederwert then fills in nothing on any marketplace. Copying and sharing still work.";
 "safety.lead" = "Wiederwert fills in the marketplace form in a window inside the app. At most %d listings a day per marketplace.";

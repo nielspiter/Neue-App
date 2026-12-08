@@ -8,6 +8,7 @@ import PhotoCore
 /// Ohne eigene Animationen (Bewegung nur über `WWMotion`; hier ändert sich nichts animiert).
 struct BoerseAssistantCard: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Bindable var item: ClosetItem
     let confirmed: Set<String>
     let edits: [String: String]
@@ -53,14 +54,21 @@ struct BoerseAssistantCard: View {
 
     private func row(_ boerse: Boerse) -> some View {
         let listed = item.isListed(on: boerse.id)
+        // WW-0103: Name und Stand bei größter Schrift untereinander.
+        let large = LargeType.stacks(dynamicTypeSize)
+        let inner = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
         return HStack(spacing: 12) {
             Image(systemName: listed ? "checkmark.circle.fill" : "circle")
                 .foregroundStyle(listed ? theme.accent : Color.quietText)
                 .accessibilityHidden(true)
-            Text(boerse.name).font(theme.font(.body))
-            Spacer(minLength: 8)
-            Text(listed ? T("boerse.card.listed") : T("boerse.card.open"))
-                .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+            inner {
+                Text(boerse.name).font(theme.font(.body))
+                    .fixedSize(horizontal: false, vertical: true)
+                if !large { Spacer(minLength: 8) }
+                Text(listed ? T("boerse.card.listed") : T("boerse.card.open"))
+                    .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+            }
+            if large { Spacer(minLength: 0) }
             Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Color.quietText)
                 .accessibilityHidden(true)
         }
@@ -75,6 +83,9 @@ struct BoerseAssistantCard: View {
 /// Kopiert wird nur in die Zwischenablage dieses Geräts, mit Ablauf (`BoerseClipboard`); übertragen wird nichts.
 struct BoerseAssistantView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// WW-0103: Beschreibung aufgeklappt („Mehr zeigen“).
+    @State private var descriptionOpen = false
     @Environment(\.dismiss) private var dismissView
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     let boerse: Boerse
@@ -269,8 +280,13 @@ struct BoerseAssistantView: View {
     // MARK: Zeilen
 
     private func stepRow(_ step: BoerseStep, done: Bool, style: SurfaceStyle) -> some View {
-        VStack(alignment: .leading, spacing: style.spacing.xs) {
-            HStack(alignment: .firstTextBaseline, spacing: style.spacing.s) {
+        // WW-0103: Feldname und „Kopieren“ bei größter Schrift untereinander.
+        let large = LargeType.stacks(dynamicTypeSize)
+        let head = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: style.spacing.xs))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: style.spacing.s))
+        let isDescription = step.field == .description
+        return VStack(alignment: .leading, spacing: style.spacing.xs) {
+            head {
                 Text(BoerseAssistant.fieldName(step.field))
                     .textRole(.note)
                     .foregroundColor(style.secondaryText.color)
@@ -280,7 +296,7 @@ struct BoerseAssistantView: View {
                         .foregroundColor(style.accent.color)
                         .accessibilityLabel(T("boerse.assist.copiedMark"))
                 }
-                Spacer(minLength: 0)
+                if !large { Spacer(minLength: 0) }
                 if step.copies {
                     TextButton(copiedField == step.field ? T("boerse.assist.copied") : T("plan.copy"), systemImage: "doc.on.doc") {
                         Haptics.tick()
@@ -292,8 +308,15 @@ struct BoerseAssistantView: View {
             Text(step.value)
                 .textRole(step.copies ? .body : .bodyStrong)
                 .foregroundColor(style.primaryText.color)
-                .lineLimit(step.field == .description ? 6 : nil)
+                .lineLimit(LargeType.lineLimit(isDescription: isDescription, expanded: descriptionOpen))
                 .fixedSize(horizontal: false, vertical: true)
+            // WW-0103: Der Verkäufer sieht, was er kopiert: lange Beschreibung mit „Mehr zeigen“ statt fester Grenze.
+            if isDescription, LargeType.offersMore(step.value) {
+                TextButton(T(descriptionOpen ? "boerse.assist.less" : "boerse.assist.more")) {
+                    Haptics.tick()
+                    descriptionOpen.toggle()
+                }
+            }
             if !step.copies {
                 Text(hint(for: step))
                     .textRole(.note)
@@ -312,6 +335,7 @@ struct BoerseAssistantView: View {
         case .boerseWord: return T("boerse.assist.tapWord", boerse.name)
         case .boerseWordUnverified: return T("boerse.assist.probableWord", boerse.name)
         case .appText: return T("boerse.assist.ownWord", boerse.name)
+        case .aiSuggestion: return T("boerse.assist.aiCategory", boerse.name)
         }
     }
 
