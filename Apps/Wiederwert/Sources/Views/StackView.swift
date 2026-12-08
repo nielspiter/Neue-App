@@ -25,6 +25,8 @@ struct StackView: View {
     @State private var seasonOnly = false
     /// WW-0036 (nahe Fassung): gewählter Filter nach Stand über der Liste, wie „Meine Anzeigen“.
     @State private var stageFilter: StackFilter = .all
+    /// WW-0082: Häkchen-Tafel Teile × Börsen.
+    @State private var showBoard = false
     /// WW-0092: Reihenfolge für „Alle prüfen“ (`nil` = Blatt zu).
     @State private var allCheckQueue: [ClosetItem]?
     /// WW-0094: Karte „Deine Handschrift“ noch zeigen (nach Antwort sofort weg).
@@ -147,6 +149,10 @@ struct StackView: View {
             .screenBackground()
             .navigationTitle(T("stack.title"))
             .navigationDestination(item: $opened) { StackItemView(item: $0).id($0.id) }
+            // WW-0082: Häkchen-Tafel.
+            .sheet(isPresented: $showBoard) {
+                BoerseBoardSheet(items: items)
+            }
             // WW-0092: „Alle prüfen“.
             .sheet(isPresented: Binding(get: { allCheckQueue != nil }, set: { if !$0 { allCheckQueue = nil } })) {
                 AllCheckSheet(queue: allCheckQueue ?? [])
@@ -194,6 +200,12 @@ struct StackView: View {
                         Menu {
                             ShareLink(item: newSurface ? cache.csv() : Selling.csv(items), preview: SharePreview(T("csv.share"))) {
                                 Label(T("csv.export"), systemImage: "square.and.arrow.up")
+                            }
+                            if newSurface, !items.isEmpty, BoerseSetup.isDone(), !BoerseSetup.load().chosen.isEmpty {  // WW-0101: ohne Entschlüsseln
+                                // WW-0082: mehrere Teile bei mehreren Börsen einstellen (Häkchen-Tafel).
+                                Button { showBoard = true } label: {
+                                    Label(T("board.menu"), systemImage: "square.grid.3x3")
+                                }
                             }
                             if AllCheck.menuShown(itemCount: items.count, surfaceOn: newSurface) {
                                 // WW-0092: Teile mit offenen Angaben nacheinander prüfen.
