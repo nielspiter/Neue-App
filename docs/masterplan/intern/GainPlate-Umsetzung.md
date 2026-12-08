@@ -113,3 +113,7 @@ Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schli
   (`Views/QuickAddView.swift:793`). Ob eine fremde Kennzeichnung unter E10 fällt, ist eine Auslegung; nicht gebaut,
   dem Koordinator gemeldet (Kandidat für den nächsten Fragebogen, Bau wäre wie GP-0177 mit Schalter).
 - Ohne Befund: E11, E12 (Rest an F7), E13, E15 (Art an F2), E16, E6; E3/E5/E7/E8/E9 hängen an F-Fragen, Kern oder Messungen.
+- Lehre 8.12. 11:45 (klein, für das Handbuch): Bei gestapelten Zweigen (GP-0215 auf GP-0213) wirft `git merge -X theirs`
+  nach dem Squash-Einmischen auch die eigene Änderung in einer gemeinsam geänderten Zeile weg (hier
+  `a11yDayLine(…, energy:)`). Nach jedem `-X theirs` den Diff gegen den Zielzweig auf vollständige Paketdateien prüfen
+  (`git diff origin/<ziel> --stat`) und Fehlendes wieder einsetzen, bevor gepusht wird.
