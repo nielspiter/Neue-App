@@ -74,6 +74,7 @@ struct BoerseConsentSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(T("safety.consent.title", boerse.name)).textRole(.title)
                         .fixedSize(horizontal: false, vertical: true)
+                        .sectionHeader()
                     ForEach(BoerseSafetyText.points(for: boerse), id: \.self) { point in
                         Label(point, systemImage: "checkmark.shield")
                             .textRole(.body)

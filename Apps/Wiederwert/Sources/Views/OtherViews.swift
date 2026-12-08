@@ -150,6 +150,7 @@ struct EarningsView: View {
                         PlanCard(padding: 16) {
                             VStack(alignment: .leading, spacing: 12) {
                                 Text(T("months.title")).font(theme.font(.body, weight: .semibold))
+                                    .sectionHeader()
                                 HStack(alignment: .bottom, spacing: 8) {
                                     ForEach(months) { month in
                                         VStack(spacing: 8) {

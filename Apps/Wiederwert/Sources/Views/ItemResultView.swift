@@ -173,6 +173,7 @@ struct ItemResultView: View {
                             onRetake()
                         } label: {
                             Label(T(ResultHead.putAwayShortKey), systemImage: "tray.and.arrow.down")
+                                .wordedSymbol()
                         }
                         .accessibilityLabel(T(ResultHead.putAwayA11yKey))
                     }
@@ -187,6 +188,7 @@ struct ItemResultView: View {
                                 }
                             } label: {
                                 Label(T(ResultHead.moreKey), systemImage: "ellipsis.circle")
+                                    .wordedSymbol()
                             }
                             .accessibilityLabel(T(ResultHead.moreA11yKey))
                         } else {

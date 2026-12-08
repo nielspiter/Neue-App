@@ -92,6 +92,8 @@ struct QuietNoticeCard: View {
             if surfaced { surfacedBody } else { plainBody }
         }
         .accessibilityElement(children: .contain)
+        // WW-0104: Ein Hinweis (auch ein Fehler) wird angesagt, sobald er erscheint.
+        .onAppear { Announce.say(Announce.noticeText(notice)) }
     }
 
     private var plainBody: some View {
