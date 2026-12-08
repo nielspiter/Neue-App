@@ -130,3 +130,4 @@
 - 8.12.2026 09:00 UTC (Konto 1 Dauerlauf GainPlate): PR 411 (GP-0201) zusammengeführt; GP-0202 (Wünsche in Stufe 2 aus) als PR 413 in der CI.
 - 2026-12-08T08:57Z · Dauerlauf Wiederwert: WW-0138 bis WW-0143 gebaut, Wegwerf-Läufe in der CI; danach PRs und „bereit für Fotos“; Restkontingent nicht ablesbar
 - 8.12.2026 09:05 UTC (Konto 1 Dauerlauf GainPlate): GP-0202 PR 413 grün und gemeldet; warte auf Fotolauf (48023305149) für LIESMICH und Neubewertung.
+- 8.12.2026 09:15 UTC (Konto 1 Dauerlauf GainPlate): GP-0201/0202 fertig; Belegfoto-LIESMICH als PR 416; Neubewertung läuft; GP-0203 bereit, PR nach 416.
