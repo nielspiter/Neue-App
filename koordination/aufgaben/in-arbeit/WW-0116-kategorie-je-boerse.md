@@ -8,6 +8,6 @@
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~05:20 UTC); Wiederwert-Strang |
-| Ergebnis | Zweig claude/konto1-ww-0116 (Opus). Proxy 105 Tests grün, Typprüfung sauber; App-Tests `WW0116CategorySuggestionTests` (5); Wegwerf-Lauf wartet auf den Mac. |
+| Ergebnis | PR 376 (https://github.com/nielspiter/Neue-App/pull/376), Zweig claude/konto1-ww-0116, Opus. Proxy 105 Tests + tsc grün; Wegwerf-Lauf 47993274642 grün, 661 Tests (`WW0116CategorySuggestionTests`). Wirkt nach Veröffentlichen des Vermittlers über hebc7k. |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026 ~05:18 UTC.
