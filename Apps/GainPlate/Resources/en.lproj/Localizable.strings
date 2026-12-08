@@ -5269,3 +5269,7 @@
 "gp171.quiet" = "You log body measurements and body fat in the “Body” area.";
 "gp171.all" = "All body values";
 "gp171.all.hint" = "Opens the “Body” area with all body values.";
+
+/* GP-0175: Serie abschaltbar (Stufe 2) */
+"gp175.toggle" = "Show streak on “Today”";
+"gp175.toggle.d" = "Counts days with an entry. Hiding it changes nothing about your entries and badges.";
