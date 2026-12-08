@@ -149,3 +149,10 @@ Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schli
   mit Karte **F16** „Datenschutz-Angaben: was müssen wir bei Apple und im Datenblatt nennen?“ (aus der Datenblatt-Prüfung
   GP-0250: Geräte-Kennung, offene kcal/Eiweiß, Suchwörter an Open Food Facts, IP-Adresse; Aufbewahrung bei OpenAI).
   Empfehlung: alles nennen, vor dem Einreichen rechtlich prüfen lassen. Artefakt erst, wenn Durchlauf 2 startet.
+- 8.12.2026 23:20 UTC (Konto 1, Auftrag Koordinator): Lücke 3 der Bewertung 19:45 („größte Schrift an der Kamera“) aus dem Code
+  geprüft. Unten stehen ohne Scrollen untereinander: Auslöser, ab GP-0245 drei Ausweich-Knöpfe (bei XXXL volle Breite) und der
+  Datenschutz-Satz (`Z2CapturePrivacy.line`, rund 500 Zeichen, im Kern `fixedSize` vertikal). Bei XXXL vermutlich höher als der
+  Bildschirm; nur aus dem Code abgeleitet. Kürzerer Satz ist eine Datenschutz-Aussage, darum **nicht gebaut**. Stattdessen:
+  Sichtprüfung `privat-s2-beleg-xxl-2-kamera` (Lauf 48175146681) bei Zugang 2 und Karte **F17** in Fragebogen Durchlauf 2
+  (Kurzfassung nur bei sehr großer Schrift). Ist der Auslöser verdeckt, zuerst ein Weg ohne neuen Text (z. B. Ausweich-Reihe bei
+  XXL kürzer beschriften oder ausblenden), Kern-Grenze beachten.
