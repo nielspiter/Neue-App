@@ -55,6 +55,12 @@ enum Z2Units {
         unit == .kcal ? text : text.replacingOccurrences(of: "kcal", with: Units.symbol(unit))
     }
 
+    /// GP-0215: Satz „Ø … kcal an Tagen mit Einträgen“ unter der Wochenkarte in derselben Einheit wie die Balken.
+    static func weekAverageText(_ kcal: Double, on: Bool, unit: Units.Energy = Units.energy) -> String {
+        guard on, unit != .kcal else { return T("ns.week.average", kcal.whole) }
+        return relabel(T("ns.week.average", energyNumber(kcal, unit: unit)), unit: unit)
+    }
+
     /// Wert für Diagramme (Balken, Ziel-Linie, Achse) in der gewählten Energie-Einheit.
     static func chartEnergy(_ kcal: Double, unit: Units.Energy = Units.energy) -> Double {
         Units.displayEnergy(kcal, unit)
