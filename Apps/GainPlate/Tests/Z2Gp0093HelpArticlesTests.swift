@@ -37,8 +37,7 @@ final class Z2Gp0093HelpArticlesTests: XCTestCase {
         return try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: String], language)
     }
 
-    // GP-0156: auch der Artikel zum Gesundheitswert gehört zu den Stufe-2-Artikeln (`Z2Help.articles`).
-    private let all: [HelpCenter.Article] = [.weekStrip, .originValues, .pace, .bmi, .photoPrivacy, .mealScore]
+    private let all: [HelpCenter.Article] = [.weekStrip, .originValues, .pace, .bmi, .photoPrivacy]
 
     // MARK: Sichtbarkeit
 

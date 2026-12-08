@@ -249,13 +249,6 @@ struct MealResultView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if showsNumbers { macroChips }
-                // DA-Z2-0016: Gesundheitswert je Mahlzeit (nur Stufe 2; nie im Schutzfall, nie zahlenarm).
-                if analysis.isFood,
-                   Z2MealScore.isAvailable(.photoResult, gate: GateState(status: CareStatus.current(plan: planStore.plan),
-                                                                         fewNumbersChosen: fewNumbers)),
-                   let result = Z2MealScore.score(Z2MealScore.input(scaled)) {
-                    Z2MealScoreCard(result: result)
-                }
                 // Bei Essstörung kein „iss mehr“: weder Zunehm-Tipp noch „Teller aufwerten“ (G-14).
                 if !analysis.gainTip.isEmpty && NewSurfaceWording.allowsEatMoreNudges(plan: planStore.plan, newSurface: NewSurface.isOn) { tipCard }
                 if showBoost && analysis.isFood && NewSurfaceWording.allowsEatMoreNudges(plan: planStore.plan, newSurface: NewSurface.isOn) { boostCard }
