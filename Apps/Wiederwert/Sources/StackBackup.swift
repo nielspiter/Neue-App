@@ -167,6 +167,42 @@ enum StackBackup {
         return url
     }
 
+    /// WW-0129: Sicherung direkt aus dem Speicher der App, ganz im Hintergrund: eigener Datenkontext, Teil für Teil lesen
+    /// und schreiben. So liegen die Fotos nie alle zugleich im Speicher und nichts davon im Hauptfaden.
+    static func writeTemporary(container: ModelContainer, now: Date) async throws -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName(now: now))
+        try await Task.detached(priority: .userInitiated) {
+            let context = ModelContext(container)
+            let ids = try context.fetch(FetchDescriptor<ClosetItem>(sortBy: [SortDescriptor(\.createdAt)])).map(\.persistentModelID)
+            try StackBackup.writeStreaming(count: ids.count, createdAt: now, to: url) { index in
+                guard let item = context.model(for: ids[index]) as? ClosetItem else { return nil }
+                return Item(item)
+            }
+        }.value
+        return url
+    }
+
+    /// WW-0129: wie `writeStreaming(_:createdAt:to:)`, aber jedes Teil wird erst beim Schreiben geholt.
+    static func writeStreaming(count: Int, createdAt: Date, to url: URL, entry: (Int) throws -> Item?) throws {
+        FileManager.default.createFile(atPath: url.path, contents: nil)
+        let handle = try FileHandle(forWritingTo: url)
+        defer { try? handle.close() }
+        let encoder = JSONEncoder()
+        try handle.write(contentsOf: Data(#"{"app":"#.utf8) + (try encoder.encode(appName))
+                         + Data(#","version":\#(version),"createdAt":"#.utf8) + (try encoder.encode(createdAt))
+                         + Data(#","items":["#.utf8))
+        var written = 0
+        for index in 0..<count {
+            try autoreleasepool {
+                guard let item = try entry(index) else { return }
+                if written > 0 { try handle.write(contentsOf: Data(",".utf8)) }
+                try handle.write(contentsOf: try encoder.encode(item))
+                written += 1
+            }
+        }
+        try handle.write(contentsOf: Data("]}".utf8))
+    }
+
     /// WW-0120: Datei außerhalb des Hauptfadens lesen und prüfen.
     static func load(_ url: URL) async throws -> File {
         try await Task.detached(priority: .userInitiated) {
