@@ -1,6 +1,7 @@
 import Foundation
 
-/// Paket WW-0070 (Einstell-Assistent Etappe 1a): einmalige Einrichtung beim ersten „Weitergeben“ (nicht beim App-Start).
+/// Paket WW-0070 (Einstell-Assistent Etappe 1a): einmalige Einrichtung beim Weitergeben (nicht beim App-Start);
+/// seit WW-0163 erst beim dritten Mal, vorher gilt die Vorauswahl des Landes.
 /// Ein Bildschirm: Börsen wählen (nach Land vorausgewählt), dann einmal PLZ, Versand ja/nein, VB ja/nein.
 /// Alles bleibt in der App auf dem Gerät (UserDefaults), wird nie übertragen und ist im Profil änderbar.
 /// Kein Server, keine Anmeldung bei Börsen, keine Passwörter. Nur mit `NewSurface.isOn`.
@@ -33,9 +34,23 @@ struct BoerseSetup: Equatable {
     /// Ist die Einrichtung schon einmal abgeschlossen?
     static func isDone(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: doneKey) }
 
-    /// Vor dem ersten Weitergeben fragen? Nur mit neuer Oberfläche und nur, solange die Einrichtung nicht abgeschlossen ist.
+    /// WW-0163 (Masterplan Nr. 1, Kaskade: „Voreinstellungen ab dem 3. Inserat“; Einrichtungsfragen raus aus dem
+    /// Hauptweg): Die ersten zwei Male geht Weitergeben ohne Fragen mit der Vorauswahl des Landes; gefragt wird beim dritten.
+    static let handoversKey = "wiederwert.boerse.handovers"
+    static let asksAtHandover = 3
+
+    static func handovers(defaults: UserDefaults = .standard) -> Int { defaults.integer(forKey: handoversKey) }
+
+    /// Ein Weitergeben ohne Einrichtung zählen (bis zur Einrichtung).
+    static func noteHandover(defaults: UserDefaults = .standard) {
+        guard !isDone(defaults: defaults) else { return }
+        defaults.set(handovers(defaults: defaults) + 1, forKey: handoversKey)
+    }
+
+    /// Jetzt fragen? Nur mit neuer Oberfläche, solange die Einrichtung nicht abgeschlossen ist, und erst beim dritten
+    /// Weitergeben (vorher zählt `noteHandover` mit).
     static func needsSetup(surfaceOn: Bool = NewSurface.isOn, defaults: UserDefaults = .standard) -> Bool {
-        surfaceOn && !isDone(defaults: defaults)
+        surfaceOn && !isDone(defaults: defaults) && handovers(defaults: defaults) >= asksAtHandover - 1
     }
 
     /// Gespeicherte Einrichtung; vor dem ersten Speichern die Vorauswahl für das Land.
@@ -66,7 +81,7 @@ struct BoerseSetup: Equatable {
     /// „Alle Daten löschen“: Einrichtung vergessen (Börsen, PLZ, VB); beim nächsten Weitergeben wird wieder gefragt.
     /// Die Versandart gehört zum Profil und bleibt wie bisher.
     static func reset(defaults: UserDefaults = .standard) {
-        for key in [doneKey, chosenKey, zipKey, negotiableKey, PricePreference.key] { defaults.removeObject(forKey: key) }
+        for key in [doneKey, chosenKey, zipKey, negotiableKey, PricePreference.key, handoversKey] { defaults.removeObject(forKey: key) }
     }
 
     // MARK: Regeln

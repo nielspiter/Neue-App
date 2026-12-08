@@ -1,8 +1,7 @@
 # Soll-Konzept: Wiederwert
 
-Stand: 8.12.2026 (Abschnitt 0: Abgleich mit dem Masterplan Nr. 1); 6.12.2026 (nahe Fassung); Rest 5.12. · Messlatte-Fassung: 3.2 · Code-Stand: `claude/project-thread-e4wcma` @ `382c779e`
-(nur gelesen; TestFlight Build 116 laut Auftrag DA-0023, im Repo nicht belegt) · Punktzahl: zuletzt geprüft 86,5 von 100 (Prüf-Strang, F3.2, 30.11.2026 00:25 UTC, gegen die alte Fassung; diese
-Fassung ist **nicht bewertet**) · Vermerk: **Vorsprung ungeprüft** (nicht von Menschen bestätigt)
+Stand: 8.12.2026 (Abschnitt 0: Abgleich mit dem Masterplan Nr. 1); 6.12.2026 (nahe Fassung); Rest 5.12. · Messlatte-Fassung: 3.2 · Code-Stand: `claude/project-thread-e4wcma` @ `203fbef4`
+· Punktzahl: zuletzt unabhängig bewertet 87,8 (Code) / 48,7 (gezählt nach Belegregel) am 8.12.2026, 19:16 UTC (`docs/branche/zugang2/Wiederwert-messlatte-2026-12-08-1916.md` auf `cznay1`; ältere Zahl 86,5 vom 30.11. gegen die alte Fassung) · Vermerk: **Vorsprung ungeprüft** (nicht von Menschen bestätigt)
 
 Quellen: Leitbild und Bildschirm-Inventar `docs/branche/zugang2/Wiederwert-leitbild-inventar.md` (Auftrag A-2026-12-05-5)
 und Bauplan `docs/branche/zugang2/Wiederwert-bauplan.md` (Auftrag A-2026-12-05-10), beide auf Zweig
@@ -46,7 +45,7 @@ Wo die Abschnitte 1 bis 17 dem widersprechen, gilt dieser Abschnitt.
 | Kern: 3 Schritte (Fotos auch aus der Galerie, mehrere auf einmal; fertiges Inserat mit gesetztem Preis; veröffentlichen) | Galerie-Mehrfachwahl fehlte | „Fotos sortieren“ (`Views/PhotoStackSheet.swift`, bis 40 Artikel/120 Fotos); Preis vorgewählt aus der Orientierung mit Spanne und Stufe (`ResultPreselect.swift`, WW-0147); veröffentlichen nur eBay (Schlüssel) | teilweise (Veröffentlichen) |
 | Kaskade: Stapel ab 2, Häkchen-Tafel ab 2 Börsen, Preise mehrerer senken/erhöhen, „verkauft, überall weg“, Voreinstellungen ab dem 3. Inserat | Stapel ja, Rest fehlte | Stapel; Häkchen-Tafel; `BulkPrice`; „verkauft, überall weg“ (`SoldElsewhere`); **Voreinstellungen: Börsen-Einrichtung schon beim ersten Weitergeben** (`Views/ItemResultView.swift:1069-1071`, `BoerseSetup.needsSetup`) | Abweichung: Einrichtung zu früh (0.3, ohne Inhaber machbar) |
 | Aussehen: Start mit großer Zahl und antippbaren Kacheln, ein Hauptknopf je Seite, Violett | teilweise | Stapel-Kopf mit Zahl und Filtern (`StackCountFilters`); ein Hauptknopf (`SurfacePrimaryButtonStyle`) | im Code; am Gerät unbelegt |
-| Raus aus dem Hauptweg: Kopier-Assistent nur Notweg, Teilen als Hauptknopf, Einrichtungsfragen vor dem ersten Inserat, Pflicht „Preis ergänzen“ | fehlte | Teilen-Knopf ist Hauptknopf; Kopier-Assistent noch Hauptweg je Börse (bis App-Fenster da ist); Einrichtung vor dem ersten Weitergeben (siehe Kaskade); „Preis ergänzen“ entfällt durch vorgewählten Preis | teilweise |
+| Raus aus dem Hauptweg (alles vier soll **weg** aus dem Hauptweg): Kopier-Assistent (nur Notweg), Teilen als Hauptknopf, Einrichtungsfragen vor dem ersten Inserat, Pflicht „Preis ergänzen“ | fehlte | Teilen ist heute noch der Hauptknopf, der Kopier-Assistent der Weg je Börse (beides bis das App-Fenster je Börse da ist, E2/E6); Einrichtung ab WW-0163 erst beim dritten Weitergeben (nicht eingemischt); „Preis ergänzen“ entfällt durch vorgewählten Preis | teilweise; Abschnitt 1, P4 und Abschnitte 11/13 beschreiben weiter Teilen/Kopieren als Übergabe und gelten bis zum App-Fenster (WW-0164: Lesefehler „Teilen als Hauptknopf“ berichtigt) |
 | Später: Nachrichten, Auffrischen, Web, Händler | deckt sich mit 13.2/13.3 | nicht gebaut | erfüllt (bewusst nicht) |
 | Meilensteine: Probe bis 14.12., erste Fassung 2.–6.1., voller Umfang DE 29.1.–4.2. | fehlte | – | nachgetragen, Schätzung des Masterplans |
 

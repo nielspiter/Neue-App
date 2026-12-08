@@ -141,7 +141,8 @@ struct BoerseAssistantView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let photoNotice {
-                    QuietNoticeCard(notice: photoNotice, surfaced: true) { action in
+                    // WW-0164: Die Karte sagt sich nicht selbst an; die Ansage kommt verbunden mit dem Öffnen-Ergebnis.
+                    QuietNoticeCard(notice: photoNotice, surfaced: true, announces: false) { action in
                         if action == .openSettings { ShareFailure.openSettings() } else { self.photoNotice = nil }
                     }
                 }
@@ -243,11 +244,10 @@ struct BoerseAssistantView: View {
             photoNotice = outcome.notice()
             let result = await PlatformOpening.openOnDevice(boerse: boerse)
             opening = result
-            // WW-0153 (A19): Ging die App der Börse nicht auf, hört VoiceOver den Hinweis.
-            // WW-0161: nach der Ansage der Foto-Hinweiskarte (Pause), und ist die App gerade nicht vorn, bei der Rückkehr.
-            if result != .app {
-                let text = T(result == .web ? "boerse.assist.appNotOpened" : "boerse.assist.openFailed", boerse.name)
-                if UIApplication.shared.applicationState == .active { Announce.sayAfterTransition(text) } else { pendingOpenSay = text }
+            // WW-0153/0164 (A19): eine verbundene Ansage aus Foto-Hinweis und Öffnen-Ergebnis. Ging die Webseite außerhalb
+            // der App auf, kommt sie bei der Rückkehr (die App meldet beim Absprung womöglich noch „aktiv“).
+            if let text = BoerseAssistantAnnounce.text(notice: photoNotice.map(Announce.noticeText), opening: result, boerse: boerse.name) {
+                if result == .web { pendingOpenSay = text } else { Announce.say(text) }
             }
         }
     }
@@ -378,5 +378,19 @@ struct BoerseAssistantView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
         .surfaceCard()
+    }
+}
+
+/// WW-0164: Was VoiceOver nach dem Antippen von „Fotos ablegen und Börse öffnen“ hört (reine Regel für Tests).
+enum BoerseAssistantAnnounce {
+    static func text(notice: String?, opening: PlatformOpening, boerse: String) -> String? {
+        let open: String?
+        switch opening {
+        case .app: open = nil
+        case .web: open = T("boerse.assist.appNotOpened", boerse)
+        case .failed: open = T("boerse.assist.openFailed", boerse)
+        }
+        let parts = [notice, open].compactMap { $0 }.filter { !$0.isEmpty }
+        return parts.isEmpty ? nil : parts.joined(separator: ". ")
     }
 }

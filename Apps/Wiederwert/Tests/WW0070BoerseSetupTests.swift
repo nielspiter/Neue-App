@@ -76,6 +76,9 @@ final class WW0070BoerseSetupTests: XCTestCase {
 
     func testVorDemErstenSpeichernWirdGefragt() {
         XCTAssertFalse(BoerseSetup.isDone(defaults: defaults))
+        // WW-0163: erst beim dritten Weitergeben.
+        BoerseSetup.noteHandover(defaults: defaults)
+        BoerseSetup.noteHandover(defaults: defaults)
         XCTAssertTrue(BoerseSetup.needsSetup(surfaceOn: true, defaults: defaults))
         XCTAssertEqual(BoerseSetup.load(defaults: defaults, country: .at), BoerseSetup.fresh(country: .at))
     }
