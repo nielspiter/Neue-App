@@ -49,4 +49,7 @@ Zuordnung: `Sources/Z2BelegShotsTeilB.swift`, Test `Z2Gp0212BelegTeilBTests`.
   Klärung im Messlatten-Strang ist diese Datei der Verweis.
 - Jeder spätere Code, der einen dieser Bildschirme ändert, braucht einen neuen Lauf mit derselben Auswahl. Für die Messlatte
   zählt der Foto-Stand `6345e656`. Danach eingemischt: GP-0220 (PR 456, Nährwerte aus Open Food Facts), GP-0221
-  (PR 457, Schweizer Zahlen in kJ) und GP-0222 (PR 458, Wochen-Abgleich); keines ändert einen dieser Belegbildschirme.
+  (PR 457, Schweizer Zahlen in kJ) und GP-0222 (PR 458, Wochen-Abgleich); GP-0220 und GP-0221 ändern keinen dieser Belegbildschirme.
+  **Berichtigung:** GP-0222 ändert, wann der Wochen-Abgleich als fällig gilt; das kann den Vorschlag auf „Fortschritt“
+  verändern, und „Fortschritt“ ist in größter Schrift Teil von Belegfoto 8 (`privat-s2-xxl-fortschritt`). Dieses Foto
+  ist darum nicht sicher am Stand; ein neuer Lauf mit derselben Auswahl behebt das.
