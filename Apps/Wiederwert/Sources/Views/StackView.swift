@@ -399,6 +399,7 @@ struct StackView: View {
                         Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Color.quietText)
                             .accessibilityHidden(true)
                     }
+                    .frame(minHeight: PremiumMetrics.tapTarget)  // WW-0155
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -879,9 +880,10 @@ struct StackItemView: View {
             }
             // DA-Z2-0013: Foto zuschneiden. Das Original bleibt gespeichert, der Zuschnitt lässt sich zurücksetzen.
             if NewSurface.isOn, let data = item.photo, let original = UIImage(data: data) {
-                HStack(spacing: 12) {
+                LargeTypeRow(spacing: 12) {  // WW-0155: bei größter Schrift untereinander, je 44 pt hoch
                     Button { showCrop = true } label: {
                         Label(T("crop.button"), systemImage: "crop").font(theme.font(.footnote))
+                            .frame(minHeight: PremiumMetrics.tapTarget)
                     }
                     .buttonStyle(.bordered)
                     .accessibilityLabel(T("crop.button.a11y"))
@@ -891,6 +893,7 @@ struct StackItemView: View {
                             try? context.save()
                         } label: {
                             Label(T("crop.reset"), systemImage: "arrow.uturn.backward").font(theme.font(.footnote))
+                                .frame(minHeight: PremiumMetrics.tapTarget)
                         }
                         .buttonStyle(.bordered)
                     }

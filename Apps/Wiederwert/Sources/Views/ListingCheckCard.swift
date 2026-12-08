@@ -302,6 +302,7 @@ struct FactsCheckSection: View {
                         Image(systemName: proofs.allSatisfy { confirmed.contains($0.id) } ? "checkmark.circle.fill" : "circle")
                             .font(.title3)
                             .foregroundStyle(proofs.allSatisfy { confirmed.contains($0.id) } ? Color.goodText : Color.secondary)
+                            .accessibilityHidden(true)  // WW-0155: Stand als Wert statt Symbolname
                         VStack(alignment: .leading, spacing: 4) {
                             Text(T("check.proofs")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             Text(proofs.map(\.value).joined(separator: " · "))
@@ -310,6 +311,7 @@ struct FactsCheckSection: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
+                    .accessibilityValue(proofs.allSatisfy { confirmed.contains($0.id) } ? T("check.ok") : T("check.tap"))
                 }
                 .tint(theme.accent)
             }

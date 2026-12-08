@@ -84,6 +84,7 @@ struct BoerseBoardSheet: View {
                         cells = BoerseBoard.toggledRow(cells, item: item, boersen: boersen)
                     } label: {
                         Text(Selling.safeTitle(of: item)).textRole(.bodyStrong)
+                            .tapTarget(alignment: .leading)  // WW-0155
                     }
                     .buttonStyle(.plain)
                     .sectionHeader()

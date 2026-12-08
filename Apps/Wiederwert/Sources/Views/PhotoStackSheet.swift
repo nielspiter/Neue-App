@@ -106,23 +106,19 @@ struct PhotoStackSheet: View {
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 16))
             layout {
                 if entry.uncertain {
-                    Button(T("photoStack.ok")) { change(PhotoStack.confirmed(entries, at: index)) }
+                    Button { change(PhotoStack.confirmed(entries, at: index)) } label: { Text(T("photoStack.ok")).tapTarget(alignment: .leading) }  // WW-0155
                         .buttonStyle(.borderless)
-                        .frame(minHeight: PremiumMetrics.tapTarget)
                     if entry.photos.count > 1 {
-                        Button(T("photoStack.split")) { change(PhotoStack.splitLast(entries, at: index)) }
+                        Button { change(PhotoStack.splitLast(entries, at: index)) } label: { Text(T("photoStack.split")).tapTarget(alignment: .leading) }  // WW-0155
                             .buttonStyle(.borderless)
-                            .frame(minHeight: PremiumMetrics.tapTarget)
                     }
                     if index + 1 < entries.count {
-                        Button(T("photoStack.mergeShort")) { change(PhotoStack.mergedWithNext(entries, at: index)) }
+                        Button { change(PhotoStack.mergedWithNext(entries, at: index)) } label: { Text(T("photoStack.mergeShort")).tapTarget(alignment: .leading) }  // WW-0155
                             .buttonStyle(.borderless)
-                            .frame(minHeight: PremiumMetrics.tapTarget)
                     }
                 }
-                Button(T("photoStack.removeShort"), role: .destructive) { remove(entry.id) }
+                Button(role: .destructive) { remove(entry.id) } label: { Text(T("photoStack.removeShort")).tapTarget(alignment: .leading) }  // WW-0155
                     .buttonStyle(.borderless)
-                    .frame(minHeight: PremiumMetrics.tapTarget)
             }
             Button {
                 Haptics.tap()
@@ -177,13 +173,14 @@ struct PhotoStackSheet: View {
     }
 
     private func undoButton(_ gone: PhotoStack.Removed) -> some View {
-        Button(T("photoStack.undo")) {
+        Button {
             let list = PhotoStack.restoring(gone, into: entries)
             change(list)
             Announce.say(T("photoStack.restored"))
+        } label: {
+            Text(T("photoStack.undo")).tapTarget(alignment: .leading)  // WW-0155: Tippfläche im Etikett
         }
         .buttonStyle(.borderless)
-        .frame(minHeight: PremiumMetrics.tapTarget)
     }
 
     private func sort(_ items: [PhotosPickerItem]) {

@@ -36,8 +36,7 @@ struct EbayConnectCard: View {
                             .textRole(.note).foregroundStyle(Color.quietText)
                         if let item {
                             if case .published(_, let url)? = outcome {
-                                Link(T("ebay.publish.done"), destination: url)
-                                    .frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
+                                Link(destination: url) { Text(T("ebay.publish.done")).tapTarget(alignment: .leading) }  // WW-0155
                             } else {
                                 Button(T("ebay.publish.button")) { Task { await publish(item) } }
                                     .buttonStyle(SurfacePrimaryButtonStyle())  // WW-0131
@@ -56,11 +55,12 @@ struct EbayConnectCard: View {
                                 }
                             }
                         }
-                        Button(T("ebay.connect.disconnect"), role: .destructive) {
+                        Button(role: .destructive) {
                             store.delete()
                             tick += 1
+                        } label: {
+                            Text(T("ebay.connect.disconnect")).tapTarget(alignment: .leading)  // WW-0155
                         }
-                        .frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
                     default:
                         Text(T("ebay.connect.lead")).textRole(.note).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
