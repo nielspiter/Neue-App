@@ -5269,3 +5269,10 @@
 "gp171.quiet" = "Körpermaße und Körperfett trägst du im Bereich „Körper“ ein.";
 "gp171.all" = "Alle Körperwerte";
 "gp171.all.hint" = "Öffnet den Bereich „Körper“ mit allen Körperwerten.";
+
+/* GP-0183: Zähler bis zum ersten Wochen-Abgleich (Masterplan Nr. 1, E15) */
+"gp183.title" = "Erster Wochen-Abgleich";
+"gp183.first" = "Startet mit deiner ersten Wiegung.";
+"gp183.one" = "Noch 1 Tag bis zum ersten Abgleich.";
+"gp183.days" = "Noch %d Tage bis zum ersten Abgleich.";
+"gp183.note" = "Dann prüft GainPlate, ob dein Tagesziel zu deinem Verlauf passt, und schlägt bei Bedarf einen neuen Wert vor.";

@@ -5269,3 +5269,10 @@
 "gp171.quiet" = "You log body measurements and body fat in the “Body” area.";
 "gp171.all" = "All body values";
 "gp171.all.hint" = "Opens the “Body” area with all body values.";
+
+/* GP-0183: Zähler bis zum ersten Wochen-Abgleich (Masterplan Nr. 1, E15) */
+"gp183.title" = "First weekly check";
+"gp183.first" = "Starts with your first weigh-in.";
+"gp183.one" = "1 day until your first check.";
+"gp183.days" = "%d days until your first check.";
+"gp183.note" = "Then GainPlate checks whether your daily goal fits your trend and suggests a new value if needed.";
