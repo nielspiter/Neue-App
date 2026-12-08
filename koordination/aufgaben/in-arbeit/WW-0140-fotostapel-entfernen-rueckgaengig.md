@@ -8,6 +8,6 @@
 | Klasse und Modell | S (Opus) |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~08:51 UTC); Wiederwert-Strang |
-| Ergebnis | |
+| Ergebnis | PR 422, Wegwerf-Lauf 48029453604 grün (08.12.); Zusammenführen durch den Wiederwert-Strang |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026 (vierte Bewertung).
