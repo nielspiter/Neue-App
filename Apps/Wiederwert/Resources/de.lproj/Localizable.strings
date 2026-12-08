@@ -345,6 +345,7 @@
 "board.menu" = "Bei mehreren Börsen einstellen";
 "board.pick.title" = "Teile wählen";
 "board.pick.note" = "Danach wählst du je Teil die Börsen. Verkaufte Teile stehen hier nicht.";
+"board.empty" = "Gerade kommt kein Teil infrage: Verkaufte oder nicht erkannte Teile lassen sich nicht einstellen.";
 "board.pick.next" = "Weiter (%d)";
 "board.title" = "Wo einstellen?";
 "board.listed" = "%@: schon eingestellt";
