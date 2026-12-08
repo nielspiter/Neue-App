@@ -8,4 +8,4 @@
 | Klasse und Modell | S (Sonnet) |
 | Abhängigkeiten | PR 269, PR 270 zusammengeführt |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~00:25 UTC; Zweig claude/konto1-da-z2-0017 auf PR 270 aufgebaut, PR erst nach dessen Zusammenführen); Wiederwert-Strang |
-| Ergebnis | |
+| Ergebnis | PR 346 (https://github.com/nielspiter/Neue-App/pull/346), Zweig claude/konto1-da-z2-0017, Opus. Lauf 47972964408 grün, 609 Tests; nach Einmischen 341/342 Nachweis-Lauf neu. |
