@@ -134,3 +134,11 @@ Nach Niels' Antwort nur den passenden Zweig einmischen; die anderen Zweige schli
 - Lehre 8.12. 17:12 (klein): Aussage „Kern-Knopf erscheint nur ohne Kamera“ (GP-0240) war falsch, weil nur die ersten
   Fundstellen gelesen wurden. Bei Aussagen „nur/nie“ über fremden Code immer alle Treffer der Datei prüfen
   (`git grep -n <name> -- <datei>`), nicht die ersten zwei. Berichtigt in GP-0243.
+- Prüfung 8.12.2026 18:25 UTC (Konto 1), Lücke 3 der Bewertung 18:15 („KI-Dienst beim Speichern festhalten“): bewusst
+  **nicht gebaut**. Es bräuchte ein neues gespeichertes Feld an `Meal` (SwiftData) und denselben Wert in allen Kopien eines
+  Eintrags: Sicherung (`Backup.swift`), Rückgängig/Aufteilen (`Booking.swift` Datensatz und `makeMeal`), Planen
+  (`DiaryPlanning.swift`), Berichtigen (`MealCorrections.swift`), Favoriten (`Favorites.swift`, `Z2EntrySave.swift`). Jede
+  vergessene Stelle würde bei einer Kopie den heutigen statt des damaligen Dienstes zeigen – also genau den Fehler, den das
+  Paket beheben soll. Nutzen ohne Punkt (Bewertung 18:15) und nur bei einem Anbieterwechsel nach dem Start sichtbar.
+  Vorschlag: zusammen mit dem nächsten Datenmodell-Paket bauen oder sobald F3/Modellwahl (Block 2) einen Wechsel absehbar
+  macht. Bis dahin nennt `Z2EntrySource` den Dienst aus der Info.plist; die Zeile sagt „Geschätzt mit …“, nicht „damals“.
