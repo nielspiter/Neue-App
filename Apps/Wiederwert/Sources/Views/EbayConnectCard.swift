@@ -23,7 +23,8 @@ struct EbayConnectCard: View {
         let _ = tick
         let state = EbayConnect.state(config: config, token: store.load(), exchangeAvailable: exchange.isAvailable, now: .now)
         if state != .notAvailable {
-            Card(padding: 16) {
+            // WW-0143: Karte der neuen Oberfläche (Radius, Rand, Abstand aus `SurfaceStyle`) statt Kern-`Card`.
+            EbayBox {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(T("ebay.connect.title")).textRole(.bodyStrong).accessibilityAddTraits(.isHeader)
                     switch state {
@@ -117,5 +118,18 @@ struct EbayConnectCard: View {
             failed = !EbayConnect.isCancel(error)
         }
         tick += 1
+    }
+}
+
+/// WW-0143: neu `surfaceCard()`, alt weiter der Kern-`Card`.
+private struct EbayBox<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        if NewSurface.isOn {
+            content().frame(maxWidth: .infinity, alignment: .leading).surfaceCard()
+        } else {
+            Card(padding: 16, content: content)
+        }
     }
 }
