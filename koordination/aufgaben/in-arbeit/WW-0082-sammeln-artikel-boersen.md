@@ -8,6 +8,6 @@
 | Klasse und Modell | L (Opus) |
 | Abhängigkeiten | nach WW-0081 (eBay) und WW-0080; bis dahin WARTEN |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~00:15 UTC; Tafel und Ablauf über die vorhandenen Wege, eBay-Schnittstelle hängt sich nach WW-0081 ein); Wiederwert-Strang |
-| Ergebnis | |
+| Ergebnis | PR 342 (https://github.com/nielspiter/Neue-App/pull/342), Zweig claude/konto1-ww-0082, Opus. Lauf 47968609324 grün, 607 Tests, 0 Fehler; WW0082BoerseBoardTests (5). Konzept im PR. X-Prüfung offen. |
 
 Angelegt von Zugang 1 am 07.12.2026 17:01 UTC.

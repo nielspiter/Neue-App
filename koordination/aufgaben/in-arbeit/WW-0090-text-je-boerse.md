@@ -8,6 +8,6 @@
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | keine |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 07.12. ~23:05 UTC); Wiederwert-Strang |
-| Ergebnis | PR 338 (https://github.com/nielspiter/Neue-App/pull/338), Zweig claude/konto1-ww-0090, Opus. Lauf 47966097799 grün (595 Tests, Proxy 96 grün); nach Einmischen von 336 Nachweis-Lauf neu. Nach Einmischen Vermittler veröffentlichen. |
+| Ergebnis | PR 338 (https://github.com/nielspiter/Neue-App/pull/338), Zweig claude/konto1-ww-0090, Opus. Nachweis-Lauf 47968596899 grün, 605 Tests, Proxy 96 grün. Nach Einmischen Vermittler veröffentlichen. |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 07.12.2026 ~22:55 UTC (Auftrag Koordinator: Pakete aus Fahrplan und Soll ableiten).

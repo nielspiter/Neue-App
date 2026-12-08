@@ -8,7 +8,7 @@
 | Klasse und Modell | L (Opus), Endprüfung X mit Fable |
 | Abhängigkeiten | nach WW-0079 (Vorrang-Reihenfolge); Echtbetrieb erst mit Niels' eBay-Schlüssel – Bau mit Attrappen geht sofort |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12. ~00:05 UTC; App-Teil, Vermittler-Route bleibt offen, da außerhalb des eigenen Rezepts); Prüfung und Übernahme Wiederwert-Strang; Vermittler-Einmischen Zugang 1 |
-| Ergebnis | |
+| Ergebnis | PR 341 (https://github.com/nielspiter/Neue-App/pull/341), App-Teil, Zweig claude/konto1-ww-0081, Opus. Lauf 47968620192 grün, 610 Tests, 0 Fehler; WW0081EbayConnectTests (8). Vermittler-Teil als WW-0098/0099 (PR 323) vom Koordinator. Offen: eBay-Schlüssel (Niels), Sandbox, X-Prüfung. |
 
 Angelegt von Zugang 1 am 07.12.2026 17:01 UTC. Eigener Zweig `claude/zugang2-ww-0081`, PR nach `claude/project-thread-e4wcma`.
 
