@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import PhotoCore
 
 /// WW-0104 (Messlatte A19, Nr. 40): Was Sehende sehen, hört auch VoiceOver. Nur in der neuen Oberfläche; ohne Schalter
@@ -33,11 +34,16 @@ enum Announce {
     }
 
     /// WW-0170: Sätze zu einer Ansage verbinden, ohne doppelten Punkt („….. “) und ohne leere Teile.
+    /// WW-0173: Frage- und Ausrufezeichen bleiben stehen (sie ändern, wie VoiceOver betont).
     static func sentences(_ parts: [String?]) -> String {
-        let marks = CharacterSet(charactersIn: ".!?:;").union(.whitespacesAndNewlines)
         let clean = parts.compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
         guard let last = clean.last else { return "" }
-        return (clean.dropLast().map { $0.trimmingCharacters(in: marks) } + [last]).joined(separator: ". ")
+        let soft = CharacterSet(charactersIn: ".:;").union(.whitespacesAndNewlines)
+        let joined = clean.dropLast().map { part -> String in
+            if part.hasSuffix("?") || part.hasSuffix("!") { return part + " " }
+            return part.trimmingCharacters(in: soft) + ". "
+        }.joined()
+        return joined + last
     }
 
     /// Einnahmen-Kurve als Satz: von wann bis wann, wie viele Verkäufe, Summe.
@@ -83,6 +89,22 @@ enum ReturnSpeech {
     static func hold(_ text: String, now: Date = .now) {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         held = (text, now)
+    }
+
+    /// WW-0173 (Bewertung 01:11 Nr. 2): Wartezeit, nach der eine Karte, die erst nach der Rückkehr erschien, selbst spricht.
+    static let stayDelay: TimeInterval = 1.5
+
+    /// Ist die App nach `stayDelay` (noch oder wieder) vorn, spricht die wartende Ansage gleich; sonst bleibt sie für die
+    /// Rückkehr liegen (`RootView`). So geht sie weder unter Safari verloren noch erst bei einer viel späteren Rückkehr.
+    static func sayIfStillHere(isActive: @escaping () -> Bool = { UIApplication.shared.applicationState == .active }) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + stayDelay) {
+            if let text = speakNow(appActive: isActive()) { Announce.say(text) }
+        }
+    }
+
+    /// Reine Regel: bei aktiver App die wartende Ansage herausgeben, sonst liegen lassen.
+    static func speakNow(appActive: Bool, now: Date = .now) -> String? {
+        appActive ? take(now: now) : nil
     }
 
     /// Gibt die wartende Ansage einmal heraus (danach ist sie weg); zu alte oder keine: `nil`.
