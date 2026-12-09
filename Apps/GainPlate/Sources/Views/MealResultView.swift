@@ -1105,17 +1105,15 @@ struct MealResultView: View {
 
     /// Alles · Etwa die Hälfte · Menge ändern, je ein Tipp.
     private var eatenChips: some View {
-        // GP-0284 (Bedienhilfen-Prüfung 9.12.: „Etwa die Hälfte“ auch zweizeilig noch abgeschnitten): in einer Reihe, wenn alle
-        // Wörter ganz passen, sonst zwei mal zwei. Kein Abschneiden, kein Verkleinern.
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: Z2PhotoContrast.chipSpacing(stage2: Z2PhotoContrast.isStage2)) {
-                ForEach(EatenShare.allCases) { option in eatenChip(option) }
-            }
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: Z2PhotoContrast.chipSpacing(stage2: Z2PhotoContrast.isStage2)),
-                                GridItem(.flexible())],
-                      spacing: Z2PhotoContrast.chipSpacing(stage2: Z2PhotoContrast.isStage2)) {
-                ForEach(EatenShare.allCases) { option in eatenChip(option) }
-            }
+        // GP-0285 (Lauf 48284301600): mit ViewThatFits meldete die Bedienhilfen-Prüfung weiter „Dynamic Type teilweise“.
+        // Darum feste Anordnung nach Schriftgröße: bis „groß“ in einer Reihe (Wörter dürfen umbrechen, nichts wird
+        // abgeschnitten), bei Bedienungshilfen-Größen untereinander.
+        let spacing: CGFloat = Z2PhotoContrast.chipSpacing(stage2: Z2PhotoContrast.isStage2)
+        let layout: AnyLayout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: spacing))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: spacing))
+        return layout {
+            ForEach(EatenShare.allCases) { option in eatenChip(option) }
         }
     }
 
@@ -1129,7 +1127,7 @@ struct MealResultView: View {
             Text(option.title)
                 .font(GPText.section.font)
                 // GP-0285: weder feste Zeilenzahl noch feste Breite (beides wertet die Bedienhilfen-Prüfung als „Dynamic Type
-                // teilweise“, Lauf 48278926363). ViewThatFits misst die ungebrochene Breite: die Reihe kommt nur, wenn sie passt.
+                // teilweise“, Lauf 48278926363). Lange Wörter brechen um, die Anordnung kommt aus `eatenChips`.
                 .fixedSize(horizontal: false, vertical: true)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 8)
