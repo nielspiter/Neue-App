@@ -212,3 +212,4 @@
 - 2026-12-09 15:15 UTC: Wächter gestartet. Mac-Engpass (2 Plätze, 15-Min-Abbruch): WW-Fotos Teil 1 48328286546 und GP-Fotos 48331465686 warten, WW-0190-CI baut. 581/582 (CI zweiter Versuch bei „abandoned“) eingemischt. 583, 580, 579 warten auf die Ablagen.
 - 2026-12-09T16:10Z · Dauerlauf Wiederwert: Mac-Stopp (nur mit Go); WW-0190 Ursache behoben, WW-0191 gestapelt, Nachweis geparkt; Restkontingent nicht ablesbar
 - 2026-12-09 16:15 UTC: Wächter gestartet. GP-Fotos abgelegt (3c65af28, LIESMICH 584, Doku 579). WW-Fotos Teil 1 (48344373312): Bau wartet allein seit 16:06 auf einen Mac. 583 (grün seit 14:40) und 580 warten auf WW-Ablage bzw. Mac.
+- 2026-12-09 17:15 UTC: Wächter gestartet. WW-Fotos abgelegt (1985f499, LIESMICH 585), 583 eingemischt, WW-0189 nach fertig/. Mac: WW-0190/0191-Nachweis 48356888702 wartet seit 17:04 allein auf einen Mac; danach GP PR 580.
