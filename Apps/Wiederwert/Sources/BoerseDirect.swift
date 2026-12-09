@@ -29,6 +29,12 @@ enum BoerseDirect {
         defaults.set(id.rawValue, forKey: lastKey)
     }
 
+    /// WW-0191: Beim Öffnen einer Einstell-Hilfe. Nur eine selbst gewählte Börse wird „zuletzt benutzt“; die Häkchen-Tafel
+    /// (`remembersChoice == false`), die Börsen der Reihe nach öffnet, lässt die Wahl des Nutzers unverändert.
+    static func helperShown(_ id: Boerse.ID, remembersChoice: Bool, defaults: UserDefaults = .standard) {
+        if remembersChoice { remember(id, defaults: defaults) }
+    }
+
     /// Was VoiceOver nach dem direkten Öffnen hört.
     static func announcement(_ name: String) -> String { T("boerse.assist.opened", name) }
 }

@@ -201,7 +201,7 @@ struct BoerseAssistantView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             // WW-0179: Diese Börse ist jetzt die zuletzt benutzte (nächstes „Inserat weitergeben“ öffnet sie direkt).
-            if remembersChoice { BoerseDirect.remember(boerse.id) }
+            BoerseDirect.helperShown(boerse.id, remembersChoice: remembersChoice)
             lastCopied = BoerseProgress.lastCopied(owner: owner, now: .now)
             // W-12: Liegt noch ein eigener Text eines anderen Teils oder einer anderen Börse darin, wird er entfernt.
             HandoverClipboard.enter(owner: owner)
