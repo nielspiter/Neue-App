@@ -14,11 +14,7 @@ final class WW0168BoardThresholdTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(Boerse.preselected(for: .de).count, 2, "Vorauswahl reicht für die Tafel")
     }
 
-    func testStapelNutztDieRegel() throws {
-        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Sources/Views/StackView.swift")
-        let source = try String(contentsOf: url, encoding: .utf8)
-        XCTAssertTrue(source.contains("BoerseBoard.menuShown(eligibleCount:"))
-        XCTAssertFalse(source.contains("BoerseSetup.isDone(), !BoerseSetup.load().chosen.isEmpty"))
-    }
+    // WW-0180: Die frühere Quelltext-Prüfung der Verdrahtung im Stapel ist ersetzt durch den Überblick, der tafelfähige
+    // Teile zählt (`WW0174LueckenTests.testUeberblickZaehltTafelfaehige`), und den UI-Rundgang bis zur Tafel
+    // (`HauptwegeUITests.testDreiTeileZweitesTeilUndTafel`, im Nachweis-Lauf).
 }

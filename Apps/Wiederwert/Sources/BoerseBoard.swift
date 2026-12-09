@@ -33,6 +33,9 @@ enum BoerseBoard {
         return Set(eligible.filter { item in boersen.contains { !item.isAlreadyOn($0) } }.map(\.id))
     }
 
+    /// WW-0180: „Inserat 2 von 5“ – sichtbar und angesagt derselbe Satz (Position zählt ab 0).
+    static func progressText(position: Int, total: Int) -> String { T("board.progress", position + 1, total) }
+
     /// Eine Regel für Tafel und Menü-Schwelle (WW-0174): nicht verkauft und mit brauchbarer Auswertung.
     static func isEligible(sold: Bool, usable: Bool) -> Bool { !sold && usable }
 

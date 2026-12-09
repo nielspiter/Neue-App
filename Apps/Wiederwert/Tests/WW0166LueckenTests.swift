@@ -36,9 +36,11 @@ final class WW0166LueckenTests: XCTestCase {
 
     // Die Fehler-Ansage prüft seit WW-0170 das Verhalten (`WW0170LueckenTests`, `FailureAnnounce`).
 
-    func testBoersenAnsageBeiRueckkehr() throws {
-        let view = try source("Sources/Views/BoerseAssistantView.swift")
-        XCTAssertTrue(view.contains("if result == .failed { Announce.say(text) } else { pendingOpenSay = text }"))
+    /// WW-0180: Verhalten statt Quelltext: nur wenn nichts aufging, sofort sagen; sonst bei der Rückkehr.
+    func testBoersenAnsageBeiRueckkehr() {
+        XCTAssertTrue(BoerseAssistantAnnounce.speaksNow(opening: .failed))
+        XCTAssertFalse(BoerseAssistantAnnounce.speaksNow(opening: .app))
+        XCTAssertFalse(BoerseAssistantAnnounce.speaksNow(opening: .web))
     }
 
     func testKeinZurueckwechselnBehauptet() throws {
