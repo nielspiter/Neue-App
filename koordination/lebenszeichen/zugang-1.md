@@ -199,3 +199,4 @@
 - 2026-12-09T10:36Z · Dauerlauf Wiederwert: Bewertung 09:18 abgelegt; WW-0185 PR 571 grün (Kontrast-Messfehler gefunden, 0 Contrast failed); weiter WW-0186; Restkontingent nicht ablesbar
 - 2026-12-09 11:15 UTC: Wächter gestartet, keine neuen Sperren, beide Dauerläufe arbeiten. Seit 10:20 eingemischt: 571 (WW-0185), 572 (WW LIESMICH). WW-Fotosatz df27905e abgelegt.
 - 2026-12-09T11:45Z · Dauerlauf Wiederwert: Bewertung 11:07 abgelegt; Sammel-PR 573 (WW-0186/0187) grün; WW-0188 vorbereitet; Restkontingent nicht ablesbar
+- 2026-12-09T11:55Z · Dauerlauf Wiederwert: PR 573 eingemischt, WW-0186/0187 nach fertig; WW-0188 auf e4wcma nachgezogen, Nachweis-Lauf läuft; Restkontingent nicht ablesbar
