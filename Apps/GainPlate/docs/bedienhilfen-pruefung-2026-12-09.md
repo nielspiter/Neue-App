@@ -30,7 +30,8 @@ nur im xcresult des Laufs, das die CI nicht hochlädt; die Aussagen unten stütz
 | Wochenleiste: Tage und Zahlen „Dynamic Type partially unsupported“ | bewusst: `.dynamicTypeSize(...xxxLarge)`, sieben Kreise passen bei Bedienungshilfen-Größen nicht nebeneinander; jeder Tag hat einen eigenen Vorlesetext | gemeldet, bleibt (Entscheidung offen) |
 | Ergebnis-Seite: „Ins Tagebuch eintragen“ Dynamic Type begrenzt | bewusst: fester Fuß wächst nur bis xxxLarge, damit er den Inhalt nicht verdeckt | gemeldet, bleibt |
 | Kontrast „failed“ bei Karte (Werte-Zeile, Hinweis), Fett-Knöpfen „Nein/Etwas/Viel“, Quellen-Zeile | **rechnerisch ok** (siehe unten); vermutlich Messung über halbdurchsichtigen Flächen oder während einer Animation | gemeldet, rechnerisch ok, nicht umgefärbt |
-| „Text clipped“ in Listen (Ergebnis, Karte, Datum) | ohne Bild nicht zu entscheiden; Zeilen haben `fixedSize(vertical: true)` | offen bis Sichtprüfung |
+| „Text clipped“ bei den Mengen-Knöpfen „Etwa die Hälfte“, „Menge ändern“ | echt: `lineLimit(1)` in einer Reihe | **behoben** (GP-0282: zwei Zeilen, erst dann kleiner) |
+| „Text clipped“ bei übrigen Texten (Fett-Hinweis, Mengen-Titel, „Foto-Entwurf“, „Für: Heute · …“, Karte, Datum) | im Code ohne feste Höhe oder Zeilengrenze (`fixedSize(vertical: true)`); vermutlich Text am Rand des sichtbaren Bereichs bzw. unter dem festen Fuß | offen bis Sichtprüfung |
 | „Contrast nearly passed“ | nur Hinweis (Absprache Koordinator) | – |
 
 ## Kontrast rechnerisch (WCAG, Ziel ≥ 4,5:1)

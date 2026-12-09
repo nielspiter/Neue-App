@@ -204,6 +204,7 @@ Hauptaufgabe: eine Mahlzeit eintragen, mehrmals am Tag.
 | Zeit bis zum Eintrag gegen einen neuen KI-Chat | App: 20 bis 29 Sekunden ab dem zweiten Essen, gemessen am 29.11. im Simulator an der alten Oberfläche. Chat-Weg nur geschätzt (etwa 40 Sekunden), nicht gemessen | `docs/qualitaet/GainPlate/hauptablauf.md` (Verlauf) |
 | Übergabe an den nächsten Schritt | Ergebnis geht ohne Abtippen in Heute, Tagebuch, Woche, Widget und Uhr; auf Wunsch in Apple Health (Schalter, ab Werk aus); Export als Tabelle und PDF-Bericht, Teilen eines Eintrags | Code (`APP.md`, `Views/Z2EntryShareViews.swift`); nicht am Gerät geprüft |
 | Gemerkte Vorlieben | Ziel, Ausschlüsse, Stückgewichte, gemerkte Mahlzeiten; nichts wird zweimal gefragt | Code |
+| Belege im Simulator (9.12.2026, nicht Gerät) | Foto = 3 Tipps **ohne Scrollen** (Karte oben auf Heute, GP-0276; UI-Test Grenze 3, Lauf 48243165059). App während der Auswertung beendet und neu gestartet: keine doppelte oder hängende Karte, kein Eintrag ohne Tipp (U-1, GP-0277). Rundgang Stufe 1: Heute, Plus-Blatt, Fortschritt, Profil in hell/dunkel/größter Schrift erreichbar, kein Absturz (A19, GP-0278). Bedienhilfen-Prüfung mit Einordnung Kern/GainPlate | `UITests/*`, `docs/rundgang-stufe1.md`, `docs/bedienhilfen-pruefung-2026-12-09.md` |
 
 Erledigt 8.12.2026 (GP-0245, nach Kern-PR 488): Die Mitte öffnet in Stufe 2 die Kamera mit der Reihe der übrigen Wege;
 E13 (Inhalt des Plus-Blatts) bleibt unverändert. Verlauf der Prüfung:
