@@ -23,6 +23,6 @@ enum NewDayStatus {
 
     /// Stufe 2 nur über die gemeinsame Abfrage, nie über den Schlüssel selbst.
     static func isStage2(defaults: UserDefaults = .standard) -> Bool {
-        SurfaceStyle.current(defaults: defaults) == SurfaceStyle.stage2
+        SurfaceStyle.isStage2(defaults: defaults)
     }
 }

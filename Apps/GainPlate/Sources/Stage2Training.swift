@@ -19,7 +19,7 @@ enum Stage2Training {
     /// Stufe 2 und neue Oberfläche an.
     /// Ohne gespeicherte Wahl gilt der Ab-Werk-Wert (D202), darum über `SurfaceStyle.current(defaults:)`.
     static func isActive(defaults: UserDefaults = .standard, fallback: Bool = SurfaceStyle.stage2Default) -> Bool {
-        NewSurface.isOn(defaults: defaults) && SurfaceStyle.current(defaults: defaults, fallback: fallback) == .stage2
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults, fallback: fallback)
     }
 
     /// Arten nach Häufigkeit in den bisherigen Einträgen (viel zuerst); gleiche Häufigkeit bleibt in der festen

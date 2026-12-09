@@ -52,7 +52,7 @@ enum WeekReview {
 
     /// Nur Stufe 2 (gleiche Regel wie `SurfaceStyle.current`, kennt den Ab-Werk-Wert).
     static func isAvailable(defaults: UserDefaults = .standard) -> Bool {
-        SurfaceStyle.current(defaults: defaults) == SurfaceStyle.stage2
+        SurfaceStyle.isStage2(defaults: defaults)
     }
 }
 

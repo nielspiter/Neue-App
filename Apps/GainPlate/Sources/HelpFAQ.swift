@@ -27,7 +27,7 @@ enum HelpFAQ {
 
     /// Nur neue Oberfläche und Stufe 2; Stufe 2 kommt aus `SurfaceStyle.current(defaults:)`, nicht aus dem rohen Schalter.
     static func isVisible(defaults: UserDefaults = .standard) -> Bool {
-        NewSurface.isOn(defaults: defaults) && SurfaceStyle.current(defaults: defaults) == .stage2
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults)
     }
 
     /// Die Fragen, die gezeigt werden (ein vom Schutz ausgeblendeter Artikel bleibt auch hier weg).

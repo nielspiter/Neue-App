@@ -10,7 +10,7 @@ enum FeatureSuggestion {
     /// Sichtbar nur mit eingetragener Adresse und nur in Stufe 2. Die Stufe kommt aus `SurfaceStyle.current(defaults:)`
     /// (berücksichtigt den Ab-Werk-Wert der TestFlight-Fassung, D202), nicht aus dem rohen Schalter.
     static func isVisible(address: String = FeatureSuggestion.address, defaults: UserDefaults = .standard) -> Bool {
-        isValid(address) && SurfaceStyle.current(defaults: defaults) == .stage2
+        isValid(address) && SurfaceStyle.isStage2(defaults: defaults)
     }
 
     /// Eine brauchbare Adresse: nicht leer, mit „@“.

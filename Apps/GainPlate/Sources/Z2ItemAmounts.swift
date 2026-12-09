@@ -6,7 +6,7 @@ import Foundation
 enum Z2ItemAmounts {
     /// Stufe 2 und neue Oberfläche an (nur über `SurfaceStyle.current(defaults:)`, nie über den Schlüssel).
     static func isStage2(defaults: UserDefaults = .standard) -> Bool {
-        NewSurface.isOn(defaults: defaults) && SurfaceStyle.current(defaults: defaults) == .stage2
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults)
     }
 
     /// Schnellwahl je Bestandteil.

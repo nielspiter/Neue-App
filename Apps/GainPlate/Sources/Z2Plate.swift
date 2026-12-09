@@ -11,7 +11,7 @@ enum Z2Plate {
 
     /// Ein/Aus: nur wenn Stufe 2 aktiv ist UND das Startargument gesetzt ist.
     static func isOn(defaults: UserDefaults = .standard, fallback: Bool = SurfaceStyle.stage2Default) -> Bool {
-        SurfaceStyle.current(defaults: defaults, fallback: fallback) == SurfaceStyle.stage2
+        SurfaceStyle.isStage2(defaults: defaults, fallback: fallback)
             && defaults.bool(forKey: defaultsKey)
     }
 

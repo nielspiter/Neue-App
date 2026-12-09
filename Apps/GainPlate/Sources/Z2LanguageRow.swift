@@ -6,7 +6,7 @@ import PhotoCore
 /// `SurfaceStyle.current(defaults:)`, nie aus dem rohen Schlüssel. Die Sprache wird nur gelesen, nichts wird gespeichert.
 enum Z2LanguageRow {
     static func isShown(defaults: UserDefaults = .standard) -> Bool {
-        NewSurface.isOn(defaults: defaults) && SurfaceStyle.current(defaults: defaults) == .stage2
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults)
     }
 
     /// Sprachkennung, in der die App gerade angezeigt wird (z. B. „de“, „en“): die erste passende Übersetzung des Bundles.
