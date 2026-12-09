@@ -101,6 +101,7 @@ final class BedienhilfenAuditUITests: XCTestCase {
         }
         let summary = "QA-AUDIT \(screen): \(findings.count) Mängel, \(hints.count) Hinweise, \(exceptions.count) begründete Ausnahmen"
             + (findings.isEmpty ? "" : " · " + findings.joined(separator: " · "))
+            + Self.coveredNote(hints)
         QAProtokoll.melden(summary)
         let note = XCTAttachment(string: summary)
         note.name = "privat-audit-\(screen)"
@@ -123,6 +124,12 @@ final class BedienhilfenAuditUITests: XCTestCase {
         }
     }
 
+    /// Verdeckte Kontrast-Meldungen sichtbar halten (nur Hinweis, nicht verschwiegen).
+    static func coveredNote(_ hints: [String]) -> String {
+        let covered = hints.filter { $0.hasSuffix("[verdeckt]") }
+        return covered.isEmpty ? "" : " ‖ verdeckt (Hinweis): " + covered.joined(separator: " · ")
+    }
+
     private func pause(_ seconds: TimeInterval) {
         _ = XCTWaiter.wait(for: [XCTestExpectation(description: "Seite steht")], timeout: seconds)
     }
@@ -134,13 +141,18 @@ final class BedienhilfenAuditUITests: XCTestCase {
         shot.name = "privat-audit-\(name)"
         shot.lifetime = .keepAlways
         add(shot)
-        var raw: [(description: String, label: String, line: String)] = []
+        var raw: [(description: String, label: String, line: String, covered: Bool)] = []
         do {
             try app.performAccessibilityAudit { issue in
                 let label = issue.element?.label ?? "?"
                 let kind = issue.element.map { "\($0.elementType.rawValue)" } ?? "-"
+                // GP-0286: Kontrast wird aus dem Bild gemessen. Liegt das Element unter einer festen Leiste (nicht antippbar),
+                // misst die Prüfung die Leiste mit (Lauf 48289456924: „Nein/Viel“ verschwanden, als sich die Karte verschob).
+                let covered = issue.compactDescription.localizedCaseInsensitiveContains("contrast")
+                    && issue.element.map { $0.exists && !$0.isHittable } == true
                 let line = "[\(name)] \(issue.compactDescription) – „\(String(label.prefix(60)))“ (Typ \(kind))"
-                raw.append((issue.compactDescription, label, line))
+                    + (covered ? " [verdeckt]" : "")
+                raw.append((issue.compactDescription, label, line, covered))
                 return true
             }
         } catch {
@@ -151,7 +163,7 @@ final class BedienhilfenAuditUITests: XCTestCase {
             $0.description.localizedCaseInsensitiveContains("clipped") || $0.description.localizedCaseInsensitiveContains("Hit area")
         }.map(\.label))
         for item in raw {
-            if item.description.localizedCaseInsensitiveContains("nearly passed") {
+            if item.description.localizedCaseInsensitiveContains("nearly passed") || item.covered {
                 hints.append(item.line)
             } else if Self.isAcceptedLimit(description: item.description, label: item.label), !blocked.contains(item.label) {
                 exceptions.append(item.line)
