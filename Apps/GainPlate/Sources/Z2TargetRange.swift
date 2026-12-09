@@ -22,13 +22,65 @@ enum Z2TargetRange {
         var upper: Double
     }
 
-    /// VORLÄUFIGE Vorschlagswerte (Koordinator 9.12., aus Niels' Beispielen; von Niels noch nicht bestätigt). Einzige
-    /// Stelle für diese Zahlen: halten −300 bis +300, abnehmen −800 bis −300, zunehmen +300 bis +800 kcal.
-    static let suggestions: [Goal: Offsets] = [
-        .hold: Offsets(lower: -300, upper: 300),
-        .lose: Offsets(lower: -800, upper: -300),
-        .gain: Offsets(lower: 300, upper: 800),
+    /// Zwei Sätze Vorschlagswerte, Niels wählt (Koordinator 9.12. abends). EINZIGE Stelle für diese Zahlen.
+    /// `owner`: Niels' Beispiele (halten ±300, abnehmen −800…−300, zunehmen +300…+800 kcal).
+    /// `research`: Recherche Zweitmeinung (halten ±200, abnehmen −700…−400 kcal, zunehmen +5 %…+15 % des Bedarfs;
+    /// Quellen in docs/auftraege/gainplate-sollbereich-zweitmeinung-recherche-2026-12-09.md auf cznay1).
+    enum Preset: String, CaseIterable {
+        case owner, research
+    }
+
+    /// Eine Regel je Ziel: Grenzen in kcal oder in Prozent des Bedarfs.
+    struct Rule: Equatable {
+        var lower: Double
+        var upper: Double
+        var percent: Bool = false
+    }
+
+    static let presets: [Preset: [Goal: Rule]] = [
+        .owner: [
+            .hold: Rule(lower: -300, upper: 300),
+            .lose: Rule(lower: -800, upper: -300),
+            .gain: Rule(lower: 300, upper: 800),
+        ],
+        .research: [
+            .hold: Rule(lower: -200, upper: 200),
+            .lose: Rule(lower: -700, upper: -400),
+            .gain: Rule(lower: 5, upper: 15, percent: true),
+        ],
     ]
+
+    /// Hinweis nach oben ab (je Satz): Niels +800 kcal, Recherche +20 % des Bedarfs.
+    static let upperWarnings: [Preset: (value: Double, percent: Bool)] = [
+        .owner: (800, false),
+        .research: (20, true),
+    ]
+
+    /// Schalter für den Satz; ab Werk Niels' Zahlen, bis er wählt.
+    static let presetKey = "gp.rangePreset"
+
+    static func preset(defaults: UserDefaults = .standard) -> Preset {
+        Preset(rawValue: defaults.string(forKey: presetKey) ?? "") ?? .owner
+    }
+
+    /// Prozent oder kcal in kcal umrechnen (Prozent auf 10 kcal gerundet).
+    static func kcal(_ value: Double, percent: Bool, needKcal: Double) -> Double {
+        percent ? (needKcal * value / 100 / 10).rounded() * 10 : value
+    }
+
+    /// Vorschlag in kcal für ein Ziel beim Bedarf.
+    static func suggestion(for goal: Goal, needKcal: Double, preset: Preset = preset()) -> Offsets {
+        guard let rule = presets[preset]?[goal] else { return Offsets(lower: 0, upper: 0) }
+        return Offsets(lower: kcal(rule.lower, percent: rule.percent, needKcal: needKcal),
+                       upper: kcal(rule.upper, percent: rule.percent, needKcal: needKcal))
+    }
+
+    /// Niels' Satz in kcal (für ältere Stellen und Tests; Werte kommen aus `presets`).
+    static var suggestions: [Goal: Offsets] {
+        var out: [Goal: Offsets] = [:]
+        for goal in Goal.allCases { out[goal] = suggestion(for: goal, needKcal: 0, preset: .owner) }
+        return out
+    }
 
     /// Weiter als ±1.000 kcal zum Bedarf lässt sich keine Grenze schieben (Niels).
     static let maxOffset: Double = 1_000
@@ -69,10 +121,11 @@ enum Z2TargetRange {
 
     /// Bereich für einen Tag. `custom`: eigene Abstände (sonst der Vorschlag). `floorKcal`: Kalorien-Untergrenze.
     static func range(goal wanted: Goal, needKcal: Double, custom: Offsets? = nil, floorKcal: Double,
-                      protection: Bool, loseOffered: Bool = LoseRules.offered) -> Range? {
+                      protection: Bool, loseOffered: Bool = LoseRules.offered,
+                      preset: Preset = preset()) -> Range? {
         guard needKcal > 0, needKcal.isFinite else { return nil }
         let goal: Goal = effectiveGoal(wanted, protection: protection, loseOffered: loseOffered)
-        var offsets: Offsets = clamped(custom ?? suggestions[goal] ?? Offsets(lower: 0, upper: 0))
+        var offsets: Offsets = clamped(custom ?? suggestion(for: goal, needKcal: needKcal, preset: preset))
         if protection {
             // Im Schutzfall nichts unter dem Bedarf (kein Defizit als Ziel).
             offsets = Offsets(lower: max(offsets.lower, 0), upper: max(offsets.upper, 0))
@@ -222,6 +275,12 @@ extension Z2TargetRange {
 
     /// Hinweis nur noch nach oben (zu viel); nach unten verhindert die harte Grenze zu wenig.
     static func needsUpperWarning(_ offsets: Offsets) -> Bool { offsets.upper > warnAbove }
+
+    /// Hinweis nach oben nach dem gewählten Satz (Niels: über +800 kcal; Recherche: über +20 % des Bedarfs).
+    static func needsUpperWarning(_ offsets: Offsets, needKcal: Double, preset: Preset = preset()) -> Bool {
+        guard let warn = upperWarnings[preset] else { return needsUpperWarning(offsets) }
+        return offsets.upper > kcal(warn.value, percent: warn.percent, needKcal: needKcal)
+    }
 
     /// Kein Abnehm-Bereich unter BMI 18,5 (Zweitmeinung; zusätzlich zu Schutzfall und Freigabe).
     static let minBmiForLose: Double = 18.5

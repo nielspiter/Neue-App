@@ -25,7 +25,12 @@ struct Z2GoalRangeView: View {
         let bmi: Double = planStore.plan.map { GainPlan.bmi(weight: currentKg, heightCm: $0.heightCm) } ?? 0
         return !LoseRules.offered || protection || bmi < Z2TargetRange.minBmiForLose
     }
-    private var suggestion: Z2TargetRange.Offsets { Z2TargetRange.suggestions[goal] ?? .init(lower: 0, upper: 0) }
+    /// Tagesbedarf aus dem Plan (für Vorschläge in Prozent).
+    private var needKcal: Double {
+        guard let plan = planStore.plan else { return 0 }
+        return GoalModes.maintenanceKcal(plan: plan, currentKg: currentKg)
+    }
+    private var suggestion: Z2TargetRange.Offsets { Z2TargetRange.suggestion(for: goal, needKcal: needKcal) }
     private var currentKg: Double { weights.first?.kg ?? planStore.plan?.startWeight ?? 0 }
     private var range: Z2TargetRange.Range? {
         guard let plan = planStore.plan else { return nil }
@@ -45,7 +50,7 @@ struct Z2GoalRangeView: View {
                 if let range {
                     needCard(range)
                     rangeCard(range)
-                    if Z2TargetRange.needsUpperWarning(offsets) { warningBox }
+                    if Z2TargetRange.needsUpperWarning(offsets, needKcal: range.need) { warningBox }
                     if range.raisedByFloor {
                         Text(T("gp300.range.floor"))
                             .font(.footnote)

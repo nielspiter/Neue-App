@@ -132,6 +132,7 @@ struct Z2RecalculateView: View {
         } else if let plan = preview.plan, let range = preview.range {
             VStack(alignment: .leading, spacing: style.spacing.s) {
                 Text(T("gp302.result")).font(.headline).foregroundColor(style.primaryText.color)
+                resultLine(T("gp302.bmr"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(preview.bmrKcal))))
                 resultLine(T("gp300.goal.need"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(range.need))))
                 resultLine(T("gp302.target"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(plan.kcalTarget))))
                 resultLine(T("gp300.goal.range"),
@@ -140,13 +141,29 @@ struct Z2RecalculateView: View {
                     get: { ownOffsets ? offsets : Z2TargetRange.Offsets(lower: range.low - range.need, upper: range.high - range.need) },
                     set: { offsets = $0 }
                 ), hardLower: hardLower(preview)) { ownOffsets = true }
+                if let before = planStore.plan, let oldRange {
+                    Text(Z2Units.relabel(T("gp302.before", Z2Balance.energy(before.kcalTarget),
+                                           Z2Balance.energy(oldRange.low), Z2Balance.energy(oldRange.high))))
+                        .font(.footnote)
+                        .foregroundColor(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                DisclosureGroup(T("gp302.how")) {
+                    Text(Z2Units.relabel(howText(preview, plan: plan)))
+                        .font(.footnote)
+                        .foregroundColor(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(style.primaryText.color)
                 if preview.loseBlocked {
                     Label(T("gp302.loseBlocked"), systemImage: "lock")
                         .font(.footnote)
                         .foregroundColor(style.secondaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if ownOffsets, Z2TargetRange.needsUpperWarning(offsets) {
+                if ownOffsets, Z2TargetRange.needsUpperWarning(offsets, needKcal: range.need) {
                     Label(T("gp301.goal.warning"), systemImage: "exclamationmark.triangle")
                         .font(.footnote)
                         .foregroundColor(style.primaryText.color)
@@ -174,6 +191,17 @@ struct Z2RecalculateView: View {
                 .foregroundColor(style.primaryText.color)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// „So wird gerechnet“: Formel mit den eigenen Zahlen (Mifflin-St Jeor × Alltag), danach der Bereich.
+    private func howText(_ preview: Z2Recalculate.Preview, plan: GainPlan) -> String {
+        let kg: String = Units.massText(input?.weightKg ?? 0)
+        let cm: String = Units.lengthText(plan.heightCm)
+        let term: Int = Z2Recalculate.sexTerm(plan.sex)
+        let sign: String = term < 0 ? "\u{2212} \(abs(term))" : "+ \(term)"
+        let factor: String = plan.activityFactor.formatted(.number.precision(.fractionLength(2)))
+        return T("gp302.how.text", kg, cm, plan.age, sign, Z2Balance.energy(preview.bmrKcal), factor,
+                 Z2Balance.energy(preview.needKcal))
     }
 
     private func rejectionKey(_ rejection: Z2Recalculate.Rejection) -> String {

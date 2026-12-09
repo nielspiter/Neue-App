@@ -5505,3 +5505,7 @@
 "gp302.weightRange" = "Please enter a weight between 35 and 180 kg.";
 "gp302.save" = "Use new goal";
 "gp302.saved" = "Done. Earlier days keep their old range, and the weekly check starts again.";
+"gp302.bmr" = "Resting energy";
+"gp302.before" = "Before: daily target %1$@ kcal, range %2$@ to %3$@ kcal";
+"gp302.how" = "How it is calculated";
+"gp302.how.text" = "Resting energy by Mifflin-St Jeor: 10 × weight (%1$@) + 6.25 × height (%2$@) − 5 × age (%3$d) %4$@ = %5$@ kcal. Daily need = resting energy × %6$@ for your daily activity = %7$@ kcal. The target range sits around this need. The calculation is an estimate; your weight over the weeks shows whether it fits.";

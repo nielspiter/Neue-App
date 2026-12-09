@@ -33,6 +33,8 @@ enum Z2Recalculate {
         let answers: OnboardingAnswers
         /// Tagesbedarf (Erhalt) mit den neuen Angaben.
         let needKcal: Double
+        /// Grundumsatz (Mifflin-St Jeor über `GainPlan.bmr`, dieselbe Funktion) für „So wird gerechnet“.
+        var bmrKcal: Double = 0
         let range: Z2TargetRange.Range?
         let notice: SafetyNotice.Reason?
         let rejection: Rejection?
@@ -96,7 +98,7 @@ enum Z2Recalculate {
                         custom: Z2TargetRange.Offsets? = nil, loseOffered: Bool = LoseRules.offered,
                         now: Date = .now) -> Preview {
         if let reason = rejection(for: input, now: now) {
-            return Preview(plan: nil, answers: stored, needKcal: 0, range: nil, notice: nil, rejection: reason,
+            return Preview(plan: nil, answers: stored, needKcal: 0, bmrKcal: 0, range: nil, notice: nil, rejection: reason,
                            loseBlocked: false)
         }
         let forPlan: OnboardingAnswers = answers(for: input, old: old, stored: stored)
@@ -111,7 +113,8 @@ enum Z2Recalculate {
         let range: Z2TargetRange.Range? = Z2TargetRange.range(plan: next, currentKg: input.weightKg, custom: custom,
                                                               protection: protects, loseOffered: loseOffered)
         let notice: SafetyNotice.Reason? = EffectProtection.adjustNotice(old: old, new: next) ?? guarded.reason
-        return Preview(plan: next, answers: forPlan, needKcal: need, range: range, notice: notice, rejection: nil,
+        let bmr: Double = GainPlan.bmr(sex: next.sex, weight: input.weightKg, heightCm: next.heightCm, age: next.age)
+        return Preview(plan: next, answers: forPlan, needKcal: need, bmrKcal: bmr, range: range, notice: notice, rejection: nil,
                        loseBlocked: input.goal == .lose && range?.goal != .lose)
     }
 
@@ -142,6 +145,12 @@ enum Z2Recalculate {
             plan.fatTarget = made.fatTarget
         }
         return plan
+    }
+
+    /// Fester Teil der Formel je Geschlecht (wie in `GainPlan.bmr`; nur für die Erklärung).
+    static func sexTerm(_ sex: GainPlan.Sex) -> Int {
+        let base: Double = GainPlan.bmr(sex: .male, weight: 0, heightCm: 0, age: 0) - 5
+        return Int((GainPlan.bmr(sex: sex, weight: 0, heightCm: 0, age: 0) - base).rounded())
     }
 
     // MARK: Ablage

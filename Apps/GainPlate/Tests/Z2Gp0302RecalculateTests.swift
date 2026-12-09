@@ -134,11 +134,34 @@ final class Z2Gp0302RecalculateTests: XCTestCase {
         XCTAssertEqual(days[1].position, .above, "ab der Änderung der neue Bereich")
     }
 
+    func testExplanationNumbers() {
+        XCTAssertEqual(Z2Recalculate.sexTerm(.male), 5)
+        XCTAssertEqual(Z2Recalculate.sexTerm(.female), -161)
+        let a = answers()
+        let old = plan(a)
+        let input = Z2Recalculate.current(plan: old, answers: a, latestKg: nil)
+        let preview = Z2Recalculate.preview(input, plan: old, answers: a, protection: false)
+        let age = Double(preview.plan?.age ?? 0)
+        XCTAssertEqual(preview.bmrKcal, 10 * 70 + 6.25 * 180 - 5 * age + 5, accuracy: 0.01)
+    }
+
+    func testPresetsAtOnePlace() {
+        XCTAssertEqual(Z2TargetRange.suggestion(for: .gain, needKcal: 2_500, preset: .research), .init(lower: 130, upper: 380),
+                       "5 % und 15 % von 2.500, auf 10 gerundet")
+        XCTAssertEqual(Z2TargetRange.suggestion(for: .lose, needKcal: 2_500, preset: .research), .init(lower: -700, upper: -400))
+        XCTAssertEqual(Z2TargetRange.suggestion(for: .hold, needKcal: 2_500, preset: .owner), .init(lower: -300, upper: 300))
+        XCTAssertTrue(Z2TargetRange.needsUpperWarning(.init(lower: 0, upper: 510), needKcal: 2_500, preset: .research))
+        XCTAssertFalse(Z2TargetRange.needsUpperWarning(.init(lower: 0, upper: 500), needKcal: 2_500, preset: .research))
+        XCTAssertFalse(Z2TargetRange.needsUpperWarning(.init(lower: 0, upper: 800), needKcal: 2_500, preset: .owner))
+        let d = defaults()
+        XCTAssertEqual(Z2TargetRange.preset(defaults: d), .owner, "ab Werk Niels' Zahlen, bis er wählt")
+    }
+
     func testSaveRules() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         let source = try String(contentsOf: root.appendingPathComponent("Sources/Z2Recalculate.swift"), encoding: .utf8)
         XCTAssertTrue(source.contains("GainPlan.make("), "Rechnung nur über den Fragebogen-Weg")
-        XCTAssertFalse(source.contains(".bmr("), "keine zweite Formel")
+        XCTAssertFalse(source.contains("6.25"), "keine zweite Formel")
         XCTAssertFalse(source.contains("WeightEntry("), "Gewicht ist keine Wiegung")
         XCTAssertTrue(source.contains("WeeklyCheck.storageKey"), "Wochen-Abgleich beginnt neu")
         XCTAssertTrue(source.contains("SafetyNotice.save"), "Schutz-Meldung wie überall")
