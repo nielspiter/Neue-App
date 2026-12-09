@@ -14,8 +14,11 @@ final class WW0182LueckenTests: XCTestCase {
     /// Nr. 1: Der eine Tipp öffnet keine Börse, bei der das Teil schon eingestellt ist.
     func testDirektNieZuSchonEingestellt() {
         let chosen: [Boerse.ID] = [.kleinanzeigen, .vinted]
-        XCTAssertNil(BoerseDirect.target(chosen: chosen, last: .vinted, alreadyOn: { $0 == .vinted }, surfaceOn: true),
-                     "zuletzt benutzt, aber dort schon da: Karte")
+        // WW-0185: Bei Vinted schon da, nur Kleinanzeigen offen: die eine offene Börse ist die klare Wahl.
+        XCTAssertEqual(BoerseDirect.target(chosen: chosen, last: .vinted, alreadyOn: { $0 == .vinted }, surfaceOn: true),
+                       .kleinanzeigen, "zuletzt benutzt, aber dort schon da: nie dorthin")
+        XCTAssertNil(BoerseDirect.target(chosen: chosen + [.ebay], last: .vinted, alreadyOn: { $0 == .vinted }, surfaceOn: true),
+                     "zuletzt benutzt schon da, zwei andere offen: Karte")
         XCTAssertEqual(BoerseDirect.target(chosen: chosen, last: .vinted, alreadyOn: { $0 == .kleinanzeigen }, surfaceOn: true),
                        .vinted)
         XCTAssertNil(BoerseDirect.target(chosen: [.vinted], last: nil, alreadyOn: { _ in true }, surfaceOn: true),
@@ -38,5 +41,15 @@ final class WW0182LueckenTests: XCTestCase {
         XCTAssertTrue(BoerseDirect.announcement("Vinted").contains("Vinted"))
         XCTAssertNotEqual(BoerseDirect.announcement("Vinted"), T("boerse.assist.title", "Vinted"), "nicht nur der Titel")
         XCTAssertNotEqual(T("boerse.assist.otherSaid"), "boerse.assist.otherSaid")
+    }
+}
+
+/// WW-0185 (Bewertung 09:18 Nr. 2): Ist nur noch eine gewählte Börse offen, öffnet der eine Tipp sie direkt.
+final class WW0185DirectTests: XCTestCase {
+    func testEineOffeneBoerseIstKlar() {
+        XCTAssertEqual(BoerseDirect.target(chosen: [.kleinanzeigen, .vinted, .ebay], last: nil,
+                                           alreadyOn: { $0 != .ebay }, surfaceOn: true), .ebay)
+        XCTAssertNil(BoerseDirect.target(chosen: [.kleinanzeigen, .vinted], last: nil, alreadyOn: { _ in false }, surfaceOn: true),
+                     "zwei offen, keine zuletzt benutzt: Karte")
     }
 }

@@ -38,7 +38,11 @@ enum ToneUI {
 
     static let quiet = UIColor { traits in
         traits.userInterfaceStyle == .dark
-            ? UIColor.secondaryLabel.resolvedColor(with: traits)
+            // WW-0185 (Bedienhilfen-Prüfung): deckendes Grau statt des halbdurchsichtigen System-Graus, das auf getönten
+            // Flächen an Kontrast verliert; wie `SurfaceStyle.secondaryText` dunkel (normal 0xA1A1A6, erhöht 0xD1D1D6).
+            ? (traits.accessibilityContrast == .high
+                ? UIColor(red: 0xD1 / 255, green: 0xD1 / 255, blue: 0xD6 / 255, alpha: 1)
+                : UIColor(red: 0xA1 / 255, green: 0xA1 / 255, blue: 0xA6 / 255, alpha: 1))
             // WW-0112: bei „Erhöhter Kontrast“ dunkler (≥ 7:1 auf Grund, Karte und Tönung); dunkel macht es das System selbst.
             : (traits.accessibilityContrast == .high
                 ? UIColor(red: 0.29, green: 0.29, blue: 0.31, alpha: 1)

@@ -1,4 +1,5 @@
 // WW-0181: Gerätepunkte im Simulator vorbereiten (Auftrag Steuerung 9.12., Bewertung: A19 nur am Gerät belegt).
+//     (WW-0185: geprüft wird erst 2 s nach dem Erscheinen, damit keine Einblendung mitgemessen wird.)
 //  1. Bedienhilfen-Prüfung von Apple (`performAccessibilityAudit`, iOS 17) auf den Hauptseiten der neuen Oberfläche, je in
 //     hell, dunkel und größter Schrift. Erste Fassung: nur Befunde sammeln und am Ende als „QA-A11Y …“-Zeilen ausgeben
 //     (kein Abbruch), damit die vollständige Liste in einem Lauf sichtbar wird; behoben wird in einem eigenen Paket.
@@ -15,6 +16,8 @@ final class PruefBedienhilfenUITests: XCTestCase {
     nonisolated(unsafe) private static var lines: [String] = []  // Zählzeilen je Seite und Aussehen
     nonisolated(unsafe) private static var types: [String: Int] = [:]  // Befunde je Art
     nonisolated(unsafe) private static var details: [String] = []  // verschiedene Befunde, höchstens 25 ausgegeben
+    /// WW-0185: Kontrast-Befunde der Ergebnisseite mit Aussehen und Apples Beschreibung (für gezielte Abhilfe).
+    nonisolated(unsafe) private static var resultContrast: [String] = []
 
     override func setUpWithError() throws {
         continueAfterFailure = true
@@ -31,9 +34,11 @@ final class PruefBedienhilfenUITests: XCTestCase {
         }.reduce(0, +)
         print("QA-A11Y-SUMME \(total) Befunde; " + lines.filter { $0.hasPrefix("Beenden") }.joined())
         for (type, count) in types.sorted(by: { $0.value > $1.value }) { print("QA-A11Y-ARTEN \(type): \(count)") }
-        let own = details.filter { detail in !tabLabels.contains { detail.contains("– \($0) (") } }
-        for detail in own.prefix(45) { print("QA-A11Y-BEFUND " + detail) }
-        if own.count > 45 { print("QA-A11Y-BEFUND … und \(own.count - 45) weitere") }
+        // WW-0185: Kontrast auf der Ergebnisseite zuerst und ausführlich, dann die übrigen Befunde knapp.
+        for line in resultContrast.prefix(30) { print("QA-A11Y-KONTRAST " + line) }
+        let own = details.filter { detail in !tabLabels.contains { detail.contains("– \($0) (") } && !detail.contains("(Ergebnis)") }
+        for detail in own.prefix(20) { print("QA-A11Y-BEFUND " + detail) }
+        if own.count > 20 { print("QA-A11Y-BEFUND … und \(own.count - 20) weitere") }
         super.tearDown()
     }
 
@@ -89,6 +94,10 @@ final class PruefBedienhilfenUITests: XCTestCase {
 
     /// Prüft die sichtbare Seite und merkt jeden Befund als Zeile; nichts wird übergangen, nichts bricht ab.
     private func audit(_ screen: String, _ look: Look) throws {
+        // WW-0185: erst prüfen, wenn die Seite steht. Seitenwechsel blenden mit Durchsichtigkeit ein; mitten darin misst die
+        // Prüfung jeden Text halbdurchsichtig und meldet Kontrast auch bei Schwarz auf Weiß (Lauf 48269663713).
+        _ = app.wait(for: .runningForeground, timeout: 5)
+        Thread.sleep(forTimeInterval: 2.0)
         var found = 0
         try app.performAccessibilityAudit(for: .all) { issue in
             found += 1
@@ -96,6 +105,9 @@ final class PruefBedienhilfenUITests: XCTestCase {
             let element = issue.element.map { "„\($0.label)“" } ?? "ohne Element"
             let detail = "\(issue.compactDescription) – \(element.prefix(70)) (\(screen))"
             if !Self.details.contains(detail) { Self.details.append(detail) }
+            if screen == "Ergebnis", issue.auditType == .contrast {
+                Self.resultContrast.append("\(look.rawValue) \(element.prefix(40)): \(issue.detailedDescription.prefix(110))")
+            }
             return true  // erst sammeln (siehe Kopf), nicht abbrechen
         }
         Self.lines.append("\(look.rawValue) \(screen): \(found) Befund(e)")
