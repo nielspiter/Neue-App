@@ -310,7 +310,10 @@ jobs:
           [ "$neuer" = "0" ] || { echo "Neuerer Foto-Lauf vorhanden, kein zweiter Versuch."; exit 0; }
           jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs?per_page=100" --jq '.jobs')
           vor=""
-          if [ "$BAU_OK" = "cancelled" ]; then
+          # Nicht nur „cancelled“: Bekam der Bau-Job keinen Mac, meldet needs.bauen.result auch „abandoned“
+          # (Läufe 48313027645 auf e4wcma und 48320142149 auf rszyxa, „BAU_OK: abandoned“ → kein zweiter Versuch).
+          # Ein echter Baufehler löst nichts aus: der jq-Filter nimmt nur Bau-Jobs mit conclusion „cancelled“.
+          if [ "$BAU_OK" != "success" ]; then
             # Bauen bekam keinen Mac: betroffene Apps komplett neu.
             apps=$(echo "$jobs" | jq -c '[.[] | select(.name|startswith("App für Fotos bauen (")) | select(.conclusion=="cancelled") | .name | capture("\\((?<a>[^)]+)\\)").a] | unique')
             nur=""
