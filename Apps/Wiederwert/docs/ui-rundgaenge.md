@@ -42,6 +42,7 @@ hängt der Wegwerf-Zweig das Ziel ins Test-Schema (`project.yml`, nur auf dem `-
 | 48279570347 | WW-0185 auf Kern 564 | 8 UI-Tests grün; mit 2 s Wartezeit 34 Befunde, kein „Contrast failed“ (abgeschnitten 25, knapp 4, Schriftgröße 3, Tippfläche 2) |
 | 48299924469 | WW-0188 auf Kern-Runde 4 (575) | 8 UI-Tests grün; 31 Befunde; „abgeschnitten“ 22 = 3 System-Suchfeld + 19 frei in 7 Texten ohne Zeilengrenze oder Zuschnitt (gelten als Prüf-Irrtum, Gerät offen) |
 | 48304213155 | WW-0188 Teil 3 (gleicher Stand) | Wächter schlug an: 4× „Contrast failed“ („Weitere Fotos“ Kamera, „Leg los“ Stapel größte Schrift), im Lauf davor 0 → Messung schwankt; seither zweite Messung |
+| 48316720801 (Versuch 2) | WW-0189 | 8 UI-Tests grün; 29 Befunde, „Contrast nearly passed“ 4 → 2 (Profil-Überschrift „Verkaufen“ behoben); Tippfläche im Profil ist ein `VerticalTextView` ohne Namen (offen). Versuch 1: „Audit failed to complete in time“ neben dem Fotolauf |
 
 Weitere Ergebnisse trägt das jeweilige Paket in `koordination/aufgaben/` auf `cznay1` ein.
 
