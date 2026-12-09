@@ -275,6 +275,10 @@ struct ProfileScreen: View {
                     Picker(T("profile.shipping"), selection: $shippingRaw) {
                         ForEach(ShippingChoice.allCases) { Text($0.title).tag($0.rawValue) }
                     }
+                    // WW-0203 (Bedienhilfen-Prüfung, Profil): Als Menü war nur der kleine Wert („Nicht angeben“, 20 pt hoch)
+                    // antippbar und wurde als abgeschnitten gemeldet. Als eigene Seite ist die ganze Zeile die Tippfläche,
+                    // und der Wert bricht bei großer Schrift um.
+                    .pickerStyle(.navigationLink)
                     .profileRow()
                     if NewSurface.isOn {
                         // WW-0070: Börsen, PLZ, Versand und VB aus der einmaligen Einrichtung ändern.
