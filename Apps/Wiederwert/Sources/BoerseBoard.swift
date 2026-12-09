@@ -78,13 +78,18 @@ enum BoerseBoard {
 }
 
 extension ClosetItem {
-    /// WW-0177 (Bewertung 03:47 Nr. 1): Ist das Teil bei dieser Börse schon da? Ja, wenn es im Assistenten als
-    /// „eingestellt“ abgehakt ist, eine Anzeige dort eingestellt oder verkauft ist, oder wenn die Person über
-    /// „Ist online? Ja“ bestätigt hat, dass es auf genau dieser Plattform online ist. Dann wählt die Tafel es nicht vor.
+    /// WW-0177/0178: Ist das Teil bei dieser Börse schon da? Ja, wenn es im Assistenten als „eingestellt“ abgehakt ist
+    /// oder dort eine Anzeige eingestellt oder verkauft ist. „Ist online? Ja“ hält seit WW-0178 selbst eine Anzeige bei
+    /// genau dieser Plattform fest (`markOnline(_:on:context:)`).
+    /// Nur für Teile ohne jeden Börsen-Vermerk (älterer Bestand) zählt noch „online“ zusammen mit der Plattform des Teils.
+    /// Vorher galt das immer, und weil `marketplace` nie leer ist (ab Werk die Empfehlung der KI) und das erste
+    /// Häkchen bei irgendeiner Börse das Teil auf „online“ setzt, meldete die Tafel z. B. nach Kleinanzeigen fälschlich
+    /// „Vinted: schon eingestellt“ (Bewertung 04:45, neuer Fehler).
     func isAlreadyOn(_ id: Boerse.ID) -> Bool {
         if isListed(on: id) { return true }
         if let status = listing(on: id)?.status, status == .listed || status == .sold { return true }
-        return stage >= .listed && marketplace == id.rawValue
+        let noRecord = listedBoersen.isEmpty && listings.isEmpty
+        return noRecord && stage >= .listed && marketplace == id.rawValue
     }
 }
 

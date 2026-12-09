@@ -965,8 +965,7 @@ struct StackItemView: View {
                         }
                         // Schlichter Textknopf: Die eine Akzent-Taste dieser Ansicht bleibt „Inserat teilen“.
                         TextButton(T("online.yes"), systemImage: "megaphone") {
-                            item.marketplace = platform.rawValue
-                            markOnline(item, context: context)
+                            markOnline(item, on: platform, context: context)  // WW-0178
                         }
                     }
                 }
@@ -1212,6 +1211,14 @@ enum HandoverClipboard {
 /// Teil als online markieren. An den Ladenhüter erinnert die App nur auf Wunsch (Schalter im Profil), nie von selbst:
 /// Ohne den Schalter wird keine Mitteilung geplant und auch nicht nach der Erlaubnis für Mitteilungen gefragt.
 @MainActor
+/// WW-0178: „Ist online? Ja“ für eine bekannte Plattform: Plattform am Teil, Anzeige dort festhalten (für die
+/// Häkchen-Tafel „schon da“), dann wie `markOnline(_:context:)`.
+func markOnline(_ item: ClosetItem, on platform: ListingPlatform, context: ModelContext, now: Date = .now) {
+    item.marketplace = platform.rawValue
+    if let id = Boerse.ID(rawValue: platform.rawValue) { item.recordListed(id, listed: true, now: now) }
+    markOnline(item, context: context)
+}
+
 func markOnline(_ item: ClosetItem, context: ModelContext) {
     Haptics.success()
     if item.listingReadyAt == nil { item.listingReadyAt = .now }

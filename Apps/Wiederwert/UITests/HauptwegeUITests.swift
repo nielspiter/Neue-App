@@ -74,8 +74,11 @@ final class HauptwegeUITests: XCTestCase {
         // App beim Schließen bewusst nicht ab (`ResultClose.shouldAsk`, `isDemo`); das dritte Teil fehlte sonst auf der Tafel.
         try photograph(taps: &rest, shotPrefix: "privat-tafel-teil3")
         try tapButton("Inserat weitergeben", taps: &rest)
+        // WW-0178: erst die Einrichtungsseite an ihrem Titel erkennen, nicht an irgendeinem „Fertig“.
+        XCTAssertTrue(app.staticTexts["Wo stellst du ein?"].waitForExistence(timeout: 10),
+                      "Börsen-Einrichtung beim dritten Teil fehlt. \(visibleButtons())")
         let finish = app.buttons["Fertig"].firstMatch
-        XCTAssertTrue(finish.waitForExistence(timeout: 10), "Börsen-Einrichtung beim dritten Teil fehlt. \(visibleButtons())")
+        XCTAssertTrue(finish.waitForExistence(timeout: 5), "Kein „Fertig“ in der Einrichtung. \(visibleButtons())")
         shot("privat-tafel-einrichtung")
         finish.tap()
         rest.append("Fertig")
