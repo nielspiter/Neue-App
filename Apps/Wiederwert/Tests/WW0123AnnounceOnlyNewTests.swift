@@ -13,7 +13,8 @@ final class WW0123AnnounceOnlyNewTests: XCTestCase {
         XCTAssertTrue(stack.contains("QuietNoticeCard(notice: .firstStart(), announces: false"))
         XCTAssertTrue(stack.contains("surfaced: true, announces: false, onAction: { _ in opened = item }"), "Ladenhüter")
         XCTAssertTrue(try source("OtherViews.swift").contains("QuietNoticeCard(notice: .noEarnings(), announces: false"))
-        XCTAssertTrue(try source("Quiet.swift").contains("if announces { Announce.say"))
+        XCTAssertTrue(try source("Quiet.swift").contains("guard announces else { return }"))  // WW-0170: still bleibt still, auch bei Rückkehr-Ansagen
+        XCTAssertTrue(try source("Quiet.swift").contains("ReturnSpeech.hold("))
     }
 
     func testFehlerWerdenWeiterAngesagt() throws {

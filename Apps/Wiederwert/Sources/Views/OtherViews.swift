@@ -342,7 +342,7 @@ struct ProfileScreen: View {
         }
     }
 
-    /// WW-0070: gewählte Börsen als Zeile, oder dass die Einrichtung noch beim ersten Weitergeben kommt.
+    /// WW-0070: gewählte Börsen als Zeile, oder dass die Einrichtung beim dritten Weitergeben kommt (WW-0163).
     private var boersenNote: String {
         guard boersenDone else { return T("profile.boersen.none") }
         let names = BoerseSetup.ordered(boersenRaw.split(separator: ",").compactMap { Boerse.ID(rawValue: String($0)) })

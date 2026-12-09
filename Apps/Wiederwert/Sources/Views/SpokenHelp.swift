@@ -29,7 +29,15 @@ enum Announce {
 
     /// Hinweis-Karte: Titel und Satz in einer Ansage.
     static func noticeText(_ notice: QuietNotice) -> String {
-        [notice.title, notice.body].filter { !$0.isEmpty }.joined(separator: ". ")
+        sentences([notice.title, notice.body])
+    }
+
+    /// WW-0170: Sätze zu einer Ansage verbinden, ohne doppelten Punkt („….. “) und ohne leere Teile.
+    static func sentences(_ parts: [String?]) -> String {
+        let marks = CharacterSet(charactersIn: ".!?:;").union(.whitespacesAndNewlines)
+        let clean = parts.compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        guard let last = clean.last else { return "" }
+        return (clean.dropLast().map { $0.trimmingCharacters(in: marks) } + [last]).joined(separator: ". ")
     }
 
     /// Einnahmen-Kurve als Satz: von wann bis wann, wie viele Verkäufe, Summe.
@@ -64,4 +72,23 @@ extension View {
 
     /// WW-0104: Abschnittstitel als Überschrift.
     func sectionHeader() -> some View { modifier(SectionHeader()) }
+}
+
+/// WW-0170 (A19, Bewertung 23:38 Nr. 6): Ansage, die warten muss, bis die Person aus einer anderen App (Safari, Börse)
+/// zurück ist. `RootView` holt sie ab, sobald die App wieder vorn ist. Ältere Ansagen verfallen.
+enum ReturnSpeech {
+    static let maxAge: TimeInterval = 15 * 60
+    private static var held: (text: String, at: Date)?
+
+    static func hold(_ text: String, now: Date = .now) {
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        held = (text, now)
+    }
+
+    /// Gibt die wartende Ansage einmal heraus (danach ist sie weg); zu alte oder keine: `nil`.
+    static func take(now: Date = .now) -> String? {
+        defer { held = nil }
+        guard let held, now.timeIntervalSince(held.at) <= maxAge else { return nil }
+        return held.text
+    }
 }

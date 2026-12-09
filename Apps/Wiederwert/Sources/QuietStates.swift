@@ -24,6 +24,9 @@ struct QuietNotice: Equatable {
     let body: String
     let actionTitle: String
     let action: Action
+    /// WW-0170 (A19, Bewertung 23:38 Nr. 6): Hinweis erst ansagen, wenn die Person zur App zurückkommt (z. B. „App fehlt,
+    /// Webseite geöffnet“: beim Erscheinen steht schon Safari vorn, eine Ansage ginge dort unter).
+    var speaksOnReturn = false
 
     /// Erster Start ohne Teile: Der nächste Schritt ist das erste Foto.
     static func firstStart() -> QuietNotice {
