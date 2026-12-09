@@ -52,7 +52,7 @@ final class BeendenWaehrendAuswertungUITests: XCTestCase {
         let eatenAfter = eaten(again)
         let line = "QA-BEENDEN Karten fertig \(cardsReady), laufend \(cardsRunning) · Einträge \(entriesBefore) → \(entriesAfter)"
             + " · „\(eatenBefore)“ → „\(eatenAfter)“"
-        print(line)
+        QAProtokoll.melden(line)
         let note = XCTAttachment(string: line)
         note.name = "privat-beenden"
         note.lifetime = .keepAlways
