@@ -130,6 +130,17 @@ Teil des Technik-Rundgangs vor der Freigabe (Messlatte Nr. 11), kein Auftrag an 
    Aufbewahrung von Anfragen, nur der kurze Zähler für die Begrenzung.
 6. Geräte-Kennung: bleibt nach Löschen und Neuinstallation gleich (Schlüsselbund) – so wie hier beschrieben.
 
+Stand im Simulator (9.12.2026, GP-0283; ersetzt die Prüfung am Gerät nicht):
+- Zu 1: Felder und Kopfzeilen der App sind abgedeckt. `Tests/DataSheetTests.swift` fängt Foto-, Text-, Foto-Art-, Link-, Such- und
+  Strichcode-Anfragen per `URLProtocol` ab und vergleicht sie mit einer Erlaubt-Liste; `services` prüft
+  `Z2Gp0250DataSheetConsentTests`, `scene_size` prüft `DepthSensorTests`. Offen am Gerät: was iOS selbst beilegt.
+- Zu 2: Ohne Zustimmung geht nichts an den Vermittler (`Z2Gp0250DataSheetConsentTests.testWithoutConsentNothingLeaves`).
+  Seit GP-0263 belegen die UI-Tests (`FotoBisEintragUITests`, `BeendenWaehrendAuswertungUITests`), dass die Mitte erst die
+  Zustimmungsseite zeigt und dann die Kamera; einen Netzaufruf messen sie nicht. Offen am Gerät: Siri/Kurzbefehl.
+- Zu 3: Die Regel „ab 2 Zeichen“ steht in `NewSearchLogic.minQueryLength` und ist getestet (`NewSearchLogicTests`). Die
+  Tipp-Pause (0,45 s) steckt in der Ansicht und ist ohne Gerät-Mitschnitt nicht messbar.
+- Zu 4 bis 6: nur am Gerät bzw. im Cloudflare-Konto.
+
 Ergebnis: Zwei Lücken im Datenblatt geschlossen (Beschreibung zum Foto, App-Schlüssel); dazu das Land als Suchfilter. Kein Weg sendet Gewicht, Körpermaße, Alter, Ziel oder Tagebuch. Offen bis zur Freigabe: Mitschnitt am echten iPhone (Netzwerk-Protokoll) bestätigt die Liste.
 
 Wann: nur nach der Zustimmungs-Seite (beim Text: nach „Einverstanden, schätzen“, gleiche Zustimmung) (Kern-Runde 1) und nur beim Tippen auf Auslösen oder „neu auswerten“. Kein Aufruf
