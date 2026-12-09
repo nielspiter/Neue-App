@@ -1,0 +1,142 @@
+# Wiederwert: Soll-Vorgabe des Inhabers per Video, 9.12.2026
+
+Quelle: Video „Mein Film 8-540p30.MOV“ (Drive-Kennung 1iVq_oNEIqVblUbPRv_seOEQxVIowpkOU), 8:28 Minuten, vom Inhaber am 9.12. ca. 21:55 UTC geschickt. Bild: die heutige Wiederwert-App (Reiter „Übergeben“, Einnahmen, Profil). Ausgewertet von Zugang 1 (Bilder alle 4 s und Ton-Abschrift, Abschrift unten vollständig). Die Abschrift ist maschinell; offensichtliche Hörfehler sind in der Lesart berichtigt und als Deutung gekennzeichnet.
+
+## Lesart Zugang 1 (Deutung, nicht wörtlich)
+
+Der Inhaber beschreibt, wie die Menüs und der Ablauf von Wiederwert aussehen sollen.
+
+**A. Startbildschirm**
+1. Oben „Wiederwert“ als Logo (00:09).
+2. Der Bereich soll nicht „Stapel“ heißen, anderer Name, noch offen (00:21).
+3. Darunter eine Übersicht mit Zahlen: übergeben, online, verkauft und so weiter, dazu vielleicht Werte (Wert online, Wert verkauft) (00:27–00:36).
+4. Darunter die Tätigkeiten als Ablauf (00:39; gehört „als Flüchtlinge“, gedeutet nach 03:09 „Flussprozess“: als Fluss, Schritt für Schritt).
+
+**B. Der Ablauf**
+1. Fotos machen; sie liegen zuerst in der Fotomediathek des iPhones (00:49–00:54).
+2. Fotos in einen Behälter (Ordner) laden: die Sachen, die verkauft werden sollen, z. B. 6 Artikel (00:58–01:05).
+3. Zuordnen: welcher Artikel auf welche Börse. Entweder alles auf alle Börsen oder je Artikel einzeln wählen (01:07–01:28).
+4. Ein OK, danach wird die App selbst tätig (rechnet, erstellt) (01:34–01:40).
+5. Je Börse (Kleinanzeigen, Vinted, eBay …) entstehen die Anzeigen, die der Auswahl entsprechen, mit voreingestelltem Titel, Text, Preis und den weiteren Angaben. Die Angaben entsprechen eins zu eins den Feldern der jeweiligen Börse (01:43–02:29).
+6. Es ist ein empfohlenes Angebot: Text passend zu Titel und Beschreibung, empfohlener Preis. Leicht zu bearbeiten, der Kunde entscheidet (02:29–02:55).
+7. Bestätigen, dann Weitergabe an die Börsen mit Veröffentlichung (03:09–03:20).
+8. Danach Status „übergeben“, oben in der Übersicht sichtbar (03:26).
+
+**C. Bearbeiten nachher**
+1. Die Ursprungsfotos jederzeit ändern können (03:49).
+2. Die erzeugte Anzeige ändern können, oder eine Stufe davor (03:54).
+3. Auch was übergeben oder online ist, in der App korrigieren und dann „aktualisieren“: Text, Preis und so weiter werden bei der Börse aktualisiert (04:04–04:22).
+
+**D. Einnahmen**
+Anders machen, „eine andere, interessantere Rechnung“; sie soll aus Rückmeldungen der Börsen entstehen (04:27–04:50).
+
+**E. Profil**
+1. Zuerst einstellen, mit welchen Börsen man sich verbindet; sichtbar: verbunden ja/nein, offline (05:03–05:13). Heute steht dort nur Auswählen, „Verbinden“ wäre besser (05:36–05:41).
+2. Grafisch und in der Reihenfolge der Börsen anders als heute (05:16).
+3. „Einmal fragen statt jedes Mal“ (Postleitzahl, Versand, Preisart): Überschrift gefällt nicht; die Adresse braucht man zum Verkaufen nicht direkt. Erst „lassen wir erstmal so“, dann „das kann man rauslassen“ (05:43–06:02). Nicht eindeutig, Rückfrage.
+4. „Abend-Runde um 19 Uhr“: raus (06:07, 06:25).
+5. „Sparziel“: raus (06:12–06:21).
+6. „An Ladenhüter erinnern“: zweimal genannt ohne Urteil; bleibt vorerst (06:10, 06:23).
+7. Abo: „Premium ist aktiv“, „Käufe wiederherstellen“, „Abo verwalten“ bleiben; auf der nächsten Seite Premium auswählen (06:27–06:47).
+8. Datenschutz: muss überarbeitet werden (06:54–06:57). Rechtstexte nur mit Ja des Inhabers; hier ist der Auftrag zum Überarbeiten, der neue Wortlaut geht ihm vor der Übernahme vor.
+9. „Zustimmung … zurücknehmen“, „Hilfe und Kontakt“, „Sprache ändern“ bleiben (07:02–07:06).
+10. „Begrüßung neu starten“: raus, hat nichts mit der App für den Kunden zu tun (07:06–07:14).
+11. Datenschutz, Nutzungsbedingungen bleiben (07:17).
+12. Wichtig: je Börse eigene Einstellungen für alles, was immer gleich bleibt und für die automatischen Angebote gebraucht wird (Beispiel: immer Versand mit DHL; gehört „GDAL“). Aufbau nach den Formularen von willhaben, eBay, Kleinanzeigen und Vinted (07:22–08:24).
+
+## Vorbehalte Zugang 1 (vor dem Bau zu klären)
+
+- „Verbinden“, „Veröffentlichen“, „Aktualisieren bei der Börse“ und „Rückmeldung aus den Börsen“ setzen Schnittstellen der Börsen voraus. Stand der App heute laut eigenem Text: „Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden.“ Je Börse ehrlich klären, was geht (amtliche Schnittstelle, nur Übergabe von Hand, gar nicht) und was die Nutzungsbedingungen erlauben. Verträge, Schlüssel und alles im Namen des Inhabers nur mit seinem Ja; der Vermittler mit eBay-Daten wird ohne sein Ja nicht veröffentlicht.
+- Anzeigen dürfen keinen Zustand behaupten, den die App nicht weiß (z. B. „online“ oder „verkauft“ ohne Rückmeldung).
+
+## Abschrift (maschinell, vollständig)
+
+[00:00] Das war der Ausgangspunkt, da ich habe, wie können diese ganzen Menüs und wie kann das alles aussehen und ich war nochmal beim Wiederholen.
+[00:09] Also ich habe zu Anfang quasi, also es gibt halt diese Überschrift, wie gesagt, zum Beispiel am besten auch dann Wiederwert, müsste das als Logo geben.
+[00:21] So, dann kommt halt diese Kategorie, nicht ein Stapel, wir nennen es irgendwie anders, egal.
+[00:27] Und dann gibt es halt so ein Art Dashboard mit den Artikel, die übergeben sind, die online sind, die verkauft sind und so weiter.
+[00:33] Vielleicht noch irgendein Wert, der dann zugeordnet ist.
+[00:36] Vielleicht Wert verkauft und Wert online und so, egal.
+[00:39] Egal, so und dann darunter sind halt die Tätigkeiten, wie hier angegeben, aber am besten als Flüchtlinge.
+[00:49] Also zu Anfang mache ich eben Fotos von Gegenständen.
+[00:54] Dann habe ich die erst mal in der Fotomediathek vom iPhone.
+[00:58] So, dann kann ich die in so einen Container in so ein Art Ordner laden, wo die Orten, die Sachen drin sind, die ich jetzt verkaufen will.
+[01:05] Und meinetwegen sind 6 Artikel.
+[01:07] So, und dann muss ich eine Zuordnung treffen.
+[01:11] Welchen Artikel will ich in welcher Börse verkaufen?
+[01:14] Also im auffällnlichsten Fall wäre es so, jeder einzelnen Artikel wird in 4 Börsen angeboten, aber das wird wahrscheinlich nicht sein,
+[01:23] sondern entweder wird alles auf leicht Börsen angeboten oder individuell.
+[01:28] Das heißt, man macht dann pro Artikel eine Auswahl auf welchen Börsen man das hochstellen will.
+[01:34] Dann muss es irgendein OK geben nach der Auswahl und dann fängt er an, selbst aktiv zu werden.
+[01:40] Das heißt, eigentlich zu rechnen, zu agieren und so weiter.
+[01:43] Das heißt, was wird dann erstellt, dann wird entweder für jeden einzelnen Artikel, wenn alle, also wenn verschiedene Angebote gemacht,
+[01:58] aber wahrscheinlich wäre es besser, dass sich dann pro Kleinanzeigen, pro Windet, IB und so weiter jeweils die Anzeigen veröffentlichen,
+[02:07] die der Auswahl entsprechen.
+[02:09] So, und dann sehe ich voreingestellte Texte, Titel, Preise und sonstige Dinge.
+[02:19] Diese Angaben entsprechen alle eins zu eins den Informationen, die es auch auf diesen Plattformbörsen gibt.
+[02:29] Und hier soll ein empfohlenes Angebot formuliert sein.
+[02:35] Das heißt, der Text muss passend zum Titel zur Beschreibung auch der empfohlenen Preis in etwa
+[02:44] und es muss eben möglich sein, den dann leicht zu redaktieren, weil der Kunde entscheidet am besten, was er verendet, den Text, den Preis und so weiter.
+[02:55] So, das heißt, er korrigiert dann die jeweilige Anzeige und dann kommt danach im Rahmen des Flussprozesses,
+[03:09] also Bestätigung beziehungsweise dann darauf aufbauend die Weitergabe an die jeweiligen Börsen mit Veröffentlichung.
+[03:20] Und dann sind die Sachen eben eingestellt.
+[03:26] Das heißt, man hat dann quasi bei den Status übergeben und den kann man hier oben in Dashboard, also auch noch sehen, wieviel übergeben sind.
+[03:38] Und man kann auch, es muss möglich sein, die Sachen zu redaktieren.
+[03:49] Also natürlich die Fotos, die sollte man ständig verändern können, also die Ursprungsfotos.
+[03:54] Und dann die erzeugte Anzeige oder von mir aus noch eine Stufe davor vor der erzeugten Anzeige.
+[04:04] Und dann alles, was übergeben ist beziehungsweise online ist, das ist dann erstmal online, aber man muss quasi dann noch auf der App Sachen auch korrigieren können
+[04:15] und dann würde man auf aktualisieren gehen und dann würden Sachen aktualisiert werden.
+[04:19] Das kann der Text sein, das können die Preise sein und so weiter.
+[04:22] Das muss möglich sein.
+[04:27] Ja, und dann, hier steht jetzt Einnahmen.
+[04:32] Das kann man vielleicht als, ja, das können wir irgendwie anders machen.
+[04:41] Theoretisch können wir auch Einnahmen nehmen, aber es müsste so eine andere interessantere Rechnung sein.
+[04:50] Und das muss auf Rückmeldung aus diesen Apps entstehen.
+[04:58] Und hier gibt es jetzt das Profil.
+[05:03] Hier müssten wir erstmal einstellen, mit welchen Börsen wir uns verbinden.
+[05:08] Da muss dann auch sehen, sind wir verbunden? Ja, nein.
+[05:11] Oder sind wir offline?
+[05:13] Nicht und steht ja nicht verbunden, das kannst du bei Classify machen.
+[05:16] Aber wie gesagt, wir müssen uns sowohl grafisch als auch dann von der Reihenfolge der Börsen und so weiter, also müssen wir was anderes machen.
+[05:29] So, ja, hier haben wir die Börsen.
+[05:36] Hier ist was zum Auswählen, aber hier ist nicht verbinden.
+[05:41] Da wäre es verbinden, wäre halt besser.
+[05:43] Einmal fragen statt dieses Mal, das ist blitzen, was hier steht.
+[05:51] Ja, wenn ich was verkaufen will, dann brauche ich ja jetzt nicht direkt meine Adresse, sondern, ja, das lassen wir erstmal so.
+[06:02] Das muss, also das kann man rauslassen.
+[06:07] Abendrunde um 19 Uhr wüsste ich jetzt nicht, wofür das da sein soll.
+[06:10] Ladenhüter erinnern.
+[06:12] Sparziel, das ist blödsinn.
+[06:21] Das rausnehmen, Sparziel rausnehmen.
+[06:23] Ladenhüter erinnern.
+[06:25] Abendrunde, das ist auch blödsinn.
+[06:27] Also, was gut wäre, wäre Pro.
+[06:39] Ja, irgendwie Premium ist aktiv.
+[06:42] Käufe wieder höher stellen, lassen wir Abo verwalten.
+[06:45] Ja, das kann man.
+[06:47] Abo verwalten können wir machen und dann irgendwie der nächsten Seite Premium auswählen oder so.
+[06:54] Datenschutz.
+[06:57] Ja, das müssen wir überarbeiten.
+[07:02] Zustimmung zu er aus.
+[07:04] Das können wir lassen, Hilfe und Kontaktsprache erinnern.
+[07:06] Begrüßung, Neustarten.
+[07:10] Das ist sowieso nicht als, das können wir eh rausnehmen.
+[07:14] Das hat nichts mit der App für den Kunden zu tun.
+[07:17] Datenschutz, Nutzungsbedingungen.
+[07:19] Ja, okay, lassen wir drin.
+[07:22] Wichtig wäre eben, dass wir für jede einzelne
+[07:30] App, für jeder einzelne Kontaktapp, also
+[07:35] wo dann für jede einzelne Plattform, dass wir da die
+[07:39] die Einstellung irgendwie auswählen können.
+[07:42] Wenn wir da irgendwie eine Präferenz haben, also
+[07:47] was wir auch einstellen würden, weil wir haben,
+[07:50] was wir einstellen würden, bei kleinen Anzeigen und so weiter,
+[07:53] zum Beispiel, wir versenden immer mit
+[07:57] GDAL oder so.
+[08:00] Alles, was man da einstellt, was dann auch wichtig ist,
+[08:05] um die automatischen Angebote zu erstellen
+[08:09] und immer gleichbleibt, also was die Präferenzen da sind,
+[08:12] das kann man da einstellen.
+[08:14] Das sollte sich dann nach den Börsenformularen von
+[08:21] Willhaben, EB, kleinen Anzeigen und Winted,
+[08:24] das sollte sich so darstellen.
