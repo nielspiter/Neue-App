@@ -78,3 +78,12 @@ Fortschritt:
 Profil:
 - Niels will Varianten für die Reihenfolge. Gezeichnet: 5 Reihenfolgen (Plan zuerst, Person zuerst, Häufiges zuerst, Hilfe weit oben, nur zwei Gruppen). „Ziel und Tagesmengen“ heißt künftig „Ziel und Sollbereich“ (Vorschlag Zugang 1).
 Entwürfe: Artefakt, Tafel „Runde 2 nach Rückmeldung“, Abschnitte D (Fortschritt) und E (Profil).
+
+## Stand Bau (9.12., 20:22 UTC) und Kollisionen zum Sollbereich
+- GP-0298 (Kopf von Heute: Wortmarke, Kalender-Symbol, Wochenleiste zuerst, Monat klappt auf, Jahr wie iPhone hinter Schalter gp.calendarYear) und GP-0299 (Z2TargetRange, nur Logik, Vorschlagswerte an einer Stelle) liegen auf claude/gp-0298-kopf-sollbereich, ohne Lauf.
+- Kollisionen, gemeldet vom GP-Strang, noch nicht entschieden:
+  a) 95–115-%-Regel gegen Sollbereich (zwei verschiedene „im Ziel“). Linie Zugang 1: Der Sollbereich ersetzt die Prozentregel auf Heute und im Fortschritt, sobald Niels die Grenzen bestätigt hat.
+  b) E10: Tagesbedarf ohne die heute gemessene Bewegung. Niels fragen, ob das Defizit gegen den festen Bedarf oder gegen Bedarf plus Bewegung des Tages gemeint ist.
+  c) Abnehmen −800…−300 gegen DefineRules.maxDeficit 300 und LoseRules.released = false (Abnehmen ist nicht freigegeben, PR 222 liegt zurückgehalten). Entscheidung Niels nötig.
+  d) Untergrenze (KcalFloor) kann den Bereich zu einem Punkt machen; die Ansicht muss das sagen.
+- Zweitmeinung (Fable-Agent) zu Konzept, Risiken und Berechnung der Soll-Kalorien mit Quellen ist angefragt; Ergebnis kommt nach scratchpad und wird hier eingetragen.
