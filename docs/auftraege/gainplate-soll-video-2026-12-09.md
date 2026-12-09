@@ -125,3 +125,35 @@ Wörtlich (diktiert): „Ich bin mit Vorschlagen der Standardfehler einverstande
 - Feste Untergrenze: nie unter 1.200 kcal (Frauen) / 1.500 kcal (Männer), nie mehr als 1.000 kcal unter dem Bedarf; kein Abnehm-Bereich bei BMI unter 18,5.
 
 Vorbehalt Zugang 1: Quellen bisher nur in Kurzfassungen gelesen; vor einer Veröffentlichung an den Volltexten prüfen. Weiter offen: Freischaltung „Abnehmen“, Gesamtbild, Wahl je Bildschirm, Aktivitätsfaktoren.
+
+## Abgleich gebauter Stand gegen die Auswahl (GainPlate-Strang, 9.12., 21:24 UTC)
+
+Quelle: Meldung des GainPlate-Strangs nach Lesen der acht Abschnitte der Auswahl-Seite. Nichts davon ist gebaut; gebaut wird erst nach der Wahl des Inhabers.
+
+| Bildschirm | Gebaut | Abweichung von Platz 1 | Umbau |
+|---|---|---|---|
+| Startseite | Sollbereich-Karte, Nährwert-Karte ohne Ziel | Wochenleiste steht unter Wortmarke statt ganz oben; Kapsel „Noch x“ und Link „Sollbereich ändern“ fehlen | klein |
+| Kalender | Monat klappt an Ort und Stelle auf, mit Dreiecken | Jahresansicht zusätzlich gebaut (`gp.calendarYear`, ab Werk an) → ab Werk aus | sehr klein |
+| Menüleiste | vier Bereiche, erhöhter Foto-Knopf | keine | keiner |
+| Mahlzeiten | „Heute noch x frei“, „Passt noch“, nach Tageszeit | Knopf „Mahlzeit eintragen“ steht auf „Heute“ statt oben im Reiter; Balken je Mahlzeit fehlt | klein bis mittel |
+| Fortschritt | Ziel-Karte, Tageskalorien mit Band, Monat in 8 Stufen, Energiebilanz, Weg zum Ziel, Alle Zahlen | Gewichtsstrecke aus Satz B nicht übernommen | klein |
+| Profil | flache Liste hinter `gp.profileFlat` | Gruppentitel fehlen („Über dich“, „Du und die App“, „Deine Daten“, „Hilfe und Rechtliches“) | klein |
+| Ziel neu berechnen | ein Bildschirm, Skala mit gesperrter Zone | zwei Schritte, Kapsel „Empfohlen“ / „An der Grenze“, Hinweis-Kasten, „Zurück zu den Angaben“ | mittel |
+| Gesamtbild | „Tiefgrün und Salbei“ | „Hafer und Tanne“ nur, wenn der Inhaber es wählt | klein (Farben an einer Stelle, `SurfaceStyle` Stufe 2) |
+
+Gesamt laut Strang: ein bis zwei Pakete nach der Wahl.
+
+### „Hafer und Tanne“: gerechnete Kontraste und ergänzte Werte
+
+Vom Strang gerechnet (hell): Text #17261E 13,85:1 auf Grund #F4F0E6 und 15,76:1 auf Karte; Akzent #1F6B4A 5,66:1 / 6,44:1; Weiß auf Akzent 6,44:1; balanceGood #1E7A3A auf Grund 4,73:1 (knapp); Linie #E0D9C8 auf Karte 1,41:1 (trennt nur, zählt nicht als einzige Grenze).
+
+Von der Koordination ergänzt und nachgerechnet (WCAG-Formel, gleiche Rechnung wie oben), als Vorschlag für den Bau, falls gewählt:
+
+- Zweittext hell: #55635B → 5,55:1 auf Grund #F4F0E6, 6,32:1 auf Weiß.
+- Dunkel: Grund #101A15, Karte #19261F, Linie #2C3A32 (trennt nur; 1,31:1 auf Karte).
+- Dunkel Text #F1EDE2 → 15,21:1 auf Grund, 13,41:1 auf Karte.
+- Dunkel Zweittext #A9B5AD → 8,39:1 / 7,40:1.
+- Dunkel Akzent #6FCB9F → 9,08:1 / 8,01:1; Schrift auf dem Akzent #0E1A14 → 9,11:1.
+- Dunkel balanceGood #63C785 → 8,50:1 / 7,50:1.
+
+Offen: Die acht Stufenfarben (dunkelgrün bis rot) müssen gegen den neuen Grund und Text neu geprüft werden; das macht der Strang beim Bau mit den vorhandenen Kontrast-Tests. Am Gerät gesehen hat diese Farben noch niemand.
