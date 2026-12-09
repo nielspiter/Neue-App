@@ -4,12 +4,12 @@ Neue Oberfläche, Stufe 2 (`-newSurface YES -surfaceStage2 YES`), Beispieldaten,
 
 | Feld | Wert |
 | --- | --- |
-| Fotolauf | GitHub Actions „Bildschirmfotos“, Lauf 48271538215 (9.12.2026, abgelegt mit `5380c8c6`) |
-| Code-Stand | `e8d95b8a` auf `claude/project-thread-rszyxa` (nach GP-0284, PR 567: Mengen-Knöpfe in einer Reihe nur, wenn alles passt, sonst 2×2, ohne feste Zeilenzahl; Kern PR 565 Bedienhilfen Runde 3: Kamera-Schilder setzen Weiß selbst, „Weitere Fotos“ ≥ 44 pt; Doku PR 561/566; danach nur die Ablage) |
+| Fotolauf | GitHub Actions „Bildschirmfotos“, Lauf 48331465686 (9.12.2026, zweiter Versuch nach 48328231761, dessen Bau keinen Mac bekam; abgelegt mit `3c65af28`) |
+| Code-Stand | `bdb3800e` auf `claude/project-thread-rszyxa` (nach GP-0286, PR 578: Bedienhilfen-Prüfung kennzeichnet verdeckte Kontrast-Meldungen; Kern PR 576 Bedienhilfen Runde 4: feste Leisten auf Bezahlseite und Zustimmung undurchsichtig mit Trennlinie, Verweise mit VoiceOver-Namen, Kamera-Beschreibungsfeld mit Namen und bis 3 Zeilen; CI PR 582; danach nur die Ablage und Doku PR 579) |
 | Auswahl | wie zuvor `[fotos:privat-s2-beleg-,privat-s2-foto-ergebnis-,privat-s2-xxl-,privat-s2-eintragen-s2-hell,privat-schutz-,privat-gp0152-gewichtsverlauf-s2-,privat-d291-erinnerungen-s2-]` und die Bildpaare aus `Z2GesamtBildpaare.fotoAuswahl`; neu dazu die Store-Motive `privat-gp0121-heute-neu-hell`, `privat-gp0121-heute-neu-dunkel`, `privat-gp0121-fortschritt-neu-hell`, `privat-gp0152-plan-s2-hell` und `privat-gp0261-` (Kalender, Körperwerte); seit GP-0267 auch `privat-gp0266-` (fertige Foto-Karte auf Heute mit Werten und „Ins Tagebuch eintragen“, hell, dunkel, größte Schrift) |
-| Ablage | verschlüsselt: `qa/privat/GainPlate-auswahl-1.enc` (110 Fotos, dieselben Namen wie zuvor; `privat-gp0266-heute-karte-s2-hell/-dunkel/-xxl` zeigen jetzt die Karte oben mit Circa-Hinweis unter den Knöpfen; Kamera-, Zustimmungs-, Bezahlseiten- und Menüleisten-Fotos zeigen den Kern nach PR 565; Anzahl im Protokoll geprüft) (nicht veröffentlichte Oberfläche, nie nach `docs/screenshots`) |
+| Ablage | verschlüsselt: `qa/privat/GainPlate-auswahl-1.enc` (110 Fotos laut Lauf-Protokoll, dieselben Namen wie zuvor; `privat-gp0266-heute-karte-s2-hell/-dunkel/-xxl` zeigen jetzt die Karte oben mit Circa-Hinweis unter den Knöpfen; Kamera-, Zustimmungs-, Bezahlseiten- und Menüleisten-Fotos zeigen den Kern nach PR 565; Anzahl im Protokoll geprüft) (nicht veröffentlichte Oberfläche, nie nach `docs/screenshots`) |
 | Prüfstand | **Foto vorhanden, Inhalt ungeprüft.** Den Schlüssel zum Lesen hat dieser Zugang nicht. Was je Foto zu sehen sein muss: `Apps/GainPlate/Sources/Z2BelegChecklist.swift` (`mussZeigen`, seit GP-0234 für alle Nummern 1–8; Kern-Texte in `kernZeigt`). Den Leseschlüssel hat Zugang 2; die Sichtprüfung ist dort beantragt. |
-| Vorgänger | Lauf 48258727188 am Stand `b6d0e91b` (abgelöst; damals Kern vor PR 565, Mengen-Knöpfe zweizeilig in einer Reihe); davor 48248988906, 48237633015, 48229555787, 48198611497, 48190145779, 48175146681, 48134594068, 48116867167, 48081453466, 48063147429, 48023305149 |
+| Vorgänger | Lauf 48271538215 am Stand `e8d95b8a` (abgelöst; damals Kern vor Runde 4, Leisten halbdurchsichtig); davor 48258727188, 48248988906, 48237633015, 48229555787, 48198611497, 48190145779, 48175146681, 48134594068, 48116867167, 48081453466, 48063147429, 48023305149 |
 
 ## Pflichtfotos
 
@@ -60,7 +60,7 @@ Zuordnung: `Sources/Z2BelegShotsTeilB.swift`, Test `Z2Gp0212BelegTeilBTests`; Pr
 - Für private Belegfotos fehlt in der Messlatte eine Ablageregel (nur verschlüsselt, nicht unter `docs/qualitaet/`); bis zur
   Klärung im Messlatten-Strang ist diese Datei der Verweis.
 - Jeder spätere Code, der einen dieser Bildschirme ändert, braucht einen neuen Lauf mit derselben Auswahl. Für die Messlatte
-  zählt der Foto-Stand `e8d95b8a`; zwischen ihm und der Ablage `5380c8c6` liegt kein Code. Die Fotos sind neuer als App- und
-  Kern-Code (Bedingung 2 der Messlatte „Belegfotos“ erfüllt), aber weiter ungesehen (Bedingung 1). Neu zu sehen: Mengen-Knöpfe 2×2 bei großer
+  zählt der Foto-Stand `bdb3800e`; zwischen ihm und der Ablage `3c65af28` liegt kein Code. Die Fotos sind neuer als App- und
+  Kern-Code (Bedingung 2 der Messlatte „Belegfotos“ erfüllt), aber weiter ungesehen (Bedingung 1). Neu zu sehen: undurchsichtige feste Leisten auf Bezahlseite und Zustimmung, Kamera-Beschreibungsfeld bis 3 Zeilen (Kern Runde 4, PR 576); für die Sichtprüfung besonders die 5 Kontrast-Stellen aus GP-0286 (Mengen-Knöpfe „Nein/Etwas/Viel“, Grund- und Quellen-Zeile im Ergebnis, Werte-Zeile und „Ansehen und eintragen“ auf der Heute-Karte, je hell und dunkel). Davor: Mengen-Knöpfe 2×2 bei großer
   Schrift (PR 567), Kamera-Schilder nach Kern PR 565; seit 48258727188 undurchsichtige Menüleiste; Karte oben (Foto = 3 Tipps ohne Scrollen) seit Lauf 48248988906. Für die Sichtprüfung
   besonders: „Text clipped“-Meldungen des Bedienhilfen-Audits (`Apps/GainPlate/docs/bedienhilfen-pruefung-2026-12-09.md`).
