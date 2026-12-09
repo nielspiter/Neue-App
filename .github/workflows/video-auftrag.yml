@@ -1,0 +1,41 @@
+# Zerlegt ein Bildschirmvideo des Inhabers (Soll-Anweisung) in Einzelbilder plus Ton-Abschrift, per Knopf.
+# Gleicher Ablauf wie „Video in Einzelbilder“ auf cznay1 (qa/video/bilder.py), aber ohne Push:
+# Der Auftrag kommt verschlüsselt als Eingabe, das Ergebnis liegt nur verschlüsselt als Lauf-Anhang (1 Tag).
+name: Video-Auftrag (Knopf)
+
+on:
+  workflow_dispatch:
+    inputs:
+      auftrag:
+        description: "Auftrag, mit qa/testfotos/freigabe.ci.pub verschlüsselt, base64"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  bilder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Bilder und Ton ziehen
+        env:
+          QA_FREIGABE_SEED: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          AUFTRAG: ${{ inputs.auftrag }}
+        run: |
+          pip install --quiet cryptography
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          mkdir -p qa/video
+          git fetch -q origin claude/project-thread-cznay1
+          git show FETCH_HEAD:qa/video/bilder.py > qa/video/bilder.py
+          git show FETCH_HEAD:qa/video/leser.pub > qa/video/leser.pub
+          printf '%s' "$AUFTRAG" | base64 -d > qa/video/auftrag.enc
+          python3 qa/video/bilder.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-bilder
+          path: qa/video/*-bilder.enc
+          retention-days: 1
