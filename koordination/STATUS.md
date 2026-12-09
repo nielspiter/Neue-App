@@ -209,7 +209,7 @@ Niels spricht nur mit Zugang 1; Zugang 1 steuert Apps und Apotheke. Je Bereich e
 ## 2026-12-09 21:45 UTC (Zugang 1): Stand rszyxa für Sammelzweig und TestFlight
 
 - rszyxa = 67eb1f8e (PR 586, GP-0289 bis GP-0307). Inhalt gleich dem grünen Beweislauf 48406316568 (Kopf b8b4e57a); auf rszyxa selbst kein eigener Lauf ([skip ci]).
-- Sichtbar ab Werk: neuer Kopf mit Woche und aufklappendem Monat, Bilanz-Karte, Menüleiste mit „Mahlzeiten“, Fortschritt, Profil mit Plan zuerst, eigener Look.
+- Sichtbar ab Werk: neuer Kopf mit Woche und aufklappendem Monat, Bilanz-Karte, Menüleiste mit „Mahlzeiten“, Fortschritt, Profil mit Plan zuerst. (Berichtigt 23:10 UTC: „eigener Look“ ist NICHT enthalten; GP-0297 liegt nur auf einem Nebenzweig.)
 - Nicht sichtbar (ab Werk aus, `gp.targetRangeOn`): der ganze Sollbereich samt „Ziel neu berechnen“ mit Bereich. Grund: Der Inhaber wählt noch Varianten, und eine Zahlenfrage ist offen (Tagesziel liegt beim Zunehmen teils über dem Bereich). Jahresansicht im Kalender noch an. Abnehmen gesperrt.
 - Meldungen an den Inhaber darum nicht als „alle sieben Pakete sichtbar“ fassen, und nicht zwischen 22 und 7 Uhr Wien.
 - Mac: ein Runner, ab 21:36 UTC belegt durch Wiederwert-Lauf 48411026461. TestFlight-Läufe dahinter anstellen, nichts abbrechen.

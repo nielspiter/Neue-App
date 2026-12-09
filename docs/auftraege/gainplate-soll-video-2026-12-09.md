@@ -139,7 +139,7 @@ Quelle: Meldung des GainPlate-Strangs nach Lesen der acht Abschnitte der Auswahl
 | Fortschritt | Ziel-Karte, Tageskalorien mit Band, Monat in 8 Stufen, Energiebilanz, Weg zum Ziel, Alle Zahlen | Gewichtsstrecke aus Satz B nicht übernommen | klein |
 | Profil | flache Liste hinter `gp.profileFlat` | Gruppentitel fehlen („Über dich“, „Du und die App“, „Deine Daten“, „Hilfe und Rechtliches“) | klein |
 | Ziel neu berechnen | ein Bildschirm, Skala mit gesperrter Zone | zwei Schritte, Kapsel „Empfohlen“ / „An der Grenze“, Hinweis-Kasten, „Zurück zu den Angaben“ | mittel |
-| Gesamtbild | „Tiefgrün und Salbei“ | „Hafer und Tanne“ nur, wenn der Inhaber es wählt | klein (Farben an einer Stelle, `SurfaceStyle` Stufe 2) |
+| Gesamtbild | bisheriger Look (berichtigt: „Tiefgrün und Salbei“, GP-0297, liegt nur auf einem Nebenzweig) | „Hafer und Tanne“ nur, wenn der Inhaber es wählt | klein (Farben an einer Stelle, `SurfaceStyle` Stufe 2) |
 
 Gesamt laut Strang: ein bis zwei Pakete nach der Wahl.
 
@@ -162,7 +162,7 @@ Offen: Die acht Stufenfarben (dunkelgrün bis rot) müssen gegen den neuen Grund
 
 - Beweislauf 48406316568 auf `claude/gp-0298-kopf-sollbereich`, Kopf b8b4e57a (GP-0289 bis GP-0307): grün im ersten Versuch, „App bauen (GainPlate)“ erfolgreich.
 - PR 586 (Inhalt gleich dem Lauf-Stand, geprüft: kein Unterschied zu b8b4e57a) nach rszyxa eingefädelt.
-- Ab Werk sichtbar (nur neue Oberfläche, Stufe 2): neuer Kopf mit Woche und aufklappendem Monat, Bilanz-Karte, „Mahlzeit eintragen“, Menüleiste mit vier Bereichen und „Mahlzeiten“, Fortschritt (Gewichtsweg, BMI-Skala, Tageskalorien der Woche, Energiebilanz), Profil mit Plan zuerst, eigener Look, Suche mit 18 regionalen Wörtern.
+- Ab Werk sichtbar (nur neue Oberfläche, Stufe 2): neuer Kopf mit Woche und aufklappendem Monat, Bilanz-Karte, „Mahlzeit eintragen“, Menüleiste mit vier Bereichen und „Mahlzeiten“, Fortschritt (Gewichtsweg, BMI-Skala, Tageskalorien der Woche, Energiebilanz), Profil mit Plan zuerst, Suche mit 18 regionalen Wörtern. (Berichtigt 23:10 UTC: „eigener Look“ gestrichen, siehe Abschnitt „Berichtigung“.)
 - Hinter Schaltern: `gp.targetRangeOn` AUS (ganzer Sollbereich samt „Ziel neu berechnen“ mit Bereich und harter Untergrenze), `gp.profilePlanCard` AUS, `gp.profileFlat` AUS; `gp.calendarYear` in diesem Stand noch AN (GP-0308 stellt auf AUS, noch nicht übersetzt, fährt im nächsten Paket mit). `LoseRules.released = false` unverändert.
 - Nicht geprüft: kein Mensch hat den Stand am Gerät gesehen; die Sichtprüfung durch Zugang 2 steht aus.
 
@@ -200,3 +200,10 @@ Braucht das Ja des Inhabers:
 - Hinter `gp.targetRangeOn` (AUS): Tagesblatt und Wochen-Mitteilung nach Sollbereich, Hinweis „Neu: dein Sollbereich“, Überschuss beim Zunehmen = Mitte des Bereichs, kein Trainingstag-Zuschlag aufs Tagesziel, Schutz-Hinweis.
 - Für die Sichtprüfung am Gerät: Griff beim Ziel-Einstellen (konnte springen, nach Code behoben).
 - Laut GainPlate-Strang ist PR 586 im Sammelzweig hebc7k, TestFlight-Lauf 48416879764 läuft (Stand 22:13 UTC, Ergebnis offen).
+
+## Berichtigung: eigener Look ist nicht ausgeliefert (GainPlate-Strang, 9.12., 23:09 UTC)
+
+- Der Strang hatte zu PR 586 gemeldet, der eigene Look (GP-0297: Tiefgrün, Rand statt Schatten, runde Schrift, Abstände) sei ab Werk sichtbar. Das war falsch. GP-0297 liegt nur auf `claude/gp-0297-gesamtbild`; der Arbeitszweig zweigte davor ab. In rszyxa und in der TestFlight-Fassung (Lauf 48416879764) steht Stufe 2 weiter im bisherigen Look.
+- Die Auswahl-Seite nannte „Tiefgrün und Salbei“ fälschlich „so ist es im Moment gebaut“; berichtigt auf „gebaut, aber noch nicht in der Testfassung“.
+- Folge: Aussehen wird ein Schalter mit drei Werten: „Bisher“ (ab Werk), „Tiefgrün“, „Hafer und Tanne“; wählbar auf der Vorschau-Seite der Testfassung. Ab Werk bleibt „Bisher“, bis der Inhaber gewählt hat.
+- Der Strang prüft, ob in seinen Berichten weitere Punkte nur auf Nebenzweigen lagen.
