@@ -29,10 +29,9 @@ final class FotoBisEintragUITests: XCTestCase {
     /// Gespeichert: „Heute ansehen“ (`book4.result.showDay`), „Fertig“ (`result.done`) oder die Erinnerungs-Frage
     /// nach der ersten Mahlzeit (`rem.ask.no`).
     private let goals = ["Heute ansehen", "Fertig", "Nein, danke"]
-    /// SOLL „Hauptaufgabe mit Tippern“ nennt für das Foto 3 (Mitte, Auslöser, Eintragen). Gemessen am 9.12. (Lauf
-    /// 48217117244): 4, weil das Ergebnis als Karte auf „Heute“ landet (Mitte, Auslöser, Ansehen und eintragen, Eintragen).
-    /// Die Grenze steht auf dem gemessenen Stand, damit kein Tipp unbemerkt dazukommt; 3 erst nach einer Änderung am Ablauf.
-    private let maxTaps = 4
+    /// SOLL „Hauptaufgabe mit Tippern“, G-23: Foto = 3 (Mitte, Auslöser, „Ins Tagebuch eintragen“ auf der Karte). Vor
+    /// GP-0266 gemessen 4 (Lauf 48219118937: „Ansehen und eintragen“ dazwischen); seit GP-0267 Grenze 3.
+    private let maxTaps = 3
 
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -92,16 +91,18 @@ final class FotoBisEintragUITests: XCTestCase {
             go.tap()
         }
 
-        // 3. Ergebnis öffnen (Karte auf „Heute“), falls der Ablauf es dorthin gegeben hat, dann eintragen.
+        // 3. Eintragen: seit GP-0266 direkt auf der Karte auf „Heute“ (Werte stehen dort). Nur falls die Karte keinen
+        // Eintragen-Knopf hat (alte Oberfläche, ohne Zahlen), geht es über „Ansehen und eintragen“.
         var found: XCUIElement?
         let resultEnd = Date().addingTimeInterval(60)
         while found == nil, Date() < resultEnd {
-            if let card = first(app, [openPending], timeout: 1) {
+            found = first(app, [book], timeout: 1)
+            if found == nil, let card = first(app, [openPending], timeout: 1) {
+                // Erst warten, ob der Eintragen-Knopf der Karte doch noch erscheint.
+                if let direct = first(app, [book], timeout: 2) { found = direct; break }
                 taps.append(card.label)
                 card.tap()
-                continue
             }
-            found = first(app, [book], timeout: 1)
         }
         let screen2 = found == nil ? dumpScreen(app, "kein Eintragen") : ""
         let save = try XCTUnwrap(found, "„\(book)“ erscheint nicht (Ergebnis?). \(screen2)")
