@@ -5516,6 +5516,6 @@
 "gp305.reminder" = "Dein Gewicht hat sich seit der letzten Rechnung um mehr als 3 % verändert. Rechne dein Ziel neu, damit Bedarf und Bereich passen.";
 /* GP-0309: Hinweis Sollbereich, Tagesblatt */
 "gp309.intro.title" = "Neu: dein Sollbereich";
-"gp309.intro.text" = "Statt einer einzelnen Zahl zeigt GainPlate jetzt einen Bereich um deinen Tagesbedarf. Alles darin passt zu deinem Ziel. Der laufende Tag wird erst gewertet, wenn er vorbei ist. Den Bereich kannst du im Profil unter „Ziel und Sollbereich“ ansehen und anpassen.";
+"gp309.intro.text" = "Statt einer einzelnen Zahl zeigt GainPlate jetzt einen Bereich um deinen Tagesbedarf. Alles darin passt zu deinem Ziel, und dein Tagesziel liegt darin. Der laufende Tag wird erst gewertet, wenn er vorbei ist. Den Bereich kannst du im Profil unter „Ziel und Sollbereich“ ansehen und anpassen.";
 "gp309.intro.ok" = "Verstanden";
 "gp309.report.inRange" = "Im Sollbereich an %d von %d Tagen mit Einträgen.";

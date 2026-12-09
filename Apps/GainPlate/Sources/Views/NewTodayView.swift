@@ -40,6 +40,8 @@ struct NewTodayView: View {
     @AppStorage(Z2StreakSwitch.hiddenKey) private var streakHidden = false
     /// GP-0309: einmaliger Hinweis, wenn der Sollbereich die bisherige Karte ersetzt (kein Sprung ohne Erklärung).
     @AppStorage(Z2RangeIntro.seenKey) private var rangeIntroSeen = false
+    /// GP-0312: Tagesziel einmal in den Sollbereich rücken (nur geführter Aufbau, nie im Schutzfall).
+    @AppStorage(Z2TargetRange.syncedKey) private var rangeTargetSynced = false
     private var day: Date { NewTodayWeek.chosenDay(selectedDay) }
     /// D189: Wasser-Karte nur, wenn „Wasser erfassen“ eingeschaltet ist.
     @AppStorage(EverydaySettings.waterOnKey) private var waterOn = EverydaySettings.waterOn
@@ -278,9 +280,18 @@ struct NewTodayView: View {
                             isRunningDay: isToday && Z2TargetRange.neutralToday()) { showsDaySheet = true }
                 Z2MacroInfoCard(summary: summary)
             }
+            .onAppear { syncTarget(range) }
         } else {
             balanceOnlyCard
         }
+    }
+
+    private func syncTarget(_ range: Z2TargetRange.Range) {
+        guard !rangeTargetSynced, isToday, let plan = planStore.plan else { return }
+        rangeTargetSynced = true
+        guard let next = Z2TargetRange.synced(plan: plan, range: range, protection: gate.protection) else { return }
+        planStore.pendingReason = .kcal
+        planStore.plan = next
     }
 
     private var balanceOnlyCard: some View {

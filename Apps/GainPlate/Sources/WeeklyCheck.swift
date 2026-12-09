@@ -88,6 +88,7 @@ struct WeeklyCheck: Equatable {
     static func evaluate(plan: GainPlan, weights: [(date: Date, kg: Double)], mealDates: [Date],
                          incompleteDays: Set<String> = [], settings: WeeklyCheckSettings = WeeklyCheckSettings(),
                          anticipates: Bool = ExpenditureSettings.load().anticipatesGoal,
+                         rangeOn: Bool = Z2TargetRange.isOn(),
                          now: Date = .now, calendar: Calendar = .current) -> WeeklyCheck? {
         let start = Calendar.current.date(byAdding: .day, value: -window, to: now) ?? now
         let recent = weights.filter { $0.date >= start && $0.date <= now && $0.kg > 0 }.sorted { $0.date < $1.date }
@@ -135,7 +136,11 @@ struct WeeklyCheck: Equatable {
 
         // Untergrenze (Stufe wählbar, nie „keine“): nie unter Grundumsatz × Faktor beim aktuellen Gewicht.
         let floor = KcalFloor.kcal(plan: plan, currentKg: last.kg)
-        let target = max(plan.kcalTarget + delta, floor)
+        var target = max(plan.kcalTarget + delta, floor)
+        // GP-0312: mit Sollbereich bleibt der Vorschlag im Bereich (die Bremse darf darüber).
+        if rangeOn, let range = Z2TargetRange.current(plan: plan, latestKg: last.kg, protection: false) {
+            target = Z2TargetRange.clampedTarget(target, in: range, braking: braking)
+        }
         delta = target - plan.kcalTarget
         let safetyRaise: Double = braking && Protection.allowsGoalSuggestion(plan: plan) ? max(delta - anticipated, 0) : 0
         var kind: Kind = delta > 0 ? .raise : delta < 0 ? .lower : .keep

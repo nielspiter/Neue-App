@@ -131,7 +131,11 @@ struct GainPlan: Codable, Equatable {
         }
     }
 
-    static func make(from answers: OnboardingAnswers, now: Date = .now) -> GainPlan {
+    /// `rangeSurplus` (GP-0312, hängt an `gp.targetRangeOn`): beim Zunehmen liegt das Tagesziel in der Mitte des
+    /// Sollbereichs (`Z2TargetRange.planSurplus`), damit Plan und Bereich aus derselben Quelle kommen. Ohne Schalter
+    /// ändert sich keine Zahl.
+    static func make(from answers: OnboardingAnswers, now: Date = .now,
+                     rangeSurplus: Bool = Z2TargetRange.isOn()) -> GainPlan {
         // Körperumbau (Paket Körperumbau): rechnet wie Halten, dazu Eiweiß auf der höheren Stufe (`RecompGoal`).
         let recomp: Bool = answers["goal"] == RecompGoal.raw
         let chosen = recomp ? Goal.maintain : Goal(rawValue: answers["goal"] ?? "") ?? .both
@@ -192,9 +196,10 @@ struct GainPlan: Codable, Equatable {
         // Trainingserfahrung (Nr. 7): ändert sichtbar Eiweiß je kg und, beim Muskelaufbau, Überschuss und Tempo.
         let experience: TrainingExperience? = TrainingExperience(rawValue: answers["trainingExperience"] ?? "")
         let effect: TrainingExperience.Effect = TrainingExperience.effect(experience, goal: goal)
-        let surplus: Double = baseSurplus + effect.surplusDelta
+        var surplus: Double = baseSurplus + effect.surplusDelta
         let weekly: Double = ((baseWeekly + effect.paceDelta) * 100).rounded() / 100
         let maintenance = bmr(sex: sex, weight: weight, heightCm: height, age: age) * factor
+        if rangeSurplus, goal.isGain { surplus = Z2TargetRange.planSurplus(needKcal: maintenance) }
         var kcal = ((maintenance + surplus) / 10).rounded() * 10
         if goal == .lose {
             // Nie unter Grundumsatz × 1,2 (Standard-Untergrenze) und nie unter dem Programm-Minimum.
