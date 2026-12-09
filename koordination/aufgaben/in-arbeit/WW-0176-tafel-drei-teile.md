@@ -8,6 +8,6 @@
 | Klasse und Modell | S (Opus) |
 | Abhängigkeiten | WW-0175 (eingemischt) |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 09.12.); Wiederwert-Strang |
-| Ergebnis | Zweig `claude/konto1-ww-0176`; Nachweis-Lauf nach dem Fotolauf |
+| Ergebnis | PR 543, Nachweis-Lauf 48223680126 grün (Tafel 3/3 „Weiter (3)“, alle 4 UI-Wege grün) |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 09.12.2026.

@@ -8,6 +8,6 @@
 | Klasse und Modell | S (Opus) |
 | Abhängigkeiten | keine (von e4wcma) |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 09.12.); Wiederwert-Strang |
-| Ergebnis | Zweig `claude/konto1-ww-0177`; Nachweis-Lauf nach WW-0176 |
+| Ergebnis | PR 546, Nachweis-Lauf 48225539007 grün (mit 0176, TEST SUCCEEDED, 4 UI-Wege grün) |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 09.12.2026.
