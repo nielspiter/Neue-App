@@ -214,3 +214,9 @@ Niels spricht nur mit Zugang 1; Zugang 1 steuert Apps und Apotheke. Je Bereich e
 - Meldungen an den Inhaber darum nicht als „alle sieben Pakete sichtbar“ fassen, und nicht zwischen 22 und 7 Uhr Wien.
 - Mac: ein Runner, ab 21:36 UTC belegt durch Wiederwert-Lauf 48411026461. TestFlight-Läufe dahinter anstellen, nichts abbrechen.
 - Einzelheiten: `docs/auftraege/gainplate-soll-video-2026-12-09.md`, Abschnitte „Beweislauf und Einfädeln“ und „Offene Entscheidung“.
+
+## 2026-12-09 22:31 UTC (Zugang 1): Stand und Lehre Doppellauf
+
+- rszyxa = 4f3d95a4 (PR 587, GP-0308 bis GP-0314, Beweislauf 48414346332 grün). TestFlight-Lauf 48416879764 vom Sammelzweig grün (22:19 UTC); er enthält den Stand von PR 586, noch ohne PR 587.
+- Lehre: Wird ein PR auf einen Kopf ohne [skip ci] geöffnet, startet das Öffnen einen zweiten Lauf (Ereignis pull_request) auf demselben Stand und belegt den einen Mac. Abhilfe ohne CI-Änderung: PR sofort nach dem grünen Lauf öffnen und den pull_request-Lauf in derselben Minute abbrechen (ein normaler Abbruch griff in der Warteschlange nicht, erst der erzwungene).
+- Wiederwert: Lauf 48411026461 (Bündel WW-0190 bis WW-0193) neu gestartet 22:28 UTC nach Abbruch ohne Runner. Ohne Mac vorbereitet auf `claude/konto1-ww-0194`: WW-0194 bis WW-0200 (Stände, feste Angaben, Übersicht, Änderungen, Anzeige je Börse, Schrittliste, Einnahmen-Rechnung). Datenschutz-Entwurf: `koordination/zugang1/wiederwert-datenschutz-entwurf-2026-12-09.md` (nur Vorschlag, in die App erst mit Ja des Inhabers).
