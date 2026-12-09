@@ -194,3 +194,4 @@
 - 2026-12-09 08:15 UTC: Wächter gestartet; Kontingent Konto 1 bis 10:00 UTC erschöpft (STATUS.md), Sitzungen nicht angestoßen. Eingemischt seit 07:15: 558, 559, 560, 562. GP-Fotolauf 48258727188 läuft (b6d0e91b).
 - 2026-12-09T08:35Z · Dauerlauf Wiederwert: 552 und 563 (WW-0179 bis 0184) eingemischt; Bedienhilfen-Audit 82 Befunde; WW-0185 (Kontrast) in Arbeit; Restkontingent nicht ablesbar
 - 2026-12-09 09:15 UTC: Wächter gestartet, keine neuen Sperren. WW wartet auf Kontingent (10:00 UTC, Weckruf gesetzt), GP arbeitet. Eingemischt seit 08:15: 563, 565, 566, 561. WW-Fotolauf 48262106514 läuft; 564 (Kern e4wcma) wartet auf dessen Ablage; 567 (GP) in PR-CI.
+- 2026-12-09T09:32Z · Konto 1 Dauerlauf GainPlate: GP-0284 als PR 567 grün und gemeldet (Mengen-Knöpfe passen sich an, Export-Test ohne Abo prüft keine Bezahlseite). Nachweis-Lauf 48262997723: nur die 4 bekannten Bedienhilfen-Prüfungen rot. Kein eigener Fotolauf. Restkontingent nicht ablesbar
