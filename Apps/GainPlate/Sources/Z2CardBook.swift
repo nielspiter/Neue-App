@@ -31,7 +31,7 @@ enum Z2CardBook {
     }
 
     /// GP-0270: Wartet ein Ziel aus „Eintragen für …“?
-    static var targetPending: Bool { PhotoTarget.day != nil || PhotoTarget.slotID != nil }
+    @MainActor static var targetPending: Bool { PhotoTarget.day != nil || PhotoTarget.slotID != nil }
 
     /// GP-0271 (B-2, Messlatte 38a): Unter den „ca.“-Werten derselbe Hinweis wie auf der Ergebnis-Seite
     /// (`ApproxDisplay.photoHint(kcal:)`), nur wenn Zahlen gezeigt werden.
