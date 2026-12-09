@@ -21,7 +21,8 @@ final class WW0194BoerseStandTests: XCTestCase {
         XCTAssertEqual(BoerseStand(kind: .online, source: .boerse).text(boerse: "eBay"), T("stand.online.boerse", "eBay"))
         XCTAssertEqual(BoerseStand(kind: .sold, source: .boerse).text(boerse: "eBay"), T("stand.sold.boerse", "eBay"))
         for key in ["stand.online.user", "stand.sold.user"] {
-            XCTAssertTrue(T(key).contains("von dir"), "ohne Schnittstelle immer als eigene Angabe gekennzeichnet: \(key)")
+            XCTAssertTrue(T(key).contains("von dir") || T(key).contains("by you"),
+                          "ohne Schnittstelle immer als eigene Angabe gekennzeichnet: \(key)")
         }
     }
 

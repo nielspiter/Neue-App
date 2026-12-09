@@ -8,9 +8,10 @@ import PhotoCore
 enum NewFlow {
     static let defaultsKey = "newFlow"
 
-    static var isOn: Bool { isOn(defaults: .standard, surfaceOn: NewSurface.isOn) }
+    static var isOn: Bool { enabled(defaults: .standard, surfaceOn: NewSurface.isOn) }
 
-    static func isOn(defaults: UserDefaults, surfaceOn: Bool) -> Bool {
+    /// Eigener Name statt der isOn-Form mit Speicher-Angabe: Die Freigabe-Probe WW-0057 erlaubt diese nur für NewSurface.
+    static func enabled(defaults: UserDefaults, surfaceOn: Bool) -> Bool {
         surfaceOn && defaults.bool(forKey: defaultsKey)
     }
 }

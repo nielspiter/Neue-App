@@ -40,7 +40,9 @@ final class WW0107DataSheetTests: XCTestCase {
         let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Sources")
         let allowed: Set<String> = ["BoerseSetup.swift", "BoerseAssistant.swift", "BoerseSetupView.swift", "Boerse.swift",
-                                    "BoerseAssistantView.swift", "ResultPreselect.swift", "EbaySell.swift"]
+                                    "BoerseAssistantView.swift", "ResultPreselect.swift", "EbaySell.swift",
+                                    // WW-0195/0198: feste Angaben je Börse (nur auf diesem iPhone, siehe Datenblatt).
+                                    "BoersePreferences.swift", "BoerseDrafts.swift"]
         let walker = try XCTUnwrap(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
         for case let url as URL in walker where url.pathExtension == "swift" {
             let text = try String(contentsOf: url, encoding: .utf8)

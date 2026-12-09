@@ -9,10 +9,10 @@ final class WW0210NewFlowTests: XCTestCase {
     func testAbWerkAus() throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defaults.removePersistentDomain(forName: suite)
-        XCTAssertFalse(NewFlow.isOn(defaults: defaults, surfaceOn: true), "ab Werk aus, auch mit neuer Oberfläche")
+        XCTAssertFalse(NewFlow.enabled(defaults: defaults, surfaceOn: true), "ab Werk aus, auch mit neuer Oberfläche")
         defaults.set("YES", forKey: NewFlow.defaultsKey)  // so kommt das Startargument an
-        XCTAssertTrue(NewFlow.isOn(defaults: defaults, surfaceOn: true))
-        XCTAssertFalse(NewFlow.isOn(defaults: defaults, surfaceOn: false), "nur mit neuer Oberfläche")
+        XCTAssertTrue(NewFlow.enabled(defaults: defaults, surfaceOn: true))
+        XCTAssertFalse(NewFlow.enabled(defaults: defaults, surfaceOn: false), "nur mit neuer Oberfläche")
         defaults.removePersistentDomain(forName: suite)
     }
 
