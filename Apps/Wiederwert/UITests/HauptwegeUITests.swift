@@ -7,8 +7,9 @@
 //  - Häkchen-Tafel (Masterplan Kaskade „ab 2 Teilen und 2 Börsen“): drei Teile im Stapel, dann vom Stapel bis zur Tafel
 //    Teile × Börsen. Grenze 3 („Mehr“, „Bei mehreren Börsen einstellen“, „Weiter (n)“ nach „Teile wählen“); der
 //    Masterplan nennt keine Zahl, die Grenze ist der heutige Aufbau (WW-0082), damit ein zusätzlicher Schritt auffällt.
-//  - Übergabe an eine Börse: vom Ergebnis bis zur Einstell-Hilfe einer Börse. Grenze 2 („Inserat weitergeben“, Börse
-//    wählen). Die Messlatte (Übergabe „mit einem Tipper“) verlangt 1; die Zeile nennt den Abstand.
+//  - Übergabe an eine Börse (WW-0179): Beim ersten Teil wird die Börse auf der Karte gewählt (2 Tipps, „ErsteUebergabe“);
+//    ab dem zweiten Teil öffnet „Inserat weitergeben“ die zuletzt benutzte Börse direkt. Grenze 1 (Messlatte Nr. 33,
+//    Übergabe „mit einem Tipper“). „Andere Börse wählen“ muss dort sichtbar sein.
 // Start mit `-qaReset YES` (frische Installation), Kamera über `-qaShutter YES`, Auswertung mit dem Beispiel-Ergebnis
 // ohne Netz. Eigenes Ziel `WiederwertUITests`, nicht in der normalen CI. Nur vorhandene deutsche Beschriftungen.
 import XCTest
@@ -103,19 +104,49 @@ final class HauptwegeUITests: XCTestCase {
 
     func testUebergabeAnEineBoerse() throws {
         launch(stage: 2)
+        // Erstes Teil: Börse auf der Karte wählen (danach ist Kleinanzeigen die zuletzt benutzte).
         var setup: [String] = []
-        try photograph(taps: &setup, shotPrefix: "privat-boerse")
-        var handover: [String] = []
-        try tapButton("Inserat weitergeben", taps: &handover)
+        try photograph(taps: &setup, shotPrefix: "privat-boerse-1")
+        var first: [String] = []
+        try tapButton("Inserat weitergeben", taps: &first)
         // Zeile der Börsen-Karte („Kleinanzeigen, offen“), nicht der Plattform-Wahl weiter oben im Ergebnis.
         let row = try scrollTo(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@",
                                                                "Kleinanzeigen", "offen")).firstMatch)
         let label = row.label
         row.tap()
-        handover.append(label)
+        first.append(label)
         XCTAssertTrue(app.staticTexts["Bei Kleinanzeigen einstellen"].waitForExistence(timeout: 10), "Einstell-Hilfe nicht offen")
-        shot("privat-boerse-hilfe")
-        report("UebergabeBoerse", handover, limit: 2, note: "Messlatte Nr. 33: Übergabe mit einem Tipper")
+        shot("privat-boerse-hilfe-1")
+        report("ErsteUebergabe", first, limit: 2)
+        var rest: [String] = []
+        try goBack(taps: &rest)
+        try closeResult(taps: &rest)
+
+        // Zweites Teil: ein Tipp bis zur Einstell-Hilfe der zuletzt benutzten Börse.
+        try photograph(taps: &setup, shotPrefix: "privat-boerse-2")
+        var handover: [String] = []
+        try tapButton("Inserat weitergeben", taps: &handover)
+        XCTAssertTrue(app.staticTexts["Bei Kleinanzeigen einstellen"].waitForExistence(timeout: 10),
+                      "Einstell-Hilfe öffnet nicht direkt. \(visibleButtons())")
+        XCTAssertTrue(button(startingWith: "Andere Börse wählen").waitForExistence(timeout: 5), "„Andere Börse wählen“ fehlt")
+        shot("privat-boerse-hilfe-direkt")
+        report("UebergabeBoerse", handover, limit: 1, note: "Messlatte Nr. 33: Übergabe mit einem Tipper")
+
+        // Andere Börse: ein Tipp zurück zur Karte mit allen gewählten Börsen.
+        var other: [String] = []
+        try tapButton("Andere Börse wählen", taps: &other)
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Vinted", "offen"))
+                        .firstMatch.waitForExistence(timeout: 10), "Karte mit den anderen Börsen nicht erreicht. \(visibleButtons())")
+        report("AndereBoerse", other, limit: 1)
+    }
+
+    /// Eine Seite zurück (Zurück-Knopf der Navigationsleiste).
+    private func goBack(taps: inout [String]) throws {
+        let back = app.navigationBars.buttons.element(boundBy: 0)
+        XCTAssertTrue(back.waitForExistence(timeout: 5), "Kein Zurück-Knopf. \(visibleButtons())")
+        let label = back.label
+        back.tap()
+        taps.append(label)
     }
 
     // MARK: Bausteine

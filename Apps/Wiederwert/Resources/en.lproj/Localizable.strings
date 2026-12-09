@@ -509,6 +509,8 @@
 "boerse.assist.listed" = "Ticked as listed on %@";
 "boerse.assist.listedToggle" = "Listed on %@";
 "boerse.assist.again" = "Start over";
+"boerse.assist.other" = "Choose another marketplace";
+"boerse.assist.opened" = "Listing helper for %@ opened.";
 "boerse.assist.copied" = "Copied";
 /* WW-0103 */
 "boerse.assist.more" = "Show more";
