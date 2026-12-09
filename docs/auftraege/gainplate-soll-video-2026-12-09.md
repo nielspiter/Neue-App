@@ -179,3 +179,16 @@ Möglichkeiten: (a) Tagesziel folgt der Mitte des Bereichs, solange der Sollbere
 Rat Strang und Koordination: (b), Plan und Bereich kommen dann aus derselben Rechnung. Das ändert Zahlen, die Nutzer kennen (Muskelaufbau 100 bis 250 kcal weniger bei kleinem Bedarf), darum Entscheidung des Inhabers. Bis dahin bleibt `gp.targetRangeOn` ab Werk AUS.
 
 Weitere Befunde: Die alte 95/115/105-Regel steckt noch im Tagesblatt (Tagesnote, Häkchen „erreicht“), in den Wochenringen, in Wochentexten und Einsichten. Der Strang baut ohne Lauf: einmaliger Hinweis „Neu: dein Sollbereich“ auf der Karte; Tagesblatt zeigt mit Sollbereich die Lage zum Bereich statt der Note. Rot (Stufe 8) erst ab mehr als 800 kcal außerhalb. Texte DE und EN vollständig.
+
+### Nachtrag 21:46 UTC: Möglichkeit (b) vorbereitet, Folgefragen
+
+Auf `claude/gp-0308-naechstes` (alles ohne Lauf, hinter `gp.targetRangeOn`, ohne Schalter ändert sich keine Zahl): GP-0308 Jahr aus, GP-0309 Tagesblatt und Hinweis „Neu: dein Sollbereich“, GP-0309b Wochen-Mitteilung, GP-0310 Schutzfall (Plan-Karte und „Ziel und Sollbereich“ zeigten im Schutzfall Zahlen; behoben, war nie ausgeliefert), GP-0311 „ca.“ nur einmal, GP-0312 Überschuss beim Zunehmen = Mitte des Bereichs (+10 % des Bedarfs).
+
+Von der Koordination festgelegt (abgeleitet aus Entscheidungen des Inhabers, wird ihm mit vorgelegt):
+- Die Schutz-Bremse bei fallendem Gewicht darf das Ziel über den Bereich anheben. Schutz geht vor.
+- Trainingstag-Zuschlag und Wochenbudget-Verschiebung werden mit Sollbereich gekappt, sodass das Tagesziel im Bereich bleibt (Bewegung wird nur zusätzlich erfasst).
+- Wochen-Abgleich bleibt im Bereich.
+
+Braucht das Ja des Inhabers:
+- Punkt A selbst (Tagesziel beim Zunehmen = Bedarf plus 10 %).
+- Ein einziges „Zunehmen“ statt der Unterziele (Muskeln aufbauen / Gewicht zunehmen / Beides bzw. Tempo langsam/standard/schnell). Folge: Wer „schnell“ gewählt hat, bekommt 0,25 statt 0,4 kg je Woche. Aufwand klein bis mittel, rund 6 Dateien.
