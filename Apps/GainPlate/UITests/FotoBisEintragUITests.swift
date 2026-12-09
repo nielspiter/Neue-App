@@ -55,6 +55,7 @@ final class FotoBisEintragUITests: XCTestCase {
         // Einträge auf „Heute“ vor dem Foto (Zeilen mit „geschätzt“); danach muss einer mehr dastehen.
         _ = first(app, middle, timeout: 20)
         let entriesBefore = estimatedEntries(app)
+        let eatenBefore = eatenLabel(app)
 
         var taps: [String] = []
         var extra: [String] = []
@@ -115,26 +116,36 @@ final class FotoBisEintragUITests: XCTestCase {
         while !reached, Date() < savedEnd {
             if first(app, goals, timeout: 1) != nil { reached = true; break }
             let back = first(app, [book, openPending], timeout: 0.5) == nil
-            if back, estimatedEntries(app) > entriesBefore { reached = true }
+            if back, estimatedEntries(app) > entriesBefore || eatenLabel(app) != eatenBefore { reached = true }
         }
         let entriesAfter = estimatedEntries(app)
+        let screen3 = reached ? "" : " " + dumpScreen(app, "nicht gespeichert")
         shot(app, "privat-tipps-ziel")
 
         let summary = "QA-TIPPS \(taps.count): " + taps.joined(separator: " → ")
             + (extra.isEmpty ? "" : " (einmalig dazu: " + extra.joined(separator: ", ") + ")")
-            + " · Einträge Heute \(entriesBefore) → \(entriesAfter)"
+            + " · Einträge Heute \(entriesBefore) → \(entriesAfter) · „\(eatenBefore)“ → „\(eatenLabel(app))“"
         print(summary)
         let note = XCTAttachment(string: summary)
         note.name = "privat-tipps"
         note.lifetime = .keepAlways
         add(note)
 
-        XCTAssertTrue(reached, "Eintrag nicht gespeichert (kein „Heute ansehen“, „Fertig“ oder „Nein, danke“). \(summary)")
+        XCTAssertTrue(reached, "Eintrag nicht gespeichert (kein „Heute ansehen“, „Fertig“ oder „Nein, danke“). \(summary)\(screen3)")
         XCTAssertTrue(taps.contains(shutter), "Auslöser wurde nicht benutzt. \(summary)")
         XCTAssertLessThanOrEqual(taps.count, maxTaps, summary)
     }
 
     // MARK: Hilfen
+
+    /// Vorlesetext der Tagesübersicht („ca. 1.600 kcal gegessen, …“); ändert sich, sobald etwas eingetragen ist.
+    private func eatenLabel(_ app: XCUIApplication) -> String {
+        let predicate = NSPredicate(format: "label CONTAINS %@", "kcal gegessen")
+        let button = app.buttons.matching(predicate).firstMatch
+        if button.exists { return String(button.label.prefix(40)) }
+        let text = app.staticTexts.matching(predicate).firstMatch
+        return text.exists ? String(text.label.prefix(40)) : ""
+    }
 
     /// Zahl der geschätzten Einträge auf „Heute“ (Zeilen, deren Vorlesetext „geschätzt“ enthält).
     private func estimatedEntries(_ app: XCUIApplication) -> Int {
