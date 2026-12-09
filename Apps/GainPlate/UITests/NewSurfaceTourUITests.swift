@@ -17,7 +17,8 @@ final class NewSurfaceTourUITests: XCTestCase {
     /// Die sechs Wege im Blatt „Eintragen“ (np45.choice.*)
     private let entryChoices = ["Foto", "Strichcode", "Suchen", "Gespeichert", "Training", "Gewicht"]
     /// Stufe 2 (GP-0025, `-surfaceStage2 YES`): Tätigkeitswörter, „Gemerkte wählen“ statt „Gespeichert“ (s2.np45.choice.*)
-    private let entryChoicesStage2 = ["Foto machen", "Strichcode scannen", "Suchen", "Gemerkte wählen", "Training eintragen", "Gewicht eintragen"]
+    /// Seit E13 (`Z2PlusSheet.tileOrder`) nur noch die vier Wege für Mahlzeiten; Training und Gewicht stehen anderswo.
+    private let entryChoicesStage2 = ["Foto machen", "Strichcode scannen", "Suchen", "Gemerkte wählen"]
     private let rowDetails = "Meine Angaben"        // np13.row.angaben
 
     override func setUpWithError() throws {

@@ -52,14 +52,20 @@ final class FotoBisEintragUITests: XCTestCase {
         taps.append(mid.label)
         shot(app, "privat-tipps-01-mitte")
 
-        // Einmalige Zustimmung (falls noch nicht gegeben): nicht Teil der Hauptaufgabe.
-        if let agree = first(app, [consent], timeout: 5) {
-            agree.tap()
-            extra.append(agree.label)
+        // 2. Auslöser. Davor kann einmalig die Zustimmung kommen (nicht Teil der Hauptaufgabe); sie erscheint
+        // unterschiedlich schnell, darum beides in einer Schleife.
+        var foundShutter: XCUIElement?
+        let end = Date().addingTimeInterval(40)
+        while foundShutter == nil, Date() < end {
+            if let agree = first(app, [consent], timeout: 1) {
+                agree.tap()
+                extra.append(agree.label)
+                continue
+            }
+            foundShutter = first(app, [shutter], timeout: 1)
         }
-
-        // 2. Auslöser
-        let trigger = try XCTUnwrap(first(app, [shutter], timeout: 20), "Auslöser nicht gefunden (Kern `-qaShutter`?)")
+        let screen1 = foundShutter == nil ? dumpScreen(app, "kein Auslöser") : ""
+        let trigger = try XCTUnwrap(foundShutter, "Auslöser nicht gefunden (Kern `-qaShutter`?). \(screen1)")
         XCTAssertTrue(trigger.isEnabled, "Auslöser gesperrt; `-qaShutter YES` wirkt nicht")
         trigger.tap()
         taps.append(trigger.label)
@@ -72,7 +78,9 @@ final class FotoBisEintragUITests: XCTestCase {
         }
 
         // 3. Eintragen
-        let save = try XCTUnwrap(first(app, [book], timeout: 60), "„\(book)“ erscheint nicht (Ergebnis?)")
+        let found = first(app, [book], timeout: 60)
+        let screen2 = found == nil ? dumpScreen(app, "kein Eintragen") : ""
+        let save = try XCTUnwrap(found, "„\(book)“ erscheint nicht (Ergebnis?). \(screen2)")
         shot(app, "privat-tipps-03-ergebnis")
         save.tap()
         taps.append(save.label)
@@ -108,6 +116,18 @@ final class FotoBisEintragUITests: XCTestCase {
             _ = app.buttons.firstMatch.waitForExistence(timeout: 0.5)
         } while Date() < end
         return nil
+    }
+
+    /// Bei einem Fehler: sichtbare Knöpfe und Texte ins Protokoll, damit der Lauf zeigt, wo der Weg hängt.
+    /// Liefert die Zeile auch zurück, damit sie in der Fehlermeldung steht (das CI-Protokoll zeigt die Fehlerzeilen).
+    private func dumpScreen(_ app: XCUIApplication, _ reason: String) -> String {
+        let buttons = app.buttons.allElementsBoundByIndex.prefix(30).map(\.label).filter { !$0.isEmpty }
+        let texts = app.staticTexts.allElementsBoundByIndex.prefix(20).map(\.label).filter { !$0.isEmpty }
+        let line = "QA-BILDSCHIRM (\(reason)) Knöpfe: " + buttons.joined(separator: " | ")
+            + " · Texte: " + String(texts.joined(separator: " | ").prefix(800))
+        print(line)
+        shot(app, "privat-tipps-fehler")
+        return line
     }
 
     /// Systemabfragen (Mitteilungen, Fotos) schließen, ohne etwas zu erlauben.
