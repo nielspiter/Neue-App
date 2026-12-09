@@ -44,6 +44,7 @@ final class PruefBedienhilfenUITests: XCTestCase {
     override class func tearDown() {
         // WW-0192: Zeiten „Foto bis Ergebnis“ der Rundgänge (höchstens 8 Zeilen).
         for line in QAZeiten.lines.suffix(8) { print("QA-ZEIT " + line) }
+        for line in QABefunde.lines.suffix(6) { print("QA-ZURUECK " + String(line.prefix(330))) }
         // WW-0184: knapp, damit möglichst viele Einzelbefunde in die 80 Zeilen passen, die die CI behält.
         let total = lines.compactMap { line -> Int? in
             guard let range = line.range(of: ": "), let count = Int(line[range.upperBound...].prefix { $0.isNumber }) else { return nil }

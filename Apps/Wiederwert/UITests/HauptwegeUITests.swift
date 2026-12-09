@@ -16,6 +16,13 @@
 // ohne Netz. Eigenes Ziel `WiederwertUITests`, nicht in der normalen CI. Nur vorhandene deutsche Beschriftungen.
 import XCTest
 
+/// Untersuchung „Zurück aus der Einstell-Hilfe“: Zustand vorher/nachher; ausgegeben von `PruefBedienhilfenUITests.tearDown`.
+enum QABefunde {
+    nonisolated(unsafe) static var lines: [String] = []
+    nonisolated(unsafe) static var helperVisits = 0
+    static func add(_ line: String) { lines.append(line) }
+}
+
 /// WW-0192: Zeiten „Foto bis Ergebnis“ aller Rundgänge; ausgegeben von `PruefBedienhilfenUITests.tearDown` (läuft zuletzt,
 /// nur sein Ende bleibt im gekürzten CI-Protokoll).
 enum QAZeiten {
@@ -176,11 +183,29 @@ final class HauptwegeUITests: XCTestCase {
             button(startingWith: "Andere Börse wählen").exists
                 || app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "Bei ")).firstMatch.exists
         }
-        // Lauf 48401794103: Auch gezieltes „Zurück“ verließ die direkt geöffnete Einstell-Hilfe nicht (Ursache offen, ohne
-        // Bild nicht belegbar). Erst den in `testUebergabeAnEineBoerse` bewährten Weg nehmen: „Andere Börse wählen“ führt
-        // zurück zum Ergebnis (Karte), das dann geschlossen wird.
+        // Untersuchung (Wiederwert-Strang 9.12.): Kommt ein Nutzer mit „Zurück“ aus der direkt geöffneten Einstell-Hilfe?
+        // Erst „Zurück“ tippen und den Zustand vorher und nachher festhalten (zwei Bildschirmfotos, Textzeilen
+        // „QA-ZURUECK“ am Protokoll-Ende), nicht abbrechen. Danach, falls nötig, der bewährte Umweg
+        // „Andere Börse wählen“ → „Schließen“ (Lauf 48401794103), damit der Rundgang weiterläuft.
+        if inHelper() {
+            let label = "Teil \(QABefunde.helperVisits + 1)"
+            QABefunde.helperVisits += 1
+            shot("privat-zurueck-\(QABefunde.helperVisits)-vorher")
+            QABefunde.add("\(label) vorher: \(screenState())")
+            let back = app.navigationBars.buttons.matching(NSPredicate(format: "label == %@", "Zurück"))
+                .allElementsBoundByIndex.first(where: { $0.exists && $0.isHittable })
+            if let back {
+                back.tap()
+                taps.append("Zurück")
+                _ = app.buttons["Schließen"].firstMatch.waitForExistence(timeout: 3)
+                Thread.sleep(forTimeInterval: 1.0)
+            }
+            shot("privat-zurueck-\(QABefunde.helperVisits)-nachher")
+            QABefunde.add("\(label) nach Zurück (\(back == nil ? "kein Zurück-Knopf" : "getippt")): "
+                          + (inHelper() ? "NOCH IN DER HILFE – " : "verlassen – ") + screenState())
+        }
         let other = button(startingWith: "Andere Börse wählen")
-        if other.exists, other.isHittable {
+        if inHelper(), other.exists, other.isHittable {
             other.tap()
             taps.append("Andere Börse wählen")
             _ = app.buttons["Schließen"].firstMatch.waitForExistence(timeout: 5)
@@ -376,6 +401,16 @@ final class HauptwegeUITests: XCTestCase {
             let button = springboard.alerts.buttons[label]
             if button.exists { button.tap() }
         }
+    }
+
+    /// Sichtbarer Zustand als Text: Navigationsleisten (Titel und Knöpfe), ob „Schließen“ und „Andere Börse wählen“ da sind.
+    private func screenState() -> String {
+        let bars = app.navigationBars.allElementsBoundByIndex.filter(\.exists).prefix(3).map { bar in
+            "[\(bar.identifier): " + bar.buttons.allElementsBoundByIndex.filter(\.exists).prefix(4).map(\.label).joined(separator: ", ") + "]"
+        }.joined(separator: " ")
+        let close = app.buttons["Schließen"].firstMatch.exists ? "Schließen da" : "kein Schließen"
+        let other = button(startingWith: "Andere Börse wählen").exists ? "Andere Börse da" : "keine Andere Börse"
+        return "Leisten \(bars); \(close); \(other)"
     }
 
     private func visibleButtons() -> String {
