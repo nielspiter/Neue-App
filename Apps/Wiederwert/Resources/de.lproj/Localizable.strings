@@ -1213,3 +1213,7 @@
 "after.detail.unchanged" = "Seit der Übergabe unverändert.";
 "after.detail.changed" = "Geändert seit der Übergabe: %@";
 "queue.check.progress" = "Anzeige %1$d von %2$d";
+"profile.boerse.connected" = "Verbunden";
+"profile.boerse.connectable" = "Nicht verbunden";
+"profile.boerse.manual" = "Übergabe von Hand";
+"profile.boerse.off" = "Aus";

@@ -1213,3 +1213,7 @@
 "after.detail.unchanged" = "Unchanged since handover.";
 "after.detail.changed" = "Changed since handover: %@";
 "queue.check.progress" = "Listing %1$d of %2$d";
+"profile.boerse.connected" = "Connected";
+"profile.boerse.connectable" = "Not connected";
+"profile.boerse.manual" = "Manual handover";
+"profile.boerse.off" = "Off";
