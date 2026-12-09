@@ -160,6 +160,8 @@ struct Z2MonthLevelsCard: View {
                 .font(.headline)
                 .foregroundColor(style.primaryText.color)
                 .accessibilityAddTraits(.isHeader)
+                // GP-0316: Gesamtansage für VoiceOver, bevor man die einzelnen Tage durchgeht.
+                .accessibilityValue(monthSummary)
             LazyVGrid(columns: columns, spacing: 2) {
                 ForEach(0..<leading, id: \.self) { _ in Color.clear.aspectRatio(1, contentMode: .fit) }
                 ForEach(Array(days.enumerated()), id: \.offset) { _, day in
@@ -170,6 +172,11 @@ struct Z2MonthLevelsCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .surfaceCard()
+    }
+
+    private var monthSummary: String {
+        let count = Z2ProgressBoard.monthSummary(days)
+        return T("gp300.progress.daysIn", count.inside, count.rated)
     }
 
     private func cell(_ day: Z2ProgressBoard.MonthDay) -> some View {

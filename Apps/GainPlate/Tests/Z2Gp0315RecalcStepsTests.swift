@@ -34,3 +34,19 @@ final class Z2Gp0315RecalcStepsTests: XCTestCase {
         XCTAssertTrue(source.contains("if showsResult, let preview {"))
     }
 }
+
+/// GP-0316: Monatsfeld mit Gesamtansage.
+final class Z2Gp0316MonthSummaryTests: XCTestCase {
+    func testSummaryCountsRatedDays() {
+        let d = Date(timeIntervalSince1970: 1_765_000_000)
+        let days: [Z2ProgressBoard.MonthDay] = [
+            .init(date: d, eaten: 2_500, level: .core, position: .inside),
+            .init(date: d, eaten: 3_500, level: .orange, position: .above),
+            .init(date: d, eaten: nil, level: nil, position: nil),
+            .init(date: d, eaten: 1_000, level: nil, position: nil),
+        ]
+        let s = Z2ProgressBoard.monthSummary(days)
+        XCTAssertEqual(s.inside, 1)
+        XCTAssertEqual(s.rated, 2, "Tage ohne Eintrag und der neutrale laufende Tag zählen nicht")
+    }
+}
