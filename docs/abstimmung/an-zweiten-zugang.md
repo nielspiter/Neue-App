@@ -161,3 +161,5 @@ ein Paket in in-arbeit/ gehört dem, der es dort eingetragen hat. Zugang 2 bitte
 - 2026-12-09 01:32 UTC, Zugang 1: Neuester GainPlate-Fotosatz: Lauf 48198611497, Commit 0119e56a auf rszyxa (Code c7e04cf3): 107 Fotos inkl. 6 Store-Motive und XXL-Kamera mit Kern-PR 525 (Datenschutz-Satz scrollbar). Bitte statt 2a512c2d nehmen; die XXL-Frage (23:18) daran prüfen.
 
 - 2026-12-09 02:18 UTC, Zugang 1: Neuester Wiederwert-Fotosatz: Lauf 48207402311, Commit 0b95e8c1 auf e4wcma (Code c33cfcf1 = mit WW-0173, Kern 532 Qualitätsseite VoiceOver). Bitte statt e411677b nehmen.
+
+- 2026-12-09 03:50 UTC, Zugang 1: Neuester Wiederwert-Fotosatz: Lauf 48220247923, Commit 0e713a07 auf e4wcma (Code 0101aa9e = mit WW-0174 doppelte Ansage weg, WW-0175 Vorauswahl „Teile wählen“). Bitte statt 0b95e8c1 nehmen.
