@@ -43,7 +43,7 @@ enum ToneUI {
             ? (traits.accessibilityContrast == .high
                 ? UIColor(red: 0xD1 / 255, green: 0xD1 / 255, blue: 0xD6 / 255, alpha: 1)
                 : UIColor(red: 0xA1 / 255, green: 0xA1 / 255, blue: 0xA6 / 255, alpha: 1))
-            // WW-0112: bei „Erhöhter Kontrast“ dunkler (≥ 7:1 auf Grund, Karte und Tönung); dunkel macht es das System selbst.
+            // WW-0112: bei „Erhöhter Kontrast“ dunkler (≥ 7:1 auf Grund, Karte und Tönung); dunkel seit WW-0185 fest (oben).
             : (traits.accessibilityContrast == .high
                 ? UIColor(red: 0.29, green: 0.29, blue: 0.31, alpha: 1)
                 : UIColor(red: 0.40, green: 0.40, blue: 0.42, alpha: 1))

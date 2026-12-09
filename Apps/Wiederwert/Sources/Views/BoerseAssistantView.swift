@@ -18,6 +18,9 @@ struct BoerseAssistantCard: View {
     /// Damit sich die Karte nach „Börsen ändern“ auffrischt (nur zum Beobachten, gelesen wird über `BoerseSetup.load`).
     @AppStorage(BoerseSetup.chosenKey) private var chosenRaw = ""
     @AppStorage(BoerseSetup.doneKey) private var setupDone = false
+    /// WW-0186 (Bewertung 09:18 Nr. 6): Zählt hoch, wenn VoiceOver auf die Überschrift springen soll (nach „Andere Börse wählen“).
+    var focusTick = 0
+    @AccessibilityFocusState private var headerFocused: Bool
 
     var body: some View {
         // Liest beide gespeicherten Werte, damit sich die Karte nach einer Änderung im Profil sicher neu zeichnet.
@@ -28,6 +31,8 @@ struct BoerseAssistantCard: View {
                 Label(T("boerse.card.title"), systemImage: "doc.on.clipboard")
                     .font(theme.font(.body, weight: .semibold))
                     .accessibilityAddTraits(.isHeader)
+                    .accessibilityFocused($headerFocused)
+                    .onChange(of: focusTick) { _, _ in headerFocused = true }
                 Text(T("boerse.card.lead"))
                     .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -53,7 +58,8 @@ struct BoerseAssistantCard: View {
     }
 
     private func row(_ boerse: Boerse) -> some View {
-        let listed = item.isListed(on: boerse.id)
+        // WW-0186 (Bewertung 09:18 Nr. 5): dieselbe Regel wie die Häkchen-Tafel, auch für älteren Bestand.
+        let listed = item.isAlreadyOn(boerse.id)
         // WW-0103: Name und Stand bei größter Schrift untereinander.
         let large = LargeType.stacks(dynamicTypeSize)
         let inner = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))

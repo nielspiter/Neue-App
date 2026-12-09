@@ -36,7 +36,10 @@ final class PruefBedienhilfenUITests: XCTestCase {
         for (type, count) in types.sorted(by: { $0.value > $1.value }) { print("QA-A11Y-ARTEN \(type): \(count)") }
         // WW-0185: Kontrast auf der Ergebnisseite zuerst und ausführlich, dann die übrigen Befunde knapp.
         for line in resultContrast.prefix(30) { print("QA-A11Y-KONTRAST " + line) }
-        let own = details.filter { detail in !tabLabels.contains { detail.contains("– \($0) (") } && !detail.contains("(Ergebnis)") }
+        // WW-0187: Ergebnisseite nicht mehr ausfiltern (nur deren Kontrast steht schon oben ausführlich).
+        let own = details.filter { detail in
+            !tabLabels.contains { detail.contains("– \($0) (") } && !(detail.contains("(Ergebnis)") && detail.hasPrefix("Contrast"))
+        }
         for detail in own.prefix(20) { print("QA-A11Y-BEFUND " + detail) }
         if own.count > 20 { print("QA-A11Y-BEFUND … und \(own.count - 20) weitere") }
         super.tearDown()

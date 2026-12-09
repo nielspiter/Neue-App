@@ -38,6 +38,8 @@ hängt der Wegwerf-Zweig das Ziel ins Test-Schema (`project.yml`, nur auf dem `-
 | 48243201571 | WW-0180/0181 | alle 8 UI-Tests grün; Unit-Test WW0104 (Wortsuche) rot, behoben |
 | 48254232199 | WW-0183 | 8 UI-Tests grün, Weg bis in die Börse (Safari mit Kleinanzeigen) bestanden |
 | 48258616740 | WW-0180–0184 auf Kern 559 | 8 UI-Tests grün; Bedienhilfen-Prüfung 82 Befunde (Kontrast 44, abgeschnitten 25, …) |
+| 48269663713 | WW-0185 Diagnose | 91 Befunde, Contrast failed 55 – gemessen während der Einblendung |
+| 48279570347 | WW-0185 auf Kern 564 | 8 UI-Tests grün; mit 2 s Wartezeit 34 Befunde, kein „Contrast failed“ (abgeschnitten 25, knapp 4, Schriftgröße 3, Tippfläche 2) |
 
 Weitere Ergebnisse trägt das jeweilige Paket in `koordination/aufgaben/` auf `cznay1` ein.
 

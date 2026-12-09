@@ -1,7 +1,7 @@
 # Soll-Konzept: Wiederwert
 
-Stand: 8.12.2026 (Abschnitt 0: Abgleich mit dem Masterplan Nr. 1); 6.12.2026 (nahe Fassung); Rest 5.12. · Messlatte-Fassung: 3.2 · Code-Stand: `claude/project-thread-e4wcma` @ `ce23bad0`
-· Punktzahl: zuletzt unabhängig bewertet 87,8 (Code) / 48,7 (gezählt nach Belegregel) am 9.12.2026, 09:18 UTC (`docs/branche/zugang2/Wiederwert-messlatte-2026-12-09-0918.md` auf `cznay1`; ältere Zahl 86,5 vom 30.11. gegen die alte Fassung) · Vermerk: **Vorsprung ungeprüft** (nicht von Menschen bestätigt)
+Stand: 8.12.2026 (Abschnitt 0: Abgleich mit dem Masterplan Nr. 1); 6.12.2026 (nahe Fassung); Rest 5.12. · Messlatte-Fassung: 3.2 · Code-Stand: `claude/project-thread-e4wcma` @ `bc677e77`
+· Punktzahl: zuletzt unabhängig bewertet 87,8 (Code) / 48,7 (gezählt nach Belegregel) am 9.12.2026, 11:07 UTC (`docs/branche/zugang2/Wiederwert-messlatte-2026-12-09-1107.md` auf `cznay1`; ältere Zahl 86,5 vom 30.11. gegen die alte Fassung) · Vermerk: **Vorsprung ungeprüft** (nicht von Menschen bestätigt)
 
 Quellen: Leitbild und Bildschirm-Inventar `docs/branche/zugang2/Wiederwert-leitbild-inventar.md` (Auftrag A-2026-12-05-5)
 und Bauplan `docs/branche/zugang2/Wiederwert-bauplan.md` (Auftrag A-2026-12-05-10), beide auf Zweig
@@ -582,7 +582,7 @@ Niels-Bezug, alle in Paketen.
 | --- | --- | --- |
 | 1, 2: vorgewählter Preis, „Marktwert“ | WW-0102 | drin |
 | 8, 16, 21, 22: Zustände (gesperrt, Laden/Fehler, Rückgängig, leerer Assistent) | WW-0106 | drin |
-| 13, 14, 27, 30: Kontrast | WW-0105 | Farbpaare rechnerisch drin, „Erhöhter Kontrast“ gebaut (WW-0112); Apples Bedienhilfen-Prüfung meldet im Simulator weiter Kontrast-Befunde (WW-0181, Lauf 48258616740), Abarbeitung ab WW-0185 |
+| 13, 14, 27, 30: Kontrast | WW-0105 | Farbpaare rechnerisch drin, „Erhöhter Kontrast“ gebaut (WW-0112); Apples Bedienhilfen-Prüfung im Simulator ohne „Contrast failed“ (WW-0185, Lauf 48279570347; frühere Kontrast-Befunde waren überwiegend Messfehler während der Einblendung); offen: abgeschnittene Texte, Schriftgröße, Tippflächen |
 | 23: Vorschaubilder | WW-0108 | drin |
 | 24, 25, 28: Datenblatt, Abfang-Test mit neuer Oberfläche, Englisch | WW-0107, WW-0114 | drin; Datenschutzseite als PR 360 beim Inhaber |
 | 3–7, 9, 17: größte Schrift | WW-0103 | gebaut |

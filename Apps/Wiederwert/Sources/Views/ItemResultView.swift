@@ -108,6 +108,8 @@ struct ItemResultView: View {
     @State private var scrollToBoersenTick = 0
     /// WW-0179: direkt geöffnete Einstell-Hilfe einer Börse (genau eine gewählt oder zuletzt benutzt).
     @State private var directBoerse: Boerse.ID?
+    /// WW-0186: VoiceOver-Fokus auf die Börsen-Karte nach „Andere Börse wählen“.
+    @State private var boersenFocusTick = 0
     /// WW-0079: Der Preis wurde beim Öffnen vorgewählt (nicht vom Verkäufer); bis zur ersten eigenen Wahl steht das dabei.
     @State private var pricePreselected = false
     /// Vom Verkäufer getippte Größe: geht lokal in alle Entwürfe, ohne neue Auswertung (Astra 4, E6).
@@ -224,6 +226,8 @@ struct ItemResultView: View {
                                             // Zurück zum Ergebnis und zur Karte mit allen gewählten Börsen.
                                             directBoerse = nil
                                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { scrollToBoersenTick += 1 }
+                                            // WW-0186: danach steht VoiceOver auf der Überschrift der Karte, nicht irgendwo oben.
+                                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { boersenFocusTick += 1 }
                                             // WW-0182: Rückweg auch für VoiceOver benennen.
                                             Announce.sayAfterTransition(T("boerse.assist.otherSaid"))
                                         })
@@ -336,7 +340,8 @@ struct ItemResultView: View {
                         if section == .listing, let savedItem,
                            BoerseResultCard.shows(surfaceOn: NewSurface.isOn, usable: analysis.isUsable, saved: true, stage: savedItem.stage) {
                             BoerseAssistantCard(item: savedItem, confirmed: confirmed, edits: edits, editsOwner: savedItem.id,
-                                                extraPhotos: BoerseResultCard.extraPhotos(from: photos, surfaceOn: NewSurface.isOn))
+                                                extraPhotos: BoerseResultCard.extraPhotos(from: photos, surfaceOn: NewSurface.isOn),
+                                                focusTick: boersenFocusTick)
                                 .id("boersen")
                         }
                     }
