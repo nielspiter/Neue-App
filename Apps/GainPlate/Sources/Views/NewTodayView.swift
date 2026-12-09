@@ -283,6 +283,8 @@ struct NewTodayView: View {
                         .font(.title3)
                         .foregroundColor(style.primaryText.color)
                         .frame(minWidth: 44, minHeight: 44)
+                        // GP-0279 (Bedienhilfen-Prüfung 9.12.: „Hit area is too small“): ganze 44×44 antippbar, nicht nur das Symbol.
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("gp181.open"))
