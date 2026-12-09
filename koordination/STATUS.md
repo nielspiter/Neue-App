@@ -205,3 +205,12 @@ Niels spricht nur mit Zugang 1; Zugang 1 steuert Apps und Apotheke. Je Bereich e
 ## 2026-12-09 ~19 UTC (Zugang 1): Regel des Inhabers zu Prüfläufen
 - Niels: Prüfläufe nur, wenn sie zu einer Verbesserung der App führen, nicht zum Selbstzweck. Befund 9.12.: GP-Mac-Läufe vor allem für Prüfwerkzeuge (GP-0263 Tipp-Test 12 Läufe, GP-0285/0286 Audit 7 Läufe), WW-0188 (Audit-Einordnung) ohne Oberflächen-Änderung; echten Nutzen brachten Kern-Runde 4 (Bezahlseite 16 → 4 Mängel), GP-0285 Mengen-Knöpfe, GP-0288 Suche (Tippfehler 2 → 18 von 28).
 - Regel ab sofort (an GP und WW geschickt): Mac-Läufe nur für Änderungen, die Nutzer sehen oder spüren; keine Pakete, die nur Audit/Testwerkzeuge verbessern; 2–3 Soll-Pakete je Nachweis bündeln; rot durch Umgebung höchstens einmal wiederholen; Übersetzungsfehler vorher ohne Mac prüfen. Nachweise bleiben nötig, weil Swift nur auf dem Mac übersetzt wird (ohne Lauf käme kaputter Code in die App).
+
+## 2026-12-09 21:45 UTC (Zugang 1): Stand rszyxa für Sammelzweig und TestFlight
+
+- rszyxa = 67eb1f8e (PR 586, GP-0289 bis GP-0307). Inhalt gleich dem grünen Beweislauf 48406316568 (Kopf b8b4e57a); auf rszyxa selbst kein eigener Lauf ([skip ci]).
+- Sichtbar ab Werk: neuer Kopf mit Woche und aufklappendem Monat, Bilanz-Karte, Menüleiste mit „Mahlzeiten“, Fortschritt, Profil mit Plan zuerst, eigener Look.
+- Nicht sichtbar (ab Werk aus, `gp.targetRangeOn`): der ganze Sollbereich samt „Ziel neu berechnen“ mit Bereich. Grund: Der Inhaber wählt noch Varianten, und eine Zahlenfrage ist offen (Tagesziel liegt beim Zunehmen teils über dem Bereich). Jahresansicht im Kalender noch an. Abnehmen gesperrt.
+- Meldungen an den Inhaber darum nicht als „alle sieben Pakete sichtbar“ fassen, und nicht zwischen 22 und 7 Uhr Wien.
+- Mac: ein Runner, ab 21:36 UTC belegt durch Wiederwert-Lauf 48411026461. TestFlight-Läufe dahinter anstellen, nichts abbrechen.
+- Einzelheiten: `docs/auftraege/gainplate-soll-video-2026-12-09.md`, Abschnitte „Beweislauf und Einfädeln“ und „Offene Entscheidung“.
