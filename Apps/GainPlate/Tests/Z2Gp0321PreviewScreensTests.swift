@@ -46,3 +46,19 @@ final class Z2Gp0321PreviewScreensTests: XCTestCase {
         XCTAssertEqual(Z2ProfileFlat.titleKey(before: .legal, in: protected), "gp323.section.help")
     }
 }
+
+/// GP-0324: Gewichtsstrecke als Vorschau-Punkt; die Diagramm-Formen aus GP-0297 hängen am Aussehen „Tiefgrün“.
+final class Z2Gp0324ProgressPreviewTests: XCTestCase {
+    func testWiring() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let progress = try String(contentsOf: root.appendingPathComponent("Sources/Views/NewProgressView.swift"), encoding: .utf8)
+        XCTAssertTrue(progress.contains("if Z2PreviewFlags.weightStrip() {"))
+        XCTAssertTrue(progress.contains("if Z2Look.current() == .deepGreen { Z2EnergyChangesCard(changes: energy) }"))
+        let history = try String(contentsOf: root.appendingPathComponent("Sources/Views/Z2WeightHistoryView.swift"), encoding: .utf8)
+        XCTAssertTrue(history.contains("let deep: Bool = Z2Look.current() == .deepGreen"))
+        let page = try String(contentsOf: root.appendingPathComponent("Sources/Views/Z2PreviewPage.swift"), encoding: .utf8)
+        for key in ["gp324.home", "gp324.meals", "gp324.profile", "gp324.progress"] {
+            XCTAssertTrue(page.contains("T(\"\(key)\")"), key)
+        }
+    }
+}
