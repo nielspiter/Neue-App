@@ -46,6 +46,10 @@ struct BoerseListing: Codable, Equatable, Identifiable {
         case boerse
     }
 
+    /// WW-0197: Werte der Felder bei der letzten Übergabe an diese Börse (Feld → Text, nur auf diesem iPhone), damit
+    /// „Änderung übernehmen“ nur anbietet, was sich seither geändert hat. `nil` = unbekannt (ältere Daten).
+    var handedOverValues: [String: String]?
+
     /// Herkunft mit Altbestand-Regel: fehlt sie, war es der Nutzer.
     var source: Origin { origin ?? .user }
 
@@ -142,7 +146,11 @@ extension ClosetItem {
     }
 
     /// WW-0194: Erstes Feld kopiert und Börse geöffnet → „An <Börse> übergeben“ (nur wenn noch nichts Weiteres bekannt ist).
-    func recordHandedOver(_ id: Boerse.ID, now: Date) {
-        listings = BoerseListings.handingOver(listings, id, now: now)
+    /// WW-0197: Mit `values` merkt sich die Anzeige die übergebenen Feldwerte (bei jeder Übergabe neu, auch wenn sie schon
+    /// online ist: dann war es eine Änderung).
+    func recordHandedOver(_ id: Boerse.ID, now: Date, values: [String: String]? = nil) {
+        var list = BoerseListings.handingOver(listings, id, now: now)
+        if let values, let index = list.firstIndex(where: { $0.boerse == id }) { list[index].handedOverValues = values }
+        listings = list
     }
 }

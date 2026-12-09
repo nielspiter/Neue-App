@@ -254,6 +254,8 @@ struct BoerseAssistantView: View {
         let item = self.item
         let boerse = self.boerse
         let more = extraPhotos
+        // WW-0197: übergebene Feldwerte merken (für „Änderung übernehmen“).
+        let snapshot = BoerseChanges.snapshot(steps)
         Task { @MainActor in
             // WW-0073: Fotos vorbereiten, bevor die Börse das erste Mal öffnet. Hinweis nur bei Zugriff verweigert oder Fehler.
             let outcome = await BoersePhotoHook.prepare(item: item, more: more)
@@ -262,7 +264,7 @@ struct BoerseAssistantView: View {
             opening = result
             // WW-0194: Stand „An <Börse> übergeben“, nur wenn App oder Webseite der Börse wirklich aufging.
             if result != .failed {
-                item.recordHandedOver(boerse.id, now: .now)
+                item.recordHandedOver(boerse.id, now: .now, values: snapshot)
                 try? context.save()
             }
             // WW-0153/0164 (A19): eine verbundene Ansage aus Foto-Hinweis und Öffnen-Ergebnis. Ging die Webseite außerhalb
