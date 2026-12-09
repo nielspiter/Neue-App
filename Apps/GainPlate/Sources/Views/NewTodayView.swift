@@ -23,6 +23,8 @@ struct NewTodayView: View {
     /// Gespeicherte Mahlzeiten (Lesezeichen), damit ein Foto-Gericht ohne Zutaten gemerkt werden kann (Durchklick P7).
     @Query private var favorites: [FavoriteMeal]
     @Query(sort: \ExerciseEntry.date) private var exercises: [ExerciseEntry]
+    /// GP-0300: letzte Wiegung für den Tagesbedarf des Sollbereichs.
+    @Query(sort: \WeightEntry.date, order: .reverse) private var weights: [WeightEntry]
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
 
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -31,8 +33,9 @@ struct NewTodayView: View {
     @State private var selectedDay: Date?
     /// Blatt „Tagesübersicht“ (D30, Leitbild „Tagesscore“ ohne Punktzahl): Antippen des Rings.
     @State private var showsDaySheet = false
-    /// GP-0181: ganzer Kalender (Woche, Monat, Jahr).
-    @State private var showsCalendar = false
+    /// GP-0292: Kalender auf „Heute“ an Ort und Stelle (Woche = Leiste, Monat und Jahr aufgeklappt).
+    @State private var calendarZoom: Z2CalendarZoom.Zoom = .week
+    @State private var calendarAnchor: Date = .now
     /// GP-0175: Serie auf „Heute“ ausgeblendet.
     @AppStorage(Z2StreakSwitch.hiddenKey) private var streakHidden = false
     private var day: Date { NewTodayWeek.chosenDay(selectedDay) }
@@ -66,17 +69,43 @@ struct NewTodayView: View {
     var body: some View {
         NavigationStack {
             List {
-                headerWithStreak
-                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
-                // GP-0276: In Stufe 2 stehen Foto-Karten gleich unter dem Kopf, damit „Ins Tagebuch eintragen“ nach dem Foto
-                // ohne Scrollen sichtbar ist (Hauptweg 3 Tipps); sonst wie bisher unter der Liste.
-                if Z2CardBook.isOn() { pendingCards }
-                weekStrip
-                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                if Z2TodayHead.isOn() {
+                    // GP-0298 (Rückmeldung Niels 9.12., Teil 1): oben Wortmarke mit Kalender-Symbol, darunter zuerst die
+                    // Wochenleiste (Tag wählen, für den man einträgt), dann eine kurze Datumszeile und die Foto-Karten.
+                    topBar
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    calendarRow
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    dayLine
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    if Z2CardBook.isOn() { pendingCards }
+                } else {
+                    headerWithStreak
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    // GP-0276: In Stufe 2 stehen Foto-Karten gleich unter dem Kopf, damit „Ins Tagebuch eintragen“ nach dem Foto
+                    // ohne Scrollen sichtbar ist (Hauptweg 3 Tipps); sonst wie bisher unter der Liste.
+                    if Z2CardBook.isOn() { pendingCards }
+                    calendarRow
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
                 // Schutz-Hinweis wie auf der alten Seite (z. B. nach geänderten Angaben, Definieren ausgeschaltet).
                 SafetyNoticeCard()
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
-                if showsNumbers {
+                if showsNumbers, Z2Balance.isOn() {
+                    // GP-0291 (Soll-Video 9.12.): Kalorien-Bilanz statt Ring; Wasser und weitere Nährwerte nur, wenn der
+                    // Schalter `Z2Balance.hidesExtras` aus ist (dann als Wisch-Seiten wie bisher).
+                    Group {
+                        if Z2Balance.hidesExtras() {
+                            balanceCard
+                        } else {
+                            NewTodayPages(meals: todayMeals, showsWater: NewWaterAmounts.showsCard(protectionShows: ProtectionGate.shows(.waterSteps, gate), waterOn: waterOn), isToday: isToday,
+                                          day: day, showsTargets: ProtectionGate.showsNumbers(.nutrients, gate)) {
+                                balanceCard
+                            }
+                        }
+                    }
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                } else if showsNumbers {
                     // Wisch-Karten wie im Leitbild (D22): Kalorien + Makros, weitere Nährwerte, Wasser.
                     NewTodayPages(meals: todayMeals, showsWater: NewWaterAmounts.showsCard(protectionShows: ProtectionGate.shows(.waterSteps, gate), waterOn: waterOn), isToday: isToday,
                                   day: day, showsTargets: ProtectionGate.showsNumbers(.nutrients, gate)) {
@@ -89,6 +118,14 @@ struct NewTodayView: View {
                 } else {
                     kcalCard
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
+                // GP-0294 (Soll-Video, Ergänzung): „Mahlzeit eintragen“ auf Heute, zusätzlich zum Foto-Knopf.
+                if Z2Balance.isOn(), let onAdd {
+                    Button(action: onAdd) {
+                        Label(T("gp294.add"), systemImage: "plus")
+                    }
+                    .buttonStyle(SurfaceSecondaryButtonStyle())
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
                 Text(T("nt3.list.title"))
                     .font(.headline)
@@ -201,6 +238,53 @@ struct NewTodayView: View {
 
     // MARK: Rückgängig nach Löschen (D108)
 
+    // MARK: GP-0291 Kalorien-Bilanz
+
+    /// Schritte und Verbrauch aus Apple Health nur wie die bisherigen Karten (Stufe 2, Health da, nicht im Schutzfall).
+    private var balanceReadsHealth: Bool {
+        Z2Activity.showsCards(active: Z2Activity.isActive(), healthAvailable: HealthBridge.isAvailable, gate: gate)
+    }
+
+    private var balanceValues: Z2Balance.Values {
+        let store: Z2ActivityStore = Z2ActivityStore.shared
+        let dayExercises: [ExerciseEntry] = ExerciseRules.showsSection(gate)
+            ? ExerciseRules.entries(exercises, on: day).filter { $0 !== pendingExerciseRemoval && !UndoBar.shared.hides($0) }
+            : []
+        return Z2Balance.values(summary: summary, exercises: dayExercises,
+                                healthBurned: balanceReadsHealth ? store.burnedKcal(on: day) : nil,
+                                steps: balanceReadsHealth ? store.stepCount(on: day) : nil,
+                                showsKcal: Z2Activity.showsBurned(gate))
+    }
+
+    /// GP-0300: Sollbereich (nur mit Schalter, bis Niels die Grenzen bestätigt).
+    private var targetRange: Z2TargetRange.Range? {
+        guard Z2TargetRange.isOn() else { return nil }
+        // GP-0302: ein Tag vor der letzten Neu-Berechnung behält den Bereich, der damals galt.
+        if let past = Z2RangeHistory.pastRange(on: day, in: Z2RangeHistory.load()) { return past }
+        return Z2TargetRange.current(plan: planStore.plan, latestKg: weights.first?.kg, protection: gate.protection)
+    }
+
+    @ViewBuilder private var balanceCard: some View {
+        if let range = targetRange {
+            // Feld 1: Kalorien gegen den Sollbereich; Feld 2: Nährwerte nur zur Orientierung.
+            VStack(spacing: style.spacing.s) {
+                Z2RangeCard(range: range, eaten: balanceValues.eaten, hasEstimates: summary.hasEstimates,
+                            isRunningDay: isToday && Z2TargetRange.neutralToday()) { showsDaySheet = true }
+                Z2MacroInfoCard(summary: summary)
+            }
+        } else {
+            balanceOnlyCard
+        }
+    }
+
+    private var balanceOnlyCard: some View {
+        Z2BalanceCard(values: balanceValues, variant: Z2Balance.variant()) { showsDaySheet = true }
+            .task(id: HealthMerge.dayKey(day)) {
+                guard balanceReadsHealth else { return }
+                await Z2ActivityStore.shared.load(day: day)
+            }
+    }
+
     private var mealUndoRow: some View {
         HStack {
             Text(pendingExerciseRemoval != nil ? T("ns.today.exerciseRemoved") : T("ns.today.mealRemoved"))
@@ -277,9 +361,19 @@ struct NewTodayView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
             // GP-0181 (Masterplan Nr. 1, E11): ganzer Kalender (Woche, Monat, Jahr) leicht einblenden, nur Stufe 2.
+            // GP-0293 (Soll-Video, Paket 1): vorläufiges GainPlate-Zeichen rechts oben; das endgültige Logo entscheidet Niels.
+            // Bei Bedienungshilfen-Schriftgrößen braucht die Überschrift den Platz; das Zeichen ist nur Schmuck.
+            if Z2Balance.isOn(), !typeSize.isAccessibilitySize {
+                Z2HeaderMark()
+            }
             if calendarOn {
-                Button { showsCalendar = true } label: {
-                    Image(systemName: "calendar")
+                Button {
+                    Z2Motion.change {
+                        if !Z2CalendarZoom.isExpanded(calendarZoom) { calendarAnchor = day }
+                        calendarZoom = Z2CalendarZoom.nextInline(calendarZoom)
+                    }
+                } label: {
+                    Image(systemName: calendarZoom == .year ? "calendar.badge.minus" : "calendar")
                         .font(.title3)
                         .foregroundColor(style.primaryText.color)
                         .frame(minWidth: 44, minHeight: 44)
@@ -287,18 +381,84 @@ struct NewTodayView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(T("gp181.open"))
-                .accessibilityHint(T("gp181.open.hint"))
+                .accessibilityLabel(calendarZoom == .year ? T("gp292.collapse") : T("gp292.expand"))
+                .accessibilityHint(T("gp292.expand.hint"))
             }
         }
-        .sheet(isPresented: $showsCalendar) {
-            Z2CalendarSheet(dates: visibleMeals.map(\.date), selected: day,
-                            startZoom: Z2StoreShots.calendarZoom() ?? .month) { picked in
-                selectedDay = Calendar.current.isDateInToday(picked) ? nil : Calendar.current.startOfDay(for: picked)
+        // GP-0261: nur Bildschirmfotos (`-shotCalendarZoom month`): Kalender gleich aufgeklappt, nur Stufe 2.
+        .onAppear {
+            if calendarOn, let shot = Z2StoreShots.calendarZoom() {
+                calendarAnchor = day
+                calendarZoom = shot
             }
         }
-        // GP-0261: nur Bildschirmfotos (`-shotCalendarZoom month`): Kalender gleich offen, nur Stufe 2.
-        .onAppear { if calendarOn, Z2StoreShots.calendarZoom() != nil { showsCalendar = true } }
+    }
+
+    // MARK: GP-0298 Kopf: Wortmarke, Kalender-Symbol, Wochenleiste
+
+    /// Wochenleiste oder aufgeklappter Monat/Jahr an Ort und Stelle (GP-0292/0298).
+    @ViewBuilder private var calendarRow: some View {
+        if calendarOn, Z2CalendarZoom.isExpanded(calendarZoom) {
+            // Aufgeklappt ohne eigenes Fenster; Tag wählen passiert hier.
+            Z2CalendarPanel(dates: visibleMeals.map(\.date), selected: day, zoom: $calendarZoom,
+                            anchor: $calendarAnchor, inline: Z2TodayHead.isOn()) { picked in
+                Z2Motion.change {
+                    selectedDay = Calendar.current.isDateInToday(picked) ? nil : Calendar.current.startOfDay(for: picked)
+                }
+            }
+            .surfaceCard()
+        } else {
+            weekStrip
+        }
+    }
+
+    /// Ganz oben: Wortmarke, daneben das Kalender-Symbol (klappt den Monat auf und wieder zu), rechts die Serie.
+    private var topBar: some View {
+        HStack(alignment: .center, spacing: style.spacing.xs) {
+            if !typeSize.isAccessibilitySize { Z2HeaderMark() }
+            if calendarOn { calendarToggle }
+            Spacer(minLength: style.spacing.s)
+            if Z2StreakSwitch.shows(streakAllowed: Z2Streak.shows(stage2: Z2Streak.isStage2(), plan: planStore.plan, gate: gate),
+                                    hidden: streakHidden) {
+                Z2StreakChip(dates: visibleMeals.map(\.date))
+            }
+        }
+        .onAppear {
+            if calendarOn, let shot = Z2StoreShots.calendarZoom() {
+                calendarAnchor = day
+                calendarZoom = shot
+            }
+        }
+    }
+
+    /// Kalender-Symbol: Woche ↔ Monat (das Jahr erreicht man im Monat über die Überschrift).
+    private var calendarToggle: some View {
+        Button {
+            Z2Motion.change {
+                if !Z2CalendarZoom.isExpanded(calendarZoom) { calendarAnchor = day }
+                calendarZoom = Z2CalendarZoom.toggled(calendarZoom)
+            }
+        } label: {
+            Image(systemName: Z2CalendarZoom.isExpanded(calendarZoom) ? "calendar.badge.minus" : "calendar")
+                .font(.title3)
+                .foregroundColor(style.primaryText.color)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Z2CalendarZoom.isExpanded(calendarZoom) ? T("gp292.collapse") : T("gp292.expand"))
+        .accessibilityHint(T("gp298.calendar.hint"))
+    }
+
+    /// Kurze Datumszeile unter der Wochenleiste („Heute, Mittwoch, 9. Dezember“).
+    private var dayLine: some View {
+        Text(isToday ? T("gp298.dayLine.today", day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                     : day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+            .font(.title3.weight(.bold))
+            .foregroundColor(style.primaryText.color)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 
     /// GP-0181: Kalender zum Zoomen und wochenweises Blättern der Leiste, nur Stufe 2.

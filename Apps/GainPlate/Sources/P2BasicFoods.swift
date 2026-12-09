@@ -332,11 +332,16 @@ enum BasicFoods {
             let chars = Array(term)
             var whole: [String] = []
             var prefixes: [String] = []
+            var far: [String] = []
             for word in vocabulary {
                 let wordChars = Array(word)
                 if abs(wordChars.count - chars.count) <= 1 {
-                    if editDistance(chars, wordChars) <= 1 { whole.append(word) }
-                } else if wordChars.count > chars.count + 1 {
+                    let distance = editDistance(chars, wordChars)
+                    if distance <= 1 { whole.append(word) } else if distance == 2, chars.count >= 8 { far.append(word) }
+                } else if abs(wordChars.count - chars.count) == 2, chars.count >= 8, editDistance(chars, wordChars) == 2 {
+                    far.append(word)
+                }
+                if wordChars.count > chars.count + 1 {
                     for length in [chars.count, chars.count - 1, chars.count + 1]
                     where editDistance(chars, Array(wordChars.prefix(length))) <= 1 {
                         prefixes.append(String(wordChars.prefix(length)))
@@ -345,7 +350,9 @@ enum BasicFoods {
                 }
             }
             let order: (String, String) -> Bool = { $0.count != $1.count ? $0.count < $1.count : $0 < $1 }
-            return whole.sorted(by: order).first ?? prefixes.sorted(by: order).first ?? term
+            // GP-0290: lange Wörter (ab 8 Zeichen) dürfen zwei Fehler haben („Champions“ → „champignons“), aber nur als
+            // letzter Versuch, nach ganzen Wörtern mit einem Fehler und nach Wortanfängen.
+            return whole.sorted(by: order).first ?? prefixes.sorted(by: order).first ?? far.sorted(by: order).first ?? term
         }
     }
 

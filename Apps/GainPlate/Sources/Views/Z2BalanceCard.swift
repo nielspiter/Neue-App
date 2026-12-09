@@ -1,0 +1,300 @@
+import SwiftUI
+
+/// GP-0291 (Soll-Video 9.12.2026, Paket 3): Kalorien-Bilanz oben auf „Heute“ in drei Formen (`Z2Balance.Variant`).
+/// Zahlen nur, wo `NewTodayView` Zahlen zeigt; Farben, Abstände und Radien aus `SurfaceStyle` (Test D276).
+/// Bewusst ohne Ring: Leisten und Spalten, damit „Heute“ nicht wie die bekannte Ring-Ansicht anderer Apps aussieht.
+struct Z2BalanceCard: View {
+    let values: Z2Balance.Values
+    let variant: Z2Balance.Variant
+    /// Antippen öffnet die Tagesübersicht (wie bisher der Ring).
+    var onOpenDay: (() -> Void)? = nil
+
+    @ScaledMetric(relativeTo: .title) private var bigNumber: CGFloat = 30
+    @ScaledMetric(relativeTo: .body) private var barHeight: CGFloat = 10
+    @ScaledMetric(relativeTo: .body) private var pageHeight: CGFloat = 230
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    var body: some View {
+        Group {
+            switch variant {
+            case .a: overview
+            case .b: twoPages
+            case .c: scale
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Z2Balance.accessibilityText(values))
+        .accessibilityAddTraits(onOpenDay == nil ? [] : .isButton)
+        .onTapGesture { onOpenDay?() }
+    }
+
+    // MARK: A „Alles auf einen Blick“
+
+    private var overview: some View {
+        VStack(alignment: .leading, spacing: style.spacing.m) {
+            HStack(alignment: .top, spacing: style.spacing.s) {
+                column(T("gp291.goal"), number(values.goal), symbol: "target")
+                column(T("gp291.eaten"), number(values.eaten, approx: values.hasEstimates), symbol: "fork.knife")
+                column(T("gp291.burned"), values.burned.map { number($0) } ?? "–", symbol: "flame")
+            }
+            deltaBar
+            macroBars
+            activityLine
+        }
+        .surfaceCard()
+    }
+
+    private func column(_ title: String, _ value: String, symbol: String) -> some View {
+        VStack(alignment: .leading, spacing: style.spacing.xs) {
+            Label(title, systemImage: symbol)
+                .font(.caption.weight(.semibold))
+                .foregroundColor(style.secondaryText.color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Text(value)
+                .font(.system(.title3, design: style.numberDesign).weight(.bold))
+                .foregroundColor(style.primaryText.color)
+                .monospacedDigit()
+                .fixedSize(horizontal: false, vertical: true)
+            Text(Z2Units.relabel(T("gp291.unit")))
+                .font(.caption)
+                .foregroundColor(style.secondaryText.color)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: B „Zwei Seiten“
+
+    private var twoPages: some View {
+        TabView {
+            intakePage.padding(.bottom, style.spacing.l)
+            burnPage.padding(.bottom, style.spacing.l)
+        }
+        .tabViewStyle(.page(indexDisplayMode: .always))
+        .indexViewStyle(.page(backgroundDisplayMode: .always))
+        .frame(minHeight: pageHeight)
+        .surfaceCard()
+    }
+
+    private var intakePage: some View {
+        VStack(alignment: .leading, spacing: style.spacing.m) {
+            Text(T("gp291.page.intake")).font(.headline).foregroundColor(style.primaryText.color)
+            HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
+                Text(number(values.eaten, approx: values.hasEstimates))
+                    .font(.system(size: bigNumber, weight: .bold, design: style.numberDesign))
+                    .foregroundColor(style.primaryText.color)
+                    .monospacedDigit()
+                Text(Z2Units.relabel(T("gp291.ofGoal", number(values.goal))))
+                    .font(.subheadline)
+                    .foregroundColor(style.secondaryText.color)
+            }
+            deltaBar
+            macroBars
+        }
+    }
+
+    private var burnPage: some View {
+        VStack(alignment: .leading, spacing: style.spacing.m) {
+            Text(T("gp291.page.burn")).font(.headline).foregroundColor(style.primaryText.color)
+            HStack(alignment: .top, spacing: style.spacing.s) {
+                column(T("gp291.burned"), values.burned.map { number($0) } ?? "–", symbol: "flame")
+                VStack(alignment: .leading, spacing: style.spacing.xs) {
+                    Label(T("gp291.steps"), systemImage: "figure.walk")
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(style.secondaryText.color)
+                    Text(values.steps.map { "\($0)" } ?? "–")
+                        .font(.system(.title3, design: style.numberDesign).weight(.bold))
+                        .foregroundColor(style.primaryText.color)
+                        .monospacedDigit()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            activityList
+        }
+    }
+
+    // MARK: C „Waage“
+
+    private var scale: some View {
+        VStack(alignment: .leading, spacing: style.spacing.m) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(T("gp291.scale.title"))
+                    .font(.headline)
+                    .foregroundColor(style.primaryText.color)
+                Spacer(minLength: style.spacing.s)
+                deltaLabel
+            }
+            scaleRow(T("gp291.eaten"), value: values.eaten, approx: values.hasEstimates, color: stateColor)
+            scaleRow(T("gp291.burned"), value: values.burned ?? 0, approx: false, color: style.fatAccent.color,
+                     missing: values.burned == nil)
+            macroBars
+            activityLine
+        }
+        .surfaceCard()
+    }
+
+    /// Leiste von 0 bis 150 % des Solls; der Strich markiert das Soll.
+    private func scaleRow(_ title: String, value: Double, approx: Bool, color: Color, missing: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: style.spacing.xs) {
+            HStack {
+                Text(title).font(.subheadline).foregroundColor(style.secondaryText.color)
+                Spacer(minLength: style.spacing.s)
+                Text(missing ? "–" : Z2Units.relabel(T("gp291.kcalOf", number(value, approx: approx), number(values.goal))))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(style.primaryText.color)
+                    .monospacedDigit()
+            }
+            bar(share: values.goal > 0 ? min(max(value / values.goal, 0), 1.5) / 1.5 : 0, color: color,
+                marker: 1 / 1.5)
+        }
+    }
+
+    // MARK: Gemeinsame Teile
+
+    private var stateColor: Color {
+        switch values.state {
+        case .under: return style.kcalAccent.color
+        case .inTarget: return style.balanceGood.color
+        case .over: return style.destructiveText.color
+        }
+    }
+
+    private var deltaLabel: some View {
+        Label(Z2Balance.deltaText(values), systemImage: values.state.symbol)
+            .font(.subheadline.weight(.semibold))
+            .foregroundColor(stateColor)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Abstand zum Soll: Leiste bis 150 %, Strich beim Soll, darunter der Satz (Farbe und Wort).
+    private var deltaBar: some View {
+        VStack(alignment: .leading, spacing: style.spacing.xs) {
+            bar(share: values.share / 1.5, color: stateColor, marker: 1 / 1.5)
+            deltaLabel
+        }
+    }
+
+    private var macroBars: some View {
+        VStack(spacing: style.spacing.xs) {
+            ForEach(style.macroOrder, id: \.self) { macro in
+                macroRow(macro)
+            }
+        }
+    }
+
+    private func macroRow(_ macro: SurfaceMacro) -> some View {
+        let eaten: Double
+        let goal: Double?
+        switch macro {
+        case .protein: eaten = values.protein; goal = values.proteinGoal
+        case .carbs: eaten = values.carbs; goal = values.carbsGoal
+        case .fat: eaten = values.fat; goal = values.fatGoal
+        }
+        let share: Double = (goal ?? 0) > 0 ? min(max(eaten / (goal ?? 1), 0), 1) : 0
+        return HStack(spacing: style.spacing.s) {
+            Text(macroTitle(macro))
+                .font(.caption.weight(.semibold))
+                .foregroundColor(style.secondaryText.color)
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+                .layoutPriority(1)
+            bar(share: share, color: style.accent(for: macro).color, marker: nil)
+                .frame(maxWidth: .infinity)
+            Text(goal.map { T("gp291.gramsOf", Int(eaten.rounded()), Int($0.rounded())) } ?? T("gp291.grams", Int(eaten.rounded())))
+                .font(.caption)
+                .foregroundColor(style.primaryText.color)
+                .monospacedDigit()
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing)
+                .layoutPriority(1)
+        }
+    }
+
+    private func macroTitle(_ macro: SurfaceMacro) -> String {
+        switch macro {
+        case .protein: return T("gp291.macro.protein")
+        case .carbs: return T("gp291.macro.carbs")
+        case .fat: return T("gp291.macro.fat")
+        }
+    }
+
+    /// Schritte und Bewegungen als kurze Zeile mit Symbolen.
+    @ViewBuilder
+    private var activityLine: some View {
+        if values.steps != nil || !values.activities.isEmpty {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: style.spacing.s) { activityChips }
+                VStack(alignment: .leading, spacing: style.spacing.xs) { activityChips }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var activityChips: some View {
+        if let steps = values.steps {
+            chip(symbol: "figure.walk", text: T("gp291.stepsValue", steps))
+        }
+        ForEach(Array(values.activities.enumerated()), id: \.offset) { _, activity in
+            chip(symbol: activity.symbol, text: activityText(activity))
+        }
+    }
+
+    private var activityList: some View {
+        VStack(alignment: .leading, spacing: style.spacing.xs) {
+            if values.activities.isEmpty {
+                Text(T("gp291.noActivity"))
+                    .font(.footnote)
+                    .foregroundColor(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            ForEach(Array(values.activities.enumerated()), id: \.offset) { _, activity in
+                HStack(spacing: style.spacing.s) {
+                    Image(systemName: activity.symbol).foregroundColor(style.secondaryText.color)
+                    Text(activity.title).foregroundColor(style.primaryText.color)
+                    Spacer(minLength: style.spacing.s)
+                    Text(activityText(activity))
+                        .foregroundColor(style.secondaryText.color)
+                        .monospacedDigit()
+                }
+                .font(.footnote)
+            }
+        }
+    }
+
+    private func activityText(_ activity: Z2Balance.Activity) -> String {
+        activity.kcal.map { Z2Units.relabel(T("gp291.activityKcal", activity.minutes, Z2Balance.energy(Double($0)))) }
+            ?? T("gp291.activityMin", activity.minutes)
+    }
+
+    private func chip(symbol: String, text: String) -> some View {
+        Label(text, systemImage: symbol)
+            .font(.caption)
+            .foregroundColor(style.secondaryTextOnTint.color)
+            .padding(.horizontal, style.spacing.s)
+            .padding(.vertical, style.spacing.xs)
+            .background(style.cardBorder.color, in: Capsule())
+            .fixedSize()
+    }
+
+    /// Waagerechte Leiste; `marker` zeigt das Soll als Strich (Anteil der ganzen Breite).
+    private func bar(share: Double, color: Color, marker: Double?) -> some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(style.cardBorder.color)
+                Capsule().fill(color).frame(width: geo.size.width * min(max(share, 0), 1))
+                if let marker {
+                    Rectangle()
+                        .fill(style.primaryText.color)
+                        .frame(width: 2, height: geo.size.height + style.spacing.xs)
+                        .offset(x: geo.size.width * marker - 1)
+                }
+            }
+        }
+        .frame(height: barHeight)
+        .accessibilityHidden(true)
+    }
+
+    /// Zahl in der gewählten Energie-Einheit; Schätzungen mit „ca.“.
+    private func number(_ value: Double, approx: Bool = false) -> String {
+        let text: String = Z2Balance.energy(value)
+        return approx ? T("gp291.approx", text) : text
+    }
+}

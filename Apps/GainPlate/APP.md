@@ -215,3 +215,11 @@ Inhaber zugestimmt haben (`LoseRules.offered`). Tests: `AllGoalsTests`.
 gespeichert ist nur der Merker `GainPlan.goalFocus = "recomp"`. Eiweiß auf der vorhandenen höheren Stufe (2,0 g je kg aus
 `TrainingExperience.experienced`, änderbar), Eiweiß und Maße stehen vorne, keine Zusage zu Fett oder Muskeln. Im Schutzfall sieht
 alles wie Halten aus. Code `Sources/RecompGoal.swift`, Tests `RecompGoalTests`. Nichts davon wird gesendet.
+
+**Sollbereich und „Ziel neu berechnen“ (GP-0289 bis GP-0307, 9.12.2026):** alles nur in der neuen Oberfläche mit Stufe 2.
+Schalter (UserDefaults): `gp.targetRangeOn` Sollbereich statt Prozentregel (ab Werk aus); `gp.rangePreset` Vorschlags-Satz
+(`research` ab Werk, Entscheidung Niels; `owner` = frühere Beispielzahlen); `gp.rangeNeutralToday` laufender Tag ohne Wertung
+(an); `gp.rangeLowNote` Hinweis nach unten vor der harten Grenze (an); `gp.recalcReminder` Erinnerung bei 3 % Gewicht (aus);
+`gp.profilePlanCard` Plan-Karte im Profil (aus); `gp.profileFlat` Profil-Reihenfolge der Zweitmeinung (aus). Harte Untergrenze:
+`KcalFloor` (1.200/1.500/1.350 kcal) und nie mehr als 1.000 unter Bedarf; kein Abnehm-Bereich unter BMI 18,5. Rechnung nur über
+`GainPlan.make` (`Z2Recalculate`); Bereich mit Datum in `gp.rangeHistory`. Nichts davon wird gesendet.

@@ -96,6 +96,10 @@ struct RootView: View {
                 ShellTab(id: "diary", title: T("tab.diary"), systemImage: "book.closed") {
                     DiaryView(onScan: { openScan() })
                 },
+                // GP-0294: Reiter „Mahlzeiten“ (nur Stufe 2), damit der Foto-Knopf in der Mitte steht.
+                ShellTab(id: Z2MealsTab.tabID, title: T("gp294.tab"), systemImage: "fork.knife") {
+                    Z2MealsTabView(onAdd: { showEntryChoice = true })
+                },
                 ShellTab(id: "progress", title: T("tab.progress"), systemImage: "chart.line.uptrend.xyaxis") {
                     if NewSurface.isOn { NewProgressView() } else { ProgressScreen() }
                 },

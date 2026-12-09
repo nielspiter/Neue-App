@@ -52,12 +52,32 @@ struct NewProgressView: View {
                     Text(T("tab.progress"))
                         .font(.largeTitle.weight(.bold))
                         .foregroundColor(style.primaryText.color)
+                    // GP-0300: Ziel und Sollbereich oben (nur mit Schalter, bis Niels die Grenzen bestätigt).
+                    if data.showsWeekNumbers, let range = targetRange {
+                        Z2GoalRangeSummaryCard(range: range, weekAverage: Z2ProgressBoard.averageEaten(data.week),
+                                               daysInRange: Z2ProgressBoard.daysInRange(data.week, range: range),
+                                               loggedDays: data.week.filter(\.hasEntries).count,
+                                               approaching: Z2ProgressBoard.approaching(
+                                                   thisWeek: Z2ProgressBoard.averageEaten(data.week),
+                                                   lastWeek: lastWeekAverage(), range: range))
+                    }
                     if data.showsWeightNumbers {
+                        // GP-0295 (Soll-Video, Paket 5): Gewichtsweg Start → jetzt → Ziel als Strecke, vor der Kurve.
+                        if Z2ProgressBoard.isOn(), let journey = Z2ProgressBoard.journey(
+                            startKg: planStore.plan?.startWeight, currentKg: data.currentKg, goalKg: data.goalKg,
+                            progress: data.goalProgress) {
+                            Z2WeightJourneyCard(journey: journey)
+                        }
                         weightCard(data)
                         let changes = data.changes()
                         if !changes.isEmpty { changesCard(changes) }
                         let energy = energyChanges()
                         if !energy.isEmpty { energyCard(energy).id("energy") }
+                        // GP-0295: Energiebilanz Ø zugeführt gegen geschätzten Verbrauch.
+                        if Z2ProgressBoard.isOn(), data.showsWeekNumbers, let balance = Z2ProgressBoard.balance(
+                            averageIntake: Z2ProgressBoard.averageEaten(data.week), expenditure: currentExpenditure()) {
+                            Z2EnergyBalanceCard(balance: balance)
+                        }
                     } else {
                         // Schutzfall und zahlenarm: die ruhige Karte der alten Seite, ohne Zahl und ohne Kurve.
                         WeightHeaderCard()
@@ -77,8 +97,29 @@ struct NewProgressView: View {
                     if Z2TrainingEntry.shows(on: Z2TrainingEntry.isOn(), gate: gate) {
                         Z2TrainingEntryCard(showsKcal: ExerciseRules.showsKcal(gate))
                     }
-                    if data.showsWeekCard { weekCard(data) }
-                    if let bmi = data.bmi { bmiCard(bmi) }
+                    // GP-0295: Tageskalorien Soll gegen Ist als Leisten je Tag (Stufe 2), sonst die bisherige Wochenkarte.
+                    if data.showsWeekCard {
+                        if data.showsWeekNumbers, let range = targetRange {
+                            // GP-0300: Tageskalorien mit Sollband, danach Kalorien im Monat in acht Stufen.
+                            Z2KcalBandWeekCard(week: data.week, range: range)
+                            Z2MonthLevelsCard(days: Z2ProgressBoard.monthDays(
+                                month: .now, eatenByDay: Z2ProgressBoard.eatenByDay(meals.map { (date: $0.date, kcal: $0.kcal) }),
+                                range: range, today: .now, neutralToday: Z2TargetRange.neutralToday(),
+                                history: Z2RangeHistory.load()), month: .now)
+                        } else if Z2ProgressBoard.isOn(), data.showsWeekNumbers {
+                            Z2KcalWeekCard(week: data.week, isBudget: (planStore.plan?.currentPhase ?? .gain) != .gain
+                                           || RecompGoal.isActive(planStore.plan))
+                        } else {
+                            weekCard(data)
+                        }
+                    }
+                    if let bmi = data.bmi {
+                        if Z2ProgressBoard.isOn() {
+                            Z2BmiScaleCard(bmi: bmi, onExplain: Z2BmiExplain.isAvailable(gate: gate) ? { showBmiExplain = true } : nil)
+                        } else {
+                            bmiCard(bmi)
+                        }
+                    }
                     // Fortschrittsfotos wie im Leitbild (D29), nie im Schutzfall; Fotos bleiben nur auf dem iPhone.
                     if ProtectionGate.shows(.bodyPhotos, gate) { ProgressPhotosCard() }
                     // GP-0171: Körperwerte (Taille, Körperfett) mit Weg zum Bereich „Körper“, nur Stufe 2.
@@ -104,6 +145,10 @@ struct NewProgressView: View {
                     }
                     // GP-0173: weitere Auswertungen der alten Seite (Verbrauch, Alltag, Rückblick, Weg), nur Stufe 2.
                     if Z2MoreAreas.isOn() { Z2MoreAreasCard(gate: gate) }
+                    // GP-0300: am Ende alle Zahlen als Tabelle.
+                    if data.showsWeekNumbers, data.showsWeightNumbers, let range = targetRange {
+                        Z2AllNumbersCard(rows: allNumbers(data, range: range))
+                    }
                 }
                 .padding(.horizontal, style.spacing.m)
                 .padding(.vertical, style.spacing.m)
@@ -295,6 +340,55 @@ struct NewProgressView: View {
         return NewProgressSummary.energyChanges { date in
             Expenditure.fromData(intake: basis.intake, weights: basis.weights, now: date).estimate?.mid
         }
+    }
+
+    // MARK: GP-0300 Sollbereich
+
+    private var targetRange: Z2TargetRange.Range? {
+        guard Z2TargetRange.isOn() else { return nil }
+        return Z2TargetRange.current(plan: planStore.plan, latestKg: weights.last?.kg, protection: gate.protection)
+    }
+
+    /// Schnitt der Tage mit Einträgen in den sieben Tagen vor dieser Woche.
+    private func lastWeekAverage(calendar: Calendar = .current) -> Double? {
+        let byDay = Z2ProgressBoard.eatenByDay(meals.map { (date: $0.date, kcal: $0.kcal) }, calendar: calendar)
+        let today: Date = calendar.startOfDay(for: .now)
+        let values: [Double] = (7..<14).compactMap { offset in
+            calendar.date(byAdding: .day, value: -offset, to: today).flatMap { byDay[$0] }
+        }.filter { $0 > 0 }
+        guard !values.isEmpty else { return nil }
+        return values.reduce(0, +) / Double(values.count)
+    }
+
+    private func allNumbers(_ data: NewProgressSummary, range: Z2TargetRange.Range) -> [(title: String, value: String)] {
+        var rows: [(title: String, value: String)] = [
+            (T("gp300.goal.need"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(range.need)))),
+            (T("gp300.goal.range"), Z2Units.relabel(T("gp300.numbers.range", Z2Balance.energy(range.low), Z2Balance.energy(range.high)))),
+        ]
+        if let average = Z2ProgressBoard.averageEaten(data.week) {
+            rows.append((T("gp295.balance.intake"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(average)))))
+        }
+        rows.append((T("gp300.numbers.daysIn"), T("gp300.numbers.daysValue", Z2ProgressBoard.daysInRange(data.week, range: range),
+                                                  data.week.filter(\.hasEntries).count)))
+        if let spent = currentExpenditure() {
+            rows.append((T("gp295.balance.spent"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(spent)))))
+        }
+        if let kg = data.currentKg { rows.append((T("gp295.journey.now"), Units.massText(kg))) }
+        if let goal = data.goalKg { rows.append((T("gp295.journey.goal"), Units.massText(goal))) }
+        if let change = data.change(days: nil) {
+            rows.append((T("gp300.numbers.change"), Units.massText(change, signed: true)))
+        }
+        if let bmi = data.bmi { rows.append((T("ns.bmi.title"), bmi.formatted(.number.precision(.fractionLength(1))))) }
+        return rows
+    }
+
+    /// GP-0295: geschätzter Verbrauch heute (Mitte der Spanne), wie für „Änderungen im Energieverbrauch“.
+    private func currentExpenditure() -> Double? {
+        let logged = IntakeDay.make(meals: meals, incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()))
+        let intake = NewProgressSummary.showsEnergySample ? NewProgressSummary.energySampleIntake(logged) : logged
+        let basis = ExpenditureSettings.decode(expSettingsData)
+            .filter(intake: intake, weights: weights.map { (date: $0.date, kg: $0.kg) })
+        return Expenditure.fromData(intake: basis.intake, weights: basis.weights, now: .now).estimate?.mid
     }
 
     private func energyCard(_ changes: [(days: Int, kcal: Double)]) -> some View {

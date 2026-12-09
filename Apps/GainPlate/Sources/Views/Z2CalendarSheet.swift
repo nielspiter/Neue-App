@@ -12,7 +12,6 @@ struct Z2CalendarSheet: View {
     @State private var zoom: Z2CalendarZoom.Zoom
     @State private var anchor: Date = .now
     private var style: SurfaceStyle { SurfaceStyle.current }
-    private var cal: Calendar { Z2CalendarZoom.calendar() }
 
     /// GP-0261: `startZoom` nur für Bildschirmfotos (`-shotCalendarZoom`); sonst wie bisher „Monat“.
     init(dates: [Date], selected: Date, startZoom: Z2CalendarZoom.Zoom = .month, onPick: @escaping (Date) -> Void) {
@@ -25,17 +24,9 @@ struct Z2CalendarSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: style.spacing.m) {
-                    Picker(T("gp181.title"), selection: $zoom) {
-                        ForEach(Z2CalendarZoom.Zoom.allCases) { z in Text(T(z.titleKey)).tag(z) }
-                    }
-                    .pickerStyle(.segmented)
-                    navigationRow
-                    switch zoom {
-                    case .week: weekView
-                    case .month: monthGrid(anchor, compact: false)
-                    case .year: yearView
-                    }
+                Z2CalendarPanel(dates: dates, selected: selected, zoom: $zoom, anchor: $anchor) { day in
+                    onPick(day)
+                    dismiss()
                 }
                 .padding(style.spacing.m)
             }
@@ -44,13 +35,44 @@ struct Z2CalendarSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("gp181.today")) { pick(.now) }
+                    Button(T("gp181.today")) { onPick(.now); dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.close")) { dismiss() }
                 }
             }
             .onAppear { anchor = selected }
+        }
+    }
+}
+
+/// GP-0292 (Soll-Video 9.12.2026, Paket 2): derselbe Kalender ohne eigenes Fenster, damit er auf „Heute“ an Ort und Stelle
+/// aufklappen kann (Woche → Monat → Jahr). Tag wählen passiert direkt hier; `onPick` bekommt den Tag.
+struct Z2CalendarPanel: View {
+    let dates: [Date]
+    let selected: Date
+    @Binding var zoom: Z2CalendarZoom.Zoom
+    @Binding var anchor: Date
+    /// GP-0298: auf „Heute“ ohne Umschalter; Monat wechseln mit Dreiecken, Überschrift antippen öffnet das Jahr.
+    var inline: Bool = false
+    let onPick: (Date) -> Void
+    private var style: SurfaceStyle { SurfaceStyle.current }
+    private var cal: Calendar { Z2CalendarZoom.calendar() }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: style.spacing.m) {
+            if !inline {
+                Picker(T("gp181.title"), selection: Binding(get: { zoom }, set: { new in Z2Motion.change { zoom = new } })) {
+                    ForEach(Z2CalendarZoom.Zoom.allCases) { z in Text(T(z.titleKey)).tag(z) }
+                }
+                .pickerStyle(.segmented)
+            }
+            navigationRow
+            switch zoom {
+            case .week: weekView
+            case .month: monthGrid(anchor, compact: false)
+            case .year: inline ? AnyView(numberedYearView) : AnyView(yearView)
+            }
         }
     }
 
@@ -68,16 +90,30 @@ struct Z2CalendarSheet: View {
     private var navigationRow: some View {
         HStack(spacing: style.spacing.s) {
             Button { move(-1) } label: {
-                Image(systemName: "chevron.left").frame(minWidth: 44, minHeight: 44)
+                Image(systemName: inline ? "arrowtriangle.left.fill" : "chevron.left").frame(minWidth: 44, minHeight: 44)
             }
             .accessibilityLabel(T("gp181.prev"))
             Spacer(minLength: 0)
-            Text(title)
-                .font(.headline)
-                .foregroundColor(style.primaryText.color)
+            if inline, zoom != .week {
+                // GP-0298: Überschrift antippen wechselt Monat ↔ Jahr (Jahr nur mit Schalter), wie im iPhone-Kalender.
+                Button {
+                    Z2Motion.change { zoom = Z2CalendarZoom.headerTapped(zoom, yearOn: Z2CalendarZoom.yearOn()) }
+                } label: {
+                    Text(title)
+                        .font(.headline)
+                        .foregroundColor(style.primaryText.color)
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(Z2CalendarZoom.yearOn() ? T("gp298.header.hint") : "")
+            } else {
+                Text(title)
+                    .font(.headline)
+                    .foregroundColor(style.primaryText.color)
+            }
             Spacer(minLength: 0)
             Button { move(1) } label: {
-                Image(systemName: "chevron.right").frame(minWidth: 44, minHeight: 44)
+                Image(systemName: inline ? "arrowtriangle.right.fill" : "chevron.right").frame(minWidth: 44, minHeight: 44)
             }
             .disabled(!Z2CalendarZoom.canGoForward(anchor, zoom: zoom, today: .now, calendar: cal))
             .accessibilityLabel(T("gp181.next"))
@@ -97,7 +133,6 @@ struct Z2CalendarSheet: View {
 
     private func pick(_ day: Date) {
         onPick(day)
-        dismiss()
     }
 
     private var weekView: some View {
@@ -116,21 +151,24 @@ struct Z2CalendarSheet: View {
     private func monthGrid(_ month: Date, compact: Bool) -> some View {
         let grid: [Date?] = Z2MonthDots.grid(month: month, calendar: cal)
         let days: Set<Int> = Z2MonthDots.daysWithEntries(dates: dates, month: month, calendar: cal)
-        let columns = Array(repeating: GridItem(.flexible(), spacing: compact ? 1 : style.spacing.xs), count: 7)
-        return LazyVGrid(columns: columns, spacing: compact ? 1 : style.spacing.xs) {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: compact ? 2 : style.spacing.xs), count: 7)
+        return LazyVGrid(columns: columns, spacing: compact ? 2 : style.spacing.xs) {
             ForEach(Array(grid.enumerated()), id: \.offset) { _, date in
                 if let date {
                     let has: Bool = days.contains(cal.component(.day, from: date))
                     if compact {
-                        Circle()
-                            .fill(has ? style.kcalAccent.color : style.cardBorder.color)
-                            .frame(width: 5, height: 5)
-                            .frame(maxWidth: .infinity, minHeight: 7)
+                        // GP-0292: Jahresansicht lesbar (Soll-Video: „man sieht nichts“): größere Felder, Tage mit
+                        // Einträgen kräftig, die übrigen nur als Umriss.
+                        Rectangle()
+                            .fill(has ? style.kcalAccent.color : style.background.color)
+                            .overlay(Rectangle().strokeBorder(style.cardBorder.color, lineWidth: has ? 0 : 1))
+                            .aspectRatio(1, contentMode: .fit)
+                            .frame(maxWidth: .infinity)
                     } else {
                         dayCell(date, has: has, label: nil)
                     }
                 } else {
-                    Color.clear.frame(minHeight: compact ? 7 : 44)
+                    Color.clear.frame(minHeight: compact ? 1 : 44)
                 }
             }
         }
@@ -140,22 +178,89 @@ struct Z2CalendarSheet: View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: style.spacing.s), count: 3)
         return LazyVGrid(columns: columns, spacing: style.spacing.m) {
             ForEach(Z2CalendarZoom.months(ofYear: anchor, calendar: cal), id: \.self) { month in
+                let count: Int = Z2MonthDots.daysWithEntries(dates: dates, month: month, calendar: cal).count
+                Button {
+                    Z2Motion.change { anchor = month; zoom = .month }
+                } label: {
+                    let current: Bool = cal.isDate(month, equalTo: .now, toGranularity: .month)
+                    VStack(alignment: .leading, spacing: style.spacing.xs) {
+                        HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
+                            Text(month.formatted(.dateTime.month(.abbreviated)))
+                                .font(.subheadline.weight(.bold))
+                                .foregroundColor(style.primaryText.color)
+                            Spacer(minLength: 0)
+                            if count > 0 {
+                                Text("\(count)")
+                                    .font(.caption.weight(.semibold))
+                                    .monospacedDigit()
+                                    .foregroundColor(style.secondaryText.color)
+                            }
+                        }
+                        monthGrid(month, compact: true)
+                    }
+                    .padding(style.spacing.xs)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .background(current ? style.cardBorder.color : Color.clear,
+                                in: RoundedRectangle(cornerRadius: style.buttonRadius / 4, style: .continuous))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(month.formatted(.dateTime.month(.wide).year()))
+                .accessibilityValue(T("gp292.year.days", count))
+            }
+        }
+    }
+
+    /// GP-0298: Jahr wie im iPhone-Kalender: zwölf kleine Monate mit Tageszahlen; Tage mit Einträgen hervorgehoben,
+    /// ein Monat antippen öffnet ihn.
+    private var numberedYearView: some View {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: style.spacing.s), count: 3)
+        return LazyVGrid(columns: columns, alignment: .leading, spacing: style.spacing.m) {
+            ForEach(Z2CalendarZoom.months(ofYear: anchor, calendar: cal), id: \.self) { month in
                 Button {
                     Z2Motion.change { anchor = month; zoom = .month }
                 } label: {
                     VStack(alignment: .leading, spacing: style.spacing.xs) {
                         Text(month.formatted(.dateTime.month(.abbreviated)))
-                            .font(.caption.weight(.semibold))
-                            .foregroundColor(style.primaryText.color)
-                        monthGrid(month, compact: true)
+                            .font(.caption.weight(.bold))
+                            .foregroundColor(cal.isDate(month, equalTo: .now, toGranularity: .month)
+                                             ? style.balanceGood.color : style.primaryText.color)
+                        miniMonth(month)
                     }
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(month.formatted(.dateTime.month(.wide).year()))
+                .accessibilityValue(T("gp292.year.days",
+                                      Z2MonthDots.daysWithEntries(dates: dates, month: month, calendar: cal).count))
             }
         }
+    }
+
+    private func miniMonth(_ month: Date) -> some View {
+        let grid: [Date?] = Z2MonthDots.grid(month: month, calendar: cal)
+        let days: Set<Int> = Z2MonthDots.daysWithEntries(dates: dates, month: month, calendar: cal)
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
+        return LazyVGrid(columns: columns, spacing: 1) {
+            ForEach(Array(grid.enumerated()), id: \.offset) { _, date in
+                if let date {
+                    let number: Int = cal.component(.day, from: date)
+                    let has: Bool = days.contains(number)
+                    Text("\(number)")
+                        .font(.system(.caption2, design: style.numberDesign).weight(has ? .bold : .regular))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .foregroundColor(has ? style.primaryText.color : style.secondaryText.color)
+                        .frame(maxWidth: .infinity)
+                        .background(has ? style.cardBorder.color : Color.clear, in: Circle())
+                } else {
+                    Color.clear.frame(height: 1)
+                }
+            }
+        }
+        .accessibilityHidden(true)
     }
 
     private func dayCell(_ d: Date, has: Bool, label: String?) -> some View {

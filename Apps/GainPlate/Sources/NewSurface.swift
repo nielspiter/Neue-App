@@ -35,11 +35,17 @@ enum NewSurface {
     /// Reiter der Fassung 1.
     static let legacyTabs: [String] = ["today", "diary", "progress", "profile"]
 
-    static func visibleTabs(on: Bool) -> [String] { on ? tabs : legacyTabs }
+    /// GP-0294 (Soll-Video 9.12.2026, Paket 4): in Stufe 2 vier Reiter, damit der Foto-Knopf in der Mitte steht.
+    static let stage2Tabs: [String] = ["today", Z2MealsTab.tabID, "progress", "profile"]
+
+    static func visibleTabs(on: Bool, mealsTab: Bool = Z2MealsTab.isOn()) -> [String] {
+        guard on else { return legacyTabs }
+        return mealsTab ? stage2Tabs : tabs
+    }
 
     /// Ein Sprung auf einen abgeschalteten Reiter landet auf „Heute“ (dort steht künftig die Eintragsliste).
-    static func resolvedTab(_ requested: String, on: Bool) -> String {
-        visibleTabs(on: on).contains(requested) ? requested : "today"
+    static func resolvedTab(_ requested: String, on: Bool, mealsTab: Bool = Z2MealsTab.isOn()) -> String {
+        visibleTabs(on: on, mealsTab: mealsTab).contains(requested) ? requested : "today"
     }
 }
 
