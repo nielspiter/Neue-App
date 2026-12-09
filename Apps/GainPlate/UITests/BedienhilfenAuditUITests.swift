@@ -109,8 +109,27 @@ final class BedienhilfenAuditUITests: XCTestCase {
         XCTAssertTrue(findings.isEmpty, String(summary.prefix(3000)))
     }
 
+    /// Hinweis Wiederwert (Lauf 48269663713): Kontrast „failed“ auch bei rechnerisch ≥ 4,5:1, vermutlich gemessen während
+    /// einer Einblend-Animation. Darum erst prüfen, wenn die Seite steht: mindestens 2 s warten, dann bis zwei Bildschirmfotos
+    /// im Abstand von 0,5 s gleich sind (höchstens 6 Versuche).
+    private func settle(_ app: XCUIApplication) {
+        pause(2)
+        var last = app.screenshot().pngRepresentation
+        for _ in 0..<6 {
+            pause(0.5)
+            let now = app.screenshot().pngRepresentation
+            if now == last { return }
+            last = now
+        }
+    }
+
+    private func pause(_ seconds: TimeInterval) {
+        _ = XCTWaiter.wait(for: [XCTestExpectation(description: "Seite steht")], timeout: seconds)
+    }
+
     /// Prüft den aktuellen Bildschirm und sammelt die Mängel, statt beim ersten abzubrechen.
     private func runAudit(_ app: XCUIApplication, name: String) {
+        settle(app)
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = "privat-audit-\(name)"
         shot.lifetime = .keepAlways
