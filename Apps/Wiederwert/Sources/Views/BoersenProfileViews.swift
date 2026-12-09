@@ -1,0 +1,103 @@
+import SwiftUI
+import PhotoCore
+
+/// WW-0210 (nur mit `NewFlow.isOn`): Abschnitt „Deine Börsen“ oben im Profil (Entwurf „Liste, eBay zuerst“, Platz 1).
+/// Ehrlicher Zustand aus `BoerseProfileRows` („Verbunden“ nur bei echter eBay-Verbindung, sonst „Übergabe von Hand“);
+/// Tipp führt zu den festen Angaben dieser Börse (`BoersePrefsView`).
+struct BoersenProfileSection: View {
+    var body: some View {
+        let state = EbayConnect.state(config: EbayConnect.Config.fromBundle(), token: EbayTokenStore().load(),
+                                      exchangeAvailable: EbayProxyExchange().isAvailable, now: .now)
+        Section {
+            ForEach(BoerseProfileRows.rows(ebay: state)) { row in
+                NavigationLink {
+                    BoersePrefsView(boerse: row.boerse)
+                } label: {
+                    ProfileToggleLabel(title: row.name, note: row.stateText)
+                }
+                .profileRow()
+            }
+        } header: {
+            Text(T("profile.boersen.section")).foregroundStyle(Color.quietText)
+        } footer: {
+            Text(T("profile.boerse.manual.note"))
+        }
+    }
+}
+
+/// WW-0210: feste Angaben je Börse (WW-0195) als einfache Seite. Reihenfolge der Felder vorläufig, bis die Formular-Fotos
+/// des Inhabers da sind. Gespeichert wird erst mit „Speichern“; bis dahin gelten die gemeinsamen Angaben.
+struct BoersePrefsView: View {
+    let boerse: Boerse.ID
+    @State private var value: BoerseDefaults
+    @State private var custom: Bool
+    @State private var saved = false
+
+    init(boerse: Boerse.ID) {
+        self.boerse = boerse
+        _value = State(initialValue: BoersePreferences.load(for: boerse))
+        _custom = State(initialValue: BoersePreferences.isCustom(boerse))
+    }
+
+    private var negotiable: Binding<Int> {
+        Binding(get: { value.negotiable.map { $0 ? 1 : 2 } ?? 0 },
+                set: { value.negotiable = $0 == 0 ? nil : $0 == 1 })
+    }
+
+    var body: some View {
+        let name = Boerse.find(boerse).name
+        Form {
+            Section {
+                Picker(T("profile.shipping"), selection: $value.shippingRaw) {
+                    ForEach(ShippingChoice.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+                .pickerStyle(.navigationLink)
+                field(T("prefs.carrier"), prompt: T("prefs.carrier.prompt"), text: $value.carrier)
+                field(T("prefs.zip"), prompt: "", text: $value.zip)
+                    .keyboardType(.numberPad)
+                Picker(T("prefs.negotiable"), selection: negotiable) {
+                    Text(T("prefs.negotiable.unset")).tag(0)
+                    Text(T("prefs.negotiable.yes")).tag(1)
+                    Text(T("prefs.negotiable.no")).tag(2)
+                }
+                .pickerStyle(.navigationLink)
+                field(T("prefs.signature"), prompt: "", text: $value.signature, multiline: true)
+            } header: {
+                Text(T("prefs.title.note", name)).fixedSize(horizontal: false, vertical: true)
+            } footer: {
+                Text(custom ? T("prefs.custom.note") : T("prefs.shared.note"))
+            }
+            Section {
+                Button(saved ? T("prefs.saved") : T("prefs.save")) {
+                    BoersePreferences.save(value, for: boerse)
+                    value = BoersePreferences.load(for: boerse)
+                    custom = true
+                    saved = true
+                    Announce.say(T("prefs.saved"))
+                }
+                if custom {
+                    Button(T("prefs.revert")) {
+                        BoersePreferences.revert(boerse)
+                        value = BoersePreferences.load(for: boerse)
+                        custom = false
+                        saved = false
+                    }
+                }
+            }
+        }
+        .navigationTitle(name)
+        .onChange(of: value) { _, _ in saved = false }
+    }
+
+    private func field(_ label: String, prompt: String, text: Binding<String>, multiline: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label).textRole(.note).foregroundStyle(Color.quietText)
+            if multiline {
+                TextField(label, text: text, prompt: Text(prompt), axis: .vertical).lineLimit(1...4)
+            } else {
+                TextField(label, text: text, prompt: Text(prompt))
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+}

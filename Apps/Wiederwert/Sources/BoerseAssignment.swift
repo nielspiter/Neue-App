@@ -6,7 +6,7 @@ import Foundation
 /// Sache und Börse eine vorbereitete Anzeige (WW-0198), die im Schritt „Anzeigen prüfen“ wartet. Reine Logik; die Ansicht
 /// folgt nach der Wahl des Inhabers (die Häkchen-Tafel von heute bleibt bis dahin).
 struct BoerseAssignment: Equatable {
-    enum Mode: Equatable { case allOnAll, individual }
+    enum Mode: Hashable { case allOnAll, individual }
 
     var mode: Mode
     /// Gewählte Sachen, in Anzeige-Reihenfolge.

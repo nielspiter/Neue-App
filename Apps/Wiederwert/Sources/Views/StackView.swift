@@ -20,9 +20,14 @@ struct StackView: View {
     var onFailureNotice: (QuietNotice.Action) -> Void = { _ in }
     /// WW-0111: Fotostapel aus der Galerie sortieren (nur neue Oberfläche; `nil` = Eintrag fehlt).
     var onPhotoStack: (() -> Void)? = nil
+    /// WW-0210: gewählte, noch nicht ausgewertete Fotos aus „Fotos sortieren“ (für die Schrittliste der Startseite).
+    var pendingPhotos = 0
+    @State private var showAssignment = false
+
     init(onScan: @escaping () -> Void, failureNotice: QuietNotice? = nil,
          onFailureNotice: @escaping (QuietNotice.Action) -> Void = { _ in }, onPhotoStack: (() -> Void)? = nil,
-         reloadToken: Int = 0) {
+         reloadToken: Int = 0, pendingPhotos: Int = 0) {
+        self.pendingPhotos = pendingPhotos
         self.onScan = onScan
         self.failureNotice = failureNotice
         self.onFailureNotice = onFailureNotice
@@ -97,13 +102,32 @@ struct StackView: View {
         return status == .ready ? all - atPlatform : all
     }
 
+    /// WW-0210: Knopf des Schritts, der dran ist. „Anzeigen prüfen“ und „Übergeben“ führen bis zur neuen Ansicht „Anzeige je
+    /// Börse“ (nach der Wahl des Inhabers) in die heutige Häkchen-Tafel.
+    private func startStep(_ step: FlowStep) {
+        switch step {
+        case .photos: onScan()
+        case .collect: if let onPhotoStack { onPhotoStack() } else { onScan() }
+        case .assign: showAssignment = true
+        case .check, .handOver: showBoard = true
+        }
+    }
+
     var body: some View {
         // WW-0032: einmal je Neuzeichnen die gemerkten Werte auffrischen; nur geänderte Teile werden neu gerechnet.
         let _ = newSurface ? cache.refresh(items, showPrice: showPrice) : nil
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    hero
+                    // WW-0210: neue Startseite (Zahlen und Schrittliste) hinter `NewFlow`; Liste und Filter bleiben darunter.
+                    if NewFlow.isOn {
+                        StartOverviewCard(overview: StandOverview.make(items),
+                                          counts: FlowSteps.counts(items: items, pendingPhotos: pendingPhotos),
+                                          currency: cache.current.confirmedCurrency, showValues: showPrice,
+                                          onStep: startStep)
+                    } else {
+                        hero
+                    }
                     // WW-0135/0166: Den Fehler sagt die App schon beim Erscheinen der Fehlerseite an (`RootView.failureHandler`);
                     // die Karte im Stapel bleibt still (sonst bei jeder Rückkehr neu).
                     if newSurface, let failureNotice { QuietNoticeCard(notice: failureNotice, announces: false, onAction: onFailureNotice) }
@@ -177,6 +201,10 @@ struct StackView: View {
             // WW-0082: Häkchen-Tafel.
             .sheet(isPresented: $showBoard) {
                 BoerseBoardSheet(items: items)
+            }
+            // WW-0210: Zuordnung „Welche Sache auf welche Börse?“ (nur mit `NewFlow`).
+            .sheet(isPresented: $showAssignment) {
+                AssignmentSheet(items: BoerseBoard.eligible(items), boersen: BoerseSetup.load().chosen)
             }
             // WW-0092: „Alle prüfen“.
             .sheet(isPresented: Binding(get: { allCheckQueue != nil }, set: { if !$0 { allCheckQueue = nil } })) {
