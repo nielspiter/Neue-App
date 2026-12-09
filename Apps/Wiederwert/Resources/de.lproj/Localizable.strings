@@ -510,7 +510,8 @@
 "boerse.assist.listedToggle" = "Bei %@ eingestellt";
 "boerse.assist.again" = "Noch einmal von vorn";
 "boerse.assist.other" = "Andere Börse wählen";
-"boerse.assist.opened" = "Einstell-Hilfe für %@ geöffnet.";
+"boerse.assist.opened" = "Einstell-Hilfe für %@ geöffnet. Eine andere Börse wählst du direkt darunter.";
+"boerse.assist.otherSaid" = "Zurück bei allen Börsen dieses Teils.";
 "boerse.assist.copied" = "Kopiert";
 /* WW-0103 */
 "boerse.assist.more" = "Mehr zeigen";

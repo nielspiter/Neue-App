@@ -120,7 +120,7 @@ struct BoerseBoardSheet: View {
     private var runStep: some View {
         if queue.indices.contains(position), let item = chosenItems.first(where: { $0.id == queue[position].itemID }) {
             BoerseAssistantView(boerse: Boerse.find(queue[position].boerse), item: item, confirmed: item.confirmedFacts,
-                                edits: [:], editsOwner: item.id)
+                                edits: [:], editsOwner: item.id, remembersChoice: false)
                 .id(queue[position])
                 // WW-0104: Fortschritt („2 von 6“) bei jedem Schritt ansagen.
                 // WW-0123: nach dem Bildschirmwechsel, sonst verschluckt VoiceOver die Ansage.

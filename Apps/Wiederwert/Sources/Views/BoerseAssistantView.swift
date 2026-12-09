@@ -98,6 +98,8 @@ struct BoerseAssistantView: View {
     var extraPhotos: [Data] = []
     /// WW-0179: direkt geöffnet (nach „Inserat weitergeben“): Knopf „Andere Börse wählen“ führt zur Börsen-Karte zurück.
     var onOtherBoerse: (() -> Void)? = nil
+    /// WW-0182: Merkt sich die Börse als „zuletzt benutzt“ (selbst gewählt); die Häkchen-Tafel setzt `false`.
+    var remembersChoice = true
 
     /// Zuletzt mit dem großen Knopf kopiertes Feld (gespeichert in `BoerseProgress`, 24 Stunden).
     @State private var lastCopied: BoerseField?
@@ -193,7 +195,7 @@ struct BoerseAssistantView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             // WW-0179: Diese Börse ist jetzt die zuletzt benutzte (nächstes „Inserat weitergeben“ öffnet sie direkt).
-            BoerseDirect.remember(boerse.id)
+            if remembersChoice { BoerseDirect.remember(boerse.id) }
             lastCopied = BoerseProgress.lastCopied(owner: owner, now: .now)
             // W-12: Liegt noch ein eigener Text eines anderen Teils oder einer anderen Börse darin, wird er entfernt.
             HandoverClipboard.enter(owner: owner)
