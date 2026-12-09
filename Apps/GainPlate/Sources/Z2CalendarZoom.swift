@@ -87,12 +87,11 @@ enum Z2CalendarZoom {
     /// es wieder zu. Das Jahr erreicht man im Monat über die Überschrift (wie im iPhone-Kalender), falls eingeschaltet.
     static func toggled(_ zoom: Zoom) -> Zoom { zoom == .week ? .month : .week }
 
-    /// Schalter für die Jahresansicht (Niels: „nur, wenn das Aufklappen sauber geht“). Ab Werk AUS (Koordinator 9.12.:
-    /// Platz 1 beider Entwurfs-Sätze hat kein Jahr).
+    /// Schalter für die Jahresansicht (Niels: „nur, wenn das Aufklappen sauber geht“). Ab Werk an, abschaltbar.
     static let yearKey = "gp.calendarYear"
 
     static func yearOn(defaults: UserDefaults = .standard) -> Bool {
-        defaults.bool(forKey: yearKey)
+        defaults.object(forKey: yearKey) == nil ? true : defaults.bool(forKey: yearKey)
     }
 
     /// Tipp auf die Überschrift: Monat → Jahr (nur mit Schalter), Jahr → Monat; die Woche bleibt Woche.

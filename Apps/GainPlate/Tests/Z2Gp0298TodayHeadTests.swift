@@ -27,9 +27,9 @@ final class Z2Gp0298TodayHeadTests: XCTestCase {
 
     func testYearSwitchDefaultsOnAndCanBeTurnedOff() {
         let d = defaults()
-        XCTAssertFalse(Z2CalendarZoom.yearOn(defaults: d), "ab Werk aus")
-        d.set(true, forKey: Z2CalendarZoom.yearKey)
         XCTAssertTrue(Z2CalendarZoom.yearOn(defaults: d))
+        d.set(false, forKey: Z2CalendarZoom.yearKey)
+        XCTAssertFalse(Z2CalendarZoom.yearOn(defaults: d))
     }
 
     func testTextsExist() {

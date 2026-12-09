@@ -220,6 +220,6 @@ alles wie Halten aus. Code `Sources/RecompGoal.swift`, Tests `RecompGoalTests`. 
 Schalter (UserDefaults): `gp.targetRangeOn` Sollbereich statt Prozentregel (ab Werk aus); `gp.rangePreset` Vorschlags-Satz
 (`research` ab Werk, Entscheidung Niels; `owner` = frühere Beispielzahlen); `gp.rangeNeutralToday` laufender Tag ohne Wertung
 (an); `gp.rangeLowNote` Hinweis nach unten vor der harten Grenze (an); `gp.recalcReminder` Erinnerung bei 3 % Gewicht (aus);
-`gp.profilePlanCard` Plan-Karte im Profil (aus); `gp.profileFlat` Profil-Reihenfolge der Zweitmeinung (aus); `gp.calendarYear` Jahresansicht im Kalender (aus). Harte Untergrenze:
+`gp.profilePlanCard` Plan-Karte im Profil (aus); `gp.profileFlat` Profil-Reihenfolge der Zweitmeinung (aus). Harte Untergrenze:
 `KcalFloor` (1.200/1.500/1.350 kcal) und nie mehr als 1.000 unter Bedarf; kein Abnehm-Bereich unter BMI 18,5. Rechnung nur über
 `GainPlan.make` (`Z2Recalculate`); Bereich mit Datum in `gp.rangeHistory`. Nichts davon wird gesendet.
