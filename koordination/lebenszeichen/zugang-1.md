@@ -198,3 +198,4 @@
 - 2026-12-09 10:20 UTC: Wächter gestartet, keine neuen Sperren. Steuerungs-Wecker übernommen (STATUS.md). GP-Fotolauf 48271538215 abgelegt (5380c8c6), LIESMICH PR 570 und Doku PR 569 eingemischt. Beide Dauerläufe arbeiten (10:02 angestoßen).
 - 2026-12-09T10:36Z · Dauerlauf Wiederwert: Bewertung 09:18 abgelegt; WW-0185 PR 571 grün (Kontrast-Messfehler gefunden, 0 Contrast failed); weiter WW-0186; Restkontingent nicht ablesbar
 - 2026-12-09 11:15 UTC: Wächter gestartet, keine neuen Sperren, beide Dauerläufe arbeiten. Seit 10:20 eingemischt: 571 (WW-0185), 572 (WW LIESMICH). WW-Fotosatz df27905e abgelegt.
+- 2026-12-09T11:45Z · Dauerlauf Wiederwert: Bewertung 11:07 abgelegt; Sammel-PR 573 (WW-0186/0187) grün; WW-0188 vorbereitet; Restkontingent nicht ablesbar

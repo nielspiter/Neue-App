@@ -8,6 +8,6 @@
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | PR 563, Kern 564 |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (09.12.); Wiederwert-Strang |
-| Ergebnis | PR 571, Nachweis-Lauf 48279570347 grün; Bedienhilfen 34 Befunde (vorher 82), kein „Contrast failed“ mehr |
+| Ergebnis | PR 571, Nachweis-Lauf 48279570347 grün; Bedienhilfen 34 Befunde (vorher 82), kein „Contrast failed“ mehr; eingemischt (09.12.) |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 09.12.2026.
