@@ -1,10 +1,12 @@
 import Foundation
+import Security
 import SwiftData
 
 /// WW-0175: Startargument `-qaReset YES` (nur Debug-Bauten, für die UI-Rundgänge in `UITests/`): Die App startet wie nach
-/// einer frischen Installation – gespeicherte Einstellungen (Zustimmung, Fragebogen, Börsen-Einrichtung, Zähler) und
-/// alle Teile werden gelöscht, bevor irgendetwas sie liest. Startargumente selbst bleiben (eigener Bereich). In
-/// Release-Bauten ohne Wirkung.
+/// einer frischen Installation – gespeicherte Einstellungen (Zustimmung, Fragebogen, Börsen-Einrichtung, Zähler), die
+/// Einträge dieser App im Schlüsselbund (u. a. Gratis-Zähler, Paket-Guthaben, eBay-Zugang; WW-0177) und alle Teile
+/// werden gelöscht, bevor irgendetwas sie liest. Startargumente selbst bleiben (eigener Bereich). In Release-Bauten
+/// (also auch TestFlight) ohne Wirkung. Nicht zurückgesetzt: Daten in einer App-Gruppe und Systemrechte (Fotos, Kamera).
 enum QAReset {
     static let argument = "qaReset"
 
@@ -18,6 +20,10 @@ enum QAReset {
             try? context.save()
         }
         PhotoStackStore.clear()
+        // Alle Schlüsselbund-Einträge dieser App (nur ihr eigener Bereich ist sichtbar).
+        for itemClass in [kSecClassGenericPassword, kSecClassInternetPassword, kSecClassKey] {
+            SecItemDelete([kSecClass as String: itemClass] as CFDictionary)
+        }
     }
 
     static func isRequested(defaults: UserDefaults = .standard) -> Bool {
