@@ -12,13 +12,24 @@ struct StackView: View {
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
-    @Query(sort: \ClosetItem.createdAt, order: .reverse) private var items: [ClosetItem]
+    /// WW-0192: Abfrage hängt am Zähler `reloadToken` (nach „Sicherung einlesen“ neu gestellt, siehe `StackReload`).
+    @Query private var items: [ClosetItem]
     let onScan: () -> Void
     /// WW-0019 (nahe Fassung): ruhiger Hinweis nach einer fehlgeschlagenen Auswertung, mit nächstem Schritt.
     var failureNotice: QuietNotice? = nil
     var onFailureNotice: (QuietNotice.Action) -> Void = { _ in }
     /// WW-0111: Fotostapel aus der Galerie sortieren (nur neue Oberfläche; `nil` = Eintrag fehlt).
     var onPhotoStack: (() -> Void)? = nil
+    init(onScan: @escaping () -> Void, failureNotice: QuietNotice? = nil,
+         onFailureNotice: @escaping (QuietNotice.Action) -> Void = { _ in }, onPhotoStack: (() -> Void)? = nil,
+         reloadToken: Int = 0) {
+        self.onScan = onScan
+        self.failureNotice = failureNotice
+        self.onFailureNotice = onFailureNotice
+        self.onPhotoStack = onPhotoStack
+        _items = Query(StackReload.descriptor(token: reloadToken, newestFirst: true))
+    }
+
     @State private var search = ""
     /// Langer Druck auf eine Zeile › „Teil löschen“: erst nach Rückfrage (Leitfaden Frage 5, Löschen am Ort des Eintrags).
     @State private var deleteCandidate: ClosetItem?
@@ -160,7 +171,8 @@ struct StackView: View {
                 .padding(.bottom, 110)
             }
             .screenBackground()
-            .navigationTitle(T("stack.title"))
+            // WW-0193 (Inhaber, Video 9.12.): oben steht „Wiederwert“ als Kopfzeile; der Name des Bereichs („Stapel“) ist offen.
+            .navigationTitle(newSurface ? T("brand.name") : T("stack.title"))
             .navigationDestination(item: $opened) { StackItemView(item: $0).id($0.id) }
             // WW-0082: Häkchen-Tafel.
             .sheet(isPresented: $showBoard) {

@@ -16,6 +16,20 @@
 // ohne Netz. Eigenes Ziel `WiederwertUITests`, nicht in der normalen CI. Nur vorhandene deutsche Beschriftungen.
 import XCTest
 
+/// Untersuchung „Zurück aus der Einstell-Hilfe“: Zustand vorher/nachher; ausgegeben von `PruefBedienhilfenUITests.tearDown`.
+enum QABefunde {
+    nonisolated(unsafe) static var lines: [String] = []
+    nonisolated(unsafe) static var helperVisits = 0
+    static func add(_ line: String) { lines.append(line) }
+}
+
+/// WW-0192: Zeiten „Foto bis Ergebnis“ aller Rundgänge; ausgegeben von `PruefBedienhilfenUITests.tearDown` (läuft zuletzt,
+/// nur sein Ende bleibt im gekürzten CI-Protokoll).
+enum QAZeiten {
+    nonisolated(unsafe) static var lines: [String] = []  // Tests laufen nacheinander
+    static func add(_ line: String) { lines.append(line) }
+}
+
 @MainActor
 final class HauptwegeUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -104,6 +118,112 @@ final class HauptwegeUITests: XCTestCase {
         report("Tafel", board, limit: 3)
     }
 
+    /// WW-0190 (Bewertung 11:07, 5b „Tafel mit abgehaktem Teil“): Teil 1 wird in der Einstell-Hilfe bei Kleinanzeigen als
+    /// eingestellt abgehakt. Die Tafel zeigt dort „schon eingestellt“ statt eines Schalters und lässt die übrigen Felder
+    /// wählbar; danach läuft „Inserate erstellen“ mit „Inserat 1 von n“ bis „Fertig“ durch. Grenze: je Inserat ein Tipp
+    /// („Weiter zum nächsten“ bzw. „Fertig“) plus „Inserate erstellen“.
+    func testTafelMitAbgehaktemTeilBisFertig() throws {
+        launch(stage: 2)
+        var setup: [String] = []
+        // Teil 1: Börse auf der Karte wählen und dort „Bei Kleinanzeigen eingestellt“ abhaken.
+        try photograph(taps: &setup, shotPrefix: "privat-haken-teil1")
+        try tapButton("Inserat weitergeben", taps: &setup)
+        let row = try scrollTo(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@",
+                                                               "Kleinanzeigen", "offen")).firstMatch)
+        row.tap()
+        XCTAssertTrue(app.staticTexts["Bei Kleinanzeigen einstellen"].waitForExistence(timeout: 10), "Einstell-Hilfe nicht offen")
+        let listed = try scrollTo(app.switches["Bei Kleinanzeigen eingestellt"].firstMatch)
+        listed.tap()
+        XCTAssertEqual(listed.value as? String, "1", "Abhaken bei Kleinanzeigen hat nicht gegriffen")
+        shot("privat-haken-abgehakt")
+        try leaveHandover(taps: &setup)
+        // Teil 2 und 3: weitergeben (Teil 3 mit der einmaligen Börsen-Einrichtung) und zurück in den Stapel.
+        for part in 2...3 {
+            try photograph(taps: &setup, shotPrefix: "privat-haken-teil\(part)")
+            try tapButton("Inserat weitergeben", taps: &setup)
+            if app.staticTexts["Wo stellst du ein?"].waitForExistence(timeout: 4) {
+                app.buttons["Fertig"].firstMatch.tap()
+                setup.append("Fertig")
+            }
+            try leaveHandover(taps: &setup)
+        }
+
+        // Tafel: drei Teile, bei Teil 1 steht Kleinanzeigen als „schon eingestellt“.
+        var board: [String] = []
+        try tapButton("Mehr", taps: &board)
+        try tapButton("Bei mehreren Börsen einstellen", taps: &board)
+        XCTAssertTrue(button(startingWith: "Weiter (3)").waitForExistence(timeout: 10), "Nicht alle drei Teile vorgewählt. \(visibleButtons())")
+        try tapButton("Weiter (", taps: &board)
+        XCTAssertTrue(app.staticTexts["Wo einstellen?"].waitForExistence(timeout: 10), "Häkchen-Tafel nicht offen. \(visibleButtons())")
+        XCTAssertTrue(app.staticTexts["Kleinanzeigen: schon eingestellt"].waitForExistence(timeout: 5),
+                      "Abgehaktes Teil nicht als „schon eingestellt“ auf der Tafel")
+        shot("privat-haken-tafel")
+        let create = button(startingWith: "Inserate erstellen (")
+        XCTAssertTrue(create.waitForExistence(timeout: 5), "Kein „Inserate erstellen“. \(visibleButtons())")
+        let total = Int(create.label.filter(\.isNumber)) ?? 0
+        XCTAssertGreaterThan(total, 0, "Tafel ohne vorgewählte Felder: \(create.label)")
+        try tapButton("Inserate erstellen (", taps: &board)
+        // Durchlauf: je Inserat die Einstell-Hilfe mit „Inserat k von n“, dann weiter.
+        var steps: [String] = []
+        for k in 1...max(total, 1) {
+            XCTAssertTrue(app.staticTexts["Inserat \(k) von \(total)"].waitForExistence(timeout: 10),
+                          "Fortschritt „Inserat \(k) von \(total)“ fehlt. \(visibleButtons())")
+            if k < total { try tapButton("Weiter zum nächsten", taps: &steps) } else { try tapButton("Fertig", taps: &steps) }
+        }
+        XCTAssertTrue(app.buttons["Mehr"].waitForExistence(timeout: 10), "Nach „Fertig“ nicht zurück im Stapel. \(visibleButtons())")
+        report("TafelDurchlauf", board + steps, limit: 3 + total + 1,
+               note: "\(total) Inserate; Kleinanzeigen bei Teil 1 als „schon eingestellt“")
+    }
+
+    /// Aus Einstell-Hilfe oder Börsen-Karte zurück und, falls das Ergebnis noch offen ist, dieses schließen. Die Einstell-Hilfe
+    /// kann im Ergebnis oder (nach dem Abhaken, Lauf 48328181394) über dem Stapel liegen; erkannt wird sie an „Andere Börse
+    /// wählen“ bzw. am Schalter „Bei … eingestellt“, nicht am Titel.
+    private func leaveHandover(taps: inout [String]) throws {
+        func inHelper() -> Bool {
+            button(startingWith: "Andere Börse wählen").exists
+                || app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "Bei ")).firstMatch.exists
+        }
+        // Untersuchung (Wiederwert-Strang 9.12.): Kommt ein Nutzer mit „Zurück“ aus der direkt geöffneten Einstell-Hilfe?
+        // Erst „Zurück“ tippen und den Zustand vorher und nachher festhalten (zwei Bildschirmfotos, Textzeilen
+        // „QA-ZURUECK“ am Protokoll-Ende), nicht abbrechen. Danach, falls nötig, der bewährte Umweg
+        // „Andere Börse wählen“ → „Schließen“ (Lauf 48401794103), damit der Rundgang weiterläuft.
+        if inHelper() {
+            let label = "Teil \(QABefunde.helperVisits + 1)"
+            QABefunde.helperVisits += 1
+            shot("privat-zurueck-\(QABefunde.helperVisits)-vorher")
+            QABefunde.add("\(label) vorher: \(screenState())")
+            let back = app.navigationBars.buttons.matching(NSPredicate(format: "label == %@", "Zurück"))
+                .allElementsBoundByIndex.first(where: { $0.exists && $0.isHittable })
+            if let back {
+                back.tap()
+                taps.append("Zurück")
+                _ = app.buttons["Schließen"].firstMatch.waitForExistence(timeout: 3)
+                Thread.sleep(forTimeInterval: 1.0)
+            }
+            shot("privat-zurueck-\(QABefunde.helperVisits)-nachher")
+            QABefunde.add("\(label) nach Zurück (\(back == nil ? "kein Zurück-Knopf" : "getippt")): "
+                          + (inHelper() ? "NOCH IN DER HILFE – " : "verlassen – ") + screenState())
+        }
+        let other = button(startingWith: "Andere Börse wählen")
+        if inHelper(), other.exists, other.isHittable {
+            other.tap()
+            taps.append("Andere Börse wählen")
+            _ = app.buttons["Schließen"].firstMatch.waitForExistence(timeout: 5)
+        }
+        var backs = 0
+        while inHelper() && backs < 3 {
+            // Lauf 48395679905: Liegt die Einstell-Hilfe über dem Stapel, ist der erste Leisten-Knopf nicht immer „Zurück“.
+            let back = app.navigationBars.buttons.matching(NSPredicate(format: "label == %@", "Zurück"))
+                .allElementsBoundByIndex.first(where: { $0.exists && $0.isHittable })
+            if let back { back.tap(); taps.append("Zurück") } else { try goBack(taps: &taps) }
+            backs += 1
+            _ = app.buttons["Schließen"].firstMatch.waitForExistence(timeout: 3)
+        }
+        XCTAssertFalse(inHelper(), "Einstell-Hilfe nicht verlassen. \(visibleButtons())")
+        if app.buttons["Schließen"].firstMatch.exists { try closeResult(taps: &taps) }
+        XCTAssertTrue(app.buttons["Mehr"].waitForExistence(timeout: 10), "Nicht zurück im Stapel. \(visibleButtons())")
+    }
+
     func testUebergabeAnEineBoerse() throws {
         launch(stage: 2)
         // Erstes Teil: Börse auf der Karte wählen (danach ist Kleinanzeigen die zuletzt benutzte).
@@ -144,12 +264,14 @@ final class HauptwegeUITests: XCTestCase {
         main.tap()
         into.append(mainLabel)
         let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        // Lauf 48361210092: auf einem überlasteten Mac hing hier die SpringBoard-Abfrage (30 s) bzw. Safari brauchte länger.
+        // Darum erst auf Safari warten (Zustand der App, keine Abfrage der Oberfläche) und nur zwischendurch nach einer
+        // Systemfrage sehen; insgesamt bis 60 s.
         var opened = false
-        let until = Date().addingTimeInterval(30)
+        let until = Date().addingTimeInterval(60)
         while Date() < until {
+            if safari.wait(for: .runningForeground, timeout: 8) { opened = true; break }
             dismissAlerts()
-            if safari.state == .runningForeground { opened = true; break }
-            _ = safari.wait(for: .runningForeground, timeout: 2)
         }
         XCTAssertTrue(opened, "Börse (Webseite in Safari) nicht geöffnet")
         let onKleinanzeigen = safari.descendants(matching: .any)
@@ -185,9 +307,16 @@ final class HauptwegeUITests: XCTestCase {
     // MARK: Bausteine
 
     /// Foto-Knopf (Stapel), ggf. Zustimmung, Auslöser, bis das Ergebnis steht.
+    /// WW-0192 (Lauf 48386336882: Ergebnis erst an der 120-s-Grenze): Zeit je Foto vom Foto-Knopf bis zum Ergebnis messen und
+    /// als „QA-ZEIT“ festhalten; die Bedienhilfen-Klasse gibt die Zeilen am Ende des Protokolls aus (`QAZeiten`).
     private func photograph(taps: inout [String], shotPrefix: String) throws {
         let order = ["Einverstanden", "Foto aufnehmen", "Nächstes Teil fotografieren", "Erstes Teil fotografieren",
                      "Teil fotografieren", "Fotografieren"]
+        let start = Date()
+        defer {
+            let seconds = Date().timeIntervalSince(start)
+            QAZeiten.add(String(format: "%@ %.1f s%@", shotPrefix, seconds, resultVisible() ? "" : " (kein Ergebnis)"))
+        }
         try walk(order, once: ["Foto aufnehmen", "Nächstes Teil fotografieren", "Erstes Teil fotografieren",
                                "Teil fotografieren", "Fotografieren"],
                  until: { self.resultVisible() }, taps: &taps, shotPrefix: shotPrefix)
@@ -220,7 +349,8 @@ final class HauptwegeUITests: XCTestCase {
     private func walk(_ order: [String], once: Set<String>, until done: () -> Bool, taps: inout [String],
                       shotPrefix: String) throws {
         var used = Set<String>()
-        let deadline = Date().addingTimeInterval(120)
+        // WW-0192: 180 s statt 120 s (überlasteter Mac; Zeiten stehen als QA-ZEIT im Protokoll).
+        let deadline = Date().addingTimeInterval(180)
         while Date() < deadline {
             if done() { return }
             dismissAlerts()
@@ -271,6 +401,16 @@ final class HauptwegeUITests: XCTestCase {
             let button = springboard.alerts.buttons[label]
             if button.exists { button.tap() }
         }
+    }
+
+    /// Sichtbarer Zustand als Text: Navigationsleisten (Titel und Knöpfe), ob „Schließen“ und „Andere Börse wählen“ da sind.
+    private func screenState() -> String {
+        let bars = app.navigationBars.allElementsBoundByIndex.filter(\.exists).prefix(3).map { bar in
+            "[\(bar.identifier): " + bar.buttons.allElementsBoundByIndex.filter(\.exists).prefix(4).map(\.label).joined(separator: ", ") + "]"
+        }.joined(separator: " ")
+        let close = app.buttons["Schließen"].firstMatch.exists ? "Schließen da" : "kein Schließen"
+        let other = button(startingWith: "Andere Börse wählen").exists ? "Andere Börse da" : "keine Andere Börse"
+        return "Leisten \(bars); \(close); \(other)"
     }
 
     private func visibleButtons() -> String {

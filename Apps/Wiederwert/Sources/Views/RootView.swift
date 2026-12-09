@@ -27,6 +27,8 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     /// WW-0141: Kennung des zuletzt gesicherten (oder geladenen) Stands; gleiche Liste wird nicht noch einmal geschrieben.
     @State private var photoStackSaved: [String] = []
+    /// WW-0192: erhöht nach „Sicherung einlesen“; Stapel und Einnahmen stellen damit nur ihre Abfrage neu (kein Neuaufbau).
+    @State private var stackGeneration = 0
 
     var body: some View {
         TabShell(
@@ -35,13 +37,13 @@ struct RootView: View {
                     StackView(onScan: { openScan() }, failureNotice: failureNotice, onFailureNotice: { action in
                         failureNotice = nil
                         if action == .scan { openScan() }
-                    }, onPhotoStack: NewSurface.isOn ? { showPhotoStack = true } : nil)
+                    }, onPhotoStack: NewSurface.isOn ? { showPhotoStack = true } : nil, reloadToken: stackGeneration)
                 },
                 ShellTab(id: "bargain", title: T("tab.bargain"), systemImage: "magnifyingglass") {
                     BargainView(onCheck: { openScan(bargain: true) })
                 },
                 ShellTab(id: "earnings", title: T("tab.earnings"), systemImage: "banknote") {
-                    EarningsView(onScan: { openScan() })
+                    EarningsView(onScan: { openScan() }, reloadToken: stackGeneration)
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
                     ProfileScreen()
@@ -55,6 +57,8 @@ struct RootView: View {
         )
         .badgeCelebration(store: badges)
         .onAppear {
+            // WW-0193: entfernte Abend-Runde zurücknehmen (geplante Erinnerung).
+            RetiredSettings.apply()
             if let start = ScreenshotSupport.startTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
             // Bildfolgen echter Aufgaben (`-taskShot`): Der Bestand ist beim Start geleert und eben neu angelegt; jetzt die Szene.
@@ -204,6 +208,9 @@ struct RootView: View {
             }
         }
         // WW-0150: „Alle Daten löschen“ leert auch die offene Liste (sonst schriebe die nächste Änderung sie zurück).
+        .onReceive(NotificationCenter.default.publisher(for: StackReload.notification)) { _ in
+            stackGeneration += 1
+        }
         .onReceive(NotificationCenter.default.publisher(for: PhotoStackStore.clearedNotification)) { _ in
             photoStack = []
             photoStackSaved = []
