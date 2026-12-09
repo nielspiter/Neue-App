@@ -168,6 +168,9 @@ struct ItemResultView: View {
                             onDone(savedItem != nil)
                         }
                     }
+                    // WW-0184 (Bedienhilfen-Prüfung): Leisten-Knöpfe wachsen nicht mit der Schrift; bei großer Schrift zeigt
+                    // langes Drücken den Text vergrößert (Apples Weg für Leisten).
+                    .accessibilityShowsLargeContentViewer()
                 }
                 ToolbarItem(placement: .keyboard) {
                     Button(T("common.done")) {
