@@ -136,8 +136,8 @@ enum NewProfileRows {
 
     /// Zeilen (z. B. aus `rows(gate:)`) in Gruppen. Innerhalb einer Gruppe bleibt die Reihenfolge der Eingabe, leere
     /// Gruppen entfallen, keine Zeile geht verloren. Im Schutzfall steht die Gruppe Hilfe vorn.
-    static func grouped(_ rows: [Row], protection: Bool) -> [(group: Group, rows: [Row])] {
-        var groups: [Group] = groupOrder
+    static func grouped(_ rows: [Row], protection: Bool, order: [Group] = groupOrder) -> [(group: Group, rows: [Row])] {
+        var groups: [Group] = order
         if protection, let index = groups.firstIndex(of: .help), index > 0 {
             groups.remove(at: index)
             groups.insert(.help, at: 0)
@@ -172,6 +172,27 @@ enum NewProfileRows {
         let routes: [FunctionRoute] = FunctionRoute.all.filter { $0.editor == page }
         if routes.isEmpty { return true }
         return routes.contains { $0.isShown(for: audience) }
+    }
+}
+
+/// GP-0296 (Soll-Video 9.12.2026, Paket 6): Profil umsortiert und leicht umbenannt (Stufe 2). Alle Zeilen bleiben, nichts
+/// fällt weg; Instagram, TikTok oder eine Gruppe gibt es im Profil nicht. „Meine Angaben“ und „Export und Sicherung“
+/// behalten ihren Namen (Wege in den UI-Tests und in der Hilfe).
+enum Z2ProfileOrder {
+    static func isOn(defaults: UserDefaults = .standard) -> Bool {
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults)
+    }
+
+    /// Der Plan zuerst, dann Person und App, Daten, Hilfe.
+    static let groupOrder: [NewProfileRows.Group] = [.goals, .me, .data, .help]
+
+    static func groupTitleKey(_ group: NewProfileRows.Group) -> String { "gp296.group." + group.rawValue }
+
+    /// Zeilen mit neuem Namen; die übrigen behalten ihren bisherigen.
+    static let renamed: Set<NewProfileRows.Row> = [.goals, .settings, .help, .legal, .deleteAll]
+
+    static func titleKey(_ row: NewProfileRows.Row, on: Bool = Z2ProfileOrder.isOn()) -> String {
+        on && renamed.contains(row) ? "gp296.row." + row.rawValue : row.titleKey
     }
 }
 
@@ -277,13 +298,14 @@ struct NewProfileView: View {
     /// Stufe 2: Gruppen Ich, Ziele, Daten, Hilfe; in „Daten“ vorn die ehrliche Datenkarte (Nr. 20).
     @ViewBuilder
     private var stage2Content: some View {
-        let groups = NewProfileRows.grouped(NewProfileRows.rows(gate: gate), protection: gate.protection)
+        let groups = NewProfileRows.grouped(NewProfileRows.rows(gate: gate), protection: gate.protection,
+                                            order: Z2ProfileOrder.isOn() ? Z2ProfileOrder.groupOrder : NewProfileRows.groupOrder)
         if Z2ProfileHeader.isOn(), let head = Z2ProfileHeader.model(plan: planStore.plan, gate: gate) {
             headerCard(head)
         }
         ForEach(groups, id: \.group.id) { entry in
             VStack(alignment: .leading, spacing: style.spacing.s) {
-                Text(T(entry.group.titleKey))
+                Text(T(Z2ProfileOrder.isOn() ? Z2ProfileOrder.groupTitleKey(entry.group) : entry.group.titleKey))
                     .font(.footnote.weight(.semibold))
                     .textCase(.uppercase)
                     .foregroundStyle(style.secondaryText.color)
@@ -447,7 +469,7 @@ struct NewProfileView: View {
                     .foregroundStyle(destructive ? (stage2 ? style.destructiveText.color : Color.red) : (stage2 ? style.kcalAccent.color : style.secondaryText.color))
                     .z2IconSlot(28)
                 VStack(alignment: .leading, spacing: style.spacing.xs) {
-                    Text(T(row.titleKey))
+                    Text(T(Z2ProfileOrder.titleKey(row)))
                         .font(.body.weight(.semibold))
                         .foregroundStyle(destructive ? (stage2 ? style.destructiveText.color : Color.red) : style.primaryText.color)
                     Text(T(row.purposeKey))
@@ -467,7 +489,7 @@ struct NewProfileView: View {
         }
         .buttonStyle(.plain)
         .surfaceCard()
-        .accessibilityLabel(T(row.titleKey))
+        .accessibilityLabel(T(Z2ProfileOrder.titleKey(row)))
         .accessibilityHint(T(row.purposeKey))
     }
 
@@ -477,7 +499,7 @@ struct NewProfileView: View {
         case .page(let page):
             SettingsDestination(page: page, anchor: nil)
         case .pages(let pages):
-            NewProfileSubpage(title: T(row.titleKey), pages: pages, showsLanguage: row == .settings)
+            NewProfileSubpage(title: T(Z2ProfileOrder.titleKey(row)), pages: pages, showsLanguage: row == .settings)
         case .subscription:
             NewProfileSubscriptionPage()
         case .legal:
