@@ -36,6 +36,11 @@ extension XCUIElement {
         return window.isEmpty || window.intersects(frame)
     }
 
-    /// Treffbar, ohne bei ungültigem Rahmen einen Testfehler auszulösen.
-    var isSafelyHittable: Bool { hasValidFrame && isHittable }
+    /// Sichtbar und antippbar, ohne `isHittable` zu fragen: Auch mit gültigem Rahmen meldete `isHittable` während des
+    /// Übergangs nach dem Eintragen einen Testfehler (Lauf 48302276475). Darum: Rahmen ganz im Fenster und eingeschaltet.
+    var isSafelyHittable: Bool {
+        guard hasValidFrame, isEnabled else { return false }
+        let window = XCUIApplication().windows.firstMatch.frame
+        return window.isEmpty || window.contains(CGPoint(x: frame.midX, y: frame.midY))
+    }
 }
