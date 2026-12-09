@@ -5463,7 +5463,6 @@
 "gp300.goal.warning" = "The app does not recommend a range this far from your daily need, also for health reasons. You can still set it; the minimum amount of calories still applies.";
 "gp300.goal.lower" = "Lower limit";
 "gp300.goal.upper" = "Upper limit";
-"gp300.goal.handle.value" = "%d kcal from your need";
 "gp300.goal.change" = "Change goal";
 "gp300.goal.more" = "Daily amounts and nutrients";
 "gp300.meals.room" = "%@ kcal left today";
