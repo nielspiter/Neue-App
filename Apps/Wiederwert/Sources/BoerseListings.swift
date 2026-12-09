@@ -50,6 +50,9 @@ struct BoerseListing: Codable, Equatable, Identifiable {
     /// „Änderung übernehmen“ nur anbietet, was sich seither geändert hat. `nil` = unbekannt (ältere Daten).
     var handedOverValues: [String: String]?
 
+    /// WW-0198: Anzeige je Börse – eigene Werte dieser Börse und Stand „geprüft“ (`nil` = keine eigenen Werte, ältere Daten).
+    var draft: BoerseDraft?
+
     /// Herkunft mit Altbestand-Regel: fehlt sie, war es der Nutzer.
     var source: Origin { origin ?? .user }
 
