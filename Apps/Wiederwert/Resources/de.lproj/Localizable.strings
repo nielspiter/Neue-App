@@ -1205,3 +1205,4 @@
 "stand.sold.user" = "Verkauft – von dir eingetragen";
 "stand.sold.boerse" = "Verkauft laut %@";
 "stand.removed" = "Bei %@ entfernt";
+"listing.f.carrier" = "Versand mit %@";

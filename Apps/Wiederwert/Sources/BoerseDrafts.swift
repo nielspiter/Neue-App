@@ -29,7 +29,8 @@ enum BoerseDrafts {
                          showPrice: Bool, confirmed: Set<String>, newSurface: Bool = NewSurface.isOn) -> [BoerseStep] {
         guard let facts = BoerseAssistant.facts(for: item, boerse: boerse, setup: setup(base, with: preferences),
                                                 showPrice: showPrice, confirmed: confirmed, shipping: preferences.shipping,
-                                                newSurface: newSurface) else { return [] }
+                                                newSurface: newSurface, carrier: preferences.carrier,
+                                                signature: preferences.signature) else { return [] }
         return BoerseAssistant.steps(for: boerse, facts: facts)
     }
 

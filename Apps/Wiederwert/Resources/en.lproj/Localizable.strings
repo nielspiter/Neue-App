@@ -1205,3 +1205,4 @@
 "stand.sold.user" = "Sold – entered by you";
 "stand.sold.boerse" = "Sold according to %@";
 "stand.removed" = "Removed from %@";
+"listing.f.carrier" = "Shipping with %@";

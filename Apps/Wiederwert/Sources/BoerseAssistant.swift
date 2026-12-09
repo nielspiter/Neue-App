@@ -227,7 +227,7 @@ enum BoerseAssistant {
     /// einer deutschen Tabelle, keine Preisart im Text, keine Suchwörter), Titel kurz gehalten (60 Zeichen).
     static func facts(for item: ClosetItem, boerse: Boerse, setup: BoerseSetup, showPrice: Bool, confirmed: Set<String>,
                       edits: [String: String] = [:], editsOwner: UUID? = nil, shipping: ShippingChoice = Selling.shipping,
-                      newSurface: Bool = NewSurface.isOn) -> BoerseItemFacts? {
+                      newSurface: Bool = NewSurface.isOn, carrier: String = "", signature: String? = nil) -> BoerseItemFacts? {
         guard let analysis = item.analysis else { return nil }
         let price = Selling.inseratPrice(of: item, showPrice: showPrice)
         let title: String
@@ -235,7 +235,7 @@ enum BoerseAssistant {
         if let platform = boerse.platform {
             guard let payload = Selling.handoverPayload(for: item, platform: platform, showPrice: showPrice, confirmed: confirmed,
                                                         edits: edits, editsOwner: editsOwner, shipping: shipping,
-                                                        newSurface: newSurface) else { return nil }
+                                                        newSurface: newSurface, carrier: carrier, signature: signature) else { return nil }
             title = payload.title
             text = payload.text
         } else {
@@ -243,7 +243,9 @@ enum BoerseAssistant {
             let draft = Selling.listing(analysis, for: .kleinanzeigen, price: price, shipping: shipping, confirmed: confirmed,
                                         parcelLine: nil, priceKind: nil, categoryLine: nil,
                                         titleOverride: newSurface ? StackItemEdit.customTitle(of: item) : nil,
-                                        dimensionsLine: newSurface ? ItemDimensions.line(of: item) : nil)
+                                        dimensionsLine: newSurface ? ItemDimensions.line(of: item) : nil,
+                                        signature: signature ?? (newSurface ? ListingSignature.current() : ""),
+                                        carrier: newSurface ? carrier : "")
             title = draft.title
             text = Selling.ensuringFlaws(in: draft.text, analysis: analysis, confirmed: confirmed, newSurface: newSurface)
         }

@@ -333,7 +333,8 @@ extension Selling {
                         confirmed: Set<String> = [], parcelLine: String? = nil, priceKind: PriceKind? = nil,
                         categoryLine: String? = nil, titleOverride: String? = nil,
                         dimensionsLine: String? = nil, useVariant: Bool = NewSurface.isOn,
-                        signature: String = NewSurface.isOn ? ListingSignature.current() : "") -> (title: String, text: String) {
+                        signature: String = NewSurface.isOn ? ListingSignature.current() : "",
+                        carrier: String = "") -> (title: String, text: String) {
         // WW-0090 (nur neue Oberfläche): eigene Fassung der KI für diesen Marktplatz, sonst wie bisher `listing`.
         // Danach greifen dieselben Regeln (Belegregel, Titel-Länge, Angaben-Liste) wie für `listing`.
         let analysis = useVariant ? ListingVariants.applied(analysis, for: platform) : analysis
@@ -363,6 +364,8 @@ extension Selling {
         if !flaws.isEmpty { lines.append(T("listing.f.flaws", flaws.joined(separator: ", "))) }
         // Gewählte Paketgröße (Shipping.swift) geht vor der allgemeinen Versandart aus dem Profil.
         if let parcelLine, !parcelLine.isEmpty { lines.append(parcelLine) } else if shipping != .unset { lines.append(shipping.listingLine) }
+        // WW-0201: Versanddienst aus den festen Angaben der Börse (z. B. „Versand mit DHL“), nur wenn versendet wird.
+        if let carrierLine = CarrierLine.text(carrier: carrier, shipping: shipping) { lines.append(carrierLine) }
         // WW-0005: Ohne Preisart genau wie bisher „Preis: 30 €“; mit Preisart nur im Kleinanzeigen-Text (`PriceKind`).
         if let priceLine = PriceKind.listingLine(price: price, kind: priceKind, platform: platform,
                                                  currency: analysis.price.normalized.currency) {
@@ -1497,7 +1500,8 @@ extension Selling {
     /// ebenso WW-0011, die Kategorie der Plattform im Text.
     static func handoverPayload(for item: ClosetItem, platform: ListingPlatform, showPrice: Bool = true, confirmed: Set<String>? = nil,
                                 edits: [String: String] = [:], editsOwner: UUID? = nil,
-                                shipping: ShippingChoice = Selling.shipping, newSurface: Bool = NewSurface.isOn) -> HandoverPayload? {
+                                shipping: ShippingChoice = Selling.shipping, newSurface: Bool = NewSurface.isOn,
+                                carrier: String = "", signature: String? = nil) -> HandoverPayload? {
         guard let analysis = item.analysis else { return nil }
         let facts = confirmed ?? item.confirmedFacts
         let price = inseratPrice(of: item, showPrice: showPrice)
@@ -1507,7 +1511,9 @@ extension Selling {
                             priceKind: kind,
                             categoryLine: newSurface ? PlatformCategory.listingLine(analysis, confirmed: facts, platform: platform) : nil,
                             titleOverride: newSurface ? StackItemEdit.customTitle(of: item) : nil,
-                            dimensionsLine: newSurface ? ItemDimensions.line(of: item) : nil)
+                            dimensionsLine: newSurface ? ItemDimensions.line(of: item) : nil,
+                            signature: signature ?? (newSurface ? ListingSignature.current() : ""),
+                            carrier: newSurface ? carrier : "")
         let own = editsOwner == item.id ? edits : [:]
         var result = applying(own, to: draft, platform: platform)
         result.text = ensuringFlaws(in: result.text, analysis: analysis, confirmed: facts, newSurface: newSurface)
@@ -1655,4 +1661,14 @@ struct StackSection: Identifiable {
     var items: [ClosetItem]
     var id: Int { status.rawValue * 2 + (atPlatform ? 0 : 1) }
     var title: String { atPlatform ? T("stack.section.atPlatform") : status.title }
+}
+
+/// WW-0201: Zeile „Versand mit <Dienst>“ aus den festen Angaben je Börse (WW-0195). Nur bei Versand (nicht bei „nur
+/// Abholung“ oder ohne Angabe), nur mit eingetragenem Dienst.
+enum CarrierLine {
+    static func text(carrier: String, shipping: ShippingChoice) -> String? {
+        let name = carrier.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, shipping == .ship || shipping == .both else { return nil }
+        return T("listing.f.carrier", name)
+    }
 }
