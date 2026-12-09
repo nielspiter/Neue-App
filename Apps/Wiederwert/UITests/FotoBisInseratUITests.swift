@@ -38,6 +38,7 @@ final class FotoBisInseratUITests: XCTestCase {
     func testFotoBisInserat() throws {
         let app = XCUIApplication()
         app.launchArguments = [
+            "-qaReset", "YES",  // WW-0175: jeder Rundgang wie nach frischer Installation
             "-newSurface", "YES", "-shotStage", "2", "-qaShutter", "YES",
             "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"
         ]

@@ -8,6 +8,8 @@ struct WiederwertApp: App {
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
 
     init() {
+        // WW-0175: nur Debug-Bauten (UI-Rundgänge), `-qaReset YES`: Start wie nach einer frischen Installation.
+        QAReset.runIfRequested()
         // Nur für die Bildfolgen echter Aufgaben (`-seedDemo YES -taskShot …`); sonst ohne Wirkung.
         TaskShots.prepareStart()
         let demo = Bundle.main.url(forResource: "DemoItem", withExtension: "json").flatMap { try? Data(contentsOf: $0) }

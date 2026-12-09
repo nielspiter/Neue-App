@@ -11,6 +11,8 @@ struct BoerseBoardSheet: View {
     private enum Stage { case pick, board, run }
     @State private var stage: Stage = .pick
     @State private var picked: Set<UUID> = []
+    /// WW-0175: Vorauswahl nur einmal beim Öffnen; danach gilt, was die Person an- oder abwählt.
+    @State private var prepicked = false
     @State private var cells: Set<BoardCell> = []
     @State private var queue: [BoardCell] = []
     @State private var position = 0
@@ -54,6 +56,13 @@ struct BoerseBoardSheet: View {
             }
         }
         .navigationTitle(T("board.pick.title"))
+        .onAppear {
+            // WW-0175 (Masterplan „mit einem Tipp auf mehrere Börsen“): Teile, die noch nicht überall eingestellt sind,
+            // stehen schon an; vorher musste jedes Teil einzeln angetippt werden, bevor „Weiter“ ging.
+            guard !prepicked else { return }
+            prepicked = true
+            picked = BoerseBoard.prepicked(eligible, boersen: boersen)
+        }
         .safeAreaInset(edge: .bottom) {
             bottomButton(T("board.pick.next", picked.count), disabled: picked.isEmpty) {
                 cells = BoerseBoard.preselected(items: chosenItems, boersen: boersen)
