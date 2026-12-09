@@ -31,8 +31,9 @@ struct NewTodayView: View {
     @State private var selectedDay: Date?
     /// Blatt „Tagesübersicht“ (D30, Leitbild „Tagesscore“ ohne Punktzahl): Antippen des Rings.
     @State private var showsDaySheet = false
-    /// GP-0181: ganzer Kalender (Woche, Monat, Jahr).
-    @State private var showsCalendar = false
+    /// GP-0292: Kalender auf „Heute“ an Ort und Stelle (Woche = Leiste, Monat und Jahr aufgeklappt).
+    @State private var calendarZoom: Z2CalendarZoom.Zoom = .week
+    @State private var calendarAnchor: Date = .now
     /// GP-0175: Serie auf „Heute“ ausgeblendet.
     @AppStorage(Z2StreakSwitch.hiddenKey) private var streakHidden = false
     private var day: Date { NewTodayWeek.chosenDay(selectedDay) }
@@ -71,8 +72,21 @@ struct NewTodayView: View {
                 // GP-0276: In Stufe 2 stehen Foto-Karten gleich unter dem Kopf, damit „Ins Tagebuch eintragen“ nach dem Foto
                 // ohne Scrollen sichtbar ist (Hauptweg 3 Tipps); sonst wie bisher unter der Liste.
                 if Z2CardBook.isOn() { pendingCards }
-                weekStrip
-                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                Group {
+                    if calendarOn, Z2CalendarZoom.isExpanded(calendarZoom) {
+                        // GP-0292: aufgeklappter Kalender ohne eigenes Fenster; Tag wählen passiert hier.
+                        Z2CalendarPanel(dates: visibleMeals.map(\.date), selected: day, zoom: $calendarZoom,
+                                        anchor: $calendarAnchor) { picked in
+                            Z2Motion.change {
+                                selectedDay = Calendar.current.isDateInToday(picked) ? nil : Calendar.current.startOfDay(for: picked)
+                            }
+                        }
+                        .surfaceCard()
+                    } else {
+                        weekStrip
+                    }
+                }
+                .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 // Schutz-Hinweis wie auf der alten Seite (z. B. nach geänderten Angaben, Definieren ausgeschaltet).
                 SafetyNoticeCard()
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
@@ -317,9 +331,19 @@ struct NewTodayView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
             // GP-0181 (Masterplan Nr. 1, E11): ganzer Kalender (Woche, Monat, Jahr) leicht einblenden, nur Stufe 2.
+            // GP-0293 (Soll-Video, Paket 1): vorläufiges GainPlate-Zeichen rechts oben; das endgültige Logo entscheidet Niels.
+            // Bei Bedienungshilfen-Schriftgrößen braucht die Überschrift den Platz; das Zeichen ist nur Schmuck.
+            if Z2Balance.isOn(), !typeSize.isAccessibilitySize {
+                Z2HeaderMark()
+            }
             if calendarOn {
-                Button { showsCalendar = true } label: {
-                    Image(systemName: "calendar")
+                Button {
+                    Z2Motion.change {
+                        if !Z2CalendarZoom.isExpanded(calendarZoom) { calendarAnchor = day }
+                        calendarZoom = Z2CalendarZoom.nextInline(calendarZoom)
+                    }
+                } label: {
+                    Image(systemName: calendarZoom == .year ? "calendar.badge.minus" : "calendar")
                         .font(.title3)
                         .foregroundColor(style.primaryText.color)
                         .frame(minWidth: 44, minHeight: 44)
@@ -327,18 +351,17 @@ struct NewTodayView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(T("gp181.open"))
-                .accessibilityHint(T("gp181.open.hint"))
+                .accessibilityLabel(calendarZoom == .year ? T("gp292.collapse") : T("gp292.expand"))
+                .accessibilityHint(T("gp292.expand.hint"))
             }
         }
-        .sheet(isPresented: $showsCalendar) {
-            Z2CalendarSheet(dates: visibleMeals.map(\.date), selected: day,
-                            startZoom: Z2StoreShots.calendarZoom() ?? .month) { picked in
-                selectedDay = Calendar.current.isDateInToday(picked) ? nil : Calendar.current.startOfDay(for: picked)
+        // GP-0261: nur Bildschirmfotos (`-shotCalendarZoom month`): Kalender gleich aufgeklappt, nur Stufe 2.
+        .onAppear {
+            if calendarOn, let shot = Z2StoreShots.calendarZoom() {
+                calendarAnchor = day
+                calendarZoom = shot
             }
         }
-        // GP-0261: nur Bildschirmfotos (`-shotCalendarZoom month`): Kalender gleich offen, nur Stufe 2.
-        .onAppear { if calendarOn, Z2StoreShots.calendarZoom() != nil { showsCalendar = true } }
     }
 
     /// GP-0181: Kalender zum Zoomen und wochenweises Blättern der Leiste, nur Stufe 2.

@@ -12,7 +12,6 @@ struct Z2CalendarSheet: View {
     @State private var zoom: Z2CalendarZoom.Zoom
     @State private var anchor: Date = .now
     private var style: SurfaceStyle { SurfaceStyle.current }
-    private var cal: Calendar { Z2CalendarZoom.calendar() }
 
     /// GP-0261: `startZoom` nur für Bildschirmfotos (`-shotCalendarZoom`); sonst wie bisher „Monat“.
     init(dates: [Date], selected: Date, startZoom: Z2CalendarZoom.Zoom = .month, onPick: @escaping (Date) -> Void) {
@@ -25,17 +24,9 @@ struct Z2CalendarSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: style.spacing.m) {
-                    Picker(T("gp181.title"), selection: $zoom) {
-                        ForEach(Z2CalendarZoom.Zoom.allCases) { z in Text(T(z.titleKey)).tag(z) }
-                    }
-                    .pickerStyle(.segmented)
-                    navigationRow
-                    switch zoom {
-                    case .week: weekView
-                    case .month: monthGrid(anchor, compact: false)
-                    case .year: yearView
-                    }
+                Z2CalendarPanel(dates: dates, selected: selected, zoom: $zoom, anchor: $anchor) { day in
+                    onPick(day)
+                    dismiss()
                 }
                 .padding(style.spacing.m)
             }
@@ -44,13 +35,40 @@ struct Z2CalendarSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("gp181.today")) { pick(.now) }
+                    Button(T("gp181.today")) { onPick(.now); dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.close")) { dismiss() }
                 }
             }
             .onAppear { anchor = selected }
+        }
+    }
+}
+
+/// GP-0292 (Soll-Video 9.12.2026, Paket 2): derselbe Kalender ohne eigenes Fenster, damit er auf „Heute“ an Ort und Stelle
+/// aufklappen kann (Woche → Monat → Jahr). Tag wählen passiert direkt hier; `onPick` bekommt den Tag.
+struct Z2CalendarPanel: View {
+    let dates: [Date]
+    let selected: Date
+    @Binding var zoom: Z2CalendarZoom.Zoom
+    @Binding var anchor: Date
+    let onPick: (Date) -> Void
+    private var style: SurfaceStyle { SurfaceStyle.current }
+    private var cal: Calendar { Z2CalendarZoom.calendar() }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: style.spacing.m) {
+            Picker(T("gp181.title"), selection: Binding(get: { zoom }, set: { new in Z2Motion.change { zoom = new } })) {
+                ForEach(Z2CalendarZoom.Zoom.allCases) { z in Text(T(z.titleKey)).tag(z) }
+            }
+            .pickerStyle(.segmented)
+            navigationRow
+            switch zoom {
+            case .week: weekView
+            case .month: monthGrid(anchor, compact: false)
+            case .year: yearView
+            }
         }
     }
 
@@ -97,7 +115,6 @@ struct Z2CalendarSheet: View {
 
     private func pick(_ day: Date) {
         onPick(day)
-        dismiss()
     }
 
     private var weekView: some View {
@@ -116,21 +133,24 @@ struct Z2CalendarSheet: View {
     private func monthGrid(_ month: Date, compact: Bool) -> some View {
         let grid: [Date?] = Z2MonthDots.grid(month: month, calendar: cal)
         let days: Set<Int> = Z2MonthDots.daysWithEntries(dates: dates, month: month, calendar: cal)
-        let columns = Array(repeating: GridItem(.flexible(), spacing: compact ? 1 : style.spacing.xs), count: 7)
-        return LazyVGrid(columns: columns, spacing: compact ? 1 : style.spacing.xs) {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: compact ? 2 : style.spacing.xs), count: 7)
+        return LazyVGrid(columns: columns, spacing: compact ? 2 : style.spacing.xs) {
             ForEach(Array(grid.enumerated()), id: \.offset) { _, date in
                 if let date {
                     let has: Bool = days.contains(cal.component(.day, from: date))
                     if compact {
-                        Circle()
-                            .fill(has ? style.kcalAccent.color : style.cardBorder.color)
-                            .frame(width: 5, height: 5)
-                            .frame(maxWidth: .infinity, minHeight: 7)
+                        // GP-0292: Jahresansicht lesbar (Soll-Video: „man sieht nichts“): größere Felder, Tage mit
+                        // Einträgen kräftig, die übrigen nur als Umriss.
+                        Rectangle()
+                            .fill(has ? style.kcalAccent.color : style.background.color)
+                            .overlay(Rectangle().strokeBorder(style.cardBorder.color, lineWidth: has ? 0 : 1))
+                            .aspectRatio(1, contentMode: .fit)
+                            .frame(maxWidth: .infinity)
                     } else {
                         dayCell(date, has: has, label: nil)
                     }
                 } else {
-                    Color.clear.frame(minHeight: compact ? 7 : 44)
+                    Color.clear.frame(minHeight: compact ? 1 : 44)
                 }
             }
         }
@@ -143,17 +163,32 @@ struct Z2CalendarSheet: View {
                 Button {
                     Z2Motion.change { anchor = month; zoom = .month }
                 } label: {
+                    let count: Int = Z2MonthDots.daysWithEntries(dates: dates, month: month, calendar: cal).count
+                    let current: Bool = cal.isDate(month, equalTo: .now, toGranularity: .month)
                     VStack(alignment: .leading, spacing: style.spacing.xs) {
-                        Text(month.formatted(.dateTime.month(.abbreviated)))
-                            .font(.caption.weight(.semibold))
-                            .foregroundColor(style.primaryText.color)
+                        HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
+                            Text(month.formatted(.dateTime.month(.abbreviated)))
+                                .font(.subheadline.weight(.bold))
+                                .foregroundColor(style.primaryText.color)
+                            Spacer(minLength: 0)
+                            if count > 0 {
+                                Text("\(count)")
+                                    .font(.caption.weight(.semibold))
+                                    .monospacedDigit()
+                                    .foregroundColor(style.secondaryText.color)
+                            }
+                        }
                         monthGrid(month, compact: true)
                     }
+                    .padding(style.spacing.xs)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .background(current ? style.cardBorder.color : Color.clear,
+                                in: RoundedRectangle(cornerRadius: style.buttonRadius / 4, style: .continuous))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(month.formatted(.dateTime.month(.wide).year()))
+                .accessibilityValue(T("gp292.year.days", count))
             }
         }
     }

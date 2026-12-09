@@ -5387,3 +5387,8 @@
 "gp291.ax.eaten" = "eaten %@ kcal";
 "gp291.ax.burned" = "burned %@ kcal";
 "gp291.ax.steps" = "%d steps";
+/* GP-0292: calendar expands on Today */
+"gp292.year.days" = "%d days with entries";
+"gp292.expand" = "Expand calendar";
+"gp292.expand.hint" = "Expands from week to month and year.";
+"gp292.collapse" = "Collapse calendar";

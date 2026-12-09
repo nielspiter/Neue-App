@@ -73,6 +73,19 @@ enum Z2CalendarZoom {
         return 0
     }
 
+    /// GP-0292 (Soll-Video 9.12.2026, Paket 2): Kalender klappt auf „Heute“ an Ort und Stelle auf. Ein Tipp auf den
+    /// Kalender-Knopf geht Woche → Monat → Jahr → wieder Woche (zugeklappt).
+    static func nextInline(_ zoom: Zoom) -> Zoom {
+        switch zoom {
+        case .week: return .month
+        case .month: return .year
+        case .year: return .week
+        }
+    }
+
+    /// Aufgeklappt heißt: Monat oder Jahr; „Woche“ ist die bisherige Leiste.
+    static func isExpanded(_ zoom: Zoom) -> Bool { zoom != .week }
+
     static let keys: [String] = ["gp181.title", "gp181.open", "gp181.open.hint", "gp181.zoom.week", "gp181.zoom.month",
                                  "gp181.zoom.year", "gp181.prev", "gp181.next", "gp181.today", "gp181.week.hint"]
 }

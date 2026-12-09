@@ -33,8 +33,9 @@ final class Z2Gp0261StoreShotsTests: XCTestCase {
             try String(contentsOf: app.appendingPathComponent(path), encoding: .utf8)
         }
         let today = try read("Sources/Views/NewTodayView.swift")
-        XCTAssertTrue(today.contains("startZoom: Z2StoreShots.calendarZoom() ?? .month"))
-        XCTAssertTrue(today.contains("if calendarOn, Z2StoreShots.calendarZoom() != nil { showsCalendar = true }"))
+        // GP-0292: Kalender klappt an Ort und Stelle auf; für Bilder gleich in der gewünschten Ansicht.
+        XCTAssertTrue(today.contains("if calendarOn, let shot = Z2StoreShots.calendarZoom() {"))
+        XCTAssertTrue(today.contains("calendarZoom = shot"))
         let progress = try read("Sources/Views/NewProgressView.swift")
         XCTAssertTrue(progress.contains("Z2BodyValuesCard(gate: gate).id(Z2StoreShots.bodyScrollID)"))
         XCTAssertTrue(progress.contains("Z2StoreShots.progressScrollID(ScreenshotSupport.scrollTarget)"))

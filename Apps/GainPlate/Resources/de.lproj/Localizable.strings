@@ -5387,3 +5387,8 @@
 "gp291.ax.eaten" = "zugeführt %@ kcal";
 "gp291.ax.burned" = "verbraucht %@ kcal";
 "gp291.ax.steps" = "%d Schritte";
+/* GP-0292: Kalender klappt auf Heute auf */
+"gp292.year.days" = "%d Tage mit Einträgen";
+"gp292.expand" = "Kalender aufklappen";
+"gp292.expand.hint" = "Klappt von Woche zu Monat und Jahr auf.";
+"gp292.collapse" = "Kalender zuklappen";

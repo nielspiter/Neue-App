@@ -60,7 +60,8 @@ final class Z2Gp0270CardTargetTests: XCTestCase {
         XCTAssertTrue(today.contains("Z2CardBook.offersDirect(started: pending.started, viewingToday: isToday, targetPending: Z2CardBook.targetPending)"))
         XCTAssertTrue(today.contains("onBook: direct ? { onBookPending?(pending) } : nil"))
         // GP-0276: Karten in Stufe 2 oben, Hinweis unter den Knöpfen.
-        XCTAssertTrue(today.contains("if Z2CardBook.isOn() { pendingCards }\n                weekStrip"))
+        // GP-0292: Unter den Karten folgt die Wochenleiste bzw. der aufgeklappte Kalender (gemeinsame `Group`).
+        XCTAssertTrue(today.contains("if Z2CardBook.isOn() { pendingCards }\n                Group {\n                    if calendarOn, Z2CalendarZoom.isExpanded(calendarZoom) {"))
         let hintAt = try XCTUnwrap(today.range(of: "if summary != nil, let hint {"))
         let openAt = try XCTUnwrap(today.range(of: "Button(T(\"ns.pending.open\"), action: onOpen)"))
         XCTAssertLessThan(openAt.lowerBound, hintAt.lowerBound, "Hinweis unter den Knöpfen")
