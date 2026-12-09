@@ -303,6 +303,10 @@ struct NewProfileView: View {
         if Z2ProfileHeader.isOn(), let head = Z2ProfileHeader.model(plan: planStore.plan, gate: gate) {
             headerCard(head)
         }
+        // GP-0304: Plan-Karte oben (Vorschlag, hinter Schalter).
+        if Z2ProfilePlanCard.isOn() {
+            Z2ProfilePlanCardView(protection: gate.protection)
+        }
         ForEach(groups, id: \.group.id) { entry in
             VStack(alignment: .leading, spacing: style.spacing.s) {
                 Text(T(Z2ProfileOrder.isOn() ? Z2ProfileOrder.groupTitleKey(entry.group) : entry.group.titleKey))
