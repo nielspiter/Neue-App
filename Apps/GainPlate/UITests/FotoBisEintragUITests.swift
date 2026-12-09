@@ -153,15 +153,19 @@ final class FotoBisEintragUITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label CONTAINS %@", ", geschätzt,")).count
     }
 
-    /// Erster treffbarer Knopf, dessen Beschriftung mit einem der Anfänge beginnt.
+    /// Erster treffbarer Knopf, dessen Beschriftung mit einem der Anfänge beginnt. Steht er nur unterhalb des sichtbaren
+    /// Bereichs (z. B. auf der Karte unter dem Circa-Hinweis, GP-0271), wird einmal gescrollt; Scrollen ist kein Tipp.
     private func first(_ app: XCUIApplication, _ prefixes: [String], timeout: TimeInterval) -> XCUIElement? {
         let end = Date().addingTimeInterval(timeout)
         repeat {
             dismissAlerts()
             for prefix in prefixes {
-                let match = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).allElementsBoundByIndex
-                    .first { $0.exists && $0.isHittable }
-                if let match { return match }
+                let all = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).allElementsBoundByIndex
+                if let match = all.first(where: { $0.exists && $0.isHittable }) { return match }
+                if all.contains(where: { $0.exists }) {
+                    app.swipeUp()
+                    if let match = all.first(where: { $0.exists && $0.isHittable }) { return match }
+                }
             }
             _ = app.buttons.firstMatch.waitForExistence(timeout: 0.5)
         } while Date() < end
