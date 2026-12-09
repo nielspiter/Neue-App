@@ -70,10 +70,6 @@ public struct TabShell: View {
                 case .quiet: quietBar
                 }
             }
-            // Reiter-Schrift wächst mit der eingestellten Textgröße mit, aber nur bis zu einer Größe, bei der die Leiste
-            // nicht zerbricht. Darüber zeigt langes Drücken den Reiter groß an (wie bei Apples Menüleiste).
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .accessibilityShowsLargeContentViewer()
             .background {
                 GeometryReader { proxy in
                     Color.clear.preference(key: BarHeightKey.self, value: proxy.size.height)
@@ -114,11 +110,12 @@ public struct TabShell: View {
                             .frame(width: 54, height: 54)
                             .background(theme.actionFill, in: Circle())
                             .accentGlow(theme, opacity: 0.35, radius: 10, y: 4)
-                        Text(scanTitle)
+                        TabTitle(scanTitle)
                             .font(.system(.caption2, design: theme.fontDesign, weight: .semibold))
                             .foregroundStyle(theme.accent)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .offset(y: -12)
                 } else {
@@ -140,7 +137,7 @@ public struct TabShell: View {
         .padding(.top, 8)
         .background {
             Rectangle()
-                .fill(.bar)
+                .fill(Self.barBackground)
                 .ignoresSafeArea(edges: .bottom)
                 .overlay(alignment: .top) { Divider() }
         }
@@ -173,7 +170,7 @@ public struct TabShell: View {
         .readableWidth(ReadableLayout.bar)
         .background {
             Rectangle()
-                .fill(.bar)
+                .fill(Self.barBackground)
                 .ignoresSafeArea(edges: .bottom)
                 .overlay(alignment: .top) { Divider() }
         }
@@ -189,16 +186,19 @@ public struct TabShell: View {
                 Image(systemName: tab.systemImage)
                     .font(.system(size: 20, weight: .regular))
                     .symbolVariant(isSelected ? .fill : .none)
-                Text(tab.title)
+                TabTitle(tab.title)
                     .font(.system(.caption2, design: theme.fontDesign, weight: isSelected ? .semibold : .regular))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(isSelected ? Color.primary : Color.readableSecondary)
             .frame(maxWidth: .infinity, minHeight: 48)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(tab.title)
+        .accessibilityShowsLargeContentViewer { Label(tab.title, systemImage: tab.systemImage) }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -211,16 +211,19 @@ public struct TabShell: View {
                 Image(systemName: tab.systemImage)
                     .font(.system(size: 20, weight: isSelected ? .semibold : .regular))
                     .symbolVariant(isSelected ? .fill : .none)
-                Text(tab.title)
+                TabTitle(tab.title)
                     .font(.system(.caption2, design: theme.fontDesign, weight: .medium))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .foregroundStyle(isSelected ? theme.accent : .secondary)
+            .foregroundStyle(isSelected ? theme.accent : Color.readableSecondary)
             .frame(maxWidth: .infinity, minHeight: 48)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(tab.title)
+        .accessibilityShowsLargeContentViewer { Label(tab.title, systemImage: tab.systemImage) }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -245,12 +248,13 @@ public struct TabShell: View {
                                 Image(systemName: tab.systemImage)
                                     .font(.system(size: 17, weight: .semibold))
                                     .symbolVariant(isSelected ? .fill : .none)
-                                Text(tab.title)
+                                TabTitle(tab.title)
                                     .font(.system(.caption2, design: theme.fontDesign, weight: isSelected ? .semibold : .medium))
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.75)
+                                    .lineLimit(2)
+                                    .multilineTextAlignment(.center)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
-                            .foregroundStyle(isSelected ? theme.accent : .secondary)
+                            .foregroundStyle(isSelected ? theme.accent : Color.readableSecondary)
                             .padding(.horizontal, 6)
                             .frame(maxWidth: .infinity, minHeight: 46)
                             .background(isSelected ? theme.accent.opacity(0.14) : Color.clear, in: Capsule())
@@ -261,13 +265,13 @@ public struct TabShell: View {
                                 .font(.system(size: 18, weight: .semibold))
                                 .symbolVariant(isSelected ? .fill : .none)
                             if isSelected {
-                                Text(tab.title)
+                                TabTitle(tab.title)
                                     .font(.system(.footnote, design: theme.fontDesign, weight: .semibold))
                                     .lineLimit(1)
                                     .fixedSize()
                             }
                         }
-                        .foregroundStyle(isSelected ? theme.accent : .secondary)
+                        .foregroundStyle(isSelected ? theme.accent : Color.readableSecondary)
                         .padding(.horizontal, isSelected ? 14 : 10)
                         .frame(minWidth: 44, minHeight: 44)
                         .background(isSelected ? theme.accent.opacity(0.14) : Color.clear, in: Capsule())
@@ -277,6 +281,7 @@ public struct TabShell: View {
                     .buttonStyle(.plain)
                     .frame(maxWidth: isSelected && !labelsAllTabs ? nil : .infinity)
                     .accessibilityLabel(tab.title)
+                    .accessibilityShowsLargeContentViewer { Label(tab.title, systemImage: tab.systemImage) }
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
             }
@@ -373,23 +378,26 @@ public struct TabShell: View {
                                 .frame(width: 26, height: 3)
                             Image(systemName: tab.systemImage)
                                 .font(.system(size: 20, weight: isSelected ? .semibold : .regular))
-                            Text(tab.title)
+                            TabTitle(tab.title)
                                 .font(.system(.caption2, design: theme.fontDesign, weight: isSelected ? .semibold : .medium))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
+                                .lineLimit(2)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         .foregroundStyle(isSelected ? Color.primary : Color.readableSecondary)
                         .frame(maxWidth: .infinity, minHeight: 50)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(tab.title)
+                    .accessibilityShowsLargeContentViewer { Label(tab.title, systemImage: tab.systemImage) }
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
             }
             .padding(.horizontal, 8)
             .background {
                 Rectangle()
-                    .fill(.bar)
+                    .fill(Self.barBackground)
                     .ignoresSafeArea(edges: .bottom)
                     .overlay(alignment: .top) { Divider() }
             }
@@ -453,4 +461,25 @@ public extension View {
     func hidesShellScanButton(_ hidden: Bool = true) -> some View {
         modifier(HidesShellScanButton(hidden: hidden))
     }
+}
+
+/// Beschriftung eines Reiters. Bis zur größten normalen Textgröße wächst sie mit und bricht notfalls in zwei Zeilen um
+/// (nichts wird verkleinert oder abgeschnitten). Bei den Bedienungshilfe-Größen steht nur das Symbol in der Leiste;
+/// langes Drücken zeigt den Reiter groß (wie bei Apples Menüleiste), VoiceOver liest den Namen.
+struct TabTitle: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        if TabTitle.isShown(at: dynamicTypeSize) { Text(text) }
+    }
+
+    static func isShown(at size: DynamicTypeSize) -> Bool { !size.isAccessibilitySize }
+}
+
+/// Fläche hinter der Menüleiste: undurchsichtig, damit Reiter-Schrift nie über Inhalt liegt (Kontrast immer gleich).
+extension TabShell {
+    static var barBackground: Color { Color(uiColor: .systemBackground) }
 }

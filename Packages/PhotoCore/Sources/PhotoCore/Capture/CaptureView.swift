@@ -238,6 +238,8 @@ struct CaptureView: View {
                 if let freeScansLeft {
                     Text(L("capture.freeLeft", freeScansLeft))
                         .font(.footnote.weight(.semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.center)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 7)
                         .background(Self.scrim, in: Capsule())
@@ -270,10 +272,10 @@ struct CaptureView: View {
         .padding(.top, 8)
     }
 
-    /// Dunkle Fläche hinter weißer Schrift und Knöpfen auf dem Kamerabild. Mit 60 % Schwarz bleibt weiße Schrift auch
-    /// über einem ganz hellen Foto bei mindestens 4,5:1 Kontrast (rechnerisch: `ReadabilityTests`).
-    static let scrimOpacity: Double = 0.6
-    static let scrim = Color.black.opacity(scrimOpacity)
+    /// Dunkle, undurchsichtige Fläche hinter weißer Schrift und Knöpfen auf dem Kamerabild. Undurchsichtig, damit der
+    /// Kontrast nicht vom Foto dahinter abhängt: Weiß darauf etwa 18:1 (rechnerisch: `ReadabilityTests`). Die halb
+    /// durchsichtige Fassung (60 % Schwarz) meldete der Bedienhilfen-Audit von Wiederwert weiter als zu schwach.
+    static let scrim = Color(red: 0.08, green: 0.08, blue: 0.09)
 
     /// Wie viel Höhe der Datenschutz-Satz bekommt. Normale Schrift: so viel er braucht (wie bisher). Ab den
     /// Bedienungshilfe-Größen höchstens `maxHeight`; passt der Satz nicht hinein, wird er in dieser Fläche gescrollt.
