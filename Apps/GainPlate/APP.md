@@ -223,3 +223,10 @@ Schalter (UserDefaults): `gp.targetRangeOn` Sollbereich statt Prozentregel (ab W
 `gp.profilePlanCard` Plan-Karte im Profil (aus); `gp.profileFlat` Profil-Reihenfolge der Zweitmeinung (aus); `gp.calendarYear` Jahresansicht im Kalender (aus). Harte Untergrenze:
 `KcalFloor` (1.200/1.500/1.350 kcal) und nie mehr als 1.000 unter Bedarf; kein Abnehm-Bereich unter BMI 18,5. Rechnung nur über
 `GainPlan.make` (`Z2Recalculate`); Bereich mit Datum in `gp.rangeHistory`. Nichts davon wird gesendet.
+
+**Vorschau und Aussehen (GP-0317 bis GP-0320, 9.12.2026):** Profil › „Vorschau“ nur in Test-Fassungen (Konstante
+`TestFeatures.inThisBuild` UND Beleg „sandboxReceipt“ oder Debug; vor jeder Einreichung die Konstante auf `false`, siehe
+STORE.md). Dort: Sollbereich zeigen, Aussehen (`gp.look`: Bisher ab Werk, Tiefgrün und Salbei, Hafer und Tanne), Profil
+Plan-Karte und neue Reihenfolge, Bilanz-Karte Form A/B/C, Kalender-Jahresansicht. Stufe 2 wird überall über
+`SurfaceStyle.isStage2` geprüft, nie über den Vergleich mit einem Aussehen. „Ziel neu berechnen“ in zwei Schritten (GP-0315).
+
