@@ -5404,3 +5404,21 @@
 "gp294.logged" = "%@ für heute eingetragen";
 "gp294.empty" = "Hier stehen bald deine Mahlzeiten. Was du einmal eingetragen hast, trägst du hier mit einem Tipp wieder ein.";
 "gp294.noMatch" = "Keine frühere Mahlzeit passt zur Suche.";
+/* GP-0295: Fortschritt neu gezeichnet */
+"gp295.journey.title" = "Weg zum Zielgewicht";
+"gp295.journey.percent" = "%d %%";
+"gp295.journey.start" = "Start";
+"gp295.journey.now" = "Jetzt";
+"gp295.journey.goal" = "Ziel";
+"gp295.journey.change" = "Seit dem Start: %@";
+"gp295.kcal.title" = "Tageskalorien: Soll und Ist";
+"gp295.kcal.average" = "Ø %1$@ kcal an Tagen mit Einträgen, %2$d von %3$d Tagen im Ziel";
+"gp295.kcal.a11y" = "%1$@: %2$@ von %3$@ kcal";
+"gp295.kcal.a11y.none" = "%@: nichts eingetragen";
+"gp295.balance.title" = "Energiebilanz";
+"gp295.balance.intake" = "Ø zugeführt";
+"gp295.balance.spent" = "Verbrauch (geschätzt)";
+"gp295.kcalPerDay" = "%@ kcal am Tag";
+"gp295.balance.surplus" = "Überschuss von etwa %@ kcal am Tag";
+"gp295.balance.deficit" = "Defizit von etwa %@ kcal am Tag";
+"gp295.balance.note" = "Der Verbrauch ist aus deinen Einträgen und Wiegungen geschätzt, nicht gemessen.";

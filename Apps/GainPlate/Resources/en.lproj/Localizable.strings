@@ -5404,3 +5404,21 @@
 "gp294.logged" = "%@ logged for today";
 "gp294.empty" = "Your meals will show up here. Anything you have logged once, you can log again with one tap.";
 "gp294.noMatch" = "No earlier meal matches your search.";
+/* GP-0295: Progress redrawn */
+"gp295.journey.title" = "Way to your goal weight";
+"gp295.journey.percent" = "%d %%";
+"gp295.journey.start" = "Start";
+"gp295.journey.now" = "Now";
+"gp295.journey.goal" = "Goal";
+"gp295.journey.change" = "Since the start: %@";
+"gp295.kcal.title" = "Daily calories: target and actual";
+"gp295.kcal.average" = "Avg %1$@ kcal on days with entries, %2$d of %3$d days on target";
+"gp295.kcal.a11y" = "%1$@: %2$@ of %3$@ kcal";
+"gp295.kcal.a11y.none" = "%@: nothing logged";
+"gp295.balance.title" = "Energy balance";
+"gp295.balance.intake" = "Avg eaten";
+"gp295.balance.spent" = "Burned (estimated)";
+"gp295.kcalPerDay" = "%@ kcal a day";
+"gp295.balance.surplus" = "Surplus of about %@ kcal a day";
+"gp295.balance.deficit" = "Deficit of about %@ kcal a day";
+"gp295.balance.note" = "Burned is estimated from your entries and weigh-ins, not measured.";

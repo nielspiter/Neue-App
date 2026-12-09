@@ -53,11 +53,22 @@ struct NewProgressView: View {
                         .font(.largeTitle.weight(.bold))
                         .foregroundColor(style.primaryText.color)
                     if data.showsWeightNumbers {
+                        // GP-0295 (Soll-Video, Paket 5): Gewichtsweg Start → jetzt → Ziel als Strecke, vor der Kurve.
+                        if Z2ProgressBoard.isOn(), let journey = Z2ProgressBoard.journey(
+                            startKg: planStore.plan?.startWeight, currentKg: data.currentKg, goalKg: data.goalKg,
+                            progress: data.goalProgress) {
+                            Z2WeightJourneyCard(journey: journey)
+                        }
                         weightCard(data)
                         let changes = data.changes()
                         if !changes.isEmpty { changesCard(changes) }
                         let energy = energyChanges()
                         if !energy.isEmpty { energyCard(energy).id("energy") }
+                        // GP-0295: Energiebilanz Ø zugeführt gegen geschätzten Verbrauch.
+                        if Z2ProgressBoard.isOn(), data.showsWeekNumbers, let balance = Z2ProgressBoard.balance(
+                            averageIntake: Z2ProgressBoard.averageEaten(data.week), expenditure: currentExpenditure()) {
+                            Z2EnergyBalanceCard(balance: balance)
+                        }
                     } else {
                         // Schutzfall und zahlenarm: die ruhige Karte der alten Seite, ohne Zahl und ohne Kurve.
                         WeightHeaderCard()
@@ -77,8 +88,22 @@ struct NewProgressView: View {
                     if Z2TrainingEntry.shows(on: Z2TrainingEntry.isOn(), gate: gate) {
                         Z2TrainingEntryCard(showsKcal: ExerciseRules.showsKcal(gate))
                     }
-                    if data.showsWeekCard { weekCard(data) }
-                    if let bmi = data.bmi { bmiCard(bmi) }
+                    // GP-0295: Tageskalorien Soll gegen Ist als Leisten je Tag (Stufe 2), sonst die bisherige Wochenkarte.
+                    if data.showsWeekCard {
+                        if Z2ProgressBoard.isOn(), data.showsWeekNumbers {
+                            Z2KcalWeekCard(week: data.week, isBudget: (planStore.plan?.currentPhase ?? .gain) != .gain
+                                           || RecompGoal.isActive(planStore.plan))
+                        } else {
+                            weekCard(data)
+                        }
+                    }
+                    if let bmi = data.bmi {
+                        if Z2ProgressBoard.isOn() {
+                            Z2BmiScaleCard(bmi: bmi, onExplain: Z2BmiExplain.isAvailable(gate: gate) ? { showBmiExplain = true } : nil)
+                        } else {
+                            bmiCard(bmi)
+                        }
+                    }
                     // Fortschrittsfotos wie im Leitbild (D29), nie im Schutzfall; Fotos bleiben nur auf dem iPhone.
                     if ProtectionGate.shows(.bodyPhotos, gate) { ProgressPhotosCard() }
                     // GP-0171: Körperwerte (Taille, Körperfett) mit Weg zum Bereich „Körper“, nur Stufe 2.
@@ -295,6 +320,15 @@ struct NewProgressView: View {
         return NewProgressSummary.energyChanges { date in
             Expenditure.fromData(intake: basis.intake, weights: basis.weights, now: date).estimate?.mid
         }
+    }
+
+    /// GP-0295: geschätzter Verbrauch heute (Mitte der Spanne), wie für „Änderungen im Energieverbrauch“.
+    private func currentExpenditure() -> Double? {
+        let logged = IntakeDay.make(meals: meals, incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()))
+        let intake = NewProgressSummary.showsEnergySample ? NewProgressSummary.energySampleIntake(logged) : logged
+        let basis = ExpenditureSettings.decode(expSettingsData)
+            .filter(intake: intake, weights: weights.map { (date: $0.date, kg: $0.kg) })
+        return Expenditure.fromData(intake: basis.intake, weights: basis.weights, now: .now).estimate?.mid
     }
 
     private func energyCard(_ changes: [(days: Int, kcal: Double)]) -> some View {
