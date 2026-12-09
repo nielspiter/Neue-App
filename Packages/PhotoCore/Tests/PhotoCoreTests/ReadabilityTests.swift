@@ -1,0 +1,44 @@
+import XCTest
+import SwiftUI
+import UIKit
+@testable import PhotoCore
+
+/// Bedienhilfen-Audit (GainPlate-Lauf 48240171883): Nebentexte und Schrift auf dem Kamerabild haben rechnerisch
+/// mindestens 4,5:1 Kontrast (WCAG AA), hell wie dunkel.
+final class ReadabilityTests: XCTestCase {
+    private let minimum = 4.5
+
+    func testReadableSecondaryOnAllCoreBackgrounds() {
+        let backgrounds: [(String, Color)] = [
+            ("Bildschirm", Color.screenBackground),
+            ("Karte", Color.cardBackground),
+            ("System", Color(uiColor: .systemBackground)),
+            ("System 2", Color(uiColor: .secondarySystemBackground)),
+        ]
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            for (name, background) in backgrounds {
+                let ratio = Theme.contrast(Color.readableSecondary, background, style: style)
+                XCTAssertGreaterThanOrEqual(ratio, minimum, "\(name), \(style == .dark ? "dunkel" : "hell"): \(ratio)")
+            }
+        }
+    }
+
+    func testSystemSecondaryWasTooWeak() {
+        // Begründung der Änderung: das bisherige Grau (secondaryLabel auf hellem Gruppen-Hintergrund) liegt unter 4,5:1.
+        let old = UIColor.secondaryLabel.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        old.getRed(&r, green: &g, blue: &b, alpha: &a)
+        let background = UIColor.systemGroupedBackground.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
+        var br: CGFloat = 0, bg: CGFloat = 0, bb: CGFloat = 0, ba: CGFloat = 0
+        background.getRed(&br, green: &bg, blue: &bb, alpha: &ba)
+        let mixed = Color(red: r * a + br * (1 - a), green: g * a + bg * (1 - a), blue: b * a + bb * (1 - a))
+        XCTAssertLessThan(Theme.contrast(mixed, Color(uiColor: background)), minimum)
+    }
+
+    func testWhiteOnCameraScrimEvenOverAWhitePhoto() {
+        // Schlimmster Fall: ganz weißes Foto unter der dunklen Fläche.
+        let gray = 1 - CaptureView.scrimOpacity
+        let ratio = Theme.contrast(.white, Color(white: gray))
+        XCTAssertGreaterThanOrEqual(ratio, minimum, "\(ratio)")
+    }
+}
