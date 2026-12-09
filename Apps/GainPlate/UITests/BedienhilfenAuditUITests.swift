@@ -78,7 +78,7 @@ final class BedienhilfenAuditUITests: XCTestCase {
             app.terminate()
         }
         let summary = "QA-AUDIT \(screen): \(findings.count) Mängel" + (findings.isEmpty ? "" : " · " + findings.joined(separator: " · "))
-        print(summary)
+        QAProtokoll.melden(summary)
         let note = XCTAttachment(string: summary)
         note.name = "privat-audit-\(screen)"
         note.lifetime = .keepAlways
