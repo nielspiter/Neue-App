@@ -47,3 +47,33 @@ enum Z2MealsTab {
         return meals.filter { key($0.name) == k }.count
     }
 }
+
+// MARK: GP-0300 (Rückmeldung Niels 9.12., Teil 2): Verbund „Passt noch in deinen Tag“ + „Nach Tageszeit“
+
+extension Z2MealsTab {
+    /// Höchstens so viele Vorschläge unter „Passt noch in deinen Tag“.
+    static let fittingLimit = 5
+
+    /// Obergrenze des Tages: obere Grenze des Sollbereichs (falls eingeschaltet), sonst das Tagesziel des Plans.
+    static func dayTop(range: Z2TargetRange.Range?, planTarget: Double?) -> Double? {
+        if let range { return range.high }
+        guard let target = planTarget, target > 0 else { return nil }
+        return target
+    }
+
+    /// Was heute noch frei ist (nie unter 0); nil ohne Ziel.
+    static func room(eatenToday: Double, top: Double?) -> Double? {
+        top.map { max($0 - eatenToday, 0) }
+    }
+
+    /// Frühere Gerichte, die noch in den Tag passen (kcal > 0 und höchstens der Rest), jüngste zuerst.
+    static func fitting(_ recent: [Meal], room: Double?, limit: Int = fittingLimit) -> [Meal] {
+        guard let room, room > 0 else { return [] }
+        return Array(recent.filter { $0.kcal > 0 && $0.kcal <= room }.prefix(limit))
+    }
+
+    /// Frühere Gerichte nach Tageszeit des letzten Eintrags (Frühstück, Mittag, Abend, Zwischendurch).
+    static func byTimeOfDay(_ recent: [Meal], calendar: Calendar = .current) -> [TodayTimeGroups.Group] {
+        TodayTimeGroups.groups(of: recent, calendar: calendar)
+    }
+}

@@ -5466,3 +5466,6 @@
 "gp300.goal.handle.value" = "%d kcal from your need";
 "gp300.goal.change" = "Change goal";
 "gp300.goal.more" = "Daily amounts and nutrients";
+"gp300.meals.room" = "%@ kcal left today";
+"gp300.meals.fits" = "Still fits into your day";
+"gp300.meals.logged" = "%1$@ logged. %2$@ kcal left.";

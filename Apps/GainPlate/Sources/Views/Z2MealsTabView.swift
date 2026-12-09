@@ -22,6 +22,16 @@ struct Z2MealsTabView: View {
     private var showsNumbers: Bool { EntryNumbers.inRows(gate) }
     private var shownFavorites: [FavoriteMeal] { favorites.filter { Z2MealsTab.matches($0.name, query: query) } }
     private var shownRecent: [Meal] { Z2MealsTab.recent(meals, query: query) }
+    @Query(sort: \WeightEntry.date, order: .reverse) private var weights: [WeightEntry]
+    /// GP-0300: heute schon gegessen und was noch frei ist (Rest sinkt sofort nach dem Eintragen, @Query).
+    private var eatenToday: Double { meals.on(.now).totals.kcal }
+    private var room: Double? {
+        guard showsNumbers, let plan = planStore.plan else { return nil }
+        let range: Z2TargetRange.Range? = Z2TargetRange.isOn()
+            ? Z2TargetRange.current(plan: plan, latestKg: weights.first?.kg, protection: gate.protection) : nil
+        return Z2MealsTab.room(eatenToday: eatenToday,
+                               top: Z2MealsTab.dayTop(range: range, planTarget: plan.kcalTarget(on: .now)))
+    }
 
     var body: some View {
         NavigationStack {
@@ -37,22 +47,44 @@ struct Z2MealsTabView: View {
                         .foregroundColor(style.balanceGood.color)
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
+                if let room {
+                    Label(Z2Units.relabel(T("gp300.meals.room", Z2Balance.energy(room))), systemImage: "gauge.with.needle")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(style.primaryText.color)
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    let fitting: [Meal] = Z2MealsTab.fitting(shownRecent, room: room)
+                    if !fitting.isEmpty {
+                        sectionTitle(T("gp300.meals.fits"))
+                        ForEach(fitting) { meal in
+                            row(name: meal.name, detail: meal.kcalText, count: nil) {
+                                let before: Double? = room
+                                EntryService(context: context).repeatMeal(meal)
+                                confirm(meal.name, kcal: meal.kcal, roomBefore: before)
+                            }
+                        }
+                    }
+                }
                 if !shownFavorites.isEmpty {
                     sectionTitle(T("gp294.saved"))
                     ForEach(shownFavorites) { favorite in
                         row(name: favorite.name, detail: showsNumbers ? favorite.kcalText : nil, count: nil) {
+                            let before: Double? = room
                             EntryService(context: context).logMeal(favorite.booking())
-                            confirm(favorite.name)
+                            confirm(favorite.name, kcal: favorite.kcal, roomBefore: before)
                         }
                     }
                 }
                 if !shownRecent.isEmpty {
-                    sectionTitle(T("gp294.recent"))
-                    ForEach(shownRecent) { meal in
-                        row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil,
-                            count: Z2MealsTab.count(of: meal.name, in: meals)) {
-                            EntryService(context: context).repeatMeal(meal)
-                            confirm(meal.name)
+                    // GP-0300: frühere Mahlzeiten nach Tageszeit (Verbund mit „Passt noch in deinen Tag“).
+                    ForEach(Z2MealsTab.byTimeOfDay(shownRecent)) { group in
+                        sectionTitle(T(group.kind.titleKey))
+                        ForEach(group.meals) { meal in
+                            row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil,
+                                count: Z2MealsTab.count(of: meal.name, in: meals)) {
+                                let before: Double? = room
+                                EntryService(context: context).repeatMeal(meal)
+                                confirm(meal.name, kcal: meal.kcal, roomBefore: before)
+                            }
                         }
                     }
                 }
@@ -114,8 +146,12 @@ struct Z2MealsTabView: View {
         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
     }
 
-    private func confirm(_ name: String) {
+    /// Bestätigung mit dem neuen Rest (vorher frei minus diese Mahlzeit), unabhängig davon, wann die Liste nachlädt.
+    private func confirm(_ name: String, kcal: Double, roomBefore: Double?) {
         Haptics.success()
-        Z2Motion.change { confirmation = T("gp294.logged", name) }
+        Z2Motion.change {
+            confirmation = roomBefore.map { Z2Units.relabel(T("gp300.meals.logged", name, Z2Balance.energy(max($0 - kcal, 0)))) }
+                ?? T("gp294.logged", name)
+        }
     }
 }
