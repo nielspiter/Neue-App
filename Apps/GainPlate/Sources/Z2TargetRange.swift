@@ -22,7 +22,7 @@ enum Z2TargetRange {
         var upper: Double
     }
 
-    /// Zwei Sätze Vorschlagswerte, Niels wählt (Koordinator 9.12. abends). EINZIGE Stelle für diese Zahlen.
+    /// Zwei Sätze Vorschlagswerte (EINZIGE Stelle für diese Zahlen). Gewählt: `research` (Niels 9.12. abends).
     /// `owner`: Niels' Beispiele (halten ±300, abnehmen −800…−300, zunehmen +300…+800 kcal).
     /// `research`: Recherche Zweitmeinung (halten ±200, abnehmen −700…−400 kcal, zunehmen +5 %…+15 % des Bedarfs;
     /// Quellen in docs/auftraege/gainplate-sollbereich-zweitmeinung-recherche-2026-12-09.md auf cznay1).
@@ -56,11 +56,12 @@ enum Z2TargetRange {
         .research: (20, true),
     ]
 
-    /// Schalter für den Satz; ab Werk Niels' Zahlen, bis er wählt.
+    /// Schalter für den Satz. Ab Werk die Recherche-Werte (Entscheidung Niels 9.12.2026 abends: „mit den vorgeschlagenen
+    /// Standardwerten einverstanden“); Niels' frühere Beispielzahlen bleiben als zweiter Satz.
     static let presetKey = "gp.rangePreset"
 
     static func preset(defaults: UserDefaults = .standard) -> Preset {
-        Preset(rawValue: defaults.string(forKey: presetKey) ?? "") ?? .owner
+        Preset(rawValue: defaults.string(forKey: presetKey) ?? "") ?? .research
     }
 
     /// Prozent oder kcal in kcal umrechnen (Prozent auf 10 kcal gerundet).

@@ -154,7 +154,7 @@ final class Z2Gp0302RecalculateTests: XCTestCase {
         XCTAssertFalse(Z2TargetRange.needsUpperWarning(.init(lower: 0, upper: 500), needKcal: 2_500, preset: .research))
         XCTAssertFalse(Z2TargetRange.needsUpperWarning(.init(lower: 0, upper: 800), needKcal: 2_500, preset: .owner))
         let d = defaults()
-        XCTAssertEqual(Z2TargetRange.preset(defaults: d), .owner, "ab Werk Niels' Zahlen, bis er wählt")
+        XCTAssertEqual(Z2TargetRange.preset(defaults: d), .research, "ab Werk die Recherche-Werte (Niels 9.12.)")
     }
 
     func testSaveRules() throws {

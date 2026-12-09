@@ -17,35 +17,52 @@ final class Z2Gp0299TargetRangeTests: XCTestCase {
         XCTAssertEqual(Z2TargetRange.suggestions[.gain], .init(lower: 300, upper: 800))
     }
 
+    func testResearchSetIsDefault() {
+        let suite = "gp299-\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: suite)!
+        d.removePersistentDomain(forName: suite)
+        XCTAssertEqual(Z2TargetRange.preset(defaults: d), .research, "Niels 9.12.: vorgeschlagene Standardwerte")
+        let gain = Z2TargetRange.range(goal: .gain, needKcal: 2_500, floorKcal: 1_500, protection: false, preset: .research)
+        XCTAssertEqual(gain?.low, 2_630, "+5 % von 2.500, auf 10 gerundet")
+        XCTAssertEqual(gain?.high, 2_880, "+15 %")
+        let hold = Z2TargetRange.range(goal: .hold, needKcal: 2_500, floorKcal: 1_500, protection: false, preset: .research)
+        XCTAssertEqual(hold?.low, 2_300)
+        XCTAssertEqual(hold?.high, 2_700)
+        let lose = Z2TargetRange.range(goal: .lose, needKcal: 2_500, floorKcal: 1_500, protection: false, loseOffered: true,
+                                       preset: .research)
+        XCTAssertEqual(lose?.low, 1_800)
+        XCTAssertEqual(lose?.high, 2_100)
+    }
+
     func testRangeFromNeedAndGoal() {
-        let gain = Z2TargetRange.range(goal: .gain, needKcal: 2_500, floorKcal: 1_500, protection: false)
+        let gain = Z2TargetRange.range(goal: .gain, needKcal: 2_500, floorKcal: 1_500, protection: false, preset: .owner)
         XCTAssertEqual(gain?.low, 2_800)
         XCTAssertEqual(gain?.high, 3_300)
-        let hold = Z2TargetRange.range(goal: .hold, needKcal: 2_500, floorKcal: 1_500, protection: false)
+        let hold = Z2TargetRange.range(goal: .hold, needKcal: 2_500, floorKcal: 1_500, protection: false, preset: .owner)
         XCTAssertEqual(hold?.low, 2_200)
         XCTAssertEqual(hold?.high, 2_800)
-        XCTAssertNil(Z2TargetRange.range(goal: .hold, needKcal: 0, floorKcal: 1_500, protection: false))
+        XCTAssertNil(Z2TargetRange.range(goal: .hold, needKcal: 0, floorKcal: 1_500, protection: false, preset: .owner))
     }
 
     func testLoseOnlyWhenReleasedAndNeverInProtection() {
-        let released = Z2TargetRange.range(goal: .lose, needKcal: 2_400, floorKcal: 1_500, protection: false, loseOffered: true)
+        let released = Z2TargetRange.range(goal: .lose, needKcal: 2_400, floorKcal: 1_500, protection: false, loseOffered: true, preset: .owner)
         XCTAssertEqual(released?.goal, .lose)
         XCTAssertEqual(released?.low, 1_600)
         XCTAssertEqual(released?.high, 2_100)
-        let notReleased = Z2TargetRange.range(goal: .lose, needKcal: 2_400, floorKcal: 1_500, protection: false, loseOffered: false)
+        let notReleased = Z2TargetRange.range(goal: .lose, needKcal: 2_400, floorKcal: 1_500, protection: false, loseOffered: false, preset: .owner)
         XCTAssertEqual(notReleased?.goal, .hold)
-        let protected = Z2TargetRange.range(goal: .lose, needKcal: 2_400, floorKcal: 1_500, protection: true, loseOffered: true)
+        let protected = Z2TargetRange.range(goal: .lose, needKcal: 2_400, floorKcal: 1_500, protection: true, loseOffered: true, preset: .owner)
         XCTAssertEqual(protected?.goal, .hold)
         XCTAssertEqual(protected?.low, 2_400, "im Schutzfall nichts unter dem Bedarf")
     }
 
     func testFloorRaisesLowerBound() {
-        let range = Z2TargetRange.range(goal: .lose, needKcal: 1_900, floorKcal: 1_500, protection: false, loseOffered: true)
+        let range = Z2TargetRange.range(goal: .lose, needKcal: 1_900, floorKcal: 1_500, protection: false, loseOffered: true, preset: .owner)
         XCTAssertEqual(range?.low, 1_500)
         XCTAssertEqual(range?.high, 1_600)
         XCTAssertEqual(range?.raisedByFloor, true)
         // Liegt die Untergrenze über der oberen Grenze, wird der Bereich zu einem Punkt auf der Untergrenze.
-        let tight = Z2TargetRange.range(goal: .lose, needKcal: 1_700, floorKcal: 1_500, protection: false, loseOffered: true)
+        let tight = Z2TargetRange.range(goal: .lose, needKcal: 1_700, floorKcal: 1_500, protection: false, loseOffered: true, preset: .owner)
         XCTAssertEqual(tight?.low, 1_500)
         XCTAssertEqual(tight?.high, 1_500)
     }
@@ -60,7 +77,7 @@ final class Z2Gp0299TargetRangeTests: XCTestCase {
     }
 
     func testPositionAndDifference() throws {
-        let range = try XCTUnwrap(Z2TargetRange.range(goal: .gain, needKcal: 2_500, floorKcal: 1_500, protection: false))
+        let range = try XCTUnwrap(Z2TargetRange.range(goal: .gain, needKcal: 2_500, floorKcal: 1_500, protection: false, preset: .owner))
         XCTAssertEqual(Z2TargetRange.position(eaten: 2_700, in: range), .below)
         XCTAssertEqual(Z2TargetRange.position(eaten: 2_800, in: range), .inside)
         XCTAssertEqual(Z2TargetRange.position(eaten: 3_300, in: range), .inside)
