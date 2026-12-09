@@ -41,3 +41,7 @@ Im Simulator gemessen (UI-Test `Apps/GainPlate/UITests/FotoBisEintragUITests.swi
 dem Auslöser (`handOff`, P4), das Ergebnis liegt als Karte auf „Heute“. G-23 („höchstens drei Aktionen“) ist damit nicht
 erfüllt. Texte berichtigt (PR 540). Umbau auf 3 mit sichtbaren Werten vor dem Speichern: GP-0266. Punktwirkung erst in der
 nächsten maßgeblichen Bewertung.
+
+**Nachtrag 9.12.2026 04:40 UTC (Konto 1, GP-0266/0267/0268):** Nach GP-0266 (fertige Karte auf „Heute“ zeigt die geschätzten
+Werte und „Ins Tagebuch eintragen“, PR 544) gemessen: **Foto = 3 Tipps** (UI-Test mit Grenze 3, Nachweis-Lauf 48227123467,
+alle UI-Tests grün). G-23 im Simulator erfüllt; am Gerät nicht gezählt. Texte wieder auf 3 (PR 547).
