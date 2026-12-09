@@ -347,9 +347,17 @@ struct CaptureView: View {
                 moreShotsChip
             }
             if shots.isEmpty, let descriptionPrompt {
-                TextField("", text: $userDescription, prompt: Text(descriptionPrompt).foregroundStyle(.white.opacity(0.6)))
+                // Bricht um statt den Hinweis abzuschneiden (bis drei Zeilen); Zeilenschalter beendet die Eingabe wie bisher.
+                TextField("", text: $userDescription, prompt: Text(descriptionPrompt).foregroundStyle(.white.opacity(0.6)), axis: .vertical)
+                    .lineLimit(1...3)
                     .focused($descriptionFocused)
                     .submitLabel(.done)
+                    .onChange(of: userDescription) { _, text in
+                        guard text.contains("\n") else { return }
+                        userDescription = text.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces)
+                        descriptionFocused = false
+                    }
+                    .accessibilityLabel(descriptionPrompt)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
                     .background(Self.scrim, in: Capsule())
