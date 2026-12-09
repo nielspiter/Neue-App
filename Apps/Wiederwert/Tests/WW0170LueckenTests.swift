@@ -27,7 +27,9 @@ final class WW0170LueckenTests: XCTestCase {
     func testFehlerseiteMitSichtbaremTitel() throws {
         let text = try XCTUnwrap(FailureAnnounce.text(reason: .analysis(.offline), coreText: core))
         XCTAssertTrue(text.hasPrefix("<failure.title>. "))
-        XCTAssertTrue(text.hasSuffix(T("quiet.offline.body")))
+        // WW-0173: wie sichtbar – Titel, Grund des Kerns, „zählt nicht“.
+        XCTAssertTrue(text.contains(try XCTUnwrap(AnalysisError.offline.errorDescription)))
+        XCTAssertTrue(text.hasSuffix("<failure.notCounted>"))
     }
 
     func testAblehnungWirdAngesagt() throws {

@@ -1067,7 +1067,7 @@ struct ItemResultView: View {
             return
         }
         // WW-0070/0163: Beim dritten Weitergeben einmal die Börsen einrichten; vorher und danach geht es von selbst weiter.
-        if BoerseSetup.needsSetup(surfaceOn: newSurface) {
+        if BoerseSetup.needsSetup(item: savedItem?.id, surfaceOn: newSurface) {  // WW-0173
             showBoerseSetup = true
             return
         }

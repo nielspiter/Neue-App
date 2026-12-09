@@ -99,7 +99,12 @@ struct QuietNoticeCard: View {
         .onAppear {
             guard announces else { return }
             // WW-0170: Hinweise, die beim Verlassen der App entstehen, sagt `RootView` bei der Rückkehr an.
-            if notice.speaksOnReturn { ReturnSpeech.hold(Announce.noticeText(notice)) } else { Announce.say(Announce.noticeText(notice)) }
+            if notice.speaksOnReturn {
+                ReturnSpeech.hold(Announce.noticeText(notice))
+                ReturnSpeech.sayIfStillHere()  // WW-0173: erschien die Karte erst nach der Rückkehr, nicht verlieren
+            } else {
+                Announce.say(Announce.noticeText(notice))
+            }
         }
     }
 

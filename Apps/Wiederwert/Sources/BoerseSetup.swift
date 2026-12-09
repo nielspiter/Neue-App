@@ -56,9 +56,17 @@ struct BoerseSetup: Equatable {
     }
 
     /// Jetzt fragen? Nur mit neuer Oberfläche, solange die Einrichtung nicht abgeschlossen ist, und erst beim dritten
-    /// Weitergeben (vorher zählt `noteHandover` mit).
-    static func needsSetup(surfaceOn: Bool = NewSurface.isOn, defaults: UserDefaults = .standard) -> Bool {
-        surfaceOn && !isDone(defaults: defaults) && handovers(defaults: defaults) >= asksAtHandover - 1
+    /// Teil (vorher zählt `noteHandover` mit). WW-0173: Ein Teil, das schon gezählt ist (z. B. der zweite Tipp am selben
+    /// Teil), ist nicht das dritte; sonst käme die Einrichtung schon beim zweiten Teil (Bewertung 01:11 Nr. 1).
+    static func needsSetup(item: UUID? = nil, surfaceOn: Bool = NewSurface.isOn, defaults: UserDefaults = .standard) -> Bool {
+        guard surfaceOn, !isDone(defaults: defaults) else { return false }
+        if let item, counted(item, defaults: defaults) { return false }
+        return handovers(defaults: defaults) >= asksAtHandover - 1
+    }
+
+    /// Ob dieses Teil schon als Weitergeben gezählt ist.
+    static func counted(_ item: UUID, defaults: UserDefaults = .standard) -> Bool {
+        (defaults.string(forKey: handedItemsKey) ?? "").split(separator: ",").contains { $0 == item.uuidString }
     }
 
     /// Gespeicherte Einrichtung; vor dem ersten Speichern die Vorauswahl für das Land.

@@ -8,9 +8,10 @@ enum FailureAnnounce {
     static func text(reason: PhotoCore.ScanFailure.Reason, coreText: (String) -> String = CoreText.current) -> String? {
         switch reason {
         case .analysis(let error):
-            // Sichtbar ist der Kern-Titel („Das hat nicht geklappt“); der Satz der App sagt, was jetzt zu tun ist.
-            guard let notice = QuietNotice.failure(error) else { return nil }
-            return Announce.sentences([coreText("failure.title"), notice.body])
+            // WW-0173 (Bewertung 01:11 Nr. 4): genau die sichtbaren Zeilen der Fehlerseite des Kerns – Titel, Grund,
+            // „zählt nicht“. Die Knöpfe darunter („Noch einmal versuchen“, „Neues Foto“) liest VoiceOver selbst.
+            guard error != .consentMissing else { return nil }
+            return Announce.sentences([coreText("failure.title"), error.errorDescription, coreText("failure.notCounted")])
         case .rejected(let rejection):
             // Sichtbar: Titel der Ablehnung (sonst „Dieses Foto passt nicht“) und der Tipp fürs nächste Foto.
             return Announce.sentences([rejection.title ?? coreText("rejection.title"), rejection.tip])
