@@ -22,3 +22,16 @@ final class Z2Gp0309RangeConsistencyTests: XCTestCase {
         XCTAssertEqual(Z2RangeIntro.seenKey, "gp.rangeIntroSeen")
     }
 }
+
+/// GP-0309: Wochen-Mitteilung zählt mit Sollbereich Tage im Bereich statt „Ziel erreicht“.
+final class Z2Gp0309WeeklyReportTests: XCTestCase {
+    func testReportUsesRangeDays() {
+        var s = WeeklyDigest.Summary(loggedDays: 5, averageKcal: 2_500, hasEstimates: false, daysInTarget: 1,
+                                     daysWithTarget: 5, budget: false, trendChangeKg: nil)
+        XCTAssertTrue(WeeklyDigest.body(s, state: .normal).contains(T("p5.report.reached", 1, 5)))
+        s.daysInRange = 3
+        let text = WeeklyDigest.body(s, state: .normal)
+        XCTAssertTrue(text.contains(T("gp309.report.inRange", 3, 5)))
+        XCTAssertFalse(text.contains(T("p5.report.reached", 1, 5)))
+    }
+}
