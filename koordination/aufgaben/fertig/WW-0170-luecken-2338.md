@@ -8,6 +8,6 @@
 | Klasse und Modell | S (Opus) |
 | Abhängigkeiten | WW-0169 (gestapelt, PR 521) |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12.); Wiederwert-Strang |
-| Ergebnis | Sammel-PR 528 (WW-0170/0171), Wegwerf-Lauf 48196914447 grün (853 Tests); vorher zwei rote Läufe (Namensgleichheit ScanFailure, alter Wortsuch-Test), behoben |
+| Ergebnis | Sammel-PR 528 (WW-0170/0171), Wegwerf-Lauf 48196914447 grün (853 Tests); vorher zwei rote Läufe (Namensgleichheit ScanFailure, alter Wortsuch-Test), behoben; eingemischt (09.12., 6d940d64) |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026.
