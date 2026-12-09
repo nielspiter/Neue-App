@@ -116,3 +116,20 @@ enum ReturnSpeech {
         return held.text
     }
 }
+
+/// WW-0180: Wann eine Hinweis-Karte angesagt wird (reine Regel für `QuietNoticeCard`). Dauernde Karten (leerer Zustand,
+/// Ladenhüter, Fehler, den schon die Fehlerseite ansagt) setzen `announces: false` und bleiben still (WW-0123/0135);
+/// Hinweise, die beim Wechsel in eine andere App entstehen, warten auf die Rückkehr (WW-0170).
+enum NoticeSpeech: Equatable {
+    case silent
+    case now(String)
+    case onReturn(String)
+
+    static func decide(notice: QuietNotice, announces: Bool) -> NoticeSpeech {
+        guard announces else { return .silent }
+        let text = Announce.noticeText(notice)
+        guard !text.isEmpty else { return .silent }
+        return notice.speaksOnReturn ? .onReturn(text) : .now(text)
+    }
+}
+

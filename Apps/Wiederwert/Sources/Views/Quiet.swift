@@ -97,13 +97,14 @@ struct QuietNoticeCard: View {
         .accessibilityElement(children: .contain)
         // WW-0104: Ein Hinweis (auch ein Fehler) wird angesagt, sobald er erscheint.
         .onAppear {
-            guard announces else { return }
-            // WW-0170: Hinweise, die beim Verlassen der App entstehen, sagt `RootView` bei der Rückkehr an.
-            if notice.speaksOnReturn {
-                ReturnSpeech.hold(Announce.noticeText(notice))
-                ReturnSpeech.sayIfStillHere()  // WW-0173: erschien die Karte erst nach der Rückkehr, nicht verlieren
-            } else {
-                Announce.say(Announce.noticeText(notice))
+            // WW-0180: Entscheidung als reine Regel (`NoticeSpeech`), damit Tests das Verhalten prüfen statt Quelltext.
+            switch NoticeSpeech.decide(notice: notice, announces: announces) {
+            case .silent: break
+            case .now(let text): Announce.say(text)
+            case .onReturn(let text):
+                // WW-0170/0173: bei der Rückkehr sagen; erschien die Karte erst danach, nicht verlieren.
+                ReturnSpeech.hold(text)
+                ReturnSpeech.sayIfStillHere()
             }
         }
     }
