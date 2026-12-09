@@ -12,6 +12,7 @@ nur im xcresult des Laufs, das die CI nicht hochlädt; die Aussagen unten stütz
 | --- | --- | --- |
 | 48240171883 | `claude/gp-0276-lauf` | Tipp-Test grün (mit Scrollen, vor GP-0276); 4 Audit-Tests rot |
 | 48243165059 | `claude/gp-0278-lauf` | Tipp-Test ohne Scrollen grün (Karte oben, GP-0276); Beenden-Test grün; Export-Test rot (Navigation im Test, behoben); Rundgang: 4 Bildschirme je Aussehen erreicht, kein Absturz, rot nur wegen Audit-Meldungen (Audit dort entfernt, doppelt) |
+| 48249079864 | `claude/gp-0281-lauf` (rszyxa `83ded0cc` mit Kern-PR 557 + GP-0281) | Rundgang Stufe 1 grün; Audit weniger Meldungen: Bezahlseite 36 → 14, Kamera/Zustimmung 29 → 14, Heute mit Karte 90 → 44 (28 begründete Ausnahmen), Ergebnis 23 (3 Ausnahmen); Export-Test: Knopf erreicht, Teilen-Blatt nicht erkannt (Erkennung erweitert) |
 
 ## Bedienhilfen-Meldungen nach Herkunft
 
