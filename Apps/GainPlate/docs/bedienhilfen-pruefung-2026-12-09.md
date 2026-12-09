@@ -13,6 +13,7 @@ nur im xcresult des Laufs, das die CI nicht hochlädt; die Aussagen unten stütz
 | 48240171883 | `claude/gp-0276-lauf` | Tipp-Test grün (mit Scrollen, vor GP-0276); 4 Audit-Tests rot |
 | 48243165059 | `claude/gp-0278-lauf` | Tipp-Test ohne Scrollen grün (Karte oben, GP-0276); Beenden-Test grün; Export-Test rot (Navigation im Test, behoben); Rundgang: 4 Bildschirme je Aussehen erreicht, kein Absturz, rot nur wegen Audit-Meldungen (Audit dort entfernt, doppelt) |
 | 48249079864 | `claude/gp-0281-lauf` (rszyxa `83ded0cc` mit Kern-PR 557 + GP-0281) | Rundgang Stufe 1 grün; Audit weniger Meldungen: Bezahlseite 36 → 14, Kamera/Zustimmung 29 → 14, Heute mit Karte 90 → 44 (28 begründete Ausnahmen), Ergebnis 23 (3 Ausnahmen); Export-Test: Knopf erreicht, Teilen-Blatt nicht erkannt (Erkennung erweitert) |
+| 48262997723 | `claude/gp-0284b-lauf` (rszyxa mit Kern-PR 562, GP-0284 vor dem Nachtrag) | 18 Tests, 5 übersprungen, rot nur die 4 Audit-Tests; Export ohne Abo grün (keine Bezahlseite, App bleibt vorn; Teilen-Blatt nur Hinweis), Tipp-Test grün (3 Tipps), Rundgang Stufe 1 grün (0 Mängel); Audit: Bezahlseite 16, Kamera/Zustimmung 12, Heute mit Karte 28 (+28 Ausnahmen), Ergebnis 25 (3 Ausnahmen) |
 
 ## Bedienhilfen-Meldungen nach Herkunft
 
@@ -31,7 +32,8 @@ nur im xcresult des Laufs, das die CI nicht hochlädt; die Aussagen unten stütz
 | Wochenleiste: Tage und Zahlen „Dynamic Type partially unsupported“ | bewusst: `.dynamicTypeSize(...xxxLarge)`, sieben Kreise passen bei Bedienungshilfen-Größen nicht nebeneinander; jeder Tag hat einen eigenen Vorlesetext | **begründete Ausnahme** im Audit-Test (GP-0281, Absprache Koordinator): nur diese Elemente, nur diese Meldung, nur solange nicht abgeschnitten und Tippfläche ≥ 44 pt |
 | Ergebnis-Seite: „Ins Tagebuch eintragen“ Dynamic Type begrenzt | bewusst: fester Fuß wächst nur bis xxxLarge, damit er den Inhalt nicht verdeckt | **begründete Ausnahme** wie oben (GP-0281) |
 | Kontrast „failed“ bei Karte (Werte-Zeile, Hinweis), Fett-Knöpfen „Nein/Etwas/Viel“, Quellen-Zeile | **rechnerisch ok** (siehe unten); vermutlich Messung über halbdurchsichtigen Flächen oder während einer Animation | gemeldet, rechnerisch ok, nicht umgefärbt |
-| „Text clipped“ bei den Mengen-Knöpfen „Etwa die Hälfte“, „Menge ändern“ | echt: `lineLimit(1)` in einer Reihe | **behoben** (GP-0282: zwei Zeilen, erst dann kleiner) |
+| „Text clipped“ bei den Mengen-Knöpfen „Etwa die Hälfte“, „Menge ändern“ | echt: `lineLimit(1)` in einer Reihe | **behoben** (GP-0282, dann GP-0284: eine Reihe nur, wenn alles ganz passt, sonst zwei mal zwei; in 48262997723 nicht mehr gemeldet) |
+| „Dynamic Type partially unsupported“ bei „Etwa die Hälfte“, „Alles“, „Menge ändern“ (nur normale Größe) | echt: in der Reihe noch `lineLimit(1)` | Nachtrag in GP-0284 (PR 567, eingemischt): keine feste Zeilenzahl mehr; Beleg im nächsten Bedien-Lauf |
 | „Text clipped“ bei übrigen Texten (Fett-Hinweis, Mengen-Titel, „Foto-Entwurf“, „Für: Heute · …“, Karte, Datum) | im Code ohne feste Höhe oder Zeilengrenze (`fixedSize(vertical: true)`); vermutlich Text am Rand des sichtbaren Bereichs bzw. unter dem festen Fuß | offen bis Sichtprüfung |
 | „Contrast nearly passed“ | nur Hinweis (Absprache Koordinator) | – |
 
