@@ -130,7 +130,7 @@ final class FotoBisEintragUITests: XCTestCase {
             + (extra.isEmpty ? "" : " (einmalig dazu: " + extra.joined(separator: ", ") + ")")
             + " · \(seconds) s im Simulator (inkl. Wartezeiten des Tests)"
             + " · Einträge Heute \(entriesBefore) → \(entriesAfter) · „\(eatenBefore)“ → „\(eatenLabel(app))“"
-        print(summary)
+        QAProtokoll.melden(summary)
         let note = XCTAttachment(string: summary)
         note.name = "privat-tipps"
         note.lifetime = .keepAlways
