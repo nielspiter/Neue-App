@@ -15,10 +15,16 @@ struct EarningsView: View {
     @Environment(\.theme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(BadgeStore.self) private var badges
-    @Query(sort: \ClosetItem.createdAt) private var items: [ClosetItem]
+    /// WW-0192: Abfrage hängt am Zähler `reloadToken` (nach „Sicherung einlesen“ neu gestellt, siehe `StackReload`).
+    @Query private var items: [ClosetItem]
     @AppStorage(Achievements.goalKey) private var goalStored: Double = 0
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     let onScan: () -> Void
+
+    init(onScan: @escaping () -> Void, reloadToken: Int = 0) {
+        self.onScan = onScan
+        _items = Query(StackReload.descriptor(token: reloadToken, newestFirst: false))
+    }
 
     /// WW-0032 (nahe Fassung): Kennzahlen einmal gerechnet und gemerkt, bis sich ein Teil ändert.
     @State private var digestCache = EarningsDigestCache()

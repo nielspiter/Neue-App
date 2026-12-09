@@ -94,11 +94,14 @@ struct BackupView: View {
                 let outcome = try await StackBackup.read(url, container: context.container)
                 note = T("backup.read.done", outcome.added, outcome.skipped)
                 Haptics.success()
+                // WW-0192: Stapel und Einnahmen frisch lesen (iOS 17 übersieht sonst Teile aus dem Hintergrund-Kontext).
+                StackReload.postIfNeeded(added: outcome.added)
             } catch StackBackup.Failure.tooNew {
                 note = T("backup.tooNew")
             } catch StackBackup.Failure.partial(let saved) {
                 // WW-0151: Teilerfolg ehrlich melden; ein zweiter Versuch ergänzt nur, was fehlt.
                 note = BackupView.partialNote(saved: saved)
+                StackReload.postIfNeeded(added: saved)
             } catch {
                 note = T("backup.failed")
             }
