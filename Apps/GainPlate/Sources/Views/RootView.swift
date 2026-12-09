@@ -75,7 +75,13 @@ struct RootView: View {
                     // Neue Oberfläche (P3): schlankes Heute; die alte Seite bleibt für Fassung 1 (abschalten statt löschen).
                     if NewSurface.isOn {
                         NewTodayView(onAdd: { showEntryChoice = true }, pendingMeals: pendingMeals,
-                                     onOpenPending: { if !pendingMeals.isBooked($0.id), resumeScan == nil { resumeScan = $0 } })
+                                     onOpenPending: { if !pendingMeals.isBooked($0.id), resumeScan == nil { resumeScan = $0 } },
+                                     // GP-0266: Auftrag nur setzen, wenn die Ergebnis-Seite wirklich aufgeht (sonst bliebe er hängen).
+                                     onBookPending: { pending in
+                                         guard !pendingMeals.isBooked(pending.id), resumeScan == nil else { return }
+                                         Z2CardBook.requestBooking()
+                                         resumeScan = pending
+                                     })
                             // P4: gesicherte fertige Auswertungen nach einem Neustart wieder als Karte.
                             .onAppear { pendingMeals.restore() }
                     } else {
