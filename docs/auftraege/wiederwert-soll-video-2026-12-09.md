@@ -179,3 +179,11 @@ Folge für die Planung: Die Reihenfolge im Profil betrifft den Kern. Das geht nu
 - GainPlate: eigene Gruppentitel für Kern-Blöcke gehen heute nicht.
 - Kleinste Ergänzung (klein, eine Datei und Test): `layout: CoreSettingsLayout = .standard` mit Reihenfolge-Liste und optionalen Titeln je Kern-Block; fehlende Blöcke hängt der Kern hinten an, Pflicht-Inhalte sind nicht abwählbar. Von der Koordination freigegeben zur Vorbereitung auf eigenem Zweig, ohne eigenen Mac-Lauf; fährt im nächsten App-Paket mit, das sie nutzt.
 - Stand 21:31 UTC: Ergänzung steht auf Zweig `claude/konto1-kern-profil-reihenfolge` (von e4wcma), Commit fd2130c1, ohne Lauf, nicht eingefädelt; Übernahme nach rszyxa laut Kern-Strang ohne Konflikt. `layout: CoreSettingsLayout? = nil` (nil = bisheriges Verhalten), Blöcke app, subscription, privacy, health, help, legal; Titel je Block optional. Noch von keinem Mac übersetzt.
+
+## Beweislauf und Einfädeln WW-0190 bis WW-0193 (9.12., 22:56 UTC)
+
+- Lauf 48411026461, zweiter Anlauf (der erste bekam keinen Runner und zählt nicht): grün, 9 von 9 UI-Tests, Bedienhilfen 29 Befunde, 0 bestätigte neue; 7,1 bis 28,7 Sekunden je Foto.
+- „Zurück“ aus der Einstell-Hilfe: In allen drei geprüften Fällen verlässt „Zurück“ die Einstell-Hilfe (belegt durch die Textzeilen des Rundgangs; die zwei Bildschirmfotos liegen nur im Lauf-Ergebnis und wurden von niemandem angesehen). Nutzer hängen dort nicht fest. Die roten Läufe davor kamen vom eigenen Rundgang, der mitten in der Animation prüfte.
+- PR 588 nach e4wcma eingefädelt (Inhalt gleich Lauf-Stand in den Dateien des PR).
+- Für Nutzer sichtbar: Nach „Sicherung einlesen“ erscheinen die Teile ohne Neustart; im Profil fehlen Sparziel, Abend-Runde und „Begrüßung neu starten“ (Wunsch aus dem Video); oben steht „Wiederwert“ statt „Dein Stapel“; die Häkchen-Tafel ändert die zuletzt benutzte Börse nicht mehr.
+- Ohne Mac vorbereitet und noch nicht geprüft (`claude/konto1-ww-0194`): WW-0194 bis WW-0200.
