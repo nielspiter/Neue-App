@@ -157,3 +157,11 @@ Von der Koordination ergänzt und nachgerechnet (WCAG-Formel, gleiche Rechnung w
 - Dunkel balanceGood #63C785 → 8,50:1 / 7,50:1.
 
 Offen: Die acht Stufenfarben (dunkelgrün bis rot) müssen gegen den neuen Grund und Text neu geprüft werden; das macht der Strang beim Bau mit den vorhandenen Kontrast-Tests. Am Gerät gesehen hat diese Farben noch niemand.
+
+## Beweislauf und Einfädeln (9.12., 21:38 UTC)
+
+- Beweislauf 48406316568 auf `claude/gp-0298-kopf-sollbereich`, Kopf b8b4e57a (GP-0289 bis GP-0307): grün im ersten Versuch, „App bauen (GainPlate)“ erfolgreich.
+- PR 586 (Inhalt gleich dem Lauf-Stand, geprüft: kein Unterschied zu b8b4e57a) nach rszyxa eingefädelt.
+- Ab Werk sichtbar (nur neue Oberfläche, Stufe 2): neuer Kopf mit Woche und aufklappendem Monat, Bilanz-Karte, „Mahlzeit eintragen“, Menüleiste mit vier Bereichen und „Mahlzeiten“, Fortschritt (Gewichtsweg, BMI-Skala, Tageskalorien der Woche, Energiebilanz), Profil mit Plan zuerst, eigener Look, Suche mit 18 regionalen Wörtern.
+- Hinter Schaltern: `gp.targetRangeOn` AUS (ganzer Sollbereich samt „Ziel neu berechnen“ mit Bereich und harter Untergrenze), `gp.profilePlanCard` AUS, `gp.profileFlat` AUS; `gp.calendarYear` in diesem Stand noch AN (GP-0308 stellt auf AUS, noch nicht übersetzt, fährt im nächsten Paket mit). `LoseRules.released = false` unverändert.
+- Nicht geprüft: kein Mensch hat den Stand am Gerät gesehen; die Sichtprüfung durch Zugang 2 steht aus.
