@@ -190,3 +190,4 @@
 - 2026-12-09 05:15 UTC: Wächter-Runde. GP 3 Tipps belegt (545/547), GP-Fotolauf 48229555787 läuft, GP-Neubewertung vergeben; WW 549 eingemischt, WW-0179 Übergabe 1 Tipp vergeben.
 - 2026-12-09T05:43Z · Dauerlauf Wiederwert: WW-0178 eingemischt; WW-0179 PR 552 grün (Übergabe 1 Tipp); weiter mit WW-0180 (Wortsuch-Tests); Restkontingent nicht ablesbar
 - 2026-12-09 06:20 UTC: GP + WW angestoßen (beide warteten auf Läufe), Wächter gestartet, keine neuen Sperren; PR 551 + 552 eingemischt; Fotoläufe GP 48237633015, WW 48238294760; WW-0127..0137 + 0179 nach fertig/ (alle eingemischt).
+- 2026-12-09 07:15 UTC: GP + WW angestoßen (warteten auf Läufe), Wächter gestartet, keine neuen Sperren. Eingemischt: 553 (GP LIESMICH), 554 (WW LIESMICH), 555 (Kern Bedienhilfen e4wcma), 556 (GP Karte oben), 557 (Kern Bedienhilfen rszyxa). GP-Fotolauf 48248988906 läuft (Stand 83ded0cc). GP-0269–0274 nach fertig/.
