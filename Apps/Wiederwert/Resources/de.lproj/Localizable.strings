@@ -1212,3 +1212,4 @@
 "after.detail.unknown" = "Was bei der Börse steht, ist unbekannt (vor dem Merken übergeben).";
 "after.detail.unchanged" = "Seit der Übergabe unverändert.";
 "after.detail.changed" = "Geändert seit der Übergabe: %@";
+"queue.check.progress" = "Anzeige %1$d von %2$d";

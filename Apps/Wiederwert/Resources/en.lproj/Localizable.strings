@@ -1212,3 +1212,4 @@
 "after.detail.unknown" = "What the marketplace shows is unknown (handed over before it was remembered).";
 "after.detail.unchanged" = "Unchanged since handover.";
 "after.detail.changed" = "Changed since handover: %@";
+"queue.check.progress" = "Listing %1$d of %2$d";
