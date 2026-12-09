@@ -147,6 +147,27 @@ enum Z2Recalculate {
         return plan
     }
 
+    // MARK: GP-0315: Kapsel im Ergebnis
+
+    enum Badge: Equatable {
+        case recommended, atLimit
+
+        var titleKey: String { self == .recommended ? "gp315.badge.recommended" : "gp315.badge.atLimit" }
+    }
+
+    /// An der harten Untergrenze (auf 10 kcal genau, wegen der Rundung des Bereichs).
+    static func atHardLower(_ offsets: Z2TargetRange.Offsets, hardLower: Double) -> Bool {
+        hardLower > -Z2TargetRange.maxOffset && offsets.lower <= hardLower + 10
+    }
+
+    /// „An der Grenze“ an der harten Untergrenze oder mit Hinweis nach oben; „Empfohlen“ beim Vorschlag; sonst keine.
+    static func badge(offsets: Z2TargetRange.Offsets, suggestion: Z2TargetRange.Offsets, hardLower: Double,
+                      upperWarning: Bool) -> Badge? {
+        if upperWarning || atHardLower(offsets, hardLower: hardLower) { return .atLimit }
+        if abs(offsets.lower - suggestion.lower) <= 10, abs(offsets.upper - suggestion.upper) <= 10 { return .recommended }
+        return nil
+    }
+
     /// Fester Teil der Formel je Geschlecht (wie in `GainPlan.bmr`; nur für die Erklärung).
     static func sexTerm(_ sex: GainPlan.Sex) -> Int {
         let base: Double = GainPlan.bmr(sex: .male, weight: 0, heightCm: 0, age: 0) - 5

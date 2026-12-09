@@ -5524,3 +5524,10 @@
 "gp313.handle.value" = "%@ kcal from your need";
 /* GP-0314 */
 "gp314.range.raised" = "Your daily target is above the range right now for your protection. That is intended.";
+/* GP-0315: recalculate goal in two steps */
+"gp315.step1" = "Step 1 of 2 · Your details";
+"gp315.step2" = "Step 2 of 2 · Your result";
+"gp315.calculate" = "Calculate";
+"gp315.back" = "Back to your details";
+"gp315.badge.recommended" = "Recommended";
+"gp315.badge.atLimit" = "At the limit";

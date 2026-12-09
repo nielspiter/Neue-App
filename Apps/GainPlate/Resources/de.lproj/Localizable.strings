@@ -5524,3 +5524,10 @@
 "gp313.handle.value" = "%@ kcal zum Bedarf";
 /* GP-0314 */
 "gp314.range.raised" = "Dein Tagesziel liegt zum Schutz gerade über dem Bereich. Das ist so gewollt.";
+/* GP-0315: Ziel neu berechnen in zwei Schritten */
+"gp315.step1" = "Schritt 1 von 2 · Deine Angaben";
+"gp315.step2" = "Schritt 2 von 2 · Dein Ergebnis";
+"gp315.calculate" = "Berechnen";
+"gp315.back" = "Zurück zu den Angaben";
+"gp315.badge.recommended" = "Empfohlen";
+"gp315.badge.atLimit" = "An der Grenze";
