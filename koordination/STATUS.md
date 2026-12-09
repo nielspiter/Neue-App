@@ -188,3 +188,5 @@ Niels spricht nur mit Zugang 1; Zugang 1 steuert Apps und Apotheke. Je Bereich e
 > Vorrang Wiederwert), danach eigener PR nach rszyxa. Prüfläufe nur Kern-Tests auf `claude/konto1-kern-xxl-lauf` bzw.
 > `claude/konto1-kern-xxl-gp-lauf` (nie einmischen). Übernahme nach hebc7k mit dem nächsten Vereinen. Danach
 > KERN-QA-Auslöser-Simulator auf denselben Wegen.
+
+- 9.12. 08:15 UTC, Zugang 1: **Kontingent Konto 1 erschöpft** (Wochengrenze, Sitzungen melden „rejected“ bei Mehrverbrauch), Rückstellung 9.12. 10:00 UTC (11:00 Wien). GP- und WW-Dauerlauf stehen bis dahin; laufende CI-Läufe (GP-Fotolauf 48258727188, WW-Nachweis 48258616740, GP-Nachweis gp-0284-lauf) laufen weiter. Nach Absprache 7.12. (Umschalten ohne Rückfrage): Zugang 2 kann bis dahin Wiederwert/GainPlate-Pakete nehmen. Nicht „Mehr Nutzungsvolumen erhalten“ klicken. Ab 10:00 UTC beide Dauerläufe weiterschicken. PR 561 (Apps/GainPlate/APP.md) erst nach GP-Fotoablage einmischen.
