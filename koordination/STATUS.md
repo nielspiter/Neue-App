@@ -181,3 +181,10 @@ Niels spricht nur mit Zugang 1; Zugang 1 steuert Apps und Apotheke. Je Bereich e
 > Nachweis auf `claude/konto1-uebernahme-gp-lauf` (Merge-Stand, Lauf 48183821403), danach e4wcma.
 
 > **Übernahme GainPlate erledigt (8.12. 23:46 UTC, Zugang 1):** PR 517 (rszyxa ce863b0c + GP-0258/PR 518) in hebc7k b27deabb. Push-Lauf 48187918103 grün inkl. Kern-Tests (core=true) und App bauen (GainPlate). Wiederwert (e4wcma → hebc7k) folgt erst nach Niels' Ja zum Vermittler mit eBay (Fragebogen-Karte e-ebay, Block 9.–13.12.): e4wcma bringt proxy/src/ebay.ts + stream.ts mit, hebc7k veröffentlicht den Proxy. Konflikt ScanFlow.swift dann wie in docs/masterplan/intern/GainPlate-uebernahme-rszyxa-hebc7k.md lösen; Wiederwert in aktive_apps.txt.
+
+> **Kern-Ausnahme (9.12. 00:20 UTC, Kern-Sitzung Zugang 1, Auftrag Koordinator):** KERN-XXL-Kamera (Datenschutz-Satz an
+> der Kamera ab Bedienungshilfe-Größen höchstens 96 pt, sonst scrollbar; Text unverändert, normale Schrift unverändert;
+> Test `CapturePrivacyLineTests`) geht als gleicher Kern-Stand direkt in beide App-Zweige: PR 524 nach e4wcma (zuerst,
+> Vorrang Wiederwert), danach eigener PR nach rszyxa. Prüfläufe nur Kern-Tests auf `claude/konto1-kern-xxl-lauf` bzw.
+> `claude/konto1-kern-xxl-gp-lauf` (nie einmischen). Übernahme nach hebc7k mit dem nächsten Vereinen. Danach
+> KERN-QA-Auslöser-Simulator auf denselben Wegen.
