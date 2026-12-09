@@ -182,3 +182,12 @@ Zusätzlich unverändert: Die erste einzureichende Fassung nach Masterplan Nr. 1
 ## 7. Grenzen dieser Prüfung
 
 Nur Quelltext am Stand `6a79c78a` gelesen (eigener Worktree, `git show`); kein Bau, kein Simulator, kein Gerät. Läufe über die GitHub-Schnittstelle nachgesehen (Kopf-Stand, Job- und Schrittnamen, Ergebnis), nicht ihre Protokolle; Testzahlen 846/853 aus dem Auftrag übernommen. Inhaltsgleichheit der Nachweis-Stände per `git diff --quiet` geprüft. Die Fotos sind verschlüsselt; was sie zeigen, ist aus Schaltern abgeleitet. Aus dem Quelltext abgeleitet und nicht ausgeführt: das frühe Auslösen der Einrichtung (Nr. 1; setzt voraus, dass der Nutzer nach dem Scrollen zur Börsen-Karte den Hauptknopf erneut tippt), die Reihenfolge `onAppear`/`scenePhase` bei „App fehlt“ (Nr. 2; kann am Gerät auch gutmütig ausfallen), ob die Qualitätsseite von VoiceOver beim Erscheinen ohnehin vorgelesen wird (Nr. 4), ob `ViewThatFits` mit `frame(maxHeight: 96)` in der Kamera-Anordnung wie gedacht greift (Lücke 5 von 23:38). Die Doku-Dateien unter `docs/wiederwert/` habe ich nicht erneut gegen den Code geprüft. Zweig `konto1-ww-0172` nur genannt, nicht gelesen.
+
+## Nachtrag 9.12.2026 (Konto 1 Dauerlauf Wiederwert, nach Hinweis der Steuerung, selbst nachgeprüft)
+
+Die Aussage „Kern-Tests liefen in keinem gesehenen Lauf“ ist überholt. Die Kern-Tests liefen auf Nachweis-Zweigen:
+
+- Kern-PR 524 (Kamera-Satz bei sehr großer Schrift): Lauf 48192849148, Zweig `claude/konto1-kern-xxl-lauf` @ `a621577d`, Job „Kern-Tests“ grün (89 Tests, 0 Fehler). Der Stand enthält `Packages/PhotoCore/Tests/PhotoCoreTests/CapturePrivacyLineTests.swift` (3 Tests); einzeln im Log nicht sichtbar, weil die CI nur die letzten 80 Zeilen der Ausgabe behält.
+- Kern-PR 526 (QA-Auslöser): Lauf 48195085328, Zweig `claude/konto1-kern-qa-ausloeser-lauf` @ `b0d944f5`, „Kern-Tests“ und „App bauen (Wiederwert)“ grün; `SimulatedShutterTests` beide Tests im Log „passed“.
+
+Damit sind 524 und 526 nachgewiesen. An den Punktzahlen ändert das nichts (sie hingen nicht daran).
