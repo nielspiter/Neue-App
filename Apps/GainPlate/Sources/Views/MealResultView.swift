@@ -1113,10 +1113,15 @@ struct MealResultView: View {
                         withAnimation(.snappy) { eaten = option }
                         if option == .custom { portionFocus += 1 }
                     } label: {
+                        // GP-0282 (Bedienhilfen-Prüfung 9.12.: „Text clipped“ bei „Etwa die Hälfte“, „Menge ändern“): zwei Zeilen
+                        // statt Abschneiden; erst danach kleiner.
                         Text(option.title)
                             .font(GPText.section.font)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.center)
+                            .minimumScaleFactor(0.8)
+                            .padding(.horizontal, 4)
+                            .padding(.vertical, 6)
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .gpChoice(on)
                     }
