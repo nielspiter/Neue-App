@@ -4,8 +4,8 @@ import PhotoCore
 /// GP-0245 (SOLL.md „Hauptaufgabe mit Tippern“, G-23 „höchstens drei Aktionen“; Auftrag Koordinator 8.12.): In Stufe 2
 /// öffnet die Mitte der Menüleiste direkt die Kamera, wenn eine Foto-Schätzung möglich ist. Die übrigen Wege aus dem
 /// Plus-Blatt (E13: Strichcode, Suchen, Gemerkte) stehen dort als Reihe unter dem Auslöser (Kern
-/// `ScanFlowConfig.alternateEntries`, PR 488). Foto nach Code: Mitte, Auslöser, Eintragen = 3 Tipper (gemessen 9.12.: 4, weil das Ergebnis als Karte auf
-/// „Heute“ landet, GP-0263/GP-0266); die anderen Wege bleiben bei
+/// `ScanFlowConfig.alternateEntries`, PR 488). Foto: Mitte, Auslöser, „Eintragen“ auf der Karte = 3 Tipper (gemessen 9.12., UI-Test GP-0263/GP-0267;
+/// Karte mit Werten GP-0266); die anderen Wege bleiben bei
 /// 2 (Mitte, Weg). Ohne Test/Premium oder an der Tagesgrenze öffnet die Mitte wie bisher das Plus-Blatt, damit die freien
 /// Wege nie hinter einem Kaufhinweis liegen. Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)`.
 enum Z2MiddleCamera {
