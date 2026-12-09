@@ -5553,3 +5553,8 @@
 "gp321.capsule" = "%@ kcal left";
 "gp321.editRange" = "Change target range";
 "gp321.mealShare" = "Covers %d%% of what is left today";
+/* GP-0323: preview profile rank 1 */
+"gp323.section.about" = "About you";
+"gp323.section.app" = "You and the app";
+"gp323.section.data" = "Your data";
+"gp323.section.help" = "Help and legal";

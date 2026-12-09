@@ -214,6 +214,7 @@ struct NewProfileView: View {
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     /// Stufe 2 (GP-0026): Gruppen, einheitliche Symbole, Datenkarte. Ab Werk aus.
     @AppStorage(SurfaceStyle.stage2DefaultsKey) private var stage2 = SurfaceStyle.stage2Default
+    @AppStorage(Z2PreviewFlags.profileGroupsKey) private var previewGroups = false
     @State private var opened: NewProfileRows.Row?
     /// Direktlink auf eine Einstellungsseite (wie im alten Plan).
     @State private var settingsTarget: SettingsRoute?
@@ -333,7 +334,19 @@ struct NewProfileView: View {
         if cardShown {
             Z2ProfilePlanCardView(protection: gate.protection, showsRangeLink: true)
         }
-        ForEach(Z2ProfileFlat.rows(visible, cardShown: cardShown, protection: gate.protection)) { row in
+        let flatRows: [NewProfileRows.Row] = Z2ProfileFlat.rows(visible, cardShown: cardShown, protection: gate.protection)
+        ForEach(flatRows) { row in
+            // GP-0323 (Vorschau „Profil Platz 1“): Gruppentitel.
+            if previewGroups, let key = Z2ProfileFlat.titleKey(before: row, in: flatRows) {
+                Text(T(key))
+                    .font(.footnote.weight(.semibold))
+                    .textCase(.uppercase)
+                    .foregroundStyle(style.secondaryText.color)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, style.spacing.xs)
+                    .padding(.top, style.spacing.s)
+                    .accessibilityAddTraits(.isHeader)
+            }
             if row == .data { dataCard }
             rowCard(row)
             // Zusatzkarten bleiben bei ihrer Zeile (nichts fällt weg).

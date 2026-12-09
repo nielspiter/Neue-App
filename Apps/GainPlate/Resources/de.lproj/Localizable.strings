@@ -5553,3 +5553,8 @@
 "gp321.capsule" = "Noch %@ kcal";
 "gp321.editRange" = "Sollbereich ändern";
 "gp321.mealShare" = "Deckt %d %% von dem, was heute noch frei ist";
+/* GP-0323: Vorschau Profil Platz 1 */
+"gp323.section.about" = "Über dich";
+"gp323.section.app" = "Du und die App";
+"gp323.section.data" = "Deine Daten";
+"gp323.section.help" = "Hilfe und Rechtliches";
