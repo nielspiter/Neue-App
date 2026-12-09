@@ -132,6 +132,7 @@ struct Z2RecalculateView: View {
         } else if let plan = preview.plan, let range = preview.range {
             VStack(alignment: .leading, spacing: style.spacing.s) {
                 Text(T("gp302.result")).font(.headline).foregroundColor(style.primaryText.color)
+                    .accessibilityAddTraits(.isHeader)
                 resultLine(T("gp302.bmr"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(preview.bmrKcal))))
                 resultLine(T("gp300.goal.need"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(range.need))))
                 resultLine(T("gp302.target"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(plan.kcalTarget))))

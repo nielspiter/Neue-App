@@ -64,6 +64,7 @@ struct Z2ProfilePlanCardView: View {
         if let range {
             VStack(alignment: .leading, spacing: style.spacing.s) {
                 Text(T("gp304.title")).font(.headline).foregroundColor(style.primaryText.color)
+                    .accessibilityAddTraits(.isHeader)
                 if Z2TargetRange.reminderOn(),
                    Z2TargetRange.needsRecalculation(latestKg: weights.first?.kg,
                                                     referenceKg: Z2TargetRange.referenceKg(plan: planStore.plan)) {

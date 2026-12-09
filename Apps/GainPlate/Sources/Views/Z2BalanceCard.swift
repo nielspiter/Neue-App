@@ -79,6 +79,7 @@ struct Z2BalanceCard: View {
     private var intakePage: some View {
         VStack(alignment: .leading, spacing: style.spacing.m) {
             Text(T("gp291.page.intake")).font(.headline).foregroundColor(style.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
             HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
                 Text(number(values.eaten, approx: values.hasEstimates))
                     .font(.system(size: bigNumber, weight: .bold, design: style.numberDesign))
@@ -96,6 +97,7 @@ struct Z2BalanceCard: View {
     private var burnPage: some View {
         VStack(alignment: .leading, spacing: style.spacing.m) {
             Text(T("gp291.page.burn")).font(.headline).foregroundColor(style.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
             HStack(alignment: .top, spacing: style.spacing.s) {
                 column(T("gp291.burned"), values.burned.map { number($0) } ?? "–", symbol: "flame")
                 VStack(alignment: .leading, spacing: style.spacing.xs) {
@@ -121,6 +123,7 @@ struct Z2BalanceCard: View {
                 Text(T("gp291.scale.title"))
                     .font(.headline)
                     .foregroundColor(style.primaryText.color)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: style.spacing.s)
                 deltaLabel
             }

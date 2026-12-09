@@ -137,6 +137,7 @@ struct Z2GoalRangeView: View {
     private func needCard(_ range: Z2TargetRange.Range) -> some View {
         VStack(alignment: .leading, spacing: style.spacing.xs) {
             Text(T("gp300.goal.need")).font(.headline).foregroundColor(style.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
             Text(Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(range.need))))
                 .font(.system(.title2, design: style.numberDesign).weight(.bold))
                 .monospacedDigit()
@@ -153,6 +154,7 @@ struct Z2GoalRangeView: View {
     private func rangeCard(_ range: Z2TargetRange.Range) -> some View {
         VStack(alignment: .leading, spacing: style.spacing.s) {
             Text(T("gp300.goal.range")).font(.headline).foregroundColor(style.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
             Text(Z2Units.relabel(T("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high))))
                 .font(.system(.title3, design: style.numberDesign).weight(.bold))
                 .monospacedDigit()
