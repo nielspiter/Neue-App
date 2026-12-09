@@ -1,8 +1,9 @@
 // WW-0181: Gerätepunkte im Simulator vorbereiten (Auftrag Steuerung 9.12., Bewertung: A19 nur am Gerät belegt).
 //     (WW-0185: geprüft wird erst 2 s nach dem Erscheinen, damit keine Einblendung mitgemessen wird.)
 //  1. Bedienhilfen-Prüfung von Apple (`performAccessibilityAudit`, iOS 17) auf den Hauptseiten der neuen Oberfläche, je in
-//     hell, dunkel und größter Schrift. Erste Fassung: nur Befunde sammeln und am Ende als „QA-A11Y …“-Zeilen ausgeben
-//     (kein Abbruch), damit die vollständige Liste in einem Lauf sichtbar wird; behoben wird in einem eigenen Paket.
+//     hell, dunkel und größter Schrift. Alle Befunde werden gesammelt und am Ende als „QA-A11Y …“-Zeilen ausgegeben.
+//     Seit WW-0188 scheitert der Test an neuen echten Befunden: „Contrast failed“ und „Text clipped“ frei auf der Seite,
+//     der nicht in `knownClipped` steht.
 //  2. Beenden während der Auswertung: App wird beim Warten auf das Ergebnis beendet und neu gestartet; sie muss sauber
 //     im Stapel starten, ohne hängenden Zustand.
 // Start mit `-qaReset YES`, Kamera `-qaShutter YES`, Beispiel-Ergebnis ohne Netz. Eigenes Ziel, nicht in der normalen CI.
@@ -26,6 +27,16 @@ final class PruefBedienhilfenUITests: XCTestCase {
     }
 
     /// Reiter der Menüleiste (Kern, `TabShell`): kommen auf jeder Seite vor und sind Sache des Kerns; einmal zählen reicht.
+    /// WW-0188: Bekannte „abgeschnitten“-Meldungen ohne Grenze im Aufbau (Lauf 48299924469, 19 freie in 7 Texten). Keiner
+    /// dieser Texte hat eine Zeilengrenze oder einen Zuschnitt, alle nutzen Systemschrift und dürfen in die Höhe wachsen;
+    /// gemeldet werden sie in allen Aussehen, auch einzeilig mit 20 pt Höhe. Sie gelten als Prüf-Irrtum, bis ein Gerät
+    /// etwas anderes zeigt. Jede neue freie Meldung lässt den Test scheitern.
+    static let knownClipped: [String] = [
+        "Fotografiere ein Teil, Wiederwert schreibt", "Teil fotografieren", "Lindholm Strick", "Klassischer Aran-Pullover",
+        "Bei Kleinanzeigen einstellen", "Der erste Tipper legt", "Den Titel schlägt die App", "Preis kopieren und",
+        "Nicht angeben",
+    ]
+
     private static let tabLabels: Set<String> = ["„Stapel“", "„Angebot prüfen“", "„Fotografieren“", "„Einnahmen“", "„Profil“"]
 
     override class func tearDown() {
@@ -108,6 +119,7 @@ final class PruefBedienhilfenUITests: XCTestCase {
         _ = app.wait(for: .runningForeground, timeout: 5)
         Thread.sleep(forTimeInterval: 2.0)
         var found = 0
+        var fresh: [String] = []  // WW-0188: neue echte Befunde, an denen der Test scheitert
         try app.performAccessibilityAudit(for: .all) { issue in
             found += 1
             Self.types[issue.compactDescription, default: 0] += 1
@@ -128,6 +140,9 @@ final class PruefBedienhilfenUITests: XCTestCase {
                 else if bars.contains(where: { $0.intersects(frame) }) { kind = "am Leistenrand" }
                 else { kind = "frei" }
                 Self.places[kind, default: 0] += 1
+                if kind == "frei", !Self.knownClipped.contains(where: { el.label.hasPrefix($0) }) {
+                    fresh.append("abgeschnitten „\(el.label.prefix(60))“")
+                }
                 place = " [\(kind) \(Int(frame.minY))+\(Int(frame.height)) t\(el.elementType.rawValue)]"
             }
             let detail = "\(issue.compactDescription)\(place) – \(element.prefix(60)) (\(screen), \(look.rawValue))"
@@ -135,8 +150,10 @@ final class PruefBedienhilfenUITests: XCTestCase {
             if screen == "Ergebnis", issue.auditType == .contrast {
                 Self.resultContrast.append("\(look.rawValue) \(element.prefix(40)): \(issue.detailedDescription.prefix(110))")
             }
+            if issue.compactDescription == "Contrast failed" { fresh.append("Kontrast \(element.prefix(60))") }
             return true  // erst sammeln (siehe Kopf), nicht abbrechen
         }
+        XCTAssertTrue(fresh.isEmpty, "Neue Bedienhilfen-Befunde (\(screen), \(look.rawValue)): \(fresh)")
         Self.lines.append("\(look.rawValue) \(screen): \(found) Befund(e)")
     }
 
