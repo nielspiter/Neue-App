@@ -80,7 +80,7 @@ struct AIConsentView: View {
                 DisclosureGroup(L("consent.details")) {
                     Text(L("consent.details.text"))
                         .font(theme.font(.subheadline))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.readableSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.top, 8)
@@ -90,7 +90,7 @@ struct AIConsentView: View {
                 if let note {
                     Label(note, systemImage: "exclamationmark.shield")
                         .font(theme.font(.footnote))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.readableSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -108,8 +108,8 @@ struct AIConsentView: View {
             } label: {
                 Image(systemName: "xmark")
                     .font(.body.weight(.bold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 40, height: 40)
+                    .foregroundStyle(Color.readableSecondary)
+                    .frame(width: 44, height: 44)
                     .background(.thinMaterial, in: Circle())
             }
             .padding(.leading, 16)
@@ -126,6 +126,8 @@ struct AIConsentView: View {
                 .foregroundStyle(theme.onAccent)
                 .frame(width: 64, height: 64)
                 .background(theme.actionFill, in: RoundedRectangle(cornerRadius: min(theme.cornerRadius, 22), style: .continuous))
+                // Nur Schmuck: Die Überschrift daneben sagt alles.
+                .accessibilityHidden(true)
             Text(L("consent.title"))
                 .font(theme.heading(.title2))
                 .multilineTextAlignment(centered ? .center : .leading)
@@ -147,7 +149,7 @@ struct AIConsentView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text(point.detail)
                     .font(theme.font(.body))
-                    .foregroundStyle(.primary.opacity(0.8))
+                    .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -181,12 +183,15 @@ struct AIConsentView: View {
                 .buttonStyle(.secondary)
             Text(L("consent.fine"))
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.readableSecondary)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 22)
         .padding(.top, 12)
         .padding(.bottom, 8)
-        .background(.bar)
+        // Undurchsichtig wie die Kaufleiste: der Hinweis darauf liegt nie über durchscheinendem Inhalt.
+        .background(Color(uiColor: .systemBackground))
+        .overlay(alignment: .top) { Divider() }
     }
 }

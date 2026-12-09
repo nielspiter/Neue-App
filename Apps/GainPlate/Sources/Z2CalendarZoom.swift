@@ -73,6 +73,39 @@ enum Z2CalendarZoom {
         return 0
     }
 
+    /// GP-0292 (Soll-Video 9.12.2026, Paket 2): Kalender klappt auf „Heute“ an Ort und Stelle auf. Ein Tipp auf den
+    /// Kalender-Knopf geht Woche → Monat → Jahr → wieder Woche (zugeklappt).
+    static func nextInline(_ zoom: Zoom) -> Zoom {
+        switch zoom {
+        case .week: return .month
+        case .month: return .year
+        case .year: return .week
+        }
+    }
+
+    /// GP-0298 (Rückmeldung Niels 9.12., Teil 1): Das Kalender-Symbol klappt nur zwischen Woche und Monat; vom Jahr geht
+    /// es wieder zu. Das Jahr erreicht man im Monat über die Überschrift (wie im iPhone-Kalender), falls eingeschaltet.
+    static func toggled(_ zoom: Zoom) -> Zoom { zoom == .week ? .month : .week }
+
+    /// Schalter für die Jahresansicht (Niels: „nur, wenn das Aufklappen sauber geht“). Ab Werk an, abschaltbar.
+    static let yearKey = "gp.calendarYear"
+
+    static func yearOn(defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: yearKey) == nil ? true : defaults.bool(forKey: yearKey)
+    }
+
+    /// Tipp auf die Überschrift: Monat → Jahr (nur mit Schalter), Jahr → Monat; die Woche bleibt Woche.
+    static func headerTapped(_ zoom: Zoom, yearOn: Bool) -> Zoom {
+        switch zoom {
+        case .month: return yearOn ? .year : .month
+        case .year: return .month
+        case .week: return .week
+        }
+    }
+
+    /// Aufgeklappt heißt: Monat oder Jahr; „Woche“ ist die bisherige Leiste.
+    static func isExpanded(_ zoom: Zoom) -> Bool { zoom != .week }
+
     static let keys: [String] = ["gp181.title", "gp181.open", "gp181.open.hint", "gp181.zoom.week", "gp181.zoom.month",
                                  "gp181.zoom.year", "gp181.prev", "gp181.next", "gp181.today", "gp181.week.hint"]
 }

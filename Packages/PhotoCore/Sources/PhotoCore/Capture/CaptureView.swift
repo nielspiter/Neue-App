@@ -94,7 +94,7 @@ struct CaptureView: View {
                                 .font(.footnote.weight(.semibold))
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 7)
-                                .background(.ultraThinMaterial, in: Capsule())
+                                .background(Self.scrim, in: Capsule())
                         }
                     }
                     .padding(.horizontal, 16)
@@ -238,9 +238,12 @@ struct CaptureView: View {
                 if let freeScansLeft {
                     Text(L("capture.freeLeft", freeScansLeft))
                         .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.center)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 7)
-                        .background(.ultraThinMaterial, in: Capsule())
+                        .background(Self.scrim, in: Capsule())
                 }
                 Spacer()
                 circleButton(camera.flashOn ? "bolt.fill" : "bolt.slash.fill", label: L("capture.flash")) {
@@ -250,8 +253,12 @@ struct CaptureView: View {
             }
             Text(currentExtra?.title ?? title)
                 .font(theme.font(.headline, weight: .semibold))
+                .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
-                .shadow(color: .black.opacity(0.5), radius: 4)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 6)
+                .background(Self.scrim, in: Capsule())
             if loadFailed {
                 hint(L("capture.loadFailed"))
             } else if let extra = currentExtra {
@@ -266,6 +273,14 @@ struct CaptureView: View {
         .padding(.horizontal, 16)
         .padding(.top, 8)
     }
+
+    /// Dunkle, undurchsichtige Fläche hinter weißer Schrift und Knöpfen auf dem Kamerabild. Undurchsichtig, damit der
+    /// Kontrast nicht vom Foto dahinter abhängt: Weiß darauf etwa 18:1 (rechnerisch: `ReadabilityTests`). Die halb
+    /// durchsichtige Fassung (60 % Schwarz) meldete der Bedienhilfen-Audit von Wiederwert weiter als zu schwach.
+    /// Schrift auf dieser Fläche setzt ihre weiße Farbe jeweils selbst (`.foregroundStyle(.white)` am Text), nicht nur
+    /// geerbt von außen: Der Bedienhilfen-Audit wertete nur den Text mit eigener Farbe als ausreichend (Wiederwert-Lauf
+    /// 48258616740).
+    static let scrim = Color(red: 0.08, green: 0.08, blue: 0.09)
 
     /// Wie viel Höhe der Datenschutz-Satz bekommt. Normale Schrift: so viel er braucht (wie bisher). Ab den
     /// Bedienungshilfe-Größen höchstens `maxHeight`; passt der Satz nicht hinein, wird er in dieser Fläche gescrollt.
@@ -304,20 +319,24 @@ struct CaptureView: View {
     private var privacyLabel: some View {
         Label(privacyLineText, systemImage: "lock.fill")
             .font(theme.font(.caption2, weight: .medium))
-            .foregroundStyle(.white.opacity(0.85))
+            .foregroundStyle(.white)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 28)
-            .shadow(color: .black.opacity(0.5), radius: 3)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Self.scrim, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .padding(.horizontal, 18)
     }
 
     private func hint(_ text: String) -> some View {
         Text(text)
             .font(theme.font(.subheadline))
+            .foregroundStyle(.white)
             .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(Self.scrim, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     private var bottomControls: some View {
@@ -328,12 +347,20 @@ struct CaptureView: View {
                 moreShotsChip
             }
             if shots.isEmpty, let descriptionPrompt {
-                TextField("", text: $userDescription, prompt: Text(descriptionPrompt).foregroundStyle(.white.opacity(0.6)))
+                // Bricht um statt den Hinweis abzuschneiden (bis drei Zeilen); Zeilenschalter beendet die Eingabe wie bisher.
+                TextField("", text: $userDescription, prompt: Text(descriptionPrompt).foregroundStyle(.white.opacity(0.6)), axis: .vertical)
+                    .lineLimit(1...3)
                     .focused($descriptionFocused)
                     .submitLabel(.done)
+                    .onChange(of: userDescription) { _, text in
+                        guard text.contains("\n") else { return }
+                        userDescription = text.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces)
+                        descriptionFocused = false
+                    }
+                    .accessibilityLabel(descriptionPrompt)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
-                    .background(.ultraThinMaterial, in: Capsule())
+                    .background(Self.scrim, in: Capsule())
                     .padding(.horizontal, 24)
             }
             HStack {
@@ -341,7 +368,7 @@ struct CaptureView: View {
                     Image(systemName: "photo.on.rectangle")
                         .font(.title2)
                         .frame(width: 56, height: 56)
-                        .background(.ultraThinMaterial, in: Circle())
+                        .background(Self.scrim, in: Circle())
                 }
                 .accessibilityLabel(L("capture.library"))
                 Spacer()
@@ -364,7 +391,7 @@ struct CaptureView: View {
                         Image(systemName: "arrow.triangle.2.circlepath.camera")
                             .font(.title2)
                             .frame(width: 56, height: 56)
-                            .background(.ultraThinMaterial, in: Circle())
+                            .background(Self.scrim, in: Circle())
                     }
                     .opacity(camera.status == .ready ? 1 : 0)
                     .accessibilityLabel(L("capture.switch"))
@@ -392,7 +419,7 @@ struct CaptureView: View {
                         .font(.body.weight(.semibold))
                         .padding(.horizontal, 18)
                         .frame(minHeight: 44)
-                        .background(.ultraThinMaterial, in: Capsule())
+                        .background(Self.scrim, in: Capsule())
                 }
             }
             // Weitere Wege ohne Foto als Reihe (z. B. Strichcode, Suchen, Gemerkte), ein Tipp bis zum Ziel.
@@ -440,9 +467,11 @@ struct CaptureView: View {
             .padding(.horizontal, 14)
             .padding(.vertical, inLine ? 0 : 8)
             .frame(maxWidth: inLine ? nil : .infinity, minHeight: 44)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .foregroundStyle(.white)
+            .background(Self.scrim, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
+        .buttonStyle(.plain)
         .accessibilityLabel(entry.title)
     }
 
@@ -456,15 +485,16 @@ struct CaptureView: View {
                 .font(theme.font(.subheadline, weight: .semibold))
                 .foregroundStyle(wantsMoreShots ? theme.onAccent : .white)
                 .padding(.horizontal, 14)
-                .frame(height: 38)
+                .frame(minHeight: 44)
                 .background {
                     if wantsMoreShots {
                         Capsule().fill(theme.actionFill)
                     } else {
-                        Capsule().fill(.ultraThinMaterial)
+                        Capsule().fill(Self.scrim)
                     }
                 }
         }
+        .buttonStyle(.plain)
         .accessibilityAddTraits(wantsMoreShots ? .isSelected : [])
     }
 
@@ -507,7 +537,7 @@ struct CaptureView: View {
             .padding(.leading, 4)
         }
         .padding(8)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(Self.scrim, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 
@@ -515,8 +545,8 @@ struct CaptureView: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.body.weight(.bold))
-                .frame(width: 42, height: 42)
-                .background(.ultraThinMaterial, in: Circle())
+                .frame(width: 44, height: 44)
+                .background(Self.scrim, in: Circle())
         }
         .accessibilityLabel(label)
     }

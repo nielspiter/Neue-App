@@ -1105,25 +1105,38 @@ struct MealResultView: View {
 
     /// Alles · Etwa die Hälfte · Menge ändern, je ein Tipp.
     private var eatenChips: some View {
-            HStack(spacing: Z2PhotoContrast.chipSpacing(stage2: Z2PhotoContrast.isStage2)) {
-                ForEach(EatenShare.allCases) { option in
-                    let on = eaten == option
-                    Button {
-                        Haptics.tick()
-                        withAnimation(.snappy) { eaten = option }
-                        if option == .custom { portionFocus += 1 }
-                    } label: {
-                        Text(option.title)
-                            .font(GPText.section.font)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .gpChoice(on)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
-                }
-            }
+        // GP-0285 (Lauf 48284301600): mit ViewThatFits meldete die Bedienhilfen-Prüfung weiter „Dynamic Type teilweise“.
+        // Darum feste Anordnung nach Schriftgröße: bis „groß“ in einer Reihe (Wörter dürfen umbrechen, nichts wird
+        // abgeschnitten), bei Bedienungshilfen-Größen untereinander.
+        let spacing: CGFloat = Z2PhotoContrast.chipSpacing(stage2: Z2PhotoContrast.isStage2)
+        let layout: AnyLayout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: spacing))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: spacing))
+        return layout {
+            ForEach(EatenShare.allCases) { option in eatenChip(option) }
+        }
+    }
+
+    private func eatenChip(_ option: EatenShare) -> some View {
+        let on = eaten == option
+        return Button {
+            Haptics.tick()
+            withAnimation(.snappy) { eaten = option }
+            if option == .custom { portionFocus += 1 }
+        } label: {
+            Text(option.title)
+                .font(GPText.section.font)
+                // GP-0285: weder feste Zeilenzahl noch feste Breite (beides wertet die Bedienhilfen-Prüfung als „Dynamic Type
+                // teilweise“, Lauf 48278926363). Lange Wörter brechen um, die Anordnung kommt aus `eatenChips`.
+                .fixedSize(horizontal: false, vertical: true)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .gpChoice(on)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private func renderShare() {

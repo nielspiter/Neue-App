@@ -61,6 +61,8 @@ final class FotoBisEintragUITests: XCTestCase {
 
         // 1. Mitte
         let mid = try XCTUnwrap(first(app, middle, timeout: 20), "Mittelknopf nicht gefunden")
+        // A16: Zeit vom Tipp auf die Mitte bis zum gespeicherten Eintrag, im Simulator (kein Gerät, kein Vergleich).
+        let startedAt = Date()
         taps.append(mid.label)
         mid.tap()
         shot(app, "privat-tipps-01-mitte")
@@ -120,13 +122,15 @@ final class FotoBisEintragUITests: XCTestCase {
             if back, estimatedEntries(app) > entriesBefore || eatenLabel(app) != eatenBefore { reached = true }
         }
         let entriesAfter = estimatedEntries(app)
+        let seconds = Int(Date().timeIntervalSince(startedAt).rounded())
         let screen3 = reached ? "" : " " + dumpScreen(app, "nicht gespeichert")
         shot(app, "privat-tipps-ziel")
 
         let summary = "QA-TIPPS \(taps.count): " + taps.joined(separator: " → ")
             + (extra.isEmpty ? "" : " (einmalig dazu: " + extra.joined(separator: ", ") + ")")
+            + " · \(seconds) s im Simulator (inkl. Wartezeiten des Tests)"
             + " · Einträge Heute \(entriesBefore) → \(entriesAfter) · „\(eatenBefore)“ → „\(eatenLabel(app))“"
-        print(summary)
+        QAProtokoll.melden(summary)
         let note = XCTAttachment(string: summary)
         note.name = "privat-tipps"
         note.lifetime = .keepAlways
@@ -153,15 +157,15 @@ final class FotoBisEintragUITests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label CONTAINS %@", ", geschätzt,")).count
     }
 
-    /// Erster treffbarer Knopf, dessen Beschriftung mit einem der Anfänge beginnt.
+    /// Erster treffbarer Knopf, dessen Beschriftung mit einem der Anfänge beginnt. Bewusst ohne Scrollen: Bei normaler Schrift
+    /// muss „Ins Tagebuch eintragen“ nach dem Foto sofort sichtbar sein (GP-0276); ein Rückfall fällt so auf.
     private func first(_ app: XCUIApplication, _ prefixes: [String], timeout: TimeInterval) -> XCUIElement? {
         let end = Date().addingTimeInterval(timeout)
         repeat {
             dismissAlerts()
             for prefix in prefixes {
-                let match = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).allElementsBoundByIndex
-                    .first { $0.exists && $0.isHittable }
-                if let match { return match }
+                let all = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).allElementsBoundByIndex
+                if let match = all.first(where: { $0.isSafelyHittable }) { return match }
             }
             _ = app.buttons.firstMatch.waitForExistence(timeout: 0.5)
         } while Date() < end

@@ -130,6 +130,17 @@ Teil des Technik-Rundgangs vor der Freigabe (Messlatte Nr. 11), kein Auftrag an 
    Aufbewahrung von Anfragen, nur der kurze Zähler für die Begrenzung.
 6. Geräte-Kennung: bleibt nach Löschen und Neuinstallation gleich (Schlüsselbund) – so wie hier beschrieben.
 
+Stand im Simulator (9.12.2026, GP-0283; ersetzt die Prüfung am Gerät nicht):
+- Zu 1: Felder und Kopfzeilen der App sind abgedeckt. `Tests/DataSheetTests.swift` fängt Foto-, Text-, Foto-Art-, Link-, Such- und
+  Strichcode-Anfragen per `URLProtocol` ab und vergleicht sie mit einer Erlaubt-Liste; `services` prüft
+  `Z2Gp0250DataSheetConsentTests`, `scene_size` prüft `DepthSensorTests`. Offen am Gerät: was iOS selbst beilegt.
+- Zu 2: Ohne Zustimmung geht nichts an den Vermittler (`Z2Gp0250DataSheetConsentTests.testWithoutConsentNothingLeaves`).
+  Seit GP-0263 belegen die UI-Tests (`FotoBisEintragUITests`, `BeendenWaehrendAuswertungUITests`), dass die Mitte erst die
+  Zustimmungsseite zeigt und dann die Kamera; einen Netzaufruf messen sie nicht. Offen am Gerät: Siri/Kurzbefehl.
+- Zu 3: Die Regel „ab 2 Zeichen“ steht in `NewSearchLogic.minQueryLength` und ist getestet (`NewSearchLogicTests`). Die
+  Tipp-Pause (0,45 s) steckt in der Ansicht und ist ohne Gerät-Mitschnitt nicht messbar.
+- Zu 4 bis 6: nur am Gerät bzw. im Cloudflare-Konto.
+
 Ergebnis: Zwei Lücken im Datenblatt geschlossen (Beschreibung zum Foto, App-Schlüssel); dazu das Land als Suchfilter. Kein Weg sendet Gewicht, Körpermaße, Alter, Ziel oder Tagebuch. Offen bis zur Freigabe: Mitschnitt am echten iPhone (Netzwerk-Protokoll) bestätigt die Liste.
 
 Wann: nur nach der Zustimmungs-Seite (beim Text: nach „Einverstanden, schätzen“, gleiche Zustimmung) (Kern-Runde 1) und nur beim Tippen auf Auslösen oder „neu auswerten“. Kein Aufruf
@@ -204,3 +215,11 @@ Inhaber zugestimmt haben (`LoseRules.offered`). Tests: `AllGoalsTests`.
 gespeichert ist nur der Merker `GainPlan.goalFocus = "recomp"`. Eiweiß auf der vorhandenen höheren Stufe (2,0 g je kg aus
 `TrainingExperience.experienced`, änderbar), Eiweiß und Maße stehen vorne, keine Zusage zu Fett oder Muskeln. Im Schutzfall sieht
 alles wie Halten aus. Code `Sources/RecompGoal.swift`, Tests `RecompGoalTests`. Nichts davon wird gesendet.
+
+**Sollbereich und „Ziel neu berechnen“ (GP-0289 bis GP-0307, 9.12.2026):** alles nur in der neuen Oberfläche mit Stufe 2.
+Schalter (UserDefaults): `gp.targetRangeOn` Sollbereich statt Prozentregel (ab Werk aus); `gp.rangePreset` Vorschlags-Satz
+(`research` ab Werk, Entscheidung Niels; `owner` = frühere Beispielzahlen); `gp.rangeNeutralToday` laufender Tag ohne Wertung
+(an); `gp.rangeLowNote` Hinweis nach unten vor der harten Grenze (an); `gp.recalcReminder` Erinnerung bei 3 % Gewicht (aus);
+`gp.profilePlanCard` Plan-Karte im Profil (aus); `gp.profileFlat` Profil-Reihenfolge der Zweitmeinung (aus). Harte Untergrenze:
+`KcalFloor` (1.200/1.500/1.350 kcal) und nie mehr als 1.000 unter Bedarf; kein Abnehm-Bereich unter BMI 18,5. Rechnung nur über
+`GainPlan.make` (`Z2Recalculate`); Bereich mit Datum in `gp.rangeHistory`. Nichts davon wird gesendet.

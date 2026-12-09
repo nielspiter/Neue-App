@@ -240,6 +240,17 @@ enum BasicFoods {
                 break
             }
         }
+        // GP-0288 (Suche-Prüfsatz, Gruppe Tippfehler 2 von 28): findet die Eingabe gar nichts, wird jedes Suchwort ab 5 Zeichen,
+        // das in keinem Eintrag vorkommt, durch das nächste Wort der Liste mit höchstens einem Fehler ersetzt („Kartofel“ →
+        // „kartoffel“, „Schokolde“ → „schokolade“). Nur als Rückfall: Wer richtig schreibt, sieht dieselben Treffer wie vorher.
+        if scored.isEmpty {
+            let terms = searchWords(query)
+            let fixed = typoCorrected(terms, in: list, vocabulary: foods == nil ? vocabulary : makeVocabulary(list))
+            if fixed != terms {
+                let text = fixed.joined(separator: " ")
+                scored = rank(fixed, whole: text, in: list, language: language, meant: meantSet(text))
+            }
+        }
         scored.sort { a, b in
             if a.score != b.score { return a.score < b.score }
             if a.length != b.length { return a.length < b.length }
@@ -294,6 +305,80 @@ enum BasicFoods {
             .map(String.init) ?? food.de
         if meant.contains(Grundlebensmittel.schluessel(head)) { return true }
         return keywords.split(separator: " ").contains { meant.contains(Grundlebensmittel.schluessel(String($0))) }
+    }
+
+    /// GP-0288: alle Wörter ab 4 Zeichen aus deutschen und englischen Namen und Suchwörtern, in Suchschreibweise.
+    private static let vocabulary: [String] = makeVocabulary(index)
+
+    private static func makeVocabulary(_ list: [Indexed]) -> [String] {
+        var words = Set<String>()
+        for entry in list {
+            for text in [entry.de, entry.en, entry.keywords] {
+                for word in text.split(whereSeparator: { !$0.isLetter && !$0.isNumber }) where word.count >= 4 {
+                    words.insert(String(word))
+                }
+            }
+        }
+        return words.sorted()
+    }
+
+    /// GP-0288: Suchwörter ab 5 Zeichen, die in keinem Eintrag vorkommen, durch das nächste Wort der Liste ersetzen:
+    /// erst ein ganzes Wort mit höchstens einem Fehler (Buchstabe fehlt, zu viel, falsch oder vertauscht), sonst der Anfang
+    /// eines längeren Wortes („hanchen“ → „hahnchen“ aus „hahnchenbrust“). Bei mehreren das kürzere, dann das alphabetisch
+    /// erste Wort, damit die Suche fest bleibt. Ohne passendes Wort bleibt das Suchwort, wie es ist.
+    static func typoCorrected(_ terms: [String], vocabulary: [String], contains: (String) -> Bool) -> [String] {
+        terms.map { term in
+            guard term.count >= 5, !contains(term) else { return term }
+            let chars = Array(term)
+            var whole: [String] = []
+            var prefixes: [String] = []
+            var far: [String] = []
+            for word in vocabulary {
+                let wordChars = Array(word)
+                if abs(wordChars.count - chars.count) <= 1 {
+                    let distance = editDistance(chars, wordChars)
+                    if distance <= 1 { whole.append(word) } else if distance == 2, chars.count >= 8 { far.append(word) }
+                } else if abs(wordChars.count - chars.count) == 2, chars.count >= 8, editDistance(chars, wordChars) == 2 {
+                    far.append(word)
+                }
+                if wordChars.count > chars.count + 1 {
+                    for length in [chars.count, chars.count - 1, chars.count + 1]
+                    where editDistance(chars, Array(wordChars.prefix(length))) <= 1 {
+                        prefixes.append(String(wordChars.prefix(length)))
+                        break
+                    }
+                }
+            }
+            let order: (String, String) -> Bool = { $0.count != $1.count ? $0.count < $1.count : $0 < $1 }
+            // GP-0290: lange Wörter (ab 8 Zeichen) dürfen zwei Fehler haben („Champions“ → „champignons“), aber nur als
+            // letzter Versuch, nach ganzen Wörtern mit einem Fehler und nach Wortanfängen.
+            return whole.sorted(by: order).first ?? prefixes.sorted(by: order).first ?? far.sorted(by: order).first ?? term
+        }
+    }
+
+    private static func typoCorrected(_ terms: [String], in list: [Indexed], vocabulary: [String]) -> [String] {
+        typoCorrected(terms, vocabulary: vocabulary) { term in
+            list.contains { $0.de.contains(term) || $0.en.contains(term) || $0.keywords.contains(term) }
+        }
+    }
+
+    /// Abstand nach Damerau-Levenshtein (Einfügen, Löschen, Ersetzen, zwei Nachbarn vertauscht).
+    static func editDistance(_ a: [Character], _ b: [Character]) -> Int {
+        if a.isEmpty { return b.count }
+        if b.isEmpty { return a.count }
+        var d = Array(repeating: Array(repeating: 0, count: b.count + 1), count: a.count + 1)
+        for i in 0...a.count { d[i][0] = i }
+        for j in 0...b.count { d[0][j] = j }
+        for i in 1...a.count {
+            for j in 1...b.count {
+                let cost = a[i - 1] == b[j - 1] ? 0 : 1
+                d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
+                if i > 1, j > 1, a[i - 1] == b[j - 2], a[i - 2] == b[j - 1] {
+                    d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1)
+                }
+            }
+        }
+        return d[a.count][b.count]
     }
 
     /// Beginnt der Name mit der Suche als ganzem Wort („reis, weiss“ ja, „reisnudeln“ nein)?
