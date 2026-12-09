@@ -27,7 +27,7 @@ hängt der Wegwerf-Zweig das Ziel ins Test-Schema (`project.yml`, nur auf dem `-
 | Übergabe ab dem zweiten Teil | ebenda | 1 | Messlatte Nr. 33 „Übergabe mit einem Tipper“ (WW-0179) |
 | Vom Ergebnis bis in die Börse (Webseite) | ebenda | 2 | ein Tipp in die Hilfe, ein Tipp „… kopieren und … öffnen“ (WW-0183) |
 | Andere Börse wählen | ebenda | 1 | Rückweg zur Karte |
-| Bedienhilfen-Prüfung (Apple-Audit) | `PruefBedienhilfenUITests` | – | sammelt alle Befunde je Seite hell/dunkel/größte Schrift; scheitert seit WW-0188 an „Contrast failed“ und an neuem freiem „Text clipped“ (bekannte Liste `knownClipped`) |
+| Bedienhilfen-Prüfung (Apple-Audit) | `PruefBedienhilfenUITests` | – | sammelt alle Befunde je Seite hell/dunkel/größte Schrift; scheitert seit WW-0188 an „Contrast failed“ und an neuem freiem „Text clipped“ (bekannte Liste `knownClipped`), nur wenn eine zweite Messung nach 3 s den Befund bestätigt; einmalige stehen als `QA-A11Y-WACKEL` |
 | Beenden während der Auswertung | ebenda | – | sauberer Neustart im Stapel, danach normales Ergebnis |
 
 ## Letzte Ergebnisse
@@ -41,6 +41,7 @@ hängt der Wegwerf-Zweig das Ziel ins Test-Schema (`project.yml`, nur auf dem `-
 | 48269663713 | WW-0185 Diagnose | 91 Befunde, Contrast failed 55 – gemessen während der Einblendung |
 | 48279570347 | WW-0185 auf Kern 564 | 8 UI-Tests grün; mit 2 s Wartezeit 34 Befunde, kein „Contrast failed“ (abgeschnitten 25, knapp 4, Schriftgröße 3, Tippfläche 2) |
 | 48299924469 | WW-0188 auf Kern-Runde 4 (575) | 8 UI-Tests grün; 31 Befunde; „abgeschnitten“ 22 = 3 System-Suchfeld + 19 frei in 7 Texten ohne Zeilengrenze oder Zuschnitt (gelten als Prüf-Irrtum, Gerät offen) |
+| 48304213155 | WW-0188 Teil 3 (gleicher Stand) | Wächter schlug an: 4× „Contrast failed“ („Weitere Fotos“ Kamera, „Leg los“ Stapel größte Schrift), im Lauf davor 0 → Messung schwankt; seither zweite Messung |
 
 Weitere Ergebnisse trägt das jeweilige Paket in `koordination/aufgaben/` auf `cznay1` ein.
 
