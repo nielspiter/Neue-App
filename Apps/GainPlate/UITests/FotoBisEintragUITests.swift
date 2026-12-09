@@ -61,6 +61,8 @@ final class FotoBisEintragUITests: XCTestCase {
 
         // 1. Mitte
         let mid = try XCTUnwrap(first(app, middle, timeout: 20), "Mittelknopf nicht gefunden")
+        // A16: Zeit vom Tipp auf die Mitte bis zum gespeicherten Eintrag, im Simulator (kein Gerät, kein Vergleich).
+        let startedAt = Date()
         taps.append(mid.label)
         mid.tap()
         shot(app, "privat-tipps-01-mitte")
@@ -120,11 +122,13 @@ final class FotoBisEintragUITests: XCTestCase {
             if back, estimatedEntries(app) > entriesBefore || eatenLabel(app) != eatenBefore { reached = true }
         }
         let entriesAfter = estimatedEntries(app)
+        let seconds = Int(Date().timeIntervalSince(startedAt).rounded())
         let screen3 = reached ? "" : " " + dumpScreen(app, "nicht gespeichert")
         shot(app, "privat-tipps-ziel")
 
         let summary = "QA-TIPPS \(taps.count): " + taps.joined(separator: " → ")
             + (extra.isEmpty ? "" : " (einmalig dazu: " + extra.joined(separator: ", ") + ")")
+            + " · \(seconds) s im Simulator (inkl. Wartezeiten des Tests)"
             + " · Einträge Heute \(entriesBefore) → \(entriesAfter) · „\(eatenBefore)“ → „\(eatenLabel(app))“"
         print(summary)
         let note = XCTAttachment(string: summary)
