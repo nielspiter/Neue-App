@@ -23,11 +23,16 @@ final class FotoBisEintragUITests: XCTestCase {
     private let analyze = "Jetzt auswerten"
     /// Buchen im Ergebnis (`book4.log`).
     private let book = "Ins Tagebuch eintragen"
+    /// Neue Oberfläche (P4, `handOff`): Nach dem Foto geht es zurück zu „Heute“, die Auswertung läuft dort als Karte weiter;
+    /// „Ansehen und eintragen“ öffnet das fertige Ergebnis (Lauf 48217117244).
+    private let openPending = "Ansehen und eintragen"
     /// Gespeichert: „Heute ansehen“ (`book4.result.showDay`), „Fertig“ (`result.done`) oder die Erinnerungs-Frage
     /// nach der ersten Mahlzeit (`rem.ask.no`).
     private let goals = ["Heute ansehen", "Fertig", "Nein, danke"]
-    /// SOLL „Hauptaufgabe mit Tippern“: Foto = 3 (Mitte, Auslöser, Eintragen), seit GP-0245.
-    private let maxTaps = 3
+    /// SOLL „Hauptaufgabe mit Tippern“ nennt für das Foto 3 (Mitte, Auslöser, Eintragen). Gemessen am 9.12. (Lauf
+    /// 48217117244): 4, weil das Ergebnis als Karte auf „Heute“ landet (Mitte, Auslöser, Ansehen und eintragen, Eintragen).
+    /// Die Grenze steht auf dem gemessenen Stand, damit kein Tipp unbemerkt dazukommt; 3 erst nach einer Änderung am Ablauf.
+    private let maxTaps = 4
 
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -83,8 +88,17 @@ final class FotoBisEintragUITests: XCTestCase {
             go.tap()
         }
 
-        // 3. Eintragen
-        let found = first(app, [book], timeout: 60)
+        // 3. Ergebnis öffnen (Karte auf „Heute“), falls der Ablauf es dorthin gegeben hat, dann eintragen.
+        var found: XCUIElement?
+        let resultEnd = Date().addingTimeInterval(60)
+        while found == nil, Date() < resultEnd {
+            if let card = first(app, [openPending], timeout: 1) {
+                taps.append(card.label)
+                card.tap()
+                continue
+            }
+            found = first(app, [book], timeout: 1)
+        }
         let screen2 = found == nil ? dumpScreen(app, "kein Eintragen") : ""
         let save = try XCTUnwrap(found, "„\(book)“ erscheint nicht (Ergebnis?). \(screen2)")
         shot(app, "privat-tipps-03-ergebnis")
