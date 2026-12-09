@@ -8,6 +8,6 @@
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | WW-0172 (eingemischt) |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 09.12.); Wiederwert-Strang |
-| Ergebnis | Zweig `claude/konto1-ww-0175`; Nachweis-Lauf läuft |
+| Ergebnis | PR 541, Nachweis-Lauf 48218804912 grün: Erststart 7/8, ZweitesTeil 3/4, Tafel 3/3, UebergabeBoerse 2/2 (Messlatte will 1); dazu Vorauswahl in „Teile wählen“; eingemischt (09.12.). Rest (Tafel mit 2 statt 3 Teilen, Beispiel-Ergebnis wird beim Schließen nicht abgelegt) → WW-0176 |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 09.12.2026.
