@@ -32,3 +32,12 @@ Sonst keine echten Bau-Lücken; Rest hängt an Fotos, Geld (G-15) oder Inhaber (
 
 **Nein:** 46,3 < 85; A1/P6 offen; Freigabetest gesperrt; Fotos ungesehen; Technik-Rundgang, Datenblatt-Mitschnitt,
 Direktvergleich fehlen; kein Lauf auf dem zusammengeführten Stand; Stufe 2 im App Store aus; Ja des Inhabers fehlt.
+
+## Nachtrag 9.12.2026 03:20 UTC (Konto 1, GP-0263/GP-0266a): Nr. 33 Tipper gemessen
+
+Im Simulator gemessen (UI-Test `Apps/GainPlate/UITests/FotoBisEintragUITests.swift`, Nachweis-Lauf 48217117244 auf
+`claude/gp-0263-tipps-uitest-lauf`): **Foto = 4 Tipps**, nicht 3 wie oben „laut Code“. Weg: Mitte → Auslöser → Karte
+„Ansehen und eintragen“ auf Heute → „Ins Tagebuch eintragen“. Grund: In der neuen Oberfläche schließt der Foto-Ablauf nach
+dem Auslöser (`handOff`, P4), das Ergebnis liegt als Karte auf „Heute“. G-23 („höchstens drei Aktionen“) ist damit nicht
+erfüllt. Texte berichtigt (PR 540). Umbau auf 3 mit sichtbaren Werten vor dem Speichern: GP-0266. Punktwirkung erst in der
+nächsten maßgeblichen Bewertung.
