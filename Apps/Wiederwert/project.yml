@@ -84,9 +84,11 @@ schemes:
       targets:
         Wiederwert: all
         WiederwertTests: [test]
+        WiederwertUITests: [test]
     test:
       targets:
         - WiederwertTests
+        - WiederwertUITests
   WiederwertUITests:
     build:
       targets:
