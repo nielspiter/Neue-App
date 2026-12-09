@@ -25,7 +25,33 @@ enum BoerseChanges {
     }
 }
 
+/// WW-0202 (Prüfung der Entwürfe 9.12.): Was weiß die App über den Stand bei der Börse? Ältere Anzeigen (übergeben oder
+/// online, aber ohne gemerkte Werte) heißen „unbekannt“ – nie „alter Preis“ oder „unverändert“ raten.
+enum HandoverKnowledge: Equatable {
+    /// Noch nie übergeben: Es gibt nichts zu aktualisieren.
+    case notHandedOver
+    /// Übergeben, aber ohne gemerkte Werte (vor WW-0197): Was bei der Börse steht, ist unbekannt.
+    case unknown
+    /// Seit der Übergabe nichts geändert.
+    case unchanged
+    /// Geänderte bzw. neue und entfernte Felder seit der Übergabe.
+    case changed(changed: [BoerseField], removed: [BoerseField])
+
+    static func of(_ listing: BoerseListing?, steps: [BoerseStep]) -> HandoverKnowledge {
+        guard let listing, [.handedOver, .listed].contains(listing.status) else { return .notHandedOver }
+        guard let snapshot = listing.handedOverValues else { return .unknown }
+        let changed = BoerseChanges.changed(steps, since: snapshot)
+        let removed = BoerseChanges.removed(steps, since: snapshot)
+        return changed.isEmpty && removed.isEmpty ? .unchanged : .changed(changed: changed, removed: removed)
+    }
+}
+
 extension ClosetItem {
+    /// WW-0202: Wissen über den Stand bei dieser Börse (für „Änderung übernehmen“ und die Liste je Börse).
+    func handoverKnowledge(_ steps: [BoerseStep], on id: Boerse.ID) -> HandoverKnowledge {
+        HandoverKnowledge.of(listing(on: id), steps: steps)
+    }
+
     /// WW-0197: geänderte Felder seit der letzten Übergabe an diese Börse.
     func changedFields(_ steps: [BoerseStep], on id: Boerse.ID) -> [BoerseField] {
         BoerseChanges.changed(steps, since: listing(on: id)?.handedOverValues)
