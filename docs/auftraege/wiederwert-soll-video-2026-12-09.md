@@ -187,3 +187,15 @@ Folge für die Planung: Die Reihenfolge im Profil betrifft den Kern. Das geht nu
 - PR 588 nach e4wcma eingefädelt (Inhalt gleich Lauf-Stand in den Dateien des PR).
 - Für Nutzer sichtbar: Nach „Sicherung einlesen“ erscheinen die Teile ohne Neustart; im Profil fehlen Sparziel, Abend-Runde und „Begrüßung neu starten“ (Wunsch aus dem Video); oben steht „Wiederwert“ statt „Dein Stapel“; die Häkchen-Tafel ändert die zuletzt benutzte Börse nicht mehr.
 - Ohne Mac vorbereitet und noch nicht geprüft (`claude/konto1-ww-0194`): WW-0194 bis WW-0200.
+
+## Stand Logik ohne Ansichten und Rest zum Soll (Wiederwert-Strang, 9.12., 23:03 UTC)
+
+Auf `claude/konto1-ww-0194` (auf e4wcma a4e5ff2f, alles ohne Lauf, noch von keinem Mac übersetzt): WW-0194 Stände je Börse, WW-0195 feste Angaben je Börse, WW-0196 Übersicht mit Zahlen, WW-0197 Änderungen seit Übergabe, WW-0198 Anzeige je Börse (eigene Werte, „geprüft“), WW-0199 Schrittliste, WW-0200 Einnahmen-Rechnung ohne Sparziel, WW-0201 Versanddienst und fester Satz im Anzeigentext, WW-0202 „unbekannt“ für Altbestand, WW-0203 Versandart als eigene Auswahlseite (sichtbar), WW-0204 Bereichsname „Stapel“ an einer Stelle (Tabelle je Sprache, 11 Wendungen DE, 6 EN), WW-0205 Zuordnung „Alle auf alle“ / einzeln mit „OK“, WW-0206 Liste je Börse für „Nachher“.
+
+Rest an Logik, Reihenfolge von der Koordination festgelegt:
+1. Einstell-Hilfe nimmt die Werte der Anzeige je Börse, setzt „geprüft“ voraus, im Modus „Änderung übernehmen“ nur geänderte Felder (groß).
+2. Durchläufe „Anzeigen prüfen“ und „Übergeben“ als Warteschlange (mittel).
+3. Profil-Modell je Börse: verbunden (nur eBay) / Übergabe von Hand / ausgeschaltet (klein).
+4. Ursprungsfotos ersetzen oder neu auswerten: erst Befund.
+
+Zurückgestellt bis zur Entscheidung des Inhabers: eigene KI-Texte für willhaben, Ricardo, tutti, Flinkanzeigen (Proxy, laufende Kosten); empfohlener Preis; Felder eins zu eins (Formular-Fotos); eBay-Schlüssel; Sparziel in Einnahmen und Startfrage; „Einmal fragen statt jedes Mal“; Datenschutz-Wortlaut; TestFlight-Upload Wiederwert (Stand e4wcma a4e5ff2f geprüft, Upload in das Apple-Konto des Inhabers nicht ohne sein Ja gestartet).
