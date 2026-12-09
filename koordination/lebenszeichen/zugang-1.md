@@ -204,3 +204,4 @@
 - 2026-12-09 12:16 UTC: Wächter gestartet. Laufen: GP-0286-Nachweis, WW-0188 Teil 2, Kern Runde 4 (PR 575, Nachweis). Nichts liegen geblieben.
 - 2026-12-09 13:14 UTC: Wächter gestartet. Kern-Runde 4 in e4wcma (575) und rszyxa (576) eingemischt. Laufen: GP-0286-Nachweis 48306429102, WW-0188-Nachweis 48308361137.
 - 2026-12-09T13:40Z · Dauerlauf Wiederwert: WW-0188 PR 577 grün (Lauf 48308361137); warte auf Einmischen und gebündelten Fotolauf; Restkontingent nicht ablesbar
+- 2026-12-09T13:50Z · Dauerlauf Wiederwert: WW-0188 eingemischt (577); WW-0189 (Profil) begonnen, Lauf wartet auf Fotolauf 48313027645; Restkontingent nicht ablesbar
