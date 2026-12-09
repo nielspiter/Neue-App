@@ -161,13 +161,23 @@ final class HauptwegeUITests: XCTestCase {
                note: "\(total) Inserate; Kleinanzeigen bei Teil 1 als „schon eingestellt“")
     }
 
-    /// Aus Einstell-Hilfe oder Börsen-Karte zurück zum Ergebnis und dieses schließen.
+    /// Aus Einstell-Hilfe oder Börsen-Karte zurück und, falls das Ergebnis noch offen ist, dieses schließen. Die Einstell-Hilfe
+    /// kann im Ergebnis oder (nach dem Abhaken, Lauf 48328181394) über dem Stapel liegen; erkannt wird sie an „Andere Börse
+    /// wählen“ bzw. am Schalter „Bei … eingestellt“, nicht am Titel.
     private func leaveHandover(taps: inout [String]) throws {
-        if app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Bei Kleinanzeigen einstellen")).firstMatch.exists
-            || app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "Bei ")).firstMatch.exists {
-            try goBack(taps: &taps)
+        func inHelper() -> Bool {
+            button(startingWith: "Andere Börse wählen").exists
+                || app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "Bei ")).firstMatch.exists
         }
-        try closeResult(taps: &taps)
+        var backs = 0
+        while inHelper() && backs < 3 {
+            try goBack(taps: &taps)
+            backs += 1
+            _ = app.buttons["Schließen"].firstMatch.waitForExistence(timeout: 3)
+        }
+        XCTAssertFalse(inHelper(), "Einstell-Hilfe nicht verlassen. \(visibleButtons())")
+        if app.buttons["Schließen"].firstMatch.exists { try closeResult(taps: &taps) }
+        XCTAssertTrue(app.buttons["Mehr"].waitForExistence(timeout: 10), "Nicht zurück im Stapel. \(visibleButtons())")
     }
 
     func testUebergabeAnEineBoerse() throws {

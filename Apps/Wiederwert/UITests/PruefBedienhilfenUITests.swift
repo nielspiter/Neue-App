@@ -110,8 +110,16 @@ final class PruefBedienhilfenUITests: XCTestCase {
         app.terminate()
         launch(look, reset: false)
         if button(startingWith: "Profil").waitForExistence(timeout: 10) {
-            button(startingWith: "Profil").tap()
-            try audit("Profil", look)
+            // WW-0190: Lauf 48328181394 prüfte unter „Profil“ den Stapel (Wechsel nicht übernommen). Erst prüfen, wenn die
+            // Profil-Seite steht; sonst einmal neu tippen, und ohne Profil-Seite nichts als „Profil“ zählen.
+            let profile = app.navigationBars["Profil"]
+            for _ in 0..<2 where !profile.exists {
+                let tab = app.tabBars.buttons["Profil"].firstMatch
+                if tab.exists { tab.tap() } else { button(startingWith: "Profil").tap() }
+                _ = profile.waitForExistence(timeout: 5)
+            }
+            XCTAssertTrue(profile.exists, "Profil-Seite nicht erreicht")
+            if profile.exists { try audit("Profil", look) }
         }
     }
 
