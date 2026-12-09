@@ -1,8 +1,9 @@
 // WW-0181: Gerätepunkte im Simulator vorbereiten (Auftrag Steuerung 9.12., Bewertung: A19 nur am Gerät belegt).
 //     (WW-0185: geprüft wird erst 2 s nach dem Erscheinen, damit keine Einblendung mitgemessen wird.)
 //  1. Bedienhilfen-Prüfung von Apple (`performAccessibilityAudit`, iOS 17) auf den Hauptseiten der neuen Oberfläche, je in
-//     hell, dunkel und größter Schrift. Erste Fassung: nur Befunde sammeln und am Ende als „QA-A11Y …“-Zeilen ausgeben
-//     (kein Abbruch), damit die vollständige Liste in einem Lauf sichtbar wird; behoben wird in einem eigenen Paket.
+//     hell, dunkel und größter Schrift. Alle Befunde werden gesammelt und am Ende als „QA-A11Y …“-Zeilen ausgegeben.
+//     Seit WW-0188 scheitert der Test an neuen echten Befunden: „Contrast failed“ und „Text clipped“ frei auf der Seite,
+//     der nicht in `knownClipped` steht, jeweils nur wenn eine zweite Messung nach 3 s ihn bestätigt.
 //  2. Beenden während der Auswertung: App wird beim Warten auf das Ergebnis beendet und neu gestartet; sie muss sauber
 //     im Stapel starten, ohne hängenden Zustand.
 // Start mit `-qaReset YES`, Kamera `-qaShutter YES`, Beispiel-Ergebnis ohne Netz. Eigenes Ziel, nicht in der normalen CI.
@@ -18,12 +19,26 @@ final class PruefBedienhilfenUITests: XCTestCase {
     nonisolated(unsafe) private static var details: [String] = []  // verschiedene Befunde, höchstens 25 ausgegeben
     /// WW-0185: Kontrast-Befunde der Ergebnisseite mit Aussehen und Apples Beschreibung (für gezielte Abhilfe).
     nonisolated(unsafe) private static var resultContrast: [String] = []
+    /// WW-0188: „Text clipped“ je Lage (frei, am Leistenrand, außerhalb, System-Suchfeld).
+    nonisolated(unsafe) private static var places: [String: Int] = [:]
+    /// WW-0188: Befunde, die die zweite Messung nicht bestätigt (schwankende Messung, kein Abbruch).
+    nonisolated(unsafe) private static var wobbly: [String] = []
 
     override func setUpWithError() throws {
         continueAfterFailure = true
     }
 
     /// Reiter der Menüleiste (Kern, `TabShell`): kommen auf jeder Seite vor und sind Sache des Kerns; einmal zählen reicht.
+    /// WW-0188: Bekannte „abgeschnitten“-Meldungen ohne Grenze im Aufbau (Lauf 48299924469, 19 freie in 7 Texten). Keiner
+    /// dieser Texte hat eine Zeilengrenze oder einen Zuschnitt, alle nutzen Systemschrift und dürfen in die Höhe wachsen;
+    /// gemeldet werden sie in allen Aussehen, auch einzeilig mit 20 pt Höhe. Sie gelten als Prüf-Irrtum, bis ein Gerät
+    /// etwas anderes zeigt. Jede neue freie Meldung lässt den Test scheitern.
+    static let knownClipped: [String] = [
+        "Fotografiere ein Teil, Wiederwert schreibt", "Teil fotografieren", "Lindholm Strick", "Klassischer Aran-Pullover",
+        "Bei Kleinanzeigen einstellen", "Der erste Tipper legt", "Den Titel schlägt die App", "Preis kopieren und",
+        "Nicht angeben",
+    ]
+
     private static let tabLabels: Set<String> = ["„Stapel“", "„Angebot prüfen“", "„Fotografieren“", "„Einnahmen“", "„Profil“"]
 
     override class func tearDown() {
@@ -40,7 +55,12 @@ final class PruefBedienhilfenUITests: XCTestCase {
         let own = details.filter { detail in
             !tabLabels.contains { detail.contains("– \($0) (") } && !(detail.contains("(Ergebnis)") && detail.hasPrefix("Contrast"))
         }
-        for detail in own.prefix(20) { print("QA-A11Y-BEFUND " + detail) }
+        // WW-0188: Lage der „abgeschnitten“-Befunde zählen und die freien (echte Kandidaten) zuerst zeigen.
+        print("QA-A11Y-LAGE " + places.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: ", "))
+        for item in wobbly.prefix(8) { print("QA-A11Y-WACKEL " + item) }
+        let free = own.filter { $0.contains("[frei ") }
+        let ordered = free + own.filter { !$0.contains("[frei ") }
+        for detail in ordered.prefix(20) { print("QA-A11Y-BEFUND " + detail) }
         if own.count > 20 { print("QA-A11Y-BEFUND … und \(own.count - 20) weitere") }
         super.tearDown()
     }
@@ -102,16 +122,55 @@ final class PruefBedienhilfenUITests: XCTestCase {
         _ = app.wait(for: .runningForeground, timeout: 5)
         Thread.sleep(forTimeInterval: 2.0)
         var found = 0
+        var fresh: [String] = []  // WW-0188: neue echte Befunde, an denen der Test scheitert
         try app.performAccessibilityAudit(for: .all) { issue in
             found += 1
             Self.types[issue.compactDescription, default: 0] += 1
             let element = issue.element.map { "„\($0.label)“" } ?? "ohne Element"
-            let detail = "\(issue.compactDescription) – \(element.prefix(70)) (\(screen))"
+            // WW-0188: Bei „abgeschnitten“ vermerken, ob das Element ganz im sichtbaren Bereich liegt. Liegt es teils außerhalb
+            // (unter dem Bildschirmrand einer Liste), ist es kein echtes Abschneiden.
+            // Teil 2 (Lauf 48294839410: alle 25 „sichtbar“): genauer trennen. Ein Text, der eine Leiste oben/unten berührt, wird
+            // vom Rollbereich verdeckt, nicht gekürzt; das Suchfeld gehört dem System. Nur „frei“ ist ein Kandidat für echtes Kürzen.
+            var place = ""
+            if issue.auditType == .textClipped, let el = issue.element {
+                let frame = el.frame
+                let window = self.app.windows.firstMatch.frame
+                let bars = [self.app.navigationBars.firstMatch, self.app.tabBars.firstMatch, self.app.toolbars.firstMatch]
+                    .filter(\.exists).map(\.frame)
+                let kind: String
+                if el.elementType == .searchField { kind = "System-Suchfeld" }
+                else if !window.contains(frame) { kind = "außerhalb" }
+                else if bars.contains(where: { $0.intersects(frame) }) { kind = "am Leistenrand" }
+                else { kind = "frei" }
+                Self.places[kind, default: 0] += 1
+                if kind == "frei", !Self.knownClipped.contains(where: { el.label.hasPrefix($0) }) {
+                    fresh.append("abgeschnitten „\(el.label.prefix(60))“")
+                }
+                place = " [\(kind) \(Int(frame.minY))+\(Int(frame.height)) t\(el.elementType.rawValue)]"
+            }
+            let detail = "\(issue.compactDescription)\(place) – \(element.prefix(60)) (\(screen), \(look.rawValue))"
             if !Self.details.contains(detail) { Self.details.append(detail) }
             if screen == "Ergebnis", issue.auditType == .contrast {
                 Self.resultContrast.append("\(look.rawValue) \(element.prefix(40)): \(issue.detailedDescription.prefix(110))")
             }
+            if issue.compactDescription == "Contrast failed" { fresh.append("Kontrast \(element.prefix(60))") }
             return true  // erst sammeln (siehe Kopf), nicht abbrechen
+        }
+        // Zweite Messung: Kontrast über bewegtem Hintergrund (Kamera-Vorschau, Einblendung) schwankt von Lauf zu Lauf
+        // (Lauf 48299924469: 0 „Contrast failed“, Lauf 48304213155 auf gleichem Stand: 4). Scheitern nur, wenn ein Befund
+        // nach 3 s erneut auftritt; einmalige stehen als „QA-A11Y-WACKEL“ im Protokoll.
+        if !fresh.isEmpty {
+            Thread.sleep(forTimeInterval: 3.0)
+            var again: Set<String> = []
+            try app.performAccessibilityAudit(for: [.contrast, .textClipped]) { issue in
+                let element = issue.element.map { "„\($0.label)“" } ?? "ohne Element"
+                if issue.compactDescription == "Contrast failed" { again.insert("Kontrast \(element.prefix(60))") }
+                if issue.auditType == .textClipped, let el = issue.element { again.insert("abgeschnitten „\(el.label.prefix(60))“") }
+                return true
+            }
+            let confirmed = fresh.filter { again.contains($0) }
+            for item in fresh where !again.contains(item) { Self.wobbly.append("\(item) (\(screen), \(look.rawValue))") }
+            XCTAssertTrue(confirmed.isEmpty, "Neue Bedienhilfen-Befunde, zweimal gemessen (\(screen), \(look.rawValue)): \(confirmed)")
         }
         Self.lines.append("\(look.rawValue) \(screen): \(found) Befund(e)")
     }

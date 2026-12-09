@@ -12,7 +12,7 @@ hängt der Wegwerf-Zweig das Ziel ins Test-Schema (`project.yml`, nur auf dem `-
 - Ohne Vermittler-Adresse wertet der Kern mit dem Beispiel-Ergebnis der App aus (`DemoItem.json`). Das ist **keine echte
   KI** und zählt nicht als Gratis-Auswertung. Ein Beispiel-Ergebnis legt die App beim bloßen Schließen nicht ab.
 - Jede Klasse gibt ihre Zeilen am Ende zusammen aus, weil die CI nur das Ende des Protokolls behält:
-  `QA-TIPPS-ZUSAMMEN` (Tipps je Weg mit Grenze), `QA-A11Y-SUMME`, `QA-A11Y-ARTEN`, `QA-A11Y-KONTRAST` (Ergebnisseite mit Aussehen), `QA-A11Y-BEFUND`. Die Bedienhilfen-Klasse läuft zuletzt; ihre Zeilen verdrängen die `QA-TIPPS`-Zeilen aus dem gekürzten Protokoll, die Wege gelten dann über die bestandenen Prüfungen (jede Grenze ist eine Zusicherung).
+  `QA-TIPPS-ZUSAMMEN` (Tipps je Weg mit Grenze), `QA-A11Y-SUMME`, `QA-A11Y-ARTEN`, `QA-A11Y-KONTRAST` (Ergebnisseite mit Aussehen), `QA-A11Y-LAGE` (abgeschnitten je Lage: frei, am Leistenrand, außerhalb, System-Suchfeld), `QA-A11Y-BEFUND` (freie zuerst). Die Bedienhilfen-Klasse läuft zuletzt; ihre Zeilen verdrängen die `QA-TIPPS`-Zeilen aus dem gekürzten Protokoll, die Wege gelten dann über die bestandenen Prüfungen (jede Grenze ist eine Zusicherung).
 - Bildschirmfotos liegen als Anhänge `privat-*` im Ergebnis des Laufs (xcresult); die CI lädt es nicht hoch.
 
 ## Wege und Grenzen
@@ -27,7 +27,7 @@ hängt der Wegwerf-Zweig das Ziel ins Test-Schema (`project.yml`, nur auf dem `-
 | Übergabe ab dem zweiten Teil | ebenda | 1 | Messlatte Nr. 33 „Übergabe mit einem Tipper“ (WW-0179) |
 | Vom Ergebnis bis in die Börse (Webseite) | ebenda | 2 | ein Tipp in die Hilfe, ein Tipp „… kopieren und … öffnen“ (WW-0183) |
 | Andere Börse wählen | ebenda | 1 | Rückweg zur Karte |
-| Bedienhilfen-Prüfung (Apple-Audit) | `PruefBedienhilfenUITests` | – | erst sammeln (WW-0181), Befunde je Seite hell/dunkel/größte Schrift |
+| Bedienhilfen-Prüfung (Apple-Audit) | `PruefBedienhilfenUITests` | – | sammelt alle Befunde je Seite hell/dunkel/größte Schrift; scheitert seit WW-0188 an „Contrast failed“ und an neuem freiem „Text clipped“ (bekannte Liste `knownClipped`), nur wenn eine zweite Messung nach 3 s den Befund bestätigt; einmalige stehen als `QA-A11Y-WACKEL` |
 | Beenden während der Auswertung | ebenda | – | sauberer Neustart im Stapel, danach normales Ergebnis |
 
 ## Letzte Ergebnisse
@@ -40,6 +40,8 @@ hängt der Wegwerf-Zweig das Ziel ins Test-Schema (`project.yml`, nur auf dem `-
 | 48258616740 | WW-0180–0184 auf Kern 559 | 8 UI-Tests grün; Bedienhilfen-Prüfung 82 Befunde (Kontrast 44, abgeschnitten 25, …) |
 | 48269663713 | WW-0185 Diagnose | 91 Befunde, Contrast failed 55 – gemessen während der Einblendung |
 | 48279570347 | WW-0185 auf Kern 564 | 8 UI-Tests grün; mit 2 s Wartezeit 34 Befunde, kein „Contrast failed“ (abgeschnitten 25, knapp 4, Schriftgröße 3, Tippfläche 2) |
+| 48299924469 | WW-0188 auf Kern-Runde 4 (575) | 8 UI-Tests grün; 31 Befunde; „abgeschnitten“ 22 = 3 System-Suchfeld + 19 frei in 7 Texten ohne Zeilengrenze oder Zuschnitt (gelten als Prüf-Irrtum, Gerät offen) |
+| 48304213155 | WW-0188 Teil 3 (gleicher Stand) | Wächter schlug an: 4× „Contrast failed“ („Weitere Fotos“ Kamera, „Leg los“ Stapel größte Schrift), im Lauf davor 0 → Messung schwankt; seither zweite Messung |
 
 Weitere Ergebnisse trägt das jeweilige Paket in `koordination/aufgaben/` auf `cznay1` ein.
 
