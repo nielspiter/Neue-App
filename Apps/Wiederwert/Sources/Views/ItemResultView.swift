@@ -253,7 +253,7 @@ struct ItemResultView: View {
             hasNextOpen: next != nil,
             canUndo: savedItem.map { ResultUndo.allowed(stage: $0.stage) } ?? false,
             // „Online“ setzt nur dieser Tipp des Nutzers, nie etwas von selbst.
-            onOnline: { if let savedItem { markOnline(savedItem, context: context) } },
+            onOnline: { if let savedItem { markOnline(savedItem, on: platform, context: context) } },  // WW-0178
             onNextOpen: { nextOpenItem = next },
             onKeepScanning: { onRetake() },
             onUndo: { undoHandover() },
@@ -561,7 +561,7 @@ struct ItemResultView: View {
             if let soldURL { SafariView(url: soldURL).ignoresSafeArea() }
         }
         .confirmationDialog(T("online.title"), isPresented: $askOnline, titleVisibility: .visible) {
-            Button(T("online.yes")) { if let savedItem { markOnline(savedItem, context: context) } }
+            Button(T("online.yes")) { if let savedItem { markOnline(savedItem, on: platform, context: context) } }  // WW-0178
             Button(T("online.no"), role: .cancel) {}
         }
         .sheet(isPresented: Binding(get: { preview != nil }, set: { if !$0 { preview = nil } }), onDismiss: {
