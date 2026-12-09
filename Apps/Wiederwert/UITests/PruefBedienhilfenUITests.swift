@@ -21,6 +21,9 @@ final class PruefBedienhilfenUITests: XCTestCase {
     nonisolated(unsafe) private static var resultContrast: [String] = []
     /// WW-0188: „Text clipped“ je Lage (frei, am Leistenrand, außerhalb, System-Suchfeld).
     nonisolated(unsafe) private static var places: [String: Int] = [:]
+    /// WW-0210: neue Befunde auf den Seiten hinter `-newFlow` (ohne Scheitern).
+    nonisolated(unsafe) private static var newFlowFindings: [String] = []
+    private var strict = true
     /// WW-0188: Befunde, die die zweite Messung nicht bestätigt (schwankende Messung, kein Abbruch).
     nonisolated(unsafe) private static var wobbly: [String] = []
 
@@ -45,6 +48,8 @@ final class PruefBedienhilfenUITests: XCTestCase {
         // WW-0192: Zeiten „Foto bis Ergebnis“ der Rundgänge (höchstens 8 Zeilen).
         for line in QAZeiten.lines.suffix(8) { print("QA-ZEIT " + line) }
         for line in QABefunde.lines.suffix(6) { print("QA-ZURUECK " + String(line.prefix(330))) }
+        print("QA-A11Y-NEUFLOW \(newFlowFindings.count) neue Befunde")
+        for line in newFlowFindings.prefix(12) { print("QA-A11Y-NEUFLOW " + String(line.prefix(200))) }
         // WW-0184: knapp, damit möglichst viele Einzelbefunde in die 80 Zeilen passen, die die CI behält.
         let total = lines.compactMap { line -> Int? in
             guard let range = line.range(of: ": "), let count = Int(line[range.upperBound...].prefix { $0.isNumber }) else { return nil }
@@ -70,10 +75,11 @@ final class PruefBedienhilfenUITests: XCTestCase {
 
     private enum Look: String, CaseIterable { case hell, dunkel, xxl }
 
-    private func launch(_ look: Look, reset: Bool = true) {
+    private func launch(_ look: Look, reset: Bool = true, extra: [String] = []) {
         app = XCUIApplication()
         var args = ["-newSurface", "YES", "-shotStage", "2", "-qaShutter", "YES", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
         if reset { args += ["-qaReset", "YES"] }
+        args += extra
         switch look {
         case .hell: args += ["-AppleInterfaceStyle", "Light"]
         case .dunkel: args += ["-AppleInterfaceStyle", "Dark"]
@@ -89,6 +95,34 @@ final class PruefBedienhilfenUITests: XCTestCase {
     func testBedienhilfenHell() throws { try auditMainScreens(.hell) }
     func testBedienhilfenDunkel() throws { try auditMainScreens(.dunkel) }
     func testBedienhilfenGroessteSchrift() throws { try auditMainScreens(.xxl) }
+
+    /// WW-0210: neue Ansichten hinter `-newFlow YES` einmal zeigen und prüfen (Startseite hell/dunkel/größte Schrift;
+    /// Zuordnung, Profil „Deine Börsen“ und eine Börsen-Seite hell und größte Schrift). Befunde dieser Seiten stehen als
+    /// „QA-A11Y-NEUFLOW“ im Protokoll und lassen den Lauf nicht scheitern (noch vor der Wahl des Inhabers; erst sehen).
+    /// Beispielbestand (`-seedDemo YES`): fünf Teile, davon zwei ohne Börse – die Startseite zeigt „Börsen wählen“.
+    func testBedienhilfenNeuerAblauf() throws {
+        strict = false
+        defer { strict = true }
+        for look in [Look.hell, .xxl, .dunkel] {
+            launch(look, extra: ["-newFlow", "YES", "-seedDemo", "YES"])
+            let assign = button(startingWith: "Börsen wählen")
+            XCTAssertTrue(assign.waitForExistence(timeout: 20), "Startseite (neu) ohne „Börsen wählen“")
+            try audit("Start-neu", look)
+            if look == .dunkel { continue }
+            try tap("Börsen wählen")
+            XCTAssertTrue(app.navigationBars["Börsen wählen"].waitForExistence(timeout: 10), "Zuordnung nicht offen")
+            try audit("Zuordnung", look)
+            let close = app.navigationBars["Börsen wählen"].buttons["Schließen"].firstMatch
+            if close.exists { close.tap() }
+            let profileTab = app.tabBars.buttons["Profil"].firstMatch
+            if profileTab.waitForExistence(timeout: 10) { profileTab.tap() } else { try tap("Profil") }
+            XCTAssertTrue(app.navigationBars["Profil"].waitForExistence(timeout: 10), "Profil nicht offen")
+            try audit("Profil-Börsen", look)
+            try tap("Kleinanzeigen")
+            XCTAssertTrue(app.navigationBars["Kleinanzeigen"].waitForExistence(timeout: 10), "Börsen-Seite nicht offen")
+            try audit("Börsen-Angaben", look)
+        }
+    }
 
     private func auditMainScreens(_ look: Look) throws {
         launch(look)
@@ -171,6 +205,11 @@ final class PruefBedienhilfenUITests: XCTestCase {
         // Zweite Messung: Kontrast über bewegtem Hintergrund (Kamera-Vorschau, Einblendung) schwankt von Lauf zu Lauf
         // (Lauf 48299924469: 0 „Contrast failed“, Lauf 48304213155 auf gleichem Stand: 4). Scheitern nur, wenn ein Befund
         // nach 3 s erneut auftritt; einmalige stehen als „QA-A11Y-WACKEL“ im Protokoll.
+        // WW-0210: Im Durchgang „neuer Ablauf“ nur festhalten, nicht scheitern.
+        if !strict {
+            for item in fresh { Self.newFlowFindings.append("\(item) (\(screen), \(look.rawValue))") }
+            fresh = []
+        }
         if !fresh.isEmpty {
             Thread.sleep(forTimeInterval: 3.0)
             var again: Set<String> = []
