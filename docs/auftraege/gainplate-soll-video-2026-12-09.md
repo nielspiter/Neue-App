@@ -43,3 +43,17 @@ Tests und CI grün, gezielte Bildschirmfotos der geänderten Seiten (privat-, ve
 - Entwürfe (7 Bildschirme × 10, mit Rangliste): Artefakt „GainPlate – Varianten je Bildschirm“, https://claude.ai/artifact/9QMz3ZvEWC2VRDPuvcU4yN (privat bei Niels). Erzeugt mit dem Skript von Zugang 1; Platz 1 entspricht jeweils dem gebauten Stand GP-0291 bis GP-0297.
 - Bis zur Wahl: kein Mac-Lauf für die beiden GP-Bündel (claude/gp-0289-suchwoerter mit GP-0289–0296, claude/gp-0297-gesamtbild). Beide liegen lokal im GP-Strang.
 - Entscheidung Zugang 1 zu Paket 4: vier Reiter (Heute | Mahlzeiten | Foto | Fortschritt | Profil), keine Kern-Änderung.
+
+## Rückmeldung Niels zu den Entwürfen, Teil 1 (9.12., ca. 20:05 UTC, mündlich diktiert, noch nicht vollständig)
+Kopf und Kalender auf „Heute“:
+- Wortmarke „GainPlate“ oben bleibt vorläufig (der Name gefällt ihm nicht; später klären).
+- Ganz oben als Erstes die Wochenleiste mit 7 Tagen (darf ungefähr so sein wie bei Cal AI). Zweck: nur den richtigen Tag wählen, für den man einträgt.
+- Neben der Wortmarke ein Kalender-Symbol. Tippen klappt den Monat an Ort und Stelle auf (wie Entwurf „Kalender Platz 1“). Monat wechseln mit Dreiecken links und rechts.
+- Jahresansicht: wenn, dann wie im iPhone-Kalender (12 kleine Monate mit Zahlen, Monat antippen). Wenn das Verschieben des Inhalts darunter nicht sauber geht: Jahr weglassen, dann nur Woche und Monat.
+Erster von zwei Hauptbildschirmen: Kalorien gegen Ziel als Sollbereich:
+- Aus der Befragung (Ziel abnehmen / halten / zunehmen) ergibt sich ein Sollbereich für die Tageskalorien, kein einzelner Punkt.
+- Beispielwerte von Niels (ausdrücklich „zum Beispiel“, teils verschieden genannt): halten ±200 bzw. ±300 kcal; abnehmen 300/500 bis 800/1.000 kcal Defizit; zunehmen 300 bis 800/1.000 kcal Überschuss; darüber „noch mehr zunehmen“.
+- Die App schlägt den Bereich vor; der Nutzer kann ihn anpassen, bis höchstens −1.000 bzw. +1.000 kcal.
+- Darstellung: Linien bzw. Zonen, an denen man sieht, ob man im Sollbereich liegt; das Defizit bzw. der Überschuss wird ausgerechnet und gezeigt.
+Offen (Niels fragen / entscheidet Niels): genaue Grenzen je Ziel; Bezug des Defizits (errechneter Tagesbedarf); zweiter Hauptbildschirm (noch nicht beschrieben).
+Hinweis Zugang 1: Schutzregeln bleiben (Untergrenze für die Tageskalorien, Alter, Essstörungs-Hilfe); E10 (Verbrauchtes nicht aufs Soll rechnen) ist mit dem Sollbereich neu zu prüfen.
