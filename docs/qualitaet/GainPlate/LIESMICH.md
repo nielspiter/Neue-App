@@ -4,12 +4,12 @@ Neue Oberfläche, Stufe 2 (`-newSurface YES -surfaceStage2 YES`), Beispieldaten,
 
 | Feld | Wert |
 | --- | --- |
-| Fotolauf | GitHub Actions „Bildschirmfotos“, Lauf 48190145779 (8.12./9.12.2026, abgelegt mit `2a512c2d`; Vorlauf 48189990381 vom Koordinator abgebrochen, weil danach noch PR 520 kam) |
-| Code-Stand | `92444a54` auf `claude/project-thread-rszyxa` (nach GP-0258 „Kamera ohne Wege-Reihe bei den Bedienungshilfen-Größen“, PR 518, und Doku GP-0259; zwischen Lauf-Stand und Ablage nur Doku, PR 522) |
-| Auswahl | `[fotos:privat-s2-beleg-,privat-s2-foto-ergebnis-,privat-s2-xxl-,privat-s2-eintragen-s2-hell,privat-schutz-,privat-gp0152-gewichtsverlauf-s2-,privat-d291-erinnerungen-s2-]` und die Bildpaare aus `Z2GesamtBildpaare.fotoAuswahl` |
-| Ablage | verschlüsselt: `qa/privat/GainPlate-auswahl-1.enc` (101 Fotos, ein Teil; Anzahl und alle Belegnamen im Protokoll geprüft) (nicht veröffentlichte Oberfläche, nie nach `docs/screenshots`) |
+| Fotolauf | GitHub Actions „Bildschirmfotos“, Lauf 48198611497 (9.12.2026, abgelegt mit `0119e56a`) |
+| Code-Stand | `c7e04cf3` auf `claude/project-thread-rszyxa` (nach Kern PR 525 „Datenschutz-Satz an der Kamera bei sehr großer Schrift begrenzt und scrollbar“, GP-0261 Startschalter für Store-Bild 5 und 7, PR 523, und Doku PR 527; danach nur die Ablage) |
+| Auswahl | wie zuvor `[fotos:privat-s2-beleg-,privat-s2-foto-ergebnis-,privat-s2-xxl-,privat-s2-eintragen-s2-hell,privat-schutz-,privat-gp0152-gewichtsverlauf-s2-,privat-d291-erinnerungen-s2-]` und die Bildpaare aus `Z2GesamtBildpaare.fotoAuswahl`; neu dazu die Store-Motive `privat-gp0121-heute-neu-hell`, `privat-gp0121-heute-neu-dunkel`, `privat-gp0121-fortschritt-neu-hell`, `privat-gp0152-plan-s2-hell` und `privat-gp0261-` (Kalender, Körperwerte) |
+| Ablage | verschlüsselt: `qa/privat/GainPlate-auswahl-1.enc` (107 Fotos: die 101 bisherigen und 6 Store-Motive; Anzahl und alle Namen im Protokoll geprüft) (nicht veröffentlichte Oberfläche, nie nach `docs/screenshots`) |
 | Prüfstand | **Foto vorhanden, Inhalt ungeprüft.** Den Schlüssel zum Lesen hat dieser Zugang nicht. Was je Foto zu sehen sein muss: `Apps/GainPlate/Sources/Z2BelegChecklist.swift` (`mussZeigen`, seit GP-0234 für alle Nummern 1–8; Kern-Texte in `kernZeigt`). Den Leseschlüssel hat Zugang 2; die Sichtprüfung ist dort beantragt. |
-| Vorgänger | Lauf 48175146681 am Stand `5725ecac` (abgelöst; damals XXL-Kamera noch mit Wege-Reihe, vor GP-0258); davor 48134594068, 48116867167, 48081453466, 48063147429, 48023305149 |
+| Vorgänger | Lauf 48190145779 am Stand `92444a54` (abgelöst; damals XXL-Kamera ohne scrollbaren Satz, PR 525, und ohne Store-Motive); davor 48175146681, 48134594068, 48116867167, 48081453466, 48063147429, 48023305149 |
 
 ## Pflichtfotos
 
@@ -60,11 +60,6 @@ Zuordnung: `Sources/Z2BelegShotsTeilB.swift`, Test `Z2Gp0212BelegTeilBTests`; Pr
 - Für private Belegfotos fehlt in der Messlatte eine Ablageregel (nur verschlüsselt, nicht unter `docs/qualitaet/`); bis zur
   Klärung im Messlatten-Strang ist diese Datei der Verweis.
 - Jeder spätere Code, der einen dieser Bildschirme ändert, braucht einen neuen Lauf mit derselben Auswahl. Für die Messlatte
-  zählt der Foto-Stand `92444a54`; zwischen ihm und der Ablage `2a512c2d` liegt kein App-Code (nur PR 522 unter `docs/gainplate/`).
-  Alle 101 Namen stehen im Protokoll, dieselben wie im Vorlauf, darunter `privat-s2-beleg-xxl-2-kamera` (jetzt ohne Wege-Reihe,
-  GP-0258). Die Fotos sind damit neuer als der App-Code (Bedingung 2 der Messlatte „Belegfotos“ erfüllt), aber weiter ungesehen
-  (Bedingung 1).
-- **Nachtrag 9.12.2026 (Kern, PR 525, nach der Ablage):** Der Kern begrenzt den Datenschutz-Satz an der Kamera bei sehr großer
-  Schrift und macht ihn scrollbar (`CaptureView.swift`, ohne neuen Text). Betroffen ist nur `privat-s2-beleg-xxl-2-kamera`. Für
-  alle anderen Fotos gilt Bedingung 2 weiter. Der nächste Fotolauf mit derselben Auswahl erneuert das XXL-Kamerafoto; dazu
-  kommen dann die neuen Fotos aus GP-0261 (`privat-gp0261-`), sobald PR 523 eingemischt ist.
+  zählt der Foto-Stand `c7e04cf3`; zwischen ihm und der Ablage `0119e56a` liegt kein Code. Damit zeigt
+  `privat-s2-beleg-xxl-2-kamera` jetzt den Kern-Stand mit scrollbarem Satz (PR 525) und ohne Wege-Reihe (GP-0258). Die Fotos
+  sind neuer als App- und Kern-Code (Bedingung 2 der Messlatte „Belegfotos“ erfüllt), aber weiter ungesehen (Bedingung 1).

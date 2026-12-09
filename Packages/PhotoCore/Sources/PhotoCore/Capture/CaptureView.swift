@@ -140,7 +140,8 @@ struct CaptureView: View {
     }
 
     /// Nur für Bildschirmfotos im Simulator (`-shotCameraPreview YES`): Beispielfoto statt Kamerabild, ohne Kamera-Abfrage.
-    private var isShotPreview: Bool { UserDefaults.standard.bool(forKey: "shotCameraPreview") }
+    /// Auch mit `-qaShutter YES` (nur Debug) steht das Beispielfoto statt eines leeren Kamerabilds da.
+    private var isShotPreview: Bool { UserDefaults.standard.bool(forKey: "shotCameraPreview") || QA.simulatedShutter }
 
     @ViewBuilder
     private var cameraLayer: some View {
