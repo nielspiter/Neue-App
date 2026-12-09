@@ -328,10 +328,10 @@ final class HauptwegeUITests: XCTestCase {
         XCTAssertTrue(close.waitForExistence(timeout: 10), "Kein „Schließen“ im Ergebnis. \(visibleButtons())")
         close.tap()
         taps.append("Schließen")
-        let keep = app.buttons["Im Stapel ablegen"].firstMatch
+        let keep = app.buttons[UIAreaName.keepButton].firstMatch
         if keep.waitForExistence(timeout: 3) {
             keep.tap()
-            taps.append("Im Stapel ablegen")
+            taps.append(UIAreaName.keepButton)
         }
         XCTAssertTrue(app.buttons["Mehr"].waitForExistence(timeout: 15) || button(startingWith: "Nächstes Teil").exists,
                       "Nicht zurück im Stapel. \(visibleButtons())")

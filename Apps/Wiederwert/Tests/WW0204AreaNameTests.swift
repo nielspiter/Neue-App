@@ -42,4 +42,13 @@ final class WW0204AreaNameTests: XCTestCase {
             XCTAssertEqual(hits.keys.sorted(), [], "\(lang): Wort steht noch direkt im Text")
         }
     }
+
+    func testRundgaengeKennenDenselbenNamen() throws {
+        let url = Self.appURL.appendingPathComponent("UITests/UIAreaName.swift")
+        guard let source = try? String(contentsOf: url, encoding: .utf8) else { throw XCTSkip("Quelltext nicht lesbar") }
+        let de = try XCTUnwrap(AreaName.table["de"])
+        XCTAssertTrue(source.contains("static let tab = \"\(try XCTUnwrap(de["{Area}"]))\""), "Reiter-Name gleich")
+        XCTAssertTrue(source.contains("static let keepButton = \"\(try XCTUnwrap(de["{Area.in}"])) ablegen\""), "Knopf gleich")
+        XCTAssertEqual(T("result.close.keep"), AreaName.apply("{Area.in} ablegen", language: AreaName.language))
+    }
 }
