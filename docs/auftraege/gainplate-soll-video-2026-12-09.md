@@ -212,3 +212,12 @@ Braucht das Ja des Inhabers:
 
 - Profil > „Vorschau“ (nur Test-Fassungen): Sollbereich zeigen; Aussehen Bisher / Tiefgrün und Salbei / Hafer und Tanne; Plan-Karte; neue Profil-Reihenfolge; Bilanz-Karte Form A/B/C; Jahresansicht. Setzt nur vorhandene Schalter; Schutz, Untergrenze und gesperrtes Abnehmen gelten weiter. Zweite Sperre gegen Sichtbarkeit bei Apples Prüfung von der Koordination verlangt, Bestätigung des Strangs steht aus.
 - Aussehen über `gp.look`, ab Werk „Bisher“. „Tiefgrün und Salbei“ = Farben, Ecken, Abstände aus GP-0297 (ohne dessen Diagramm-Änderungen). „Hafer und Tanne“ mit zwei Anpassungen nach Rechnung des Strangs: Zweittext hell #4F5C54 statt #55635B (auf der Linienfarbe sonst nur 4,49:1; jetzt 4,99:1, auf dem Grund 6,17:1); Stufe 2 dunkel #276E40 statt #2B7A45 (heller Text 5,29:1 statt 4,52:1). Tests: alle Text-/Flächen-Paare mindestens 4,5:1, hell und dunkel, alle 8 Stufen.
+
+### Dritter Beweislauf und Einfädeln (9.12., 23:44 UTC)
+
+- Lauf 48430111840 auf `claude/gp-0315-naechstes`, Kopf 9f5e5186 (GP-0315 bis GP-0320): grün im ersten Versuch. PR 589 eingefädelt, rszyxa = 6756a628 (Inhalt gleich Lauf-Kopf, geprüft).
+- Ab Werk sichtbar: nur das Foto-Ergebnis (Nährwert-Zeile im Stil der Mahlzeit-Ansicht). In Test-Fassungen zusätzlich die Zeile „Vorschau“ im Profil.
+- Hinter Schaltern bzw. in der Vorschau wählbar: Sollbereich samt „Ziel neu berechnen“ in zwei Schritten, Aussehen Bisher / Tiefgrün und Salbei / Hafer und Tanne, Plan-Karte, neue Profil-Reihenfolge, Bilanz-Karte A/B/C, Jahresansicht.
+- Zweite Sperre für Test-Seiten: `TestFeatures.inThisBuild` (an); vor einer Einreichung auf aus stellen, steht in `Apps/GainPlate/STORE.md` unter „Offen vor dem Einreichen“.
+- Nächster Schritt: Platz 1 der Bildschirme Startseite, Mahlzeiten, Profil (mit Kern-Commit fd2130c1) und Fortschritt als eigene Vorschau-Punkte, ab Werk aus, damit der Inhaber am Gerät vergleichen kann.
+- In der TestFlight-Fassung von 22:19 UTC (Lauf 48416879764) ist davon noch nichts; die nächste Fassung kommt mit dem Tageslauf des Sammelzweigs.
