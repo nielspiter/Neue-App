@@ -190,6 +190,8 @@ struct AIConsentView: View {
         .padding(.horizontal, 22)
         .padding(.top, 12)
         .padding(.bottom, 8)
-        .background(.bar)
+        // Undurchsichtig wie die Kaufleiste: der Hinweis darauf liegt nie über durchscheinendem Inhalt.
+        .background(Color(uiColor: .systemBackground))
+        .overlay(alignment: .top) { Divider() }
     }
 }

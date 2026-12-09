@@ -50,6 +50,17 @@ final class ReadabilityTests: XCTestCase {
         XCTAssertFalse(TabTitle.isShown(at: .accessibility5))
     }
 
+    func testFixedBottomBarsAreOpaqueAndReadable() {
+        // Kaufleiste der Bezahlseite (und Knopfleiste der Zustimmung, gleiche Farbe): undurchsichtig, Nebentext ≥ 4,5:1.
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            XCTAssertGreaterThanOrEqual(Theme.contrast(Color.readableSecondary, PaywallView.barBackground, style: style), minimum)
+            var alpha: CGFloat = 0
+            UIColor(PaywallView.barBackground).resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
+                .getRed(nil, green: nil, blue: nil, alpha: &alpha)
+            XCTAssertEqual(alpha, 1, accuracy: 0.001)
+        }
+    }
+
     func testTabBarBackgroundKeepsReadableSecondaryReadable() {
         for style in [UIUserInterfaceStyle.light, .dark] {
             XCTAssertGreaterThanOrEqual(Theme.contrast(Color.readableSecondary, TabShell.barBackground, style: style), minimum)

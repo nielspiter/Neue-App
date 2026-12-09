@@ -544,7 +544,9 @@ public struct PaywallView: View {
         .padding(.top, 12)
         .padding(.bottom, 8)
         .readableWidth()
-        .background(.bar)
+        // Undurchsichtig: Schrift auf der Leiste liegt nie über durchscheinendem Inhalt (Kontrast immer gleich).
+        .background(Self.barBackground)
+        .overlay(alignment: .top) { Divider() }
     }
 
     /// Kaufbereich bei großer Schrift: Nur der Knopf bleibt fest und sichtbar, in begrenzter Größe, damit er die Tarife
@@ -556,8 +558,12 @@ public struct PaywallView: View {
             .padding(.top, 10)
             .padding(.bottom, 8)
             .readableWidth()
-            .background(.bar)
+            .background(Self.barBackground)
+            .overlay(alignment: .top) { Divider() }
     }
+
+    /// Fläche der festen Kaufleiste unten: undurchsichtig (Bedienhilfen-Audit: Text auf `.bar` über Inhalt zu schwach).
+    static var barBackground: Color { Color(uiColor: .systemBackground) }
 
     private var buyButton: some View {
         Button {
@@ -619,6 +625,7 @@ public struct PaywallView: View {
             .lineLimit(1)
             .frame(minWidth: 44, minHeight: 44)
             .contentShape(Rectangle())
+            .accessibilityLabel(title)
     }
 
     private var ctaTitle: String {
