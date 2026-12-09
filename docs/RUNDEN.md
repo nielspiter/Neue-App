@@ -758,3 +758,10 @@ Anlass: Inhaber am 3.12. 19:50 UTC: viel mehr Apps viel schneller, um das Gesch�
 - Termine: kein Termin in 3 Tagen (17.12. gebaut). Stränge melden laufend: GP-0286 und WW-0188 im Nachweis, Kern-Runde 4 (PR 575) in e4wcma, PR 576 nach rszyxa wartet auf die nächste GP-Fotoablage.
 - Cal-AI-Original (Drive 1y_LCbT806JkHO4gso6w8GLdK0Hb8PRNQ): lesbar (mp4, 93 MB, Aufnahme 3.12.). Auswertung bisher nicht im Repo gefunden. Nicht in dieser Runde (zu groß für einen Sparschritt ohne Unteragent); Vorschlag für die Überplanung: Bildfolge alle 5 s auswerten, nur Abläufe und Tippzahlen, keine Bilder oder Texte übernehmen (Masterplan bleibt Grundlage).
 - Geschäftsadresse-Karte (bis 14.12.), Gewerbe-Anleitung (bis 15.12.), Übergabe 15/15: noch offen, Frist nicht in dieser Runde.
+
+## 2026-12-09 Kurze Überplanung (17:37 UTC, „Apps · Koordination · Teil 1“, Opus 5.5 geprüft)
+- Lage: Fragebogen ohne neue Abgabe (siehe Schleifen-Runde 12:21). Heute eingemischt u. a. 573–585: Kern-Bedienhilfen Runde 4 in beiden Apps, GP-0285/0286, WW-0186–0189, CI-Fix zweiter Versuch; Fotosätze GP `3c65af28` (110) und WW `1985f499` (50).
+- Größter Zeitfresser heute: Mac-Engpass. 13:30–16:22 UTC brachen sechs Mac-Jobs nach 15 Min ohne Mac ab (zuletzt sogar ein allein wartender), der automatische zweite Versuch griff nicht (Ergebnis „abandoned“). WW-Fotos Teil 1 brauchte fünf Anläufe (2,5 Std.), GP-0288 wartet seit 14:16 auf seinen Lauf.
+- Gegenmaßnahme (umgesetzt): Mac-Läufe strikt nacheinander nur auf Go von Zugang 1 (STATUS.md 15:58), CI-Fix PR 581/582, Teile einzeln nachholen, Nachweise bündeln (WW-0190+0191 ein Lauf), Übersetzungsfallen vor dem Mac-Lauf prüfen. Handbuch Teil E „Fallen: Mac-Rechner“ ergänzt.
+- Berichtszeile „Optimierung heute“: „Mac-Läufe laufen jetzt nacheinander statt gleichzeitig; abgebrochene Foto-Läufe starten wieder von selbst neu.“
+- Verbrauch (Schätzung): Konto 1 nach Zurücksetzen 11:00 Wien im Normalbetrieb (Sparmodus beendet, Zugang 1 trägt die App-Arbeit); Konto 2 nur Sichtprüfung. Keine bezahlten KI-Läufe.

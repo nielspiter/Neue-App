@@ -220,6 +220,12 @@ Apps im Bau, wie Bau-Rechner und Kontingent ohne Stopp tragen.
   Workflow-Dateien kommen immer vom gestarteten Zweig: vor jedem Lauf hebc7k einmischen, sonst fehlt der Vorrang für
   die Haupt-App (3.12. abends). Nie von Hand über „workflow_dispatch“ bauen, das baut alle Apps; ein Push baut nur
   Geändertes. Ein Push während der eigenen Prüfung bricht sie ab; Text-Stände bündeln und mit `[skip ci]` schicken.
+  Seit 9.12.2026 (Zugang 1): Bei knappen Macs fliegt auch ein Mac-Job, der allein wartet, nach 15 Minuten heraus
+  (Lauf 48344373312); 13:30–16:22 UTC brachen sechs Mac-Jobs so ab. Regel bei Engpass: Mac-Läufe strikt nacheinander,
+  nur auf Go des Koordinators, Wiederwert zuerst; Foto-Teile, die fehlen, einzeln nachholen (`nur_teile`, `vorlauf`).
+  Der zweite Versuch im Foto-Lauf greift seit PR 581/582 auch, wenn das Bau-Ergebnis „abandoned“ statt „cancelled“
+  heißt. Vor jedem Mac-Lauf neue Tests ohne Mac auf Übersetzungsfallen durchsehen (Eigenschaft `name` oder `run` in
+  einer XCTestCase-Klasse verdeckt XCTestCase; kostete am 9.12. einen ganzen Mac-Platz).
   Ein „[fotos]“-Commit mit nur Text-Änderungen startet keine Fotos.
 - **Fallen:** Ein einzelnes leeres Bildschirmfoto erst gezielt wiederholen, nicht den Code umbauen (59d5793b). Bei
   einem roten Test erst prüfen, ob die Erwartung stimmt: Ein Helfer schrieb einen falschen Test, der Code war richtig

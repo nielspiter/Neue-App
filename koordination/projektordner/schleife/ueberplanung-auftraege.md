@@ -9,3 +9,7 @@
 - Zweites Abo: Niels will es grundsätzlich (4.12. 17:01 UTC). Einplanen: Abo 1 baut neue Apps und pflegt den Kern; Abo 2 verbessert fertige Apps (Branchenvergleich, Nachbessern, Updates). docs/UEBERGABE.md Abschnitt 2 (Arbeitsteilung) entsprechend anpassen. Fragebogen-Karte: ab wann es sich lohnt (mit Zahlen), plus Klick-Anleitung zum Buchen (Skill genaue-klick-anleitung; Abschluss ist sein Schritt).
 - Genaue Klick-Anleitung zum Einrichten des zweiten Kontos (UEBERGABE Abschnitt 3, 5 Schritte) als Fragebogen-Karte vorbereiten, zusammen mit der Karte zum zweiten Abo; Oberfläche vorher nachsehen, nicht raten.
 - Ablage: viele Ergebnisse liegen nur in /mnt/project-files (Rangliste, Konkurrenz-Erfassung, GainPlate-Berichte); Zugang 2 kann sie nicht lesen. Textergebnisse nach Datenschutz-Prüfung (keine Fremd-Bilder offen, keine Personendaten) nach docs/ergebnisse/ übernehmen; Handbuch Teil E Vorrang-Tabelle Zeile „Ablage“ angleichen.
+
+## 10.12.2026 (große Runde)
+- Mac-Engpass 9.12. (sechs Abbrüche): messen, wie viele Mac-Minuten je Paket anfallen (Nachweis + PR-Lauf + Fotos); prüfen, ob PR-Lauf entfallen kann, wenn ein grüner Nachweis auf gleichem Stand vorliegt, und ob Fotoläufe gebündelt seltener reichen. Option Mac des Inhabers (Gerätesitzung) nur bei Bedarf; zurzeit ist kein Ordner freigegeben.
+- Cal-AI-Original (Drive 1y_LCbT806JkHO4gso6w8GLdK0Hb8PRNQ, 93 MB, Aufnahme 3.12.): Auswertung nachholen (Abläufe, Tippzahlen; nichts übernehmen), Ergebnis an GainPlate-Strang als Abgleich zum Masterplan.
