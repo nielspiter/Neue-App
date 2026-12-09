@@ -232,9 +232,11 @@ schemes:
       targets:
         GainPlate: all
         GainPlateTests: [test]
+        GainPlateUITests: [test]
     test:
       targets:
         - GainPlateTests
+        - GainPlateUITests
   # Nur die Uhr (Uhr-App mit Komplikationen); nicht Teil des iPhone-Baus und der Tests.
   GainPlateWatch:
     build:
