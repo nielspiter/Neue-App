@@ -1,0 +1,54 @@
+// GP-0278 (Messlatte A17, Auftrag Koordinator): Export ohne Abo im Simulator. Ohne Zugang (`-shotFree YES`, keine
+// Entwickler-Freischaltung) über Profil › „Export und Sicherung“ › „Export“ › „Tagebuch als Tabelle exportieren“: Das Teilen-Blatt
+// von iOS öffnet sich, keine Bezahlseite dazwischen. Eigenes Ziel, nicht in der CI-Prüfung.
+import XCTest
+
+@MainActor
+final class ExportOhneAboUITests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    func testExportOhneAbo() throws {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-newSurface", "YES", "-surfaceStage2", "YES", "-seedDemo", "YES", "-shotStage", "2", "-shotFree", "YES",
+            "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"
+        ]
+        app.launch()
+        let profile = app.buttons["Profil"]
+        XCTAssertTrue(profile.waitForExistence(timeout: 20), "Reiter „Profil“ fehlt")
+        profile.tap()
+
+        let row = button(app, "Export und Sicherung")
+        var tries = 0
+        while !(row.exists && row.isHittable), tries < 6 { app.swipeUp(); tries += 1 }
+        XCTAssertTrue(row.exists, "Zeile „Export und Sicherung“ fehlt")
+        row.tap()
+        // „Export und Sicherung“ führt zu zwei Seiten: „Export“ und „Sicherung“ (`SettingsPage.export`, `plan3.page.export`).
+        let page = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND NOT (label CONTAINS %@)", "Export", "Sicherung")).firstMatch
+        if page.waitForExistence(timeout: 10) { page.tap() }
+
+        let export = button(app, "Tagebuch als Tabelle exportieren")
+        tries = 0
+        while !(export.waitForExistence(timeout: 2) && export.isHittable), tries < 6 { app.swipeUp(); tries += 1 }
+        XCTAssertTrue(export.exists, "Knopf „Tagebuch als Tabelle exportieren“ fehlt")
+        XCTAssertTrue(export.isEnabled, "Export gesperrt (keine Einträge?)")
+        export.tap()
+
+        let sheet = app.otherElements["ActivityListView"]
+        let opened = sheet.waitForExistence(timeout: 15)
+        let paywall = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Premium")).count
+        let line = "QA-EXPORT ohne Abo: Teilen-Blatt \(opened ? "offen" : "nicht offen"), Premium-Texte \(paywall)"
+        QAProtokoll.melden(line)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "privat-export-ohne-abo"
+        shot.lifetime = .keepAlways
+        add(shot)
+        XCTAssertTrue(opened, line)
+    }
+
+    private func button(_ app: XCUIApplication, _ prefix: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
+    }
+}

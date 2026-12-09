@@ -68,6 +68,9 @@ struct NewTodayView: View {
             List {
                 headerWithStreak
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                // GP-0276: In Stufe 2 stehen Foto-Karten gleich unter dem Kopf, damit „Ins Tagebuch eintragen“ nach dem Foto
+                // ohne Scrollen sichtbar ist (Hauptweg 3 Tipps); sonst wie bisher unter der Liste.
+                if Z2CardBook.isOn() { pendingCards }
                 weekStrip
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 // Schutz-Hinweis wie auf der alten Seite (z. B. nach geänderten Angaben, Definieren ausgeschaltet).
@@ -125,12 +128,7 @@ struct NewTodayView: View {
                     pendingRow(image: Z2ErrorStates.sampleImage(), card: .running, error: nil, onOpen: {}, onRetry: {}, onRemove: {})
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
-                if let pendingMeals {
-                    ForEach(pendingMeals.scans) { pending in
-                        pendingCard(pending, store: pendingMeals)
-                            .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
-                    }
-                }
+                if !Z2CardBook.isOn() { pendingCards }
                 // Training in derselben Liste wie im Leitbild (D26). Ändert das Tagesziel nicht (Entscheidung offen).
                 if ExerciseRules.showsSection(gate) {
                     ForEach(ExerciseRules.entries(exercises, on: day).filter { $0 !== pendingExerciseRemoval && !UndoBar.shared.hides($0) }) { entry in
@@ -285,6 +283,8 @@ struct NewTodayView: View {
                         .font(.title3)
                         .foregroundColor(style.primaryText.color)
                         .frame(minWidth: 44, minHeight: 44)
+                        // GP-0279 (Bedienhilfen-Prüfung 9.12.: „Hit area is too small“): ganze 44×44 antippbar, nicht nur das Symbol.
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("gp181.open"))
@@ -415,6 +415,16 @@ struct NewTodayView: View {
 
     // MARK: Hintergrund-Auswertung (P4)
 
+    @ViewBuilder
+    private var pendingCards: some View {
+        if let pendingMeals {
+            ForEach(pendingMeals.scans) { pending in
+                pendingCard(pending, store: pendingMeals)
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+            }
+        }
+    }
+
     private func pendingCard(_ pending: PendingScan<MealAnalysis>, store: PendingMeals) -> some View {
         var error: AnalysisError?
         if case .failed(let reason) = pending.state { error = reason }
@@ -493,13 +503,6 @@ struct NewTodayView: View {
                             .font(.footnote)
                             .foregroundColor(style.primaryText.color)
                             .fixedSize(horizontal: false, vertical: true)
-                        // GP-0271: Einordnung der „ca.“-Zahl wie auf der Ergebnis-Seite.
-                        if let hint {
-                            Text(hint)
-                                .font(.caption)
-                                .foregroundColor(style.secondaryText.color)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
                     }
                     if summary != nil, let onBook {
                         Button(T("book4.log"), action: onBook)
@@ -507,6 +510,14 @@ struct NewTodayView: View {
                     }
                     Button(T("ns.pending.open"), action: onOpen)
                         .buttonStyle(SurfaceSecondaryButtonStyle())
+                    // GP-0271/0276: Einordnung der „ca.“-Zahl wie auf der Ergebnis-Seite, unter den Knöpfen, damit „Eintragen“
+                    // bei normaler Schrift ohne Scrollen sichtbar bleibt.
+                    if summary != nil, let hint {
+                        Text(hint)
+                            .font(.caption)
+                            .foregroundColor(style.secondaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 case .rejected(let tip):
                     Text(tip)
                         .font(.footnote)
