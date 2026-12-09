@@ -40,7 +40,9 @@ enum Announce {
         guard let last = clean.last else { return "" }
         let soft = CharacterSet(charactersIn: ".:;").union(.whitespacesAndNewlines)
         let joined = clean.dropLast().map { part -> String in
-            if part.hasSuffix("?") || part.hasSuffix("!") { return part + " " }
+            // WW-0174: auch hinter schließenden Anführungszeichen („…?“) und bei Auslassungspunkten kein Punkt dazu.
+            let core = part.trimmingCharacters(in: CharacterSet(charactersIn: "“”\"'»«"))
+            if core.hasSuffix("?") || core.hasSuffix("!") || core.hasSuffix("…") { return part + " " }
             return part.trimmingCharacters(in: soft) + ". "
         }.joined()
         return joined + last
@@ -83,7 +85,7 @@ extension View {
 /// WW-0170 (A19, Bewertung 23:38 Nr. 6): Ansage, die warten muss, bis die Person aus einer anderen App (Safari, Börse)
 /// zurück ist. `RootView` holt sie ab, sobald die App wieder vorn ist. Ältere Ansagen verfallen.
 enum ReturnSpeech {
-    static let maxAge: TimeInterval = 15 * 60
+    static let maxAge: TimeInterval = 5 * 60  // WW-0174: kürzer, damit nichts Altes viel später gesprochen wird
     private static var held: (text: String, at: Date)?
 
     static func hold(_ text: String, now: Date = .now) {

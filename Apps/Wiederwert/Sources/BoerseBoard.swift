@@ -23,8 +23,11 @@ enum BoerseBoard {
 
     /// Teile, die auf die Tafel dürfen: nicht verkauft, mit brauchbarer Auswertung; älteste zuerst.
     static func eligible(_ items: [ClosetItem]) -> [ClosetItem] {
-        items.filter { !$0.stage.isSold && ($0.analysis?.isUsable ?? false) }.sorted { $0.createdAt < $1.createdAt }
+        items.filter { isEligible(sold: $0.stage.isSold, usable: $0.analysis?.isUsable ?? false) }.sorted { $0.createdAt < $1.createdAt }
     }
+
+    /// Eine Regel für Tafel und Menü-Schwelle (WW-0174): nicht verkauft und mit brauchbarer Auswertung.
+    static func isEligible(sold: Bool, usable: Bool) -> Bool { !sold && usable }
 
     /// Vorauswahl: jede gewählte Börse, bei der das Teil noch nicht als eingestellt abgehakt ist.
     static func preselected(items: [ClosetItem], boersen: [Boerse.ID]) -> Set<BoardCell> {

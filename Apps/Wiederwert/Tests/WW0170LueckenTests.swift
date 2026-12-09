@@ -32,11 +32,10 @@ final class WW0170LueckenTests: XCTestCase {
         XCTAssertTrue(text.hasSuffix("<failure.notCounted>"))
     }
 
-    func testAblehnungWirdAngesagt() throws {
-        let ohneTitel = try XCTUnwrap(FailureAnnounce.text(reason: .rejected(ScanRejection(tip: "Fotografiere nur ein Teil.")), coreText: core))
-        XCTAssertEqual(ohneTitel, "<rejection.title>. Fotografiere nur ein Teil.")
-        let mitTitel = try XCTUnwrap(FailureAnnounce.text(reason: .rejected(ScanRejection(title: "Kein Kleidungsstück.", tip: "Tipp.")), coreText: core))
-        XCTAssertEqual(mitTitel, "Kein Kleidungsstück. Tipp.", "kein doppelter Punkt")
+    /// WW-0174: Die Ablehnungsseite sagt der Kern selbst an (Kern-PR 532); die App schweigt dort, sonst doppelt.
+    func testAblehnungSagtDerKern() {
+        XCTAssertNil(FailureAnnounce.text(reason: .rejected(ScanRejection(tip: "Fotografiere nur ein Teil.")), coreText: core))
+        XCTAssertNil(FailureAnnounce.text(reason: .rejected(ScanRejection(title: "Kein Kleidungsstück.", tip: "Tipp.")), coreText: core))
     }
 
     func testOhneZustimmungStill() {

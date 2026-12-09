@@ -215,8 +215,9 @@ struct StackView: View {
                                 Label(T("csv.export"), systemImage: "square.and.arrow.up")
                             }
                             // WW-0168: ab 2 Teilen und 2 Börsen (Masterplan), nicht erst nach der Einrichtung.
-                            // Ohne Entschlüsseln (WW-0101): nicht verkaufte Teile zählen; die Tafel filtert selbst genauer.
-                            if BoerseBoard.menuShown(eligibleCount: items.filter { !$0.stage.isSold }.count,
+                            // WW-0174: tafelfähige Teile aus dem Gemerkten (`cache`, schon einmal gerechnet), nicht nur
+                            // nicht verkaufte; sonst erschien der Punkt mit 0–1 Teilen auf der Tafel.
+                            if BoerseBoard.menuShown(eligibleCount: cache.current.boardEligibleCount,
                                                      boersenCount: BoerseSetup.load().chosen.count, surfaceOn: newSurface) {
                                 // WW-0082: mehrere Teile bei mehreren Börsen einstellen (Häkchen-Tafel).
                                 Button { showBoard = true } label: {
