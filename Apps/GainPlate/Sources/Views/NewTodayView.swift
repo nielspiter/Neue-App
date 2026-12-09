@@ -118,6 +118,14 @@ struct NewTodayView: View {
                     kcalCard
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
+                // GP-0294 (Soll-Video, Ergänzung): „Mahlzeit eintragen“ auf Heute, zusätzlich zum Foto-Knopf.
+                if Z2Balance.isOn(), let onAdd {
+                    Button(action: onAdd) {
+                        Label(T("gp294.add"), systemImage: "plus")
+                    }
+                    .buttonStyle(SurfaceSecondaryButtonStyle())
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
                 Text(T("nt3.list.title"))
                     .font(.headline)
                     .foregroundColor(style.primaryText.color)
