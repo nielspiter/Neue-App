@@ -66,8 +66,8 @@ final class Z2Gp0318LookTests: XCTestCase {
     func testPreviewOnlyInTestBuilds() {
         XCTAssertFalse(Z2Preview.isShown(receiptName: "receipt", debug: false), "App Store: nie")
         XCTAssertFalse(Z2Preview.isShown(receiptName: nil, debug: false))
-        XCTAssertTrue(Z2Preview.isShown(receiptName: "sandboxReceipt", debug: false), "TestFlight")
-        XCTAssertTrue(Z2Preview.isShown(receiptName: nil, debug: true), "Entwickler-Build")
+        XCTAssertTrue(Z2Preview.isShown(receiptName: "sandboxReceipt", debug: false, enabled: true), "TestFlight")
+        XCTAssertTrue(Z2Preview.isShown(receiptName: nil, debug: true, enabled: true), "Entwickler-Build")
     }
 }
 
