@@ -148,3 +148,17 @@ Die Recherche zeigte: Auf dem iPhone füllt kein Anbieter die Börsen vor; alle 
 - 8.12. (Zugang 1): Der Job „Vorrang GainPlate abwarten“ ließ Wiederwert bis zu 180 Min auf GainPlate-Fotoläufe warten,
   gegen Niels' Regel „bei Engpass hat Wiederwert Vorrang“. Seit PR 504 höchstens 10 Min. Ein Fotolauf mit einem Teil
   dauert etwa 35 Min; läuft er deutlich länger (60 Min), hängt vermutlich eine Fotozeile: abbrechen und Ursache suchen.
+
+- 9.12. (Zugang 1): Wird ein PR auf einen Kopf ohne [skip ci] geöffnet, startet das Öffnen einen zweiten CI-Lauf
+  (Ereignis pull_request) auf demselben Stand und belegt den einen Mac. Den PR sofort nach dem grünen Lauf öffnen und den
+  zweiten Lauf in derselben Minute abbrechen; in der Warteschlange griff nur der erzwungene Abbruch.
+
+- 9.12. (Zugang 1): Test-Seiten nur über den Belegnamen „sandboxReceipt“ zu verstecken reicht nicht als Schutz vor
+  Apples Prüfern. Quelle: nur Treffer aus Apples Entwicklerforum (Threads 125471, 800369, 823953), keine amtliche
+  Doku; die Berichte widersprechen sich, wie der Beleg in der Prüfumgebung heißt, und Apple hat Apps abgelehnt, die
+  Prüfung und Verkauf erkennbar unterscheiden. Regel: Test- und Vorschau-Seiten brauchen zusätzlich eine Konstante im
+  Quelltext, die vor einer Einreichung ausgeschaltet wird, und eine Zeile dazu in der Freigabe-Liste der App.
+
+- 9.12. (Zugang 1): Beim Einschalten eines Zielbereichs zuerst prüfen, ob das bisherige Tagesziel überhaupt im Bereich
+  liegt. Bei GainPlate lag es beim Zunehmen (Bedarf plus 300 bis 450 kcal) bei kleinem Bedarf über dem Bereich von
+  plus 5 bis 15 %; wer sein Ziel traf, hätte „über dem Sollbereich“ gesehen. Vor dem Umlegen gefunden, nie ausgeliefert.
