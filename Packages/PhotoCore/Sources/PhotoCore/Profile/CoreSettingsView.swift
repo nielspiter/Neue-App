@@ -15,11 +15,21 @@ public struct CoreSettingsView<AppSection: View>: View {
     @State private var versionTaps = 0
 
     let appSectionFirst: Bool?
+    let layout: CoreSettingsLayout?
 
-    /// - Parameter appSectionFirst: `true` = die eigenen Einstellungen der App stehen vor dem Abo-Block,
-    ///   `false` = danach, `nil` = wie es der Aufbau der App vorgibt (`theme.resolvedProfile`).
-    public init(appSectionFirst: Bool? = nil, onDeleteAllData: @escaping () -> Void, @ViewBuilder appSection: () -> AppSection) {
+    /// - Parameters:
+    ///   - appSectionFirst: `true` = die eigenen Einstellungen der App stehen vor dem Abo-Block,
+    ///     `false` = danach, `nil` = wie es der Aufbau der App vorgibt (`theme.resolvedProfile`).
+    ///   - layout: eigene Reihenfolge der Blöcke und eigene Überschriften der Kern-Blöcke. `nil` (Standard) = wie bisher;
+    ///     ist es gesetzt, gilt seine Reihenfolge statt `appSectionFirst`.
+    public init(
+        appSectionFirst: Bool? = nil,
+        layout: CoreSettingsLayout? = nil,
+        onDeleteAllData: @escaping () -> Void,
+        @ViewBuilder appSection: () -> AppSection
+    ) {
         self.appSectionFirst = appSectionFirst
+        self.layout = layout
         self.onDeleteAllData = onDeleteAllData
         self.appSection = appSection()
     }
@@ -40,17 +50,22 @@ public struct CoreSettingsView<AppSection: View>: View {
 
     private var settingsList: some View {
         List {
-            // Reihenfolge und Aufbau des Abo-Blocks unterscheiden sich je App (`theme.resolvedProfile`).
-            let appFirst = appSectionFirst ?? (theme.resolvedProfile == .banner)
-            if !appFirst { subscriptionSection }
-            appSection
-            if appFirst { subscriptionSection }
-            privacySection
-            if core.config.showsEatingDisorderHelp || core.config.showsMedicalDisclaimer {
-                healthSection
+            if let layout {
+                // Eigene Reihenfolge der App; fehlende Blöcke hängt `resolvedOrder` hinten an (nichts Pflichtiges fällt weg).
+                ForEach(layout.resolvedOrder, id: \.self) { block in
+                    blockView(block)
+                }
+            } else {
+                // Reihenfolge und Aufbau des Abo-Blocks unterscheiden sich je App (`theme.resolvedProfile`).
+                let appFirst = appSectionFirst ?? (theme.resolvedProfile == .banner)
+                if !appFirst { subscriptionSection }
+                appSection
+                if appFirst { subscriptionSection }
+                privacySection
+                if showsHealth { healthSection }
+                helpSection
+                legalSection
             }
-            helpSection
-            legalSection
             footer
         }
         .manageSubscriptionsSheet(isPresented: $showManage)
@@ -61,6 +76,28 @@ public struct CoreSettingsView<AppSection: View>: View {
             }
         } message: {
             Text(L("settings.delete.message"))
+        }
+    }
+
+    private var showsHealth: Bool { core.config.showsEatingDisorderHelp || core.config.showsMedicalDisclaimer }
+
+    @ViewBuilder
+    private func blockView(_ block: CoreSettingsLayout.Block) -> some View {
+        switch block {
+        case .app: appSection
+        case .subscription: subscriptionSection
+        case .privacy: privacySection
+        case .health: if showsHealth { healthSection }
+        case .help: helpSection
+        case .legal: legalSection
+        }
+    }
+
+    /// Überschrift eines Kern-Blocks: eigene der App (über `layout`), sonst die bisherige; leer = keine Überschrift.
+    @ViewBuilder
+    private func sectionTitle(_ block: CoreSettingsLayout.Block, _ standard: String) -> some View {
+        if let title = (layout ?? CoreSettingsLayout()).title(for: block, standard: standard) {
+            Text(title)
         }
     }
 
@@ -116,7 +153,7 @@ public struct CoreSettingsView<AppSection: View>: View {
                 Label(L("settings.cancel"), systemImage: "xmark.circle")
             }
         } header: {
-            Text(L("settings.subscription"))
+            sectionTitle(.subscription, L("settings.subscription"))
         } footer: {
             Text(core.purchases.isPremium ? L("settings.cancel.help") : L("settings.cancel.helpFree"))
         }
@@ -210,12 +247,12 @@ public struct CoreSettingsView<AppSection: View>: View {
                 Label(L("settings.delete"), systemImage: "trash")
             }
         } header: {
-            Text(L("settings.privacy"))
+            sectionTitle(.privacy, L("settings.privacy"))
         }
     }
 
     private var healthSection: some View {
-        Section(L("settings.health")) {
+        Section {
             if core.config.showsEatingDisorderHelp {
                 NavigationLink {
                     HelpResourcesView()
@@ -226,11 +263,13 @@ public struct CoreSettingsView<AppSection: View>: View {
             if core.config.showsMedicalDisclaimer {
                 MedicalDisclaimer()
             }
+        } header: {
+            sectionTitle(.health, L("settings.health"))
         }
     }
 
     private var helpSection: some View {
-        Section(L("settings.help")) {
+        Section {
             if let support = core.config.legal.support {
                 Button(L("settings.support")) { openURL(support) }
             }
@@ -242,13 +281,17 @@ public struct CoreSettingsView<AppSection: View>: View {
                 OnboardingStore.savedIndex = 0
                 UserDefaults.standard.set(CoreRootStage.questions.rawValue, forKey: CoreRootStage.storageKey)
             }
+        } header: {
+            sectionTitle(.help, L("settings.help"))
         }
     }
 
     private var legalSection: some View {
-        Section(L("settings.legal")) {
+        Section {
             Button(L("paywall.privacy")) { openURL(core.config.legal.privacy) }
             Button(L("paywall.terms")) { openURL(core.config.legal.terms) }
+        } header: {
+            sectionTitle(.legal, L("settings.legal"))
         }
     }
 
@@ -282,5 +325,47 @@ extension Bundle {
         let version = object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
         let build = object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1"
         return "\(version) (\(build))"
+    }
+}
+
+/// Aufbau des Profil-Bereichs einer App: Reihenfolge der Blöcke und eigene Überschriften der Kern-Blöcke.
+/// Inhalte der Kern-Blöcke (Abo verwalten, Zustimmung zurücknehmen, Datenschutz, Nutzungsbedingungen, Hilfe, Sprache)
+/// sind nicht abwählbar: Fehlt ein Block in `order`, hängt `resolvedOrder` ihn hinten an.
+public struct CoreSettingsLayout: Equatable, Sendable {
+    public enum Block: String, CaseIterable, Hashable, Sendable {
+        /// Was die App selbst hineinreicht (`appSection`).
+        case app
+        case subscription, privacy
+        /// Nur sichtbar, wenn die App Hilfe bei Essstörungen oder einen medizinischen Hinweis zeigt (wie bisher).
+        case health
+        case help, legal
+    }
+
+    /// Gewünschte Reihenfolge. Doppelte zählen einmal, fehlende Blöcke kommen hinten dazu.
+    public var order: [Block]
+    /// Eigene Überschriften je Kern-Block (Text der App, z. B. über `T()`). Leerer Text = keine Überschrift, so lassen
+    /// sich zwei Blöcke optisch zu einer Gruppe zusammenlegen. Für `.app` ohne Wirkung (die App setzt ihre eigenen).
+    public var titles: [Block: String]
+
+    /// Heutige Reihenfolge des Kerns (Abo vor den Einstellungen der App).
+    public static let standardOrder: [Block] = [.subscription, .app, .privacy, .health, .help, .legal]
+
+    public init(order: [Block] = CoreSettingsLayout.standardOrder, titles: [Block: String] = [:]) {
+        self.order = order
+        self.titles = titles
+    }
+
+    /// Reihenfolge, die gezeigt wird: wie gewünscht, ohne Doppelte, fehlende Blöcke in der heutigen Folge hinten an.
+    public var resolvedOrder: [Block] {
+        var seen = Set<Block>()
+        let wanted = order.filter { seen.insert($0).inserted }
+        return wanted + CoreSettingsLayout.standardOrder.filter { !seen.contains($0) }
+    }
+
+    /// Überschrift für einen Kern-Block: eigene, sonst `standard`; `nil` = keine Überschrift (leerer eigener Text).
+    func title(for block: Block, standard: String) -> String? {
+        guard block != .app, let own = titles[block] else { return standard }
+        let trimmed = own.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
     }
 }
