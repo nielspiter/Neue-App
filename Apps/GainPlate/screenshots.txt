@@ -297,7 +297,7 @@ p8-hilfe-suche -shotStage 2 -seedDemo YES -startTab profile -showHelpCenter YES 
 # Große Schrift und Dunkel: privat-ax3- privat-xxl- privat-d274-
 # Pflicht-Belegfotos 1, 2, 4, 5, 6 der neuen Oberfläche (GP-0199, GP-0201, GP-0206, Zuordnung in Z2BelegShots): privat-s2-beleg-
 # Schutzfall: privat-schutz-
-# Sammel-Listen je Paket: privat-d282- privat-d291- privat-gp0114- privat-gp0117- privat-gp0120- privat-gp0121- privat-gp0152-
+# Sammel-Listen je Paket: privat-d282- privat-d291- privat-gp0114- privat-gp0117- privat-gp0120- privat-gp0121- privat-gp0152- privat-gp0261-
 # Nahe Fassung, je Nummer ein Bild: privat-n
 # Fotoliste-Verzeichnis Ende
 # Paket nahe Fassung (privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots)
@@ -403,6 +403,9 @@ privat-gp0121-foto-ergebnis-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -
 privat-gp0121-foto-ergebnis-neu-hell -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES
 privat-gp0121-fortschritt-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 NO
 privat-gp0121-fortschritt-neu-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 YES
+# GP-0261 (Store-Bilder 5 und 7, docs/store-bilder-plan.md): Kalender auf Monat und Körperwerte-Karte im Fortschritt.
+privat-gp0261-kalender-monat-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotCalendarZoom month
+privat-gp0261-koerperwerte-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 YES -scrollTo body
 privat-gp0121-profil-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 NO
 privat-gp0121-profil-neu-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES
 dark

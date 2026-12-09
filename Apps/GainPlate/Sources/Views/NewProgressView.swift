@@ -82,7 +82,7 @@ struct NewProgressView: View {
                     // Fortschrittsfotos wie im Leitbild (D29), nie im Schutzfall; Fotos bleiben nur auf dem iPhone.
                     if ProtectionGate.shows(.bodyPhotos, gate) { ProgressPhotosCard() }
                     // GP-0171: Körperwerte (Taille, Körperfett) mit Weg zum Bereich „Körper“, nur Stufe 2.
-                    if Z2BodyValues.isOn() { Z2BodyValuesCard(gate: gate) }
+                    if Z2BodyValues.isOn() { Z2BodyValuesCard(gate: gate).id(Z2StoreShots.bodyScrollID) }
                     if SurfaceStyle.isStage2() {
                         // Stufe 2 (D196): Tage mit Einträgen statt Serie, ohne Kauf und ohne Zurückholen.
                         if let days = data.recentEntryDays { daysWithEntriesCard(days) }
@@ -114,8 +114,9 @@ struct NewProgressView: View {
             .progressDestinations()
             .onAppear {
                 // D72: nur Bildschirmfotos (`-scrollTo energy`): Karte „Änderungen im Energieverbrauch“ ins Bild holen.
-                if ScreenshotSupport.scrollTarget == "energy" {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("energy", anchor: .top) }
+                // GP-0261: ebenso `-scrollTo body` für die Körperwerte-Karte (Store-Bild 7).
+                if let target = Z2StoreShots.progressScrollID(ScreenshotSupport.scrollTarget) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo(target, anchor: .top) }
                 }
             }
             }
