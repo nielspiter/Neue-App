@@ -35,10 +35,24 @@ final class ReadabilityTests: XCTestCase {
         XCTAssertLessThan(Theme.contrast(mixed, Color(uiColor: background)), minimum)
     }
 
-    func testWhiteOnCameraScrimEvenOverAWhitePhoto() {
-        // Schlimmster Fall: ganz weißes Foto unter der dunklen Fläche.
-        let gray = 1 - CaptureView.scrimOpacity
-        let ratio = Theme.contrast(.white, Color(white: gray))
-        XCTAssertGreaterThanOrEqual(ratio, minimum, "\(ratio)")
+    func testWhiteOnCameraScrimIndependentOfThePhoto() {
+        // Die Fläche ist undurchsichtig: Was im Foto dahinter liegt, ändert den Kontrast nicht.
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            let ratio = Theme.contrast(.white, CaptureView.scrim, style: style)
+            XCTAssertGreaterThanOrEqual(ratio, 7, "\(ratio)")
+        }
+    }
+
+    func testTabTitlesOnlyBelowAccessibilitySizes() {
+        XCTAssertTrue(TabTitle.isShown(at: .xxxLarge))
+        XCTAssertTrue(TabTitle.isShown(at: .large))
+        XCTAssertFalse(TabTitle.isShown(at: .accessibility1))
+        XCTAssertFalse(TabTitle.isShown(at: .accessibility5))
+    }
+
+    func testTabBarBackgroundKeepsReadableSecondaryReadable() {
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            XCTAssertGreaterThanOrEqual(Theme.contrast(Color.readableSecondary, TabShell.barBackground, style: style), minimum)
+        }
     }
 }
