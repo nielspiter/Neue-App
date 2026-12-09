@@ -129,3 +129,68 @@ enum Z2TargetRange {
         defaults.set(value.upper, forKey: upperKey(goal))
     }
 }
+
+// MARK: GP-0300 (Rückmeldung Niels 9.12., Teile 2 bis 4): Schalter, Hinweis-Grenzen, Monats-Stufen, Rest des Tages
+
+extension Z2TargetRange {
+    /// Schalter: Sollbereich statt der Prozentregel (95 %…115 %/105 %) auf „Heute“ und im Fortschritt. Ab Werk AUS, bis
+    /// Niels die Grenzen bestätigt hat (Koordinator 9.12., Kollision a).
+    static let switchKey = "gp.targetRangeOn"
+
+    static func isOn(defaults: UserDefaults = .standard) -> Bool {
+        Z2Balance.isOn(defaults: defaults) && defaults.bool(forKey: switchKey)
+    }
+
+    /// Hinweis-Kasten auf dem Ziel-Bildschirm, wenn eine Grenze weiter vom Bedarf weg liegt als jeder Vorschlag (aus den
+    /// Vorschlägen abgeleitet, keine eigene Zahl): unter −800 oder über +800 kcal. Einstellen bleibt erlaubt; die
+    /// Untergrenze (`KcalFloor`) gilt trotzdem.
+    static var warnBelow: Double { suggestions.values.map(\.lower).min() ?? -maxOffset }
+    static var warnAbove: Double { suggestions.values.map(\.upper).max() ?? maxOffset }
+
+    static func needsWarning(_ offsets: Offsets) -> Bool {
+        offsets.lower < warnBelow || offsets.upper > warnAbove
+    }
+
+    /// Bereich für „Heute“ und Fortschritt aus dem Plan und der letzten Wiegung (Erhalt aus der Formel; dieselbe Quelle an
+    /// beiden Stellen, damit die Zahlen übereinstimmen). Eigene Abstände je Ziel, falls gespeichert.
+    static func current(plan: GainPlan?, latestKg: Double?, protection: Bool, defaults: UserDefaults = .standard) -> Range? {
+        guard let plan else { return nil }
+        let goal: Goal = effectiveGoal(goal(of: plan), protection: protection)
+        return range(plan: plan, currentKg: latestKg ?? plan.startWeight, custom: customOffsets(for: goal, defaults: defaults),
+                     protection: protection)
+    }
+
+    /// Was heute noch frei ist bis zur oberen Grenze (nie unter 0).
+    static func roomLeft(eaten: Double, in range: Range) -> Double { max(range.high - eaten, 0) }
+
+    /// Passt eine Mahlzeit noch in den Tag? Sie darf den Tag höchstens bis zur oberen Grenze bringen.
+    static func fits(kcal: Double, eaten: Double, in range: Range) -> Bool {
+        kcal > 0 && eaten + kcal <= range.high
+    }
+
+    // MARK: Monats-Stufen
+
+    /// Acht Stufen der Zielerreichung (Niels, Teil 3): eng im Bereich dunkelgrün … weit außerhalb rot. Die Farbe allein
+    /// reicht nicht; `direction` sagt zusätzlich darunter oder darüber.
+    enum Level: Int, CaseIterable {
+        case core, inside, near, neutral, yellow, orange, darkOrange, red
+    }
+
+    /// VORLÄUFIGE Stufen-Grenzen (noch nicht entschieden, einzige Stelle): Abstand außerhalb des Bereichs in kcal, ab dem
+    /// die nächste Stufe gilt. Bis 100 hellgrün, bis 200 neutral, bis 400 gelb, bis 600 orange, bis 800 dunkelorange,
+    /// darüber rot. „Eng im Bereich“ = mittlere Hälfte des Bereichs.
+    static let levelSteps: [Double] = [100, 200, 400, 600, 800]
+    static let coreShare: Double = 0.5
+
+    static func level(eaten: Double, in range: Range) -> Level {
+        if eaten >= range.low && eaten <= range.high {
+            let mid: Double = (range.low + range.high) / 2
+            let halfCore: Double = (range.high - range.low) * coreShare / 2
+            return abs(eaten - mid) <= halfCore ? .core : .inside
+        }
+        let outside: Double = eaten < range.low ? range.low - eaten : eaten - range.high
+        let ladder: [Level] = [.near, .neutral, .yellow, .orange, .darkOrange]
+        for (index, step) in levelSteps.enumerated() where outside <= step { return ladder[index] }
+        return .red
+    }
+}

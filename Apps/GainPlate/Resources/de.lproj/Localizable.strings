@@ -5436,3 +5436,17 @@
 "gp298.calendar.hint" = "Klappt den Monat auf oder wieder zu.";
 "gp298.dayLine.today" = "Heute, %@";
 "gp298.header.hint" = "Wechselt zwischen Monat und Jahr.";
+/* GP-0300: Sollbereich auf Heute, Ziel-Bildschirm, Mahlzeiten-Verbund, Fortschritt */
+"gp300.range.title" = "Kalorien heute";
+"gp300.range.eaten" = "%@ kcal";
+"gp300.range.band" = "Sollbereich %1$@–%2$@ kcal";
+"gp300.range.need" = "Bedarf %@ kcal";
+"gp300.range.below" = "Noch %@ kcal bis zum Sollbereich";
+"gp300.range.inside" = "Im Sollbereich";
+"gp300.range.above" = "%@ kcal über dem Sollbereich";
+"gp300.range.surplus" = "Plus %@ kcal zum Tagesbedarf";
+"gp300.range.deficit" = "Minus %@ kcal zum Tagesbedarf";
+"gp300.range.floor" = "Die untere Grenze ist auf die Mindestmenge an Kalorien angehoben. Weniger empfiehlt die App nicht.";
+"gp300.macros.title" = "Nährwerte";
+"gp300.macros.note" = "nur zur Orientierung";
+"gp300.macros.value" = "%1$d g · Richtwert %2$d g";

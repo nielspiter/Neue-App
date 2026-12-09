@@ -1,0 +1,184 @@
+import SwiftUI
+
+/// GP-0300 (Rückmeldung Niels 9.12., Teil 2): „Heute“ mit zwei Feldern, wenn der Sollbereich eingeschaltet ist
+/// (`Z2TargetRange.isOn`). Feld 1: Kalorien gegen den Sollbereich als Leiste mit Sollband und Strich für den Tagesbedarf.
+/// Feld 2: Eiweiß, Kohlenhydrate, Fett nur zur Orientierung, mit Richtwert, ohne Wertung. Farben und Maße aus
+/// `SurfaceStyle` (Test D276).
+
+/// Feld 1: Leiste von 0 bis über den Bereich, Band = Sollbereich, Strich = Tagesbedarf, Marke = heute zugeführt.
+struct Z2RangeCard: View {
+    let range: Z2TargetRange.Range
+    let eaten: Double
+    let hasEstimates: Bool
+    var onOpenDay: (() -> Void)? = nil
+    @ScaledMetric(relativeTo: .body) private var track: CGFloat = 14
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    private var position: Z2TargetRange.Position { Z2TargetRange.position(eaten: eaten, in: range) }
+    /// Rechtes Ende der Leiste: etwas über der oberen Grenze bzw. über dem Gegessenen.
+    private var scaleMax: Double { max(range.high * 1.25, eaten * 1.05, 1) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: style.spacing.s) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(T("gp300.range.title"))
+                    .font(.headline)
+                    .foregroundColor(style.primaryText.color)
+                Spacer(minLength: style.spacing.s)
+                Text(Z2Units.relabel(T("gp300.range.eaten", number(eaten, approx: hasEstimates))))
+                    .font(.system(.title3, design: style.numberDesign).weight(.bold))
+                    .monospacedDigit()
+                    .foregroundColor(style.primaryText.color)
+            }
+            bar
+            HStack {
+                Text(Z2Units.relabel(T("gp300.range.band", number(range.low), number(range.high))))
+                Spacer(minLength: style.spacing.s)
+                Text(Z2Units.relabel(T("gp300.range.need", number(range.need))))
+            }
+            .font(.caption)
+            .foregroundColor(style.secondaryText.color)
+            Label(statusText, systemImage: statusSymbol)
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(statusColor)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(Z2Units.relabel(differenceText))
+                .font(.footnote)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+            if range.raisedByFloor {
+                Text(T("gp300.range.floor"))
+                    .font(.footnote)
+                    .foregroundColor(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .contentShape(Rectangle())
+        .onTapGesture { onOpenDay?() }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(onOpenDay == nil ? [] : .isButton)
+    }
+
+    private var bar: some View {
+        GeometryReader { geo in
+            let w: CGFloat = geo.size.width
+            let x: (Double) -> CGFloat = { CGFloat(min(max($0 / scaleMax, 0), 1)) * w }
+            ZStack(alignment: .leading) {
+                Capsule().fill(style.cardBorder.color)
+                // Sollband
+                Rectangle()
+                    .fill(style.balanceGood.color.opacity(0.35))
+                    .frame(width: max(x(range.high) - x(range.low), 2))
+                    .offset(x: x(range.low))
+                // Zugeführt
+                Capsule()
+                    .fill(statusColor)
+                    .frame(width: max(x(eaten), 2), height: track / 2)
+                // Tagesbedarf
+                Rectangle()
+                    .fill(style.primaryText.color)
+                    .frame(width: 2, height: track + style.spacing.s)
+                    .offset(x: x(range.need) - 1)
+            }
+        }
+        .frame(height: track)
+        .accessibilityHidden(true)
+    }
+
+    private var statusText: String {
+        switch position {
+        case .below: return Z2Units.relabel(T("gp300.range.below", number(range.low - eaten, approx: hasEstimates)))
+        case .inside: return T("gp300.range.inside")
+        case .above: return Z2Units.relabel(T("gp300.range.above", number(eaten - range.high, approx: hasEstimates)))
+        }
+    }
+
+    private var statusSymbol: String {
+        switch position {
+        case .below: return "arrow.down.right"
+        case .inside: return "checkmark"
+        case .above: return "arrow.up.right"
+        }
+    }
+
+    private var statusColor: Color {
+        switch position {
+        case .below: return style.kcalAccent.color
+        case .inside: return style.balanceGood.color
+        case .above: return style.destructiveText.color
+        }
+    }
+
+    private var differenceText: String {
+        let diff: Double = Z2TargetRange.difference(eaten: eaten, in: range)
+        return diff >= 0 ? T("gp300.range.surplus", number(diff, approx: hasEstimates))
+                         : T("gp300.range.deficit", number(-diff, approx: hasEstimates))
+    }
+
+    private func number(_ value: Double, approx: Bool = false) -> String {
+        let text: String = Z2Balance.energy(value)
+        return approx ? T("gp291.approx", text) : text
+    }
+}
+
+/// Feld 2: Eiweiß, Kohlenhydrate, Fett nur zur Orientierung (keine Wertung „im Ziel“), Balken bis zum Richtwert.
+struct Z2MacroInfoCard: View {
+    let summary: NewTodaySummary
+    @ScaledMetric(relativeTo: .body) private var track: CGFloat = 8
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: style.spacing.s) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(T("gp300.macros.title"))
+                    .font(.headline)
+                    .foregroundColor(style.primaryText.color)
+                Spacer(minLength: style.spacing.s)
+                Text(T("gp300.macros.note"))
+                    .font(.caption)
+                    .foregroundColor(style.secondaryText.color)
+            }
+            ForEach(style.macroOrder, id: \.self) { macro in
+                row(macro)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
+    }
+
+    private func title(_ macro: SurfaceMacro) -> String {
+        switch macro {
+        case .protein: return T("gp291.macro.protein")
+        case .carbs: return T("gp291.macro.carbs")
+        case .fat: return T("gp291.macro.fat")
+        }
+    }
+
+    private func row(_ macro: SurfaceMacro) -> some View {
+        let eaten: Double = summary.eatenAmount(macro)
+        let guide: Double? = summary.targetAmount(macro)
+        let share: Double = (guide ?? 0) > 0 ? min(max(eaten / (guide ?? 1), 0), 1) : 0
+        return VStack(alignment: .leading, spacing: style.spacing.xs) {
+            HStack {
+                Text(title(macro)).font(.subheadline).foregroundColor(style.primaryText.color)
+                Spacer(minLength: style.spacing.s)
+                Text(guide.map { T("gp300.macros.value", Int(eaten.rounded()), Int($0.rounded())) }
+                     ?? T("gp291.grams", Int(eaten.rounded())))
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .foregroundColor(style.secondaryText.color)
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(style.cardBorder.color)
+                    Capsule().fill(style.accent(for: macro).color).frame(width: geo.size.width * share)
+                }
+            }
+            .frame(height: track)
+            .accessibilityHidden(true)
+        }
+    }
+}

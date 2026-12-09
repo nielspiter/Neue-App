@@ -5436,3 +5436,17 @@
 "gp298.calendar.hint" = "Expands or collapses the month.";
 "gp298.dayLine.today" = "Today, %@";
 "gp298.header.hint" = "Switches between month and year.";
+/* GP-0300: target range on Today, goal screen, meals, progress */
+"gp300.range.title" = "Calories today";
+"gp300.range.eaten" = "%@ kcal";
+"gp300.range.band" = "Target range %1$@–%2$@ kcal";
+"gp300.range.need" = "Need %@ kcal";
+"gp300.range.below" = "%@ kcal to go to the target range";
+"gp300.range.inside" = "In the target range";
+"gp300.range.above" = "%@ kcal above the target range";
+"gp300.range.surplus" = "Plus %@ kcal over your daily need";
+"gp300.range.deficit" = "Minus %@ kcal under your daily need";
+"gp300.range.floor" = "The lower limit is raised to the minimum amount of calories. The app does not recommend less.";
+"gp300.macros.title" = "Nutrients";
+"gp300.macros.note" = "for orientation only";
+"gp300.macros.value" = "%1$d g · guide %2$d g";

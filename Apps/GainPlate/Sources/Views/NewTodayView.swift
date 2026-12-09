@@ -23,6 +23,8 @@ struct NewTodayView: View {
     /// Gespeicherte Mahlzeiten (Lesezeichen), damit ein Foto-Gericht ohne Zutaten gemerkt werden kann (Durchklick P7).
     @Query private var favorites: [FavoriteMeal]
     @Query(sort: \ExerciseEntry.date) private var exercises: [ExerciseEntry]
+    /// GP-0300: letzte Wiegung für den Tagesbedarf des Sollbereichs.
+    @Query(sort: \WeightEntry.date, order: .reverse) private var weights: [WeightEntry]
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
 
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -254,7 +256,25 @@ struct NewTodayView: View {
                                 showsKcal: Z2Activity.showsBurned(gate))
     }
 
-    private var balanceCard: some View {
+    /// GP-0300: Sollbereich (nur mit Schalter, bis Niels die Grenzen bestätigt).
+    private var targetRange: Z2TargetRange.Range? {
+        guard Z2TargetRange.isOn() else { return nil }
+        return Z2TargetRange.current(plan: planStore.plan, latestKg: weights.first?.kg, protection: gate.protection)
+    }
+
+    @ViewBuilder private var balanceCard: some View {
+        if let range = targetRange {
+            // Feld 1: Kalorien gegen den Sollbereich; Feld 2: Nährwerte nur zur Orientierung.
+            VStack(spacing: style.spacing.s) {
+                Z2RangeCard(range: range, eaten: balanceValues.eaten, hasEstimates: summary.hasEstimates) { showsDaySheet = true }
+                Z2MacroInfoCard(summary: summary)
+            }
+        } else {
+            balanceOnlyCard
+        }
+    }
+
+    private var balanceOnlyCard: some View {
         Z2BalanceCard(values: balanceValues, variant: Z2Balance.variant()) { showsDaySheet = true }
             .task(id: HealthMerge.dayKey(day)) {
                 guard balanceReadsHealth else { return }
