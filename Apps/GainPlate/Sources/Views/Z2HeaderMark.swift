@@ -15,6 +15,7 @@ struct Z2HeaderMark: View {
                 .font(.system(.subheadline, design: .rounded).weight(.heavy))
                 .foregroundColor(style.primaryText.color)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
         .padding(.horizontal, style.spacing.s)
         .frame(minHeight: 44)

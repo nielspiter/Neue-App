@@ -145,11 +145,6 @@ enum Z2Balance {
         return Z2Units.relabel(parts.joined(separator: ", "))
     }
 }
-        if let steps = values.steps { parts.append(T("gp291.ax.steps", steps)) }
-        parts.append(deltaText(values))
-        return parts.joined(separator: ", ")
-    }
-}
 
 /// GP-0298 (Rückmeldung Niels 9.12., Teil 1): neuer Kopf auf „Heute“ (Wortmarke mit Kalender-Symbol, darunter zuerst die
 /// Wochenleiste). Gleiche Bedingung wie die Bilanz: neue Oberfläche mit Stufe 2.

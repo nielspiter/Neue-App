@@ -12,8 +12,8 @@ final class Z2Gp0290SearchTwoTyposTests: XCTestCase {
     }
 
     func testShortWordsStillAllowOnlyOneTypo() {
-        // Unter 8 Zeichen bleibt es bei einem Fehler: „Tomtte“ (2 Fehler) wird nicht zu „tomate“.
-        XCTAssertEqual(BasicFoods.typoCorrected(["tomtte"], vocabulary: ["tomate"]) { _ in false }, ["tomtte"])
+        // Unter 8 Zeichen bleibt es bei einem Fehler: „tamata“ (2 Fehler) wird nicht zu „tomate“.
+        XCTAssertEqual(BasicFoods.typoCorrected(["tamata"], vocabulary: ["tomate"]) { _ in false }, ["tamata"])
         XCTAssertEqual(BasicFoods.typoCorrected(["champions"], vocabulary: ["champignons"]) { _ in false }, ["champignons"])
     }
 

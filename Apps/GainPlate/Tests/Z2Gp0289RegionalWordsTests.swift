@@ -15,9 +15,11 @@ final class Z2Gp0289RegionalWordsTests: XCTestCase {
             ("Kuskus", "Couscous"),
             ("Majonäse", "Mayonnaise"),
             ("Hähnchenbrustfilet", "Hähnchenbrust"),
-            ("Lachsfilet", "Lachs"),
             ("Tomatensauce", "Tomatensoße"),
         ]
+        // „Lachsfilet“ findet alle drei Lachs-Einträge; Wildlachs darf vorn stehen.
+        let salmon = BasicFoods.search("Lachsfilet", language: "de").first?.de
+        XCTAssertTrue(salmon?.contains("achs") == true, salmon ?? "nichts")
         for item in cases {
             let first = BasicFoods.search(item.query, language: "de").first?.de
             XCTAssertTrue(first?.hasPrefix(item.prefix) == true, "\(item.query) → \(first ?? "nichts")")

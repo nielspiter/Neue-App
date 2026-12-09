@@ -568,7 +568,7 @@ struct NewProfileView: View {
 // MARK: - Unterseiten (nur Listen vorhandener Seiten)
 
 /// Kurze Liste vorhandener Seiten, z. B. „Ziel und Tempo“ und „Tagesziele“.
-private struct NewProfileSubpage: View {
+struct NewProfileSubpage: View {
     let title: String
     let pages: [SettingsPage]
     /// D43: Zeile „Sprache“ (Leitbild Nr. 95). Öffnet die iPhone-Einstellungen dieser App, dort gibt es die Sprache je App.

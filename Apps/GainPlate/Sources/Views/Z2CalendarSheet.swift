@@ -178,10 +178,10 @@ struct Z2CalendarPanel: View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: style.spacing.s), count: 3)
         return LazyVGrid(columns: columns, spacing: style.spacing.m) {
             ForEach(Z2CalendarZoom.months(ofYear: anchor, calendar: cal), id: \.self) { month in
+                let count: Int = Z2MonthDots.daysWithEntries(dates: dates, month: month, calendar: cal).count
                 Button {
                     Z2Motion.change { anchor = month; zoom = .month }
                 } label: {
-                    let count: Int = Z2MonthDots.daysWithEntries(dates: dates, month: month, calendar: cal).count
                     let current: Bool = cal.isDate(month, equalTo: .now, toGranularity: .month)
                     VStack(alignment: .leading, spacing: style.spacing.xs) {
                         HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
