@@ -1206,3 +1206,9 @@
 "stand.sold.boerse" = "Verkauft laut %@";
 "stand.removed" = "Bei %@ entfernt";
 "listing.f.carrier" = "Versand mit %@";
+"after.action.handOver" = "Übergeben";
+"after.action.apply" = "Änderung übernehmen";
+"after.action.update" = "Bei %@ aktualisieren";
+"after.detail.unknown" = "Was bei der Börse steht, ist unbekannt (vor dem Merken übergeben).";
+"after.detail.unchanged" = "Seit der Übergabe unverändert.";
+"after.detail.changed" = "Geändert seit der Übergabe: %@";

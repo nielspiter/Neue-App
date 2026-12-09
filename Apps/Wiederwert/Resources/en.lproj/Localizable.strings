@@ -1206,3 +1206,9 @@
 "stand.sold.boerse" = "Sold according to %@";
 "stand.removed" = "Removed from %@";
 "listing.f.carrier" = "Shipping with %@";
+"after.action.handOver" = "Hand over";
+"after.action.apply" = "Apply change";
+"after.action.update" = "Update on %@";
+"after.detail.unknown" = "What the marketplace shows is unknown (handed over before it was remembered).";
+"after.detail.unchanged" = "Unchanged since handover.";
+"after.detail.changed" = "Changed since handover: %@";
