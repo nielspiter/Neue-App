@@ -34,7 +34,7 @@ final class Z2Gp0266CardBookTests: XCTestCase {
         XCTAssertTrue(today.contains("Button(T(\"book4.log\"), action: onBook)"))
         XCTAssertTrue(today.contains("Button(T(\"ns.pending.open\"), action: onOpen)"), "„Ansehen und eintragen“ bleibt")
         let root = try read("Sources/Views/RootView.swift")
-        XCTAssertTrue(root.contains("Z2CardBook.requestBooking()\n                                         resumeScan = pending"))
+        XCTAssertTrue(root.contains("Z2CardBook.requestBooking()\n                                         Z2CardBook.noteResumed(started: pending.started)\n                                         resumeScan = pending"))
         let result = try read("Sources/Views/MealResultView.swift")
         XCTAssertTrue(result.contains("} else if Z2CardBook.takeBookingRequest() {"))
     }

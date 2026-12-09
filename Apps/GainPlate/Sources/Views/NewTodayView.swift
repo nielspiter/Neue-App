@@ -420,17 +420,23 @@ struct NewTodayView: View {
         if case .failed(let reason) = pending.state { error = reason }
         // GP-0266: fertige Karte in Stufe 2 mit Werten und „Eintragen“ (Foto = 3 Tipps).
         var summary: String?
+        var hint: String?
         if Z2CardBook.isOn(), case .done(let output) = pending.state, output.isFood {
             summary = Z2CardBook.summary(name: output.mealName, total: output.total, showsNumbers: showsNumbers)
+            hint = Z2CardBook.hint(total: output.total, showsNumbers: showsNumbers)
         }
+        // GP-0270: direkt nur heute, mit Foto von heute und ohne wartendes anderes Ziel.
+        let direct: Bool = summary != nil && onBookPending != nil
+            && Z2CardBook.offersDirect(started: pending.started, viewingToday: isToday, targetPending: Z2CardBook.targetPending)
         return pendingRow(image: pending.images.first, card: PendingCard.make(pending.state), error: error, summary: summary,
+                          hint: hint,
                           onOpen: { onOpenPending?(pending) },
-                          onBook: summary == nil || onBookPending == nil ? nil : { onBookPending?(pending) },
+                          onBook: direct ? { onBookPending?(pending) } : nil,
                           onRetry: { store.retry(pending.id) },
                           onRemove: { store.remove(pending.id) })
     }
 
-    private func pendingRow(image: UIImage?, card: PendingCard, error: AnalysisError?, summary: String? = nil,
+    private func pendingRow(image: UIImage?, card: PendingCard, error: AnalysisError?, summary: String? = nil, hint: String? = nil,
                             onOpen: @escaping () -> Void, onBook: (() -> Void)? = nil, onRetry: @escaping () -> Void,
                             onRemove: @escaping () -> Void) -> some View {
         // GP-0056 (D226): bei einem Fehler in Stufe 2 eigener Text mit klarem nächsten Schritt (`Z2ErrorStates`).
@@ -482,11 +488,20 @@ struct NewTodayView: View {
                     }
                 case .ready:
                     // GP-0266: Werte sichtbar, dann direkt eintragen; „Ansehen und eintragen“ bleibt zum Ändern.
-                    if let summary, let onBook {
+                    if let summary {
                         Text(summary)
                             .font(.footnote)
                             .foregroundColor(style.primaryText.color)
                             .fixedSize(horizontal: false, vertical: true)
+                        // GP-0271: Einordnung der „ca.“-Zahl wie auf der Ergebnis-Seite.
+                        if let hint {
+                            Text(hint)
+                                .font(.caption)
+                                .foregroundColor(style.secondaryText.color)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    if summary != nil, let onBook {
                         Button(T("book4.log"), action: onBook)
                             .buttonStyle(SurfacePrimaryButtonStyle())
                     }

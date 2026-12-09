@@ -21,6 +21,40 @@ enum Z2CardBook {
         return parts.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
+    /// GP-0270 (Bewertung 9.12., B-1): Direkt eintragen nur, wenn das Foto von heute ist, „Heute“ gerade heute zeigt und kein
+    /// anderes Ziel (Tag/Mahlzeit aus „Eintragen für …“, `PhotoTarget`) wartet. Sonst bliebe unsichtbar, auf welchen Tag
+    /// gebucht wird (eine Karte bleibt bis zu 7 Tage und steht auf jedem gewählten Tag). Dann nur „Ansehen und eintragen“;
+    /// dort steht das Ziel im Kopf und lässt sich ändern.
+    static func offersDirect(started: Date, viewingToday: Bool, targetPending: Bool, now: Date = .now,
+                             calendar: Calendar = .current) -> Bool {
+        viewingToday && !targetPending && calendar.isDate(started, inSameDayAs: now)
+    }
+
+    /// GP-0270: Wartet ein Ziel aus „Eintragen für …“?
+    @MainActor static var targetPending: Bool { PhotoTarget.day != nil || PhotoTarget.slotID != nil }
+
+    /// GP-0271 (B-2, Messlatte 38a): Unter den „ca.“-Werten derselbe Hinweis wie auf der Ergebnis-Seite
+    /// (`ApproxDisplay.photoHint(kcal:)`), nur wenn Zahlen gezeigt werden.
+    static func hint(total: Nutrients, showsNumbers: Bool) -> String? {
+        showsNumbers ? ApproxDisplay.photoHint(kcal: total.kcal) : nil
+    }
+
+    /// GP-0273: Tipps des Foto-Hauptwegs nach den Regeln (Mitte, Auslöser, Eintragen). Eine Logik-Prüfung im normalen
+    /// Test-Ziel hält die 3 fest; der UI-Test `FotoBisEintragUITests` misst sie im Simulator.
+    static func photoTaps(middleOpensCamera: Bool, directOnCard: Bool) -> Int {
+        (middleOpensCamera ? 1 : 2) + 1 + (directOnCard ? 1 : 2)
+    }
+
+    /// GP-0272 (B-3): Aufnahmezeit der Karte, die die Ergebnis-Seite als „Stand“ nimmt (statt des Öffnens).
+    @MainActor private static var resumedStart: Date?
+
+    @MainActor static func noteResumed(started: Date) { resumedStart = started }
+
+    @MainActor static func takeResumedStart() -> Date? {
+        defer { resumedStart = nil }
+        return resumedStart
+    }
+
     /// Einmal-Auftrag „gleich eintragen“ für die nächste Ergebnis-Seite, die sich aus einer Karte öffnet.
     @MainActor private static var bookNext = false
 
