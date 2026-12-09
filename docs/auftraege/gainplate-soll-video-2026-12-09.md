@@ -68,3 +68,13 @@ Hinweis Zugang 1: Schutzregeln bleiben (Untergrenze für die Tageskalorien, Alte
 - Neue Entwürfe dazu (Runde 2: Startseite mit Sollbereich in 4 Formen, Ziel-Bildschirm mit und ohne Hinweis, Mahlzeiten-Verbund in 2 Formen): Artefakt https://claude.ai/artifact/9QMz3ZvEWC2VRDPuvcU4yN, Tafel „Runde 2 nach Rückmeldung“. Beispiel-Tagesbedarf 2.540 kcal ist nur ein Beispiel.
 - Offen bei Niels: Grenzwerte je Ziel bestätigen; Form des Sollbereichs wählen; Verbund Mahlzeiten ja/nein.
 - Offene Sachfrage Zugang 1: „frei einstellbar bis −1.000“ gegen die Schutzregeln der App (Untergrenze, Essstörungs-Hilfe). Niels vor dem Bau ausdrücklich fragen; bis dahin gilt: Hinweis UND Schutzgrenze bleiben.
+
+## Rückmeldung Niels, Teil 3 und 4 (9.12., ca. 20:19 UTC)
+Fortschritt:
+- Ziel und Zielbereich (Sollbereich) müssen im Fortschritt sichtbar sein: drin, Annäherung, drüber, drunter.
+- Gut und behalten (aus Entwurf Fortschritt Platz 1): „Energiebilanz diese Woche“, „Tageskalorien: Ziel und tatsächlich“. Dazu „Kalorien im Monat“ (Entwurf Platz 5).
+- Farbfolge für die Zielerreichung: enger Zielkorridor dunkelgrün, erweitert grün, dann hellgrün, neutral, gelb, orange, dunkelorange, rot (viel zu wenig oder viel zu viel, je nach Ziel).
+- Am Ende ein Zahlen-Dashboard (Entwurf Platz 10 „Nur Zahlen“), gern mit genaueren Werten.
+Profil:
+- Niels will Varianten für die Reihenfolge. Gezeichnet: 5 Reihenfolgen (Plan zuerst, Person zuerst, Häufiges zuerst, Hilfe weit oben, nur zwei Gruppen). „Ziel und Tagesmengen“ heißt künftig „Ziel und Sollbereich“ (Vorschlag Zugang 1).
+Entwürfe: Artefakt, Tafel „Runde 2 nach Rückmeldung“, Abschnitte D (Fortschritt) und E (Profil).
