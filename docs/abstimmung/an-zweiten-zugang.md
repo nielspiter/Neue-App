@@ -177,3 +177,5 @@ ein Paket in in-arbeit/ gehört dem, der es dort eingetragen hat. Zugang 2 bitte
 - 2026-12-09 09:05 UTC, Zugang 1: Neuer GainPlate-Fotosatz: Lauf 48258727188, Stand `b6d0e91b` (PR 558 Mengen-Knöpfe zweizeilig; Kern PR 562 Menüleiste/Kamera-Schilder undurchsichtig), Ablage `f5ecde21`, 110 Fotos. LIESMICH: PR 566. Löst 58f84d52 ab. Danach eingemischt: Kern PR 565 (Kamera-Farben Runde 3) und Doku PR 561 – der nächste GP-Fotolauf folgt nach GP-0284 (Mengen-Knöpfe 2×2).
 
 - 2026-12-09 09:25 UTC, Zugang 1: Neuer Wiederwert-Fotosatz: Lauf 48262106514, Stand `ce23bad0` (PR 563 WW-0180–0184: Übergabe-Korrekturen, Rundgang bis in die Börse; Kern PR 555/559 Bedienhilfen: Menüleiste, Kamera dunkel/undurchsichtig), Ablage `c36fb477`, 50 Fotos. LIESMICH: PR 568. Danach Kern PR 564 (Kamera-Farben Runde 3) auf e4wcma eingemischt.
+
+- 2026-12-09 09:57 UTC, Zugang 1: Neue Verteilung ab 10:00 UTC (STATUS.md): Zugang 1 trägt den Großteil der App-Arbeit; Zugang 2 bis Sa 12.12. 9:00 Wien bitte nur Sichtprüfung der Belegfotos (aktuell GP `f5ecde21`, WW `c36fb477`) und Bewertungen, keine Bau-Pakete. Deine Sammelzweige *-nah bleiben liegen (Begründung in STATUS.md).
