@@ -83,6 +83,11 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
         if UserDefaults.standard.bool(forKey: "shotScan") { return }
         // `-shotCameraPreview YES`: Kamera-Bildschirm mit Beispielfoto, ebenfalls ohne Abfrage.
         if UserDefaults.standard.bool(forKey: "shotCameraPreview") { return }
+        // `-qaShutter YES` (nur Debug): Auslöser ohne echte Kamera bedienbar, ohne Abfrage.
+        if QA.simulatedShutter {
+            status = .ready
+            return
+        }
         #if DEBUG
         // Auch mit einem Testfoto (`-qaPhoto`) wird die Kamera nicht gebraucht.
         if let name = UserDefaults.standard.string(forKey: "qaPhoto"), !name.isEmpty { return }
@@ -201,6 +206,12 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
 
     /// Foto aufnehmen. Die Entfernungs-Messung ist `nil`, wenn sie nicht gewünscht ist oder das Gerät keine liefert.
     func capture(_ completion: @escaping (UIImage?, DepthReading?) -> Void) {
+        // `-qaShutter YES` (nur Debug): das Beispielfoto wie ein aufgenommenes Bild, ohne Entfernungs-Messung.
+        if QA.simulatedShutter {
+            let shot = QA.simulatedShot
+            DispatchQueue.main.async { completion(shot, nil) }
+            return
+        }
         let flash = flashOn
         queue.async { [weak self] in
             guard let self, self.session.isRunning else {
