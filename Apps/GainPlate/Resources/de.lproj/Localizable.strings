@@ -5552,3 +5552,4 @@
 /* GP-0321: Vorschau Bildschirme nach Platz 1 */
 "gp321.capsule" = "Noch %@ kcal";
 "gp321.editRange" = "Sollbereich ändern";
+"gp321.mealShare" = "Deckt %d %% von dem, was heute noch frei ist";

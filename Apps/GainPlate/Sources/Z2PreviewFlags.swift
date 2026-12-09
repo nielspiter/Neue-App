@@ -23,4 +23,11 @@ enum Z2PreviewFlags {
         if eaten <= range.high { return range.high - eaten }
         return nil
     }
+
+    /// Balken je Mahlzeit (Mahlzeiten Platz 1): Anteil des heute noch freien Rests, den die Mahlzeit deckt (0…1);
+    /// nil ohne Rest (kein Sollbereich, Schutzfall, zahlenarm, Rest 0).
+    static func mealShare(kcal: Double, room: Double?) -> Double? {
+        guard let room, room > 0, kcal > 0 else { return nil }
+        return min(kcal / room, 1)
+    }
 }

@@ -5552,3 +5552,4 @@
 /* GP-0321: preview screens after rank 1 */
 "gp321.capsule" = "%@ kcal left";
 "gp321.editRange" = "Change target range";
+"gp321.mealShare" = "Covers %d%% of what is left today";
