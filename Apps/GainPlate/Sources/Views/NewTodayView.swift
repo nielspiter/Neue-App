@@ -38,6 +38,8 @@ struct NewTodayView: View {
     @State private var calendarAnchor: Date = .now
     /// GP-0175: Serie auf „Heute“ ausgeblendet.
     @AppStorage(Z2StreakSwitch.hiddenKey) private var streakHidden = false
+    /// GP-0309: einmaliger Hinweis, wenn der Sollbereich die bisherige Karte ersetzt (kein Sprung ohne Erklärung).
+    @AppStorage(Z2RangeIntro.seenKey) private var rangeIntroSeen = false
     private var day: Date { NewTodayWeek.chosenDay(selectedDay) }
     /// D189: Wasser-Karte nur, wenn „Wasser erfassen“ eingeschaltet ist.
     @AppStorage(EverydaySettings.waterOnKey) private var waterOn = EverydaySettings.waterOn
@@ -230,7 +232,8 @@ struct NewTodayView: View {
             .sheet(isPresented: $showsDaySheet) {
                 NewDaySheet(summary: summary, plan: planStore.plan,
                             micros: Z2TileVariant.current()?.showsMicrosInDaySheet == true
-                                ? Z2TileVariant.slimMicros(NewTodayMicros.make(meals: todayMeals)) : nil)
+                                ? Z2TileVariant.slimMicros(NewTodayMicros.make(meals: todayMeals)) : nil,
+                            range: targetRange)
                     .presentationDetents([.medium, .large])
             }
         }
@@ -268,6 +271,9 @@ struct NewTodayView: View {
         if let range = targetRange {
             // Feld 1: Kalorien gegen den Sollbereich; Feld 2: Nährwerte nur zur Orientierung.
             VStack(spacing: style.spacing.s) {
+                if !rangeIntroSeen {
+                    Z2RangeIntroCard { Z2Motion.change { rangeIntroSeen = true } }
+                }
                 Z2RangeCard(range: range, eaten: balanceValues.eaten, hasEstimates: summary.hasEstimates,
                             isRunningDay: isToday && Z2TargetRange.neutralToday()) { showsDaySheet = true }
                 Z2MacroInfoCard(summary: summary)

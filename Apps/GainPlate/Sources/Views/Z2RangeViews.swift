@@ -192,3 +192,29 @@ struct Z2MacroInfoCard: View {
         }
     }
 }
+
+/// GP-0309: einmaliger Hinweis beim ersten Sollbereich (Schlüssel `gp.rangeIntroSeen`).
+enum Z2RangeIntro {
+    static let seenKey = "gp.rangeIntroSeen"
+}
+
+struct Z2RangeIntroCard: View {
+    var onDismiss: () -> Void
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: style.spacing.s) {
+            Label(T("gp309.intro.title"), systemImage: "sparkles")
+                .font(.headline)
+                .foregroundColor(style.primaryText.color)
+            Text(T("gp309.intro.text"))
+                .font(.subheadline)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T("gp309.intro.ok"), action: onDismiss)
+                .buttonStyle(SurfaceSecondaryButtonStyle())
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+    }
+}
