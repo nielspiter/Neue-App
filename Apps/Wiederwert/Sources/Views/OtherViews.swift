@@ -260,7 +260,6 @@ struct ProfileScreen: View {
     /// WW-0070: gewählte Börsen und ob die Einrichtung abgeschlossen ist (nur zum Anzeigen und Auffrischen der Zeile).
     @AppStorage(BoerseSetup.chosenKey) private var boersenRaw = ""
     @AppStorage(BoerseSetup.doneKey) private var boersenDone = false
-    @AppStorage("wiederwert.eveningRound") private var eveningRound = false
     /// Erinnerung an Ladenhüter: nur auf Wunsch, Standard aus.
     @AppStorage(Selling.staleReminderKey) private var staleReminder = false
 
@@ -299,19 +298,8 @@ struct ProfileScreen: View {
                         BackupSettingRow()
                             .profileRow()
                     }
-                    Toggle(T("profile.evening"), isOn: $eveningRound)
-                        .onChange(of: eveningRound) { _, on in
-                            Task {
-                                if on, await Reminders.requestPermission() {
-                                    await Reminders.scheduleDaily(id: "wiederwert.evening", hour: 19, minute: 0,
-                                                                  title: T("evening.push.title"), body: T("evening.push.body"))
-                                } else {
-                                    Reminders.cancel(["wiederwert.evening"])
-                                    if on { eveningRound = false }
-                                }
-                            }
-                        }
-                        .profileRow()
+                    // WW-0193 (Inhaber, Video 9.12.): „Abend-Runde um 19 Uhr“ entfällt; eine schon geplante Erinnerung nimmt
+                    // `RetiredSettings.apply()` beim Start zurück.
                     Toggle(isOn: $staleReminder) {
                         ProfileToggleLabel(title: T("profile.stale"), note: T("profile.stale.note"))
                     }
@@ -328,16 +316,12 @@ struct ProfileScreen: View {
                             }
                         }
                     }
-                    Stepper(value: Binding(get: { goalStored > 0 ? goalStored : 100 }, set: { goalStored = $0 }), in: 25...5000, step: 25) {
-                        HStack {
-                            Text(T("profile.goal"))
-                            Spacer()
-                            Text(Money.format(goalStored > 0 ? goalStored : 100)).foregroundStyle(ProfileSurface.noteColor(on: NewSurface.isOn)).monospacedDigit()
-                        }
-                    }
-                    .profileRow()
+                    // WW-0193 (Inhaber, Video 9.12.): „Sparziel“ und „Begrüßung neu starten“ entfallen im Profil. Das Neustarten der
+                    // Begrüßung bleibt nur in Test-Bauten (Debug), damit Rundgänge und Bildfolgen den Fragebogen erreichen.
+                    #if DEBUG
                     Button(T("profile.redo")) { OnboardingStore.reset() }
                         .profileRow()
+                    #endif
                 } header: {
                     // WW-0189: Die Listen-Überschrift des Systems (Grau, kleine Schrift) meldet die Bedienhilfen-Prüfung als
                     // „Contrast nearly passed“; der eigene Zweittext hat mindestens 4,5:1 (hell und dunkel, Tests WW0112/WW0187).
