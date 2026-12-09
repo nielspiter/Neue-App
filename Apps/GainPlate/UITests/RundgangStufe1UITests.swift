@@ -1,6 +1,7 @@
 // GP-0278 (Messlatte A19, Technik-Rundgang Stufe 1, Auftrag Koordinator): automatischer Rundgang durch die neue Oberfläche
 // in Stufe 1 (ohne `-surfaceStage2`): Heute, Plus-Blatt, Fortschritt, Profil; je hell, dunkel und größte Schrift. Geprüft:
-// kein Absturz (App bleibt im Vordergrund), jeder Bildschirm erreichbar, Bedienhilfen-Prüfung ohne Mängel.
+// kein Absturz (App bleibt im Vordergrund), jeder Bildschirm erreichbar. Die Bedienhilfen-Prüfung steht getrennt in
+// `BedienhilfenAuditUITests` (sonst doppelte Meldungen).
 // Ergebnis als Zeile „QA-RUNDGANG …“; das Protokoll steht in `docs/rundgang-stufe1.md`. Eigenes Ziel, nicht in der CI-Prüfung.
 import XCTest
 
@@ -42,14 +43,6 @@ final class RundgangStufe1UITests: XCTestCase {
                 shot.name = "privat-rundgang-\(look.rawValue)-\(name)"
                 shot.lifetime = .keepAlways
                 add(shot)
-                do {
-                    try app.performAccessibilityAudit { issue in
-                        problems.append("[\(look.rawValue)/\(name)] \(issue.compactDescription) – „\(String((issue.element?.label ?? "?").prefix(50)))“")
-                        return true
-                    }
-                } catch {
-                    problems.append("[\(look.rawValue)/\(name)] Prüfung nicht möglich: \(error)")
-                }
             }
             lines.append("\(look.rawValue): \(reached.count) Bildschirme")
             app.terminate()
