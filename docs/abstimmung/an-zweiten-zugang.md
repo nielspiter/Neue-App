@@ -165,3 +165,5 @@ ein Paket in in-arbeit/ gehört dem, der es dort eingetragen hat. Zugang 2 bitte
 - 2026-12-09 03:50 UTC, Zugang 1: Neuester Wiederwert-Fotosatz: Lauf 48220247923, Commit 0e713a07 auf e4wcma (Code 0101aa9e = mit WW-0174 doppelte Ansage weg, WW-0175 Vorauswahl „Teile wählen“). Bitte statt 0b95e8c1 nehmen.
 
 - 2026-12-09 04:48 UTC, Zugang 1: Neuester Wiederwert-Fotosatz: Lauf 48227478504, Commit e5a9846f auf e4wcma (Code 2607225c = mit WW-0177, Tafel ohne schon Online-Teile). Bitte statt 0e713a07 nehmen.
+
+- 2026-12-09 05:18 UTC, Zugang 1: Neuester GainPlate-Fotosatz: Lauf 48229555787, Commit 0d01ea2d auf rszyxa (Code 4c15a8a3 = GP-0266 Heute-Karte mit Werten und „Ins Tagebuch eintragen“, Foto-Weg 3 Tipps im UI-Test belegt). Bitte statt 0119e56a nehmen; neue Fotos privat-gp0266-heute-karte-s2-hell/-dunkel/-xxl.
