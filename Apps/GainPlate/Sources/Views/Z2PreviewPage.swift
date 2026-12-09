@@ -6,8 +6,9 @@ import SwiftUI
 enum Z2Preview {
     /// Sichtbar in Entwickler-Builds und bei TestFlight-Installationen (Beleg „sandboxReceipt“); App-Store-Käufe haben
     /// den Beleg „receipt“ und sehen die Seite nie. Bewusst ohne `NewSurface.released`, damit sie in TestFlight bleibt.
-    static func isShown(receiptName: String?, debug: Bool) -> Bool {
-        debug || receiptName == "sandboxReceipt"
+    /// GP-0320: nur, wenn die Konstante `TestFeatures.inThisBuild` an ist UND die Beleg-Regel zutrifft.
+    static func isShown(receiptName: String?, debug: Bool, enabled: Bool = TestFeatures.inThisBuild) -> Bool {
+        enabled && (debug || receiptName == "sandboxReceipt")
     }
 
     static var isShown: Bool {

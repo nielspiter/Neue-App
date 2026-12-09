@@ -70,3 +70,20 @@ final class Z2Gp0318LookTests: XCTestCase {
         XCTAssertTrue(Z2Preview.isShown(receiptName: nil, debug: true), "Entwickler-Build")
     }
 }
+
+/// GP-0320: zweite Sperre der Test-Seiten (Konstante im Quelltext), unabhängig vom Beleg.
+final class Z2Gp0320TestLockTests: XCTestCase {
+    func testConstantBlocksEverything() {
+        XCTAssertFalse(Z2Preview.isShown(receiptName: "sandboxReceipt", debug: false, enabled: false))
+        XCTAssertFalse(Z2Preview.isShown(receiptName: nil, debug: true, enabled: false))
+        XCTAssertTrue(Z2Preview.isShown(receiptName: "sandboxReceipt", debug: false, enabled: true))
+    }
+
+    func testDepthTestLogUsesConstant() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let depth = try String(contentsOf: root.appendingPathComponent("Sources/DepthTestLog.swift"), encoding: .utf8)
+        XCTAssertTrue(depth.contains("guard TestFeatures.inThisBuild else { return false }"))
+        let store = try String(contentsOf: root.appendingPathComponent("STORE.md"), encoding: .utf8)
+        XCTAssertTrue(store.contains("TestFeatures.inThisBuild = false"), "Zeile in der Freigabe-Liste")
+    }
+}

@@ -336,4 +336,7 @@ Lauf 46198174444). In TestFlight verlängert Apple stark beschleunigt, das Ende 
 - „Kurz definieren“ ist in der App schon da (begrenzte Zeit leicht unter dem Erhalt, nie im Schutzfall) und steht bewusst
   nicht im Store-Text (wie Abnehmen: in der App, nicht beworben).
 - Variante Abnehmen zum Start nicht verwenden (4.12.); nur bei späterer Entscheidung des Inhabers.
+- Vor Einreichung: Vorschau und Testkarte aus, also `TestFeatures.inThisBuild = false` in
+  `Sources/TestFeatures.swift` (GP-0320). Damit verschwinden die Seite „Vorschau“, die Testkarte „Fassung 1/Stufe 2“
+  und der Testmodus Tiefe, unabhängig vom Beleg. Der Beleg „sandboxReceipt“ allein reicht nicht.
 - Freigabetest mit dem Veröffentlichungs-Modell (braucht OpenAI-Guthaben und das Ja des Inhabers zur Modellwahl).
