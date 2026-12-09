@@ -12,6 +12,9 @@ struct Z2RangeCard: View {
     let hasEstimates: Bool
     /// GP-0301: laufender Tag, „zu wenig“ noch nicht werten (Schalter `Z2TargetRange.neutralToday`).
     var isRunningDay: Bool = false
+    /// GP-0314: Tagesziel des Plans. Liegt es zum Schutz über dem Bereich (Schutz-Bremse) und bleibt der Tag darunter,
+    /// heißt „darüber“ hier kein Tadel, sondern ein ruhiger Hinweis.
+    var targetKcal: Double? = nil
     var onOpenDay: (() -> Void)? = nil
     @ScaledMetric(relativeTo: .body) private var track: CGFloat = 14
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -93,10 +96,16 @@ struct Z2RangeCard: View {
     /// Unter dem Bereich an einem laufenden Tag: neutral „unterwegs“ statt Wertung.
     private var onTheWay: Bool { isRunningDay && position == .below }
 
+    /// GP-0314: über dem Bereich, aber im angehobenen Schutz-Ziel.
+    private var raisedForSafety: Bool {
+        Z2TargetRange.raisedForSafety(eaten: eaten, target: targetKcal, in: range)
+    }
+
     private var statusText: String {
         if onTheWay, let toGo = Z2TargetRange.stillToGo(eaten: eaten, in: range) {
             return Z2Units.relabel(T("gp301.range.onTheWay", number(toGo.low), number(toGo.high)))
         }
+        if raisedForSafety { return T("gp314.range.raised") }
         switch position {
         case .below: return Z2Units.relabel(T("gp300.range.below", number(range.low - eaten)))
         case .inside: return T("gp300.range.inside")
@@ -106,6 +115,7 @@ struct Z2RangeCard: View {
 
     private var statusSymbol: String {
         if onTheWay { return "figure.walk" }
+        if raisedForSafety { return "shield" }
         switch position {
         case .below: return "arrow.down.right"
         case .inside: return "checkmark"
@@ -114,7 +124,7 @@ struct Z2RangeCard: View {
     }
 
     private var statusColor: Color {
-        if onTheWay { return style.secondaryText.color }
+        if onTheWay || raisedForSafety { return style.secondaryText.color }
         switch position {
         case .below: return style.kcalAccent.color
         case .inside: return style.balanceGood.color

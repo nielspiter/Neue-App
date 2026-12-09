@@ -277,7 +277,8 @@ struct NewTodayView: View {
                     Z2RangeIntroCard { Z2Motion.change { rangeIntroSeen = true } }
                 }
                 Z2RangeCard(range: range, eaten: balanceValues.eaten, hasEstimates: summary.hasEstimates,
-                            isRunningDay: isToday && Z2TargetRange.neutralToday()) { showsDaySheet = true }
+                            isRunningDay: isToday && Z2TargetRange.neutralToday(),
+                            targetKcal: summary.targets.kcal) { showsDaySheet = true }
                 Z2MacroInfoCard(summary: summary)
             }
             .onAppear { syncTarget(range) }

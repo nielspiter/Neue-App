@@ -378,3 +378,14 @@ extension Z2TargetRange {
     }
 }
 
+// MARK: GP-0314: Schutz-Bremse über dem Bereich neutral zeigen
+
+extension Z2TargetRange {
+    /// Das Tagesziel liegt zum Schutz über dem Bereich (Bremse im Wochen-Abgleich), und der Tag liegt über dem Bereich,
+    /// aber nicht über diesem Ziel: kein „über dem Sollbereich“ als Tadel.
+    static func raisedForSafety(eaten: Double, target: Double?, in range: Range) -> Bool {
+        guard let target, target > range.high else { return false }
+        return eaten > range.high && eaten <= target
+    }
+}
+

@@ -5523,3 +5523,5 @@
 "gp313.ax.activity" = "%1$@, %2$d Minuten";
 "gp313.saved.announce" = "Neues Ziel übernommen.";
 "gp313.handle.value" = "%@ kcal zum Bedarf";
+/* GP-0314 */
+"gp314.range.raised" = "Dein Tagesziel liegt zum Schutz gerade über dem Bereich. Das ist so gewollt.";
