@@ -106,7 +106,14 @@ final class PruefBedienhilfenUITests: XCTestCase {
             found += 1
             Self.types[issue.compactDescription, default: 0] += 1
             let element = issue.element.map { "„\($0.label)“" } ?? "ohne Element"
-            let detail = "\(issue.compactDescription) – \(element.prefix(70)) (\(screen))"
+            // WW-0188: Bei „abgeschnitten“ vermerken, ob das Element ganz im sichtbaren Bereich liegt. Liegt es teils außerhalb
+            // (unter dem Bildschirmrand einer Liste), ist es kein echtes Abschneiden.
+            var place = ""
+            if issue.auditType == .textClipped, let el = issue.element {
+                let window = self.app.windows.firstMatch.frame
+                place = window.contains(el.frame) ? " [sichtbar]" : " [außerhalb]"
+            }
+            let detail = "\(issue.compactDescription)\(place) – \(element.prefix(60)) (\(screen), \(look.rawValue))"
             if !Self.details.contains(detail) { Self.details.append(detail) }
             if screen == "Ergebnis", issue.auditType == .contrast {
                 Self.resultContrast.append("\(look.rawValue) \(element.prefix(40)): \(issue.detailedDescription.prefix(110))")
