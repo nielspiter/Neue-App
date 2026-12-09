@@ -70,6 +70,10 @@ public struct TabShell: View {
                 case .quiet: quietBar
                 }
             }
+            // Reiter-Schrift wächst mit der eingestellten Textgröße mit, aber nur bis zu einer Größe, bei der die Leiste
+            // nicht zerbricht. Darüber zeigt langes Drücken den Reiter groß an (wie bei Apples Menüleiste).
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .accessibilityShowsLargeContentViewer()
             .background {
                 GeometryReader { proxy in
                     Color.clear.preference(key: BarHeightKey.self, value: proxy.size.height)
@@ -111,7 +115,7 @@ public struct TabShell: View {
                             .background(theme.actionFill, in: Circle())
                             .accentGlow(theme, opacity: 0.35, radius: 10, y: 4)
                         Text(scanTitle)
-                            .font(.system(size: 10.5, weight: .semibold, design: theme.fontDesign))
+                            .font(.system(.caption2, design: theme.fontDesign, weight: .semibold))
                             .foregroundStyle(theme.accent)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
@@ -186,11 +190,11 @@ public struct TabShell: View {
                     .font(.system(size: 20, weight: .regular))
                     .symbolVariant(isSelected ? .fill : .none)
                 Text(tab.title)
-                    .font(.system(size: 10.5, weight: isSelected ? .semibold : .regular))
+                    .font(.system(.caption2, design: theme.fontDesign, weight: isSelected ? .semibold : .regular))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            .foregroundStyle(isSelected ? Color.primary : Color.secondary)
+            .foregroundStyle(isSelected ? Color.primary : Color.readableSecondary)
             .frame(maxWidth: .infinity, minHeight: 48)
             .contentShape(Rectangle())
         }
@@ -208,7 +212,7 @@ public struct TabShell: View {
                     .font(.system(size: 20, weight: isSelected ? .semibold : .regular))
                     .symbolVariant(isSelected ? .fill : .none)
                 Text(tab.title)
-                    .font(.system(size: 10.5, weight: .medium, design: theme.fontDesign))
+                    .font(.system(.caption2, design: theme.fontDesign, weight: .medium))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
@@ -242,7 +246,7 @@ public struct TabShell: View {
                                     .font(.system(size: 17, weight: .semibold))
                                     .symbolVariant(isSelected ? .fill : .none)
                                 Text(tab.title)
-                                    .font(.system(size: 10.5, weight: isSelected ? .semibold : .medium, design: theme.fontDesign))
+                                    .font(.system(.caption2, design: theme.fontDesign, weight: isSelected ? .semibold : .medium))
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.75)
                             }
@@ -258,7 +262,7 @@ public struct TabShell: View {
                                 .symbolVariant(isSelected ? .fill : .none)
                             if isSelected {
                                 Text(tab.title)
-                                    .font(.system(size: 13, weight: .semibold, design: theme.fontDesign))
+                                    .font(.system(.footnote, design: theme.fontDesign, weight: .semibold))
                                     .lineLimit(1)
                                     .fixedSize()
                             }
@@ -279,7 +283,7 @@ public struct TabShell: View {
             .padding(6)
             .frame(maxWidth: .infinity)
             .background(.regularMaterial, in: Capsule())
-            .overlay { Capsule().strokeBorder(Color.secondary.opacity(0.15), lineWidth: 1) }
+            .overlay { Capsule().strokeBorder(Color.readableSecondary.opacity(0.15), lineWidth: 1) }
             .shadow(color: .black.opacity(0.12), radius: 14, y: 6)
 
             if showsScanButton {
@@ -328,7 +332,7 @@ public struct TabShell: View {
                 HStack(spacing: 8) {
                     Image(systemName: theme.scanSymbol).font(.system(size: 17, weight: .bold))
                     Text(scanLabel)
-                        .font(.system(size: 15, weight: .semibold, design: theme.fontDesign))
+                        .font(.system(.subheadline, design: theme.fontDesign, weight: .semibold))
                         .lineLimit(1)
                 }
                 .foregroundStyle(theme.onAccent)
@@ -370,11 +374,11 @@ public struct TabShell: View {
                             Image(systemName: tab.systemImage)
                                 .font(.system(size: 20, weight: isSelected ? .semibold : .regular))
                             Text(tab.title)
-                                .font(.system(size: 10.5, weight: isSelected ? .semibold : .medium, design: theme.fontDesign))
+                                .font(.system(.caption2, design: theme.fontDesign, weight: isSelected ? .semibold : .medium))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
                         }
-                        .foregroundStyle(isSelected ? Color.primary : Color.secondary)
+                        .foregroundStyle(isSelected ? Color.primary : Color.readableSecondary)
                         .frame(maxWidth: .infinity, minHeight: 50)
                         .contentShape(Rectangle())
                     }
