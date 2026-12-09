@@ -220,3 +220,4 @@
 - 09.12. 20:14 UTC: Wächter-Runde; GP arbeitet an Kalender-Kopf und Sollbereich-Logik (Rückmeldung Niels Teil 1), WW-Wiederholung 48386336882 wartet auf Mac.
 - 20:29 UTC 9.12.: GP-Entwürfe: zweiter Satz verglichen, Seite „Auswahl“ veröffentlicht, Recherche Zielbereiche im Repo, neue Entscheidungen des Inhabers (Schutz hart, Bewegung nur erfasst, Ziel neu berechnen, drei Ziele) an GP gemeldet.
 - 20:59 UTC 9.12.: Neues Video des Inhabers zu Wiederwert ausgewertet (docs/auftraege/wiederwert-soll-video-2026-12-09.md), an WW gemeldet. WW: ein weiterer Lauf freigegeben (Kopf f012a621). GP: ein Beweislauf auf gp-0298 nach dem WW-Lauf freigegeben; Standardwerte Sollbereich vom Inhaber bestätigt.
+- 2026-12-09T21:25Z · Dauerlauf Wiederwert: Bündel 0190–0192 Lauf läuft; Inhaber-Video gelesen, WW-0193 (Profil aufräumen, Kopfzeile) gebaut; Abgleich/Machbarkeit in Arbeit; Restkontingent nicht ablesbar
