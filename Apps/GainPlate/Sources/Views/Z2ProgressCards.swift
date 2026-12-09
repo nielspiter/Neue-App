@@ -264,3 +264,61 @@ struct Z2EnergyBalanceCard: View {
         }
     }
 }
+
+/// GP-0297 (Soll-Video, Paket 7): „Änderungen im Energieverbrauch“ als Leisten um eine Mittellinie statt als Tabelle mit
+/// Pfeilen. Mehr Verbrauch zeigt nach rechts, weniger nach links; die Zahl steht mit Vorzeichen daneben.
+struct Z2EnergyChangesCard: View {
+    let changes: [(days: Int, kcal: Double)]
+    @ScaledMetric(relativeTo: .body) private var track: CGFloat = 10
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    var body: some View {
+        let top: Double = max(changes.map { abs($0.kcal) }.max() ?? 1, 1)
+        VStack(alignment: .leading, spacing: style.spacing.s) {
+            Text(T("ns.energy.title"))
+                .font(.headline)
+                .foregroundColor(style.primaryText.color)
+            ForEach(Array(changes.enumerated()), id: \.offset) { _, item in
+                HStack(spacing: style.spacing.s) {
+                    Text(T("ns.changes.days", item.days))
+                        .font(.caption)
+                        .foregroundColor(style.secondaryText.color)
+                        .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+                        .layoutPriority(1)
+                    GeometryReader { geo in
+                        let half: CGFloat = geo.size.width / 2
+                        let length: CGFloat = half * CGFloat(min(abs(item.kcal) / top, 1))
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(style.cardBorder.color)
+                            Capsule()
+                                .fill(item.kcal >= 0 ? style.balanceGood.color : style.kcalAccent.color)
+                                .frame(width: max(length, 2))
+                                .offset(x: item.kcal >= 0 ? half : half - length)
+                            Rectangle()
+                                .fill(style.primaryText.color)
+                                .frame(width: 2, height: track + style.spacing.xs)
+                                .offset(x: half - 1)
+                        }
+                    }
+                    .frame(height: track)
+                    .frame(maxWidth: .infinity)
+                    .layoutPriority(2)
+                    Text(NewProgressSummary.energyText(item.kcal))
+                        .font(.caption)
+                        .monospacedDigit()
+                        .foregroundColor(style.primaryText.color)
+                        .frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing)
+                        .layoutPriority(1)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(NewProgressSummary.energyA11yLine(period: T("ns.changes.days", item.days), kcal: item.kcal))
+            }
+            Text(T("ns.energy.note"))
+                .font(.footnote)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+    }
+}

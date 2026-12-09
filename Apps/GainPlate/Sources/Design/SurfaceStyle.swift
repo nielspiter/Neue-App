@@ -152,20 +152,21 @@ struct SurfaceStyle: Equatable {
         macroOrder: [.protein, .carbs, .fat]
     )
 
-    /// Stufe 2 (GP-0121, Entscheidung Niels 6.12.2026 „Cal AI zu 100 %“, gilt vor D191/D204/D274): Aussehen wieder wie
-    /// Stufe 1 (helle Fläche, weiße runde Karten mit Schatten, schwarzer Kapsel-Knopf, Nährwert-Farben wie Stufe 1).
-    /// Die Funktionen hinter Stufe 2 bleiben; aus Stufe 2 bleiben nur kleine Verbesserungen:
-    /// - gerundete Zahlen (`numberDesign .rounded`), dadurch bleibt `stage2 != stage1` (Schalter-Vergleiche greifen weiter);
-    /// - Nebentext-Grau hell etwas dunkler (0x65656A statt 0x6B6B70), damit es auch auf dem Kapselgrau 4,5:1 erreicht;
-    /// - Kohlenhydrat-Farbe hell etwas dunkler (gleicher Farbton), damit Ring und Punkte auf Karte und Grund 3:1 erreichen.
-    /// Die Fett-Restspur bleibt wie Stufe 1 (0,2): Ring gegen Spur liegt damit hell und dunkel über 3:1.
-    /// Kontraste: `SurfaceContrastTests`, `Z2Gp0079ContrastTests`.
+    /// Stufe 2. GP-0297 (Soll-Video Niels 9.12.2026, `docs/auftraege/gainplate-soll-video-2026-12-09.md` auf cznay1,
+    /// Paket 7 „Gesamtbild verfremden“): Bedienung wie bisher, Aussehen erkennbar eigenständig. Das ersetzt beim Aussehen die
+    /// Vorgabe GP-0121 („Cal AI zu 100 %“, 6.12.2026). Eigenes:
+    /// - Akzentfarbe Tiefgrün für den Hauptknopf (dunkel: helles Grün mit dunkler Schrift), statt Schwarz/Weiß;
+    /// - Grund leicht salbeigrün getönt statt Grau;
+    /// - Karten mit feinem Rand statt Schatten, kleinere Ecken (14 statt 20);
+    /// - Knöpfe abgerundet-eckig statt Kapsel, etwas niedriger; eigene, etwas weitere Abstände.
+    /// Unverändert aus GP-0121: gerundete Zahlen, Nebentext-Grau und Kohlenhydrat-Farbe mit 4,5:1 bzw. 3:1, Nährwert-Farben,
+    /// Kapselgrau. Kontraste (unveränderte Grenzen): `SurfaceContrastTests`, `Z2Gp0079ContrastTests`, `Z2Gp0141ContrastTests`.
     static let stage2 = SurfaceStyle(
-        background: stage1.background,
+        background: SurfaceColor(light: 0xF2F5F0, dark: 0x0B0D0C),
         card: stage1.card,
         cardBorder: stage1.cardBorder,
-        primaryButtonFill: stage1.primaryButtonFill,
-        primaryButtonText: stage1.primaryButtonText,
+        primaryButtonFill: SurfaceColor(light: 0x1E5E3B, dark: 0x5DD27A),
+        primaryButtonText: SurfaceColor(light: 0xFFFFFF, dark: 0x0B1A10),
         secondaryButtonFill: stage1.secondaryButtonFill,
         secondaryButtonText: stage1.secondaryButtonText,
         primaryText: stage1.primaryText,
@@ -175,12 +176,12 @@ struct SurfaceStyle: Equatable {
         proteinAccent: stage1.proteinAccent,
         carbsAccent: SurfaceColor(light: 0xBA801C, dark: stage1.carbsAccent.dark),
         fatAccent: stage1.fatAccent,
-        cardRadius: stage1.cardRadius,
-        buttonRadius: stage1.buttonRadius,
-        buttonShape: stage1.buttonShape,
-        cardStyle: stage1.cardStyle,
-        buttonHeight: stage1.buttonHeight,
-        spacing: stage1.spacing,
+        cardRadius: 14,
+        buttonRadius: 14,
+        buttonShape: .rounded,
+        cardStyle: CardStyle(shadow: false, border: true),
+        buttonHeight: 52,
+        spacing: SurfaceSpacing(xs: 4, s: 10, m: 18, l: 26, xl: 36),
         tileArrangement: stage1.tileArrangement,
         macroOrder: stage1.macroOrder,
         numberDesign: .rounded,

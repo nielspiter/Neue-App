@@ -63,7 +63,12 @@ struct NewProgressView: View {
                         let changes = data.changes()
                         if !changes.isEmpty { changesCard(changes) }
                         let energy = energyChanges()
-                        if !energy.isEmpty { energyCard(energy).id("energy") }
+                        if !energy.isEmpty {
+                            Group {
+                                if Z2ProgressBoard.isOn() { Z2EnergyChangesCard(changes: energy) } else { energyCard(energy) }
+                            }
+                            .id("energy")
+                        }
                         // GP-0295: Energiebilanz Ø zugeführt gegen geschätzten Verbrauch.
                         if Z2ProgressBoard.isOn(), data.showsWeekNumbers, let balance = Z2ProgressBoard.balance(
                             averageIntake: Z2ProgressBoard.averageEaten(data.week), expenditure: currentExpenditure()) {

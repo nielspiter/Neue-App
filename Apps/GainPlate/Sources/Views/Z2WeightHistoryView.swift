@@ -75,16 +75,25 @@ struct Z2WeightHistoryView: View {
     @ViewBuilder private func chart(_ model: Z2WeightHistory.Model) -> some View {
         let domain: ClosedRange<Double> = model.yDomain() ?? 0...1
         Chart {
-            ForEach(model.points) { point in
-                PointMark(x: .value("Tag", point.date), y: .value("kg", Units.displayMass(point.kg)))
-                    .foregroundStyle(style.secondaryText.color.opacity(0.5))
-                    .symbolSize(16)
+            // GP-0297 (Soll-Video, Paket 7): eigene Form statt der üblichen Linie mit Punkten. Der Trend ist eine Fläche in
+            // der Akzentfarbe mit Kante, Wiegungen sind kleine Rauten.
+            ForEach(model.trend) { point in
+                AreaMark(x: .value("Tag", point.date), yStart: .value("kg", domain.lowerBound),
+                         yEnd: .value("kg", Units.displayMass(point.kg)))
+                    .foregroundStyle(style.primaryButtonFill.color.opacity(0.18))
+                    .interpolationMethod(.monotone)
             }
             ForEach(model.trend) { point in
                 LineMark(x: .value("Tag", point.date), y: .value("kg", Units.displayMass(point.kg)))
-                    .foregroundStyle(style.kcalAccent.color)
+                    .foregroundStyle(style.primaryButtonFill.color)
                     .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
                     .interpolationMethod(.monotone)
+            }
+            ForEach(model.points) { point in
+                PointMark(x: .value("Tag", point.date), y: .value("kg", Units.displayMass(point.kg)))
+                    .foregroundStyle(style.primaryText.color)
+                    .symbol(.diamond)
+                    .symbolSize(24)
             }
             if let goal = model.goalKg {
                 RuleMark(y: .value("Ziel", Units.displayMass(goal)))
