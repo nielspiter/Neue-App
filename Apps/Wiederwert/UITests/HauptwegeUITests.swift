@@ -178,7 +178,10 @@ final class HauptwegeUITests: XCTestCase {
         }
         var backs = 0
         while inHelper() && backs < 3 {
-            try goBack(taps: &taps)
+            // Lauf 48395679905: Liegt die Einstell-Hilfe über dem Stapel, ist der erste Leisten-Knopf nicht immer „Zurück“.
+            let back = app.navigationBars.buttons.matching(NSPredicate(format: "label == %@", "Zurück"))
+                .allElementsBoundByIndex.first(where: { $0.exists && $0.isHittable })
+            if let back { back.tap(); taps.append("Zurück") } else { try goBack(taps: &taps) }
             backs += 1
             _ = app.buttons["Schließen"].firstMatch.waitForExistence(timeout: 3)
         }
