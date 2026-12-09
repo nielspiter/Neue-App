@@ -42,6 +42,8 @@ final class PruefBedienhilfenUITests: XCTestCase {
     private static let tabLabels: Set<String> = ["„Stapel“", "„Angebot prüfen“", "„Fotografieren“", "„Einnahmen“", "„Profil“"]
 
     override class func tearDown() {
+        // WW-0192: Zeiten „Foto bis Ergebnis“ der Rundgänge (höchstens 8 Zeilen).
+        for line in QAZeiten.lines.suffix(8) { print("QA-ZEIT " + line) }
         // WW-0184: knapp, damit möglichst viele Einzelbefunde in die 80 Zeilen passen, die die CI behält.
         let total = lines.compactMap { line -> Int? in
             guard let range = line.range(of: ": "), let count = Int(line[range.upperBound...].prefix { $0.isNumber }) else { return nil }

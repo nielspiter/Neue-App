@@ -16,6 +16,13 @@
 // ohne Netz. Eigenes Ziel `WiederwertUITests`, nicht in der normalen CI. Nur vorhandene deutsche Beschriftungen.
 import XCTest
 
+/// WW-0192: Zeiten „Foto bis Ergebnis“ aller Rundgänge; ausgegeben von `PruefBedienhilfenUITests.tearDown` (läuft zuletzt,
+/// nur sein Ende bleibt im gekürzten CI-Protokoll).
+enum QAZeiten {
+    nonisolated(unsafe) static var lines: [String] = []  // Tests laufen nacheinander
+    static func add(_ line: String) { lines.append(line) }
+}
+
 @MainActor
 final class HauptwegeUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -263,9 +270,16 @@ final class HauptwegeUITests: XCTestCase {
     // MARK: Bausteine
 
     /// Foto-Knopf (Stapel), ggf. Zustimmung, Auslöser, bis das Ergebnis steht.
+    /// WW-0192 (Lauf 48386336882: Ergebnis erst an der 120-s-Grenze): Zeit je Foto vom Foto-Knopf bis zum Ergebnis messen und
+    /// als „QA-ZEIT“ festhalten; die Bedienhilfen-Klasse gibt die Zeilen am Ende des Protokolls aus (`QAZeiten`).
     private func photograph(taps: inout [String], shotPrefix: String) throws {
         let order = ["Einverstanden", "Foto aufnehmen", "Nächstes Teil fotografieren", "Erstes Teil fotografieren",
                      "Teil fotografieren", "Fotografieren"]
+        let start = Date()
+        defer {
+            let seconds = Date().timeIntervalSince(start)
+            QAZeiten.add(String(format: "%@ %.1f s%@", shotPrefix, seconds, resultVisible() ? "" : " (kein Ergebnis)"))
+        }
         try walk(order, once: ["Foto aufnehmen", "Nächstes Teil fotografieren", "Erstes Teil fotografieren",
                                "Teil fotografieren", "Fotografieren"],
                  until: { self.resultVisible() }, taps: &taps, shotPrefix: shotPrefix)
@@ -298,7 +312,8 @@ final class HauptwegeUITests: XCTestCase {
     private func walk(_ order: [String], once: Set<String>, until done: () -> Bool, taps: inout [String],
                       shotPrefix: String) throws {
         var used = Set<String>()
-        let deadline = Date().addingTimeInterval(120)
+        // WW-0192: 180 s statt 120 s (überlasteter Mac; Zeiten stehen als QA-ZEIT im Protokoll).
+        let deadline = Date().addingTimeInterval(180)
         while Date() < deadline {
             if done() { return }
             dismissAlerts()
