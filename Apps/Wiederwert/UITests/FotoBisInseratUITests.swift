@@ -1,0 +1,121 @@
+// WW-0172: Der echte Foto-Hauptweg der neuen Oberfläche im Simulator, vom Stapel bis zum fertigen Inserat
+// (Vorschau oder Einstell-Hilfe der Börsen). Belege für das, was bisher nur am Gerät ging (Bewertung 23:38 Nr. 9).
+// Kamera über `-qaShutter YES` (Kern, nur Debug): Der Auslöser liefert das Beispielfoto. Ausgewertet wird ohne Netz mit
+// dem Beispiel-Ergebnis der App (`DemoItem.json`; ohne Vermittler-Adresse nimmt der Kern es statt einer Anfrage).
+// Eigenes Ziel `WiederwertUITests` mit eigenem Schema: läuft nicht im normalen Bau und nicht in der CI-Prüfung.
+// Nur vorhandene Beschriftungen (Deutsch, `Resources/de.lproj` und Kern); keine zusätzlichen Kennungen in der App.
+import XCTest
+
+@MainActor
+final class FotoBisInseratUITests: XCTestCase {
+    /// Knöpfe in Vorrang-Reihenfolge (Anfang der Beschriftung). Der erste sichtbare, der passt, wird angetippt.
+    private let order = [
+        "Einverstanden",                 // consent.agree (Kern)
+        "Jetzt auswerten",               // capture.analyze (Kern)
+        "Auswerten",                     // capture.analyzeNow (Kern), nach Etikett/Mängel
+        "Foto aufnehmen",                // capture.shutter (Kern), nur einmal
+        "Teil fotografieren",            // stack.scan.first.new / scan.title.new
+        "Erstes Teil fotografieren",     // stack.scan.first
+        "Nächstes Teil fotografieren",   // stack.scan.next
+        "Fotografieren",                 // scan.button.new
+        "Inserat weitergeben",           // result.cta.passOn
+        "Inserat teilen",                // result.cta.share
+        "Inserat ohne Preis teilen",     // result.cta.noPrice
+        "Inserat für",                   // result.handover
+    ]
+    /// Nur einmal antippen (sonst nähme der Rundgang weitere Fotos auf).
+    private let once: Set<String> = ["Foto aufnehmen", "Teil fotografieren", "Erstes Teil fotografieren",
+                                     "Nächstes Teil fotografieren", "Fotografieren"]
+    /// Ziel erreicht: Vorschau des Inserats oder die Einstell-Hilfe der Börsen im Ergebnis.
+    private let goals = ["Vorschau deines Inserats", "Bei den Börsen einstellen"]
+    /// Masterplan „drei Schritte“: großzügige Grenze, damit ein zusätzlicher Tipp auffällt, ohne bei jeder Kleinigkeit rot zu werden.
+    private let maxTaps = 8
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    func testFotoBisInserat() throws {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-newSurface", "YES", "-shotStage", "2", "-qaShutter", "YES",
+            "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"
+        ]
+        app.launch()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30))
+        shot(app, "privat-ablauf-00-start")
+
+        var taps: [String] = []
+        var used = Set<String>()
+        var reachedResult = false
+        let deadline = Date().addingTimeInterval(120)
+        while Date() < deadline {
+            dismissAlerts(app)
+            if reachedResult, goalVisible(app) { break }
+            guard let (prefix, button) = nextButton(app, used: used) else {
+                _ = app.buttons.firstMatch.waitForExistence(timeout: 2)
+                continue
+            }
+            if once.contains(prefix) { used.insert(prefix) }
+            if prefix.hasPrefix("Inserat") { reachedResult = true }
+            button.tap()
+            taps.append(button.label)
+            shot(app, String(format: "privat-ablauf-%02d-%@", taps.count, slug(prefix)))
+            if taps.count > 20 { break }
+        }
+
+        let summary = "QA-TIPPS \(taps.count): " + taps.joined(separator: " → ")
+        print(summary)
+        let note = XCTAttachment(string: summary)
+        note.name = "privat-ablauf-tipps"
+        note.lifetime = .keepAlways
+        add(note)
+        shot(app, "privat-ablauf-ziel")
+
+        XCTAssertTrue(goalVisible(app), "Ziel (Vorschau oder Börsen-Hilfe) nicht erreicht. \(summary)")
+        XCTAssertTrue(taps.contains("Foto aufnehmen"), "Auslöser wurde nicht benutzt. \(summary)")
+        XCTAssertLessThanOrEqual(taps.count, maxTaps, summary)
+    }
+
+    // MARK: Hilfen
+
+    private func nextButton(_ app: XCUIApplication, used: Set<String>) -> (String, XCUIElement)? {
+        for prefix in order where !used.contains(prefix) {
+            let match = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).allElementsBoundByIndex
+                .first { $0.exists && $0.isHittable }
+            if let match { return (prefix, match) }
+        }
+        return nil
+    }
+
+    private func goalVisible(_ app: XCUIApplication) -> Bool {
+        goals.contains { goal in
+            let predicate = NSPredicate(format: "label BEGINSWITH %@", goal)
+            return app.staticTexts.matching(predicate).firstMatch.waitForExistence(timeout: 1)
+                || app.buttons.matching(predicate).firstMatch.exists
+        }
+    }
+
+    /// Systemabfragen (Mitteilungen, Fotos) schließen, ohne etwas zu erlauben, was der Rundgang nicht braucht.
+    private func dismissAlerts(_ app: XCUIApplication) {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for label in ["Nicht erlauben", "Don’t Allow", "Don't Allow", "OK"] {
+            let button = springboard.alerts.buttons[label]
+            if button.exists { button.tap() }
+        }
+    }
+
+    private func shot(_ app: XCUIApplication, _ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private func slug(_ text: String) -> String {
+        let allowed = Set("abcdefghijklmnopqrstuvwxyz0123456789")
+        let lower = text.lowercased().replacingOccurrences(of: "ä", with: "ae").replacingOccurrences(of: "ö", with: "oe")
+            .replacingOccurrences(of: "ü", with: "ue").replacingOccurrences(of: "ß", with: "ss")
+        return String(lower.map { allowed.contains($0) ? $0 : "-" }.prefix(30))
+    }
+}

@@ -63,6 +63,21 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+  # WW-0172: UI-Rundgang Foto bis Inserat (Kamera mit `-qaShutter`, Auslöser, Auswertung mit Beispiel-Ergebnis, Ergebnis,
+  # Weitergeben). Eigenes Ziel und eigenes Schema wie bei GainPlate: Der normale Bau und die Tests der CI bleiben
+  # unverändert; Start von Hand (Schema WiederwertUITests) oder im Nachweis-Lauf.
+  WiederwertUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+    dependencies:
+      - target: Wiederwert
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+        TEST_TARGET_NAME: Wiederwert
 schemes:
   Wiederwert:
     build:
@@ -72,3 +87,11 @@ schemes:
     test:
       targets:
         - WiederwertTests
+  WiederwertUITests:
+    build:
+      targets:
+        Wiederwert: all
+        WiederwertUITests: [test]
+    test:
+      targets:
+        - WiederwertUITests
