@@ -4,12 +4,12 @@ Neue Oberfläche, Stufe 2 (`-newSurface YES -surfaceStage2 YES`), Beispieldaten,
 
 | Feld | Wert |
 | --- | --- |
-| Fotolauf | GitHub Actions „Bildschirmfotos“, Lauf 48175146681 (8.12.2026, abgelegt mit `e3fc9b0e`; erster Lauf mit Zeitzeile je Foto und höchstens 75 Min. je Teil, PR 506) |
-| Code-Stand | `5725ecac` auf `claude/project-thread-rszyxa` (nach GP-0250/0251 „Freigabe-Prüfungen“: ehrlichere Texte zu Sicherung und Health, Speichern mit Rückrollen, Datenschutz-Manifest; dazu die Entwürfe GP-0252–0255; danach nur die Ablage, kein App-Code) |
+| Fotolauf | GitHub Actions „Bildschirmfotos“, Lauf 48190145779 (8.12./9.12.2026, abgelegt mit `2a512c2d`; Vorlauf 48189990381 vom Koordinator abgebrochen, weil danach noch PR 520 kam) |
+| Code-Stand | `92444a54` auf `claude/project-thread-rszyxa` (nach GP-0258 „Kamera ohne Wege-Reihe bei den Bedienungshilfen-Größen“, PR 518, und Doku GP-0259; zwischen Lauf-Stand und Ablage nur Doku, PR 522) |
 | Auswahl | `[fotos:privat-s2-beleg-,privat-s2-foto-ergebnis-,privat-s2-xxl-,privat-s2-eintragen-s2-hell,privat-schutz-,privat-gp0152-gewichtsverlauf-s2-,privat-d291-erinnerungen-s2-]` und die Bildpaare aus `Z2GesamtBildpaare.fotoAuswahl` |
 | Ablage | verschlüsselt: `qa/privat/GainPlate-auswahl-1.enc` (101 Fotos, ein Teil; Anzahl und alle Belegnamen im Protokoll geprüft) (nicht veröffentlichte Oberfläche, nie nach `docs/screenshots`) |
 | Prüfstand | **Foto vorhanden, Inhalt ungeprüft.** Den Schlüssel zum Lesen hat dieser Zugang nicht. Was je Foto zu sehen sein muss: `Apps/GainPlate/Sources/Z2BelegChecklist.swift` (`mussZeigen`, seit GP-0234 für alle Nummern 1–8; Kern-Texte in `kernZeigt`). Den Leseschlüssel hat Zugang 2; die Sichtprüfung ist dort beantragt. |
-| Vorgänger | Lauf 48134594068 am Stand `351ae5b6` (abgelöst; damals Texte vor GP-0250); davor 48116867167, 48081453466, 48063147429, 48023305149 |
+| Vorgänger | Lauf 48175146681 am Stand `5725ecac` (abgelöst; damals XXL-Kamera noch mit Wege-Reihe, vor GP-0258); davor 48134594068, 48116867167, 48081453466, 48063147429, 48023305149 |
 
 ## Pflichtfotos
 
@@ -60,10 +60,11 @@ Zuordnung: `Sources/Z2BelegShotsTeilB.swift`, Test `Z2Gp0212BelegTeilBTests`; Pr
 - Für private Belegfotos fehlt in der Messlatte eine Ablageregel (nur verschlüsselt, nicht unter `docs/qualitaet/`); bis zur
   Klärung im Messlatten-Strang ist diese Datei der Verweis.
 - Jeder spätere Code, der einen dieser Bildschirme ändert, braucht einen neuen Lauf mit derselben Auswahl. Für die Messlatte
-  zählt der Foto-Stand `5725ecac`; zwischen ihm und der Ablage `e3fc9b0e` liegt kein App-Code. Die Fotos sind damit neuer als
-  der letzte App-Code (Bedingung 2 der Messlatte „Belegfotos“ erfüllt), aber weiter ungesehen (Bedingung 1).
-- **Nachtrag 8.12.2026 (GP-0258, PR 518):** Nach dieser Ablage kam App-Code dazu. Ab den Bedienungshilfen-Schriftgrößen zeigt die
-  Kamera keine Reihe Strichcode, Suchen, Gemerkte mehr (`Z2MiddleCamera.showsRow`). Betroffen ist nur
-  `privat-s2-beleg-xxl-2-kamera`: Das abgelegte Foto zeigt noch den alten Stand mit Reihe. Für alle anderen Fotos gilt
-  Bedingung 2 weiter (die Änderung wirkt nur bei Bedienungshilfen-Größen und nur an der Kamera). Der nächste Fotolauf mit
-  derselben Auswahl erneuert das XXL-Kamerafoto.
+  zählt der Foto-Stand `92444a54`; zwischen ihm und der Ablage `2a512c2d` liegt kein App-Code (nur PR 522 unter `docs/gainplate/`).
+  Alle 101 Namen stehen im Protokoll, dieselben wie im Vorlauf, darunter `privat-s2-beleg-xxl-2-kamera` (jetzt ohne Wege-Reihe,
+  GP-0258). Die Fotos sind damit neuer als der App-Code (Bedingung 2 der Messlatte „Belegfotos“ erfüllt), aber weiter ungesehen
+  (Bedingung 1).
+- **Nachtrag 9.12.2026 (Kern, PR 525, nach der Ablage):** Der Kern begrenzt den Datenschutz-Satz an der Kamera bei sehr großer
+  Schrift und macht ihn scrollbar (`CaptureView.swift`, ohne neuen Text). Betroffen ist nur `privat-s2-beleg-xxl-2-kamera`. Für
+  alle anderen Fotos gilt Bedingung 2 weiter. Der nächste Fotolauf mit derselben Auswahl erneuert das XXL-Kamerafoto; dazu
+  kommen dann die neuen Fotos aus GP-0261 (`privat-gp0261-`), sobald PR 523 eingemischt ist.

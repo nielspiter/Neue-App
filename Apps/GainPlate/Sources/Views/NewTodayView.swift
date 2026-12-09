@@ -290,10 +290,13 @@ struct NewTodayView: View {
             }
         }
         .sheet(isPresented: $showsCalendar) {
-            Z2CalendarSheet(dates: visibleMeals.map(\.date), selected: day) { picked in
+            Z2CalendarSheet(dates: visibleMeals.map(\.date), selected: day,
+                            startZoom: Z2StoreShots.calendarZoom() ?? .month) { picked in
                 selectedDay = Calendar.current.isDateInToday(picked) ? nil : Calendar.current.startOfDay(for: picked)
             }
         }
+        // GP-0261: nur Bildschirmfotos (`-shotCalendarZoom month`): Kalender gleich offen, nur Stufe 2.
+        .onAppear { if calendarOn, Z2StoreShots.calendarZoom() != nil { showsCalendar = true } }
     }
 
     /// GP-0181: Kalender zum Zoomen und wochenweises Blättern der Leiste, nur Stufe 2.
