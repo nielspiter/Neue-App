@@ -25,6 +25,8 @@ struct CaptureView: View {
     var showsLevel = false
     /// Sichtbarer anderer Weg ohne Kamera (z. B. „Anders eintragen"). `nil` = keine Zeile.
     var alternateEntry: AlternateEntry?
+    /// Weitere Wege ohne Foto als Reihe unter dem Auslöser (leer = keine Reihe).
+    var alternateEntries: [AlternateEntry] = []
     /// Entfernung zum Motiv mitmessen (nur Geräte mit Sensor). Die Messung des Hauptfotos geht an `onDepth`.
     var measuresDepth = false
     /// Eigener Datenschutz-Satz der App; `nil` = allgemeiner Satz des Kerns.
@@ -393,10 +395,55 @@ struct CaptureView: View {
                         .background(.ultraThinMaterial, in: Capsule())
                 }
             }
+            // Weitere Wege ohne Foto als Reihe (z. B. Strichcode, Suchen, Gemerkte), ein Tipp bis zum Ziel.
+            if shots.isEmpty, !alternateEntries.isEmpty { alternateRow }
             // Datenschutz-Satz direkt an der Kamera (Messlatte A17); Platz je nach Aufbau der App.
             if theme.layout.privacyLine == .belowShutter { privacyLine }
         }
         .padding(.bottom, 14)
+    }
+
+    /// Reihe der Ausweich-Wege: nebeneinander, wenn alle in eine Zeile passen, sonst untereinander in voller Breite
+    /// (große Schrift). Jeder Knopf mindestens 44 Punkt hoch; VoiceOver liest den Titel.
+    private var alternateRow: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                ForEach(alternateEntries.indices, id: \.self) { index in
+                    alternateButton(alternateEntries[index], inLine: true)
+                }
+            }
+            VStack(spacing: 8) {
+                ForEach(alternateEntries.indices, id: \.self) { index in
+                    alternateButton(alternateEntries[index], inLine: false)
+                }
+            }
+        }
+        .padding(.horizontal, 20)
+    }
+
+    private func alternateButton(_ entry: AlternateEntry, inLine: Bool) -> some View {
+        Button {
+            Haptics.tap()
+            entry.action()
+        } label: {
+            Group {
+                if let symbol = entry.systemImage {
+                    Label(entry.title, systemImage: symbol)
+                } else {
+                    Text(entry.title)
+                }
+            }
+            .font(theme.font(.subheadline, weight: .semibold))
+            .lineLimit(inLine ? 1 : nil)
+            .fixedSize(horizontal: inLine, vertical: !inLine)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 14)
+            .padding(.vertical, inLine ? 0 : 8)
+            .frame(maxWidth: inLine ? nil : .infinity, minHeight: 44)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .accessibilityLabel(entry.title)
     }
 
     /// Freiwillig mehr Fotos, wenn sonst gleich nach dem ersten ausgewertet wird.

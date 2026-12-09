@@ -146,7 +146,7 @@ struct WeekBudgetContent: View {
                 }
                 .tint(theme.accent)
                 // Training verteilt die Woche nie um (Entscheidung 30.11.2026, Punkt 4): hier steht nur die eigene Wahl.
-                Text(trainingOn ? T("dec5.budget.training.on") : T("dec5.budget.training.off"))
+                Text(trainingOn ? T("dec5.budget.training.on") : T(Stage2Wording.key("dec5.budget.training.off")))
                     .font(.footnote).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if on {

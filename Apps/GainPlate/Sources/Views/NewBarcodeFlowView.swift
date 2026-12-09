@@ -7,6 +7,8 @@ import PhotoCore
 /// lesen oder von Hand anlegen. Ohne Netz: klarer Hinweis und Handeingabe. Gebucht wird über `Booking.commit`
 /// (derselbe Weg wie im Blatt „Hinzufügen“), gerechnet über `NewBarcodeLogic`.
 struct NewBarcodeFlowView: View {
+    /// GP-0214: große Anzeigezahl wächst mit der eingestellten Schriftgröße (vorher feste 44 pt).
+    @ScaledMetric(relativeTo: .largeTitle) private var gp214Big44: CGFloat = 44
     /// D156: Eingabefeld wächst mit der Schrift.
     @ScaledMetric(relativeTo: .title2) private var gramsFieldWidth: CGFloat = 100
     /// Nach dem Eintragen: auch das Blatt „Eintragen“ darunter schließen.
@@ -350,7 +352,8 @@ struct NewBarcodeFlowView: View {
                     } else {
                         HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
                             Text(shown.kcal.whole)
-                                .font(.system(size: 44, weight: .bold, design: .rounded))
+                                .font(.system(size: gp214Big44, weight: .bold, design: .rounded))
+                                .z2NumberLine(minScale: 0.6)
                                 .monospacedDigit()
                                 .foregroundColor(style.kcalAccent.color)
                             Text(T("np11.kcalUnit"))

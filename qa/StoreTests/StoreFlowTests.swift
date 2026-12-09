@@ -56,6 +56,14 @@ final class StoreFlowTests: XCTestCase {
     private func makePurchases() async -> Purchases {
         let purchases = Purchases(config: SubscriptionConfig(yearlyID: yearlyID, monthlyID: monthlyID, trialDays: trialDays))
         await purchases.reloadProducts()
+        // GP-0265: Der simulierte Store im CI-Simulator liefert die Produkte manchmal beim ersten Abruf noch nicht
+        // (9.12.: derselbe Code grün in Lauf 48197837887, rot in 48203387782 und 48205071453, beide Male nur
+        // „Jahresabo wurde nicht geladen“). Darum bis zu fünfmal mit kurzer Pause nachladen. Fehlt das Produkt danach
+        // noch, schlägt der Test wie bisher fehl.
+        for _ in 0..<5 where purchases.yearly == nil {
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            await purchases.reloadProducts()
+        }
         await purchases.refreshEntitlements()
         return purchases
     }

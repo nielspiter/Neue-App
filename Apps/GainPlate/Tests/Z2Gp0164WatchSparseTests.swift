@@ -137,10 +137,15 @@ final class Z2Gp0164WatchSparseTests: XCTestCase {
         XCTAssertFalse(day.showsFavorites)
         XCTAssertFalse(day.showsGlassCount)
         XCTAssertFalse(day.complicationShowsNumbers)
-        // Älteres iPhone ohne Merker: Namen und Favoriten wie bisher (kein Schutz gemeldet).
+        // GP-0166: Älteres iPhone ohne Merker `numberFree`: im Zweifel Schutz, also ohne Namen und Gläserzahl.
         let plain = try XCTUnwrap(WatchDaySnapshot.decode(Data(#"{"day":0,"kcal":900,"calm":false}"#.utf8)))
-        XCTAssertTrue(plain.showsMealNames)
-        XCTAssertTrue(plain.showsGlassCount)
+        XCTAssertTrue(plain.numberFree)
+        XCTAssertFalse(plain.showsMealNames)
+        XCTAssertFalse(plain.showsGlassCount)
+        // Mit ausdrücklich gemeldetem „kein Schutz“ wie bisher.
+        let open = try XCTUnwrap(WatchDaySnapshot.decode(Data(#"{"day":0,"kcal":900,"calm":false,"numberFree":false}"#.utf8)))
+        XCTAssertTrue(open.showsMealNames)
+        XCTAssertTrue(open.showsGlassCount)
     }
 
     // MARK: Letzte Mahlzeit in der App-Gruppe

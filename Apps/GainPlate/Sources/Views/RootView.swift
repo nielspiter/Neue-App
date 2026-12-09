@@ -8,6 +8,8 @@ struct RootView: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
+    /// GP-0258: Schriftgröße für die Reihe unter dem Auslöser (`Z2MiddleCamera.showsRow`).
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
 
     @State private var tab = "today"
@@ -45,6 +47,8 @@ struct RootView: View {
     /// Neue Oberfläche (P5): Blatt „Eintragen“ mit fünf Wegen; die Wahl wird nach dem Schließen des Blatts ausgeführt.
     @State private var showEntryChoice = false
     @State private var pendingEntryChoice: NewEntryChoice?
+    /// GP-0245: in der Kamera gewählter Weg ohne Foto; wird nach dem Schließen der Kamera geöffnet.
+    @State private var cameraRowChoice: NewEntryChoice?
     @State private var showExerciseAdd = false
     /// P14: schlanke Blätter der neuen Oberfläche (nur über „Eintragen“, nur bei `NewSurface.isOn`).
     @State private var showNewTraining = false
@@ -71,7 +75,18 @@ struct RootView: View {
                     // Neue Oberfläche (P3): schlankes Heute; die alte Seite bleibt für Fassung 1 (abschalten statt löschen).
                     if NewSurface.isOn {
                         NewTodayView(onAdd: { showEntryChoice = true }, pendingMeals: pendingMeals,
-                                     onOpenPending: { if !pendingMeals.isBooked($0.id), resumeScan == nil { resumeScan = $0 } })
+                                     onOpenPending: { pending in
+                                         guard !pendingMeals.isBooked(pending.id), resumeScan == nil else { return }
+                                         Z2CardBook.noteResumed(started: pending.started)
+                                         resumeScan = pending
+                                     },
+                                     // GP-0266: Auftrag nur setzen, wenn die Ergebnis-Seite wirklich aufgeht (sonst bliebe er hängen).
+                                     onBookPending: { pending in
+                                         guard !pendingMeals.isBooked(pending.id), resumeScan == nil else { return }
+                                         Z2CardBook.requestBooking()
+                                         Z2CardBook.noteResumed(started: pending.started)
+                                         resumeScan = pending
+                                     })
                             // P4: gesicherte fertige Auswertungen nach einem Neustart wieder als Karte.
                             .onAppear { pendingMeals.restore() }
                     } else {
@@ -92,7 +107,7 @@ struct RootView: View {
             selection: $tab,
             scanLabel: showsPremiumMark ? T("pay5.scan.a11y") : T("scan.title"),
             scanTitle: showsPremiumMark ? T("pay5.scan.short") : T("scan.short"),
-            onScan: { if NewSurface.isOn { showEntryChoice = true } else { openScan() } }
+            onScan: { middleTapped() }
         )
         .badgeCelebration(store: badges)
         // Widgets (Woche, Schutz-Merker, Tipp-Adressen) und Apple Watch (Tageswerte hin, Einträge zurück).
@@ -107,7 +122,11 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $showScan, onDismiss: {
             // Erst wenn die Kamera ganz zu ist, das Blatt öffnen (sonst geht das zweite Blatt verloren).
-            if quickAddAfterScan {
+            if let choice = cameraRowChoice {
+                // GP-0245: Weg aus der Reihe unter dem Auslöser (Strichcode, Suchen, Gemerkte).
+                cameraRowChoice = nil
+                performEntryChoice(choice)
+            } else if quickAddAfterScan {
                 quickAddAfterScan = false
                 showQuickAdd = true
             } else if PlateDraft.shared.openRequested {
@@ -217,9 +236,7 @@ struct RootView: View {
             performEntryChoice(choice)
         }) {
             NewEntrySheet(
-                choices: NewEntryChoice.visible(
-                    exerciseOffered: ExerciseRules.showsSection(GateState.current(plan: planStore.plan)),
-                    weightOffered: Protection.offersWeightQuickAction(plan: planStore.plan)),
+                choices: visibleEntryChoices,
                 onPick: { pendingEntryChoice = $0 })
         }
         .sheet(isPresented: $showExerciseAdd) {
@@ -342,6 +359,13 @@ struct RootView: View {
             remainingKcal: (planStore.plan?.kcalTarget(on: .now) ?? 2500) - todayTotals.kcal,
             remainingProtein: (planStore.plan?.proteinTarget(on: .now) ?? 120) - todayTotals.protein
         )
+        // GP-0245: Wege ohne Foto als Reihe unter dem Auslöser (nur Stufe 2; GP-0258: nicht bei den Bedienungshilfen-Größen).
+        if Z2MiddleCamera.isOn() {
+            config.alternateEntries = Z2MiddleCamera.entries(visible: visibleEntryChoices, typeSize: typeSize) { choice in
+                cameraRowChoice = choice
+                showScan = false
+            }
+        }
         let base = config.context
         config.context = {
             ScanRescue.shared.draft.analysisStarted()
@@ -418,6 +442,23 @@ struct RootView: View {
         guard LogSheetRouter.shared.wantsPhoto else { return }
         LogSheetRouter.shared.wantsPhoto = false
         openScan()
+    }
+
+    /// Wege des Plus-Blatts, wie der Schutz sie anbietet (auch Quelle der Reihe in der Kamera, GP-0245).
+    private var visibleEntryChoices: [NewEntryChoice] {
+        NewEntryChoice.visible(
+            exerciseOffered: ExerciseRules.showsSection(GateState.current(plan: planStore.plan)),
+            weightOffered: Protection.offersWeightQuickAction(plan: planStore.plan))
+    }
+
+    /// GP-0245: Mitte der Menüleiste. Alte Oberfläche: Kamera; neue Oberfläche Stufe 1: Plus-Blatt; Stufe 2: Kamera mit
+    /// Reihe der übrigen Wege, wenn eine Schätzung starten darf, sonst das Plus-Blatt (freie Wege nie hinter Kaufhinweis).
+    private func middleTapped() {
+        guard NewSurface.isOn else { openScan(); return }
+        switch Z2MiddleCamera.middleAction(stage2: Z2MiddleCamera.isOn(), start: PremiumGate.estimateStart(core)) {
+        case .camera: openScan()
+        case .sheet: showEntryChoice = true
+        }
     }
 
     /// Mittel-Knopf und jeder Foto-Weg (V1): Kamera aus und Zustand K zuerst als eigene, ruhige Zustände.

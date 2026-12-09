@@ -254,7 +254,7 @@ struct ProgramScreen: View {
                 LabeledContent(T("macro.protein"), value: "\(today.protein.whole) g")
                 LabeledContent(T("macro.fat"), value: "\(today.fat.whole) g")
                 LabeledContent(T("macro.carbs"), value: "\(today.carbs.whole) g")
-                Text(T("program.guided.d"))
+                Text(T(Stage2Wording.key("program.guided.d")))
                     .font(.footnote).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
