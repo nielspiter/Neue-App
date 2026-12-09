@@ -165,7 +165,7 @@ final class FotoBisEintragUITests: XCTestCase {
             dismissAlerts()
             for prefix in prefixes {
                 let all = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).allElementsBoundByIndex
-                if let match = all.first(where: { $0.exists && $0.isHittable }) { return match }
+                if let match = all.first(where: { $0.isSafelyHittable }) { return match }
             }
             _ = app.buttons.firstMatch.waitForExistence(timeout: 0.5)
         } while Date() < end
