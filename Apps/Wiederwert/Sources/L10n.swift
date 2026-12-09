@@ -2,11 +2,12 @@ import Foundation
 
 /// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings).
 func T(_ key: String) -> String {
-    NSLocalizedString(key, comment: "")
+    // WW-0204: Name des Bereichs („Stapel“) aus `AreaName`.
+    AreaName.apply(NSLocalizedString(key, comment: ""))
 }
 
 func T(_ key: String, _ args: CVarArg...) -> String {
-    String(format: NSLocalizedString(key, comment: ""), locale: Locale.current, arguments: args)
+    String(format: AreaName.apply(NSLocalizedString(key, comment: "")), locale: Locale.current, arguments: args)
 }
 
 extension Double {
