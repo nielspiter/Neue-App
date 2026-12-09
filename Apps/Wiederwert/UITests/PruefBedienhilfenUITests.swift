@@ -126,7 +126,8 @@ final class PruefBedienhilfenUITests: XCTestCase {
         try app.performAccessibilityAudit(for: .all) { issue in
             found += 1
             Self.types[issue.compactDescription, default: 0] += 1
-            let element = issue.element.map { "„\($0.label)“" } ?? "ohne Element"
+            // WW-0189: Ohne Element (z. B. Tippfläche im Profil) steht Apples Beschreibung dabei, damit die Stelle erkennbar ist.
+            let element = issue.element.map { "„\($0.label)“" } ?? "ohne Element: \(issue.detailedDescription.prefix(70))"
             // WW-0188: Bei „abgeschnitten“ vermerken, ob das Element ganz im sichtbaren Bereich liegt. Liegt es teils außerhalb
             // (unter dem Bildschirmrand einer Liste), ist es kein echtes Abschneiden.
             // Teil 2 (Lauf 48294839410: alle 25 „sichtbar“): genauer trennen. Ein Text, der eine Leiste oben/unten berührt, wird
@@ -148,7 +149,7 @@ final class PruefBedienhilfenUITests: XCTestCase {
                 }
                 place = " [\(kind) \(Int(frame.minY))+\(Int(frame.height)) t\(el.elementType.rawValue)]"
             }
-            let detail = "\(issue.compactDescription)\(place) – \(element.prefix(60)) (\(screen), \(look.rawValue))"
+            let detail = "\(issue.compactDescription)\(place) – \(element.prefix(issue.element == nil ? 95 : 60)) (\(screen), \(look.rawValue))"
             if !Self.details.contains(detail) { Self.details.append(detail) }
             if screen == "Ergebnis", issue.auditType == .contrast {
                 Self.resultContrast.append("\(look.rawValue) \(element.prefix(40)): \(issue.detailedDescription.prefix(110))")

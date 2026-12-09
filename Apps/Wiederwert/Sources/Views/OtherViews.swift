@@ -333,7 +333,9 @@ struct ProfileScreen: View {
                     Button(T("profile.redo")) { OnboardingStore.reset() }
                         .profileRow()
                 } header: {
-                    Text(T("profile.selling"))
+                    // WW-0189: Die Listen-Überschrift des Systems (Grau, kleine Schrift) meldet die Bedienhilfen-Prüfung als
+                    // „Contrast nearly passed“; der eigene Zweittext hat mindestens 4,5:1 (hell und dunkel, Tests WW0112/WW0187).
+                    Text(T("profile.selling")).foregroundStyle(Color.quietText)
                 } footer: {
                     Text(T("profile.independent"))
                 }
