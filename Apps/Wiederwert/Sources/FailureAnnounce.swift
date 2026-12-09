@@ -5,7 +5,7 @@ import PhotoCore
 /// Ablehnungsseite zeigt. Die Kern-Seiten sagen selbst nichts an; die App spricht einmal, mit dem sichtbaren Titel.
 enum FailureAnnounce {
     /// `nil`: nichts sagen (z. B. fehlende Zustimmung, dort erscheint keine Fehlerseite).
-    static func text(reason: ScanFailure.Reason, coreText: (String) -> String = CoreText.current) -> String? {
+    static func text(reason: PhotoCore.ScanFailure.Reason, coreText: (String) -> String = CoreText.current) -> String? {
         switch reason {
         case .analysis(let error):
             // Sichtbar ist der Kern-Titel („Das hat nicht geklappt“); der Satz der App sagt, was jetzt zu tun ist.
