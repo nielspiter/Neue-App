@@ -20,11 +20,20 @@ final class PruefBedienhilfenUITests: XCTestCase {
         continueAfterFailure = true
     }
 
+    /// Reiter der Menüleiste (Kern, `TabShell`): kommen auf jeder Seite vor und sind Sache des Kerns; einmal zählen reicht.
+    private static let tabLabels: Set<String> = ["„Stapel“", "„Angebot prüfen“", "„Fotografieren“", "„Einnahmen“", "„Profil“"]
+
     override class func tearDown() {
-        for line in lines { print("QA-A11Y-ZUSAMMEN " + line) }
+        // WW-0184: knapp, damit möglichst viele Einzelbefunde in die 80 Zeilen passen, die die CI behält.
+        let total = lines.compactMap { line -> Int? in
+            guard let range = line.range(of: ": "), let count = Int(line[range.upperBound...].prefix { $0.isNumber }) else { return nil }
+            return count
+        }.reduce(0, +)
+        print("QA-A11Y-SUMME \(total) Befunde; " + lines.filter { $0.hasPrefix("Beenden") }.joined())
         for (type, count) in types.sorted(by: { $0.value > $1.value }) { print("QA-A11Y-ARTEN \(type): \(count)") }
-        for detail in details.prefix(25) { print("QA-A11Y-BEFUND " + detail) }
-        if details.count > 25 { print("QA-A11Y-BEFUND … und \(details.count - 25) weitere") }
+        let own = details.filter { detail in !tabLabels.contains { detail.contains("– \($0) (") } }
+        for detail in own.prefix(45) { print("QA-A11Y-BEFUND " + detail) }
+        if own.count > 45 { print("QA-A11Y-BEFUND … und \(own.count - 45) weitere") }
         super.tearDown()
     }
 
@@ -85,7 +94,7 @@ final class PruefBedienhilfenUITests: XCTestCase {
             found += 1
             Self.types[issue.compactDescription, default: 0] += 1
             let element = issue.element.map { "„\($0.label)“" } ?? "ohne Element"
-            let detail = "\(issue.compactDescription) – \(element) (\(screen))"
+            let detail = "\(issue.compactDescription) – \(element.prefix(70)) (\(screen))"
             if !Self.details.contains(detail) { Self.details.append(detail) }
             return true  // erst sammeln (siehe Kopf), nicht abbrechen
         }
