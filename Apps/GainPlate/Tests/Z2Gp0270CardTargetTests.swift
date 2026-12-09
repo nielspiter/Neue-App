@@ -59,6 +59,11 @@ final class Z2Gp0270CardTargetTests: XCTestCase {
         let today = try read("Sources/Views/NewTodayView.swift")
         XCTAssertTrue(today.contains("Z2CardBook.offersDirect(started: pending.started, viewingToday: isToday, targetPending: Z2CardBook.targetPending)"))
         XCTAssertTrue(today.contains("onBook: direct ? { onBookPending?(pending) } : nil"))
+        // GP-0276: Karten in Stufe 2 oben, Hinweis unter den Knöpfen.
+        XCTAssertTrue(today.contains("if Z2CardBook.isOn() { pendingCards }\n                weekStrip"))
+        let hintAt = try XCTUnwrap(today.range(of: "if summary != nil, let hint {"))
+        let openAt = try XCTUnwrap(today.range(of: "Button(T(\"ns.pending.open\"), action: onOpen)"))
+        XCTAssertLessThan(openAt.lowerBound, hintAt.lowerBound, "Hinweis unter den Knöpfen")
         let result = try read("Sources/Views/MealResultView.swift")
         XCTAssertTrue(result.contains("if let started = Z2CardBook.takeResumedStart() { analyzedAt = started }"))
         let root = try read("Sources/Views/RootView.swift")
