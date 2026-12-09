@@ -58,8 +58,10 @@ final class FotoBisInseratUITests: XCTestCase {
             }
             if once.contains(prefix) { used.insert(prefix) }
             if prefix.hasPrefix("Inserat") { reachedResult = true }
+            // Beschriftung vor dem Tippen lesen: danach ist der Knopf oft schon weg (neue Seite).
+            let label = button.label
             button.tap()
-            taps.append(button.label)
+            taps.append(label)
             shot(app, String(format: "privat-ablauf-%02d-%@", taps.count, slug(prefix)))
             if taps.count > 20 { break }
         }
