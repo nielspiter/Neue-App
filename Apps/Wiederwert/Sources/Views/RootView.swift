@@ -225,8 +225,8 @@ struct RootView: View {
             if case .analysis(let error) = info.reason {
                 failureNotice = QuietNotice.failure(error)
             }
-            // WW-0166/0170 (A19): Fehler- und Ablehnungsseite des Kerns sagen nichts an; die App sagt sie einmal an,
-            // mit dem Titel, den Sehende sehen.
+            // WW-0166/0170/0174 (A19): Die Fehlerseite des Kerns sagt nichts an; die App sagt sie einmal an, wie sichtbar.
+            // Die Ablehnungsseite sagt sich seit Kern-PR 532 selbst an (`FailureAnnounce` liefert dort nichts).
             if let text = FailureAnnounce.text(reason: info.reason) { Announce.sayAfterTransition(text) }
         }
     }

@@ -111,6 +111,8 @@ struct StackItemDerived {
     let giftable: Bool
     /// Schneller Preis, nur für Teile, die online sind (für den Vorschlag zum Preissenken).
     let quickPrice: Double
+    /// WW-0174: darf auf die Häkchen-Tafel (`BoerseBoard.isEligible`); einmal mit der Auswertung gerechnet.
+    let boardEligible: Bool
 
     init(item: ClosetItem, showPrice: Bool) {
         let analysis = item.analysis
@@ -127,6 +129,7 @@ struct StackItemDerived {
         giftable = analysis?.tagsAttached == true || analysis?.condition.grade == "new_with_tags"
         quickPrice = item.stage == .listed
             ? (analysis.map { Selling.estimate(for: $0, marketplace: item.marketplace).price(for: .quick) } ?? 0) : 0
+        boardEligible = BoerseBoard.isEligible(sold: item.stage.isSold, usable: analysis?.isUsable ?? false)
     }
 }
 
@@ -136,6 +139,9 @@ struct StackDigest {
         let item: ClosetItem
         let derived: StackItemDerived
     }
+
+    /// WW-0174: wie viele Teile auf die Häkchen-Tafel dürfen (für die Schwelle des Menüpunkts).
+    var boardEligibleCount: Int { rows.filter(\.derived.boardEligible).count }
 
     /// In der Reihenfolge der Teile (wie `@Query`).
     let rows: [Row]
