@@ -209,3 +209,4 @@
 - 2026-12-09 14:15 UTC: Wächter gestartet. 577 (WW-0188), 578 (GP-0286), 576 (Kern R4 rszyxa) eingemischt. Fotos: WW 48316282511 läuft (Teil 1 ohne Runner abgebrochen), GP 48320142149 in der Schlange. GP weitergeschickt.
 - 2026-12-09T14:45Z · Dauerlauf Wiederwert: WW-0189 PR 583 grün (Lauf 48316720801); weiter mit nächstem Soll-Paket; Restkontingent nicht ablesbar
 - 2026-12-09T15:05Z · Dauerlauf Wiederwert: WW-0189 PR 583 grün; WW-0190 (Tafel-Rundgang) gebaut, Nachweis wartet auf Fotolauf-Entscheidung; Restkontingent nicht ablesbar
+- 2026-12-09 15:15 UTC: Wächter gestartet. Mac-Engpass (2 Plätze, 15-Min-Abbruch): WW-Fotos Teil 1 48328286546 und GP-Fotos 48331465686 warten, WW-0190-CI baut. 581/582 (CI zweiter Versuch bei „abandoned“) eingemischt. 583, 580, 579 warten auf die Ablagen.
