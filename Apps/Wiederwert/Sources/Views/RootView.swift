@@ -55,6 +55,8 @@ struct RootView: View {
         )
         .badgeCelebration(store: badges)
         .onAppear {
+            // WW-0193: entfernte Abend-Runde zurücknehmen (geplante Erinnerung).
+            RetiredSettings.apply()
             if let start = ScreenshotSupport.startTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
             // Bildfolgen echter Aufgaben (`-taskShot`): Der Bestand ist beim Start geleert und eben neu angelegt; jetzt die Szene.

@@ -238,7 +238,6 @@
 "earn.period.empty" = "In diesem Zeitraum hast du nichts verkauft.";
 "earn.badges" = "Abzeichen";
 "profile.selling" = "Verkaufen";
-"profile.goal" = "Sparziel";
 /* WW-0094: Deine Handschrift */
 "signature.ask.title" = "Ein fester Satz am Ende jedes Inserats?";
 "signature.ask.body" = "Zum Beispiel „Tierfreier Nichtraucherhaushalt.“ Wiederwert hängt ihn künftig an jeden Text an. Ändern kannst du ihn im Profil.";
@@ -572,9 +571,6 @@
 "stale.action" = "Teil ansehen";
 "stale.push.title" = "Seit 14 Tagen online";
 "stale.push.body" = "%@ hat noch keinen Käufer. Ein etwas niedrigerer Preis hilft oft.";
-"profile.evening" = "Abend-Runde um 19 Uhr";
-"evening.push.title" = "Deine Abend-Runde";
-"evening.push.body" = "Ein paar Teile fotografieren und einstellen? Dein Stapel wartet.";
 
 /* Prüfliste */
 "fakes.check.title" = "Selbst prüfen, bevor du einstellst";
@@ -1200,3 +1196,4 @@
 "buildup.heading" = "Dein Inserat entsteht";
 "buildup.condition" = "Zustand: %@";
 "buildup.price" = "Grobe Preis-Orientierung: %@";
+"brand.name" = "Wiederwert";

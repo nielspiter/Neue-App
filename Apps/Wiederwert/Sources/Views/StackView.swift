@@ -160,7 +160,8 @@ struct StackView: View {
                 .padding(.bottom, 110)
             }
             .screenBackground()
-            .navigationTitle(T("stack.title"))
+            // WW-0193 (Inhaber, Video 9.12.): oben steht „Wiederwert“ als Kopfzeile; der Name des Bereichs („Stapel“) ist offen.
+            .navigationTitle(newSurface ? T("brand.name") : T("stack.title"))
             .navigationDestination(item: $opened) { StackItemView(item: $0).id($0.id) }
             // WW-0082: Häkchen-Tafel.
             .sheet(isPresented: $showBoard) {

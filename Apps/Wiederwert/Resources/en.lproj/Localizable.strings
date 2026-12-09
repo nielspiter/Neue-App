@@ -238,7 +238,6 @@
 "earn.period.empty" = "You have not sold anything in this period.";
 "earn.badges" = "Badges";
 "profile.selling" = "Selling";
-"profile.goal" = "Savings goal";
 /* WW-0094: Deine Handschrift */
 "signature.ask.title" = "A fixed sentence at the end of every listing?";
 "signature.ask.body" = "For example “Pet-free, non-smoking home.” Wiederwert will add it to every text from now on. You can change it in your profile.";
@@ -572,9 +571,6 @@
 "stale.action" = "View item";
 "stale.push.title" = "Online for 14 days";
 "stale.push.body" = "%@ has no buyer yet. A slightly lower price often helps.";
-"profile.evening" = "Evening session at 7 pm";
-"evening.push.title" = "Your evening session";
-"evening.push.body" = "Photograph and list a few items? Your stack is waiting.";
 
 /* Checklist */
 "fakes.check.title" = "Check yourself before listing";
@@ -1200,3 +1196,4 @@
 "buildup.heading" = "Your listing is taking shape";
 "buildup.condition" = "Condition: %@";
 "buildup.price" = "Rough price guide: %@";
+"brand.name" = "Wiederwert";
