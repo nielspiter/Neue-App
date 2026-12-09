@@ -90,24 +90,24 @@ Echtzeit entfallen, ist F16.
 
 Ausführlich mit Startargumenten, Bildtexten DE/EN und Belegen: `Apps/GainPlate/docs/store-bilder-plan.md`.
 Vorschlag: 9 Bilder und ein dunkles zum Tauschen. Grundlage sind die Belegfotos aus dem verschlüsselten Satz
-(`qa/privat/GainPlate-auswahl-1.enc`, Sichtprüfung bei Zugang 2). „im Satz“ heißt: im Protokoll von Lauf 48175146681 geprüft.
-Vier Motive sind nur als Zeile in `screenshots.txt` da. Für sie bräuchte der Fotolauf eine erweiterte Auswahl (Koordinator).
+(`qa/privat/GainPlate-auswahl-1.enc`, Sichtprüfung bei Zugang 2). „im Satz“ heißt: im Protokoll von Lauf 48198611497 (9.12., Ablage `0119e56a`) geprüft.
+Seit Lauf 48198611497 liegen alle 10 Motive im Satz (9.12.).
 
 | Nr. | Motiv | Nächstes Belegfoto | Stand |
 | --- | --- | --- | --- |
 | 1 | Foto-Ergebnis oben | `privat-s2-foto-ergebnis-s2-hell` | im Satz |
 | 2 | Kamera aus der Mitte mit Reihe unter dem Auslöser (normale Schrift; bei größter Schrift seit GP-0258 ohne Reihe) | `privat-s2-beleg-2-kamera` | im Satz |
 | 3 | Mahlzeit ergänzen (anpassen) | `privat-s2-beleg-4-korrigieren` | im Satz |
-| 4 | Heute | `privat-gp0121-heute-neu-hell` | in `screenshots.txt`, **nicht in der heutigen Auswahl** (Lauf 48175146681) |
-| 5 | Kalender auf Monat gezoomt | keins | **Startargument fehlt** (`-shotCalendarZoom`) |
-| 6 | Fortschritt Soll/Ist | `privat-gp0121-fortschritt-neu-hell` | in `screenshots.txt`, **nicht in der heutigen Auswahl** (Lauf 48175146681); Beispieldaten prüfen |
-| 7 | Körperwerte-Karte | keins | **Startargument fehlt** (`-scrollTo body`) |
+| 4 | Heute | `privat-gp0121-heute-neu-hell` | im Satz |
+| 5 | Kalender auf Monat gezoomt | `privat-gp0261-kalender-monat-s2-hell` (GP-0261, `-shotCalendarZoom month`) | im Satz |
+| 6 | Fortschritt Soll/Ist | `privat-gp0121-fortschritt-neu-hell` | im Satz; Beispieldaten prüfen |
+| 7 | Körperwerte-Karte | `privat-gp0261-koerperwerte-s2-hell` (GP-0261, `-scrollTo body`) | im Satz |
 | 8 | Suche ohne Foto | `privat-s2-suche-s2-hell` | im Satz |
-| 9 | Plan nach dem Fragebogen | `privat-gp0152-plan-s2-hell` | in `screenshots.txt`, **nicht in der heutigen Auswahl** (Lauf 48175146681) |
-| 10 | Heute dunkel (Tausch) | `privat-gp0121-heute-neu-dunkel` | in `screenshots.txt`, **nicht in der heutigen Auswahl** (Lauf 48175146681) |
+| 9 | Plan nach dem Fragebogen | `privat-gp0152-plan-s2-hell` | im Satz |
+| 10 | Heute dunkel (Tausch) | `privat-gp0121-heute-neu-dunkel` | im Satz |
 
 Echte Store-Bilder entstehen erst nach dem Ja zu Stufe 2 und `NewSurface.released`, in den Größen von App Store Connect und
-ohne „privat-“. Für Bild 5 und 7 fehlt ein Startargument, das wäre ein kleines App-Paket.
+ohne „privat-“.
 
 ## 4. Was an Niels hängt (nur Verweise, keine neuen Fragen)
 
