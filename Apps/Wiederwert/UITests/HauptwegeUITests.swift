@@ -69,8 +69,19 @@ final class HauptwegeUITests: XCTestCase {
         var rest: [String] = []
         try closeResult(taps: &rest)
 
-        // Teil 3: nur ablegen (ohne Weitergeben, sonst käme hier die Börsen-Einrichtung, WW-0163).
+        // Teil 3: auch weitergeben. Beim dritten Teil kommt einmal die Börsen-Einrichtung (WW-0163), mit „Fertig“
+        // übernommen (Vorauswahl des Landes). Nur „Schließen“ reicht nicht: Ein Beispiel-Ergebnis (ohne Vermittler) legt die
+        // App beim Schließen bewusst nicht ab (`ResultClose.shouldAsk`, `isDemo`); das dritte Teil fehlte sonst auf der Tafel.
         try photograph(taps: &rest, shotPrefix: "privat-tafel-teil3")
+        try tapButton("Inserat weitergeben", taps: &rest)
+        let finish = app.buttons["Fertig"].firstMatch
+        XCTAssertTrue(finish.waitForExistence(timeout: 10), "Börsen-Einrichtung beim dritten Teil fehlt. \(visibleButtons())")
+        shot("privat-tafel-einrichtung")
+        finish.tap()
+        rest.append("Fertig")
+        if goalAfterHandover() == false, button(startingWith: "Inserat weitergeben").exists {
+            try tapButton("Inserat weitergeben", taps: &rest)
+        }
         try closeResult(taps: &rest)
 
         // Vom Stapel zur Häkchen-Tafel.
@@ -80,6 +91,7 @@ final class HauptwegeUITests: XCTestCase {
         // Erst „Teile wählen“ (alle tafelfähigen vorgewählt), dann die Tafel Teile × Börsen.
         XCTAssertTrue(app.staticTexts["Teile wählen"].waitForExistence(timeout: 10), "Auswahl der Teile nicht offen. \(visibleButtons())")
         shot("privat-tafel-teile")
+        XCTAssertTrue(button(startingWith: "Weiter (3)").waitForExistence(timeout: 5), "Nicht alle drei Teile vorgewählt. \(visibleButtons())")
         try tapButton("Weiter (", taps: &board)
         XCTAssertTrue(app.staticTexts["Wo einstellen?"].waitForExistence(timeout: 10), "Häkchen-Tafel nicht offen. \(visibleButtons())")
         shot("privat-tafel-offen")
