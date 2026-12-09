@@ -8,9 +8,13 @@
 import XCTest
 
 @MainActor
-final class BedienhilfenUITests: XCTestCase {
+/// Name mit „Pruef“: Die Klasse läuft nach den anderen (alphabetisch), damit ihre Zusammenfassung am Ende des Protokolls
+/// steht (die CI behält nur die letzten Zeilen).
+final class PruefBedienhilfenUITests: XCTestCase {
     private var app: XCUIApplication!
-    nonisolated(unsafe) private static var lines: [String] = []  // nur nacheinander laufende Tests
+    nonisolated(unsafe) private static var lines: [String] = []  // Zählzeilen je Seite und Aussehen
+    nonisolated(unsafe) private static var types: [String: Int] = [:]  // Befunde je Art
+    nonisolated(unsafe) private static var details: [String] = []  // verschiedene Befunde, höchstens 25 ausgegeben
 
     override func setUpWithError() throws {
         continueAfterFailure = true
@@ -18,6 +22,9 @@ final class BedienhilfenUITests: XCTestCase {
 
     override class func tearDown() {
         for line in lines { print("QA-A11Y-ZUSAMMEN " + line) }
+        for (type, count) in types.sorted(by: { $0.value > $1.value }) { print("QA-A11Y-ARTEN \(type): \(count)") }
+        for detail in details.prefix(25) { print("QA-A11Y-BEFUND " + detail) }
+        if details.count > 25 { print("QA-A11Y-BEFUND … und \(details.count - 25) weitere") }
         super.tearDown()
     }
 
@@ -76,8 +83,10 @@ final class BedienhilfenUITests: XCTestCase {
         var found = 0
         try app.performAccessibilityAudit(for: .all) { issue in
             found += 1
-            let element = issue.element.map { "„\($0.label)“ (\($0.elementType.rawValue))" } ?? "ohne Element"
-            Self.lines.append("\(look.rawValue) \(screen): \(issue.auditType.rawValue) \(issue.compactDescription) – \(element)")
+            Self.types[issue.compactDescription, default: 0] += 1
+            let element = issue.element.map { "„\($0.label)“" } ?? "ohne Element"
+            let detail = "\(issue.compactDescription) – \(element) (\(screen))"
+            if !Self.details.contains(detail) { Self.details.append(detail) }
             return true  // erst sammeln (siehe Kopf), nicht abbrechen
         }
         Self.lines.append("\(look.rawValue) \(screen): \(found) Befund(e)")
