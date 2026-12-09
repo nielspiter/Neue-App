@@ -183,3 +183,4 @@
 - 2026-12-09 02:15 UTC: Wächter-Runde. Kern 532/533 in beiden Zweigen, WW 535/536 eingemischt, WW-Fotolauf 48207402311 läuft; GP-0263 Lauf 3 (48210615966).
 - 2026-12-09T02:34Z · Dauerlauf Wiederwert: Fotolauf 48207402311, LIESMICH 538, Bewertung 02:15 abgelegt; WW-0174 PR 539 grün (48212998802); keine weiteren nehmbaren WW-Pakete ohne Mac; Restkontingent nicht ablesbar
 - 2026-12-09 03:15 UTC: Wächter-Runde. WW 539 eingemischt, WW-0175 läuft; GP-0263 Befund 4 statt 3 Tipps → Doku-Berichtigung + GP-0266.
+- 2026-12-09T03:21Z · Dauerlauf Wiederwert: WW-0174 (539) und WW-0175 (541) eingemischt; WW-0176 bereit, Lauf nach Fotolauf; Restkontingent nicht ablesbar
