@@ -67,4 +67,5 @@ Zuordnung: `Sources/Z2BelegShotsTeilB.swift`, Test `Z2Gp0212BelegTeilBTests`; Pr
 - **Nachtrag 9.12.2026 (Kern, PR 525, nach der Ablage):** Der Kern begrenzt den Datenschutz-Satz an der Kamera bei sehr großer
   Schrift und macht ihn scrollbar (`CaptureView.swift`, ohne neuen Text). Betroffen ist nur `privat-s2-beleg-xxl-2-kamera`. Für
   alle anderen Fotos gilt Bedingung 2 weiter. Der nächste Fotolauf mit derselben Auswahl erneuert das XXL-Kamerafoto; dazu
-  kommen dann die neuen Fotos aus GP-0261 (`privat-gp0261-`), sobald PR 523 eingemischt ist.
+  kommen dann die neuen Fotos aus GP-0261 (`privat-gp0261-`, Store-Bilder 5 und 7), die mit PR 523 ebenfalls nach der Ablage
+  eingemischt wurden.
