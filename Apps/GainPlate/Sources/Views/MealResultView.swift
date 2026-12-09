@@ -1128,7 +1128,8 @@ struct MealResultView: View {
         } label: {
             Text(option.title)
                 .font(GPText.section.font)
-                .lineLimit(inRow ? 1 : nil)
+                // Keine feste Zeilenzahl (die Bedienhilfen-Prüfung wertet lineLimit(1) als „Dynamic Type teilweise“):
+                // in der Reihe hält fixedSize das Wort auf einer Zeile, sonst wählt ViewThatFits das Raster.
                 .fixedSize(horizontal: inRow, vertical: !inRow)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 8)
