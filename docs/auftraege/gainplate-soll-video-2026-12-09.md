@@ -87,3 +87,23 @@ Entwürfe: Artefakt, Tafel „Runde 2 nach Rückmeldung“, Abschnitte D (Fortsc
   c) Abnehmen −800…−300 gegen DefineRules.maxDeficit 300 und LoseRules.released = false (Abnehmen ist nicht freigegeben, PR 222 liegt zurückgehalten). Entscheidung Niels nötig.
   d) Untergrenze (KcalFloor) kann den Bereich zu einem Punkt machen; die Ansicht muss das sagen.
 - Zweitmeinung (Fable-Agent) zu Konzept, Risiken und Berechnung der Soll-Kalorien mit Quellen ist angefragt; Ergebnis kommt nach scratchpad und wird hier eingetragen.
+
+## Entscheidungen des Inhabers, 9.12. spät abends (Zugang 1)
+
+1. **Schutz bleibt, Untergrenze ist hart.** Wörtlich: „Ich möchte ganz und gar nicht irgendwelche Mindesthalter abschalten. Ich will auch nicht Schutzempfehlungen abschalten, ganz im Gegenteil. […] man darf nicht zu wenig einstellen […] das muss auch irgendwie verhindert werden.“ Folge: Zu wenig lässt sich nicht einstellen (Sperre, kein „trotzdem“). Mindestalter, Essstörungs-Hilfe und KcalFloor bleiben.
+2. **Bewegung wird nur zusätzlich erfasst** („in Bewegung wird einfach zusätzlich erfasst“). Sie verändert weder Tagesbedarf noch Sollbereich. Kollision b (E10) ist damit entschieden: E10 bleibt.
+3. **Zielwerte aus der Befragung berechnen und neu berechnen können.** Im Profil ein Zugang („Befragung neu, Präferenzen neu festlegen“): Datenmaske, rechnen lassen, Zielkalorien anzeigen. Dazu je Ziel ein von uns empfohlener Sollbereich als fester Standardwert.
+4. **Drei Ziele sind Pflicht:** Zunehmen (gemeint: Muskulatur, Aufbau ohne Fett), Halten, Abnehmen („Das müssen wir haben“). Abnehmen ist im Code noch gesperrt (LoseRules.released = false, PR 222 zurückgehalten); Freischaltung erst nach ausdrücklichem Ja des Inhabers auf die Rückfrage von Zugang 1.
+5. **Auftrag Recherche:** ausgiebig, was für Halten, Zunehmen, Abnehmen empfohlen wird (Fachquellen und Apps). Ergebnis: `docs/auftraege/gainplate-sollbereich-zweitmeinung-recherche-2026-12-09.md` (31 Quellen). Einschränkung: Quellen nur über Web-Suche gelesen (Kurzfassungen), Volltexte nicht geöffnet; vor dem Festschreiben der Zahlen an den Volltexten prüfen.
+
+## Ergebnis zweiter Entwurfs-Satz und Zweitmeinung (9.12.)
+
+- Zweiter, unabhängiger Satz mit 70 Entwürfen (anderes Modell-Exemplar, ohne Kenntnis von Satz A). Übereinstimmung beider Sätze auf Platz 1: Monat klappt an Ort und Stelle auf; erhöhter Foto-Knopf in der Mitte; Plan oben im Profil. Gesamtbild von Satz B („Hafer und Tanne“: Grund #F4F0E6, Karten weiß mit Linie #E0D9C8, Akzent #1F6B4A) wirkt eigenständiger als das gebaute „Tiefgrün und Salbei“.
+- Gemeinsame Auswahl für den Inhaber: Seite „Auswahl aus beiden Sätzen“ im Entwurfs-Artefakt (acht Abschnitte, je bis zu vier Entwürfe mit gemeinsamer Rangfolge; neu gezeichnet: Monat aufgeklappt, Profil mit Plan-Karte und „Ziel neu berechnen“, Maske und Ergebnis).
+- Zweitmeinung, Kernpunkte (alle als Vorschlag, nicht entschieden):
+  - Für den laufenden Tag „zu wenig“ nicht als Fehler werten („unterwegs: noch x bis y kcal bis in deinen Bereich“), erst abgeschlossene Tage bewerten.
+  - Farben: Acht Stufen Grün bis Rot unterscheiden „zu wenig“ nicht von „zu viel“; immer ein Zeichen dazu (rund 8 % der Männer sehen Rot und Grün schlecht, Birch 2012).
+  - Tagesbedarf: Mifflin-St Jeor mal Aktivitätsfaktor (DGE: 1,4 / 1,6 / 1,8, plus 0,3 bei regelmäßigem Sport), fest im Gerät, keine KI.
+  - Vorschlagswerte: Halten −200 bis +200 kcal (kcal nicht belegt); Abnehmen −700 bis −400 kcal; Zunehmen +5 % bis +15 % des Bedarfs (Iraki 2019: 10–20 %; Helms 2023: größerer Überschuss brachte vor allem Fett).
+  - Harte Untergrenze: 1.200 kcal (Frauen), 1.500 kcal (Männer), nie mehr als 1.000 kcal unter Bedarf; kein Abnehm-Bereich bei BMI unter 18,5. Obergrenze +1.000 ist Rahmen des Inhabers, ohne Quelle.
+  - Abweichung zu den Beispielzahlen des Inhabers: Zunehmen +300 bis +800 liegt deutlich über dem, was die Quellen für Aufbau ohne Fett nennen. Dem Inhaber zur Entscheidung vorgelegt.

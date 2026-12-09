@@ -218,3 +218,4 @@
 - 09.12. 19:29 UTC: Wächter-Runde; GP-Soll-Video-Plan nach docs/auftraege/, WW-0192-Bündel hat Mac-Go.
 - 09.12. 19:54 UTC: Niels will Varianten wählen; GP-Bündel warten, Entwürfe im Artefakt.
 - 09.12. 20:14 UTC: Wächter-Runde; GP arbeitet an Kalender-Kopf und Sollbereich-Logik (Rückmeldung Niels Teil 1), WW-Wiederholung 48386336882 wartet auf Mac.
+- 20:29 UTC 9.12.: GP-Entwürfe: zweiter Satz verglichen, Seite „Auswahl“ veröffentlicht, Recherche Zielbereiche im Repo, neue Entscheidungen des Inhabers (Schutz hart, Bewegung nur erfasst, Ziel neu berechnen, drei Ziele) an GP gemeldet.
