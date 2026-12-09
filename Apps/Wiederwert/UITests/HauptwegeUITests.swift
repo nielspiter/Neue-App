@@ -10,6 +10,8 @@
 //  - Übergabe an eine Börse (WW-0179): Beim ersten Teil wird die Börse auf der Karte gewählt (2 Tipps, „ErsteUebergabe“);
 //    ab dem zweiten Teil öffnet „Inserat weitergeben“ die zuletzt benutzte Börse direkt. Grenze 1 (Messlatte Nr. 33,
 //    Übergabe „mit einem Tipper“). „Andere Börse wählen“ muss dort sichtbar sein.
+//    WW-0183: danach der große Knopf bis in die Börse selbst (Webseite in Safari, die App fehlt im Simulator), Grenze 2
+//    vom Ergebnis aus; Rückkehr in die Einstell-Hilfe.
 // Start mit `-qaReset YES` (frische Installation), Kamera über `-qaShutter YES`, Auswertung mit dem Beispiel-Ergebnis
 // ohne Netz. Eigenes Ziel `WiederwertUITests`, nicht in der normalen CI. Nur vorhandene deutsche Beschriftungen.
 import XCTest
@@ -131,6 +133,37 @@ final class HauptwegeUITests: XCTestCase {
         XCTAssertTrue(button(startingWith: "Andere Börse wählen").waitForExistence(timeout: 5), "„Andere Börse wählen“ fehlt")
         shot("privat-boerse-hilfe-direkt")
         report("UebergabeBoerse", handover, limit: 1, note: "Messlatte Nr. 33: Übergabe mit einem Tipper")
+
+        // WW-0183: bis in die Börse. Der große Knopf kopiert das erste Feld und öffnet Kleinanzeigen; im Simulator fehlt
+        // die App, also geht die Webseite in Safari auf. Die Frage nach dem Ablegen der Fotos wird verneint (die Börse
+        // öffnet trotzdem, WW-0073).
+        var into = handover
+        let main = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "und Kleinanzeigen öffnen")).firstMatch
+        XCTAssertTrue(main.waitForExistence(timeout: 10), "Großer Knopf fehlt. \(visibleButtons())")
+        let mainLabel = main.label
+        main.tap()
+        into.append(mainLabel)
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        var opened = false
+        let until = Date().addingTimeInterval(30)
+        while Date() < until {
+            dismissAlerts()
+            if safari.state == .runningForeground { opened = true; break }
+            _ = safari.wait(for: .runningForeground, timeout: 2)
+        }
+        XCTAssertTrue(opened, "Börse (Webseite in Safari) nicht geöffnet")
+        let onKleinanzeigen = safari.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS[c] %@ OR value CONTAINS[c] %@", "kleinanzeigen", "kleinanzeigen"))
+            .firstMatch.waitForExistence(timeout: 15)
+        XCTAssertTrue(onKleinanzeigen, "Safari zeigt nicht Kleinanzeigen")
+        let shotSafari = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shotSafari.name = "privat-boerse-safari"
+        shotSafari.lifetime = .keepAlways
+        add(shotSafari)
+        report("BisInDieBoerse", into, limit: 2, note: "vom Ergebnis bis zur Börse selbst (Webseite, App fehlt im Simulator)")
+        // Zurück in Wiederwert: Die Einstell-Hilfe steht noch da, das nächste Feld ist bereit.
+        app.activate()
+        XCTAssertTrue(app.staticTexts["Bei Kleinanzeigen einstellen"].waitForExistence(timeout: 15), "Rückkehr nicht in die Einstell-Hilfe")
 
         // Andere Börse: ein Tipp zurück zur Karte mit allen gewählten Börsen.
         var other: [String] = []
