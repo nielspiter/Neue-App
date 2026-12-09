@@ -3,7 +3,8 @@
 // mit fester Grenze (SOLL „Hauptaufgabe mit Tippern“, G-23: höchstens drei Aktionen).
 // Kamera über `-qaShutter YES` (Kern, nur Debug): Der Auslöser liefert das Beispielfoto. Ausgewertet wird ohne Netz mit dem
 // Beispiel-Ergebnis der App (`DemoMeal.json`; ohne Vermittler-Adresse nimmt der Kern es statt einer Anfrage).
-// `-shotStage 2` gibt wie bei den Bildschirmfotos Zugang (`PremiumGate.premiumForShots`), damit die Mitte die Kamera öffnet.
+// `-shotStage 2` gibt wie bei den Bildschirmfotos Zugang (`PremiumGate.premiumForShots`), damit die Mitte die Kamera öffnet;
+// `-core.devUnlock YES` gibt dem Kern Zugang (Entwickler-Freischaltung, nur Debug).
 // Eigenes Ziel `GainPlateUITests` mit eigenem Schema: läuft nicht im normalen Bau und nicht in der CI-Prüfung.
 // Nur vorhandene Beschriftungen (Deutsch, `Resources/de.lproj` und Kern); keine zusätzlichen Kennungen in der App.
 import XCTest
@@ -37,6 +38,9 @@ final class FotoBisEintragUITests: XCTestCase {
             "-newSurface", "YES", "-surfaceStage2", "YES", "-seedDemo", "YES", "-shotStage", "2", "-qaShutter", "YES",
             // Einmalige Foto-Einführung (`NewSurfacePrefs.photoIntroKey`) als schon gesehen: gehört nicht zur Hauptaufgabe.
             "-ns.photoIntroSeen", "YES",
+            // Zugang auch für den Kern (`Purchases.developerUnlock`, nur Debug): `-shotStage` gibt nur GainPlate Zugang,
+            // der Foto-Ablauf des Kerns prüft `core.gate.canScan` selbst (Lauf 48210615966: „Foto-Schätzungen … aufgebraucht“).
+            "-core.devUnlock", "YES",
             "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"
         ]
         app.launch()
