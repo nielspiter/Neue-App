@@ -107,3 +107,11 @@ Entwürfe: Artefakt, Tafel „Runde 2 nach Rückmeldung“, Abschnitte D (Fortsc
   - Vorschlagswerte: Halten −200 bis +200 kcal (kcal nicht belegt); Abnehmen −700 bis −400 kcal; Zunehmen +5 % bis +15 % des Bedarfs (Iraki 2019: 10–20 %; Helms 2023: größerer Überschuss brachte vor allem Fett).
   - Harte Untergrenze: 1.200 kcal (Frauen), 1.500 kcal (Männer), nie mehr als 1.000 kcal unter Bedarf; kein Abnehm-Bereich bei BMI unter 18,5. Obergrenze +1.000 ist Rahmen des Inhabers, ohne Quelle.
   - Abweichung zu den Beispielzahlen des Inhabers: Zunehmen +300 bis +800 liegt deutlich über dem, was die Quellen für Aufbau ohne Fett nennen. Dem Inhaber zur Entscheidung vorgelegt.
+
+## Stand Bau nach den Entscheidungen (9.12., 20:35 UTC, Meldung GP)
+
+Zweig `claude/gp-0298-kopf-sollbereich`, alles [skip ci], noch nichts kompiliert (kein Mac-Lauf bis zur Wahl des Inhabers):
+- GP-0300: Heute Feld 1 und 2, Ziel-Bildschirm, Mahlzeiten-Verbund, Fortschritt mit 8 Stufen und Zeichen, Profil-Reihenfolge an einer Stelle; hinter `gp.targetRangeOn` (ab Werk aus).
+- GP-0301 (f7ca30c9): harte Untergrenze (Griff stoppt, gestreift mit Schloss; Platzhalter maxDeficit 1.000, nie unter KcalFloor, im Schutzfall nie unter Bedarf); laufender Tag neutral hinter `gp.rangeNeutralToday`; kein Abnehm-Bereich bei BMI unter 18,5.
+- GP-0302 (2166cb8e): „Ziel neu berechnen“ über dieselbe Rechnung wie die Erstbefragung (GainPlan.make), Vorschau, Sollbereich mit Datum (alte Tage behalten ihren Bereich).
+- Offen zum Abgleich: Aktivitätsfaktoren heute in `Apps/GainPlate/Sources/Plan.swift` (1,35 / 1,5 / 1,7 / 1,85, plus 0,05 ab 4 Trainingstagen); Recherche nennt DGE 1,4 / 1,6 / 1,8, plus 0,3 bei regelmäßigem Sport. Nicht umgestellt, bis der Inhaber die Standardwerte gewählt hat.
