@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// WW-0210 (Inhaber-Video 9.12.2026; Wiederwert-Strang 23:05): Schalter für die neuen Ansichten des Ablaufs (Startseite mit
 /// Zahlen und Schrittliste, Börsen im Profil, Zuordnung). Ab Werk überall AUS (auch in TestFlight), bis der Inhaber unter
