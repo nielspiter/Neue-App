@@ -16,9 +16,17 @@ import XCTest
 @MainActor
 final class HauptwegeUITests: XCTestCase {
     private var app: XCUIApplication!
+    /// Alle QA-TIPPS-Zeilen dieser Klasse; am Ende noch einmal zusammen ausgegeben, weil die CI nur das Ende des
+    /// Protokolls behält (die Zeilen früherer Wege wären sonst abgeschnitten).
+    private static var lines: [String] = []
 
     override func setUpWithError() throws {
         continueAfterFailure = false
+    }
+
+    override class func tearDown() {
+        for line in lines { print("QA-TIPPS-ZUSAMMEN " + line) }
+        super.tearDown()
     }
 
     private func launch(stage: Int) {
@@ -193,6 +201,7 @@ final class HauptwegeUITests: XCTestCase {
     private func report(_ path: String, _ taps: [String], limit: Int, note: String? = nil) {
         let line = "QA-TIPPS \(path) \(taps.count)/\(limit): " + taps.joined(separator: " → ") + (note.map { " (\($0))" } ?? "")
         print(line)
+        Self.lines.append(line)
         let attachment = XCTAttachment(string: line)
         attachment.name = "privat-tipps-\(path)"
         attachment.lifetime = .keepAlways
