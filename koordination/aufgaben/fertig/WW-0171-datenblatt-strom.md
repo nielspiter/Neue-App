@@ -8,6 +8,6 @@
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | WW-0170 (gestapelt) |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 09.12.); Wiederwert-Strang |
-| Ergebnis | Sammel-PR 528 (WW-0170/0171), Wegwerf-Lauf 48196914447 grün (853 Tests) |
+| Ergebnis | Sammel-PR 528 (WW-0170/0171), Wegwerf-Lauf 48196914447 grün (853 Tests); eingemischt (09.12., 6d940d64) |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 09.12.2026.
