@@ -18,7 +18,7 @@ final class HauptwegeUITests: XCTestCase {
     private var app: XCUIApplication!
     /// Alle QA-TIPPS-Zeilen dieser Klasse; am Ende noch einmal zusammen ausgegeben, weil die CI nur das Ende des
     /// Protokolls behält (die Zeilen früherer Wege wären sonst abgeschnitten).
-    private static var lines: [String] = []
+    nonisolated(unsafe) private static var lines: [String] = []  // nur nacheinander laufende Tests
 
     override func setUpWithError() throws {
         continueAfterFailure = false
