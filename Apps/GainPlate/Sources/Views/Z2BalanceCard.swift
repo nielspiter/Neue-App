@@ -32,7 +32,8 @@ struct Z2BalanceCard: View {
 
     private var overview: some View {
         VStack(alignment: .leading, spacing: style.spacing.m) {
-            HStack(alignment: .top, spacing: style.spacing.s) {
+            // GP-0313: bei sehr großer Schrift untereinander statt abgeschnitten.
+            Z2XxlStack(alignment: .top, spacing: style.spacing.s) {
                 column(T("gp291.goal"), number(values.goal), symbol: "target")
                 column(T("gp291.eaten"), number(values.eaten, approx: values.hasEstimates), symbol: "fork.knife")
                 column(T("gp291.burned"), values.burned.map { number($0) } ?? "–", symbol: "flame")
