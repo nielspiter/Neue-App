@@ -1,0 +1,58 @@
+import SwiftUI
+
+/// GP-0317 „Vorschau“ (Koordinator 9.12.): In Test-Fassungen kann Niels die vorbereiteten Schalter am eigenen Gerät
+/// umlegen, mit deutschen Namen statt Schlüsseln. Nie in der App-Store-Fassung. Die Seite setzt nur dieselben Schalter,
+/// die die App ohnehin liest; Schutzfall, harte Untergrenze und gesperrtes Abnehmen gelten weiter.
+enum Z2Preview {
+    /// Sichtbar in Entwickler-Builds und bei TestFlight-Installationen (Beleg „sandboxReceipt“); App-Store-Käufe haben
+    /// den Beleg „receipt“ und sehen die Seite nie. Bewusst ohne `NewSurface.released`, damit sie in TestFlight bleibt.
+    static func isShown(receiptName: String?, debug: Bool) -> Bool {
+        debug || receiptName == "sandboxReceipt"
+    }
+
+    static var isShown: Bool {
+        #if DEBUG
+        return isShown(receiptName: Bundle.main.appStoreReceiptURL?.lastPathComponent, debug: true)
+        #else
+        return isShown(receiptName: Bundle.main.appStoreReceiptURL?.lastPathComponent, debug: false)
+        #endif
+    }
+}
+
+struct Z2PreviewPage: View {
+    @AppStorage(Z2TargetRange.switchKey) private var targetRange = false
+    @AppStorage(Z2Look.key) private var look = Z2Look.standard.rawValue
+    @AppStorage(Z2ProfilePlanCard.switchKey) private var planCard = false
+    @AppStorage(Z2ProfileFlat.switchKey) private var flatProfile = false
+    @AppStorage(Z2Balance.variantKey) private var balanceVariant = Z2Balance.Variant.a.rawValue
+    @AppStorage(Z2CalendarZoom.yearKey) private var calendarYear = false
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle(T("gp317.targetRange"), isOn: $targetRange)
+                Picker(T("gp317.look"), selection: $look) {
+                    ForEach(Z2Look.allCases, id: \.rawValue) { item in
+                        Text(T(item.titleKey)).tag(item.rawValue)
+                    }
+                }
+            } footer: {
+                Text(T("gp317.footer"))
+            }
+            Section(T("gp317.profile")) {
+                Toggle(T("gp317.planCard"), isOn: $planCard)
+                Toggle(T("gp317.flat"), isOn: $flatProfile)
+            }
+            Section(T("gp317.today")) {
+                Picker(T("gp317.balance"), selection: $balanceVariant) {
+                    Text(T("gp317.balance.a")).tag(Z2Balance.Variant.a.rawValue)
+                    Text(T("gp317.balance.b")).tag(Z2Balance.Variant.b.rawValue)
+                    Text(T("gp317.balance.c")).tag(Z2Balance.Variant.c.rawValue)
+                }
+                Toggle(T("gp317.year"), isOn: $calendarYear)
+            }
+        }
+        .navigationTitle(T("gp317.title"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

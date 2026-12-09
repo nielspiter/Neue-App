@@ -5531,3 +5531,21 @@
 "gp315.back" = "Back to your details";
 "gp315.badge.recommended" = "Recommended";
 "gp315.badge.atLimit" = "At the limit";
+/* GP-0317: preview (test builds only) */
+"gp317.title" = "Preview";
+"gp317.targetRange" = "Show target range";
+"gp317.look" = "Look";
+"gp317.footer" = "Test builds only; works with the new surface and stage 2. Protection, the lower limit and the locked weight loss always apply.";
+"gp317.profile" = "Profile";
+"gp317.planCard" = "Profile: plan card";
+"gp317.flat" = "Profile: new order";
+"gp317.today" = "Today";
+"gp317.balance" = "Balance card";
+"gp317.balance.a" = "Form A";
+"gp317.balance.b" = "Form B";
+"gp317.balance.c" = "Form C";
+"gp317.year" = "Calendar: year view";
+/* GP-0318: looks to choose from */
+"gp318.look.current" = "Current";
+"gp318.look.deep" = "Deep green and sage";
+"gp318.look.oat" = "Oat and fir";

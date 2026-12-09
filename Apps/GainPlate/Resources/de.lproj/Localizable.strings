@@ -5531,3 +5531,21 @@
 "gp315.back" = "Zurück zu den Angaben";
 "gp315.badge.recommended" = "Empfohlen";
 "gp315.badge.atLimit" = "An der Grenze";
+/* GP-0317: Vorschau (nur Test-Fassungen) */
+"gp317.title" = "Vorschau";
+"gp317.targetRange" = "Sollbereich zeigen";
+"gp317.look" = "Aussehen";
+"gp317.footer" = "Nur in Test-Fassungen; wirkt mit neuer Oberfläche und Stufe 2. Schutz, Untergrenze und gesperrtes Abnehmen gelten immer.";
+"gp317.profile" = "Profil";
+"gp317.planCard" = "Profil: Plan-Karte";
+"gp317.flat" = "Profil: neue Reihenfolge";
+"gp317.today" = "Heute";
+"gp317.balance" = "Bilanz-Karte";
+"gp317.balance.a" = "Form A";
+"gp317.balance.b" = "Form B";
+"gp317.balance.c" = "Form C";
+"gp317.year" = "Kalender: Jahresansicht";
+/* GP-0318: Aussehen zur Wahl */
+"gp318.look.current" = "Bisher";
+"gp318.look.deep" = "Tiefgrün und Salbei";
+"gp318.look.oat" = "Hafer und Tanne";

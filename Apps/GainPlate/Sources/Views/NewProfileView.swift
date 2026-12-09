@@ -247,6 +247,17 @@ struct NewProfileView: View {
                     if DepthTestLog.isAvailable && !NewSurface.released {
                         TestSurfaceSwitch().surfaceCard()
                     }
+                    // GP-0317: Vorschau der vorbereiteten Schalter, nur Test-Fassungen (nie App Store).
+                    if Z2Preview.isShown {
+                        NavigationLink {
+                            Z2PreviewPage()
+                        } label: {
+                            Label(T("gp317.title"), systemImage: "eye")
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        }
+                        .buttonStyle(.plain)
+                        .surfaceCard()
+                    }
                     // D99: Fassung unten klein (hilft bei Rückmeldungen aus TestFlight), wie im Leitbild.
                     Text(T("ns.profile.version", AppName.display, HelpCenter.appVersion,
                            (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "–"))
