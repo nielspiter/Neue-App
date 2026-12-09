@@ -5357,3 +5357,33 @@
 "gp233.shot.measure.peanutbutter" = "2 EL";
 /* GP-0235: KI-Dienst im gespeicherten Eintrag */
 "gp235.entry.source" = "Geschätzt mit %@";
+/* GP-0291: Heute als Kalorien-Bilanz */
+"gp291.goal" = "Soll";
+"gp291.eaten" = "Zugeführt";
+"gp291.burned" = "Verbraucht";
+"gp291.unit" = "kcal";
+"gp291.steps" = "Schritte";
+"gp291.stepsValue" = "%d Schritte";
+"gp291.approx" = "ca. %@";
+"gp291.ofGoal" = "von %@ kcal";
+"gp291.kcalOf" = "%1$@ von %2$@ kcal";
+"gp291.delta.in" = "Im Ziel";
+"gp291.delta.under" = "Noch %@ kcal bis zum Soll";
+"gp291.delta.under.ca" = "Noch ca. %@ kcal bis zum Soll";
+"gp291.delta.over" = "%@ kcal über dem Soll";
+"gp291.delta.over.ca" = "Ca. %@ kcal über dem Soll";
+"gp291.macro.protein" = "Eiweiß";
+"gp291.macro.carbs" = "Kohlenhydrate";
+"gp291.macro.fat" = "Fett";
+"gp291.grams" = "%d g";
+"gp291.gramsOf" = "%1$d / %2$d g";
+"gp291.activityMin" = "%d Min.";
+"gp291.activityKcal" = "%1$d Min. · %2$@ kcal";
+"gp291.noActivity" = "Heute noch keine Bewegung eingetragen.";
+"gp291.page.intake" = "Zugeführt";
+"gp291.page.burn" = "Verbraucht";
+"gp291.scale.title" = "Bilanz heute";
+"gp291.ax.goal" = "Soll %@ kcal";
+"gp291.ax.eaten" = "zugeführt %@ kcal";
+"gp291.ax.burned" = "verbraucht %@ kcal";
+"gp291.ax.steps" = "%d Schritte";

@@ -94,6 +94,10 @@ struct SurfaceStyle: Equatable {
     /// (System-Rot hell: 3,5:1).
     var destructiveText: SurfaceColor = SurfaceColor(light: 0xFF3B30, dark: 0xFF453A)
 
+    /// GP-0291: Farbe „im Ziel“ der Kalorien-Bilanz (Schrift und Leiste). Kontrast auf der Karte hell 5,4:1, dunkel 8,9:1.
+    /// „Noch offen“ nimmt `kcalAccent`, „über dem Soll“ `destructiveText`; jede Lage steht zusätzlich als Wort da.
+    var balanceGood: SurfaceColor = SurfaceColor(light: 0x1E7A3A, dark: 0x5DD27A)
+
     func ringTrackOpacity(for macro: SurfaceMacro) -> Double { macro == .fat ? fatRingTrackOpacity : 0.2 }
 
     /// Restspur als feste Farbe (Ringfarbe über Karte gemischt), damit sie rechnend prüfbar ist.

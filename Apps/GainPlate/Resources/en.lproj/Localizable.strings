@@ -5357,3 +5357,33 @@
 "gp233.shot.measure.peanutbutter" = "2 tbsp";
 /* GP-0235: AI service on the saved entry */
 "gp235.entry.source" = "Estimated with %@";
+/* GP-0291: Today as a calorie balance */
+"gp291.goal" = "Target";
+"gp291.eaten" = "Eaten";
+"gp291.burned" = "Burned";
+"gp291.unit" = "kcal";
+"gp291.steps" = "Steps";
+"gp291.stepsValue" = "%d steps";
+"gp291.approx" = "approx. %@";
+"gp291.ofGoal" = "of %@ kcal";
+"gp291.kcalOf" = "%1$@ of %2$@ kcal";
+"gp291.delta.in" = "On target";
+"gp291.delta.under" = "%@ kcal to go";
+"gp291.delta.under.ca" = "About %@ kcal to go";
+"gp291.delta.over" = "%@ kcal over target";
+"gp291.delta.over.ca" = "About %@ kcal over target";
+"gp291.macro.protein" = "Protein";
+"gp291.macro.carbs" = "Carbs";
+"gp291.macro.fat" = "Fat";
+"gp291.grams" = "%d g";
+"gp291.gramsOf" = "%1$d / %2$d g";
+"gp291.activityMin" = "%d min";
+"gp291.activityKcal" = "%1$d min · %2$@ kcal";
+"gp291.noActivity" = "No activity logged today yet.";
+"gp291.page.intake" = "Eaten";
+"gp291.page.burn" = "Burned";
+"gp291.scale.title" = "Today's balance";
+"gp291.ax.goal" = "target %@ kcal";
+"gp291.ax.eaten" = "eaten %@ kcal";
+"gp291.ax.burned" = "burned %@ kcal";
+"gp291.ax.steps" = "%d steps";

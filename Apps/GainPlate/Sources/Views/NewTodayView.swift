@@ -76,7 +76,21 @@ struct NewTodayView: View {
                 // Schutz-Hinweis wie auf der alten Seite (z. B. nach geänderten Angaben, Definieren ausgeschaltet).
                 SafetyNoticeCard()
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
-                if showsNumbers {
+                if showsNumbers, Z2Balance.isOn() {
+                    // GP-0291 (Soll-Video 9.12.): Kalorien-Bilanz statt Ring; Wasser und weitere Nährwerte nur, wenn der
+                    // Schalter `Z2Balance.hidesExtras` aus ist (dann als Wisch-Seiten wie bisher).
+                    Group {
+                        if Z2Balance.hidesExtras() {
+                            balanceCard
+                        } else {
+                            NewTodayPages(meals: todayMeals, showsWater: NewWaterAmounts.showsCard(protectionShows: ProtectionGate.shows(.waterSteps, gate), waterOn: waterOn), isToday: isToday,
+                                          day: day, showsTargets: ProtectionGate.showsNumbers(.nutrients, gate)) {
+                                balanceCard
+                            }
+                        }
+                    }
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                } else if showsNumbers {
                     // Wisch-Karten wie im Leitbild (D22): Kalorien + Makros, weitere Nährwerte, Wasser.
                     NewTodayPages(meals: todayMeals, showsWater: NewWaterAmounts.showsCard(protectionShows: ProtectionGate.shows(.waterSteps, gate), waterOn: waterOn), isToday: isToday,
                                   day: day, showsTargets: ProtectionGate.showsNumbers(.nutrients, gate)) {
@@ -200,6 +214,32 @@ struct NewTodayView: View {
     }
 
     // MARK: Rückgängig nach Löschen (D108)
+
+    // MARK: GP-0291 Kalorien-Bilanz
+
+    /// Schritte und Verbrauch aus Apple Health nur wie die bisherigen Karten (Stufe 2, Health da, nicht im Schutzfall).
+    private var balanceReadsHealth: Bool {
+        Z2Activity.showsCards(active: Z2Activity.isActive(), healthAvailable: HealthBridge.isAvailable, gate: gate)
+    }
+
+    private var balanceValues: Z2Balance.Values {
+        let store: Z2ActivityStore = Z2ActivityStore.shared
+        let dayExercises: [ExerciseEntry] = ExerciseRules.showsSection(gate)
+            ? ExerciseRules.entries(exercises, on: day).filter { $0 !== pendingExerciseRemoval && !UndoBar.shared.hides($0) }
+            : []
+        return Z2Balance.values(summary: summary, exercises: dayExercises,
+                                healthBurned: balanceReadsHealth ? store.burnedKcal(on: day) : nil,
+                                steps: balanceReadsHealth ? store.stepCount(on: day) : nil,
+                                showsKcal: Z2Activity.showsBurned(gate))
+    }
+
+    private var balanceCard: some View {
+        Z2BalanceCard(values: balanceValues, variant: Z2Balance.variant()) { showsDaySheet = true }
+            .task(id: HealthMerge.dayKey(day)) {
+                guard balanceReadsHealth else { return }
+                await Z2ActivityStore.shared.load(day: day)
+            }
+    }
 
     private var mealUndoRow: some View {
         HStack {
