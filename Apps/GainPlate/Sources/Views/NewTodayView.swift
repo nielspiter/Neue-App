@@ -13,6 +13,8 @@ struct NewTodayView: View {
     /// P4: Foto-Auswertungen im Hintergrund (Karten oben in „Heute eingetragen“) und Öffnen einer fertigen.
     var pendingMeals: PendingMeals? = nil
     var onOpenPending: ((PendingScan<MealAnalysis>) -> Void)? = nil
+    /// GP-0266: fertige Karte gleich eintragen (öffnet die Ergebnis-Seite mit Buchungsauftrag).
+    var onBookPending: ((PendingScan<MealAnalysis>) -> Void)? = nil
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -416,13 +418,20 @@ struct NewTodayView: View {
     private func pendingCard(_ pending: PendingScan<MealAnalysis>, store: PendingMeals) -> some View {
         var error: AnalysisError?
         if case .failed(let reason) = pending.state { error = reason }
-        return pendingRow(image: pending.images.first, card: PendingCard.make(pending.state), error: error,
-                          onOpen: { onOpenPending?(pending) }, onRetry: { store.retry(pending.id) },
+        // GP-0266: fertige Karte in Stufe 2 mit Werten und „Eintragen“ (Foto = 3 Tipps).
+        var summary: String?
+        if Z2CardBook.isOn(), case .done(let output) = pending.state, output.isFood {
+            summary = Z2CardBook.summary(name: output.mealName, total: output.total, showsNumbers: showsNumbers)
+        }
+        return pendingRow(image: pending.images.first, card: PendingCard.make(pending.state), error: error, summary: summary,
+                          onOpen: { onOpenPending?(pending) },
+                          onBook: summary == nil || onBookPending == nil ? nil : { onBookPending?(pending) },
+                          onRetry: { store.retry(pending.id) },
                           onRemove: { store.remove(pending.id) })
     }
 
-    private func pendingRow(image: UIImage?, card: PendingCard, error: AnalysisError?,
-                            onOpen: @escaping () -> Void, onRetry: @escaping () -> Void,
+    private func pendingRow(image: UIImage?, card: PendingCard, error: AnalysisError?, summary: String? = nil,
+                            onOpen: @escaping () -> Void, onBook: (() -> Void)? = nil, onRetry: @escaping () -> Void,
                             onRemove: @escaping () -> Void) -> some View {
         // GP-0056 (D226): bei einem Fehler in Stufe 2 eigener Text mit klarem nächsten Schritt (`Z2ErrorStates`).
         let kind: Z2ErrorKind? = (card == .failed && Z2ErrorStates.isOn()) ? Z2ErrorStates.kind(for: error ?? .server(retryable: true)) : nil
@@ -472,6 +481,15 @@ struct NewTodayView: View {
                             .frame(minHeight: Z2AnalysisSteps.cancelMinHeight)
                     }
                 case .ready:
+                    // GP-0266: Werte sichtbar, dann direkt eintragen; „Ansehen und eintragen“ bleibt zum Ändern.
+                    if let summary, let onBook {
+                        Text(summary)
+                            .font(.footnote)
+                            .foregroundColor(style.primaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button(T("book4.log"), action: onBook)
+                            .buttonStyle(SurfacePrimaryButtonStyle())
+                    }
                     Button(T("ns.pending.open"), action: onOpen)
                         .buttonStyle(SurfaceSecondaryButtonStyle())
                 case .rejected(let tip):
