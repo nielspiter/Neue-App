@@ -110,7 +110,7 @@ S7 = [
 ]
 S8 = [
  theirs("Gesamtbild", 0, 1, "Warmer, heller Grund in Hafer und ein dunkles Tannengrün. Am weitesten weg vom Weiß-Schwarz von Cal AI und trotzdem leicht. Ehrlich gesagt gefällt mir dieser Satz im Gesamtbild besser als meiner."),
- mine(S[0], 2, "Tiefgrün und Salbei", "A", "Mein Entwurf, so ist es im Moment gebaut: kühler grünlicher Grund, tiefgrüne Knöpfe. Sauber, aber näher am üblichen App-Look als Platz 1."),
+ mine(S[0], 2, "Tiefgrün und Salbei", "A", "Mein Entwurf, gebaut, aber noch nicht in Ihrer Testfassung (dort sehen Sie noch das bisherige Aussehen): kühler grünlicher Grund, tiefgrüne Knöpfe. Sauber, aber näher am üblichen App-Look als Platz 1."),
  theirs("Gesamtbild", 2, 3, "Salbei-Grund, sehr runde Karten ohne Rand. Weich und freundlich, wirkt aber etwas blasser."),
  theirs("Gesamtbild", 1, 4, "Kühles Weiß mit kräftigem Blau. Sachlich und modern, aber Blau ist bei Gesundheits-Apps sehr verbreitet."),
 ]
