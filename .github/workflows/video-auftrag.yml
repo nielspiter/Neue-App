@@ -1,6 +1,6 @@
 # Zerlegt ein Bildschirmvideo des Inhabers (Soll-Anweisung) in Einzelbilder plus Ton-Abschrift, per Knopf.
 # Gleicher Ablauf wie „Video in Einzelbilder“ auf cznay1 (qa/video/bilder.py), aber ohne Push:
-# Der Auftrag kommt verschlüsselt als Eingabe, das Ergebnis liegt nur verschlüsselt als Lauf-Anhang (1 Tag).
+# Der Auftrag kommt verschlüsselt als Eingabe, das Ergebnis liegt nur verschlüsselt unter qa/video/ (Leser-Schlüssel).
 name: Video-Auftrag (Knopf)
 
 on:
@@ -11,7 +11,7 @@ on:
         required: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   bilder:
@@ -34,8 +34,10 @@ jobs:
           git show FETCH_HEAD:qa/video/leser.pub > qa/video/leser.pub
           printf '%s' "$AUFTRAG" | base64 -d > qa/video/auftrag.enc
           python3 qa/video/bilder.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: video-bilder
-          path: qa/video/*-bilder.enc
-          retention-days: 1
+      - name: Verschlüsselte Bilder ablegen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f qa/video/*-bilder.enc
+          git commit -m "Video-Bilder (verschlüsselt) [skip ci]"
+          for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 5; done
