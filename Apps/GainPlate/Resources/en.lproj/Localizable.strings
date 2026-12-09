@@ -5493,3 +5493,15 @@
 "gp301.goal.locked" = "It does not go lower: below this, it would be too few calories for your body. The limit protects you and cannot be moved.";
 "gp301.goal.warning" = "The app does not recommend this much above your daily need, also for health reasons. You can still set it.";
 "gp301.range.onTheWay" = "On the way: %1$@ to %2$@ kcal to reach your range";
+/* GP-0302: recalculate goal */
+"gp302.title" = "Recalculate goal";
+"gp302.goal" = "Goal";
+"gp302.weight" = "Weight";
+"gp302.activity" = "Daily activity";
+"gp302.footer" = "GainPlate calculates the same way as after the questions at the start. The weight here only counts for the calculation, it is not a weigh-in. Your start date and your own settings stay.";
+"gp302.result" = "Your goal would look like this";
+"gp302.target" = "Daily target";
+"gp302.loseBlocked" = "Losing weight is not possible here right now, so GainPlate calculates with maintaining.";
+"gp302.weightRange" = "Please enter a weight between 35 and 180 kg.";
+"gp302.save" = "Use new goal";
+"gp302.saved" = "Done. Earlier days keep their old range, and the weekly check starts again.";

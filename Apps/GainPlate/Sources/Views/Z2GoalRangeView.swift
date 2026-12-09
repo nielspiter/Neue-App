@@ -53,6 +53,13 @@ struct Z2GoalRangeView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+                // GP-0302: Ziel mit neuen Angaben neu berechnen (dieselbe Rechnung wie der Fragebogen).
+                NavigationLink {
+                    Z2RecalculateView()
+                } label: {
+                    Label(T("gp302.title"), systemImage: "arrow.clockwise")
+                }
+                .buttonStyle(SurfacePrimaryButtonStyle())
                 NavigationLink {
                     SettingsDestination(page: .goalMode, anchor: nil)
                 } label: {

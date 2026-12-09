@@ -259,6 +259,8 @@ struct NewTodayView: View {
     /// GP-0300: Sollbereich (nur mit Schalter, bis Niels die Grenzen bestätigt).
     private var targetRange: Z2TargetRange.Range? {
         guard Z2TargetRange.isOn() else { return nil }
+        // GP-0302: ein Tag vor der letzten Neu-Berechnung behält den Bereich, der damals galt.
+        if let past = Z2RangeHistory.pastRange(on: day, in: Z2RangeHistory.load()) { return past }
         return Z2TargetRange.current(plan: planStore.plan, latestKg: weights.first?.kg, protection: gate.protection)
     }
 

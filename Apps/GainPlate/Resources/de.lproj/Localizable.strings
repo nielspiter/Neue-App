@@ -5493,3 +5493,15 @@
 "gp301.goal.locked" = "Weiter nach unten geht es nicht: Darunter wären es zu wenig Kalorien für deinen Körper. Die Grenze schützt dich und lässt sich nicht verschieben.";
 "gp301.goal.warning" = "So viel über dem Tagesbedarf empfiehlt die App nicht, auch aus gesundheitlichen Gründen. Du kannst es trotzdem so einstellen.";
 "gp301.range.onTheWay" = "Unterwegs: noch %1$@ bis %2$@ kcal bis in deinen Bereich";
+/* GP-0302: Ziel neu berechnen */
+"gp302.title" = "Ziel neu berechnen";
+"gp302.goal" = "Ziel";
+"gp302.weight" = "Gewicht";
+"gp302.activity" = "Alltag";
+"gp302.footer" = "GainPlate rechnet wie nach den Fragen am Anfang. Das Gewicht hier zählt nur für die Rechnung, es ist keine Wiegung. Dein Starttag und deine eigenen Einstellungen bleiben.";
+"gp302.result" = "So sähe dein Ziel aus";
+"gp302.target" = "Tagesziel";
+"gp302.loseBlocked" = "Abnehmen ist hier gerade nicht möglich. GainPlate rechnet deshalb mit Halten.";
+"gp302.weightRange" = "Bitte gib ein Gewicht zwischen 35 und 180 kg an.";
+"gp302.save" = "Neues Ziel übernehmen";
+"gp302.saved" = "Übernommen. Frühere Tage behalten ihren alten Bereich, der Wochen-Abgleich beginnt neu.";

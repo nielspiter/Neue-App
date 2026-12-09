@@ -104,7 +104,8 @@ struct NewProgressView: View {
                             Z2KcalBandWeekCard(week: data.week, range: range)
                             Z2MonthLevelsCard(days: Z2ProgressBoard.monthDays(
                                 month: .now, eatenByDay: Z2ProgressBoard.eatenByDay(meals.map { (date: $0.date, kcal: $0.kcal) }),
-                                range: range, today: .now, neutralToday: Z2TargetRange.neutralToday()), month: .now)
+                                range: range, today: .now, neutralToday: Z2TargetRange.neutralToday(),
+                                history: Z2RangeHistory.load()), month: .now)
                         } else if Z2ProgressBoard.isOn(), data.showsWeekNumbers {
                             Z2KcalWeekCard(week: data.week, isBudget: (planStore.plan?.currentPhase ?? .gain) != .gain
                                            || RecompGoal.isActive(planStore.plan))
