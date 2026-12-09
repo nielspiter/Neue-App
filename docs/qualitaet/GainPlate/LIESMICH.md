@@ -4,12 +4,12 @@ Neue Oberfläche, Stufe 2 (`-newSurface YES -surfaceStage2 YES`), Beispieldaten,
 
 | Feld | Wert |
 | --- | --- |
-| Fotolauf | GitHub Actions „Bildschirmfotos“, Lauf 48229555787 (9.12.2026, abgelegt mit `0d01ea2d`) |
-| Code-Stand | `4c15a8a3` auf `claude/project-thread-rszyxa` (nach GP-0266 „Foto-Karte auf Heute zeigt die Werte und trägt direkt ein“, PR 544; Kern PR 529 `-qaShutter` und PR 533 Qualitätsseite mit VoiceOver-Ansage; dazu Test- und Doku-PRs 531, 534, 537, 540, 545, 547; danach nur die Ablage) |
+| Fotolauf | GitHub Actions „Bildschirmfotos“, Lauf 48237633015 (9.12.2026, abgelegt mit `465b2f01`) |
+| Code-Stand | `28ac1efe` auf `claude/project-thread-rszyxa` (nach GP-0270–0274, PR 551: Direkt-Knopf der Foto-Karte nur, wenn Foto und gewählter Tag heute sind, sonst nur „Ansehen und eintragen“; Circa-Hinweis auf der Karte; „Stand“ = Aufnahmezeit; davor GP-0269 Doku PR 550; danach nur die Ablage) |
 | Auswahl | wie zuvor `[fotos:privat-s2-beleg-,privat-s2-foto-ergebnis-,privat-s2-xxl-,privat-s2-eintragen-s2-hell,privat-schutz-,privat-gp0152-gewichtsverlauf-s2-,privat-d291-erinnerungen-s2-]` und die Bildpaare aus `Z2GesamtBildpaare.fotoAuswahl`; neu dazu die Store-Motive `privat-gp0121-heute-neu-hell`, `privat-gp0121-heute-neu-dunkel`, `privat-gp0121-fortschritt-neu-hell`, `privat-gp0152-plan-s2-hell` und `privat-gp0261-` (Kalender, Körperwerte); seit GP-0267 auch `privat-gp0266-` (fertige Foto-Karte auf Heute mit Werten und „Ins Tagebuch eintragen“, hell, dunkel, größte Schrift) |
-| Ablage | verschlüsselt: `qa/privat/GainPlate-auswahl-1.enc` (110 Fotos: die 107 bisherigen und 3 neue `privat-gp0266-heute-karte-s2-hell/-dunkel/-xxl`; Anzahl und alle Namen im Protokoll geprüft) (nicht veröffentlichte Oberfläche, nie nach `docs/screenshots`) |
+| Ablage | verschlüsselt: `qa/privat/GainPlate-auswahl-1.enc` (110 Fotos, dieselben Namen wie zuvor; `privat-gp0266-heute-karte-s2-hell/-dunkel/-xxl` zeigen jetzt die Karte mit Circa-Hinweis; Anzahl im Protokoll geprüft) (nicht veröffentlichte Oberfläche, nie nach `docs/screenshots`) |
 | Prüfstand | **Foto vorhanden, Inhalt ungeprüft.** Den Schlüssel zum Lesen hat dieser Zugang nicht. Was je Foto zu sehen sein muss: `Apps/GainPlate/Sources/Z2BelegChecklist.swift` (`mussZeigen`, seit GP-0234 für alle Nummern 1–8; Kern-Texte in `kernZeigt`). Den Leseschlüssel hat Zugang 2; die Sichtprüfung ist dort beantragt. |
-| Vorgänger | Lauf 48198611497 am Stand `c7e04cf3` (abgelöst; damals Karte auf Heute nur mit „Ansehen und eintragen“, vor GP-0266, und Qualitätsseite vor PR 533); davor 48190145779, 48175146681, 48134594068, 48116867167, 48081453466, 48063147429, 48023305149 |
+| Vorgänger | Lauf 48229555787 am Stand `4c15a8a3` (abgelöst; damals Karte ohne Circa-Hinweis und Direkt-Knopf auch für ältere Fotos, vor PR 551); davor 48198611497, 48190145779, 48175146681, 48134594068, 48116867167, 48081453466, 48063147429, 48023305149 |
 
 ## Pflichtfotos
 
@@ -60,6 +60,7 @@ Zuordnung: `Sources/Z2BelegShotsTeilB.swift`, Test `Z2Gp0212BelegTeilBTests`; Pr
 - Für private Belegfotos fehlt in der Messlatte eine Ablageregel (nur verschlüsselt, nicht unter `docs/qualitaet/`); bis zur
   Klärung im Messlatten-Strang ist diese Datei der Verweis.
 - Jeder spätere Code, der einen dieser Bildschirme ändert, braucht einen neuen Lauf mit derselben Auswahl. Für die Messlatte
-  zählt der Foto-Stand `4c15a8a3`; zwischen ihm und der Ablage `0d01ea2d` liegt kein Code. Die Fotos sind neuer als App- und
-  Kern-Code (Bedingung 2 der Messlatte „Belegfotos“ erfüllt), aber weiter ungesehen (Bedingung 1). Neu zu sehen: die fertige
-  Foto-Karte mit Werten und „Ins Tagebuch eintragen“ (GP-0266, Foto = 3 Tipps, UI-Test Lauf 48227123467).
+  zählt der Foto-Stand `28ac1efe`; zwischen ihm und der Ablage `465b2f01` liegt kein Code. Die Fotos sind neuer als App- und
+  Kern-Code (Bedingung 2 der Messlatte „Belegfotos“ erfüllt), aber weiter ungesehen (Bedingung 1). Neu zu sehen: die Foto-Karte
+  mit Circa-Hinweis (PR 551). Bekannt aus dem Nachweis-Lauf 48237730734: Bei normaler Schrift liegt die Karte auf Heute unter
+  dem sichtbaren Bereich; GP-0276 (Karte unter den Kopf, Hinweis unter die Knöpfe) ist in Arbeit und braucht danach einen neuen Lauf.
