@@ -202,9 +202,14 @@ public struct Theme: Sendable {
 
     /// Kontrast zweier Farben nach WCAG (1 bis 21), in heller Darstellung gerechnet.
     public static func contrast(_ first: Color, _ second: Color) -> Double {
+        contrast(first, second, style: .light)
+    }
+
+    /// Kontrast zweier Farben nach WCAG (1 bis 21) in der angegebenen Darstellung (hell oder dunkel).
+    public static func contrast(_ first: Color, _ second: Color, style: UIUserInterfaceStyle) -> Double {
         func value(_ color: Color) -> CGFloat {
             var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
-            let resolved = UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
+            let resolved = UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
             guard resolved.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return 0 }
             return luminance(red: min(max(red, 0), 1), green: min(max(green, 0), 1), blue: min(max(blue, 0), 1))
         }
@@ -405,6 +410,14 @@ public extension Color {
 
     static let cardBackground = Color(uiColor: .secondarySystemGroupedBackground)
     static let screenBackground = Color(uiColor: .systemGroupedBackground)
+
+    /// Farbe für Nebentexte (statt `.secondary`), die auf allen Hintergründen des Kerns mindestens 4,5:1 Kontrast hat,
+    /// hell wie dunkel (geprüft in `ReadabilityTests`). `.secondary` liegt auf hellem Grau bei etwa 3,7:1.
+    static let readableSecondary = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0xB0 / 255, green: 0xB0 / 255, blue: 0xB8 / 255, alpha: 1)
+            : UIColor(red: 0x55 / 255, green: 0x55 / 255, blue: 0x5C / 255, alpha: 1)
+    })
 }
 
 /// Hintergrund eines Bildschirms im Stil der App. Einbinden mit `.screenBackground()`.

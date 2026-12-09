@@ -192,8 +192,8 @@ public struct PaywallView: View {
             } label: {
                 Image(systemName: "xmark")
                     .font(.body.weight(.bold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 40, height: 40)
+                    .foregroundStyle(Color.readableSecondary)
+                    .frame(width: 44, height: 44)
                     .background(.thinMaterial, in: Circle())
             }
             .padding(.leading, 16)
@@ -234,7 +234,7 @@ public struct PaywallView: View {
             if let subheadline = content.subheadline {
                 Text(subheadline)
                     .font(theme.font(.body))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.readableSecondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -299,12 +299,14 @@ public struct PaywallView: View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: symbol)
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.readableSecondary)
                 .frame(width: 20)
             Text(text)
                 .font(theme.font(.footnote))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.readableSecondary)
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .layoutPriority(1)
         }
     }
 
@@ -356,7 +358,7 @@ public struct PaywallView: View {
             if let subheadline = content.subheadline {
                 Text(subheadline)
                     .font(theme.font(.body))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.readableSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -431,7 +433,7 @@ public struct PaywallView: View {
                     Spacer()
                     Text(L("paywall.col.free"))
                         .font(theme.font(.caption, weight: .semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.readableSecondary)
                         .frame(width: 62)
                     Text(L("paywall.col.premium"))
                         .font(theme.font(.caption, weight: .bold))
@@ -458,7 +460,7 @@ public struct PaywallView: View {
                                 Image(systemName: "minus").font(.subheadline)
                             }
                         }
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.readableSecondary)
                         .frame(width: 62)
                         Group {
                             if let premiumValue = benefit.premiumValue {
@@ -482,7 +484,7 @@ public struct PaywallView: View {
         if let reminderText {
             Label(reminderText, systemImage: "bell.badge")
                 .font(theme.font(.footnote))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.readableSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
@@ -498,7 +500,7 @@ public struct PaywallView: View {
                 } else {
                     Text(L("paywall.unavailable"))
                         .font(theme.font(.subheadline))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.readableSecondary)
                         .multilineTextAlignment(.center)
                     Button(L("common.retry")) { Task { await purchases.reloadProducts() } }
                         .buttonStyle(.secondary)
@@ -591,7 +593,7 @@ public struct PaywallView: View {
         if let selected {
             Text(showsSamplePrices ? L("paywall.fine.sample") + " " + finePrint(for: selected) : finePrint(for: selected))
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.readableSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -601,17 +603,22 @@ public struct PaywallView: View {
             VStack(spacing: 10) { footerLinks }
         }
         .font(.caption.weight(.medium))
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Color.readableSecondary)
     }
 
     @ViewBuilder private var footerLinks: some View {
-        Button(L("paywall.restore")) { Task { await restore() } }
+        // Jeder Verweis mindestens 44 Punkt hoch und breit (Tippfläche), der Text bleibt klein.
+        Button { Task { await restore() } } label: { footerLabel(L("paywall.restore")) }
             .disabled(isRestoring)
+        Button { openURL(core.config.legal.terms) } label: { footerLabel(L("paywall.terms")) }
+        Button { openURL(core.config.legal.privacy) } label: { footerLabel(L("paywall.privacy")) }
+    }
+
+    private func footerLabel(_ title: String) -> some View {
+        Text(title)
             .lineLimit(1)
-        Button(L("paywall.terms")) { openURL(core.config.legal.terms) }
-            .lineLimit(1)
-        Button(L("paywall.privacy")) { openURL(core.config.legal.privacy) }
-            .lineLimit(1)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
     }
 
     private var ctaTitle: String {
@@ -834,7 +841,7 @@ struct PlanRow: View {
             HStack(alignment: stacksPrice ? .top : .center, spacing: 14) {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
-                    .foregroundStyle(selected ? theme.accent : .secondary)
+                    .foregroundStyle(selected ? theme.accent : Color.readableSecondary)
                 VStack(alignment: .leading, spacing: 3) {
                     if stacksPrice {
                         Text(offer.title).font(theme.font(.headline, weight: .semibold))
@@ -843,7 +850,7 @@ struct PlanRow: View {
                         // Preis und Zeitraum dürfen umbrechen, aber nie abgeschnitten werden („29,99 € pro Jahr").
                         (Text(offer.price).font(theme.font(.headline, weight: .bold)).monospacedDigit()
                             + Text(" ")
-                            + Text(offer.priceNote).font(.subheadline).foregroundColor(.secondary))
+                            + Text(offer.priceNote).font(.subheadline).foregroundColor(Color.readableSecondary))
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         // Passt das Abzeichen nicht ungekürzt neben den Titel (größere Schrift), rutscht es darunter.
@@ -865,10 +872,10 @@ struct PlanRow: View {
                         Text(L("plan.trialNote", trialDays)).font(.subheadline).foregroundStyle(theme.accent)
                             .fixedSize(horizontal: false, vertical: true)
                     } else if let perWeek = offer.weeklyEquivalent {
-                        Text(L("plan.perWeek", perWeek)).font(.subheadline).foregroundStyle(.secondary)
+                        Text(L("plan.perWeek", perWeek)).font(.subheadline).foregroundStyle(Color.readableSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     } else if let detail = offer.detail {
-                        Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                        Text(detail).font(.subheadline).foregroundStyle(Color.readableSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -878,7 +885,7 @@ struct PlanRow: View {
                         Text(offer.price).font(theme.font(.headline, weight: .bold)).monospacedDigit()
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
-                        Text(offer.priceNote).font(.caption).foregroundStyle(.secondary)
+                        Text(offer.priceNote).font(.caption).foregroundStyle(Color.readableSecondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                     }
@@ -941,7 +948,7 @@ struct PlanTile: View {
                     .minimumScaleFactor(0.6)
                 Text(offer.priceNote)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.readableSecondary)
                 Text(trialDays > 0 ? L("plan.trialShort", trialDays) : " ")
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(theme.accent)
@@ -993,7 +1000,7 @@ struct TrialTimeline: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(theme.font(.subheadline, weight: .bold))
-                Text(detail).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(detail).font(theme.font(.footnote)).foregroundStyle(Color.readableSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.bottom, isLast ? 0 : 12)
