@@ -57,3 +57,14 @@ Erster von zwei Hauptbildschirmen: Kalorien gegen Ziel als Sollbereich:
 - Darstellung: Linien bzw. Zonen, an denen man sieht, ob man im Sollbereich liegt; das Defizit bzw. der Überschuss wird ausgerechnet und gezeigt.
 Offen (Niels fragen / entscheidet Niels): genaue Grenzen je Ziel; Bezug des Defizits (errechneter Tagesbedarf); zweiter Hauptbildschirm (noch nicht beschrieben).
 Hinweis Zugang 1: Schutzregeln bleiben (Untergrenze für die Tageskalorien, Alter, Essstörungs-Hilfe); E10 (Verbrauchtes nicht aufs Soll rechnen) ist mit dem Sollbereich neu zu prüfen.
+
+## Rückmeldung Niels, Teil 2 (9.12., ca. 20:16 UTC, mündlich diktiert)
+- Startseite: Feld 1 zeigt Kalorien gegen den Sollbereich. Man muss sehen können, in welchem Bereich man liegt: im Sollbereich, darunter, darüber, auch weit außerhalb.
+- Eigener Bildschirm für das Ziel: Der Sollbereich kommt aus den Zielen (abnehmen, halten, zunehmen), wird zuerst empfohlen und ist danach frei verstellbar. Bei großer Abweichung (viel zu wenig oder viel zu viel) nur ein Hinweis („aus medizinischen Gründen nicht empfohlen“), der Nutzer darf trotzdem frei einstellen.
+- Nährwerte (Eiweiß, Kohlenhydrate, Fett): in ein eigenes zweites Feld, getrennt von den Kalorien. Nur allgemeine Info, keine klare Wertung „im Ziel“. Balken sind in Ordnung.
+- Auftrag an uns: klären, wie man die Soll-Kalorien am besten berechnet (Recherche, mit Quellen).
+- Liste „Heute eingetragen“ mit „+ Mahlzeit eintragen“ (Entwurf Leiste Platz 1) ist gut. Je Mahlzeit reichen Bild und Name.
+- Mahlzeiten: gut sind „Vorschläge für den Rest“ (Platz 3: „Passt noch in deinen Tag“, „Zuletzt gegessen“) und „Nach Tageszeit“ (Platz 5); er überlegt einen Verbund aus beiden. Beim Eintragen muss sofort stehen, wie viele Kalorien es sind, und der Rest wird kleiner.
+- Neue Entwürfe dazu (Runde 2: Startseite mit Sollbereich in 4 Formen, Ziel-Bildschirm mit und ohne Hinweis, Mahlzeiten-Verbund in 2 Formen): Artefakt https://claude.ai/artifact/9QMz3ZvEWC2VRDPuvcU4yN, Tafel „Runde 2 nach Rückmeldung“. Beispiel-Tagesbedarf 2.540 kcal ist nur ein Beispiel.
+- Offen bei Niels: Grenzwerte je Ziel bestätigen; Form des Sollbereichs wählen; Verbund Mahlzeiten ja/nein.
+- Offene Sachfrage Zugang 1: „frei einstellbar bis −1.000“ gegen die Schutzregeln der App (Untergrenze, Essstörungs-Hilfe). Niels vor dem Bau ausdrücklich fragen; bis dahin gilt: Hinweis UND Schutzgrenze bleiben.
