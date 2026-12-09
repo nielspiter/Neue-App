@@ -89,7 +89,11 @@ enum Z2TargetRange {
                       protection: Bool, loseOffered: Bool = LoseRules.offered) -> Range? {
         guard let plan else { return nil }
         let need: Double = GoalModes.maintenanceKcal(plan: plan, currentKg: currentKg, expenditureMid: expenditureMid)
-        return range(goal: goal(of: plan), needKcal: need, custom: custom,
+        // GP-0301: kein Abnehm-Bereich unter BMI 18,5.
+        let kg: Double = currentKg > 0 ? currentKg : plan.startWeight
+        let wanted: Goal = effectiveGoal(goal(of: plan), protection: protection,
+                                         bmi: GainPlan.bmi(weight: kg, heightCm: plan.heightCm), loseOffered: loseOffered)
+        return range(goal: wanted, needKcal: need, custom: custom,
                      floorKcal: KcalFloor.kcal(plan: plan, currentKg: currentKg), protection: protection,
                      loseOffered: loseOffered)
     }
@@ -192,5 +196,53 @@ extension Z2TargetRange {
         let ladder: [Level] = [.near, .neutral, .yellow, .orange, .darkOrange]
         for (index, step) in levelSteps.enumerated() where outside <= step { return ladder[index] }
         return .red
+    }
+}
+
+// MARK: GP-0301 (Entscheidungen Niels 9.12. abends): harte Untergrenze, laufender Tag neutral, kein Abnehmen unter BMI 18,5
+
+extension Z2TargetRange {
+    /// Größter Abstand unter dem Bedarf, den die untere Grenze je haben darf (Platzhalter, bis die Recherche mit Quellen
+    /// kommt; einzige Stelle). Dazu gelten immer `KcalFloor` und im Schutzfall: nichts unter dem Bedarf.
+    static let maxDeficit: Double = 1_000
+
+    /// Harte untere Grenze für den Abstand zum Bedarf (Niels: zu wenig darf man nicht einstellen können). Der Griff stoppt
+    /// hier; was darunter liegt, ist gesperrt.
+    static func hardLowerOffset(needKcal: Double, floorKcal: Double, protection: Bool) -> Double {
+        if protection { return 0 }
+        return min(max(-maxDeficit, floorKcal - needKcal), 0)
+    }
+
+    /// Eigene Abstände mit der harten Untergrenze (nach unten hart, nach oben nur ±1.000).
+    static func limited(_ offsets: Offsets, hardLower: Double) -> Offsets {
+        let c: Offsets = clamped(offsets)
+        let lower: Double = max(c.lower, hardLower)
+        return Offsets(lower: lower, upper: max(c.upper, lower))
+    }
+
+    /// Hinweis nur noch nach oben (zu viel); nach unten verhindert die harte Grenze zu wenig.
+    static func needsUpperWarning(_ offsets: Offsets) -> Bool { offsets.upper > warnAbove }
+
+    /// Kein Abnehm-Bereich unter BMI 18,5 (Zweitmeinung; zusätzlich zu Schutzfall und Freigabe).
+    static let minBmiForLose: Double = 18.5
+
+    static func effectiveGoal(_ goal: Goal, protection: Bool, bmi: Double?, loseOffered: Bool = LoseRules.offered) -> Goal {
+        if goal == .lose, let bmi, bmi < minBmiForLose { return .hold }
+        return effectiveGoal(goal, protection: protection, loseOffered: loseOffered)
+    }
+
+    // MARK: Laufender Tag (Vorschlag Zweitmeinung, noch nicht entschieden: hinter Schalter)
+
+    /// Schalter: den laufenden Tag nicht werten, nur abgeschlossene Tage. Ab Werk an (vorbereitet, Koordinator).
+    static let neutralTodayKey = "gp.rangeNeutralToday"
+
+    static func neutralToday(defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: neutralTodayKey) == nil ? true : defaults.bool(forKey: neutralTodayKey)
+    }
+
+    /// Unter dem Bereich am laufenden Tag: noch so viel bis zur unteren bzw. oberen Grenze („noch x bis y kcal“).
+    static func stillToGo(eaten: Double, in range: Range) -> (low: Double, high: Double)? {
+        guard eaten < range.low else { return nil }
+        return (range.low - eaten, range.high - eaten)
     }
 }

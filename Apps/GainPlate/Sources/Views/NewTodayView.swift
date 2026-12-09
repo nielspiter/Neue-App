@@ -266,7 +266,8 @@ struct NewTodayView: View {
         if let range = targetRange {
             // Feld 1: Kalorien gegen den Sollbereich; Feld 2: Nährwerte nur zur Orientierung.
             VStack(spacing: style.spacing.s) {
-                Z2RangeCard(range: range, eaten: balanceValues.eaten, hasEstimates: summary.hasEstimates) { showsDaySheet = true }
+                Z2RangeCard(range: range, eaten: balanceValues.eaten, hasEstimates: summary.hasEstimates,
+                            isRunningDay: isToday && Z2TargetRange.neutralToday()) { showsDaySheet = true }
                 Z2MacroInfoCard(summary: summary)
             }
         } else {

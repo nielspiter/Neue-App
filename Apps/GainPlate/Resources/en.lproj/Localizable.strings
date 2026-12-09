@@ -5489,3 +5489,7 @@
 "gp300.numbers.daysIn" = "Days in target range (week)";
 "gp300.numbers.daysValue" = "%1$d of %2$d";
 "gp300.numbers.change" = "Change since the start";
+/* GP-0301: hard lower limit, running day */
+"gp301.goal.locked" = "It does not go lower: below this, it would be too few calories for your body. The limit protects you and cannot be moved.";
+"gp301.goal.warning" = "The app does not recommend this much above your daily need, also for health reasons. You can still set it.";
+"gp301.range.onTheWay" = "On the way: %1$@ to %2$@ kcal to reach your range";

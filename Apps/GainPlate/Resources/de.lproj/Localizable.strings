@@ -5489,3 +5489,7 @@
 "gp300.numbers.daysIn" = "Tage im Sollbereich (Woche)";
 "gp300.numbers.daysValue" = "%1$d von %2$d";
 "gp300.numbers.change" = "Veränderung seit dem Start";
+/* GP-0301: harte Untergrenze, laufender Tag */
+"gp301.goal.locked" = "Weiter nach unten geht es nicht: Darunter wären es zu wenig Kalorien für deinen Körper. Die Grenze schützt dich und lässt sich nicht verschieben.";
+"gp301.goal.warning" = "So viel über dem Tagesbedarf empfiehlt die App nicht, auch aus gesundheitlichen Gründen. Du kannst es trotzdem so einstellen.";
+"gp301.range.onTheWay" = "Unterwegs: noch %1$@ bis %2$@ kcal bis in deinen Bereich";

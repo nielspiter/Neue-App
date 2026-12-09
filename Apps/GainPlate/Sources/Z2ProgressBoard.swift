@@ -110,17 +110,19 @@ extension Z2ProgressBoard {
     }
 
     /// Tage eines Monats bis heute; Stufe nur an Tagen mit Einträgen. `eatenByDay`: Tagesbeginn → kcal.
+    /// `neutralToday`: den laufenden Tag nicht werten (GP-0301), er zeigt nur seine Zahl.
     static func monthDays(month: Date, eatenByDay: [Date: Double], range: Z2TargetRange.Range, today: Date,
-                          calendar: Calendar = .current) -> [MonthDay] {
+                          neutralToday: Bool = false, calendar: Calendar = .current) -> [MonthDay] {
         guard let interval = calendar.dateInterval(of: .month, for: month) else { return [] }
         var out: [MonthDay] = []
         var day: Date = interval.start
         let end: Date = min(interval.end, calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: today)) ?? interval.end)
         while day < end {
             let eaten: Double? = eatenByDay[calendar.startOfDay(for: day)].flatMap { $0 > 0 ? $0 : nil }
+            let rated: Bool = !(neutralToday && calendar.isDate(day, inSameDayAs: today))
             out.append(MonthDay(date: day, eaten: eaten,
-                                level: eaten.map { Z2TargetRange.level(eaten: $0, in: range) },
-                                position: eaten.map { Z2TargetRange.position(eaten: $0, in: range) }))
+                                level: rated ? eaten.map { Z2TargetRange.level(eaten: $0, in: range) } : nil,
+                                position: rated ? eaten.map { Z2TargetRange.position(eaten: $0, in: range) } : nil))
             guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
             day = next
         }

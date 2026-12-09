@@ -17,13 +17,25 @@ struct Z2GoalRangeView: View {
         GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers).protection
     }
     private var goal: Z2TargetRange.Goal {
-        Z2TargetRange.effectiveGoal(Z2TargetRange.goal(of: planStore.plan), protection: protection)
+        let bmi: Double? = planStore.plan.map { GainPlan.bmi(weight: currentKg, heightCm: $0.heightCm) }
+        return Z2TargetRange.effectiveGoal(Z2TargetRange.goal(of: planStore.plan), protection: protection, bmi: bmi)
+    }
+    /// Abnehmen gesperrt: nicht freigegeben, Schutzfall oder BMI unter 18,5 (GP-0301).
+    private var loseLocked: Bool {
+        let bmi: Double = planStore.plan.map { GainPlan.bmi(weight: currentKg, heightCm: $0.heightCm) } ?? 0
+        return !LoseRules.offered || protection || bmi < Z2TargetRange.minBmiForLose
     }
     private var suggestion: Z2TargetRange.Offsets { Z2TargetRange.suggestions[goal] ?? .init(lower: 0, upper: 0) }
+    private var currentKg: Double { weights.first?.kg ?? planStore.plan?.startWeight ?? 0 }
     private var range: Z2TargetRange.Range? {
         guard let plan = planStore.plan else { return nil }
-        return Z2TargetRange.range(plan: plan, currentKg: weights.first?.kg ?? plan.startWeight, custom: offsets,
-                                   protection: protection)
+        return Z2TargetRange.range(plan: plan, currentKg: currentKg, custom: offsets, protection: protection)
+    }
+    /// GP-0301: harte untere Grenze (Niels: zu wenig darf man nicht einstellen können).
+    private var hardLower: Double {
+        guard let plan = planStore.plan, let range else { return -Z2TargetRange.maxOffset }
+        return Z2TargetRange.hardLowerOffset(needKcal: range.need, floorKcal: KcalFloor.kcal(plan: plan, currentKg: currentKg),
+                                             protection: protection)
     }
 
     var body: some View {
@@ -33,7 +45,7 @@ struct Z2GoalRangeView: View {
                 if let range {
                     needCard(range)
                     rangeCard(range)
-                    if Z2TargetRange.needsWarning(offsets) { warningBox }
+                    if Z2TargetRange.needsUpperWarning(offsets) { warningBox }
                     if range.raisedByFloor {
                         Text(T("gp300.range.floor"))
                             .font(.footnote)
@@ -60,7 +72,7 @@ struct Z2GoalRangeView: View {
         .navigationTitle(T("gp296.row.goals"))
         .onAppear {
             guard !loaded else { return }
-            offsets = Z2TargetRange.customOffsets(for: goal) ?? suggestion
+            offsets = Z2TargetRange.limited(Z2TargetRange.customOffsets(for: goal) ?? suggestion, hardLower: hardLower)
             loaded = true
         }
     }
@@ -70,7 +82,7 @@ struct Z2GoalRangeView: View {
     private var goalPicker: some View {
         HStack(spacing: style.spacing.xs) {
             ForEach(Z2TargetRange.Goal.allCases, id: \.self) { item in
-                let locked: Bool = item == .lose && (!LoseRules.offered || protection)
+                let locked: Bool = item == .lose && loseLocked
                 VStack(spacing: style.spacing.xs) {
                     Text(goalTitle(item))
                         .font(.subheadline.weight(item == goal ? .bold : .regular))
@@ -123,7 +135,13 @@ struct Z2GoalRangeView: View {
                 .font(.system(.title3, design: style.numberDesign).weight(.bold))
                 .monospacedDigit()
                 .foregroundColor(style.primaryText.color)
-            Z2RangeHandles(offsets: $offsets) { Z2TargetRange.saveCustom(offsets, for: goal) }
+            Z2RangeHandles(offsets: $offsets, hardLower: hardLower) { Z2TargetRange.saveCustom(offsets, for: goal) }
+            if hardLower > -Z2TargetRange.maxOffset {
+                Label(T("gp301.goal.locked"), systemImage: "lock")
+                    .font(.footnote)
+                    .foregroundColor(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Text(Z2Units.relabel(T("gp300.goal.offsets", signed(offsets.lower), signed(offsets.upper))))
                 .font(.footnote)
                 .foregroundColor(style.secondaryText.color)
@@ -135,7 +153,7 @@ struct Z2GoalRangeView: View {
                 Spacer(minLength: style.spacing.s)
                 if offsets != suggestion {
                     Button(T("gp300.goal.useSuggestion")) {
-                        Z2Motion.change { offsets = suggestion }
+                        Z2Motion.change { offsets = Z2TargetRange.limited(suggestion, hardLower: hardLower) }
                         Z2TargetRange.saveCustom(nil, for: goal)
                     }
                     .font(.footnote.weight(.semibold))
@@ -149,7 +167,7 @@ struct Z2GoalRangeView: View {
     }
 
     private var warningBox: some View {
-        Label(T("gp300.goal.warning"), systemImage: "exclamationmark.triangle")
+        Label(T("gp301.goal.warning"), systemImage: "exclamationmark.triangle")
             .font(.subheadline)
             .foregroundColor(style.primaryText.color)
             .fixedSize(horizontal: false, vertical: true)
@@ -170,6 +188,8 @@ struct Z2GoalRangeView: View {
 /// ein eigenes einstellbares Element.
 struct Z2RangeHandles: View {
     @Binding var offsets: Z2TargetRange.Offsets
+    /// GP-0301: harte untere Grenze; darunter ist die Strecke gesperrt.
+    var hardLower: Double = -Z2TargetRange.maxOffset
     var onChange: () -> Void
     @ScaledMetric(relativeTo: .body) private var knob: CGFloat = 28
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -186,6 +206,20 @@ struct Z2RangeHandles: View {
             }
             ZStack(alignment: .leading) {
                 Capsule().fill(style.cardBorder.color).frame(height: knob / 4).offset(x: knob / 2).frame(width: usable)
+                // Gesperrter Teil unter der harten Grenze: gestreift, mit Schloss.
+                if hardLower > -Z2TargetRange.maxOffset {
+                    Rectangle()
+                        .fill(style.secondaryText.color.opacity(0.35))
+                        .frame(width: max(x(hardLower), 2), height: knob / 2)
+                        .offset(x: knob / 2)
+                        .overlay(alignment: .leading) {
+                            Image(systemName: "lock.fill")
+                                .font(.caption2)
+                                .foregroundColor(style.primaryText.color)
+                                .offset(x: knob / 2 + max(x(hardLower) / 2 - knob / 4, 0))
+                        }
+                        .accessibilityHidden(true)
+                }
                 Rectangle()
                     .fill(style.balanceGood.color.opacity(0.5))
                     .frame(width: max(x(offsets.upper) - x(offsets.lower), 2), height: knob / 4)
@@ -228,7 +262,8 @@ struct Z2RangeHandles: View {
     }
 
     private func set(lower: Double? = nil, upper: Double? = nil) {
-        offsets = Z2TargetRange.clamped(.init(lower: lower ?? offsets.lower, upper: upper ?? offsets.upper))
+        offsets = Z2TargetRange.limited(.init(lower: lower ?? offsets.lower, upper: upper ?? offsets.upper),
+                                        hardLower: hardLower)
         onChange()
     }
 }
