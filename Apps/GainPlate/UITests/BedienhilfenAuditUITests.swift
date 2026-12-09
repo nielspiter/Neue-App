@@ -60,10 +60,13 @@ final class BedienhilfenAuditUITests: XCTestCase {
     // MARK: Hilfen
 
     private var findings: [String] = []
+    /// „Contrast nearly passed“: nur Hinweis, kein Fehler (Absprache Koordinator 9.12.).
+    private var hints: [String] = []
 
     /// Startet die App je Aussehen, führt `prepare` aus und prüft den sichtbaren Bildschirm.
     private func audit(_ screen: String, extra: [String], prepare: (XCUIApplication) -> Void) throws {
         findings = []
+        hints = []
         for look in Look.allCases {
             let app = XCUIApplication()
             app.launchArguments = base + extra
@@ -77,7 +80,8 @@ final class BedienhilfenAuditUITests: XCTestCase {
             runAudit(app, name: "\(screen)-\(look.rawValue)")
             app.terminate()
         }
-        let summary = "QA-AUDIT \(screen): \(findings.count) Mängel" + (findings.isEmpty ? "" : " · " + findings.joined(separator: " · "))
+        let summary = "QA-AUDIT \(screen): \(findings.count) Mängel, \(hints.count) Hinweise"
+            + (findings.isEmpty ? "" : " · " + findings.joined(separator: " · "))
         QAProtokoll.melden(summary)
         let note = XCTAttachment(string: summary)
         note.name = "privat-audit-\(screen)"
@@ -95,7 +99,13 @@ final class BedienhilfenAuditUITests: XCTestCase {
         do {
             try app.performAccessibilityAudit { issue in
                 let label = issue.element?.label ?? "?"
-                self.findings.append("[\(name)] \(issue.compactDescription) – „\(String(label.prefix(60)))“")
+                let kind = issue.element.map { "\($0.elementType.rawValue)" } ?? "-"
+                let line = "[\(name)] \(issue.compactDescription) – „\(String(label.prefix(60)))“ (Typ \(kind))"
+                if issue.compactDescription.localizedCaseInsensitiveContains("nearly passed") {
+                    self.hints.append(line)
+                } else {
+                    self.findings.append(line)
+                }
                 return true
             }
         } catch {
