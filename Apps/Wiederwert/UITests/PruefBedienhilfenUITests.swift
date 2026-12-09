@@ -18,6 +18,8 @@ final class PruefBedienhilfenUITests: XCTestCase {
     nonisolated(unsafe) private static var details: [String] = []  // verschiedene Befunde, höchstens 25 ausgegeben
     /// WW-0185: Kontrast-Befunde der Ergebnisseite mit Aussehen und Apples Beschreibung (für gezielte Abhilfe).
     nonisolated(unsafe) private static var resultContrast: [String] = []
+    /// WW-0188: „Text clipped“ je Lage (frei, am Leistenrand, außerhalb, System-Suchfeld).
+    nonisolated(unsafe) private static var places: [String: Int] = [:]
 
     override func setUpWithError() throws {
         continueAfterFailure = true
@@ -40,7 +42,11 @@ final class PruefBedienhilfenUITests: XCTestCase {
         let own = details.filter { detail in
             !tabLabels.contains { detail.contains("– \($0) (") } && !(detail.contains("(Ergebnis)") && detail.hasPrefix("Contrast"))
         }
-        for detail in own.prefix(20) { print("QA-A11Y-BEFUND " + detail) }
+        // WW-0188: Lage der „abgeschnitten“-Befunde zählen und die freien (echte Kandidaten) zuerst zeigen.
+        print("QA-A11Y-LAGE " + places.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: ", "))
+        let free = own.filter { $0.contains("[frei ") }
+        let ordered = free + own.filter { !$0.contains("[frei ") }
+        for detail in ordered.prefix(20) { print("QA-A11Y-BEFUND " + detail) }
         if own.count > 20 { print("QA-A11Y-BEFUND … und \(own.count - 20) weitere") }
         super.tearDown()
     }
@@ -108,10 +114,21 @@ final class PruefBedienhilfenUITests: XCTestCase {
             let element = issue.element.map { "„\($0.label)“" } ?? "ohne Element"
             // WW-0188: Bei „abgeschnitten“ vermerken, ob das Element ganz im sichtbaren Bereich liegt. Liegt es teils außerhalb
             // (unter dem Bildschirmrand einer Liste), ist es kein echtes Abschneiden.
+            // Teil 2 (Lauf 48294839410: alle 25 „sichtbar“): genauer trennen. Ein Text, der eine Leiste oben/unten berührt, wird
+            // vom Rollbereich verdeckt, nicht gekürzt; das Suchfeld gehört dem System. Nur „frei“ ist ein Kandidat für echtes Kürzen.
             var place = ""
             if issue.auditType == .textClipped, let el = issue.element {
+                let frame = el.frame
                 let window = self.app.windows.firstMatch.frame
-                place = window.contains(el.frame) ? " [sichtbar]" : " [außerhalb]"
+                let bars = [self.app.navigationBars.firstMatch, self.app.tabBars.firstMatch, self.app.toolbars.firstMatch]
+                    .filter(\.exists).map(\.frame)
+                let kind: String
+                if el.elementType == .searchField { kind = "System-Suchfeld" }
+                else if !window.contains(frame) { kind = "außerhalb" }
+                else if bars.contains(where: { $0.intersects(frame) }) { kind = "am Leistenrand" }
+                else { kind = "frei" }
+                Self.places[kind, default: 0] += 1
+                place = " [\(kind) \(Int(frame.minY))+\(Int(frame.height)) t\(el.elementType.rawValue)]"
             }
             let detail = "\(issue.compactDescription)\(place) – \(element.prefix(60)) (\(screen), \(look.rawValue))"
             if !Self.details.contains(detail) { Self.details.append(detail) }
