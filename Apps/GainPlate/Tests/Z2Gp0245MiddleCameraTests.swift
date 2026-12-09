@@ -2,7 +2,7 @@ import XCTest
 import PhotoCore
 @testable import GainPlate
 
-/// GP-0245: Mitte öffnet in Stufe 2 die Kamera (Foto = 3 Tipper), die übrigen Wege stehen als Reihe darunter (2 Tipper).
+/// GP-0245: Mitte öffnet in Stufe 2 die Kamera (Foto = 3 Tipper, gemessen nach GP-0266), die übrigen Wege stehen als Reihe darunter (2 Tipper).
 final class Z2Gp0245MiddleCameraTests: XCTestCase {
     func testMiddleOpensCameraOnlyInStage2WhenEstimateMayStart() {
         XCTAssertEqual(Z2MiddleCamera.middleAction(stage2: true, start: .allowed), .camera)

@@ -6,6 +6,7 @@ import SwiftUI
 struct CaptureView: View {
     @Environment(\.theme) private var theme
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @StateObject private var camera = CameraModel()
 
     let title: String
@@ -139,7 +140,8 @@ struct CaptureView: View {
     }
 
     /// Nur für Bildschirmfotos im Simulator (`-shotCameraPreview YES`): Beispielfoto statt Kamerabild, ohne Kamera-Abfrage.
-    private var isShotPreview: Bool { UserDefaults.standard.bool(forKey: "shotCameraPreview") }
+    /// Auch mit `-qaShutter YES` (nur Debug) steht das Beispielfoto statt eines leeren Kamerabilds da.
+    private var isShotPreview: Bool { UserDefaults.standard.bool(forKey: "shotCameraPreview") || QA.simulatedShutter }
 
     @ViewBuilder
     private var cameraLayer: some View {
@@ -265,8 +267,42 @@ struct CaptureView: View {
         .padding(.top, 8)
     }
 
+    /// Wie viel Höhe der Datenschutz-Satz bekommt. Normale Schrift: so viel er braucht (wie bisher). Ab den
+    /// Bedienungshilfe-Größen höchstens `maxHeight`; passt der Satz nicht hinein, wird er in dieser Fläche gescrollt.
+    /// So bleibt der ganze Satz erhalten (nichts gekürzt, VoiceOver liest ihn vollständig) und der Auslöser sichtbar.
+    enum PrivacyLineLayout: Equatable {
+        case natural
+        case bounded(maxHeight: CGFloat)
+    }
+
+    static func privacyLineLayout(for size: DynamicTypeSize) -> PrivacyLineLayout {
+        size.isAccessibilitySize ? .bounded(maxHeight: 96) : .natural
+    }
+
+    /// Der Text des Satzes: eigener Satz der App oder der allgemeine des Kerns, unverändert.
+    var privacyLineText: String { privacyText ?? L("capture.private") }
+
+    @ViewBuilder
     private var privacyLine: some View {
-        Label(privacyText ?? L("capture.private"), systemImage: "lock.fill")
+        switch Self.privacyLineLayout(for: dynamicTypeSize) {
+        case .natural:
+            privacyLabel
+        case .bounded(let maxHeight):
+            // Erst ohne Scrollen versuchen; nur wenn der Satz höher als die Fläche ist, scrollbar.
+            ViewThatFits(in: .vertical) {
+                privacyLabel
+                ScrollView(.vertical) {
+                    privacyLabel.padding(.vertical, 4)
+                }
+                .scrollIndicators(.visible)
+                .accessibilityElement(children: .combine)
+            }
+            .frame(maxHeight: maxHeight)
+        }
+    }
+
+    private var privacyLabel: some View {
+        Label(privacyLineText, systemImage: "lock.fill")
             .font(theme.font(.caption2, weight: .medium))
             .foregroundStyle(.white.opacity(0.85))
             .multilineTextAlignment(.center)

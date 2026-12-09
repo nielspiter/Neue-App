@@ -80,7 +80,7 @@ Kalorienzähler mit Foto-KI
 Essen fotografieren, Kalorien und Nährwerte sehen, eintragen. Zum Zunehmen, Halten oder für einen Körperumbau, ohne Konto. Geschätzt, nicht gewogen, leicht anpassbar.
 ```
 
-**Beschreibung (3845 von 4000 wie geschrieben; mit Variante B 3832; ungünstigster Fall 3913):**
+**Beschreibung (3858 von 4000 wie geschrieben; mit Variante B 3845; ungünstigster Fall 3926; 9.12. nach GP-0268 neu gezählt):**
 ```text
 {APPNAME} ist ein Kalorienzähler für Erwachsene, ganz gleich, ob du zunehmen, Muskeln aufbauen, dein Gewicht halten{ZIEL_F10} oder deinen Körper umbauen willst. Foto rein, Kalorien und Nährwerte raus. Ohne Konto: Dein Tagebuch wird auf deinem iPhone geführt; nur für Schätzungen und die Packungssuche gehen Angaben hinaus (siehe „Gut zu wissen“).
 
@@ -88,7 +88,7 @@ DEIN ZIEL
 • Ein paar Fragen zu dir und deinem Ziel, dann steht dein Tagesziel für Kalorien, Eiweiß, Kohlenhydrate und Fett, mit der Rechnung dahinter. Du kannst es jederzeit selbst ändern.
 
 ESSEN EINTRAGEN
-• Foto: Die Taste in der Mitte öffnet direkt die Kamera. Auslösen, eintragen: drei Tipper. {APPNAME} schätzt Kalorien, Eiweiß, Kohlenhydrate und Fett.
+• Foto: Die Taste in der Mitte öffnet direkt die Kamera. Auslösen, Werte sehen, eintragen: drei Tipper. {APPNAME} schätzt Kalorien, Eiweiß, Kohlenhydrate und Fett.
 • {CA_HINWEIS}
 • Übliches Öl zum Braten setzt die KI selbst als eigenen Posten an.
 • Ohne Foto: Strichcode scannen, Lebensmittel suchen oder Gemerktes wieder eintragen; diese Wege stehen auch direkt unter dem Auslöser. Eigene Lebensmittel und Gerichte legst du einmal an.
@@ -144,7 +144,7 @@ Calorie counter with photo AI
 Snap your food, see calories and nutrients, log it. To gain, maintain or recompose, no account needed. Estimated, not weighed, and easy to adjust.
 ```
 
-**Description (3568 of 4000 as written; with variant B 3555; worst case 3638):**
+**Description (3587 of 4000 as written; with variant B 3574; worst case 3657; recounted 9.12. after GP-0268):**
 ```text
 {APPNAME} is a calorie counter for adults, whether you want to gain weight, build muscle, keep your weight steady{ZIEL_F10} or recompose your body. Photo in, calories and nutrients out. No account: your diary is kept on your iPhone; only estimates and the package search send anything out (see "Good to know").
 
@@ -152,7 +152,7 @@ YOUR GOAL
 • Answer a few questions about you and your goal, and get daily goals for calories, protein, carbs and fat, with the maths behind them. You can change them yourself at any time.
 
 LOG YOUR FOOD
-• Photo: the middle button opens the camera right away. Shoot, log: three taps. {APPNAME} estimates calories, protein, carbs and fat.
+• Photo: the middle button opens the camera right away. Shoot, see the values, log it: three taps. {APPNAME} estimates calories, protein, carbs and fat.
 • {CA_HINWEIS}
 • Usual cooking oil is added by the AI as its own item.
 • Without a photo: scan a barcode, search foods or log a saved item again; these options also sit right below the shutter button. Create your own foods and dishes once.
@@ -218,7 +218,7 @@ Pfade unter `Apps/GainPlate/`, Zeilen am Stand `3258b81f`. `strings` = `Resource
 | 5 | Tagebuch auf dem iPhone; nur für Schätzungen und Packungssuche gehen Angaben hinaus | `APP.md` Datenblatt (Zeilen 33–46, „Nicht gesendet“ Zeile 69); `strings:285` | alle | Prüfung K1 umgesetzt |
 | 6 | Ein paar Fragen, Tagesziel für kcal, Eiweiß, KH, Fett mit Rechnung dahinter | `Sources/NewQuestionnaire.swift`; `Views/PlanRevealView.swift`; `strings:832` `sources.intro` | NO | |
 | 7 | Tagesziel jederzeit selbst ändern | `Sources/NutritionGoalEdit.swift:31`; `Views/GoalFineTuneView.swift` | alle | |
-| 8 | Mitte öffnet direkt die Kamera; auslösen, eintragen: drei Tipper | `Sources/Z2MiddleCamera.swift:4-9` (Kommentar „Mitte, Auslöser, Eintragen = 3 Tipper“), `:18-20`; `Views/RootView.swift:445` | **NO+S2** | nur wenn eine Schätzung starten darf (Test/Premium, unter Tagesgrenze); sonst öffnet die Mitte das Plus-Blatt. Am Gerät noch nicht nachgezählt |
+| 8 | Mitte öffnet direkt die Kamera; auslösen, Werte sehen, eintragen: drei Tipper (UI-Test Grenze 3, Lauf 48227123467; Werte auf der Karte, GP-0266) | `Sources/Z2MiddleCamera.swift:4-9` (Kommentar „Mitte, Auslöser, Eintragen = 3 Tipper“), `:18-20`; `Views/RootView.swift:445` | **NO+S2** | nur wenn eine Schätzung starten darf (Test/Premium, unter Tagesgrenze); sonst öffnet die Mitte das Plus-Blatt. Am Gerät noch nicht nachgezählt |
 | 9 | schätzt Kalorien, Eiweiß, Kohlenhydrate und Fett | `Sources/Estimate.swift`; `proxy/src/recipes/gainplate.ts` (Schema) | alle | |
 | 10 | `{CA_HINWEIS}`: „ca.“, geschätzt, nicht gewogen, kann abweichen, kleine Portionen eher zu hoch, Lebensmittel und Gramm anpassen | `strings:3273` `one.hint`; `Sources/ApproxText.swift:68-99` (kleine Portionen < 300 kcal, `:80`); `MealCorrections.swift` | alle | Platzhalter F4. Die Spanne „Viertel bis Drittel“ bewusst weggelassen: die App sagt sie unter 300 kcal selbst nicht (`ApproxText.swift:96-99`) |
 | 11 | Übliches Öl setzt die KI selbst als eigenen Posten an | `proxy/src/recipes/gainplate.ts:118`, `:123` | alle | Bei viel verstecktem Fett fragt die KI heute noch einmal nach (`:116-118`); darum steht „ohne Rückfrage“ nicht im Text. F5 offen |
@@ -253,7 +253,7 @@ eingespielt), Tempo in Sekunden, Nutzerzahlen, Bewertungen.
 |---|---|---|---|
 | Zielgruppe | „Muskeln aufbauen, zunehmen oder Gewicht halten“ | dazu Körperumbau, neutraler Ton | E3, Masterplan Abschnitt 1 |
 | Einstiegssatz | „Ohne Konto: Dein Tagebuch wird auf deinem iPhone geführt.“ | mit Zusatz, was hinausgeht | A17, Prüfung K1 |
-| Foto-Weg | nicht genannt | Mitte öffnet die Kamera, drei Tipper | GP-0245, `Z2MiddleCamera.swift` |
+| Foto-Weg | nicht genannt | Mitte öffnet die Kamera, drei Tipper (gemessen 3 nach GP-0266) | GP-0245, `Z2MiddleCamera.swift` |
 | Rückfrage zu Öl/Soße | „fragt eine Sache nach“ | „Übliches Öl setzt die KI selbst an“ | E7; Prüfung Nr. 17 (Frage nur selten) |
 | Abweichung der Schätzung | „etwa ein Viertel bis ein Drittel“ | „kann abweichen, bei kleinen Portionen eher nach oben“ | App sagt die Spanne unter 300 kcal selbst nicht (`ApproxText.swift:96-99`) |
 | Etikett, Sprache, Speisekarte, Rezept, Wochenplan, Einkaufsliste, Serie, zahlenarme Ansicht, PDF-Bericht, Schritte | genannt | gestrichen | auf der neuen Oberfläche kein eigener Weg sicher belegt (Entwurf 5.12., Prüfung K8); Serie und Zahlenarm in Prüfung |
@@ -293,6 +293,6 @@ eingespielt), Tempo in Sekunden, Nutzerzahlen, Bewertungen.
 
 1. Freigabe des Inhabers für Wortlaut und Platzhalter (F4, F9, F10, E5, Block 2 für `{KI_DIENST}`).
 2. Neue Oberfläche und Stufe 2 in der App-Store-Fassung ab Werk an (Abschnitt oben).
-3. Am Gerät nachsehen: drei Tipper beim Foto, Wege unter dem Auslöser, Kalender-Zoom, Soll-/Ist-Kurve.
+3. Am Gerät nachsehen: Tipper beim Foto (Simulator 9.12.: 3 nach GP-0266), Wege unter dem Auslöser, Kalender-Zoom, Soll-/Ist-Kurve.
 4. Datenschutz-Angaben in App Store Connect und Datenschutzseite mit diesem Absatz abgleichen (`STORE.md`, Abschnitt „Datenschutz-Angaben“).
 5. Bildschirmfotos neu, passend zu Stufe 2 und ohne Abnehmen.

@@ -13,6 +13,8 @@ struct NewTodayView: View {
     /// P4: Foto-Auswertungen im Hintergrund (Karten oben in „Heute eingetragen“) und Öffnen einer fertigen.
     var pendingMeals: PendingMeals? = nil
     var onOpenPending: ((PendingScan<MealAnalysis>) -> Void)? = nil
+    /// GP-0266: fertige Karte gleich eintragen (öffnet die Ergebnis-Seite mit Buchungsauftrag).
+    var onBookPending: ((PendingScan<MealAnalysis>) -> Void)? = nil
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -290,10 +292,13 @@ struct NewTodayView: View {
             }
         }
         .sheet(isPresented: $showsCalendar) {
-            Z2CalendarSheet(dates: visibleMeals.map(\.date), selected: day) { picked in
+            Z2CalendarSheet(dates: visibleMeals.map(\.date), selected: day,
+                            startZoom: Z2StoreShots.calendarZoom() ?? .month) { picked in
                 selectedDay = Calendar.current.isDateInToday(picked) ? nil : Calendar.current.startOfDay(for: picked)
             }
         }
+        // GP-0261: nur Bildschirmfotos (`-shotCalendarZoom month`): Kalender gleich offen, nur Stufe 2.
+        .onAppear { if calendarOn, Z2StoreShots.calendarZoom() != nil { showsCalendar = true } }
     }
 
     /// GP-0181: Kalender zum Zoomen und wochenweises Blättern der Leiste, nur Stufe 2.
@@ -413,13 +418,26 @@ struct NewTodayView: View {
     private func pendingCard(_ pending: PendingScan<MealAnalysis>, store: PendingMeals) -> some View {
         var error: AnalysisError?
         if case .failed(let reason) = pending.state { error = reason }
-        return pendingRow(image: pending.images.first, card: PendingCard.make(pending.state), error: error,
-                          onOpen: { onOpenPending?(pending) }, onRetry: { store.retry(pending.id) },
+        // GP-0266: fertige Karte in Stufe 2 mit Werten und „Eintragen“ (Foto = 3 Tipps).
+        var summary: String?
+        var hint: String?
+        if Z2CardBook.isOn(), case .done(let output) = pending.state, output.isFood {
+            summary = Z2CardBook.summary(name: output.mealName, total: output.total, showsNumbers: showsNumbers)
+            hint = Z2CardBook.hint(total: output.total, showsNumbers: showsNumbers)
+        }
+        // GP-0270: direkt nur heute, mit Foto von heute und ohne wartendes anderes Ziel.
+        let direct: Bool = summary != nil && onBookPending != nil
+            && Z2CardBook.offersDirect(started: pending.started, viewingToday: isToday, targetPending: Z2CardBook.targetPending)
+        return pendingRow(image: pending.images.first, card: PendingCard.make(pending.state), error: error, summary: summary,
+                          hint: hint,
+                          onOpen: { onOpenPending?(pending) },
+                          onBook: direct ? { onBookPending?(pending) } : nil,
+                          onRetry: { store.retry(pending.id) },
                           onRemove: { store.remove(pending.id) })
     }
 
-    private func pendingRow(image: UIImage?, card: PendingCard, error: AnalysisError?,
-                            onOpen: @escaping () -> Void, onRetry: @escaping () -> Void,
+    private func pendingRow(image: UIImage?, card: PendingCard, error: AnalysisError?, summary: String? = nil, hint: String? = nil,
+                            onOpen: @escaping () -> Void, onBook: (() -> Void)? = nil, onRetry: @escaping () -> Void,
                             onRemove: @escaping () -> Void) -> some View {
         // GP-0056 (D226): bei einem Fehler in Stufe 2 eigener Text mit klarem nächsten Schritt (`Z2ErrorStates`).
         let kind: Z2ErrorKind? = (card == .failed && Z2ErrorStates.isOn()) ? Z2ErrorStates.kind(for: error ?? .server(retryable: true)) : nil
@@ -469,6 +487,24 @@ struct NewTodayView: View {
                             .frame(minHeight: Z2AnalysisSteps.cancelMinHeight)
                     }
                 case .ready:
+                    // GP-0266: Werte sichtbar, dann direkt eintragen; „Ansehen und eintragen“ bleibt zum Ändern.
+                    if let summary {
+                        Text(summary)
+                            .font(.footnote)
+                            .foregroundColor(style.primaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                        // GP-0271: Einordnung der „ca.“-Zahl wie auf der Ergebnis-Seite.
+                        if let hint {
+                            Text(hint)
+                                .font(.caption)
+                                .foregroundColor(style.secondaryText.color)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    if summary != nil, let onBook {
+                        Button(T("book4.log"), action: onBook)
+                            .buttonStyle(SurfacePrimaryButtonStyle())
+                    }
                     Button(T("ns.pending.open"), action: onOpen)
                         .buttonStyle(SurfaceSecondaryButtonStyle())
                 case .rejected(let tip):

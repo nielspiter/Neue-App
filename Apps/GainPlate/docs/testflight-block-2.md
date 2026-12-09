@@ -18,7 +18,7 @@ Danke, dass du reinschaust! Du musst nichts prüfen und nichts abhaken. Schau di
 
 Was neu ist:
 
-1. Foto in 3 Tippern: Unten in der Mitte tippen, dann auslösen, dann eintragen. Fertig.
+1. Foto in 3 Tippern: Unten in der Mitte tippen, auslösen, auf „Heute“ auf der Karte mit den Werten „Ins Tagebuch eintragen“ tippen. Zum Ändern gibt es „Ansehen und eintragen“.
    Die Kamera geht direkt auf, sobald deine Testzeit läuft. Die Testzeit startest du auf der Bezahlseite.
    In dieser Test-Fassung kostet das nichts, Apple bucht nichts ab.
 
@@ -47,7 +47,7 @@ Thanks for taking a look! There is nothing to check and nothing to tick off. Jus
 
 What is new:
 
-1. Photo in 3 taps: tap the middle button at the bottom, take the photo, then add it. Done.
+1. Photo in 3 taps: tap the middle button at the bottom, take the photo, then tap "Add to diary" on the card in Today that shows the values. To change something, use "Review and log".
    The camera opens right away once your free trial is running. You start the trial on the subscription screen.
    In this test version it costs nothing, Apple does not charge you.
 
@@ -71,10 +71,11 @@ At the very bottom of Profile you see the number of this version. You can mentio
 
 Hinweise zu den Aussagen im Text (für Claude, nicht zum Einfügen):
 
-- „3 Tipper“, Kamera direkt: `Sources/Z2MiddleCamera.swift:18-20` (Kamera nur in Stufe 2 und nur, wenn eine Schätzung
+- „3 Tipper“ (UI-Test, Grenze 3, Lauf 48227123467; vor GP-0266 gemessen 4), Karte mit Werten und Eintragen: `Sources/Z2CardBook.swift`; Kamera direkt: `Sources/Z2MiddleCamera.swift:18-20` (Kamera nur in Stufe 2 und nur, wenn eine Schätzung
   starten darf), Aufruf `Sources/Views/RootView.swift:445`. Ohne Testzeit oder Abo öffnet die Mitte das Plus-Blatt
   (`PremiumRules.swift:121-124`, `freeEstimates = 0` in `PremiumRules.swift:115`). Darum steht im Text, wie die Testzeit startet.
-- Reihe in der Kamera: `Z2MiddleCamera.swift:23-25`, eingehängt in `RootView.swift:350-351`.
+- Reihe in der Kamera: `Z2MiddleCamera.rowChoices`/`entries`, eingehängt in `RootView.rescuingConfig`. Seit GP-0258 nicht
+  bei den Bedienungshilfen-Schriftgrößen (`Z2MiddleCamera.showsRow`); dort bleiben die Wege im Plus-Blatt.
 - Fortschritt Soll/Ist: `Sources/Z2PlanCourse.swift:53-55`, Karte `Sources/Views/NewProgressView.swift:66-70`; solange
   Wiegungen fehlen, zeigt `Z2PlanCourseWaiting` eine Zeile („1 oder 2“ fehlende Wiegungen, Kopfkommentar der Datei).
   Braucht einen Plan mit Start- und Zielgewicht; im Schutzfall und in der zahlenarmen Ansicht keine Karte.
@@ -106,7 +107,7 @@ Profil umgelegt (`Sources/Views/TestSurfaceSwitch.swift:7-8`), bleibt diese Wahl
 | --- | --- | --- |
 | Neue Oberfläche (Heute, Fortschritt, Profil) | `NewSurface.swift:10` (`released = false`), `:16-23`, `:30` | an über `testDefault`, nicht über `released` |
 | Stufe 2 „eigenes Aussehen“ | `Design/SurfaceStyle.swift:194` (`stage2Default = NewSurface.testDefault`) | Voraussetzung für alle Z2-/GP-Bausteine unten |
-| Mitte öffnet Kamera (Foto = 3 Tipper) | `Z2MiddleCamera.swift:13-20`, `RootView.swift:445` | nur mit Zugang (Testzeit/Abo) und unter der Tagesgrenze |
+| Mitte öffnet Kamera (Foto = 3 Tipper gemessen nach GP-0266) | `Z2MiddleCamera.swift:13-20`, `RootView.swift:445` | nur mit Zugang (Testzeit/Abo) und unter der Tagesgrenze |
 | Kamera-Reihe Strichcode/Suchen/Gemerkte | `Z2MiddleCamera.swift:23-25`, `RootView.swift:350-351` | |
 | Plus-Blatt nur Mahlzeiten | `Z2PlusSheet.swift:18-19`, `:26`, `:29` | |
 | Fortschritt Soll/Ist | `Z2PlanCourse.swift:53-55`, `Views/NewProgressView.swift:66-70` | |
@@ -170,6 +171,10 @@ danach eigene CI auf genau diesem Stand.
    `claude/project-thread-hebc7k` zusammen (`docs/UEBERGABE.md` Abschnitt 0, cznay1). Alle bisherigen GainPlate-Läufe von
    „TestFlight“ liefen auf `hebc7k` (zuletzt Lauf-Nr. 131, 8.12.2026 06:38 UTC). Am 8.12. abends fehlen auf `hebc7k`
    68 Commits von `rszyxa` (111 Dateien unter `Apps/GainPlate` und `Packages/PhotoCore` verschieden). Erst einmischen, dann bauen.
+   **Stand 8.12.2026 23:34 UTC: erledigt.** PR 517 (rszyxa → hebc7k, mit GP-0258/PR 518) ist eingemischt, hebc7k `b27deabb`.
+   Push-Lauf 48187918103 grün: „Übersetzungen und Proxy“, „Kern-Tests“ (lief, nicht übersprungen), „App bauen (GainPlate)“ mit
+   Tests. Analyse: `docs/masterplan/intern/GainPlate-uebernahme-rszyxa-hebc7k.md` (cznay1). Alles, was danach auf `rszyxa`
+   dazukommt, braucht vor dem Bau eine neue Übernahme.
 2. **Schalter aus Abschnitt 2 nach den Antworten aus Block 1 umstellen** (mindestens E5 Testzeit angleichen, F1, F13; F10 nur
    nach Ja und Rechtsprüfung). Jede Umstellung als eigener PR mit grüner CI.
 3. **Grüne CI auf genau dem Stand, der gebaut wird.** Die letzten Einmisch-Commits auf `rszyxa` tragen `[skip ci]`; grün

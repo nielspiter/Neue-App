@@ -17,7 +17,8 @@ final class NewSurfaceTourUITests: XCTestCase {
     /// Die sechs Wege im Blatt „Eintragen“ (np45.choice.*)
     private let entryChoices = ["Foto", "Strichcode", "Suchen", "Gespeichert", "Training", "Gewicht"]
     /// Stufe 2 (GP-0025, `-surfaceStage2 YES`): Tätigkeitswörter, „Gemerkte wählen“ statt „Gespeichert“ (s2.np45.choice.*)
-    private let entryChoicesStage2 = ["Foto machen", "Strichcode scannen", "Suchen", "Gemerkte wählen", "Training eintragen", "Gewicht eintragen"]
+    /// Seit E13 (`Z2PlusSheet.tileOrder`) nur noch die vier Wege für Mahlzeiten; Training und Gewicht stehen anderswo.
+    private let entryChoicesStage2 = ["Foto machen", "Strichcode scannen", "Suchen", "Gemerkte wählen"]
     private let rowDetails = "Meine Angaben"        // np13.row.angaben
 
     override func setUpWithError() throws {
@@ -32,7 +33,9 @@ final class NewSurfaceTourUITests: XCTestCase {
             "-newSurface", "YES", "-seedDemo", "YES", "-shotStage", "2",
             "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"
         ]
-        if stage2 { app.launchArguments += ["-surfaceStage2", "YES"] }
+        // GP-0263: In Stufe 2 öffnet die Mitte mit Zugang die Kamera (GP-0245). `-shotFree YES` nimmt den Zugang der
+        // Bildschirmfotos weg, damit die Mitte wie ohne Abo das Blatt „Eintragen“ öffnet, das diese Tests prüfen.
+        if stage2 { app.launchArguments += ["-surfaceStage2", "YES", "-shotFree", "YES"] }
         app.launch()
         return app
     }
@@ -82,8 +85,8 @@ final class NewSurfaceTourUITests: XCTestCase {
     func testEintragenBlattStufe2HatTaetigkeitswoerter() throws {
         let app = launchNewSurface(stage2: true)
         XCTAssertTrue(element(app, tabToday).waitForExistence(timeout: 20))
-        var scan = app.buttons[scanLabel]
-        if !scan.exists { scan = app.buttons[scanShort] }
+        // Ohne Zugang (`-shotFree`) heißt der Mittelknopf „Essen fotografieren, gehört zu Premium“ (`pay5.scan.a11y`).
+        let scan = button(startingWith: scanLabel, in: app)
         XCTAssertTrue(scan.waitForExistence(timeout: 10), "Mittelknopf (Foto/Plus) nicht gefunden")
         scan.tap()
         XCTAssertTrue(app.staticTexts[sheetTitle].waitForExistence(timeout: 10), "Blatt „Eintragen“ öffnet nicht")

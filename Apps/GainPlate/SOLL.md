@@ -2,8 +2,8 @@
 
 Stand: 8.12.2026 · Grundlage: **GainPlate-Masterplan Nr. 1** (8.12.2026, 00:55 Uhr; Entscheidungen E1 bis E17, offene
 Fragen F1 bis F12) · Messlatte-Fassung: 3.2 (mit Nr. 38a) · Code-Stand: `8c468df8` (Zweig `claude/project-thread-rszyxa`) ·
-Punktzahl: **46,9, vorläufig** (unabhängige Durchsicht 8.12., 15:30, gelesen am Stand `5b123b89`, Belegfotos ungesehen,
-eigenes Soll noch nach der alten Fassung gezählt) · Vermerk: **Vorsprung ungeprüft**
+Punktzahl: **46,3, vorläufig** (unabhängige Durchsicht 9.12., gelesen am Stand `4c15a8a3`, Belegfotos ungesehen;
+`docs/masterplan/intern/GainPlate-Messlatte-2026-12-09.md` auf cznay1) · Vermerk: **Vorsprung ungeprüft**
 
 Quellen: Masterplan Nr. 1 (`docs/masterplan/GainPlate-Masterplan.html` auf `cznay1`), `docs/MESSLATTE.md` und
 `docs/SOLL_VORLAGE.md` (beide `cznay1`), Bewertung `docs/masterplan/intern/GainPlate-Messlatte-2026-12-08-1530.md`,
@@ -199,7 +199,7 @@ Hauptaufgabe: eine Mahlzeit eintragen, mehrmals am Tag.
 
 | Messgröße | Stand | Beleg |
 | --- | --- | --- |
-| Tipper bis zum Eintrag (Foto) | Stufe 2 nach Code seit GP-0245: Mitte der Menüleiste öffnet direkt die Kamera, wenn eine Foto-Schätzung starten darf (`Z2MiddleCamera.swift`, `Views/RootView.swift` `middleTapped`), Auslöser, „Eintragen“ = **3** (G-23 „höchstens drei Aktionen“). Andere Wege (Strichcode, Suchen, Gemerkte) stehen als Reihe unter dem Auslöser: **2**. Ohne Test/Premium oder an der Tagesgrenze öffnet die Mitte das Plus-Blatt (freie Wege nie hinter Kaufhinweis). Vorher 4. Am Gerät nicht gezählt | Code, Test `Z2Gp0245MiddleCameraTests` |
+| Tipper bis zum Eintrag (Foto) | Stufe 2 nach Code seit GP-0245: Mitte der Menüleiste öffnet direkt die Kamera, wenn eine Foto-Schätzung starten darf (`Z2MiddleCamera.swift`, `Views/RootView.swift` `middleTapped`), Auslöser, „Eintragen“ = **3 nach Code**. **Gemessen 9.12.2026: 3** (UI-Test `FotoBisEintragUITests`, Grenze 3, Nachweis-Lauf 48227123467): Mitte, Auslöser, „Ins Tagebuch eintragen“ auf der fertigen Karte auf „Heute“, die die geschätzten Werte zeigt (GP-0266). Vorher gemessen 4 (Lauf 48219118937, „Ansehen und eintragen“ dazwischen). G-23 „höchstens drei Aktionen“ erfüllt (Simulator; am Gerät nicht gezählt). Andere Wege (Strichcode, Suchen, Gemerkte) stehen als Reihe unter dem Auslöser: **2**. Ohne Test/Premium oder an der Tagesgrenze öffnet die Mitte das Plus-Blatt (freie Wege nie hinter Kaufhinweis). Vorher 4. Am Gerät nicht gezählt | Code, Test `Z2Gp0245MiddleCameraTests`; Messung UI-Test GP-0263 |
 | Tipper beim zweiten Mal (gleiche Mahlzeit) | über „Gemerkte“ oder „Oft gegessen“ ohne KI; in Stufe 2 nicht neu gezählt | Code |
 | Zeit bis zum Eintrag gegen einen neuen KI-Chat | App: 20 bis 29 Sekunden ab dem zweiten Essen, gemessen am 29.11. im Simulator an der alten Oberfläche. Chat-Weg nur geschätzt (etwa 40 Sekunden), nicht gemessen | `docs/qualitaet/GainPlate/hauptablauf.md` (Verlauf) |
 | Übergabe an den nächsten Schritt | Ergebnis geht ohne Abtippen in Heute, Tagebuch, Woche, Widget und Uhr; auf Wunsch in Apple Health (Schalter, ab Werk aus); Export als Tabelle und PDF-Bericht, Teilen eines Eintrags | Code (`APP.md`, `Views/Z2EntryShareViews.swift`); nicht am Gerät geprüft |
@@ -243,21 +243,21 @@ Offen für die Freigabe: Mitschnitt am echten iPhone; Preise in `APP.md` widersp
 
 ## 9. Punktzahl
 
-Maßstab Fassung 3.2. Maßgeblich ist die unabhängige Durchsicht vom 8.12., 15:30 (vorläufig, keine Prüfer-Zahl):
+Maßstab Fassung 3.2. Maßgeblich ist die unabhängige Durchsicht vom 9.12. (achte vorläufige Bewertung, keine Prüfer-Zahl;
+`docs/masterplan/intern/GainPlate-Messlatte-2026-12-09.md` auf cznay1):
 
 - Teil A (40): **18,1** (19 von 42; A1 und A2 offen, alle übrigen teilweise) · Teil B (20): **10,0** (4 von 8) ·
-  Eigenes Soll (40): **18,8** (15 von 32, noch gegen die alte Fassung dieser Datei gezählt)
-- **Summe 46,9.** Gelesen am Stand `5b123b89`. Seitdem eingemischt bis `8c468df8`: GP-0230 bis GP-0237 (Prüflisten,
-  Foto-Zuordnungen, Quelle im gespeicherten Eintrag, diese Neufassung); laut Umsetzungsplan ändert das keinen Punkt, weil
-  der Rest an Fotos oder Entscheidungen hängt.
+  Eigenes Soll (40): **18,2** (Pflicht 10/22, P6 offen; Vorsprung 3/6; Vermeiden 7/16, X8 erfüllt)
+- **Summe 46,3** (unverändert seit 8.12. 19:45). Gelesen am Stand `4c15a8a3` (nach GP-0258 bis GP-0268, Kern 525/529/533).
+  Neues betrifft nur Punkte, die schon „teilweise“ stehen; „erfüllt“ braucht angesehene Fotos oder ein Gerät.
+- Nr. 33: Foto im Simulator 3 Tipps (UI-Test, Grenze 3, Lauf 48227123467); am Gerät nicht gezählt.
+- Befunde der Durchsicht an der Foto-Karte (B-1 Ziel-Tag, B-2 Circa-Hinweis, B-3 Stand): behoben in GP-0270 bis GP-0272.
 - Offene Sperrpunkte: A1 offen; A3, A4, A12, A19, A20, A21 teilweise.
-- Nicht geprüft: alle Belegfotos (ungesehen), Freigabetest am heutigen Rezept, Direktvergleich, Technik-Rundgang.
-  CI am Stand `8c468df8` nicht geprüft.
+- Nicht geprüft: Belegfotos (Lauf 48229555787 am Stand `4c15a8a3`, ungesehen), Freigabetest am heutigen Rezept,
+  Direktvergleich, Technik-Rundgang, Datenblatt-Mitschnitt.
 - Durchgefallen: Freigabetest (zuletzt am 30.11., gesperrt).
-- Selbstnote für das neue eigene Soll (Rechenbeispiel, nicht gewertet): Pflicht 10 von 22, Vorsprung 3 von 6,
-  Vermeiden 6 von 16, zusammen 19 von 44 → 17,3 von 40. Mit Teil A und B wie oben wären das 45,4. Gilt erst nach
-  unabhängiger Prüfung.
-- Freigabe nach Nr. 11: **nein** (unter 85, A1 offen, Freigabetest gesperrt, Fotos ungesehen, Ja des Inhabers fehlt).
+- Freigabe nach Nr. 11: **nein** (unter 85, A1/P6 offen, Freigabetest gesperrt, Fotos ungesehen, Stufe 2 im App Store aus,
+  Ja des Inhabers fehlt).
 
 ## 10. Verlauf der Runden
 
@@ -298,7 +298,7 @@ Die Zahl gibt nichts frei. Das Ergebnis im Foto ist ein Beispiel.
 | Nr. 28 eigener Aufbau, Nr. 29 Hauptvorteil | erfüllt an den Fotos: Tagesring, Kamera in der Mitte der Leiste, „Noch 1.340 kcal bis zum Ziel“ mit Vorschlägen. Kein schwebender Knopf mehr |
 | Nr. 30, Nr. 32 | **nicht geprüft** (kein Rundgang am gebauten Stand) |
 | Nr. 31 Aussehen | teilweise bis gut, siehe unten |
-| Nr. 33 Tipper und Zeit | am Code gezählt: Kamera, Auslöser, „Zum Tagebuch hinzufügen“ = **3 Tipper**, „Oft gegessen“ 1 Tipper. Am Gerät und gegen ChatGPT **nicht gemessen** |
+| Nr. 33 Tipper und Zeit | am Code gezählt: Kamera, Auslöser, „Zum Tagebuch hinzufügen“ = **3 Tipper**; im Simulator gemessen 9.12.: erst **4** (GP-0263), nach GP-0266 **3** (Werte und „Eintragen“ auf der Karte, Lauf 48227123467), „Oft gegessen“ 1 Tipper. Am Gerät und gegen ChatGPT **nicht gemessen** |
 | Nicht voll erfüllte Sperrpunkte | A12, A16, A19, A20; dazu A9 offen |
 
 **Behoben und belegt (Fotos):** Spanne „510–780 kcal“ statt Einzelzahl, „Mittel sicher“ mit Grund, „KI-Schätzung aus dem Foto“, Frage nach Öl und Soße. Zustimmung nennt OpenAI. „noch offen“ statt „übrig“. Bezahlseite mit 7 Tagen, Preis, Abbuchungstag, Erinnerung an Tag 6, Schließen, Wiederherstellen; kein Wochen-Abo. Plan mit Quelle der Formel. Wochen-Abgleich mit Vorschlag, Übernehmen oder Jetzt nicht. Dunkle Ansicht.

@@ -41,6 +41,20 @@ enum QA {
         #endif
     }
 
+    /// Startargument `-qaShutter YES` (nur Debug-Bauten, z. B. Simulator und UI-Tests): Der Auslöser ist ohne echte Kamera
+    /// bedienbar und liefert das Beispielfoto (`shotPhoto`, sonst einen Platzhalter) wie ein aufgenommenes Bild. Es wird
+    /// keine Kamera-Erlaubnis abgefragt. In Release-Bauten immer `false`.
+    static var simulatedShutter: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "qaShutter")
+        #else
+        return false
+        #endif
+    }
+
+    /// Das „aufgenommene“ Foto bei `simulatedShutter`.
+    static var simulatedShot: UIImage { shotPhoto ?? ImagePrep.placeholder(color: .darkGray) }
+
     /// Foto für das automatische Ergebnis-Bildschirmfoto (`-shotScan YES`): zuerst `-qaPhoto`, sonst das
     /// Beispielfoto der App. Die App legt dafür ein freies Foto mit dem Namen `demo-scan` (jpg, png oder
     /// Bilder-Katalog) in ihre Resources, z. B. `Resources/DemoPhotos/demo-scan.jpg`. `nil` = keines da.
