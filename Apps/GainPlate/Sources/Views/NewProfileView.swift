@@ -303,10 +303,45 @@ struct NewProfileView: View {
         if Z2ProfileHeader.isOn(), let head = Z2ProfileHeader.model(plan: planStore.plan, gate: gate) {
             headerCard(head)
         }
-        // GP-0304: Plan-Karte oben (Vorschlag, hinter Schalter).
-        if Z2ProfilePlanCard.isOn() {
-            Z2ProfilePlanCardView(protection: gate.protection)
+        // GP-0305: Profil-Reihenfolge nach der Zweitmeinung (Schalter, ab Werk aus).
+        if Z2ProfileFlat.isOn() {
+            flatContent
+        } else {
+            // GP-0304: Plan-Karte oben (Vorschlag, hinter Schalter).
+            if Z2ProfilePlanCard.isOn() {
+                Z2ProfilePlanCardView(protection: gate.protection)
+            }
+            groupedContent(groups)
         }
+    }
+
+    @ViewBuilder
+    private var flatContent: some View {
+        let visible: [NewProfileRows.Row] = NewProfileRows.rows(gate: gate)
+        let cardShown: Bool = Z2TargetRange.isOn()
+        if cardShown {
+            Z2ProfilePlanCardView(protection: gate.protection, showsRangeLink: true)
+        }
+        ForEach(Z2ProfileFlat.rows(visible, cardShown: cardShown, protection: gate.protection)) { row in
+            if row == .data { dataCard }
+            rowCard(row)
+            // Zusatzkarten bleiben bei ihrer Zeile (nichts fällt weg).
+            if row == .settings && Z2LanguageRow.isShown() { languageCard }
+            if row == .settings && Z2Units.isOn() { Z2UnitsCardView() }
+        }
+        ForEach(NewProfileRows.Group.allCases) { group in
+            ForEach(Z2ProfileExtras.extras(in: group, gate: gate)) { extra in
+                extraCard(extra)
+            }
+        }
+        if Z2ProfileFlat.showsDelete(visible) {
+            Divider().padding(.vertical, style.spacing.s)
+            rowCard(.deleteAll)
+        }
+    }
+
+    @ViewBuilder
+    private func groupedContent(_ groups: [(group: NewProfileRows.Group, rows: [NewProfileRows.Row])]) -> some View {
         ForEach(groups, id: \.group.id) { entry in
             VStack(alignment: .leading, spacing: style.spacing.s) {
                 Text(T(Z2ProfileOrder.isOn() ? Z2ProfileOrder.groupTitleKey(entry.group) : entry.group.titleKey))

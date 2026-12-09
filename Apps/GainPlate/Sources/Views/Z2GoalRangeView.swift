@@ -46,11 +46,21 @@ struct Z2GoalRangeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: style.spacing.m) {
+                // GP-0305: Erinnerung, wenn sich das Gewicht um mehr als 3 % geändert hat (Schalter, ab Werk aus).
+                if Z2TargetRange.reminderOn(),
+                   Z2TargetRange.needsRecalculation(latestKg: weights.first?.kg,
+                                                    referenceKg: Z2TargetRange.referenceKg(plan: planStore.plan)) {
+                    note(T("gp305.reminder"), symbol: "arrow.clockwise")
+                }
                 goalPicker
                 if let range {
                     needCard(range)
                     rangeCard(range)
                     if Z2TargetRange.needsUpperWarning(offsets, needKcal: range.need) { warningBox }
+                    // GP-0305: Hinweis nach unten vor der harten Grenze.
+                    if Z2TargetRange.lowNoteOn(), Z2TargetRange.needsLowerNote(offsets, needKcal: range.need, bmrKcal: bmrKcal) {
+                        note(T("gp305.lowNote"), symbol: "info.circle")
+                    }
                     if range.raisedByFloor {
                         Text(T("gp300.range.floor"))
                             .font(.footnote)
@@ -180,6 +190,22 @@ struct Z2GoalRangeView: View {
 
     private var warningBox: some View {
         Label(T("gp301.goal.warning"), systemImage: "exclamationmark.triangle")
+            .font(.subheadline)
+            .foregroundColor(style.primaryText.color)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(style.spacing.m)
+            .background(style.cardBorder.color, in: RoundedRectangle(cornerRadius: style.cardRadius, style: .continuous))
+            .accessibilityElement(children: .combine)
+    }
+
+    private var bmrKcal: Double {
+        guard let plan = planStore.plan else { return 0 }
+        return GainPlan.bmr(sex: plan.sex, weight: currentKg, heightCm: plan.heightCm, age: plan.age)
+    }
+
+    private func note(_ text: String, symbol: String) -> some View {
+        Label(text, systemImage: symbol)
             .font(.subheadline)
             .foregroundColor(style.primaryText.color)
             .fixedSize(horizontal: false, vertical: true)

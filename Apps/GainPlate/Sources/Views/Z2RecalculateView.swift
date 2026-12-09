@@ -163,6 +163,14 @@ struct Z2RecalculateView: View {
                         .foregroundColor(style.secondaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                if Z2TargetRange.lowNoteOn(),
+                   Z2TargetRange.needsLowerNote(Z2TargetRange.Offsets(lower: range.low - range.need, upper: range.high - range.need),
+                                                needKcal: range.need, bmrKcal: preview.bmrKcal) {
+                    Label(T("gp305.lowNote"), systemImage: "info.circle")
+                        .font(.footnote)
+                        .foregroundColor(style.primaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if ownOffsets, Z2TargetRange.needsUpperWarning(offsets, needKcal: range.need) {
                     Label(T("gp301.goal.warning"), systemImage: "exclamationmark.triangle")
                         .font(.footnote)

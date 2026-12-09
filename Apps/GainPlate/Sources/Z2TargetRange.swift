@@ -305,3 +305,43 @@ extension Z2TargetRange {
         return (range.low - eaten, range.high - eaten)
     }
 }
+
+// MARK: GP-0305 (Koordinator 9.12. abends): Hinweis nach unten vor der harten Grenze, Erinnerung bei 3 % Gewicht
+
+extension Z2TargetRange {
+    /// Hinweis nach unten (zusätzlicher Schutz VOR der harten Sperre): Untergrenze tiefer als −750 kcal zum Bedarf oder
+    /// unter dem Grundumsatz (Recherche [5] [28]). Schalter ab Werk an.
+    static let lowNoteKey = "gp.rangeLowNote"
+    static let lowNoteBelow: Double = -750
+
+    static func lowNoteOn(defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: lowNoteKey) == nil ? true : defaults.bool(forKey: lowNoteKey)
+    }
+
+    static func needsLowerNote(_ offsets: Offsets, needKcal: Double, bmrKcal: Double) -> Bool {
+        offsets.lower < lowNoteBelow || (bmrKcal > 0 && needKcal + offsets.lower < bmrKcal)
+    }
+
+    /// Erinnerung an „Ziel neu berechnen“, wenn sich das Gewicht seit der letzten Rechnung um mehr als 3 % geändert hat
+    /// (Schwelle angelehnt an die Recherche [23]). Schalter ab Werk aus (nicht entschieden).
+    static let reminderKey = "gp.recalcReminder"
+    static let reminderShare: Double = 0.03
+    /// Gewicht bei der letzten Neu-Berechnung (sonst gilt das Startgewicht).
+    static let referenceKgKey = "gp.recalcReferenceKg"
+
+    static func reminderOn(defaults: UserDefaults = .standard) -> Bool {
+        isOn(defaults: defaults) && defaults.bool(forKey: reminderKey)
+    }
+
+    static func referenceKg(plan: GainPlan?, defaults: UserDefaults = .standard) -> Double? {
+        let stored: Double = defaults.double(forKey: referenceKgKey)
+        if stored > 0 { return stored }
+        return plan.map(\.startWeight).flatMap { $0 > 0 ? $0 : nil }
+    }
+
+    static func needsRecalculation(latestKg: Double?, referenceKg: Double?) -> Bool {
+        guard let latestKg, let referenceKg, latestKg > 0, referenceKg > 0 else { return false }
+        return abs(latestKg - referenceKg) / referenceKg > reminderShare
+    }
+}
+

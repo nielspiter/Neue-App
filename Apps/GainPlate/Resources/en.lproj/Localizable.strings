@@ -5511,3 +5511,6 @@
 "gp302.how.text" = "Resting energy by Mifflin-St Jeor: 10 × weight (%1$@) + 6.25 × height (%2$@) − 5 × age (%3$d) %4$@ = %5$@ kcal. Daily need = resting energy × %6$@ for your daily activity = %7$@ kcal. The target range sits around this need. The calculation is an estimate; your weight over the weeks shows whether it fits.";
 /* GP-0304: plan card in profile */
 "gp304.title" = "Your plan";
+/* GP-0305: lower note, reminder, profile order */
+"gp305.lowNote" = "This is below what professional societies recommend without medical supervision.";
+"gp305.reminder" = "Your weight has changed by more than 3% since the last calculation. Recalculate your goal so that your need and range fit.";

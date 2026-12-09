@@ -5511,3 +5511,6 @@
 "gp302.how.text" = "Grundumsatz nach Mifflin-St Jeor: 10 × Gewicht (%1$@) + 6,25 × Größe (%2$@) − 5 × Alter (%3$d) %4$@ = %5$@ kcal. Tagesbedarf = Grundumsatz × %6$@ für deinen Alltag = %7$@ kcal. Der Sollbereich liegt um diesen Bedarf. Die Rechnung ist eine Schätzung; dein Gewicht über die Wochen zeigt, ob sie passt.";
 /* GP-0304: Plan-Karte im Profil */
 "gp304.title" = "Dein Plan";
+/* GP-0305: Hinweis nach unten, Erinnerung, Profil-Reihenfolge */
+"gp305.lowNote" = "Das liegt unter dem, was Fachgesellschaften ohne ärztliche Begleitung empfehlen.";
+"gp305.reminder" = "Dein Gewicht hat sich seit der letzten Rechnung um mehr als 3 % verändert. Rechne dein Ziel neu, damit Bedarf und Bereich passen.";

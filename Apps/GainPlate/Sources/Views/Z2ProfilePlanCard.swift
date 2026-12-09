@@ -20,8 +20,38 @@ enum Z2ProfilePlanCard {
     }
 }
 
+/// GP-0305: Profil-Reihenfolge nach der Zweitmeinung (Schalter `gp.profileFlat`, ab Werk aus; Niels wählt noch):
+/// Plan-Karte, Meine Angaben, Erinnerungen, Darstellung und Einheiten, Export und Sicherung, Hilfe und Fragen,
+/// Datenschutz und Rechtliches, abgesetzt Alles löschen. Keine Zeile fällt weg: Apple Health und Abo stehen an
+/// ruhiger Stelle; „Ziel und Sollbereich“ steckt in der Plan-Karte, sonst bleibt die Zeile oben.
+enum Z2ProfileFlat {
+    static let switchKey = "gp.profileFlat"
+
+    static func isOn(defaults: UserDefaults = .standard) -> Bool {
+        Z2ProfileOrder.isOn(defaults: defaults) && defaults.bool(forKey: switchKey)
+    }
+
+    static let order: [NewProfileRows.Row] = [.goals, .angaben, .reminders, .health, .settings, .subscription, .data,
+                                              .help, .legal]
+
+    /// Zeilen über dem Trennstrich; `cardShown`: die Plan-Karte ersetzt „Ziel und Sollbereich“. Im Schutzfall Hilfe zuerst.
+    static func rows(_ visible: [NewProfileRows.Row], cardShown: Bool, protection: Bool) -> [NewProfileRows.Row] {
+        var out: [NewProfileRows.Row] = order.filter { visible.contains($0) && !(cardShown && $0 == .goals) }
+        if protection, let index = out.firstIndex(of: .help), index > 0 {
+            out.remove(at: index)
+            out.insert(.help, at: 0)
+        }
+        return out
+    }
+
+    /// „Alles löschen“ abgesetzt ganz unten.
+    static func showsDelete(_ visible: [NewProfileRows.Row]) -> Bool { visible.contains(.deleteAll) }
+}
+
 struct Z2ProfilePlanCardView: View {
     let protection: Bool
+    /// In der neuen Profil-Reihenfolge ersetzt die Karte die Zeile „Ziel und Sollbereich“ und führt selbst dorthin.
+    var showsRangeLink: Bool = false
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \WeightEntry.date, order: .reverse) private var weights: [WeightEntry]
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -34,6 +64,14 @@ struct Z2ProfilePlanCardView: View {
         if let range {
             VStack(alignment: .leading, spacing: style.spacing.s) {
                 Text(T("gp304.title")).font(.headline).foregroundColor(style.primaryText.color)
+                if Z2TargetRange.reminderOn(),
+                   Z2TargetRange.needsRecalculation(latestKg: weights.first?.kg,
+                                                    referenceKg: Z2TargetRange.referenceKg(plan: planStore.plan)) {
+                    Label(T("gp305.reminder"), systemImage: "arrow.clockwise")
+                        .font(.footnote)
+                        .foregroundColor(style.primaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 line(T("gp302.goal"), T(Z2ProfilePlanCard.goalTitleKey(range.goal)))
                 line(T("gp300.goal.need"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(range.need))))
                 line(T("gp300.goal.range"),
@@ -44,6 +82,14 @@ struct Z2ProfilePlanCardView: View {
                     Label(T("gp302.title"), systemImage: "arrow.clockwise")
                 }
                 .buttonStyle(SurfacePrimaryButtonStyle())
+                if showsRangeLink {
+                    NavigationLink {
+                        Z2GoalRangeView()
+                    } label: {
+                        Label(T("gp296.row.goals"), systemImage: "slider.horizontal.3")
+                    }
+                    .buttonStyle(SurfaceSecondaryButtonStyle())
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .surfaceCard()
