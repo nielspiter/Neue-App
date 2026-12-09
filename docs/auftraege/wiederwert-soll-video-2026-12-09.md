@@ -171,3 +171,10 @@ Quelle: Meldung des Wiederwert-Strangs. Nichts gebaut.
 | Feste Angaben je Börse | mittel | Seite je Börse; Reihenfolge wie im Börsen-Formular unbelegt, bis die Formular-Fotos des Inhabers da sind |
 
 Folge für die Planung: Die Reihenfolge im Profil betrifft den Kern. Das geht nur über den Kern-Strang und gilt dann für alle Apps oder braucht dort einen Schalter je App.
+
+### Profil-Reihenfolge und Kern (Auskunft Kern-Strang, 9.12., 21:29 UTC)
+
+- Heute gibt es im Kern einen Schalter: `CoreSettingsView(appSectionFirst:)`. Der App-Block steht vor oder nach dem Abo-Block; danach fest Datenschutz, (Gesundheit), Hilfe mit Sprache, Rechtliches, Fußzeile. Gruppentitel sind feste Kern-Texte.
+- Wiederwert: „Börsen, App-Einstellungen, Abo, Datenschutz, Hilfe“ geht ohne Kern-Änderung (App-Block zuerst ist schon gesetzt).
+- GainPlate: eigene Gruppentitel für Kern-Blöcke gehen heute nicht.
+- Kleinste Ergänzung (klein, eine Datei und Test): `layout: CoreSettingsLayout = .standard` mit Reihenfolge-Liste und optionalen Titeln je Kern-Block; fehlende Blöcke hängt der Kern hinten an, Pflicht-Inhalte sind nicht abwählbar. Von der Koordination freigegeben zur Vorbereitung auf eigenem Zweig, ohne eigenen Mac-Lauf; fährt im nächsten App-Paket mit, das sie nutzt.
