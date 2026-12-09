@@ -5422,3 +5422,13 @@
 "gp295.balance.surplus" = "Überschuss von etwa %@ kcal am Tag";
 "gp295.balance.deficit" = "Defizit von etwa %@ kcal am Tag";
 "gp295.balance.note" = "Der Verbrauch ist aus deinen Einträgen und Wiegungen geschätzt, nicht gemessen.";
+/* GP-0296: Profil umsortiert */
+"gp296.group.goals" = "Dein Plan";
+"gp296.group.me" = "Du und die App";
+"gp296.group.data" = "Deine Daten";
+"gp296.group.help" = "Hilfe und Rechtliches";
+"gp296.row.goals" = "Ziel und Tagesmengen";
+"gp296.row.settings" = "Darstellung und Einheiten";
+"gp296.row.help" = "Hilfe und Fragen";
+"gp296.row.legal" = "Datenschutz und Rechtliches";
+"gp296.row.deleteAll" = "Alles löschen";

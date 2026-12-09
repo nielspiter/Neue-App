@@ -5422,3 +5422,13 @@
 "gp295.balance.surplus" = "Surplus of about %@ kcal a day";
 "gp295.balance.deficit" = "Deficit of about %@ kcal a day";
 "gp295.balance.note" = "Burned is estimated from your entries and weigh-ins, not measured.";
+/* GP-0296: Profile reordered */
+"gp296.group.goals" = "Your plan";
+"gp296.group.me" = "You and the app";
+"gp296.group.data" = "Your data";
+"gp296.group.help" = "Help and legal";
+"gp296.row.goals" = "Goal and daily amounts";
+"gp296.row.settings" = "Display and units";
+"gp296.row.help" = "Help and questions";
+"gp296.row.legal" = "Privacy and legal";
+"gp296.row.deleteAll" = "Delete everything";
