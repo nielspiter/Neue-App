@@ -163,3 +163,5 @@ ein Paket in in-arbeit/ gehört dem, der es dort eingetragen hat. Zugang 2 bitte
 - 2026-12-09 02:18 UTC, Zugang 1: Neuester Wiederwert-Fotosatz: Lauf 48207402311, Commit 0b95e8c1 auf e4wcma (Code c33cfcf1 = mit WW-0173, Kern 532 Qualitätsseite VoiceOver). Bitte statt e411677b nehmen.
 
 - 2026-12-09 03:50 UTC, Zugang 1: Neuester Wiederwert-Fotosatz: Lauf 48220247923, Commit 0e713a07 auf e4wcma (Code 0101aa9e = mit WW-0174 doppelte Ansage weg, WW-0175 Vorauswahl „Teile wählen“). Bitte statt 0b95e8c1 nehmen.
+
+- 2026-12-09 04:48 UTC, Zugang 1: Neuester Wiederwert-Fotosatz: Lauf 48227478504, Commit e5a9846f auf e4wcma (Code 2607225c = mit WW-0177, Tafel ohne schon Online-Teile). Bitte statt 0e713a07 nehmen.
