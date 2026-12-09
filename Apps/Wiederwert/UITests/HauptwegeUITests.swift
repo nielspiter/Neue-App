@@ -220,12 +220,14 @@ final class HauptwegeUITests: XCTestCase {
         main.tap()
         into.append(mainLabel)
         let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        // Lauf 48361210092: auf einem überlasteten Mac hing hier die SpringBoard-Abfrage (30 s) bzw. Safari brauchte länger.
+        // Darum erst auf Safari warten (Zustand der App, keine Abfrage der Oberfläche) und nur zwischendurch nach einer
+        // Systemfrage sehen; insgesamt bis 60 s.
         var opened = false
-        let until = Date().addingTimeInterval(30)
+        let until = Date().addingTimeInterval(60)
         while Date() < until {
+            if safari.wait(for: .runningForeground, timeout: 8) { opened = true; break }
             dismissAlerts()
-            if safari.state == .runningForeground { opened = true; break }
-            _ = safari.wait(for: .runningForeground, timeout: 2)
         }
         XCTAssertTrue(opened, "Börse (Webseite in Safari) nicht geöffnet")
         let onKleinanzeigen = safari.descendants(matching: .any)
