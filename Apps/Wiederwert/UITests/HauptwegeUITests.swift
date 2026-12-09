@@ -150,14 +150,14 @@ final class HauptwegeUITests: XCTestCase {
         XCTAssertGreaterThan(total, 0, "Tafel ohne vorgewählte Felder: \(create.label)")
         try tapButton("Inserate erstellen (", taps: &board)
         // Durchlauf: je Inserat die Einstell-Hilfe mit „Inserat k von n“, dann weiter.
-        var run: [String] = []
+        var steps: [String] = []
         for k in 1...max(total, 1) {
             XCTAssertTrue(app.staticTexts["Inserat \(k) von \(total)"].waitForExistence(timeout: 10),
                           "Fortschritt „Inserat \(k) von \(total)“ fehlt. \(visibleButtons())")
-            if k < total { try tapButton("Weiter zum nächsten", taps: &run) } else { try tapButton("Fertig", taps: &run) }
+            if k < total { try tapButton("Weiter zum nächsten", taps: &steps) } else { try tapButton("Fertig", taps: &steps) }
         }
         XCTAssertTrue(app.buttons["Mehr"].waitForExistence(timeout: 10), "Nach „Fertig“ nicht zurück im Stapel. \(visibleButtons())")
-        report("TafelDurchlauf", board + run, limit: 3 + total + 1,
+        report("TafelDurchlauf", board + steps, limit: 3 + total + 1,
                note: "\(total) Inserate; Kleinanzeigen bei Teil 1 als „schon eingestellt“")
     }
 
