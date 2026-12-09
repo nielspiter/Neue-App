@@ -38,9 +38,11 @@ final class WW0104VoiceOverTests: XCTestCase {
         XCTAssertTrue(stack.contains("stack.more.hint"), "Hinweis am Menü „Mehr“ stimmt")
         XCTAssertTrue(stack.contains(".sectionHeader()"))
         XCTAssertTrue(try source("BoerseAssistantView.swift").contains("Announce.say(Announce.copiedText"))
-        XCTAssertTrue(try source("Quiet.swift").contains("Announce.say(Announce.noticeText(notice))"))
+        // WW-0180: Hinweis-Karten entscheiden über `NoticeSpeech` (Verhalten geprüft in `WW0123AnnounceOnlyNewTests`).
+        XCTAssertTrue(try source("Quiet.swift").contains("NoticeSpeech.decide(notice: notice, announces: announces)"))
         XCTAssertTrue(try source("BulkPriceSheet.swift").contains("Announce.say("))
-        XCTAssertTrue(try source("BoerseBoardSheet.swift").contains("(T(\"board.progress\""), "Fortschritt angesagt (seit WW-0123 nach dem Bildschirmwechsel)")
+        XCTAssertTrue(try source("BoerseBoardSheet.swift").contains("Announce.sayAfterTransition(BoerseBoard.progressText("),
+                      "Fortschritt angesagt (seit WW-0123 nach dem Bildschirmwechsel, Text seit WW-0180 aus `progressText`)")
         XCTAssertTrue(try source("OtherViews.swift").contains(".sectionHeader()"))
         XCTAssertTrue(try source("BoerseSafetyView.swift").contains(".sectionHeader()"))
         XCTAssertTrue(try source("ItemResultView.swift").contains(".wordedSymbol()"))
