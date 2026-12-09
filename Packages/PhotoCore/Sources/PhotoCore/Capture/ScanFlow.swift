@@ -73,6 +73,9 @@ public struct ScanFlowConfig {
     /// Datenblatt der App. Steht dort, wo der Aufbau der App ihn vorsieht (`theme.layout.privacyLine`).
     /// `nil` (Standard) = allgemeiner Satz wie bisher.
     public var capturePrivacyLine: String?
+    /// Wird aufgerufen, wenn die Foto-Prüfung auf dem iPhone die Seite „zu dunkel / unscharf“ zeigt (mit dem Grund).
+    /// Die App kann so z. B. einen Entwurf behalten oder mitzählen. `nil` (Standard) = keine Meldung.
+    public var onPhotoIssue: ((PhotoIssue) -> Void)?
 
     public init(
         title: String,
@@ -95,7 +98,8 @@ public struct ScanFlowConfig {
         depthContext: @escaping (DepthReading) -> [String: String] = { _ in [:] },
         redaction: RedactionConfig? = nil,
         context: @escaping () -> [String: String] = { [:] },
-        capturePrivacyLine: String? = nil
+        capturePrivacyLine: String? = nil,
+        onPhotoIssue: ((PhotoIssue) -> Void)? = nil
     ) {
         self.title = title
         self.tips = tips
@@ -118,6 +122,7 @@ public struct ScanFlowConfig {
         self.redaction = redaction
         self.context = context
         self.capturePrivacyLine = capturePrivacyLine
+        self.onPhotoIssue = onPhotoIssue
     }
 }
 
@@ -540,6 +545,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         if config.checksPhotoQuality, !isShotScan, let issue = images.lazy.compactMap({ PhotoQuality.issue(in: $0) }).first {
             Haptics.warning()
             withAnimation { phase = .quality(images, issue) }
+            config.onPhotoIssue?(issue)
         } else {
             proceed(images)
         }
@@ -805,6 +811,23 @@ struct PhotoProblemView: View {
         }
         .padding(28)
         .screenBackground()
+        .onAppear {
+            // VoiceOver sagt beim Erscheinen den sichtbaren Hinweis an (Überschrift und Tipp, dieselben Texte).
+            guard UIAccessibility.isVoiceOverRunning else { return }
+            let text = Self.announcement(title: title, message: message)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                UIAccessibility.post(notification: .screenChanged, argument: text)
+            }
+        }
+    }
+
+    /// Was VoiceOver beim Erscheinen ansagt: die sichtbare Überschrift und der sichtbare Hinweis, sonst nichts.
+    static func announcement(title: String, message: String) -> String {
+        [title, message]
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .map { text in text.last.map { ".!?…".contains($0) } == true ? text : text + "." }
+            .joined(separator: " ")
     }
 }
 
