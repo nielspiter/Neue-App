@@ -5432,3 +5432,7 @@
 "gp296.row.help" = "Hilfe und Fragen";
 "gp296.row.legal" = "Datenschutz und Rechtliches";
 "gp296.row.deleteAll" = "Alles löschen";
+/* GP-0298: neuer Kopf auf Heute */
+"gp298.calendar.hint" = "Klappt den Monat auf oder wieder zu.";
+"gp298.dayLine.today" = "Heute, %@";
+"gp298.header.hint" = "Wechselt zwischen Monat und Jahr.";

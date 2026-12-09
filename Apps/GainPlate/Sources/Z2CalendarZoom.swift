@@ -83,6 +83,26 @@ enum Z2CalendarZoom {
         }
     }
 
+    /// GP-0298 (Rückmeldung Niels 9.12., Teil 1): Das Kalender-Symbol klappt nur zwischen Woche und Monat; vom Jahr geht
+    /// es wieder zu. Das Jahr erreicht man im Monat über die Überschrift (wie im iPhone-Kalender), falls eingeschaltet.
+    static func toggled(_ zoom: Zoom) -> Zoom { zoom == .week ? .month : .week }
+
+    /// Schalter für die Jahresansicht (Niels: „nur, wenn das Aufklappen sauber geht“). Ab Werk an, abschaltbar.
+    static let yearKey = "gp.calendarYear"
+
+    static func yearOn(defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: yearKey) == nil ? true : defaults.bool(forKey: yearKey)
+    }
+
+    /// Tipp auf die Überschrift: Monat → Jahr (nur mit Schalter), Jahr → Monat; die Woche bleibt Woche.
+    static func headerTapped(_ zoom: Zoom, yearOn: Bool) -> Zoom {
+        switch zoom {
+        case .month: return yearOn ? .year : .month
+        case .year: return .month
+        case .week: return .week
+        }
+    }
+
     /// Aufgeklappt heißt: Monat oder Jahr; „Woche“ ist die bisherige Leiste.
     static func isExpanded(_ zoom: Zoom) -> Bool { zoom != .week }
 

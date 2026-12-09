@@ -150,3 +150,9 @@ enum Z2Balance {
         return parts.joined(separator: ", ")
     }
 }
+
+/// GP-0298 (Rückmeldung Niels 9.12., Teil 1): neuer Kopf auf „Heute“ (Wortmarke mit Kalender-Symbol, darunter zuerst die
+/// Wochenleiste). Gleiche Bedingung wie die Bilanz: neue Oberfläche mit Stufe 2.
+enum Z2TodayHead {
+    static func isOn(defaults: UserDefaults = .standard) -> Bool { Z2Balance.isOn(defaults: defaults) }
+}

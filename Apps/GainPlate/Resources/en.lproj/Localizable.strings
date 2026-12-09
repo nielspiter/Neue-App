@@ -5432,3 +5432,7 @@
 "gp296.row.help" = "Help and questions";
 "gp296.row.legal" = "Privacy and legal";
 "gp296.row.deleteAll" = "Delete everything";
+/* GP-0298: new header on Today */
+"gp298.calendar.hint" = "Expands or collapses the month.";
+"gp298.dayLine.today" = "Today, %@";
+"gp298.header.hint" = "Switches between month and year.";

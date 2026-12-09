@@ -67,26 +67,25 @@ struct NewTodayView: View {
     var body: some View {
         NavigationStack {
             List {
-                headerWithStreak
-                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
-                // GP-0276: In Stufe 2 stehen Foto-Karten gleich unter dem Kopf, damit „Ins Tagebuch eintragen“ nach dem Foto
-                // ohne Scrollen sichtbar ist (Hauptweg 3 Tipps); sonst wie bisher unter der Liste.
-                if Z2CardBook.isOn() { pendingCards }
-                Group {
-                    if calendarOn, Z2CalendarZoom.isExpanded(calendarZoom) {
-                        // GP-0292: aufgeklappter Kalender ohne eigenes Fenster; Tag wählen passiert hier.
-                        Z2CalendarPanel(dates: visibleMeals.map(\.date), selected: day, zoom: $calendarZoom,
-                                        anchor: $calendarAnchor) { picked in
-                            Z2Motion.change {
-                                selectedDay = Calendar.current.isDateInToday(picked) ? nil : Calendar.current.startOfDay(for: picked)
-                            }
-                        }
-                        .surfaceCard()
-                    } else {
-                        weekStrip
-                    }
+                if Z2TodayHead.isOn() {
+                    // GP-0298 (Rückmeldung Niels 9.12., Teil 1): oben Wortmarke mit Kalender-Symbol, darunter zuerst die
+                    // Wochenleiste (Tag wählen, für den man einträgt), dann eine kurze Datumszeile und die Foto-Karten.
+                    topBar
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    calendarRow
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    dayLine
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    if Z2CardBook.isOn() { pendingCards }
+                } else {
+                    headerWithStreak
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    // GP-0276: In Stufe 2 stehen Foto-Karten gleich unter dem Kopf, damit „Ins Tagebuch eintragen“ nach dem Foto
+                    // ohne Scrollen sichtbar ist (Hauptweg 3 Tipps); sonst wie bisher unter der Liste.
+                    if Z2CardBook.isOn() { pendingCards }
+                    calendarRow
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
-                .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 // Schutz-Hinweis wie auf der alten Seite (z. B. nach geänderten Angaben, Definieren ausgeschaltet).
                 SafetyNoticeCard()
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
@@ -370,6 +369,73 @@ struct NewTodayView: View {
                 calendarZoom = shot
             }
         }
+    }
+
+    // MARK: GP-0298 Kopf: Wortmarke, Kalender-Symbol, Wochenleiste
+
+    /// Wochenleiste oder aufgeklappter Monat/Jahr an Ort und Stelle (GP-0292/0298).
+    @ViewBuilder private var calendarRow: some View {
+        if calendarOn, Z2CalendarZoom.isExpanded(calendarZoom) {
+            // Aufgeklappt ohne eigenes Fenster; Tag wählen passiert hier.
+            Z2CalendarPanel(dates: visibleMeals.map(\.date), selected: day, zoom: $calendarZoom,
+                            anchor: $calendarAnchor, inline: Z2TodayHead.isOn()) { picked in
+                Z2Motion.change {
+                    selectedDay = Calendar.current.isDateInToday(picked) ? nil : Calendar.current.startOfDay(for: picked)
+                }
+            }
+            .surfaceCard()
+        } else {
+            weekStrip
+        }
+    }
+
+    /// Ganz oben: Wortmarke, daneben das Kalender-Symbol (klappt den Monat auf und wieder zu), rechts die Serie.
+    private var topBar: some View {
+        HStack(alignment: .center, spacing: style.spacing.xs) {
+            if !typeSize.isAccessibilitySize { Z2HeaderMark() }
+            if calendarOn { calendarToggle }
+            Spacer(minLength: style.spacing.s)
+            if Z2StreakSwitch.shows(streakAllowed: Z2Streak.shows(stage2: Z2Streak.isStage2(), plan: planStore.plan, gate: gate),
+                                    hidden: streakHidden) {
+                Z2StreakChip(dates: visibleMeals.map(\.date))
+            }
+        }
+        .onAppear {
+            if calendarOn, let shot = Z2StoreShots.calendarZoom() {
+                calendarAnchor = day
+                calendarZoom = shot
+            }
+        }
+    }
+
+    /// Kalender-Symbol: Woche ↔ Monat (das Jahr erreicht man im Monat über die Überschrift).
+    private var calendarToggle: some View {
+        Button {
+            Z2Motion.change {
+                if !Z2CalendarZoom.isExpanded(calendarZoom) { calendarAnchor = day }
+                calendarZoom = Z2CalendarZoom.toggled(calendarZoom)
+            }
+        } label: {
+            Image(systemName: Z2CalendarZoom.isExpanded(calendarZoom) ? "calendar.badge.minus" : "calendar")
+                .font(.title3)
+                .foregroundColor(style.primaryText.color)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Z2CalendarZoom.isExpanded(calendarZoom) ? T("gp292.collapse") : T("gp292.expand"))
+        .accessibilityHint(T("gp298.calendar.hint"))
+    }
+
+    /// Kurze Datumszeile unter der Wochenleiste („Heute, Mittwoch, 9. Dezember“).
+    private var dayLine: some View {
+        Text(isToday ? T("gp298.dayLine.today", day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                     : day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+            .font(.title3.weight(.bold))
+            .foregroundColor(style.primaryText.color)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 
     /// GP-0181: Kalender zum Zoomen und wochenweises Blättern der Leiste, nur Stufe 2.
