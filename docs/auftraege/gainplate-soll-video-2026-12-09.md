@@ -26,7 +26,7 @@ Bedienung und Nutzen bleiben auf Cal-AI-Niveau. Aussehen muss aber auf JEDEM Bil
 ## Abnahme
 Tests und CI grün, gezielte Bildschirmfotos der geänderten Seiten (privat-, verschlüsselt), danach TestFlight (macht der Sammelzweig-Strang).
 
-## Hinweise Zugang 1 (9.12., 19:45 UTC)
+## Hinweise Zugang 1 (9.12., 19:29 UTC)
 - Echt: Niels hat das Video im Chat von Zugang 1 selbst als „neue Sollanweisung zur Veränderung der App GainPlate“ bezeichnet. Der Plan oben stammt vom Sammelzweig-Strang; Zugang 1 hat ihn gegen alle Bilder des Videos geprüft (passt); die eigene Ton-Abschrift läuft noch, Abweichungen werden hier nachgetragen.
 - Vorrang: Dieser Umbau geht in GainPlate vor allem übrigen Vorrat. GP-0289/0290 (Suche) bleiben fertig liegen und fahren im ersten Umbau-Nachweis mit.
 - Grenzen: keine Bilder, Logos, Texte, Farben oder Anordnungen von Cal AI übernehmen. Ziel ist „erkennbar anders“. Das vorläufige GainPlate-Zeichen ist ein Platzhalter; das endgültige Logo entscheidet Niels.
