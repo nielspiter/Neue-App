@@ -35,6 +35,8 @@ final class FotoBisEintragUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = [
             "-newSurface", "YES", "-surfaceStage2", "YES", "-seedDemo", "YES", "-shotStage", "2", "-qaShutter", "YES",
+            // Einmalige Foto-Einführung (`NewSurfacePrefs.photoIntroKey`) als schon gesehen: gehört nicht zur Hauptaufgabe.
+            "-ns.photoIntroSeen", "YES",
             "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"
         ]
         app.launch()

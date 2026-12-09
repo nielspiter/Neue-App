@@ -84,8 +84,8 @@ final class NewSurfaceTourUITests: XCTestCase {
     func testEintragenBlattStufe2HatTaetigkeitswoerter() throws {
         let app = launchNewSurface(stage2: true)
         XCTAssertTrue(element(app, tabToday).waitForExistence(timeout: 20))
-        var scan = app.buttons[scanLabel]
-        if !scan.exists { scan = app.buttons[scanShort] }
+        // Ohne Zugang (`-shotFree`) heißt der Mittelknopf „Essen fotografieren, gehört zu Premium“ (`pay5.scan.a11y`).
+        let scan = button(startingWith: scanLabel, in: app)
         XCTAssertTrue(scan.waitForExistence(timeout: 10), "Mittelknopf (Foto/Plus) nicht gefunden")
         scan.tap()
         XCTAssertTrue(app.staticTexts[sheetTitle].waitForExistence(timeout: 10), "Blatt „Eintragen“ öffnet nicht")
