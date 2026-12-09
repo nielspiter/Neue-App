@@ -751,3 +751,10 @@ Anlass: Inhaber am 3.12. 19:50 UTC: viel mehr Apps viel schneller, um das Gesch�
 - Gegenmaßnahme (schon umgesetzt von Teil 1/GainPlate-Strang, jetzt im Handbuch Teil E): Einmischen immer mit [skip ci], wartende Läufe per force-cancel beenden.
 - Optimierung heute (Berichtszeile): „Einmischen ohne zweiten Mac-Lauf: spart bis zu 9 Mac-Läufe am Tag, Wiederwert-Prüfungen warten nicht mehr.“
 - Verbrauch (Schätzung): Konto 1 nahe Reserve bis Reset Mi 11:00 Wien; keine bezahlten KI-Läufe in dieser Runde.
+
+## 2026-12-09 Schleifen-Runde (12:21 UTC, jetzt in „Apps · Koordination · Teil 1“)
+- Fragebogen: bogen/aktuell Durchlauf 11 (Version 81, unverändert seit 6.12.), keine Abgabe runde-11, keine neuen hilfe-Einträge seit 5.12. Nichts auszuwerten.
+- Standard-Zweig: claude/project-thread-hebc7k; Karte e-startpunkt ist nicht mehr im Bogen.
+- Termine: kein Termin in 3 Tagen (17.12. gebaut). Stränge melden laufend: GP-0286 und WW-0188 im Nachweis, Kern-Runde 4 (PR 575) in e4wcma, PR 576 nach rszyxa wartet auf die nächste GP-Fotoablage.
+- Cal-AI-Original (Drive 1y_LCbT806JkHO4gso6w8GLdK0Hb8PRNQ): lesbar (mp4, 93 MB, Aufnahme 3.12.). Auswertung bisher nicht im Repo gefunden. Nicht in dieser Runde (zu groß für einen Sparschritt ohne Unteragent); Vorschlag für die Überplanung: Bildfolge alle 5 s auswerten, nur Abläufe und Tippzahlen, keine Bilder oder Texte übernehmen (Masterplan bleibt Grundlage).
+- Geschäftsadresse-Karte (bis 14.12.), Gewerbe-Anleitung (bis 15.12.), Übergabe 15/15: noch offen, Frist nicht in dieser Runde.
