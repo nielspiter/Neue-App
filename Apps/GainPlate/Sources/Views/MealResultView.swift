@@ -148,6 +148,8 @@ struct MealResultView: View {
             // Ziel aus „Eintragen“ ist übernommen; der nächste Mittel-Knopf startet wieder bei heute.
             _ = PhotoTarget.take()
             name = analysis.mealName
+            // GP-0272: aus einer Karte geöffnet zählt die Aufnahmezeit als „Stand“, nicht das Öffnen.
+            if let started = Z2CardBook.takeResumedStart() { analyzedAt = started }
             // Ein Ergebnis ist da: kein Rettungsweg beim Schließen (G-16).
             ScanRescue.shared.draft.resultShown()
             // Nur Bildschirmfotos (`-shotBook YES`): wie ein Tipp auf „Ins Tagebuch eintragen“, echte Buchung.
