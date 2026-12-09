@@ -98,6 +98,8 @@ struct BoerseAssistantView: View {
     var extraPhotos: [Data] = []
     /// WW-0179: direkt geöffnet (nach „Inserat weitergeben“): Knopf „Andere Börse wählen“ führt zur Börsen-Karte zurück.
     var onOtherBoerse: (() -> Void)? = nil
+    /// WW-0182: Merkt sich die Börse als „zuletzt benutzt“ (selbst gewählt); die Häkchen-Tafel setzt `false`.
+    var remembersChoice = true
 
     /// Zuletzt mit dem großen Knopf kopiertes Feld (gespeichert in `BoerseProgress`, 24 Stunden).
     @State private var lastCopied: BoerseField?
@@ -193,7 +195,7 @@ struct BoerseAssistantView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             // WW-0179: Diese Börse ist jetzt die zuletzt benutzte (nächstes „Inserat weitergeben“ öffnet sie direkt).
-            BoerseDirect.remember(boerse.id)
+            if remembersChoice { BoerseDirect.remember(boerse.id) }
             lastCopied = BoerseProgress.lastCopied(owner: owner, now: .now)
             // W-12: Liegt noch ein eigener Text eines anderen Teils oder einer anderen Börse darin, wird er entfernt.
             HandoverClipboard.enter(owner: owner)
@@ -256,7 +258,7 @@ struct BoerseAssistantView: View {
             // der App auf, kommt sie bei der Rückkehr (die App meldet beim Absprung womöglich noch „aktiv“).
             if let text = BoerseAssistantAnnounce.text(notice: photoNotice.map(Announce.noticeText), opening: result, boerse: boerse.name) {
                 // WW-0166: Ging App oder Webseite auf, verlässt man die App: Ansage bei der Rückkehr.
-                if result == .failed { Announce.say(text) } else { pendingOpenSay = text }
+                if BoerseAssistantAnnounce.speaksNow(opening: result) { Announce.say(text) } else { pendingOpenSay = text }
             }
         }
     }
@@ -392,6 +394,10 @@ struct BoerseAssistantView: View {
 
 /// WW-0164: Was VoiceOver nach dem Antippen von „Fotos ablegen und Börse öffnen“ hört (reine Regel für Tests).
 enum BoerseAssistantAnnounce {
+    /// WW-0166/0180: Ging nichts auf, bleibt die App vorn: sofort sagen. Öffnete App oder Webseite, verlässt man die
+    /// App: erst bei der Rückkehr sagen.
+    static func speaksNow(opening: PlatformOpening) -> Bool { opening == .failed }
+
     static func text(notice: String?, opening: PlatformOpening, boerse: String) -> String? {
         let open: String?
         switch opening {

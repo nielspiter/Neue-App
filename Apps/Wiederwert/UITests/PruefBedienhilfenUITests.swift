@@ -1,0 +1,142 @@
+// WW-0181: Gerätepunkte im Simulator vorbereiten (Auftrag Steuerung 9.12., Bewertung: A19 nur am Gerät belegt).
+//  1. Bedienhilfen-Prüfung von Apple (`performAccessibilityAudit`, iOS 17) auf den Hauptseiten der neuen Oberfläche, je in
+//     hell, dunkel und größter Schrift. Erste Fassung: nur Befunde sammeln und am Ende als „QA-A11Y …“-Zeilen ausgeben
+//     (kein Abbruch), damit die vollständige Liste in einem Lauf sichtbar wird; behoben wird in einem eigenen Paket.
+//  2. Beenden während der Auswertung: App wird beim Warten auf das Ergebnis beendet und neu gestartet; sie muss sauber
+//     im Stapel starten, ohne hängenden Zustand.
+// Start mit `-qaReset YES`, Kamera `-qaShutter YES`, Beispiel-Ergebnis ohne Netz. Eigenes Ziel, nicht in der normalen CI.
+import XCTest
+
+@MainActor
+/// Name mit „Pruef“: Die Klasse läuft nach den anderen (alphabetisch), damit ihre Zusammenfassung am Ende des Protokolls
+/// steht (die CI behält nur die letzten Zeilen).
+final class PruefBedienhilfenUITests: XCTestCase {
+    private var app: XCUIApplication!
+    nonisolated(unsafe) private static var lines: [String] = []  // Zählzeilen je Seite und Aussehen
+    nonisolated(unsafe) private static var types: [String: Int] = [:]  // Befunde je Art
+    nonisolated(unsafe) private static var details: [String] = []  // verschiedene Befunde, höchstens 25 ausgegeben
+
+    override func setUpWithError() throws {
+        continueAfterFailure = true
+    }
+
+    /// Reiter der Menüleiste (Kern, `TabShell`): kommen auf jeder Seite vor und sind Sache des Kerns; einmal zählen reicht.
+    private static let tabLabels: Set<String> = ["„Stapel“", "„Angebot prüfen“", "„Fotografieren“", "„Einnahmen“", "„Profil“"]
+
+    override class func tearDown() {
+        // WW-0184: knapp, damit möglichst viele Einzelbefunde in die 80 Zeilen passen, die die CI behält.
+        let total = lines.compactMap { line -> Int? in
+            guard let range = line.range(of: ": "), let count = Int(line[range.upperBound...].prefix { $0.isNumber }) else { return nil }
+            return count
+        }.reduce(0, +)
+        print("QA-A11Y-SUMME \(total) Befunde; " + lines.filter { $0.hasPrefix("Beenden") }.joined())
+        for (type, count) in types.sorted(by: { $0.value > $1.value }) { print("QA-A11Y-ARTEN \(type): \(count)") }
+        let own = details.filter { detail in !tabLabels.contains { detail.contains("– \($0) (") } }
+        for detail in own.prefix(45) { print("QA-A11Y-BEFUND " + detail) }
+        if own.count > 45 { print("QA-A11Y-BEFUND … und \(own.count - 45) weitere") }
+        super.tearDown()
+    }
+
+    private enum Look: String, CaseIterable { case hell, dunkel, xxl }
+
+    private func launch(_ look: Look, reset: Bool = true) {
+        app = XCUIApplication()
+        var args = ["-newSurface", "YES", "-shotStage", "2", "-qaShutter", "YES", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+        if reset { args += ["-qaReset", "YES"] }
+        switch look {
+        case .hell: args += ["-AppleInterfaceStyle", "Light"]
+        case .dunkel: args += ["-AppleInterfaceStyle", "Dark"]
+        case .xxl: args += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        }
+        app.launchArguments = args
+        app.launch()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30))
+    }
+
+    // MARK: 1. Bedienhilfen-Prüfung
+
+    func testBedienhilfenHell() throws { try auditMainScreens(.hell) }
+    func testBedienhilfenDunkel() throws { try auditMainScreens(.dunkel) }
+    func testBedienhilfenGroessteSchrift() throws { try auditMainScreens(.xxl) }
+
+    private func auditMainScreens(_ look: Look) throws {
+        launch(look)
+        try audit("Stapel-leer", look)
+        // Erstes Teil bis zum Ergebnis.
+        try tap("Teil fotografieren")
+        try tap("Einverstanden")
+        try audit("Kamera", look)
+        try tap("Foto aufnehmen")
+        XCTAssertTrue(button(startingWith: "Inserat weitergeben").waitForExistence(timeout: 30), "kein Ergebnis")
+        try audit("Ergebnis", look)
+        // Über die Karte in die Einstell-Hilfe einer Börse.
+        try tap("Inserat weitergeben")
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Kleinanzeigen", "offen")).firstMatch
+        if row.waitForExistence(timeout: 10) {
+            var swipes = 0
+            while !row.isHittable && swipes < 8 { app.swipeUp(); swipes += 1 }
+            row.tap()
+            if app.staticTexts["Bei Kleinanzeigen einstellen"].waitForExistence(timeout: 10) { try audit("Einstell-Hilfe", look) }
+        }
+        // Profil.
+        app.terminate()
+        launch(look, reset: false)
+        if button(startingWith: "Profil").waitForExistence(timeout: 10) {
+            button(startingWith: "Profil").tap()
+            try audit("Profil", look)
+        }
+    }
+
+    /// Prüft die sichtbare Seite und merkt jeden Befund als Zeile; nichts wird übergangen, nichts bricht ab.
+    private func audit(_ screen: String, _ look: Look) throws {
+        var found = 0
+        try app.performAccessibilityAudit(for: .all) { issue in
+            found += 1
+            Self.types[issue.compactDescription, default: 0] += 1
+            let element = issue.element.map { "„\($0.label)“" } ?? "ohne Element"
+            let detail = "\(issue.compactDescription) – \(element.prefix(70)) (\(screen))"
+            if !Self.details.contains(detail) { Self.details.append(detail) }
+            return true  // erst sammeln (siehe Kopf), nicht abbrechen
+        }
+        Self.lines.append("\(look.rawValue) \(screen): \(found) Befund(e)")
+    }
+
+    // MARK: 2. Beenden während der Auswertung
+
+    func testBeendenWaehrendDerAuswertung() throws {
+        launch(.hell)
+        try tap("Teil fotografieren")
+        try tap("Einverstanden")
+        try tap("Foto aufnehmen")
+        // Das Beispiel-Ergebnis braucht rund 2,6 s; jetzt mitten in der Auswertung beenden.
+        app.terminate()
+        launch(.hell, reset: false)
+        let back = button(startingWith: "Teil fotografieren").waitForExistence(timeout: 20)
+            || button(startingWith: "Nächstes Teil fotografieren").exists || button(startingWith: "Fotografieren").exists
+        XCTAssertTrue(back, "Nach dem Beenden nicht sauber im Stapel. \(app.buttons.allElementsBoundByIndex.prefix(20).map(\.label))")
+        XCTAssertFalse(button(startingWith: "Inserat weitergeben").exists, "kein halbes Ergebnis offen")
+        // Und es geht normal weiter: neues Foto bis zum Ergebnis.
+        var path: [String] = []
+        for label in ["Teil fotografieren", "Fotografieren", "Foto aufnehmen"] {
+            let b = button(startingWith: label)
+            if b.waitForExistence(timeout: 5), b.isHittable { b.tap(); path.append(label) }
+            if button(startingWith: "Inserat weitergeben").exists { break }
+        }
+        XCTAssertTrue(button(startingWith: "Inserat weitergeben").waitForExistence(timeout: 30), "nach Neustart kein Ergebnis: \(path)")
+        Self.lines.append("Beenden während der Auswertung: Neustart sauber, danach Ergebnis über \(path.joined(separator: " → "))")
+    }
+
+    // MARK: Bausteine
+
+    private func button(startingWith prefix: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
+    }
+
+    private func tap(_ prefix: String) throws {
+        let b = button(startingWith: prefix)
+        XCTAssertTrue(b.waitForExistence(timeout: 15), "„\(prefix)“ fehlt")
+        var swipes = 0
+        while b.exists && !b.isHittable && swipes < 8 { app.swipeUp(); swipes += 1 }
+        b.tap()
+    }
+}

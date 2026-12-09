@@ -510,7 +510,8 @@
 "boerse.assist.listedToggle" = "Listed on %@";
 "boerse.assist.again" = "Start over";
 "boerse.assist.other" = "Choose another marketplace";
-"boerse.assist.opened" = "Listing helper for %@ opened.";
+"boerse.assist.opened" = "Listing helper for %@ opened. To choose another marketplace, use the button just below.";
+"boerse.assist.otherSaid" = "Back to all marketplaces for this item.";
 "boerse.assist.copied" = "Copied";
 /* WW-0103 */
 "boerse.assist.more" = "Show more";

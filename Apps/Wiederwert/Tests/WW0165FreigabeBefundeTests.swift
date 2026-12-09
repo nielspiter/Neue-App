@@ -29,11 +29,17 @@ final class WW0165FreigabeBefundeTests: XCTestCase {
         let app = try file("APP.md")
         XCTAssertTrue(app.contains("`stream`, Wert true"))  // WW-0171: Schreibweise, die die Datenblatt-Prüfung erkennt
         XCTAssertTrue(app.contains("| Art der Auswertung (`mode` = `check_offer`) | nur bei „Angebot prüfen“ | Vermittler → KI-Dienst |"))
-        let manifest = try file("Resources/PrivacyInfo.xcprivacy")
-        for key in ["NSPrivacyAccessedAPICategoryFileTimestamp", "C617.1", "NSPrivacyCollectedDataTypeOtherUserContent",
-                    "NSPrivacyCollectedDataTypeDeviceID"] {
-            XCTAssertTrue(manifest.contains(key), key)
-        }
+        // WW-0180: Manifest als Eigenschaftsliste gelesen (Aufbau statt Wortsuche).
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Resources/PrivacyInfo.xcprivacy")
+        let plist = try XCTUnwrap(try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
+        let apis = try XCTUnwrap(plist["NSPrivacyAccessedAPITypes"] as? [[String: Any]])
+        let timestamp = try XCTUnwrap(apis.first { $0["NSPrivacyAccessedAPIType"] as? String == "NSPrivacyAccessedAPICategoryFileTimestamp" },
+                                      "Dateizeit-Zugriff fehlt")
+        XCTAssertTrue((timestamp["NSPrivacyAccessedAPITypeReasons"] as? [String] ?? []).contains("C617.1"))
+        let collected = try XCTUnwrap(plist["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
+        let types = Set(collected.compactMap { $0["NSPrivacyCollectedDataType"] as? String })
+        XCTAssertTrue(types.isSuperset(of: ["NSPrivacyCollectedDataTypeOtherUserContent", "NSPrivacyCollectedDataTypeDeviceID"]), "\(types)")
     }
 
     // „Fotos sortieren ohne Sackgasse“ prüft seit WW-0170 das Verhalten (`WW0170LueckenTests.testHinweisNurSolangeArtikelDa`).
