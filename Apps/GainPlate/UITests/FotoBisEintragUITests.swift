@@ -52,6 +52,9 @@ final class FotoBisEintragUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30))
         shot(app, "privat-tipps-00-start")
+        // Einträge auf „Heute“ vor dem Foto (Zeilen mit „geschätzt“); danach muss einer mehr dastehen.
+        _ = first(app, middle, timeout: 20)
+        let entriesBefore = estimatedEntries(app)
 
         var taps: [String] = []
         var extra: [String] = []
@@ -105,11 +108,21 @@ final class FotoBisEintragUITests: XCTestCase {
         taps.append(save.label)
         save.tap()
 
-        let reached = first(app, goals, timeout: 20) != nil
+        // Gespeichert: Entweder zeigt die Ergebnis-Seite den gespeicherten Zustand, oder der Ablauf ist zurück auf „Heute“
+        // (aus einer Karte geöffnet schließt er nach dem Eintragen, Lauf 48219118937) und dort steht ein Eintrag mehr.
+        var reached = false
+        let savedEnd = Date().addingTimeInterval(20)
+        while !reached, Date() < savedEnd {
+            if first(app, goals, timeout: 1) != nil { reached = true; break }
+            let back = first(app, [book, openPending], timeout: 0.5) == nil
+            if back, estimatedEntries(app) > entriesBefore { reached = true }
+        }
+        let entriesAfter = estimatedEntries(app)
         shot(app, "privat-tipps-ziel")
 
         let summary = "QA-TIPPS \(taps.count): " + taps.joined(separator: " → ")
             + (extra.isEmpty ? "" : " (einmalig dazu: " + extra.joined(separator: ", ") + ")")
+            + " · Einträge Heute \(entriesBefore) → \(entriesAfter)"
         print(summary)
         let note = XCTAttachment(string: summary)
         note.name = "privat-tipps"
@@ -122,6 +135,11 @@ final class FotoBisEintragUITests: XCTestCase {
     }
 
     // MARK: Hilfen
+
+    /// Zahl der geschätzten Einträge auf „Heute“ (Zeilen, deren Vorlesetext „geschätzt“ enthält).
+    private func estimatedEntries(_ app: XCUIApplication) -> Int {
+        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", ", geschätzt,")).count
+    }
 
     /// Erster treffbarer Knopf, dessen Beschriftung mit einem der Anfänge beginnt.
     private func first(_ app: XCUIApplication, _ prefixes: [String], timeout: TimeInterval) -> XCUIElement? {
