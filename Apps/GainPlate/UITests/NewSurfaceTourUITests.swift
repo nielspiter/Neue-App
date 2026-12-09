@@ -32,7 +32,9 @@ final class NewSurfaceTourUITests: XCTestCase {
             "-newSurface", "YES", "-seedDemo", "YES", "-shotStage", "2",
             "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"
         ]
-        if stage2 { app.launchArguments += ["-surfaceStage2", "YES"] }
+        // GP-0263: In Stufe 2 öffnet die Mitte mit Zugang die Kamera (GP-0245). `-shotFree YES` nimmt den Zugang der
+        // Bildschirmfotos weg, damit die Mitte wie ohne Abo das Blatt „Eintragen“ öffnet, das diese Tests prüfen.
+        if stage2 { app.launchArguments += ["-surfaceStage2", "YES", "-shotFree", "YES"] }
         app.launch()
         return app
     }

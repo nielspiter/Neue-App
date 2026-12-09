@@ -1,0 +1,126 @@
+// GP-0263 (Bewertung 8.12. 19:45, Lücke 2; Vorbild WW-0172): Der Foto-Hauptweg der neuen Oberfläche, Stufe 2, im Simulator:
+// Mitte → Kamera → Auslöser → Ergebnis → „Ins Tagebuch eintragen“. Gezählt werden die Tipps bis zum gespeicherten Eintrag,
+// mit fester Grenze (SOLL „Hauptaufgabe mit Tippern“, G-23: höchstens drei Aktionen).
+// Kamera über `-qaShutter YES` (Kern, nur Debug): Der Auslöser liefert das Beispielfoto. Ausgewertet wird ohne Netz mit dem
+// Beispiel-Ergebnis der App (`DemoMeal.json`; ohne Vermittler-Adresse nimmt der Kern es statt einer Anfrage).
+// `-shotStage 2` gibt wie bei den Bildschirmfotos Zugang (`PremiumGate.premiumForShots`), damit die Mitte die Kamera öffnet.
+// Eigenes Ziel `GainPlateUITests` mit eigenem Schema: läuft nicht im normalen Bau und nicht in der CI-Prüfung.
+// Nur vorhandene Beschriftungen (Deutsch, `Resources/de.lproj` und Kern); keine zusätzlichen Kennungen in der App.
+import XCTest
+
+@MainActor
+final class FotoBisEintragUITests: XCTestCase {
+    /// Mittelknopf (`scan.title`, Vorlesetext) bzw. Wort darunter (`scan.short`).
+    private let middle = ["Essen fotografieren", "Foto"]
+    /// Einmalige Zustimmung vor dem ersten Foto (`consent.agree`, Kern). Zählt nicht zu den Tipps der Hauptaufgabe,
+    /// steht aber in der Protokollzeile.
+    private let consent = "Einverstanden"
+    /// Auslöser (`capture.shutter`, Kern).
+    private let shutter = "Foto aufnehmen"
+    /// Nur falls mehrere Fotos eingeschaltet sind (ab Werk aus): „Jetzt auswerten“ (`capture.analyze`, Kern).
+    private let analyze = "Jetzt auswerten"
+    /// Buchen im Ergebnis (`book4.log`).
+    private let book = "Ins Tagebuch eintragen"
+    /// Gespeichert: „Heute ansehen“ (`book4.result.showDay`), „Fertig“ (`result.done`) oder die Erinnerungs-Frage
+    /// nach der ersten Mahlzeit (`rem.ask.no`).
+    private let goals = ["Heute ansehen", "Fertig", "Nein, danke"]
+    /// SOLL „Hauptaufgabe mit Tippern“: Foto = 3 (Mitte, Auslöser, Eintragen), seit GP-0245.
+    private let maxTaps = 3
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    func testFotoBisEintrag() throws {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-newSurface", "YES", "-surfaceStage2", "YES", "-seedDemo", "YES", "-shotStage", "2", "-qaShutter", "YES",
+            "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"
+        ]
+        app.launch()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30))
+        shot(app, "privat-tipps-00-start")
+
+        var taps: [String] = []
+        var extra: [String] = []
+
+        // 1. Mitte
+        let mid = try XCTUnwrap(first(app, middle, timeout: 20), "Mittelknopf nicht gefunden")
+        mid.tap()
+        taps.append(mid.label)
+        shot(app, "privat-tipps-01-mitte")
+
+        // Einmalige Zustimmung (falls noch nicht gegeben): nicht Teil der Hauptaufgabe.
+        if let agree = first(app, [consent], timeout: 5) {
+            agree.tap()
+            extra.append(agree.label)
+        }
+
+        // 2. Auslöser
+        let trigger = try XCTUnwrap(first(app, [shutter], timeout: 20), "Auslöser nicht gefunden (Kern `-qaShutter`?)")
+        XCTAssertTrue(trigger.isEnabled, "Auslöser gesperrt; `-qaShutter YES` wirkt nicht")
+        trigger.tap()
+        taps.append(trigger.label)
+        shot(app, "privat-tipps-02-ausloeser")
+
+        // Nur bei eingeschalteten Zusatzfotos nötig; ab Werk wertet der Kern nach dem ersten Foto selbst aus.
+        if let go = first(app, [analyze], timeout: 3) {
+            go.tap()
+            taps.append(go.label)
+        }
+
+        // 3. Eintragen
+        let save = try XCTUnwrap(first(app, [book], timeout: 60), "„\(book)“ erscheint nicht (Ergebnis?)")
+        shot(app, "privat-tipps-03-ergebnis")
+        save.tap()
+        taps.append(save.label)
+
+        let reached = first(app, goals, timeout: 20) != nil
+        shot(app, "privat-tipps-ziel")
+
+        let summary = "QA-TIPPS \(taps.count): " + taps.joined(separator: " → ")
+            + (extra.isEmpty ? "" : " (einmalig dazu: " + extra.joined(separator: ", ") + ")")
+        print(summary)
+        let note = XCTAttachment(string: summary)
+        note.name = "privat-tipps"
+        note.lifetime = .keepAlways
+        add(note)
+
+        XCTAssertTrue(reached, "Eintrag nicht gespeichert (kein „Heute ansehen“, „Fertig“ oder „Nein, danke“). \(summary)")
+        XCTAssertTrue(taps.contains(shutter), "Auslöser wurde nicht benutzt. \(summary)")
+        XCTAssertLessThanOrEqual(taps.count, maxTaps, summary)
+    }
+
+    // MARK: Hilfen
+
+    /// Erster treffbarer Knopf, dessen Beschriftung mit einem der Anfänge beginnt.
+    private func first(_ app: XCUIApplication, _ prefixes: [String], timeout: TimeInterval) -> XCUIElement? {
+        let end = Date().addingTimeInterval(timeout)
+        repeat {
+            dismissAlerts()
+            for prefix in prefixes {
+                let match = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).allElementsBoundByIndex
+                    .first { $0.exists && $0.isHittable }
+                if let match { return match }
+            }
+            _ = app.buttons.firstMatch.waitForExistence(timeout: 0.5)
+        } while Date() < end
+        return nil
+    }
+
+    /// Systemabfragen (Mitteilungen, Fotos) schließen, ohne etwas zu erlauben.
+    private func dismissAlerts() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for label in ["Nicht erlauben", "Don’t Allow", "Don't Allow"] {
+            let button = springboard.alerts.buttons[label]
+            if button.exists { button.tap() }
+        }
+    }
+
+    private func shot(_ app: XCUIApplication, _ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}
