@@ -106,6 +106,8 @@ struct ItemResultView: View {
     @State private var scrollToPriceTick = 0
     /// WW-0079: Der Knopf „Inserat weitergeben“ führt zur Karte „Bei den Börsen einstellen“.
     @State private var scrollToBoersenTick = 0
+    /// WW-0179: direkt geöffnete Einstell-Hilfe einer Börse (genau eine gewählt oder zuletzt benutzt).
+    @State private var directBoerse: Boerse.ID?
     /// WW-0079: Der Preis wurde beim Öffnen vorgewählt (nicht vom Verkäufer); bis zur ersten eigenen Wahl steht das dabei.
     @State private var pricePreselected = false
     /// Vom Verkäufer getippte Größe: geht lokal in alle Entwürfe, ohne neue Auswertung (Astra 4, E6).
@@ -209,6 +211,18 @@ struct ItemResultView: View {
             }
             .navigationDestination(item: $nextOpenItem) { next in
                 StackItemView(item: next).id(next.id)
+            }
+            .navigationDestination(item: $directBoerse) { id in
+                if let savedItem {
+                    BoerseAssistantView(boerse: Boerse.find(id), item: savedItem, confirmed: confirmed, edits: edits,
+                                        editsOwner: savedItem.id,
+                                        extraPhotos: BoerseResultCard.extraPhotos(from: photos, surfaceOn: NewSurface.isOn),
+                                        onOtherBoerse: {
+                                            // Zurück zum Ergebnis und zur Karte mit allen gewählten Börsen.
+                                            directBoerse = nil
+                                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { scrollToBoersenTick += 1 }
+                                        })
+                }
             }
             .navigationDestination(isPresented: $showPlan) {
                 if let savedItem { SellPlanView(item: savedItem) }
@@ -1085,6 +1099,12 @@ struct ItemResultView: View {
            savedItem != nil {
             applyDecision()
             applyShipping()
+            // WW-0179: Ist klar, welche Börse gemeint ist, öffnet ihre Einstell-Hilfe direkt (ein Tipp statt zwei).
+            if let id = BoerseDirect.target(chosen: BoerseSetup.load().chosen, last: BoerseDirect.last(), surfaceOn: newSurface) {
+                directBoerse = id
+                Announce.sayAfterTransition(BoerseDirect.announcement(Boerse.find(id).name))
+                return
+            }
             scrollToBoersenTick += 1
             return
         }

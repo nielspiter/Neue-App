@@ -96,6 +96,8 @@ struct BoerseAssistantView: View {
     /// Weitere Fotos der Aufnahme (ohne das Hauptfoto), wo sie noch vorliegen (WW-0073). Aus dem Stapel heraus gibt es sie nicht
     /// mehr (ein Teil speichert nur ein Foto): Dann legt der Assistent das Übergabefoto des Teils ab.
     var extraPhotos: [Data] = []
+    /// WW-0179: direkt geöffnet (nach „Inserat weitergeben“): Knopf „Andere Börse wählen“ führt zur Börsen-Karte zurück.
+    var onOtherBoerse: (() -> Void)? = nil
 
     /// Zuletzt mit dem großen Knopf kopiertes Feld (gespeichert in `BoerseProgress`, 24 Stunden).
     @State private var lastCopied: BoerseField?
@@ -132,6 +134,10 @@ struct BoerseAssistantView: View {
                     .textRole(.note)
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
+                // WW-0179: Nach dem direkten Öffnen bleibt jede andere Börse sichtbar mit einem Tipp erreichbar.
+                if let onOtherBoerse {
+                    TextButton(T("boerse.assist.other"), systemImage: "arrow.left.arrow.right") { onOtherBoerse() }
+                }
                 // WW-0081: Direkt bei eBay (nur sichtbar, wenn eBay-Schlüssel und Vermittler bereit sind).
                 if boerse.id == .ebay { EbayConnectCard(item: item) }
                 if boerse.setsTitleItself {
@@ -186,6 +192,8 @@ struct BoerseAssistantView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
+            // WW-0179: Diese Börse ist jetzt die zuletzt benutzte (nächstes „Inserat weitergeben“ öffnet sie direkt).
+            BoerseDirect.remember(boerse.id)
             lastCopied = BoerseProgress.lastCopied(owner: owner, now: .now)
             // W-12: Liegt noch ein eigener Text eines anderen Teils oder einer anderen Börse darin, wird er entfernt.
             HandoverClipboard.enter(owner: owner)
