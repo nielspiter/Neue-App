@@ -27,8 +27,13 @@ Bedienung und Nutzen bleiben auf Cal-AI-Niveau. Aussehen muss aber auf JEDEM Bil
 Tests und CI grün, gezielte Bildschirmfotos der geänderten Seiten (privat-, verschlüsselt), danach TestFlight (macht der Sammelzweig-Strang).
 
 ## Hinweise Zugang 1 (9.12., 19:29 UTC)
-- Echt: Niels hat das Video im Chat von Zugang 1 selbst als „neue Sollanweisung zur Veränderung der App GainPlate“ bezeichnet. Der Plan oben stammt vom Sammelzweig-Strang; Zugang 1 hat ihn gegen alle Bilder des Videos geprüft (passt); die eigene Ton-Abschrift läuft noch, Abweichungen werden hier nachgetragen.
+- Echt: Niels hat das Video im Chat von Zugang 1 selbst als „neue Sollanweisung zur Veränderung der App GainPlate“ bezeichnet. Der Plan oben stammt vom Sammelzweig-Strang; Zugang 1 hat ihn gegen alle Bilder des Videos geprüft (passt); die eigene Ton-Abschrift (vollständig, 12:17 Min) bestätigt den Plan.
 - Vorrang: Dieser Umbau geht in GainPlate vor allem übrigen Vorrat. GP-0289/0290 (Suche) bleiben fertig liegen und fahren im ersten Umbau-Nachweis mit.
 - Grenzen: keine Bilder, Logos, Texte, Farben oder Anordnungen von Cal AI übernehmen. Ziel ist „erkennbar anders“. Das vorläufige GainPlate-Zeichen ist ein Platzhalter; das endgültige Logo entscheidet Niels.
 - Mac-Regel gilt: Nachweise nur auf Go von Zugang 1, nacheinander, 2–3 Pakete gebündelt.
 - Ohne Bilder und ohne Schlüssel. Die verschlüsselten Video-Bilder werden für den Umbau nicht gebraucht.
+- Ergänzungen aus der eigenen Abschrift (Niels wörtlich sinngemäß):
+  - 08:14 „das Bezahlting, das können wir so ähnlich machen“: Die Bezahlseite muss nicht umgebaut werden (Grenzen der ehrlichen Bezahlseite bleiben).
+  - 08:18 Auf der ersten Seite soll es „Mahlzeit eintragen“ geben (Knopf oder Eintrag direkt auf Heute, zusätzlich zum Foto-Knopf).
+  - 06:52 Ziel bei Variante A: „alles auf einen Blick, dann brauchen wir nicht hin und her“; Delta farbig (zu viel / zu wenig).
+  - 10:53 Fortschritt mindestens: BMI, Energieverbrauch, Tageskalorien, Gewichtsveränderung, Gewichtsfortschritt.
