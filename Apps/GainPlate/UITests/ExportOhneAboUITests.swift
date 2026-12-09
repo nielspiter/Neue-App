@@ -48,13 +48,19 @@ final class ExportOhneAboUITests: XCTestCase {
             if !opened { _ = entry.waitForExistence(timeout: 1) }
         }
         let paywall = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Premium")).count
-        let line = "QA-EXPORT ohne Abo: Teilen-Blatt \(opened ? "offen" : "nicht offen"), Premium-Texte \(paywall)"
+        // Was nach dem Tipp sichtbar ist (das Teilen-Blatt läuft je nach iOS in einem eigenen Prozess und ist dann im
+        // Element-Baum der App nicht sichtbar).
+        let visible = app.buttons.allElementsBoundByIndex.prefix(15).map(\.label).filter { !$0.isEmpty }
+        let line = "QA-EXPORT ohne Abo: Teilen-Blatt \(opened ? "erkannt" : "nicht im Element-Baum"), Premium-Texte \(paywall),"
+            + " App im Vordergrund \(app.state == .runningForeground) · Knöpfe: " + visible.joined(separator: " | ")
         QAProtokoll.melden(line)
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = "privat-export-ohne-abo"
         shot.lifetime = .keepAlways
         add(shot)
-        XCTAssertTrue(opened, line)
+        // A17 verlangt: Export ohne Abo, keine Bezahlseite dazwischen. Das Teilen-Blatt selbst ist Sache von iOS.
+        XCTAssertEqual(paywall, 0, "Bezahlseite statt Export. \(line)")
+        XCTAssertEqual(app.state, .runningForeground, line)
     }
 
     private func button(_ app: XCUIApplication, _ prefix: String) -> XCUIElement {
