@@ -192,3 +192,11 @@ Von der Koordination festgelegt (abgeleitet aus Entscheidungen des Inhabers, wir
 Braucht das Ja des Inhabers:
 - Punkt A selbst (Tagesziel beim Zunehmen = Bedarf plus 10 %).
 - Ein einziges „Zunehmen“ statt der Unterziele (Muskeln aufbauen / Gewicht zunehmen / Beides bzw. Tempo langsam/standard/schnell). Folge: Wer „schnell“ gewählt hat, bekommt 0,25 statt 0,4 kg je Woche. Aufwand klein bis mittel, rund 6 Dateien.
+
+### Zweiter Beweislauf und Einfädeln (9.12., 22:13 UTC)
+
+- Lauf 48414346332 auf `claude/gp-0308-naechstes`, Kopf 286a5a76 (GP-0308 bis GP-0314): grün im ersten Versuch. PR 587 eingefädelt, rszyxa = 4f3d95a4 (Inhalt gleich Lauf-Kopf, geprüft).
+- Ab Werk sichtbar: Jahresansicht im Kalender aus; Schutzfall für Plan-Karte und Ziel-Bildschirm; Bedienhilfen (Zeichen −/✓/+ an den Tagesleisten, Vorlesen der Bilanz-Karte, Ansagen nach „nochmal eintragen“ und „Neues Ziel übernehmen“, größte Schrift, 17 Kartentitel als Überschriften).
+- Hinter `gp.targetRangeOn` (AUS): Tagesblatt und Wochen-Mitteilung nach Sollbereich, Hinweis „Neu: dein Sollbereich“, Überschuss beim Zunehmen = Mitte des Bereichs, kein Trainingstag-Zuschlag aufs Tagesziel, Schutz-Hinweis.
+- Für die Sichtprüfung am Gerät: Griff beim Ziel-Einstellen (konnte springen, nach Code behoben).
+- Laut GainPlate-Strang ist PR 586 im Sammelzweig hebc7k, TestFlight-Lauf 48416879764 läuft (Stand 22:13 UTC, Ergebnis offen).
