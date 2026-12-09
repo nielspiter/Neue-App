@@ -1,7 +1,7 @@
 # Soll-Konzept: Wiederwert
 
-Stand: 8.12.2026 (Abschnitt 0: Abgleich mit dem Masterplan Nr. 1); 6.12.2026 (nahe Fassung); Rest 5.12. · Messlatte-Fassung: 3.2 · Code-Stand: `claude/project-thread-e4wcma` @ `2607225c`
-· Punktzahl: zuletzt unabhängig bewertet 87,8 (Code) / 48,7 (gezählt nach Belegregel) am 9.12.2026, 04:45 UTC (`docs/branche/zugang2/Wiederwert-messlatte-2026-12-09-0445.md` auf `cznay1`; ältere Zahl 86,5 vom 30.11. gegen die alte Fassung) · Vermerk: **Vorsprung ungeprüft** (nicht von Menschen bestätigt)
+Stand: 8.12.2026 (Abschnitt 0: Abgleich mit dem Masterplan Nr. 1); 6.12.2026 (nahe Fassung); Rest 5.12. · Messlatte-Fassung: 3.2 · Code-Stand: `claude/project-thread-e4wcma` @ `b189c52c`
+· Punktzahl: zuletzt unabhängig bewertet 87,8 (Code) / 48,7 (gezählt nach Belegregel) am 9.12.2026, 06:21 UTC (`docs/branche/zugang2/Wiederwert-messlatte-2026-12-09-0621.md` auf `cznay1`; ältere Zahl 86,5 vom 30.11. gegen die alte Fassung) · Vermerk: **Vorsprung ungeprüft** (nicht von Menschen bestätigt)
 
 Quellen: Leitbild und Bildschirm-Inventar `docs/branche/zugang2/Wiederwert-leitbild-inventar.md` (Auftrag A-2026-12-05-5)
 und Bauplan `docs/branche/zugang2/Wiederwert-bauplan.md` (Auftrag A-2026-12-05-10), beide auf Zweig
@@ -266,7 +266,7 @@ Nur Kurzform; Wortlaut der Runden, Prüf-Tabellen und Preistabellen-Fassungen st
 | gründlich: Foto-Knopf, Auslöser, „Verkaufte Artikel ansehen“, „Fertig“, Preis tippen, „Übernehmen“, „Angaben stimmen, an Vinted übergeben“ | 6 + 1 im Teilen-Menü | nein (A16 offen) |
 | älterer Stand, am Gerät gemessen | 4 in Serie, 5 vom Stapel, Auswertung rund 4 s | ja (älter) |
 | nahe Fassung, zweites Teil bis Vorschau oder Börsen-Hilfe: Foto-Knopf, Auslöser, „Inserat weitergeben“ | 3 (ohne Teilen) | im Simulator, Beispiel-Ergebnis statt KI (WW-0175, Lauf 48218804912, Grenze 4) |
-| nahe Fassung, vom Ergebnis bis zur Einstell-Hilfe einer Börse: „Inserat weitergeben“, Börse wählen | 2 (Messlatte: 1) | im Simulator (WW-0175, Grenze 2) |
+| nahe Fassung, vom Ergebnis bis zur Einstell-Hilfe einer Börse: erstes Teil „Inserat weitergeben“, Börse wählen; ab dem zweiten Teil (zuletzt benutzte Börse) nur „Inserat weitergeben“ (WW-0179) | 2, dann 1 (Messlatte: 1) | im Simulator (WW-0175/0179, Grenzen 2 und 1); bis in die Börse selbst und am Gerät nicht gemessen |
 | nahe Fassung, Erststart: Fragebogen (5 Seiten), Zustimmung, Auslöser bis zum ersten Ergebnis | 7 | im Simulator (WW-0175, Grenze 8) |
 | nahe Fassung, Stapel bis Häkchen-Tafel mit drei Teilen: „Mehr“, „Bei mehreren Börsen einstellen“, „Weiter (3)“ | 3 | im Simulator (WW-0176, Grenze 3) |
 

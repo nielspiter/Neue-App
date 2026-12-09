@@ -5,14 +5,18 @@ import Foundation
 /// gewählt, oder die zuletzt benutzte ist noch gewählt. Sonst bleibt es bei der Karte „Bei den Börsen einstellen“.
 /// Eine andere Börse bleibt mit einem Tipp erreichbar („Andere Börse wählen“ in der Hilfe).
 enum BoerseDirect {
-    /// Zuletzt geöffnete Einstell-Hilfe (nur auf diesem iPhone; „Alle Daten löschen“ entfernt sie über `BoerseSetup.reset`).
+    /// Zuletzt selbst gewählte Einstell-Hilfe (nur auf diesem iPhone; „Alle Daten löschen“ entfernt sie über
+    /// `BoerseSetup.reset`). WW-0182: Die Häkchen-Tafel, die Börsen der Reihe nach öffnet, setzt sie nicht.
     static let lastKey = "wiederwert.boerse.last"
 
-    /// Welche Börse direkt öffnet; `nil` = wie bisher zur Karte.
-    static func target(chosen: [Boerse.ID], last: Boerse.ID?, surfaceOn: Bool = NewSurface.isOn) -> Boerse.ID? {
+    /// Welche Börse direkt öffnet; `nil` = wie bisher zur Karte. WW-0182: Börsen, bei denen dieses Teil schon da ist
+    /// (`alreadyOn`), zählen nicht – sonst öffnete der eine Tipp eine Börse, bei der das Teil schon eingestellt ist.
+    static func target(chosen: [Boerse.ID], last: Boerse.ID?, alreadyOn: (Boerse.ID) -> Bool = { _ in false },
+                       surfaceOn: Bool = NewSurface.isOn) -> Boerse.ID? {
         guard surfaceOn else { return nil }
-        if chosen.count == 1 { return chosen[0] }
-        if let last, chosen.contains(last) { return last }
+        let open = chosen.filter { !alreadyOn($0) }
+        if chosen.count == 1 { return open.first }
+        if let last, open.contains(last) { return last }
         return nil
     }
 
@@ -26,4 +30,15 @@ enum BoerseDirect {
 
     /// Was VoiceOver nach dem direkten Öffnen hört.
     static func announcement(_ name: String) -> String { T("boerse.assist.opened", name) }
+}
+
+/// WW-0182 (Bewertung 06:21 Nr. 2): „Ist online? Ja“ für eine Plattform vermerkt das Häkchen „eingestellt“ und die
+/// Anzeige bei der passenden Börse, damit Tafel („schon eingestellt“), Börsen-Karte und Einstell-Hilfe dasselbe sagen.
+enum BoerseOnline {
+    static func mark(_ item: ClosetItem, on platform: ListingPlatform, now: Date) {
+        item.marketplace = platform.rawValue
+        guard let id = Boerse.ID(rawValue: platform.rawValue) else { return }
+        item.listedBoersenRaw = BoerseListed.setting(item.listedBoersenRaw, id, listed: true)
+        item.recordListed(id, listed: true, now: now)
+    }
 }

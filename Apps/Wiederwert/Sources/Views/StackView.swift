@@ -1208,17 +1208,17 @@ enum HandoverClipboard {
     }
 }
 
-/// Teil als online markieren. An den Ladenhüter erinnert die App nur auf Wunsch (Schalter im Profil), nie von selbst:
-/// Ohne den Schalter wird keine Mitteilung geplant und auch nicht nach der Erlaubnis für Mitteilungen gefragt.
+/// WW-0178/0182: „Ist online? Ja“ für eine bekannte Plattform: Plattform am Teil, Häkchen „eingestellt“ und Anzeige dort
+/// festhalten (damit Tafel, Karte und Einstell-Hilfe dasselbe sagen), dann wie `markOnline(_:context:)`.
 @MainActor
-/// WW-0178: „Ist online? Ja“ für eine bekannte Plattform: Plattform am Teil, Anzeige dort festhalten (für die
-/// Häkchen-Tafel „schon da“), dann wie `markOnline(_:context:)`.
 func markOnline(_ item: ClosetItem, on platform: ListingPlatform, context: ModelContext, now: Date = .now) {
-    item.marketplace = platform.rawValue
-    if let id = Boerse.ID(rawValue: platform.rawValue) { item.recordListed(id, listed: true, now: now) }
+    BoerseOnline.mark(item, on: platform, now: now)
     markOnline(item, context: context)
 }
 
+/// Teil als online markieren. An den Ladenhüter erinnert die App nur auf Wunsch (Schalter im Profil), nie von selbst:
+/// Ohne den Schalter wird keine Mitteilung geplant und auch nicht nach der Erlaubnis für Mitteilungen gefragt.
+@MainActor
 func markOnline(_ item: ClosetItem, context: ModelContext) {
     Haptics.success()
     if item.listingReadyAt == nil { item.listingReadyAt = .now }

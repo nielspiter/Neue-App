@@ -221,6 +221,8 @@ struct ItemResultView: View {
                                             // Zurück zum Ergebnis und zur Karte mit allen gewählten Börsen.
                                             directBoerse = nil
                                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { scrollToBoersenTick += 1 }
+                                            // WW-0182: Rückweg auch für VoiceOver benennen.
+                                            Announce.sayAfterTransition(T("boerse.assist.otherSaid"))
                                         })
                 }
             }
@@ -1100,7 +1102,9 @@ struct ItemResultView: View {
             applyDecision()
             applyShipping()
             // WW-0179: Ist klar, welche Börse gemeint ist, öffnet ihre Einstell-Hilfe direkt (ein Tipp statt zwei).
-            if let id = BoerseDirect.target(chosen: BoerseSetup.load().chosen, last: BoerseDirect.last(), surfaceOn: newSurface) {
+            if let saved = savedItem,
+               let id = BoerseDirect.target(chosen: BoerseSetup.load().chosen, last: BoerseDirect.last(),
+                                            alreadyOn: { saved.isAlreadyOn($0) }, surfaceOn: newSurface) {
                 directBoerse = id
                 Announce.sayAfterTransition(BoerseDirect.announcement(Boerse.find(id).name))
                 return
