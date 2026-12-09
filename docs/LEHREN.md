@@ -162,3 +162,8 @@ Die Recherche zeigte: Auf dem iPhone füllt kein Anbieter die Börsen vor; alle 
 - 9.12. (Zugang 1): Beim Einschalten eines Zielbereichs zuerst prüfen, ob das bisherige Tagesziel überhaupt im Bereich
   liegt. Bei GainPlate lag es beim Zunehmen (Bedarf plus 300 bis 450 kcal) bei kleinem Bedarf über dem Bereich von
   plus 5 bis 15 %; wer sein Ziel traf, hätte „über dem Sollbereich“ gesehen. Vor dem Umlegen gefunden, nie ausgeliefert.
+
+- 9.12. (Zugang 1, eigener Fehler): Ein Zusammenführungs-Commit auf cznay1 ohne „[skip ci]“ im Titel (git merge --no-edit nach
+  abgelehntem Push) hat einen CI-Lauf auf cznay1 ausgelöst (48425441564), der rund 3 Minuten den Mac belegte und rot
+  endete, weil cznay1 ältere App-Fassungen enthält. Kein Schaden, der Mac war frei. Regel: Auf cznay1 beim Zusammenführen
+  immer einen Titel mit [skip ci] setzen (git merge -m "… [skip ci]") oder neu aufsetzen statt zusammenführen.
