@@ -115,3 +115,13 @@ Zweig `claude/gp-0298-kopf-sollbereich`, alles [skip ci], noch nichts kompiliert
 - GP-0301 (f7ca30c9): harte Untergrenze (Griff stoppt, gestreift mit Schloss; Platzhalter maxDeficit 1.000, nie unter KcalFloor, im Schutzfall nie unter Bedarf); laufender Tag neutral hinter `gp.rangeNeutralToday`; kein Abnehm-Bereich bei BMI unter 18,5.
 - GP-0302 (2166cb8e): „Ziel neu berechnen“ über dieselbe Rechnung wie die Erstbefragung (GainPlan.make), Vorschau, Sollbereich mit Datum (alte Tage behalten ihren Bereich).
 - Offen zum Abgleich: Aktivitätsfaktoren heute in `Apps/GainPlate/Sources/Plan.swift` (1,35 / 1,5 / 1,7 / 1,85, plus 0,05 ab 4 Trainingstagen); Recherche nennt DGE 1,4 / 1,6 / 1,8, plus 0,3 bei regelmäßigem Sport. Nicht umgestellt, bis der Inhaber die Standardwerte gewählt hat.
+
+## Entscheidung Standardwerte (Inhaber, 9.12., ca. 21:40 UTC)
+
+Wörtlich (diktiert): „Ich bin mit Vorschlagen der Standardfehler einverstanden.“ Gemeint nach dem Zusammenhang: mit den vorgeschlagenen Standardwerten aus der Recherche. Damit gelten ab Werk:
+- Halten: 200 kcal unter bis 200 kcal über dem Tagesbedarf.
+- Abnehmen: 400 bis 700 kcal unter dem Tagesbedarf.
+- Zunehmen: 5 bis 15 Prozent über dem Tagesbedarf.
+- Feste Untergrenze: nie unter 1.200 kcal (Frauen) / 1.500 kcal (Männer), nie mehr als 1.000 kcal unter dem Bedarf; kein Abnehm-Bereich bei BMI unter 18,5.
+
+Vorbehalt Zugang 1: Quellen bisher nur in Kurzfassungen gelesen; vor einer Veröffentlichung an den Volltexten prüfen. Weiter offen: Freischaltung „Abnehmen“, Gesamtbild, Wahl je Bildschirm, Aktivitätsfaktoren.
