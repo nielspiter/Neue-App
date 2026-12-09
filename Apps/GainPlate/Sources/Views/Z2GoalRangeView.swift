@@ -268,7 +268,7 @@ struct Z2RangeHandles: View {
                     .offset(x: x(0) + knob / 2 - 1)
                 handle(T("gp300.goal.lower"), value: offsets.lower)
                     .offset(x: x(offsets.lower))
-                    .gesture(DragGesture(minimumDistance: 0).onChanged { g in
+                    .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.trackSpace)).onChanged { g in
                         set(lower: min(value(g.location.x), offsets.upper))
                     })
                     .accessibilityAdjustableAction { direction in
@@ -276,17 +276,21 @@ struct Z2RangeHandles: View {
                     }
                 handle(T("gp300.goal.upper"), value: offsets.upper)
                     .offset(x: x(offsets.upper))
-                    .gesture(DragGesture(minimumDistance: 0).onChanged { g in
+                    .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.trackSpace)).onChanged { g in
                         set(upper: max(value(g.location.x), offsets.lower))
                     })
                     .accessibilityAdjustableAction { direction in
                         set(upper: max(offsets.upper + (direction == .increment ? step : -step), offsets.lower))
                     }
             }
+            // GP-0313: Ziehen in den Maßen der ganzen Strecke messen (nicht des verschobenen Griffs).
+            .coordinateSpace(name: Self.trackSpace)
             .frame(height: knob)
         }
         .frame(height: knob)
     }
+
+    private static let trackSpace = "gpRangeTrack"
 
     private func handle(_ title: String, value: Double) -> some View {
         Circle()
@@ -296,7 +300,14 @@ struct Z2RangeHandles: View {
             .contentShape(Circle().inset(by: -8))
             .accessibilityElement()
             .accessibilityLabel(title)
-            .accessibilityValue(Z2Units.relabel(T("gp300.goal.handle.value", Int(value.rounded()))))
+            // GP-0313: Einheit richtig umgerechnet (kJ), mit Vorzeichen.
+            .accessibilityValue(Z2Units.relabel(T("gp313.handle.value", signedEnergy(value))))
+    }
+
+    private func signedEnergy(_ value: Double) -> String {
+        let whole: Int = Int(value.rounded())
+        let sign: String = whole > 0 ? "+" : (whole < 0 ? "\u{2212}" : "")
+        return sign + Z2Balance.energy(abs(value))
     }
 
     private func set(lower: Double? = nil, upper: Double? = nil) {

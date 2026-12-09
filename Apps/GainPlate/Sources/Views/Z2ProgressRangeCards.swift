@@ -111,7 +111,8 @@ struct Z2KcalBandWeekCard: View {
             .frame(height: track + style.spacing.xs)
             .frame(maxWidth: .infinity)
             .layoutPriority(2)
-            Text(day.hasEntries ? Z2Balance.energy(day.eaten) : "–")
+            // GP-0313: Zeichen neben der Zahl (−/✓/+), nicht nur Farbe.
+            Text(day.hasEntries ? Z2Balance.energy(day.eaten) + " " + Z2Signs.sign(position) : "–")
                 .font(.caption)
                 .monospacedDigit()
                 .foregroundColor(style.primaryText.color)
@@ -250,3 +251,25 @@ struct Z2AllNumbersCard: View {
         .surfaceCard()
     }
 }
+
+/// GP-0313: Zeichen für die Lage (−/✓/+), überall gleich, damit nie nur Farbe die Bedeutung trägt.
+enum Z2Signs {
+    static func sign(_ position: Z2TargetRange.Position?) -> String {
+        switch position {
+        case .below: return "\u{2212}"
+        case .inside: return "\u{2713}"
+        case .above: return "+"
+        case .none: return ""
+        }
+    }
+
+    static func sign(_ state: Z2Balance.State?) -> String {
+        switch state {
+        case .under: return "\u{2212}"
+        case .inTarget: return "\u{2713}"
+        case .over: return "+"
+        case .none: return ""
+        }
+    }
+}
+

@@ -231,6 +231,8 @@ struct Z2RecalculateView: View {
                 Z2TargetRange.saveCustom(Z2TargetRange.limited(offsets, hardLower: hardLower(preview)), for: range.goal)
             }
             Z2Motion.change { saved = true }
+            // GP-0313: Ansage für VoiceOver.
+            UIAccessibility.post(notification: .announcement, argument: T("gp313.saved.announce"))
         }
     }
 }

@@ -5519,3 +5519,7 @@
 "gp309.intro.text" = "Statt einer einzelnen Zahl zeigt GainPlate jetzt einen Bereich um deinen Tagesbedarf. Alles darin passt zu deinem Ziel, und dein Tagesziel liegt darin. Der laufende Tag wird erst gewertet, wenn er vorbei ist. Den Bereich kannst du im Profil unter „Ziel und Sollbereich“ ansehen und anpassen.";
 "gp309.intro.ok" = "Verstanden";
 "gp309.report.inRange" = "Im Sollbereich an %d von %d Tagen mit Einträgen.";
+/* GP-0313: Bedienhilfen */
+"gp313.ax.activity" = "%1$@, %2$d Minuten";
+"gp313.saved.announce" = "Neues Ziel übernommen.";
+"gp313.handle.value" = "%@ kcal zum Bedarf";

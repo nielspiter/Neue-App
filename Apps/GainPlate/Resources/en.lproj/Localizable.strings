@@ -5519,3 +5519,7 @@
 "gp309.intro.text" = "Instead of a single number, GainPlate now shows a range around your daily need. Anything inside it fits your goal, and your daily target sits within it. The current day is only rated once it is over. You can view and adjust the range in your profile under “Goal and target range”.";
 "gp309.intro.ok" = "Got it";
 "gp309.report.inRange" = "In your target range on %d of %d days with entries.";
+/* GP-0313: accessibility */
+"gp313.ax.activity" = "%1$@, %2$d minutes";
+"gp313.saved.announce" = "New goal saved.";
+"gp313.handle.value" = "%@ kcal from your need";

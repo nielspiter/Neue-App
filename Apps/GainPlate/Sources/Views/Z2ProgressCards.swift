@@ -180,7 +180,8 @@ struct Z2KcalWeekCard: View {
 
     private func dayRow(_ row: Z2ProgressBoard.DayRow) -> some View {
         let name: String = row.isToday ? T("today.today") : NewTodayWeek.weekdayLabel(row.date)
-        let value: String = row.hasEntries ? Z2Balance.energy(row.eaten) : "–"
+        // GP-0313: Zeichen neben der Zahl, damit „im Ziel“ und „darüber“ nicht nur an der Farbe hängen.
+        let value: String = row.hasEntries ? Z2Balance.energy(row.eaten) + " " + Z2Signs.sign(row.state) : "–"
         return HStack(spacing: style.spacing.s) {
             Text(name)
                 .font(.caption.weight(row.isToday ? .bold : .regular))
