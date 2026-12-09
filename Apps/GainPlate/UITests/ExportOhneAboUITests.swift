@@ -36,8 +36,17 @@ final class ExportOhneAboUITests: XCTestCase {
         XCTAssertTrue(export.isEnabled, "Export gesperrt (keine Einträge?)")
         export.tap()
 
+        // Teilen-Blatt von iOS: je nach Version „ActivityListView“ oder nur seine Einträge (Kopieren, In Dateien sichern, AirDrop).
         let sheet = app.otherElements["ActivityListView"]
-        let opened = sheet.waitForExistence(timeout: 15)
+        let entry = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@ OR label CONTAINS[c] %@ OR label CONTAINS[c] %@",
+            "Kopieren", "Dateien", "AirDrop", "Copy")).firstMatch
+        var opened = false
+        let end = Date().addingTimeInterval(15)
+        while !opened, Date() < end {
+            opened = sheet.exists || entry.exists
+            if !opened { _ = entry.waitForExistence(timeout: 1) }
+        }
         let paywall = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "Premium")).count
         let line = "QA-EXPORT ohne Abo: Teilen-Blatt \(opened ? "offen" : "nicht offen"), Premium-Texte \(paywall)"
         QAProtokoll.melden(line)
