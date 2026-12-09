@@ -1,0 +1,204 @@
+// WW-0175: Weitere Wege der neuen Oberfläche im Simulator (Bewertung 02:15 Nr. 3 und 4), je Weg eine Zeile
+// „QA-TIPPS <Weg> n/Grenze: …“ im Log und eine feste Grenze:
+//  - Erststart: Fragebogen (5 Seiten, WW-0158) bis zum Ergebnis des ersten Fotos. Grenze 8 = 5 Seiten + Zustimmung +
+//    Foto-Knopf + Auslöser (der Masterplan nennt keine Zahl; „Einrichtungsfragen raus aus dem Hauptweg“).
+//  - Zweites Teil (Hauptaufgabe, Messlatte Nr. 33): Foto-Knopf bis Inserat. Grenze 4 = Soll Abschnitt 11 „schnell 5 + 1“
+//    ohne den Teilen-Knopf in der Vorschau und ohne das Teilen-Menü.
+//  - Häkchen-Tafel (Masterplan Kaskade „ab 2 Teilen und 2 Börsen“): drei Teile im Stapel, dann vom Stapel bis zur Tafel.
+//    Grenze 2 („Mehr“, „Bei mehreren Börsen einstellen“).
+//  - Übergabe an eine Börse: vom Ergebnis bis zur Einstell-Hilfe einer Börse. Grenze 2 („Inserat weitergeben“, Börse
+//    wählen). Die Messlatte (Übergabe „mit einem Tipper“) verlangt 1; die Zeile nennt den Abstand.
+// Start mit `-qaReset YES` (frische Installation), Kamera über `-qaShutter YES`, Auswertung mit dem Beispiel-Ergebnis
+// ohne Netz. Eigenes Ziel `WiederwertUITests`, nicht in der normalen CI. Nur vorhandene deutsche Beschriftungen.
+import XCTest
+
+@MainActor
+final class HauptwegeUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    private func launch(stage: Int) {
+        app = XCUIApplication()
+        app.launchArguments = [
+            "-qaReset", "YES", "-newSurface", "YES", "-shotStage", String(stage), "-qaShutter", "YES",
+            "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"
+        ]
+        app.launch()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30))
+    }
+
+    // MARK: Wege
+
+    func testErststartBisErstesErgebnis() throws {
+        launch(stage: 0)
+        var taps: [String] = []
+        let order = ["Einverstanden", "Foto aufnehmen", "Überspringen", "Weiter", "Anfänger", "Kein Ziel", "Fairer Preis",
+                     "Erstes Teil fotografieren", "Teil fotografieren", "Fotografieren"]
+        try walk(order, once: ["Foto aufnehmen", "Erstes Teil fotografieren", "Teil fotografieren", "Fotografieren"],
+                 until: { self.resultVisible() }, taps: &taps, shotPrefix: "privat-erststart")
+        report("Erststart", taps, limit: 8)
+    }
+
+    func testDreiTeileZweitesTeilUndTafel() throws {
+        launch(stage: 2)
+        // Teil 1 (mit der einmaligen Zustimmung), abgelegt über „Inserat weitergeben“.
+        var first: [String] = []
+        try photograph(taps: &first, shotPrefix: "privat-tafel-teil1")
+        try tapButton("Inserat weitergeben", taps: &first)
+        try closeResult(taps: &first)
+
+        // Teil 2: die Hauptaufgabe beim zweiten Mal (Messlatte Nr. 33).
+        var second: [String] = []
+        try photograph(taps: &second, shotPrefix: "privat-tafel-teil2")
+        try tapButton("Inserat weitergeben", taps: &second)
+        XCTAssertTrue(goalAfterHandover(), "Teil 2: weder Vorschau noch Börsen-Hilfe")
+        shot("privat-tafel-teil2-inserat")
+        report("ZweitesTeil", second, limit: 4)
+        var rest: [String] = []
+        try closeResult(taps: &rest)
+
+        // Teil 3: nur ablegen (ohne Weitergeben, sonst käme hier die Börsen-Einrichtung, WW-0163).
+        try photograph(taps: &rest, shotPrefix: "privat-tafel-teil3")
+        try closeResult(taps: &rest)
+
+        // Vom Stapel zur Häkchen-Tafel.
+        var board: [String] = []
+        try tapButton("Mehr", taps: &board)
+        try tapButton("Bei mehreren Börsen einstellen", taps: &board)
+        XCTAssertTrue(app.staticTexts["Wo einstellen?"].waitForExistence(timeout: 10), "Häkchen-Tafel nicht offen")
+        shot("privat-tafel-offen")
+        report("Tafel", board, limit: 2)
+    }
+
+    func testUebergabeAnEineBoerse() throws {
+        launch(stage: 2)
+        var setup: [String] = []
+        try photograph(taps: &setup, shotPrefix: "privat-boerse")
+        var handover: [String] = []
+        try tapButton("Inserat weitergeben", taps: &handover)
+        // Zeile der Börsen-Karte („Kleinanzeigen, offen“), nicht der Plattform-Wahl weiter oben im Ergebnis.
+        let row = try scrollTo(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@",
+                                                               "Kleinanzeigen", "offen")).firstMatch)
+        let label = row.label
+        row.tap()
+        handover.append(label)
+        XCTAssertTrue(app.staticTexts["Bei Kleinanzeigen einstellen"].waitForExistence(timeout: 10), "Einstell-Hilfe nicht offen")
+        shot("privat-boerse-hilfe")
+        report("UebergabeBoerse", handover, limit: 2, note: "Messlatte Nr. 33: Übergabe mit einem Tipper")
+    }
+
+    // MARK: Bausteine
+
+    /// Foto-Knopf (Stapel), ggf. Zustimmung, Auslöser, bis das Ergebnis steht.
+    private func photograph(taps: inout [String], shotPrefix: String) throws {
+        let order = ["Einverstanden", "Foto aufnehmen", "Nächstes Teil fotografieren", "Erstes Teil fotografieren",
+                     "Teil fotografieren", "Fotografieren"]
+        try walk(order, once: ["Foto aufnehmen", "Nächstes Teil fotografieren", "Erstes Teil fotografieren",
+                               "Teil fotografieren", "Fotografieren"],
+                 until: { self.resultVisible() }, taps: &taps, shotPrefix: shotPrefix)
+    }
+
+    /// Ergebnis schließen; fragt die App „Teil im Stapel ablegen?“, wird abgelegt.
+    private func closeResult(taps: inout [String]) throws {
+        let close = app.buttons["Schließen"].firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout: 10), "Kein „Schließen“ im Ergebnis. \(visibleButtons())")
+        close.tap()
+        taps.append("Schließen")
+        let keep = app.buttons["Im Stapel ablegen"].firstMatch
+        if keep.waitForExistence(timeout: 3) {
+            keep.tap()
+            taps.append("Im Stapel ablegen")
+        }
+        XCTAssertTrue(app.buttons["Mehr"].waitForExistence(timeout: 15) || button(startingWith: "Nächstes Teil").exists,
+                      "Nicht zurück im Stapel. \(visibleButtons())")
+    }
+
+    private func resultVisible() -> Bool { button(startingWith: "Inserat weitergeben").exists }
+
+    private func goalAfterHandover() -> Bool {
+        ["Vorschau deines Inserats", "Bei den Börsen einstellen"].contains { goal in
+            app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", goal)).firstMatch.waitForExistence(timeout: 5)
+        }
+    }
+
+    /// Tippt der Reihe nach den ersten sichtbaren, bedienbaren Knopf aus `order`, bis `until` stimmt (höchstens 120 s).
+    private func walk(_ order: [String], once: Set<String>, until done: () -> Bool, taps: inout [String],
+                      shotPrefix: String) throws {
+        var used = Set<String>()
+        let deadline = Date().addingTimeInterval(120)
+        while Date() < deadline {
+            if done() { return }
+            dismissAlerts()
+            var tapped = false
+            for prefix in order where !used.contains(prefix) {
+                let candidates = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).allElementsBoundByIndex
+                guard let target = candidates.first(where: { $0.exists && $0.isHittable && $0.isEnabled }) else { continue }
+                let label = target.label
+                target.tap()
+                taps.append(label)
+                if once.contains(prefix) { used.insert(prefix) }
+                shot(String(format: "%@-%02d", shotPrefix, taps.count))
+                tapped = true
+                break
+            }
+            if !tapped { _ = app.buttons.firstMatch.waitForExistence(timeout: 1) }
+            if taps.count > 25 { break }
+        }
+        XCTAssertTrue(done(), "Ziel nicht erreicht nach \(taps). \(visibleButtons())")
+    }
+
+    private func tapButton(_ prefix: String, taps: inout [String]) throws {
+        let target = try scrollTo(button(startingWith: prefix))
+        let label = target.label
+        target.tap()
+        taps.append(label)
+    }
+
+    private func button(startingWith prefix: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
+    }
+
+    /// Wartet auf das Element und scrollt, bis es antippbar ist.
+    private func scrollTo(_ element: XCUIElement) throws -> XCUIElement {
+        XCTAssertTrue(element.waitForExistence(timeout: 15), "Nicht gefunden: \(element). \(visibleButtons())")
+        var swipes = 0
+        while !element.isHittable && swipes < 8 {
+            app.swipeUp()
+            swipes += 1
+        }
+        XCTAssertTrue(element.isHittable, "Nicht antippbar: \(element.label)")
+        return element
+    }
+
+    private func dismissAlerts() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for label in ["Nicht erlauben", "Don’t Allow", "Don't Allow", "OK"] {
+            let button = springboard.alerts.buttons[label]
+            if button.exists { button.tap() }
+        }
+    }
+
+    private func visibleButtons() -> String {
+        "Knöpfe: " + app.buttons.allElementsBoundByIndex.filter(\.exists).prefix(30).map(\.label).joined(separator: " | ")
+    }
+
+    private func report(_ path: String, _ taps: [String], limit: Int, note: String? = nil) {
+        let line = "QA-TIPPS \(path) \(taps.count)/\(limit): " + taps.joined(separator: " → ") + (note.map { " (\($0))" } ?? "")
+        print(line)
+        let attachment = XCTAttachment(string: line)
+        attachment.name = "privat-tipps-\(path)"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        XCTAssertLessThanOrEqual(taps.count, limit, line)
+    }
+
+    private func shot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}
