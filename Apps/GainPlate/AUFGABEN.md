@@ -88,7 +88,7 @@ P0-Stand: `Sources/NewSurface.swift`, ab Werk aus; Ansehen mit Startargument `-n
 - [x] D4 Tests ergänzen: NewTodaySummary mit Wechsel des Tages, NewSearchLogic Randfälle (leere Eingabe, Umlaute)
 - [x] D5 P8 Wortprüfung: Mahlzeit-Detail und Wasser-Karte auf „ca.“ ohne „ungefähr“ (PRUEFLISTE P3)
 - [x] D6 P15 Teil 2: UI-Test-Ziel in project.yml vorbereiten (nur App-Datei, Kern unberührt)
-- [ ] D7 Cal-AI-Lücken hinter dem Schalter: Schritte-Karte auf Heute aus Apple Health (nur Anzeige), Verbrauch neben Tagesbilanz (PRUEFLISTE P17)
+- [x] D7 (9.12.: GP-0291 Bilanz-Karte mit Schritten aus Apple Health und Verbrauch neben der Tagesbilanz) Cal-AI-Lücken hinter dem Schalter: Schritte-Karte auf Heute aus Apple Health (nur Anzeige), Verbrauch neben Tagesbilanz (PRUEFLISTE P17)
 - [~] D8 (5.12.: Liste um Abschnitt E ergänzt; Bilder folgen nach dem nächsten Fotolauf) Stufe-2-Vorschlagsliste mit Bildern der nahen Fassung ergänzen (nur Liste, kein Bau)
 - [x] D10 Foto-Ergebnis: nach dem Eintragen gleich „Merken“ (neue Oberfläche)
 - [x] D11 Englische ns.*-Texte gegenlesen (natürlich, kurz), Sonnet-Helfer
@@ -286,7 +286,7 @@ Regeln: Stufe 1 bleibt als Fassung 3 erhalten (FASSUNGEN.md). Aussehen nur über
 - [x] D194 Funktions-Gleichstand: Liste aller Funktionen der nahen Fassung gegen Stufe 2 (PRUEFLISTE, Tests); nichts darf fehlen | Z2 | Paket GP-0019 (Z2) | übernommen 6.12.
 - [x] D195 Nr. 7 Wochenleiste (Montag zuerst, deutsche Kürzel, Punkt für Tage mit Einträgen) und Nr. 23 Zahlen in gerundeter Schrift, nur bei Stufe 2 | Z2 | Paket GP-0020 (Z2) | übernommen 6.12.
 - [x] D196 Nr. 17 „Tage mit Einträgen: 5 von 7“ statt Serie, ohne Kauf; schließt zugleich Inventar Nr. 45 | Z2 | Paket GP-0021 (Z2) | übernommen 6.12.
-- [ ] D197 Nr. 9 Spanne und Herkunft im Foto-Ergebnis (nur Anzeige aus vorhandenen Werten, Estimate.swift nicht anfassen) | Z2 | Paket GP-0022 (Z2)
+- [x] D197 (gebaut in GP-0022, `Z2PhotoRange`) Nr. 9 Spanne und Herkunft im Foto-Ergebnis (nur Anzeige aus vorhandenen Werten, Estimate.swift nicht anfassen) | Z2 | Paket GP-0022 (Z2)
 - [x] D198 Nr. 12 Herkunfts-Etikett je Suchtreffer (Grundlebensmittel, Packung, eigene Werte, geschätzt) | Z2 | Paket GP-0023 (Z2) | erledigt 6.12.
 - [x] D199 D155 Nr. 1 eine Rückgängig-Leiste für alles, 8 Sekunden, auch beim Ändern; Hilfe-Text D142 mitziehen | Z2 | Paket GP-0024 (Z2) | übernommen 6.12.
 - [x] D200 Nr. 11 und 13: Wortwahl im Eintragen-Blatt als Tätigkeit, überall „Merken/Gemerkt“ | Z2 | Paket GP-0025 (Z2) | erledigt 6.12.
@@ -326,7 +326,7 @@ Gleiche Regeln wie D205 ff.: nur neue Oberfläche, Stufe-1-Weg bleibt, Bildpaar 
 - [x] D224 VoiceOver: alle neuen Stufe-2-Elemente (Herkunfts-Etikett, Tage mit Einträgen, Wochenrückblick, Tagesübersicht, Gruppen im Profil) mit sinnvoller Beschriftung; Test, der die Beschriftungs-Schlüssel prüft (DE+EN) | Z2 | übernommen 6.12.
 - [x] D225 Leere Zustände in Stufe 2 (erster Start ohne Einträge): Heute, Fortschritt, Suche „Gemerkt“, Wochenrückblick; Bildpaare und freundliche Hinweise ohne Druck | Z2 | übernommen 6.12.
 - [x] D226 Fehlerzustände in Stufe 2 (kein Netz, Foto-Auswertung fehlgeschlagen, Strichcode unbekannt) im Stil der neuen Oberfläche, mit klarem nächsten Schritt; Bildpaare | Z2 | übernommen 6.12.
-- [ ] D227 Schutzfall in Stufe 2: Bildpaare mit eingeschaltetem Schutz (keine Restzahlen, keine Serie, keine Ziel-Ringe); jede Stufe-2-Neuerung (D196, D211, D219, D220) auf Schutz prüfen; Test | Z2
+- [x] D227 (9.12.: GP-0310 Schutzfall gegen GP-0289–0309, Tests `Z2Gp0310ProtectionTests`) Schutzfall in Stufe 2: Bildpaare mit eingeschaltetem Schutz (keine Restzahlen, keine Serie, keine Ziel-Ringe); jede Stufe-2-Neuerung (D196, D211, D219, D220) auf Schutz prüfen; Test | Z2
 - [x] D228 Hilfe-Texte an Stufe-2-Wortwahl angleichen („Merken/Gemerkt“, Tätigkeitswörter, Profil-Gruppen), DE+EN, wo-Zeilen stimmen mit dem Weg überein | Z2 | übernommen 6.12.
 
 ## Nachschub Z2 (6.12. 09:35 UTC, Z1): weitere „anders“-Bildschirme (abgleich-calai-6-12.md)
@@ -354,7 +354,7 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 - [x] D244 Inventar Nr. 61 Lebensmittel-Detail aus der Suche: Mengen-Blatt wie D215 (Gramm-Feld, Weniger/Passt/Mehr, Summenzeile), nur Stufe 2 über `SurfaceStyle.isStage2` | Z2
 - [x] D245 Inventar Nr. 63 Mahlzeit-Detail: „Auf Ursprungswert zurücksetzen“ (Ursprungswerte beim ersten Ändern lokal am Eintrag merken, D55), nur Stufe 2, mit Test | Z2
 - [x] D246 Inventar Nr. 74 Eintrag-Detail: prüfen, dass die eine Rückgängig-Leiste (D199/D216) nach Befund-B-Fix in Stufe 2 ab Werk erscheint, auch beim Löschen; Test mit `fallback: true` | Z2
-- [ ] D247 Inventar Nr. 45 Fortschritt: „Tage mit Einträgen“ in Stufe 2 als neutrale Zahl zeigen (ohne Serie, ohne Druck, im Schutzfall aus), Test | Z2
+- [x] D247 (gebaut: Karte „Tage mit Einträgen“ im Fortschritt) Inventar Nr. 45 Fortschritt: „Tage mit Einträgen“ in Stufe 2 als neutrale Zahl zeigen (ohne Serie, ohne Druck, im Schutzfall aus), Test | Z2
 - [x] D248 Leere Zustände Stufe 2: Heute ohne Eintrag, Suche ohne Treffer, Fortschritt ohne Gewicht, Verlauf leer – je ein ruhiger Satz plus ein Knopf, DE/EN | Z2
 - [x] D249 Kontrast-Test Stufe 2: alle Text-/Hintergrund-Paare aus `SurfaceStyle.stage2` hell und dunkel ≥ 4,5:1 (große Zahlen ≥ 3:1), Ausreißer nur in Apps/GainPlate angleichen | Z2
 - [x] D250 Größte Schrift Stufe 2: Heute, Eintragen-Blatt, Fortschritt, Profil, BMI, Wasser ohne abgeschnittene Zahlen; Fotoliste „privat-s2-xxl-*“ und Anpassungen | Z2

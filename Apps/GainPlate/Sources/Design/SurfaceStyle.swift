@@ -203,6 +203,79 @@ struct SurfaceStyle: Equatable {
         destructiveText: SurfaceColor(light: 0xD13027, dark: stage1.destructiveText.dark)
     )
 
+    /// GP-0318 „Tiefgrün und Salbei“ (Satz A, GP-0297 vom Nebenzweig übernommen): getönter Grund, Rand statt Schatten,
+    /// tiefgrüner Hauptknopf, eigene Ecken und Abstände. Nur über `Z2Look` (Vorschau), ab Werk nicht aktiv.
+    static let stage2Deep = SurfaceStyle(
+        background: SurfaceColor(light: 0xF2F5F0, dark: 0x0B0D0C),
+        card: stage1.card,
+        cardBorder: stage1.cardBorder,
+        primaryButtonFill: SurfaceColor(light: 0x1E5E3B, dark: 0x5DD27A),
+        primaryButtonText: SurfaceColor(light: 0xFFFFFF, dark: 0x0B1A10),
+        secondaryButtonFill: stage1.secondaryButtonFill,
+        secondaryButtonText: stage1.secondaryButtonText,
+        primaryText: stage1.primaryText,
+        secondaryText: stage2.secondaryText,
+        secondaryTextOnTint: stage1.secondaryTextOnTint,
+        kcalAccent: stage1.kcalAccent,
+        proteinAccent: stage1.proteinAccent,
+        carbsAccent: stage2.carbsAccent,
+        fatAccent: stage1.fatAccent,
+        cardRadius: 14,
+        buttonRadius: 14,
+        buttonShape: .rounded,
+        cardStyle: CardStyle(shadow: false, border: true),
+        buttonHeight: 52,
+        spacing: SurfaceSpacing(xs: 4, s: 10, m: 18, l: 26, xl: 36),
+        tileArrangement: stage1.tileArrangement,
+        macroOrder: stage1.macroOrder,
+        numberDesign: .rounded,
+        fatRingTrackOpacity: stage1.fatRingTrackOpacity,
+        destructiveText: stage2.destructiveText
+    )
+
+    /// GP-0318 „Hafer und Tanne“ (Satz B; Werte und Kontraste docs/auftraege/gainplate-soll-video-2026-12-09.md auf
+    /// cznay1): warmer Hafer-Grund, weiße Karten mit Linie, tannengrüner Akzent; dunkel tiefes Tannengrün. Ergänzt und
+    /// nachgerechnet: Nebentext hell 0x4F5C54 statt 0x55635B (auf der Linienfarbe 4,99:1 statt 4,49:1; auf dem Grund 6,17:1), Stufe 2 dunkel
+    /// 0x276E40 (5,29:1 statt 4,52:1). Nur über `Z2Look` (Vorschau), ab Werk nicht aktiv. Kontraste: `Z2Gp0318LookTests`.
+    static let stage2Oat = SurfaceStyle(
+        background: SurfaceColor(light: 0xF4F0E6, dark: 0x101A15),
+        card: SurfaceColor(light: 0xFFFFFF, dark: 0x19261F),
+        cardBorder: SurfaceColor(light: 0xE0D9C8, dark: 0x2C3A32),
+        primaryButtonFill: SurfaceColor(light: 0x1F6B4A, dark: 0x6FCB9F),
+        primaryButtonText: SurfaceColor(light: 0xFFFFFF, dark: 0x0E1A14),
+        secondaryButtonFill: SurfaceColor(light: 0xFFFFFF, dark: 0x19261F),
+        secondaryButtonText: SurfaceColor(light: 0x17261E, dark: 0xF1EDE2),
+        primaryText: SurfaceColor(light: 0x17261E, dark: 0xF1EDE2),
+        secondaryText: SurfaceColor(light: 0x4F5C54, dark: 0xA9B5AD),
+        secondaryTextOnTint: SurfaceColor(light: 0x4F5C54, dark: 0xA9B5AD),
+        kcalAccent: SurfaceColor(light: 0x17261E, dark: 0xF1EDE2),
+        proteinAccent: stage1.proteinAccent,
+        carbsAccent: stage2.carbsAccent,
+        fatAccent: stage1.fatAccent,
+        cardRadius: 16,
+        buttonRadius: 16,
+        buttonShape: .rounded,
+        cardStyle: CardStyle(shadow: false, border: true),
+        buttonHeight: 52,
+        spacing: stage1.spacing,
+        tileArrangement: stage1.tileArrangement,
+        macroOrder: stage1.macroOrder,
+        numberDesign: .rounded,
+        fatRingTrackOpacity: stage1.fatRingTrackOpacity,
+        destructiveText: stage2.destructiveText,
+        balanceGood: SurfaceColor(light: 0x1E7A3A, dark: 0x63C785),
+        levelColors: [
+            SurfaceColor(light: 0x5DB874, dark: 0x1F5C35),
+            SurfaceColor(light: 0x8ACB93, dark: 0x276E40),
+            SurfaceColor(light: 0xB9E2BC, dark: 0x3D6E47),
+            SurfaceColor(light: 0xE2E5DF, dark: 0x3A3F3B),
+            SurfaceColor(light: 0xF3D45A, dark: 0x7A6418),
+            SurfaceColor(light: 0xF2B060, dark: 0x8A4E16),
+            SurfaceColor(light: 0xEE9050, dark: 0x9A3E14),
+            SurfaceColor(light: 0xE86A5C, dark: 0xA8302A),
+        ]
+    )
+
     /// Schalter für Stufe 2 „eigenes Aussehen“ (Inhaber 6.12.2026: freigegeben, „mindestens die gleichen Funktionen,
     /// besser, auf keinen Fall schlechter“). Ab Werk AUS, bis Vorher-Nachher-Bilder belegen, dass Stufe 2 nicht schlechter
     /// ist; Startargument `-surfaceStage2 YES` für Bilder. Stufe 1 bleibt als Fassung erhalten (FASSUNGEN.md, Fassung 3).
@@ -216,7 +289,13 @@ struct SurfaceStyle: Equatable {
     static var current: SurfaceStyle { current(defaults: .standard) }
 
     static func current(defaults: UserDefaults, fallback: Bool = SurfaceStyle.stage2Default) -> SurfaceStyle {
-        isStage2(defaults: defaults, fallback: fallback) ? stage2 : stage1
+        guard isStage2(defaults: defaults, fallback: fallback) else { return stage1 }
+        // GP-0318: Aussehen nur aus der Vorschau (Test-Fassungen); ab Werk bleibt es beim bisherigen Stufe-2-Aussehen.
+        switch Z2Look.current(defaults: defaults) {
+        case .standard: return stage2
+        case .deepGreen: return stage2Deep
+        case .oatAndFir: return stage2Oat
+        }
     }
 
     /// Ist Stufe 2 aktiv? Ohne gespeicherte Wahl gilt der Ab-Werk-Wert (TestFlight an). Alle Stufe-2-Stellen fragen hier,
@@ -346,3 +425,23 @@ extension View {
 extension Color {
     static var surfaceSecondary: Color { NewSurface.isOn ? SurfaceStyle.current.secondaryText.color : .secondary }
 }
+
+/// GP-0318: Wahl des Aussehens für den Vergleich am Gerät (Vorschau-Seite). Ab Werk `standard` (bisheriges Stufe-2-Aussehen).
+enum Z2Look: String, CaseIterable {
+    case standard, deepGreen, oatAndFir
+
+    static let key = "gp.look"
+
+    static func current(defaults: UserDefaults = .standard) -> Z2Look {
+        Z2Look(rawValue: defaults.string(forKey: key) ?? "") ?? .standard
+    }
+
+    var titleKey: String {
+        switch self {
+        case .standard: return "gp318.look.current"
+        case .deepGreen: return "gp318.look.deep"
+        case .oatAndFir: return "gp318.look.oat"
+        }
+    }
+}
+

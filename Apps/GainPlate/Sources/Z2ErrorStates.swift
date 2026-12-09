@@ -88,7 +88,7 @@ enum Z2ErrorStates {
     /// Neue Oberfläche und Stufe 2: nur dann gelten die Texte unten.
     static func isOn(defaults: UserDefaults = .standard, fallback: Bool = NewSurface.testDefault) -> Bool {
         NewSurface.isOn(defaults: defaults, fallback: fallback)
-            && SurfaceStyle.current(defaults: defaults, fallback: fallback) == SurfaceStyle.stage2
+            && SurfaceStyle.isStage2(defaults: defaults, fallback: fallback)
     }
 
     // MARK: Zuordnung Fehler → Art

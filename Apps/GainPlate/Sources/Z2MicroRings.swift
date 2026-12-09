@@ -7,7 +7,7 @@ import SwiftUI
 enum Z2MicroRings {
     /// Nur in Stufe 2 (gleiche Regel wie überall, über `SurfaceStyle.current`).
     static func isOn(defaults: UserDefaults = .standard, fallback: Bool = SurfaceStyle.stage2Default) -> Bool {
-        SurfaceStyle.current(defaults: defaults, fallback: fallback) == SurfaceStyle.stage2
+        SurfaceStyle.isStage2(defaults: defaults, fallback: fallback)
     }
 
     /// Richtwerte je Tag in der Anzeige-Einheit, nur wo die App sie schon hat (`NutrientTargets`): Ballaststoffe 30 g,

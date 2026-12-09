@@ -132,6 +132,12 @@ extension Z2ProgressBoard {
         return out
     }
 
+    /// GP-0316: Gesamtansage des Monats: Tage im Bereich von den gewerteten Tagen (mit Eintrag, ohne den neutralen Tag).
+    static func monthSummary(_ days: [MonthDay]) -> (inside: Int, rated: Int) {
+        let rated: [MonthDay] = days.filter { $0.position != nil }
+        return (rated.filter { $0.position == .inside }.count, rated.count)
+    }
+
     /// Summe je Tag (Tagesbeginn) aus Einträgen.
     static func eatenByDay(_ entries: [(date: Date, kcal: Double)], calendar: Calendar = .current) -> [Date: Double] {
         var out: [Date: Double] = [:]

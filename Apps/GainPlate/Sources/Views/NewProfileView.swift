@@ -200,7 +200,7 @@ enum Z2ProfileOrder {
 /// Stufe 2 kommt aus `SurfaceStyle.current(defaults:)`, nicht aus dem rohen Schalter. Stufe 1 bleibt ohne diese Zeile.
 enum NewProfileRingsLink {
     static func isShown(defaults: UserDefaults = .standard) -> Bool {
-        NewSurface.isOn(defaults: defaults) && SurfaceStyle.current(defaults: defaults) == .stage2
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults)
     }
 }
 
@@ -246,6 +246,17 @@ struct NewProfileView: View {
                     // Nur Test-Fassung: zurück zu Fassung 1 (`TestSurfaceSwitch`).
                     if DepthTestLog.isAvailable && !NewSurface.released {
                         TestSurfaceSwitch().surfaceCard()
+                    }
+                    // GP-0317: Vorschau der vorbereiteten Schalter, nur Test-Fassungen (nie App Store).
+                    if Z2Preview.isShown {
+                        NavigationLink {
+                            Z2PreviewPage()
+                        } label: {
+                            Label(T("gp317.title"), systemImage: "eye")
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        }
+                        .buttonStyle(.plain)
+                        .surfaceCard()
                     }
                     // D99: Fassung unten klein (hilft bei Rückmeldungen aus TestFlight), wie im Leitbild.
                     Text(T("ns.profile.version", AppName.display, HelpCenter.appVersion,

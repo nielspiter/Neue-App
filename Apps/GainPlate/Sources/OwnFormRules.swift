@@ -6,7 +6,7 @@ import Foundation
 enum OwnFormRules {
     /// Neue Formulare nur auf der neuen Oberfläche mit Stufe 2; Stufe 1 und die alte Oberfläche behalten das alte Formular.
     static func usesNewForm(defaults: UserDefaults = .standard) -> Bool {
-        NewSurface.isOn(defaults: defaults) && SurfaceStyle.current(defaults: defaults) == .stage2
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults)
     }
 
     /// Was beim Lebensmittel noch fehlt, damit gesichert werden kann.

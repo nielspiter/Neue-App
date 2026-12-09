@@ -417,7 +417,7 @@ struct NewBarcodeFlowView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var isStage2: Bool { SurfaceStyle.current == SurfaceStyle.stage2 }
+    private var isStage2: Bool { SurfaceStyle.isStage2() }
 
     /// GP-0082 (D252): neue Oberfläche und Stufe 2, nur über `SurfaceStyle.isStage2`.
     private var stage2Card: Bool { Z2BarcodeResult.isOn() }

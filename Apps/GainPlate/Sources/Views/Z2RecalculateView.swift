@@ -15,6 +15,8 @@ struct Z2RecalculateView: View {
     @State private var offsets: Z2TargetRange.Offsets = .init(lower: 0, upper: 0)
     @State private var ownOffsets = false
     @State private var saved = false
+    /// GP-0315: zwei Schritte wie von Niels beschrieben: erst die Angaben, dann „Berechnen“ und das Ergebnis.
+    @State private var showsResult = false
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var thisYear: Int { Calendar.current.component(.year, from: .now) }
     private var years: [Int] { Array(((thisYear - 100)...(thisYear - PersonalDataUpdate.minimumAge)).reversed()) }
@@ -41,17 +43,28 @@ struct Z2RecalculateView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: style.spacing.m) {
                 if let binding = Binding($input) {
-                    formCard(binding)
-                    if let preview { resultCard(preview) }
-                }
-                Button(T("gp302.save")) { save() }
-                    .buttonStyle(SurfacePrimaryButtonStyle())
-                    .disabled(preview?.plan == nil || saved)
-                if saved {
-                    Label(T("gp302.saved"), systemImage: "checkmark.circle")
-                        .font(.subheadline)
-                        .foregroundColor(style.primaryText.color)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if showsResult, let preview {
+                        stepLine(T("gp315.step2"))
+                        resultCard(preview)
+                        Button(T("gp302.save")) { save() }
+                            .buttonStyle(SurfacePrimaryButtonStyle())
+                            .disabled(preview.plan == nil || saved)
+                        if saved {
+                            Label(T("gp302.saved"), systemImage: "checkmark.circle")
+                                .font(.subheadline)
+                                .foregroundColor(style.primaryText.color)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Button(T("gp315.back")) { Z2Motion.change { showsResult = false; saved = false } }
+                            .buttonStyle(SurfaceSecondaryButtonStyle())
+                    } else {
+                        stepLine(T("gp315.step1"))
+                        formCard(binding)
+                        if let preview, preview.rejection != nil { resultCard(preview) }
+                        Button(T("gp315.calculate")) { Z2Motion.change { showsResult = true } }
+                            .buttonStyle(SurfacePrimaryButtonStyle())
+                            .disabled(preview?.plan == nil)
+                    }
                 }
             }
             .padding(style.spacing.m)
@@ -63,6 +76,13 @@ struct Z2RecalculateView: View {
             guard input == nil, let plan = planStore.plan else { return }
             input = Z2Recalculate.current(plan: plan, answers: OnboardingStore.load(), latestKg: weights.first?.kg)
         }
+    }
+
+    private func stepLine(_ text: String) -> some View {
+        Text(text)
+            .font(.subheadline)
+            .foregroundColor(style.secondaryText.color)
+            .accessibilityAddTraits(.isHeader)
     }
 
     // MARK: Formular
@@ -131,8 +151,26 @@ struct Z2RecalculateView: View {
                 .surfaceCard()
         } else if let plan = preview.plan, let range = preview.range {
             VStack(alignment: .leading, spacing: style.spacing.s) {
-                Text(T("gp302.result")).font(.headline).foregroundColor(style.primaryText.color)
-                    .accessibilityAddTraits(.isHeader)
+                let shown = Z2TargetRange.Offsets(lower: range.low - range.need, upper: range.high - range.need)
+                let badge: Z2Recalculate.Badge? = Z2Recalculate.badge(
+                    offsets: ownOffsets ? offsets : shown,
+                    suggestion: Z2TargetRange.suggestion(for: range.goal, needKcal: range.need),
+                    hardLower: hardLower(preview),
+                    upperWarning: ownOffsets && Z2TargetRange.needsUpperWarning(offsets, needKcal: range.need))
+                HStack(alignment: .firstTextBaseline) {
+                    Text(T("gp302.result")).font(.headline).foregroundColor(style.primaryText.color)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: style.spacing.s)
+                    // GP-0315: Kapsel „Empfohlen“ / „An der Grenze“ (Wort, nicht nur Farbe).
+                    if let badge {
+                        Text(T(badge.titleKey))
+                            .font(.caption.weight(.semibold))
+                            .foregroundColor(style.primaryText.color)
+                            .padding(.horizontal, style.spacing.s)
+                            .padding(.vertical, style.spacing.xs)
+                            .background(style.cardBorder.color, in: Capsule())
+                    }
+                }
                 resultLine(T("gp302.bmr"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(preview.bmrKcal))))
                 resultLine(T("gp300.goal.need"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(range.need))))
                 resultLine(T("gp302.target"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(plan.kcalTarget))))
@@ -142,6 +180,13 @@ struct Z2RecalculateView: View {
                     get: { ownOffsets ? offsets : Z2TargetRange.Offsets(lower: range.low - range.need, upper: range.high - range.need) },
                     set: { offsets = $0 }
                 ), hardLower: hardLower(preview)) { ownOffsets = true }
+                // GP-0315: Hinweis an der harten Untergrenze gehört zum Ergebnis.
+                if Z2Recalculate.atHardLower(ownOffsets ? offsets : shown, hardLower: hardLower(preview)) {
+                    Label(T("gp301.goal.locked"), systemImage: "lock")
+                        .font(.footnote)
+                        .foregroundColor(style.primaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let before = planStore.plan, let oldRange {
                     Text(Z2Units.relabel(T("gp302.before", Z2Balance.energy(before.kcalTarget),
                                            Z2Balance.energy(oldRange.low), Z2Balance.energy(oldRange.high))))

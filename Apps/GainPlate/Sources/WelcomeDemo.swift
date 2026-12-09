@@ -18,7 +18,7 @@ enum WelcomeDemo {
 
     /// Nur neue Oberfläche und Stufe 2 (nie den Schlüssel roh lesen).
     static func isOn(defaults: UserDefaults) -> Bool {
-        NewSurface.isOn(defaults: defaults) && SurfaceStyle.current(defaults: defaults) == SurfaceStyle.stage2
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults)
     }
 
     /// Mit „Bewegung reduzieren“ keine Bewegung: gleich das fertige Bild.
