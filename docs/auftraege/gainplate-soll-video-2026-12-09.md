@@ -207,3 +207,8 @@ Braucht das Ja des Inhabers:
 - Die Auswahl-Seite nannte „Tiefgrün und Salbei“ fälschlich „so ist es im Moment gebaut“; berichtigt auf „gebaut, aber noch nicht in der Testfassung“.
 - Folge: Aussehen wird ein Schalter mit drei Werten: „Bisher“ (ab Werk), „Tiefgrün“, „Hafer und Tanne“; wählbar auf der Vorschau-Seite der Testfassung. Ab Werk bleibt „Bisher“, bis der Inhaber gewählt hat.
 - Der Strang prüft, ob in seinen Berichten weitere Punkte nur auf Nebenzweigen lagen.
+
+### Nachtrag 23:11 UTC: Vorschau-Seite und drei Aussehen (GP-0317/0318, ohne Lauf)
+
+- Profil > „Vorschau“ (nur Test-Fassungen): Sollbereich zeigen; Aussehen Bisher / Tiefgrün und Salbei / Hafer und Tanne; Plan-Karte; neue Profil-Reihenfolge; Bilanz-Karte Form A/B/C; Jahresansicht. Setzt nur vorhandene Schalter; Schutz, Untergrenze und gesperrtes Abnehmen gelten weiter. Zweite Sperre gegen Sichtbarkeit bei Apples Prüfung von der Koordination verlangt, Bestätigung des Strangs steht aus.
+- Aussehen über `gp.look`, ab Werk „Bisher“. „Tiefgrün und Salbei“ = Farben, Ecken, Abstände aus GP-0297 (ohne dessen Diagramm-Änderungen). „Hafer und Tanne“ mit zwei Anpassungen nach Rechnung des Strangs: Zweittext hell #4F5C54 statt #55635B (auf der Linienfarbe sonst nur 4,49:1; jetzt 4,99:1, auf dem Grund 6,17:1); Stufe 2 dunkel #276E40 statt #2B7A45 (heller Text 5,29:1 statt 4,52:1). Tests: alle Text-/Flächen-Paare mindestens 4,5:1, hell und dunkel, alle 8 Stufen.
