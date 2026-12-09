@@ -62,11 +62,30 @@ final class BedienhilfenAuditUITests: XCTestCase {
     private var findings: [String] = []
     /// „Contrast nearly passed“: nur Hinweis, kein Fehler (Absprache Koordinator 9.12.).
     private var hints: [String] = []
+    /// Begründete Ausnahmen (GP-0281, Absprache Koordinator 9.12.), eng gefasst.
+    private var exceptions: [String] = []
+
+    /// GP-0281: Zwei bewusste Grenzen der Schriftgröße, nur für genau diese Elemente und nur die Meldung „Dynamic Type font
+    /// sizes are partially unsupported“:
+    /// - Wochenleiste auf Heute (`NewTodayView.weekStrip`, `.dynamicTypeSize(...xxxLarge)`): sieben Kreise passen bei den
+    ///   Bedienhilfen-Größen nicht nebeneinander; jeder Tag hat einen eigenen Vorlesetext. Elemente: Wochentag-Kürzel und
+    ///   Tageszahlen.
+    /// - Fester Fuß der Ergebnis-Seite mit „Ins Tagebuch eintragen“ (`MealResultView`, `.dynamicTypeSize(...xxxLarge)`), damit
+    ///   er den Inhalt nicht verdeckt.
+    /// Gilt nur, solange dasselbe Element auf demselben Bildschirm weder abgeschnitten ist noch eine zu kleine Tippfläche hat.
+    nonisolated static func isAcceptedLimit(description: String, label: String) -> Bool {
+        guard description.localizedCaseInsensitiveContains("Dynamic Type font sizes are partially unsupported") else { return false }
+        let weekday: Set<String> = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So", "M", "D", "F", "S"]
+        if weekday.contains(label) { return true }
+        if let day = Int(label), (1...31).contains(day) { return true }
+        return label == "Ins Tagebuch eintragen"
+    }
 
     /// Startet die App je Aussehen, führt `prepare` aus und prüft den sichtbaren Bildschirm.
     private func audit(_ screen: String, extra: [String], prepare: (XCUIApplication) -> Void) throws {
         findings = []
         hints = []
+        exceptions = []
         for look in Look.allCases {
             let app = XCUIApplication()
             app.launchArguments = base + extra
@@ -80,7 +99,7 @@ final class BedienhilfenAuditUITests: XCTestCase {
             runAudit(app, name: "\(screen)-\(look.rawValue)")
             app.terminate()
         }
-        let summary = "QA-AUDIT \(screen): \(findings.count) Mängel, \(hints.count) Hinweise"
+        let summary = "QA-AUDIT \(screen): \(findings.count) Mängel, \(hints.count) Hinweise, \(exceptions.count) begründete Ausnahmen"
             + (findings.isEmpty ? "" : " · " + findings.joined(separator: " · "))
         QAProtokoll.melden(summary)
         let note = XCTAttachment(string: summary)
@@ -96,20 +115,30 @@ final class BedienhilfenAuditUITests: XCTestCase {
         shot.name = "privat-audit-\(name)"
         shot.lifetime = .keepAlways
         add(shot)
+        var raw: [(description: String, label: String, line: String)] = []
         do {
             try app.performAccessibilityAudit { issue in
                 let label = issue.element?.label ?? "?"
                 let kind = issue.element.map { "\($0.elementType.rawValue)" } ?? "-"
                 let line = "[\(name)] \(issue.compactDescription) – „\(String(label.prefix(60)))“ (Typ \(kind))"
-                if issue.compactDescription.localizedCaseInsensitiveContains("nearly passed") {
-                    self.hints.append(line)
-                } else {
-                    self.findings.append(line)
-                }
+                raw.append((issue.compactDescription, label, line))
                 return true
             }
         } catch {
             findings.append("[\(name)] Prüfung nicht möglich: \(error)")
+        }
+        // Ausnahme nur, wenn dasselbe Element hier nicht abgeschnitten ist und keine zu kleine Tippfläche hat.
+        let blocked: Set<String> = Set(raw.filter {
+            $0.description.localizedCaseInsensitiveContains("clipped") || $0.description.localizedCaseInsensitiveContains("Hit area")
+        }.map(\.label))
+        for item in raw {
+            if item.description.localizedCaseInsensitiveContains("nearly passed") {
+                hints.append(item.line)
+            } else if Self.isAcceptedLimit(description: item.description, label: item.label), !blocked.contains(item.label) {
+                exceptions.append(item.line)
+            } else {
+                findings.append(item.line)
+            }
         }
     }
 }

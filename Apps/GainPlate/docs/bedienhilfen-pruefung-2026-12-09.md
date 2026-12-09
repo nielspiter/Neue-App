@@ -27,8 +27,8 @@ nur im xcresult des Laufs, das die CI nicht hochlädt; die Aussagen unten stütz
 | --- | --- | --- |
 | „Kalender“ auf Heute: Tippfläche zu klein | echt: Rahmen 44×44 ohne `contentShape` | **behoben** (GP-0280) |
 | Foto-Karte: „Ins Tagebuch eintragen“ bei normaler Schrift außerhalb des Bildschirms | echt (Rückschritt am Hauptweg) | **behoben** (GP-0276: Karte in Stufe 2 oben, Hinweis unter den Knöpfen; Tipp-Test ohne Scrollen grün) |
-| Wochenleiste: Tage und Zahlen „Dynamic Type partially unsupported“ | bewusst: `.dynamicTypeSize(...xxxLarge)`, sieben Kreise passen bei Bedienungshilfen-Größen nicht nebeneinander; jeder Tag hat einen eigenen Vorlesetext | gemeldet, bleibt (Entscheidung offen) |
-| Ergebnis-Seite: „Ins Tagebuch eintragen“ Dynamic Type begrenzt | bewusst: fester Fuß wächst nur bis xxxLarge, damit er den Inhalt nicht verdeckt | gemeldet, bleibt |
+| Wochenleiste: Tage und Zahlen „Dynamic Type partially unsupported“ | bewusst: `.dynamicTypeSize(...xxxLarge)`, sieben Kreise passen bei Bedienungshilfen-Größen nicht nebeneinander; jeder Tag hat einen eigenen Vorlesetext | **begründete Ausnahme** im Audit-Test (GP-0281, Absprache Koordinator): nur diese Elemente, nur diese Meldung, nur solange nicht abgeschnitten und Tippfläche ≥ 44 pt |
+| Ergebnis-Seite: „Ins Tagebuch eintragen“ Dynamic Type begrenzt | bewusst: fester Fuß wächst nur bis xxxLarge, damit er den Inhalt nicht verdeckt | **begründete Ausnahme** wie oben (GP-0281) |
 | Kontrast „failed“ bei Karte (Werte-Zeile, Hinweis), Fett-Knöpfen „Nein/Etwas/Viel“, Quellen-Zeile | **rechnerisch ok** (siehe unten); vermutlich Messung über halbdurchsichtigen Flächen oder während einer Animation | gemeldet, rechnerisch ok, nicht umgefärbt |
 | „Text clipped“ in Listen (Ergebnis, Karte, Datum) | ohne Bild nicht zu entscheiden; Zeilen haben `fixedSize(vertical: true)` | offen bis Sichtprüfung |
 | „Contrast nearly passed“ | nur Hinweis (Absprache Koordinator) | – |
