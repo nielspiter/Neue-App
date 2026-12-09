@@ -80,7 +80,7 @@ struct BoerseBoardSheet: View {
                 Section {
                     ForEach(boersen, id: \.self) { id in
                         let cell = BoardCell(itemID: item.id, boerse: id)
-                        if item.isListed(on: id) {
+                        if item.isAlreadyOn(id) {
                             Label(T("board.listed", Boerse.find(id).name), systemImage: "checkmark.seal")
                                 .textRole(.note).foregroundStyle(Color.quietText)
                         } else {

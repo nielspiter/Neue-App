@@ -30,7 +30,7 @@ enum BoerseBoard {
     /// noch nicht als eingestellt abgehakt ist. Ohne gewählte Börsen: keines.
     static func prepicked(_ eligible: [ClosetItem], boersen: [Boerse.ID]) -> Set<UUID> {
         guard !boersen.isEmpty else { return [] }
-        return Set(eligible.filter { item in boersen.contains { !item.isListed(on: $0) } }.map(\.id))
+        return Set(eligible.filter { item in boersen.contains { !item.isAlreadyOn($0) } }.map(\.id))
     }
 
     /// Eine Regel für Tafel und Menü-Schwelle (WW-0174): nicht verkauft und mit brauchbarer Auswertung.
@@ -40,7 +40,7 @@ enum BoerseBoard {
     static func preselected(items: [ClosetItem], boersen: [Boerse.ID]) -> Set<BoardCell> {
         var cells = Set<BoardCell>()
         for item in items {
-            for id in boersen where !item.isListed(on: id) { cells.insert(BoardCell(itemID: item.id, boerse: id)) }
+            for id in boersen where !item.isAlreadyOn(id) { cells.insert(BoardCell(itemID: item.id, boerse: id)) }
         }
         return cells
     }
@@ -53,7 +53,7 @@ enum BoerseBoard {
 
     /// Ganze Zeile (ein Teil) an oder aus; schon eingestellte Börsen bleiben unberührt.
     static func toggledRow(_ cells: Set<BoardCell>, item: ClosetItem, boersen: [Boerse.ID]) -> Set<BoardCell> {
-        let row = boersen.filter { !item.isListed(on: $0) }.map { BoardCell(itemID: item.id, boerse: $0) }
+        let row = boersen.filter { !item.isAlreadyOn($0) }.map { BoardCell(itemID: item.id, boerse: $0) }
         let allOn = row.allSatisfy(cells.contains)
         var copy = cells
         for cell in row { if allOn { copy.remove(cell) } else { copy.insert(cell) } }
@@ -66,7 +66,7 @@ enum BoerseBoard {
         items.flatMap { item in
             boersen.compactMap { id in
                 let cell = BoardCell(itemID: item.id, boerse: id)
-                return cells.contains(cell) && !item.isListed(on: id) ? cell : nil
+                return cells.contains(cell) && !item.isAlreadyOn(id) ? cell : nil
             }
         }
     }
@@ -76,3 +76,15 @@ enum BoerseBoard {
         Dictionary(uniqueKeysWithValues: boersen.map { id in (id, cells.filter { $0.boerse == id }.count) })
     }
 }
+
+extension ClosetItem {
+    /// WW-0177 (Bewertung 03:47 Nr. 1): Ist das Teil bei dieser Börse schon da? Ja, wenn es im Assistenten als
+    /// „eingestellt“ abgehakt ist, eine Anzeige dort eingestellt oder verkauft ist, oder wenn die Person über
+    /// „Ist online? Ja“ bestätigt hat, dass es auf genau dieser Plattform online ist. Dann wählt die Tafel es nicht vor.
+    func isAlreadyOn(_ id: Boerse.ID) -> Bool {
+        if isListed(on: id) { return true }
+        if let status = listing(on: id)?.status, status == .listed || status == .sold { return true }
+        return stage >= .listed && marketplace == id.rawValue
+    }
+}
+

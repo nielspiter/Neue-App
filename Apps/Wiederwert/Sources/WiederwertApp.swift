@@ -5,11 +5,13 @@ import PhotoCore
 @main
 struct WiederwertApp: App {
     @State private var core: CoreServices
-    @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    @State private var badges: BadgeStore
 
     init() {
         // WW-0175: nur Debug-Bauten (UI-Rundgänge), `-qaReset YES`: Start wie nach einer frischen Installation.
         QAReset.runIfRequested()
+        // WW-0177: Abzeichen erst nach dem Zurücksetzen laden (vorher las die Eigenschaft sie schon vor `init`).
+        _badges = State(initialValue: BadgeStore(badges: AppRecipe.badges))
         // Nur für die Bildfolgen echter Aufgaben (`-seedDemo YES -taskShot …`); sonst ohne Wirkung.
         TaskShots.prepareStart()
         let demo = Bundle.main.url(forResource: "DemoItem", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
