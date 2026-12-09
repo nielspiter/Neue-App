@@ -256,7 +256,7 @@ struct BoerseAssistantView: View {
             // der App auf, kommt sie bei der Rückkehr (die App meldet beim Absprung womöglich noch „aktiv“).
             if let text = BoerseAssistantAnnounce.text(notice: photoNotice.map(Announce.noticeText), opening: result, boerse: boerse.name) {
                 // WW-0166: Ging App oder Webseite auf, verlässt man die App: Ansage bei der Rückkehr.
-                if result == .failed { Announce.say(text) } else { pendingOpenSay = text }
+                if BoerseAssistantAnnounce.speaksNow(opening: result) { Announce.say(text) } else { pendingOpenSay = text }
             }
         }
     }
@@ -392,6 +392,10 @@ struct BoerseAssistantView: View {
 
 /// WW-0164: Was VoiceOver nach dem Antippen von „Fotos ablegen und Börse öffnen“ hört (reine Regel für Tests).
 enum BoerseAssistantAnnounce {
+    /// WW-0166/0180: Ging nichts auf, bleibt die App vorn: sofort sagen. Öffnete App oder Webseite, verlässt man die
+    /// App: erst bei der Rückkehr sagen.
+    static func speaksNow(opening: PlatformOpening) -> Bool { opening == .failed }
+
     static func text(notice: String?, opening: PlatformOpening, boerse: String) -> String? {
         let open: String?
         switch opening {
