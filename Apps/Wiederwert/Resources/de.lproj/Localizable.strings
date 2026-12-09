@@ -1197,3 +1197,11 @@
 "buildup.condition" = "Zustand: %@";
 "buildup.price" = "Grobe Preis-Orientierung: %@";
 "brand.name" = "Wiederwert";
+"stand.none" = "Noch nicht vorbereitet";
+"stand.prepared" = "Vorbereitet";
+"stand.handedOver" = "An %@ übergeben";
+"stand.online.user" = "Online – von dir bestätigt";
+"stand.online.boerse" = "Online laut %@";
+"stand.sold.user" = "Verkauft – von dir eingetragen";
+"stand.sold.boerse" = "Verkauft laut %@";
+"stand.removed" = "Bei %@ entfernt";

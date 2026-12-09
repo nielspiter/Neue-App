@@ -260,6 +260,11 @@ struct BoerseAssistantView: View {
             photoNotice = outcome.notice()
             let result = await PlatformOpening.openOnDevice(boerse: boerse)
             opening = result
+            // WW-0194: Stand „An <Börse> übergeben“, nur wenn App oder Webseite der Börse wirklich aufging.
+            if result != .failed {
+                item.recordHandedOver(boerse.id, now: .now)
+                try? context.save()
+            }
             // WW-0153/0164 (A19): eine verbundene Ansage aus Foto-Hinweis und Öffnen-Ergebnis. Ging die Webseite außerhalb
             // der App auf, kommt sie bei der Rückkehr (die App meldet beim Absprung womöglich noch „aktiv“).
             if let text = BoerseAssistantAnnounce.text(notice: photoNotice.map(Announce.noticeText), opening: result, boerse: boerse.name) {

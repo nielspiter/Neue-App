@@ -1197,3 +1197,11 @@
 "buildup.condition" = "Condition: %@";
 "buildup.price" = "Rough price guide: %@";
 "brand.name" = "Wiederwert";
+"stand.none" = "Not prepared yet";
+"stand.prepared" = "Prepared";
+"stand.handedOver" = "Handed over to %@";
+"stand.online.user" = "Online – confirmed by you";
+"stand.online.boerse" = "Online according to %@";
+"stand.sold.user" = "Sold – entered by you";
+"stand.sold.boerse" = "Sold according to %@";
+"stand.removed" = "Removed from %@";

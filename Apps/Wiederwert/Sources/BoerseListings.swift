@@ -14,6 +14,9 @@ struct BoerseListing: Codable, Equatable, Identifiable {
     enum Status: String, Codable, CaseIterable {
         /// Vorbereitet (Assistent geöffnet), noch nicht bestätigt eingestellt.
         case prepared
+        /// WW-0194: An die Börse übergeben – erstes Feld kopiert und App oder Webseite der Börse geöffnet. Ob die Anzeige
+        /// dort wirklich steht, weiß die App damit nicht.
+        case handedOver
         /// Bei der Börse eingestellt (vom Nutzer abgehakt oder von der Börse gemeldet).
         case listed
         /// Bei dieser Börse verkauft.
@@ -32,6 +35,19 @@ struct BoerseListing: Codable, Equatable, Identifiable {
     var url: URL?
     /// Preis bei dieser Börse, wenn er vom Preis des Teils abweicht.
     var price: Double?
+    /// WW-0194: Woher der Stand kommt. `nil` heißt „von dir“ (alle Einträge vor WW-0194 setzte der Nutzer selbst; der
+    /// eBay-Weg war nie aktiv), damit ältere Daten ohne Umbau richtig gelesen werden.
+    var origin: Origin?
+
+    enum Origin: String, Codable {
+        /// Vom Nutzer gesetzt (abgehakt, „Ist online? Ja“, Verkauf eingetragen).
+        case user
+        /// Von der Börse gemeldet (nur über eine amtliche Schnittstelle, heute nur der vorbereitete eBay-Weg).
+        case boerse
+    }
+
+    /// Herkunft mit Altbestand-Regel: fehlt sie, war es der Nutzer.
+    var source: Origin { origin ?? .user }
 
     var id: String { boerse.rawValue }
 }
@@ -78,15 +94,23 @@ enum BoerseListings {
 
     /// Stand einer Börse setzen (neu oder ersetzt), mit Zeitpunkt.
     static func setting(_ listings: [BoerseListing], _ id: Boerse.ID, status: BoerseListing.Status, now: Date,
-                        externalID: String? = nil, url: URL? = nil) -> [BoerseListing] {
+                        externalID: String? = nil, url: URL? = nil, origin: BoerseListing.Origin = .user) -> [BoerseListing] {
         var list = listings.filter { $0.boerse != id }
         var listing = listings.first { $0.boerse == id } ?? BoerseListing(boerse: id, status: status)
         listing.status = status
         listing.updatedAt = now
+        listing.origin = origin
         if let externalID { listing.externalID = externalID }
         if let url { listing.url = url }
         list.append(listing)
         return ordered(list)
+    }
+
+    /// WW-0194: „An die Börse übergeben“ nur festhalten, wenn noch nichts Weiteres bekannt ist (nie zurückstufen:
+    /// „online“ oder „verkauft“ bleiben, wenn die Einstell-Hilfe ein weiteres Mal öffnet).
+    static func handingOver(_ listings: [BoerseListing], _ id: Boerse.ID, now: Date) -> [BoerseListing] {
+        if let current = listings.first(where: { $0.boerse == id }), current.status != .prepared { return listings }
+        return setting(listings, id, status: .handedOver, now: now)
     }
 
     /// Anzeige entfernen (Häkchen „eingestellt“ zurückgenommen, solange nichts Weiteres bekannt ist).
@@ -115,5 +139,10 @@ extension ClosetItem {
     func recordListed(_ id: Boerse.ID, listed: Bool, now: Date) {
         listings = listed ? BoerseListings.setting(listings, id, status: .listed, now: now)
                           : BoerseListings.removing(listings, id)
+    }
+
+    /// WW-0194: Erstes Feld kopiert und Börse geöffnet → „An <Börse> übergeben“ (nur wenn noch nichts Weiteres bekannt ist).
+    func recordHandedOver(_ id: Boerse.ID, now: Date) {
+        listings = BoerseListings.handingOver(listings, id, now: now)
     }
 }
