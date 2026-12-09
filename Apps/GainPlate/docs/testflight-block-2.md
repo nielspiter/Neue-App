@@ -18,7 +18,7 @@ Danke, dass du reinschaust! Du musst nichts prüfen und nichts abhaken. Schau di
 
 Was neu ist:
 
-1. Foto in 3 Tippern: Unten in der Mitte tippen, dann auslösen, dann eintragen. Fertig.
+1. Foto in 4 Tippern: Unten in der Mitte tippen, auslösen, auf „Heute“ bei der Karte „Ansehen und eintragen“ tippen, dann eintragen.
    Die Kamera geht direkt auf, sobald deine Testzeit läuft. Die Testzeit startest du auf der Bezahlseite.
    In dieser Test-Fassung kostet das nichts, Apple bucht nichts ab.
 
@@ -47,7 +47,7 @@ Thanks for taking a look! There is nothing to check and nothing to tick off. Jus
 
 What is new:
 
-1. Photo in 3 taps: tap the middle button at the bottom, take the photo, then add it. Done.
+1. Photo in 4 taps: tap the middle button at the bottom, take the photo, tap "Review and log" on the card in Today, then add it.
    The camera opens right away once your free trial is running. You start the trial on the subscription screen.
    In this test version it costs nothing, Apple does not charge you.
 
@@ -71,7 +71,7 @@ At the very bottom of Profile you see the number of this version. You can mentio
 
 Hinweise zu den Aussagen im Text (für Claude, nicht zum Einfügen):
 
-- „3 Tipper“, Kamera direkt: `Sources/Z2MiddleCamera.swift:18-20` (Kamera nur in Stufe 2 und nur, wenn eine Schätzung
+- „4 Tipper“ (gemessen 9.12., UI-Test GP-0263; vorher nach Code 3), Kamera direkt: `Sources/Z2MiddleCamera.swift:18-20` (Kamera nur in Stufe 2 und nur, wenn eine Schätzung
   starten darf), Aufruf `Sources/Views/RootView.swift:445`. Ohne Testzeit oder Abo öffnet die Mitte das Plus-Blatt
   (`PremiumRules.swift:121-124`, `freeEstimates = 0` in `PremiumRules.swift:115`). Darum steht im Text, wie die Testzeit startet.
 - Reihe in der Kamera: `Z2MiddleCamera.rowChoices`/`entries`, eingehängt in `RootView.rescuingConfig`. Seit GP-0258 nicht
@@ -107,7 +107,7 @@ Profil umgelegt (`Sources/Views/TestSurfaceSwitch.swift:7-8`), bleibt diese Wahl
 | --- | --- | --- |
 | Neue Oberfläche (Heute, Fortschritt, Profil) | `NewSurface.swift:10` (`released = false`), `:16-23`, `:30` | an über `testDefault`, nicht über `released` |
 | Stufe 2 „eigenes Aussehen“ | `Design/SurfaceStyle.swift:194` (`stage2Default = NewSurface.testDefault`) | Voraussetzung für alle Z2-/GP-Bausteine unten |
-| Mitte öffnet Kamera (Foto = 3 Tipper) | `Z2MiddleCamera.swift:13-20`, `RootView.swift:445` | nur mit Zugang (Testzeit/Abo) und unter der Tagesgrenze |
+| Mitte öffnet Kamera (Foto = 4 Tipper gemessen, GP-0263) | `Z2MiddleCamera.swift:13-20`, `RootView.swift:445` | nur mit Zugang (Testzeit/Abo) und unter der Tagesgrenze |
 | Kamera-Reihe Strichcode/Suchen/Gemerkte | `Z2MiddleCamera.swift:23-25`, `RootView.swift:350-351` | |
 | Plus-Blatt nur Mahlzeiten | `Z2PlusSheet.swift:18-19`, `:26`, `:29` | |
 | Fortschritt Soll/Ist | `Z2PlanCourse.swift:53-55`, `Views/NewProgressView.swift:66-70` | |
