@@ -1,4 +1,5 @@
 // WW-0181: Gerätepunkte im Simulator vorbereiten (Auftrag Steuerung 9.12., Bewertung: A19 nur am Gerät belegt).
+//     (WW-0185: geprüft wird erst 2 s nach dem Erscheinen, damit keine Einblendung mitgemessen wird.)
 //  1. Bedienhilfen-Prüfung von Apple (`performAccessibilityAudit`, iOS 17) auf den Hauptseiten der neuen Oberfläche, je in
 //     hell, dunkel und größter Schrift. Erste Fassung: nur Befunde sammeln und am Ende als „QA-A11Y …“-Zeilen ausgeben
 //     (kein Abbruch), damit die vollständige Liste in einem Lauf sichtbar wird; behoben wird in einem eigenen Paket.
@@ -93,6 +94,10 @@ final class PruefBedienhilfenUITests: XCTestCase {
 
     /// Prüft die sichtbare Seite und merkt jeden Befund als Zeile; nichts wird übergangen, nichts bricht ab.
     private func audit(_ screen: String, _ look: Look) throws {
+        // WW-0185: erst prüfen, wenn die Seite steht. Seitenwechsel blenden mit Durchsichtigkeit ein; mitten darin misst die
+        // Prüfung jeden Text halbdurchsichtig und meldet Kontrast auch bei Schwarz auf Weiß (Lauf 48269663713).
+        _ = app.wait(for: .runningForeground, timeout: 5)
+        Thread.sleep(forTimeInterval: 2.0)
         var found = 0
         try app.performAccessibilityAudit(for: .all) { issue in
             found += 1
