@@ -13,9 +13,10 @@ import XCTest
 final class FotoBisEintragUITests: XCTestCase {
     /// Mittelknopf (`scan.title`, Vorlesetext) bzw. Wort darunter (`scan.short`).
     private let middle = ["Essen fotografieren", "Foto"]
-    /// Einmalige Zustimmung vor dem ersten Foto (`consent.agree`, Kern). Zählt nicht zu den Tipps der Hauptaufgabe,
-    /// steht aber in der Protokollzeile.
-    private let consent = "Einverstanden"
+    /// Einmalige Zustimmung vor dem ersten Foto: GainPlates eigene Seite „Bevor du deinen ersten Teller fotografierst“
+    /// („Passt, Teller fotografieren“) oder die des Kerns (`consent.agree`). Zählt nicht zu den Tipps der Hauptaufgabe,
+    /// steht aber in der Protokollzeile (Lauf 48212603027).
+    private let consent = ["Passt, Teller fotografieren", "Einverstanden"]
     /// Auslöser (`capture.shutter`, Kern).
     private let shutter = "Foto aufnehmen"
     /// Nur falls mehrere Fotos eingeschaltet sind (ab Werk aus): „Jetzt auswerten“ (`capture.analyze`, Kern).
@@ -61,7 +62,7 @@ final class FotoBisEintragUITests: XCTestCase {
         var foundShutter: XCUIElement?
         let end = Date().addingTimeInterval(40)
         while foundShutter == nil, Date() < end {
-            if let agree = first(app, [consent], timeout: 1) {
+            if let agree = first(app, consent, timeout: 1) {
                 agree.tap()
                 extra.append(agree.label)
                 continue
