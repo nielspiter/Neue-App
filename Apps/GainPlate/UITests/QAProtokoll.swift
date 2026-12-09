@@ -23,3 +23,19 @@ final class ZZQABerichtUITests: XCTestCase {
         }
     }
 }
+
+extension XCUIElement {
+    /// GP-0286: `isHittable` meldet einen Testfehler („Failed to determine hittability … Activation point invalid“), wenn das
+    /// Element gerade keinen gültigen Rahmen hat (Lauf 48297115807, „Heute ansehen“ während des Übergangs). Darum erst Rahmen
+    /// und Lage im Fenster prüfen; ohne gültigen Rahmen gilt das Element als nicht treffbar.
+    var hasValidFrame: Bool {
+        guard exists else { return false }
+        let frame = self.frame
+        guard !frame.isEmpty, frame.width.isFinite, frame.height.isFinite else { return false }
+        let window = XCUIApplication().windows.firstMatch.frame
+        return window.isEmpty || window.intersects(frame)
+    }
+
+    /// Treffbar, ohne bei ungültigem Rahmen einen Testfehler auszulösen.
+    var isSafelyHittable: Bool { hasValidFrame && isHittable }
+}

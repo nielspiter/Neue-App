@@ -149,7 +149,7 @@ final class BedienhilfenAuditUITests: XCTestCase {
                 // GP-0286: Kontrast wird aus dem Bild gemessen. Liegt das Element unter einer festen Leiste (nicht antippbar),
                 // misst die Prüfung die Leiste mit (Lauf 48289456924: „Nein/Viel“ verschwanden, als sich die Karte verschob).
                 let covered = issue.compactDescription.localizedCaseInsensitiveContains("contrast")
-                    && issue.element.map { $0.exists && !$0.isHittable } == true
+                    && issue.element.map { $0.hasValidFrame && !$0.isHittable } == true
                 let line = "[\(name)] \(issue.compactDescription) – „\(String(label.prefix(60)))“ (Typ \(kind))"
                     + (covered ? " [verdeckt]" : "")
                 raw.append((issue.compactDescription, label, line, covered))
