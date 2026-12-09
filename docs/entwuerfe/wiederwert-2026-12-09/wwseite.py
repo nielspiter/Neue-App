@@ -13,7 +13,7 @@ SEC = [
  ("Nachher","5 · Nach dem Übergeben: Stand und Ändern","Je Börse steht der Stand und woher die App ihn weiß. Ändern geht jederzeit. Bei eBay könnte die App die Anzeige selbst aktualisieren, bei den anderen Börsen öffnet sie die Börse und hält die Änderung zum Einfügen bereit."),
  ("Einnahmen","6 · Einnahmen neu","Eine interessantere Rechnung, ohne Sparziel. Bei jeder Zahl steht, woher sie kommt."),
  ("Profil","7 · Profil mit Börsen","Oben die Börsen mit ehrlichem Zustand. Nicht mehr drin: Sparziel, Abend-Runde, Begrüßung neu starten."),
- ("Boerse","8 · Feste Angaben je Börse","Alles, was immer gleich bleibt, zum Beispiel immer Versand mit DHL. Hier am Beispiel Kleinanzeigen."),
+ ("Boerse","8 · Feste Angaben je Börse","Alles, was immer gleich bleibt, zum Beispiel immer Versand mit DHL. Hier am Beispiel Kleinanzeigen. Die Reihenfolge der Felder richtet sich später nach dem echten Formular der Börse."),
 ]
 def phone(key, e):
     h = HH[key]; first = e["rank"] == 1

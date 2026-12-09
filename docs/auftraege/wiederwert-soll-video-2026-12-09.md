@@ -140,3 +140,34 @@ Anders machen, „eine andere, interessantere Rechnung“; sie soll aus Rückmel
 [08:14] Das sollte sich dann nach den Börsenformularen von
 [08:21] Willhaben, EB, kleinen Anzeigen und Winted,
 [08:24] das sollte sich so darstellen.
+
+## Prüfung der 37 Entwürfe gegen die Daten der App (Wiederwert-Strang, 9.12., 21:25 UTC)
+
+Quelle: Meldung des Wiederwert-Strangs. Nichts gebaut.
+
+### Was die Entwürfe mehr behaupten, als die App weiß
+
+| Stelle im Entwurf | Befund | Folge |
+|---|---|---|
+| „12 Fotos in der Mediathek“ (Start, Name) | Die App kennt die Mediathek nicht, nur die im Auswahlfenster gewählten Fotos | Im Entwurf berichtigt auf „12 Fotos ausgewählt“ (Fassung 1796851689-2e2d) |
+| „Anbieter Privat / Gewerblich“ (Feste Angaben, Platz 1) | Feld gibt es nicht; „Gewerblich“ zöge Pflichten nach sich (Impressum, Widerruf) | Im Entwurf berichtigt: fest „Privat“. Gewerblich nur mit Entscheidung des Inhabers |
+| „Empfohlener Preis“ (Anzeige Platz 1 und 4) | Widerspricht der heutigen Regel (Messung 6 von 20) | Entscheidung des Inhabers, steht schon als Frage auf der Seite |
+| „laut eBay“, „Verbunden“ | Nur mit eBay-Schlüsseln | Ja des Inhabers; bis dahin „Übergabe von Hand“ |
+| „Bei 3 Börsen steht noch der alte Preis“ | Geht mit WW-0197, aber erst für Übergaben ab diesem Stand | Bei älteren Anzeigen muss „unbekannt“ stehen |
+| „Schnellster Verkauf nach 2 Tagen“, „seit 21 Tagen online“ | Braucht `listedAt` (eigenes „Ist online? Ja“) und `soldAt` | Nur als „deine Angabe“; Teile ohne beide Zeitpunkte zählen nicht mit. Im Entwurf Einnahmen Platz 1 um „deine Angabe“ ergänzt |
+| „Im Schrank“, „Im Schnitt je Sache“, „Erlös je Börse“ | Ganz aus eigenen Daten | in Ordnung |
+
+### Umbau je Bildschirm (Platz 1)
+
+| Bildschirm | Größe | Größter Brocken |
+|---|---|---|
+| Start | mittel | Schrittliste „welcher Schritt ist dran“, Umbau `StackView` (rund 1.200 Zeilen) ohne Liste und Filter zu verlieren |
+| Name | klein | Texte und die UI-Rundgänge, die das Wort „Stapel“ suchen |
+| Zuordnung | mittel | Raster Sachen × Börsen, bedienbar bei größter Schrift und mit VoiceOver; „Alle auf alle“ |
+| Anzeige | groß | Formular mit Reitern je Börse, eigene Werte je Börse, Stand „geprüft“ je Anzeige (heute Angaben nur je Teil) |
+| Nachher | mittel | Liste je Börse, Einstell-Hilfe nur mit geänderten Feldern; „Bei eBay aktualisieren“ braucht Schlüssel |
+| Einnahmen | mittel | Sparziel-Ring und Startfrage „monthgoal“ ablösen (Wunsch aus dem Video); neue Rechnung selbst klein |
+| Profil | klein bis mittel | App-Teil frei; Abo, Datenschutz, Hilfe gehören dem Kern (`CoreSettingsView`), Reihenfolge dort ohne Kern-Änderung nicht verschiebbar |
+| Feste Angaben je Börse | mittel | Seite je Börse; Reihenfolge wie im Börsen-Formular unbelegt, bis die Formular-Fotos des Inhabers da sind |
+
+Folge für die Planung: Die Reihenfolge im Profil betrifft den Kern. Das geht nur über den Kern-Strang und gilt dann für alle Apps oder braucht dort einen Schalter je App.
