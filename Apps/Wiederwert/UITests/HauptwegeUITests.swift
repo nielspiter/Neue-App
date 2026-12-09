@@ -176,6 +176,15 @@ final class HauptwegeUITests: XCTestCase {
             button(startingWith: "Andere Börse wählen").exists
                 || app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "Bei ")).firstMatch.exists
         }
+        // Lauf 48401794103: Auch gezieltes „Zurück“ verließ die direkt geöffnete Einstell-Hilfe nicht (Ursache offen, ohne
+        // Bild nicht belegbar). Erst den in `testUebergabeAnEineBoerse` bewährten Weg nehmen: „Andere Börse wählen“ führt
+        // zurück zum Ergebnis (Karte), das dann geschlossen wird.
+        let other = button(startingWith: "Andere Börse wählen")
+        if other.exists, other.isHittable {
+            other.tap()
+            taps.append("Andere Börse wählen")
+            _ = app.buttons["Schließen"].firstMatch.waitForExistence(timeout: 5)
+        }
         var backs = 0
         while inHelper() && backs < 3 {
             // Lauf 48395679905: Liegt die Einstell-Hilfe über dem Stapel, ist der erste Leisten-Knopf nicht immer „Zurück“.
