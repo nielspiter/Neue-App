@@ -1,5 +1,5 @@
 // GP-0278 (Messlatte A17, Auftrag Koordinator): Export ohne Abo im Simulator. Ohne Zugang (`-shotFree YES`, keine
-// Entwickler-Freischaltung) über Profil › „Export und Sicherung“ › „Tagebuch als Tabelle exportieren“: Das Teilen-Blatt
+// Entwickler-Freischaltung) über Profil › „Export und Sicherung“ › „Export“ › „Tagebuch als Tabelle exportieren“: Das Teilen-Blatt
 // von iOS öffnet sich, keine Bezahlseite dazwischen. Eigenes Ziel, nicht in der CI-Prüfung.
 import XCTest
 
@@ -25,6 +25,9 @@ final class ExportOhneAboUITests: XCTestCase {
         while !(row.exists && row.isHittable), tries < 6 { app.swipeUp(); tries += 1 }
         XCTAssertTrue(row.exists, "Zeile „Export und Sicherung“ fehlt")
         row.tap()
+        // „Export und Sicherung“ führt zu zwei Seiten: „Export“ und „Sicherung“ (`SettingsPage.export`, `plan3.page.export`).
+        let page = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND NOT (label CONTAINS %@)", "Export", "Sicherung")).firstMatch
+        if page.waitForExistence(timeout: 10) { page.tap() }
 
         let export = button(app, "Tagebuch als Tabelle exportieren")
         tries = 0
