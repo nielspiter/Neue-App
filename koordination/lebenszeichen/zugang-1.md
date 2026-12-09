@@ -192,3 +192,4 @@
 - 2026-12-09 06:20 UTC: GP + WW angestoßen (beide warteten auf Läufe), Wächter gestartet, keine neuen Sperren; PR 551 + 552 eingemischt; Fotoläufe GP 48237633015, WW 48238294760; WW-0127..0137 + 0179 nach fertig/ (alle eingemischt).
 - 2026-12-09 07:15 UTC: GP + WW angestoßen (warteten auf Läufe), Wächter gestartet, keine neuen Sperren. Eingemischt: 553 (GP LIESMICH), 554 (WW LIESMICH), 555 (Kern Bedienhilfen e4wcma), 556 (GP Karte oben), 557 (Kern Bedienhilfen rszyxa). GP-Fotolauf 48248988906 läuft (Stand 83ded0cc). GP-0269–0274 nach fertig/.
 - 2026-12-09 08:15 UTC: Wächter gestartet; Kontingent Konto 1 bis 10:00 UTC erschöpft (STATUS.md), Sitzungen nicht angestoßen. Eingemischt seit 07:15: 558, 559, 560, 562. GP-Fotolauf 48258727188 läuft (b6d0e91b).
+- 2026-12-09T08:35Z · Dauerlauf Wiederwert: 552 und 563 (WW-0179 bis 0184) eingemischt; Bedienhilfen-Audit 82 Befunde; WW-0185 (Kontrast) in Arbeit; Restkontingent nicht ablesbar
