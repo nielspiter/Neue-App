@@ -4,8 +4,9 @@
 //    Foto-Knopf + Auslöser (der Masterplan nennt keine Zahl; „Einrichtungsfragen raus aus dem Hauptweg“).
 //  - Zweites Teil (Hauptaufgabe, Messlatte Nr. 33): Foto-Knopf bis Inserat. Grenze 4 = Soll Abschnitt 11 „schnell 5 + 1“
 //    ohne den Teilen-Knopf in der Vorschau und ohne das Teilen-Menü.
-//  - Häkchen-Tafel (Masterplan Kaskade „ab 2 Teilen und 2 Börsen“): drei Teile im Stapel, dann vom Stapel bis zur Tafel.
-//    Grenze 2 („Mehr“, „Bei mehreren Börsen einstellen“).
+//  - Häkchen-Tafel (Masterplan Kaskade „ab 2 Teilen und 2 Börsen“): drei Teile im Stapel, dann vom Stapel bis zur Tafel
+//    Teile × Börsen. Grenze 3 („Mehr“, „Bei mehreren Börsen einstellen“, „Weiter (n)“ nach „Teile wählen“); der
+//    Masterplan nennt keine Zahl, die Grenze ist der heutige Aufbau (WW-0082), damit ein zusätzlicher Schritt auffällt.
 //  - Übergabe an eine Börse: vom Ergebnis bis zur Einstell-Hilfe einer Börse. Grenze 2 („Inserat weitergeben“, Börse
 //    wählen). Die Messlatte (Übergabe „mit einem Tipper“) verlangt 1; die Zeile nennt den Abstand.
 // Start mit `-qaReset YES` (frische Installation), Kamera über `-qaShutter YES`, Auswertung mit dem Beispiel-Ergebnis
@@ -68,9 +69,13 @@ final class HauptwegeUITests: XCTestCase {
         var board: [String] = []
         try tapButton("Mehr", taps: &board)
         try tapButton("Bei mehreren Börsen einstellen", taps: &board)
-        XCTAssertTrue(app.staticTexts["Wo einstellen?"].waitForExistence(timeout: 10), "Häkchen-Tafel nicht offen")
+        // Erst „Teile wählen“ (alle tafelfähigen vorgewählt), dann die Tafel Teile × Börsen.
+        XCTAssertTrue(app.staticTexts["Teile wählen"].waitForExistence(timeout: 10), "Auswahl der Teile nicht offen. \(visibleButtons())")
+        shot("privat-tafel-teile")
+        try tapButton("Weiter (", taps: &board)
+        XCTAssertTrue(app.staticTexts["Wo einstellen?"].waitForExistence(timeout: 10), "Häkchen-Tafel nicht offen. \(visibleButtons())")
         shot("privat-tafel-offen")
-        report("Tafel", board, limit: 2)
+        report("Tafel", board, limit: 3)
     }
 
     func testUebergabeAnEineBoerse() throws {

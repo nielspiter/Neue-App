@@ -26,6 +26,13 @@ enum BoerseBoard {
         items.filter { isEligible(sold: $0.stage.isSold, usable: $0.analysis?.isUsable ?? false) }.sorted { $0.createdAt < $1.createdAt }
     }
 
+    /// WW-0175: Vorauswahl im Schritt „Teile wählen“: jedes tafelfähige Teil, das bei mindestens einer gewählten Börse
+    /// noch nicht als eingestellt abgehakt ist. Ohne gewählte Börsen: keines.
+    static func prepicked(_ eligible: [ClosetItem], boersen: [Boerse.ID]) -> Set<UUID> {
+        guard !boersen.isEmpty else { return [] }
+        return Set(eligible.filter { item in boersen.contains { !item.isListed(on: $0) } }.map(\.id))
+    }
+
     /// Eine Regel für Tafel und Menü-Schwelle (WW-0174): nicht verkauft und mit brauchbarer Auswertung.
     static func isEligible(sold: Bool, usable: Bool) -> Bool { !sold && usable }
 
