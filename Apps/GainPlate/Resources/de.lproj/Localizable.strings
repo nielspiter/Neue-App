@@ -5392,3 +5392,15 @@
 "gp292.expand" = "Kalender aufklappen";
 "gp292.expand.hint" = "Klappt von Woche zu Monat und Jahr auf.";
 "gp292.collapse" = "Kalender zuklappen";
+/* GP-0294: Reiter Mahlzeiten */
+"gp294.tab" = "Mahlzeiten";
+"gp294.add" = "Mahlzeit eintragen";
+"gp294.search" = "Frühere Mahlzeiten suchen";
+"gp294.saved" = "Gemerkt";
+"gp294.recent" = "Zuletzt gegessen";
+"gp294.times" = "%d ×";
+"gp294.logAgain" = "Wieder eintragen";
+"gp294.logAgain.a11y" = "%@ für heute wieder eintragen";
+"gp294.logged" = "%@ für heute eingetragen";
+"gp294.empty" = "Hier stehen bald deine Mahlzeiten. Was du einmal eingetragen hast, trägst du hier mit einem Tipp wieder ein.";
+"gp294.noMatch" = "Keine frühere Mahlzeit passt zur Suche.";

@@ -12,15 +12,19 @@ final class NewSurfaceTests: XCTestCase {
     }
 
     func testNewSurfaceHasThreeTabsAndLegacyKeepsAllFour() {
-        XCTAssertEqual(NewSurface.visibleTabs(on: true), ["today", "progress", "profile"])
+        XCTAssertEqual(NewSurface.visibleTabs(on: true, mealsTab: false), ["today", "progress", "profile"])
+        // GP-0294: Stufe 2 mit vier Reitern, Foto-Knopf in der Mitte.
+        XCTAssertEqual(NewSurface.visibleTabs(on: true, mealsTab: true), ["today", "meals", "progress", "profile"])
         XCTAssertEqual(NewSurface.visibleTabs(on: false), ["today", "diary", "progress", "profile"])
         XCTAssertTrue(Set(NewSurface.tabs).isSubset(of: Set(NewSurface.legacyTabs)))
     }
 
     func testJumpToSwitchedOffTabLandsOnToday() {
-        XCTAssertEqual(NewSurface.resolvedTab("diary", on: true), "today")
+        XCTAssertEqual(NewSurface.resolvedTab("diary", on: true, mealsTab: false), "today")
+        XCTAssertEqual(NewSurface.resolvedTab("meals", on: true, mealsTab: false), "today")
+        XCTAssertEqual(NewSurface.resolvedTab("meals", on: true, mealsTab: true), "meals")
         XCTAssertEqual(NewSurface.resolvedTab("diary", on: false), "diary")
-        XCTAssertEqual(NewSurface.resolvedTab("progress", on: true), "progress")
+        XCTAssertEqual(NewSurface.resolvedTab("progress", on: true, mealsTab: false), "progress")
     }
 
     /// Test-Fassung ab Werk EIN, ein gespeichertes Aus gilt aber (Zurückwechseln).

@@ -5392,3 +5392,15 @@
 "gp292.expand" = "Expand calendar";
 "gp292.expand.hint" = "Expands from week to month and year.";
 "gp292.collapse" = "Collapse calendar";
+/* GP-0294: Meals tab */
+"gp294.tab" = "Meals";
+"gp294.add" = "Log a meal";
+"gp294.search" = "Search earlier meals";
+"gp294.saved" = "Saved";
+"gp294.recent" = "Recently eaten";
+"gp294.times" = "%d ×";
+"gp294.logAgain" = "Log again";
+"gp294.logAgain.a11y" = "Log %@ again for today";
+"gp294.logged" = "%@ logged for today";
+"gp294.empty" = "Your meals will show up here. Anything you have logged once, you can log again with one tap.";
+"gp294.noMatch" = "No earlier meal matches your search.";

@@ -1,0 +1,121 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// GP-0294 (Soll-Video 9.12.2026, Paket 4): Reiter „Mahlzeiten“. Suchen in früheren Mahlzeiten, Gemerktes und zuletzt
+/// Gegessenes mit einem Tipp für heute wieder eintragen, oben ein Knopf „Mahlzeit eintragen“ (öffnet das Eintragen-Blatt).
+/// Zahlen in den Zeilen nur wie auf „Heute“ (`EntryNumbers.inRows`). Farben und Maße aus `SurfaceStyle` (Test D276).
+struct Z2MealsTabView: View {
+    var onAdd: () -> Void
+    @Environment(\.modelContext) private var context
+    @Environment(PlanStore.self) private var planStore
+    @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
+    @Query(sort: \FavoriteMeal.created, order: .reverse) private var favorites: [FavoriteMeal]
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    @State private var query = ""
+    @State private var confirmation: String?
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    private var gate: GateState {
+        GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
+    }
+    private var showsNumbers: Bool { EntryNumbers.inRows(gate) }
+    private var shownFavorites: [FavoriteMeal] { favorites.filter { Z2MealsTab.matches($0.name, query: query) } }
+    private var shownRecent: [Meal] { Z2MealsTab.recent(meals, query: query) }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Button(action: onAdd) {
+                    Label(T("gp294.add"), systemImage: "plus")
+                }
+                .buttonStyle(SurfacePrimaryButtonStyle())
+                .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                if let confirmation {
+                    Label(confirmation, systemImage: "checkmark.circle.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(style.balanceGood.color)
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
+                if !shownFavorites.isEmpty {
+                    sectionTitle(T("gp294.saved"))
+                    ForEach(shownFavorites) { favorite in
+                        row(name: favorite.name, detail: showsNumbers ? favorite.kcalText : nil, count: nil) {
+                            EntryService(context: context).logMeal(favorite.booking())
+                            confirm(favorite.name)
+                        }
+                    }
+                }
+                if !shownRecent.isEmpty {
+                    sectionTitle(T("gp294.recent"))
+                    ForEach(shownRecent) { meal in
+                        row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil,
+                            count: Z2MealsTab.count(of: meal.name, in: meals)) {
+                            EntryService(context: context).repeatMeal(meal)
+                            confirm(meal.name)
+                        }
+                    }
+                }
+                if shownFavorites.isEmpty && shownRecent.isEmpty {
+                    Z2EmptyStateCard(symbol: "fork.knife",
+                                     sentence: query.isEmpty ? T("gp294.empty") : T("gp294.noMatch"),
+                                     buttonTitle: query.isEmpty ? T("gp294.add") : nil, buttonSymbol: "plus",
+                                     action: query.isEmpty ? onAdd : nil)
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .background(style.background.color)
+            .navigationTitle(T("gp294.tab"))
+            .searchable(text: $query, prompt: T("gp294.search"))
+        }
+    }
+
+    private var rowInsets: EdgeInsets {
+        EdgeInsets(top: style.spacing.xs, leading: style.spacing.m, bottom: style.spacing.xs, trailing: style.spacing.m)
+    }
+
+    private func sectionTitle(_ text: String) -> some View {
+        Text(text)
+            .font(.headline)
+            .foregroundColor(style.primaryText.color)
+            .accessibilityAddTraits(.isHeader)
+            .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+    }
+
+    private func row(name: String, detail: String?, count: Int?, log: @escaping () -> Void) -> some View {
+        HStack(alignment: .center, spacing: style.spacing.s) {
+            VStack(alignment: .leading, spacing: style.spacing.xs) {
+                Text(name)
+                    .font(.body.weight(.semibold))
+                    .foregroundColor(style.primaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                let parts: [String] = [detail, count.flatMap { $0 > 1 ? T("gp294.times", $0) : nil }].compactMap { $0 }
+                if !parts.isEmpty {
+                    Text(parts.joined(separator: " · "))
+                        .font(.footnote)
+                        .foregroundColor(style.secondaryText.color)
+                }
+            }
+            Spacer(minLength: style.spacing.s)
+            Button(action: log) {
+                Label(T("gp294.logAgain"), systemImage: "plus.circle.fill")
+                    .labelStyle(.iconOnly)
+                    .font(.title2)
+                    .foregroundColor(style.primaryText.color)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("gp294.logAgain.a11y", name))
+        }
+        .surfaceCard()
+        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+    }
+
+    private func confirm(_ name: String) {
+        Haptics.success()
+        Z2Motion.change { confirmation = T("gp294.logged", name) }
+    }
+}
