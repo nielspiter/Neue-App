@@ -24,7 +24,7 @@ liegen im Repo; der Projektordner ist nur noch Ablage für Bilder und Rohdaten.
 
 ## Geplante Aufgaben (Stand 6.12. 17:05 UTC, alle im Claude-Projekt „App bauen“)
 Strang „Apps · Alle · Steuerung“ (Sitzung session_01MbRKuBYLritiTcWFmyQTcG) – werden gelöscht, sobald „Apps · Koordination · Teil 1“ in STATUS.md „Steuerung übernommen“ bestätigt:
-- trig_0169C55iXX5srZdbKKRdB5zh Optimierungs-Schleife, täglich 13:21 Wien (Fragebogen auswerten, Termine, eigene Punkte: Cal-AI-Original Drive 1y_LCbT806JkHO4gso6w8GLdK0Hb8PRNQ, Geschäftsadresse-Karte bis 14.12., Gewerbe-Anleitung bis 15.12., Übergabe 15/15)
+- trig_0169C55iXX5srZdbKKRdB5zh Optimierungs-Schleife, täglich 13:21 Wien (Fragebogen auswerten, Termine, eigene Punkte: Geschäftsadresse-Karte bis 14.12., Gewerbe-Anleitung bis 15.12., Übergabe 15/15)
 - trig_014SYzMb21HBp4vAB8k2PH8U Tägliche Überplanung, 18:37 Wien (groß am 7., 10., 13.12. …; Aufträge in `schleife/ueberplanung-auftraege.md`)
 - trig_01WMFZ9hwsxRXoxQGmEwbiU1 Modell-Prüfung am 1. und 15., 15:47 Wien (OpenRouter höchstens 1 €/Monat, Ergo/Kimi beobachten)
 - trig_014pQogu3ABeypgB7ouFRPLS stündliche Steuerungs-Runde (:48 UTC)

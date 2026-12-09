@@ -12,4 +12,4 @@
 
 ## 10.12.2026 (große Runde)
 - Mac-Engpass 9.12. (sechs Abbrüche): messen, wie viele Mac-Minuten je Paket anfallen (Nachweis + PR-Lauf + Fotos); prüfen, ob PR-Lauf entfallen kann, wenn ein grüner Nachweis auf gleichem Stand vorliegt, und ob Fotoläufe gebündelt seltener reichen. Option Mac des Inhabers (Gerätesitzung) nur bei Bedarf; zurzeit ist kein Ordner freigegeben.
-- Cal-AI-Original (Drive 1y_LCbT806JkHO4gso6w8GLdK0Hb8PRNQ, 93 MB, Aufnahme 3.12.): Auswertung nachholen (Abläufe, Tippzahlen; nichts übernehmen), Ergebnis an GainPlate-Strang als Abgleich zum Masterplan.
+- (erledigt 9.12. 18:55 UTC) Drive 1y_LCbT806JkHO4gso6w8GLdK0Hb8PRNQ ist kein Cal-AI-Original, siehe RUNDEN.md 9.12.
