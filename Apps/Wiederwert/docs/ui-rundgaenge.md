@@ -27,6 +27,7 @@ hängt der Wegwerf-Zweig das Ziel ins Test-Schema (`project.yml`, nur auf dem `-
 | Übergabe ab dem zweiten Teil | ebenda | 1 | Messlatte Nr. 33 „Übergabe mit einem Tipper“ (WW-0179) |
 | Vom Ergebnis bis in die Börse (Webseite) | ebenda | 2 | ein Tipp in die Hilfe, ein Tipp „… kopieren und … öffnen“ (WW-0183) |
 | Andere Börse wählen | ebenda | 1 | Rückweg zur Karte |
+| Tafel mit abgehaktem Teil bis „Fertig“ (WW-0190) | `HauptwegeUITests.testTafelMitAbgehaktemTeilBisFertig` | 4 + n | Teil 1 bei Kleinanzeigen abgehakt → Tafel zeigt „schon eingestellt“; „Inserat k von n“ bis „Fertig“ |
 | Bedienhilfen-Prüfung (Apple-Audit) | `PruefBedienhilfenUITests` | – | sammelt alle Befunde je Seite hell/dunkel/größte Schrift; scheitert seit WW-0188 an „Contrast failed“ und an neuem freiem „Text clipped“ (bekannte Liste `knownClipped`), nur wenn eine zweite Messung nach 3 s den Befund bestätigt; einmalige stehen als `QA-A11Y-WACKEL` |
 | Beenden während der Auswertung | ebenda | – | sauberer Neustart im Stapel, danach normales Ergebnis |
 

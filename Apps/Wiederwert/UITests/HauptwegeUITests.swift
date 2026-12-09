@@ -104,6 +104,72 @@ final class HauptwegeUITests: XCTestCase {
         report("Tafel", board, limit: 3)
     }
 
+    /// WW-0190 (Bewertung 11:07, 5b „Tafel mit abgehaktem Teil“): Teil 1 wird in der Einstell-Hilfe bei Kleinanzeigen als
+    /// eingestellt abgehakt. Die Tafel zeigt dort „schon eingestellt“ statt eines Schalters und lässt die übrigen Felder
+    /// wählbar; danach läuft „Inserate erstellen“ mit „Inserat 1 von n“ bis „Fertig“ durch. Grenze: je Inserat ein Tipp
+    /// („Weiter zum nächsten“ bzw. „Fertig“) plus „Inserate erstellen“.
+    func testTafelMitAbgehaktemTeilBisFertig() throws {
+        launch(stage: 2)
+        var setup: [String] = []
+        // Teil 1: Börse auf der Karte wählen und dort „Bei Kleinanzeigen eingestellt“ abhaken.
+        try photograph(taps: &setup, shotPrefix: "privat-haken-teil1")
+        try tapButton("Inserat weitergeben", taps: &setup)
+        let row = try scrollTo(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@",
+                                                               "Kleinanzeigen", "offen")).firstMatch)
+        row.tap()
+        XCTAssertTrue(app.staticTexts["Bei Kleinanzeigen einstellen"].waitForExistence(timeout: 10), "Einstell-Hilfe nicht offen")
+        let listed = try scrollTo(app.switches["Bei Kleinanzeigen eingestellt"].firstMatch)
+        listed.tap()
+        XCTAssertEqual(listed.value as? String, "1", "Abhaken bei Kleinanzeigen hat nicht gegriffen")
+        shot("privat-haken-abgehakt")
+        try leaveHandover(taps: &setup)
+        // Teil 2 und 3: weitergeben (Teil 3 mit der einmaligen Börsen-Einrichtung) und zurück in den Stapel.
+        for part in 2...3 {
+            try photograph(taps: &setup, shotPrefix: "privat-haken-teil\(part)")
+            try tapButton("Inserat weitergeben", taps: &setup)
+            if app.staticTexts["Wo stellst du ein?"].waitForExistence(timeout: 4) {
+                app.buttons["Fertig"].firstMatch.tap()
+                setup.append("Fertig")
+            }
+            try leaveHandover(taps: &setup)
+        }
+
+        // Tafel: drei Teile, bei Teil 1 steht Kleinanzeigen als „schon eingestellt“.
+        var board: [String] = []
+        try tapButton("Mehr", taps: &board)
+        try tapButton("Bei mehreren Börsen einstellen", taps: &board)
+        XCTAssertTrue(button(startingWith: "Weiter (3)").waitForExistence(timeout: 10), "Nicht alle drei Teile vorgewählt. \(visibleButtons())")
+        try tapButton("Weiter (", taps: &board)
+        XCTAssertTrue(app.staticTexts["Wo einstellen?"].waitForExistence(timeout: 10), "Häkchen-Tafel nicht offen. \(visibleButtons())")
+        XCTAssertTrue(app.staticTexts["Kleinanzeigen: schon eingestellt"].waitForExistence(timeout: 5),
+                      "Abgehaktes Teil nicht als „schon eingestellt“ auf der Tafel")
+        shot("privat-haken-tafel")
+        let create = button(startingWith: "Inserate erstellen (")
+        XCTAssertTrue(create.waitForExistence(timeout: 5), "Kein „Inserate erstellen“. \(visibleButtons())")
+        let total = Int(create.label.filter(\.isNumber)) ?? 0
+        XCTAssertGreaterThan(total, 0, "Tafel ohne vorgewählte Felder: \(create.label)")
+        try tapButton("Inserate erstellen (", taps: &board)
+        // Durchlauf: je Inserat die Einstell-Hilfe mit „Inserat k von n“, dann weiter.
+        var run: [String] = []
+        for k in 1...max(total, 1) {
+            XCTAssertTrue(app.staticTexts["Inserat \(k) von \(total)"].waitForExistence(timeout: 10),
+                          "Fortschritt „Inserat \(k) von \(total)“ fehlt. \(visibleButtons())")
+            if k < total { try tapButton("Weiter zum nächsten", taps: &run) } else { try tapButton("Fertig", taps: &run) }
+        }
+        XCTAssertTrue(app.buttons["Mehr"].waitForExistence(timeout: 10), "Nach „Fertig“ nicht zurück im Stapel. \(visibleButtons())")
+        report("TafelDurchlauf", board + run, limit: 3 + total + 1,
+               note: "\(total) Inserate; Kleinanzeigen bei Teil 1 als „schon eingestellt“")
+    }
+
+    /// Aus Einstell-Hilfe oder Börsen-Karte zurück zum Ergebnis und dieses schließen.
+    private func leaveHandover(taps: inout [String]) throws {
+        if app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Bei Kleinanzeigen einstellen")).firstMatch.exists
+            || app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "Bei ")).firstMatch.exists {
+            try goBack(taps: &taps)
+        }
+        try closeResult(taps: &taps)
+    }
+
     func testUebergabeAnEineBoerse() throws {
         launch(stage: 2)
         // Erstes Teil: Börse auf der Karte wählen (danach ist Kleinanzeigen die zuletzt benutzte).
