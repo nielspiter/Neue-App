@@ -1,0 +1,45 @@
+# Wiederwert: Automatische Rundgänge im Simulator
+
+Stand: 9.12.2026 (WW-0172 bis WW-0183). Ziel `WiederwertUITests` mit eigenem Schema; nicht in der normalen CI. Laut
+Entscheidung der Steuerung (9.12.) laufen die Rundgänge im Nachweis-Lauf jedes Pakets, das App-Abläufe ändert: Dort
+hängt der Wegwerf-Zweig das Ziel ins Test-Schema (`project.yml`, nur auf dem `-lauf`-Zweig).
+
+## Wie sie laufen
+
+- Start je Rundgang mit `-qaReset YES` (nur Debug-Bauten): Einstellungen, Schlüsselbund-Einträge der App und alle Teile
+  gelöscht, wie nach einer frischen Installation (`Sources/QAReset.swift`).
+- Kamera über `-qaShutter YES` (Kern, nur Debug): Der Auslöser liefert das Beispielfoto.
+- Ohne Vermittler-Adresse wertet der Kern mit dem Beispiel-Ergebnis der App aus (`DemoItem.json`). Das ist **keine echte
+  KI** und zählt nicht als Gratis-Auswertung. Ein Beispiel-Ergebnis legt die App beim bloßen Schließen nicht ab.
+- Jede Klasse gibt ihre Zeilen am Ende zusammen aus, weil die CI nur das Ende des Protokolls behält:
+  `QA-TIPPS-ZUSAMMEN` (Tipps je Weg mit Grenze), `QA-A11Y-ZUSAMMEN`, `QA-A11Y-ARTEN`, `QA-A11Y-BEFUND`.
+- Bildschirmfotos liegen als Anhänge `privat-*` im Ergebnis des Laufs (xcresult); die CI lädt es nicht hoch.
+
+## Wege und Grenzen
+
+| Weg | Datei / Test | Grenze | Herleitung |
+| --- | --- | --- | --- |
+| Foto bis Inserat (leerer Stapel) | `FotoBisInseratUITests` | 8 | großzügig, erster Rundgang |
+| Erststart: Fragebogen bis erstes Ergebnis | `HauptwegeUITests.testErststartBisErstesErgebnis` | 8 | 5 Fragebogen-Seiten + Zustimmung + Foto-Knopf + Auslöser |
+| Zweites Teil bis Inserat (Messlatte Nr. 33) | `…testDreiTeileZweitesTeilUndTafel` | 4 | SOLL §11 „schnell 5 + 1“ ohne Teilen-Knopf und Menü |
+| Stapel bis Häkchen-Tafel (drei Teile) | ebenda | 3 | heutiger Aufbau (WW-0082), Masterplan nennt keine Zahl |
+| Erste Übergabe (Börse auf der Karte wählen) | `…testUebergabeAnEineBoerse` | 2 | Karte + Börse |
+| Übergabe ab dem zweiten Teil | ebenda | 1 | Messlatte Nr. 33 „Übergabe mit einem Tipper“ (WW-0179) |
+| Vom Ergebnis bis in die Börse (Webseite) | ebenda | 2 | ein Tipp in die Hilfe, ein Tipp „… kopieren und … öffnen“ (WW-0183) |
+| Andere Börse wählen | ebenda | 1 | Rückweg zur Karte |
+| Bedienhilfen-Prüfung (Apple-Audit) | `PruefBedienhilfenUITests` | – | erst sammeln (WW-0181), Befunde je Seite hell/dunkel/größte Schrift |
+| Beenden während der Auswertung | ebenda | – | sauberer Neustart im Stapel, danach normales Ergebnis |
+
+## Letzte Ergebnisse
+
+| Lauf | Stand | Ergebnis |
+| --- | --- | --- |
+| 48234473293 (Versuch 2) | WW-0179 | Erststart 7/8, ZweitesTeil 3/4, Tafel 3/3, ErsteUebergabe 2/2, UebergabeBoerse 1/1, AndereBoerse 1/1 |
+| 48243201571 | WW-0180/0181 | alle 8 UI-Tests grün; Unit-Test WW0104 (Wortsuche) rot, behoben |
+
+Weitere Ergebnisse trägt das jeweilige Paket in `koordination/aufgaben/` auf `cznay1` ein.
+
+## Was die Rundgänge nicht belegen
+
+Echte KI-Auswertung, Gerät (W-12), Bezahlseite und Kauf, Übergabe in eine installierte Börsen-App, Zeit gegen einen
+neuen Chat in einer allgemeinen KI-App, Sicherung einlesen unter iOS 17 ohne Neustart.
