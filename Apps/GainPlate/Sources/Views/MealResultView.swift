@@ -1105,30 +1105,39 @@ struct MealResultView: View {
 
     /// Alles · Etwa die Hälfte · Menge ändern, je ein Tipp.
     private var eatenChips: some View {
+        // GP-0284 (Bedienhilfen-Prüfung 9.12.: „Etwa die Hälfte“ auch zweizeilig noch abgeschnitten): in einer Reihe, wenn alle
+        // Wörter ganz passen, sonst zwei mal zwei. Kein Abschneiden, kein Verkleinern.
+        ViewThatFits(in: .horizontal) {
             HStack(spacing: Z2PhotoContrast.chipSpacing(stage2: Z2PhotoContrast.isStage2)) {
-                ForEach(EatenShare.allCases) { option in
-                    let on = eaten == option
-                    Button {
-                        Haptics.tick()
-                        withAnimation(.snappy) { eaten = option }
-                        if option == .custom { portionFocus += 1 }
-                    } label: {
-                        // GP-0282 (Bedienhilfen-Prüfung 9.12.: „Text clipped“ bei „Etwa die Hälfte“, „Menge ändern“): zwei Zeilen
-                        // statt Abschneiden; erst danach kleiner.
-                        Text(option.title)
-                            .font(GPText.section.font)
-                            .lineLimit(2)
-                            .multilineTextAlignment(.center)
-                            .minimumScaleFactor(0.8)
-                            .padding(.horizontal, 4)
-                            .padding(.vertical, 6)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .gpChoice(on)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
-                }
+                ForEach(EatenShare.allCases) { option in eatenChip(option, inRow: true) }
             }
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: Z2PhotoContrast.chipSpacing(stage2: Z2PhotoContrast.isStage2)),
+                                GridItem(.flexible())],
+                      spacing: Z2PhotoContrast.chipSpacing(stage2: Z2PhotoContrast.isStage2)) {
+                ForEach(EatenShare.allCases) { option in eatenChip(option, inRow: false) }
+            }
+        }
+    }
+
+    private func eatenChip(_ option: EatenShare, inRow: Bool) -> some View {
+        let on = eaten == option
+        return Button {
+            Haptics.tick()
+            withAnimation(.snappy) { eaten = option }
+            if option == .custom { portionFocus += 1 }
+        } label: {
+            Text(option.title)
+                .font(GPText.section.font)
+                .lineLimit(inRow ? 1 : nil)
+                .fixedSize(horizontal: inRow, vertical: !inRow)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .gpChoice(on)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private func renderShare() {
