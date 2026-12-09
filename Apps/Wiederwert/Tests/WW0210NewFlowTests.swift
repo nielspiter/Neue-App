@@ -1,4 +1,5 @@
 import XCTest
+import PhotoCore
 @testable import Wiederwert
 
 /// WW-0210: Neue Ansichten hinter `NewFlow` (ab Werk aus); Startseite zeigt nur Zahlen aus eigenen Angaben.

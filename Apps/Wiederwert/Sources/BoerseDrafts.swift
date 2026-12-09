@@ -37,7 +37,7 @@ enum BoerseDrafts {
     /// Vorschlag mit den eigenen Werten dieser Börse. Eigene Werte gelten nur für Felder, die die Börse hat.
     static func applying(_ proposal: [BoerseStep], draft: BoerseDraft?) -> [BoerseStep] {
         guard let overrides = draft?.overrides, !overrides.isEmpty else { return proposal }
-        return proposal.map { step in
+        return proposal.map { step -> BoerseStep in
             guard let own = overrides[step.field.rawValue] else { return step }
             return BoerseStep(field: step.field, value: own, source: .appText, copies: step.copies)
         }

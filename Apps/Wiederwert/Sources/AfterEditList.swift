@@ -44,7 +44,7 @@ enum AfterEditList {
     static func rows(for item: ClosetItem, boersen: [Boerse.ID], ebayConnected: Bool = false,
                      steps: (Boerse.ID) -> [BoerseStep]) -> [AfterEditRow] {
         let used = Boerse.ID.allCases.filter { id in boersen.contains(id) || item.listing(on: id) != nil }
-        return used.compactMap { id in
+        return used.compactMap { id -> AfterEditRow? in
             let boerse = Boerse.find(id)
             let stand = item.stand(on: id)
             if stand.kind == .removed { return nil }

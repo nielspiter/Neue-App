@@ -64,7 +64,7 @@ struct EarningsLedger: Equatable {
     }
 
     static func make(_ items: [ClosetItem]) -> EarningsLedger {
-        make(items.filter { $0.stage.isSold }.map { item in
+        make(items.filter { $0.stage.isSold }.map { item -> Entry in
             let id = Boerse.ID(rawValue: item.soldPlatformRaw)
             let reported = id.map { item.stand(on: $0) == BoerseStand(kind: .sold, source: .boerse) } ?? false
             return Entry(id: item.id, soldPrice: item.soldPrice, soldAt: item.soldAt, listedAt: item.listedAt,
