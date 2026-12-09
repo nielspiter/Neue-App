@@ -238,6 +238,7 @@ struct CaptureView: View {
                 if let freeScansLeft {
                     Text(L("capture.freeLeft", freeScansLeft))
                         .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.white)
                         .fixedSize(horizontal: false, vertical: true)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 12)
@@ -252,6 +253,7 @@ struct CaptureView: View {
             }
             Text(currentExtra?.title ?? title)
                 .font(theme.font(.headline, weight: .semibold))
+                .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 14)
@@ -275,6 +277,9 @@ struct CaptureView: View {
     /// Dunkle, undurchsichtige Fläche hinter weißer Schrift und Knöpfen auf dem Kamerabild. Undurchsichtig, damit der
     /// Kontrast nicht vom Foto dahinter abhängt: Weiß darauf etwa 18:1 (rechnerisch: `ReadabilityTests`). Die halb
     /// durchsichtige Fassung (60 % Schwarz) meldete der Bedienhilfen-Audit von Wiederwert weiter als zu schwach.
+    /// Schrift auf dieser Fläche setzt ihre weiße Farbe jeweils selbst (`.foregroundStyle(.white)` am Text), nicht nur
+    /// geerbt von außen: Der Bedienhilfen-Audit wertete nur den Text mit eigener Farbe als ausreichend (Wiederwert-Lauf
+    /// 48258616740).
     static let scrim = Color(red: 0.08, green: 0.08, blue: 0.09)
 
     /// Wie viel Höhe der Datenschutz-Satz bekommt. Normale Schrift: so viel er braucht (wie bisher). Ab den
@@ -326,6 +331,7 @@ struct CaptureView: View {
     private func hint(_ text: String) -> some View {
         Text(text)
             .font(theme.font(.subheadline))
+            .foregroundStyle(.white)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 14)
@@ -453,9 +459,11 @@ struct CaptureView: View {
             .padding(.horizontal, 14)
             .padding(.vertical, inLine ? 0 : 8)
             .frame(maxWidth: inLine ? nil : .infinity, minHeight: 44)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .foregroundStyle(.white)
+            .background(Self.scrim, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
+        .buttonStyle(.plain)
         .accessibilityLabel(entry.title)
     }
 
@@ -469,7 +477,7 @@ struct CaptureView: View {
                 .font(theme.font(.subheadline, weight: .semibold))
                 .foregroundStyle(wantsMoreShots ? theme.onAccent : .white)
                 .padding(.horizontal, 14)
-                .frame(height: 38)
+                .frame(minHeight: 44)
                 .background {
                     if wantsMoreShots {
                         Capsule().fill(theme.actionFill)
@@ -478,6 +486,7 @@ struct CaptureView: View {
                     }
                 }
         }
+        .buttonStyle(.plain)
         .accessibilityAddTraits(wantsMoreShots ? .isSelected : [])
     }
 
