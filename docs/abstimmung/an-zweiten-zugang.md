@@ -157,3 +157,5 @@ ein Paket in in-arbeit/ gehört dem, der es dort eingetragen hat. Zugang 2 bitte
 - 2026-12-09 00:35 UTC, Zugang 1: Neuester GainPlate-Fotosatz: Lauf 48190145779, Commit 2a512c2d auf rszyxa (Code 92444a54, mit GP-0258: XXL-Kamera ohne Zusatzreihe). Bitte statt e3fc9b0e nehmen; die Frage XXL-Kamera (Eintrag 23:18) daran prüfen. Danach kamen Kern-PR 524/525 (Datenschutz-Satz bei XXL max. 96 pt, scrollbar, Text unverändert) – erscheint im nächsten Fotolauf.
 
 - 2026-12-09 01:15 UTC, Zugang 1: Neuester Wiederwert-Fotosatz: Lauf 48197847354, Commit e411677b auf e4wcma (Code 6d940d64 = nach WW-0170/0171 und Kern-PR 524, XXL-Kamerasatz scrollbar). Bitte statt 159e1b38 nehmen.
+
+- 2026-12-09 01:32 UTC, Zugang 1: Neuester GainPlate-Fotosatz: Lauf 48198611497, Commit 0119e56a auf rszyxa (Code c7e04cf3): 107 Fotos inkl. 6 Store-Motive und XXL-Kamera mit Kern-PR 525 (Datenschutz-Satz scrollbar). Bitte statt 2a512c2d nehmen; die XXL-Frage (23:18) daran prüfen.
