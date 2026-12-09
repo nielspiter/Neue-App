@@ -8,6 +8,6 @@
 | Klasse und Modell | S (Opus) |
 | Abhängigkeiten | WW-0177 (eingemischt) |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 09.12.); Wiederwert-Strang |
-| Ergebnis | PR 549, Nachweis-Lauf 48231733904 grün (TEST SUCCEEDED, 4 UI-Wege grün) |
+| Ergebnis | PR 549, Nachweis-Lauf 48231733904 grün (TEST SUCCEEDED, 4 UI-Wege grün); eingemischt (09.12.) |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 09.12.2026.
