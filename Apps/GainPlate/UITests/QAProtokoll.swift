@@ -25,22 +25,26 @@ final class ZZQABerichtUITests: XCTestCase {
 }
 
 extension XCUIElement {
-    /// GP-0286: `isHittable` meldet einen Testfehler („Failed to determine hittability … Activation point invalid“), wenn das
-    /// Element gerade keinen gültigen Rahmen hat (Lauf 48297115807, „Heute ansehen“ während des Übergangs). Darum erst Rahmen
-    /// und Lage im Fenster prüfen; ohne gültigen Rahmen gilt das Element als nicht treffbar.
+    /// GP-0286: Rahmen über `snapshot()` lesen. `frame`, `isEnabled` und `isHittable` melden einen Testfehler, wenn das Element
+    /// zwischen Suchen und Lesen verschwindet („Failed to get matching snapshot“, Lauf 48306429102) oder keinen gültigen
+    /// Punkt hat („Activation point invalid“, Lauf 48302276475). `snapshot()` wirft stattdessen nur einen Fehler.
+    private var safeSnapshot: XCUIElementSnapshot? { try? snapshot() }
+
+    /// Gültiger Rahmen, der das Fenster berührt; ohne Schnappschuss gilt das Element als nicht vorhanden.
     var hasValidFrame: Bool {
-        guard exists else { return false }
-        let frame = self.frame
+        guard let snap = safeSnapshot else { return false }
+        let frame = snap.frame
         guard !frame.isEmpty, frame.width.isFinite, frame.height.isFinite else { return false }
-        let window = XCUIApplication().windows.firstMatch.frame
+        let window = (try? XCUIApplication().windows.firstMatch.snapshot())?.frame ?? .zero
         return window.isEmpty || window.intersects(frame)
     }
 
-    /// Sichtbar und antippbar, ohne `isHittable` zu fragen: Auch mit gültigem Rahmen meldete `isHittable` während des
-    /// Übergangs nach dem Eintragen einen Testfehler (Lauf 48302276475). Darum: Rahmen ganz im Fenster und eingeschaltet.
+    /// Sichtbar und antippbar ohne `isHittable`: eingeschaltet und Mitte im Fenster.
     var isSafelyHittable: Bool {
-        guard hasValidFrame, isEnabled else { return false }
-        let window = XCUIApplication().windows.firstMatch.frame
+        guard let snap = safeSnapshot, snap.isEnabled else { return false }
+        let frame = snap.frame
+        guard !frame.isEmpty, frame.width.isFinite, frame.height.isFinite else { return false }
+        let window = (try? XCUIApplication().windows.firstMatch.snapshot())?.frame ?? .zero
         return window.isEmpty || window.contains(CGPoint(x: frame.midX, y: frame.midY))
     }
 }
