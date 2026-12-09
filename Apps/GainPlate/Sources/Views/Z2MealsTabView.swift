@@ -149,9 +149,10 @@ struct Z2MealsTabView: View {
     /// Bestätigung mit dem neuen Rest (vorher frei minus diese Mahlzeit), unabhängig davon, wann die Liste nachlädt.
     private func confirm(_ name: String, kcal: Double, roomBefore: Double?) {
         Haptics.success()
-        Z2Motion.change {
-            confirmation = roomBefore.map { Z2Units.relabel(T("gp300.meals.logged", name, Z2Balance.energy(max($0 - kcal, 0)))) }
-                ?? T("gp294.logged", name)
-        }
+        let text: String = roomBefore.map { Z2Units.relabel(T("gp300.meals.logged", name, Z2Balance.energy(max($0 - kcal, 0)))) }
+            ?? T("gp294.logged", name)
+        Z2Motion.change { confirmation = text }
+        // GP-0313: VoiceOver sagt die Bestätigung an (sonst nur ein Ruckeln, doppeltes Eintragen möglich).
+        UIAccessibility.post(notification: .announcement, argument: text)
     }
 }

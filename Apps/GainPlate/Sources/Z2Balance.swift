@@ -137,10 +137,25 @@ enum Z2Balance {
     static func accessibilityText(_ values: Values) -> String {
         var parts: [String] = [
             T("gp291.ax.goal", energy(values.goal)),
-            T("gp291.ax.eaten", energy(values.eaten))
+            // GP-0313: „ca.“ auch beim Vorlesen, wenn Schätzungen dabei sind.
+            T("gp291.ax.eaten", values.hasEstimates ? T("gp291.approx", energy(values.eaten)) : energy(values.eaten))
         ]
+        // GP-0313: Nährwerte werden mit vorgelesen (sie stehen sichtbar in jeder Fassung der Karte).
+        let macros: [(key: String, eaten: Double, goal: Double?)] = [
+            ("gp291.macro.protein", values.protein, values.proteinGoal),
+            ("gp291.macro.carbs", values.carbs, values.carbsGoal),
+            ("gp291.macro.fat", values.fat, values.fatGoal),
+        ]
+        for macro in macros {
+            let amount: String = macro.goal.map { T("gp291.gramsOf", Int(macro.eaten.rounded()), Int($0.rounded())) }
+                ?? T("gp291.grams", Int(macro.eaten.rounded()))
+            parts.append(T(macro.key) + " " + amount)
+        }
         if let burned = values.burned { parts.append(T("gp291.ax.burned", energy(burned))) }
         if let steps = values.steps { parts.append(T("gp291.ax.steps", steps)) }
+        for activity in values.activities {
+            parts.append(T("gp313.ax.activity", activity.title, activity.minutes))
+        }
         parts.append(deltaText(values))
         return Z2Units.relabel(parts.joined(separator: ", "))
     }

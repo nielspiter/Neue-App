@@ -16,6 +16,7 @@ struct Z2GoalRangeSummaryCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: style.spacing.s) {
             Text(T("gp300.progress.goal")).font(.headline).foregroundColor(style.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
             Text(goalTitle).font(.subheadline.weight(.semibold)).foregroundColor(style.secondaryText.color)
             Text(Z2Units.relabel(T("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high))))
                 .font(.system(.title3, design: style.numberDesign).weight(.bold))
@@ -77,6 +78,7 @@ struct Z2KcalBandWeekCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: style.spacing.s) {
             Text(T("gp295.kcal.title")).font(.headline).foregroundColor(style.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
             ForEach(Array(week.enumerated()), id: \.offset) { _, day in
                 row(day)
             }
@@ -111,7 +113,8 @@ struct Z2KcalBandWeekCard: View {
             .frame(height: track + style.spacing.xs)
             .frame(maxWidth: .infinity)
             .layoutPriority(2)
-            Text(day.hasEntries ? Z2Balance.energy(day.eaten) : "–")
+            // GP-0313: Zeichen neben der Zahl (−/✓/+), nicht nur Farbe.
+            Text(day.hasEntries ? Z2Balance.energy(day.eaten) + " " + Z2Signs.sign(position) : "–")
                 .font(.caption)
                 .monospacedDigit()
                 .foregroundColor(style.primaryText.color)
@@ -156,6 +159,7 @@ struct Z2MonthLevelsCard: View {
             Text(T("gp300.progress.month", month.formatted(.dateTime.month(.wide))))
                 .font(.headline)
                 .foregroundColor(style.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
             LazyVGrid(columns: columns, spacing: 2) {
                 ForEach(0..<leading, id: \.self) { _ in Color.clear.aspectRatio(1, contentMode: .fit) }
                 ForEach(Array(days.enumerated()), id: \.offset) { _, day in
@@ -235,6 +239,7 @@ struct Z2AllNumbersCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: style.spacing.s) {
             Text(T("gp300.progress.numbers")).font(.headline).foregroundColor(style.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
             ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                 if index > 0 { Divider() }
                 Z2TwoPart(minGap: style.spacing.s) {
@@ -250,3 +255,25 @@ struct Z2AllNumbersCard: View {
         .surfaceCard()
     }
 }
+
+/// GP-0313: Zeichen für die Lage (−/✓/+), überall gleich, damit nie nur Farbe die Bedeutung trägt.
+enum Z2Signs {
+    static func sign(_ position: Z2TargetRange.Position?) -> String {
+        switch position {
+        case .below: return "\u{2212}"
+        case .inside: return "\u{2713}"
+        case .above: return "+"
+        case .none: return ""
+        }
+    }
+
+    static func sign(_ state: Z2Balance.State?) -> String {
+        switch state {
+        case .under: return "\u{2212}"
+        case .inTarget: return "\u{2713}"
+        case .over: return "+"
+        case .none: return ""
+        }
+    }
+}
+

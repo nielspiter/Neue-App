@@ -15,6 +15,7 @@ struct Z2WeightJourneyCard: View {
                 Text(T("gp295.journey.title"))
                     .font(.headline)
                     .foregroundColor(style.primaryText.color)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: style.spacing.s)
                 Text(T("gp295.journey.percent", Int((journey.progress * 100).rounded())))
                     .font(.headline)
@@ -77,6 +78,7 @@ struct Z2BmiScaleCard: View {
                     Text(T("ns.bmi.title"))
                         .font(.headline)
                         .foregroundColor(style.primaryText.color)
+                        .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: style.spacing.s)
                     Text(bmi.formatted(.number.precision(.fractionLength(1))))
                         .font(.title2.weight(.bold))
@@ -155,6 +157,7 @@ struct Z2KcalWeekCard: View {
             Text(T("gp295.kcal.title"))
                 .font(.headline)
                 .foregroundColor(style.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
             if let average = Z2ProgressBoard.averageEaten(week) {
                 Text(Z2Units.relabel(T("gp295.kcal.average", Z2Balance.energy(average),
                                        Z2ProgressBoard.daysInTarget(rows), rows.filter(\.hasEntries).count)))
@@ -180,7 +183,8 @@ struct Z2KcalWeekCard: View {
 
     private func dayRow(_ row: Z2ProgressBoard.DayRow) -> some View {
         let name: String = row.isToday ? T("today.today") : NewTodayWeek.weekdayLabel(row.date)
-        let value: String = row.hasEntries ? Z2Balance.energy(row.eaten) : "–"
+        // GP-0313: Zeichen neben der Zahl, damit „im Ziel“ und „darüber“ nicht nur an der Farbe hängen.
+        let value: String = row.hasEntries ? Z2Balance.energy(row.eaten) + " " + Z2Signs.sign(row.state) : "–"
         return HStack(spacing: style.spacing.s) {
             Text(name)
                 .font(.caption.weight(row.isToday ? .bold : .regular))
@@ -226,6 +230,7 @@ struct Z2EnergyBalanceCard: View {
             Text(T("gp295.balance.title"))
                 .font(.headline)
                 .foregroundColor(style.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
             bar(T("gp295.balance.intake"), value: balance.intake, share: balance.intake / top, color: style.kcalAccent.color)
             bar(T("gp295.balance.spent"), value: balance.expenditure, share: balance.expenditure / top,
                 color: style.fatAccent.color)

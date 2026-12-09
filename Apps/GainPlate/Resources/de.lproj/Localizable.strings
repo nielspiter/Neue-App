@@ -5463,7 +5463,6 @@
 "gp300.goal.warning" = "So weit vom Tagesbedarf weg empfiehlt die App den Bereich nicht, auch aus gesundheitlichen Gründen. Du kannst ihn trotzdem so einstellen; die Mindestmenge an Kalorien gilt weiter.";
 "gp300.goal.lower" = "Untere Grenze";
 "gp300.goal.upper" = "Obere Grenze";
-"gp300.goal.handle.value" = "%d kcal zum Bedarf";
 "gp300.goal.change" = "Ziel ändern";
 "gp300.goal.more" = "Tagesmengen und Nährwerte";
 "gp300.meals.room" = "Heute noch %@ kcal frei";
@@ -5514,3 +5513,14 @@
 /* GP-0305: Hinweis nach unten, Erinnerung, Profil-Reihenfolge */
 "gp305.lowNote" = "Das liegt unter dem, was Fachgesellschaften ohne ärztliche Begleitung empfehlen.";
 "gp305.reminder" = "Dein Gewicht hat sich seit der letzten Rechnung um mehr als 3 % verändert. Rechne dein Ziel neu, damit Bedarf und Bereich passen.";
+/* GP-0309: Hinweis Sollbereich, Tagesblatt */
+"gp309.intro.title" = "Neu: dein Sollbereich";
+"gp309.intro.text" = "Statt einer einzelnen Zahl zeigt GainPlate jetzt einen Bereich um deinen Tagesbedarf. Alles darin passt zu deinem Ziel, und dein Tagesziel liegt darin. Der laufende Tag wird erst gewertet, wenn er vorbei ist. Den Bereich kannst du im Profil unter „Ziel und Sollbereich“ ansehen und anpassen.";
+"gp309.intro.ok" = "Verstanden";
+"gp309.report.inRange" = "Im Sollbereich an %d von %d Tagen mit Einträgen.";
+/* GP-0313: Bedienhilfen */
+"gp313.ax.activity" = "%1$@, %2$d Minuten";
+"gp313.saved.announce" = "Neues Ziel übernommen.";
+"gp313.handle.value" = "%@ kcal zum Bedarf";
+/* GP-0314 */
+"gp314.range.raised" = "Dein Tagesziel liegt zum Schutz gerade über dem Bereich. Das ist so gewollt.";

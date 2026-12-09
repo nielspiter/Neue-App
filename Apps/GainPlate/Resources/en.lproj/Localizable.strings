@@ -5463,7 +5463,6 @@
 "gp300.goal.warning" = "The app does not recommend a range this far from your daily need, also for health reasons. You can still set it; the minimum amount of calories still applies.";
 "gp300.goal.lower" = "Lower limit";
 "gp300.goal.upper" = "Upper limit";
-"gp300.goal.handle.value" = "%d kcal from your need";
 "gp300.goal.change" = "Change goal";
 "gp300.goal.more" = "Daily amounts and nutrients";
 "gp300.meals.room" = "%@ kcal left today";
@@ -5514,3 +5513,14 @@
 /* GP-0305: lower note, reminder, profile order */
 "gp305.lowNote" = "This is below what professional societies recommend without medical supervision.";
 "gp305.reminder" = "Your weight has changed by more than 3% since the last calculation. Recalculate your goal so that your need and range fit.";
+/* GP-0309: target range intro, day sheet */
+"gp309.intro.title" = "New: your target range";
+"gp309.intro.text" = "Instead of a single number, GainPlate now shows a range around your daily need. Anything inside it fits your goal, and your daily target sits within it. The current day is only rated once it is over. You can view and adjust the range in your profile under “Goal and target range”.";
+"gp309.intro.ok" = "Got it";
+"gp309.report.inRange" = "In your target range on %d of %d days with entries.";
+/* GP-0313: accessibility */
+"gp313.ax.activity" = "%1$@, %2$d minutes";
+"gp313.saved.announce" = "New goal saved.";
+"gp313.handle.value" = "%@ kcal from your need";
+/* GP-0314 */
+"gp314.range.raised" = "Your daily target is above the range right now for your protection. That is intended.";

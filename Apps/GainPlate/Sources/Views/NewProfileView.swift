@@ -308,7 +308,7 @@ struct NewProfileView: View {
             flatContent
         } else {
             // GP-0304: Plan-Karte oben (Vorschlag, hinter Schalter).
-            if Z2ProfilePlanCard.isOn() {
+            if Z2ProfilePlanCard.isOn(), !gate.numberFree {
                 Z2ProfilePlanCardView(protection: gate.protection)
             }
             groupedContent(groups)
@@ -318,7 +318,7 @@ struct NewProfileView: View {
     @ViewBuilder
     private var flatContent: some View {
         let visible: [NewProfileRows.Row] = NewProfileRows.rows(gate: gate)
-        let cardShown: Bool = Z2TargetRange.isOn()
+        let cardShown: Bool = Z2TargetRange.isOn() && !gate.numberFree
         if cardShown {
             Z2ProfilePlanCardView(protection: gate.protection, showsRangeLink: true)
         }
@@ -534,7 +534,8 @@ struct NewProfileView: View {
 
     private func destinationView(_ row: NewProfileRows.Row) -> some View {
         // GP-0300: eigener Ziel-Bildschirm mit Sollbereich (nur mit Schalter, bis Niels die Grenzen bestätigt).
-        if row == .goals, Z2TargetRange.isOn() {
+        // GP-0310 (D227): im Schutzfall und bei „wenige Zahlen“ der bisherige ruhige Weg, keine Bedarfs- und Bereichszahlen.
+        if row == .goals, Z2TargetRange.isOn(), !gate.numberFree {
             return AnyView(Z2GoalRangeView())
         }
         return AnyView(destinationBody(row))
