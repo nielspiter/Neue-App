@@ -35,3 +35,12 @@ final class Z2Gp0309WeeklyReportTests: XCTestCase {
         XCTAssertFalse(text.contains(T("p5.report.reached", 1, 5)))
     }
 }
+
+/// GP-0311: „ca.“ auf der Sollbereich-Karte nur an der großen Zahl „gegessen“ (höchstens einmal je Karte).
+final class Z2Gp0311ApproxOnceTests: XCTestCase {
+    func testRangeCardMarksOnlyEaten() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let source = try String(contentsOf: root.appendingPathComponent("Sources/Views/Z2RangeViews.swift"), encoding: .utf8)
+        XCTAssertEqual(source.components(separatedBy: "approx: hasEstimates").count - 1, 1)
+    }
+}

@@ -97,9 +97,9 @@ struct Z2RangeCard: View {
             return Z2Units.relabel(T("gp301.range.onTheWay", number(toGo.low), number(toGo.high)))
         }
         switch position {
-        case .below: return Z2Units.relabel(T("gp300.range.below", number(range.low - eaten, approx: hasEstimates)))
+        case .below: return Z2Units.relabel(T("gp300.range.below", number(range.low - eaten)))
         case .inside: return T("gp300.range.inside")
-        case .above: return Z2Units.relabel(T("gp300.range.above", number(eaten - range.high, approx: hasEstimates)))
+        case .above: return Z2Units.relabel(T("gp300.range.above", number(eaten - range.high)))
         }
     }
 
@@ -123,10 +123,11 @@ struct Z2RangeCard: View {
 
     private var differenceText: String {
         let diff: Double = Z2TargetRange.difference(eaten: eaten, in: range)
-        return diff >= 0 ? T("gp300.range.surplus", number(diff, approx: hasEstimates))
-                         : T("gp300.range.deficit", number(-diff, approx: hasEstimates))
+        return diff >= 0 ? T("gp300.range.surplus", number(diff))
+                         : T("gp300.range.deficit", number(-diff))
     }
 
+    /// „ca.“ nur an der großen Zahl „gegessen“ (höchstens einmal je Bildschirm, `NewSurfaceWording`).
     private func number(_ value: Double, approx: Bool = false) -> String {
         let text: String = Z2Balance.energy(value)
         return approx ? T("gp291.approx", text) : text
