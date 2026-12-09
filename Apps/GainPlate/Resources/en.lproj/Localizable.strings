@@ -5549,3 +5549,6 @@
 "gp318.look.current" = "Current";
 "gp318.look.deep" = "Deep green and sage";
 "gp318.look.oat" = "Oat and fir";
+/* GP-0321: preview screens after rank 1 */
+"gp321.capsule" = "%@ kcal left";
+"gp321.editRange" = "Change target range";
