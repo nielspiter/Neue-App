@@ -376,7 +376,7 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 - [x] D262 Profil-Übersicht Stufe 2: Kopf mit kurzer Ziel-Zusammenfassung (ca.-Werte), Abschnitte als Karten, Abstände aus `style`; nur über `SurfaceStyle.isStage2`, Test | Z2
 - [x] D263 Hilfe Stufe 2: kurze Artikel zu neuen Funktionen (Wochenstreifen, Ursprungswert, Tempo, BMI, Fotos-Datenschutz) aus vorhandener Hilfe-Struktur, DE/EN, ehrlich ohne Versprechen | Z2
 - [x] D264 Daten-Export Stufe 2: Export-Seite als Karte mit Liste, was genau in der Datei steht, und Hinweis, dass sie auf dem Gerät erstellt wird (ohne Pauschalsatz, MESSLATTE A17), DE/EN | Z2
-- [ ] D265 Aufräumen ohne Verhaltensänderung: Z2*-Hilfsdateien, die dasselbe berechnen (z. B. Tages-Summen, Wochentage), auf eine Stelle zusammenführen; alle Tests bleiben grün | Z2
+- [x] D265 Aufräumen ohne Verhaltensänderung: Z2*-Hilfsdateien, die dasselbe berechnen (z. B. Tages-Summen, Wochentage), auf eine Stelle zusammenführen; alle Tests bleiben grün | Z2
 - [x] D266 Eintrag kopieren Stufe 2: „Auf anderen Tag kopieren“ und „Gestern wiederholen“ (falls in Stufe 1 vorhanden) in Stufe 2 sichtbar machen, Rückgängig über die eine Leiste, Funktions-Gleichstand-Test D259 ergänzen | Z2
 - [x] D267 Fotoliste für D214 ergänzen: alle seit D244 neuen Stufe-2-Seiten (Mengen-Blatt Suche, Ursprungswert, Gewicht, Wochenstreifen, Strichcode-Karte, Ziele-Karten, leere Zustände) als s1/s2-Paare hell/dunkel, privat | Z2
 
@@ -397,7 +397,7 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 - [x] D279 Schnell-Eintrag von Hand Stufe 2 (falls in Stufe 1 vorhanden): Karte mit großem kcal-Feld, Makros optional aufklappbar, Mahlzeit-Wahl als Chips, Speichern unten; Test | Z2
 - [x] D280 Erinnerungen Stufe 2 (falls in Stufe 1 vorhanden): vorhandene Erinnerungen als Karten mit Uhrzeit und Schalter, ruhige Texte ohne Druck, DE/EN, Test | Z2
 - [x] D281 Einheiten Stufe 2: Profil-Karte für vorhandene Einheiten-Wahl (z. B. kg/lb), Werte auf allen Stufe-2-Seiten folgen der Wahl; Test über Heute, Gewicht, Fortschritt, Export-Karte | Z2
-- [ ] D282 Funktions-Gleichstand D259 und Fotoliste D214 um alle Wege aus D268–D281 ergänzen (s1/s2-Paare hell/dunkel, privat) | Z2
+- [x] D282 Funktions-Gleichstand D259 und Fotoliste D214 um alle Wege aus D268–D281 ergänzen (s1/s2-Paare hell/dunkel, privat) | Z2
 - [x] D283 Übergänge Stufe 2: Blätter und Karten öffnen mit einer gemeinsamen, kurzen Bewegung (D256-Stelle), bei „Bewegung reduzieren“ ohne; Test, dass keine Stufe-2-Seite eigene Animationswerte hat | Z2
 
 ### Nachschub Z2 (6.12. 16:50 UTC, Stufe 2, ohne Niels' Ja)
@@ -433,8 +433,15 @@ Regel neu: Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)` abfragen, nie de
 ### Nachschub Z2 (6.12. 23:50 UTC, Cal AI 100 %, ohne Niels' Ja; Prüftests D237, D276, D283 beachten)
 - [x] D306 Inventar Nr. 102 Profil-Seite „Widgets“ (neue Oberfläche): Vorschau der vorhandenen Widgets (ohne Serie), „Wie hinzufügen?“ in kurzen Schritten, DE/EN; D298 ergänzen | Z2
 - [x] D307 Live-Aktivität (GP-0132 b) und Widgets im Schutzfall und in der zahlenarmen Ansicht: keine Zielzahlen, keine Wertung; Test, sonst angleichen | Z2
-- [ ] D308 Gesundheitswert je Mahlzeit (DA-Z2-0016) in die Sammeltests aufnehmen (Schutzfall D300, VoiceOver D302) und kurzen Hilfe-Artikel „Wie entsteht der Gesundheitswert?“ (ehrlich, grobe Orientierung), DE/EN | Z2
+- [x] D308 Gesundheitswert je Mahlzeit (DA-Z2-0016) in die Sammeltests aufnehmen (Schutzfall D300, VoiceOver D302) und kurzen Hilfe-Artikel „Wie entsteht der Gesundheitswert?“ (ehrlich, grobe Orientierung), DE/EN | Z2 (PR 306, von anderer Stelle zusammengeführt; Gesundheitswert-Frage an Niels offen)
 - [x] D309 PDF-Bericht (Inventar Profil): vorhandenen Bericht (SummaryReport/DoctorReport) in der neuen Oberfläche im Profil erreichbar machen, Inhalt unverändert; D298 ergänzen | Z2
 - [x] D310 Eintrag teilen (Inventar „Teilen“): im Eintrag-Detail der neuen Oberfläche Teilen über das iOS-Teilen-Blatt (Name, kcal, Makros als Text; nichts wird automatisch gesendet); D298 ergänzen | Z2
 - [x] D311 Einträge auf „Heute“ (neue Oberfläche): Wischen zum Löschen und Bearbeiten wie im Leitbild, Rückgängig über die eine Leiste; Test, falls schon vorhanden nur Test ergänzen | Z2
 - [ ] D312 Zweites Blindurteil (D214): Fotolauf screenshots.yml auf rszyxa (privat) mit der Liste aus D305, Paare alt/neu, blinder Sonnet-Prüfer (besser/gleich/schlechter, Cal-AI-Nähe gegen Inventar-Texte); Ergebnis als `Apps/GainPlate/docs/blindurteil-2.md`, „schlechter“ als neue Z2-Zeilen | Z2
+
+### Erkenntnisse 7.12. übertragen (Niels 7.12. abends „beides weitertreiben“; Z1 trägt GainPlate, Z2 nimmt Pakete, wenn Wiederwert wartet; Schätzung: `MARKTSTART.md`)
+- [ ] D313 Mac-Werkstatt für GainPlate: jedes GainPlate-Paket zuerst am Mac bauen und die betroffenen Bildschirme im Simulator ansehen (Wiederwert: 33 s statt 9 Min. CI); CI bleibt Pflichtprüfung vor dem Übernehmen und Ausweg, wenn der Mac aus ist. Bau-Rezept GainPlate (Schema, Startargumente `-surfaceStage2`, Testfotos) in `docs/MAC_WERKSTATT.md` | Z2 | Paket GP-0167
+- [x] D314 Kaskade (wie Cal AI, Wunsch Niels für Wiederwert): Liste aller Funktionen der neuen Oberfläche mit „immer sichtbar / erst wenn gebraucht / nur im Profil“; Ziel: Heute zeigt nur Tagesziel, Makros, Einträge und das Plus; seltene Funktionen (Wasser, Rezepte, PDF, Export, Widgets, Fasten) erscheinen erst bei Bedarf. Nur Liste und Vorschlag, nichts entfernen (Regel „keine Funktion fällt weg“) | Z2 | Paket GP-0168 (PR 303)
+- [x] D315 Linie „nur Apple, iPad/Mac über iCloud“ für GainPlate prüfen: was darf in die iCloud des Nutzers (eigene Einträge, Ziele) und was nie (Werte aus Apple Health, Apple-Regel 5.1.3); iPad-Ansicht der neuen Oberfläche (Tabellen breiter, kein Zoom-iPhone); Mac über „Designed for iPad“. Nur Bericht mit Aufwand, Bau erst nach Niels' Ja (ändert „Nutzerdaten nur lokal“) | Z2 | Paket GP-0169 (PR 304)
+- [ ] D316 Rechtstexte aus dem Abo vorbereiten: Liste der echten Datenflüsse von GainPlate (Foto an den Proxy, nichts gespeichert, Apple Health nur lesen/schreiben lokal, kein Konto, kein Tracking) als Eingabe für den Generator; Datenblatt der App (APP.md) dagegen prüfen. Abo-Wahl und Kosten (10–30 €/Monat ab Einreichung) bleiben bei Niels | Z1
+- [ ] D317 Preismodell umsetzen (nach 12.12., zusammen mit D120): 29,99 €/Jahr, 8,99 €/Monat, Testzeit vor dem Bezahlen, Bezahlseite nicht vor dem Einstieg, kein Abbuchen ohne klare Erinnerung; Gratis-Umfang offen bei Niels (Fragebogen, 1–3 Wochen Vorlauf) | Z2 | Paket GP-0170

@@ -9,6 +9,8 @@ import PhotoCore
 /// Schutzfall und zahlenarme Ansicht: keine Gewichtszahlen, keine Kurve, keine Kalorien-Balken (`ProtectionGate`);
 /// dort steht die ruhige Gewichtskarte der alten Seite (`WeightHeaderCard`).
 struct NewProgressView: View {
+    /// GP-0214: große Anzeigezahl wächst mit der eingestellten Schriftgröße (vorher feste 40 pt).
+    @ScaledMetric(relativeTo: .largeTitle) private var gp214Big40: CGFloat = 40
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
@@ -60,10 +62,27 @@ struct NewProgressView: View {
                         // Schutzfall und zahlenarm: die ruhige Karte der alten Seite, ohne Zahl und ohne Kurve.
                         WeightHeaderCard()
                     }
+                    // GP-0182 (Masterplan Nr. 1, E14): Soll und Ist mit schraffiertem Abstand, nur Stufe 2 und mit Prognose-Zahlen.
+                    if Z2PlanCourse.isOn(), let course = Z2PlanCourse.model(
+                        plan: planStore.plan, weights: weights.map { (date: $0.date, kg: $0.kg) },
+                        showsNumbers: data.showsWeightNumbers && ProtectionGate.showsNumbers(.forecast, gate), now: .now) {
+                        Z2PlanCourseCard(model: course)
+                    } else if Z2PlanCourse.isOn(), let missing = Z2PlanCourseWaiting.missing(
+                        plan: planStore.plan, weights: weights.map { (date: $0.date, kg: $0.kg) },
+                        showsNumbers: data.showsWeightNumbers && ProtectionGate.showsNumbers(.forecast, gate)) {
+                        // GP-0188: leerer Zustand statt nichts, bis zwei Wiegungen seit dem Start da sind.
+                        Z2PlanCourseWaitingCard(missing: missing)
+                    }
+                    // GP-0180: Training eintragen hier statt im Plus-Blatt (Masterplan Nr. 1, E13), nur Stufe 2.
+                    if Z2TrainingEntry.shows(on: Z2TrainingEntry.isOn(), gate: gate) {
+                        Z2TrainingEntryCard(showsKcal: ExerciseRules.showsKcal(gate))
+                    }
                     if data.showsWeekCard { weekCard(data) }
                     if let bmi = data.bmi { bmiCard(bmi) }
                     // Fortschrittsfotos wie im Leitbild (D29), nie im Schutzfall; Fotos bleiben nur auf dem iPhone.
                     if ProtectionGate.shows(.bodyPhotos, gate) { ProgressPhotosCard() }
+                    // GP-0171: Körperwerte (Taille, Körperfett) mit Weg zum Bereich „Körper“, nur Stufe 2.
+                    if Z2BodyValues.isOn() { Z2BodyValuesCard(gate: gate).id(Z2StoreShots.bodyScrollID) }
                     if SurfaceStyle.isStage2() {
                         // Stufe 2 (D196): Tage mit Einträgen statt Serie, ohne Kauf und ohne Zurückholen.
                         if let days = data.recentEntryDays { daysWithEntriesCard(days) }
@@ -77,6 +96,14 @@ struct NewProgressView: View {
                             state: gate, incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()), now: .now))
                     }
                     if data.hasSuggestion { WeeklyCheckCard() }
+                    // GP-0183 (Masterplan Nr. 1, E15): Zähler bis zum ersten Wochen-Abgleich, nur Stufe 2.
+                    if Z2FirstCheck.isOn(), let first = Z2FirstCheck.state(
+                        hasPlan: planStore.plan != nil, weighIns: weights.map(\.date), alreadyHandled: weeklyHandled > 0,
+                        numberFree: gate.numberFree, now: .now) {
+                        Z2FirstCheckCard(state: first)
+                    }
+                    // GP-0173: weitere Auswertungen der alten Seite (Verbrauch, Alltag, Rückblick, Weg), nur Stufe 2.
+                    if Z2MoreAreas.isOn() { Z2MoreAreasCard(gate: gate) }
                 }
                 .padding(.horizontal, style.spacing.m)
                 .padding(.vertical, style.spacing.m)
@@ -87,8 +114,9 @@ struct NewProgressView: View {
             .progressDestinations()
             .onAppear {
                 // D72: nur Bildschirmfotos (`-scrollTo energy`): Karte „Änderungen im Energieverbrauch“ ins Bild holen.
-                if ScreenshotSupport.scrollTarget == "energy" {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("energy", anchor: .top) }
+                // GP-0261: ebenso `-scrollTo body` für die Körperwerte-Karte (Store-Bild 7).
+                if let target = Z2StoreShots.progressScrollID(ScreenshotSupport.scrollTarget) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo(target, anchor: .top) }
                 }
             }
             }
@@ -120,7 +148,8 @@ struct NewProgressView: View {
                 .foregroundColor(style.primaryText.color)
             if let kg = data.currentKg {
                 Text(Units.massText(kg))
-                    .font(.system(size: 40, weight: .bold))
+                    .font(.system(size: gp214Big40, weight: .bold))
+                    .z2NumberLine(minScale: 0.6)
                     .monospacedDigit()
                     .foregroundColor(style.primaryText.color)
             } else {
@@ -381,7 +410,7 @@ struct NewProgressView: View {
                 }
                 .accessibilityHidden(true)
                 if let average = data.weekAverage {
-                    Text(T("ns.week.average", average.whole))
+                    Text(Z2Units.weekAverageText(average, on: Z2Units.isOn()))
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(style.primaryText.color)
                 }
@@ -426,7 +455,8 @@ struct NewProgressView: View {
         .accessibilityLabel(T("np12.week.title"))
         // D18: eine gesprochene Zeile je Tag („Montag, 2.100 von 2.800 kcal“).
         .accessibilityValue(data.week.map { day in
-            NewProgressSummary.a11yDayLine(day, weekday: day.date.formatted(.dateTime.weekday(.wide)))
+            NewProgressSummary.a11yDayLine(day, weekday: day.date.formatted(.dateTime.weekday(.wide)),
+                                           energy: Z2Units.isOn() ? Units.energy : nil)
         }.joined(separator: ". "))
     }
 

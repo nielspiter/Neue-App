@@ -31,6 +31,9 @@ struct MealResultView: View {
     init(scan: ScanResult<MealAnalysis>) {
         self.scan = scan
         _draft = State(initialValue: BookingDraft(day: PhotoTarget.day, slotID: PhotoTarget.slotID))
+        // GP-0206 (Belegfoto 4 „Ergebnis korrigieren“): Nur im Fotolauf mit `-shotCorrect YES` (Kern-Schalter) gleich das
+        // Korrektur-Blatt „Mahlzeit ergänzen“ (neu auswerten) öffnen. Ohne das Startargument immer zu.
+        _showCorrection = State(initialValue: Z2BelegShots.opensCorrection(scan.opensCorrectionForShot))
     }
 
     private var image: UIImage { scan.image }
@@ -65,6 +68,8 @@ struct MealResultView: View {
     @State private var boosts: Set<String> = []
     @State private var celebrate = false
     @State private var showCorrection = false
+    /// GP-0225: Zeitpunkt, zu dem das Ergebnis vorlag (Stand der Schätzung).
+    @State private var analyzedAt = Date()
     @State private var shareImage: Image?
     /// Nach der ersten gespeicherten Mahlzeit einmal fragen, ob GainPlate erinnern soll (Urteil Runde 1, Punkt 7).
     @State private var askReminder = ScreenshotSupport.asksReminder
@@ -143,11 +148,16 @@ struct MealResultView: View {
             // Ziel aus „Eintragen“ ist übernommen; der nächste Mittel-Knopf startet wieder bei heute.
             _ = PhotoTarget.take()
             name = analysis.mealName
+            // GP-0272: aus einer Karte geöffnet zählt die Aufnahmezeit als „Stand“, nicht das Öffnen.
+            if let started = Z2CardBook.takeResumedStart() { analyzedAt = started }
             // Ein Ergebnis ist da: kein Rettungsweg beim Schließen (G-16).
             ScanRescue.shared.draft.resultShown()
             // Nur Bildschirmfotos (`-shotBook YES`): wie ein Tipp auf „Ins Tagebuch eintragen“, echte Buchung.
             if ScreenshotSupport.booksResult {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { save() }
+            } else if Z2CardBook.takeBookingRequest() {
+                // GP-0266: „Ins Tagebuch eintragen“ auf der Karte; die Werte standen dort schon. Dieselbe Buchung wie der Knopf hier.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { save() }
             }
         }
         .onChange(of: analysis) { _, new in
@@ -209,6 +219,11 @@ struct MealResultView: View {
         .onChange(of: portionFocus) { _, _ in
             withAnimation(.snappy) { proxy.scrollTo("portion", anchor: .center) }
         }
+        // GP-0209: nur im Fotolauf (`-shotScrollTo`), damit Belegfoto 3 das ganze Ergebnis bis zum Ende zeigt.
+        .onAppear {
+            guard let target = Z2ResultScrollShot.target() else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { proxy.scrollTo(target, anchor: .top) }
+        }
         }
     }
 
@@ -245,7 +260,8 @@ struct MealResultView: View {
                     }
                     // Der Regler erst nach „Menge ändern“: bei „Hälfte“ stünde sonst „Portion 1 ×“ daneben.
                     if eaten == .custom { portionCard.id("portion") }
-                    SourceNote(.estimated)
+                    // GP-0225 (A13): Quelle (KI-Dienst) und Stand (Zeitpunkt der Auswertung) bei „geschätzt“.
+                    SourceNote(.estimated, source: Z2ResultSource.source(), asOf: analyzedAt)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if showsNumbers { macroChips }
@@ -259,14 +275,14 @@ struct MealResultView: View {
                 // Bei Essstörung kein „iss mehr“: weder Zunehm-Tipp noch „Teller aufwerten“ (G-14).
                 if !analysis.gainTip.isEmpty && NewSurfaceWording.allowsEatMoreNudges(plan: planStore.plan, newSurface: NewSurface.isOn) { tipCard }
                 if showBoost && analysis.isFood && NewSurfaceWording.allowsEatMoreNudges(plan: planStore.plan, newSurface: NewSurface.isOn) { boostCard }
-                itemsCard
+                itemsCard.id(Z2ResultScrollShot.itemsID)
                 // Rückmeldung (Entscheidung 2.12.2026): ein Tipp, bleibt auf dem iPhone.
                 if analysis.isFood && !scan.isDemo {
                     EstimateFeedbackRow(kcalShown: scaled.kcal, question: question.rawValue)
                 }
                 // Bildschirmfotos (`-shotScan`) zeigen die App wie im echten Gebrauch; sonst ehrlich als Beispiel markiert.
                 if scan.isDemo && !UserDefaults.standard.bool(forKey: "shotScan") { DemoPill() }
-                MedicalDisclaimer()
+                MedicalDisclaimer().id(Z2ResultScrollShot.endID)
     }
 
     /// Buchungsbeleg: Platz, Anteil und Wert (mit „ca.“, Messlatte 38a), Herkunft „Foto-Schätzung, eingetragen“.

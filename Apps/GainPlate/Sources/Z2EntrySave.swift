@@ -33,7 +33,8 @@ enum Z2EntrySave {
         if existing.isEmpty {
             let saved = FavoriteMeal(from: meal, created: now)
             context.insert(saved)
-            try? context.save()
+            // Rundgang 8.12. (B2): Nur bei geglücktem Speichern „Gemerkt“ melden.
+            guard Z2SaveGuard.attempt({ try context.save() }, cleanUp: { context.rollback() }) == .saved else { return false }
             if active {
                 bar.show(.added, text: T("z2.save.done"), now: now, undo: { ctx in
                     if saved.modelContext != nil { ctx.delete(saved) }
@@ -44,7 +45,7 @@ enum Z2EntrySave {
         }
         let copies: [FavoriteMeal] = existing.map(clone)
         for favorite in existing { context.delete(favorite) }
-        try? context.save()
+        guard Z2SaveGuard.attempt({ try context.save() }, cleanUp: { context.rollback() }) == .saved else { return true }
         if active {
             bar.show(.changed, text: T("z2.save.removed"), now: now, undo: { ctx in
                 for copy in copies { ctx.insert(copy) }

@@ -52,6 +52,11 @@ public struct ScanFlowConfig {
     /// Taste, wenn die Kamera verweigert oder nicht vorhanden ist. Die App schließt den Ablauf im Rückruf selbst
     /// und öffnet ihr eigenes Blatt. `nil` = keine Zeile.
     public var alternateEntry: AlternateEntry?
+    /// Weitere Wege ohne Foto als Reihe unter dem Auslöser, immer sichtbar im Aufnahme-Bild, solange noch kein Foto
+    /// gemacht ist (z. B. Strichcode, Suchen, Gemerkte). Die App schließt den Ablauf im Rückruf selbst. Passt die Reihe
+    /// nicht in eine Zeile (große Schrift), stehen die Knöpfe untereinander. Leer (Standard) = keine Reihe.
+    /// Unabhängig von `alternateEntry`, das unverändert bleibt.
+    public var alternateEntries: [AlternateEntry]
     /// Entfernung zum Motiv mitmessen (LiDAR hinten, TrueDepth vorn), z. B. für die Portionsgröße. Ohne Sensor, im
     /// Simulator und bei Fotos aus der Mediathek gibt es keine Messung. Die Messung bleibt auf dem iPhone.
     public var measuresDepth: Bool
@@ -93,6 +98,7 @@ public struct ScanFlowConfig {
         autoAnalyzeAfterFirstShot: Bool = false,
         showsLevel: Bool = false,
         alternateEntry: AlternateEntry? = nil,
+        alternateEntries: [AlternateEntry] = [],
         measuresDepth: Bool = false,
         depthContext: @escaping (DepthReading) -> [String: String] = { _ in [:] },
         redaction: RedactionConfig? = nil,
@@ -116,6 +122,7 @@ public struct ScanFlowConfig {
         self.autoAnalyzeAfterFirstShot = autoAnalyzeAfterFirstShot
         self.showsLevel = showsLevel
         self.alternateEntry = alternateEntry
+        self.alternateEntries = alternateEntries
         self.measuresDepth = measuresDepth
         self.depthContext = depthContext
         self.redaction = redaction
@@ -166,10 +173,19 @@ public struct ScanResult<Output> {
 /// Anderer Weg ohne Foto auf dem Kamera-Bildschirm, z. B. „Anders eintragen".
 public struct AlternateEntry {
     public let title: String
+    /// SF-Symbol vor dem Titel (nur in der Reihe `alternateEntries`); `nil` = nur Text.
+    public let systemImage: String?
     public let action: () -> Void
 
     public init(title: String, action: @escaping () -> Void) {
         self.title = title
+        self.systemImage = nil
+        self.action = action
+    }
+
+    public init(title: String, systemImage: String?, action: @escaping () -> Void) {
+        self.title = title
+        self.systemImage = systemImage
         self.action = action
     }
 }
@@ -393,6 +409,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         analyzesAfterFirstShot: config.autoAnalyzeAfterFirstShot,
                         showsLevel: config.showsLevel,
                         alternateEntry: config.alternateEntry,
+                        alternateEntries: config.alternateEntries,
                         measuresDepth: config.measuresDepth,
                         privacyText: config.capturePrivacyLine,
                         onDepth: { depth = $0 },

@@ -257,6 +257,8 @@ struct NewProfileView: View {
                 if settingsTarget == nil, let route = ScreenshotSupport.planRoute { settingsTarget = route }
                 // D130: `-adPage reminders` usw. öffnet eine Einstellungsseite direkt (nur Bildschirmfotos).
                 if settingsTarget == nil, let page = ScreenshotSupport.appDataPageArgument { settingsTarget = SettingsRoute(page: page) }
+                // GP-0199: Belegfoto 5 (`-npRow subscription`), nur im Fotolauf.
+                if opened == nil, let row = Z2BelegShots.profileRow() { opened = row }
             }
             .confirmationDialog(T("np13.delete.confirmTitle"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("np13.delete.confirm"), role: .destructive) { deleteEverything() }
@@ -516,6 +518,27 @@ private struct NewProfileSubpage: View {
                     } else {
                         PurposeRow(title: page.title, purpose: page.purpose, systemImage: page.symbol)
                     }
+                }
+            }
+            // GP-0190: Zustimmung zur KI-Auswertung zurücknehmen (unter Daten), nur Stufe 2.
+            if Z2ConsentLink.shows(pages: pages, on: Z2ConsentLink.isOn()) {
+                Z2ConsentSection()
+            }
+            // GP-0194: alle übrigen Einstellungen der alten Oberfläche, eine Ebene tiefer (nur Stufe 2).
+            if showsLanguage, Z2MoreSettings.isOn() {
+                NavigationLink {
+                    Z2MoreSettingsView()
+                } label: {
+                    PurposeRow(title: T("gp194.title"), purpose: T("gp194.d"), systemImage: "slider.horizontal.3")
+                }
+            }
+            // GP-0174: zahlenarme Ansicht (E-31) als eigene Zeile, nur Stufe 2 (vorher ohne Weg in der neuen Oberfläche).
+            if showsLanguage, Z2FewNumbersLink.isOn() {
+                NavigationLink {
+                    SettingsDestination(page: Z2FewNumbersLink.page, anchor: nil)
+                } label: {
+                    PurposeRow(title: Z2FewNumbersLink.page.title, purpose: Z2FewNumbersLink.page.purpose,
+                               systemImage: Z2FewNumbersLink.page.symbol)
                 }
             }
             if showsLanguage, let url = URL(string: UIApplication.openSettingsURLString) {

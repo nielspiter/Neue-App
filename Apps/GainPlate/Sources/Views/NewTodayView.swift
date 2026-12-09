@@ -6,11 +6,15 @@ import PhotoCore
 /// drei Nährwert-Kacheln, darunter „Heute eingetragen“. Aussehen nur über `SurfaceStyle.current`.
 /// Schutzfall und zahlenarme Ansicht: wie auf der alten Tageskarte keine Zahlen (`ProtectionGate`).
 struct NewTodayView: View {
+    /// GP-0214: große Anzeigezahl wächst mit der eingestellten Schriftgröße (vorher feste 44 pt).
+    @ScaledMetric(relativeTo: .largeTitle) private var gp214Big44: CGFloat = 44
     /// Öffnet das Blatt „Eintragen“ (wie der Mittelknopf); für den Knopf im leeren Zustand.
     var onAdd: (() -> Void)? = nil
     /// P4: Foto-Auswertungen im Hintergrund (Karten oben in „Heute eingetragen“) und Öffnen einer fertigen.
     var pendingMeals: PendingMeals? = nil
     var onOpenPending: ((PendingScan<MealAnalysis>) -> Void)? = nil
+    /// GP-0266: fertige Karte gleich eintragen (öffnet die Ergebnis-Seite mit Buchungsauftrag).
+    var onBookPending: ((PendingScan<MealAnalysis>) -> Void)? = nil
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -27,6 +31,10 @@ struct NewTodayView: View {
     @State private var selectedDay: Date?
     /// Blatt „Tagesübersicht“ (D30, Leitbild „Tagesscore“ ohne Punktzahl): Antippen des Rings.
     @State private var showsDaySheet = false
+    /// GP-0181: ganzer Kalender (Woche, Monat, Jahr).
+    @State private var showsCalendar = false
+    /// GP-0175: Serie auf „Heute“ ausgeblendet.
+    @AppStorage(Z2StreakSwitch.hiddenKey) private var streakHidden = false
     private var day: Date { NewTodayWeek.chosenDay(selectedDay) }
     /// D189: Wasser-Karte nur, wenn „Wasser erfassen“ eingeschaltet ist.
     @AppStorage(EverydaySettings.waterOnKey) private var waterOn = EverydaySettings.waterOn
@@ -98,6 +106,9 @@ struct NewTodayView: View {
                                 .font(.footnote.weight(.semibold))
                                 .foregroundColor(style.secondaryText.color)
                                 .frame(width: 32, height: 32)
+                                // GP-0213: Tippfläche mindestens 44 pt, das Symbol bleibt klein.
+                                .frame(minWidth: Z2TodayRobust.minTap, minHeight: Z2TodayRobust.minTap)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(T("ns.pending.remove"))
@@ -107,6 +118,11 @@ struct NewTodayView: View {
                 // GP-0056: nur Bildschirmfotos (`-shotErrorState offline|photo`): Fehlerkarte ohne echte Auswertung.
                 if let sample = Z2ErrorStates.shotPhotoError() {
                     pendingRow(image: Z2ErrorStates.sampleImage(), card: .failed, error: sample, onOpen: {}, onRetry: {}, onRemove: {})
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
+                // GP-0112 (D282): nur Bildschirmfotos (`-shotErrorState running`): Karte „Wird ausgewertet“ ohne echte Auswertung.
+                if Z2ErrorStates.shotsRunningCard() {
+                    pendingRow(image: Z2ErrorStates.sampleImage(), card: .running, error: nil, onOpen: {}, onRetry: {}, onRemove: {})
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
                 if let pendingMeals {
@@ -154,6 +170,11 @@ struct NewTodayView: View {
                         ForEach(todayMeals) { meal in mealEntry(meal) }
                     }
                 }
+                // GP-0172: Erfassungsstand nur an vergangenen Tagen (Stufe 2), öffnet `DayStatusSheet`.
+                if Z2DayStatusLink.shows(day: day, now: .now, on: isStage2) {
+                    Z2DayStatusRow(day: day, dayMeals: todayMeals)
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
                 // GP-0119: Ideen unter der Eintragsliste (nur Stufe 2, heute, nie im Schutzfall; Regel `NewTodayIdeas`).
                 NewTodayIdeasCard(allMeals: meals, dayMeals: todayMeals, isToday: isToday, stage2: isStage2,
                                   showsNumbers: rowsShowNumbers)
@@ -172,7 +193,9 @@ struct NewTodayView: View {
                 QuickAddView(day: target.day, slotID: target.slotID)
             }
             .sheet(isPresented: $showsDaySheet) {
-                NewDaySheet(summary: summary, plan: planStore.plan)
+                NewDaySheet(summary: summary, plan: planStore.plan,
+                            micros: Z2TileVariant.current()?.showsMicrosInDaySheet == true
+                                ? Z2TileVariant.slimMicros(NewTodayMicros.make(meals: todayMeals)) : nil)
                     .presentationDetents([.medium, .large])
             }
         }
@@ -244,23 +267,57 @@ struct NewTodayView: View {
     // MARK: Kopf
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: style.spacing.xs) {
-            Text(isToday ? T("today.today") : day.formatted(.dateTime.weekday(.wide)))
-                .font(.largeTitle.weight(.bold))
-                .foregroundColor(style.primaryText.color)
-            Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                .font(.subheadline)
-                .foregroundColor(style.secondaryText.color)
+        HStack(alignment: .top, spacing: style.spacing.s) {
+            VStack(alignment: .leading, spacing: style.spacing.xs) {
+                Text(isToday ? T("today.today") : day.formatted(.dateTime.weekday(.wide)))
+                    .font(.largeTitle.weight(.bold))
+                    .foregroundColor(style.primaryText.color)
+                Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                    .font(.subheadline)
+                    .foregroundColor(style.secondaryText.color)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            // GP-0181 (Masterplan Nr. 1, E11): ganzer Kalender (Woche, Monat, Jahr) leicht einblenden, nur Stufe 2.
+            if calendarOn {
+                Button { showsCalendar = true } label: {
+                    Image(systemName: "calendar")
+                        .font(.title3)
+                        .foregroundColor(style.primaryText.color)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("gp181.open"))
+                .accessibilityHint(T("gp181.open.hint"))
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+        .sheet(isPresented: $showsCalendar) {
+            Z2CalendarSheet(dates: visibleMeals.map(\.date), selected: day,
+                            startZoom: Z2StoreShots.calendarZoom() ?? .month) { picked in
+                selectedDay = Calendar.current.isDateInToday(picked) ? nil : Calendar.current.startOfDay(for: picked)
+            }
+        }
+        // GP-0261: nur Bildschirmfotos (`-shotCalendarZoom month`): Kalender gleich offen, nur Stufe 2.
+        .onAppear { if calendarOn, Z2StoreShots.calendarZoom() != nil { showsCalendar = true } }
+    }
+
+    /// GP-0181: Kalender zum Zoomen und wochenweises Blättern der Leiste, nur Stufe 2.
+    private var calendarOn: Bool { Z2CalendarZoom.isOn() }
+
+    /// GP-0181: Wochenleiste um eine Woche verschieben (gleicher Wochentag, nie nach heute).
+    private func shiftStrip(_ weeks: Int) {
+        guard weeks != 0 else { return }
+        let moved: Date = Z2CalendarZoom.shiftWeek(day, by: weeks, today: .now)
+        Z2Motion.change { selectedDay = Calendar.current.isDateInToday(moved) ? nil : moved }
     }
 
     // MARK: Serie (GP-0117)
 
     /// Kopf mit dem Serien-Zähler rechts (nur Stufe 2, nie im Schutzfall und in der Pause; Regel in `Z2Streak`).
     @ViewBuilder private var headerWithStreak: some View {
-        if Z2Streak.shows(stage2: Z2Streak.isStage2(), plan: planStore.plan, gate: gate) {
+        // GP-0175: Serie lässt sich ausblenden (Schalter im Serien-Blatt und unter „Heute anpassen“).
+        if Z2StreakSwitch.shows(streakAllowed: Z2Streak.shows(stage2: Z2Streak.isStage2(), plan: planStore.plan, gate: gate),
+                                hidden: streakHidden) {
             HStack(alignment: .top, spacing: style.spacing.s) {
                 header
                 Z2StreakChip(dates: visibleMeals.map(\.date))
@@ -278,7 +335,8 @@ struct NewTodayView: View {
     /// Sieben Tage der Woche; Punkt = Tag hat Einträge, Ring = heute, gefüllt = gewählter Tag. Zeigt keine Zahlen.
     private var weekStrip: some View {
         // D241: Punkt und Ring aller sieben Tage in einem Durchgang über die Einträge.
-        let days: [Date] = NewTodayWeek.stripDays(containing: .now, stage2: isStage2)
+        // GP-0181: In Stufe 2 folgt die Leiste dem gewählten Tag (blättern per Wischen oder Kalender).
+        let days: [Date] = NewTodayWeek.stripDays(containing: calendarOn ? day : .now, stage2: isStage2)
         let info = NewTodayWeek.stripInfo(for: days, plan: planStore.plan, meals: meals)
         return HStack(spacing: style.spacing.xs) {
             ForEach(Array(days.enumerated()), id: \.element) { index, d in
@@ -288,8 +346,17 @@ struct NewTodayView: View {
         .frame(maxWidth: .infinity)
         // Sieben Kreise passen bei Bedienungshilfen-Schriftgrößen nicht nebeneinander; jeder Tag hat einen eigenen Vorlesetext.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .contentShape(Rectangle())
+        .simultaneousGesture(DragGesture(minimumDistance: 20).onEnded { value in
+            if calendarOn { shiftStrip(Z2CalendarZoom.swipeWeeks(translation: value.translation.width)) }
+        })
         .accessibilityElement(children: .contain)
         .accessibilityLabel(T("np45.week.a11y"))
+        .accessibilityHint(calendarOn ? T("gp181.week.hint") : "")
+        .accessibilityAdjustableAction { direction in
+            guard calendarOn else { return }
+            shiftStrip(direction == .increment ? 1 : -1)
+        }
     }
 
     private func weekDay(_ d: Date, has: Bool, progress: Double) -> some View {
@@ -351,13 +418,26 @@ struct NewTodayView: View {
     private func pendingCard(_ pending: PendingScan<MealAnalysis>, store: PendingMeals) -> some View {
         var error: AnalysisError?
         if case .failed(let reason) = pending.state { error = reason }
-        return pendingRow(image: pending.images.first, card: PendingCard.make(pending.state), error: error,
-                          onOpen: { onOpenPending?(pending) }, onRetry: { store.retry(pending.id) },
+        // GP-0266: fertige Karte in Stufe 2 mit Werten und „Eintragen“ (Foto = 3 Tipps).
+        var summary: String?
+        var hint: String?
+        if Z2CardBook.isOn(), case .done(let output) = pending.state, output.isFood {
+            summary = Z2CardBook.summary(name: output.mealName, total: output.total, showsNumbers: showsNumbers)
+            hint = Z2CardBook.hint(total: output.total, showsNumbers: showsNumbers)
+        }
+        // GP-0270: direkt nur heute, mit Foto von heute und ohne wartendes anderes Ziel.
+        let direct: Bool = summary != nil && onBookPending != nil
+            && Z2CardBook.offersDirect(started: pending.started, viewingToday: isToday, targetPending: Z2CardBook.targetPending)
+        return pendingRow(image: pending.images.first, card: PendingCard.make(pending.state), error: error, summary: summary,
+                          hint: hint,
+                          onOpen: { onOpenPending?(pending) },
+                          onBook: direct ? { onBookPending?(pending) } : nil,
+                          onRetry: { store.retry(pending.id) },
                           onRemove: { store.remove(pending.id) })
     }
 
-    private func pendingRow(image: UIImage?, card: PendingCard, error: AnalysisError?,
-                            onOpen: @escaping () -> Void, onRetry: @escaping () -> Void,
+    private func pendingRow(image: UIImage?, card: PendingCard, error: AnalysisError?, summary: String? = nil, hint: String? = nil,
+                            onOpen: @escaping () -> Void, onBook: (() -> Void)? = nil, onRetry: @escaping () -> Void,
                             onRemove: @escaping () -> Void) -> some View {
         // GP-0056 (D226): bei einem Fehler in Stufe 2 eigener Text mit klarem nächsten Schritt (`Z2ErrorStates`).
         let kind: Z2ErrorKind? = (card == .failed && Z2ErrorStates.isOn()) ? Z2ErrorStates.kind(for: error ?? .server(retryable: true)) : nil
@@ -407,6 +487,24 @@ struct NewTodayView: View {
                             .frame(minHeight: Z2AnalysisSteps.cancelMinHeight)
                     }
                 case .ready:
+                    // GP-0266: Werte sichtbar, dann direkt eintragen; „Ansehen und eintragen“ bleibt zum Ändern.
+                    if let summary {
+                        Text(summary)
+                            .font(.footnote)
+                            .foregroundColor(style.primaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                        // GP-0271: Einordnung der „ca.“-Zahl wie auf der Ergebnis-Seite.
+                        if let hint {
+                            Text(hint)
+                                .font(.caption)
+                                .foregroundColor(style.secondaryText.color)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    if summary != nil, let onBook {
+                        Button(T("book4.log"), action: onBook)
+                            .buttonStyle(SurfacePrimaryButtonStyle())
+                    }
                     Button(T("ns.pending.open"), action: onOpen)
                         .buttonStyle(SurfaceSecondaryButtonStyle())
                 case .rejected(let tip):
@@ -438,6 +536,9 @@ struct NewTodayView: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundColor(style.secondaryText.color)
                     .frame(width: 32, height: 32)
+                    // GP-0213: Tippfläche mindestens 44 pt (die Karte selbst öffnet beim Antippen die Auswertung).
+                    .frame(minWidth: Z2TodayRobust.minTap, minHeight: Z2TodayRobust.minTap)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("ns.pending.remove"))
@@ -468,7 +569,7 @@ struct NewTodayView: View {
                 .font(.title3.weight(.semibold))
                 .foregroundColor(style.primaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(gate.protection ? T("prot4.today.calm.d") : T("astra1.today.fewNumbers"))
+            Text(gate.protection ? T("prot4.today.calm.d") : T(Stage2Wording.key("astra1.today.fewNumbers")))
                 .font(.footnote)
                 .foregroundColor(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
@@ -539,7 +640,7 @@ struct NewTodayView: View {
         case .open(let value):
             VStack(alignment: .leading, spacing: 0) {
                 Text(Z2Units.isOn() ? Z2Units.energyNumber(value) : value.whole)
-                    .font(.system(size: 44, weight: .bold, design: .rounded))
+                    .font(.system(size: gp214Big44, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .z2NumberLine(minScale: 0.6)
                     .foregroundColor(style.primaryText.color)
@@ -564,7 +665,7 @@ struct NewTodayView: View {
     private func eatenBig(_ s: NewTodaySummary) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(bigKcalString(s.eaten.kcal, estimate: s.hasEstimates))
-                .font(.system(size: 44, weight: .bold, design: .rounded))
+                .font(.system(size: gp214Big44, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .z2NumberLine(minScale: 0.6)
                 .foregroundColor(style.primaryText.color)

@@ -136,7 +136,7 @@ light
 14i-willkommen -shotStage 0 -shotWelcome YES
 14j-sicherung-vorschau -shotStage 0 -shotWelcome YES -shotRestore preview
 14k-sicherung-eingelesen -shotStage 2 -seedDemo YES -startTab profile -shotRestore done
-14k-suche-fastentag -shotStage 2 -seedDemo YES -startTab profile -settingsSearch Fastentag
+14k-suche-nichts-gegessen -shotStage 2 -seedDemo YES -startTab profile -settingsSearch gegessen
 16a-foto-knopf-premium -shotStage 2 -seedDemo YES -shotFree YES
 16b-foto-premium-erklaerung -shotStage 2 -seedDemo YES -shotFree YES -shotPremiumInfo photoEstimate
 16c-tagesgrenze-premium -shotStage 2 -seedDemo YES -shotDailyCap YES
@@ -286,6 +286,20 @@ p8-hilfe-suche -shotStage 2 -seedDemo YES -startTab profile -showHelpCenter YES 
 27c-koerperumbau-fortschritt -shotStage 2 -seedDemo YES -seedLose recomp -startTab progress
 # Paket Körperumbau Ende
 
+# Fotoliste-Verzeichnis Anfang (GP-0072, D242): alle privaten Namensanfänge. Auswahl über [fotos:<Anfang>] in der Commit-Nachricht
+# oder SHOT_FILTER=<Anfang> am Mac (docs/MAC_WERKSTATT.md). Alles mit „privat-“ wird verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots.
+# Namen bleiben, wie sie sind: Paket-Texte und Prüfberichte verweisen auf diese Anfänge. Gleiche Startargumente unter zwei Namen sind
+# Absicht (Vergleichspaar je Paket, damit eine Auswahl vollständig ist), doppelte Namen gibt es keine (Test Z2Gp0072ShotListTests).
+# Stufe 1 gegen Stufe 2 je Hauptbildschirm (GP-0017, D192): privat-s2-heute- privat-s2-eintragen- privat-s2-foto- privat-s2-suche-
+#   privat-s2-strichcode- privat-s2-fortschritt- privat-s2-fotoseite- privat-s2-profil-
+# Stufe-2-Seiten: privat-s2-fehler- privat-s2-leer- privat-s2-mengen- privat-s2-gewicht- privat-s2-verlauf- privat-s2-ziele- privat-s2-xxl-
+#   privat-teller- privat-tempo- privat-wasser- privat-bmi- privat-willkommen- privat-plan- privat-hilfe- privat-z2- privat-d232-
+# Große Schrift und Dunkel: privat-ax3- privat-xxl- privat-d274-
+# Pflicht-Belegfotos 1, 2, 4, 5, 6 der neuen Oberfläche (GP-0199, GP-0201, GP-0206, Zuordnung in Z2BelegShots): privat-s2-beleg-
+# Schutzfall: privat-schutz-
+# Sammel-Listen je Paket: privat-d282- privat-d291- privat-gp0114- privat-gp0117- privat-gp0120- privat-gp0121- privat-gp0152- privat-gp0261- privat-gp0266-
+# Nahe Fassung, je Nummer ein Bild: privat-n
+# Fotoliste-Verzeichnis Ende
 # Paket nahe Fassung (privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots)
 privat-n01-fragebogen-start -shotStage 0 -newSurface YES
 privat-n02-fragebogen-ziel -shotStage 0 -newSurface YES -shotQuestion 1
@@ -300,6 +314,12 @@ privat-n09-foto-ergebnis-klein -shotStage 2 -seedDemo YES -newSurface YES -shotS
 privat-n10-menge-korrigiert -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotPortion 1.5 -shotEaten custom
 privat-n11-heute -shotStage 2 -seedDemo YES -newSurface YES
 privat-n11b-heute-karte-fertig -shotStage 2 -seedDemo YES -newSurface YES -shotPending YES
+# GP-0266: fertige Foto-Karte in Stufe 2 mit Werten und „Ins Tagebuch eintragen“ (hell, dunkel, größte Schrift).
+privat-gp0266-heute-karte-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPending YES
+dark
+privat-gp0266-heute-karte-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPending YES
+light
+privat-gp0266-heute-karte-s2-xxl -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPending YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-n12-plus-blatt -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES
 privat-n13-strichcode -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES
 privat-n13b-suchen -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES
@@ -342,6 +362,8 @@ privat-s2-eintragen-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntr
 privat-s2-eintragen-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 YES
 privat-s2-foto-ergebnis-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
 privat-s2-foto-ergebnis-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES
+privat-s2-foto-ergebnis-s2-hell-2-posten -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES -shotScrollTo items
+privat-s2-foto-ergebnis-s2-hell-3-ende -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES -shotScrollTo end
 privat-s2-suche-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES
 privat-s2-suche-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -surfaceStage2 YES
 privat-s2-strichcode-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES
@@ -362,6 +384,10 @@ privat-s2-eintragen-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEn
 privat-s2-eintragen-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 YES
 privat-s2-foto-ergebnis-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
 privat-s2-foto-ergebnis-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES
+privat-s2-foto-ergebnis-s2-dunkel-2-posten -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES -shotScrollTo items
+privat-s2-foto-ergebnis-s2-dunkel-3-ende -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES -shotScrollTo end
+privat-s2-fotoseite-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -shotPhotoPrivacy YES
+privat-s2-fotoseite-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -shotPhotoPrivacy YES -surfaceStage2 YES
 privat-s2-suche-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES
 privat-s2-suche-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotSearch YES -surfaceStage2 YES
 privat-s2-strichcode-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -shotBarcode YES
@@ -383,6 +409,9 @@ privat-gp0121-foto-ergebnis-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -
 privat-gp0121-foto-ergebnis-neu-hell -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES
 privat-gp0121-fortschritt-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 NO
 privat-gp0121-fortschritt-neu-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 YES
+# GP-0261 (Store-Bilder 5 und 7, docs/store-bilder-plan.md): Kalender auf Monat und Körperwerte-Karte im Fortschritt.
+privat-gp0261-kalender-monat-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotCalendarZoom month
+privat-gp0261-koerperwerte-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 YES -scrollTo body
 privat-gp0121-profil-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 NO
 privat-gp0121-profil-neu-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES
 dark
@@ -614,10 +643,13 @@ privat-s2-ziele-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab p
 privat-s2-ziele-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -showGoalFine YES -surfaceStage2 YES
 light
 
+# GP-0073: Wasser und BMI dunkel standen ohne „dark“ und wurden hell aufgenommen.
+dark
 privat-wasser-vorher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES -gain.water.on YES
 privat-wasser-nachher-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -todayOneCard YES -ns.todayMoreOpen YES -gain.water.on YES -z2WaterSheet YES
 privat-bmi-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 NO
 privat-bmi-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -z2BmiSheet YES
+light
 
 
 # GP-0066 (D236, Stufe-2-Nr. 30) „Deine Angaben“ unter den Zielwerten auf „Dein Plan ist fertig“, Stufe 1 (s1) und Stufe 2 (s2), hell und dunkel.
@@ -639,6 +671,9 @@ privat-s2-xxl-eintragen -shotStage 2 -seedDemo YES -newSurface YES -shotEntryCho
 privat-s2-xxl-fortschritt -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-s2-xxl-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-s2-xxl-bmi -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -z2BmiSheet YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-s2-xxl-ergebnis-1-oben -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-s2-xxl-ergebnis-2-posten -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES -shotScrollTo items -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-s2-xxl-ergebnis-3-ende -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES -shotScrollTo end -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # GP-0150 (D303) Größte Schrift auf den neuen Seiten: Kalender, Serien-Blatt, Zeitraum-Chips im Gewichtsverlauf, Tempo-Seite, Heute-Ideen. Hell, privat.
 privat-xxl-kalender -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab diary -openCalendar YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-xxl-serie-blatt -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotStreakSheet YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -659,6 +694,39 @@ privat-gp0117-heute-s1 -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2
 privat-gp0117-heute-s2 -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
 privat-gp0117-serie-blatt-s2 -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotStreakSheet YES
 privat-gp0117-heute-schutz-s2 -shotStage 2 -seedDemo YES -newSurface YES -seedED YES -surfaceStage2 YES
+light
+# GP-0112 (D282) Fotoliste D214 um D268 bis D281: Lebensmittel-Detail (D268), Sprache im Profil (D269), Plus-Blatt (D271), Analyse läuft (D272),
+# Fehlerkarten unklares Foto und Tagesgrenze (D273) als Paare Stufe 1 (s1) / Stufe 2 (s2), hell und dunkel. Schon auf der Liste: Dunkel-Feinschliff (D274, privat-d274-),
+# Eintrag-Detail mit Merken (D275, privat-gp0152-eintrag-detail-), Gespeichert/Schnell-Eintrag/Erinnerungen/Einheiten (D278 bis D281, privat-d291-).
+# Nicht ansteuerbar: „Wunsch schicken“ (D270, ohne hinterlegte Support-Adresse ausgeblendet) und Kalender mit Punkt je Tag (D277, nur im Tagebuch, das in der neuen Oberfläche aus ist).
+# Das Lebensmittel-Detail nutzt wie 3s-naehrwerte die echte Antwort von Open Food Facts (Netz nötig). `-shotErrorState running|unclear|limit` wirkt nur mit `-shotStage`.
+# Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-d282-]
+light
+privat-d282-lebensmittel-detail-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -showQuickAdd YES -logTab search -foodSearch Haferflocken -logDetail YES -surfaceStage2 NO
+privat-d282-lebensmittel-detail-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -showQuickAdd YES -logTab search -foodSearch Haferflocken -logDetail YES -surfaceStage2 YES
+privat-d282-sprache-profil-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 NO
+privat-d282-sprache-profil-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES
+privat-d282-plus-blatt-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 NO
+privat-d282-plus-blatt-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 YES
+privat-d282-analyse-laeuft-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState running -surfaceStage2 NO
+privat-d282-analyse-laeuft-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState running -surfaceStage2 YES
+privat-d282-fehler-foto-unklar-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState unclear -surfaceStage2 NO
+privat-d282-fehler-foto-unklar-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState unclear -surfaceStage2 YES
+privat-d282-fehler-tagesgrenze-s1-hell -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState limit -surfaceStage2 NO
+privat-d282-fehler-tagesgrenze-s2-hell -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState limit -surfaceStage2 YES
+dark
+privat-d282-lebensmittel-detail-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -showQuickAdd YES -logTab search -foodSearch Haferflocken -logDetail YES -surfaceStage2 NO
+privat-d282-lebensmittel-detail-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -showQuickAdd YES -logTab search -foodSearch Haferflocken -logDetail YES -surfaceStage2 YES
+privat-d282-sprache-profil-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 NO
+privat-d282-sprache-profil-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES
+privat-d282-plus-blatt-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 NO
+privat-d282-plus-blatt-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 YES
+privat-d282-analyse-laeuft-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState running -surfaceStage2 NO
+privat-d282-analyse-laeuft-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState running -surfaceStage2 YES
+privat-d282-fehler-foto-unklar-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState unclear -surfaceStage2 NO
+privat-d282-fehler-foto-unklar-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState unclear -surfaceStage2 YES
+privat-d282-fehler-tagesgrenze-s1-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState limit -surfaceStage2 NO
+privat-d282-fehler-tagesgrenze-s2-dunkel -shotStage 2 -seedDemo YES -newSurface YES -shotErrorState limit -surfaceStage2 YES
 light
 # GP-0129 (D291) Stufe-2-Seiten aus D277 bis D281 als Paare Stufe 1 (s1) / Stufe 2 (s2), hell und dunkel: Gespeichert als Karten (D278),
 # Schnell-Eintrag von Hand (D279), Erinnerungen als Karten (D280), Einheiten lb/kJ auf Heute und Profil (D281). Ansteuerung nur über vorhandene Startargumente.
@@ -707,9 +775,36 @@ light
 # „Woher“ auch mit größter Schrift. Nummern mit Stufe 2 ohne gewähltes Ziel: 1 Sprache, 10 Woher.
 # Privat: verschlüsselt nach qa/privat/GainPlate.enc, nie nach docs/screenshots. Auswahl: [fotos:privat-gp0120-]
 privat-gp0120-sprache-hell -shotStage 0 -newSurface YES -surfaceStage2 YES -shotQuestion 1
-privat-gp0120-woher-hell -shotStage 0 -newSurface YES -surfaceStage2 YES -shotQuestion 10
-privat-gp0120-woher-xxxl -shotStage 0 -newSurface YES -surfaceStage2 YES -shotQuestion 10 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 privat-gp0120-sprache-dunkel -shotStage 0 -newSurface YES -surfaceStage2 YES -shotQuestion 1
-privat-gp0120-woher-dunkel -shotStage 0 -newSurface YES -surfaceStage2 YES -shotQuestion 10
 light
+# GP-0199: Pflicht-Belegfotos (MESSLATTE „Belegfotos“) der neuen Oberfläche, Stufe 2, hell. 3, 7, 8 stehen schon in der Liste
+# (privat-s2-foto-ergebnis-*, privat-s2-xxl-). Foto 4 (GP-0206): Korrektur-Blatt „Mahlzeit ergänzen“ (neu auswerten) über den
+# Kern-Schalter -shotCorrect. Foto 2 (Kamera mit GainPlates eigenem
+# Datenschutz-Satz, GP-0201) über den Kern-Schalter -shotCameraPreview. Privat: verschlüsselt nach qa/privat/, nie nach docs/screenshots.
+# Auswahl: [fotos:privat-s2-beleg-]
+privat-s2-beleg-1-zustimmung -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotConsent YES
+# GP-0233 (B1.2): gemischtes Gericht (Haferbrei, Werte aus BasicFoods) mit Hinweis „Schätzung grober“.
+privat-s2-beleg-b2-gemischt -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -qaPhoto demo-oats -shotEstimate mixed
+privat-s2-beleg-2-kamera -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCameraPreview YES
+privat-s2-beleg-4-korrigieren -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCorrect YES
+privat-s2-beleg-5-abo -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -npRow subscription
+privat-s2-beleg-6-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES
+privat-s2-beleg-a-daten -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -npRow data
+# GP-0232 (Neubewertung 15:30, Lücke 1): dieselbe Seite ohne Abo (-shotFree YES), belegt A17 „Export ohne Abo“.
+privat-s2-beleg-a-daten-gratis -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotFree YES -startTab profile -npRow data
+# GP-0207: Belegfotos 1 bis 6 auch dunkel (Pflichtfoto 7) und in größter Schrift (Pflichtfoto 8), Zuordnung in Z2BelegShots.
+dark
+privat-s2-beleg-dunkel-1-zustimmung -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotConsent YES
+privat-s2-beleg-dunkel-2-kamera -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCameraPreview YES
+privat-s2-beleg-dunkel-3-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES
+privat-s2-beleg-dunkel-4-korrigieren -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCorrect YES
+privat-s2-beleg-dunkel-5-abo -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -npRow subscription
+privat-s2-beleg-dunkel-6-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES
+light
+privat-s2-beleg-xxl-1-zustimmung -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-s2-beleg-xxl-2-kamera -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCameraPreview YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-s2-beleg-xxl-3-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-s2-beleg-xxl-4-korrigieren -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCorrect YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-s2-beleg-xxl-5-abo -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -npRow subscription -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-s2-beleg-xxl-6-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

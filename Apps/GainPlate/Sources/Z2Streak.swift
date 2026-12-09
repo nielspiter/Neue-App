@@ -30,10 +30,15 @@ enum Z2Streak {
         var bridged: Int
     }
 
+    /// Tage (Tagesanfang im Kalender) mit mindestens einem Eintrag, ohne Tage nach heute. Eine Stelle für Serie und Wochenzeichen.
+    private static func entryDays(dates: [Date], today: Date, calendar: Calendar) -> Set<Date> {
+        Set(dates.map { calendar.startOfDay(for: $0) }.filter { $0 <= today })
+    }
+
     /// Laufende Serie nach der Überbrückungs-Regel.
     static func result(dates: [Date], now: Date = .now, calendar: Calendar = .current) -> Result {
         let today: Date = calendar.startOfDay(for: now)
-        let days: Set<Date> = Set(dates.map { calendar.startOfDay(for: $0) }.filter { $0 <= today })
+        let days: Set<Date> = entryDays(dates: dates, today: today, calendar: calendar)
         guard let latest = days.max() else { return Result(days: 0, bridged: 0) }
         let sinceLatest: Int = calendar.dateComponents([.day], from: latest, to: today).day ?? Int.max
         // Heute ist noch offen: bis zu `bridgeableGap` freie Tage vor heute halten die Serie.
@@ -92,7 +97,7 @@ enum Z2Streak {
     /// einen Eintrag hat oder heute (noch offen) ist.
     static func marks(for week: [Date], dates: [Date], now: Date = .now, calendar: Calendar = .current) -> [DayMark] {
         let today: Date = calendar.startOfDay(for: now)
-        let days: Set<Date> = Set(dates.map { calendar.startOfDay(for: $0) }.filter { $0 <= today })
+        let days: Set<Date> = entryDays(dates: dates, today: today, calendar: calendar)
         return week.map { raw in
             let day = calendar.startOfDay(for: raw)
             if day > today { return .future }

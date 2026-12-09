@@ -7,6 +7,8 @@ struct NewDaySheet: View {
     let summary: NewTodaySummary
     /// GP-0118: Plan für die Tageswertung (Stufe 2). Ohne Plan gibt es keine Wertung (keine Ersatz-Ziele).
     var plan: GainPlan? = nil
+    /// GP-0189 (F7, Variante A): Ballaststoffe und Zucker hier statt auf „Heute“; nil = keine Zeilen (bisher).
+    var micros: [NewTodayMicros.Value]? = nil
     @Environment(\.dismiss) private var dismiss
     private var style: SurfaceStyle { SurfaceStyle.current }
 
@@ -24,6 +26,19 @@ struct NewDaySheet: View {
                         if let target = summary.targetAmount(macro) {
                             row(title(macro), eaten: summary.eatenAmount(macro), target: target, unit: "g",
                                 color: style.accent(for: macro).color)
+                        }
+                    }
+                    if let micros, !micros.isEmpty {
+                        VStack(alignment: .leading, spacing: style.spacing.xs) {
+                            Text(T("gp189.daysheet.micros"))
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundColor(style.primaryText.color)
+                                .accessibilityAddTraits(.isHeader)
+                            ForEach(micros, id: \.key) { value in
+                                Text(Z2TileVariant.microText(value))
+                                    .font(.subheadline).monospacedDigit()
+                                    .foregroundColor(style.secondaryText.color)
+                            }
                         }
                     }
                     NavigationLink {

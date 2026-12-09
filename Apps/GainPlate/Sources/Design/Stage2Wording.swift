@@ -20,6 +20,13 @@ enum Stage2Wording {
                  "ns.help.goalMaintain.where", "ns.help.goalLose.where", "ns.help.loseSafety.where",
                  "ns.help.training.where", "ns.help.barcode.where", "ns.help.health.where", "ns.help.reminders.where",
                  "ns.help.backup.where", "p8.help.reminders.body", "p8.help.ownFoods.title", "p8.help.ownFoods.body"]
+        // GP-0195: Wege der Stufe 2 nach GP-0194 („Weitere Einstellungen“) und GP-0180 (Training auf Fortschritt).
+        keys += ["ns.help.programStyles.where", "ns.help.weekBudget.where", "ns.help.weekPlan.where",
+                 "program.guided.d", "recipes.hidden", "setup.exclude.body", "ideas.paused", "lib7.search.favorites.footer",
+                 "g29.weekly.locked", "own4.ei.manage.d", "dec5.budget.training.off", "dec5.quick.alcoholWhere",
+                 "astra1.today.fewNumbers", "p8.health.point.later", "p8.health.none"]
+        // GP-0200: Hilfe-Artikel „Abo“ mit dem Weg der Stufe 2 (Gutschein unter Profil › Ich › Abo).
+        keys += ["help3.subscription.body"]
         return keys
     }()
 

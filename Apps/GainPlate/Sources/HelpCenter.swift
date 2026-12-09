@@ -12,6 +12,8 @@ enum HelpCenter {
         case eatingOut
         // GP-0093 (D263): Artikel zu den neuen Funktionen der Stufe 2; Texte und Sichtbarkeit in `Z2HelpArticles.swift`.
         case weekStrip, originValues, pace, bmi, photoPrivacy
+        // GP-0156 (D308): „Wie entsteht der Gesundheitswert?“ (Stufe 2, Texte und Sichtbarkeit in `Z2HelpArticles.swift`).
+        case mealScore
 
         var id: String { rawValue }
 
@@ -60,7 +62,7 @@ enum HelpCenter {
             case .expenditure: return T("help3.expenditure.body")
             case .protection: return NewSurface.isOn ? T("ns.help3.protection.body") : T("help3.protection.body")
             case .data: return T("help3.data.body")
-            case .subscription: return T("help3.subscription.body")
+            case .subscription: return NewSurface.isOn ? T(Stage2Wording.key("help3.subscription.body")) : T("help3.subscription.body")
             case .shortcuts: return NewSurface.isOn ? T(Stage2Wording.key("help3.shortcuts.body")) : T("help3.shortcuts.body")
             default: return P8Help.body(self)
             }

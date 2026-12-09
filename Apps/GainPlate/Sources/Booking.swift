@@ -912,6 +912,11 @@ enum CameraGate {
     enum Access: Equatable { case allowed, notDetermined, denied }
 
     static var access: Access {
+        #if DEBUG
+        // GP-0263: Mit `-qaShutter YES` (Kern, nur Debug) braucht der Foto-Ablauf keine echte Kamera; im CI-Simulator ist
+        // die Kamera sonst „abgelehnt“ und der UI-Test käme nie zum Auslöser.
+        if UserDefaults.standard.bool(forKey: "qaShutter") { return .allowed }
+        #endif
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized: return .allowed
         case .notDetermined: return .notDetermined

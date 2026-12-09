@@ -42,7 +42,8 @@ enum Z2EntryCopy {
                 logged.append(item)
             }
         }
-        try? context.save()
+        // Rundgang 8.12. (B1): Schlägt das Speichern fehl, nichts als „Kopiert“ melden; angelegte Kopien verwerfen.
+        guard Z2SaveGuard.attempt({ try context.save() }, cleanUp: { context.rollback() }) == .saved else { return outcome }
         outcome.logged = logged.count
         outcome.planned = planned.count
         let total = logged.count + planned.count

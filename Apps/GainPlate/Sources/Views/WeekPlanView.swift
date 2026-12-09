@@ -505,7 +505,7 @@ struct PlanSetupSheet: View {
                     Text(T("setup.variety.footer"))
                 }
                 Section {
-                    Text(T("setup.exclude.body")).font(.footnote).foregroundStyle(.secondary)
+                    Text(T(Stage2Wording.key("setup.exclude.body"))).font(.footnote).foregroundStyle(.secondary)
                 } header: {
                     Text(T("setup.exclude"))
                 } footer: {
