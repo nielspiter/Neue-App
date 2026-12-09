@@ -40,3 +40,13 @@ final class WW0182LueckenTests: XCTestCase {
         XCTAssertNotEqual(T("boerse.assist.otherSaid"), "boerse.assist.otherSaid")
     }
 }
+
+/// WW-0185 (Bewertung 09:18 Nr. 2): Ist nur noch eine gewählte Börse offen, öffnet der eine Tipp sie direkt.
+final class WW0185DirectTests: XCTestCase {
+    func testEineOffeneBoerseIstKlar() {
+        XCTAssertEqual(BoerseDirect.target(chosen: [.kleinanzeigen, .vinted, .ebay], last: nil,
+                                           alreadyOn: { $0 != .ebay }, surfaceOn: true), .ebay)
+        XCTAssertNil(BoerseDirect.target(chosen: [.kleinanzeigen, .vinted], last: nil, alreadyOn: { _ in false }, surfaceOn: true),
+                     "zwei offen, keine zuletzt benutzt: Karte")
+    }
+}

@@ -15,7 +15,8 @@ enum BoerseDirect {
                        surfaceOn: Bool = NewSurface.isOn) -> Boerse.ID? {
         guard surfaceOn else { return nil }
         let open = chosen.filter { !alreadyOn($0) }
-        if chosen.count == 1 { return open.first }
+        // WW-0185: Ist nur noch eine gewählte Börse offen, ist sie die klare Wahl (Bewertung 09:18 Nr. 2).
+        if open.count == 1 { return open[0] }
         if let last, open.contains(last) { return last }
         return nil
     }

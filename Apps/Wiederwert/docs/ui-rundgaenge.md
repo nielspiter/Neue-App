@@ -12,7 +12,7 @@ hängt der Wegwerf-Zweig das Ziel ins Test-Schema (`project.yml`, nur auf dem `-
 - Ohne Vermittler-Adresse wertet der Kern mit dem Beispiel-Ergebnis der App aus (`DemoItem.json`). Das ist **keine echte
   KI** und zählt nicht als Gratis-Auswertung. Ein Beispiel-Ergebnis legt die App beim bloßen Schließen nicht ab.
 - Jede Klasse gibt ihre Zeilen am Ende zusammen aus, weil die CI nur das Ende des Protokolls behält:
-  `QA-TIPPS-ZUSAMMEN` (Tipps je Weg mit Grenze), `QA-A11Y-ZUSAMMEN`, `QA-A11Y-ARTEN`, `QA-A11Y-BEFUND`.
+  `QA-TIPPS-ZUSAMMEN` (Tipps je Weg mit Grenze), `QA-A11Y-SUMME`, `QA-A11Y-ARTEN`, `QA-A11Y-KONTRAST` (Ergebnisseite mit Aussehen), `QA-A11Y-BEFUND`. Die Bedienhilfen-Klasse läuft zuletzt; ihre Zeilen verdrängen die `QA-TIPPS`-Zeilen aus dem gekürzten Protokoll, die Wege gelten dann über die bestandenen Prüfungen (jede Grenze ist eine Zusicherung).
 - Bildschirmfotos liegen als Anhänge `privat-*` im Ergebnis des Laufs (xcresult); die CI lädt es nicht hoch.
 
 ## Wege und Grenzen
@@ -36,10 +36,12 @@ hängt der Wegwerf-Zweig das Ziel ins Test-Schema (`project.yml`, nur auf dem `-
 | --- | --- | --- |
 | 48234473293 (Versuch 2) | WW-0179 | Erststart 7/8, ZweitesTeil 3/4, Tafel 3/3, ErsteUebergabe 2/2, UebergabeBoerse 1/1, AndereBoerse 1/1 |
 | 48243201571 | WW-0180/0181 | alle 8 UI-Tests grün; Unit-Test WW0104 (Wortsuche) rot, behoben |
+| 48254232199 | WW-0183 | 8 UI-Tests grün, Weg bis in die Börse (Safari mit Kleinanzeigen) bestanden |
+| 48258616740 | WW-0180–0184 auf Kern 559 | 8 UI-Tests grün; Bedienhilfen-Prüfung 82 Befunde (Kontrast 44, abgeschnitten 25, …) |
 
 Weitere Ergebnisse trägt das jeweilige Paket in `koordination/aufgaben/` auf `cznay1` ein.
 
 ## Was die Rundgänge nicht belegen
 
-Echte KI-Auswertung, Gerät (W-12), Bezahlseite und Kauf, Übergabe in eine installierte Börsen-App, Zeit gegen einen
+Echte KI-Auswertung, Gerät (W-12), Bezahlseite und Kauf, Übergabe in eine installierte Börsen-App (belegt ist nur die Webseite in Safari), Zeit gegen einen
 neuen Chat in einer allgemeinen KI-App, Sicherung einlesen unter iOS 17 ohne Neustart.
