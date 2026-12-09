@@ -8,6 +8,6 @@
 | Klasse und Modell | S (Opus) |
 | Abhängigkeiten | WW-0169 (gestapelt, PR 521) |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 08.12.); Wiederwert-Strang |
-| Ergebnis | Zweig `claude/konto1-ww-0170`; Wegwerf-Lauf nach dem laufenden Fotolauf |
+| Ergebnis | Sammel-PR 528 (WW-0170/0171), Wegwerf-Lauf 48196914447 grün (853 Tests); vorher zwei rote Läufe (Namensgleichheit ScanFailure, alter Wortsuch-Test), behoben |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 08.12.2026.
