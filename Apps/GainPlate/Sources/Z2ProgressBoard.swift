@@ -97,3 +97,52 @@ enum Z2ProgressBoard {
         return Z2Units.relabel(text)
     }
 }
+
+// MARK: GP-0300 (Rückmeldung Niels 9.12., Teile 3 und 4): Fortschritt mit Sollbereich
+
+extension Z2ProgressBoard {
+    /// Ein Tag im Monatsfeld: gegessen (nil ohne Einträge) und Stufe zum Sollbereich.
+    struct MonthDay: Equatable {
+        var date: Date
+        var eaten: Double?
+        var level: Z2TargetRange.Level?
+        var position: Z2TargetRange.Position?
+    }
+
+    /// Tage eines Monats bis heute; Stufe nur an Tagen mit Einträgen. `eatenByDay`: Tagesbeginn → kcal.
+    static func monthDays(month: Date, eatenByDay: [Date: Double], range: Z2TargetRange.Range, today: Date,
+                          calendar: Calendar = .current) -> [MonthDay] {
+        guard let interval = calendar.dateInterval(of: .month, for: month) else { return [] }
+        var out: [MonthDay] = []
+        var day: Date = interval.start
+        let end: Date = min(interval.end, calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: today)) ?? interval.end)
+        while day < end {
+            let eaten: Double? = eatenByDay[calendar.startOfDay(for: day)].flatMap { $0 > 0 ? $0 : nil }
+            out.append(MonthDay(date: day, eaten: eaten,
+                                level: eaten.map { Z2TargetRange.level(eaten: $0, in: range) },
+                                position: eaten.map { Z2TargetRange.position(eaten: $0, in: range) }))
+            guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
+            day = next
+        }
+        return out
+    }
+
+    /// Summe je Tag (Tagesbeginn) aus Einträgen.
+    static func eatenByDay(_ entries: [(date: Date, kcal: Double)], calendar: Calendar = .current) -> [Date: Double] {
+        var out: [Date: Double] = [:]
+        for entry in entries { out[calendar.startOfDay(for: entry.date), default: 0] += entry.kcal }
+        return out
+    }
+
+    /// Tage der Woche mit Einträgen im Sollbereich.
+    static func daysInRange(_ week: [NewProgressSummary.DayBar], range: Z2TargetRange.Range) -> Int {
+        week.filter { $0.hasEntries && Z2TargetRange.position(eaten: $0.eaten, in: range) == .inside }.count
+    }
+
+    /// Annäherung: liegt der Wochenschnitt näher am Bereich als der Schnitt der Woche davor? nil ohne Vergleich.
+    static func approaching(thisWeek: Double?, lastWeek: Double?, range: Z2TargetRange.Range) -> Bool? {
+        guard let now = thisWeek, let before = lastWeek else { return nil }
+        func distance(_ v: Double) -> Double { v < range.low ? range.low - v : (v > range.high ? v - range.high : 0) }
+        return distance(now) < distance(before)
+    }
+}

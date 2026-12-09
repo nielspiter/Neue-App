@@ -100,16 +100,17 @@ struct SurfaceStyle: Equatable {
 
     /// GP-0300: acht Stufen der Zielerreichung für „Kalorien im Monat“ (Niels, Teil 3), Reihenfolge wie
     /// `Z2TargetRange.Level`: dunkelgrün, grün, hellgrün, neutral, gelb, orange, dunkelorange, rot. Nur Flächen; die Lage steht
-    /// zusätzlich als Zeichen im Feld (Farbe allein reicht nicht).
+    /// zusätzlich als Zeichen im Feld (Farbe allein reicht nicht). Hell mit dunkler, dunkel mit heller Schrift (`primaryText`),
+    /// Kontrast in jeder Stufe mindestens 5,2:1.
     var levelColors: [SurfaceColor] = [
-        SurfaceColor(light: 0x1E6B3A, dark: 0x3FA65F),
-        SurfaceColor(light: 0x3C9A57, dark: 0x5DD27A),
-        SurfaceColor(light: 0x9CD3A0, dark: 0x2F6B3F),
+        SurfaceColor(light: 0x5DB874, dark: 0x1F5C35),
+        SurfaceColor(light: 0x8ACB93, dark: 0x2B7A45),
+        SurfaceColor(light: 0xB9E2BC, dark: 0x3D6E47),
         SurfaceColor(light: 0xE2E5DF, dark: 0x3A3F3B),
-        SurfaceColor(light: 0xF3D45A, dark: 0x8A7420),
-        SurfaceColor(light: 0xF2A54A, dark: 0x9A5A1C),
-        SurfaceColor(light: 0xDB7431, dark: 0xB0541E),
-        SurfaceColor(light: 0xC8352E, dark: 0xC23A33),
+        SurfaceColor(light: 0xF3D45A, dark: 0x7A6418),
+        SurfaceColor(light: 0xF2B060, dark: 0x8A4E16),
+        SurfaceColor(light: 0xEE9050, dark: 0x9A3E14),
+        SurfaceColor(light: 0xE86A5C, dark: 0xA8302A),
     ]
 
     func ringTrackOpacity(for macro: SurfaceMacro) -> Double { macro == .fat ? fatRingTrackOpacity : 0.2 }
