@@ -493,8 +493,16 @@ struct NewProfileView: View {
         .accessibilityHint(T(row.purposeKey))
     }
 
-    @ViewBuilder
     private func destinationView(_ row: NewProfileRows.Row) -> some View {
+        // GP-0300: eigener Ziel-Bildschirm mit Sollbereich (nur mit Schalter, bis Niels die Grenzen bestätigt).
+        if row == .goals, Z2TargetRange.isOn() {
+            return AnyView(Z2GoalRangeView())
+        }
+        return AnyView(destinationBody(row))
+    }
+
+    @ViewBuilder
+    private func destinationBody(_ row: NewProfileRows.Row) -> some View {
         switch row.destination {
         case .page(let page):
             SettingsDestination(page: page, anchor: nil)
