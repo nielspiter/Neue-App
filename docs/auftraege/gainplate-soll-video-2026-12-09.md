@@ -165,3 +165,17 @@ Offen: Die acht Stufenfarben (dunkelgrün bis rot) müssen gegen den neuen Grund
 - Ab Werk sichtbar (nur neue Oberfläche, Stufe 2): neuer Kopf mit Woche und aufklappendem Monat, Bilanz-Karte, „Mahlzeit eintragen“, Menüleiste mit vier Bereichen und „Mahlzeiten“, Fortschritt (Gewichtsweg, BMI-Skala, Tageskalorien der Woche, Energiebilanz), Profil mit Plan zuerst, eigener Look, Suche mit 18 regionalen Wörtern.
 - Hinter Schaltern: `gp.targetRangeOn` AUS (ganzer Sollbereich samt „Ziel neu berechnen“ mit Bereich und harter Untergrenze), `gp.profilePlanCard` AUS, `gp.profileFlat` AUS; `gp.calendarYear` in diesem Stand noch AN (GP-0308 stellt auf AUS, noch nicht übersetzt, fährt im nächsten Paket mit). `LoseRules.released = false` unverändert.
 - Nicht geprüft: kein Mensch hat den Stand am Gerät gesehen; die Sichtprüfung durch Zugang 2 steht aus.
+
+## Offene Entscheidung: Tagesziel und Sollbereich beim Zunehmen (GainPlate-Strang, 9.12., 21:40 UTC)
+
+Befund beim Prüfen „Sollbereich ab Werk an“ (nicht umgelegt):
+
+- Der bestätigte Bereich beim Zunehmen ist +5 % bis +15 % des Tagesbedarfs. Das Tagesziel des Plans ist dagegen Bedarf plus fester Überschuss (muscle +300, both +375, gain +450 kcal).
+- Bei kleinerem Bedarf liegt das Tagesziel damit über dem Bereich. Beispiel Bedarf 2.000: Bereich 2.100 bis 2.300, Tagesziel 2.300 / 2.375 / 2.450. Bedarf 2.500: Bereich 2.620 bis 2.880, Ziel 2.800 / 2.875 / 2.950. Bedarf 3.000: Bereich 3.150 bis 3.450, Ziel 3.300 / 3.375 / 3.450.
+- Wer sein Tagesziel genau erfüllt, sähe „über dem Sollbereich“. Das darf so nicht an Nutzer gehen.
+
+Möglichkeiten: (a) Tagesziel folgt der Mitte des Bereichs, solange der Sollbereich an ist; (b) Überschuss im Plan fest auf +10 % des Bedarfs (eine Stelle in `GainPlan.make`), gilt dann für alle; (c) so lassen mit Hinweis.
+
+Rat Strang und Koordination: (b), Plan und Bereich kommen dann aus derselben Rechnung. Das ändert Zahlen, die Nutzer kennen (Muskelaufbau 100 bis 250 kcal weniger bei kleinem Bedarf), darum Entscheidung des Inhabers. Bis dahin bleibt `gp.targetRangeOn` ab Werk AUS.
+
+Weitere Befunde: Die alte 95/115/105-Regel steckt noch im Tagesblatt (Tagesnote, Häkchen „erreicht“), in den Wochenringen, in Wochentexten und Einsichten. Der Strang baut ohne Lauf: einmaliger Hinweis „Neu: dein Sollbereich“ auf der Karte; Tagesblatt zeigt mit Sollbereich die Lage zum Bereich statt der Note. Rot (Stufe 8) erst ab mehr als 800 kcal außerhalb. Texte DE und EN vollständig.
