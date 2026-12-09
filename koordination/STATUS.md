@@ -201,3 +201,7 @@ Niels spricht nur mit Zugang 1; Zugang 1 steuert Apps und Apotheke. Je Bereich e
 ## 2026-12-09 15:58 UTC (Zugang 1): Mac nur 1 Platz
 - Seit ca. 14:45 UTC läuft praktisch nur 1 Mac-Job gleichzeitig; jeder weitere wartet 15 Min und wird von GitHub abgebrochen (5 Abbrüche 13:30–15:54: 48313027645, 48320142149, 48321879384, 48328286546, 48336675651). Folge: Mac-Läufe nur noch strikt nacheinander und nur auf Go von Zugang 1. Reihenfolge: GP-Fotos 48331465686 → WW-Fotos Teil 1 (Skript ww-teil-wenn-frei.sh, MAXBELEGT=0) → Nachweise (WW-0190, GP-0288/PR 580).
 - CI-Fix eingemischt (PR 581 e4wcma, 582 rszyxa): zweiter Versuch greift jetzt auch bei „abandoned“.
+
+## 2026-12-09 ~19 UTC (Zugang 1): Regel des Inhabers zu Prüfläufen
+- Niels: Prüfläufe nur, wenn sie zu einer Verbesserung der App führen, nicht zum Selbstzweck. Befund 9.12.: GP-Mac-Läufe vor allem für Prüfwerkzeuge (GP-0263 Tipp-Test 12 Läufe, GP-0285/0286 Audit 7 Läufe), WW-0188 (Audit-Einordnung) ohne Oberflächen-Änderung; echten Nutzen brachten Kern-Runde 4 (Bezahlseite 16 → 4 Mängel), GP-0285 Mengen-Knöpfe, GP-0288 Suche (Tippfehler 2 → 18 von 28).
+- Regel ab sofort (an GP und WW geschickt): Mac-Läufe nur für Änderungen, die Nutzer sehen oder spüren; keine Pakete, die nur Audit/Testwerkzeuge verbessern; 2–3 Soll-Pakete je Nachweis bündeln; rot durch Umgebung höchstens einmal wiederholen; Übersetzungsfehler vorher ohne Mac prüfen. Nachweise bleiben nötig, weil Swift nur auf dem Mac übersetzt wird (ohne Lauf käme kaputter Code in die App).
