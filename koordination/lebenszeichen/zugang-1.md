@@ -231,3 +231,4 @@
 - 2026-12-09T23:25Z · Dauerlauf Wiederwert: PR 588 eingefädelt; WW-0194 neu auf e4wcma; WW-0201–0203 gebaut, ungeprüft; TestFlight nicht selbst gestartet (außerhalb meines Auftrags); Restkontingent nicht ablesbar
 - 2026-12-10T00:00Z · Dauerlauf Wiederwert: WW-0204–0206 gebaut, ungeprüft; Liste fehlender Logik an Wiederwert-Strang; Restkontingent nicht ablesbar
 - 2026-12-10T00:30Z · Dauerlauf Wiederwert: WW-0207–0209 gebaut, ungeprüft; Befund Ursprungsfotos gemeldet; Restkontingent nicht ablesbar
+- 2026-12-10T01:15Z · Dauerlauf Wiederwert: WW-0210 (neue Ansichten hinter NewFlow) gebaut; Bündel WW-0194–0210 bereit für einen Nachweis-Lauf nach Go; Restkontingent nicht ablesbar
