@@ -53,8 +53,8 @@ final class FotoBisEintragUITests: XCTestCase {
 
         // 1. Mitte
         let mid = try XCTUnwrap(first(app, middle, timeout: 20), "Mittelknopf nicht gefunden")
-        mid.tap()
         taps.append(mid.label)
+        mid.tap()
         shot(app, "privat-tipps-01-mitte")
 
         // 2. Auslöser. Davor kann einmalig die Zustimmung kommen (nicht Teil der Hauptaufgabe); sie erscheint
@@ -63,8 +63,9 @@ final class FotoBisEintragUITests: XCTestCase {
         let end = Date().addingTimeInterval(40)
         while foundShutter == nil, Date() < end {
             if let agree = first(app, consent, timeout: 1) {
-                agree.tap()
+                // Beschriftung vor dem Tipp lesen: Danach ist die Seite weg (Lauf 48215037111).
                 extra.append(agree.label)
+                agree.tap()
                 continue
             }
             foundShutter = first(app, [shutter], timeout: 1)
@@ -72,14 +73,14 @@ final class FotoBisEintragUITests: XCTestCase {
         let screen1 = foundShutter == nil ? dumpScreen(app, "kein Auslöser") : ""
         let trigger = try XCTUnwrap(foundShutter, "Auslöser nicht gefunden (Kern `-qaShutter`?). \(screen1)")
         XCTAssertTrue(trigger.isEnabled, "Auslöser gesperrt; `-qaShutter YES` wirkt nicht")
-        trigger.tap()
         taps.append(trigger.label)
+        trigger.tap()
         shot(app, "privat-tipps-02-ausloeser")
 
         // Nur bei eingeschalteten Zusatzfotos nötig; ab Werk wertet der Kern nach dem ersten Foto selbst aus.
         if let go = first(app, [analyze], timeout: 3) {
-            go.tap()
             taps.append(go.label)
+            go.tap()
         }
 
         // 3. Eintragen
@@ -87,8 +88,8 @@ final class FotoBisEintragUITests: XCTestCase {
         let screen2 = found == nil ? dumpScreen(app, "kein Eintragen") : ""
         let save = try XCTUnwrap(found, "„\(book)“ erscheint nicht (Ergebnis?). \(screen2)")
         shot(app, "privat-tipps-03-ergebnis")
-        save.tap()
         taps.append(save.label)
+        save.tap()
 
         let reached = first(app, goals, timeout: 20) != nil
         shot(app, "privat-tipps-ziel")
