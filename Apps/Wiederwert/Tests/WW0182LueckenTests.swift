@@ -14,8 +14,11 @@ final class WW0182LueckenTests: XCTestCase {
     /// Nr. 1: Der eine Tipp öffnet keine Börse, bei der das Teil schon eingestellt ist.
     func testDirektNieZuSchonEingestellt() {
         let chosen: [Boerse.ID] = [.kleinanzeigen, .vinted]
-        XCTAssertNil(BoerseDirect.target(chosen: chosen, last: .vinted, alreadyOn: { $0 == .vinted }, surfaceOn: true),
-                     "zuletzt benutzt, aber dort schon da: Karte")
+        // WW-0185: Bei Vinted schon da, nur Kleinanzeigen offen: die eine offene Börse ist die klare Wahl.
+        XCTAssertEqual(BoerseDirect.target(chosen: chosen, last: .vinted, alreadyOn: { $0 == .vinted }, surfaceOn: true),
+                       .kleinanzeigen, "zuletzt benutzt, aber dort schon da: nie dorthin")
+        XCTAssertNil(BoerseDirect.target(chosen: chosen + [.ebay], last: .vinted, alreadyOn: { $0 == .vinted }, surfaceOn: true),
+                     "zuletzt benutzt schon da, zwei andere offen: Karte")
         XCTAssertEqual(BoerseDirect.target(chosen: chosen, last: .vinted, alreadyOn: { $0 == .kleinanzeigen }, surfaceOn: true),
                        .vinted)
         XCTAssertNil(BoerseDirect.target(chosen: [.vinted], last: nil, alreadyOn: { _ in true }, surfaceOn: true),

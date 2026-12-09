@@ -209,6 +209,8 @@ struct ListingDraftSection: View {
                 } label: {
                     Label(T("plan.copy"), systemImage: "doc.on.doc")
                         .font(theme.font(.footnote))
+                        // WW-0185 (Bedienhilfen-Prüfung): gesperrt nicht das blasse System-Grau, sondern lesbares Zweitgrau.
+                        .foregroundStyle(allConfirmed ? theme.accent : Color.quietText)
                         .tapTarget()
                 }
                 .tint(theme.accent)
