@@ -8,6 +8,6 @@
 | Klasse und Modell | M (Opus) |
 | Abhängigkeiten | Kern-PR 526 (eingemischt) |
 | Bearbeiter und Prüfer | Konto 1 Dauerlauf Wiederwert (genommen 09.12.); Wiederwert-Strang |
-| Ergebnis | Zweig `claude/konto1-ww-0172`; Nachweis-Lauf 48202720389 läuft |
+| Ergebnis | PR 536, Nachweis-Lauf 48205473612 grün: „QA-TIPPS 4: Teil fotografieren → Einverstanden → Foto aufnehmen → Inserat weitergeben“ (erster Lauf 48202720389 rot durch Testfehler, behoben) |
 
 Angelegt von Konto 1 Dauerlauf Wiederwert am 09.12.2026.
