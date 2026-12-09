@@ -37,3 +37,9 @@ Tests und CI grün, gezielte Bildschirmfotos der geänderten Seiten (privat-, ve
   - 08:18 Auf der ersten Seite soll es „Mahlzeit eintragen“ geben (Knopf oder Eintrag direkt auf Heute, zusätzlich zum Foto-Knopf).
   - 06:52 Ziel bei Variante A: „alles auf einen Blick, dann brauchen wir nicht hin und her“; Delta farbig (zu viel / zu wenig).
   - 10:53 Fortschritt mindestens: BMI, Energieverbrauch, Tageskalorien, Gewichtsveränderung, Gewichtsfortschritt.
+
+## Stand 9.12., 19:55 UTC: Niels wählt zuerst Varianten
+- Niels will vor dem Testen je Bildschirm 10 Entwurfs-Varianten sehen und selbst wählen oder abstimmen lassen.
+- Entwürfe (7 Bildschirme × 10, mit Rangliste): Artefakt „GainPlate – Varianten je Bildschirm“, https://claude.ai/artifact/9QMz3ZvEWC2VRDPuvcU4yN (privat bei Niels). Erzeugt mit dem Skript von Zugang 1; Platz 1 entspricht jeweils dem gebauten Stand GP-0291 bis GP-0297.
+- Bis zur Wahl: kein Mac-Lauf für die beiden GP-Bündel (claude/gp-0289-suchwoerter mit GP-0289–0296, claude/gp-0297-gesamtbild). Beide liegen lokal im GP-Strang.
+- Entscheidung Zugang 1 zu Paket 4: vier Reiter (Heute | Mahlzeiten | Foto | Fortschritt | Profil), keine Kern-Änderung.
