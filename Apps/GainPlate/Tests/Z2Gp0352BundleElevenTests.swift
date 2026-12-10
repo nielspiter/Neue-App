@@ -1,4 +1,5 @@
 import XCTest
+import PhotoCore
 @testable import GainPlate
 
 /// GP-0352 (Bündel 11), Punkt 1: eine Auswahl „Profil“ in der Vorschau mit klar benannten Reihenfolgen.
