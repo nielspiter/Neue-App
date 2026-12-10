@@ -5622,3 +5622,4 @@
 "gp336.kcal.title" = "Average daily calories";
 "gp336.kcal.tick" = "Line: daily goal %@ kcal";
 "gp336.spent.title" = "Average burned (estimated)";
+"gp336.change.reached" = "Goal reached";

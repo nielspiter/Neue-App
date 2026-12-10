@@ -5622,3 +5622,4 @@
 "gp336.kcal.title" = "Tageskalorien im Schnitt";
 "gp336.kcal.tick" = "Strich: Tagesziel %@ kcal";
 "gp336.spent.title" = "Verbrauch im Schnitt (geschätzt)";
+"gp336.change.reached" = "Ziel erreicht";

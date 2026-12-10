@@ -30,7 +30,8 @@ struct Z2MeasureStripsCard: View {
                       caption: T("gp336.weight.caption", Units.massText(journey.startKg), Units.massText(journey.goalKg)))
                 strip(title: T("gp336.change.title"), value: Units.massText(journey.changeKg, signed: true),
                       scale: Z2MeasureStrips.change(journey),
-                      caption: T("gp324.strip.left", Units.massText(abs(journey.leftKg))))
+                      caption: Z2MeasureStrips.goalReached(journey) ? T("gp336.change.reached")
+                          : T("gp324.strip.left", Units.massText(abs(journey.leftKg))))
             }
             if let averageEaten, let scale = Z2MeasureStrips.kcal(average: averageEaten, low: range?.low, high: range?.high,
                                                                   target: target) {

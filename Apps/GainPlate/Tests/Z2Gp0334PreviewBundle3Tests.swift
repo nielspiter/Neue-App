@@ -49,6 +49,10 @@ final class Z2Gp0334PreviewBundle3Tests: XCTestCase {
         let journey = Z2ProgressBoard.Journey(startKg: 78.3, currentKg: 79.3, goalKg: 83.3, progress: 0.2)
         XCTAssertEqual(Z2MeasureStrips.weight(journey).point, 0.2, accuracy: 0.0001)
         XCTAssertTrue(Z2MeasureStrips.change(journey).fills)
+        XCTAssertFalse(Z2MeasureStrips.goalReached(journey))
+        XCTAssertTrue(Z2MeasureStrips.goalReached(Z2ProgressBoard.Journey(startKg: 78.3, currentKg: 84, goalKg: 83.3, progress: 1)))
+        XCTAssertTrue(Z2MeasureStrips.goalReached(Z2ProgressBoard.Journey(startKg: 90, currentKg: 84, goalKg: 85, progress: 1)),
+                      "auch bei sinkendem Weg zählt die Richtung")
         // Sollbereich 2.600–2.900, Schnitt 2.430: Skala bis 2.900 × 1,25 = 3.625.
         let kcal = Z2MeasureStrips.kcal(average: 2_430, low: 2_600, high: 2_900, target: 2_840)!
         XCTAssertEqual(kcal.point, 2_430 / 3_625, accuracy: 0.0001)

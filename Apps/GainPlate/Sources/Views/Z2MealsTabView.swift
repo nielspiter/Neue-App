@@ -69,7 +69,7 @@ struct Z2MealsTabView: View {
                             .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                     }
                 }
-                if mealsRank3 {
+                if mealsRank3 && !shownRecent.isEmpty {
                     timeTabs
                     if !shownRecent.isEmpty && Z2MealsTab.inKind(shownRecent, kind: timeTab).isEmpty {
                         Text(T("gp335.emptyTab"))

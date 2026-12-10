@@ -23,6 +23,11 @@ enum Z2MeasureStrips {
         Scale(point: clamp(journey.progress))
     }
 
+    /// Ziel erreicht oder überschritten (in Richtung des Wegs): dann kein „noch x bis zum Ziel“.
+    static func goalReached(_ journey: Z2ProgressBoard.Journey) -> Bool {
+        journey.goalKg >= journey.startKg ? journey.currentKg >= journey.goalKg : journey.currentKg <= journey.goalKg
+    }
+
     /// Gewichtsveränderung: Füllung, so weit der Weg geschafft ist.
     static func change(_ journey: Z2ProgressBoard.Journey) -> Scale {
         Scale(point: clamp(journey.progress), fills: true)
