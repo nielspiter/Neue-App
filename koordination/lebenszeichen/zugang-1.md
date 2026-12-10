@@ -282,3 +282,4 @@
 - 10.12.2026 08:35 UTC: Fünfte Runde „erste fünf Minuten“ abgelegt (docs/auftraege/wiederwert-erste-fuenf-minuten-2026-12-10.md). Lauf K+L 48504987004 läuft.
 - 10.12.2026 08:42 UTC: Bündel M (WW-0252–0255) gebaut (120d6edf3), vorgeprüft. Scharfschalten 4.11–4.13 ergänzt. Lauf K+L 48504987004 läuft.
 - 2026-12-10 09:00 UTC Zugang 1 (Koordination): Kern-Korrektur Geburtsjahr grün (48507436583), PR 607 eingefädelt (rszyxa ded02378). GainPlate baut Bündel 3 und 4 ohne Lauf. Wiederwert K+L im Lauf, M gebaut.
+- 10.12.2026 09:02 UTC: Lauf K+L 48504987004 rot (eigener Fehler K: Profil-Zweittext „Noch nicht eingerichtet …“ als abgeschnitten gemeldet nach Ausblenden der Zeile darunter). Kein Neustart; Vorschlag an Koordination.
