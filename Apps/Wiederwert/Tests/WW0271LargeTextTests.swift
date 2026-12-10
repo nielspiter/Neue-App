@@ -30,7 +30,7 @@ final class WW0271LargeTextTests: XCTestCase {
 
     func testSignaturFeldTippflaeche() throws {
         let text = try source("Sources/Views/SignatureCard.swift")
-        XCTAssertTrue(text.contains(".lineLimit(1...3)\n                .frame(minHeight: 44, alignment: .leading)"))
+        XCTAssertTrue(text.contains(".lineLimit(1...3)\n                .padding(.vertical, 14)"))
         XCTAssertFalse(text.contains("reservesSpace"), "Feld bleibt optisch einzeilig")
         XCTAssertTrue(text.contains("set: { draft = ListingSignature.typing($0) }"), "Eingabe unverändert (WW-0130)")
     }

@@ -61,8 +61,7 @@ struct SignatureSettingRow: View {
                 // dunkel): Einzeilig war das Feld in der Zusatz-Schrift nur etwa 16 hoch. Die Tippfläche wird mindestens 44
                 // hoch, das Feld bleibt optisch einzeilig (höchstens drei Zeilen wie bisher; Prüfung: kein Dauer-Dreizeiler).
                 .lineLimit(1...3)
-                .frame(minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
+                .padding(.vertical, 14)  // Tippfläche des Felds selbst (nicht nur ein Rahmen darum) etwa 44 hoch
                 .textRole(.note)
                 .focused($focused)
                 .onChange(of: focused) { _, isFocused in
