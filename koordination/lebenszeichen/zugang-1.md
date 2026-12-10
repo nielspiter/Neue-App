@@ -277,3 +277,4 @@
 - 10.12.2026 07:58 UTC: K (WW-0249) und L (WW-0250–0251) gebaut, Prüfungen folgen. Entwurf Scharfschalten um 4.9 ergänzt. Lauf I+J 48499426971 läuft.
 - 2026-12-10 08:05 UTC Zugang 1 (Koordination): GainPlate arbeitet ohne Mac (vier Papiere übernommen); Schutz-Befund H1 (Abnehm-Plan trotz Sperre speicherbar, nur mit Vorschau-Schalter) nachgelesen, Korrektur wird gebaut, Lauf bleibt bis zur Antwort des Inhabers gesperrt. Wiederwert: I+J im Lauf (48499426971), Text-Bündel K mit Korrektur „Verbinden mit Börsen“ wird gebaut.
 - 2026-12-10 08:15 UTC Zugang 1 (Koordination): Beide Stränge arbeiten: Wiederwert I+J im Lauf, K/L im Bau; GainPlate Schutz-Bündel gebaut (ohne Lauf), Bündel 2 im Bau. Wächter angestoßen, keine neuen Einträge in an-ersten-zugang.md. Offene Fragen an den Inhaber: GainPlate-Läufe, Hochladen Wiederwert.
+- 10.12.2026 08:23 UTC: I+J grün (Lauf 48499426971), PR 606. K geprüft (4aed4e58f), L geprüft (769537387). F–H fertig (PR 605).
