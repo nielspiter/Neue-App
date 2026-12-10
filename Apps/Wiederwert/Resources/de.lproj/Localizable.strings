@@ -1425,3 +1425,5 @@
 "reply.price.title.plain" = "Preis";
 "after.sold.deleteIfThere" = "Verkauft: Falls die Anzeige bei %@ steht, lösche sie dort, sonst kann jemand die Sache dort noch kaufen.";
 "sold.remove.openPage" = "Seite von %@ öffnen";
+/* WW-0258 (Koordination): Einkaufspreis bei mehreren Stück */
+"purchase.forAll" = "Für alle %d Stück zusammen";

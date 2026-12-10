@@ -36,6 +36,12 @@ struct PurchasePriceRow: View {
                 TextButton(T("stackitem.price.apply"), action: apply)
                     .disabled(text.trimmingCharacters(in: .whitespaces) == stored)
             }
+            // WW-0258 (Koordination, nur Vorschau „Nach dem Übergeben“): Bei mehreren Stück sagen, dass der Einkaufspreis für alle
+            // zusammen gilt; beim Verkauf eines Stücks wird er geteilt (`StackItemEdit.splitPurchase`), nichts still angenommen.
+            if let note = SaleHonest.purchaseTotalNote(units: ItemQuantity.units(of: item), on: PreviewFlag.after.isOn) {
+                Text(note).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if invalid {
                 Text(T("purchase.invalid")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
