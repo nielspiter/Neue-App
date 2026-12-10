@@ -70,8 +70,8 @@ final class HauptwegeUITests: XCTestCase {
         launch(stage: 0)
         var taps: [String] = []
         let order = ["Einverstanden", "Foto aufnehmen", "Überspringen", "Weiter", "Anfänger", "Kein Ziel", "Fairer Preis",
-                     "Erstes Teil fotografieren", "Teil fotografieren", "Fotografieren"]
-        try walk(order, once: ["Foto aufnehmen", "Erstes Teil fotografieren", "Teil fotografieren", "Fotografieren"],
+                     "Erstes Teil fotografieren", "#createListing", "Fotografieren"]
+        try walk(order, once: ["Foto aufnehmen", "Erstes Teil fotografieren", "#createListing", "Fotografieren"],
                  until: { self.resultVisible() }, taps: &taps, shotPrefix: "privat-erststart")
         report("Erststart", taps, limit: 8)
     }
@@ -322,14 +322,14 @@ final class HauptwegeUITests: XCTestCase {
     /// als „QA-ZEIT“ festhalten; die Bedienhilfen-Klasse gibt die Zeilen am Ende des Protokolls aus (`QAZeiten`).
     private func photograph(taps: inout [String], shotPrefix: String) throws {
         let order = ["Einverstanden", "Foto aufnehmen", "Nächstes Teil fotografieren", "Erstes Teil fotografieren",
-                     "Teil fotografieren", "Fotografieren"]
+                     "#createListing", "Fotografieren"]
         let start = Date()
         defer {
             let seconds = Date().timeIntervalSince(start)
             QAZeiten.add(String(format: "%@ %.1f s%@", shotPrefix, seconds, resultVisible() ? "" : " (kein Ergebnis)"))
         }
         try walk(order, once: ["Foto aufnehmen", "Nächstes Teil fotografieren", "Erstes Teil fotografieren",
-                               "Teil fotografieren", "Fotografieren"],
+                               "#createListing", "Fotografieren"],
                  until: { self.resultVisible() }, taps: &taps, shotPrefix: shotPrefix)
     }
 
@@ -367,7 +367,10 @@ final class HauptwegeUITests: XCTestCase {
             dismissAlerts()
             var tapped = false
             for prefix in order where !used.contains(prefix) {
-                let candidates = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).allElementsBoundByIndex
+                // WW-0277: „#name“ sucht einen Knopf über seinen festen Namen (z. B. „Angebot einstellen +“ = `createListing`).
+                let candidates = prefix.hasPrefix("#")
+                    ? app.buttons.matching(identifier: String(prefix.dropFirst())).allElementsBoundByIndex
+                    : app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).allElementsBoundByIndex
                 guard let target = candidates.first(where: { $0.exists && $0.isHittable && $0.isEnabled }) else { continue }
                 let label = target.label
                 target.tap()

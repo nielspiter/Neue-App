@@ -219,7 +219,9 @@ struct RootView: View {
                             sequenceLeft: core.purchases.hasAccess
                                 ? FairCap.left(inTrial: WiederwertTrial.isInTrial, usage: AnalysisQuota.standard.usage())
                                 : core.gate.freeScansLeft + core.gate.paidScansLeft,  // WW-0254: auch ohne Abo vorher sagen
-                            onAnalyzeAll: NewFlow.isOn ? { startSequence() } : nil,
+                            // WW-0277 (Video 10.12., C10): mehrere Teile der Reihe nach auch in der Werks-Ansicht (neue
+                            // Oberfläche), damit je Teil × Börse ein Inserat entsteht; jede Auswertung über den Kern.
+                            onAnalyzeAll: NewFlow.isOn || Video12Offer.isOn ? { startSequence() } : nil,
                             onSequenceNext: { if let next = photoStack.first { startEntry(next) } else { photoSequence = nil } },
                             onSequenceStop: { photoSequence = nil },
                             onSequenceEndSeen: {

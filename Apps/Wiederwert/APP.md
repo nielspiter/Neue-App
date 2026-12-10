@@ -209,10 +209,29 @@ Eine Stelle im Code: `Sources/Video12.swift` (`Video12Archive.Item`). App-Store-
 | Reiter „Einnahmen“ | D15 | `wiederwert.archive.earningsTab` | den Reiter in der Leiste unten (und mit Vorschau „Einnahmen neu“ die antippbare Kachel „Verkauft“ im neuen Ablauf) |
 | „Einmal fragen statt jedes Mal“ mit Postleitzahl in „Börsen und Angaben“ | E19 | `wiederwert.archive.setupOnce` | Überschrift und Postleitzahl-Feld; die Postleitzahl je Börse bleibt ohnehin unter „Deine Börsen“ bzw. der Seite der Börse |
 | „Versandart im Inserat“ als eigene Zeile im Profil | E18 | `wiederwert.archive.profileShipping` | die eigene Zeile im Profil; der Unterpunkt „Versandart“ unter „Versand“ in „Börsen und Angaben“ entfällt dann |
+| Antwort-Vorschläge für Käufer („Hallo, danke für dein Interesse …“) im Teil | C12 | `wiederwert.archive.replies` | die Karte mit den fertigen Antworten im Teil |
+| Maße-Felder (Länge, Breite, Höhe) unter „Teil ändern“ | C12 | `wiederwert.archive.measures` | die drei Felder; schon eingetragene Maße stehen ohnehin weiter im Inserat |
+| „Dein Inserat“ mit „Ändern“/„Kopieren“ je Feld, Teilen für eine Plattform Schritt für Schritt, „Ist online?“ darunter | C12 | `wiederwert.archive.singleSteps` | die bisherige Inserat-Karte im Teil und den Teilen-Block darunter (Preis-Karte bleibt immer) |
+| Gruppe „Als Nächstes“ (Nächstes offenes Teil, Weiter fotografieren, Noch einmal so ein Teil, Fahrplan) | C12 | `wiederwert.archive.nextUp` | die Gruppe am Ende des Teils statt des einen Knopfs „Weiter fotografieren“ |
+| Börsen-Wahl am Ende des Teils („Bei den Börsen einstellen“ mit „Börsen ändern“) | C12 | `wiederwert.archive.boerseChoiceEnd` | die Karte unten im Teil (Feld-für-Feld-Hilfe je Börse) |
 
 Neu ab Werk (kein Archiv, nur neue Oberfläche): Suchfeld „Teil suchen“; vier Kacheln „Angebot prüfen und einstellen“,
-„Übergeben“, „Online“, „Verkauft“ (Antippen filtert); Knopf „Angebot einstellen +“ (öffnet die Kamera, sobald es Teile gibt;
-ohne Teile bleibt „Teil fotografieren“); im Profil ganz oben jede Börse mit Zustand und Schalter „Hier verkaufe ich“
+„Übergeben“, „Online“, „Verkauft“ (Antippen filtert); Knopf „Angebot einstellen +“ (öffnet die Kamera; steht immer, auch
+bei leerer Liste, statt „Teil fotografieren“); im Profil ganz oben jede Börse mit Zustand und Schalter „Hier verkaufe ich“
 („Übergabe an die App“, bei eBay „Verbunden“ nur mit echter Verbindung über eBay selbst); Unterpunkt „Versandart“ nur bei
 „Mit Versand“; Frage „Festpreis oder VB“ (vorhandene Voreinstellung `BoerseSetup.negotiable`); Name im Kopf aus
 `AppName.display` mit Platz für das Logo rechts (Systemsymbol als Platzhalter).
+
+Teil C (Video 10.12., Punkte 8–14), ab Werk nur mit neuer Oberfläche (`Video12Offer`, Ansichten `Video12OfferViews.swift`):
+Fotos eines Teils (Kamera des Kerns bis 4 Fotos bzw. Fotos am Teil bis 10), darunter „Wo soll das Angebot erscheinen?“ mit den
+Börsen aus dem Profil als Häkchen (alle vorgewählt, letzte Wahl gemerkt in `wiederwert.offer.checked`) und „Angebot erstellen“:
+je Teil und angehakter Börse eine Anzeige je Börse (`BoerseDraft`), Felder genau nach `Boerse.fields`, Festpreis/VB aus
+`BoerseSetup.negotiable` bzw. den festen Angaben je Börse. Mehrere Teile: „Fotos sortieren“ → „Alle der Reihe nach auswerten“
+(jetzt auch ohne „Neuer Ablauf“), auf jeder Ergebnisseite „Angebot erstellen und nächstes Teil“; jede Auswertung über den Kern.
+Darunter „Deine Inserate je Börse“ mit Häkchen je Inserat, „Korrigieren“ (`AdReviewView`) und „Veröffentlichen (n)“; auf der
+Übersicht „Inserate prüfen und veröffentlichen“ für alle Teile. Veröffentlichen: eBay direkt nur mit
+`BoerseSafety.connectingAvailable` und echter eBay-Verbindung (`EbayConnectCard`); sonst ein Tipp „An <Börse> übergeben“
+(Fotos in Fotos, Titel und Beschreibung kopiert, App oder Webseite öffnet sich), abgeschickt wird bei der Börse. Keine
+Anmeldung mit Passwort, nichts wird von selbst eingestellt. Auf der Ergebnisseite bleibt der bisherige Weg „Inserat
+weitergeben“ unter der neuen Karte (Oberflächen-Tests `FotoBisInseratUITests`, `HauptwegeUITests` gehen ihn), bis der Inhaber
+ihn ins Archiv gibt. Knopf „Angebot einstellen +“ steht in der neuen Oberfläche immer (fester Name `createListing`).

@@ -73,6 +73,8 @@ struct StackView: View {
     @State private var signatureAsk = true
     /// WW-0091: Blatt „Preise anpassen“.
     @State private var showBulkPrice = false
+    /// WW-0277 (C13): Blatt „Deine Inserate je Börse“.
+    @State private var showOffers = false
     /// WW-0113: „Nicht jetzt“ beim Sammel-Vorschlag (14 Tage).
     @State private var bulkSuggestDismissed = BulkSuggest.dismissedAt()
     /// WW-0032 (nahe Fassung): Je Teil einmal gerechnet und gemerkt, damit der Stapel mit vielen Teilen flott bleibt.
@@ -283,6 +285,10 @@ struct StackView: View {
             // WW-0091: „Preise anpassen“.
             .sheet(isPresented: $showBulkPrice) {
                 BulkPriceSheet(items: items, now: .now)
+            }
+            // WW-0277 (C13): Inserate je Börse über alle Teile.
+            .sheet(isPresented: $showOffers) {
+                OfferListSheet(items: items)
             }
             .navigationDestination(item: $openedPlan) { SellPlanView(item: $0) }
             .navigationDestination(item: $soldPlan) { SellPlanView(item: $0, asksSold: true) }
@@ -597,9 +603,10 @@ struct StackView: View {
                     .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            // WW-0277 (Video 10.12., B7): „Angebot einstellen +“ führt direkt zum Fotografieren (neue Oberfläche, sobald es
-            // Teile gibt; ohne Teile steht dort schon „Teil fotografieren“ mit derselben Wirkung).
-            if newSurface, !items.isEmpty {
+            // WW-0277 (Video 10.12., B7): „Angebot einstellen +“ führt direkt zum Fotografieren. In der neuen Oberfläche steht
+            // er immer, auch bei leerer Liste, und ersetzt dort „Teil fotografieren“ (Koordination 10.12.); fester Name
+            // `createListing` für die Oberflächen-Tests.
+            if newSurface {
                 Button(action: onScan) {
                     HStack(spacing: 8) {
                         Text(T("ww277.create"))
@@ -609,16 +616,30 @@ struct StackView: View {
                 }
                 .buttonStyle(.primary)
                 .accessibilityHint(T("ww277.create.hint"))
+                .accessibilityIdentifier("createListing")
+                // WW-0277 (C13): alle Inserate je Börse über alle Teile prüfen und veröffentlichen.
+                if Video12Offer.isOn, !items.isEmpty {
+                    Button { showOffers = true } label: {
+                        Label(T("ww277.offer.open"), systemImage: "paperplane")
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.secondary)
+                    .accessibilityIdentifier("openOffers")
+                }
             }
             // Ein einziger Weg zur Kamera: der Mittelknopf der Menüleiste. Nur der leere Stapel zeigt zusätzlich einen großen Knopf.
             // Er ist neutral (Leitfaden Fragen 2 und 14): Die eine Akzent-Taste der Ansicht bleibt die Kamera in der Menüleiste.
             if items.isEmpty {
-                Button(action: onScan) {
-                    // WW-0049: neue Oberfläche „Teil fotografieren“, alte wie bisher.
-                    // WW-0271: bei größter Schrift Wort für Wort statt „fotografieren“ mitten im Wort zu brechen.
-                    WholeWordLabel(title: NewSurface.isOn ? T("stack.scan.first.new") : T("stack.scan.first"), systemImage: "camera")
+                // WW-0277: In der neuen Oberfläche steht hier „Angebot einstellen +“ (oben); der Knopf bleibt für die alte.
+                if !newSurface {
+                    Button(action: onScan) {
+                        // WW-0049: neue Oberfläche „Teil fotografieren“, alte wie bisher.
+                        // WW-0271: bei größter Schrift Wort für Wort statt „fotografieren“ mitten im Wort zu brechen.
+                        WholeWordLabel(title: NewSurface.isOn ? T("stack.scan.first.new") : T("stack.scan.first"), systemImage: "camera")
+                    }
+                    .buttonStyle(.secondary)
                 }
-                .buttonStyle(.secondary)
                 Text(T("stack.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -780,7 +801,15 @@ struct StackItemView: View {
                 if NewSurface.isOn, let notice = QuietNotice.stale(of: item, wanted: staleReminder, showPrice: showPrice, withAction: false) {
                     QuietNoticeCard(notice: notice, surfaced: true, announces: false, onAction: { _ in })
                 }
+                // WW-0277 (Video 10.12., C8–C10, C13): Börsen jetzt am Anfang: Häkchen, „Angebot erstellen“ und darunter die
+                // Inserate je Börse mit Korrigieren und „Veröffentlichen“ (nur neue Oberfläche).
+                if Video12Offer.isOn, item.analysis != nil, item.stage < .sold {
+                    OfferCreateCard(item: item)
+                    OfferListSection(items: [item])
+                }
                 if let analysis = item.analysis {
+                    // WW-0277 (C12): „Dein Inserat“ mit Ändern/Kopieren je Feld im Archiv (`singleSteps`).
+                    if !Video12Archive.hides(.singleSteps) {
                     ListingCheckCard(
                         analysis: analysis,
                         price: price,
@@ -802,24 +831,41 @@ struct StackItemView: View {
                         }
                     )
                     .id("listing")
+                    }
                     // WW-0041: Titel, Preisart und Kategorie nachträglich ändern, ohne neue Auswertung; nur mit der neuen Oberfläche.
                     if NewSurface.isOn {
                         StackItemEditCard(item: item, analysis: analysis, platform: platform, confirmed: $confirmed, showPrice: showPrice)
                     }
                     // WW-0012: feste Antwort-Bausteine für Käufer, nur mit der neuen Oberfläche; Preis nur der gewählte.
                     // WW-0260 (N-4, nur Vorschau): nicht mehr nach dem Verkauf („Ja, das Teil ist noch da“ stimmt dann nicht).
-                    if NewSurface.isOn, SaleHonest.showsReplies(stage: item.stage, on: PreviewFlag.after.isOn) {
+                    // WW-0277 (C12): im Archiv (`replies`).
+                    if NewSurface.isOn, SaleHonest.showsReplies(stage: item.stage, on: PreviewFlag.after.isOn), !Video12Archive.hides(.replies) {
                         repliesCard(analysis)
                     }
                     if item.stage < .listed {
                         if showPrice { priceCard(analysis) }
-                        handoverSection(analysis)
+                        // WW-0277 (C12): Teilen für eine Plattform Schritt für Schritt im Archiv (`singleSteps`).
+                        if !Video12Archive.hides(.singleSteps) { handoverSection(analysis) }
                     }
                     // WW-0071: je gewählter Börse Feld für Feld kopieren und die Börse öffnen; nur mit der neuen Oberfläche.
-                    if NewSurface.isOn, item.stage < .sold {
+                    // WW-0277 (C12): Börsen-Wahl am Ende im Archiv (`boerseChoiceEnd`); sie steht jetzt oben.
+                    if NewSurface.isOn, item.stage < .sold, !Video12Archive.hides(.boerseChoiceEnd) {
                         BoerseAssistantCard(item: item, confirmed: confirmed, edits: edits, editsOwner: stateOwner)
                     }
                 }
+                // WW-0277 (C12): ab Werk nur ein Knopf „Weiter fotografieren“ am Ende; die Gruppe „Als Nächstes“ im Archiv.
+                if Video12Archive.hides(.nextUp) {
+                    Button {
+                        // Derselbe Weg wie der Mittelknopf der Menüleiste (Kamera über der aktuellen Ansicht).
+                        core.wantsImmediateScan = true
+                    } label: {
+                        Label(T("stack.keepScanning"), systemImage: "camera")
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.secondary)
+                    .accessibilityIdentifier("keepScanning")
+                } else {
                 // Leitfaden Frage 14: eine Haupttaste (Teilen) und darunter eine ruhige Gruppe „Als Nächstes“ statt heller Tasten.
                 Card(padding: 16) {
                     VStack(alignment: .leading, spacing: 0) {
@@ -846,6 +892,7 @@ struct StackItemView: View {
                         Text(T("stack.plan.purpose")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                }
                 }
             }
             .padding(.horizontal, 16)

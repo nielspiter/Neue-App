@@ -80,10 +80,19 @@ struct PreviewWatch: DynamicProperty {
     @AppStorage(Video12Archive.Item.earningsTab.key) private var archiveEarnings = false
     @AppStorage(Video12Archive.Item.setupOnce.key) private var archiveSetupOnce = false
     @AppStorage(Video12Archive.Item.profileShipping.key) private var archiveShipping = false
+    // WW-0277 C12: weitere Schalter der Seite „Archiv“ (Teil-Blatt).
+    @AppStorage(Video12Archive.Item.replies.key) private var archiveReplies = false
+    @AppStorage(Video12Archive.Item.measures.key) private var archiveMeasures = false
+    @AppStorage(Video12Archive.Item.singleSteps.key) private var archiveSingleSteps = false
+    @AppStorage(Video12Archive.Item.nextUp.key) private var archiveNextUp = false
+    @AppStorage(Video12Archive.Item.boerseChoiceEnd.key) private var archiveChoiceEnd = false
 
     var signature: String {
-        [newFlow, ads, after, earnings].map { $0 ? "1" : "0" }.joined() + profileOrder
-            + "|" + earningsRing + "|" + photoChange + "|" + recommendation
-            + "|" + [archiveSignature, archiveSections, archiveEarnings, archiveSetupOnce, archiveShipping].map { $0 ? "1" : "0" }.joined()
+        let flags: [Bool] = [newFlow, ads, after, earnings]
+        let archive: [Bool] = [archiveSignature, archiveSections, archiveEarnings, archiveSetupOnce, archiveShipping,
+                               archiveReplies, archiveMeasures, archiveSingleSteps, archiveNextUp, archiveChoiceEnd]
+        let choices: [String] = [profileOrder, earningsRing, photoChange, recommendation]
+        let bits: (Bool) -> String = { $0 ? "1" : "0" }
+        return flags.map(bits).joined() + "|" + choices.joined(separator: "|") + "|" + archive.map(bits).joined()
     }
 }

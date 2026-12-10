@@ -340,6 +340,16 @@ struct ItemResultView: View {
                     // WW-0003: Inserat-Formular, Reihenfolge aus `ResultForm.sections` (Test `ResultFormTests`).
                     ForEach(formSections, id: \.self) { section in
                         formSection(section)
+                        // WW-0277 (Video 10.12., C8–C10): unter den Fotos die Börsen aus dem Profil mit Häkchen und „Angebot
+                        // erstellen“ (legt das Teil ab, dann je angehakter Börse ein Inserat); darunter die Inserate je Börse.
+                        // Der bisherige Weg darunter („Inserat weitergeben“) bleibt, bis der Inhaber ihn ins Archiv gibt.
+                        if section == .photos, Video12Offer.isOn {
+                            OfferCreateCard(item: savedItem, onNeedItem: { () -> ClosetItem? in
+                                saveOnly()
+                                return savedItem
+                            }, onNext: onPutAway)
+                            if let savedItem { OfferListSection(items: [savedItem]) }
+                        }
                         // WW-0074: direkt nach dem Inserat die Karte „Bei den Börsen einstellen“, sobald das Teil gespeichert ist.
                         if section == .listing, let savedItem,
                            BoerseResultCard.shows(surfaceOn: NewSurface.isOn, usable: analysis.isUsable, saved: true, stage: savedItem.stage) {

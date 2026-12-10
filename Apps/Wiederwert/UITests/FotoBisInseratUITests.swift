@@ -68,8 +68,8 @@ final class FotoBisInseratUITests: XCTestCase {
         // nicht zufällig rot. Nur eine wartende Abfrage, kein `isHittable`.
         step("warten auf den ersten Knopf nach dem Start")
         let launched = Date()
-        let firstButton = app.buttons.matching(NSPredicate(format:
-            "label BEGINSWITH 'Teil fotografieren' OR label BEGINSWITH 'Erstes Teil fotografieren'")).firstMatch
+        // WW-0277: erster Knopf über seinen festen Namen „Angebot einstellen +“ (`createListing`), nicht den sichtbaren Text.
+        let firstButton = app.buttons["createListing"].firstMatch
         let started = firstButton.waitForExistence(timeout: 180)
         note(String(format: "Start bis erster Knopf: %.1f s", Date().timeIntervalSince(launched)))
         XCTAssertTrue(started, "Kein Startknopf innerhalb von 180 s nach dem Start")

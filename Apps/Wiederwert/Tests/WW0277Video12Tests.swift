@@ -106,7 +106,9 @@ final class WW0277Video12Tests: XCTestCase {
 
     func testArchivAbWerkAusUndNurMitNeuerOberflaeche() throws {
         let defaults = try freshDefaults()
-        XCTAssertEqual(Video12Archive.Item.allCases.count, 5)
+        // WW-0277 C12: fünf weitere Teile aus dem Teil-Blatt (Antworten, Maße, Ändern/Kopieren je Feld, „Als Nächstes“,
+        // Börsen-Wahl am Ende).
+        XCTAssertEqual(Video12Archive.Item.allCases.count, 10)
         for item in Video12Archive.Item.allCases {
             XCTAssertTrue(item.key.hasPrefix("wiederwert.archive."))
             XCTAssertFalse(Video12Archive.isOn(item, defaults: defaults), "\(item) ab Werk aus")
@@ -204,5 +206,136 @@ final class WW0277Video12Tests: XCTestCase {
         let views = try source("Sources/Views/Video12Views.swift")
         XCTAssertFalse(views.contains("SecureField"), "keine Passwort-Abfrage für Börsen")
         XCTAssertTrue(views.contains("EbayConnectCard()"), "eBay über den bisherigen Weg (Anmeldung bei eBay)")
+    }
+
+    // MARK: C: vom Foto zum Inserat je Börse
+
+    func testInserateJeTeilUndBoerse() {
+        let first = ClosetItem(restoringID: UUID())
+        let second = ClosetItem(restoringID: UUID())
+        // 2 Teile × 2 Börsen = 4 Inserate, Börsen in fester Reihenfolge.
+        let matrix = Video12Offer.matrix(items: [first.id, second.id], boersen: [.vinted, .kleinanzeigen])
+        XCTAssertEqual(matrix.count, 4)
+        XCTAssertEqual(matrix.map(\.boerse), [.kleinanzeigen, .vinted, .kleinanzeigen, .vinted])
+        XCTAssertEqual(matrix.map(\.itemID), [first.id, first.id, second.id, second.id])
+        XCTAssertEqual(Video12Offer.matrix(items: [first.id], boersen: []).count, 0)
+        // „Angebot erstellen“ legt je Teil und angehakter Börse eine Anzeige je Börse an (vorbereitet).
+        XCTAssertEqual(Video12Offer.create(on: first, boersen: [.kleinanzeigen, .vinted], now: .now).count, 2)
+        XCTAssertEqual(Video12Offer.create(on: second, boersen: [.kleinanzeigen, .vinted], now: .now).count, 2)
+        let cells = Video12Offer.cells(items: [first, second])
+        XCTAssertEqual(cells.count, 4)
+        XCTAssertEqual(Set(cells), Set(matrix))
+        for cell in cells {
+            let item = cell.itemID == first.id ? first : second
+            XCTAssertNotNil(item.draft(on: cell.boerse))
+            XCTAssertEqual(item.listing(on: cell.boerse)?.status, .prepared)
+            XCTAssertTrue(Video12Offer.isOpen(item.listing(on: cell.boerse)?.status))
+        }
+        // Noch einmal: keine doppelten Inserate, eigene Werte bleiben.
+        var own = BoerseDraft()
+        own.overrides[BoerseField.price.rawValue] = "25"
+        first.setDraft(own, on: .vinted, now: .now)
+        Video12Offer.create(on: first, boersen: [.kleinanzeigen, .vinted], now: .now)
+        XCTAssertEqual(Video12Offer.cells(items: [first, second]).count, 4)
+        XCTAssertEqual(first.draft(on: .vinted)?.overrides[BoerseField.price.rawValue], "25")
+        // Übergeben ist nicht mehr offen, bleibt aber in der Liste.
+        first.recordHandedOver(.kleinanzeigen, now: .now)
+        XCTAssertFalse(Video12Offer.isOpen(first.listing(on: .kleinanzeigen)?.status))
+        XCTAssertEqual(Video12Offer.cells(items: [first]).count, 2)
+    }
+
+    func testAuswahlNurBoersenAusDemProfil() {
+        let chosen: [Boerse.ID] = [.kleinanzeigen, .vinted, .ebay]
+        XCTAssertEqual(Video12Offer.checked(chosen: chosen, stored: nil), chosen, "ab Werk alle gewählten angehakt")
+        XCTAssertEqual(Video12Offer.checked(chosen: chosen, stored: ""), chosen)
+        XCTAssertEqual(Video12Offer.checked(chosen: chosen, stored: "ebay,kleinanzeigen"), [.kleinanzeigen, .ebay])
+        XCTAssertEqual(Video12Offer.checked(chosen: chosen, stored: "willhaben"), chosen, "nicht im Profil: zählt nicht")
+        XCTAssertEqual(Video12Offer.checked(chosen: chosen, stored: "willhaben,vinted"), [.vinted])
+        XCTAssertEqual(Video12Offer.toggled([.kleinanzeigen], .ebay), [.kleinanzeigen, .ebay])
+        XCTAssertEqual(Video12Offer.toggled([.kleinanzeigen, .ebay], .kleinanzeigen), [.ebay])
+        XCTAssertEqual(Video12Offer.raw([.ebay, .kleinanzeigen]), "kleinanzeigen,ebay")
+    }
+
+    func testFestpreisOderVBAusDerVoreinstellung() {
+        XCTAssertEqual(Video12Offer.priceKind(negotiable: true), .negotiable)
+        XCTAssertEqual(Video12Offer.priceKind(negotiable: false), .fixed)
+        XCTAssertNil(Video12Offer.priceKind(negotiable: nil))
+        func facts(_ negotiable: Bool?) -> BoerseItemFacts {
+            BoerseItemFacts(title: "Pullover", description: "Text", conditionGrade: "good", conditionText: "Gut",
+                            categoryPath: nil, price: 30, priceKind: Video12Offer.priceKind(negotiable: negotiable), ships: true)
+        }
+        let vb = BoerseAssistant.steps(for: .kleinanzeigen, facts: facts(true))
+        XCTAssertEqual(vb.first { $0.field == .priceKind }?.value, "VB")
+        let fixed = BoerseAssistant.steps(for: .kleinanzeigen, facts: facts(false))
+        XCTAssertEqual(fixed.first { $0.field == .priceKind }?.value, "Festpreis")
+        XCTAssertNil(BoerseAssistant.steps(for: .kleinanzeigen, facts: facts(nil)).first { $0.field == .priceKind })
+        // Nur Felder, die die Börse hat: Vinted führt keine Preisart (unbelegt), also keine Zeile dafür.
+        XCTAssertNil(BoerseAssistant.steps(for: .vinted, facts: facts(true)).first { $0.field == .priceKind })
+        for boerse in Boerse.all {
+            let fields = BoerseAssistant.steps(for: boerse, facts: facts(true)).map(\.field)
+            XCTAssertTrue(fields.allSatisfy { boerse.fields.contains($0) }, "\(boerse.name): nur eigene Felder")
+        }
+    }
+
+    func testVeroeffentlichenEhrlich() {
+        let until = Date(timeIntervalSince1970: 2_000_000_000)
+        // eBay direkt nur mit freigegebenem Verbinden und echter Verbindung; sonst Übergabe an die App.
+        XCTAssertEqual(Video12Offer.route(.ebay, connectingAvailable: false, ebay: .connected(until: until)), .handOver)
+        XCTAssertEqual(Video12Offer.route(.ebay, connectingAvailable: true, ebay: .connected(until: until)), .ebayDirect)
+        XCTAssertEqual(Video12Offer.route(.ebay, connectingAvailable: true, ebay: .disconnected), .handOver)
+        XCTAssertEqual(Video12Offer.route(.ebay, connectingAvailable: true, ebay: .notAvailable), .handOver)
+        for id in Boerse.ID.allCases where id != .ebay {
+            XCTAssertEqual(Video12Offer.route(id, connectingAvailable: true, ebay: .connected(until: until)), .handOver, "\(id)")
+        }
+        XCTAssertEqual(Video12Offer.route(.ebay, ebay: .connected(until: until)),
+                       BoerseSafety.connectingAvailable ? .ebayDirect : .handOver)
+        let steps = [BoerseStep(field: .title, value: "Pullover", source: .appText, copies: true),
+                     BoerseStep(field: .price, value: "30", source: .appText, copies: true),
+                     BoerseStep(field: .description, value: "Schöner Pullover", source: .appText, copies: true)]
+        XCTAssertEqual(Video12Offer.clipboardText(steps), "Pullover\n\nSchöner Pullover")
+        XCTAssertEqual(Video12Offer.clipboardText(Array(steps.dropFirst())), "Schöner Pullover")
+    }
+
+    func testKeinePasswortFelderUndKeinNeuerWegUmDenKern() throws {
+        let views = try source("Sources/Views/Video12OfferViews.swift")
+        let lower = views.lowercased()
+        XCTAssertFalse(lower.contains("securefield"), "keine Passwort-Felder")
+        XCTAssertFalse(lower.contains("password"), "keine Passwörter")
+        XCTAssertFalse(views.contains("URLSession"), "nichts wird von selbst eingestellt")
+        XCTAssertTrue(views.contains("PlatformOpening.openOnDevice(boerse: boerse)"), "Übergabe an App oder Webseite")
+        XCTAssertTrue(views.contains("EbayConnectCard(item: item)"), "eBay nur über den vorhandenen Weg")
+        XCTAssertTrue(views.contains("if route == .ebayDirect {"))
+        let root = try source("Sources/Views/RootView.swift")
+        XCTAssertTrue(root.contains("onAnalyzeAll: NewFlow.isOn || Video12Offer.isOn ? { startSequence() } : nil"))
+        XCTAssertTrue(root.contains("presetImages: scanPreset"), "Auswertung weiter über den Ablauf des Kerns")
+        let result = try source("Sources/Views/ItemResultView.swift")
+        XCTAssertTrue(result.contains("if section == .photos, Video12Offer.isOn {"))
+        let stack = try source("Sources/Views/StackView.swift")
+        XCTAssertTrue(stack.contains(".accessibilityIdentifier(\"createListing\")"))
+        XCTAssertTrue(stack.contains("OfferCreateCard(item: item)"))
+        XCTAssertTrue(stack.contains("if !Video12Archive.hides(.singleSteps) {"))
+        XCTAssertTrue(stack.contains("!Video12Archive.hides(.replies)"))
+        XCTAssertTrue(stack.contains("!Video12Archive.hides(.boerseChoiceEnd)"))
+        XCTAssertTrue(stack.contains("if Video12Archive.hides(.nextUp) {"))
+        let edit = try source("Sources/Views/StackItemEditCard.swift")
+        XCTAssertTrue(edit.contains("if !Video12Archive.hides(.measures) {"))
+    }
+
+    func testTexteAblaufDeutschUndEnglisch() throws {
+        let de = try strings("de"), en = try strings("en")
+        for key in Video12Offer.keys + ["ww277.offer.empty"] {
+            XCTAssertNotNil(de[key], "de: \(key)")
+            XCTAssertNotNil(en[key], "en: \(key)")
+        }
+        XCTAssertEqual(de["ww277.offer.create"], "Angebot erstellen")
+        XCTAssertEqual(en["ww277.offer.create"], "Create offer")
+        XCTAssertEqual(de["ww277.offer.publish"], "Veröffentlichen (%d)")
+        XCTAssertEqual(de["stack.keepScanning"], "Weiter fotografieren")
+        // Ehrlich: übergeben, dort abschicken; nie Passwort, nichts von selbst.
+        let note = try XCTUnwrap(de["ww277.offer.publish.note"])
+        XCTAssertTrue(note.contains("abschicken tust du es dort"))
+        XCTAssertTrue(note.contains("nie mit deinem Passwort"))
+        XCTAssertTrue(try XCTUnwrap(de["ww277.publish.handOver.note"]).contains("abschicken"))
+        XCTAssertFalse(try XCTUnwrap(de["ww277.offer.state.handedOver"]).contains("online"), "übergeben ist nicht online")
     }
 }

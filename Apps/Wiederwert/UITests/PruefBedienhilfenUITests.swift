@@ -142,8 +142,8 @@ final class PruefBedienhilfenUITests: XCTestCase {
     private func auditMainScreens(_ look: Look) throws {
         launch(look)
         try audit("Stapel-leer", look)
-        // Erstes Teil bis zum Ergebnis.
-        try tap("Teil fotografieren")
+        // Erstes Teil bis zum Ergebnis. WW-0277: über den festen Namen von „Angebot einstellen +“.
+        try tapCreateListing()
         try tap("Einverstanden")
         try audit("Kamera", look)
         try tap("Foto aufnehmen")
@@ -316,19 +316,21 @@ final class PruefBedienhilfenUITests: XCTestCase {
 
     func testBeendenWaehrendDerAuswertung() throws {
         launch(.hell)
-        try tap("Teil fotografieren")
+        try tapCreateListing()
         try tap("Einverstanden")
         try tap("Foto aufnehmen")
         // Das Beispiel-Ergebnis braucht rund 2,6 s; jetzt mitten in der Auswertung beenden.
         app.terminate()
         launch(.hell, reset: false)
-        let back = button(startingWith: "Teil fotografieren").waitForExistence(timeout: 20)
+        let back = app.buttons["createListing"].firstMatch.waitForExistence(timeout: 20)
             || button(startingWith: "Nächstes Teil fotografieren").exists || button(startingWith: "Fotografieren").exists
         XCTAssertTrue(back, "Nach dem Beenden nicht sauber im Stapel. \(app.buttons.allElementsBoundByIndex.prefix(20).map(\.label))")
         XCTAssertFalse(button(startingWith: "Inserat weitergeben").exists, "kein halbes Ergebnis offen")
         // Und es geht normal weiter: neues Foto bis zum Ergebnis.
         var path: [String] = []
-        for label in ["Teil fotografieren", "Fotografieren", "Foto aufnehmen"] {
+        let create = app.buttons["createListing"].firstMatch
+        if create.waitForExistence(timeout: 5) { create.tap(); path.append("createListing") }
+        for label in ["Fotografieren", "Foto aufnehmen"] {
             let b = button(startingWith: label)
             if b.waitForExistence(timeout: 5), b.isHittable { b.tap(); path.append(label) }
             if button(startingWith: "Inserat weitergeben").exists { break }
@@ -341,6 +343,13 @@ final class PruefBedienhilfenUITests: XCTestCase {
 
     private func button(startingWith prefix: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
+    }
+
+    /// WW-0277: „Angebot einstellen +“ über seinen festen Namen (`createListing`), nicht über den sichtbaren Text.
+    private func tapCreateListing() throws {
+        let b = app.buttons["createListing"].firstMatch
+        XCTAssertTrue(b.waitForExistence(timeout: 15), "„Angebot einstellen +“ (createListing) fehlt")
+        b.tap()
     }
 
     private func tap(_ prefix: String) throws {
