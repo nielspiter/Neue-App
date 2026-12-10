@@ -238,3 +238,7 @@ Texten brechen bei größter Schrift um (`Z2TwoPart`), Sollbänder haben eine Ka
 **Platz 2 als Vorschau (GP-0328/0329):** Bilanz-Karte Form D „Ein Tagesbalken“ (`gp.balanceVariant` = d) und
 Mahlzeiten als Auswahl Bisher / Platz 1 / Platz 2 (`gp.preview.mealsVariant`); ab Werk Form A bzw. „Bisher“.
 
+
+**Platz 3 und 4 als Vorschau (GP-0330–0333):** Bilanz-Karte Form E „Zielzone“ und Form F „Rechnung“
+(`gp.balanceVariant` = e/f), Profil mit allen fünf Reihenfolgen (`gp.preview.profileVariant`), Wochenleiste mit
+Balken statt Ringen (`gp.preview.weekBars`); alles ab Werk aus, Schutz unverändert.
