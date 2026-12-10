@@ -36,7 +36,13 @@ struct NewTodayView: View {
     /// GP-0321: „Sollbereich ändern“ an der Karte (Vorschau „Startseite Platz 1“).
     @State private var showsGoalRange = false
     @AppStorage(Z2PreviewFlags.homeKey) private var previewHome = false
-    @AppStorage(Z2PreviewFlags.weekBarsKey) private var previewWeekBars = false
+    @AppStorage(Z2PreviewFlags.weekBarsKey) private var previewWeekBarsLegacy = false
+    @AppStorage(Z2PreviewFlags.weekStyleKey) private var previewWeekStyleRaw = ""
+    /// GP-0334: Wochenleiste der Vorschau (Bisher / Balken / Kapseln).
+    private var previewWeekStyle: Z2PreviewFlags.WeekStyle {
+        Z2PreviewFlags.weekStyle(raw: previewWeekStyleRaw, legacyBars: previewWeekBarsLegacy)
+    }
+    private var previewWeekBars: Bool { previewWeekStyle == .bars }
     /// GP-0292: Kalender auf „Heute“ an Ort und Stelle (Woche = Leiste, Monat und Jahr aufgeklappt).
     @State private var calendarZoom: Z2CalendarZoom.Zoom = .week
     @State private var calendarAnchor: Date = .now
@@ -576,62 +582,99 @@ struct NewTodayView: View {
         return Button {
             selectedDay = today ? nil : d
         } label: {
-            VStack(spacing: style.spacing.xs) {
-                Text(isStage2 ? NewTodayWeek.weekdayLabel(d) : d.formatted(.dateTime.weekday(.narrow)))
-                    .font(.caption)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .foregroundColor(style.secondaryText.color)
-                ZStack {
-                    Circle()
-                        .fill(selected ? style.primaryButtonFill.color : Color.clear)
-                    Circle()
-                        .strokeBorder(today ? style.kcalAccent.color : style.cardBorder.color, lineWidth: today ? 2 : 1)
-                    // Tagesring: wie weit das Kalorienziel an diesem Tag erreicht ist; nur wo Zahlen gezeigt werden (D254).
-                    if !previewWeekBars,
-                       let ring = Z2WeekRings.ring(stage2: isStage2, showsNumbers: showsNumbers, has: has, progress: progress) {
-                        if ring.showsTrack {
-                            Circle()
-                                .stroke(style.kcalAccent.color.opacity(0.18), lineWidth: 3)
-                                .padding(1.5)
-                        }
-                        if let fill = ring.fill {
-                            Circle()
-                                .trim(from: 0, to: fill)
-                                .stroke(style.kcalAccent.color, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                                .rotationEffect(.degrees(-90))
-                                .padding(1.5)
-                        }
-                    }
-                    Text(d.formatted(.dateTime.day()))
-                        .font(.system(.subheadline, design: style.numberDesign).weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundColor(selected ? style.primaryButtonText.color : style.primaryText.color)
-                }
-                .frame(width: 36, height: 36)
-                // GP-0333 (Vorschau „Wochenleiste mit Balken“): kleiner Balken je Tag statt Ring um die Zahl.
-                if previewWeekBars,
-                   let ring = Z2WeekRings.ring(stage2: isStage2, showsNumbers: showsNumbers, has: has, progress: progress) {
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(ring.showsTrack ? style.cardBorder.color : Color.clear)
-                        Capsule().fill(style.kcalAccent.color).frame(width: 24 * (ring.fill ?? 0))
-                    }
-                    .frame(width: 24, height: 5)
-                    .accessibilityHidden(true)
-                } else {
-                    Circle()
-                        .fill(has ? style.kcalAccent.color : Color.clear)
-                        .frame(width: 6, height: 6)
-                }
+            if previewWeekStyle == .capsules {
+                weekCapsule(d, has: has, selected: selected, today: today)
+            } else {
+                weekDayCircle(d, has: has, progress: progress, selected: selected, today: today)
             }
-            // D104: mindestens 44 Punkte hoch antippbar (Apple-Richtwert).
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
         .accessibilityHint(T("ns.week.hint"))
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    /// GP-0334 (Vorschau „Woche als Kapseln“, Kalender Platz 4): hohe Kapsel mit Kürzel, Zahl und Haken an Tagen mit
+    /// Einträgen. Der Haken heißt nur „eingetragen“, nie „erreicht“; darum auch im Schutzfall ohne Wertung.
+    private func weekCapsule(_ d: Date, has: Bool, selected: Bool, today: Bool) -> some View {
+        let fg: Color = selected ? style.primaryButtonText.color : style.primaryText.color
+        return VStack(spacing: style.spacing.xs) {
+            Text(isStage2 ? NewTodayWeek.weekdayLabel(d) : d.formatted(.dateTime.weekday(.narrow)))
+                .font(.caption2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundColor(selected ? fg : style.secondaryText.color)
+            Text(d.formatted(.dateTime.day()))
+                .font(.system(.subheadline, design: style.numberDesign).weight(.semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundColor(fg)
+            Image(systemName: "checkmark")
+                .font(.caption2.weight(.bold))
+                .foregroundColor(selected ? fg : style.kcalAccent.color)
+                .opacity(has ? 1 : 0)
+                .accessibilityHidden(true)
+        }
+        .padding(.vertical, style.spacing.s)
+        .frame(maxWidth: .infinity, minHeight: 64)
+        .background(Capsule().fill(selected ? style.primaryButtonFill.color : Color.clear))
+        .overlay(Capsule().strokeBorder(today ? style.kcalAccent.color : style.cardBorder.color, lineWidth: today ? 2 : 1))
+        .contentShape(Capsule())
+    }
+
+    private func weekDayCircle(_ d: Date, has: Bool, progress: Double, selected: Bool, today: Bool) -> some View {
+        VStack(spacing: style.spacing.xs) {
+            Text(isStage2 ? NewTodayWeek.weekdayLabel(d) : d.formatted(.dateTime.weekday(.narrow)))
+                .font(.caption)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundColor(style.secondaryText.color)
+            ZStack {
+                Circle()
+                    .fill(selected ? style.primaryButtonFill.color : Color.clear)
+                Circle()
+                    .strokeBorder(today ? style.kcalAccent.color : style.cardBorder.color, lineWidth: today ? 2 : 1)
+                // Tagesring: wie weit das Kalorienziel an diesem Tag erreicht ist; nur wo Zahlen gezeigt werden (D254).
+                if !previewWeekBars,
+                   let ring = Z2WeekRings.ring(stage2: isStage2, showsNumbers: showsNumbers, has: has, progress: progress) {
+                    if ring.showsTrack {
+                        Circle()
+                            .stroke(style.kcalAccent.color.opacity(0.18), lineWidth: 3)
+                            .padding(1.5)
+                    }
+                    if let fill = ring.fill {
+                        Circle()
+                            .trim(from: 0, to: fill)
+                            .stroke(style.kcalAccent.color, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                            .padding(1.5)
+                    }
+                }
+                Text(d.formatted(.dateTime.day()))
+                    .font(.system(.subheadline, design: style.numberDesign).weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundColor(selected ? style.primaryButtonText.color : style.primaryText.color)
+            }
+            .frame(width: 36, height: 36)
+            // GP-0333 (Vorschau „Wochenleiste mit Balken“): kleiner Balken je Tag statt Ring um die Zahl.
+            if previewWeekBars,
+               let ring = Z2WeekRings.ring(stage2: isStage2, showsNumbers: showsNumbers, has: has, progress: progress) {
+                ZStack(alignment: .leading) {
+                    Capsule().fill(ring.showsTrack ? style.cardBorder.color : Color.clear)
+                    Capsule().fill(style.kcalAccent.color).frame(width: 24 * (ring.fill ?? 0))
+                }
+                .frame(width: 24, height: 5)
+                .accessibilityHidden(true)
+            } else {
+                Circle()
+                    .fill(has ? style.kcalAccent.color : Color.clear)
+                    .frame(width: 6, height: 6)
+            }
+        }
+        // D104: mindestens 44 Punkte hoch antippbar (Apple-Richtwert).
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .contentShape(Rectangle())
     }
 
     // MARK: Hintergrund-Auswertung (P4)

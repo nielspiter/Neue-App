@@ -19,13 +19,14 @@ enum Z2PreviewFlags {
     /// GP-0329: Mahlzeiten in der Vorschau als Auswahl Bisher / Platz 1 / Platz 2 („Was passt in den Rest“, Satz B:
     /// großes Band „Heute noch offen“ oben, Balken je Mahlzeit). Ein früher gesetzter Schalter zählt als Platz 1.
     enum MealsVariant: String, CaseIterable {
-        case standard, rank1, rank2
+        case standard, rank1, rank2, rank3
 
         var titleKey: String {
             switch self {
             case .standard: return "gp318.look.current"
             case .rank1: return "gp329.meals.rank1"
             case .rank2: return "gp329.meals.rank2"
+            case .rank3: return "gp335.meals.rank3"
             }
         }
     }
@@ -64,9 +65,40 @@ enum Z2PreviewFlags {
     }
     static func weightStrip(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: weightStripKey) }
 
+    /// GP-0336 (Fortschritt Platz 3 „Fünf Messstreifen“): eine Karte mit fünf Streifen statt Wegkarte, Veränderungen,
+    /// Energiebilanz und BMI-Karte.
+    static let measureStripsKey = "gp.preview.measureStrips"
+    static func measureStrips(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: measureStripsKey) }
+
     /// GP-0333 (Paket 7 „nicht wie Cal AI“): Wochenleiste mit kleinem Balken je Tag statt Ring um die Zahl.
     static let weekBarsKey = "gp.preview.weekBars"
-    static func weekBars(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: weekBarsKey) }
+    static func weekBars(defaults: UserDefaults = .standard) -> Bool { weekStyle(defaults: defaults) == .bars }
+
+    /// GP-0334 (Kalender Platz 4 „Woche als Kapseln“): Wochenleiste als Auswahl Bisher / Balken / Kapseln.
+    /// Kapseln: jeder Tag eine hohe Kapsel mit Kürzel und Zahl, Haken an Tagen mit Einträgen (keine Wertung).
+    enum WeekStyle: String, CaseIterable {
+        case standard, bars, capsules
+
+        var titleKey: String {
+            switch self {
+            case .standard: return "gp318.look.current"
+            case .bars: return "gp334.week.bars"
+            case .capsules: return "gp334.week.capsules"
+            }
+        }
+    }
+
+    static let weekStyleKey = "gp.preview.weekStyle"
+
+    /// Gewählte Fassung; ein früher gesetzter Schalter „Wochenleiste mit Balken“ zählt als Balken.
+    static func weekStyle(raw: String?, legacyBars: Bool) -> WeekStyle {
+        if let raw, let style = WeekStyle(rawValue: raw) { return style }
+        return legacyBars ? .bars : .standard
+    }
+
+    static func weekStyle(defaults: UserDefaults = .standard) -> WeekStyle {
+        weekStyle(raw: defaults.string(forKey: weekStyleKey), legacyBars: defaults.bool(forKey: weekBarsKey))
+    }
 
     /// Kapsel „Noch x“ (Platz 1): unter dem Bereich bis zur unteren Grenze, im Bereich bis zur oberen; darüber keine.
     static func capsuleKcal(eaten: Double, in range: Z2TargetRange.Range) -> Double? {

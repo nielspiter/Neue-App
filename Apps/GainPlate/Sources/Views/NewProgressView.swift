@@ -18,6 +18,8 @@ struct NewProgressView: View {
     @AppStorage(WeeklyCheck.storageKey) private var weeklyHandled: Double = 0
     @AppStorage(WeeklyCheckSettings.storageKey) private var checkSettingsData = Data()
     @AppStorage(ExpenditureSettings.storageKey) private var expSettingsData = Data()
+    /// GP-0336: löst das Neuzeichnen aus, wenn der Vorschau-Schalter „Fünf Messstreifen“ umgelegt wird.
+    @AppStorage(Z2PreviewFlags.measureStripsKey) private var previewMeasureStrips = false
     /// GP-0004: Diagrammhöhen wachsen mit der Schrift (Achsenbeschriftung bleibt ganz sichtbar).
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showWeight = false
@@ -61,9 +63,14 @@ struct NewProgressView: View {
                                                    thisWeek: Z2ProgressBoard.averageEaten(data.week),
                                                    lastWeek: lastWeekAverage(), range: range))
                     }
+                    let strips: Bool = measureStripsOn(data)
+                    if strips {
+                        // GP-0336 (Vorschau „Fünf Messstreifen“): eine Karte statt Wegkarte, Veränderungen, Bilanz und BMI.
+                        measureStripsCard(data)
+                    }
                     if data.showsWeightNumbers {
                         // GP-0295 (Soll-Video, Paket 5): Gewichtsweg Start → jetzt → Ziel als Strecke, vor der Kurve.
-                        if Z2ProgressBoard.isOn(), let journey = Z2ProgressBoard.journey(
+                        if !strips, Z2ProgressBoard.isOn(), let journey = Z2ProgressBoard.journey(
                             startKg: planStore.plan?.startWeight, currentKg: data.currentKg, goalKg: data.goalKg,
                             progress: data.goalProgress) {
                             // GP-0324: Vorschau „Gewichtsstrecke“ (Satz B) statt der bisherigen Wegkarte.
@@ -75,7 +82,7 @@ struct NewProgressView: View {
                         }
                         weightCard(data)
                         let changes = data.changes()
-                        if !changes.isEmpty { changesCard(changes) }
+                        if !strips, !changes.isEmpty { changesCard(changes) }
                         let energy = energyChanges()
                         if !energy.isEmpty {
                             // GP-0324: Leisten um die Mitte gehören zum Aussehen „Tiefgrün und Salbei“ (GP-0297).
@@ -85,7 +92,7 @@ struct NewProgressView: View {
                             .id("energy")
                         }
                         // GP-0295: Energiebilanz Ø zugeführt gegen geschätzten Verbrauch.
-                        if Z2ProgressBoard.isOn(), data.showsWeekNumbers, let balance = Z2ProgressBoard.balance(
+                        if !strips, Z2ProgressBoard.isOn(), data.showsWeekNumbers, let balance = Z2ProgressBoard.balance(
                             averageIntake: Z2ProgressBoard.averageEaten(data.week), expenditure: currentExpenditure()) {
                             Z2EnergyBalanceCard(balance: balance)
                         }
@@ -124,7 +131,7 @@ struct NewProgressView: View {
                             weekCard(data)
                         }
                     }
-                    if let bmi = data.bmi {
+                    if !strips, let bmi = data.bmi {
                         if Z2ProgressBoard.isOn() {
                             Z2BmiScaleCard(bmi: bmi, onExplain: Z2BmiExplain.isAvailable(gate: gate) ? { showBmiExplain = true } : nil)
                         } else {
@@ -351,6 +358,37 @@ struct NewProgressView: View {
         return NewProgressSummary.energyChanges { date in
             Expenditure.fromData(intake: basis.intake, weights: basis.weights, now: date).estimate?.mid
         }
+    }
+
+    // MARK: GP-0336 Fünf Messstreifen (Vorschau)
+
+    /// Nur mit Schalter, nur wo Gewichtszahlen gezeigt werden (nie im Schutzfall) und nur mit mindestens einem Wert.
+    private func measureStripsOn(_ data: NewProgressSummary) -> Bool {
+        _ = previewMeasureStrips
+        guard Z2PreviewFlags.measureStrips(), data.showsWeightNumbers else { return false }
+        return Z2MeasureStripsCard.hasContent(journey: stripJourney(data), averageEaten: stripAverage(data),
+                                              balance: stripBalance(data), bmi: data.bmi)
+    }
+
+    private func stripJourney(_ data: NewProgressSummary) -> Z2ProgressBoard.Journey? {
+        Z2ProgressBoard.journey(startKg: planStore.plan?.startWeight, currentKg: data.currentKg, goalKg: data.goalKg,
+                                progress: data.goalProgress)
+    }
+
+    private func stripAverage(_ data: NewProgressSummary) -> Double? {
+        data.showsWeekNumbers ? Z2ProgressBoard.averageEaten(data.week) : nil
+    }
+
+    private func stripBalance(_ data: NewProgressSummary) -> Z2ProgressBoard.Balance? {
+        guard data.showsWeekNumbers else { return nil }
+        return Z2ProgressBoard.balance(averageIntake: Z2ProgressBoard.averageEaten(data.week), expenditure: currentExpenditure())
+    }
+
+    private func measureStripsCard(_ data: NewProgressSummary) -> some View {
+        Z2MeasureStripsCard(journey: stripJourney(data), averageEaten: stripAverage(data),
+                            range: data.showsWeekNumbers ? targetRange : nil,
+                            target: data.showsWeekNumbers ? planStore.plan?.kcalTarget(on: .now) : nil,
+                            balance: stripBalance(data), bmi: data.bmi)
     }
 
     // MARK: GP-0300 Sollbereich

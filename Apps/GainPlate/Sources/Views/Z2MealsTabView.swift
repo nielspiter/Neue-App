@@ -19,6 +19,11 @@ struct Z2MealsTabView: View {
     /// Balken je Mahlzeit (Platz 1 und 2); die @AppStorage-Werte lösen das Neuzeichnen aus.
     private var previewMeals: Bool { _ = (previewMealsOld, previewMealsVariant); return Z2PreviewFlags.meals() }
     private var mealsRank2: Bool { _ = (previewMealsOld, previewMealsVariant); return Z2PreviewFlags.mealsVariant() == .rank2 }
+    private var mealsRank3: Bool { _ = (previewMealsOld, previewMealsVariant); return Z2PreviewFlags.mealsVariant() == .rank3 }
+    /// GP-0335: gewählter Reiter; zu Beginn die Tageszeit von jetzt.
+    @State private var timeTab: TodayTimeGroups.Kind = TodayTimeGroups.kind(for: .now)
+    /// Frühere Gerichte für „Passt noch“: in Platz 3 nur aus dem gewählten Reiter.
+    private var fittingSource: [Meal] { mealsRank3 ? Z2MealsTab.inKind(shownRecent, kind: timeTab) : shownRecent }
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     private var gate: GateState {
@@ -63,7 +68,19 @@ struct Z2MealsTabView: View {
                             .foregroundColor(style.primaryText.color)
                             .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                     }
-                    let fitting: [Meal] = Z2MealsTab.fitting(shownRecent, room: room)
+                }
+                if mealsRank3 {
+                    timeTabs
+                    if !shownRecent.isEmpty && Z2MealsTab.inKind(shownRecent, kind: timeTab).isEmpty {
+                        Text(T("gp335.emptyTab"))
+                            .font(.footnote)
+                            .foregroundColor(style.secondaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    }
+                }
+                if let room {
+                    let fitting: [Meal] = Z2MealsTab.fitting(fittingSource, room: room)
                     if !fitting.isEmpty {
                         sectionTitle(T("gp300.meals.fits"))
                         ForEach(fitting) { meal in
@@ -87,7 +104,8 @@ struct Z2MealsTabView: View {
                 }
                 if !shownRecent.isEmpty {
                     // GP-0300: frühere Mahlzeiten nach Tageszeit (Verbund mit „Passt noch in deinen Tag“).
-                    ForEach(Z2MealsTab.byTimeOfDay(shownRecent)) { group in
+                    // GP-0335: in Platz 3 nur die Gruppe des gewählten Reiters.
+                    ForEach(Z2MealsTab.byTimeOfDay(shownRecent).filter { !mealsRank3 || $0.kind == timeTab }) { group in
                         sectionTitle(T(group.kind.titleKey))
                         ForEach(group.meals) { meal in
                             row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil,
@@ -113,6 +131,17 @@ struct Z2MealsTabView: View {
             .navigationTitle(T("gp294.tab"))
             .searchable(text: $query, prompt: T("gp294.search"))
         }
+    }
+
+    /// GP-0335 (Vorschau „Mahlzeiten Platz 3“): Reiter Früh, Mittag, Abend, Snack.
+    private var timeTabs: some View {
+        Picker(T("gp335.tabs"), selection: $timeTab) {
+            ForEach(TodayTimeGroups.Kind.allCases, id: \.self) { kind in
+                Text(T(Z2MealsTab.tabKey(kind))).tag(kind)
+            }
+        }
+        .pickerStyle(.segmented)
+        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
     }
 
     private var rowInsets: EdgeInsets {

@@ -31,7 +31,8 @@ struct Z2PreviewPage: View {
     @AppStorage(Z2PreviewFlags.mealsVariantKey) private var mealsVariant = Z2PreviewFlags.MealsVariant.standard.rawValue
     @AppStorage(Z2PreviewFlags.profileVariantKey) private var profileVariant = Z2PreviewFlags.ProfileVariant.standard.rawValue
     @AppStorage(Z2PreviewFlags.weightStripKey) private var weightStrip = false
-    @AppStorage(Z2PreviewFlags.weekBarsKey) private var weekBars = false
+    @AppStorage(Z2PreviewFlags.measureStripsKey) private var measureStrips = false
+    @AppStorage(Z2PreviewFlags.weekStyleKey) private var weekStyle = Z2PreviewFlags.WeekStyle.standard.rawValue
 
     var body: some View {
         Form {
@@ -48,7 +49,12 @@ struct Z2PreviewPage: View {
             // GP-0321 bis GP-0324: Bildschirme nach Platz 1 der Auswahl.
             Section {
                 Toggle(T("gp324.home"), isOn: $home)
-                Toggle(T("gp333.weekBars"), isOn: $weekBars)
+                // GP-0334: Wochenleiste als Auswahl Bisher / Balken / Kapseln.
+                Picker(T("gp333.weekBars"), selection: $weekStyle) {
+                    ForEach(Z2PreviewFlags.WeekStyle.allCases, id: \.rawValue) { item in
+                        Text(T(item.titleKey)).tag(item.rawValue)
+                    }
+                }
                 // GP-0329: Mahlzeiten als Auswahl Bisher / Platz 1 / Platz 2.
                 Picker(T("gp324.meals"), selection: $mealsVariant) {
                     ForEach(Z2PreviewFlags.MealsVariant.allCases, id: \.rawValue) { item in
@@ -62,6 +68,7 @@ struct Z2PreviewPage: View {
                     }
                 }
                 Toggle(T("gp324.progress"), isOn: $weightStrip)
+                Toggle(T("gp336.toggle"), isOn: $measureStrips)
             } header: {
                 Text(T("gp324.section"))
             }
@@ -88,6 +95,8 @@ struct Z2PreviewPage: View {
             if profileVariant != shown.rawValue { profileVariant = shown.rawValue }
             let meals: Z2PreviewFlags.MealsVariant = Z2PreviewFlags.mealsVariant()
             if mealsVariant != meals.rawValue { mealsVariant = meals.rawValue }
+            let week: Z2PreviewFlags.WeekStyle = Z2PreviewFlags.weekStyle()
+            if weekStyle != week.rawValue { weekStyle = week.rawValue }
         }
         .navigationBarTitleDisplayMode(.inline)
     }
