@@ -40,14 +40,18 @@ struct StackRowContent: Equatable {
     static func canMarkSold(_ item: ClosetItem) -> Bool { item.stage == .listed }
 
     /// Preiszeile. Eine nur geschätzte Zahl steht hier nie (Nr. 38): dann heißt es „Preis offen“.
-    static func priceText(of item: ClosetItem, showPrice: Bool, currency: String) -> (text: String?, open: Bool) {
-        guard showPrice else { return (nil, false) }
+    /// WW-0267 (`ownAlways`, nur neuer Ablauf): eigene Angaben (bestätigter Preis, Erlös) auch ohne Preis-Orientierung,
+    /// passend zu den Werten der Übersicht; alles aus der Orientierung („Preis offen“, Spannen) weiter nur mit `showPrice`.
+    static func priceText(of item: ClosetItem, showPrice: Bool, currency: String,
+                          ownAlways: Bool = NewFlow.isOn) -> (text: String?, open: Bool) {
+        guard showPrice || ownAlways else { return (nil, false) }
         if item.stage.isSold {
             return item.soldPrice > 0 ? (Money.format(item.soldPrice, currency: currency), false) : (nil, false)
         }
         if let entry = Selling.stackPrice(of: item) {
             return (Money.format(entry.price, currency: currency), false)
         }
+        guard showPrice else { return (nil, false) }
         if PriceOrigin(rawValue: item.priceOrigin) == PriceOrigin.none {
             return (T("stack.row.noPrice"), false)
         }
