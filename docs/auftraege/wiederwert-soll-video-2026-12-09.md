@@ -207,3 +207,8 @@ Zurückgestellt bis zur Entscheidung des Inhabers: eigene KI-Texte für willhabe
 - Ab Werk sichtbar: Versandart im Profil als eigene Auswahlseite (WW-0203). Alles andere ist Logik ohne Ansicht oder liegt hinter dem Schalter NewFlow (ab Werk aus, auch in TestFlight): Startbildschirm mit Zahlen und Schrittliste, Profil „Deine Börsen“ mit festen Angaben je Börse, Zuordnung.
 - Datenblatt (`Apps/Wiederwert/APP.md`) ergänzt: Postleitzahl auch je Börse, nur auf dem iPhone, „Alle Daten löschen“ entfernt sie.
 - Der Befund-Bericht des Strangs zum Durchgang mit NewFlow (QA-A11Y-NEUFLOW) steht noch aus.
+
+## TestFlight Wiederwert (10.12., 00:17 UTC)
+
+- Der Inhaber hat auf die Frage „Soll ich die neue Wiederwert-Testfassung zu TestFlight hochladen?“ um 00:16 UTC mit „ja“ geantwortet. Gilt für diesen Upload; keine Dauerfreigabe daraus abgeleitet.
+- Lauf 48438312753 (`testflight.yml`, App Wiederwert) auf e4wcma e244089d gestartet, steht hinter dem GainPlate-Lauf 48437832710 an. Der Ablauf lädt nur die App hoch; er veröffentlicht den Vermittler nicht. Kein Einreichen zur Prüfung.
