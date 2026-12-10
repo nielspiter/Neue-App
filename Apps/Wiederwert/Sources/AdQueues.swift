@@ -27,6 +27,12 @@ enum AdQueue {
         kind == .check ? T("queue.check.progress", position + 1, total) : BoerseBoard.progressText(position: position, total: total)
     }
 
+    /// WW-0241: „Geprüft“ mit den aktuellen Werten, wie überall in der Vorschau „Anzeige je Börse“ (eine Regel).
+    static func checkedNow(showPrice: Bool) -> (ClosetItem, Boerse.ID) -> Bool {
+        let setup = BoerseSetup.load()
+        return { item, id in item.adIsChecked(boerse: Boerse.find(id), setup: setup, showPrice: showPrice) }
+    }
+
     /// Nach einem Schritt: nächste Stelle oder `nil` am Ende.
     static func next(after position: Int, total: Int) -> Int? { position + 1 < total ? position + 1 : nil }
 }

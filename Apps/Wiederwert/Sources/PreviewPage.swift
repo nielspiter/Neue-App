@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 /// WW-0211 (Wiederwert-Strang 10.12.; Lehre 9.12. in docs/LEHREN.md auf cznay1): Seite „Vorschau“ im Profil, auf der der
 /// Inhaber in einer Test-Fassung neue, noch ausgeschaltete Teile selbst einschalten kann. Zwei Sperren, weil der Belegname
@@ -51,4 +52,17 @@ enum PreviewFlag: String, CaseIterable {
     var isOn: Bool { enabled(defaults: .standard, surfaceOn: NewSurface.isOn) }
 
     func enabled(defaults: UserDefaults, surfaceOn: Bool) -> Bool { surfaceOn && defaults.bool(forKey: rawValue) }
+}
+
+/// WW-0245: Die Vorschau-Schalter wirken sofort. Die Reiter bleiben beim Wechsel bestehen und lesen die Schalter nur beim
+/// Neuzeichnen; dieses Merkmal hängt eine Ansicht an die gespeicherten Schalter, sodass jedes Umschalten sie neu zeichnet.
+/// Gebrauch: `private let previewWatch = PreviewWatch()` und im `body` zuerst `let _ = previewWatch.signature`.
+
+struct PreviewWatch: DynamicProperty {
+    @AppStorage(NewFlow.defaultsKey) private var newFlow = false
+    @AppStorage(PreviewFlag.ads.rawValue) private var ads = false
+    @AppStorage(PreviewFlag.after.rawValue) private var after = false
+    @AppStorage(PreviewFlag.earnings.rawValue) private var earnings = false
+
+    var signature: String { [newFlow, ads, after, earnings].map { $0 ? "1" : "0" }.joined() }
 }

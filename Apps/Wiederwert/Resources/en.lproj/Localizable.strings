@@ -1357,3 +1357,17 @@
 "after.editAd" = "Edit ad";
 "assign.changeBoersen" = "Change marketplaces";
 "assign.boersen.now" = "Currently chosen: %@";
+/* WW-0237: sequence explains how it ended */
+"photoStack.seq.finished" = "Done. Evaluated: %d";
+"photoStack.seq.stopped" = "The sequence stopped: the last item was not evaluated (e.g. no network or cancelled). Still in the list: %d";
+"photoStack.seq.cap" = "The sequence stopped: today's limit is reached. Still in the list: %d";
+"photoStack.all.left" = "Still possible today: %d. Then the sequence stops and the rest stays in the list.";
+/* WW-0240–0242: next steps on empty and finished pages */
+"ads.queue.handOverCount" = "Hand over checked ones (%d)";
+"ads.queue.noneChecked" = "No ad was confirmed in this round. Handing over works only after checking.";
+"ads.queue.back" = "Back to the list";
+"flow.done.next" = "Photograph the next thing";
+/* WW-0243–0245: item without photo, announcements */
+"boerse.assist.lead.noPhoto" = "This item has no photo. The first tap copies a field and opens %@; choose photos there yourself. Then come back to Wiederwert: the next field is ready.";
+"prefs.reverted" = "Reset: same as for all marketplaces again";
+"handover.queue.finished" = "Handing over done";

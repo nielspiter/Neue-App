@@ -9,6 +9,8 @@ import PhotoCore
 struct AdReviewListSheet: View {
     let items: [ClosetItem]
     var onHandOver: (() -> Void)? = nil
+    /// WW-0241: Ohne vorbereitete Anzeige weiter zu „Börsen wählen“ (vorher Sackgasse).
+    var onAssign: (() -> Void)? = nil
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @Environment(\.dismiss) private var dismiss
 
@@ -32,20 +34,25 @@ struct AdReviewListSheet: View {
             List {
                 if withAds.isEmpty {
                     Text(T("ads.none")).fixedSize(horizontal: false, vertical: true)
+                    if let onAssign {
+                        Button(T("flow.step.assign.action")) { onAssign() }
+                    }
                 } else {
                     let queue = checkQueue()
+                    // WW-0241: Übergeben geht, sobald eine Anzeige geprüft ist (auch nach „Anzeige bestätigen“ einzeln).
+                    let ready = AdQueue.make(.handOver, items: items, isChecked: AdQueue.checkedNow(showPrice: showPrice)).count
                     Section {
                         if queue.isEmpty {
                             Text(T("ads.queue.allChecked")).fixedSize(horizontal: false, vertical: true)
-                            if let onHandOver {
-                                Button(T("ads.queue.handOver")) { onHandOver() }
-                            }
                         } else {
                             NavigationLink {
                                 CheckQueueView(queue: queue, items: items, onHandOver: onHandOver)
                             } label: {
                                 Text(T("ads.queue.start", queue.count)).fixedSize(horizontal: false, vertical: true)
                             }
+                        }
+                        if ready > 0, let onHandOver {
+                            Button(T("ads.queue.handOverCount", ready)) { onHandOver() }
                         }
                     }
                 }
@@ -70,6 +77,8 @@ struct CheckQueueView: View {
     let queue: [BoardCell]
     let items: [ClosetItem]
     var onHandOver: (() -> Void)?
+    @AppStorage(Selling.showPriceKey) private var showPrice = true
+    @Environment(\.dismiss) private var dismiss
     @State private var position = 0
 
     var body: some View {
@@ -90,10 +99,15 @@ struct CheckQueueView: View {
                 .background(ToneContrast.barBackground(surfaceOn: true))
             }
         } else {
+            // WW-0241: „Jetzt übergeben“ nur, wenn eine geprüfte Anzeige wartet; sonst zurück zur Liste (vorher ins Leere).
+            let ready = AdQueue.make(.handOver, items: items, isChecked: AdQueue.checkedNow(showPrice: showPrice)).count
             List {
                 Text(T("ads.queue.done")).fixedSize(horizontal: false, vertical: true)
-                if let onHandOver {
+                if ready > 0, let onHandOver {
                     Button(T("ads.queue.handOver")) { onHandOver() }
+                } else {
+                    Text(T("ads.queue.noneChecked")).fixedSize(horizontal: false, vertical: true)
+                    Button(T("ads.queue.back")) { dismiss() }
                 }
             }
             .navigationTitle(T("ads.title"))
@@ -300,7 +314,11 @@ struct AfterEditCard: View {
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @Environment(\.modelContext) private var context
 
+    /// WW-0245: Vorschau-Schalter wirken sofort.
+    private let previewWatch = PreviewWatch()
+
     var body: some View {
+        let _ = previewWatch.signature
         // WW-0232: nur Börsen mit Anzeige (vorher alle gewählten, mit „Übergeben“ am Prüfen vorbei).
         let rows = AfterEditList.rows(for: item, boersen: [], photos: item.photoFingerprint) { id in
             BoerseDrafts.applying(BoerseDrafts.proposal(for: item, boerse: Boerse.find(id), setup: BoerseSetup.load(),
@@ -421,6 +439,9 @@ struct EarningsLedgerCard: View {
 /// beim Öffnen festgelegt, damit sie sich beim Übergeben nicht verschiebt.
 struct HandOverQueueSheet: View {
     let items: [ClosetItem]
+    /// WW-0241: Ist nichts bereit, weiter zu „Anzeigen prüfen“ bzw. „Börsen wählen“ (vorher Sackgasse).
+    var onCheck: (() -> Void)? = nil
+    var onAssign: (() -> Void)? = nil
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @Environment(\.dismiss) private var dismiss
     @State private var queue: [BoardCell]?
@@ -440,7 +461,10 @@ struct HandOverQueueSheet: View {
                             VStack(spacing: 4) {
                                 Text(progress).textRole(.note).foregroundStyle(Color.quietText)
                                 Button {
-                                    if let next = AdQueue.next(after: position, total: queue.count) { position = next } else { dismiss() }
+                                    if let next = AdQueue.next(after: position, total: queue.count) { position = next } else {
+                                        Announce.sayAfterTransition(T("handover.queue.finished"))  // WW-0244
+                                        dismiss()
+                                    }
                                 } label: {
                                     Text(position + 1 < queue.count ? T("board.next") : T("board.finish"))
                                 }
@@ -450,8 +474,14 @@ struct HandOverQueueSheet: View {
                             .background(ToneContrast.barBackground(surfaceOn: true))
                         }
                 } else if queue != nil {
+                    let toCheck = AdQueue.make(.check, items: items, isChecked: AdQueue.checkedNow(showPrice: showPrice)).count
                     List {
                         Text(T("handover.queue.none")).fixedSize(horizontal: false, vertical: true)
+                        if toCheck > 0, let onCheck {
+                            Button(T("flow.step.check.action")) { onCheck() }
+                        } else if toCheck == 0, let onAssign {
+                            Button(T("flow.step.assign.action")) { onAssign() }
+                        }
                     }
                 }
             }

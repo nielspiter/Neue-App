@@ -24,4 +24,35 @@ struct PhotoSequence: Equatable {
     static func autoContinues(voiceOver: Bool) -> Bool { !voiceOver }
 
     static let pause: TimeInterval = 2.0
+
+    /// WW-0237: Warum die Folge endete – als ein Satz in der Liste und angesagt (sonst kam die Liste ohne Erklärung zurück).
+    enum End: Equatable {
+        /// Alle Sachen der Folge ausgewertet.
+        case finished(total: Int)
+        /// Die letzte Sache wurde nicht ausgewertet (kein Netz, Abbruch, Bezahlseite …); `remaining` bleiben in der Liste.
+        case stopped(remaining: Int)
+        /// Grenze für heute erreicht; `remaining` bleiben in der Liste.
+        case capReached(remaining: Int)
+
+        var text: String {
+            switch self {
+            case .finished(let total): return T("photoStack.seq.finished", total)
+            case .stopped(let remaining): return T("photoStack.seq.stopped", remaining)
+            case .capReached(let remaining): return T("photoStack.seq.cap", remaining)
+            }
+        }
+    }
+
+    /// Ende nach dem Schließen des Ablaufs (vorher lief eine Folge, jetzt nicht mehr).
+    static func end(before: PhotoSequence?, after: PhotoSequence?, finished: Bool, remaining: Int) -> End? {
+        guard let before, after == nil else { return nil }
+        if finished, before.done + 1 >= before.total || remaining == 0 { return .finished(total: before.done + 1) }
+        return .stopped(remaining: remaining)
+    }
+
+    /// Satz im Startdialog: wie viele heute noch gehen, wenn das weniger sind als die Liste (`nil` = nichts sagen).
+    static func leftNote(left: Int?, count: Int) -> String? {
+        guard let left, left < count else { return nil }
+        return T("photoStack.all.left", left)
+    }
 }

@@ -49,7 +49,11 @@ struct EarningsView: View {
         return MonthEarnings.earned(items: items, now: .now)
     }
 
+    /// WW-0245: Vorschau-Schalter wirken sofort.
+    private let previewWatch = PreviewWatch()
+
     var body: some View {
+        let _ = previewWatch.signature
         let _ = NewSurface.isOn ? digestCache.refresh(items) : nil
         NavigationStack {
             ScrollViewReader { reader in
@@ -268,7 +272,11 @@ struct ProfileScreen: View {
     /// Erinnerung an Ladenhüter: nur auf Wunsch, Standard aus.
     @AppStorage(Selling.staleReminderKey) private var staleReminder = false
 
+    /// WW-0245: Vorschau-Schalter wirken sofort.
+    private let previewWatch = PreviewWatch()
+
     var body: some View {
+        let _ = previewWatch.signature
         NavigationStack {
             CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
                 // WW-0210: Börsen oben mit ehrlichem Zustand (nur mit `NewFlow`).

@@ -12,13 +12,20 @@ struct StartOverviewCard: View {
     let onStep: (FlowStep) -> Void
     /// WW-0223: „Aus der Mediathek wählen“ (Fotos sortieren) beim ersten Schritt, auch wenn noch nichts im Bestand ist.
     var onLibrary: (() -> Void)? = nil
-    @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var current: FlowStep? { FlowSteps.current(counts) }
 
+    /// WW-0245: Vorschau-Schalter wirken sofort.
+    private let previewWatch = PreviewWatch()
+
     var body: some View {
+        let _ = previewWatch.signature
         VStack(alignment: .leading, spacing: 16) {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 12, alignment: .topLeading)], alignment: .leading, spacing: 12) {
+            // WW-0244: Bei den größten Schriften eine Kachel je Zeile (vorher brachen die Wörter mitten durch).
+            LazyVGrid(columns: typeSize.isAccessibilitySize
+                      ? [GridItem(.flexible(), alignment: .topLeading)]
+                      : [GridItem(.adaptive(minimum: 140), spacing: 12, alignment: .topLeading)], alignment: .leading, spacing: 12) {
                 ForEach(StartNumbers.tiles(overview, currency: currency, showValues: showValues)) { tile in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: tile.count).textRole(.figure)
@@ -39,6 +46,10 @@ struct StartOverviewCard: View {
                 Text(T("flow.title")).textRole(.bodyStrong).accessibilityAddTraits(.isHeader)
                 Text(current.map { T("flow.progress", $0.rawValue, FlowStep.allCases.count) } ?? T("flow.done"))
                     .textRole(.note).foregroundStyle(Color.quietText).fixedSize(horizontal: false, vertical: true)
+            }
+            // WW-0241: Alles erledigt: der nächste Schritt ist die nächste Sache (vorher stand dort kein Knopf).
+            if current == nil {
+                TextButton(T("flow.done.next"), systemImage: "camera") { onStep(.photos) }
             }
             ForEach(FlowStep.allCases, id: \.self) { step in
                 row(step)
@@ -62,7 +73,8 @@ struct StartOverviewCard: View {
                     Text(StartNumbers.detail(step, counts: counts)).textRole(.note).foregroundStyle(Color.quietText)
                         .fixedSize(horizontal: false, vertical: true)
                     if isCurrent {
-                        Text(T("flow.step.now")).textRole(.note).foregroundStyle(theme.accent)
+                        // WW-0244: helle Akzent-Textfarbe der Oberfläche (fester Akzent auf dunkler Karte nur etwa 2,8:1).
+                        Text(T("flow.step.now")).textRole(.note).foregroundStyle(SurfaceStyle.current.accentText.color)
                     }
                 }
             }

@@ -10,18 +10,39 @@ struct RootView: View {
     @State private var showScan = false
     @State private var showBargain = false
     /// Faire Obergrenze erreicht (`FairCap`): ruhiger Satz statt Kamera.
-    @State private var capReached: AnalysisStart?
+    /// WW-0237: EIN Blatt-Zustand für „Grenze erreicht“ und „Fotos sortieren“ (vorher zwei Blätter, die sich gegenseitig
+    /// verloren gehen konnten). Die Grenze hat Vorrang: Solange sie gezeigt wird, öffnet die Liste nicht.
+    @State private var rootSheet: RootSheet?
+    /// WW-0237: „Neues Foto“ an der Grenze: Sobald die Kamera zu ist, zeigt das Blatt die Grenze (statt der Liste).
+    @State private var pendingCap: AnalysisStart?
+    private var capReached: AnalysisStart? {
+        get { if case .cap(let start)? = rootSheet { return start }; return nil }
+        nonmutating set {
+            if let newValue { rootSheet = .cap(newValue) } else if case .cap? = rootSheet { rootSheet = nil }
+        }
+    }
     /// WW-0019 (nahe Fassung): letzte fehlgeschlagene Auswertung als ruhiger Hinweis auf dem Stapel.
     @State private var failureNotice: QuietNotice?
     /// WW-0111: Fotostapel (Warteschlange der sortierten Artikel) und die Fotos für die nächste Auswertung.
     @State private var photoStack: [PhotoStack.Entry] = []
-    @State private var showPhotoStack = false
+    private var showPhotoStack: Bool {
+        get { if case .photoStack? = rootSheet { return true }; return false }
+        nonmutating set {
+            if newValue {
+                if capReached == nil { rootSheet = .photoStack }
+            } else if case .photoStack? = rootSheet {
+                rootSheet = nil
+            }
+        }
+    }
     @State private var scanPreset: [UIImage] = []
     /// WW-0117: Eintrag des Fotostapels, der gerade ausgewertet wird; verlässt die Warteschlange erst mit brauchbarem Ergebnis.
     @State private var activePhotoEntry: UUID?
     /// WW-0226: „Alle der Reihe nach auswerten“ (nur im neuen Ablauf): Stand der Folge und der zuletzt gestartete Artikel.
     @State private var photoSequence: PhotoSequence?
     @State private var sequenceEntry: UUID?
+    /// WW-0237: Satz zum Ende der Folge (in der Liste gezeigt und angesagt).
+    @State private var sequenceEnd: PhotoSequence.End?
     /// WW-0128: erst nach dem Laden speichern (sonst würde eine leere Liste die gespeicherte überschreiben).
     @State private var photoStackLoaded = false
     /// WW-0165: Hinweis im Blatt „Fotos sortieren“ (z. B. Fotos eines Artikels nicht lesbar).
@@ -33,7 +54,11 @@ struct RootView: View {
     /// WW-0192: erhöht nach „Sicherung einlesen“; Stapel und Einnahmen stellen damit nur ihre Abfrage neu (kein Neuaufbau).
     @State private var stackGeneration = 0
 
+    /// WW-0245: Vorschau-Schalter wirken sofort.
+    private let previewWatch = PreviewWatch()
+
     var body: some View {
+        let _ = previewWatch.signature
         TabShell(
             tabs: [
                 ShellTab(id: "home", title: T("tab.stack"), systemImage: "square.stack.3d.up.fill") {
@@ -71,12 +96,6 @@ struct RootView: View {
         }
         // Testwoche oder Abo: für die faire Obergrenze (`FairCap`), nur aus StoreKit auf diesem iPhone.
         .task(id: core.purchases.hasAccess) { await WiederwertTrial.refresh() }
-        .sheet(isPresented: Binding(get: { capReached != nil }, set: { if !$0 { capReached = nil } })) {
-            CapReachedSheet(start: capReached ?? .dayCapReached, onStack: {
-                capReached = nil
-                tab = "home"
-            })
-        }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<ResaleAnalysis, ItemResultView>(
                 config: AppRecipe.scanConfig(answers: OnboardingStore.load()),
@@ -143,24 +162,46 @@ struct RootView: View {
                 scanPreset = []
                 // WW-0226: In der Folge zählt ein Artikel als erledigt, wenn er die Liste verlassen hat (brauchbares
                 // Ergebnis). Sonst (Abbruch, Fehler) endet die Folge; der Rest bleibt in der Liste.
-                photoSequence = PhotoSequence.after(photoSequence, finished: sequenceEntry.map { id in
-                    !photoStack.contains { $0.id == id } } ?? false, remaining: photoStack.count)
+                let finished = sequenceEntry.map { id in !photoStack.contains { $0.id == id } } ?? false
+                let before = photoSequence
+                // WW-0237: An der Grenze endet die Folge hier, auch wenn diese Sache fertig wurde.
+                photoSequence = pendingCap != nil ? nil
+                    : PhotoSequence.after(photoSequence, finished: finished, remaining: photoStack.count)
+                if let end = PhotoSequence.end(before: before, after: photoSequence, finished: finished,
+                                               remaining: photoStack.count) {
+                    if sequenceEnd == nil { sequenceEnd = end }
+                    Announce.sayAfterTransition(sequenceEnd?.text ?? end.text)
+                }
                 sequenceEntry = nil
                 // WW-0117: Ohne brauchbares Ergebnis (Fehler, Abbruch) bleibt der Artikel an seiner Stelle.
                 activePhotoEntry = nil
-                if !photoStack.isEmpty {
+                if pendingCap == nil, !photoStack.isEmpty {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showPhotoStack = true }
                 }
             }
+            if !open { showPendingCap() }
         }
+        .onChange(of: showBargain) { _, open in if !open { showPendingCap() } }
         .onChange(of: showPhotoStack) { _, open in if !open { photoStackUnreadable = nil } }  // WW-0166
-        .sheet(isPresented: $showPhotoStack) {
+        .sheet(item: $rootSheet) { sheet in
+            switch sheet {
+            case .cap(let start):
+                CapReachedSheet(start: start, onStack: {
+                    capReached = nil
+                    tab = "home"
+                })
+            case .photoStack:
             PhotoStackSheet(entries: $photoStack, unreadable: photoStackUnreadable,
                             sequence: photoSequence,
+                            sequenceEnd: sequenceEnd,
+                            sequenceLeft: core.purchases.hasAccess
+                                ? FairCap.left(inTrial: WiederwertTrial.isInTrial, usage: AnalysisQuota.standard.usage()) : nil,
                             onAnalyzeAll: NewFlow.isOn ? { startSequence() } : nil,
                             onSequenceNext: { if let next = photoStack.first { startEntry(next) } else { photoSequence = nil } },
                             onSequenceStop: { photoSequence = nil },
+                            onSequenceEndSeen: { sequenceEnd = nil },
                             onAnalyze: { entry in startEntry(entry) })
+            }
         }
         // WW-0117: Warteschlange bleibt nach Beenden der App erhalten (nur auf diesem iPhone).
         // WW-0128: Laden und Speichern im Hintergrund, Speichern entprellt (nie Stocken beim Bearbeiten der Liste).
@@ -259,6 +300,7 @@ struct RootView: View {
                 sequenceEntry = photoSequence != nil && entry.id == photoStack.first?.id ? entry.id : nil
                 scanPreset = images
             } else {
+                if photoSequence != nil { sequenceEnd = .capReached(remaining: photoStack.count) }
                 photoSequence = nil
             }
             openScan()
@@ -269,6 +311,7 @@ struct RootView: View {
     private func startSequence() {
         guard let first = photoStack.first else { return }
         photoSequence = PhotoSequence(done: 0, total: photoStack.count)
+        sequenceEnd = nil
         startEntry(first)
     }
 
@@ -302,7 +345,17 @@ struct RootView: View {
             retake()
             return
         }
+        // WW-0237: In der Folge endet sie mit „Grenze erreicht“ (beim letzten Teil mit „Fertig“). Gezeigt wird die
+        // Grenze erst, wenn die Kamera zu ist, und die Liste öffnet dann nicht (ein Blatt-Zustand, `showPendingCap`).
+        if photoSequence != nil, !scanPreset.isEmpty, !photoStack.isEmpty { sequenceEnd = .capReached(remaining: photoStack.count) }
+        pendingCap = start
         close()
+    }
+
+    /// WW-0237: Nach dem Schließen der Kamera die vorgemerkte Grenze zeigen (das Blatt braucht die geschlossene Kamera).
+    private func showPendingCap() {
+        guard let start = pendingCap else { return }
+        pendingCap = nil
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { capReached = start }
     }
 }
@@ -466,5 +519,18 @@ enum ScreenshotSupport {
         let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
         Achievements.evaluate(items: all, badges: badges)
         badges.justUnlocked = nil
+    }
+}
+
+/// WW-0237: Blätter der Startansicht (eines zur Zeit).
+enum RootSheet: Identifiable {
+    case cap(AnalysisStart)
+    case photoStack
+
+    var id: String {
+        switch self {
+        case .cap: return "cap"
+        case .photoStack: return "photoStack"
+        }
     }
 }

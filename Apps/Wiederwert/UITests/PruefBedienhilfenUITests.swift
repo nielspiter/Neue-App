@@ -27,6 +27,8 @@ final class PruefBedienhilfenUITests: XCTestCase {
     nonisolated(unsafe) private static var newFlowAll: [String] = []
     /// WW-0216 (Messhilfe): Kontrast-Befunde ohne Element mit Apples voller Beschreibung und den sichtbaren Texten.
     nonisolated(unsafe) private static var noElement: [String] = []
+    /// Messhilfe: Rahmen der Kontrast-Befunde mit Element (höchstens 4).
+    nonisolated(unsafe) private static var contrastFrames: [String] = []
     private var strict = true
     /// WW-0188: Befunde, die die zweite Messung nicht bestätigt (schwankende Messung, kein Abbruch).
     nonisolated(unsafe) private static var wobbly: [String] = []
@@ -57,6 +59,7 @@ final class PruefBedienhilfenUITests: XCTestCase {
         for line in newFlowFindings.prefix(12) { print("QA-A11Y-NEUFLOW " + String(line.prefix(200))) }
         for line in newFlowAll.filter({ !$0.hasPrefix("Text clipped") }).prefix(14) { print("QA-A11Y-NEUFLOW-ALLE " + String(line.prefix(200))) }
         for line in noElement.prefix(4) { print("QA-A11Y-OHNE " + String(line.prefix(400))) }
+        for line in contrastFrames.prefix(6) { print("QA-A11Y-RAHMEN " + String(line.prefix(200))) }
         // WW-0184: knapp, damit möglichst viele Einzelbefunde in die 80 Zeilen passen, die die CI behält.
         let total = lines.compactMap { line -> Int? in
             guard let range = line.range(of: ": "), let count = Int(line[range.upperBound...].prefix { $0.isNumber }) else { return nil }
@@ -125,6 +128,7 @@ final class PruefBedienhilfenUITests: XCTestCase {
             if profileTab.waitForExistence(timeout: 10) { profileTab.tap() } else { try tap("Profil") }
             XCTAssertTrue(app.navigationBars["Profil"].waitForExistence(timeout: 10), "Profil nicht offen")
             try audit("Profil-Börsen", look)
+            contrastAfterSwipe("Profil-Börsen", look)
             try tap("Kleinanzeigen")
             XCTAssertTrue(app.navigationBars["Kleinanzeigen"].waitForExistence(timeout: 10), "Börsen-Seite nicht offen")
             try audit("Börsen-Angaben", look)
@@ -167,6 +171,41 @@ final class PruefBedienhilfenUITests: XCTestCase {
         }
     }
 
+    /// Messhilfe (Wiederwert-Strang 10.12.): Lage von Element, Fenster und unterer Leiste als Zeile.
+    private func frameNote(_ snap: any XCUIElementSnapshot) -> String {
+        let window = (try? app.windows.firstMatch.snapshot())?.frame.height ?? 0
+        // Die eigene untere Leiste (TabShell) ist keine System-Leiste; ihre Lage zeigt der Knopf „Profil“ darin.
+        let bar = (try? app.tabBars.firstMatch.snapshot()).map { "Leiste y=\(Int($0.frame.minY))+\(Int($0.frame.height))" }
+            ?? (try? app.buttons["Profil"].firstMatch.snapshot()).map { "Profil-Knopf y=\(Int($0.frame.minY))+\(Int($0.frame.height))" }
+            ?? "keine Leiste"
+        return "„\(snap.label.prefix(30))“ y=\(Int(snap.frame.minY))+\(Int(snap.frame.height)) Fenster=\(Int(window)) \(bar)"
+    }
+
+    /// Messhilfe: einmal hochwischen und nur den Kontrast neu prüfen. Liest und protokolliert, lässt den Test nie scheitern.
+    private func contrastAfterSwipe(_ screen: String, _ look: Look) {
+        app.swipeUp()
+        Thread.sleep(forTimeInterval: 2.0)
+        var count = 0
+        do {
+            try app.performAccessibilityAudit(for: [.contrast]) { issue in
+                count += 1
+                if Self.contrastFrames.count < 6 {
+                    let note = issue.element.flatMap { try? $0.snapshot() }.map { self.frameNote($0) } ?? "ohne Element"
+                    Self.contrastFrames.append("\(screen) nach Hochwischen, \(look.rawValue): " + note)
+                }
+                return true  // nur protokollieren
+            }
+        } catch {
+            Self.contrastFrames.append("\(screen) nach Hochwischen: Prüfung nicht gelaufen (\(error))")
+            count = -1
+        }
+        if count == 0 { Self.contrastFrames.append("\(screen) nach Hochwischen, \(look.rawValue): kein Kontrastbefund") }
+        // Zurück an den Anfang der Seite (wie beim Öffnen), damit der nächste Schritt sie wie vorher findet; am Anfang
+        // federt ein weiteres Herunterwischen nur zurück.
+        for _ in 0..<3 { app.swipeDown() }
+        Thread.sleep(forTimeInterval: 1.0)
+    }
+
     /// Prüft die sichtbare Seite und merkt jeden Befund als Zeile; nichts wird übergangen, nichts bricht ab.
     private func audit(_ screen: String, _ look: Look) throws {
         // WW-0185: erst prüfen, wenn die Seite steht. Seitenwechsel blenden mit Durchsichtigkeit ein; mitten darin misst die
@@ -184,9 +223,18 @@ final class PruefBedienhilfenUITests: XCTestCase {
             }
             Self.types[issue.compactDescription, default: 0] += 1
             if issue.element == nil, issue.auditType == .contrast, Self.noElement.count < 4 {
-                let texts = self.app.staticTexts.allElementsBoundByIndex.prefix(30).filter { $0.isHittable }
+                // Über `snapshot()` (abfangbar), nicht `isHittable`/`frame` direkt (beenden den Test bei verschwindenden Elementen).
+                let texts = self.app.staticTexts.allElementsBoundByIndex.prefix(30)
+                    .compactMap { try? $0.snapshot() }
                     .map { "\($0.label.prefix(24))@\(Int($0.frame.minY))" }.joined(separator: " | ")
                 Self.noElement.append("\(screen), \(look.rawValue): \(issue.detailedDescription) || sichtbar: \(texts)")
+            }
+            // Messhilfe Kontrast „Deine Börsen“ (Wiederwert-Strang 10.12.): Lage des gemeldeten Elements zum Fenster, um zu sehen,
+            // ob es an der eigenen unteren Leiste (Kamera-Kreis) liegt. Nur Protokoll, ändert keine Prüfung.
+            // Nur „Deine Börsen“: sonst füllen die früheren Prüfungen (Dunkel, Größte Schrift, Hell) die Plätze.
+            if issue.auditType == .contrast, screen == "Profil-Börsen", let el = issue.element, Self.contrastFrames.count < 3,
+               let snap = try? el.snapshot() {
+                Self.contrastFrames.append("\(screen), \(look.rawValue): " + self.frameNote(snap))
             }
             // WW-0189: Ohne Element (z. B. Tippfläche im Profil) steht Apples Beschreibung dabei, damit die Stelle erkennbar ist.
             let element = issue.element.map { "„\($0.label)“" } ?? "ohne Element: \(issue.detailedDescription.prefix(70))"

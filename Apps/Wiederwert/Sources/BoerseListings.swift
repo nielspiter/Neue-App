@@ -148,6 +148,11 @@ extension ClosetItem {
         var list = listings
         for listing in list where listing.status == .removed && (listing.draft != nil || listing.handedOverValues != nil) {
             list = BoerseListings.setting(list, listing.boerse, status: .prepared, now: now)
+            // WW-0241: Ohne Anzeige je Börse (nur übergebene Werte) eine leere anlegen, damit sie in „Anzeigen prüfen“ steht
+            // und gezählt wird (vorher zählte die Startseite sie, die Liste zeigte sie nicht: Schleife).
+            if listing.draft == nil, let index = list.firstIndex(where: { $0.boerse == listing.boerse }) {
+                list[index].draft = BoerseDraft()
+            }
             if let platform = ListingPlatform(rawValue: listing.boerse.rawValue),
                SoldElsewhere.platforms(removedPlatformsRaw).contains(platform) {
                 removedPlatformsRaw = SoldElsewhere.toggled(removedPlatformsRaw, platform)

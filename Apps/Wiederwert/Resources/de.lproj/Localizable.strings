@@ -1357,3 +1357,17 @@
 "after.editAd" = "Anzeige ändern";
 "assign.changeBoersen" = "Börsen ändern";
 "assign.boersen.now" = "Gerade gewählt: %@";
+/* WW-0237: Folge erklärt ihr Ende */
+"photoStack.seq.finished" = "Fertig. Ausgewertet: %d";
+"photoStack.seq.stopped" = "Die Reihe hat angehalten: Die letzte Sache wurde nicht ausgewertet (z. B. kein Netz oder abgebrochen). Noch in der Liste: %d";
+"photoStack.seq.cap" = "Die Reihe hat angehalten: Für heute ist die Grenze erreicht. Noch in der Liste: %d";
+"photoStack.all.left" = "Heute noch möglich: %d. Danach hält die Reihe an, der Rest bleibt in der Liste.";
+/* WW-0240–0242: nächste Schritte auf leeren und fertigen Seiten */
+"ads.queue.handOverCount" = "Geprüfte übergeben (%d)";
+"ads.queue.noneChecked" = "In dieser Runde wurde keine Anzeige bestätigt. Übergeben geht erst nach dem Prüfen.";
+"ads.queue.back" = "Zurück zur Liste";
+"flow.done.next" = "Nächste Sache fotografieren";
+/* WW-0243–0245: Sache ohne Foto, Ansagen */
+"boerse.assist.lead.noPhoto" = "Zu dieser Sache gibt es kein Foto. Der erste Tipper kopiert ein Feld und öffnet %@; Fotos wählst du dort selbst aus. Dann zurück zu Wiederwert: Das nächste Feld steht bereit.";
+"prefs.reverted" = "Zurückgesetzt: gilt wieder wie für alle Börsen";
+"handover.queue.finished" = "Übergeben fertig";
