@@ -241,3 +241,4 @@
 - 2026-12-10T01:31Z · Dauerlauf Wiederwert: WW-0211+0212 grün (48445674478), PR 594; Restkontingent nicht ablesbar
 - 2026-12-10T01:35Z · Dauerlauf Wiederwert: PR 594 eingefädelt; WW-0213–0215 (Einstell-Hilfe nach Anzeige, Durchlauf Übergeben, nur Geändertes) gebaut, ungeprüft; Restkontingent nicht ablesbar
 - 2026-12-10 01:40 UTC Zugang 1 (Koordination): TestFlight Wiederwert Baunummer 136 (mit Vorschau-Seite) erfolgreich. GainPlate PR 595 eingefädelt (rszyxa 700d324a); Bündel 3 liegt ohne Lauf, weil die Rechteprüfung das Auslösen abgelehnt hat (nicht umgangen, Inhaber entscheidet). Beide Stränge arbeiten ohne Mac weiter.
+- 2026-12-10T02:13Z · Dauerlauf Wiederwert: WW-0213–0216 grün (48450372378), PR 596; Restkontingent nicht ablesbar
