@@ -234,6 +234,8 @@ struct NewTodayView: View {
             .navigationDestination(isPresented: $showsGoalRange) { Z2GoalRangeView() }
             .task {
                 if UserDefaults.standard.bool(forKey: "shotNewDetail"), shotMeal == nil { shotMeal = todayMeals.first }
+                // GP-0349: Schutztage merken, damit sie später in keiner Zählung auftauchen.
+                Z2OneCount.noteProtectionDay(protection: gate.protection)
             }
             .sheet(item: $mealAdd) { target in
                 QuickAddView(day: target.day, slotID: target.slotID)
@@ -242,6 +244,7 @@ struct NewTodayView: View {
                 NewDaySheet(summary: summary, plan: planStore.plan,
                             micros: Z2TileVariant.current()?.showsMicrosInDaySheet == true
                                 ? Z2TileVariant.slimMicros(NewTodayMicros.make(meals: todayMeals)) : nil,
+                            isRunningDay: isToday && Z2TargetRange.neutralToday(),
                             range: targetRange)
                     .presentationDetents([.medium, .large])
             }
@@ -579,10 +582,10 @@ struct NewTodayView: View {
         // D241: Punkt und Ring aller sieben Tage in einem Durchgang über die Einträge.
         // GP-0181: In Stufe 2 folgt die Leiste dem gewählten Tag (blättern per Wischen oder Kalender).
         let days: [Date] = NewTodayWeek.stripDays(containing: calendarOn ? day : .now, stage2: isStage2)
-        let info = NewTodayWeek.stripInfo(for: days, plan: planStore.plan, meals: meals)
+        let info: [Z2OneCount.RingMark] = stripMarks(days)
         return HStack(spacing: style.spacing.xs) {
             ForEach(Array(days.enumerated()), id: \.element) { index, d in
-                weekDay(d, has: info[index].has, progress: info[index].progress)
+                weekDay(d, mark: info[index])
             }
         }
         .frame(maxWidth: .infinity)
@@ -601,11 +604,37 @@ struct NewTodayView: View {
         }
     }
 
-    private func weekDay(_ d: Date, has: Bool, progress: Double) -> some View {
+    /// GP-0349: Ringe nach derselben Zählung wie Fortschritt und Wochenbericht (neue Oberfläche, Stufe 2): voll in der
+    /// Akzentfarbe nur „im Sollbereich“ bzw. „im Tagesziel“; darüber, Ziel über dem Bereich oder nicht gewertet grau.
+    /// Stufe 1 und ohne Bereich wie bisher (Anteil am Tagesziel).
+    private func stripMarks(_ days: [Date]) -> [Z2OneCount.RingMark] {
+        let plain: () -> [Z2OneCount.RingMark] = {
+            NewTodayWeek.stripInfo(for: days, plan: planStore.plan, meals: meals).map {
+                Z2OneCount.RingMark(has: $0.has, progress: $0.progress, neutral: false, countedIn: false)
+            }
+        }
+        guard let mode = Z2OneCount.mode() else { return plain() }
+        let range: Z2TargetRange.Range? = mode == .range
+            ? Z2TargetRange.current(plan: planStore.plan, latest: Z2TargetRange.weighing(weights.first),
+                                    protection: gate.protection)
+            : nil
+        if mode == .range, range == nil { return plain() }
+        return Z2OneCount.ringMarks(Z2OneCount.bars(for: days, meals: meals, plan: planStore.plan), mode: mode, range: range,
+                                    history: Z2RangeHistory.load(), excluded: Z2OneCount.excludedDays(),
+                                    isBudget: Z2OneCount.isBudget(planStore.plan))
+    }
+
+    private func weekDay(_ d: Date, mark: Z2OneCount.RingMark) -> some View {
+        let has: Bool = mark.has
+        let progress: Double = mark.progress
         let selected: Bool = Calendar.current.isDate(d, inSameDayAs: day)
         let today: Bool = Calendar.current.isDateInToday(d)
         let name: String = d.formatted(.dateTime.weekday(.wide).day().month(.wide))
-        let label: String = today ? T("np45.day.today", name) : (has ? T("np45.day.entries", name) : T("np45.day.none", name))
+        let base: String = today ? T("np45.day.today", name) : (has ? T("np45.day.entries", name) : T("np45.day.none", name))
+        // GP-0349: der Begriff der gültigen Zählung auch beim Vorlesen (nur Tage, die so zählen; nie im Schutzfall).
+        let label: String = mark.countedIn && showsNumbers
+            ? base + ", " + T(Z2OneCount.mode() == .range ? "gp300.word.inside" : "gp330.zone.in") : base
+        let ringColor: Color = mark.neutral ? style.secondaryText.color : style.kcalAccent.color
         return Button {
             selectedDay = today ? nil : d
         } label: {
@@ -631,7 +660,7 @@ struct NewTodayView: View {
                         if let fill = ring.fill {
                             Circle()
                                 .trim(from: 0, to: fill)
-                                .stroke(style.kcalAccent.color, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                                .stroke(ringColor, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                                 .rotationEffect(.degrees(-90))
                                 .padding(1.5)
                         }
@@ -647,7 +676,7 @@ struct NewTodayView: View {
                    let ring = Z2WeekRings.ring(stage2: isStage2, showsNumbers: showsNumbers, has: has, progress: progress) {
                     ZStack(alignment: .leading) {
                         Capsule().fill(ring.showsTrack ? style.cardBorder.color : Color.clear)
-                        Capsule().fill(style.kcalAccent.color).frame(width: 24 * (ring.fill ?? 0))
+                        Capsule().fill(ringColor).frame(width: 24 * (ring.fill ?? 0))
                     }
                     .frame(width: 24, height: 5)
                     .accessibilityHidden(true)

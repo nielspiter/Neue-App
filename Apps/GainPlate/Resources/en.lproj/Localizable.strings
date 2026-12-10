@@ -5615,3 +5615,7 @@
 "gp345.skipPhotoIntro" = "Skip photo quick guide";
 "gp344.weekly.heldGain" = "Your target stays at %1$@ kcal. Your weight is going up a little faster than planned. While gaining, GainPlate doesn't lower your target below your daily need. If you like, you can adjust the pace under “Goal and pace”.";
 "gp344.weekly.heldHold" = "Your target stays at %1$@ kcal. Your weight is going up a little. While maintaining, GainPlate doesn't lower your target more than 200 kcal below your daily need.";
+/* GP-0349: one term per switch position (target range off: "on target") */
+"gp349.day.inTarget" = "On target";
+"gp349.day.over" = "Above your daily target";
+"gp349.report.inTarget" = "On target on %1$d of %2$d days with entries.";

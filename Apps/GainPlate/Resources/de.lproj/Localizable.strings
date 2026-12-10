@@ -5615,3 +5615,7 @@
 "gp345.skipPhotoIntro" = "Foto-Kurzanleitung überspringen";
 "gp344.weekly.heldGain" = "Dein Ziel bleibt bei %1$@ kcal. Dein Gewicht steigt gerade etwas schneller als geplant. Beim Zunehmen senkt GainPlate dein Ziel nicht unter deinen Tagesbedarf. Wenn du magst, passt du das Tempo unter „Ziel und Tempo“ an.";
 "gp344.weekly.heldHold" = "Dein Ziel bleibt bei %1$@ kcal. Dein Gewicht steigt gerade etwas. Beim Halten senkt GainPlate dein Ziel nicht weiter als 200 kcal unter deinen Tagesbedarf.";
+/* GP-0349: ein Begriff je Schalterstellung (Sollbereich aus: „im Tagesziel“) */
+"gp349.day.inTarget" = "Im Tagesziel";
+"gp349.day.over" = "Über dem Tagesziel";
+"gp349.report.inTarget" = "Im Tagesziel an %1$d von %2$d Tagen mit Einträgen.";

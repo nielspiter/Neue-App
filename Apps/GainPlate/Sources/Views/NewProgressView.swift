@@ -120,10 +120,14 @@ struct NewProgressView: View {
                                 month: .now, eatenByDay: Z2ProgressBoard.eatenByDay(meals.map { (date: $0.date, kcal: $0.kcal) }),
                                 range: range, today: .now, neutralToday: Z2TargetRange.neutralToday(),
                                 history: Z2RangeHistory.load(),
+                                // GP-0349: Tag mit Tagesziel über dem Bereich neutral wie die Karte, Schutztage nie.
+                                targetOn: { DayTargets.make(plan: planStore.plan, on: $0).kcal },
+                                protectionDays: Z2OneCount.protectionDays(),
                                 incomplete: DayCompleteness.incompleteDays(DayCompleteness.load())), month: .now)
                         } else if Z2ProgressBoard.isOn(), data.showsWeekNumbers {
-                            Z2KcalWeekCard(week: data.week, isBudget: (planStore.plan?.currentPhase ?? .gain) != .gain
-                                           || RecompGoal.isActive(planStore.plan))
+                            // GP-0349: „im Tagesziel“ nur nach `Z2ProgressBoard.targetWeek` (wie Wochenbericht, Ringe).
+                            Z2KcalWeekCard(week: data.week, isBudget: Z2OneCount.isBudget(planStore.plan),
+                                           counted: targetWeek(data))
                         } else {
                             weekCard(data)
                         }
@@ -368,21 +372,30 @@ struct NewProgressView: View {
 
     /// GP-0343 (H5): die bewertete Woche, EINZIGE Quelle für Zähler, Schnitt, Bilanz, Leisten und Tabelle.
     private func ratedWeek(_ data: NewProgressSummary, range: Z2TargetRange.Range) -> Z2ProgressBoard.RatedWeek {
+        // GP-0349: unvollständige Tage und Schutztage zählen nie.
         Z2ProgressBoard.ratedWeek(data.week, range: range, history: Z2RangeHistory.load(),
-                                  incomplete: DayCompleteness.incompleteDays(DayCompleteness.load()),
+                                  incomplete: Z2OneCount.excludedDays(),
                                   neutralToday: Z2TargetRange.neutralToday())
     }
 
-    /// Wochenschnitt für die Energiebilanz: mit Sollbereich aus der bewerteten Woche, sonst wie bisher.
+    /// GP-0349: die Woche „im Tagesziel“ (Sollbereich aus), EINZIGE Quelle für Zähler und Schnitt der Wochenkarte.
+    private func targetWeek(_ data: NewProgressSummary) -> Z2ProgressBoard.TargetWeek {
+        Z2ProgressBoard.targetWeek(data.week, isBudget: Z2OneCount.isBudget(planStore.plan),
+                                   incomplete: Z2OneCount.excludedDays(), neutralToday: Z2TargetRange.neutralToday())
+    }
+
+    /// Wochenschnitt für die Energiebilanz: mit Sollbereich aus der bewerteten Woche, sonst aus der Woche „im Tagesziel“
+    /// (GP-0349: derselbe Schnitt wie auf der Wochenkarte).
     private func weekAverage(_ data: NewProgressSummary) -> Double? {
-        guard let range = targetRange else { return Z2ProgressBoard.averageEaten(data.week) }
+        guard let range = targetRange else { return targetWeek(data).average }
         return ratedWeek(data, range: range).average
     }
 
     /// Schnitt der Tage mit Einträgen in den sieben Tagen vor dieser Woche (GP-0343: ohne unvollständige Tage).
     private func lastWeekAverage(calendar: Calendar = .current) -> Double? {
         let byDay = Z2ProgressBoard.eatenByDay(meals.map { (date: $0.date, kcal: $0.kcal) }, calendar: calendar)
-        let incomplete: Set<String> = DayCompleteness.incompleteDays(DayCompleteness.load())
+        // GP-0349: Schutztage zählen auch hier nicht.
+        let incomplete: Set<String> = Z2OneCount.excludedDays()
         let today: Date = calendar.startOfDay(for: .now)
         let values: [Double] = (7..<14).compactMap { offset in
             calendar.date(byAdding: .day, value: -offset, to: today)

@@ -112,8 +112,11 @@ extension Z2ProgressBoard {
 
     /// Tage eines Monats bis heute; Stufe nur an Tagen mit Einträgen. `eatenByDay`: Tagesbeginn → kcal.
     /// `neutralToday`: den laufenden Tag nicht werten (GP-0301), er zeigt nur seine Zahl.
+    /// GP-0349: `targetOn` = Tagesziel des Plans je Tag (Tag mit Ziel über dem Bereich neutral wie auf der Karte),
+    /// `protectionDays` = Schutztage (nie gewertet, `Z2OneCount.protectionDays`).
     static func monthDays(month: Date, eatenByDay: [Date: Double], range: Z2TargetRange.Range, today: Date,
                           neutralToday: Bool = false, history: [Z2RangeHistory.Entry] = [],
+                          targetOn: ((Date) -> Double)? = nil, protectionDays: Set<String> = [],
                           incomplete: Set<String> = [],
                           calendar: Calendar = .current) -> [MonthDay] {
         guard let interval = calendar.dateInterval(of: .month, for: month) else { return [] }
@@ -123,9 +126,12 @@ extension Z2ProgressBoard {
         while day < end {
             let eaten: Double? = eatenByDay[calendar.startOfDay(for: day)].flatMap { $0 > 0 ? $0 : nil }
             // GP-0343 (H5): dieselbe Regel wie `ratedWeek` (laufender Tag neutral, unvollständige Tage nicht gewertet).
-            let rated: Bool = isRated(day, today: today, neutralToday: neutralToday, incomplete: incomplete, calendar: calendar)
             // GP-0302: Tage vor einer Neu-Berechnung mit dem Bereich, der damals galt.
             let rangeThen: Z2TargetRange.Range = Self.dayRange(day, current: range, history: history, calendar: calendar)
+            // GP-0349: Schutztage nie; Tagesziel über dem Bereich und Tag darin: neutral wie die Karte (wie `ratedWeek`).
+            let rated: Bool = isRated(day, today: today, neutralToday: neutralToday,
+                                      incomplete: incomplete.union(protectionDays), calendar: calendar)
+                && !(eaten.map { Z2TargetRange.targetAbove(eaten: $0, target: targetOn?(day), in: rangeThen) } ?? false)
             out.append(MonthDay(date: day, eaten: eaten,
                                 level: rated ? eaten.map { Z2TargetRange.level(eaten: $0, in: rangeThen) } : nil,
                                 position: rated ? eaten.map { Z2TargetRange.position(eaten: $0, in: rangeThen) } : nil))
@@ -202,6 +208,9 @@ extension Z2ProgressBoard {
             let rangeThen: Z2TargetRange.Range = Self.dayRange(day.date, current: range, history: history, calendar: calendar)
             let rated: Bool = day.hasEntries && day.eaten > 0
                 && isRated(day.date, today: today, neutralToday: neutralToday, incomplete: incomplete, calendar: calendar)
+                // GP-0349: Tagesziel über dem Bereich (Schutz-Bremse oder anderer Grund) und Tag darin: neutral wie die
+                // Karte auf „Heute“, nicht „über“. Schutztage kommen über `incomplete` (`Z2OneCount.excludedDays`).
+                && !Z2TargetRange.targetAbove(eaten: day.eaten, target: day.target, in: rangeThen)
             return RatedDay(date: day.date, eaten: day.eaten, hasEntries: day.hasEntries, range: rangeThen,
                             position: rated ? Z2TargetRange.position(eaten: day.eaten, in: rangeThen) : nil)
         })
