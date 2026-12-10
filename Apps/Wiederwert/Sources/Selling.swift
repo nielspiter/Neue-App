@@ -300,6 +300,8 @@ extension Selling {
         let flaws = analysis.condition.flaws.map(clean).filter { !$0.isEmpty }
         let condition = ([analysis.condition.title] + flaws).joined(separator: ", ")
         facts.append(CheckedFact(id: "condition", label: T("check.condition"), value: condition))
+        // WW-0276: Bei Geräten die Funktion, nur einzeln angetippt (sonst „Funktion nicht geprüft“ im Inserat).
+        if let function = functionFact(analysis) { facts.append(function) }
         return facts
     }
 
@@ -362,6 +364,8 @@ extension Selling {
         lines.append(T("listing.f.condition", analysis.condition.title))
         let flaws = analysis.condition.flaws.map(clean).filter { !$0.isEmpty }
         if !flaws.isEmpty { lines.append(T("listing.f.flaws", flaws.joined(separator: ", "))) }
+        // WW-0276: „Funktion nicht geprüft“ bei Geräten ohne Bestätigung, fester Sicherheitshinweis bei Kindersitz und Helm.
+        lines.append(contentsOf: functionSafetyLines(analysis, confirmed: confirmed))
         // Gewählte Paketgröße (Shipping.swift) geht vor der allgemeinen Versandart aus dem Profil.
         if let parcelLine, !parcelLine.isEmpty { lines.append(parcelLine) } else if shipping != .unset { lines.append(shipping.listingLine) }
         // WW-0201: Versanddienst aus den festen Angaben der Börse (z. B. „Versand mit DHL“), nur wenn versendet wird.
@@ -1393,7 +1397,10 @@ extension Selling {
     /// ohne Angabe der Name des Teils. `confirmed`: vom Verkäufer bestätigte Angaben ("material", "brand", "size").
     static func safeTitle(_ analysis: ResaleAnalysis, title: String? = nil, confirmed: Set<String> = []) -> String {
         let backing = Selling.backing(analysis, confirmed: confirmed)
-        return safeTitle(title ?? analysis.item.title, brand: analysis.item.brand, size: analysis.item.size, backing: backing,
+        // WW-0276: „voll funktionsfähig“ im Titel nur, wenn der Verkäufer die Funktion eines Geräts bestätigt hat.
+        let source = title ?? analysis.item.title
+        let checked = needsFunctionNote(analysis, confirmed: confirmed) ? removingFunctionClaims(fromTitle: source) : source
+        return safeTitle(checked, brand: analysis.item.brand, size: analysis.item.size, backing: backing,
                          protected: protectedWords(analysis, backing: backing, confirmed: confirmed),
                          fallback: safeKind(analysis, confirmed: confirmed))
     }
@@ -1440,6 +1447,8 @@ extension Selling {
         }
         let kept = sentences.compactMap { sentence -> String? in
             if !backing.brand, brand.count >= 2, removing(brand, from: sentence) != sentence { return nil }
+            // WW-0276: „funktioniert“ bei einem Gerät nur mit Bestätigung des Verkäufers.
+            if dropsFunctionClaim(sentence, analysis: analysis, confirmed: confirmed) { return nil }
             let scrubbed = scrubMaterial(sentence, backed: backing.materials, protected: protected)
             return scrubbed.dropped ? nil : capitalizedFirst(scrubbed.text)
         }
@@ -1453,6 +1462,7 @@ extension Selling {
         return analysis.listing.hashtags.filter { tag in
             let plain = tag.lowercased().replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "#", with: "")
             if !backing.brand, !brand.isEmpty, plain.contains(brand) { return false }
+            if dropsFunctionHashtag(plain, analysis: analysis, confirmed: confirmed) { return false }
             return fixMaterial(in: plain, backed: backing.materials, next: "") == .keep
         }
     }
@@ -1545,6 +1555,7 @@ extension Selling {
         let own = editsOwner == item.id ? edits : [:]
         var result = applying(own, to: draft, platform: platform)
         result.text = ensuringFlaws(in: result.text, analysis: analysis, confirmed: facts, newSurface: newSurface)
+        result.text = ensuringFunctionSafety(in: result.text, analysis: analysis, confirmed: facts)
         return HandoverPayload(itemID: item.id, platform: platform, title: result.title, text: result.text, photo: item.handoverPhoto,
                                gaps: platformGaps(platform: platform, hasPrice: price != nil || PriceKind.coversPrice(kind, on: platform),
                                                   needsSize: needsSize(analysis),

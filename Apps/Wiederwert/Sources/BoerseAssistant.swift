@@ -252,7 +252,9 @@ enum BoerseAssistant {
                                         signature: signature ?? (newSurface ? ListingSignature.current() : ""),
                                         carrier: newSurface ? carrier : "")
             title = draft.title
-            text = Selling.ensuringFlaws(in: draft.text, analysis: analysis, confirmed: confirmed, newSurface: newSurface)
+            text = Selling.ensuringFunctionSafety(
+                in: Selling.ensuringFlaws(in: draft.text, analysis: analysis, confirmed: confirmed, newSurface: newSurface),
+                analysis: analysis, confirmed: confirmed)
         }
         // Preisart: die am Teil gewählte; sonst die Antwort aus der Einrichtung (VB ja/nein), aber nur mit eigenem Preis.
         var kind = Selling.inseratPriceKind(of: item, showPrice: priceOn, newSurface: newSurface)

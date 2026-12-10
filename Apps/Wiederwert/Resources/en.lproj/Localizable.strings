@@ -1462,3 +1462,9 @@
 "labs.recommend.showRecommendation" = "Show recommendation";
 "labs.recommend.note" = "Shows the rough guide as a recommendation next to the price. Your own price is never set or changed automatically.";
 "price.recommended" = "Recommended: about %@, from the rough guide";
+"listing.f.functionUntested" = "Function not tested";
+"listing.f.safety.childSeat" = "Safety note: I cannot say for sure that the child seat has never been in an accident. Please check the approval label (ECE R44 or R129) and the production date yourself.";
+"listing.f.safety.helmet" = "Safety note: I cannot say for sure that the helmet has never had a fall or impact. Please check the safety standard on the label (e.g. EN 1078 or EN 1077) and the production date yourself.";
+"check.function" = "Function";
+"check.function.value" = "Tried it myself: it works";
+"check.function.hint" = "Only tap if you have tried it yourself. Otherwise the listing says “Function not tested”.";

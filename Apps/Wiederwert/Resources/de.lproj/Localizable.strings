@@ -1462,3 +1462,9 @@
 "labs.recommend.showRecommendation" = "Empfehlung zeigen";
 "labs.recommend.note" = "Zeigt die grobe Orientierung als Empfehlung beim Preis. Dein eigener Preis wird nie automatisch gesetzt oder geändert.";
 "price.recommended" = "Empfohlen: etwa %@, aus der Orientierung";
+"listing.f.functionUntested" = "Funktion nicht geprüft";
+"listing.f.safety.childSeat" = "Sicherheitshinweis: Ob der Kindersitz unfallfrei ist, kann ich nicht sicher sagen. Bitte Prüfzeichen (ECE R44 oder R129) und Herstelldatum selbst ansehen.";
+"listing.f.safety.helmet" = "Sicherheitshinweis: Ob der Helm nie einen Sturz oder Aufprall hatte, kann ich nicht sicher sagen. Bitte Prüfnorm auf dem Etikett (z. B. EN 1078 oder EN 1077) und Herstelldatum selbst ansehen.";
+"check.function" = "Funktion";
+"check.function.value" = "Selbst ausprobiert: funktioniert";
+"check.function.hint" = "Nur antippen, wenn du es selbst ausprobiert hast. Sonst steht „Funktion nicht geprüft“ im Inserat.";

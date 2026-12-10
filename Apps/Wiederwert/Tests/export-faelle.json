@@ -984,6 +984,189 @@
           "#"
         ]
       }
+    },
+    {
+      "name": "Kein Gerät: „funktioniert“ beim Reißverschluss bleibt, keine Zeile „Funktion nicht geprüft“ (Kleinanzeigen)",
+      "analysis": {
+        "is_fashion_item": true,
+        "item": {
+          "title": "Regenjacke blau",
+          "brand": "",
+          "category": "Regenjacke",
+          "size": "",
+          "color": "Blau",
+          "material": "",
+          "audience": "unisex"
+        },
+        "brand_confidence": "low",
+        "condition": {
+          "grade": "very_good",
+          "flaws": [
+            "Kleiner Fleck am Ärmel"
+          ],
+          "summary": "Gepflegt."
+        },
+        "price": {
+          "low": 22,
+          "typical": 30,
+          "high": 40,
+          "currency": "EUR"
+        },
+        "markets": [
+          {
+            "marketplace": "vinted",
+            "low": 22,
+            "typical": 30,
+            "high": 40,
+            "sell_days": 6,
+            "note": ""
+          },
+          {
+            "marketplace": "kleinanzeigen",
+            "low": 18,
+            "typical": 25,
+            "high": 32,
+            "sell_days": 12,
+            "note": ""
+          },
+          {
+            "marketplace": "ebay",
+            "low": 20,
+            "typical": 28,
+            "high": 38,
+            "sell_days": 9,
+            "note": ""
+          }
+        ],
+        "best_market": "vinted",
+        "listing": {
+          "title": "Regenjacke blau mit Kapuze",
+          "description": "Blaue Regenjacke mit Kapuze. Der Reißverschluss funktioniert einwandfrei. Privatverkauf.",
+          "hashtags": [
+            "regenjacke",
+            "outdoor"
+          ]
+        },
+        "tips": [],
+        "search_query": "Regenjacke blau",
+        "note": "",
+        "evidence": {
+          "kind": "Form und Kapuze",
+          "brand": "",
+          "size": "",
+          "material": ""
+        }
+      },
+      "confirmed": [],
+      "platform": "kleinanzeigen",
+      "price": null,
+      "shipping": "",
+      "expect": {
+        "title": "Regenjacke blau mit Kapuze",
+        "text": "Blaue Regenjacke mit Kapuze. Der Reißverschluss funktioniert einwandfrei. Privatverkauf.\n\n{{listing.f.kind|Regenjacke}}\n{{listing.f.condition|@condition.very_good}}\n{{listing.f.flaws|Kleiner Fleck am Ärmel}}",
+        "text_de": "Blaue Regenjacke mit Kapuze. Der Reißverschluss funktioniert einwandfrei. Privatverkauf.\n\nArt: Regenjacke\nZustand: Sehr gut\nMängel: Kleiner Fleck am Ärmel",
+        "contains": [
+          "Der Reißverschluss funktioniert einwandfrei.",
+          "{{listing.f.flaws|Kleiner Fleck am Ärmel}}"
+        ],
+        "not_contains": [
+          "{{listing.f.functionUntested}}",
+          "{{listing.f.safety.childSeat}}",
+          "{{listing.f.safety.helmet}}"
+        ]
+      }
+    },
+    {
+      "name": "Gerät, Funktion vom Verkäufer bestätigt: „Funktioniert einwandfrei“ bleibt (Vinted)",
+      "analysis": {
+        "is_fashion_item": true,
+        "item": {
+          "title": "Kopfhörer schwarz",
+          "brand": "",
+          "category": "Kopfhörer",
+          "size": "",
+          "color": "Schwarz",
+          "material": "",
+          "audience": "unisex"
+        },
+        "brand_confidence": "low",
+        "condition": {
+          "grade": "very_good",
+          "flaws": [
+            "Kleine Kratzer am Bügel"
+          ],
+          "summary": "Gepflegt."
+        },
+        "price": {
+          "low": 22,
+          "typical": 30,
+          "high": 40,
+          "currency": "EUR"
+        },
+        "markets": [
+          {
+            "marketplace": "vinted",
+            "low": 22,
+            "typical": 30,
+            "high": 40,
+            "sell_days": 6,
+            "note": ""
+          },
+          {
+            "marketplace": "kleinanzeigen",
+            "low": 18,
+            "typical": 25,
+            "high": 32,
+            "sell_days": 12,
+            "note": ""
+          },
+          {
+            "marketplace": "ebay",
+            "low": 20,
+            "typical": 28,
+            "high": 38,
+            "sell_days": 9,
+            "note": ""
+          }
+        ],
+        "best_market": "vinted",
+        "listing": {
+          "title": "Kopfhörer schwarz Over-Ear",
+          "description": "Over-Ear-Kopfhörer in Schwarz. Funktioniert einwandfrei, selbst ausprobiert. Privatverkauf.",
+          "hashtags": [
+            "kopfhoerer",
+            "funktioniert",
+            "overear"
+          ]
+        },
+        "tips": [],
+        "search_query": "Kopfhörer schwarz",
+        "note": "",
+        "evidence": {
+          "kind": "Form und Ohrpolster",
+          "brand": "",
+          "size": "",
+          "material": ""
+        }
+      },
+      "confirmed": [
+        "function"
+      ],
+      "platform": "vinted",
+      "price": null,
+      "shipping": "",
+      "expect": {
+        "title": "Kopfhörer schwarz Over-Ear",
+        "text": "Over-Ear-Kopfhörer in Schwarz. Funktioniert einwandfrei, selbst ausprobiert. Privatverkauf.\n\n{{listing.f.kind|Kopfhörer}}\n{{listing.f.condition|@condition.very_good}}\n{{listing.f.flaws|Kleine Kratzer am Bügel}}\n\n#kopfhoerer #funktioniert #overear",
+        "text_de": "Over-Ear-Kopfhörer in Schwarz. Funktioniert einwandfrei, selbst ausprobiert. Privatverkauf.\n\nArt: Kopfhörer\nZustand: Sehr gut\nMängel: Kleine Kratzer am Bügel\n\n#kopfhoerer #funktioniert #overear",
+        "contains": [
+          "Funktioniert einwandfrei",
+          "#funktioniert"
+        ],
+        "not_contains": [
+          "{{listing.f.functionUntested}}"
+        ]
+      }
     }
   ],
   "_format_preisart": [

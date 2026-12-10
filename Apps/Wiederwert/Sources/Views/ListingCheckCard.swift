@@ -178,7 +178,9 @@ struct ListingDraftSection: View {
         let isEditing = editing == key
         let raw = edits[key] ?? draft
         // WW-0014: Mängel bleiben im kopierten Text, auch nach eigenen Änderungen (nur mit neuer Oberfläche).
-        let text = isTitle || isEditing ? raw : Selling.ensuringFlaws(in: raw, analysis: analysis, confirmed: confirmed)
+        // WW-0276: ebenso „Funktion nicht geprüft“ und der Sicherheitshinweis.
+        let text = isTitle || isEditing ? raw : Selling.ensuringFunctionSafety(
+            in: Selling.ensuringFlaws(in: raw, analysis: analysis, confirmed: confirmed), analysis: analysis, confirmed: confirmed)
         return VStack(alignment: .leading, spacing: 8) {
             LargeTypeRow(spacing: 12) {  // WW-0154
                 Text(label).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
