@@ -61,10 +61,15 @@ final class WW0261EarningsTests: XCTestCase {
     func testRundungUndWaehrung() {
         XCTAssertEqual(EarningsOne.currency(codes: []), .single("EUR"))
         XCTAssertEqual(EarningsOne.currency(codes: ["EUR", "eur", ""]), .single("EUR"))
-        let mixed = EarningsOne.currency(codes: ["EUR", "CHF", "EUR"])
-        XCTAssertEqual(mixed, .mixed(["CHF", "EUR"]), "gemischt wird erkannt, nicht still zusammengezählt")
+        let mixed = EarningsOne.currency(codes: ["CHF", "EUR"])
+        XCTAssertEqual(mixed, .mixed(["EUR", "CHF"]), "gemischt wird erkannt, nicht still zusammengezählt")
         XCTAssertTrue(mixed.isMixed)
-        XCTAssertEqual(mixed.codes, ["CHF", "EUR"])
+        XCTAssertEqual(mixed.code, "EUR", "Euro vorn, wenn dabei")
+        XCTAssertEqual(mixed.codes, ["EUR", "CHF"])
+        XCTAssertEqual(EarningsOne.currency(codes: ["CHF", "GBP", "CHF"]).code, "CHF", "sonst die häufigste")
+        // Nur Verkäufe zählen: Eine unverkaufte Sache in CHF macht Euro-Einnahmen nicht zu Franken.
+        XCTAssertEqual(EarningsOne.currency(entries: [(sold: true, code: "EUR"), (sold: false, code: "CHF")]), .single("EUR"))
+        XCTAssertEqual(EarningsOne.currency(entries: [(sold: false, code: "CHF")]), .single("EUR"), "ohne Verkauf Euro wie bisher")
         XCTAssertFalse(EarningsOne.Currency.single("EUR").isMixed)
         XCTAssertEqual(EarningsOne.money(12.5, currency: nil), Money.format(12.5), "Schalter aus: unverändert")
         XCTAssertEqual(EarningsOne.money(12.5, currency: .single("EUR")), Money.format(12.5, currency: "EUR", cents: true))
@@ -86,7 +91,7 @@ final class WW0261EarningsTests: XCTestCase {
         let off = StartNumbers.tiles(overview, currency: "EUR", showValues: false)
         XCTAssertTrue(off.allSatisfy { $0.value == nil }, "ohne Schalter wie bisher")
         let on = StartNumbers.tiles(overview, currency: "EUR", showValues: false, soldValueAlways: true)
-        XCTAssertEqual(on.first { $0.id == "sold" }?.value, Money.format(85, currency: "EUR"))
+        XCTAssertEqual(on.first { $0.id == "sold" }?.value, Money.format(85, currency: "EUR", cents: true), "Rundung wie die Seite")
         XCTAssertNil(on.first { $0.id == "online" }?.value, "Inseratspreise bleiben an der Orientierung")
     }
 
@@ -114,7 +119,7 @@ final class WW0261EarningsTests: XCTestCase {
 
     func testTexteZweisprachigUndEhrlich() throws {
         let keys = ["earn3.mixedCurrency", "earn3.sell", "earn3.sell.lead", "earn3.sell.none", "earn3.title", "earn3.byMonth",
-                    "earn3.byBoerse", "earn3.line", "earn3.gap.title", "earn3.gap", "earn3.note", "flow.stand.sold.open", "done.next"]
+                    "earn3.line", "earn3.gap.title", "earn3.gap", "earn3.note", "flow.stand.sold.open", "done.next"]
         for lang in ["de", "en"] {
             let table = try strings(lang)
             for key in keys { XCTAssertNotNil(table[key], "\(key) \(lang)") }
@@ -144,6 +149,11 @@ final class WW0261EarningsTests: XCTestCase {
         XCTAssertTrue(earnings.contains("if let average = ledger?.averagePerItem {"), "ein Durchschnitt")
         XCTAssertTrue(earnings.contains("EarningsOne.listingValue(of: items)"), "Stückzahl")
         XCTAssertTrue(earnings.contains("if earningsOn, !EarningsOne.sellable(items).isEmpty {"), "Verkauf eintragen")
+        let noSales = try XCTUnwrap(earnings.range(of: "Text(T(\"earn.noSalesYet\"))"))
+        let sell = try XCTUnwrap(earnings.range(of: "if earningsOn, !EarningsOne.sellable(items).isEmpty {"))
+        XCTAssertTrue(earnings[noSales.upperBound..<sell.lowerBound].contains("                    }\n"), "Knopf auch nach dem ersten Verkauf")
+        XCTAssertTrue(earnings.contains("EarningsOne.money(goal - earned)") || earnings.contains("money(goal - earned)"), "Ziel-Satz mit Seitenrundung")
+        XCTAssertFalse(try source("Sources/Views/EarningsNumbersCard.swift").contains("perBoerse"), "keine doppelten Summen je Börse")
         XCTAssertTrue(earnings.contains("Text(\"€\")"), "ohne Schalter bleibt die alte Zeile")
         XCTAssertFalse(earnings.contains("items.first { $0.stage.isSold }?.analysis"), "keine zweite Währungsquelle")
         let ledgerCard = try source("Sources/Views/PreviewFlowViews.swift")

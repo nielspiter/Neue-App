@@ -2,12 +2,11 @@ import SwiftUI
 import PhotoCore
 
 /// WW-0264 (O-4, Soll D der Prüfung „Verkauft und danach“, nur Vorschau „Einnahmen neu“): „Deine Verkäufe in Zahlen“.
-/// Nur aus Daten, die es gibt: je Monat und je Börse Anzahl und Summe, dazu der Abstand zwischen deinen Eingaben „online“
+/// Nur aus Daten, die es gibt: je Monat Anzahl und Summe (je Börse steht schon in „Erlös je Börse“), dazu der Abstand zwischen deinen Eingaben „online“
 /// und „verkauft“ (nur Sachen mit beiden Zeitpunkten, mit Anzahl). Keine Verkaufsdauer, keine Vorhersage, kein Vergleich
 /// mit anderen, keine Gebühren. Jede Zeile fehlt, wenn ihre Daten fehlen.
 struct EarningsNumbersCard: View {
     let months: [MonthEarning]
-    let perBoerse: [EarningsLedger.PerBoerse]
     let gap: EarningsOne.EntryGap?
     let currency: EarningsOne.Currency
 
@@ -21,15 +20,6 @@ struct EarningsNumbersCard: View {
                 ForEach(months) { month in
                     Text(T("earn3.line", month.month.formatted(.dateTime.month(.wide).year()), month.sold,
                            EarningsOne.money(month.earned, currency: currency)))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            if !perBoerse.isEmpty {
-                Text(T("earn3.byBoerse")).textRole(.note).foregroundStyle(Color.quietText)
-                    .fixedSize(horizontal: false, vertical: true)
-                ForEach(perBoerse, id: \.boerse) { row in
-                    let name = Boerse.ID(rawValue: row.boerse).map { Boerse.find($0).name } ?? T("earn2.unknownBoerse")
-                    Text(T("earn3.line", name, row.count, EarningsOne.money(row.revenue, currency: currency)))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

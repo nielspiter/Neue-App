@@ -20,7 +20,7 @@ enum EarningsOne {
         case single(String)
         case mixed([String])
 
-        /// Währung für die Anzeige; bei gemischten die erste (alphabetisch), mit Hinweis auf der Seite.
+        /// Währung für die Anzeige; bei gemischten die vorn stehende (Euro, sonst die häufigste), mit Hinweis auf der Seite.
         var code: String {
             switch self {
             case .single(let code): return code
@@ -39,17 +39,26 @@ enum EarningsOne {
         }
     }
 
-    /// Eine Funktion für alle Beträge der Seite: Währungen der Beträge, ohne Angabe Euro (wie bisher überall).
+    /// Eine Funktion für alle Beträge der Seite: Währungen der Verkäufe, ohne Angabe Euro (wie bisher überall). Bei mehreren
+    /// steht vorn, womit die Seite formatiert: Euro, wenn dabei, sonst die häufigste (bei Gleichstand alphabetisch).
     static func currency(codes: [String]) -> Currency {
-        let unique = Array(Set(codes.map { $0.trimmingCharacters(in: .whitespaces).uppercased() }.filter { !$0.isEmpty })).sorted()
-        if unique.count > 1 { return .mixed(unique) }
-        return .single(unique.first ?? "EUR")
+        let cleaned = codes.map { $0.trimmingCharacters(in: .whitespaces).uppercased() }.filter { !$0.isEmpty }
+        var counts: [String: Int] = [:]
+        for code in cleaned { counts[code, default: 0] += 1 }
+        guard counts.count > 1 else { return .single(counts.keys.first ?? "EUR") }
+        let primary = counts["EUR"] != nil ? "EUR"
+            : counts.max { ($0.value, $1.key) < ($1.value, $0.key) }?.key ?? "EUR"
+        return .mixed([primary] + counts.keys.filter { $0 != primary }.sorted())
     }
 
-    /// Verkaufte Sachen und Sachen mit eigenem Inseratspreis, also alles, was auf der Seite als Betrag erscheint.
+    /// Nur verkaufte Sachen zählen: Die Einnahmen sind Verkaufsbeträge. Eine noch nicht verkaufte Sache in CHF macht
+    /// Euro-Einnahmen nicht zu Franken.
+    static func currency(entries: [(sold: Bool, code: String)]) -> Currency {
+        currency(codes: entries.filter { $0.sold }.map { $0.code })
+    }
+
     static func currency(of items: [ClosetItem]) -> Currency {
-        currency(codes: items.filter { $0.stage.isSold || Selling.stackPrice(of: $0) != nil }
-            .map { $0.analysis?.price.normalized.currency ?? "EUR" })
+        currency(entries: items.map { (sold: $0.stage.isSold, code: $0.stage.isSold ? ($0.analysis?.price.normalized.currency ?? "EUR") : "") })
     }
 
     /// Q3: Eine Rundung für alle Beträge der Seite: genau mit Cent wie die Karte „Einnahmen im Zeitraum“ (nichts wird

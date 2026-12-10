@@ -1279,7 +1279,7 @@
 "labs.after" = "Nach dem Übergeben";
 "labs.after.note" = "In jeder Sache: Stand je Börse und was sich seit dem Übergeben geändert hat.";
 "labs.earnings" = "Einnahmen neu";
-"labs.earnings.note" = "Eine Zahl je Wert, Beträge mit Cent, Erlös je Börse und deine Verkäufe in Zahlen. Ohne Ziel steht die Rechnung oben. Der Ring bleibt, wenn du ein Ziel hast.";
+"labs.earnings.note" = "Eine Zahl je Wert, Beträge meist mit Cent (die Kurve in ganzen Euro), Erlös je Börse und deine Verkäufe in Zahlen. Ohne Ziel steht die Rechnung oben. Der Ring bleibt, wenn du ein Ziel hast.";
 "ads.title" = "Anzeigen prüfen";
 "ads.none" = "Noch keine vorbereitete Anzeige. Wähle zuerst Börsen für deine Sachen.";
 "ads.boerse" = "Börse";
@@ -1435,7 +1435,6 @@
 "earn3.sell.none" = "Gerade ist keine Sache als online eingetragen.";
 "earn3.title" = "Deine Verkäufe in Zahlen";
 "earn3.byMonth" = "Je Monat";
-"earn3.byBoerse" = "Je Börse";
 "earn3.line" = "%1$@: %2$d verkauft, zusammen %3$@";
 "earn3.gap.title" = "Zeit zwischen deinen Eingaben „online“ und „verkauft“";
 "earn3.gap" = "Tage im Mittel: %1$d (gezählte Verkäufe: %2$d)";
