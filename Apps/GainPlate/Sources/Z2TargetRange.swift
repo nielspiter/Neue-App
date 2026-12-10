@@ -578,3 +578,33 @@ extension Z2TargetRange {
     }
 }
 
+// MARK: GP-0344 (Bündel 3 „Daten vollständig“): gespeicherte Werte des Sollbereichs, Angleichung nie still
+
+extension Z2TargetRange {
+    /// Persönliche Werte des Sollbereichs und der Neu-Berechnung: Rechen-Gewicht mit Datum, Schutz-Bremse, „einmalige
+    /// Angleichung erledigt“, Bereichs-Verlauf und eigene Grenzen je Ziel. „Alle Daten löschen“ entfernt sie (sonst
+    /// rechnet ein neuer Plan mit dem alten Gewicht), die Sicherung nimmt sie mit (`BackupSettings.extraKeys`).
+    /// Nicht dabei: die einmalige Meldung `syncNoteKey` (gehört nicht auf ein anderes Gerät) und Vorschau-Schalter.
+    static var userKeys: [String] {
+        [referenceKgKey, referenceDateKey, brakeTargetKey, syncedKey, Z2RangeHistory.storageKey]
+            + Goal.allCases.flatMap { [lowerKey($0), upperKey($0)] }
+    }
+
+    /// Ergebnis der einmaligen Angleichung (`synced`) für „Heute“.
+    struct SyncStep {
+        /// Neuer Plan, oder `nil`: Ziel liegt schon im Bereich (bzw. Schutzfall, manuell, gesperrt) – nichts ändern.
+        var plan: GainPlan?
+        /// Die Meldung „Tagesziel an den Sollbereich angepasst“ kommt genau dann, wenn sich das Tagesziel ändert.
+        var showsNote: Bool { plan != nil }
+    }
+
+    /// Einmalige Angleichung, ausdrücklich: `nil` = jetzt nichts tun (schon erledigt, anderer Tag als heute, kein Plan).
+    /// Sonst wird „erledigt“ gemerkt; ändert sie das Tagesziel, steht die Meldung an (nie still). Ein wiederhergestellter
+    /// Plan bringt seinen Merker `syncedKey` aus der Sicherung mit und wird darum nicht erneut angeglichen; fehlt der Merker
+    /// (ältere Sicherung), räumt das Einlesen auch den Merker des Geräts ab, die Angleichung läuft und die Meldung kommt.
+    static func syncStep(plan: GainPlan?, range: Range, protection: Bool, alreadySynced: Bool, isToday: Bool) -> SyncStep? {
+        guard !alreadySynced, isToday, let plan else { return nil }
+        return SyncStep(plan: synced(plan: plan, range: range, protection: protection))
+    }
+}
+

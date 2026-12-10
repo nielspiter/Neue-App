@@ -6,6 +6,8 @@ import SwiftUI
 /// weiter metrisch; Unzen sind nur Anzeige und Eingabe. Reine Regeln ohne Oberfläche.
 /// Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)`, nie über den rohen Schlüssel.
 enum Z2EntryAmount {
+    /// Gemerkte Mengen-Einheit (`@AppStorage` in `Z2EntryAmountSection`); Löschen und Sicherung (GP-0344).
+    static let unitStorageKey = "gp131.entry.unit"
     static func isOn(defaults: UserDefaults = .standard, fallback: Bool = SurfaceStyle.stage2Default) -> Bool {
         NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults, fallback: fallback)
     }

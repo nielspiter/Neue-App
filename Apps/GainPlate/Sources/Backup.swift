@@ -662,13 +662,26 @@ enum BackupMigration {
 /// Tagebuch-Darstellung, Wochen-Abgleich, Einheiten …), dazu Fragebogen-Stand und Abzeichen. Nicht dabei: die
 /// Warteschlange der Uhr (gehört zum alten Gerät) und die Zustimmung zur KI-Auswertung (wird auf jedem Gerät neu gegeben).
 /// Käufe kommen nicht aus der Datei, sondern über „Käufe wiederherstellen“ von Apple.
+/// GP-0344 (Liste „gespeicherte Werte“ 10.12.2026): dazu die persönlichen Werte außerhalb von „gain.“ (`extraKeys`:
+/// Sollbereich und Neu-Berechnung, Stufe-2-Einstellungen). Nicht dabei: `gain.premium.` (Tageszähler der Gratis-Grenze und
+/// Probe-Abo-Merker kommen vom Gerät bzw. von StoreKit), Test- und Vorschau-Schalter, einmalige Meldungen und Einweisungen.
 enum BackupSettings {
     static let prefix = "gain."
-    static let excludedPrefixes = ["gain.watch.", "gain.widget."]
+    static let excludedPrefixes = ["gain.watch.", "gain.widget.", "gain.premium."]
     static let coreKeys = ["core.stage", "core.onboarding.answers", "core.onboarding.index", "core.badges"]
+    /// Persönliche Werte ohne „gain.“-Präfix, die mitkommen (je Schlüssel entschieden in der Liste vom 10.12.2026,
+    /// Abschnitt 7). Weil `restore` vorher alles löscht, was `includes` erfüllt, räumt das Einlesen auch veraltete
+    /// Sollbereich-Werte des Zielgeräts ab (z. B. eigene Grenzen eines früheren Plans).
+    static let extraKeys: Set<String> = Set(Z2TargetRange.userKeys + [
+        Z2RangeIntro.seenKey, Z2StreakSwitch.hiddenKey, Z2Appearance.defaultsKey, Z2LiveActivity.defaultsKey,
+        NewSurfacePrefs.kcalShowsEatenKey, Z2EntryAmount.unitStorageKey, Z2SearchExtras.modeStorageKey,
+    ])
+    /// Gerätebezogene Merker, die nach dem Einlesen nicht mehr stimmen und darum entfernt, aber nie gesichert werden:
+    /// die Meldung „Tagesziel angepasst“ gehört zum Plan, der gerade ersetzt wird.
+    static let clearedOnRestoreKeys: [String] = [Z2TargetRange.syncNoteKey]
 
     static func includes(_ key: String) -> Bool {
-        if coreKeys.contains(key) { return true }
+        if coreKeys.contains(key) || extraKeys.contains(key) { return true }
         guard key.hasPrefix(prefix) else { return false }
         return !excludedPrefixes.contains { key.hasPrefix($0) }
     }
@@ -680,6 +693,8 @@ enum BackupSettings {
 
     static func restore(_ data: Data, into defaults: UserDefaults) {
         for key in defaults.dictionaryRepresentation().keys where includes(key) { defaults.removeObject(forKey: key) }
+        // Ausdrücklich: auch jeder Zusatz-Schlüssel und die gerätebezogenen Merker (s. o.).
+        for key in extraKeys.sorted() + clearedOnRestoreKeys { defaults.removeObject(forKey: key) }
         guard !data.isEmpty,
               let values = (try? PropertyListSerialization.propertyList(from: data, options: [], format: nil)) as? [String: Any]
         else { return }

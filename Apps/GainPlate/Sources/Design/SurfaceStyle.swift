@@ -280,6 +280,9 @@ struct SurfaceStyle: Equatable {
     /// besser, auf keinen Fall schlechter“). Ab Werk AUS, bis Vorher-Nachher-Bilder belegen, dass Stufe 2 nicht schlechter
     /// ist; Startargument `-surfaceStage2 YES` für Bilder. Stufe 1 bleibt als Fassung erhalten (FASSUNGEN.md, Fassung 3).
     static let stage2DefaultsKey = "surfaceStage2"
+    /// GP-0344: Schlüssel, die „Alle Daten löschen“ zurücksetzt (Werkszustand; ohne Wert gilt `stage2Default`).
+    /// Hier, damit keine andere Datei den Schlüssel roh nennt (D237).
+    static var deleteAllKeys: [String] { [stage2DefaultsKey] }
 
     /// D202 (6.12.2026): Blindvergleich D193 ergab Stufe 2 in 12 von 14 Bildpaaren besser, 2 gleich, keins schlechter.
     /// Darum in der TestFlight-Fassung ab Werk an (wie die neue Oberfläche); App Store, Tests und Bilder: aus.

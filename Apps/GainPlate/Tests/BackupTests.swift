@@ -150,6 +150,11 @@ final class BackupTests: XCTestCase {
         sourceDefaults.set("stage-main", forKey: "core.stage")
         sourceDefaults.set(Data([1, 2]), forKey: "gain.watch.queue")
         sourceDefaults.set(true, forKey: "core.aiConsent.service")
+        // GP-0344: Sollbereich und Neu-Berechnung kommen mit.
+        sourceDefaults.set(Data("[]".utf8), forKey: "gp.rangeHistory")
+        sourceDefaults.set(68.2, forKey: "gp.recalcReferenceKg")
+        sourceDefaults.set(1_800_000_000.0, forKey: "gp.recalcReferenceDate")
+        sourceDefaults.set(true, forKey: "gp.rangeTargetSynced")
 
         let file = try BackupArchive.make(context: source, password: "neues-iphone-2026", rounds: 1_000,
                                           photos: sourcePhotos, defaults: sourceDefaults)
@@ -160,6 +165,9 @@ final class BackupTests: XCTestCase {
         let targetPhotos = photos()
         target.insert(Meal(name: "Alter Eintrag", kcal: 100, protein: 1))
         targetDefaults.set("alt", forKey: "gain.dayNotes")
+        // GP-0344: veraltete eigene Grenze des Zielgeräts wird beim Einlesen entfernt, die Vorschau bleibt unberührt.
+        targetDefaults.set(120.0, forKey: "gp.range.gain.lower")
+        targetDefaults.set(true, forKey: "gp.preview.home")
         try target.save()
 
         XCTAssertThrowsError(try BackupArchive.read(file, password: "falsches-passwort"))
@@ -213,6 +221,12 @@ final class BackupTests: XCTestCase {
         XCTAssertNil(targetDefaults.string(forKey: "gain.dayNotes"))
         XCTAssertNil(targetDefaults.data(forKey: "gain.watch.queue"))
         XCTAssertNil(targetDefaults.object(forKey: "core.aiConsent.service"))
+        XCTAssertEqual(targetDefaults.data(forKey: "gp.rangeHistory"), Data("[]".utf8))
+        XCTAssertEqual(targetDefaults.double(forKey: "gp.recalcReferenceKg"), 68.2)
+        XCTAssertEqual(targetDefaults.double(forKey: "gp.recalcReferenceDate"), 1_800_000_000)
+        XCTAssertTrue(targetDefaults.bool(forKey: "gp.rangeTargetSynced"))
+        XCTAssertNil(targetDefaults.object(forKey: "gp.range.gain.lower"), "alte Grenze des Zielgeräts entfernt")
+        XCTAssertTrue(targetDefaults.bool(forKey: "gp.preview.home"), "Vorschau-Schalter gehören zum Gerät")
     }
 
     // MARK: Fassungen
@@ -254,5 +268,17 @@ final class BackupTests: XCTestCase {
         XCTAssertFalse(BackupSettings.includes("pack-credits"))
         XCTAssertFalse(BackupSettings.includes("AppleLanguages"))
         XCTAssertTrue(BackupArchive.fileName().hasSuffix(".gainplate-backup"))
+        // GP-0344 (Liste „gespeicherte Werte“ 10.12.2026): persönliche Werte außerhalb von „gain.“ kommen mit …
+        for key in ["gp.rangeHistory", "gp.recalcReferenceKg", "gp.recalcReferenceDate", "gp.rangeBrakeTarget",
+                    "gp.rangeTargetSynced", "gp.range.gain.lower", "gp.range.lose.upper", "gp175.streak.hidden",
+                    "z2.appearance", "z2.liveActivity", "ns.kcalShowsEaten", "gp131.entry.unit", "gp131.portion.mode"] {
+            XCTAssertTrue(BackupSettings.includes(key), key)
+        }
+        // … Vorschau-/Test-Schalter, einmalige Meldungen und Gerät/StoreKit nicht.
+        for key in ["gp.preview.home", "gp.preview.weekStyle", "gp.look", "gp.targetRangeOn", "gp.rangeTargetSyncNote",
+                    NewSurface.defaultsKey, SurfaceStyle.stage2DefaultsKey, "gain.premium.inTrial",
+                    "gain.premium.estimateCount", "gain.premium.estimateDay"] {
+            XCTAssertFalse(BackupSettings.includes(key), key)
+        }
     }
 }

@@ -49,7 +49,7 @@ enum NewSurface {
     }
 }
 
-/// D66: Merker der neuen Oberfläche, die „Alles löschen“ mit zurücksetzt (der Schalter selbst bleibt).
+/// D66: Merker der neuen Oberfläche, die „Alles löschen“ mit zurücksetzt (seit GP-0344 auch den Schalter selbst, `AppDataWipe`).
 enum NewSurfacePrefs {
     static let barcodeIntroKey = "ns.barcodeIntroSeen"
     static let kcalShowsEatenKey = "ns.kcalShowsEaten"

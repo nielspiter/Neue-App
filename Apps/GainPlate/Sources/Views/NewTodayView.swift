@@ -314,12 +314,16 @@ struct NewTodayView: View {
     }
 
     private func syncTarget(_ range: Z2TargetRange.Range) {
-        guard !rangeTargetSynced, isToday, let plan = planStore.plan else { return }
+        // GP-0344: Entscheidung in `Z2TargetRange.syncStep` (testbar). Ein aus der Sicherung wiederhergestellter Merker
+        // verhindert eine zweite Änderung des wiederhergestellten Tagesziels.
+        guard let step = Z2TargetRange.syncStep(plan: planStore.plan, range: range, protection: gate.protection,
+                                                alreadySynced: rangeTargetSynced, isToday: isToday) else { return }
         rangeTargetSynced = true
-        guard let next = Z2TargetRange.synced(plan: plan, range: range, protection: gate.protection) else { return }
+        guard let next = step.plan else { return }
         planStore.pendingReason = .kcal
         planStore.plan = next
-        // GP-0343 (H3): nie still; Tempo ist in `synced` schon passend gesetzt.
+        // GP-0343 (H3): nie still; Tempo ist in `synced` schon passend gesetzt. Die Karte steht in `balanceCard`, aus der
+        // diese Angleichung aufgerufen wird (`step.showsNote`).
         rangeSyncNote = true
     }
 

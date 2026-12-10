@@ -9,6 +9,8 @@ import SwiftUI
 /// - Nr. 62: Portionen als Zahl, wahlweise als Bruch (ganze Zahl plus ¼, ⅓, ½, ⅔, ¾) oder als Dezimalzahl.
 /// Reine Regeln ohne Oberfläche. Stufe 2 nur über `SurfaceStyle.isStage2(defaults:)`, nie über den rohen Schlüssel.
 enum Z2SearchExtras {
+    /// Gemerkte Stückzahl-Art (Bruch/Dezimal, `@AppStorage` in `Z2SearchExtrasViews`); Löschen und Sicherung (GP-0344).
+    static let modeStorageKey = "gp131.portion.mode"
     static func isOn(defaults: UserDefaults = .standard, fallback: Bool = SurfaceStyle.stage2Default) -> Bool {
         NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults, fallback: fallback)
     }
