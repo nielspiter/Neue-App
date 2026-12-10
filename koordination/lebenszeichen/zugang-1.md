@@ -265,3 +265,4 @@
 - 10.12.2026 07:14 UTC: E grün (Lauf 48490027428), PR 603. F, G, H gebaut und geprüft; warten auf Zusammenführen von E und Go.
 - 2026-12-10 07:18 UTC Zugang 1 (Koordination): Wiederwert Bündel E grün (48490027428), PR 603 eingefädelt (e4wcma f7a94aa3); Go für einen gemeinsamen Lauf F+G+H. Wächter angestoßen, keine neuen Einträge in an-ersten-zugang.md. GainPlate wartet auf die Entscheidung des Inhabers zum Prüflauf.
 - 10.12.2026 07:20 UTC: Lauf F+G+H 48494747809 gestartet 07:20 UTC auf 679e8335c (Stapel auf f7a94aa3, Gesamtprüfung: vier kleine Befunde behoben, einer mit Grund). Entwurf Scharfschalten abgelegt.
+- 10.12.2026 07:23 UTC: Bündel I (WW-0246–0247) gebaut (2e89fa315), Vorprüfung läuft. Drittes Paket entfällt: alle „teilweise“-Punkte im Soll-Abgleich warten auf Entscheidung, Schlüssel oder Formular-Fotos. Lauf F+G+H 48494747809 läuft.
