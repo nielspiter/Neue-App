@@ -80,13 +80,13 @@ struct NewTodayView: View {
         NavigationStack {
             List {
                 if Z2TodayHead.isOn() {
-                    // GP-0298 (Rückmeldung Niels 9.12., Teil 1): oben Wortmarke mit Kalender-Symbol, darunter zuerst die
-                    // Wochenleiste (Tag wählen, für den man einträgt), dann eine kurze Datumszeile und die Foto-Karten.
+                    // GP-0298 (Rückmeldung Niels 9.12., Teil 1): Kopf, darunter die Wochenleiste (Tag wählen, für den man
+                    // einträgt), dann die Foto-Karten.
+                    // GP-0346 (Video „Mein Film 7“, Paket 1): eine Kopfzeile mit „Heute“ und Datum links, Kalender-Symbol und
+                    // GainPlate-Zeichen rechts; die eigene Datumszeile unter der Leiste entfällt.
                     topBar
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                     calendarRow
-                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
-                    dayLine
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                     if Z2CardBook.isOn() { pendingCards }
                 } else {
@@ -398,6 +398,7 @@ struct NewTodayView: View {
 
     // MARK: Kopf
 
+    /// Alter Kopf (GP-0293): gilt nur ohne `Z2TodayHead`; mit dem neuen Kopf steht alles in `topBar`.
     private var header: some View {
         HStack(alignment: .top, spacing: style.spacing.s) {
             VStack(alignment: .leading, spacing: style.spacing.xs) {
@@ -462,14 +463,20 @@ struct NewTodayView: View {
         }
     }
 
-    /// Ganz oben: Wortmarke, daneben das Kalender-Symbol (klappt den Monat auf und wieder zu), rechts die Serie.
+    /// GP-0346 (Paket 1): eine Kopfzeile. Links „Heute, Mittwoch, 9. Dezember“ als Überschrift (daneben die Serie),
+    /// rechts das Kalender-Symbol (klappt den Monat auf und wieder zu) und das GainPlate-Zeichen. Bei größter Schrift
+    /// steht der Titel über dem Kalender-Symbol und darf umbrechen; das Zeichen (nur Schmuck) bleibt dann weg.
     private var topBar: some View {
-        HStack(alignment: .center, spacing: style.spacing.xs) {
-            if !typeSize.isAccessibilitySize { Z2HeaderMark() }
-            if calendarOn { calendarToggle }
-            Spacer(minLength: style.spacing.s)
-            if !previewHome, showsStreak {
-                Z2StreakChip(dates: visibleMeals.map(\.date))
+        Z2TwoPart(alignment: .center, spacing: style.spacing.xs, minGap: style.spacing.s) {
+            titleWithStreak
+                .layoutPriority(1)
+        } trailing: {
+            HStack(alignment: .center, spacing: style.spacing.xs) {
+                if calendarOn { calendarToggle }
+                if !typeSize.isAccessibilitySize {
+                    Z2HeaderMark()
+                        .accessibilityHidden(true)
+                }
             }
         }
         .onAppear {
@@ -505,12 +512,12 @@ struct NewTodayView: View {
                              hidden: streakHidden)
     }
 
-    /// Kurze Datumszeile unter der Wochenleiste („Heute, Mittwoch, 9. Dezember“).
-    /// GP-0321 (Vorschau „Startseite Platz 1“): Serie rechts neben der Datumszeile statt in der Kopfzeile.
-    private var dayLine: some View {
-        HStack(alignment: .firstTextBaseline, spacing: style.spacing.s) {
+    /// Titel der Kopfzeile mit der Serie gleich daneben (GP-0321: so auch in der Vorschau „Startseite Platz 1“).
+    /// Bei größter Schrift steht die Serie unter dem Titel.
+    private var titleWithStreak: some View {
+        Z2XxlStack(alignment: .firstTextBaseline, spacing: style.spacing.s) {
             dayLineText
-            if previewHome, showsStreak {
+            if showsStreak {
                 Z2StreakChip(dates: visibleMeals.map(\.date))
             }
         }
@@ -522,7 +529,6 @@ struct NewTodayView: View {
             .font(.title3.weight(.bold))
             .foregroundColor(style.primaryText.color)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
     }
 

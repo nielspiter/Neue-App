@@ -32,6 +32,30 @@ final class Z2Gp0298TodayHeadTests: XCTestCase {
         XCTAssertTrue(Z2CalendarZoom.yearOn(defaults: d))
     }
 
+    /// GP-0346 (Paket 1): eine Kopfzeile – Titel links, nach dem Platzhalter Kalender-Symbol und GainPlate-Zeichen rechts;
+    /// die eigene Datumszeile unter der Wochenleiste entfällt.
+    func testTopBarHasTitleLeftAndMarkRight() throws {
+        let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let today = try String(contentsOf: app.appendingPathComponent("Sources/Views/NewTodayView.swift"), encoding: .utf8)
+        let start = try XCTUnwrap(today.range(of: "private var topBar: some View {"))
+        let end = try XCTUnwrap(today.range(of: "private var calendarToggle: some View {", range: start.upperBound..<today.endIndex))
+        let bar = String(today[start.upperBound..<end.lowerBound])
+        let title = try XCTUnwrap(bar.range(of: "titleWithStreak"))
+        let trailing = try XCTUnwrap(bar.range(of: "} trailing: {"), "Z2TwoPart setzt den Platzhalter zwischen die Teile")
+        let toggle = try XCTUnwrap(bar.range(of: "if calendarOn { calendarToggle }"))
+        let mark = try XCTUnwrap(bar.range(of: "Z2HeaderMark()"))
+        XCTAssertLessThan(title.lowerBound, trailing.lowerBound, "Titel links")
+        XCTAssertLessThan(trailing.lowerBound, toggle.lowerBound, "Kalender rechts")
+        XCTAssertLessThan(toggle.lowerBound, mark.lowerBound, "Zeichen ganz rechts")
+        XCTAssertTrue(bar.contains("if !typeSize.isAccessibilitySize {"), "bei größter Schrift ohne Zeichen")
+        XCTAssertTrue(bar.contains(".accessibilityHidden(true)"), "Zeichen ist Schmuck")
+        // Der Platzhalter steht in `Z2TwoPart` zwischen den beiden Teilen.
+        let layout = try String(contentsOf: app.appendingPathComponent("Sources/Z2XxlLayout.swift"), encoding: .utf8)
+        XCTAssertTrue(layout.contains("leading()\n                Spacer(minLength: minGap)\n                trailing()"))
+        XCTAssertFalse(today.contains("private var dayLine: some View"), "keine eigene Datumszeile mehr")
+        XCTAssertTrue(today.contains(".accessibilityAddTraits(.isHeader)"))
+    }
+
     func testTextsExist() {
         for key in ["gp298.calendar.hint", "gp298.dayLine.today", "gp298.header.hint"] {
             XCTAssertNotEqual(T(key), key, key)
