@@ -256,3 +256,4 @@
 - 2026-12-10 05:45 UTC Zugang 1 (Koordination): Wiederwert Bündel B grün (48477946709), PR 599 eingefädelt (e4wcma 8c7a2643, mit Fix zu WW-0215); Go für Bündel C. GainPlate wartet auf die Entscheidung des Inhabers zum Prüflauf.
 - 2026-12-10T06:10Z · Dauerlauf Wiederwert: PR 599 eingefädelt; Bündel C grün (48482004240), PR 600; D bereit; Restkontingent nicht ablesbar
 - 2026-12-10 06:15 UTC Zugang 1 (Koordination): Wiederwert Bündel C grün (48482004240), PR 600 eingefädelt (e4wcma 47dab21d); Go für Bündel D mit Rundgang-Fristen als Mitfahrer. Morgen-Meldung an den Inhaber gesendet. GainPlate wartet auf seine Entscheidung zum Prüflauf.
+- 2026-12-10T06:44Z · Dauerlauf Wiederwert: PR 600 eingefädelt; Bündel D grün (48485798611), PR 601; E bereit; Restkontingent nicht ablesbar
