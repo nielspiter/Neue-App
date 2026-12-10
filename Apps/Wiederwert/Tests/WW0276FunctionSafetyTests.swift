@@ -206,6 +206,61 @@ final class WW0276FunctionSafetyTests: XCTestCase {
         }
     }
 
+    // MARK: Nachprüfung (Prüfung 37dc3ed62)
+
+    /// Nr. 1: Verneinte Aussagen im Titel bleiben ganz.
+    func testNegatedTitleIsNotMutilated() throws {
+        XCTAssertEqual(Selling.removingFunctionClaims(fromTitle: "Radio funktioniert nicht"), "Radio funktioniert nicht")
+        XCTAssertEqual(Selling.removingFunctionClaims(fromTitle: "Lampe nicht getestet"), "Lampe nicht getestet")
+        XCTAssertEqual(Selling.removingFunctionClaims(fromTitle: "Radio voll funktionsfähig"), "Radio")
+        let radio = try item(category: "Radio", title: "Radio funktioniert nicht", description: "Altes Radio. Privatverkauf.")
+        XCTAssertEqual(text(radio).title, "Radio funktioniert nicht")
+    }
+
+    /// Nr. 2a: Eine Verneinung anderswo im Satz rettet keine Behauptung; nur direkt am Funktionswort zählt sie.
+    func testNegationMustTouchTheClaim() {
+        for claim in ["Funktioniert einwandfrei und hat keine Kratzer.", "Works perfectly with no issues.", "Läuft super, nie Probleme"] {
+            XCTAssertTrue(Selling.claimsFunction(claim), claim)
+        }
+        for honest in ["Funktioniert nicht.", "Funktioniert leider nicht mehr.", "Nicht getestet.", "It isn't working.",
+                       "Not fully functional.", "Not tested.", "Getestet und funktioniert nicht."] {
+            XCTAssertFalse(Selling.claimsFunction(honest), honest)
+        }
+    }
+
+    /// Nr. 2b: Eingeschränkte Aussagen sind ehrlich und bleiben, samt Mangel nach „aber“.
+    func testLimitedStatementsStay() throws {
+        for honest in ["Funktioniert nur noch auf Stufe 1.", "Funktioniert teilweise.", "Funktioniert eingeschränkt.",
+                       "Only partly works.", "Funktioniert, aber der Timer klemmt."] {
+            XCTAssertFalse(Selling.claimsFunction(honest), honest)
+        }
+        let toaster = try item(category: "Toaster", title: "Toaster",
+                               description: "Toaster in Weiß. Funktioniert, aber der Timer klemmt. Läuft einwandfrei. Privatverkauf.")
+        let listing = text(toaster).text
+        XCTAssertTrue(listing.contains("Funktioniert, aber der Timer klemmt."), listing)
+        XCTAssertFalse(listing.contains("Läuft einwandfrei"), listing)
+        XCTAssertTrue(listing.contains(untested), listing)
+    }
+
+    /// Nr. 2c: Typografischer Apostroph wie gerader.
+    func testTypographicApostrophe() {
+        XCTAssertFalse(Selling.claimsFunction("It isn\u{2019}t working."))
+        XCTAssertFalse(Selling.claimsFunction("Doesn\u{2019}t work, not tested."))
+        XCTAssertTrue(Selling.claimsFunction("It\u{2019}s working."))
+    }
+
+    /// Nr. 3: Fahrrad-Kindersitz ohne Autositz-Norm, Sitzerhöhung nur mit Auto-Bezug, Spielzeughelm und Helm-Zubehör ohne Hinweis.
+    func testChildSeatAndHelmetEdgeCases() throws {
+        XCTAssertEqual(Selling.safetyNotes(try item(category: "Fahrradkindersitz", title: "Fahrradkindersitz hinten", description: "")), [])
+        XCTAssertEqual(Selling.safetyNotes(try item(category: "Kindersitz", title: "Fahrrad-Kindersitz hinten", description: "")), [])
+        XCTAssertEqual(Selling.safetyNotes(try item(category: "Child seat", title: "Bike child seat", description: "")), [])
+        XCTAssertEqual(Selling.safetyNotes(try item(category: "Sitzerhöhung", title: "Sitzerhöhung", description: "")), [])
+        XCTAssertEqual(Selling.safetyNotes(try item(category: "Sitzerhöhung", title: "Sitzerhöhung Auto Isofix", description: "")), [.childSeat])
+        XCTAssertEqual(Selling.safetyNotes(try item(category: "Spielzeughelm", title: "Spielzeughelm Ritter", description: "")), [])
+        XCTAssertEqual(Selling.safetyNotes(try item(category: "Spielzeug", title: "Ritterhelm aus Plastik, Spielzeug", description: "")), [])
+        XCTAssertEqual(Selling.safetyNotes(try item(category: "Unterziehmütze", title: "Unterziehmütze für Skihelm", description: "")), [])
+    }
+
     // MARK: Wortlaut beider Sprachen (direkt aus den .strings gelesen)
 
     private func strings(_ lang: String) throws -> Bundle {

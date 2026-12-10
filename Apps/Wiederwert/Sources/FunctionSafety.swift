@@ -5,6 +5,8 @@ import Foundation
 /// 1. Elektro- und Elektronikgeräte: „funktioniert“, „voll funktionsfähig“, „works“ usw. steht nur im Text, wenn der
 ///    Verkäufer die Funktion selbst bestätigt hat (Angabe "function" in `confirmed`, wie Material oder Marke). Sonst
 ///    entfällt der Satz mit der Behauptung (wie bei unbelegtem Material) und die Zeile „Funktion nicht geprüft“ steht im Text.
+///    Ehrliche Aussagen bleiben: verneint („funktioniert nicht“, „not tested“) oder eingeschränkt („nur auf Stufe 1“,
+///    „Funktioniert, aber der Timer klemmt“).
 /// 2. Kindersitze fürs Auto und Helme: immer ein fester, kurzer Sicherheitshinweis (kein Versprechen, nur was der
 ///    Verkäufer nicht bestätigen kann und was der Käufer selbst prüfen sollte).
 ///
@@ -23,13 +25,31 @@ enum SafetyNote: String, CaseIterable, Equatable {
 }
 
 /// Eine Wortregel: trifft ein Wort genau, über sein Ende (deutsche Zusammensetzungen) oder seinen Anfang;
-/// `phrases` gelten im ganzen Text (klein geschrieben, mit Bindestrich), `unless` schließt Wortenden aus.
+/// `phrases` gelten als ganze Wörter im Text (klein geschrieben, mit Bindestrich), `unless` schließt Wörter aus, die so
+/// anfangen oder enden; `blockers` (Wortanfänge) irgendwo in Art oder Name heben die Regel ganz auf („Fahrradkindersitz“).
 struct SafetyWordRule {
-    var exact: Set<String> = []
-    var suffixes: [String] = []
-    var prefixes: [String] = []
-    var phrases: [String] = []
-    var unless: [String] = []
+    let exact: Set<String>
+    let suffixes: [String]
+    let prefixes: [String]
+    let unless: [String]
+    let blockers: [String]
+    /// Alle Wendungen in einem einmal übersetzten Ausdruck (WW-0276 Prüfung Nr. 4: nicht bei jedem Aufruf neu).
+    private let phraseRegex: NSRegularExpression?
+
+    init(exact: Set<String> = [], suffixes: [String] = [], prefixes: [String] = [], phrases: [String] = [],
+         unless: [String] = [], blockers: [String] = []) {
+        self.exact = exact
+        self.suffixes = suffixes
+        self.prefixes = prefixes
+        self.unless = unless
+        self.blockers = blockers
+        if phrases.isEmpty {
+            phraseRegex = nil
+        } else {
+            let alternatives = phrases.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
+            phraseRegex = try? NSRegularExpression(pattern: "(?<![\\p{L}\\p{N}])(" + alternatives + ")(?![\\p{L}\\p{N}])")
+        }
+    }
 
     func matches(word: String) -> Bool {
         if unless.contains(where: { word.hasSuffix($0) || word.hasPrefix($0) }) { return false }
@@ -40,13 +60,14 @@ struct SafetyWordRule {
 
     func matches(text: String) -> Bool {
         let lower = text.lowercased()
-        // Wendungen nur als ganze Wörter („usb“ ja, „Busbahnhof“ nein).
-        let phraseHit = phrases.contains { phrase in
-            let pattern = "(?<![\\p{L}\\p{N}])" + NSRegularExpression.escapedPattern(for: phrase) + "(?![\\p{L}\\p{N}])"
-            return lower.range(of: pattern, options: .regularExpression) != nil
-        }
-        if phraseHit { return true }
+        if let phraseRegex, phraseRegex.firstMatch(in: lower, range: NSRange(lower.startIndex..., in: lower)) != nil { return true }
         return Selling.safetyWords(lower).contains { matches(word: $0) }
+    }
+
+    /// Nennt der Text ein Wort, das die Regel aufhebt?
+    func isBlocked(by text: String) -> Bool {
+        guard !blockers.isEmpty else { return false }
+        return Selling.safetyWords(text).contains { word in blockers.contains { word.hasPrefix($0) } }
     }
 }
 
@@ -81,25 +102,33 @@ extension Selling {
         // „elektrische Zahnbürste“ trifft über „elektr“.
         unless: ["akkust"])
 
-    /// Kindersitze fürs Auto (auch Babyschale, Sitzerhöhung).
+    /// Kindersitze fürs Auto (auch Babyschale, Reboarder). Fahrrad-Kindersitze haben keine Autositz-Norm (ECE R44/R129):
+    /// Sie bekommen diesen Hinweis nicht. Eine Sitzerhöhung zählt nur mit Auto-Bezug (`isCarBooster`).
     static let childSeatRule = SafetyWordRule(
-        exact: ["kindersitz", "autokindersitz", "kinderautositz", "autositz", "babyschale", "reboarder", "sitzerhöhung",
-                "carseat", "kindersitze", "babyschalen"],
-        suffixes: ["kindersitz", "kindersitze", "babyschale", "sitzerhöhung"],
-        phrases: ["car seat", "car-seat", "booster seat", "maxi-cosi", "maxi cosi", "baby seat", "child seat", "infant seat"])
+        exact: ["kindersitz", "autokindersitz", "kinderautositz", "autositz", "babyschale", "reboarder", "carseat",
+                "kindersitze", "babyschalen", "autositzerhöhung"],
+        suffixes: ["kindersitz", "kindersitze", "babyschale", "autositzerhöhung"],
+        phrases: ["car seat", "car-seat", "booster seat", "maxi-cosi", "maxi cosi", "baby seat", "child seat", "infant seat"],
+        blockers: ["fahrrad", "rad", "bike", "bicycle", "velo"])
 
-    /// Helme (Fahrrad, Ski, Reiten, Motorrad). „Wilhelm“ und „Schelm“ sind keine Helme.
+    /// Wörter, die eine „Sitzerhöhung“ zum Kindersitz fürs Auto machen.
+    private static let carWords: [String] = ["auto", "kfz", "car", "isofix", "pkw"]
+
+    /// Helme (Fahrrad, Ski, Reiten, Motorrad). „Wilhelm“ und „Schelm“ sind keine Helme, Spielzeug- und Kostümhelme
+    /// schützen nicht und bekommen keinen Hinweis.
     static let helmetRule = SafetyWordRule(
         exact: ["helm", "helme", "helmet", "helmets"],
         suffixes: ["helm", "helme", "helmet", "helmets"],
-        unless: ["wilhelm", "schelm"])
+        unless: ["wilhelm", "schelm", "spielzeug", "toy", "kostüm", "faschings"],
+        blockers: ["spielzeug", "toy", "kostüm", "costume", "verkleidung", "fasching", "karneval"])
 
     /// Letzte Wörter der Art, bei denen es um Zubehör, Bild oder Kleidung geht, nicht um das Gerät selbst
-    /// („Laptop bag“, „Kamera Tasche“, „Handyhülle“, „Nintendo T-Shirt“, „Buch“).
+    /// („Laptop bag“, „Kamera Tasche“, „Handyhülle“, „Buch“, „Unterziehmütze für Skihelm“).
     static let accessoryHeads: [String] = [
         "tasche", "taschen", "bag", "bags", "hülle", "hüllen", "case", "cover", "etui", "halter", "halterung", "holder",
         "ständer", "stand", "folie", "rucksack", "backpack", "sleeve", "armband", "strap", "buch", "book", "poster", "figur",
-        "figure", "spiel", "game", "tasse", "mug", "becher", "aufkleber", "sticker", "bezug", "schoner"
+        "figure", "spiel", "game", "tasse", "mug", "becher", "aufkleber", "sticker", "bezug", "schoner", "mütze", "visier",
+        "visor", "polster", "liner", "sturmhaube"
     ]
 
     /// Wörter eines Textes, klein geschrieben, nur Buchstaben und Ziffern.
@@ -107,7 +136,7 @@ extension Selling {
         text.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
     }
 
-    /// Ist das letzte Wort der Art Zubehör (Tasche, Hülle, Buch …)? Dann gilt das Teil nicht als Gerät oder Sitz.
+    /// Ist das letzte Wort der Art Zubehör (Tasche, Hülle, Buch …)? Dann gilt das Teil nicht als Gerät, Sitz oder Helm.
     private static func namesAccessory(_ category: String) -> Bool {
         guard let head = safetyWords(category).last else { return false }
         return accessoryHeads.contains { head.hasSuffix($0) }
@@ -116,6 +145,7 @@ extension Selling {
     /// Trifft die Regel die Art (`item.category`) oder, wenn die Art nichts sagt und kein Kleidungsstück nennt, den Namen?
     private static func safetyRuleMatches(_ rule: SafetyWordRule, _ analysis: ResaleAnalysis, fashionBlocks: Bool) -> Bool {
         let category = analysis.item.category.trimmingCharacters(in: .whitespacesAndNewlines)
+        if rule.isBlocked(by: category + " " + analysis.item.title) { return false }
         if !category.isEmpty {
             if namesAccessory(category) { return false }
             if rule.matches(text: category) { return true }
@@ -123,6 +153,15 @@ extension Selling {
             if fashionBlocks, PlatformCategory.suggestedKind(category: category) != nil { return false }
         }
         return rule.matches(text: analysis.item.title)
+    }
+
+    /// „Sitzerhöhung“ nur mit Auto-Bezug in Art oder Name („Auto-Sitzerhöhung“, „Sitzerhöhung Isofix“).
+    private static func isCarBooster(_ analysis: ResaleAnalysis) -> Bool {
+        let category = analysis.item.category.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !category.isEmpty, namesAccessory(category) { return false }
+        let words = safetyWords(category + " " + analysis.item.title)
+        guard words.contains(where: { $0.hasSuffix("sitzerhöhung") }) else { return false }
+        return words.contains { word in carWords.contains { word.hasPrefix($0) } }
     }
 
     // MARK: Erkennung
@@ -135,7 +174,7 @@ extension Selling {
     /// Feste Sicherheitshinweise für dieses Teil (Kindersitz, Helm); leer bei allen anderen.
     static func safetyNotes(_ analysis: ResaleAnalysis) -> [SafetyNote] {
         var notes: [SafetyNote] = []
-        if safetyRuleMatches(childSeatRule, analysis, fashionBlocks: false) { notes.append(.childSeat) }
+        if safetyRuleMatches(childSeatRule, analysis, fashionBlocks: false) || isCarBooster(analysis) { notes.append(.childSeat) }
         if safetyRuleMatches(helmetRule, analysis, fashionBlocks: false) { notes.append(.helmet) }
         return notes
     }
@@ -145,36 +184,79 @@ extension Selling {
         !confirmed.contains(functionFactID) && isElectrical(analysis)
     }
 
-    // MARK: Behauptungen
+    // MARK: Behauptungen (Ausdrücke einmal übersetzt)
 
     /// „funktioniert“, „voll funktionsfähig“, „funktionstüchtig“, „läuft einwandfrei“, „getestet“, „works“, „fully functional“ …
-    private static let functionClaimPattern =
+    private static let functionClaimRegex = try? NSRegularExpression(pattern:
         "(?i)(?<![\\p{L}])(funktionier\\p{L}*|funktionsfähig\\p{L}*|funktionstüchtig\\p{L}*|funktionsbereit\\p{L}*"
         + "|voll\\s+funktion\\p{L}*|funktion\\s+(ist\\s+)?(einwandfrei|tadellos|gegeben|top|ok|okay|in\\s+ordnung)"
         + "|läuft\\s+(einwandfrei|tadellos|problemlos|perfekt|super|top|gut)|getestet"
         + "|works|working|worked|functional|functioning|fully\\s+operational|operational|tested"
-        + "|runs\\s+(perfectly|fine|well|great))(?![\\p{L}])"
+        + "|runs\\s+(perfectly|fine|well|great))(?![\\p{L}])")
 
-    /// Verneinung oder Mangel im selben Satz („funktioniert nicht“, „not working“, „defekt“): Das ist keine Behauptung,
-    /// sondern ein ehrlicher Hinweis und bleibt stehen.
-    private static let functionNegationPattern =
-        "(?i)(?<![\\p{L}])(nicht|kein|keine|keinen|nie|not|no|never|defekt\\p{L}*|defective|broken|kaputt\\p{L}*"
-        + "|untested|ungetestet|ungeprüft|unbekannt|unknown)(?![\\p{L}])|n't"
+    /// Im Titel mit Verstärker davor („voll funktionsfähig“, „fully working“), damit nichts Halbes stehen bleibt.
+    private static let titleClaimRegex = try? NSRegularExpression(pattern:
+        "(?i)(?<![\\p{L}])((voll|fully|100\\s*%)\\s+)?(funktionier\\p{L}*|funktionsfähig\\p{L}*|funktionstüchtig\\p{L}*"
+        + "|getestet|functional|functioning|working|works|tested)(?![\\p{L}])")
 
-    /// Satzteile: getrennt an Satzzeichen, Zeilenumbruch und „aber“/„but“. Die Verneinung zählt nur im selben Satzteil
-    /// („Keine Kratzer, funktioniert einwandfrei“ behauptet die Funktion; „Funktioniert nicht“ nicht).
-    private static func clauses(_ text: String) -> [String] {
-        text.replacingOccurrences(of: "(?i)\\s(aber|but)\\s", with: ",", options: .regularExpression)
-            .split(whereSeparator: { ".!?,;:\n–—".contains($0) })
+    /// Wörter, die ein Funktionswort direkt davor oder danach verneinen.
+    private static let negationWords: Set<String> = [
+        "nicht", "nie", "niemals", "kaum", "not", "never", "no", "cannot", "hardly", "nichts", "untested", "ungetestet",
+        "ungeprüft", "unbekannt", "unknown", "defective", "broken"
+    ]
+    private static let negationPrefixes: [String] = ["kein", "defekt", "kaputt"]
+
+    /// Einschränkungen: Ein Satz mit einem dieser Wörter ist eine ehrliche Teilaussage („nur noch auf Stufe 1“,
+    /// „Funktioniert, aber der Timer klemmt“) und bleibt ganz stehen.
+    private static let limitingWords: Set<String> = [
+        "aber", "jedoch", "nur", "teilweise", "eingeschränkt", "bedingt", "manchmal", "zeitweise", "but", "however", "only",
+        "partly", "partially", "sometimes", "limited"
+    ]
+
+    /// Wörter mit Apostroph (gerade oder typografisch), klein geschrieben.
+    private static func plainWords(_ text: String) -> [String] {
+        text.lowercased()
+            .replacingOccurrences(of: "’", with: "'")
+            .split(whereSeparator: { !$0.isLetter && !$0.isNumber && $0 != "'" })
             .map(String.init)
     }
 
-    /// Behauptet der Text, dass das Gerät funktioniert (in einem Satzteil ohne Verneinung)?
-    static func claimsFunction(_ text: String) -> Bool {
-        clauses(text).contains { clause in
-            clause.range(of: functionClaimPattern, options: .regularExpression) != nil
-                && clause.range(of: functionNegationPattern, options: .regularExpression) == nil
+    private static func isNegation(_ word: String) -> Bool {
+        negationWords.contains(word) || word.hasSuffix("n't") || negationPrefixes.contains { word.hasPrefix($0) }
+    }
+
+    private static func hasLimitation(_ text: String) -> Bool {
+        plainWords(text).contains { limitingWords.contains($0) }
+    }
+
+    /// Satzteile: getrennt an Satzzeichen und Zeilenumbruch. Die Verneinung gilt nur im selben Satzteil.
+    private static func clauses(_ text: String) -> [String] {
+        text.split(whereSeparator: { ".!?,;:\n–—".contains($0) }).map(String.init)
+    }
+
+    /// Funktionswörter eines Satzteils, je mit „verneint“: zwei Wörter davor oder danach verneinen es
+    /// („funktioniert nicht“, „nicht getestet“, „isn't working“, „not fully functional“, „funktioniert leider nicht“).
+    private static func claims(in clause: String) -> [Bool] {
+        guard let regex = functionClaimRegex else { return [] }
+        let ns = clause as NSString
+        return regex.matches(in: clause, range: NSRange(location: 0, length: ns.length)).map { match in
+            let before = plainWords(ns.substring(to: match.range.location)).suffix(2)
+            let after = plainWords(ns.substring(from: match.range.location + match.range.length)).prefix(2)
+            return (Array(before) + Array(after)).contains(where: isNegation)
         }
+    }
+
+    /// Behauptet dieser Satz die Funktion? Nur, wenn ein Funktionswort unverneint dasteht, keines verneint ist
+    /// („Getestet und funktioniert nicht“ ist ein Mangel) und keine Einschränkung im Satz steht.
+    private static func sentenceClaimsFunction(_ sentence: String) -> Bool {
+        let found = clauses(sentence).flatMap { claims(in: $0) }
+        guard found.contains(false), !found.contains(true) else { return false }
+        return !hasLimitation(sentence)
+    }
+
+    /// Behauptet der Text (Satz für Satz), dass das Gerät funktioniert?
+    static func claimsFunction(_ text: String) -> Bool {
+        text.split(whereSeparator: { ".!?\n".contains($0) }).contains { sentenceClaimsFunction(String($0)) }
     }
 
     /// Ein Satz der Beschreibung entfällt, wenn er für ein Gerät ohne Bestätigung die Funktion behauptet.
@@ -182,19 +264,19 @@ extension Selling {
         claimsFunction(sentence) && needsFunctionNote(analysis, confirmed: confirmed)
     }
 
-    /// Titel ohne Funktions-Behauptung („Toaster voll funktionsfähig“ → „Toaster“). Aufgeräumt wird danach in `safeTitle`.
+    /// Titel ohne Funktions-Behauptung („Toaster voll funktionsfähig“ → „Toaster“). Verneinte oder eingeschränkte
+    /// Aussagen („Radio funktioniert nicht“, „Lampe nicht getestet“) bleiben unangetastet. Aufgeräumt wird in `safeTitle`.
     static func removingFunctionClaims(fromTitle title: String) -> String {
-        let pattern = "(?i)(?<![\\p{L}])((voll|fully|100\\s*%)\\s+)?(funktionier\\p{L}*|funktionsfähig\\p{L}*|funktionstüchtig\\p{L}*"
-            + "|getestet|functional|functioning|working|works|tested)(?![\\p{L}])"
-        let removed = title.replacingOccurrences(of: pattern, with: " ", options: .regularExpression)
+        guard claimsFunction(title), let regex = titleClaimRegex else { return title }
+        let ns = title as NSString
+        let removed = regex.stringByReplacingMatches(in: title, range: NSRange(location: 0, length: ns.length), withTemplate: " ")
         return removed.split(separator: " ").joined(separator: " ")
     }
 
     /// Suchwort mit Funktions-Behauptung („#funktioniert“) entfällt bei einem Gerät ohne Bestätigung.
     static func dropsFunctionHashtag(_ tag: String, analysis: ResaleAnalysis, confirmed: Set<String>) -> Bool {
-        let plain = tag.replacingOccurrences(of: "#", with: "")
-        let claim = plain.range(of: functionClaimPattern, options: .regularExpression) != nil
-            || plain.lowercased().hasPrefix("funktion")
+        let plain = tag.replacingOccurrences(of: "#", with: "").lowercased()
+        let claim = plain.hasPrefix("funktion") || claimsFunction(plain)
         return claim && needsFunctionNote(analysis, confirmed: confirmed)
     }
 
