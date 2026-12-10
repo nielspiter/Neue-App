@@ -290,3 +290,4 @@
 - 10.12.2026 10:20 UTC: Sechste Runde „Verkauft und danach“ abgelegt. Gesamtprüfung M läuft.
 - 10.12.2026 10:26 UTC: N0 (WW-0256) gebaut und geprüft (ee6ad14da). Lauf M 48524352531 läuft.
 - 10.12.2026 10:40 UTC: N (WW-0257–0260) gebaut und geprüft (31abad536). Lauf M 48524352531 läuft.
+- 10.12.2026 10:54 UTC: O (WW-0261–0264) gebaut und geprüft (549e93fe3). Warteschlange: Lauf M läuft, dann N0, N, O auf Go.
