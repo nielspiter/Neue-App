@@ -272,6 +272,7 @@ extension BoerseField: Identifiable {
 struct AfterEditCard: View {
     @Bindable var item: ClosetItem
     @AppStorage(Selling.showPriceKey) private var showPrice = true
+    @Environment(\.modelContext) private var context
 
     var body: some View {
         let rows = AfterEditList.rows(for: item, boersen: BoerseSetup.load().chosen, photos: item.photoFingerprint) { id in
@@ -289,7 +290,26 @@ struct AfterEditCard: View {
                     if !row.detail.isEmpty {
                         Text(row.detail).textRole(.note).foregroundStyle(Color.quietText).fixedSize(horizontal: false, vertical: true)
                     }
-                    if let title = row.actionTitle, row.action != .updateViaBoerse {
+                    // WW-0228: Verkauft, aber bei dieser Börse noch übergeben oder online: dort löschen (Doppelverkauf).
+                    // Im Verkaufsblatt als „nicht mehr online“ abgewählt: nicht noch einmal bitten (beide Stellen gleich).
+                    if item.stage.isSold, AfterEditCard.mustDelete(item.stand(on: row.boerse).kind),
+                       AfterEditCard.stillOnlineAfterSale(item, row.boerse) {
+                        // Börsen ohne eigene Verkaufs-Plattform kann das Verkaufsblatt nicht als „verkauft dort“ führen:
+                        // dann vorsichtiger Satz (vielleicht wurde genau dort verkauft).
+                        let platform = ListingPlatform(rawValue: row.boerse.rawValue)
+                        Text(platform == nil ? T("after.sold.deleteMaybe", row.name) : T("after.sold.delete", row.name))
+                            .textRole(.bodyStrong).foregroundStyle(Color.openText)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button(T("after.sold.deleted")) {
+                            // Auch im Verkaufsblatt als gelöscht führen (beide Stellen gleich).
+                            if let platform, !SoldElsewhere.platforms(item.removedPlatformsRaw).contains(platform) {
+                                item.removedPlatformsRaw = SoldElsewhere.toggled(item.removedPlatformsRaw, platform)
+                            }
+                            item.recordRemoved(row.boerse, now: .now)
+                            try? context.save()
+                            Announce.say(T("after.sold.deleted.done", row.name))
+                        }
+                    } else if !item.stage.isSold, let title = row.actionTitle, row.action != .updateViaBoerse {
                         NavigationLink {
                             BoerseAssistantView(boerse: Boerse.find(row.boerse), item: item, confirmed: item.confirmedFacts,
                                                 edits: [:], editsOwner: item.id, onlyChanges: row.action == .applyChange)
@@ -306,6 +326,16 @@ struct AfterEditCard: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface()
+    }
+
+    /// WW-0228: Stände, bei denen nach einem Verkauf woanders noch eine Anzeige stehen kann.
+    static func mustDelete(_ kind: BoerseStand.Kind) -> Bool { kind == .handedOver || kind == .online }
+
+    /// Nach dem Verkauf: Steht die Börse im Verkaufsblatt noch als „online“? Börsen ohne eigene Verkaufs-Plattform kennt das
+    /// Blatt nicht; dort bleibt die (vorsichtige) Bitte.
+    static func stillOnlineAfterSale(_ item: ClosetItem, _ boerse: Boerse.ID) -> Bool {
+        guard let platform = ListingPlatform(rawValue: boerse.rawValue) else { return true }
+        return SoldElsewhere.others(of: item).contains(platform)
     }
 }
 

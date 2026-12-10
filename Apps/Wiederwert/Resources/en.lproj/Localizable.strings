@@ -1343,3 +1343,11 @@
 "assist.photosSwapped" = "Photos replaced";
 "assist.photosSwapped.done" = "Noted: the new photos are handed over.";
 "assist.photosToo" = "The photos are new too: replace them there as well.";
+/* WW-0227/0228: change on the marketplace, delete after sale (preview) */
+"assist.updated" = "Changed on %@";
+"assist.updated.done" = "Noted: the ad on %@ is up to date.";
+"after.sold.delete" = "Sold: delete the ad on %@, otherwise someone may still buy the item there.";
+"after.sold.deleted" = "Deleted there";
+"after.sold.deleted.done" = "Noted: ad on %@ deleted.";
+"assist.removedOnly" = "Since you handed it over to %1$@, this was dropped: %2$@. Delete it in your ad there.";
+"after.sold.deleteMaybe" = "Sold: if it was not sold on %@, delete the ad there, otherwise someone may still buy the item.";
