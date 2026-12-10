@@ -244,3 +244,4 @@
 - 2026-12-10T02:13Z · Dauerlauf Wiederwert: WW-0213–0216 grün (48450372378), PR 596; Restkontingent nicht ablesbar
 - 2026-12-10 02:15 UTC Zugang 1 (Koordination): Wiederwert PR 596 eingefädelt (e4wcma 088036e8, WW-0213 bis WW-0216). GainPlate wartet mit Bündel 3 und Folgepaketen (claude/gp-0334-vorschau 45597f0e, claude/gp-0341-zunehmen) auf die Entscheidung des Inhabers zum Prüflauf. Wächter angestoßen. Keine neuen Einträge in an-ersten-zugang.md.
 - 2026-12-10T02:22Z · Dauerlauf Wiederwert: PR 596 eingefädelt; Ablauf-Prüfung gemacht; WW-0217–0219 gebaut, ungeprüft; Restkontingent nicht ablesbar
+- 2026-12-10T02:35Z · Dauerlauf Wiederwert: Bündel B WW-0223–0226 gebaut und vorgeprüft; Läufe 0217–0219 und A laufen; Restkontingent nicht ablesbar
