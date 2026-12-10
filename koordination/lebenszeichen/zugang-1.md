@@ -315,3 +315,4 @@
 - 2026-12-10 15:14 UTC: Runde. Beide Bau-Stränge warten auf den Inhaber (kein Lauf, kein Anschieben); WW-Korrektur offline fertig (claude/konto1-ww-0271 = 3a903a202, quellwaechter 0, kernimport 0); keine neue Abgabe im Fragebogen, keine neuen Einträge an Zugang 1.
 - 2026-12-10 17:50 UTC: Große Überplanung: Messung 28 Mac-Läufe/636 Min., Regel ins Handbuch, Runden gestrafft (5× täglich, Schleife in Überplanung), Sammelzweig um Anpassung von Tagesbericht/Tageslauf gebeten.
 - 2026-12-10 19:14 UTC: Runde. Gewollter Halt hält (seit 18:00 UTC kein Lauf außer Wächter); keine neue Abgabe im Fragebogen, keine neuen Einträge an Zugang 1; drei Fragen beim Inhaber offen.
+- 2026-12-10 20:13 UTC: Inhaber: Ja zu GainPlate (ein Sammellauf, Testversion). GO an GainPlate erteilt; Apple-Kurzprüfung für fremde Tester nicht freigegeben. Wiederwert wartet.
