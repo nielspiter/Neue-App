@@ -1,12 +1,15 @@
 import Foundation
 
 /// Paket WW-0002 (Bauplan WW-1): Schalter für die nahe Fassung der Oberfläche (Stufe 1).
-/// App Store ab Werk AUS, TestFlight ab Werk EIN (`testDefault`). Solange er aus ist, bleibt die bisherige Oberfläche unverändert.
-/// Einschalten in Entwicklungs-Läufen: Startargument `-newSurface YES`.
+/// Seit WW-0273 (Stufe A) für alle EIN über `released`; ein gespeichertes `-newSurface NO` gilt dann nicht mehr (WW-0057).
+/// Vorher: App Store ab Werk AUS, TestFlight ab Werk EIN (`testDefault`). Solange er aus ist, bleibt die bisherige Oberfläche unverändert.
+/// Einschalten in Entwicklungs-Läufen (nur ohne Freigabe nötig): Startargument `-newSurface YES`.
 enum NewSurface {
     static let defaultsKey = "newSurface"
     /// Freigabe für alle. Erst nach Niels' Ja zur nahen Fassung (Bauplan, Offene Punkte Nr. 1).
-    static let released = false
+    /// WW-0273 (Scharfschalten Stufe A): an. Rückweg: wieder `false` setzen; gespeicherte Daten (SwiftData-Teile, Sicherung)
+    /// hängen nicht an diesem Schalter, beim Zurückschalten ändert sich nichts an ihnen.
+    static let released = true
 
     static var isOn: Bool { isOn(defaults: .standard) }
 

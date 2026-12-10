@@ -26,14 +26,19 @@ final class WW0047ResultHeadTests: XCTestCase {
         XCTAssertFalse(ResultHead.showsHeading(surfaceOn: false))
     }
 
-    func testSchalterAbWerkAusAlsoAlteOberflaeche() {
+    /// WW-0273 (Stufe A): ab Werk freigegeben, also neue Kopfzeile; ohne Freigabe (Rückweg) wieder die alte Oberfläche.
+    func testSchalterAbWerkAnAlsoNeueOberflaeche() {
         let suite = "WW0047ResultHeadTests"
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
         let on = NewSurface.isOn(defaults: defaults)
-        XCTAssertFalse(ResultHead.showsHeading(surfaceOn: on))
-        XCTAssertFalse(ResultHead.showsTopPutAway(surfaceOn: on, usable: true, handedOver: false))
-        XCTAssertFalse(ResultHead.sharesCardInMenu(surfaceOn: on, usable: true))
+        XCTAssertTrue(ResultHead.showsHeading(surfaceOn: on))
+        XCTAssertTrue(ResultHead.showsTopPutAway(surfaceOn: on, usable: true, handedOver: false))
+        XCTAssertTrue(ResultHead.sharesCardInMenu(surfaceOn: on, usable: true))
+        let back = NewSurface.isOn(defaults: defaults, released: false)
+        XCTAssertFalse(ResultHead.showsHeading(surfaceOn: back))
+        XCTAssertFalse(ResultHead.showsTopPutAway(surfaceOn: back, usable: true, handedOver: false))
+        XCTAssertFalse(ResultHead.sharesCardInMenu(surfaceOn: back, usable: true))
         defaults.removePersistentDomain(forName: suite)
     }
 

@@ -75,12 +75,14 @@ final class AfterSharePageTests: XCTestCase {
         XCTAssertFalse(AfterShare.showsOwnPage(surfaceOn: true, handedOver: true, usable: true, backToListing: true))
     }
 
-    func testSchalterIstAbWerkAus() {
+    /// WW-0273 (Stufe A): ab Werk an, die eigene Seite erscheint; ohne Freigabe (Rückweg) wieder die alte Fassung.
+    func testSchalterIstAbWerkAn() {
         let suite = "AfterSharePageTests"
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
-        XCTAssertFalse(NewSurface.isOn(defaults: defaults))
-        XCTAssertFalse(AfterShare.showsOwnPage(surfaceOn: NewSurface.isOn(defaults: defaults), handedOver: true, usable: true, backToListing: false))
+        XCTAssertTrue(NewSurface.isOn(defaults: defaults))
+        XCTAssertTrue(AfterShare.showsOwnPage(surfaceOn: NewSurface.isOn(defaults: defaults), handedOver: true, usable: true, backToListing: false))
+        XCTAssertFalse(AfterShare.showsOwnPage(surfaceOn: NewSurface.isOn(defaults: defaults, released: false), handedOver: true, usable: true, backToListing: false))
         defaults.removePersistentDomain(forName: suite)
     }
 

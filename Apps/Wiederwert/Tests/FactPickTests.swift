@@ -157,11 +157,13 @@ final class FactPickTests: XCTestCase {
         XCTAssertEqual(FactPick.applying(.change, field: .size, to: ["kind"]), ["kind"])
     }
 
-    /// Ab Werk ist der Schalter aus: Die Auswahlzeilen erscheinen nur in der nahen Fassung.
-    func testSwitchOffByDefault() throws {
+    /// WW-0273 (Stufe A): Ab Werk ist der Schalter an, die Auswahlzeilen der nahen Fassung erscheinen für alle;
+    /// ohne Freigabe (Rückweg) wieder aus.
+    func testSwitchOnByDefaultAfterRelease() throws {
         let suite = "FactPickTests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        XCTAssertFalse(NewSurface.isOn(defaults: defaults))
+        XCTAssertTrue(NewSurface.isOn(defaults: defaults))
+        XCTAssertFalse(NewSurface.isOn(defaults: defaults, released: false))
     }
 }

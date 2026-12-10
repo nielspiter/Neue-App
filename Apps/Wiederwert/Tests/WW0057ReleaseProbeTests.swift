@@ -1,8 +1,8 @@
 import XCTest
 @testable import Wiederwert
 
-/// WW-0057: Freigabe-Probe. Simuliert `NewSurface.released = true` (ohne die Konstante zu ändern, über
-/// `isOn(defaults:fallback:released:)`) und prüft, dass kein Mischzustand entsteht: Alle Stellen fragen denselben
+/// WW-0057: Freigabe-Probe. Seit WW-0273 (Stufe A) ist `NewSurface.released = true` gesetzt; die Probe prüft beide
+/// Richtungen über `isOn(defaults:fallback:released:)` (Freigabe und Rückweg) und dass kein Mischzustand entsteht: Alle Stellen fragen denselben
 /// Schalter `NewSurface.isOn`, jede Auswahl (Text, Maße, Anzeige) kippt dann gemeinsam auf die neue Fassung.
 ///
 /// Stellen mit `NewSurface.isOn` (Stand d11e8d22; die Liste prüft `testEveryNewTextIsGatedBySwitch` mit):
@@ -21,8 +21,8 @@ final class WW0057ReleaseProbeTests: XCTestCase {
 
     // MARK: Schalter
 
-    func testConstantStaysOffAndSimulationOverridesEveryStoredChoice() throws {
-        XCTAssertFalse(NewSurface.released, "Die Konstante bleibt aus; die Probe simuliert nur.")
+    func testReleaseOverridesEveryStoredChoice() throws {
+        XCTAssertTrue(NewSurface.released, "WW-0273: freigegeben; Rückweg ist `released = false`.")
         let defaults = try freshDefaults("ww57-switch")
         // nichts gespeichert, Ab-Werk-Wert aus
         XCTAssertFalse(NewSurface.isOn(defaults: defaults, fallback: false, released: false))
@@ -33,6 +33,8 @@ final class WW0057ReleaseProbeTests: XCTestCase {
         XCTAssertTrue(NewSurface.isOn(defaults: defaults, fallback: false, released: true))
         defaults.set(false, forKey: NewSurface.defaultsKey)
         XCTAssertTrue(NewSurface.isOn(defaults: defaults, fallback: false, released: true))
+        // Ohne Angabe gilt die Konstante: ein gespeichertes NO wird nach der Freigabe nicht mehr beachtet.
+        XCTAssertTrue(NewSurface.isOn(defaults: defaults, fallback: false))
     }
 
     // MARK: Reine Auswahl-Funktionen: mit simuliertem Ein alles neu, mit Aus alles alt

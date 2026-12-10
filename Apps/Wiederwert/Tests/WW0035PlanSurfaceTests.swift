@@ -36,9 +36,11 @@ final class WW0035PlanSurfaceTests: XCTestCase {
         let suite = "ww35-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
+        // WW-0273: Ohne Freigabe (Rückweg) beide Zustände über den gespeicherten Wert; mit Freigabe immer an.
         defaults.set(false, forKey: NewSurface.defaultsKey)
-        XCTAssertFalse(NewSurface.isOn(defaults: defaults))
-        defaults.set(true, forKey: NewSurface.defaultsKey)
+        XCTAssertFalse(NewSurface.isOn(defaults: defaults, released: false))
         XCTAssertTrue(NewSurface.isOn(defaults: defaults))
+        defaults.set(true, forKey: NewSurface.defaultsKey)
+        XCTAssertTrue(NewSurface.isOn(defaults: defaults, released: false))
     }
 }

@@ -70,8 +70,8 @@ final class ResultFormTests: XCTestCase {
         }
     }
 
-    /// Ab Werk bleibt die bisherige Fassung: Der Schalter ist aus.
-    func testOldVersionByDefault() {
-        XCTAssertFalse(NewSurface.released)
+    /// WW-0273 (Stufe A): Ab Werk gilt die neue Fassung, der Schalter ist freigegeben (Rückweg: `released = false`).
+    func testNewVersionByDefaultAfterRelease() {
+        XCTAssertTrue(NewSurface.released)
     }
 }

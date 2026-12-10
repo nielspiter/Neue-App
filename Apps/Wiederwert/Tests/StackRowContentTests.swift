@@ -83,8 +83,8 @@ final class StackRowContentTests: XCTestCase {
         XCTAssertNil(StackRowContent(item: done, showPrice: true).nextTask, "abgeschlossen: keine Aufgabe mehr")
     }
 
-    /// Der Schalter bleibt ab Werk aus: Ohne Startargument zeigt der Stapel die bisherigen Zeilen.
-    func testSwitchOffByDefault() {
-        XCTAssertFalse(NewSurface.released)
+    /// WW-0273 (Stufe A): Der Schalter ist freigegeben, der Stapel zeigt ab Werk die neuen Zeilen (Rückweg: `released = false`).
+    func testSwitchOnByDefaultAfterRelease() {
+        XCTAssertTrue(NewSurface.released)
     }
 }

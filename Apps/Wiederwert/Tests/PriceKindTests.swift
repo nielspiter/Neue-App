@@ -105,7 +105,7 @@ final class PriceKindTests: XCTestCase {
         // Altes „verschenken“, später doch ein Preis: der Preis gilt, nicht das Verschenken.
         let stale = PriceDecision(askingPrice: 25, origin: .own, kind: .giveaway)
         XCTAssertNil(PriceStep.listingKind(stale, enabled: true))
-        XCTAssertFalse(NewSurface.released, "ab Werk aus")
+        XCTAssertTrue(NewSurface.released, "WW-0273: ab Werk an")
     }
 
     /// Übergabe ohne Preis: wird zu „ohne Preis“, außer es ist „zu verschenken“.

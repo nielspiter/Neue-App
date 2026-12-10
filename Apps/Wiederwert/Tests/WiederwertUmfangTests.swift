@@ -324,8 +324,8 @@ final class WiederwertUmfangTests: XCTestCase {
         XCTAssertEqual(earnings.builds, 1)
     }
 
-    /// Der Schalter bleibt ab Werk aus: ohne Schalter nutzt die Ansicht die bisherigen Berechnungen.
-    func testSwitchOffByDefault() {
-        XCTAssertFalse(NewSurface.released)
+    /// WW-0273 (Stufe A): Der Schalter ist freigegeben, die Ansicht nutzt ab Werk die Berechnungen der neuen Fassung.
+    func testSwitchOnByDefaultAfterRelease() {
+        XCTAssertTrue(NewSurface.released)
     }
 }
