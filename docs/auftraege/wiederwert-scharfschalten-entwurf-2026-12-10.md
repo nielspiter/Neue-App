@@ -73,6 +73,7 @@ vorhandenen Felder.
 | 4.6 | Name des Bereichs: bei „Stapel“ bleiben oder einen Vorschlag nehmen? | Inhaber wählt auf der Vorschau-Seite |
 | 4.7 | Altdaten „vorbereitet ohne Anzeige“ reparieren oder lassen? | Reparieren (klein, einmalig) |
 | 4.8 | Vorschau-Seite vor Einreichung aus (`allowedInSource = false`)? | Pflicht, keine Wahl |
+| 4.9 | Überall „Sache“ (EN „item“) statt „Teil“/„Artikel“, auch auf Kamera, Bezahlseite und Begrüßung des alten Wegs? Im neuen Ablauf ist es seit WW-0249 schon „Sache“ | Ja, zusammen mit A–E (Koordination 10.12.) |
 
 ## 6. Reihenfolge, wenn Ja
 
