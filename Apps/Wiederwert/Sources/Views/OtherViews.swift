@@ -38,14 +38,17 @@ struct EarningsView: View {
     private var hasGoal: Bool { goalStored > 0 }
     private var goal: Double { goalStored }
     /// Zeile unter der Zahl: wie viel noch bis zum Ziel (neue Oberfläche: diesen Monat).
+    /// WW-0261 (Q3): mit `PreviewFlag.earnings` dieselbe Rundung und Währung wie der Rest der Seite; ohne wie bisher.
     private var goalLine: String {
         let earned = ringEarned
+        let currency: EarningsOne.Currency? = PreviewFlag.earnings.isOn ? EarningsOne.currency(of: items) : nil
+        func money(_ value: Double) -> String { EarningsOne.money(value, currency: currency) }
         if NewSurface.isOn {
-            return earned >= goal ? T("earn.goal.month.done", Money.format(goal))
-                : T("earn.goal.month.left", Money.format(goal - earned), Money.format(goal))
+            return earned >= goal ? T("earn.goal.month.done", money(goal))
+                : T("earn.goal.month.left", money(goal - earned), money(goal))
         }
-        return earned >= goal ? T("earn.goal.done", Money.format(goal))
-            : T("earn.goal.left", Money.format(goal - earned), Money.format(goal))
+        return earned >= goal ? T("earn.goal.done", money(goal))
+            : T("earn.goal.left", money(goal - earned), money(goal))
     }
 
     /// DA-Z2-0017: In der neuen Oberfläche zählt für Ring und Ziel nur der laufende Kalendermonat.
@@ -134,9 +137,10 @@ struct EarningsView: View {
                         EarningsLedgerCard(ledger: ledger, currency: pageCurrency.code)
                     }
                     // WW-0264 (O-4, Soll D): „Deine Verkäufe in Zahlen“, nur aus vorhandenen eigenen Angaben.
-                    if let ledger, let pageCurrency {
+                    if ledger != nil, let pageCurrency {
+                        // Je Börse steht schon in „Erlös je Börse“; hier nur Monate und Tage (keine doppelten Summen).
                         EarningsNumbersCard(months: EarningsOne.soldMonths(NewSurface.isOn ? digestCache.current.months : Selling.monthly(items)),
-                                            perBoerse: ledger.perBoerse, gap: EarningsOne.entryGap(of: items), currency: pageCurrency)
+                                            gap: EarningsOne.entryGap(of: items), currency: pageCurrency)
                     }
                     let week = NewSurface.isOn ? digestCache.current.week : Selling.week(items)
                     PlanCard(padding: 16) {
@@ -197,13 +201,14 @@ struct EarningsView: View {
                         // WW-0165: Teile da, aber noch kein Verkauf: sagen, wie hier Zahlen entstehen.
                         Text(T("earn.noSalesYet")).textRole(.note).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
-                        // WW-0263 (N1, nur Vorschau): Ist schon etwas online, führt ein Knopf zur Liste dieser Sachen.
-                        if earningsOn, !EarningsOne.sellable(items).isEmpty {
-                            Button { showSellable = true } label: {
-                                Label(T("earn3.sell"), systemImage: "checkmark.seal")
-                            }
-                            .planSecondaryButton()
+                    }
+                    // WW-0263 (N1, nur Vorschau): Ist etwas online, führt ein Knopf zur Liste dieser Sachen (auch nach dem
+                    // ersten Verkauf).
+                    if earningsOn, !EarningsOne.sellable(items).isEmpty {
+                        Button { showSellable = true } label: {
+                            Label(T("earn3.sell"), systemImage: "checkmark.seal")
                         }
+                        .planSecondaryButton()
                     }
                     // Ehrlicher Abgleich: grobe Orientierung gegen die eigenen, eingetragenen Erlöse (nur mit Preis-Orientierung an).
                     if showPrice, let accuracy = NewSurface.isOn ? digestCache.current.accuracy : Selling.orientationAccuracy(items) {

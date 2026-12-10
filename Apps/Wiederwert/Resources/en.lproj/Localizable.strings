@@ -1279,7 +1279,7 @@
 "labs.after" = "After handing over";
 "labs.after.note" = "In each item: status per marketplace and what changed since you handed it over.";
 "labs.earnings" = "New earnings";
-"labs.earnings.note" = "One figure per value, amounts with cents, revenue per marketplace and your sales in numbers. Without a goal the summary is at the top. The ring stays if you have a goal.";
+"labs.earnings.note" = "One figure per value, amounts mostly with cents (the curve in whole units), revenue per marketplace and your sales in numbers. Without a goal the summary is at the top. The ring stays if you have a goal.";
 "ads.title" = "Check listings";
 "ads.none" = "No prepared listing yet. First choose marketplaces for your items.";
 "ads.boerse" = "Marketplace";
@@ -1435,7 +1435,6 @@
 "earn3.sell.none" = "No item is marked as online right now.";
 "earn3.title" = "Your sales in numbers";
 "earn3.byMonth" = "Per month";
-"earn3.byBoerse" = "Per marketplace";
 "earn3.line" = "%1$@: %2$d sold, %3$@ in total";
 "earn3.gap.title" = "Time between your entries \"online\" and \"sold\"";
 "earn3.gap" = "Days on average: %1$d (sales counted: %2$d)";

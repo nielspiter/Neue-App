@@ -32,9 +32,12 @@ enum StartNumbers {
         let rows: [(String, StandOverview.Bucket)] = [("prepared", overview.prepared), ("handedOver", overview.handedOver),
                                                       ("online", overview.online), ("sold", overview.sold)]
         return rows.map { key, bucket in
-            let shows = showValues || (soldValueAlways && key == "sold")
+            let soldAlways = soldValueAlways && key == "sold"
+            let shows = showValues || soldAlways
+            // Mit dem Schalter dieselbe Rundung wie die Einnahmen-Seite (mit Cent, `EarningsOne.money`).
+            let text = soldAlways ? EarningsOne.money(bucket.value, code: currency) : Money.format(bucket.value, currency: currency)
             return Tile(id: key, count: String(bucket.count), label: T("flow.stand.\(key)"),
-                        value: shows && bucket.value > 0 ? Money.format(bucket.value, currency: currency) : nil)
+                        value: shows && bucket.value > 0 ? text : nil)
         }
     }
 
