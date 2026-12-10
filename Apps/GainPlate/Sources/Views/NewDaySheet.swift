@@ -83,11 +83,11 @@ struct NewDaySheet: View {
             Z2TwoPart(minGap: 0) {
                 Text(T("macro.kcal")).font(.headline).foregroundColor(style.primaryText.color)
             } trailing: {
-                Text(Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(shownKcal))))
+                Text(Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(shownKcal)))
                     .font(.subheadline).monospacedDigit()
                     .foregroundColor(style.secondaryText.color)
             }
-            Text(Z2Units.relabel(T("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high))))
+            Text(Z2Units.sentence("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high)))
                 .font(.caption)
                 .foregroundColor(style.secondaryText.color)
             Label(T(Z2DaySheetRange.wordKey(position)), systemImage: Z2DaySheetRange.symbol(position))

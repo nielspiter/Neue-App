@@ -60,7 +60,7 @@ struct Z2BalanceCard: View {
                 .foregroundColor(style.primaryText.color)
                 .monospacedDigit()
                 .fixedSize(horizontal: false, vertical: true)
-            Text(Z2Units.relabel(T("gp291.unit")))
+            Text(Z2Units.sentence("gp291.unit"))
                 .font(.caption)
                 .foregroundColor(style.secondaryText.color)
         }
@@ -89,7 +89,7 @@ struct Z2BalanceCard: View {
                     .font(.system(size: bigNumber, weight: .bold, design: style.numberDesign))
                     .foregroundColor(style.primaryText.color)
                     .monospacedDigit()
-                Text(Z2Units.relabel(T("gp291.ofGoal", number(values.goal))))
+                Text(Z2Units.sentence("gp291.ofGoal", number(values.goal)))
                     .font(.subheadline)
                     .foregroundColor(style.secondaryText.color)
             }
@@ -140,15 +140,15 @@ struct Z2BalanceCard: View {
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                Text(Z2Units.relabel(T("gp291.unit")))
+                Text(Z2Units.sentence("gp291.unit"))
                     .font(.headline)
                     .foregroundColor(style.secondaryText.color)
             }
             segmentBar
             Z2TwoPart(minGap: style.spacing.s) {
-                Text(Z2Units.relabel(T("gp328.eaten", number(values.eaten))))
+                Text(Z2Units.sentence("gp328.eaten", number(values.eaten)))
             } trailing: {
-                Text(Z2Units.relabel(T("gp328.goal", number(values.goal))))
+                Text(Z2Units.sentence("gp328.goal", number(values.goal)))
             }
             .font(.caption)
             .foregroundColor(style.secondaryText.color)
@@ -189,7 +189,7 @@ struct Z2BalanceCard: View {
                     .foregroundColor(style.primaryText.color)
                     .accessibilityAddTraits(.isHeader)
             } trailing: {
-                Text(Z2Units.relabel(T("gp328.eaten", number(values.eaten, approx: values.hasEstimates))))
+                Text(Z2Units.sentence("gp328.eaten", number(values.eaten, approx: values.hasEstimates)))
                     .font(.subheadline)
                     .monospacedDigit()
                     .foregroundColor(style.secondaryText.color)
@@ -215,7 +215,7 @@ struct Z2BalanceCard: View {
 
     private var zoneSentence: String {
         if let toGo = Z2Balance.toZone(values) {
-            return Z2Units.relabel(T("gp330.toGo", number(toGo.low), number(toGo.high)))
+            return Z2Units.sentence("gp330.toGo", number(toGo.low), number(toGo.high))
         }
         return Z2Balance.deltaText(values)
     }
@@ -314,7 +314,7 @@ struct Z2BalanceCard: View {
             Z2TwoPart(minGap: style.spacing.s) {
                 Text(title).font(.subheadline).foregroundColor(style.secondaryText.color)
             } trailing: {
-                Text(missing ? "–" : Z2Units.relabel(T("gp291.kcalOf", number(value, approx: approx), number(values.goal))))
+                Text(missing ? "–" : Z2Units.sentence("gp291.kcalOf", number(value, approx: approx), number(values.goal)))
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(style.primaryText.color)
                     .monospacedDigit()
@@ -435,7 +435,7 @@ struct Z2BalanceCard: View {
     }
 
     private func activityText(_ activity: Z2Balance.Activity) -> String {
-        activity.kcal.map { Z2Units.relabel(T("gp291.activityKcal", activity.minutes, Z2Balance.energy(Double($0)))) }
+        activity.kcal.map { Z2Units.sentence("gp291.activityKcal", activity.minutes, Z2Balance.energy(Double($0))) }
             ?? T("gp291.activityMin", activity.minutes)
     }
 

@@ -192,11 +192,11 @@ struct Z2RecalculateView: View {
                             .background(style.cardBorder.color, in: Capsule())
                     }
                 }
-                resultLine(T("gp302.bmr"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(preview.bmrKcal))))
-                resultLine(T("gp300.goal.need"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(range.need))))
-                resultLine(T("gp302.target"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(plan.kcalTarget))))
+                resultLine(T("gp302.bmr"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(preview.bmrKcal)))
+                resultLine(T("gp300.goal.need"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(range.need)))
+                resultLine(T("gp302.target"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(plan.kcalTarget)))
                 resultLine(T("gp300.goal.range"),
-                           Z2Units.relabel(T("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high))))
+                           Z2Units.sentence("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high)))
                 Z2RangeHandles(offsets: Binding(
                     get: { ownOffsets ? offsets : Z2TargetRange.Offsets(lower: range.low - range.need, upper: range.high - range.need) },
                     set: { offsets = $0 }
@@ -209,8 +209,8 @@ struct Z2RecalculateView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let before = planStore.plan, let oldRange {
-                    Text(Z2Units.relabel(T("gp302.before", Z2Balance.energy(before.kcalTarget),
-                                           Z2Balance.energy(oldRange.low), Z2Balance.energy(oldRange.high))))
+                    Text(Z2Units.sentence("gp302.before", Z2Balance.energy(before.kcalTarget),
+                                          Z2Balance.energy(oldRange.low), Z2Balance.energy(oldRange.high)))
                         .font(.footnote)
                         .foregroundColor(style.secondaryText.color)
                         .fixedSize(horizontal: false, vertical: true)
@@ -275,8 +275,9 @@ struct Z2RecalculateView: View {
         let term: Int = Z2Recalculate.sexTerm(plan.sex)
         let sign: String = term < 0 ? "\u{2212} \(abs(term))" : "+ \(term)"
         let factor: String = plan.activityFactor.formatted(.number.precision(.fractionLength(2)))
-        return T("gp302.how.text", kg, cm, plan.age, sign, Z2Balance.energy(preview.bmrKcal), factor,
-                 Z2Balance.energy(preview.needKcal))
+        // GP-0348: Energie-Zahlen schon in der gewählten Einheit, darum `Z2Units.sentence` statt `T()`.
+        return Z2Units.sentence("gp302.how.text", kg, cm, plan.age, sign, Z2Balance.energy(preview.bmrKcal), factor,
+                                Z2Balance.energy(preview.needKcal))
     }
 
     /// GP-0347 (Text-Runde, Bündel A): die Gewichtsgrenzen kommen aus `Z2Recalculate.weightRange` und stehen in der

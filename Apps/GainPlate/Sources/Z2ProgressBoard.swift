@@ -93,8 +93,9 @@ enum Z2ProgressBoard {
     /// Satz zur Bilanz, mit Vorzeichen-Wort statt nur Farbe.
     static func balanceText(_ balance: Balance) -> String {
         let amount: String = Z2Balance.energy(abs(balance.delta))
-        let text: String = balance.delta >= 0 ? T("gp295.balance.surplus", amount) : T("gp295.balance.deficit", amount)
-        return Z2Units.relabel(text)
+        // GP-0348: `amount` ist schon in der gewählten Einheit, darum `Z2Units.sentence` statt `T()`.
+        return balance.delta >= 0 ? Z2Units.sentence("gp295.balance.surplus", amount)
+                                  : Z2Units.sentence("gp295.balance.deficit", amount)
     }
 }
 

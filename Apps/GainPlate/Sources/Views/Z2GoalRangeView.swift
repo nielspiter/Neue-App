@@ -144,7 +144,7 @@ struct Z2GoalRangeView: View {
         VStack(alignment: .leading, spacing: style.spacing.xs) {
             Text(T("gp300.goal.need")).font(.headline).foregroundColor(style.primaryText.color)
                 .accessibilityAddTraits(.isHeader)
-            Text(Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(range.need))))
+            Text(Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(range.need)))
                 .font(.system(.title2, design: style.numberDesign).weight(.bold))
                 .monospacedDigit()
                 .foregroundColor(style.primaryText.color)
@@ -161,7 +161,7 @@ struct Z2GoalRangeView: View {
         VStack(alignment: .leading, spacing: style.spacing.s) {
             Text(T("gp300.goal.range")).font(.headline).foregroundColor(style.primaryText.color)
                 .accessibilityAddTraits(.isHeader)
-            Text(Z2Units.relabel(T("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high))))
+            Text(Z2Units.sentence("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high)))
                 .font(.system(.title3, design: style.numberDesign).weight(.bold))
                 .monospacedDigit()
                 .foregroundColor(style.primaryText.color)
@@ -172,11 +172,11 @@ struct Z2GoalRangeView: View {
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text(Z2Units.relabel(T("gp300.goal.offsets", signed(offsets.lower), signed(offsets.upper))))
+            Text(Z2Units.sentence("gp300.goal.offsets", signed(offsets.lower), signed(offsets.upper)))
                 .font(.footnote)
                 .foregroundColor(style.secondaryText.color)
             HStack {
-                Text(Z2Units.relabel(T("gp300.goal.suggestion", signed(suggestion.lower), signed(suggestion.upper))))
+                Text(Z2Units.sentence("gp300.goal.suggestion", signed(suggestion.lower), signed(suggestion.upper)))
                     .font(.footnote)
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
@@ -311,7 +311,7 @@ struct Z2RangeHandles: View {
             .accessibilityElement()
             .accessibilityLabel(title)
             // GP-0313: Einheit richtig umgerechnet (kJ), mit Vorzeichen.
-            .accessibilityValue(Z2Units.relabel(T("gp313.handle.value", signedEnergy(value))))
+            .accessibilityValue(Z2Units.sentence("gp313.handle.value", signedEnergy(value)))
     }
 
     private func signedEnergy(_ value: Double) -> String {

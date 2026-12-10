@@ -159,8 +159,8 @@ struct Z2KcalWeekCard: View {
                 .foregroundColor(style.primaryText.color)
                 .accessibilityAddTraits(.isHeader)
             if let average = Z2ProgressBoard.averageEaten(week) {
-                Text(Z2Units.relabel(T("gp295.kcal.average", Z2Balance.energy(average),
-                                       Z2ProgressBoard.daysInTarget(rows), rows.filter(\.hasEntries).count)))
+                Text(Z2Units.sentence("gp295.kcal.average", Z2Balance.energy(average),
+                                      Z2ProgressBoard.daysInTarget(rows), rows.filter(\.hasEntries).count))
                     .font(.subheadline)
                     .foregroundColor(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
@@ -213,7 +213,7 @@ struct Z2KcalWeekCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(row.hasEntries
-            ? Z2Units.relabel(T("gp295.kcal.a11y", name, Z2Balance.energy(row.eaten), Z2Balance.energy(row.target)))
+            ? Z2Units.sentence("gp295.kcal.a11y", name, Z2Balance.energy(row.eaten), Z2Balance.energy(row.target))
             : T("gp295.kcal.a11y.none", name))
     }
 }
@@ -253,7 +253,7 @@ struct Z2EnergyBalanceCard: View {
             Z2TwoPart(minGap: style.spacing.s) {
                 Text(title).font(.subheadline).foregroundColor(style.secondaryText.color)
             } trailing: {
-                Text(Z2Units.relabel(T("gp295.kcalPerDay", Z2Balance.energy(value))))
+                Text(Z2Units.sentence("gp295.kcalPerDay", Z2Balance.energy(value)))
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
                     .foregroundColor(style.primaryText.color)

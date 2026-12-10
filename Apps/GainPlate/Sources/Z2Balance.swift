@@ -145,27 +145,31 @@ enum Z2Balance {
         }
     }
 
-    /// Energie als Zahl in der gewählten Einheit (kcal oder kJ, `Z2Units`).
+    /// Energie als Zahl in der gewählten Einheit (kcal oder kJ, `Z2Units`). GP-0348: schon umgerechnet; in Sätzen darum
+    /// nur über `Z2Units.sentence`, nie über `T()` (Regel an `Z2Units.energyNumber`).
     static func energy(_ kcal: Double) -> String { Z2Units.energyNumber(kcal) }
 
     /// Satz unter der Bilanz, immer mit Wort (nicht nur Farbe). „kcal“ folgt der gewählten Einheit.
     static func deltaText(_ values: Values) -> String {
         let amount: String = energy(abs(values.delta))
-        let text: String
+        // GP-0348: `amount` ist schon in der gewählten Einheit, darum `Z2Units.sentence` statt `T()`.
         switch values.state {
-        case .inTarget: text = T("gp291.delta.in")
-        case .under: text = values.hasEstimates ? T("gp291.delta.under.ca", amount) : T("gp291.delta.under", amount)
-        case .over: text = values.hasEstimates ? T("gp291.delta.over.ca", amount) : T("gp291.delta.over", amount)
+        case .inTarget: return Z2Units.sentence("gp291.delta.in")
+        case .under:
+            return Z2Units.sentence(values.hasEstimates ? "gp291.delta.under.ca" : "gp291.delta.under", amount)
+        case .over:
+            return Z2Units.sentence(values.hasEstimates ? "gp291.delta.over.ca" : "gp291.delta.over", amount)
         }
-        return Z2Units.relabel(text)
     }
 
     /// Vorlesetext der ganzen Bilanz.
     static func accessibilityText(_ values: Values) -> String {
         var parts: [String] = [
-            T("gp291.ax.goal", energy(values.goal)),
+            // GP-0348: Zahlen aus `energy` sind schon umgerechnet, darum `Z2Units.sentence` statt `T()`.
+            Z2Units.sentence("gp291.ax.goal", energy(values.goal)),
             // GP-0313: „ca.“ auch beim Vorlesen, wenn Schätzungen dabei sind.
-            T("gp291.ax.eaten", values.hasEstimates ? T("gp291.approx", energy(values.eaten)) : energy(values.eaten))
+            Z2Units.sentence("gp291.ax.eaten",
+                             values.hasEstimates ? T("gp291.approx", energy(values.eaten)) : energy(values.eaten))
         ]
         // GP-0313: Nährwerte werden mit vorgelesen (sie stehen sichtbar in jeder Fassung der Karte).
         let macros: [(key: String, eaten: Double, goal: Double?)] = [
@@ -178,7 +182,7 @@ enum Z2Balance {
                 ?? T("gp291.grams", Int(macro.eaten.rounded()))
             parts.append(T(macro.key) + " " + amount)
         }
-        if let burned = values.burned { parts.append(T("gp291.ax.burned", energy(burned))) }
+        if let burned = values.burned { parts.append(Z2Units.sentence("gp291.ax.burned", energy(burned))) }
         if let steps = values.steps { parts.append(T("gp291.ax.steps", steps)) }
         for activity in values.activities {
             parts.append(T("gp313.ax.activity", activity.title, activity.minutes))

@@ -46,8 +46,31 @@ enum Z2Units {
     // MARK: Energie auf Heute und Fortschritt (Zahl und Beschriftung folgen derselben Wahl)
 
     /// Große Zahl in der gewählten Energie-Einheit (ganze Zahl, Format der Sprache).
+    ///
+    /// GP-0348, Regel „eine Umrechnung je Zahl“ (Stufe 2): Hier, und nur hier, wird eine Energie-Zahl der neuen Oberfläche
+    /// von kcal in die gewählte Einheit umgerechnet (1.000 kcal → 4.184 kJ, ganze Zahl). `Z2Balance.energy` ruft genau
+    /// diese Funktion auf. Ein Satz, der eine solche fertige Zahl trägt („%@ kcal gegessen“, „%1$@ bis %2$@ kcal“), wird
+    /// deshalb nie mit `T()` gebaut (das rechnet über `Units.localize` jede „… kcal“ noch einmal um, bei kJ also ×4,184
+    /// zweimal), sondern mit `Z2Units.sentence`: der Satz rechnet nur kg und cm um und benennt „kcal“ um (`relabel`).
+    /// So zählt jede Zahl im Satz genau einmal, auch die erste Zahl einer Spanne mit „bis“, „von“ oder „to“.
+    /// `T()` bekommt weiter nur kcal-Zahlen (alte Oberfläche, `Units`-Regel), nie eine Zahl von hier.
     static func energyNumber(_ kcal: Double, unit: Units.Energy = Units.energy, locale: Locale = .current) -> String {
         Units.number(Units.displayEnergy(kcal, unit), decimals: 0, signed: false, locale: locale)
+    }
+
+    /// GP-0348: Satz mit Energie-Zahlen, die schon in der gewählten Einheit stehen (`energyNumber`, `Z2Balance.energy`).
+    /// Wie `T()`, aber ohne zweite Energie-Umrechnung: kg und cm im fertigen Satz folgen der Wahl wie bei `T()`, das Wort
+    /// „kcal“ wird zur gewählten Einheit. Nie mit kcal-Zahlen aufrufen (die blieben unumgerechnet).
+    static func sentence(_ key: String, _ args: CVarArg...) -> String {
+        sentence(key, arguments: args)
+    }
+
+    static func sentence(_ key: String, arguments: [CVarArg], unit: Units.Energy = Units.energy,
+                         mass: Units.Mass = Units.mass, length: Units.Length = Units.length) -> String {
+        let format: String = NSLocalizedString(key, comment: "")
+        let filled: String = arguments.isEmpty ? format : String(format: format, locale: Locale.current, arguments: arguments)
+        let metricEnergy: String = Units.localize(filled, mass: mass, length: length, energy: .kcal, locale: .current)
+        return relabel(metricEnergy, unit: unit)
     }
 
     /// Beschriftung ohne Zahl („kcal übrig“): das Wort „kcal“ wird zur gewählten Einheit („kJ übrig“).
@@ -58,7 +81,8 @@ enum Z2Units {
     /// GP-0215: Satz „Ø … kcal an Tagen mit Einträgen“ unter der Wochenkarte in derselben Einheit wie die Balken.
     static func weekAverageText(_ kcal: Double, on: Bool, unit: Units.Energy = Units.energy) -> String {
         guard on, unit != .kcal else { return T("ns.week.average", kcal.whole) }
-        return relabel(T("ns.week.average", energyNumber(kcal, unit: unit)), unit: unit)
+        // GP-0348: Zahl schon in `unit`, darum `sentence` statt `T()` (sonst bei kJ zweimal umgerechnet).
+        return sentence("ns.week.average", arguments: [energyNumber(kcal, unit: unit)], unit: unit)
     }
 
     /// Wert für Diagramme (Balken, Ziel-Linie, Achse) in der gewählten Energie-Einheit.

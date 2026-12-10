@@ -7,6 +7,8 @@ import Foundation
 /// Regel für Texte: Schlüssel, deren Text die Einheit selbst nennt („%@ kg pro Woche“), bekommen die metrische Zahl;
 /// `T()` rechnet den fertigen Satz über `Units.localize` um. Schlüssel ohne Einheit bekommen den fertigen Wert aus
 /// `massText`, `lengthText` oder `energyText`. Nie beides, sonst wird doppelt umgerechnet.
+/// GP-0348: Energie-Zahlen der neuen Oberfläche (`Z2Units.energyNumber`, `Z2Balance.energy`) sind schon umgerechnet;
+/// Sätze mit ihnen laufen über `Z2Units.sentence`, nie über `T()` (Regel dort an `energyNumber`).
 enum Units {
     enum Mass: String, CaseIterable, Identifiable { case kg, lb; var id: String { rawValue } }
     enum Length: String, CaseIterable, Identifiable { case cm, inch; var id: String { rawValue } }

@@ -20,8 +20,10 @@ struct NewProgressSummary: Equatable {
         let name: String = day.isToday ? T("gp213.week.today", weekday) : weekday
         guard day.hasEntries else { return T("ns.week.dayA11y.none", name) }
         if let energy, energy != .kcal {
-            return Z2Units.relabel(T("ns.week.dayA11y", name, Z2Units.energyNumber(day.eaten, unit: energy),
-                                     Z2Units.energyNumber(day.target, unit: energy)), unit: energy)
+            // GP-0348: Zahlen schon in `energy`, darum `Z2Units.sentence` statt `T()` (sonst bei kJ zweimal umgerechnet).
+            return Z2Units.sentence("ns.week.dayA11y", arguments: [name, Z2Units.energyNumber(day.eaten, unit: energy),
+                                                                   Z2Units.energyNumber(day.target, unit: energy)],
+                                    unit: energy)
         }
         return T("ns.week.dayA11y", name,
                  Int(day.eaten.rounded()).formatted(), Int(day.target.rounded()).formatted())

@@ -177,9 +177,9 @@ struct Z2ProfilePlanCardView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 line(T("gp302.goal"), T(Z2ProfilePlanCard.goalTitleKey(range.goal)))
-                line(T("gp300.goal.need"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(range.need))))
+                line(T("gp300.goal.need"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(range.need)))
                 line(T("gp300.goal.range"),
-                     Z2Units.relabel(T("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high))))
+                     Z2Units.sentence("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high)))
                 NavigationLink {
                     Z2RecalculateView()
                 } label: {

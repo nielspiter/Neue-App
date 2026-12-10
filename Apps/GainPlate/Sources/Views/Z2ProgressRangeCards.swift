@@ -18,7 +18,7 @@ struct Z2GoalRangeSummaryCard: View {
             Text(T("gp300.progress.goal")).font(.headline).foregroundColor(style.primaryText.color)
                 .accessibilityAddTraits(.isHeader)
             Text(goalTitle).font(.subheadline.weight(.semibold)).foregroundColor(style.secondaryText.color)
-            Text(Z2Units.relabel(T("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high))))
+            Text(Z2Units.sentence("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high)))
                 .font(.system(.title3, design: style.numberDesign).weight(.bold))
                 .monospacedDigit()
                 .foregroundColor(style.primaryText.color)
@@ -54,9 +54,10 @@ struct Z2GoalRangeSummaryCard: View {
 
     private func statusLine(_ average: Double) -> String {
         switch Z2TargetRange.position(eaten: average, in: range) {
-        case .below: return T("gp300.progress.below", Z2Balance.energy(average))
-        case .inside: return T("gp300.progress.inside", Z2Balance.energy(average))
-        case .above: return T("gp300.progress.above", Z2Balance.energy(average))
+        // GP-0348: Zahl schon in der gewählten Einheit, darum `Z2Units.sentence` statt `T()`.
+        case .below: return Z2Units.sentence("gp300.progress.below", Z2Balance.energy(average))
+        case .inside: return Z2Units.sentence("gp300.progress.inside", Z2Balance.energy(average))
+        case .above: return Z2Units.sentence("gp300.progress.above", Z2Balance.energy(average))
         }
     }
 
@@ -135,7 +136,7 @@ struct Z2KcalBandWeekCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(day.hasEntries
-            ? Z2Units.relabel(T("gp300.progress.day.a11y", name, Z2Balance.energy(day.eaten), positionWord(position)))
+            ? Z2Units.sentence("gp300.progress.day.a11y", name, Z2Balance.energy(day.eaten), positionWord(position))
             : T("gp295.kcal.a11y.none", name))
     }
 
@@ -211,7 +212,7 @@ struct Z2MonthLevelsCard: View {
         .aspectRatio(1, contentMode: .fit)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(day.date.formatted(.dateTime.day().month(.wide)))
-        .accessibilityValue(day.eaten.map { Z2Units.relabel(T("gp300.progress.cell.a11y", Z2Balance.energy($0), word(day.position))) }
+        .accessibilityValue(day.eaten.map { Z2Units.sentence("gp300.progress.cell.a11y", Z2Balance.energy($0), word(day.position)) }
                             ?? T("gp300.progress.cell.none"))
     }
 

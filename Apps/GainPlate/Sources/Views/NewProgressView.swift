@@ -394,17 +394,17 @@ struct NewProgressView: View {
 
     private func allNumbers(_ data: NewProgressSummary, range: Z2TargetRange.Range) -> [(title: String, value: String)] {
         var rows: [(title: String, value: String)] = [
-            (T("gp300.goal.need"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(range.need)))),
-            (T("gp300.goal.range"), Z2Units.relabel(T("gp300.numbers.range", Z2Balance.energy(range.low), Z2Balance.energy(range.high)))),
+            (T("gp300.goal.need"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(range.need))),
+            (T("gp300.goal.range"), Z2Units.sentence("gp300.numbers.range", Z2Balance.energy(range.low), Z2Balance.energy(range.high))),
         ]
         // GP-0343 (H5): dieselbe bewertete Woche wie oben.
         let rated: Z2ProgressBoard.RatedWeek = ratedWeek(data, range: range)
         if let average = rated.average {
-            rows.append((T("gp295.balance.intake"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(average)))))
+            rows.append((T("gp295.balance.intake"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(average))))
         }
         rows.append((T("gp300.numbers.daysIn"), T("gp300.numbers.daysValue", rated.inside, rated.ratedCount)))
         if let spent = currentExpenditure() {
-            rows.append((T("gp295.balance.spent"), Z2Units.relabel(T("gp300.range.eaten", Z2Balance.energy(spent)))))
+            rows.append((T("gp295.balance.spent"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(spent))))
         }
         if let kg = data.currentKg { rows.append((T("gp295.journey.now"), Units.massText(kg))) }
         if let goal = data.goalKg { rows.append((T("gp295.journey.goal"), Units.massText(goal))) }
