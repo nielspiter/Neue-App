@@ -81,7 +81,8 @@ final class FotoBisInseratUITests: XCTestCase {
                 continue
             }
             if once.contains(prefix) { used.insert(prefix) }
-            if prefix.hasPrefix("Inserat") { reachedResult = true }
+            // Nach dem ersten „Inserat …“ liegt die Ergebnisseite verdeckt unter Vorschau oder Preisschritt: kein zweites Mal.
+            if prefix.hasPrefix("Inserat") { reachedResult = true; used.formUnion(order.filter { $0.hasPrefix("Inserat") }) }
             // Beschriftung vor dem Tippen lesen: danach ist der Knopf oft schon weg (neue Seite).
             let label = button.label
             step("tippen auf „\(label)“")
@@ -92,7 +93,8 @@ final class FotoBisInseratUITests: XCTestCase {
             // Kamera-Knöpfe sind damit erledigt (wie `once` gemeint).
             if label.hasPrefix("Foto aufnehmen") {
                 used.formUnion(once)
-                measureAfterShutter(app)
+                used.insert("Einverstanden")
+                measureAfterShutter(app, until: deadline)
             }
             // Läufe 48456350449/48460750089: Abfragen mitten im Wechsel Kamera → Auswertung scheiterten (Knopf verschwindet,
             // `isHittable` wirft). Kurz Ruhe lassen wie bei der Prüfung „Zurück“ (WW-0194).
@@ -135,12 +137,13 @@ final class FotoBisInseratUITests: XCTestCase {
 
     /// Untersuchung (Wiederwert-Strang 03:38): Zeit vom Auslöser bis zum ersten Knopf der nächsten Seite. Eine einzige
     /// wartende Abfrage (kein wiederholtes Lesen aller Knöpfe mitten im Wechsel).
-    private func measureAfterShutter(_ app: XCUIApplication) {
+    private func measureAfterShutter(_ app: XCUIApplication, until deadline: Date) {
         let start = Date()
         step("warten auf die Seite nach dem Auslöser")
         // Erster Knopf der Ergebnisseite („Inserat …“) oder der Auswerte-Schritte; nicht die Leiste hinter der Kamera.
-        let next = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Inserat' OR label BEGINSWITH 'Jetzt auswerten' OR label BEGINSWITH 'Auswerten'")).firstMatch
-        let appeared = next.waitForExistence(timeout: 150)
+        let next = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Inserat weitergeben' OR label BEGINSWITH 'Inserat teilen' OR label BEGINSWITH 'Inserat ohne Preis' OR label BEGINSWITH 'Jetzt auswerten' OR label == 'Auswerten'")).firstMatch
+        // Nie über die Frist des Rundgangs hinaus warten (sonst sähe ein langsamer Lauf wie ein App-Fehler aus).
+        let appeared = next.waitForExistence(timeout: max(1, deadline.timeIntervalSinceNow))
         let seconds = Date().timeIntervalSince(start)
         let name = appeared ? ((try? next.snapshot())?.label ?? "weg") : "keiner"
         note(String(format: "Auslöser bis nächste Seite: %.1f s (erster Knopf: %@)", seconds, name))
