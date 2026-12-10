@@ -18,7 +18,7 @@ enum NewQuestionnaire {
     static let dietRaws: [String] = ["classic", "pescetarian", "vegetarian", "vegan"]
     static let wishRaws: [String] = ["healthier", "energy", "routine", "strength"]
 
-    // MARK: GP-0114: Seiten wie beim ersten Start von Cal AI, nur mit vorhandenen Fragearten des Kerns.
+    // MARK: GP-0114: Mut-Seite, andere Apps, Hindernisse und Apple Health, nur mit vorhandenen Fragearten des Kerns.
     // Die Antworten liegen wie alle anderen nur in `OnboardingStore` auf dem iPhone und ändern den Plan nicht.
     // „Fragen neu beantworten“ und „Alles löschen“ setzen sie über `core.resetOnboarding()` mit zurück.
     static let motivationID = "motivation"
@@ -193,7 +193,8 @@ enum NewQuestionnaire {
     static var questions: [OnboardingQuestion] {
         let buildOnly: (OnboardingAnswers) -> Bool = { answers in answers["goal"] == buildRaw }
         return [
-            Recipe.questions[0],
+            // GP-0345 (K3): zweites Willkommen in Stufe 2 ausgeblendet (`Z2StartWelcome`), S-START zeigt Beispiel und Datenschutz schon.
+            Z2StartWelcome.page(Recipe.questions[0]),
             // GP-0120 (Anfang): Seite „Sprache“ direkt nach dem Willkommen, nur Stufe 2 (`Z2StartExtras`).
             Z2StartExtras.languagePage(),
             // GP-0120 (Ende)

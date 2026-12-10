@@ -5610,3 +5610,7 @@
 "gp343.sync.text" = "Dein Tagesziel liegt jetzt in deinem Sollbereich, und dein Tempo passt dazu. Beides kannst du jederzeit im Profil ändern.";
 "gp343.sync.ok" = "Verstanden";
 "gp343.word.notRated" = "nicht gezählt";
+"gp345.access.trial" = "Dein Test läuft – du kannst jetzt Fotos auswerten.";
+"gp345.access.premium" = "Premium ist aktiv – du kannst jetzt Fotos auswerten.";
+"gp345.first.meal" = "Deine erste Mahlzeit ist eingetragen. Nach dem nächsten Essen einfach wieder ein Foto machen.";
+"gp345.skipPhotoIntro" = "Foto-Kurzanleitung überspringen";

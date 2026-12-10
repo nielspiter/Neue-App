@@ -1,6 +1,6 @@
 import Foundation
 
-/// Neuaufbau nach Leitbild Cal AI (Inhaber 4.12.2026, Paket P0): Schalter für die neue, schmale Oberfläche.
+/// Neuaufbau (Inhaber 4.12.2026, Paket P0): Schalter für die neue, schmale Oberfläche.
 /// Alte Bereiche werden abgeschaltet, nicht gelöscht; Fassung 1 (454eb830) bleibt so jederzeit zurückholbar.
 /// App Store ab Werk aus, bis der Hauptablauf geprüft ist (Paket P16); TestFlight ab Werk ein (`testDefault`).
 /// Zum Ansehen in Entwicklungs-Läufen: Startargument `-newSurface YES`.
@@ -64,7 +64,8 @@ enum NewSurfacePrefs {
         defaults.removeObject(forKey: barcodeIntroKey)
     }
 
+    /// GP-0345 (K2): Mit dem Vorschau-Schalter „Foto-Kurzanleitung überspringen“ entfällt sie (ab Werk aus).
     static func needsPhotoIntro(newSurface: Bool = NewSurface.isOn, defaults: UserDefaults = .standard) -> Bool {
-        newSurface && !defaults.bool(forKey: photoIntroKey)
+        newSurface && !defaults.bool(forKey: photoIntroKey) && !Z2PreviewFlags.skipPhotoIntro(defaults: defaults)
     }
 }

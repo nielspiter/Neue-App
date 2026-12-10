@@ -5610,3 +5610,7 @@
 "gp343.sync.text" = "Your daily target now sits within your target range, and your pace matches it. You can change both in your profile at any time.";
 "gp343.sync.ok" = "Got it";
 "gp343.word.notRated" = "not counted";
+"gp345.access.trial" = "Your trial is running – you can now get photo estimates.";
+"gp345.access.premium" = "Premium is active – you can now get photo estimates.";
+"gp345.first.meal" = "Your first meal is logged. After your next meal, just take another photo.";
+"gp345.skipPhotoIntro" = "Skip photo quick guide";

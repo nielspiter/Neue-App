@@ -1,7 +1,7 @@
 import Foundation
 import PhotoCore
 
-// GP-0133 (Zwischenziel „Cal AI zu 100 %“): Einstieg und fertiger Plan. Reine Regeln ohne Ansicht, damit Tests sie
+// GP-0133 (Zwischenziel Stufe 2): Einstieg und fertiger Plan. Reine Regeln ohne Ansicht, damit Tests sie
 // prüfen. Alles nur auf der neuen Oberfläche in Stufe 2 (`SurfaceStyle.isStage2(defaults:)`, nie den Schlüssel roh);
 // Stufe 1 und die alte Oberfläche bleiben unverändert. Der Kern bleibt unverändert: Die Seiten zeigt GainPlate selbst,
 // vor dem Fragebogen des Kerns (`FirstStartGate`) bzw. im Plan-Schritt des Kerns (`Z2StartSteps`).

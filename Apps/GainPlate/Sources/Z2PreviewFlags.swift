@@ -64,9 +64,14 @@ enum Z2PreviewFlags {
     }
     static func weightStrip(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: weightStripKey) }
 
-    /// GP-0333 (Paket 7 „nicht wie Cal AI“): Wochenleiste mit kleinem Balken je Tag statt Ring um die Zahl.
+    /// GP-0333 (Paket 7, eigene Wochenleiste): Wochenleiste mit kleinem Balken je Tag statt Ring um die Zahl.
     static let weekBarsKey = "gp.preview.weekBars"
     static func weekBars(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: weekBarsKey) }
+
+    /// GP-0345 (K2, Papier „Erste fünf Minuten“): Foto-Kurzanleitung vor dem ersten Foto überspringen. Ab Werk aus; die
+    /// Tipps stehen auch in der Kamera, die Zustimmung zur KI-Auswertung kommt weiter vor dem ersten Senden.
+    static let skipPhotoIntroKey = "gp.preview.skipPhotoIntro"
+    static func skipPhotoIntro(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: skipPhotoIntroKey) }
 
     /// Kapsel „Noch x“ (Platz 1): unter dem Bereich bis zur unteren Grenze, im Bereich bis zur oberen; darüber keine.
     static func capsuleKcal(eaten: Double, in range: Z2TargetRange.Range) -> Double? {

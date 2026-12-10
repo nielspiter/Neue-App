@@ -167,7 +167,7 @@ struct SurfaceStyle: Equatable {
         macroOrder: [.protein, .carbs, .fat]
     )
 
-    /// Stufe 2 (GP-0121, Entscheidung Niels 6.12.2026 „Cal AI zu 100 %“, gilt vor D191/D204/D274): Aussehen wieder wie
+    /// Stufe 2 (GP-0121, Entscheidung Niels 6.12.2026, gilt vor D191/D204/D274): Aussehen wieder wie
     /// Stufe 1 (helle Fläche, weiße runde Karten mit Schatten, schwarzer Kapsel-Knopf, Nährwert-Farben wie Stufe 1).
     /// Die Funktionen hinter Stufe 2 bleiben; aus Stufe 2 bleiben nur kleine Verbesserungen:
     /// - gerundete Zahlen (`numberDesign .rounded`), dadurch bleibt `stage2 != stage1` (Schalter-Vergleiche greifen weiter);

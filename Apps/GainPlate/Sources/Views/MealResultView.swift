@@ -83,6 +83,8 @@ struct MealResultView: View {
     /// Beleg: „Heute · Mittag“ und der gebuchte Wert, festgehalten beim Buchen.
     @State private var savedTargetText: String = ""
     @State private var savedKcalText: String = ""
+    /// GP-0345: erste Mahlzeit überhaupt gebucht (Beleg bleibt länger stehen, mit einem ruhigen Satz).
+    @State private var firstMealBooked = false
 
     /// Zentrale Schutzprüfung (V3, `photoResult`): zahlenarm und Schutzfall ohne Energiewerte; Name, Teile und Menge bleiben.
     private var showsNumbers: Bool {
@@ -305,6 +307,12 @@ struct MealResultView: View {
                     .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                if firstMealBooked {
+                    Text(T("gp345.first.meal"))
+                        .font(GPText.body.font)
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if NewSurface.isOn, savedIDs.count == 1, let id = savedIDs.first,
                    let meal = meals.first(where: { $0.id == id }) {
                     let isSaved: Bool = Favorites.isFavorite(meal, in: favorites)
@@ -1262,6 +1270,7 @@ struct MealResultView: View {
         // Kein Rettungsweg mehr nach dem Speichern (kein Doppeleintrag, G-16).
         ScanRescue.shared.draft.mealSaved()
         if !UndoBar.isActive() { Haptics.success() }  // GP-0085 (D255): Stufe 2 meldet das Speichern über Z2Haptics
+        firstMealBooked = isFirstMeal
         withAnimation(.spring) { saved = true }
 
         // Feiern nur, wenn auch das untere Ende der Spannen das Ziel erreicht (gleiche Regel wie im Tagebuch).
@@ -1277,9 +1286,10 @@ struct MealResultView: View {
         }
         // Nur Bildschirmfotos (`-holdBars YES`): den Zustand „Eingetragen in …“ stehen lassen.
         if ScreenshotSupport.holdsBars { return }
-        // Kurz stehen lassen, damit der Wechsel zu „Eingetragen in …“ zu sehen ist.
+        // Kurz stehen lassen, damit der Wechsel zu „Eingetragen in …“ zu sehen ist; die erste Mahlzeit länger (GP-0345).
+        if isFirstMeal { UIAccessibility.post(notification: .announcement, argument: T("gp345.first.meal")) }
         Task {
-            try? await Task.sleep(nanoseconds: celebrate ? 2_200_000_000 : 1_400_000_000)
+            try? await Task.sleep(nanoseconds: Z2FirstMeal.closeDelayNanoseconds(firstMeal: isFirstMeal, celebrate: celebrate))
             scan.close()
         }
     }

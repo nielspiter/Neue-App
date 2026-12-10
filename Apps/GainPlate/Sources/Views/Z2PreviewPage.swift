@@ -32,6 +32,7 @@ struct Z2PreviewPage: View {
     @AppStorage(Z2PreviewFlags.profileVariantKey) private var profileVariant = Z2PreviewFlags.ProfileVariant.standard.rawValue
     @AppStorage(Z2PreviewFlags.weightStripKey) private var weightStrip = false
     @AppStorage(Z2PreviewFlags.weekBarsKey) private var weekBars = false
+    @AppStorage(Z2PreviewFlags.skipPhotoIntroKey) private var skipPhotoIntro = false
 
     var body: some View {
         Form {
@@ -62,6 +63,8 @@ struct Z2PreviewPage: View {
                     }
                 }
                 Toggle(T("gp324.progress"), isOn: $weightStrip)
+                // GP-0345 (K2): Foto-Kurzanleitung vor dem ersten Foto weglassen.
+                Toggle(T("gp345.skipPhotoIntro"), isOn: $skipPhotoIntro)
             } header: {
                 Text(T("gp324.section"))
             }
