@@ -8,6 +8,12 @@ import Foundation
 // Diese Regeln entscheiden nur, OB das Fenster ausfüllen darf; veröffentlicht wird immer nur durch den Tipp des Nutzers bei der Börse.
 
 enum BoerseSafety {
+    /// WW-0249 (Textrunde A1/A2, Koordination 10.12. 07:54): Gibt es überhaupt ein Verbinden, das diese Regeln betreffen?
+    /// Heute nein: Das Fenster in der App (WW-0083) ist noch nicht gebaut. Solange das so ist, zeigt das Profil die Seite
+    /// „Verbinden mit Börsen“ nicht und „Deine Börsen“ kein „Aus“ (kein Schalter ohne Wirkung). EINZIGE Stelle zum
+    /// Einschalten, wenn WW-0083 da ist. Gespeicherte Werte bleiben unberührt.
+    static let connectingAvailable = false
+
     /// Höchstens so viele Weitergaben je Börse und Kalendertag. Annahme zum Schutz vor Kontosperre, vor dem Start
     /// mit den Regeln der Börsen abgleichen (Recherche WW-0080).
     static let dailyLimit = 10

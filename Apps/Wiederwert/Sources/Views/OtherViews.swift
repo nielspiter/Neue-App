@@ -282,6 +282,13 @@ struct ProfileScreen: View {
             CoreSettingsView(appSectionFirst: true, layout: ProfileOrder.current()?.layout, onDeleteAllData: deleteAll) {
                 // WW-0210: Börsen oben mit ehrlichem Zustand (nur mit `NewFlow`).
                 if NewFlow.isOn { BoersenProfileSection() }
+                // WW-0250: kurze Erklärung der fünf Schritte (nur Titel in der Zeile, Lehre Lauf 48440780300).
+                if NewFlow.isOn {
+                    Section {
+                        NavigationLink { HowItWorksView() } label: { Text(T("howto.title")) }
+                            .profileRow()
+                    }
+                }
                 // WW-0211: Vorschau neuer Teile, nur in Test-Fassungen und nur mit der Konstante im Quelltext.
                 if PreviewPage.isAvailable { PreviewPageSection() }
                 Section {
@@ -300,19 +307,25 @@ struct ProfileScreen: View {
                     .profileRow()
                     if NewSurface.isOn {
                         // WW-0070: Börsen, PLZ, Versand und VB aus der einmaligen Einrichtung ändern.
-                        NavigationLink {
-                            BoerseSetupView()
-                        } label: {
-                            ProfileToggleLabel(title: T("profile.boersen"), note: boersenNote)
+                        // WW-0251: Im neuen Ablauf steht dieser Weg in „Deine Börsen“ (ein Eintrag statt zwei).
+                        if !NewFlow.isOn {
+                            NavigationLink {
+                                BoerseSetupView()
+                            } label: {
+                                ProfileToggleLabel(title: T("profile.boersen"), note: boersenNote)
+                            }
+                            .profileRow()
                         }
-                        .profileRow()
                         // WW-0084: Sicherheitsrahmen für das Verbinden (Notschalter, Ausschalter, Zustimmung, Tagesgrenze).
-                        NavigationLink {
-                            BoerseSafetyView()
-                        } label: {
-                            ProfileToggleLabel(title: T("safety.title"), note: T("safety.profile.note"))
+                        // WW-0249 (A1): nur, wenn es ein Verbinden gibt; sonst versprächen die Texte ein Fenster, das fehlt.
+                        if BoerseSafety.connectingAvailable {
+                            NavigationLink {
+                                BoerseSafetyView()
+                            } label: {
+                                ProfileToggleLabel(title: T("safety.title"), note: T("safety.profile.note"))
+                            }
+                            .profileRow()
                         }
-                        .profileRow()
                         // WW-0094: fester Satz am Ende jedes Inserats.
                         SignatureSettingRow()
                             .profileRow()
@@ -361,7 +374,9 @@ struct ProfileScreen: View {
         guard boersenDone else { return T("profile.boersen.none") }
         let names = BoerseSetup.ordered(boersenRaw.split(separator: ",").compactMap { Boerse.ID(rawValue: String($0)) })
             .map { Boerse.find($0).name }
-        return names.isEmpty ? T("profile.boersen.none") : names.joined(separator: ", ")
+        // WW-0249: Zustand kurz an der Zeile (eine Zeile), die Erklärung steht oben auf der Seite der Einrichtung.
+        if names.isEmpty { return T("profile.boersen.none") }
+        return names.count == 1 ? names[0] : T("profile.boersen.count", names.count)
     }
 
     private func deleteAll() {

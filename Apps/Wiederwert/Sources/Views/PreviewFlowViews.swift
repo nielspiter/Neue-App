@@ -424,7 +424,7 @@ struct EarningsLedgerCard: View {
                 .accessibilityElement(children: .combine)
             }
             if let fastest = ledger.fastest {
-                Text(fastest.days == 0 ? T("earn2.fastest.sameDay") : T("earn2.fastest", fastest.days)).fixedSize(horizontal: false, vertical: true)
+                Text(fastest.days == 0 ? T("earn2.fastest.sameDay") : fastest.days == 1 ? T("earn2.fastest.oneDay") : T("earn2.fastest", fastest.days)).fixedSize(horizontal: false, vertical: true)
             }
             Text(T("earn2.note")).textRole(.note).foregroundStyle(Color.quietText).fixedSize(horizontal: false, vertical: true)
         }

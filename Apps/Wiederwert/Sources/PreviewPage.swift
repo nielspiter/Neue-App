@@ -49,7 +49,14 @@ enum PreviewFlag: String, CaseIterable {
     /// „Einnahmen neu“ (Rechnung ohne Sparziel; der Ring bleibt).
     case earnings = "newEarnings"
 
-    var isOn: Bool { enabled(defaults: .standard, surfaceOn: NewSurface.isOn) }
+    /// WW-0249 (A8): „Neuer Ablauf“ schaltet „Anzeige je Börse“ mit ein; sonst führten „Anzeigen prüfen“ und „Übergeben“
+    /// in die alte Häkchen-Tafel, die kein Prüfen je Börse kennt.
+    var isOn: Bool { enabled(defaults: .standard, surfaceOn: NewSurface.isOn) || (self == .ads && NewFlow.isOn) }
+
+    /// Mit „Neuer Ablauf“ gekoppelt (Schalter in der Vorschau an und gesperrt).
+    static func adsCoupled(defaults: UserDefaults = .standard, surfaceOn: Bool = NewSurface.isOn) -> Bool {
+        NewFlow.enabled(defaults: defaults, surfaceOn: surfaceOn)
+    }
 
     func enabled(defaults: UserDefaults, surfaceOn: Bool) -> Bool { surfaceOn && defaults.bool(forKey: rawValue) }
 }

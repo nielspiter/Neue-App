@@ -78,8 +78,16 @@ struct StartOverviewCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(StartNumbers.title(step)).textRole(isCurrent ? .bodyStrong : .body)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(StartNumbers.detail(step, counts: counts)).textRole(.note).foregroundStyle(Color.quietText)
-                        .fixedSize(horizontal: false, vertical: true)
+                    // WW-0250: Beim Schritt, der dran ist, steht der Erklärsatz immer (vorher verdrängte die Zahl ihn).
+                    if isCurrent {
+                        Text(StartNumbers.explanation(step)).textRole(.note).foregroundStyle(Color.quietText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    // Bei „Fotos machen“ sagt der Erklärsatz dasselbe wie die Zeile darunter: dann nur einmal.
+                    if !(isCurrent && step == .photos) {
+                        Text(StartNumbers.detail(step, counts: counts)).textRole(.note).foregroundStyle(Color.quietText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if isCurrent {
                         // WW-0244: helle Akzent-Textfarbe der Oberfläche (fester Akzent auf dunkler Karte nur etwa 2,8:1).
                         Text(T("flow.step.now")).textRole(.note).foregroundStyle(SurfaceStyle.current.accentText.color)
@@ -202,5 +210,26 @@ struct AssignmentSheet: View {
                 .background(Color(uiColor: .systemBackground))
             }
         }
+    }
+}
+
+/// WW-0250: „So funktioniert Wiederwert“ im Profil: ein Satz je Schritt und was Wiederwert nicht tut.
+struct HowItWorksView: View {
+    var body: some View {
+        List {
+            Section {
+                ForEach(FlowStep.allCases, id: \.self) { step in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(StartNumbers.title(step)).textRole(.bodyStrong).fixedSize(horizontal: false, vertical: true)
+                        Text(StartNumbers.explanation(step)).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            Section {
+                Text(T("howto.honest")).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .navigationTitle(T("howto.title"))
     }
 }
