@@ -169,7 +169,7 @@ struct Z2MicroRingView: View {
     var body: some View {
         let accent = Z2MicroRings.accent(for: ring.key)
         Group {
-            if fewerRings {
+            if fewerRings && SurfaceStyle.isStage2() {
                 bar(accent)
             } else if wide {
                 HStack(alignment: .center, spacing: style.spacing.s) {
