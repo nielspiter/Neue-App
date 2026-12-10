@@ -238,8 +238,9 @@ extension Z2TargetRange {
     }
 
     /// VORLÄUFIGE Stufen-Grenzen (noch nicht entschieden, einzige Stelle): Abstand außerhalb des Bereichs in kcal, ab dem
-    /// die nächste Stufe gilt. Bis 100 hellgrün, bis 200 neutral, bis 400 gelb, bis 600 orange, bis 800 dunkelorange,
-    /// darüber rot. „Eng im Bereich“ = mittlere Hälfte des Bereichs.
+    /// die nächste Stufe gilt. Bis 100 hellgrün, bis 200 neutral, danach Stufen bis 400, 600, 800 und darüber. Die Namen
+    /// `yellow` … `red` sind nur Fall-Namen: seit GP-0347 zeigt die App diese Stufen in Grau (`SurfaceStyle.levelColors`),
+    /// ohne Warnfarbe. „Eng im Bereich“ = mittlere Hälfte des Bereichs.
     static let levelSteps: [Double] = [100, 200, 400, 600, 800]
     static let coreShare: Double = 0.5
 

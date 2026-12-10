@@ -30,8 +30,10 @@ struct Z2GoalRangeSummaryCard: View {
                 Text(T("gp300.progress.daysIn", daysInRange, loggedDays))
                     .font(.footnote)
                     .foregroundColor(style.secondaryText.color)
-                if let approaching {
-                    Text(approaching ? T("gp300.progress.closer") : T("gp300.progress.notCloser"))
+                // GP-0347 (Text-Runde, Bündel A, Schutzfall): nur die gute Nachricht. „Nicht näher als in der Woche davor“
+                // meldete einen Rückschritt und entfällt; ohne Annäherung steht hier nichts.
+                if approaching == true {
+                    Text(T("gp300.progress.closer"))
                         .font(.footnote)
                         .foregroundColor(style.secondaryText.color)
                 }
@@ -213,7 +215,7 @@ struct Z2MonthLevelsCard: View {
                             ?? T("gp300.progress.cell.none"))
     }
 
-    /// Die Stufen-Farben sind so gewählt, dass `primaryText` hell und dunkel mindestens 5,2:1 erreicht.
+    /// Die Stufen-Farben sind so gewählt, dass `primaryText` hell und dunkel mindestens 4,5:1 erreicht (Test GP-0318).
     private func textColor(_ level: Z2TargetRange.Level?) -> Color { style.primaryText.color }
 
     private func sign(_ position: Z2TargetRange.Position?) -> String {

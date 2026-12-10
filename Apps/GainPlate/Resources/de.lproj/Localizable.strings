@@ -5419,8 +5419,8 @@
 "gp295.balance.intake" = "Ø zugeführt";
 "gp295.balance.spent" = "Verbrauch (geschätzt)";
 "gp295.kcalPerDay" = "%@ kcal am Tag";
-"gp295.balance.surplus" = "Überschuss von etwa %@ kcal am Tag";
-"gp295.balance.deficit" = "Defizit von etwa %@ kcal am Tag";
+"gp295.balance.surplus" = "Etwa %@ kcal am Tag über deinem Verbrauch";
+"gp295.balance.deficit" = "Etwa %@ kcal am Tag unter deinem Verbrauch";
 "gp295.balance.note" = "Der Verbrauch ist aus deinen Einträgen und Wiegungen geschätzt, nicht gemessen.";
 /* GP-0296: Profil umsortiert */
 "gp296.group.goals" = "Dein Plan";
@@ -5444,8 +5444,8 @@
 "gp300.range.below" = "Noch %@ kcal bis zum Sollbereich";
 "gp300.range.inside" = "Im Sollbereich";
 "gp300.range.above" = "%@ kcal über dem Sollbereich";
-"gp300.range.surplus" = "Plus %@ kcal zum Tagesbedarf";
-"gp300.range.deficit" = "Minus %@ kcal zum Tagesbedarf";
+"gp300.range.surplus" = "%@ kcal über deinem Tagesbedarf";
+"gp300.range.deficit" = "%@ kcal unter deinem Tagesbedarf";
 "gp300.range.floor" = "Die untere Grenze ist auf die Mindestmenge an Kalorien angehoben. Weniger empfiehlt die App nicht.";
 "gp300.macros.title" = "Nährwerte";
 "gp300.macros.note" = "nur zur Orientierung";
@@ -5465,16 +5465,15 @@
 "gp300.goal.upper" = "Obere Grenze";
 "gp300.goal.change" = "Ziel ändern";
 "gp300.goal.more" = "Tagesmengen und Nährwerte";
-"gp300.meals.room" = "Heute noch %@ kcal frei";
-"gp300.meals.fits" = "Passt noch in deinen Tag";
-"gp300.meals.logged" = "%1$@ eingetragen. Noch %2$@ kcal frei.";
+"gp300.meals.room" = "Heute noch %@ kcal offen";
+"gp300.meals.fits" = "Hilft dir heute weiter";
+"gp300.meals.logged" = "%1$@ eingetragen. Noch %2$@ kcal offen.";
 "gp300.progress.goal" = "Ziel und Sollbereich";
 "gp300.progress.below" = "Ø %@ kcal: unter dem Sollbereich";
 "gp300.progress.inside" = "Ø %@ kcal: im Sollbereich";
 "gp300.progress.above" = "Ø %@ kcal: über dem Sollbereich";
 "gp300.progress.daysIn" = "%1$d von %2$d Tagen mit Einträgen im Sollbereich";
 "gp300.progress.closer" = "Näher am Sollbereich als in der Woche davor.";
-"gp300.progress.notCloser" = "Nicht näher am Sollbereich als in der Woche davor.";
 "gp300.progress.day.a11y" = "%1$@: %2$@ kcal, %3$@";
 "gp300.word.below" = "unter dem Sollbereich";
 "gp300.word.inside" = "im Sollbereich";
@@ -5482,7 +5481,7 @@
 "gp300.progress.month" = "Kalorien im %@";
 "gp300.progress.cell.a11y" = "%1$@ kcal, %2$@";
 "gp300.progress.cell.none" = "nichts eingetragen";
-"gp300.progress.legend" = "Von dunkelgrün (mitten im Sollbereich) bis rot (weit davon weg). − heißt darunter, + darüber, ✓ im Bereich.";
+"gp300.progress.legend" = "Grüntöne: im Sollbereich oder knapp daneben, dunkelgrün mitten drin. Grautöne: mehr Abstand zum Sollbereich. − heißt darunter, + darüber, ✓ im Sollbereich.";
 "gp300.progress.numbers" = "Alle Zahlen";
 "gp300.numbers.range" = "%1$@–%2$@ kcal";
 "gp300.numbers.daysIn" = "Tage im Sollbereich (Woche)";
@@ -5501,7 +5500,7 @@
 "gp302.result" = "So sähe dein Ziel aus";
 "gp302.target" = "Tagesziel";
 "gp302.loseBlocked" = "Abnehmen ist hier gerade nicht möglich. GainPlate rechnet deshalb mit Halten.";
-"gp302.weightRange" = "Bitte gib ein Gewicht zwischen 35 und 180 kg an.";
+"gp302.weightRange" = "Bitte gib ein Gewicht zwischen %1$@ und %2$@ an.";
 "gp302.save" = "Neues Ziel übernehmen";
 "gp302.saved" = "Übernommen. Frühere Tage behalten ihren alten Bereich, der Wochen-Abgleich beginnt neu.";
 "gp302.bmr" = "Grundumsatz";
@@ -5515,7 +5514,7 @@
 "gp305.reminder" = "Dein Gewicht hat sich seit der letzten Rechnung um mehr als 3 % verändert. Rechne dein Ziel neu, damit Bedarf und Bereich passen.";
 /* GP-0309: Hinweis Sollbereich, Tagesblatt */
 "gp309.intro.title" = "Neu: dein Sollbereich";
-"gp309.intro.text" = "Statt einer einzelnen Zahl zeigt GainPlate jetzt einen Bereich um deinen Tagesbedarf. Alles darin passt zu deinem Ziel, und dein Tagesziel liegt darin. Der laufende Tag wird erst gewertet, wenn er vorbei ist. Den Bereich kannst du im Profil unter „Ziel und Sollbereich“ ansehen und anpassen.";
+"gp309.intro.text" = "Statt einer einzelnen Zahl zeigt GainPlate jetzt einen Sollbereich um deinen Tagesbedarf. Alles darin passt zu deinem Ziel, und dein Tagesziel liegt darin. Der laufende Tag zählt erst, wenn er vorbei ist. Den Sollbereich kannst du im Profil unter „Ziel und Sollbereich“ ansehen und anpassen.";
 "gp309.intro.ok" = "Verstanden";
 "gp309.report.inRange" = "Im Sollbereich an %d von %d Tagen mit Einträgen.";
 /* GP-0313: Bedienhilfen */
@@ -5552,7 +5551,7 @@
 /* GP-0321: Vorschau Bildschirme nach Platz 1 */
 "gp321.capsule" = "Noch %@ kcal";
 "gp321.editRange" = "Sollbereich ändern";
-"gp321.mealShare" = "Deckt %d %% von dem, was heute noch frei ist";
+"gp321.mealShare" = "Deckt %d %% von dem, was heute noch offen ist";
 /* GP-0323: Vorschau Profil Platz 1 */
 "gp323.section.about" = "Über dich";
 "gp323.section.app" = "Du und die App";

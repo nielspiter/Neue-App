@@ -99,18 +99,20 @@ struct SurfaceStyle: Equatable {
     var balanceGood: SurfaceColor = SurfaceColor(light: 0x1E7A3A, dark: 0x5DD27A)
 
     /// GP-0300: acht Stufen der Zielerreichung für „Kalorien im Monat“ (Niels, Teil 3), Reihenfolge wie
-    /// `Z2TargetRange.Level`: dunkelgrün, grün, hellgrün, neutral, gelb, orange, dunkelorange, rot. Nur Flächen; die Lage steht
-    /// zusätzlich als Zeichen im Feld (Farbe allein reicht nicht). Hell mit dunkler, dunkel mit heller Schrift (`primaryText`),
-    /// Kontrast in jeder Stufe mindestens 5,2:1.
+    /// `Z2TargetRange.Level`: dunkelgrün, grün, hellgrün, dann fünf Grautöne mit wachsendem Abstand zur Karte.
+    /// GP-0347 (Text-Runde, Bündel A, Schutzfall): kein Gelb, Orange oder Rot mehr für „weiter weg“ (meist: zu wenig
+    /// gegessen); ein Urteil per Warnfarbe passt nicht zum Schutzfall. Die Fall-Namen in `Level` bleiben (Tests, Daten).
+    /// Nur Flächen; die Lage steht zusätzlich als Zeichen im Feld (Farbe allein reicht nicht). Hell mit dunkler, dunkel mit
+    /// heller Schrift (`primaryText`), Kontrast in jeder Stufe mindestens 4,6:1 (Hafer und Tanne dunkel, letzte Stufe).
     var levelColors: [SurfaceColor] = [
         SurfaceColor(light: 0x5DB874, dark: 0x1F5C35),
         SurfaceColor(light: 0x8ACB93, dark: 0x2B7A45),
         SurfaceColor(light: 0xB9E2BC, dark: 0x3D6E47),
         SurfaceColor(light: 0xE2E5DF, dark: 0x3A3F3B),
-        SurfaceColor(light: 0xF3D45A, dark: 0x7A6418),
-        SurfaceColor(light: 0xF2B060, dark: 0x8A4E16),
-        SurfaceColor(light: 0xEE9050, dark: 0x9A3E14),
-        SurfaceColor(light: 0xE86A5C, dark: 0xA8302A),
+        SurfaceColor(light: 0xD4D7D1, dark: 0x454A46),
+        SurfaceColor(light: 0xC6C9C3, dark: 0x505551),
+        SurfaceColor(light: 0xB8BBB5, dark: 0x5B605C),
+        SurfaceColor(light: 0xAAADA7, dark: 0x666B67),
     ]
 
     func ringTrackOpacity(for macro: SurfaceMacro) -> Double { macro == .fat ? fatRingTrackOpacity : 0.2 }
@@ -269,10 +271,10 @@ struct SurfaceStyle: Equatable {
             SurfaceColor(light: 0x8ACB93, dark: 0x276E40),
             SurfaceColor(light: 0xB9E2BC, dark: 0x3D6E47),
             SurfaceColor(light: 0xE2E5DF, dark: 0x3A3F3B),
-            SurfaceColor(light: 0xF3D45A, dark: 0x7A6418),
-            SurfaceColor(light: 0xF2B060, dark: 0x8A4E16),
-            SurfaceColor(light: 0xEE9050, dark: 0x9A3E14),
-            SurfaceColor(light: 0xE86A5C, dark: 0xA8302A),
+            SurfaceColor(light: 0xD4D7D1, dark: 0x454A46),
+            SurfaceColor(light: 0xC6C9C3, dark: 0x505551),
+            SurfaceColor(light: 0xB8BBB5, dark: 0x5B605C),
+            SurfaceColor(light: 0xAAADA7, dark: 0x666B67),
         ]
     )
 

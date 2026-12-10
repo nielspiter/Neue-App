@@ -163,7 +163,7 @@ struct Z2RecalculateView: View {
     @ViewBuilder
     private func resultCard(_ preview: Z2Recalculate.Preview) -> some View {
         if let rejection = preview.rejection {
-            Text(T(rejectionKey(rejection)))
+            Text(rejectionText(rejection))
                 .font(.subheadline)
                 .foregroundColor(style.primaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
@@ -279,11 +279,15 @@ struct Z2RecalculateView: View {
                  Z2Balance.energy(preview.needKcal))
     }
 
-    private func rejectionKey(_ rejection: Z2Recalculate.Rejection) -> String {
+    /// GP-0347 (Text-Runde, Bündel A): die Gewichtsgrenzen kommen aus `Z2Recalculate.weightRange` und stehen in der
+    /// gewählten Einheit (kg oder lb), nicht mehr fest „35 und 180 kg“ im Text.
+    private func rejectionText(_ rejection: Z2Recalculate.Rejection) -> String {
         switch rejection {
-        case .underAge: return "pd1.underAge"
-        case .heightOutOfRange: return "pd1.heightRange"
-        case .weightOutOfRange: return "gp302.weightRange"
+        case .underAge: return T("pd1.underAge")
+        case .heightOutOfRange: return T("pd1.heightRange")
+        case .weightOutOfRange:
+            return T("gp302.weightRange", Units.massText(Z2Recalculate.weightRange.lowerBound),
+                     Units.massText(Z2Recalculate.weightRange.upperBound))
         }
     }
 
