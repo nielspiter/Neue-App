@@ -1559,7 +1559,10 @@ struct ItemResultView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     // WW-0270 (Vorschau „Empfehlung zeigen“): Empfehlung zum Vergleich neben dem eigenen Preis; sie ändert ihn nie.
-                    if PriceRecommendation.isOn, let recommended = PriceRecommendation.text(current) {
+                    // Prüfung: Steht die Spanne schon darüber (neue Oberfläche, `rangeLine`), nicht doppelt.
+                    if PriceRecommendation.isOn,
+                       !(newSurface && PriceStep.rangeLine(current, origin: decision.origin, preselected: pricePreselected) != nil),
+                       let recommended = PriceRecommendation.text(current) {
                         Text(recommended).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
