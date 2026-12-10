@@ -212,3 +212,4 @@ Zurückgestellt bis zur Entscheidung des Inhabers: eigene KI-Texte für willhabe
 
 - Der Inhaber hat auf die Frage „Soll ich die neue Wiederwert-Testfassung zu TestFlight hochladen?“ um 00:16 UTC mit „ja“ geantwortet. Gilt für diesen Upload; keine Dauerfreigabe daraus abgeleitet.
 - Lauf 48438312753 (`testflight.yml`, App Wiederwert) auf e4wcma e244089d gestartet, steht hinter dem GainPlate-Lauf 48437832710 an. Der Ablauf lädt nur die App hoch; er veröffentlicht den Vermittler nicht. Kein Einreichen zur Prüfung.
+- Nachtrag 00:38 UTC: Lauf 48438312753 erfolgreich (Baunummer 134, e4wcma e244089d, fertig 00:32 UTC). Diese Fassung zeigt dem Inhaber wenig Neues (Versandart als eigene Seite); der neue Ablauf liegt hinter dem Schalter. WW-0211 (Seite „Vorschau“ im Profil, zwei Sperren) und WW-0212 (drei Vorschau-Punkte: Anzeige je Börse, Nach dem Übergeben, Einnahmen neu) laufen als ein Bündel: Lauf 48440780300 auf `claude/konto1-ww-0211-lauf`, gestartet 00:33 UTC.
