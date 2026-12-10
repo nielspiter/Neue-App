@@ -22,6 +22,7 @@ struct Z2MealsTabView: View {
     private var mealsRank3: Bool { _ = (previewMealsOld, previewMealsVariant); return Z2PreviewFlags.mealsVariant() == .rank3 }
     /// GP-0335: gewählter Reiter; zu Beginn die Tageszeit von jetzt.
     @State private var timeTab: TodayTimeGroups.Kind = TodayTimeGroups.kind(for: .now)
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Frühere Gerichte für „Passt noch“: in Platz 3 nur aus dem gewählten Reiter.
     private var fittingSource: [Meal] { mealsRank3 ? Z2MealsTab.inKind(shownRecent, kind: timeTab) : shownRecent }
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -134,14 +135,25 @@ struct Z2MealsTabView: View {
     }
 
     /// GP-0335 (Vorschau „Mahlzeiten Platz 3“): Reiter Früh, Mittag, Abend, Snack.
-    private var timeTabs: some View {
+    /// Bei größter Schrift passen vier Reiter nicht nebeneinander: dann als Auswahlmenü (ganzer Name lesbar).
+    @ViewBuilder private var timeTabs: some View {
+        if Z2XxlReader(size: typeSize).stacked {
+            timeTabPicker
+                .pickerStyle(.menu)
+                .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+        } else {
+            timeTabPicker
+                .pickerStyle(.segmented)
+                .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+        }
+    }
+
+    private var timeTabPicker: some View {
         Picker(T("gp335.tabs"), selection: $timeTab) {
             ForEach(TodayTimeGroups.Kind.allCases, id: \.self) { kind in
                 Text(T(Z2MealsTab.tabKey(kind))).tag(kind)
             }
         }
-        .pickerStyle(.segmented)
-        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
     }
 
     private var rowInsets: EdgeInsets {
