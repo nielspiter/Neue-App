@@ -839,8 +839,8 @@ struct StackItemView: View {
                     // WW-0012: feste Antwort-Bausteine für Käufer, nur mit der neuen Oberfläche; Preis nur der gewählte.
                     // WW-0260 (N-4, nur Vorschau): nicht mehr nach dem Verkauf („Ja, das Teil ist noch da“ stimmt dann nicht).
                     // WW-0277 (C12): im Archiv (`replies`).
-                    if NewSurface.isOn, SaleHonest.showsReplies(stage: item.stage, on: PreviewFlag.after.isOn), !Video12Archive.hides(.replies) {
-                        repliesCard(analysis)
+                    if NewSurface.isOn, SaleHonest.showsReplies(stage: item.stage, on: PreviewFlag.after.isOn) {
+                        if !Video12Archive.hides(.replies) { repliesCard(analysis) }
                     }
                     if item.stage < .listed {
                         if showPrice { priceCard(analysis) }
