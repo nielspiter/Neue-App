@@ -20,8 +20,9 @@ struct BoersenProfileSection: View {
         } header: {
             Text(T("profile.boersen.section")).foregroundStyle(Color.quietText)
         } footer: {
-            // WW-0211: eigener Zweittext (≥ 4,5:1) statt Grau des Systems; Lauf 48433041071 meldete auf dieser Seite bei
-            // größter Schrift „Contrast failed“ ohne Element.
+            // WW-0211: eigener Zweittext statt Grau des Systems; Lauf 48433041071 meldete auf dieser Seite bei größter Schrift
+            // „Contrast failed“ ohne Element. Nachgerechnet (hell, Seitengrund F2F2F7): Systemgrau 3,3:1, eigener Zweittext
+            // 5,1:1 (dunkel 8,2:1). Zustand unter dem Namen 5,7:1 auf der Zeile, Abschnittskopf 5,1:1: beide schon ausreichend.
             Text(T("profile.boerse.manual.note")).foregroundStyle(Color.quietText)
         }
     }
