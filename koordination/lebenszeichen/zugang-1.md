@@ -246,3 +246,4 @@
 - 2026-12-10T02:22Z · Dauerlauf Wiederwert: PR 596 eingefädelt; Ablauf-Prüfung gemacht; WW-0217–0219 gebaut, ungeprüft; Restkontingent nicht ablesbar
 - 2026-12-10T02:35Z · Dauerlauf Wiederwert: Bündel B WW-0223–0226 gebaut und vorgeprüft; Läufe 0217–0219 und A laufen; Restkontingent nicht ablesbar
 - 2026-12-10 03:15 UTC Zugang 1 (Koordination): Wiederwert: zwei Läufe rot am selben UI-Rundgang (Zeitüberschreitung der Abfrage), eine Wiederholung von 0217 allein mit Protokoll-Beigabe läuft (48460750089); Bündel A, B, C warten. GainPlate wartet auf die Entscheidung des Inhabers zum Prüflauf. Wächter angestoßen. Keine neuen Einträge in an-ersten-zugang.md.
+- 2026-12-10 04:15 UTC Zugang 1 (Koordination): Wiederwert: Fehlersuche am UI-Rundgang, vierter Anlauf mit begründetem Fix läuft (48469497565); Bündel A, B, C warten. GainPlate wartet auf die Entscheidung des Inhabers zum Prüflauf. Wächter angestoßen. Keine neuen Einträge in an-ersten-zugang.md.
