@@ -262,3 +262,4 @@
 - 10.12.2026 07:05 UTC: F zweimal geprüft, Befunde behoben (bc9e362d7). G (WW-0240–0242) gebaut (cf9b4ff44), Vorprüfung läuft. Lauf E 48490027428 läuft noch. Kern-Übernahme für i) von der Rechteprüfung abgelehnt, Kern-Strang bringt i) selbst.
 - 10.12.2026 07:09 UTC: G geprüft (keine Befunde mit Folgen). H (WW-0243–0245) gebaut (10ff49324), Vorprüfung läuft. Lauf E 48490027428 baut noch.
 - 2026-12-10 07:12 UTC Zugang 1 (Koordination): Kern-Korrektur Fehlerseite grün (48491936376), PR 602 eingefädelt (e4wcma a74e7346). Wiederwert: E im Lauf, F in Vorprüfung, G und H geplant. GainPlate-Testfassung 137 liegt in TestFlight; der Strang wartet auf die Entscheidung des Inhabers zum Prüflauf.
+- 10.12.2026 07:14 UTC: E grün (Lauf 48490027428), PR 603. F, G, H gebaut und geprüft; warten auf Zusammenführen von E und Go.
