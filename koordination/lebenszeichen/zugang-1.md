@@ -311,3 +311,4 @@
 - 2026-12-10T12:48Z Konto 1 Dauerlauf Wiederwert: Lauf 48549091556 (0267–0271, 0274, mit Import-Korrektur) läuft; WW-0276 umgebaut (98651afaa), dritte Prüfung.
 - 10.12. 13:08 UTC: Zugang 1 lebt. Inhaber: keine Prüfläufe mehr ohne benannten Grund, Verbrauch senken. Alle Vorab-Gos aufgehoben; WW und GainPlate schließen Angefangenes ab und halten an. Lauf 48549091556 läuft noch zu Ende.
 - 2026-12-10 13:15 UTC: Runde. Vorgabe des Inhabers umgesetzt: Bau-Sitzungen werden nicht mehr angeschoben, Runde nur noch alle 3 Stunden; WW-0276 zurückgestellt; GP Bündel 12 fertig (de25caa94), 0 GP-Läufe; WW-Lauf 48549091556 läuft noch; keine neue Abgabe im Fragebogen, keine neuen Einträge an Zugang 1.
+- 2026-12-10 13:25 UTC: WW-Lauf 48549091556 rot (2 Quelltext-Wächter, eigener Fehler); kein neuer Lauf; Korrektur und Vorab-Werkzeug offline beauftragt; Lehre eingetragen. e4wcma bleibt e0a9fa60 (grün geprüft).

@@ -204,3 +204,11 @@ Die Recherche zeigte: Auf dem iPhone füllt kein Anbieter die Börsen vor; alle 
 - Anlass: Am 10.12. liefen für Wiederwert rund 20 Mac-Läufe (je Bündel einer, dazu zwei rote aus eigenen Fehlern und zwei Wiederholungen), ohne dass der Inhaber ein Ergebnis davon gesehen hat (keine neue Testversion seit Baunummer 136).
 - Regel ab jetzt: Ein Mac-Lauf nur auf ausdrückliches Go der Koordination im Einzelfall, mit einem Satz, welchen Wunsch des Inhabers er prüft; gebündelt, höchstens wenn danach etwas für ihn Sichtbares entsteht (Testversion). Keine Vorab-Gos, keine Läufe für selbst abgeleitete Pakete.
 - Verbrauch: keine selbst abgeleiteten Pakete, Papiere und Mehrfach-Prüfrunden mehr; Angefangenes mit einer Prüfung abschließen, dann auf Entscheidungen des Inhabers warten.
+
+### 10.12.2026: Quelltext-Wächter der App vor dem Lauf ohne Mac nachspielen
+
+- Was geschah: Wiederwert-Lauf 48549091556 (vier Pakete WW-0267 bis 0271, 0274) lief 25 Minuten und war rot wegen genau zwei Tests, die nur den Quelltext lesen: `DataSheetTests.testNoOtherSendPathInSources` (ein Textschlüssel hieß „photos.changed.reanalyze“ und enthielt damit das verbotene „.reanalyze“) und `WW0212PreviewFlowTests.testKeinEmpfohlenerPreis` (Aufruf von `PriceRecommendation.orientationLine(of:recommend:)` in `PreviewFlowViews.swift`).
+- Kosten: zusammen mit Lauf 48547056803 (fehlender Import) zwei Mac-Läufe für ein Bündel verloren, beide durch eigene, vorher findbare Fehler. Stand 10.12.: 3 von 17 Wiederwert-Läufen durch eigene Fehler verloren.
+- Regel: Tests, die nur Quelltext lesen (`#filePath`, `read("…")`, `contains("…")`), werden vor jedem Lauf ohne Mac nachgespielt (Werkzeug unter `koordination/zugang1/`, neben `kernimport.py`). Ein Lauf startet erst bei 0 Treffern.
+- Zweite Regel: Schlägt ein Wächter an, der eine offene Entscheidung des Inhabers schützt (hier: empfohlener Preis), wird zuerst die Sache beurteilt, nie zuerst der Wächter gelockert.
+- Nach der Vorgabe des Inhabers vom 10.12. gab es keinen dritten Lauf: Die Korrektur wartet auf den nächsten Sammellauf mit seinem Ja.
