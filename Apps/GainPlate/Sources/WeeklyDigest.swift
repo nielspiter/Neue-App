@@ -87,9 +87,11 @@ enum WeeklyDigest {
     /// Paket P9 (G-A11): als „nicht alles eingetragen“ markierte Tage (`incompleteDays`) zählen ebenfalls nicht.
     /// GP-0349: `range` (Sollbereich an) zählt über `Z2ProgressBoard.ratedWeek`, `zone` (Sollbereich aus, neue Oberfläche
     /// mit Stufe 2) über `Z2ProgressBoard.targetWeek`; beides dieselbe Zählung wie Fortschritt. Ohne beides die alte Regel.
+    /// GP-0350: `dayTargets` (neue Zählung) = Tagesziel je Tag, wie es an dem Tag galt (`Z2DayTargets`); nil = Plan.
     static func summary(meals: [Meal], weights: [(date: Date, kg: Double)], plan: GainPlan?, from: Date, to: Date,
                         incompleteDays: Set<String> = [], range: Z2TargetRange.Range? = nil,
                         history: [Z2RangeHistory.Entry] = [], zone: Bool = false,
+                        dayTargets: Z2DayTargets.Book? = nil, rangeOn: Bool = Z2TargetRange.isOn(),
                         calendar: Calendar = .current) -> Summary {
         let inWeek: [Meal] = meals.filter { $0.date >= from && $0.date < to }
         let grouped: [Date: [Meal]] = Dictionary(grouping: inWeek) { calendar.startOfDay(for: $0.date) }
@@ -103,8 +105,12 @@ enum WeeklyDigest {
         for (day, list) in byDay {
             let total: Double = list.totals.kcal
             kcal += total
-            bars.append(NewProgressSummary.DayBar(date: day, eaten: total,
-                                                  target: plan.map { $0.kcalTarget(on: day, calendar: calendar) } ?? 0,
+            let dayTarget: Double? = plan.map { (plan: GainPlan) -> Double in
+                guard let dayTargets else { return plan.kcalTarget(on: day, calendar: calendar) }
+                return Z2DayTargets.target(on: day, plan: plan, book: dayTargets, rangeOn: rangeOn, today: to,
+                                           calendar: calendar)
+            }
+            bars.append(NewProgressSummary.DayBar(date: day, eaten: total, target: dayTarget ?? 0,
                                                   hasEntries: true, isToday: false))
             estimates = estimates || list.hasEstimates
             guard let plan else { continue }
@@ -193,7 +199,9 @@ enum WeeklyDigest {
         let excluded: Set<String> = mode == nil ? incomplete : incomplete.union(Z2OneCount.protectionDays(defaults: defaults))
         let s: Summary = summary(meals: meals, weights: weights, plan: plan, from: range.from, to: range.to,
                                  incompleteDays: excluded, range: target,
-                                 history: Z2RangeHistory.load(defaults: defaults), zone: mode == .target)
+                                 history: Z2RangeHistory.load(defaults: defaults), zone: mode == .target,
+                                 dayTargets: mode == nil ? nil : Z2DayTargets.load(defaults: defaults),
+                                 rangeOn: Z2TargetRange.isOn(defaults: defaults))
         let text: String = body(s, state: state)
         let title: String = T("p5.report.title")
         Task {

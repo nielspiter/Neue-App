@@ -55,8 +55,11 @@ extension Achievements {
                                     protection: GateState.current(plan: plan, defaults: defaults, now: now).protection,
                                     defaults: defaults)
             : nil
+        // GP-0350: jeder vergangene Tag gegen sein damaliges Tagesziel (`Z2DayTargets`).
         let week: [NewProgressSummary.DayBar] = Z2OneCount.bars(for: Z2OneCount.lastSevenDays(today: now), meals: meals,
-                                                                plan: plan, today: now)
+                                                                plan: plan,
+                                                                dayTargets: Z2DayTargets.load(defaults: defaults),
+                                                                rangeOn: Z2TargetRange.isOn(defaults: defaults), today: now)
         let count = Z2OneCount.count(week, mode: mode, range: range, history: Z2RangeHistory.load(defaults: defaults),
                                      excluded: Z2OneCount.excludedDays(defaults: defaults),
                                      isBudget: Z2OneCount.isBudget(plan),

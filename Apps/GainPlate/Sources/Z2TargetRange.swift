@@ -538,11 +538,15 @@ extension Z2TargetRange {
     /// „Ziel neu berechnen“ löscht ihn zusätzlich.
     static let brakeTargetKey = "gp.rangeBrakeTarget"
 
+    /// GP-0350: vorher halten die Tage vor heute ihr Tagesziel und ihre bisherige Bremse fest (`Z2DayTargets`), damit
+    /// Setzen oder Löschen keine Wertung eines vergangenen Tages ändert.
     static func noteBrake(target: Double, defaults: UserDefaults = .standard) {
+        Z2DayTargets.freezeStored(defaults: defaults)
         defaults.set(target, forKey: brakeTargetKey)
     }
 
     static func clearBrake(defaults: UserDefaults = .standard) {
+        Z2DayTargets.freezeStored(defaults: defaults)
         defaults.removeObject(forKey: brakeTargetKey)
     }
 
@@ -588,11 +592,11 @@ extension Z2TargetRange {
 
 extension Z2TargetRange {
     /// Persönliche Werte des Sollbereichs und der Neu-Berechnung: Rechen-Gewicht mit Datum, Schutz-Bremse, „einmalige
-    /// Angleichung erledigt“, Bereichs-Verlauf und eigene Grenzen je Ziel. „Alle Daten löschen“ entfernt sie (sonst
+    /// Angleichung erledigt“, Bereichs-Verlauf, Tagesziel je Tag (GP-0350, `Z2DayTargets`) und eigene Grenzen je Ziel. „Alle Daten löschen“ entfernt sie (sonst
     /// rechnet ein neuer Plan mit dem alten Gewicht), die Sicherung nimmt sie mit (`BackupSettings.extraKeys`).
     /// Nicht dabei: die einmalige Meldung `syncNoteKey` (gehört nicht auf ein anderes Gerät) und Vorschau-Schalter.
     static var userKeys: [String] {
-        [referenceKgKey, referenceDateKey, brakeTargetKey, syncedKey, Z2RangeHistory.storageKey]
+        [referenceKgKey, referenceDateKey, brakeTargetKey, syncedKey, Z2RangeHistory.storageKey, Z2DayTargets.storageKey]
             + Goal.allCases.flatMap { [lowerKey($0), upperKey($0)] }
     }
 

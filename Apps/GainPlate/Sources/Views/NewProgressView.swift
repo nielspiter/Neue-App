@@ -40,7 +40,18 @@ struct NewProgressView: View {
                                 expenditure: ExpenditureSettings.decode(expSettingsData),
                                 weeklyHandled: weeklyHandled,
                                 incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()),
-                                weeksBack: weeksBack)
+                                weeksBack: weeksBack, dayTargets: dayTargetBook)
+    }
+
+    /// GP-0350: Tagesziel je Tag (`Z2DayTargets`), nur für die neue Zählung (neue Oberfläche, Stufe 2); sonst wie bisher.
+    private var dayTargetBook: Z2DayTargets.Book? {
+        Z2OneCount.mode() != nil ? Z2DayTargets.load() : nil
+    }
+
+    /// GP-0350: Tagesziel eines Tages für den Monat, wie es an dem Tag galt.
+    private func monthTarget(_ day: Date, book: Z2DayTargets.Book?) -> Double {
+        guard let book, let plan = planStore.plan else { return DayTargets.make(plan: planStore.plan, on: day).kcal }
+        return Z2DayTargets.target(on: day, plan: plan, book: book, rangeOn: Z2TargetRange.isOn())
     }
 
     var body: some View {
@@ -121,7 +132,8 @@ struct NewProgressView: View {
                                 range: range, today: .now, neutralToday: Z2TargetRange.neutralToday(),
                                 history: Z2RangeHistory.load(),
                                 // GP-0349: Tag mit Tagesziel über dem Bereich neutral wie die Karte, Schutztage nie.
-                                targetOn: { DayTargets.make(plan: planStore.plan, on: $0).kcal },
+                                // GP-0350: jeder Tag gegen sein damaliges Tagesziel.
+                                targetOn: { [book = dayTargetBook] in monthTarget($0, book: book) },
                                 protectionDays: Z2OneCount.protectionDays(),
                                 incomplete: DayCompleteness.incompleteDays(DayCompleteness.load())), month: .now)
                         } else if Z2ProgressBoard.isOn(), data.showsWeekNumbers {

@@ -14,11 +14,13 @@ struct NewTodaySummary: Equatable {
     var isBudget: Bool
 
     /// `extraKcal`: GP-0116, verbrannte Kalorien aus Apple Health zum Kalorienziel (schon begrenzt, `Z2Activity.goalBonus`).
+    /// `kcalTarget`: GP-0350, Tagesziel eines vergangenen Tages, wie es an dem Tag galt (`Z2DayTargets`); nil = Plan.
     static func make(plan: GainPlan?, meals: [Meal], day: Date, calendar: Calendar = .current,
-                     extraKcal: Double = 0) -> NewTodaySummary {
+                     extraKcal: Double = 0, kcalTarget: Double? = nil) -> NewTodaySummary {
         let dayMeals: [Meal] = meals.on(day, calendar: calendar)
         let totals: Nutrients = dayMeals.totals
         var targets: DayTargets = DayTargets.make(plan: plan, on: day, calendar: calendar)
+        if let kcalTarget, kcalTarget > 0, kcalTarget.isFinite { targets.kcal = kcalTarget }
         if extraKcal > 0, extraKcal.isFinite { targets.kcal += extraKcal }
         let estimates: Bool = dayMeals.hasEstimates
         let span = dayMeals.kcalSpan

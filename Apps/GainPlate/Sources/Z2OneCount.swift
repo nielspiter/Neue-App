@@ -64,7 +64,9 @@ enum Z2OneCount {
 
     /// Tageswerte für `ratedWeek`/`targetWeek` aus Einträgen: je Tag gegessen, Tagesziel des Plans (0 ohne Plan),
     /// Einträge ja/nein, heute ja/nein. Ein Durchgang über die Einträge.
-    static func bars(for days: [Date], meals: [Meal], plan: GainPlan?, today: Date = .now,
+    /// GP-0350: `dayTargets` = Tagesziel je Tag (`Z2DayTargets`); vergangene Tage zählen gegen IHR Ziel.
+    static func bars(for days: [Date], meals: [Meal], plan: GainPlan?, dayTargets: Z2DayTargets.Book = .empty,
+                     rangeOn: Bool = Z2TargetRange.isOn(), today: Date = .now,
                      calendar: Calendar = .current) -> [NewProgressSummary.DayBar] {
         let starts: [Date] = days.map { calendar.startOfDay(for: $0) }
         var byDay: [Date: [Meal]] = [:]
@@ -77,7 +79,10 @@ enum Z2OneCount {
         return starts.map { (start: Date) -> NewProgressSummary.DayBar in
             let dayMeals: [Meal] = byDay[start] ?? []
             return NewProgressSummary.DayBar(date: start, eaten: dayMeals.totals.kcal,
-                                             target: plan.map { $0.kcalTarget(on: start, calendar: calendar) } ?? 0,
+                                             target: plan.map {
+                                                 Z2DayTargets.target(on: start, plan: $0, book: dayTargets, rangeOn: rangeOn,
+                                                                     today: today, calendar: calendar)
+                                             } ?? 0,
                                              hasEntries: !dayMeals.isEmpty,
                                              isToday: calendar.isDate(start, inSameDayAs: today))
         }

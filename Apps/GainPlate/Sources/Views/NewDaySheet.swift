@@ -9,6 +9,8 @@ struct NewDaySheet: View {
     var plan: GainPlan? = nil
     /// GP-0189 (F7, Variante A): Ballaststoffe und Zucker hier statt auf „Heute“; nil = keine Zeilen (bisher).
     var micros: [NewTodayMicros.Value]? = nil
+    /// GP-0350: Schutz-Bremse des gezeigten Tages (`Z2DayTargets.braked`); nil = heutige Bremse des Plans (bisher).
+    var dayBraked: Bool? = nil
     /// GP-0349: laufender Tag (wie `Z2RangeCard.isRunningDay`): unter dem Sollbereich neutral „unterwegs“.
     var isRunningDay: Bool = false
     /// GP-0309: mit Sollbereich zeigt das Blatt die Lage zum Bereich statt der Tagesnote (95/115/105) und die Nährwerte
@@ -88,7 +90,7 @@ struct NewDaySheet: View {
     /// GP-0349: dieselbe Lage wie die Karte auf „Heute“ (gleiche gezeigte Zahl, laufender Tag, Ziel über dem Bereich).
     private func rangeRow(_ range: Z2TargetRange.Range) -> some View {
         let verdict: Z2OneCount.RangeVerdict = Z2OneCount.rangeVerdict(
-            eaten: shownKcal, range: range, target: summary.targets.kcal, braked: Z2TargetRange.brakeRaised(plan: plan),
+            eaten: shownKcal, range: range, target: summary.targets.kcal, braked: dayBraked ?? Z2TargetRange.brakeRaised(plan: plan),
             isRunningDay: isRunningDay)
         return VStack(alignment: .leading, spacing: style.spacing.xs) {
             Z2TwoPart(minGap: 0) {

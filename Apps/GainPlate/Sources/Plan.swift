@@ -255,6 +255,8 @@ final class PlanStore {
             save()
             // Zielverlauf: jede Änderung an Ziel, Tempo, kcal, Programm oder Wochenbudget mit Datum (nur auf dem iPhone).
             if ready { GoalHistory.note(old: previous, new: plan, reason: pendingReason) }
+            // GP-0350: vergangene Tage behalten das Tagesziel des bisherigen Plans (Zählung misst jeden Tag an seinem Ziel).
+            if ready { Z2DayTargets.noteChange(old: previous, new: plan) }
             previous = plan
             pendingReason = nil
         }

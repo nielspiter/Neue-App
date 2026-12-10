@@ -194,7 +194,7 @@ struct NewProgressSummary: Equatable {
                      checkSettings: WeeklyCheckSettings = WeeklyCheckSettings(),
                      expenditure: ExpenditureSettings = ExpenditureSettings(),
                      weeklyHandled: Double = 0, incompleteDays: Set<String> = [],
-                     weeksBack: Int = 0,
+                     weeksBack: Int = 0, dayTargets: Z2DayTargets.Book? = nil,
                      now: Date = .now, calendar: Calendar = .current) -> NewProgressSummary {
         let weightNumbers: Bool = ProtectionGate.showsNumbers(.progressTrend, gate)
         let sorted: [WeightEntry] = weights.filter { $0.kg > 0 }.sorted { $0.date < $1.date }
@@ -217,7 +217,12 @@ struct NewProgressSummary: Equatable {
         let bars: [DayBar] = (0..<7).reversed().compactMap { back -> DayBar? in
             guard let day = calendar.date(byAdding: .day, value: -back, to: end) else { return nil }
             let dayMeals: [Meal] = meals.on(day, calendar: calendar)
-            let targets: DayTargets = DayTargets.make(plan: plan, on: day, calendar: calendar)
+            var targets: DayTargets = DayTargets.make(plan: plan, on: day, calendar: calendar)
+            // GP-0350: mit Verlauf (neue Zählung) gilt für vergangene Tage ihr damaliges Tagesziel.
+            if let dayTargets, let plan {
+                targets.kcal = Z2DayTargets.target(on: day, plan: plan, book: dayTargets, rangeOn: Z2TargetRange.isOn(),
+                                                   today: now, calendar: calendar)
+            }
             let totals: Nutrients = dayMeals.totals
             return DayBar(date: day, eaten: totals.kcal, target: targets.kcal,
                           hasEntries: !dayMeals.isEmpty, isToday: back == 0 && shift == 0,

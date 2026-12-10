@@ -68,7 +68,20 @@ struct NewTodayView: View {
     private var todayMeals: [Meal] { visibleMeals.on(day) }
     /// GP-0116: bei „Ja“ wächst das Kalorienziel um die verbrannten Kalorien aus Apple Health (begrenzt, nie im Schutzfall).
     private var summary: NewTodaySummary {
-        NewTodaySummary.make(plan: planStore.plan, meals: visibleMeals, day: day, extraKcal: Z2Activity.goalBonus(day: day, gate: gate))
+        NewTodaySummary.make(plan: planStore.plan, meals: visibleMeals, day: day, extraKcal: Z2Activity.goalBonus(day: day, gate: gate),
+                             kcalTarget: pastDayTarget)
+    }
+    /// GP-0350: ein vergangener Tag zeigt sein damaliges Tagesziel (`Z2DayTargets`), wie Ringe und Zählung; heute, spätere
+    /// Tage, Stufe 1 und alte Oberfläche wie bisher (`nil`).
+    private var pastDayTarget: Double? {
+        guard Z2OneCount.mode() != nil, let plan = planStore.plan,
+              Calendar.current.startOfDay(for: day) < Calendar.current.startOfDay(for: .now) else { return nil }
+        return Z2DayTargets.target(on: day, plan: plan, book: Z2DayTargets.load(), rangeOn: Z2TargetRange.isOn())
+    }
+    /// GP-0350: Schutz-Bremse des gezeigten Tages; für vergangene Tage nur, was festgehalten ist.
+    private var dayBraked: Bool {
+        guard Z2OneCount.mode() != nil else { return Z2TargetRange.brakeRaised(plan: planStore.plan) }
+        return Z2DayTargets.braked(on: day, plan: planStore.plan, book: Z2DayTargets.load())
     }
     private var gate: GateState {
         GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
@@ -244,6 +257,7 @@ struct NewTodayView: View {
                 NewDaySheet(summary: summary, plan: planStore.plan,
                             micros: Z2TileVariant.current()?.showsMicrosInDaySheet == true
                                 ? Z2TileVariant.slimMicros(NewTodayMicros.make(meals: todayMeals)) : nil,
+                            dayBraked: dayBraked,
                             isRunningDay: isToday && Z2TargetRange.neutralToday(),
                             range: targetRange)
                     .presentationDetents([.medium, .large])
@@ -295,7 +309,7 @@ struct NewTodayView: View {
                 Z2RangeCard(range: range, eaten: balanceValues.eaten, hasEstimates: summary.hasEstimates,
                             isRunningDay: isToday && Z2TargetRange.neutralToday(),
                             targetKcal: summary.targets.kcal,
-                            targetBraked: Z2TargetRange.brakeRaised(plan: planStore.plan),
+                            targetBraked: dayBraked,
                             showsCapsule: previewHome) { showsDaySheet = true }
                 if previewHome {
                     Button {
@@ -619,7 +633,9 @@ struct NewTodayView: View {
                                     protection: gate.protection)
             : nil
         if mode == .range, range == nil { return plain() }
-        return Z2OneCount.ringMarks(Z2OneCount.bars(for: days, meals: meals, plan: planStore.plan), mode: mode, range: range,
+        // GP-0350: vergangene Tage gegen ihr damaliges Tagesziel (`Z2DayTargets`, einmal je Inhalt geladen).
+        return Z2OneCount.ringMarks(Z2OneCount.bars(for: days, meals: meals, plan: planStore.plan,
+                                                    dayTargets: Z2DayTargets.load()), mode: mode, range: range,
                                     history: Z2RangeHistory.load(), excluded: Z2OneCount.excludedDays(),
                                     isBudget: Z2OneCount.isBudget(planStore.plan))
     }
