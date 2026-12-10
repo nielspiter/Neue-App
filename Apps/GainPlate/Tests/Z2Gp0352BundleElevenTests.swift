@@ -320,4 +320,12 @@ final class Z2Gp0352CountAndProgressTests: XCTestCase {
                                      + "            let fitting: [Meal] = room.map"))
         XCTAssertTrue(meals.contains("guard !lastEaten.isEmpty else { return shownRecent }"), "ohne Schalter wie bisher")
     }
+
+    /// GP-0352d (Prüfung Bündel 11): Woche mit Einträgen, aber ohne gezählten Tag: kein „meistens eingetragen“-Satz ohne
+    /// Zahlen, und die Gewichtsänderung bleibt sichtbar (sie hängt nicht an gezählten Tagen).
+    func testWeekReviewWithoutCountedDays() throws {
+        let review = try source("Sources/WeekReview.swift")
+        XCTAssertTrue(review.contains("counted == 0 && s.loggedDays > 0 ? T(\"gp352.report.noneCounted\")"))
+        XCTAssertTrue(review.contains("if content.showsNumbers || content.countedDays != nil, let change = content.weightChangeKg"))
+    }
 }

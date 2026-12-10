@@ -62,7 +62,9 @@ enum WeekReview {
         let counted: Int? = s.daysRated
         return Content(showsNumbers: (counted ?? s.loggedDays) > 0, loggedDays: s.loggedDays, averageKcal: s.averageKcal,
                        hasEstimates: s.hasEstimates, weightChangeKg: s.trendChangeKg,
-                       sentence: sentence(loggedDays: s.loggedDays), countedDays: counted)
+                       sentence: counted == 0 && s.loggedDays > 0 ? T("gp352.report.noneCounted")
+                           : sentence(loggedDays: s.loggedDays),
+                       countedDays: counted)
     }
 
     /// Nur Stufe 2 (gleiche Regel wie `SurfaceStyle.current`, kennt den Ab-Werk-Wert).
@@ -89,9 +91,10 @@ struct WeekReviewCard: View {
                 // GP-0352: neue Zählung: gezählte Tage (wie „Fortschritt“), sonst Tage mit Einträgen.
                 line(T(content.countedDays == nil ? "s2.weekReview.days" : "gp352.weekReview.counted"),
                      T("s2.weekReview.daysValue", content.countedDays ?? content.loggedDays))
-                if let change = content.weightChangeKg {
-                    line(T("s2.weekReview.weight"), Units.massText(change, signed: true))
-                }
+            }
+            // GP-0352d: die Gewichtsänderung hängt nicht an gezählten Tagen; neue Zählung zeigt sie auch ohne gezählten Tag.
+            if content.showsNumbers || content.countedDays != nil, let change = content.weightChangeKg {
+                line(T("s2.weekReview.weight"), Units.massText(change, signed: true))
             }
             Text(content.sentence)
                 .font(.subheadline)
