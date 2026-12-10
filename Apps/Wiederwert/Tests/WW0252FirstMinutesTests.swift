@@ -55,4 +55,35 @@ final class WW0252FirstMinutesTests: XCTestCase {
         XCTAssertEqual(result.components(separatedBy: "if NewFlow.isOn { Announce.sayAfterTransition(T(\"result.putAway.done\")) }")
             .count - 1, 2, "„Abgelegt“ an beiden Ablegen-Knöpfen, nur im neuen Ablauf")
     }
+
+    /// Preis (Koordination 08:35, Fall a): Ein selbst eingegebener oder bestätigter Preis geht in jede Anzeige; ein nur
+    /// vorgewählter (Orientierung) nicht – dort bleibt „Fehlt“ (Fall b, Entscheidung des Inhabers 4.11).
+    func testEigenerPreisGehtInJedeAnzeige() throws {
+        let setup = BoerseSetup(chosen: [.kleinanzeigen, .vinted], zip: "10115", ships: true, negotiable: true)
+        let prefs = BoerseDefaults(shippingRaw: ShippingChoice.both.rawValue, carrier: "", zip: "10115", negotiable: true,
+                                   signature: "")
+        let thing = try item()
+        thing.askingPrice = 35
+        for origin in [PriceOrigin.own, .chosen, .lastSale] {
+            thing.priceOrigin = origin.rawValue
+            for id in [Boerse.ID.kleinanzeigen, .vinted] {
+                let steps = BoerseDrafts.proposal(for: thing, boerse: Boerse.find(id), setup: setup, preferences: prefs,
+                                                  showPrice: true, confirmed: [], newSurface: true)
+                XCTAssertTrue(steps.contains { $0.field == .price }, "\(origin) \(id): eigener Preis fehlt")
+            }
+        }
+        thing.priceOrigin = PriceOrigin.orientation.rawValue
+        let steps = BoerseDrafts.proposal(for: thing, boerse: Boerse.find(.vinted), setup: setup, preferences: prefs,
+                                          showPrice: true, confirmed: [], newSurface: true)
+        XCTAssertFalse(steps.contains { $0.field == .price }, "nur vorgewählt: bleibt „Fehlt“")
+    }
+
+    /// Ehrlich an der Gratis-Grenze: Der Grund „aufgebraucht“ kommt nur, wenn nichts mehr ausgewertet werden darf.
+    func testGratisGrenzeMitEchtemGrund() throws {
+        let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        guard let root = try? String(contentsOf: app.appendingPathComponent("Sources/Views/RootView.swift"), encoding: .utf8)
+        else { throw XCTSkip("Quelltext nicht lesbar") }
+        XCTAssertTrue(root.contains("if case .stopped(let remaining) = end, !core.gate.canScan { return .freeUsed(remaining: remaining) }"))
+        XCTAssertFalse(T("photoStack.seq.free").contains("Netz"))
+    }
 }
