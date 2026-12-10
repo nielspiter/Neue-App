@@ -411,7 +411,7 @@
 "listing.f.shipping.both" = "Shipping or pickup available";
 "profile.shipping" = "Shipping in listing";
 "profile.boersen" = "Marketplaces and details";
-"profile.boersen.none" = "Not set up yet. Until then the usual marketplaces of your country apply; you can choose them here at any time.";
+"profile.boersen.none" = "Not set up yet";
 /* WW-0082: Häkchen-Tafel */
 "board.menu" = "List on several marketplaces";
 "board.pick.title" = "Choose items";
@@ -992,7 +992,7 @@
 "crop.corner.bottomRight" = "Bottom right corner";
 "handover.flawPhoto" = "The text names the flaw: %1$@. Upload a photo of it on %2$@ too.";
 "profile.stale" = "Remind me of slow sellers";
-"profile.stale.note" = "Only if you switch this on: once, 14 days after you confirmed a listing as online.";
+"profile.stale.note" = "Once, 14 days after “online”";
 "plan.listFor.origin" = "Only an estimate: rough guide with some room to haggle. You set your price yourself.";
 "plan.where.origin" = "The numbers are only estimates (rough guide).";
 "plan.s1.own" = "Type your own price or go on without one: on the item in {area.your}, in the “Price” card.";
@@ -1386,3 +1386,6 @@
 "earn2.fastest.oneDay" = "Fastest sale: after one day";
 /* WW-0249: coupled preview switches */
 "labs.ads.coupled" = "Part of the new flow and switched on with it.";
+/* WW-0249: short status on the profile row */
+"profile.boersen.count" = "%d marketplaces chosen";
+"boerse.setup.notYet" = "Not set up yet. Until then the usual marketplaces of your country apply; you can choose them here at any time.";

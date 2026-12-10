@@ -364,7 +364,9 @@ struct ProfileScreen: View {
         guard boersenDone else { return T("profile.boersen.none") }
         let names = BoerseSetup.ordered(boersenRaw.split(separator: ",").compactMap { Boerse.ID(rawValue: String($0)) })
             .map { Boerse.find($0).name }
-        return names.isEmpty ? T("profile.boersen.none") : names.joined(separator: ", ")
+        // WW-0249: Zustand kurz an der Zeile (eine Zeile), die Erklärung steht oben auf der Seite der Einrichtung.
+        if names.isEmpty { return T("profile.boersen.none") }
+        return names.count == 1 ? names[0] : T("profile.boersen.count", names.count)
     }
 
     private func deleteAll() {

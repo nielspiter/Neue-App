@@ -411,7 +411,7 @@
 "listing.f.shipping.both" = "Versand oder Abholung möglich";
 "profile.shipping" = "Versandart im Inserat";
 "profile.boersen" = "Börsen und Angaben";
-"profile.boersen.none" = "Noch nicht eingerichtet. Bis dahin gelten die üblichen Börsen deines Landes; wählen kannst du sie hier jederzeit.";
+"profile.boersen.none" = "Noch nicht eingerichtet";
 /* WW-0082: Häkchen-Tafel */
 "board.menu" = "Bei mehreren Börsen einstellen";
 "board.pick.title" = "Teile wählen";
@@ -992,7 +992,7 @@
 "crop.corner.bottomRight" = "Ecke unten rechts";
 "handover.flawPhoto" = "Im Text steht der Mangel: %1$@. Lade bei %2$@ auch ein Foto davon hoch.";
 "profile.stale" = "An Ladenhüter erinnern";
-"profile.stale.note" = "Nur wenn du das einschaltest: einmal, 14 Tage nachdem du ein Inserat als online bestätigt hast.";
+"profile.stale.note" = "Einmal, 14 Tage nach „online“";
 "plan.listFor.origin" = "Nur geschätzt: grobe Orientierung mit etwas Platz zum Handeln. Deinen Preis legst du selbst fest.";
 "plan.where.origin" = "Die Zahlen sind nur geschätzt (grobe Orientierung).";
 "plan.s1.own" = "Eigenen Preis eintippen oder ohne Preis weitermachen: am Teil {area.in}, in der Karte „Preis“.";
@@ -1386,3 +1386,6 @@
 "earn2.fastest.oneDay" = "Schnellster Verkauf: nach einem Tag";
 /* WW-0249: Kopplung der Vorschau-Schalter */
 "labs.ads.coupled" = "Gehört zum neuen Ablauf und ist mit ihm eingeschaltet.";
+/* WW-0249: Zustand kurz an der Profil-Zeile */
+"profile.boersen.count" = "%d Börsen gewählt";
+"boerse.setup.notYet" = "Noch nicht eingerichtet. Bis dahin gelten die üblichen Börsen deines Landes; wählen kannst du sie hier jederzeit.";

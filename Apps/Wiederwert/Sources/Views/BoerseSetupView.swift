@@ -34,6 +34,13 @@ struct BoerseSetupView: View {
                     .foregroundColor(style.primaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
+                // WW-0249: Erklärung, die vorher als zweizeiliger Zweittext an der Profil-Zeile stand.
+                if !BoerseSetup.isDone() {
+                    Text(T("boerse.setup.notYet"))
+                        .textRole(.note)
+                        .foregroundColor(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Text(T("boerse.setup.lead", country.name))
                     .textRole(.note)
                     .foregroundColor(style.secondaryText.color)

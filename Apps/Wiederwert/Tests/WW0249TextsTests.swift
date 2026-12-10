@@ -103,4 +103,15 @@ final class WW0249TextsTests: XCTestCase {
         XCTAssertFalse(PreviewFlag.adsCoupled(defaults: defaults, surfaceOn: false), "nur mit neuer Oberfläche")
         XCTAssertNotEqual(T("labs.ads.coupled"), "labs.ads.coupled")
     }
+
+    /// Lauf 48504987004: Zweittexte im Profil, die durch das Ausblenden in den sichtbaren Bereich rücken, tragen nur den
+    /// Zustand kurz (eine Zeile); die Erklärung steht auf der Seite dahinter.
+    func testProfilZweittexteKurz() {
+        XCTAssertEqual(T("profile.boersen.none"), "Noch nicht eingerichtet")
+        XCTAssertNotEqual(T("boerse.setup.notYet"), "boerse.setup.notYet")
+        XCTAssertEqual(T("profile.boersen.count", 2), "2 Börsen gewählt")
+        for key in ["profile.boersen.none", "profile.stale.note"] {
+            XCTAssertLessThanOrEqual(T(key).count, 32, "\(key): zu lang für eine Zeile")
+        }
+    }
 }
