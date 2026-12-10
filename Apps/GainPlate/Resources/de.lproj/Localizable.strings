@@ -5562,10 +5562,13 @@
 "gp324.section" = "Platz 1 der Auswahl";
 "gp324.home" = "Heute: Platz 1";
 "gp324.meals" = "Mahlzeiten: Platz 1";
-"gp324.profile" = "Profil: Platz 1";
+"gp324.profile" = "Profil";
 "gp324.progress" = "Fortschritt: Gewichtsstrecke";
 "gp324.strip.title" = "Gewicht";
 "gp324.strip.change" = "%@ seit dem Start";
 "gp324.strip.left" = "noch %@ bis zum Ziel";
 "gp324.strip.start" = "Start %@";
 "gp324.strip.goal" = "Ziel %@";
+/* GP-0327: Profil-Fassungen */
+"gp327.profile.rank1" = "Platz 1 (mit Gruppentiteln)";
+"gp327.profile.rank2" = "Platz 2 (drei Gruppen)";

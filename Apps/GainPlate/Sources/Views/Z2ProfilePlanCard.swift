@@ -30,15 +30,37 @@ enum Z2ProfileFlat {
     static func isOn(defaults: UserDefaults = .standard) -> Bool {
         // GP-0323: „Profil Platz 1“ in der Vorschau bringt die neue Reihenfolge mit.
         Z2ProfileOrder.isOn(defaults: defaults)
-            && (defaults.bool(forKey: switchKey) || Z2PreviewFlags.profileGroups(defaults: defaults))
+            && (defaults.bool(forKey: switchKey) || Z2PreviewFlags.profileVariant(defaults: defaults) != .standard)
     }
 
     static let order: [NewProfileRows.Row] = [.goals, .angaben, .reminders, .health, .settings, .subscription, .data,
                                               .help, .legal]
 
+    /// GP-0327 „Profil Platz 2“ (Satz B): Plan-Karte, dann drei Gruppen ohne Titel: Ziel und Angaben; Darstellung,
+    /// Erinnerungen, Gesundheit, Abo, Export; Hilfe und Rechtliches. Die Zeile „Ziel“ bleibt neben der Plan-Karte.
+    static let rank2Order: [NewProfileRows.Row] = [.goals, .angaben, .settings, .reminders, .health, .subscription, .data,
+                                                   .help, .legal]
+
+    static func rank2Group(_ row: NewProfileRows.Row) -> Int {
+        switch row {
+        case .goals, .angaben: return 0
+        case .settings, .reminders, .health, .subscription, .data: return 1
+        case .help, .legal, .deleteAll: return 2
+        }
+    }
+
+    /// Abstand vor einer Zeile, wenn mit ihr in Platz 2 eine neue Gruppe beginnt.
+    static func startsRank2Group(_ row: NewProfileRows.Row, in rows: [NewProfileRows.Row]) -> Bool {
+        guard let index = rows.firstIndex(of: row), index > 0 else { return false }
+        return rank2Group(rows[index - 1]) != rank2Group(row)
+    }
+
     /// Zeilen über dem Trennstrich; `cardShown`: die Plan-Karte ersetzt „Ziel und Sollbereich“. Im Schutzfall Hilfe zuerst.
-    static func rows(_ visible: [NewProfileRows.Row], cardShown: Bool, protection: Bool) -> [NewProfileRows.Row] {
-        var out: [NewProfileRows.Row] = order.filter { visible.contains($0) && !(cardShown && $0 == .goals) }
+    static func rows(_ visible: [NewProfileRows.Row], cardShown: Bool, protection: Bool,
+                     variant: Z2PreviewFlags.ProfileVariant = .standard) -> [NewProfileRows.Row] {
+        var out: [NewProfileRows.Row] = variant == .rank2
+            ? rank2Order.filter { visible.contains($0) }
+            : order.filter { visible.contains($0) && !(cardShown && $0 == .goals) }
         if protection, let index = out.firstIndex(of: .help), index > 0 {
             out.remove(at: index)
             out.insert(.help, at: 0)

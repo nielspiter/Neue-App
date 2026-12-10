@@ -22,3 +22,37 @@ final class Z2Gp0325ReadabilityTests: XCTestCase {
         }
     }
 }
+
+/// GP-0327: Profil in der Vorschau als Auswahl Bisher / Platz 1 / Platz 2.
+final class Z2Gp0327ProfileVariantsTests: XCTestCase {
+    private func defaults() -> UserDefaults {
+        let suite = "gp327-\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: suite)!
+        d.removePersistentDomain(forName: suite)
+        return d
+    }
+
+    func testVariantChoice() {
+        let d = defaults()
+        XCTAssertEqual(Z2PreviewFlags.profileVariant(defaults: d), .standard)
+        d.set(true, forKey: Z2PreviewFlags.profileGroupsKey)
+        XCTAssertEqual(Z2PreviewFlags.profileVariant(defaults: d), .rank1, "früherer Schalter zählt als Platz 1")
+        d.set(Z2PreviewFlags.ProfileVariant.rank2.rawValue, forKey: Z2PreviewFlags.profileVariantKey)
+        XCTAssertEqual(Z2PreviewFlags.profileVariant(defaults: d), .rank2)
+        XCTAssertFalse(Z2PreviewFlags.profileGroups(defaults: d))
+    }
+
+    func testRank2OrderAndGroups() {
+        let all: [NewProfileRows.Row] = NewProfileRows.Row.allCases
+        let rows = Z2ProfileFlat.rows(all, cardShown: true, protection: false, variant: .rank2)
+        XCTAssertEqual(rows, [.goals, .angaben, .settings, .reminders, .health, .subscription, .data, .help, .legal],
+                       "Ziel bleibt neben der Plan-Karte")
+        XCTAssertFalse(Z2ProfileFlat.startsRank2Group(.goals, in: rows))
+        XCTAssertFalse(Z2ProfileFlat.startsRank2Group(.angaben, in: rows))
+        XCTAssertTrue(Z2ProfileFlat.startsRank2Group(.settings, in: rows))
+        XCTAssertFalse(Z2ProfileFlat.startsRank2Group(.data, in: rows))
+        XCTAssertTrue(Z2ProfileFlat.startsRank2Group(.help, in: rows))
+        XCTAssertEqual(Z2ProfileFlat.rows(all, cardShown: true, protection: true, variant: .rank2).first, .help,
+                       "Schutzfall: Hilfe vorn")
+    }
+}

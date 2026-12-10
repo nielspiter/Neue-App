@@ -29,7 +29,7 @@ struct Z2PreviewPage: View {
     @AppStorage(Z2CalendarZoom.yearKey) private var calendarYear = false
     @AppStorage(Z2PreviewFlags.homeKey) private var home = false
     @AppStorage(Z2PreviewFlags.mealsKey) private var meals = false
-    @AppStorage(Z2PreviewFlags.profileGroupsKey) private var profileGroups = false
+    @AppStorage(Z2PreviewFlags.profileVariantKey) private var profileVariant = Z2PreviewFlags.ProfileVariant.standard.rawValue
     @AppStorage(Z2PreviewFlags.weightStripKey) private var weightStrip = false
 
     var body: some View {
@@ -48,7 +48,12 @@ struct Z2PreviewPage: View {
             Section {
                 Toggle(T("gp324.home"), isOn: $home)
                 Toggle(T("gp324.meals"), isOn: $meals)
-                Toggle(T("gp324.profile"), isOn: $profileGroups)
+                // GP-0327: Profil als Auswahl Bisher / Platz 1 / Platz 2.
+                Picker(T("gp324.profile"), selection: $profileVariant) {
+                    ForEach(Z2PreviewFlags.ProfileVariant.allCases, id: \.rawValue) { item in
+                        Text(T(item.titleKey)).tag(item.rawValue)
+                    }
+                }
                 Toggle(T("gp324.progress"), isOn: $weightStrip)
             } header: {
                 Text(T("gp324.section"))
