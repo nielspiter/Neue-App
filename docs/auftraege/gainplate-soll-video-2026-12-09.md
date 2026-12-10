@@ -272,3 +272,9 @@ Braucht das Ja des Inhabers:
 - Nicht gebaut, Frage an den Inhaber: Grautöne statt Gelb/Orange/Rot im Monat (widerspräche seiner Farbfolge vom 9.12., darum zurückgenommen).
 - Befund (bestand schon vorher): Wer kJ wählt, sieht an mehreren Stellen doppelt umgerechnete Zahlen (1.000 kcal erscheinen als rund 17.506 kJ statt 4.184 kJ). Auftrag erteilt: Bündel 7 „kJ einmal umrechnen“ mit Test, der den Fehler gefunden hätte; klären, ob auch die Store-Fassung betroffen ist.
 - Danach aus dem Soll-Abgleich: Kalorien gegen Sollbereich, Nährwert-Feld „Nur zur Orientierung“, Mahlzeiten im Verbund, Fortschritt, Profil-Reihenfolge als Varianten.
+
+### Nachtrag 10.12., 12:05 UTC: Bündel 7 (kJ), fünf Zähl-Regeln, Fehler in der Store-Fassung
+
+- Bündel 7 gebaut, ohne Lauf: `claude/gp-0348-kj` (7891a0adf, auf gp-0347-texte). Jede Energie-Zahl wird genau einmal umgerechnet; Test mit gespeicherten kcal und gewählter Einheit kJ (1.000 kcal = 4.184 kJ) je Stelle. Die doppelte Umrechnung betraf nur die neue Oberfläche.
+- Älterer Fehler in der Store-Fassung (alte Oberfläche, nur kJ-Nutzer): in Sätzen „X von/bis/→ Y kcal“ wird nur Y umgerechnet, X bleibt kcal unter der Beschriftung kJ (z. B. „Montag: 1.600 von 13.431 kJ“). Entscheidung der Koordination: korrigieren (falsche Zahl, keine Verhaltens-Frage), eng gefasst in `Units.localize`, für kcal-Nutzer Byte-gleich, mit Gegenbeispielen; fährt im Lauf mit Bündel 7.
+- Papier `gainplate-papiere-2026-12-10/teil4/tagesziel-sollbereich.md`: Die App hat fünf verschiedene Regeln für „Kalorienziel erreicht“ (95–115 %, ab 95 %, ab 100 %, ±10 %, Sollbereich) und zeigt dadurch widersprüchliche Aussagen für denselben Tag. Entscheidung der Koordination (Inhaber kann kippen): Bündel 8, neue Oberfläche: je Schalterstellung ein Begriff und eine Zählung (Schalter an: „Sollbereich“; aus: „im Tagesziel“); Schutzfall-Tage zählen nicht; Store-Fassung (Stufe 1) bleibt unverändert. Frage an den Inhaber: Stufe 1 angleichen?

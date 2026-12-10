@@ -252,3 +252,12 @@ Zurückgestellt bis zur Entscheidung des Inhabers: eigene KI-Texte für willhabe
 - N0 (ab Werk, WW-0256), von der Koordination selbst gelesen: ein Befund behoben (nach der Erlaubnis-Abfrage erst prüfen, ob das Teil noch existiert, sonst Absturz möglich). Kopf f5ddb4293, wird auf 8f489106 gesetzt; Go für den Lauf erteilt.
 - Reihenfolge danach: N+O zusammen (hinter den Vorschau-Schaltern „Nach dem Verkauf“ und „Einnahmen neu“).
 - Entscheidungen der Koordination zu N (Inhaber kann kippen): verkauftes Stück von mehreren ohne „noch online auf“; Einkaufspreis gilt bis zur Antwort als Gesamtbetrag und wird geteilt, die App sagt das am Feld („für alle N Stück zusammen“). Frage an den Inhaber: Einkaufspreis je Stück oder zusammen?
+
+### Nachtrag 10.12., 12:05 UTC: Bündel N0 eingefügt (ab Werk)
+
+- PR 610 → e4wcma = 1ba9642d (WW-0256). Lauf 48536845347 grün im ersten Versuch (Start 1,3 s, Auslöser bis nächste Seite 4,7 s, Maschine).
+- Ab Werk: kein angenommenes 100-€-Ziel (Ring und Satz nur mit gespeichertem Ziel, Abzeichen „Ziel“ ebenso); Ladenhüter-Erinnerung wird bei Verkauf, Löschen und Zurückstufen abgesagt; Betrag mit Cent; „Verkauft auf“ als Vorschlag gekennzeichnet.
+- Prüfwerkzeug: Wiederholung bei Apples Prüf-Fehler −56 eingebaut.
+- Die zwei „abgeschnitten“-Meldungen an Fußtexten bleiben trotz `fixedSize` im Protokoll: Messfehler der Prüfung, nicht weiter daran bauen; Sichtprüfung am Gerät (Zugang 2).
+- Go erteilt für N+O+WW-0265 zusammen (Kopf ba8a5fe57 vor dem Umsetzen). WW-0265 (ab Werk): „Alle Daten löschen“ entfernt alle geplanten und zugestellten Mitteilungen, außer der vom Kern versprochenen Erinnerung vor Ende der Gratis-Testzeit (`core.trial`). Wiederherstellen aus der Sicherung plant bewusst keine Erinnerungen neu.
+- Offen angelegt: WW-0266 (Kachel „Inseratspreise“ zählt verschiedene Währungen zusammen; hängt an der Inhaber-Frage zu weiteren Börsen/CHF).

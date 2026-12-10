@@ -295,3 +295,4 @@
 - 2026-12-10T11:00Z Konto 1 Dauerlauf Wiederwert: N0 Nachträge (Prüf-Wiederholung −56, zwei Fußtexte umbrechbar) 0fe9f4736; N/O neu aufgesetzt; warte auf M Versuch 2 und Go.
 - 10.12. 11:15 UTC: Zugang 1 lebt. Wächter gestartet, keine neuen Einträge in an-ersten-zugang.md, nur zurückgehaltene PRs offen. WW-Lauf M: Versuch 1 rot (Apples Bedienhilfen-Prüfung lief nicht fertig, Umgebung), eine unveränderte Wiederholung läuft. GainPlate baut ohne Mac weiter (Paket 1 Video, Räder, Texte); Läufe warten auf das Ja des Inhabers.
 - 10.12. 11:36 UTC: Zugang 1 lebt. WW Bündel M eingefügt (PR 609, e4wcma 8f489106). Go für N0 erteilt.
+- 10.12. 12:05 UTC: Zugang 1 lebt. WW N0 eingefügt (PR 610, e4wcma 1ba9642d); Go für N+O+0265. GainPlate: Bündel 7 (kJ) gebaut, Bündel 8 (eine Zählung) in Arbeit; Läufe warten auf das Ja des Inhabers.
