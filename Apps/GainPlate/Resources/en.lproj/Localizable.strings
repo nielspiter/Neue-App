@@ -5569,8 +5569,7 @@
 "gp324.strip.start" = "Start %@";
 "gp324.strip.goal" = "Goal %@";
 /* GP-0327: profile variants */
-"gp327.profile.rank1" = "Rank 1 (with group titles)";
-"gp327.profile.rank2" = "Rank 2 (three groups)";
+"gp327.profile.rank1" = "Plan first";
 /* GP-0328: balance card form D "one day bar" */
 "gp328.open" = "To go";
 "gp328.over" = "Above daily target";
@@ -5593,17 +5592,9 @@
 "gp331.open" = "to go";
 "gp331.over" = "above";
 "gp331.balance.f" = "Form F (rank 4: equation)";
-/* GP-0332: profile rank 3 */
-"gp332.profile.rank3" = "Rank 3 (frequent first)";
-"gp332.section.often" = "Used often";
-"gp332.section.rare" = "Used rarely";
-"gp332.section.legal" = "Legal and delete";
-/* GP-0333: week bars, profile variants 4 and 5 */
+/* GP-0333: week bars, profile order "help first" */
 "gp333.weekBars" = "Today: week strip with bars";
-"gp333.profile.rank4" = "Help near the top";
-"gp333.profile.rank5" = "Only two groups";
-"gp333.section.plan" = "You and your plan";
-"gp333.section.data" = "Data and help";
+"gp333.profile.rank4" = "Help first";
 "gp343.range.targetAbove" = "Your daily target is above your target range.";
 "gp343.sync.title" = "Daily target matched to your target range";
 "gp343.sync.text" = "Your daily target now sits within your target range, and your pace matches it. You can change both in your profile at any time.";
@@ -5635,3 +5626,9 @@
 "gp351.goal.closer" = "Closer to your daily target than the week before.";
 "gp351.numbers.target" = "Your daily target";
 "gp351.numbers.daysIn" = "Days on target (week)";
+/* GP-0352: Profile orders (one choice in the preview) */
+"gp352.profile.me" = "Me first";
+"gp352.profile.everyday" = "Everyday first";
+"gp352.section.plan" = "Your plan";
+"gp352.section.everyday" = "Everyday";
+"gp352.section.account" = "Subscription and data";

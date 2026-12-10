@@ -59,7 +59,7 @@ struct Z2PreviewPage: View {
                         Text(T(item.titleKey)).tag(item.rawValue)
                     }
                 }
-                // GP-0327: Profil als Auswahl Bisher / Platz 1 / Platz 2.
+                // GP-0327 / GP-0352: Profil als eine Auswahl: Bisher, Plan zuerst, Ich zuerst, Alltag zuerst, Hilfe zuerst.
                 Picker(T("gp324.profile"), selection: $profileVariant) {
                     ForEach(Z2PreviewFlags.ProfileVariant.allCases, id: \.rawValue) { item in
                         Text(T(item.titleKey)).tag(item.rawValue)

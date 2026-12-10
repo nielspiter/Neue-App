@@ -39,27 +39,39 @@ enum Z2PreviewFlags {
     /// „Profil: Platz 1“ aktiv (Gruppentitel). Seit GP-0327 eine der drei Profil-Fassungen der Vorschau.
     static func profileGroups(defaults: UserDefaults = .standard) -> Bool { profileVariant(defaults: defaults) == .rank1 }
 
-    /// GP-0327 (Niels: „Da brauche ich noch Varianten“): Profil in der Vorschau als Auswahl Bisher / Platz 1 / Platz 2.
+    /// GP-0327 (Niels: „Da brauche ich noch Varianten“): Profil in der Vorschau als eine Auswahl.
+    /// GP-0352 (Bündel 11, Koordinator): aufgeräumt auf vier klar benannte Reihenfolgen neben „Bisher“: „Plan zuerst“,
+    /// „Ich zuerst“, „Alltag zuerst“, „Hilfe zuerst“. Alle haben dieselben Zeilen, „Alle Daten löschen“ steht immer
+    /// unten. Die früheren Fassungen Platz 2, Platz 3 und „Nur zwei Gruppen“ hatten fast dieselbe Reihenfolge wie
+    /// Platz 1; ein dort gespeicherter Wert wird als „Plan zuerst“ gelesen.
     enum ProfileVariant: String, CaseIterable {
-        case standard, rank1, rank2, rank3, rank4, rank5
+        case standard, rank1, me, everyday, rank4
 
         var titleKey: String {
             switch self {
             case .standard: return "gp318.look.current"
             case .rank1: return "gp327.profile.rank1"
-            case .rank2: return "gp327.profile.rank2"
-            case .rank3: return "gp332.profile.rank3"
+            case .me: return "gp352.profile.me"
+            case .everyday: return "gp352.profile.everyday"
             case .rank4: return "gp333.profile.rank4"
-            case .rank5: return "gp333.profile.rank5"
             }
+        }
+
+        /// Gespeicherte Werte der früheren Fassungen (GP-0327, GP-0332, GP-0333), heute „Plan zuerst“.
+        static let retiredRawValues: Set<String> = ["rank2", "rank3", "rank5"]
+
+        /// Liest auch frühere Werte: Platz 2, Platz 3 und „Nur zwei Gruppen“ werden zu „Plan zuerst“.
+        static func stored(_ raw: String) -> ProfileVariant? {
+            if let variant = ProfileVariant(rawValue: raw) { return variant }
+            return retiredRawValues.contains(raw) ? .rank1 : nil
         }
     }
 
     static let profileVariantKey = "gp.preview.profileVariant"
 
-    /// Gewählte Fassung; ein früher gesetzter Schalter „Profil: Platz 1“ zählt als Platz 1.
+    /// Gewählte Fassung; ein früher gesetzter Schalter „Profil: Platz 1“ zählt als „Plan zuerst“.
     static func profileVariant(defaults: UserDefaults = .standard) -> ProfileVariant {
-        if let raw = defaults.string(forKey: profileVariantKey), let variant = ProfileVariant(rawValue: raw) { return variant }
+        if let raw = defaults.string(forKey: profileVariantKey), let variant = ProfileVariant.stored(raw) { return variant }
         return defaults.bool(forKey: profileGroupsKey) ? .rank1 : .standard
     }
     static func weightStrip(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: weightStripKey) }

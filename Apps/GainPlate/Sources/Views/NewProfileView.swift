@@ -332,20 +332,22 @@ struct NewProfileView: View {
     private var flatContent: some View {
         let visible: [NewProfileRows.Row] = NewProfileRows.rows(gate: gate)
         let cardShown: Bool = Z2TargetRange.isOn() && !gate.numberFree
-        if cardShown {
-            Z2ProfilePlanCardView(protection: gate.protection, showsRangeLink: true)
-        }
         // GP-0327: Profil-Fassung der Vorschau (die @AppStorage-Werte oben lösen das Neuzeichnen aus).
         let variant: Z2PreviewFlags.ProfileVariant = previewProfile.isEmpty && !previewGroups
             ? .standard : Z2PreviewFlags.profileVariant()
         let flatRows: [NewProfileRows.Row] = Z2ProfileFlat.rows(visible, cardShown: cardShown, protection: gate.protection,
                                                                 variant: variant)
-        ForEach(flatRows) { row in
-            // GP-0327 (Vorschau „Profil Platz 2“): drei Gruppen ohne Titel, getrennt durch Abstand.
-            if variant == .rank2, Z2ProfileFlat.startsRank2Group(row, in: flatRows) {
-                Color.clear.frame(height: style.spacing.m).accessibilityHidden(true)
+        // GP-0352: die Plan-Karte steht direkt vor „Ziel“ (Bisher und „Plan zuerst“: ganz oben).
+        let cardIndex: Int = Z2ProfileFlat.planCardIndex(in: flatRows)
+        if cardShown && flatRows.isEmpty {
+            Z2ProfilePlanCardView(protection: gate.protection, showsRangeLink: true)
+        }
+        ForEach(Array(flatRows.enumerated()), id: \.element) { index, row in
+            // Ersetzt die Karte die Zeile „Ziel“, steht sie über dem ersten Titel; sonst unter dem Titel vor „Ziel“.
+            if cardShown && index == cardIndex && row != .goals {
+                Z2ProfilePlanCardView(protection: gate.protection, showsRangeLink: true)
             }
-            // GP-0323 / GP-0332 (Vorschau „Profil Platz 1“ und „Platz 3“): Gruppentitel.
+            // GP-0323 / GP-0352 (Vorschau „Plan zuerst“, „Ich zuerst“, „Alltag zuerst“): Gruppentitel.
             if let key = Z2ProfileFlat.previewTitleKey(variant: variant, before: row, in: flatRows) {
                 Text(T(key))
                     .font(.footnote.weight(.semibold))
@@ -355,6 +357,9 @@ struct NewProfileView: View {
                     .padding(.horizontal, style.spacing.xs)
                     .padding(.top, style.spacing.s)
                     .accessibilityAddTraits(.isHeader)
+            }
+            if cardShown && index == cardIndex && row == .goals {
+                Z2ProfilePlanCardView(protection: gate.protection, showsRangeLink: true)
             }
             if row == .data { dataCard }
             rowCard(row)
