@@ -5588,17 +5588,17 @@
 "gp330.zone.under" = "below";
 "gp330.zone.in" = "on target";
 "gp330.zone.over" = "above";
-"gp330.toGo" = "With %1$@ to %2$@ kcal more you are on target today.";
+"gp330.toGo" = "%1$@ to %2$@ more kcal would put you on target today.";
 "gp330.balance.e" = "Form E (rank 3: zones)";
 "gp331.title" = "Balance today";
-"gp331.open" = "open";
+"gp331.open" = "left";
 "gp331.over" = "above";
 "gp331.balance.f" = "Form F (rank 4: equation)";
 /* GP-0332: profile rank 3 */
-"gp332.profile.rank3" = "Rank 3 (frequent first)";
+"gp332.profile.rank3" = "Rank 3 (most used first)";
 "gp332.section.often" = "Used often";
 "gp332.section.rare" = "Used rarely";
-"gp332.section.legal" = "Legal and delete";
+"gp332.section.legal" = "Legal and deletion";
 /* GP-0333: week bars, profile variants 4 and 5 */
 "gp333.weekBars" = "Today: week strip";
 "gp333.profile.rank4" = "Help near the top";
@@ -5613,19 +5613,19 @@
 "gp335.tab.lunch" = "Lunch";
 "gp335.tab.dinner" = "Evening";
 "gp335.tab.snack" = "Snack";
-"gp335.emptyTab" = "You haven’t logged anything at this time of day yet.";
-"gp336.toggle" = "Progress: five measure strips";
+"gp335.emptyTab" = "Nothing logged at this time of day yet.";
+"gp336.toggle" = "Progress: five measurement strips";
 "gp336.title" = "Your measurements";
 "gp336.weight.title" = "Weight to goal";
 "gp336.weight.caption" = "Start %1$@ · Goal %2$@";
 "gp336.change.title" = "Weight change";
 "gp336.kcal.title" = "Average daily calories";
-"gp336.kcal.tick" = "Line: daily goal %@ kcal";
+"gp336.kcal.tick" = "Marker: daily goal %@ kcal";
 "gp336.spent.title" = "Average burned (estimated)";
 "gp336.change.reached" = "Goal reached";
-"gp337.screens.footer" = "“Five measure strips” replaces the weight strip on Progress; with both on, the measure strips apply. “Fewer rings” shows the small nutrient rings as bars and the week strip with bars when “Current” is chosen there.";
+"gp337.screens.footer" = "“Five measurement strips” replaces the weight strip on Progress; if both are on, you see the measurement strips. “Fewer rings” turns the small nutrient rings into bars, and the week strip into bars when “Current” is selected there.";
 "gp337.balance.footer" = "Today shows balance forms A to F while the target range is off. With the target range on, Today shows the target range card.";
 "gp338.toggle" = "Fewer rings (bars)";
-"gp339.toggle" = "Own result header (photo, search, barcode, diary)";
-"gp339.score.line" = "Health score %1$@. %2$@";
+"gp339.toggle" = "Custom result header (photo, search, barcode, diary)";
+"gp339.score.line" = "Health score: %1$@. %2$@";
 "gp340.toggle" = "Log sheet: photo as main button";
