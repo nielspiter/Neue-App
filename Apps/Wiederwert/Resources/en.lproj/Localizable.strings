@@ -1408,3 +1408,20 @@
 "camera.sortSeveral" = "Sort several photos";
 /* WW-0256: honesty by default */
 "sold.soldOn.suggested" = "Suggestion – please check where you sold it.";
+/* WW-0257–0260: honest and complete sale (preview "After handing over") */
+"stale.body.days" = "%1$@ has been online for %2$d days. Lower it to about %3$@?";
+"sold.soldOn.other" = "Other marketplace / don't say";
+"sold.soldOn.other.note" = "The earnings then count under “Marketplace not given”.";
+"sold.reason.empty" = "Enter what you received. Gave it away? Then 0.";
+"sold.reason.notNumber" = "That is not an amount. Please use digits only, with cents after a point.";
+"sold.reason.tooLarge" = "The amount is too large. Please stay below 100,000.";
+"plan.header.given" = "Given away";
+"done.body.given" = "Given away and shipped.";
+"a11y.given" = "Marked as given away.";
+"plan.unsell" = "Undo sale";
+"plan.unsell.confirm" = "Undo sale?";
+"plan.unsell.note" = "The amount, the marketplace of the sale and “Still listed on” are deleted. The item counts as online again.";
+"a11y.unsold" = "Sale undone. The item counts as online again.";
+"reply.price.title.plain" = "Price";
+"after.sold.deleteIfThere" = "Sold: if the listing is on %@, delete it there, otherwise someone may still buy the item there.";
+"sold.remove.openPage" = "Open %@ page";

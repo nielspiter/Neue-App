@@ -24,7 +24,13 @@ enum ItemQuantity {
     /// Ein Stück verkaufen: legt ein eigenes, verkauftes Teil (Menge 1) mit denselben Angaben an und verringert die Menge
     /// des Originals um 1; das Original bleibt in seiner Stufe (Inserat bleibt online). `nil`, wenn nichts zu teilen ist
     /// (nur ein Stück oder keine Auswertung): dann wird das ganze Teil wie bisher verkauft. Einfügen in die Ablage macht der Aufrufer.
-    static func splitSold(from item: ClosetItem, price: Double, at date: Date = .now, newSurface: Bool = NewSurface.isOn) -> ClosetItem? {
+    /// WW-0258 (N-2, nur Vorschau „Nach dem Übergeben“, Aufrufer schaltet): `soldPlatformRaw` = gewählte Börse des Verkaufs
+    /// (leer = nicht angegeben); vorher ging sie verloren und „Erlös je Börse“ zeigte „Börse nicht angegeben“.
+    /// `sharesPurchase`: Das verkaufte Stück bekommt seinen Anteil am Einkaufspreis (Einkaufspreis ÷ Stückzahl, auf Cent),
+    /// der Rest bleibt am Original; so zählt der Gewinn je Stück und nichts doppelt. „Noch online auf“ bekommt das Stück
+    /// bewusst nicht: Dort steht die Anzeige für die übrigen Stücke, eine Löschbitte wäre falsch.
+    static func splitSold(from item: ClosetItem, price: Double, at date: Date = .now, newSurface: Bool = NewSurface.isOn,
+                          soldPlatformRaw: String? = nil, sharesPurchase: Bool = false) -> ClosetItem? {
         guard sellsPerPiece(item, newSurface: newSurface), let analysis = item.analysis else { return nil }
         let sold = ClosetItem(analysis: analysis, photo: item.photo, strategy: item.strategy)
         sold.analysisData = item.analysisData
@@ -48,6 +54,8 @@ enum ItemQuantity {
         sold.soldPrice = price
         sold.soldAt = date
         sold.stage = .sold
+        if let soldPlatformRaw { sold.soldPlatformRaw = soldPlatformRaw }
+        if sharesPurchase { StackItemEdit.splitPurchase(from: item, to: sold, units: units(of: item, newSurface: newSurface)) }
         item.quantity = units(of: item, newSurface: newSurface) - 1
         return sold
     }

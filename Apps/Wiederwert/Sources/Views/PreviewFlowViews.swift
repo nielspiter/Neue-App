@@ -344,7 +344,10 @@ struct AfterEditCard: View {
                         // Börsen ohne eigene Verkaufs-Plattform kann das Verkaufsblatt nicht als „verkauft dort“ führen:
                         // dann vorsichtiger Satz (vielleicht wurde genau dort verkauft).
                         let platform = ListingPlatform(rawValue: row.boerse.rawValue)
-                        Text(platform == nil ? T("after.sold.deleteMaybe", row.name) : T("after.sold.delete", row.name))
+                        // WW-0260 (N-4, nur Vorschau): Bei nur übergebenen Anzeigen „Falls die Anzeige dort steht …“.
+                        let kind = item.stand(on: row.boerse).kind
+                        Text(platform == nil ? T("after.sold.deleteMaybe", row.name)
+                             : SaleHonest.deleteText(kind: kind, name: row.name, on: PreviewFlag.after.isOn))
                             .textRole(.bodyStrong).foregroundStyle(Color.openText)
                             .fixedSize(horizontal: false, vertical: true)
                         Button(T("after.sold.deleted")) {
