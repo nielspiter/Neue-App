@@ -63,12 +63,22 @@ final class FotoBisInseratUITests: XCTestCase {
         ]
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30))
+        // Zwei Fristen (Wiederwert-Strang 10.12.): Start bis zum ersten Knopf des Rundgangs höchstens 180 s (gemessen, im
+        // Protokoll), danach 120 s für den Ablauf. Ein langsamer Start bleibt sichtbar und begrenzt, macht den Rundgang aber
+        // nicht zufällig rot. Nur eine wartende Abfrage, kein `isHittable`.
+        step("warten auf den ersten Knopf nach dem Start")
+        let launched = Date()
+        let firstButton = app.buttons.matching(NSPredicate(format:
+            "label BEGINSWITH 'Teil fotografieren' OR label BEGINSWITH 'Erstes Teil fotografieren'")).firstMatch
+        let started = firstButton.waitForExistence(timeout: 180)
+        note(String(format: "Start bis erster Knopf: %.1f s", Date().timeIntervalSince(launched)))
+        XCTAssertTrue(started, "Kein Startknopf innerhalb von 180 s nach dem Start")
         shot(app, "privat-ablauf-00-start")
 
         var taps: [String] = []
         var used = Set<String>()
         var reachedResult = false
-        let deadline = Date().addingTimeInterval(120)
+        let deadline = Date().addingTimeInterval(120)  // ab dem ersten Knopf
         while Date() < deadline {
             step("Systemabfragen schließen nach „\(taps.last ?? "Start")“")
             dismissAlerts(app)
