@@ -70,6 +70,9 @@ struct StartOverviewCard: View {
                     Text(StartNumbers.action(step)).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primary)
+            } else if step == .handOver, counts.toHandOver > 0, PreviewFlag.ads.isOn {
+                // WW-0218: Geprüfte Anzeigen lassen sich übergeben, auch wenn noch andere zu prüfen sind.
+                TextButton(StartNumbers.action(step), systemImage: "arrow.right") { onStep(step) }
             }
         }
     }
@@ -137,15 +140,19 @@ struct AssignmentSheet: View {
                 VStack(spacing: 4) {
                     Text(T("assign.ok.hint")).textRole(.note).foregroundStyle(Color.quietText)
                         .fixedSize(horizontal: false, vertical: true)
+                    // WW-0217: Gibt es nichts Neues anzulegen, heißt der Knopf „Fertig“ und schließt nur (kein Knopf ohne Wirkung).
+                    let nothingNew = plan.adCount == 0
                     Button {
-                        plan.confirm(on: items, now: .now)
-                        try? context.save()
+                        if !nothingNew {
+                            plan.confirm(on: items, now: .now)
+                            try? context.save()
+                        }
                         dismiss()
                     } label: {
-                        Text(T("assign.ok", plan.adCount)).frame(maxWidth: .infinity)
+                        Text(nothingNew ? T("common.done") : T("assign.ok", plan.adCount)).frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.primary)
-                    .disabled(!plan.canConfirm)
+                    .disabled(!nothingNew && !plan.canConfirm)
                 }
                 .padding(16)
                 .background(Color(uiColor: .systemBackground))

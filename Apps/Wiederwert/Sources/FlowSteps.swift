@@ -40,8 +40,11 @@ enum FlowSteps {
         return nil
     }
 
-    /// Zählt aus dem Bestand (`pendingPhotos` aus „Fotos sortieren“). Geprüft heißt hier: einmal als geprüft vermerkt.
-    static func counts(items: [ClosetItem], pendingPhotos: Int) -> FlowCounts {
+    /// Zählt aus dem Bestand (`pendingPhotos` aus „Fotos sortieren“). Geprüft heißt ohne `isChecked`: einmal als geprüft
+    /// vermerkt. WW-0218: Mit `isChecked` (Vorschau „Anzeige je Börse“) dieselbe Regel wie der Durchlauf „Übergeben“
+    /// (mit den aktuellen Werten geprüft), damit „Bereit zum Übergeben: N“ und der Durchlauf übereinstimmen.
+    static func counts(items: [ClosetItem], pendingPhotos: Int,
+                       isChecked: ((ClosetItem, Boerse.ID) -> Bool)? = nil) -> FlowCounts {
         var result = FlowCounts(pendingPhotos: max(pendingPhotos, 0))
         for item in items where !item.stage.isSold {
             result.items += 1
@@ -49,7 +52,8 @@ enum FlowSteps {
             let legacyOnline = open.isEmpty && item.stage >= .listed
             if open.isEmpty && !legacyOnline { result.unassigned += 1 }
             for listing in open where listing.status == .prepared {
-                if listing.draft?.checkedValues == nil { result.toCheck += 1 } else { result.toHandOver += 1 }
+                let checked = isChecked.map { $0(item, listing.boerse) } ?? (listing.draft?.checkedValues != nil)
+                if checked { result.toHandOver += 1 } else { result.toCheck += 1 }
             }
         }
         return result

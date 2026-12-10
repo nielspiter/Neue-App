@@ -1315,3 +1315,10 @@
 "handover.queue.none" = "Keine geprüfte Anzeige wartet. Prüfe zuerst deine Anzeigen beim Schritt „Anzeigen prüfen“.";
 "labs.area" = "Name des Bereichs";
 "labs.area.note" = "Zum Lesen in der App: Vorschläge aus den Entwürfen. Gilt überall nach einem Neustart der App. Ab Werk bleibt der bisherige Name.";
+/* WW-0217–0219: Ablauf ohne Hängenbleiben (Vorschau) */
+"ads.queue.start" = "Der Reihe nach prüfen (%d)";
+"ads.queue.skip" = "Diese überspringen";
+"ads.queue.done" = "Fertig: Alle Anzeigen in dieser Runde sind durchgesehen.";
+"ads.queue.allChecked" = "Alle Anzeigen sind geprüft.";
+"ads.queue.handOver" = "Jetzt übergeben";
+"ads.confirm.next" = "Bestätigen und weiter";

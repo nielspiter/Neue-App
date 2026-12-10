@@ -4,13 +4,27 @@ import PhotoCore
 
 // WW-0212: Ansichten der Vorschau-Punkte (ab Werk aus). Dünn: Daten aus BoerseDrafts, AfterEditList, EarningsLedger.
 
-/// Liste der Sachen mit vorbereiteten Anzeigen; Tipp öffnet „Anzeige je Börse“.
+/// Liste der Sachen mit vorbereiteten Anzeigen; Tipp öffnet „Anzeige je Börse“. WW-0218: oben „Der Reihe nach prüfen“
+/// (`AdQueue.check`, „Anzeige 2 von 6“, „Bestätigen und weiter“), am Ende „Jetzt übergeben“ (`onHandOver`).
 struct AdReviewListSheet: View {
     let items: [ClosetItem]
+    var onHandOver: (() -> Void)? = nil
+    @AppStorage(Selling.showPriceKey) private var showPrice = true
     @Environment(\.dismiss) private var dismiss
 
+    /// WW-0218: nur Sachen mit noch nicht übergebener Anzeige (vorher blieben übergebene für immer in der Liste).
     private var withAds: [ClosetItem] {
-        items.filter { item in !item.stage.isSold && Boerse.ID.allCases.contains { item.draft(on: $0) != nil } }
+        items.filter { item in
+            !item.stage.isSold && item.listings.contains { $0.status == .prepared && $0.draft != nil }
+        }
+    }
+
+    private func checkQueue() -> [BoardCell] {
+        let setup = BoerseSetup.load()
+        let price = showPrice
+        return AdQueue.make(.check, items: items) { item, id in
+            item.adIsChecked(boerse: Boerse.find(id), setup: setup, showPrice: price)
+        }
     }
 
     var body: some View {
@@ -18,6 +32,22 @@ struct AdReviewListSheet: View {
             List {
                 if withAds.isEmpty {
                     Text(T("ads.none")).fixedSize(horizontal: false, vertical: true)
+                } else {
+                    let queue = checkQueue()
+                    Section {
+                        if queue.isEmpty {
+                            Text(T("ads.queue.allChecked")).fixedSize(horizontal: false, vertical: true)
+                            if let onHandOver {
+                                Button(T("ads.queue.handOver")) { onHandOver() }
+                            }
+                        } else {
+                            NavigationLink {
+                                CheckQueueView(queue: queue, items: items, onHandOver: onHandOver)
+                            } label: {
+                                Text(T("ads.queue.start", queue.count)).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
                 }
                 ForEach(withAds) { item in
                     NavigationLink {
@@ -35,6 +65,42 @@ struct AdReviewListSheet: View {
     }
 }
 
+/// WW-0218: Anzeigen der Reihe nach prüfen. Reihenfolge beim Öffnen festgelegt; „Bestätigen und weiter“ springt zur nächsten.
+struct CheckQueueView: View {
+    let queue: [BoardCell]
+    let items: [ClosetItem]
+    var onHandOver: (() -> Void)?
+    @State private var position = 0
+
+    var body: some View {
+        if queue.indices.contains(position), let item = items.first(where: { $0.id == queue[position].itemID }) {
+            let progress = AdQueue.progress(.check, position: position, total: queue.count)
+            AdReviewView(item: item, start: queue[position].boerse, only: true) {
+                position += 1
+            }
+            .id(queue[position])
+            .onAppear { Announce.sayAfterTransition(progress) }
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: 4) {
+                    Text(progress).textRole(.note).foregroundStyle(Color.quietText).fixedSize(horizontal: false, vertical: true)
+                    TextButton(T("ads.queue.skip"), systemImage: "forward") { position += 1 }
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity)
+                .background(ToneContrast.barBackground(surfaceOn: true))
+            }
+        } else {
+            List {
+                Text(T("ads.queue.done")).fixedSize(horizontal: false, vertical: true)
+                if let onHandOver {
+                    Button(T("ads.queue.handOver")) { onHandOver() }
+                }
+            }
+            .navigationTitle(T("ads.title"))
+        }
+    }
+}
+
 /// „Anzeige je Börse prüfen und ändern“ nach dem Entwurf „Reiter und Formular“ (Platz 1): oben die Börsen, darunter die Felder
 /// wie im Formular der Börse, je Feld „Ändern“. Preis heißt „Dein Preis“ mit der groben Orientierung darunter, nie
 /// „empfohlen“. „Anzeige bestätigen“ vermerkt die gezeigten Werte als geprüft (WW-0198).
@@ -42,6 +108,10 @@ struct AdReviewView: View {
     @Bindable var item: ClosetItem
     /// WW-0213: aus der Einstell-Hilfe geöffnet: diese Börse vorgewählt.
     var start: Boerse.ID? = nil
+    /// WW-0218: nur die Börse `start` zeigen (Durchlauf „Der Reihe nach prüfen“).
+    var only = false
+    /// WW-0218: nach „Bestätigen“ weiter (Durchlauf); dann heißt der Knopf „Bestätigen und weiter“.
+    var onConfirmed: (() -> Void)? = nil
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @Environment(\.modelContext) private var context
     @State private var selected: Boerse.ID?
@@ -49,8 +119,11 @@ struct AdReviewView: View {
     @State private var editText = ""
     @State private var tick = 0
 
+    /// WW-0218: nur Börsen, für die es eine Anzeige gibt (vorher auch alle gewählten; „Bestätigen“ legte dort ungewollt neue an).
     private var boersen: [Boerse.ID] {
-        Boerse.ID.allCases.filter { item.draft(on: $0) != nil || BoerseSetup.load().chosen.contains($0) }
+        if only, let start { return [start] }
+        let withDraft = Boerse.ID.allCases.filter { item.draft(on: $0) != nil || $0 == start }
+        return withDraft.isEmpty ? BoerseSetup.load().chosen : withDraft
     }
 
     private func proposal(_ id: Boerse.ID) -> [BoerseStep] {
@@ -106,8 +179,9 @@ struct AdReviewView: View {
                     try? context.save()
                     Announce.say(T("ads.checked"))
                     tick += 1
+                    onConfirmed?()
                 } label: {
-                    Text(T("ads.confirm")).frame(maxWidth: .infinity)
+                    Text(onConfirmed == nil ? T("ads.confirm") : T("ads.confirm.next")).frame(maxWidth: .infinity)
                 }
                 .disabled(checked || shown.isEmpty)
             } footer: {

@@ -31,8 +31,27 @@ final class FotoBisInseratUITests: XCTestCase {
     /// Masterplan „drei Schritte“: großzügige Grenze, damit ein zusätzlicher Tipp auffällt, ohne bei jeder Kleinigkeit rot zu werden.
     private let maxTaps = 8
 
+    private var begin = Date()
+    private var reachedGoal = false
+
     override func setUpWithError() throws {
         continueAfterFailure = false
+        begin = Date()
+        reachedGoal = false
+    }
+
+    /// Untersuchung: Eine Zeitüberschreitung einer Abfrage beendet den Test sofort (nicht abfangbar). Darum steht vor jeder
+    /// Abfrage, was gerade geschieht; scheitert der Test, landet der letzte Schritt als „hängt nach“ im Protokoll.
+    override func tearDownWithError() throws {
+        if !reachedGoal { QAAblauf.add(String(format: "hängt nach: %@ (%.0f s)", QAAblauf.current, Date().timeIntervalSince(begin))) }
+    }
+
+    private func step(_ text: String) {
+        QAAblauf.current = text
+    }
+
+    private func note(_ text: String) {
+        QAAblauf.add(String(format: "%.0f s %@", Date().timeIntervalSince(begin), text))
     }
 
     func testFotoBisInserat() throws {
@@ -51,18 +70,41 @@ final class FotoBisInseratUITests: XCTestCase {
         var reachedResult = false
         let deadline = Date().addingTimeInterval(120)
         while Date() < deadline {
+            step("Systemabfragen schließen nach „\(taps.last ?? "Start")“")
             dismissAlerts(app)
+            step("Ziel suchen nach „\(taps.last ?? "Start")“")
             if reachedResult, goalVisible(app) { break }
+            step("nächsten Knopf suchen nach „\(taps.last ?? "Start")“")
             guard let (prefix, button) = nextButton(app, used: used) else {
+                step("auf Knöpfe warten nach „\(taps.last ?? "Start")“")
                 _ = app.buttons.firstMatch.waitForExistence(timeout: 2)
                 continue
             }
             if once.contains(prefix) { used.insert(prefix) }
-            if prefix.hasPrefix("Inserat") { reachedResult = true }
+            // Nach dem ersten „Inserat …“ liegt die Ergebnisseite verdeckt unter Vorschau oder Preisschritt: kein zweites Mal.
+            if prefix.hasPrefix("Inserat") { reachedResult = true; used.formUnion(order.filter { $0.hasPrefix("Inserat") }) }
             // Beschriftung vor dem Tippen lesen: danach ist der Knopf oft schon weg (neue Seite).
             let label = button.label
+            step("tippen auf „\(label)“")
             button.tap()
             taps.append(label)
+            // Lauf 48465525459: Nach dem Auslöser liegt die Startseite mit „Erstes Teil fotografieren“ verdeckt hinter dem
+            // Ergebnis und stand in der Vorrang-Liste vor „Inserat …“. Es wird ohnehin nur ein Foto gemacht: alle Start- und
+            // Kamera-Knöpfe sind damit erledigt (wie `once` gemeint).
+            if label.hasPrefix("Foto aufnehmen") {
+                used.formUnion(once)
+                used.insert("Einverstanden")
+                measureAfterShutter(app, until: deadline)
+            }
+            // Läufe 48456350449/48460750089: Abfragen mitten im Wechsel Kamera → Auswertung scheiterten (Knopf verschwindet,
+            // `isHittable` wirft). Kurz Ruhe lassen wie bei der Prüfung „Zurück“ (WW-0194).
+            Thread.sleep(forTimeInterval: 1.0)
+            step("sichtbare Knöpfe lesen nach „\(label)“")
+            let visible = app.buttons.allElementsBoundByIndex.prefix(12).compactMap { element -> String? in
+                guard usable(element, in: app), let snap = try? element.snapshot() else { return nil }
+                return snap.label
+            }
+            note("getippt „\(label)“; sichtbar: \(visible.joined(separator: " | "))")
             shot(app, String(format: "privat-ablauf-%02d-%@", taps.count, slug(prefix)))
             if taps.count > 20 { break }
         }
@@ -75,7 +117,9 @@ final class FotoBisInseratUITests: XCTestCase {
         add(note)
         shot(app, "privat-ablauf-ziel")
 
-        XCTAssertTrue(goalVisible(app), "Ziel (Vorschau oder Börsen-Hilfe) nicht erreicht. \(summary)")
+        step("Ziel prüfen am Ende")
+        reachedGoal = goalVisible(app)
+        XCTAssertTrue(reachedGoal, "Ziel (Vorschau oder Börsen-Hilfe) nicht erreicht. \(summary)")
         XCTAssertTrue(taps.contains("Foto aufnehmen"), "Auslöser wurde nicht benutzt. \(summary)")
         XCTAssertLessThanOrEqual(taps.count, maxTaps, summary)
     }
@@ -85,10 +129,35 @@ final class FotoBisInseratUITests: XCTestCase {
     private func nextButton(_ app: XCUIApplication, used: Set<String>) -> (String, XCUIElement)? {
         for prefix in order where !used.contains(prefix) {
             let match = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).allElementsBoundByIndex
-                .first { $0.exists && $0.isHittable }
+                .first { usable($0, in: app) }
             if let match { return (prefix, match) }
         }
         return nil
+    }
+
+    /// Untersuchung (Wiederwert-Strang 03:38): Zeit vom Auslöser bis zum ersten Knopf der nächsten Seite. Eine einzige
+    /// wartende Abfrage (kein wiederholtes Lesen aller Knöpfe mitten im Wechsel).
+    private func measureAfterShutter(_ app: XCUIApplication, until deadline: Date) {
+        let start = Date()
+        step("warten auf die Seite nach dem Auslöser")
+        // Erster Knopf der Ergebnisseite („Inserat …“) oder der Auswerte-Schritte; nicht die Leiste hinter der Kamera.
+        let next = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Inserat weitergeben' OR label BEGINSWITH 'Inserat teilen' OR label BEGINSWITH 'Inserat ohne Preis' OR label BEGINSWITH 'Jetzt auswerten' OR label == 'Auswerten'")).firstMatch
+        // Nie über die Frist des Rundgangs hinaus warten (sonst sähe ein langsamer Lauf wie ein App-Fehler aus).
+        let appeared = next.waitForExistence(timeout: max(1, deadline.timeIntervalSinceNow))
+        let seconds = Date().timeIntervalSince(start)
+        let name = appeared ? ((try? next.snapshot())?.label ?? "weg") : "keiner"
+        note(String(format: "Auslöser bis nächste Seite: %.1f s (erster Knopf: %@)", seconds, name))
+    }
+
+    /// Sichtbar und antippbar, ohne `isHittable` (wirft bei einem gerade verschwindenden Knopf, nicht abfangbar): vorhanden,
+    /// endlicher, nicht leerer Rahmen, Mitte im Fenster.
+    private func usable(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        // `snapshot()` wirft einen gewöhnlichen Fehler (abfangbar), statt den Test wie `frame` oder `isHittable` zu beenden.
+        guard let snap = try? element.snapshot() else { return false }
+        let frame = snap.frame
+        guard frame.minX.isFinite, frame.minY.isFinite, !frame.isEmpty else { return false }
+        let window = (try? app.windows.firstMatch.snapshot())?.frame ?? .zero
+        return window.isEmpty || window.contains(CGPoint(x: frame.midX, y: frame.midY))
     }
 
     private func goalVisible(_ app: XCUIApplication) -> Bool {
