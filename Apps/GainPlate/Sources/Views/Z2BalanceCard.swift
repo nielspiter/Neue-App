@@ -8,6 +8,9 @@ struct Z2BalanceCard: View {
     let variant: Z2Balance.Variant
     /// Antippen öffnet die Tagesübersicht (wie bisher der Ring).
     var onOpenDay: (() -> Void)? = nil
+    /// GP-0351 (Vorschau „Nährwerte als eigenes Feld“): false = Nährwerte nicht hier, sondern im eigenen Feld 2
+    /// (`Z2MacroInfoCard`). Ab Werk true, alles wie bisher.
+    var showsMacros: Bool = true
 
     @ScaledMetric(relativeTo: .title) private var bigNumber: CGFloat = 30
     @ScaledMetric(relativeTo: .body) private var barHeight: CGFloat = 10
@@ -26,7 +29,7 @@ struct Z2BalanceCard: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Z2Balance.accessibilityText(values))
+        .accessibilityLabel(Z2Balance.accessibilityText(values, includesMacros: showsMacros))
         .accessibilityAddTraits(onOpenDay == nil ? [] : .isButton)
         .onTapGesture { onOpenDay?() }
     }
@@ -349,10 +352,13 @@ struct Z2BalanceCard: View {
         }
     }
 
+    @ViewBuilder
     private var macroBars: some View {
-        VStack(spacing: style.spacing.xs) {
-            ForEach(style.macroOrder, id: \.self) { macro in
-                macroRow(macro)
+        if showsMacros {
+            VStack(spacing: style.spacing.xs) {
+                ForEach(style.macroOrder, id: \.self) { macro in
+                    macroRow(macro)
+                }
             }
         }
     }

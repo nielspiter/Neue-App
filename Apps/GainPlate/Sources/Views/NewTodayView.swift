@@ -37,6 +37,9 @@ struct NewTodayView: View {
     @State private var showsGoalRange = false
     @AppStorage(Z2PreviewFlags.homeKey) private var previewHome = false
     @AppStorage(Z2PreviewFlags.weekBarsKey) private var previewWeekBars = false
+    /// GP-0351 (Vorschau): Nährwerte als eigenes Feld 2 auch ohne Sollbereich; der Wert löst das Neuzeichnen aus.
+    @AppStorage(Z2PreviewFlags.macroFieldKey) private var previewMacroField = false
+    private var macroFieldShown: Bool { _ = previewMacroField; return Z2PreviewFlags.macroField() }
     /// GP-0292: Kalender auf „Heute“ an Ort und Stelle (Woche = Leiste, Monat und Jahr aufgeklappt).
     @State private var calendarZoom: Z2CalendarZoom.Zoom = .week
     @State private var calendarAnchor: Date = .now
@@ -345,11 +348,20 @@ struct NewTodayView: View {
     }
 
     private var balanceOnlyCard: some View {
-        Z2BalanceCard(values: balanceValues, variant: Z2Balance.variant()) { showsDaySheet = true }
-            .task(id: HealthMerge.dayKey(day)) {
-                guard balanceReadsHealth else { return }
-                await Z2ActivityStore.shared.load(day: day)
+        // GP-0351 (Vorschau „Nährwerte als eigenes Feld“): Feld 1 Bilanz ohne Nährwerte, darunter Feld 2 nur zur
+        // Orientierung (dieselbe Karte wie mit Sollbereich). Ohne Schalter wie bisher.
+        let separate: Bool = macroFieldShown
+        return VStack(spacing: style.spacing.s) {
+            Z2BalanceCard(values: balanceValues, variant: Z2Balance.variant(), onOpenDay: { showsDaySheet = true },
+                          showsMacros: !separate)
+            if separate {
+                Z2MacroInfoCard(summary: summary)
             }
+        }
+        .task(id: HealthMerge.dayKey(day)) {
+            guard balanceReadsHealth else { return }
+            await Z2ActivityStore.shared.load(day: day)
+        }
     }
 
     private var mealUndoRow: some View {

@@ -164,7 +164,8 @@ enum Z2Balance {
     }
 
     /// Vorlesetext der ganzen Bilanz.
-    static func accessibilityText(_ values: Values) -> String {
+    /// GP-0351: `includesMacros` false, wenn die Nährwerte im eigenen Feld 2 stehen (sonst würden sie zweimal vorgelesen).
+    static func accessibilityText(_ values: Values, includesMacros: Bool = true) -> String {
         var parts: [String] = [
             // GP-0348: Zahlen aus `energy` sind schon umgerechnet, darum `Z2Units.sentence` statt `T()`.
             Z2Units.sentence("gp291.ax.goal", energy(values.goal)),
@@ -178,7 +179,7 @@ enum Z2Balance {
             ("gp291.macro.carbs", values.carbs, values.carbsGoal),
             ("gp291.macro.fat", values.fat, values.fatGoal),
         ]
-        for macro in macros {
+        for macro in macros where includesMacros {
             let amount: String = macro.goal.map { T("gp291.gramsOf", Int(macro.eaten.rounded()), Int($0.rounded())) }
                 ?? T("gp291.grams", Int(macro.eaten.rounded()))
             parts.append(T(macro.key) + " " + amount)
