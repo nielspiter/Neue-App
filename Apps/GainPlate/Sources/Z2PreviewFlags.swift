@@ -85,6 +85,13 @@ enum Z2PreviewFlags {
     static let entrySheetKey = "gp.preview.entrySheet"
     static func entrySheet(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: entrySheetKey) }
 
+    /// GP-0341 (Entscheidung offen, Niels): ein einziges „Zunehmen“ statt der Unterziele Muskeln / Zunehmen / Beides.
+    /// Neue Pläne mit „Aufbauen“ rechnen dann wie „Muskeln aufbauen“ (300 kcal Überschuss, 0,25 kg je Woche, aus
+    /// `GainPlan.make`); die Tempo-Frage mit drei Stufen entfällt; Plan-Angaben und Profil nennen nur „Zunehmen“.
+    /// Wirkt nur bei einem neuen Fragebogen („Fragen neu beantworten“); ein bestehender Plan behält seine Zahlen.
+    static let singleGainKey = "gp.preview.singleGain"
+    static func singleGain(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: singleGainKey) }
+
     /// GP-0336 (Fortschritt Platz 3 „Fünf Messstreifen“): eine Karte mit fünf Streifen statt Wegkarte, Veränderungen,
     /// Energiebilanz und BMI-Karte.
     static let measureStripsKey = "gp.preview.measureStrips"

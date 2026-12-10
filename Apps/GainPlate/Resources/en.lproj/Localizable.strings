@@ -5629,3 +5629,5 @@
 "gp339.toggle" = "Own result header (photo, search, barcode, diary)";
 "gp339.score.line" = "Health score %1$@. %2$@";
 "gp340.toggle" = "Log sheet: photo as main button";
+"gp341.toggle" = "A single “Gain”";
+"gp341.footer" = "“A single gain” only applies to a new plan via “Answer the questions again”: building then works like “Build muscle”, about 0.25 kg a week, without the pace question. An existing plan keeps its numbers; profile and plan details only say “Gain”.";

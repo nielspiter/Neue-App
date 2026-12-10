@@ -16,7 +16,9 @@ enum Z2PlanFacts {
     }
 
     /// Schlüssel des Ziels; dieselben Wörter wie im Fragebogen.
-    static func goalKey(_ goal: GainPlan.Goal) -> String {
+    static func goalKey(_ goal: GainPlan.Goal, singleGain: Bool = Z2PreviewFlags.singleGain()) -> String {
+        // GP-0341 (Vorschau): alle drei Aufbau-Wege heißen „Zunehmen“.
+        if singleGain, goal.isGain { return "gp300.goal.gain" }
         switch goal {
         case .muscle: return "q.goal.muscle"
         case .gain: return "q.goal.gain"

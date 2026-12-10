@@ -35,6 +35,7 @@ struct Z2PreviewPage: View {
     @AppStorage(Z2PreviewFlags.fewerRingsKey) private var fewerRings = false
     @AppStorage(Z2PreviewFlags.resultHeadKey) private var resultHead = false
     @AppStorage(Z2PreviewFlags.entrySheetKey) private var entrySheet = false
+    @AppStorage(Z2PreviewFlags.singleGainKey) private var singleGain = false
     @AppStorage(Z2PreviewFlags.weekStyleKey) private var weekStyle = Z2PreviewFlags.WeekStyle.standard.rawValue
 
     var body: some View {
@@ -81,9 +82,14 @@ struct Z2PreviewPage: View {
                 // Kombinationen, die sich sonst still überlagern, offen sagen.
                 Text(T("gp337.screens.footer"))
             }
-            Section(T("gp317.profile")) {
+            Section {
                 Toggle(T("gp317.planCard"), isOn: $planCard)
                 Toggle(T("gp317.flat"), isOn: $flatProfile)
+                Toggle(T("gp341.toggle"), isOn: $singleGain)
+            } header: {
+                Text(T("gp317.profile"))
+            } footer: {
+                Text(T("gp341.footer"))
             }
             Section {
                 Picker(T("gp317.balance"), selection: $balanceVariant) {
