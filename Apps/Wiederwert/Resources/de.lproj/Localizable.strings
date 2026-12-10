@@ -1405,3 +1405,4 @@
 "handover.queue.finishedSome" = "Übergeben: %1$d von %2$d";
 "result.putAway.done" = "Abgelegt.";
 "assign.done" = "Anzeigen vorbereitet: %d";
+"camera.sortSeveral" = "Mehrere Fotos sortieren";

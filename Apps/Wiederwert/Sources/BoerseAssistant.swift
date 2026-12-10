@@ -232,11 +232,13 @@ enum BoerseAssistant {
         guard let analysis = item.analysis else { return nil }
         // WW-0255: Im neuen Ablauf geht der eigene (eingegebene oder bestätigte) Preis immer mit; der Schalter
         // „Preisorientierung“ steuert nur die Orientierung der App. Ab Werk unverändert.
-        let price = Selling.inseratPrice(of: item, showPrice: showPrice || newFlow)
+        // Prüfung M: Text und Preisart nach derselben Regel, sonst fehlte die Preiszeile bzw. stand „VB“ statt „Festpreis“.
+        let priceOn = showPrice || newFlow
+        let price = Selling.inseratPrice(of: item, showPrice: priceOn)
         let title: String
         let text: String
         if let platform = boerse.platform {
-            guard let payload = Selling.handoverPayload(for: item, platform: platform, showPrice: showPrice, confirmed: confirmed,
+            guard let payload = Selling.handoverPayload(for: item, platform: platform, showPrice: priceOn, confirmed: confirmed,
                                                         edits: edits, editsOwner: editsOwner, shipping: shipping,
                                                         newSurface: newSurface, carrier: carrier, signature: signature) else { return nil }
             title = payload.title
@@ -253,7 +255,7 @@ enum BoerseAssistant {
             text = Selling.ensuringFlaws(in: draft.text, analysis: analysis, confirmed: confirmed, newSurface: newSurface)
         }
         // Preisart: die am Teil gewählte; sonst die Antwort aus der Einrichtung (VB ja/nein), aber nur mit eigenem Preis.
-        var kind = Selling.inseratPriceKind(of: item, showPrice: showPrice, newSurface: newSurface)
+        var kind = Selling.inseratPriceKind(of: item, showPrice: priceOn, newSurface: newSurface)
         if kind == nil, price != nil, let negotiable = setup.negotiable { kind = negotiable ? .negotiable : .fixed }
         let parcel = item.shippingSelection.size
         let backing = Selling.backing(analysis, confirmed: confirmed)

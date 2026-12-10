@@ -376,7 +376,7 @@ struct RootView: View {
     private func withLibraryEntry(_ base: ScanFlowConfig) -> ScanFlowConfig {
         guard NewFlow.isOn, scanPreset.isEmpty else { return base }
         var config = base
-        config.alternateEntries.append(AlternateEntry(title: T("flow.step.photos.library"), systemImage: "photo.on.rectangle") {
+        config.alternateEntries.append(AlternateEntry(title: T("camera.sortSeveral"), systemImage: "photo.stack") {
             pendingLibrary = true
             showScan = false
         })

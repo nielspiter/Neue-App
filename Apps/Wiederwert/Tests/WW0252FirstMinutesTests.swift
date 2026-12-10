@@ -103,4 +103,19 @@ final class WW0252FirstMinutesTests: XCTestCase {
         thing.priceOrigin = PriceOrigin.orientation.rawValue
         XCTAssertFalse(hasPrice(newFlow: true), "nur vorgewählt: nie")
     }
+
+    /// Prüfung M: Im neuen Ablauf mit ausgeschalteter Preisorientierung gilt die selbst gewählte Preisart (kein „VB“ aus der
+    /// Einrichtung über einen gewählten Festpreis).
+    func testPreisartBleibtEigene() throws {
+        let setup = BoerseSetup(chosen: [.kleinanzeigen], zip: "", ships: true, negotiable: true)
+        let thing = try item()
+        thing.askingPrice = 35
+        thing.priceOrigin = PriceOrigin.own.rawValue
+        thing.priceKind = .fixed
+        let facts = try XCTUnwrap(BoerseAssistant.facts(for: thing, boerse: Boerse.find(.kleinanzeigen), setup: setup,
+                                                        showPrice: false, confirmed: [], shipping: .unset, newSurface: true,
+                                                        newFlow: true))
+        XCTAssertEqual(facts.price, 35)
+        XCTAssertEqual(facts.priceKind, .fixed)
+    }
 }

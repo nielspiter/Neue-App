@@ -234,7 +234,8 @@ final class WW0071BoerseAssistantTests: XCTestCase {
         XCTAssertFalse(willhaben.description.contains("#"), "keine Vinted-Suchwörter")
 
         let noPrice = try XCTUnwrap(BoerseAssistant.facts(for: item, boerse: .vinted, setup: setup, showPrice: false,
-                                                          confirmed: item.confirmedFacts, shipping: .unset, newSurface: true))
+                                                          confirmed: item.confirmedFacts, shipping: .unset, newSurface: true,
+                                                          newFlow: false))
         XCTAssertNil(noPrice.price)
         XCTAssertNil(noPrice.priceKind, "ohne eigenen Preis keine Preisart aus der Einrichtung")
     }
