@@ -243,7 +243,10 @@ struct AdReviewView: View {
                             item.setDraft(updated, on: id, now: .now)
                             if editAll {
                                 // WW-0220: dieselbe Änderung in den Anzeigen der anderen Börsen (nur wo das Formular das Feld hat).
-                                for other in boersen where other != id && Boerse.find(other).fields.contains(field) {
+                                // Nur vorhandene Anzeigen (keine neuen anlegen) und kein Titel, wo die Börse ihn selbst setzt.
+                                for other in boersen where other != id && item.draft(on: other) != nil
+                                    && Boerse.find(other).fields.contains(field)
+                                    && !(field == .title && Boerse.find(other).setsTitleItself) {
                                     let changed = BoerseDrafts.overriding(item.draft(on: other), field: field, value: editText,
                                                                           proposal: proposal(other))
                                     item.setDraft(changed, on: other, now: .now)

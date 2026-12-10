@@ -46,7 +46,9 @@ enum BoerseDrafts {
         guard let boerse else { return replaced }
         let present = Set(proposal.map(\.field))
         let extra: [BoerseStep] = boerse.fields.compactMap { field -> BoerseStep? in
-            guard !present.contains(field), let own = overrides[field.rawValue] else { return nil }
+            // Eigener Titel nie dort, wo die Börse ihn selbst setzt (Kleinanzeigen-KI).
+            guard !present.contains(field), !(field == .title && boerse.setsTitleItself),
+                  let own = overrides[field.rawValue] else { return nil }
             return BoerseStep(field: field, value: own, source: .appText, copies: BoerseAssistant.copies(field, on: boerse))
         }
         guard !extra.isEmpty else { return replaced }
