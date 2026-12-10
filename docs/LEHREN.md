@@ -167,3 +167,28 @@ Die Recherche zeigte: Auf dem iPhone füllt kein Anbieter die Börsen vor; alle 
   abgelehntem Push) hat einen CI-Lauf auf cznay1 ausgelöst (48425441564), der rund 3 Minuten den Mac belegte und rot
   endete, weil cznay1 ältere App-Fassungen enthält. Kein Schaden, der Mac war frei. Regel: Auf cznay1 beim Zusammenführen
   immer einen Titel mit [skip ci] setzen (git merge -m "… [skip ci]") oder neu aufsetzen statt zusammenführen.
+
+- 10.12. (Zugang 1, Wiederwert, vier rote Läufe in einer Nacht): Zwei Läufe wurden rot an einer Zeile des eigenen
+  UI-Rundgangs („Timed out while evaluating UI query“), nicht an der App. Die Fehlersuche hat zwei weitere Läufe
+  gekostet, weil (a) die Protokoll-Beigabe zur Fehlersuche selbst dieselbe Falle enthielt (`isHittable` auf einem Knopf,
+  der gerade verschwindet) und (b) eine Anmerkung des unabhängigen Prüfers (verdeckter Knopf hinter der Ergebnisseite)
+  vor dem Lauf nicht behoben wurde. Regeln: Auf Elemente, die verschwinden oder verdeckt sein können, nie `isHittable`
+  abfragen, sondern Vorhandensein und Rahmen prüfen. Beigaben zur Fehlersuche bekommen dieselbe Fallen-Prüfung wie Code.
+  Keine offene Prüfer-Anmerkung geht in einen Lauf, außer mit schriftlichem Grund. Vor dem Lauf die Schleife des
+  Rundgangs mit den zuletzt protokollierten Knopflisten auf dem Papier durchspielen. Danach fünf Läufe in Folge grün.
+- 10.12. (Zugang 1, Wiederwert): Die Zeit bis zum ersten Knopf im UI-Rundgang schwankte zwischen 1,4 und 89 s, ohne dass
+  sich der Code dazwischen entsprechend geändert hätte (Mac-Rechner). Eine einzige Frist ab App-Start macht solche Läufe
+  zufällig rot. Regel: zwei Fristen (Start bis erster Knopf großzügig und protokolliert, Ablauf ab dann eng).
+- 10.12. (Zugang 1, Wiederwert, eigener Fehler des Strangs): Nach der letzten Gesamtprüfung wurde eine „sicherere“
+  Änderung nachgeschoben (`private let` → `private var` mit Startwert in neun Ansichten). Ein privates gespeichertes
+  `var` mit Startwert wird Parameter des automatischen Initialisierers und macht ihn privat; der Bau scheiterte
+  (Lauf 48494747809). Regel: Nach der letzten Gesamtprüfung kommt nichts mehr in den Stapel, was nicht selbst noch
+  einmal gegen alle Aufrufer gelesen wurde. In SwiftUI-Ansichten Hilfsobjekte mit Startwert als `private let` halten.
+- 10.12. (Zugang 1): Ein Push auf einen Zweig, der gegenüber dem Sammelzweig nur eine App ändert, lässt die Kern-Tests
+  aus, auch wenn Packages/ geändert ist (`scripts/changed_apps.sh`: core=false). Kern-Änderungen deshalb mit Handstart
+  prüfen (workflow_dispatch, `scripts/aktive_apps.txt` im Wegwerf-Commit auf die betroffene App begrenzt): Kern-Tests
+  und App-Bau laufen dann beide (Lauf 48491936376, rund 9 Minuten).
+- 10.12. (Zugang 1): Lehnt die Rechteprüfung der Arbeitsumgebung eine Handlung ab (bei GainPlate ein Auslöser-Push,
+  bei Wiederwert das Übernehmen von Kern-Commits), wird sie nicht wiederholt und nicht auf anderem Weg versucht. Die
+  Arbeit geht über den Strang, dem sie zusteht (Kern-Änderungen bringt der Kern-Strang selbst), oder wartet auf den
+  Inhaber. Auch eine Anweisung „versuch es noch einmal“ an einen anderen Strang wird abgelehnt.
