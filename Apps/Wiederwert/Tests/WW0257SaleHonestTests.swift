@@ -212,4 +212,52 @@ final class WW0257SaleHonestTests: XCTestCase {
         XCTAssertTrue(try source("Sources/BuyerReplies.swift").contains("plain: Bool = PreviewFlag.after.isOn"))
         XCTAssertTrue(try source("Sources/SoldElsewhere.swift").contains("openSale: Bool = PreviewFlag.after.isOn"))
     }
+
+    // MARK: Koordination: letztes Stück, Einkaufspreis für alle Stück
+
+    /// Beim letzten Stück (Menge 1, auch nach dem Abspalten) kommen „Noch online auf“ und die Löschbitte wieder.
+    func testLetztesStueckFragtWiederNachNochOnline() throws {
+        let item = try item()
+        item.stage = .listed
+        item.quantity = 3
+        XCTAssertTrue(SaleHonest.hidesStillOnline(perPiece: ItemQuantity.sellsPerPiece(item, newSurface: true), on: true))
+        XCTAssertNotNil(ItemQuantity.splitSold(from: item, price: 5, newSurface: true))
+        XCTAssertNotNil(ItemQuantity.splitSold(from: item, price: 5, newSurface: true))
+        XCTAssertEqual(item.quantity, 1)
+        XCTAssertFalse(ItemQuantity.sellsPerPiece(item, newSurface: true))
+        XCTAssertFalse(SaleHonest.hidesStillOnline(perPiece: ItemQuantity.sellsPerPiece(item, newSurface: true), on: true),
+                       "letztes Stück: Frage wieder da")
+        // Verkauf des letzten Stücks wie in `markSold`: Börse und „noch online auf“ werden gespeichert, die Löschbitte nennt sie.
+        item.stage = .sold
+        item.soldPlatformRaw = ListingPlatform.vinted.rawValue
+        item.onlinePlatformsRaw = SoldElsewhere.raw(SoldElsewhere.others(online: [.ebay, .kleinanzeigen], soldOn: .vinted))
+        XCTAssertEqual(SoldElsewhere.others(of: item, openSale: true), [.kleinanzeigen, .ebay])
+        XCTAssertEqual(SoldElsewhere.openCount(of: item), 2)
+
+        let single = try self.item()
+        single.stage = .listed
+        XCTAssertFalse(SaleHonest.hidesStillOnline(perPiece: ItemQuantity.sellsPerPiece(single, newSurface: true), on: true))
+        single.stage = .sold
+        single.soldPlatformRaw = ListingPlatform.ebay.rawValue
+        single.onlinePlatformsRaw = SoldElsewhere.raw([.vinted])
+        XCTAssertEqual(SoldElsewhere.others(of: single, openSale: true), [.vinted])
+        XCTAssertEqual(SoldElsewhere.openCount(of: single), 1)
+    }
+
+    /// Der Einkaufspreis gilt bei mehreren Stück für alle zusammen; das steht am Feld (kein Gewinn aus stiller Annahme).
+    func testEinkaufspreisFuerAlleStueckSichtbar() throws {
+        XCTAssertNil(SaleHonest.purchaseTotalNote(units: 1, on: true))
+        XCTAssertNil(SaleHonest.purchaseTotalNote(units: 3, on: false))
+        XCTAssertTrue(try XCTUnwrap(SaleHonest.purchaseTotalNote(units: 3, on: true)).contains("3"))
+        for lang in ["de", "en"] {
+            let format = try XCTUnwrap(try strings(lang)["purchase.forAll"], lang)
+            XCTAssertEqual(format.components(separatedBy: "%d").count - 1, 1, lang)
+            for count in [2, 12, 99] {
+                let text = String(format: format, count)
+                XCTAssertLessThanOrEqual(text.count, 32, "\(lang): \(text)")
+            }
+        }
+        XCTAssertTrue(try source("Sources/Views/PurchasePriceRow.swift")
+            .contains("SaleHonest.purchaseTotalNote(units: ItemQuantity.units(of: item), on: PreviewFlag.after.isOn)"))
+    }
 }

@@ -38,6 +38,13 @@ enum SaleHonest {
     /// Löschbitte wäre dort falsch; gespeichert wurde die Auswahl in diesem Fall auch bisher nicht).
     static func hidesStillOnline(perPiece: Bool, on: Bool) -> Bool { on && perPiece }
 
+    /// Einkaufspreis bei mehreren Stück: gilt für alle zusammen (so rechnet `StackItemEdit.splitPurchase`); das steht am Feld.
+    /// `nil` bei einem Stück oder ohne Schalter.
+    static func purchaseTotalNote(units: Int, on: Bool) -> String? {
+        guard on, units > 1 else { return nil }
+        return T("purchase.forAll", units)
+    }
+
     // MARK: WW-0259 (N-3): Verkauf zurücknehmen
 
     /// Nur aus „verkauft“ (nicht nach „verschickt“: Entscheidung 4 des Inhabers steht aus) mit Rückfrage und Ansage.
