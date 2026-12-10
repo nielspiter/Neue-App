@@ -1340,7 +1340,8 @@ func markOnline(_ item: ClosetItem, context: ModelContext) {
     Task {
         guard await Reminders.requestPermission() else { return }
         // WW-0256: Inzwischen verkauft, gelöscht oder nicht mehr online? Dann nicht planen (Absagen lief schon).
-        guard item.stage == .listed else { return }
+        // Erst prüfen, ob das Objekt noch lebt: ein gelöschtes Objekt zu lesen stürzt unter iOS 17 ab.
+        guard item.modelContext != nil, !item.isDeleted, item.stage == .listed else { return }
         await Reminders.scheduleOnce(id: id, afterDays: Selling.staleDays,
                                      title: T("stale.push.title"), body: T("stale.push.body", title))
     }

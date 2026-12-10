@@ -38,6 +38,9 @@ final class WW0256HonestyTests: XCTestCase {
         let stack = try source("Sources/Views/StackView.swift")
         XCTAssertTrue(stack.contains("Selling.cancelStaleReminder(for: item.id)  // WW-0256\n                        context.delete(item)"),
                       "Löschen im Stapel")
+        // Nach der Rückfrage zuerst prüfen, ob das Objekt noch lebt, erst dann ein Feld lesen (Reihenfolge wichtig).
+        XCTAssertTrue(stack.contains("guard item.modelContext != nil, !item.isDeleted, item.stage == .listed else { return }"),
+                      "Lebt das Objekt noch?")
     }
 
     func testBetragOhneRundung() {
