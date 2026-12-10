@@ -205,6 +205,9 @@ final class WW0257SaleHonestTests: XCTestCase {
         }
         let stack = try source("Sources/Views/StackView.swift")
         XCTAssertTrue(stack.contains("if PreviewFlag.after.isOn { scheduleStaleReminder(item); return }"))
+        // Beide Stellen nach der Rückfrage prüfen zuerst, ob das Objekt noch lebt (markOnline und scheduleStaleReminder).
+        XCTAssertEqual(stack.components(separatedBy: "guard item.modelContext != nil, !item.isDeleted, item.stage == .listed else { return }").count, 3)
+        XCTAssertFalse(stack.contains("guard item.stage == .listed else { return }"))
         XCTAssertTrue(stack.contains("if NewSurface.isOn, SaleHonest.showsReplies(stage: item.stage, on: PreviewFlag.after.isOn) {"))
         XCTAssertTrue(try source("Sources/Views/PreviewFlowViews.swift")
             .contains("SaleHonest.deleteText(kind: kind, name: row.name, on: PreviewFlag.after.isOn)"))
