@@ -167,7 +167,8 @@ final class WW0261EarningsTests: XCTestCase {
         XCTAssertTrue(stack.contains("onSold: PreviewFlag.earnings.isOn ? onEarnings : nil"))
         let root = try source("Sources/Views/RootView.swift")
         XCTAssertTrue(root.contains("ShellTab(id: \"earnings\""))
-        XCTAssertTrue(root.contains("onEarnings: PreviewFlag.earnings.isOn ? { tab = \"earnings\" } : nil"))
+        // WW-0277 (Video 10.12., D15): nur, solange es den Reiter „Einnahmen“ gibt (Archiv).
+        XCTAssertTrue(root.contains("onEarnings: PreviewFlag.earnings.isOn && showsEarningsTab ? { tab = \"earnings\" } : nil"))
         let plan = try source("Sources/Views/SellPlanView.swift")
         XCTAssertTrue(plan.contains("if PreviewFlag.earnings.isOn {\n                if SoldElsewhere.openCount(of: item) > 0 { removeElsewhereCard }"),
                       "offene Löschbitten nach „verschickt“")

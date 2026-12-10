@@ -59,6 +59,9 @@ struct RootView: View {
     /// WW-0245: Vorschau-Schalter wirken sofort.
     private let previewWatch = PreviewWatch()
 
+    /// WW-0277 (Video 10.12., D15): Reiter „Einnahmen“ nur ohne neue Oberfläche oder aus dem Archiv zurückgeholt.
+    private var showsEarningsTab: Bool { !Video12Archive.hides(.earningsTab) }
+
     var body: some View {
         let _ = previewWatch.signature
         TabShell(
@@ -70,7 +73,8 @@ struct RootView: View {
                     }, onPhotoStack: NewSurface.isOn ? { showPhotoStack = true } : nil, reloadToken: stackGeneration,
                               pendingPhotos: photoStack.count,
                               // WW-0263 (N2, nur Vorschau „Einnahmen neu“): Kachel „Verkauft“ öffnet die Einnahmen.
-                              onEarnings: PreviewFlag.earnings.isOn ? { tab = "earnings" } : nil)
+                              // WW-0277: nur, solange es den Reiter gibt (Archiv `earningsTab`).
+                              onEarnings: PreviewFlag.earnings.isOn && showsEarningsTab ? { tab = "earnings" } : nil)
                 },
                 ShellTab(id: "bargain", title: T("tab.bargain"), systemImage: "magnifyingglass") {
                     BargainView(onCheck: { openScan(bargain: true) })
@@ -81,7 +85,8 @@ struct RootView: View {
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
                     ProfileScreen()
                 }
-            ],
+            // WW-0277 (Video 10.12., D15): Reiter „Einnahmen“ in der neuen Oberfläche im Archiv; der Code bleibt.
+            ].filter { $0.id != "earnings" || showsEarningsTab },
             selection: $tab,
             // WW-0049: Mit der neuen Oberfläche heißt der Mittelknopf „Fotografieren“ (alte Oberfläche unverändert).
             scanLabel: NewSurface.isOn ? T("scan.button.new") : T("scan.button"),
@@ -92,7 +97,7 @@ struct RootView: View {
         .onAppear {
             // WW-0193: entfernte Abend-Runde zurücknehmen (geplante Erinnerung).
             RetiredSettings.apply()
-            if let start = ScreenshotSupport.startTab { tab = start }
+            if let start = ScreenshotSupport.startTab, start != "earnings" || showsEarningsTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
             // Bildfolgen echter Aufgaben (`-taskShot`): Der Bestand ist beim Start geleert und eben neu angelegt; jetzt die Szene.
             TaskShots.apply(context: context)

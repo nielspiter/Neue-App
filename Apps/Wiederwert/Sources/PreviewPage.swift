@@ -74,9 +74,16 @@ struct PreviewWatch: DynamicProperty {
     @AppStorage(EarningsRing.defaultsKey) private var earningsRing = ""  // WW-0268
     @AppStorage(PhotoChangeReanalyze.defaultsKey) private var photoChange = ""  // WW-0269
     @AppStorage(PriceRecommendation.defaultsKey) private var recommendation = ""  // WW-0270
+    // WW-0277: Schalter der Seite „Archiv“ (Video 10.12.).
+    @AppStorage(Video12Archive.Item.signatureCard.key) private var archiveSignature = false
+    @AppStorage(Video12Archive.Item.checkSections.key) private var archiveSections = false
+    @AppStorage(Video12Archive.Item.earningsTab.key) private var archiveEarnings = false
+    @AppStorage(Video12Archive.Item.setupOnce.key) private var archiveSetupOnce = false
+    @AppStorage(Video12Archive.Item.profileShipping.key) private var archiveShipping = false
 
     var signature: String {
         [newFlow, ads, after, earnings].map { $0 ? "1" : "0" }.joined() + profileOrder
             + "|" + earningsRing + "|" + photoChange + "|" + recommendation
+            + "|" + [archiveSignature, archiveSections, archiveEarnings, archiveSetupOnce, archiveShipping].map { $0 ? "1" : "0" }.joined()
     }
 }
