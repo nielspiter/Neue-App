@@ -43,15 +43,23 @@ enum AreaName {
 
     private static func german(_ name: String, in inForm: String, your: String, yourDat: String, whole: String,
                                theDat: String, to: String) -> [String: String] {
-        ["{Area}": name, "{Area.in}": inForm.prefix(1).uppercased() + inForm.dropFirst(), "{area.in}": inForm,
-         "{Area.your}": your.prefix(1).uppercased() + your.dropFirst(), "{area.your}": your,
-         "{Area.your.acc}": your.prefix(1).uppercased() + your.dropFirst(), "{area.your.acc}": your,
-         "{area.your.dat}": yourDat, "{area.your.whole.acc}": whole, "{area.the.dat}": theDat, "{Area.to}": to]
+        let inUpper: String = capitalized(inForm)
+        let yourUpper: String = capitalized(your)
+        return ["{Area}": name, "{Area.in}": inUpper, "{area.in}": inForm,
+                "{Area.your}": yourUpper, "{area.your}": your,
+                "{Area.your.acc}": yourUpper, "{area.your.acc}": your,
+                "{area.your.dat}": yourDat, "{area.your.whole.acc}": whole, "{area.the.dat}": theDat, "{Area.to}": to]
+    }
+
+    private static func capitalized(_ text: String) -> String {
+        guard let first = text.first else { return text }
+        return String(first).uppercased() + String(text.dropFirst())
     }
 
     private static func english(_ name: String, the: String, whole: String) -> [String: String] {
-        ["{Area}": name, "{area}": name.lowercased(), "{Area.your}": "Your " + name.lowercased(),
-         "{area.your}": "your " + name.lowercased(), "{area.the}": the, "{area.your.whole}": whole]
+        let lower: String = name.lowercased()
+        return ["{Area}": name, "{area}": lower, "{Area.your}": "Your " + lower,
+                "{area.your}": "your " + lower, "{area.the}": the, "{area.your.whole}": whole]
     }
 
     static let candidates: [Candidate] = [
