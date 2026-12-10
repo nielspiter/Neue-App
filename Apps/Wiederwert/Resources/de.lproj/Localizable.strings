@@ -1468,7 +1468,7 @@
 "check.function" = "Funktion";
 "check.function.value" = "Selbst ausprobiert: funktioniert";
 "check.function.hint" = "Wähle „funktioniert“ nur, wenn du es selbst ausprobiert hast. Ohne Antwort steht „Funktion nicht geprüft“ im Inserat.";
-"check.function.removed" = "Aus dem Vorschlag entfernt: %@. Bestätige die Funktion, wenn du sie geprüft hast.";
+"check.function.removed" = "Aus dem Vorschlag entfernt: %@. Wähle bei „Funktion“, was zutrifft.";
 "check.function.quote" = "„%@“";
 "listing.f.functionBroken" = "Funktioniert nicht oder hat einen Mangel";
 "check.function.flaw.prompt" = "Was geht nicht? Zum Beispiel: Fernbedienung fehlt";
