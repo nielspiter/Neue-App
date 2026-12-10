@@ -87,6 +87,7 @@ final class FotoBisInseratUITests: XCTestCase {
             step("tippen auf „\(label)“")
             button.tap()
             taps.append(label)
+            if label.hasPrefix("Foto aufnehmen") { measureAfterShutter(app) }
             // Läufe 48456350449/48460750089: Abfragen mitten im Wechsel Kamera → Auswertung scheiterten (Knopf verschwindet,
             // `isHittable` wirft). Kurz Ruhe lassen wie bei der Prüfung „Zurück“ (WW-0194).
             Thread.sleep(forTimeInterval: 1.0)
@@ -121,6 +122,22 @@ final class FotoBisInseratUITests: XCTestCase {
             if let match { return (prefix, match) }
         }
         return nil
+    }
+
+    /// Knöpfe der Kamera (Kern); alles andere gehört zur nächsten Seite (Auswertung oder Ergebnis).
+    private let cameraButtons = ["Schließen", "Blitz", "Weitere Fotos", "Foto aus Mediathek wählen", "Foto aufnehmen",
+                                 "Kamera wechseln"]
+
+    /// Untersuchung (Wiederwert-Strang 03:38): Zeit vom Auslöser bis zum ersten Knopf der nächsten Seite. Eine einzige
+    /// wartende Abfrage (kein wiederholtes Lesen aller Knöpfe mitten im Wechsel).
+    private func measureAfterShutter(_ app: XCUIApplication) {
+        let start = Date()
+        step("warten auf die Seite nach dem Auslöser")
+        let next = app.buttons.matching(NSPredicate(format: "NOT (label IN %@)", cameraButtons)).firstMatch
+        let appeared = next.waitForExistence(timeout: 150)
+        let seconds = Date().timeIntervalSince(start)
+        let name = appeared ? next.label : "keiner"
+        note(String(format: "Auslöser bis nächste Seite: %.1f s (erster Knopf: %@)", seconds, name))
     }
 
     /// Sichtbar und antippbar, ohne `isHittable` (wirft bei einem gerade verschwindenden Knopf, nicht abfangbar): vorhanden,
