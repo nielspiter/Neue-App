@@ -1305,3 +1305,5 @@
 "earn2.note" = "Gerechnet aus deinen Angaben. Gebühren und Versand sind nicht abgezogen.";
 "earn2.source.mixed" = "Teils von %@, teils von dir";
 "earn2.fastest.sameDay" = "Schnellster Verkauf: am selben Tag";
+"prefs.zip.prompt" = "z. B. 10115";
+"prefs.signature.prompt" = "z. B. Privatverkauf, keine Rücknahme";

@@ -61,7 +61,7 @@ struct BoersePrefsView: View {
                 }
                 .pickerStyle(.navigationLink)
                 field(T("prefs.carrier"), prompt: T("prefs.carrier.prompt"), text: $value.carrier)
-                field(T("prefs.zip"), prompt: "", text: $value.zip)
+                field(T("prefs.zip"), prompt: T("prefs.zip.prompt"), text: $value.zip)
                     .keyboardType(.numberPad)
                 Picker(T("prefs.negotiable"), selection: negotiable) {
                     Text(T("prefs.negotiable.unset")).tag(0)
@@ -69,7 +69,7 @@ struct BoersePrefsView: View {
                     Text(T("prefs.negotiable.no")).tag(2)
                 }
                 .pickerStyle(.navigationLink)
-                field(T("prefs.signature"), prompt: "", text: $value.signature, multiline: true)
+                field(T("prefs.signature"), prompt: T("prefs.signature.prompt"), text: $value.signature, multiline: true)
             } footer: {
                 Text(custom ? T("prefs.custom.note") : T("prefs.shared.note")).foregroundStyle(Color.quietText)
             }
@@ -95,13 +95,16 @@ struct BoersePrefsView: View {
         .onChange(of: value) { _, _ in saved = false }
     }
 
+    // WW-0211 (Lauf 48440780300: Element ohne Beschreibung): jedes Feld mit Namen für VoiceOver und sichtbarem Platzhalter.
     private func field(_ label: String, prompt: String, text: Binding<String>, multiline: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label).textRole(.note).foregroundStyle(Color.quietText)
             if multiline {
                 TextField(label, text: text, prompt: Text(prompt), axis: .vertical).lineLimit(1...4)
+                    .accessibilityLabel(Text(label))
             } else {
                 TextField(label, text: text, prompt: Text(prompt))
+                    .accessibilityLabel(Text(label))
             }
         }
         .accessibilityElement(children: .contain)

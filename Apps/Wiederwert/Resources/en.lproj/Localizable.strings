@@ -1305,3 +1305,5 @@
 "earn2.note" = "Calculated from your entries. Fees and shipping are not deducted.";
 "earn2.source.mixed" = "Partly reported by %@, partly entered by you";
 "earn2.fastest.sameDay" = "Fastest sale: on the same day";
+"prefs.zip.prompt" = "e.g. 10115";
+"prefs.signature.prompt" = "e.g. Private sale, no returns";
