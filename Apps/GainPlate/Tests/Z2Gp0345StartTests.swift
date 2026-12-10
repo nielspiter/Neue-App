@@ -221,4 +221,16 @@ final class Z2Gp0345StartTests: XCTestCase {
         }
         XCTAssertGreaterThan(checked, 50)
     }
+
+    // MARK: Prüfbefunde
+
+    func testWelcomeDecisionTravelsWithTheSavedPage() {
+        XCTAssertTrue(BackupSettings.includes(Z2StartWelcome.decisionKey), "mit core.onboarding.index gesichert")
+    }
+
+    func testFirstMealNudgeNotInProtection() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let source = try String(contentsOf: root.appendingPathComponent("Sources/Views/MealResultView.swift"), encoding: .utf8)
+        XCTAssertTrue(source.contains("if firstMealBooked, Protection.offersReminders(plan: planStore.plan) {"))
+    }
 }

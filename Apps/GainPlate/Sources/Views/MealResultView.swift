@@ -307,7 +307,8 @@ struct MealResultView: View {
                     .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                if firstMealBooked {
+                // Im Schutzfall kein Satz, der zum nächsten Eintrag anstößt (wie bei Erinnerungen, G-A18).
+                if firstMealBooked, Protection.offersReminders(plan: planStore.plan) {
                     Text(T("gp345.first.meal"))
                         .font(GPText.body.font)
                         .foregroundStyle(.primary)
@@ -1287,7 +1288,9 @@ struct MealResultView: View {
         // Nur Bildschirmfotos (`-holdBars YES`): den Zustand „Eingetragen in …“ stehen lassen.
         if ScreenshotSupport.holdsBars { return }
         // Kurz stehen lassen, damit der Wechsel zu „Eingetragen in …“ zu sehen ist; die erste Mahlzeit länger (GP-0345).
-        if isFirstMeal { UIAccessibility.post(notification: .announcement, argument: T("gp345.first.meal")) }
+        if isFirstMeal, Protection.offersReminders(plan: planStore.plan) {
+            UIAccessibility.post(notification: .announcement, argument: T("gp345.first.meal"))
+        }
         Task {
             try? await Task.sleep(nanoseconds: Z2FirstMeal.closeDelayNanoseconds(firstMeal: isFirstMeal, celebrate: celebrate))
             scan.close()

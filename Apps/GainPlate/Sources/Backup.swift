@@ -675,6 +675,9 @@ enum BackupSettings {
     static let extraKeys: Set<String> = Set(Z2TargetRange.userKeys + [
         Z2RangeIntro.seenKey, Z2StreakSwitch.hiddenKey, Z2Appearance.defaultsKey, Z2LiveActivity.defaultsKey,
         NewSurfacePrefs.kcalShowsEatenKey, Z2EntryAmount.unitStorageKey, Z2SearchExtras.modeStorageKey,
+        // GP-0345b: gehört zur gesicherten Fragebogen-Seite (`core.onboarding.index`), damit nach dem Einlesen keine Seite
+        // (z. B. Geburtsjahr) verrutscht.
+        Z2StartWelcome.decisionKey,
     ])
     /// Gerätebezogene Merker, die nach dem Einlesen nicht mehr stimmen und darum entfernt, aber nie gesichert werden:
     /// die Meldung „Tagesziel angepasst“ gehört zum Plan, der gerade ersetzt wird.
