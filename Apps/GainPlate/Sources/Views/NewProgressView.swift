@@ -27,6 +27,8 @@ struct NewProgressView: View {
     /// D63: 0 = diese Woche, 1 = letzte, 2 und 3 = vor 2 und 3 Wochen.
     @State private var weeksBack: Int = 0
     @State private var weightRange: NewProgressSummary.WeightRange = .quarter
+    /// GP-0351 (Vorschau): Ziel und „Alle Zahlen“ ohne Sollbereich; der Wert löst das Neuzeichnen aus.
+    @AppStorage(Z2PreviewFlags.progressGoalKey) private var previewProgressGoal = false
 
     private var style: SurfaceStyle { SurfaceStyle.current }
 
@@ -73,6 +75,9 @@ struct NewProgressView: View {
                                                approaching: Z2ProgressBoard.approaching(
                                                    thisWeek: rated.average,
                                                    lastWeek: lastWeekAverage(), range: range))
+                    } else if data.showsWeekNumbers, let goal = targetGoal(data) {
+                        // GP-0351 (Vorschau, Punkt 5c): Ziel mit Tagesziel, wenn der Sollbereich aus ist.
+                        Z2TargetGoalSummaryCard(summary: goal)
                     }
                     if data.showsWeightNumbers {
                         // GP-0295 (Soll-Video, Paket 5): Gewichtsweg Start → jetzt → Ziel als Strecke, vor der Kurve.
@@ -181,6 +186,9 @@ struct NewProgressView: View {
                     // GP-0300: am Ende alle Zahlen als Tabelle.
                     if data.showsWeekNumbers, data.showsWeightNumbers, let range = targetRange {
                         Z2AllNumbersCard(rows: allNumbers(data, range: range))
+                    } else if data.showsWeekNumbers, data.showsWeightNumbers, let goal = targetGoal(data) {
+                        // GP-0351 (Vorschau, Punkt 5e): „Alle Zahlen“ mit dem Tagesziel, wenn der Sollbereich aus ist.
+                        Z2AllNumbersCard(rows: targetNumbers(data, goal: goal))
                     }
                 }
                 .padding(.horizontal, style.spacing.m)
@@ -435,6 +443,41 @@ struct NewProgressView: View {
         }
         if let kg = data.currentKg { rows.append((T("gp295.journey.now"), Units.massText(kg))) }
         if let goal = data.goalKg { rows.append((T("gp295.journey.goal"), Units.massText(goal))) }
+        if let change = data.change(days: nil) {
+            rows.append((T("gp300.numbers.change"), Units.massText(change, signed: true)))
+        }
+        if let bmi = data.bmi { rows.append((T("ns.bmi.title"), bmi.formatted(.number.precision(.fractionLength(1))))) }
+        return rows
+    }
+
+    // MARK: GP-0351 Ziel ohne Sollbereich (Vorschau)
+
+    /// Ziel mit Tagesziel aus derselben Woche „im Tagesziel“ wie die Wochenkarte (`targetWeek`); nil ohne Schalter,
+    /// mit Sollbereich, ohne Plan oder ohne Tagesziel.
+    private func targetGoal(_ data: NewProgressSummary) -> Z2TargetProgress.Summary? {
+        _ = previewProgressGoal
+        guard Z2PreviewFlags.progressGoal(), let plan = planStore.plan else { return nil }
+        // GP-0350: Tagesziel heute wie für die Woche (`Z2DayTargets`, ohne Sollbereich).
+        let target: Double = Z2DayTargets.target(on: .now, plan: plan, book: dayTargetBook ?? .empty, rangeOn: false)
+        return Z2TargetProgress.summary(plan: plan, week: targetWeek(data), target: target,
+                                        isBudget: Z2OneCount.isBudget(plan), lastWeekAverage: lastWeekAverage(),
+                                        protection: gate.protection)
+    }
+
+    /// „Alle Zahlen“ ohne Sollbereich: dieselben Zeilen wie `allNumbers`, statt Bedarf und Bereich das Tagesziel.
+    private func targetNumbers(_ data: NewProgressSummary, goal: Z2TargetProgress.Summary) -> [(title: String, value: String)] {
+        var rows: [(title: String, value: String)] = [
+            (T("gp351.numbers.target"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(goal.target))),
+        ]
+        if let average = goal.average {
+            rows.append((T("gp295.balance.intake"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(average))))
+        }
+        rows.append((T("gp351.numbers.daysIn"), T("gp300.numbers.daysValue", goal.inTarget, goal.rated)))
+        if let spent = currentExpenditure() {
+            rows.append((T("gp295.balance.spent"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(spent))))
+        }
+        if let kg = data.currentKg { rows.append((T("gp295.journey.now"), Units.massText(kg))) }
+        if let goalKg = data.goalKg { rows.append((T("gp295.journey.goal"), Units.massText(goalKg))) }
         if let change = data.change(days: nil) {
             rows.append((T("gp300.numbers.change"), Units.massText(change, signed: true)))
         }
