@@ -34,7 +34,7 @@ struct Z2RecalculateView: View {
     }
     private func hardLower(_ preview: Z2Recalculate.Preview) -> Double {
         guard let plan = preview.plan, let range = preview.range, let input else { return -Z2TargetRange.maxOffset }
-        return Z2TargetRange.hardLowerOffset(needKcal: range.need,
+        return Z2TargetRange.hardLowerOffset(goal: range.goal, needKcal: range.need,
                                              floorKcal: KcalFloor.kcal(plan: plan, currentKg: input.weightKg),
                                              protection: protection || plan.lowBMI || plan.edCaution)
     }
@@ -48,7 +48,7 @@ struct Z2RecalculateView: View {
                         resultCard(preview)
                         Button(T("gp302.save")) { save() }
                             .buttonStyle(SurfacePrimaryButtonStyle())
-                            .disabled(preview.plan == nil || saved)
+                            .disabled(preview.plan == nil || preview.loseBlocked || saved)
                         if saved {
                             Label(T("gp302.saved"), systemImage: "checkmark.circle")
                                 .font(.subheadline)
@@ -90,7 +90,10 @@ struct Z2RecalculateView: View {
     private func formCard(_ value: Binding<Z2Recalculate.Input>) -> some View {
         VStack(alignment: .leading, spacing: style.spacing.m) {
             Picker(T("gp302.goal"), selection: value.goal) {
-                Text(T("gp300.goal.lose")).tag(Z2TargetRange.Goal.lose)
+                // GP-0342: „Abnehmen“ nur, wenn es freigegeben ist (keine Wahl, die still etwas anderes speichert).
+                if LoseRules.offered {
+                    Text(T("gp300.goal.lose")).tag(Z2TargetRange.Goal.lose)
+                }
                 Text(T("gp300.goal.hold")).tag(Z2TargetRange.Goal.hold)
                 Text(T("gp300.goal.gain")).tag(Z2TargetRange.Goal.gain)
             }

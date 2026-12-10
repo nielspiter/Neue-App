@@ -39,7 +39,8 @@ struct Z2GoalRangeView: View {
     /// GP-0301: harte untere Grenze (Niels: zu wenig darf man nicht einstellen können).
     private var hardLower: Double {
         guard let plan = planStore.plan, let range else { return -Z2TargetRange.maxOffset }
-        return Z2TargetRange.hardLowerOffset(needKcal: range.need, floorKcal: KcalFloor.kcal(plan: plan, currentKg: currentKg),
+        return Z2TargetRange.hardLowerOffset(goal: range.goal, needKcal: range.need,
+                                             floorKcal: KcalFloor.kcal(plan: plan, currentKg: currentKg),
                                              protection: protection)
     }
 

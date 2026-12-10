@@ -126,7 +126,8 @@ enum Z2TargetRange {
                       preset: Preset = preset()) -> Range? {
         guard needKcal > 0, needKcal.isFinite else { return nil }
         let goal: Goal = effectiveGoal(wanted, protection: protection, loseOffered: loseOffered)
-        var offsets: Offsets = clamped(custom ?? suggestion(for: goal, needKcal: needKcal, preset: preset))
+        // GP-0342: eigene Abstände nie weiter unter den Bedarf, als das Ziel erlaubt (Zunehmen 0, Halten −200).
+        var offsets: Offsets = goalLimited(custom ?? suggestion(for: goal, needKcal: needKcal, preset: preset), goal: goal)
         if protection {
             // Im Schutzfall nichts unter dem Bedarf (kein Defizit als Ziel).
             offsets = Offsets(lower: max(offsets.lower, 0), upper: max(offsets.upper, 0))
@@ -171,9 +172,11 @@ enum Z2TargetRange {
     static func lowerKey(_ goal: Goal) -> String { "gp.range.\(goal.rawValue).lower" }
     static func upperKey(_ goal: Goal) -> String { "gp.range.\(goal.rawValue).upper" }
 
+    /// Gespeicherte eigene Abstände; beim Laden auf die Grenze des Ziels begrenzt (GP-0342, auch für ältere Werte).
     static func customOffsets(for goal: Goal, defaults: UserDefaults = .standard) -> Offsets? {
         guard defaults.object(forKey: lowerKey(goal)) != nil, defaults.object(forKey: upperKey(goal)) != nil else { return nil }
-        return clamped(Offsets(lower: defaults.double(forKey: lowerKey(goal)), upper: defaults.double(forKey: upperKey(goal))))
+        return goalLimited(Offsets(lower: defaults.double(forKey: lowerKey(goal)), upper: defaults.double(forKey: upperKey(goal))),
+                           goal: goal)
     }
 
     static func saveCustom(_ offsets: Offsets?, for goal: Goal, defaults: UserDefaults = .standard) {
@@ -182,7 +185,7 @@ enum Z2TargetRange {
             defaults.removeObject(forKey: upperKey(goal))
             return
         }
-        let value: Offsets = clamped(offsets)
+        let value: Offsets = goalLimited(offsets, goal: goal)
         defaults.set(value.lower, forKey: lowerKey(goal))
         defaults.set(value.upper, forKey: upperKey(goal))
     }
@@ -260,11 +263,31 @@ extension Z2TargetRange {
     /// kommt; einzige Stelle). Dazu gelten immer `KcalFloor` und im Schutzfall: nichts unter dem Bedarf.
     static let maxDeficit: Double = 1_000
 
+    /// GP-0342 (Koordination nach Vorgabe des Inhabers „man darf nicht zu wenig einstellen“): so weit darf die untere
+    /// Grenze je Ziel höchstens unter dem Bedarf liegen. Zunehmen: nie unter dem Bedarf; Halten: höchstens 200 kcal
+    /// darunter (wie der Vorschlag ±200); nur Abnehmen (wenn freigegeben) bis `maxDeficit`, dazu immer `KcalFloor`.
+    static let holdMaxBelowNeed: Double = 200
+
+    static func maxBelowNeed(_ goal: Goal) -> Double {
+        switch goal {
+        case .gain: return 0
+        case .hold: return holdMaxBelowNeed
+        case .lose: return maxDeficit
+        }
+    }
+
+    /// Eigene Abstände mit der Grenze des Ziels (untere nie tiefer als erlaubt, obere nie unter der unteren).
+    static func goalLimited(_ offsets: Offsets, goal: Goal) -> Offsets {
+        let c: Offsets = clamped(offsets)
+        let lower: Double = max(c.lower, -maxBelowNeed(goal))
+        return Offsets(lower: lower, upper: max(c.upper, lower))
+    }
+
     /// Harte untere Grenze für den Abstand zum Bedarf (Niels: zu wenig darf man nicht einstellen können). Der Griff stoppt
-    /// hier; was darunter liegt, ist gesperrt.
-    static func hardLowerOffset(needKcal: Double, floorKcal: Double, protection: Bool) -> Double {
+    /// hier; was darunter liegt, ist gesperrt. `goal`: das wirksame Ziel (GP-0342).
+    static func hardLowerOffset(goal: Goal, needKcal: Double, floorKcal: Double, protection: Bool) -> Double {
         if protection { return 0 }
-        return min(max(-maxDeficit, floorKcal - needKcal), 0)
+        return min(max(-maxBelowNeed(goal), floorKcal - needKcal), 0)
     }
 
     /// Eigene Abstände mit der harten Untergrenze (nach unten hart, nach oben nur ±1.000).

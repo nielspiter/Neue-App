@@ -47,7 +47,9 @@ enum Z2Recalculate {
         let personal = PersonalDataUpdate.current(plan: plan, answers: answers, now: now)
         let kg: Double = (latestKg ?? 0) > 0 ? (latestKg ?? 0) : plan.startWeight
         let stored: String = answers["activity"] ?? ""
-        return Input(goal: Z2TargetRange.goal(of: plan), sex: personal.sex, birthYear: personal.birthYear,
+        // GP-0342: ohne Freigabe steht ein (früher gespeicherter) Abnehm-Plan als Halten in der Auswahl.
+        return Input(goal: Z2TargetRange.effectiveGoal(Z2TargetRange.goal(of: plan), protection: false),
+                     sex: personal.sex, birthYear: personal.birthYear,
                      heightCm: personal.heightCm, weightKg: kg,
                      activity: activities.contains(stored) ? stored : "medium")
     }
@@ -64,23 +66,28 @@ enum Z2Recalculate {
 
     /// Ziel des Fragebogens zum gewählten Ziel. Zunehmen = Muskeln ohne Fett (`muscle`); war schon ein Aufbau-Ziel
     /// gewählt, bleibt es. Halten mit Körperumbau bleibt Körperumbau.
-    static func questionnaireGoal(_ goal: Z2TargetRange.Goal, old: GainPlan) -> String {
+    /// GP-0342 (H1): „Abnehmen“ nur mit Freigabe (`LoseRules.offered`); sonst rechnet und speichert die Neu-Berechnung
+    /// Halten, nie einen Abnehm-Plan.
+    static func questionnaireGoal(_ goal: Z2TargetRange.Goal, old: GainPlan,
+                                  loseOffered: Bool = LoseRules.offered) -> String {
+        let hold: String = old.goalFocus == RecompGoal.raw ? RecompGoal.raw : GainPlan.Goal.maintain.rawValue
         switch goal {
-        case .lose: return GainPlan.Goal.lose.rawValue
-        case .hold: return old.goalFocus == RecompGoal.raw ? RecompGoal.raw : GainPlan.Goal.maintain.rawValue
+        case .lose: return loseOffered ? GainPlan.Goal.lose.rawValue : hold
+        case .hold: return hold
         case .gain: return old.goal.isGain ? old.goal.rawValue : GainPlan.Goal.muscle.rawValue
         }
     }
 
     /// Antworten für die Rechnung: gespeicherte Antworten, darin die neuen Angaben.
-    static func answers(for input: Input, old: GainPlan, stored: OnboardingAnswers) -> OnboardingAnswers {
+    static func answers(for input: Input, old: GainPlan, stored: OnboardingAnswers,
+                        loseOffered: Bool = LoseRules.offered) -> OnboardingAnswers {
         var a: OnboardingAnswers = stored
         a["sex"] = input.sex.rawValue
         a["birthYear"] = String(input.birthYear)
         a["height"] = String(Int(input.heightCm.rounded()))
         a["weight"] = String(input.weightKg)
         a["activity"] = input.activity
-        let goal: String = questionnaireGoal(input.goal, old: old)
+        let goal: String = questionnaireGoal(input.goal, old: old, loseOffered: loseOffered)
         // Zielgewicht nur behalten, wenn die Richtung gleich bleibt; sonst setzt `GainPlan.make` den Standard.
         if goal == old.goal.rawValue || (goal == RecompGoal.raw && old.goal == .maintain) {
             a["target"] = String(old.targetWeight)
@@ -101,7 +108,7 @@ enum Z2Recalculate {
             return Preview(plan: nil, answers: stored, needKcal: 0, bmrKcal: 0, range: nil, notice: nil, rejection: reason,
                            loseBlocked: false)
         }
-        let forPlan: OnboardingAnswers = answers(for: input, old: old, stored: stored)
+        let forPlan: OnboardingAnswers = answers(for: input, old: old, stored: stored, loseOffered: loseOffered)
         let made: GainPlan = P8Questionnaire.adjust(
             GainPlan.make(from: NewQuestionnaire.planAnswers(forPlan), now: old.startDate), answers: forPlan)
         let plan: GainPlan = merged(made, into: old, weightKg: input.weightKg, now: now)
@@ -181,7 +188,8 @@ enum Z2Recalculate {
     @MainActor
     static func save(_ preview: Preview, planStore: PlanStore, oldRange: Z2TargetRange.Range?,
                      defaults: UserDefaults = .standard, now: Date = .now) -> Bool {
-        guard let next = preview.plan else { return false }
+        // GP-0342 (H1): ein gesperrtes Abnehmen wird nie gespeichert (zweite Sperre neben Rechnung und Knopf).
+        guard let next = preview.plan, !preview.loseBlocked else { return false }
         OnboardingStore.save(preview.answers)
         planStore.pendingReason = .goal
         planStore.plan = next
