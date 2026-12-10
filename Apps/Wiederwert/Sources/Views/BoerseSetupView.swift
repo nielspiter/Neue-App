@@ -17,13 +17,22 @@ struct BoerseSetupView: View {
     var onFinish: (() -> Void)?
     /// „Abbrechen“ im Blatt: nichts wird gespeichert; `nil` = kein solcher Knopf (Profil, dort gilt „Zurück“).
     var onCancel: (() -> Void)?
+    /// WW-0277 (Video 10.12., E18): Versandart als Unterpunkt von „Versand“ (nur bei „Mit Versand“); gespeichert mit „Fertig“.
+    @State private var shipMode: ShippingChoice
 
     init(country: BoerseCountry = .current, onFinish: (() -> Void)? = nil, onCancel: (() -> Void)? = nil) {
         self.country = country
         self.onFinish = onFinish
         self.onCancel = onCancel
         _setup = State(initialValue: BoerseSetup.load(country: country))
+        let stored = ShippingChoice(rawValue: UserDefaults.standard.string(forKey: Selling.shippingKey) ?? "") ?? .unset
+        _shipMode = State(initialValue: Video12Shipping.mode(from: stored))
     }
+
+    /// WW-0277: Unterpunkt „Versandart“ in der neuen Oberfläche (die eigene Zeile im Profil liegt dann im Archiv).
+    private var showsShipMode: Bool { Video12Archive.hides(.profileShipping) }
+    /// WW-0277 (Video 10.12., E19): „Einmal fragen statt jedes Mal“ mit Postleitzahl im Archiv (PLZ je Börse bleibt).
+    private var showsOnceBlock: Bool { !Video12Archive.hides(.setupOnce) }
 
     var body: some View {
         let style = SurfaceStyle.current
@@ -57,13 +66,15 @@ struct BoerseSetupView: View {
                         .foregroundColor(style.secondaryText.color)
                 }
                 VStack(alignment: .leading, spacing: style.spacing.cozy) {
-                    Text(T("boerse.setup.once"))
-                        .textRole(.bodyStrong)
-                        .foregroundColor(style.primaryText.color)
-                        .accessibilityAddTraits(.isHeader)
+                    if showsOnceBlock {
+                        Text(T("boerse.setup.once"))
+                            .textRole(.bodyStrong)
+                            .foregroundColor(style.primaryText.color)
+                            .accessibilityAddTraits(.isHeader)
+                    }
                     // WW-0079: nur, wenn eine gewählte Börse einen Ort braucht, mit kurzem Grund.
                     let zipBoersen = BoerseSetup.zipNeededBy(setup.chosen)
-                    if !zipBoersen.isEmpty {
+                    if !zipBoersen.isEmpty, showsOnceBlock {
                         TextField(T("boerse.setup.zip.placeholder"), text: Binding(
                             get: { setup.zip },
                             set: { setup.zip = BoerseSetup.cleanZip($0) }))
@@ -87,10 +98,21 @@ struct BoerseSetupView: View {
                         Text(T("boerse.setup.ship.no")).tag(Bool?.some(false))
                     }
                     .adaptiveSegments()
-                    Text(T("boerse.setup.price"))
+                    // WW-0277 (Video 10.12., E18): Versandart nur, wenn Versand gewählt ist.
+                    if showsShipMode, setup.ships == true {
+                        Text(T("ww277.shipMode"))
+                            .textRole(.note)
+                            .foregroundColor(style.secondaryText.color)
+                        Picker(T("ww277.shipMode"), selection: $shipMode) {
+                            ForEach(Video12Shipping.modes) { Text($0.title).tag($0) }
+                        }
+                        .adaptiveSegments()
+                    }
+                    // WW-0277: In der neuen Oberfläche heißt die Frage „Festpreis oder VB“ (Voreinstellung für neue Inserate).
+                    Text(NewSurface.isOn ? T("ww277.priceKind") : T("boerse.setup.price"))
                         .textRole(.note)
                         .foregroundColor(style.secondaryText.color)
-                    Picker(T("boerse.setup.price"), selection: $setup.negotiable) {
+                    Picker(NewSurface.isOn ? T("ww277.priceKind") : T("boerse.setup.price"), selection: $setup.negotiable) {
                         Text(T("boerse.setup.vb.yes")).tag(Bool?.some(true))
                         Text(T("boerse.setup.vb.no")).tag(Bool?.some(false))
                     }
@@ -161,6 +183,10 @@ struct BoerseSetupView: View {
     private func finish() {
         Haptics.tick()
         setup.save()
+        // WW-0277: Versandart aus dem Unterpunkt (nur mit Versand; „Nur Abholung“ setzt `save` schon).
+        if showsShipMode, setup.ships == true {
+            UserDefaults.standard.set(shipMode.rawValue, forKey: Selling.shippingKey)
+        }
         if let onFinish { onFinish() } else { dismiss() }
     }
 }

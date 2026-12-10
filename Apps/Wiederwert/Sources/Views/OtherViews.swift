@@ -365,7 +365,8 @@ struct ProfileScreen: View {
             // WW-0248: Reihenfolge der Blöcke zur Wahl in der Vorschau; ab Werk (nil) wie bisher.
             CoreSettingsView(appSectionFirst: true, layout: ProfileOrder.current()?.layout, onDeleteAllData: deleteAll) {
                 // WW-0210: Börsen oben mit ehrlichem Zustand (nur mit `NewFlow`).
-                if NewFlow.isOn { BoersenProfileSection() }
+                // WW-0277 (Video 10.12., E16): sonst in der neuen Oberfläche ganz oben jede Börse mit Zustand und Schalter.
+                if NewFlow.isOn { BoersenProfileSection() } else if NewSurface.isOn { MarketStateSection() }
                 // WW-0250: kurze Erklärung der fünf Schritte (nur Titel in der Zeile, Lehre Lauf 48440780300).
                 if NewFlow.isOn {
                     Section {
@@ -375,12 +376,17 @@ struct ProfileScreen: View {
                 }
                 // WW-0211: Vorschau neuer Teile, nur in Test-Fassungen und nur mit der Konstante im Quelltext.
                 if PreviewPage.isAvailable { PreviewPageSection() }
+                // WW-0277 (Video 10.12.): „Archiv“ – was aus der Werks-Ansicht genommen wurde, einzeln zurückholen.
+                if PreviewPage.isAvailable, NewSurface.isOn { ArchivePageSection() }
                 Section {
                     // Der Schalter betrifft nur die grobe Orientierung, nie eigene Preise oder Verkäufe (Astra 4, Nr. 9).
                     Toggle(isOn: $showPrice) {
                         ProfileToggleLabel(title: T("profile.showPrice"), note: T("profile.showPrice.note"))
                     }
                     .profileRow()
+                    // WW-0277 (Video 10.12., E18): in der neuen Oberfläche Unterpunkt von „Versand“ in „Börsen und Angaben“
+                    // (`BoerseSetupView`); die eigene Zeile hier liegt im Archiv.
+                    if !Video12Archive.hides(.profileShipping) {
                     Picker(T("profile.shipping"), selection: $shippingRaw) {
                         ForEach(ShippingChoice.allCases) { Text($0.title).tag($0.rawValue) }
                     }
@@ -389,6 +395,7 @@ struct ProfileScreen: View {
                     // und der Wert bricht bei großer Schrift um.
                     .pickerStyle(.navigationLink)
                     .profileRow()
+                    }
                     if NewSurface.isOn {
                         // WW-0070: Börsen, PLZ, Versand und VB aus der einmaligen Einrichtung ändern.
                         // WW-0251: Im neuen Ablauf steht dieser Weg in „Deine Börsen“ (ein Eintrag statt zwei).
