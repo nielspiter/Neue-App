@@ -1219,7 +1219,7 @@
 "profile.boerse.off" = "Off";
 "flow.title" = "What comes next";
 "flow.progress" = "Step %1$d of %2$d";
-"flow.done" = "Everything handed over. New items start with photos.";
+"flow.done" = "All handed over. Sold? Mark it on the item; Wiederwert can’t see it by itself.";
 "flow.numbers.source" = "Numbers and values from your own entries";
 "flow.stand.prepared" = "Prepared";
 "flow.stand.handedOver" = "Handed over";
@@ -1389,3 +1389,13 @@
 /* WW-0249: short status on the profile row */
 "profile.boersen.count" = "%d marketplaces chosen";
 "boerse.setup.notYet" = "Not set up yet. Until then the usual marketplaces of your country apply; you can choose them here at any time.";
+/* WW-0250: intro and help for the new flow */
+"flow.step.photos.explain" = "Photograph an item or choose photos from your library.";
+"flow.step.collect.explain" = "Wiederwert analyses the photos and turns them into items.";
+"flow.step.assign.explain" = "Decide which item goes on which marketplace.";
+"flow.step.check.explain" = "Look at the title, text and price for each marketplace and confirm them.";
+"flow.step.handOver.explain" = "You post the listing yourself: Wiederwert copies the fields and opens the marketplace.";
+"howto.title" = "How Wiederwert works";
+"howto.honest" = "Wiederwert doesn’t post anything on a marketplace itself and can’t see what happens there. What you do on the marketplace, you note on the item.";
+/* WW-0251: one entry “Your marketplaces” */
+"profile.boersen.choose" = "Choose marketplaces and shared details";

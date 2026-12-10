@@ -17,6 +17,13 @@ struct BoersenProfileSection: View {
                 }
                 .profileRow()
             }
+            // WW-0251: Börsen wählen und gemeinsame Angaben hier statt als zweiter Eintrag „Börsen und Angaben“ (nur Titel).
+            NavigationLink {
+                BoerseSetupView()
+            } label: {
+                Text(T("profile.boersen.choose")).fixedSize(horizontal: false, vertical: true)
+            }
+            .profileRow()
         } header: {
             Text(T("profile.boersen.section")).foregroundStyle(Color.quietText)
         } footer: {

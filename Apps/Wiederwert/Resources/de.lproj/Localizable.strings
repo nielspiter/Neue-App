@@ -1219,7 +1219,7 @@
 "profile.boerse.off" = "Aus";
 "flow.title" = "So geht es weiter";
 "flow.progress" = "Schritt %1$d von %2$d";
-"flow.done" = "Alles übergeben. Neue Sachen beginnen mit Fotos.";
+"flow.done" = "Alles übergeben. Verkauft? Trag es bei der Sache ein, Wiederwert sieht es nicht von selbst.";
 "flow.numbers.source" = "Zahlen und Werte aus deinen Angaben";
 "flow.stand.prepared" = "Vorbereitet";
 "flow.stand.handedOver" = "Übergeben";
@@ -1389,3 +1389,13 @@
 /* WW-0249: Zustand kurz an der Profil-Zeile */
 "profile.boersen.count" = "%d Börsen gewählt";
 "boerse.setup.notYet" = "Noch nicht eingerichtet. Bis dahin gelten die üblichen Börsen deines Landes; wählen kannst du sie hier jederzeit.";
+/* WW-0250: Einstieg und Hilfe zum neuen Ablauf */
+"flow.step.photos.explain" = "Fotografiere eine Sache oder wähle Fotos aus der Mediathek.";
+"flow.step.collect.explain" = "Wiederwert wertet die Fotos aus und legt daraus Sachen an.";
+"flow.step.assign.explain" = "Lege fest, welche Sache auf welche Börse soll.";
+"flow.step.check.explain" = "Sieh dir Titel, Text und Preis je Börse an und bestätige sie.";
+"flow.step.handOver.explain" = "Du stellst die Anzeige selbst ein: Wiederwert kopiert die Felder und öffnet die Börse.";
+"howto.title" = "So funktioniert Wiederwert";
+"howto.honest" = "Wiederwert stellt nichts selbst bei einer Börse ein und sieht nicht, was dort passiert. Was du bei der Börse tust, trägst du bei der Sache ein.";
+/* WW-0251: ein Eintrag „Deine Börsen“ */
+"profile.boersen.choose" = "Börsen wählen und gemeinsame Angaben";

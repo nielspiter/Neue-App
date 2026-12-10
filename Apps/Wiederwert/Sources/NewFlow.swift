@@ -48,6 +48,9 @@ enum StartNumbers {
     static func title(_ step: FlowStep) -> String { T("flow.step.\(key(step)).title") }
     static func action(_ step: FlowStep) -> String { T("flow.step.\(key(step)).action") }
 
+    /// WW-0250: Ein Satz je Schritt, was dort geschieht (Einstieg); steht beim Schritt, der dran ist, über der Zahl.
+    static func explanation(_ step: FlowStep) -> String { T("flow.step.\(key(step)).explain") }
+
     /// Zeile unter dem Titel: offene Zahl, wenn es eine gibt, sonst die Erklärung. Keine Zahl, die die App nicht kennt.
     static func detail(_ step: FlowStep, counts: FlowCounts) -> String {
         switch step {
