@@ -24,6 +24,8 @@ struct SellPlanView: View {
     @State private var showSoldSheet = false
     /// DA-Z2-0014 (nur neue Oberfläche): Verkaufsplattform und weitere Plattformen im Verkaufs-Blatt.
     @State private var soldOn: ListingPlatform = .vinted
+    /// WW-0256: vorgeschlagene Plattform für „Verkauft auf“ (`nil` = aus einer früheren Angabe des Nutzers).
+    @State private var suggestedSoldOn: ListingPlatform?
     @State private var stillOnline: [ListingPlatform] = []
     @State private var copied: String?
     @State private var confirmDelete = false
@@ -64,7 +66,7 @@ struct SellPlanView: View {
             // Gleiches Blatt wie der Knopf im Schritt „Warten“, mit demselben vorbelegten Preis.
             if asksSold, !askedSold, item.stage == .listed, !showSoldSheet {
                 askedSold = true
-                soldPriceText = Selling.stackPrice(of: item).map { String(Int($0.price.rounded())) } ?? ""
+                soldPriceText = Selling.stackPrice(of: item).map { Selling.editablePrice($0.price) } ?? ""  // WW-0256: mit Cent
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showSoldSheet = true }
             }
         }
@@ -101,6 +103,7 @@ struct SellPlanView: View {
         }
         .confirmationDialog(T("plan.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("plan.delete"), role: .destructive) {
+                Selling.cancelStaleReminder(for: item.id)  // WW-0256
                 context.delete(item)
                 try? context.save()
                 dismiss()
@@ -362,7 +365,7 @@ struct SellPlanView: View {
             }
             Button {
                 // Vorbelegt wird nur ein bestätigter Inseratspreis, nie eine ungeprüfte Orientierung.
-                soldPriceText = Selling.stackPrice(of: item).map { String(Int($0.price.rounded())) } ?? ""
+                soldPriceText = Selling.stackPrice(of: item).map { Selling.editablePrice($0.price) } ?? ""  // WW-0256: mit Cent
                 showSoldSheet = true
             } label: {
                 Label(T("plan.s3.action"), systemImage: "banknote")
@@ -497,6 +500,7 @@ struct SellPlanView: View {
         .onAppear {
             guard NewSurface.isOn else { return }
             soldOn = SoldElsewhere.soldPlatform(item)
+            suggestedSoldOn = SoldElsewhere.isSuggestion(item) ? soldOn : nil
             stillOnline = SoldElsewhere.prefill(of: item, soldOn: soldOn)
         }
     }
@@ -506,6 +510,11 @@ struct SellPlanView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(T("sold.soldOn")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
             soldOnPicker
+            // WW-0256: Die Vorbelegung ist ein Vorschlag (vom Foto bzw. Vinted), keine Angabe des Nutzers; sichtbar sagen.
+            if let suggestedSoldOn, soldOn == suggestedSoldOn {
+                Text(T("sold.soldOn.suggested")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Text(T("sold.stillOnline")).font(theme.font(.footnote)).foregroundStyle(Color.quietText).padding(.top, 4)
                 .accessibilityAddTraits(.isHeader)
             soldStillOnlineLayout {
@@ -639,6 +648,7 @@ struct SellPlanView: View {
             item.soldPrice = price
             item.soldAt = .now
             item.stage = .sold
+            Selling.cancelStaleReminder(for: item.id)  // WW-0256: verkauft, keine „noch kein Käufer“-Mitteilung mehr
             if NewSurface.isOn {
                 item.soldPlatformRaw = soldOn.rawValue
                 item.onlinePlatformsRaw = SoldElsewhere.raw(SoldElsewhere.others(online: stillOnline, soldOn: soldOn))
@@ -719,7 +729,10 @@ struct SellPlanView: View {
             // WW-0233 (nur neuer Ablauf): „dort gelöscht“ nach dem Verkauf gilt nicht mehr; wieder übergeben.
             if SoldElsewhere.includesHandedOver { item.reopenRemovedAfterUnsell(now: .now) }
         }
-        if previous < .listed { item.listedAt = nil }
+        if previous < .listed {
+            item.listedAt = nil
+            Selling.cancelStaleReminder(for: item.id)  // WW-0256: nicht mehr online
+        }
     }
 
     private func save() {

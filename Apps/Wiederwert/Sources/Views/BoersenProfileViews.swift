@@ -35,6 +35,7 @@ struct BoersenProfileSection: View {
             // „Contrast failed“ ohne Element. Nachgerechnet (hell, Seitengrund F2F2F7): Systemgrau 3,3:1, eigener Zweittext
             // 5,1:1 (dunkel 8,2:1). Zustand unter dem Namen 5,7:1 auf der Zeile, Abschnittskopf 5,1:1: beide schon ausreichend.
             Text(T("profile.boerse.manual.note")).foregroundStyle(Color.quietText)
+                .fixedSize(horizontal: false, vertical: true)  // Lauf 48524352531: als abgeschnitten gemeldet
         }
     }
 }

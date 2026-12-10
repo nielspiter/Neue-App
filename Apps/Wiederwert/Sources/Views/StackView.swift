@@ -300,6 +300,7 @@ struct StackView: View {
                 Button(T("plan.delete"), role: .destructive) {
                     if let item = deleteCandidate {
                         ResultDrafts.forget(item: item.id)
+                        Selling.cancelStaleReminder(for: item.id)  // WW-0256
                         context.delete(item)
                         try? context.save()
                     }
@@ -1338,6 +1339,9 @@ func markOnline(_ item: ClosetItem, context: ModelContext) {
     let id = Selling.staleReminderID(for: item.id)
     Task {
         guard await Reminders.requestPermission() else { return }
+        // WW-0256: Inzwischen verkauft, gelöscht oder nicht mehr online? Dann nicht planen (Absagen lief schon).
+        // Erst prüfen, ob das Objekt noch lebt: ein gelöschtes Objekt zu lesen stürzt unter iOS 17 ab.
+        guard item.modelContext != nil, !item.isDeleted, item.stage == .listed else { return }
         await Reminders.scheduleOnce(id: id, afterDays: Selling.staleDays,
                                      title: T("stale.push.title"), body: T("stale.push.body", title))
     }
