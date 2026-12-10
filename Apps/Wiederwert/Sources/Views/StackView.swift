@@ -767,7 +767,8 @@ struct StackItemView: View {
                         StackItemEditCard(item: item, analysis: analysis, platform: platform, confirmed: $confirmed, showPrice: showPrice)
                     }
                     // WW-0012: feste Antwort-Bausteine für Käufer, nur mit der neuen Oberfläche; Preis nur der gewählte.
-                    if NewSurface.isOn {
+                    // WW-0260 (N-4, nur Vorschau): nicht mehr nach dem Verkauf („Ja, das Teil ist noch da“ stimmt dann nicht).
+                    if NewSurface.isOn, SaleHonest.showsReplies(stage: item.stage, on: PreviewFlag.after.isOn) {
                         repliesCard(analysis)
                     }
                     if item.stage < .listed {
@@ -1334,6 +1335,7 @@ func markOnline(_ item: ClosetItem, context: ModelContext) {
         item.listedAt = .now
     }
     try? context.save()
+    if PreviewFlag.after.isOn { scheduleStaleReminder(item); return }  // WW-0257 (N-1): ab dem Tag „online“
     guard Selling.staleReminderWanted() else { return }
     let title = Selling.safeTitle(of: item)
     let id = Selling.staleReminderID(for: item.id)
@@ -1344,6 +1346,22 @@ func markOnline(_ item: ClosetItem, context: ModelContext) {
         guard item.modelContext != nil, !item.isDeleted, item.stage == .listed else { return }
         await Reminders.scheduleOnce(id: id, afterDays: Selling.staleDays,
                                      title: T("stale.push.title"), body: T("stale.push.body", title))
+    }
+}
+
+/// WW-0257 (N-1, nur Vorschau „Nach dem Übergeben“): Ladenhüter-Mitteilung planen, 14 Tage nach dem Tag „online“
+/// (`Selling.staleReminderDate`). Auch nach einem zurückgenommenen Verkauf (wieder online). Nur mit dem Schalter im Profil;
+/// ist der Zeitpunkt vorbei, kommt keine Mitteilung (dann steht der Hinweis in der App).
+@MainActor
+func scheduleStaleReminder(_ item: ClosetItem) {
+    guard Selling.staleReminderWanted(), let fireAt = Selling.staleReminderDate(listedAt: item.listedAt) else { return }
+    let title = Selling.safeTitle(of: item)
+    let id = Selling.staleReminderID(for: item.id)
+    Task {
+        guard await Reminders.requestPermission() else { return }
+        // Inzwischen verkauft, gelöscht oder nicht mehr online? Dann nicht planen (Absagen lief schon).
+        guard item.stage == .listed else { return }
+        await Reminders.scheduleOnce(id: id, at: fireAt, title: T("stale.push.title"), body: T("stale.push.body", title))
     }
 }
 

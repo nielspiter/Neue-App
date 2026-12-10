@@ -1408,3 +1408,20 @@
 "camera.sortSeveral" = "Mehrere Fotos sortieren";
 /* WW-0256: Ehrlichkeit ab Werk */
 "sold.soldOn.suggested" = "Vorschlag – bitte prüfen, wo du verkauft hast.";
+/* WW-0257–0260: Verkauf ehrlich und vollständig (Vorschau „Nach dem Übergeben“) */
+"stale.body.days" = "%1$@ ist seit %2$d Tagen online. Auf etwa %3$@ senken?";
+"sold.soldOn.other" = "Andere Börse / nicht angeben";
+"sold.soldOn.other.note" = "Der Erlös zählt dann unter „Börse nicht angegeben“.";
+"sold.reason.empty" = "Trag ein, was du bekommen hast. Verschenkt? Dann 0.";
+"sold.reason.notNumber" = "Das ist kein Betrag. Bitte nur Ziffern, Cent nach einem Komma.";
+"sold.reason.tooLarge" = "Der Betrag ist zu groß. Bitte unter 100.000 bleiben.";
+"plan.header.given" = "Verschenkt";
+"done.body.given" = "Verschenkt und verschickt.";
+"a11y.given" = "Als verschenkt eingetragen.";
+"plan.unsell" = "Verkauf zurücknehmen";
+"plan.unsell.confirm" = "Verkauf zurücknehmen?";
+"plan.unsell.note" = "Betrag, Börse des Verkaufs und „Noch online auf“ werden gelöscht. Die Sache gilt wieder als online.";
+"a11y.unsold" = "Verkauf zurückgenommen. Die Sache gilt wieder als online.";
+"reply.price.title.plain" = "Preis";
+"after.sold.deleteIfThere" = "Verkauft: Falls die Anzeige bei %@ steht, lösche sie dort, sonst kann jemand die Sache dort noch kaufen.";
+"sold.remove.openPage" = "Seite von %@ öffnen";

@@ -753,6 +753,21 @@ extension Selling {
     }
     static func staleReminderWanted(_ defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: staleReminderKey) }
 
+    /// WW-0257 (N-1, nur Vorschau „Nach dem Übergeben“): Die Mitteilung „Seit 14 Tagen online“ kommt 14 Tage nach dem Tag,
+    /// an dem die Sache online ging (`listedAt`), um 18 Uhr; nicht 14 Tage nach dem letzten Tippen. So stimmt ihr Text auch,
+    /// wenn eine zweite Börse dazukommt oder ein Verkauf zurückgenommen wird. Liegt der Zeitpunkt schon hinter uns: `nil`
+    /// (keine Mitteilung; der Hinweis in der App nennt dann die echten Tage).
+    static func staleReminderDate(listedAt: Date?, now: Date = .now, calendar: Calendar = .current) -> Date? {
+        guard let listedAt, let day = calendar.date(byAdding: .day, value: staleDays, to: listedAt),
+              let date = calendar.date(bySettingHour: 18, minute: 0, second: 0, of: day), date > now else { return nil }
+        return date
+    }
+
+    /// WW-0257 (N-1): Ganze Tage seit „online“ für den Ladenhüter-Hinweis in der App (Kalendertage wie in den Einnahmen).
+    static func staleDaysOnline(listedAt: Date?, now: Date = .now, calendar: Calendar = .current) -> Int? {
+        EarningsLedger.daysOnline(listedAt: listedAt, now: now, calendar: calendar)
+    }
+
     /// Vorschlag zum Preissenken, wenn ein Teil seit mindestens 14 Tagen online ist; nie unter dem schnellen Preis.
     static func staleSuggestion(stage: SaleStage, listedAt: Date?, askingPrice: Double, quickPrice: Double, now: Date = .now) -> Double? {
         guard stage == .listed, let listedAt, askingPrice > 0,
