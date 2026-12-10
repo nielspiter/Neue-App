@@ -253,6 +253,8 @@
 "redact.bar" = "Schwarzer Balken";
 "redact.bar.hint" = "Doppeltippen entfernt den Balken";
 "onboarding.skip" = "Überspringen";
+"onboarding.birthYear.choose" = "Bitte wählen";
+"onboarding.birthYear.hint" = "Erst ein Geburtsjahr wählen, dann geht es weiter.";
 "onboarding.multiple" = "Mehrere möglich";
 "settings.help" = "Hilfe";
 "settings.restartIntro" = "Begrüßung neu starten";
