@@ -260,3 +260,21 @@ nehmen denselben Wochenschnitt wie Sollbereich-Karte und Bilanz und dasselbe Tag
 Energie-Sätze über `Z2Units.sentence` (GP-0348). Profil-Auswahl bleibt die aufgeräumte aus GP-0352.
 Alle `gp.preview.*`-Schalter liegen nur in den App-Einstellungen des iPhones und werden nie gesendet; sie ändern nur die
 Darstellung (außer `singleGain`: Planrechnung beim neuen Fragebogen, auf dem iPhone).
+
+## Archiv (Video 10.12.)
+
+Quelle: Video des Inhabers vom 10.12.2026 („Mein Film 10“). „Archiv“ heißt: aus der Werks-Ansicht der Testversion
+(neue Oberfläche, Stufe 2) heraus, der Code bleibt. Zuschalten im Profil unter „Archiv“ (nur Test-Fassungen; die
+frühere Seite „Vorschau“, deren Wahlen jetzt darunter im Abschnitt „Vorschau“ stehen). Jeder Schalter ist ab Werk aus und
+wird von „Alle Daten löschen“ entfernt (Präfix `gp.`). Eine Stelle im Code: `Sources/Z2Archive.swift` (`Z2Archive.Item`).
+App-Store-Fassung (alte Oberfläche) und Stufe 1 sind unverändert.
+
+| Teil | Punkt im Video | Schalter | Zuschalten bringt zurück |
+|---|---|---|---|
+| Serie (Blatt) in der Kopfzeile von „Heute“ | B2 | `gp.archive.streak` | Archiv → „Serie auf „Heute““: das Blatt mit der Zahl der Tage in Folge neben dem Datum (wie bis GP-0354; Schutzfall und Schalter „Serie ausblenden“ gelten weiter) |
+| Bisherige Kalorien-Karte | C8–C10 | `gp.archive.balanceCard` | Archiv → „Bisherige Kalorien-Karte“: Tagesziel / Gegessen / Verbraucht mit dem Satz „Noch … kcal bis zum Tagesziel“ in den Formen A bis F (Auswahl unter „Vorschau“), mit Sollbereich die Sollbereich-Karte; statt „Zugeführt / Verbleibend“ |
+| Erfassungsstand („Nicht erfasst“) unter der Liste vergangener Tage | D12 | `gp.archive.dayStatus` | Archiv → „Erfassungsstand“: die Zeile „Erfassungsstand: …“ an vergangenen Tagen, öffnet wie bisher den Erfassungsstand |
+
+Neu ab Werk (kein Archiv, Stufe 1 von Video 10): Kopfzeile Datum wie bei Apple, Kalender-Symbol, Zeichen und Name rechts;
+Kalender mit „OK“, „Heute“, Pfeilen und Wischen (Fehler „nichts antippbar, nicht blätterbar“ behoben); Kalorien-Karte
+„Zugeführt / Verbleibend“ mit Nährwerten als eigener Anzeige darunter.

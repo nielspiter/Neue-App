@@ -5664,3 +5664,26 @@
 "gp340.toggle" = "Eintragen: Foto als Hauptknopf";
 "gp341.toggle" = "Ein einziges „Zunehmen“";
 "gp341.footer" = "„Ein einziges Zunehmen“ wirkt erst bei einem neuen Plan über „Fragen neu beantworten“: Aufbauen startet dann wie „Muskeln aufbauen“, also mit dem ruhigsten Tempo. Danach kommt wie bisher die Seite zum Tempo, dort kannst du es ändern. Ein bestehender Plan behält seine Zahlen; Profil und Plan-Angaben nennen nur noch „Zunehmen“.";
+
+/* GP-0355 (Video 10.12.): Archiv, Kopfzeile und Kalender auf „Heute“, Kalorien-Karte „Zugeführt / Verbleibend“ */
+"gp355.archive.title" = "Archiv";
+"gp355.archive.section" = "Archiv";
+"gp355.archive.footer" = "Hier liegt, was aus der Ansicht genommen wurde. Einschalten holt es zurück. Nur in Test-Fassungen.";
+"gp355.preview.section" = "Vorschau";
+"gp355.archive.streak" = "Serie auf „Heute“";
+"gp355.archive.streak.note" = "Das Blatt mit der Zahl der Tage in Folge neben dem Datum.";
+"gp355.archive.balanceCard" = "Bisherige Kalorien-Karte";
+"gp355.archive.balanceCard.note" = "Tagesziel, gegessen und verbraucht (Formen A bis F) bzw. die Sollbereich-Karte statt „Zugeführt“ und „Verbleibend“.";
+"gp355.archive.dayStatus" = "Erfassungsstand";
+"gp355.archive.dayStatus.note" = "Die Zeile „Erfassungsstand“ (zum Beispiel „Nicht erfasst“) an vergangenen Tagen.";
+"gp355.calendar.ok" = "OK";
+"gp355.calendar.ok.hint" = "Klappt den Kalender wieder zu.";
+"gp355.today" = "Heute";
+"gp355.today.hint" = "Zeigt wieder den heutigen Tag.";
+"gp355.calendar.prevMonth" = "Vorheriger Monat";
+"gp355.calendar.nextMonth" = "Nächster Monat";
+"gp355.intake.eaten" = "Zugeführt";
+"gp355.intake.remaining" = "Verbleibend";
+"gp355.intake.ax" = "Zugeführt %1$@ kcal, verbleibend %2$@ kcal";
+"gp355.intake.ax.over" = "Zugeführt %1$@ kcal, %2$@ kcal über dem Tagesziel";
+"gp355.intake.ax.noGoal" = "Zugeführt %@ kcal";

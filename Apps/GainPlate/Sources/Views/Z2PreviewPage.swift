@@ -44,6 +44,17 @@ struct Z2PreviewPage: View {
 
     var body: some View {
         Form {
+            // GP-0355 (Video 10.12.): oben das Archiv. Jedes aus der Werks-Ansicht genommene Teil hat hier eine Zeile;
+            // einschalten holt es zurück (Liste in `Z2Archive.Item`, in APP.md „Archiv (Video 10.12.)“).
+            Section {
+                ForEach(Z2Archive.Item.allCases) { item in
+                    Z2ArchiveRow(item: item)
+                }
+            } header: {
+                Text(T("gp355.archive.section"))
+            } footer: {
+                Text(T("gp355.archive.footer"))
+            }
             Section {
                 Toggle(T("gp317.targetRange"), isOn: $targetRange)
                 Picker(T("gp317.look"), selection: $look) {
@@ -51,6 +62,8 @@ struct Z2PreviewPage: View {
                         Text(T(item.titleKey)).tag(item.rawValue)
                     }
                 }
+            } header: {
+                Text(T("gp355.preview.section"))
             } footer: {
                 Text(T("gp317.footer"))
             }
@@ -128,7 +141,8 @@ struct Z2PreviewPage: View {
                 Text(T("gp337.balance.footer"))
             }
         }
-        .navigationTitle(T("gp317.title"))
+        // GP-0355: die frühere Seite „Vorschau“ ist jetzt der eine Bereich „Archiv“ (mit den Vorschau-Wahlen darunter).
+        .navigationTitle(T("gp355.archive.title"))
         // GP-0327: ein früher gesetzter Schalter „Profil: Platz 1“ erscheint in der Auswahl richtig.
         .onAppear {
             let shown: Z2PreviewFlags.ProfileVariant = Z2PreviewFlags.profileVariant()
@@ -141,5 +155,28 @@ struct Z2PreviewPage: View {
             if weekStyle != week.rawValue { weekStyle = week.rawValue }
         }
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// GP-0355: eine Zeile im Archiv: deutscher Name, ein Satz dazu, Schalter `gp.archive.<name>` (ab Werk aus).
+struct Z2ArchiveRow: View {
+    let item: Z2Archive.Item
+    @AppStorage private var isOn: Bool
+
+    init(item: Z2Archive.Item) {
+        self.item = item
+        _isOn = AppStorage(wrappedValue: false, item.key)
+    }
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T(item.titleKey))
+                Text(T(item.noteKey))
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 }

@@ -5664,3 +5664,26 @@
 "gp340.toggle" = "Log sheet: photo as main button";
 "gp341.toggle" = "A single “Gain”";
 "gp341.footer" = "“A single gain” only applies to a new plan via “Answer the questions again”: building then starts like “Build muscle”, at the calmest pace. The pace page still follows, and you can change the pace there. An existing plan keeps its numbers; profile and plan details only say “Gain”.";
+
+/* GP-0355 (video 10 Dec): archive, header and calendar on Today, calorie card "Eaten / Remaining" */
+"gp355.archive.title" = "Archive";
+"gp355.archive.section" = "Archive";
+"gp355.archive.footer" = "What was taken out of the view lives here. Turning it on brings it back. Test builds only.";
+"gp355.preview.section" = "Preview";
+"gp355.archive.streak" = "Streak on Today";
+"gp355.archive.streak.note" = "The leaf with the number of days in a row next to the date.";
+"gp355.archive.balanceCard" = "Previous calorie card";
+"gp355.archive.balanceCard.note" = "Daily target, eaten and burned (styles A to F) or the target range card instead of “Eaten” and “Remaining”.";
+"gp355.archive.dayStatus" = "Logging status";
+"gp355.archive.dayStatus.note" = "The “Logging status” row (for example “Not logged”) on past days.";
+"gp355.calendar.ok" = "OK";
+"gp355.calendar.ok.hint" = "Collapses the calendar again.";
+"gp355.today" = "Today";
+"gp355.today.hint" = "Shows today again.";
+"gp355.calendar.prevMonth" = "Previous month";
+"gp355.calendar.nextMonth" = "Next month";
+"gp355.intake.eaten" = "Eaten";
+"gp355.intake.remaining" = "Remaining";
+"gp355.intake.ax" = "Eaten %1$@ kcal, remaining %2$@ kcal";
+"gp355.intake.ax.over" = "Eaten %1$@ kcal, %2$@ kcal above daily target";
+"gp355.intake.ax.noGoal" = "Eaten %@ kcal";

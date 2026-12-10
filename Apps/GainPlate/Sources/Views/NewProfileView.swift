@@ -250,11 +250,12 @@ struct NewProfileView: View {
                         TestSurfaceSwitch().surfaceCard()
                     }
                     // GP-0317: Vorschau der vorbereiteten Schalter, nur Test-Fassungen (nie App Store).
+                    // GP-0355 (Video 10.12.): dieselbe Seite ist jetzt der Bereich „Archiv“ (zuschaltbare Teile, Vorschau).
                     if Z2Preview.isShown {
                         NavigationLink {
                             Z2PreviewPage()
                         } label: {
-                            Label(T("gp317.title"), systemImage: "eye")
+                            Label(T("gp355.archive.title"), systemImage: "archivebox")
                                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         }
                         .buttonStyle(.plain)
