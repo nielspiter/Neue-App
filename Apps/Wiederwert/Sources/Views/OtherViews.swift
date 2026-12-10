@@ -268,6 +268,8 @@ struct ProfileScreen: View {
             CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
                 // WW-0210: Börsen oben mit ehrlichem Zustand (nur mit `NewFlow`).
                 if NewFlow.isOn { BoersenProfileSection() }
+                // WW-0211: Vorschau neuer Teile, nur in Test-Fassungen und nur mit der Konstante im Quelltext.
+                if PreviewPage.isAvailable { PreviewPageSection() }
                 Section {
                     // Der Schalter betrifft nur die grobe Orientierung, nie eigene Preise oder Verkäufe (Astra 4, Nr. 9).
                     Toggle(isOn: $showPrice) {

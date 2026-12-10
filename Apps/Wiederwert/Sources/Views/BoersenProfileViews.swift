@@ -20,7 +20,9 @@ struct BoersenProfileSection: View {
         } header: {
             Text(T("profile.boersen.section")).foregroundStyle(Color.quietText)
         } footer: {
-            Text(T("profile.boerse.manual.note"))
+            // WW-0211: eigener Zweittext (≥ 4,5:1) statt Grau des Systems; Lauf 48433041071 meldete auf dieser Seite bei
+            // größter Schrift „Contrast failed“ ohne Element.
+            Text(T("profile.boerse.manual.note")).foregroundStyle(Color.quietText)
         }
     }
 }
@@ -47,6 +49,11 @@ struct BoersePrefsView: View {
     var body: some View {
         let name = Boerse.find(boerse).name
         Form {
+            // WW-0211: Der erklärende Satz als eigene Zeile, nicht als Abschnitts-Kopf: dort wurde er abgeschnitten
+            // (Lauf 48433041071, hell und größte Schrift).
+            Section {
+                Text(T("prefs.title.note", name)).fixedSize(horizontal: false, vertical: true)
+            }
             Section {
                 Picker(T("profile.shipping"), selection: $value.shippingRaw) {
                     ForEach(ShippingChoice.allCases) { Text($0.title).tag($0.rawValue) }
@@ -62,10 +69,8 @@ struct BoersePrefsView: View {
                 }
                 .pickerStyle(.navigationLink)
                 field(T("prefs.signature"), prompt: "", text: $value.signature, multiline: true)
-            } header: {
-                Text(T("prefs.title.note", name)).fixedSize(horizontal: false, vertical: true)
             } footer: {
-                Text(custom ? T("prefs.custom.note") : T("prefs.shared.note"))
+                Text(custom ? T("prefs.custom.note") : T("prefs.shared.note")).foregroundStyle(Color.quietText)
             }
             Section {
                 Button(saved ? T("prefs.saved") : T("prefs.save")) {

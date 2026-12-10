@@ -23,6 +23,8 @@ final class PruefBedienhilfenUITests: XCTestCase {
     nonisolated(unsafe) private static var places: [String: Int] = [:]
     /// WW-0210: neue Befunde auf den Seiten hinter `-newFlow` (ohne Scheitern).
     nonisolated(unsafe) private static var newFlowFindings: [String] = []
+    /// WW-0211: alle Befunde der Seiten hinter `-newFlow`, ohne „Text clipped“ (stehen schon in den Befund-Zeilen).
+    nonisolated(unsafe) private static var newFlowAll: [String] = []
     private var strict = true
     /// WW-0188: Befunde, die die zweite Messung nicht bestätigt (schwankende Messung, kein Abbruch).
     nonisolated(unsafe) private static var wobbly: [String] = []
@@ -50,6 +52,7 @@ final class PruefBedienhilfenUITests: XCTestCase {
         for line in QABefunde.lines.suffix(6) { print("QA-ZURUECK " + String(line.prefix(330))) }
         print("QA-A11Y-NEUFLOW \(newFlowFindings.count) neue Befunde")
         for line in newFlowFindings.prefix(12) { print("QA-A11Y-NEUFLOW " + String(line.prefix(200))) }
+        for line in newFlowAll.filter({ !$0.hasPrefix("Text clipped") }).prefix(14) { print("QA-A11Y-NEUFLOW-ALLE " + String(line.prefix(200))) }
         // WW-0184: knapp, damit möglichst viele Einzelbefunde in die 80 Zeilen passen, die die CI behält.
         let total = lines.compactMap { line -> Int? in
             guard let range = line.range(of: ": "), let count = Int(line[range.upperBound...].prefix { $0.isNumber }) else { return nil }
@@ -170,6 +173,11 @@ final class PruefBedienhilfenUITests: XCTestCase {
         var fresh: [String] = []  // WW-0188: neue echte Befunde, an denen der Test scheitert
         try app.performAccessibilityAudit(for: .all) { issue in
             found += 1
+            // WW-0211: Auf den Seiten hinter `-newFlow` jeden Befund mit Art und Element festhalten (zum Finden der Stelle).
+            if !self.strict {
+                let label = issue.element.map { "„\($0.label.prefix(50))“ t\($0.elementType.rawValue)" } ?? "ohne Element"
+                Self.newFlowAll.append("\(issue.compactDescription) – \(label) (\(screen), \(look.rawValue))")
+            }
             Self.types[issue.compactDescription, default: 0] += 1
             // WW-0189: Ohne Element (z. B. Tippfläche im Profil) steht Apples Beschreibung dabei, damit die Stelle erkennbar ist.
             let element = issue.element.map { "„\($0.label)“" } ?? "ohne Element: \(issue.detailedDescription.prefix(70))"
