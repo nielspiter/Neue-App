@@ -241,4 +241,17 @@ Mahlzeiten als Auswahl Bisher / Platz 1 / Platz 2 (`gp.preview.mealsVariant`); a
 
 **Platz 3 und 4 als Vorschau (GP-0330–0333):** Bilanz-Karte Form E „Zielzone“ und Form F „Rechnung“
 (`gp.balanceVariant` = e/f), Profil mit allen fünf Reihenfolgen (`gp.preview.profileVariant`), Wochenleiste mit
-Balken statt Ringen (`gp.preview.weekBars`); alles ab Werk aus, Schutz unverändert.
+Balken statt Ringen (`gp.preview.weekBars`, seit GP-0334 als „Balken“ in `gp.preview.weekStyle` gelesen); alles ab
+Werk aus, Schutz unverändert.
+
+**Vorschau Bündel 3 und Befund „erkennt man Cal AI“ (GP-0334 bis GP-0340b, Zweig `claude/gp-0334-vorschau`, noch ohne
+Prüflauf):** Wochenleiste als Auswahl Bisher / Balken / Kapseln (`gp.preview.weekStyle`); Mahlzeiten Platz 3 mit Reitern
+nach Tageszeit (`gp.preview.mealsVariant` = rank3); Fortschritt „Fünf Messstreifen“ (`gp.preview.measureStrips`, geht vor
+der Gewichtsstrecke, nie im Schutzfall); „Weniger Ringe“ (`gp.preview.fewerRings`: Nährwert-Ringe als Balken, Wochenleiste
+mit Balken bei „Bisher“); eigener Ergebnis-Kopf für Foto, Suche, Strichcode und Tagebuch (`gp.preview.resultHead`);
+Eintragen-Blatt mit Foto als Hauptknopf, nur wenn die Foto-Schätzung frei startet (`gp.preview.entrySheet`). Alles ab Werk
+aus; die Vorschau-Seite nennt, was sich überdeckt (Bilanz-Formen nur ohne Sollbereich, Messstreifen vor Gewichtsstrecke).
+Auf eigenem Zweig `claude/gp-0341-zunehmen`: „Ein einziges Zunehmen“ (`gp.preview.singleGain`, Entscheidung des Inhabers
+offen; neuer Fragebogen „Aufbauen“ rechnet dann wie „Muskeln aufbauen“, bestehende Pläne bleiben).
+Alle `gp.preview.*`-Schalter liegen nur in den App-Einstellungen des iPhones und werden nie gesendet; sie ändern nur die
+Darstellung (außer `singleGain`: Planrechnung beim neuen Fragebogen, auf dem iPhone).

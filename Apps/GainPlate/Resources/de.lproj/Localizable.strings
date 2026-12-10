@@ -5627,7 +5627,7 @@
 "gp337.balance.footer" = "Die Bilanz-Formen A bis F zeigt „Heute“, solange der Sollbereich aus ist. Mit Sollbereich steht dort die Sollbereich-Karte.";
 "gp338.toggle" = "Weniger Ringe (Balken)";
 "gp339.toggle" = "Eigener Ergebnis-Kopf (Foto, Suche, Strichcode, Tagebuch)";
-"gp339.score.line" = "Gesundheitswert %1$@. %2$@";
+"gp339.score.line" = "Gesundheitswert: %1$@. %2$@";
 "gp340.toggle" = "Eintragen: Foto als Hauptknopf";
 "gp341.toggle" = "Ein einziges „Zunehmen“";
 "gp341.footer" = "„Ein einziges Zunehmen“ wirkt erst bei einem neuen Plan über „Fragen neu beantworten“: Aufbauen rechnet dann wie „Muskeln aufbauen“, etwa 0,25 kg je Woche, ohne die Frage nach dem Tempo. Ein bestehender Plan behält seine Zahlen; Profil und Plan-Angaben nennen nur noch „Zunehmen“.";
