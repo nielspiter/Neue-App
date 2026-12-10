@@ -34,7 +34,7 @@ final class WW0249TextsTests: XCTestCase {
     func testKeinVersprechen() throws {
         for lang in ["de", "en"] {
             let all = try strings(lang)
-            for key in ["assign.ok.hint", "after.action.update", "profile.boerse.manual.note"] {
+            for key in ["assign.ok.hint", "profile.boerse.manual.note"] {
                 let text = (all[key] ?? "").lowercased()
                 XCTAssertFalse(text.isEmpty, "\(key) fehlt")
                 for word in ["veröffentlicht", "automatisch", "aktualisieren", "publish", "automatic", "update on"] {

@@ -450,7 +450,7 @@
 "photoStack.undo" = "Rückgängig";
 "photoStack.restored" = "Die Sache ist wieder in der Liste.";
 /* WW-0139 */
-"photoStack.full" = "Die Liste ist voll. Nicht mehr hineingepasst: %d Sachen, die zuletzt sortierten. Werte erst einige aus und wähle dann die übrigen Fotos.";
+"photoStack.full" = "Die Liste ist voll. Nicht mehr hineingepasst: %d (die zuletzt sortierten Sachen). Werte erst einige aus und wähle dann die übrigen Fotos.";
 /* WW-0150 */
 "photoStack.fullNow" = "Die Liste ist voll (höchstens %1$d Sachen oder %2$d Fotos). Werte erst einige aus, dann kannst du weitere Fotos wählen.";
 /* WW-0124 */
@@ -1208,7 +1208,7 @@
 "listing.f.carrier" = "Versand mit %@";
 "after.action.handOver" = "Übergeben";
 "after.action.apply" = "Änderung übernehmen";
-"after.action.update" = "Bei %@ selbst ändern";
+"after.action.update" = "Über %@ ändern";
 "after.detail.unknown" = "Wiederwert weiß nicht, was bei der Börse steht: Du hast diese Anzeige übergeben, bevor Wiederwert sich das merken konnte.";
 "after.detail.unchanged" = "Seit dem Übergeben unverändert.";
 "after.detail.changed" = "Seit dem Übergeben geändert: %@";

@@ -1208,7 +1208,7 @@
 "listing.f.carrier" = "Shipping with %@";
 "after.action.handOver" = "Hand over";
 "after.action.apply" = "Apply change";
-"after.action.update" = "Change it on %@ yourself";
+"after.action.update" = "Change via %@";
 "after.detail.unknown" = "Wiederwert doesn't know what the marketplace shows: you handed this listing over before Wiederwert could keep track.";
 "after.detail.unchanged" = "Unchanged since you handed it over.";
 "after.detail.changed" = "Changed since you handed it over: %@";
@@ -1351,7 +1351,7 @@
 "after.sold.deleted.done" = "Noted: ad on %@ deleted.";
 "assist.removedOnly" = "Since you handed it over to %1$@, this was removed: %2$@. Remove it from your listing there too.";
 "after.sold.deleteMaybe" = "Sold. If it wasn't sold on %@, delete the listing there so nobody else can buy it.";
-"ads.rememberZip" = "Save as a default for this marketplace";
+"ads.rememberZip" = "Keep as a saved detail for this marketplace";
 /* WW-0234–0236: flow without detours (preview) */
 "assist.check.changed" = "The listing for %@ has changed since you checked it. Check it again, then Wiederwert helps you post it.";
 "after.editAd" = "Edit ad";
