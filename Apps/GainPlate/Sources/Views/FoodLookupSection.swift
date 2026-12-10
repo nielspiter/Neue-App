@@ -215,7 +215,8 @@ struct PortionSheet: View {
         _product = State(initialValue: product)
         self.onAdd = onAdd
         self.onAddScanned = nil
-        _grams = State(initialValue: product.defaultGrams)
+        // GP-0355 (Video 10.12., G21): in Stufe 2 keine voreingestellte Menge, leer bis zur Wahl.
+        _grams = State(initialValue: Z2AmountFirst.startGrams(product, amountFirst: Z2AmountFirst.isOn(scanned: false)))
         initialGrams = product.defaultGrams
     }
 
@@ -230,6 +231,11 @@ struct PortionSheet: View {
 
     /// Nur das Detail aus der Suche (nicht nach einem Scan), nur Stufe 2.
     private var stage2Amounts: Bool { onAddScanned == nil && Z2SearchAmount.isOn() }
+    /// GP-0355 (Video 10.12., G20–G24): Menge zuerst. Gleiche Bedingung wie `stage2Amounts`; Stufe 1, alte Oberfläche und
+    /// das Blatt nach einem Scan bleiben wie bisher.
+    private var amountFirst: Bool { Z2AmountFirst.isOn(scanned: onAddScanned != nil) }
+    @AppStorage(Z2Archive.Item.amountNudge.key) private var archiveNudge = false
+    @AppStorage(Z2Archive.Item.amountTools.key) private var archiveTools = false
 
     private var showsCorrection: Bool { onAddScanned != nil && ProductCorrections.canCorrect(product) }
 
@@ -238,6 +244,9 @@ struct PortionSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                if amountFirst {
+                    amountFirstSections
+                } else {
                 if booking != nil {
                     Section { BookingHeader() }
                 }
@@ -337,6 +346,7 @@ struct PortionSheet: View {
                 } footer: {
                     Text(product.isFromLabel ? T("lib7.food.saveCopy.label") : T("lib7.food.saveCopy.footer"))
                 }
+                }
             }
             .navigationTitle(T("food.portion"))
             .navigationBarTitleDisplayMode(.inline)
@@ -365,6 +375,81 @@ struct PortionSheet: View {
                 product = ProductCorrections.apply(values, to: product)
                 Haptics.success()
             }
+        }
+    }
+
+    /// GP-0355 (Video 10.12.): G20 Menge ganz oben zuerst, G21 ohne voreingestellte 100 g und ohne „Weniger / Passt /
+    /// Mehr“ (Archiv), G22 belegte Haushaltsmaße direkt unter der Gramm-Eingabe, G23 darunter die Nährwerte, G24 keine
+    /// USDA-Quelle auf dem Blatt (Profil → Rechtliches → „Quellen und Methoden“). Packungswerte nennen Open Food Facts
+    /// weiter (Lizenz). Eintragen erst mit einer Menge.
+    @ViewBuilder
+    private var amountFirstSections: some View {
+        Section {
+            Text(product.displayName).font(GPText.section.font)
+            HStack {
+                Text(T("food.amount"))
+                Spacer()
+                TextField(T("gp355b.amount.placeholder"), value: $grams, format: .number.precision(.fractionLength(0)))
+                    .keyboardType(.numberPad)
+                    .multilineTextAlignment(.trailing)
+                    .frame(width: 80)
+                Text(product.unit.symbol).foregroundStyle(Color.surfaceSecondary)
+            }
+            let measures: [Z2Measures.Measure] = Z2Measures.forProduct(product)
+            if !measures.isEmpty {
+                Z2MeasurePicker(measures: measures, unitSymbol: product.unit.symbol, grams: $grams)
+            }
+            if archiveNudge {
+                Z2NudgeRow(itemName: product.name, selected: Z2SearchAmount.selection(base: initialGrams, amount: grams),
+                           enabled: initialGrams > 0) { pick in
+                    Haptics.tick()
+                    grams = Z2SearchAmount.amount(base: initialGrams, step: pick)
+                }
+                Z2ItemSumRow(sum: Z2SearchAmount.sum(product: product, amount: grams), showsNumbers: true,
+                             unit: product.unit.symbol)
+            }
+        } header: {
+            Text(T("gp355b.amount.title"))
+        } footer: {
+            if !Z2AmountFirst.canAdd(grams) {
+                Text(T("gp355b.amount.first"))
+            }
+        }
+        if archiveTools {
+            P1AmountTools(itemID: product.id, servingGrams: product.servingGrams, unitSymbol: product.unit.symbol,
+                          per100: Nutrients(kcal: product.kcal100, protein: product.protein100,
+                                            carbs: product.carbs100, fat: product.fat100),
+                          grams: $grams)
+        }
+        if Z2AmountFirst.canAdd(grams) {
+            Section {
+                Z2FoodDetailHeader(head: NewMealSummaryHeader(kcal: amount.kcal, protein: amount.protein, carbs: amount.carbs,
+                                                              fat: amount.fat, isEstimate: false),
+                                   micros: product.micros(amount: grams ?? 0), grams: grams,
+                                   showsTargets: ProtectionGate.showsNumbers(.nutrients, GateState.current(plan: planStore?.plan)))
+                    .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+            } header: {
+                Text(T("nutr.title", product.amountText(grams ?? 0)))
+            }
+            Z2MoreNutrientsLink {
+                nutrientSection
+                microSection
+            }
+        }
+        if booking != nil {
+            Section { BookingHeader() }
+        }
+        if Z2AmountFirst.showsSourceOnSheet(product) {
+            P2ProductInfoSection(product: product)
+        }
+        Section {
+            NavigationLink {
+                OwnFoodEditor(food: nil, draft: OwnFoodDraft.from(product: product))
+            } label: {
+                Label(T("lib7.food.saveCopy"), systemImage: "square.and.arrow.down")
+            }
+        } footer: {
+            Text(product.isFromLabel ? T("lib7.food.saveCopy.label") : T("lib7.food.saveCopy.footer"))
         }
     }
 
@@ -422,8 +507,13 @@ struct PortionSheet: View {
         } header: {
             Text(T("nutr.title", product.amountText(g)))
         } footer: {
-            Text(product.isBasicFood ? T("p2.basic.nutrSource")
-                 : (fromLabel ? T("nutr.sourceLabel") : (product.extras.isEmpty ? T("nutr.sourceNone") : T("nutr.source"))))
+            // GP-0355 (G24): in Stufe 2 steht die USDA-Quelle im Profil, nicht auf dem Blatt.
+            if product.isBasicFood && amountFirst {
+                Text(T("gp355b.amount.basicNote"))
+            } else {
+                Text(product.isBasicFood ? T("p2.basic.nutrSource")
+                     : (fromLabel ? T("nutr.sourceLabel") : (product.extras.isEmpty ? T("nutr.sourceNone") : T("nutr.source"))))
+            }
         }
     }
 

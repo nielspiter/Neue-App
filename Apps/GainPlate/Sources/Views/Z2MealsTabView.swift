@@ -26,6 +26,14 @@ struct Z2MealsTabView: View {
     /// GP-0335: gewählter Reiter; zu Beginn die Tageszeit von jetzt.
     @State private var timeTab: TodayTimeGroups.Kind = TodayTimeGroups.kind(for: .now)
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// GP-0355 (Video 10.12., E13): „Passt noch in deinen Tag“ und „Heute noch … offen“ nur über das Archiv.
+    @AppStorage(Z2Archive.Item.mealsFits.key) private var archiveFits = false
+    /// E14: Übersicht Frühstück, Mittag, Abend, Zwischendurch, jede mit „Eintragen“ (Blatt für diese Mahlzeit).
+    @State private var mealAdd: Z2MealGroups.AddTarget?
+    @AppStorage(MealSlots.storageKey) private var slotsRaw = ""
+    /// Aufgeklappte Tageszeiten („Weitere“) und „Gemerkt“.
+    @State private var expandedKinds: Set<TodayTimeGroups.Kind> = []
+    @State private var savedOpen = false
     /// Frühere Gerichte für „Passt noch“: in Platz 3 nur aus dem gewählten Reiter.
     private var fittingSource: [Meal] { mealsRank3 ? Z2MealsTab.inKind(shownRecent, kind: timeTab) : shownRecent }
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -67,7 +75,7 @@ struct Z2MealsTabView: View {
                         // GP-0329 (Vorschau „Mahlzeiten Platz 2“): großes Band „Heute noch offen“.
                         roomBanner(room)
                             .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
-                    } else {
+                    } else if archiveFits {
                         Label(Z2Units.sentence("gp300.meals.room", Z2Balance.energy(room)), systemImage: "gauge.with.needle")
                             .font(.subheadline.weight(.semibold))
                             .foregroundColor(style.primaryText.color)
@@ -84,7 +92,7 @@ struct Z2MealsTabView: View {
                             .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                     }
                 }
-                if let room {
+                if archiveFits, let room {
                     let fitting: [Meal] = Z2MealsTab.fitting(fittingSource, room: room)
                     if !fitting.isEmpty {
                         sectionTitle(T("gp300.meals.fits"))
@@ -112,7 +120,8 @@ struct Z2MealsTabView: View {
                 }
                 if !shownFavorites.isEmpty {
                     sectionTitle(T("gp294.saved"))
-                    ForEach(shownFavorites) { favorite in
+                    // GP-0355 (F17): kurz, „Weitere“ klappt auf.
+                    ForEach(Z2ShortList.shown(shownFavorites, expanded: savedOpen)) { favorite in
                         row(name: favorite.name, detail: showsNumbers ? favorite.kcalText : nil, count: nil, kcal: favorite.kcal) {
                             let before: Double? = room
                             EntryService(context: context).logMeal(favorite.booking())
@@ -120,7 +129,34 @@ struct Z2MealsTabView: View {
                         }
                     }
                 }
-                if !shownRecent.isEmpty {
+                moreRow(Z2ShortList.moreCount(total: shownFavorites.count, expanded: savedOpen)) {
+                    Z2Motion.change { savedOpen = true }
+                }
+                if !mealsRank3 {
+                    // GP-0355 (Video 10.12., E14): Übersicht Frühstück, Mittag, Abend, Zwischendurch (immer alle vier,
+                    // beim Suchen nur die mit Treffern), je mit „Eintragen“ und den früheren Gerichten dieser Tageszeit.
+                    ForEach(overviewGroups(lastEaten)) { group in
+                        slotHeader(group.kind)
+                        if group.meals.isEmpty {
+                            Text(T("gp355b.meals.slotEmpty"))
+                                .font(.footnote)
+                                .foregroundColor(style.secondaryText.color)
+                                .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                        }
+                        let open: Bool = expandedKinds.contains(group.kind)
+                        ForEach(Z2ShortList.shown(group.meals, expanded: open)) { meal in
+                            row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil,
+                                count: Z2MealsTab.count(of: meal.name, in: meals), kcal: meal.kcal) {
+                                let before: Double? = room
+                                EntryService(context: context).repeatMeal(meal)
+                                confirm(meal.name, kcal: meal.kcal, roomBefore: before)
+                            }
+                        }
+                        moreRow(Z2ShortList.moreCount(total: group.meals.count, expanded: open)) {
+                            Z2Motion.change { expandedKinds.formUnion([group.kind]) }
+                        }
+                    }
+                } else if !shownRecent.isEmpty {
                     // GP-0300: frühere Mahlzeiten nach Tageszeit (Verbund mit „Passt noch in deinen Tag“).
                     // GP-0335: in Platz 3 nur die Gruppe des gewählten Reiters (`byTimeSource`).
                     ForEach(Z2MealsTab.byTimeOfDay(byTimeSource(lastEaten))) { group in
@@ -135,7 +171,9 @@ struct Z2MealsTabView: View {
                         }
                     }
                 }
-                if shownFavorites.isEmpty && shownRecent.isEmpty {
+                // GP-0355 (E14): ohne Suche zeigt die Übersicht die vier Tageszeiten mit „Eintragen“; die Karte nur in
+                // Platz 3 oder wenn die Suche nichts findet.
+                if shownFavorites.isEmpty && shownRecent.isEmpty && (mealsRank3 || !query.isEmpty) {
                     Z2EmptyStateCard(symbol: "fork.knife",
                                      sentence: query.isEmpty ? T("gp294.empty") : T("gp294.noMatch"),
                                      buttonTitle: query.isEmpty ? T("gp294.add") : nil, buttonSymbol: "plus",
@@ -148,13 +186,65 @@ struct Z2MealsTabView: View {
             .background(style.background.color)
             .navigationTitle(T("gp294.tab"))
             .searchable(text: $query, prompt: T("gp294.search"))
+            .sheet(item: $mealAdd) { target in
+                QuickAddView(day: target.day, slotID: target.slotID)
+            }
+        }
+    }
+
+    /// E14: alle vier Tageszeiten (auch leere); beim Suchen nur die mit Treffern.
+    private func overviewGroups(_ lastEaten: [Meal]) -> [TodayTimeGroups.Group] {
+        let source: [Meal] = byTimeSource(lastEaten)
+        return query.trimmingCharacters(in: .whitespaces).isEmpty
+            ? Z2MealGroups.rows(of: source)
+            : Z2MealsTab.byTimeOfDay(source)
+    }
+
+    /// Kopf einer Tageszeit: Name links, „Eintragen“ rechts (öffnet das Eintragen-Blatt für diese Mahlzeit von heute).
+    private func slotHeader(_ kind: TodayTimeGroups.Kind) -> some View {
+        HStack(alignment: .center, spacing: style.spacing.s) {
+            Text(T(kind.titleKey))
+                .font(.headline)
+                .foregroundColor(style.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: style.spacing.s)
+            Button {
+                mealAdd = Z2MealGroups.addTarget(for: kind, day: Calendar.current.startOfDay(for: .now),
+                                                 slots: MealSlots.decode(slotsRaw))
+            } label: {
+                Label(T("gp355b.meals.add"), systemImage: "plus")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(style.primaryText.color)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(T(Z2MealGroups.addA11yKey, T(kind.titleKey)))
+        }
+        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+    }
+
+    /// F17: „Weitere (n)“ unter einer kurzen Liste; ohne weitere Einträge nichts.
+    @ViewBuilder
+    private func moreRow(_ count: Int, action: @escaping () -> Void) -> some View {
+        if count > 0 {
+            Button(action: action) {
+                Text(T("gp355b.more", count))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(style.primaryText.color)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
         }
     }
 
     /// GP-0351: „Zuletzt gegessen“ (nur mit Vorschau-Schalter und ohne Suche), ohne die Gerichte unter „Passt noch“.
     private var shownLastEaten: [Meal] {
         guard previewRecent, query.trimmingCharacters(in: .whitespaces).isEmpty else { return [] }
-        let fitting: [Meal] = room.map { Z2MealsTab.fitting(fittingSource, room: $0) } ?? []
+        let fitting: [Meal] = room.map { archiveFits ? Z2MealsTab.fitting(fittingSource, room: $0) : [] } ?? []
         return Z2MealsRecent.lastEaten(shownRecent, excluding: fitting)
     }
 
@@ -169,7 +259,7 @@ struct Z2MealsTabView: View {
 
     private func timeOfDaySource(_ lastEaten: [Meal]) -> [Meal] {
         if previewRecent, query.trimmingCharacters(in: .whitespaces).isEmpty {
-            let fitting: [Meal] = room.map { Z2MealsTab.fitting(fittingSource, room: $0) } ?? []
+            let fitting: [Meal] = room.map { archiveFits ? Z2MealsTab.fitting(fittingSource, room: $0) : [] } ?? []
             return Z2MealsRecent.timeOfDaySource(shownRecent, lastEaten: lastEaten, fitting: fitting)
         }
         guard !lastEaten.isEmpty else { return shownRecent }

@@ -14,6 +14,20 @@ enum Z2Archive {
         case balanceCard
         /// D12: Zeile „Erfassungsstand“ (z. B. „Nicht erfasst“) unter der Liste an vergangenen Tagen.
         case dayStatus
+        /// E13 (Stufe 2 von Video 10): „Passt noch in deinen Tag“ mit Vorschlägen und die Zeile „Heute noch … offen“ im
+        /// Reiter „Mahlzeiten“.
+        case mealsFits
+        /// E13: Ideen-Karte auf „Heute“ („Was passt heute noch?“ bzw. „Ideen für heute“).
+        case todayIdeas
+        /// F15: „Mit Worten beschreiben“ in der Suche (Zeile und Knopf „Einsprechen“ über der Tastatur).
+        case searchDescribe
+        /// F15: Liste „Vorschläge“ in der Suche bei leerem Feld.
+        case searchSuggestions
+        /// G21: „Weniger / Passt / Mehr“ mit Summenzeile im Lebensmittel-Blatt der Suche.
+        case amountNudge
+        /// G22: bisherige Mengen-Hilfen für jedes Lebensmittel (EL, TL, Tasse, Glas mit festen Gramm, „Menge nach
+        /// Makros“) statt nur der für dieses Lebensmittel belegten Haushaltsmaße.
+        case amountTools
 
         var id: String { rawValue }
         /// Schlüssel in den Einstellungen; Präfix `gp.archive.`.

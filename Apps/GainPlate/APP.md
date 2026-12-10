@@ -274,7 +274,55 @@ App-Store-Fassung (alte Oberfläche) und Stufe 1 sind unverändert.
 | Serie (Blatt) in der Kopfzeile von „Heute“ | B2 | `gp.archive.streak` | Archiv → „Serie auf „Heute““: das Blatt mit der Zahl der Tage in Folge neben dem Datum (wie bis GP-0354; Schutzfall und Schalter „Serie ausblenden“ gelten weiter) |
 | Bisherige Kalorien-Karte | C8–C10 | `gp.archive.balanceCard` | Archiv → „Bisherige Kalorien-Karte“: Tagesziel / Gegessen / Verbraucht mit dem Satz „Noch … kcal bis zum Tagesziel“ in den Formen A bis F (Auswahl unter „Vorschau“), mit Sollbereich die Sollbereich-Karte; statt „Zugeführt / Verbleibend“ |
 | Erfassungsstand („Nicht erfasst“) unter der Liste vergangener Tage | D12 | `gp.archive.dayStatus` | Archiv → „Erfassungsstand“: die Zeile „Erfassungsstand: …“ an vergangenen Tagen, öffnet wie bisher den Erfassungsstand |
+| „Passt noch in deinen Tag“ mit Vorschlägen und „Heute noch … offen“ (Reiter „Mahlzeiten“) | E13 | `gp.archive.mealsFits` | Archiv → „„Passt noch in deinen Tag““: die Vorschläge über den Tageszeiten und die Zeile mit dem offenen Rest (wie bis GP-0354) |
+| Ideen-Karte auf „Heute“ („Was passt heute noch?“ / „Ideen für heute“) | E13 | `gp.archive.todayIdeas` | Archiv → „Ideen auf „Heute““: die Karte unter der Eintragsliste (Schutzfall weiter ohne Karte) |
+| „Mit Worten beschreiben“ in der Suche, Knopf „Einsprechen“ über der Tastatur | F15 | `gp.archive.searchDescribe` | Archiv → „„Mit Worten beschreiben“ in der Suche“: Zeile unter „Alle“ und unter den Treffern, Knopf über der Tastatur |
+| „Vorschläge“ in der Suche (häufige Lebensmittel bei leerem Feld) | F15 | `gp.archive.searchSuggestions` | Archiv → „„Vorschläge“ in der Suche“: die Liste unter „Alle“ |
+| „Weniger / Passt / Mehr“ mit Summenzeile im Lebensmittel-Blatt | G21 | `gp.archive.amountNudge` | Archiv → „„Weniger / Passt / Mehr““: die drei Knöpfe und die Summe unter der Gramm-Eingabe |
+| Mengen-Hilfen für alle Lebensmittel (EL, TL, Tasse, Glas mit festen Gramm, „Menge nach Makros“) | G22 | `gp.archive.amountTools` | Archiv → „Mengen-Hilfen für alle Lebensmittel“: die bisherigen Abschnitte „Haushaltsmaß“ und „Nach Makros“ unter der Menge |
+| „Zuletzt gegessen“ im Reiter „Mahlzeiten“ (GP-0351) | E14, F19 | `gp.preview.mealsRecent` (vorhandener Schalter) | Archiv → Abschnitt „Soll-Abgleich Video 7“ → „Mahlzeiten: „Zuletzt gegessen““: doppelt sich sonst mit der Übersicht nach Tageszeit, deshalb ab Werk aus |
+| Reiter nach Tageszeit (Mahlzeiten Platz 3, GP-0335/GP-0354) | E14 | `gp.preview.mealsVariant` = Platz 3 (vorhandene Wahl) | Archiv → Abschnitt „Platz 1 der Auswahl“ → „Mahlzeiten“: nur eine Tageszeit auf einmal; ab Werk die Übersicht aller vier |
 
 Neu ab Werk (kein Archiv, Stufe 1 von Video 10): Kopfzeile Datum wie bei Apple, Kalender-Symbol, Zeichen und Name rechts;
 Kalender mit „OK“, „Heute“, Pfeilen und Wischen (Fehler „nichts antippbar, nicht blätterbar“ behoben); Kalorien-Karte
 „Zugeführt / Verbleibend“ mit Nährwerten als eigener Anzeige darunter.
+
+Neu ab Werk (Stufe 2 von Video 10):
+- Mahlzeiten (E14): Übersicht Frühstück, Mittag, Abend, Zwischendurch, immer alle vier, jede mit „Eintragen“ (Blatt für
+  diese Mahlzeit von heute) und höchstens vier früheren Gerichten, dann „Weitere“. „Gemerkt“ ebenso kurz.
+- Suche (F15–F19): Reiter Alle, Lebensmittel, Mahlzeiten, Gemerkt, Zuletzt (statt Chips „Zuletzt“/„Gemerkt“). Listen mit
+  höchstens vier Einträgen, dann „Weitere (n)“; unter „Alle“ öffnet es den Reiter. Unter „Alle“ steht nichts zweimal (was
+  gemerkt ist, steht nicht noch unter „Zuletzt“); eigene Lebensmittel nur unter „Lebensmittel“ (mit Bearbeiten und
+  Löschen), gemerkte Mahlzeiten nur unter „Gemerkt“.
+- Eingebaute Gerichte (F18, Entscheidung der Koordination): `Resources/Dishes.json`, erzeugt mit
+  `python3 Apps/GainPlate/tools/dish_values.py --dishes`, geprüft mit `--check-dishes` und `Z2Gp0355bDishValuesTests`.
+  Quelle der Gerichte: die Wochenplan-Gerichte (`PlanDish.all` 76, `PlanDish.leanMore` 32, zusammen 108). Jede Zutat wird
+  über die FDC-Nummer genau einem Eintrag in `Resources/BasicFoods.json` zugeordnet; Werte nur aus BasicFoods (USDA
+  FoodData Central, SR Legacy 2018-04), Mengen aus dem Rezept der App, eine Portion = das ganze Rezept, Menge beim
+  Eintragen änderbar (Portions-Bestätigung wie bei eigenen Gerichten). 71 Gerichte drin, 37 weggelassen, weil eine Zutat in
+  BasicFoods fehlt (keine Schätzung). Ein Hinweis einmal unter der Liste: „Mengen: unser Rezept, Werte: USDA.“ Leichtere
+  Gerichte stehen ohne Kennzeichnung wie alle anderen in der Liste (kein Angebot zum Abnehmen). Ohne Netz, kein Suchwort
+  verlässt das iPhone für die Gerichte.
+- Lebensmittel-Blatt der Suche (G20–G24): Menge ganz oben, leer bis zur Wahl (keine 100 g vorgegeben, „Eintragen“ erst mit
+  Menge); darunter nur belegte Haushaltsmaße (USDA food_portion aus `Ingredients.json` mit gleicher FDC-Nummer, bei
+  Strichcode-Produkten die Portion laut Packung) mit Anzahl in halben Schritten; darunter kcal, Eiweiß, Kohlenhydrate,
+  Fett. Die USDA-Quelle steht nicht mehr auf dem Blatt, sondern im Profil unter Rechtliches → „Quellen und Methoden“
+  (Einträge „Lebensmittel ohne Netz“ und „Gerichte in der Suche“). Packungswerte nennen weiter Open Food Facts (Lizenz).
+
+Für später (F18): Grundlebensmittel, die in `BasicFoods.json` fehlen (dieselbe USDA-Zeile wie in `Ingredients.json`);
+mit ihnen kämen die 37 weggelassenen Gerichte dazu (z. B. Käsespätzle, Chili con Carne, Milchreis, Quark-Schalen,
+Wraps):
+- `beans`: Beans, kidney, red, mature seeds, canned, drained solids (FDC 174285)
+- `cocoa`: Cocoa, dry powder, unsweetened (FDC 169593)
+- `nuts`: Nuts, mixed nuts, dry roasted, with peanuts, without salt added (FDC 170585)
+- `peas`: Peas, green, frozen, unprepared (FDC 170016)
+- `pesto`: Sauce, pesto, ready-to-serve, refrigerated (FDC 171579)
+- `puddingrice`: Rice, white, short-grain, enriched, uncooked (FDC 168881)
+- `quark`: Cheese, cottage, nonfat, uncreamed, dry, large or small curd (FDC 172181)
+- `spaetzle`: Noodles, egg, dry, enriched (FDC 169731)
+- `turkey`: Turkey, whole, breast, meat only, raw (FDC 171098)
+- `wraps`: Tortillas, ready-to-bake or -fry, flour, shelf stable (FDC 167535)
+
+Ebenso für später (G22): belegte Haushaltsmaße gibt es bisher nur für Ei (Stück 50 g), Olivenöl (EL 13,5 g), Vollmilch
+(EL 15 g, Tasse 244 g) und Wasser (Tasse 237 g). Für weitere Lebensmittel (z. B. Rührei) braucht es einen USDA-Lauf mit
+food_portion (`tools/basic_foods.py`); bis dahin nur die Gramm-Eingabe.

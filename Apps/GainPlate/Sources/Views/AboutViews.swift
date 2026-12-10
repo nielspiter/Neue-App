@@ -22,6 +22,14 @@ struct SourcesMethodsView: View {
             entry(T("sources.own.title"), "pencil", T("sources.own.body"), nil)
             entry(T("sources.week.title"), "calendar", T("sources.week.body"),
                   SourceNote(.calculated, source: USDATables.source ?? "USDA FoodData Central"))
+            // GP-0355 (Video 10.12., G24, nur Stufe 2): die USDA-Quelle steht nicht mehr im Lebensmittel-Blatt, sondern hier;
+            // dazu die eingebauten Gerichte der Suche (Mengen aus dem Rezept, Werte aus derselben Liste).
+            if Z2Dishes.isOn() {
+                entry(T("gp355b.sources.basic.title"), "leaf", T("gp355b.sources.basic.body"),
+                      SourceNote(.verified, source: BasicFoods.sourceName ?? "USDA FoodData Central"))
+                entry(T("gp355b.sources.dishes.title"), "fork.knife", T("gp355b.sources.dishes.body"),
+                      SourceNote(.calculated, source: BasicFoods.sourceName ?? "USDA FoodData Central"))
+            }
             entry(T("sources.goal.title"), "target", T("sources.goal.body"),
                   SourceNote(.calculated, source: T("plan.source")))
             entry(T("sources.protein.title"), "bolt.heart", T("sources.protein.body"), SourceNote(.calculated))

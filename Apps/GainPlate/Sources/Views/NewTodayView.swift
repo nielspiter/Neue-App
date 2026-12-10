@@ -62,6 +62,7 @@ struct NewTodayView: View {
     @AppStorage(Z2Archive.Item.streak.key) private var archiveStreak = false
     @AppStorage(Z2Archive.Item.balanceCard.key) private var archiveBalanceCard = false
     @AppStorage(Z2Archive.Item.dayStatus.key) private var archiveDayStatus = false
+    @AppStorage(Z2Archive.Item.todayIdeas.key) private var archiveTodayIdeas = false
     /// GP-0175: Serie auf „Heute“ ausgeblendet.
     @AppStorage(Z2StreakSwitch.hiddenKey) private var streakHidden = false
     /// GP-0309: einmaliger Hinweis, wenn der Sollbereich die bisherige Karte ersetzt (kein Sprung ohne Erklärung).
@@ -272,8 +273,11 @@ struct NewTodayView: View {
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
                 // GP-0119: Ideen unter der Eintragsliste (nur Stufe 2, heute, nie im Schutzfall; Regel `NewTodayIdeas`).
-                NewTodayIdeasCard(allMeals: meals, dayMeals: todayMeals, isToday: isToday, stage2: isStage2,
-                                  showsNumbers: rowsShowNumbers)
+                // GP-0355 (Video 10.12., E13): ab Werk im Archiv (`Z2Archive.Item.todayIdeas`).
+                if archiveTodayIdeas {
+                    NewTodayIdeasCard(allMeals: meals, dayMeals: todayMeals, isToday: isToday, stage2: isStage2,
+                                      showsNumbers: rowsShowNumbers)
+                }
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)

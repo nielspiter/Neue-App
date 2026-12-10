@@ -39,7 +39,9 @@ final class Z2Gp0355VideoTenTests: XCTestCase {
     // MARK: Archiv
 
     func testArchiveItemsAreOffByDefaultAndSwitchable() {
-        XCTAssertEqual(Z2Archive.Item.allCases, [.streak, .balanceCard, .dayStatus])
+        // Stufe 2 (GP-0355b) ergänzt E13, F15, G21, G22; die Reihenfolge der Stufe 1 bleibt vorn.
+        XCTAssertEqual(Z2Archive.Item.allCases, [.streak, .balanceCard, .dayStatus, .mealsFits, .todayIdeas, .searchDescribe,
+                                                 .searchSuggestions, .amountNudge, .amountTools])
         let d = fresh("gp355-archive")
         for item in Z2Archive.Item.allCases {
             XCTAssertTrue(item.key.hasPrefix("gp.archive."), item.key)

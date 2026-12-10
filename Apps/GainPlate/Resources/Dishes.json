@@ -1,0 +1,2448 @@
+{
+ "source": "USDA FoodData Central, SR Legacy 2018-04",
+ "basis": "BasicFoods.json",
+ "note": "Mengen: Rezept der App (Wochenplan). Werte: Summe der Zutaten aus BasicFoods.json, je Rezept (eine Portion = das ganze Rezept), auf 0,1 gerundet. Erzeugt mit tools/dish_values.py --dishes.",
+ "dishes": [
+  {
+   "id": "oatbowl",
+   "slot": "breakfast",
+   "de": "Haferbrei mit Banane und Erdnussbutter",
+   "en": "Porridge with banana and peanut butter",
+   "ingredients": [
+    {
+     "id": "oats",
+     "grams": 100.0
+    },
+    {
+     "id": "milkwhole",
+     "grams": 300.0
+    },
+    {
+     "id": "banana",
+     "grams": 120.0
+    },
+    {
+     "id": "peanutbutter",
+     "grams": 30.0
+    }
+   ],
+   "grams": 550.0,
+   "kcal": 848.2,
+   "protein": 30.5,
+   "carbs": 116.2,
+   "fat": 31.9
+  },
+  {
+   "id": "eggtoast",
+   "slot": "breakfast",
+   "de": "Rührei auf Brot mit Käse",
+   "en": "Scrambled eggs on bread with cheese",
+   "ingredients": [
+    {
+     "id": "egg",
+     "grams": 165.0
+    },
+    {
+     "id": "wwbread",
+     "grams": 120.0
+    },
+    {
+     "id": "gouda",
+     "grams": 40.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 10.0
+    }
+   ],
+   "grams": 335.0,
+   "kcal": 769.1,
+   "protein": 45.6,
+   "carbs": 53.3,
+   "fat": 40.8
+  },
+  {
+   "id": "chickenrice",
+   "slot": "lunch",
+   "de": "Hähnchen mit Reis und Brokkoli",
+   "en": "Chicken with rice and broccoli",
+   "ingredients": [
+    {
+     "id": "chickenbreast",
+     "grams": 180.0
+    },
+    {
+     "id": "riceraw",
+     "grams": 100.0
+    },
+    {
+     "id": "broccoli",
+     "grams": 150.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 15.0
+    }
+   ],
+   "grams": 445.0,
+   "kcal": 764.6,
+   "protein": 51.8,
+   "carbs": 89.9,
+   "fat": 21.0
+  },
+  {
+   "id": "bolognese",
+   "slot": "lunch",
+   "de": "Nudeln Bolognese",
+   "en": "Pasta bolognese",
+   "keywords": "spaghetti",
+   "ingredients": [
+    {
+     "id": "pastadry",
+     "grams": 125.0
+    },
+    {
+     "id": "beefground10",
+     "grams": 150.0
+    },
+    {
+     "id": "tomatosauce",
+     "grams": 150.0
+    },
+    {
+     "id": "gouda",
+     "grams": 20.0
+    }
+   ],
+   "grams": 445.0,
+   "kcal": 835.0,
+   "protein": 53.0,
+   "carbs": 101.8,
+   "fat": 22.8
+  },
+  {
+   "id": "salmonpotato",
+   "slot": "dinner",
+   "de": "Lachs mit Kartoffeln und Brokkoli",
+   "en": "Salmon with potatoes and broccoli",
+   "ingredients": [
+    {
+     "id": "salmon",
+     "grams": 180.0
+    },
+    {
+     "id": "potatoraw",
+     "grams": 350.0
+    },
+    {
+     "id": "broccoli",
+     "grams": 150.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 10.0
+    }
+   ],
+   "grams": 690.0,
+   "kcal": 783.3,
+   "protein": 47.9,
+   "carbs": 71.2,
+   "fat": 35.1
+  },
+  {
+   "id": "chickenpasta",
+   "slot": "dinner",
+   "de": "Hähnchen-Nudeln mit Tomatensoße",
+   "en": "Chicken pasta with tomato sauce",
+   "ingredients": [
+    {
+     "id": "pastadry",
+     "grams": 125.0
+    },
+    {
+     "id": "chickenbreast",
+     "grams": 150.0
+    },
+    {
+     "id": "tomatosauce",
+     "grams": 150.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 10.0
+    }
+   ],
+   "grams": 435.0,
+   "kcal": 768.2,
+   "protein": 51.8,
+   "carbs": 101.3,
+   "fat": 16.2
+  },
+  {
+   "id": "potatoeggpan",
+   "slot": "dinner",
+   "de": "Bratkartoffeln mit Ei und Käse",
+   "en": "Fried potatoes with egg and cheese",
+   "ingredients": [
+    {
+     "id": "potatoraw",
+     "grams": 350.0
+    },
+    {
+     "id": "egg",
+     "grams": 165.0
+    },
+    {
+     "id": "gouda",
+     "grams": 40.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 15.0
+    }
+   ],
+   "grams": 570.0,
+   "kcal": 780.5,
+   "protein": 37.8,
+   "carbs": 63.3,
+   "fat": 42.0
+  },
+  {
+   "id": "shake",
+   "slot": "snack",
+   "de": "Bananen-Hafer-Shake",
+   "en": "Banana oat shake",
+   "ingredients": [
+    {
+     "id": "milkwhole",
+     "grams": 400.0
+    },
+    {
+     "id": "banana",
+     "grams": 120.0
+    },
+    {
+     "id": "oats",
+     "grams": 50.0
+    },
+    {
+     "id": "peanutbutter",
+     "grams": 30.0
+    }
+   ],
+   "grams": 600.0,
+   "kcal": 719.7,
+   "protein": 27.0,
+   "carbs": 87.1,
+   "fat": 31.8
+  },
+  {
+   "id": "cheesebread",
+   "slot": "snack",
+   "de": "Käsebrot",
+   "en": "Cheese sandwich",
+   "ingredients": [
+    {
+     "id": "wwbread",
+     "grams": 100.0
+    },
+    {
+     "id": "gouda",
+     "grams": 50.0
+    }
+   ],
+   "grams": 150.0,
+   "kcal": 430.0,
+   "protein": 24.9,
+   "carbs": 43.8,
+   "fat": 17.2
+  },
+  {
+   "id": "semolinapudding",
+   "slot": "breakfast",
+   "de": "Grießbrei mit Beeren und Honig",
+   "en": "Semolina pudding with berries and honey",
+   "ingredients": [
+    {
+     "id": "milkwhole",
+     "grams": 400.0
+    },
+    {
+     "id": "semolina",
+     "grams": 80.0
+    },
+    {
+     "id": "butter",
+     "grams": 10.0
+    },
+    {
+     "id": "honey",
+     "grams": 20.0
+    },
+    {
+     "id": "strawberries",
+     "grams": 100.0
+    }
+   ],
+   "grams": 610.0,
+   "kcal": 696.5,
+   "protein": 23.4,
+   "carbs": 101.6,
+   "fat": 22.1
+  },
+  {
+   "id": "pancakes",
+   "slot": "breakfast",
+   "de": "Pfannkuchen mit Honig",
+   "en": "Pancakes with honey",
+   "keywords": "eierkuchen crepes",
+   "ingredients": [
+    {
+     "id": "flour",
+     "grams": 100.0
+    },
+    {
+     "id": "milkwhole",
+     "grams": 200.0
+    },
+    {
+     "id": "egg",
+     "grams": 110.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 15.0
+    },
+    {
+     "id": "honey",
+     "grams": 30.0
+    }
+   ],
+   "grams": 455.0,
+   "kcal": 867.1,
+   "protein": 30.5,
+   "carbs": 111.4,
+   "fat": 32.9
+  },
+  {
+   "id": "avocadotoast",
+   "slot": "breakfast",
+   "de": "Avocado-Brot mit Spiegelei",
+   "en": "Avocado toast with fried egg",
+   "ingredients": [
+    {
+     "id": "wwbread",
+     "grams": 120.0
+    },
+    {
+     "id": "avocado",
+     "grams": 100.0
+    },
+    {
+     "id": "egg",
+     "grams": 110.0
+    },
+    {
+     "id": "butter",
+     "grams": 10.0
+    }
+   ],
+   "grams": 340.0,
+   "kcal": 691.4,
+   "protein": 30.8,
+   "carbs": 60.5,
+   "fat": 37.5
+  },
+  {
+   "id": "lentilstew",
+   "slot": "lunch",
+   "de": "Linsensuppe mit Kartoffeln und Brot",
+   "en": "Lentil soup with potatoes and bread",
+   "ingredients": [
+    {
+     "id": "lentilsdry",
+     "grams": 100.0
+    },
+    {
+     "id": "potatoraw",
+     "grams": 250.0
+    },
+    {
+     "id": "carrot",
+     "grams": 100.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 15.0
+    },
+    {
+     "id": "wwbread",
+     "grams": 60.0
+    }
+   ],
+   "grams": 525.0,
+   "kcal": 869.3,
+   "protein": 37.9,
+   "carbs": 142.4,
+   "fat": 18.7
+  },
+  {
+   "id": "tunapasta",
+   "slot": "lunch",
+   "de": "Nudeln mit Thunfisch und Tomatensoße",
+   "en": "Pasta with tuna and tomato sauce",
+   "ingredients": [
+    {
+     "id": "pastadry",
+     "grams": 125.0
+    },
+    {
+     "id": "tunawater",
+     "grams": 100.0
+    },
+    {
+     "id": "tomatosauce",
+     "grams": 150.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 10.0
+    },
+    {
+     "id": "gouda",
+     "grams": 20.0
+    }
+   ],
+   "grams": 405.0,
+   "kcal": 775.4,
+   "protein": 48.5,
+   "carbs": 101.8,
+   "fat": 18.6
+  },
+  {
+   "id": "fishmash",
+   "slot": "dinner",
+   "de": "Fischstäbchen mit Kartoffelbrei",
+   "en": "Fish fingers with mashed potatoes",
+   "ingredients": [
+    {
+     "id": "fishsticks",
+     "grams": 150.0
+    },
+    {
+     "id": "potatoraw",
+     "grams": 300.0
+    },
+    {
+     "id": "milkwhole",
+     "grams": 100.0
+    },
+    {
+     "id": "butter",
+     "grams": 20.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 10.0
+    }
+   ],
+   "grams": 580.0,
+   "kcal": 939.3,
+   "protein": 25.8,
+   "carbs": 89.9,
+   "fat": 54.0
+  },
+  {
+   "id": "spinachpotato",
+   "slot": "dinner",
+   "de": "Rahmspinat mit Kartoffeln und Spiegelei",
+   "en": "Creamed spinach with potatoes and fried egg",
+   "ingredients": [
+    {
+     "id": "potatoraw",
+     "grams": 350.0
+    },
+    {
+     "id": "spinach",
+     "grams": 200.0
+    },
+    {
+     "id": "cream",
+     "grams": 50.0
+    },
+    {
+     "id": "egg",
+     "grams": 110.0
+    },
+    {
+     "id": "butter",
+     "grams": 10.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 10.0
+    }
+   ],
+   "grams": 730.0,
+   "kcal": 802.9,
+   "protein": 28.1,
+   "carbs": 70.6,
+   "fat": 47.8
+  },
+  {
+   "id": "chickpeacurry",
+   "slot": "dinner",
+   "de": "Kichererbsen-Curry mit Reis",
+   "en": "Chickpea curry with rice",
+   "ingredients": [
+    {
+     "id": "chickpeascanned",
+     "grams": 200.0
+    },
+    {
+     "id": "coconutmilk",
+     "grams": 150.0
+    },
+    {
+     "id": "riceraw",
+     "grams": 80.0
+    },
+    {
+     "id": "spinach",
+     "grams": 100.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 10.0
+    }
+   ],
+   "grams": 540.0,
+   "kcal": 974.9,
+   "protein": 25.6,
+   "carbs": 117.6,
+   "fat": 47.9
+  },
+  {
+   "id": "creamchicken",
+   "slot": "dinner",
+   "de": "Hähnchen in Sahnesoße mit Reis",
+   "en": "Chicken in cream sauce with rice",
+   "ingredients": [
+    {
+     "id": "chickenbreast",
+     "grams": 150.0
+    },
+    {
+     "id": "cream",
+     "grams": 100.0
+    },
+    {
+     "id": "riceraw",
+     "grams": 90.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 10.0
+    }
+   ],
+   "grams": 350.0,
+   "kcal": 936.9,
+   "protein": 42.9,
+   "carbs": 74.8,
+   "fat": 50.6
+  },
+  {
+   "id": "tunabread",
+   "slot": "snack",
+   "de": "Thunfischbrot mit Frischkäse",
+   "en": "Tuna sandwich with cream cheese",
+   "ingredients": [
+    {
+     "id": "wwbread",
+     "grams": 100.0
+    },
+    {
+     "id": "tunawater",
+     "grams": 80.0
+    },
+    {
+     "id": "creamcheese",
+     "grams": 40.0
+    }
+   ],
+   "grams": 220.0,
+   "kcal": 484.8,
+   "protein": 35.3,
+   "carbs": 44.9,
+   "fat": 17.9
+  },
+  {
+   "id": "hamegg",
+   "slot": "breakfast",
+   "de": "Spiegelei mit Schinken auf Brot",
+   "en": "Fried egg with ham on bread",
+   "ingredients": [
+    {
+     "id": "wwbread",
+     "grams": 100.0
+    },
+    {
+     "id": "egg",
+     "grams": 110.0
+    },
+    {
+     "id": "ham",
+     "grams": 60.0
+    },
+    {
+     "id": "butter",
+     "grams": 10.0
+    }
+   ],
+   "grams": 280.0,
+   "kcal": 579.4,
+   "protein": 36.3,
+   "carbs": 45.6,
+   "fat": 27.3
+  },
+  {
+   "id": "frenchtoast",
+   "slot": "breakfast",
+   "de": "Arme Ritter mit Beeren",
+   "en": "French toast with berries",
+   "keywords": "french toast",
+   "ingredients": [
+    {
+     "id": "wwbread",
+     "grams": 120.0
+    },
+    {
+     "id": "egg",
+     "grams": 110.0
+    },
+    {
+     "id": "milkwhole",
+     "grams": 100.0
+    },
+    {
+     "id": "butter",
+     "grams": 15.0
+    },
+    {
+     "id": "strawberries",
+     "grams": 100.0
+    },
+    {
+     "id": "honey",
+     "grams": 15.0
+    }
+   ],
+   "grams": 460.0,
+   "kcal": 705.9,
+   "protein": 32.7,
+   "carbs": 76.9,
+   "fat": 30.3
+  },
+  {
+   "id": "pbtoast",
+   "slot": "breakfast",
+   "de": "Erdnussbutter-Bananen-Brot",
+   "en": "Peanut butter banana toast",
+   "ingredients": [
+    {
+     "id": "wwbread",
+     "grams": 120.0
+    },
+    {
+     "id": "peanutbutter",
+     "grams": 40.0
+    },
+    {
+     "id": "banana",
+     "grams": 120.0
+    },
+    {
+     "id": "honey",
+     "grams": 10.0
+    }
+   ],
+   "grams": 290.0,
+   "kcal": 678.8,
+   "protein": 25.1,
+   "carbs": 95.8,
+   "fat": 25.1
+  },
+  {
+   "id": "potatosoup",
+   "slot": "lunch",
+   "de": "Kartoffelsuppe mit Würstchen",
+   "en": "Potato soup with sausages",
+   "ingredients": [
+    {
+     "id": "potatoraw",
+     "grams": 350.0
+    },
+    {
+     "id": "carrot",
+     "grams": 100.0
+    },
+    {
+     "id": "frankfurter",
+     "grams": 100.0
+    },
+    {
+     "id": "cream",
+     "grams": 50.0
+    }
+   ],
+   "grams": 600.0,
+   "kcal": 749.5,
+   "protein": 22.1,
+   "carbs": 72.6,
+   "fat": 42.3
+  },
+  {
+   "id": "meatballs",
+   "slot": "lunch",
+   "de": "Frikadellen mit Kartoffelbrei",
+   "en": "Meatballs with mashed potatoes",
+   "keywords": "buletten fleischpflanzerl",
+   "ingredients": [
+    {
+     "id": "beefground10",
+     "grams": 150.0
+    },
+    {
+     "id": "egg",
+     "grams": 55.0
+    },
+    {
+     "id": "wwbread",
+     "grams": 30.0
+    },
+    {
+     "id": "potatoraw",
+     "grams": 300.0
+    },
+    {
+     "id": "milkwhole",
+     "grams": 100.0
+    },
+    {
+     "id": "butter",
+     "grams": 15.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 10.0
+    }
+   ],
+   "grams": 660.0,
+   "kcal": 906.2,
+   "protein": 49.9,
+   "carbs": 70.5,
+   "fat": 46.9
+  },
+  {
+   "id": "pastabake",
+   "slot": "lunch",
+   "de": "Nudelauflauf mit Schinken und Käse",
+   "en": "Pasta bake with ham and cheese",
+   "ingredients": [
+    {
+     "id": "pastadry",
+     "grams": 125.0
+    },
+    {
+     "id": "ham",
+     "grams": 80.0
+    },
+    {
+     "id": "cream",
+     "grams": 100.0
+    },
+    {
+     "id": "gouda",
+     "grams": 50.0
+    }
+   ],
+   "grams": 355.0,
+   "kcal": 1113.0,
+   "protein": 44.8,
+   "carbs": 100.2,
+   "fat": 58.7
+  },
+  {
+   "id": "omelette",
+   "slot": "dinner",
+   "de": "Käse-Omelett mit Brot",
+   "en": "Cheese omelette with bread",
+   "keywords": "omelet",
+   "ingredients": [
+    {
+     "id": "egg",
+     "grams": 165.0
+    },
+    {
+     "id": "gouda",
+     "grams": 40.0
+    },
+    {
+     "id": "butter",
+     "grams": 10.0
+    },
+    {
+     "id": "wwbread",
+     "grams": 100.0
+    }
+   ],
+   "grams": 315.0,
+   "kcal": 702.1,
+   "protein": 43.2,
+   "carbs": 44.7,
+   "fat": 38.2
+  },
+  {
+   "id": "pizzabread",
+   "slot": "dinner",
+   "de": "Pizzabrot mit Schinken und Käse",
+   "en": "Pizza bread with ham and cheese",
+   "ingredients": [
+    {
+     "id": "wwbread",
+     "grams": 150.0
+    },
+    {
+     "id": "tomatosauce",
+     "grams": 80.0
+    },
+    {
+     "id": "ham",
+     "grams": 60.0
+    },
+    {
+     "id": "gouda",
+     "grams": 60.0
+    }
+   ],
+   "grams": 350.0,
+   "kcal": 709.2,
+   "protein": 44.5,
+   "carbs": 71.8,
+   "fat": 27.2
+  },
+  {
+   "id": "gnocchitomato",
+   "slot": "dinner",
+   "de": "Bratkartoffeln mit Tomatensoße und Mozzarella",
+   "en": "Fried potatoes with tomato sauce and mozzarella",
+   "ingredients": [
+    {
+     "id": "potatoraw",
+     "grams": 300.0
+    },
+    {
+     "id": "tomatosauce",
+     "grams": 150.0
+    },
+    {
+     "id": "mozzarella",
+     "grams": 125.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 10.0
+    }
+   ],
+   "grams": 585.0,
+   "kcal": 729.2,
+   "protein": 35.6,
+   "carbs": 63.5,
+   "fat": 38.4
+  },
+  {
+   "id": "ricepan",
+   "slot": "dinner",
+   "de": "Reispfanne mit Hack und Paprika",
+   "en": "Rice pan with mince and peppers",
+   "ingredients": [
+    {
+     "id": "riceraw",
+     "grams": 90.0
+    },
+    {
+     "id": "beefground10",
+     "grams": 150.0
+    },
+    {
+     "id": "redpepper",
+     "grams": 150.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 10.0
+    }
+   ],
+   "grams": 400.0,
+   "kcal": 719.9,
+   "protein": 37.9,
+   "carbs": 81.0,
+   "fat": 26.1
+  },
+  {
+   "id": "bananabutter",
+   "slot": "snack",
+   "de": "Banane mit Erdnussbutter",
+   "en": "Banana with peanut butter",
+   "ingredients": [
+    {
+     "id": "banana",
+     "grams": 240.0
+    },
+    {
+     "id": "peanutbutter",
+     "grams": 40.0
+    }
+   ],
+   "grams": 280.0,
+   "kcal": 452.8,
+   "protein": 11.5,
+   "carbs": 63.6,
+   "fat": 21.3
+  },
+  {
+   "id": "hamroll",
+   "slot": "snack",
+   "de": "Schinkenbrötchen",
+   "en": "Ham roll",
+   "ingredients": [
+    {
+     "id": "roll",
+     "grams": 120.0
+    },
+    {
+     "id": "butter",
+     "grams": 10.0
+    },
+    {
+     "id": "ham",
+     "grams": 60.0
+    }
+   ],
+   "grams": 190.0,
+   "kcal": 521.7,
+   "protein": 21.9,
+   "carbs": 65.4,
+   "fat": 18.6
+  },
+  {
+   "id": "milletbowl",
+   "slot": "breakfast",
+   "de": "Hirseflocken mit Sojadrink, Banane und Erdnussbutter",
+   "en": "Millet flakes with soy drink, banana and peanut butter",
+   "ingredients": [
+    {
+     "id": "milletdry",
+     "grams": 100.0
+    },
+    {
+     "id": "soymilk",
+     "grams": 300.0
+    },
+    {
+     "id": "banana",
+     "grams": 120.0
+    },
+    {
+     "id": "peanutbutter",
+     "grams": 30.0
+    }
+   ],
+   "grams": 550.0,
+   "kcal": 763.2,
+   "protein": 27.7,
+   "carbs": 112.0,
+   "fat": 24.8
+  },
+  {
+   "id": "tofuscramble",
+   "slot": "breakfast",
+   "de": "Tofu-Rührei mit Bratkartoffeln",
+   "en": "Tofu scramble with fried potatoes",
+   "ingredients": [
+    {
+     "id": "tofufirm",
+     "grams": 200.0
+    },
+    {
+     "id": "potatoraw",
+     "grams": 250.0
+    },
+    {
+     "id": "redpepper",
+     "grams": 100.0
+    },
+    {
+     "id": "spinach",
+     "grams": 50.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 15.0
+    }
+   ],
+   "grams": 615.0,
+   "kcal": 650.6,
+   "protein": 42.1,
+   "carbs": 57.2,
+   "fat": 33.2
+  },
+  {
+   "id": "lentilcurry",
+   "slot": "lunch",
+   "de": "Rotes Linsen-Curry mit Reis",
+   "en": "Red lentil curry with rice",
+   "ingredients": [
+    {
+     "id": "lentilsdry",
+     "grams": 100.0
+    },
+    {
+     "id": "coconutmilk",
+     "grams": 100.0
+    },
+    {
+     "id": "riceraw",
+     "grams": 100.0
+    },
+    {
+     "id": "spinach",
+     "grams": 100.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 10.0
+    }
+   ],
+   "grams": 410.0,
+   "kcal": 1025.4,
+   "protein": 36.6,
+   "carbs": 149.8,
+   "fat": 33.5
+  },
+  {
+   "id": "peanutrice",
+   "slot": "lunch",
+   "de": "Erdnuss-Reis mit Tofu und Paprika",
+   "en": "Peanut rice with tofu and pepper",
+   "ingredients": [
+    {
+     "id": "riceraw",
+     "grams": 110.0
+    },
+    {
+     "id": "tofufirm",
+     "grams": 150.0
+    },
+    {
+     "id": "peanutbutter",
+     "grams": 30.0
+    },
+    {
+     "id": "redpepper",
+     "grams": 100.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 10.0
+    }
+   ],
+   "grams": 400.0,
+   "kcal": 911.3,
+   "protein": 41.4,
+   "carbs": 104.9,
+   "fat": 39.5
+  },
+  {
+   "id": "chickpeapotato",
+   "slot": "dinner",
+   "de": "Kichererbsen-Kartoffel-Pfanne mit Spinat",
+   "en": "Chickpea and potato pan with spinach",
+   "ingredients": [
+    {
+     "id": "chickpeascanned",
+     "grams": 250.0
+    },
+    {
+     "id": "potatoraw",
+     "grams": 300.0
+    },
+    {
+     "id": "spinach",
+     "grams": 100.0
+    },
+    {
+     "id": "tomatosauce",
+     "grams": 100.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 20.0
+    }
+   ],
+   "grams": 770.0,
+   "kcal": 799.8,
+   "protein": 27.6,
+   "carbs": 118.7,
+   "fat": 27.3
+  },
+  {
+   "id": "tofucurry",
+   "slot": "dinner",
+   "de": "Tofu-Kokos-Curry mit Reis",
+   "en": "Tofu coconut curry with rice",
+   "ingredients": [
+    {
+     "id": "tofufirm",
+     "grams": 200.0
+    },
+    {
+     "id": "coconutmilk",
+     "grams": 100.0
+    },
+    {
+     "id": "riceraw",
+     "grams": 100.0
+    },
+    {
+     "id": "redpepper",
+     "grams": 100.0
+    }
+   ],
+   "grams": 500.0,
+   "kcal": 876.0,
+   "protein": 44.7,
+   "carbs": 94.4,
+   "fat": 39.7
+  },
+  {
+   "id": "hummusveg",
+   "slot": "snack",
+   "de": "Hummus mit Gemüse und Reiswaffeln",
+   "en": "Hummus with vegetables and rice cakes",
+   "ingredients": [
+    {
+     "id": "hummus",
+     "grams": 150.0
+    },
+    {
+     "id": "carrot",
+     "grams": 150.0
+    },
+    {
+     "id": "redpepper",
+     "grams": 100.0
+    },
+    {
+     "id": "ricecakes",
+     "grams": 30.0
+    }
+   ],
+   "grams": 430.0,
+   "kcal": 559.1,
+   "protein": 16.6,
+   "carbs": 66.9,
+   "fat": 28.4
+  },
+  {
+   "id": "berrysoyyoghurt",
+   "slot": "snack",
+   "de": "Hirseflocken mit Sojadrink und Beeren",
+   "en": "Millet flakes with soy drink and berries",
+   "ingredients": [
+    {
+     "id": "soymilk",
+     "grams": 300.0
+    },
+    {
+     "id": "strawberries",
+     "grams": 150.0
+    },
+    {
+     "id": "milletdry",
+     "grams": 40.0
+    },
+    {
+     "id": "jam",
+     "grams": 20.0
+    }
+   ],
+   "grams": 510.0,
+   "kcal": 353.8,
+   "protein": 14.2,
+   "carbs": 59.6,
+   "fat": 7.0
+  },
+  {
+   "id": "bananaricecakes",
+   "slot": "snack",
+   "de": "Reiswaffeln mit Erdnussbutter und Banane",
+   "en": "Rice cakes with peanut butter and banana",
+   "ingredients": [
+    {
+     "id": "ricecakes",
+     "grams": 40.0
+    },
+    {
+     "id": "peanutbutter",
+     "grams": 40.0
+    },
+    {
+     "id": "banana",
+     "grams": 120.0
+    }
+   ],
+   "grams": 200.0,
+   "kcal": 500.8,
+   "protein": 13.6,
+   "carbs": 68.3,
+   "fat": 22.3
+  },
+  {
+   "id": "leanskyr",
+   "slot": "breakfast",
+   "de": "Skyr mit Beeren und etwas Hafer",
+   "en": "Skyr with berries and a few oats",
+   "ingredients": [
+    {
+     "id": "greekyogurt0",
+     "grams": 250.0
+    },
+    {
+     "id": "oats",
+     "grams": 40.0
+    },
+    {
+     "id": "strawberries",
+     "grams": 125.0
+    },
+    {
+     "id": "honey",
+     "grams": 10.0
+    }
+   ],
+   "grams": 425.0,
+   "kcal": 404.5,
+   "protein": 30.9,
+   "carbs": 54.7,
+   "fat": 7.7
+  },
+  {
+   "id": "leaneggtoast",
+   "slot": "breakfast",
+   "de": "Rührei mit Brot und Tomaten",
+   "en": "Scrambled eggs with bread and tomatoes",
+   "ingredients": [
+    {
+     "id": "egg",
+     "grams": 120.0
+    },
+    {
+     "id": "wwbread",
+     "grams": 80.0
+    },
+    {
+     "id": "tomato",
+     "grams": 150.0
+    }
+   ],
+   "grams": 350.0,
+   "kcal": 400.2,
+   "protein": 26.4,
+   "carbs": 40.9,
+   "fat": 14.5
+  },
+  {
+   "id": "leantofutoast",
+   "slot": "breakfast",
+   "de": "Tofu-Rührei mit Brot und Paprika",
+   "en": "Tofu scramble with bread and peppers",
+   "ingredients": [
+    {
+     "id": "tofufirm",
+     "grams": 150.0
+    },
+    {
+     "id": "wwbread",
+     "grams": 65.0
+    },
+    {
+     "id": "redpepper",
+     "grams": 100.0
+    }
+   ],
+   "grams": 315.0,
+   "kcal": 405.8,
+   "protein": 35.0,
+   "carbs": 38.0,
+   "fat": 15.6
+  },
+  {
+   "id": "leanchickenrice",
+   "slot": "lunch",
+   "de": "Hähnchen mit viel Gemüse und Reis",
+   "en": "Chicken with lots of vegetables and rice",
+   "ingredients": [
+    {
+     "id": "chickenbreast",
+     "grams": 150.0
+    },
+    {
+     "id": "riceraw",
+     "grams": 70.0
+    },
+    {
+     "id": "broccoli",
+     "grams": 200.0
+    },
+    {
+     "id": "carrot",
+     "grams": 100.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 5.0
+    }
+   ],
+   "grams": 525.0,
+   "kcal": 588.7,
+   "protein": 45.2,
+   "carbs": 78.8,
+   "fat": 10.4
+  },
+  {
+   "id": "leantunasalad",
+   "slot": "lunch",
+   "de": "Nudelsalat mit Thunfisch und Gemüse",
+   "en": "Pasta salad with tuna and vegetables",
+   "ingredients": [
+    {
+     "id": "tunawater",
+     "grams": 120.0
+    },
+    {
+     "id": "pastadry",
+     "grams": 80.0
+    },
+    {
+     "id": "tomato",
+     "grams": 150.0
+    },
+    {
+     "id": "redpepper",
+     "grams": 100.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 5.0
+    }
+   ],
+   "grams": 455.0,
+   "kcal": 533.2,
+   "protein": 43.4,
+   "carbs": 71.6,
+   "fat": 7.8
+  },
+  {
+   "id": "leanlentilsoup",
+   "slot": "lunch",
+   "de": "Rote-Linsen-Suppe mit Kartoffeln und Möhren",
+   "en": "Red lentil soup with potatoes and carrots",
+   "ingredients": [
+    {
+     "id": "lentilsdry",
+     "grams": 95.0
+    },
+    {
+     "id": "potatoraw",
+     "grams": 125.0
+    },
+    {
+     "id": "carrot",
+     "grams": 150.0
+    },
+    {
+     "id": "tomatosauce",
+     "grams": 200.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 5.0
+    }
+   ],
+   "grams": 575.0,
+   "kcal": 584.4,
+   "protein": 29.6,
+   "carbs": 107.1,
+   "fat": 7.1
+  },
+  {
+   "id": "leansalmon",
+   "slot": "dinner",
+   "de": "Lachs mit Kartoffeln, Brokkoli und Möhren",
+   "en": "Salmon with potatoes, broccoli and carrots",
+   "ingredients": [
+    {
+     "id": "salmon",
+     "grams": 120.0
+    },
+    {
+     "id": "potatoraw",
+     "grams": 250.0
+    },
+    {
+     "id": "broccoli",
+     "grams": 200.0
+    },
+    {
+     "id": "carrot",
+     "grams": 100.0
+    }
+   ],
+   "grams": 670.0,
+   "kcal": 551.1,
+   "protein": 36.0,
+   "carbs": 66.6,
+   "fat": 17.3
+  },
+  {
+   "id": "leanchickpea",
+   "slot": "dinner",
+   "de": "Kichererbsen-Tomaten-Topf mit Tofu und Spinat",
+   "en": "Chickpea and tomato pot with tofu and spinach",
+   "ingredients": [
+    {
+     "id": "chickpeascanned",
+     "grams": 240.0
+    },
+    {
+     "id": "tomatosauce",
+     "grams": 200.0
+    },
+    {
+     "id": "spinach",
+     "grams": 150.0
+    },
+    {
+     "id": "riceraw",
+     "grams": 15.0
+    },
+    {
+     "id": "tofufirm",
+     "grams": 80.0
+    }
+   ],
+   "grams": 685.0,
+   "kcal": 583.7,
+   "protein": 38.5,
+   "carbs": 85.2,
+   "fat": 14.3
+  },
+  {
+   "id": "leansoyoat",
+   "slot": "snack",
+   "de": "Haferflocken mit Sojadrink und Beeren",
+   "en": "Oats with soy drink and berries",
+   "ingredients": [
+    {
+     "id": "soymilk",
+     "grams": 400.0
+    },
+    {
+     "id": "strawberries",
+     "grams": 150.0
+    },
+    {
+     "id": "oats",
+     "grams": 50.0
+    }
+   ],
+   "grams": 600.0,
+   "kcal": 369.5,
+   "protein": 19.3,
+   "carbs": 52.2,
+   "fat": 10.1
+  },
+  {
+   "id": "leanporridge",
+   "slot": "breakfast",
+   "de": "Haferbrei mit Sojadrink und Beeren",
+   "en": "Porridge with soy drink and berries",
+   "ingredients": [
+    {
+     "id": "oats",
+     "grams": 55.0
+    },
+    {
+     "id": "soymilk",
+     "grams": 360.0
+    },
+    {
+     "id": "strawberries",
+     "grams": 125.0
+    }
+   ],
+   "grams": 540.0,
+   "kcal": 367.3,
+   "protein": 18.6,
+   "carbs": 53.0,
+   "fat": 9.7
+  },
+  {
+   "id": "leancottagebread",
+   "slot": "breakfast",
+   "de": "Brot mit Hüttenkäse, Gurke und Tomate",
+   "en": "Bread with cottage cheese, cucumber and tomato",
+   "ingredients": [
+    {
+     "id": "wwbread",
+     "grams": 90.0
+    },
+    {
+     "id": "cottagecheese",
+     "grams": 150.0
+    },
+    {
+     "id": "cucumber",
+     "grams": 100.0
+    },
+    {
+     "id": "tomato",
+     "grams": 100.0
+    }
+   ],
+   "grams": 440.0,
+   "kcal": 406.8,
+   "protein": 29.4,
+   "carbs": 51.0,
+   "fat": 9.9
+  },
+  {
+   "id": "leanomelette",
+   "slot": "breakfast",
+   "de": "Omelett mit Pilzen und Spinat, dazu Brot",
+   "en": "Omelette with mushrooms and spinach, with bread",
+   "ingredients": [
+    {
+     "id": "egg",
+     "grams": 110.0
+    },
+    {
+     "id": "mushrooms",
+     "grams": 100.0
+    },
+    {
+     "id": "spinach",
+     "grams": 100.0
+    },
+    {
+     "id": "wwbread",
+     "grams": 70.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 3.0
+    }
+   ],
+   "grams": 383.0,
+   "kcal": 405.2,
+   "protein": 28.5,
+   "carbs": 37.6,
+   "fat": 16.6
+  },
+  {
+   "id": "leantofuscramble",
+   "slot": "breakfast",
+   "de": "Rührtofu mit Pilzen und Tomaten, dazu Brot",
+   "en": "Tofu scramble with mushrooms and tomatoes, with bread",
+   "ingredients": [
+    {
+     "id": "tofufirm",
+     "grams": 150.0
+    },
+    {
+     "id": "tomato",
+     "grams": 100.0
+    },
+    {
+     "id": "mushrooms",
+     "grams": 100.0
+    },
+    {
+     "id": "onion",
+     "grams": 50.0
+    },
+    {
+     "id": "wwbread",
+     "grams": 50.0
+    }
+   ],
+   "grams": 450.0,
+   "kcal": 402.0,
+   "protein": 36.7,
+   "carbs": 37.4,
+   "fat": 15.4
+  },
+  {
+   "id": "leansalmonbread",
+   "slot": "breakfast",
+   "de": "Brot mit Räucherlachs, Hüttenkäse und Gurke",
+   "en": "Bread with smoked salmon, cottage cheese and cucumber",
+   "ingredients": [
+    {
+     "id": "wwbread",
+     "grams": 90.0
+    },
+    {
+     "id": "salmon",
+     "grams": 50.0
+    },
+    {
+     "id": "cucumber",
+     "grams": 150.0
+    },
+    {
+     "id": "cottagecheese",
+     "grams": 50.0
+    }
+   ],
+   "grams": 340.0,
+   "kcal": 402.3,
+   "protein": 28.0,
+   "carbs": 45.5,
+   "fat": 12.2
+  },
+  {
+   "id": "leancodpotato",
+   "slot": "lunch",
+   "de": "Fisch mit Kartoffeln, Spinat und Möhren",
+   "en": "Fish with potatoes, spinach and carrots",
+   "ingredients": [
+    {
+     "id": "cod",
+     "grams": 180.0
+    },
+    {
+     "id": "potatoraw",
+     "grams": 330.0
+    },
+    {
+     "id": "spinach",
+     "grams": 150.0
+    },
+    {
+     "id": "carrot",
+     "grams": 100.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 10.0
+    }
+   ],
+   "grams": 770.0,
+   "kcal": 565.6,
+   "protein": 43.9,
+   "carbs": 72.8,
+   "fat": 12.4
+  },
+  {
+   "id": "leanlentilsalad",
+   "slot": "lunch",
+   "de": "Linsensalat mit Gurke, Tomate und Paprika",
+   "en": "Lentil salad with cucumber, tomato and pepper",
+   "ingredients": [
+    {
+     "id": "lentilsdry",
+     "grams": 90.0
+    },
+    {
+     "id": "cucumber",
+     "grams": 150.0
+    },
+    {
+     "id": "tomato",
+     "grams": 150.0
+    },
+    {
+     "id": "redpepper",
+     "grams": 100.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 10.0
+    },
+    {
+     "id": "wwbread",
+     "grams": 40.0
+    }
+   ],
+   "grams": 540.0,
+   "kcal": 581.5,
+   "protein": 30.5,
+   "carbs": 91.4,
+   "fat": 13.1
+  },
+  {
+   "id": "leanpotatosalad",
+   "slot": "lunch",
+   "de": "Kartoffelsalat mit Ei und Joghurt-Soße",
+   "en": "Potato salad with egg and yoghurt dressing",
+   "ingredients": [
+    {
+     "id": "potatoraw",
+     "grams": 350.0
+    },
+    {
+     "id": "egg",
+     "grams": 110.0
+    },
+    {
+     "id": "cucumber",
+     "grams": 150.0
+    },
+    {
+     "id": "yogurtwhole",
+     "grams": 100.0
+    },
+    {
+     "id": "greekyogurt0",
+     "grams": 50.0
+    },
+    {
+     "id": "onion",
+     "grams": 30.0
+    }
+   ],
+   "grams": 790.0,
+   "kcal": 558.8,
+   "protein": 30.7,
+   "carbs": 76.9,
+   "fat": 15.1
+  },
+  {
+   "id": "leantofuveg",
+   "slot": "lunch",
+   "de": "Gebratener Tofu mit Reis, Brokkoli und Möhren",
+   "en": "Fried tofu with rice, broccoli and carrots",
+   "ingredients": [
+    {
+     "id": "tofufirm",
+     "grams": 150.0
+    },
+    {
+     "id": "riceraw",
+     "grams": 65.0
+    },
+    {
+     "id": "broccoli",
+     "grams": 150.0
+    },
+    {
+     "id": "carrot",
+     "grams": 100.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 5.0
+    }
+   ],
+   "grams": 470.0,
+   "kcal": 589.5,
+   "protein": 35.7,
+   "carbs": 75.7,
+   "fat": 19.3
+  },
+  {
+   "id": "leanmushroompasta",
+   "slot": "dinner",
+   "de": "Nudeln mit Pilzen, Spinat und Hüttenkäse",
+   "en": "Pasta with mushrooms, spinach and cottage cheese",
+   "ingredients": [
+    {
+     "id": "pastadry",
+     "grams": 95.0
+    },
+    {
+     "id": "mushrooms",
+     "grams": 200.0
+    },
+    {
+     "id": "spinach",
+     "grams": 100.0
+    },
+    {
+     "id": "cottagecheese",
+     "grams": 100.0
+    },
+    {
+     "id": "onion",
+     "grams": 50.0
+    }
+   ],
+   "grams": 545.0,
+   "kcal": 537.5,
+   "protein": 33.1,
+   "carbs": 89.2,
+   "fat": 6.8
+  },
+  {
+   "id": "leanfishcurry",
+   "slot": "dinner",
+   "de": "Fisch-Curry mit Tomaten, Spinat und Reis",
+   "en": "Fish curry with tomatoes, spinach and rice",
+   "ingredients": [
+    {
+     "id": "cod",
+     "grams": 160.0
+    },
+    {
+     "id": "riceraw",
+     "grams": 70.0
+    },
+    {
+     "id": "spinach",
+     "grams": 200.0
+    },
+    {
+     "id": "tomatosauce",
+     "grams": 150.0
+    },
+    {
+     "id": "onion",
+     "grams": 80.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 5.0
+    }
+   ],
+   "grams": 665.0,
+   "kcal": 544.9,
+   "protein": 41.9,
+   "carbs": 78.6,
+   "fat": 7.9
+  },
+  {
+   "id": "leanlentilbolo",
+   "slot": "dinner",
+   "de": "Linsen-Bolognese mit Nudeln",
+   "en": "Lentil bolognese with pasta",
+   "ingredients": [
+    {
+     "id": "pastadry",
+     "grams": 50.0
+    },
+    {
+     "id": "lentilsdry",
+     "grams": 70.0
+    },
+    {
+     "id": "tomatosauce",
+     "grams": 200.0
+    },
+    {
+     "id": "carrot",
+     "grams": 100.0
+    },
+    {
+     "id": "onion",
+     "grams": 50.0
+    }
+   ],
+   "grams": 470.0,
+   "kcal": 540.9,
+   "protein": 27.6,
+   "carbs": 106.6,
+   "fat": 2.4
+  },
+  {
+   "id": "leanchickensalad",
+   "slot": "dinner",
+   "de": "Großer Salat mit Hähnchen, dazu Brot",
+   "en": "Large salad with chicken, with bread",
+   "ingredients": [
+    {
+     "id": "chickenbreast",
+     "grams": 130.0
+    },
+    {
+     "id": "cucumber",
+     "grams": 150.0
+    },
+    {
+     "id": "tomato",
+     "grams": 150.0
+    },
+    {
+     "id": "redpepper",
+     "grams": 100.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 10.0
+    },
+    {
+     "id": "wwbread",
+     "grams": 85.0
+    }
+   ],
+   "grams": 625.0,
+   "kcal": 534.1,
+   "protein": 43.2,
+   "carbs": 53.5,
+   "fat": 17.1
+  },
+  {
+   "id": "leanbakedpotato",
+   "slot": "dinner",
+   "de": "Ofenkartoffeln mit Hüttenkäse und Brokkoli",
+   "en": "Baked potatoes with cottage cheese and broccoli",
+   "ingredients": [
+    {
+     "id": "potatoraw",
+     "grams": 400.0
+    },
+    {
+     "id": "cottagecheese",
+     "grams": 150.0
+    },
+    {
+     "id": "broccoli",
+     "grams": 150.0
+    },
+    {
+     "id": "greekyogurt0",
+     "grams": 50.0
+    }
+   ],
+   "grams": 750.0,
+   "kcal": 542.5,
+   "protein": 33.8,
+   "carbs": 87.0,
+   "fat": 8.4
+  },
+  {
+   "id": "leantofuzucchini",
+   "slot": "dinner",
+   "de": "Tofu-Zucchini-Pfanne mit Tomaten und Reis",
+   "en": "Tofu and courgette pan with tomatoes and rice",
+   "ingredients": [
+    {
+     "id": "tofufirm",
+     "grams": 150.0
+    },
+    {
+     "id": "riceraw",
+     "grams": 60.0
+    },
+    {
+     "id": "zucchini",
+     "grams": 200.0
+    },
+    {
+     "id": "tomatosauce",
+     "grams": 200.0
+    },
+    {
+     "id": "onion",
+     "grams": 50.0
+    },
+    {
+     "id": "oliveoil",
+     "grams": 5.0
+    }
+   ],
+   "grams": 665.0,
+   "kcal": 581.2,
+   "protein": 35.6,
+   "carbs": 73.7,
+   "fat": 19.7
+  },
+  {
+   "id": "leanshakshuka",
+   "slot": "dinner",
+   "de": "Shakshuka: Eier in Tomaten-Paprika-Soße mit Brot",
+   "en": "Shakshuka: eggs in tomato and pepper sauce with bread",
+   "ingredients": [
+    {
+     "id": "egg",
+     "grams": 165.0
+    },
+    {
+     "id": "tomatosauce",
+     "grams": 250.0
+    },
+    {
+     "id": "redpepper",
+     "grams": 150.0
+    },
+    {
+     "id": "onion",
+     "grams": 50.0
+    },
+    {
+     "id": "wwbread",
+     "grams": 80.0
+    }
+   ],
+   "grams": 695.0,
+   "kcal": 556.6,
+   "protein": 35.8,
+   "carbs": 62.2,
+   "fat": 19.7
+  },
+  {
+   "id": "leancottageveg",
+   "slot": "snack",
+   "de": "Hüttenkäse mit Gemüsesticks und Brot",
+   "en": "Cottage cheese with vegetable sticks and bread",
+   "ingredients": [
+    {
+     "id": "cottagecheese",
+     "grams": 200.0
+    },
+    {
+     "id": "cucumber",
+     "grams": 150.0
+    },
+    {
+     "id": "redpepper",
+     "grams": 100.0
+    },
+    {
+     "id": "wwbread",
+     "grams": 50.0
+    }
+   ],
+   "grams": 500.0,
+   "kcal": 370.5,
+   "protein": 30.5,
+   "carbs": 39.6,
+   "fat": 10.8
+  },
+  {
+   "id": "leanskyrshake",
+   "slot": "snack",
+   "de": "Skyr-Shake mit Banane und Beeren",
+   "en": "Skyr shake with banana and berries",
+   "ingredients": [
+    {
+     "id": "greekyogurt0",
+     "grams": 250.0
+    },
+    {
+     "id": "banana",
+     "grams": 100.0
+    },
+    {
+     "id": "strawberries",
+     "grams": 100.0
+    },
+    {
+     "id": "oats",
+     "grams": 20.0
+    }
+   ],
+   "grams": 470.0,
+   "kcal": 379.3,
+   "protein": 29.2,
+   "carbs": 53.8,
+   "fat": 6.7
+  },
+  {
+   "id": "leansoyshake",
+   "slot": "snack",
+   "de": "Soja-Bananen-Shake mit Hafer",
+   "en": "Soy and banana shake with oats",
+   "ingredients": [
+    {
+     "id": "soymilk",
+     "grams": 500.0
+    },
+    {
+     "id": "banana",
+     "grams": 100.0
+    },
+    {
+     "id": "oats",
+     "grams": 30.0
+    }
+   ],
+   "grams": 630.0,
+   "kcal": 367.7,
+   "protein": 19.6,
+   "carbs": 51.6,
+   "fat": 10.3
+  },
+  {
+   "id": "leaneggsbread",
+   "slot": "snack",
+   "de": "Zwei gekochte Eier mit Brot und Gemüse",
+   "en": "Two boiled eggs with bread and vegetables",
+   "ingredients": [
+    {
+     "id": "egg",
+     "grams": 110.0
+    },
+    {
+     "id": "wwbread",
+     "grams": 70.0
+    },
+    {
+     "id": "tomato",
+     "grams": 150.0
+    },
+    {
+     "id": "cucumber",
+     "grams": 100.0
+    }
+   ],
+   "grams": 430.0,
+   "kcal": 375.7,
+   "protein": 24.6,
+   "carbs": 40.1,
+   "fat": 13.3
+  },
+  {
+   "id": "leantunabread",
+   "slot": "snack",
+   "de": "Brot mit Thunfisch-Creme, Gurke und Tomate",
+   "en": "Bread with tuna spread, cucumber and tomato",
+   "ingredients": [
+    {
+     "id": "tunawater",
+     "grams": 100.0
+    },
+    {
+     "id": "wwbread",
+     "grams": 80.0
+    },
+    {
+     "id": "cucumber",
+     "grams": 150.0
+    },
+    {
+     "id": "yogurtwhole",
+     "grams": 50.0
+    },
+    {
+     "id": "tomato",
+     "grams": 100.0
+    }
+   ],
+   "grams": 480.0,
+   "kcal": 388.6,
+   "protein": 39.1,
+   "carbs": 45.8,
+   "fat": 5.6
+  },
+  {
+   "id": "leanchickpeasnack",
+   "slot": "snack",
+   "de": "Geröstete Kichererbsen mit Gemüsesticks und Tofu-Dip",
+   "en": "Roasted chickpeas with vegetable sticks and tofu dip",
+   "ingredients": [
+    {
+     "id": "chickpeascanned",
+     "grams": 200.0
+    },
+    {
+     "id": "carrot",
+     "grams": 200.0
+    },
+    {
+     "id": "cucumber",
+     "grams": 150.0
+    },
+    {
+     "id": "tofufirm",
+     "grams": 100.0
+    }
+   ],
+   "grams": 650.0,
+   "kcal": 524.5,
+   "protein": 34.2,
+   "carbs": 73.2,
+   "fat": 14.3
+  }
+ ],
+ "omitted": [
+  {
+   "id": "skyrbowl",
+   "missing": [
+    "nuts"
+   ]
+  },
+  {
+   "id": "beanwrap",
+   "missing": [
+    "beans",
+    "wraps"
+   ]
+  },
+  {
+   "id": "yoghurtnuts",
+   "missing": [
+    "nuts"
+   ]
+  },
+  {
+   "id": "quarkbowl",
+   "missing": [
+    "nuts",
+    "quark"
+   ]
+  },
+  {
+   "id": "cheesespaetzle",
+   "missing": [
+    "spaetzle"
+   ]
+  },
+  {
+   "id": "chiliconcarne",
+   "missing": [
+    "beans"
+   ]
+  },
+  {
+   "id": "ricepudding",
+   "missing": [
+    "puddingrice"
+   ]
+  },
+  {
+   "id": "cocoashake",
+   "missing": [
+    "cocoa"
+   ]
+  },
+  {
+   "id": "smoothie",
+   "missing": [
+    "nuts"
+   ]
+  },
+  {
+   "id": "muesli",
+   "missing": [
+    "nuts"
+   ]
+  },
+  {
+   "id": "rolljam",
+   "missing": [
+    "quark"
+   ]
+  },
+  {
+   "id": "friedrice",
+   "missing": [
+    "peas"
+   ]
+  },
+  {
+   "id": "pestochicken",
+   "missing": [
+    "pesto"
+   ]
+  },
+  {
+   "id": "chickenwrap",
+   "missing": [
+    "wraps"
+   ]
+  },
+  {
+   "id": "trailmix",
+   "missing": [
+    "nuts"
+   ]
+  },
+  {
+   "id": "berryquark",
+   "missing": [
+    "quark"
+   ]
+  },
+  {
+   "id": "eggwrap",
+   "missing": [
+    "wraps"
+   ]
+  },
+  {
+   "id": "soyyoghurtbowl",
+   "missing": [
+    "nuts"
+   ]
+  },
+  {
+   "id": "ricepuddingsoy",
+   "missing": [
+    "puddingrice"
+   ]
+  },
+  {
+   "id": "tofuricebowl",
+   "missing": [
+    "peas"
+   ]
+  },
+  {
+   "id": "beanchili",
+   "missing": [
+    "beans"
+   ]
+  },
+  {
+   "id": "lentilshepherd",
+   "missing": [
+    "peas"
+   ]
+  },
+  {
+   "id": "beanavocadorice",
+   "missing": [
+    "beans"
+   ]
+  },
+  {
+   "id": "soyshake",
+   "missing": [
+    "cocoa"
+   ]
+  },
+  {
+   "id": "leanchickenpan",
+   "missing": [
+    "peas"
+   ]
+  },
+  {
+   "id": "leanquark",
+   "missing": [
+    "quark"
+   ]
+  },
+  {
+   "id": "leanwrap",
+   "missing": [
+    "wraps"
+   ]
+  },
+  {
+   "id": "leanturkeybread",
+   "missing": [
+    "turkey"
+   ]
+  },
+  {
+   "id": "leanquarkbanana",
+   "missing": [
+    "quark"
+   ]
+  },
+  {
+   "id": "leaneggwrap",
+   "missing": [
+    "turkey",
+    "wraps"
+   ]
+  },
+  {
+   "id": "leanturkeypasta",
+   "missing": [
+    "turkey"
+   ]
+  },
+  {
+   "id": "leanbeanchili",
+   "missing": [
+    "beans"
+   ]
+  },
+  {
+   "id": "leanchickenwraps",
+   "missing": [
+    "wraps"
+   ]
+  },
+  {
+   "id": "leanturkeycurry",
+   "missing": [
+    "turkey"
+   ]
+  },
+  {
+   "id": "leanturkeypan",
+   "missing": [
+    "turkey"
+   ]
+  },
+  {
+   "id": "leanbeansalad",
+   "missing": [
+    "beans"
+   ]
+  },
+  {
+   "id": "leanturkeysandwich",
+   "missing": [
+    "turkey"
+   ]
+  }
+ ],
+ "missingBasicFoods": [
+  {
+   "ingredient": "beans",
+   "usda": "Beans, kidney, red, mature seeds, canned, drained solids"
+  },
+  {
+   "ingredient": "cocoa",
+   "usda": "Cocoa, dry powder, unsweetened"
+  },
+  {
+   "ingredient": "nuts",
+   "usda": "Nuts, mixed nuts, dry roasted, with peanuts, without salt added"
+  },
+  {
+   "ingredient": "peas",
+   "usda": "Peas, green, frozen, unprepared (Includes foods for USDA's Food Distribution Program)"
+  },
+  {
+   "ingredient": "pesto",
+   "usda": "Sauce, pesto, ready-to-serve, refrigerated"
+  },
+  {
+   "ingredient": "puddingrice",
+   "usda": "Rice, white, short-grain, enriched, uncooked"
+  },
+  {
+   "ingredient": "quark",
+   "usda": "Cheese, cottage, nonfat, uncreamed, dry, large or small curd"
+  },
+  {
+   "ingredient": "spaetzle",
+   "usda": "Noodles, egg, dry, enriched"
+  },
+  {
+   "ingredient": "turkey",
+   "usda": "Turkey, whole, breast, meat only, raw"
+  },
+  {
+   "ingredient": "wraps",
+   "usda": "Tortillas, ready-to-bake or -fry, flour, shelf stable"
+  }
+ ]
+}
