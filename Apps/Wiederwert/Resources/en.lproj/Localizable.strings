@@ -1351,3 +1351,4 @@
 "after.sold.deleted.done" = "Noted: ad on %@ deleted.";
 "assist.removedOnly" = "Since you handed it over to %1$@, this was dropped: %2$@. Delete it in your ad there.";
 "after.sold.deleteMaybe" = "Sold: if it was not sold on %@, delete the ad there, otherwise someone may still buy the item.";
+"ads.rememberZip" = "Remember as a fixed detail for this marketplace";
