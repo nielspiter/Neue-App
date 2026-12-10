@@ -105,7 +105,7 @@ struct AdReviewView: View {
                 } label: {
                     Text(T("ads.confirm")).frame(maxWidth: .infinity)
                 }
-                .disabled(checked)
+                .disabled(checked || shown.isEmpty)
             } footer: {
                 Text(T("ads.confirm.note")).foregroundStyle(Color.quietText)
             }
@@ -199,13 +199,14 @@ struct EarningsLedgerCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("earn2.boerse", name, Money.format(row.revenue, currency: currency)))
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(row.fromBoerse > 0 ? T("earn2.source.boerse", name) : T("earn2.source.user"))
+                    Text(row.fromBoerse == row.count ? T("earn2.source.boerse", name)
+                         : row.fromBoerse > 0 ? T("earn2.source.mixed", name) : T("earn2.source.user"))
                         .textRole(.note).foregroundStyle(Color.quietText)
                 }
                 .accessibilityElement(children: .combine)
             }
             if let fastest = ledger.fastest {
-                Text(T("earn2.fastest", fastest.days)).fixedSize(horizontal: false, vertical: true)
+                Text(fastest.days == 0 ? T("earn2.fastest.sameDay") : T("earn2.fastest", fastest.days)).fixedSize(horizontal: false, vertical: true)
             }
             Text(T("earn2.note")).textRole(.note).foregroundStyle(Color.quietText).fixedSize(horizontal: false, vertical: true)
         }

@@ -1303,3 +1303,5 @@
 "earn2.source.user" = "Entered by you";
 "earn2.fastest" = "Fastest sale: after %d days";
 "earn2.note" = "Calculated from your entries. Fees and shipping are not deducted.";
+"earn2.source.mixed" = "Partly reported by %@, partly entered by you";
+"earn2.fastest.sameDay" = "Fastest sale: on the same day";
