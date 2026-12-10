@@ -74,6 +74,7 @@ vorhandenen Felder.
 | 4.7 | Altdaten „vorbereitet ohne Anzeige“ reparieren oder lassen? | Reparieren (klein, einmalig) |
 | 4.8 | Vorschau-Seite vor Einreichung aus (`allowedInSource = false`)? | Pflicht, keine Wahl |
 | 4.9 | Überall „Sache“ (EN „item“) statt „Teil“/„Artikel“, auch auf Kamera, Bezahlseite und Begrüßung des alten Wegs? Im neuen Ablauf ist es seit WW-0249 schon „Sache“ | Ja, zusammen mit A–E (Koordination 10.12.) |
+| 4.10 | Vormerker, keine Frage: `howto.honest` und `flow.step.handOver.explain` sagen „Wiederwert stellt nichts selbst ein“. Das stimmt nur, solange die eBay-Verbindung aus ist. Vor deren Einschalten anpassen (steht auch in WW-0081 und WW-0100) | beim Einschalten von eBay |
 
 ## 6. Reihenfolge, wenn Ja
 
