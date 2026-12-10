@@ -56,7 +56,7 @@ enum PreviewFlag: String, CaseIterable {
 
 /// WW-0245: Die Vorschau-Schalter wirken sofort. Die Reiter bleiben beim Wechsel bestehen und lesen die Schalter nur beim
 /// Neuzeichnen; dieses Merkmal hängt eine Ansicht an die gespeicherten Schalter, sodass jedes Umschalten sie neu zeichnet.
-/// Gebrauch: `private let previewWatch = PreviewWatch()` und im `body` zuerst `let _ = previewWatch.signature`.
+/// Gebrauch: `private var previewWatch = PreviewWatch()` und im `body` zuerst `let _ = previewWatch.signature`.
 
 struct PreviewWatch: DynamicProperty {
     @AppStorage(NewFlow.defaultsKey) private var newFlow = false

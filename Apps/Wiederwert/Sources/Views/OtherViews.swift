@@ -50,7 +50,7 @@ struct EarningsView: View {
     }
 
     /// WW-0245: Vorschau-Schalter wirken sofort.
-    private let previewWatch = PreviewWatch()
+    private var previewWatch = PreviewWatch()
 
     var body: some View {
         let _ = previewWatch.signature
@@ -273,7 +273,7 @@ struct ProfileScreen: View {
     @AppStorage(Selling.staleReminderKey) private var staleReminder = false
 
     /// WW-0245: Vorschau-Schalter wirken sofort.
-    private let previewWatch = PreviewWatch()
+    private var previewWatch = PreviewWatch()
 
     var body: some View {
         let _ = previewWatch.signature

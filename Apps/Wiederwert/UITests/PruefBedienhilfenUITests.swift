@@ -171,7 +171,6 @@ final class PruefBedienhilfenUITests: XCTestCase {
         }
     }
 
-    /// Prüft die sichtbare Seite und merkt jeden Befund als Zeile; nichts wird übergangen, nichts bricht ab.
     /// Messhilfe (Wiederwert-Strang 10.12.): Lage von Element, Fenster und unterer Leiste als Zeile.
     private func frameNote(_ snap: any XCUIElementSnapshot) -> String {
         let window = (try? app.windows.firstMatch.snapshot())?.frame.height ?? 0
@@ -201,10 +200,13 @@ final class PruefBedienhilfenUITests: XCTestCase {
             count = -1
         }
         if count == 0 { Self.contrastFrames.append("\(screen) nach Hochwischen, \(look.rawValue): kein Kontrastbefund") }
-        app.swipeDown()  // zurück, damit der nächste Schritt die Seite wie vorher findet
+        // Zurück an den Anfang der Seite (wie beim Öffnen), damit der nächste Schritt sie wie vorher findet; am Anfang
+        // federt ein weiteres Herunterwischen nur zurück.
+        for _ in 0..<3 { app.swipeDown() }
         Thread.sleep(forTimeInterval: 1.0)
     }
 
+    /// Prüft die sichtbare Seite und merkt jeden Befund als Zeile; nichts wird übergangen, nichts bricht ab.
     private func audit(_ screen: String, _ look: Look) throws {
         // WW-0185: erst prüfen, wenn die Seite steht. Seitenwechsel blenden mit Durchsichtigkeit ein; mitten darin misst die
         // Prüfung jeden Text halbdurchsichtig und meldet Kontrast auch bei Schwarz auf Weiß (Lauf 48269663713).

@@ -1358,10 +1358,10 @@
 "assign.changeBoersen" = "Börsen ändern";
 "assign.boersen.now" = "Gerade gewählt: %@";
 /* WW-0237: Folge erklärt ihr Ende */
-"photoStack.seq.finished" = "Fertig: %d Sachen ausgewertet.";
-"photoStack.seq.stopped" = "Die Reihe hat angehalten: Die letzte Sache wurde nicht ausgewertet (z. B. kein Netz oder abgebrochen). %d bleiben in der Liste.";
-"photoStack.seq.cap" = "Die Reihe hat angehalten: Für heute ist die Grenze erreicht. %d bleiben in der Liste.";
-"photoStack.all.left" = "Heute gehen noch %d Auswertungen; danach hält die Reihe an, der Rest bleibt in der Liste.";
+"photoStack.seq.finished" = "Fertig. Ausgewertet: %d";
+"photoStack.seq.stopped" = "Die Reihe hat angehalten: Die letzte Sache wurde nicht ausgewertet (z. B. kein Netz oder abgebrochen). Noch in der Liste: %d";
+"photoStack.seq.cap" = "Die Reihe hat angehalten: Für heute ist die Grenze erreicht. Noch in der Liste: %d";
+"photoStack.all.left" = "Heute noch möglich: %d. Danach hält die Reihe an, der Rest bleibt in der Liste.";
 /* WW-0240–0242: nächste Schritte auf leeren und fertigen Seiten */
 "ads.queue.handOverCount" = "Geprüfte übergeben (%d)";
 "ads.queue.noneChecked" = "In dieser Runde wurde keine Anzeige bestätigt. Übergeben geht erst nach dem Prüfen.";
