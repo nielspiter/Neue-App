@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotoCore
 
 /// GP-0355 Stufe 2 (Video 10.12., G22): Haushaltsmaße direkt unter der Gramm-Eingabe, nur die für dieses Lebensmittel
 /// belegten (`Z2Measures.forProduct`). Ein Tipp setzt die Menge auf ein Maß; darunter die Anzahl in halben Schritten.
