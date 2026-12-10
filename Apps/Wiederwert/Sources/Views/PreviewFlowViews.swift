@@ -499,3 +499,34 @@ struct HandOverQueueSheet: View {
         }
     }
 }
+
+/// WW-0246: Sachen ohne brauchbare Auswertung (`FlowSteps.withoutAnalysis`). Tipp öffnet die Sache; „Neu fotografieren“
+/// geht über den normalen Weg des Kerns (Kamera, Zustimmung, Grenze).
+struct WithoutAnalysisSheet: View {
+    let items: [ClosetItem]
+    let onOpen: (ClosetItem) -> Void
+    let onScan: () -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Text(T("withoutAnalysis.lead")).fixedSize(horizontal: false, vertical: true)
+                    Button(T("withoutAnalysis.scan")) { onScan() }
+                }
+                Section {
+                    ForEach(items) { item in
+                        Button { onOpen(item) } label: {
+                            Text(verbatim: Selling.safeTitle(of: item)).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+            }
+            .navigationTitle(T("withoutAnalysis.title"))
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+            }
+        }
+    }
+}

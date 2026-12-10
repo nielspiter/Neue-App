@@ -1371,3 +1371,15 @@
 "boerse.assist.lead.noPhoto" = "This item has no photo. The first tap copies a field and opens %@; choose photos there yourself. Then come back to Wiederwert: the next field is ready.";
 "prefs.reverted" = "Reset: same as for all marketplaces again";
 "handover.queue.finished" = "Handing over done";
+/* WW-0246: items without evaluation */
+"flow.withoutAnalysis" = "Without evaluation: %d";
+"withoutAnalysis.title" = "Without evaluation";
+"withoutAnalysis.lead" = "These items have no usable evaluation, so they are in no step. Open an item to look at it or delete it, or photograph it again.";
+"withoutAnalysis.scan" = "Photograph again";
+/* WW-0248: profile order (preview) */
+"labs.profileOrder" = "Order in the profile";
+"labs.profileOrder.standard" = "As before";
+"labs.profileOrder.dailyFirst" = "Marketplaces, privacy, help, then subscription and legal";
+"labs.profileOrder.aboAfterBoersen" = "Marketplaces, subscription, privacy and legal, help";
+"labs.profileOrder.note" = "The video only sets: marketplaces first. So there are two suggestions to compare. Privacy and legal always stay visible, never under “More”. By default the profile stays as before.";
+"profile.group.privacyLegal" = "Privacy and legal";

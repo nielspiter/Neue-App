@@ -27,6 +27,8 @@ struct FlowCounts: Equatable {
     var toCheck = 0
     /// Anzeigen, geprüft und noch nicht übergeben.
     var toHandOver = 0
+    /// WW-0246: Sachen ohne brauchbare Auswertung (nicht verkauft); genau die Liste `FlowSteps.withoutAnalysis`.
+    var withoutAnalysis = 0
 }
 
 enum FlowSteps {
@@ -57,6 +59,15 @@ enum FlowSteps {
         let checked = isChecked ?? { item, id in item.draft(on: id)?.checkedValues != nil }
         result.toCheck = AdQueue.make(.check, items: items, isChecked: checked).count
         result.toHandOver = AdQueue.make(.handOver, items: items, isChecked: checked).count
+        result.withoutAnalysis = withoutAnalysis(items).count
         return result
+    }
+
+    /// WW-0246: Sachen, die „Börsen wählen“ nicht zeigt, weil die Auswertung fehlt oder nicht brauchbar ist (nicht verkauft).
+    /// Eine Quelle für die Zeile auf der Startseite und die Liste dahinter.
+    static func withoutAnalysis(_ items: [ClosetItem]) -> [ClosetItem] {
+        items.filter { item in
+            !item.stage.isSold && !BoerseBoard.isEligible(sold: false, usable: item.analysis?.isUsable ?? false)
+        }.sorted { $0.createdAt < $1.createdAt }
     }
 }

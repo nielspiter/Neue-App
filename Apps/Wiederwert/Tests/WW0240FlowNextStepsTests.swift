@@ -48,7 +48,7 @@ final class WW0240FlowNextStepsTests: XCTestCase {
         XCTAssertTrue(steps.contains("result.unassigned = BoerseBoard.eligible(items)"), "„Ohne Börse“ wie die Zuordnung")
         XCTAssertTrue(steps.contains("result.toCheck = AdQueue.make(.check"), "„Zu prüfen“ = Länge des Durchlaufs")
         let stack = try read("Sources/Views/StackView.swift")
-        XCTAssertTrue(stack.contains(".sheet(item: $flowSheet)"), "ein Blatt-Zustand für die Schritte")
+        XCTAssertTrue(stack.contains(".sheet(item: $flowSheet"), "ein Blatt-Zustand für die Schritte")
         XCTAssertFalse(stack.contains("DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showHandOver = true }"))
         let views = try read("Sources/Views/PreviewFlowViews.swift")
         XCTAssertTrue(views.contains("Button(T(\"ads.queue.back\")) { dismiss() }"), "Ende ohne Geprüftes: zurück")

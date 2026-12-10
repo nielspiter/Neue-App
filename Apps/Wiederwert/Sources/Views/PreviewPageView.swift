@@ -5,6 +5,8 @@ import PhotoCore
 struct PreviewPageView: View {
     /// WW-0216: gewählter Name für den Bereich (leer = ab Werk „Stapel“).
     @AppStorage(AreaName.choiceKey) private var areaChoice = ""
+    /// WW-0248: Reihenfolge im Profil (leer = ab Werk wie bisher).
+    @AppStorage(ProfileOrder.defaultsKey) private var profileOrder = ""
 
     var body: some View {
         Form {
@@ -28,6 +30,17 @@ struct PreviewPageView: View {
                 .pickerStyle(.navigationLink)
             } footer: {
                 Text(T("labs.area.note")).foregroundStyle(Color.quietText)
+            }
+            Section {
+                Picker(T("labs.profileOrder"), selection: $profileOrder) {
+                    Text(T("labs.profileOrder.standard")).tag("")
+                    ForEach(ProfileOrder.allCases) { order in
+                        Text(T(order.titleKey)).tag(order.rawValue)
+                    }
+                }
+                .pickerStyle(.navigationLink)
+            } footer: {
+                Text(T("labs.profileOrder.note")).foregroundStyle(Color.quietText)
             }
         }
         .navigationTitle(T("labs.title"))

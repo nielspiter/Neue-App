@@ -37,6 +37,8 @@ struct StackView: View {
         get { flowSheet == .handOver }
         nonmutating set { setFlowSheet(.handOver, newValue) }
     }
+    /// WW-0246: aus der Liste „Ohne Auswertung“ gewählt; geöffnet bzw. Kamera erst, wenn das Blatt zu ist.
+    @State private var afterFlowSheet: AfterFlowSheet?
     private func setFlowSheet(_ sheet: FlowSheet, _ open: Bool) {
         if open { flowSheet = sheet } else if flowSheet == sheet { flowSheet = nil }
     }
@@ -156,7 +158,8 @@ struct StackView: View {
                         StartOverviewCard(overview: StandOverview.make(items),
                                           counts: flowCounts,
                                           currency: cache.current.confirmedCurrency, showValues: showPrice,
-                                          onStep: startStep, onLibrary: onPhotoStack)
+                                          onStep: startStep, onLibrary: onPhotoStack,
+                                          onWithoutAnalysis: { flowSheet = .withoutAnalysis })
                     } else {
                         hero
                     }
@@ -235,7 +238,14 @@ struct StackView: View {
             .sheet(isPresented: $showBoard) {
                 BoerseBoardSheet(items: items)
             }
-            .sheet(item: $flowSheet) { sheet in
+            .sheet(item: $flowSheet, onDismiss: {
+                switch afterFlowSheet {
+                case .open(let item)?: opened = item
+                case .scan?: onScan()
+                case nil: break
+                }
+                afterFlowSheet = nil
+            }) { sheet in
                 switch sheet {
                 case .assign:
                     // WW-0210: Zuordnung „Welche Sache auf welche Börse?“ (nur mit `NewFlow`).
@@ -246,6 +256,10 @@ struct StackView: View {
                     AdReviewListSheet(items: items, onHandOver: { flowSheet = .handOver }, onAssign: { flowSheet = .assign })
                 case .handOver:
                     HandOverQueueSheet(items: items, onCheck: { flowSheet = .check }, onAssign: { flowSheet = .assign })
+                case .withoutAnalysis:
+                    WithoutAnalysisSheet(items: FlowSteps.withoutAnalysis(items),
+                                         onOpen: { item in afterFlowSheet = .open(item); flowSheet = nil },
+                                         onScan: { afterFlowSheet = .scan; flowSheet = nil })
                 }
             }
             // WW-0092: „Alle prüfen“.
@@ -262,6 +276,10 @@ struct StackView: View {
             .onChange(of: items.map(\.id), initial: true) { _, _ in
                 guard opened == nil, openedPlan == nil, let target = TaskShots.target(in: items) else { return }
                 if TaskShots.opensPlan { openedPlan = target } else { opened = target }
+            }
+            .task {
+                // WW-0247: einmal beim Laden Altdaten reparieren (vorbereitet ohne Anzeige je Börse); nichts wird gelöscht.
+                if items.reduce(0, { $0 + $1.repairMissingDrafts() }) > 0 { try? context.save() }
             }
             .onAppear {
                 // Nur für Belegbilder (`-shotStackItem YES`): das erste Teil mit offenem Preis öffnen;
@@ -1347,6 +1365,12 @@ extension View {
 
 /// WW-0241: Blätter der Schrittliste (eines zur Zeit).
 enum FlowSheet: String, Identifiable {
-    case assign, check, handOver
+    case assign, check, handOver, withoutAnalysis
     var id: String { rawValue }
+}
+
+/// WW-0246: was nach dem Schließen der Liste „Ohne Auswertung“ geschieht.
+enum AfterFlowSheet {
+    case open(ClosetItem)
+    case scan
 }
