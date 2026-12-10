@@ -92,7 +92,10 @@ final class FotoBisInseratUITests: XCTestCase {
             // `isHittable` wirft). Kurz Ruhe lassen wie bei der Prüfung „Zurück“ (WW-0194).
             Thread.sleep(forTimeInterval: 1.0)
             step("sichtbare Knöpfe lesen nach „\(label)“")
-            let visible = app.buttons.allElementsBoundByIndex.prefix(12).filter { usable($0, in: app) }.map(\.label)
+            let visible = app.buttons.allElementsBoundByIndex.prefix(12).compactMap { element -> String? in
+                guard usable(element, in: app), let snap = try? element.snapshot() else { return nil }
+                return snap.label
+            }
             note("getippt „\(label)“; sichtbar: \(visible.joined(separator: " | "))")
             shot(app, String(format: "privat-ablauf-%02d-%@", taps.count, slug(prefix)))
             if taps.count > 20 { break }
@@ -136,17 +139,18 @@ final class FotoBisInseratUITests: XCTestCase {
         let next = app.buttons.matching(NSPredicate(format: "NOT (label IN %@)", cameraButtons)).firstMatch
         let appeared = next.waitForExistence(timeout: 150)
         let seconds = Date().timeIntervalSince(start)
-        let name = appeared ? next.label : "keiner"
+        let name = appeared ? ((try? next.snapshot())?.label ?? "weg") : "keiner"
         note(String(format: "Auslöser bis nächste Seite: %.1f s (erster Knopf: %@)", seconds, name))
     }
 
     /// Sichtbar und antippbar, ohne `isHittable` (wirft bei einem gerade verschwindenden Knopf, nicht abfangbar): vorhanden,
     /// endlicher, nicht leerer Rahmen, Mitte im Fenster.
     private func usable(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
-        guard element.exists else { return false }
-        let frame = element.frame
+        // `snapshot()` wirft einen gewöhnlichen Fehler (abfangbar), statt den Test wie `frame` oder `isHittable` zu beenden.
+        guard let snap = try? element.snapshot() else { return false }
+        let frame = snap.frame
         guard frame.minX.isFinite, frame.minY.isFinite, !frame.isEmpty else { return false }
-        let window = app.windows.firstMatch.frame
+        let window = (try? app.windows.firstMatch.snapshot())?.frame ?? .zero
         return window.isEmpty || window.contains(CGPoint(x: frame.midX, y: frame.midY))
     }
 
