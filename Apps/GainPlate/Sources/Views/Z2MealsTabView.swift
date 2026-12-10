@@ -19,6 +19,9 @@ struct Z2MealsTabView: View {
     /// Balken je Mahlzeit (Platz 1 und 2); die @AppStorage-Werte lösen das Neuzeichnen aus.
     private var previewMeals: Bool { _ = (previewMealsOld, previewMealsVariant); return Z2PreviewFlags.meals() }
     private var mealsRank2: Bool { _ = (previewMealsOld, previewMealsVariant); return Z2PreviewFlags.mealsVariant() == .rank2 }
+    /// GP-0351 (Vorschau „Zuletzt gegessen“): Abschnitt im Verbund; der Wert löst das Neuzeichnen aus.
+    @AppStorage(Z2PreviewFlags.mealsRecentKey) private var previewRecentRaw = false
+    private var previewRecent: Bool { _ = previewRecentRaw; return Z2PreviewFlags.mealsRecent() }
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     private var gate: GateState {
@@ -76,6 +79,19 @@ struct Z2MealsTabView: View {
                         }
                     }
                 }
+                // GP-0351 (Vorschau): „Zuletzt gegessen“ zwischen „Passt noch in deinen Tag“ und den Tageszeiten, nur ohne Suche.
+                let lastEaten: [Meal] = shownLastEaten
+                if !lastEaten.isEmpty {
+                    sectionTitle(T("gp294.recent"))
+                    ForEach(lastEaten) { meal in
+                        row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil,
+                            count: Z2MealsTab.count(of: meal.name, in: meals), kcal: meal.kcal) {
+                            let before: Double? = room
+                            EntryService(context: context).repeatMeal(meal)
+                            confirm(meal.name, kcal: meal.kcal, roomBefore: before)
+                        }
+                    }
+                }
                 if !shownFavorites.isEmpty {
                     sectionTitle(T("gp294.saved"))
                     ForEach(shownFavorites) { favorite in
@@ -88,7 +104,7 @@ struct Z2MealsTabView: View {
                 }
                 if !shownRecent.isEmpty {
                     // GP-0300: frühere Mahlzeiten nach Tageszeit (Verbund mit „Passt noch in deinen Tag“).
-                    ForEach(Z2MealsTab.byTimeOfDay(shownRecent)) { group in
+                    ForEach(Z2MealsTab.byTimeOfDay(byTimeSource(lastEaten))) { group in
                         sectionTitle(T(group.kind.titleKey))
                         ForEach(group.meals) { meal in
                             row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil,
@@ -114,6 +130,20 @@ struct Z2MealsTabView: View {
             .navigationTitle(T("gp294.tab"))
             .searchable(text: $query, prompt: T("gp294.search"))
         }
+    }
+
+    /// GP-0351: „Zuletzt gegessen“ (nur mit Vorschau-Schalter und ohne Suche), ohne die Gerichte unter „Passt noch“.
+    private var shownLastEaten: [Meal] {
+        guard previewRecent, query.trimmingCharacters(in: .whitespaces).isEmpty else { return [] }
+        let fitting: [Meal] = room.map { Z2MealsTab.fitting(shownRecent, room: $0) } ?? []
+        return Z2MealsRecent.lastEaten(shownRecent, excluding: fitting)
+    }
+
+    /// GP-0351: Die Tageszeiten zeigen die übrigen Gerichte, damit keins zweimal direkt untereinander steht.
+    private func byTimeSource(_ lastEaten: [Meal]) -> [Meal] {
+        guard !lastEaten.isEmpty else { return shownRecent }
+        let shown: Set<String> = Set(lastEaten.map { Z2MealsTab.key($0.name) })
+        return shownRecent.filter { !shown.contains(Z2MealsTab.key($0.name)) }
     }
 
     private var rowInsets: EdgeInsets {
