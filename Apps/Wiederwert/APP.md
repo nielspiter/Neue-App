@@ -194,3 +194,25 @@ Diese Teile sind so gebaut, dass sie sich später als Baustein in den Kern ziehe
 | Ladenhüter und Wochenrückblick | `Selling.staleSuggestion`, `Selling.week` | Erinnerung nach X Tagen, Rückblick-Karte |
 | Angebot prüfen | `BargainVerdict`, `Selling.bargainVerdict/counterOffer/resaleMargin`, `BargainView` | Kauf-Prüfung für jede Wert-App (verlangter Preis gegen Schätzung) |
 | Ehrliche Sicherheitsstufe | `Selling.confidence` (Spanne, Echtheitszweifel, Beleg vom Etikett) | Regel im Kern-Baustein `ConfidenceBadge` |
+
+## Archiv (Video 10.12.)
+
+Quelle: Video des Inhabers vom 10.12.2026 („Mein Film 12“, `wiederwert-soll-video-2026-12-10.md`). „Archiv“ heißt: aus der
+Werks-Ansicht der Testversion (neue Oberfläche an, Vorschau-Schalter ab Werk) heraus, der Code bleibt. Zuschalten im Profil
+unter „Archiv“ (nur Test-Fassungen, `PreviewPage.isAvailable`, und nur mit neuer Oberfläche). Jeder Schalter ist ab Werk aus.
+Eine Stelle im Code: `Sources/Video12.swift` (`Video12Archive.Item`). App-Store-Fassung (neue Oberfläche aus) ist unverändert.
+
+| Teil | Punkt im Video | Schalter | Zuschalten bringt zurück |
+|---|---|---|---|
+| Karte „Ein fester Satz am Ende jedes Inserats?“ auf der Übersicht | B5 | `wiederwert.archive.signatureCard` | die Karte auf der Übersicht (ab dem 3. übergebenen Teil); der feste Satz im Profil bleibt immer |
+| Abschnitte „Angaben prüfen“ und „In Wiederwert fertig, bei der Plattform ergänzen“ | B6 | `wiederwert.archive.checkSections` | die getrennten Abschnitte der Liste, die Zeile „… fehlt noch eine Angabe“ im Kopf und die Zählung, bei der diese Teile unter „Übergeben“ stehen (erste Kachel wieder „Angaben prüfen“) |
+| Reiter „Einnahmen“ | D15 | `wiederwert.archive.earningsTab` | den Reiter in der Leiste unten (und mit Vorschau „Einnahmen neu“ die antippbare Kachel „Verkauft“ im neuen Ablauf) |
+| „Einmal fragen statt jedes Mal“ mit Postleitzahl in „Börsen und Angaben“ | E19 | `wiederwert.archive.setupOnce` | Überschrift und Postleitzahl-Feld; die Postleitzahl je Börse bleibt ohnehin unter „Deine Börsen“ bzw. der Seite der Börse |
+| „Versandart im Inserat“ als eigene Zeile im Profil | E18 | `wiederwert.archive.profileShipping` | die eigene Zeile im Profil; der Unterpunkt „Versandart“ unter „Versand“ in „Börsen und Angaben“ entfällt dann |
+
+Neu ab Werk (kein Archiv, nur neue Oberfläche): Suchfeld „Teil suchen“; vier Kacheln „Angebot prüfen und einstellen“,
+„Übergeben“, „Online“, „Verkauft“ (Antippen filtert); Knopf „Angebot einstellen +“ (öffnet die Kamera, sobald es Teile gibt;
+ohne Teile bleibt „Teil fotografieren“); im Profil ganz oben jede Börse mit Zustand und Schalter „Hier verkaufe ich“
+(„Übergabe an die App“, bei eBay „Verbunden“ nur mit echter Verbindung über eBay selbst); Unterpunkt „Versandart“ nur bei
+„Mit Versand“; Frage „Festpreis oder VB“ (vorhandene Voreinstellung `BoerseSetup.negotiable`); Name im Kopf aus
+`AppName.display` mit Platz für das Logo rechts (Systemsymbol als Platzhalter).
