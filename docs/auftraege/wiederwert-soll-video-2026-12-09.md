@@ -268,3 +268,12 @@ Zurückgestellt bis zur Entscheidung des Inhabers: eigene KI-Texte für willhabe
 - Gebaut, ohne Lauf: WW-0267 (277e88eed; Übersicht und Zeilen zeigen im neuen Ablauf eigene Preise und Erlöse auch ohne Preis-Orientierung), WW-0268–0270 (1eb9c9158; Vorschau-Wahlen: Ring wie jetzt/kein Ring/Monatsvergleich, „Empfohlen: etwa X–Y €, aus der Orientierung“, „neu auswerten“ nur als ehrlicher Hinweis, weil ein echtes Neu-Auswerten gespeicherter Sachen den Kern bräuchte), WW-0274 (958ac4f54; ab Werk: „Die Auswertung schätzt … etwa %d Tage“ statt „Solche Teile brauchen meist …“, Messlatte Nr. 38).
 - In Arbeit: WW-0271 (große Schrift, echte Abschneidungen), WW-0273 (Scharfschalten Stufe A als fertiger Zweig, kein PR). WW-0272: Abgleich mit SOLL.md und Messlatte 3.1 im Soll-Abgleich nachgetragen; Pakete WW-0274–0279 angelegt.
 - Nächster Lauf (Vorschlag angenommen): 0267 + 0268–0270 + 0271 + 0274.
+
+### Nachtrag 10.12., 12:40 UTC: Bündel N+O und WW-0265 eingefügt
+
+- PR 611 → e4wcma = e0a9fa60 (WW-0257–0265). Lauf 48541571477 grün im ersten Versuch (Start 1,2 s, Auslöser bis nächste Seite 4,2 s, Maschine).
+- Hinter „Nach dem Verkauf“ (Vorschau): Ladenhüter-Hinweis mit echten Tagen, Verkaufs-Blatt mit „Andere Börse / nicht angeben“ und „verschenkt“ bei 0 €, „Verkauf zurücknehmen“ mit Rückfrage, Löschbitte je Börse mit Knopf zur Seite der Börse.
+- Hinter „Einnahmen neu“ (Vorschau): ein Durchschnitt, Cent, Währung nur aus verkauften Sachen, Liste „Verkauf eintragen“, Karte „Deine Verkäufe in Zahlen“ nur aus eigenen Eingaben; „Schnellster Verkauf“ entfernt (war nur die Zeit zwischen zwei Eingaben).
+- Ab Werk: „Alle Daten löschen“ entfernt alle geplanten und zugestellten Mitteilungen der App, außer der versprochenen Erinnerung vor Ende der Gratis-Testzeit.
+- Nächster Lauf (Go erteilt): WW-0267 + 0268–0270 + 0274 + 0271 auf e0a9fa60.
+- Vorbereitet, nicht eingefügt, kein PR: WW-0273 (Scharfschalten Stufe A). Der Kategorie-Vorschlag bleibt dabei hinter `PlatformCategory.pathsChecked = false`, bis die Pfade gegen kleinanzeigen.de und vinted.de geprüft sind (Bitte an Zugang 2 in docs/abstimmung/an-zweiten-zugang.md, 12:20 UTC; Frage an den Inhaber als Karte `z-seiten`).
