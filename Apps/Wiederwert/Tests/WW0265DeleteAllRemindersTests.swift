@@ -13,8 +13,18 @@ final class WW0265DeleteAllRemindersTests: XCTestCase {
 
     func testAbsagenVorDemLoeschen() throws {
         let views = try source("Sources/Views/OtherViews.swift")
-        let cancel = try XCTUnwrap(views.range(of: "Reminders.cancel(all.map { Selling.staleReminderID(for: $0.id) })\n        try? context.delete(model: ClosetItem.self)"))
         let start = try XCTUnwrap(views.range(of: "private func deleteAll() {"))
-        XCTAssertLessThan(start.lowerBound, cancel.lowerBound)
+        let clear = try XCTUnwrap(views.range(of: "DataReset.clearNotifications()\n        try? context.delete(model: ClosetItem.self)"))
+        XCTAssertLessThan(start.lowerBound, clear.lowerBound)
+    }
+
+    /// Die Absage läuft genau einmal über die eingesetzte Funktion (Standard: alle geplanten und zugestellten entfernen).
+    func testAbsageFunktion() throws {
+        var calls = 0
+        DataReset.clearNotifications { calls += 1 }
+        XCTAssertEqual(calls, 1)
+        let reset = try source("Sources/DataReset.swift")
+        XCTAssertTrue(reset.contains("center.removeAllPendingNotificationRequests()"))
+        XCTAssertTrue(reset.contains("center.removeAllDeliveredNotifications()"))
     }
 }

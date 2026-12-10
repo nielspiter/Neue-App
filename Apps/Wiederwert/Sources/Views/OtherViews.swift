@@ -445,9 +445,8 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
-        // WW-0265 (Ehrlichkeit, ab Werk): geplante „hat noch keinen Käufer“-Mitteilungen gehören zu den Teilen; mit absagen.
-        let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
-        Reminders.cancel(all.map { Selling.staleReminderID(for: $0.id) })
+        // WW-0265 (ab Werk): alle geplanten und zugestellten Mitteilungen der App gehören zu den eigenen Daten.
+        DataReset.clearNotifications()
         try? context.delete(model: ClosetItem.self)
         try? context.save()
         badges.reset()
