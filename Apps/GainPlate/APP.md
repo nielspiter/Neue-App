@@ -235,3 +235,6 @@ Plan-Karte und neue Reihenfolge, Bilanz-Karte Form A/B/C, Kalender-Jahresansicht
 (`gp.preview.profileVariant`), Fortschritt Gewichtsstrecke (`gp.preview.weightStrip`); alle ab Werk aus. Zeilen mit zwei
 Texten brechen bei größter Schrift um (`Z2TwoPart`), Sollbänder haben eine Kante (GP-0325/0326).
 
+**Platz 2 als Vorschau (GP-0328/0329):** Bilanz-Karte Form D „Ein Tagesbalken“ (`gp.balanceVariant` = d) und
+Mahlzeiten als Auswahl Bisher / Platz 1 / Platz 2 (`gp.preview.mealsVariant`); ab Werk Form A bzw. „Bisher“.
+

@@ -5561,7 +5561,7 @@
 /* GP-0324: preview rank 1 */
 "gp324.section" = "Rank 1 of the selection";
 "gp324.home" = "Today: rank 1";
-"gp324.meals" = "Meals: rank 1";
+"gp324.meals" = "Meals";
 "gp324.profile" = "Profile";
 "gp324.progress" = "Progress: weight strip";
 "gp324.strip.title" = "Weight";
@@ -5572,3 +5572,14 @@
 /* GP-0327: profile variants */
 "gp327.profile.rank1" = "Rank 1 (with group titles)";
 "gp327.profile.rank2" = "Rank 2 (three groups)";
+/* GP-0328: balance card form D "one day bar" */
+"gp328.open" = "Still open";
+"gp328.over" = "Above the target";
+"gp328.eaten" = "%@ kcal eaten";
+"gp328.goal" = "Target %@ kcal";
+"gp328.balance.d" = "Form D (rank 2: one day bar)";
+/* GP-0329: meals variants */
+"gp329.meals.rank1" = "Rank 1 (bar per meal)";
+"gp329.meals.rank2" = "Rank 2 (what fits the rest)";
+"gp329.banner.title" = "Still open today";
+"gp329.banner.note" = "The bar under each meal shows how much of the rest it covers.";

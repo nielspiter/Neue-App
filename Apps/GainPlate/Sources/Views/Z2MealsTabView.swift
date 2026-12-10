@@ -14,7 +14,11 @@ struct Z2MealsTabView: View {
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     @State private var query = ""
     @State private var confirmation: String?
-    @AppStorage(Z2PreviewFlags.mealsKey) private var previewMeals = false
+    @AppStorage(Z2PreviewFlags.mealsKey) private var previewMealsOld = false
+    @AppStorage(Z2PreviewFlags.mealsVariantKey) private var previewMealsVariant = ""
+    /// Balken je Mahlzeit (Platz 1 und 2); die @AppStorage-Werte lösen das Neuzeichnen aus.
+    private var previewMeals: Bool { _ = (previewMealsOld, previewMealsVariant); return Z2PreviewFlags.meals() }
+    private var mealsRank2: Bool { _ = (previewMealsOld, previewMealsVariant); return Z2PreviewFlags.mealsVariant() == .rank2 }
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     private var gate: GateState {
@@ -49,10 +53,16 @@ struct Z2MealsTabView: View {
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
                 if let room {
-                    Label(Z2Units.relabel(T("gp300.meals.room", Z2Balance.energy(room))), systemImage: "gauge.with.needle")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(style.primaryText.color)
-                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    if mealsRank2 {
+                        // GP-0329 (Vorschau „Mahlzeiten Platz 2“): großes Band „Heute noch offen“.
+                        roomBanner(room)
+                            .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    } else {
+                        Label(Z2Units.relabel(T("gp300.meals.room", Z2Balance.energy(room))), systemImage: "gauge.with.needle")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(style.primaryText.color)
+                            .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    }
                     let fitting: [Meal] = Z2MealsTab.fitting(shownRecent, room: room)
                     if !fitting.isEmpty {
                         sectionTitle(T("gp300.meals.fits"))
@@ -158,6 +168,33 @@ struct Z2MealsTabView: View {
         }
         .surfaceCard()
         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+    }
+
+    /// GP-0329: Band „Heute noch offen“ mit großer Zahl und kurzer Erklärung des Balkens.
+    private func roomBanner(_ room: Double) -> some View {
+        VStack(alignment: .leading, spacing: style.spacing.xs) {
+            Text(T("gp329.banner.title"))
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(style.secondaryText.color)
+            HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
+                Text(Z2Balance.energy(room))
+                    .font(.system(.largeTitle, design: style.numberDesign).weight(.bold))
+                    .monospacedDigit()
+                    .foregroundColor(style.primaryText.color)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Text(Z2Units.relabel(T("gp291.unit")))
+                    .font(.headline)
+                    .foregroundColor(style.secondaryText.color)
+            }
+            Text(T("gp329.banner.note"))
+                .font(.footnote)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
     }
 
     /// Bestätigung mit dem neuen Rest (vorher frei minus diese Mahlzeit), unabhängig davon, wann die Liste nachlädt.
