@@ -20,6 +20,7 @@ struct Z2BalanceCard: View {
             case .a: overview
             case .b: twoPages
             case .c: scale
+            case .d: dayBar
             }
         }
         .accessibilityElement(children: .combine)
@@ -114,6 +115,64 @@ struct Z2BalanceCard: View {
             }
             activityList
         }
+    }
+
+    // MARK: D „Ein Tagesbalken“ (GP-0328, Platz 2 der Startseite, Satz B)
+
+    /// Große Zahl „noch offen“ (bzw. „über dem Ziel“), ein Balken aus den drei Nährwerten (kcal-Anteile am Ziel),
+    /// darunter gegessen und Ziel, die Nährwerte und die Bewegung. Lage immer mit Wort (`deltaLabel`), nicht nur Farbe.
+    private var dayBar: some View {
+        VStack(alignment: .leading, spacing: style.spacing.m) {
+            Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
+                Text(T(values.delta >= 0 ? "gp328.open" : "gp328.over"))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(style.secondaryText.color)
+                    .accessibilityAddTraits(.isHeader)
+            } trailing: {
+                deltaLabel
+            }
+            HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
+                Text(number(abs(values.delta), approx: values.hasEstimates))
+                    .font(.system(size: bigNumber, weight: .bold, design: style.numberDesign))
+                    .foregroundColor(style.primaryText.color)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Text(Z2Units.relabel(T("gp291.unit")))
+                    .font(.headline)
+                    .foregroundColor(style.secondaryText.color)
+            }
+            segmentBar
+            Z2TwoPart(minGap: style.spacing.s) {
+                Text(Z2Units.relabel(T("gp328.eaten", number(values.eaten))))
+            } trailing: {
+                Text(Z2Units.relabel(T("gp328.goal", number(values.goal))))
+            }
+            .font(.caption)
+            .foregroundColor(style.secondaryText.color)
+            macroBars
+            activityLine
+        }
+        .surfaceCard()
+    }
+
+    /// Ein Balken: Eiweiß, Kohlenhydrate und Fett als kcal-Anteile am Tagesziel, in ihren Farben; Rest grau.
+    private var segmentBar: some View {
+        let shares: [(SurfaceMacro, Double)] = Z2Balance.macroShares(values)
+        return GeometryReader { geo in
+            HStack(spacing: 0) {
+                ForEach(shares, id: \.0) { item in
+                    Rectangle()
+                        .fill(style.accent(for: item.0).color)
+                        .frame(width: geo.size.width * item.1)
+                }
+                Spacer(minLength: 0)
+            }
+            .background(style.cardBorder.color)
+            .clipShape(Capsule())
+        }
+        .frame(height: barHeight * 1.4)
+        .accessibilityHidden(true)
     }
 
     // MARK: C „Waage“

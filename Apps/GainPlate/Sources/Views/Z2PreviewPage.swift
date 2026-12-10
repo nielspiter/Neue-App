@@ -28,7 +28,7 @@ struct Z2PreviewPage: View {
     @AppStorage(Z2Balance.variantKey) private var balanceVariant = Z2Balance.Variant.a.rawValue
     @AppStorage(Z2CalendarZoom.yearKey) private var calendarYear = false
     @AppStorage(Z2PreviewFlags.homeKey) private var home = false
-    @AppStorage(Z2PreviewFlags.mealsKey) private var meals = false
+    @AppStorage(Z2PreviewFlags.mealsVariantKey) private var mealsVariant = Z2PreviewFlags.MealsVariant.standard.rawValue
     @AppStorage(Z2PreviewFlags.profileVariantKey) private var profileVariant = Z2PreviewFlags.ProfileVariant.standard.rawValue
     @AppStorage(Z2PreviewFlags.weightStripKey) private var weightStrip = false
 
@@ -47,7 +47,12 @@ struct Z2PreviewPage: View {
             // GP-0321 bis GP-0324: Bildschirme nach Platz 1 der Auswahl.
             Section {
                 Toggle(T("gp324.home"), isOn: $home)
-                Toggle(T("gp324.meals"), isOn: $meals)
+                // GP-0329: Mahlzeiten als Auswahl Bisher / Platz 1 / Platz 2.
+                Picker(T("gp324.meals"), selection: $mealsVariant) {
+                    ForEach(Z2PreviewFlags.MealsVariant.allCases, id: \.rawValue) { item in
+                        Text(T(item.titleKey)).tag(item.rawValue)
+                    }
+                }
                 // GP-0327: Profil als Auswahl Bisher / Platz 1 / Platz 2.
                 Picker(T("gp324.profile"), selection: $profileVariant) {
                     ForEach(Z2PreviewFlags.ProfileVariant.allCases, id: \.rawValue) { item in
@@ -67,6 +72,7 @@ struct Z2PreviewPage: View {
                     Text(T("gp317.balance.a")).tag(Z2Balance.Variant.a.rawValue)
                     Text(T("gp317.balance.b")).tag(Z2Balance.Variant.b.rawValue)
                     Text(T("gp317.balance.c")).tag(Z2Balance.Variant.c.rawValue)
+                    Text(T("gp328.balance.d")).tag(Z2Balance.Variant.d.rawValue)
                 }
                 Toggle(T("gp317.year"), isOn: $calendarYear)
             }
@@ -76,6 +82,8 @@ struct Z2PreviewPage: View {
         .onAppear {
             let shown: Z2PreviewFlags.ProfileVariant = Z2PreviewFlags.profileVariant()
             if profileVariant != shown.rawValue { profileVariant = shown.rawValue }
+            let meals: Z2PreviewFlags.MealsVariant = Z2PreviewFlags.mealsVariant()
+            if mealsVariant != meals.rawValue { mealsVariant = meals.rawValue }
         }
         .navigationBarTitleDisplayMode(.inline)
     }

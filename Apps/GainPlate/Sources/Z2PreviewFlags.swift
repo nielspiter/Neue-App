@@ -13,7 +13,29 @@ enum Z2PreviewFlags {
     static let weightStripKey = "gp.preview.weightStrip"
 
     static func home(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: homeKey) }
-    static func meals(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: mealsKey) }
+    /// Balken je Mahlzeit: in Platz 1 und Platz 2 der Mahlzeiten.
+    static func meals(defaults: UserDefaults = .standard) -> Bool { mealsVariant(defaults: defaults) != .standard }
+
+    /// GP-0329: Mahlzeiten in der Vorschau als Auswahl Bisher / Platz 1 / Platz 2 („Was passt in den Rest“, Satz B:
+    /// großes Band „Heute noch offen“ oben, Balken je Mahlzeit). Ein früher gesetzter Schalter zählt als Platz 1.
+    enum MealsVariant: String, CaseIterable {
+        case standard, rank1, rank2
+
+        var titleKey: String {
+            switch self {
+            case .standard: return "gp318.look.current"
+            case .rank1: return "gp329.meals.rank1"
+            case .rank2: return "gp329.meals.rank2"
+            }
+        }
+    }
+
+    static let mealsVariantKey = "gp.preview.mealsVariant"
+
+    static func mealsVariant(defaults: UserDefaults = .standard) -> MealsVariant {
+        if let raw = defaults.string(forKey: mealsVariantKey), let variant = MealsVariant(rawValue: raw) { return variant }
+        return defaults.bool(forKey: mealsKey) ? .rank1 : .standard
+    }
     /// „Profil: Platz 1“ aktiv (Gruppentitel). Seit GP-0327 eine der drei Profil-Fassungen der Vorschau.
     static func profileGroups(defaults: UserDefaults = .standard) -> Bool { profileVariant(defaults: defaults) == .rank1 }
 

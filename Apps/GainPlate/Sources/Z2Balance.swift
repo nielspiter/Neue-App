@@ -14,7 +14,8 @@ import Foundation
 /// Bilanz (dort bleibt die ruhige Karte ohne Zahlen).
 enum Z2Balance {
     enum Variant: String, CaseIterable {
-        case a, b, c
+        /// a „Alles auf einen Blick“, b „Zwei Seiten“, c „Waage“, d „Ein Tagesbalken“ (GP-0328, Platz 2 der Auswahl).
+        case a, b, c, d
     }
 
     /// Test-Schalter (Einstellungen für Tests und Bildschirmfotos, z. B. `-gp.balanceVariant b`).
@@ -116,6 +117,18 @@ enum Z2Balance {
                       fatGoal: summary.targetAmount(.fat),
                       burned: burned, steps: steps.flatMap { $0.isFinite && $0 > 0 ? Int($0.rounded()) : nil },
                       activities: activities, isBudget: summary.isBudget, hasEstimates: summary.hasEstimates)
+    }
+
+    /// GP-0328: kcal-Anteile der drei Nährwerte am Tagesziel (4/4/9 kcal je g), zusammen höchstens 1.
+    static func macroShares(_ values: Values) -> [(SurfaceMacro, Double)] {
+        guard values.goal > 0 else { return [] }
+        let raw: [(SurfaceMacro, Double)] = [(.protein, values.protein * 4), (.carbs, values.carbs * 4), (.fat, values.fat * 9)]
+        var left: Double = 1
+        return raw.map { macro, kcal in
+            let share: Double = min(max(kcal / values.goal, 0), left)
+            left -= share
+            return (macro, share)
+        }
     }
 
     /// Energie als Zahl in der gewählten Einheit (kcal oder kJ, `Z2Units`).

@@ -5561,7 +5561,7 @@
 /* GP-0324: Vorschau Platz 1 */
 "gp324.section" = "Platz 1 der Auswahl";
 "gp324.home" = "Heute: Platz 1";
-"gp324.meals" = "Mahlzeiten: Platz 1";
+"gp324.meals" = "Mahlzeiten";
 "gp324.profile" = "Profil";
 "gp324.progress" = "Fortschritt: Gewichtsstrecke";
 "gp324.strip.title" = "Gewicht";
@@ -5572,3 +5572,14 @@
 /* GP-0327: Profil-Fassungen */
 "gp327.profile.rank1" = "Platz 1 (mit Gruppentiteln)";
 "gp327.profile.rank2" = "Platz 2 (drei Gruppen)";
+/* GP-0328: Bilanz-Karte Form D „Ein Tagesbalken“ */
+"gp328.open" = "Noch offen";
+"gp328.over" = "Über dem Ziel";
+"gp328.eaten" = "%@ kcal gegessen";
+"gp328.goal" = "Ziel %@ kcal";
+"gp328.balance.d" = "Form D (Platz 2: ein Tagesbalken)";
+/* GP-0329: Mahlzeiten-Fassungen */
+"gp329.meals.rank1" = "Platz 1 (Balken je Mahlzeit)";
+"gp329.meals.rank2" = "Platz 2 (was passt in den Rest)";
+"gp329.banner.title" = "Heute noch offen";
+"gp329.banner.note" = "Der Balken unter jeder Mahlzeit zeigt, wie viel vom Rest sie deckt.";
