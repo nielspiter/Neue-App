@@ -1315,3 +1315,10 @@
 "handover.queue.none" = "No checked ad is waiting. First check your ads at the step “Check ads”.";
 "labs.area" = "Name of this area";
 "labs.area.note" = "To read the names in the app: suggestions from the drafts. Applies everywhere after restarting the app. By default the current name stays.";
+/* WW-0217–0219: flow without getting stuck (preview) */
+"ads.queue.start" = "Check one after another (%d)";
+"ads.queue.skip" = "Skip this one";
+"ads.queue.done" = "Done: all ads in this round have been reviewed.";
+"ads.queue.allChecked" = "All ads are checked.";
+"ads.queue.handOver" = "Hand over now";
+"ads.confirm.next" = "Confirm and next";

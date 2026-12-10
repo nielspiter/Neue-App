@@ -70,6 +70,9 @@ struct StartOverviewCard: View {
                     Text(StartNumbers.action(step)).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.primary)
+            } else if step == .handOver, counts.toHandOver > 0, PreviewFlag.ads.isOn {
+                // WW-0218: Geprüfte Anzeigen lassen sich übergeben, auch wenn noch andere zu prüfen sind.
+                TextButton(StartNumbers.action(step), systemImage: "arrow.right") { onStep(step) }
             }
         }
     }

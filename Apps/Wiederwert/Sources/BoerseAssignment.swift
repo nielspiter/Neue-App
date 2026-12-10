@@ -17,6 +17,8 @@ struct BoerseAssignment: Equatable {
     var cells: Set<BoardCell> = []
     /// Sache → Börsen, bei denen sie schon ist (nie neu zuordnen).
     var alreadyOn: [UUID: Set<Boerse.ID>] = [:]
+    /// WW-0217: Sache → Börsen mit schon vorbereiteter oder übergebener Anzeige (bleibt, wird nicht neu angelegt).
+    var existing: [UUID: Set<Boerse.ID>] = [:]
 
     /// Was am Ende gilt: bei „Alle auf alle“ jede Sache auf jede gewählte Börse, sonst die gewählten Felder.
     var effectiveCells: Set<BoardCell> {
@@ -31,13 +33,19 @@ struct BoerseAssignment: Equatable {
         return Boerse.ID.allCases.filter { chosen.contains($0) }
     }
 
+    /// WW-0217: Sachen, für die es überhaupt noch eine freie gewählte Börse gibt. Ist eine Sache schon überall online oder
+    /// verkauft, sperrt sie „OK“ nicht (vorher blieb „OK“ dann für immer grau, Ablauf-Prüfung 10.12.).
+    var assignableItems: [UUID] {
+        items.filter { id in boersen.contains { !(alreadyOn[id]?.contains($0) ?? false) } }
+    }
+
     /// Sachen ohne jede (neue) Börse – solange es welche gibt, ist „OK“ gesperrt.
-    var incompleteItems: [UUID] { items.filter { boersen(for: $0).isEmpty } }
+    var incompleteItems: [UUID] { assignableItems.filter { boersen(for: $0).isEmpty } }
 
-    var canConfirm: Bool { !items.isEmpty && incompleteItems.isEmpty }
+    var canConfirm: Bool { !assignableItems.isEmpty && incompleteItems.isEmpty }
 
-    /// Zahl der Anzeigen, die „OK“ anlegt.
-    var adCount: Int { effectiveCells.count }
+    /// Zahl der Anzeigen, die „OK“ neu anlegt (WW-0217: ohne schon vorbereitete).
+    var adCount: Int { effectiveCells.filter { !(existing[$0.itemID]?.contains($0.boerse) ?? false) }.count }
 
     /// Beim Wechsel zu „Einzeln“ übernimmt die Tafel den bisherigen Stand (nichts geht verloren).
     mutating func switchTo(_ newMode: Mode) {
@@ -54,6 +62,9 @@ struct BoerseAssignment: Equatable {
         BoerseAssignment(mode: .allOnAll, items: items.map(\.id), boersen: Boerse.ID.allCases.filter { boersen.contains($0) },
                          alreadyOn: Dictionary(uniqueKeysWithValues: items.map { item in
                              (item.id, Set(Boerse.ID.allCases.filter { item.isAlreadyOn($0) }))
+                         }),
+                         existing: Dictionary(uniqueKeysWithValues: items.map { item in
+                             (item.id, Set(Boerse.ID.allCases.filter { item.listing(on: $0) != nil }))
                          }))
     }
 

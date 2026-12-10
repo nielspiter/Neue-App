@@ -108,6 +108,16 @@ struct StackView: View {
 
     /// WW-0210: Knopf des Schritts, der dran ist. „Anzeigen prüfen“ und „Übergeben“ führen bis zur neuen Ansicht „Anzeige je
     /// Börse“ (nach der Wahl des Inhabers) in die heutige Häkchen-Tafel.
+    /// WW-0218: Mit Vorschau „Anzeige je Börse“ zählt „geprüft“ wie der Durchlauf „Übergeben“ (aktuelle Werte geprüft).
+    private var flowCounts: FlowCounts {
+        guard PreviewFlag.ads.isOn else { return FlowSteps.counts(items: items, pendingPhotos: pendingPhotos) }
+        let setup = BoerseSetup.load()
+        let price = showPrice
+        return FlowSteps.counts(items: items, pendingPhotos: pendingPhotos) { item, id in
+            item.adIsChecked(boerse: Boerse.find(id), setup: setup, showPrice: price)
+        }
+    }
+
     private func startStep(_ step: FlowStep) {
         switch step {
         case .photos: onScan()
@@ -127,7 +137,7 @@ struct StackView: View {
                     // WW-0210: neue Startseite (Zahlen und Schrittliste) hinter `NewFlow`; Liste und Filter bleiben darunter.
                     if NewFlow.isOn {
                         StartOverviewCard(overview: StandOverview.make(items),
-                                          counts: FlowSteps.counts(items: items, pendingPhotos: pendingPhotos),
+                                          counts: flowCounts,
                                           currency: cache.current.confirmedCurrency, showValues: showPrice,
                                           onStep: startStep)
                     } else {
@@ -213,7 +223,11 @@ struct StackView: View {
             }
             // WW-0212: „Anzeige je Börse prüfen und ändern“ (nur Vorschau).
             .sheet(isPresented: $showAdReview) {
-                AdReviewListSheet(items: items)
+                AdReviewListSheet(items: items) {
+                    // WW-0218: Am Ende des Prüfens direkt weiter zum Übergeben.
+                    showAdReview = false
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showHandOver = true }
+                }
             }
             .sheet(isPresented: $showHandOver) {
                 HandOverQueueSheet(items: items)

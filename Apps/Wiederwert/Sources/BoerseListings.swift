@@ -144,8 +144,15 @@ extension ClosetItem {
     /// WW-0085: Häkchen „eingestellt“ (WW-0071) auch als Anzeige festhalten, mit Zeitpunkt. Die bisherigen Felder bleiben
     /// unverändert in Gebrauch; die Anzeigen kommen nur dazu.
     func recordListed(_ id: Boerse.ID, listed: Bool, now: Date) {
-        listings = listed ? BoerseListings.setting(listings, id, status: .listed, now: now)
-                          : BoerseListings.removing(listings, id)
+        if listed {
+            listings = BoerseListings.setting(listings, id, status: .listed, now: now)
+        } else if let current = listing(on: id), current.draft != nil {
+            // WW-0219: Häkchen zurückgenommen, die Anzeige je Börse (eigene Werte, „geprüft“, übergebene Werte) bleibt.
+            listings = BoerseListings.setting(listings, id, status: current.handedOverValues == nil ? .prepared : .handedOver,
+                                              now: now)
+        } else {
+            listings = BoerseListings.removing(listings, id)
+        }
     }
 
     /// WW-0194: Erstes Feld kopiert und Börse geöffnet → „An <Börse> übergeben“ (nur wenn noch nichts Weiteres bekannt ist).
