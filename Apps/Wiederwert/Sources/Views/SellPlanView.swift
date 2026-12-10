@@ -174,7 +174,8 @@ struct SellPlanView: View {
             if SaleHonest.isGiveaway(soldPrice: item.soldPrice, on: PreviewFlag.after.isOn) { return T("plan.header.given") }
             return T("plan.header.sold", Money.format(item.soldPrice, currency: currency))
         }
-        if showPrice, let entry = Selling.stackPrice(of: item) {
+        // WW-0267: im neuen Ablauf der eigene Preis auch ohne Preis-Orientierung (wie Übersicht und Zeile).
+        if showPrice || NewFlow.isOn, let entry = Selling.stackPrice(of: item) {
             // „Inseriert“ steht erst da, wenn der Verkäufer das Inserat als online bestätigt hat.
             return T(item.stage >= .listed ? "plan.header.asking" : "plan.header.priced", Money.format(entry.price, currency: currency), marketName)
         }
