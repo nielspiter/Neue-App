@@ -356,6 +356,7 @@ struct SellPlanView: View {
 
     private func waitingStep(_ analysis: ResaleAnalysis) -> some View {
         let days = item.listedAt.map { Calendar.current.dateComponents([.day], from: $0, to: .now).day ?? 0 } ?? 0
+        // WW-0274 (Nr. 38, ab Werk): Die Tageszahl ist eine Schätzung der Auswertung, keine Marktzahl; die Texte sagen das.
         let expected = analysis.markets.first { $0.marketplace == item.marketplace }?.sellDays ?? 14
         let estimate = Selling.estimate(for: analysis, marketplace: item.marketplace)
         let suggestion = Selling.priceDropSuggestion(askingPrice: item.askingPrice, floor: estimate.low)
