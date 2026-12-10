@@ -403,6 +403,8 @@ struct AfterEditCard: View {
 
 /// „Einnahmen neu“ (Entwurf „Drei Töpfe“, Teil Erlös): Rechnung aus eigenen Angaben, je Börse mit Herkunft, schnellster
 /// Verkauf nur mit beiden Zeitpunkten. Der Sparziel-Ring darüber bleibt (Entscheidung des Inhabers steht aus).
+/// WW-0261/0262: Beträge mit Cent (eine Rundung für die Seite), Währung aus `EarningsOne.currency`; ohne gespeichertes Ziel
+/// steht die Karte oben.
 struct EarningsLedgerCard: View {
     let ledger: EarningsLedger
     let currency: String
@@ -410,15 +412,15 @@ struct EarningsLedgerCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(T("earn2.title")).textRole(.bodyStrong).accessibilityAddTraits(.isHeader)
-            Text(T("earn2.total", ledger.soldCount, Money.format(ledger.revenue, currency: currency)))
+            Text(T("earn2.total", ledger.soldCount, EarningsOne.money(ledger.revenue, code: currency)))
                 .fixedSize(horizontal: false, vertical: true)
             if let average = ledger.averagePerItem {
-                Text(T("earn2.average", Money.format(average, currency: currency))).fixedSize(horizontal: false, vertical: true)
+                Text(T("earn2.average", EarningsOne.money(average, code: currency))).fixedSize(horizontal: false, vertical: true)
             }
             ForEach(ledger.perBoerse, id: \.boerse) { row in
                 let name = Boerse.ID(rawValue: row.boerse).map { Boerse.find($0).name } ?? T("earn2.unknownBoerse")
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(T("earn2.boerse", name, Money.format(row.revenue, currency: currency)))
+                    Text(T("earn2.boerse", name, EarningsOne.money(row.revenue, code: currency)))
                         .fixedSize(horizontal: false, vertical: true)
                     Text(row.fromBoerse == row.count ? T("earn2.source.boerse", name)
                          : row.fromBoerse > 0 ? T("earn2.source.mixed", name) : T("earn2.source.user"))
@@ -426,9 +428,8 @@ struct EarningsLedgerCard: View {
                 }
                 .accessibilityElement(children: .combine)
             }
-            if let fastest = ledger.fastest {
-                Text(fastest.days == 0 ? T("earn2.fastest.sameDay") : fastest.days == 1 ? T("earn2.fastest.oneDay") : T("earn2.fastest", fastest.days)).fixedSize(horizontal: false, vertical: true)
-            }
+            // WW-0264 (Soll D): kein „Schnellster Verkauf: nach n Tagen“ mehr. Das war nur die Zeit zwischen zwei Eingaben,
+            // keine Verkaufsdauer; die Karte „Deine Verkäufe in Zahlen“ sagt das ehrlich und mit Anzahl.
             Text(T("earn2.note")).textRole(.note).foregroundStyle(Color.quietText).fixedSize(horizontal: false, vertical: true)
         }
         .padding(16)
