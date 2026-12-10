@@ -15,6 +15,8 @@ struct RootView: View {
     @State private var rootSheet: RootSheet?
     /// WW-0237: „Neues Foto“ an der Grenze: Sobald die Kamera zu ist, zeigt das Blatt die Grenze (statt der Liste).
     @State private var pendingCap: AnalysisStart?
+    /// WW-0253: In der Kamera „Aus der Mediathek wählen“ getippt: nach dem Schließen „Fotos sortieren“ öffnen.
+    @State private var pendingLibrary = false
     private var capReached: AnalysisStart? {
         get { if case .cap(let start)? = rootSheet { return start }; return nil }
         nonmutating set {
@@ -98,7 +100,7 @@ struct RootView: View {
         .task(id: core.purchases.hasAccess) { await WiederwertTrial.refresh() }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<ResaleAnalysis, ItemResultView>(
-                config: AppRecipe.scanConfig(answers: OnboardingStore.load()),
+                config: withLibraryEntry(AppRecipe.scanConfig(answers: OnboardingStore.load())),
                 // WW-0111: Fotos eines sortierten Artikels aus dem Fotostapel statt der Kamera (sonst leer wie bisher).
                 presetImages: scanPreset,
                 // W-14: Als Gratis-Teil zählt nur ein brauchbares, echtes Ergebnis. Bei Netz-, Guthaben- oder Dienstfehlern
@@ -167,19 +169,32 @@ struct RootView: View {
                 // WW-0237: An der Grenze endet die Folge hier, auch wenn diese Sache fertig wurde.
                 photoSequence = pendingCap != nil ? nil
                     : PhotoSequence.after(photoSequence, finished: finished, remaining: photoStack.count)
+                let endedNow = PhotoSequence.end(before: before, after: photoSequence, finished: finished,
+                                                 remaining: photoStack.count) != nil
                 if let end = PhotoSequence.end(before: before, after: photoSequence, finished: finished,
                                                remaining: photoStack.count) {
-                    if sequenceEnd == nil { sequenceEnd = end }
-                    Announce.sayAfterTransition(sequenceEnd?.text ?? end.text)
+                    // WW-0254: Hielt die Folge an, weil nichts Freies mehr da ist, den echten Grund nennen.
+                    let reason: PhotoSequence.End = {
+                        if case .stopped(let remaining) = end, !core.gate.canScan { return .freeUsed(remaining: remaining) }
+                        return end
+                    }()
+                    if sequenceEnd == nil { sequenceEnd = reason }
+                    Announce.sayAfterTransition(sequenceEnd?.text ?? reason.text)
                 }
                 sequenceEntry = nil
                 // WW-0117: Ohne brauchbares Ergebnis (Fehler, Abbruch) bleibt der Artikel an seiner Stelle.
                 activePhotoEntry = nil
-                if pendingCap == nil, !photoStack.isEmpty {
+                // WW-0254: Auch bei leerer Liste öffnen, wenn die Folge mit einem Satz endete (sonst sah man „Fertig“ nicht).
+                if pendingCap == nil, !photoStack.isEmpty || endedNow {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showPhotoStack = true }
                 }
             }
             if !open { showPendingCap() }
+            if !open, pendingLibrary {
+                pendingLibrary = false
+                // Das Blatt braucht die geschlossene Kamera (wie `showPendingCap`).
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showPhotoStack = true }
+            }
         }
         .onChange(of: showBargain) { _, open in if !open { showPendingCap() } }
         .onChange(of: showPhotoStack) { _, open in if !open { photoStackUnreadable = nil } }  // WW-0166
@@ -195,11 +210,15 @@ struct RootView: View {
                             sequence: photoSequence,
                             sequenceEnd: sequenceEnd,
                             sequenceLeft: core.purchases.hasAccess
-                                ? FairCap.left(inTrial: WiederwertTrial.isInTrial, usage: AnalysisQuota.standard.usage()) : nil,
+                                ? FairCap.left(inTrial: WiederwertTrial.isInTrial, usage: AnalysisQuota.standard.usage())
+                                : core.gate.freeScansLeft + core.gate.paidScansLeft,  // WW-0254: auch ohne Abo vorher sagen
                             onAnalyzeAll: NewFlow.isOn ? { startSequence() } : nil,
                             onSequenceNext: { if let next = photoStack.first { startEntry(next) } else { photoSequence = nil } },
                             onSequenceStop: { photoSequence = nil },
-                            onSequenceEndSeen: { sequenceEnd = nil },
+                            onSequenceEndSeen: {
+                                sequenceEnd = nil
+                                if photoStack.isEmpty { showPhotoStack = false }  // WW-0254: leere Liste mit „Fertig“ schließen
+                            },
                             onAnalyze: { entry in startEntry(entry) })
             }
         }
@@ -350,6 +369,18 @@ struct RootView: View {
         if photoSequence != nil, !scanPreset.isEmpty, !photoStack.isEmpty { sequenceEnd = .capReached(remaining: photoStack.count) }
         pendingCap = start
         close()
+    }
+
+    /// WW-0253 (erste fünf Minuten): Im neuen Ablauf führt die Kamera mit einem Tipp zu „Fotos sortieren“ (vorher: Kamera
+    /// schließen, dann „Aus der Mediathek wählen“). Nicht, wenn die Kamera schon Fotos einer Sache auswertet.
+    private func withLibraryEntry(_ base: ScanFlowConfig) -> ScanFlowConfig {
+        guard NewFlow.isOn, scanPreset.isEmpty else { return base }
+        var config = base
+        config.alternateEntries.append(AlternateEntry(title: T("camera.sortSeveral"), systemImage: "photo.stack") {
+            pendingLibrary = true
+            showScan = false
+        })
+        return config
     }
 
     /// WW-0237: Nach dem Schließen der Kamera die vorgemerkte Grenze zeigen (das Blatt braucht die geschlossene Kamera).

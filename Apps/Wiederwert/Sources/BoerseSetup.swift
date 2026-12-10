@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Paket WW-0070 (Einstell-Assistent Etappe 1a): einmalige Einrichtung beim Weitergeben (nicht beim App-Start);
 /// seit WW-0163 erst beim dritten Mal, vorher gilt die Vorauswahl des Landes.
@@ -25,8 +26,19 @@ struct BoerseSetup: Equatable {
     enum Step: CaseIterable { case zip, shipping, negotiable, finish }
 
     /// Neue Einrichtung für ein Land: Börsen vorausgewählt, sonst nichts beantwortet.
-    static func fresh(country: BoerseCountry, shipping: ShippingChoice = .unset) -> BoerseSetup {
-        BoerseSetup(chosen: ordered(Boerse.preselected(for: country)), zip: "", ships: ships(from: shipping), negotiable: nil)
+    /// WW-0252: `answered` = Antwort „Wo verkaufst du schon?“ aus dem Fragebogen (nur im neuen Ablauf übergeben). Es zählen
+    /// nur Börsen dieses Landes; bleibt keine (übersprungen, „keine“, andere Länder), gilt die Vorauswahl des Landes.
+    static func fresh(country: BoerseCountry, shipping: ShippingChoice = .unset, answered: [String] = []) -> BoerseSetup {
+        let local = Boerse.preselected(for: country)
+        let fromAnswers = answered.compactMap { Boerse.ID(rawValue: $0) }.filter { local.contains($0) }
+        return BoerseSetup(chosen: ordered(fromAnswers.isEmpty ? local : fromAnswers), zip: "", ships: ships(from: shipping),
+                           negotiable: nil)
+    }
+
+    /// WW-0252: Börsen aus dem Fragebogen nur im neuen Ablauf (sonst bleibt der Weg ab Werk unverändert).
+    static func answeredMarkets(defaults: UserDefaults, newFlow: Bool? = nil) -> [String] {
+        guard newFlow ?? NewFlow.enabled(defaults: defaults, surfaceOn: NewSurface.isOn) else { return [] }
+        return OnboardingStore.load().list("markets")
     }
 
     // MARK: Speichern und Laden (nur lokal)
@@ -72,7 +84,9 @@ struct BoerseSetup: Equatable {
     /// Gespeicherte Einrichtung; vor dem ersten Speichern die Vorauswahl für das Land.
     static func load(defaults: UserDefaults = .standard, country: BoerseCountry = .current) -> BoerseSetup {
         let shipping = ShippingChoice(rawValue: defaults.string(forKey: Selling.shippingKey) ?? "") ?? .unset
-        guard isDone(defaults: defaults) else { return fresh(country: country, shipping: shipping) }
+        guard isDone(defaults: defaults) else {
+            return fresh(country: country, shipping: shipping, answered: answeredMarkets(defaults: defaults))
+        }
         let stored = (defaults.string(forKey: chosenKey) ?? "").split(separator: ",").compactMap { Boerse.ID(rawValue: String($0)) }
         let answer = defaults.string(forKey: negotiableKey)
         let negotiable: Bool? = answer == "yes" ? true : (answer == "no" ? false : nil)

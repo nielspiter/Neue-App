@@ -18,7 +18,7 @@ final class WW0237SequenceEndTests: XCTestCase {
     }
 
     func testHeuteNoch() {
-        XCTAssertNil(PhotoSequence.leftNote(left: nil, count: 5), "ohne Abo keine Zahl")
+        XCTAssertNil(PhotoSequence.leftNote(left: nil, count: 5), "keine Zahl übergeben: nichts sagen")
         XCTAssertNil(PhotoSequence.leftNote(left: 8, count: 5), "reicht: nichts sagen")
         XCTAssertNotNil(PhotoSequence.leftNote(left: 3, count: 5))
     }

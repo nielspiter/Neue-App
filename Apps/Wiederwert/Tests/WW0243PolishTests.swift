@@ -26,7 +26,7 @@ final class WW0243PolishTests: XCTestCase {
 
     func testAnsagen() throws {
         XCTAssertTrue(try read("Sources/Views/BoersenProfileViews.swift").contains("Announce.say(T(\"prefs.reverted\"))"))
-        XCTAssertTrue(try read("Sources/Views/PreviewFlowViews.swift").contains("Announce.sayAfterTransition(T(\"handover.queue.finished\"))"))
+        XCTAssertTrue(try read("Sources/Views/PreviewFlowViews.swift").contains("Announce.sayAfterTransition(AdQueue.handOverEnd(queue: queue, items: items))"))
         for key in ["boerse.assist.lead.noPhoto", "prefs.reverted", "handover.queue.finished"] {
             XCTAssertNotEqual(T(key), key, "Text fehlt: \(key)")
         }

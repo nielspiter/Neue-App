@@ -26,11 +26,12 @@ enum BoerseDrafts {
 
     /// Vorschlag für diese Börse aus den Angaben der Sache und den festen Angaben der Börse.
     static func proposal(for item: ClosetItem, boerse: Boerse, setup base: BoerseSetup, preferences: BoerseDefaults,
-                         showPrice: Bool, confirmed: Set<String>, newSurface: Bool = NewSurface.isOn) -> [BoerseStep] {
+                         showPrice: Bool, confirmed: Set<String>, newSurface: Bool = NewSurface.isOn,
+                         newFlow: Bool = NewFlow.isOn) -> [BoerseStep] {
         guard let facts = BoerseAssistant.facts(for: item, boerse: boerse, setup: setup(base, with: preferences),
                                                 showPrice: showPrice, confirmed: confirmed, shipping: preferences.shipping,
                                                 newSurface: newSurface, carrier: preferences.carrier,
-                                                signature: preferences.signature) else { return [] }
+                                                signature: preferences.signature, newFlow: newFlow) else { return [] }
         return BoerseAssistant.steps(for: boerse, facts: facts)
     }
 
