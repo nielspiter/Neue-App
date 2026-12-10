@@ -86,4 +86,21 @@ final class WW0252FirstMinutesTests: XCTestCase {
         XCTAssertTrue(root.contains("if case .stopped(let remaining) = end, !core.gate.canScan { return .freeUsed(remaining: remaining) }"))
         XCTAssertFalse(T("photoStack.seq.free").contains("Netz"))
     }
+
+    /// WW-0255: Im neuen Ablauf geht der eigene Preis auch mit ausgeschalteter Preisorientierung in die Anzeige; ab Werk nicht.
+    func testEigenerPreisUnabhaengigVomSchalter() throws {
+        let setup = BoerseSetup(chosen: [.vinted], zip: "", ships: true, negotiable: nil)
+        let prefs = BoerseDefaults(shippingRaw: ShippingChoice.both.rawValue, carrier: "", zip: "", negotiable: nil, signature: "")
+        let thing = try item()
+        thing.askingPrice = 35
+        thing.priceOrigin = PriceOrigin.own.rawValue
+        func hasPrice(newFlow: Bool) -> Bool {
+            BoerseDrafts.proposal(for: thing, boerse: Boerse.find(.vinted), setup: setup, preferences: prefs, showPrice: false,
+                                  confirmed: [], newSurface: true, newFlow: newFlow).contains { $0.field == .price }
+        }
+        XCTAssertTrue(hasPrice(newFlow: true), "neuer Ablauf: eigener Preis geht immer mit")
+        XCTAssertFalse(hasPrice(newFlow: false), "ab Werk unverändert")
+        thing.priceOrigin = PriceOrigin.orientation.rawValue
+        XCTAssertFalse(hasPrice(newFlow: true), "nur vorgewählt: nie")
+    }
 }
