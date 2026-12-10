@@ -248,3 +248,5 @@ schemes:
     test:
       targets:
         - GainPlateUITests
+
+# Sammellauf 10.12.2026 (Wegwerf-Eintrag nur für den Prüflauf, wird nicht eingemischt)
