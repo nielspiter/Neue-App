@@ -40,6 +40,10 @@ struct StartOverviewCard: View {
                 Text(current.map { T("flow.progress", $0.rawValue, FlowStep.allCases.count) } ?? T("flow.done"))
                     .textRole(.note).foregroundStyle(Color.quietText).fixedSize(horizontal: false, vertical: true)
             }
+            // WW-0241: Alles erledigt: der nächste Schritt ist die nächste Sache (vorher stand dort kein Knopf).
+            if current == nil {
+                TextButton(T("flow.done.next"), systemImage: "camera") { onStep(.photos) }
+            }
             ForEach(FlowStep.allCases, id: \.self) { step in
                 row(step)
             }

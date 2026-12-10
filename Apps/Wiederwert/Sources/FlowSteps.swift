@@ -21,7 +21,7 @@ struct FlowCounts: Equatable {
     var pendingPhotos = 0
     /// Sachen im Bestand, nicht verkauft.
     var items = 0
-    /// Davon ohne jede Börse (weder gewählt noch vorbereitet noch übergeben).
+    /// Davon ohne jede Börse (weder gewählt noch vorbereitet noch übergeben); WW-0241: nur Sachen, die „Börsen wählen“ zeigt.
     var unassigned = 0
     /// Anzeigen (Sache × Börse), vorbereitet und noch nicht geprüft.
     var toCheck = 0
@@ -45,17 +45,18 @@ enum FlowSteps {
     /// (mit den aktuellen Werten geprüft), damit „Bereit zum Übergeben: N“ und der Durchlauf übereinstimmen.
     static func counts(items: [ClosetItem], pendingPhotos: Int,
                        isChecked: ((ClosetItem, Boerse.ID) -> Bool)? = nil) -> FlowCounts {
+        // WW-0241: Eine Quelle je Zahl. „Ohne Börse“ zählt nur Sachen, die „Börsen wählen“ zeigt (`BoerseBoard.eligible`);
+        // „Zu prüfen“ und „Bereit zum Übergeben“ sind die Längen der Durchläufe (`AdQueue`), also genau, was die Liste zeigt.
         var result = FlowCounts(pendingPhotos: max(pendingPhotos, 0))
-        for item in items where !item.stage.isSold {
-            result.items += 1
+        result.items = items.filter { !$0.stage.isSold }.count
+        result.unassigned = BoerseBoard.eligible(items).filter { item in
             let open = item.listings.filter { $0.status != .removed }
             let legacyOnline = open.isEmpty && item.stage >= .listed
-            if open.isEmpty && !legacyOnline { result.unassigned += 1 }
-            for listing in open where listing.status == .prepared {
-                let checked = isChecked.map { $0(item, listing.boerse) } ?? (listing.draft?.checkedValues != nil)
-                if checked { result.toHandOver += 1 } else { result.toCheck += 1 }
-            }
-        }
+            return open.isEmpty && !legacyOnline
+        }.count
+        let checked = isChecked ?? { item, id in item.draft(on: id)?.checkedValues != nil }
+        result.toCheck = AdQueue.make(.check, items: items, isChecked: checked).count
+        result.toHandOver = AdQueue.make(.handOver, items: items, isChecked: checked).count
         return result
     }
 }

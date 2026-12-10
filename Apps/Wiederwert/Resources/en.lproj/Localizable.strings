@@ -1362,3 +1362,8 @@
 "photoStack.seq.stopped" = "The sequence stopped: the last item was not evaluated (e.g. no network or cancelled). %d stay in the list.";
 "photoStack.seq.cap" = "The sequence stopped: today's limit is reached. %d stay in the list.";
 "photoStack.all.left" = "%d more evaluations are possible today; then the sequence stops and the rest stays in the list.";
+/* WW-0240–0242: next steps on empty and finished pages */
+"ads.queue.handOverCount" = "Hand over checked ones (%d)";
+"ads.queue.noneChecked" = "No ad was confirmed in this round. Handing over works only after checking.";
+"ads.queue.back" = "Back to the list";
+"flow.done.next" = "Photograph the next thing";

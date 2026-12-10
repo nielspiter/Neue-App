@@ -22,11 +22,24 @@ struct StackView: View {
     var onPhotoStack: (() -> Void)? = nil
     /// WW-0210: gewählte, noch nicht ausgewertete Fotos aus „Fotos sortieren“ (für die Schrittliste der Startseite).
     var pendingPhotos = 0
-    @State private var showAssignment = false
-    /// WW-0212 (Vorschau „Anzeige je Börse“): Liste der vorbereiteten Anzeigen.
-    @State private var showAdReview = false
-    /// WW-0214 (Vorschau „Anzeige je Börse“): Durchlauf „Übergeben“ über die geprüften Anzeigen.
-    @State private var showHandOver = false
+    /// WW-0241: EIN Blatt-Zustand für die Schritte „Börsen wählen“, „Anzeigen prüfen“ (WW-0212) und „Übergeben“ (WW-0214).
+    /// Der Wechsel von einem Schritt zum nächsten setzt nur den Zustand um, ohne Warten.
+    @State private var flowSheet: FlowSheet?
+    private var showAssignment: Bool {
+        get { flowSheet == .assign }
+        nonmutating set { setFlowSheet(.assign, newValue) }
+    }
+    private var showAdReview: Bool {
+        get { flowSheet == .check }
+        nonmutating set { setFlowSheet(.check, newValue) }
+    }
+    private var showHandOver: Bool {
+        get { flowSheet == .handOver }
+        nonmutating set { setFlowSheet(.handOver, newValue) }
+    }
+    private func setFlowSheet(_ sheet: FlowSheet, _ open: Bool) {
+        if open { flowSheet = sheet } else if flowSheet == sheet { flowSheet = nil }
+    }
 
     init(onScan: @escaping () -> Void, failureNotice: QuietNotice? = nil,
          onFailureNotice: @escaping (QuietNotice.Action) -> Void = { _ in }, onPhotoStack: (() -> Void)? = nil,
@@ -218,20 +231,18 @@ struct StackView: View {
             .sheet(isPresented: $showBoard) {
                 BoerseBoardSheet(items: items)
             }
-            // WW-0210: Zuordnung „Welche Sache auf welche Börse?“ (nur mit `NewFlow`).
-            .sheet(isPresented: $showAssignment) {
-                AssignmentSheet(items: BoerseBoard.eligible(items), boersen: BoerseSetup.load().chosen)
-            }
-            // WW-0212: „Anzeige je Börse prüfen und ändern“ (nur Vorschau).
-            .sheet(isPresented: $showAdReview) {
-                AdReviewListSheet(items: items) {
-                    // WW-0218: Am Ende des Prüfens direkt weiter zum Übergeben.
-                    showAdReview = false
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showHandOver = true }
+            .sheet(item: $flowSheet) { sheet in
+                switch sheet {
+                case .assign:
+                    // WW-0210: Zuordnung „Welche Sache auf welche Börse?“ (nur mit `NewFlow`).
+                    AssignmentSheet(items: BoerseBoard.eligible(items), boersen: BoerseSetup.load().chosen)
+                case .check:
+                    // WW-0212: „Anzeige je Börse prüfen und ändern“ (nur Vorschau). WW-0218/0241: weiter zum Übergeben,
+                    // leer zurück zu „Börsen wählen“.
+                    AdReviewListSheet(items: items, onHandOver: { flowSheet = .handOver }, onAssign: { flowSheet = .assign })
+                case .handOver:
+                    HandOverQueueSheet(items: items, onCheck: { flowSheet = .check }, onAssign: { flowSheet = .assign })
                 }
-            }
-            .sheet(isPresented: $showHandOver) {
-                HandOverQueueSheet(items: items)
             }
             // WW-0092: „Alle prüfen“.
             .sheet(isPresented: Binding(get: { allCheckQueue != nil }, set: { if !$0 { allCheckQueue = nil } })) {
@@ -1324,4 +1335,10 @@ private struct SolidTopEdge: ViewModifier {
 
 extension View {
     func solidTopEdge() -> some View { modifier(SolidTopEdge()) }
+}
+
+/// WW-0241: Blätter der Schrittliste (eines zur Zeit).
+enum FlowSheet: String, Identifiable {
+    case assign, check, handOver
+    var id: String { rawValue }
 }
