@@ -1420,7 +1420,7 @@
 "a11y.given" = "Als verschenkt eingetragen.";
 "plan.unsell" = "Verkauf zurücknehmen";
 "plan.unsell.confirm" = "Verkauf zurücknehmen?";
-"plan.unsell.note" = "Betrag, Börse des Verkaufs und „Noch online auf“ werden gelöscht. Die Sache gilt wieder als online.";
+"plan.unsell.note" = "Betrag und Börse des Verkaufs werden gelöscht. Die Sache gilt wieder als online.";
 "a11y.unsold" = "Verkauf zurückgenommen. Die Sache gilt wieder als online.";
 "reply.price.title.plain" = "Preis";
 "after.sold.deleteIfThere" = "Verkauft: Falls die Anzeige bei %@ steht, lösche sie dort, sonst kann jemand die Sache dort noch kaufen.";

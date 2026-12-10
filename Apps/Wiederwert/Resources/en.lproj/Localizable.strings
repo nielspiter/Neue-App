@@ -1420,8 +1420,8 @@
 "a11y.given" = "Marked as given away.";
 "plan.unsell" = "Undo sale";
 "plan.unsell.confirm" = "Undo sale?";
-"plan.unsell.note" = "The amount, the marketplace of the sale and “Still listed on” are deleted. The item counts as online again.";
+"plan.unsell.note" = "The amount and the marketplace of the sale are deleted. The item counts as online again.";
 "a11y.unsold" = "Sale undone. The item counts as online again.";
 "reply.price.title.plain" = "Price";
 "after.sold.deleteIfThere" = "Sold: if the listing is on %@, delete it there, otherwise someone may still buy the item there.";
-"sold.remove.openPage" = "Open %@ page";
+"sold.remove.openPage" = "Open the %@ page";
