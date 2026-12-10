@@ -5593,7 +5593,7 @@
 "gp331.over" = "darüber";
 "gp331.balance.f" = "Form F (Platz 4: Rechenzeile)";
 /* GP-0333: Wochen-Balken, Profil-Reihenfolge „Hilfe zuerst“ */
-"gp333.weekBars" = "Heute: Wochenleiste mit Balken";
+"gp333.weekBars" = "Heute: Wochenleiste";
 "gp333.profile.rank4" = "Hilfe zuerst";
 "gp343.range.targetAbove" = "Dein Tagesziel liegt über dem Sollbereich.";
 "gp343.sync.title" = "Tagesziel an deinen Sollbereich angepasst";
@@ -5637,3 +5637,30 @@
 "gp352.weekReview.counted" = "Gezählte Tage (letzte Woche)";
 "gp353.home.rank1" = "Platz 1 (Woche unter dem Kopf)";
 "gp353.home.weekTop" = "Platz 1, Woche ganz oben";
+/* GP-0334 bis GP-0341: Vorschau Wochenleiste, Tageszeit-Reiter, Messstreifen, weniger Ringe, Ergebnis-Kopf, Eintragen-Blatt, ein Zunehmen */
+"gp334.week.bars" = "Balken statt Ringe";
+"gp334.week.capsules" = "Woche als Kapseln";
+"gp335.meals.rank3" = "Platz 3 (Reiter nach Tageszeit)";
+"gp335.tabs" = "Tageszeit";
+"gp335.tab.breakfast" = "Früh";
+"gp335.tab.lunch" = "Mittag";
+"gp335.tab.dinner" = "Abend";
+"gp335.tab.snack" = "Snack";
+"gp335.emptyTab" = "Zu dieser Tageszeit hast du noch nichts eingetragen.";
+"gp336.toggle" = "Fortschritt: Fünf Messstreifen";
+"gp336.title" = "Deine Messwerte";
+"gp336.weight.title" = "Gewicht bis zum Ziel";
+"gp336.weight.caption" = "Start %1$@ · Ziel %2$@";
+"gp336.change.title" = "Gewichtsveränderung";
+"gp336.kcal.title" = "Tageskalorien im Schnitt";
+"gp336.kcal.tick" = "Strich: Tagesziel %@ kcal";
+"gp336.spent.title" = "Verbrauch im Schnitt (geschätzt)";
+"gp336.change.reached" = "Ziel erreicht";
+"gp337.screens.footer" = "„Fünf Messstreifen“ ersetzt auf Fortschritt die Gewichtsstrecke; ist beides an, gelten die Messstreifen. „Weniger Ringe“ zeigt die kleinen Nährwert-Ringe als Balken und die Wochenleiste mit Balken, wenn dort „Bisher“ gewählt ist. Die Form der Wochenleiste gilt auch bei „Woche ganz oben“.";
+"gp337.balance.footer" = "Die Bilanz-Formen A bis F zeigt „Heute“, solange der Sollbereich aus ist. Mit Sollbereich steht dort die Sollbereich-Karte.";
+"gp338.toggle" = "Weniger Ringe (Balken)";
+"gp339.toggle" = "Eigener Ergebnis-Kopf (Foto, Suche, Strichcode, Tagebuch)";
+"gp339.score.line" = "Gesundheitswert: %1$@. %2$@";
+"gp340.toggle" = "Eintragen: Foto als Hauptknopf";
+"gp341.toggle" = "Ein einziges „Zunehmen“";
+"gp341.footer" = "„Ein einziges Zunehmen“ wirkt erst bei einem neuen Plan über „Fragen neu beantworten“: Aufbauen startet dann wie „Muskeln aufbauen“, also mit dem ruhigsten Tempo. Danach kommt wie bisher die Seite zum Tempo, dort kannst du es ändern. Ein bestehender Plan behält seine Zahlen; Profil und Plan-Angaben nennen nur noch „Zunehmen“.";

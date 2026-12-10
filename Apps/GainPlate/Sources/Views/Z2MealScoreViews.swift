@@ -64,6 +64,36 @@ struct Z2MealScoreCard: View {
     }
 }
 
+/// GP-0339 (Vorschau „Eigener Ergebnis-Kopf“): Gesundheitswert als eine Satzzeile mit Link zur Erklärung,
+/// ohne eigene Karte und ohne Stufen-Balken.
+struct Z2MealScoreLine: View {
+    let result: Z2MealScore.Result
+    @State private var showExplain = false
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: style.spacing.xs) {
+            Text(T("gp339.score.line", Z2MealScore.valueText(result.value), T(Z2MealScore.basisKey(result))))
+                .font(.subheadline)
+                .foregroundColor(style.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(Z2MealScore.spoken(result.value) + ". " + T(Z2MealScore.basisKey(result)))
+            Button {
+                showExplain = true
+            } label: {
+                Label(T("z2.mealscore.how"), systemImage: "info.circle")
+                    .font(.subheadline)
+                    .frame(minHeight: 44, alignment: .leading)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityHint(T("z2.mealscore.how.hint"))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, style.spacing.xs)
+        .sheet(isPresented: $showExplain) { Z2MealScoreExplainView() }
+    }
+}
+
 /// DA-Z2-0016: kurze Erklärseite mit eigenen Texten, je Satz eine Zeile; wächst mit der Schrift (scrollt).
 struct Z2MealScoreExplainView: View {
     @Environment(\.dismiss) private var dismiss

@@ -241,4 +241,22 @@ Mahlzeiten als Auswahl Bisher / Platz 1 / Platz 2 (`gp.preview.mealsVariant`); a
 
 **Platz 3 und 4 als Vorschau (GP-0330–0333):** Bilanz-Karte Form E „Zielzone“ und Form F „Rechnung“
 (`gp.balanceVariant` = e/f), Profil mit allen fünf Reihenfolgen (`gp.preview.profileVariant`), Wochenleiste mit
-Balken statt Ringen (`gp.preview.weekBars`); alles ab Werk aus, Schutz unverändert.
+Balken statt Ringen (`gp.preview.weekBars`, seit GP-0334 als „Balken“ in `gp.preview.weekStyle` gelesen); alles ab
+Werk aus, Schutz unverändert.
+
+**Vorschau Bündel 3 und Befund „zu nah am bekannten Vorbild“ (GP-0334 bis GP-0340b, seit GP-0354 auf der Linie mit
+Bündel 1–12, noch ohne Prüflauf):** Wochenleiste als Auswahl Bisher / Balken / Kapseln (`gp.preview.weekStyle`); Mahlzeiten Platz 3 mit Reitern
+nach Tageszeit (`gp.preview.mealsVariant` = rank3); Fortschritt „Fünf Messstreifen“ (`gp.preview.measureStrips`, geht vor
+der Gewichtsstrecke, nie im Schutzfall); „Weniger Ringe“ (`gp.preview.fewerRings`: Nährwert-Ringe als Balken, Wochenleiste
+mit Balken bei „Bisher“); eigener Ergebnis-Kopf für Foto, Suche, Strichcode und Tagebuch (`gp.preview.resultHead`);
+Eintragen-Blatt mit Foto als Hauptknopf, nur wenn die Foto-Schätzung frei startet (`gp.preview.entrySheet`). Alles ab Werk
+aus; die Vorschau-Seite nennt, was sich überdeckt (Bilanz-Formen nur ohne Sollbereich, Messstreifen vor Gewichtsstrecke).
+„Ein einziges Zunehmen“ (`gp.preview.singleGain`, GP-0341, nur Stufe 2, Entscheidung des Inhabers offen): neuer
+Fragebogen „Aufbauen“ startet dann wie „Muskeln aufbauen“ (ruhigstes Tempo), die Tempo-Seite mit Schieber folgt wie
+bisher; bestehende Pläne bleiben.
+GP-0354 (Angleich an Bündel 8–12): Form der Wochenleiste (`weekStyle`) und Lage („Woche ganz oben“, `homeVariant`) sind
+getrennt wählbar und zeigen dieselbe Leiste mit derselben Zählung (GP-0349: grau, was nicht zählt). Die Messstreifen
+nehmen denselben Wochenschnitt wie Sollbereich-Karte und Bilanz und dasselbe Tagesziel wie „Heute“ (`Z2DayTargets`);
+Energie-Sätze über `Z2Units.sentence` (GP-0348). Profil-Auswahl bleibt die aufgeräumte aus GP-0352.
+Alle `gp.preview.*`-Schalter liegen nur in den App-Einstellungen des iPhones und werden nie gesendet; sie ändern nur die
+Darstellung (außer `singleGain`: Planrechnung beim neuen Fragebogen, auf dem iPhone).

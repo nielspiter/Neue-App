@@ -31,11 +31,16 @@ struct Z2PreviewPage: View {
     @AppStorage(Z2PreviewFlags.mealsVariantKey) private var mealsVariant = Z2PreviewFlags.MealsVariant.standard.rawValue
     @AppStorage(Z2PreviewFlags.profileVariantKey) private var profileVariant = Z2PreviewFlags.ProfileVariant.standard.rawValue
     @AppStorage(Z2PreviewFlags.weightStripKey) private var weightStrip = false
-    @AppStorage(Z2PreviewFlags.weekBarsKey) private var weekBars = false
     @AppStorage(Z2PreviewFlags.skipPhotoIntroKey) private var skipPhotoIntro = false
     @AppStorage(Z2PreviewFlags.macroFieldKey) private var macroField = false
     @AppStorage(Z2PreviewFlags.mealsRecentKey) private var mealsRecent = false
     @AppStorage(Z2PreviewFlags.progressGoalKey) private var progressGoal = false
+    @AppStorage(Z2PreviewFlags.measureStripsKey) private var measureStrips = false
+    @AppStorage(Z2PreviewFlags.fewerRingsKey) private var fewerRings = false
+    @AppStorage(Z2PreviewFlags.resultHeadKey) private var resultHead = false
+    @AppStorage(Z2PreviewFlags.entrySheetKey) private var entrySheet = false
+    @AppStorage(Z2PreviewFlags.singleGainKey) private var singleGain = false
+    @AppStorage(Z2PreviewFlags.weekStyleKey) private var weekStyle = Z2PreviewFlags.WeekStyle.standard.rawValue
 
     var body: some View {
         Form {
@@ -57,8 +62,13 @@ struct Z2PreviewPage: View {
                         Text(T(item.titleKey)).tag(item.rawValue)
                     }
                 }
-                Toggle(T("gp333.weekBars"), isOn: $weekBars)
-                // GP-0329: Mahlzeiten als Auswahl Bisher / Platz 1 / Platz 2.
+                // GP-0334: Wochenleiste als Auswahl Bisher / Balken / Kapseln.
+                Picker(T("gp333.weekBars"), selection: $weekStyle) {
+                    ForEach(Z2PreviewFlags.WeekStyle.allCases, id: \.rawValue) { item in
+                        Text(T(item.titleKey)).tag(item.rawValue)
+                    }
+                }
+                // GP-0329 / GP-0335: Mahlzeiten als Auswahl Bisher / Platz 1 / Platz 2 / Platz 3 (Reiter nach Tageszeit).
                 Picker(T("gp324.meals"), selection: $mealsVariant) {
                     ForEach(Z2PreviewFlags.MealsVariant.allCases, id: \.rawValue) { item in
                         Text(T(item.titleKey)).tag(item.rawValue)
@@ -73,8 +83,15 @@ struct Z2PreviewPage: View {
                 Toggle(T("gp324.progress"), isOn: $weightStrip)
                 // GP-0345 (K2): Foto-Kurzanleitung vor dem ersten Foto weglassen.
                 Toggle(T("gp345.skipPhotoIntro"), isOn: $skipPhotoIntro)
+                Toggle(T("gp336.toggle"), isOn: $measureStrips)
+                Toggle(T("gp338.toggle"), isOn: $fewerRings)
+                Toggle(T("gp339.toggle"), isOn: $resultHead)
+                Toggle(T("gp340.toggle"), isOn: $entrySheet)
             } header: {
                 Text(T("gp324.section"))
+            } footer: {
+                // Kombinationen, die sich sonst still überlagern, offen sagen.
+                Text(T("gp337.screens.footer"))
             }
             // GP-0351 (Bündel 10, Soll-Abgleich Video 7): Nährwerte-Feld, „Zuletzt gegessen“, Ziel ohne Sollbereich.
             Section {
@@ -86,11 +103,16 @@ struct Z2PreviewPage: View {
             } footer: {
                 Text(T("gp351.footer"))
             }
-            Section(T("gp317.profile")) {
+            Section {
                 Toggle(T("gp317.planCard"), isOn: $planCard)
                 Toggle(T("gp317.flat"), isOn: $flatProfile)
+                Toggle(T("gp341.toggle"), isOn: $singleGain)
+            } header: {
+                Text(T("gp317.profile"))
+            } footer: {
+                Text(T("gp341.footer"))
             }
-            Section(T("gp317.today")) {
+            Section {
                 Picker(T("gp317.balance"), selection: $balanceVariant) {
                     Text(T("gp317.balance.a")).tag(Z2Balance.Variant.a.rawValue)
                     Text(T("gp317.balance.b")).tag(Z2Balance.Variant.b.rawValue)
@@ -100,6 +122,10 @@ struct Z2PreviewPage: View {
                     Text(T("gp331.balance.f")).tag(Z2Balance.Variant.f.rawValue)
                 }
                 Toggle(T("gp317.year"), isOn: $calendarYear)
+            } header: {
+                Text(T("gp317.today"))
+            } footer: {
+                Text(T("gp337.balance.footer"))
             }
         }
         .navigationTitle(T("gp317.title"))
@@ -111,6 +137,8 @@ struct Z2PreviewPage: View {
             if mealsVariant != meals.rawValue { mealsVariant = meals.rawValue }
             let home: Z2PreviewFlags.HomeVariant = Z2PreviewFlags.homeVariant()
             if homeVariant != home.rawValue { homeVariant = home.rawValue }
+            let week: Z2PreviewFlags.WeekStyle = Z2PreviewFlags.weekStyle()
+            if weekStyle != week.rawValue { weekStyle = week.rawValue }
         }
         .navigationBarTitleDisplayMode(.inline)
     }

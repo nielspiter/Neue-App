@@ -5593,7 +5593,7 @@
 "gp331.over" = "above";
 "gp331.balance.f" = "Form F (rank 4: equation)";
 /* GP-0333: week bars, profile order "help first" */
-"gp333.weekBars" = "Today: week strip with bars";
+"gp333.weekBars" = "Today: week strip";
 "gp333.profile.rank4" = "Help first";
 "gp343.range.targetAbove" = "Your daily target is above your target range.";
 "gp343.sync.title" = "Daily target matched to your target range";
@@ -5637,3 +5637,30 @@
 "gp352.weekReview.counted" = "Counted days (last week)";
 "gp353.home.rank1" = "Rank 1 (week below the header)";
 "gp353.home.weekTop" = "Rank 1, week at the very top";
+/* GP-0334 to GP-0341: preview week strip, time-of-day tabs, measurement strips, fewer rings, result header, log sheet, single gain */
+"gp334.week.bars" = "Bars instead of rings";
+"gp334.week.capsules" = "Week as capsules";
+"gp335.meals.rank3" = "Rank 3 (tabs by time of day)";
+"gp335.tabs" = "Time of day";
+"gp335.tab.breakfast" = "Morning";
+"gp335.tab.lunch" = "Lunch";
+"gp335.tab.dinner" = "Evening";
+"gp335.tab.snack" = "Snack";
+"gp335.emptyTab" = "Nothing logged at this time of day yet.";
+"gp336.toggle" = "Progress: five measurement strips";
+"gp336.title" = "Your measurements";
+"gp336.weight.title" = "Weight to goal";
+"gp336.weight.caption" = "Start %1$@ · Goal %2$@";
+"gp336.change.title" = "Weight change";
+"gp336.kcal.title" = "Average daily calories";
+"gp336.kcal.tick" = "Marker: daily target %@ kcal";
+"gp336.spent.title" = "Average burned (estimated)";
+"gp336.change.reached" = "Goal reached";
+"gp337.screens.footer" = "“Five measurement strips” replaces the weight strip on Progress; if both are on, you see the measurement strips. “Fewer rings” turns the small nutrient rings into bars, and the week strip into bars when “Current” is selected there. The week strip style also applies with “week at the very top”.";
+"gp337.balance.footer" = "Today shows balance forms A to F while the target range is off. With the target range on, Today shows the target range card.";
+"gp338.toggle" = "Fewer rings (bars)";
+"gp339.toggle" = "Custom result header (photo, search, barcode, diary)";
+"gp339.score.line" = "Health score: %1$@. %2$@";
+"gp340.toggle" = "Log sheet: photo as main button";
+"gp341.toggle" = "A single “Gain”";
+"gp341.footer" = "“A single gain” only applies to a new plan via “Answer the questions again”: building then starts like “Build muscle”, at the calmest pace. The pace page still follows, and you can change the pace there. An existing plan keeps its numbers; profile and plan details only say “Gain”.";
