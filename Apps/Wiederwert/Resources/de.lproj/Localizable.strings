@@ -296,10 +296,10 @@
 "confidence.reason.label" = "Marke am Etikett gut lesbar";
 "confidence.reason.nobrand" = "Keine Marke erkannt";
 "confidence.reason.brandunsure" = "Marke nicht sicher erkannt";
-"result.next" = "Im Stapel ablegen und nächstes Teil";
+"result.next" = "{Area.in} ablegen und nächstes Teil";
 "result.head" = "Dein Entwurf: prüfen, Preis wählen, teilen";
 "result.next.short" = "Ablegen";
-"result.next.top.a11y" = "Im Stapel ablegen und nächstes Teil";
+"result.next.top.a11y" = "{Area.in} ablegen und nächstes Teil";
 "result.more" = "Mehr";
 "result.more.a11y" = "Weitere Aktionen";
 "reason.price" = "So kommt die Orientierung zustande";
@@ -339,13 +339,13 @@
 "listing.f.flaws" = "Mängel: %@";
 "listing.f.price" = "Preis: %@";
 "profile.showPrice" = "Grobe Preisorientierung anzeigen";
-"home.hero.count" = "Teile in deinem Stapel";
+"home.hero.count" = "Teile in {area.your.dat}";
 
 /* Stapel */
-"tab.stack" = "Stapel";
-"stack.title" = "Dein Stapel";
+"tab.stack" = "{Area}";
+"stack.title" = "{Area.your}";
 "stack.hero.empty" = "Leg los: ein Teil pro Foto";
-"stack.hero.caption" = "Dein Stapel für Vinted, Kleinanzeigen und eBay";
+"stack.hero.caption" = "{Area.your} für Vinted, Kleinanzeigen und eBay";
 "stack.status.toCheck" = "Angaben prüfen";
 "stack.status.ready" = "Inserat fertig";
 "stack.status.ready.new" = "Übergeben, noch nicht online";
@@ -367,22 +367,22 @@
 "stack.scan.first.new" = "Teil fotografieren";
 "stack.scan.next" = "Nächstes Teil fotografieren";
 "stack.hint" = "Ein Teil pro Foto. Danach gleich das nächste, die Angaben prüfst du später in Ruhe.";
-"stack.empty.title" = "Noch nichts im Stapel";
-"stack.empty.body" = "Leg die Sachen nebeneinander, fotografiere eins nach dem anderen und tippe nach jedem Teil auf „Im Stapel ablegen und nächstes Teil“.";
+"stack.empty.title" = "Noch nichts {area.in}";
+"stack.empty.body" = "Leg die Sachen nebeneinander, fotografiere eins nach dem anderen und tippe nach jedem Teil auf „{Area.in} ablegen und nächstes Teil“.";
 "stack.empty.body.new" = "Fotografiere ein Teil, Wiederwert schreibt daraus einen Entwurf für dein Inserat. Du prüfst die Angaben, wählst deinen Preis und übergibst das Inserat an Vinted, Kleinanzeigen oder eBay. Einstellen musst du es dort selbst.";
 "quiet.first.action" = "Erstes Teil fotografieren";
 "quiet.earn.title" = "Noch keine Verkäufe";
 "quiet.earn.body" = "Hier steht, was du eingenommen hast, sobald du ein Teil als verkauft einträgst.";
 "quiet.offline.title" = "Gerade kein Netz";
-"quiet.offline.body" = "Für die Auswertung braucht Wiederwert Internet. Dieser Versuch zählt nicht. Dein Stapel und der Fahrplan sind weiter da. Fotografiere das Teil noch einmal, wenn du wieder Verbindung hast.";
+"quiet.offline.body" = "Für die Auswertung braucht Wiederwert Internet. Dieser Versuch zählt nicht. {Area.your} und der Fahrplan sind weiter da. Fotografiere das Teil noch einmal, wenn du wieder Verbindung hast.";
 "quiet.failed.title" = "Die Auswertung hat nicht geklappt";
 "quiet.failed.body" = "Dieser Versuch zählt nicht, und es wurde nichts abgelegt. Fotografiere das Teil noch einmal.";
 "quiet.paused.title" = "Die Auswertung macht gerade Pause";
-"quiet.paused.body" = "Dieser Versuch zählt nicht. Probier es später noch einmal; dein Stapel ist unverändert.";
+"quiet.paused.body" = "Dieser Versuch zählt nicht. Probier es später noch einmal; {area.your} ist unverändert.";
 "quiet.again" = "Noch einmal fotografieren";
 "quiet.ok" = "Verstanden";
 "share.cancelled.title" = "Das Teilen wurde abgebrochen";
-"share.cancelled.body" = "Es wurde nichts übergeben, das Teil steht im Stapel wie vorher. Du kannst jederzeit noch einmal teilen.";
+"share.cancelled.body" = "Es wurde nichts übergeben, das Teil steht {area.in} wie vorher. Du kannst jederzeit noch einmal teilen.";
 "share.appMissing.title" = "Die App von %@ ist nicht auf diesem iPhone";
 "share.appMissing.body" = "Stattdessen wurde die Webseite von %@ geöffnet. Dort kannst du das Inserat ebenfalls einstellen.";
 /* WW-0165 */
@@ -528,7 +528,7 @@
 "boerse.assist.privacy" = "Kopierte Felder legt Wiederwert nur in die Zwischenablage dieses iPhones, nicht auf deine anderen Geräte. iOS entfernt sie nach %d Minuten. Dabei wird nichts übertragen, und Wiederwert meldet sich bei keiner Börse an.";
 /* WW-0106 */
 "boerse.assist.noFacts.title" = "Für dieses Teil fehlt die Auswertung";
-"boerse.assist.noFacts.body" = "Ohne Auswertung gibt es für %@ nichts zu kopieren. Fotografiere das Teil neu oder trage die Angaben im Stapel ein.";
+"boerse.assist.noFacts.body" = "Ohne Auswertung gibt es für %@ nichts zu kopieren. Fotografiere das Teil neu oder trage die Angaben {area.in} ein.";
 "boerse.assist.noFacts.back" = "Zurück";
 "boerse.field.photos" = "Fotos";
 "boerse.field.title" = "Titel";
@@ -619,8 +619,8 @@
 "bulkPrice.undone" = "Preise wiederhergestellt.";
 "bulkPrice.done.online" = "Preise geändert. %d davon sind schon online: bitte dort auch ändern.";
 "stack.total" = "Bestätigte Inseratspreise";
-"paywall.free" = "Ohne Abo bleiben Stapel, Inserate und Verkaufsplan für deine gespeicherten Teile erhalten, auch nach den 3 Gratis-Teilen.";
-"paywall.free.new" = "Ohne Abo bleiben Stapel, Entwürfe und Verkaufsplan für deine gespeicherten Teile erhalten, auch nach den %d Gratis-Teilen.";
+"paywall.free" = "Ohne Abo bleiben {Area}, Inserate und Verkaufsplan für deine gespeicherten Teile erhalten, auch nach den 3 Gratis-Teilen.";
+"paywall.free.new" = "Ohne Abo bleiben {Area}, Entwürfe und Verkaufsplan für deine gespeicherten Teile erhalten, auch nach den %d Gratis-Teilen.";
 "bargain.scan.title" = "Angebot fotografieren";
 "bargain.scan" = "Foto oder Screenshot wählen";
 "bargain.hero.title" = "Angebot prüfen";
@@ -703,7 +703,7 @@
 "confidence.reason.material" = "Material nicht erkennbar";
 "check.proofs.done" = "alle bestätigt";
 "check.proofs.open" = "noch offen";
-"price.source.own" = "Belegt sind nur deine eigenen Verkäufe (%d) aus dem Stapel.";
+"price.source.own" = "Belegt sind nur deine eigenen Verkäufe (%d) aus {area.the.dat}.";
 /* WW-0147 */
 "price.range.line" = "Spanne %1$@ · %2$@: %3$@";
 "result.soldProof.query" = "Suche bei eBay, nur verkaufte: „%@“";
@@ -784,8 +784,8 @@
 "season.spring.title" = "Zeit für den Übergang";
 "season.summer.title" = "Zeit für Sommersachen";
 "season.gifts.title" = "Zeit für Geschenke";
-"season.hint.one" = "1 Teil in deinem Stapel passt jetzt zur Saison. Tippe, um es zu sehen.";
-"season.hint.many" = "%d Teile in deinem Stapel passen jetzt zur Saison. Tippe, um sie zu sehen.";
+"season.hint.one" = "1 Teil in {area.your.dat} passt jetzt zur Saison. Tippe, um es zu sehen.";
+"season.hint.many" = "%d Teile in {area.your.dat} passen jetzt zur Saison. Tippe, um sie zu sehen.";
 "season.showAll" = "Du siehst nur die passenden Teile. Tippe für alle.";
 
 /* Agent C: Versand und Rückfrage */
@@ -951,7 +951,7 @@
 "core.consent.stays.lead" = "Teile, Inserate, Preise und Verkäufe. Ohne Konto. Deine Zustimmung nimmst du jederzeit im Profil zurück.";
 "core.consent.stays.lead.new" = "Teile, Inserate, Preise und Verkäufe. Ohne Konto, von uns wird keine Kopie angelegt. Was du selbst teilst oder exportierst, geht dorthin, wohin du es schickst. Deine Zustimmung nimmst du jederzeit im Profil zurück.";
 "core.consent.details.text" = "Die Übertragung dient allein der Auswertung. Nach den Bedingungen des Dienstes werden Anfragen nicht zum Training der KI genutzt. Wie lange der Dienst Anfragen vorhält, steht in seinem Datenschutz. Tippst du zu einem Ergebnis eine Korrektur ein, geht sie bei der neuen Auswertung mit. Der Vermittler bekommt außerdem eine zufällige Gerätekennung, nur als Schutz vor Missbrauch.";
-"core.consent.fine" = "Ohne deine Zustimmung wird nichts gesendet. Deinen Stapel, den Fahrplan und die Einnahmen nutzt du auch ohne Auswertung.";
+"core.consent.fine" = "Ohne deine Zustimmung wird nichts gesendet. {Area.your.acc}, den Fahrplan und die Einnahmen nutzt du auch ohne Auswertung.";
 "consent.note.ebay" = "Getrennt davon: Tippst du später auf „Verkäufe ansehen“ (bei „Angebot prüfen“: „Verkaufte Artikel ansehen“), geht nur ein Suchbegriff an eBay. Kein Foto, und nur bei diesem Tipp.";
 "core.settings.privacy.title" = "Dein Bestand wird nur auf dem iPhone gespeichert";
 "core.settings.privacy.title.new" = "Dein Bestand liegt in der App auf deinem iPhone";
@@ -995,12 +995,12 @@
 "profile.stale.note" = "Nur wenn du das einschaltest: einmal, 14 Tage nachdem du ein Inserat als online bestätigt hast.";
 "plan.listFor.origin" = "Nur geschätzt: grobe Orientierung mit etwas Platz zum Handeln. Deinen Preis legst du selbst fest.";
 "plan.where.origin" = "Die Zahlen sind nur geschätzt (grobe Orientierung).";
-"plan.s1.own" = "Eigenen Preis eintippen oder ohne Preis weitermachen: am Teil im Stapel, in der Karte „Preis“.";
+"plan.s1.own" = "Eigenen Preis eintippen oder ohne Preis weitermachen: am Teil {area.in}, in der Karte „Preis“.";
 "price.estimated" = "%@, nur geschätzt";
 "result.gap.short" = "Bei %1$@ fehlt dann noch: %2$@. Das ergänzt du dort selbst, Wiederwert erfindet nichts.";
 
 /* Agent M: Lehren aus GainPlate (Aktion bestätigt mit Ergebnis und nennt den nächsten Schritt) */
-"result.handedOver.done" = "Im Stapel abgelegt. Noch nicht online.";
+"result.handedOver.done" = "{Area.in} abgelegt. Noch nicht online.";
 
 /* Agent N: faire Obergrenze für KI-Auswertungen (FairCap, vorläufig, Fragebogen 7.12.) */
 "paywall.b.scans.cap" = "bis %d/Tag";
@@ -1010,11 +1010,11 @@
 "cap.reached.day" = "Heute sind %d Teile ausgewertet. Morgen geht es weiter. Bis dahin: Preise festlegen und Teile teilen.";
 "cap.reached.month" = "Diesen Monat sind %d Teile ausgewertet. Am 1. des nächsten Monats geht es weiter. Bis dahin: Preise festlegen und Teile teilen.";
 "cap.reached.trial" = "In der Testwoche sind %d Teile ausgewertet. Mit dem Abo geht es nach der Testwoche weiter. Bis dahin: Preise festlegen und Teile teilen.";
-"cap.notice.day" = "Heute sind %d Teile ausgewertet. Ab %@ geht es weiter. Stapel, Fahrplan, Teilen und Export gehen weiter wie immer.";
-"cap.notice.month" = "Diesen Monat sind %d Teile ausgewertet. Ab %@ geht es weiter. Stapel, Fahrplan, Teilen und Export gehen weiter wie immer.";
-"cap.notice.trial" = "In der Testwoche sind %d Teile ausgewertet. Mit dem Abo geht es nach der Testwoche weiter. Stapel, Fahrplan, Teilen und Export gehen weiter wie immer.";
-"cap.stillWorks" = "Stapel, Fahrplan, Teilen und Export gehen weiter wie immer. Gezählt wird nur auf diesem iPhone.";
-"cap.toStack" = "Zum Stapel";
+"cap.notice.day" = "Heute sind %d Teile ausgewertet. Ab %@ geht es weiter. {Area}, Fahrplan, Teilen und Export gehen weiter wie immer.";
+"cap.notice.month" = "Diesen Monat sind %d Teile ausgewertet. Ab %@ geht es weiter. {Area}, Fahrplan, Teilen und Export gehen weiter wie immer.";
+"cap.notice.trial" = "In der Testwoche sind %d Teile ausgewertet. Mit dem Abo geht es nach der Testwoche weiter. {Area}, Fahrplan, Teilen und Export gehen weiter wie immer.";
+"cap.stillWorks" = "{Area}, Fahrplan, Teilen und Export gehen weiter wie immer. Gezählt wird nur auf diesem iPhone.";
+"cap.toStack" = "{Area.to}";
 
 /* Agent P: Lücken-Bericht 3.12. (Hinweis nach Plattformwechsel, Foto nicht gesichert, Rechnung aufklappbar, ein Stammplatz für Preis und Teilen) */
 "result.open.hint.switched" = "Plattform gewechselt: Der Text für %@ ist noch nicht kopiert. Teile das Inserat neu oder kopiere Titel und Text oben im Inserat.";
@@ -1028,17 +1028,17 @@
 "plan.ref.share.go" = "Am Teil teilen";
 "plan.header.priced" = "Dein Preis %1$@ · %2$@";
 "stack.plan.purpose" = "Im Fahrplan nach dem Online-Stellen: Preis senken, Verkauf eintragen, Versand abhaken.";
-"result.close.title" = "Teil im Stapel ablegen?";
-"result.close.body" = "Diese Bewertung zählt schon. Abgelegt findest du Inserat und Preis später im Stapel wieder.";
-"result.close.keep" = "Im Stapel ablegen";
+"result.close.title" = "Teil {area.in} ablegen?";
+"result.close.body" = "Diese Bewertung zählt schon. Abgelegt findest du Inserat und Preis später {area.in} wieder.";
+"result.close.keep" = "{Area.in} ablegen";
 "result.close.discard" = "Verwerfen";
 
 /* Agent Q: Leitfaden-Fragen 5, 8, 10, 14 (Rückgängig, Sicherung beim Verlassen, noch einmal so ein Teil, „Als Nächstes“) */
 "result.undo" = "Rückgängig";
-"result.undo.hint" = "Nimmt dieses Teil wieder aus dem Stapel.";
-"result.undo.done" = "Wieder aus dem Stapel genommen.";
+"result.undo.hint" = "Nimmt dieses Teil wieder aus {area.the.dat}.";
+"result.undo.done" = "Wieder aus {area.the.dat} genommen.";
 "result.undo.counted" = "Die Auswertung bleibt gezählt.";
-"result.autosaved" = "Im Stapel gesichert (Stand „Angaben prüfen“), damit beim Verlassen der App nichts verloren geht.";
+"result.autosaved" = "{Area.in} gesichert (Stand „Angaben prüfen“), damit beim Verlassen der App nichts verloren geht.";
 "stack.nextUp" = "Als Nächstes";
 "repeat.button" = "Noch einmal so ein Teil";
 "repeat.hint" = "Öffnet die Kamera. Plattform, Versand und Verkaufstempo dieses Teils sind für das nächste Foto vorbelegt.";
@@ -1057,8 +1057,8 @@
 /* WW-0007: eigene Seite nach der Übergabe (nur mit Schalter newSurface) */
 "afterShare.title" = "Übergeben, noch nicht online";
 "afterShare.title.online" = "Als online eingetragen";
-"afterShare.body" = "Dein Inserat liegt im Stapel. Titel und Text sind kopiert: Füge sie bei %@ ein, falls sie dort noch fehlen. Online ist es erst, wenn du es dort eingestellt hast und hier „Ja, ist online“ tippst.";
-"afterShare.body.online" = "Du hast bestätigt, dass das Inserat online ist. Wie es weitergeht, steht im Stapel.";
+"afterShare.body" = "Dein Inserat liegt {area.in}. Titel und Text sind kopiert: Füge sie bei %@ ein, falls sie dort noch fehlen. Online ist es erst, wenn du es dort eingestellt hast und hier „Ja, ist online“ tippst.";
+"afterShare.body.online" = "Du hast bestätigt, dass das Inserat online ist. Wie es weitergeht, steht {area.in}.";
 "afterShare.noNext" = "Im Moment wartet kein weiteres Teil auf dich.";
 "afterShare.next.hint" = "Gerade nicht möglich: Es wartet kein weiteres Teil.";
 "afterShare.back" = "Zurück zum Inserat";
@@ -1135,19 +1135,19 @@
 "safety.profile.note" = "Notschalter, Ausschalter je Börse, Zustimmung und Tagesgrenze";
 /* WW-0110 */
 "backup.title" = "Sicherung";
-"backup.profile.note" = "Stapel als Datei sichern, z. B. für ein neues iPhone";
-"backup.lead" = "Sichere deinen ganzen Stapel als eine Datei: alle Teile mit Fotos, Preisen, Einkaufspreisen und Verkäufen. Auf einem neuen iPhone liest du sie hier wieder ein.";
+"backup.profile.note" = "{Area} als Datei sichern, z. B. für ein neues iPhone";
+"backup.lead" = "Sichere {area.your.whole.acc} als eine Datei: alle Teile mit Fotos, Preisen, Einkaufspreisen und Verkäufen. Auf einem neuen iPhone liest du sie hier wieder ein.";
 "backup.privacy" = "Die Datei entsteht nur auf deinen Tipp und geht nur dorthin, wohin du sie im Teilen-Menü legst, z. B. in „Dateien“. Wiederwert bekommt sie nicht.";
 "backup.make" = "Sicherung erstellen (%d Teile)";
 "backup.make.one" = "Sicherung erstellen (1 Teil)";
 "backup.read" = "Sicherung einlesen";
-"backup.read.note" = "Teile, die schon im Stapel sind, bleiben unverändert.";
+"backup.read.note" = "Teile, die schon {area.in} sind, bleiben unverändert.";
 "backup.read.done" = "Eingelesen: %1$d neu, %2$d schon vorhanden.";
 "backup.tooNew" = "Diese Sicherung stammt von einer neueren Wiederwert-Fassung. Bitte zuerst die App aktualisieren.";
 "backup.failed" = "Das hat nicht geklappt. Ist es eine Wiederwert-Sicherung? Versuch es noch einmal.";
 /* WW-0151 */
-"backup.partial" = "Abgebrochen, nachdem %d Teile eingelesen waren (ist der Speicher voll?). Die eingelesenen bleiben im Stapel. Lies die Datei noch einmal ein, dann kommt nur der Rest dazu.";
-"backup.partial.one" = "Abgebrochen, nachdem 1 Teil eingelesen war (ist der Speicher voll?). Es bleibt im Stapel. Lies die Datei noch einmal ein, dann kommt nur der Rest dazu.";
+"backup.partial" = "Abgebrochen, nachdem %d Teile eingelesen waren (ist der Speicher voll?). Die eingelesenen bleiben {area.in}. Lies die Datei noch einmal ein, dann kommt nur der Rest dazu.";
+"backup.partial.one" = "Abgebrochen, nachdem 1 Teil eingelesen war (ist der Speicher voll?). Es bleibt {area.in}. Lies die Datei noch einmal ein, dann kommt nur der Rest dazu.";
 /* WW-0120 */
 "backup.making" = "Sicherung wird erstellt …";
 "backup.reading" = "Sicherung wird eingelesen …";
@@ -1197,3 +1197,75 @@
 "buildup.condition" = "Zustand: %@";
 "buildup.price" = "Grobe Preis-Orientierung: %@";
 "brand.name" = "Wiederwert";
+"stand.none" = "Noch nicht vorbereitet";
+"stand.prepared" = "Vorbereitet";
+"stand.handedOver" = "An %@ übergeben";
+"stand.online.user" = "Online – von dir bestätigt";
+"stand.online.boerse" = "Online laut %@";
+"stand.sold.user" = "Verkauft – von dir eingetragen";
+"stand.sold.boerse" = "Verkauft laut %@";
+"stand.removed" = "Bei %@ entfernt";
+"listing.f.carrier" = "Versand mit %@";
+"after.action.handOver" = "Übergeben";
+"after.action.apply" = "Änderung übernehmen";
+"after.action.update" = "Bei %@ aktualisieren";
+"after.detail.unknown" = "Was bei der Börse steht, ist unbekannt (vor dem Merken übergeben).";
+"after.detail.unchanged" = "Seit der Übergabe unverändert.";
+"after.detail.changed" = "Geändert seit der Übergabe: %@";
+"queue.check.progress" = "Anzeige %1$d von %2$d";
+"profile.boerse.connected" = "Verbunden";
+"profile.boerse.connectable" = "Nicht verbunden";
+"profile.boerse.manual" = "Übergabe von Hand";
+"profile.boerse.off" = "Aus";
+"flow.title" = "So geht es weiter";
+"flow.progress" = "Schritt %1$d von %2$d";
+"flow.done" = "Alles übergeben. Neue Sachen beginnen mit Fotos.";
+"flow.numbers.source" = "Zahlen und Werte aus deinen Angaben";
+"flow.stand.prepared" = "Vorbereitet";
+"flow.stand.handedOver" = "Übergeben";
+"flow.stand.online" = "Online";
+"flow.stand.sold" = "Verkauft";
+"flow.step.now" = "Braucht dich";
+"flow.step.photos.title" = "Fotos machen";
+"flow.step.photos.detail" = "Mit der Kamera oder aus der Mediathek";
+"flow.step.photos.action" = "Fotografieren";
+"flow.step.collect.title" = "Sachen sammeln";
+"flow.step.collect.pending" = "Ausgewählte Fotos: %d";
+"flow.step.collect.count" = "Gesammelt: %d";
+"flow.step.collect.action" = "Fotos sortieren";
+"flow.step.assign.title" = "Börsen wählen";
+"flow.step.assign.detail" = "Welche Sache auf welche Börse?";
+"flow.step.assign.open" = "Ohne Börse: %d";
+"flow.step.assign.action" = "Börsen wählen";
+"flow.step.check.title" = "Anzeigen prüfen";
+"flow.step.check.detail" = "Titel, Text und Preis je Börse";
+"flow.step.check.open" = "Zu prüfen: %d";
+"flow.step.check.action" = "Anzeigen prüfen";
+"flow.step.handOver.title" = "Übergeben";
+"flow.step.handOver.detail" = "Einstellen bei der Börse";
+"flow.step.handOver.open" = "Bereit zum Übergeben: %d";
+"flow.step.handOver.action" = "Übergeben";
+"assign.title" = "Börsen wählen";
+"assign.mode" = "Wie zuordnen?";
+"assign.mode.all" = "Alle auf alle Börsen";
+"assign.mode.single" = "Einzeln wählen";
+"assign.all.summary" = "Sachen: %1$d, Börsen: %2$d. Wo eine Sache schon steht, kommt sie nicht noch einmal hin.";
+"assign.incomplete" = "Ohne Börse: %d. Wähle für jede Sache mindestens eine Börse.";
+"assign.ok" = "OK, Anzeigen vorbereiten (%d)";
+"assign.ok.hint" = "Du prüfst jede Anzeige, bevor etwas übergeben wird.";
+"profile.boersen.section" = "Deine Börsen";
+"profile.boerse.manual.note" = "Übergabe von Hand: Wiederwert bereitet die Anzeige vor, einstellen tust du bei der Börse.";
+"prefs.title.note" = "Was hier steht, setzt Wiederwert in jede Anzeige für %@ ein.";
+"prefs.carrier" = "Versanddienst";
+"prefs.carrier.prompt" = "z. B. DHL";
+"prefs.zip" = "Postleitzahl";
+"prefs.negotiable" = "Preisart";
+"prefs.negotiable.unset" = "Nicht angeben";
+"prefs.negotiable.yes" = "Verhandlungsbasis";
+"prefs.negotiable.no" = "Festpreis";
+"prefs.signature" = "Fester Satz am Ende";
+"prefs.shared.note" = "Gilt gerade wie für alle Börsen. Sobald du speicherst, gelten diese Angaben nur für diese Börse.";
+"prefs.custom.note" = "Eigene Angaben nur für diese Börse.";
+"prefs.save" = "Speichern";
+"prefs.saved" = "Gespeichert";
+"prefs.revert" = "Wieder wie für alle Börsen";

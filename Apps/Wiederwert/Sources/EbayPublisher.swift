@@ -58,7 +58,9 @@ enum EbayPublisher {
     /// Ergebnis am Teil festhalten: Anzeige mit Nummer und Link, Häkchen „eingestellt“ bei eBay.
     static func record(_ outcome: Outcome, on item: ClosetItem, now: Date) {
         guard case .published(let listingID, let url) = outcome else { return }
-        item.listings = BoerseListings.setting(item.listings, .ebay, status: .listed, now: now, externalID: listingID, url: url)
+        // WW-0194: von eBay selbst bestätigt (Schnittstelle), darum Herkunft „laut eBay“.
+        item.listings = BoerseListings.setting(item.listings, .ebay, status: .listed, now: now, externalID: listingID, url: url,
+                                               origin: .boerse)
         item.listedBoersenRaw = BoerseListed.setting(item.listedBoersenRaw, .ebay, listed: true)
     }
 }

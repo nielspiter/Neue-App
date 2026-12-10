@@ -296,10 +296,10 @@
 "confidence.reason.label" = "Brand clearly readable on the label";
 "confidence.reason.nobrand" = "No brand recognized";
 "confidence.reason.brandunsure" = "Brand not identified with certainty";
-"result.next" = "Save to stack and next item";
+"result.next" = "Save to {area} and next item";
 "result.head" = "Your draft: check, pick a price, share";
 "result.next.short" = "Put away";
-"result.next.top.a11y" = "Save to stack and next item";
+"result.next.top.a11y" = "Save to {area} and next item";
 "result.more" = "More";
 "result.more.a11y" = "More actions";
 "reason.price" = "How the guide is worked out";
@@ -339,13 +339,13 @@
 "listing.f.flaws" = "Flaws: %@";
 "listing.f.price" = "Price: %@";
 "profile.showPrice" = "Show rough price guide";
-"home.hero.count" = "Items in your stack";
+"home.hero.count" = "Items in {area.your}";
 
 /* Stapel */
-"tab.stack" = "Stack";
-"stack.title" = "Your stack";
+"tab.stack" = "{Area}";
+"stack.title" = "{Area.your}";
 "stack.hero.empty" = "Get started: one item per photo";
-"stack.hero.caption" = "Your stack for Vinted, Kleinanzeigen and eBay";
+"stack.hero.caption" = "{Area.your} for Vinted, Kleinanzeigen and eBay";
 "stack.status.toCheck" = "Check details";
 "stack.status.ready" = "Listing ready";
 "stack.status.ready.new" = "Handed over, not online yet";
@@ -367,22 +367,22 @@
 "stack.scan.first.new" = "Photograph an item";
 "stack.scan.next" = "Photograph next item";
 "stack.hint" = "One item per photo. Go straight to the next one; you can check the details later.";
-"stack.empty.title" = "Nothing in your stack yet";
-"stack.empty.body" = "Lay things out, photograph them one after the other and tap “Save to stack and next item” after each one.";
+"stack.empty.title" = "Nothing in {area.your} yet";
+"stack.empty.body" = "Lay things out, photograph them one after the other and tap “Save to {area} and next item” after each one.";
 "stack.empty.body.new" = "Photograph an item and Wiederwert writes a draft for your listing. You check the details, choose your price and hand the listing over to Vinted, Kleinanzeigen or eBay. You post it there yourself.";
 "quiet.first.action" = "Photograph your first item";
 "quiet.earn.title" = "No sales yet";
 "quiet.earn.body" = "What you have earned will show up here once you mark an item as sold.";
 "quiet.offline.title" = "No connection right now";
-"quiet.offline.body" = "Wiederwert needs the internet for the analysis. This attempt does not count. Your stack and selling plan are still there. Photograph the item again once you are back online.";
+"quiet.offline.body" = "Wiederwert needs the internet for the analysis. This attempt does not count. {Area.your} and selling plan are still there. Photograph the item again once you are back online.";
 "quiet.failed.title" = "The analysis did not work";
 "quiet.failed.body" = "This attempt does not count, and nothing was saved. Photograph the item again.";
 "quiet.paused.title" = "The analysis is taking a short break";
-"quiet.paused.body" = "This attempt does not count. Try again later; your stack is unchanged.";
+"quiet.paused.body" = "This attempt does not count. Try again later; {area.your} is unchanged.";
 "quiet.again" = "Photograph again";
 "quiet.ok" = "Got it";
 "share.cancelled.title" = "Sharing was cancelled";
-"share.cancelled.body" = "Nothing was handed over; the item is in your stack as before. You can share again any time.";
+"share.cancelled.body" = "Nothing was handed over; the item is in {area.your} as before. You can share again any time.";
 "share.appMissing.title" = "The %@ app is not on this iPhone";
 "share.appMissing.body" = "The %@ website was opened instead. You can list the item there as well.";
 /* WW-0165 */
@@ -528,7 +528,7 @@
 "boerse.assist.privacy" = "Wiederwert puts copied fields only on this iPhone's clipboard, not on your other devices. iOS removes them after %d minutes. Nothing is sent in the process, and Wiederwert never signs in to a marketplace.";
 /* WW-0106 */
 "boerse.assist.noFacts.title" = "This item has no analysis yet";
-"boerse.assist.noFacts.body" = "Without an analysis there is nothing to copy for %@. Take a new photo of the item or add the details in your stack.";
+"boerse.assist.noFacts.body" = "Without an analysis there is nothing to copy for %@. Take a new photo of the item or add the details in {area.your}.";
 "boerse.assist.noFacts.back" = "Back";
 "boerse.field.photos" = "Photos";
 "boerse.field.title" = "Title";
@@ -619,8 +619,8 @@
 "bulkPrice.undone" = "Prices restored.";
 "bulkPrice.done.online" = "Prices changed. %d of them are already online: please change them there too.";
 "stack.total" = "Confirmed listing prices";
-"paywall.free" = "Without a subscription, your stack, listings and sell plan for saved items stay available, even after the 3 free items.";
-"paywall.free.new" = "Without a subscription, your stack, drafts and sell plan for saved items stay available, even after the %d free items.";
+"paywall.free" = "Without a subscription, {area.your}, listings and sell plan for saved items stay available, even after the 3 free items.";
+"paywall.free.new" = "Without a subscription, {area.your}, drafts and sell plan for saved items stay available, even after the %d free items.";
 "bargain.scan.title" = "Photograph the offer";
 "bargain.scan" = "Choose photo or screenshot";
 "bargain.hero.title" = "Check an offer";
@@ -703,7 +703,7 @@
 "confidence.reason.material" = "Material not recognisable";
 "check.proofs.done" = "all confirmed";
 "check.proofs.open" = "still open";
-"price.source.own" = "Only your own sales (%d) from the stack are confirmed.";
+"price.source.own" = "Only your own sales (%d) from {area.the} are confirmed.";
 /* WW-0147 */
 "price.range.line" = "Range %1$@ · %2$@: %3$@";
 "result.soldProof.query" = "eBay search, sold only: “%@”";
@@ -784,8 +784,8 @@
 "season.spring.title" = "Time for in-between weather";
 "season.summer.title" = "Time for summer things";
 "season.gifts.title" = "Time for gifts";
-"season.hint.one" = "1 item in your stack fits the season now. Tap to see it.";
-"season.hint.many" = "%d items in your stack fit the season now. Tap to see them.";
+"season.hint.one" = "1 item in {area.your} fits the season now. Tap to see it.";
+"season.hint.many" = "%d items in {area.your} fit the season now. Tap to see them.";
 "season.showAll" = "You only see the matching items. Tap for all.";
 
 /* Agent C: Versand und Rückfrage */
@@ -951,7 +951,7 @@
 "core.consent.stays.lead" = "Items, listings, prices and sales. No account. You can withdraw your consent anytime in the profile.";
 "core.consent.stays.lead.new" = "Items, listings, prices and sales. No account, we keep no copy. What you share or export yourself goes where you send it. You can withdraw your consent anytime in the profile.";
 "core.consent.details.text" = "The transfer is for the analysis only. Under the service's terms, requests are not used for training the AI. How long the service keeps requests is described in its privacy policy. If you type a correction on a result, it is sent with the new analysis. The relay also receives a random device identifier, only as protection against abuse.";
-"core.consent.fine" = "Nothing is sent without your consent. Your stack, the plan and your earnings work without any analysis.";
+"core.consent.fine" = "Nothing is sent without your consent. {Area.your}, the plan and your earnings work without any analysis.";
 "consent.note.ebay" = "Separately: if you later tap “See sold items”, only a search term goes to eBay. No photo, and only on that tap.";
 "core.settings.privacy.title" = "Your inventory is stored only on your iPhone";
 "core.settings.privacy.title.new" = "Your inventory is kept in the app on your iPhone";
@@ -995,12 +995,12 @@
 "profile.stale.note" = "Only if you switch this on: once, 14 days after you confirmed a listing as online.";
 "plan.listFor.origin" = "Only an estimate: rough guide with some room to haggle. You set your price yourself.";
 "plan.where.origin" = "The numbers are only estimates (rough guide).";
-"plan.s1.own" = "Type your own price or go on without one: on the item in your stack, in the “Price” card.";
+"plan.s1.own" = "Type your own price or go on without one: on the item in {area.your}, in the “Price” card.";
 "price.estimated" = "%@, only an estimate";
 "result.gap.short" = "On %1$@ this will still be missing: %2$@. You add it there yourself, Wiederwert makes nothing up.";
 
 /* Agent M: Lehren aus GainPlate (Aktion bestätigt mit Ergebnis und nennt den nächsten Schritt) */
-"result.handedOver.done" = "Saved to your stack. Not online yet.";
+"result.handedOver.done" = "Saved to {area.your}. Not online yet.";
 
 /* Agent N: fair limit for AI analyses (FairCap, provisional, questionnaire 7.12.) */
 "paywall.b.scans.cap" = "up to %d/day";
@@ -1010,11 +1010,11 @@
 "cap.reached.day" = "%d items analyzed today. You can continue tomorrow. Until then: set prices and share items.";
 "cap.reached.month" = "%d items analyzed this month. You can continue on the 1st of next month. Until then: set prices and share items.";
 "cap.reached.trial" = "%d items analyzed in the trial week. With the subscription you can continue after the trial week. Until then: set prices and share items.";
-"cap.notice.day" = "%d items analyzed today. You can continue from %@. Your stack, sell plan, sharing and export keep working as usual.";
-"cap.notice.month" = "%d items analyzed this month. You can continue from %@. Your stack, sell plan, sharing and export keep working as usual.";
-"cap.notice.trial" = "%d items analyzed in the trial week. With the subscription you can continue after the trial week. Your stack, sell plan, sharing and export keep working as usual.";
-"cap.stillWorks" = "Your stack, sell plan, sharing and export keep working as usual. Counting happens only on this iPhone.";
-"cap.toStack" = "Go to stack";
+"cap.notice.day" = "%d items analyzed today. You can continue from %@. {Area.your}, sell plan, sharing and export keep working as usual.";
+"cap.notice.month" = "%d items analyzed this month. You can continue from %@. {Area.your}, sell plan, sharing and export keep working as usual.";
+"cap.notice.trial" = "%d items analyzed in the trial week. With the subscription you can continue after the trial week. {Area.your}, sell plan, sharing and export keep working as usual.";
+"cap.stillWorks" = "{Area.your}, sell plan, sharing and export keep working as usual. Counting happens only on this iPhone.";
+"cap.toStack" = "Go to {area}";
 
 /* Agent P: gap report 3 Dec (hint after switching platform, photo not saved, collapsible calculation, one home for price and sharing) */
 "result.open.hint.switched" = "Platform changed: the text for %@ has not been copied yet. Share the listing again or copy title and text in the listing above.";
@@ -1028,17 +1028,17 @@
 "plan.ref.share.go" = "Share from the item";
 "plan.header.priced" = "Your price %1$@ · %2$@";
 "stack.plan.purpose" = "In the plan after going online: lower the price, record the sale, check off shipping.";
-"result.close.title" = "Keep this item in your stack?";
-"result.close.body" = "This analysis already counts. Keep it to find the listing and price in your stack later.";
-"result.close.keep" = "Keep in stack";
+"result.close.title" = "Keep this item in {area.your}?";
+"result.close.body" = "This analysis already counts. Keep it to find the listing and price in {area.your} later.";
+"result.close.keep" = "Keep in {area}";
 "result.close.discard" = "Discard";
 
 /* Agent Q: guide questions 5, 8, 10, 14 (undo, kept when leaving, another item like this, “Next up”) */
 "result.undo" = "Undo";
-"result.undo.hint" = "Takes this item out of your stack again.";
-"result.undo.done" = "Taken out of your stack again.";
+"result.undo.hint" = "Takes this item out of {area.your} again.";
+"result.undo.done" = "Taken out of {area.your} again.";
 "result.undo.counted" = "The analysis still counts.";
-"result.autosaved" = "Kept in your stack (status “Check details”) so nothing gets lost when you leave the app.";
+"result.autosaved" = "Kept in {area.your} (status “Check details”) so nothing gets lost when you leave the app.";
 "stack.nextUp" = "Next up";
 "repeat.button" = "Another item like this";
 "repeat.hint" = "Opens the camera. Platform, shipping and selling pace of this item are preset for the next photo.";
@@ -1057,8 +1057,8 @@
 /* WW-0007: own page after handover (only with the newSurface switch) */
 "afterShare.title" = "Handed over, not online yet";
 "afterShare.title.online" = "Marked as online";
-"afterShare.body" = "Your listing is in your stack. Title and text are copied: paste them on %@ if they are still missing there. It only counts as online once you have posted it there and tap “Yes, it is online” here.";
-"afterShare.body.online" = "You confirmed that the listing is online. What comes next is shown in your stack.";
+"afterShare.body" = "Your listing is in {area.your}. Title and text are copied: paste them on %@ if they are still missing there. It only counts as online once you have posted it there and tap “Yes, it is online” here.";
+"afterShare.body.online" = "You confirmed that the listing is online. What comes next is shown in {area.your}.";
 "afterShare.noNext" = "No other item is waiting for you right now.";
 "afterShare.next.hint" = "Not available right now: no other item is waiting.";
 "afterShare.back" = "Back to the listing";
@@ -1135,19 +1135,19 @@
 "safety.profile.note" = "Emergency switch, per-marketplace switch, consent and daily limit";
 /* WW-0110 */
 "backup.title" = "Backup";
-"backup.profile.note" = "Save your stack as a file, e.g. for a new iPhone";
-"backup.lead" = "Save your whole stack as one file: all items with photos, prices, purchase prices and sales. On a new iPhone, read it back in here.";
+"backup.profile.note" = "Save {area.your} as a file, e.g. for a new iPhone";
+"backup.lead" = "Save {area.your.whole} as one file: all items with photos, prices, purchase prices and sales. On a new iPhone, read it back in here.";
 "backup.privacy" = "The file is only made when you tap and only goes where you put it from the share menu, e.g. in Files. Wiederwert does not receive it.";
 "backup.make" = "Create backup (%d items)";
 "backup.make.one" = "Create backup (1 item)";
 "backup.read" = "Read backup";
-"backup.read.note" = "Items already in your stack stay unchanged.";
+"backup.read.note" = "Items already in {area.your} stay unchanged.";
 "backup.read.done" = "Read in: %1$d new, %2$d already there.";
 "backup.tooNew" = "This backup comes from a newer version of Wiederwert. Please update the app first.";
 "backup.failed" = "That did not work. Is it a Wiederwert backup? Please try again.";
 /* WW-0151 */
-"backup.partial" = "Stopped after %d items were read in (is storage full?). Those items stay in your stack. Read the file in again and only the rest will be added.";
-"backup.partial.one" = "Stopped after 1 item was read in (is storage full?). It stays in your stack. Read the file in again and only the rest will be added.";
+"backup.partial" = "Stopped after %d items were read in (is storage full?). Those items stay in {area.your}. Read the file in again and only the rest will be added.";
+"backup.partial.one" = "Stopped after 1 item was read in (is storage full?). It stays in {area.your}. Read the file in again and only the rest will be added.";
 /* WW-0120 */
 "backup.making" = "Creating backup …";
 "backup.reading" = "Reading backup …";
@@ -1197,3 +1197,75 @@
 "buildup.condition" = "Condition: %@";
 "buildup.price" = "Rough price guide: %@";
 "brand.name" = "Wiederwert";
+"stand.none" = "Not prepared yet";
+"stand.prepared" = "Prepared";
+"stand.handedOver" = "Handed over to %@";
+"stand.online.user" = "Online – confirmed by you";
+"stand.online.boerse" = "Online according to %@";
+"stand.sold.user" = "Sold – entered by you";
+"stand.sold.boerse" = "Sold according to %@";
+"stand.removed" = "Removed from %@";
+"listing.f.carrier" = "Shipping with %@";
+"after.action.handOver" = "Hand over";
+"after.action.apply" = "Apply change";
+"after.action.update" = "Update on %@";
+"after.detail.unknown" = "What the marketplace shows is unknown (handed over before it was remembered).";
+"after.detail.unchanged" = "Unchanged since handover.";
+"after.detail.changed" = "Changed since handover: %@";
+"queue.check.progress" = "Listing %1$d of %2$d";
+"profile.boerse.connected" = "Connected";
+"profile.boerse.connectable" = "Not connected";
+"profile.boerse.manual" = "Manual handover";
+"profile.boerse.off" = "Off";
+"flow.title" = "What comes next";
+"flow.progress" = "Step %1$d of %2$d";
+"flow.done" = "Everything handed over. New items start with photos.";
+"flow.numbers.source" = "Numbers and values from your own entries";
+"flow.stand.prepared" = "Prepared";
+"flow.stand.handedOver" = "Handed over";
+"flow.stand.online" = "Online";
+"flow.stand.sold" = "Sold";
+"flow.step.now" = "Needs you";
+"flow.step.photos.title" = "Take photos";
+"flow.step.photos.detail" = "With the camera or from your library";
+"flow.step.photos.action" = "Take photo";
+"flow.step.collect.title" = "Collect items";
+"flow.step.collect.pending" = "Selected photos: %d";
+"flow.step.collect.count" = "Collected: %d";
+"flow.step.collect.action" = "Sort photos";
+"flow.step.assign.title" = "Choose marketplaces";
+"flow.step.assign.detail" = "Which item goes to which marketplace?";
+"flow.step.assign.open" = "Without marketplace: %d";
+"flow.step.assign.action" = "Choose marketplaces";
+"flow.step.check.title" = "Check listings";
+"flow.step.check.detail" = "Title, text and price per marketplace";
+"flow.step.check.open" = "To check: %d";
+"flow.step.check.action" = "Check listings";
+"flow.step.handOver.title" = "Hand over";
+"flow.step.handOver.detail" = "List it on the marketplace";
+"flow.step.handOver.open" = "Ready to hand over: %d";
+"flow.step.handOver.action" = "Hand over";
+"assign.title" = "Choose marketplaces";
+"assign.mode" = "How to assign?";
+"assign.mode.all" = "All on all marketplaces";
+"assign.mode.single" = "Choose individually";
+"assign.all.summary" = "Items: %1$d, marketplaces: %2$d. Where an item is already listed, it is not added again.";
+"assign.incomplete" = "Without marketplace: %d. Choose at least one marketplace for each item.";
+"assign.ok" = "OK, prepare listings (%d)";
+"assign.ok.hint" = "You check every listing before anything is handed over.";
+"profile.boersen.section" = "Your marketplaces";
+"profile.boerse.manual.note" = "Manual handover: Wiederwert prepares the listing, you post it on the marketplace.";
+"prefs.title.note" = "What you enter here goes into every listing for %@.";
+"prefs.carrier" = "Shipping service";
+"prefs.carrier.prompt" = "e.g. DHL";
+"prefs.zip" = "Postcode";
+"prefs.negotiable" = "Price type";
+"prefs.negotiable.unset" = "Don't specify";
+"prefs.negotiable.yes" = "Negotiable";
+"prefs.negotiable.no" = "Fixed price";
+"prefs.signature" = "Fixed sentence at the end";
+"prefs.shared.note" = "Currently the same as for all marketplaces. Once you save, these details apply only to this marketplace.";
+"prefs.custom.note" = "Own details for this marketplace only.";
+"prefs.save" = "Save";
+"prefs.saved" = "Saved";
+"prefs.revert" = "Same as for all marketplaces again";

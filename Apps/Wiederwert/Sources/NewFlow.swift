@@ -1,0 +1,62 @@
+import Foundation
+import PhotoCore
+
+/// WW-0210 (Inhaber-Video 9.12.2026; Wiederwert-Strang 23:05): Schalter für die neuen Ansichten des Ablaufs (Startseite mit
+/// Zahlen und Schrittliste, Börsen im Profil, Zuordnung). Ab Werk überall AUS (auch in TestFlight), bis der Inhaber unter
+/// den Entwürfen gewählt hat; für Nutzer ändert sich bis dahin nichts. Nur zusammen mit der neuen Oberfläche.
+/// Einschalten in Entwicklungs- und Nachweis-Läufen: Startargument `-newFlow YES`.
+enum NewFlow {
+    static let defaultsKey = "newFlow"
+
+    static var isOn: Bool { enabled(defaults: .standard, surfaceOn: NewSurface.isOn) }
+
+    /// Eigener Name statt der isOn-Form mit Speicher-Angabe: Die Freigabe-Probe WW-0057 erlaubt diese nur für NewSurface.
+    static func enabled(defaults: UserDefaults, surfaceOn: Bool) -> Bool {
+        surfaceOn && defaults.bool(forKey: defaultsKey)
+    }
+}
+
+/// Texte und Zahlen der Startseite (dünne Ansicht `StartOverviewCard`, Logik hier und testbar).
+enum StartNumbers {
+    struct Tile: Identifiable, Equatable {
+        let id: String
+        let count: String
+        let label: String
+        /// Wert aus eigenen Preisen bzw. Erlösen; `nil` = keiner (oder Preise ausgeblendet).
+        let value: String?
+    }
+
+    static func tiles(_ overview: StandOverview, currency: String, showValues: Bool) -> [Tile] {
+        let rows: [(String, StandOverview.Bucket)] = [("prepared", overview.prepared), ("handedOver", overview.handedOver),
+                                                      ("online", overview.online), ("sold", overview.sold)]
+        return rows.map { key, bucket in
+            Tile(id: key, count: String(bucket.count), label: T("flow.stand.\(key)"),
+                 value: showValues && bucket.value > 0 ? Money.format(bucket.value, currency: currency) : nil)
+        }
+    }
+
+    static func key(_ step: FlowStep) -> String {
+        switch step {
+        case .photos: return "photos"
+        case .collect: return "collect"
+        case .assign: return "assign"
+        case .check: return "check"
+        case .handOver: return "handOver"
+        }
+    }
+
+    static func title(_ step: FlowStep) -> String { T("flow.step.\(key(step)).title") }
+    static func action(_ step: FlowStep) -> String { T("flow.step.\(key(step)).action") }
+
+    /// Zeile unter dem Titel: offene Zahl, wenn es eine gibt, sonst die Erklärung. Keine Zahl, die die App nicht kennt.
+    static func detail(_ step: FlowStep, counts: FlowCounts) -> String {
+        switch step {
+        case .photos: return T("flow.step.photos.detail")
+        case .collect:
+            return counts.pendingPhotos > 0 ? T("flow.step.collect.pending", counts.pendingPhotos) : T("flow.step.collect.count", counts.items)
+        case .assign: return counts.unassigned > 0 ? T("flow.step.assign.open", counts.unassigned) : T("flow.step.assign.detail")
+        case .check: return counts.toCheck > 0 ? T("flow.step.check.open", counts.toCheck) : T("flow.step.check.detail")
+        case .handOver: return counts.toHandOver > 0 ? T("flow.step.handOver.open", counts.toHandOver) : T("flow.step.handOver.detail")
+        }
+    }
+}

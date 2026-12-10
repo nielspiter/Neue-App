@@ -1,0 +1,93 @@
+import Foundation
+
+/// WW-0198 (Inhaber-Video 9.12.2026, B5/B6; Entscheidung Wiederwert-Strang 22:14): Anzeige je Sache und Börse.
+/// Vorschlag = Angaben der Sache (Titel, Text, Zustand, Marke, Größe, dein Preis) mit den festen Angaben dieser Börse
+/// (WW-0195: Versand, PLZ, Verhandlungsbasis). Ändert der Nutzer ein Feld nur für diese Börse, wird es als eigener Wert
+/// gemerkt; alle anderen Felder folgen weiter den gemeinsamen Angaben. Setzt er es auf den Vorschlag zurück, gilt wieder
+/// der gemeinsame Wert. „Geprüft“ gilt nur, solange die Werte seit dem Prüfen gleich sind. Kein empfohlener Preis: Der Preis
+/// bleibt „Dein Preis“ (Ja des Inhabers fehlt). Nur auf diesem iPhone. Die Ansicht folgt nach der Wahl des Inhabers.
+struct BoerseDraft: Codable, Equatable {
+    /// Eigene Werte nur für diese Börse (Feld → Text).
+    var overrides: [String: String] = [:]
+    /// Werte beim letzten „geprüft“; `nil` = nie geprüft.
+    var checkedValues: [String: String]?
+    var checkedAt: Date?
+}
+
+enum BoerseDrafts {
+    /// Einrichtung mit den festen Angaben dieser Börse (PLZ, Versand ja/nein, Verhandlungsbasis).
+    static func setup(_ base: BoerseSetup, with preferences: BoerseDefaults) -> BoerseSetup {
+        var setup = base
+        setup.zip = preferences.zip
+        setup.ships = BoerseSetup.ships(from: preferences.shipping)
+        setup.negotiable = preferences.negotiable
+        return setup
+    }
+
+    /// Vorschlag für diese Börse aus den Angaben der Sache und den festen Angaben der Börse.
+    static func proposal(for item: ClosetItem, boerse: Boerse, setup base: BoerseSetup, preferences: BoerseDefaults,
+                         showPrice: Bool, confirmed: Set<String>, newSurface: Bool = NewSurface.isOn) -> [BoerseStep] {
+        guard let facts = BoerseAssistant.facts(for: item, boerse: boerse, setup: setup(base, with: preferences),
+                                                showPrice: showPrice, confirmed: confirmed, shipping: preferences.shipping,
+                                                newSurface: newSurface, carrier: preferences.carrier,
+                                                signature: preferences.signature) else { return [] }
+        return BoerseAssistant.steps(for: boerse, facts: facts)
+    }
+
+    /// Vorschlag mit den eigenen Werten dieser Börse. Eigene Werte gelten nur für Felder, die die Börse hat.
+    static func applying(_ proposal: [BoerseStep], draft: BoerseDraft?) -> [BoerseStep] {
+        guard let overrides = draft?.overrides, !overrides.isEmpty else { return proposal }
+        return proposal.map { step -> BoerseStep in
+            guard let own = overrides[step.field.rawValue] else { return step }
+            return BoerseStep(field: step.field, value: own, source: .appText, copies: step.copies)
+        }
+    }
+
+    /// Ein Feld nur für diese Börse ändern. Gleich dem Vorschlag (oder leer) = eigener Wert entfällt, das Feld folgt wieder
+    /// den gemeinsamen Angaben.
+    static func overriding(_ draft: BoerseDraft?, field: BoerseField, value: String, proposal: [BoerseStep]) -> BoerseDraft {
+        var result = draft ?? BoerseDraft()
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        let suggested = proposal.first { $0.field == field }?.value
+        if trimmed.isEmpty || trimmed == suggested {
+            result.overrides[field.rawValue] = nil
+        } else {
+            result.overrides[field.rawValue] = trimmed
+        }
+        return result
+    }
+
+    /// Als geprüft vermerken (mit den gerade gezeigten Werten).
+    static func checking(_ draft: BoerseDraft?, steps: [BoerseStep], now: Date) -> BoerseDraft {
+        var result = draft ?? BoerseDraft()
+        result.checkedValues = BoerseChanges.snapshot(steps)
+        result.checkedAt = now
+        return result
+    }
+
+    /// Geprüft, und seither unverändert (auch nicht über eine gemeinsame Angabe)?
+    static func isChecked(_ steps: [BoerseStep], draft: BoerseDraft?) -> Bool {
+        guard let checked = draft?.checkedValues else { return false }
+        return checked == BoerseChanges.snapshot(steps)
+    }
+}
+
+extension ClosetItem {
+    func draft(on id: Boerse.ID) -> BoerseDraft? { listing(on: id)?.draft }
+
+    /// Anzeige je Börse speichern. Gibt es für die Börse noch keinen Eintrag, entsteht einer mit Stand „vorbereitet“; ein
+    /// vorhandener Stand (übergeben, online …) bleibt unverändert.
+    func setDraft(_ draft: BoerseDraft, on id: Boerse.ID, now: Date) {
+        var list = listings
+        if let index = list.firstIndex(where: { $0.boerse == id }) {
+            list[index].draft = draft
+        } else {
+            var listing = BoerseListing(boerse: id, status: .prepared)
+            listing.updatedAt = now
+            listing.origin = .user
+            listing.draft = draft
+            list.append(listing)
+        }
+        listings = BoerseListings.ordered(list)
+    }
+}

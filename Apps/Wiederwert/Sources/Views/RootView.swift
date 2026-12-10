@@ -37,7 +37,8 @@ struct RootView: View {
                     StackView(onScan: { openScan() }, failureNotice: failureNotice, onFailureNotice: { action in
                         failureNotice = nil
                         if action == .scan { openScan() }
-                    }, onPhotoStack: NewSurface.isOn ? { showPhotoStack = true } : nil, reloadToken: stackGeneration)
+                    }, onPhotoStack: NewSurface.isOn ? { showPhotoStack = true } : nil, reloadToken: stackGeneration,
+                              pendingPhotos: photoStack.count)
                 },
                 ShellTab(id: "bargain", title: T("tab.bargain"), systemImage: "magnifyingglass") {
                     BargainView(onCheck: { openScan(bargain: true) })
