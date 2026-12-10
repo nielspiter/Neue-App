@@ -1135,7 +1135,7 @@
 "safety.profile.note" = "Notschalter, Ausschalter je Börse, Zustimmung und Tagesgrenze";
 /* WW-0110 */
 "backup.title" = "Sicherung";
-"backup.profile.note" = "{Area} als Datei sichern, z. B. für ein neues iPhone";
+"backup.profile.note" = "{Area} als Datei sichern";
 "backup.lead" = "Sichere {area.your.whole.acc} als eine Datei: alle Teile mit Fotos, Preisen, Einkaufspreisen und Verkäufen. Auf einem neuen iPhone liest du sie hier wieder ein.";
 "backup.privacy" = "Die Datei entsteht nur auf deinen Tipp und geht nur dorthin, wohin du sie im Teilen-Menü legst, z. B. in „Dateien“. Wiederwert bekommt sie nicht.";
 "backup.make" = "Sicherung erstellen (%d Teile)";

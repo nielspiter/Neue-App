@@ -1135,7 +1135,7 @@
 "safety.profile.note" = "Emergency switch, per-marketplace switch, consent and daily limit";
 /* WW-0110 */
 "backup.title" = "Backup";
-"backup.profile.note" = "Save {area.your} as a file, e.g. for a new iPhone";
+"backup.profile.note" = "Save {area.your} as a file";
 "backup.lead" = "Save {area.your.whole} as one file: all items with photos, prices, purchase prices and sales. On a new iPhone, read it back in here.";
 "backup.privacy" = "The file is only made when you tap and only goes where you put it from the share menu, e.g. in Files. Wiederwert does not receive it.";
 "backup.make" = "Create backup (%d items)";
