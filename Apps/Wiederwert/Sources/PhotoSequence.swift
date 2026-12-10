@@ -55,7 +55,7 @@ struct PhotoSequence: Equatable {
 
     /// Satz im Startdialog: wie viele heute noch gehen, wenn das weniger sind als die Liste (`nil` = nichts sagen).
     static func leftNote(left: Int?, count: Int) -> String? {
-        guard let left, left < count else { return nil }
+        guard let left, left > 0, left < count else { return nil }  // WW-0254: nie „Noch möglich: 0“
         return T("photoStack.all.left", left)
     }
 }

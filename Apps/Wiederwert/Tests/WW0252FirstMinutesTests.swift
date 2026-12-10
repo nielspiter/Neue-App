@@ -50,7 +50,7 @@ final class WW0252FirstMinutesTests: XCTestCase {
               let result = try? String(contentsOf: app.appendingPathComponent("Sources/Views/ItemResultView.swift"), encoding: .utf8)
         else { throw XCTSkip("Quelltext nicht lesbar") }
         XCTAssertTrue(root.contains("guard NewFlow.isOn, scanPreset.isEmpty else { return base }"), "Mediathek nur im neuen Ablauf")
-        XCTAssertTrue(root.contains("if pendingCap == nil, !photoStack.isEmpty || sequenceEnd != nil {"), "Ende der Reihe sichtbar")
+        XCTAssertTrue(root.contains("if pendingCap == nil, !photoStack.isEmpty || endedNow {"), "Ende der Reihe sichtbar")
         XCTAssertTrue(root.contains(": core.gate.freeScansLeft + core.gate.paidScansLeft"), "auch ohne Abo vorher sagen")
         XCTAssertEqual(result.components(separatedBy: "if NewFlow.isOn { Announce.sayAfterTransition(T(\"result.putAway.done\")) }")
             .count - 1, 2, "„Abgelegt“ an beiden Ablegen-Knöpfen, nur im neuen Ablauf")

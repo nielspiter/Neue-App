@@ -169,6 +169,8 @@ struct RootView: View {
                 // WW-0237: An der Grenze endet die Folge hier, auch wenn diese Sache fertig wurde.
                 photoSequence = pendingCap != nil ? nil
                     : PhotoSequence.after(photoSequence, finished: finished, remaining: photoStack.count)
+                let endedNow = PhotoSequence.end(before: before, after: photoSequence, finished: finished,
+                                                 remaining: photoStack.count) != nil
                 if let end = PhotoSequence.end(before: before, after: photoSequence, finished: finished,
                                                remaining: photoStack.count) {
                     // WW-0254: Hielt die Folge an, weil nichts Freies mehr da ist, den echten Grund nennen.
@@ -183,7 +185,7 @@ struct RootView: View {
                 // WW-0117: Ohne brauchbares Ergebnis (Fehler, Abbruch) bleibt der Artikel an seiner Stelle.
                 activePhotoEntry = nil
                 // WW-0254: Auch bei leerer Liste öffnen, wenn die Folge mit einem Satz endete (sonst sah man „Fertig“ nicht).
-                if pendingCap == nil, !photoStack.isEmpty || sequenceEnd != nil {
+                if pendingCap == nil, !photoStack.isEmpty || endedNow {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showPhotoStack = true }
                 }
             }
