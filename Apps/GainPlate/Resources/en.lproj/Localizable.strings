@@ -5559,7 +5559,7 @@
 "gp323.section.help" = "Help and legal";
 /* GP-0324: preview rank 1 */
 "gp324.section" = "Rank 1 pick";
-"gp324.home" = "Today: rank 1";
+"gp324.home" = "Today";
 "gp324.meals" = "Meals";
 "gp324.profile" = "Profile";
 "gp324.progress" = "Progress: weight strip";
@@ -5635,3 +5635,5 @@
 "gp352.report.average" = "Last week: average %1$@ kcal on %2$d counted days.";
 "gp352.report.noneCounted" = "No day was counted last week yet. You can carry on any time.";
 "gp352.weekReview.counted" = "Counted days (last week)";
+"gp353.home.rank1" = "Rank 1 (week below the header)";
+"gp353.home.weekTop" = "Rank 1, week at the very top";

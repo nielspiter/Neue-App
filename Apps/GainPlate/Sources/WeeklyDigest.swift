@@ -140,6 +140,8 @@ enum WeeklyDigest {
             if countMode == .range { inRange = counted.inside } else { inZone = counted.inside }
             rated = counted.rated
             countedAverage = counted.average
+            // GP-0353 (Bündel 12): „≈“ nur, wenn ein GEZÄHLTER Tag Schätzungen enthält (wie der Schnitt).
+            estimates = counted.hasEstimates
         }
         let logged: Int = byDay.count
         let average: Double = countMode != nil ? (countedAverage ?? 0) : (logged > 0 ? kcal / Double(logged) : 0)

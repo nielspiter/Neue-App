@@ -141,6 +141,9 @@ enum Z2OneCount {
         var rated: Int
         /// Schnitt der gezeigten Zahl je gezähltem Tag; nil ohne gezählten Tag.
         var average: Double?
+        /// GP-0353 (Bündel 12): mindestens ein GEZÄHLTER Tag enthält Schätzungen („≈“ im Wochenbericht und -rückblick);
+        /// Tage, die nicht gezählt werden (Schutztag, ohne Tagesziel, laufender Tag), setzen das Zeichen nicht.
+        var hasEstimates: Bool = false
     }
 
     /// GP-0352: EINE Regel, welche Tage zählen, für Wochenbericht, Wochenrückblick und „Fortschritt“ (neue Zählung).
@@ -157,11 +160,14 @@ enum Z2OneCount {
             let rated: Z2ProgressBoard.RatedWeek = Z2ProgressBoard.ratedWeek(
                 week, range: range, history: history, incomplete: excluded, neutralToday: neutralToday, today: today,
                 calendar: calendar)
-            return Counted(inside: rated.inside, rated: rated.ratedCount, average: rated.average)
+            let estimates: Bool = zip(week, rated.days).contains { $0.0.hasEstimates && $0.1.position != nil }
+            return Counted(inside: rated.inside, rated: rated.ratedCount, average: rated.average, hasEstimates: estimates)
         case .target:
             let counted: Z2ProgressBoard.TargetWeek = Z2ProgressBoard.targetWeek(
                 week, isBudget: isBudget, incomplete: excluded, neutralToday: neutralToday, today: today, calendar: calendar)
-            return Counted(inside: counted.inTarget, rated: counted.ratedCount, average: counted.average)
+            let estimates: Bool = zip(week, counted.days).contains { $0.0.hasEstimates && $0.1.state != nil }
+            return Counted(inside: counted.inTarget, rated: counted.ratedCount, average: counted.average,
+                           hasEstimates: estimates)
         }
     }
 

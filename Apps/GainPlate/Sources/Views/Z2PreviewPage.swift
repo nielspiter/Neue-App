@@ -27,7 +27,7 @@ struct Z2PreviewPage: View {
     @AppStorage(Z2ProfileFlat.switchKey) private var flatProfile = false
     @AppStorage(Z2Balance.variantKey) private var balanceVariant = Z2Balance.Variant.a.rawValue
     @AppStorage(Z2CalendarZoom.yearKey) private var calendarYear = false
-    @AppStorage(Z2PreviewFlags.homeKey) private var home = false
+    @AppStorage(Z2PreviewFlags.homeVariantKey) private var homeVariant = Z2PreviewFlags.HomeVariant.standard.rawValue
     @AppStorage(Z2PreviewFlags.mealsVariantKey) private var mealsVariant = Z2PreviewFlags.MealsVariant.standard.rawValue
     @AppStorage(Z2PreviewFlags.profileVariantKey) private var profileVariant = Z2PreviewFlags.ProfileVariant.standard.rawValue
     @AppStorage(Z2PreviewFlags.weightStripKey) private var weightStrip = false
@@ -51,7 +51,12 @@ struct Z2PreviewPage: View {
             }
             // GP-0321 bis GP-0324: Bildschirme nach Platz 1 der Auswahl.
             Section {
-                Toggle(T("gp324.home"), isOn: $home)
+                // GP-0353: Heute als Auswahl Bisher / Platz 1 / Platz 1 mit der Wochenleiste ganz oben.
+                Picker(T("gp324.home"), selection: $homeVariant) {
+                    ForEach(Z2PreviewFlags.HomeVariant.allCases, id: \.rawValue) { item in
+                        Text(T(item.titleKey)).tag(item.rawValue)
+                    }
+                }
                 Toggle(T("gp333.weekBars"), isOn: $weekBars)
                 // GP-0329: Mahlzeiten als Auswahl Bisher / Platz 1 / Platz 2.
                 Picker(T("gp324.meals"), selection: $mealsVariant) {
@@ -104,6 +109,8 @@ struct Z2PreviewPage: View {
             if profileVariant != shown.rawValue { profileVariant = shown.rawValue }
             let meals: Z2PreviewFlags.MealsVariant = Z2PreviewFlags.mealsVariant()
             if mealsVariant != meals.rawValue { mealsVariant = meals.rawValue }
+            let home: Z2PreviewFlags.HomeVariant = Z2PreviewFlags.homeVariant()
+            if homeVariant != home.rawValue { homeVariant = home.rawValue }
         }
         .navigationBarTitleDisplayMode(.inline)
     }

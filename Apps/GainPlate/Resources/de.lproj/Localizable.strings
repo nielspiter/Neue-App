@@ -5559,7 +5559,7 @@
 "gp323.section.help" = "Hilfe und Rechtliches";
 /* GP-0324: Vorschau Platz 1 */
 "gp324.section" = "Platz 1 der Auswahl";
-"gp324.home" = "Heute: Platz 1";
+"gp324.home" = "Heute";
 "gp324.meals" = "Mahlzeiten";
 "gp324.profile" = "Profil";
 "gp324.progress" = "Fortschritt: Gewichtsstrecke";
@@ -5635,3 +5635,5 @@
 "gp352.report.average" = "Letzte Woche: Schnitt %1$@ kcal an %2$d gezählten Tagen.";
 "gp352.report.noneCounted" = "Letzte Woche wurde noch kein Tag gezählt. Du kannst jederzeit weitermachen.";
 "gp352.weekReview.counted" = "Gezählte Tage (letzte Woche)";
+"gp353.home.rank1" = "Platz 1 (Woche unter dem Kopf)";
+"gp353.home.weekTop" = "Platz 1, Woche ganz oben";

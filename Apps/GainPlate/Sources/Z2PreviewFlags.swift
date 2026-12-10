@@ -12,7 +12,36 @@ enum Z2PreviewFlags {
     /// Fortschritt: Gewichtsstrecke Start, Jetzt, Ziel (Satz B).
     static let weightStripKey = "gp.preview.weightStrip"
 
-    static func home(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: homeKey) }
+    /// Startseite Platz 1 aktiv (Kapsel, „Sollbereich ändern“, Serie neben der Datumszeile): in „Platz 1“ und in
+    /// „Platz 1, Woche ganz oben“. Ein früher gesetzter Schalter zählt als „Platz 1“.
+    static func home(defaults: UserDefaults = .standard) -> Bool { homeVariant(defaults: defaults) != .standard }
+
+    /// GP-0353 (Bündel 12): „Heute“ in der Vorschau als eine Auswahl Bisher / Platz 1 / Platz 1 mit der Wochenleiste
+    /// ganz oben (über der Kopfzeile statt direkt darunter). Wirkt nur mit dem neuen Kopf (`Z2TodayHead`, Stufe 2).
+    enum HomeVariant: String, CaseIterable {
+        case standard, rank1, weekTop
+
+        var titleKey: String {
+            switch self {
+            case .standard: return "gp318.look.current"
+            case .rank1: return "gp353.home.rank1"
+            case .weekTop: return "gp353.home.weekTop"
+            }
+        }
+    }
+
+    static let homeVariantKey = "gp.preview.homeVariant"
+
+    /// Gewählte Fassung; ohne Wert zählt der frühere Schalter „Heute: Platz 1“.
+    static func homeVariant(defaults: UserDefaults = .standard) -> HomeVariant {
+        if let raw = defaults.string(forKey: homeVariantKey), let variant = HomeVariant(rawValue: raw) { return variant }
+        return defaults.bool(forKey: homeKey) ? .rank1 : .standard
+    }
+
+    /// Wochenleiste ganz oben auf „Heute“: nur mit dem neuen Kopf (neue Oberfläche, Stufe 2) und der Fassung „Woche ganz oben“.
+    static func weekOnTop(defaults: UserDefaults = .standard) -> Bool {
+        Z2TodayHead.isOn(defaults: defaults) && homeVariant(defaults: defaults) == .weekTop
+    }
     /// Balken je Mahlzeit: in Platz 1 und Platz 2 der Mahlzeiten.
     static func meals(defaults: UserDefaults = .standard) -> Bool { mealsVariant(defaults: defaults) != .standard }
 

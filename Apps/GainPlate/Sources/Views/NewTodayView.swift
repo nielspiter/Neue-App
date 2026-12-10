@@ -35,7 +35,11 @@ struct NewTodayView: View {
     @State private var showsDaySheet = false
     /// GP-0321: „Sollbereich ändern“ an der Karte (Vorschau „Startseite Platz 1“).
     @State private var showsGoalRange = false
-    @AppStorage(Z2PreviewFlags.homeKey) private var previewHome = false
+    @AppStorage(Z2PreviewFlags.homeKey) private var previewHomeOld = false
+    /// GP-0353: Heute-Auswahl der Vorschau (Bisher / Platz 1 / Woche ganz oben); die Werte lösen das Neuzeichnen aus.
+    @AppStorage(Z2PreviewFlags.homeVariantKey) private var previewHomeVariant = ""
+    private var previewHome: Bool { _ = (previewHomeOld, previewHomeVariant); return Z2PreviewFlags.home() }
+    private var weekOnTop: Bool { _ = (previewHomeOld, previewHomeVariant); return Z2PreviewFlags.weekOnTop() }
     @AppStorage(Z2PreviewFlags.weekBarsKey) private var previewWeekBars = false
     /// GP-0351 (Vorschau): Nährwerte als eigenes Feld 2 auch ohne Sollbereich; der Wert löst das Neuzeichnen aus.
     @AppStorage(Z2PreviewFlags.macroFieldKey) private var previewMacroField = false
@@ -107,10 +111,18 @@ struct NewTodayView: View {
                     // einträgt), dann die Foto-Karten.
                     // GP-0346 (Video „Mein Film 7“, Paket 1): eine Kopfzeile mit „Heute“ und Datum links, Kalender-Symbol und
                     // GainPlate-Zeichen rechts; die eigene Datumszeile unter der Leiste entfällt.
+                    // GP-0353 (Vorschau „Platz 1, Woche ganz oben“): dieselbe Wochenleiste (bzw. der aufgeklappte Kalender)
+                    // über der Kopfzeile; Vorlese-Reihenfolge folgt der Anzeige, weil jede Zeile ihr eigener Listeneintrag ist.
+                    if weekOnTop {
+                        calendarRow
+                            .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    }
                     topBar
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
-                    calendarRow
-                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    if !weekOnTop {
+                        calendarRow
+                            .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    }
                     if Z2CardBook.isOn() { pendingCards }
                 } else {
                     headerWithStreak
