@@ -82,3 +82,16 @@ final class Z2Gp0334PreviewBundle3Tests: XCTestCase {
                       "Schutzfall: keine Messstreifen ohne Gewichtszahlen")
     }
 }
+
+/// Vorschau-Kombinationen (Koordinator 10.12.): Profil-Reihenfolgen im Schutzfall ohne doppelte Gruppentitel.
+final class Z2PreviewCombinationTests: XCTestCase {
+    func testProtectionProfileOrdersShowEachTitleOnce() {
+        let all: [NewProfileRows.Row] = NewProfileRows.Row.allCases
+        for variant in Z2PreviewFlags.ProfileVariant.allCases {
+            let rows = Z2ProfileFlat.rows(all, cardShown: true, protection: true, variant: variant)
+            XCTAssertEqual(rows.first, .help, "\(variant): Hilfe vorn im Schutzfall")
+            let titles: [String] = rows.compactMap { Z2ProfileFlat.previewTitleKey(variant: variant, before: $0, in: rows) }
+            XCTAssertEqual(titles.count, Set(titles).count, "\(variant): jeder Gruppentitel nur einmal: \(titles)")
+        }
+    }
+}

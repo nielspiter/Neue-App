@@ -88,6 +88,9 @@ enum Z2ProfileFlat {
     /// Gruppentitel je Profil-Fassung der Vorschau (Platz 1, Platz 3, „nur zwei Gruppen“); sonst keiner.
     static func previewTitleKey(variant: Z2PreviewFlags.ProfileVariant, before row: NewProfileRows.Row,
                                 in rows: [NewProfileRows.Row]) -> String? {
+        // Schutzfall: „Hilfe“ steht vorn außerhalb ihrer Gruppe. Ohne Titel davor, sonst stünde derselbe Gruppentitel
+        // zweimal auf der Seite (vor der Hilfe und später vor dem Rest ihrer Gruppe).
+        if row == .help, rows.first == .help, rows.count > 1 { return nil }
         switch variant {
         case .rank1: return titleKey(before: row, in: rows)
         case .rank3: return rank3TitleKey(before: row, in: rows)

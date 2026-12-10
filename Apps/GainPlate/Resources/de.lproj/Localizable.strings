@@ -5623,3 +5623,5 @@
 "gp336.kcal.tick" = "Strich: Tagesziel %@ kcal";
 "gp336.spent.title" = "Verbrauch im Schnitt (geschätzt)";
 "gp336.change.reached" = "Ziel erreicht";
+"gp337.screens.footer" = "„Fünf Messstreifen“ ersetzt auf Fortschritt die Gewichtsstrecke; ist beides an, gelten die Messstreifen.";
+"gp337.balance.footer" = "Die Bilanz-Formen A bis F zeigt „Heute“, solange der Sollbereich aus ist. Mit Sollbereich steht dort die Sollbereich-Karte.";

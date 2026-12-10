@@ -71,12 +71,15 @@ struct Z2PreviewPage: View {
                 Toggle(T("gp336.toggle"), isOn: $measureStrips)
             } header: {
                 Text(T("gp324.section"))
+            } footer: {
+                // Kombinationen, die sich sonst still überlagern, offen sagen.
+                Text(T("gp337.screens.footer"))
             }
             Section(T("gp317.profile")) {
                 Toggle(T("gp317.planCard"), isOn: $planCard)
                 Toggle(T("gp317.flat"), isOn: $flatProfile)
             }
-            Section(T("gp317.today")) {
+            Section {
                 Picker(T("gp317.balance"), selection: $balanceVariant) {
                     Text(T("gp317.balance.a")).tag(Z2Balance.Variant.a.rawValue)
                     Text(T("gp317.balance.b")).tag(Z2Balance.Variant.b.rawValue)
@@ -86,6 +89,10 @@ struct Z2PreviewPage: View {
                     Text(T("gp331.balance.f")).tag(Z2Balance.Variant.f.rawValue)
                 }
                 Toggle(T("gp317.year"), isOn: $calendarYear)
+            } header: {
+                Text(T("gp317.today"))
+            } footer: {
+                Text(T("gp337.balance.footer"))
             }
         }
         .navigationTitle(T("gp317.title"))
