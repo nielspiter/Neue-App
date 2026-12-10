@@ -5583,3 +5583,14 @@
 "gp329.meals.rank2" = "Platz 2 (was passt in den Rest)";
 "gp329.banner.title" = "Heute noch offen";
 "gp329.banner.note" = "Der Balken unter jeder Mahlzeit zeigt, wie viel vom Rest sie deckt.";
+/* GP-0330/0331: Bilanz-Karte Formen E und F */
+"gp330.title" = "Wo du heute stehst";
+"gp330.zone.under" = "darunter";
+"gp330.zone.in" = "im Ziel";
+"gp330.zone.over" = "darüber";
+"gp330.toGo" = "Mit weiteren %1$@ bis %2$@ kcal liegst du heute im Ziel.";
+"gp330.balance.e" = "Form E (Platz 3: Zonen)";
+"gp331.title" = "Bilanz heute";
+"gp331.open" = "offen";
+"gp331.over" = "darüber";
+"gp331.balance.f" = "Form F (Platz 4: Rechenzeile)";

@@ -73,6 +73,8 @@ struct Z2PreviewPage: View {
                     Text(T("gp317.balance.b")).tag(Z2Balance.Variant.b.rawValue)
                     Text(T("gp317.balance.c")).tag(Z2Balance.Variant.c.rawValue)
                     Text(T("gp328.balance.d")).tag(Z2Balance.Variant.d.rawValue)
+                    Text(T("gp330.balance.e")).tag(Z2Balance.Variant.e.rawValue)
+                    Text(T("gp331.balance.f")).tag(Z2Balance.Variant.f.rawValue)
                 }
                 Toggle(T("gp317.year"), isOn: $calendarYear)
             }
