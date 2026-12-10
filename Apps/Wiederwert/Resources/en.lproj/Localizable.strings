@@ -378,7 +378,7 @@
 "quiet.failed.title" = "The analysis did not work";
 "quiet.failed.body" = "This attempt does not count, and nothing was saved. Photograph the item again.";
 "quiet.paused.title" = "The analysis is taking a short break";
-"quiet.paused.body" = "This attempt does not count. Try again later; {area.your} is unchanged.";
+"quiet.paused.body" = "This attempt does not count. Try again later; nothing in {area.your} has changed.";
 "quiet.again" = "Photograph again";
 "quiet.ok" = "Got it";
 "share.cancelled.title" = "Sharing was cancelled";
@@ -1313,3 +1313,5 @@
 "assist.noChanges" = "Nothing has changed since you handed it over to %@. There is nothing to apply.";
 "handover.queue.title" = "Hand over";
 "handover.queue.none" = "No checked ad is waiting. First check your ads at the step “Check ads”.";
+"labs.area" = "Name of this area";
+"labs.area.note" = "To read the names in the app: suggestions from the drafts. Applies everywhere after restarting the app. By default the current name stays.";

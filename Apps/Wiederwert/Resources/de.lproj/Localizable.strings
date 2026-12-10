@@ -378,7 +378,7 @@
 "quiet.failed.title" = "Die Auswertung hat nicht geklappt";
 "quiet.failed.body" = "Dieser Versuch zählt nicht, und es wurde nichts abgelegt. Fotografiere das Teil noch einmal.";
 "quiet.paused.title" = "Die Auswertung macht gerade Pause";
-"quiet.paused.body" = "Dieser Versuch zählt nicht. Probier es später noch einmal; {area.your} ist unverändert.";
+"quiet.paused.body" = "Dieser Versuch zählt nicht. Probier es später noch einmal; an {area.your.dat} ändert sich nichts.";
 "quiet.again" = "Noch einmal fotografieren";
 "quiet.ok" = "Verstanden";
 "share.cancelled.title" = "Das Teilen wurde abgebrochen";
@@ -1313,3 +1313,5 @@
 "assist.noChanges" = "Seit dem Übergeben an %@ hat sich nichts geändert. Es gibt nichts zu übernehmen.";
 "handover.queue.title" = "Übergeben";
 "handover.queue.none" = "Keine geprüfte Anzeige wartet. Prüfe zuerst deine Anzeigen beim Schritt „Anzeigen prüfen“.";
+"labs.area" = "Name des Bereichs";
+"labs.area.note" = "Zum Lesen in der App: Vorschläge aus den Entwürfen. Gilt überall nach einem Neustart der App. Ab Werk bleibt der bisherige Name.";
