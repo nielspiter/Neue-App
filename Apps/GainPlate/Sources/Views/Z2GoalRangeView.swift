@@ -263,6 +263,8 @@ struct Z2RangeHandles: View {
                 Rectangle()
                     .fill(style.balanceGood.color.opacity(0.5))
                     .frame(width: max(x(offsets.upper) - x(offsets.lower), 2), height: knob / 4)
+                    // GP-0326: Kante in voller Farbe, damit das Band auch gegen die Karte erkennbar ist (Fläche allein 1,98:1).
+                    .overlay(Rectangle().strokeBorder(style.balanceGood.color, lineWidth: 1.5))
                     .offset(x: x(offsets.lower) + knob / 2)
                 Rectangle()
                     .fill(style.primaryText.color)

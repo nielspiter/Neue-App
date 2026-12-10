@@ -250,9 +250,9 @@ struct Z2EnergyBalanceCard: View {
 
     private func bar(_ title: String, value: Double, share: Double, color: Color) -> some View {
         VStack(alignment: .leading, spacing: style.spacing.xs) {
-            HStack {
+            Z2TwoPart(minGap: style.spacing.s) {
                 Text(title).font(.subheadline).foregroundColor(style.secondaryText.color)
-                Spacer(minLength: style.spacing.s)
+            } trailing: {
                 Text(Z2Units.relabel(T("gp295.kcalPerDay", Z2Balance.energy(value))))
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()

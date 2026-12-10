@@ -140,9 +140,9 @@ struct Z2BalanceCard: View {
     /// Leiste von 0 bis 150 % des Solls; der Strich markiert das Soll.
     private func scaleRow(_ title: String, value: Double, approx: Bool, color: Color, missing: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: style.spacing.xs) {
-            HStack {
+            Z2TwoPart(minGap: style.spacing.s) {
                 Text(title).font(.subheadline).foregroundColor(style.secondaryText.color)
-                Spacer(minLength: style.spacing.s)
+            } trailing: {
                 Text(missing ? "–" : Z2Units.relabel(T("gp291.kcalOf", number(value, approx: approx), number(values.goal))))
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(style.primaryText.color)

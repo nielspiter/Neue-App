@@ -119,9 +119,10 @@ struct Z2ProfilePlanCardView: View {
     }
 
     private func line(_ title: String, _ value: String) -> some View {
-        HStack(alignment: .firstTextBaseline) {
+        // GP-0325: bei größter Schrift untereinander statt beide Texte gequetscht.
+        Z2TwoPart(alignment: .firstTextBaseline, minGap: style.spacing.s) {
             Text(title).foregroundColor(style.secondaryText.color)
-            Spacer(minLength: style.spacing.s)
+        } trailing: {
             Text(value)
                 .font(.system(.body, design: style.numberDesign).weight(.semibold))
                 .monospacedDigit()
