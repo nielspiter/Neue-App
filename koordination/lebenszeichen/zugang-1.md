@@ -297,3 +297,4 @@
 - 10.12. 11:36 UTC: Zugang 1 lebt. WW Bündel M eingefügt (PR 609, e4wcma 8f489106). Go für N0 erteilt.
 - 2026-12-10T11:35Z Konto 1 Dauerlauf Wiederwert: M als #609 eingefügt; N0 auf e4wcma gesetzt, Gesamtprüfung ohne Befund, Lauf 48536845347; WW-0265 angelegt.
 - 2026-12-10T11:37Z Konto 1 Dauerlauf Wiederwert: WW-0265 gebaut (fc51de4e9, alle Mitteilungen bei „Alle Daten löschen“), N-Guard nachgezogen; Prüfung N+O+0265 läuft; N0-Lauf 48536845347 läuft.
+- 2026-12-10T11:40Z Konto 1 Dauerlauf Wiederwert: Gesamtprüfung N+O+0265 ohne Blocker; Befund core.trial behoben (ba8a5fe57); WW-0266 angelegt; Verdacht SoldElsewhere entkräftet.
