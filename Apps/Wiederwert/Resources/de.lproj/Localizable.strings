@@ -1496,6 +1496,8 @@
 "ww277.archive.nextUp.note" = "„Nächstes offenes Teil“, „Weiter fotografieren“, „Noch einmal so ein Teil“ und der Fahrplan am Ende des Teils. Ohne sie steht dort nur „Weiter fotografieren“.";
 "ww277.archive.boerseChoiceEnd" = "Börsen-Wahl am Ende des Teils";
 "ww277.archive.boerseChoiceEnd.note" = "Die Karte „Bei den Börsen einstellen“ mit „Börsen ändern“ unten im Teil. Die Börsen wählst du jetzt oben mit Häkchen.";
+"ww277.archive.resultHandover" = "Ergebnis: „Inserat weitergeben“ und Einzelschritte";
+"ww277.archive.resultHandover.note" = "Auf der Seite direkt nach dem Foto: der Knopf „Inserat weitergeben“ unten, „Dein Inserat“ mit „Ändern“ und „Kopieren“ je Feld und die Karte „Bei den Börsen einstellen“. Ab Werk stehen dort die Börsen mit Häkchen und „Angebot erstellen“.";
 "ww277.offer.title" = "Wo soll das Angebot erscheinen?";
 "ww277.offer.lead" = "Hake die Börsen an. Für jede entsteht ein fertig ausgefülltes Inserat mit den Feldern dieser Börse. Zur Wahl stehen die Börsen aus deinem Profil.";
 "ww277.offer.on" = "angehakt";

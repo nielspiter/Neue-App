@@ -107,8 +107,8 @@ final class WW0277Video12Tests: XCTestCase {
     func testArchivAbWerkAusUndNurMitNeuerOberflaeche() throws {
         let defaults = try freshDefaults()
         // WW-0277 C12: fünf weitere Teile aus dem Teil-Blatt (Antworten, Maße, Ändern/Kopieren je Feld, „Als Nächstes“,
-        // Börsen-Wahl am Ende).
-        XCTAssertEqual(Video12Archive.Item.allCases.count, 10)
+        // Börsen-Wahl am Ende); dazu der bisherige Weg der Ergebnisseite („Inserat weitergeben“, Ändern/Kopieren, Börsen-Karte).
+        XCTAssertEqual(Video12Archive.Item.allCases.count, 11)
         for item in Video12Archive.Item.allCases {
             XCTAssertTrue(item.key.hasPrefix("wiederwert.archive."))
             XCTAssertFalse(Video12Archive.isOn(item, defaults: defaults), "\(item) ab Werk aus")
@@ -310,6 +310,12 @@ final class WW0277Video12Tests: XCTestCase {
         XCTAssertTrue(root.contains("presetImages: scanPreset"), "Auswertung weiter über den Ablauf des Kerns")
         let result = try source("Sources/Views/ItemResultView.swift")
         XCTAssertTrue(result.contains("if section == .photos, Video12Offer.isOn {"))
+        // Ergebnisseite: bisheriger Weg im Archiv (`resultHandover`), ab Werk nur der neue Ablauf.
+        XCTAssertTrue(result.contains("private var showsOldPath: Bool { !Video12Archive.hides(.resultHandover) }"))
+        XCTAssertTrue(result.contains("if section == .listing, showsOldPath, let savedItem,"), "Börsen-Karte im Archiv")
+        XCTAssertTrue(result.contains("if !priceFocused && !sizeFocused && (handedOver || showsOldPath) {"), "„Inserat weitergeben“ im Archiv")
+        XCTAssertTrue(result.contains("case .listing:\n            // WW-0277 (C12): „Dein Inserat“ mit Ändern/Kopieren je Feld im Archiv (`resultHandover`).\n            if showsOldPath {"),
+                      "Ändern/Kopieren im Archiv")
         let stack = try source("Sources/Views/StackView.swift")
         XCTAssertTrue(stack.contains(".accessibilityIdentifier(\"createListing\")"))
         XCTAssertTrue(stack.contains("OfferCreateCard(item: item)"))

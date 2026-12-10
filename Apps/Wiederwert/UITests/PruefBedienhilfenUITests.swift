@@ -147,16 +147,23 @@ final class PruefBedienhilfenUITests: XCTestCase {
         try tap("Einverstanden")
         try audit("Kamera", look)
         try tap("Foto aufnehmen")
-        XCTAssertTrue(button(startingWith: "Inserat weitergeben").waitForExistence(timeout: 30), "kein Ergebnis")
+        // WW-0277: Ergebnis an „Angebot erstellen“ (`createOffers`) erkennen; „Inserat weitergeben“ liegt ab Werk im Archiv.
+        XCTAssertTrue(app.buttons["createOffers"].firstMatch.waitForExistence(timeout: 30), "kein Ergebnis")
         try audit("Ergebnis", look)
-        // Über die Karte in die Einstell-Hilfe einer Börse.
-        try tap("Inserat weitergeben")
-        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Kleinanzeigen", "offen")).firstMatch
-        if row.waitForExistence(timeout: 10) {
-            var swipes = 0
-            while !row.isHittable && swipes < 8 { app.swipeUp(); swipes += 1 }
-            row.tap()
-            if app.staticTexts["Bei Kleinanzeigen einstellen"].waitForExistence(timeout: 10) { try audit("Einstell-Hilfe", look) }
+        // WW-0277: statt der Einstell-Hilfe (ab Werk auf diesem Weg nicht mehr erreichbar, Archiv `resultHandover`) das Blatt
+        // „Veröffentlichen“: „Angebot erstellen“ → „Veröffentlichen“ → Blatt mit „An Kleinanzeigen übergeben“.
+        let create = app.buttons["createOffers"].firstMatch
+        XCTAssertTrue(reveal(create), "„Angebot erstellen“ (createOffers) nicht erreichbar")
+        if create.exists {
+            create.tap()
+            let publish = app.buttons["publishOffers"].firstMatch
+            XCTAssertTrue(reveal(publish), "„Veröffentlichen“ (publishOffers) nicht erreichbar")
+            if publish.exists {
+                publish.tap()
+                let handOver = app.buttons["handOver.kleinanzeigen"].firstMatch
+                XCTAssertTrue(reveal(handOver), "Blatt „Veröffentlichen“ ohne „An Kleinanzeigen übergeben“")
+                if handOver.exists { try audit("Veröffentlichen", look) }
+            }
         }
         // Profil.
         app.terminate()
@@ -325,7 +332,7 @@ final class PruefBedienhilfenUITests: XCTestCase {
         let back = app.buttons["createListing"].firstMatch.waitForExistence(timeout: 20)
             || button(startingWith: "Nächstes Teil fotografieren").exists || button(startingWith: "Fotografieren").exists
         XCTAssertTrue(back, "Nach dem Beenden nicht sauber im Stapel. \(app.buttons.allElementsBoundByIndex.prefix(20).map(\.label))")
-        XCTAssertFalse(button(startingWith: "Inserat weitergeben").exists, "kein halbes Ergebnis offen")
+        XCTAssertFalse(app.buttons["createOffers"].firstMatch.exists, "kein halbes Ergebnis offen")
         // Und es geht normal weiter: neues Foto bis zum Ergebnis.
         var path: [String] = []
         let create = app.buttons["createListing"].firstMatch
@@ -333,9 +340,9 @@ final class PruefBedienhilfenUITests: XCTestCase {
         for label in ["Fotografieren", "Foto aufnehmen"] {
             let b = button(startingWith: label)
             if b.waitForExistence(timeout: 5), b.isHittable { b.tap(); path.append(label) }
-            if button(startingWith: "Inserat weitergeben").exists { break }
+            if app.buttons["createOffers"].firstMatch.exists { break }
         }
-        XCTAssertTrue(button(startingWith: "Inserat weitergeben").waitForExistence(timeout: 30), "nach Neustart kein Ergebnis: \(path)")
+        XCTAssertTrue(app.buttons["createOffers"].firstMatch.waitForExistence(timeout: 30), "nach Neustart kein Ergebnis: \(path)")
         Self.lines.append("Beenden während der Auswertung: Neustart sauber, danach Ergebnis über \(path.joined(separator: " → "))")
     }
 
@@ -350,6 +357,23 @@ final class PruefBedienhilfenUITests: XCTestCase {
         let b = app.buttons["createListing"].firstMatch
         XCTAssertTrue(b.waitForExistence(timeout: 15), "„Angebot einstellen +“ (createListing) fehlt")
         b.tap()
+    }
+
+    /// WW-0277: Wischt nach oben, bis das Element da ist und seine Mitte im Fenster liegt (Ergebnisseite und Liste im Blatt
+    /// legen weiter unten Liegendes erst beim Scrollen an). Nur `waitForExistence` und `snapshot()`, kein `isHittable`.
+    private func reveal(_ element: XCUIElement, swipes: Int = 8) -> Bool {
+        func inWindow() -> Bool {
+            guard let frame = (try? element.snapshot())?.frame, frame.minX.isFinite, frame.minY.isFinite, !frame.isEmpty else {
+                return false
+            }
+            let window = (try? app.windows.firstMatch.snapshot())?.frame ?? .zero
+            return window.isEmpty || window.contains(CGPoint(x: frame.midX, y: frame.midY))
+        }
+        for _ in 0..<swipes {
+            if element.waitForExistence(timeout: 2), inWindow() { return true }
+            app.swipeUp()
+        }
+        return element.waitForExistence(timeout: 2) && inWindow()
     }
 
     private func tap(_ prefix: String) throws {

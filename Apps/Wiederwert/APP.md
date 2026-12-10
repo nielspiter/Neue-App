@@ -214,6 +214,7 @@ Eine Stelle im Code: `Sources/Video12.swift` (`Video12Archive.Item`). App-Store-
 | „Dein Inserat“ mit „Ändern“/„Kopieren“ je Feld, Teilen für eine Plattform Schritt für Schritt, „Ist online?“ darunter | C12 | `wiederwert.archive.singleSteps` | die bisherige Inserat-Karte im Teil und den Teilen-Block darunter (Preis-Karte bleibt immer) |
 | Gruppe „Als Nächstes“ (Nächstes offenes Teil, Weiter fotografieren, Noch einmal so ein Teil, Fahrplan) | C12 | `wiederwert.archive.nextUp` | die Gruppe am Ende des Teils statt des einen Knopfs „Weiter fotografieren“ |
 | Börsen-Wahl am Ende des Teils („Bei den Börsen einstellen“ mit „Börsen ändern“) | C12 | `wiederwert.archive.boerseChoiceEnd` | die Karte unten im Teil (Feld-für-Feld-Hilfe je Börse) |
+| Ergebnisseite direkt nach dem Foto: „Inserat weitergeben“ (fester Knopf unten mit den Hinweisen davor), „Dein Inserat“ mit „Ändern“/„Kopieren“ je Feld, Karte „Bei den Börsen einstellen“ | C12 | `wiederwert.archive.resultHandover` | den bisherigen Weg auf der Ergebnisseite (Vorschau, Börsen-Einrichtung beim dritten Weitergeben, Einstell-Hilfe je Börse); ab Werk dort nur Börsen mit Häkchen, „Angebot erstellen“, Inserate je Börse und „Veröffentlichen“ |
 
 Neu ab Werk (kein Archiv, nur neue Oberfläche): Suchfeld „Teil suchen“; vier Kacheln „Angebot prüfen und einstellen“,
 „Übergeben“, „Online“, „Verkauft“ (Antippen filtert); Knopf „Angebot einstellen +“ (öffnet die Kamera; steht immer, auch
@@ -232,6 +233,9 @@ Darunter „Deine Inserate je Börse“ mit Häkchen je Inserat, „Korrigieren�
 Übersicht „Inserate prüfen und veröffentlichen“ für alle Teile. Veröffentlichen: eBay direkt nur mit
 `BoerseSafety.connectingAvailable` und echter eBay-Verbindung (`EbayConnectCard`); sonst ein Tipp „An <Börse> übergeben“
 (Fotos in Fotos, Titel und Beschreibung kopiert, App oder Webseite öffnet sich), abgeschickt wird bei der Börse. Keine
-Anmeldung mit Passwort, nichts wird von selbst eingestellt. Auf der Ergebnisseite bleibt der bisherige Weg „Inserat
-weitergeben“ unter der neuen Karte (Oberflächen-Tests `FotoBisInseratUITests`, `HauptwegeUITests` gehen ihn), bis der Inhaber
-ihn ins Archiv gibt. Knopf „Angebot einstellen +“ steht in der neuen Oberfläche immer (fester Name `createListing`).
+Anmeldung mit Passwort, nichts wird von selbst eingestellt. Der bisherige Weg der Ergebnisseite („Inserat weitergeben“,
+Ändern/Kopieren, „Bei den Börsen einstellen“) liegt im Archiv (`resultHandover`). Knopf „Angebot einstellen +“ steht in der
+neuen Oberfläche immer (fester Name `createListing`). Feste Namen für die Oberflächen-Tests (`FotoBisInseratUITests`,
+`HauptwegeUITests`, `PruefBedienhilfenUITests` gehen den neuen Weg): `offerMarket.<Börse>` (Häkchen), `createOffers`,
+`offerRow.<Börse>` (Inserat je Börse), `isOnline.<Börse>`, `publishOffers`, im Blatt „Veröffentlichen“ `handOver.<Börse>`,
+`publishNext` und `closePublish`.

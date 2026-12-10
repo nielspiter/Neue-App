@@ -86,11 +86,13 @@ struct PreviewWatch: DynamicProperty {
     @AppStorage(Video12Archive.Item.singleSteps.key) private var archiveSingleSteps = false
     @AppStorage(Video12Archive.Item.nextUp.key) private var archiveNextUp = false
     @AppStorage(Video12Archive.Item.boerseChoiceEnd.key) private var archiveChoiceEnd = false
+    @AppStorage(Video12Archive.Item.resultHandover.key) private var archiveResultHandover = false
 
     var signature: String {
         let flags: [Bool] = [newFlow, ads, after, earnings]
         let archive: [Bool] = [archiveSignature, archiveSections, archiveEarnings, archiveSetupOnce, archiveShipping,
-                               archiveReplies, archiveMeasures, archiveSingleSteps, archiveNextUp, archiveChoiceEnd]
+                               archiveReplies, archiveMeasures, archiveSingleSteps, archiveNextUp, archiveChoiceEnd,
+                               archiveResultHandover]
         let choices: [String] = [profileOrder, earningsRing, photoChange, recommendation]
         let bits: (Bool) -> String = { $0 ? "1" : "0" }
         return flags.map(bits).joined() + "|" + choices.joined(separator: "|") + "|" + archive.map(bits).joined()

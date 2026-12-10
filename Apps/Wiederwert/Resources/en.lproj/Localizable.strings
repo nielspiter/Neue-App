@@ -1496,6 +1496,8 @@
 "ww277.archive.nextUp.note" = "“Next open item”, “Keep photographing”, “Another item like this” and the plan at the end of the item. Without them only “Keep photographing” is there.";
 "ww277.archive.boerseChoiceEnd" = "Marketplace choice at the end of the item";
 "ww277.archive.boerseChoiceEnd.note" = "The card “List on marketplaces” with “Change marketplaces” at the bottom of the item. You now tick the marketplaces at the top.";
+"ww277.archive.resultHandover" = "Result: “Pass on listing” and single steps";
+"ww277.archive.resultHandover.note" = "On the page right after the photo: the “Pass on listing” button at the bottom, “Your listing” with “Edit” and “Copy” per field and the card “List on marketplaces”. By default it shows the marketplaces with ticks and “Create offer”.";
 "ww277.offer.title" = "Where should the offer appear?";
 "ww277.offer.lead" = "Tick the marketplaces. Each one gets a filled-in listing with that marketplace’s fields. You can choose from the marketplaces in your profile.";
 "ww277.offer.on" = "ticked";

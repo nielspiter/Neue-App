@@ -80,6 +80,8 @@ struct OfferCreateCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityValue(on ? T("ww277.offer.on") : T("ww277.offer.off"))
+        // Fester Name für die Oberflächen-Tests (WW-0277), unabhängig vom sichtbaren Namen der Börse.
+        .accessibilityIdentifier("offerMarket." + id.rawValue)
     }
 
     private func create(_ checked: [Boerse.ID]) {
@@ -186,6 +188,7 @@ struct OfferListSection: View {
                 .buttonStyle(.plain)
                 .disabled(!open)
                 .accessibilityValue(on ? T("ww277.offer.on") : T("ww277.offer.off"))
+                .accessibilityIdentifier("offerRow." + cell.boerse.rawValue)
                 if !steps.isEmpty {
                     Text(T("ww277.offer.fields", steps.map { BoerseAssistant.fieldName($0.field) }.joined(separator: ", ")))
                         .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
@@ -213,6 +216,7 @@ struct OfferListSection: View {
                             .font(theme.font(.footnote))
                             .frame(minHeight: 44, alignment: .leading)
                     }
+                    .accessibilityIdentifier("isOnline." + cell.boerse.rawValue)
                 }
             }
         }
@@ -290,7 +294,10 @@ struct OfferPublishSheet: View {
             .navigationTitle(T("ww277.publish.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.close")) { dismiss() }
+                        .accessibilityIdentifier("closePublish")
+                }
             }
         }
     }
@@ -331,6 +338,7 @@ struct OfferPublishSheet: View {
                     }
                     .buttonStyle(.primary)
                     .disabled(working || steps.isEmpty)
+                    .accessibilityIdentifier("handOver." + boerse.id.rawValue)
                     if let opened {
                         Text(openedText(opened, boerse: boerse)).fixedSize(horizontal: false, vertical: true)
                     }
@@ -345,6 +353,7 @@ struct OfferPublishSheet: View {
                     photoNotice = nil
                     if position + 1 < queue.count { position += 1 } else { dismiss() }
                 }
+                .accessibilityIdentifier("publishNext")
             }
         }
     }

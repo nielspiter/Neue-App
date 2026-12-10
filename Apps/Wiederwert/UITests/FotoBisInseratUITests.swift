@@ -1,9 +1,14 @@
-// WW-0172: Der echte Foto-Hauptweg der neuen Oberfläche im Simulator, vom Stapel bis zum fertigen Inserat
-// (Vorschau oder Einstell-Hilfe der Börsen). Belege für das, was bisher nur am Gerät ging (Bewertung 23:38 Nr. 9).
+// WW-0172: Der echte Foto-Hauptweg der neuen Oberfläche im Simulator, vom Stapel bis zum fertigen Inserat. Belege für das,
+// was bisher nur am Gerät ging (Bewertung 23:38 Nr. 9).
+// WW-0277 (Video 10.12., Teil C): neuer Weg ab Werk. Foto → Ergebnis mit Börsen-Häkchen → „Angebot erstellen“ → Inserate je
+// Börse → „Veröffentlichen“; Ziel ist das Blatt „Veröffentlichen“ mit dem Knopf „An <Börse> übergeben“. Die echte Übergabe
+// an eine fremde App wird hier nicht getippt (in der CI nicht möglich).
 // Kamera über `-qaShutter YES` (Kern, nur Debug): Der Auslöser liefert das Beispielfoto. Ausgewertet wird ohne Netz mit
 // dem Beispiel-Ergebnis der App (`DemoItem.json`; ohne Vermittler-Adresse nimmt der Kern es statt einer Anfrage).
 // Eigenes Ziel `WiederwertUITests` mit eigenem Schema: läuft nicht im normalen Bau und nicht in der CI-Prüfung.
-// Nur vorhandene Beschriftungen (Deutsch, `Resources/de.lproj` und Kern); keine zusätzlichen Kennungen in der App.
+// Bis zum Ergebnis vorhandene Beschriftungen (Deutsch, `Resources/de.lproj` und Kern); ab dem Ergebnis feste Namen
+// (`accessibilityIdentifier`, `Video12OfferViews.swift`): `offerMarket.<Börse>`, `createOffers`, `offerRow.<Börse>`,
+// `publishOffers`, `handOver.<Börse>`.
 import XCTest
 
 @MainActor
@@ -17,17 +22,12 @@ final class FotoBisInseratUITests: XCTestCase {
         "Teil fotografieren",            // stack.scan.first.new / scan.title.new
         "Erstes Teil fotografieren",     // stack.scan.first
         "Nächstes Teil fotografieren",   // stack.scan.next
+        "#createListing",                // WW-0277: „Angebot einstellen +“ über seinen festen Namen
         "Fotografieren",                 // scan.button.new
-        "Inserat weitergeben",           // result.cta.passOn
-        "Inserat teilen",                // result.cta.share
-        "Inserat ohne Preis teilen",     // result.cta.noPrice
-        "Inserat für",                   // result.handover
     ]
     /// Nur einmal antippen (sonst nähme der Rundgang weitere Fotos auf).
     private let once: Set<String> = ["Foto aufnehmen", "Teil fotografieren", "Erstes Teil fotografieren",
-                                     "Nächstes Teil fotografieren", "Fotografieren"]
-    /// Ziel erreicht: Vorschau des Inserats oder die Einstell-Hilfe der Börsen im Ergebnis.
-    private let goals = ["Vorschau deines Inserats", "Bei den Börsen einstellen"]
+                                     "Nächstes Teil fotografieren", "#createListing", "Fotografieren"]
     /// Masterplan „drei Schritte“: großzügige Grenze, damit ein zusätzlicher Tipp auffällt, ohne bei jeder Kleinigkeit rot zu werden.
     private let maxTaps = 8
 
@@ -77,13 +77,13 @@ final class FotoBisInseratUITests: XCTestCase {
 
         var taps: [String] = []
         var used = Set<String>()
-        var reachedResult = false
         let deadline = Date().addingTimeInterval(120)  // ab dem ersten Knopf
         while Date() < deadline {
             step("Systemabfragen schließen nach „\(taps.last ?? "Start")“")
             dismissAlerts(app)
-            step("Ziel suchen nach „\(taps.last ?? "Start")“")
-            if reachedResult, goalVisible(app) { break }
+            // WW-0277: Ergebnis erreicht, sobald „Angebot erstellen“ (`createOffers`) da ist; weiter unten gezielt.
+            step("Ergebnis suchen nach „\(taps.last ?? "Start")“")
+            if resultVisible(app) { break }
             step("nächsten Knopf suchen nach „\(taps.last ?? "Start")“")
             guard let (prefix, button) = nextButton(app, used: used) else {
                 step("auf Knöpfe warten nach „\(taps.last ?? "Start")“")
@@ -91,8 +91,6 @@ final class FotoBisInseratUITests: XCTestCase {
                 continue
             }
             if once.contains(prefix) { used.insert(prefix) }
-            // Nach dem ersten „Inserat …“ liegt die Ergebnisseite verdeckt unter Vorschau oder Preisschritt: kein zweites Mal.
-            if prefix.hasPrefix("Inserat") { reachedResult = true; used.formUnion(order.filter { $0.hasPrefix("Inserat") }) }
             // Beschriftung vor dem Tippen lesen: danach ist der Knopf oft schon weg (neue Seite).
             let label = button.label
             step("tippen auf „\(label)“")
@@ -119,17 +117,43 @@ final class FotoBisInseratUITests: XCTestCase {
             if taps.count > 20 { break }
         }
 
+        // WW-0277: vom Ergebnis zum Inserat je Börse. Häkchen der Börsen (Vorauswahl des Landes) → „Angebot erstellen“ →
+        // Inserate je Börse → „Veröffentlichen“ → Blatt mit „An <Börse> übergeben“. Nur feste Namen, kein `isHittable`.
+        step("Ergebnis prüfen")
+        XCTAssertTrue(resultVisible(app), "Ergebnis mit „Angebot erstellen“ nicht erreicht. \(taps)")
+        let markets = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "offerMarket."))
+        XCTAssertTrue(markets.firstMatch.waitForExistence(timeout: 10), "Keine Börsen mit Häkchen im Ergebnis")
+        note("Börsen mit Häkchen: \(markets.count)")
+        step("tippen auf „Angebot erstellen“")
+        let create = app.buttons["createOffers"].firstMatch
+        XCTAssertTrue(reveal(create, in: app), "„Angebot erstellen“ (createOffers) nicht erreichbar")
+        create.tap()
+        taps.append("createOffers")
+        step("warten auf die Inserate je Börse")
+        let listing = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "offerRow.")).firstMatch
+        XCTAssertTrue(listing.waitForExistence(timeout: 15), "Kein Inserat je Börse nach „Angebot erstellen“")
+        shot(app, "privat-ablauf-inserate")
+        step("tippen auf „Veröffentlichen“")
+        let publish = app.buttons["publishOffers"].firstMatch
+        XCTAssertTrue(reveal(publish, in: app), "„Veröffentlichen“ (publishOffers) nicht erreichbar")
+        publish.tap()
+        taps.append("publishOffers")
+        step("warten auf das Blatt „Veröffentlichen“")
+        let handOver = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "handOver.")).firstMatch
+        let sheetOpen = reveal(handOver, in: app)
+        if sheetOpen { note("Blatt „Veröffentlichen“ offen, Übergabe: \(handOver.identifier)") }
+
         let summary = "QA-TIPPS \(taps.count): " + taps.joined(separator: " → ")
         print(summary)
-        let note = XCTAttachment(string: summary)
-        note.name = "privat-ablauf-tipps"
-        note.lifetime = .keepAlways
-        add(note)
+        let tapsNote = XCTAttachment(string: summary)
+        tapsNote.name = "privat-ablauf-tipps"
+        tapsNote.lifetime = .keepAlways
+        add(tapsNote)
         shot(app, "privat-ablauf-ziel")
 
         step("Ziel prüfen am Ende")
-        reachedGoal = goalVisible(app)
-        XCTAssertTrue(reachedGoal, "Ziel (Vorschau oder Börsen-Hilfe) nicht erreicht. \(summary)")
+        reachedGoal = sheetOpen
+        XCTAssertTrue(reachedGoal, "Ziel (Blatt „Veröffentlichen“ mit „An <Börse> übergeben“) nicht erreicht. \(summary)")
         XCTAssertTrue(taps.contains("Foto aufnehmen"), "Auslöser wurde nicht benutzt. \(summary)")
         XCTAssertLessThanOrEqual(taps.count, maxTaps, summary)
     }
@@ -138,7 +162,11 @@ final class FotoBisInseratUITests: XCTestCase {
 
     private func nextButton(_ app: XCUIApplication, used: Set<String>) -> (String, XCUIElement)? {
         for prefix in order where !used.contains(prefix) {
-            let match = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).allElementsBoundByIndex
+            // WW-0277: „#name“ sucht einen Knopf über seinen festen Namen.
+            let query = prefix.hasPrefix("#")
+                ? app.buttons.matching(identifier: String(prefix.dropFirst()))
+                : app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix))
+            let match = query.allElementsBoundByIndex
                 .first { usable($0, in: app) }
             if let match { return (prefix, match) }
         }
@@ -150,8 +178,9 @@ final class FotoBisInseratUITests: XCTestCase {
     private func measureAfterShutter(_ app: XCUIApplication, until deadline: Date) {
         let start = Date()
         step("warten auf die Seite nach dem Auslöser")
-        // Erster Knopf der Ergebnisseite („Inserat …“) oder der Auswerte-Schritte; nicht die Leiste hinter der Kamera.
-        let next = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Inserat weitergeben' OR label BEGINSWITH 'Inserat teilen' OR label BEGINSWITH 'Inserat ohne Preis' OR label BEGINSWITH 'Jetzt auswerten' OR label == 'Auswerten'")).firstMatch
+        // Erster Knopf der Ergebnisseite (WW-0277: „Angebot erstellen“, `createOffers`) oder der Auswerte-Schritte; nicht die
+        // Leiste hinter der Kamera.
+        let next = app.buttons.matching(NSPredicate(format: "identifier == 'createOffers' OR label BEGINSWITH 'Jetzt auswerten' OR label == 'Auswerten'")).firstMatch
         // Nie über die Frist des Rundgangs hinaus warten (sonst sähe ein langsamer Lauf wie ein App-Fehler aus).
         let appeared = next.waitForExistence(timeout: max(1, deadline.timeIntervalSinceNow))
         let seconds = Date().timeIntervalSince(start)
@@ -170,12 +199,19 @@ final class FotoBisInseratUITests: XCTestCase {
         return window.isEmpty || window.contains(CGPoint(x: frame.midX, y: frame.midY))
     }
 
-    private func goalVisible(_ app: XCUIApplication) -> Bool {
-        goals.contains { goal in
-            let predicate = NSPredicate(format: "label BEGINSWITH %@", goal)
-            return app.staticTexts.matching(predicate).firstMatch.waitForExistence(timeout: 1)
-                || app.buttons.matching(predicate).firstMatch.exists
+    /// WW-0277: Ergebnisseite steht, sobald „Angebot erstellen“ (`createOffers`) da ist.
+    private func resultVisible(_ app: XCUIApplication) -> Bool {
+        app.buttons["createOffers"].firstMatch.waitForExistence(timeout: 1)
+    }
+
+    /// WW-0277: Wischt nach oben, bis das Element da ist und seine Mitte im Fenster liegt (Ergebnisseite und Liste im Blatt
+    /// legen weiter unten Liegendes erst beim Scrollen an). Nur `waitForExistence` und `snapshot()`, kein `isHittable`.
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication, swipes: Int = 8) -> Bool {
+        for _ in 0..<swipes {
+            if element.waitForExistence(timeout: 2), usable(element, in: app) { return true }
+            app.swipeUp()
         }
+        return element.waitForExistence(timeout: 2) && usable(element, in: app)
     }
 
     /// Systemabfragen (Mitteilungen, Fotos) schließen, ohne etwas zu erlauben, was der Rundgang nicht braucht.

@@ -42,6 +42,10 @@ enum Video12Archive {
         case nextUp
         /// C12: Börsen-Wahl am Ende des Teils („Bei den Börsen einstellen“ mit „Börsen ändern“); sie steht jetzt am Anfang.
         case boerseChoiceEnd
+        /// C12 (Ergebnisseite direkt nach dem Foto): der bisherige Weg „Inserat weitergeben“ (fester Knopf unten mit den
+        /// Hinweisen davor), „Dein Inserat“ mit „Ändern“/„Kopieren“ je Feld und die Karte „Bei den Börsen einstellen“. Ab Werk
+        /// steht dort nur der neue Ablauf (Börsen mit Häkchen, „Angebot erstellen“, Inserate je Börse, „Veröffentlichen“).
+        case resultHandover
 
         var id: String { rawValue }
         /// Schlüssel in den Einstellungen.
