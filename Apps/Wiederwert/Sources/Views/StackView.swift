@@ -844,8 +844,13 @@ struct StackItemView: View {
                     }
                     if item.stage < .listed {
                         if showPrice { priceCard(analysis) }
-                        // WW-0277 (C12): Teilen für eine Plattform Schritt für Schritt im Archiv (`singleSteps`).
-                        if !Video12Archive.hides(.singleSteps) { handoverSection(analysis) }
+                        // WW-0277 (C12): Teilen für eine Plattform Schritt für Schritt im Archiv (`singleSteps`). „Ist online“
+                        // bleibt erreichbar: eigene Karte, sobald das Inserat übergeben ist.
+                        if !Video12Archive.hides(.singleSteps) {
+                            handoverSection(analysis)
+                        } else if item.listingReadyAt != nil {
+                            onlineCard
+                        }
                     }
                     // WW-0071: je gewählter Börse Feld für Feld kopieren und die Börse öffnen; nur mit der neuen Oberfläche.
                     // WW-0277 (C12): Börsen-Wahl am Ende im Archiv (`boerseChoiceEnd`); sie steht jetzt oben.
@@ -1163,6 +1168,19 @@ struct StackItemView: View {
                             markOnline(item, on: platform, context: context)  // WW-0178
                         }
                     }
+                }
+            }
+        }
+    }
+
+    /// WW-0277 (C12): „Ist das Inserat online?“ ohne die Teilen-Schritte (diese liegen im Archiv). Online setzt nur dieser Tipp.
+    private var onlineCard: some View {
+        Card(padding: 16) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(T("online.title")).font(theme.font(.body, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                TextButton(T("online.yes"), systemImage: "megaphone") {
+                    markOnline(item, context: context)
                 }
             }
         }

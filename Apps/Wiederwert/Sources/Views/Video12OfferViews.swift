@@ -373,6 +373,8 @@ struct OfferPublishSheet: View {
         opened = result
         if result != .failed {
             item.recordHandedOver(boerse.id, now: .now, values: snapshot)
+            // Wie „Inserat weitergeben“ (`markReady`/`handOver` im Teil): ab jetzt „Inserat fertig“, die Kachel „Übergeben“ zählt es.
+            if item.listingReadyAt == nil { item.listingReadyAt = .now }
             try? context.save()
         } else {
             Announce.say(openedText(result, boerse: boerse))

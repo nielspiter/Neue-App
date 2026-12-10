@@ -33,6 +33,15 @@ struct MarketStateSection: View {
                 if row.boerse == .ebay, row.chosen {
                     EbayConnectCard()
                 }
+                // Feste Angaben je Börse (Postleitzahl, Versand, VB), wie unter „Deine Börsen“ im neuen Ablauf.
+                if row.chosen {
+                    NavigationLink {
+                        BoersePrefsView(boerse: row.boerse)
+                    } label: {
+                        Text(T("ww277.market.prefs", row.name)).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .profileRow()
+                }
             }
         } header: {
             Text(T("profile.boersen.section")).foregroundStyle(Color.quietText)

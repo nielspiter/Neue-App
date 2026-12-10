@@ -1471,7 +1471,7 @@
 "ww277.market.handOver" = "Übergabe an die App";
 "ww277.market.notChosen" = "Nicht ausgewählt";
 "ww277.market.hint" = "Eingeschaltet heißt: Hier verkaufst du.";
-"ww277.market.note" = "„Übergabe an die App“: Wiederwert füllt die Anzeige aus und öffnet die App der Börse. Abschicken tust du sie dort selbst. Wiederwert fragt nie nach deinem Passwort einer Börse.";
+"ww277.market.note" = "„Übergabe an die App“: Wiederwert kopiert Titel und Beschreibung, legt die Fotos ab und öffnet die Börse. Abschicken tust du sie dort selbst. Wiederwert fragt nie nach deinem Passwort einer Börse.";
 "ww277.shipMode" = "Versandart";
 "ww277.priceKind" = "Festpreis oder VB";
 "ww277.archive.title" = "Archiv";
@@ -1522,10 +1522,11 @@
 "ww277.publish.progress" = "Angebot %d von %d";
 "ww277.publish.handOver" = "An %@ übergeben";
 "ww277.publish.handOver.note" = "Wird an die App von %@ übergeben, fehlt sie, an die Webseite. Die Fotos liegen dann in deinen Fotos, Titel und Beschreibung sind kopiert. Dort Fotos wählen, Text einfügen, die Auswahlfelder wie hier antippen und abschicken.";
-"ww277.publish.opened.app" = "%@ ist offen. Dort abschicken, danach hier „Ist online“ antippen.";
+"ww277.publish.opened.app" = "%@ ist offen. Dort abschicken. Danach im Teil unter „Deine Inserate je Börse“ auf „Ist bei … online“ tippen.";
 "ww277.publish.opened.web" = "Die App von %@ fehlt, die Webseite ist offen. Dort abschicken.";
 "ww277.publish.opened.failed" = "%@ ließ sich nicht öffnen. Versuch es noch einmal.";
 "ww277.publish.ebay" = "eBay: Veröffentlichen über deine Verbindung mit eBay (Anmeldung bei eBay selbst).";
 "ww277.publish.next" = "Nächstes Inserat";
 "ww277.publish.finish" = "Fertig";
 "ww277.publish.done" = "Alle angehakten Inserate sind durch.";
+"ww277.market.prefs" = "Angaben für %@ (Postleitzahl, Versand, VB)";

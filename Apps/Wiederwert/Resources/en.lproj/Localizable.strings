@@ -1471,7 +1471,7 @@
 "ww277.market.handOver" = "Hand-over to the app";
 "ww277.market.notChosen" = "Not selected";
 "ww277.market.hint" = "On means: you sell here.";
-"ww277.market.note" = "“Hand-over to the app”: Wiederwert fills in the listing and opens the marketplace app. You send it off there yourself. Wiederwert never asks for your marketplace password.";
+"ww277.market.note" = "“Hand-over to the app”: Wiederwert copies title and description, saves the photos and opens the marketplace. You send it off there yourself. Wiederwert never asks for your marketplace password.";
 "ww277.shipMode" = "Shipping method";
 "ww277.priceKind" = "Fixed price or negotiable";
 "ww277.archive.title" = "Archive";
@@ -1522,10 +1522,11 @@
 "ww277.publish.progress" = "Offer %d of %d";
 "ww277.publish.handOver" = "Hand over to %@";
 "ww277.publish.handOver.note" = "Gets handed over to the %@ app, or its website if the app is missing. The photos are then in your Photos, title and description are copied. There, pick the photos, paste the text, tap the choices as shown here and send it off.";
-"ww277.publish.opened.app" = "%@ is open. Send it off there, then tap “Is online” here.";
+"ww277.publish.opened.app" = "%@ is open. Send it off there. Then, in the item under “Your listings per marketplace”, tap “Is online at …”.";
 "ww277.publish.opened.web" = "The %@ app is missing, the website is open. Send it off there.";
 "ww277.publish.opened.failed" = "%@ could not be opened. Please try again.";
 "ww277.publish.ebay" = "eBay: publish through your eBay connection (you sign in at eBay itself).";
 "ww277.publish.next" = "Next listing";
 "ww277.publish.finish" = "Done";
 "ww277.publish.done" = "All ticked listings are done.";
+"ww277.market.prefs" = "Details for %@ (postcode, shipping, negotiable)";
