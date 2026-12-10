@@ -1306,3 +1306,10 @@
 "earn2.fastest.sameDay" = "Schnellster Verkauf: am selben Tag";
 "prefs.zip.prompt" = "z. B. 10115";
 "prefs.signature.prompt" = "z. B. Privatverkauf, keine Rücknahme";
+/* WW-0213–0215: Einstell-Hilfe nach der Anzeige je Börse (Vorschau) */
+"assist.check.first" = "Diese Anzeige für %@ ist noch nicht geprüft. Prüfe sie zuerst, dann hilft dir Wiederwert beim Einstellen.";
+"assist.check.fields" = "Neu oder geändert: %@";
+"assist.check.open" = "Anzeige prüfen";
+"assist.noChanges" = "Seit dem Übergeben an %@ hat sich nichts geändert. Es gibt nichts zu übernehmen.";
+"handover.queue.title" = "Übergeben";
+"handover.queue.none" = "Keine geprüfte Anzeige wartet. Prüfe zuerst deine Anzeigen beim Schritt „Anzeigen prüfen“.";

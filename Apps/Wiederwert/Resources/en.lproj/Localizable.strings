@@ -1306,3 +1306,10 @@
 "earn2.fastest.sameDay" = "Fastest sale: on the same day";
 "prefs.zip.prompt" = "e.g. 10115";
 "prefs.signature.prompt" = "e.g. Private sale, no returns";
+/* WW-0213–0215: listing helper follows the ad per marketplace (preview) */
+"assist.check.first" = "This ad for %@ has not been checked yet. Check it first, then Wiederwert helps you post it.";
+"assist.check.fields" = "New or changed: %@";
+"assist.check.open" = "Check ad";
+"assist.noChanges" = "Nothing has changed since you handed it over to %@. There is nothing to apply.";
+"handover.queue.title" = "Hand over";
+"handover.queue.none" = "No checked ad is waiting. First check your ads at the step “Check ads”.";

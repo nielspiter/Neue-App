@@ -106,6 +106,8 @@ struct BoerseAssistantView: View {
     var onOtherBoerse: (() -> Void)? = nil
     /// WW-0182: Merkt sich die Börse als „zuletzt benutzt“ (selbst gewählt); die Häkchen-Tafel setzt `false`.
     var remembersChoice = true
+    /// WW-0215: „Änderung übernehmen“: nur die seit der Übergabe geänderten Felder (nur mit Vorschau „Anzeige je Börse“).
+    var onlyChanges = false
 
     /// Zuletzt mit dem großen Knopf kopiertes Feld (gespeichert in `BoerseProgress`, 24 Stunden).
     @State private var lastCopied: BoerseField?
@@ -119,7 +121,47 @@ struct BoerseAssistantView: View {
 
     private var owner: String { boerse.clipboardOwner(itemID: item.id) }
 
+    /// WW-0213: Die Anzeige hat sich seit dem Prüfen geändert (oder ist noch nie geprüft): nichts kopieren, erst prüfen.
+    private func needsCheckCard(_ changed: [BoerseField], style: SurfaceStyle) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("assist.check.first", boerse.name))
+                .textRole(.bodyStrong)
+                .foregroundColor(style.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+            if !changed.isEmpty {
+                Text(T("assist.check.fields", changed.map(BoerseAssistant.fieldName).joined(separator: ", ")))
+                    .textRole(.note)
+                    .foregroundColor(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            NavigationLink {
+                AdReviewView(item: item, start: boerse.id)
+            } label: {
+                Text(T("assist.check.open"))
+            }
+            .buttonStyle(SurfacePrimaryButtonStyle())
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+    }
+
+    /// WW-0213 (Vorschau „Anzeige je Börse“): Plan aus der geprüften Anzeige dieser Börse; ohne Schalter `nil` (wie bisher).
+    private var plan: BoerseHelperPlan? {
+        guard PreviewFlag.ads.isOn else { return nil }
+        return item.helperPlan(boerse: boerse, setup: BoerseSetup.load(), showPrice: showPrice, onlyChanges: onlyChanges)
+    }
+
     private var steps: [BoerseStep] {
+        switch plan {
+        case .ready(let steps)?: return steps
+        case .needsCheck?: return []
+        case .legacy(let steps)? where onlyChanges: return steps
+        default: return legacySteps
+        }
+    }
+
+    private var legacySteps: [BoerseStep] {
         guard let facts = BoerseAssistant.facts(for: item, boerse: boerse, setup: BoerseSetup.load(), showPrice: showPrice,
                                                 confirmed: confirmed, edits: edits, editsOwner: editsOwner) else { return [] }
         return BoerseAssistant.steps(for: boerse, facts: facts)
@@ -127,7 +169,9 @@ struct BoerseAssistantView: View {
 
     var body: some View {
         let style = SurfaceStyle.current
+        let plan = self.plan
         let steps = self.steps
+        let mustCheck: [BoerseField]? = { if case .needsCheck(let changed)? = plan { return changed }; return nil }()
         let next = BoerseProgress.nextIndex(copySteps: BoerseAssistant.copySteps(steps), lastCopied: lastCopied,
                                             order: boerse.fields)
         let action = BoerseAssistant.mainAction(steps: steps, next: next, listed: item.isListed(on: boerse.id))
@@ -163,7 +207,14 @@ struct BoerseAssistantView: View {
                 if let opening, opening != .app {
                     openingNotice(opening, style: style)
                 }
-                if steps.isEmpty {
+                if let mustCheck {
+                    needsCheckCard(mustCheck, style: style)
+                } else if steps.isEmpty, onlyChanges, plan != nil {
+                    Text(T("assist.noChanges", boerse.name))
+                        .textRole(.body)
+                        .foregroundColor(style.primaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if steps.isEmpty {
                     // WW-0106: Ohne Auswertung gibt es nichts zu kopieren: eigener Hinweis mit Weg zurück statt leerer Karte.
                     QuietNoticeCard(notice: .assistantNoFacts(boerse: boerse.name), surfaced: true, announces: false) { _ in dismissView() }
                 } else {
