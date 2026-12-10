@@ -62,6 +62,40 @@ enum Z2ProfileFlat {
         return rank3SectionKey(rows[index - 1]) == key ? nil : key
     }
 
+    /// GP-0333 „Hilfe weit oben“: Hilfe gleich nach dem Ziel, dann der Rest wie bisher; ohne Titel.
+    static let rank4Order: [NewProfileRows.Row] = [.goals, .help, .angaben, .reminders, .settings, .health, .subscription,
+                                                   .data, .legal]
+
+    /// GP-0333 „Nur zwei Gruppen“: „Du und dein Plan“ und „Daten und Hilfe“.
+    static let rank5Order: [NewProfileRows.Row] = [.goals, .angaben, .reminders, .settings, .health, .subscription,
+                                                   .data, .help, .legal]
+
+    static func rank5SectionKey(_ row: NewProfileRows.Row) -> String {
+        switch row {
+        case .goals, .angaben, .reminders, .settings, .health, .subscription: return "gp333.section.plan"
+        case .data, .help, .legal, .deleteAll: return "gp333.section.data"
+        }
+    }
+
+    /// Titel vor einer Zeile, wenn mit ihr eine neue Gruppe beginnt (Platz 3 und „nur zwei Gruppen“).
+    static func sectionTitleKey(before row: NewProfileRows.Row, in rows: [NewProfileRows.Row],
+                                key: (NewProfileRows.Row) -> String) -> String? {
+        guard let index = rows.firstIndex(of: row) else { return nil }
+        if index == 0 { return key(row) }
+        return key(rows[index - 1]) == key(row) ? nil : key(row)
+    }
+
+    /// Gruppentitel je Profil-Fassung der Vorschau (Platz 1, Platz 3, „nur zwei Gruppen“); sonst keiner.
+    static func previewTitleKey(variant: Z2PreviewFlags.ProfileVariant, before row: NewProfileRows.Row,
+                                in rows: [NewProfileRows.Row]) -> String? {
+        switch variant {
+        case .rank1: return titleKey(before: row, in: rows)
+        case .rank3: return rank3TitleKey(before: row, in: rows)
+        case .rank5: return sectionTitleKey(before: row, in: rows, key: rank5SectionKey)
+        case .standard, .rank2, .rank4: return nil
+        }
+    }
+
     static func rank2Group(_ row: NewProfileRows.Row) -> Int {
         switch row {
         case .goals, .angaben: return 0
@@ -83,6 +117,8 @@ enum Z2ProfileFlat {
         switch variant {
         case .rank2: out = rank2Order.filter { visible.contains($0) }
         case .rank3: out = rank3Order.filter { visible.contains($0) }
+        case .rank4: out = rank4Order.filter { visible.contains($0) }
+        case .rank5: out = rank5Order.filter { visible.contains($0) }
         case .standard, .rank1: out = order.filter { visible.contains($0) && !(cardShown && $0 == .goals) }
         }
         if protection, let index = out.firstIndex(of: .help), index > 0 {

@@ -5599,3 +5599,9 @@
 "gp332.section.often" = "Used often";
 "gp332.section.rare" = "Used rarely";
 "gp332.section.legal" = "Legal and delete";
+/* GP-0333: week bars, profile variants 4 and 5 */
+"gp333.weekBars" = "Today: week strip with bars";
+"gp333.profile.rank4" = "Help near the top";
+"gp333.profile.rank5" = "Only two groups";
+"gp333.section.plan" = "You and your plan";
+"gp333.section.data" = "Data and help";

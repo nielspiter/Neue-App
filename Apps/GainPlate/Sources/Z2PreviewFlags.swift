@@ -41,7 +41,7 @@ enum Z2PreviewFlags {
 
     /// GP-0327 (Niels: „Da brauche ich noch Varianten“): Profil in der Vorschau als Auswahl Bisher / Platz 1 / Platz 2.
     enum ProfileVariant: String, CaseIterable {
-        case standard, rank1, rank2, rank3
+        case standard, rank1, rank2, rank3, rank4, rank5
 
         var titleKey: String {
             switch self {
@@ -49,6 +49,8 @@ enum Z2PreviewFlags {
             case .rank1: return "gp327.profile.rank1"
             case .rank2: return "gp327.profile.rank2"
             case .rank3: return "gp332.profile.rank3"
+            case .rank4: return "gp333.profile.rank4"
+            case .rank5: return "gp333.profile.rank5"
             }
         }
     }
@@ -61,6 +63,10 @@ enum Z2PreviewFlags {
         return defaults.bool(forKey: profileGroupsKey) ? .rank1 : .standard
     }
     static func weightStrip(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: weightStripKey) }
+
+    /// GP-0333 (Paket 7 „nicht wie Cal AI“): Wochenleiste mit kleinem Balken je Tag statt Ring um die Zahl.
+    static let weekBarsKey = "gp.preview.weekBars"
+    static func weekBars(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: weekBarsKey) }
 
     /// Kapsel „Noch x“ (Platz 1): unter dem Bereich bis zur unteren Grenze, im Bereich bis zur oberen; darüber keine.
     static func capsuleKcal(eaten: Double, in range: Z2TargetRange.Range) -> Double? {

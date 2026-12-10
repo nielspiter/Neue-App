@@ -36,6 +36,7 @@ struct NewTodayView: View {
     /// GP-0321: „Sollbereich ändern“ an der Karte (Vorschau „Startseite Platz 1“).
     @State private var showsGoalRange = false
     @AppStorage(Z2PreviewFlags.homeKey) private var previewHome = false
+    @AppStorage(Z2PreviewFlags.weekBarsKey) private var previewWeekBars = false
     /// GP-0292: Kalender auf „Heute“ an Ort und Stelle (Woche = Leiste, Monat und Jahr aufgeklappt).
     @State private var calendarZoom: Z2CalendarZoom.Zoom = .week
     @State private var calendarAnchor: Date = .now
@@ -587,7 +588,8 @@ struct NewTodayView: View {
                     Circle()
                         .strokeBorder(today ? style.kcalAccent.color : style.cardBorder.color, lineWidth: today ? 2 : 1)
                     // Tagesring: wie weit das Kalorienziel an diesem Tag erreicht ist; nur wo Zahlen gezeigt werden (D254).
-                    if let ring = Z2WeekRings.ring(stage2: isStage2, showsNumbers: showsNumbers, has: has, progress: progress) {
+                    if !previewWeekBars,
+                       let ring = Z2WeekRings.ring(stage2: isStage2, showsNumbers: showsNumbers, has: has, progress: progress) {
                         if ring.showsTrack {
                             Circle()
                                 .stroke(style.kcalAccent.color.opacity(0.18), lineWidth: 3)
@@ -607,9 +609,20 @@ struct NewTodayView: View {
                         .foregroundColor(selected ? style.primaryButtonText.color : style.primaryText.color)
                 }
                 .frame(width: 36, height: 36)
-                Circle()
-                    .fill(has ? style.kcalAccent.color : Color.clear)
-                    .frame(width: 6, height: 6)
+                // GP-0333 (Vorschau „Wochenleiste mit Balken“): kleiner Balken je Tag statt Ring um die Zahl.
+                if previewWeekBars,
+                   let ring = Z2WeekRings.ring(stage2: isStage2, showsNumbers: showsNumbers, has: has, progress: progress) {
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(ring.showsTrack ? style.cardBorder.color : Color.clear)
+                        Capsule().fill(style.kcalAccent.color).frame(width: 24 * (ring.fill ?? 0))
+                    }
+                    .frame(width: 24, height: 5)
+                    .accessibilityHidden(true)
+                } else {
+                    Circle()
+                        .fill(has ? style.kcalAccent.color : Color.clear)
+                        .frame(width: 6, height: 6)
+                }
             }
             // D104: mindestens 44 Punkte hoch antippbar (Apple-Richtwert).
             .frame(maxWidth: .infinity, minHeight: 44)

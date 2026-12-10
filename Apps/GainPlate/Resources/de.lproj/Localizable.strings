@@ -5599,3 +5599,9 @@
 "gp332.section.often" = "Oft gebraucht";
 "gp332.section.rare" = "Selten gebraucht";
 "gp332.section.legal" = "Rechtliches und Löschen";
+/* GP-0333: Wochen-Balken, Profil-Fassungen 4 und 5 */
+"gp333.weekBars" = "Heute: Wochenleiste mit Balken";
+"gp333.profile.rank4" = "Hilfe weit oben";
+"gp333.profile.rank5" = "Nur zwei Gruppen";
+"gp333.section.plan" = "Du und dein Plan";
+"gp333.section.data" = "Daten und Hilfe";

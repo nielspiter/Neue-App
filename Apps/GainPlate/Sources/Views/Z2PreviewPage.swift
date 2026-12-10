@@ -31,6 +31,7 @@ struct Z2PreviewPage: View {
     @AppStorage(Z2PreviewFlags.mealsVariantKey) private var mealsVariant = Z2PreviewFlags.MealsVariant.standard.rawValue
     @AppStorage(Z2PreviewFlags.profileVariantKey) private var profileVariant = Z2PreviewFlags.ProfileVariant.standard.rawValue
     @AppStorage(Z2PreviewFlags.weightStripKey) private var weightStrip = false
+    @AppStorage(Z2PreviewFlags.weekBarsKey) private var weekBars = false
 
     var body: some View {
         Form {
@@ -47,6 +48,7 @@ struct Z2PreviewPage: View {
             // GP-0321 bis GP-0324: Bildschirme nach Platz 1 der Auswahl.
             Section {
                 Toggle(T("gp324.home"), isOn: $home)
+                Toggle(T("gp333.weekBars"), isOn: $weekBars)
                 // GP-0329: Mahlzeiten als Auswahl Bisher / Platz 1 / Platz 2.
                 Picker(T("gp324.meals"), selection: $mealsVariant) {
                     ForEach(Z2PreviewFlags.MealsVariant.allCases, id: \.rawValue) { item in

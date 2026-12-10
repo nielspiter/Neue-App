@@ -346,8 +346,7 @@ struct NewProfileView: View {
                 Color.clear.frame(height: style.spacing.m).accessibilityHidden(true)
             }
             // GP-0323 / GP-0332 (Vorschau „Profil Platz 1“ und „Platz 3“): Gruppentitel.
-            if let key = variant == .rank1 ? Z2ProfileFlat.titleKey(before: row, in: flatRows)
-                : (variant == .rank3 ? Z2ProfileFlat.rank3TitleKey(before: row, in: flatRows) : nil) {
+            if let key = Z2ProfileFlat.previewTitleKey(variant: variant, before: row, in: flatRows) {
                 Text(T(key))
                     .font(.footnote.weight(.semibold))
                     .textCase(.uppercase)
