@@ -87,7 +87,13 @@ final class FotoBisInseratUITests: XCTestCase {
             step("tippen auf „\(label)“")
             button.tap()
             taps.append(label)
-            if label.hasPrefix("Foto aufnehmen") { measureAfterShutter(app) }
+            // Lauf 48465525459: Nach dem Auslöser liegt die Startseite mit „Erstes Teil fotografieren“ verdeckt hinter dem
+            // Ergebnis und stand in der Vorrang-Liste vor „Inserat …“. Es wird ohnehin nur ein Foto gemacht: alle Start- und
+            // Kamera-Knöpfe sind damit erledigt (wie `once` gemeint).
+            if label.hasPrefix("Foto aufnehmen") {
+                used.formUnion(once)
+                measureAfterShutter(app)
+            }
             // Läufe 48456350449/48460750089: Abfragen mitten im Wechsel Kamera → Auswertung scheiterten (Knopf verschwindet,
             // `isHittable` wirft). Kurz Ruhe lassen wie bei der Prüfung „Zurück“ (WW-0194).
             Thread.sleep(forTimeInterval: 1.0)
@@ -127,16 +133,13 @@ final class FotoBisInseratUITests: XCTestCase {
         return nil
     }
 
-    /// Knöpfe der Kamera (Kern); alles andere gehört zur nächsten Seite (Auswertung oder Ergebnis).
-    private let cameraButtons = ["Schließen", "Blitz", "Weitere Fotos", "Foto aus Mediathek wählen", "Foto aufnehmen",
-                                 "Kamera wechseln"]
-
     /// Untersuchung (Wiederwert-Strang 03:38): Zeit vom Auslöser bis zum ersten Knopf der nächsten Seite. Eine einzige
     /// wartende Abfrage (kein wiederholtes Lesen aller Knöpfe mitten im Wechsel).
     private func measureAfterShutter(_ app: XCUIApplication) {
         let start = Date()
         step("warten auf die Seite nach dem Auslöser")
-        let next = app.buttons.matching(NSPredicate(format: "NOT (label IN %@)", cameraButtons)).firstMatch
+        // Erster Knopf der Ergebnisseite („Inserat …“) oder der Auswerte-Schritte; nicht die Leiste hinter der Kamera.
+        let next = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Inserat' OR label BEGINSWITH 'Jetzt auswerten' OR label BEGINSWITH 'Auswerten'")).firstMatch
         let appeared = next.waitForExistence(timeout: 150)
         let seconds = Date().timeIntervalSince(start)
         let name = appeared ? ((try? next.snapshot())?.label ?? "weg") : "keiner"
