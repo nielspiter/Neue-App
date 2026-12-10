@@ -739,8 +739,6 @@ extension Selling {
     static let staleReminderKey = "wiederwert.staleReminder"
     static func staleReminderID(for itemID: UUID) -> String { "stale-\(itemID.uuidString)" }
 
-    /// WW-0256 (Ehrlichkeit, ab Werk): Die Erinnerung „hat noch keinen Käufer“ absagen, sobald sie nicht mehr stimmt
-    /// (verkauft, gelöscht, nicht mehr online). Vorher kam sie auch nach dem Verkauf.
     /// WW-0256: Betrag zum Bearbeiten, ohne Rundung (12,50 bleibt 12,50; ganze Beträge ohne Nachkommastellen).
     static func editablePrice(_ value: Double, locale: Locale = .current) -> String {
         if value == value.rounded() { return String(Int(value)) }
@@ -748,6 +746,8 @@ extension Selling {
         return (locale.decimalSeparator ?? ".") == "," ? text.replacingOccurrences(of: ".", with: ",") : text
     }
 
+    /// WW-0256 (Ehrlichkeit, ab Werk): Die Erinnerung „hat noch keinen Käufer“ absagen, sobald sie nicht mehr stimmt
+    /// (verkauft, gelöscht, nicht mehr online). Vorher kam sie auch nach dem Verkauf.
     static func cancelStaleReminder(for itemID: UUID, cancel: ([String]) -> Void = { Reminders.cancel($0) }) {
         cancel([staleReminderID(for: itemID)])
     }
