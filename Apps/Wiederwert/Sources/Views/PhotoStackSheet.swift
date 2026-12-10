@@ -20,6 +20,8 @@ struct PhotoStackSheet: View {
     /// Auswertung eines Artikels starten (öffnet den normalen Ablauf mit diesen Fotos).
     let onAnalyze: (PhotoStack.Entry) -> Void
     @State private var confirmAll = false
+    /// WW-0226: nächste Sache schon angestoßen (Tipp und Pause nicht doppelt).
+    @State private var advancing = false
 
     @State private var picked: [PhotosPickerItem] = []
     @State private var sorting = false
@@ -37,14 +39,16 @@ struct PhotoStackSheet: View {
                     Section {
                         Text(T("photoStack.seq.progress", sequence.next, sequence.total)).textRole(.bodyStrong)
                             .fixedSize(horizontal: false, vertical: true)
-                        Button(T("photoStack.seq.next")) { onSequenceNext() }
+                        Button(T("photoStack.seq.next")) { advance() }
                         Button(T("photoStack.seq.later")) { onSequenceStop() }
                     }
                     .task(id: sequence) {
+                        advancing = false
                         Announce.sayAfterTransition(T("photoStack.seq.progress", sequence.next, sequence.total))
                         guard PhotoSequence.autoContinues(voiceOver: UIAccessibility.isVoiceOverRunning) else { return }
                         try? await Task.sleep(nanoseconds: UInt64(PhotoSequence.pause * 1_000_000_000))
-                        if !Task.isCancelled, self.sequence == sequence { onSequenceNext() }
+                        // Nicht mitten in der Fotoauswahl oder beim Sortieren weiterspringen.
+                        if !Task.isCancelled, !sorting, picked.isEmpty { advance() }
                     }
                 } else if let onAnalyzeAll, entries.count > 1 {
                     Section {
@@ -115,13 +119,26 @@ struct PhotoStackSheet: View {
             }
             .navigationTitle(T("photoStack.title"))
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+                // WW-0226: Schließen beendet eine laufende Folge (sonst liefe sie beim nächsten Öffnen von selbst weiter).
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.close")) {
+                        if sequence != nil { onSequenceStop() }
+                        dismiss()
+                    }
+                }
             }
+            .interactiveDismissDisabled(sequence != nil)
             .onChange(of: picked) { _, new in
                 guard !new.isEmpty else { return }
                 sort(new)
             }
         }
+    }
+
+    private func advance() {
+        guard !advancing else { return }
+        advancing = true
+        onSequenceNext()
     }
 
     private func row(_ entry: PhotoStack.Entry, index: Int) -> some View {
