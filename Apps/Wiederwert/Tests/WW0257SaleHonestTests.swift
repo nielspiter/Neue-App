@@ -136,6 +136,15 @@ final class WW0257SaleHonestTests: XCTestCase {
         XCTAssertEqual(item.onlinePlatformsRaw, "")
     }
 
+    /// Prüfung N: Eine fest gespeicherte Anzeige „verkauft“ wird beim Zurücknehmen wieder „online“.
+    func testZuruecknehmenSetztVerkauftAnzeigeZurueck() throws {
+        let item = try item()
+        item.listings = [BoerseListing(boerse: .vinted, status: .sold), BoerseListing(boerse: .ebay, status: .listed)]
+        SaleHonest.clearSale(item)
+        XCTAssertEqual(item.listing(on: .vinted)?.status, .listed)
+        XCTAssertEqual(item.listing(on: .ebay)?.status, .listed)
+    }
+
     // MARK: N-4: Antworten, Löschbitte, Knopf
 
     func testAntwortenNurBisVerkauft() {

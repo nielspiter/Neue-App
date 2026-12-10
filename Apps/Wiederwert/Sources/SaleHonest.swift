@@ -47,6 +47,15 @@ enum SaleHonest {
     static func clearSale(_ item: ClosetItem) {
         item.soldPlatformRaw = ""
         item.onlinePlatformsRaw = ""
+        // Prüfung N: Eine fest gespeicherte Anzeige „verkauft“ (nach „dort gelöscht“ bei einer anderen Börse) wieder auf
+        // „online“, sonst stünde die Börse des Verkaufs nach dem Zurücknehmen weiter als „verkauft“ da.
+        if item.listings.contains(where: { $0.status == .sold }) {
+            item.listings = item.listings.map { listing in
+                var copy = listing
+                if copy.status == .sold { copy.status = .listed }
+                return copy
+            }
+        }
     }
 
     // MARK: WW-0260 (N-4): Antworten an Käufer
