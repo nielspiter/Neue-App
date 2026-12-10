@@ -27,6 +27,11 @@ final class WW0227UpdateAndSoldTests: XCTestCase {
                                               listed: SoldElsewhere.listedPlatforms(of: thing) + SoldElsewhere.handedOverPlatforms(of: thing))
         XCTAssertEqual(switched, [vinted], "nur übergebene Börse geht beim Umschalten nicht verloren")
         XCTAssertTrue(AfterEditCard.mustDelete(thing.stand(on: .vinted).kind))
+        thing.soldPlatformRaw = soldOn.rawValue  // bei eBay verkauft
+        XCTAssertFalse(AfterEditCard.stillOnlineAfterSale(thing, .vinted), "im Verkaufsblatt nicht als online bestätigt")
+        thing.onlinePlatformsRaw = SoldElsewhere.toggled(thing.onlinePlatformsRaw, vinted)
+        XCTAssertTrue(AfterEditCard.stillOnlineAfterSale(thing, .vinted), "als noch online bestätigt: Bitte zum Löschen")
+        XCTAssertTrue(AfterEditCard.stillOnlineAfterSale(thing, .willhaben), "ohne Verkaufs-Plattform: vorsichtige Bitte bleibt")
         thing.recordRemoved(.vinted, now: now)
         XCTAssertEqual(thing.stand(on: .vinted).kind, .removed)
         XCTAssertFalse(AfterEditCard.mustDelete(.removed))

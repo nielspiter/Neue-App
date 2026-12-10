@@ -291,7 +291,9 @@ struct AfterEditCard: View {
                         Text(row.detail).textRole(.note).foregroundStyle(Color.quietText).fixedSize(horizontal: false, vertical: true)
                     }
                     // WW-0228: Verkauft, aber bei dieser Börse noch übergeben oder online: dort löschen (Doppelverkauf).
-                    if item.stage.isSold, AfterEditCard.mustDelete(item.stand(on: row.boerse).kind) {
+                    // Im Verkaufsblatt als „nicht mehr online“ abgewählt: nicht noch einmal bitten (beide Stellen gleich).
+                    if item.stage.isSold, AfterEditCard.mustDelete(item.stand(on: row.boerse).kind),
+                       AfterEditCard.stillOnlineAfterSale(item, row.boerse) {
                         // Börsen ohne eigene Verkaufs-Plattform kann das Verkaufsblatt nicht als „verkauft dort“ führen:
                         // dann vorsichtiger Satz (vielleicht wurde genau dort verkauft).
                         let platform = ListingPlatform(rawValue: row.boerse.rawValue)
@@ -328,6 +330,13 @@ struct AfterEditCard: View {
 
     /// WW-0228: Stände, bei denen nach einem Verkauf woanders noch eine Anzeige stehen kann.
     static func mustDelete(_ kind: BoerseStand.Kind) -> Bool { kind == .handedOver || kind == .online }
+
+    /// Nach dem Verkauf: Steht die Börse im Verkaufsblatt noch als „online“? Börsen ohne eigene Verkaufs-Plattform kennt das
+    /// Blatt nicht; dort bleibt die (vorsichtige) Bitte.
+    static func stillOnlineAfterSale(_ item: ClosetItem, _ boerse: Boerse.ID) -> Bool {
+        guard let platform = ListingPlatform(rawValue: boerse.rawValue) else { return true }
+        return SoldElsewhere.others(of: item).contains(platform)
+    }
 }
 
 /// „Einnahmen neu“ (Entwurf „Drei Töpfe“, Teil Erlös): Rechnung aus eigenen Angaben, je Börse mit Herkunft, schnellster
