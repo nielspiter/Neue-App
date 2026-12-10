@@ -341,6 +341,41 @@ final class Z2Gp0350HistoryTests: XCTestCase {
             .contains("protectionDays: Z2OneCount.protectionDays(), now: .now))"), "Karte auf „Fortschritt“")
     }
 
+    // MARK: 4. Wochenbericht: zwei Zahlen, zwei Namen
+
+    private func table(_ lang: String) throws -> [String: String] {
+        let bundle = Bundle(for: PlanStore.self)
+        let path = try XCTUnwrap(bundle.path(forResource: lang, ofType: "lproj"), lang)
+        let file = try XCTUnwrap(Bundle(path: path)?.path(forResource: "Localizable", ofType: "strings"), lang)
+        return try XCTUnwrap(NSDictionary(contentsOfFile: file) as? [String: String], lang)
+    }
+
+    /// „Schnitt … an 5 Tagen mit Einträgen“ und „Im Sollbereich an 2 von 4 …“: die zweite Zahl heißt „gezählte Tage“
+    /// (wie „nicht gezählt“ auf „Fortschritt“), nie noch einmal „Tage mit Einträgen“. Der Rückblick sagt, welche Woche.
+    func testReportNamesBothDayCountsDifferently() throws {
+        for lang in ["de", "en"] {
+            let t = try table(lang)
+            let logged = try XCTUnwrap(t["p5.report.average"], lang)
+            let entriesWord: String = lang == "de" ? "Einträgen" : "logged"
+            let countedWord: String = lang == "de" ? "gezählten Tagen" : "counted days"
+            XCTAssertTrue(logged.contains(entriesWord), lang)
+            for key in ["gp309.report.inRange", "gp349.report.inTarget"] {
+                let value = try XCTUnwrap(t[key], "\(key) \(lang)")
+                XCTAssertTrue(value.contains(countedWord), "\(key) \(lang)")
+                XCTAssertFalse(value.contains("Einträgen") || value.lowercased().contains("entries")
+                               || value.contains("logged"), "\(key) \(lang)")
+            }
+            let review = try XCTUnwrap(t["s2.weekReview.days"], lang)
+            XCTAssertNotEqual(review, try XCTUnwrap(t["s2.days.title"], lang).components(separatedBy: ":").first, lang)
+            XCTAssertTrue(review.contains(lang == "de" ? "letzte Woche" : "last week"), lang)
+        }
+        let summary = WeeklyDigest.Summary(loggedDays: 5, averageKcal: 2_500, hasEstimates: false, daysInTarget: 0,
+                                           daysWithTarget: 5, budget: false, trendChangeKg: nil, daysInRange: 2,
+                                           daysRated: 4)
+        let body = WeeklyDigest.body(summary, state: .normal)
+        XCTAssertTrue(body.contains(T("gp309.report.inRange", 2, 4)), body)
+    }
+
     func testDayTargetsWiring() throws {
         XCTAssertTrue(Z2TargetRange.userKeys.contains(Z2DayTargets.storageKey))
         XCTAssertTrue(BackupSettings.includes(Z2DayTargets.storageKey), "kommt mit der Sicherung (gehört zum Plan)")

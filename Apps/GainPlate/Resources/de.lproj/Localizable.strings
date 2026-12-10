@@ -5314,7 +5314,7 @@
 "s2.days.note" = "Die letzten 7 Tage. Ein freier Tag ist kein Rückschritt.";
 "s2.days.empty" = "Hier erscheinen die Tage, an denen du etwas einträgst.";
 "s2.weekReview.average" = "Ø pro Tag";
-"s2.weekReview.days" = "Tage mit Einträgen";
+"s2.weekReview.days" = "Tage mit Einträgen (letzte Woche)";
 "s2.weekReview.daysValue" = "%d von 7";
 "s2.weekReview.weight" = "Gewicht (Trend)";
 "s2.weekReview.approxSpoken" = "etwa %@";
@@ -5516,7 +5516,7 @@
 "gp309.intro.title" = "Neu: dein Sollbereich";
 "gp309.intro.text" = "Statt einer einzelnen Zahl zeigt GainPlate jetzt einen Sollbereich um deinen Tagesbedarf. Alles darin passt zu deinem Ziel, und dein Tagesziel liegt darin. Der laufende Tag zählt erst, wenn er vorbei ist. Den Sollbereich kannst du im Profil unter „Ziel und Sollbereich“ ansehen und anpassen.";
 "gp309.intro.ok" = "Verstanden";
-"gp309.report.inRange" = "Im Sollbereich an %1$d von %2$d Tagen mit Einträgen.";
+"gp309.report.inRange" = "Im Sollbereich an %1$d von %2$d gezählten Tagen.";
 /* GP-0313: Bedienhilfen */
 "gp313.ax.activity" = "%1$@, %2$d Minuten";
 "gp313.saved.announce" = "Neues Ziel übernommen.";
@@ -5618,4 +5618,4 @@
 /* GP-0349: ein Begriff je Schalterstellung (Sollbereich aus: „im Tagesziel“) */
 "gp349.day.inTarget" = "Im Tagesziel";
 "gp349.day.over" = "Über dem Tagesziel";
-"gp349.report.inTarget" = "Im Tagesziel an %1$d von %2$d Tagen mit Einträgen.";
+"gp349.report.inTarget" = "Im Tagesziel an %1$d von %2$d gezählten Tagen.";

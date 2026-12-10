@@ -5314,7 +5314,7 @@
 "s2.days.note" = "The last 7 days. A day off is not a setback.";
 "s2.days.empty" = "The days on which you log something will show up here.";
 "s2.weekReview.average" = "Average per day";
-"s2.weekReview.days" = "Days with entries";
+"s2.weekReview.days" = "Days with entries (last week)";
 "s2.weekReview.daysValue" = "%d of 7";
 "s2.weekReview.weight" = "Weight (trend)";
 "s2.weekReview.approxSpoken" = "about %@";
@@ -5516,7 +5516,7 @@
 "gp309.intro.title" = "New: your target range";
 "gp309.intro.text" = "Instead of a single number, GainPlate now shows a target range around your daily need. Anything inside it fits your goal, and your daily target sits within it. Today only counts once it's over. You can view and adjust your target range in your profile under “Goal and target range”.";
 "gp309.intro.ok" = "Got it";
-"gp309.report.inRange" = "In your target range on %1$d of %2$d days with entries.";
+"gp309.report.inRange" = "In your target range on %1$d of %2$d counted days.";
 /* GP-0313: accessibility */
 "gp313.ax.activity" = "%1$@, %2$d minutes";
 "gp313.saved.announce" = "New goal saved.";
@@ -5618,4 +5618,4 @@
 /* GP-0349: one term per switch position (target range off: "on target") */
 "gp349.day.inTarget" = "On target";
 "gp349.day.over" = "Above your daily target";
-"gp349.report.inTarget" = "On target on %1$d of %2$d days with entries.";
+"gp349.report.inTarget" = "On target on %1$d of %2$d counted days.";
