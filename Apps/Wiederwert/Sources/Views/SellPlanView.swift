@@ -101,6 +101,7 @@ struct SellPlanView: View {
         }
         .confirmationDialog(T("plan.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("plan.delete"), role: .destructive) {
+                Selling.cancelStaleReminder(for: item.id)  // WW-0256
                 context.delete(item)
                 try? context.save()
                 dismiss()
@@ -639,6 +640,7 @@ struct SellPlanView: View {
             item.soldPrice = price
             item.soldAt = .now
             item.stage = .sold
+            Selling.cancelStaleReminder(for: item.id)  // WW-0256: verkauft, keine „noch kein Käufer“-Mitteilung mehr
             if NewSurface.isOn {
                 item.soldPlatformRaw = soldOn.rawValue
                 item.onlinePlatformsRaw = SoldElsewhere.raw(SoldElsewhere.others(online: stillOnline, soldOn: soldOn))
@@ -719,7 +721,10 @@ struct SellPlanView: View {
             // WW-0233 (nur neuer Ablauf): „dort gelöscht“ nach dem Verkauf gilt nicht mehr; wieder übergeben.
             if SoldElsewhere.includesHandedOver { item.reopenRemovedAfterUnsell(now: .now) }
         }
-        if previous < .listed { item.listedAt = nil }
+        if previous < .listed {
+            item.listedAt = nil
+            Selling.cancelStaleReminder(for: item.id)  // WW-0256: nicht mehr online
+        }
     }
 
     private func save() {

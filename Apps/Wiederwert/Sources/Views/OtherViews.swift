@@ -31,7 +31,10 @@ struct EarningsView: View {
     /// DA-Z2-0011 (nahe Fassung): gewählter Zeitraum der Einnahmen-Karte.
     @State private var period: EarningsPeriod = .month
     private var summary: Selling.Summary { NewSurface.isOn ? digestCache.current.summary : Selling.summary(of: items) }
-    private var goal: Double { goalStored > 0 ? goalStored : 100 }
+    /// WW-0256 (Ehrlichkeit, ab Werk): Ein Ziel gibt es nur, wenn der Nutzer eines gespeichert hat. Vorher nahm die Seite
+    /// 100 € an („Noch 100 € bis zu deinem Ziel“), auch nach „kein Ziel“ im Fragebogen.
+    private var hasGoal: Bool { goalStored > 0 }
+    private var goal: Double { goalStored }
     /// Zeile unter der Zahl: wie viel noch bis zum Ziel (neue Oberfläche: diesen Monat).
     private var goalLine: String {
         let earned = ringEarned
@@ -61,13 +64,15 @@ struct EarningsView: View {
                 VStack(alignment: .leading, spacing: PlanSurface.sectionSpacing(on: NewSurface.isOn)) {
                     PlanCard(padding: 16) {
                         LargeTypeRow(spacing: 16) {  // WW-0154: bei größter Schrift Ring über der Zahl
-                            ZStack {
-                                ProgressRing(progress: ringEarned / goal, lineWidth: 12)
-                                Text((min(ringEarned / goal, 1)).formatted(.percent.precision(.fractionLength(0))))
-                                    .font(theme.font(.body, weight: .semibold)).monospacedDigit()
-                                    .lineLimit(1).minimumScaleFactor(0.5)
+                            if hasGoal {
+                                ZStack {
+                                    ProgressRing(progress: ringEarned / goal, lineWidth: 12)
+                                    Text((min(ringEarned / goal, 1)).formatted(.percent.precision(.fractionLength(0))))
+                                        .font(theme.font(.body, weight: .semibold)).monospacedDigit()
+                                        .lineLimit(1).minimumScaleFactor(0.5)
+                                }
+                                .frame(width: 92, height: 92)
                             }
-                            .frame(width: 92, height: 92)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(NewSurface.isOn ? T("earn.earned.month") : T("earn.earned")).font(theme.font(.body, weight: .semibold)).foregroundStyle(Color.quietText)
                                 HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -79,9 +84,11 @@ struct EarningsView: View {
                                 }
                                 // Der Ring trägt das Violett; die Zahl selbst bleibt ruhig (Leitfaden Stufe B).
                                 .foregroundStyle(.primary)
-                                Text(goalLine)
-                                    .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
-                                    .fixedSize(horizontal: false, vertical: true)
+                                if hasGoal {
+                                    Text(goalLine)
+                                        .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
                             }
                         }
                         // WW-0154: eine Ansage statt Bruchstücke („45 %“, „€“ …).

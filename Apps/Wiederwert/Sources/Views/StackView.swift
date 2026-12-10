@@ -300,6 +300,7 @@ struct StackView: View {
                 Button(T("plan.delete"), role: .destructive) {
                     if let item = deleteCandidate {
                         ResultDrafts.forget(item: item.id)
+                        Selling.cancelStaleReminder(for: item.id)  // WW-0256
                         context.delete(item)
                         try? context.save()
                     }

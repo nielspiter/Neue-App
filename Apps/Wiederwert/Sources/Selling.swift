@@ -738,6 +738,12 @@ extension Selling {
     /// Erinnerung an Ladenhüter: nur auf Wunsch (Schalter im Profil), nie von selbst. Standard: aus.
     static let staleReminderKey = "wiederwert.staleReminder"
     static func staleReminderID(for itemID: UUID) -> String { "stale-\(itemID.uuidString)" }
+
+    /// WW-0256 (Ehrlichkeit, ab Werk): Die Erinnerung „hat noch keinen Käufer“ absagen, sobald sie nicht mehr stimmt
+    /// (verkauft, gelöscht, nicht mehr online). Vorher kam sie auch nach dem Verkauf.
+    static func cancelStaleReminder(for itemID: UUID, cancel: ([String]) -> Void = { Reminders.cancel($0) }) {
+        cancel([staleReminderID(for: itemID)])
+    }
     static func staleReminderWanted(_ defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: staleReminderKey) }
 
     /// Vorschlag zum Preissenken, wenn ein Teil seit mindestens 14 Tagen online ist; nie unter dem schnellen Preis.

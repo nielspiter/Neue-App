@@ -235,11 +235,8 @@ enum AppRecipe {
 enum Achievements {
     static let goalKey = "wiederwert.goal"
 
-    /// Sparziel in Euro (einstellbar im Profil).
-    static var goal: Double {
-        let stored = UserDefaults.standard.double(forKey: goalKey)
-        return stored > 0 ? stored : 100
-    }
+    /// Sparziel in Euro; 0 = keines gespeichert (WW-0256: kein angenommenes Ziel von 100 €).
+    static var goal: Double { max(UserDefaults.standard.double(forKey: goalKey), 0) }
 
     static func evaluate(items: [ClosetItem], badges: BadgeStore) {
         let summary = Selling.summary(of: items)
@@ -250,6 +247,6 @@ enum Achievements {
         badges.evaluate("sales_5", when: summary.soldCount >= 5)
         badges.evaluate("earned_50", when: summary.earned >= 50)
         badges.evaluate("earned_250", when: summary.earned >= 250)
-        badges.evaluate("goal", when: summary.earned >= goal)
+        badges.evaluate("goal", when: goal > 0 && summary.earned >= goal)  // WW-0256: nur mit gespeichertem Ziel
     }
 }
