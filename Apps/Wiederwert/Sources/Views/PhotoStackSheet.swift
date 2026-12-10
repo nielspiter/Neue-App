@@ -14,9 +14,13 @@ struct PhotoStackSheet: View {
     var unreadable: UUID? = nil
     /// WW-0226: laufende Folge „Alle der Reihe nach auswerten“ (nur im neuen Ablauf).
     var sequence: PhotoSequence? = nil
+    /// WW-0237: Ende der letzten Folge (Satz oben in der Liste) und wie viele Auswertungen heute noch gehen (nur mit Abo).
+    var sequenceEnd: PhotoSequence.End? = nil
+    var sequenceLeft: Int? = nil
     var onAnalyzeAll: (() -> Void)? = nil
     var onSequenceNext: () -> Void = {}
     var onSequenceStop: () -> Void = {}
+    var onSequenceEndSeen: () -> Void = {}
     /// Auswertung eines Artikels starten (öffnet den normalen Ablauf mit diesen Fotos).
     let onAnalyze: (PhotoStack.Entry) -> Void
     @State private var confirmAll = false
@@ -34,6 +38,13 @@ struct PhotoStackSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                // WW-0237: Warum die letzte Folge endete (fertig, angehalten, Grenze); „Fertig“ blendet den Satz aus.
+                if sequence == nil, let sequenceEnd {
+                    Section {
+                        Text(sequenceEnd.text).textRole(.bodyStrong).fixedSize(horizontal: false, vertical: true)
+                        Button(T("common.done")) { onSequenceEndSeen() }
+                    }
+                }
                 // WW-0226: Folge läuft: Stand und „Später weitermachen“; ohne VoiceOver geht es nach kurzer Pause weiter.
                 if let sequence {
                     Section {
@@ -61,7 +72,8 @@ struct PhotoStackSheet: View {
                                 Button(T("photoStack.all.start")) { onAnalyzeAll() }
                                 Button(T("common.cancel"), role: .cancel) {}
                             } message: {
-                                Text(T("photoStack.all.note"))
+                                Text([T("photoStack.all.note"), PhotoSequence.leftNote(left: sequenceLeft, count: entries.count)]
+                                    .compactMap { $0 }.joined(separator: " "))
                             }
                     }
                 }

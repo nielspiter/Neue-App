@@ -22,6 +22,10 @@ struct RootView: View {
     /// WW-0226: „Alle der Reihe nach auswerten“ (nur im neuen Ablauf): Stand der Folge und der zuletzt gestartete Artikel.
     @State private var photoSequence: PhotoSequence?
     @State private var sequenceEntry: UUID?
+    /// WW-0237: Satz zum Ende der Folge (in der Liste gezeigt und angesagt).
+    @State private var sequenceEnd: PhotoSequence.End?
+    /// WW-0237: Beim Schließen an der Grenze („Neues Foto“) die Liste nicht wieder öffnen (zwei Blätter gingen verloren).
+    @State private var skipStackReopen = false
     /// WW-0128: erst nach dem Laden speichern (sonst würde eine leere Liste die gespeicherte überschreiben).
     @State private var photoStackLoaded = false
     /// WW-0165: Hinweis im Blatt „Fotos sortieren“ (z. B. Fotos eines Artikels nicht lesbar).
@@ -143,12 +147,20 @@ struct RootView: View {
                 scanPreset = []
                 // WW-0226: In der Folge zählt ein Artikel als erledigt, wenn er die Liste verlassen hat (brauchbares
                 // Ergebnis). Sonst (Abbruch, Fehler) endet die Folge; der Rest bleibt in der Liste.
-                photoSequence = PhotoSequence.after(photoSequence, finished: sequenceEntry.map { id in
-                    !photoStack.contains { $0.id == id } } ?? false, remaining: photoStack.count)
+                let finished = sequenceEntry.map { id in !photoStack.contains { $0.id == id } } ?? false
+                let before = photoSequence
+                photoSequence = PhotoSequence.after(photoSequence, finished: finished, remaining: photoStack.count)
+                if let end = PhotoSequence.end(before: before, after: photoSequence, finished: finished,
+                                               remaining: photoStack.count) {
+                    if sequenceEnd == nil { sequenceEnd = end }
+                    Announce.sayAfterTransition(sequenceEnd?.text ?? end.text)
+                }
                 sequenceEntry = nil
                 // WW-0117: Ohne brauchbares Ergebnis (Fehler, Abbruch) bleibt der Artikel an seiner Stelle.
                 activePhotoEntry = nil
-                if !photoStack.isEmpty {
+                if skipStackReopen {
+                    skipStackReopen = false
+                } else if !photoStack.isEmpty {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showPhotoStack = true }
                 }
             }
@@ -157,9 +169,13 @@ struct RootView: View {
         .sheet(isPresented: $showPhotoStack) {
             PhotoStackSheet(entries: $photoStack, unreadable: photoStackUnreadable,
                             sequence: photoSequence,
+                            sequenceEnd: sequenceEnd,
+                            sequenceLeft: core.purchases.hasAccess
+                                ? FairCap.left(inTrial: WiederwertTrial.isInTrial, usage: AnalysisQuota.standard.usage()) : nil,
                             onAnalyzeAll: NewFlow.isOn ? { startSequence() } : nil,
                             onSequenceNext: { if let next = photoStack.first { startEntry(next) } else { photoSequence = nil } },
                             onSequenceStop: { photoSequence = nil },
+                            onSequenceEndSeen: { sequenceEnd = nil },
                             onAnalyze: { entry in startEntry(entry) })
         }
         // WW-0117: Warteschlange bleibt nach Beenden der App erhalten (nur auf diesem iPhone).
@@ -259,6 +275,7 @@ struct RootView: View {
                 sequenceEntry = photoSequence != nil && entry.id == photoStack.first?.id ? entry.id : nil
                 scanPreset = images
             } else {
+                if photoSequence != nil { sequenceEnd = .capReached(remaining: photoStack.count) }
                 photoSequence = nil
             }
             openScan()
@@ -269,6 +286,7 @@ struct RootView: View {
     private func startSequence() {
         guard let first = photoStack.first else { return }
         photoSequence = PhotoSequence(done: 0, total: photoStack.count)
+        sequenceEnd = nil
         startEntry(first)
     }
 
@@ -301,6 +319,11 @@ struct RootView: View {
         guard start != .allowed else {
             retake()
             return
+        }
+        // WW-0237: In der Folge die Liste nicht zugleich wieder öffnen; die Folge endet mit „Grenze erreicht“.
+        if photoSequence != nil {
+            skipStackReopen = true
+            sequenceEnd = .capReached(remaining: photoStack.count)
         }
         close()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { capReached = start }

@@ -27,6 +27,8 @@ final class PruefBedienhilfenUITests: XCTestCase {
     nonisolated(unsafe) private static var newFlowAll: [String] = []
     /// WW-0216 (Messhilfe): Kontrast-Befunde ohne Element mit Apples voller Beschreibung und den sichtbaren Texten.
     nonisolated(unsafe) private static var noElement: [String] = []
+    /// Messhilfe: Rahmen der Kontrast-Befunde mit Element (höchstens 4).
+    nonisolated(unsafe) private static var contrastFrames: [String] = []
     private var strict = true
     /// WW-0188: Befunde, die die zweite Messung nicht bestätigt (schwankende Messung, kein Abbruch).
     nonisolated(unsafe) private static var wobbly: [String] = []
@@ -57,6 +59,7 @@ final class PruefBedienhilfenUITests: XCTestCase {
         for line in newFlowFindings.prefix(12) { print("QA-A11Y-NEUFLOW " + String(line.prefix(200))) }
         for line in newFlowAll.filter({ !$0.hasPrefix("Text clipped") }).prefix(14) { print("QA-A11Y-NEUFLOW-ALLE " + String(line.prefix(200))) }
         for line in noElement.prefix(4) { print("QA-A11Y-OHNE " + String(line.prefix(400))) }
+        for line in contrastFrames.prefix(4) { print("QA-A11Y-RAHMEN " + String(line.prefix(200))) }
         // WW-0184: knapp, damit möglichst viele Einzelbefunde in die 80 Zeilen passen, die die CI behält.
         let total = lines.compactMap { line -> Int? in
             guard let range = line.range(of: ": "), let count = Int(line[range.upperBound...].prefix { $0.isNumber }) else { return nil }
@@ -184,9 +187,18 @@ final class PruefBedienhilfenUITests: XCTestCase {
             }
             Self.types[issue.compactDescription, default: 0] += 1
             if issue.element == nil, issue.auditType == .contrast, Self.noElement.count < 4 {
-                let texts = self.app.staticTexts.allElementsBoundByIndex.prefix(30).filter { $0.isHittable }
+                // Über `snapshot()` (abfangbar), nicht `isHittable`/`frame` direkt (beenden den Test bei verschwindenden Elementen).
+                let texts = self.app.staticTexts.allElementsBoundByIndex.prefix(30)
+                    .compactMap { try? $0.snapshot() }
                     .map { "\($0.label.prefix(24))@\(Int($0.frame.minY))" }.joined(separator: " | ")
                 Self.noElement.append("\(screen), \(look.rawValue): \(issue.detailedDescription) || sichtbar: \(texts)")
+            }
+            // Messhilfe Kontrast „Deine Börsen“ (Wiederwert-Strang 10.12.): Lage des gemeldeten Elements zum Fenster, um zu sehen,
+            // ob es an der eigenen unteren Leiste (Kamera-Kreis) liegt. Nur Protokoll, ändert keine Prüfung.
+            if issue.auditType == .contrast, let el = issue.element, Self.contrastFrames.count < 4,
+               let snap = try? el.snapshot() {
+                let window = (try? self.app.windows.firstMatch.snapshot())?.frame.height ?? 0
+                Self.contrastFrames.append("\(screen), \(look.rawValue): „\(snap.label.prefix(30))“ y=\(Int(snap.frame.minY))+\(Int(snap.frame.height)) Fenster=\(Int(window))")
             }
             // WW-0189: Ohne Element (z. B. Tippfläche im Profil) steht Apples Beschreibung dabei, damit die Stelle erkennbar ist.
             let element = issue.element.map { "„\($0.label)“" } ?? "ohne Element: \(issue.detailedDescription.prefix(70))"

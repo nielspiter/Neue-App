@@ -1357,3 +1357,8 @@
 "after.editAd" = "Edit ad";
 "assign.changeBoersen" = "Change marketplaces";
 "assign.boersen.now" = "Currently chosen: %@";
+/* WW-0237: sequence explains how it ended */
+"photoStack.seq.finished" = "Done: %d items evaluated.";
+"photoStack.seq.stopped" = "The sequence stopped: the last item was not evaluated (e.g. no network or cancelled). %d stay in the list.";
+"photoStack.seq.cap" = "The sequence stopped: today's limit is reached. %d stay in the list.";
+"photoStack.all.left" = "%d more evaluations are possible today; then the sequence stops and the rest stays in the list.";
