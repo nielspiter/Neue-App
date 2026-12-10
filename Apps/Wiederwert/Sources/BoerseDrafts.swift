@@ -35,11 +35,35 @@ enum BoerseDrafts {
     }
 
     /// Vorschlag mit den eigenen Werten dieser Börse. Eigene Werte gelten nur für Felder, die die Börse hat.
-    static func applying(_ proposal: [BoerseStep], draft: BoerseDraft?) -> [BoerseStep] {
+    /// WW-0220: Mit `boerse` kommen auch Felder dazu, die im Vorschlag fehlten (z. B. Preis, Postleitzahl) und nur in dieser
+    /// Anzeige eingetragen wurden („Fehlt – eintragen“), in der Reihenfolge des Formulars der Börse.
+    static func applying(_ proposal: [BoerseStep], draft: BoerseDraft?, boerse: Boerse? = nil) -> [BoerseStep] {
         guard let overrides = draft?.overrides, !overrides.isEmpty else { return proposal }
-        return proposal.map { step -> BoerseStep in
+        let replaced = proposal.map { step -> BoerseStep in
             guard let own = overrides[step.field.rawValue] else { return step }
             return BoerseStep(field: step.field, value: own, source: .appText, copies: step.copies)
+        }
+        guard let boerse else { return replaced }
+        let present = Set(proposal.map(\.field))
+        let extra: [BoerseStep] = boerse.fields.compactMap { field -> BoerseStep? in
+            // Eigener Titel nie dort, wo die Börse ihn selbst setzt (Kleinanzeigen-KI).
+            guard !present.contains(field), !(field == .title && boerse.setsTitleItself),
+                  let own = overrides[field.rawValue] else { return nil }
+            return BoerseStep(field: field, value: own, source: .appText, copies: BoerseAssistant.copies(field, on: boerse))
+        }
+        guard !extra.isEmpty else { return replaced }
+        let all: [BoerseStep] = replaced + extra
+        return boerse.fields.compactMap { field in all.first { $0.field == field } }
+    }
+
+    /// WW-0220: Felder des Formulars, die in dieser Anzeige noch fehlen und sich eintragen lassen.
+    static let fillable: [BoerseField] = [.title, .description, .category, .brand, .size, .condition, .price, .priceKind,
+                                          .shipping, .parcelSize, .location]
+
+    static func missing(_ shown: [BoerseStep], boerse: Boerse) -> [BoerseField] {
+        let present = Set(shown.map(\.field))
+        return boerse.fields.filter { field in
+            fillable.contains(field) && !present.contains(field) && !(field == .title && boerse.setsTitleItself)
         }
     }
 

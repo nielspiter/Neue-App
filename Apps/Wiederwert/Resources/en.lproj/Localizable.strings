@@ -411,7 +411,7 @@
 "listing.f.shipping.both" = "Shipping or pickup available";
 "profile.shipping" = "Shipping in listing";
 "profile.boersen" = "Marketplaces and details";
-"profile.boersen.none" = "Not set up yet. Wiederwert asks once, the third time you share; until then the usual marketplaces of your country apply.";
+"profile.boersen.none" = "Not set up yet. Until then the usual marketplaces of your country apply; you can choose them here at any time.";
 /* WW-0082: Häkchen-Tafel */
 "board.menu" = "List on several marketplaces";
 "board.pick.title" = "Choose items";
@@ -1286,7 +1286,7 @@
 "ads.checked" = "Ad checked";
 "ads.unchecked" = "Not checked yet";
 "ads.price.yours" = "Your price";
-"ads.own" = "Changed by you";
+"ads.own" = "Changed for this ad only";
 "ads.edit" = "Edit";
 "ads.edit.a11y" = "Edit %@";
 "ads.confirm" = "Confirm ad";
@@ -1322,3 +1322,11 @@
 "ads.queue.allChecked" = "All ads are checked.";
 "ads.queue.handOver" = "Hand over now";
 "ads.confirm.next" = "Confirm and next";
+/* WW-0220: full form per marketplace (preview) */
+"ads.fromPrefs" = "From your fixed details";
+"ads.missing.header" = "Still missing";
+"ads.missing" = "Missing – please fill in";
+"ads.fill" = "Fill in";
+"ads.fill.a11y" = "Fill in %@";
+"ads.editAll" = "Apply to all marketplaces of this item";
+"assist.existing" = "Open your existing ad on %@ and change only these fields there. Do not create a new ad.";

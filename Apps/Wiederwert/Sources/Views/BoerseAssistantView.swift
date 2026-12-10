@@ -207,6 +207,13 @@ struct BoerseAssistantView: View {
                 if let opening, opening != .app {
                     openingNotice(opening, style: style)
                 }
+                if onlyChanges, plan != nil, mustCheck == nil, !steps.isEmpty {
+                    // WW-0220: Änderung in der bestehenden Anzeige, keine zweite anlegen.
+                    Text(T("assist.existing", boerse.name))
+                        .textRole(.bodyStrong)
+                        .foregroundColor(style.primaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let mustCheck {
                     needsCheckCard(mustCheck, style: style)
                 } else if steps.isEmpty, onlyChanges, plan != nil {

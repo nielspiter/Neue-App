@@ -13,9 +13,10 @@ enum BoerseHelperPlan: Equatable {
     case ready([BoerseStep])
     case needsCheck(changed: [BoerseField])
 
-    static func make(proposal: [BoerseStep], draft: BoerseDraft?, onlyChanges knowledge: HandoverKnowledge? = nil) -> BoerseHelperPlan {
+    static func make(proposal: [BoerseStep], draft: BoerseDraft?, onlyChanges knowledge: HandoverKnowledge? = nil,
+                     boerse: Boerse? = nil) -> BoerseHelperPlan {
         guard let draft else { return .legacy(filtered(proposal, knowledge)) }
-        let shown = BoerseDrafts.applying(proposal, draft: draft)
+        let shown = BoerseDrafts.applying(proposal, draft: draft, boerse: boerse)
         guard BoerseDrafts.isChecked(shown, draft: draft) else {
             let snapshot = draft.checkedValues
             let changed = snapshot == nil ? shown.map(\.field)
@@ -58,8 +59,8 @@ extension ClosetItem {
         let proposal = BoerseDrafts.proposal(for: self, boerse: boerse, setup: setup, preferences: preferences,
                                              showPrice: showPrice, confirmed: confirmedFacts, newSurface: newSurface)
         let draft = self.draft(on: boerse.id)
-        let shown = BoerseDrafts.applying(proposal, draft: draft)
+        let shown = BoerseDrafts.applying(proposal, draft: draft, boerse: boerse)
         let knowledge = onlyChanges ? handoverKnowledge(shown, on: boerse.id) : nil
-        return BoerseHelperPlan.make(proposal: proposal, draft: draft, onlyChanges: knowledge)
+        return BoerseHelperPlan.make(proposal: proposal, draft: draft, onlyChanges: knowledge, boerse: boerse)
     }
 }

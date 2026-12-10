@@ -89,7 +89,8 @@ struct EarningsView: View {
                     }
                     // WW-0212: „Einnahmen neu“ (nur Vorschau), unter dem Ring.
                     if PreviewFlag.earnings.isOn, summary.soldCount > 0 {
-                        EarningsLedgerCard(ledger: EarningsLedger.make(items), currency: "EUR")
+                        EarningsLedgerCard(ledger: EarningsLedger.make(items),
+                                           currency: items.first { $0.stage.isSold }?.analysis?.price.normalized.currency ?? "EUR")
                     }
                     let week = NewSurface.isOn ? digestCache.current.week : Selling.week(items)
                     PlanCard(padding: 16) {
