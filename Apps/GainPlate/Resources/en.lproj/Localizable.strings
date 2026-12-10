@@ -5466,7 +5466,7 @@
 "gp300.goal.change" = "Change goal";
 "gp300.goal.more" = "Daily amounts and nutrients";
 "gp300.meals.room" = "%@ kcal to go today";
-"gp300.meals.fits" = "Helps you get there today";
+"gp300.meals.fits" = "Still fits into your day";
 "gp300.meals.logged" = "%1$@ logged. %2$@ kcal to go.";
 "gp300.progress.goal" = "Goal and target range";
 "gp300.progress.below" = "Average %@ kcal: below your target range";
@@ -5481,7 +5481,7 @@
 "gp300.progress.month" = "Calories in %@";
 "gp300.progress.cell.a11y" = "%1$@ kcal, %2$@";
 "gp300.progress.cell.none" = "nothing logged";
-"gp300.progress.legend" = "Green shades: in or just outside your target range, dark green right in the middle. Grey shades: further from your target range. − means below, + above, ✓ in your target range.";
+"gp300.progress.legend" = "Colours from dark green (right in your target range) through yellow and orange to red (further from your target range). − means below, + above, ✓ in your target range.";
 "gp300.progress.numbers" = "All numbers";
 "gp300.numbers.range" = "%1$@–%2$@ kcal";
 "gp300.numbers.daysIn" = "Days in target range (week)";
@@ -5613,5 +5613,5 @@
 "gp345.access.premium" = "Premium is active – you can now get photo estimates.";
 "gp345.first.meal" = "Your first meal is logged. After your next meal, just take another photo.";
 "gp345.skipPhotoIntro" = "Skip photo quick guide";
-"gp344.weekly.heldGain" = "Your target stays at %1$@ kcal. Your weight is going up a little faster than planned. While gaining, GainPlate doesn't go below your daily need. If you like, you can adjust the pace under “Goal and pace”.";
-"gp344.weekly.heldHold" = "Your target stays at %1$@ kcal. Your weight is going up a little. While maintaining, your target stays at most 200 kcal below your daily need.";
+"gp344.weekly.heldGain" = "Your target stays at %1$@ kcal. Your weight is going up a little faster than planned. While gaining, GainPlate doesn't lower your target below your daily need. If you like, you can adjust the pace under “Goal and pace”.";
+"gp344.weekly.heldHold" = "Your target stays at %1$@ kcal. Your weight is going up a little. While maintaining, GainPlate doesn't lower your target more than 200 kcal below your daily need.";

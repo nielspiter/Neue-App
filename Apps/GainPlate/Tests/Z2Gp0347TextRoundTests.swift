@@ -35,31 +35,22 @@ final class Z2Gp0347TextRoundTests: XCTestCase {
     // MARK: Bündel A: Schutzfall- und Budget-Sprache
 
     /// Die Legende „Kalorien im Monat“ wertet nicht: kein Rot, kein „weit davon weg“.
-    func testProgressLegendHasNoJudgingColourWords() throws {
+    /// Die Legende beschreibt die Farben, ohne „weit davon weg“ zu werten.
+    func testProgressLegendHasNoJudgingPhrase() throws {
         for lang in ["de", "en"] {
             let legend = try text("gp300.progress.legend", lang)
-            let found = words(legend)
-            for word in ["rot", "red", "orange", "gelb", "yellow"] {
-                XCTAssertFalse(found.contains(word), "\(lang): \(word)")
-            }
             for phrase in ["weit davon weg", "far away"] {
                 XCTAssertFalse(legend.lowercased().contains(phrase), "\(lang): \(phrase)")
             }
         }
     }
 
-    /// Ab der vierten Stufe (mehr als 100 kcal außerhalb) sind die Flächen grau, in jedem Aussehen, hell und dunkel.
-    func testFarLevelsAreNeutralGrey() {
-        let styles: [(String, SurfaceStyle)] = [("stage1", SurfaceStyle.stage1), ("stage2", SurfaceStyle.stage2),
-                                                ("deep", SurfaceStyle.stage2Deep), ("oat", SurfaceStyle.stage2Oat)]
-        for (name, style) in styles {
-            XCTAssertEqual(style.levelColors.count, Z2TargetRange.Level.allCases.count, name)
-            for (index, color) in style.levelColors.enumerated() where index >= Z2TargetRange.Level.neutral.rawValue {
-                for hex in [color.light, color.dark] {
-                    let r = Int((hex >> 16) & 0xFF), g = Int((hex >> 8) & 0xFF), b = Int(hex & 0xFF)
-                    XCTAssertLessThanOrEqual(max(r, g, b) - min(r, g, b), 12, "\(name) Stufe \(index + 1)")
-                }
-            }
+    /// Die Farbfolge grün bis rot ist eine Entscheidung des Inhabers (9.12.) und bleibt, bis er anders wählt.
+    func testOwnerColourOrderStays() {
+        for style in [SurfaceStyle.stage2, SurfaceStyle.stage2Oat] {
+            let last = style.levelColors[style.levelColors.count - 1].light
+            let r = Int((last >> 16) & 0xFF), g = Int((last >> 8) & 0xFF)
+            XCTAssertGreaterThan(r, g, "letzte Stufe rötlich")
         }
     }
 

@@ -5466,7 +5466,7 @@
 "gp300.goal.change" = "Ziel ändern";
 "gp300.goal.more" = "Tagesmengen und Nährwerte";
 "gp300.meals.room" = "Heute noch %@ kcal offen";
-"gp300.meals.fits" = "Hilft dir heute weiter";
+"gp300.meals.fits" = "Passt noch in deinen Tag";
 "gp300.meals.logged" = "%1$@ eingetragen. Noch %2$@ kcal offen.";
 "gp300.progress.goal" = "Ziel und Sollbereich";
 "gp300.progress.below" = "Ø %@ kcal: unter dem Sollbereich";
@@ -5481,7 +5481,7 @@
 "gp300.progress.month" = "Kalorien im %@";
 "gp300.progress.cell.a11y" = "%1$@ kcal, %2$@";
 "gp300.progress.cell.none" = "nichts eingetragen";
-"gp300.progress.legend" = "Grüntöne: im Sollbereich oder knapp daneben, dunkelgrün mitten drin. Grautöne: mehr Abstand zum Sollbereich. − heißt darunter, + darüber, ✓ im Sollbereich.";
+"gp300.progress.legend" = "Farben von dunkelgrün (mitten im Sollbereich) über gelb und orange bis rot (mehr Abstand zum Sollbereich). − heißt darunter, + darüber, ✓ im Sollbereich.";
 "gp300.progress.numbers" = "Alle Zahlen";
 "gp300.numbers.range" = "%1$@–%2$@ kcal";
 "gp300.numbers.daysIn" = "Tage im Sollbereich (Woche)";
@@ -5613,5 +5613,5 @@
 "gp345.access.premium" = "Premium ist aktiv – du kannst jetzt Fotos auswerten.";
 "gp345.first.meal" = "Deine erste Mahlzeit ist eingetragen. Nach dem nächsten Essen einfach wieder ein Foto machen.";
 "gp345.skipPhotoIntro" = "Foto-Kurzanleitung überspringen";
-"gp344.weekly.heldGain" = "Dein Ziel bleibt bei %1$@ kcal. Dein Gewicht steigt gerade etwas schneller als geplant. Unter deinen Tagesbedarf geht GainPlate beim Zunehmen nicht. Wenn du magst, passt du das Tempo unter „Ziel und Tempo“ an.";
-"gp344.weekly.heldHold" = "Dein Ziel bleibt bei %1$@ kcal. Dein Gewicht steigt gerade etwas. Beim Halten bleibt dein Ziel höchstens 200 kcal unter deinem Tagesbedarf.";
+"gp344.weekly.heldGain" = "Dein Ziel bleibt bei %1$@ kcal. Dein Gewicht steigt gerade etwas schneller als geplant. Beim Zunehmen senkt GainPlate dein Ziel nicht unter deinen Tagesbedarf. Wenn du magst, passt du das Tempo unter „Ziel und Tempo“ an.";
+"gp344.weekly.heldHold" = "Dein Ziel bleibt bei %1$@ kcal. Dein Gewicht steigt gerade etwas. Beim Halten senkt GainPlate dein Ziel nicht weiter als 200 kcal unter deinen Tagesbedarf.";
