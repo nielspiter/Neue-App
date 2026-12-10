@@ -125,6 +125,8 @@ final class LogSheetTests: XCTestCase {
         XCTAssertEqual(count(.week, .quick), 2)
         let detailed = DiaryExport.make(meals: meals, weights: [], period: .all, style: .detailed, now: now, calendar: calendar)
         XCTAssertEqual(detailed.csv, DiaryExport.make(meals: meals, weights: []).csv)
-        XCTAssertEqual(detailed.fileName, "GainPlate-detailed-all.csv")
+        // GP-0355 (A1): Anzeigename „Kalorama“ (Dateiname folgt `AppName.display`).
+        XCTAssertEqual(detailed.fileName, "\(AppName.display)-detailed-all.csv")
+        XCTAssertEqual(AppName.display, "Kalorama")
     }
 }

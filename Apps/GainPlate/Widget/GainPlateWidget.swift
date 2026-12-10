@@ -212,7 +212,7 @@ struct DayWidgetView: View {
             case .accessoryInline: Text(W("widget.setup.short"))
             default:
                 VStack(alignment: .leading, spacing: 4) {
-                    Label("GainPlate", systemImage: "fork.knife").font(.caption.weight(.semibold))
+                    Label("Kalorama", systemImage: "fork.knife").font(.caption.weight(.semibold))
                     Text(W("widget.setup")).font(.footnote)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -233,7 +233,7 @@ struct DayWidgetView: View {
             .accessibilityLabel(W("prot4.widget.neutral.short"))
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 2) {
-                Label("GainPlate", systemImage: "fork.knife").font(.caption.weight(.semibold))
+                Label("Kalorama", systemImage: "fork.knife").font(.caption.weight(.semibold))
                 Text(W("prot4.widget.neutral")).font(.footnote)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -322,7 +322,7 @@ struct DayWidgetView: View {
     // MARK: Startbildschirm
 
     private var header: some View {
-        Label("GainPlate", systemImage: "fork.knife")
+        Label("Kalorama", systemImage: "fork.knife")
             .font(.caption.weight(.semibold))
             .foregroundStyle(Self.accent)
     }
@@ -489,7 +489,7 @@ struct DayWidgetView: View {
 
     private func rectangular(_ v: GainWidgetValues) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Label("GainPlate", systemImage: "fork.knife").font(.caption2.weight(.semibold))
+            Label("Kalorama", systemImage: "fork.knife").font(.caption2.weight(.semibold))
             if entry.shownFocus == .week {
                 WidgetWeekBars(days: entry.weekWithToday, showsTarget: !entry.calm, accent: .primary)
                     .frame(height: 30)
@@ -612,7 +612,7 @@ struct PhotoWidgetView: View {
             .accessibilityLabel(W("widget.photo.button"))
         } else {
             VStack(alignment: .leading, spacing: 6) {
-                Label("GainPlate", systemImage: "fork.knife")
+                Label("Kalorama", systemImage: "fork.knife")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(DayWidgetView.accent)
                 Spacer(minLength: 0)

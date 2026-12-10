@@ -21,6 +21,6 @@ extension Double {
 /// (`tools/anzeigename.py`). Kennungen, Abo-IDs und Schlüssel behalten „gainplate“.
 enum AppName {
     static var display: String {
-        (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? "GainPlate"
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? "Kalorama"
     }
 }

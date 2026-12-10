@@ -221,7 +221,7 @@ final class FirstStartOwnTests: XCTestCase {
         for line in dishPlain.previewLines { XCTAssertFalse(line.hasPrefix("own4."), line) }
 
         XCTAssertEqual(OwnShareFile.fileName("Brei/Hafer"), "Brei-Hafer.gainplate.json")
-        XCTAssertEqual(OwnShareFile.fileName("  "), "GainPlate.gainplate.json")
+        XCTAssertEqual(OwnShareFile.fileName("  "), "Kalorama.gainplate.json", "GP-0355 (A1): Anzeigename „Kalorama“")
         XCTAssertTrue(OwnShareFile.includesValuesByDefault(.normal))
         XCTAssertFalse(OwnShareFile.includesValuesByDefault(.protectionCase))
         withExtendedLifetime(made) {}

@@ -28,6 +28,28 @@ enum Z2Archive {
         /// G22: bisherige Mengen-Hilfen für jedes Lebensmittel (EL, TL, Tasse, Glas mit festen Gramm, „Menge nach
         /// Makros“) statt nur der für dieses Lebensmittel belegten Haushaltsmaße.
         case amountTools
+        /// H25–H29 (Stufe 3 von Video 10): die bisherige Seite „Fortschritt“ mit allen Karten (Wegkarte, Messstreifen,
+        /// Energie-Leisten, Monatsstufen, Wochenkarten, Plan-Kurve, Körperwerte, Rückblick, „Alle Zahlen“ …) statt der
+        /// neuen Reihenfolge Ziel → Gewicht → Kalorien.
+        case progressPage
+        /// H30: „Training eintragen“ auf „Fortschritt“ (Bewegung bleibt vorerst außen vor, keine Sportdatenbank).
+        case training
+        /// I31/I37: das bisherige Profil mit den Vorschau-Fassungen (GP-0352: Bisher, Plan zuerst, Ich zuerst, Alltag zuerst,
+        /// Hilfe zuerst; flache Liste, Plan-Karte) statt der Gliederung nach Themen.
+        case profileOld
+        /// I32: „Wer die Zahlen festlegt“ (Programmstil Geführt, Kooperativ, Manuell) unter den Ernährungszielen.
+        case programStyle
+        /// I32: „Zielverlauf“ unter den Ernährungszielen und unter „Weitere Einstellungen“.
+        case goalHistory
+        /// I33: „Weitere Nährstoffziele“ (Ballaststoffe, Fettsäuren, Vitamine, Richtwerte) unter den Ernährungszielen.
+        case moreNutrients
+        /// I35: „Ringfarben erklärt“ im Profil.
+        case ringsExplained
+        /// I36: „Was möchtest du noch erreichen?“ (vier Schalter unter „Meine Angaben“); die Antwort ändert nichts.
+        case wishes
+        /// I37: Darstellung, Widgets, „Übersicht anpassen“, Live-Aktivität und Übertrag übriger Kalorien (bisherige Zeile
+        /// „Darstellung und Einheiten“).
+        case settingsExtras
 
         var id: String { rawValue }
         /// Schlüssel in den Einstellungen; Präfix `gp.archive.`.

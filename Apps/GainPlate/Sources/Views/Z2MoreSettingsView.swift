@@ -6,7 +6,13 @@ struct Z2MoreSettingsView: View {
     @Environment(PlanStore.self) private var planStore
 
     var body: some View {
+        // GP-0355 (I32): Programmstil und Zielverlauf ab Werk der Testversion im Archiv (`Z2ProfileTen.hiddenMorePages`).
+        let hidden: Set<SettingsPage> = Z2ProfileTen.hiddenMorePages(plan: planStore.plan)
         let groups = Z2MoreSettings.groups(for: SettingsAudience.current(plan: planStore.plan))
+            .compactMap { group -> Z2MoreSettings.Group? in
+                let pages: [SettingsPage] = group.pages.filter { !hidden.contains($0) }
+                return pages.isEmpty ? nil : Z2MoreSettings.Group(area: group.area, pages: pages)
+            }
         List {
             ForEach(groups, id: \.area) { group in
                 Section(group.area.title) {

@@ -117,6 +117,9 @@ struct Z2WeightHistoryView: View {
             }
         }
         .chartYScale(domain: domain)
+        // GP-0355 (H26, Fehler „Jahr tat nichts“): feste Zeitachse über den ganzen Zeitraum statt nur um die Wiegungen.
+        .chartXScale(domain: Z2ProgressTen.xDomain(Z2ProgressTen.range(range),
+                                                   firstDate: data.weightPoints.first?.date))
         .frame(height: NewTypeScaling.chartHeight(base: 140, size: typeSize))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Z2Spoken.weightChart(model: model, rangeTitle: T(range.titleKey)) ?? "")

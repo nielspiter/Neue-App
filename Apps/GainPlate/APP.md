@@ -282,6 +282,15 @@ App-Store-Fassung (alte Oberfläche) und Stufe 1 sind unverändert.
 | Mengen-Hilfen für alle Lebensmittel (EL, TL, Tasse, Glas mit festen Gramm, „Menge nach Makros“) | G22 | `gp.archive.amountTools` | Archiv → „Mengen-Hilfen für alle Lebensmittel“: die bisherigen Abschnitte „Haushaltsmaß“ und „Nach Makros“ unter der Menge |
 | „Zuletzt gegessen“ im Reiter „Mahlzeiten“ (GP-0351) | E14, F19 | `gp.preview.mealsRecent` (vorhandener Schalter) | Archiv → Abschnitt „Soll-Abgleich Video 7“ → „Mahlzeiten: „Zuletzt gegessen““: doppelt sich sonst mit der Übersicht nach Tageszeit, deshalb ab Werk aus |
 | Reiter nach Tageszeit (Mahlzeiten Platz 3, GP-0335/GP-0354) | E14 | `gp.preview.mealsVariant` = Platz 3 (vorhandene Wahl) | Archiv → Abschnitt „Platz 1 der Auswahl“ → „Mahlzeiten“: nur eine Tageszeit auf einmal; ab Werk die Übersicht aller vier |
+| Bisherige Seite „Fortschritt“ mit allen Karten: Wegkarte bzw. Gewichtsstrecke, Messstreifen (GP-0336), Energie-Leisten (Tiefgrün), Bilanz-Karte, Sollbereich-Karte, Leisten je Tag und Monatsstufen, Wochenkarte, Plan-Kurve, Körperwerte, Tage mit Einträgen, Wochenrückblick, Zähler bis zum ersten Abgleich, weitere Auswertungen, „Alle Zahlen“ | H25–H29 | `gp.archive.progressPage` | Archiv → „Bisherige Fortschritt-Seite“: die Seite wie bis Stufe 2 (die Vorschau-Wahlen darunter gelten dann wieder) |
+| „Training eintragen“ auf „Fortschritt“ | H30 | `gp.archive.training` | Archiv → „Training auf „Fortschritt““: die Karte Bewegung auf beiden Fassungen der Seite (Schutzregeln wie bisher). Keine Sportdatenbank, kein „Beschreiben“ mit KI |
+| Bisheriges Profil (Gruppen „Dein Plan“, „Du und die App“ …, Vorschau-Fassungen GP-0352 Bisher/Plan zuerst/Ich zuerst/Alltag zuerst/Hilfe zuerst, flache Liste GP-0305, Plan-Karte GP-0304, Kopf mit Ziel) | I31, I37 | `gp.archive.profileOld` | Archiv → „Bisheriges Profil“: das Profil wie bis Stufe 2; die Profil-Wahlen unter „Vorschau“ gelten dann wieder |
+| Programmstil („Wer die Zahlen festlegt“: Geführt, Kooperativ, Manuell) | I32 | `gp.archive.programStyle` | Archiv → „Programmstil“: die Zeile unter „Ernährungsziele bearbeiten“ und die Seite unter „Weitere Einstellungen“ › Mein Ziel. Gilt schon ein anderer Stil als „Geführt“, bleibt die Zeile immer sichtbar (sonst kein Weg zurück) |
+| Zielverlauf | I32 | `gp.archive.goalHistory` | Archiv → „Zielverlauf“: die Zeile unter „Ernährungsziele bearbeiten“ und unter „Weitere Einstellungen“. Der Verlauf wird weiter gespeichert (er liefert den Startwert für „Verlauf Kalorien“) |
+| „Weitere Nährstoffziele“ (Ballaststoffe, Fettsäuren, Vitamine, Richtwerte) | I33 | `gp.archive.moreNutrients` | Archiv → „Weitere Nährstoffziele“: die Zeile unter „Ernährungsziele bearbeiten“. Gesetzte eigene Ziele bleiben gespeichert; ein Direktweg aus der Suche (Anker „more“) öffnet die Liste weiter |
+| „Ringfarben erklärt“ | I35 | `gp.archive.ringsExplained` | Archiv → „„Ringfarben erklärt““: die Zeile unter „Ziele und Tracking“ |
+| „Was möchtest du noch erreichen?“ (Ausgewogener essen, Mehr Energie im Alltag, Dranbleiben, Kräftiger werden) | I36 | `gp.archive.wishes` | Archiv → „„Was möchtest du noch erreichen?““: die vier Schalter unter „Meine Angaben“. Geprüft: Die Antwort (`wishes`) liest nur `NewPersonalDataView` (Anzeige) und `Z2StartTrim` (Frage im Fragebogen der Stufe 2 aus); kein Plan, kein Vorschlag, kein Proxy nutzt sie. Gespeicherte Antworten bleiben |
+| Darstellung, Widgets, „Übersicht anpassen“, Live-Aktivität, Erscheinungsbild, Übertrag übriger Kalorien (bisher „Darstellung und Einheiten“) | I37 | `gp.archive.settingsExtras` | Archiv → „Darstellung, Widgets und mehr“: eine Zeile unter „Einstellungen“. Ist Live-Aktivität, Übertrag oder ein eigenes Erscheinungsbild gerade an, steht die Zeile auch ohne Schalter da (damit es sich ausschalten lässt) |
 
 Neu ab Werk (kein Archiv, Stufe 1 von Video 10): Kopfzeile Datum wie bei Apple, Kalender-Symbol, Zeichen und Name rechts;
 Kalender mit „OK“, „Heute“, Pfeilen und Wischen (Fehler „nichts antippbar, nicht blätterbar“ behoben); Kalorien-Karte
@@ -322,6 +331,33 @@ Wraps):
 - `spaetzle`: Noodles, egg, dry, enriched (FDC 169731)
 - `turkey`: Turkey, whole, breast, meat only, raw (FDC 171098)
 - `wraps`: Tortillas, ready-to-bake or -fry, flour, shelf stable (FDC 167535)
+
+Neu ab Werk (Stufe 3 von Video 10):
+- Fortschritt (H25–H29), nur Testversion (neue Oberfläche, Stufe 2): 1) „Dein Ziel“: groß, was noch fehlt („Noch … kg
+  bis … kg“), darunter die Strecke Start → Jetzt → Ziel mit Ziel-Fähnchen; das aktuelle Gewicht ist nur ein Haltepunkt
+  (H27). 2) „Gewicht“: aktuelles Gewicht klein rechts, Kapseln Woche, Monat, Jahr, Gesamt, Kurve mit Wiegungen, Trend und
+  gestricheltem „geplantem Weg“ (derselbe Weg wie der Wochen-Abgleich, `Z2PlanCourse.sollKg`; nie „Sollkurve“ genannt; nur
+  mit Prognose-Erlaubnis), „Gewicht eintragen“, „Alle Wiegungen“; darunter Gewichtsveränderungen und BMI. 3) „Verlauf
+  Kalorien“: gegessene kcal je Tag als Säulen gegen die Linie „Tagesziel zum Start“ (aus dem gespeicherten Zielverlauf:
+  letzter Eintrag „Neuer Plan“/„Neu gestartet“; fehlt er, der früheste gespeicherte Wert bzw. das heutige Tagesziel, jeweils
+  so beschriftet), Schnitt je Tag (abgeschlossene Tage); „Energiebilanz“: je Woche gegessen gegen gerechneten Verbrauch
+  und die Änderungen im Verbrauch in einer Karte. Danach Fortschrittsfotos.
+- Fehler „Jahr tat nichts“ (H26), Ursache: Die Kurve hatte keine feste Zeitachse; Swift Charts legte sie um die
+  vorhandenen Wiegungen. Liegen alle im letzten Monat, sahen Monat, Jahr und Alles gleich aus. Jetzt reicht die Achse
+  über den ganzen Zeitraum (auch auf der bisherigen Seite der Stufe 2). „Alles“ heißt jetzt „Gesamt“.
+- Gewicht eintragen (H29): Rädchen (ganze Zahl und Zehntel) mit Umschalter kg/lb (dieselbe Einstellung wie im Profil);
+  bei einer neuen Wiegung freiwillig ein Foto dazu. Es wird als Fortschrittsfoto (vorne) mit dem Datum der Wiegung im
+  App-Ordner gespeichert (`ProgressPhotoFiles`), nie gesendet; vor dem ersten Foto die Seite „Wo deine Fotos liegen“.
+- Profil (I31–I37): „Persönliche Angaben“ (Meine Angaben), „Einstellungen“ (Einheiten, Sprache, Zahlenarme Ansicht,
+  Weitere Einstellungen), „Ziele und Tracking“ (Ernährungsziele bearbeiten, Ziel und aktuelles Gewicht, Apple Health,
+  Erinnerungen, Gewichtsverlauf), „Sonstiges“ (Quellen und Methoden, Hilfe, PDF-Bericht, Rechtliches, Abo, Export und
+  Sicherung, Alle Daten löschen zuletzt). Im Schutzfall „Sonstiges“ mit der Hilfe zuerst. „Zahlenarme Ansicht“ bleibt
+  (gehört zum Schutz, `ProtectionGate.numberFree`), „Weitere Einstellungen“ bleibt (dort liegen wirksame Einstellungen wie
+  „Das esse ich nicht“ und Trainingstage; viele Hilfetexte verweisen dorthin). Unten im Profil (nur Test-Fassungen) eine
+  leise Zeile: „Manches ist ins Archiv gewandert …“.
+- Name (A1): Anzeigename „Kalorama“ (App, Widget, Uhr, Komplikationen), Rückfallname in `AppName`, alle sichtbaren Texte
+  DE/EN. Unverändert: Bundle-Kennung, Produkt-Kennungen, App-Gruppe, Ordner- und Zielnamen, Dateiendung
+  `.gainplate-backup`, Kennung des Dateityps, URL-Schema `gainplate://`, Kennungen der Widgets, Store-Texte.
 
 Ebenso für später (G22): belegte Haushaltsmaße gibt es bisher nur für Ei (Stück 50 g), Olivenöl (EL 13,5 g), Vollmilch
 (EL 15 g, Tasse 244 g) und Wasser (Tasse 237 g). Für weitere Lebensmittel (z. B. Rührei) braucht es einen USDA-Lauf mit

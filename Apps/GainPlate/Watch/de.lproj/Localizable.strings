@@ -1,5 +1,5 @@
 /* GainPlate auf der Apple Watch (Zeilen 188–193) */
-"watch.setup" = "Öffne GainPlate auf dem iPhone. Danach erscheint dein Tag hier.";
+"watch.setup" = "Öffne Kalorama auf dem iPhone. Danach erscheint dein Tag hier.";
 "watch.eaten" = "%@ heute gegessen";
 "watch.remaining" = "Noch %1$@ %2$@ bis zum Ziel";
 "watch.reached" = "Tagesziel erreicht";
@@ -27,7 +27,7 @@
 
 /* Schutz und Voreinstellungen (Navigationskarte 4.1, F5): Uhr ohne Zahlen */
 "prot4.watch.meals" = "Heute %d Mahlzeiten eingetragen";
-"prot4.watch.calm" = "Hier ohne Zahlen. Öffne GainPlate auf dem iPhone, um die Ansicht anzupassen.";
+"prot4.watch.calm" = "Hier ohne Zahlen. Öffne Kalorama auf dem iPhone, um die Ansicht anzupassen.";
 
 /* Paket P7 */
 "p7.watch.voice.title" = "Sprechen";
@@ -35,7 +35,7 @@
 "p7.watch.voice.hint" = "Tippe ins Feld und sprich, was du isst, etwa „Zwei Brote mit Käse und ein Apfel“.";
 "p7.watch.voice.placeholder" = "Was isst du?";
 "p7.watch.voice.send" = "Ans iPhone";
-"p7.watch.voice.sent" = "Öffne GainPlate auf dem iPhone: Dort steht dein Text bereit, wird geschätzt und du trägst ihn ein.";
+"p7.watch.voice.sent" = "Öffne Kalorama auf dem iPhone: Dort steht dein Text bereit, wird geschätzt und du trägst ihn ein.";
 "p7.watch.voice.privacy" = "Die Uhr schickt nur den Text an dein iPhone. Zur Schätzung geht er erst von dort, wie eine getippte Beschreibung.";
 "p7.watch.notReady" = "Die Verbindung zum iPhone startet noch. Versuch es gleich noch einmal.";
 "p7.watch.water.add" = "+1 Glas Wasser";

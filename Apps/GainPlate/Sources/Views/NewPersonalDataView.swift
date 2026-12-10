@@ -122,6 +122,9 @@ struct NewPersonalDataView: View {
             .onChange(of: diet) { _, value in
                 storeAnswer(NewQuestionnaire.dietID, value.isEmpty ? nil : value)
             }
+            // GP-0355 (I36): Die Antwort hat keine Folge (nirgends gelesen außer hier); ab Werk der Testversion im Archiv,
+            // damit sie nichts verspricht, was die App nicht bietet. Gespeicherte Antworten bleiben unverändert.
+            if Z2ProfileTen.showsWishes() {
             Text(T("nq41.wish.title"))
                 .font(.subheadline.weight(.semibold))
             ForEach(NewQuestionnaire.wishRaws, id: \.self) { raw in
@@ -132,6 +135,7 @@ struct NewPersonalDataView: View {
                         wishes = value.map { $0.split(separator: ",").map(String.init) } ?? []
                         storeAnswer(NewQuestionnaire.wishesID, value)
                     }))
+            }
             }
             Text(T("nq41.diet.sub"))
                 .font(.footnote)

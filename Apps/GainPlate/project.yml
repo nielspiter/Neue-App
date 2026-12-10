@@ -47,7 +47,7 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: GainPlate
+        CFBundleDisplayName: Kalorama
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
@@ -60,7 +60,7 @@ targets:
         # Verschlüsselte Sicherung (G-28, Sources/Backup.swift): eigene Dateiart, damit „Sicherung einlesen“ sie erkennt.
         UTExportedTypeDeclarations:
           - UTTypeIdentifier: com.nielspiter.gainplate.backup
-            UTTypeDescription: GainPlate-Sicherung
+            UTTypeDescription: Kalorama-Sicherung
             UTTypeConformsTo: [public.data]
             UTTypeTagSpecification:
               public.filename-extension: [gainplate-backup]
@@ -73,12 +73,12 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-        NSCameraUsageDescription: "GainPlate fotografiert dein Essen, um Kalorien und Eiweiß zu schätzen, und liest Strichcodes von Verpackungen."
-        NSHealthShareUsageDescription: "GainPlate liest nur die Arten, die du einschaltest (im Profil unter Apple Health oder mit „Apple Health freigeben“ auf Heute): Schritte, aktive Energie (verbrannte Kalorien), Gewicht, Körperfett, Trainings und Ernährung aus anderen Apps. Gewicht, Körperfett, Trainings und Ernährung landen im Verlauf auf diesem iPhone; Schritte und aktive Energie werden nur angezeigt. Nichts davon geht an die KI."
-        NSHealthUpdateUsageDescription: "GainPlate schreibt nur, was du im Profil unter Apple Health einschaltest: Tagessummen von Kalorien, Eiweiß, Kohlenhydraten und Fett sowie deine eigenen Wiegungen."
+        NSCameraUsageDescription: "Kalorama fotografiert dein Essen, um Kalorien und Eiweiß zu schätzen, und liest Strichcodes von Verpackungen."
+        NSHealthShareUsageDescription: "Kalorama liest nur die Arten, die du einschaltest (im Profil unter Apple Health oder mit „Apple Health freigeben“ auf Heute): Schritte, aktive Energie (verbrannte Kalorien), Gewicht, Körperfett, Trainings und Ernährung aus anderen Apps. Gewicht, Körperfett, Trainings und Ernährung landen im Verlauf auf diesem iPhone; Schritte und aktive Energie werden nur angezeigt. Nichts davon geht an die KI."
+        NSHealthUpdateUsageDescription: "Kalorama schreibt nur, was du im Profil unter Apple Health einschaltest: Tagessummen von Kalorien, Eiweiß, Kohlenhydraten und Fett sowie deine eigenen Wiegungen."
         # Paket P1: Mikrofon-Knopf beim Beschreiben; Erkennung nur auf dem iPhone (`requiresOnDeviceRecognition`).
-        NSMicrophoneUsageDescription: "GainPlate hört nur zu, nachdem du beim Beschreiben einer Mahlzeit den Mikrofon-Knopf antippst, bis du ihn wieder antippst, und macht daraus Text."
-        NSSpeechRecognitionUsageDescription: "GainPlate wandelt deine gesprochene Beschreibung einer Mahlzeit mit der Spracherkennung auf dem iPhone in Text um. Der Ton wird nicht gespeichert und nicht gesendet."
+        NSMicrophoneUsageDescription: "Kalorama hört nur zu, nachdem du beim Beschreiben einer Mahlzeit den Mikrofon-Knopf antippst, bis du ihn wieder antippst, und macht daraus Text."
+        NSSpeechRecognitionUsageDescription: "Kalorama wandelt deine gesprochene Beschreibung einer Mahlzeit mit der Spracherkennung auf dem iPhone in Text um. Der Ton wird nicht gespeichert und nicht gesendet."
         ITSAppUsesNonExemptEncryption: false
         # GP-0132 (Nr. 94): Live-Aktivität „Noch offen heute“ (ab Werk aus, nur nach eigener Wahl; kein Push, kein Netz).
         NSSupportsLiveActivities: true
@@ -113,7 +113,7 @@ targets:
     info:
       path: Generated/Widget-Info.plist
       properties:
-        CFBundleDisplayName: GainPlate
+        CFBundleDisplayName: Kalorama
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
@@ -149,7 +149,7 @@ targets:
     info:
       path: Generated/Watch-Info.plist
       properties:
-        CFBundleDisplayName: GainPlate
+        CFBundleDisplayName: Kalorama
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
@@ -180,7 +180,7 @@ targets:
     info:
       path: Generated/WatchWidget-Info.plist
       properties:
-        CFBundleDisplayName: GainPlate
+        CFBundleDisplayName: Kalorama
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de

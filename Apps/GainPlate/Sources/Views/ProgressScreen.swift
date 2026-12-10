@@ -139,6 +139,8 @@ struct WeightEntrySheet: View {
     @State private var showBasis = false
     /// GP-0128 (D290): Stufe 2: Speichern hat nicht geklappt; die Eingaben bleiben, die Karte bietet „Nochmal“.
     @State private var saveFailed = false
+    /// GP-0355 (H29): Foto, das mit dieser Wiegung als Fortschrittsfoto gespeichert wird (freiwillig).
+    @State private var photoJPEG: Data?
 
     init(initial: Double, entry: WeightEntry? = nil) {
         self.entry = entry
@@ -156,6 +158,9 @@ struct WeightEntrySheet: View {
             Group {
                 if let savedDate {
                     savedView(savedDate)
+                } else if Z2ProgressTen.isOn() {
+                    // GP-0355 (H29): Rädchen und Foto brauchen mehr Höhe; so bleibt „Sichern“ auch im halben Blatt erreichbar.
+                    ScrollView { editor }
                 } else {
                     editor
                 }
@@ -237,7 +242,10 @@ struct WeightEntrySheet: View {
 
     private var editor: some View {
             VStack(spacing: 24) {
-                if Z2WeightEntry.isOn() {
+                if Z2WeightEntry.isOn() && Z2ProgressTen.isOn() {
+                    // GP-0355 Stufe 3 (H29): Rädchen mit kg/lb-Umschalter (Fortschritt ab Werk der Testversion).
+                    Z2WeightWheel(kg: $kg)
+                } else if Z2WeightEntry.isOn() {
                     // GP-0083 (D253): Stufe 2: großes Feld mit −/+ 0,1.
                     Z2WeightField(kg: $kg)
                 } else {
@@ -261,6 +269,10 @@ struct WeightEntrySheet: View {
                         .font(GPText.caption.font)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                }
+                // GP-0355 (H29): Foto zur Wiegung, freiwillig, nur bei einer neuen Wiegung und nie im Schutzfall.
+                if entry == nil, Z2ProgressTen.isOn(), ProtectionGate.shows(.bodyPhotos, GateState.current(plan: planStore.plan)) {
+                    Z2WeightPhotoField(jpeg: $photoJPEG)
                 }
                 if HealthReader.isAvailable { healthButton }
                 Text(T("weight.hint")).font(GPText.caption.font).foregroundStyle(.secondary).multilineTextAlignment(.center)
@@ -292,6 +304,11 @@ struct WeightEntrySheet: View {
         } else {
             let value = (kg * 10).rounded() / 10
             EntryService(context: context).saveWeight(existing: entry, date: stored, kg: value)
+        }
+        // GP-0355 (H29): Gewicht und Foto zusammen; das Foto bekommt das Datum der Wiegung und bleibt auf dem iPhone.
+        if entry == nil, let jpeg = photoJPEG {
+            Z2WeightPhoto.attach(jpeg, date: stored, in: context)
+            photoJPEG = nil
         }
         Haptics.success()
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)

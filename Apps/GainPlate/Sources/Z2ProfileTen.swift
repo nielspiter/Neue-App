@@ -1,0 +1,185 @@
+import Foundation
+
+/// GP-0355 Stufe 3 (Video des Inhabers 10.12.2026, Punkte I31–I37): Profil ab Werk der Testversion nach Themen
+/// gegliedert: „Persönliche Angaben“, „Einstellungen“, „Ziele und Tracking“, „Sonstiges“. Jede Zeile öffnet eine
+/// vorhandene Seite; nichts wird neu gerechnet. Reine Zuordnung ohne SwiftUI, damit ohne Bildschirm prüfbar.
+///
+/// - Nur neue Oberfläche und Stufe 2; App-Store-Fassung und Stufe 1 bleiben unverändert.
+/// - Das bisherige Profil mit den Vorschau-Fassungen (GP-0352) kommt über das Archiv zurück (`profileOld`).
+/// - Schutz: Sichtbarkeit wie bisher über `NewProfileRows.Row.visibility(gate:)` und `ProtectionGate`. Hilfe (mit der
+///   Essstörungs-Hilfe) und „Zahlenarme Ansicht“ bleiben immer erreichbar; im Schutzfall steht „Sonstiges“ mit der Hilfe
+///   zuerst (wie bisher die Hilfe vorn).
+enum Z2ProfileTen {
+    /// Neue Gliederung an (neue Oberfläche, Stufe 2, Archiv-Schalter „Bisheriges Profil“ aus).
+    static func isOn(defaults: UserDefaults = .standard) -> Bool {
+        simplifies(defaults: defaults) && !Z2Archive.isOn(.profileOld, defaults: defaults)
+    }
+
+    /// Unterseiten vereinfacht (Programmstil, Zielverlauf, Nährstoffziele, Wünsche): neue Oberfläche und Stufe 2,
+    /// unabhängig von der Gliederung; jedes Teil hat seinen eigenen Archiv-Schalter.
+    static func simplifies(defaults: UserDefaults = .standard) -> Bool {
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults)
+    }
+
+    enum Section: String, CaseIterable, Identifiable {
+        case personal, settings, goals, other
+        var id: String { rawValue }
+        var titleKey: String { "gp355c.profile.section.\(rawValue)" }
+    }
+
+    static let sectionOrder: [Section] = [.personal, .settings, .goals, .other]
+
+    enum Entry: String, CaseIterable, Identifiable, Hashable {
+        // Persönliche Angaben
+        case angaben
+        // Einstellungen
+        case units, language, fewNumbers, moreSettings, settingsExtras
+        // Ziele und Tracking
+        case nutritionGoals, goalWeight, health, reminders, weightHistory, rings
+        // Sonstiges
+        case sources, help, supportMail, featureRequest, report, legal, subscription, data, deleteAll
+
+        var id: String { rawValue }
+
+        var section: Section {
+            switch self {
+            case .angaben: return .personal
+            case .units, .language, .fewNumbers, .moreSettings, .settingsExtras: return .settings
+            case .nutritionGoals, .goalWeight, .health, .reminders, .weightHistory, .rings: return .goals
+            case .sources, .help, .supportMail, .featureRequest, .report, .legal, .subscription, .data, .deleteAll:
+                return .other
+            }
+        }
+
+        /// Zeile des bisherigen Profils, deren Seite und Schutzregel gelten (nil = eigene Regel).
+        var row: NewProfileRows.Row? {
+            switch self {
+            case .angaben: return .angaben
+            case .nutritionGoals, .goalWeight: return .goals
+            case .health: return .health
+            case .reminders: return .reminders
+            case .help: return .help
+            case .legal: return .legal
+            case .subscription: return .subscription
+            case .data: return .data
+            case .deleteAll: return .deleteAll
+            default: return nil
+            }
+        }
+
+        /// Zusatzzeile aus `Z2ProfileExtras` (nil = keine).
+        var extra: Z2ProfileExtras.Extra? {
+            switch self {
+            case .weightHistory: return .weightHistory
+            case .rings: return .rings
+            case .supportMail: return .supportMail
+            case .featureRequest: return .featureRequest
+            case .report: return .report
+            default: return nil
+            }
+        }
+    }
+
+    /// Was außer den Schutzregeln zählt (aus den Einstellungen gelesen, damit die Zuordnung testbar bleibt).
+    struct Context: Equatable {
+        /// Einheiten als Karte (`Z2Units.isOn`); sonst eine Zeile zur Seite „Einheiten“.
+        var unitsCard: Bool = true
+        /// Zeile „Sprache“ (`Z2LanguageRow.isShown`).
+        var language: Bool = true
+        /// I37: Darstellung, Widgets, „Übersicht anpassen“, Live-Aktivität, Übertrag: Archiv-Schalter an ODER eine dieser
+        /// Einstellungen ist gerade an (dann bleibt der Weg zum Ausschalten sichtbar).
+        var settingsExtras: Bool = false
+        /// I35: „Ringfarben erklärt“ nur mit Archiv-Schalter.
+        var rings: Bool = false
+        /// Mail-Zeilen nur mit hinterlegter Adresse (`Z2ProfileExtras.extras(in: .help, …)`).
+        var mailRows: Bool = false
+    }
+
+    /// Abschnitte mit ihren Zeilen; leere Abschnitte entfallen. Im Schutzfall „Sonstiges“ zuerst und darin die Hilfe vorn.
+    static func sections(gate: GateState, context: Context) -> [(section: Section, entries: [Entry])] {
+        var entries: [Entry] = Entry.allCases.filter { isShown($0, gate: gate, context: context) }
+        var order: [Section] = sectionOrder
+        if gate.protection {
+            order = [.other] + order.filter { $0 != .other }
+            if let index = entries.firstIndex(of: .help) {
+                entries.remove(at: index)
+                entries.insert(.help, at: 0)
+            }
+        }
+        return order.compactMap { section in
+            let members: [Entry] = entries.filter { $0.section == section }
+            return members.isEmpty ? nil : (section: section, entries: members)
+        }
+    }
+
+    static func isShown(_ entry: Entry, gate: GateState, context: Context) -> Bool {
+        let audience = SettingsAudience(gate: gate)
+        switch entry {
+        case .nutritionGoals: return NewProfileRows.pageShown(.dailyTargets, for: audience)
+        case .goalWeight: return NewProfileRows.pageShown(.goalEditor, for: audience)
+        case .language: return context.language
+        case .units, .fewNumbers, .moreSettings, .sources: return true
+        case .settingsExtras: return context.settingsExtras
+        // I34: Gewichtsverlauf wie bisher nur, wo Gewichtszahlen gezeigt werden.
+        case .weightHistory: return ProtectionGate.showsNumbers(.progressTrend, gate)
+        case .rings: return context.rings
+        case .supportMail, .featureRequest: return context.mailRows
+        case .report: return true
+        default: return entry.row?.visibility(gate: gate) ?? true
+        }
+    }
+
+    // MARK: Unterseiten (I32, I33, I36, I37)
+
+    /// I32: „Wer die Zahlen festlegt“ zeigen? Immer, wenn schon ein anderer Stil als „Geführt“ gilt (sonst gäbe es keinen
+    /// Weg zurück), sonst nur mit Archiv-Schalter.
+    static func showsProgramStyle(plan: GainPlan?, defaults: UserDefaults = .standard) -> Bool {
+        !simplifies(defaults: defaults) || Z2Archive.isOn(.programStyle, defaults: defaults)
+            || (plan.map { $0.style != .guided } ?? false)
+    }
+
+    /// I32: „Zielverlauf“ zeigen?
+    static func showsGoalHistory(defaults: UserDefaults = .standard) -> Bool {
+        !simplifies(defaults: defaults) || Z2Archive.isOn(.goalHistory, defaults: defaults)
+    }
+
+    /// I33: „Weitere Nährstoffziele“ zeigen? Ein Direktweg (Anker „more“, z. B. aus der Suche) bleibt offen.
+    static func showsMoreNutrients(focus: String?, defaults: UserDefaults = .standard) -> Bool {
+        !simplifies(defaults: defaults) || Z2Archive.isOn(.moreNutrients, defaults: defaults) || focus == "more"
+    }
+
+    /// I36: „Was möchtest du noch erreichen?“ zeigen? Die Antwort hat keine Folge (nur gespeichert und hier zurückgezeigt).
+    static func showsWishes(defaults: UserDefaults = .standard) -> Bool {
+        !simplifies(defaults: defaults) || Z2Archive.isOn(.wishes, defaults: defaults)
+    }
+
+    /// I37: Zeile „Darstellung und Widgets“: mit Archiv-Schalter oder solange eine dieser Einstellungen an ist.
+    static func showsSettingsExtras(defaults: UserDefaults = .standard) -> Bool {
+        Z2Archive.isOn(.settingsExtras, defaults: defaults) || settingsExtrasActive(defaults: defaults)
+    }
+
+    /// Ist gerade eine der archivierten Einstellungen an (Live-Aktivität, Übertrag, eigenes Erscheinungsbild)?
+    static func settingsExtrasActive(defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: Z2LiveActivity.defaultsKey) || defaults.bool(forKey: RolloverSettings.enabledKey)
+            || Z2Appearance.stored(defaults: defaults) != .system
+    }
+
+    /// Seiten unter „Weitere Einstellungen“, die ins Archiv gehören (Programmstil, Zielverlauf).
+    static func hiddenMorePages(plan: GainPlan?, defaults: UserDefaults = .standard) -> Set<SettingsPage> {
+        var out: Set<SettingsPage> = []
+        if !showsProgramStyle(plan: plan, defaults: defaults) { out.insert(.program) }
+        if !showsGoalHistory(defaults: defaults) { out.insert(.goalHistory) }
+        return out
+    }
+
+    /// Leiser Hinweis auf das Archiv (nur Test-Fassungen, eine Zeile unten im Profil, kein Fenster).
+    static func showsArchiveHint(previewShown: Bool, defaults: UserDefaults = .standard) -> Bool {
+        previewShown && isOn(defaults: defaults)
+    }
+
+    static let keys: [String] = Section.allCases.map(\.titleKey) + [
+        "gp355c.profile.nutrition", "gp355c.profile.nutrition.d", "gp355c.profile.goalWeight",
+        "gp355c.profile.goalWeight.d", "gp355c.profile.extras", "gp355c.profile.extras.d", "gp355c.profile.units",
+        "gp355c.profile.units.d", "gp355c.profile.sources.d", "gp355c.profile.archiveHint",
+    ]
+}

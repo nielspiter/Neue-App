@@ -19,7 +19,7 @@
 
 /* Fragebogen */
 "q.welcome.title" = "Essen fotografieren. Sehen, wo du heute stehst.";
-"q.welcome.sub" = "Ein Beispiel-Ergebnis aus GainPlate:";
+"q.welcome.sub" = "Ein Beispiel-Ergebnis aus Kalorama:";
 "q.goal.title" = "Was ist dein Ziel?";
 "q.goal.muscle" = "Muskeln aufbauen";
 "q.goal.muscle.sub" = "Langsam zunehmen, möglichst viel davon Muskeln";
@@ -33,7 +33,7 @@
 "q.sex.female" = "Weiblich";
 "q.sex.other" = "Divers oder keine Angabe";
 "q.birth.title" = "Wann bist du geboren?";
-"q.birth.sub" = "GainPlate ist für Erwachsene ab 18 Jahren.";
+"q.birth.sub" = "Kalorama ist für Erwachsene ab 18 Jahren.";
 "q.height.title" = "Wie groß bist du?";
 "q.weight.title" = "Was wiegst du heute?";
 "q.weight.sub" = "Ein ungefährer Wert reicht. Du kannst ihn jederzeit anpassen.";
@@ -58,7 +58,7 @@
 "q.appetite.sometimes" = "Manchmal";
 "q.appetite.easy" = "Nein, das klappt gut";
 "q.ed.title" = "Bist du wegen einer Essstörung in Behandlung oder warst du es?";
-"q.ed.sub" = "Wir fragen, um dich gut zu unterstützen. Die Antwort wird nie zur Auswertung gesendet. Sie liegt in GainPlate auf diesem iPhone und ist in deiner eigenen Sicherung und in der iCloud- oder Computer-Sicherung des iPhones enthalten.";
+"q.ed.sub" = "Wir fragen, um dich gut zu unterstützen. Die Antwort wird nie zur Auswertung gesendet. Sie liegt in Kalorama auf diesem iPhone und ist in deiner eigenen Sicherung und in der iCloud- oder Computer-Sicherung des iPhones enthalten.";
 "q.ed.no" = "Nein";
 "q.ed.yes" = "Ja";
 "q.ed.skip" = "Möchte ich nicht sagen";
@@ -136,7 +136,7 @@
 "next.label" = "Dein nächster Schritt";
 "next.breakfast" = "Frühstück erfassen";
 "next.firstMeal" = "Erste Mahlzeit erfassen";
-"next.firstMeal.d" = "Ein Foto genügt, den Rest schätzt GainPlate für dich.";
+"next.firstMeal.d" = "Ein Foto genügt, den Rest schätzt Kalorama für dich.";
 "next.done" = "Tagesziel erreicht!";
 "next.done.d" = "Stark. Morgen geht es weiter, deine Serie wächst.";
 "next.protein" = "Noch %d g Eiweiß";
@@ -199,8 +199,8 @@
 "z2.copy.done.one" = "Eintrag kopiert";
 "z2.copy.done.many" = "%d Einträge kopiert";
 "weight.health" = "Aus Apple Health übernehmen";
-"weight.health.taken" = "Aus Apple Health übernommen, gemessen am %@. Bleibt nur in GainPlate auf diesem iPhone.";
-"weight.health.none" = "In Apple Health ist kein Gewicht zu finden, oder der Zugriff ist nicht erlaubt. Erlauben kannst du ihn in der Health-App unter Teilen, Apps, GainPlate.";
+"weight.health.taken" = "Aus Apple Health übernommen, gemessen am %@. Bleibt nur in Kalorama auf diesem iPhone.";
+"weight.health.none" = "In Apple Health ist kein Gewicht zu finden, oder der Zugriff ist nicht erlaubt. Erlauben kannst du ihn in der Health-App unter Teilen, Apps, Kalorama.";
 
 /* Profil */
 "profile.goals" = "Deine Ziele";
@@ -264,7 +264,7 @@
 "fill.title" = "So füllst du die %d kcal";
 "fill.smallAppetite" = "Du wirst schnell satt: Getränke und Knabberzeug gehen leichter als eine große Mahlzeit.";
 "fill.add" = "%@ eintragen";
-"fill.source" = "feste GainPlate-Liste, übliche Portionen";
+"fill.source" = "feste Kalorama-Liste, übliche Portionen";
 "fill.shake" = "Bananen-Hafer-Shake (Milch, Banane, Haferflocken, Erdnussbutter)";
 "fill.milk" = "Glas Vollmilch";
 "fill.nuts" = "Handvoll Nüsse";
@@ -304,7 +304,7 @@
 "weekly.apply" = "Übernehmen";
 "weekly.later" = "Jetzt nicht";
 "weekly.done" = "Nächster Abgleich in einer Woche.";
-"weekly.need" = "Trag dein Gewicht mindestens zweimal im Abstand von 10 Tagen ein. Dann passt GainPlate dein Ziel an dein echtes Gewicht an.";
+"weekly.need" = "Trag dein Gewicht mindestens zweimal im Abstand von 10 Tagen ein. Dann passt Kalorama dein Ziel an dein echtes Gewicht an.";
 "weekly.source" = "deine Gewichtseinträge der letzten 4 Wochen; Faustwert: 1 kg entspricht etwa 7.700 kcal";
 
 /* Tage wechseln, Tageszeiten */
@@ -343,11 +343,11 @@
 "week.tab.shopping" = "Einkauf";
 "week.intro" = "Wähle oben einen Tag. Die Portionen passen zu deinem Tagesziel; heute kannst du ein Gericht mit einem Tipp eintragen.";
 "week.log" = "Heute eintragen";
-"week.source" = "feste GainPlate-Liste, Nährwerte aus den Zutaten nach USDA FoodData Central, Portionen auf dein Tagesziel umgerechnet";
+"week.source" = "feste Kalorama-Liste, Nährwerte aus den Zutaten nach USDA FoodData Central, Portionen auf dein Tagesziel umgerechnet";
 "week.shopping.intro" = "Alles für die ganze Woche, Mengen zusammengerechnet. Abhaken bleibt auf diesem iPhone.";
 "week.shopping.footer" = "Mengen auf 50 g aufgerundet. Öl, Gewürze und Getränke hast du vielleicht schon.";
 "week.share" = "Einkaufsliste teilen";
-"week.share.title" = "Einkaufsliste GainPlate (diese Woche)";
+"week.share.title" = "Einkaufsliste Kalorama (diese Woche)";
 "week.slot.snack" = "Zwischendurch";
 "week.card.title" = "Ernährung: Rezepte und Plan";
 "week.card.body" = "48 einfache Rezepte, ein Wochenplan für dein Ziel und die Einkaufsliste.";
@@ -420,7 +420,7 @@
 "origin.photo" = "Foto-Schätzung, eingetragen · %@";
 "origin.text" = "KI-Schätzung aus deiner Beschreibung · %@";
 "origin.package" = "Packungswert (Open Food Facts)";
-"origin.list" = "Feste GainPlate-Liste";
+"origin.list" = "Feste Kalorama-Liste";
 "origin.own" = "Von dir eingetragen";
 "origin.confirmed" = "Von dir bestätigt";
 "diary.ofTarget" = "%1$@ von %2$@ kcal";
@@ -431,7 +431,7 @@
 "detail.origin" = "Herkunft";
 "detail.span" = "Schätzwert";
 "detail.origin.estimate" = "Fürs Tagebuch zählt der Schätzwert. Trägst du unten eine eigene Kalorienzahl ein, gilt sie als von dir bestätigt und erscheint überall ohne „ca.“.";
-"detail.origin.fixed" = "Feste Zahl: von der Packung, aus der festen GainPlate-Liste oder von dir.";
+"detail.origin.fixed" = "Feste Zahl: von der Packung, aus der festen Kalorama-Liste oder von dir.";
 "today.span" = "Darin sind Schätzungen: Der Tag liegt zwischen %1$@ und %2$@ kcal.";
 "today.scanMeal" = "Mahlzeit fotografieren";
 "scan.short" = "Foto";
@@ -457,7 +457,7 @@
 "week.dishValues" = "%1$@ kcal · %2$@ g Eiweiß";
 "week.ingredients.hint" = "Zeigt die Zutaten mit Mengen";
 "week.swap" = "Anderes Gericht";
-"rem.ask" = "Soll GainPlate dich mittags und abends ans Eintragen erinnern?";
+"rem.ask" = "Soll Kalorama dich mittags und abends ans Eintragen erinnern?";
 "rem.ask.yes" = "Ja, erinnern";
 "rem.ask.no" = "Nein, danke";
 "text.consent.short" = "Dein Tagebuch wird auf diesem iPhone geführt. Fotos und Beschreibungen deines Essens (Teller, Speisekarte, Packung, Rezept) werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast. Zur Schätzung gehen das Essensfoto oder dein Text und gerundete offene Tageswerte über unseren Vermittler an OpenAI.";
@@ -466,15 +466,15 @@
 "photos.title" = "Fortschrittsfotos";
 "photos.empty" = "Ein Foto alle zwei bis vier Wochen, gleiches Licht, gleiche Haltung. Die Waage schwankt, Fotos zeigen, wo sich dein Körper verändert.";
 "photos.one" = "Mach in zwei bis vier Wochen das nächste Foto, dann siehst du beide nebeneinander.";
-"photos.private" = "Fortschrittsfotos werden nicht zur Telleranalyse gesendet und nicht ausgewertet. Sie liegen nur in GainPlate; „Alle Daten löschen“ unter Plan › App und Daten entfernt sie.";
-"photos.private.s2" = "Fortschrittsfotos werden nicht zur Telleranalyse gesendet und nicht ausgewertet. Profil › „Alle Daten löschen“ entfernt sie aus GainPlate.";
+"photos.private" = "Fortschrittsfotos werden nicht zur Telleranalyse gesendet und nicht ausgewertet. Sie liegen nur in Kalorama; „Alle Daten löschen“ unter Plan › App und Daten entfernt sie.";
+"photos.private.s2" = "Fortschrittsfotos werden nicht zur Telleranalyse gesendet und nicht ausgewertet. Profil › „Alle Daten löschen“ entfernt sie aus Kalorama.";
 "photos.privacyPage.title" = "Bevor du dein erstes Fortschrittsfoto hinzufügst";
 "photos.privacyPage.where.title" = "Wo die Fotos liegen";
-"photos.privacyPage.where.text" = "GainPlate speichert eine verkleinerte Kopie im eigenen App-Ordner auf diesem iPhone. Ist auf deinem iPhone ein Code eingerichtet, ist die Datei verschlüsselt, solange das iPhone gesperrt ist. Das Bild, das du auswählst, bleibt unverändert in deiner Fotos-App.";
+"photos.privacyPage.where.text" = "Kalorama speichert eine verkleinerte Kopie im eigenen App-Ordner auf diesem iPhone. Ist auf deinem iPhone ein Code eingerichtet, ist die Datei verschlüsselt, solange das iPhone gesperrt ist. Das Bild, das du auswählst, bleibt unverändert in deiner Fotos-App.";
 "photos.privacyPage.who.title" = "Wer sie sieht";
-"photos.privacyPage.who.text" = "GainPlate sendet Fortschrittsfotos nicht zur Auswertung und an keinen Server. GainPlate hat keine eigene Sperre: Wer dein iPhone entsperrt in der Hand hat, kann sie in der App öffnen. GainPlate gibt sie nur weiter, wenn du es auslöst: mit „Teilen“ beim Vorher-Nachher-Bild oder in einer Sicherung unter Profil › Export und Sicherung (mit deinem Passwort verschlüsselt). Außerdem: Ist die iCloud- oder Computer-Sicherung deines iPhones an, sind sie wie andere App-Daten automatisch darin enthalten.";
+"photos.privacyPage.who.text" = "Kalorama sendet Fortschrittsfotos nicht zur Auswertung und an keinen Server. Kalorama hat keine eigene Sperre: Wer dein iPhone entsperrt in der Hand hat, kann sie in der App öffnen. Kalorama gibt sie nur weiter, wenn du es auslöst: mit „Teilen“ beim Vorher-Nachher-Bild oder in einer Sicherung unter Profil › Export und Sicherung (mit deinem Passwort verschlüsselt). Außerdem: Ist die iCloud- oder Computer-Sicherung deines iPhones an, sind sie wie andere App-Daten automatisch darin enthalten.";
 "photos.privacyPage.delete.title" = "Wie du sie löschst";
-"photos.privacyPage.delete.text" = "Ein Foto: antippen, dann „Foto löschen“. Alle Fotos: Profil › „Alle Daten löschen“ entfernt sie zusammen mit allen anderen Daten. Geteilte Bilder, erstellte Sicherungsdateien, iPhone-Sicherungen und das Original in der Fotos-App löscht GainPlate nicht.";
+"photos.privacyPage.delete.text" = "Ein Foto: antippen, dann „Foto löschen“. Alle Fotos: Profil › „Alle Daten löschen“ entfernt sie zusammen mit allen anderen Daten. Geteilte Bilder, erstellte Sicherungsdateien, iPhone-Sicherungen und das Original in der Fotos-App löscht Kalorama nicht.";
 "photos.privacyPage.continue" = "Foto auswählen";
 "photos.failed" = "Das Foto konnte nicht gespeichert werden. Versuch es noch einmal.";
 "photos.add" = "Foto hinzufügen";
@@ -495,11 +495,11 @@
 "program.title" = "Programm";
 "program.style.title" = "Programmstil";
 "program.style.guided" = "Geführt";
-"program.style.guided.d" = "GainPlate legt Kalorien und Nährwerte für dich fest. Der Wochen-Abgleich kann ein neues Ziel vorschlagen.";
+"program.style.guided.d" = "Kalorama legt Kalorien und Nährwerte für dich fest. Der Wochen-Abgleich kann ein neues Ziel vorschlagen.";
 "program.style.cooperative" = "Kooperativ";
-"program.style.cooperative.d" = "Du legst Eiweiß und das Verhältnis von Kohlenhydraten zu Fett fest. GainPlate passt nur die Kalorien an.";
+"program.style.cooperative.d" = "Du legst Eiweiß und das Verhältnis von Kohlenhydraten zu Fett fest. Kalorama passt nur die Kalorien an.";
 "program.style.manual" = "Manuell";
-"program.style.manual.d" = "Du legst alle Ziele selbst fest, auf Wunsch für jeden Wochentag. GainPlate ändert nichts.";
+"program.style.manual.d" = "Du legst alle Ziele selbst fest, auf Wunsch für jeden Wochentag. Kalorama ändert nichts.";
 "program.name.guided" = "Geführtes Programm";
 "program.name.cooperative" = "Kooperatives Programm";
 "program.name.manual" = "Manuelles Programm";
@@ -520,7 +520,7 @@
 "program.unlock" = "Tag entsperren";
 "program.locked" = "Dieser Tag ist gesperrt. Tippe auf das Schloss, um ihn zu ändern.";
 "program.tapDay" = "Tippe oben auf einen Tag, um seine Ziele einzustellen.";
-"program.kcal.app" = "Die Kalorien setzt GainPlate aus deinem Plan, an Trainingstagen mit Zuschlag.";
+"program.kcal.app" = "Die Kalorien setzt Kalorama aus deinem Plan, an Trainingstagen mit Zuschlag.";
 "program.protein.value" = "%1$@ g/kg · %2$@ g";
 "program.protein.range" = "Zwischen %1$@ und %2$@ g je kg Körpergewicht.";
 "program.ratio" = "Kohlenhydrate zu Fett";
@@ -528,10 +528,10 @@
 "program.ratio.carbs" = "%1$@ g Kohlenh. (%2$@ g/kg)";
 "program.ratio.fat" = "%1$@ g Fett (%2$@ g/kg)";
 "program.ratio.d" = "Kohlenhydrate als Anteil der Kalorien, die nach dem Eiweiß übrig bleiben. Fett bleibt mindestens bei 0,6 g je kg Körpergewicht.";
-"program.weekly.guided" = "Wochen-Abgleich: GainPlate kann nach deinen Wiegungen ein neues Kalorienziel vorschlagen. Du entscheidest.";
-"program.weekly.cooperative" = "Wochen-Abgleich: GainPlate schlägt höchstens neue Kalorien vor. Eiweiß und Verhältnis bleiben, wie du sie einstellst.";
-"program.weekly.manual" = "Wochen-Abgleich: GainPlate zeigt nur, was deine Waage sagt, und schlägt keine neuen Ziele vor.";
-"program.weekly.protected" = "Wegen deiner Angaben beim Start schlägt GainPlate kein neues Ziel vor. Ändere deine Ziele bitte nur nach Absprache mit deiner Ärztin, deinem Arzt oder deinem Behandlungsteam.";
+"program.weekly.guided" = "Wochen-Abgleich: Kalorama kann nach deinen Wiegungen ein neues Kalorienziel vorschlagen. Du entscheidest.";
+"program.weekly.cooperative" = "Wochen-Abgleich: Kalorama schlägt höchstens neue Kalorien vor. Eiweiß und Verhältnis bleiben, wie du sie einstellst.";
+"program.weekly.manual" = "Wochen-Abgleich: Kalorama zeigt nur, was deine Waage sagt, und schlägt keine neuen Ziele vor.";
+"program.weekly.protected" = "Wegen deiner Angaben beim Start schlägt Kalorama kein neues Ziel vor. Ändere deine Ziele bitte nur nach Absprache mit deiner Ärztin, deinem Arzt oder deinem Behandlungsteam.";
 "weekly.manual" = "Kein Vorschlag: Du hast ein manuelles Programm gewählt, deine Ziele bleiben, wie du sie eingestellt hast.";
 /* Woche und Monat */
 "period.title" = "Woche und Monat";
@@ -703,13 +703,13 @@
 "result.portion.of" = "%@ die fotografierte Portion";
 "result.portion.reset" = "Zurück auf 1 Portion";
 "weekly.compare" = "Bisheriges Ziel %1$@ kcal → vorgeschlagenes Ziel %2$@ kcal";
-"weekly.basis" = "Zeitraum %1$@ bis %2$@, %3$@ Wiegungen. Der Vorschlag beruht nur auf der Waage. Ob du an den Tagen dein Ziel gegessen hast, weiß GainPlate nicht.";
+"weekly.basis" = "Zeitraum %1$@ bis %2$@, %3$@ Wiegungen. Der Vorschlag beruht nur auf der Waage. Ob du an den Tagen dein Ziel gegessen hast, weiß Kalorama nicht.";
 "weekly.gaps" = "Zu wenige Tage mit Einträgen für einen Vorschlag.";
-"weekly.gaps.d" = "Brauchbare Tage (Mahlzeiten erfasst, nicht als „nicht alles eingetragen“ markiert): %1$@ von %2$@, für einen Vorschlag braucht GainPlate mindestens %3$@. Was an den übrigen Tagen gegessen wurde, ist unbekannt. Dein Ziel bleibt, wie es ist.";
+"weekly.gaps.d" = "Brauchbare Tage (Mahlzeiten erfasst, nicht als „nicht alles eingetragen“ markiert): %1$@ von %2$@, für einen Vorschlag braucht Kalorama mindestens %3$@. Was an den übrigen Tagen gegessen wurde, ist unbekannt. Dein Ziel bleibt, wie es ist.";
 "weekly.loss" = "Kein höheres Ziel diese Woche";
-"weekly.loss.d" = "Die Waage zeigt seit einigen Wochen etwa %@ weniger pro Woche, obwohl du zunehmen oder halten willst. Darum erhöht GainPlate dein Ziel jetzt nicht von selbst. Wenn du dir den Verlust nicht erklären kannst, lass ihn bitte ärztlich abklären.";
+"weekly.loss.d" = "Die Waage zeigt seit einigen Wochen etwa %@ weniger pro Woche, obwohl du zunehmen oder halten willst. Darum erhöht Kalorama dein Ziel jetzt nicht von selbst. Wenn du dir den Verlust nicht erklären kannst, lass ihn bitte ärztlich abklären.";
 "weekly.weighIns" = "Noch zu wenige Wiegungen";
-"weekly.weighIns.d" = "In den letzten vier Wochen sind %@ Wiegungen eingetragen. Für einen Vorschlag braucht GainPlate mindestens %@. Wiege dich am besten einmal pro Woche zur gleichen Zeit.";
+"weekly.weighIns.d" = "In den letzten vier Wochen sind %@ Wiegungen eingetragen. Für einen Vorschlag braucht Kalorama mindestens %@. Wiege dich am besten einmal pro Woche zur gleichen Zeit.";
 "chart.plan" = "Plan";
 "progress.chart.recent" = "Letzte 4 Wochen: Punkte sind deine Wiegungen, die Linie ist der geglättete Trend.";
 "progress.chart.plan.d" = "Gestrichelt: der Plan als gerade Linie vom Start zum Ziel. Das ist eine Rechnung, keine Vorhersage.";
@@ -722,16 +722,16 @@
 "weekly.scale.single" = "Waage: zuletzt %1$@ kg (%2$d Wiegungen). Für einen Verlauf braucht es Wiegungen an zwei Tagen.";
 "weekly.food" = "Essen: An %1$d von %2$d Tagen Mahlzeiten erfasst, Rest unbekannt. Ein Eintrag heißt nicht, dass der Tag vollständig ist.";
 "weekly.food.all" = "Essen: An allen %d Tagen Mahlzeiten erfasst. Ein Eintrag heißt nicht, dass der Tag vollständig ist.";
-"weekly.protected" = "Kein Vorschlag für ein neues Ziel: Wegen deiner Angaben beim Start ändert GainPlate dein Ziel nicht selbst. Besprich Änderungen bitte mit deiner Ärztin, deinem Arzt oder deinem Behandlungsteam.";
+"weekly.protected" = "Kein Vorschlag für ein neues Ziel: Wegen deiner Angaben beim Start ändert Kalorama dein Ziel nicht selbst. Besprich Änderungen bitte mit deiner Ärztin, deinem Arzt oder deinem Behandlungsteam.";
 "protect.today.title" = "Dein Tag, ohne Vorschläge";
-"protect.today.d" = "Wegen deiner Angaben beim Start zeigt GainPlate hier keine Essens-Ideen und keine Restkalorien. Eintragen kannst du weiter mit Foto, Suche oder Text, wenn du möchtest.";
-"protect.profile.footer" = "Wegen deiner Angaben beim Start schlägt GainPlate kein neues Ziel vor und zeigt auf „Heute“ keine Essens-Ideen. Wenn du dein Ziel hier änderst, sprich das bitte vorher mit deiner Ärztin, deinem Arzt oder deinem Behandlungsteam ab.";
+"protect.today.d" = "Wegen deiner Angaben beim Start zeigt Kalorama hier keine Essens-Ideen und keine Restkalorien. Eintragen kannst du weiter mit Foto, Suche oder Text, wenn du möchtest.";
+"protect.profile.footer" = "Wegen deiner Angaben beim Start schlägt Kalorama kein neues Ziel vor und zeigt auf „Heute“ keine Essens-Ideen. Wenn du dein Ziel hier änderst, sprich das bitte vorher mit deiner Ärztin, deinem Arzt oder deinem Behandlungsteam ab.";
 "food.per100ml" = "%d kcal · %d g\nje 100 ml";
 "food.books" = "Wird eingetragen: %1$@ = %2$d kcal, %3$d g Eiweiß.";
 
 /* G-A19 Ausschlüsse */
 "exclude.title" = "Das esse ich nicht";
-"exclude.footer" = "Gilt überall, wo GainPlate etwas vorschlägt: im Wochenplan, bei der Idee auf „Heute“ und bei „Teller aufwerten“. Eintragen kannst du weiter alles.";
+"exclude.footer" = "Gilt überall, wo Kalorama etwas vorschlägt: im Wochenplan, bei der Idee auf „Heute“ und bei „Teller aufwerten“. Eintragen kannst du weiter alles.";
 "exclude.meat" = "Kein Fleisch";
 "exclude.fish" = "Kein Fisch";
 "exclude.dairy" = "Keine Milchprodukte";
@@ -820,75 +820,75 @@
 "weekly.count.logged" = "Tage mit Einträgen: %1$d von %2$d";
 "weekly.how" = "Wie funktioniert der Abgleich?";
 "weekly.how.close" = "Fertig";
-"weekly.how.1" = "GainPlate vergleicht, was deine Waage in den letzten 4 Wochen zeigt, mit deinem Plan. Dafür braucht es mindestens zwei Wiegungen, die erste und die letzte 10 Tage auseinander.";
+"weekly.how.1" = "Kalorama vergleicht, was deine Waage in den letzten 4 Wochen zeigt, mit deinem Plan. Dafür braucht es mindestens zwei Wiegungen, die erste und die letzte 10 Tage auseinander.";
 "weekly.how.2" = "Aus allen Wiegungen wird ein ruhiger Trend gerechnet, damit ein einzelner Ausreißer (Wasser, Uhrzeit) wenig zählt. Faustwert: 1 kg entspricht etwa 7.700 kcal.";
-"weekly.how.3" = "Weicht der Trend um 0,1 kg pro Woche oder mehr vom Plan ab, schlägt GainPlate ein neues Tagesziel vor: höchstens 250 kcal mehr oder 200 kcal weniger am Tag. Du entscheidest, ob du es übernimmst.";
+"weekly.how.3" = "Weicht der Trend um 0,1 kg pro Woche oder mehr vom Plan ab, schlägt Kalorama ein neues Tagesziel vor: höchstens 250 kcal mehr oder 200 kcal weniger am Tag. Du entscheidest, ob du es übernimmst.";
 "weekly.how.4" = "Stehen an weniger als jedem zweiten Tag Mahlzeiten im Tagebuch, gibt es keinen Vorschlag, weil unklar ist, was gegessen wurde. Gerechnet wird auf deinem iPhone, nichts davon geht an die KI.";
 
 /* Quellen und Methoden (30.11.) */
-"profile.more" = "Mehr zu GainPlate";
+"profile.more" = "Mehr zu Kalorama";
 "sources.title" = "Quellen und Methoden";
-"sources.row.footer" = "Woher jede Zahl in GainPlate kommt und wie sie gerechnet wird.";
-"sources.intro" = "So entstehen die Zahlen in GainPlate. Es sind Richtwerte für Erwachsene, keine ärztliche Beratung.";
+"sources.row.footer" = "Woher jede Zahl in Kalorama kommt und wie sie gerechnet wird.";
+"sources.intro" = "So entstehen die Zahlen in Kalorama. Es sind Richtwerte für Erwachsene, keine ärztliche Beratung.";
 "sources.photo.title" = "Foto-Schätzung";
-"sources.photo.body" = "Ein KI-Dienst schätzt Kalorien und Eiweiß aus deinem Foto oder deiner Beschreibung. Du siehst eine Circa-Zahl; bei einer sehr groben Schätzung sagt GainPlate das dazu. Fürs Tagebuch zählt der Schätzwert. Das Foto geht über unseren Vermittler, der nichts speichert, an den KI-Dienst: nur für diese eine Schätzung, nicht zum Training.";
+"sources.photo.body" = "Ein KI-Dienst schätzt Kalorien und Eiweiß aus deinem Foto oder deiner Beschreibung. Du siehst eine Circa-Zahl; bei einer sehr groben Schätzung sagt Kalorama das dazu. Fürs Tagebuch zählt der Schätzwert. Das Foto geht über unseren Vermittler, der nichts speichert, an den KI-Dienst: nur für diese eine Schätzung, nicht zum Training.";
 "sources.barcode.title" = "Strichcode und Produktsuche";
-"sources.barcode.body" = "Die Nährwerte kommen aus Open Food Facts, einer offenen Datenbank, in die Menschen die Angaben von Packungen eintragen. GainPlate fragt dort ohne Foto und ohne Geräte-Kennung und rechnet auf dem iPhone auf deine Menge um. Fehler in der Datenbank sind möglich.";
+"sources.barcode.body" = "Die Nährwerte kommen aus Open Food Facts, einer offenen Datenbank, in die Menschen die Angaben von Packungen eintragen. Kalorama fragt dort ohne Foto und ohne Geräte-Kennung und rechnet auf dem iPhone auf deine Menge um. Fehler in der Datenbank sind möglich.";
 "sources.label.title" = "Nährwert-Etikett";
-"sources.label.body" = "Die Texterkennung liest die Tabelle je 100 g direkt auf dem iPhone, ohne KI-Dienst, und sendet nichts. Lesefehler sind möglich, deshalb zeigt GainPlate dir die Werte zum Prüfen.";
+"sources.label.body" = "Die Texterkennung liest die Tabelle je 100 g direkt auf dem iPhone, ohne KI-Dienst, und sendet nichts. Lesefehler sind möglich, deshalb zeigt Kalorama dir die Werte zum Prüfen.";
 "sources.label.source" = "Nährwert-Etikett der Packung";
 "sources.own.title" = "Eigene Zahlen";
-"sources.own.body" = "Trägst du selbst eine Kalorienzahl ein, gilt sie als von dir bestätigt und erscheint ohne „ca.“. Eigene Gerichte rechnet GainPlate aus Packungswerten und deinen Mengen, ohne KI.";
+"sources.own.body" = "Trägst du selbst eine Kalorienzahl ein, gilt sie als von dir bestätigt und erscheint ohne „ca.“. Eigene Gerichte rechnet Kalorama aus Packungswerten und deinen Mengen, ohne KI.";
 "sources.week.title" = "Wochenplan";
-"sources.week.body" = "Die Gerichte stammen aus einer festen GainPlate-Liste. Die Nährwerte sind aus den Zutaten-Mengen mit Durchschnittswerten der USDA-Datenbank (FoodData Central) gerechnet, gerundet. Die Portionen werden auf dein Tagesziel umgerechnet.";
+"sources.week.body" = "Die Gerichte stammen aus einer festen Kalorama-Liste. Die Nährwerte sind aus den Zutaten-Mengen mit Durchschnittswerten der USDA-Datenbank (FoodData Central) gerechnet, gerundet. Die Portionen werden auf dein Tagesziel umgerechnet.";
 "sources.goal.title" = "Tagesziel (kcal)";
-"sources.goal.body" = "Grundumsatz nach der Mifflin-St-Jeor-Formel (Gewicht, Größe, Alter, Geschlecht), mal Aktivitätsfaktor 1,35 bis 1,85 (plus 0,05 ab 4 Trainingstagen pro Woche), plus ein Überschuss je Ziel: 300 kcal (Muskeln), 375 kcal (beides) oder 450 kcal (Gewicht). Geplant sind damit 0,25 bis 0,4 kg pro Woche. Das Zielgewicht plant GainPlate höchstens bis BMI 27.";
+"sources.goal.body" = "Grundumsatz nach der Mifflin-St-Jeor-Formel (Gewicht, Größe, Alter, Geschlecht), mal Aktivitätsfaktor 1,35 bis 1,85 (plus 0,05 ab 4 Trainingstagen pro Woche), plus ein Überschuss je Ziel: 300 kcal (Muskeln), 375 kcal (beides) oder 450 kcal (Gewicht). Geplant sind damit 0,25 bis 0,4 kg pro Woche. Das Zielgewicht plant Kalorama höchstens bis BMI 27.";
 "sources.protein.title" = "Eiweiß, Fett, Kohlenhydrate";
 "sources.protein.body" = "Eiweiß je kg Startgewicht nach deiner Antwort zur Trainingserfahrung: 1,6 g ohne Krafttraining, 1,8 g bei bis zu 2 Jahren Training oder ohne Antwort, 2,0 g bei mehr als 2 Jahren. Beim Abnehmen zählt das Gewicht höchstens bis BMI 25. Wählst du beim Eiweiß „Eher mehr“ oder „Eher weniger“, ändert sich der Wert um 0,2 g je kg. Fett: 28 % der Kalorien (bei vor allem Ausdauer 25 %). Kohlenhydrate: der Rest des Tagesziels. Die Quellen stehen in den Abschnitten darunter.";
 "sources.protein.recomp" = "Körperumbau und mehr als 2 Jahre Training: 2,0 g Eiweiß je kg. Das ist das obere Ende der Spanne 1,4 bis 2,0 g je kg und Tag aus dem Positionspapier der International Society of Sports Nutrition (Jäger und andere, 2017) und liegt im Bereich 1,03 bis 2,20 g je kg (Knickpunkt 1,62) einer Auswertung vieler Studien (Morton und andere, 2018). Beim Körperumbau nur ohne Schutzfall, wenn bei der Frage zu Schwangerschaft und Erkrankungen nichts zutrifft, und unter BMI 30 (ab 30 spricht die WHO von Adipositas; die Studien rechnen nicht auf ein hohes Körpergewicht um).";
 "sources.weekly.title" = "Wochen-Abgleich";
-"sources.weekly.body" = "Aus deinen Wiegungen der letzten 4 Wochen rechnet GainPlate einen ruhigen Trend (mindestens 2 Wiegungen, 10 Tage auseinander). Weicht er um 0,1 kg pro Woche oder mehr vom Plan ab, schlägt die App ein neues Ziel vor, mit dem Faustwert 1 kg ≈ 7.700 kcal: höchstens 250 kcal mehr oder 200 kcal weniger am Tag und nie unter das 1,2-Fache deines Grundumsatzes. Das geht nur, wenn an mindestens jedem zweiten Tag Mahlzeiten erfasst sind. Du entscheidest, ob du den Vorschlag übernimmst.";
-"sources.weekly.protected" = "GainPlate zeigt, was deine Waage in den letzten 4 Wochen anzeigt und an wie vielen Tagen Mahlzeiten erfasst sind. Dein Ziel ändert GainPlate nicht selbst.";
+"sources.weekly.body" = "Aus deinen Wiegungen der letzten 4 Wochen rechnet Kalorama einen ruhigen Trend (mindestens 2 Wiegungen, 10 Tage auseinander). Weicht er um 0,1 kg pro Woche oder mehr vom Plan ab, schlägt die App ein neues Ziel vor, mit dem Faustwert 1 kg ≈ 7.700 kcal: höchstens 250 kcal mehr oder 200 kcal weniger am Tag und nie unter das 1,2-Fache deines Grundumsatzes. Das geht nur, wenn an mindestens jedem zweiten Tag Mahlzeiten erfasst sind. Du entscheidest, ob du den Vorschlag übernimmst.";
+"sources.weekly.protected" = "Kalorama zeigt, was deine Waage in den letzten 4 Wochen anzeigt und an wie vielen Tagen Mahlzeiten erfasst sind. Dein Ziel ändert Kalorama nicht selbst.";
 "sources.footer" = "Gerechnet wird auf deinem iPhone. Nur für die Schätzung aus Foto oder Text geht etwas an den KI-Dienst, und zwar genau das, was beim Zustimmen zur KI-Auswertung steht.";
-"z2.science.title" = "So rechnet GainPlate";
-"z2.science.row" = "So rechnet GainPlate";
-"z2.science.row.hint" = "Kurz erklärt, nach welchen Regeln die Zahlen in GainPlate entstehen";
-"ns.help3.science.intro" = "Hier steht kurz, nach welchen Regeln GainPlate seine Zahlen rechnet. Die genauen Werte und alle Quellen findest du unter „Quellen und Methoden“.";
+"z2.science.title" = "So rechnet Kalorama";
+"z2.science.row" = "So rechnet Kalorama";
+"z2.science.row.hint" = "Kurz erklärt, nach welchen Regeln die Zahlen in Kalorama entstehen";
+"ns.help3.science.intro" = "Hier steht kurz, nach welchen Regeln Kalorama seine Zahlen rechnet. Die genauen Werte und alle Quellen findest du unter „Quellen und Methoden“.";
 "z2.science.energy.title" = "Tagesbedarf";
-"ns.help3.science.energy" = "Den Grundumsatz rechnet GainPlate mit der Mifflin-St-Jeor-Formel aus Gewicht, Größe, Alter und Geschlecht. Mal einem Faktor für deine Aktivität aus dem Fragebogen ergibt das deinen Erhalt. Je nach Ziel kommt ein Überschuss dazu oder ein Abstand weg.";
-"ns.help3.science.energy.protected" = "Den Grundumsatz rechnet GainPlate mit der Mifflin-St-Jeor-Formel aus Gewicht, Größe, Alter und Geschlecht, mal einem Faktor für deine Aktivität aus dem Fragebogen.";
+"ns.help3.science.energy" = "Den Grundumsatz rechnet Kalorama mit der Mifflin-St-Jeor-Formel aus Gewicht, Größe, Alter und Geschlecht. Mal einem Faktor für deine Aktivität aus dem Fragebogen ergibt das deinen Erhalt. Je nach Ziel kommt ein Überschuss dazu oder ein Abstand weg.";
+"ns.help3.science.energy.protected" = "Den Grundumsatz rechnet Kalorama mit der Mifflin-St-Jeor-Formel aus Gewicht, Größe, Alter und Geschlecht, mal einem Faktor für deine Aktivität aus dem Fragebogen.";
 "z2.science.macros.title" = "Eiweiß, Fett, Kohlenhydrate";
-"ns.help3.science.macros" = "Eiweiß rechnet GainPlate je Kilogramm Körpergewicht, je nach Trainingserfahrung 1,6 bis 2,0 g; mit „Eher mehr“ oder „Eher weniger“ beim Eiweiß 0,2 g mehr oder weniger. Fett ist ein fester Anteil der Kalorien: 28 %, bei vor allem Ausdauer 25 %. Kohlenhydrate füllen den Rest.";
+"ns.help3.science.macros" = "Eiweiß rechnet Kalorama je Kilogramm Körpergewicht, je nach Trainingserfahrung 1,6 bis 2,0 g; mit „Eher mehr“ oder „Eher weniger“ beim Eiweiß 0,2 g mehr oder weniger. Fett ist ein fester Anteil der Kalorien: 28 %, bei vor allem Ausdauer 25 %. Kohlenhydrate füllen den Rest.";
 "ns.help3.science.macros.protected" = "Eiweiß richtet sich nach dem Körpergewicht, Fett ist ein fester Anteil der Kalorien, Kohlenhydrate füllen den Rest.";
 "z2.science.micros.title" = "Ballaststoffe, Zucker, Natrium";
-"ns.help3.science.micros" = "Für Ballaststoffe (30 g) und Natrium (2.400 mg, das entspricht 6 g Salz) zeigt GainPlate einen Richtwert je Tag nach den Referenzwerten der DGE. Für Zucker gibt es in der App keinen Richtwert. Fehlt ein Wert in den Lebensmitteldaten, steht ein Strich statt einer Null.";
-"ns.help3.science.micros.protected" = "Ballaststoffe, Zucker und Natrium zeigt GainPlate ohne Richtwert. Fehlt ein Wert in den Lebensmitteldaten, steht ein Strich statt einer Null.";
+"ns.help3.science.micros" = "Für Ballaststoffe (30 g) und Natrium (2.400 mg, das entspricht 6 g Salz) zeigt Kalorama einen Richtwert je Tag nach den Referenzwerten der DGE. Für Zucker gibt es in der App keinen Richtwert. Fehlt ein Wert in den Lebensmitteldaten, steht ein Strich statt einer Null.";
+"ns.help3.science.micros.protected" = "Ballaststoffe, Zucker und Natrium zeigt Kalorama ohne Richtwert. Fehlt ein Wert in den Lebensmitteldaten, steht ein Strich statt einer Null.";
 "z2.science.estimate.title" = "Schätzung aus Foto oder Text";
 "ns.help3.science.estimate" = "Fotos und Beschreibungen schätzt ein KI-Dienst. Das Ergebnis ist eine Schätzung und kann danebenliegen; du kannst die Werte danach selbst ändern. Strichcode und Nährwert-Etikett kommen ohne KI aus.";
 "z2.science.bmi.title" = "BMI";
 "ns.help3.science.bmi" = "Der BMI ist dein Gewicht in Kilogramm geteilt durch deine Größe in Metern zum Quadrat. Die Bereiche auf „Fortschritt“ folgen der Einteilung der WHO für Erwachsene. Der BMI unterscheidet nicht zwischen Muskeln und Fett.";
 "ns.help3.science.bmi.protected" = "Der BMI ist dein Gewicht geteilt durch deine Größe zum Quadrat.";
-"z2.science.limits.title" = "Was GainPlate nicht ist";
-"ns.help3.science.limits" = "GainPlate gibt Richtwerte für Erwachsene und stellt keine Diagnose. Die App ersetzt keine ärztliche Beratung und keine Ernährungsberatung.";
+"z2.science.limits.title" = "Was Kalorama nicht ist";
+"ns.help3.science.limits" = "Kalorama gibt Richtwerte für Erwachsene und stellt keine Diagnose. Die App ersetzt keine ärztliche Beratung und keine Ernährungsberatung.";
 "z2.science.sources" = "Alle Quellen und Methoden";
 "z2.science.source.a11y" = "Quelle: %@";
 /* Quellen Nr. 38 (4.12.) */
 "sources.n38.protein.title" = "Eiweiß je kg";
-"sources.n38.protein.body" = "1,8 g je kg liegt in der Mitte der Spanne 1,4 bis 2,0 g je kg und Tag für Menschen, die trainieren (International Society of Sports Nutrition, Jäger und andere 2017, doi:10.1186/s12970-017-0177-8), und knapp über dem Knickpunkt 1,62 g je kg einer Auswertung vieler Krafttraining-Studien (Morton und andere 2018, doi:10.1136/bjsports-2017-097608). Ohne Krafttraining plant GainPlate vorsichtiger 1,6 g je kg: im unteren Teil dieser Spanne, weil ohne Krafttraining der Reiz fehlt, für den die höheren Werte gelten. 2,0 g je kg bei mehr als 2 Jahren Training ist das obere Ende der Spanne.";
+"sources.n38.protein.body" = "1,8 g je kg liegt in der Mitte der Spanne 1,4 bis 2,0 g je kg und Tag für Menschen, die trainieren (International Society of Sports Nutrition, Jäger und andere 2017, doi:10.1186/s12970-017-0177-8), und knapp über dem Knickpunkt 1,62 g je kg einer Auswertung vieler Krafttraining-Studien (Morton und andere 2018, doi:10.1136/bjsports-2017-097608). Ohne Krafttraining plant Kalorama vorsichtiger 1,6 g je kg: im unteren Teil dieser Spanne, weil ohne Krafttraining der Reiz fehlt, für den die höheren Werte gelten. 2,0 g je kg bei mehr als 2 Jahren Training ist das obere Ende der Spanne.";
 "sources.n38.training.title" = "Überschuss und Tempo nach Trainingserfahrung";
 "sources.n38.training.body" = "Nur wenn Muskeln Teil des Ziels sind: neu im Krafttraining 50 kcal mehr Überschuss und 0,05 kg mehr je Woche, mehr als 2 Jahre Training 75 kcal weniger und 0,05 kg weniger je Woche. Die Richtung folgt einer Übersichtsarbeit: Erfahrene sollen mit Überschuss und Tempo zurückhaltender sein; dort etwa 10 bis 20 % über dem Erhalt für Einsteiger und Fortgeschrittene, 5 bis 10 % für Erfahrene (Iraki und andere 2019, doi:10.3390/sports7070154). Die genauen Schritte von 50 kcal, 75 kcal und 0,05 kg sind eine eigene Festlegung innerhalb der Richtung aus Iraki u. a. 2019 (kleinerer Überschuss für Fortgeschrittene): bewusst klein, damit der Plan nur leicht verschoben wird. Zusammen sind es 125 kcal Abstand, bei 2.500 kcal Erhalt so viel wie der kleinste Unterschied in der Übersichtsarbeit.";
 "sources.n38.fat.title" = "Fettanteil";
-"sources.n38.fat.body" = "28 % der Kalorien als Fett liegt im Bereich 20 bis 35 % der Europäischen Behörde für Lebensmittelsicherheit (EFSA 2010, doi:10.2903/j.efsa.2010.1461) und knapp unter dem Richtwert der DGE von 30 % (35 % für körperlich Aktive; DGE-Position Richtwerte für die Energiezufuhr aus Kohlenhydraten und Fett, 2011). Bei vor allem Ausdauer plant GainPlate 25 %, ebenfalls im Bereich der EFSA. 28 % und 25 % sind eine eigene Festlegung innerhalb von 20–35 % (EFSA 2010), knapp unter dem DGE-Richtwert 30 %: etwas unter 30 %, damit mehr Kalorien für Kohlenhydrate rund ums Training bleiben.";
+"sources.n38.fat.body" = "28 % der Kalorien als Fett liegt im Bereich 20 bis 35 % der Europäischen Behörde für Lebensmittelsicherheit (EFSA 2010, doi:10.2903/j.efsa.2010.1461) und knapp unter dem Richtwert der DGE von 30 % (35 % für körperlich Aktive; DGE-Position Richtwerte für die Energiezufuhr aus Kohlenhydraten und Fett, 2011). Bei vor allem Ausdauer plant Kalorama 25 %, ebenfalls im Bereich der EFSA. 28 % und 25 % sind eine eigene Festlegung innerhalb von 20–35 % (EFSA 2010), knapp unter dem DGE-Richtwert 30 %: etwas unter 30 %, damit mehr Kalorien für Kohlenhydrate rund ums Training bleiben.";
 "sources.n38.bmi.title" = "Schutz bei niedrigem Gewicht";
-"sources.n38.bmi.body" = "Zielgewichte plant GainPlate nie unter BMI 18,5; darunter spricht die WHO von Untergewicht (https://www.who.int/data/nutrition/nlis/info/malnutrition-in-women). Unter BMI 17,5 kommt der Schutzfall dazu: GainPlate schlägt dann keine neuen Ziele mehr vor und bittet, Änderungen ärztlich zu besprechen. 17,5 ist die Gewichtsgrenze für Anorexia nervosa in den Diagnose-Kriterien der ICD-10 der WHO (F50.0, 1993; wiedergegeben bei Uher und Rutter 2012, doi:10.1016/j.wpsyc.2012.05.005). Die ICD-11 nennt dafür einen BMI unter 18,5 (Claudino und andere 2019, doi:10.1186/s12916-019-1327-4), und die WHO spricht unter 18,5 von Untergewicht. GainPlate nimmt für den Schutzfall 17,5: Menschen zwischen 17,5 und 18,5, die gesund zunehmen wollen, behalten so ihre Zahlen; die 18,5 begrenzen Zielgewicht und Defizite ohnehin schon. GainPlate stellt keine Diagnose; die Schwelle bestimmt nur, ab wann die App vorsichtiger wird.";
-"sources.n38.bmi.protected" = "Die Schutzregeln für niedriges Gewicht folgen der Einteilung der WHO (https://www.who.int/data/nutrition/nlis/info/malnutrition-in-women) und ihren Diagnose-Leitlinien (doi:10.1186/s12916-019-1327-4). GainPlate stellt keine Diagnose. Fragen zu deinem Ziel besprichst du am besten mit deiner Ärztin oder deinem Arzt.";
+"sources.n38.bmi.body" = "Zielgewichte plant Kalorama nie unter BMI 18,5; darunter spricht die WHO von Untergewicht (https://www.who.int/data/nutrition/nlis/info/malnutrition-in-women). Unter BMI 17,5 kommt der Schutzfall dazu: Kalorama schlägt dann keine neuen Ziele mehr vor und bittet, Änderungen ärztlich zu besprechen. 17,5 ist die Gewichtsgrenze für Anorexia nervosa in den Diagnose-Kriterien der ICD-10 der WHO (F50.0, 1993; wiedergegeben bei Uher und Rutter 2012, doi:10.1016/j.wpsyc.2012.05.005). Die ICD-11 nennt dafür einen BMI unter 18,5 (Claudino und andere 2019, doi:10.1186/s12916-019-1327-4), und die WHO spricht unter 18,5 von Untergewicht. Kalorama nimmt für den Schutzfall 17,5: Menschen zwischen 17,5 und 18,5, die gesund zunehmen wollen, behalten so ihre Zahlen; die 18,5 begrenzen Zielgewicht und Defizite ohnehin schon. Kalorama stellt keine Diagnose; die Schwelle bestimmt nur, ab wann die App vorsichtiger wird.";
+"sources.n38.bmi.protected" = "Die Schutzregeln für niedriges Gewicht folgen der Einteilung der WHO (https://www.who.int/data/nutrition/nlis/info/malnutrition-in-women) und ihren Diagnose-Leitlinien (doi:10.1186/s12916-019-1327-4). Kalorama stellt keine Diagnose. Fragen zu deinem Ziel besprichst du am besten mit deiner Ärztin oder deinem Arzt.";
 /* Ende */
 
 /* Widgets im Profil (30.11.) */
 "widgets.title" = "Widgets";
 "widgets.text" = "Sieh auf dem Home- oder Sperrbildschirm, wie viele kcal dir heute noch fehlen, ohne die App zu öffnen.";
 "widgets.example" = "Vorschau mit Beispielzahlen.";
-"widgets.preview.a11y" = "Vorschau der GainPlate-Widgets für Home- und Sperrbildschirm mit Beispielzahlen.";
+"widgets.preview.a11y" = "Vorschau der Kalorama-Widgets für Home- und Sperrbildschirm mit Beispielzahlen.";
 "widgets.preview.kcalLeft" = "kcal bis zum Ziel";
 "widgets.preview.span" = "geschätzt %1$@ bis %2$@";
 "widgets.preview.protein" = "Eiweiß: noch %1$@–%2$@ g";
@@ -897,8 +897,8 @@
 "widgets.how" = "So richtest du es ein";
 "widgets.step.1" = "Drück auf dem Home-Bildschirm lange auf eine freie Stelle, bis die Apps wackeln.";
 "widgets.step.2" = "Tipp oben links auf „Bearbeiten“ und dann auf „Widget hinzufügen“ (bei älteren iOS-Versionen auf „+“).";
-"widgets.step.3" = "Such nach „GainPlate“, wähl eine Größe und tipp auf „Widget hinzufügen“.";
-"widgets.lock" = "Für den Sperrbildschirm: Sperrbildschirm lange drücken, „Anpassen“ und „Sperrbildschirm“ wählen, ins Feld für Widgets tippen und GainPlate wählen.";
+"widgets.step.3" = "Such nach „Kalorama“, wähl eine Größe und tipp auf „Widget hinzufügen“.";
+"widgets.lock" = "Für den Sperrbildschirm: Sperrbildschirm lange drücken, „Anpassen“ und „Sperrbildschirm“ wählen, ins Feld für Widgets tippen und Kalorama wählen.";
 "gp154.preview.title" = "Vorschau";
 "gp154.preview.sample" = "Beispielzahlen. Deine Widgets zeigen deine eigenen Werte.";
 "gp154.day.name" = "Dein Tag";
@@ -913,21 +913,21 @@
 "gp154.how.title" = "Wie hinzufügen?";
 "gp154.step.1" = "Halte auf dem Home-Bildschirm eine freie Stelle gedrückt.";
 "gp154.step.2" = "Tippe oben links auf „+“ oder auf „Bearbeiten“ und „Widget hinzufügen“.";
-"gp154.step.3" = "Suche „GainPlate“ und wähle ein Widget und eine Größe.";
+"gp154.step.3" = "Suche „Kalorama“ und wähle ein Widget und eine Größe.";
 "gp154.step.4" = "Tippe auf „Widget hinzufügen“. Fertig.";
 "gp154.step.a11y" = "Schritt %1$d: %2$@";
-"gp154.note" = "Widgets zeigen nur, was GainPlate schon weiß, und laden nichts aus dem Internet. Was ein Widget zeigt, kann jeder sehen, der deinen Bildschirm sieht, auch bei gesperrtem iPhone.";
+"gp154.note" = "Widgets zeigen nur, was Kalorama schon weiß, und laden nichts aus dem Internet. Was ein Widget zeigt, kann jeder sehen, der deinen Bildschirm sieht, auch bei gesperrtem iPhone.";
 
 /* Siri und Kurzbefehle (30.11.) */
 "siri.title" = "Siri-Kurzbefehle";
 "siri.text" = "Sag einen dieser Sätze zu Siri. Du findest sie auch in der Kurzbefehle-App, etwa für den Home-Bildschirm oder die Aktionstaste.";
-"siri.scan" = "„Mahlzeit fotografieren mit GainPlate“";
-"siri.today" = "„Heute in GainPlate“";
+"siri.scan" = "„Mahlzeit fotografieren mit Kalorama“";
+"siri.today" = "„Heute in Kalorama“";
 "intent.scan.title" = "Mahlzeit fotografieren";
-"intent.scan.description" = "Öffnet GainPlate und startet gleich die Kamera.";
+"intent.scan.description" = "Öffnet Kalorama und startet gleich die Kamera.";
 "intent.scan.short" = "Mahlzeit fotografieren";
-"intent.today.title" = "Heute in GainPlate";
-"intent.today.description" = "Öffnet GainPlate auf der Seite „Heute“.";
+"intent.today.title" = "Heute in Kalorama";
+"intent.today.description" = "Öffnet Kalorama auf der Seite „Heute“.";
 "intent.today.short" = "Heute";
 
 /* Ernährung: Rezepte, Plan anpassen, Tageswahl */
@@ -1232,7 +1232,7 @@
 "insight.carbs" = "Kohlenhydrate";
 "insight.fat" = "Fett";
 "insight.about.expenditure.title" = "Was ist der Energieverbrauch?";
-"insight.about.expenditure" = "So viele Kalorien verbraucht dein Körper etwa am Tag. GainPlate rechnet ihn aus deinem Gewichtstrend und dem, was du einträgst: Bleibt der Trend gleich, liegt der Verbrauch etwa bei dem, was du isst. Nur Tage mit Einträgen zählen. Weil Waage und Einträge nie ganz genau sind, steht hier immer eine Spanne. Bis genug Daten da sind (mindestens zwei Wochen zwischen den Wiegungen und genug Tage mit Einträgen), siehst du eine Schätzung aus deinen Angaben im Fragebogen.";
+"insight.about.expenditure" = "So viele Kalorien verbraucht dein Körper etwa am Tag. Kalorama rechnet ihn aus deinem Gewichtstrend und dem, was du einträgst: Bleibt der Trend gleich, liegt der Verbrauch etwa bei dem, was du isst. Nur Tage mit Einträgen zählen. Weil Waage und Einträge nie ganz genau sind, steht hier immer eine Spanne. Bis genug Daten da sind (mindestens zwei Wochen zwischen den Wiegungen und genug Tage mit Einträgen), siehst du eine Schätzung aus deinen Angaben im Fragebogen.";
 "insight.about.weightTrend.title" = "Was ist der Gewichtstrend?";
 "insight.about.weightTrend" = "Das Gewicht auf der Waage schwankt von Tag zu Tag, oft um ein Kilo: Wasser, Salz, Uhrzeit, Verdauung. Der Gewichtstrend glättet diese Schwankungen und zeigt die Entwicklung dahinter. Die Punkte sind deine Wiegungen, die Linie ist der Trend. Für einen ruhigen Trend reicht es, mehrmals pro Woche zur gleichen Tageszeit zu wiegen.";
 "insight.about.energyBalance.title" = "Was ist die Energiebilanz?";
@@ -1430,7 +1430,7 @@
 "dash.balance.range" = "Zeitraum";
 "dash.balance.avg" = "Im Schnitt gegessen pro Tag";
 "dash.balance.reached" = "%1$d von %2$d Tagen im Ziel";
-"dash.balance.few" = "Mit dem Ziel vergleicht GainPlate erst, wenn mindestens die Hälfte der Tage Einträge hat.";
+"dash.balance.few" = "Mit dem Ziel vergleicht Kalorama erst, wenn mindestens die Hälfte der Tage Einträge hat.";
 "dash.balance.note" = "Nur Tage mit Einträgen zählen. Heute zählt erst, wenn das Ziel erreicht ist.";
 "layout.title" = "Übersicht anpassen";
 "layout.done" = "Fertig";
@@ -1439,7 +1439,7 @@
 "layout.pages.footer" = "Seiten, die oben auf „Heute“ zum Wischen erscheinen.";
 "layout.sections" = "Teile von „Heute“";
 "layout.sections.footer" = "An- und ausschalten, zum Sortieren ziehen. Bleibt nur auf diesem iPhone.";
-"layout.sections.footer.protect" = "Wegen deiner Angaben beim Start zeigt GainPlate manche Teile nicht, auch wenn sie hier an sind.";
+"layout.sections.footer.protect" = "Wegen deiner Angaben beim Start zeigt Kalorama manche Teile nicht, auch wenn sie hier an sind.";
 "layout.page.today" = "Heute";
 "layout.page.week" = "Woche";
 "layout.page.balance" = "Bilanz";
@@ -1475,7 +1475,7 @@
 "ideas.new.hint" = "Öffnet die Menge. Eingetragen wird erst dort.";
 "gp149.idea.a11y" = "%1$@, plus %2$@ Kilokalorien, plus %3$@ Gramm Eiweiß";
 "gp149.idea.own.a11y" = "%@, eine Idee aus deinen Speisen";
-"ideas.new.source" = "Werte aus deinen Speisen oder aus der festen GainPlate-Liste mit üblichen Portionen.";
+"ideas.new.source" = "Werte aus deinen Speisen oder aus der festen Kalorama-Liste mit üblichen Portionen.";
 "ideas.new.sourceOwn" = "Werte wie in deinen Speisen gespeichert.";
 "ideas.new.paused" = "Ideen sind pausiert.";
 "ideas.new.resume" = "Wieder einschalten";
@@ -1602,7 +1602,7 @@
 "bodyx.fat.add" = "Körperfett eintragen";
 "bodyx.fat.all" = "Alle Werte";
 "bodyx.fat.method" = "Gemessen mit";
-"bodyx.fat.noPhoto" = "GainPlate schätzt Körperfett nie aus Fotos: Eine Zahl aus einem Bild wäre genauer dargestellt, als sie ist.";
+"bodyx.fat.noPhoto" = "Kalorama schätzt Körperfett nie aus Fotos: Eine Zahl aus einem Bild wäre genauer dargestellt, als sie ist.";
 "bodyx.fat.hint" = "Immer mit derselben Methode und zur gleichen Tageszeit messen, dann ist der Verlauf vergleichbar. Waagen schwanken je nach Wasserhaushalt um mehrere Prozentpunkte.";
 "bodyx.fat.history.footer" = "Zum Löschen nach links wischen. Übernommene Werte aus Apple Health bleiben dort erhalten.";
 "bodyx.method.scale" = "Körperfettwaage";
@@ -1669,14 +1669,14 @@
 "bodyx.steps.purpose" = "Aus Apple Health, zum Einordnen deines Alltags. Schritte ändern nie dein Ziel.";
 "bodyx.steps.today" = "Heute";
 "bodyx.steps.avg" = "Schnitt";
-"bodyx.steps.none" = "Apple Health hat für diesen Zeitraum keine Schritte geliefert. Prüfe in Health unter Teilen, ob GainPlate Schritte lesen darf.";
+"bodyx.steps.none" = "Apple Health hat für diesen Zeitraum keine Schritte geliefert. Prüfe in Health unter Teilen, ob Kalorama Schritte lesen darf.";
 "bodyx.steps.note" = "Dein Verbrauch kommt weiter aus Waage und Tagebuch, nicht aus Schritten oder der Uhr: so bleibt er unabhängig von Schätzungen der Geräte.";
 "bodyx.offer.title" = "Apple Health verbinden?";
 "bodyx.offer.purpose" = "Übernimmt deine Wiegungen der letzten 30 Tage, damit die Trendlinie sofort einen Verlauf hat. Eigene Einträge gehen vor.";
 "bodyx.offer.yes" = "Verbinden";
 "bodyx.offer.no" = "Nicht jetzt";
 "bodyx.health.title" = "Apple Health";
-"bodyx.health.row" = "Was GainPlate liest und schreibt, jede Art einzeln.";
+"bodyx.health.row" = "Was Kalorama liest und schreibt, jede Art einzeln.";
 "bodyx.health.purpose" = "Jede Datenart einzeln und ab Werk aus. Gelesene Werte landen nur im Verlauf auf diesem iPhone und gehen nie an die KI.";
 "bodyx.health.unavailable" = "Apple Health ist auf diesem Gerät nicht verfügbar.";
 "bodyx.health.read" = "Aus Apple Health lesen";
@@ -1686,7 +1686,7 @@
 "bodyx.health.readWeight.d" = "Wiegungen der letzten 30 Tage, nur an Tagen ohne eigenen Eintrag.";
 "bodyx.health.readBodyFat" = "Körperfett";
 "bodyx.health.readBodyFat.d" = "Werte deiner Waage, nur an Tagen ohne eigenen Eintrag.";
-"bodyx.health.read.footer" = "Eigene Einträge gehen immer vor. Was GainPlate selbst in Health schreibt, wird nicht zurückgelesen.";
+"bodyx.health.read.footer" = "Eigene Einträge gehen immer vor. Was Kalorama selbst in Health schreibt, wird nicht zurückgelesen.";
 "bodyx.health.write" = "In Apple Health schreiben";
 "bodyx.health.writeNutrition" = "Ernährung";
 "bodyx.health.writeNutrition.d" = "Tagessummen von Kalorien, Eiweiß, Kohlenhydraten und Fett der letzten 14 Tage.";
@@ -1694,7 +1694,7 @@
 "bodyx.health.writeWeight.d" = "Deine eigenen Wiegungen; gelöschte verschwinden auch aus Health.";
 "bodyx.health.write.footer" = "Health speichert nur eine Zahl je Wert: Bei Foto-Schätzungen geht der Schätzwert hinein. Trainings-Apps, die Health nutzen, sehen so deine Ernährung.";
 "bodyx.health.sync" = "Jetzt abgleichen";
-"bodyx.health.sync.footer" = "GainPlate gleicht auch beim Öffnen der App ab, aber nur die eingeschalteten Arten.";
+"bodyx.health.sync.footer" = "Kalorama gleicht auch beim Öffnen der App ab, aber nur die eingeschalteten Arten.";
 "bodyx.health.last" = "Zuletzt abgeglichen: %@";
 "bodyx.health.done" = "Abgeglichen. Neu übernommen: %1$d Wiegungen, %2$d Körperfett-Werte.";
 "bodyx.units.title" = "Einheiten";
@@ -1750,7 +1750,7 @@
 "lib7.food.servingName" = "Name der Portion, z. B. 1 Riegel";
 "lib7.food.servingGrams" = "Gewicht einer Portion";
 "lib7.food.serving.footer" = "Optional. Dann gibt es beim Eintragen einen Knopf für genau diese Portion.";
-"lib7.food.serving.needed" = "Für Werte je Portion braucht GainPlate das Gewicht der Portion, um auf 100 g umzurechnen.";
+"lib7.food.serving.needed" = "Für Werte je Portion braucht Kalorama das Gewicht der Portion, um auf 100 g umzurechnen.";
 "lib7.food.result" = "So wird gerechnet";
 "lib7.food.result.per100" = "Je 100 %@";
 "lib7.food.result.portion" = "Je Portion (%1$@ %2$@)";
@@ -1781,12 +1781,12 @@
 "lib7.dish.per100cooked" = "Je 100 g fertig";
 "lib7.dish.link" = "Quelle, z. B. Link zum Rezept (optional)";
 "lib7.dish.link.open" = "Quelle öffnen";
-"lib7.dish.link.footer" = "Nur zum Wiederfinden. GainPlate liest den Link nicht aus.";
+"lib7.dish.link.footer" = "Nur zum Wiederfinden. Kalorama liest den Link nicht aus.";
 "lib7.dish.deleteAsk" = "Gericht löschen? Einträge im Tagebuch bleiben erhalten.";
 "lib7.dish.onePortion" = "1 Portion (%@ g)";
 "lib7.dish.whole" = "Ganzes Gericht (%@ g)";
 "lib7.dish.amountFooter.cooked" = "Gerechnet mit dem Gewicht nach dem Kochen (%@ g) und den Werten der Zutaten.";
-"lib7.dish.amountFooter.raw" = "Ohne Gewicht nach dem Kochen rechnet GainPlate mit dem Rohgewicht der Zutaten. Für genaue Gramm: Gericht bearbeiten und fertig wiegen.";
+"lib7.dish.amountFooter.raw" = "Ohne Gewicht nach dem Kochen rechnet Kalorama mit dem Rohgewicht der Zutaten. Für genaue Gramm: Gericht bearbeiten und fertig wiegen.";
 "lib7.picker.logged" = "Eingetragen";
 "lib7.picker.footer" = "Antippen, Menge wählen, übernehmen. Werte werden beim Hinzufügen übernommen.";
 "lib7.picker.logged.footer" = "Nur Einträge mit festen Werten; KI-Schätzungen bleiben Schätzungen und werden keine Zutat.";
@@ -1826,7 +1826,7 @@
 "gx.goal.title" = "Ziel und Tempo";
 "gx.goal.row" = "Zielgewicht und Tempo ändern, ohne neuen Fragebogen";
 "gx.goal.rowValue" = "%1$@ kg · %2$@ kg/Woche";
-"gx.goal.purpose" = "Hier stellst du ein, wohin du willst und wie schnell. GainPlate rechnet daraus dein Tagesziel und das voraussichtliche Datum.";
+"gx.goal.purpose" = "Hier stellst du ein, wohin du willst und wie schnell. Kalorama rechnet daraus dein Tagesziel und das voraussichtliche Datum.";
 "gx.goal.target" = "Zielgewicht";
 "gx.goal.target.range" = "Möglich: %1$@ bis %2$@ kg (höchstens BMI 27). Heute laut Trend: %3$@ kg.";
 "gx.goal.pace" = "Tempo";
@@ -1859,7 +1859,7 @@
 "gx.goal.kcal.value" = "%1$@ → %2$@ kcal";
 "gx.goal.kcal.d" = "Faustwert: 0,1 kg mehr je Woche sind etwa 110 kcal mehr am Tag. Eiweiß und Fett bleiben, der Unterschied geht in die Kohlenhydrate. Der Wochen-Abgleich prüft später, ob es passt.";
 "gx.goal.kcal.manual" = "Im manuellen Programm bleiben deine kcal so, wie du sie je Tag eingestellt hast.";
-"gx.goal.kcal.protected" = "Dein Tagesziel bleibt, wie es ist. GainPlate ändert hier keine kcal von sich aus.";
+"gx.goal.kcal.protected" = "Dein Tagesziel bleibt, wie es ist. Kalorama ändert hier keine kcal von sich aus.";
 "gx.goal.capped" = "Das Zielgewicht wurde auf BMI 27 begrenzt, damit Zunehmen gesund bleibt.";
 "gx.goal.restart" = "Ab heute neu zählen";
 "gx.goal.restart.d" = "Startgewicht wird %@ kg, die Woche beginnt wieder bei 1. Dein Tagebuch bleibt.";
@@ -1907,7 +1907,7 @@
 "gx.budget.days.d" = "Plus oder Minus an einem Tag wird auf die anderen Tage verteilt. Kein Tag geht unter 1.500 kcal, höchstens 600 kcal mehr oder weniger.";
 "gx.budget.day.a11y" = "%1$@ Kilokalorien, %2$@";
 "gx.budget.manual" = "Im manuellen Programm legst du jeden Tag selbst fest. Die Summe oben ergibt sich daraus.";
-"gx.budget.protected" = "Hier verschiebt GainPlate keine kcal zwischen den Tagen: Jeder Tag bekommt dasselbe, ohne Tage mit weniger.";
+"gx.budget.protected" = "Hier verschiebt Kalorama keine kcal zwischen den Tagen: Jeder Tag bekommt dasselbe, ohne Tage mit weniger.";
 "gx.check.title" = "Wochen-Abgleich einstellen";
 "gx.check.row" = "Tag, Bausteine und Pause des Abgleichs";
 "gx.check.purpose" = "Der Abgleich vergleicht einmal pro Woche Waage und Tagebuch. Hier legst du fest, wann er kommt und was er zeigt.";
@@ -1923,9 +1923,9 @@
 "gx.check.food" = "Tagebuch";
 "gx.check.food.d" = "Zeigt, an wie vielen Tagen Essen erfasst ist und welche offen sind.";
 "gx.check.adjust" = "Ziel nach Gewicht anpassen";
-"gx.check.adjust.d" = "An: GainPlate schlägt ein neues Tagesziel vor, du entscheidest. Aus: nur die Fakten.";
+"gx.check.adjust.d" = "An: Kalorama schlägt ein neues Tagesziel vor, du entscheidest. Aus: nur die Fakten.";
 "gx.check.adjust.manual" = "Im manuellen Programm schlägt der Abgleich nie etwas vor.";
-"gx.check.adjust.protected" = "Hier schlägt GainPlate kein neues Ziel vor.";
+"gx.check.adjust.protected" = "Hier schlägt Kalorama kein neues Ziel vor.";
 "gx.check.pause.title" = "Pause";
 "gx.check.pause" = "Abgleich pausieren";
 "gx.check.pause.d" = "Für Urlaub, Krankheit oder unruhige Wochen: kein Vorschlag, dein Ziel bleibt.";
@@ -1938,7 +1938,7 @@
 "gx.weekly.adjustOff" = "Anpassung nach Gewicht ist aus. Du siehst nur, was Waage und Tagebuch zeigen.";
 "gx.exp.title" = "Rechnung anpassen";
 "gx.exp.row" = "Neue Basis, eigene Schätzung oder fester Verbrauch";
-"gx.exp.purpose" = "Normalerweise rechnet GainPlate deinen Verbrauch laufend aus Waage und Tagebuch. Hier kannst du die Rechnung lenken, wenn etwas nicht passt.";
+"gx.exp.purpose" = "Normalerweise rechnet Kalorama deinen Verbrauch laufend aus Waage und Tagebuch. Hier kannst du die Rechnung lenken, wenn etwas nicht passt.";
 "gx.exp.since" = "Neue Basis ab einem Tag";
 "gx.exp.since.date" = "Ab";
 "gx.exp.since.d" = "Wiegungen und Tage davor zählen für Trend und Verbrauch nicht mehr, z. B. nach Krankheit, Urlaub oder einer neuen Waage. Sie bleiben im Diagramm sichtbar.";
@@ -2003,7 +2003,7 @@
 "devsync.watchQuickName" = "Schnellwert (Uhr)";
 "devsync.step.edit" = "Was es zeigt, wählst du selbst: Widget lange drücken, „Widget bearbeiten“ und unter „Anzeige“ Noch offen, Heute gegessen, Eiweiß oder Woche wählen. Das Widget „Foto“ öffnet mit einem Tipp gleich die Kamera.";
 "devsync.choice" = "Statt des Rests kann es auch zeigen, was du heute gegessen hast, dein Eiweiß oder die letzten sieben Tage.";
-"devsync.watch" = "Apple Watch: Die GainPlate-App auf der Uhr zeigt deinen Tag und trägt Schnellwerte, Favoriten und Gewicht ein. Die Werte gehen nur zwischen deinem iPhone und deiner gekoppelten Uhr hin und her, gespeichert wird auf dem iPhone.";
+"devsync.watch" = "Apple Watch: Die Kalorama-App auf der Uhr zeigt deinen Tag und trägt Schnellwerte, Favoriten und Gewicht ein. Die Werte gehen nur zwischen deinem iPhone und deiner gekoppelten Uhr hin und her, gespeichert wird auf dem iPhone.";
 /* Welle 3: Tagebuch (Kopieren, Vorplanen, Notiz, Heute wieder, Darstellung), Schnellaktionen, Hilfe */
 "qa.scan" = "Mahlzeit fotografieren";
 "qa.log" = "Anders eintragen";
@@ -2085,9 +2085,9 @@
 "plan3.tip.body" = "Lange auf einen Eintrag drücken: Heute wieder, Kopieren, Auswählen. Über „…“ oben: ganzen Tag kopieren, Notiz zum Tag, vorab eintragen.";
 "plan3.tip.dismiss" = "Hinweis ausblenden";
 "help3.title" = "Hilfe und Kontakt";
-"help3.row" = "Wie GainPlate rechnet, wo was liegt, Wunsch oder Fehler melden";
+"help3.row" = "Wie Kalorama rechnet, wo was liegt, Wunsch oder Fehler melden";
 "help3.search" = "Hilfe durchsuchen";
-"help3.mapSection" = "So hängt GainPlate zusammen";
+"help3.mapSection" = "So hängt Kalorama zusammen";
 "help3.mapSection.footer" = "Von oben nach unten: eintragen, nachsehen, fotografieren, Entwicklung verstehen, planen. Darunter die Einstellungen je Bereich; alle findest du auch über die Suche in „App und Daten“.";
 "help3.map.today" = "Eintragen und sehen, wo der Tag steht.";
 "help3.map.diary" = "Alle Tage: korrigieren, kopieren, vorab planen, Notizen.";
@@ -2101,8 +2101,8 @@
 "help3.supportPage" = "Support-Seite öffnen";
 "help3.contact.pending" = "E-Mail-Adresse folgt. Bis dahin erreichst du uns über die Support-Seite.";
 "help3.contact.footer" = "Öffnet dein Mail-Programm mit Betreff und App-Version. Sonst wird nichts mitgeschickt.";
-"help3.mail.wishSubject" = "GainPlate %@: Wunsch";
-"help3.mail.bugSubject" = "GainPlate %@: Fehler";
+"help3.mail.wishSubject" = "Kalorama %@: Wunsch";
+"help3.mail.bugSubject" = "Kalorama %@: Fehler";
 "gp41.suggest" = "Wunsch schicken";
 "gp41.suggest.footer" = "Öffnet dein Mail-Programm mit Betreff und App-Version. Sonst wird nichts mitgeschickt.";
 "gp41.mail.subject" = "%1$@ %2$@: Funktionsvorschlag";
@@ -2121,13 +2121,13 @@
 "help3.tips.done" = "Erledigt. Die Hinweise erscheinen wieder an ihrer Stelle.";
 "help3.whereHeader" = "In der App";
 "help3.map.title" = "Wo finde ich was?";
-"help3.map.body" = "GainPlate hat fünf Reiter. „Heute“ ist der Start: sehen, wo der Tag steht, und anders eintragen (Suchen, Strichcode). Im „Tagebuch“ liegen alle Tage; dort berichtigst, kopierst und planst du vor. „Foto“ in der Mitte fotografiert deinen Teller. „Fortschritt“ zeigt Gewicht, Wochen-Abgleich, Verbrauch und Körper über längere Zeit. Unter „Plan“ stellst du dein Ziel und dein Essen für die Woche ein; oben rechts liegt „App und Daten“ mit Hilfe, Abo, Erinnerungen, Verbindungen, Einheiten und deinen Daten, dazu eine Suche über alle Einstellungen. Jede Unterseite sagt oben in einem Satz, wozu sie da ist.";
+"help3.map.body" = "Kalorama hat fünf Reiter. „Heute“ ist der Start: sehen, wo der Tag steht, und anders eintragen (Suchen, Strichcode). Im „Tagebuch“ liegen alle Tage; dort berichtigst, kopierst und planst du vor. „Foto“ in der Mitte fotografiert deinen Teller. „Fortschritt“ zeigt Gewicht, Wochen-Abgleich, Verbrauch und Körper über längere Zeit. Unter „Plan“ stellst du dein Ziel und dein Essen für die Woche ein; oben rechts liegt „App und Daten“ mit Hilfe, Abo, Erinnerungen, Verbindungen, Einheiten und deinen Daten, dazu eine Suche über alle Einstellungen. Jede Unterseite sagt oben in einem Satz, wozu sie da ist.";
 "help3.map.where" = "Unten in der Leiste: Heute, Tagebuch, Foto, Fortschritt, Plan";
 "help3.range.title" = "Warum steht da „ca.“?";
 "help3.range.body" = "Ein Foto zeigt nicht, wie viel Öl im Essen steckt oder wie dicht der Reis liegt. Darum steht bei Schätzungen aus Foto oder Beschreibung „ca.“ vor der Zahl, z. B. ca. 750 kcal: geschätzt, nicht gewogen. Sie kann um etwa ein Viertel bis ein Drittel abweichen. Summen mit Schätzungen stehen ebenfalls mit „ca.“. Trägst du selbst eine Zahl ein oder kommt sie von einer Packung, steht sie ohne „ca.“.";
 "help3.range.where" = "Ergebnis nach dem Foto, Tagebuch, Tageswerte auf „Heute“";
 "help3.question.title" = "Die eine Rückfrage nach dem Foto";
-"help3.question.body" = "Oft ist eine Sache besonders unsicher: die Portion, die Größe von Teller oder Schüssel oder verstecktes Fett wie Öl und Soße. Dann fragt GainPlate nur dieses eine nach, statt dich mit vielen Fragen aufzuhalten. Ist die Menge auf dem Foto kaum zu sehen, steht dort „Sehr grobe Schätzung“ oder gleich die Frage. Deine Antwort fließt in die Zahl ein. Du kannst sie auch überspringen. Es bleibt immer eine Schätzung mit „ca.“.";
+"help3.question.body" = "Oft ist eine Sache besonders unsicher: die Portion, die Größe von Teller oder Schüssel oder verstecktes Fett wie Öl und Soße. Dann fragt Kalorama nur dieses eine nach, statt dich mit vielen Fragen aufzuhalten. Ist die Menge auf dem Foto kaum zu sehen, steht dort „Sehr grobe Schätzung“ oder gleich die Frage. Deine Antwort fließt in die Zahl ein. Du kannst sie auch überspringen. Es bleibt immer eine Schätzung mit „ca.“.";
 "help3.question.where" = "Ergebnis nach dem Foto";
 "help3.logging.title" = "Wege zum Eintragen";
 "help3.logging.body" = "Foto, Beschreibung in Worten, Strichcode, Nährwert-Etikett, Suche in der Lebensmittel-Datenbank, eigene Zahlen, eigene Gerichte und Favoriten. Mit dem Teller sammelst du mehrere Dinge und trägst sie nach dem Prüfen zusammen ein. Nur Foto und Beschreibung gehen zur Schätzung an den KI-Dienst.";
@@ -2136,19 +2136,19 @@
 "help3.diary.body" = "Lange auf einen Eintrag drücken: „Heute wieder“ legt eine Kopie für heute an, die Menge wählst du vorher. „Kopieren“ und „Auswählen“ legen einen oder mehrere Einträge in die Zwischenablage; über „…“ geht der ganze Tag, in der Zeitleiste eine Stunde. Einfügen geht auf einen oder mehrere Tage. Für Tage nach heute wird vorgeplant: Das zählt nirgends mit, bis du es an seinem Tag mit „Gegessen“ bestätigst. Eine Notiz zum Tag hilft, später zu verstehen, warum ein Tag anders war.";
 "help3.diary.where" = "Tagebuch: Eintrag lange drücken oder „…“ oben rechts";
 "help3.weekly.title" = "Der Wochen-Abgleich";
-"help3.weekly.body" = "Einmal pro Woche vergleicht GainPlate den ruhigen Gewichtstrend der letzten vier Wochen mit deinem Plan. Weicht er deutlich ab, schlägt die App ein neues Kalorienziel vor, in kleinen Schritten. Dafür braucht es mindestens zwei Wiegungen mit Abstand und Einträge an mindestens jedem zweiten Tag. Tage ohne Eintrag zählen nicht als 0. Du entscheidest, ob du den Vorschlag übernimmst.";
+"help3.weekly.body" = "Einmal pro Woche vergleicht Kalorama den ruhigen Gewichtstrend der letzten vier Wochen mit deinem Plan. Weicht er deutlich ab, schlägt die App ein neues Kalorienziel vor, in kleinen Schritten. Dafür braucht es mindestens zwei Wiegungen mit Abstand und Einträge an mindestens jedem zweiten Tag. Tage ohne Eintrag zählen nicht als 0. Du entscheidest, ob du den Vorschlag übernimmst.";
 "help3.weekly.where" = "Fortschritt: Wochen-Abgleich; Einstellungen unter Plan › Mein Ziel › Feineinstellungen zum Ziel";
 "help3.expenditure.title" = "Wie der Verbrauch geschätzt wird";
-"help3.expenditure.body" = "Aus dem, was du einträgst, und wie sich dein Gewichtstrend bewegt, rechnet GainPlate auf dem iPhone, wie viel du am Tag ungefähr verbrauchst. Das Ergebnis ist immer eine Spanne. Solange Wiegungen oder eingetragene Tage fehlen, steht dort eine Schätzung aus deinen Angaben im Fragebogen, deutlich so beschriftet. Geplante Einträge zählen dabei nie mit.";
+"help3.expenditure.body" = "Aus dem, was du einträgst, und wie sich dein Gewichtstrend bewegt, rechnet Kalorama auf dem iPhone, wie viel du am Tag ungefähr verbrauchst. Das Ergebnis ist immer eine Spanne. Solange Wiegungen oder eingetragene Tage fehlen, steht dort eine Schätzung aus deinen Angaben im Fragebogen, deutlich so beschriftet. Geplante Einträge zählen dabei nie mit.";
 "help3.expenditure.where" = "Fortschritt: Einblicke, Verbrauch";
 "help3.protection.title" = "Wenn Zahlen in den Hintergrund treten";
-"help3.protection.body" = "Hast du im Fragebogen eine Essstörung in der Vorgeschichte angegeben oder ist dein Gewicht sehr niedrig, wird GainPlate ruhiger: keine Restzahlen, keine Serien, keine Essens-Ideen und keine Vorschläge, mehr zu essen. Vorplanen und Notizen bauen dann keinen Druck auf; Summen für Geplantes werden nicht gezeigt. Hilfe-Adressen findest du im Profil. GainPlate ersetzt keine ärztliche Begleitung.";
+"help3.protection.body" = "Hast du im Fragebogen eine Essstörung in der Vorgeschichte angegeben oder ist dein Gewicht sehr niedrig, wird Kalorama ruhiger: keine Restzahlen, keine Serien, keine Essens-Ideen und keine Vorschläge, mehr zu essen. Vorplanen und Notizen bauen dann keinen Druck auf; Summen für Geplantes werden nicht gezeigt. Hilfe-Adressen findest du im Profil. Kalorama ersetzt keine ärztliche Begleitung.";
 "help3.protection.where" = "Plan: Hinweis ganz oben";
 "help3.data.title" = "Wo deine Einträge liegen";
-"help3.data.body" = "Dein Tagebuch wird auf diesem iPhone geführt. Fotos und Beschreibungen deines Essens (Teller, Speisekarte, Packung, Rezept) werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast. Vor dem ersten Senden nennen wir den Empfänger, die übertragenen Daten, den Zweck und die Speicherregel. Bei der Online-Lebensmittelsuche wird die Suchanfrage an den dort genannten Dienst gesendet. Das Lesen eines Etiketts auf dem iPhone und die manuelle Eingabe funktionieren ohne Foto-Upload. Fortschrittsfotos werden nicht zur Telleranalyse gesendet. Sicherung, Export und Fehlerbericht sind eigene, bewusst ausgelöste Vorgänge. Vorher siehst du, was enthalten ist und wohin die Daten gehen. „Käufe wiederherstellen“ stellt kein Tagebuch wieder her. GainPlate arbeitet ohne Konto. Apple Health nutzt GainPlate nur für das, was du unter App und Daten einschaltest. Export (CSV) und verschlüsselte Sicherung sind immer gratis, und unter App und Daten kannst du alles löschen.";
+"help3.data.body" = "Dein Tagebuch wird auf diesem iPhone geführt. Fotos und Beschreibungen deines Essens (Teller, Speisekarte, Packung, Rezept) werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast. Vor dem ersten Senden nennen wir den Empfänger, die übertragenen Daten, den Zweck und die Speicherregel. Bei der Online-Lebensmittelsuche wird die Suchanfrage an den dort genannten Dienst gesendet. Das Lesen eines Etiketts auf dem iPhone und die manuelle Eingabe funktionieren ohne Foto-Upload. Fortschrittsfotos werden nicht zur Telleranalyse gesendet. Sicherung, Export und Fehlerbericht sind eigene, bewusst ausgelöste Vorgänge. Vorher siehst du, was enthalten ist und wohin die Daten gehen. „Käufe wiederherstellen“ stellt kein Tagebuch wieder her. Kalorama arbeitet ohne Konto. Apple Health nutzt Kalorama nur für das, was du unter App und Daten einschaltest. Export (CSV) und verschlüsselte Sicherung sind immer gratis, und unter App und Daten kannst du alles löschen.";
 "help3.data.where" = "Plan › App und Daten: Export, Sicherung und Löschen";
 "help3.shortcuts.title" = "Schnellaktionen und Siri";
-"help3.shortcuts.body" = "Drückst du lange auf das GainPlate-Symbol, stehen drei Wege bereit: Mahlzeit fotografieren, Anders eintragen und Gewicht eintragen. Siri und die Kurzbefehle-App kennen „Mahlzeit fotografieren“ und „Heute in GainPlate“. Bei Essstörung in der Vorgeschichte fehlt „Gewicht eintragen“ auf dem Symbol.";
+"help3.shortcuts.body" = "Drückst du lange auf das Kalorama-Symbol, stehen drei Wege bereit: Mahlzeit fotografieren, Anders eintragen und Gewicht eintragen. Siri und die Kurzbefehle-App kennen „Mahlzeit fotografieren“ und „Heute in Kalorama“. Bei Essstörung in der Vorgeschichte fehlt „Gewicht eintragen“ auf dem Symbol.";
 "help3.shortcuts.where" = "Home-Bildschirm: App-Symbol lange drücken; Plan › App und Daten › Siri und Kurzbefehle";
 
 /* Pflichtpunkte G-24 bis G-30 (Welle Eintragen, Berichtigen, Ziel-Modus, Nährwerte) */
@@ -2159,11 +2159,11 @@
 "g25.search.placeholder" = "Lebensmittel suchen";
 "g25.barcode" = "Strichcode";
 "g25.food.barcode" = "Strichcode (freiwillig)";
-"g25.food.barcode.d" = "Scannst du diesen Strichcode, findet GainPlate zuerst dieses Lebensmittel, auch ohne Netz.";
+"g25.food.barcode.d" = "Scannst du diesen Strichcode, findet Kalorama zuerst dieses Lebensmittel, auch ohne Netz.";
 "g25.unknown.title" = "Code %@ ist unbekannt";
 "g25.unknown.create" = "Als eigenes Lebensmittel anlegen";
 "g25.unknown.label" = "Werte vom Etikett lesen";
-"g25.unknown.d" = "Einmal anlegen, danach erkennt GainPlate den Code sofort. Eine Portion mit Namen (z. B. „1 Riegel = 45 g“) wird gemerkt.";
+"g25.unknown.d" = "Einmal anlegen, danach erkennt Kalorama den Code sofort. Eine Portion mit Namen (z. B. „1 Riegel = 45 g“) wird gemerkt.";
 "g26.amount" = "Menge";
 "g26.amount.apply" = "Menge übernehmen";
 "g26.amount.d" = "Eine neue Menge rechnet alles neu: Kalorien, Makros, Spanne, Zutaten und weitere Nährwerte.";
@@ -2190,7 +2190,7 @@
 "g29.phase.resume" = "Wieder aufbauen";
 "g29.phase.resume.d" = "Zurück zum Überschuss für dein Tempo. Hat sich dein Verbrauch beim Halten verschoben, geht der Überschuss vom neuen Wert aus.";
 "g29.phase.maintain.underweight" = "Dein Gewicht liegt im Bereich Untergewicht. Sprich bitte mit einer Ärztin oder einem Arzt, bevor du es hältst.";
-"g29.phase.protected" = "Halten bietet GainPlate hier nicht an, damit deine Ziele nicht ohne Begleitung sinken. Eine Pause des Abgleichs geht jederzeit.";
+"g29.phase.protected" = "Halten bietet Kalorama hier nicht an, damit deine Ziele nicht ohne Begleitung sinken. Eine Pause des Abgleichs geht jederzeit.";
 "g29.lock" = "Ziel sperren";
 "g29.lock.d" = "Der Wochen-Abgleich ändert deine Ziele nie, solange die Sperre an ist. Er zeigt weiter, was Waage und Tagebuch sagen. Selbst ändern kannst du alles.";
 "g29.lock.since" = "Gesperrt seit %@";
@@ -2225,7 +2225,7 @@
 "priv9.steps" = "Sicherung, Export und Fehlerbericht sind eigene, bewusst ausgelöste Vorgänge. Vorher siehst du, was enthalten ist und wohin die Daten gehen. „Käufe wiederherstellen“ stellt kein Tagebuch wieder her.";
 "bk9.section" = "Sicherung";
 "bk9.create" = "Sicherung erstellen";
-"bk9.create.purpose" = "Wozu: alles in einer verschlüsselten Datei, um GainPlate auf einem neuen iPhone wieder einzulesen.";
+"bk9.create.purpose" = "Wozu: alles in einer verschlüsselten Datei, um Kalorama auf einem neuen iPhone wieder einzulesen.";
 "bk9.restore" = "Sicherung einlesen";
 "bk9.restore.purpose" = "Wozu: eine Sicherung auf diesem iPhone wiederherstellen. Ersetzt, was hier liegt.";
 "bk9.footer" = "Enthalten: Tagebuch, Gewichte, Körperdaten und Fortschrittsfotos, Favoriten, eigene Gerichte und Lebensmittel, Planungen, Ziele, Notizen und Einstellungen. Verschlüsselt mit deinem Passwort; ohne Passwort kann niemand sie öffnen, auch wir nicht. Die Datei geht nur dorthin, wohin du sie selbst teilst. Die Tabelle (CSV) ist zum Lesen, die Sicherung zum Wiederherstellen. „Käufe wiederherstellen“ stellt kein Tagebuch wieder her.";
@@ -2242,18 +2242,18 @@
 "bk9.summary.title" = "Sicherung vom %@";
 "bk9.summary" = "%1$d Mahlzeiten · %2$d Wiegungen · %3$d Fortschrittsfotos · %4$d weitere Einträge, dazu Ziele und Einstellungen.";
 "bk9.replace" = "Alles auf diesem iPhone ersetzen";
-"bk9.replace.confirm" = "Alles, was jetzt in GainPlate auf diesem iPhone liegt, wird durch die Sicherung ersetzt. Das lässt sich nicht rückgängig machen.";
+"bk9.replace.confirm" = "Alles, was jetzt in Kalorama auf diesem iPhone liegt, wird durch die Sicherung ersetzt. Das lässt sich nicht rückgängig machen.";
 "bk9.cancel" = "Abbrechen";
 "bk9.close" = "Fertig";
-"bk9.done" = "Eingelesen. Schließe GainPlate einmal ganz und öffne es neu, damit alle Ansichten frisch laden. Das Abo holst du über „Käufe wiederherstellen“.";
-"bk9.error.notBackup" = "Das ist keine GainPlate-Sicherung oder die Datei ist unvollständig. Auf diesem iPhone wurde nichts geändert.";
-"bk9.error.newer" = "Diese Sicherung stammt aus einer neueren GainPlate. Bitte aktualisiere die App zuerst. Nichts wurde geändert.";
+"bk9.done" = "Eingelesen. Schließe Kalorama einmal ganz und öffne es neu, damit alle Ansichten frisch laden. Das Abo holst du über „Käufe wiederherstellen“.";
+"bk9.error.notBackup" = "Das ist keine Kalorama-Sicherung oder die Datei ist unvollständig. Auf diesem iPhone wurde nichts geändert.";
+"bk9.error.newer" = "Diese Sicherung stammt aus einer neueren Kalorama. Bitte aktualisiere die App zuerst. Nichts wurde geändert.";
 "bk9.error.password" = "Passwort falsch oder Datei verändert. Auf diesem iPhone wurde nichts geändert.";
 "bk9.error.damaged" = "Die Sicherung ließ sich nicht lesen. Auf diesem iPhone wurde nichts geändert.";
 "bk9.error.weak" = "Das Passwort braucht mindestens %d Zeichen.";
 "bk9.error.read" = "Die Datei ließ sich nicht öffnen.";
 "care9.rem.dinner.gentle" = "Wie war dein Abendessen? Auch eine kleine Portion zählt.";
-"care9.siri.empty" = "Für heute liegen noch keine Werte vor. Öffne GainPlate, um einzutragen.";
+"care9.siri.empty" = "Für heute liegen noch keine Werte vor. Öffne Kalorama, um einzutragen.";
 "care9.siri.span" = "etwa %1$@ bis %2$@ kcal";
 "care9.siri.exact" = "%@ kcal";
 "care9.siri.calm" = "Heute eingetragen: %@.";
@@ -2301,11 +2301,11 @@
 "casc3.prog.perWeek" = "%@ je Woche";
 "casc3.prog.basis" = "Aus %d Wiegungen der letzten 4 Wochen, Tagesschwankungen geglättet.";
 "casc3.prog.noTrend" = "Noch kein belastbarer Trend";
-"casc3.prog.noTrend.d" = "Ab zwei Wiegungen zeigt GainPlate, wohin dein Gewicht geht.";
+"casc3.prog.noTrend.d" = "Ab zwei Wiegungen zeigt Kalorama, wohin dein Gewicht geht.";
 "casc3.prog.weightDetail" = "Gewicht im Detail";
 "casc3.prog.food" = "Essverlauf";
 "casc3.prog.more" = "Weitere Auswertungen";
-"casc3.check.purpose" = "Wann und warum GainPlate dein Ziel prüft.";
+"casc3.check.purpose" = "Wann und warum Kalorama dein Ziel prüft.";
 "casc3.check.settingsLink" = "Einstellungen zum Abgleich (in Plan)";
 "casc3.basis.open" = "Grundlage ansehen";
 "casc3.basis.title" = "Grundlage";
@@ -2332,13 +2332,13 @@
 "casc3.area.journey" = "Weg und Abzeichen";
 "casc3.area.journey.d" = "Etappen bis zum Ziel und was du schon geschafft hast.";
 "casc3.area.journey.c" = "Weg in Etappen, Abzeichen, Tage mit Einträgen";
-"casc3.energy.how" = "Wie GainPlate rechnet";
+"casc3.energy.how" = "Wie Kalorama rechnet";
 "casc3.energy.how.d" = "Quellen und Methoden, auch für den Verbrauch";
 "casc3.steps.connect" = "Schritte aus Apple Health";
 "casc3.steps.connect.d" = "Einschalten, um deine Schritte hier zu sehen";
 "casc3.bodySettings.title" = "Was verfolgt wird";
 "casc3.bodySettings.row" = "Apple Health, Maße, Zyklus und Fortschrittsfotos ein oder aus";
-"casc3.bodySettings.purpose" = "Wähle, was GainPlate über deinen Körper festhält. Alles ist freiwillig.";
+"casc3.bodySettings.purpose" = "Wähle, was Kalorama über deinen Körper festhält. Alles ist freiwillig.";
 "casc3.photos.toggle" = "Fortschrittsfotos";
 "casc3.photos.toggle.d" = "Ab Werk aus. Wenn du schon Fotos hast, bleiben sie sichtbar.";
 "casc3.streak.toggle" = "Serie zeigen";
@@ -2409,7 +2409,7 @@
 "plan3.fix.addHere" = "Eintragen";
 "plan3.fix.hourMenu.a11y" = "%@, Menü: hier eintragen oder Stunde kopieren";
 "plan3.fix.noDish.title" = "Kein passendes Gericht für: %@";
-"plan3.fix.noDish.reason" = "Grund: Du schließt %@ aus, und dafür hat GainPlate kein Gericht. Der Platz bleibt im Plan leer.";
+"plan3.fix.noDish.reason" = "Grund: Du schließt %@ aus, und dafür hat Kalorama kein Gericht. Der Platz bleibt im Plan leer.";
 "plan3.fix.noDish.filter" = "Filter ändern";
 "plan3.fix.noDish.own" = "Eigenes Gericht";
 "plan3.fix.review.goal" = "Weg zum Zielgewicht seit Planstart am %1$@ (%2$@ → %3$@): %4$@ %%";
@@ -2431,7 +2431,7 @@
 "plan3.page.edHelp" = "Unterstützung bei Essstörung";
 "plan3.page.edHelp.d" = "Beratungsstellen und Hilfe, wenn Essen schwerfällt.";
 "plan3.page.sources" = "Quellen und Methoden";
-"plan3.page.sources.d" = "Woher die Zahlen kommen und wie GainPlate rechnet.";
+"plan3.page.sources.d" = "Woher die Zahlen kommen und wie Kalorama rechnet.";
 "plan3.page.reminders" = "Erinnerungen";
 "plan3.page.reminders.d" = "Essen am Mittag und Abend, Wiegen einmal pro Woche, zu deinen Uhrzeiten und pausierbar. Aus, bis du sie einschaltest.";
 "plan3.page.health" = "Apple Health";
@@ -2471,7 +2471,7 @@
 "plan3.page.shopping" = "Einkaufsliste";
 "plan3.page.shopping.d" = "Alles für die Woche, zum Abhaken und Teilen.";
 "plan3.page.exclusions" = "Das esse ich nicht";
-"plan3.page.exclusions.d" = "Zutaten, die GainPlate nie vorschlägt.";
+"plan3.page.exclusions.d" = "Zutaten, die Kalorama nie vorschlägt.";
 "plan3.page.myFoods" = "Meine Lebensmittel und Gerichte";
 "plan3.page.myFoods.d" = "Favoriten, eigene Lebensmittel und Gerichte anlegen, ändern und ordnen. Beim Eintragen wählst du sie aus.";
 "plan3.page.foodFine" = "Feineinstellungen zum Essen";
@@ -2621,7 +2621,7 @@
 "prot4.help.link" = "Hilfe und Unterstützung";
 "prot4.widget.calm" = "Eintragen";
 "prot4.widget.lock" = "Zahlen auf dem Sperrbildschirm";
-"prot4.widget.lock.d" = "Ab Werk aus. Im Schutzfall und in der zahlenarmen Ansicht zeigen die Widgets von GainPlate und die Komplikationen der Apple Watch keine Kalorien- und Eiweißzahlen, keinen Mahlzeitnamen und keine Zahl der Gläser; der Knopf „Nochmal“ bleibt, ohne Namen. „+1 Glas“ gibt es im Schutzfall nicht, in der zahlenarmen Ansicht bleibt er, wenn Wasser an ist, ohne Zahl. Auf dem Sperrbildschirm des iPhones, im StandBy und auf dem Zifferblatt der Apple Watch zeigen sie Kalorien- und Eiweißzahlen nur, wenn du das hier einschaltest. Im StandBy blenden Widgets den Namen der Mahlzeit aus, die Zahl der Gläser nicht. Erkennt iOS den StandBy bei Tageslicht nicht, kann ein Widget dort Zahlen und den Namen der letzten Mahlzeit zeigen: Dann nimm die zahlenarme Ansicht. Die Live-Aktivität hat einen eigenen Schalter.";
+"prot4.widget.lock.d" = "Ab Werk aus. Im Schutzfall und in der zahlenarmen Ansicht zeigen die Widgets von Kalorama und die Komplikationen der Apple Watch keine Kalorien- und Eiweißzahlen, keinen Mahlzeitnamen und keine Zahl der Gläser; der Knopf „Nochmal“ bleibt, ohne Namen. „+1 Glas“ gibt es im Schutzfall nicht, in der zahlenarmen Ansicht bleibt er, wenn Wasser an ist, ohne Zahl. Auf dem Sperrbildschirm des iPhones, im StandBy und auf dem Zifferblatt der Apple Watch zeigen sie Kalorien- und Eiweißzahlen nur, wenn du das hier einschaltest. Im StandBy blenden Widgets den Namen der Mahlzeit aus, die Zahl der Gläser nicht. Erkennt iOS den StandBy bei Tageslicht nicht, kann ein Widget dort Zahlen und den Namen der letzten Mahlzeit zeigen: Dann nimm die zahlenarme Ansicht. Die Live-Aktivität hat einen eigenen Schalter.";
 "prot4.siri.none" = "Heute ist noch nichts eingetragen.";
 "prot4.siri.one" = "Heute ist eine Mahlzeit eingetragen.";
 "prot4.siri.meals" = "Heute sind %d Mahlzeiten eingetragen.";
@@ -2724,8 +2724,8 @@
 "book4.conflict.adjustSum" = "Summe anpassen";
 "book4.conflict.replaceSum" = "Summe durch einzelne Einträge ersetzen";
 "book4.cam.title" = "Kamera ist aus";
-"book4.cam.body" = "GainPlate darf die Kamera nicht nutzen. Du kannst sie in den Einstellungen erlauben, ohne Foto eintragen oder ein Foto aus der Mediathek nehmen.";
-"book4.cam.scanner.body" = "Zum Scannen braucht GainPlate die Kamera. Du kannst sie erlauben oder die Nummer unter dem Strichcode eintippen.";
+"book4.cam.body" = "Kalorama darf die Kamera nicht nutzen. Du kannst sie in den Einstellungen erlauben, ohne Foto eintragen oder ein Foto aus der Mediathek nehmen.";
+"book4.cam.scanner.body" = "Zum Scannen braucht Kalorama die Kamera. Du kannst sie erlauben oder die Nummer unter dem Strichcode eintippen.";
 "book4.cam.settings" = "In Einstellungen erlauben";
 "book4.cam.without" = "Ohne Foto eintragen";
 "book4.cam.library" = "Foto aus der Mediathek";
@@ -2964,7 +2964,7 @@
 "own4.ger.reorder" = "Zum Ordnen eine Zutat gedrückt halten und ziehen.";
 "own4.ger.source" = "Quelle";
 "own4.ger.addLink" = "Quelle hinzufügen (Link)";
-"own4.ger.addLink.d" = "Merkt sich nur den Link, z. B. zum Rezept. Zutaten liest GainPlate daraus nicht.";
+"own4.ger.addLink.d" = "Merkt sich nur den Link, z. B. zum Rezept. Zutaten liest Kalorama daraus nicht.";
 "own4.share.menu" = "Als Datei teilen";
 "own4.share.title" = "Als Datei teilen";
 "own4.share.preview" = "Das steht in der Datei";
@@ -2982,7 +2982,7 @@
 "own4.share.p.ingredient" = "%1$@ · %2$@ g";
 "own4.share.p.ingredientValues" = "%1$@ · %2$@ g · %3$@ kcal";
 "own4.step.planned.d" = "Gegessen eintragen. „Entfällt“ steht im Tagebuch.";
-"own4.start.title" = "Willkommen bei GainPlate";
+"own4.start.title" = "Willkommen bei Kalorama";
 "own4.start.purpose" = "Essen eintragen, sehen, wo dein Tag steht, und prüfen, ob dein Gewicht sich bewegt.";
 "own4.start.new" = "Neu starten";
 "own4.start.restore" = "Vorhandene Sicherung einlesen";
@@ -2996,7 +2996,7 @@
 "own4.restore.purpose.first" = "Wähle deine Sicherungsdatei, z. B. aus „Dateien“ oder per AirDrop. Danach siehst du, was darin ist, bevor etwas übernommen wird.";
 "own4.restore.purpose.running" = "Wähle eine Sicherungsdatei. Du siehst zuerst, was darin ist. Erst „Ersetzen“ ändert etwas auf diesem iPhone.";
 "own4.restore.pick" = "Datei wählen";
-"own4.restore.pick.d" = "Sicherungen heißen z. B. „GainPlate-2026-11-30.gainplate-backup“.";
+"own4.restore.pick.d" = "Sicherungen heißen z. B. „Kalorama-2026-11-30.gainplate-backup“.";
 "own4.restore.unlock.title" = "Sicherung entsperren";
 "own4.restore.unlock" = "Entsperren und prüfen";
 "own4.restore.unlock.d" = "Das Passwort hast du beim Erstellen der Sicherung gewählt. Beim Prüfen wird noch nichts geändert.";
@@ -3069,7 +3069,7 @@
 "pay5.weekly.own" = "Dein Tagesziel kannst du jederzeit selbst unter Plan ändern.";
 "pay5.weekly.more" = "Vorschlag zum Ziel";
 "pay5.f.photoEstimate" = "Foto-Schätzung";
-"pay5.f.photoEstimate.d" = "Teller fotografieren, GainPlate schätzt Kalorien und Eiweiß als Circa-Zahl mit Begründung.";
+"pay5.f.photoEstimate.d" = "Teller fotografieren, Kalorama schätzt Kalorien und Eiweiß als Circa-Zahl mit Begründung.";
 "pay5.f.photoEstimate.ex" = "Nudeln mit Hähnchen: 610–780 kcal und 38–46 g Eiweiß, mittel sicher, weil die Soße schwer zu sehen ist. Du kannst jede Zutat berichtigen.";
 "pay5.f.textEstimate" = "Text-Schätzung";
 "pay5.f.textEstimate.d" = "Kurz beschreiben statt fotografieren.";
@@ -3113,9 +3113,9 @@
 "dec5.exp.note.experienced.gain" = "Weil du schon lange trainierst: 2,0 g Eiweiß je kg statt 1,8 g.";
 "dec5.steps.title" = "Schritte";
 "dec5.steps.toggle" = "Schritte berücksichtigen";
-"dec5.steps.d" = "Ab Werk aus. Wenn an: Solange Waage und Tagebuch noch nicht reichen, schätzt GainPlate deinen Verbrauch mit der Aktivität aus deinen Schritten der letzten 14 Tage statt aus dem Fragebogen. Es gibt nie eine Gutschrift für einzelne Tage („Schritte zurückessen“). Gerechnet auf diesem iPhone.";
-"dec5.steps.protected" = "Wegen deiner Angaben beim Start rechnet GainPlate hier ohne Schritte.";
-"dec5.steps.needHealth" = "Dafür braucht GainPlate die Schritte aus Apple Health. Bis dahin gilt die Aktivität aus dem Fragebogen.";
+"dec5.steps.d" = "Ab Werk aus. Wenn an: Solange Waage und Tagebuch noch nicht reichen, schätzt Kalorama deinen Verbrauch mit der Aktivität aus deinen Schritten der letzten 14 Tage statt aus dem Fragebogen. Es gibt nie eine Gutschrift für einzelne Tage („Schritte zurückessen“). Gerechnet auf diesem iPhone.";
+"dec5.steps.protected" = "Wegen deiner Angaben beim Start rechnet Kalorama hier ohne Schritte.";
+"dec5.steps.needHealth" = "Dafür braucht Kalorama die Schritte aus Apple Health. Bis dahin gilt die Aktivität aus dem Fragebogen.";
 "dec5.steps.toHealth" = "Schritte aus Apple Health lesen";
 "dec5.steps.now" = "Schnitt der letzten 14 Tage: %@ Schritte. Damit rechnet die Schätzung mit Aktivität %@.";
 "dec5.ahead.title" = "Ziel vorausdenken";
@@ -3123,8 +3123,8 @@
 "dec5.ahead.d" = "Ab Werk aus. Beim Zunehmen steigt dein Verbrauch mit dem Gewicht. Wenn an: Schlägt der Wochen-Abgleich mehr vor, plant er diesen Anstieg für die nächsten vier Wochen schon mit ein, meist 10 bis 40 kcal. Du siehst den Anteil im Vorschlag. Nie beim Halten oder Definieren.";
 "dec5.ahead.d.off" = "Ab Werk aus. Beim Zunehmen steigt dein Verbrauch mit dem Gewicht. Wenn an: Schlägt der Wochen-Abgleich mehr vor, plant er diesen Anstieg für die nächsten vier Wochen schon mit ein, meist 10 bis 40 kcal. Du siehst den Anteil im Vorschlag. Nie beim Halten.";
 "dec5.ahead.now" = "Bei deinem Tempo sind das etwa %@ kcal mehr in einem Vorschlag zum Erhöhen.";
-"dec5.ahead.inactive" = "Gerade ohne Wirkung: Beim Halten und Definieren denkt GainPlate nicht voraus.";
-"dec5.ahead.inactive.off" = "Gerade ohne Wirkung: Beim Halten denkt GainPlate nicht voraus.";
+"dec5.ahead.inactive" = "Gerade ohne Wirkung: Beim Halten und Definieren denkt Kalorama nicht voraus.";
+"dec5.ahead.inactive.off" = "Gerade ohne Wirkung: Beim Halten denkt Kalorama nicht voraus.";
 "dec5.weekly.ahead" = "Darin enthalten: %@ kcal vorausgedacht für die nächsten vier Wochen.";
 "dec5.floor.title" = "Untergrenze";
 "dec5.floor.purpose" = "Wozu: Dein Ziel geht nie unter diese Grenze, egal was ein Vorschlag sagt.";
@@ -3149,7 +3149,7 @@
 "dec5.define.preview" = "Ziel in dieser Zeit";
 "dec5.define.previewValue" = "≈ %@ kcal (Erhalt ≈ %@ kcal)";
 "dec5.define.limits" = "Höchstens 6 Wochen und höchstens 300 kcal unter deinem Erhalt, nie unter deiner Untergrenze. Der Wochen-Abgleich schlägt in dieser Zeit nie weniger vor.";
-"dec5.define.manual" = "Du legst deine Ziele im Programm selbst fest. GainPlate ändert sie beim Definieren nicht; der Wochen-Abgleich misst nur gegen das kleine Minus.";
+"dec5.define.manual" = "Du legst deine Ziele im Programm selbst fest. Kalorama ändert sie beim Definieren nicht; der Wochen-Abgleich misst nur gegen das kleine Minus.";
 "dec5.define.locked" = "Dein Ziel ist gesperrt. Löse zuerst die Sperre, wenn du definieren willst.";
 "dec5.define.start" = "Definieren beginnen";
 "dec5.define.now" = "Gerade: definieren, noch %d Tage. Danach geht es zurück zum Aufbau.";
@@ -3157,21 +3157,21 @@
 "dec5.define.back" = "Zurück zum Aufbau";
 "dec5.define.back.d" = "Du kannst jederzeit zurück: Dein Aufbau-Ziel von vorher gilt dann wieder.";
 "dec5.define.over" = "Die geplante Zeit ist um. Mit einem Tipp gilt wieder dein Aufbau-Ziel von vorher.";
-"dec5.weekly.defineEnded" = "Deine Zeit zum Definieren ist um. GainPlate schlägt kein neues Ziel vor, sondern bringt dich zurück zum Aufbau.";
+"dec5.weekly.defineEnded" = "Deine Zeit zum Definieren ist um. Kalorama schlägt kein neues Ziel vor, sondern bringt dich zurück zum Aufbau.";
 "dec5.history.defineLine" = "Kurz definieren begonnen";
 "dec5.quick.alcoholWhere" = "Alkohol als eigenes Feld schaltest du unter Plan › App und Daten › Eintragen ein.";
 "s2.dec5.quick.alcoholWhere" = "Alkohol als eigenes Feld schaltest du unter Profil › Ich › Einstellungen › Weitere Einstellungen › Eintragen ein.";
 "dec5.name.greeting" = "Hallo, %@";
 "dec5.name.placeholder" = "Dein Vorname (freiwillig)";
 "dec5.name.remove" = "Name entfernen";
-"dec5.name.footer" = "Nur für die Anrede auf „Heute“. GainPlate speichert den Namen auf diesem iPhone, sendet ihn nie zur Auswertung und schreibt ihn nicht in den Export. Enthalten ist er in deiner eigenen Sicherungsdatei und, wenn sie an ist, in der iCloud- oder Computer-Sicherung deines iPhones.";
+"dec5.name.footer" = "Nur für die Anrede auf „Heute“. Kalorama speichert den Namen auf diesem iPhone, sendet ihn nie zur Auswertung und schreibt ihn nicht in den Export. Enthalten ist er in deiner eigenen Sicherungsdatei und, wenn sie an ist, in der iCloud- oder Computer-Sicherung deines iPhones.";
 "z2s.name.title" = "Wie dürfen wir dich nennen?";
 "z2s.name.sub" = "Dein Vorname steht dann über deinem Plan. Das ist freiwillig.";
 "z2s.name.placeholder" = "Vorname";
-"z2s.name.privacy" = "GainPlate speichert deinen Vornamen auf diesem iPhone und sendet ihn nie zur Auswertung. Er steht nicht im Export. Enthalten ist er in deiner eigenen Sicherungsdatei und, wenn sie an ist, in der iCloud- oder Computer-Sicherung deines iPhones.";
+"z2s.name.privacy" = "Kalorama speichert deinen Vornamen auf diesem iPhone und sendet ihn nie zur Auswertung. Er steht nicht im Export. Enthalten ist er in deiner eigenen Sicherungsdatei und, wenn sie an ist, in der iCloud- oder Computer-Sicherung deines iPhones.";
 "dec5.area.logging" = "Eintragen";
 "dec5.page.profileName" = "Dein Name";
-"dec5.page.profileName.d" = "Wie GainPlate dich auf „Heute“ anspricht. Freiwillig.";
+"dec5.page.profileName.d" = "Wie Kalorama dich auf „Heute“ anspricht. Freiwillig.";
 "dec5.page.logSettings" = "Eintragen";
 "dec5.page.logSettings.d" = "Welche Felder du beim Eintragen siehst, dazu Test-Funktionen fürs Foto.";
 "dec5.log.alcohol" = "Alkohol";
@@ -3387,15 +3387,15 @@
 "alltag.settings.stepGoal" = "Schrittziel anzeigen";
 "alltag.settings.note" = "Ziele sind nur eine Anzeige, ohne Erinnerungen. Wasser und Schritte werden auf diesem iPhone gespeichert und nicht gesendet.";
 "intent.log.title" = "Essen eintragen";
-"intent.log.description" = "Öffnet GainPlate mit dem Blatt zum Eintragen.";
+"intent.log.description" = "Öffnet Kalorama mit dem Blatt zum Eintragen.";
 "intent.log.short" = "Essen eintragen";
 "intent.weight.title" = "Gewicht eintragen";
-"intent.weight.description" = "Öffnet GainPlate zum Eintragen des Gewichts.";
+"intent.weight.description" = "Öffnet Kalorama zum Eintragen des Gewichts.";
 "intent.weight.short" = "Gewicht eintragen";
 "intent.water.title" = "Glas Wasser eintragen";
-"intent.water.description" = "Trägt in GainPlate ein Glas Wasser für heute ein.";
+"intent.water.description" = "Trägt in Kalorama ein Glas Wasser für heute ein.";
 "intent.water.short" = "Wasser eintragen";
-"intent.water.off" = "Wasser ist in GainPlate aus. Du kannst es unter Fortschritt, Alltag einschalten.";
+"intent.water.off" = "Wasser ist in Kalorama aus. Du kannst es unter Fortschritt, Alltag einschalten.";
 "intent.water.done" = "Eingetragen. Heute %d Gläser.";
 
 /* Gegenlesen Aufgaben-2 (astra2): G-44, Foto-Beleg, Andere Menge, Schutz-Kopf */
@@ -3431,8 +3431,8 @@
 "gp131.entry.portionNote" = "1 Portion ist die Menge beim Öffnen dieses Eintrags.";
 "gp131.entry.apply" = "Menge übernehmen";
 "astra2.phase.plan" = "Dein Plan";
-"astra2.plan.protected.lowBMI" = "Dein Gewicht liegt gerade deutlich unter dem Normalbereich. Darum bewertet GainPlate hier weder Gewicht noch Tempo und schlägt kein neues Ziel vor. Bitte besprich dein Ziel mit einer Ärztin oder einem Arzt.";
-"astra2.plan.protected.ed" = "Wegen deiner Angaben beim Start bewertet GainPlate hier weder Gewicht noch Tempo und schlägt kein neues Ziel vor. Änderungen am Ziel sprich bitte vorher mit deinem Behandlungsteam ab.";
+"astra2.plan.protected.lowBMI" = "Dein Gewicht liegt gerade deutlich unter dem Normalbereich. Darum bewertet Kalorama hier weder Gewicht noch Tempo und schlägt kein neues Ziel vor. Bitte besprich dein Ziel mit einer Ärztin oder einem Arzt.";
+"astra2.plan.protected.ed" = "Wegen deiner Angaben beim Start bewertet Kalorama hier weder Gewicht noch Tempo und schlägt kein neues Ziel vor. Änderungen am Ziel sprich bitte vorher mit deinem Behandlungsteam ab.";
 "astra2.shot.d.meal" = "Pizza Margherita";
 
 /* Tiefensensor (Test), Entscheidung 2.12.2026: ab Werk aus (DepthSensor.swift) */
@@ -3493,7 +3493,7 @@
 "app6.none" = "Keine Angabe";
 "app6.easy" = "Ging leicht";
 "app6.hard" = "Ging schwer";
-"app6.footer" = "Freiwillig und nur auf diesem iPhone. Nach einigen leichten Mahlzeiten um ähnliche Uhrzeiten schlägt GainPlate unter Erinnerungen eine passende Zeit vor.";
+"app6.footer" = "Freiwillig und nur auf diesem iPhone. Nach einigen leichten Mahlzeiten um ähnliche Uhrzeiten schlägt Kalorama unter Erinnerungen eine passende Zeit vor.";
 "app6.suggest.header" = "Deine leichten Zeiten";
 "app6.suggest.lunch" = "Mittags ging es bei dir oft gegen %@ leicht (%@ Mahlzeiten). Erinnerung auf diese Zeit legen?";
 "app6.suggest.dinner" = "Abends ging es bei dir oft gegen %@ leicht (%@ Mahlzeiten). Erinnerung auf diese Zeit legen?";
@@ -3642,7 +3642,7 @@
 "dislike.header" = "Einzelne Zutaten, die du nicht magst";
 "dislike.footer" = "Der Wochenplan meidet Gerichte mit diesen Zutaten, solange noch ein anderes passt. Eine Mahlzeit fällt deswegen nie weg, und ein selbst getauschtes Gericht bleibt.";
 "rest6.button" = "Rest fotografieren";
-"rest6.footer" = "Nach dem Essen den Rest auf dem Teller fotografieren: GainPlate schätzt den Rest und stellt den gegessenen Anteil ein. Zählt als eine Foto-Schätzung.";
+"rest6.footer" = "Nach dem Essen den Rest auf dem Teller fotografieren: Kalorama schätzt den Rest und stellt den gegessenen Anteil ein. Zählt als eine Foto-Schätzung.";
 "rest6.premium" = "Rest fotografieren gehört zu Premium, wie jede Foto-Schätzung. Den Anteil kannst du oben jederzeit selbst wählen.";
 "rest6.cap" = "Für heute sind die Foto-Schätzungen aufgebraucht. Den Anteil kannst du oben selbst wählen.";
 "rest6.failed" = "Der Rest ließ sich nicht schätzen. Wähle den Anteil oben selbst.";
@@ -3676,15 +3676,15 @@
 "all1.goal.capped" = "Das Zielgewicht wurde auf BMI 18,5 begrenzt, damit Abnehmen gesund bleibt.";
 
 /* Alle drei Ziele (3.12.2026) */
-"all1.weekly.fastLoss" = "Du nimmst gerade schneller ab als 1 % deines Gewichts pro Woche. Darum hebt GainPlate dein Tagesziel an. Sprich bitte mit deiner Ärztin oder deinem Arzt, wenn das so bleibt.";
+"all1.weekly.fastLoss" = "Du nimmst gerade schneller ab als 1 % deines Gewichts pro Woche. Darum hebt Kalorama dein Tagesziel an. Sprich bitte mit deiner Ärztin oder deinem Arzt, wenn das so bleibt.";
 "all1.q.health.title" = "Trifft etwas davon auf dich zu?";
 "all1.q.health.sub" = "Schwangerschaft oder Stillzeit, Diabetes mit Medikamenten, eine Herz- oder Nierenerkrankung, eine Operation in den letzten Wochen.";
 "all1.q.health.none" = "Nichts davon";
 "all1.q.health.applies" = "Etwas davon trifft zu";
 "all1.lose.doctor" = "Abnehmen ersetzt keine ärztliche Beratung. Bei Beschwerden, Vorerkrankungen oder Fragen sprich mit deiner Ärztin oder deinem Arzt.";
-"all1.lose.health.flagged" = "Wegen deiner Angabe bietet GainPlate Abnehmen hier nicht an. Sprich mit deiner Ärztin oder deinem Arzt. Halten geht jederzeit.";
+"all1.lose.health.flagged" = "Wegen deiner Angabe bietet Kalorama Abnehmen hier nicht an. Sprich mit deiner Ärztin oder deinem Arzt. Halten geht jederzeit.";
 "all1.lose.health.change" = "Angabe ändern";
-"all1.lose.age" = "Ab 65 bietet GainPlate Abnehmen hier nicht an. Sprich mit deiner Ärztin oder deinem Arzt. Halten geht jederzeit.";
+"all1.lose.age" = "Ab 65 bietet Kalorama Abnehmen hier nicht an. Sprich mit deiner Ärztin oder deinem Arzt. Halten geht jederzeit.";
 "all1.under.title" = "An mehreren Tagen sehr wenig";
 "all1.under.d" = "An einigen Tagen dieser Woche lag dein Eintrag unter deiner Untergrenze. Das kann viele Gründe haben. Wenn dir das Essen gerade schwerfällt, kann Halten entlasten, und Hilfe ist nah.";
 "all1.under.help" = "Hilfe und Unterstützung";
@@ -3707,7 +3707,7 @@
 "all1.g29.purpose" = "Hier legst du fest, ob du aufbaust, dein Gewicht hältst, für kurze Zeit definierst oder abnimmst, und ob der Wochen-Abgleich deine Ziele ändern darf.";
 "all1.ended.title" = "Abnehmen beendet";
 "all1.ended.goal" = "Dein Gewichtstrend ist an deinem Zielgewicht angekommen. Ab jetzt ist dein Ziel „Gewicht halten“, ohne Minus beim Essen.";
-"all1.ended.floor" = "Dein Gewichtstrend liegt an der Untergrenze, die GainPlate fürs Abnehmen setzt. Ab jetzt ist dein Ziel „Gewicht halten“, ohne Minus beim Essen. Bei Fragen sprich mit deiner Ärztin oder deinem Arzt.";
+"all1.ended.floor" = "Dein Gewichtstrend liegt an der Untergrenze, die Kalorama fürs Abnehmen setzt. Ab jetzt ist dein Ziel „Gewicht halten“, ohne Minus beim Essen. Bei Fragen sprich mit deiner Ärztin oder deinem Arzt.";
 "all1.ended.change" = "Ziel, Tempo und Tagesziel kannst du jederzeit im Plan ansehen und ändern.";
 "all1.ended.ok" = "Verstanden";
 
@@ -3768,7 +3768,7 @@
 "step.leansoyoat.3" = "Kurz quellen lassen und umrühren.";
 
 /* Alle drei Ziele (3.12.2026) */
-"all1.weekly.raised" = "Darum hat GainPlate dein Tagesziel um %1$@ kcal auf %2$@ kcal angehoben.";
+"all1.weekly.raised" = "Darum hat Kalorama dein Tagesziel um %1$@ kcal auf %2$@ kcal angehoben.";
 "all1.weekly.raised.change" = "Das ist eine Schutzregel beim Abnehmen. Ziel und Tempo kannst du jederzeit im Plan ansehen und ändern.";
 
 /* Alle drei Ziele (3.12.2026) */
@@ -3876,7 +3876,7 @@
 "p2.nutriscore.short" = "Nutri-Score %@";
 "p2.nutriscore.footer" = "Der Nutri-Score (A bis E) bewertet die Zusammensetzung je 100 g, berechnet von Open Food Facts. Er sagt nichts darüber, ob ein Lebensmittel zu deinem Ziel passt.";
 "p2.off.button" = "Bei Open Food Facts ergänzen oder Fehler melden";
-"p2.off.footer" = "Öffnet die Seite dieses Produkts bei Open Food Facts in Safari. Dort kannst du fehlende Angaben ergänzen oder einen Fehler melden, mit einem eigenen Konto bei Open Food Facts. GainPlate hat dafür keinen eigenen Server.";
+"p2.off.footer" = "Öffnet die Seite dieses Produkts bei Open Food Facts in Safari. Dort kannst du fehlende Angaben ergänzen oder einen Fehler melden, mit einem eigenen Konto bei Open Food Facts. Kalorama hat dafür keinen eigenen Server.";
 "p2.ai.title" = "Lebensmittel aus Fotos";
 "p2.ai.tip" = "Zuerst die Vorderseite der Packung, danach das Nährwert-Etikett. Nah heran, Schrift gut lesbar, ohne Spiegelung.";
 "p2.ai.step1" = "Lese Name und Etikett …";
@@ -4396,14 +4396,14 @@
 "p8.q.protein.less.sub" = "Wenn dir viel Eiweiß schwerfällt";
 /* Paket P8 Ende */
 /* Paket P9 Anfang (neue Texte nur zwischen diesen Zeilen) */
-"p9.weekly.falling" = "Dein Gewicht sinkt seit mindestens zwei Wochen schneller als 0,5 % deines Gewichts pro Woche, obwohl Abnehmen nicht dein Ziel ist. Darum hebt GainPlate dein Tagesziel an. Wenn du dir das nicht erklären kannst, sprich bitte mit deiner Ärztin oder deinem Arzt.";
+"p9.weekly.falling" = "Dein Gewicht sinkt seit mindestens zwei Wochen schneller als 0,5 % deines Gewichts pro Woche, obwohl Abnehmen nicht dein Ziel ist. Darum hebt Kalorama dein Tagesziel an. Wenn du dir das nicht erklären kannst, sprich bitte mit deiner Ärztin oder deinem Arzt.";
 "p9.weekly.raised.change" = "Das ist eine Schutzregel für alle Ziele. Sie gilt auch, wenn dein Ziel gesperrt oder der Abgleich pausiert ist. Dein Tagesziel kannst du jederzeit im Plan ansehen und ändern.";
 "p9.weekly.protectedFalling" = "Dein Gewicht sinkt gerade deutlich. Bitte besprich das bald mit deiner Ärztin, deinem Arzt oder deinem Behandlungsteam.";
 "p9.notice.title" = "Schutzregel angewendet";
-"p9.notice.underBMI" = "Dein Zielgewicht lag unter einem BMI von 18,5. GainPlate hat es auf die niedrigste gesunde Grenze für deine Größe gesetzt.";
-"p9.notice.belowCurrent" = "GainPlate hat dein Zielgewicht geändert. Der Grund: Wegen deiner Angaben beim Start liegt dein Zielgewicht nie unter deinem aktuellen Gewicht.";
+"p9.notice.underBMI" = "Dein Zielgewicht lag unter einem BMI von 18,5. Kalorama hat es auf die niedrigste gesunde Grenze für deine Größe gesetzt.";
+"p9.notice.belowCurrent" = "Kalorama hat dein Zielgewicht geändert. Der Grund: Wegen deiner Angaben beim Start liegt dein Zielgewicht nie unter deinem aktuellen Gewicht.";
 "p9.notice.defineEnded" = "Dein Gewichtstrend liegt unter einem BMI von 18,5. Darum ist das Definieren beendet, und dein Plan ist wieder beim Aufbau, ohne Minus beim Essen.";
-"p9.notice.lowBMI" = "Dein Gewichtstrend liegt unter einem BMI von 17,5. GainPlate schlägt darum keine neuen Ziele mehr vor. Bitte besprich Änderungen mit deiner Ärztin oder deinem Arzt.";
+"p9.notice.lowBMI" = "Dein Gewichtstrend liegt unter einem BMI von 17,5. Kalorama schlägt darum keine neuen Ziele mehr vor. Bitte besprich Änderungen mit deiner Ärztin oder deinem Arzt.";
 "p9.notice.change" = "Ziel und Tagesziel kannst du jederzeit im Plan ansehen.";
 "p9.goal.underBMI" = "Ein Zielgewicht unter einem BMI von 18,5 ist nicht möglich.";
 "p9.goal.belowCurrent" = "Wegen deiner Angaben beim Start liegt das Zielgewicht nicht unter deinem aktuellen Gewicht.";
@@ -4412,13 +4412,13 @@
 "p9.fat.purpose" = "Hier steht dein Körperfett, wenn du es selbst einträgst.";
 "p9.fat.empty" = "Noch kein Wert eingetragen.";
 "p9.notice.handEnded" = "Dein Gewichtstrend liegt unter einem BMI von 18,5. Darum liegt dein selbst gesetztes Tagesziel jetzt nicht mehr unter deinem geschätzten Verbrauch. Bei Fragen sprich mit deiner Ärztin oder deinem Arzt.";
-"p9.notice.handNotAllowed" = "Dein selbst gesetztes Tagesziel lag mehr als 10 Prozent unter deinem geschätzten Verbrauch. Unter einem BMI von 20 setzt GainPlate kein größeres Minus beim Essen, darum liegt es jetzt an dieser Grenze.";
-"p9.notice.handCapped" = "Dein selbst gesetztes Tagesziel lag weiter unter deinem geschätzten Verbrauch, als GainPlate beim Abnehmen erlaubt. Darum hat GainPlate es auf diese Grenze angehoben.";
+"p9.notice.handNotAllowed" = "Dein selbst gesetztes Tagesziel lag mehr als 10 Prozent unter deinem geschätzten Verbrauch. Unter einem BMI von 20 setzt Kalorama kein größeres Minus beim Essen, darum liegt es jetzt an dieser Grenze.";
+"p9.notice.handCapped" = "Dein selbst gesetztes Tagesziel lag weiter unter deinem geschätzten Verbrauch, als Kalorama beim Abnehmen erlaubt. Darum hat Kalorama es auf diese Grenze angehoben.";
 "p9.notice.handProtected" = "Dein selbst gesetztes Tagesziel lag unter deinem geschätzten Verbrauch. Wegen deiner Angaben beim Start liegt es jetzt bei deinem Verbrauch. Besprich Änderungen bitte mit deiner Ärztin, deinem Arzt oder deinem Behandlungsteam.";
 "p9.notice.handHealth" = "Dein selbst gesetztes Tagesziel lag mehr als 10 Prozent unter deinem geschätzten Verbrauch. Das gilt wie Abnehmen, und dafür fehlt die kurze Gesundheitsfrage, oder deine Antwort oder dein Alter lassen es nicht zu. Darum liegt es jetzt an dieser Grenze.";
-"p9.notice.handLeeway" = "Dein selbst gesetztes Tagesziel lag mehr als 10 Prozent unter deinem geschätzten Verbrauch. Das wäre Abnehmen, und das bietet GainPlate noch nicht an. Darum hat GainPlate es einmal auf diese Grenze angehoben.";
+"p9.notice.handLeeway" = "Dein selbst gesetztes Tagesziel lag mehr als 10 Prozent unter deinem geschätzten Verbrauch. Das wäre Abnehmen, und das bietet Kalorama noch nicht an. Darum hat Kalorama es einmal auf diese Grenze angehoben.";
 "p9.notice.defineOff" = "Definieren ist im Moment ausgeschaltet. Dein Plan ist zurück beim Aufbau mit deinem früheren Tagesziel.";
-"p9.program.leeway" = "Dein Tagesziel kann bis zu 10 Prozent unter deinem geschätzten Verbrauch liegen. Weiter darunter wäre Abnehmen, und das bietet GainPlate noch nicht an.";
+"p9.program.leeway" = "Dein Tagesziel kann bis zu 10 Prozent unter deinem geschätzten Verbrauch liegen. Weiter darunter wäre Abnehmen, und das bietet Kalorama noch nicht an.";
 "p9.program.protected" = "Wegen deiner Angaben beim Start liegt dein Tagesziel nicht unter deinem geschätzten Verbrauch.";
 "p9.program.healthIntro" = "Dein Tagesziel kann bis zu 10 Prozent unter deinem geschätzten Verbrauch liegen. Weiter darunter wäre Abnehmen, dafür zuerst eine kurze Frage.";
 "p9.program.released" = "Liegt dein Tagesziel mehr als 10 Prozent unter deinem geschätzten Verbrauch, gelten dieselben Grenzen wie beim Abnehmen.";
@@ -4442,8 +4442,8 @@
 "recomp.switch" = "Zu Körperumbau wechseln";
 "recomp.end" = "Nur halten";
 "recomp.end.d" = "Deine Ziele bleiben, wie sie sind. Eiweiß und Maße stehen dann nur nicht mehr vorne.";
-"recomp.protein" = "Eiweiß geht auf die höhere Stufe, die GainPlate auch bei mehr als 2 Jahren Training nutzt (2,0 g je kg). Ändern kannst du es jederzeit unter „Tagesziele“.";
-"recomp.protein.kept" = "Eiweiß bleibt wie beim Halten. Wenn bei der Frage zu Schwangerschaft und Erkrankungen etwas zutrifft, sie offen ist oder dein BMI bei 30 oder höher liegt, erhöht GainPlate es nicht von selbst. Ändern kannst du es jederzeit unter „Tagesziele“.";
+"recomp.protein" = "Eiweiß geht auf die höhere Stufe, die Kalorama auch bei mehr als 2 Jahren Training nutzt (2,0 g je kg). Ändern kannst du es jederzeit unter „Tagesziele“.";
+"recomp.protein.kept" = "Eiweiß bleibt wie beim Halten. Wenn bei der Frage zu Schwangerschaft und Erkrankungen etwas zutrifft, sie offen ist oder dein BMI bei 30 oder höher liegt, erhöht Kalorama es nicht von selbst. Ändern kannst du es jederzeit unter „Tagesziele“.";
 "recomp.history" = "Ab hier Körperumbau";
 "recomp.progress.title" = "Maße und Fotos";
 "recomp.progress.open" = "Körper ansehen";
@@ -4610,7 +4610,7 @@
 "np11.source.corrected" = "Von dir berichtigte Werte, auf diesem iPhone und in deiner Sicherung.";
 "np11.source.own" = "Deine eigenen Werte, auf die gewählte Menge umgerechnet.";
 "np11.unknown.title" = "Diesen Code kennen wir noch nicht";
-"np11.unknown.body" = "Lies die Werte vom Etikett ab oder leg das Lebensmittel von Hand an. Danach erkennt GainPlate den Code sofort.";
+"np11.unknown.body" = "Lies die Werte vom Etikett ab oder leg das Lebensmittel von Hand an. Danach erkennt Kalorama den Code sofort.";
 "np11.unknown.code" = "Code %@";
 "np11.offline.title" = "Keine Verbindung";
 "np11.offline.body" = "Ohne Netz kann das Produkt nicht nachgeschlagen werden. Versuch es gleich noch einmal oder leg es von Hand an.";
@@ -4630,10 +4630,10 @@
 "pd1.sex" = "Geschlecht";
 "pd1.birthYear" = "Geburtsjahr";
 "pd1.height" = "Größe";
-"pd1.footer" = "Daraus rechnet GainPlate deinen Grundumsatz. Dein Ziel, dein Tempo und dein Zielgewicht bleiben. Dein Gewicht trägst du beim Wiegen ein.";
+"pd1.footer" = "Daraus rechnet Kalorama deinen Grundumsatz. Dein Ziel, dein Tempo und dein Zielgewicht bleiben. Dein Gewicht trägst du beim Wiegen ein.";
 "pd1.save" = "Speichern";
 "pd1.saved" = "Gespeichert. Dein Plan ist mit den neuen Angaben neu gerechnet.";
-"pd1.underAge" = "GainPlate ist für Erwachsene ab 18 Jahren. Bitte wähle dein richtiges Geburtsjahr.";
+"pd1.underAge" = "Kalorama ist für Erwachsene ab 18 Jahren. Bitte wähle dein richtiges Geburtsjahr.";
 "pd1.heightRange" = "Bitte gib eine Größe zwischen 140 und 220 cm an.";
 "pd1.name" = "Name";
 "pd1.reanswer" = "Fragen neu beantworten";
@@ -4702,7 +4702,7 @@
 "gp123.range.week" = "Woche";
 "gp123.range.month" = "Monat";
 "gp123.range.year" = "Jahr";
-"gp123.range.all" = "Alles";
+"gp123.range.all" = "Gesamt";
 "gp123.legend" = "Punkte: einzelne Wiegungen. Linie: geglätteter Trend.";
 "gp149.weight.range.a11y" = "Zeitraum %@";
 "gp149.weight.chart.a11y" = "Gewichtsverlauf, Zeitraum %1$@: %2$d Wiegungen, erste %3$@, letzte %4$@.";
@@ -4880,23 +4880,23 @@
 "gp189.water.row.hint" = "Öffnet „Wasser eintragen“.";
 "gp190.title" = "Zustimmung zur Auswertung";
 "gp190.given" = "Du hast zugestimmt, dass Fotos und Beschreibungen deines Essens zur Auswertung an %@ gesendet werden, wenn du das wählst.";
-"gp190.none" = "Keine Zustimmung zur Auswertung durch %@. Vor dem nächsten Foto fragt GainPlate wieder.";
+"gp190.none" = "Keine Zustimmung zur Auswertung durch %@. Vor dem nächsten Foto fragt Kalorama wieder.";
 "gp190.withdraw" = "Zustimmung zurücknehmen";
 "gp190.confirm.title" = "Zustimmung zurücknehmen?";
-"gp190.confirm.message" = "Danach sendet GainPlate nichts mehr zur Auswertung, bis du wieder zustimmst. Deine Einträge bleiben.";
+"gp190.confirm.message" = "Danach sendet Kalorama nichts mehr zur Auswertung, bis du wieder zustimmst. Deine Einträge bleiben.";
 "gp190.confirm.ok" = "Zurücknehmen";
 "gp190.confirm.cancel" = "Abbrechen";
 "gp188.one" = "Ab deiner nächsten Wiegung siehst du hier deinen Verlauf neben dem Plan.";
 "gp188.two" = "Nach zwei Wiegungen siehst du hier deinen Verlauf neben dem Plan.";
 "ns.language" = "Sprache";
-"ns.language.d" = "Öffnet die iPhone-Einstellungen. Dort stellst du die Sprache für GainPlate um.";
+"ns.language.d" = "Öffnet die iPhone-Einstellungen. Dort stellst du die Sprache für Kalorama um.";
 "gp99.language.spoken" = "Sprache, %@";
-"gp99.language.hint" = "Öffnet die Einstellungen von iOS für GainPlate, dort stellst du die Sprache um.";
+"gp99.language.hint" = "Öffnet die Einstellungen von iOS für Kalorama, dort stellst du die Sprache um.";
 "gp120.lang.title" = "Sprache der App";
-"gp120.lang.sub" = "GainPlate gibt es auf Deutsch und Englisch. Die Sprache stellst du in den iPhone-Einstellungen für GainPlate um, auch später jederzeit.";
+"gp120.lang.sub" = "Kalorama gibt es auf Deutsch und Englisch. Die Sprache stellst du in den iPhone-Einstellungen für Kalorama um, auch später jederzeit.";
 "gp120.lang.keep" = "Weiter auf %@";
 "gp120.lang.change" = "Sprache ändern";
-"gp120.lang.change.sub" = "Öffnet die iPhone-Einstellungen für GainPlate.";
+"gp120.lang.change.sub" = "Öffnet die iPhone-Einstellungen für Kalorama.";
 "gp111.units.hint" = "Gilt für alle Zahlen in der App. Gespeichert wird weiter metrisch, beim Wechsel gehen keine Werte verloren.";
 "gp111.units.export" = "Die Export-Datei bleibt immer in kg, cm und kcal, damit sie sich überall gleich öffnen lässt.";
 "gp111.unit.kg" = "Kilogramm";
@@ -4906,11 +4906,11 @@
 "gp111.unit.kcal" = "Kilokalorien";
 "gp111.unit.kJ" = "Kilojoule";
 "ns.appearance" = "Erscheinungsbild";
-"ns.appearance.d" = "Gilt nur für GainPlate. „System“ folgt deinem iPhone.";
+"ns.appearance.d" = "Gilt nur für Kalorama. „System“ folgt deinem iPhone.";
 "gp132.live.title" = "Live-Aktivität";
 "gp132.live.toggle" = "Noch offene kcal auf dem Sperrbildschirm";
 "gp132.live.footer" = "Zeigt auf dem Sperrbildschirm und in der Dynamic Island, wie viele kcal heute noch offen sind, dazu gegessene kcal, Tagesziel und Eiweiß, auch bei gesperrtem iPhone. Wer deinen Sperrbildschirm sieht, sieht diese Zahlen ebenfalls. Die Werte setzt die App selbst, ohne Netz. iOS beendet die Anzeige nach einigen Stunden; beim nächsten Öffnen der App beginnt sie neu.";
-"gp132.live.footer.off" = "Live-Aktivitäten sind für GainPlate in den iPhone-Einstellungen ausgeschaltet. Dort kannst du sie erlauben.";
+"gp132.live.footer.off" = "Live-Aktivitäten sind für Kalorama in den iPhone-Einstellungen ausgeschaltet. Dort kannst du sie erlauben.";
 "ns.appearance.system" = "System";
 "ns.appearance.light" = "Hell";
 "ns.appearance.dark" = "Dunkel";
@@ -4933,8 +4933,8 @@
 "nq114.motivation.b2" = "Werte aus Foto und Text sind Schätzungen. Du kannst jeden Wert ändern.";
 "nq114.motivation.b3" = "Deinen Plan kannst du jederzeit anpassen.";
 "nq114.motivation.b4" = "Ein Tag ohne Eintrag ist kein Problem. Du machst einfach weiter, wenn es passt.";
-"gp120.source.title" = "Wie bist du auf GainPlate gekommen?";
-"gp120.source.sub" = "Freiwillig. Deine Antwort ändert deinen Plan nicht und wird von GainPlate nie gesendet, auch nicht an uns. Sie liegt in GainPlate auf diesem iPhone und ist in deiner eigenen Sicherung und in der iCloud- oder Computer-Sicherung des iPhones enthalten.";
+"gp120.source.title" = "Wie bist du auf Kalorama gekommen?";
+"gp120.source.sub" = "Freiwillig. Deine Antwort ändert deinen Plan nicht und wird von Kalorama nie gesendet, auch nicht an uns. Sie liegt in Kalorama auf diesem iPhone und ist in deiner eigenen Sicherung und in der iCloud- oder Computer-Sicherung des iPhones enthalten.";
 "gp120.source.appStore" = "Im App Store";
 "gp120.source.friends" = "Über Freunde oder Familie";
 "gp120.source.social" = "Über soziale Netzwerke";
@@ -4942,22 +4942,22 @@
 "gp120.source.web" = "Über eine Suche im Internet";
 "gp120.source.other" = "Anders";
 "nq114.apps.title" = "Hast du schon andere Kalorien-Apps benutzt?";
-"nq114.apps.sub" = "Deine Antwort ändert deinen Plan nicht und wird nicht zur Auswertung gesendet. Sie liegt in GainPlate auf diesem iPhone und ist in deiner eigenen Sicherung und in der iCloud- oder Computer-Sicherung des iPhones enthalten.";
+"nq114.apps.sub" = "Deine Antwort ändert deinen Plan nicht und wird nicht zur Auswertung gesendet. Sie liegt in Kalorama auf diesem iPhone und ist in deiner eigenen Sicherung und in der iCloud- oder Computer-Sicherung des iPhones enthalten.";
 "nq114.apps.yes" = "Ja";
 "nq114.apps.no" = "Nein";
 "nq114.hurdles.title" = "Was hat dich bisher abgehalten?";
-"nq114.hurdles.sub" = "Wähle alles, was passt. Deine Auswahl ändert deinen Plan nicht und wird nicht zur Auswertung gesendet. Sie liegt in GainPlate auf diesem iPhone und ist in deiner eigenen Sicherung und in der iCloud- oder Computer-Sicherung des iPhones enthalten.";
+"nq114.hurdles.sub" = "Wähle alles, was passt. Deine Auswahl ändert deinen Plan nicht und wird nicht zur Auswertung gesendet. Sie liegt in Kalorama auf diesem iPhone und ist in deiner eigenen Sicherung und in der iCloud- oder Computer-Sicherung des iPhones enthalten.";
 "nq114.hurdles.time" = "Keine Zeit";
 "nq114.hurdles.complicated" = "Zu kompliziert";
 "nq114.hurdles.appetite" = "Mir fehlt oft der Appetit";
 "nq114.hurdles.whatToEat" = "Ich weiß nicht, was ich essen soll";
 "nq114.hurdles.results" = "Keine Ergebnisse gesehen";
-"nq114.health.sub" = "GainPlate kann deine Wiegungen aus Apple Health übernehmen. Gelesen wird nur das Gewicht. Apple fragt danach selbst nach deiner Erlaubnis. Ändern kannst du das jederzeit im Profil.";
+"nq114.health.sub" = "Kalorama kann deine Wiegungen aus Apple Health übernehmen. Gelesen wird nur das Gewicht. Apple fragt danach selbst nach deiner Erlaubnis. Ändern kannst du das jederzeit im Profil.";
 "ns.diet.none" = "Keine Angabe";
 "rem.preview" = "Mittagszeit. Magst du kurz eintragen, was du gegessen hast?";
 "rem.preview.a11y" = "Beispiel einer Erinnerung:";
 "z2s.rem.title" = "Erinnerungen, wenn du magst";
-"z2s.rem.sub" = "GainPlate kann dich mittags und abends ans Eintragen erinnern. So sieht das aus:";
+"z2s.rem.sub" = "Kalorama kann dich mittags und abends ans Eintragen erinnern. So sieht das aus:";
 "z2s.rem.note" = "Das ist nur ein Beispiel. Dein iPhone fragt erst nach der Erlaubnis, wenn du auf „Erinnern“ tippst. Ändern kannst du das jederzeit im Profil unter Erinnerungen.";
 "z2s.rem.yes" = "Erinnern";
 "z2s.rem.later" = "Später";
@@ -4996,7 +4996,7 @@
 "ns.health.guide.title" = "So erlaubst du den Zugriff";
 "ns.health.guide.step1" = "Schalte unten die gewünschten Werte ein.";
 "ns.health.guide.step2" = "Tippe im Fenster von Apple Health auf „Alle aktivieren“ oder wähle einzeln.";
-"ns.health.guide.step3" = "Später ändern: Einstellungen > Apps > Health > Datenzugriff > GainPlate.";
+"ns.health.guide.step3" = "Später ändern: Einstellungen > Apps > Health > Datenzugriff > Kalorama.";
 "ns.health.guide.button" = "iPhone-Einstellungen öffnen";
 "ns.health.guide.footer" = "Apple fragt nur einmal. Hast du abgelehnt, änderst du es in den iPhone-Einstellungen.";
 "gp116.q.title" = "Verbrannte Kalorien zum Tagesziel zählen?";
@@ -5016,10 +5016,10 @@
 "gp116.none.a11y" = "%@: keine Werte";
 "gp116.bonus.off" = "Zählt nicht zum Tagesziel. Ändern im Profil unter Apple Health.";
 "gp116.bonus.on" = "+%d kcal davon im Kalorienziel dieses Tages (höchstens %d kcal).";
-"gp116.nodata" = "Keine Werte aus Apple Health. Vielleicht ist der Zugriff nicht erlaubt: Einstellungen > Apps > Health > Datenzugriff > GainPlate.";
+"gp116.nodata" = "Keine Werte aus Apple Health. Vielleicht ist der Zugriff nicht erlaubt: Einstellungen > Apps > Health > Datenzugriff > Kalorama.";
 "gp116.access.title" = "Bewegung aus Apple Health";
-"gp116.access.body" = "Zeige hier Schritte und verbrannte Kalorien aus Apple Health. GainPlate liest sie nur, speichert sie nicht und schickt sie nie an die KI.";
-"gp116.access.bodySteps" = "Zeige hier deine Schritte aus Apple Health. GainPlate liest sie nur, speichert sie nicht und schickt sie nie an die KI.";
+"gp116.access.body" = "Zeige hier Schritte und verbrannte Kalorien aus Apple Health. Kalorama liest sie nur, speichert sie nicht und schickt sie nie an die KI.";
+"gp116.access.bodySteps" = "Zeige hier deine Schritte aus Apple Health. Kalorama liest sie nur, speichert sie nicht und schickt sie nie an die KI.";
 "gp116.access.button" = "Apple Health freigeben";
 "gp116.access.hint" = "Schaltet das Lesen ein. Apple fragt danach selbst nach deiner Erlaubnis.";
 "gp116.health.readEnergy" = "Aktive Energie (verbrannte Kalorien)";
@@ -5092,7 +5092,7 @@
 "ns.help.missedDays.extra" = "Die Wochenleiste oben auf „Heute“ zeigt es auf einen Blick: Ein Punkt unter dem Tag heißt, es gibt Einträge; wo Zahlen gezeigt werden, zeigt der Ring um die Zahl, wie weit das Kalorienziel an dem Tag erreicht ist. Tippe einen Tag an, um ihn anzusehen.";
 
 // D160: Hilfe-Karte der neuen Oberfläche
-"ns.help3.map.body" = "GainPlate hat unten vier Bereiche. „Heute“ ist der Start: der Stand des Tages mit der Woche oben und den heutigen Einträgen darunter; mit dem Plus trägst du ein (Suchen, Strichcode, Gespeichertes). „Foto“ fotografiert deinen Teller, „Fortschritt“ zeigt Gewicht, Kalorien und Nährwerte über längere Zeit. Unter „Profil“ kannst du dein Ziel ändern und findest Hilfe, Abo, Erinnerungen und deine Daten; jede Unterseite sagt oben in einem Satz, wozu sie da ist.";
+"ns.help3.map.body" = "Kalorama hat unten vier Bereiche. „Heute“ ist der Start: der Stand des Tages mit der Woche oben und den heutigen Einträgen darunter; mit dem Plus trägst du ein (Suchen, Strichcode, Gespeichertes). „Foto“ fotografiert deinen Teller, „Fortschritt“ zeigt Gewicht, Kalorien und Nährwerte über längere Zeit. Unter „Profil“ kannst du dein Ziel ändern und findest Hilfe, Abo, Erinnerungen und deine Daten; jede Unterseite sagt oben in einem Satz, wozu sie da ist.";
 "ns.help3.map.where" = "Unten in der Leiste: Heute, Foto, Fortschritt, Profil";
 "ns.help3.mapSection.footer" = "Von oben nach unten: eintragen, fotografieren, Entwicklung verstehen, Ziel und Einstellungen.";
 "ns.help3.map.profile" = "Dein Ziel, Hilfe, Abo, Erinnerungen und deine Daten.";
@@ -5128,7 +5128,7 @@
 "ns.help3.search.goal" = "Ziel ändern";
 
 // D178
-"ns.help3.protection.body" = "Hast du im Fragebogen eine Essstörung in der Vorgeschichte angegeben oder ist dein Gewicht sehr niedrig, wird GainPlate ruhiger: keine Restzahlen, keine Serien, keine Essens-Ideen und keine Vorschläge, mehr zu essen. Hilfe-Adressen findest du im Profil unter „Hilfe“. GainPlate ersetzt keine ärztliche Begleitung.";
+"ns.help3.protection.body" = "Hast du im Fragebogen eine Essstörung in der Vorgeschichte angegeben oder ist dein Gewicht sehr niedrig, wird Kalorama ruhiger: keine Restzahlen, keine Serien, keine Essens-Ideen und keine Vorschläge, mehr zu essen. Hilfe-Adressen findest du im Profil unter „Hilfe“. Kalorama ersetzt keine ärztliche Begleitung.";
 
 // GP-0093 (D263): Hilfe-Artikel zu den neuen Funktionen der Stufe 2
 "ns.help3.weekStrip.title" = "Wochenstreifen auf „Heute“";
@@ -5136,7 +5136,7 @@
 "ns.help3.weekStrip.body" = "Der Streifen zeigt die sieben Tage der Woche, Montag zuerst. Ein Punkt unter dem Tag heißt, dass es Einträge gibt. Der Ring um die Zahl zeigt, wie viel vom Kalorienziel an dem Tag schon erreicht ist; er füllt sich höchstens bis voll und bewertet nichts. Tippe einen Tag an, um ihn anzusehen.";
 "ns.help3.originValues.title" = "Ursprungswerte zurücksetzen";
 "ns.help3.originValues.where" = "„Heute“ › Eintrag antippen › Werte";
-"ns.help3.originValues.body" = "Änderst du die Zahlen eines Eintrags (Kalorien, Eiweiß, Kohlenhydrate, Fett), merkt sich GainPlate den Stand davor auf diesem iPhone. Weichen die Werte danach ab, erscheint unter „Werte“ der Knopf „Auf Ursprungswerte zurücksetzen“. Er geht auf den ersten Stand zurück, auch nach mehreren Änderungen. „Rückgängig“ in der Leiste unten bringt deine Werte von davor wieder.";
+"ns.help3.originValues.body" = "Änderst du die Zahlen eines Eintrags (Kalorien, Eiweiß, Kohlenhydrate, Fett), merkt sich Kalorama den Stand davor auf diesem iPhone. Weichen die Werte danach ab, erscheint unter „Werte“ der Knopf „Auf Ursprungswerte zurücksetzen“. Er geht auf den ersten Stand zurück, auch nach mehreren Änderungen. „Rückgängig“ in der Leiste unten bringt deine Werte von davor wieder.";
 "ns.help3.pace.title" = "Tempo beim Zunehmen";
 "ns.help3.pace.where" = "Profil › Ziele und Tracking › Meine Ziele";
 "ns.help3.pace.body" = "Auf „Ziel und Tempo“ stellst du mit dem Schieber ein, wie viel du pro Woche zunehmen möchtest; die hell hinterlegte Zone ist die für dein Ziel empfohlene Spanne, außerhalb davon steht ein Hinweis. Darunter steht, an welchem Tag du dein Zielgewicht bei gleichbleibendem Tempo etwa erreichst. Das ist eine grobe Rechnung und keine Zusage, denn dein Gewicht schwankt und der Tag kann sich verschieben. Gespeichert wird erst mit „Übernehmen“.";
@@ -5146,12 +5146,12 @@
 "gp183.first" = "Startet mit deiner ersten Wiegung.";
 "gp183.one" = "Noch 1 Tag bis zum ersten Abgleich.";
 "gp183.days" = "Noch %d Tage bis zum ersten Abgleich.";
-"gp183.note" = "Dann prüft GainPlate, ob dein Tagesziel zu deinem Verlauf passt, und schlägt bei Bedarf einen neuen Wert vor.";
+"gp183.note" = "Dann prüft Kalorama, ob dein Tagesziel zu deinem Verlauf passt, und schlägt bei Bedarf einen neuen Wert vor.";
 "ns.help3.bmi.where" = "Fortschritt: Karte „BMI“, darunter „Was der BMI sagt“";
 "ns.help3.bmi.body" = "Der BMI setzt dein letztes Gewicht ins Verhältnis zu deiner Größe. Die Seite „Was der BMI sagt“ zeigt deinen Wert und die üblichen Bereiche für Erwachsene. Er sagt nichts über Muskeln oder darüber, wie das Körperfett verteilt ist, und er ist keine Diagnose. Bei Fragen zu deinem Gewicht oder deiner Gesundheit sprich mit deiner Ärztin oder deinem Arzt.";
 "ns.help3.photoPrivacy.title" = "Fotos und Datenschutz";
 "ns.help3.photoPrivacy.where" = "Fortschritt: Fortschrittsfotos; Foto: Essen schätzen";
-"ns.help3.photoPrivacy.body" = "Fortschrittsfotos liegen als verkleinerte Kopie im App-Ordner auf diesem iPhone und werden nicht zur Auswertung gesendet; GainPlate gibt sie nur weiter, wenn du „Teilen“ oder eine Sicherung auslöst, und ist die iCloud- oder Computer-Sicherung deines iPhones an, sind sie darin wie andere App-Daten enthalten. Ein Essensfoto geht nur hinaus, wenn du der Schätzung zugestimmt hast und eine startest: das Foto (höchstens 1280 Pixel, ohne Ort und Kameradaten) oder dein Text, dazu gerundete offene Tageswerte, Angaben, die du selbst dazuschreibst, Sprache und Region, ein fester App-Schlüssel und eine zufällige Geräte-Kennung, über unseren Vermittler an den KI-Dienst. Gewicht, Alter und Ziel schickt GainPlate nicht selbst mit, und das Ergebnis merkt sich dein iPhone bis zu 14 Tage, damit dasselbe Foto nicht noch einmal gesendet wird. Ein Fortschrittsfoto löschst du mit „Foto löschen“, alle mit „Alle Daten löschen“ im Profil; geteilte Bilder, Sicherungsdateien und das Original in der Fotos-App bleiben bestehen.";
+"ns.help3.photoPrivacy.body" = "Fortschrittsfotos liegen als verkleinerte Kopie im App-Ordner auf diesem iPhone und werden nicht zur Auswertung gesendet; Kalorama gibt sie nur weiter, wenn du „Teilen“ oder eine Sicherung auslöst, und ist die iCloud- oder Computer-Sicherung deines iPhones an, sind sie darin wie andere App-Daten enthalten. Ein Essensfoto geht nur hinaus, wenn du der Schätzung zugestimmt hast und eine startest: das Foto (höchstens 1280 Pixel, ohne Ort und Kameradaten) oder dein Text, dazu gerundete offene Tageswerte, Angaben, die du selbst dazuschreibst, Sprache und Region, ein fester App-Schlüssel und eine zufällige Geräte-Kennung, über unseren Vermittler an den KI-Dienst. Gewicht, Alter und Ziel schickt Kalorama nicht selbst mit, und das Ergebnis merkt sich dein iPhone bis zu 14 Tage, damit dasselbe Foto nicht noch einmal gesendet wird. Ein Fortschrittsfoto löschst du mit „Foto löschen“, alle mit „Alle Daten löschen“ im Profil; geteilte Bilder, Sicherungsdateien und das Original in der Fotos-App bleiben bestehen.";
 "ns.help3.mealScore.title" = "Wie entsteht der Gesundheitswert?";
 "ns.help3.mealScore.where" = "Ergebnis nach dem Foto; „Heute“ › Eintrag antippen › „So entsteht der Wert“";
 "ns.help3.mealScore.body" = "Der Gesundheitswert ist eine Zahl von 1 bis 10 je Mahlzeit und nur eine grobe Orientierung, kein Urteil. Er beginnt bei 5 und richtet sich nach dem Anteil von Eiweiß und Fett an den Kalorien, wenn bekannt auch nach Ballaststoffen, Zucker und gesättigten Fetten. Die Menge zählt nicht: Weniger essen macht den Wert nicht besser. Bei Foto-Schätzungen kennt die App nur Eiweiß, Kohlenhydrate und Fett, darum ist der Wert dort noch gröber; eine ärztliche Beratung ersetzt er nicht.";
@@ -5264,7 +5264,7 @@
 "s2.ns.saved.removed" = "Aus „Gemerkt“ entfernt";
 "s2.ns.help.ownFoods.where" = "„Foto“ › Gemerkte wählen, oder „Foto“ › Suchen › Gemerkt";
 "s2.ns.help.ownFoods.extra" = "Gemerkt wird mit dem Lesezeichen im Eintrag oben rechts. Nimmst du es in der Suche wieder heraus, kannst du das einige Sekunden lang rückgängig machen. Das gilt auch, wenn du eine Mahlzeit, ein Training, eine Wiegung oder ein eigenes Lebensmittel löschst: Dann erscheint kurz „Rückgängig“.";
-"s2.ns.help3.map.body" = "GainPlate hat unten vier Bereiche. „Heute“ ist der Start: der Stand des Tages mit der Woche oben und den heutigen Einträgen darunter. Tippe in der Mitte auf „Foto“, um etwas einzutragen (Foto machen, Strichcode scannen, Suchen, Gemerktes wählen); „Fortschritt“ zeigt Gewicht, Kalorien und Nährwerte über längere Zeit. Unter „Profil“ findest du in den Gruppen Ich, Ziele, Daten und Hilfe dein Ziel, Erinnerungen, Abo und deine Daten; jede Unterseite sagt oben in einem Satz, wozu sie da ist.";
+"s2.ns.help3.map.body" = "Kalorama hat unten vier Bereiche. „Heute“ ist der Start: der Stand des Tages mit der Woche oben und den heutigen Einträgen darunter. Tippe in der Mitte auf „Foto“, um etwas einzutragen (Foto machen, Strichcode scannen, Suchen, Gemerktes wählen); „Fortschritt“ zeigt Gewicht, Kalorien und Nährwerte über längere Zeit. Unter „Profil“ findest du in den Gruppen Ich, Ziele, Daten und Hilfe dein Ziel, Erinnerungen, Abo und deine Daten; jede Unterseite sagt oben in einem Satz, wozu sie da ist.";
 "s2.ns.help3.logging.where" = "„Foto“ unten in der Leiste › Eintragen: Foto machen, Strichcode scannen, Suchen, Gemerkte wählen";
 "s2.ns.help3.logging.body" = "Tippe unten in der Leiste auf „Foto“. Im Blatt „Eintragen“ wählst du: Foto machen, Strichcode scannen, Suchen oder Gemerkte wählen; dazu Training eintragen und Gewicht eintragen. Die Suche findet Lebensmittel aus der Datenbank, deine eigenen Lebensmittel und Gerichte. Zur Schätzung an den KI-Dienst geht nur, was du dafür fotografierst oder beschreibst.";
 "s2.ns.help3.diary.title" = "Einträge ändern, merken, wiederholen";
@@ -5293,7 +5293,7 @@
 "s2.p8.help.reminders.body" = "Auf Wunsch erinnert dich die App mittags und abends ans Eintragen und einmal pro Woche ans Wiegen, zu deinen Uhrzeiten. Schalte die Erinnerungen unter „Profil › Ziele und Tracking › Erinnerungen“ ein; ab Werk ist alles aus. Pausieren kannst du sie jederzeit. In einem Schutzfall sind die Texte ruhig, ohne Zahlen und ohne Aufforderung, mehr zu essen.";
 "s2.p8.help.ownFoods.title" = "Eigene Lebensmittel, Gerichte und Gemerktes";
 "s2.p8.help.ownFoods.body" = "Was du oft isst, legst du einmal an: als eigenes Lebensmittel mit seinen Nährwerten, als Gericht aus mehreren Zutaten oder als Gemerktes. Eigene Gerichte rechnet die App aus deinen Zutaten und Mengen, ohne KI. Beim Eintragen findest du alles über „Foto“: unter Suchen und Gemerkte wählen. Eigene Lebensmittel, Gerichte und Gemerktes kommen mit in die Sicherung.";
-"s2.help3.shortcuts.body" = "Drücke lange auf das GainPlate-Symbol, dann stehen drei Wege bereit: Mahlzeit fotografieren, Anders eintragen und Gewicht eintragen. Siri und die Kurzbefehle-App kennen „Mahlzeit fotografieren“ und „Heute in GainPlate“. Bei Essstörung in der Vorgeschichte fehlt „Gewicht eintragen“ auf dem Symbol.";
+"s2.help3.shortcuts.body" = "Drücke lange auf das Kalorama-Symbol, dann stehen drei Wege bereit: Mahlzeit fotografieren, Anders eintragen und Gewicht eintragen. Siri und die Kurzbefehle-App kennen „Mahlzeit fotografieren“ und „Heute in Kalorama“. Bei Essstörung in der Vorgeschichte fehlt „Gewicht eintragen“ auf dem Symbol.";
 
 /* GP-0026: Profil in Gruppen, Datenkarte (Stufe 2) */
 "gp26.group.me" = "Ich";
@@ -5496,10 +5496,10 @@
 "gp302.goal" = "Ziel";
 "gp302.weight" = "Gewicht";
 "gp302.activity" = "Alltag";
-"gp302.footer" = "GainPlate rechnet wie nach den Fragen am Anfang. Das Gewicht hier zählt nur für die Rechnung, es ist keine Wiegung. Dein Starttag und deine eigenen Einstellungen bleiben.";
+"gp302.footer" = "Kalorama rechnet wie nach den Fragen am Anfang. Das Gewicht hier zählt nur für die Rechnung, es ist keine Wiegung. Dein Starttag und deine eigenen Einstellungen bleiben.";
 "gp302.result" = "So sähe dein Ziel aus";
 "gp302.target" = "Tagesziel";
-"gp302.loseBlocked" = "Abnehmen ist hier gerade nicht möglich. GainPlate rechnet deshalb mit Halten.";
+"gp302.loseBlocked" = "Abnehmen ist hier gerade nicht möglich. Kalorama rechnet deshalb mit Halten.";
 "gp302.weightRange" = "Bitte gib ein Gewicht zwischen %1$@ und %2$@ an.";
 "gp302.save" = "Neues Ziel übernehmen";
 "gp302.saved" = "Übernommen. Frühere Tage behalten ihren alten Sollbereich, der Wochen-Abgleich beginnt neu.";
@@ -5514,7 +5514,7 @@
 "gp305.reminder" = "Dein Gewicht hat sich seit der letzten Rechnung um mehr als 3 % verändert. Rechne dein Ziel neu, damit Tagesbedarf und Sollbereich passen.";
 /* GP-0309: Hinweis Sollbereich, Tagesblatt */
 "gp309.intro.title" = "Neu: dein Sollbereich";
-"gp309.intro.text" = "Statt einer einzelnen Zahl zeigt GainPlate jetzt einen Sollbereich um deinen Tagesbedarf. Alles darin passt zu deinem Ziel, und dein Tagesziel liegt darin. Der laufende Tag zählt erst, wenn er vorbei ist. Den Sollbereich kannst du im Profil unter „Ziel und Sollbereich“ ansehen und anpassen.";
+"gp309.intro.text" = "Statt einer einzelnen Zahl zeigt Kalorama jetzt einen Sollbereich um deinen Tagesbedarf. Alles darin passt zu deinem Ziel, und dein Tagesziel liegt darin. Der laufende Tag zählt erst, wenn er vorbei ist. Den Sollbereich kannst du im Profil unter „Ziel und Sollbereich“ ansehen und anpassen.";
 "gp309.intro.ok" = "Verstanden";
 "gp309.report.inRange" = "Im Sollbereich an %1$d von %2$d gezählten Tagen.";
 /* GP-0313: Bedienhilfen */
@@ -5604,8 +5604,8 @@
 "gp345.access.premium" = "Premium ist aktiv – du kannst jetzt Fotos auswerten.";
 "gp345.first.meal" = "Deine erste Mahlzeit ist eingetragen. Nach dem nächsten Essen einfach wieder ein Foto machen.";
 "gp345.skipPhotoIntro" = "Foto-Kurzanleitung überspringen";
-"gp344.weekly.heldGain" = "Dein Ziel bleibt bei %1$@ kcal. Dein Gewicht steigt gerade etwas schneller als geplant. Beim Zunehmen senkt GainPlate dein Ziel nicht unter deinen Tagesbedarf. Wenn du magst, passt du das Tempo unter „Ziel und Tempo“ an.";
-"gp344.weekly.heldHold" = "Dein Ziel bleibt bei %1$@ kcal. Dein Gewicht steigt gerade etwas. Beim Halten senkt GainPlate dein Ziel nicht weiter als 200 kcal unter deinen Tagesbedarf.";
+"gp344.weekly.heldGain" = "Dein Ziel bleibt bei %1$@ kcal. Dein Gewicht steigt gerade etwas schneller als geplant. Beim Zunehmen senkt Kalorama dein Ziel nicht unter deinen Tagesbedarf. Wenn du magst, passt du das Tempo unter „Ziel und Tempo“ an.";
+"gp344.weekly.heldHold" = "Dein Ziel bleibt bei %1$@ kcal. Dein Gewicht steigt gerade etwas. Beim Halten senkt Kalorama dein Ziel nicht weiter als 200 kcal unter deinen Tagesbedarf.";
 /* GP-0349: ein Begriff je Schalterstellung (Sollbereich aus: „im Tagesziel“) */
 "gp349.day.inTarget" = "Im Tagesziel";
 "gp349.day.over" = "Über dem Tagesziel";
@@ -5721,3 +5721,81 @@
 "gp355b.sources.basic.body" = "Die Werte der Grundlebensmittel in der Suche (zum Beispiel Rührei oder Haferflocken) sind Durchschnittswerte aus USDA FoodData Central, gerundet, je 100 g. Die App rechnet sie auf deine Menge um. Haushaltsmaße wie EL oder Stück zeigen wir nur, wenn für das Lebensmittel ein Gewicht belegt ist.";
 "gp355b.sources.dishes.title" = "Gerichte in der Suche";
 "gp355b.sources.dishes.body" = "Die Gerichte unter „Mahlzeiten“ sind Rezepte der App. Die Mengen der Zutaten sind unser Rezept, die Werte rechnet die App aus denselben USDA-Werten zusammen. Fehlt eine Zutat in der Liste, fehlt das ganze Gericht, statt geschätzt zu werden.";
+
+/* GP-0355 Stufe 3 (Video 10.12.): Fortschritt H25–H30, Profil I31–I37, Archiv */
+"gp355.archive.progressPage" = "Bisherige Fortschritt-Seite";
+"gp355.archive.progressPage.note" = "Alle bisherigen Karten auf „Fortschritt“: Wegkarte, Messstreifen, Energie-Leisten, Monatsstufen, Wochenkarten, Plan-Kurve, Rückblick und „Alle Zahlen“.";
+"gp355.archive.training" = "Training auf „Fortschritt“";
+"gp355.archive.training.note" = "Die Karte „Training eintragen“. Bewegung bleibt vorerst außen vor.";
+"gp355.archive.profileOld" = "Bisheriges Profil";
+"gp355.archive.profileOld.note" = "Die bisherige Reihenfolge mit den Fassungen unter „Vorschau“ (Plan zuerst, Ich zuerst und so weiter) statt der Gliederung nach Themen.";
+"gp355.archive.programStyle" = "Programmstil";
+"gp355.archive.programStyle.note" = "„Wer die Zahlen festlegt“ (Geführt, Kooperativ, Manuell) unter den Ernährungszielen und unter „Weitere Einstellungen“.";
+"gp355.archive.goalHistory" = "Zielverlauf";
+"gp355.archive.goalHistory.note" = "Frühere Ziele mit Datum, unter den Ernährungszielen und unter „Weitere Einstellungen“.";
+"gp355.archive.moreNutrients" = "Weitere Nährstoffziele";
+"gp355.archive.moreNutrients.note" = "Eigene Ziele für Ballaststoffe, Fettsäuren, Vitamine und weitere Richtwerte unter den Ernährungszielen.";
+"gp355.archive.ringsExplained" = "„Ringfarben erklärt“";
+"gp355.archive.ringsExplained.note" = "Die Erklärseite zu Farben und Ringen im Profil.";
+"gp355.archive.wishes" = "„Was möchtest du noch erreichen?“";
+"gp355.archive.wishes.note" = "Die vier Schalter unter „Meine Angaben“. Die Antwort ändert in der App nichts.";
+"gp355.archive.settingsExtras" = "Darstellung, Widgets und mehr";
+"gp355.archive.settingsExtras.note" = "Widgets, „Übersicht anpassen“, Live-Aktivität, Erscheinungsbild und Übertrag übriger Kalorien. Ist eine davon an, bleibt die Zeile im Profil.";
+"gp355c.range.week" = "Woche";
+"gp355c.range.month" = "Monat";
+"gp355c.range.year" = "Jahr";
+"gp355c.range.total" = "Gesamt";
+"gp355c.goal.title" = "Dein Ziel";
+"gp355c.goal.left" = "Noch %1$@ bis %2$@";
+"gp355c.goal.reached" = "Ziel erreicht: %@";
+"gp355c.goal.start" = "Start";
+"gp355c.goal.now" = "Jetzt";
+"gp355c.goal.target" = "Ziel";
+"gp355c.goal.change" = "Seit dem Start: %@";
+"gp355c.goal.month" = "Voraussichtlich erreicht im %@";
+"gp355c.goal.a11y" = "Dein Ziel: noch %1$@ bis %2$@. Jetzt %3$@. %4$d Prozent des Wegs.";
+"gp355c.weight.title" = "Gewicht";
+"gp355c.weight.legend" = "Punkte: einzelne Wiegungen. Linie: geglätteter Verlauf.";
+"gp355c.weight.legend.plan" = "Punkte: einzelne Wiegungen. Linie: geglätteter Verlauf. Gestrichelt: dein geplanter Weg.";
+"gp355c.weight.empty" = "Ab zwei Wiegungen siehst du hier deinen Verlauf.";
+"gp355c.kcal.title" = "Verlauf Kalorien";
+"gp355c.kcal.sub" = "Gegessen je Tag. Tage, die du als unvollständig markiert hast, zählen nicht mit.";
+"gp355c.kcal.average" = "Im Schnitt %@ kcal am Tag";
+"gp355c.kcal.empty" = "In diesem Zeitraum ist noch nichts eingetragen.";
+"gp355c.kcal.a11y" = "Kalorien je Tag, Zeitraum %1$@, %2$d Tage mit Einträgen.";
+"gp355c.baseline.planStart" = "Linie: dein Tagesziel zum Start am %1$@, %2$@ kcal.";
+"gp355c.baseline.earliestKnown" = "Linie: frühestes gespeichertes Tagesziel (%1$@), %2$@ kcal. Der Wert vom Start ist nicht gespeichert.";
+"gp355c.baseline.currentOnly" = "Linie: dein heutiges Tagesziel, %@ kcal. Der Wert vom Start ist nicht gespeichert.";
+"gp355c.energy.title" = "Energiebilanz";
+"gp355c.energy.sub" = "Je Woche: was du im Schnitt am Tag gegessen hast, gegen deinen gerechneten Verbrauch.";
+"gp355c.energy.changes" = "Änderungen im Verbrauch";
+"gp355c.energy.note" = "Der Verbrauch kommt aus Waage und Tagebuch. Er ist eine Schätzung und wird mit jeder Wiegung genauer.";
+"gp355c.energy.signed" = "%1$@%2$@ kcal";
+"gp355c.energy.empty" = "Sobald Waage und Tagebuch für eine Woche reichen, steht hier deine Energiebilanz.";
+"gp355c.balance.row" = "Gegessen %1$@ kcal, Verbrauch %2$@ kcal";
+"gp355c.balance.week0" = "Letzte 7 Tage";
+"gp355c.balance.week1" = "Woche davor";
+"gp355c.balance.week2" = "Vor 2 Wochen";
+"gp355c.balance.week3" = "Vor 3 Wochen";
+"gp355c.entry.unit" = "Einheit";
+"gp355c.entry.wheel.whole" = "Gewicht, ganze Zahl";
+"gp355c.entry.wheel.tenth" = "Gewicht, Nachkommastelle";
+"gp355c.entry.photo" = "Foto dazu (freiwillig)";
+"gp355c.entry.photo.change" = "Anderes Foto";
+"gp355c.entry.photo.remove" = "Foto entfernen";
+"gp355c.entry.photo.note" = "Wird mit dem Datum dieser Wiegung als Fortschrittsfoto im App-Ordner auf diesem iPhone gespeichert und nicht zur Auswertung gesendet. Löschen: unter „Fortschritt“ das Foto antippen.";
+"gp355c.entry.photo.failed" = "Das Foto ließ sich nicht laden. Versuch es noch einmal.";
+"gp355c.profile.section.personal" = "Persönliche Angaben";
+"gp355c.profile.section.settings" = "Einstellungen";
+"gp355c.profile.section.goals" = "Ziele und Tracking";
+"gp355c.profile.section.other" = "Sonstiges";
+"gp355c.profile.nutrition" = "Ernährungsziele bearbeiten";
+"gp355c.profile.nutrition.d" = "Kalorien, Eiweiß, Kohlenhydrate und Fett je Tag.";
+"gp355c.profile.goalWeight" = "Ziel und aktuelles Gewicht";
+"gp355c.profile.goalWeight.d" = "Zielgewicht und Tempo. Dein Gewicht trägst du unter „Fortschritt“ ein.";
+"gp355c.profile.extras" = "Darstellung, Widgets und mehr";
+"gp355c.profile.extras.d" = "Widgets, Übersicht anpassen, Live-Aktivität, Erscheinungsbild, Übertrag.";
+"gp355c.profile.units" = "Einheiten";
+"gp355c.profile.units.d" = "Gewicht, Größe und Energie in deiner Einheit.";
+"gp355c.profile.sources.d" = "Woher die Zahlen kommen und wie gerechnet wird.";
+"gp355c.profile.archiveHint" = "Manches ist ins Archiv gewandert. Unter „Archiv“ kannst du es wieder zuschalten.";

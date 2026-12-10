@@ -226,6 +226,12 @@ struct NewProfileView: View {
     @State private var showWeightLog = false
     /// GP-0099 (D269): Die Sprach-Zeile öffnet die App-Einstellungen von iOS.
     @Environment(\.openURL) private var openURL
+    /// GP-0355 Stufe 3 (I31–I37): Seite hinter einer Zeile der neuen Gliederung.
+    @State private var tenPage: Z2ProfileTen.Entry?
+    /// GP-0355: Archiv-Schalter (ab Werk aus); lösen das Neuzeichnen aus.
+    @AppStorage(Z2Archive.Item.profileOld.key) private var archiveProfileOld = false
+    @AppStorage(Z2Archive.Item.settingsExtras.key) private var archiveSettingsExtras = false
+    @AppStorage(Z2Archive.Item.ringsExplained.key) private var archiveRings = false
 
     private var style: SurfaceStyle { SurfaceStyle.current }
 
@@ -261,6 +267,15 @@ struct NewProfileView: View {
                         .buttonStyle(.plain)
                         .surfaceCard()
                     }
+                    // GP-0355 (Video 10.12., „erinnere gelegentlich“): eine leise Zeile, nur Test-Fassungen, kein Fenster.
+                    if stage2, Z2ProfileTen.showsArchiveHint(previewShown: Z2Preview.isShown) {
+                        Text(T("gp355c.profile.archiveHint"))
+                            .font(.footnote)
+                            .foregroundColor(style.secondaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, style.spacing.xs)
+                    }
                     // D99: Fassung unten klein (hilft bei Rückmeldungen aus TestFlight), wie im Leitbild.
                     Text(T("ns.profile.version", AppName.display, HelpCenter.appVersion,
                            (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "–"))
@@ -283,6 +298,9 @@ struct NewProfileView: View {
             }
             .navigationDestination(item: $extraPage) { extra in
                 extraDestination(extra)
+            }
+            .navigationDestination(item: $tenPage) { entry in
+                tenDestination(entry)
             }
             .sheet(isPresented: $showWeightLog) {
                 NavigationStack { WeightLogView() }
@@ -312,6 +330,11 @@ struct NewProfileView: View {
     /// Stufe 2: Gruppen Ich, Ziele, Daten, Hilfe; in „Daten“ vorn die ehrliche Datenkarte (Nr. 20).
     @ViewBuilder
     private var stage2Content: some View {
+        // GP-0355 Stufe 3 (I31): ab Werk nach Themen; das bisherige Profil (Gruppen, Vorschau-Fassungen GP-0352, flache
+        // Liste, Plan-Karte) über Archiv → „Bisheriges Profil“. Der Text darunter ist bewusst nicht eingerückt.
+        if tenOn {
+            tenContent
+        } else {
         let groups = NewProfileRows.grouped(NewProfileRows.rows(gate: gate), protection: gate.protection,
                                             order: Z2ProfileOrder.isOn() ? Z2ProfileOrder.groupOrder : NewProfileRows.groupOrder)
         if Z2ProfileHeader.isOn(), let head = Z2ProfileHeader.model(plan: planStore.plan, gate: gate) {
@@ -326,6 +349,130 @@ struct NewProfileView: View {
                 Z2ProfilePlanCardView(protection: gate.protection)
             }
             groupedContent(groups)
+        }
+        } // Ende des bisherigen Profils (Archiv „Bisheriges Profil“).
+    }
+
+    // MARK: GP-0355 Stufe 3: Profil nach Themen (I31–I37)
+
+    private var tenOn: Bool {
+        _ = archiveProfileOld
+        return Z2ProfileTen.isOn()
+    }
+
+    private var tenContext: Z2ProfileTen.Context {
+        _ = archiveSettingsExtras
+        return Z2ProfileTen.Context(
+            unitsCard: Z2Units.isOn(), language: Z2LanguageRow.isShown(),
+            settingsExtras: Z2ProfileTen.showsSettingsExtras(), rings: archiveRings,
+            mailRows: Z2ProfileExtras.extras(in: .help, gate: gate).contains(.supportMail))
+    }
+
+    @ViewBuilder
+    private var tenContent: some View {
+        ForEach(Z2ProfileTen.sections(gate: gate, context: tenContext), id: \.section.id) { entry in
+            VStack(alignment: .leading, spacing: style.spacing.s) {
+                Text(T(entry.section.titleKey))
+                    .font(.footnote.weight(.semibold))
+                    .textCase(.uppercase)
+                    .foregroundStyle(style.secondaryText.color)
+                    .padding(.horizontal, style.spacing.xs)
+                    .padding(.top, style.spacing.s)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(entry.entries) { item in
+                    tenCard(item)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func tenCard(_ entry: Z2ProfileTen.Entry) -> some View {
+        switch entry {
+        case .units:
+            if Z2Units.isOn() {
+                Z2UnitsCardView()
+            } else {
+                tenRow(entry, title: T("gp355c.profile.units"), purpose: T("gp355c.profile.units.d"), symbol: "ruler")
+            }
+        case .language:
+            languageCard
+        case .fewNumbers:
+            tenRow(entry, title: Z2FewNumbersLink.page.title, purpose: Z2FewNumbersLink.page.purpose,
+                   symbol: Z2FewNumbersLink.page.symbol)
+        case .moreSettings:
+            tenRow(entry, title: T("gp194.title"), purpose: T("gp194.d"), symbol: "slider.horizontal.3")
+        case .settingsExtras:
+            tenRow(entry, title: T("gp355c.profile.extras"), purpose: T("gp355c.profile.extras.d"), symbol: "paintbrush")
+        case .nutritionGoals:
+            tenRow(entry, title: T("gp355c.profile.nutrition"), purpose: T("gp355c.profile.nutrition.d"), symbol: "fork.knife")
+        case .goalWeight:
+            tenRow(entry, title: T("gp355c.profile.goalWeight"), purpose: T("gp355c.profile.goalWeight.d"), symbol: "target")
+        case .sources:
+            tenRow(entry, title: T("np13.legal.sources"), purpose: T("gp355c.profile.sources.d"), symbol: "books.vertical")
+        case .data:
+            dataCard
+            if let row = entry.row { rowCard(row, titleKey: row.titleKey) }
+        default:
+            if let extra = entry.extra {
+                extraCard(extra)
+            } else if let row = entry.row {
+                // Bisherige Namen („Meine Angaben“, „Hilfe“, „Rechtliches“, „Alle Daten löschen“).
+                rowCard(row, titleKey: row.titleKey)
+            }
+        }
+    }
+
+    private func tenRow(_ entry: Z2ProfileTen.Entry, title: String, purpose: String, symbol: String) -> some View {
+        Button {
+            tenPage = entry
+        } label: {
+            HStack(spacing: style.spacing.m) {
+                Image(systemName: symbol)
+                    .font(.body.weight(.regular))
+                    .foregroundStyle(style.kcalAccent.color)
+                    .z2IconSlot(28)
+                VStack(alignment: .leading, spacing: style.spacing.xs) {
+                    Text(title)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(style.primaryText.color)
+                    Text(purpose)
+                        .font(.footnote)
+                        .foregroundStyle(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: style.spacing.s)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(style.secondaryText.color)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .surfaceCard()
+        .accessibilityLabel(title)
+        .accessibilityHint(purpose)
+    }
+
+    @ViewBuilder
+    private func tenDestination(_ entry: Z2ProfileTen.Entry) -> some View {
+        switch entry {
+        case .units: SettingsDestination(page: .units, anchor: nil)
+        case .fewNumbers: SettingsDestination(page: Z2FewNumbersLink.page, anchor: nil)
+        case .moreSettings: Z2MoreSettingsView()
+        case .settingsExtras: Z2SettingsExtrasPage()
+        case .nutritionGoals:
+            // Mit Sollbereich (Schalter, nie im Schutzfall und zahlenarm) dessen Seite, sonst die Tagesziele.
+            if Z2TargetRange.isOn(), !gate.numberFree {
+                Z2GoalRangeView()
+            } else {
+                SettingsDestination(page: .dailyTargets, anchor: nil)
+            }
+        case .goalWeight: SettingsDestination(page: .goalEditor, anchor: nil)
+        case .sources: SettingsDestination(page: .sources, anchor: nil)
+        default: EmptyView()
         }
     }
 
@@ -536,8 +683,9 @@ struct NewProfileView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func rowCard(_ row: NewProfileRows.Row) -> some View {
+    private func rowCard(_ row: NewProfileRows.Row, titleKey: String? = nil) -> some View {
         let destructive: Bool = row == .deleteAll
+        let title: String = T(titleKey ?? Z2ProfileOrder.titleKey(row))
         return Button {
             if row == .deleteAll { confirmDelete = true } else { opened = row }
         } label: {
@@ -547,7 +695,7 @@ struct NewProfileView: View {
                     .foregroundStyle(destructive ? (stage2 ? style.destructiveText.color : Color.red) : (stage2 ? style.kcalAccent.color : style.secondaryText.color))
                     .z2IconSlot(28)
                 VStack(alignment: .leading, spacing: style.spacing.xs) {
-                    Text(T(Z2ProfileOrder.titleKey(row)))
+                    Text(title)
                         .font(.body.weight(.semibold))
                         .foregroundStyle(destructive ? (stage2 ? style.destructiveText.color : Color.red) : style.primaryText.color)
                     Text(T(row.purposeKey))
@@ -567,7 +715,7 @@ struct NewProfileView: View {
         }
         .buttonStyle(.plain)
         .surfaceCard()
-        .accessibilityLabel(T(Z2ProfileOrder.titleKey(row)))
+        .accessibilityLabel(title)
         .accessibilityHint(T(row.purposeKey))
     }
 
@@ -731,10 +879,13 @@ private struct NewProfileLegalPage: View {
             Section {
                 Button(T("np13.legal.privacy")) { openURL(core.config.legal.privacy) }
                 Button(T("np13.legal.terms")) { openURL(core.config.legal.terms) }
-                NavigationLink {
-                    SettingsDestination(page: .sources, anchor: nil)
-                } label: {
-                    Text(T("np13.legal.sources"))
+                // GP-0355 (G24, I31): ab Werk steht „Quellen und Methoden“ im Profil unter „Sonstiges“.
+                if !Z2ProfileTen.isOn() {
+                    NavigationLink {
+                        SettingsDestination(page: .sources, anchor: nil)
+                    } label: {
+                        Text(T("np13.legal.sources"))
+                    }
                 }
                 // GP-0134 (Nr. 43): kurze Seite „So rechnet GainPlate“, nur Stufe 2.
                 if Z2Science.isOn() {
