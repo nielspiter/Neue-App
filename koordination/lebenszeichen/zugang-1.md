@@ -301,3 +301,4 @@
 - 10.12. 12:05 UTC: Zugang 1 lebt. WW N0 eingefügt (PR 610, e4wcma 1ba9642d); Go für N+O+0265. GainPlate: Bündel 7 (kJ) gebaut, Bündel 8 (eine Zählung) in Arbeit; Läufe warten auf das Ja des Inhabers.
 - 2026-12-10T12:04Z Konto 1 Dauerlauf Wiederwert: Lauf N+O+0265 48541571477; Soll-Abgleich nachgeführt; WW-0267 (A3) gebaut; WW-0256 Messfehler-Nachtrag.
 - 2026-12-10T12:07Z Konto 1 Dauerlauf Wiederwert: WW-0267 Prüfbefund behoben (277e88eed); WW-0268–0273 angelegt; 0268–0270 und 0271 im Bau.
+- 2026-12-10T12:12Z Konto 1 Dauerlauf Wiederwert: WW-0272 fertig (Nachtrag Soll-Abgleich), WW-0274 gebaut, WW-0275–0279 angelegt.
