@@ -306,3 +306,4 @@
 - 2026-12-10T12:14Z Konto 1 Dauerlauf Wiederwert: WW-0268–0270, 0271, 0274 gebaut, Vorprüfung läuft; WW-0273 vorbereitet (kein PR).
 - 2026-12-10T12:18Z Konto 1 Dauerlauf Wiederwert: WW-0273 Kategorie-Merker, vier Tests geklärt; WW-0271 Nachprüfung behoben; warte auf Lauf 48541571477.
 - 10.12. 12:40 UTC: Zugang 1 lebt. WW N+O+0265 eingefügt (PR 611, e4wcma e0a9fa60); Go für 0267+0268–0270+0274+0271. Sechs Karten für den Inhaber im Fragebogen.
+- 10.12. 12:50 UTC: Zugang 1 lebt. WW-Lauf 48547056803 rot (eigener Fehler: fehlender Import in einer Testdatei), Korrektur beauftragt, neues Prüfwerkzeug kernimport.py. GainPlate Bündel 9–10 gebaut, 11 in Arbeit.

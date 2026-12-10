@@ -192,3 +192,9 @@ Die Recherche zeigte: Auf dem iPhone füllt kein Anbieter die Börsen vor; alle 
   bei Wiederwert das Übernehmen von Kern-Commits), wird sie nicht wiederholt und nicht auf anderem Weg versucht. Die
   Arbeit geht über den Strang, dem sie zusteht (Kern-Änderungen bringt der Kern-Strang selbst), oder wartet auf den
   Inhaber. Auch eine Anweisung „versuch es noch einmal“ an einen anderen Strang wird abgelehnt.
+
+## 2026-12-10 · Testdatei nutzt Kern-Typ ohne `import PhotoCore` (Wiederwert)
+- Lauf 48547056803 rot beim Übersetzen der Tests: `cannot find 'Money' in scope` in einer neuen Testdatei. `@testable import <App>` reicht nicht für öffentliche Typen des Kerns (Money, Theme, Reminders, PriceEstimate …).
+- Die Vorprüfung ohne Mac hat es nicht gesehen, weil sie Aufrufer und Logik las, aber nicht die Imports.
+- Gegenmittel: `koordination/zugang1/kernimport.py <Zweig> <App>` vor jedem Lauf (meldet Dateien, die öffentliche Kern-Namen ohne Import nutzen; erwartet „auffaellig 0“). Am Fehlerstand nachgewiesen: genau dieser eine Treffer in 331 Dateien; GainPlate-Stapel 0 Treffer in 729 Dateien.
+- Ein Lauf, der an einem eigenen Übersetzungsfehler scheitert, ist ein verlorener Mac-Lauf; der Neustart nach der Korrektur zählt nicht als Wiederholung wegen Umgebung.
