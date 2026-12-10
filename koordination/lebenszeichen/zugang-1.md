@@ -238,3 +238,4 @@
 - 2026-12-10T00:23Z · Dauerlauf Wiederwert: WW-0211 (Seite Vorschau) und WW-0212 (drei Vorschau-Punkte) gebaut, ungeprüft, Zweig claude/konto1-ww-0211; Lauf nur nach Go; Restkontingent nicht ablesbar
 - 2026-12-10 00:38 UTC Zugang 1 (Koordination): TestFlight Wiederwert (Baunummer 134) und GainPlate (Baunummer 135, mit Vorschau-Seite und Platz-1-Punkten, PR 591) erfolgreich. Wiederwert-Lauf WW-0211+0212 läuft (48440780300), GainPlate-Lauf GP-0325 bis GP-0327b freigegeben. Beide Stränge aktiv.
 - 2026-12-10 01:15 UTC Zugang 1 (Koordination): GainPlate PR 592 und 593 eingefädelt (rszyxa 32dd4d83; Profil, Startseite, Mahlzeiten je mit Platz 1 und 2 in der Vorschau). Wiederwert-Lauf WW-0211+0212 einmal rot (eigener Fehler, behoben), Versuch 2 läuft (48445674478). Beide Stränge aktiv. Wächter angestoßen. Keine neuen Einträge in an-ersten-zugang.md.
+- 2026-12-10T01:31Z · Dauerlauf Wiederwert: WW-0211+0212 grün (48445674478), PR 594; Restkontingent nicht ablesbar
